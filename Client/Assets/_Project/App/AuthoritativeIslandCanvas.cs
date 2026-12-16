@@ -27,6 +27,7 @@ namespace Dravio.App
         public RectTransform Root { get; }
         public SharedIslandHud Hud { get; }
         public RectTransform Jobs { get; }
+        public RectTransform JobDock => _jobDock;
         public RectTransform Body { get; }
         public RectTransform Confirmation { get; }
 
@@ -146,6 +147,12 @@ namespace Dravio.App
             foreach (var card in Jobs.GetComponentsInChildren<BuilderSlotView>(false))
                 jobsHeight += card.LayoutForWidth(dockWidth) + Tokens.Space2;
             jobsHeight = Mathf.Max(0, jobsHeight - Tokens.Space2);
+            if (jobsHeight == 0 && _hasJobs && !_panelShown)
+            {
+                var goal = Jobs.GetComponentInChildren<UiButton>(false);
+                if (goal != null)
+                    jobsHeight = Mathf.Max(Tokens.TouchMin, Ui.TextHeight(goal.Label, dockWidth - 24) + 12);
+            }
             Ui.Place(_jobDock, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin),
                 new Vector2(dockWidth, Mathf.Min(jobsHeight, availableHeight)));
             var modalSize = ((RectTransform)_dialog.parent).rect.size;

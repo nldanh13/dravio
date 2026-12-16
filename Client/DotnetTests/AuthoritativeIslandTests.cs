@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Dravio.Core.Navigation;
 using Dravio.Core.Network;
@@ -40,6 +41,60 @@ namespace Dravio.Tests
         static LocalTransportFrame ClockFrame(SliceSnapshot s, long sample, long serverTime)
             => new LocalTransportFrame { HasSnapshot = true, Snapshot = s, CanStart = true,
                 HasServerTime = true, ServerTimeSample = sample, ServerTimeMilliseconds = serverTime };
+
+        [Test]
+        public void Harvest_controls_agree_on_production_even_when_the_buffer_is_empty()
+        {
+            var s = Snapshot(11);
+            var farm = s.Buildings.Single(b => b.Id == "farm-server");
+            s.Wallet = new[] { "gold", "food" }.Select(id => new SliceSnapshot.WalletRow { Id = id }).ToArray();
+            Assert.IsTrue(LocalConstructionPresentation.IsProducer(s, farm));
+            farm.BufferAmount = 0;
+            Assert.IsTrue(LocalConstructionPresentation.IsProducer(s, farm));
+            farm.BufferResource = "gold";
+            Assert.IsFalse(LocalConstructionPresentation.IsProducer(s, farm));
+            farm.BufferResource = "";
+            Assert.IsFalse(LocalConstructionPresentation.IsProducer(s, farm));
+        }
+
+        [Test]
+        public void Daily_title_uses_the_reviewed_threshold_and_never_relabels_unknown_quests()
+        {
+            var s = Snapshot(11);
+            var q = new SliceSnapshot.QuestRow { Id = "DLY_04", Progress = 216 };
+            Assert.AreEqual("Thu 200 thức ăn", LocalConstructionPresentation.QuestName(s, q, Lang.Vi));
+            Assert.AreEqual("Collect 200 food", LocalConstructionPresentation.QuestName(s, q, Lang.En));
+            s.ConfigVersion = 2;
+            Assert.AreEqual(q.Id, LocalConstructionPresentation.QuestName(s, q, Lang.Vi));
+            s.ConfigVersion = 1;
+            q.Id = "DLY_future";
+            Assert.AreEqual(q.Id, LocalConstructionPresentation.QuestName(s, q, Lang.En));
+        }
+
+        [Test]
+        public void The_next_hq_goal_needs_a_known_affordable_upgrade_and_an_idle_island()
+        {
+            var s = Snapshot(11);
+            s.HqLevel = 1;
+            s.Wallet = new[] { "wood", "stone", "gold", "food", "crystal" }
+                .Select(id => new SliceSnapshot.WalletRow { Id = id, Amount = 20000 }).ToArray();
+            Assert.IsFalse(LocalConstructionPresentation.TryHqGoal(s, out _, out _));
+            s.Jobs = Array.Empty<SliceSnapshot.JobRow>();
+            Assert.IsTrue(LocalConstructionPresentation.TryHqGoal(s, out var id, out var next));
+            Assert.AreEqual("hq-server", id);
+            Assert.AreEqual(2, next);
+            foreach (var wallet in s.Wallet) wallet.Reserved = wallet.Amount;
+            Assert.IsFalse(LocalConstructionPresentation.TryHqGoal(s, out _, out _));
+            foreach (var wallet in s.Wallet) wallet.Reserved = 0;
+            s.ServerReady = false;
+            Assert.IsFalse(LocalConstructionPresentation.TryHqGoal(s, out _, out _));
+            s.ServerReady = true;
+            s.ConfigVersion = 2;
+            Assert.IsFalse(LocalConstructionPresentation.TryHqGoal(s, out _, out _));
+            s.ConfigVersion = 1;
+            s.CompletedSteps = Snapshot(10).CompletedSteps;
+            Assert.IsFalse(LocalConstructionPresentation.TryHqGoal(s, out _, out _));
+        }
 
         [Test]
         public void Due_builds_share_one_read_without_local_completion_or_polling()
@@ -495,6 +550,123 @@ namespace Dravio.Tests
             Assert.AreEqual(AgeSize.Medium, vm.Size);
             row.SpeciesId = "not-in-catalog";
             Assert.IsFalse(AuthoritativeIslandProjection.TryDragonPreview(s, row, out _));
+        }
+
+        static List<SceneBuildingVM> VisibleBuildings(SliceSnapshot snapshot)
+        {
+            var list = new List<SceneBuildingVM>();
+            foreach (var row in snapshot.Buildings)
+                if (AuthoritativeIslandProjection.TryBuilding(snapshot, row, Lang.En, out var model)) list.Add(model);
+            return list;
+        }
+
+        [Test]
+        public void Island_homes_are_stable_and_allow_room_to_wander_without_moving_the_snapshot()
+        {
+            var s = Snapshot(11);
+            s.ActiveDragons = Enumerable.Range(1, 4).Select(i => new SliceSnapshot.DragonRow {
+                Id = "dragon-" + i, SpeciesId = "DRG_001", Age = "adult", Activity = "idle",
+                HealthMilli = 100000, SatietyMilli = 100000, EnergyMilli = 100000
+            }).Reverse().ToArray();
+            s.OwnedCount = s.ActiveDragons.Length;
+            var buildings = VisibleBuildings(s);
+            var first = AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.Vi);
+            Assert.AreEqual(4, first.Count);
+            Assert.AreEqual("dragon-4", s.ActiveDragons[0].Id);
+            Assert.AreEqual("dragon-1", first[0].DragonId);
+            Assert.AreEqual(AgeSize.Large, first[0].Size);
+            foreach (var d in first)
+            {
+                Assert.That(d.X, Is.InRange(3f, 61f));
+                Assert.That(d.Z, Is.InRange(3f, 61f));
+                Assert.IsFalse(buildings.Any(b => Math.Abs(d.X - b.X) < b.Footprint / 2f + 3 &&
+                                                  Math.Abs(d.Z - b.Y) < b.Footprint / 2f + 3));
+                Assert.IsFalse(first.Any(other => other != d && Math.Abs(other.X - d.X) < 6 && Math.Abs(other.Z - d.Z) < 6));
+            }
+            Array.Reverse(s.ActiveDragons);
+            buildings.Reverse();
+            var next = AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.En);
+            CollectionAssert.AreEqual(first.Select(d => (d.DragonId, d.X, d.Z)), next.Select(d => (d.DragonId, d.X, d.Z)));
+            buildings.Add(new SceneBuildingVM { X = (int)first[0].X, Y = (int)first[0].Z, Footprint = 3 });
+            Assert.IsFalse(AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.En)
+                .Any(d => d.X == first[0].X && d.Z == first[0].Z), "A newly published building takes precedence");
+        }
+
+        [Test]
+        public void Island_only_shows_known_active_idle_dragons_after_tutorial_and_never_falls_back_to_the_origin()
+        {
+            var s = Snapshot(10);
+            var buildings = VisibleBuildings(s);
+            List<SceneDragonVM> Scene() => AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.Vi);
+            Assert.IsEmpty(Scene());
+            s.CompletedSteps = Snapshot(11).CompletedSteps;
+            s.ServerReady = false;
+            Assert.IsEmpty(Scene());
+            s.ServerReady = true;
+            s.ConfigVersion = 2;
+            Assert.IsEmpty(Scene());
+            s.ConfigVersion = 1;
+            var dragon = s.ActiveDragons.Single();
+            Assert.AreEqual(AgeSize.Small, Scene().Single().Size);
+            dragon.Age = "juvenile";
+            Assert.AreEqual(AgeSize.Medium, Scene().Single().Size);
+            dragon.Activity = "working";
+            Assert.IsEmpty(Scene());
+            dragon.Activity = "idle";
+            dragon.SpeciesId = "unknown";
+            Assert.IsEmpty(Scene());
+            Assert.IsTrue(AuthoritativeIslandProjection.HasSelection(s, "dragon", dragon.Id));
+            dragon.SpeciesId = "DRG_001";
+            buildings.Add(new SceneBuildingVM { X = 32, Y = 32, Footprint = 64 });
+            Assert.IsEmpty(Scene());
+            buildings.Clear();
+            Assert.IsEmpty(Scene());
+        }
+
+        [TestCase(39999, 24999, 0, DragonBadge.Sick)]
+        [TestCase(40000, 24999, 0, DragonBadge.Hungry)]
+        [TestCase(40000, 25000, 0, DragonBadge.Tired)]
+        [TestCase(40000, 25000, 1, DragonBadge.None)]
+        public void Island_badges_follow_verified_milli_values_in_priority_order(int health, int food, int energy, DragonBadge expected)
+        {
+            var s = Snapshot(11);
+            var dragon = s.ActiveDragons.Single();
+            dragon.HealthMilli = health;
+            dragon.SatietyMilli = food;
+            dragon.EnergyMilli = energy;
+            var vm = AuthoritativeIslandProjection.IslandDragons(s, VisibleBuildings(s), Lang.En).Single();
+            Assert.AreEqual(expected, vm.Badge);
+            Assert.AreEqual(expected == DragonBadge.None ? null : Loc.Get(DragonPresenter.BadgeKey(expected), Lang.En), vm.BadgeText);
+            dragon.HealthMilli = -1;
+            Assert.IsEmpty(AuthoritativeIslandProjection.IslandDragons(s, VisibleBuildings(s), Lang.En));
+        }
+
+        [Test]
+        public void Only_a_published_build_target_gets_a_worker_until_the_server_clears_the_job()
+        {
+            var s = Snapshot(10);
+            var job = s.Jobs.Single();
+            job.Kind = "build";
+            job.State = "started";
+            job.TargetId = "farm-server";
+            job.HasEndAt = true;
+            job.EndAtMilliseconds = s.AsOfMilliseconds - 1;
+            Assert.IsFalse(VisibleBuildings(s).Any(b => b.Busy));
+            s.CompletedSteps = Snapshot(11).CompletedSteps;
+            var farm = VisibleBuildings(s).Single(b => b.Busy);
+            Assert.AreEqual(job.TargetId, farm.BuildingId);
+            Assert.AreEqual("1", farm.LevelText);
+            Assert.AreEqual(0, farm.Job01);
+            job.Kind = "hatch";
+            Assert.IsFalse(VisibleBuildings(s).Any(b => b.Busy));
+            job.Kind = "build";
+            job.State = "queued";
+            Assert.IsFalse(VisibleBuildings(s).Any(b => b.Busy));
+            job.State = "started";
+            job.TargetId = "unpublished";
+            Assert.IsFalse(VisibleBuildings(s).Any(b => b.Busy));
+            s.Jobs = Array.Empty<SliceSnapshot.JobRow>();
+            Assert.IsFalse(VisibleBuildings(s).Any(b => b.Busy));
         }
 
         [TestCase(0, null, null)]
