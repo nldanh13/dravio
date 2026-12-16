@@ -490,6 +490,10 @@ namespace Dravio.Tests
             var rect = (RectTransform)marker.transform;
             Assert.AreEqual("200", marker.Label.text);
             Assert.IsNotNull(rect.Find("Icon_food"));
+            var fill = rect.Find("Production/Track/Fill") as RectTransform;
+            Assert.IsNotNull(fill);
+            Assert.AreEqual(200f / 1440, fill.anchorMax.x, .001f);
+            Assert.IsNull(rect.Find("Full"));
             Assert.GreaterOrEqual(rect.rect.height, Tokens.TouchMin);
             Assert.IsTrue(world.Camera.ExternalUi(Center(rect)), "The shortcut must intercept map taps");
             Assert.IsNull(Find("auth.map.collect:server-hq"));
@@ -506,6 +510,8 @@ namespace Dravio.Tests
             yield return Tap("auth.select.building:server-hq");
             Assert.IsNull(Find("auth.building.collect"), "Empty Unity strings cannot turn HQ into a producer");
             yield return Tap("auth.select.building:" + Farm);
+            StringAssert.Contains("200 / " + Fmt.Number(1440, NumberStyle.Full, Loc.Current), Node("auth.building.production.amount").GetComponent<Text>().text);
+            StringAssert.Contains("180", Node("auth.building.production.rate").GetComponent<Text>().text);
             var before = _ctx.GameState.Snapshot;
             yield return Tap("auth.building.collect", twice: true);
             Assert.AreEqual(1, _transport.Commands.Count);
@@ -599,13 +605,29 @@ namespace Dravio.Tests
             var world = _host.GetComponentInChildren<IslandWorld>(true);
             var pointer = world.Camera.PointerOverride;
             Assert.IsNotNull(pointer);
-            var spot = world.Camera.Cam.WorldToScreenPoint(new Vector3(40, 0, 28));
+            Assert.IsNotNull(world.transform.Find("LocalPlanningGrid"));
+            Assert.IsTrue(world.GhostTop.HasValue);
+            Assert.IsTrue(Node("auth.build.review").GetComponent<UiButton>().Interactable);
+            var spot = world.Camera.Cam.WorldToScreenPoint(new Vector3(41.5f, 0, 29.5f));
             world.Camera.SendMessage("Begin", (Vector2)spot);
             world.Camera.SendMessage("End");
             Assert.AreEqual("8", Node("auth.build.x").GetComponent<InputField>().text);
             Assert.AreEqual("-4", Node("auth.build.y").GetComponent<InputField>().text);
-            Assert.AreEqual(40f, world.GhostTop.Value.x);
-            Assert.AreEqual(28f, world.GhostTop.Value.z);
+            Assert.AreEqual(41.5f, world.GhostTop.Value.x);
+            Assert.AreEqual(29.5f, world.GhostTop.Value.z);
+            yield return Type("auth.build.x", "14");
+            var review = Node("auth.build.review").GetComponent<UiButton>();
+            Assert.IsFalse(review.Interactable, "A 3x3 building may not cross the east edge");
+            StringAssert.Contains("32", Node("auth.build.reason").GetComponent<Text>().text);
+            yield return Type("auth.build.x", "-6");
+            yield return Type("auth.build.y", "0");
+            Assert.IsFalse(review.Interactable, "Cannot build over HQ");
+            StringAssert.Contains("Main Hall", Node("auth.build.reason").GetComponent<Text>().text);
+            review.SimulateClick();
+            Assert.IsNull(Find("auth.confirmation"));
+            yield return Tap("auth.build.find");
+            Assert.IsTrue(review.Interactable, "The suggested position is geometrically clear");
+            Assert.IsNull(Find("auth.confirmation"));
             Assert.IsEmpty(_transport.Commands);
             yield return Tap("auth.build.pan");
             Assert.IsNull(world.Camera.PointerOverride);
@@ -619,6 +641,7 @@ namespace Dravio.Tests
             yield return Tap("auth.build.review");
             Assert.IsNotNull(Node("auth.confirmation"));
             Assert.IsNull(world.Camera.PointerOverride);
+            Assert.IsNull(world.transform.Find("LocalPlanningGrid"));
             Assert.IsNull(world.GhostTop);
             pointer(spot);
             Assert.IsNull(world.GhostTop, "A retired gesture cannot revive the preview behind the confirmation");
@@ -756,6 +779,51 @@ namespace Dravio.Tests
             AssertWalletDisplay("gold", 10123);
         }
 
+        IEnumerator CheckRestingSpot(IslandWorld world, WorldDragon actor)
+        {
+            Vector3 original = actor.Home;
+            void Pick(int x, int z)
+            {
+                world.Camera.MoveTo(new Vector3(32, 0, 32), IslandCamera.MidDistance, instant: true);
+                var point = world.Camera.Cam.WorldToScreenPoint(new Vector3(x, 0, z));
+                world.Camera.SendMessage("Begin", (Vector2)point);
+                world.Camera.SendMessage("End");
+            }
+            yield return Tap("auth.rest.choose");
+            Assert.IsFalse(Node("auth.rest.save").GetComponent<UiButton>().Interactable);
+            Pick(40, 33); // inside the published farm
+            yield return Settle();
+            Assert.IsFalse(Node("auth.rest.save").GetComponent<UiButton>().Interactable);
+            Pick(40, 24);
+            yield return Settle();
+            Assert.IsTrue(Node("auth.rest.save").GetComponent<UiButton>().Interactable);
+            Assert.AreEqual(original, actor.Home);
+            Assert.IsNotNull(world.transform.Find("RestCandidate"));
+            yield return Tap("auth.rest.cancel");
+            Assert.AreEqual(original, actor.Home);
+            Assert.IsNull(world.transform.Find("RestCandidate"));
+            yield return Tap("auth.rest.choose");
+            Pick(40, 24);
+            yield return Settle();
+            var retiredSave = Node("auth.rest.save").GetComponent<UiButton>();
+            Assert.IsTrue(_ctx.GameState.Apply(Ready(NewRead())));
+            retiredSave.SimulateClick();
+            yield return Settle();
+            Assert.AreEqual(original, actor.Home, "A stale draft must be discarded");
+            Assert.IsFalse(Node("auth.rest.save").GetComponent<UiButton>().Interactable);
+            Pick(40, 24);
+            yield return Settle();
+            yield return Tap("auth.rest.save");
+            Assert.AreEqual(new Vector3(40, 0, 24), actor.Home);
+            Assert.IsTrue(_ctx.GameState.Apply(Ready(NewRead())));
+            yield return Settle();
+            Assert.AreEqual(new Vector3(40, 0, 24), actor.Home, "The saved home must survive a fresh read");
+            yield return Tap("auth.rest.choose");
+            yield return Tap("auth.rest.auto");
+            Assert.AreEqual(original, actor.Home);
+            Assert.IsEmpty(_transport.Commands, "Resting spots are local visual preferences");
+        }
+
         [UnityTest]
         public IEnumerator Canvas_feed_pending_retry_keeps_original_command_and_server_stats()
         {
@@ -770,6 +838,7 @@ namespace Dravio.Tests
             Assert.IsNull(Find("auth.dragon.preview"), "An on-island dragon should have a single model");
             Assert.IsEmpty(_transport.Commands);
             Assert.IsFalse(actor.Happy, "Reduced motion disables tap animation");
+            yield return CheckRestingSpot(world, actor);
             yield return Type("auth.care.quantity", "17");
             var shown = _ctx.GameState.Snapshot;
             yield return Tap("auth.care.review");

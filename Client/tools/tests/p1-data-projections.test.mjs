@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
-import {auditBuildingCatalog, clientPath} from '../check-building-catalog.mjs';
+import {auditBuildingCatalog, clientPath, placementPath} from '../check-building-catalog.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const generatorPath = 'Client/tools/generate-p1-action-routes.mjs';
@@ -70,6 +70,19 @@ test('building check covers the full existing subset and records resolver proven
   assert.equal(report.levels, 108);
   assert.deepEqual(report.source_catalogs.map(row => row.key), ['buildings', 'building_levels', 'hq_levels']);
   for (const row of report.source_catalogs) assert.match(row.git_blob_sha, /^[a-f0-9]{40}$/);
+});
+
+test('local placement checks EXP_001 and the starter hut even without a scene mesh', () => {
+  const placement = readFileSync(join(root, placementPath), 'utf8');
+  const report = auditBuildingCatalog(clientSource, placement);
+  assert.deepEqual(report.placement.grid, [32, 32]);
+  assert.equal(report.placement.definitions, 10);
+  assert.equal(report.placement.expansion, 'EXP_001');
+  const changed = placement.replace('GridSize = 32;', 'GridSize = 64;')
+    .replace('definition == "BLD_002") size = 2;', 'definition == "BLD_002") size = 3;');
+  const result = auditBuildingCatalog(clientSource, changed);
+  assert.ok(result.conflicts.some(c => c.id === 'EXP_001' && c.field === 'GridSize'));
+  assert.ok(result.conflicts.some(c => c.id === 'BLD_002' && c.field === 'placement.footprint'));
 });
 
 const lastLevelRow = [...clientSource.matchAll(/^[ \t]*L\([^\n]+\),[ \t]*$/gm)].at(-1)?.[0];

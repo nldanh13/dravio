@@ -1,12 +1,14 @@
-// Check the existing demo subset only. Never generate gameplay values or write a catalog.
+// Check the demo subset and disposable local placement geometry. Never write a catalog.
 import {readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {loadCatalog, manifest} from '../../GameData/resolve-implementation.mjs';
+import {farmRules} from '../../Backend/vs1/lib/tutorial-farm-rules.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const clientPath = 'Client/Assets/_Project/Domain/State/BuildingCatalog.cs';
+export const placementPath = 'Client/Assets/_Project/Domain/Presenters/LocalBuildPlacement.cs';
 const subset = ['BLD_001', 'BLD_003', 'BLD_004', 'BLD_005', 'BLD_006', 'BLD_007', 'BLD_008', 'BLD_010', 'BLD_011'];
 const levelCount = 12;
 const sourcePaths = {
@@ -127,7 +129,34 @@ function readSources() {
 
 const nonzeroCost = cost => Object.fromEntries(Object.entries(cost).filter(([, amount]) => amount !== 0));
 
-export function auditBuildingCatalog(source = readFileSync(resolve(root, clientPath), 'utf8')) {
+// These are the island_grid and build_defs inputs used by 011_local_build.sql.
+// Square geometry is necessary for the client's rotation-independent overlap test.
+function checkPlacement(source, definitions, compare) {
+  const code = source.replace(/\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
+  const grid = code.match(/public const int GridSize = (\d+);/);
+  const extra = code.match(/if \(definition == "(BLD_\d+)"\) size = (\d+); else size = BuildingCatalog\.P1\.Get\(definition\)\?\.Footprint \?\? 0;/);
+  requireValue(grid && extra, 'Expected a literal LocalBuildPlacement grid and server-only footprint');
+  const fixture = farmRules();
+  const expansions = loadCatalog('island_expansions').data.filter(row => row.id === 'EXP_001');
+  requireValue(expansions.length === 1, 'Expected exactly one EXP_001 expansion');
+  const path = manifest.lookup.island_expansions;
+  compare('EXP_001', 'GridSize', [Number(grid[1]), Number(grid[1])], expansions[0].grid, path, 'EXP_001');
+  compare('EXP_001', 'island_grid', fixture.island_grid, expansions[0].grid, path, 'EXP_001');
+
+  const footprints = definitions.map(row => [row.TypeId, row.Footprint]);
+  footprints.push([extra[1], Number(extra[2])]);
+  compare('placement', 'definitions', footprints.map(([id]) => id).sort(), Object.keys(fixture.build_defs).sort(),
+    'Backend/vs1/lib/tutorial-farm-rules.mjs', 'build_defs');
+  for (const [id, size] of footprints) {
+    const building = fixture.build_defs[id];
+    if (building) compare(id, 'placement.footprint', [size, size], building.footprint, 'buildings', id);
+  }
+  return {client_path: placementPath, expansion: 'EXP_001', grid: fixture.island_grid,
+    definitions: footprints.length, source: {path, git_blob_sha: manifest.catalogs.find(row => row.path === path).git_blob_sha}};
+}
+
+export function auditBuildingCatalog(source = readFileSync(resolve(root, clientPath), 'utf8'),
+  placementSource = readFileSync(resolve(root, placementPath), 'utf8')) {
   const {catalogs, provenance} = readSources();
   const {definitions, constants} = readClient(source);
   const conflicts = [];
@@ -194,13 +223,14 @@ export function auditBuildingCatalog(source = readFileSync(resolve(root, clientP
   compare('constants', 'Warehouse', constants.Warehouse, 'BLD_008', 'buildings', 'BLD_008');
   compare('constants', 'IslandSize', constants.IslandSize, Math.max(...catalogs.hq_levels.map(row => row.max_unlock_grid)), 'hq_levels', 'max(max_unlock_grid)');
   compare('constants', 'UnlockedGrid', constants.UnlockedGrid, hq(1).max_unlock_grid, 'hq_levels', '1.max_unlock_grid (demo cap, not completed expansion)');
+  const placement = checkPlacement(placementSource, definitions, compare);
   return {
     status: conflicts.length ? 'FAIL' : 'PASS', scope: 'existing_client_building_catalog_subset',
     client_path: clientPath, buildings: definitions.length,
     levels: definitions.reduce((sum, row) => sum + row.levels.length, 0),
-    source_catalogs: provenance, conflicts,
+    source_catalogs: provenance, placement, conflicts,
     limits: [
-      'Only the existing 9-building, levels 1-12 demo subset; no runtime catalog delivery or feature approval.',
+      'Levels and costs cover only the existing 9-building demo subset. Local geometry covers EXP_001 and all build_defs.',
       'English names and UI categories have no field in these source catalogs and remain Client-owned.',
       'Checks literal data and demo grid caps; C# execution, completed expansions and config_version are outside this check.',
     ],

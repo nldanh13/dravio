@@ -577,10 +577,10 @@ namespace Dravio.Tests
             Assert.AreEqual(AgeSize.Large, first[0].Size);
             foreach (var d in first)
             {
-                Assert.That(d.X, Is.InRange(3f, 61f));
-                Assert.That(d.Z, Is.InRange(3f, 61f));
-                Assert.IsFalse(buildings.Any(b => Math.Abs(d.X - b.X) < b.Footprint / 2f + 3 &&
-                                                  Math.Abs(d.Z - b.Y) < b.Footprint / 2f + 3));
+                Assert.That(d.X, Is.InRange(19f, 45f));
+                Assert.That(d.Z, Is.InRange(19f, 45f));
+                Assert.IsFalse(buildings.Any(b => d.X > b.X - 3 && d.X < b.X + b.Footprint + 3 &&
+                                                  d.Z > b.Y - 3 && d.Z < b.Y + b.Footprint + 3));
                 Assert.IsFalse(first.Any(other => other != d && Math.Abs(other.X - d.X) < 6 && Math.Abs(other.Z - d.Z) < 6));
             }
             Array.Reverse(s.ActiveDragons);
@@ -617,10 +617,107 @@ namespace Dravio.Tests
             Assert.IsEmpty(Scene());
             Assert.IsTrue(AuthoritativeIslandProjection.HasSelection(s, "dragon", dragon.Id));
             dragon.SpeciesId = "DRG_001";
-            buildings.Add(new SceneBuildingVM { X = 32, Y = 32, Footprint = 64 });
+            buildings.Add(new SceneBuildingVM { X = 16, Y = 16, Footprint = 32 });
             Assert.IsEmpty(Scene());
             buildings.Clear();
             Assert.IsEmpty(Scene());
+        }
+
+        [Test]
+        public void Rest_preferences_reserve_space_before_defaults_and_resolve_conflicts_by_id()
+        {
+            var s = Snapshot(11);
+            s.ActiveDragons = new[] { "c", "a", "b" }.Select(id => new SliceSnapshot.DragonRow {
+                Id = id, Activity = "idle", Age = "adult", SpeciesId = "DRG_001"
+            }).ToArray();
+            s.OwnedCount = s.ActiveDragons.Length;
+            var buildings = VisibleBuildings(s);
+            var automatic = AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.Vi);
+            var reserved = ((int)automatic[0].X, (int)automatic[0].Z);
+            var saved = new Dictionary<string, (int X, int Z)> { ["c"] = reserved, ["b"] = reserved };
+            var homes = AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.En, saved);
+            CollectionAssert.AreEqual(new[] { "a", "b", "c" }, homes.Select(d => d.DragonId));
+            Assert.AreEqual(reserved, ((int)homes[1].X, (int)homes[1].Z));
+            foreach (var d in homes)
+                Assert.IsTrue(AuthoritativeIslandProjection.CanRestAt(s, buildings, homes, d.DragonId, (int)d.X, (int)d.Z));
+            Assert.IsFalse(AuthoritativeIslandProjection.CanRestAt(s, buildings, homes, "a", reserved.Item1, reserved.Item2));
+            Assert.IsFalse(AuthoritativeIslandProjection.CanRestAt(s, buildings, homes, "missing", 19, 19));
+
+            Array.Reverse(s.ActiveDragons);
+            var next = AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.Vi, saved);
+            CollectionAssert.AreEqual(homes.Select(d => (d.DragonId, d.X, d.Z)), next.Select(d => (d.DragonId, d.X, d.Z)));
+            s.ActiveDragons.Single(d => d.Id == "b").Activity = "working";
+            Assert.IsFalse(AuthoritativeIslandProjection.CanRestAt(s, buildings, homes, "b", reserved.Item1, reserved.Item2));
+            var remaining = AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.En, saved);
+            var c = remaining.Single(d => d.DragonId == "c");
+            Assert.AreEqual(reserved, ((int)c.X, (int)c.Z));
+        }
+
+        [Test]
+        public void Dense_islands_use_the_last_safe_gap_when_the_saved_home_is_occupied()
+        {
+            var s = Snapshot(11);
+            var buildings = VisibleBuildings(s);
+            // Leave only (19,19) clear, between the normal HQ-aligned homes.
+            buildings.Add(new SceneBuildingVM { X = 22, Y = 16, Footprint = 26 });
+            buildings.Add(new SceneBuildingVM { X = 16, Y = 22, Footprint = 26 });
+            var saved = new Dictionary<string, (int X, int Z)> { [s.ActiveDragons.Single().Id] = (26, 26) };
+            var d = AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.En, saved).Single();
+            Assert.AreEqual((19f, 19f), (d.X, d.Z));
+            Assert.AreEqual((26, 26), saved[d.DragonId], "A temporary obstruction must never rewrite preferences");
+        }
+
+        [TestCase("BLD_002", 2)]
+        [TestCase("BLD_010", 3)]
+        public void Homes_respect_the_far_corner_of_unrendered_buildings_and_recover_after_removal(string definition, int size)
+        {
+            var s = Snapshot(11);
+            var dragonId = s.ActiveDragons.Single().Id;
+            var saved = new Dictionary<string, (int X, int Z)> { [dragonId] = (21, 23) };
+            var hidden = s.Buildings[1];
+            hidden.DefinitionId = definition;
+            hidden.X = 21 - 32 - size - 2;
+            hidden.Y = 23 - 32 - size - 2;
+            var buildings = VisibleBuildings(s);
+            Assert.IsFalse(buildings.Any(b => b.BuildingId == hidden.Id));
+            var homes = AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.Vi, saved);
+            var fallback = homes.Single();
+            Assert.AreNotEqual((21f, 23f), (fallback.X, fallback.Z));
+            Assert.IsFalse(AuthoritativeIslandProjection.CanRestAt(s, buildings, homes, dragonId, 21, 23));
+            Assert.IsTrue(AuthoritativeIslandProjection.CanRestAt(s, buildings, homes, dragonId, 22, 23));
+            s.Buildings = s.Buildings.Where(b => b != hidden).ToArray();
+            Assert.IsTrue(AuthoritativeIslandProjection.CanRestAt(s, buildings, homes, dragonId, 21, 23));
+            var restored = AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.En, saved).Single();
+            Assert.AreEqual((21f, 23f), (restored.X, restored.Z));
+        }
+
+        [Test]
+        public void Rest_points_are_world_coordinates_with_margin_and_invalid_preferences_fall_back()
+        {
+            var s = Snapshot(11);
+            var buildings = VisibleBuildings(s);
+            var homes = AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.En);
+            var d = homes.Single();
+            bool Accept(int x, int z) => AuthoritativeIslandProjection.CanRestAt(s, buildings, homes, d.DragonId, x, z);
+            Assert.IsTrue(Accept(19, 45));
+            Assert.IsTrue(Accept(45, 19));
+            Assert.IsFalse(Accept(18, 45));
+            Assert.IsFalse(Accept(19, 46));
+            Assert.IsFalse(Accept(34, 30), "The starter builder has no mesh but occupies its published footprint");
+            Assert.IsFalse(Accept(33, 39), "Leave room beyond the 5x5 HQ's upper-right corner");
+            var saved = new Dictionary<string, (int X, int Z)> { [d.DragonId] = (int.MinValue, int.MaxValue) };
+            var fallback = AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.En, saved).Single();
+            Assert.AreEqual((d.X, d.Z), (fallback.X, fallback.Z));
+            saved[d.DragonId] = (45, 19);
+            var placed = AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.En, saved).Single();
+            Assert.AreEqual((45f, 19f), (placed.X, placed.Z));
+            s.ServerReady = false;
+            Assert.IsFalse(Accept(45, 19));
+            Assert.IsEmpty(AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.En, saved));
+            s.ServerReady = true;
+            s.CompletedSteps = Snapshot(10).CompletedSteps;
+            Assert.IsFalse(Accept(45, 19));
+            Assert.IsEmpty(AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.En, saved));
         }
 
         [TestCase(39999, 24999, 0, DragonBadge.Sick)]
