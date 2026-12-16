@@ -16,6 +16,39 @@ namespace Dravio.App
     {
         RectTransform MapMarkerLayer;
         readonly List<Rect> _mapObstacles = new List<Rect>();
+        readonly Dictionary<string, RectTransform> _harvestMarkers = new Dictionary<string, RectTransform>();
+        LocalP1Command _collectSelection;
+
+        bool SendImmediate(LocalP1Command command)
+        {
+            if (!_ctx.Bus.SendLocalP1(command)) return false;
+            _collectSelection = command.Action == LocalP1Action.CollectBuilding ? command.Copy() : null;
+            return true;
+        }
+
+        // Called once by the reward queue, before this frame rebinds the HUD.
+        // Returning false leaves the verified receipt in the normal dialog.
+        internal bool TryPresentHarvest(RewardReceipt reward)
+        {
+            var sent = _collectSelection;
+            _collectSelection = null;
+            if (sent == null || !OwnsSurface || _confirmAction != null || _ctx.Bus.BattlePending ||
+                DisplaySettings.ReducedMotion || _world == null || _world.Camera.Cam == null) return false;
+            var snapshot = _ctx.GameState.Snapshot;
+            if (snapshot == null || !LocalHarvestPresentation.Matches(sent, _shown, snapshot,
+                VisibleReceipt(snapshot), reward)) return false;
+
+            var top = _world.TopOf(sent.TargetId);
+            if (!top.HasValue) return false;
+            var point = _world.Camera.Cam.WorldToScreenPoint(top.Value);
+            if (point.z <= 0 || !Screen.safeArea.Contains(point)) return false;
+            var entry = reward.Entries[0];
+            if (!_canvas.Hud.TryPlayHarvest(point, entry.Id, entry.Amount,
+                (RectTransform)_canvas.Hud.transform.parent)) return false;
+            // No duplicate results panel after direct collection on the map.
+            _dismissedReceipt = reward.RequestId;
+            return true;
+        }
 
         void BuildProductionDetails(Transform body, SliceSnapshot snapshot, SliceSnapshot.BuildingRow row)
         {
@@ -43,6 +76,10 @@ namespace Dravio.App
 
         void BuildHarvestMarkers(SliceSnapshot snapshot, bool shown)
         {
+            // A response with no grant, including an empty producer, expires
+            // the selection. A later reconnect keeps the normal reward flow.
+            if (!_ctx.Bus.LocalBusy) _collectSelection = null;
+            _harvestMarkers.Clear();
             if (MapMarkerLayer == null)
             {
                 MapMarkerLayer = Ui.Stretch(Ui.Node("MapMarkers", _canvas.Hud.transform.parent));
@@ -71,13 +108,14 @@ namespace Dravio.App
                     // surface changes. SendLocalP1 checks write access and target.
                     if (sent || !InputEnabled || _panelOpen || _ctx.Bus.BattlePending ||
                         !SameCheckpoint(snapshot, _ctx.GameState.Snapshot)) return;
-                    if (_ctx.Bus.SendLocalP1(command))
+                    if (SendImmediate(command))
                     {
                         sent = true;
                         Invalidate();
                     }
                 });
                 var marker = (RectTransform)button.transform;
+                _harvestMarkers[row.Id] = marker;
                 var tip = StyleHarvest(button, row.BufferResource, LocalProductionPresentation.Build(snapshot, row));
                 _bindings.Add(() =>
                 {
@@ -90,7 +128,7 @@ namespace Dravio.App
             }
         }
 
-        static RectTransform StyleHarvest(UiButton button, string resource, LocalProductionPresentation production)
+        static RectTransform StyleMapMarker(UiButton button)
         {
             var marker = (RectTransform)button.transform;
             if (Skin.Sprite("frame.chip") != null)
@@ -102,6 +140,13 @@ namespace Dravio.App
             tip.sizeDelta = new Vector2(10, 10);
             tip.localRotation = Quaternion.Euler(0, 0, 45);
             tip.SetAsFirstSibling();
+            return tip;
+        }
+
+        static RectTransform StyleHarvest(UiButton button, string resource, LocalProductionPresentation production)
+        {
+            var marker = (RectTransform)button.transform;
+            var tip = StyleMapMarker(button);
             float lift = production == null ? 0 : 3;
             Ui.Place(ResourceIcon.Create(marker, resource, 28), Ui.MiddleLeft, new Vector2(10, lift), new Vector2(28, 28));
             var label = button.Label;
@@ -148,7 +193,7 @@ namespace Dravio.App
             _mapObstacles.Add(Rect.MinMaxRect(min.x, min.y, max.x, max.y));
         }
 
-        bool PlaceMapMarker(RectTransform marker, Vector3? top, float gap = 4f, RectTransform tip = null)
+        bool PlaceMapMarker(RectTransform marker, Vector3? top, float gap = 4f, RectTransform tip = null, RectTransform partner = null)
         {
             var camera = _world.Camera.Cam;
             bool visible = false;
@@ -158,7 +203,17 @@ namespace Dravio.App
                 if (screen.z > 0 && RectTransformUtility.ScreenPointToLocalPointInRectangle(
                     MapMarkerLayer, screen, null, out var point) && MapMarkerLayer.rect.Contains(point))
                 {
-                    visible = TryPlaceMapMarker(marker, point, Vector2.up, gap, tip);
+                    // A producer can be upgrading while its buffer remains collectible.
+                    // Keep the two controls together, then fall back to the job dock.
+                    if (partner != null && partner.gameObject.activeSelf)
+                    {
+                        var center = partner.anchoredPosition;
+                        var half = partner.sizeDelta * .5f;
+                        visible = TryPlaceMapMarker(marker, center + Vector2.up * half.y, Vector2.up, gap, tip) ||
+                            TryPlaceMapMarker(marker, center + Vector2.right * half.x, Vector2.right, gap, tip) ||
+                            TryPlaceMapMarker(marker, center + Vector2.left * half.x, Vector2.left, gap, tip);
+                    }
+                    if (!visible) visible = TryPlaceMapMarker(marker, point, Vector2.up, gap, tip);
                     // A side placement needs a pointer to disambiguate its owner.
                     // If crowded, leave collection in Jobs and building details.
                     if (!visible && tip != null)

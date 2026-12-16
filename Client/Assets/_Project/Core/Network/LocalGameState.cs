@@ -103,13 +103,18 @@ namespace Dravio.Core.Network
         public string RequestId, Endpoint;
         public long Revision;
         public Entry[] Entries;
-        [Serializable] public sealed class Entry { public string Kind, Id; public long Amount; }
+        [Serializable] public sealed class Entry
+        {
+            public string Kind, Id;
+            public long Amount;
+            public string BuildingId = ""; // Source on a collection receipt, never a wallet key.
+        }
         // Domain transport must copy the verified receipt across the Core asmdef boundary.
         // Copy the entries too; callers cannot alias the transport's grant array.
         public RewardReceipt Copy() => new RewardReceipt
         {
             RequestId = RequestId, Endpoint = Endpoint, Revision = Revision,
-            Entries = Entries.Select(e => new Entry { Kind = e.Kind, Id = e.Id, Amount = e.Amount }).ToArray()
+            Entries = Entries.Select(e => new Entry { Kind = e.Kind, Id = e.Id, Amount = e.Amount, BuildingId = e.BuildingId }).ToArray()
         };
     }
 

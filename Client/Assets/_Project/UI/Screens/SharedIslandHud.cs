@@ -560,20 +560,23 @@ namespace Dravio.UI.Screens
             for (int i = _flights.Count - 1; i >= 0; i--)
             {
                 var flight = _flights[i];
-                if (DisplaySettings.ReducedMotion || flight.Destination == null || !flight.Destination.gameObject.activeInHierarchy)
+                if (DisplaySettings.ReducedMotion || !_interactable || flight.Node == null || flight.Destination == null ||
+                    !flight.Destination.gameObject.activeInHierarchy)
                 {
                     RemoveFlight(i);
                     continue;
                 }
                 flight.Elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.Clamp01(flight.Elapsed / Tokens.MotionHarvest);
-                var end = (Vector2)transform.InverseTransformPoint(flight.Destination.TransformPoint(flight.Destination.rect.center));
+                var layer = (RectTransform)flight.Node.parent;
+                var end = (Vector2)layer.InverseTransformPoint(flight.Destination.TransformPoint(flight.Destination.rect.center));
                 // Ease into the resource chip, with a bounded arc that scales
                 // to short flights rather than crossing the entire HUD.
                 float eased = t * t * (3f - 2f * t);
                 float lift = Mathf.Min(40f, Vector2.Distance(flight.Start, end) * 0.20f);
-                flight.Node.anchoredPosition = Vector2.Lerp(flight.Start, end, eased) +
-                    Vector2.up * (lift * 4f * eased * (1f - eased));
+                var position = Vector2.Lerp(flight.Start, end, eased) + Vector2.up * (lift * 4f * eased * (1f - eased));
+                position.y = Mathf.Min(position.y, layer.rect.yMax - flight.Node.rect.height * .5f);
+                flight.Node.anchoredPosition = position - layer.rect.center;
                 flight.Node.localScale = Vector3.one * Mathf.Lerp(1f, 0.65f, Mathf.InverseLerp(0.65f, 1f, t));
                 flight.Group.alpha = 1f - Mathf.InverseLerp(0.72f, 1f, t);
                 if (t >= 1f) RemoveFlight(i);
@@ -582,35 +585,43 @@ namespace Dravio.UI.Screens
 
         /// <summary>C-20: a confirmed positive collection flies to its visible resource chip; never receives input.</summary>
         public void PlayHarvest(Vector2 screenPoint, string resourceId, long amount)
+            => TryPlayHarvest(screenPoint, resourceId, amount, (RectTransform)transform);
+
+        // The local host supplies its safe overlay above the jobs and details
+        // panels. The HUD still owns cleanup on disable and style changes.
+        public bool TryPlayHarvest(Vector2 screenPoint, string resourceId, long amount, RectTransform layer)
         {
-            if (amount <= 0 || !isActiveAndEnabled || DisplaySettings.ReducedMotion || _flights.Count >= MaxFlights) return;
-            if (string.IsNullOrEmpty(resourceId) || !_res.TryGetValue(resourceId, out var chip) || !chip.Root.gameObject.activeInHierarchy) return;
-            var root = (RectTransform)transform;
-            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screenPoint, null, out var start)) return;
-            var node = Ui.Node("HarvestFlight", root);
+            if (amount <= 0 || !isActiveAndEnabled || !_interactable || DisplaySettings.ReducedMotion ||
+                _flights.Count >= MaxFlights || layer == null || !layer.gameObject.activeInHierarchy) return false;
+            if (string.IsNullOrEmpty(resourceId) || !_res.TryGetValue(resourceId, out var chip) ||
+                !chip.Root.gameObject.activeInHierarchy) return false;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, screenPoint, null, out var start) ||
+                !layer.rect.Contains(start)) return false;
+            var node = Ui.Node("HarvestFlight", layer);
             Ui.Place(node, Ui.Center, start, new Vector2(112, 32));
             UxId.Tag(node.gameObject, "island.fx.harvest");
             var group = node.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             group.interactable = false;
-            var bg = Ui.Image(node, "GainBackground", Tokens.BgPanelOpaque, 12);
+            var bg = Ui.Skinned(node, "GainBackground", "frame.chip", Tokens.BgPanelOpaque, 12);
             Ui.Stretch(bg.rectTransform);
             var icon = ResourceIcon.Create(node, resourceId, 26);
             Ui.Place(icon, Ui.MiddleLeft, new Vector2(6, 0), new Vector2(26, 26));
             var label = Ui.Text(node, "Gain", "+" + Fmt.Number(amount, NumberStyle.Full, Loc.Current),
                 Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
             // Use actual text width for the confirmed amount, within the canvas.
-            float width = Mathf.Clamp(label.preferredWidth + 46f, 112f, Mathf.Max(112f, root.rect.width - 16f));
+            float width = Mathf.Clamp(label.preferredWidth + 46f, 112f, Mathf.Max(112f, layer.rect.width - 16f));
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             float height = Mathf.Max(32, Ui.TextHeight(label, width - 46) + 8);
             node.sizeDelta = new Vector2(width, height);
             Ui.Stretch(label.rectTransform, 38, 8, 4, 4);
-            var bounds = root.rect;
+            var bounds = layer.rect;
             float halfWidth = width * 0.5f;
             start.x = Mathf.Clamp(start.x, bounds.xMin + halfWidth, bounds.xMax - halfWidth);
             start.y = Mathf.Clamp(start.y, bounds.yMin + height * .5f, bounds.yMax - height * .5f);
-            node.anchoredPosition = start;
+            node.anchoredPosition = start - bounds.center;
             _flights.Add(new HarvestFlight { Node = node, Destination = chip.Root, Group = group, Start = start });
+            return true;
         }
 
         void RemoveFlight(int index)
