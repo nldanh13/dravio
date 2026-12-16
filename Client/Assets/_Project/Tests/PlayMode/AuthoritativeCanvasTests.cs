@@ -478,6 +478,70 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Canvas_map_harvest_flies_once_on_commit_and_keeps_reduced_motion_receipts()
+        {
+            yield return StartReady();
+            const string marker = "auth.map.collect:" + Farm;
+            const string effect = "island.fx.harvest";
+            var world = _host.GetComponentInChildren<IslandWorld>();
+            world.Camera.MoveTo(world.CenterOf(Farm).Value, IslandCamera.MidDistance, instant: true);
+            DisplaySettings.ReducedMotion = false;
+            yield return Settle();
+            yield return Tap(marker, twice: true);
+            Assert.IsNull(Find(effect), "Sending a command cannot start the flight");
+            Assert.AreEqual(1, _transport.Commands.Count);
+            var read = NewRead();
+            read.Buildings.Single(b => b.Id == Farm).BufferAmount = 0;
+            read.Wallet.Single(w => w.Id == "food").Amount = 1287;
+            var frame = Ready(read);
+            frame.ActionReceipt = Receipt("building.collect", read);
+            frame.Rewards = Reward(read, "building.collect", "food", 203);
+            frame.Rewards.RequestId = frame.ActionReceipt.RequestId;
+            frame.Rewards.Entries[0].BuildingId = Farm;
+            CompleteCommand(frame);
+            for (int i = 0; i < 120 && Find(effect) == null; i++) yield return null;
+            var flight = Node(effect);
+            Assert.AreEqual(AuthoritativeSurface.Island, _view.VisibleSurface);
+            Assert.IsNull(Find("auth.panel"));
+            Assert.IsFalse(flight.GetComponent<CanvasGroup>().blocksRaycasts);
+            Assert.IsNotNull(flight.transform.Find("Icon_food"));
+            Assert.AreEqual("+203", flight.transform.Find("Gain").GetComponent<Text>().text,
+                "The gain must come from the receipt, not from the previous buffer or wallet difference");
+            yield return new WaitForSecondsRealtime(Tokens.MotionHarvest + Tokens.MotionNumber);
+            yield return Settle();
+            Assert.IsNull(Find(effect));
+            AssertWalletDisplay("food", 1287);
+            Assert.IsTrue(_ctx.GameState.Apply(frame));
+            yield return Settle();
+            Assert.IsNull(Find(effect), "Reconciliation cannot re-present the same request");
+            Assert.AreEqual(AuthoritativeSurface.Island, _view.VisibleSurface);
+
+            DisplaySettings.ReducedMotion = true;
+            var replenished = NewRead();
+            replenished.Buildings.Single(b => b.Id == Farm).BufferAmount = 7;
+            Assert.IsTrue(_ctx.GameState.Apply(Ready(replenished)));
+            yield return Settle();
+            yield return Tap(marker);
+            var next = NewRead();
+            next.Buildings.Single(b => b.Id == Farm).BufferAmount = 0;
+            next.Wallet.Single(w => w.Id == "food").Amount = 1294;
+            frame = Ready(next);
+            frame.ActionReceipt = Receipt("building.collect", next);
+            frame.Rewards = Reward(next, "building.collect", "food", 7);
+            frame.Rewards.RequestId = frame.ActionReceipt.RequestId;
+            frame.Rewards.Entries[0].BuildingId = Farm;
+            CompleteCommand(frame);
+            yield return Idle();
+            Assert.IsNull(Find(effect));
+            Assert.AreEqual(AuthoritativeSurface.Modal, _view.VisibleSurface);
+            yield return Tap("local.system.reward.dismiss");
+            DisplaySettings.ReducedMotion = false;
+            yield return Settle();
+            Assert.IsNull(Find(effect));
+            AssertWalletDisplay("food", 1294);
+        }
+
+        [UnityTest]
         public IEnumerator Canvas_collect_waits_for_authoritative_read_and_blocks_duplicate_taps()
         {
             _transport.Current.Buildings.Single(b => b.Id == "server-hq").BufferResource = "";
@@ -667,6 +731,49 @@ namespace Dravio.Tests
             AssertWalletDisplay("gold", 9731);
             Assert.AreEqual(3, _ctx.GameState.Snapshot.Buildings.Length, "A build receipt cannot invent a published structure");
             Assert.AreEqual("server-unpublished-building", _ctx.GameState.Snapshot.Jobs.Single(j => j.Id == "server-build").TargetId);
+        }
+
+        [UnityTest]
+        public IEnumerator Upgrade_marker_shares_the_producer_without_covering_collect_and_loses_the_bar_on_rebind()
+        {
+            _transport.Current.Jobs = Array.Empty<SliceSnapshot.JobRow>();
+            yield return StartReady();
+            var world = _host.GetComponentInChildren<IslandWorld>();
+            world.Camera.MoveTo(world.CenterOf(Farm).Value, IslandCamera.MidDistance, instant: true);
+            var read = NewRead();
+            var job = new SliceSnapshot.JobRow { Id = "upgrade", Kind = "build", TargetId = Farm,
+                State = "started", HasEndAt = true, EndAtMilliseconds = read.AsOfMilliseconds + 90000 };
+            read.Jobs = new[] { job };
+            var frame = Ready(read);
+            frame.ActionReceipt = Receipt("building.upgrade", read);
+            frame.ActionReceipt.Build = new LocalBuildConfirmation { JobId = job.Id, BuildingId = Farm,
+                ConfirmedAt = read.AsOfMilliseconds, DueAt = job.EndAtMilliseconds };
+            Assert.IsTrue(_ctx.GameState.Apply(frame));
+            yield return Settle();
+            const string id = "auth.map.upgrade:upgrade";
+            Assert.IsNull(Find("auth.panel"));
+            var timer = Node(id);
+            var harvest = Node("auth.map.collect:" + Farm);
+            Assert.IsFalse(ScreenBounds((RectTransform)timer.transform).Overlaps(ScreenBounds((RectTransform)harvest.transform)));
+            Assert.IsNotNull(timer.GetComponentInChildren<ProgressBar>());
+            var dock = _host.GetComponentInChildren<BuilderSlotView>();
+            Assert.IsNotNull(dock.GetComponentInChildren<ProgressBar>());
+            yield return Tap(id);
+            Assert.IsNotNull(Find("auth.job.building:" + Farm));
+            Assert.IsEmpty(_transport.Commands);
+            yield return Tap("auth.panel.close");
+            var rebound = NewRead();
+            rebound.Epoch++;
+            Assert.IsTrue(_ctx.GameState.Apply(Ready(rebound)));
+            yield return Settle();
+            Assert.IsNull(Node(id).GetComponentInChildren<ProgressBar>(), "Fresh session has a deadline only");
+            var done = NewRead();
+            done.Jobs = Array.Empty<SliceSnapshot.JobRow>();
+            done.Buildings.Single(b => b.Id == Farm).Level++;
+            Assert.IsTrue(_ctx.GameState.Apply(Ready(done)));
+            yield return Settle();
+            Assert.IsNull(Find(id));
+            Assert.IsEmpty(_transport.Commands);
         }
 
         [UnityTest]

@@ -122,7 +122,12 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
           'Ui_display_camera_lifecycle_releases_only_its_owned_camera',
           'Local_blocked_view_has_display_output_before_any_island_exists',
         ].map(name => 'Dravio.Tests.UiDisplayCameraTests.' + name),
+        'Dravio.Tests.IslandBuilderMotionTests.Worker_follows_island_coordinates_and_rebinds_without_replaying_the_walk',
+        'Dravio.Tests.IslandDragonMotionTests.Playful_dragon_takes_a_break_to_hop_inside_its_own_wander_radius',
+        'Dravio.Tests.IslandDragonMotionTests.Rest_hunger_and_play_cannot_start_or_replay_a_feed',
         ...[
+          'Canvas_map_harvest_flies_once_on_commit_and_keeps_reduced_motion_receipts',
+          'Upgrade_marker_shares_the_producer_without_covering_collect_and_loses_the_bar_on_rebind',
           'Canvas_shared_hud_routes_verified_panels_without_demo_state',
           'Canvas_collect_waits_for_authoritative_read_and_blocks_duplicate_taps',
           'Canvas_build_requires_review_and_sends_exact_signed_placement',

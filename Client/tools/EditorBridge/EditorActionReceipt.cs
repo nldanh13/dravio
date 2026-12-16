@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text.Json;
 using Dravio.Core.Network;
 using Dravio.Integration.SliceWire;
@@ -9,6 +10,14 @@ namespace Dravio.LocalEditorBridge
     // the exact submitted/restored payload. Result numbers are event facts only.
     public static class EditorActionReceipt
     {
+        public static RewardReceipt.Entry[] Collected(JsonElement result) =>
+            result.GetProperty("entries").EnumerateArray()
+                .Select(e => new RewardReceipt.Entry {
+                    Kind = "resource", Id = e.GetProperty("resource_id").GetString()!,
+                    BuildingId = e.GetProperty("building_id").GetString()!,
+                    Amount = e.GetProperty("collected").GetInt64()
+                }).Where(e => e.Amount > 0).ToArray();
+
         public static LocalActionReceipt Project(TutorialReadView source, string endpoint, JsonElement receipt, byte[]? payload = null,
             long? requestConfigVersion = null)
         {
@@ -33,6 +42,25 @@ namespace Dravio.LocalEditorBridge
                     action.Feed.ConsumedFood != selected.GetProperty("food_qty").GetInt64() ||
                     action.Feed.XpGranted != action.Feed.ConsumedFood)
                     throw new FormatException("Feed receipt does not match the submitted selection");
+            }
+            if (action.Committed && payload != null && (endpoint == "building.create" || endpoint == "building.upgrade"))
+            {
+                var selected = SliceCodec.Raw(payload);
+                var result = receipt.GetProperty("result");
+                var job = result.GetProperty("job");
+                var building = result.GetProperty("building_id").GetString()!;
+                bool create = endpoint == "building.create";
+                // Optional display evidence only. A mismatch must not change the
+                // command outcome or bind a bar to some other building.
+                if (job.GetProperty("config_version").GetInt64() == action.ConfigVersion &&
+                    (create || selected.GetProperty("building_id").GetString() == building) &&
+                    receipt.GetProperty("server_time").TryGetDateTimeOffset(out var confirmed) &&
+                    job.GetProperty("ready_at").TryGetDateTimeOffset(out var due) && due > confirmed)
+                    action.Build = new LocalBuildConfirmation {
+                        JobId = job.GetProperty("job_id").GetString()!, BuildingId = building,
+                        CreatedDefinition = create ? selected.GetProperty("def_id").GetString()! : "",
+                        ConfirmedAt = confirmed.ToUnixTimeMilliseconds(), DueAt = due.ToUnixTimeMilliseconds()
+                    };
             }
             return action;
         }

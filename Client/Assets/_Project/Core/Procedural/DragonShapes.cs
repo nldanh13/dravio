@@ -7,6 +7,9 @@ namespace Dravio.Core.Procedural
     {
         public string FamilyId;
         public ProcMesh Body = new ProcMesh();
+        /// <summary>Tùy chọn tách đầu khỏi thân. Điểm xoay hàm nằm trong hệ tọa độ đầu.</summary>
+        public ProcMesh Head, Jaw;
+        public V3 HeadPivot, JawPivot;
         /// <summary>Null với họ không cánh.</summary>
         public ProcMesh WingL, WingR;
         public ProcMesh Tail = new ProcMesh();
@@ -32,9 +35,12 @@ namespace Dravio.Core.Procedural
 
         static V3 P(float x, float y, float z) => new V3(x, y, z);
 
-        public static DragonModel Build(string familyId, int age)
+        public static DragonModel Build(string familyId, int age) => Build(familyId, age, false);
+
+        public static DragonModel Build(string familyId, int age, bool poseableHead)
         {
             var d = new DragonModel { FamilyId = familyId };
+            if (poseableHead) { d.Head = new ProcMesh(); d.Jaw = new ProcMesh(); }
             float hsc = HeadScale(age);
             switch (familyId)
             {
@@ -49,11 +55,18 @@ namespace Dravio.Core.Procedural
         }
 
         // Đầu: sọ tròn + mõm + mắt + sừng theo kiểu.
-        static V3 Head(ProcMesh m, V3 at, float s, string horns)
+        static V3 Head(DragonModel d, V3 at, float s, string horns)
         {
+            var m = d.Head ?? d.Body;
+            if (d.Head != null)
+            {
+                d.HeadPivot = at;
+                at = V3.Zero;
+                d.JawPivot = P(0, -0.14f, 0.2f) * s;
+            }
             m.Ellipsoid("main", at, P(0.24f, 0.21f, 0.26f) * s, 8, 5);
             m.Segment("main", at + P(0, -0.03f, 0.12f) * s, at + P(0, -0.07f, 0.4f) * s, 0.15f * s, 0.1f * s, 6);
-            m.Box("belly", at + P(0, -0.14f, 0.3f) * s, P(0.16f, 0.05f, 0.2f) * s);
+            (d.Jaw ?? m).Box("belly", at + P(0, -0.14f, 0.3f) * s - d.JawPivot, P(0.16f, 0.05f, 0.2f) * s);
             foreach (var sx in new[] { -1, 1 })
             {
                 // Raised eye socket and contrasting catchlight make the face
@@ -82,7 +95,7 @@ namespace Dravio.Core.Procedural
             }
             if (horns == "crest")
                 m.Sheet("accent", at + P(0, 0.18f, 0.05f) * s, at + P(0, 0.48f, -0.15f) * s, at + P(0, 0.34f, -0.35f) * s, at + P(0, 0.15f, -0.22f) * s);
-            return at + P(0, 0.24f * s + (horns == "crest" ? 0.25f * s : 0.12f * s), 0);
+            return d.HeadPivot + at + P(0, 0.24f * s + (horns == "crest" ? 0.25f * s : 0.12f * s), 0);
         }
 
         static void Leg(ProcMesh m, V3 hip, float r, float footLen)
@@ -159,7 +172,7 @@ namespace Dravio.Core.Procedural
             m.Ellipsoid("belly", P(0, 0.42f, 0.12f), P(0.33f, 0.24f, 0.42f), 8, 4);
             for (int i = 0; i < 3; i++) m.Sheet("accent", P(0, 0.82f - i * 0.02f, 0.2f - i * 0.22f), P(0, 1.0f - i * 0.03f, 0.08f - i * 0.22f), P(0, 0.8f - i * 0.02f, -0.05f - i * 0.22f));
             m.Segment("main", P(0, 0.62f, 0.38f), P(0, 0.88f, 0.55f), 0.18f, 0.15f, 6);
-            d.HeadTop = Head(m, P(0, 0.98f, 0.68f), hs, "leaf");
+            d.HeadTop = Head(d, P(0, 0.98f, 0.68f), hs, "leaf");
             foreach (var (x, z) in new[] { (-0.26f, 0.3f), (0.26f, 0.3f), (-0.26f, -0.28f), (0.26f, -0.28f) })
                 Leg(m, P(x, 0.38f, z), 0.1f, 0.22f);
             d.TailPivot = P(0, 0.5f, -0.48f);
@@ -174,7 +187,7 @@ namespace Dravio.Core.Procedural
             m.Ellipsoid("main", P(0, 0.62f, 0), P(0.34f, 0.32f, 0.55f), 8, 5);
             m.Ellipsoid("belly", P(0, 0.54f, 0.1f), P(0.26f, 0.22f, 0.42f), 8, 4);
             m.Segment("main", P(0, 0.75f, 0.35f), P(0, 1.1f, 0.6f), 0.15f, 0.11f, 6);
-            d.HeadTop = Head(m, P(0, 1.2f, 0.72f), hs, "short");
+            d.HeadTop = Head(d, P(0, 1.2f, 0.72f), hs, "short");
             foreach (var (x, z) in new[] { (-0.2f, 0.3f), (0.2f, 0.3f), (-0.2f, -0.28f), (0.2f, -0.28f) })
                 Leg(m, P(x, 0.5f, z), 0.08f, 0.2f);
             Wings(d, P(0.22f, 0.85f, 0.12f), 0.95f, 0.7f, "membrane");
@@ -192,7 +205,7 @@ namespace Dravio.Core.Procedural
             for (int i = 0; i < 4; i++)
                 m.Ellipsoid("dark", P((i % 2 == 0 ? -0.12f : 0.12f), 0.98f, 0.3f - i * 0.2f), P(0.16f, 0.12f, 0.15f), 5, 3, i * 30);
             m.Segment("main", P(0, 0.75f, 0.45f), P(0, 0.85f, 0.65f), 0.22f, 0.2f, 6);
-            d.HeadTop = Head(m, P(0, 0.88f, 0.78f), hs * 1.1f, "stone");
+            d.HeadTop = Head(d, P(0, 0.88f, 0.78f), hs * 1.1f, "stone");
             foreach (var (x, z) in new[] { (-0.32f, 0.32f), (0.32f, 0.32f), (-0.32f, -0.32f), (0.32f, -0.32f) })
             {
                 m.Cylinder("main", P(x, 0.05f, z), 0.15f, 0.45f, 7);
@@ -227,7 +240,7 @@ namespace Dravio.Core.Procedural
             var neckTop = P(prev.X * 0.5f, 0.85f, 0.75f);
             m.Segment("main", prev, neckTop, 0.15f, 0.12f, 7);
             m.Segment("belly", prev + P(0, -0.02f, 0.05f), neckTop + P(0, -0.04f, 0.06f), 0.11f, 0.09f, 7);
-            d.HeadTop = Head(m, neckTop + P(0, 0.1f, 0.12f), hs, "crest");
+            d.HeadTop = Head(d, neckTop + P(0, 0.1f, 0.12f), hs, "crest");
             d.TailPivot = Body(0);
             SegTail(d.Tail, V3.Zero, P(-0.2f, 0, -1).Normalized, 4, 0.7f, 0.13f, "leaf");
             d.Middle = P(0, 0.35f, 0.1f);
@@ -240,7 +253,7 @@ namespace Dravio.Core.Procedural
             m.Ellipsoid("main", P(0, 0.78f, 0), P(0.3f, 0.36f, 0.42f), 8, 5, 0);
             m.Ellipsoid("belly", P(0, 0.72f, 0.12f), P(0.24f, 0.28f, 0.3f), 8, 4);
             m.Segment("main", P(0, 0.95f, 0.22f), P(0, 1.2f, 0.35f), 0.13f, 0.1f, 6);
-            d.HeadTop = Head(m, P(0, 1.3f, 0.45f), hs, "crest");
+            d.HeadTop = Head(d, P(0, 1.3f, 0.45f), hs, "crest");
             foreach (var sx in new[] { -1f, 1f })
             {
                 m.Segment("main", P(sx * 0.14f, 0.6f, 0), P(sx * 0.16f, 0.3f, 0.08f), 0.09f, 0.06f, 6);
@@ -262,7 +275,7 @@ namespace Dravio.Core.Procedural
             m.Ellipsoid("belly", P(0, 0.3f, 0.1f), P(0.27f, 0.17f, 0.55f), 9, 4);
             m.Sheet("membrane", P(0, 0.6f, 0.3f), P(0, 0.95f, -0.05f), P(0, 0.6f, -0.35f));
             m.Segment("main", P(0, 0.45f, 0.55f), P(0, 0.58f, 0.75f), 0.16f, 0.14f, 6);
-            d.HeadTop = Head(m, P(0, 0.62f, 0.88f), hs, "fin");
+            d.HeadTop = Head(d, P(0, 0.62f, 0.88f), hs, "fin");
             foreach (var (x, z) in new[] { (-0.3f, 0.35f), (0.3f, 0.35f), (-0.3f, -0.35f), (0.3f, -0.35f) })
             {
                 float sx = Math.Sign(x);

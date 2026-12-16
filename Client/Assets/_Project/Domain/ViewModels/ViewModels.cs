@@ -373,7 +373,11 @@ namespace Dravio.Domain.ViewModels
         public DragonBadge Badge;
         public string BadgeText;
         public bool Working;
+        /// <summary>Nhịp hoạt động trên đảo theo lần đồng bộ gần nhất. Bản demo và hồ sơ dùng Default.</summary>
+        public DragonIdleStyle IdleStyle;
     }
+
+    public enum DragonIdleStyle { Default, Rest, Hungry, Playful }
 
     public enum AgeSize { Small, Medium, Large }
 

@@ -176,6 +176,7 @@ namespace Dravio.App
             if (_disposed) return;
             var snapshot = _ctx.GameState.Snapshot;
             bool clockReady = _clock.TryNow(_ctx.GameState, out var serverNow);
+            ServerNow = clockReady ? serverNow : (long?)null;
             if (!_ctx.Bus.LocalBusy) _refreshingBuilds = false;
             bool visible = show && CanShow(snapshot);
             if (visible != _visible)
@@ -187,6 +188,7 @@ namespace Dravio.App
             _canvas.SetVisible(visible);
             if (!CanShow(snapshot))
             {
+                _timeline.Observe(null, null);
                 EndPlacement();
                 if (_world != null) { _world.SetSceneVisible(false); _world.Camera.InputEnabled = false; }
                 ReleasePreview();
@@ -215,6 +217,7 @@ namespace Dravio.App
                 _selectionNotice = wasJob ? "job_changed" : "selection_changed";
             }
             if (changed) ClearRestDraft();
+            var previousIsland = _shown;
             _shown = snapshot;
             string style = Loc.Current + "|" + Skin.Id;
             if (changed || _dirty || _sceneStyle != style)
@@ -222,7 +225,7 @@ namespace Dravio.App
                 var models = new List<SceneBuildingVM>();
                 foreach (var row in snapshot.Buildings)
                     if (AuthoritativeIslandProjection.TryBuilding(snapshot, row, Loc.Current, out var model)) models.Add(model);
-                _world.Sync(models, _kind == "building" ? _id : null);
+                _world.Sync(models, _kind == "building" ? _id : null, LocalBuilderRoute.Plan(previousIsland, snapshot));
                 _visibleBuildings = models;
                 ReadRestPreferences(snapshot);
                 _islandDragons = AuthoritativeIslandProjection.IslandDragons(snapshot, models, Loc.Current, _preferredHomes);
@@ -248,6 +251,10 @@ namespace Dravio.App
             if (_uiKey != key)
             {
                 _uiKey = key;
+                // The job card now carries the confirmation. Rejections and
+                // unmatched receipts keep their normal results panel.
+                if (_timeline.Observe(snapshot, receipt) && !_panelOpen)
+                    _dismissedReceipt = receipt.RequestId;
                 BuildView(snapshot);
             }
             foreach (var binding in _bindings) binding();
@@ -320,7 +327,7 @@ namespace Dravio.App
             => _kind == kind && _id == id ? Loc.Format("ui.auth_island.selected_row", ("name", text)) : text;
         Text Label(Transform parent, string text, bool title = false, string id = null)
             => AuthoritativeIslandCanvas.Label(parent, text, id, title);
-        long? ServerNow => _clock.TryNow(_ctx.GameState, out var now) ? now : (long?)null;
+        long? ServerNow { get; set; }
 
         UiButton Button(Transform parent, string text, string id, Action action, bool primary = false, bool modal = false)
         {
@@ -384,7 +391,11 @@ namespace Dravio.App
             bool shown = _panelOpen || attention || HasUndismissedFeedback(snapshot) || _selectionNotice != null;
             _canvas.ShowPanel(shown);
             BuildHarvestMarkers(snapshot, shown);
-            if (!shown) BuildDragonBadges();
+            if (!shown)
+            {
+                BuildUpgradeMarkers(snapshot);
+                BuildDragonBadges();
+            }
             if (shown)
             {
                 var body = _canvas.Body;
@@ -442,15 +453,9 @@ namespace Dravio.App
                         !SameCheckpoint(snapshot, _ctx.GameState.Snapshot)) return;
                     if (selected.JobId != null) OpenFocus("job", selected.JobId);
                 });
-                card.Bind(model);
-                if (row == null) continue;
-                _bindings.Add(() =>
-                {
-                    string detail = AuthoritativeIslandPresentation.JobTime(row, ServerNow, Loc.Current);
-                    if (model.DetailText == detail) return;
-                    model.DetailText = detail;
-                    card.Bind(model);
-                });
+                if (row == null) { card.Bind(model); continue; }
+                model.TitleText = JobTitle(snapshot, row);
+                BindJobTimer(card, model, row);
             }
         }
 
@@ -675,7 +680,7 @@ namespace Dravio.App
             if (row == null) return;
             Label(body, T("selected_job"));
             Label(body, AuthoritativeIslandPresentation.JobKind(row.Kind, Loc.Current), true);
-            Label(body, Loc.Format("ui.auth_island.job_target", ("name", AuthoritativeIslandPresentation.JobTarget(snapshot, row, Loc.Current))));
+            Label(body, Loc.Format("ui.auth_island.job_target", ("name", _timeline.Target(snapshot, row, Loc.Current))));
             Label(body, AuthoritativeIslandPresentation.JobState(row.State, Loc.Current));
             var time = Label(body, "");
             _bindings.Add(() => time.text = AuthoritativeIslandPresentation.JobTime(row, ServerNow, Loc.Current));
@@ -693,8 +698,7 @@ namespace Dravio.App
             foreach (var row in snapshot.Jobs)
             {
                 var button = Button(body, "", "auth.select.job:" + row.Id, () => Select("job", row.Id));
-                BindLabel(button, () => SelectedLabel("job", row.Id, AuthoritativeIslandPresentation.JobKind(row.Kind, Loc.Current) + " · " +
-                    AuthoritativeIslandPresentation.JobTarget(snapshot, row, Loc.Current) + "\n" + AuthoritativeIslandPresentation.JobTime(row, ServerNow, Loc.Current)));
+                BindLabel(button, () => SelectedLabel("job", row.Id, JobTitle(snapshot, row) + "\n" + AuthoritativeIslandPresentation.JobTime(row, ServerNow, Loc.Current)));
             }
         }
 
@@ -762,7 +766,7 @@ namespace Dravio.App
             {
                 if (CommandReason(snapshot, command, confirm) != null) return;
                 if (confirm) Review(snapshot, command);
-                else if (_ctx.Bus.SendLocalP1(command)) Invalidate();
+                else if (SendImmediate(command)) Invalidate();
             }, true);
             BindEnabled(button, parent, () => CommandReason(snapshot, command, confirm));
         }
@@ -828,7 +832,9 @@ namespace Dravio.App
             var confirm = Button(body, Loc.Get("ui.btn.confirm"), "auth.confirm", () =>
             {
                 if (!ReferenceEquals(_confirmAction, command) || CommandReason(snapshot, command, !care) != null) return;
-                if (_ctx.Bus.SendLocalP1(command)) { CancelConfirmation(); OpenPanel(PanelView.Overview); }
+                if (!_ctx.Bus.SendLocalP1(command)) return;
+                if (care) { CancelConfirmation(); OpenPanel(PanelView.Overview); }
+                else ClearSelection();
             }, true, true);
             BindEnabled(confirm, body, () => CommandReason(snapshot, command, !care));
             Button(body, Loc.Get("ui.btn.cancel"), "auth.cancel", () =>
@@ -917,7 +923,7 @@ namespace Dravio.App
         {
             if (_receiptUid != snapshot.Uid) { _receiptUid = snapshot.Uid; _seenFeedReceipts.Clear(); }
             var receipt = VisibleReceipt(snapshot);
-            if (receipt == null || !receipt.Committed || receipt.Endpoint != "dragon.feed" || receipt.Feed == null ||
+            if (receipt == null || !receipt.Committed || receipt.Endpoint != "dragon.feed" || receipt.Feed == null || receipt.Feed.ConsumedFood <= 0 ||
                 !_seenFeedReceipts.Add(receipt.RequestId)) return;
             // Observe even while hidden or reduced-motion: reopening a profile
             // or reconciling the same request is not another feeding event.

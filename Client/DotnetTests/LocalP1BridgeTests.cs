@@ -154,6 +154,44 @@ namespace Dravio.Tests
             return Raw(new { request_id = requestId, server_time = Time0, revision = 12, status = "committed", result, ledger_ids = Array.Empty<string>() });
         }
 
+        [Test]
+        public void Harvest_projection_carries_the_actual_source_across_transport_copies()
+        {
+            var raw = Wire.SliceCodec.Raw(Receipt("building.collect", Guid.NewGuid().ToString("D")));
+            var entries = Bridge.EditorActionReceipt.Collected(raw.GetProperty("result"));
+            var reward = new BridgeCore.RewardReceipt { Entries = entries }.Copy();
+            entries.Single().BuildingId = "different";
+            var frame = new BridgeCore.LocalTransportFrame { Rewards = reward };
+            var exported = Bridge.EditorSnapshotMapper.Serialize(frame);
+            var imported = JsonSerializer.Deserialize<LocalTransportFrame>(exported, new JsonSerializerOptions { IncludeFields = true });
+            var entry = imported.Rewards.Copy().Entries.Single();
+            Assert.AreEqual(("actual-farm", "food", 7L), (entry.BuildingId, entry.Id, entry.Amount));
+            var empty = Wire.SliceCodec.Raw(Raw(new { entries = Array.Empty<object>() }));
+            Assert.IsEmpty(Bridge.EditorActionReceipt.Collected(empty));
+        }
+
+        [TestCase(BridgeCore.LocalP1Action.CreateBuilding, "new-server-building", "BLD_005")]
+        [TestCase(BridgeCore.LocalP1Action.UpgradeBuilding, "actual-farm", "")]
+        public void Build_event_uses_receipt_times_and_checked_selection(BridgeCore.LocalP1Action kind, string id, string definition)
+        {
+            var view = View();
+            var plan = Bridge.EditorP1Plan.Build(view, Command(kind));
+            var doc = JsonNode.Parse(Receipt(plan.Endpoint, Guid.NewGuid().ToString("D")));
+            doc["result"]["job"]["ready_at"] = "2026-12-11T00:01:00.000Z";
+            BridgeCore.LocalActionReceipt Project() => Bridge.EditorActionReceipt.Project(view, plan.Endpoint,
+                Wire.SliceCodec.Raw(Raw(doc)), plan.Payload, 1);
+            var projected = Project();
+            var copy = projected.Copy();
+            projected.Build.JobId = "changed";
+            Assert.AreEqual(("job-51", id, definition), (copy.Build.JobId, copy.Build.BuildingId, copy.Build.CreatedDefinition));
+            Assert.AreEqual(60000L, copy.Build.DueAt - copy.Build.ConfirmedAt);
+            doc["result"]["job"]["config_version"] = 2;
+            Assert.IsNull(Project().Build);
+            doc["result"]["job"]["config_version"] = 1;
+            doc["result"]["job"]["ready_at"] = Time0;
+            Assert.IsNull(Project().Build);
+        }
+
         [TestCase(BridgeCore.LocalP1Action.CollectBuilding)]
         [TestCase(BridgeCore.LocalP1Action.CreateBuilding)]
         [TestCase(BridgeCore.LocalP1Action.UpgradeBuilding)]

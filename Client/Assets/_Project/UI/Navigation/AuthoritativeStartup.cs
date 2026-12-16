@@ -100,6 +100,9 @@ namespace Dravio.UI.Navigation
         int _canvasReadyFrame = -1;
         long _dialogVersion;
         public Action ReturnHome { get; set; }
+        // Only the visible local island can present one confirmed collection
+        // inline. Keep the ordinary dialog if it cannot render that reward.
+        public Func<RewardReceipt, bool> TryPresentHarvest { get; set; }
         public bool FocusOpen => _focus != null || _focusMissing;
         // Presentation-only access for the local Canvas. Never expose the
         // mutable receipt queue or let a retired button close its successor.
@@ -250,6 +253,8 @@ namespace Dravio.UI.Navigation
             if (_receipt == null && !ModalOpen)
             {
                 _receipt = state.TakeReward();
+                if (_receipt?.Endpoint == "building.collect" && TryPresentHarvest?.Invoke(_receipt.Copy()) == true)
+                    _receipt = null;
                 if (_receipt != null) QueueDialog("reward_popup");
             }
         }

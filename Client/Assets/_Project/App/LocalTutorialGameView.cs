@@ -51,6 +51,7 @@ namespace Dravio.App
                 {
                     OpenDiagnostics = () => { _diagnostics = true; _island.Update(false); }
                 };
+                _experience.TryPresentHarvest = _island.TryPresentHarvest;
                 _system = new AuthoritativeSystemCanvas(context, _experience, transform, () => VisibleSurface, OpenSelection);
             }
         }
