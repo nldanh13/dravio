@@ -209,13 +209,14 @@ namespace Dravio.App
             var row = site.Row;
             var info = LocalDragonWork.Inspect(read, dragon);
             Label(body, SiteName(read, row), true);
+            CourierChoice(body, read, site, dragon);
             var box = BuildingCard(body, "WorkPreview");
             Label(box, WorkerName(read, dragon)).color = Tokens.TextPrimary;
             if (info != null)
             {
                 var reference = Label(box, info.Potential(Loc.Current), id: "auth.work.potential");
                 reference.color = Tokens.BrandPrimary;
-                reference.fontStyle = FontStyle.Bold;
+                Ui.Bold(reference);
                 Label(box, LocalDragonWork.Vitals(dragon, Loc.Current));
             }
             Label(box, Loc.Get("ui.work.scope"), id: "auth.work.scope");

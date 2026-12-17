@@ -186,6 +186,57 @@ savepoint before_bulk;
 insert into game.local_build_jobs(uid,job_id,building_id,def_id,x,y,rotation,target_level,ready_at,cost)
  select a.uid,gen_random_uuid(),b.id,b.def,b.x,-15,0,1,date_trunc('milliseconds',clock_timestamp())-interval '125 seconds','{}'
  from game.accounts a cross join (values ('second-farm','BLD_004',-15),('mill','BLD_005',8)) b(id,def,x);
+-- A single pickup uses the last published read even if jobs or fresh
+-- production mature before arrival. No rejected request settles those jobs.
+savepoint single_arrival;
+create temp table arrival as select revision,gen_random_uuid() req from game.accounts;
+select is(pg_temp.step('37000000-0000-4000-8000-000000000024','building.collect',
+ (select (receipt->>'revision')::bigint-1 from harvest_receipt),jsonb_build_object('building_id',building_id)),
+ (select receipt from harvest_receipt),'first tutorial pickup replays unchanged after completion') from game.local_tutorial_farms;
+select throws_ok($q$select pg_temp.step(gen_random_uuid(),'building.collect',revision,'{"building_id":"mill","amount":999}') from arrival$q$,
+ '22023','Invalid collection payload','arrival cannot specify a client reward');
+select is(pg_temp.step(gen_random_uuid(),'building.collect',revision,'{"building_id":"foreign"}')->>'error_code',
+ 'NOT_OWNED','unowned pickup rejected') from arrival;
+select is(pg_temp.step(gen_random_uuid(),'building.collect',revision,'{"building_id":"hq"}')->>'error_code',
+ 'NOT_PRODUCER','HQ pickup rejected') from arrival;
+select throws_ok($q$select pg_temp.step(gen_random_uuid(),'building.collect',revision-1,'{"building_id":"mill"}') from arrival$q$,
+ 'P0001','VERSION_MISMATCH','a genuinely stale single pickup is still refused');
+select is((select count(*) from game.local_build_jobs),2::bigint,'rejections and old receipt did not settle due jobs');
+create temp table mill_pickup as select pg_temp.step(req,'building.collect',revision,'{"building_id":"mill"}') receipt from arrival;
+select is((select revision from game.accounts),(select revision+1 from arrival),'due jobs and single pickup publish once');
+select is((select receipt->'result' from mill_pickup),
+ (select jsonb_build_object('entries',jsonb_build_array(jsonb_build_object('building_id','mill','resource_id','wood','collected',produced)),
+  'wallet_delta',jsonb_build_array(jsonb_build_object('resource_id','wood','amount',produced))) from game.local_producers where building_id='mill'),
+ 'only the selected mill pays out its elapsed production');
+select is((select amount-1000 from game.balances where resource='wood'),
+ (select produced from game.local_producers where building_id='mill'),'mill credit matches the balance');
+select is((pg_temp.milestone('QST_031')->>'progress')::bigint,
+ (select produced from game.local_producers where building_id='mill'),'pickup advances the wood quest on its own checkpoint');
+select ok((select jsonb_array_length(snapshot->'jobs')=0 from game.read_projections)
+ and (select count(*)=2 from game.read_projections p,lateral jsonb_array_elements(p.snapshot->'buildings') b
+  where (b->>'building_id'='mill' and (b->>'buffer_amount')::bigint=0)
+     or (b->>'building_id'='second-farm' and (b->>'buffer_amount')::bigint>0)),
+ 'same checkpoint removes finished jobs and preserves the other producer');
+update game.local_producers set origin_at=origin_at-interval '3 minutes';
+update game.local_tutorial_farms set created_at=created_at-interval '3 minutes';
+select is(pg_temp.step(req,'building.collect',revision,'{"building_id":"mill"}'),(select receipt from mill_pickup),
+ 'retry after another production interval returns the original receipt') from arrival;
+select is((select buffer from game.local_producers where building_id='mill'),0::bigint,'replay leaves the mill clock untouched');
+select is((select count(*) from game.ledger_entries l join arrival a on l.request_id=a.req),1::bigint,'exact replay pays once');
+create temp table starter_pickup as select pg_temp.step(gen_random_uuid(),'building.collect',a.revision+1,
+ jsonb_build_object('building_id',f.building_id)) receipt from arrival a cross join game.local_tutorial_farms f;
+select is((select (receipt->>'revision')::bigint from starter_pickup),(select revision+2 from arrival),
+ 'starter and simultaneous mill refill share one new revision');
+select is((select amount-650 from game.balances where resource='food'),
+ (select produced_total from game.local_tutorial_farms),'starter pays only its own food');
+select ok((select buffer_amount=0 from game.local_tutorial_farms) and (select buffer>0 from game.local_producers where building_id='mill'),
+ 'starter pickup leaves refilled mill intact');
+update game.local_producers set origin_at=date_trunc('milliseconds',clock_timestamp()),produced=0,buffer=0 where building_id='mill';
+create temp table empty_pickup as select pg_temp.step(gen_random_uuid(),'building.collect',revision,'{"building_id":"mill"}') receipt from game.accounts;
+select is(receipt->'result','{"entries":[],"wallet_delta":[]}'::jsonb,'empty mill cannot collect another building') from empty_pickup;
+select is(receipt->'ledger_ids','[]'::jsonb,'empty mill produces no ledger credit') from empty_pickup;
+set constraints all immediate;
+rollback to single_arrival;
 -- One delta must advance the original farm even when settling other producers
 -- would already force a journal entry. Then test bulk settlement independently.
 savepoint simultaneous_read;
@@ -275,6 +326,18 @@ select is(pg_temp.care(gen_random_uuid(),1,null,'foreign')->>'error_code','NOT_O
 select is((select count(*) from game.local_build_jobs),1::bigint,'rejected feed leaves due job untouched');
 -- The old starter row remains as tutorial identity after an upgrade.
 -- At the same deadline only the transferred producer can be credited.
+savepoint single_after_upgrade;
+create temp table upgraded_single as select pg_temp.step(j.req,'building.collect',j.revision,
+ jsonb_build_object('building_id',f.building_id)) receipt from farm_due j cross join game.local_tutorial_farms f;
+select is((select jsonb_array_length(receipt->'ledger_ids') from upgraded_single),1,'first upgrade pays a single ledger credit');
+select is((select amount-650 from game.balances where resource='food'),(
+ select f.buffer_amount-f.produced_total+
+  floor(extract(epoch from j.ready_at-f.created_at)*(game.farm_rules()->>'rate_per_hour')::int/3600)::bigint+p.produced
+ from game.local_tutorial_farms f cross join farm_due j join game.local_producers p on p.origin_at=j.ready_at),
+ 'single pickup uses both production rates across the upgrade boundary');
+select ok((select level=2 and buffer=0 from game.local_producers),'upgraded clock is authoritative after pickup');
+set constraints all immediate;
+rollback to single_after_upgrade;
 savepoint bulk_after_upgrade;
 create temp table upgraded_bulk as select pg_temp.collect_all(req,revision) receipt from farm_due;
 select is((select jsonb_array_length(receipt->'result'->'entries') from upgraded_bulk),1,

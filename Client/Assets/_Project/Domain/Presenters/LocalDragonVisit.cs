@@ -8,7 +8,7 @@ using Dravio.Domain.ViewModels;
 
 namespace Dravio.Domain.Presenters
 {
-    // Pure scenery choreography. No assignments, jobs, rates or timed rewards.
+    // Both trips use the same collision-free path. Travel time never sets a payout.
     public sealed class LocalDragonVisit
     {
         const int Side = LocalBuildPlacement.GridSize, Half = Side / 2;
@@ -29,16 +29,31 @@ namespace Dravio.Domain.Presenters
 
         public static LocalDragonVisit Plan(SliceSnapshot snapshot, IReadOnlyList<SceneDragonVM> dragons,
             string dragonId, string buildingId, LocalIslandLandscape scenery = null)
+            => Route(snapshot, dragons, dragonId, Target(snapshot, dragonId, buildingId, false), scenery);
+
+        public static LocalDragonVisit PlanCourier(SliceSnapshot snapshot, IReadOnlyList<SceneDragonVM> dragons,
+            string dragonId, string buildingId, LocalIslandLandscape scenery = null)
+            => Route(snapshot, dragons, dragonId, Target(snapshot, dragonId, buildingId, true), scenery);
+
+        internal static SliceSnapshot.BuildingRow Target(SliceSnapshot snapshot, string dragonId, string buildingId,
+            bool courier)
         {
-            if (snapshot?.CompletedSteps?.Length != 11 || snapshot.ActiveDragons == null || dragons == null ||
+            if (snapshot?.CompletedSteps?.Length != 11 || snapshot.ActiveDragons == null ||
                 string.IsNullOrWhiteSpace(dragonId) || string.IsNullOrWhiteSpace(buildingId) ||
                 LocalBuildPlacement.MapState(snapshot, BuildingCatalog.Hq, 0) != LocalPlacementState.Clear ||
                 snapshot.Jobs.Any(j => j.Kind == "build" && j.TargetId == buildingId)) return null;
             var dragon = Array.Find(snapshot.ActiveDragons, d => d?.Id == dragonId);
             var site = LocalProductionOverview.Build(snapshot).FirstOrDefault(s => s.Row.Id == buildingId);
-            if (LocalDragonWork.Inspect(snapshot, dragon)?.At(site) != WorkPreviewBlock.None) return null;
-            var target = site.Row;
+            var block = LocalDragonWork.Inspect(snapshot, dragon)?.At(site);
+            // A full store prevents production support but is ready for pickup.
+            if (block != WorkPreviewBlock.None && !(courier && block == WorkPreviewBlock.Full)) return null;
+            return courier && !site.HasStoredUnits ? null : site.Row;
+        }
 
+        static LocalDragonVisit Route(SliceSnapshot snapshot, IReadOnlyList<SceneDragonVM> dragons,
+            string dragonId, SliceSnapshot.BuildingRow target, LocalIslandLandscape scenery)
+        {
+            if (target == null || dragons == null) return null;
             var blocked = new bool[Side * Side];
             var occupied = new HashSet<int>();
             foreach (var b in snapshot.Buildings)

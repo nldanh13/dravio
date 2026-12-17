@@ -89,7 +89,7 @@ namespace Dravio.App
             string duration = Fmt.Duration(preview.Seconds, Loc.Current);
             var title = Label(parent, confirming ? Loc.Format("ui.bld.time", ("t", duration)) :
                 Loc.Format("ui.auth_island.next_level", ("n", N(preview.Quote.TargetLevel)), ("t", duration)), id: prefix + ".time");
-            title.fontStyle = FontStyle.Bold;
+            Ui.Bold(title);
             title.color = Tokens.BrandPrimary;
             for (int i = 0; i < preview.Changes.Length; i++)
                 Label(parent, preview.Changes[i], id: prefix + ".change." + i).color = Tokens.SuccessText;

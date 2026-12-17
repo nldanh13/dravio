@@ -39,6 +39,23 @@ namespace Dravio.UI.Theme
         public static Color TextDisabled => TextTertiary;
         static readonly Color _textOnBrand = Hex("#1E2A33");
         public static Color TextOnBrand => Skin.Palette("color.text.on_brand", _textOnBrand);
+        /// <summary>Chữ có bóng tối đặt thẳng lên cảnh đảo/biển, không có nền panel. Skin nền sáng (chữ panel tối) phải đặt riêng.</summary>
+        public static Color TextOnScene => Skin.Palette("color.text.on_scene", TextPrimary);
+        /// <summary>Màu chữ trên nền đặc <paramref name="fill"/>: giữ <paramref name="preferred"/> nếu đọc được (≥ 3:1), không thì lấy trắng hoặc tối, cái nào rõ hơn.</summary>
+        public static Color On(Color fill, Color preferred)
+        {
+            if (Contrast(fill, preferred) >= 3f) return preferred;
+            return Contrast(fill, Color.white) >= Contrast(fill, _textOnBrand) ? Color.white : _textOnBrand;
+        }
+
+        static float Contrast(Color a, Color b)
+        {
+            float x = Luminance(a), y = Luminance(b);
+            return (Mathf.Max(x, y) + 0.05f) / (Mathf.Min(x, y) + 0.05f);
+        }
+
+        static float Luminance(Color c) => 0.2126f * Linear(c.r) + 0.7152f * Linear(c.g) + 0.0722f * Linear(c.b);
+        static float Linear(float v) => v <= 0.04045f ? v / 12.92f : Mathf.Pow((v + 0.055f) / 1.055f, 2.4f);
         static readonly Color _brandPrimary = Hex("#F2C94C");
         public static Color BrandPrimary => Skin.Palette("color.brand", _brandPrimary);
         static readonly Color _successBg = Hex("#226B44");
@@ -166,6 +183,12 @@ namespace Dravio.UI.Theme
         public static bool HighContrast;
         public static bool ReducedMotion;
 
-        public static int Sp(int token) => token == Tokens.TypeDisplay ? token : Mathf.RoundToInt(token * _textScale);
+        public static int Sp(int token)
+        {
+            if (token == Tokens.TypeDisplay) return token;
+            if (token == Tokens.TypeTitle) token = Skin.Size("size.title", token);
+            else if (token == Tokens.TypeCaption) token = Skin.Size("size.caption", token);
+            return Mathf.RoundToInt(token * _textScale);
+        }
     }
 }

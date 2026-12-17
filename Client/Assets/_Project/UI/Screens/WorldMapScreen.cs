@@ -54,7 +54,7 @@ namespace Dravio.UI.Screens
             _scroll.viewport = viewport;
             _scroll.content = _content;
 
-            var note = Ui.Text(area, "Note", "", Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.LowerLeft);
+            var note = Ui.Text(area, "Note", "", Tokens.TypeCaption, Tokens.TextOnScene, TextAnchor.LowerLeft);
             Ui.Place(note.rectTransform, Ui.BottomLeft, new Vector2(Tokens.Space2, Tokens.Space2), new Vector2(360, 18));
             note.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.8f);
             note.raycastTarget = false;
@@ -128,7 +128,7 @@ namespace Dravio.UI.Screens
             b.Label.transform.SetAsLastSibling();
             Ui.Place(b.Label.rectTransform, Ui.BottomRight, new Vector2(-1, 1), new Vector2(20, 20));
             b.Label.fontSize = Mathf.Min(b.Label.fontSize, 14);
-            b.Label.fontStyle = FontStyle.Bold;
+            Ui.Bold(b.Label);
             b.Label.raycastTarget = false;
             string id = n.Id;
             b.Clicked += () =>
@@ -137,7 +137,7 @@ namespace Dravio.UI.Screens
                 Refresh();
             };
 
-            var name = Ui.Text(root, "Name", n.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperCenter, true);
+            var name = Ui.Text(root, "Name", n.NameText, Tokens.TypeCaption, Tokens.TextOnScene, TextAnchor.UpperCenter, true);
             // Wrap long translations inside a bounded two-line label.
             Ui.Place(name.rectTransform, Ui.TopCenter, new Vector2(0, -(Tile * 0.5f + Dot * 0.5f + 4)), new Vector2(96, 30));
             name.resizeTextForBestFit = true;
@@ -146,7 +146,7 @@ namespace Dravio.UI.Screens
             name.verticalOverflow = VerticalWrapMode.Truncate;
             name.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.85f);
             name.raycastTarget = false;
-            var lk = Ui.Text(root, "Lock", n.LockText ?? "", Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.LowerCenter);
+            var lk = Ui.Text(root, "Lock", n.LockText ?? "", Tokens.TypeCaption, Tokens.TextOnScene, TextAnchor.LowerCenter);
             Ui.Place(lk.rectTransform, Ui.BottomCenter, new Vector2(0, Tile * 0.5f + Dot * 0.5f + 2), new Vector2(Tile * 2, 14));
             lk.raycastTarget = false;
             lk.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.85f);

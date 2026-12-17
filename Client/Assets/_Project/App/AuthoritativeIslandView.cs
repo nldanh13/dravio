@@ -27,7 +27,8 @@ namespace Dravio.App
         readonly AuthoritativeIslandCanvas _canvas;
         readonly ReadPresentationClock _clock = new ReadPresentationClock(() => Time.realtimeSinceStartupAsDouble);
         readonly LocalBuildRefresh _buildRefresh = new LocalBuildRefresh();
-        bool _refreshingBuilds;
+        readonly LocalStockRefresh _stockRefresh = new LocalStockRefresh();
+        bool _refreshingIsland;
         const string LandscapeKey = "Dravio.Local.Landscape.v1";
         bool _showLandscape = PlayerPrefs.GetInt(LandscapeKey, 1) != 0;
         bool _landscapeSaveFailed;
@@ -56,7 +57,7 @@ namespace Dravio.App
         string _feedQuantity = "1";
 
         public bool Prepared => !_disposed && _world != null && _shown != null && CanShow(_ctx.GameState.Snapshot);
-        public bool HasSelection => _id != null || _confirmAction != null || _panelOpen ||
+        public bool HasSelection => _courier != null || _id != null || _confirmAction != null || _panelOpen ||
             _selectionNotice != null || HasUndismissedFeedback(_ctx.GameState.Snapshot);
         public bool HasConfirmation => _confirmAction != null;
         bool OwnsSurface => !_disposed && _visible && _isIslandSurface();
@@ -108,6 +109,11 @@ namespace Dravio.App
         public void Back()
         {
             if (_disposed) return;
+            if (_courier != null)
+            {
+                if (_courier.Outbound || _courierHome >= 0) InterruptCourier();
+                return;
+            }
             if (_confirmAction != null) CancelConfirmation();
             else if (_panelView == PanelView.Rest) CancelRest();
             else if (_panelView == PanelView.Work) BackFromWork();
@@ -116,7 +122,7 @@ namespace Dravio.App
 
         public bool OpenFocus(string kind, string id)
         {
-            if (_disposed || _confirmAction != null || !CanShow(_ctx.GameState.Snapshot) ||
+            if (_disposed || CourierBlocksInput() || _confirmAction != null || !CanShow(_ctx.GameState.Snapshot) ||
                 !AuthoritativeIslandProjection.HasSelection(_ctx.GameState.Snapshot, kind, id)) return false;
             Select(kind, id);
             return true;
@@ -154,7 +160,7 @@ namespace Dravio.App
             // HUD callbacks can outlive a frame. Recheck ownership before even
             // read-only navigation; a queued modal/takeover owns the surface.
             var snapshot = _ctx.GameState.Snapshot;
-            if (!OwnsSurface || _confirmAction != null || !CanShow(snapshot) ||
+            if (!OwnsSurface || CourierBlocksInput() || _confirmAction != null || !CanShow(snapshot) ||
                 !SameCheckpoint(_shown, snapshot) || string.IsNullOrEmpty(target)) return;
             switch (target)
             {
@@ -187,7 +193,7 @@ namespace Dravio.App
             var snapshot = _ctx.GameState.Snapshot;
             bool clockReady = _clock.TryNow(_ctx.GameState, out var serverNow);
             ServerNow = clockReady ? serverNow : (long?)null;
-            if (!_ctx.Bus.LocalBusy) _refreshingBuilds = false;
+            if (!_ctx.Bus.LocalBusy) _refreshingIsland = false;
             bool visible = show && CanShow(snapshot);
             if (visible != _visible)
             {
@@ -196,6 +202,7 @@ namespace Dravio.App
             }
             _visible = visible;
             _canvas.SetVisible(visible);
+            if (!visible && _courier != null) InterruptCourier();
             if (_panelView == PanelView.Work && (!visible || !CanVisit(snapshot)))
                 _world?.StopWorkPreview();
             if (!CanShow(snapshot))
@@ -239,6 +246,7 @@ namespace Dravio.App
                 ClearRestDraft();
                 if (_panelView == PanelView.Work) ReconcileWork(snapshot);
             }
+            if (visible) AdvanceCourier(snapshot);
             var previousIsland = _shown;
             _shown = snapshot;
             string style = Loc.Current + "|" + Skin.Id;
@@ -268,7 +276,8 @@ namespace Dravio.App
             var receipt = VisibleReceipt(snapshot);
             string key = string.Join("|", snapshot.Uid, snapshot.Epoch, snapshot.Revision, snapshot.AsOfMilliseconds,
                 snapshot.ConfigVersion, snapshot.ServerReady, Loc.Current, DisplaySettings.TextScale, DisplaySettings.UiScale,
-                DisplaySettings.HighContrast, Skin.Id, _world.WorkPreviewActive, _panelView, _panelOpen, _kind, _id, _selectionNotice, _dismissedReceipt,
+                DisplaySettings.HighContrast, Skin.Id, _world.WorkPreviewActive, _world.CanCheerCourier,
+                _panelView, _panelOpen, _kind, _id, _selectionNotice, _dismissedReceipt,
                 _ctx.GameState.CanWrite, _ctx.GameState.CanCollectAll, _ctx.Bus.LocalBusy, _ctx.Bus.BattlePending,
                 _ctx.GameState.Pending, _ctx.GameState.StorageBlocked,
                 _ctx.GameState.ConnectionReason, _confirmAction != null, HudCapabilities, receipt?.RequestId, receipt?.Committed, receipt?.ErrorCode);
@@ -285,11 +294,20 @@ namespace Dravio.App
             SyncPlacementInput();
             if (_previewImage != null) _previewImage.texture = _previewTexture;
             ObserveFeedReceipt(snapshot);
-            if (clockReady && CanRefreshBuilds(receipt) && _buildRefresh.TakeDue(snapshot, serverNow))
-                _refreshingBuilds = _ctx.Bus.LocalAction(LocalOperation.Refresh);
+            if (_courier == null && clockReady && CanRefreshIsland(receipt))
+            {
+                // Only check for new stock on an idle island. Never interrupt a
+                // selection or refresh over a player reviewing a transaction.
+                bool idle = !_panelOpen && _id == null && _selectionNotice == null && Application.isFocused &&
+                    Input.touchCount == 0 && !Input.GetMouseButton(0);
+                if (_buildRefresh.TakeDue(snapshot, serverNow) ||
+                    (idle && _stockRefresh.TakeDue(snapshot, _ctx.GameState.ServerTimeSample,
+                        _ctx.GameState.ServerTimeMilliseconds, serverNow)))
+                    _refreshingIsland = _ctx.Bus.LocalAction(LocalOperation.Refresh);
+            }
         }
 
-        bool CanRefreshBuilds(LocalActionReceipt receipt)
+        bool CanRefreshIsland(LocalActionReceipt receipt)
         {
             if (!OwnsSurface || !_ctx.Bus.LocalP1Available || _ctx.Bus.LocalBusy || _ctx.Bus.BattlePending ||
                 _confirmAction != null) return false;
@@ -331,7 +349,7 @@ namespace Dravio.App
 
         void OnTap(Vector2 screen)
         {
-            if (!OwnsSurface || _confirmAction != null || _panelView == PanelView.Build || _canvas.ContainsPointer(screen)) return;
+            if (!OwnsSurface || CourierBlocksInput() || _confirmAction != null || _panelView == PanelView.Build || _canvas.ContainsPointer(screen)) return;
             if (!SameCheckpoint(_shown, _ctx.GameState.Snapshot)) return;
             if (_panelView == PanelView.Rest) { PickRest(screen); return; }
             if (_panelView == PanelView.Work) { PickWork(screen); return; }
@@ -410,9 +428,15 @@ namespace Dravio.App
             AuthoritativeIslandCanvas.Clear(_canvas.Confirmation);
             var hud = AuthoritativeIslandHudProjection.Build(_ctx.GameState, ServerNow, Loc.Current, HudCapabilities);
             _canvas.Hud.Bind(hud);
+            if (_courier != null)
+            {
+                BuildCourierHud(snapshot);
+                _canvas.Reflow();
+                return;
+            }
             BuildJobsDock(snapshot, hud);
             bool attention = snapshot.CompletedSteps.Length < 11 ||
-                (!_refreshingBuilds && LocalConnectionPresenter.MessageKey(_ctx.GameState, _ctx.Bus.LocalBusy) != null);
+                (!_refreshingIsland && LocalConnectionPresenter.MessageKey(_ctx.GameState, _ctx.Bus.LocalBusy) != null);
             bool shown = _panelOpen || attention || HasUndismissedFeedback(snapshot) || _selectionNotice != null;
             _canvas.ShowPanel(shown);
             BuildHarvestMarkers(snapshot, shown);
@@ -423,7 +447,10 @@ namespace Dravio.App
                 BuildDragonBadges();
             }
             else if (!attention && _panelView == PanelView.Overview && _kind == "dragon" && _id != null)
+            {
                 BuildDragonBadges(_id);
+                BuildCourierMarkers(snapshot);
+            }
             if (shown)
             {
                 var body = _canvas.Body;
@@ -654,8 +681,8 @@ namespace Dravio.App
             else if (!inWorld) Label(body, T("unknown_model"));
             BuildFeedback(body, snapshot);
             DragonVitals(body, snapshot, dragon);
-            if (snapshot.CompletedSteps.Length == 11) BuildCare(body, snapshot, dragon);
             if (inWorld && snapshot.CompletedSteps.Length == 11) WorkEntry(body, snapshot, "dragon", dragon.Id);
+            if (snapshot.CompletedSteps.Length == 11) BuildCare(body, snapshot, dragon);
             if (inWorld) RestControl(body, snapshot, dragon.Id);
         }
 
@@ -957,6 +984,7 @@ namespace Dravio.App
         public void Dispose()
         {
             if (_disposed) return;
+            InterruptCourier();
             _disposed = true;
             ClearRestDraft();
             _visible = false;

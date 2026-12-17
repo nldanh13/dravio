@@ -293,7 +293,7 @@ namespace Dravio.UI.Screens
             var chip = Ui.Image(holder, "LevelChip", Tokens.BrandPrimary, 10);
             _levelChip = chip.rectTransform;
             Ui.Place(chip.rectTransform, Ui.BottomCenter, Vector2.zero, new Vector2(44, 20));
-            _level = Ui.Text(chip.rectTransform, "Level", "", Tokens.TypeCaption, Tokens.TextOnBrand, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+            _level = Ui.Text(chip.rectTransform, "Level", "", Tokens.TypeCaption, Tokens.On(Tokens.BrandPrimary, Tokens.TextOnBrand), TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(_level.rectTransform, 2, 2, 0, 0);
 
             var btn = bg.gameObject.AddComponent<Button>();

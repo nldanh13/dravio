@@ -29,6 +29,7 @@ namespace Dravio.UI.Theme
         static readonly Dictionary<string, Sprite> Sprites = new Dictionary<string, Sprite>();
         static readonly Dictionary<string, SkinModel> Models = new Dictionary<string, SkinModel>();
         static readonly Dictionary<string, Color> Colors = new Dictionary<string, Color>();
+        static readonly Dictionary<string, Font> Fonts = new Dictionary<string, Font>();
 
         public static bool IsPlaceholder => Id == SkinCatalog.Placeholder;
 
@@ -90,11 +91,42 @@ namespace Dravio.UI.Theme
         }
 #endif
 
+#if UNITY_EDITOR
+        const string V2Menu = "Dravio/Skin/Use Dravio V2";
+
+        [UnityEditor.MenuItem(V2Menu, true)]
+        static bool CanSelectV2() => !UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode;
+
+        /// <summary>Chọn dravio_v2 cho Editor; chỉ lưu khi mọi ảnh đã duyệt đều nạp được.</summary>
+        [UnityEditor.MenuItem(V2Menu)]
+        static void SelectV2()
+        {
+            if (!CanSelectV2()) return;
+            string previous = Id;
+            Load("dravio_v2", save: false);
+            var missing = new List<string>();
+            foreach (var slot in Manifest.Approvals.Keys)
+                if (Sprite(slot) == null) missing.Add(slot);
+            int count = Manifest.Approvals.Count;
+            if (Id != "dravio_v2" || count == 0 || missing.Count > 0 || Manifest.Errors.Count > 0)
+            {
+                Debug.LogWarning("[Dravio Skin] Preview unavailable. Slots: " + count +
+                    ", missing: " + string.Join(", ", missing) + ", manifest errors: " + Manifest.Errors.Count);
+                Load(previous, save: false);
+                return;
+            }
+            PlayerPrefs.SetString(PrefKey, Id);
+            PlayerPrefs.Save();
+            Debug.Log("[Dravio Skin] dravio_v2: " + count + " sprites. Press Play to preview.");
+        }
+#endif
+
         public static void Load(string id, bool save = true)
         {
             Sprites.Clear();
             Models.Clear();
             Colors.Clear();
+            Fonts.Clear();
             Rejected.Clear();
             Id = string.IsNullOrEmpty(id) ? SkinCatalog.Placeholder : id;
             Manifest = new SkinManifest();
@@ -163,6 +195,23 @@ namespace Dravio.UI.Theme
             Models[slot] = m;
             return m;
         }
+
+        /// <summary>Font của skin (<c>font.*</c>, tệp trong Resources/Fonts), hoặc null (dùng font tạm).</summary>
+        public static Font Font(string key)
+        {
+            if (Fonts.TryGetValue(key, out var cached)) return cached;
+            Font font = null;
+            if (Manifest.Fonts.TryGetValue(key, out var name))
+            {
+                font = Resources.Load<Font>("Fonts/" + name);
+                if (font == null) Debug.LogWarning("[Skin " + Id + "] Không có Resources/Fonts/" + name + ", dùng font tạm.");
+            }
+            Fonts[key] = font;
+            return font;
+        }
+
+        /// <summary>Cỡ chữ sp của skin (<c>size.*</c>), hoặc token mặc định.</summary>
+        public static int Size(string key, int fallback) => Manifest.Sizes.TryGetValue(key, out int sp) ? sp : fallback;
 
         /// <summary>Màu trong bảng màu của skin (<c>color.*</c>, <c>tint.*</c>), hoặc mặc định của bản tạm.</summary>
         public static Color Palette(string key, Color fallback)

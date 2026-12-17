@@ -31,6 +31,7 @@ namespace Dravio.App
         // Returning false leaves the verified receipt in the normal dialog.
         internal bool TryPresentHarvest(RewardReceipt reward)
         {
+            if (PresentCourier(reward)) return true;
             var sent = _collectSelection;
             _collectSelection = null;
             if (sent == null || !OwnsSurface || _confirmAction != null || _ctx.Bus.BattlePending ||
@@ -95,13 +96,23 @@ namespace Dravio.App
             Ui.Row(line, Tokens.Space2);
             Ui.Size(ResourceIcon.Create(line, row.BufferResource, 32), width: 32, height: 32);
             var title = Label(line, SiteName(snapshot, row), id: prefix + ".name");
-            title.fontStyle = FontStyle.Bold;
+            Ui.Bold(title);
             title.color = Tokens.TextPrimary;
             if (upgrading)
                 Label(card, Loc.Get("ui.reason.upgrading"), id: prefix + ".upgrading").color = Tokens.BrandPrimary;
             BuildProductionDetails(card, snapshot, row, prefix);
             CommandButton(card, snapshot, LocalP1Command.At(snapshot, LocalP1Action.CollectBuilding, row.Id),
                 Loc.Get("ui.local_p1.collect"), "auth.jobs.collect:" + row.Id, false);
+            if (!upgrading && snapshot.ActiveDragons.Length > 0 && CanVisit(snapshot) &&
+                LocalProductionPresentation.Build(snapshot, row) != null)
+                Button(card, Loc.Get("ui.courier.choose"), "auth.jobs.courier:" + row.Id, () =>
+                {
+                    if (!CurrentVisit(snapshot)) return;
+                    Select("building", row.Id);
+                    OpenPanel(PanelView.Work);
+                    if (snapshot.ActiveDragons.Length == 1) ChooseWork(snapshot, snapshot.ActiveDragons[0].Id);
+                    else FrameChoices(snapshot);
+                });
             Button(card, Loc.Get("ui.local_p1.view_building"), "auth.jobs.view:" + row.Id, () =>
             {
                 if (SameCheckpoint(snapshot, _ctx.GameState.Snapshot)) Select("building", row.Id);
@@ -207,16 +218,17 @@ namespace Dravio.App
             return tip;
         }
 
-        static RectTransform StyleHarvest(UiButton button, string resource, LocalProductionPresentation production)
+        static RectTransform StyleHarvest(UiButton button, string resource, LocalProductionPresentation production,
+            string captionKey = "ui.local_p1.collect")
         {
             var marker = (RectTransform)button.transform;
             var tip = StyleMapMarker(button);
             float lift = production == null ? 0 : 3;
             Ui.Place(ResourceIcon.Create(marker, resource, 28), Ui.MiddleLeft, new Vector2(10, lift), new Vector2(28, 28));
             var label = button.Label;
-            label.fontStyle = FontStyle.Bold;
+            Ui.Bold(label);
             label.alignment = TextAnchor.MiddleLeft;
-            var caption = Ui.Text(marker, "Collect", Loc.Get("ui.local_p1.collect"), Tokens.TypeCaption,
+            var caption = Ui.Text(marker, "Collect", Loc.Get(captionKey), Tokens.TypeCaption,
                 Tokens.BrandPrimary, style: FontStyle.Bold);
             var full = production?.Full == true
                 ? Ui.Text(marker, "Full", Loc.Get("ui.dlist.full"), Tokens.TypeCaption, Tokens.BrandPrimary, style: FontStyle.Bold)

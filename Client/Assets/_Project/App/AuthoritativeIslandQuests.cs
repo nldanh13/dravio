@@ -104,7 +104,7 @@ namespace Dravio.App
                 }
                 var rewards = Label(line, card.RewardText);
                 rewards.color = Tokens.BrandPrimary;
-                rewards.fontStyle = FontStyle.Bold;
+                Ui.Bold(rewards);
             }
             if (route != null && card.Group == LocalQuestGroup.Waiting) GuideButton(box, snapshot, route);
             var command = card.Claim;
