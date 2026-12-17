@@ -124,7 +124,8 @@ $$;
 -- Dispatch read catch-up: no old founder-only evaluation once farm/feed exists.
 create or replace function game.refresh_early_tutorial(p_uid uuid,p_config bigint) returns void
 language plpgsql security invoker set search_path=pg_catalog as $$
-declare s game.local_tutorial%rowtype; d game.local_starter_dragons%rowtype; p game.read_projections%rowtype; at_time timestamptz; buildings_changed boolean;
+declare s game.local_tutorial%rowtype; d game.local_starter_dragons%rowtype; p game.read_projections%rowtype; at_time timestamptz;
+ buildings_changed boolean; farm_changed boolean;
 begin
  perform game.lock_active_account(p_uid);
  select * into s from game.local_tutorial where uid=p_uid;
@@ -140,8 +141,11 @@ begin
    perform game.publish_projection(p_uid,p_config,p.snapshot,1000);
    return;
  end if;
+ -- Both calls write watermarks. A true buildings_changed can short-circuit
+ -- an OR expression and skip the starter farm and founder on the same read.
  buildings_changed:=game.settle_builds(p_uid,at_time);
- if game.settle_local_farm_idle(p_uid,at_time) or buildings_changed or game.p1_quests(p_uid,at_time) is distinct from
+ farm_changed:=game.settle_local_farm_idle(p_uid,at_time);
+ if farm_changed or buildings_changed or game.p1_quests(p_uid,at_time) is distinct from
     (select snapshot->'quests' from game.read_projections where uid=p_uid) then
    perform game.local_farm_journal(p_uid,p_config,at_time);
  else

@@ -68,7 +68,14 @@ static async Task Run(string[] arguments)
         Check(Text(input,"scope")=="disposable_editor_only"&&Text(input,"approved_name")=="Moc Long"&&
             Number(input,"protocol_version")==1&&Number(input,"config_version")==1,"descriptor");
     }
-    var codec=new SliceCodec(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"schema.json")),allowLocalP1:editor||care);
+    bool collectAll=false;
+    if(editor&&input.TryGetProperty("collect_all",out var capability))
+    {
+        Check(capability.ValueKind==JsonValueKind.True,"collect_all descriptor");
+        collectAll=true;
+    }
+    var codec=new SliceCodec(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"schema.json")),
+        allowLocalP1:editor||care,allowCollectAll:collectAll);
     using var http=new LocalSliceHttp(new Uri(Text(input,editor?"api_base":"origin")),codec);
     using var auth=new LocalPasswordAuth(new Uri(Text(input,"auth_base")),Text(input,"auth_public_key"));
     var email=Text(input,"email");var password=Text(input,"password");
@@ -244,6 +251,44 @@ static async Task Run(string[] arguments)
         Check(TutorialReadView.From(state).Quests.Single(q=>q.Id==earned.Id).Claimed,"quest recorded in delta");
         Console.WriteLine(JsonSerializer.Serialize(new{post_tutorial_harvest=collected,construction_job=Text(built.GetProperty("job"),"job_id"),
             outside_error=Text(outside,"error_code")}));
+    }
+    if(collectAll)
+    {
+        // Wait for actual production rather than inventing a quantity or sending
+        // a client time. A transport loss still requires retrying the sealed ID.
+        var deadline=System.Diagnostics.Stopwatch.StartNew();
+        while(TutorialReadView.From(state).Buildings.Single(b=>b.Id==farmId).BufferAmount==0)
+        {
+            Check(deadline.Elapsed<TimeSpan.FromSeconds(45),"bulk harvest readiness");
+            await Task.Delay(1000);
+            await Refresh();
+        }
+        var before=TutorialReadView.From(state);
+        var bulk=Start("building.collect_all",new{});
+        Check(bulk.Command.ExpectedRevision==before.Revision,"bulk harvest revision");
+        var committed=await http.SendMutation(bulk,token);
+        Check(Text(committed,"status")=="committed","bulk harvest commit");
+        Check(gate.TransportUnknown(bulk)&&gate.HasPending&&!gate.CanStart,"bulk reply withheld");
+        await Refresh();
+        Check(gate.HasPending&&!gate.CanStart,"bulk commit read does not resolve missing receipt");
+        var after=TutorialReadView.From(state);
+        var retryBulk=await transport.RetryPending();
+        Check(retryBulk.Status==LocalTutorialTransport.Outcome.Terminal&&
+            retryBulk.Receipt?.GetRawText()==committed.GetRawText(),"bulk exact receipt replay");
+        await Refresh();
+        var result=committed.GetProperty("result");
+        Check(result.GetProperty("entries").EnumerateArray().Any(e=>Text(e,"building_id")==farmId&&
+            Text(e,"resource_id")=="food"&&Number(e,"collected")>0),"bulk starter farm");
+        foreach(var row in before.Wallet)
+        {
+            long earned=result.GetProperty("entries").EnumerateArray().Where(e=>Text(e,"resource_id")==row.Id)
+                .Sum(e=>Number(e,"collected"));
+            Check(after.ResourceById(row.Id).Amount==row.Amount+earned&&
+                TutorialReadView.From(state).ResourceById(row.Id).Amount==row.Amount+earned,"bulk harvest credited once");
+        }
+        Check(gate.CanStart&&!gate.HasPending&&blobs.Count==0,"bulk recovery complete");
+        Console.WriteLine(JsonSerializer.Serialize(new{collect_all=true,exact_replay=true,
+            producers=result.GetProperty("entries").GetArrayLength()}));
     }
     object? careResult=null;
     if(care)

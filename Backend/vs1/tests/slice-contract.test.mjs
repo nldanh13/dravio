@@ -31,3 +31,16 @@ test('typed receipt rejects wrong status, result and unlisted errors',()=>{
   assert.equal(decodeSliceResponse('dragon.feed',raw(rejected)).error_code,'INSUFFICIENT_FOOD');
   assert.throws(()=>decodeSliceResponse('dragon.feed',raw({...rejected,error_code:'INVENTED'})),TypeError);
 });
+
+test('collect-all requires the verified revision and never accepts target or quantity hints',()=>{
+ const command={...req,payload:{},expected_revision:0};
+ const decode=v=>decodeSyncCommand('building.collect_all',raw(v));
+ const first=decode(command);
+ assert.equal(first.envelope.expected_revision,0);
+ assert.notEqual(first.payloadHash,decode({...command,expected_revision:1}).payloadHash);
+ assert.equal(first.payloadHash,decode({...command,session_epoch:2}).payloadHash);
+ for(const expected_revision of [undefined,-1,null,'1',0.5,2**53])
+  assert.throws(()=>decode({...command,expected_revision}),TypeError);
+ for(const payload of [null,[],{amount:1},{building_id:'farm'},{building_ids:[]},{expected_revision:1}])
+  assert.throws(()=>decode({...command,payload}),TypeError);
+});

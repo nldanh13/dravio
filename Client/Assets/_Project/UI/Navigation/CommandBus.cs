@@ -41,6 +41,8 @@ namespace Dravio.UI.Navigation
         {
             if (!LocalP1Available) return Dravio.Core.Network.LocalP1Block.Unavailable;
             if (command == null) return Dravio.Core.Network.LocalP1Block.InvalidInput;
+            if (command.Action == LocalP1Action.CollectAll && (!_ctx.GameState.CanCollectAll || BattlePending))
+                return Dravio.Core.Network.LocalP1Block.Unavailable;
             var route = P1ActionRouter.Find(command.ActionId);
             if (route == null || route.Feature != "P1" || !route.HasWireContract || route.Endpoint != command.Endpoint)
                 return Dravio.Core.Network.LocalP1Block.Unavailable;

@@ -100,6 +100,11 @@ await sql("begin;insert into auth.users(id) values("+quote(fixtureUid)+");insert
   assert.deepEqual(admission.receipt,original);
   const replayInventory=await sql("select bool_and(game.p1_action(r.uid,s.verified_session_id,s.epoch,r.request_id,r.endpoint,r.payload_hash,r.config_version::bigint,null,'{}'::jsonb)=r.receipt) from game.request_registry r join game.sessions s using(uid) where s.revoked_at is null and r.state='committed' and r.endpoint in ('craft.commit','gear.enhance','mail.claim')",db);
   assert.equal(replayInventory,'t');
+  const replayHarvest=await sql(`select bool_and(game.run_local_collect_all(r.uid,s.verified_session_id,s.epoch,
+    r.request_id,r.endpoint,r.payload_hash,r.config_version::bigint,r.sync_revision_before,'{}'::jsonb)=r.receipt)
+    from game.request_registry r join game.sessions s using(uid) where s.revoked_at is null
+      and r.state='committed' and r.endpoint='building.collect_all'`,db);
+  assert.equal(replayHarvest,'t','restored collect-all receipt returns without re-settling a single producer');
   const careRestore=await verifyCareRestore(statement=>sql(statement,db),careFixture);
   assert.deepEqual(await state(db),expected);
   const inventoryRestore=await verifyInventoryRestore(statement=>sql(statement,db),inventoryFixture);
@@ -107,7 +112,7 @@ await sql("begin;insert into auth.users(id) values("+quote(fixtureUid)+");insert
   console.log(JSON.stringify({status:'PASS',server_version:sourceVersion,scope:'game schema logical dump/restore, same disposable PostgreSQL cluster, minimal Auth dependencies',
     dump_sha256:createHash('sha256').update(dump.stdout).digest('hex'),
     rows:Object.fromEntries(Object.entries(expected).map(([k,v])=>[k,v.count])),
-    exact_table_hashes:true,ledger_mismatch:0,receipt_replay:'unchanged',rls:true,inventory_restore:inventoryRestore,care_restore:careRestore}));
+    exact_table_hashes:true,ledger_mismatch:0,receipt_replay:'unchanged',bulk_replay:true,rls:true,inventory_restore:inventoryRestore,care_restore:careRestore}));
 }finally{
   try{if(created)await sql('drop database '+db+' with (force)');}
   finally{await rm(dir,{recursive:true,force:true});}

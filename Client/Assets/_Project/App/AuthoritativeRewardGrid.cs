@@ -28,23 +28,31 @@ namespace Dravio.App
             Ui.Size(title, height: Tokens.TypeTitle);
             if (receipt == null || receipt.Entries.Length == 0) return;
 
+            var sources = LocalRewardPresentation.Sources(receipt, Loc.Current);
+            if (sources != null)
+            {
+                var count = Ui.Text(_body, "Sources", sources, Tokens.TypeBody, Tokens.TextSecondary,
+                    TextAnchor.MiddleCenter, true);
+                UxId.Tag(count.gameObject, "local.system.reward.sources");
+            }
+            var entries = LocalRewardPresentation.DisplayEntries(receipt);
             bool animate = !DisplaySettings.ReducedMotion && receipt.RequestId != _animatedReward;
             _animatedReward = receipt.RequestId;
             _rewardStart = Time.unscaledTimeAsDouble;
             long config = _ctx.GameState.Snapshot?.ConfigVersion ?? 0;
-            int columns = Mathf.Min(RewardColumns(_panel.rect.width), receipt.Entries.Length);
-            for (int start = 0; start < receipt.Entries.Length; start += columns)
+            int columns = Mathf.Min(RewardColumns(_panel.rect.width), entries.Length);
+            for (int start = 0; start < entries.Length; start += columns)
             {
                 var row = Ui.Node("Grants", _body);
                 Ui.Row(row, Tokens.Space2, TextAnchor.UpperCenter).childForceExpandHeight = true;
                 for (int index = start; index < start + columns; index++)
                 {
-                    if (index >= receipt.Entries.Length)
+                    if (index >= entries.Length)
                     {
                         Ui.Size(Ui.Node("Spacer", row), width: 0, flexW: 1);
                         continue;
                     }
-                    var entry = LocalRewardPresentation.Cell(receipt.Entries[index], config, Loc.Current);
+                    var entry = LocalRewardPresentation.Cell(entries[index], config, Loc.Current);
                     var card = Ui.Image(row, "Reward", Tokens.BgRaised, Tokens.RadiusM);
                     Skin.Apply(card, "frame.raised");
                     UxId.Tag(card.gameObject, "local.system.reward.grant:" + index);
