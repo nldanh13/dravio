@@ -163,6 +163,18 @@ approve icon.res.gold = sha256:<64 hex> 64x64 by:<người duyệt> on:2026-12-0
 - `color.rarity.Primordial`
 - `tint.<slot>`: màu nhân lên ảnh của slot (mặc định trắng)
 
+## Font và cỡ chữ
+
+Không bắt buộc; skin không khai báo thì giữ font tạm và cỡ chữ mặc định. Font để ở `Client/Assets/_Project/Resources/Fonts/` kèm giấy phép `OFL-<họ font>.txt`, phải đủ dấu tiếng Việt.
+
+- `font.heading`: tên tệp font, không kèm đuôi
+- `font.body`: tên tệp font, không kèm đuôi
+- `font.body_bold`: tên tệp font, không kèm đuôi
+- `size.title`: cỡ chữ sp, từ 12 đến 40
+- `size.caption`: cỡ chữ sp, từ 12 đến 40
+- `size.button`: cỡ chữ sp, từ 12 đến 40
+- `size.card_name`: cỡ chữ sp, từ 12 đến 40
+
 ## Slot
 
 | Slot | Loại | Cỡ 1× (px) | Border 9-slice | Dùng cho |
