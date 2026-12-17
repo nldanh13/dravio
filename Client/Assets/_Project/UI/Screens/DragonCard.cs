@@ -41,7 +41,7 @@ namespace Dravio.UI.Screens
                 SpeciesId = speciesId, Element = vm.ElementIds[0], Rarity = vm.Rarity, SizePx = 160,
             }, portrait);
 
-            var name = Ui.Text(rt, "Name", vm.NameText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, false, FontStyle.Bold);
+            var name = Ui.Text(rt, "Name", vm.NameText, Skin.Size("size.card_name", Tokens.TypeBody), Tokens.TextPrimary, TextAnchor.UpperLeft, false, FontStyle.Bold);
             Ui.Place(name.rectTransform, Ui.TopLeft, new Vector2(10 * s, -116 * s), new Vector2(140 * s, 22 * s));
             Ellipsize(name, w - 20 * s);
             var level = Ui.Text(rt, "Level", vm.LevelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft);

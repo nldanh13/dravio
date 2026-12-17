@@ -29,6 +29,7 @@ namespace Dravio.UI.Theme
         static readonly Dictionary<string, Sprite> Sprites = new Dictionary<string, Sprite>();
         static readonly Dictionary<string, SkinModel> Models = new Dictionary<string, SkinModel>();
         static readonly Dictionary<string, Color> Colors = new Dictionary<string, Color>();
+        static readonly Dictionary<string, Font> Fonts = new Dictionary<string, Font>();
 
         public static bool IsPlaceholder => Id == SkinCatalog.Placeholder;
 
@@ -105,6 +106,7 @@ namespace Dravio.UI.Theme
             Sprites.Clear();
             Models.Clear();
             Colors.Clear();
+            Fonts.Clear();
             Rejected.Clear();
             Id = string.IsNullOrEmpty(id) ? SkinCatalog.Placeholder : id;
             Manifest = new SkinManifest();
@@ -173,6 +175,23 @@ namespace Dravio.UI.Theme
             Models[slot] = m;
             return m;
         }
+
+        /// <summary>Font của skin (<c>font.*</c>, tệp trong Resources/Fonts), hoặc null (dùng font tạm).</summary>
+        public static Font Font(string key)
+        {
+            if (Fonts.TryGetValue(key, out var cached)) return cached;
+            Font font = null;
+            if (Manifest.Fonts.TryGetValue(key, out var name))
+            {
+                font = Resources.Load<Font>("Fonts/" + name);
+                if (font == null) Debug.LogWarning("[Skin " + Id + "] Không có Resources/Fonts/" + name + ", dùng font tạm.");
+            }
+            Fonts[key] = font;
+            return font;
+        }
+
+        /// <summary>Cỡ chữ sp của skin (<c>size.*</c>), hoặc token mặc định.</summary>
+        public static int Size(string key, int fallback) => Manifest.Sizes.TryGetValue(key, out int sp) ? sp : fallback;
 
         /// <summary>Màu trong bảng màu của skin (<c>color.*</c>, <c>tint.*</c>), hoặc mặc định của bản tạm.</summary>
         public static Color Palette(string key, Color fallback)

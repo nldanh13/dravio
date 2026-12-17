@@ -171,6 +171,12 @@ namespace Dravio.Core.Skin
             return false;
         }
 
+        /// <summary>Font của skin (tệp trong Resources/Fonts, không kèm đuôi): tiêu đề/nút/số, chữ thường, chữ nhỏ đậm.</summary>
+        public static readonly string[] FontKeys = { "font.heading", "font.body", "font.body_bold" };
+        /// <summary>Cỡ chữ (sp) skin được đổi; thiếu thì dùng token UX05.</summary>
+        public static readonly string[] SizeKeys = { "size.title", "size.caption", "size.button", "size.card_name" };
+        public const int MinTextSp = 12, MaxTextSp = 40;
+
         /// <summary>Tài liệu cho người làm art (Client/SKINS.md). Sinh từ danh mục, test kiểm lệch.</summary>
         public static string Markdown()
         {
@@ -190,7 +196,11 @@ namespace Dravio.Core.Skin
             sb.Append("## Bảng màu\n\n");
             foreach (var k in PaletteKeys()) sb.Append("- `").Append(k).Append("`\n");
             sb.Append("- `tint.<slot>`: màu nhân lên ảnh của slot (mặc định trắng)\n\n");
-            sb.Append("## Slot\n\n| Slot | Loại | Cỡ 1× (px) | Border 9-slice | Dùng cho |\n|---|---|---|---|---|\n");
+            sb.Append("## Font và cỡ chữ\n\n");
+            sb.Append("Không bắt buộc; skin không khai báo thì giữ font tạm và cỡ chữ mặc định. Font để ở `Client/Assets/_Project/Resources/Fonts/` kèm giấy phép `OFL-<họ font>.txt`, phải đủ dấu tiếng Việt.\n\n");
+            foreach (var k in FontKeys) sb.Append("- `").Append(k).Append("`: tên tệp font, không kèm đuôi\n");
+            foreach (var k in SizeKeys) sb.Append("- `").Append(k).Append("`: cỡ chữ sp, từ ").Append(MinTextSp).Append(" đến ").Append(MaxTextSp).Append("\n");
+            sb.Append("\n## Slot\n\n| Slot | Loại | Cỡ 1× (px) | Border 9-slice | Dùng cho |\n|---|---|---|---|---|\n");
             foreach (var s in All)
                 if (s.Kind == SlotKind.Model)
                     sb.Append("| `").Append(s.Id).Append("` | Model | ≤ ").Append(s.MaxTris.ToString(CultureInfo.InvariantCulture)).Append(" tam giác")
@@ -211,7 +221,8 @@ namespace Dravio.Core.Skin
                 sb.Append(first ? "" : ", ").Append('"').Append(k).Append('"');
                 first = false;
             }
-            sb.Append("],\n  \"slots\": [\n");
+            sb.Append("],\n  \"fonts\": [\"").Append(string.Join("\", \"", FontKeys)).Append("\"],\n  \"sizes\": [\"").Append(string.Join("\", \"", SizeKeys))
+                .Append("\"],\n  \"size_range\": [").Append(MinTextSp).Append(", ").Append(MaxTextSp).Append("],\n  \"slots\": [\n");
             for (int i = 0; i < All.Count; i++)
             {
                 var s = All[i];

@@ -128,7 +128,7 @@ namespace Dravio.UI.Screens
             b.Label.transform.SetAsLastSibling();
             Ui.Place(b.Label.rectTransform, Ui.BottomRight, new Vector2(-1, 1), new Vector2(20, 20));
             b.Label.fontSize = Mathf.Min(b.Label.fontSize, 14);
-            b.Label.fontStyle = FontStyle.Bold;
+            Ui.Bold(b.Label);
             b.Label.raycastTarget = false;
             string id = n.Id;
             b.Clicked += () =>

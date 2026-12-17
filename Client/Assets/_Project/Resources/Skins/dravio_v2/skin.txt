@@ -2,6 +2,14 @@
 # Xem trong game xong mới thay bằng tên người duyệt thật rồi đưa lên PR (xem Client/SKINS.md).
 # Nền kem nên chữ phải tối: đổi màu nền thì kiểm lại tương phản của color.text.*.
 name = Đảo nhiệt đới
+font.heading = Baloo2-Bold
+font.body = Nunito-SemiBold
+font.body_bold = Nunito-Bold
+size.title = 28
+size.caption = 14
+size.button = 18
+# Thẻ rồng rộng 140 dp: cỡ 17 cắt ít tên hơn font cũ cỡ 16, từ 18 trở lên cắt nhiều hơn.
+size.card_name = 17
 color.bg.panel = #FFF8E7
 color.bg.raised = #F6E8CB
 color.bg.scrim = #2B1D1299

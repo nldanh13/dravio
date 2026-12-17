@@ -94,6 +94,17 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Manifest_parses_fonts_and_bounded_text_sizes()
+        {
+            var m = SkinManifest.Parse("font.heading = Baloo2-Bold\nsize.caption = 14\nsize.title = 90\nsize.button = to\nfont.body =\nfont.nope = X\n");
+            Assert.AreEqual("Baloo2-Bold", m.Fonts["font.heading"]);
+            Assert.AreEqual(14, m.Sizes["size.caption"]);
+            Assert.AreEqual(1, m.Fonts.Count);
+            Assert.AreEqual(1, m.Sizes.Count);
+            Assert.AreEqual(4, m.Errors.Count, string.Join(" | ", m.Errors));
+        }
+
+        [Test]
         public void Only_approved_art_of_matching_size_is_used()
         {
             string sha = new string('b', 64);

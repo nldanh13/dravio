@@ -183,6 +183,12 @@ namespace Dravio.UI.Theme
         public static bool HighContrast;
         public static bool ReducedMotion;
 
-        public static int Sp(int token) => token == Tokens.TypeDisplay ? token : Mathf.RoundToInt(token * _textScale);
+        public static int Sp(int token)
+        {
+            if (token == Tokens.TypeDisplay) return token;
+            if (token == Tokens.TypeTitle) token = Skin.Size("size.title", token);
+            else if (token == Tokens.TypeCaption) token = Skin.Size("size.caption", token);
+            return Mathf.RoundToInt(token * _textScale);
+        }
     }
 }

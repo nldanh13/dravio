@@ -21,6 +21,8 @@ namespace Dravio.Core.Skin
     {
         public string Name;
         public readonly Dictionary<string, string> Palette = new Dictionary<string, string>(StringComparer.Ordinal);
+        public readonly Dictionary<string, string> Fonts = new Dictionary<string, string>(StringComparer.Ordinal);
+        public readonly Dictionary<string, int> Sizes = new Dictionary<string, int>(StringComparer.Ordinal);
         public readonly Dictionary<string, SkinApproval> Approvals = new Dictionary<string, SkinApproval>(StringComparer.Ordinal);
         public readonly List<string> Errors = new List<string>();
 
@@ -43,6 +45,19 @@ namespace Dravio.Core.Skin
                 if (eq <= 0) { m.Errors.Add(n + ": thiếu '='"); continue; }
                 string key = line.Substring(0, eq).Trim(), value = line.Substring(eq + 1).Trim();
                 if (key == "name") { m.Name = value; continue; }
+                if (Array.IndexOf(SkinCatalog.FontKeys, key) >= 0)
+                {
+                    if (value.Length == 0) m.Errors.Add(n + ": thiếu tên font");
+                    else m.Fonts[key] = value;
+                    continue;
+                }
+                if (Array.IndexOf(SkinCatalog.SizeKeys, key) >= 0)
+                {
+                    if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int sp)
+                        && sp >= SkinCatalog.MinTextSp && sp <= SkinCatalog.MaxTextSp) m.Sizes[key] = sp;
+                    else m.Errors.Add(n + ": cỡ chữ sai " + value);
+                    continue;
+                }
                 if (!SkinCatalog.IsPaletteKey(key)) { m.Errors.Add(n + ": khóa màu lạ " + key); continue; }
                 if (!IsHex(value)) { m.Errors.Add(n + ": màu sai " + value); continue; }
                 m.Palette[key] = value;

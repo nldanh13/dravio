@@ -159,7 +159,7 @@ namespace Dravio.App
             float lift = production == null ? 0 : 3;
             Ui.Place(ResourceIcon.Create(marker, resource, 28), Ui.MiddleLeft, new Vector2(10, lift), new Vector2(28, 28));
             var label = button.Label;
-            label.fontStyle = FontStyle.Bold;
+            Ui.Bold(label);
             label.alignment = TextAnchor.MiddleLeft;
             var caption = Ui.Text(marker, "Collect", Loc.Get("ui.local_p1.collect"), Tokens.TypeCaption,
                 Tokens.BrandPrimary, style: FontStyle.Bold);

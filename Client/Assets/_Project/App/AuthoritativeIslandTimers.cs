@@ -63,7 +63,7 @@ namespace Dravio.App
                 icon.sprite = Skin.Sprite("icon.hud.build") ?? SpriteFactory.HudIcon("build");
                 icon.preserveAspect = true;
                 var label = button.Label;
-                label.fontStyle = FontStyle.Bold;
+                Ui.Bold(label);
                 var bar = Ui.Bar(marker, "TimeWindow", Tokens.BrandPrimary, 4);
                 long previous = -1;
                 bool hadFill = false;
