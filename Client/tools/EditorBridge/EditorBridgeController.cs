@@ -52,7 +52,8 @@ namespace Dravio.LocalEditorBridge
             this.storeFactory = storeFactory;
             descriptor = EditorConnection.Load(descriptorPath, repositoryRoot);
             codec = new SliceCodec(File.ReadAllBytes(Path.Combine(repositoryRoot, "GameData",
-                "contracts", "vertical-slice-v1", "schema.json")), allowLocalP1: true, allowLocalBattle: descriptor.PveEngine);
+                "contracts", "vertical-slice-v1", "schema.json")), allowLocalP1: true, allowLocalBattle: descriptor.PveEngine,
+                allowCollectAll: descriptor.SupportsCollectAll);
             auth = new LocalPasswordAuth(descriptor.Auth, descriptor.Key);
             http = new LocalSliceHttp(descriptor.Api, codec);
         }
@@ -87,7 +88,7 @@ namespace Dravio.LocalEditorBridge
             var frame = new LocalTransportFrame
             {
                 HasSnapshot = v != null, Snapshot = v == null ? null : EditorSnapshotMapper.Map(v),
-                CanStart = HasReadyCheckpoint,
+                CanStart = HasReadyCheckpoint, SupportsCollectAll = descriptor.SupportsCollectAll,
                 Pending = session?.HasPending == true, StorageBlocked = session?.StorageBlocked == true,
                 TakeoverRequired = challenge != null,
                 CanRecoverTakeover = confirmation != null || takeoverReceipt != null,
@@ -115,6 +116,8 @@ namespace Dravio.LocalEditorBridge
 
         public Task<string> CollectBuilding(string uid, long epoch, long config, long revision, long asOf, string id) =>
             Run(() => SubmitP1(Selection(LocalP1Action.CollectBuilding, uid, epoch, config, revision, asOf, target: id)));
+        public Task<string> CollectAll(string uid, long epoch, long config, long revision, long asOf) =>
+            Run(() => SubmitP1(Selection(LocalP1Action.CollectAll, uid, epoch, config, revision, asOf)));
         public Task<string> CreateBuilding(string uid, long epoch, long config, long revision, long asOf,
             string definition, int x, int y, int rotation) =>
             Run(() => SubmitP1(Selection(LocalP1Action.CreateBuilding, uid, epoch, config, revision, asOf,
@@ -135,6 +138,8 @@ namespace Dravio.LocalEditorBridge
         {
             if (session?.CanStart != true || session.View == null || driver == null)
                 throw new InvalidOperationException("No coherent writable checkpoint");
+            if (selection.Action == LocalP1Action.CollectAll && !descriptor.SupportsCollectAll)
+                throw new InvalidOperationException("This fixture does not support bulk harvest");
             var plan = EditorP1Plan.Build(session.View, selection);
             long observed = failureVersion;
             var result = await driver.Submit(plan.Endpoint, plan.Payload, Ct);
@@ -324,10 +329,11 @@ namespace Dravio.LocalEditorBridge
             bool committed = receipt.GetProperty("status").GetString() == "committed";
             var action = EditorActionReceipt.Project(session!.View!, endpoint, receipt, payload, requestConfigVersion);
             receipts.RecordAction(action);
-            if (!committed || (endpoint != "building.collect" && endpoint != "quest.claim" && endpoint != "battle.resolve")) return;
+            bool harvest = endpoint == "building.collect" || endpoint == "building.collect_all";
+            if (!committed || (!harvest && endpoint != "quest.claim" && endpoint != "battle.resolve")) return;
             var result = receipt.GetProperty("result");
             RewardReceipt.Entry[] entries;
-            if (endpoint == "building.collect")
+            if (harvest)
                 entries = EditorActionReceipt.Collected(result);
             else
             {

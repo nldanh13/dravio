@@ -54,21 +54,76 @@ namespace Dravio.App
             return true;
         }
 
-        void BuildProductionDetails(Transform body, SliceSnapshot snapshot, SliceSnapshot.BuildingRow row)
+        void BuildHarvests(Transform body, SliceSnapshot snapshot)
+        {
+            if (snapshot.CompletedSteps.Length != 11 || !_ctx.Bus.LocalP1Available) return;
+            var ready = LocalProductionOverview.Build(snapshot).Where(s => s.HasStoredUnits).ToArray();
+            // Keep the single-site shortcut for a published buffer whose level
+            // or config has no reviewed capacity. Never sort it by a guessed fill.
+            var other = snapshot.Buildings.Where(b => b.BufferAmount > 0 &&
+                LocalConstructionPresentation.IsProducer(snapshot, b) && !ready.Any(s => s.Row.Id == b.Id))
+                .OrderBy(b => b.Id, StringComparer.Ordinal).ToArray();
+            int count = ready.Length + other.Length;
+            if (count == 0)
+                Label(body, Loc.Get("ui.jobs.harvest_empty"), id: "auth.jobs.empty");
+            else
+            {
+                Label(body, Loc.Format("ui.jobs.harvest", ("n", N(count))), true, "auth.jobs.ready");
+                if (_ctx.GameState.CanCollectAll)
+                {
+                    Label(body, Loc.Get("ui.jobs.harvest_scope"));
+                    CommandButton(body, snapshot, LocalP1Command.At(snapshot, LocalP1Action.CollectAll),
+                        Loc.Get("ui.todo.harvest_all"), "auth.jobs.collect_all", false);
+                }
+                foreach (var site in ready) BuildHarvestCard(body, snapshot, site.Row, site.Upgrading);
+                foreach (var row in other) BuildHarvestCard(body, snapshot, row, false);
+            }
+            if (!_ctx.GameState.CanWrite || _ctx.Bus.BattlePending) return;
+            var refresh = Button(body, T("refresh"), "auth.jobs.refresh", () =>
+            {
+                if (_ctx.GameState.CanWrite && !_ctx.Bus.BattlePending) RunOperation(LocalOperation.Refresh);
+            });
+            BindEnabled(refresh, body, BusyReason);
+        }
+
+        void BuildHarvestCard(Transform body, SliceSnapshot snapshot, SliceSnapshot.BuildingRow row, bool upgrading)
+        {
+            string prefix = "auth.jobs.production:" + row.Id;
+            var card = BuildingCard(body, "Harvest");
+            UxId.Tag(card.gameObject, prefix);
+            var line = Ui.Node("Site", card);
+            Ui.Row(line, Tokens.Space2);
+            Ui.Size(ResourceIcon.Create(line, row.BufferResource, 32), width: 32, height: 32);
+            var title = Label(line, SiteName(snapshot, row), id: prefix + ".name");
+            Ui.Bold(title);
+            title.color = Tokens.TextPrimary;
+            if (upgrading)
+                Label(card, Loc.Get("ui.reason.upgrading"), id: prefix + ".upgrading").color = Tokens.BrandPrimary;
+            BuildProductionDetails(card, snapshot, row, prefix);
+            CommandButton(card, snapshot, LocalP1Command.At(snapshot, LocalP1Action.CollectBuilding, row.Id),
+                Loc.Get("ui.local_p1.collect"), "auth.jobs.collect:" + row.Id, false);
+            Button(card, Loc.Get("ui.local_p1.view_building"), "auth.jobs.view:" + row.Id, () =>
+            {
+                if (SameCheckpoint(snapshot, _ctx.GameState.Snapshot)) Select("building", row.Id);
+            });
+        }
+
+        void BuildProductionDetails(Transform body, SliceSnapshot snapshot, SliceSnapshot.BuildingRow row,
+            string prefix = "auth.building.production")
         {
             var production = LocalProductionPresentation.Build(snapshot, row);
             string amount = N(row.BufferAmount);
             if (production != null) amount += " / " + N(production.Capacity);
             Label(body, Loc.Format("ui.auth_island.stored_resource", ("resource", Loc.Get("res." + row.BufferResource)),
-                ("n", amount)), id: "auth.building.production.amount");
+                ("n", amount)), id: prefix + ".amount");
             if (production == null) return;
 
             var bar = ProductionBar(body, production, 8);
             Ui.Size(bar, height: 8, flexW: 1);
             Label(body, Loc.Format("ui.local_p1.production_rate", ("n", N(production.BasePerHour))),
-                id: "auth.building.production.rate");
+                id: prefix + ".rate");
             if (production.Full)
-                Label(body, Loc.Get("ui.local_p1.production_full"), id: "auth.building.production.full");
+                Label(body, Loc.Get("ui.local_p1.production_full"), id: prefix + ".full");
         }
 
         static ProgressBar ProductionBar(Transform parent, LocalProductionPresentation production, float height)

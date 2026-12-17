@@ -126,6 +126,9 @@ namespace Dravio.App
             // selection, never an arbitrary endpoint or caller-authored payload.
             switch (command.Action)
             {
+                case LocalP1Action.CollectAll:
+                    return Invoke("CollectAll", new object[] { command.Uid, command.Epoch, command.ConfigVersion,
+                        command.Revision, command.AsOfMilliseconds });
                 case LocalP1Action.CollectBuilding:
                 case LocalP1Action.UpgradeBuilding:
                     return Invoke(command.Action == LocalP1Action.CollectBuilding ? "CollectBuilding" : "UpgradeBuilding",

@@ -19,12 +19,12 @@ namespace Dravio.Tests
         const string Uid = "00000000-0000-4000-8000-000000000051";
         const string Time0 = "2026-12-11T00:00:00.000Z";
         static byte[] Raw(object value) => JsonSerializer.SerializeToUtf8Bytes(value);
-        static Wire.SliceCodec Codec(bool local = true)
+        static Wire.SliceCodec Codec(bool local = true, bool bulk = false)
         {
             for (var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); d != null; d = d.Parent)
             {
                 var p = Path.Combine(d.FullName, "GameData", "contracts", "vertical-slice-v1", "schema.json");
-                if (File.Exists(p)) return new Wire.SliceCodec(File.ReadAllBytes(p), allowLocalP1: local);
+                if (File.Exists(p)) return new Wire.SliceCodec(File.ReadAllBytes(p), allowLocalP1: local, allowCollectAll: bulk);
             }
             throw new InvalidOperationException("Generated contract missing");
         }
@@ -55,7 +55,8 @@ namespace Dravio.Tests
             Wire.ReadCheckpoint.Accept(Codec(), Uid, "session.bootstrap", Bootstrap(steps: steps), 1, 1));
         static BridgeCore.LocalP1Command Command(BridgeCore.LocalP1Action action)
         {
-            var c = BridgeCore.LocalP1Command.At(Bridge.EditorSnapshotMapper.Map(View()), action, "actual-farm");
+            var c = BridgeCore.LocalP1Command.At(Bridge.EditorSnapshotMapper.Map(View()), action,
+                action == BridgeCore.LocalP1Action.CollectAll ? null : "actual-farm");
             if (action == BridgeCore.LocalP1Action.CreateBuilding) { c.DefinitionId = "BLD_005"; c.X = -12; c.Y = -8; c.Rotation = 90; }
             if (action == BridgeCore.LocalP1Action.ClaimQuest) { c.TargetId = "QST_021"; c.PeriodId = "once"; }
             if (action == BridgeCore.LocalP1Action.FeedDragon) { c.TargetId = "actual-dragon"; c.FoodQuantity = 17; }
@@ -65,7 +66,7 @@ namespace Dravio.Tests
         [Test]
         public void Named_actions_build_exact_schema_payloads_from_the_checkpoint()
         {
-            var codec = Codec(); var view = View();
+            var codec = Codec(bulk: true); var view = View();
             foreach (BridgeCore.LocalP1Action action in Enum.GetValues(typeof(BridgeCore.LocalP1Action)))
             {
                 var command = Command(action);
@@ -73,6 +74,12 @@ namespace Dravio.Tests
                 Assert.AreEqual(command.Endpoint, plan.Endpoint);
                 codec.ValidatePayload(plan.Endpoint, plan.Payload);
                 var payload = Wire.SliceCodec.Raw(plan.Payload);
+                if (action == BridgeCore.LocalP1Action.CollectAll)
+                {
+                    Assert.AreEqual("building.collect_all", plan.Endpoint);
+                    Assert.AreEqual("UI_island_harvest_all", command.ActionId);
+                    Assert.AreEqual("{}", payload.GetRawText());
+                }
                 if (action == BridgeCore.LocalP1Action.UpgradeBuilding)
                 {
                     Assert.AreEqual("actual-farm", payload.GetProperty("building_id").GetString());
@@ -144,14 +151,15 @@ namespace Dravio.Tests
             {
                 "building.create" => new { building_id = "new-server-building", job },
                 "building.upgrade" => new { building_id = "actual-farm", target_level = 2, target_step = 1, job },
-                "building.collect" => new { entries = new[] { new { building_id = "actual-farm", resource_id = "food", collected = 7 } },
+                "building.collect" or "building.collect_all" => new { entries = new[] { new { building_id = "actual-farm", resource_id = "food", collected = 7 } },
                     wallet_delta = new[] { new { resource_id = "food", amount = 7 } } },
                 "quest.claim" => new { claim_key = "quest-QST_021-once", grants = new { resources = new[] { new { resource_id = "gold", amount = 5 } },
                     items = Array.Empty<object>(), gear_instance_ids = Array.Empty<string>(), entitlement_ids = Array.Empty<string>() } },
                 "dragon.feed" => new { dragon_id = "actual-dragon", consumed_food = 17, satiety_before_milli = 90000, satiety_after_milli = 91000, xp_granted = 17 },
                 _ => throw new ArgumentException()
             };
-            return Raw(new { request_id = requestId, server_time = Time0, revision = 12, status = "committed", result, ledger_ids = Array.Empty<string>() });
+            return Raw(new { request_id = requestId, server_time = Time0, revision = 12, status = "committed", result,
+                ledger_ids = endpoint == "building.collect_all" ? new[] { "line-farm" } : Array.Empty<string>() });
         }
 
         [Test]
@@ -168,6 +176,160 @@ namespace Dravio.Tests
             Assert.AreEqual(("actual-farm", "food", 7L), (entry.BuildingId, entry.Id, entry.Amount));
             var empty = Wire.SliceCodec.Raw(Raw(new { entries = Array.Empty<object>() }));
             Assert.IsEmpty(Bridge.EditorActionReceipt.Collected(empty));
+        }
+
+        const string Bulk = "building.collect_all";
+
+        [Test]
+        public void Bulk_harvest_requires_an_explicit_descriptor_and_exact_empty_request()
+        {
+            var data = JsonNode.Parse(Raw(new { scope = "disposable_editor_only", api_base = "http://127.0.0.1:35000",
+                auth_base = "http://127.0.0.1:54321/auth/v1", auth_public_key = "sb_publishable_fixture",
+                email = "tutorial-" + Uid + "@example.invalid", password = "fixture-only", approved_name = "Moc Long",
+                protocol_version = 1, config_version = 1 }));
+            Assert.IsFalse(Bridge.EditorConnection.Parse(Raw(data)).SupportsCollectAll);
+            data["collect_all"] = true;
+            Assert.IsTrue(Bridge.EditorConnection.Parse(Raw(data)).SupportsCollectAll);
+            data["pve_engine"] = "ENGINE_V1";
+            Assert.IsTrue(Bridge.EditorConnection.Parse(Raw(data)).SupportsCollectAll);
+            foreach (var value in new[] { "false", "null", "1", "\"true\"" })
+            {
+                data["collect_all"] = JsonNode.Parse(value);
+                Assert.Throws<FormatException>(() => Bridge.EditorConnection.Parse(Raw(data)));
+            }
+            Assert.IsFalse(Wire.SliceCodec.Enabled(Bulk));
+            Assert.Throws<ArgumentException>(() => Codec(false, true));
+            Assert.Throws<FormatException>(() => Codec().ValidatePayload(Bulk, Raw(new { })));
+            var codec = Codec(bulk: true);
+            codec.ValidatePayload(Bulk, Raw(new { }));
+            Assert.Throws<FormatException>(() => codec.ValidatePayload(Bulk, Raw(new { building_id = "actual-farm" })));
+            Assert.Throws<FormatException>(() => codec.ValidatePayload(Bulk, Raw(new { expected_revision = 11 })));
+            Assert.Throws<FormatException>(() => codec.Request(Bulk, Raw(new { request_id = Uid,
+                session_epoch = 1, config_version = 1, payload = new { } })));
+            var command = Command(BridgeCore.LocalP1Action.CollectAll);
+            command.TargetId = "actual-farm";
+            Assert.Throws<InvalidOperationException>(() => Bridge.EditorP1Plan.Build(View(), command));
+        }
+
+        [Test]
+        public void Old_fixture_cannot_send_or_restore_bulk_pending_and_tutorial_cannot_start_it()
+        {
+            var codec = Codec(bulk: true);
+            var store = new Store(codec);
+            var client = new Wire.TutorialClientSession(codec, store);
+            client.InstallVerifiedBinding(Uid, 1, 1);
+            Assert.IsTrue(client.AcceptRead(client.BeginRead("test", true), Bootstrap(steps: 10)));
+            Assert.IsFalse(client.TryStart(Bulk, Raw(new { })));
+            Assert.IsTrue(client.AcceptRead(client.BeginRead("test", true), Bootstrap(12)));
+            Assert.IsTrue(client.TryStart(Bulk, Raw(new { })));
+            var old = new Wire.TutorialClientSession(Codec(), store);
+            old.InstallVerifiedBinding(Uid, 2, 1);
+            Assert.IsTrue(old.AcceptRead(old.BeginRead("test", true), Bootstrap(12, 2)));
+            Assert.IsTrue(old.StorageBlocked);
+            Assert.IsFalse(old.TryDispatch(out _));
+            Assert.IsFalse(old.TryStart(Bulk, Raw(new { })));
+            Assert.AreEqual(12, store.Saved.ExpectedRevision);
+            Assert.AreEqual(0, store.Deletes);
+        }
+
+        [Test]
+        public void Bulk_receipts_group_wallet_resources_but_keep_distinct_building_rewards()
+        {
+            var codec = Codec(bulk: true);
+            var store = new Store(codec);
+            var session = new Wire.TutorialClientSession(codec, store);
+            session.InstallVerifiedBinding(Uid, 1, 1);
+            byte[] TwoFarms(long revision)
+            {
+                var read = JsonNode.Parse(Bootstrap(revision));
+                var buildings = read["snapshot"]["buildings"].AsArray();
+                var second = buildings[1].DeepClone();
+                second["building_id"] = "second-farm";
+                second["x"] = 6;
+                buildings.Add(second);
+                return Raw(read);
+            }
+            Assert.IsTrue(session.AcceptRead(session.BeginRead("test", true), TwoFarms(11)));
+            Assert.IsTrue(session.TryStart(Bulk, Raw(new { })));
+            Assert.IsTrue(session.TryDispatch(out var ticket));
+            var id = ticket.Command.RequestId;
+            var raw = Raw(new { request_id = id, server_time = Time0, revision = 12, status = "committed",
+                result = new { entries = new[] {
+                    new { building_id = "actual-farm", resource_id = "food", collected = 17 },
+                    new { building_id = "second-farm", resource_id = "food", collected = 8 } },
+                    wallet_delta = new[] { new { resource_id = "food", amount = 25 } } },
+                ledger_ids = new[] { "line-1", "line-2" } });
+            var receipt = codec.Response(Bulk, raw);
+            Assert.IsTrue(session.AcceptTerminal(ticket, raw));
+            var action = Bridge.EditorActionReceipt.Project(session.View, Bulk, receipt, ticket.Command.CopyPayload());
+            var grants = Bridge.EditorActionReceipt.Collected(receipt.GetProperty("result"));
+            var outbox = new Bridge.EditorReceiptOutbox();
+            outbox.RecordAction(action);
+            outbox.RecordReward(new BridgeCore.RewardReceipt { RequestId = id, Endpoint = Bulk, Revision = 12, Entries = grants }, action);
+            LocalTransportFrame Export() => JsonSerializer.Deserialize<LocalTransportFrame>(outbox.Export(new BridgeCore.LocalTransportFrame {
+                CanStart = session.CanStart, SupportsCollectAll = true, HasSnapshot = true, Pending = session.HasPending,
+                Snapshot = Bridge.EditorSnapshotMapper.Map(session.View)
+            }), new JsonSerializerOptions { IncludeFields = true });
+            Assert.IsNull(Export().Rewards);
+            Assert.IsTrue(session.AcceptRead(session.BeginRead("test", true), TwoFarms(12)));
+            var frame = Export();
+            Assert.AreEqual(id, frame.ActionReceipt.RequestId);
+            Assert.AreEqual(id, frame.Rewards.RequestId);
+            var game = new GameState();
+            Assert.IsTrue(game.Apply(frame));
+            var rewards = game.TakeReward();
+            CollectionAssert.AreEqual(new[] { "actual-farm", "second-farm" }, rewards.Entries.Select(e => e.BuildingId));
+            CollectionAssert.AreEqual(new long[] { 17, 8 }, rewards.Entries.Select(e => e.Amount));
+            Assert.AreEqual(1000, game.Snapshot.Wallet.Single(w => w.Id == "food").Amount,
+                "Only the read supplies the wallet, the reward grid must never credit it locally");
+            Assert.IsNull(Export().Rewards);
+            Assert.IsTrue(game.Apply(frame));
+            Assert.IsNull(game.TakeReward());
+        }
+
+        [Test]
+        public void Invalid_bulk_receipts_do_not_clear_pending_or_skip_recovery()
+        {
+            var codec = Codec(bulk: true);
+            var store = new Store(codec);
+            var session = new Wire.TutorialClientSession(codec, store);
+            session.InstallVerifiedBinding(Uid, 1, 1);
+            Assert.IsTrue(session.AcceptRead(session.BeginRead("test", true), Bootstrap()));
+            Assert.IsTrue(session.TryStart(Bulk, Raw(new { })));
+            Assert.IsTrue(session.TryDispatch(out var ticket));
+            var good = Receipt(Bulk, ticket.Command.RequestId);
+            foreach (var corrupt in new Action<JsonNode>[] {
+                j => j["result"]["entries"][0]["building_id"] = "unknown",
+                j => j["result"]["entries"][0]["building_id"] = "actual-hq",
+                j => j["result"]["entries"][0]["collected"] = 0,
+                j => j["result"]["wallet_delta"][0]["amount"] = 8,
+                j => j["result"]["wallet_delta"][0]["resource_id"] = "gold",
+                j => j["result"]["wallet_delta"].AsArray().Clear(),
+                j => j["result"]["wallet_delta"].AsArray().Add(j["result"]["wallet_delta"][0].DeepClone()),
+                j => j["ledger_ids"].AsArray().Clear(),
+                j => j["revision"] = 11,
+                j => {
+                    j["result"]["entries"].AsArray().Add(j["result"]["entries"][0].DeepClone());
+                    j["result"]["wallet_delta"][0]["amount"] = 14;
+                    j["ledger_ids"].AsArray().Add("line-two");
+                }
+            })
+            {
+                var bad = JsonNode.Parse(good);
+                corrupt(bad);
+                Assert.Throws<FormatException>(() => session.AcceptTerminal(ticket, Raw(bad)));
+                Assert.IsTrue(session.HasPending);
+                Assert.IsFalse(session.CanStart);
+            }
+            Assert.IsTrue(session.TransportUnknown(ticket));
+            Assert.IsTrue(session.AcceptRead(session.BeginRead("test", true), Bootstrap(12)));
+            Assert.IsTrue(session.TryDispatch(out var retry));
+            Assert.IsTrue(session.AcceptTerminal(retry, Raw(new { request_id = retry.Command.RequestId,
+                server_time = Time0, revision = 12, status = "rejected", error_code = "VERSION_MISMATCH", error_params = new { } })));
+            Assert.IsTrue(session.HasPending);
+            Assert.IsTrue(session.AcceptRead(session.BeginRead("test", true), Bootstrap(12)));
+            Assert.IsTrue(session.CanStart);
+            Assert.AreEqual(1, store.Deletes);
         }
 
         [TestCase(BridgeCore.LocalP1Action.CreateBuilding, "new-server-building", "BLD_005")]
@@ -192,6 +354,7 @@ namespace Dravio.Tests
             Assert.IsNull(Project().Build);
         }
 
+        [TestCase(BridgeCore.LocalP1Action.CollectAll)]
         [TestCase(BridgeCore.LocalP1Action.CollectBuilding)]
         [TestCase(BridgeCore.LocalP1Action.CreateBuilding)]
         [TestCase(BridgeCore.LocalP1Action.UpgradeBuilding)]
@@ -199,7 +362,7 @@ namespace Dravio.Tests
         [TestCase(BridgeCore.LocalP1Action.FeedDragon)]
         public void Lost_receipt_restart_and_explicit_takeover_retry_preserve_one_command(BridgeCore.LocalP1Action action)
         {
-            var codec = Codec(); var store = new Store(codec);
+            var codec = Codec(bulk: action == BridgeCore.LocalP1Action.CollectAll); var store = new Store(codec);
             var first = new Wire.TutorialClientSession(codec, store);
             first.InstallVerifiedBinding(Uid, 1, 1);
             Assert.IsTrue(first.AcceptRead(first.BeginRead("test", true), Bootstrap()));

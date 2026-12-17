@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text.Json;
 using Dravio.Core.Network;
 
@@ -43,7 +44,8 @@ public sealed class TutorialClientSession
     public TutorialClientSession(SliceCodec codec,IPendingCommandStore store,ReadCheckpoint? retained=null)
     {
         this.codec=codec??throw new ArgumentNullException(nameof(codec));
-        gate=new SessionBarrier(store,allowBattle:codec.LocalBattleEnabled,allowLocalP1:codec.LocalP1Enabled);
+        gate=new SessionBarrier(store,allowBattle:codec.LocalBattleEnabled,allowLocalP1:codec.LocalP1Enabled,
+            allowCollectAll:codec.CollectAllEnabled);
         // An optional prior validated in-memory checkpoint is a continuity
         // baseline only. Never expose it until a new binding is accepted.
         Checkpoint=retained;
@@ -98,6 +100,7 @@ public sealed class TutorialClientSession
     public bool TryStart(string endpoint,byte[] payload)
     {
         if(!CanStart||!codec.MutationEnabled(endpoint))return false;
+        if(endpoint=="building.collect_all"&&View?.TutorialDone!=true)return false;
         var copy=(byte[])payload.Clone();
         codec.ValidatePayload(endpoint,copy);
         return gate.TryStart(endpoint,copy);
@@ -107,12 +110,31 @@ public sealed class TutorialClientSession
         ticket=default;
         return synchronized&&outstanding==null&&gate.TryDispatch(out ticket);
     }
+    void ValidateHarvestSources(DispatchTicket ticket,JsonElement receipt)
+    {
+        if(ticket.Command.Endpoint!="building.collect_all")return;
+        long revision=receipt.GetProperty("revision").GetInt64();
+        if(revision<ticket.Command.ExpectedRevision)throw new FormatException("Invalid harvest receipt");
+        if(receipt.GetProperty("status").GetString()!="committed")return;
+        var view=View;
+        if(view==null||!view.TutorialDone||revision!=ticket.Command.ExpectedRevision+1)throw new FormatException("Invalid harvest receipt");
+        // A newly completed building may appear at settlement. Known producers
+        // must agree now. Reconcile every source against the post-command read.
+        foreach(var entry in receipt.GetProperty("result").GetProperty("entries").EnumerateArray())
+        {
+            string id=entry.GetProperty("building_id").GetString()!;
+            var source=view.Buildings.FirstOrDefault(b=>b.Id==id);
+            if(source!=null ? source.BufferResource!=entry.GetProperty("resource_id").GetString() :
+                !view.Jobs.Any(j=>j.Kind=="build"&&j.TargetId==id))throw new FormatException("Invalid harvest receipt");
+        }
+    }
     // Only a transport-verified durable terminal response, not an HTTP error.
     public bool AcceptTerminal(DispatchTicket ticket,byte[] raw)
     {
         if(!gate.IsCurrent(ticket.Binding))return false;
         var receipt=codec.Response(ticket.Command.Endpoint,raw);
         codec.ValidateResult(ticket.Command,receipt);
+        ValidateHarvestSources(ticket,receipt);
         if(!gate.AcceptTerminal(ticket,receipt.GetProperty("request_id").GetString()!,
             receipt.GetProperty("revision").GetInt64()))return false;
         outstanding=null;synchronized=false;

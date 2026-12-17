@@ -19,6 +19,10 @@ namespace Dravio.LocalEditorBridge
             object payload;
             switch (command.Action)
             {
+                case LocalP1Action.CollectAll:
+                    // Producers are selected and settled atomically by the server.
+                    payload = new { };
+                    break;
                 case LocalP1Action.CollectBuilding:
                     payload = new { building_id = view.Buildings.Single(b => b.Id == command.TargetId).Id };
                     break;

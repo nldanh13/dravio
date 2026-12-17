@@ -125,6 +125,8 @@ namespace Dravio.Core.Network
         public RewardReceipt Rewards;
         public LocalActionReceipt ActionReceipt;
         public bool HasSnapshot, CanStart, Pending, StorageBlocked, TakeoverRequired, CanRecoverTakeover;
+        // Absent on older disposable servers, regardless of protocol_version.
+        public bool SupportsCollectAll;
         // Optional presentation clock from an accepted read envelope, not snapshot.as_of.
         // Sample changes only after another verified read in this bridge instance.
         public bool HasServerTime;
@@ -165,6 +167,7 @@ namespace Dravio.Core.Network
         public RewardReceipt TakeReward() => _rewards.Count == 0 ? null : _rewards.Dequeue();
         public SliceSnapshot Snapshot => _snapshot?.Copy();
         public bool CanWrite { get; private set; }
+        public bool CanCollectAll { get; private set; }
         public bool Pending { get; private set; }
         public bool StorageBlocked { get; private set; }
         public bool TakeoverRequired { get; private set; }
@@ -187,6 +190,7 @@ namespace Dravio.Core.Network
         public void BlockWrites(string status, LocalConnectionReason reason = LocalConnectionReason.None)
         {
             CanWrite = false;
+            CanCollectAll = false;
             HasServerTime = false;
             _lastAction = null;
             Status = status;
@@ -224,6 +228,28 @@ namespace Dravio.Core.Network
                 return false;
             for (int i = 0; i < s.CompletedSteps.Length; i++)
                 if (s.CompletedSteps[i] != "TUT_" + (i + 1).ToString("D3", System.Globalization.CultureInfo.InvariantCulture)) return false;
+            return true;
+        }
+
+        // An all-island receipt can include a newly settled construction. Match
+        // every grant against the resulting read, not the pre-command site list.
+        // Keep distinct sources even when several farms yielded the same food.
+        static bool MatchesHarvest(RewardReceipt receipt, LocalActionReceipt action, SliceSnapshot next)
+        {
+            if (action == null || !action.Committed || action.Endpoint != receipt.Endpoint ||
+                action.RequestId != receipt.RequestId || action.Revision != receipt.Revision ||
+                receipt.Entries.Length > next.Buildings.Length) return false;
+            var sites = new HashSet<string>(StringComparer.Ordinal);
+            var totals = new Dictionary<string, long>(StringComparer.Ordinal);
+            foreach (var entry in receipt.Entries)
+            {
+                if (entry.Kind != "resource" || string.IsNullOrWhiteSpace(entry.BuildingId) ||
+                    !sites.Add(entry.BuildingId) || !next.Buildings.Any(b => b.Id == entry.BuildingId &&
+                        b.BufferResource == entry.Id && LocalP1Command.HasProductionBuffer(next, b))) return false;
+                totals.TryGetValue(entry.Id, out long total);
+                if (entry.Amount > SessionBarrier.MaxWireInteger - total) return false;
+                totals[entry.Id] = total + entry.Amount;
+            }
             return true;
         }
 
@@ -267,24 +293,28 @@ namespace Dravio.Core.Network
             Status = frame.Status;
             ConnectionReason = frame.ConnectionReason;
             CanWrite = frame.CanStart;
+            CanCollectAll = CanWrite && frame.SupportsCollectAll && next.ConfigVersion == 1 && next.CompletedSteps.Length == 11;
             HasServerTime = CanWrite && frame.HasServerTime;
             ServerTimeMilliseconds = frame.ServerTimeMilliseconds;
             ServerTimeSample = frame.ServerTimeSample;
             var action = frame.ActionReceipt;
-            if (CanWrite && action != null && action.Matches(next))
+            if (CanWrite && action != null && action.Matches(next) &&
+                (action.Endpoint != "building.collect_all" || CanCollectAll))
                 _lastAction = action.Copy();
             var receipt = frame.Rewards;
+            bool bulk = receipt?.Endpoint == "building.collect_all";
             if (CanWrite && receipt != null && !frame.TakeoverRequired && !frame.CanRecoverTakeover &&
                 Guid.TryParseExact(receipt.RequestId, "D", out var request) && request != Guid.Empty &&
                 request.ToString("D") == receipt.RequestId &&
                 receipt.Revision >= 0 && receipt.Revision <= next.Revision &&
                 receipt.Entries != null && receipt.Entries.Length > 0 &&
-                (receipt.Endpoint == "building.collect" || receipt.Endpoint == "battle.resolve" || receipt.Endpoint == "quest.claim") &&
+                ((bulk && CanCollectAll) || receipt.Endpoint == "building.collect" || receipt.Endpoint == "battle.resolve" || receipt.Endpoint == "quest.claim") &&
                 receipt.Entries.All(e => e != null && !string.IsNullOrWhiteSpace(e.Id) && e.Id.Length <= 128 &&
                     e.Amount > 0 && e.Amount <= SessionBarrier.MaxWireInteger &&
                     (e.Kind == "resource" ? next.Wallet.Any(w => w.Id == e.Id) :
-                        receipt.Endpoint != "building.collect" && (e.Kind == "item" ||
+                        !bulk && receipt.Endpoint != "building.collect" && (e.Kind == "item" ||
                         ((e.Kind == "gear" || e.Kind == "entitlement") && e.Amount == 1)))) &&
+                (!bulk || MatchesHarvest(receipt, _lastAction, next)) &&
                 _presentedReceipts.Add(receipt.RequestId))
                 _rewards.Enqueue(receipt.Copy());
             return true;

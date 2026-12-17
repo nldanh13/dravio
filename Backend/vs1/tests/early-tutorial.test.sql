@@ -92,6 +92,22 @@ select is((select buffer_amount from game.local_tutorial_farms),200::bigint,'ini
 select is((select amount from game.balances where resource='gold'),1500::bigint,'first farm free');
 select is((select amount from game.balances where resource='food'),500::bigint,'no food minted to wallet on build');
 select is(pg_temp.step('37000000-0000-4000-8000-000000000022','tutorial.build_farm',(select (receipt->>'revision')::bigint-1 from farm_receipt),'{}'),receipt,'farm exact retry') from farm_receipt;
+create function pg_temp.collect_all(req uuid,expected bigint,payload jsonb default '{}') returns jsonb language sql as $$
+ select game.run_local_collect_all('17000000-0000-4000-8000-000000000001','27000000-0000-4000-8000-000000000001',
+  1,req,'building.collect_all',encode(sha256(convert_to('building.collect_all:'||expected::text||payload::text,'UTF8')),'hex'),
+  1,expected,payload);
+$$;
+select ok(not has_function_privilege('authenticated','game.run_local_collect_all(uuid,uuid,bigint,uuid,text,text,bigint,bigint,jsonb)','EXECUTE'),
+ 'bulk harvest is never a public RPC');
+select throws_ok($q$select pg_temp.collect_all(gen_random_uuid(),null)$q$,'22023',null,'bulk requires a revision');
+select throws_ok($q$select pg_temp.collect_all(gen_random_uuid(),1,'{"building_id":"hq"}')$q$,
+ '22023',null,'bulk cannot select targets');
+savepoint before_tutorial_bulk;
+select is(pg_temp.collect_all(gen_random_uuid(),(select revision from game.accounts))->>'error_code',
+ 'FEATURE_LOCKED','the bulk route cannot replace TUT_009');
+select is((select buffer_amount from game.local_tutorial_farms),200::bigint,'bulk leaves tutorial food in place');
+select is((select completed from game.local_tutorial)::integer,8,'bulk cannot advance the tutorial');
+rollback to before_tutorial_bulk;
 -- Advance the persisted fixture production clock by 220 seconds to exercise
 -- 11 extra food from the actual pinned rate without slowing down CI.
 update game.local_tutorial_farms set created_at=created_at-interval '220 seconds';
@@ -164,6 +180,73 @@ select is((select sum(delta) from game.ledger_entries where resource='food'),650
 -- original inputs. Every deferred care guard is flushed before rollback.
 set constraints all immediate;
 set constraints all deferred;
+-- Exercise the ordinary starter, a second farm and a mill. Supply two
+-- rollback-only due jobs to isolate the payout from HQ and price admission.
+savepoint before_bulk;
+insert into game.local_build_jobs(uid,job_id,building_id,def_id,x,y,rotation,target_level,ready_at,cost)
+ select a.uid,gen_random_uuid(),b.id,b.def,b.x,-15,0,1,date_trunc('milliseconds',clock_timestamp())-interval '125 seconds','{}'
+ from game.accounts a cross join (values ('second-farm','BLD_004',-15),('mill','BLD_005',8)) b(id,def,x);
+-- One delta must advance the original farm even when settling other producers
+-- would already force a journal entry. Then test bulk settlement independently.
+savepoint simultaneous_read;
+create temp table prior_read as select a.revision,f.buffer_amount from game.accounts a join game.local_tutorial_farms f using(uid);
+update game.local_tutorial_farms set created_at=created_at-interval '3 minutes';
+select game.refresh_early_tutorial('17000000-0000-4000-8000-000000000001',1);
+select is((select revision from game.accounts),(select revision+1 from prior_read),'one production refresh publishes one revision');
+select ok((select buffer_amount from game.local_tutorial_farms)>=(select buffer_amount+9 from prior_read),
+ 'starter farm settles on the same read as newly completed producers');
+select is((select count(*) from game.read_projections p,lateral jsonb_array_elements(p.snapshot->'buildings') b
+ where (b->>'buffer_amount')::bigint>0),3::bigint,'all three sources are visible after one refresh');
+rollback to simultaneous_read;
+create temp table bulk_before as select revision,gen_random_uuid() req,gen_random_uuid() stale_req from game.accounts;
+create temp table bulk_stale as select pg_temp.collect_all(stale_req,revision-1) receipt from bulk_before;
+select is((select receipt->>'error_code' from bulk_stale),'VERSION_MISMATCH','older unadmitted bulk request is sealed rejected');
+select is((select count(*) from game.local_build_jobs),2::bigint,'stale request did not settle jobs');
+create temp table bulk as select pg_temp.collect_all(req,revision) receipt from bulk_before;
+select is((select receipt->>'status' from bulk),'committed','all current producers harvested in one command');
+select is((select revision from game.accounts),(select revision+1 from bulk_before),'due jobs and all credits share one revision');
+select is((select count(*) from game.local_build_jobs),0::bigint,'both production jobs completed');
+select is((select jsonb_array_length(receipt->'ledger_ids') from bulk),3,'one ledger line per positive source');
+select is((select receipt->'result'->'entries' from bulk),
+ (select jsonb_agg(jsonb_build_object('building_id',l.ref_id,'resource_id',l.resource,'collected',l.delta)
+    order by l.ref_id collate "C") from game.ledger_entries l join bulk_before b on l.request_id=b.req
+    where l.ref_type='building_collect' and l.delta>0),'entries reconcile to sorted individual ledger sources');
+select is((select receipt->'result'->'wallet_delta' from bulk),
+ (select jsonb_build_array(jsonb_build_object('resource_id','food','amount',sum(amount) filter(where resource='food')-650),
+  jsonb_build_object('resource_id','wood','amount',sum(amount) filter(where resource='wood')-1000)) from game.balances),
+ 'two farms group into one food delta and the mill adds wood');
+select is((select amount-650 from game.balances where resource='food'),
+ (select f.produced_total+p.produced from game.local_tutorial_farms f join game.local_producers p using(uid)
+   where p.building_id='second-farm'),'both farms pay exact production once');
+select is((select (pg_temp.milestone('QST_031')->>'progress')::bigint),
+ (select amount-1000 from game.balances where resource='wood'),'wood milestone counts the collected amount');
+select ok(not exists(select from game.local_reward_rights where source_id='DLY_01'),
+ 'tutorial and one bulk action do not earn the three-collections reward');
+select ok(not exists(select from game.read_projections p, lateral jsonb_array_elements(p.snapshot->'buildings') b
+ where (b->>'buffer_amount')::bigint<>0),'checkpoint shows cleared buffers');
+select is(pg_temp.collect_all(stale_req,revision-1),(select receipt from bulk_stale),
+ 'retry keeps earlier stale rejection even after a successful command') from bulk_before;
+select is(pg_temp.collect_all(req,revision),(select receipt from bulk),'retry returns original bulk receipt') from bulk_before;
+select throws_ok($q$select pg_temp.collect_all(req,revision+1) from bulk_before$q$,
+ 'P0001','REQUEST_CONFLICT','same bulk request id with changed revision conflicts');
+select is((select count(*) from game.ledger_entries l join bulk_before b on l.request_id=b.req),3::bigint,
+ 'exact replay has no second payment');
+-- The mill still owns the fractional part of its first 125 s. At its
+-- next boundary it earns exactly one whole unit, not a reset clock.
+select game.settle_producer(uid,building_id,origin_at+((produced+1)*interval '36 seconds'),game.farm_rules())
+ from game.local_producers where building_id='mill';
+select is((select buffer from game.local_producers where building_id='mill'),1::bigint,'bulk keeps the fractional production clock');
+set constraints all immediate;
+rollback to before_bulk;
+select is((select amount from game.balances where resource='food'),650::bigint,'bulk rollback restores balances');
+savepoint empty_bulk;
+update game.local_tutorial_farms set buffer_amount=0,produced_total=0,
+ created_at=date_trunc('milliseconds',statement_timestamp()),evaluated_at=date_trunc('milliseconds',statement_timestamp());
+create temp table empty_bulk_receipt as select pg_temp.collect_all(gen_random_uuid(),(select revision from game.accounts)) receipt;
+select is((select receipt->'result' from empty_bulk_receipt),'{"entries":[],"wallet_delta":[]}'::jsonb,'empty harvest has no credit');
+select is((select receipt->'ledger_ids' from empty_bulk_receipt),'[]'::jsonb,'empty harvest has no ledger writes');
+set constraints all immediate;
+rollback to empty_bulk;
 savepoint before_manual_care;
 create function pg_temp.care(req uuid,qty bigint,expected bigint default null,dragon text default null)
 returns jsonb language plpgsql as $$
@@ -190,6 +273,20 @@ create temp table farm_due as select j.job_id,j.ready_at,a.revision,gen_random_u
  from game.local_build_jobs j join game.accounts a using(uid);
 select is(pg_temp.care(gen_random_uuid(),1,null,'foreign')->>'error_code','NOT_OWNED','invalid feed rejected before settlement');
 select is((select count(*) from game.local_build_jobs),1::bigint,'rejected feed leaves due job untouched');
+-- The old starter row remains as tutorial identity after an upgrade.
+-- At the same deadline only the transferred producer can be credited.
+savepoint bulk_after_upgrade;
+create temp table upgraded_bulk as select pg_temp.collect_all(req,revision) receipt from farm_due;
+select is((select jsonb_array_length(receipt->'result'->'entries') from upgraded_bulk),1,
+ 'an upgraded starter is harvested through one source');
+select is((select amount-650 from game.balances where resource='food'),(
+ select f.buffer_amount-f.produced_total+
+  floor(extract(epoch from j.ready_at-f.created_at)*(game.farm_rules()->>'rate_per_hour')::int/3600)::bigint+p.produced
+ from game.local_tutorial_farms f cross join farm_due j join game.local_producers p on p.origin_at=j.ready_at),
+ 'upgraded bulk credits the old buffer plus settled segments at the correct levels');
+select is((select buffer from game.local_producers),0::bigint,'upgraded producer drained');
+set constraints all immediate;
+rollback to bulk_after_upgrade;
 create temp table feed_after_job as select pg_temp.care(req,1,revision) receipt from farm_due;
 select is((select receipt->>'status' from feed_after_job),'committed','feed resolves pending farm upgrade before idle');
 select is(pg_temp.care(req,1,revision),(select receipt from feed_after_job),'retry returns original feed receipt') from farm_due;

@@ -1,6 +1,6 @@
 # Nghiệm thu giao diện local với server
 
-Kịch bản cho Unity **6000.6.10f1 trên Windows**, backend Auth/HTTP/PostgreSQL disposable và năm thao tác đã có trong Editor Bridge. Đây là hướng dẫn chạy; chưa phải bằng chứng đã đạt. Nhóm `gameplay` của runner dùng mock và phải được ghi riêng với lượt chơi HTTP thật dưới đây.
+Kịch bản cho Unity **6000.6.10f1 trên Windows**, backend Auth/HTTP/PostgreSQL disposable và các thao tác đã có trong Editor Bridge. Đây là hướng dẫn chạy; chưa phải bằng chứng đã đạt. Nhóm `gameplay` của runner dùng mock và phải được ghi riêng với lượt chơi HTTP thật dưới đây.
 
 Đã có [bằng chứng tự động Windows ngày 15/12/2026](UNITY-WINDOWS-VALIDATION.md) trên checkout ghi `7132be48`: **322/322 kết quả NUnit PASS**, gồm 19 Gameplay và 11 LQA đã chọn, cả regression camera và tạo thủ lĩnh. ZIP ghi `dirty_at_start: true`; đây chưa phải kết quả tree sạch, HTTP thật hay DPAPI + HTTP. Bước tiếp theo là thực hiện các mục 2–5 dưới đây và ghi bằng chứng của lượt chơi server local.
 
@@ -40,11 +40,12 @@ HUD đảo dùng cùng renderer với Demo: avatar trên trái, chip tài nguyê
 
 Với tài khoản mới, hoàn tất 11 bước tutorial bằng nút hướng dẫn trên đảo. Chọn đúng đối tượng được yêu cầu; giữ các thời gian chờ server của cảnh cập đảo và ấp trứng. Nếu cần bước chi tiết hoặc tài khoản đang có pending, dùng [protocol bridge](EditorBridge/README.md#manual-editor-evidence-protocol-requires-unity-and-windows). Không xóa pending để bắt đầu lại.
 
-## 3. Kiểm năm thao tác qua giao diện
+## 3. Kiểm tra thao tác qua giao diện
 
 | Thao tác | Cách kiểm | Kết quả cần ghi |
 |---|---|---|
 | Thu hoạch | Chạm số lượng trên mái công trình có sản lượng hai lần liên tiếp. Thử thu qua **Công việc** ở lần sau. Kiểm tra cả Nhà chính. | Một lệnh cho đúng công trình. Ví theo lần đọc mới. Lối tắt biến mất khi lượng chờ thu về 0. Nhà chính không hiện nút thu hoặc dòng `res.`. |
+| Thu hoạch toàn đảo | Với phiên mới, sau bước 11, chờ ít nhất hai công trình có sản lượng rồi bấm **Đồng bộ**. Chọn **Công việc → Thu hoạch tất cả** hai lần liên tiếp. | Chỉ gửi một lệnh. Hộp thưởng hiển thị số công trình đã thu và tổng từng tài nguyên. Đóng rồi đồng bộ lại, kiểm tra số dư và không hiện lại thưởng. Với phiên cũ, chỉ có các nút thu riêng. |
 | Xây | Mở **Xây**, chọn công trình, kéo trên đảo và kiểm tra X/Y. Đổi qua **Di chuyển bản đồ**, quay lại **Tiếp tục đặt**. Nhập X/Y và xoay. Hủy một lần trước khi xem lại và xác nhận. | Lưới chỉ hiện khi đặt. Công trình hoàn thành khớp vị trí xem trước, kể cả khi đã xoay. Chỉ khi xác nhận mới gửi lệnh để máy chủ duyệt. Công trình chưa hoàn thành chỉ có thẻ việc. Ô bận hoặc thiếu tài nguyên hiện lỗi thật. |
 | Nâng cấp | Khi không có việc và đủ tiền, chạm gợi ý nâng Nhà chính. Kiểm tra đúng công trình, cấp kế và chi phí. Thử Hủy/Back, sau đó xem lại và xác nhận. | Chạm gợi ý và hủy đều không gửi lệnh. Khi máy chủ ghi nhận nâng cấp, thợ đến làm việc. Cấp chỉ thay đổi và thợ chỉ rời đi sau khi đọc kết quả hoàn thành. |
 | Nhiệm vụ | Mở **Nhiệm vụ**, chọn mục server báo có thể nhận. | Nhận đúng nhiệm vụ/kỳ; bấm lặp và đọc lại không mở thưởng hoặc cấp tài nguyên thêm lần nữa. |

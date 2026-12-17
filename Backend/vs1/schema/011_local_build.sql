@@ -88,7 +88,8 @@ begin
    changed:=true;
  end loop;
  for id in select building_id from game.local_producers where uid=p_uid loop
-   changed:=game.settle_producer(p_uid,id,p_at,r) or changed;
+   -- Every producer must settle even if an earlier job already changed.
+   if game.settle_producer(p_uid,id,p_at,r) then changed:=true;end if;
  end loop;
  return changed;
 end;
