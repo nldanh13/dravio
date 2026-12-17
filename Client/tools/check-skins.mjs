@@ -14,6 +14,7 @@ import {createHash} from 'node:crypto';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const skinsDir = join(here, '..', 'Assets', '_Project', 'Resources', 'Skins');
+const fontsDir = join(skinsDir, '..', 'Fonts');
 const catalog = JSON.parse(readFileSync(join(here, 'skin-slots.json'), 'utf8'));
 const slots = new Map(catalog.slots.map(s => [s.id, s]));
 const palette = new Set(catalog.palette);
@@ -73,6 +74,17 @@ function parseManifest(file, id) {
     if (eq <= 0) return errors.push(`${id}/skin.txt:${n}: thiếu '='`);
     const key = line.slice(0, eq).trim(), value = line.slice(eq + 1).trim();
     if (key === 'name') return;
+    if (catalog.fonts.includes(key)) {
+      const family = value.split('-')[0];
+      if (!/^[A-Za-z0-9-]+$/.test(value) || !existsSync(join(fontsDir, value + '.ttf'))) errors.push(`${id}/skin.txt:${n}: không có font ${value}.ttf trong Resources/Fonts`);
+      else if (!existsSync(join(fontsDir, `OFL-${family}.txt`))) errors.push(`${id}/skin.txt:${n}: font ${value} thiếu giấy phép OFL-${family}.txt`);
+      return;
+    }
+    if (catalog.sizes.includes(key)) {
+      const [min, max] = catalog.size_range;
+      if (!/^\d+$/.test(value) || +value < min || +value > max) errors.push(`${id}/skin.txt:${n}: cỡ chữ sai ${value} (cần ${min}–${max})`);
+      return;
+    }
     const tintOk = key.startsWith('tint.') && slotDef(key.slice(5));
     if (!palette.has(key) && !tintOk) errors.push(`${id}/skin.txt:${n}: khóa màu lạ ${key}`);
     if (!/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(value)) errors.push(`${id}/skin.txt:${n}: màu sai ${value}`);

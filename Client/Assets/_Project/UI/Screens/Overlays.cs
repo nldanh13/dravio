@@ -278,19 +278,19 @@ namespace Dravio.UI.Screens
             if (!online)
             {
                 _bg.color = Tokens.Warning;
-                _text.color = Tokens.TextOnBrand;
+                _text.color = Tokens.On(Tokens.Warning, Tokens.TextOnBrand);
                 _text.text = Loc.Get("ui.banner.offline");
             }
             else if (syncing)
             {
                 _bg.color = Tokens.Info;
-                _text.color = Tokens.TextOnBrand;
+                _text.color = Tokens.On(Tokens.Info, Tokens.TextOnBrand);
                 _text.text = Loc.Get("ui.banner.syncing");
             }
             else if (!wasOnline || _bg.color == Tokens.Info)
             {
                 _bg.color = Tokens.SuccessBg;
-                _text.color = Tokens.TextPrimary;
+                _text.color = Tokens.On(Tokens.SuccessBg, Tokens.TextPrimary);
                 _text.text = Loc.Get("ui.banner.online");
                 _hide = StartCoroutine(HideAfter(2f));
             }
