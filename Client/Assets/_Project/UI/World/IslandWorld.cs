@@ -352,6 +352,29 @@ namespace Dravio.UI.World
 
         public const float Fed_HappySeconds = 2.2f;
 
+#if UNITY_EDITOR
+        // Called only for the inline receipt animation. This is a gesture,
+        // never a feed, work assignment, or source of harvest rewards.
+        public void ReactToHarvest(string buildingId, IReadOnlyList<SceneDragonVM> actors)
+        {
+            if (!_authoritative || !SceneVisible || DisplaySettings.ReducedMotion || WorkPreviewActive ||
+                Dravio.UI.Kit.NightBorder.Level > .6f || Camera == null || Camera.Cam == null ||
+                actors == null || string.IsNullOrEmpty(buildingId)) return;
+            if (!_buildings.TryGetValue(buildingId, out var building) || building == null || !building.isActiveAndEnabled) return;
+            var pick = new LocalHarvestObserver();
+            foreach (var model in actors)
+            {
+                if (model?.DragonId == null || !_dragons.TryGetValue(model.DragonId, out var actor) ||
+                    actor == null || !actor.CanWatchHarvest) continue;
+                var screen = Camera.Cam.WorldToScreenPoint(actor.Middle);
+                if (screen.z <= 0 || !Screen.safeArea.Contains(screen)) continue;
+                var delta = building.Center - actor.transform.localPosition;
+                pick.Consider(model, delta.x, delta.z);
+            }
+            if (pick.DragonId != null) _dragons[pick.DragonId].WatchHarvest(building.Center);
+        }
+#endif
+
         // Read the actor once per frame. Top follows the walking root, never
         // the bobbing model, and the animation owns all gesture lifetimes.
         public IslandDragonMood ReadDragonMood(SceneDragonVM model, out Vector3 top)
@@ -909,7 +932,48 @@ namespace Dravio.UI.World
         public bool Moving => _moving;
         public bool Eating => _eat > 0;
         public bool Playing => _play > 0;
+#if UNITY_EDITOR
+        public bool Happy => (_happy > 0 || _harvestLeft > 0) && !Eating;
+        float _harvestLeft;
+        const float HarvestSeconds = 1.6f;
+        Quaternion _harvestFrom, _harvestFacing;
+        internal bool CanWatchHarvest => _placed && isActiveAndEnabled && !Visiting && !_working &&
+            _style == DragonIdleStyle.Playful && _hold <= 0 && !Happy && !Eating && !Playing && _sleep <= .01f;
+
+        internal void WatchHarvest(Vector3 site)
+        {
+            _moving = false;
+            _harvestLeft = HarvestSeconds;
+            _harvestFrom = transform.localRotation;
+            _harvestFacing = Quaternion.LookRotation(site - transform.localPosition);
+        }
+
+        void EndHarvestGesture()
+        {
+            if (_harvestLeft <= 0) return;
+            _harvestLeft = 0;
+            if (_hold <= 0) transform.localRotation = FaceCamera(0);
+        }
+
+        bool WatchHarvestTick(float dt)
+        {
+            if (_harvestLeft <= 0) return false;
+            if (_hold > 0 || DisplaySettings.ReducedMotion || Dravio.UI.Kit.NightBorder.Level > .6f)
+            {
+                EndHarvestGesture();
+                return false;
+            }
+            // Turn towards the producer, pause there, then gently face the player again.
+            _harvestLeft = Mathf.Max(0, _harvestLeft - dt);
+            const float turn = .38f;
+            transform.localRotation = _harvestLeft < turn
+                ? Quaternion.Slerp(FaceCamera(0), _harvestFacing, Mathf.SmoothStep(0, 1, _harvestLeft / turn))
+                : Quaternion.Slerp(_harvestFrom, _harvestFacing, Mathf.SmoothStep(0, 1, (HarvestSeconds - _harvestLeft) / turn));
+            return true;
+        }
+#else
         public bool Happy => _happy > 0 && !Eating;
+#endif
         /// <summary>Mức nằm nghỉ 0 … 1 (ban đêm hoặc khi mệt).</summary>
         public float Sleep => _sleep;
         ModelView _view;
@@ -1009,7 +1073,11 @@ namespace Dravio.UI.World
             var home = new Vector3(vm.X, 0, vm.Z);
             bool moved = !_placed || (home - Home).sqrMagnitude > 0.01f || vm.Working != _working;
 #if UNITY_EDITOR
-            if (moved || _style != vm.IdleStyle) EndVisit();
+            if (moved || _style != vm.IdleStyle)
+            {
+                EndVisit();
+                EndHarvestGesture();
+            }
 #endif
             Home = home;
             _working = vm.Working;
@@ -1130,6 +1198,7 @@ namespace Dravio.UI.World
         {
 #if UNITY_EDITOR
             EndVisit();
+            EndHarvestGesture();
 #endif
             // Do not resume the tail of a feed celebration after a full-screen visit.
             if (!_poseable) return;
@@ -1213,10 +1282,11 @@ namespace Dravio.UI.World
 #if UNITY_EDITOR
             if (Visiting)
             {
+                _harvestLeft = 0;
                 AdvanceVisit(dt);
                 workPose = OnSite;
             }
-            else
+            else if (!WatchHarvestTick(dt))
 #endif
                 Wander();
             bool reduced = DisplaySettings.ReducedMotion;

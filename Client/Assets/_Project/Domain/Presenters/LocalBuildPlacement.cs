@@ -116,6 +116,45 @@ namespace Dravio.Domain.Presenters
             return false;
         }
 
+        // One step along a signed axis. A tap or typed value outside EXP_001
+        // can still move back in. Never step farther out or wrap at an edge.
+        public static bool CanNudge(int coordinate, int delta, int footprint)
+        {
+            const int scene = BuildingCatalog.IslandSize / 2;
+            if (footprint < 1 || footprint > GridSize || coordinate < -scene || coordinate >= scene) return false;
+            return delta == -1 ? coordinate > -GridSize / 2
+                : delta == 1 && coordinate < GridSize / 2 - footprint;
+        }
+
+        // Only run on explicit request, never per frame or per drag. All
+        // supported footprints are square, so changing orientation preserves
+        // the same anchor, center and candidate order. Keep the four closest
+        // distinct alternatives to the ORIGINAL anchor, not to the last pick.
+        public static (int X, int Y)[] Nearby(SliceSnapshot snapshot, string definition, int rotation, int x, int y)
+        {
+            const int scene = BuildingCatalog.IslandSize / 2;
+            if (x < -scene || x >= scene || y < -scene || y >= scene ||
+                ReadMap(snapshot, definition, rotation, out int size) != LocalPlacementState.Clear)
+                return Array.Empty<(int, int)>();
+
+            const int cap = GridSize / 2, limit = 4;
+            int Distance(int i, int j) => (i - x) * (i - x) + (j - y) * (j - y);
+            var results = new List<(int X, int Y)>(limit);
+            // As for TrySuggest, stable ties prefer the visible right side.
+            for (int j = -cap; j <= cap - size; j++)
+            for (int i = cap - size; i >= -cap; i--)
+            {
+                int distance = Distance(i, j);
+                if (distance == 0) continue;
+                int at = results.Count;
+                while (at > 0 && distance < Distance(results[at - 1].X, results[at - 1].Y)) at--;
+                if (at == limit || Blocker(snapshot, i, j, size) != null) continue;
+                if (results.Count == limit) results.RemoveAt(limit - 1);
+                results.Insert(at, (i, j));
+            }
+            return results.ToArray();
+        }
+
         // A raw world point can still be used to pick a cell directly.
         public static bool TryAnchor(double worldX, double worldZ, out int x, out int y)
             => TryPoint(worldX, worldZ, 0, out x, out y);
