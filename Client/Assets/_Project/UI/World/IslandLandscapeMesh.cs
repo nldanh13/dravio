@@ -96,7 +96,8 @@ namespace Dravio.UI.World
         void LateUpdate()
         {
             if (_flight == null) return;
-            _flight.enabled = _last.Meadows.Count > 0 && !DisplaySettings.ReducedMotion && !_world.WorkPreviewActive;
+            _flight.enabled = _last.Meadows.Count > 0 && !DisplaySettings.ReducedMotion &&
+                !_world.WorkPreviewActive && !_world.CourierActive;
             if (!_flight.enabled) return;
 
             // Both the looping flight and the folding wings stay inside each

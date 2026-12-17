@@ -27,6 +27,48 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Empty_producers_request_one_read_per_sample_without_crediting_an_estimate()
+        {
+            var snapshot = Read();
+            var refresh = new LocalStockRefresh();
+            long at = snapshot.AsOfMilliseconds + 1000;
+            snapshot.Buildings[0].BufferAmount = 0; // wood, slower than the empty level-one farm
+            Assert.IsFalse(refresh.TakeDue(snapshot, 1, at, at + 19999));
+            Assert.IsTrue(refresh.TakeDue(snapshot, 1, at, at + 20000));
+            Assert.IsFalse(refresh.TakeDue(snapshot, 1, at, at + 60000));
+            Assert.AreEqual(0, snapshot.Buildings[3].BufferAmount);
+            Assert.AreEqual(0, snapshot.Wallet.Single(w => w.Id == "wood").Amount);
+            snapshot.Buildings[3].BufferAmount = 1;
+            at += 60000;
+            Assert.IsFalse(refresh.TakeDue(snapshot, 2, at, at + 35999));
+            Assert.IsTrue(refresh.TakeDue(snapshot, 2, at, at + 36000));
+            snapshot.Buildings[0].BufferAmount = 1;
+            Assert.IsFalse(refresh.TakeDue(snapshot, 3, at, at + 100000));
+        }
+
+        [Test]
+        public void No_passive_stock_read_with_unsafe_clock_tutorial_upgrade_or_unverified_rate()
+        {
+            var snapshot = Read();
+            var refresh = new LocalStockRefresh();
+            long at = snapshot.AsOfMilliseconds + 10;
+            Assert.IsFalse(refresh.TakeDue(snapshot, 0, at, at + 60000));
+            Assert.IsFalse(refresh.TakeDue(snapshot, 1, at - 20, at + 60000));
+            snapshot.ServerReady = false;
+            Assert.IsFalse(refresh.TakeDue(snapshot, 1, at, at + 60000));
+            snapshot.ServerReady = true;
+            snapshot.Jobs = new[] { new SliceSnapshot.JobRow
+                { Kind = "build", State = "started", TargetId = "farm-a" } };
+            Assert.IsFalse(refresh.TakeDue(snapshot, 2, at, at + 60000));
+            snapshot.Jobs = Array.Empty<SliceSnapshot.JobRow>();
+            snapshot.Buildings[3].Level = 99;
+            Assert.IsFalse(refresh.TakeDue(snapshot, 3, at, at + 60000));
+            snapshot.Buildings[3].Level = 1;
+            snapshot.CompletedSteps = new string[10];
+            Assert.IsFalse(refresh.TakeDue(snapshot, 4, at, at + 60000));
+        }
+
+        [Test]
         public void Picker_orders_published_buffers_by_fill_then_id_without_reordering_the_read()
         {
             var snapshot = Read();
