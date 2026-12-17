@@ -299,7 +299,7 @@ namespace Dravio.App
                 // Only check for new stock on an idle island. Never interrupt a
                 // selection or refresh over a player reviewing a transaction.
                 bool idle = !_panelOpen && _id == null && _selectionNotice == null && Application.isFocused &&
-                    Input.touchCount == 0 && !Input.GetMouseButton(0);
+                    UnityEngine.Input.touchCount == 0 && !UnityEngine.Input.GetMouseButton(0);
                 if (_buildRefresh.TakeDue(snapshot, serverNow) ||
                     (idle && _stockRefresh.TakeDue(snapshot, _ctx.GameState.ServerTimeSample,
                         _ctx.GameState.ServerTimeMilliseconds, serverNow)))
