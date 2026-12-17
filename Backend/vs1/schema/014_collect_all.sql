@@ -7,7 +7,7 @@ returns jsonb language plpgsql security invoker set search_path=pg_catalog as $$
 declare
  s game.local_tutorial%rowtype; d game.local_starter_dragons%rowtype;
  admission jsonb; at_time timestamptz; r jsonb; item record;
- entries jsonb:='[]'; wallet_delta jsonb;
+ entries jsonb:='[]'::jsonb; wallet_delta jsonb;
 begin
  if p_endpoint is distinct from 'building.collect_all' or p_payload is distinct from '{}'::jsonb
     or p_expected is null then
