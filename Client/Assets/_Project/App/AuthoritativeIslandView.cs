@@ -269,7 +269,8 @@ namespace Dravio.App
             string key = string.Join("|", snapshot.Uid, snapshot.Epoch, snapshot.Revision, snapshot.AsOfMilliseconds,
                 snapshot.ConfigVersion, snapshot.ServerReady, Loc.Current, DisplaySettings.TextScale, DisplaySettings.UiScale,
                 DisplaySettings.HighContrast, Skin.Id, _world.WorkPreviewActive, _panelView, _panelOpen, _kind, _id, _selectionNotice, _dismissedReceipt,
-                _ctx.GameState.CanWrite, _ctx.Bus.LocalBusy, _ctx.Bus.BattlePending, _ctx.GameState.Pending, _ctx.GameState.StorageBlocked,
+                _ctx.GameState.CanWrite, _ctx.GameState.CanCollectAll, _ctx.Bus.LocalBusy, _ctx.Bus.BattlePending,
+                _ctx.GameState.Pending, _ctx.GameState.StorageBlocked,
                 _ctx.GameState.ConnectionReason, _confirmAction != null, HudCapabilities, receipt?.RequestId, receipt?.Committed, receipt?.ErrorCode);
             if (_uiKey != key)
             {
@@ -436,7 +437,7 @@ namespace Dravio.App
                     case PanelView.Build: BuildConstruction(body, snapshot); break;
                     case PanelView.Rest: BuildRestPanel(body, snapshot); break;
                     case PanelView.Work: BuildWork(body, snapshot); break;
-                    case PanelView.Jobs: BuildJobs(body, snapshot); BuildHarvests(body, snapshot); break;
+                    case PanelView.Jobs: BuildHarvests(body, snapshot); BuildJobs(body, snapshot); break;
                     case PanelView.Quests: BuildQuests(body, snapshot); break;
                     case PanelView.Dragons: BuildDragons(body, snapshot); break;
                     case PanelView.Wallet: BuildWallet(body, snapshot); break;
@@ -692,19 +693,6 @@ namespace Dravio.App
             {
                 var button = Button(body, "", "auth.select.job:" + row.Id, () => Select("job", row.Id));
                 BindLabel(button, () => SelectedLabel("job", row.Id, JobTitle(snapshot, row) + "\n" + AuthoritativeIslandPresentation.JobTime(row, ServerNow, Loc.Current)));
-            }
-        }
-
-        void BuildHarvests(Transform body, SliceSnapshot snapshot)
-        {
-            if (snapshot.CompletedSteps.Length != 11 || !_ctx.Bus.LocalP1Available) return;
-            foreach (var row in snapshot.Buildings)
-            {
-                if (row.BufferAmount <= 0 || !LocalConstructionPresentation.IsProducer(snapshot, row)) continue;
-                Label(body, BuildingName(snapshot, row) + " · (" + N(row.X) + ", " + N(row.Y) + ")");
-                var label = Loc.Get("ui.local_p1.collect") + " · " + N(row.BufferAmount) + " " + Loc.Get("res." + row.BufferResource);
-                CommandButton(body, snapshot, LocalP1Command.At(snapshot, LocalP1Action.CollectBuilding, row.Id),
-                    label, "auth.jobs.collect:" + row.Id, false);
             }
         }
 

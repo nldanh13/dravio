@@ -366,7 +366,9 @@ namespace Dravio.UI.Navigation
             {
                 GUILayout.Label(LocalRewardPresentation.Title(_receipt.Endpoint, Loc.Current));
                 long config = _ctx.GameState.Snapshot?.ConfigVersion ?? 0;
-                foreach (var entry in _receipt.Entries)
+                string sources = LocalRewardPresentation.Sources(_receipt, Loc.Current);
+                if (sources != null) GUILayout.Label(sources);
+                foreach (var entry in LocalRewardPresentation.DisplayEntries(_receipt))
                 {
                     var cell = LocalRewardPresentation.Cell(entry, config, Loc.Current);
                     GUILayout.Label(cell.Name + " · " + cell.Amount);

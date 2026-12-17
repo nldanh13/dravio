@@ -66,7 +66,7 @@ namespace Dravio.Core.Network
     {
         public const long MaxWireInteger = 9007199254740991L;
         readonly IPendingCommandStore _store;
-        readonly bool _allowBattle, _allowLocalP1;
+        readonly bool _allowBattle, _allowLocalP1, _allowCollectAll;
         readonly object _owner = new object();
         string _uid;
         long _generation, _epoch, _attempt;
@@ -79,14 +79,16 @@ namespace Dravio.Core.Network
         // capability. The disposable Editor bridge may enable battle and P1
         // together (decision 2026-12-15): they still share this one gate, so at
         // most one sealed command of either kind exists or is in flight.
-        public SessionBarrier(IPendingCommandStore store, bool allowBattle = false, bool allowLocalP1 = false)
+        public SessionBarrier(IPendingCommandStore store, bool allowBattle = false, bool allowLocalP1 = false,
+            bool allowCollectAll = false)
         {
             _store = store ?? throw new ArgumentNullException(nameof(store));
             _allowBattle = allowBattle; _allowLocalP1 = allowLocalP1;
+            _allowCollectAll = allowLocalP1 && allowCollectAll;
         }
 
         bool AllowsEndpoint(string endpoint) => IsTutorialEndpoint(endpoint) || (_allowBattle && endpoint == "battle.resolve") ||
-            (_allowLocalP1 && IsLocalP1Endpoint(endpoint));
+            (_allowLocalP1 && IsLocalP1Endpoint(endpoint) && (endpoint != "building.collect_all" || _allowCollectAll));
         public bool HasBattlePending => _pending?.Endpoint == "battle.resolve";
         public bool CanDispatchBattle => _allowBattle && HasBattlePending && _ready && !_storageBlocked && !_inFlight && !_terminalRevision.HasValue;
 
@@ -110,7 +112,8 @@ namespace Dravio.Core.Network
         }
 
         public static bool IsLocalP1Endpoint(string endpoint) =>
-            endpoint == "building.create" || endpoint == "building.upgrade" || endpoint == "quest.claim" || endpoint == "dragon.feed";
+            endpoint == "building.create" || endpoint == "building.upgrade" || endpoint == "quest.claim" ||
+            endpoint == "dragon.feed" || endpoint == "building.collect_all";
 
         // Call ONLY after successful verified bootstrap or explicit takeover.
         // A takeover challenge is not a binding. Never choose an epoch locally.

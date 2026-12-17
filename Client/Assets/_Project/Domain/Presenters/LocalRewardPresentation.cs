@@ -1,3 +1,4 @@
+using System.Linq;
 using Dravio.Core.Network;
 using Dravio.Core.Text;
 using Dravio.Domain.State;
@@ -12,9 +13,25 @@ namespace Dravio.Domain.Presenters
         {
             "quest.claim" => "ui.receipt.quest",
             "building.collect" => "ui.receipt.harvest",
+            "building.collect_all" => "ui.receipt.island",
             "battle.resolve" => "ui.receipt.battle",
             _ => "ui.reward.title"
         }, lang);
+
+        // Only a verified bulk harvest has one positive line per source.
+        // Group it for display in first-seen order. Keep the original sources
+        // for the site count and preserve every other receipt as delivered.
+        public static RewardReceipt.Entry[] DisplayEntries(RewardReceipt receipt)
+        {
+            if (receipt.Endpoint != "building.collect_all") return receipt.Entries;
+            return receipt.Entries.GroupBy(e => e.Id, System.StringComparer.Ordinal)
+                .Select(group => new RewardReceipt.Entry { Id = group.Key, Kind = "resource",
+                    Amount = group.Sum(e => e.Amount) }).ToArray();
+        }
+
+        public static string Sources(RewardReceipt receipt, Lang lang)
+            => receipt.Endpoint == "building.collect_all" ? Loc.Format("ui.receipt.producers", lang,
+                ("n", Fmt.Number(receipt.Entries.Length, NumberStyle.Full, lang))) : null;
 
         public static (string Name, string Amount, string Resource) Cell(RewardReceipt.Entry entry, long configVersion, Lang lang)
         {

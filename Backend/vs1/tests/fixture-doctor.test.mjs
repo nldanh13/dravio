@@ -270,3 +270,21 @@ test('quest visibility is optional, guarded and independent of 014 feed ordering
  assert.doesNotMatch(sql,/\b(update|delete|insert|truncate|drop|grant)\b/i);
  assert.throws(()=>guardedQuestProgress('unknown'));
 });
+
+test('both original 014 coordinator functions remain compatible as a pair only',()=>{
+ const f=fixture('care'),get=name=>f.meta.functions.find(row=>row.name===name);
+ const crlf=readFileSync(new URL('../schema/014_manual_care.sql',import.meta.url),'utf8').includes('\r\n');
+ get('admit_sync').hash=crlf?'21c9d901b6f5881222d5dac4501608127e4e5b8856bfc0032970a3493c2ceb08':
+  'e757f411f7e0910e8be89e4c6d5fddea9734aace1c7a383ba37245ff48837f28';
+ assert.equal(inspectFixture(f.meta,f.state,f.care).schema,'incompatible');
+ get('finish_sync').hash=crlf?'1313df03030f632cdfeac703fa7af44ba5fa69b6129c270e2877b055c8b5cf09':
+  'e36900cb1bc77a68674966cc1ab34a2118aad9ab4412e456e3910da749e9c599';
+ assert.equal(inspectFixture(f.meta,f.state,f.care).schema,'current_014');
+ assert.ok(guardedQuestProgress('ordered').includes(get('admit_sync').hash));
+ get('run_local_manual_feed').hash=oldFeedHash;
+ assert.equal(inspectFixture(f.meta,f.state,f.care).build_settlement,'legacy');
+ assert.ok(guardedBuildSettlement().includes(get('finish_sync').hash));
+ assert.ok(guardedBuildSettlement().includes(readFileSync(new URL('../schema/011_local_build.sql',import.meta.url),'utf8').includes('\r\n')
+   ?'aa16749052fa8c3df05905ba813122be3c8bbb43583757c2b09744cf0ef85e03'
+   :'551bb6b211289dae75a877155bf0a60c3cc482dd28554f82a7874d93a47d7717'));
+});
