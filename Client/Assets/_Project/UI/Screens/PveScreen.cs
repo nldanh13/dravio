@@ -154,7 +154,7 @@ namespace Dravio.UI.Screens
             if (n.Selected) Ui.Ring(rt, "Selected", Tokens.TextPrimary, NodeSize / 2, 3);
 
             var num = Ui.Text(rt, "Number", n.NumberText, Tokens.TypeHeading,
-                n.State == PveNodeState.Next ? Tokens.TextOnBrand : n.State == PveNodeState.Locked ? Tokens.TextDisabled : Tokens.TextPrimary,
+                n.State == PveNodeState.Locked ? Tokens.TextDisabled : Tokens.On(fill, n.State == PveNodeState.Next ? Tokens.TextOnBrand : Tokens.TextPrimary),
                 TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(num.rectTransform);
             var notes = Ui.Node("Notes", rt);
@@ -170,7 +170,7 @@ namespace Dravio.UI.Screens
             if (n.Boss)
             {
                 var boss = Ui.Image(notes, "Boss", Tokens.DangerBg, 8);
-                var glyph = Ui.Text(boss.rectTransform, "Glyph", "★", Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter);
+                var glyph = Ui.Text(boss.rectTransform, "Glyph", "★", Tokens.TypeCaption, Tokens.On(Tokens.DangerBg, Tokens.TextPrimary), TextAnchor.MiddleCenter);
                 Ui.Stretch(glyph.rectTransform, 4, 4, 4, 4);
                 float height = Ui.TextHeight(glyph, NodeSize - 8) + 8;
                 Ui.Size(boss, null, height);

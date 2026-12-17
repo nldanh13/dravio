@@ -68,16 +68,26 @@ namespace Dravio.UI.Theme
         static bool CanSelectGo() => !UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode;
 
         [UnityEditor.MenuItem(PreviewMenu)]
-        static void SelectGo()
+        static void SelectGo() => Select("dravio_go", 50);
+
+        const string PreviewV2Menu = "Dravio/Skin/Use Dravio V2";
+
+        [UnityEditor.MenuItem(PreviewV2Menu, true)]
+        static bool CanSelectV2() => CanSelectGo();
+
+        [UnityEditor.MenuItem(PreviewV2Menu)]
+        static void SelectV2() => Select("dravio_v2", 46);
+
+        static void Select(string id, int expected)
         {
             if (!CanSelectGo()) return;
             string previous = Id;
-            Load("dravio_go", save: false);
+            Load(id, save: false);
             var missing = new List<string>();
             foreach (var slot in Manifest.Approvals.Keys)
                 if (Sprite(slot) == null) missing.Add(slot);
             int count = Manifest.Approvals.Count;
-            if (Id != "dravio_go" || count != 50 || missing.Count > 0 || Manifest.Errors.Count > 0)
+            if (Id != id || count != expected || missing.Count > 0 || Manifest.Errors.Count > 0)
             {
                 Debug.LogWarning("[Dravio Skin] Preview unavailable. Slots: " + count +
                     ", missing: " + string.Join(", ", missing) + ", manifest errors: " + Manifest.Errors.Count);
@@ -86,7 +96,7 @@ namespace Dravio.UI.Theme
             }
             PlayerPrefs.SetString(PrefKey, Id);
             PlayerPrefs.Save();
-            Debug.Log("[Dravio Skin] dravio_go: 50/50 sprites. Press Play to preview.");
+            Debug.Log("[Dravio Skin] " + id + ": " + count + "/" + expected + " sprites. Press Play to preview.");
         }
 #endif
 

@@ -172,7 +172,7 @@ namespace Dravio.UI.Kit
                 // Biểu tượng 32 dp trong vòng tròn + nhãn 12 sp bên dưới (C-01c).
                 b.Label = Text(bgRt, "Icon", "", Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
                 Stretch(b.Label.rectTransform);
-                b.Caption = Text(rt, "Caption", label, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperCenter, true);
+                b.Caption = Text(rt, "Caption", label, Tokens.TypeCaption, Tokens.TextOnScene, TextAnchor.UpperCenter, true);
                 Place(b.Caption.rectTransform, TopCenter, new Vector2(0, -(bgHeight + 2)), new Vector2(sz.x, 16));
                 var shadow = b.Caption.gameObject.AddComponent<Shadow>();
                 shadow.effectColor = new Color(0, 0, 0, 0.8f);

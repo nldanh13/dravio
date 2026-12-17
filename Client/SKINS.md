@@ -31,6 +31,7 @@ approve icon.res.gold = sha256:<64 hex> 64x64 by:<người duyệt> on:2026-12-0
 - `color.text.secondary`
 - `color.text.tertiary`
 - `color.text.on_brand`
+- `color.text.on_scene`
 - `color.brand`
 - `color.success.bg`
 - `color.success.text`

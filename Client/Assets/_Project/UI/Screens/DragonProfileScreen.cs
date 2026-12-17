@@ -409,7 +409,7 @@ namespace Dravio.UI.Screens
                 var chip = Ui.Image(presets, "Preset", p.Selected ? Tokens.BrandPrimary : Tokens.BgRaised, 14);
                 Ui.Column(chip.rectTransform, 0).padding = new RectOffset(8, 8, 6, 6);
                 Ui.Size(chip, 120, 28);
-                Ui.Text(chip.rectTransform, "Text", p.LabelText, Tokens.TypeCaption, p.Selected ? Tokens.TextOnBrand : Tokens.TextSecondary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
+                Ui.Text(chip.rectTransform, "Text", p.LabelText, Tokens.TypeCaption, p.Selected ? Tokens.On(Tokens.BrandPrimary, Tokens.TextOnBrand) : Tokens.TextSecondary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
             }
             foreach (var x in vm.Slots)
             {

@@ -71,7 +71,7 @@ namespace Dravio.UI.Screens
             {
                 var tag = Ui.Image(cell.rectTransform, "New", Tokens.DangerBg, Tokens.RadiusPill);
                 Ui.Place(tag.rectTransform, Ui.TopRight, new Vector2(-4, -4), new Vector2(36, 18));
-                var nt = Ui.Text(tag.rectTransform, "Text", Loc.Get("ui.reward.new"), Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+                var nt = Ui.Text(tag.rectTransform, "Text", Loc.Get("ui.reward.new"), Tokens.TypeCaption, Tokens.On(Tokens.DangerBg, Tokens.TextPrimary), TextAnchor.MiddleCenter, false, FontStyle.Bold);
                 Ui.Stretch(nt.rectTransform);
                 UxId.Tag(tag.gameObject, "reward.new");
             }

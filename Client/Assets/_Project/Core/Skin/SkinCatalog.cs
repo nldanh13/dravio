@@ -148,7 +148,7 @@ namespace Dravio.Core.Skin
         {
             foreach (var k in new[]
             {
-                "bg.panel", "bg.raised", "bg.scrim", "text.primary", "text.secondary", "text.tertiary", "text.on_brand", "brand",
+                "bg.panel", "bg.raised", "bg.scrim", "text.primary", "text.secondary", "text.tertiary", "text.on_brand", "text.on_scene", "brand",
                 "success.bg", "success.text", "danger.bg", "danger.text", "warning", "info",
                 // Màu phụ của hình tạm (chip, ô chọn, khung xương, cảnh trận, sắc đêm…)
                 "placeholder", "selected", "reward", "waiting", "skeleton", "unknown", "npc", "night", "down",
