@@ -32,7 +32,7 @@ namespace Dravio.Tests
         const string QuestPeriod = "once";
         const long InitialTime = 1800000000000L;
 
-        sealed class CanvasTransport : ILocalP1CommandTransport
+        sealed partial class CanvasTransport : ILocalP1CommandTransport
         {
             public readonly List<LocalP1Command> Commands = new List<LocalP1Command>();
             public readonly List<LocalOperation> Operations = new List<LocalOperation>();
@@ -390,7 +390,7 @@ namespace Dravio.Tests
             foreach (string resource in new[] { "gold", "food", "wood", "stone", "diamond" })
                 Assert.IsTrue(Under(Node("island.hud.res." + resource).transform, shared.transform));
             Assert.IsNull(Find("island.hud.res.crystal"), "The shared resource policy hides crystal below HQ10");
-            foreach (string unsupported in new[] { "island.side.mail", "island.side.bag", "island.side.codex", "island.main.world" })
+            foreach (string unsupported in new[] { "island.side.mail", "island.side.bag", "island.side.codex", "island.main.world", "island.main.pve" })
                 Assert.IsNull(Find(unsupported), "A local capability cannot fall through to a Demo route: " + unsupported);
 
             var retainedBuild = Node("island.main.build");

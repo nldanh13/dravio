@@ -29,6 +29,7 @@ namespace Dravio.UI.Navigation
         // it then shares one gate with P1 (one sealed command at a time).
         public bool BattleAvailable => BattleTransport != null &&
             (!(_local is ILocalTutorialCommandTransport) || LocalBattle?.BattleServed == true);
+        public bool LocalBattleAvailable => LocalBattle?.BattleServed == true;
         public LocalBattleFrame LastBattle => LocalBattle?.LastBattle;
         public bool LoadReplay()
         {
