@@ -56,7 +56,7 @@ namespace Dravio.UI.Screens
             head.pivot = new Vector2(0.5f, 1);
             head.sizeDelta = new Vector2(0, Tokens.TopBarHeight);
             var row = Ui.Row(head, Tokens.Space2);
-            row.padding = new RectOffset(16, 8, 4, 4);
+            row.padding = new RectOffset(20, 12, 10, 0);
             _title = Ui.Text(head, "Title", "", Tokens.TypeTitle, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             UxId.Tag(_title.gameObject, "bld.title");
             Ui.Size(_title, null, 48, 1);
@@ -71,7 +71,7 @@ namespace Dravio.UI.Screens
             close.Clicked += Ctx.Root.ClosePanel;
 
             _bodyArea = Ui.Node("Body", _sheet);
-            Ui.Stretch(_bodyArea, 16, 16, Tokens.TopBarHeight, 12);
+            Ui.Stretch(_bodyArea, 20, 20, Tokens.TopBarHeight, 14);
             _body = Ui.ScrollV(_bodyArea, Tokens.Space3, out _);
         }
 
@@ -80,7 +80,7 @@ namespace Dravio.UI.Screens
             if (_head == null || _bodyArea == null) return;
             float height = Mathf.Max(Tokens.TopBarHeight, LayoutUtility.GetPreferredHeight(_head));
             _head.sizeDelta = new Vector2(0, height);
-            _bodyArea.offsetMax = new Vector2(-16, -(height + Tokens.Space2));
+            _bodyArea.offsetMax = new Vector2(-20, -(height + Tokens.Space2));
         }
 
         void SetTab(string tab)
@@ -187,15 +187,15 @@ namespace Dravio.UI.Screens
         void BuildInfo(BuildingPanelVM vm)
         {
             var left = Column("Left", 0, 0.6f);
-            var portrait = Ui.Node("Portrait", left);
-            Ui.Size(portrait, null, 104);
-            var img = Ui.Image(portrait, "Image", IslandSceneColor(vm.TypeId), Tokens.RadiusM);
-            Ui.Place(img.rectTransform, Ui.MiddleLeft, Vector2.zero, new Vector2(104, 104));
+            // Ảnh bên trái, thông tin bên phải để thân bảng không trống một nửa.
+            var summary = Ui.Node("Summary", left);
+            Ui.Row(summary, Tokens.Space4, TextAnchor.UpperLeft);
+            var img = BuildingArt.Create(summary, vm.TypeId, vm.Initial, false);
+            Ui.Size(img, 104, 104);
             UxId.Tag(img.gameObject, "bld.info.image");
-            var initial = Ui.Text(img.rectTransform, "Initial", vm.Initial, Tokens.TypeDisplay, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-            Ui.Stretch(initial.rectTransform);
 
-            var stack = Stack(left, 104 + Tokens.Space4);
+            var stack = Stack(summary, 104 + Tokens.Space4);
+            Ui.Le(stack).flexibleWidth = 1;
             if (!string.IsNullOrEmpty(vm.EffectText))
             {
                 var effect = Ui.Text(stack, "Effect", vm.EffectText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
@@ -219,7 +219,14 @@ namespace Dravio.UI.Screens
             }
             if (vm.Job != null) AddJob(stack, vm.Job, vm.Cancel);
 
-            var right = Column("Right", 0.6f, 1f);
+            // Nút hành động đứng cạnh thông tin để thấy ngay không cần cuộn; chữ phóng to thì xuống dòng dưới.
+            bool beside = DisplaySettings.TextScale <= 1.3f;
+            var right = beside ? Ui.Node("Right", summary) : Column("Right", 0.6f, 1f);
+            if (beside)
+            {
+                Ui.Column(right, Tokens.Space2);
+                Ui.Size(right, 208, null);
+            }
             if (vm.Hatch != null)
             {
                 var hatch = Ui.Button(right, ButtonKind.Secondary, vm.Hatch.LabelText, vm.Hatch.UxId);
@@ -246,6 +253,7 @@ namespace Dravio.UI.Screens
                 craft.Clicked += () => ActionBinder.Run(Ctx, a);
             }
             AddPrimary(right, vm.Primary);
+            right.gameObject.SetActive(right.childCount > 0);
         }
 
         /// <summary>Bảng ngưỡng bảo vệ của Kho (UX09 §1.2, W65). P1 không có cột "Phần vượt ngưỡng" (chỉ hiện khi PvP mở).</summary>
@@ -456,6 +464,5 @@ namespace Dravio.UI.Screens
             Ui.Size(t, null, 22, 1);
         }
 
-        static Color IslandSceneColor(string typeId) => IslandScene.ColorOf(typeId);
     }
 }

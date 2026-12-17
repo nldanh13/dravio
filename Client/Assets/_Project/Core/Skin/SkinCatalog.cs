@@ -72,6 +72,10 @@ namespace Dravio.Core.Skin
         /// <summary>Mẫu slot theo loài: <c>portrait.species.{species_id}</c> (DRG_001…); kiểm bằng tiền tố.</summary>
         public const string SpeciesPortraitPrefix = "portrait.species.";
 
+        /// <summary>Công trình có ảnh trong màn Xây và bảng công trình (<c>portrait.building.{type_id}</c>).</summary>
+        public static readonly string[] BuildingPortraits = { "BLD_001", "BLD_002", "BLD_003", "BLD_004", "BLD_005", "BLD_006", "BLD_007", "BLD_008", "BLD_010", "BLD_011" };
+        public const string BuildingPortraitPrefix = "portrait.building.";
+
         static List<SkinSlot> _all;
         static Dictionary<string, SkinSlot> _byId;
 
@@ -108,6 +112,7 @@ namespace Dravio.Core.Skin
             foreach (var r in Resources) Add("icon.res." + r, SlotKind.Icon, 32, 32, 0, "Icon tài nguyên " + r);
             foreach (var e in Elements) Add("icon.element." + e, SlotKind.Icon, 24, 24, 0, "Icon nguyên tố " + e);
             foreach (var h in HudIcons) Add("icon.hud." + h, SlotKind.Icon, 32, 32, 0, "Icon nút HUD " + h);
+            Add("icon.tut.hand", SlotKind.Icon, 72, 72, 0, "Bàn tay chỉ trong hướng dẫn, đầu ngón ở góc trên trái");
             foreach (var r in Rarities) Add("frame.rarity." + r, SlotKind.Frame9, 48, 48, 12, "Viền thẻ độ hiếm " + r);
             Add("bg.screen", SlotKind.Background, 768, 432, 0, "Nền chung màn L3");
             foreach (var s in Screens) Add("bg.screen." + s, SlotKind.Background, 768, 432, 0, "Nền riêng màn " + s);
@@ -116,6 +121,8 @@ namespace Dravio.Core.Skin
             Add("logo.dravio", SlotKind.Illustration, 320, 160, 0, "Logo Dravio cao 160 trên màn khởi động");
             Add("portrait.leader.m", SlotKind.Portrait, 248, 312, 0, "Thủ lĩnh mẫu nam");
             Add("portrait.leader.f", SlotKind.Portrait, 248, 312, 0, "Thủ lĩnh mẫu nữ");
+            foreach (var b in BuildingPortraits)
+                Add(BuildingPortraitPrefix + b, SlotKind.Portrait, 112, 112, 0, "Ảnh công trình " + b + " ở màn Xây và bảng công trình, nền trong suốt");
             // Model 3D trên đảo (FBX); thiếu thì game dùng mô hình dựng bằng code. Hướng dẫn: Docs/… và SKINS.md.
             foreach (var b in Buildings)
                 if (b != "other") AddModel("model.building." + b, b == "BLD_001" ? 5000 : 3000, 0, "Công trình " + b + ", vừa chân công trình");

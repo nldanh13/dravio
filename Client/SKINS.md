@@ -217,6 +217,7 @@ Không bắt buộc; skin không khai báo thì giữ font tạm và cỡ chữ 
 | `icon.hud.codex` | Icon | 32 × 32 | — | Icon nút HUD codex |
 | `icon.hud.leader` | Icon | 32 × 32 | — | Icon nút HUD leader |
 | `icon.hud.world` | Icon | 32 × 32 | — | Icon nút HUD world |
+| `icon.tut.hand` | Icon | 72 × 72 | — | Bàn tay chỉ trong hướng dẫn, đầu ngón ở góc trên trái |
 | `frame.rarity.Common` | Frame9 | 48 × 48 | 12 | Viền thẻ độ hiếm Common |
 | `frame.rarity.Uncommon` | Frame9 | 48 × 48 | 12 | Viền thẻ độ hiếm Uncommon |
 | `frame.rarity.Rare` | Frame9 | 48 × 48 | 12 | Viền thẻ độ hiếm Rare |
@@ -257,6 +258,16 @@ Không bắt buộc; skin không khai báo thì giữ font tạm và cỡ chữ 
 | `logo.dravio` | Illustration | 320 × 160 | — | Logo Dravio cao 160 trên màn khởi động |
 | `portrait.leader.m` | Portrait | 248 × 312 | — | Thủ lĩnh mẫu nam |
 | `portrait.leader.f` | Portrait | 248 × 312 | — | Thủ lĩnh mẫu nữ |
+| `portrait.building.BLD_001` | Portrait | 112 × 112 | — | Ảnh công trình BLD_001 ở màn Xây và bảng công trình, nền trong suốt |
+| `portrait.building.BLD_002` | Portrait | 112 × 112 | — | Ảnh công trình BLD_002 ở màn Xây và bảng công trình, nền trong suốt |
+| `portrait.building.BLD_003` | Portrait | 112 × 112 | — | Ảnh công trình BLD_003 ở màn Xây và bảng công trình, nền trong suốt |
+| `portrait.building.BLD_004` | Portrait | 112 × 112 | — | Ảnh công trình BLD_004 ở màn Xây và bảng công trình, nền trong suốt |
+| `portrait.building.BLD_005` | Portrait | 112 × 112 | — | Ảnh công trình BLD_005 ở màn Xây và bảng công trình, nền trong suốt |
+| `portrait.building.BLD_006` | Portrait | 112 × 112 | — | Ảnh công trình BLD_006 ở màn Xây và bảng công trình, nền trong suốt |
+| `portrait.building.BLD_007` | Portrait | 112 × 112 | — | Ảnh công trình BLD_007 ở màn Xây và bảng công trình, nền trong suốt |
+| `portrait.building.BLD_008` | Portrait | 112 × 112 | — | Ảnh công trình BLD_008 ở màn Xây và bảng công trình, nền trong suốt |
+| `portrait.building.BLD_010` | Portrait | 112 × 112 | — | Ảnh công trình BLD_010 ở màn Xây và bảng công trình, nền trong suốt |
+| `portrait.building.BLD_011` | Portrait | 112 × 112 | — | Ảnh công trình BLD_011 ở màn Xây và bảng công trình, nền trong suốt |
 | `model.building.BLD_001` | Model | ≤ 5000 tam giác, vừa chân | — | Công trình BLD_001, vừa chân công trình |
 | `model.building.BLD_003` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_003, vừa chân công trình |
 | `model.building.BLD_004` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_004, vừa chân công trình |

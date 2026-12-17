@@ -21,6 +21,8 @@ namespace Dravio.UI.Screens
         GameContext _ctx;
         RectTransform _root;
         readonly Image[] _scrim = new Image[4];
+        Image _spot;
+        RectTransform _countChip;
         Button _hit;
         RectTransform _hand;
         RectTransform _bubble;
@@ -52,6 +54,13 @@ namespace Dravio.UI.Screens
             }
             UxId.Tag(o._scrim[0].gameObject, "tut.scrim");
 
+            // Bốn tấm nền chừa một ô vuông; tấm này che bốn góc để vùng sáng tròn khớp với vòng.
+            o._spot = Ui.Image(host, "Spot", Tokens.BgScrim);
+            o._spot.sprite = SpriteFactory.CircleHole();
+            o._spot.type = Image.Type.Simple;
+            o._spot.raycastTarget = false;
+            o._spot.rectTransform.anchorMin = o._spot.rectTransform.anchorMax = Vector2.zero;
+
             var hit = Ui.Image(host, "Hole", new Color(1, 1, 1, 0), Tokens.RadiusPill, raycast: true);
             hit.rectTransform.anchorMin = hit.rectTransform.anchorMax = Vector2.zero;
             hit.rectTransform.sizeDelta = new Vector2(Hole, Hole);
@@ -62,10 +71,14 @@ namespace Dravio.UI.Screens
             o._hit.transition = Selectable.Transition.None;
             o._hit.onClick.AddListener(o.Send);
             UxId.Tag(hit.gameObject, "tut.hole");
-            o._count = Ui.Text(hit.rectTransform, "Count", "", Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+            // Số giây chờ nằm trong viên tròn ở đáy vòng, không đè lên đích.
+            var chip = Ui.Image(hit.rectTransform, "CountChip", Tokens.BgPanelOpaque, 16);
+            chip.raycastTarget = false;
+            o._countChip = Ui.Place(chip.rectTransform, Ui.BottomCenter, new Vector2(0, -16), new Vector2(32, 32));
+            o._count = Ui.Text(o._countChip, "Count", "", Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(o._count.rectTransform);
 
-            // Bàn tay giữ chỗ (chưa có art): ngón tròn vàng + cổ tay, nhịp lên xuống.
+            // Bàn tay giữ chỗ khi skin chưa có art: ngón tròn vàng + cổ tay, nhịp lên xuống.
             o._hand = Ui.Node("Hand", host);
             o._hand.anchorMin = o._hand.anchorMax = Vector2.zero;
             o._hand.sizeDelta = new Vector2(48, 96);
@@ -75,6 +88,13 @@ namespace Dravio.UI.Screens
             Ui.Place(palm.rectTransform, Ui.TopCenter, new Vector2(0, -22), new Vector2(44, 56));
             tip.raycastTarget = palm.raycastTarget = false;
             UxId.Tag(o._hand.gameObject, "tut.hand");
+            var handArt = Ui.Image(o._hand, "Art", Color.white);
+            handArt.raycastTarget = false;
+            Ui.Place(handArt.rectTransform, Ui.TopCenter, new Vector2(0, 24), new Vector2(72, 72));
+            bool hasHand = Skin.Apply(handArt, "icon.tut.hand");
+            handArt.gameObject.SetActive(hasHand);
+            tip.gameObject.SetActive(!hasHand);
+            palm.gameObject.SetActive(!hasHand);
 
             var bubble = Ui.Panel(host, "Bubble", Tokens.RadiusM, raycast: false);
             o._bubble = bubble.rectTransform;
@@ -97,6 +117,7 @@ namespace Dravio.UI.Screens
         void Hide()
         {
             foreach (var s in _scrim) s.gameObject.SetActive(false);
+            _spot.gameObject.SetActive(false);
             _hit.gameObject.SetActive(false);
             _hand.gameObject.SetActive(false);
             _bubble.gameObject.SetActive(false);
@@ -129,6 +150,7 @@ namespace Dravio.UI.Screens
             if (!_vm.Scrim)
             {
                 foreach (var s in _scrim) s.gameObject.SetActive(false);
+                _spot.gameObject.SetActive(false);
                 _hit.gameObject.SetActive(false);
                 _hand.gameObject.SetActive(false);
                 _bubble.gameObject.SetActive(false);
@@ -180,6 +202,8 @@ namespace Dravio.UI.Screens
             _hit.gameObject.SetActive(_vm.Tappable || _vm.SecondsLeft >= 0);
             _hit.interactable = _vm.Tappable;
             _count.text = _vm.SecondsLeft >= 0 ? _vm.SecondsLeft.ToString() : "";
+            _countChip.gameObject.SetActive(_count.text.Length > 0 && !free && hole != null);
+            _spot.gameObject.SetActive(!free && hole != null);
             if (free || hole == null)
             {
                 // Không có đích cụ thể: lỗ phủ cả màn, chạm đâu cũng được (bước Tự do); đích ngoài khung: chỉ nền.
@@ -203,6 +227,9 @@ namespace Dravio.UI.Screens
             SetRect(_scrim[1], new Vector2(0, y1), new Vector2(size.x, size.y - y1));       // trên
             SetRect(_scrim[2], new Vector2(0, y0), new Vector2(x0, y1 - y0));               // trái
             SetRect(_scrim[3], new Vector2(x1, y0), new Vector2(size.x - x1, y1 - y0));     // phải
+            _spot.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            _spot.rectTransform.anchoredPosition = c;
+            _spot.rectTransform.sizeDelta = new Vector2(Hole, Hole);
             var rt = (RectTransform)_hit.transform;
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = c;

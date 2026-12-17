@@ -60,6 +60,7 @@ namespace Dravio.UI.Screens
             _row.offsetMin = _row.offsetMax = Vector2.zero;
             var h = Ui.Row(_row, Tokens.Space4, TextAnchor.UpperLeft);
             h.childControlHeight = true;
+            h.childForceExpandHeight = true; // các thẻ cao bằng nhau dù số dòng giá khác nhau
             var fit = _row.gameObject.AddComponent<ContentSizeFitter>();
             fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -132,23 +133,18 @@ namespace Dravio.UI.Screens
         void AddCard(CatalogCardVM c)
         {
             bool dim = c.State != CatalogCardState.Open;
-            var card = Ui.Image(_row, "Card_" + c.TypeId, Tokens.BgRaised, Tokens.RadiusM, raycast: true);
+            var card = Ui.Skinned(_row, "Card_" + c.TypeId, "frame.raised", Tokens.BgRaised, Tokens.RadiusM, raycast: true);
             card.rectTransform.sizeDelta = new Vector2(CardW, CardH);
             Ui.Size(card, CardW, CardH);
             var column = Ui.Column(card.rectTransform, Tokens.Space2);
             column.padding = new RectOffset(12, 12, 12, 12);
             UxId.Tag(card.gameObject, c.UxId);
 
-            // Ảnh giữ chỗ: khối màu theo loại + chữ cái đầu; xám khi khóa.
-            var color = IslandScene.ColorOf(c.TypeId);
-            var img = Ui.Image(card.rectTransform, "Image", dim ? Color.Lerp(color, Tokens.BgPanelOpaque, 0.6f) : color, Tokens.RadiusM);
+            var img = BuildingArt.Create(card.rectTransform, c.TypeId, c.NameText.Substring(0, 1), dim);
             Ui.Size(img, CardW - 24, 112);
-            var initial = Ui.Text(img.rectTransform, "Initial", c.NameText.Substring(0, 1), Tokens.TypeDisplay, Tokens.TextPrimary,
-                TextAnchor.MiddleCenter, false, FontStyle.Bold);
-            Ui.Stretch(initial.rectTransform);
             if (c.LockText != null || c.State == CatalogCardState.Owned)
             {
-                var tag = Ui.Image(card.rectTransform, "Lock", Tokens.BgPanelOpaque, 12);
+                var tag = Ui.Image(card.rectTransform, "Lock", Tokens.BgRaised, 12);
                 var lt = Ui.Text(tag.rectTransform, "Text", c.LockText ?? c.CountText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, true);
                 Ui.Stretch(lt.rectTransform, 8, 8, 4, 4);
                 Ui.Size(tag, CardW - 24, Ui.TextHeight(lt, CardW - 40, 18) + 8);

@@ -105,6 +105,7 @@ namespace Dravio.UI.Screens
             }
             // Tab thứ tư "Hành trình" mở màn story (S27 §1); chấm khi có nhiệm vụ hành trình nhận được.
             var story = Ui.Button(_tabs, ButtonKind.Flat, Loc.Get("ui.quest.tab.story"), "quest.tab.story");
+            story.SetSelected(false);
             Ui.FitWidth(story, 96);
             if (StoryPresenter.ClaimableCount(Ctx.State, Ctx.Rules.Story) > 0)
             {

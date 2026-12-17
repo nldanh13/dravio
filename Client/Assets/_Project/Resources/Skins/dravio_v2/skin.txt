@@ -85,3 +85,17 @@ approve icon.res.wood = sha256:fe1aacdeccc55fc0cd4d14a34ef50e39628fa8c40bcb30aa2
 approve illus.sys.maintenance = sha256:3783069267b504b55c8c8e168e3de75e779c3f490d9d0da41caaae4a6b976237 360x360 by:duyanh on:2026-12-17
 approve illus.sys.offline_full = sha256:e9ecca76a90631c19fd4f69d45760ddfff02385710b7c20fddf4c1b59dfb67c1 360x360 by:duyanh on:2026-12-17
 approve logo.dravio = sha256:f5075f8117051282aad82d242261db95827b3c5d0c9d698fa2ac48ba9dd7f734 960x480 by:duyanh on:2026-12-17
+# Ảnh công trình và chân dung thủ lĩnh tạm: by:thu_nghiem nghĩa là CHƯA có người duyệt trong game.
+approve portrait.building.BLD_001 = sha256:146da3aaa2ed137466bfbbbf0b6bc7bd8b680ccf6c7816f0e079ee979cc7b1d7 336x336 by:thu_nghiem on:2026-12-17
+approve portrait.building.BLD_002 = sha256:5e9c32d0ea020b6bd4c7823889b09569305e74e9b4e0de836e231c0617587964 336x336 by:thu_nghiem on:2026-12-17
+approve portrait.building.BLD_003 = sha256:e2cda5b7d970da3cdf55f5efff63d3cbff4dc3257d34fe31be2d7641d2ce81fc 336x336 by:thu_nghiem on:2026-12-17
+approve portrait.building.BLD_004 = sha256:f736b1342c91d7e96c63ba73e1a2e90f11a152fe161ee9d60fe70e206b7858fd 336x336 by:thu_nghiem on:2026-12-17
+approve portrait.building.BLD_005 = sha256:f581834f30f99620387a39b49ceb4681763e9583e22b468dfda53ec8139beb8a 336x336 by:thu_nghiem on:2026-12-17
+approve portrait.building.BLD_006 = sha256:11dd343fe10107a53039a22e795d4a2b027625f07b52aaf98fe526dcd1129450 336x336 by:thu_nghiem on:2026-12-17
+approve portrait.building.BLD_007 = sha256:9e09bce0c2a6e59d6abc29fe7627b80180b8a5cc380cffb4826a55038c1ff777 336x336 by:thu_nghiem on:2026-12-17
+approve portrait.building.BLD_008 = sha256:50dc1ff8bca8f02e06865cbc38f2daef15f9ec5ba620e0674edde90d1d27c2e4 336x336 by:thu_nghiem on:2026-12-17
+approve portrait.building.BLD_010 = sha256:dbc07067cb161e6cb2b168195465ff7709a26f1bf957b91b62dffd3a3144731a 336x336 by:thu_nghiem on:2026-12-17
+approve portrait.building.BLD_011 = sha256:3f8f64cb04038238e0249278361dbed223b216618a8a157c1a7d037cd35ad748 336x336 by:thu_nghiem on:2026-12-17
+approve portrait.leader.f = sha256:df23e907a4c629fde40f180c6fd690d8c7f3a7452435e50ec87ab2eeb9ae5ca8 744x936 by:thu_nghiem on:2026-12-17
+approve portrait.leader.m = sha256:869a851a92be511e570e659c4022965958d3fe252706b9623fc216c9150ed708 744x936 by:thu_nghiem on:2026-12-17
+approve icon.tut.hand = sha256:7b2f626cd439656342d93ee929904ed4f5eca423e4cbbfcf63e5f2ee515c8ead 216x216 by:thu_nghiem on:2026-12-17

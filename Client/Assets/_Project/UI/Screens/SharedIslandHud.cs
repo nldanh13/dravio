@@ -275,8 +275,9 @@ namespace Dravio.UI.Screens
             Ui.Place(bg.rectTransform, Ui.TopCenter, new Vector2(0, -4), new Vector2(56, 56));
             bg.gameObject.AddComponent<Mask>().showMaskGraphic = true;
             _leaderArt = Ui.Image(bg.rectTransform, "LeaderArt", Color.white);
-            _leaderArt.preserveAspect = true;
-            Ui.Stretch(_leaderArt.rectTransform);
+            // Chân dung cao hơn rộng: phủ kín vòng tròn, phần thừa trên dưới bị mặt nạ cắt.
+            Ui.Place(_leaderArt.rectTransform, Ui.Center, Vector2.zero, new Vector2(56, 56f * 312 / 248));
+            _leaderArt.raycastTarget = false;
             _leaderName = Ui.Text(bg.rectTransform, "Initial", "", Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(_leaderName.rectTransform);
 

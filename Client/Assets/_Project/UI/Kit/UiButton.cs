@@ -87,6 +87,8 @@ namespace Dravio.UI.Kit
         bool _enabled = true;
         bool _pending;
         bool _selected;
+        /// <summary>Nút từng được chọn/bỏ chọn (tab, bộ lọc): luôn vẽ khung để trông chạm được.</summary>
+        bool _selectable;
         string _reason;
         string _labelText;
         Coroutine _press;
@@ -127,6 +129,7 @@ namespace Dravio.UI.Kit
         public void SetSelected(bool selected)
         {
             _selected = selected;
+            _selectable = true;
             ApplyVisual();
         }
 
@@ -160,13 +163,14 @@ namespace Dravio.UI.Kit
             }
             if (Skinned)
             {
-                // Art đã có màu: chỉ nhân tint. Tắt = xám; nút nguy hiểm dùng art button.danger nếu có, không thì tô đỏ.
+                // Art đã có màu: chỉ nhân tint. Tắt = mờ, chữ vẫn đọc được; nút nguy hiểm dùng art button.danger nếu có, không thì tô đỏ.
                 var danger = _danger ? Skin.Sprite("button.danger") : null;
                 if (Kind == ButtonKind.Primary && _danger && danger != null) Background.sprite = danger;
                 else if (Kind == ButtonKind.Primary) Background.sprite = Skin.Sprite("button.primary");
-                bg = Kind == ButtonKind.Flat && !_selected ? new Color(1, 1, 1, 0)
-                    : !(live || _pending) ? new Color(0.55f, 0.55f, 0.55f, 1f)
-                    : _danger && danger == null ? Tokens.DangerBg : Color.white;
+                bg = Kind == ButtonKind.Flat && !_selectable ? new Color(1, 1, 1, 0)
+                    : !(live || _pending) ? new Color(1f, 1f, 1f, 0.5f)
+                    : _danger && danger == null ? Tokens.DangerBg
+                    : Kind == ButtonKind.Flat && _selected ? Skin.Palette("color.selected", Color.white) : Color.white;
             }
             if (Background != null) Background.color = bg;
             if (Label != null) Label.color = fg;

@@ -116,7 +116,7 @@ namespace Dravio.UI.Screens
                     for (int c = 0; c < 2; c++)
                     {
                         var st = _vm.Stats[r * 2 + c];
-                        var cell = Ui.Image(row, "Stat", Tokens.BgPanel, Tokens.RadiusM);
+                        var cell = Ui.Image(row, "Stat", Tokens.BgRaised, Tokens.RadiusM);
                         Ui.Size(cell, null, 56, 1);
                         UxId.Tag(cell.gameObject, "leader.stat");
                         Ui.Column(cell.rectTransform, 4).padding = new RectOffset(10, 10, 8, 8);

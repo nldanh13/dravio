@@ -23,6 +23,9 @@ namespace Dravio.UI.Theme
         /// <summary>Hình tròn (đặt kích thước vuông). Bán kính lớn để luôn ra hình tròn.</summary>
         public static Sprite Circle() => Build("fill", 64f, 0f);
 
+        /// <summary>Ô vuông đặc có lỗ tròn chạm bốn cạnh: ghép vào nền mờ để vùng sáng thành hình tròn.</summary>
+        public static Sprite CircleHole() => Build("hole", 64f, 0f);
+
         public static Sprite CircleRing(float strokeDp) => Build("ring", 64f, strokeDp);
 
         // Temporary original line icons. Approved skin assets always take precedence.
@@ -160,6 +163,8 @@ namespace Dravio.UI.Theme
                 float a = Mathf.Clamp01(0.5f - outside);
                 if (kind == "ring")
                     a *= Mathf.Clamp01(outside + stroke + 0.5f);
+                else if (kind == "hole")
+                    a = 1f - a;
                 px[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255));
             }
             tex.SetPixels32(px);
