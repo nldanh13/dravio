@@ -13,6 +13,8 @@ namespace Dravio.Domain.Presenters
     // preview, never the set of tasks, their progress or the right to claim.
     public sealed class LocalQuestPresentation
     {
+        public string QuestId { get; }
+        public string PeriodId { get; }
         public LocalQuestGroup Group { get; }
         public string Title { get; }
         public string Goal { get; }
@@ -38,6 +40,8 @@ namespace Dravio.Domain.Presenters
 
         LocalQuestPresentation(SliceSnapshot snapshot, SliceSnapshot.QuestRow row, Lang lang)
         {
+            QuestId = row.Id;
+            PeriodId = row.PeriodId;
             Group = GroupOf(row);
             if (Group == LocalQuestGroup.Ready)
             {

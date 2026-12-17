@@ -86,6 +86,7 @@ namespace Dravio.Tests
                 Assert.AreEqual(LocalPlacementState.Unknown, LocalBuildPlacement.Check(snapshot, type, 0, 0, rotation, out var id));
                 Assert.IsNull(id);
                 Assert.IsFalse(LocalBuildPlacement.TrySuggest(snapshot, type, rotation, out _, out _));
+                Assert.IsEmpty(LocalBuildPlacement.Nearby(snapshot, type, rotation, -8, -9));
             }
             Unknown(null);
             Unknown(Read(), null);
@@ -113,6 +114,7 @@ namespace Dravio.Tests
             Assert.AreEqual(LocalPlacementState.Unpublished, LocalBuildPlacement.Check(snapshot, "BLD_005", 0, 0, 0, out var id));
             Assert.IsNull(id);
             Assert.IsFalse(LocalBuildPlacement.TrySuggest(snapshot, "BLD_005", 0, out _, out _));
+            Assert.IsEmpty(LocalBuildPlacement.Nearby(snapshot, "BLD_005", 0, 1, 1));
             job.TargetId = "farm";
             Assert.AreEqual(LocalPlacementState.Clear, LocalBuildPlacement.Check(snapshot, "BLD_005", 0, 0, 0, out _));
             Assert.AreEqual(LocalPlacementState.Occupied, LocalBuildPlacement.Check(snapshot, "BLD_005", -2, -2, 0, out _));
@@ -146,8 +148,55 @@ namespace Dravio.Tests
                 if (i != 14 || j != 14) tiles.Add(Building($"{i},{j}", "BLD_011", i, j));
             Assert.IsTrue(LocalBuildPlacement.TrySuggest(Read(tiles.ToArray()), "BLD_011", 0, out int x, out int y));
             Assert.AreEqual((14, 14), (x, y));
+            CollectionAssert.AreEqual(new[] { (14, 14) }, LocalBuildPlacement.Nearby(Read(tiles.ToArray()), "BLD_011", 0, -16, -16));
+            Assert.IsEmpty(LocalBuildPlacement.Nearby(Read(tiles.ToArray()), "BLD_011", 0, x, y));
             tiles.Add(Building("final", "BLD_011", x, y));
             Assert.IsFalse(LocalBuildPlacement.TrySuggest(Read(tiles.ToArray()), "BLD_011", 0, out _, out _));
+            Assert.IsEmpty(LocalBuildPlacement.Nearby(Read(tiles.ToArray()), "BLD_011", 0, 4, 4));
+        }
+
+        [Test]
+        public void Nearby_keeps_the_anchor_fixed_across_turns_and_lists_each_adjacent_cell_once()
+        {
+            var read = Read();
+            var expected = new[] { (-7, 7), (-6, 8), (-8, 8), (-7, 9) };
+            foreach (int angle in new[] { 0, 90, 180, 270 })
+                CollectionAssert.AreEqual(expected, LocalBuildPlacement.Nearby(read, "BLD_005", angle, -7, 8));
+            Assert.IsEmpty(LocalBuildPlacement.Nearby(read, "BLD_005", 0, int.MaxValue, int.MinValue));
+        }
+
+        [Test]
+        public void Nearby_can_recover_from_outside_and_from_a_partly_obstructed_corner()
+        {
+            var read = Read(Building("builder", "BLD_002", -16, -16), Building("hq", "BLD_001", -9, -7));
+            var fromEdge = LocalBuildPlacement.Nearby(read, "BLD_005", 90, 31, 31);
+            CollectionAssert.AreEqual(new[] { (13, 13), (13, 12), (12, 13), (12, 12) }, fromEdge);
+            var corner = LocalBuildPlacement.Nearby(read, "BLD_005", 90, -16, -16);
+            CollectionAssert.AreEqual(new[] { (-14, -16), (-16, -14), (-14, -15), (-15, -14) }, corner);
+            foreach (var cell in corner)
+                Assert.AreEqual(LocalPlacementState.Clear, LocalBuildPlacement.Check(read, "BLD_005", cell.X, cell.Y, 90, out _));
+            System.Array.Reverse(read.Buildings);
+            CollectionAssert.AreEqual(corner, LocalBuildPlacement.Nearby(read, "BLD_005", 180, -16, -16));
+            Assert.AreEqual(17, read.Revision);
+            Assert.AreEqual(-16, read.Buildings[1].X);
+            Assert.IsEmpty(read.Jobs);
+        }
+
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(5)]
+        public void Signed_nudges_never_leave_the_grid_but_can_step_back_after_an_outside_tap(int width)
+        {
+            for (int i = -32; i <= 31; i++)
+            {
+                Assert.AreEqual(i > -16, LocalBuildPlacement.CanNudge(i, -1, width));
+                Assert.AreEqual(i < 16 - width, LocalBuildPlacement.CanNudge(i, 1, width));
+                Assert.IsFalse(LocalBuildPlacement.CanNudge(i, 0, width));
+                Assert.IsFalse(LocalBuildPlacement.CanNudge(i, 2, width));
+            }
+            Assert.IsFalse(LocalBuildPlacement.CanNudge(int.MinValue, 1, width));
+            Assert.IsFalse(LocalBuildPlacement.CanNudge(int.MaxValue, -1, width));
+            Assert.IsFalse(LocalBuildPlacement.CanNudge(0, 1, 0));
         }
 
         [TestCase(0, 63.8, -32, 31)]

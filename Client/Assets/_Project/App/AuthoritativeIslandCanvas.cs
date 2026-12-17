@@ -147,13 +147,16 @@ namespace Dravio.App
             float jobsHeight = 0;
             foreach (var card in Jobs.GetComponentsInChildren<BuilderSlotView>(false))
                 jobsHeight += card.LayoutForWidth(dockWidth) + Tokens.Space2;
-            jobsHeight = Mathf.Max(0, jobsHeight - Tokens.Space2);
-            if (jobsHeight == 0 && _hasJobs && !_panelShown)
+            // The tracked quest (or HQ shortcut) can share the scrolling dock
+            // with active builders. Count direct buttons only, never nested controls.
+            for (int i = 0; i < Jobs.childCount; i++)
             {
-                var goal = Jobs.GetComponentInChildren<UiButton>(false);
-                if (goal != null)
-                    jobsHeight = Mathf.Max(Tokens.TouchMin, Ui.TextHeight(goal.Label, dockWidth - 24) + 12);
+                var child = Jobs.GetChild(i);
+                if (child.gameObject.activeSelf && child.TryGetComponent<UiButton>(out var goal) &&
+                    !child.TryGetComponent<BuilderSlotView>(out _))
+                    jobsHeight += Mathf.Max(Tokens.TouchMin, Ui.TextHeight(goal.Label, dockWidth - 24) + 12) + Tokens.Space2;
             }
+            jobsHeight = Mathf.Max(0, jobsHeight - Tokens.Space2);
             Ui.Place(_jobDock, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin),
                 new Vector2(dockWidth, Mathf.Min(jobsHeight, availableHeight)));
             var modalSize = ((RectTransform)_dialog.parent).rect.size;

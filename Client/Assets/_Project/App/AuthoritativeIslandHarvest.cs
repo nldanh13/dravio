@@ -18,6 +18,7 @@ namespace Dravio.App
         readonly List<Rect> _mapObstacles = new List<Rect>();
         readonly Dictionary<string, RectTransform> _harvestMarkers = new Dictionary<string, RectTransform>();
         LocalP1Command _collectSelection;
+        (int Frame, string BuildingId) _harvestCue;
 
         bool SendImmediate(LocalP1Command command)
         {
@@ -45,6 +46,9 @@ namespace Dravio.App
             var entry = reward.Entries[0];
             if (!_canvas.Hud.TryPlayHarvest(point, entry.Id, entry.Amount,
                 (RectTransform)_canvas.Hud.transform.parent)) return false;
+            // Observe() processes the grant just before the island binds the new
+            // snapshot. Wait for those actors so newly tired dragons can rest.
+            if (!_world.WorkPreviewActive) _harvestCue = (Time.frameCount, sent.TargetId);
             // No duplicate results panel after direct collection on the map.
             _dismissedReceipt = reward.RequestId;
             return true;
@@ -76,6 +80,11 @@ namespace Dravio.App
 
         void BuildHarvestMarkers(SliceSnapshot snapshot, bool shown)
         {
+            var cue = _harvestCue;
+            _harvestCue = default;
+            if (cue.BuildingId != null && cue.Frame == Time.frameCount)
+                _world.ReactToHarvest(cue.BuildingId, _islandDragons);
+
             // A response with no grant, including an empty producer, expires
             // the selection. A later reconnect keeps the normal reward flow.
             if (!_ctx.Bus.LocalBusy) _collectSelection = null;

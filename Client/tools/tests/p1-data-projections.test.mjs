@@ -143,6 +143,16 @@ function checkQuestCatalog(source) {
       (method === 'DailyChest' ? '' : '"' + (progress_event_id ?? trigger) + '", ') + threshold + ', ';
     const row = rows.find(line => line.startsWith(prefix));
     assert.ok(row && threshold > 0, id + ' missing or trigger/target changed');
+    if (method === 'AddMain') {
+      assert.ok(row.startsWith(prefix + JSON.stringify(task.previous_milestone_id) + ', '), id + ' predecessor changed');
+      const destination = {hq_level:'building', build_steps:'building', feed_food:'dragon_profile',
+        collect_food:'island', collect_gold:'island', collect_wood:'island', collect_stone:'island'}[progress_event_id];
+      if (destination) {
+        assert.deepEqual(task.unlock_requirements, {tutorial_done:true, feature:'P1'}, id);
+        assert.equal(task.navigation_target, destination, id);
+        assert.equal(task.visibility, 'show next unclaimed milestone in chain; count progress even before visible', id);
+      }
+    }
     const {items = [], egg_species_id, ...resources} = reward;
     const grants = Object.entries(resources).map(([key, n]) => 'R("' + key + '", ' + n + ')');
     for (const item of items) grants.push('I("' + item.id + '", ' + item.qty + ')');
@@ -158,6 +168,7 @@ test('quest previews agree with VS1 lifetime, daily, weekly and daily chest rule
 
 test('quest preview check catches changed targets, grants and unreviewed tasks', () => {
   assert.throws(() => checkQuestCatalog(questSource.replace('"DLY_04", "collect_food", 200', '"DLY_04", "collect_food", 20')), /DLY_04/);
+  assert.throws(() => checkQuestCatalog(questSource.replace('200, "QST_021"', '200, "QST_020"')), /QST_022 predecessor/);
   assert.throws(() => checkQuestCatalog(questSource.replace('E("DRG_021")', 'E("DRG_022")')), /QST_001 reward/);
   assert.throws(() => checkQuestCatalog(questSource.replace('AddWeekly("WEEKLY_MATERIALS"', 'AddWeekly("WKL_06"')));
 });
