@@ -14,7 +14,7 @@ namespace Dravio.UI.Screens
     /// <summary>
     /// S01 <c>boot</c> (UX08 A1, W52) trên lớp hệ thống: nền tĩnh, logo 160, thanh tải 50% rộng cao 12 theo bước thật,
     /// mẹo ≤ 80 ký tự, Thử lại khi lỗi mạng hoặc bước quá 10 giây, góc dưới phải phiên bản + mã rút gọn (giữ 2 giây
-    /// để sao chép). Xong thì mờ 300 ms rồi gọi <c>onDone</c>. Bản khung: các bước là giả, chỉ bước phiên lỗi khi tắt mạng giả.
+    /// để sao chép). Xong thì mờ 300 ms rồi gọi <c>onDone</c>. Phiên chơi đã nhận đảo từ máy chủ trước khi mở màn này.
     /// </summary>
     public sealed class BootScreen : MonoBehaviour
     {
@@ -97,7 +97,9 @@ namespace Dravio.UI.Screens
 
         IEnumerator Run()
         {
-            for (_step = BootStep.Version; _step < BootStep.Done; )
+            // IslandStartup already established the campaign session. Only
+            // isolated shell tests simulate loading and reconnect steps here.
+            for (_step = _ctx.Campaign ? BootStep.Done : BootStep.Version; _step < BootStep.Done; )
             {
                 _stepStart = Time.unscaledTime;
                 _failed = false;

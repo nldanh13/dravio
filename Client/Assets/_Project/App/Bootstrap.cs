@@ -3,9 +3,6 @@ using Dravio.Core;
 using Dravio.Core.Network;
 using Dravio.Domain.Fixtures;
 using Dravio.Domain.State;
-#if UNITY_EDITOR
-using Dravio.UI.Dev;
-#endif
 using Dravio.UI.Media;
 using Dravio.UI.Navigation;
 using UnityEngine;
@@ -14,9 +11,8 @@ using UnityEngine.EventSystems;
 namespace Dravio.App
 {
     /// <summary>
-    /// Chọn transport tường minh: Editor local dùng snapshot đã xác thực từ bridge;
-    /// Editor demo chỉ chạy khi được chọn riêng. Android cần factory/config được duyệt.
-    /// Thiếu hoặc sai cấu hình luôn khóa kết nối, không chuyển sang dữ liệu giả.
+    /// One desktop entry point. A configured integration server stays isolated
+    /// and an invalid connection never creates or replaces a personal island.
     /// </summary>
     public static class Bootstrap
     {
@@ -24,6 +20,9 @@ namespace Dravio.App
         static void Start()
         {
             if (Object.FindAnyObjectByType<UiRoot>() != null) return;
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (Object.FindAnyObjectByType<IslandStartup>() != null) return;
+#endif
 #if UNITY_ANDROID && !UNITY_EDITOR
             if (Object.FindAnyObjectByType<AndroidConnectionBlockedView>() != null) return;
 #endif
@@ -43,16 +42,20 @@ namespace Dravio.App
 #if UNITY_ANDROID && !UNITY_EDITOR
             BuildAndroid();
 #elif UNITY_EDITOR
-            // A missing/broken local bridge is never permission to load the
-            // fake wallet. The existing fake UI is a separately chosen demo.
             var mode = System.Environment.GetEnvironmentVariable("DRAVIO_EDITOR_MODE");
             var descriptor = System.Environment.GetEnvironmentVariable("DRAVIO_EDITOR_CONNECTION");
-            var launch = EditorLaunchPolicy.Select(mode, descriptor);
-            if (launch != EditorLaunchMode.Demo)
-            {
-                BuildLocal(launch);
-                return; // no exception path or missing file can reach FakeIsland
-            }
+            if (string.IsNullOrEmpty(mode) && string.IsNullOrEmpty(descriptor)) BuildCampaign();
+            else BuildLocal(EditorLaunchPolicy.Select(mode, descriptor));
+#elif UNITY_STANDALONE_WIN || UNITY_STANDALONE_LINUX
+            BuildCampaign();
+#else
+            Debug.LogWarning("[Dravio] No approved player transport for this platform.");
+#endif
+        }
+
+#if UNITY_EDITOR || UNITY_STANDALONE
+        static void BuildCampaign()
+        {
             if (Camera.main == null)
             {
                 var cam = new GameObject("Main Camera", typeof(Camera)).GetComponent<Camera>();
@@ -70,53 +73,33 @@ namespace Dravio.App
             Object.DontDestroyOnLoad(services);
             services.AddComponent<BootstrapHost>().MarkAlive();
 
-            long serverNow = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds(); // giả: chưa có session.bootstrap
-            var clock = new ServerSyncedClock(() => Time.realtimeSinceStartupAsDouble, serverNow);
-            // Dev: nút "Đảo mới" trên thanh dev bật cờ này để lần mở sau chạy hướng dẫn S08 trên đảo trống.
-            // World preview is never enabled automatically, even in the explicit Editor demo.
-            Dravio.Domain.State.WorldCatalog.PreviewEnabled = false;
-            bool fresh = Debug.isDebugBuild && PlayerPrefs.GetInt(DevOverlay.FreshIslandKey, 0) == 1;
-            bool families = UnityEditor.SessionState.GetBool("Dravio.PlayBreedingDemo", false);
-            bool growth = families && UnityEditor.SessionState.GetBool("Dravio.PlayGrowthDemo", false);
-            var state = growth ? FakeIsland.CreateGrowth(serverNow) :
-                families ? FakeIsland.CreateBreeding(serverNow) :
-                fresh ? FakeIsland.CreateNew(serverNow) : FakeIsland.Create(serverNow);
-            var rules = P1Rules.Default;
+            services.AddComponent<IslandStartup>().Begin();
+        }
 
+        internal static void EnterIsland(GameObject services, IslandConnection connection, IslandReply first)
+        {
             var ctx = new GameContext
             {
-                State = state,
-                BreedingDemo = families,
-                Clock = clock,
-                Rules = rules,
-                Uid = "fake-uid",
+                Campaign = true,
+                State = first.State,
+                Clock = new ServerSyncedClock(() => Time.realtimeSinceStartupAsDouble, first.Now),
+                Rules = P1Rules.Default,
+                Uid = first.State.Account.Uid,
             };
             ctx.Bus = services.AddComponent<CommandBus>();
-            // Trận trả pending một lần (giả lease worker, BATTLE_TX_V1) để thấy trạng thái "đang xử lý trận".
-            ICommandTransport demo = new FakeServer(state, rules, () => clock.NowSeconds) { BattlePendingPolls = 1 };
-            ctx.Bus.Init(ctx, demo);
+            ctx.Bus.InitCampaign(ctx, connection, first);
             ctx.Portraits = services.AddComponent<PortraitService>();
             ctx.Portraits.Init(new PngCodec(), Path.Combine(Application.persistentDataPath, "portraits"));
-
             var root = UiRoot.Create(ctx);
             Object.DontDestroyOnLoad(root.gameObject);
-            // H06 §1 bước 6: chưa có tên thủ lĩnh → leader_create; còn lại → đảo (+ welcome_back).
-            // Đang hướng dẫn thì lớp phủ S08 dẫn đường (kể cả mở leader_create ở bước 2).
-            // S01: màn khởi động che đảo đang dựng, xong mới tới leader_create / welcome_back.
-            DevOverlay.Create(ctx);
             root.ShowBoot(() =>
             {
-                if (growth) root.Open("dragon_growth?id=" + FakeIsland.GrowthChildId);
-                else if (families) root.Open("breed?a=DRG_A4&b=DRG_A6");
-                else if (!ctx.State.Account.TutorialDone) { }
-                else if (string.IsNullOrEmpty(ctx.State.Account.LeaderName)) root.Open("leader_create");
-                else root.CheckWelcomeBack();
+                // TutorialOverlay resumes at the first unfinished step, including
+                // creation of a leader. Never bootstrap a second tutorial here.
+                if (ctx.State.Account.TutorialDone) root.CheckWelcomeBack();
             });
-#else
-            // All other player builds are unsupported; never start the demo.
-            Debug.LogWarning("[Dravio] No approved player transport for this platform.");
-#endif
         }
+#endif
 
         static void ApplyLandscape()
         {
@@ -169,7 +152,7 @@ namespace Dravio.App
             var ctx = new GameContext { GameState = new GameState() };
             if (launch != EditorLaunchMode.Local)
             {
-                view.Init(ctx, "Local connection missing or conflicting. Set DRAVIO_EDITOR_CONNECTION, or explicitly choose Fake Demo.");
+                view.Init(ctx, "Invalid integration configuration. Check the connection or return to your island.");
                 return;
             }
             IAuthoritativeCommandTransport transport = null;
@@ -183,7 +166,7 @@ namespace Dravio.App
             {
                 transport?.Dispose();
                 ctx.Bus = null;
-                view.Init(ctx, "Local adapter/descriptor unavailable. Rebuild adapter and check local setup. No fake fallback.");
+                view.Init(ctx, "Local adapter/descriptor unavailable. Rebuild the adapter and check the connection.");
                 return;
             }
             SettingsStore.ApplyStartup();

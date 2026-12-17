@@ -14,17 +14,18 @@ namespace Dravio.Domain.Presenters
         const int Side = LocalBuildPlacement.GridSize, Half = Side / 2;
         const int Origin = BuildingCatalog.IslandSize / 2;
         public const float Speed = 2.8f;
-        const float FirstLeg = .70710678f; // Grid vertex (home) to adjacent cell centre.
+        readonly float _firstLeg; // Rest spots can be between grid vertices.
         readonly V3[] _points;
         public V3 Destination => _points[_points.Length - 1];
         public float WalkSeconds { get; }
         public V3 LookAt { get; }
 
-        LocalDragonVisit(V3[] points, V3 lookAt)
+        internal LocalDragonVisit(V3[] points, V3 lookAt)
         {
             _points = points;
             LookAt = lookAt;
-            WalkSeconds = (FirstLeg + points.Length - 2) / Speed;
+            _firstLeg = (points[1] - points[0]).Length;
+            WalkSeconds = (_firstLeg + points.Length - 2) / Speed;
         }
 
         public static LocalDragonVisit Plan(SliceSnapshot snapshot, IReadOnlyList<SceneDragonVM> dragons,
@@ -124,7 +125,7 @@ namespace Dravio.Domain.Presenters
         public V3 Sample(float seconds, out V3 heading)
         {
             float distance = Speed * Math.Max(0, Math.Min(WalkSeconds, seconds));
-            float step = distance < FirstLeg ? distance / FirstLeg : distance - FirstLeg + 1;
+            float step = distance < _firstLeg ? distance / _firstLeg : distance - _firstLeg + 1;
             int i = Math.Min((int)step, _points.Length - 2);
             heading = _points[i + 1] - _points[i];
             return seconds >= WalkSeconds ? Destination : V3.Lerp(_points[i], _points[i + 1], step - i);

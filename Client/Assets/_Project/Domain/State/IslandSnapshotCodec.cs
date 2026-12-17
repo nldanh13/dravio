@@ -1,0 +1,610 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+using Dravio.Domain.Fixtures;
+using Dravio.Domain.Presenters;
+
+namespace Dravio.Domain.State
+{
+    /// <summary>
+    /// Single-player save format v1. The field order below is the schema. A change
+    /// to that order needs a new version and a reader for existing islands.
+    /// No type names, CLR metadata, event handlers or pending UI operations are stored.
+    /// The checksum detects file damage. It is not an authentication credential.
+    /// </summary>
+    public sealed class IslandSnapshotCodec
+    {
+        const int Magic = 0x49565244; // DRVI, little endian
+        const byte Version = 1, State = 1, Receipt = 2, Projection = 4;
+        const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
+        static readonly Encoding Utf8 = new UTF8Encoding(false, true);
+
+        readonly BinaryReader _in;
+        readonly BinaryWriter _out;
+        readonly bool _view;
+        int _remaining = 1000000; // total entries, including nested collections
+        internal bool Reading => _in != null;
+
+        IslandSnapshotCodec(BinaryReader reader, BinaryWriter writer, bool view)
+        {
+            _in = reader;
+            _out = writer;
+            _view = view;
+        }
+
+        public static byte[] Encode(IslandState state) => Pack(state, State, false, (c, s) => c.Island(s));
+        public static byte[] EncodeView(IslandState state) => Pack(state, State, true, (c, s) => c.Island(s));
+        public static byte[] EncodeReceipt(FakeReceipt receipt) => Pack(receipt, Receipt, false, (c, r) => c.Command(r));
+        public static byte[] EncodeViewReceipt(FakeReceipt receipt) => Pack(receipt, Receipt, true, (c, r) => c.Command(r));
+        public static IslandState Decode(byte[] data) => Unpack<IslandState>(data, State, false, (c, s) => c.Island(s));
+        public static IslandState DecodeView(byte[] data) => Unpack<IslandState>(data, State, true, (c, s) => c.Island(s));
+        public static FakeReceipt DecodeReceipt(byte[] data) => Unpack<FakeReceipt>(data, Receipt, false, (c, r) => c.Command(r));
+        public static FakeReceipt DecodeViewReceipt(byte[] data) => Unpack<FakeReceipt>(data, Receipt, true, (c, r) => c.Command(r));
+
+        static byte[] Pack<T>(T item, byte kind, bool view, Action<IslandSnapshotCodec, T> fields) where T : class
+        {
+            if (item == null) throw new ArgumentNullException(nameof(item));
+            using var buffer = new MemoryStream();
+            using var writer = new BinaryWriter(buffer, Utf8, true);
+            writer.Write(Magic);
+            writer.Write(Version);
+            writer.Write((byte)(view ? kind | Projection : kind));
+            fields(new IslandSnapshotCodec(null, writer, view), item);
+            writer.Flush();
+            Check(buffer.Length + Digest <= MaxBytes);
+            using var sha = SHA256.Create();
+            writer.Write(sha.ComputeHash(buffer.GetBuffer(), 0, (int)buffer.Length));
+            return buffer.ToArray();
+        }
+
+        static T Unpack<T>(byte[] data, byte kind, bool view, Action<IslandSnapshotCodec, T> fields) where T : new()
+        {
+            Check(data != null && data.Length >= 6 + Digest && data.Length <= MaxBytes);
+            int length = data.Length - Digest;
+            using var sha = SHA256.Create();
+            byte[] hash = sha.ComputeHash(data, 0, length);
+            for (int i = 0; i < Digest; i++) Check(hash[i] == data[length + i]);
+            using var buffer = new MemoryStream(data, 0, length, false);
+            using var reader = new BinaryReader(buffer, Utf8);
+            Check(reader.ReadInt32() == Magic && reader.ReadByte() == Version);
+            Check(reader.ReadByte() == (view ? kind | Projection : kind));
+            try
+            {
+                var item = new T();
+                fields(new IslandSnapshotCodec(reader, null, view), item);
+                Check(buffer.Position == length);
+                return item;
+            }
+            catch (Exception e) when (e is EndOfStreamException || e is DecoderFallbackException)
+            {
+                throw new InvalidDataException("Invalid island data", e);
+            }
+        }
+
+        internal static void Check(bool valid)
+        {
+            if (!valid) throw new InvalidDataException("Invalid island data");
+        }
+
+        internal int Int(int value)
+        {
+            if (Reading) return _in.ReadInt32();
+            _out.Write(value);
+            return value;
+        }
+
+        internal bool Flag(bool value)
+        {
+            if (!Reading) { _out.Write(value); return value; }
+            byte b = _in.ReadByte();
+            Check(b <= 1);
+            return b != 0;
+        }
+
+        internal string Text(string value)
+        {
+            if (!Reading)
+            {
+                if (value == null) { _out.Write(-1); return null; }
+                Check(Utf8.GetByteCount(value) <= MaxString && _out.BaseStream.Position <= MaxBytes);
+                byte[] encoded = Utf8.GetBytes(value);
+                _out.Write(encoded.Length);
+                _out.Write(encoded);
+                return value;
+            }
+            int size = _in.ReadInt32();
+            if (size == -1) return null;
+            Check(size >= 0 && size <= MaxString && size <= _in.BaseStream.Length - _in.BaseStream.Position);
+            return Utf8.GetString(_in.ReadBytes(size));
+        }
+
+        internal void Field(ref int v) => v = Int(v);
+        internal void Field(ref bool v) => v = Flag(v);
+        internal void Field(ref string v) => v = Text(v);
+        internal void Field(ref long v) { if (Reading) v = _in.ReadInt64(); else _out.Write(v); }
+
+        void Field(ref double v)
+        {
+            if (Reading) v = _in.ReadDouble(); else _out.Write(v);
+            Check(!double.IsNaN(v) && !double.IsInfinity(v));
+        }
+
+        void Field(ref long? v)
+        {
+            if (!Flag(v.HasValue)) { v = null; return; }
+            long n = v.GetValueOrDefault();
+            Field(ref n);
+            if (Reading) v = n;
+        }
+
+        internal void Field(ref Text2 v)
+        {
+            string vi = Text(v.Vi), en = Text(v.En);
+            if (Reading) v = new Text2(vi, en);
+        }
+
+        internal AgeStage Age(AgeStage age)
+        {
+            int n = Int((int)age);
+            Check(n >= 0 && n <= (int)AgeStage.Adult);
+            return (AgeStage)n;
+        }
+
+        void Optional<T>(ref T v, Action<T> fields) where T : class, new()
+        {
+            if (!Flag(v != null)) { v = null; return; }
+            if (Reading) v = new T();
+            fields(v);
+        }
+
+        internal int Count(int count, int limit = 65536)
+        {
+            int n = Int(count);
+            Check(n >= 0 && n <= limit && n <= _remaining);
+            _remaining -= n;
+            return n;
+        }
+
+        internal delegate void Slot<T>(ref T value);
+
+        void Vector<T>(ref T[] values, Slot<T> slot, int limit = 65536)
+        {
+            if (!Flag(values != null)) { values = null; return; }
+            int n = Count(values?.Length ?? 0, limit);
+            if (Reading) values = new T[n];
+            for (int i = 0; i < n; i++) slot(ref values[i]);
+        }
+
+        internal void Strings(ref string[] values) => Vector(ref values, Field);
+
+        void Items<T>(List<T> values, Action<T> fields) where T : class, new()
+        {
+            int n = Count(values.Count);
+            for (int i = 0; i < n; i++)
+            {
+                T item = Reading ? new T() : values[i];
+                Check(item != null);
+                fields(item);
+                if (Reading) values.Add(item);
+            }
+        }
+
+        void Strings(List<string> values)
+        {
+            int n = Count(values.Count);
+            for (int i = 0; i < n; i++)
+            {
+                string s = Text(Reading ? null : values[i]);
+                if (Reading) values.Add(s);
+            }
+        }
+
+        void Set(HashSet<string> values)
+        {
+            int n = Count(values.Count, 500000);
+            if (Reading)
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    string key = Text(null);
+                    Check(key != null && values.Add(key));
+                }
+                return;
+            }
+            var keys = new List<string>(values);
+            keys.Sort(StringComparer.Ordinal);
+            foreach (string key in keys) { Check(key != null); Text(key); }
+        }
+
+        internal void Map<T>(Dictionary<string, T> values, Slot<T> slot)
+        {
+            int n = Count(values.Count);
+            if (Reading)
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    string key = Text(null);
+                    Check(key != null && !values.ContainsKey(key));
+                    T v = default;
+                    slot(ref v);
+                    values.Add(key, v);
+                }
+                return;
+            }
+            var keys = new List<string>(values.Keys);
+            keys.Sort(StringComparer.Ordinal);
+            foreach (string key in keys)
+            {
+                Text(key);
+                T v = values[key];
+                slot(ref v);
+            }
+        }
+
+        void Island(IslandState s)
+        {
+            long revision = s.Revision;
+            Field(ref revision);
+            Check(revision >= 0);
+            if (Reading) s.Revision = revision;
+            Field(ref s.SessionEpoch);
+            Field(ref s.ActiveCap);
+            Field(ref s.HatchSlots);
+            Field(ref s.CodexClaimable);
+            Field(ref s.NextEventAt);
+            Field(ref s.RecommendedUpdate);
+            if (Flag(s.TutorialBush.HasValue))
+            {
+                var point = s.TutorialBush.GetValueOrDefault();
+                Field(ref point.X); Field(ref point.Y);
+                if (Reading) s.TutorialBush = point;
+            }
+            if (!_view) Set(s.AppliedDemoRequests);
+            Account(s.Account);
+            Map(s.Balances, Field); Map(s.Inventory, Field); Map(s.Lineage, Ancestor);
+            Items(s.Jobs, Job); Items(s.Buildings, Building); Items(s.Eggs, Egg);
+            Items(s.Dragons, Dragon); Items(s.Preserved, Dragon);
+            Items(s.Mail, Mail); Items(s.Gear, Gear);
+            Set(s.CodexSpecies); Set(s.CodexSeen); Set(s.SeenItems);
+            var q = s.Quests;
+            Map(q.Lifetime, Field); Map(q.Daily, Field); Map(q.Weekly, Field); Map(q.Claimed, Field);
+            Field(ref q.DayId); Field(ref q.WeekId);
+            var p = s.Pve;
+            Set(p.FirstWins); Field(ref p.RepeatUsed); Field(ref p.RepeatDay);
+            Field(ref p.LastStage); Strings(ref p.LastLineup); Field(ref p.Tactics);
+            Check(p.LastLineup?.Length == PveCatalog.TeamMax);
+        }
+
+        void Account(AccountState a)
+        {
+            Field(ref a.Uid); Field(ref a.CreatedAt); Field(ref a.Region);
+            Field(ref a.LeaderName); Field(ref a.LeaderModel); Field(ref a.LeaderLevel);
+            Field(ref a.LeaderExp); Field(ref a.LeaderNextXp);
+            Field(ref a.HqLevel); Field(ref a.BuildersOwned);
+            Field(ref a.TutorialDone); Set(a.TutorialFlags);
+            Set(a.TitlesOwned); Field(ref a.EquippedTitle); Field(ref a.RepresentativeDragonId);
+            Field(ref a.LinkedProvider); Field(ref a.LinkedEmail);
+        }
+
+        void Job(JobState j)
+        {
+            Field(ref j.Id);
+            int kind = Int((int)j.Kind);
+            Check(kind >= 0 && kind <= (int)JobKind.Breed);
+            if (Reading) j.Kind = (JobKind)kind;
+            Field(ref j.TargetId); Field(ref j.BuildingName); Field(ref j.TargetLevel);
+            Field(ref j.EggId); Field(ref j.SpeciesId); Field(ref j.Rarity);
+            Strings(ref j.ParentIds); Field(ref j.StartAt); Field(ref j.EndAt);
+            Vector(ref j.Cost, Price);
+            if (!_view) DemoInheritance.Transfer(this, ref j.Inheritance);
+        }
+
+        void Price(ref (string res, long amount) p)
+        {
+            Field(ref p.res); Field(ref p.amount);
+        }
+
+        void Building(BuildingState b)
+        {
+            Field(ref b.Id); Field(ref b.TypeId); Field(ref b.Level); Field(ref b.Step);
+            Field(ref b.X); Field(ref b.Y); Field(ref b.Rotation);
+            Field(ref b.RatePerHourMilli); Field(ref b.BufferCap);
+            Field(ref b.LastSettledAt); Field(ref b.CarryMilli);
+        }
+
+        void Egg(EggState e)
+        {
+            Field(ref e.Id); Field(ref e.SpeciesId); Field(ref e.Rarity);
+            Field(ref e.Source); Field(ref e.ReceivedAt); Strings(ref e.ParentIds);
+            if (!_view) DemoInheritance.Transfer(this, ref e.Inheritance);
+            else
+            {
+                // Keep the correct duration without revealing the species before claiming.
+                int seconds = Int(Reading ? 0 : HatchPresenter.HatchSeconds(e, P1Rules.Default));
+                Check(seconds > 0 && seconds <= SpeciesCatalog.HatchMaxSeconds);
+                if (Reading) e.ProjectedHatchSeconds = seconds;
+            }
+        }
+
+        void Dragon(DragonState d)
+        {
+            Field(ref d.Id); Field(ref d.SpeciesId); Field(ref d.SpeciesName);
+            Field(ref d.Nickname); Field(ref d.Rarity);
+            Field(ref d.Level); Field(ref d.Exp); Field(ref d.NextXp);
+            d.Age = Age(d.Age);
+            Field(ref d.ElementPrimary); Strings(ref d.ElementSecondary);
+            Field(ref d.Satiety); Field(ref d.Energy); Field(ref d.Health);
+            Optional(ref d.Task, Task); Field(ref d.Evolving); Optional(ref d.Stats, Stats);
+            Field(ref d.BornAt); Strings(ref d.ParentIds); Field(ref d.BreedReadyAt);
+            DemoGrowth.Transfer(this, d);
+            if (!_view) DemoInheritance.Transfer(this, ref d.Inheritance);
+            Items(d.Skills, Skill); Map(d.KnownGenes, Field); Items(d.ElementStats, Element);
+            for (int i = 0; i < d.GearPresets.Length; i++)
+            {
+                Strings(ref d.GearPresets[i]);
+                Check(d.GearPresets[i]?.Length == 3);
+            }
+            Field(ref d.ActivePreset); Field(ref d.LastRosterMoveAt);
+            Check(d.ActivePreset >= 0 && d.ActivePreset < d.GearPresets.Length);
+        }
+
+        void Ancestor(ref LineageNode a)
+        {
+            if (Reading) a = new LineageNode();
+            Field(ref a.Id); Field(ref a.SpeciesId); Field(ref a.Element);
+            Field(ref a.Name); Field(ref a.Released); Strings(ref a.ParentIds);
+        }
+
+        void Task(DragonTask t)
+        {
+            Field(ref t.Kind); Field(ref t.BuildingId); Field(ref t.BuildingName); Field(ref t.EndAt);
+        }
+
+        void Stats(CombatStats s)
+        {
+            Field(ref s.Hp); Field(ref s.Atk); Field(ref s.Def); Field(ref s.Spd);
+            Field(ref s.Crit); Field(ref s.Res);
+        }
+
+        void Skill(DragonSkill s)
+        {
+            Field(ref s.Id); Field(ref s.Level); Field(ref s.Slot); Field(ref s.Innate);
+        }
+
+        void Element(ElementStat s)
+        {
+            Field(ref s.Element); Field(ref s.Affinity); Field(ref s.Mastery);
+        }
+
+        void Gear(GearState g)
+        {
+            Field(ref g.Id); Field(ref g.DefId); Field(ref g.Enhance); Field(ref g.Fails); Field(ref g.DragonId);
+        }
+
+        void Mail(MailState m)
+        {
+            Field(ref m.Id); Field(ref m.Kind); Field(ref m.Title); Field(ref m.Body);
+            Field(ref m.CreatedAt); Field(ref m.ExpiresAt); Field(ref m.ReadAt); Field(ref m.ClaimedAt);
+            Field(ref m.WaitingReason); Field(ref m.NeedsChoice);
+            Vector(ref m.Rewards, Reward);
+            Check(m.Rewards != null);
+        }
+
+        void Reward(ref QuestReward reward)
+        {
+            if (Reading) reward = new QuestReward();
+            int kind = Int((int)reward.Type);
+            Check(kind >= 0 && kind <= (int)QuestReward.Kind.Egg);
+            if (Reading) reward.Type = (QuestReward.Kind)kind;
+            Field(ref reward.Id); Field(ref reward.Qty);
+        }
+
+        void Command(FakeReceipt r)
+        {
+            Field(ref r.RequestId);
+            if (!_view && Flag(r.DemoCommand.HasValue))
+            {
+                var request = r.DemoCommand.GetValueOrDefault();
+                Field(ref request.endpoint); Field(ref request.target); Field(ref request.payload);
+                if (Reading) r.DemoCommand = request;
+            }
+            Field(ref r.Accepted); Field(ref r.ErrorCode); Field(ref r.SettledAt);
+            Field(ref r.Pending); Field(ref r.RetryAfterMs); Field(ref r.BattleId); Field(ref r.SessionEpoch);
+            Map(r.BalanceDelta, Field); Map(r.SatietyAfter, Field);
+            Field(ref r.BuildingsCollected); Map(r.CollectedMilli, Field);
+            Field(ref r.CollectedResource); Field(ref r.CollectedAmount);
+            Optional(ref r.StartedJob, Job); Optional(ref r.NewBuilding, Building); Field(ref r.RemovedBuilding);
+            Field(ref r.QuestClaimKey); Vector(ref r.QuestRewards, Reward);
+            Map(r.ItemDelta, Field); Field(ref r.LeaderXp); Items(r.NewEggs, Egg);
+            Field(ref r.EggConsumed); Field(ref r.ClaimedJobId); Optional(ref r.NewDragon, Dragon);
+            Field(ref r.HatchPreserved); Field(ref r.CodexFirst);
+            Field(ref r.RosterDragon); Field(ref r.RosterDestination); Field(ref r.RosterSwapDragon);
+            Strings(ref r.BreedParents); Map(r.BreedReadyAt, Field);
+            Field(ref r.SkillDragonId); Field(ref r.SkillLearned); Field(ref r.SkillUpgraded);
+            Strings(ref r.SkillSlots); Field(ref r.SkillLevel);
+            Map(r.JobEndAt, Field); Field(ref r.TicketId); Strings(r.MailClaimed); Field(ref r.MailSkipped);
+            Map(r.ProgressDelta, Field); Optional(ref r.Battle, Battle); Field(ref r.Tactics);
+            Map(r.DragonXp, Field); Map(r.GearOwner, Field); Field(ref r.GearPresetDragon);
+            Field(ref r.GearPresetIndex); Strings(ref r.GearPresetIds); Field(ref r.GearEnhanced);
+            Field(ref r.GearEnhanceOk); Field(ref r.GearLevel); Field(ref r.GearFails);
+            Field(ref r.CraftRecipe); Field(ref r.CraftQty); Items(r.NewGear, Gear);
+            Field(ref r.LinkedProvider); Field(ref r.LinkedEmail);
+            Field(ref r.LeaderCreatedName); Field(ref r.LeaderCreatedModel);
+            Field(ref r.TutorialEvent); Field(ref r.TutorialCompleted); Field(ref r.TutorialBushCleared);
+            Field(ref r.LevelUpDragon); Strings(r.JourneyEvents);
+            Field(ref r.BuildersOwnedSet); Field(ref r.LevelUpTo);
+        }
+
+        void Battle(BattleOutcome b)
+        {
+            Field(ref b.StageId); Field(ref b.Win); Field(ref b.FirstWin); Field(ref b.Seconds);
+            Vector(ref b.Rewards, Reward); Field(ref b.Xp); Strings(b.Team);
+            Optional(ref b.Portraits, replay => replay.Transfer(this));
+            int n = Count(b.EnemyMaxima.Count);
+            for (int i = 0; i < n; i++)
+            {
+                int hp = Int(Reading ? 0 : b.EnemyMaxima[i]);
+                if (Reading) b.EnemyMaxima.Add(hp);
+            }
+            Map(b.Progress, Progress); Items(b.Log, Event);
+            Field(ref b.EnemyId); Field(ref b.EnemyHpMax); Map(b.HpMax, Field); Field(ref b.Timeout);
+        }
+
+        void Progress(ref (int before, int after, int xp) record)
+        {
+            Field(ref record.before); Field(ref record.after); Field(ref record.xp);
+        }
+
+        void Event(BattleEvent e)
+        {
+            Field(ref e.Tick); Field(ref e.EnemyIndex); Field(ref e.EnemyActorIndex); Field(ref e.SkillId);
+            Field(ref e.Actor); Field(ref e.Target); Field(ref e.Amount);
+            Field(ref e.Crit); Field(ref e.Counter); Field(ref e.Heal); Field(ref e.Defeat); Field(ref e.Cast);
+        }
+
+        /// <summary>
+        /// Adopt a freshly decoded snapshot without disconnecting UI observers. The caller
+        /// owns pending keys, connectivity and the single presentation notification.
+        /// </summary>
+        public static void CopyInto(IslandState destination, IslandState source)
+        {
+            if (destination == null) throw new ArgumentNullException(nameof(destination));
+            if (source == null) throw new ArgumentNullException(nameof(source));
+            if (ReferenceEquals(destination, source)) return;
+            var d = destination;
+            var s = source;
+            // These two badges are local presentation state. Keep them across
+            // refreshes of this UID, without carrying them into another profile.
+            if (d.Account?.Uid == s.Account.Uid)
+            {
+                foreach (var letter in d.Mail)
+                {
+                    if (!letter.ReadAt.HasValue) continue;
+                    var next = s.MailById(letter.Id);
+                    if (next != null && !next.ReadAt.HasValue) next.ReadAt = letter.ReadAt;
+                }
+            }
+            else d.SeenItems.Clear();
+            d.Account = s.Account;
+            d.ActiveCap = s.ActiveCap;
+            d.HatchSlots = s.HatchSlots;
+            d.TutorialBush = s.TutorialBush;
+            d.CodexClaimable = s.CodexClaimable;
+            d.RecommendedUpdate = s.RecommendedUpdate;
+            d.SessionEpoch = s.SessionEpoch;
+            d.NextEventAt = s.NextEventAt;
+            d.Revision = s.Revision;
+            Replace(d.AppliedDemoRequests, s.AppliedDemoRequests);
+            Replace(d.Balances, s.Balances); Replace(d.Inventory, s.Inventory); Replace(d.Lineage, s.Lineage);
+            Replace(d.Jobs, s.Jobs); Replace(d.Buildings, s.Buildings); Replace(d.Eggs, s.Eggs);
+            Replace(d.Dragons, s.Dragons); Replace(d.Preserved, s.Preserved);
+            Replace(d.Mail, s.Mail); Replace(d.Gear, s.Gear);
+            Replace(d.CodexSpecies, s.CodexSpecies); Replace(d.CodexSeen, s.CodexSeen);
+            d.SeenItems.UnionWith(s.SeenItems);
+            Replace(d.Quests.Lifetime, s.Quests.Lifetime); Replace(d.Quests.Claimed, s.Quests.Claimed);
+            Replace(d.Quests.Daily, s.Quests.Daily); Replace(d.Quests.Weekly, s.Quests.Weekly);
+            d.Quests.DayId = s.Quests.DayId;
+            d.Quests.WeekId = s.Quests.WeekId;
+            Replace(d.Pve.FirstWins, s.Pve.FirstWins);
+            d.Pve.RepeatUsed = s.Pve.RepeatUsed;
+            d.Pve.RepeatDay = s.Pve.RepeatDay;
+            d.Pve.LastStage = s.Pve.LastStage;
+            d.Pve.LastLineup = s.Pve.LastLineup;
+            d.Pve.Tactics = s.Pve.Tactics;
+        }
+
+        static void Replace<T>(ICollection<T> destination, ICollection<T> source)
+        {
+            destination.Clear();
+            foreach (T value in source) destination.Add(value);
+        }
+    }
+
+    public sealed partial class DemoGrowth
+    {
+        internal static void Transfer(IslandSnapshotCodec archive, DragonState dragon)
+        {
+            var g = dragon.Growth;
+            if (!archive.Flag(g != null)) return;
+            var size = DemoGrowthCatalog.Size(SpeciesCatalog.P1.Get(dragon.SpeciesId)?.Size);
+            IslandSnapshotCodec.Check(size.baby > 0);
+            if (archive.Reading) g = dragon.Growth = new DemoGrowth(dragon, 0, false, size);
+            archive.Field(ref g._last); archive.Field(ref g._elapsed);
+            archive.Field(ref g._preserved); archive.Field(ref g._fed);
+            archive.Field(ref g._loss); archive.Field(ref g._energy); archive.Field(ref g._health);
+            IslandSnapshotCodec.Check(g._last >= 0 && g._elapsed >= 0 &&
+                g._elapsed < (dragon.Age == AgeStage.Baby ? size.baby : size.juvenile) &&
+                g._loss >= 0 && g._loss < Hour && g._energy >= 0 && g._energy < Hour &&
+                g._health >= 0 && g._health < Hour);
+        }
+    }
+
+    internal sealed partial class DemoInheritance
+    {
+        DemoInheritance(string species, string rarity, string element, string[] extras, string[] ancestors, int a, int b)
+        {
+            SpeciesId = species;
+            Rarity = rarity;
+            primary = element;
+            secondary = extras;
+            grandparents = ancestors;
+            fromA = a;
+            fromB = b;
+        }
+
+        internal static void Transfer(IslandSnapshotCodec archive, ref DemoInheritance birth)
+        {
+            if (!archive.Flag(birth != null)) return;
+            string species = archive.Text(birth?.SpeciesId), rarity = archive.Text(birth?.Rarity);
+            string element = archive.Text(birth?.primary);
+            string[] extras = birth?.secondary, ancestors = birth?.grandparents;
+            archive.Strings(ref extras); archive.Strings(ref ancestors);
+            int a = archive.Int(birth?.fromA ?? 0), b = archive.Int(birth?.fromB ?? 0);
+            IslandSnapshotCodec.Check(!string.IsNullOrEmpty(species) && !string.IsNullOrEmpty(rarity)
+                && extras != null && ancestors != null);
+            if (archive.Reading) birth = new DemoInheritance(species, rarity, element, extras, ancestors, a, b);
+        }
+    }
+}
+
+namespace Dravio.Domain.Presenters
+{
+    using Dravio.Domain.State;
+
+    public sealed partial class DemoReplay
+    {
+        internal void Transfer(IslandSnapshotCodec archive)
+        {
+            archive.Map(_portraits, (ref Portrait p) =>
+            {
+                string species = archive.Text(p?.SpeciesId), element = archive.Text(p?.Element);
+                var name = p?.Name ?? default;
+                archive.Field(ref name);
+                var age = archive.Age(p?.Age ?? default);
+                int slot = archive.Int(p?.Slot ?? 0);
+                IslandSnapshotCodec.Check(slot >= 0 && slot < PveCatalog.TeamMax);
+                var visible = new Dictionary<string, string>(StringComparer.Ordinal);
+                if (!archive.Reading)
+                    foreach (var pair in p.Traits) visible.Add(pair.Key, pair.Value);
+                archive.Map(visible, archive.Field);
+                if (archive.Reading) p = new Portrait(species, element, name, age, slot, visible);
+            });
+        }
+
+        public sealed partial class Portrait
+        {
+            internal Portrait(string species, string element, Text2 name, AgeStage age, int slot, Dictionary<string, string> traits)
+            {
+                SpeciesId = species;
+                Element = element;
+                Name = name;
+                Age = age;
+                Slot = slot;
+                Traits = new ReadOnlyDictionary<string, string>(traits);
+            }
+        }
+    }
+}

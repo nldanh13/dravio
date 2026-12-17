@@ -8,7 +8,7 @@ namespace Dravio.Domain.State
     /// The Demo has no polygenic biology rolls. Like the 015 hatchery it uses
     /// neutral 5/5/5 biology. All deadlines are in fake-server seconds.
     /// </summary>
-    public sealed class DemoGrowth
+    public sealed partial class DemoGrowth
     {
         const int Hour = 3600;
         const int WellFedMin = 75; // D06-Detail §5.1, also the threshold used by 015.

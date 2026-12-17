@@ -72,7 +72,7 @@ namespace Dravio.UI.Screens
             }
         }
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
         public static void AddDemoSkip(RectTransform host, GameContext ctx, string jobId, string uxId)
         {
             if (!ctx.BreedingDemo || !ctx.CanSkipDemoJob(jobId)) return;

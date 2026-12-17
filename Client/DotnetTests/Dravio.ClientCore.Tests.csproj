@@ -38,7 +38,10 @@
       <Compile Include="$(IntermediateOutputPath)BattleWireReviewCodec.g.cs" />
     </ItemGroup>
   </Target>
-  <!-- Run the existing compatibility check with the core tests, including CI. -->
+  <!-- Exercise the packaged process boundary and real disk writes in CI. -->
+  <Target Name="TestIslandServer" BeforeTargets="VSTest">
+    <Exec Command="dotnet run --configuration Release --project &quot;$(MSBuildProjectDirectory)/../../Backend/IslandServer.Tests/Dravio.IslandServer.Tests.csproj&quot;" />
+  </Target>
   <Target Name="CheckUnity6Compatibility" BeforeTargets="VSTest">
     <Exec Command="node &quot;$(MSBuildProjectDirectory)/../tools/check-unity6-compat.mjs&quot;" />
     <Exec Command="node &quot;$(MSBuildProjectDirectory)/../tools/check-assembly-boundaries.mjs&quot;" />

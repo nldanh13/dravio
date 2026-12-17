@@ -10,23 +10,33 @@ namespace Dravio.Domain.Fixtures
     /// </summary>
     public static class FakeIsland
     {
+        /// <summary>First boot only. The local server supplies the permanent profile ID and clock.</summary>
+        public static IslandState CreateCampaign(long now, string uid)
+        {
+            if (string.IsNullOrWhiteSpace(uid)) throw new ArgumentException(nameof(uid));
+            var island = CreateNew(now);
+            island.Account.Uid = uid;
+            return island;
+        }
+
         /// <summary>
         /// Đảo mới cho hướng dẫn S08: đã qua hồ sơ khu vực (region_ok), chưa có tên thủ lĩnh, chưa có rồng.
         /// Nhà chính cấp 1, tổ rồng, bụi cây có trứng; số dư theo D02-Tutorial-Detail §2.
         /// </summary>
         public static IslandState CreateNew(long now)
         {
-            var s = new IslandState { ActiveCap = 4, NextEventAt = now + 3600 };
+            var s = new IslandState { ActiveCap = P1Rules.Default.ActiveCapAt(1), NextEventAt = now + 3600 };
             s.Account = new AccountState
             {
                 Uid = "7F3A9C21-58D4-4B6E-A0C2-91E7D45B1F08",
                 CreatedAt = now,
                 LeaderLevel = 1,
-                LeaderNextXp = 100,
+                LeaderNextXp = AchievementCatalog.LeaderNextXp[0],
                 HqLevel = 1,
                 BuildersOwned = 2,
             };
             s.Account.TutorialFlags.Add("region_ok");
+            s.Quests.Roll(now);
             // D02-Tutorial-Detail §2: vàng 1.500, thức ăn 500, gỗ 1.000, đá 600, tinh thể 0, kim cương 50; trần rồng 4.
             s.Balances["gold"] = 1500;
             s.Balances["food"] = 500;

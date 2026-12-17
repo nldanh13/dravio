@@ -131,7 +131,8 @@ namespace Dravio.UI.Screens
             if (world != null) world.SetBush(_ctx.State.TutorialBush);
             long introElapsed = _introStart < 0 ? 0 : (long)(Time.unscaledTime - _introStart);
             _vm = TutorialPresenter.Current(_ctx.State, _ctx.Now, introElapsed, Loc.Current, _ctx.Rules);
-            if (_vm == null || _ctx.Root.CurrentDialog != null || _ctx.Root.SystemShown != null)
+            if (_vm == null || _ctx.Root.CurrentDialog != null || _ctx.Root.SystemShown != null ||
+                (_ctx.Campaign && _ctx.Root.Booting))
             {
                 Hide();
                 return;

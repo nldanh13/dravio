@@ -555,7 +555,7 @@ namespace Dravio.UI.Screens
 
             // Nhóm 2: chăm sóc (ba chỉ số luôn hiện đủ, kèm chữ trạng thái và lý do) + việc hiện tại.
             Heading(list, Loc.Get("ui.dprof.group.care"));
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             if (!_vm.Preserved && Ctx.State.Account.TutorialDone)
             {
                 var growth = Ui.Button(list, ButtonKind.Secondary, Loc.Get("ui.growth.title"), "dprof.growth");

@@ -32,7 +32,7 @@ namespace Dravio.UI.World
             SceneVisible = visible;
             if (!visible)
             {
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
                 StopTrip();
 #endif
                 // Never replay celebrations from before a full-screen visit.
@@ -308,7 +308,7 @@ namespace Dravio.UI.World
 
         public void SyncDragons(List<SceneDragonVM> vms, string selectedId)
         {
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             if (_authoritative) _visitModels = vms;
 #endif
             if (_dragonSkin != Skin.Id)
@@ -352,7 +352,7 @@ namespace Dravio.UI.World
 
         public const float Fed_HappySeconds = 2.2f;
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
         // Called only for the inline receipt animation. This is a gesture,
         // never a feed, work assignment, or source of harvest rewards.
         public void ReactToHarvest(string buildingId, IReadOnlyList<SceneDragonVM> actors)
@@ -383,7 +383,7 @@ namespace Dravio.UI.World
             if (!_authoritative || !SceneVisible || model?.DragonId == null) return IslandDragonMood.None;
             if (!_dragons.TryGetValue(model.DragonId, out var actor)) return IslandDragonMood.None;
             if (actor == null || !actor.isActiveAndEnabled || actor.Working) return IslandDragonMood.None;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             if (actor.IsCourier) return IslandDragonMood.None;
 #endif
             top = actor.Top;
@@ -427,7 +427,7 @@ namespace Dravio.UI.World
         public void FocusDragon(string dragonId)
         {
             if (!_dragons.TryGetValue(dragonId, out var wd)) return;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             // Tapping the delivery card after panning explicitly resumes follow.
             if (CourierActive && wd == _visitor)
             {
@@ -949,7 +949,7 @@ namespace Dravio.UI.World
         public bool Moving => _moving;
         public bool Eating => _eat > 0;
         public bool Playing => _play > 0;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
         public bool Happy => (_happy > 0 || _harvestLeft > 0) && !Eating;
         float _harvestLeft;
         const float HarvestSeconds = 1.6f;
@@ -1089,7 +1089,7 @@ namespace Dravio.UI.World
         {
             var home = new Vector3(vm.X, 0, vm.Z);
             bool moved = !_placed || (home - Home).sqrMagnitude > 0.01f || vm.Working != _working;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             // Changes in stock or mood on a fresh read do not revoke a route.
             // A new home or a different authoritative activity always does.
             if (moved || (!IsCourier && _style != vm.IdleStyle))
@@ -1156,7 +1156,7 @@ namespace Dravio.UI.World
         public void Fed(float seconds)
         {
             if (_working || Dravio.UI.Kit.NightBorder.Level > 0.6f || seconds <= 0) return;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             EndVisit();
 #endif
             // The local island calls Fed only on a new committed feed receipt.
@@ -1176,7 +1176,7 @@ namespace Dravio.UI.World
         /// <summary>Được thủ lĩnh vuốt ve: quay về phía thủ lĩnh và vui (nhún hai lần, model thật phát happy).</summary>
         public void Petted(Vector3 leaderPos, float seconds)
         {
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             if (IsCourier) return;
 #endif
             if (_working || Dravio.UI.Kit.NightBorder.Level > 0.6f || seconds <= 0) return;
@@ -1218,7 +1218,7 @@ namespace Dravio.UI.World
 
         void OnDisable()
         {
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             EndVisit();
             EndHarvestGesture();
 #endif
@@ -1301,7 +1301,7 @@ namespace Dravio.UI.World
             if (!_placed || _model == null) return;
             float dt = Time.deltaTime;
             bool workPose = _working;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             if (Visiting)
             {
                 _harvestLeft = 0;
@@ -1378,7 +1378,7 @@ namespace Dravio.UI.World
         void PoseHead(float t, bool reduced, float blend)
         {
             float pitch = 0, yaw = 0, jaw = 0;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             if (OnSite && !reduced)
             {
                 // Two short rooting motions with a pause, feet planted.
