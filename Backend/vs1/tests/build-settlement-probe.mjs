@@ -1,7 +1,8 @@
 // Emit only for the rollback-only tutorial test. Reconstruct the old body
 // from the reviewed delta. The migration checks its original hash in SQL.
 import assert from 'node:assert/strict';
-import {guardedBuildSettlement} from '../lib/fixture-inspection.mjs';
+import {readFileSync} from 'node:fs';
+import {guardedBuildSettlement,guardedQuestProgress} from '../lib/fixture-inspection.mjs';
 
 const migration=guardedBuildSettlement();
 assert.ok(migration.startsWith('begin;\n')&&migration.endsWith('commit;\n'));
@@ -16,4 +17,21 @@ ${body}
 select ok(not exists(select * from settlement_before except select * from game.accounts),
  'updating the original feed function preserves the completed island revision');
 rollback to settlement_test;
+`);
+
+// Recreate the reviewed earned-only function and exercise the operator patch
+// inside the same rollback-only completed island, without changing its data.
+const earned=readFileSync(new URL('../schema/012_local_inventory.sql',import.meta.url),'utf8')
+ .match(/^create function game\.p1_quests\([\s\S]*?^\$\$;/m)[0].replace('create function','create or replace function');
+const upgrade=guardedQuestProgress('ordered');
+assert.ok(upgrade.startsWith('begin;\n')&&upgrade.endsWith('commit;\n'));
+process.stdout.write(`savepoint progress_patch;
+create temp table progress_before as select * from game.accounts;
+${earned}
+${upgrade.slice('begin;\n'.length,-'commit;\n'.length)}
+select ok(not exists(select * from progress_before except select * from game.accounts),
+ 'quest projection upgrade preserves the island revision');
+select ok((select game.p1_quests(uid,now()) from game.accounts) @> '[{"quest_id":"QST_051","progress":50,"claimable":false}]'::jsonb,
+ 'upgraded island exposes the already-recorded feed without replay');
+rollback to progress_patch;
 `);

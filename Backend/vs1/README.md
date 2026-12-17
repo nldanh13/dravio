@@ -112,6 +112,12 @@ For `current_014`, `build_settlement: ordered` means a successful manual feed re
 
 `build_settlement: legacy` identifies the original 014 feed function. Keep the original VS1 `--serve` process open. Stopping it destroys the disposable island. Finish pending operations, stop Play, disconnect Editor diagnostics, and append `--apply-build-settlement` to the inspection command above. Check for `build_settlement: ordered`. Repeating it on an ordered fixture is a no-op. The transaction verifies the old functions and replaces only the manual feed function. It cannot repair already inconsistent production history, renew enrollment or patch a running VS2 battle stack. Fresh fixtures and new upgrades from 013 include the fix.
 
+### Lifetime quest progress on an existing island
+
+Fresh VS1 stacks include the read-only projection in `014_quest_progress.sql`. After tutorial completion the read shows the next unfinished milestone in each supported HQ, collection, feeding and construction chain. Totals come from server levels, finished builds and ledger entries. A partial milestone has both claim flags false. Only the existing reward rights can grant a claim. The wire fields, session and earned history stay unchanged.
+
+For an existing `current_014` fixture showing `quest_progress: earned_only`, keep the original server terminal open. Finish any pending operation, exit Play, disconnect diagnostics and run the same inspection command with `--apply-quest-progress`. The transaction verifies the source and replaces only the private quest read function. It works with either recognized 014 feed version. A second invocation on `quest_progress: visible` does nothing. Unknown versions and pending writes block the change. Reconnect and refresh the island. Do not stop the original server to update an existing island.
+
 ### Explicit recovery of an expired disposable Editor island
 
 Keep the original serve process open. Stop Play and disconnect the Editor diagnostics window. Inspect first with the command above. For one expired current_014 account at TUT 11/11, append `--renew-expired` to that same command. The operator must opt in each time. The transaction checks active account, pending requests, config and founder history under lock. Only fixture_region_until changes, for up to two hours from database time and never beyond the founder proof window. An active enrollment cannot be extended. No auth token, session, pending command or reward is renewed. Inspect again after any interrupted call.

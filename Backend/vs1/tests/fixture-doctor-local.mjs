@@ -10,7 +10,7 @@ try{
  stage='verify_current_schema';
  assert.equal(result.schema,'current_014');assert.equal(result.migration,'already_applied');
  assert.equal(result.manual_care_migration,'already_applied');assert.equal(result.manual_feeds,0);
- assert.equal(result.mode,'inspect');assert.equal(result.enrollment,'empty');
+ assert.equal(result.quest_progress,'visible');assert.equal(result.mode,'inspect');assert.equal(result.enrollment,'empty');
  assert.equal(result.pending_requests,0);
  console.log(JSON.stringify({status:'PASS',fixture_doctor:result,scope:'fresh disposable current schema; no migration applied, no enrollment renewed'}));
 }catch(error){

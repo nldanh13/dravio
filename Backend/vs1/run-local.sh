@@ -42,6 +42,7 @@ cat "$source_dir/schema/012_local_inventory.sql" >> "${migrations[0]}"
 node "$source_dir/lib/tutorial-farm-rules.mjs" >> "${migrations[0]}"
 node "$source_dir/lib/founder-catchup-migration.mjs" >> "${migrations[0]}"
 node "$source_dir/lib/manual-care-migration.mjs" >> "${migrations[0]}"
+cat "$source_dir/schema/014_quest_progress.sql" >> "${migrations[0]}"
 mkdir -p supabase/tests/database
 cp "$source_dir/tests/foundation.test.sql" "$source_dir/tests/sessions.test.sql" "$source_dir/tests/sync-commands.test.sql" "$source_dir/tests/wallet.test.sql" "$source_dir/tests/read-projection.test.sql" "$source_dir/tests/early-tutorial.test.sql" supabase/tests/database/
 # Exercise the operator SQL inside the rollback-only completed tutorial.
