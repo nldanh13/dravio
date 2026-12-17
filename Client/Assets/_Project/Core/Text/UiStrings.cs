@@ -154,6 +154,12 @@ namespace Dravio.Core.Text
             add("ui.local_p1.last_result", "Kết quả thao tác gần nhất", "Last action result");
             add("ui.local_p1.action.build", "Xây công trình", "Construction");
             add("ui.local_p1.action.upgrade", "Nâng cấp", "Upgrade");
+            add("ui.jobs.harvest", "Chờ thu hoạch · {n}", "Ready to collect · {n}");
+            add("ui.jobs.harvest_empty", "Chưa có sản lượng ở lần đồng bộ gần nhất.", "No stored resources at the last sync.");
+            add("ui.jobs.harvest_scope", "Thu từ mọi công trình, kể cả phần vừa sản xuất sau lần đồng bộ.", "Collect from all producers, including new output since the last sync.");
+            add("ui.local_p1.action.collect_all", "Thu hoạch toàn đảo", "Island harvest");
+            add("ui.receipt.island", "Đã thu hoạch toàn đảo", "Island harvest collected");
+            add("ui.receipt.producers", "Đã thu từ {n} công trình", "Harvested sites · {n}");
             add("ui.local_p1.action.collect", "Thu hoạch", "Collection");
             add("ui.local_p1.action.claim", "Nhận nhiệm vụ", "Quest claim");
             add("ui.local_p1.error_unknown", "Máy chủ từ chối thao tác (mã {code}). Đồng bộ rồi kiểm tra lại.", "The server rejected this action (code {code}). Refresh and review it.");

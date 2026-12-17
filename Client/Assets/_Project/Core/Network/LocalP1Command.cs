@@ -5,7 +5,7 @@ namespace Dravio.Core.Network
 {
     // Explicit disposable Editor capability. This is not a general endpoint
     // dispatcher and is never implemented by the Android transport.
-    public enum LocalP1Action { CollectBuilding, CreateBuilding, UpgradeBuilding, ClaimQuest, FeedDragon }
+    public enum LocalP1Action { CollectBuilding, CreateBuilding, UpgradeBuilding, ClaimQuest, FeedDragon, CollectAll }
     public enum LocalP1Block { None, Unavailable, NeedTutorial, NotReady, StaleCheckpoint, MissingTarget, InvalidInput, NotClaimable, BusyTarget,
         InvalidFoodQuantity, FoodUnavailable, InsufficientFood, DragonBusy }
 
@@ -22,6 +22,7 @@ namespace Dravio.Core.Network
         public string Endpoint => Action switch
         {
             LocalP1Action.CollectBuilding => "building.collect",
+            LocalP1Action.CollectAll => "building.collect_all",
             LocalP1Action.CreateBuilding => "building.create",
             LocalP1Action.UpgradeBuilding => "building.upgrade",
             LocalP1Action.ClaimQuest => "quest.claim",
@@ -31,6 +32,7 @@ namespace Dravio.Core.Network
         public string ActionId => Action switch
         {
             LocalP1Action.CollectBuilding => "UI_building_collect",
+            LocalP1Action.CollectAll => "UI_island_harvest_all",
             LocalP1Action.CreateBuilding => "UI_building_build",
             LocalP1Action.UpgradeBuilding => "UI_building_upgrade",
             LocalP1Action.ClaimQuest => "UI_quest_claim",
@@ -63,6 +65,16 @@ namespace Dravio.Core.Network
             if (Uid != current.Uid || Epoch != current.Epoch || ConfigVersion != current.ConfigVersion ||
                 Revision != current.Revision || AsOfMilliseconds != current.AsOfMilliseconds)
                 return LocalP1Block.StaleCheckpoint;
+            if (Action == LocalP1Action.CollectAll)
+            {
+                // The user selects a verified read, never a target list or payout.
+                if (current.ConfigVersion != 1) return LocalP1Block.Unavailable;
+                if (!string.IsNullOrEmpty(TargetId) || !string.IsNullOrEmpty(DefinitionId) ||
+                    !string.IsNullOrEmpty(PeriodId) || X != 0 || Y != 0 || Rotation != 0 || FoodQuantity != 0)
+                    return LocalP1Block.InvalidInput;
+                return current.Buildings?.Any(row => HasProductionBuffer(current, row) && row.BufferAmount > 0) == true
+                    ? LocalP1Block.None : LocalP1Block.MissingTarget;
+            }
             if (Action == LocalP1Action.CreateBuilding)
                 return !string.IsNullOrWhiteSpace(DefinitionId) && DefinitionId.Length <= 128 &&
                     X >= -32 && X <= 31 && Y >= -32 && Y <= 31 &&

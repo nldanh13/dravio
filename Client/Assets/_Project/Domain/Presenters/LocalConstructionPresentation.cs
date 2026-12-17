@@ -115,6 +115,7 @@ namespace Dravio.Domain.Presenters
             {
                 case "building.create": action = "build"; break;
                 case "building.upgrade": action = "upgrade"; break;
+                case "building.collect_all": action = "collect_all"; break;
                 case "building.collect": action = "collect"; break;
                 case "quest.claim": action = "claim"; break;
                 default: return null;

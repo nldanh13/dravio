@@ -345,10 +345,10 @@ begin
   select revision into rev from game.accounts where uid=p_uid;
   if rev>9007199254740991 then raise exception 'Revision outside wire range' using errcode='22023'; end if;
   if p_expected is not null and p_expected<>rev then
-    -- Local tutorial/manual feed: a catch-up may advance the revision before an
-    -- unadmitted, sealed feed is retried. With the UID lock and absent key we
-    -- can durably reject a strictly older request, never execute it at a new revision.
-    if p_endpoint in ('tutorial.feed','dragon.feed') and p_expected<rev then
+    -- A catch-up can overtake a sealed feed or harvest-all request. With
+    -- the UID lock and absent key we can durably reject strictly older
+    -- requests, never execute them at a new revision.
+    if p_endpoint in ('tutorial.feed','dragon.feed','building.collect_all') and p_expected<rev then
       insert into game.request_registry(uid,request_id,endpoint,payload_hash,config_version,state,sync_xid,sync_revision_before)
         values(p_uid,p_request,p_endpoint,p_hash,p_config::text,'pending',pg_current_xact_id(),rev);
       return jsonb_build_object('status','receipt','receipt',game.finish_sync(p_uid,p_session,p_epoch,p_request,'rejected',null,'VERSION_MISMATCH','{}'));
@@ -389,7 +389,7 @@ begin
   elsif p_status='rejected' then
     if p_result is not null or p_error_code is null or p_error_code='' or
        (p_error_code in ('BUSY','BATTLE_BUSY','SESSION_REPLACED','REQUEST_CONFLICT')
-        or (p_error_code='VERSION_MISMATCH' and r.endpoint not in ('tutorial.feed','dragon.feed')))
+        or (p_error_code='VERSION_MISMATCH' and r.endpoint not in ('tutorial.feed','dragon.feed','building.collect_all')))
        or jsonb_typeof(p_error_params) is distinct from 'object' or rev<>r.sync_revision_before
        or exists (select 1 from game.ledger_entries where uid=p_uid and request_id=p_request)
        or exists (select 1 from game.reward_claims where uid=p_uid and request_id=p_request)

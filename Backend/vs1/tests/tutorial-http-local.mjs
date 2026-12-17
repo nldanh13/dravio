@@ -11,12 +11,13 @@ import { exerciseManualCare } from './manual-care-http-fixture.mjs';
 const db=await disposableDatabase();
 const {credentials,signup,identity,opening}=await provisionLocalTutorial(db);
 const uid=literal(identity.uid);
-let rejectFarmResponse=false,rejectBuildResponse=false,rejectCareResponse=false;
+let rejectFarmResponse=false,rejectBuildResponse=false,rejectCareResponse=false,rejectBulkResponse=false;
 const server=await startLocalHttp({auth:db.auth,transact:(statement,validate)=>db.transact(statement,raw=>{
  const result=validate(raw);
  if(rejectFarmResponse&&statement.includes('tutorial.build_farm')){rejectFarmResponse=false;throw Error('Synthetic validation failure');}
  if(rejectBuildResponse&&statement.includes('building.create')){rejectBuildResponse=false;throw Error('Synthetic build validation failure');}
  if(rejectCareResponse&&statement.includes('run_local_manual_feed')){rejectCareResponse=false;throw Error('Synthetic care validation failure');}
+ if(rejectBulkResponse&&statement.includes('run_local_collect_all')){rejectBulkResponse=false;throw Error('Synthetic bulk validation failure');}
  return result;
 })});
 let token=signup.access_token,epoch=1,state,steps=0;
@@ -72,6 +73,10 @@ try{
  assert.equal(await db.sql("select count(*) from game.request_registry where uid="+uid+" and request_id="+literal(farmReq.request_id)),'0');
  const farm=await step('tutorial.build_farm',{},farmReq);
  assert.equal(state.buildings.find(b=>b.building_id===farm.result.building_id).buffer_amount,200);
+ const beforeTutorial=envelope({});
+ const denied=await wire('building.collect_all',beforeTutorial);
+ assert.equal(denied.error_code,'FEATURE_LOCKED');
+ assert.equal(denied.revision,state.revision);
  await step('building.collect',{building_id:farm.result.building_id});
  assert.equal(state.wallet.find(w=>w.resource_id==='food').amount,opening.food+200);
  const feed=await step('tutorial.feed',{dragon_id:born.result.dragon_id});
@@ -145,6 +150,69 @@ try{
  assert.equal(made.level,1);assert.ok(made.buffer_amount>0);
  const produced=await wire('building.collect',envelope({building_id:made.building_id}));
  assert.ok(produced.result.entries[0].collected>=made.buffer_amount);
+ const verified=await verifyLocalAccessToken(db.auth,token);
+ async function crashBeforeCommit(endpoint,request){
+   const plan=localCommandSql(verified,endpoint,Buffer.from(JSON.stringify(request)));
+   const probe="begin;do $probe$ begin if ("+plan.statement+")->>'status' is distinct from 'committed' then raise exception 'Expected a grant before crash';end if;end $probe$;select pg_terminate_backend(pg_backend_pid());commit";
+   await assert.rejects(db.sql(probe),/terminating connection due to administrator command/);
+   assert.equal(await db.sql("select count(*) from game.request_registry where uid="+uid+" and request_id="+literal(request.request_id)),'0');
+ }
+
+ // Harvest all three producers under one UID lock. Shifting the production
+ // clocks in this disposable fixture avoids relying on machine speed.
+ const bulkEndpoint='building.collect_all';
+ await db.sql("update game.local_producers set origin_at=origin_at-interval '3 minutes' where uid="+uid+
+   ";update game.local_tutorial_farms set created_at=created_at-interval '3 minutes' where uid="+uid);
+ await refresh();
+ assert.deepEqual(await wire(bulkEndpoint,{...beforeTutorial,session_epoch:epoch}),denied,'old denial survives takeover');
+ const stocks=state.buildings.filter(b=>b.buffer_amount>0);
+ assert.equal(stocks.length,3);
+ const bulkBefore=state;
+ const first=envelope({}),second=envelope({});
+ const missingRevision={...first};delete missingRevision.expected_revision;
+ await wire(bulkEndpoint,missingRevision,{status:400});
+ await wire(bulkEndpoint,{...first,payload:{amount:100}},{status:400});
+ const assetState=()=>db.sql("select jsonb_build_object('revision',(select revision from game.accounts where uid="+uid+"),"+
+  "'wallet',(select jsonb_object_agg(resource,amount) from game.balances where uid="+uid+"),"+
+  "'producers',(select jsonb_agg(to_jsonb(p) order by p.building_id) from game.local_producers p where uid="+uid+"),"+
+  "'farm',(select to_jsonb(f) from game.local_tutorial_farms f where uid="+uid+"),"+
+  "'ledger',(select count(*) from game.ledger_entries where uid="+uid+"))");
+ const untouched=await assetState();
+ await crashBeforeCommit(bulkEndpoint,first);
+ assert.equal(await assetState(),untouched);
+ rejectBulkResponse=true;
+ await wire(bulkEndpoint,first,{status:500});
+ assert.equal(await assetState(),untouched,'precommit failure restores every buffer and watermark');
+ assert.equal(await db.sql("select count(*) from game.request_registry where uid="+uid+" and request_id="+literal(first.request_id)),'0');
+ const raced=await Promise.all([first,first,second,second].map(req=>wire(bulkEndpoint,req)));
+ assert.deepEqual(raced[0],raced[1]);assert.deepEqual(raced[2],raced[3]);
+ const winners=[raced[0],raced[2]];
+ assert.deepEqual(winners.map(r=>r.status).sort(),['committed','rejected']);
+ const committed=winners.find(r=>r.status==='committed');
+ const rejected=winners.find(r=>r.status==='rejected');
+ assert.equal(rejected.error_code,'VERSION_MISMATCH');
+ assert.equal(committed.revision,bulkBefore.revision+1);assert.equal(rejected.revision,committed.revision);
+ const {entries,wallet_delta}=committed.result;
+ assert.deepEqual(entries.map(e=>e.building_id),stocks.map(b=>b.building_id).sort());
+ assert.equal(committed.ledger_ids.length,entries.length);
+ const credits=new Map();
+ for(const entry of entries){
+   const source=stocks.find(b=>b.building_id===entry.building_id);
+   assert.equal(source.buffer_resource,entry.resource_id);assert.ok(entry.collected>=source.buffer_amount);
+   credits.set(entry.resource_id,(credits.get(entry.resource_id)??0)+entry.collected);
+ }
+ assert.deepEqual(wallet_delta,[...credits.keys()].sort().map(resource_id=>({resource_id,amount:credits.get(resource_id)})));
+ await refresh();
+ for(const row of state.wallet)assert.equal(row.amount,
+   bulkBefore.wallet.find(w=>w.resource_id===row.resource_id).amount+(credits.get(row.resource_id)??0));
+ const settled=await assetState();
+ assert.deepEqual(await wire(bulkEndpoint,first),raced[0]);
+ assert.deepEqual(await wire(bulkEndpoint,second),raced[2]);
+ await wire(bulkEndpoint,{...first,expected_revision:state.revision},{status:409});
+ await wire(bulkEndpoint,{...first,session_epoch:epoch-1},{status:409});
+ assert.equal(await assetState(),settled,'retries, conflicts and stale sessions have no side effects');
+ console.log(JSON.stringify({bulk_harvest:{sources:entries.length,ledger_lines:committed.ledger_ids.length,
+   exact_replay:true,stale_revision_rejected:true,crash_rollback:true,validator_rollback:true}}));
  // Leave an in-flight paid job for the logical restore check.
  assert.equal((await wire('building.create',build('BLD_008',-15,8))).status,'committed');
  // Private inventory provisioning, never an HTTP grant. Exercise the same
@@ -160,13 +228,6 @@ try{
  const quote=(await preview('craft.preview',recipe)).result;
  assert.equal(quote.eligible,true);
  const craft=cmd({...recipe,preview_id:quote.preview_id});
- const verified=await verifyLocalAccessToken(db.auth,token);
- async function crashBeforeCommit(endpoint,request){
-   const plan=localCommandSql(verified,endpoint,Buffer.from(JSON.stringify(request)));
-   const probe="begin;do $probe$ begin if ("+plan.statement+")->>'status' is distinct from 'committed' then raise exception 'Expected a grant before crash';end if;end $probe$;select pg_terminate_backend(pg_backend_pid());commit";
-   await assert.rejects(db.sql(probe),/terminating connection due to administrator command/);
-   assert.equal(await db.sql("select count(*) from game.request_registry where uid="+uid+" and request_id="+literal(request.request_id)),'0');
- }
  await crashBeforeCommit('craft.commit',craft);
  assert.equal(await db.sql("select count(*) from game.local_gear where uid="+uid),'0');
  const crafts=await Promise.all([craft,craft,cmd(craft.payload)].map(e=>wire('craft.commit',e)));

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Dravio.Core.Network;
 
 namespace Dravio.LocalEditorBridge
@@ -34,6 +35,16 @@ namespace Dravio.LocalEditorBridge
                 !frame.Pending && !frame.StorageBlocked && !frame.TakeoverRequired && !frame.CanRecoverTakeover;
             var visibleReward = ready && reward != null && rewardOwner?.Matches(frame.Snapshot) == true ? reward : null;
             var visibleAction = ready && action?.Matches(frame.Snapshot) == true ? action : null;
+            // A producer can finish construction during settlement. Release the
+            // bulk event only after all its sources exist in the verified read.
+            if (visibleReward?.Endpoint == "building.collect_all" &&
+                (!frame.SupportsCollectAll || visibleAction?.RequestId != visibleReward.RequestId ||
+                 !visibleReward.Entries.All(e => frame.Snapshot.Buildings.Any(b =>
+                     b.Id == e.BuildingId && b.BufferResource == e.Id))))
+            {
+                if (visibleAction?.RequestId == visibleReward.RequestId) visibleAction = null;
+                visibleReward = null;
+            }
             frame.Rewards = visibleReward;
             frame.ActionReceipt = visibleAction;
             string raw = EditorSnapshotMapper.Serialize(frame);

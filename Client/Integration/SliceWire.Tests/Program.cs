@@ -50,6 +50,24 @@ Reject(()=>localP1Codec.ValidatePayload("dragon.feed_all",Bytes(new{})));
 Reject(()=>localP1Codec.Request("gear.equip",equipRequest));
 Reject(()=>localP1Codec.ValidatePayload("building.cancel_job",Bytes(new{job_id="job",preview_id="preview"})));
 Console.WriteLine("PASS opt-in local post-tutorial shapes and closed unsupported actions");
+const string harvestAll="building.collect_all";
+var bulkCodec=new SliceCodec(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"schema.json")),
+    allowLocalP1:true,allowCollectAll:true);
+byte[] BulkResponse(object[] entries,object[] deltas,string[] ledgers)=>Bytes(new{
+    request_id="00000000-0000-4000-8000-000000000002",server_time="2026-12-08T00:00:01.000Z",
+    revision=1,status="committed",result=new{entries,wallet_delta=deltas},ledger_ids=ledgers});
+var noHarvest=BulkResponse(Array.Empty<object>(),Array.Empty<object>(),Array.Empty<string>());
+Reject(()=>localP1Codec.Response(harvestAll,noHarvest));
+_=bulkCodec.Response(harvestAll,noHarvest);
+var farmYield=new{building_id="farm",resource_id="food",collected=5};
+var millYield=new{building_id="mill",resource_id="wood",collected=8};
+var pairIds=new[]{"ledger-a","ledger-b"};
+_=bulkCodec.Response(harvestAll,BulkResponse(new object[]{farmYield,millYield},
+    new object[]{new{resource_id="wood",amount=8},new{resource_id="food",amount=5}},pairIds));
+Reject(()=>bulkCodec.Response(harvestAll,BulkResponse(
+    new object[]{farmYield,new{building_id="farm2",resource_id="food",collected=SessionBarrier.MaxWireInteger}},
+    new object[]{new{resource_id="food",amount=SessionBarrier.MaxWireInteger}},pairIds)));
+Console.WriteLine("PASS bulk harvest capability, empty results, multiple resources and total overflow");
 // Handshake cannot silently take over or invent a retry identity.
 var handshakeLogin=new LocalPasswordAuth.VerifiedLogin("a","local.test.token");
 const string handshakeTime="2026-12-08T00:00:01.000Z";

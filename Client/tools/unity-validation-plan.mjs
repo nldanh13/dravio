@@ -126,6 +126,9 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
         'Dravio.Tests.IslandDragonMotionTests.Playful_dragon_takes_a_break_to_hop_inside_its_own_wander_radius',
         'Dravio.Tests.IslandDragonMotionTests.Rest_hunger_and_play_cannot_start_or_replay_a_feed',
         ...[
+          'Canvas_harvest_cards_sort_fullness_and_open_the_selected_producer',
+          'Canvas_collect_all_submits_once_and_presents_verified_grants',
+          'Canvas_collect_all_rejects_stale_and_withdrawn_capabilities',
           'Canvas_map_harvest_flies_once_on_commit_and_keeps_reduced_motion_receipts',
           'Upgrade_marker_shares_the_producer_without_covering_collect_and_loses_the_bar_on_rebind',
           'Canvas_shared_hud_routes_verified_panels_without_demo_state',

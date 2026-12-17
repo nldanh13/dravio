@@ -43,6 +43,17 @@ const legacyFeedFunctions={...careFunctions,
  run_local_manual_feed:source('014_manual_care').includes('\r\n')
   ?'83e61706fd30a97f6716ab38f79c3a0f6c2da2978d6ae1770778316126fd1e63'
   :'04c2b682ca54c0d2a85c33a698714fd37c24c4c535a504374aa41bfdc3d79237'};
+// Original 014 islands used the same paired coordinator before the local
+// collect-all route added a sealed stale-rejection rule. Keep their existing
+// doctor operations available without rewriting either function in place.
+const beforeCollectAll=source('014_manual_care').includes('\r\n') ? {
+ admit_sync:'21c9d901b6f5881222d5dac4501608127e4e5b8856bfc0032970a3493c2ceb08',
+ finish_sync:'1313df03030f632cdfeac703fa7af44ba5fa69b6129c270e2877b055c8b5cf09'
+} : {
+ admit_sync:'e757f411f7e0910e8be89e4c6d5fddea9734aace1c7a383ba37245ff48837f28',
+ finish_sync:'e36900cb1bc77a68674966cc1ab34a2118aad9ab4412e456e3910da749e9c599'
+};
+const matchesCare=(rows,expected)=>functionsMatch(rows,expected)||functionsMatch(rows,{...expected,...beforeCollectAll});
 const questHash=declarations(source('014_quest_progress')).p1_quests;
 export function expectedInspection(){
  return {legacy:{rules:founderRules(),functions:{...legacyFunctions}},
@@ -121,10 +132,10 @@ export function inspectFixture(meta,state,care){
  const current=isDeepStrictEqual(state.rules,catchupRules())&&
   isDeepStrictEqual(meta.stage_columns,{juvenile_at:true,adult_at:true})&&meta.stage_constraint===true&&
   functionsMatch(meta.functions,founderFunctions)&&isDeepStrictEqual(meta.care_tables,{})&&isDeepStrictEqual(meta.care_triggers,{});
- const orderedBuilds=functionsMatch(meta.functions,careFunctions);
+ const orderedBuilds=matchesCare(meta.functions,careFunctions);
  const currentCare=isDeepStrictEqual(state.rules,catchupRules())&&
   isDeepStrictEqual(meta.stage_columns,{juvenile_at:true,adult_at:true})&&meta.stage_constraint===true&&
-  (orderedBuilds||functionsMatch(meta.functions,legacyFeedFunctions))&&careTables.every(name=>meta.care_tables?.[name]===true)&&
+  (orderedBuilds||matchesCare(meta.functions,legacyFeedFunctions))&&careTables.every(name=>meta.care_tables?.[name]===true)&&
   isDeepStrictEqual(meta.care_triggers,careTriggerState)&&isDeepStrictEqual(care?.rules,manualCareRules())&&count(care?.feeds);
  if(currentCare){
   out.schema='current_014';out.migration='already_applied';out.manual_care_migration='already_applied';out.manual_feeds=care.feeds;
@@ -211,9 +222,9 @@ do $$ begin
   or (select rules from game.local_founder_rules where singleton) is distinct from ${quote(JSON.stringify(catchupRules()))}::jsonb
   or (select rules from game.local_care_rules where singleton) is distinct from ${quote(JSON.stringify(manualCareRules()))}::jsonb
   or (select count(*) from pg_proc p where p.pronamespace='game'::regnamespace and p.proname in (${functions}))<>${Object.keys(expected).length}
-  or (select jsonb_object_agg(p.proname,encode(sha256(convert_to(p.prosrc,'UTF8')),'hex')) from pg_proc p
+  or coalesce((select jsonb_object_agg(p.proname,encode(sha256(convert_to(p.prosrc,'UTF8')),'hex')) from pg_proc p
       where p.pronamespace='game'::regnamespace and p.proname in (${functions}) and not p.prosecdef)
-      is distinct from ${quote(JSON.stringify(expected))}::jsonb then
+     ,'{}'::jsonb) not in (${quote(JSON.stringify(expected))}::jsonb,${quote(JSON.stringify({...expected,...beforeCollectAll}))}::jsonb) then
   raise exception 'Unexpected or busy disposable 014 source';
  end if;
 end $$;

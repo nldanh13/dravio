@@ -73,11 +73,17 @@ async function main(){
    };
    server=await startLocalHttp(db,routes.battlePlan,routes.replayPlan,aged);
   }else server=await startLocalHttp(db);
-  if(mode[0]==='--smoke'){await smoke(server,db,account);return;}
+  // Only advertise the typed route on stacks with its atomic settlement.
+  const bulk=await db.sql("select to_regprocedure('game.run_local_collect_all(uuid,uuid,bigint,uuid,text,text,bigint,bigint,jsonb)') is not null");
+  if(mode[0]==='--smoke'){
+   assert.equal(bulk,'t','Fresh VS1 must include atomic harvest');
+   await smoke(server,db,account);return;
+  }
   const path=join(root,'editor-connection.json');
   writeFileSync(path,JSON.stringify({scope:'disposable_editor_only',api_base:server.base,auth_base:db.auth.base,
    auth_public_key:db.auth.apiKey,email:account.credentials.email,password:account.credentials.password,
-   approved_name:account.approvedName,protocol_version:1,config_version:1,...(mode[0]==='--pve'?{pve_engine:'ENGINE_V1'}:{})},null,2)+'\n',{flag:'wx',mode:0o600});
+   approved_name:account.approvedName,protocol_version:1,config_version:1,...(bulk==='t'?{collect_all:true}:{}),
+   ...(mode[0]==='--pve'?{pve_engine:'ENGINE_V1'}:{})},null,2)+'\n',{flag:'wx',mode:0o600});
   descriptor=path;
   console.log('VS1 local Editor HTTP ready: '+server.base);
   console.log('Read connection descriptor locally: '+descriptor);

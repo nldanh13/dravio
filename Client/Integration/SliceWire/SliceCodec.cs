@@ -28,15 +28,18 @@ public sealed class SliceCodec
     // Disposable Editor PvE (ENGINE_V1 loopback). Shares the P1 gate; the
     // default codec still rejects battle.resolve everywhere.
     public bool LocalBattleEnabled {get;}
-    static bool LocalP1Endpoint(string endpoint)=>SessionBarrier.IsLocalP1Endpoint(endpoint);
+    public bool CollectAllEnabled {get;}
+    bool LocalP1Endpoint(string endpoint)=>SessionBarrier.IsLocalP1Endpoint(endpoint)&&
+        (endpoint!="building.collect_all"||CollectAllEnabled);
     bool LocalBattleEndpoint(string endpoint)=>LocalBattleEnabled&&endpoint=="battle.resolve";
     internal bool MutationEnabled(string endpoint)=>SessionBarrier.IsTutorialEndpoint(endpoint)||(LocalP1Enabled&&LocalP1Endpoint(endpoint))||LocalBattleEndpoint(endpoint);
     internal static readonly string[] InventoryFixtureEndpoints={"skill.learn","skill.upgrade","skill.equip",
         "gear.equip","gear.unequip","gear.enhance_preview","gear.enhance","craft.preview","craft.commit","mail.claim"};
-    public SliceCodec(byte[] generatedSchema,bool allowLocalP1=false,bool allowLocalBattle=false)
+    public SliceCodec(byte[] generatedSchema,bool allowLocalP1=false,bool allowLocalBattle=false,bool allowCollectAll=false)
     {
         if(allowLocalBattle&&!allowLocalP1)throw new ArgumentException("Local battle is an Editor P1 capability");
-        LocalP1Enabled=allowLocalP1;LocalBattleEnabled=allowLocalBattle;
+        if(allowCollectAll&&!allowLocalP1)throw new ArgumentException("Bulk harvest is an Editor P1 capability");
+        LocalP1Enabled=allowLocalP1;LocalBattleEnabled=allowLocalBattle;CollectAllEnabled=allowCollectAll;
         var schema = Raw(generatedSchema);
         if (schema.GetProperty("id").GetString() != "VERTICAL_SLICE_WIRE_V1" ||
             schema.GetProperty("status").GetString() != "integration_contract_for_local_review" ||
@@ -238,7 +241,42 @@ public sealed class SliceCodec
         return value;
     }
     public JsonElement Request(string endpoint,byte[] raw)=>Decode(endpoint,"request",raw);
-    public JsonElement Response(string endpoint,byte[] raw)=>Decode(endpoint,"response",raw);
+    public JsonElement Response(string endpoint,byte[] raw)
+    {
+        var receipt=Decode(endpoint,"response",raw);
+        if(endpoint=="building.collect_all"&&receipt.GetProperty("status").GetString()=="committed")
+            ValidateHarvest(receipt);
+        return receipt;
+    }
+
+    // These sums check the event internally. Only the next read can publish balances.
+    static void ValidateHarvest(JsonElement receipt)
+    {
+        var result=receipt.GetProperty("result");
+        var seen=new HashSet<string>(StringComparer.Ordinal);
+        var totals=new Dictionary<string,long>(StringComparer.Ordinal);
+        foreach(var row in result.GetProperty("entries").EnumerateArray())
+        {
+            string id=row.GetProperty("building_id").GetString()!;
+            string resource=row.GetProperty("resource_id").GetString()!;
+            long amount=row.GetProperty("collected").GetInt64();
+            totals.TryGetValue(resource,out long current);
+            if(string.IsNullOrWhiteSpace(id)||!seen.Add(id)||amount<=0||
+                amount>SessionBarrier.MaxWireInteger-current)throw Invalid();
+            totals[resource]=current+amount;
+        }
+        var ledgers=receipt.GetProperty("ledger_ids");
+        if(ledgers.GetArrayLength()!=seen.Count||ledgers.EnumerateArray().Any(id=>string.IsNullOrWhiteSpace(id.GetString())))
+            throw Invalid();
+        foreach(var delta in result.GetProperty("wallet_delta").EnumerateArray())
+        {
+            string resource=delta.GetProperty("resource_id").GetString()!;
+            if(!totals.TryGetValue(resource,out long amount)||amount!=delta.GetProperty("amount").GetInt64())throw Invalid();
+            totals.Remove(resource);
+        }
+        if(totals.Count!=0)throw Invalid();
+    }
+
     internal void ValidateResult(PendingCommand command,JsonElement receipt)
     {
         if(command.Endpoint!="dragon.feed"||receipt.GetProperty("status").GetString()!="committed")return;

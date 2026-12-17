@@ -42,6 +42,7 @@ The client performs local Auth password login and verifies UID before game boots
 | Surface | Implemented local behavior | Remaining boundary |
 |---|---|---|
 | `building.create`, `building.upgrade` | Pinned costs/levels, rotated footprints, occupancy, HQ and instance limits, available builders, paid jobs and completion | EXP_001 fixture only; queue insertion and cancel-preview admission are not implemented |
+| `building.collect_all` | Fresh disposable VS1 only, after all 11 steps. One transaction settles due jobs and all producers at one timestamp and publishes one revision. | Requires `expected_revision` and an empty payload. Exact retries preserve the receipt. No new rates or bonuses. |
 | `building.collect` | Starter farm and completed producers; atomic buffer-to-wallet transfer, exact retry and absolute delta | No arbitrary client reward amount, no land/obstacle expansion |
 | `dragon.feed` | Selected owned DRG_001, positive selected food quantity, available food debit, hunger/XP/level and absolute read in one transaction; exact retry | Proven active idle history only; no auto-feed, work, preserved or other XP producer |
 | Skills | Learn, upgrade and equip from pinned scroll/book/slot rules | Templates save/apply remain outside the approved action list |
@@ -123,3 +124,11 @@ For an existing `current_014` fixture showing `quest_progress: earned_only`, kee
 Keep the original serve process open. Stop Play and disconnect the Editor diagnostics window. Inspect first with the command above. For one expired current_014 account at TUT 11/11, append `--renew-expired` to that same command. The operator must opt in each time. The transaction checks active account, pending requests, config and founder history under lock. Only fixture_region_until changes, for up to two hours from database time and never beyond the founder proof window. An active enrollment cannot be extended. No auth token, session, pending command or reward is renewed. Inspect again after any interrupted call.
 
 Reconnect using the same descriptor. If authentication expired, sign in again and explicitly confirm any session transfer. Read a fresh checkpoint before retrying any protected pending request with its original ID. A generic client error alone does not establish expiry.
+
+## Island-wide harvest on a fresh local stack
+
+The runner installs `014_collect_all.sql` after the manual-care and quest projections. The foreground Editor descriptor advertises `collect_all: true` only when the procedure exists. Keep older sessions running if their progress matters. Their descriptor supports single-site collection and does not acquire the new route by changing the JSON. Stopping a disposable runner destroys that island.
+
+The local command follows `UI_island_harvest_all` and the closed vertical-slice request and response schemas. It uses the existing UID lock and request registry. Replaying a recorded request returns its stored receipt. A fresh request at an older revision receives a terminal `VERSION_MISMATCH`. The server settles active production clocks and due upgrades before emptying whole units. It retains fractional progress and never pays both representations of the starter farm. Each positive source has one ledger line. The result lists sites in stable ID order and groups wallet deltas by resource. A valid empty collection has empty arrays and no wallet effect. Daily action counts use distinct request IDs. Quantity milestones use the amounts actually credited.
+
+The pgTAP suite covers task eligibility, repeated resources, upgrade boundaries, rollback and empty results. `bash Backend/vs1/run-local.sh --race` also exercises concurrent HTTP requests, ambiguous results and rollback before commit. These checks are limited to disposable local integration.
