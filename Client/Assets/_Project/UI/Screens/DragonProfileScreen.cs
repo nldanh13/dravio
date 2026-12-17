@@ -386,13 +386,13 @@ namespace Dravio.UI.Screens
             var row = Ui.Node("ChildrenPager", list);
             Ui.Row(row, Tokens.Space2);
             var prev = Ui.Button(row, ButtonKind.Icon, "‹", "dprof.gen.children.prev");
-            prev.SetEnabled(_childrenPage > 0);
+            prev.SetEnabled(_childrenPage > 0, Loc.Get("ui.gene.first_page"));
             prev.Clicked += () => ChangePage(-1);
             var label = Ui.Text(row, "Page", (_childrenPage + 1) + " / " + pages, Tokens.TypeBody,
                 Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
             Ui.Size(label, null, Tokens.TouchMin, 1);
             var next = Ui.Button(row, ButtonKind.Icon, "›", "dprof.gen.children.next");
-            next.SetEnabled(_childrenPage + 1 < pages);
+            next.SetEnabled(_childrenPage + 1 < pages, Loc.Get("ui.gene.last_page"));
             next.Clicked += () => ChangePage(1);
 
             void ChangePage(int step)

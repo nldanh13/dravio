@@ -811,6 +811,8 @@ namespace Dravio.Core.Text
             add("ui.breed.known_genes", "{n} gen ngoại hình", "{n} appearance genes");
             add("ui.gene.matches", "Giống nhau ở {traits}", "Shared traits · {traits}");
             add("ui.gene.children", "Rồng con ({n})", "Offspring ({n})");
+            add("ui.gene.first_page", "Đây là trang đầu của danh sách rồng con.", "This is the first page of offspring.");
+            add("ui.gene.last_page", "Đây là trang cuối của danh sách rồng con.", "This is the last page of offspring.");
             add("ui.gene.pair", "Xem lại cặp bố mẹ", "View parents as a pair");
             add("ui.breed.storage", "Kho trứng {c}/{d}", "Eggs {c}/{d}");
             add("ui.breed.parent_a", "Bố", "Sire");
