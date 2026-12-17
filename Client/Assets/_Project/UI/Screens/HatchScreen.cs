@@ -79,16 +79,23 @@ namespace Dravio.UI.Screens
             crt.offsetMin = new Vector2(Tokens.Space2, 0);
             crt.offsetMax = Vector2.zero;
             UxId.Tag(card.gameObject, "hatch.preview");
-            var cardArea = Ui.Node("List", crt);
-            Ui.Stretch(cardArea, 12, 12, 12, 12);
+            // Nút đứng yên dưới khung, chỉ phần thông tin cuộn khi quá dài.
+            var column = Ui.Stretch(Ui.Node("Body", crt), 12, 12, 12, 12);
+            Ui.Column(column, Tokens.Space2);
+            var cardArea = Ui.Node("List", column);
+            Ui.Le(cardArea).flexibleHeight = 1;
             var cardContent = Ui.ScrollV(cardArea, Tokens.Space2, out _);
             _card = Ui.Node("Values", cardContent);
             Ui.Column(_card, Tokens.Space2);
-            _start = Ui.Button(cardContent, ButtonKind.Primary, "", "hatch.start");
-            Ui.Size(_start, null, Tokens.TouchPrimary);
+            var actions = Ui.Node("Actions", column);
+            if (BottomCard.Beside) Ui.Row(actions, Tokens.Space2);
+            else Ui.Column(actions, Tokens.Space2);
+            _start = Ui.Button(actions, ButtonKind.Primary, "", "hatch.start");
+            Ui.Size(_start, BottomCard.Beside ? 96 : (float?)null, Tokens.TouchPrimary, 1);
             _start.Clicked += () => ActionBinder.Run(Ctx, _vm?.Start);
-            var breed = Ui.Button(cardContent, ButtonKind.Secondary, Loc.Get("ui.dprof.breed"), "hatch.breed");
-            Ui.Size(breed, null, Tokens.TouchMin);
+            var breed = Ui.Button(actions, ButtonKind.Secondary, Loc.Get("ui.dprof.breed"), "hatch.breed");
+            if (BottomCard.Beside) Ui.FitWidth(breed, 88);
+            else Ui.Size(breed, null, Tokens.TouchMin);
             breed.Clicked += () => Ctx.Root.Open("breed");
         }
 

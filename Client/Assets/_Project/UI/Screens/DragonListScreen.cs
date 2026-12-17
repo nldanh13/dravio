@@ -23,6 +23,7 @@ namespace Dravio.UI.Screens
         ScreenChrome _chrome;
         RectTransform _gridArea;
         RectTransform _grid;
+        GridLayoutGroup _cells;
         RectTransform _pager;
         UiButton _prevPage, _nextPage;
         Text _pageText;
@@ -59,6 +60,9 @@ namespace Dravio.UI.Screens
             UxId.Tag(_chrome.Title.gameObject, "dlist.count");
             _searchToggle = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, Loc.Get("ui.bag.search"), "dlist.search");
             Ui.FitWidth(_searchToggle, 72);
+            // "Cho ăn tất cả" nằm cạnh "Tìm" trên thanh tiêu đề: không chiếm một hàng riêng dưới lưới.
+            _feedAll = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, "", "dlist.feed_all");
+            _feedAll.Clicked += () => ActionBinder.Run(Ctx, _vm?.FeedAll);
 
             if (Link.Arg("tab") != null) _filter = Link.Arg("tab");
             // Tab S30 §9: Tất cả · Hoạt động · Bảo tồn, kèm số sở hữu và số hoạt động.
@@ -105,7 +109,7 @@ namespace Dravio.UI.Screens
             _searchToggle.Clicked += () => _search.Show(!_search.Open);
 
             var area = _gridArea = Ui.Node("Grid", _chrome.Body);
-            Ui.Stretch(area, top: Tokens.TabHeight + Tokens.Space2, bottom: Tokens.TouchPrimary + Tokens.Space2);
+            Ui.Stretch(area, top: Tokens.TabHeight + Tokens.Space2);
             var scroll = _scroll = area.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
@@ -118,9 +122,9 @@ namespace Dravio.UI.Screens
             _grid.anchorMax = new Vector2(1, 1);
             _grid.pivot = new Vector2(0.5f, 1);
             _grid.offsetMin = _grid.offsetMax = Vector2.zero;
-            var g = _grid.gameObject.AddComponent<GridLayoutGroup>();
+            var g = _cells = _grid.gameObject.AddComponent<GridLayoutGroup>();
             g.cellSize = DragonCard.CardSize;
-            g.spacing = new Vector2(Tokens.Space4, Tokens.Space4);
+            g.spacing = new Vector2(Tokens.Space3, Tokens.Space3);
             g.childAlignment = TextAnchor.UpperLeft;
             _grid.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             scroll.viewport = viewport;
@@ -137,9 +141,6 @@ namespace Dravio.UI.Screens
             var next = _nextPage = Ui.Button(_pager, ButtonKind.Icon, "›", "dlist.page.next");
             Ui.Place((RectTransform)next.transform, Ui.MiddleRight, Vector2.zero, new Vector2(48, 48));
             next.Clicked += () => ChangePage(1);
-
-            _feedAll = Ui.Button(_chrome.PrimaryHost, ButtonKind.Primary, "", "dlist.feed_all");
-            _feedAll.Clicked += () => ActionBinder.Run(Ctx, _vm?.FeedAll);
 
             _empty = Ui.Node("Empty", _chrome.Body);
             Ui.Stretch(_empty, top: Tokens.TabHeight + Tokens.Space2);
@@ -184,7 +185,12 @@ namespace Dravio.UI.Screens
             if (_search.Open) top += searchHeight + Tokens.Space2;
             // Search occupies its own row; neither its raycast target nor the
             // card/empty regions may cover the tabs' expanded lower edge.
-            Ui.Stretch(_gridArea, top: top, bottom: Tokens.TouchPrimary + Tokens.Space2);
+            Ui.Stretch(_gridArea, top: top, bottom: _pager.gameObject.activeSelf ? Tokens.TouchMin + Tokens.Space2 : 0);
+            // Chia đều bề ngang cho số cột vừa được, không để trống bên phải.
+            var min = DragonCard.CardSize;
+            int columns = Mathf.Max(1, Mathf.FloorToInt((width + _cells.spacing.x) / (min.x + _cells.spacing.x)));
+            var cell = new Vector2(Mathf.Max(min.x, (width - (columns - 1) * _cells.spacing.x) / columns), min.y);
+            if (_cells.cellSize != cell) _cells.cellSize = cell;
             Ui.Stretch(_empty, top: top);
         }
 
@@ -205,7 +211,7 @@ namespace Dravio.UI.Screens
             if (hasFeed)
             {
                 ActionBinder.Apply(_feedAll, _vm.FeedAll);
-                Ui.FitWidth(_feedAll, 176);
+                Ui.FitWidth(_feedAll, 120);
             }
 
             _empty.gameObject.SetActive(_vm.Cards.Count == 0);

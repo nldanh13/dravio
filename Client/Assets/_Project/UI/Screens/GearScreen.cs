@@ -72,17 +72,23 @@ namespace Dravio.UI.Screens
             srt.offsetMin = new Vector2(Tokens.Space1, 0);
             srt.offsetMax = Vector2.zero;
             UxId.Tag(side.gameObject, "gear.compare");
-            var sideArea = Ui.Node("List", srt);
-            Ui.Stretch(sideArea, 12, 12, 12, 12);
+            // Nút đứng yên dưới khung, chỉ phần thông tin cuộn khi quá dài.
+            var column = Ui.Stretch(Ui.Node("Body", srt), 12, 12, 12, 12);
+            Ui.Column(column, Tokens.Space2);
+            var sideArea = Ui.Node("List", column);
+            Ui.Le(sideArea).flexibleHeight = 1;
             var sideContent = Ui.ScrollV(sideArea, Tokens.Space2, out _);
             _compare = Ui.Node("Values", sideContent);
             Ui.Column(_compare, Tokens.Space2);
 
-            _enhance = Ui.Button(sideContent, ButtonKind.Secondary, "", "gear.enhance");
-            Ui.Size(_enhance, null, Tokens.TouchMin);
+            var actions = Ui.Node("Actions", column);
+            if (BottomCard.Beside) Ui.Row(actions, Tokens.Space2);
+            else Ui.Column(actions, Tokens.Space2);
+            _enhance = Ui.Button(actions, ButtonKind.Secondary, "", "gear.enhance");
+            Ui.Size(_enhance, BottomCard.Beside ? 88 : (float?)null, Tokens.TouchMin, 1);
             _enhance.Clicked += OpenEnhance;
-            _primary = Ui.Button(sideContent, ButtonKind.Primary, "", "gear.equip");
-            Ui.Size(_primary, null, Tokens.TouchPrimary);
+            _primary = Ui.Button(actions, ButtonKind.Primary, "", "gear.equip");
+            Ui.Size(_primary, BottomCard.Beside ? 88 : (float?)null, Tokens.TouchPrimary, 1);
             _primary.Clicked += OnPrimary;
         }
 

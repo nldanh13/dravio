@@ -13,11 +13,12 @@ namespace Dravio.UI.Screens
     /// <summary>
     /// Danh mục xây, mẫu K3 (S24 §1, H03 §6, UX08 B6): thanh trên "Xây" + "Thợ rảnh a/b", 5 tab ngang 56 (tab không có
     /// mục thì ẩn), một hàng thẻ cuộn ngang. Thẻ mở → chế độ đặt; thẻ khóa/đủ/có sẵn → toast lý do.
-    /// Thẻ rộng 240 dp, chiều cao theo nội dung; vùng danh mục cuộn để giữ cỡ chữ đã chọn.
+    /// Thẻ chia đều bề ngang để cả tab vừa một màn (136–240 dp), nhiều hơn mới cuộn ngang; chiều cao theo nội dung; vùng danh mục cuộn để giữ cỡ chữ đã chọn.
     /// </summary>
     public sealed class BuildCatalogScreen : ViewBase
     {
-        const float CardW = 240, CardH = 280;
+        const float MaxCardW = 240, MinCardW = 136, CardH = 272;
+        float CardW = MaxCardW;
 
         ScreenChrome _chrome;
         Text _builders;
@@ -58,7 +59,7 @@ namespace Dravio.UI.Screens
             _row.anchorMin = _row.anchorMax = new Vector2(0, 1);
             _row.pivot = new Vector2(0, 1);
             _row.offsetMin = _row.offsetMax = Vector2.zero;
-            var h = Ui.Row(_row, Tokens.Space4, TextAnchor.UpperLeft);
+            var h = Ui.Row(_row, Tokens.Space2, TextAnchor.UpperLeft);
             h.childControlHeight = true;
             h.childForceExpandHeight = true; // các thẻ cao bằng nhau dù số dòng giá khác nhau
             var fit = _row.gameObject.AddComponent<ContentSizeFitter>();
@@ -101,6 +102,7 @@ namespace Dravio.UI.Screens
                 };
             }
 
+            FitCards(vm.Cards.Count);
             Clear(_row);
             foreach (var c in vm.Cards) AddCard(c);
             LayoutTabs();
@@ -108,7 +110,19 @@ namespace Dravio.UI.Screens
 
         void LateUpdate()
         {
-            if (_chrome != null && _chrome.Body.rect.size != _layoutSize) LayoutTabs();
+            if (_chrome == null || _chrome.Body.rect.size == _layoutSize) return;
+            float before = CardW;
+            FitCards(_row.childCount);
+            if (!Mathf.Approximately(before, CardW)) { _signature = null; Refresh(); }
+            else LayoutTabs();
+        }
+
+        void FitCards(int count)
+        {
+            float width = _chrome.Body.rect.width > 0 ? _chrome.Body.rect.width : Tokens.CanvasDp.x - 2 * Tokens.HudMargin;
+            float min = MinCardW * DisplaySettings.TextScale;
+            count = Mathf.Max(1, count);
+            CardW = Mathf.Floor(Mathf.Clamp((width - (count - 1) * Tokens.Space2) / count, min, Mathf.Max(min, MaxCardW)));
         }
 
         void LayoutTabs()
@@ -141,7 +155,7 @@ namespace Dravio.UI.Screens
             UxId.Tag(card.gameObject, c.UxId);
 
             var img = BuildingArt.Create(card.rectTransform, c.TypeId, c.NameText.Substring(0, 1), dim);
-            Ui.Size(img, CardW - 24, 112);
+            Ui.Size(img, CardW - 24, 100);
             if (c.LockText != null || c.State == CatalogCardState.Owned)
             {
                 var tag = Ui.Image(card.rectTransform, "Lock", Tokens.BgRaised, 12);

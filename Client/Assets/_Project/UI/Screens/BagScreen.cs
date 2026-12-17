@@ -348,15 +348,18 @@ namespace Dravio.UI.Screens
 
         void BuildDetail(BagDetailVM d)
         {
-            var area = Ui.Node("Content", _detail);
-            Ui.Stretch(area, 14, 14, 12, 12);
+            // Nút dùng đứng yên dưới khung; nguồn kiếm và "Đi tới" chung một dòng.
+            var column = Ui.Stretch(Ui.Node("Body", _detail), 14, 14, 12, 12);
+            Ui.Column(column, Tokens.Space2);
+            var area = Ui.Node("Content", column);
+            Ui.Le(area).flexibleHeight = 1;
             var col = Ui.ScrollV(area, Tokens.Space1, out _);
             var name = Ui.Text(col, "Name", d.NameText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             Ui.Size(name, null, 28);
             var catText = Ui.Text(col, "Category", d.CategoryText + " · " + d.OwnedText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
             Ui.Size(catText, null, 18);
             var desc = Ui.Text(col, "Desc", d.DescText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
-            Ui.Size(desc, null, 44);
+            Ui.Size(desc, null, 22);
 
             if (d.Sources.Count > 0)
             {
@@ -368,14 +371,17 @@ namespace Dravio.UI.Screens
                 foreach (var s in d.Sources)
                 {
                     var row = Ui.Node("Source", list);
-                    Ui.Column(row, Tokens.Space1);
-                    Ui.Size(row, null, Tokens.TouchMin);
+                    if (BottomCard.Beside) Ui.Row(row, Tokens.Space2);
+                    else Ui.Column(row, Tokens.Space1);
+                    Ui.Size(row, null, s.Target != null ? Tokens.TouchMin : 24);
                     var t = Ui.Text(row, "Text", s.Text, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
-                    Ui.Size(t, null, 40);
+                    if (BottomCard.Beside) Ui.Size(t, 0, 20, 1);
+                    else Ui.Size(t, null, 20);
                     if (s.Target != null)
                     {
                         var go = Ui.Button(row, ButtonKind.Flat, Loc.Get("ui.quest.go"), "bag.sources.go");
-                        Ui.Size(go, null, Tokens.TouchMin);
+                        if (BottomCard.Beside) Ui.FitWidth(go, 88);
+                        else Ui.Size(go, null, Tokens.TouchMin);
                         string target = s.Target;
                         go.Clicked += () => Ctx.Root.Open(target);
                     }
@@ -387,7 +393,7 @@ namespace Dravio.UI.Screens
                 }
             }
 
-            var action = Ui.Button(col, ButtonKind.Primary, d.Action.LabelText, "bag.action");
+            var action = Ui.Button(column, ButtonKind.Primary, d.Action.LabelText, "bag.action");
             ActionBinder.Apply(action, d.Action);
             Ui.Size(action, null, Tokens.TouchPrimary);
             action.Clicked += () =>
@@ -428,8 +434,8 @@ namespace Dravio.UI.Screens
                 Ui.Size(plus, 48, 48);
                 plus.SetEnabled(qty < current.MaxQty, Loc.Get("ui.reason.quantity_max"));
                 plus.Clicked += () => { qty++; Rebuild(body, ctx); };
-                var max = Ui.Button(body, ButtonKind.Flat, Loc.Get("ui.bag.max"), "bag.use.max");
-                Ui.Size(max, null, Tokens.TouchMin);
+                var max = Ui.Button(row, ButtonKind.Flat, Loc.Get("ui.bag.max"), "bag.use.max");
+                Ui.FitWidth(max, 72);
                 max.Clicked += () => { qty = current.MaxQty; Rebuild(body, ctx); };
 
                 foreach (var (jobId, text, selected) in current.Targets)

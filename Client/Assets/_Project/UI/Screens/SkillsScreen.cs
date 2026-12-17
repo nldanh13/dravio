@@ -71,17 +71,23 @@ namespace Dravio.UI.Screens
             srt.offsetMin = new Vector2(Tokens.Space2, 0);
             srt.offsetMax = Vector2.zero;
             UxId.Tag(side.gameObject, "skills.detail");
-            var sideArea = Ui.Node("List", srt);
-            Ui.Stretch(sideArea, 12, 12, 12, 12);
+            // Nút đứng yên dưới khung, chỉ phần thông tin cuộn khi quá dài.
+            var column = Ui.Stretch(Ui.Node("Body", srt), 12, 12, 12, 12);
+            Ui.Column(column, Tokens.Space2);
+            var sideArea = Ui.Node("List", column);
+            Ui.Le(sideArea).flexibleHeight = 1;
             var sideContent = Ui.ScrollV(sideArea, Tokens.Space2, out _);
             _detail = Ui.Node("Values", sideContent);
             Ui.Column(_detail, Tokens.Space1);
 
-            _equip = Ui.Button(sideContent, ButtonKind.Secondary, "", "skills.equip");
-            Ui.Size(_equip, null, Tokens.TouchMin);
+            var actions = Ui.Node("Actions", column);
+            if (BottomCard.Beside) Ui.Row(actions, Tokens.Space2);
+            else Ui.Column(actions, Tokens.Space2);
+            _equip = Ui.Button(actions, ButtonKind.Secondary, "", "skills.equip");
+            Ui.Size(_equip, BottomCard.Beside ? 88 : (float?)null, Tokens.TouchMin, 1);
             _equip.Clicked += () => ReviewSlots(_vm, _epoch, _vm?.Equip);
-            _move = Ui.Button(sideContent, ButtonKind.Secondary, Loc.Get("ui.skills.change_slot"), "skills.change_slot");
-            Ui.Size(_move, null, Tokens.TouchMin);
+            _move = Ui.Button(actions, ButtonKind.Secondary, Loc.Get("ui.skills.change_slot"), "skills.change_slot");
+            Ui.Size(_move, BottomCard.Beside ? 88 : (float?)null, Tokens.TouchMin, 1);
             _move.Clicked += OpenSlots;
             _upgradeHost = Ui.Node("Upgrade", sideContent);
             Ui.Column(_upgradeHost, Tokens.Space1);

@@ -11,12 +11,13 @@ using UnityEngine.UI;
 namespace Dravio.UI.Screens
 {
     /// <summary>
-    /// Thẻ rồng C-08 160 × 200 (UX08 C1): chân dung, tên, cấp, chip nguyên tố, viền độ hiếm, một huy hiệu.
+    /// Thẻ rồng C-08 nằm ngang, cao 88 (UX08 C1): chân dung bên trái; tên, cấp, chip nguyên tố và một huy hiệu bên phải;
+    /// viền độ hiếm. Dạng ngang để cả đàn vừa một màn, không phải cuộn. <see cref="CardSize"/> là cỡ nhỏ nhất, lưới có thể kéo rộng.
     /// Độ hiếm có nhãn chữ trên thẻ chi tiết; viền màu chỉ là tín hiệu phụ.
     /// </summary>
     public static class DragonCard
     {
-        public static Vector2 CardSize => new Vector2(160 * DisplaySettings.TextScale, 200 * DisplaySettings.TextScale);
+        public static Vector2 CardSize => new Vector2(232 * DisplaySettings.TextScale, 88 * DisplaySettings.TextScale);
 
         public static RectTransform Create(Transform parent, DragonCardVM vm, GameContext ctx, string speciesId)
         {
@@ -30,10 +31,8 @@ namespace Dravio.UI.Screens
             // Viền độ hiếm từ skin thay vòng màu tạm (vẫn kèm chữ độ hiếm ở hồ sơ, không chỉ dựa vào màu).
             Skin.Apply(ring, "frame.rarity." + vm.Rarity);
 
-            var backdrop = Ui.Image(rt, "PortraitBackdrop", Tokens.BgPanel, Tokens.RadiusS);
-            Ui.Place(backdrop.rectTransform, Ui.TopCenter, new Vector2(0, -8 * s), new Vector2(144 * s, 104 * s));
-            var portrait = Ui.Image(backdrop.rectTransform, "Portrait", Color.clear);
-            Ui.Stretch(portrait.rectTransform, 4, 4, 4, 4);
+            var portrait = Ui.Image(rt, "Portrait", Color.clear);
+            Ui.Place(portrait.rectTransform, Ui.TopLeft, new Vector2(8 * s, -8 * s), new Vector2(72 * s, 72 * s));
             portrait.type = Image.Type.Simple;
             portrait.preserveAspect = true;
             ctx.Portraits.Request(new PortraitRecipe
@@ -41,24 +40,26 @@ namespace Dravio.UI.Screens
                 SpeciesId = speciesId, Element = vm.ElementIds[0], Rarity = vm.Rarity, SizePx = 160,
             }, portrait);
 
+            float left = 88 * s, textW = w - left - 10 * s;
             var name = Ui.Text(rt, "Name", vm.NameText, Skin.Size("size.card_name", Tokens.TypeBody), Tokens.TextPrimary, TextAnchor.UpperLeft, false, FontStyle.Bold);
-            Ui.Place(name.rectTransform, Ui.TopLeft, new Vector2(10 * s, -116 * s), new Vector2(140 * s, 22 * s));
-            Ellipsize(name, w - 20 * s);
-            var level = Ui.Text(rt, "Level", vm.LevelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft);
-            Ui.Place(level.rectTransform, Ui.TopLeft, new Vector2(10 * s, -140 * s), new Vector2(140 * s, 18 * s));
+            Ui.Place(name.rectTransform, Ui.TopLeft, new Vector2(left, -8 * s), new Vector2(textW, 22 * s));
+            Ellipsize(name, textW);
 
             var chips = Ui.Node("Elements", rt);
-            Ui.Place(chips, Ui.BottomLeft, new Vector2(10 * s, 10 * s), new Vector2(140 * s, 24 * s));
-            Ui.Row(chips, Tokens.Space1);
+            Ui.Place(chips, Ui.TopLeft, new Vector2(left, -32 * s), new Vector2(textW, 22 * s));
+            Ui.Row(chips, Tokens.Space2);
+            var level = Ui.Text(chips, "Level", vm.LevelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft);
+            Ui.Size(level, level.preferredWidth + 2, 22 * s);
+            float chipMax = Mathf.Max(24 * s, textW - level.preferredWidth - 2 - Tokens.Space2);
             // S30: only the primary element on a collection card; secondary elements remain in the profile.
             string e = vm.ElementIds[0];
             var primaryChip = Ui.Image(chips, "PrimaryElement", Tokens.Element(e), Tokens.RadiusM);
             var element = Ui.Text(primaryChip.rectTransform, "Text", Loc.Get("element." + e), Tokens.TypeCaption,
                 Tokens.ElementGlyph(e), TextAnchor.MiddleCenter);
-            Ui.Size(primaryChip, Mathf.Min(140 * s, element.preferredWidth + 16), 24 * s);
+            Ui.Size(primaryChip, Mathf.Min(chipMax, element.preferredWidth + 16), 22 * s);
             Ui.Stretch(element.rectTransform, 8, 8);
             if (Tokens.ElementNeedsOutline(e)) Ui.Ring(primaryChip.rectTransform, "Outline", Tokens.DarkElementOutline, 12, 2);
-            Ellipsize(element, 140 * s - 16);
+            Ellipsize(element, chipMax - 16);
 
             if (Dravio.Domain.Presenters.DragonPresenter.RepresentativeOf(ctx.State) == vm.DragonId && vm.PreservedText == null)
             {
@@ -76,7 +77,7 @@ namespace Dravio.UI.Screens
                 var t = Ui.Text(badge.rectTransform, "Text", vm.BadgeText, Tokens.TypeCaption, Color.white, TextAnchor.MiddleCenter);
                 Ui.Stretch(t.rectTransform, 6, 6, 0, 0);
                 Ellipsize(t, 120 * s - 12);
-                Ui.Place(badge.rectTransform, Ui.TopRight, new Vector2(-4 * s, -4 * s), new Vector2(Mathf.Min(120 * s, t.preferredWidth + 12), 24 * s));
+                Ui.Place(badge.rectTransform, Ui.TopLeft, new Vector2(left, -58 * s), new Vector2(Mathf.Min(120 * s, t.preferredWidth + 12), 22 * s));
             }
             if (vm.PreservedText != null)
             {
@@ -87,7 +88,7 @@ namespace Dravio.UI.Screens
                 var t = Ui.Text(chip.rectTransform, "Text", vm.PreservedText, Tokens.TypeCaption, Tokens.BgPanelOpaque, TextAnchor.MiddleCenter, false, FontStyle.Bold);
                 Ui.Stretch(t.rectTransform, 6, 6, 0, 0);
                 Ellipsize(t, 120 * s - 12);
-                Ui.Place(chip.rectTransform, Ui.TopRight, new Vector2(-4 * s, -4 * s), new Vector2(Mathf.Min(120 * s, t.preferredWidth + 12), 24 * s));
+                Ui.Place(chip.rectTransform, Ui.TopLeft, new Vector2(left, -58 * s), new Vector2(Mathf.Min(120 * s, t.preferredWidth + 12), 22 * s));
             }
             // Ánh lướt / viền động theo độ hiếm; rồng bảo tồn giữ thẻ tĩnh.
             if (vm.PreservedText == null) RarityFlairView.Attach(rt, vm.Rarity, ring, vm.DragonId, Tokens.RadiusM);

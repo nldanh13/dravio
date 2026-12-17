@@ -12,16 +12,16 @@ namespace Dravio.UI.Screens
 {
     /// <summary>
     /// Chế tạo, mẫu K3 (S28, H05 §9, UX08 E9, wireframe W71). Thanh trên: ‹ · "Chế tạo" · tab trạm · ×. Trái: lọc
-    /// Tất cả · Làm được · Trang bị · Vật phẩm + danh sách công thức dòng 72 ("Làm được ×n" / "Cần Nhà chính n").
+    /// Tất cả · Làm được · Trang bị · Vật phẩm + danh sách công thức dòng 60 ("Làm được ×n" / "Cần Nhà chính n").
     /// Phải: ô đầu ra 96, nguyên liệu "cần · có" (thiếu: đỏ ✕ "thiếu n", chạm → nguồn kiếm), bộ chọn số lần C-23,
     /// dòng xem trước; nút chính Chế tạo (64) → hộp confirm_cost. Deeplink: <c>craft?station=BLD_x</c>, <c>craft?recipe=REC_x</c>.
     /// </summary>
     public sealed class CraftScreen : ViewBase
     {
-        const float RowH = 72;
+        const float RowH = 60;
 
         ScreenChrome _chrome;
-        RectTransform _filters, _list, _detail;
+        RectTransform _filters, _list, _listArea, _detail, _sideArea;
         UiButton _confirm;
         string _station, _filter = "all", _recipe, _signature;
         int _qty = 1;
@@ -38,11 +38,14 @@ namespace Dravio.UI.Screens
             left.anchorMax = new Vector2(0.52f, 1);
             left.offsetMin = Vector2.zero;
             left.offsetMax = new Vector2(-Tokens.Space2, 0);
-            var leftContent = Ui.ScrollV(left, Tokens.Space2, out _);
-            _filters = Ui.Node("Filters", leftContent);
-            Ui.Column(_filters, Tokens.Space1);
+            // Lọc đứng yên phía trên, chỉ danh sách công thức cuộn.
+            _filters = Ui.Node("Filters", left);
+            if (BottomCard.Beside) Ui.Row(_filters, Tokens.Space1); // bốn nút co nhẹ cho vừa một hàng
+            else Ui.WrapRow(_filters, Tokens.Space1);
+            _listArea = Ui.Node("ListArea", left);
+            var leftContent = Ui.ScrollV(_listArea, Tokens.Space2, out _);
             _list = Ui.Node("List", leftContent);
-            Ui.Column(_list, Tokens.Space2);
+            Ui.Column(_list, Tokens.Space1);
 
             var side = Ui.Panel(_chrome.Body, "Recipe", Tokens.RadiusL);
             var srt = side.rectTransform;
@@ -51,15 +54,39 @@ namespace Dravio.UI.Screens
             srt.offsetMin = new Vector2(Tokens.Space2, 0);
             srt.offsetMax = Vector2.zero;
             UxId.Tag(side.gameObject, "craft.detail");
-            var sideArea = Ui.Node("Body", srt);
-            Ui.Stretch(sideArea, 12, 12, 12, 12);
+            var sideArea = _sideArea = Ui.Node("Body", srt);
             var sideContent = Ui.ScrollV(sideArea, Tokens.Space2, out _);
             _detail = Ui.Node("Values", sideContent);
             Ui.Column(_detail, Tokens.Space1);
 
-            _confirm = Ui.Button(sideContent, ButtonKind.Primary, "", "craft.confirm");
-            Ui.Size(_confirm, null, Tokens.TouchPrimary);
+            // Nút Chế tạo đứng yên dưới khung: luôn thấy, không phải cuộn xuống tìm.
+            _confirm = Ui.Button(srt, ButtonKind.Primary, "", "craft.confirm");
             _confirm.Clicked += OpenConfirm;
+            LayoutFixedRows();
+        }
+
+        void LateUpdate() => LayoutFixedRows();
+
+        void LayoutFixedRows()
+        {
+            if (_confirm == null) return;
+            float filters = Mathf.Max(Tokens.TouchMin, LayoutUtility.GetPreferredHeight(_filters));
+            _filters.anchorMin = new Vector2(0, 1);
+            _filters.anchorMax = Vector2.one;
+            _filters.pivot = new Vector2(0, 1);
+            _filters.offsetMin = new Vector2(0, -filters);
+            _filters.offsetMax = Vector2.zero;
+            Ui.Stretch(_listArea, 0, 0, filters + Tokens.Space2, 0);
+
+            bool action = _confirm.gameObject.activeSelf;
+            float height = action ? Mathf.Max(Tokens.TouchPrimary, _confirm.preferredHeight) : 0;
+            var rt = (RectTransform)_confirm.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = new Vector2(1, 0);
+            rt.pivot = new Vector2(0.5f, 0);
+            rt.offsetMin = new Vector2(14, 10);
+            rt.offsetMax = new Vector2(-14, 10 + height);
+            Ui.Stretch(_sideArea, 14, 14, 12, action ? height + 12 : 12);
         }
 
         public override void Refresh()
@@ -107,17 +134,10 @@ namespace Dravio.UI.Screens
                 };
             }
             Pve.Clear(_filters);
-            RectTransform filterRow = null;
-            int filterIndex = 0;
             foreach (var f in _vm.Filters)
             {
-                if (filterIndex++ % 2 == 0)
-                {
-                    filterRow = Ui.Node("Row", _filters);
-                    Ui.Row(filterRow, Tokens.Space1);
-                }
-                var b = Ui.Button(filterRow, ButtonKind.Flat, f.LabelText, "craft.filter." + f.Id);
-                Ui.Size(b, Tokens.TouchMin, Tokens.TouchMin, 1);
+                var b = Ui.Button(_filters, ButtonKind.Flat, f.LabelText, "craft.filter." + f.Id);
+                Ui.FitWidth(b, 64);
                 b.SetSelected(f.Selected);
                 string id = f.Id;
                 b.Clicked += () =>
@@ -145,19 +165,22 @@ namespace Dravio.UI.Screens
                 UxId.Tag(row.gameObject, "craft.row");
                 var rt = row.rectTransform;
                 var layout = Ui.Row(rt, Tokens.Space2, TextAnchor.UpperLeft);
-                layout.padding = new RectOffset(10, 10, 10, 10);
+                layout.padding = new RectOffset(8, 10, 6, 6);
                 if (r.Selected) Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
                 var icon = Ui.Image(rt, "Icon", r.RarityId != null ? Tokens.Rarity(r.RarityId) : Tokens.Placeholder, 8);
-                Ui.Size(icon, 52, 52);
+                Ui.Size(icon, 48, 48);
                 var info = Ui.Node("Info", rt);
                 Ui.Size(info, 0, null, 1);
                 Ui.Column(info, Tokens.Space1);
                 Ui.Text(info, "Name", r.NameText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
-                Ui.Text(info, "Kind", r.KindText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                // Loại và trạng thái chung một dòng.
+                var line = Ui.Node("Line", info);
+                Ui.WrapRow(line, Tokens.Space2);
+                Ui.Text(line, "Kind", r.KindText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
                 string state = r.LockText ?? r.CanMakeText;
                 if (state != null)
                 {
-                    var st = Ui.Text(info, "State", (r.LockText == null ? "● " : "") + state, Tokens.TypeCaption,
+                    var st = Ui.Text(line, "State", (r.LockText == null ? "● " : "") + state, Tokens.TypeCaption,
                         r.LockText != null ? Tokens.TextTertiary : Tokens.SuccessText, TextAnchor.MiddleLeft, true, FontStyle.Bold);
                     UxId.Tag(st.gameObject, r.LockText != null ? "craft.row.locked" : "craft.row.can");
                 }
@@ -181,13 +204,13 @@ namespace Dravio.UI.Screens
             if (d == null) return;
             var head = Ui.Node("Output", _detail);
             Ui.Row(head, Tokens.Space2, TextAnchor.UpperLeft);
-            Ui.Size(head, null, 96);
+            Ui.Size(head, null, 72);
             var box = Ui.Image(head, "Box", d.RarityId != null ? Tokens.Rarity(d.RarityId) : Tokens.Placeholder, Tokens.RadiusM);
-            Ui.Size(box, 96, 96);
+            Ui.Size(box, 72, 72);
             UxId.Tag(box.gameObject, "craft.output");
             var info = Ui.Node("Info", head);
             Ui.Size(info, 0, null, 1);
-            Ui.Column(info, Tokens.Space1);
+            Ui.Column(info, 0);
             Ui.Text(info, "Name", d.OutputText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             if (d.RarityText != null) Ui.Text(info, "Rarity", d.RarityText, Tokens.TypeCaption, Tokens.Rarity(d.RarityId), TextAnchor.MiddleLeft, true);
             if (d.StatText != null) Ui.Text(info, "Stat", d.StatText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
@@ -202,7 +225,7 @@ namespace Dravio.UI.Screens
             {
                 var row = Ui.Node("Input_" + x.ItemId, _detail);
                 Ui.Column(row, Tokens.Space1);
-                Ui.Size(row, null, x.Short && x.SourceTarget != null ? Tokens.TouchMin : 28);
+                Ui.Size(row, null, x.Short && x.SourceTarget != null ? Tokens.TouchMin : 20);
                 UxId.Tag(row.gameObject, x.Short ? "craft.input.short" : "craft.input");
                 Ui.Text(row, "Text", (x.Short ? "✕ " : "√ ") + x.Text, Tokens.TypeCaption,
                     x.Short ? Tokens.DangerText : Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
@@ -236,8 +259,8 @@ namespace Dravio.UI.Screens
             Ui.Size(plus, Tokens.TouchMin, Tokens.TouchMin);
             plus.SetEnabled(d.Qty < d.MaxQty, Loc.Get("ui.reason.quantity_max"));
             plus.Clicked += () => SetQty(_qty + 1);
-            var max = Ui.Button(_detail, ButtonKind.Flat, Loc.Get("ui.craft.max"), "craft.qty.max");
-            Ui.Size(max, null, Tokens.TouchMin);
+            var max = Ui.Button(qty, ButtonKind.Flat, Loc.Get("ui.craft.max"), "craft.qty.max");
+            Ui.FitWidth(max, 72);
             max.SetEnabled(d.Qty < d.MaxQty, Loc.Get("ui.reason.quantity_max"));
             max.Clicked += () => SetQty(d.MaxQty);
 
