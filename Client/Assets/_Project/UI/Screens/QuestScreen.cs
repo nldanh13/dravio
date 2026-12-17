@@ -71,6 +71,7 @@ namespace Dravio.UI.Screens
         {
             _vm = QuestPresenter.Screen(Ctx.State, _tab, Ctx.Now, Loc.Current, Ctx.Rules);
             _reset.text = _vm.ResetText ?? "";
+            _reset.gameObject.SetActive(!string.IsNullOrEmpty(_vm.ResetText)); // không chừa dòng trống dưới tab
 
             _claimAll.gameObject.SetActive(_vm.ClaimAll != null);
             if (_vm.ClaimAll != null)
@@ -189,41 +190,44 @@ namespace Dravio.UI.Screens
             Ui.Size(row, null, RowH);
             UxId.Tag(row.gameObject, "quest.row");
             var rt = row.rectTransform;
-            Ui.Column(rt, Tokens.Space1).padding = new RectOffset(12, 12, 8, 8);
+            // Một hàng: loại · nội dung + thanh · thưởng · nút (S50 §3); chữ phóng to thì xếp dọc.
+            bool beside = DisplaySettings.TextScale <= 1.3f;
+            if (beside) Ui.Row(rt, Tokens.Space3).padding = new RectOffset(12, 12, 6, 6);
+            else Ui.Column(rt, Tokens.Space1).padding = new RectOffset(12, 12, 8, 8);
 
-            var heading = Ui.Node("Heading", rt);
-            Ui.Row(heading, Tokens.Space3);
-            var kind = KindColors.TryGetValue(r.Kind ?? "other", out var hex) ? Tokens.Pal("quest." + (r.Kind ?? "other"), hex) : Tokens.BgPanelOpaque;
-            var icon = Ui.Image(heading, "Kind", dim ? Color.Lerp(kind, Tokens.BgPanelOpaque, 0.6f) : kind, 12);
-            Ui.Size(icon, 48, 48);
-            var name = Ui.Text(heading, "Name", r.NameText, Tokens.TypeBody, dim ? Tokens.TextSecondary : Tokens.TextPrimary,
+            // Xếp dọc thì hình và nội dung vẫn chung một hàng, hình không bị kéo rộng.
+            var main = rt;
+            if (!beside)
+            {
+                main = Ui.Node("Main", rt);
+                Ui.Row(main, Tokens.Space3);
+            }
+            var icon = KindIcon(main, r.Kind ?? "other", dim);
+            Ui.Size(icon, 44, 44);
+            var middle = Ui.Node("Content", main);
+            Ui.Column(middle, 2);
+            Ui.Le(middle).flexibleWidth = 1;
+            var name = Ui.Text(middle, "Name", r.NameText, Tokens.TypeBody, dim ? Tokens.TextSecondary : Tokens.TextPrimary,
                 TextAnchor.MiddleLeft, true, FontStyle.Bold);
-            Ui.Size(name, null, 22, 1);
+            Ui.Size(name, null, 22);
             if (r.DescText != null)
             {
-                var desc = Ui.Text(rt, "Desc", r.DescText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                var desc = Ui.Text(middle, "Desc", r.DescText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
                 Ui.Size(desc, null, 16);
             }
-            var progress = Ui.Node("Progress", rt);
+            var progress = Ui.Node("Progress", middle);
             Ui.Row(progress, Tokens.Space2);
             Ui.Size(progress, null, 16);
-            var bar = Ui.Bar(progress, "Bar", r.State == QuestRowState.Claimable ? Tokens.SuccessText : Tokens.BrandPrimary, 8);
-            Ui.Size(bar, null, 8, 1);
+            var bar = Ui.Bar(progress, "Bar", r.State == QuestRowState.Claimable ? Tokens.SuccessText : Tokens.BrandPrimary, 10);
+            Ui.Size(bar, null, 10, 1);
             bar.Set(r.Progress01);
             var pt = Ui.Text(progress, "Value", r.ProgressText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight);
-            Ui.Size(pt, Mathf.Max(96, pt.preferredWidth), 16);
+            Ui.Size(pt, Mathf.Max(48, pt.preferredWidth), 16);
 
-            // Phần thưởng bên trái, nút bên phải cùng hàng (S50); chữ phóng to thì nút xuống dòng dưới.
-            bool beside = DisplaySettings.TextScale <= 1.3f;
             var foot = rt;
-            if (beside)
-            {
-                foot = Ui.Node("Foot", rt);
-                Ui.Row(foot, Tokens.Space3);
-            }
             var rewards = Ui.Node("Rewards", foot);
-            Ui.WrapRow(rewards, Tokens.Space2);
-            if (beside) Ui.Le(rewards).flexibleWidth = 1;
+            if (beside) Ui.Row(rewards, 0);
+            else Ui.WrapRow(rewards, Tokens.Space2);
             foreach (var w in r.Rewards) AddReward(rewards, w, dim);
             if (r.MoreRewardsText != null)
             {
@@ -234,8 +238,8 @@ namespace Dravio.UI.Screens
             {
                 var claim = Ui.Button(foot, ButtonKind.Primary, r.Claim.LabelText, "quest.row.claim");
                 ActionBinder.Apply(claim, r.Claim);
-                Ui.FitWidth(claim, 160);
-                Ui.Size(claim, beside ? 160 : (float?)null, Tokens.TouchPrimary);
+                Ui.FitWidth(claim, 120);
+                Ui.Size(claim, beside ? 120 : (float?)null, Tokens.TouchPrimary);
                 BottomCard.Slim(claim, 6);
                 var action = r.Claim;
                 claim.Clicked += () => ActionBinder.Run(Ctx, action);
@@ -243,7 +247,7 @@ namespace Dravio.UI.Screens
             else if (r.Go != null)
             {
                 var go = Ui.Button(foot, ButtonKind.Secondary, r.Go.LabelText, "quest.row.go");
-                Ui.Size(go, beside ? 160 : (float?)null, Tokens.TouchMin);
+                Ui.Size(go, beside ? 120 : (float?)null, Tokens.TouchMin);
                 BottomCard.Slim(go, 3);
                 string target = r.Go.Target;
                 go.Clicked += () => GoTo(target);
@@ -251,8 +255,27 @@ namespace Dravio.UI.Screens
             else
             {
                 string label = r.State == QuestRowState.Claimed ? Loc.Get("ui.quest.claimed") : r.LockText ?? "";
-                Ui.Text(rt, "State", label, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                var state = Ui.Text(rt, "State", label, Tokens.TypeCaption, Tokens.TextSecondary,
+                    beside ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft, true);
+                if (beside) Ui.Size(state, 120, Tokens.TouchMin);
             }
+        }
+
+        /// <summary>Biểu tượng loại nhiệm vụ: dùng lại icon HUD trên ô màu nhạt của loại đó.</summary>
+        static Image KindIcon(RectTransform parent, string kind, bool dim)
+        {
+            var color = KindColors.TryGetValue(kind, out var hex) ? Tokens.Pal("quest." + kind, hex) : Tokens.BgPanelOpaque;
+            var box = Ui.Image(parent, "Kind", Color.Lerp(color, Tokens.BgPanelOpaque, dim ? 0.8f : 0.55f), 12);
+            string hud = kind == "collect" ? "bag" : kind == "build" ? "build" : kind == "dragon" ? "dragons" : kind == "pve" ? "pve" : "quest";
+            var sprite = Skin.Sprite("icon.hud." + hud) ?? SpriteFactory.HudIcon(hud);
+            if (sprite != null)
+            {
+                var art = Ui.Image(box.rectTransform, "Art", dim ? new Color(1, 1, 1, 0.5f) : Color.white);
+                art.sprite = sprite;
+                art.preserveAspect = true;
+                Ui.Stretch(art.rectTransform, 6, 6, 6, 6);
+            }
+            return box;
         }
 
         internal static void AddReward(RectTransform parent, RewardVM w, bool dim)

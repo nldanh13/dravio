@@ -198,22 +198,33 @@ namespace Dravio.UI.Screens
             bar.Set(r.Progress01);
             var pt = Ui.Text(progress, "Value", r.ProgressText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight);
             Ui.Size(pt, Mathf.Max(96, pt.preferredWidth), 16);
-            var rewards = Ui.Node("Rewards", rt);
+            // Thưởng bên trái, nút bên phải cùng hàng; chữ phóng to thì nút xuống dòng dưới.
+            bool beside = DisplaySettings.TextScale <= 1.3f;
+            var foot = rt;
+            if (beside)
+            {
+                foot = Ui.Node("Foot", rt);
+                Ui.Row(foot, Tokens.Space3);
+            }
+            var rewards = Ui.Node("Rewards", foot);
             Ui.WrapRow(rewards, Tokens.Space2);
+            if (beside) Ui.Le(rewards).flexibleWidth = 1;
             foreach (var reward in r.Rewards) QuestScreen.AddReward(rewards, reward, dim);
 
             if (r.Claim != null)
             {
-                var claim = Ui.Button(rt, ButtonKind.Primary, r.Claim.LabelText, "story.row.claim");
+                var claim = Ui.Button(foot, ButtonKind.Primary, r.Claim.LabelText, "story.row.claim");
                 ActionBinder.Apply(claim, r.Claim);
-                Ui.Size(claim, null, Tokens.TouchPrimary);
+                Ui.Size(claim, beside ? 120 : (float?)null, Tokens.TouchPrimary);
+                BottomCard.Slim(claim, 6);
                 var action = r.Claim;
                 claim.Clicked += () => Claim(action, id);
             }
             else if (r.Go != null)
             {
-                var go = Ui.Button(rt, ButtonKind.Secondary, r.Go.LabelText, "story.row.go");
-                Ui.Size(go, null, Tokens.TouchMin);
+                var go = Ui.Button(foot, ButtonKind.Secondary, r.Go.LabelText, "story.row.go");
+                Ui.Size(go, beside ? 120 : (float?)null, Tokens.TouchMin);
+                BottomCard.Slim(go, 3);
                 string target = r.Go.Target;
                 go.Clicked += () => { Ctx.Root.CloseAllScreens(); Ctx.Root.Open(target); };
             }
