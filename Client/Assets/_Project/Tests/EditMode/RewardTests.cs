@@ -32,7 +32,7 @@ namespace Dravio.Tests
         }
 
         [Test]
-        public void Only_eggs_stop_the_player_and_same_rewards_merge()
+        public void Only_epic_eggs_stop_the_player_and_same_rewards_merge()
         {
             var s = FakeIsland.Create(Now);
             var gold = Res("gold", 100);
@@ -41,8 +41,12 @@ namespace Dravio.Tests
             Assert.AreEqual(2, plain.Cells.Count);
             Assert.AreEqual("150", plain.Cells[0].Reward.AmountText);
             Assert.AreEqual(100, gold.Qty, "không sửa biên nhận");
-            var egg = new QuestReward { Type = QuestReward.Kind.Egg, Id = "DRG_022", Qty = 1 };
-            Assert.IsTrue(RewardPresenter.Popup(s, new[] { gold, egg }, Lang.Vi, R.Quests).NeedsPopup);
+            foreach (var sp in R.Species.All)
+            {
+                var egg = new QuestReward { Type = QuestReward.Kind.Egg, Id = sp.Id, Qty = 1 };
+                Assert.AreEqual(SpeciesCatalog.RarityIndex(sp.BaseRarity) >= 3,
+                    RewardPresenter.Popup(s, new[] { gold, egg }, Lang.Vi, R.Quests).NeedsPopup, sp.Id);
+            }
         }
 
         [Test]

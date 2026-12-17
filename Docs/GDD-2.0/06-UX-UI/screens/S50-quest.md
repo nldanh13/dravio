@@ -29,7 +29,7 @@ Thứ tự: nhận được → đang làm (tiến độ cao trước) → khóa
 ## 4. Tương tác
 | Việc | Kết quả |
 |---|---|
-| Nhận | `UI_quest_claim` → thưởng bay vào túi, có trứng mới mở C-18 ([S62](S60-dialogs.md)); dòng chuyển ✓ |
+| Nhận | `UI_quest_claim` → thưởng bay vào túi, trứng Sử thi trở lên mới mở C-18 ([S62](S60-dialogs.md)); dòng chuyển ✓ |
 | Nhận tất cả | Gửi lần lượt từng `claim_key`, một lượt thưởng gộp (S62); một dòng lỗi không chặn các dòng khác |
 | Đi tới | `UI_quest_track` → điểm vào sâu (ví dụ `island?focus=building:BLD_003`, `pve?stage=PVE_004`) |
 | Rương mốc | Chạm khi đủ điểm → nhận; chưa đủ → xem trước nội dung |

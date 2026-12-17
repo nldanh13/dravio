@@ -143,6 +143,7 @@ namespace Dravio.UI.Screens
 
             var ctrl = Ui.Node("Control", rt);
             if (r.Kind == SettingKind.Slider) Ui.Row(ctrl, Tokens.Space2, TextAnchor.MiddleRight);
+            else if (beside && r.Kind != SettingKind.Choice) Ui.Row(ctrl, Tokens.Space2, TextAnchor.MiddleRight);
             else Ui.WrapRow(ctrl, Tokens.Space2);
             if (!beside) Ui.Size(ctrl, null, Tokens.TouchMin);
             else if (r.Kind == SettingKind.Slider || r.Kind == SettingKind.Choice) Ui.Size(ctrl, 0, Tokens.TouchMin, 1);

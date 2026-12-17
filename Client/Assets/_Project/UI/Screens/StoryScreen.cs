@@ -18,7 +18,7 @@ namespace Dravio.UI.Screens
     /// </summary>
     public sealed class StoryScreen : ViewBase
     {
-        const float LeftW = 240, ChapterH = 88, RowH = 72, BubbleH = 56;
+        const float LeftW = 240, ChapterH = 62, RowH = 72, BubbleH = 56;
 
         ScreenChrome _chrome;
         Text _chapterText;
@@ -52,7 +52,7 @@ namespace Dravio.UI.Screens
             var content = Ui.ScrollV(_bodyArea, Tokens.Space2, out _);
             _head = Ui.Node("Head", content);
             Ui.Row(_head, Tokens.Space3, TextAnchor.UpperLeft);
-            Ui.Size(_head, null, 96);
+            Ui.Size(_head, null, 72);
             _rows = Ui.Node("Rows", content);
             Ui.Column(_rows, Tokens.Space2);
 
@@ -111,11 +111,13 @@ namespace Dravio.UI.Screens
                 var rt = card.rectTransform;
                 if (c.Selected) Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
                 var fg = c.Dim ? Tokens.TextTertiary : Tokens.TextPrimary;
-                Ui.Column(rt, Tokens.Space1).padding = new RectOffset(12, 12, 8, 8);
-                Ui.Text(rt, "Number", c.NumberText + (c.Done ? "  ✓" : ""), Tokens.TypeCaption, c.Done ? Tokens.SuccessText : Tokens.TextSecondary,
+                // Cỡ chữ thường: số chương và gợi ý chung một dòng để năm chương vừa một màn.
+                bool compact = BottomCard.Beside;
+                Ui.Column(rt, compact ? 2 : Tokens.Space1).padding = new RectOffset(12, 12, 8, 8);
+                Ui.Text(rt, "Number", c.NumberText + (c.Done ? "  ✓" : "") + (compact && c.SuggestText != null ? " · " + c.SuggestText : ""), Tokens.TypeCaption, c.Done ? Tokens.SuccessText : Tokens.TextSecondary,
                     TextAnchor.MiddleLeft, true, FontStyle.Bold);
                 Ui.Text(rt, "Name", c.NameText, Tokens.TypeBody, fg, TextAnchor.MiddleLeft, true, FontStyle.Bold);
-                if (c.SuggestText != null)
+                if (c.SuggestText != null && !compact)
                     Ui.Text(rt, "Suggest", c.SuggestText, Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
                 if (c.Dot)
                 {
@@ -140,7 +142,7 @@ namespace Dravio.UI.Screens
         {
             Pve.Clear(_head);
             var portrait = Ui.Image(_head, "Npc", Tokens.Pal("npc", "#4F7C93"), Tokens.RadiusL);
-            Ui.Size(portrait, 96, 96);
+            Ui.Size(portrait, 72, 72);
             UxId.Tag(portrait.gameObject, "story.npc");
             var initial = Ui.Text(portrait.rectTransform, "Initial", _vm.NpcText.Substring(0, 1), Tokens.TypeDisplay, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(initial.rectTransform);
@@ -187,28 +189,31 @@ namespace Dravio.UI.Screens
                 Refresh();
             });
 
-            Ui.Column(rt, Tokens.Space1).padding = new RectOffset(12, 12, 8, 8);
-            Ui.Text(rt, "Name", r.NameText, Tokens.TypeBody, dim ? Tokens.TextSecondary : Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
-            Ui.Text(rt, "Desc", r.DescText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
-            var progress = Ui.Node("Progress", rt);
+            // Một hàng: nội dung + thanh · thưởng · nút hoặc trạng thái (như màn Nhiệm vụ); chữ phóng to thì xếp dọc.
+            bool beside = BottomCard.Beside;
+            var text = rt;
+            if (beside)
+            {
+                Ui.Row(rt, Tokens.Space3).padding = new RectOffset(12, 12, 6, 6);
+                text = Ui.Node("Content", rt);
+                Ui.Column(text, 2);
+                Ui.Le(text).flexibleWidth = 1;
+            }
+            else Ui.Column(rt, Tokens.Space1).padding = new RectOffset(12, 12, 8, 8);
+            Ui.Text(text, "Name", r.NameText, Tokens.TypeBody, dim ? Tokens.TextSecondary : Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+            Ui.Text(text, "Desc", r.DescText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+            var progress = Ui.Node("Progress", text);
             Ui.Row(progress, Tokens.Space2);
             Ui.Size(progress, null, 16);
             var bar = Ui.Bar(progress, "Bar", r.State == QuestRowState.Claimable ? Tokens.SuccessText : Tokens.BrandPrimary, 8);
             Ui.Size(bar, null, 8, 1);
             bar.Set(r.Progress01);
             var pt = Ui.Text(progress, "Value", r.ProgressText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight);
-            Ui.Size(pt, Mathf.Max(96, pt.preferredWidth), 16);
-            // Thưởng bên trái, nút bên phải cùng hàng; chữ phóng to thì nút xuống dòng dưới.
-            bool beside = DisplaySettings.TextScale <= 1.3f;
+            Ui.Size(pt, Mathf.Max(48, pt.preferredWidth), 16);
             var foot = rt;
-            if (beside)
-            {
-                foot = Ui.Node("Foot", rt);
-                Ui.Row(foot, Tokens.Space3);
-            }
             var rewards = Ui.Node("Rewards", foot);
-            Ui.WrapRow(rewards, Tokens.Space2);
-            if (beside) Ui.Le(rewards).flexibleWidth = 1;
+            if (beside) Ui.Row(rewards, 0);
+            else Ui.WrapRow(rewards, Tokens.Space2);
             foreach (var reward in r.Rewards) QuestScreen.AddReward(rewards, reward, dim);
 
             if (r.Claim != null)
@@ -232,7 +237,8 @@ namespace Dravio.UI.Screens
             {
                 string label = r.State == QuestRowState.Claimed ? "✓" : "🔒 " + r.LockText;
                 var state = Ui.Text(rt, "State", label, Tokens.TypeCaption,
-                    r.State == QuestRowState.Claimed ? Tokens.SuccessText : Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
+                    r.State == QuestRowState.Claimed ? Tokens.SuccessText : Tokens.TextTertiary, beside ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft, true);
+                if (beside) Ui.Size(state, 96, 24);
                 UxId.Tag(state.gameObject, r.State == QuestRowState.Claimed ? "story.row.done" : "story.row.locked");
             }
         }

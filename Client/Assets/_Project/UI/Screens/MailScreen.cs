@@ -234,7 +234,7 @@ namespace Dravio.UI.Screens
                     var from = RewardPopup.CenterOf(claim);
                     Ctx.Bus.Send(a.Endpoint, a.TargetId, a.PendingKey, r =>
                     {
-                        // S62: quà thường bay vào túi, có trứng mới mở hộp.
+                        // S62: quà thường bay vào túi, trứng Sử thi trở lên mới mở hộp.
                         if (r.Accepted && rewards != null) RewardPopup.Show(Ctx, rewards, from);
                     });
                 };

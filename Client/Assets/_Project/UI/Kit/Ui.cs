@@ -347,7 +347,8 @@ namespace Dravio.UI.Kit
         /// <summary>Vùng cuộn dọc; trả về Content để thêm phần tử (có VerticalLayoutGroup + ContentSizeFitter).</summary>
         public static RectTransform ScrollV(RectTransform area, float spacing, out ScrollRect scroll)
         {
-            scroll = area.gameObject.AddComponent<ScrollRect>();
+            // Màn dựng lại nội dung trên cùng một vùng: ScrollRect không gắn được hai lần, dùng lại cái cũ.
+            if (!area.TryGetComponent(out scroll)) scroll = area.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
             var viewport = Node("Viewport", area);

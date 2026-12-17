@@ -19,7 +19,7 @@ namespace Dravio.Domain.Presenters
         public readonly List<RewardCellVM> Cells = new List<RewardCellVM>();
         /// <summary>S62: ≤ 8 ô không cuộn.</summary>
         public bool Scroll;
-        /// <summary>Chỉ thưởng đáng dừng lại xem (trứng rồng) mới mở hộp; còn lại bay vào túi, không cần xác nhận.</summary>
+        /// <summary>Chỉ thưởng đáng dừng lại xem (trứng loài Sử thi trở lên) mới mở hộp; còn lại bay vào túi, không cần xác nhận.</summary>
         public bool NeedsPopup;
         public ActionVM Claim;
     }
@@ -37,7 +37,8 @@ namespace Dravio.Domain.Presenters
             for (int i = 0; i < merged.Count; i++)
             {
                 var r = merged[i];
-                vm.NeedsPopup |= r.Type == QuestReward.Kind.Egg;
+                vm.NeedsPopup |= r.Type == QuestReward.Kind.Egg &&
+                    SpeciesCatalog.RarityIndex(SpeciesCatalog.P1.Get(r.Id)?.BaseRarity) >= SpeciesCatalog.RarityIndex("Epic");
                 vm.Cells.Add(new RewardCellVM
                 {
                     UxId = $"reward.grid[{i + 1}]",

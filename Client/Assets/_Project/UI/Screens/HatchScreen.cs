@@ -23,7 +23,7 @@ namespace Dravio.UI.Screens
     /// </summary>
     public sealed class HatchScreen : ViewBase
     {
-        const float SlotH = 96, EggH = 80;
+        const float SlotH = 72, EggH = 80;
 
         ScreenChrome _chrome;
         Text _caps, _storage;
@@ -58,9 +58,17 @@ namespace Dravio.UI.Screens
             Ui.Text(leftContent, "SlotsLabel", Loc.Get("ui.hatch.slots"), Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             _slots = Ui.Node("Slots", leftContent);
             Ui.Column(_slots, Tokens.Space2);
-            _storage = Ui.Text(leftContent, "Storage", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+            // Tên kho và nút sắp xếp chung một hàng.
+            var storageRow = leftContent;
+            if (BottomCard.Beside)
+            {
+                storageRow = Ui.Node("StorageRow", leftContent);
+                Ui.Row(storageRow, Tokens.Space2);
+            }
+            _storage = Ui.Text(storageRow, "Storage", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             UxId.Tag(_storage.gameObject, "hatch.storage");
-            _sort = Ui.Button(leftContent, ButtonKind.Secondary, "", "hatch.sort");
+            if (BottomCard.Beside) Ui.Size(_storage, 0, Tokens.TouchMin, 1);
+            _sort = Ui.Button(storageRow, ButtonKind.Secondary, "", "hatch.sort");
             Ui.Size(_sort, null, Tokens.TouchMin);
             _sort.Clicked += () =>
             {
@@ -105,6 +113,7 @@ namespace Dravio.UI.Screens
             _caps.text = _vm.CapsText;
             _storage.text = _vm.StorageText;
             _sort.SetLabel(_vm.SortText);
+            if (BottomCard.Beside) Ui.FitWidth(_sort, 128);
             ActionBinder.Apply(_start, _vm.Start);
             _selected = _vm.Detail?.EggId;
 
@@ -173,17 +182,18 @@ namespace Dravio.UI.Screens
                     continue;
                 }
                 var header = Ui.Node("Header", rt);
-                Ui.Row(header, Tokens.Space2, TextAnchor.UpperLeft);
+                Ui.Row(header, Tokens.Space2);
                 var egg = EggArt(header, "Egg", vm.ElementId);
-                Ui.Size(egg, 44, 56);
+                EggSize(egg);
                 var name = Ui.Text(header, "Name", vm.EggText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
                 Ui.Size(name, 0, null, 1);
                 BreedingDetails.ParentLine(rt, Ctx, Ctx.State.Jobs.Find(j => j.Id == vm.JobId)?.ParentIds, "hatch.slot.parents");
                 if (vm.Claim != null)
                 {
-                    var claim = Ui.Button(rt, ButtonKind.Primary, vm.Claim.LabelText, "hatch.claim");
+                    var claim = Ui.Button(BottomCard.Beside ? header : rt, ButtonKind.Primary, vm.Claim.LabelText, "hatch.claim");
                     ActionBinder.Apply(claim, vm.Claim);
-                    Ui.Size(claim, null, Tokens.TouchMin);
+                    if (BottomCard.Beside) Ui.FitWidth(claim, 128);
+                    else Ui.Size(claim, null, Tokens.TouchMin);
                     int slotIndex = i;
                     claim.Clicked += () =>
                     {
@@ -204,6 +214,13 @@ namespace Dravio.UI.Screens
 #endif
                 }
             }
+        }
+
+        /// <summary>Giữ đúng tỉ lệ 44 × 56: ảnh tròn gốc lớn hơn nên phải chốt cả chiều cao ưu tiên.</summary>
+        static void EggSize(Image egg)
+        {
+            Ui.Size(egg, 44, 56);
+            Ui.Le(egg).preferredHeight = 56;
         }
 
         // Procedural placeholder only; unknown crossbreed eggs stay neutral.
@@ -254,7 +271,7 @@ namespace Dravio.UI.Screens
             var layout = Ui.Row(rt, Tokens.Space2, TextAnchor.UpperLeft);
             layout.padding = new RectOffset(8, 8, 8, 8);
             var egg = EggArt(rt, "Shape", e.ElementId);
-            Ui.Size(egg, 44, 56);
+            EggSize(egg);
             var rarity = Ui.Image(egg.rectTransform, "Rarity", Tokens.Rarity(e.RarityId), 3);
             Ui.Place(rarity.rectTransform, Ui.BottomCenter, new Vector2(0, -2), new Vector2(24, 6));
             var info = Ui.Node("Info", rt);
@@ -285,7 +302,7 @@ namespace Dravio.UI.Screens
                 Ui.Row(header, Tokens.Space3);
                 Ui.Size(header, null, Mathf.Max(64, 48 * DisplaySettings.TextScale));
                 var art = EggArt(header, "EggArt", d.ElementId);
-                Ui.Size(art, 44, 56);
+                EggSize(art);
                 var title = Ui.Text(header, "Title", d.TitleText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
                 Ui.Size(title, null, Mathf.Max(64, 48 * DisplaySettings.TextScale), 1);
                 UxId.Tag(title.gameObject, "hatch.preview.title");

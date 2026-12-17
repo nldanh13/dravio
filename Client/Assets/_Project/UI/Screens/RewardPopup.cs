@@ -18,7 +18,7 @@ namespace Dravio.UI.Screens
     {
         const float Cell = 96;
 
-        /// <summary>Báo thưởng đã nhận: có trứng thì mở hộp, còn lại bay vào túi từ nút <paramref name="source"/>.</summary>
+        /// <summary>Báo thưởng đã nhận: có trứng Sử thi trở lên thì mở hộp, còn lại bay vào túi từ nút <paramref name="source"/>.</summary>
         public static void Show(GameContext ctx, System.Collections.Generic.IReadOnlyList<Dravio.Domain.State.QuestReward> rewards, Vector3? source)
         {
             if (rewards == null || rewards.Count == 0) return;

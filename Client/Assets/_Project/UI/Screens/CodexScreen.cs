@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using Dravio.Core.Skin;
 using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
 using Dravio.Domain.ViewModels;
@@ -157,7 +158,13 @@ namespace Dravio.UI.Screens
             // Chưa biết: bóng đen, không lộ màu nguyên tố hay tên.
             var shape = Ui.Image(rt, "Shape", unknown ? Tokens.Pal("unknown", "#0E1418") : Tokens.Element(c.ElementId), 26);
             Ui.Size(shape, 52, 52);
-            if (c.State == CodexState.Seen) shape.color = Color.Lerp(shape.color, Tokens.BgPanelOpaque, 0.5f);
+            if (!unknown && Skin.Apply(shape, SkinCatalog.SpeciesPortraitPrefix + c.SpeciesId))
+            {
+                shape.preserveAspect = true;
+                Ui.Le(shape).preferredHeight = 52;
+                if (c.State == CodexState.Seen) shape.color = new Color(1, 1, 1, 0.5f);
+            }
+            else if (c.State == CodexState.Seen) shape.color = Color.Lerp(shape.color, Tokens.BgPanelOpaque, 0.5f);
             var name = Ui.Text(rt, "Name", c.NameText, Tokens.TypeCaption, unknown ? Tokens.TextTertiary : Tokens.TextPrimary, TextAnchor.UpperCenter, true);
             Ui.Size(name, CellW - 12, 30);
             if (c.BadgeText != null)

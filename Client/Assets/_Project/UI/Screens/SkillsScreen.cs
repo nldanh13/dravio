@@ -186,9 +186,11 @@ namespace Dravio.UI.Screens
                 var row = Ui.Node("Item", rt);
                 Ui.Row(row, Tokens.Space2, TextAnchor.UpperLeft);
                 var icon = Ui.Image(row, "SlotNumber", Tokens.BgPanelOpaque, 12);
-                Ui.Size(icon, 32, 32);
-                Ui.Stretch(Ui.Text(icon.transform, "Number", x.Index.ToString(), Tokens.TypeBody,
-                    Tokens.BrandPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold).rectTransform);
+                var number = Ui.Text(icon.transform, "Number", x.Index.ToString(), Tokens.TypeBody,
+                    Tokens.BrandPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+                Ui.Stretch(number.rectTransform);
+                float side = Mathf.Max(32, number.preferredHeight + 4);
+                Ui.Size(icon, side, side);
                 var info = Ui.Node("Info", row);
                 Ui.Size(info, 0, null, 1);
                 Ui.Column(info, Tokens.Space1);

@@ -116,6 +116,14 @@ namespace Dravio.UI.Screens
             float art = height - 12;
             if (w.IsResource)
                 Ui.Place(ResourceIcon.Create(rt, w.Id, art), Ui.MiddleLeft, new Vector2(12, 0), new Vector2(art, art));
+            else if (Skin.Sprite(SkinCatalog.SpeciesPortraitPrefix + w.Id) != null)
+            {
+                // Trứng rồng: hiện luôn chân dung loài sẽ nở.
+                var face = Ui.Image(rt, "Art", Color.clear);
+                Skin.Apply(face, SkinCatalog.SpeciesPortraitPrefix + w.Id);
+                face.preserveAspect = true;
+                Ui.Place(face.rectTransform, Ui.MiddleLeft, new Vector2(12, 0), new Vector2(art, art));
+            }
             else
             {
                 var box = Ui.Image(rt, "Art", Tokens.Placeholder, Tokens.RadiusS);
