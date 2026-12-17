@@ -57,6 +57,13 @@ Với tài khoản mới, hoàn tất 11 bước tutorial bằng nút hướng d
 - Trong **Cài đặt**, tắt rồi bật **Cảnh quan đảo trên máy này**. Kiểm tra lối đá, cây, hoa và khả năng chạm công trình. Vào **Xây** hoặc chọn chỗ nghỉ để xác nhận cảnh quan ẩn đi. Quay về đảo, kiểm tra cảnh quan xuất hiện lại khi đã đủ dữ liệu.
 - Mở hồ sơ rồng và cho ăn. Khi rồng khỏe và chuyển động được bật, kiểm tra bong bóng ăn rồi vui sau khi nhận biên nhận. Lặp lại đồng bộ cùng biên nhận để kiểm tra phản ứng chỉ phát một lần. Khi nhiều cảnh báo cùng xuất hiện, ưu tiên sức khỏe rồi đến đói và kiệt sức.
 
+**Kiểm tra rồng hỗ trợ sản xuất trong Editor**
+
+1. Sau hướng dẫn, mở **Rồng → Rồng Mộc → Thử hỗ trợ sản xuất**. Chạm **Chọn** trên Nông trại hoặc bấm tên công trình trong danh sách. Với rồng thiếu niên, kiểm tra 3/5 sao và mức mẫu +22,5%. Nông trại cấp 1 vẫn hiện 180 thức ăn/giờ. Thử cả tiếng Anh, cỡ chữ 200% và hai trạng thái của cảnh quan.
+2. Khi rồng rảnh, độ no từ 25%, năng lượng từ 20% và kho chưa đầy, bấm **Xem rồng làm thử**. Quan sát đường đi, động tác tại đích và đường về. Kiểm tra **Dừng xem thử**, Back, đổi bảng, kéo camera và tự thu phóng trong lúc xem. Bật giảm chuyển động để xem tư thế đứng tại đích trong ba giây. Khi máy chủ gửi trạng thái mới, chuyến đi phải dừng.
+3. Chọn một Nông trại hoặc Xưởng gỗ trên đảo rồi mở cùng nút và chọn rồng. Với kho đầy, công trình đang nâng cấp, rồng đói hoặc thiếu năng lượng, kiểm tra thông báo phù hợp. **Chăm sóc rồng** chỉ mở hồ sơ. Xem thử không gửi lệnh, phát thưởng, ghi phân công hoặc thay đổi chỉ số.
+4. Khi có tài nguyên, bấm riêng **Thu hoạch** hai lần liên tiếp. Đối chiếu một lệnh `building.collect` đúng công trình và kết quả thực tế từ máy chủ. Nếu có hai công trình cùng loại, kiểm tra vị trí và ID từng công trình. Bấm lại nút cũ sau khi đổi phiên hoặc đồng bộ không được gửi lệnh mới.
+
 **Kiểm tra chuyển động trên đảo**
 
 - Bật chuyển động, thu ở nông trại rồi đồng bộ. Số cộng phải khớp biên nhận và chỉ bay về ô thức ăn một lần. Lặp lại khi bật giảm chuyển động, kiểm tra hộp thưởng. Nhận thưởng nhiệm vụ vẫn dùng hộp riêng.

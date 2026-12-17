@@ -14,7 +14,7 @@ namespace Dravio.UI.World
     /// công trình, rồng và người là mô hình low-poly dựng bằng code (Core/Procedural), bóng đĩa dưới chân (UX10 §3),
     /// một đèn hướng từ trên–trái. Khi có art thì thay phần dựng mô hình trong <see cref="WorldBuilding"/>/<see cref="WorldDragon"/>.
     /// </summary>
-    public sealed class IslandWorld : MonoBehaviour
+    public sealed partial class IslandWorld : MonoBehaviour
     {
         public IslandCamera Camera { get; private set; }
         public bool SceneVisible { get; private set; } = true;
@@ -32,6 +32,9 @@ namespace Dravio.UI.World
             SceneVisible = visible;
             if (!visible)
             {
+#if UNITY_EDITOR
+                StopWorkPreview();
+#endif
                 // Never replay celebrations from before a full-screen visit.
                 foreach (Transform child in _buildingRoot)
                 {
@@ -305,6 +308,9 @@ namespace Dravio.UI.World
 
         public void SyncDragons(List<SceneDragonVM> vms, string selectedId)
         {
+#if UNITY_EDITOR
+            if (_authoritative) _visitModels = vms;
+#endif
             if (_dragonSkin != Skin.Id)
             {
                 foreach (var d in _dragons.Values) { d.gameObject.SetActive(false); Destroy(d.gameObject); }
@@ -876,7 +882,7 @@ namespace Dravio.UI.World
     /// theo họ (<see cref="DragonShapes"/>, dáng AN01) và tuổi, màu theo nguyên tố chính; bóng đĩa, vòng chọn.
     /// Nghỉ thì nhún chậm, vỗ cánh nhẹ và vẫy đuôi; đang làm việc thì nhanh hơn; giảm chuyển động thì đứng yên.
     /// </summary>
-    public sealed class WorldDragon : MonoBehaviour
+    public sealed partial class WorldDragon : MonoBehaviour
     {
         public Vector3 Home { get; private set; }
         public bool Working => _working;
@@ -1002,6 +1008,9 @@ namespace Dravio.UI.World
         {
             var home = new Vector3(vm.X, 0, vm.Z);
             bool moved = !_placed || (home - Home).sqrMagnitude > 0.01f || vm.Working != _working;
+#if UNITY_EDITOR
+            if (moved || _style != vm.IdleStyle) EndVisit();
+#endif
             Home = home;
             _working = vm.Working;
             if (_rng == null) _rng = new System.Random(vm.DragonId.GetHashCode());
@@ -1060,6 +1069,9 @@ namespace Dravio.UI.World
         public void Fed(float seconds)
         {
             if (_working || Dravio.UI.Kit.NightBorder.Level > 0.6f || seconds <= 0) return;
+#if UNITY_EDITOR
+            EndVisit();
+#endif
             // The local island calls Fed only on a new committed feed receipt.
             // A tap, a change of appetite or an idle gesture cannot start eating.
             if (_poseable)
@@ -1116,6 +1128,9 @@ namespace Dravio.UI.World
 
         void OnDisable()
         {
+#if UNITY_EDITOR
+            EndVisit();
+#endif
             // Do not resume the tail of a feed celebration after a full-screen visit.
             if (!_poseable) return;
             _hold = _happy = _eat = _beg = _play = 0;
@@ -1193,21 +1208,30 @@ namespace Dravio.UI.World
         void Update()
         {
             if (!_placed || _model == null) return;
-            Wander();
             float dt = Time.deltaTime;
+            bool workPose = _working;
+#if UNITY_EDITOR
+            if (Visiting)
+            {
+                AdvanceVisit(dt);
+                workPose = OnSite;
+            }
+            else
+#endif
+                Wander();
             bool reduced = DisplaySettings.ReducedMotion;
             // Advance transient state even when an approved skin owns animation.
             _happy = Mathf.Max(0, _happy - dt);
             _eat = Mathf.Max(0, _eat - dt);
             _beg = Mathf.Max(0, _beg - dt);
             _play = Mathf.Max(0, _play - dt);
-            bool tired = !_working && _style == DragonIdleStyle.Rest && !Eating && !Happy;
-            bool sleep = !_working && Dravio.UI.Kit.NightBorder.Level > 0.6f;
+            bool tired = !workPose && !_moving && _style == DragonIdleStyle.Rest && !Eating && !Happy;
+            bool sleep = !workPose && Dravio.UI.Kit.NightBorder.Level > 0.6f;
             float lying = sleep || tired ? 1f : 0f;
             _sleep = reduced ? lying : Mathf.MoveTowards(_sleep, lying, dt * (Eating ? 5f : 0.8f));
             if (_view != null && _useClips)
             {
-                string desired = _working ? "work" : sleep ? "sleep" : Eating ? "eat" : tired ? "tired" :
+                string desired = workPose ? "work" : sleep ? "sleep" : Eating ? "eat" : tired ? "tired" :
                     _beg > 0 ? "beg_food" : Happy || Playing ? "happy" : _moving ? "walk" : "idle";
                 if (_visualClip != desired)
                 {
@@ -1219,13 +1243,13 @@ namespace Dravio.UI.World
 
             // The phase remains continuous when speed changes. Blend pose
             // parameters rather than switching transforms at state boundaries.
-            float speed = _working ? 6f : _moving ? 9f : Happy ? 8f : 2f;
+            float speed = workPose ? 6f : _moving ? 9f : Happy ? 8f : 2f;
             _motionPhase = Mathf.Repeat(_motionPhase + dt * speed, Mathf.PI * 2f);
             float t = Time.time + _phase;
             float hop = Mathf.Abs(Mathf.Sin(_motionPhase + _phase)) *
-                (_working ? 0.12f : _moving ? 0.045f : Happy ? 0.14f : 0.035f);
-            float tail = Mathf.Sin(t * (_working ? 3f : Happy ? 8f : 1.3f)) * (Happy ? 25f : 14f);
-            float wing = 10f + Mathf.Sin(t * (_working ? 7f : 2.2f)) * (_working ? 28f : 14f);
+                (workPose ? 0.12f : _moving ? 0.045f : Happy ? 0.14f : 0.035f);
+            float tail = Mathf.Sin(t * (workPose ? 3f : Happy ? 8f : 1.3f)) * (Happy ? 25f : 14f);
+            float wing = 10f + Mathf.Sin(t * (workPose ? 7f : 2.2f)) * (workPose ? 28f : 14f);
             if (Playing)
             {
                 // Launch, land, pause and repeat. Body height follows a ballistic arc.
@@ -1262,6 +1286,17 @@ namespace Dravio.UI.World
         void PoseHead(float t, bool reduced, float blend)
         {
             float pitch = 0, yaw = 0, jaw = 0;
+#if UNITY_EDITOR
+            if (OnSite && !reduced)
+            {
+                // Two short rooting motions with a pause, feet planted.
+                float beat = Mathf.Repeat((_visitTime - _visit.WalkSeconds) * 2f, 3f);
+                float nod = beat < 2f ? Mathf.Sin(beat * Mathf.PI) : 0f;
+                pitch = 6f + 28f * nod * nod;
+                yaw = 9f * Mathf.Sin(beat * Mathf.PI * 2f / 3f);
+            }
+            else
+#endif
             if (Eating)
             {
                 // AN02 bite at 0.3s, then two smaller chews before the happy pose.

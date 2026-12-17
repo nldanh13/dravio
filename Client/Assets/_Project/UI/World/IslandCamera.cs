@@ -27,6 +27,9 @@ namespace Dravio.UI.World
             ? Mathf.Lerp(1f, DefaultIslandZoom, Mathf.InverseLerp(NearDistance, MidDistance, Distance))
             : Mathf.Lerp(DefaultIslandZoom, 0f, Mathf.InverseLerp(MidDistance, FarDistance, Distance));
         public bool IsAnimating => _animating;
+#if UNITY_EDITOR
+        internal int ManualViewChange { get; private set; }
+#endif
         public Func<bool> CanEnterWorld;
         public event Action WorldZoomRequested;
         bool _inputEnabled = true;
@@ -291,6 +294,9 @@ namespace Dravio.UI.World
         void Pan(Vector2 from, Vector2 to)
         {
             if (!Ground(from, out var a) || !Ground(to, out var b)) return;
+#if UNITY_EDITOR
+            ManualViewChange++;
+#endif
             _animating = false;
             Focus = _focusTarget = Clamp(Focus + (a - b), Distance);
             Apply();
@@ -299,6 +305,9 @@ namespace Dravio.UI.World
         public void ZoomAt(Vector2 screen, float factor)
         {
             if (!InputEnabled || Cam == null || factor <= 0 || float.IsNaN(factor) || float.IsInfinity(factor)) return;
+#if UNITY_EDITOR
+            ManualViewChange++;
+#endif
             float requested = Distance * factor;
             // Only an outward user gesture, never a programmatic focus or
             // placement zoom, may cross the world boundary.
