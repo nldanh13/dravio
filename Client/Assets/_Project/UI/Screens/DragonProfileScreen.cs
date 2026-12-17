@@ -555,6 +555,14 @@ namespace Dravio.UI.Screens
 
             // Nhóm 2: chăm sóc (ba chỉ số luôn hiện đủ, kèm chữ trạng thái và lý do) + việc hiện tại.
             Heading(list, Loc.Get("ui.dprof.group.care"));
+#if UNITY_EDITOR
+            if (!_vm.Preserved && Ctx.State.Account.TutorialDone)
+            {
+                var growth = Ui.Button(list, ButtonKind.Secondary, Loc.Get("ui.growth.title"), "dprof.growth");
+                Ui.Size(growth, height: Tokens.TouchMin);
+                growth.Clicked += () => Ctx.Root.Open(Dravio.Core.Navigation.DeepLink.Destination("dragon_growth", _dragonId));
+            }
+#endif
             var bioCol = Ui.Node("Bio", list);
             Ui.Column(bioCol, Tokens.Space1);
             UxId.Tag(bioCol.gameObject, "dprof.ov.bio");

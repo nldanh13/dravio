@@ -193,6 +193,43 @@ namespace Dravio.UI.World
             if (d.Right != null) d.Right.localRotation = Quaternion.Euler(0, 0, wing);
         }
 
+        // Single-dragon gestures are cosmetic. They never advance the biology clock.
+        float _gestureStart = -10;
+        bool _flight;
+
+        public void Greet(float elapsedSeconds, bool flight)
+        {
+            if (_pair || _a == null || _disposed || elapsedSeconds - _gestureStart < 1.35f) return;
+            _gestureStart = elapsedSeconds;
+            _flight = flight;
+        }
+
+        void Gesture(float elapsed)
+        {
+            float t = elapsed - _gestureStart;
+            if (_a == null || t < 0 || t >= 1.35f || DisplaySettings.ReducedMotion) return;
+            float motion = Ease(t, 0, .2f) * (1 - Ease(t, 1, 1.35f));
+            float u = Mathf.Clamp01((t - .19f) / .86f);
+            float arc = 4 * u * (1 - u);
+            float dip = Ease(t, 0, .15f) * (1 - Ease(t, .15f, .24f))
+                      + Ease(t, .94f, 1.05f) * (1 - Ease(t, 1.05f, 1.29f));
+            if (_flight)
+            {
+                _a.Root.localPosition += Vector3.up * (.29f * arc - .05f * dip);
+                _a.Root.localRotation = Quaternion.Euler(7 * dip, 143 - 15 * arc, -7 * arc);
+                float open = 17 + motion * (22 + 31 * Mathf.Sin((t - .17f) * Tau * 3.25f));
+                if (_a.Left != null) _a.Left.localRotation = Quaternion.Euler(0, 0, -open);
+                if (_a.Right != null) _a.Right.localRotation = Quaternion.Euler(0, 0, open);
+            }
+            else
+            {
+                _a.Eyes.localScale = new Vector3(1, 1 - .9f * motion, 1);
+                _a.Head.localRotation = Quaternion.Euler(-11 - 15 * motion, 11 + 20 * motion, 4 + 13 * motion);
+                _a.Jaw.localRotation = Quaternion.Euler(3 + 17 * motion, 0, 0);
+            }
+            _a.Tail.localRotation = Quaternion.Euler(10, _a.TailYaw + 26 * motion * Mathf.Sin(Tau * 2 * t), 0);
+        }
+
         // Time is relative to selection or the verified start. Jump to 2.4s to skip.
         public void Render(float elapsedSeconds, bool confirmed = false)
         {
@@ -211,7 +248,7 @@ namespace Dravio.UI.World
             Pose(_a, t, celebrate);
             Pose(_b, t, celebrate);
             _motes.localPosition = Vector3.up * (.72f + .059f * Mathf.Sin(2.22f * (t + (celebrate ? _phase : 0))));
-            if (!_pair) return;
+            if (!_pair) { Gesture(elapsedSeconds); return; }
             float flash = celebrate ? Ease(t, .64f, .99f) * (1 - Ease(t, 1.23f, 1.91f)) : 0;
             _petals.gameObject.SetActive(flash > 0);
             _petals.localScale = Vector3.one * flash * (.28f + .85f * Ease(t, .64f, 1.87f));

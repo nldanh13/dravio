@@ -65,6 +65,7 @@ namespace Dravio.App
         public RectTransform CanvasRoot => _canvas.Root;
         public Action OpenDiagnostics { get; set; }
         public Action OpenBattle { get; set; }
+        public Action<string> OpenDragonBattle { get; set; }
         public Action<string> OpenHatchery { get; set; }
         public Action<string> OpenPairs { get; set; }
         internal ReadPresentationClock Clock => _clock;
@@ -703,10 +704,42 @@ namespace Dravio.App
             else if (!inWorld) Label(body, T("unknown_model"));
             BuildFeedback(body, snapshot);
             DragonVitals(body, snapshot, dragon);
+            GrowthEntry(body, snapshot, dragon);
             if (inWorld && snapshot.CompletedSteps.Length == 11) WorkEntry(body, snapshot, "dragon", dragon.Id);
             if (snapshot.CompletedSteps.Length == 11) BuildCare(body, snapshot, dragon);
             if (inWorld) RestControl(body, snapshot, dragon.Id);
             PairEntry(body, snapshot, dragon.Id);
+        }
+
+        // The 015 snapshot includes current age, not a growth deadline.
+        // Keep the same profile selected during refresh. No local clock or
+        // related dragon IDs are consulted when creating the PvE draft.
+        void GrowthEntry(Transform body, SliceSnapshot snapshot, SliceSnapshot.DragonRow dragon)
+        {
+            bool Current() => OwnsSurface && _kind == "dragon" && _id == dragon.Id &&
+                _ctx.GameState.CanWrite && !_ctx.Bus.LocalBusy && !_ctx.Bus.BattlePending &&
+                SameCheckpoint(snapshot, _ctx.GameState.Snapshot);
+            if (snapshot.CompletedSteps?.Length != 11 || snapshot.ConfigVersion != 1 || !snapshot.ServerReady ||
+                !Current()) return;
+            if (dragon.Age != "adult")
+            {
+                Label(body, Loc.Get("ui.growth.local"));
+                Button(body, T("refresh"), "auth.growth.refresh", () =>
+                {
+                    if (Current()) RunOperation(LocalOperation.Refresh);
+                });
+            }
+            if (OpenDragonBattle == null || !_ctx.Bus.LocalBattleAvailable) return;
+            string reason = IslandBattlePlan.IneligibleKey(dragon);
+            var party = Button(body, Loc.Get("ui.growth.party"), "auth.growth.party", () =>
+            {
+                if (Current() && IslandBattlePlan.Eligible(dragon)) OpenDragonBattle(dragon.Id);
+            }, primary: reason == null);
+            if (reason != null)
+            {
+                party.SetEnabled(false, Loc.Get(reason));
+                Label(body, Loc.Get(reason));
+            }
         }
 
         void PairEntry(Transform body, SliceSnapshot snapshot, string dragonId = null)

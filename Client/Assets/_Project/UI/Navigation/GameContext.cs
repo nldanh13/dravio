@@ -21,7 +21,7 @@ namespace Dravio.UI.Navigation
 
         public long Now => Clock.NowSeconds;
 #if UNITY_EDITOR
-        // Set only by the dedicated breeding playtest. The clock jump
+        // Set only by the dedicated breeding and growth playtests. The clock jump
         // cannot resolve a pending confirmation or claim an incubated egg.
         public bool BreedingDemo;
         bool CanAdvanceDemo =>
@@ -35,6 +35,21 @@ namespace Dravio.UI.Navigation
         public void SkipDemoJob(string id)
         {
             if (CanSkipDemoJob(id)) Bus.AdvanceDemoJob(this, id);
+        }
+
+        public long DemoGrowthDeadline(string id)
+        {
+            if (!CanAdvanceDemo || State.Jobs.Count != 0 || string.IsNullOrEmpty(id)) return 0;
+            var d = State.Dragon(id);
+            if (d == null || d.Evolving || (d.Task != null && d.Task.EndAt > Now)) return 0;
+            long end = DemoGrowth.NextAt(d);
+            return end > Now ? end : 0;
+        }
+
+        public void SkipDemoGrowth(string id, long deadline)
+        {
+            if (deadline > 0 && deadline == DemoGrowthDeadline(id))
+                Bus.AdvanceDemoGrowth(this, id, deadline);
         }
 
         // Only after every job has been settled. The clock moves to a recorded

@@ -1,0 +1,206 @@
+using Dravio.Domain.Fixtures;
+using Dravio.Domain.Presenters;
+using Dravio.Domain.State;
+using NUnit.Framework;
+
+namespace Dravio.Tests
+{
+    public class DemoGrowthTests
+    {
+        const long Now = 1_800_000_000;
+        const int Hour = 3600;
+        static IslandState Island(out DragonState d, string species = "DRG_001", int satiety = 100,
+            AgeStage age = AgeStage.Baby, int energy = 100, int health = 100, bool preserved = false)
+        {
+            var s = new IslandState();
+            d = new DragonState
+            {
+                Id = "test", SpeciesId = species, Age = age, BornAt = Now,
+                Satiety = satiety, Health = health, Energy = energy
+            };
+            (preserved ? s.Preserved : s.Dragons).Add(d);
+            DemoGrowth.Begin(d, Now, preserved);
+            return s;
+        }
+
+        [TestCase("DRG_001", 4860, 29160)]
+        [TestCase("DRG_006", 6480, 38880)]
+        [TestCase("DRG_011", 9720, 58320)]
+        public void Well_fed_hatchlings_match_verified_idle_boundaries(string id, int baby, int juvenile)
+        {
+            var s = Island(out var d, id);
+            Assert.True(DemoGrowth.WellFed(d));
+            Assert.AreEqual(Now + baby, DemoGrowth.NextAt(d));
+            DemoGrowth.Advance(s, Now + baby - 1);
+            Assert.AreEqual(AgeStage.Baby, d.Age);
+            Assert.AreEqual(baby - 1, DemoGrowth.Elapsed(d));
+            DemoGrowth.Begin(d, Now + baby - 1);
+            Assert.AreEqual(Now + baby, DemoGrowth.NextAt(d), "A second registration cannot restart growth.");
+            Assert.True(DemoGrowth.Advance(s, Now + baby));
+            Assert.AreEqual(AgeStage.Juvenile, d.Age);
+            Assert.AreEqual(0, DemoGrowth.Elapsed(d));
+            Assert.AreEqual(juvenile, DemoGrowth.Duration(d));
+            DemoGrowth.Advance(s, Now + baby + juvenile - 1);
+            Assert.AreEqual(AgeStage.Juvenile, d.Age);
+            Assert.True(DemoGrowth.Advance(s, Now + baby + juvenile));
+            Assert.AreEqual(AgeStage.Adult, d.Age);
+            Assert.AreEqual(0, DemoGrowth.NextAt(d));
+            Assert.False(DemoGrowth.WellFed(d));
+            Assert.AreEqual(Now, d.BornAt);
+            Assert.AreEqual(100 - (baby + juvenile) / Hour, d.Satiety);
+        }
+
+        [TestCase(0, 4860)]
+        [TestCase(1, 5400)]
+        public void Feeding_after_a_dip_below_75_only_helps_the_following_stage(int extraSeconds, int expected)
+        {
+            var s = Island(out var d, satiety: 76);
+            Assert.AreEqual(Now + 5400, DemoGrowth.NextAt(d), "Forecast accounts for hunger before the deadline.");
+            DemoGrowth.Advance(s, Now + Hour + extraSeconds);
+            Assert.AreEqual(75, d.Satiety);
+            DemoGrowth.SetSatiety(d, 100);
+            Assert.AreEqual(Now + expected, DemoGrowth.NextAt(d));
+            DemoGrowth.Advance(s, Now + expected);
+            Assert.AreEqual(AgeStage.Juvenile, d.Age);
+            Assert.True(DemoGrowth.WellFed(d));
+            Assert.AreEqual(Now + expected + 29160, DemoGrowth.NextAt(d));
+        }
+
+        [Test]
+        public void Repeated_ticks_match_one_jump_past_work_growth_recovery_and_conservation()
+        {
+            var left = Island(out var a, "DRG_011", energy: 90, health: 55);
+            var right = Island(out var b, "DRG_011", energy: 90, health: 55);
+            foreach (var d in new[] { a, b })
+                d.Task = new DragonTask { Kind = "production", EndAt = Now + 5 * Hour + 103 };
+            const long stop = Now + 94 * Hour;
+            DemoGrowth.Advance(left, stop);
+            for (long t = Now; t < stop; t += 239) DemoGrowth.Advance(right, t);
+            DemoGrowth.Advance(right, stop);
+            Assert.AreEqual(AgeStage.Adult, a.Age);
+            Assert.AreEqual(0, a.Satiety);
+            Assert.AreEqual(100, a.Energy);
+            Assert.Less(a.Health, 100);
+            Assert.AreEqual((a.Age, a.Satiety, a.Health, a.Energy), (b.Age, b.Satiety, b.Health, b.Energy));
+            Assert.False(DemoGrowth.Advance(right, stop));
+            Assert.False(DemoGrowth.Advance(right, stop - Hour));
+            DemoGrowth.Advance(right, long.MaxValue);
+            Assert.AreEqual(30, b.Health);
+            Assert.AreEqual(1, right.Dragons.Count);
+            Assert.AreEqual(0, b.Exp);
+        }
+
+        [Test]
+        public void Rest_heals_only_until_satiety_50_and_evolution_does_not_catch_up()
+        {
+            var s = Island(out var d, satiety: 51, energy: 12, health: 60);
+            DemoGrowth.Advance(s, Now + 2 * Hour);
+            Assert.AreEqual((49, 42, 65), (d.Satiety, d.Energy, d.Health));
+            d.Evolving = true;
+            Assert.AreEqual(0, DemoGrowth.NextAt(d));
+            Assert.False(DemoGrowth.Advance(s, Now + 100 * Hour));
+            d.Evolving = false;
+            Assert.AreEqual(Now + 98 * Hour + 5400 + 32400, DemoGrowth.NextAt(d));
+            Assert.AreEqual((49, 42, 65), (d.Satiety, d.Energy, d.Health));
+        }
+
+        [Test]
+        public void Storing_and_resuming_settles_entry_freezes_every_meter_and_preserves_cooldowns()
+        {
+            var s = Island(out var d, energy: 20, health: 50);
+            d.BreedReadyAt = Now + Hour;
+            DemoGrowth.SetPreserved(d, true, Now + Hour);
+            s.Dragons.Remove(d);
+            s.Preserved.Add(d);
+            Assert.AreEqual((99, 35, 55), (d.Satiety, d.Energy, d.Health));
+            Assert.AreEqual(0, DemoGrowth.NextAt(d));
+            Assert.AreEqual(Hour, DemoGrowth.Elapsed(d));
+            Assert.False(DemoGrowth.Advance(s, Now + 48 * Hour));
+            DemoGrowth.SetSatiety(d, 100);
+            s.Preserved.Clear();
+            s.Dragons.Add(d);
+            DemoGrowth.SetPreserved(d, false, Now + 48 * Hour);
+            Assert.AreEqual(Now + Hour, d.BreedReadyAt);
+            Assert.AreEqual((99, 35, 55), (d.Satiety, d.Energy, d.Health));
+            Assert.AreEqual(Now + 47 * Hour + 4860, DemoGrowth.NextAt(d));
+            DemoGrowth.Advance(s, DemoGrowth.NextAt(d));
+            Assert.AreEqual(AgeStage.Juvenile, d.Age);
+        }
+
+        [Test]
+        public void Newborn_in_storage_waits_for_activation_and_legacy_islands_do_not_age()
+        {
+            var s = Island(out var d, preserved: true);
+            Assert.AreEqual(0, DemoGrowth.NextAt(d));
+            s.Preserved.Remove(d);
+            s.Dragons.Add(d);
+            DemoGrowth.SetPreserved(d, false, Now + 50 * Hour);
+            Assert.AreEqual(Now + 50 * Hour + 4860, DemoGrowth.NextAt(d));
+
+            var legacy = FakeIsland.Create(Now);
+            var original = legacy.Dragon("DRG_A5");
+            Assert.False(DemoGrowth.IsTracked(original));
+            Assert.False(DemoGrowth.Advance(legacy, Now + 30 * 86400));
+            Assert.AreEqual(AgeStage.Baby, original.Age);
+            var unknown = new DragonState { SpeciesId = "unknown" };
+            DemoGrowth.Begin(unknown, Now);
+            Assert.False(DemoGrowth.IsTracked(unknown));
+            Assert.Zero(DemoGrowth.NextAt(unknown));
+            Assert.Zero(DemoGrowth.NextAt(null));
+        }
+
+        [Test]
+        public void Fake_server_roster_moves_pause_the_stage_and_resume_before_combat()
+        {
+            long now = Now;
+            var s = FakeIsland.CreateGrowth(now);
+            var server = new FakeServer(s, P1Rules.Default, () => now);
+            var child = s.Dragon(FakeIsland.GrowthChildId);
+            long original = DemoGrowth.NextAt(child);
+            long food = s.Balance("food");
+            Assert.IsNotNull(PvePresenter.Ineligible(child, now));
+            now += 1800;
+            void Move(string destination)
+            {
+                var receipt = server.Resolve("move-" + destination, DragonPresenter.RosterMoveEndpoint,
+                    child.Id, "dragon_id=" + child.Id + "&destination=" + destination);
+                Assert.True(receipt.Accepted, receipt.ErrorCode);
+                FakeServer.Apply(s, receipt);
+            }
+            Move("preserved");
+            Assert.AreEqual(1800, DemoGrowth.Elapsed(child));
+            now += 24 * Hour;
+            server.AdvanceTo(now);
+            Assert.AreEqual(0, DemoGrowth.NextAt(child));
+            Assert.AreEqual(100, child.Satiety);
+            Move("active");
+            Assert.AreEqual(original + 24 * Hour, DemoGrowth.NextAt(child));
+            now = DemoGrowth.NextAt(child);
+            Assert.True(server.AdvanceTo(now).Exists(c => c.Biology));
+            Assert.IsNull(PvePresenter.Ineligible(child, now));
+            Assert.AreEqual(AgeStage.Juvenile, child.Age);
+            Assert.AreEqual(food, s.Balance("food"));
+            Assert.AreEqual(0, child.Exp);
+            Assert.False(server.AdvanceTo(now).Exists(c => c.Biology));
+        }
+
+        [Test]
+        public void All_species_catch_up_to_the_same_state_in_one_jump_or_many_ticks()
+        {
+            foreach (var def in SpeciesCatalog.P1.All)
+            {
+                var left = Island(out var a, def.Id);
+                var right = Island(out var b, def.Id);
+                long next = DemoGrowth.NextAt(a);
+                DemoGrowth.Advance(left, next);
+                Assert.AreEqual(AgeStage.Juvenile, a.Age, def.Id);
+                long adult = DemoGrowth.NextAt(a);
+                for (long t = next + 177; t < adult; t += 177) DemoGrowth.Advance(left, t);
+                DemoGrowth.Advance(left, adult);
+                DemoGrowth.Advance(right, adult);
+                Assert.AreEqual(AgeStage.Adult, a.Age, def.Id);
+                Assert.AreEqual((a.Age, a.Satiety, a.Energy, a.Health), (b.Age, b.Satiety, b.Energy, b.Health), def.Id);
+            }
+        }
+    }
+}

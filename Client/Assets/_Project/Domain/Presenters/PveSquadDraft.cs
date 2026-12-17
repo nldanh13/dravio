@@ -1,0 +1,181 @@
+using System;
+using System.Collections.Generic;
+using Dravio.Core.Navigation;
+using Dravio.Core.Text;
+using Dravio.Domain.State;
+using Dravio.Domain.ViewModels;
+
+namespace Dravio.Domain.Presenters
+{
+    /// <summary>Local S41 choices. Only an accepted battle updates the saved team.</summary>
+    public sealed class PveSquadDraft
+    {
+        readonly string[] _slots = new string[PveCatalog.TeamMax];
+        public string FocusId { get; }
+        public string Tactics { get; private set; }
+        public string StageId { get; }
+        public string At(int slot) => _slots[slot];
+
+        public static string FamilyLink(string stageId, string childId, string parentId) =>
+            new DeepLink("pve_prep", new Dictionary<string, string>
+            {
+                { "stage", stageId }, { "dragon", childId }, { "parent", parentId },
+            }).ToString();
+
+        // For a labeled "Fight with <name>" action only. Opening a link never
+        // chooses a partner on the player's behalf or substitutes another one.
+        public static DragonState AvailableParent(IslandState state, DragonState child, long now)
+        {
+            if (child?.ParentIds == null || Available(state, now, child.Id) != child) return null;
+            foreach (string id in child.ParentIds)
+                if (id != child.Id && Available(state, now, id) is DragonState parent) return parent;
+            return null;
+        }
+
+        public PveSquadDraft(IslandState state, DeepLink link, long now, P1Rules rules)
+        {
+            StageId = (rules.Pve.Get(link.Arg("stage")) ?? PvePresenter.NextStage(state, rules.Pve)).Id;
+            FocusId = link.Arg("dragon");
+            Tactics = KnownTactics(state.Pve.Tactics);
+            if (link.Arg("draft") == "1")
+            {
+                // A settings rebuild must preserve manual removals and slot order.
+                Tactics = KnownTactics(link.Arg("tactics"));
+                for (int i = 0; i < _slots.Length; i++)
+                    SetIfAvailable(state, now, i, link.Arg("slot" + i));
+            }
+            else if (FocusId == null) FillLast(state, now);
+            else
+            {
+                // A stale link opens an empty draft, never an unrelated saved team.
+                var child = Available(state, now, FocusId);
+                if (child == null) return;
+                var parentId = link.Arg("parent");
+                if (parentId == null) _slots[0] = child.Id;
+                else if (parentId != child.Id && child.ParentIds != null &&
+                    Array.IndexOf(child.ParentIds, parentId) >= 0 && Available(state, now, parentId) != null)
+                {
+                    _slots[0] = parentId;
+                    _slots[3] = child.Id;
+                }
+            }
+        }
+
+        public DeepLink RebuildLink()
+        {
+            var args = new Dictionary<string, string> { { "stage", StageId }, { "draft", "1" }, { "tactics", Tactics } };
+            if (FocusId != null) args.Add("dragon", FocusId);
+            for (int i = 0; i < _slots.Length; i++) if (_slots[i] != null) args.Add("slot" + i, _slots[i]);
+            return new DeepLink("pve_prep", args);
+        }
+
+        static string KnownTactics(string value) =>
+            Array.IndexOf(PvePresenter.Tactics, value) >= 0 ? value : PvePresenter.Tactics[0];
+
+        static DragonState Available(IslandState state, long now, string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            var d = state.Dragon(id);
+            return d != null && PvePresenter.Ineligible(d, now) == null ? d : null;
+        }
+
+        void SetIfAvailable(IslandState state, long now, int index, string id)
+        {
+            if (Available(state, now, id) != null && Array.IndexOf(_slots, id) < 0)
+                _slots[index] = id;
+        }
+
+        public void FillLast(IslandState state, long now)
+        {
+            Array.Clear(_slots, 0, _slots.Length);
+            var saved = state.Pve.LastLineup;
+            for (int i = 0; i < saved.Length && i < _slots.Length; i++)
+                SetIfAvailable(state, now, i, saved[i]);
+            Tactics = KnownTactics(state.Pve.Tactics);
+        }
+
+        public void CycleTactics()
+        {
+            var choices = PvePresenter.Tactics;
+            Tactics = choices[(Array.IndexOf(choices, Tactics) + 1) % choices.Length];
+        }
+
+        public void Remove(int slot, string expectedId)
+        {
+            if (_slots[slot] == expectedId) _slots[slot] = null;
+        }
+
+        public bool Swap(int from, string expectedId, int to)
+        {
+            if (from < 0 || to < 0 || from >= _slots.Length || to >= _slots.Length ||
+                from == to || string.IsNullOrEmpty(expectedId) || _slots[from] != expectedId) return false;
+            _slots[from] = _slots[to];
+            _slots[to] = expectedId;
+            return true;
+        }
+
+        public string Toggle(IslandState state, long now, string id)
+        {
+            if (string.IsNullOrEmpty(id)) return "error.LINEUP_INVALID";
+            int slot = Array.IndexOf(_slots, id);
+            if (slot >= 0) { _slots[slot] = null; return null; }
+            var d = state.Dragon(id);
+            if (d == null) return "error.DRAGON_INELIGIBLE";
+            string reason = PvePresenter.Ineligible(d, now);
+            if (reason != null) return reason;
+            int free = Array.IndexOf(_slots, null);
+            if (free < 0) return "ui.arena.full";
+            _slots[free] = id;
+            return null;
+        }
+
+        public DragonState SelectedParent(IslandState state)
+        {
+            if (string.IsNullOrEmpty(FocusId) || Array.IndexOf(_slots, FocusId) < 0) return null;
+            var child = state.Dragon(FocusId);
+            if (child?.ParentIds != null)
+                foreach (var id in child.ParentIds)
+                    if (!string.IsNullOrEmpty(id) && id != FocusId && Array.IndexOf(_slots, id) >= 0 &&
+                        state.Dragon(id) is DragonState parent) return parent;
+            return null;
+        }
+
+        public PrepScreenVM Preview(IslandState state, long now, Lang lang, P1Rules rules)
+        {
+            // A moved dragon has no visible tile to remove. Drop its opaque ID too.
+            for (int i = 0; i < _slots.Length; i++)
+                if (_slots[i] != null && state.Dragon(_slots[i]) == null) _slots[i] = null;
+            var vm = PvePresenter.Prep(state, StageId, _slots, Tactics, now, lang, rules);
+            var locked = PvePresenter.LockReason(state, rules.Pve.Get(StageId), lang);
+            if (locked != null && vm.Fight.Enabled)
+            {
+                vm.Fight.Enabled = false;
+                vm.Fight.DisabledReasonText = locked;
+            }
+            return vm;
+        }
+
+        public static string Skills(DragonState d, Lang lang, P1Rules rules)
+        {
+            var labels = new List<string>();
+            foreach (string id in SkillsPresenter.SlotIds(d))
+            {
+                var def = rules.Skills.Get(id);
+                if (def == null || def.Effect == "build_bonus_pct" || def.Effect == "production_bonus_pct") continue;
+                var skill = d.Skills.Find(x => x.Id == id);
+                labels.Add(def.Name.Get(lang) + " " + Loc.Format("ui.hud.level", lang, ("n", skill.Level.ToString())));
+            }
+            return labels.Count == 0 ? Loc.Get("ui.prep.no_skills", lang) : string.Join("  ·  ", labels);
+        }
+
+        public static string Progress(BattleOutcome outcome, string id, Lang lang)
+        {
+            if (!outcome.Progress.TryGetValue(id, out var g)) return null;
+            string level = g.after > g.before
+                ? Loc.Format("ui.result.level_up", lang, ("before", g.before.ToString()), ("after", g.after.ToString()))
+                : Loc.Format("ui.hud.level", lang, ("n", g.after.ToString()));
+            string credit = "+" + Fmt.Number(g.xp, NumberStyle.Full, lang) + " XP";
+            return credit + "  ·  " + level;
+        }
+    }
+}

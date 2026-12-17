@@ -34,13 +34,20 @@ namespace Dravio.Editor
         }
 
         const string Breeding = "Dravio.PlayBreedingDemo";
+        const string Growth = "Dravio.PlayGrowthDemo";
 
         [MenuItem("Dravio/Chơi thử lai rồng (Demo)")]
-        static void PlayFamilies()
+        static void PlayFamilies() => PlayFamilyDemo(false);
+
+        [MenuItem("Dravio/Chơi thử nuôi rồng (Demo)")]
+        static void PlayGrowth() => PlayFamilyDemo(true);
+
+        static void PlayFamilyDemo(bool growth)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || SessionState.GetBool(Breeding, false)) return;
-            if (!EditorUtility.DisplayDialog("Chơi thử lai rồng",
-                "Mở đảo mẫu với ba rồng trưởng thành. Bạn có thể tua thời gian lai và ấp. Tiến trình thử kết thúc khi dừng Play.",
+            if (!EditorUtility.DisplayDialog(growth ? "Chơi thử nuôi rồng" : "Chơi thử lai rồng",
+                growth ? "Nuôi rồng mới nở, học kỹ năng và vào trận cùng bố mẹ. Tiến trình thử kết thúc khi dừng Play."
+                    : "Mở đảo mẫu với ba rồng trưởng thành. Bạn có thể tua thời gian lai và ấp. Tiến trình thử kết thúc khi dừng Play.",
                 "Chơi thử", "Hủy")) return;
             var boot = BootSceneSetup.EnsureBootScene();
             if (boot == null) return;
@@ -51,6 +58,7 @@ namespace Dravio.Editor
             SessionState.SetString(Breeding + ".mode", Environment.GetEnvironmentVariable(Mode) ?? "");
             SessionState.SetString(Breeding + ".path", Environment.GetEnvironmentVariable(Connection) ?? "");
             SessionState.SetBool(Breeding, true);
+            SessionState.SetBool(Growth, growth);
             EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(boot);
             Environment.SetEnvironmentVariable(Connection, null);
             Environment.SetEnvironmentVariable(Mode, "demo");
@@ -72,6 +80,7 @@ namespace Dravio.Editor
             Environment.SetEnvironmentVariable(Mode, SessionState.GetString(Breeding + ".mode", ""));
             Environment.SetEnvironmentVariable(Connection, SessionState.GetString(Breeding + ".path", ""));
             SessionState.EraseBool(Breeding);
+            SessionState.EraseBool(Growth);
             foreach (string suffix in new[] { ".mode", ".path", ".scene" }) SessionState.EraseString(Breeding + suffix);
         }
 

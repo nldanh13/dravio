@@ -369,7 +369,8 @@ namespace Dravio.Domain.Presenters
                     foreach (var id in o.Team)
                     {
                         var d = s.Dragon(id);
-                        if (d != null) vm.Xp.Add((DragonPresenter.DisplayName(d, lang), "+" + Fmt.Number(o.Xp, NumberStyle.Full, lang) + " XP"));
+                        int earned = o.Progress.TryGetValue(id, out var progress) ? progress.xp : o.Xp;
+                        if (d != null) vm.Xp.Add((DragonPresenter.DisplayName(d, lang), "+" + Fmt.Number(earned, NumberStyle.Full, lang) + " XP"));
                     }
                 if (!o.FirstWin)
                     vm.LeftText = o.Rewards == null ? Loc.Get("ui.result.no_repeat", lang)
@@ -441,6 +442,10 @@ namespace Dravio.Domain.Presenters
         public QuestReward[] Rewards;
         public int Xp;
         public readonly List<string> Team = new List<string>();
+        public DemoReplay Portraits;
+        public readonly List<int> EnemyMaxima = new List<int>();
+        public readonly Dictionary<string, (int before, int after, int xp)> Progress =
+            new Dictionary<string, (int, int, int)>(StringComparer.Ordinal);
         /// <summary>Nhật ký trận (H05 §3: t, actor, target, damage, flags) — chỉ để phát lại, không tính lại.</summary>
         public readonly List<BattleEvent> Log = new List<BattleEvent>();
         public string EnemyId;
@@ -454,10 +459,12 @@ namespace Dravio.Domain.Presenters
     public sealed class BattleEvent
     {
         public int Tick;
+        public int EnemyIndex, EnemyActorIndex = -1;
+        public string SkillId;
         /// <summary>"enemy" hoặc dragon_id.</summary>
         public string Actor, Target;
         /// <summary>Sát thương (hoặc lượng hồi khi Heal).</summary>
         public int Amount;
-        public bool Crit, Counter, Heal, Defeat;
+        public bool Crit, Counter, Heal, Defeat, Cast;
     }
 }

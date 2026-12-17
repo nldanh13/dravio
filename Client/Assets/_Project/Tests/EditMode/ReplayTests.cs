@@ -64,7 +64,8 @@ namespace Dravio.Tests
         {
             var s = FakeIsland.Create(Now);
             s.Pve.FirstWins.Add("PVE_004");
-            var o = Fight(s, "l1", "PVE_005", "DRG_A3");
+            s.Pve.FirstWins.Add("PVE_005"); // Two opponents outmatch the single juvenile.
+            var o = Fight(s, "l1", "PVE_006", "DRG_A3");
             Assert.IsFalse(o.Win);
             int end = ReplayPresenter.EndTick(o);
             var last = ReplayPresenter.Frame(s, o, end - 1, end, Lang.Vi, R);

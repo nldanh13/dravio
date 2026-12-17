@@ -76,7 +76,7 @@ test('required case lists match the selected startup, gameplay and LQA methods i
         'AuthoritativeQuestGuideTests', 'AuthoritativePlacementTests', 'AuthoritativeHarvestReactionTests',
         'AuthoritativeBuildCatalogTests', 'AuthoritativeDragonCareTests', 'AuthoritativeRewardGridTests',
         'AuthoritativeLandscapeTests', 'AuthoritativeHarvestAllTests', 'AuthoritativeIslandBattleTests',
-        'AuthoritativeHatcheryTests', 'AuthoritativeIslandPairTests'] : [name];
+        'AuthoritativeHatcheryTests', 'AuthoritativeIslandPairTests', 'AuthoritativeGrowthTests'] : [name];
     const source = parts.map(part => readFileSync(new URL('../../Assets/_Project/Tests/PlayMode/' + part + '.cs',
       import.meta.url), 'utf8')).join('\n');
     const classOffset = source.indexOf('class ' + name);

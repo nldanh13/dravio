@@ -72,15 +72,17 @@ namespace Dravio.App
                     _island.Update(true);
                     _island.OpenEggQuest(id);
                 };
-                _pairs.OpenBattle = stage =>
+                void ShowBattle(string stage, string dragon)
                 {
-                    if (!_battle.Open(stage)) return;
+                    if (!_battle.Open(stage, dragon)) return;
                     _pairs.Close();
                     _hatchery.Close();
                     _island.ClearSelection();
                     _island.Update(false);
-                };
-                _hatchery.OpenBattle = _island.OpenBattle = () => _pairs.OpenBattle(null);
+                }
+                _pairs.OpenBattle = stage => ShowBattle(stage, null);
+                _island.OpenDragonBattle = dragon => ShowBattle(null, dragon);
+                _hatchery.OpenBattle = _island.OpenBattle = () => ShowBattle(null, null);
                 _pairs.OpenHatchery = _battle.OpenHatchery = _island.OpenHatchery = egg =>
                 {
                     if (!_hatchery.Open(egg)) return;

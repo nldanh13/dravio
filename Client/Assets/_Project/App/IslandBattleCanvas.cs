@@ -30,7 +30,7 @@ namespace Dravio.App
         SliceSnapshot.EggRow[] _eggsAtLaunch;
         LocalBattleFrame _receipt;
         RewardReceipt _loot;
-        string _requestedStage, _previousId, _error, _selected;
+        string _requestedStage, _previousId, _error, _selected, _replacement;
         int _generation;
         bool _dirty, _canRetry, _teamCanStart;
         public bool Active { get; private set; }
@@ -67,7 +67,7 @@ namespace Dravio.App
         bool Current(SliceSnapshot s) => SameSession(s) && s.Revision == _read.Revision &&
             s.AsOfMilliseconds == _read.AsOfMilliseconds;
 
-        public bool Open(string stageId = null)
+        public bool Open(string stageId = null, string dragonId = null)
         {
             var bus = _ctx.Bus;
             var s = _ctx.GameState.Snapshot;
@@ -76,6 +76,13 @@ namespace Dravio.App
             _read = s;
             _plan.Reconcile(s);
             if (stageId != null && !_plan.Choose(stageId)) return false;
+            if (dragonId != null)
+            {
+                if (bus.BattlePending || !s.ActiveDragons.Any(d => d.Id == dragonId && IslandBattlePlan.Eligible(d))) return false;
+                if (_plan.Include(dragonId)) _selected = dragonId;
+                else _replacement = dragonId;
+            }
+            _rosterScroll = null;
             Active = true;
             _scaler.referenceResolution = Tokens.CanvasDp;
             _root.gameObject.SetActive(true);
@@ -105,7 +112,7 @@ namespace Dravio.App
             _root.gameObject.SetActive(false);
             AuthoritativeIslandCanvas.Clear(_safe);
             _read = null;
-            _selected = _requestedStage = _previousId = _error = null;
+            _replacement = _selected = _requestedStage = _previousId = _error = null;
             _loot = null;
             _receipt = null;
             _eggsAtLaunch = _newEggs = Array.Empty<SliceSnapshot.EggRow>();
@@ -136,7 +143,7 @@ namespace Dravio.App
         void Fight()
         {
             var bus = _ctx.Bus;
-            if (_page != Page.Team || !bus.CanStartBattle || bus.BattlePending || !bus.LocalBattleAvailable) return;
+            if (_page != Page.Team || _replacement != null || !bus.CanStartBattle || bus.BattlePending || !bus.LocalBattleAvailable) return;
             var selection = _plan.Build(_ctx.GameState.Snapshot);
             var previous = bus.LastBattle?.BattleId;
             if (selection == null || _ctx.Startup?.Battle(selection) != true) return;
@@ -226,6 +233,10 @@ namespace Dravio.App
             }
             if (!_root.gameObject.activeSelf) _root.gameObject.SetActive(true);
             bool changed = !Current(s);
+            // Slot choices are bound to the reviewed roster, never to new
+            // occupants at the same indices after a sync.
+            if (_replacement != null && (changed || bus.BattlePending || !_ctx.GameState.CanWrite))
+            { Close(); return; }
             _read = s;
             if (_page == Page.Team && !bus.LocalBusy)
             {

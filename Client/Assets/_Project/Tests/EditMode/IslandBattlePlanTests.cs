@@ -21,6 +21,53 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Profile_inclusion_is_idempotent_and_never_replaces_a_slot_without_a_choice()
+        {
+            var read = Read(6);
+            var plan = new IslandBattlePlan();
+            plan.Reconcile(read);
+            Assert.IsFalse(plan.Include("d0", 1), "Replacement requires a full team");
+            Assert.IsFalse(plan.Include("missing"));
+            for (int i = 0; i < 5; i++) Assert.IsTrue(plan.Include("d" + i));
+            Assert.IsTrue(plan.SetPriority(1, "strongest"));
+            Assert.IsTrue(plan.Include("d1"));
+            Assert.IsFalse(plan.Include("d5"));
+            Assert.IsFalse(plan.Include("d5", 5));
+            Assert.IsFalse(plan.Include("d0", 3), "Never duplicate an existing member");
+            Assert.IsTrue(plan.Include("d5", 3));
+            var team = plan.Build(read).Team;
+            CollectionAssert.AreEqual(new[] { "d0", "d1", "d2", "d5", "d4" }, team.Select(m => m.DragonId));
+            Assert.AreEqual("strongest", team[1].TargetPriority);
+            Assert.AreEqual("nearest", team[3].TargetPriority);
+        }
+
+        [Test]
+        public void Profile_reasons_match_the_same_eligibility_check_as_the_fight()
+        {
+            var read = Read();
+            var d = read.ActiveDragons.Single();
+            var plan = new IslandBattlePlan();
+            void Check(string key)
+            {
+                plan.Reconcile(read);
+                Assert.AreEqual(key, IslandBattlePlan.IneligibleKey(d));
+                Assert.AreEqual(key == null, plan.Include(d.Id));
+            }
+            d.Age = "baby";
+            Check("ui.prep.reason.age");
+            d.Age = "juvenile";
+            Check(null);
+            d.HealthMilli--;
+            Check("ui.prep.reason.health");
+            d.HealthMilli++;
+            d.Activity = "breeding";
+            Check("ui.prep.reason.busy");
+            d.Activity = "idle";
+            d.EquippedSkillIds = null;
+            Check("ui.local_pve.ineligible");
+        }
+
+        [Test]
         public void Only_the_four_wire_stages_are_selectable_and_previous_wins_are_server_owned()
         {
             var read = Read();
