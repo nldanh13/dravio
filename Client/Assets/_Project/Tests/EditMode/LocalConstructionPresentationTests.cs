@@ -20,6 +20,69 @@ namespace Dravio.Tests
             return s;
         }
 
+        [TestCase(Lang.Vi, "1.780")]
+        [TestCase(Lang.En, "1,780")]
+        public void Upgrade_comparison_follows_the_published_farm_and_spendable_balance(Lang lang, string capacity)
+        {
+            var s = Snapshot();
+            s.HqLevel = 2;
+            s.Buildings[0].Level = 2;
+            var command = LocalP1Command.At(s, LocalP1Action.UpgradeBuilding, "farm");
+            var preview = LocalUpgradePreview.Build(s, command, lang);
+            Assert.AreEqual(150, preview.Seconds);
+            Assert.AreEqual(2, preview.Quote.TargetLevel);
+            Assert.AreEqual(2, preview.Changes.Length);
+            StringAssert.Contains("180", preview.Changes[0]);
+            StringAssert.Contains("212", preview.Changes[0]);
+            StringAssert.Contains(capacity, preview.Changes[1]);
+            var gold = s.Wallet.Single(w => w.Id == "gold");
+            gold.Reserved = 37;
+            var price = LocalConstructionPresentation.Costs(s, preview.Quote).Single();
+            Assert.AreEqual(264, price.Needed);
+            Assert.AreEqual(263, price.Available);
+            Assert.IsFalse(price.Enough);
+            Assert.AreEqual(300, gold.Amount);
+            Assert.AreEqual(1, s.Buildings[1].Level);
+        }
+
+        [Test]
+        public void Upgrade_shows_a_prerequisite_without_a_price_and_uses_the_HQ_schedule()
+        {
+            var s = Snapshot();
+            var command = LocalP1Command.At(s, LocalP1Action.UpgradeBuilding, "farm");
+            var gate = LocalUpgradePreview.Build(s, command, Lang.Vi);
+            Assert.AreEqual(2, gate.RequiredHq);
+            Assert.IsNull(gate.Quote);
+            Assert.IsEmpty(gate.Changes);
+            var hall = LocalP1Command.At(s, LocalP1Action.UpgradeBuilding, "hq");
+            var preview = LocalUpgradePreview.Build(s, hall, Lang.Vi);
+            Assert.AreEqual(300, preview.Seconds);
+            Assert.AreEqual(2, preview.Quote.TargetLevel);
+            Assert.IsEmpty(preview.Changes);
+            Assert.IsNull(LocalUpgradePreview.Build(s, LocalP1Command.At(s, LocalP1Action.CollectBuilding, "farm"), Lang.En));
+        }
+
+        [Test]
+        public void No_preview_for_busy_stale_unreviewed_or_unpublished_upgrades()
+        {
+            var s = Snapshot();
+            s.HqLevel = 12;
+            var command = LocalP1Command.At(s, LocalP1Action.UpgradeBuilding, "farm");
+            s.Jobs = new[] { new SliceSnapshot.JobRow { Kind = "build", TargetId = "farm", State = "started" } };
+            Assert.IsNull(LocalUpgradePreview.Build(s, command, Lang.Vi));
+            s.Jobs = Array.Empty<SliceSnapshot.JobRow>();
+            s.Buildings[1].Level = 12;
+            Assert.IsNull(LocalUpgradePreview.Build(s, command, Lang.Vi));
+            s.Buildings[1].Level = 1;
+            s.Buildings[1].BufferResource = "stone";
+            Assert.IsEmpty(LocalUpgradePreview.Build(s, command, Lang.Vi).Changes);
+            s.Revision++;
+            Assert.IsNull(LocalUpgradePreview.Build(s, command, Lang.Vi));
+            s.ConfigVersion++;
+            command = LocalP1Command.At(s, LocalP1Action.UpgradeBuilding, "farm");
+            Assert.IsNull(LocalUpgradePreview.Build(s, command, Lang.Vi));
+        }
+
         [TestCase("-32", -32)]
         [TestCase("−32", -32)]
         [TestCase(" +31 ", 31)]

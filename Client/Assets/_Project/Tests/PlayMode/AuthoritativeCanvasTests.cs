@@ -26,7 +26,7 @@ namespace Dravio.Tests
     // Real Canvas controls over independently scripted, validated read envelopes.
     // This fixture does not execute HTTP, a database, or transport idempotency.
     [Category("Gameplay")]
-    public sealed class AuthoritativeCanvasTests
+    public sealed partial class AuthoritativeCanvasTests
     {
         const string Farm = "server-farm", Dragon = "server-dragon", Quest = "QST_021";
         const string QuestPeriod = "once";
@@ -777,12 +777,72 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Canvas_scenery_toggle_and_placement_keep_the_map_interactive()
+        {
+            const string key = "Dravio.Local.Landscape.v1";
+            bool hadPref = PlayerPrefs.HasKey(key);
+            int prior = PlayerPrefs.GetInt(key, 1);
+            try
+            {
+                yield return StartReady();
+                var world = _host.GetComponentInChildren<IslandWorld>();
+                yield return Tap("island.side.settings");
+                if (prior == 0) yield return Tap("auth.settings.landscape");
+                var garden = world.transform.Find("LocalGarden");
+                Assert.IsNotNull(garden);
+                Assert.IsTrue(garden.gameObject.activeInHierarchy);
+                Assert.Greater(garden.GetComponent<MeshFilter>().sharedMesh.vertexCount, 0);
+                Assert.IsNull(garden.GetComponentInChildren<Collider>());
+                yield return Tap("auth.settings.landscape");
+                Assert.IsFalse(garden.gameObject.activeSelf);
+                yield return Tap("auth.settings.landscape");
+                Assert.IsTrue(garden.gameObject.activeSelf);
+                yield return Tap("auth.panel.close");
+                yield return Tap("island.main.build");
+                Assert.IsFalse(garden.gameObject.activeSelf);
+                yield return Tap("auth.panel.close");
+                Assert.IsTrue(garden.gameObject.activeSelf);
+                Assert.IsTrue(_view.SceneInputEnabled);
+                Assert.IsEmpty(_transport.Commands);
+            }
+            finally
+            {
+                if (hadPref) PlayerPrefs.SetInt(key, prior);
+                else PlayerPrefs.DeleteKey(key);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Canvas_upgrade_prerequisite_navigates_without_submitting()
+        {
+            _transport.Current.HqLevel = 1;
+            _transport.Current.Buildings.Single(b => b.Id == "server-hq").Level = 1;
+            yield return StartReady();
+            yield return TapPlain("island.hud.avatar");
+            yield return Tap("auth.select.building:" + Farm);
+            StringAssert.Contains("2", Node("auth.upgrade.gate").GetComponent<Text>().text);
+            Assert.IsNull(Find("auth.building.upgrade.review"));
+            yield return Tap("auth.upgrade.hq");
+            StringAssert.Contains("Main Hall", Node("auth.building.title").GetComponent<Text>().text);
+            Assert.IsNotNull(Find("auth.building.upgrade.review"));
+            Assert.IsNull(Find("auth.confirmation"));
+            Assert.IsEmpty(_transport.Commands);
+        }
+
+        [UnityTest]
         public IEnumerator Canvas_upgrade_cancel_and_stale_confirmation_send_nothing()
         {
             yield return StartReady();
             yield return TapPlain("island.hud.avatar");
             yield return Tap("auth.select.building:" + Farm);
+            StringAssert.Contains("212", Node("auth.upgrade.change.0").GetComponent<Text>().text);
+            StringAssert.Contains("1,780", Node("auth.upgrade.change.1").GetComponent<Text>().text);
+            StringAssert.Contains("2m 30s", Node("auth.upgrade.time").GetComponent<Text>().text);
+            var price = Node("auth.upgrade.price.gold").GetComponent<Text>().text;
+            StringAssert.Contains("264", price);
+            StringAssert.Contains("9,875", price);
             yield return Tap("auth.building.upgrade.review");
+            Assert.AreEqual(price, Node("auth.confirm.price.gold").GetComponent<Text>().text);
             yield return Tap("auth.cancel");
             Assert.IsEmpty(_transport.Commands, "Cancel must not enqueue or submit an upgrade");
             Assert.AreEqual(10000, Amount(_ctx.GameState.Snapshot, "gold"));

@@ -12,6 +12,27 @@ namespace Dravio.Core.Text
         internal static void Register(Action<string, string, string> add)
         {
             // Client-only draft: restricted authoritative island presentation, pending native LQA.
+            add("ui.local_p1.quest_cards.empty", "Chưa có nhiệm vụ. Khi bạn đạt mốc mới, phần thưởng sẽ hiện ở đây.", "No quests yet. Reach a new milestone to see its reward here.");
+            add("ui.local_p1.quest_cards.ready", "Có thể nhận ({n})", "Ready to claim ({n})");
+            add("ui.local_p1.quest_cards.waiting", "Chưa thể nhận ({n})", "Not yet claimable ({n})");
+            add("ui.local_p1.quest_cards.history", "Đã nhận ({n})", "Claimed ({n})");
+            add("ui.local_p1.quest_cards.day", "Ngày {date} UTC", "Daily · {date} UTC");
+            add("ui.local_p1.quest_cards.week", "Tuần từ {date} UTC", "Week of {date} UTC");
+            add("ui.local_p1.quest_cards.chest", "Hoàn thành {n} nhiệm vụ ngày", "Complete {n} daily tasks");
+            add("ui.local_p1.quest_cards.build", "Xây hoặc nâng cấp {n} lần", "Complete {n} builds or upgrades");
+            add("ui.local_p1.quest_cards.reward", "Thưởng: {rewards}", "Reward: {rewards}");
+            add("ui.auth_island.mood_eating", "Ngon quá!", "Yum!");
+            add("ui.auth_island.mood_happy", "Vui quá!", "Happy!");
+            add("ui.auth_island.mood_playing", "Đang chơi", "Playing");
+            add("ui.auth_island.mood_sleeping", "Đang ngủ", "Sleeping");
+            add("ui.auth_island.upgrade_hq", "Nâng Nhà chính lên cấp {n} để mở khóa.", "Upgrade the Main Hall to level {n} to unlock.");
+            add("ui.auth_island.visit_hq", "Xem Nhà chính", "View Main Hall");
+            add("ui.auth_island.next_level", "Cấp {n} · {t}", "Level {n} · {t}");
+            add("ui.auth_island.price", "{n} {res} · {status}", "{n} {res} · {status}");
+            add("ui.auth_island.spendable", "Có thể dùng {n}", "{n} available");
+            add("ui.auth_island.missing", "Thiếu {n}", "Need {n} more");
+            add("ui.auth_island.landscape_unsaved", "Chưa lưu được tùy chọn cảnh quan vào máy.", "Could not save the scenery setting on this device.");
+            add("ui.auth_island.landscape", "Cảnh quan đảo trên máy này", "Island scenery on this device");
             add("ui.auth_island.presentation_only", "Chọn Xây để xem lưới và các ô đã có công trình.", "Choose Build to see the grid and occupied cells.");
             add("ui.auth_island.select_nest", "Chọn Tổ rồng trong danh sách hoặc trên đảo.", "Select the Dragon Nest in the list or on the island.");
             add("ui.auth_island.select_job", "Chọn công việc ấp trứng đã sẵn sàng.", "Select the ready hatch job.");

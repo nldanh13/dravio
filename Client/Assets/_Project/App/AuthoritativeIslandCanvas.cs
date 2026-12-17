@@ -28,6 +28,7 @@ namespace Dravio.App
         public SharedIslandHud Hud { get; }
         public RectTransform Jobs { get; }
         public RectTransform JobDock => _jobDock;
+        public RectTransform Panel => _panel;
         public RectTransform Body { get; }
         public RectTransform Confirmation { get; }
 
