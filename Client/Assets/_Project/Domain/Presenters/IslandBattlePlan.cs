@@ -27,6 +27,15 @@ namespace Dravio.Domain.Presenters
             BattleSelection.Eligible(dragon) && !string.IsNullOrWhiteSpace(dragon.Id) &&
             dragon.Id.Length <= 128 && dragon.EquippedSkillIds != null;
 
+        public static string IneligibleKey(SliceSnapshot.DragonRow d)
+        {
+            if (Eligible(d)) return null;
+            if (d == null) return "ui.local_pve.ineligible";
+            if (d.Activity != "idle") return "ui.prep.reason.busy";
+            if (d.Age == "baby") return "ui.prep.reason.age";
+            return d.HealthMilli < 40000 ? "ui.prep.reason.health" : "ui.local_pve.ineligible";
+        }
+
         static bool Ready(SliceSnapshot read) =>
             read?.ServerReady == true && !string.IsNullOrEmpty(read.Uid) && read.Epoch > 0 &&
             read.ConfigVersion == 1 && read.CompletedSteps?.Length == 11 &&
@@ -65,17 +74,29 @@ namespace Dravio.Domain.Presenters
             return true;
         }
 
+        // A profile link expresses inclusion. An already drafted dragon keeps
+        // its slot and tactic. Replacing a full slot needs an explicit choice.
+        public bool Include(string dragonId, int? replaceSlot = null)
+        {
+            if (!_eligible.Contains(dragonId)) return false;
+            if (SlotOf(dragonId) >= 0) return !replaceSlot.HasValue;
+            int slot = Array.FindIndex(_slots, s => s.Id == null);
+            if (replaceSlot.HasValue)
+            {
+                if (slot >= 0 || !InRange(replaceSlot.Value)) return false;
+                slot = replaceSlot.Value;
+            }
+            if (slot < 0) return false;
+            _slots[slot] = (dragonId, Priorities[0]);
+            return true;
+        }
+
         public bool Toggle(string dragonId)
         {
             if (!_eligible.Contains(dragonId)) return false;
             int slot = SlotOf(dragonId);
-            if (slot >= 0) _slots[slot] = default;
-            else
-            {
-                slot = Array.FindIndex(_slots, s => s.Id == null);
-                if (slot < 0) return false;
-                _slots[slot] = (dragonId, Priorities[0]);
-            }
+            if (slot < 0) return Include(dragonId);
+            _slots[slot] = default;
             return true;
         }
 

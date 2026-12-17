@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using Dravio.Core.Network;
 using Dravio.Core.Procedural;
+using Dravio.Domain.Presenters;
 using Dravio.UI.Kit;
 using Dravio.UI.Theme;
 using UnityEngine;
@@ -12,12 +13,13 @@ using Object = UnityEngine.Object;
 
 namespace Dravio.UI.World
 {
-    // Read-only view of an already settled ENGINE_V1 battle. No physics, combat
+    // Read-only view of a settled ENGINE_V1 battle or an explicit Demo log. No physics, combat
     // decisions, scene light changes, camera tags or autonomous Update methods.
     public sealed partial class IslandBattleArena : IDisposable
     {
         const int Layer = 30;
         readonly BattleReplayPlayback _playback;
+        readonly bool _demo;
         readonly Actor[] _actors;
         readonly List<Mesh> _meshes = new List<Mesh>();
         readonly Transform _stage;
@@ -26,15 +28,17 @@ namespace Dravio.UI.World
         readonly Material _material;
         readonly Canvas _canvas;
         RenderTexture _target;
-        int _tick = -1;
+        int _tick = -1, _upcoming;
         float _clock;
         Vector3 _focus;
         bool _disposed, _still;
 
-        public IslandBattleArena(RectTransform parent, BattleReplayPlayback playback, SliceSnapshot read)
+        public IslandBattleArena(RectTransform parent, BattleReplayPlayback playback, SliceSnapshot read,
+            DemoReplay portraits = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             _playback = playback ?? throw new ArgumentNullException(nameof(playback));
+            _demo = portraits != null;
             _image = Ui.Stretch(Ui.Node("BattleArena", parent)).gameObject.AddComponent<RawImage>();
             _image.raycastTarget = false;
             _canvas = parent.GetComponentInParent<Canvas>();
@@ -58,7 +62,7 @@ namespace Dravio.UI.World
                 Landscape(playback.Replay.StageId);
                 _actors = new Actor[playback.Units.Count];
                 for (int i = 0; i < _actors.Length; i++)
-                    _actors[i] = new Actor(this, read, i);
+                    _actors[i] = new Actor(this, read, i, portraits?.Get(playback.Replay.Entities[i].Ref));
                 foreach (var ev in playback.Replay.Events)
                     if (ev.Kind == BattleReplayV1.Kind.Move) _actors[ev.Entity].Moves.Add(ev);
                 Render(null, 0);
@@ -141,7 +145,11 @@ namespace Dravio.UI.World
             // Keep the last impact and landing animating during the result hold.
             float limit = _tick + (_playback.Finished ? 8 : .999f);
             _clock = reset ? _tick : Mathf.Clamp(_clock + 10 * dt, _tick, limit);
-            if (reset) foreach (var a in _actors) a.Reset();
+            if (reset)
+            {
+                _upcoming = 0;
+                foreach (var a in _actors) a.Reset();
+            }
             if (events != null && !_still)
                 for (int i = 0; i < events.Count; i++)
                 {
@@ -163,6 +171,20 @@ namespace Dravio.UI.World
                             break;
                     }
                 }
+            // The Demo has impact ticks only. Start a brief head movement and
+            // projectile just before each recorded impact without touching HP,
+            // named skill events or the server replay's own wind-up timing.
+            if (_demo && !_still)
+            {
+                var log = _playback.Replay.Events;
+                while (_upcoming < log.Count && log[_upcoming].Tick <= _tick) _upcoming++;
+                for (int i = _upcoming; i < log.Count && log[i].Tick <= _clock + Actor.Travel; i++)
+                {
+                    var ev = log[i];
+                    if (ev.Kind == BattleReplayV1.Kind.Hit || ev.Kind == BattleReplayV1.Kind.Heal)
+                        _actors[ev.Source].Anticipate(ev, _clock);
+                }
+            }
             var size = _image.rectTransform.rect.size;
             if (size.x < 2 || size.y < 2 || !_image.isActiveAndEnabled) { _camera.enabled = false; return; }
             Resize(size);
@@ -187,6 +209,11 @@ namespace Dravio.UI.World
             for (int i = 0; i < _actors.Length; i++)
                 _actors[i].Pose(this, _playback.Units[i], i, size);
         }
+
+        public RectTransform Viewport => _image.rectTransform;
+
+        public Vector2 FloatOrigin(int entity) => !_disposed && entity >= 0 && entity < _actors.Length
+            ? _actors[entity].BadgePosition : Vector2.zero;
 
         void ReleaseTarget()
         {

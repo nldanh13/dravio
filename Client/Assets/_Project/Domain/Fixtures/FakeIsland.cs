@@ -65,6 +65,30 @@ namespace Dravio.Domain.Fixtures
             return s;
         }
 
+        // A reproducible hatch using the same catalog and genotype as a regular
+        // Demo egg. Nothing about this family is sent to the local island.
+        public const string GrowthChildId = "DRG_G1";
+        public static IslandState CreateGrowth(long now)
+        {
+            var s = CreateBreeding(now);
+            var a = s.Dragon("DRG_A4");
+            var b = s.Dragon("DRG_A6");
+            var birth = new DemoInheritance("B-23", a, b, P1Rules.Default.Breed);
+            var species = SpeciesCatalog.P1.Get(birth.SpeciesId);
+            var child = new DragonState
+            {
+                Id = GrowthChildId, SpeciesId = species.Id, SpeciesName = species.Name,
+                ParentIds = new[] { a.Id, b.Id }, BornAt = now, Rarity = birth.Rarity,
+                Health = 100, Energy = 100, Satiety = 100, Age = AgeStage.Baby, Level = 1, NextXp = 100,
+            };
+            birth.Reveal(child);
+            DemoGrowth.Begin(child, now);
+            s.Dragons.Add(child);
+            s.CodexSpecies.Add(child.SpeciesId);
+            s.Inventory["ITM_021"] = 1; // Training scroll from the fixture's first stage win.
+            return s;
+        }
+
         public static IslandState Create(long now)
         {
             var s = new IslandState

@@ -1,0 +1,286 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Dravio.Domain.Presenters;
+using Dravio.Domain.State;
+using Catalog = Dravio.Domain.Fixtures.DemoCombatCatalog;
+
+namespace Dravio.Domain.Fixtures
+{
+    // In-memory training battles only. Actors occupy ordered formation slots.
+    // Unlike the local server's ENGINE_V1, this compact model does not infer
+    // paths, range, equipment, reactions, crowd control or status procs.
+    internal sealed class DemoBattle
+    {
+        sealed class Move
+        {
+            public SkillDef Def;
+            public int Rank, Ready;
+            public int Value => (int)Math.Round(Def.Values[Rank] * 100);
+        }
+
+        sealed class Unit
+        {
+            public string Id, Element, Priority;
+            public int Slot, Health, Max, Power, Armor, Windup, Interval;
+            public int Shield, ShieldEnd, AttackPct, AttackEnd, DefensePct, DefenseEnd;
+            public int Next, Phase, PhaseAt;
+            public int DefenseHigh, DefenseLow;
+            public bool Boss;
+            public Unit Target;
+            public readonly List<Move> Moves = new List<Move>();
+            public bool Enemy => Id == "enemy";
+            public int Attack(int t) => Power * (10000 + (t < AttackEnd ? AttackPct : 0)) / 10000;
+            public int Defense(int t)
+            {
+                int passive = Health * 2 > Max ? DefenseHigh : DefenseLow;
+                return (int)((long)Armor * (10000 + passive) * (10000 + (t < DefenseEnd ? DefensePct : 0)) / 100000000);
+            }
+            public int Fraction => Health * 10000 / Max;
+        }
+
+        readonly List<Unit> friends = new List<Unit>(), foes = new List<Unit>();
+        readonly P1Rules rules;
+        readonly BattleOutcome outcome;
+        uint seed;
+        int tick;
+        const int Hz = ReplayPresenter.TicksPerSecond;
+
+        public DemoBattle(BattleOutcome result, P1Rules rules, string request)
+        {
+            outcome = result;
+            this.rules = rules;
+            seed = 2166136261;
+            foreach (char ch in request) seed = unchecked((seed ^ ch) * 16777619);
+        }
+
+        // Stable across Editor sessions. Never used to seed the server or draw rewards.
+        bool Critical()
+        {
+            seed = unchecked(1664525 * seed + 1013904223);
+            return seed % 100 < 5; // ENGINE_V1 §5
+        }
+
+        Unit Create(string species, int level, string element, int slot, string priority, DragonState d = null)
+        {
+            var row = Catalog.Stats[species];
+            int rarity = d == null ? 100 : Catalog.Rarity[SpeciesCatalog.RarityIndex(d.Rarity)];
+            int age = d?.Age == AgeStage.Juvenile ? Catalog.Juvenile : 100;
+            long scale = (100L + (level - 1) * Catalog.BaseGrowth) * rarity * age;
+            int Stat(int basis, int gene) => (int)Math.Max(1, (basis * scale * gene + 50000000) / 100000000);
+            var u = new Unit
+            {
+                Id = d?.Id ?? "enemy", Element = element, Slot = slot, Priority = priority,
+                Max = Stat(row.hp, row.hpGene), Power = Stat(row.atk, row.atkGene), Armor = Stat(row.def, row.defGene),
+                Windup = row.windup, Interval = row.interval,
+            };
+            void Equip(string id, int rank)
+            {
+                var def = rules.Skills.Get(id);
+                if (def == null || rank < 1 || rank > def.MaxLevel) return;
+                int bp = (int)Math.Round(def.Values[rank - 1] * 100);
+                switch (def.Effect)
+                {
+                    case "attack": case "heal_max_hp_pct": case "shield_max_hp_pct":
+                    case "atk_buff_pct": case "def_buff_pct":
+                        u.Moves.Add(new Move { Def = def, Rank = rank - 1 });
+                        break;
+                    case "hp_pct": u.Max += u.Max * bp / 10000; break;
+                    case "attack_pct": u.Power += u.Power * bp / 10000; break;
+                    case "defense_pct":
+                        var condition = Catalog.DefenseGuards[id];
+                        if (condition != "while_hp_at_or_below_50") u.DefenseHigh += bp;
+                        if (condition != "while_hp_above_50") u.DefenseLow += bp;
+                        break;
+                }
+            }
+            if (d == null)
+            {
+                u.Boss = rules.Pve.Enemies[species].Boss;
+                foreach (string id in Catalog.Foes[species].skills) Equip(id, 1);
+            }
+            else
+            {
+                for (int i = 1; i <= SkillCatalog.SlotsAt(level); i++)
+                {
+                    var sk = d.Skills.Find(k => k.Slot == i);
+                    if (sk != null) Equip(sk.Id, sk.Level);
+                }
+            }
+            u.Health = u.Max;
+            u.Next = u.Windup;
+            return u;
+        }
+
+        public bool Run(IslandState state, PveStageDef stage, string[] slots, string tactics)
+        {
+            outcome.Portraits = DemoReplay.Capture(state, outcome, slots);
+            foreach (string id in outcome.Team)
+            {
+                var d = state.Dragon(id);
+                if (!Catalog.Stats.ContainsKey(d.SpeciesId)) return false;
+                var unit = Create(d.SpeciesId, d.Level, d.ElementPrimary, Array.IndexOf(slots, id), tactics, d);
+                friends.Add(unit);
+                outcome.HpMax.Add(id, unit.Max);
+            }
+            foreach (var (id, level) in stage.Enemies)
+            {
+                var en = rules.Pve.Enemies[id];
+                var unit = Create(id, level, en.Element, foes.Count, Catalog.Foes[id].priority);
+                foes.Add(unit);
+                outcome.EnemyMaxima.Add(unit.Max);
+                if (unit.Boss || outcome.EnemyId == null) outcome.EnemyId = id;
+                outcome.EnemyHpMax += unit.Max;
+            }
+
+            const int limit = PveCatalog.TimeoutSeconds * Hz;
+            for (tick = 1; tick <= limit; tick++)
+            {
+                foreach (var u in friends) Act(u, friends, foes);
+                if (!foes.Exists(x => x.Health > 0)) { outcome.Win = true; break; }
+                foreach (var u in foes) Act(u, foes, friends);
+                if (!friends.Exists(x => x.Health > 0)) break;
+            }
+            outcome.Timeout = tick > limit;
+            outcome.Seconds = Math.Min(PveCatalog.TimeoutSeconds, (tick + Hz - 1) / Hz);
+            return true;
+        }
+
+        Unit Pick(Unit source, IEnumerable<Unit> targets, string target, List<Unit> allies)
+        {
+            switch (target)
+            {
+                case "self": return source;
+                case "lowest_hp": case "lowest_hp_ally": case "lowest_hp_other_ally": case "lowest_hp_enemy":
+                    return targets.OrderBy(u => u.Fraction).FirstOrDefault();
+                case "strongest": case "highest_atk": case "highest_atk_ally": case "highest_atk_enemy_in_range":
+                    return targets.OrderByDescending(u => u.Attack(tick)).FirstOrDefault();
+                case "highest_missing_hp_ally": return targets.OrderByDescending(u => u.Max - u.Health).FirstOrDefault();
+                case "lowest_def_enemy_in_range": return targets.OrderBy(u => u.Defense(tick)).FirstOrDefault();
+                case "highest_def_enemy_in_range": return targets.OrderByDescending(u => u.Defense(tick)).FirstOrDefault();
+                case "highest_hp_fraction_enemy": return targets.OrderByDescending(u => u.Fraction).FirstOrDefault();
+                case "highest_max_hp_enemy": return targets.OrderByDescending(u => u.Max).FirstOrDefault();
+                case "furthest_enemy_in_range": return targets.LastOrDefault();
+                case "protect_ally":
+                    var weak = allies.Where(x => x != source && x.Health > 0).OrderBy(x => x.Fraction).FirstOrDefault();
+                    if (weak != null) return targets.FirstOrDefault(x => x.Target == weak) ?? targets.FirstOrDefault();
+                    break;
+            }
+            return targets.FirstOrDefault();
+        }
+
+        void Act(Unit u, List<Unit> allies, List<Unit> opponents)
+        {
+            if (u.Health <= 0 || !opponents.Exists(x => x.Health > 0)) return;
+            if (u.Boss)
+            {
+                Phase(u);
+                if (u.PhaseAt != 0) return;
+            }
+            if (tick < u.Next) return;
+            foreach (var move in u.Moves)
+            {
+                if (tick - u.Windup < move.Ready) continue;
+                bool attack = move.Def.Effect == "attack";
+                var shape = Catalog.Moves[move.Def.Id];
+                bool other = shape.target.Contains("other_ally");
+                var available = (attack ? opponents : allies).Where(x => x.Health > 0 && (!other || x != u)).ToList();
+                if (available.Count < shape.min) continue;
+                var lead = Pick(u, available, shape.target, allies);
+                if (lead == null || lead.Fraction > shape.hpGate * 100) continue;
+                if (move.Def.Effect == "heal_max_hp_pct" && available.Count(x => x.Health < x.Max) < shape.min) continue;
+                // Resolve the prepared move at its commit tick. The next action
+                // starts only after recovery and never bypasses skill cooldown.
+                if (tick < u.Next + shape.windup - u.Windup) return;
+                int end = tick + shape.cycle - shape.windup;
+                move.Ready = end + (int)Math.Round(move.Def.Cooldowns[move.Rank] * Hz);
+                u.Next = end + u.Windup;
+                available.Remove(lead);
+                available.Insert(0, lead);
+                foreach (var target in available.Take(shape.limit))
+                {
+                    if (attack) Hit(u, target, move);
+                    else Assist(u, target, move.Def.Effect, move.Value, shape.duration, move.Def.Id);
+                }
+                return;
+            }
+            Hit(u, Pick(u, opponents.Where(x => x.Health > 0), u.Priority, allies), null);
+            u.Next = tick + u.Interval;
+        }
+
+        void Phase(Unit u)
+        {
+            if (!Catalog.Phases.TryGetValue(outcome.StageId, out var phases) || u.Phase >= phases.Length) return;
+            var phase = phases[u.Phase];
+            if (u.Fraction > phase.threshold * 100 && u.PhaseAt == 0) return;
+            if (u.PhaseAt == 0) u.PhaseAt = tick + phase.delay;
+            if (tick < u.PhaseAt) return;
+            Assist(u, u, phase.action, phase.pct * 100, phase.duration, null);
+            u.Phase++;
+            u.PhaseAt = 0;
+        }
+
+        BattleEvent Record(Unit from, Unit to, string skill)
+        {
+            var ev = new BattleEvent
+            {
+                Tick = tick, Actor = from.Id, Target = to.Id, SkillId = skill,
+                EnemyActorIndex = from.Enemy ? from.Slot : -1, EnemyIndex = to.Enemy ? to.Slot : from.Enemy ? from.Slot : -1
+            };
+            outcome.Log.Add(ev);
+            return ev;
+        }
+
+        void Hit(Unit u, Unit target, Move skill)
+        {
+            u.Target = target;
+            var hit = Record(u, target, skill?.Def.Id);
+            int multiplier = (int)Math.Round(rules.Pve.Factor(u.Element, target.Element) * 100);
+            int resistance = u.Element == target.Element ? Catalog.PrimaryResist : 0;
+            int elemental = (100 - Catalog.ElementShare) * 10000 + Catalog.ElementShare * multiplier * (100 - resistance);
+            hit.Counter = multiplier > 100;
+            hit.Crit = Critical();
+            // Round the D13 base hit first, then the neutral + primary split and crit.
+            int denom = 100 + target.Defense(tick);
+            int basis = Math.Max(1, (u.Attack(tick) * (skill?.Value ?? 100) + denom / 2) / denom);
+            long scaled = (long)basis * elemental * (hit.Crit ? 3 : 2);
+            int damage = (int)Math.Max(1, (scaled + 1000000) / 2000000);
+            if (target.ShieldEnd > tick)
+            {
+                int block = Math.Min(damage, target.Shield);
+                damage -= block;
+                target.Shield -= block;
+            }
+            hit.Amount = Math.Min(target.Health, damage);
+            target.Health -= hit.Amount;
+            hit.Defeat = target.Health == 0;
+        }
+
+        void Assist(Unit u, Unit dst, string effect, int bp, int duration, string id)
+        {
+            var ev = Record(u, dst, id);
+            ev.Cast = effect != "self_heal" && effect != "heal_max_hp_pct";
+            int amount = dst.Max * bp / 10000;
+            switch (effect)
+            {
+                case "self_heal": case "heal_max_hp_pct":
+                    ev.Heal = true;
+                    ev.Amount = Math.Min((dst.Max * bp + 5000) / 10000, dst.Max - dst.Health);
+                    dst.Health += ev.Amount;
+                    break;
+                case "self_shield": case "shield_max_hp_pct":
+                    dst.Shield = Math.Min(dst.Max * Catalog.ShieldCap / 100, Math.Max(amount, tick < dst.ShieldEnd ? dst.Shield : 0));
+                    dst.ShieldEnd = tick + duration;
+                    break;
+                case "self_atk_buff": case "atk_buff_pct":
+                    dst.AttackPct = Math.Max(bp, tick < dst.AttackEnd ? dst.AttackPct : 0);
+                    dst.AttackEnd = tick + duration;
+                    break;
+                case "def_buff_pct":
+                    dst.DefensePct = Math.Max(bp, tick < dst.DefenseEnd ? dst.DefensePct : 0);
+                    dst.DefenseEnd = tick + duration;
+                    break;
+            }
+        }
+    }
+}

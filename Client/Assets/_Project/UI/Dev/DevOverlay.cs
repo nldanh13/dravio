@@ -177,7 +177,7 @@ namespace Dravio.UI.Dev
         void ToggleOffline()
         {
             _ctx.State.Online = !_ctx.State.Online;
-            _ctx.State.NotifyChanged();
+            _ctx.State.NotifyPresentationChanged();
             Relabel();
         }
 

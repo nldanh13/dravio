@@ -75,6 +75,7 @@
     {"id": "bg.screen.codex", "kind": "Background", "size": [768, 432], "border": 0},
     {"id": "bg.screen.progress", "kind": "Background", "size": [768, 432], "border": 0},
     {"id": "bg.screen.world_map", "kind": "Background", "size": [768, 432], "border": 0},
+    {"id": "bg.screen.dragon_growth", "kind": "Background", "size": [768, 432], "border": 0},
     {"id": "illus.sys.force_update", "kind": "Illustration", "size": [120, 120], "border": 0},
     {"id": "illus.sys.maintenance", "kind": "Illustration", "size": [120, 120], "border": 0},
     {"id": "illus.sys.session_replaced", "kind": "Illustration", "size": [120, 120], "border": 0},

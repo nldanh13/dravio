@@ -117,7 +117,8 @@ namespace Dravio.App
             BuildRoster(right);
             var launch = Button(buttons, _plan.Count == 0 ? Loc.Get("ui.prep.need_one") :
                 Loc.Format("ui.arena.launch", ("n", _plan.Stage.Number.ToString())), "fight", Fight, ButtonKind.Primary);
-            if (_plan.Count == 0 || !_teamCanStart)
+            if (_replacement != null) launch.SetEnabled(false, Loc.Get("ui.growth.full"));
+            else if (_plan.Count == 0 || !_teamCanStart)
                 launch.SetEnabled(false, Loc.Get(_plan.Count == 0 ? "ui.prep.need_one" :
                     _ctx.Bus.LocalBusy ? "ui.arena.loading" : "ui.arena.recover"));
             if (scrollY > 0)
@@ -176,6 +177,27 @@ namespace Dravio.App
             var title = Row(body, "TeamTitle");
             Icon(title, "dragons");
             Heading(title, Loc.Format("ui.arena.team", ("n", _plan.Count.ToString()), ("limit", IslandBattlePlan.MaxTeam.ToString())));
+            if (_replacement != null)
+            {
+                Heading(body, DragonLabel(_read.ActiveDragons.First(d => d.Id == _replacement)));
+                Note(body, Loc.Get("ui.growth.full"));
+                for (int i = 0; i < IslandBattlePlan.MaxTeam; i++)
+                {
+                    int slot = i;
+                    string member = _plan.DragonAt(slot);
+                    var occupant = _read.ActiveDragons.First(d => d.Id == member);
+                    Button(body, (slot + 1) + "   " + DragonLabel(occupant), "replace:" + slot, () =>
+                    {
+                        if (_ctx.Bus.LocalBusy || _ctx.Bus.BattlePending || !_ctx.GameState.CanWrite ||
+                            !_plan.Include(_replacement, slot)) return;
+                        _selected = _replacement;
+                        _replacement = null;
+                        _rosterScroll = null;
+                        Invalidate();
+                    });
+                }
+                return;
+            }
             if (_plan.SlotOf(_selected) < 0)
                 _selected = Enumerable.Range(0, IslandBattlePlan.MaxTeam).Select(_plan.DragonAt).FirstOrDefault(id => id != null);
             if (!_read.ActiveDragons.Any(IslandBattlePlan.Eligible))
@@ -187,9 +209,7 @@ namespace Dravio.App
                 string label = DragonLabel(d);
                 if (slot >= 0) label = (slot + 1) + "   " + label;
                 else if (eligible) label = "+  " + label;
-                string reason = !eligible ? Loc.Get(d.Activity != "idle" ? "ui.prep.reason.busy" :
-                    d.Age == "baby" ? "ui.prep.reason.age" : d.HealthMilli < 40000 ?
-                    "ui.prep.reason.health" : "ui.local_pve.ineligible") :
+                string reason = !eligible ? Loc.Get(IslandBattlePlan.IneligibleKey(d)) :
                     slot < 0 && _plan.Count >= IslandBattlePlan.MaxTeam ? Loc.Get("ui.arena.full") : null;
                 if (reason != null) label += "\n" + reason;
                 var pick = Button(body, label, "dragon:" + d.Id, () =>

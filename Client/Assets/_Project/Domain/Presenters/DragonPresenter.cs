@@ -210,8 +210,13 @@ namespace Dravio.Domain.Presenters
                 Loc.Get("ui.btn.feed", lang) + (food > 0 ? " · " + Fmt.Number(food, NumberStyle.Full, lang) : ""),
                 pendingKey: "feed:" + d.Id, blockedReasonKey: blocked);
             vm.Feed.TargetId = d.Id;
+            if (DemoGrowth.IsTracked(d)) vm.Feed.Payload = GrowthFeedQuote(d, rules);
             return vm;
         }
+
+        // Bind the visible price on Demo feed actions, including across a reconnect.
+        public static string GrowthFeedQuote(DragonState d, P1Rules rules) =>
+            $"age={d.Age}&food={FoodToFull(d, rules)}";
 
         /// <summary>Đại diện: rồng được chọn, hoặc rồng hoạt động đầu tiên khi chưa chọn (luôn có một đại diện trên đảo).</summary>
         public static string RepresentativeOf(IslandState s) =>

@@ -396,6 +396,12 @@ namespace Dravio.UI.Screens
                             Target = DeepLink.Destination("dragon_profile", r.NewDragon.Id) + "&tab=genes",
                         }, ButtonKind.Secondary);
 #if UNITY_EDITOR
+                    if (vm.Profile != null && !r.HatchPreserved && DemoGrowth.IsTracked(r.NewDragon))
+                        AddAction(actions, c, new ActionVM
+                        {
+                            UxId = "reveal.growth", LabelText = Loc.Get("ui.growth.title"),
+                            Target = DeepLink.Destination("dragon_growth", r.NewDragon.Id),
+                        }, ButtonKind.Primary);
                     if (c.BreedingDemo && r.NewDragon.ParentIds?.Length == 2)
                         AddAction(actions, c, new ActionVM
                         {

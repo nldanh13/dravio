@@ -214,6 +214,7 @@ namespace Dravio.Tests
             Assert.AreEqual(count + 1, state.Dragons.Count);
             Assert.IsNotNull(Visible("reveal.parents"));
             Assert.IsNotNull(Visible("reveal.trait"));
+            Assert.IsNotNull(Visible("reveal.growth"));
             Assert.IsNotNull(Visible("reveal.portrait").GetComponentInChildren<UnityEngine.UI.RawImage>());
             Assert.IsNull(Visible("reveal.skip"), "Reduced motion goes directly to the settled pose.");
             Press("reveal.genes");
@@ -222,6 +223,133 @@ namespace Dravio.Tests
             Assert.AreEqual("dragon_profile", profile.ScreenId);
             Assert.AreEqual("genes", profile.Arg("tab"));
             CollectionAssert.AreEqual(job.ParentIds, state.Dragon(profile.Arg("id")).ParentIds);
+        }
+
+        DragonState OpenGrowth()
+        {
+            // Keep the island already observed by the Canvas and the command bus.
+            var fixture = FakeIsland.CreateGrowth(_ctx.Now);
+            var child = fixture.Dragon(FakeIsland.GrowthChildId);
+            _ctx.State.Dragons.Add(child);
+            _ctx.State.CodexSpecies.Add(child.SpeciesId);
+            _ctx.State.Inventory["ITM_021"] = fixture.Inventory["ITM_021"];
+            _ctx.Clock = new ServerSyncedClock(() => Time.realtimeSinceStartupAsDouble, _ctx.Now);
+            _ctx.BreedingDemo = true;
+            _ctx.State.NotifyChanged();
+            _ctx.Root.Open("dragon_growth?id=" + child.Id);
+            return child;
+        }
+
+        [UnityTest]
+        public IEnumerator Growth_meals_and_milestones_require_a_current_online_dragon()
+        {
+            var d = OpenGrowth();
+            yield return null;
+            Assert.IsNotNull(Visible("growth.stage").GetComponent<UnityEngine.UI.RawImage>());
+            Assert.IsFalse(Visible("growth.pve").GetComponent<UiButton>().Interactable);
+            Press("growth.pet");
+            long deadline = _ctx.DemoGrowthDeadline(d.Id);
+            Assert.Greater(deadline, _ctx.Now);
+            _ctx.State.Online = false;
+            _ctx.SkipDemoGrowth(d.Id, deadline);
+            Assert.AreEqual(AgeStage.Baby, d.Age);
+            _ctx.State.Online = true;
+            Press("growth.next");
+            Press("growth.next");
+            yield return null;
+            Assert.AreEqual(AgeStage.Juvenile, d.Age);
+            long food = _ctx.State.Balance("food"), price = 2L * (100 - d.Satiety);
+            Assert.Greater(price, 0);
+            Press("growth.feed");
+            Assert.AreEqual(0, _ctx.DemoGrowthDeadline(d.Id));
+            yield return new WaitForSecondsRealtime(.55f);
+            Assert.AreEqual(100, d.Satiety);
+            Assert.AreEqual(food - price, _ctx.State.Balance("food"));
+            Press("growth.next");
+            yield return null;
+            Assert.AreEqual(AgeStage.Adult, d.Age);
+            Assert.AreEqual(0, _ctx.DemoGrowthDeadline(d.Id));
+        }
+
+        [UnityTest]
+        public IEnumerator Growth_training_consumes_one_scroll_and_only_equips_after_review()
+        {
+            var d = OpenGrowth();
+            yield return null;
+            Press("growth.next");
+            Press("growth.skills");
+            yield return null;
+            long books = _ctx.State.Inventory["ITM_001"];
+            Press("skills.learn_slot");
+            Press("skills.learn.confirm:ITM_021");
+            yield return null;
+            Press("skills_review.secondary");
+            yield return null;
+            Assert.AreEqual(1, _ctx.State.Inventory["ITM_021"]);
+            Assert.IsFalse(d.Skills.Exists(s => s.Id == "SKL_001"));
+            Press("skills.learn_slot");
+            Press("skills.learn.confirm:ITM_021");
+            yield return null;
+            Press("skills_review.primary");
+            yield return new WaitForSecondsRealtime(.2f);
+            var learned = d.Skills.Find(s => s.Id == "SKL_001");
+            Assert.IsNotNull(learned);
+            Assert.AreEqual(0, learned.Slot);
+            _ctx.State.Inventory.TryGetValue("ITM_021", out var scrolls);
+            Assert.AreEqual(0, scrolls);
+            Press("skills.equip");
+            Assert.AreEqual(0, learned.Slot);
+            Press("skills_review.primary");
+            yield return new WaitForSecondsRealtime(.2f);
+            Assert.AreEqual(2, learned.Slot);
+            Press("skills.upgrade");
+            yield return new WaitForSecondsRealtime(.2f);
+            Assert.AreEqual(2, learned.Level);
+            Assert.AreEqual(books - 1, _ctx.State.Inventory["ITM_001"]);
+            Press("skills.growth");
+            yield return null;
+            Assert.IsNotNull(Visible("growth.equipped"));
+            Assert.AreEqual(d.Id, _ctx.Root.Stack[_ctx.Root.StackDepth - 1].Arg("id"));
+        }
+
+        [UnityTest]
+        public IEnumerator Growth_family_team_replays_one_result_and_returns_to_the_same_dragon()
+        {
+            var d = OpenGrowth();
+            yield return null;
+            Press("growth.next");
+            Press("growth.pve");
+            yield return null;
+            Assert.IsNotNull(Visible("prep.family"));
+            Assert.IsNotNull(Visible("prep.skills:" + d.Id));
+            Assert.IsNull(_ctx.LastBattle);
+            Press("prep.fight");
+            yield return new WaitForSecondsRealtime(.2f);
+            yield return null;
+            var result = _ctx.LastBattle;
+            Assert.IsNotNull(result);
+            Assert.IsTrue(result.Win);
+            Assert.Greater(result.Log.Count, 0);
+            Assert.AreEqual(0, result.Portraits.Get("DRG_A4").Slot);
+            Assert.AreEqual(3, result.Portraits.Get(d.Id).Slot);
+            Assert.Greater(result.Progress[d.Id].xp, 0);
+            long xp = d.Exp, gold = _ctx.State.Balance("gold");
+            Assert.IsNotNull(Visible("replay.arena"));
+            Press("replay.pause");
+            Press("replay.skip");
+            yield return null;
+            Assert.IsNotNull(Visible("result.progress:" + d.Id));
+            Press("result.replay");
+            yield return null;
+            Press("replay.skip");
+            yield return null;
+            Assert.AreSame(result, _ctx.LastBattle);
+            Assert.AreEqual(gold, _ctx.State.Balance("gold"));
+            Assert.AreEqual(xp, d.Exp);
+            Press("result.growth:" + d.Id);
+            yield return null;
+            Assert.IsNotNull(Visible("growth.stage"));
+            Assert.AreEqual(d.Id, _ctx.Root.Stack[_ctx.Root.StackDepth - 1].Arg("id"));
         }
     }
 }

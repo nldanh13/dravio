@@ -77,7 +77,9 @@ namespace Dravio.App
             Dravio.Domain.State.WorldCatalog.PreviewEnabled = false;
             bool fresh = Debug.isDebugBuild && PlayerPrefs.GetInt(DevOverlay.FreshIslandKey, 0) == 1;
             bool families = UnityEditor.SessionState.GetBool("Dravio.PlayBreedingDemo", false);
-            var state = families ? FakeIsland.CreateBreeding(serverNow) :
+            bool growth = families && UnityEditor.SessionState.GetBool("Dravio.PlayGrowthDemo", false);
+            var state = growth ? FakeIsland.CreateGrowth(serverNow) :
+                families ? FakeIsland.CreateBreeding(serverNow) :
                 fresh ? FakeIsland.CreateNew(serverNow) : FakeIsland.Create(serverNow);
             var rules = P1Rules.Default;
 
@@ -104,7 +106,8 @@ namespace Dravio.App
             DevOverlay.Create(ctx);
             root.ShowBoot(() =>
             {
-                if (families) root.Open("breed?a=DRG_A4&b=DRG_A6");
+                if (growth) root.Open("dragon_growth?id=" + FakeIsland.GrowthChildId);
+                else if (families) root.Open("breed?a=DRG_A4&b=DRG_A6");
                 else if (!ctx.State.Account.TutorialDone) { }
                 else if (string.IsNullOrEmpty(ctx.State.Account.LeaderName)) root.Open("leader_create");
                 else root.CheckWelcomeBack();

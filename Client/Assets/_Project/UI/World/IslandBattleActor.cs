@@ -5,6 +5,7 @@ using System.Linq;
 using Dravio.Core.Network;
 using Dravio.Core.Procedural;
 using Dravio.Domain.Presenters;
+using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
 using Dravio.UI.Kit;
 using Dravio.UI.Theme;
@@ -17,7 +18,9 @@ namespace Dravio.UI.World
     {
         sealed class Actor
         {
+            public const int Travel = 4;
             readonly Transform _root, _body, _head, _jaw, _tail, _left, _right, _burst, _charge, _ray;
+            readonly Transform _orb;
             readonly RectTransform _badge, _shield;
             readonly ProgressBar _hp;
             readonly Text _number;
@@ -25,12 +28,14 @@ namespace Dravio.UI.World
             readonly float _scale, _height;
             readonly bool _enemy, _hover;
             float _wind, _hit, _strike, _impact, _yaw;
-            bool _critical, _moving;
+            bool _critical, _criticalStrike, _moving;
             int _aim, _move;
             public int FallTick;
+            public Vector2 BadgePosition => _badge.anchoredPosition;
             public readonly List<BattleReplayV1.Event> Moves = new List<BattleReplayV1.Event>();
+            int _contact;
 
-            public Actor(IslandBattleArena arena, SliceSnapshot read, int i)
+            public Actor(IslandBattleArena arena, SliceSnapshot read, int i, DemoReplay.Portrait portrait)
             {
                 var entry = arena._playback.Replay.Entities[i];
                 _spawn = Position(entry.X, entry.Y);
@@ -42,10 +47,20 @@ namespace Dravio.UI.World
 
                 DragonModel rig;
                 Color main = Tokens.Placeholder;
+                Dictionary<string, Color> accent = null;
                 if (_enemy)
                 {
                     rig = IslandBattleFoes.Build(entry.Ref);
                     _scale = IslandBattleFoes.IsBoss(entry.Ref) ? .86f : .62f;
+                }
+                else if (portrait != null)
+                {
+                    var species = SpeciesCatalog.P1.Get(portrait.SpeciesId);
+                    int age = portrait.Age == AgeStage.Adult ? 2 : portrait.Age == AgeStage.Juvenile ? 1 : 0;
+                    rig = DragonShapes.Build(species?.FamilyId, age, true);
+                    accent = new Dictionary<string, Color>();
+                    main = new PortraitTraits(portrait.Traits).Apply(rig, age, Tokens.Element(portrait.Element), accent);
+                    _scale = age == 0 ? .53f : age == 1 ? .60f : .66f;
                 }
                 else
                 {
@@ -57,7 +72,8 @@ namespace Dravio.UI.World
                     _scale = age == 0 ? .53f : age == 1 ? .60f : .66f;
                 }
                 _height = rig.HeadTop.Y * _scale;
-                Color Tint(string key) => _enemy ? IslandBattleFoes.Tint(entry.Ref, key) : MeshKit.Dragon(key, main);
+                Color Tint(string key) => _enemy ? IslandBattleFoes.Tint(entry.Ref, key) :
+                    accent != null && accent.TryGetValue(key, out var color) ? color : MeshKit.Dragon(key, main);
                 arena.Part(_body, "Torso", rig.Body, Tint);
                 _head = arena.Part(_body, "Head", rig.Head, Tint, rig.HeadPivot);
                 _jaw = arena.Part(_head ?? _body, "Jaw", rig.Jaw, Tint, rig.JawPivot);
@@ -88,7 +104,18 @@ namespace Dravio.UI.World
                 var ray = new ProcMesh();
                 ray.Segment("ray", V3.Zero, P(0, 0, .65f), .015f, .05f, 5);
                 ray.Segment("core", P(0, 0, .65f), P(0, 0, 1), .05f, .008f, 5);
-                _ray = arena.Part(_root, "Contact", ray, k => Unlit(k == "ray" ? team : Color.white));
+                var trail = arena._demo && !_enemy ? Color.Lerp(main, Color.white, .3f) : team;
+                _ray = arena.Part(_root, "Contact", ray, k => Unlit(k == "ray" ? trail : Color.white));
+                if (arena._demo)
+                {
+                    var bolt = new ProcMesh();
+                    bolt.Ellipsoid("body", V3.Zero, P(.115f, .115f, .21f), 8, 5);
+                    bolt.Cone("tail", P(0, 0, -.11f), .098f, .42f, 6, P(0, 0, -1));
+                    bolt.Ellipsoid("glint", P(0, .08f, .035f), P(.061f, .051f, .125f), 6, 4);
+                    _orb = arena.Part(_root, "Bolt", bolt, k => Unlit(k == "glint" ? Color.white :
+                        k == "tail" ? trail : Color.Lerp(trail, Color.white, .55f)));
+                    _orb.gameObject.SetActive(false);
+                }
 
                 _badge = Ui.Node("Vitals_" + i, arena._image.transform);
                 var bar = Ui.Image(_badge, "Backing", Tokens.BgPanelOpaque, 4);
@@ -112,6 +139,7 @@ namespace Dravio.UI.World
             {
                 _wind = _strike = _hit = _impact = -100;
                 _aim = -1;
+                _contact = -100;
                 _yaw = _enemy ? -105 : 105;
                 _move = 0;
                 FallTick = -100;
@@ -152,7 +180,20 @@ namespace Dravio.UI.World
             }
 
             public void WindUp(BattleReplayV1.Event ev) { _wind = ev.Tick; _aim = ev.Target; }
-            public void Strike(BattleReplayV1.Event ev) { _strike = ev.Tick; _aim = ev.Entity; }
+            public void Strike(BattleReplayV1.Event ev)
+            {
+                _strike = ev.Tick;
+                _aim = ev.Entity;
+                _criticalStrike = (ev.Flags & BattleReplayV1.HitCrit) != 0;
+            }
+
+            public void Anticipate(BattleReplayV1.Event ev, float clock)
+            {
+                if (_contact > clock || clock - _strike < 1) return;
+                _aim = ev.Entity;
+                _contact = ev.Tick;
+                _wind = _contact - Travel;
+            }
 
             public void Impact(BattleReplayV1.Event ev)
             {
@@ -161,7 +202,7 @@ namespace Dravio.UI.World
                 bool miss = (ev.Flags & BattleReplayV1.HitMiss) != 0;
                 _critical = (ev.Flags & BattleReplayV1.HitCrit) != 0;
                 bool shield = ev.Shield || (ev.Flags & BattleReplayV1.HitShielded) != 0;
-                if (!miss && !heal) _hit = ev.Tick;
+                if (!miss && !heal && !(_orb != null && shield && ev.Amount == 0)) _hit = ev.Tick;
                 _number.color = miss ? Tokens.TextOnScene : shield ? Tokens.Info :
                     heal ? Tokens.SuccessText : _critical ? Tokens.Warning : Color.white;
                 _number.text = miss ? "×" : (heal ? "+" : "-") +
@@ -205,7 +246,20 @@ namespace Dravio.UI.World
                 _burst.rotation = arena._camera.transform.rotation;
                 _burst.localScale = Vector3.one * ((1 - hit) * (_critical ? 1.6f : 1.1f) + .38f);
                 float distance = _aim >= 0 ? (arena._actors[_aim]._root.localPosition - _root.localPosition).magnitude : 0;
-                bool ranged = strike > 0 && distance > 1.95f;
+                if (_orb != null)
+                {
+                    bool flying = !still && !unit.Defeated && _contact > t && distance > 1;
+                    _orb.gameObject.SetActive(flying);
+                    if (flying)
+                    {
+                        float f = Mathf.Clamp01(1 - (_contact - t) / (Travel - 1));
+                        float y = Mathf.Lerp(_height * .76f, arena._actors[_aim]._height * .56f, f);
+                        _orb.localPosition = new Vector3(0, y + .43f * Mathf.Sin(f * Mathf.PI),
+                            Mathf.Lerp(.61f, distance, f));
+                        _orb.localScale = Vector3.one * (.54f + .64f * Mathf.Sin(f * Mathf.PI));
+                    }
+                }
+                bool ranged = strike > 0 && distance > 1.95f && (_orb == null || _criticalStrike);
                 _ray.gameObject.SetActive(ranged);
                 if (ranged)
                 {
@@ -235,7 +289,7 @@ namespace Dravio.UI.World
                     Ui.Place(_shield, Ui.BottomLeft, new Vector2(1, 1),
                         new Vector2((width - 2) * Mathf.Clamp01(unit.Shield / (float)unit.MaxHp), 3));
                 float life = (arena._clock - _impact) / 8;
-                _number.enabled = life < 1 && !arena._still;
+                _number.enabled = !arena._demo && life < 1 && !arena._still;
                 if (!_number.enabled) return;
                 _number.rectTransform.localScale = Vector3.one * (_critical ? 1.25f : 1);
                 _number.rectTransform.anchoredPosition = new Vector2(0,

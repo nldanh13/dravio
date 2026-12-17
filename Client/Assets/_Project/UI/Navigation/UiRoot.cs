@@ -29,6 +29,9 @@ namespace Dravio.UI.Navigation
         {
             { "dragon_list", typeof(DragonListScreen) },
             { "dragon_profile", typeof(DragonProfileScreen) },
+#if UNITY_EDITOR
+            { "dragon_growth", typeof(DragonGrowthScreen) },
+#endif
             { "build_catalog", typeof(BuildCatalogScreen) },
             { "quest", typeof(QuestScreen) },
             { "mail", typeof(MailScreen) },
@@ -327,6 +330,14 @@ namespace Dravio.UI.Navigation
 
         public void Open(DeepLink link)
         {
+#if UNITY_EDITOR
+            if (link.ScreenId == "dragon_growth" && (_ctx.GameState != null ||
+                _ctx.State?.Dragon(link.Arg("id")) == null || !_ctx.State.Account.TutorialDone))
+            {
+                Toast(Loc.Get("ui.toast.focus_missing"), ToastKind.Info);
+                return;
+            }
+#endif
             if (link.ScreenId == "world_map")
             {
                 // P2 remains disabled in release, including direct deep links.

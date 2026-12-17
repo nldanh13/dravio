@@ -223,9 +223,10 @@ namespace Dravio.Tests
         {
             var s = FakeIsland.Create(Now);
             s.Pve.FirstWins.Add("PVE_004");
+            s.Pve.FirstWins.Add("PVE_005"); // Two opponents outmatch the single juvenile.
             var server = new FakeServer(s, R, () => Now);
             long gold = s.Balance("gold");
-            var r = Fight(server, s, "l1", "PVE_005", "DRG_A3");
+            var r = Fight(server, s, "l1", "PVE_006", "DRG_A3");
             Assert.IsTrue(r.Accepted);
             Assert.IsFalse(r.Battle.Win);
             Assert.AreEqual(gold, s.Balance("gold"));

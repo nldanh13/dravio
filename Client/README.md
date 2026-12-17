@@ -1,5 +1,19 @@
 # Dravio Client (Unity) — tích hợp local P1
 
+## Chơi thử nuôi rồng và chiến đấu
+
+Mở `Client` bằng Unity Editor 6000.6.10f1. Chọn **Dravio → Chơi thử nuôi rồng (Demo) → Chơi thử** để bắt đầu với một rồng vừa nở, một cuộn kỹ năng và ba cuốn sách. Nếu muốn tự chọn bố mẹ, hãy bắt đầu từ **Chơi thử lai rồng (Demo)** bên dưới rồi chọn **Nuôi rồng** sau khi trứng nở.
+
+1. Chọn **Vuốt ve** hoặc **Tập vỗ cánh** để chơi với rồng. Xem thời gian còn lại đến tuổi thiếu niên và trưởng thành. Từ tuổi thiếu niên, rồng đã có thể ra trận.
+2. Khi độ no giảm, kiểm tra giá rồi cho ăn. Duy trì độ no từ 75 trong suốt một giai đoạn giúp rút ngắn giai đoạn đó 10%. Nút tua đến tuổi tiếp theo chỉ dùng được trong hai phiên thử này khi không còn công việc hoặc lệnh đang chờ.
+3. Mở **Huấn luyện kỹ năng**, chọn cuộn và xác nhận học. Chọn **Trang bị** để đưa kỹ năng vào ô chiến đấu. Có thể đổi ô và dùng sách để nâng cấp. Hủy xác nhận học sẽ giữ lại cuộn.
+4. Chọn **Ra trận cùng** bố hoặc mẹ, hoặc **Tự xếp đội**. Kéo thả hoặc chạm để xếp tối đa ba rồng hàng trước và hai rồng hàng sau. Kiểm tra kỹ năng và chiến thuật rồi bấm **Đánh**.
+5. Xem trận đấu 3D, tạm dừng, đổi tốc độ hoặc bỏ qua. Kết quả hiển thị XP và cấp của từng rồng. Xem lại dùng cùng bản ghi, không cộng thưởng lần nữa. Chọn **Nuôi tiếp** để trở về đúng rồng.
+
+**Phạm vi Demo.** Dừng Play sẽ kết thúc phiên thử. Mô phỏng trên 20 màn PvE dùng chỉ số, cấp, giai đoạn tuổi, hệ chính, kỹ năng đã trang bị, chiến thuật và các giai đoạn của trùm. Di chuyển, tầm đánh, tốc độ hành động cộng thêm, trang bị vật phẩm, khống chế và phản ứng nguyên tố chưa được tính đầy đủ. Demo không tự tiêu thức ăn, dùng chất xúc tác hay mở tiến hóa. Các đặc tính tiềm ẩn dùng giá trị trung tính. Chạy `node Client/tools/generate-demo-growth.mjs` và `node Client/tools/generate-demo-combat.mjs` từ gốc kho để đối chiếu bảng Demo với nguồn P1.
+
+**Đảo local có máy chủ.** Trong hồ sơ rồng non, đồng bộ để nhận tuổi đã được máy chủ xác nhận. Khi đủ điều kiện, chọn **Vào đội cùng rồng này** để thêm rồng mà vẫn giữ các vị trí và chiến thuật đã chọn. Nếu đội đầy, chọn ô thay thế. Chỉ nút **Đánh** gửi lệnh chiến đấu. Đảo local vẫn dùng bốn màn PvE đã tích hợp. Các thao tác `UI_skills_preview`, `UI_skills_learn`, `UI_skills_equip` và `UI_skills_upgrade` trong danh mục hành động P1 chưa có hợp đồng `skill.*` được duyệt cho snapshot 015. Đảo local chưa gửi các lệnh này hoặc trừ cuộn và sách.
+
 ## Chơi thử gia đình rồng
 
 Mở thư mục `Client` trong Unity Editor. Chọn **Dravio → Chơi thử lai rồng (Demo)** và xác nhận. Game mở với một cặp trưởng thành. Bạn có thể đổi cặp hoặc bấm **Gợi ý cặp**.
@@ -9,7 +23,7 @@ Mở thư mục `Client` trong Unity Editor. Chọn **Dravio → Chơi thử lai
 3. Tự nhận rồng con để xem ngoại hình và gen. Từ hồ sơ, xem bố mẹ và phả hệ. Nếu đàn hoạt động đã đầy, rồng con được chuyển vào khu bảo tồn.
 4. Muốn thử cặp khác ngay, bấm **Lai tiếp** khi rồng nở. Sau khi hoàn tất mọi công việc, chọn **Tua đến khi bố mẹ nghỉ xong (Demo)** rồi **Gợi ý cặp**. Bạn vẫn phải xác nhận chi phí cho lần lai mới.
 
-Đây là phiên thử riêng. Dừng Play sẽ kết thúc phiên và khôi phục lựa chọn kết nối trước đó. Bản thử dùng 90 cặp cùng họ của `BREED_STANDARD_V1` và bảng di truyền do `node Client/tools/generate-demo-inheritance.mjs` kiểm tra. Hai màu, mắt, sừng và đuôi có biến thể trên mô hình bố mẹ và màn nở. Mười gen ngoại hình đã biểu hiện có trong hồ sơ. Lai khác họ, đột biến và tăng trưởng tự động nằm ngoài phạm vi lần này.
+Đây là phiên thử riêng. Dừng Play sẽ kết thúc phiên và khôi phục lựa chọn kết nối trước đó. Bản thử dùng 90 cặp cùng họ của `BREED_STANDARD_V1` và bảng di truyền do `node Client/tools/generate-demo-inheritance.mjs` kiểm tra. Hai màu, mắt, sừng và đuôi có biến thể trên mô hình bố mẹ và màn nở. Mười gen ngoại hình đã biểu hiện có trong hồ sơ. Rồng con lớn khi ở đàn hoạt động. Thời gian trong khu bảo tồn không được tính vào tăng trưởng. Bản thử chưa hỗ trợ lai khác họ hoặc đột biến.
 
 **Đảo local có máy chủ** dùng **Rồng → Ghép thử rồng → Tìm trứng** sau hướng dẫn. Từ đây có thể chọn trứng trong kho, xem nhiệm vụ đã có trên đảo hoặc mở đội hình PvE ở một trong bốn màn đầu. Chọn một rồng để lọc trứng cùng họ. Tỉ lệ theo loài chỉ dùng để so sánh. Máy chủ quyết định phần thưởng, lần thắng đầu và điều kiện ấp.
 
