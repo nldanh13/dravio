@@ -210,6 +210,11 @@ export function guardedQuestProgress(settlement){
 
 function guardedReplacement(expected,signature,definition,resultHash){
  const functions=Object.keys(expected).map(quote).join(',');
+ const original={...expected,...beforeCollectAll};
+ // The previous feed repair also verifies the exact original production loop.
+ if(expected.settle_builds)original.settle_builds=source('011_local_build').includes('\r\n')
+  ?'aa16749052fa8c3df05905ba813122be3c8bbb43583757c2b09744cf0ef85e03'
+  :'551bb6b211289dae75a877155bf0a60c3cc482dd28554f82a7874d93a47d7717';
  return `begin;
 set local lock_timeout='3s';
 set local statement_timeout='15s';
@@ -224,7 +229,7 @@ do $$ begin
   or (select count(*) from pg_proc p where p.pronamespace='game'::regnamespace and p.proname in (${functions}))<>${Object.keys(expected).length}
   or coalesce((select jsonb_object_agg(p.proname,encode(sha256(convert_to(p.prosrc,'UTF8')),'hex')) from pg_proc p
       where p.pronamespace='game'::regnamespace and p.proname in (${functions}) and not p.prosecdef)
-     ,'{}'::jsonb) not in (${quote(JSON.stringify(expected))}::jsonb,${quote(JSON.stringify({...expected,...beforeCollectAll}))}::jsonb) then
+     ,'{}'::jsonb) not in (${quote(JSON.stringify(expected))}::jsonb,${quote(JSON.stringify(original))}::jsonb) then
   raise exception 'Unexpected or busy disposable 014 source';
  end if;
 end $$;

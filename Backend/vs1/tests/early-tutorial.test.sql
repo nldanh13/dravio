@@ -186,6 +186,18 @@ savepoint before_bulk;
 insert into game.local_build_jobs(uid,job_id,building_id,def_id,x,y,rotation,target_level,ready_at,cost)
  select a.uid,gen_random_uuid(),b.id,b.def,b.x,-15,0,1,date_trunc('milliseconds',clock_timestamp())-interval '125 seconds','{}'
  from game.accounts a cross join (values ('second-farm','BLD_004',-15),('mill','BLD_005',8)) b(id,def,x);
+-- One delta must advance the original farm even when settling other producers
+-- would already force a journal entry. Then test bulk settlement independently.
+savepoint simultaneous_read;
+create temp table prior_read as select a.revision,f.buffer_amount from game.accounts a join game.local_tutorial_farms f using(uid);
+update game.local_tutorial_farms set created_at=created_at-interval '3 minutes';
+select game.refresh_early_tutorial('17000000-0000-4000-8000-000000000001',1);
+select is((select revision from game.accounts),(select revision+1 from prior_read),'one production refresh publishes one revision');
+select ok((select buffer_amount from game.local_tutorial_farms)>=(select buffer_amount+9 from prior_read),
+ 'starter farm settles on the same read as newly completed producers');
+select is((select count(*) from game.read_projections p,lateral jsonb_array_elements(p.snapshot->'buildings') b
+ where (b->>'buffer_amount')::bigint>0),3::bigint,'all three sources are visible after one refresh');
+rollback to simultaneous_read;
 create temp table bulk_before as select revision,gen_random_uuid() req,gen_random_uuid() stale_req from game.accounts;
 create temp table bulk_stale as select pg_temp.collect_all(stale_req,revision-1) receipt from bulk_before;
 select is((select receipt->>'error_code' from bulk_stale),'VERSION_MISMATCH','older unadmitted bulk request is sealed rejected');

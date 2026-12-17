@@ -284,4 +284,7 @@ test('both original 014 coordinator functions remain compatible as a pair only',
  get('run_local_manual_feed').hash=oldFeedHash;
  assert.equal(inspectFixture(f.meta,f.state,f.care).build_settlement,'legacy');
  assert.ok(guardedBuildSettlement().includes(get('finish_sync').hash));
+ assert.ok(guardedBuildSettlement().includes(readFileSync(new URL('../schema/011_local_build.sql',import.meta.url),'utf8').includes('\r\n')
+   ?'aa16749052fa8c3df05905ba813122be3c8bbb43583757c2b09744cf0ef85e03'
+   :'551bb6b211289dae75a877155bf0a60c3cc482dd28554f82a7874d93a47d7717'));
 });

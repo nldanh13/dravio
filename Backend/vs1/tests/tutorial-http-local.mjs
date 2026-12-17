@@ -166,6 +166,10 @@ try{
  await refresh();
  assert.deepEqual(await wire(bulkEndpoint,{...beforeTutorial,session_epoch:epoch}),denied,'old denial survives takeover');
  const stocks=state.buildings.filter(b=>b.buffer_amount>0);
+ assert.ok(stocks.some(b=>b.building_id===farm.result.building_id),'starter farm advances in the same delta');
+ assert.ok(stocks.some(b=>b.building_id===made.building_id),'previously emptied producer refills in that delta');
+ assert.ok(stocks.some(b=>b.building_id===lastWorker.find(r=>r.status==='committed').result.building_id),
+   'second completed producer appears in that delta');
  assert.equal(stocks.length,3);
  const bulkBefore=state;
  const first=envelope({}),second=envelope({});
