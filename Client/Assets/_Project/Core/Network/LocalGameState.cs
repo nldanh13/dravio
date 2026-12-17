@@ -127,6 +127,10 @@ namespace Dravio.Core.Network
         public bool HasSnapshot, CanStart, Pending, StorageBlocked, TakeoverRequired, CanRecoverTakeover;
         // Absent on older disposable servers, regardless of protocol_version.
         public bool SupportsCollectAll;
+        public bool SupportsHatch;
+#nullable enable annotations
+        public LocalHatchPreview? HatchPreview;
+#nullable restore annotations
         // Optional presentation clock from an accepted read envelope, not snapshot.as_of.
         // Sample changes only after another verified read in this bridge instance.
         public bool HasServerTime;
@@ -168,6 +172,11 @@ namespace Dravio.Core.Network
         public SliceSnapshot Snapshot => _snapshot?.Copy();
         public bool CanWrite { get; private set; }
         public bool CanCollectAll { get; private set; }
+        public bool CanHatch { get; private set; }
+#nullable enable annotations
+        LocalHatchPreview? _hatchPreview;
+        public LocalHatchPreview? HatchPreview => _hatchPreview?.Copy();
+#nullable restore annotations
         public bool Pending { get; private set; }
         public bool StorageBlocked { get; private set; }
         public bool TakeoverRequired { get; private set; }
@@ -191,6 +200,8 @@ namespace Dravio.Core.Network
         {
             CanWrite = false;
             CanCollectAll = false;
+            CanHatch = false;
+            _hatchPreview = null;
             HasServerTime = false;
             _lastAction = null;
             Status = status;
@@ -297,8 +308,12 @@ namespace Dravio.Core.Network
             HasServerTime = CanWrite && frame.HasServerTime;
             ServerTimeMilliseconds = frame.ServerTimeMilliseconds;
             ServerTimeSample = frame.ServerTimeSample;
+            CanHatch = HasServerTime && frame.SupportsHatch && next.ConfigVersion == 1 && next.CompletedSteps.Length == 11;
+            if (CanHatch && frame.HatchPreview?.Matches(next, ServerTimeMilliseconds) == true)
+                _hatchPreview = frame.HatchPreview.Copy();
             var action = frame.ActionReceipt;
             if (CanWrite && action != null && action.Matches(next) &&
+                (!SessionBarrier.IsHatchMutation(action.Endpoint) || CanHatch) &&
                 (action.Endpoint != "building.collect_all" || CanCollectAll))
                 _lastAction = action.Copy();
             var receipt = frame.Rewards;

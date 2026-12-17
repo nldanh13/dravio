@@ -28,6 +28,29 @@ namespace Dravio.LocalEditorBridge
                 RequestId = receipt.GetProperty("request_id").GetString()!, Endpoint = endpoint,
                 Revision = receipt.GetProperty("revision").GetInt64(), Committed = status == "committed",
                 ErrorCode = status == "committed" ? null! : receipt.GetProperty("error_code").GetString()! };
+            if (action.Committed && SessionBarrier.IsHatchMutation(endpoint))
+            {
+                if (payload == null) throw new FormatException("Hatching requires the original selection");
+                var selected = SliceCodec.Raw(payload);
+                var result = receipt.GetProperty("result");
+                if (endpoint == "egg.hatch_start")
+                {
+                    var job = result.GetProperty("job");
+                    action.Hatch = new LocalHatchResult { EggId = selected.GetProperty("egg_id").GetString()!,
+                        JobId = job.GetProperty("job_id").GetString()!,
+                        ReadyAtMilliseconds = SliceCodec.Time(job.GetProperty("ready_at")).ToUnixTimeMilliseconds() };
+                }
+                else
+                {
+                    var counts = result.GetProperty("counts");
+                    action.Hatch = new LocalHatchResult { JobId = selected.GetProperty("job_id").GetString()!,
+                        DragonId = result.GetProperty("dragon_id").GetString()!,
+                        SpeciesId = result.GetProperty("species_id").GetString()!,
+                        Destination = result.GetProperty("destination").GetString()!,
+                        Active = counts.GetProperty("active").GetInt64(), Owned = counts.GetProperty("owned").GetInt64(),
+                        PendingHatch = counts.GetProperty("pending_hatch").GetInt64() };
+                }
+            }
             if (action.Committed && endpoint == "dragon.feed")
             {
                 if (payload == null) throw new FormatException("Feed receipt requires the original selection");

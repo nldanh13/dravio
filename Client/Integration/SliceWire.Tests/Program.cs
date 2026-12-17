@@ -50,6 +50,22 @@ Reject(()=>localP1Codec.ValidatePayload("dragon.feed_all",Bytes(new{})));
 Reject(()=>localP1Codec.Request("gear.equip",equipRequest));
 Reject(()=>localP1Codec.ValidatePayload("building.cancel_job",Bytes(new{job_id="job",preview_id="preview"})));
 Console.WriteLine("PASS opt-in local post-tutorial shapes and closed unsupported actions");
+var hatchCodec=new SliceCodec(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"schema.json")),
+    allowLocalP1:true,allowHatch:true);
+var previewEgg=Bytes(new{session_epoch=1,config_version=1,payload=new{egg_id="egg"}});
+Reject(()=>localP1Codec.Request("egg.hatch_preview",previewEgg));
+_=hatchCodec.Request("egg.hatch_preview",previewEgg);
+Reject(()=>hatchCodec.ValidatePayload("egg.hatch_preview",Bytes(new{egg_id="egg"})));
+var startEgg=Bytes(new{egg_id="egg",slot_id="nest",preview_id="preview"});
+var claimEgg=Bytes(new{job_id="hatch"});
+Reject(()=>localP1Codec.ValidatePayload("egg.hatch_start",startEgg));
+Reject(()=>localP1Codec.ValidatePayload("egg.hatch_claim",claimEgg));
+hatchCodec.ValidatePayload("egg.hatch_start",startEgg);
+hatchCodec.ValidatePayload("egg.hatch_claim",claimEgg);
+Reject(()=>hatchCodec.ValidatePayload("egg.hatch_start",Bytes(new{egg_id="egg",slot_id="nest"})));
+Reject(()=>hatchCodec.ValidatePayload("egg.hatch_claim",Bytes(new{job_id="hatch",destination="active"})));
+Reject(()=>hatchCodec.ValidatePayload("battle.resolve",Bytes(new{})));
+Console.WriteLine("PASS hatch preview is read-only and hatch mutations require their own descriptor capability");
 const string harvestAll="building.collect_all";
 var bulkCodec=new SliceCodec(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"schema.json")),
     allowLocalP1:true,allowCollectAll:true);

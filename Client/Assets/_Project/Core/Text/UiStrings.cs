@@ -742,6 +742,13 @@ namespace Dravio.Core.Text
             add("ui.result.change", "Đổi đội", "Change team");
             add("ui.result.home", "Về đảo", "Back to island");
             add("ui.hatch.title", "Ấp trứng", "Hatchery");
+            add("ui.hatch.continues", "Bạn có thể về đảo. Trứng vẫn được ấp trong tổ.", "You can return to the island. The egg will keep incubating.");
+            add("ui.hatch.cracking", "Vỏ trứng đang nứt…", "The shell is cracking…");
+            add("ui.hatch.joined", "Rồng non đã về đảo. Khi lớn đến tuổi Thiếu niên, rồng có thể vào đội PvE.", "Your hatchling is on the island. It can join your PvE team once it reaches Juvenile.");
+            add("ui.hatch.sanctuary", "Đàn trên đảo đã đầy. Rồng non đang ở khu bảo tồn.", "Your island roster is full. The hatchling is in the sanctuary.");
+            add("ui.hatch.next", "Ấp trứng tiếp theo", "Hatch another egg");
+            add("ui.hatch.first_win", "Tổ còn trống. Thắng một màn PvE lần đầu để nhận trứng.", "Your nest is empty. Win a PvE stage for the first time to earn an egg.");
+            add("ui.hatch.recover", "Đồng bộ lại để kiểm tra trứng và rồng của bạn.", "Sync again to check your eggs and dragons.");
             add("ui.hatch.caps", "Sở hữu {a}/{b} · Hoạt động {active}/{active_cap} · Kho trứng {c}/{d}", "Owned {a}/{b} · Active {active}/{active_cap} · Eggs {c}/{d}");
             add("ui.hatch.slots", "Ô ấp", "Nests");
             add("ui.hatch.slot_empty", "+ Ô trống", "+ Empty nest");

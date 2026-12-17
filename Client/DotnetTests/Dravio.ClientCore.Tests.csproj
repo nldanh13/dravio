@@ -17,6 +17,7 @@
     <Compile Include="EditorBridgeTests.cs" />
     <Compile Include="LocalGameStateTests.cs" />
     <Compile Include="LocalP1BridgeTests.cs" />
+    <Compile Include="LocalHatchBridgeTests.cs" />
     <Compile Include="P1JourneyRegressionTests.cs" />
     <Compile Include="AuthoritativeIslandTests.cs" />
     <Compile Include="AndroidPendingAndRoutesTests.cs" />

@@ -77,12 +77,14 @@ async function main(){
   const bulk=await db.sql("select to_regprocedure('game.run_local_collect_all(uuid,uuid,bigint,uuid,text,text,bigint,bigint,jsonb)') is not null");
   if(mode[0]==='--smoke'){
    assert.equal(bulk,'t','Fresh VS1 must include atomic harvest');
+   assert.equal(server.supportsHatch,true,'Fresh VS1 must include reward hatching');
    await smoke(server,db,account);return;
   }
   const path=join(root,'editor-connection.json');
   writeFileSync(path,JSON.stringify({scope:'disposable_editor_only',api_base:server.base,auth_base:db.auth.base,
    auth_public_key:db.auth.apiKey,email:account.credentials.email,password:account.credentials.password,
    approved_name:account.approvedName,protocol_version:1,config_version:1,...(bulk==='t'?{collect_all:true}:{}),
+   ...(server.supportsHatch?{supports_hatch:true}:{}),
    ...(mode[0]==='--pve'?{pve_engine:'ENGINE_V1'}:{})},null,2)+'\n',{flag:'wx',mode:0o600});
   descriptor=path;
   console.log('VS1 local Editor HTTP ready: '+server.base);

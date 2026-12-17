@@ -66,7 +66,7 @@ namespace Dravio.Core.Network
     {
         public const long MaxWireInteger = 9007199254740991L;
         readonly IPendingCommandStore _store;
-        readonly bool _allowBattle, _allowLocalP1, _allowCollectAll;
+        readonly bool _allowBattle, _allowLocalP1, _allowCollectAll, _allowHatch;
         readonly object _owner = new object();
         string _uid;
         long _generation, _epoch, _attempt;
@@ -80,15 +80,17 @@ namespace Dravio.Core.Network
         // together (decision 2026-12-15): they still share this one gate, so at
         // most one sealed command of either kind exists or is in flight.
         public SessionBarrier(IPendingCommandStore store, bool allowBattle = false, bool allowLocalP1 = false,
-            bool allowCollectAll = false)
+            bool allowCollectAll = false, bool allowHatch = false)
         {
             _store = store ?? throw new ArgumentNullException(nameof(store));
             _allowBattle = allowBattle; _allowLocalP1 = allowLocalP1;
             _allowCollectAll = allowLocalP1 && allowCollectAll;
+            _allowHatch = allowLocalP1 && allowHatch;
         }
 
         bool AllowsEndpoint(string endpoint) => IsTutorialEndpoint(endpoint) || (_allowBattle && endpoint == "battle.resolve") ||
-            (_allowLocalP1 && IsLocalP1Endpoint(endpoint) && (endpoint != "building.collect_all" || _allowCollectAll));
+            (_allowLocalP1 && IsLocalP1Endpoint(endpoint) && (endpoint != "building.collect_all" || _allowCollectAll) &&
+                (!IsHatchMutation(endpoint) || _allowHatch));
         public bool HasBattlePending => _pending?.Endpoint == "battle.resolve";
         public bool CanDispatchBattle => _allowBattle && HasBattlePending && _ready && !_storageBlocked && !_inFlight && !_terminalRevision.HasValue;
 
@@ -113,7 +115,11 @@ namespace Dravio.Core.Network
 
         public static bool IsLocalP1Endpoint(string endpoint) =>
             endpoint == "building.create" || endpoint == "building.upgrade" || endpoint == "quest.claim" ||
-            endpoint == "dragon.feed" || endpoint == "building.collect_all";
+            endpoint == "dragon.feed" || endpoint == "building.collect_all" || IsHatchMutation(endpoint);
+
+        // A preview never acquires a request ID or enters the pending store.
+        public static bool IsHatchMutation(string endpoint) =>
+            endpoint == "egg.hatch_start" || endpoint == "egg.hatch_claim";
 
         // Call ONLY after successful verified bootstrap or explicit takeover.
         // A takeover challenge is not a binding. Never choose an epoch locally.

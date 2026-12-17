@@ -8,15 +8,15 @@ using Object = UnityEngine.Object;
 
 namespace Dravio.UI.World
 {
-    // D22 prototype cues for the local replay. No imported audio, global
+    // D22 prototype cues for the local replay and hatchery. No imported audio, global
     // mixer changes or access to the simulation's random number generator.
     public sealed class IslandBattleAudio : IDisposable
     {
         const string Preference = "dravio.battle.sfx.v1";
         const int Rate = 24000;
-        enum Cue { None, Cast, Impact, Heal, Block, Down, Phase, Win, Loss }
+        enum Cue { None, Cast, Impact, Heal, Block, Down, Phase, Win, Loss, Shell, Chirp }
         readonly AudioSource[] _voices = new AudioSource[3];
-        readonly AudioClip[] _clips = new AudioClip[(int)Cue.Loss + 1];
+        readonly AudioClip[] _clips = new AudioClip[(int)Cue.Chirp + 1];
         readonly GameObject _root;
         static event Action Muted;
         bool _paused, _disposed;
@@ -95,7 +95,10 @@ namespace Dravio.UI.World
             Sound(win ? Cue.Win : Cue.Loss);
         }
 
-        void Sound(Cue cue)
+        public void ShellBreak() => Sound(Cue.Shell);
+        public void Chirp(string size) => Sound(Cue.Chirp, size == "large" ? .78f : size == "medium" ? .91f : 1f);
+
+        void Sound(Cue cue, float pitch = 1f)
         {
             if (_disposed || _paused || _root == null || !_root.activeInHierarchy ||
                 Application.isBatchMode || !Application.isFocused || AudioListener.pause ||
@@ -108,6 +111,7 @@ namespace Dravio.UI.World
             if (clip == null) return;
             voice.Stop();
             voice.clip = clip;
+            voice.pitch = pitch;
             voice.volume = Mathf.Clamp01(SettingsStore.Current.Sfx / 100f);
             voice.Play();
             _voice = (_voice + 1) % _voices.Length;
@@ -157,6 +161,9 @@ namespace Dravio.UI.World
                     Cue.Block => Note(t, .23, 570, 545) + .55 * Note(t, .17, 1510, 1470),
                     Cue.Down => Note(t, .32, 370, 115),
                     Cue.Phase => Note(t, .32, 165, 165) + Note(t - .115, .21, 246, 246),
+                    Cue.Shell => (Note(t, .076, 1110, 320) + .6 * Note(t - .077, .078, 920, 240)) *
+                        (2 * noise.NextDouble() - 1) + .35 * Note(t - .08, .22, 1175, 1319),
+                    Cue.Chirp => Note(t, .15, 570, 1220) + .86 * Note(t - .105, .22, 1175, 750),
                     Cue.Win => Note(t, .32, 392, 392) + Note(t - .1, .33, 523, 523) +
                         Note(t - .2, .34, 659, 659) + Note(t - .3, .45, 784, 784),
                     _ => Note(t, .48, 330, 330) + Note(t - .18, .56, 262, 262)

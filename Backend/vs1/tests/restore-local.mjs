@@ -1,6 +1,7 @@
 // Logical restore of game schema to a second disposable DB in the local cluster.
 // Auth dependencies use minimal synthetic identity/session rows, NOT a full
 // Supabase Auth/Storage backup, provider credential restore, or production DR test.
+import {hatcheryTables} from '../lib/hatchery-inspection.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdtemp,writeFile,readFile,rm } from 'node:fs/promises';
@@ -39,7 +40,7 @@ const quote=s=>"'"+s.replaceAll("'","''")+"'";
 const tables=['accounts','sessions','request_registry','balances','ledger_entries','reward_claims',
  'revision_log','wallet_reservations','read_projections','local_tutorial','local_approved_names','local_founder_rules','local_starter_dragons','local_farm_rules','local_tutorial_farms','local_build_jobs','local_producers',
  'local_items','local_skills','local_gear','local_previews','local_reward_rights','local_build_events','local_reward_eggs',
- 'local_care_rules','local_manual_feeds'];
+ 'local_care_rules','local_manual_feeds',...hatcheryTables];
 async function state(target){
   const result={};
   for(const t of tables){
@@ -76,6 +77,9 @@ await sql("begin;insert into auth.users(id) values("+quote(fixtureUid)+");insert
   assert.ok(expected.local_gear.count>0&&expected.local_skills.count>0&&expected.local_reward_rights.count>0);
   assert.ok(expected.local_reward_eggs.count>0&&expected.local_previews.count>0,'restore must include pending assets and a live preview');
   assert.equal(expected.local_care_rules.count,1);assert.ok(expected.local_manual_feeds.count>=2,'restore must include nonempty care history');
+  assert.equal(expected.local_hatchery_rules.count,1);
+  for(const table of ['local_hatch_jobs','local_hatched_dragons','local_hatched_feeds'])
+   assert.ok(expected[table].count>0,'restore must include hatchery history in '+table);
   const fixtureIds=JSON.parse(await sql("select coalesce(jsonb_agg(uid),'[]') from game.accounts"));
   const authSessions=JSON.parse(await sql("select coalesce(jsonb_agg(jsonb_build_object('id',s.id,'user_id',s.user_id,'not_after',s.not_after)),'[]') from auth.sessions s join game.accounts a on a.uid=s.user_id"));
   const sourceVersion=await sql('show server_version');

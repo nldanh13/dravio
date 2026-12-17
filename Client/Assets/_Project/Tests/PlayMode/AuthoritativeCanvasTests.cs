@@ -42,6 +42,7 @@ namespace Dravio.Tests
             public readonly TaskCompletionSource<LocalTransportFrame> Takeover = new TaskCompletionSource<LocalTransportFrame>();
             public TaskCompletionSource<LocalTransportFrame> CommandReply;
             public SliceSnapshot Current;
+            public bool SupportsHatch;
             public bool Disposed;
             public Task<LocalTransportFrame> Operate(LocalOperation operation)
             {
@@ -53,7 +54,10 @@ namespace Dravio.Tests
                     case LocalOperation.Reconnect: return Recovery.Task;
                     case LocalOperation.RetryPending: return Retry.Task;
                     case LocalOperation.ConfirmTakeover: return Takeover.Task;
-                    case LocalOperation.Refresh: return Task.FromResult(Ready(Current));
+                    case LocalOperation.Refresh:
+                        var frame = Ready(Current);
+                        frame.SupportsHatch = SupportsHatch;
+                        return Task.FromResult(frame);
                     default: throw new InvalidOperationException("Unexpected fixture operation");
                 }
             }
@@ -195,7 +199,9 @@ namespace Dravio.Tests
         IEnumerator StartReady()
         {
             Assert.IsTrue(_ctx.Startup.Begin());
-            _transport.Bootstrap.SetResult(Ready(_transport.Current));
+            var initial = Ready(_transport.Current);
+            initial.SupportsHatch = _transport.SupportsHatch;
+            _transport.Bootstrap.SetResult(initial);
             yield return Idle();
             for (int i = 0; i < 120 && _view.VisibleSurface != AuthoritativeSurface.Island; i++) yield return null;
             Assert.AreEqual(AuthoritativeSurface.Island, _view.VisibleSurface, "A fresh fixture has no welcome-back interval");

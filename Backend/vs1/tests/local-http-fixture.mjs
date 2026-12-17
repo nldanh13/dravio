@@ -10,6 +10,7 @@ import { localAuthConfig,verifyLocalAccessToken } from '../lib/local-auth.mjs';
 import { decodeSyncCommand,decodeSliceRequest,decodeSliceResponse } from '../lib/slice-contract.mjs';
 import { decodeReadResponse } from '../lib/read-model.mjs';
 import { p1Mutations,p1Queries } from '../lib/p1-fixture.mjs';
+import { hatcheryInstalled } from '../lib/hatchery-inspection.mjs';
 const exec=promisify(execFile);
 const MAX=1048576;
 const fail=(status,code)=>Object.assign(new Error(code),{httpStatus:status,publicCode:code});
@@ -84,12 +85,12 @@ export async function disposableDatabase(){
  });
  return {auth:localAuthConfig(info),sql,transact};
 }
-export function localCommandSql(identity,endpoint,raw){
+export function localCommandSql(identity,endpoint,raw,{supportsHatch=false}={}){
  const u=literal(identity.uid),s=literal(identity.sessionId);
  if(isLocalSyncRoute(endpoint)||p1Queries.includes(endpoint)){
    const query=p1Queries.includes(endpoint);
    const {envelope:e,payloadHash}=query?{envelope:decodeSliceRequest(endpoint,raw)}:decodeSyncCommand(endpoint,raw);
-   const handler=endpoint==='dragon.feed'?'run_local_manual_feed':
+   const handler=endpoint==='dragon.feed'?(supportsHatch?'p1_action':'run_local_manual_feed'):
      endpoint==='building.collect_all'?'run_local_collect_all':
      query||p1Mutations.includes(endpoint)?'p1_action':'run_local_tutorial';
    return {statement:"select game."+handler+"("+[u,s,e.session_epoch,query?'null':literal(e.request_id),literal(endpoint),query?'null':literal(payloadHash),
@@ -114,7 +115,10 @@ export function localCommandSql(identity,endpoint,raw){
 }
 // wrapPlan (fixture only) may decorate an ordinary command plan, e.g. the
 // --serve-pve controlled birth time; it receives the default planner.
-export async function startLocalHttp({auth,transact},battleFixturePlan,replayPlan,wrapPlan){
- const plan=wrapPlan?(identity,endpoint,raw)=>wrapPlan(identity,endpoint,raw,localCommandSql):localCommandSql;
- return startLoopbackHttp({verify:token=>verifyLocalAccessToken(auth,token),plan,transact,battleFixturePlan,replayPlan});
+export async function startLocalHttp({auth,sql,transact},battleFixturePlan,replayPlan,wrapPlan){
+ const supportsHatch=await hatcheryInstalled(sql);
+ const base=(identity,endpoint,raw)=>localCommandSql(identity,endpoint,raw,{supportsHatch});
+ const plan=wrapPlan?(identity,endpoint,raw)=>wrapPlan(identity,endpoint,raw,base):base;
+ const server=await startLoopbackHttp({verify:token=>verifyLocalAccessToken(auth,token),plan,transact,battleFixturePlan,replayPlan,supportsHatch});
+ return {...server,supportsHatch};
 }

@@ -34,6 +34,7 @@ namespace Dravio.App
         int _generation;
         bool _dirty, _canRetry, _teamCanStart;
         public bool Active { get; private set; }
+        public Action<string> OpenHatchery { get; set; }
 
         public IslandBattleCanvas(GameContext context, Transform parent, Func<bool> ownsScreen, Action<string> care)
         {
@@ -235,6 +236,7 @@ namespace Dravio.App
             }
             else if (_page == Page.Waiting && !bus.LocalBusy) CheckBattle();
             else if (_page == Page.Loading && !bus.LocalBusy) BeginPlayback(bus.LastBattle);
+            else if (_page == Page.Result && _offeredEgg != RewardEggId()) Invalidate();
             if (_dirty) Rebuild();
             if (_page == Page.Playback) TickPlayback();
         }

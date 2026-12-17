@@ -82,7 +82,16 @@ namespace Dravio.App
         void Observe(LocalTransportFrame frame)
         {
             if (frame == null) return;
-            if (frame.ActionReceipt != null) frame.ActionReceipt.ErrorCode = Text(frame.ActionReceipt.ErrorCode);
+            if (frame.ActionReceipt != null)
+            {
+                var receipt = frame.ActionReceipt;
+                receipt.ErrorCode = Text(receipt.ErrorCode);
+                // Inline serialization can materialize empty nested objects.
+                if (string.IsNullOrEmpty(receipt.Hatch?.JobId)) receipt.Hatch = null;
+                if (string.IsNullOrEmpty(receipt.Feed?.DragonId)) receipt.Feed = null;
+            }
+            if (string.IsNullOrEmpty(frame.HatchPreview?.EggId)) frame.HatchPreview = null;
+            else frame.HatchPreview.ErrorCode = Text(frame.HatchPreview.ErrorCode);
             if (frame.HasSnapshot && frame.Snapshot != null) _shown = frame.Snapshot;
             if (!frame.HasBattle || frame.Battle == null) { _battleServed = false; _battle = null; return; }
             var b = frame.Battle.Copy();
@@ -126,6 +135,14 @@ namespace Dravio.App
             // selection, never an arbitrary endpoint or caller-authored payload.
             switch (command.Action)
             {
+                case LocalP1Action.HatchPreview:
+                case LocalP1Action.HatchClaim:
+                    return Invoke(command.Action == LocalP1Action.HatchPreview ? "HatchPreview" : "HatchClaim",
+                        new object[] { command.Uid, command.Epoch, command.ConfigVersion, command.Revision,
+                            command.AsOfMilliseconds, command.TargetId });
+                case LocalP1Action.HatchStart:
+                    return Invoke("HatchStart", new object[] { command.Uid, command.Epoch, command.ConfigVersion,
+                        command.Revision, command.AsOfMilliseconds, command.TargetId, command.SlotId, command.PreviewId });
                 case LocalP1Action.CollectAll:
                     return Invoke("CollectAll", new object[] { command.Uid, command.Epoch, command.ConfigVersion,
                         command.Revision, command.AsOfMilliseconds });

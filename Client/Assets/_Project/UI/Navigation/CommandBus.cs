@@ -44,10 +44,13 @@ namespace Dravio.UI.Navigation
             if (command == null) return Dravio.Core.Network.LocalP1Block.InvalidInput;
             if (command.Action == LocalP1Action.CollectAll && (!_ctx.GameState.CanCollectAll || BattlePending))
                 return Dravio.Core.Network.LocalP1Block.Unavailable;
+            if (command.IsHatch && (!_ctx.GameState.CanHatch || BattlePending))
+                return Dravio.Core.Network.LocalP1Block.Unavailable;
             var route = P1ActionRouter.Find(command.ActionId);
             if (route == null || route.Feature != "P1" || !route.HasWireContract || route.Endpoint != command.Endpoint)
                 return Dravio.Core.Network.LocalP1Block.Unavailable;
-            return command.Check(_ctx.GameState.Snapshot, !LocalBusy && _ctx.GameState.CanWrite);
+            var state = _ctx.GameState;
+            return command.Check(state.Snapshot, !LocalBusy && state.CanWrite, state.HatchPreview, state.ServerTimeMilliseconds);
         }
         public bool SendLocalP1(LocalP1Command command)
         {

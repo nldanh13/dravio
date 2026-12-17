@@ -55,6 +55,17 @@ Trong [môi trường local](tools/EditorBridge/README.md#run-on-the-disposable-
 3. Trận tự diễn ra theo đội hình đã chọn. Khi có kết quả, sân 3D phát lại diễn biến từ máy chủ. Bạn có thể tạm dừng, đổi tốc độ 1×, 2×, 4×, tắt âm hoặc bỏ qua. Nếu bật giảm chuyển động, bạn vào thẳng kết quả và có thể chọn **Xem lại trận**.
 4. Xem thưởng, chuẩn bị đội cho màn kế tiếp hoặc về đảo chăm rồng. Xem lại không gửi lệnh chiến đấu mới. Nếu trận đang chờ, **Thử lại** kiểm tra chính trận đó.
 
+### Từ trứng thưởng đến đội rồng
+
+Đóng Unity và chạy lại `node Client/tools/prepare-editor-bridge.mjs` sau khi cập nhật. Dùng tệp kết nối mới của máy chủ local 015. Máy chủ 014 chưa hỗ trợ nhà ấp sau hướng dẫn.
+
+1. Thắng màn PvE đầu tiên để lấy trứng Rồng Rêu. Chọn **Ấp trứng** ngay trong kết quả trận. Bạn cũng có thể mở nhà ấp từ **Việc cần làm**, danh sách rồng hoặc **Tổ rồng** để chọn trứng khác, kể cả trứng thưởng nhiệm vụ.
+2. Xem loài, thời gian và sức chứa rồi bấm **Ấp**. Đảo có một ô ấp. Trứng Rồng Rêu cần 30 phút. Bạn có thể về đảo và tiếp tục chơi trong khi máy chủ local vẫn chạy. Nếu phiên hết hạn, chọn **Đăng nhập phiên mới**, xác nhận tiếp quản rồi mở lại tổ trên cùng máy chủ.
+3. Khi đồng hồ chạy hết, chờ đồng bộ rồi chọn **Nhận rồng**. Bạn có thể bỏ qua cảnh nở. Nếu đàn trên đảo còn chỗ, chọn **Chăm sóc rồng** để cho ăn. Nếu đàn đã đầy, rồng vào khu bảo tồn và không tham gia đội hình.
+4. Rồng Rêu bắt đầu lớn từ lúc nhận. Khi được nuôi đủ no, sau 81 phút rồng chuyển sang tuổi Thiếu niên. Đồng bộ đảo, vào **PvE**, chọn cả hai rồng, sắp vị trí và chiến đấu. Chỉ những rồng tham gia trận mới được chia kinh nghiệm chiến đấu theo phần thưởng của màn.
+
+Máy chủ dùng thử giới hạn thời gian tham gia trong 2 giờ. Tổng thời gian ấp và lớn của Rồng Rêu là 111 phút nếu nhận ngay. Mốc 2 giờ tính cả lúc bạn làm hướng dẫn và chuẩn bị trận. Dữ liệu chỉ tồn tại trong môi trường local đó.
+
 ## Mở và chạy
 
 1. Unity Hub → **Add project from disk** → chọn `Client/`. Dùng **6000.6.10f1** theo `ProjectSettings/ProjectVersion.txt`; review riêng mọi thay đổi phiên bản Editor hoặc package.

@@ -22,6 +22,7 @@ namespace Dravio.LocalEditorBridge
         public bool PveEngine { get; }
         // Only new loopback fixtures explicitly advertise the atomic harvest.
         public bool SupportsCollectAll { get; }
+        public bool SupportsHatch { get; }
 
         static FormatException Invalid() => new FormatException("Invalid disposable Editor connection");
         static string Text(JsonElement e, string k)
@@ -65,7 +66,9 @@ namespace Dravio.LocalEditorBridge
             if (pve && (engine.ValueKind != JsonValueKind.String || engine.GetString() != "ENGINE_V1")) throw Invalid();
             bool collectAll = e.TryGetProperty("collect_all", out var harvest);
             if (collectAll && harvest.ValueKind != JsonValueKind.True) throw Invalid();
-            if (e.EnumerateObject().Count() != keys.Length + (pve ? 1 : 0) + (collectAll ? 1 : 0) ||
+            bool hatch = e.TryGetProperty("supports_hatch", out var hatchCapability);
+            if (hatch && hatchCapability.ValueKind != JsonValueKind.True) throw Invalid();
+            if (e.EnumerateObject().Count() != keys.Length + (pve ? 1 : 0) + (collectAll ? 1 : 0) + (hatch ? 1 : 0) ||
                 keys.Any(k => !e.TryGetProperty(k, out _)) ||
                 Text(e, "scope") != "disposable_editor_only" ||
                 !e.GetProperty("protocol_version").TryGetInt64(out var protocol) || protocol != 1 ||
@@ -74,6 +77,7 @@ namespace Dravio.LocalEditorBridge
             Config = config;
             PveEngine = pve;
             SupportsCollectAll = collectAll;
+            SupportsHatch = hatch;
             Api = Origin(Text(e, "api_base"), false);
             Auth = Origin(Text(e, "auth_base"), true);
             Key = Text(e, "auth_public_key");
