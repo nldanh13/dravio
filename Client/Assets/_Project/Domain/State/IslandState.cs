@@ -76,6 +76,8 @@ namespace Dravio.Domain.State
         /// <summary>pve · quest · mail · breed · tutorial.</summary>
         public string Source;
         public long ReceivedAt;
+        // Display quote for a sealed egg. The private species and alleles stay on the server.
+        internal int ProjectedHatchSeconds;
         /// <summary>Hai bố mẹ nếu đây là trứng lai.</summary>
         public string[] ParentIds;
         internal DemoInheritance Inheritance;
@@ -303,7 +305,7 @@ namespace Dravio.Domain.State
         /// <summary>Mục tiêu đang chờ biên nhận, dạng "feed:DRG_x" (H01 quy tắc vàng 2).</summary>
         public readonly HashSet<string> Pending = new HashSet<string>(StringComparer.Ordinal);
 
-        public long Revision { get; private set; }
+        public long Revision { get; internal set; }
         public event Action Changed;
 
         public long Balance(string id) => Balances.TryGetValue(id, out var v) ? v : 0;

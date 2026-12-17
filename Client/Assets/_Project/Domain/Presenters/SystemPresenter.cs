@@ -156,7 +156,8 @@ namespace Dravio.Domain.Presenters
             return lines.ToArray();
         }
 
-        public static WelcomeBackVM WelcomeBack(IslandState s, long now, long lastSeen, Lang lang, P1Rules rules)
+        public static WelcomeBackVM WelcomeBack(IslandState s, long now, long lastSeen, Lang lang, P1Rules rules,
+            string settledSummary = null)
         {
             if (lastSeen <= 0 || now - lastSeen <= WelcomeBackAwaySeconds) return null;
             var vm = new WelcomeBackVM { TitleText = Loc.Get("ui.wb.title", lang) };
@@ -165,7 +166,9 @@ namespace Dravio.Domain.Presenters
                 vm.Lines.Add(new TodoRowVM { UxId = "wb.line[1]", Text = Loc.Format("ui.wb.full", lang, ("n", ready.ToString())) });
 
             var done = s.Jobs.FindAll(j => j.EndAt <= now && j.EndAt > lastSeen);
-            if (done.Count == 1)
+            if (!string.IsNullOrEmpty(settledSummary))
+                vm.Lines.Add(new TodoRowVM { UxId = $"wb.line[{vm.Lines.Count + 1}]", Text = settledSummary });
+            else if (done.Count == 1)
                 vm.Lines.Add(new TodoRowVM { UxId = $"wb.line[{vm.Lines.Count + 1}]", Text = Loc.Format("ui.wb.job_done", lang, ("job", JobName(done[0], lang))) });
             else if (done.Count > 1)
                 vm.Lines.Add(new TodoRowVM { UxId = $"wb.line[{vm.Lines.Count + 1}]", Text = Loc.Format("ui.wb.jobs_done", lang, ("n", done.Count.ToString())) });

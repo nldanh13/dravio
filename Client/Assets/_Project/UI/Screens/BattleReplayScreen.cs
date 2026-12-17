@@ -4,7 +4,7 @@ using Dravio.Domain.Presenters;
 using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
 using Dravio.UI.Theme;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
 using Dravio.Core.Network;
 using Dravio.UI.World;
 #endif
@@ -37,7 +37,7 @@ namespace Dravio.UI.Screens
         float _tick, _floatClock, _hold;
         int _shown = -1;
         bool _done, _paused;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
         IslandBattleArena _arena;
         IslandBattleAudio _audio;
         BattleReplayPlayback _playback;
@@ -84,7 +84,7 @@ namespace Dravio.UI.Screens
             _field = Ui.Node("Field", _safe);
             Ui.Stretch(_field, Tokens.HudMargin, Tokens.HudMargin, 84, CardH + 2 * Tokens.HudMargin);
             _outcome = Ctx.LastBattle;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             _playback = DemoReplay.Playback(_outcome, Ctx.Rules);
             if (_playback == null) _enemyName.text = Loc.Get("ui.arena.unavailable");
 #endif
@@ -118,7 +118,7 @@ namespace Dravio.UI.Screens
             if (_done || _pause == null || _paused == pause) return;
             _paused = pause;
             _pause.SetLabel(Loc.Get(pause ? "ui.arena.resume" : "ui.arena.pause"));
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             _audio?.Pause(pause);
 #endif
             Layout();
@@ -127,7 +127,7 @@ namespace Dravio.UI.Screens
         void OnApplicationPause(bool paused) { if (paused) Pause(true); }
         void OnApplicationFocus(bool focused) { if (!focused) Pause(true); }
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
         void OnDisable()
         {
             _arena?.Dispose();
@@ -140,7 +140,7 @@ namespace Dravio.UI.Screens
         void Update()
         {
             if (_outcome == null || _done) return;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             if (_playback == null) return;
 #endif
             float dt = _paused ? 0 : Mathf.Min(.25f, Time.unscaledDeltaTime);
@@ -148,7 +148,7 @@ namespace Dravio.UI.Screens
             int end = ReplayPresenter.EndTick(_outcome);
             _tick = Mathf.Min(end, _tick + advance * ReplayPresenter.TicksPerSecond);
             _floatClock += dt;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             if (_arena == null)
             {
                 var portraits = _outcome.Portraits ?? DemoReplay.Capture(Ctx.State, _outcome);
@@ -306,7 +306,7 @@ namespace Dravio.UI.Screens
             {
                 var (rt, born, target) = _floats[i];
                 float age = _floatClock - born;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
                 Vector2 at = _arena.FloatOrigin(target);
 #else
                 Vector2 at = Vector2.zero;

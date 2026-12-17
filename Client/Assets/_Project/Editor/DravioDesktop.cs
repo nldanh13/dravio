@@ -1,0 +1,200 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Debug = UnityEngine.Debug;
+
+namespace Dravio.Editor
+{
+    /// <summary>One island for Editor Play and desktop players. Keep the server outside Assets.</summary>
+    public sealed class DravioDesktop : IPreprocessBuildWithReport, IPostprocessBuildWithReport
+    {
+        const string Mode = "DRAVIO_EDITOR_MODE", Connection = "DRAVIO_EDITOR_CONNECTION";
+        const string Session = "Dravio.Desktop.Play";
+        const string Server = "Dravio.IslandServer";
+        const string Folder = "DravioServer";
+        static string Client => Directory.GetParent(Application.dataPath).FullName;
+        static string Library => Path.Combine(Client, "Library");
+
+        [MenuItem("Dravio/Chơi Dravio", false, 1)]
+        public static void Play()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || SessionState.GetBool(Session, false)) return;
+            string boot = BootSceneSetup.EnsureBootScene();
+            if (boot == null) return;
+            var previous = EditorSceneManager.playModeStartScene;
+            SessionState.SetString(Session + ".scene", previous == null ? "" : AssetDatabase.GetAssetPath(previous));
+            SessionState.SetString(Session + ".mode", Environment.GetEnvironmentVariable(Mode) ?? "");
+            SessionState.SetString(Session + ".path", Environment.GetEnvironmentVariable(Connection) ?? "");
+            SessionState.SetBool(Session, true);
+            EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(boot);
+            Environment.SetEnvironmentVariable(Mode, null);
+            Environment.SetEnvironmentVariable(Connection, null);
+            EditorApplication.isPlaying = true;
+        }
+
+        [InitializeOnLoadMethod]
+        static void ObservePlay()
+        {
+            EditorApplication.playModeStateChanged -= OnPlay;
+            EditorApplication.playModeStateChanged += OnPlay;
+        }
+
+        static void OnPlay(PlayModeStateChange change)
+        {
+            if (change == PlayModeStateChange.EnteredEditMode) Restore();
+            if (change != PlayModeStateChange.ExitingEditMode || Application.isBatchMode ||
+                !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(Mode)) ||
+                !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(Connection))) return;
+            try
+            {
+                EditorUtility.DisplayProgressBar("Dravio", "Đang chuẩn bị máy chủ cho đảo của bạn…", .5f);
+                Publish(null, Folder);
+            }
+            catch (Exception ex)
+            {
+                EditorApplication.isPlaying = false;
+                Restore();
+                Debug.LogError("[Dravio] " + ex.Message);
+            }
+            finally { EditorUtility.ClearProgressBar(); }
+        }
+
+        static void Restore()
+        {
+            if (!SessionState.GetBool(Session, false)) return;
+            string path = SessionState.GetString(Session + ".scene", "");
+            EditorSceneManager.playModeStartScene = path.Length == 0 ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(path);
+            Environment.SetEnvironmentVariable(Mode, SessionState.GetString(Session + ".mode", ""));
+            Environment.SetEnvironmentVariable(Connection, SessionState.GetString(Session + ".path", ""));
+            SessionState.EraseBool(Session);
+            foreach (string suffix in new[] { ".mode", ".path", ".scene" }) SessionState.EraseString(Session + suffix);
+        }
+
+        [MenuItem("Dravio/Build/Windows x64")]
+        static void Windows() => Build(BuildTarget.StandaloneWindows64, "exe");
+
+        [MenuItem("Dravio/Build/Linux x64")]
+        static void Linux() => Build(BuildTarget.StandaloneLinux64, "x86_64");
+
+        static void Build(BuildTarget target, string extension)
+        {
+            if (EditorUserBuildSettings.activeBuildTarget != target)
+                throw new BuildFailedException("Chọn " + target + " trong File → Build Profiles và chuyển nền tảng trước khi build.");
+            string path = EditorUtility.SaveFilePanel("Dravio", "", "Dravio", extension);
+            if (string.IsNullOrEmpty(path)) return;
+            string project = Path.GetFullPath(Client).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            if (Path.GetFullPath(path).StartsWith(project, StringComparison.OrdinalIgnoreCase))
+                throw new BuildFailedException("Chọn thư mục xuất game bên ngoài dự án Unity.");
+            string boot = BootSceneSetup.EnsureBootScene();
+            if (boot == null) return;
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { boot }, target = target, locationPathName = path, options = BuildOptions.None
+            });
+            if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException("Build Dravio thất bại.");
+            EditorUtility.RevealInFinder(path);
+        }
+
+        static string Runtime(BuildTarget target) => target == BuildTarget.StandaloneWindows64 ? "win-x64" :
+            target == BuildTarget.StandaloneLinux64 ? "linux-x64" : null;
+
+        public int callbackOrder => 0;
+
+        public void OnPreprocessBuild(BuildReport report)
+        {
+            string rid = Runtime(report.summary.platform);
+            if (rid == null) return;
+            if (PlayerSettings.GetScriptingBackend(NamedBuildTarget.Standalone) != ScriptingImplementation.Mono2x)
+                throw new BuildFailedException("Chọn Mono trong Player Settings cho bản desktop có máy chủ cục bộ.");
+            // A fresh directory keeps old runtime files and anything unrelated
+            // in the Editor cache out of the distributable game.
+            string id = Guid.NewGuid().ToString("N");
+            Publish(rid, Folder + "-" + id);
+            SessionState.SetString(Session + "." + rid, id);
+        }
+
+        public void OnPostprocessBuild(BuildReport report)
+        {
+            string rid = Runtime(report.summary.platform);
+            if (rid == null) return;
+            string path = Path.GetFullPath(report.summary.outputPath);
+            string data = Path.Combine(Path.GetDirectoryName(path), Path.GetFileNameWithoutExtension(path) + "_Data");
+            if (!Directory.Exists(data)) throw new BuildFailedException("Không tìm thấy thư mục dữ liệu của bản desktop.");
+            string target = Path.Combine(data, Folder);
+            string key = Session + "." + rid;
+            string id = SessionState.GetString(key, "");
+            SessionState.EraseString(key);
+            if (!Guid.TryParseExact(id, "N", out _))
+                throw new BuildFailedException("Chưa chuẩn bị máy chủ cho bản build này.");
+            string source = Path.Combine(Library, Folder + "-" + id);
+            string binary = Server + (rid == "win-x64" ? ".exe" : "");
+            if (!File.Exists(Path.Combine(source, binary)))
+                throw new BuildFailedException("Bản build thiếu máy chủ Dravio.");
+            CopyFiles(source, target);
+            if (rid == "linux-x64" && Application.platform != RuntimePlatform.WindowsEditor)
+                Run("/bin/chmod", "u+x " + Server, target);
+            Directory.Delete(source, true);
+        }
+
+        static void CopyFiles(string source, string target)
+        {
+            Directory.CreateDirectory(target);
+            foreach (var path in Directory.GetFiles(source))
+                File.Copy(path, Path.Combine(target, Path.GetFileName(path)), true);
+            foreach (var child in Directory.GetDirectories(source))
+                CopyFiles(child, Path.Combine(target, Path.GetFileName(child)));
+        }
+
+        // The SDK infers the host runtime in Editor. The player includes its own
+        // runtime, never the command-line SDK or a developer's project settings.
+        static void Publish(string rid, string output)
+        {
+            string directory = Path.GetFullPath(Path.Combine(Client, "..", "Backend", "IslandServer"));
+            if (!File.Exists(Path.Combine(directory, Server + ".csproj")))
+                throw new BuildFailedException("Thiếu Backend/IslandServer. Giữ Client và Backend trong cùng thư mục Dravio.");
+            string options = rid == null ? " --self-contained false" : " -r " + rid + " --self-contained true";
+            Run("dotnet", "publish " + Server + ".csproj -c Release --nologo -v quiet" + options +
+                " -p:UseAppHost=true -p:DebugType=None --artifacts-path ../../Client/Library/DravioPublish" +
+                " -o ../../Client/Library/" + output, directory);
+            bool windows = rid == null ? Application.platform == RuntimePlatform.WindowsEditor : rid == "win-x64";
+            if (!File.Exists(Path.Combine(Library, output, Server + (windows ? ".exe" : ""))))
+                throw new BuildFailedException("Thiếu tệp chạy máy chủ Dravio sau khi biên dịch.");
+        }
+
+        // Only fixed tokens and generated IDs. Project paths (including spaces) go
+        // through WorkingDirectory, never a shell or a command-line template.
+        static void Run(string file, string arguments, string directory)
+        {
+            var start = new ProcessStartInfo(file, arguments)
+            {
+                WorkingDirectory = directory,
+                UseShellExecute = false, CreateNoWindow = true,
+                RedirectStandardOutput = true, RedirectStandardError = true
+            };
+            start.EnvironmentVariables.Remove(Mode);
+            start.EnvironmentVariables.Remove(Connection);
+            try
+            {
+                using var process = Process.Start(start);
+                var stdout = process.StandardOutput.ReadToEndAsync();
+                var stderr = process.StandardError.ReadToEndAsync();
+                if (!process.WaitForExit(300000))
+                {
+                    process.Kill();
+                    throw new BuildFailedException("Quá thời gian chuẩn bị máy chủ Dravio.");
+                }
+                if (process.ExitCode != 0)
+                    throw new BuildFailedException("Không chuẩn bị được máy chủ Dravio.\n" + stdout.Result + "\n" + stderr.Result);
+            }
+            catch (System.ComponentModel.Win32Exception)
+            {
+                throw new BuildFailedException("Không chạy được " + file + ". Cần .NET SDK 8 và lệnh dotnet trong PATH của Unity.");
+            }
+        }
+    }
+}

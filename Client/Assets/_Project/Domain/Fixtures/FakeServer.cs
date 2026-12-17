@@ -123,7 +123,6 @@ namespace Dravio.Domain.Fixtures
         readonly P1Rules _rules;
         readonly Func<long> _now;
         readonly Dictionary<string, FakeReceipt> _byRequest = new Dictionary<string, FakeReceipt>(StringComparer.Ordinal);
-        int _jobSeq;
         /// <summary>Số lần trả pending trước khi có kết quả trận (giả lease worker); 0 = trả ngay.</summary>
         public int BattlePendingPolls;
         public long BattleRetryAfterMs = 1000;
@@ -144,21 +143,18 @@ namespace Dravio.Domain.Fixtures
         /// <param name="payload">Tham số thêm dạng <c>k=v&amp;k2=v2</c> (ví dụ def_id, x, y, rotation của lệnh xây).</param>
         public FakeReceipt Resolve(string requestId, string endpoint, string targetId, string payload = null)
         {
-            bool tracked = endpoint == BreedPresenter.ConfirmEndpoint || endpoint == HatchPresenter.StartEndpoint
-                || endpoint == HatchPresenter.ClaimEndpoint || endpoint == PvePresenter.ResolveEndpoint
-                || endpoint == SkillsPresenter.LearnEndpoint || endpoint == SkillsPresenter.EquipEndpoint
-                || endpoint == SkillsPresenter.UpgradeEndpoint || endpoint == "UI_dragon_profile_feed"
-                || endpoint == "UI_island_feed_all" || endpoint == DragonPresenter.RosterMoveEndpoint;
             var identity = (endpoint, targetId, payload);
             if (_activeBattle == requestId && _activeBattle != null && _pendingBattle != identity)
                 return new FakeReceipt { RequestId = requestId, ErrorCode = "REQUEST_CONFLICT" };
             if (_byRequest.TryGetValue(requestId, out var done))
             {
-                if ((tracked || done.DemoCommand.HasValue) && done.DemoCommand != identity)
+                if (done.DemoCommand != identity)
                     return new FakeReceipt { RequestId = requestId, ErrorCode = "REQUEST_CONFLICT" };
                 return done;
             }
-            DemoGrowth.Advance(_s, _now());
+            long timestamp = _now();
+            _s.Quests.Roll(timestamp);
+            DemoGrowth.Advance(_s, timestamp);
             if (endpoint == PvePresenter.ResolveEndpoint)
             {
                 // Một trận active mỗi UID: trận khác chưa có kết quả thì từ chối tạm thời, không ghi biên nhận cuối.
@@ -248,7 +244,7 @@ namespace Dravio.Domain.Fixtures
                     foreach (var id in (Arg(payload, "entitlement_ids") ?? "").Split(','))
                     {
                         var m = _s.MailById(id);
-                        if (m == null) continue;
+                        if (m == null || r.MailClaimed.Contains(id)) continue;
                         if (MailPresenter.SafeToClaim(m, r.SettledAt)) ClaimMail(r, m);
                         else if (m.ClaimedAt == null) r.MailSkipped++;
                     }
@@ -264,7 +260,8 @@ namespace Dravio.Domain.Fixtures
                     // leader.create (vertical-slice-wire-v1): kiểm lại tên; máy chủ thật còn lọc từ cấm và khóa một lần (uid:TUT_003).
                     string name = LeaderCreatePresenter.Normalize(Arg(payload, "name"));
                     string template = Arg(payload, "template");
-                    string err = System.Array.IndexOf(LeaderCreatePresenter.Templates, template) < 0 ? "REQ_MISSING"
+                    string err = !string.IsNullOrEmpty(_s.Account.LeaderName) ? "ALREADY_CLAIMED"
+                        : System.Array.IndexOf(LeaderCreatePresenter.Templates, template) < 0 ? "REQ_MISSING"
                         : LeaderCreatePresenter.Validate(name) != null ? "NAME_REJECTED" : null;
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; break; }
                     r.LeaderCreatedName = name;
@@ -404,7 +401,7 @@ namespace Dravio.Domain.Fixtures
                     r.ErrorCode = "FEATURE_LOCKED";
                     break;
             }
-            if (tracked) r.DemoCommand = identity;
+            r.DemoCommand = identity;
             _byRequest[requestId] = r;
             return r;
         }
@@ -437,7 +434,7 @@ namespace Dravio.Domain.Fixtures
             long now = _now();
             r.StartedJob = new JobState
             {
-                Id = "JOB_F" + (++_jobSeq),
+                Id = "JOB_F" + r.RequestId,
                 Kind = JobKind.Upgrade,
                 TargetId = b.Id,
                 BuildingName = _rules.Buildings.Get(b.TypeId).Name,
@@ -461,9 +458,12 @@ namespace Dravio.Domain.Fixtures
             if (!args.TryGetValue("type", out var type)) return "LEVEL_INVALID";
             var d = _rules.Buildings.Get(type);
             if (d == null || d.Prebuilt) return "FEATURE_LOCKED";
-            int.TryParse(args.TryGetValue("x", out var xs) ? xs : "", out int x);
-            int.TryParse(args.TryGetValue("y", out var ys) ? ys : "", out int y);
-            int.TryParse(args.TryGetValue("rot", out var rs) ? rs : "0", out int rot);
+            if (!args.TryGetValue("x", out var xs) || !int.TryParse(xs, out int x) ||
+                !args.TryGetValue("y", out var ys) || !int.TryParse(ys, out int y) ||
+                x > CatalogPresenter.UnlockedMax - d.Footprint || y > CatalogPresenter.UnlockedMax - d.Footprint)
+                return "CELL_OCCUPIED";
+            if (!int.TryParse(args.TryGetValue("rot", out var rs) ? rs : "0", out int rot) ||
+                rot < 0 || rot > 270 || rot % 90 != 0) return "TARGET_INVALID";
             int hq = _s.Account.HqLevel;
             if (hq < d.UnlockHq) return "HQ_LOCKED";
             if (CatalogPresenter.Count(_s, type) >= BuildingCatalog.MaxAt(d, hq))
@@ -476,14 +476,16 @@ namespace Dravio.Domain.Fixtures
             foreach (var (res, amount) in cost)
                 r.BalanceDelta[res] = (r.BalanceDelta.TryGetValue(res, out var v) ? v : 0) - amount;
             long now = _now();
-            string id = "B_NEW" + (++_jobSeq);
+            // Request IDs survive a server restart. A per-process counter could
+            // otherwise point a new job at an existing mine or hatch slot.
+            string id = "B_NEW" + r.RequestId;
             r.NewBuilding = new BuildingState
             {
                 Id = id, TypeId = type, Level = 0, X = x, Y = y, Rotation = rot, LastSettledAt = now,
             };
             r.StartedJob = new JobState
             {
-                Id = "JOB_F" + _jobSeq,
+                Id = "JOB_F" + r.RequestId,
                 Kind = JobKind.Build,
                 TargetId = id,
                 BuildingName = d.Name,
@@ -502,6 +504,7 @@ namespace Dravio.Domain.Fixtures
         public List<FakeCompletion> AdvanceTo(long now)
         {
             var done = new List<FakeCompletion>();
+            _s.Quests.Roll(now);
             if (DemoGrowth.Advance(_s, now)) done.Add(new FakeCompletion { Biology = true });
             for (int i = _s.Jobs.Count - 1; i >= 0; i--)
             {
@@ -520,11 +523,7 @@ namespace Dravio.Domain.Fixtures
                         var pd = _s.AnyDragon(pid);
                         if (pd?.Task?.Kind == "breed" && pd.Task.EndAt == j.EndAt) pd.Task = null;
                     }
-                    var qp = _s.Quests;
-                    qp.Roll(now);
-                    qp.Lifetime["breed_eggs"] = (qp.Lifetime.TryGetValue("breed_eggs", out var la) ? la : 0) + 1;
-                    qp.Daily["breed_eggs"] = (qp.Daily.TryGetValue("breed_eggs", out var ld) ? ld : 0) + 1;
-                    qp.Weekly["breed_eggs"] = (qp.Weekly.TryGetValue("breed_eggs", out var lw) ? lw : 0) + 1;
+                    RecordCompletion("breed_eggs", j.EndAt);
                     done.Add(new FakeCompletion { Breed = true, BuildingName = j.BuildingName });
                     continue;
                 }
@@ -537,26 +536,38 @@ namespace Dravio.Domain.Fixtures
                 Settle(b, j.EndAt);
                 b.Step++;
                 // Mỗi bậc xây xong là một sự kiện build_steps (D20 §3) — delta máy chủ.
-                var q = _s.Quests;
-                q.Roll(now);
-                foreach (var ev in new[] { "build_steps", "build_steps_or_pve_win" })
-                {
-                    q.Lifetime[ev] = (q.Lifetime.TryGetValue(ev, out var a) ? a : 0) + 1;
-                    q.Daily[ev] = (q.Daily.TryGetValue(ev, out var dd) ? dd : 0) + 1;
-                    q.Weekly[ev] = (q.Weekly.TryGetValue(ev, out var w) ? w : 0) + 1;
-                }
+                RecordCompletion("build_steps", j.EndAt);
+                RecordCompletion("build_steps_or_pve_win", j.EndAt);
                 if (b.Step >= next.Steps)
                 {
                     b.Step = 0;
                     b.Level = next.Level;
                     b.RatePerHourMilli = (long)Math.Round(next.RatePerHour * 1000);
                     b.BufferCap = next.Capacity;
-                    if (b.TypeId == BuildingCatalog.Hq) _s.Account.HqLevel = b.Level;
+                    if (b.TypeId == TutorialPresenter.NestType) RefreshEggMail(_s, j.EndAt);
+                    if (b.TypeId == BuildingCatalog.Hq)
+                    {
+                        _s.Account.HqLevel = b.Level;
+                        _s.ActiveCap = _rules.ActiveCapAt(b.Level);
+                    }
                     JourneyOnBuilt(b);
                 }
                 done.Add(new FakeCompletion { BuildingId = b.Id, BuildingName = j.BuildingName, Level = b.Level });
             }
+            if (_s.Mail.Count != 0) RefreshEggMail(_s, now);
             return done;
+        }
+
+        // An offline completion counts toward the period in which it finished.
+        // Catching up after midnight must never transfer yesterday's progress.
+        void RecordCompletion(string ev, long finishedAt)
+        {
+            var q = _s.Quests;
+            q.Lifetime[ev] = (q.Lifetime.TryGetValue(ev, out var a) ? a : 0) + 1;
+            if (QuestProgress.Day(finishedAt) == q.DayId)
+                q.Daily[ev] = (q.Daily.TryGetValue(ev, out var d) ? d : 0) + 1;
+            if (QuestProgress.Week(finishedAt) == q.WeekId)
+                q.Weekly[ev] = (q.Weekly.TryGetValue(ev, out var w) ? w : 0) + 1;
         }
 
         /// <summary>Dồn phần đã sản xuất vào carry tới thời điểm at (giữ phần lẻ milli).</summary>
@@ -830,7 +841,7 @@ namespace Dravio.Domain.Fixtures
             Journey("second_egg_started", r);
             r.StartedJob = new JobState
             {
-                Id = "JOB_H" + (++_jobSeq), Kind = JobKind.Incubate, BuildingName = new Text2("Ổ ấp", "Nest"),
+                Id = "JOB_H" + r.RequestId, Kind = JobKind.Incubate, BuildingName = new Text2("Ổ ấp", "Nest"),
                 StartAt = now, EndAt = now + HatchPresenter.HatchSeconds(e, _rules),
                 EggId = e.Id, SpeciesId = e.SpeciesId, Rarity = e.Rarity,
                 ParentIds = (string[])e.ParentIds?.Clone(), Inheritance = e.Inheritance,
@@ -862,7 +873,9 @@ namespace Dravio.Domain.Fixtures
                 Level = 1, Exp = 0, NextXp = 100, Age = AgeStage.Baby, ElementPrimary = sp.Element,
                 Satiety = 100, Energy = 100, Health = 100, BornAt = now, ParentIds = (string[])j.ParentIds?.Clone(),
             };
-            j.Inheritance?.Reveal(r.NewDragon);
+            if (j.Inheritance != null) j.Inheritance.Reveal(r.NewDragon);
+            else if (DemoInheritanceCatalog.Innate.TryGetValue(sp.Id, out string innate))
+                r.NewDragon.Skills.Add(new DragonSkill { Id = innate, Innate = true, Slot = 1 });
             DemoGrowth.Begin(r.NewDragon, now, r.HatchPreserved);
             Progress(r, "hatch_eggs", 1);
             return null;
@@ -975,7 +988,10 @@ namespace Dravio.Domain.Fixtures
                 r.ItemDelta[GearCatalog.StoneItem] = -stones;
                 int chance = GearCatalog.Chance(target, g.Fails);
                 r.GearEnhanced = g.Id;
-                r.GearEnhanceOk = new Random(r.RequestId.GetHashCode()).Next(100) < chance;
+                // Stable across platforms and process restarts, like battle and inheritance.
+                uint seed = 2166136261;
+                foreach (char c in r.RequestId) seed = unchecked((seed ^ c) * 16777619);
+                r.GearEnhanceOk = seed % 100 < chance;
                 r.GearLevel = r.GearEnhanceOk ? target : g.Enhance;
                 r.GearFails = r.GearEnhanceOk ? 0 : g.Fails + 1;
                 return null;
@@ -1077,8 +1093,7 @@ namespace Dravio.Domain.Fixtures
                         r.ItemDelta[rw.Id] = (r.ItemDelta.TryGetValue(rw.Id, out var i) ? i : 0) + rw.Qty;
                         break;
                     default:
-                        // Kho trứng đầy: máy chủ thật chuyển trứng vào hộp thư chờ (overflow_earned_egg_to_pending_entitlement);
-                        // bản giả vẫn cho vào kho.
+                        // The receipt records the award. Apply checks reserved nest slots.
                         for (int n = 0; n < Math.Max(1, rw.Qty); n++)
                             r.NewEggs.Add(new EggState
                             {
@@ -1137,6 +1152,28 @@ namespace Dravio.Domain.Fixtures
             return null;
         }
 
+        // UX09 §6. A reward never fills a slot reserved by an ongoing breed.
+        // A waiting letter is claimable for 30 days once a slot becomes free.
+        static void RefreshEggMail(IslandState s, long now)
+        {
+            int free = BreedPresenter.EggCap(s) - BreedPresenter.EggUsed(s);
+            foreach (var m in s.Mail)
+            {
+                if (m.ClaimedAt.HasValue || MailPresenter.Expired(m, now) ||
+                    m.Id?.StartsWith("MAIL_EGG_", StringComparison.Ordinal) != true) continue;
+                if (free-- > 0)
+                {
+                    m.WaitingReason = null;
+                    m.ExpiresAt ??= now + 30L * 86400;
+                }
+                else
+                {
+                    m.WaitingReason = "egg_storage_full";
+                    m.ExpiresAt = null;
+                }
+            }
+        }
+
         /// <summary>Áp biên nhận vào kho đúng một lần.</summary>
         public static void Apply(IslandState s, FakeReceipt r)
         {
@@ -1186,7 +1223,11 @@ namespace Dravio.Domain.Fixtures
             if (r.LevelUpDragon != null)
             {
                 var lu = s.Dragon(r.LevelUpDragon);
-                if (lu != null) lu.Level = r.LevelUpTo;
+                if (lu != null)
+                {
+                    lu.Level = r.LevelUpTo;
+                    lu.NextXp = DemoBattleXp.Plan(lu, 0).next;
+                }
             }
             if (r.LeaderCreatedName != null)
             {
@@ -1242,9 +1283,39 @@ namespace Dravio.Domain.Fixtures
                 }
             if (r.StartedJob != null) s.Jobs.Add(r.StartedJob);
             foreach (var kv in r.ItemDelta) s.Inventory[kv.Key] = (s.Inventory.TryGetValue(kv.Key, out var n) ? n : 0) + kv.Value;
-            s.Account.LeaderExp += r.LeaderXp;
-            s.Eggs.AddRange(r.NewEggs);
-            foreach (var e in r.NewEggs) if (e.SpeciesId != null) s.CodexSeen.Add(e.SpeciesId);
+            if (r.LeaderXp > 0)
+            {
+                var leader = s.Account;
+                leader.LeaderExp += r.LeaderXp;
+                while (leader.LeaderLevel > 0 && leader.LeaderLevel < AchievementCatalog.LeaderLevelMax)
+                {
+                    long next = AchievementCatalog.LeaderNextXp[leader.LeaderLevel - 1];
+                    if (leader.LeaderExp < next) { leader.LeaderNextXp = next; break; }
+                    leader.LeaderExp -= next;
+                    leader.LeaderLevel++;
+                }
+                if (leader.LeaderLevel == AchievementCatalog.LeaderLevelMax)
+                {
+                    leader.LeaderNextXp = null;
+                    leader.LeaderExp = 0;
+                }
+            }
+            foreach (var e in r.NewEggs)
+            {
+                if (e.SpeciesId != null) s.CodexSeen.Add(e.SpeciesId);
+                if (e.Source == "tutorial" || BreedPresenter.EggUsed(s) < BreedPresenter.EggCap(s))
+                    s.Eggs.Add(e);
+                else
+                    s.Mail.Add(new MailState
+                    {
+                        Id = "MAIL_" + e.Id, Kind = "reward", CreatedAt = r.SettledAt,
+                        Title = new Text2("Trứng thưởng", "Reward egg"),
+                        Body = new Text2("Nhận trứng khi kho còn chỗ. Thời hạn 30 ngày bắt đầu khi có chỗ trống.",
+                            "Claim this egg when you have room. The 30-day claim period starts when space opens up."),
+                        WaitingReason = "egg_storage_full",
+                        Rewards = new[] { new QuestReward { Type = QuestReward.Kind.Egg, Id = e.SpeciesId, Qty = 1 } },
+                    });
+            }
             if (r.EggConsumed != null) s.Eggs.RemoveAll(e => e.Id == r.EggConsumed);
             if (r.ClaimedJobId != null) s.Jobs.RemoveAll(j => j.Id == r.ClaimedJobId);
             if (r.RosterDragon != null)
@@ -1289,6 +1360,8 @@ namespace Dravio.Domain.Fixtures
                 m.ClaimedAt = r.SettledAt;
                 if (m.ReadAt == null) m.ReadAt = r.SettledAt;
             }
+            if (r.EggConsumed != null || r.NewEggs.Count != 0 || r.StartedJob?.Kind == JobKind.Breed)
+                RefreshEggMail(s, r.SettledAt);
             foreach (var kv in r.DragonXp)
             {
                 var d = s.Dragon(kv.Key);

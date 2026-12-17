@@ -14,10 +14,10 @@ using UnityEngine.UI;
 namespace Dravio.UI.Screens
 {
     /// <summary>
-    /// Demo island binding: the common HUD renders its view-model, while this wrapper
-    /// owns the demo journey, account reminder and builder dock.
+    /// The shared HUD renders the island. The dock adds the journey, builders
+    /// and the campaign entry point when a persistent session is active.
     /// </summary>
-    public sealed class IslandHud : ViewBase
+    public sealed partial class IslandHud : ViewBase
     {
         SharedIslandHud _shared;
         readonly List<BuilderSlotView> _builders = new List<BuilderSlotView>();
@@ -31,6 +31,19 @@ namespace Dravio.UI.Screens
             BuildBuilders(root);
             BuildReminder(root);
             BuildJourney(root);
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (Ctx.Campaign)
+            {
+                _campaign = Ui.Button(_leftContent, ButtonKind.Primary, "", "island.campaign");
+                _campaign.transform.SetAsFirstSibling();
+                BuildDelivery();
+                _campaign.Clicked += () =>
+                {
+                    if (isActiveAndEnabled && _campaign.isActiveAndEnabled &&
+                        SharedIslandHud.AllowsNavigation(_campaign)) Ctx.Root.Open("campaign");
+                };
+            }
+#endif
         }
 
         RectTransform _buildersCol, _journey, _journeyChip;
@@ -40,6 +53,7 @@ namespace Dravio.UI.Screens
         bool _detailFocus;
         Text _journeyStep, _journeyReward, _journeyChipText;
         UiButton _journeyGo;
+        UiButton _campaign;
         bool _journeyCollapsed;
         int _journeyNumber = -1;
         JourneyCardVM _journeyVm;
@@ -166,7 +180,14 @@ namespace Dravio.UI.Screens
 
             if (Ctx.SessionStart < 0) Ctx.SessionStart = Ctx.Now;
             var set = SettingsStore.Current;
-            _reminder.gameObject.SetActive(AccountPresenter.ShowReminder(Ctx.State, Ctx.Now, Ctx.SessionStart, Ctx.Root.CurrentDialog != null,
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (_campaign != null)
+            {
+                _campaign.gameObject.SetActive(!_vm.TutorialMode && _trip == null);
+                _campaign.SetLabel(Loc.Get("ui.campaign.home") + "\n" + CampaignScreen.SaveStatus(Ctx, true));
+            }
+#endif
+            _reminder.gameObject.SetActive(_campaign == null && AccountPresenter.ShowReminder(Ctx.State, Ctx.Now, Ctx.SessionStart, Ctx.Root.CurrentDialog != null,
                 set.LinkReminderDay, set.LinkReminderSnoozeUntil));
             ApplyDetailFocus();
             RefreshJourney(_reminder.gameObject.activeSelf);
@@ -228,6 +249,26 @@ namespace Dravio.UI.Screens
                 contentHeight += chipHeight + (contentHeight > 0 ? Tokens.Space2 : 0);
             }
             if (_reminder.gameObject.activeSelf) contentHeight += LayoutReminder(dockWidth) + (contentHeight > 0 ? Tokens.Space2 : 0);
+            if (_campaign != null && _campaign.gameObject.activeSelf)
+            {
+                float height = Mathf.Max(Tokens.TouchPrimary, Ui.TextHeight(_campaign.Label, dockWidth - 32) + 20);
+                Ui.Size(_campaign, dockWidth, height);
+                contentHeight += height + (contentHeight > 0 ? Tokens.Space2 : 0);
+            }
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (_trip != null)
+            {
+                float height = Mathf.Max(Tokens.TouchPrimary, Ui.TextHeight(_tripButton.Label, dockWidth - 32) + 20);
+                Ui.Size(_tripButton, dockWidth, height);
+                contentHeight += height + Tokens.Space2;
+                if (_cheer.gameObject.activeSelf)
+                {
+                    height = Mathf.Max(Tokens.TouchMin, Ui.TextHeight(_cheer.Label, dockWidth - 32) + 16);
+                    Ui.Size(_cheer, dockWidth, height);
+                    contentHeight += height + Tokens.Space2;
+                }
+            }
+#endif
             float top = _hudTopInset;
             float availableHeight = Mathf.Max(Tokens.TouchMin, rootHeight - top - Tokens.HudMargin);
             Ui.Place(_leftDock, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin),

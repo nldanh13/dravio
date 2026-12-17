@@ -250,6 +250,7 @@ Không bắt buộc; skin không khai báo thì giữ font tạm và cỡ chữ 
 | `bg.screen.progress` | Background | 768 × 432 | — | Nền riêng màn progress |
 | `bg.screen.world_map` | Background | 768 × 432 | — | Nền riêng màn world_map |
 | `bg.screen.dragon_growth` | Background | 768 × 432 | — | Nền riêng màn dragon_growth |
+| `bg.screen.campaign` | Background | 768 × 432 | — | Nền riêng màn campaign |
 | `illus.sys.force_update` | Illustration | 120 × 120 | — | Minh họa màn hệ thống force_update |
 | `illus.sys.maintenance` | Illustration | 120 × 120 | — | Minh họa màn hệ thống maintenance |
 | `illus.sys.session_replaced` | Illustration | 120 × 120 | — | Minh họa màn hệ thống session_replaced |

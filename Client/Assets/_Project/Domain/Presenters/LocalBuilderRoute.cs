@@ -77,6 +77,18 @@ namespace Dravio.Domain.Presenters
                 for (int x = b.X; x < b.X + size; x++)
                     parent[Cell(x, y)] = Blocked;
             }
+            return Flood(entrances, parent);
+        }
+
+        internal static int[] FromCell(int start, bool[] blocked)
+        {
+            var parent = new int[Side * Side];
+            for (int i = 0; i < parent.Length; i++) parent[i] = blocked[i] ? Blocked : Free;
+            return Flood(new[] { start }, parent);
+        }
+
+        static int[] Flood(IEnumerable<int> entrances, int[] parent)
+        {
             var queue = new Queue<int>();
             foreach (int door in entrances)
             {

@@ -188,7 +188,7 @@ namespace Dravio.App
                 if (GUILayout.Button(Loc.Get("ui.local_diag.demo")))
                 {
                     System.Environment.SetEnvironmentVariable("DRAVIO_EDITOR_CONNECTION", null);
-                    System.Environment.SetEnvironmentVariable("DRAVIO_EDITOR_MODE", "demo");
+                    System.Environment.SetEnvironmentVariable("DRAVIO_EDITOR_MODE", null);
                     UnityEditor.EditorApplication.isPlaying = false;
                 }
                 GUILayout.Label(Loc.Get("ui.local_diag.play_again"));

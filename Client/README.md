@@ -1,43 +1,39 @@
-# Dravio Client (Unity) — tích hợp local P1
+# Dravio trên Unity
 
-## Chơi thử nuôi rồng và chiến đấu
+**[Nhật ký phát triển](../NHAT-KY.md)** cập nhật tính năng, các bước đã kiểm tra và công việc tiếp theo.
 
-Mở `Client` bằng Unity Editor 6000.6.10f1. Chọn **Dravio → Chơi thử nuôi rồng (Demo) → Chơi thử** để bắt đầu với một rồng vừa nở, một cuộn kỹ năng và ba cuốn sách. Nếu muốn tự chọn bố mẹ, hãy bắt đầu từ **Chơi thử lai rồng (Demo)** bên dưới rồi chọn **Nuôi rồng** sau khi trứng nở.
+## Mở và chơi tiếp
 
-1. Chọn **Vuốt ve** hoặc **Tập vỗ cánh** để chơi với rồng. Xem thời gian còn lại đến tuổi thiếu niên và trưởng thành. Từ tuổi thiếu niên, rồng đã có thể ra trận.
-2. Khi độ no giảm, kiểm tra giá rồi cho ăn. Duy trì độ no từ 75 trong suốt một giai đoạn giúp rút ngắn giai đoạn đó 10%. Nút tua đến tuổi tiếp theo chỉ dùng được trong hai phiên thử này khi không còn công việc hoặc lệnh đang chờ.
-3. Mở **Huấn luyện kỹ năng**, chọn cuộn và xác nhận học. Chọn **Trang bị** để đưa kỹ năng vào ô chiến đấu. Có thể đổi ô và dùng sách để nâng cấp. Hủy xác nhận học sẽ giữ lại cuộn.
-4. Chọn **Ra trận cùng** bố hoặc mẹ, hoặc **Tự xếp đội**. Kéo thả hoặc chạm để xếp tối đa ba rồng hàng trước và hai rồng hàng sau. Kiểm tra kỹ năng và chiến thuật rồi bấm **Đánh**.
-5. Xem trận đấu 3D, tạm dừng, đổi tốc độ hoặc bỏ qua. Kết quả hiển thị XP và cấp của từng rồng. Xem lại dùng cùng bản ghi, không cộng thưởng lần nữa. Chọn **Nuôi tiếp** để trở về đúng rồng.
+1. Giữ nguyên cấu trúc kho, gồm `Client`, `Backend` và `GameData`. Cài .NET SDK 8 và bảo đảm Unity chạy được lệnh `dotnet`. Mở thư mục `Client` bằng Unity Hub, phiên bản **6000.6.10f1**.
+2. Chọn **Dravio → Chơi Dravio**. Khi Unity hỏi lưu scene đang sửa, chọn vị trí an toàn. Unity chuẩn bị scene Boot và máy chủ. Play thông thường cũng kết nối đảo cá nhân khi không có cấu hình tích hợp riêng.
+3. Lần đầu, tạo thủ lĩnh và làm hướng dẫn. Sau đó mở **Đảo của tôi**. Từ cùng một đảo, bạn có thể xây, thu hoạch, nuôi rồng, tìm trứng qua PvE, ghép cặp, ấp trứng, học kỹ năng, chế tạo, trang bị và chiến đấu. Một số tính năng mở dần theo cấp hoặc tuổi rồng.
+4. Khi thoát, kiểm tra giờ **Đã lưu** sau lệnh cuối. Mở lại bằng cùng tài khoản hệ điều hành để tiếp tục. Không cần chạy lệnh dựng máy chủ hay chọn màn chơi riêng.
 
-**Phạm vi Demo.** Dừng Play sẽ kết thúc phiên thử. Mô phỏng trên 20 màn PvE dùng chỉ số, cấp, giai đoạn tuổi, hệ chính, kỹ năng đã trang bị, chiến thuật và các giai đoạn của trùm. Di chuyển, tầm đánh, tốc độ hành động cộng thêm, trang bị vật phẩm, khống chế và phản ứng nguyên tố chưa được tính đầy đủ. Demo không tự tiêu thức ăn, dùng chất xúc tác hay mở tiến hóa. Các đặc tính tiềm ẩn dùng giá trị trung tính. Chạy `node Client/tools/generate-demo-growth.mjs` và `node Client/tools/generate-demo-combat.mjs` từ gốc kho để đối chiếu bảng Demo với nguồn P1.
+Trong **Thông tin** của nông trại hoặc mỏ, chọn **Nhờ rồng thu hoạch** khi đã có sản lượng và rồng có thể đến đó. Bạn có thể gọi rồng về trước khi thu hoặc cổ vũ trên đường. Khi trở lại sau một thời gian, xem số công việc đã hoàn tất và số rồng đã lớn thêm trong **Đảo của tôi**.
 
-**Đảo local có máy chủ.** Trong hồ sơ rồng non, đồng bộ để nhận tuổi đã được máy chủ xác nhận. Khi đủ điều kiện, chọn **Vào đội cùng rồng này** để thêm rồng mà vẫn giữ các vị trí và chiến thuật đã chọn. Nếu đội đầy, chọn ô thay thế. Chỉ nút **Đánh** gửi lệnh chiến đấu. Đảo local vẫn dùng bốn màn PvE đã tích hợp. Các thao tác `UI_skills_preview`, `UI_skills_learn`, `UI_skills_equip` và `UI_skills_upgrade` trong danh mục hành động P1 chưa có hợp đồng `skill.*` được duyệt cho snapshot 015. Đảo local chưa gửi các lệnh này hoặc trừ cuộn và sách.
+## Lưu và kết nối
 
-## Chơi thử gia đình rồng
+Máy chủ .NET 8 là một tiến trình con của game. Hai bên trao đổi qua đường ống riêng trên cùng máy. Máy chủ quản lý một hồ sơ, kiểm tra lệnh, tính thời gian vắng mặt, ghi bản lưu và biên nhận rồi mới xác nhận. Unity nhận dữ liệu hiển thị, không gửi số dư hoặc thời gian để ghi vào bản lưu. Khi kết nối gián đoạn, các thao tác ghi bị khóa. **Kết nối lại** đọc lại đảo và đối chiếu lệnh đang chờ với đúng mã cũ.
 
-Mở thư mục `Client` trong Unity Editor. Chọn **Dravio → Chơi thử lai rồng (Demo)** và xác nhận. Game mở với một cặp trưởng thành. Bạn có thể đổi cặp hoặc bấm **Gợi ý cặp**.
+Tệp chính là `island.sav`, bản trước là `island.bak`. Cả hai nằm trong `Application.persistentDataPath/Island`. Trên Windows với tên công ty và sản phẩm trong kho, đường dẫn thông thường là `%USERPROFILE%\AppData\LocalLow\Dravio\Dravio\Island`. Tắt game trước khi sao lưu cả thư mục. Mỗi lần chỉ mở một phiên. Nếu tệp bị hỏng hoặc thiếu, game dừng và giữ nguyên các tệp. Để phục hồi thủ công, đóng mọi phiên, sao chép nguyên thư mục ra nơi khác rồi mới sao chép bản dự phòng tốt thành `island.sav`. Tiến trình sau thời điểm bản dự phòng được tạo sẽ không có trong bản đó.
 
-1. Xem bố mẹ, dự báo, thời gian nghỉ và chi phí. Chọn **Bắt đầu lai**, kiểm tra lần cuối rồi xác nhận.
-2. Chờ hoặc bấm **Tua đến khi xong (Demo)**. Chọn **Đến nhà ấp** trên trứng vừa tạo. Chọn ấp, rồi tua lần nữa nếu muốn.
-3. Tự nhận rồng con để xem ngoại hình và gen. Từ hồ sơ, xem bố mẹ và phả hệ. Nếu đàn hoạt động đã đầy, rồng con được chuyển vào khu bảo tồn.
-4. Muốn thử cặp khác ngay, bấm **Lai tiếp** khi rồng nở. Sau khi hoàn tất mọi công việc, chọn **Tua đến khi bố mẹ nghỉ xong (Demo)** rồi **Gợi ý cặp**. Bạn vẫn phải xác nhận chi phí cho lần lai mới.
+Đảo cá nhân không nhập các phiên thử tạm thời cũ. Đổi máy hoặc xóa dữ liệu hệ điều hành có thể làm mất tiến trình nếu chưa tự sao lưu. Phiên bản này chưa có lưu đám mây, đăng nhập liên thiết bị hay máy chủ công cộng. Đồng hồ hệ điều hành do máy chủ cục bộ đọc, không có xác thực giờ từ dịch vụ bên ngoài.
 
-Đây là phiên thử riêng. Dừng Play sẽ kết thúc phiên và khôi phục lựa chọn kết nối trước đó. Bản thử dùng 90 cặp cùng họ của `BREED_STANDARD_V1` và bảng di truyền do `node Client/tools/generate-demo-inheritance.mjs` kiểm tra. Hai màu, mắt, sừng và đuôi có biến thể trên mô hình bố mẹ và màn nở. Mười gen ngoại hình đã biểu hiện có trong hồ sơ. Rồng con lớn khi ở đàn hoạt động. Thời gian trong khu bảo tồn không được tính vào tăng trưởng. Bản thử chưa hỗ trợ lai khác họ hoặc đột biến.
+## Build một bản desktop
 
-**Đảo local có máy chủ** dùng **Rồng → Ghép thử rồng → Tìm trứng** sau hướng dẫn. Từ đây có thể chọn trứng trong kho, xem nhiệm vụ đã có trên đảo hoặc mở đội hình PvE ở một trong bốn màn đầu. Chọn một rồng để lọc trứng cùng họ. Tỉ lệ theo loài chỉ dùng để so sánh. Máy chủ quyết định phần thưởng, lần thắng đầu và điều kiện ấp.
+Trong **File → Build Profiles**, chọn Windows x64 hoặc Linux x64 làm nền tảng hiện tại và dùng Mono. Chọn **Dravio → Build → Windows x64** hoặc **Linux x64** rồi chọn đường dẫn ngoài dự án. Máy build cần có module nền tảng tương ứng và tải được gói runtime .NET khi xuất lần đầu. Công cụ tự đóng gói máy chủ kèm runtime vào `Dravio_Data/DravioServer`. Phát hành cả thư mục kết quả. Người chơi mở tệp chạy Dravio và không phải cài SDK. Trên Linux cần giữ quyền thực thi cho game và máy chủ khi chuyển tệp.
 
-**Giới hạn S37.** `UI_breed_preview` và `UI_breed_confirm` trong danh mục thao tác chưa có hợp đồng được duyệt cho vertical slice v1. `GameData/design/p1-wire-v4.schema.json` vẫn là bản thiết kế. Snapshot 015 thiếu huyết thống và thời gian nghỉ sau lai, nên đảo local chưa gửi hai lệnh này, giữ ô, trừ tiền hoặc tạo trứng lai. Tua thời gian chỉ có trong phiên Demo nói trên.
+Kiểm tra đường lưu khi phát triển bằng `dotnet run --project Backend/IslandServer.Tests/Dravio.IslandServer.Tests.csproj -c Release` từ gốc kho. Bộ này dùng thư mục tạm riêng, khởi động tiến trình thật, thử lỗi ghi và kết nối lại, rồi mô phỏng quay lại đảo sau hai ngày. Các bài Unity cần chạy riêng trong Editor.
 
-## Kết nối và điều khiển trên đảo
+## Công cụ kiểm thử tích hợp 015
 
-Client có hai chế độ Editor rõ ràng: **local authoritative** nhận trạng thái qua Editor Bridge từ Auth/HTTP/PostgreSQL disposable, và **Explicit Fake Demo** để xem các màn chưa được tích hợp. Mất cấu hình hoặc lỗi bridge sẽ khóa local mode. Android có đường transport riêng, hiện chưa được cấu hình để kết nối dịch vụ thật.
+Các mục về đảo local, Editor Bridge và Auth/HTTP/PostgreSQL dưới đây dành cho kiểm thử giao thức 015. Máy chủ kiểm thử dùng dữ liệu tạm và có ít màn hơn đảo cá nhân. Cấu hình 015 thiếu hoặc sai sẽ hiện chẩn đoán, không chuyển dữ liệu giữa hai nơi. Menu **Dravio → Chơi Dravio** luôn mở hồ sơ cá nhân.
 
 Bố cục theo [06-UX-UI](../Docs/GDD-2.0/06-UX-UI/README.md), bàn giao [H01–H08](../Docs/GDD-2.0/06-UX-UI/handoff/README.md) và [CLIENT_ARCHITECTURE](../Docs/GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md). Xem [hướng dẫn integration](Integration/README.md) và [bằng chứng backend](../Backend/vs1/EVIDENCE.md) để biết phạm vi từng lần chạy; dấu check .NET không thay nghiệm thu Unity/Android.
 
 Local mode có tutorial 11 bước, đảo 3D đọc snapshot và các thao tác thu hoạch riêng, thu hoạch toàn đảo, xây, nâng cấp, nhận thưởng nhiệm vụ và cho rồng ăn thủ công. Các lệnh có kiểu rõ ràng đi qua cùng cơ chế lưu pending/retry; lựa chọn và xác nhận bị chặn nếu checkpoint đã thay đổi. Báo giá xây/nâng dùng subset release config 1 đã đối chiếu catalog, còn vị trí signed-coordinate, footprint, thợ và điều kiện cuối do server kiểm tra. Xem [phạm vi Editor Bridge](tools/EditorBridge/README.md).
 
-Demo và local dùng chung **`SharedIslandHud`** cho avatar, chip tài nguyên, nút biểu tượng, badge, bố cục và hiệu ứng số dư. `IslandPresenter` và `AuthoritativeIslandHudProjection` chỉ cung cấp hai nguồn view-model cho cùng renderer. Thẻ công việc cũng dùng chung `BuilderSlotView`; local chỉ hiện job có thật trong snapshot, không dựng số thợ rảnh/khóa hoặc thanh phần trăm từ trường còn thiếu. Cấp/XP thủ lĩnh chưa có trong snapshot được ẩn; cấp Nhà chính nằm riêng trong bảng đảo. Các màn Demo chưa có capability local vẫn được ẩn khỏi HUD local.
+Đảo cá nhân và đảo kiểm thử dùng chung **`SharedIslandHud`** cho avatar, chip tài nguyên, nút biểu tượng, badge, bố cục và hiệu ứng số dư. `IslandPresenter` và `AuthoritativeIslandHudProjection` chỉ cung cấp hai nguồn view-model cho cùng renderer. Thẻ công việc cũng dùng chung `BuilderSlotView`; local chỉ hiện job có thật trong snapshot, không dựng số thợ rảnh/khóa hoặc thanh phần trăm từ trường còn thiếu. Cấp/XP thủ lĩnh chưa có trong snapshot được ẩn; cấp Nhà chính nằm riêng trong bảng đảo. Các màn Demo chưa có capability local vẫn được ẩn khỏi HUD local.
 
 Sau tutorial, đảo local mở với HUD gọn. Chạm **avatar** để xem danh sách công trình, **chip tài nguyên** để xem số đầy đủ và phần giữ chỗ, các nút **Xây**, **Rồng**, **Công việc**, **Nhiệm vụ** để mở bảng tương ứng. **Cài đặt** có ngôn ngữ, cỡ chữ/giao diện, tương phản, giảm chuyển động và cảnh quan. **Đồng bộ** và **Chẩn đoán kết nối** nằm trong Cài đặt, bảng tổng quan, ví và bảng cần khôi phục kết nối. **Về đảo** hoặc Back đóng bảng, khôi phục các nút dưới cùng. Hướng dẫn, kết nối cần khôi phục và kết quả thao tác vẫn được đưa ra khi cần.
 
@@ -97,12 +93,11 @@ Trong [môi trường local](tools/EditorBridge/README.md#run-on-the-disposable-
 
 Máy chủ dùng thử giới hạn thời gian tham gia trong 2 giờ. Tổng thời gian ấp và lớn của Rồng Rêu là 111 phút nếu nhận ngay. Mốc 2 giờ tính cả lúc bạn làm hướng dẫn và chuẩn bị trận. Dữ liệu chỉ tồn tại trong môi trường local đó.
 
-## Mở và chạy
+## Mở riêng môi trường kiểm thử 015
 
-1. Unity Hub → **Add project from disk** → chọn `Client/`. Dùng **6000.6.10f1** theo `ProjectSettings/ProjectVersion.txt`; review riêng mọi thay đổi phiên bản Editor hoặc package.
-2. Chọn **Dravio → Setup → Create and register boot scene**. Nếu cần tạo Boot nhưng đang mở scene `Untitled`, Unity yêu cầu lưu scene đó trước; **Cancel/Hủy** dừng thao tác và giữ các chỉnh sửa đang mở. Công cụ tạo `Assets/_Project/Scenes/Boot.unity` bằng serializer của Editor, đăng ký scene và giữ nguyên các scene đang mở. Boot đã có được dùng lại, kể cả khi vừa chọn đường dẫn đó trong hộp lưu. Boot mới tạo là scene trống; `Bootstrap` dựng đối tượng theo chế độ được chọn khi Play.
-3. Chuẩn bị backend/descriptor và Editor Bridge theo hướng dẫn integration; chọn **Dravio → Local Tutorial Bridge** để cấu hình local. Muốn xem dữ liệu mẫu, chủ động chọn **Dravio → Explicit Fake Demo**.
-4. Mở `Boot.unity`, bấm **Play**; đặt Game view ngang 1920 × 1080 hoặc 2400 × 1080. File scene và `.meta` mới được tạo trong bước setup cần được review trước khi commit; không commit `Library` hoặc descriptor.
+1. Chọn **Dravio → Setup → Create and register boot scene**.
+2. Chuẩn bị backend, descriptor và Editor Bridge theo [hướng dẫn tích hợp](Integration/README.md), chọn **Dravio → Local Tutorial Bridge** để cấu hình kết nối.
+3. Mở `Boot.unity` rồi bấm **Play**. Đặt Game view ngang 1920 × 1080 hoặc 2400 × 1080.
 
 Có thể gọi `Dravio.Editor.BootSceneSetup.Configure` bằng `-executeMethod` trong batch khi Boot đã có hoặc các scene đang tải đã có đường dẫn lưu. Nếu Boot chưa có và vẫn còn `Untitled`, batch dừng với hướng dẫn chuẩn bị scene trong Editor; nó không mở hộp thoại hoặc đóng bỏ scene. Trên bản cũ gặp `Cannot create a new scene additively with an untitled scene unsaved`, lưu scene đang mở bằng **File → Save As…**, rồi chạy lại menu Setup.
 
@@ -137,13 +132,9 @@ Ví dụ batch (thay đường dẫn bằng đường dẫn trên máy chạy Un
 
 Đường build này chưa cung cấp backend cho APK. `AndroidBuildTransport` vẫn cần configuration/factory được duyệt; khi chưa có, màn kết nối bị khóa là hành vi dự kiến. Không đóng gói descriptor hoặc DLL Editor Bridge vào `Assets`. Cần chạy Editor, build IL2CPP và thử thiết bị thật để xác nhận kết quả; các static checks chỉ kiểm phạm vi hẹp của source.
 
-## Giao diện demo và phạm vi còn lại
+## Danh mục màn và phạm vi kiểm thử
 
-Bảng công cụ dev (chỉ Editor và bản dev) mở bằng viên **Dev** nhỏ mờ ở giữa đáy màn (chỗ không đè HUD hay màn nào), mặc định ẩn và nhớ trạng thái giữa các lần chạy; các nút xếp lưới ngay trên viên Dev, tự xuống dòng theo bề ngang màn: **Đêm** (viền panel 1 dp mờ dần), **EN/VI**, **Chữ 100–200%**, **Mất mạng**, **Kiểm tràn chữ** (chạy cả vi và en, ghi chi tiết vào Console). Phím Esc = nút Back Android.
-
-## Danh mục màn của Explicit Fake Demo
-
-Bảng dưới mô tả các màn và giới hạn của kho demo. Sự hiện diện của một màn trong bảng không có nghĩa action tương ứng đã được mở trong local authoritative hoặc Android. Phạm vi local thực tế do bridge, read model và action router quyết định.
+Bảng dưới mô tả thiết kế và các màn có trong mã nguồn, bao gồm cả dữ liệu kiểm thử. Các chức năng yêu cầu dịch vụ bên ngoài, màn chẩn đoán và thao tác tua thời gian không mở trong đảo cá nhân. Khả năng sử dụng trên giao thức 015 phụ thuộc hợp đồng được duyệt.
 
 | Phần | Nguồn spec | Ghi chú |
 |---|---|---|
@@ -198,7 +189,7 @@ Còn thiếu ở mức sản phẩm: provider/backend Android được duyệt, 
 ```
 Assets/_Project/
   Core/      Dravio.Core   (không phụ thuộc Unity) Fmt, Loc, ScreenStack, DialogQueue, PortraitScheduler, LruIndex, đồng hồ
-  Domain/    Dravio.Domain (không phụ thuộc Unity) kho trạng thái, view-model H02 §5, presenter, dữ liệu giả
+  Domain/    Dravio.Domain (không phụ thuộc Unity) kho trạng thái, view-model H02 §5, presenter, luật chơi, codec bản lưu
   UI/        Dravio.UI     theme, bộ thành phần uGUI dựng bằng code, router, các màn, công cụ dev
   App/       Dravio.App    Bootstrap
   Tests/     EditMode (logic) + PlayMode (UI theo UxId)

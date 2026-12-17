@@ -826,7 +826,7 @@ namespace Dravio.UI.Screens
             Ui.Size(actions, null, Tokens.TouchPrimary);
             foreach (var a in vm.Secondary) AddAction(actions, ctx, a, ButtonKind.Secondary, stay);
             AddAction(actions, ctx, vm.Primary, ButtonKind.Primary, stay);
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             foreach (var id in outcome.Team)
             {
                 var dragon = ctx.State.Dragon(id);

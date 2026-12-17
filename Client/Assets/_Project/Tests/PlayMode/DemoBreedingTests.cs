@@ -83,6 +83,86 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Campaign_open_hub_resumes_jobs_and_uses_one_island()
+        {
+            var island = _ctx.State;
+            _ctx.Campaign = true;
+            _ctx.LastVisitAt = _ctx.Now - 7200;
+            _ctx.GrownWhileAway = 1;
+            _ctx.SavedAt = _ctx.Now;
+            island.Jobs.Add(new JobState
+            {
+                Id = "inc-1", Kind = JobKind.Incubate, EggId = "egg-1", SpeciesId = "DRG_002",
+                Rarity = "Common", StartAt = _ctx.Now - 7200, EndAt = _ctx.Now - 60,
+            });
+            _ctx.Root.RebuildAll();
+            yield return null;
+            Press("island.campaign");
+            yield return null;
+            Assert.IsNotNull(Visible("campaign.last_visit"));
+            Assert.IsNotNull(Visible("campaign.while_away"));
+            Assert.IsNotNull(Visible("campaign.save"));
+            Assert.IsNotNull(Visible("campaign.job.0"));
+            Press("campaign.resume");
+            yield return null;
+            Assert.IsNotNull(Visible("hatch.claim"));
+            Assert.AreEqual("inc-1", island.Jobs[0].Id, "Opening the hatchery must not claim the egg.");
+            _ctx.Root.Back();
+            yield return null;
+            Press("campaign.next");
+            _ctx.Root.RebuildAll();
+            yield return null;
+            string id = _ctx.Root.Stack[0].Arg("id");
+            Assert.IsNotNull(island.Dragon(id));
+            foreach (string action in new[] { "growth", "skills", "gear" })
+            {
+                Press("campaign." + action);
+                yield return null;
+                Assert.AreEqual(id, _ctx.Root.Stack[_ctx.Root.StackDepth - 1].Arg("id"));
+                _ctx.Root.Back();
+                yield return null;
+            }
+            Press("campaign.island");
+            yield return null;
+            Assert.AreSame(island, _ctx.State);
+            Assert.AreEqual(0, _ctx.Root.StackDepth);
+            Assert.IsNotNull(Visible("island.campaign"));
+        }
+
+        [UnityTest]
+        public IEnumerator Campaign_gates_tutorial_account_and_time_skips()
+        {
+            _ctx.Root.Open("campaign");
+            Assert.AreEqual(0, _ctx.Root.StackDepth);
+            _ctx.Campaign = true;
+            _ctx.State.Account.TutorialDone = false;
+            _ctx.Root.RebuildAll();
+            _ctx.Root.Open("campaign");
+            Assert.AreEqual(0, _ctx.Root.StackDepth);
+            Assert.IsNull(Visible("island.campaign"));
+            _ctx.State.Account.TutorialDone = true;
+            _ctx.State.NotifyChanged();
+            yield return null;
+            _ctx.Root.Open("account_view");
+            Assert.AreEqual(0, _ctx.Root.StackDepth);
+            Assert.IsNull(Visible("link_reminder"));
+            _ctx.Root.Open("settings?tab=support");
+            yield return null;
+            Assert.IsNull(Visible("settings.tab.account"));
+            Assert.IsNull(Visible("settings.support.report_bug.open"));
+            _ctx.Root.CloseAllScreens();
+            var child = FakeIsland.CreateGrowth(_ctx.Now).Dragon(FakeIsland.GrowthChildId);
+            _ctx.State.Dragons.Add(child);
+            _ctx.State.NotifyChanged();
+            _ctx.Root.Open("dragon_growth?id=" + child.Id);
+            yield return null;
+            Assert.IsNotNull(Visible("growth.stage"));
+            Assert.IsNull(Visible("growth.next"));
+            Assert.AreEqual(0, _ctx.DemoGrowthDeadline(child.Id));
+            Assert.AreEqual(AgeStage.Baby, child.Age);
+        }
+
+        [UnityTest]
         public IEnumerator Demo_pair_suggests_eligible_parents_and_rechecks_confirmation()
         {
             var state = _ctx.State;

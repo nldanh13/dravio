@@ -8,9 +8,9 @@ using Dravio.Domain.State;
 namespace Dravio.Domain.Presenters
 {
     /// <summary>Visuals at the instant of a Demo battle, independent of later growth or roster changes.</summary>
-    public sealed class DemoReplay
+    public sealed partial class DemoReplay
     {
-        public sealed class Portrait
+        public sealed partial class Portrait
         {
             public readonly string SpeciesId, Element;
             public readonly Text2 Name;

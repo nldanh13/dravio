@@ -25,7 +25,8 @@ namespace Dravio.Domain.Presenters
         public static bool OwnedFull(IslandState s, P1Rules rules) =>
             s.OwnedCount + s.IncubatingCount >= rules.OwnedCap(s.Account.HqLevel);
 
-        public static int HatchSeconds(EggState e, P1Rules rules) => rules.Species.HatchSeconds(e.SpeciesId ?? e.Inheritance?.SpeciesId, e.Rarity);
+        public static int HatchSeconds(EggState e, P1Rules rules) => e.ProjectedHatchSeconds > 0
+            ? e.ProjectedHatchSeconds : rules.Species.HatchSeconds(e.SpeciesId ?? e.Inheritance?.SpeciesId, e.Rarity);
 
         public static List<EggState> Sorted(IslandState s, string sort, P1Rules rules)
         {

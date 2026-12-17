@@ -7,9 +7,8 @@ using Catalog = Dravio.Domain.Fixtures.DemoCombatCatalog;
 
 namespace Dravio.Domain.Fixtures
 {
-    // In-memory training battles only. Actors occupy ordered formation slots.
-    // Unlike the local server's ENGINE_V1, this compact model does not infer
-    // paths, range, equipment, reactions, crowd control or status procs.
+    // Actors occupy ordered formation slots. This compact model does not
+    // infer paths, range, movement speed, reactions, crowd control or status procs.
     internal sealed class DemoBattle
     {
         sealed class Move
@@ -61,7 +60,7 @@ namespace Dravio.Domain.Fixtures
             return seed % 100 < 5; // ENGINE_V1 §5
         }
 
-        Unit Create(string species, int level, string element, int slot, string priority, DragonState d = null)
+        Unit Create(IslandState island, string species, int level, string element, int slot, string priority, DragonState d = null)
         {
             var row = Catalog.Stats[species];
             int rarity = d == null ? 100 : Catalog.Rarity[SpeciesCatalog.RarityIndex(d.Rarity)];
@@ -101,6 +100,23 @@ namespace Dravio.Domain.Fixtures
             }
             else
             {
+                // D13 §5. Add a worn item's flat bonus once, after age and before
+                // skill multipliers. Stored presets, tools and movement speed do
+                // not modify a unit's attack rate or its combat stats here.
+                foreach (string gearSlot in GearCatalog.Slots)
+                {
+                    var item = GearPresenter.Worn(island, d.Id, gearSlot, rules.Gear);
+                    if (item == null) continue;
+                    var def = rules.Gear.Get(item.DefId);
+                    if (def.Percent || GearPresenter.EquipBlock(d, def, Core.Text.Lang.Vi) != null) continue;
+                    int amount = (int)Math.Floor(GearCatalog.Value(def, item.Enhance) + .5);
+                    switch (def.Stat)
+                    {
+                        case "atk": u.Power += amount; break;
+                        case "def": u.Armor += amount; break;
+                        case "hp": u.Max += amount; break;
+                    }
+                }
                 for (int i = 1; i <= SkillCatalog.SlotsAt(level); i++)
                 {
                     var sk = d.Skills.Find(k => k.Slot == i);
@@ -119,14 +135,14 @@ namespace Dravio.Domain.Fixtures
             {
                 var d = state.Dragon(id);
                 if (!Catalog.Stats.ContainsKey(d.SpeciesId)) return false;
-                var unit = Create(d.SpeciesId, d.Level, d.ElementPrimary, Array.IndexOf(slots, id), tactics, d);
+                var unit = Create(state, d.SpeciesId, d.Level, d.ElementPrimary, Array.IndexOf(slots, id), tactics, d);
                 friends.Add(unit);
                 outcome.HpMax.Add(id, unit.Max);
             }
             foreach (var (id, level) in stage.Enemies)
             {
                 var en = rules.Pve.Enemies[id];
-                var unit = Create(id, level, en.Element, foes.Count, Catalog.Foes[id].priority);
+                var unit = Create(state, id, level, en.Element, foes.Count, Catalog.Foes[id].priority);
                 foes.Add(unit);
                 outcome.EnemyMaxima.Add(unit.Max);
                 if (unit.Boss || outcome.EnemyId == null) outcome.EnemyId = id;

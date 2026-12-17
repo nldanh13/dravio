@@ -8,7 +8,7 @@ namespace Dravio.Domain.State
     /// Kết quả khóa ở máy chủ giả lúc bắt đầu lai (D07 §3). Không gắn vào wire hoặc ViewModel.
     /// Mỗi bit tương ứng một locus ngoại hình trong catalog. Hai bộ alen không rời bản giả.
     /// </summary>
-    internal sealed class DemoInheritance
+    internal sealed partial class DemoInheritance
     {
         internal readonly string SpeciesId, Rarity;
         readonly string primary;
