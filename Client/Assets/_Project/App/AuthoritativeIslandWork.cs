@@ -209,6 +209,7 @@ namespace Dravio.App
             var row = site.Row;
             var info = LocalDragonWork.Inspect(read, dragon);
             Label(body, SiteName(read, row), true);
+            CourierChoice(body, read, site, dragon);
             var box = BuildingCard(body, "WorkPreview");
             Label(box, WorkerName(read, dragon)).color = Tokens.TextPrimary;
             if (info != null)

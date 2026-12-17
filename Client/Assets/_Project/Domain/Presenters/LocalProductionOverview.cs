@@ -49,4 +49,43 @@ namespace Dravio.Domain.Presenters
                 .ThenBy(c => c.Row.Id, StringComparer.Ordinal).ToArray();
         }
     }
+
+    // Schedule a read for the first whole unit after an empty store. Neither
+    // this timer nor a dragon arriving can create stock on the client.
+    public sealed class LocalStockRefresh
+    {
+        string _uid;
+        long _epoch, _config, _revision, _asOf, _sample, _due;
+
+        public bool TakeDue(SliceSnapshot read, long sample, long sampledAt, long now)
+        {
+            if (read == null || !read.ServerReady || read.CompletedSteps?.Length != 11 ||
+                sample <= 0 || sampledAt <= 0 || sampledAt < read.AsOfMilliseconds ||
+                now < sampledAt || now > ReadPresentationClock.MaxUnixMilliseconds) return false;
+
+            if (_uid != read.Uid || _epoch != read.Epoch || _config != read.ConfigVersion ||
+                _revision != read.Revision || _asOf != read.AsOfMilliseconds || _sample != sample)
+            {
+                _uid = read.Uid;
+                _epoch = read.Epoch;
+                _config = read.ConfigVersion;
+                _revision = read.Revision;
+                _asOf = read.AsOfMilliseconds;
+                _sample = sample;
+                _due = 0;
+                foreach (var site in LocalProductionOverview.Build(read))
+                {
+                    if (site.HasStoredUnits || site.Upgrading) continue;
+                    long rate = site.Production.BasePerHour;
+                    // Coalesce empty producers. Bound reads for high rates on
+                    // upgraded sites, independent of the rendered frame rate.
+                    long deadline = sampledAt + Math.Max(10000L, (3600000L + rate - 1) / rate);
+                    if (_due == 0 || deadline < _due) _due = deadline;
+                }
+            }
+            if (_due == 0 || now < _due) return false;
+            _due = 0;
+            return true;
+        }
+    }
 }

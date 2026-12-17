@@ -42,7 +42,17 @@ namespace Dravio.Core.Text
             add("ui.local_p1.marker_clear", "Có thể đặt", "Ready to place");
             add("ui.local_p1.marker_locked", "Chưa thể xây", "Cannot build yet");
             add("ui.work.choose", "Chọn", "Select");
-            add("ui.work.open", "Thử hỗ trợ sản xuất", "Try production support");
+            add("ui.work.open", "Giao việc cho rồng", "Send a dragon");
+            add("ui.courier.choose", "Nhờ rồng thu hoạch", "Choose a courier");
+            add("ui.courier.cheer", "Cổ vũ tăng tốc", "Cheer to sprint");
+            add("ui.courier.map", "Nhờ rồng thu", "Send dragon");
+            add("ui.courier.send", "Nhờ rồng thu {resource}", "Send dragon for {resource}");
+            add("ui.courier.amount", "Đang có {n} {resource}. Rồng sẽ thu toàn bộ khi đến nơi.", "{n} {resource} stored. Your dragon collects everything on arrival.");
+            add("ui.courier.go", "Đang đến {site} · Gọi về", "Heading to {site} · Recall");
+            add("ui.courier.pick", "Đã đến {site} · Gọi về", "Reached {site} · Recall");
+            add("ui.courier.wait", "Đang thu hoạch…", "Collecting…");
+            add("ui.courier.return", "Mang về +{n} {resource}", "Returning with +{n} {resource}");
+            add("ui.courier.delivered", "Đã nhận +{n} {resource}", "Delivered +{n} {resource}");
             add("ui.work.sites", "Chọn nơi làm việc", "Choose a workplace");
             add("ui.work.dragons", "Chọn rồng hỗ trợ", "Choose a helper");
             add("ui.work.hint", "Chọn trong danh sách hoặc chạm trên đảo.", "Choose from the list or tap on the island.");
