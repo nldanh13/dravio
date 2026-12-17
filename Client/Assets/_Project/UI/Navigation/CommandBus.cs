@@ -283,10 +283,27 @@ namespace Dravio.UI.Navigation
             _advanceTimer += Time.unscaledDeltaTime;
             if (_advanceTimer < 1f) return;
             _advanceTimer = 0f;
+            SettleDemo(false);
+        }
+
+#if UNITY_EDITOR
+        internal void AdvanceDemoJob(GameContext source, string id)
+        {
+            if (_server == null || _local != null || _ctx != source || !source.CanSkipDemoJob(id)) return;
+            var end = source.State.Jobs.Find(j => j.Id == id).EndAt;
+            if (end <= source.Now) return;
+            ((Dravio.Core.ServerSyncedClock)source.Clock).Sync(end);
+            SettleDemo(true);
+        }
+#endif
+
+        void SettleDemo(bool refresh)
+        {
             // Giả delta máy chủ: việc nâng cấp tới giờ thì máy chủ chốt, client chỉ nhận kết quả.
             var done = _server.AdvanceTo(_ctx.Now);
-            if (done.Count == 0) return;
+            if (!refresh && done.Count == 0) return;
             _ctx.State.NotifyChanged();
+            if (_ctx.Root == null) return;
             foreach (var c in done)
             {
                 if (c.Breed) _ctx.Root.Toast(Loc.Get("ui.toast.breed_done"), ToastKind.Success);

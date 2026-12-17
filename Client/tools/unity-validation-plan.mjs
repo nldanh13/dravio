@@ -117,6 +117,11 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
           'Hud_uses_semantic_icons_and_preserves_navigation',
         ].map(name => 'Dravio.Tests.UiShellTests.' + name),
         ...[
+          'Demo_pair_suggests_eligible_parents_and_rechecks_confirmation',
+          'Demo_pair_fast_forward_preserves_selection_and_never_auto_claims',
+          'Demo_pair_opens_the_exact_egg_and_reveals_its_family_after_claim',
+        ].map(name => 'Dravio.Tests.DemoBreedingTests.' + name),
+        ...[
           'Ui_display_camera_covers_an_empty_display_and_ignores_render_texture_cameras',
           'Ui_display_camera_yields_without_mutating_an_existing_display_camera',
           'Ui_display_camera_lifecycle_releases_only_its_owned_camera',
@@ -158,6 +163,11 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
           'Canvas_hatch_never_reveals_a_dragon_for_another_job',
           'Canvas_hatch_expired_binding_requires_explicit_login_before_confirming_takeover',
           'Canvas_hatch_grown_dragon_can_join_its_first_two_member_team',
+          'Canvas_pair_selects_and_suggests_without_writes_then_returns_to_care',
+          'Canvas_pair_drops_retired_targets_on_refresh_and_back',
+          'Canvas_pair_source_opens_the_verified_first_stage_and_fights_once',
+          'Canvas_pair_stored_egg_uses_its_own_hatch_preview',
+          'Canvas_pair_quest_opens_the_lifetime_card_without_claiming',
           'Canvas_courier_collects_one_full_farm_and_waits_for_a_verified_reward',
           'Canvas_courier_map_order_loads_only_after_commit_and_returns_the_same_dragon',
           'Canvas_courier_recalls_and_stale_reads_never_harvest',

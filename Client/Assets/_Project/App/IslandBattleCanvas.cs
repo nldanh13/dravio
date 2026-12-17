@@ -67,7 +67,7 @@ namespace Dravio.App
         bool Current(SliceSnapshot s) => SameSession(s) && s.Revision == _read.Revision &&
             s.AsOfMilliseconds == _read.AsOfMilliseconds;
 
-        public bool Open()
+        public bool Open(string stageId = null)
         {
             var bus = _ctx.Bus;
             var s = _ctx.GameState.Snapshot;
@@ -75,6 +75,7 @@ namespace Dravio.App
                 (!_ctx.GameState.CanWrite && !bus.BattlePending)) return false;
             _read = s;
             _plan.Reconcile(s);
+            if (stageId != null && !_plan.Choose(stageId)) return false;
             Active = true;
             _scaler.referenceResolution = Tokens.CanvasDp;
             _root.gameObject.SetActive(true);

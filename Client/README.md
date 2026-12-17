@@ -1,5 +1,21 @@
 # Dravio Client (Unity) — tích hợp local P1
 
+## Chơi thử gia đình rồng
+
+Mở thư mục `Client` trong Unity Editor. Chọn **Dravio → Chơi thử lai rồng (Demo)** và xác nhận. Game mở với một cặp trưởng thành. Bạn có thể đổi cặp hoặc bấm **Gợi ý cặp**.
+
+1. Xem bố mẹ, dự báo, thời gian nghỉ và chi phí. Chọn **Bắt đầu lai**, kiểm tra lần cuối rồi xác nhận.
+2. Chờ hoặc bấm **Tua đến khi xong (Demo)**. Chọn **Đến nhà ấp** trên trứng vừa tạo. Chọn ấp, rồi tua lần nữa nếu muốn.
+3. Tự nhận rồng con để xem ngoại hình và gen. Từ hồ sơ, xem bố mẹ và phả hệ. Nếu đàn hoạt động đã đầy, rồng con được chuyển vào khu bảo tồn.
+
+Đây là phiên thử riêng. Dừng Play sẽ kết thúc phiên và khôi phục lựa chọn kết nối trước đó. Bản thử dùng 90 cặp cùng họ của `BREED_STANDARD_V1` và bảng di truyền do `node Client/tools/generate-demo-inheritance.mjs` kiểm tra. Hai màu, mắt, sừng và đuôi có biến thể trên mô hình bố mẹ và màn nở. Mười gen ngoại hình đã biểu hiện có trong hồ sơ. Lai khác họ, đột biến và tăng trưởng tự động nằm ngoài phạm vi lần này.
+
+**Đảo local có máy chủ** dùng **Rồng → Ghép thử rồng → Tìm trứng** sau hướng dẫn. Từ đây có thể chọn trứng trong kho, xem nhiệm vụ đã có trên đảo hoặc mở đội hình PvE ở một trong bốn màn đầu. Chọn một rồng để lọc trứng cùng họ. Tỉ lệ theo loài chỉ dùng để so sánh. Máy chủ quyết định phần thưởng, lần thắng đầu và điều kiện ấp.
+
+**Giới hạn S37.** `UI_breed_preview` và `UI_breed_confirm` trong danh mục thao tác chưa có hợp đồng được duyệt cho vertical slice v1. `GameData/design/p1-wire-v4.schema.json` vẫn là bản thiết kế. Snapshot 015 thiếu huyết thống và thời gian nghỉ sau lai, nên đảo local chưa gửi hai lệnh này, giữ ô, trừ tiền hoặc tạo trứng lai. Tua thời gian chỉ có trong phiên Demo nói trên.
+
+## Kết nối và điều khiển trên đảo
+
 Client có hai chế độ Editor rõ ràng: **local authoritative** nhận trạng thái qua Editor Bridge từ Auth/HTTP/PostgreSQL disposable, và **Explicit Fake Demo** để xem các màn chưa được tích hợp. Mất cấu hình hoặc lỗi bridge sẽ khóa local mode. Android có đường transport riêng, hiện chưa được cấu hình để kết nối dịch vụ thật.
 
 Bố cục theo [06-UX-UI](../Docs/GDD-2.0/06-UX-UI/README.md), bàn giao [H01–H08](../Docs/GDD-2.0/06-UX-UI/handoff/README.md) và [CLIENT_ARCHITECTURE](../Docs/GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md). Xem [hướng dẫn integration](Integration/README.md) và [bằng chứng backend](../Backend/vs1/EVIDENCE.md) để biết phạm vi từng lần chạy; dấu check .NET không thay nghiệm thu Unity/Android.

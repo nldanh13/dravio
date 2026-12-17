@@ -41,6 +41,30 @@ namespace Dravio.Domain.Fixtures
             return s;
         }
 
+        // Dedicated Editor scenario. Keep the ordinary demo, tutorial and
+        // authenticated island independent of the breeding playtest.
+        public static IslandState CreateBreeding(long now)
+        {
+            var s = Create(now);
+            s.Jobs.Clear();
+            s.Eggs.Clear();
+            s.Mail.Clear();
+            s.Dragon("DRG_A1").Task = null;
+            foreach (string id in new[] { "DRG_A2", "DRG_A4", "DRG_A6" })
+            {
+                var dragon = s.Dragon(id);
+                dragon.Age = AgeStage.Adult;
+                dragon.BornAt = now - 5 * 86400;
+                dragon.Satiety = dragon.Health = dragon.Energy = 100;
+            }
+            s.Dragon("DRG_A2").KnownGenes["horn"] = "standard";
+            s.Dragon("DRG_A4").KnownGenes["base_color"] = "palette_a";
+            s.Dragon("DRG_A6").KnownGenes["base_color"] = "palette_b";
+            s.Dragon("DRG_A4").KnownGenes["horn"] = "variant";
+            s.Dragon("DRG_A6").KnownGenes["horn"] = "variant";
+            return s;
+        }
+
         public static IslandState Create(long now)
         {
             var s = new IslandState
@@ -175,6 +199,8 @@ namespace Dravio.Domain.Fixtures
             // Codex: đã từng sở hữu Rồng Gai Lá (đã thả); đã thấy loài của trứng trong kho.
             s.CodexSpecies.Add("DRG_002");
             foreach (var e in s.Eggs) if (e.SpeciesId != null) s.CodexSeen.Add(e.SpeciesId);
+            // Đã gặp các loài trong phả hệ mẫu, không cộng vào số loài đã sở hữu.
+            foreach (var n in s.Lineage.Values) s.CodexSeen.Add(n.SpeciesId);
             // Nhiệm vụ: 2 chính + 2 ngày + 1 tuần nhận được, có việc đang làm và một dòng đã nhận gần đây.
             var q = s.Quests;
             q.Roll(now);

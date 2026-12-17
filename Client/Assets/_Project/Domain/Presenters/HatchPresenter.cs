@@ -25,7 +25,7 @@ namespace Dravio.Domain.Presenters
         public static bool OwnedFull(IslandState s, P1Rules rules) =>
             s.OwnedCount + s.IncubatingCount >= rules.OwnedCap(s.Account.HqLevel);
 
-        public static int HatchSeconds(EggState e, P1Rules rules) => rules.Species.HatchSeconds(e.SpeciesId, e.Rarity);
+        public static int HatchSeconds(EggState e, P1Rules rules) => rules.Species.HatchSeconds(e.SpeciesId ?? e.Inheritance?.SpeciesId, e.Rarity);
 
         public static List<EggState> Sorted(IslandState s, string sort, P1Rules rules)
         {
@@ -52,14 +52,15 @@ namespace Dravio.Domain.Presenters
             var cat = rules.Species;
             if (Array.IndexOf(Sorts, sort) < 0) sort = Sorts[0];
             int ownedCap = rules.OwnedCap(s.Account.HqLevel);
-            int eggCap = SpeciesCatalog.EggCap(s.NestLevel);
+            int eggCap = BreedPresenter.EggCap(s);
+            int eggUsed = BreedPresenter.EggUsed(s);
             var vm = new HatchScreenVM
             {
                 CapsText = Loc.Format("ui.hatch.caps", lang,
                     ("a", s.OwnedCount.ToString()), ("b", ownedCap.ToString()),
                     ("active", s.Dragons.Count.ToString()), ("active_cap", s.ActiveCap.ToString()),
-                    ("c", s.StoredEggs.ToString()), ("d", eggCap.ToString())),
-                StorageText = Loc.Format("ui.hatch.storage", lang, ("c", s.StoredEggs.ToString()), ("d", eggCap.ToString())),
+                    ("c", eggUsed.ToString()), ("d", eggCap.ToString())),
+                StorageText = Loc.Format("ui.hatch.storage", lang, ("c", eggUsed.ToString()), ("d", eggCap.ToString())),
                 SortText = Loc.Format("ui.hatch.sort", lang, ("s", Loc.Get("ui.hatch.sort." + sort, lang))),
             };
 

@@ -816,7 +816,10 @@ namespace Dravio.UI.Navigation
             // Cỡ giao diện có thể vừa đổi: khung canvas theo trước khi dựng lại.
             var scaler = GetComponent<CanvasScaler>();
             if (scaler != null) scaler.referenceResolution = Tokens.CanvasDp;
-            var links = new List<DeepLink>(_stack.Items);
+            // A player may change the selected pair or egg after opening a link.
+            var links = new List<DeepLink>(_stack.Count);
+            foreach (var item in _stack.Items)
+                links.Add(_screenViews.TryGetValue(item, out var view) && view != null ? view.RebuildLink : item);
             var panel = _panel != null ? _panel.RebuildLink : null;
             CloseAllScreens();
             ClosePanel();

@@ -1,12 +1,15 @@
 using System.Text;
 using System.Collections.Generic;
+using Dravio.Core.Navigation;
 using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
+using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
 using Dravio.UI.Kit;
 using Dravio.UI.Media;
 using Dravio.UI.Navigation;
 using Dravio.UI.Theme;
+using Dravio.UI.World;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,13 +27,30 @@ namespace Dravio.UI.Screens
 
         ScreenChrome _chrome;
         Text _storage, _filter;
-        RectTransform _parents, _list, _side;
+        RectTransform _parents, _list, _side, _stageHost;
+        ScrollRect _forecastScroll;
+        IslandPairStage _stage;
+        string _stageKey, _celebrateJob;
+        float _elapsed;
+        bool _celebrating;
         UiButton _start;
         string _a, _b, _parentsSignature, _candidatesSignature, _forecastSignature;
         readonly List<Text> _reasonBindings = new List<Text>();
-        readonly List<Text> _runningBindings = new List<Text>();
+        readonly List<(JobState job, Text time, ProgressBar bar)> _runningBindings =
+            new List<(JobState, Text, ProgressBar)>();
         readonly Dictionary<string, Text> _costBindings = new Dictionary<string, Text>();
         BreedScreenVM _vm;
+
+        public override DeepLink RebuildLink
+        {
+            get
+            {
+                var args = new Dictionary<string, string>();
+                if (_a != null) args.Add("a", _a);
+                if (_b != null) args.Add("b", _b);
+                return new DeepLink("breed", args);
+            }
+        }
 
         protected override void Build()
         {
@@ -50,6 +70,9 @@ namespace Dravio.UI.Screens
             var leftContent = Ui.ScrollV(left, Tokens.Space2, out _);
             _parents = Ui.Node("Parents", leftContent);
             Ui.Row(_parents, Tokens.Space2);
+            var match = Ui.Button(leftContent, ButtonKind.Secondary, Loc.Get("ui.breed.match"), "breed.match");
+            Ui.Size(match, null, Tokens.TouchMin);
+            match.Clicked += Suggest;
             Ui.Text(leftContent, "Candidates", Loc.Get("ui.breed.candidates"), Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             _filter = Ui.Text(leftContent, "Filter", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
             _list = Ui.Node("List", leftContent);
@@ -63,12 +86,17 @@ namespace Dravio.UI.Screens
             srt.offsetMin = new Vector2(Tokens.Space2, 0);
             srt.offsetMax = Vector2.zero;
             UxId.Tag(side.gameObject, "breed.forecast");
-            var sideArea = Ui.Node("List", srt);
-            Ui.Stretch(sideArea, 12, 12, 12, 12);
-            var sideContent = Ui.ScrollV(sideArea, Tokens.Space2, out _);
+            var column = Ui.Stretch(Ui.Node("Body", srt), 12, 12, 12, 12);
+            Ui.Column(column, Tokens.Space2);
+            var sideArea = Ui.Node("List", column);
+            Ui.Le(sideArea).flexibleHeight = 1;
+            var sideContent = Ui.ScrollV(sideArea, Tokens.Space2, out _forecastScroll);
+            _stageHost = Ui.Node("Pair", sideContent);
+            Ui.Size(_stageHost, null, 144);
+            UxId.Tag(_stageHost.gameObject, "breed.stage");
             _side = Ui.Node("Values", sideContent);
             Ui.Column(_side, Tokens.Space1);
-            _start = Ui.Button(sideContent, ButtonKind.Primary, "", "breed.confirm");
+            _start = Ui.Button(column, ButtonKind.Primary, "", "breed.confirm");
             Ui.Size(_start, null, Tokens.TouchPrimary);
             _start.Clicked += Confirm;
         }
@@ -83,6 +111,7 @@ namespace Dravio.UI.Screens
             // Invalid deep-link IDs must not occupy an empty parent slot.
             _a = _vm.ParentA.DragonId;
             _b = _vm.ParentB.DragonId;
+            SyncStage();
             string ParentKey(BreedParentVM p) => string.Join("|", p.DragonId, p.NameText, p.LevelText,
                 p.RarityId, p.ElementId, Ctx.State.Dragon(p.DragonId)?.SpeciesId);
             string sig = ParentKey(_vm.ParentA) + ";" + ParentKey(_vm.ParentB);
@@ -100,6 +129,23 @@ namespace Dravio.UI.Screens
 
             sb = new StringBuilder().Append(_vm.Running.Count).Append('|').Append(_vm.TimeText).Append('|')
                 .Append(_vm.RestText).Append('|').Append(_vm.DisclaimerText).Append('|').Append(_vm.SureEggText);
+            foreach (var job in Ctx.State.Jobs)
+                if (job.Kind == JobKind.Breed)
+                {
+                    sb.Append('|').Append(job.Id).Append('|').Append(BreedingDetails.Pair(Ctx, job.ParentIds));
+#if UNITY_EDITOR
+                    sb.Append('|').Append(Ctx.CanSkipDemoJob(job.Id));
+#endif
+                }
+            foreach (var egg in Ctx.State.Eggs)
+                if (egg.Source == "breed" && egg.ParentIds?.Length == 2)
+                    sb.Append('|').Append(egg.Id).Append('|').Append(BreedingDetails.Pair(Ctx, egg.ParentIds));
+            foreach (string id in new[] { _a, _b })
+            {
+                var parent = Ctx.State.Dragon(id);
+                if (parent == null) continue;
+                sb.Append('|').Append(AppearanceKey(parent)).Append('|').Append(DragonPresenter.DisplayName(parent, Loc.Current));
+            }
             foreach (var rows in new[] { _vm.Outcomes, _vm.Rarities, _vm.Elements })
             {
                 sb.Append('#');
@@ -110,7 +156,12 @@ namespace Dravio.UI.Screens
             foreach (var c in _vm.Cost) sb.Append('|').Append(c.ResourceId);
             sig = sb.ToString();
             if (_forecastSignature != sig) { _forecastSignature = sig; BuildSide(); }
-            for (int i = 0; i < _runningBindings.Count; i++) _runningBindings[i].text = _vm.Running[i];
+            for (int i = 0; i < _runningBindings.Count; i++)
+            {
+                var (job, time, bar) = _runningBindings[i];
+                time.text = _vm.Running[i];
+                bar.Set(job.EndAt <= job.StartAt ? 1 : Mathf.Clamp01((float)(Ctx.Now - job.StartAt) / (job.EndAt - job.StartAt)));
+            }
             foreach (var c in _vm.Cost)
                 if (_costBindings.TryGetValue(c.ResourceId, out var t)) BindCost(t, c);
         }
@@ -132,7 +183,8 @@ namespace Dravio.UI.Screens
             var rt = card.rectTransform;
             var layout = Ui.Column(rt, Tokens.Space1);
             layout.padding = new RectOffset(8, 8, 8, 8);
-            Ui.Text(rt, "Label", p.LabelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
+            string label = p.DragonId == null ? p.LabelText : p.LabelText + "  ·  " + Loc.Get("ui.breed.unpick");
+            Ui.Text(rt, "Label", label, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
             if (p.DragonId == null)
             {
                 Ui.Ring(rt, "Dashed", Tokens.TextTertiary, Tokens.RadiusL, 2);
@@ -160,7 +212,7 @@ namespace Dravio.UI.Screens
             HatchScreen.RarityChip(chipHost, p.RarityId, p.RarityText);
             var btn = card.gameObject.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;
-            btn.onClick.AddListener(() => { clear(); Refresh(); });
+            btn.onClick.AddListener(() => { clear(); SelectPair(); });
         }
 
         void BuildList()
@@ -216,7 +268,119 @@ namespace Dravio.UI.Screens
             }
             else if (_a == null) _a = c.DragonId;
             else _b = c.DragonId;
+            SelectPair();
+        }
+
+        void SelectPair()
+        {
+            _celebrateJob = null;
             Refresh();
+            _forecastScroll.StopMovement();
+            _forecastScroll.content.anchoredPosition = Vector2.zero;
+        }
+
+        // A suggestion is local. Keep a single chosen parent, or cycle through compatible pairs.
+        void Suggest()
+        {
+            var state = Ctx.State;
+            if (BreedPresenter.EggUsed(state) >= BreedPresenter.EggCap(state))
+            {
+                Ctx.Root.Toast(Loc.Get("ui.breed.egg_full"), ToastKind.Info);
+                return;
+            }
+            var dragons = state.Dragons;
+            string fixedId = _a == null || _b == null ? _a ?? _b : null;
+            string firstA = null, firstB = null;
+            bool afterCurrent = false;
+            for (int i = 0; i < dragons.Count; i++)
+            for (int j = i + 1; j < dragons.Count; j++)
+            {
+                var a = dragons[i];
+                var b = dragons[j];
+                if (fixedId != null && fixedId != a.Id && fixedId != b.Id) continue;
+                if (fixedId != null && (a.Id == _b || b.Id == _a)) (a, b) = (b, a);
+                if (BreedPresenter.PairError(state, a, b, Ctx.Now, Ctx.Rules) != null) continue;
+                if (firstA == null) { firstA = a.Id; firstB = b.Id; }
+                if (fixedId != null || afterCurrent)
+                {
+                    _a = a.Id;
+                    _b = b.Id;
+                    SelectPair();
+                    return;
+                }
+                afterCurrent = (a.Id == _a && b.Id == _b) || (a.Id == _b && b.Id == _a);
+            }
+            if (firstA == null)
+            {
+                Ctx.Root.Toast(Loc.Get("ui.breed.no_match"), ToastKind.Info);
+                return;
+            }
+            _a = firstA;
+            _b = firstB;
+            SelectPair();
+        }
+
+        static string AppearanceKey(DragonState d)
+        {
+            if (d == null) return "";
+            var key = new StringBuilder(d.Id).Append('|').Append(d.SpeciesId).Append('|')
+                .Append(d.ElementPrimary).Append('|').Append(d.Age);
+            foreach (var gene in d.KnownGenes)
+                if (DragonTabsPresenter.IsAppearanceGene(gene.Key))
+                    key.Append('|').Append(gene.Key).Append('=').Append(gene.Value);
+            return key.ToString();
+        }
+
+        void SyncStage()
+        {
+            if (!isActiveAndEnabled) return;
+            var state = Ctx.State;
+            JobState job = null;
+            if (_a == null && _b == null)
+                job = state.Jobs.Find(j => j.Kind == JobKind.Breed && j.Id == _celebrateJob)
+                    ?? state.Jobs.Find(j => j.Kind == JobKind.Breed);
+            string[] parents = job?.ParentIds;
+            var a = state.Dragon(parents?.Length == 2 ? parents[0] : _a);
+            var b = state.Dragon(parents?.Length == 2 ? parents[1] : _b);
+            string key = AppearanceKey(a) + "+" + AppearanceKey(b);
+            bool celebrate = job != null && job.Id == _celebrateJob;
+            if (_stageKey == key && celebrate == _celebrating) return;
+            if (_stageKey != key)
+            {
+                ReleaseStage();
+                _stageHost.gameObject.SetActive(a != null || b != null);
+                _stageKey = key;
+                if (a == null && b == null) return;
+                _stage = new IslandPairStage(_stageHost, a?.SpeciesId, b?.SpeciesId,
+                    a?.ElementPrimary, b?.ElementPrimary,
+                    a?.Age.ToString().ToLowerInvariant(), b?.Age.ToString().ToLowerInvariant(),
+                    a?.KnownGenes, b?.KnownGenes);
+            }
+            _elapsed = 0;
+            _celebrating = celebrate;
+            _stage?.Render(0, _celebrating);
+        }
+
+        void Update()
+        {
+            if (_stage == null) return;
+            _elapsed += Time.unscaledDeltaTime;
+            _stage.Render(_elapsed, _celebrating);
+        }
+
+        void OnEnable()
+        {
+            if (_vm != null) SyncStage();
+        }
+
+        void OnDisable() => ReleaseStage();
+
+        void ReleaseStage()
+        {
+            _stage?.Dispose();
+            _stage = null;
+            _stageKey = null;
+            _celebrating = false;
         }
 
         void BuildSide()
@@ -224,13 +388,49 @@ namespace Dravio.UI.Screens
             Pve.Clear(_side);
             _runningBindings.Clear();
             _costBindings.Clear();
-            foreach (var r in _vm.Running)
-                _runningBindings.Add(Ui.Text(_side, "Running", r, Tokens.TypeCaption, Tokens.Info, TextAnchor.MiddleLeft, true));
+            foreach (var job in Ctx.State.Jobs)
+            {
+                if (job.Kind != JobKind.Breed) continue;
+                BreedingDetails.ParentLine(_side, Ctx, job.ParentIds, "breed.running.parents");
+                var time = Ui.Text(_side, "Running", "", Tokens.TypeCaption, Tokens.Info, TextAnchor.MiddleLeft, true);
+                var bar = Ui.Bar(_side, "Progress", Tokens.BrandPrimary, 8);
+                Ui.Size(bar, null, 8);
+                _runningBindings.Add((job, time, bar));
+#if UNITY_EDITOR
+                BreedingDetails.AddDemoSkip(_side, Ctx, job.Id, "breed.skip");
+#endif
+            }
+            bool hasEgg = false;
+            foreach (var egg in HatchPresenter.Sorted(Ctx.State, "newest", Ctx.Rules))
+            {
+                if (egg.Source != "breed" || egg.ParentIds?.Length != 2) continue;
+                hasEgg = true;
+                Ui.Text(_side, "Ready", Loc.Get("ui.breed.new_egg"), Tokens.TypeBody, Tokens.SuccessText,
+                    TextAnchor.MiddleLeft, true, FontStyle.Bold);
+                BreedingDetails.ParentLine(_side, Ctx, egg.ParentIds, "breed.egg.parents");
+                var open = Ui.Button(_side, ButtonKind.Secondary, Loc.Get("ui.breed.to_nest"), "breed.open_egg");
+                Ui.Size(open, null, Tokens.TouchMin);
+                string id = egg.Id;
+                open.Clicked += () =>
+                {
+                    if (Ctx.State.Egg(id) != null)
+                        Ctx.Root.Open(new DeepLink("hatch", new Dictionary<string, string> { { "egg", id } }));
+                };
+            }
             if (_vm.Outcomes.Count == 0)
             {
                 Ui.Text(_side, "Hint", Loc.Get("ui.breed.need_pair"), Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
+                if (!hasEgg)
+                {
+                    var nest = Ui.Button(_side, ButtonKind.Secondary, Loc.Get("ui.breed.to_nest"), "breed.nest");
+                    Ui.Size(nest, null, Tokens.TouchMin);
+                    nest.Clicked += () => Ctx.Root.Open("hatch");
+                }
                 return;
             }
+            foreach (var c in _vm.Cost) _costBindings[c.ResourceId] = CostLine(_side, c);
+            Ui.Text(_side, "Time", _vm.TimeText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
+            Ui.Text(_side, "Rest", _vm.RestText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
             Pve.Header(_side, Loc.Get("ui.breed.outcomes"), null);
             foreach (var o in _vm.Outcomes) Odds(_side, o, "breed.outcome");
             Pve.Header(_side, Loc.Get("ui.breed.rarity"), null);
@@ -240,9 +440,7 @@ namespace Dravio.UI.Screens
             var disc = Ui.Text(_side, "Disclaimer", _vm.DisclaimerText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
             UxId.Tag(disc.gameObject, "breed.disclaimer");
             Ui.Text(_side, "Sure", _vm.SureEggText, Tokens.TypeCaption, Tokens.SuccessText, TextAnchor.UpperLeft, true);
-            foreach (var c in _vm.Cost) _costBindings[c.ResourceId] = CostLine(_side, c);
-            Ui.Text(_side, "Time", _vm.TimeText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
-            Ui.Text(_side, "Rest", _vm.RestText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
+            BreedingDetails.ParentTraits(_side, Ctx, _a, _b);
         }
 
         static void Odds(RectTransform parent, OddsRowVM o, string uxId)
@@ -278,17 +476,15 @@ namespace Dravio.UI.Screens
 
         static void BindCost(Text t, CostLineVM c)
         {
-            t.text = c.NeedText + " / " + c.HaveText + (c.IsShort ? "  ×" : "");
+            t.text = c.NameText + "  " + c.NeedText + " / " + c.HaveText + (c.IsShort ? "  ×" : "");
             t.color = c.IsShort ? Tokens.DangerText : Tokens.TextPrimary;
         }
 
         /// <summary>confirm_cost (S37 §4): giá, thời gian bận/nghỉ, giữ 1 ô kho trứng.</summary>
         void Confirm()
         {
-            var a = _vm?.Start;
-            if (a == null || !a.Enabled) return;
-            var lines = _vm.ConfirmLines;
-            var cost = _vm.Cost;
+            var quote = _vm;
+            if (quote?.Start == null || !quote.Start.Enabled || quote.Start.Pending) return;
             Ctx.Root.ShowDialog(new DialogSpec
             {
                 Id = "breed_confirm",
@@ -297,17 +493,44 @@ namespace Dravio.UI.Screens
                 SecondaryLabel = Loc.Get("ui.btn.cancel"),
                 BuildBody = (body, c) =>
                 {
-                    foreach (var line in cost) CostLine(body, line);
-                    foreach (var line in lines) Ui.Text(body, "Line", line, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
+                    var pair = Ui.Text(body, "Pair", quote.ParentA.NameText + "  ×  " + quote.ParentB.NameText,
+                        Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+                    UxId.Tag(pair.gameObject, "breed_confirm.parents");
+                    foreach (var line in quote.Cost) CostLine(body, line);
+                    foreach (var line in quote.ConfirmLines) Ui.Text(body, "Line", line, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
+                    Ui.Text(body, "Disclaimer", quote.DisclaimerText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
                 },
-                OnPrimary = () => Ctx.Bus.Send(a.Endpoint, a.TargetId, a.PendingKey, r =>
-                {
-                    if (!r.Accepted) return;
-                    Ctx.Root.Toast(Loc.Get("ui.toast.breed_started"), ToastKind.Success);
-                    _a = _b = null;
-                    Refresh();
-                }, a.Payload),
+                OnPrimary = () => Commit(quote),
             });
+        }
+
+        void Commit(BreedScreenVM quote)
+        {
+            if (this == null || !isActiveAndEnabled) return;
+            // Only submit the pair, preview and amounts the player saw in the dialog.
+            Refresh();
+            var start = _vm.Start;
+            bool valid = start.Enabled && !start.Pending && start.Payload == quote.Start.Payload
+                && _vm.TimeText == quote.TimeText && _vm.RestText == quote.RestText
+                && _vm.Cost.Count == quote.Cost.Count;
+            for (int i = 0; valid && i < quote.Cost.Count; i++)
+                valid = _vm.Cost[i].ResourceId == quote.Cost[i].ResourceId && _vm.Cost[i].Need == quote.Cost[i].Need;
+            if (!valid)
+            {
+                Ctx.Root.Toast(start.DisabledReasonText ?? Loc.Get("ui.breed.changed"), ToastKind.Info);
+                return;
+            }
+            Ctx.Bus.Send(start.Endpoint, start.TargetId, start.PendingKey, r =>
+            {
+                if (!r.Accepted || r.StartedJob?.Kind != JobKind.Breed || this == null || !isActiveAndEnabled) return;
+                Ctx.Root.Toast(Loc.Get("ui.toast.breed_started"), ToastKind.Success);
+                if (_a != quote.ParentA.DragonId || _b != quote.ParentB.DragonId) return;
+                _a = _b = null;
+                _celebrateJob = r.StartedJob.Id;
+                Refresh();
+                _forecastScroll.StopMovement();
+                _forecastScroll.content.anchoredPosition = Vector2.zero;
+            }, start.Payload);
         }
     }
 }

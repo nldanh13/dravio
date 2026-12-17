@@ -26,16 +26,20 @@ namespace Dravio.UI.World
         readonly Material _material;
         readonly SpeciesDef _species;
         readonly Color _element;
+        readonly PortraitTraits _traits;
         Transform _baby, _head, _jaw, _tail, _left, _right;
         float _size;
         RenderTexture _target;
         bool _disposed;
 
-        public IslandHatchStage(RectTransform parent, string speciesId)
+        public IslandHatchStage(RectTransform parent, string speciesId, string elementId = null,
+            IReadOnlyDictionary<string, string> genes = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             _species = SpeciesCatalog.P1.Get(speciesId);
-            _element = _species == null ? Tokens.Placeholder : Tokens.Element(_species.Element);
+            _traits = new PortraitTraits(genes);
+            _element = _species == null ? Tokens.Placeholder :
+                Tokens.Element(string.IsNullOrEmpty(elementId) ? _species.Element : elementId);
             _canvas = parent.GetComponentInParent<Canvas>();
             _image = Ui.Stretch(Ui.Node("HatchStage", parent)).gameObject.AddComponent<RawImage>();
             _image.raycastTarget = false;
@@ -119,10 +123,11 @@ namespace Dravio.UI.World
             var palette = new Dictionary<string, Color> {
                 ["glint"] = Glow(Color.white), ["cheek"] = MeshKit.Nature("flower")
             };
+            var coat = _traits.Apply(rig, 0, _element, palette);
             Color Tint(string key, V3 p)
             {
                 if (!palette.TryGetValue(key, out var color))
-                    palette[key] = color = MeshKit.Dragon(key, _element);
+                    palette[key] = color = MeshKit.Dragon(key, coat);
                 return color;
             }
             Part(_baby, "Body", rig.Body, Tint);

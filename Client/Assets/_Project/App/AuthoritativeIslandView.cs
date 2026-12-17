@@ -66,6 +66,7 @@ namespace Dravio.App
         public Action OpenDiagnostics { get; set; }
         public Action OpenBattle { get; set; }
         public Action<string> OpenHatchery { get; set; }
+        public Action<string> OpenPairs { get; set; }
         internal ReadPresentationClock Clock => _clock;
 
         public AuthoritativeIslandView(GameContext ctx, Transform host, Func<bool> isIslandSurface)
@@ -473,7 +474,11 @@ namespace Dravio.App
                     case PanelView.Work: BuildWork(body, snapshot); break;
                     case PanelView.Jobs: HatchEntry(body, snapshot, "jobs"); BuildHarvests(body, snapshot); BuildJobs(body, snapshot); break;
                     case PanelView.Quests: BuildQuests(body, snapshot); break;
-                    case PanelView.Dragons: HatchEntry(body, snapshot, "dragons"); BuildDragons(body, snapshot); break;
+                    case PanelView.Dragons:
+                        HatchEntry(body, snapshot, "dragons");
+                        PairEntry(body, snapshot);
+                        BuildDragons(body, snapshot);
+                        break;
                     case PanelView.Wallet: BuildWallet(body, snapshot); break;
                     case PanelView.Settings: BuildSettings(body); break;
                     default: BuildOverview(body, snapshot); break;
@@ -701,6 +706,26 @@ namespace Dravio.App
             if (inWorld && snapshot.CompletedSteps.Length == 11) WorkEntry(body, snapshot, "dragon", dragon.Id);
             if (snapshot.CompletedSteps.Length == 11) BuildCare(body, snapshot, dragon);
             if (inWorld) RestControl(body, snapshot, dragon.Id);
+            PairEntry(body, snapshot, dragon.Id);
+        }
+
+        void PairEntry(Transform body, SliceSnapshot snapshot, string dragonId = null)
+        {
+            if (OpenPairs == null || !CanGuide(snapshot)) return;
+            string source = dragonId == null ? "dragons" : "dragon";
+            Button(body, Loc.Get("ui.pair.title"), "auth.pair.open." + source, () =>
+            {
+                if (CanGuide(snapshot)) OpenPairs(dragonId);
+            });
+        }
+
+        internal void OpenEggQuest(string questId)
+        {
+            var snapshot = _ctx.GameState.Snapshot;
+            if (!CanGuide(snapshot) || !snapshot.Quests.Any(q => q.Id == questId &&
+                q.PeriodId == "lifetime" && !q.Claimed)) return;
+            _trackedQuest = questId;
+            OpenPanel(PanelView.Quests);
         }
 
         void BuildDragons(Transform body, SliceSnapshot snapshot)

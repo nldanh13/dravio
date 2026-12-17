@@ -3,6 +3,7 @@ using System.IO;
 using System.Reflection;
 using System.Threading.Tasks;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace Dravio.Editor
@@ -30,6 +31,48 @@ namespace Dravio.Editor
             if (!EditorUtility.DisplayDialog("Fake demo", "Dữ liệu giả, không kết nối backend. Chỉ dùng xem giao diện.", "Chọn demo", "Hủy")) return;
             Environment.SetEnvironmentVariable(Connection, null);
             Environment.SetEnvironmentVariable(Mode, "demo");
+        }
+
+        const string Breeding = "Dravio.PlayBreedingDemo";
+
+        [MenuItem("Dravio/Chơi thử lai rồng (Demo)")]
+        static void PlayFamilies()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || SessionState.GetBool(Breeding, false)) return;
+            if (!EditorUtility.DisplayDialog("Chơi thử lai rồng",
+                "Mở đảo mẫu với ba rồng trưởng thành. Bạn có thể tua thời gian lai và ấp. Tiến trình thử kết thúc khi dừng Play.",
+                "Chơi thử", "Hủy")) return;
+            var boot = BootSceneSetup.EnsureBootScene();
+            if (boot == null) return;
+            // Unity can reload assemblies on both boundaries. Restore the
+            // previous scene and connection selection on returning to Edit Mode.
+            var scene = EditorSceneManager.playModeStartScene;
+            SessionState.SetString(Breeding + ".scene", scene == null ? "" : AssetDatabase.GetAssetPath(scene));
+            SessionState.SetString(Breeding + ".mode", Environment.GetEnvironmentVariable(Mode) ?? "");
+            SessionState.SetString(Breeding + ".path", Environment.GetEnvironmentVariable(Connection) ?? "");
+            SessionState.SetBool(Breeding, true);
+            EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(boot);
+            Environment.SetEnvironmentVariable(Connection, null);
+            Environment.SetEnvironmentVariable(Mode, "demo");
+            EditorApplication.isPlaying = true;
+        }
+
+        [InitializeOnLoadMethod]
+        static void ObserveDemoExit()
+        {
+            EditorApplication.playModeStateChanged -= RestoreAfterDemo;
+            EditorApplication.playModeStateChanged += RestoreAfterDemo;
+        }
+
+        static void RestoreAfterDemo(PlayModeStateChange state)
+        {
+            if (state != PlayModeStateChange.EnteredEditMode || !SessionState.GetBool(Breeding, false)) return;
+            var path = SessionState.GetString(Breeding + ".scene", "");
+            EditorSceneManager.playModeStartScene = path.Length == 0 ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(path);
+            Environment.SetEnvironmentVariable(Mode, SessionState.GetString(Breeding + ".mode", ""));
+            Environment.SetEnvironmentVariable(Connection, SessionState.GetString(Breeding + ".path", ""));
+            SessionState.EraseBool(Breeding);
+            foreach (string suffix in new[] { ".mode", ".path", ".scene" }) SessionState.EraseString(Breeding + suffix);
         }
 
         void OnEnable()
