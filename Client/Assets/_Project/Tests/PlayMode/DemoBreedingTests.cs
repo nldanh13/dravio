@@ -245,7 +245,7 @@ namespace Dravio.Tests
         {
             var d = OpenGrowth();
             yield return null;
-            Assert.IsNotNull(Visible("growth.stage").GetComponent<UnityEngine.UI.RawImage>());
+            Assert.IsNotNull(Visible("growth.stage").GetComponentInChildren<UnityEngine.UI.RawImage>());
             Assert.IsFalse(Visible("growth.pve").GetComponent<UiButton>().Interactable);
             Press("growth.pet");
             long deadline = _ctx.DemoGrowthDeadline(d.Id);
@@ -277,6 +277,7 @@ namespace Dravio.Tests
             var d = OpenGrowth();
             yield return null;
             Press("growth.next");
+            yield return null;
             Press("growth.skills");
             yield return null;
             long books = _ctx.State.Inventory["ITM_001"];
@@ -318,6 +319,7 @@ namespace Dravio.Tests
             var d = OpenGrowth();
             yield return null;
             Press("growth.next");
+            yield return null;
             Press("growth.pve");
             yield return null;
             Assert.IsNotNull(Visible("prep.family"));
