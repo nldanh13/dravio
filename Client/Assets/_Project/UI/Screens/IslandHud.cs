@@ -307,6 +307,7 @@ namespace Dravio.UI.Screens
         public static BuilderSlotView Create(RectTransform parent, int index, Action<JobSlotVM> open)
         {
             var bg = Ui.Panel(parent, "Builder_" + (index + 1), Tokens.RadiusM);
+            bg.pixelsPerUnitMultiplier = 1.5f;
             Ui.Size(bg, 208, 64);
             var v = bg.gameObject.AddComponent<BuilderSlotView>();
             v._bg = bg;
@@ -353,8 +354,10 @@ namespace Dravio.UI.Screens
             float titleHeight = Ui.TextHeight(_title, textWidth, 22);
             float detailHeight = string.IsNullOrEmpty(_detail.text) ? 0 : Ui.TextHeight(_detail, textWidth, 16);
             float detailTop = 8 + titleHeight + (detailHeight > 0 ? 4 : 0);
-            float height = Mathf.Max(64, detailTop + detailHeight + 8 + (_bar.gameObject.activeSelf ? 14 : 0));
-            Ui.Place(_title.rectTransform, Ui.TopLeft, new Vector2(12, -8), new Vector2(textWidth, titleHeight));
+            // Ô rảnh hoặc khóa chỉ có một dòng: thấp hơn và canh giữa.
+            bool single = detailHeight <= 0 && !_bar.gameObject.activeSelf;
+            float height = Mathf.Max(single ? Tokens.TouchMin : 64, detailTop + detailHeight + 8 + (_bar.gameObject.activeSelf ? 14 : 0));
+            Ui.Place(_title.rectTransform, Ui.TopLeft, new Vector2(12, single ? -(height - titleHeight) / 2 : -8), new Vector2(textWidth, titleHeight));
             Ui.Place(_detail.rectTransform, Ui.TopLeft, new Vector2(12, -detailTop), new Vector2(textWidth, detailHeight));
             Ui.Place((RectTransform)_bar.transform, Ui.BottomLeft, new Vector2(12, 8), new Vector2(textWidth, 6));
             Ui.Size(_bg, width, height);

@@ -101,6 +101,7 @@ namespace Dravio.UI.Screens
             _groups.Clear();
             _res.Clear();
             _resourceOrder.Clear();
+            _strips.Clear();
             _buttons.Clear();
             _balances.Clear();
             Build();
@@ -133,7 +134,7 @@ namespace Dravio.UI.Screens
                     bool wasVisible = resource.Root.gameObject.activeInHierarchy;
                     resource.Root.gameObject.SetActive(true);
                     BindBalance(chip, resource.Amount, wasVisible);
-                    int index = _resourceOrder.Count;
+                    int index = _strips.Count + _resourceOrder.Count;
                     if (resource.Root.GetSiblingIndex() != index) resource.Root.SetSiblingIndex(index);
                     _resourceOrder.Add(chip.ResourceId);
                 }
@@ -261,6 +262,7 @@ namespace Dravio.UI.Screens
         }
 
         readonly Dictionary<string, BalanceMotion> _balances = new Dictionary<string, BalanceMotion>();
+        readonly List<RectTransform> _strips = new List<RectTransform>();
         readonly List<HarvestFlight> _flights = new List<HarvestFlight>();
         const int MaxFlights = 6;
         readonly Dictionary<string, (UiButton btn, Badge badge)> _buttons = new Dictionary<string, (UiButton, Badge)>();
@@ -315,12 +317,13 @@ namespace Dravio.UI.Screens
         {
             // Keep the common HUD compact: total amount and icon. Reservation
             // details belong to the wallet panel and command cost review.
-            var bg = Ui.Panel(_resRow, "Res_" + id, 18, slot: "frame.chip");
+            // Ô trong suốt chỉ để chạm: cả hàng nằm chung một khung (ResourceStrip), không mỗi loại một khung.
+            var bg = Ui.Image(_resRow, "Res_" + id, new Color(0, 0, 0, 0), 0, raycast: true);
             UxId.Tag(bg.gameObject, "island.hud.res." + id);
             var icon = ResourceIcon.Create(bg.rectTransform, id, 32);
-            Ui.Place(icon, Ui.MiddleLeft, new Vector2(10, 0), new Vector2(28, 28));
-            var amount = Ui.Text(bg.rectTransform, "Amount", "", Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight, true);
-            Ui.Stretch(amount.rectTransform, 42, 12, 4, 4);
+            Ui.Place(icon, Ui.MiddleLeft, new Vector2(8, 0), new Vector2(26, 26));
+            var amount = Ui.Text(bg.rectTransform, "Amount", "", Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
+            Ui.Stretch(amount.rectTransform, 38, 4, 4, 4);
             var btn = bg.gameObject.AddComponent<Button>();
             btn.targetGraphic = bg;
             btn.transition = Selectable.Transition.None;
@@ -335,16 +338,16 @@ namespace Dravio.UI.Screens
             if (_resourceOrder.Count == 0) return 0;
             float left = Tokens.HudMargin + (_avatar.gameObject.activeSelf ? _avatar.sizeDelta.x : 64) + Tokens.Space5;
             float available = Mathf.Max(84, rootWidth - left - Tokens.HudMargin - sideWidth - Tokens.TouchGap);
-            float width = 84;
+            float width = 76;
             foreach (var id in _resourceOrder)
-                width = Mathf.Max(width, _res[id].Amount.preferredWidth + 58);
+                width = Mathf.Max(width, _res[id].Amount.preferredWidth + 46);
             int count = _resourceOrder.Count;
-            float gap = Tokens.Space2;
+            const float gap = 0;
             int columns = Mathf.Clamp(Mathf.FloorToInt((available + gap) / (width + gap)), 1, count);
             width = Mathf.Min(width, (available - (columns - 1) * gap) / columns);
             float height = Tokens.TouchMin;
             foreach (var id in _resourceOrder)
-                height = Mathf.Max(height, Ui.TextHeight(_res[id].Amount, width - 54) + 8);
+                height = Mathf.Max(height, Ui.TextHeight(_res[id].Amount, width - 42) + 8);
             int rows = (count + columns - 1) / columns;
             float totalHeight = rows * height + (rows - 1) * gap;
             Ui.Place(_resRow, Ui.TopLeft, new Vector2(left, -Tokens.HudMargin), new Vector2(available, totalHeight));
@@ -353,6 +356,21 @@ namespace Dravio.UI.Screens
                 var chip = _res[_resourceOrder[i]];
                 Ui.Place(chip.Root, Ui.TopLeft, new Vector2((i % columns) * (width + gap),
                     -(i / columns) * (height + gap)), new Vector2(width, height));
+            }
+            // Một khung chung cho mỗi hàng, mảnh hơn vùng chạm 48 dp.
+            for (int r = 0; r < Mathf.Max(rows, _strips.Count); r++)
+            {
+                if (r == _strips.Count)
+                {
+                    var strip = Ui.Panel(_resRow, "ResourceStrip", 18, raycast: false, slot: "frame.chip");
+                    strip.pixelsPerUnitMultiplier = 1.5f;
+                    strip.rectTransform.SetAsFirstSibling();
+                    _strips.Add(strip.rectTransform);
+                }
+                _strips[r].gameObject.SetActive(r < rows);
+                if (r >= rows) continue;
+                int cells = Mathf.Min(columns, count - r * columns);
+                Ui.Place(_strips[r], Ui.TopLeft, new Vector2(-4, -r * height - 4), new Vector2(cells * width + 8, height - 8));
             }
             return totalHeight;
         }

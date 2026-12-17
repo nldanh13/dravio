@@ -626,7 +626,9 @@ namespace Dravio.Tests
             Assert.IsTrue(Exists("island.main.todo"));
             _root.Open("todo");
             yield return null;
-            Assert.IsTrue(Exists("island.main.build"), "todo retains existing HUD behavior");
+            Assert.IsFalse(Exists("island.main.build"), "the centred todo card must not leave half-covered actions");
+            _root.ClosePanel();
+            Assert.IsTrue(Exists("island.main.build"));
         }
 
         [UnityTest]

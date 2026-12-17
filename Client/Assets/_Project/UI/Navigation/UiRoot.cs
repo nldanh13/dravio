@@ -488,7 +488,7 @@ namespace Dravio.UI.Navigation
             _panel = (ViewBase)host.gameObject.AddComponent(type);
             _panel.Init(_ctx, link);
             if (_panel == null) return; // Invalid target can close itself during Refresh.
-            if (_hud != null) _hud.SetDetailFocus(link.ScreenId == "building" || link.ScreenId == "dragon_panel");
+            if (_hud != null) _hud.SetDetailFocus(link.ScreenId == "building" || link.ScreenId == "dragon_panel" || link.ScreenId == "todo");
             FadeIn(host.gameObject, Tokens.MotionPanel, 0.55f);
             if (_scene != null) _scene.Refresh(); // viền chọn công trình đang mở
             if (link.ScreenId == "building" && _world != null) _world.Focus(link.Arg("id"));
