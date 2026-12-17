@@ -101,18 +101,25 @@ language plpgsql security invoker set search_path=pg_catalog as $$
 declare s game.local_tutorial%rowtype; r jsonb; snap jsonb; b jsonb; def jsonb; lv jsonb; cost jsonb;
  admission jsonb; err text; id text; def_id text; lvl int; hq int; x int; y int; rot int; fp jsonb;
  w int; h int; cap int; sec int; active int; n int; price record; at_time timestamptz; due timestamptz;
- job uuid:=gen_random_uuid(); result jsonb; resource text; qty bigint;
+ job uuid:=gen_random_uuid(); result jsonb; resource text; qty bigint; starter boolean;
 begin
  perform game.require_session(p_uid,p_session,p_epoch);
  select * into strict s from game.local_tutorial where uid=p_uid;
  at_time:=date_trunc('milliseconds',clock_timestamp());
- if s.completed=11 and s.config_version=p_config and s.fixture_region_until>at_time
+ -- A pickup must admit against the last published revision. Production
+ -- accrued since that read belongs in the pickup's own checkpoint.
+ if p_endpoint<>'building.collect' and s.completed=11 and s.config_version=p_config and s.fixture_region_until>at_time
  and not exists(select 1 from game.request_registry where uid=p_uid and request_id=p_request) then
    if game.settle_builds(p_uid,at_time) then perform game.local_farm_journal(p_uid,p_config,at_time);end if;
  end if;
  id:=p_payload->>'building_id';
- if p_endpoint not in ('building.create','building.upgrade') and not
-   (p_endpoint='building.collect' and exists(select 1 from game.local_producers p where p.uid=p_uid and p.building_id=id)) then
+ if p_endpoint='building.collect' and s.completed=11 then
+   if jsonb_typeof(p_payload->'building_id') is distinct from 'string'
+      or p_payload<>jsonb_build_object('building_id',id) then
+     raise exception 'Invalid collection payload' using errcode='22023';
+   end if;
+ elsif p_endpoint not in ('building.create','building.upgrade') then
+   -- TUT_009 retains its fixed first harvest and tutorial grant.
    return game.run_tutorial_steps(p_uid,p_session,p_epoch,p_request,p_endpoint,p_hash,p_config,p_expected,p_payload);
  end if;
  admission:=game.admit_sync(p_uid,p_session,p_epoch,p_request,p_endpoint,p_hash,p_config,p_expected,s.config_version,
@@ -122,19 +129,44 @@ begin
  if admission->>'status'='receipt' then return admission->'receipt'; end if;
  if admission->>'status'<>'admitted' then return admission; end if;
  r:=game.farm_rules();
- snap:=game.early_tutorial_snapshot(p_uid,at_time);
- hq:=(snap->>'hq_level')::int;
  if p_endpoint='building.collect' then
-   select p.buffer,r->'build_defs'->p.def_id->>'produces' into strict qty,resource
+   -- Reject without advancing clocks, even when unrelated jobs are due.
+   if not exists(select 1 from game.local_producers p where p.uid=p_uid and p.building_id=id)
+      and not exists(select 1 from game.local_tutorial_farms f where f.uid=p_uid and f.building_id::text=id) then
+     select j.def_id into def_id from game.local_build_jobs j
+      where j.uid=p_uid and j.building_id=id and j.ready_at<=at_time;
+     if def_id is null and not exists(select 1 from jsonb_array_elements(s.starter_buildings) v where v->>'building_id'=id) then
+       err:='NOT_OWNED';
+     elsif r->'build_defs'->def_id->>'produces' is null then
+       err:='NOT_PRODUCER';
+     end if;
+     if err is not null then return game.finish_sync(p_uid,p_session,p_epoch,p_request,'rejected',null,err,'{}');end if;
+   end if;
+   -- An upgrade can finish between the read and this command. Always
+   -- prefer its transferred producer over the retained tutorial identity.
+   perform game.settle_builds(p_uid,at_time);
+   perform game.settle_local_farm_idle(p_uid,at_time);
+   select p.buffer,r->'build_defs'->p.def_id->>'produces' into qty,resource
    from game.local_producers p where p.uid=p_uid and p.building_id=id;
+   starter:=not found;
+   if starter then
+     select f.buffer_amount,'food' into strict qty,resource from game.local_tutorial_farms f
+      where f.uid=p_uid and f.building_id::text=id;
+   end if;
    result:='{"entries":[],"wallet_delta":[]}';
    if qty>0 then
-     update game.local_producers set buffer=0 where uid=p_uid and building_id=id;
+     if starter then
+       update game.local_tutorial_farms set buffer_amount=0 where uid=p_uid and building_id::text=id;
+     else
+       update game.local_producers set buffer=0 where uid=p_uid and building_id=id;
+     end if;
      perform game.wallet_post(p_uid,p_request,resource,qty,'building_collect',id);
      result:=jsonb_build_object('entries',jsonb_build_array(jsonb_build_object('building_id',id,'resource_id',resource,'collected',qty)),
       'wallet_delta',jsonb_build_array(jsonb_build_object('resource_id',resource,'amount',qty)));
    end if;
  else
+   snap:=game.early_tutorial_snapshot(p_uid,at_time);
+   hq:=(snap->>'hq_level')::int;
    if p_endpoint='building.create' then
      def_id:=p_payload->>'def_id'; def:=r->'build_defs'->def_id;
      id:=gen_random_uuid()::text; lvl:=1;
@@ -189,8 +221,8 @@ begin
    insert into game.local_build_jobs values(p_uid,job,id,def_id,x,y,rot,lvl,due,cost);
    result:=jsonb_build_object('building_id',id,'job',jsonb_build_object('job_id',job,'ready_at',game.wire_time(due),'config_version',p_config));
    if p_endpoint='building.upgrade' then result:=result||jsonb_build_object('target_level',lvl,'target_step',1);end if;
+   perform game.settle_local_farm_idle(p_uid,at_time);
  end if;
- perform game.settle_local_farm_idle(p_uid,at_time);
  perform game.local_farm_journal(p_uid,p_config,at_time);
  return game.finish_sync(p_uid,p_session,p_epoch,p_request,'committed',result,null,null);
 end;

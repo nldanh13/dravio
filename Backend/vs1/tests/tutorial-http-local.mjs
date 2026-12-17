@@ -148,9 +148,35 @@ try{
  await refresh();assert.equal(state.jobs.length,0);
  const made=state.buildings.find(b=>b.building_id===placement[winner].result.building_id);
  assert.equal(made.level,1);assert.ok(made.buffer_amount>0);
- const produced=await wire('building.collect',envelope({building_id:made.building_id}));
- assert.ok(produced.result.entries[0].collected>=made.buffer_amount);
  const verified=await verifyLocalAccessToken(db.auth,token);
+ // Simulate production during travel, after the last client read. A single
+ // pickup must not invalidate its own expected_revision by publishing first.
+ async function pickupOnArrival(id){
+   const source=state.buildings.find(b=>b.building_id===id);
+   const balance=state.wallet.find(w=>w.resource_id===source.buffer_resource).amount;
+   const request=envelope({building_id:id});
+   await db.sql("update game.local_producers set origin_at=origin_at-interval '3 minutes' where uid="+uid+
+    ";update game.local_tutorial_farms set created_at=created_at-interval '1 minute' where uid="+uid);
+   const before=await assetState();
+   await crashBeforeCommit('building.collect',request);
+   assert.equal(await assetState(),before,'failed arrival restores all buffers, clocks and wallet');
+   const [receipt,duplicate]=await Promise.all([wire('building.collect',request),wire('building.collect',request)]);
+   assert.deepEqual(duplicate,receipt,'concurrent arrival cannot pay twice');
+   assert.equal(receipt.status,'committed');
+   assert.equal(receipt.revision,state.revision+1);
+   assert.equal(receipt.ledger_ids.length,1);
+   const amount=receipt.result.entries[0].collected;
+   assert.ok(amount>source.buffer_amount);
+   assert.deepEqual(receipt.result,{entries:[{building_id:id,resource_id:source.buffer_resource,collected:amount}],
+    wallet_delta:[{resource_id:source.buffer_resource,amount}]});
+   assert.deepEqual(await wire('building.collect',request),receipt);
+   await refresh();
+   assert.equal(state.wallet.find(w=>w.resource_id===source.buffer_resource).amount,balance+amount);
+   return receipt;
+ }
+ const produced=await pickupOnArrival(made.building_id);
+ await pickupOnArrival(farm.result.building_id);
+ assert.ok(state.buildings.find(b=>b.building_id===made.building_id).buffer_amount>0);
  async function crashBeforeCommit(endpoint,request){
    const plan=localCommandSql(verified,endpoint,Buffer.from(JSON.stringify(request)));
    const probe="begin;do $probe$ begin if ("+plan.statement+")->>'status' is distinct from 'committed' then raise exception 'Expected a grant before crash';end if;end $probe$;select pg_terminate_backend(pg_backend_pid());commit";
@@ -176,11 +202,11 @@ try{
  const missingRevision={...first};delete missingRevision.expected_revision;
  await wire(bulkEndpoint,missingRevision,{status:400});
  await wire(bulkEndpoint,{...first,payload:{amount:100}},{status:400});
- const assetState=()=>db.sql("select jsonb_build_object('revision',(select revision from game.accounts where uid="+uid+"),"+
+ function assetState(){return db.sql("select jsonb_build_object('revision',(select revision from game.accounts where uid="+uid+"),"+
   "'wallet',(select jsonb_object_agg(resource,amount) from game.balances where uid="+uid+"),"+
   "'producers',(select jsonb_agg(to_jsonb(p) order by p.building_id) from game.local_producers p where uid="+uid+"),"+
   "'farm',(select to_jsonb(f) from game.local_tutorial_farms f where uid="+uid+"),"+
-  "'ledger',(select count(*) from game.ledger_entries where uid="+uid+"))");
+  "'ledger',(select count(*) from game.ledger_entries where uid="+uid+"))");}
  const untouched=await assetState();
  await crashBeforeCommit(bulkEndpoint,first);
  assert.equal(await assetState(),untouched);

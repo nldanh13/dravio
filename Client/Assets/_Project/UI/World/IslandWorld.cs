@@ -33,7 +33,7 @@ namespace Dravio.UI.World
             if (!visible)
             {
 #if UNITY_EDITOR
-                StopWorkPreview();
+                StopTrip();
 #endif
                 // Never replay celebrations from before a full-screen visit.
                 foreach (Transform child in _buildingRoot)
@@ -357,7 +357,7 @@ namespace Dravio.UI.World
         // never a feed, work assignment, or source of harvest rewards.
         public void ReactToHarvest(string buildingId, IReadOnlyList<SceneDragonVM> actors)
         {
-            if (!_authoritative || !SceneVisible || DisplaySettings.ReducedMotion || WorkPreviewActive ||
+            if (!_authoritative || !SceneVisible || DisplaySettings.ReducedMotion || TripActive ||
                 Dravio.UI.Kit.NightBorder.Level > .6f || Camera == null || Camera.Cam == null ||
                 actors == null || string.IsNullOrEmpty(buildingId)) return;
             if (!_buildings.TryGetValue(buildingId, out var building) || building == null || !building.isActiveAndEnabled) return;
@@ -383,6 +383,9 @@ namespace Dravio.UI.World
             if (!_authoritative || !SceneVisible || model?.DragonId == null) return IslandDragonMood.None;
             if (!_dragons.TryGetValue(model.DragonId, out var actor)) return IslandDragonMood.None;
             if (actor == null || !actor.isActiveAndEnabled || actor.Working) return IslandDragonMood.None;
+#if UNITY_EDITOR
+            if (actor.IsCourier) return IslandDragonMood.None;
+#endif
             top = actor.Top;
             return IslandDragonMoods.Resolve(model, Dravio.UI.Kit.NightBorder.Level > 0.6f,
                 actor.Eating, actor.Happy, actor.Playing, DisplaySettings.ReducedMotion);
@@ -424,6 +427,20 @@ namespace Dravio.UI.World
         public void FocusDragon(string dragonId)
         {
             if (!_dragons.TryGetValue(dragonId, out var wd)) return;
+#if UNITY_EDITOR
+            // Tapping the delivery card after panning explicitly resumes follow.
+            if (CourierActive && wd == _visitor)
+            {
+                if (_visitCameraGesture != Camera.ManualViewChange)
+                {
+                    _visitReturnFocus = Camera.Focus;
+                    _visitReturnDistance = Camera.Distance;
+                    _visitCameraGesture = Camera.ManualViewChange;
+                }
+                FrameVisit();
+                return;
+            }
+#endif
             float d = Mathf.Min(Camera.Distance, IslandCamera.MidDistance);
             var forward = Quaternion.Euler(0, IslandCamera.Yaw, 0) * Vector3.forward;
             if (_authoritative)
@@ -1073,7 +1090,9 @@ namespace Dravio.UI.World
             var home = new Vector3(vm.X, 0, vm.Z);
             bool moved = !_placed || (home - Home).sqrMagnitude > 0.01f || vm.Working != _working;
 #if UNITY_EDITOR
-            if (moved || _style != vm.IdleStyle)
+            // Changes in stock or mood on a fresh read do not revoke a route.
+            // A new home or a different authoritative activity always does.
+            if (moved || (!IsCourier && _style != vm.IdleStyle))
             {
                 EndVisit();
                 EndHarvestGesture();
@@ -1157,6 +1176,9 @@ namespace Dravio.UI.World
         /// <summary>Được thủ lĩnh vuốt ve: quay về phía thủ lĩnh và vui (nhún hai lần, model thật phát happy).</summary>
         public void Petted(Vector3 leaderPos, float seconds)
         {
+#if UNITY_EDITOR
+            if (IsCourier) return;
+#endif
             if (_working || Dravio.UI.Kit.NightBorder.Level > 0.6f || seconds <= 0) return;
             if (_poseable && (DisplaySettings.ReducedMotion || Eating || _style == DragonIdleStyle.Rest)) return;
             _moving = false;

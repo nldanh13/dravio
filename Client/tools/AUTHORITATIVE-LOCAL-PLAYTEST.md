@@ -74,10 +74,12 @@ Với tài khoản mới, hoàn tất 11 bước tutorial bằng nút hướng d
 
 **Kiểm tra rồng hỗ trợ sản xuất trong Editor**
 
-1. Sau hướng dẫn, mở **Rồng → Rồng Mộc → Thử hỗ trợ sản xuất**. Chạm **Chọn** trên Nông trại hoặc bấm tên công trình trong danh sách. Với rồng thiếu niên, kiểm tra 3/5 sao và mức mẫu +22,5%. Nông trại cấp 1 vẫn hiện 180 thức ăn/giờ. Thử cả tiếng Anh, cỡ chữ 200% và hai trạng thái của cảnh quan.
+1. Sau hướng dẫn, mở **Rồng → Rồng Mộc → Giao việc cho rồng**. Chạm **Chọn** trên Nông trại hoặc bấm tên công trình trong danh sách. Với rồng thiếu niên, kiểm tra 3/5 sao và mức mẫu +22,5%. Nông trại cấp 1 vẫn hiện 180 thức ăn/giờ. Thử cả tiếng Anh, cỡ chữ 200% và hai trạng thái của cảnh quan.
 2. Khi rồng rảnh, độ no từ 25%, năng lượng từ 20% và kho chưa đầy, bấm **Xem rồng làm thử**. Quan sát đường đi, động tác tại đích và đường về. Kiểm tra **Dừng xem thử**, Back, đổi bảng, kéo camera và tự thu phóng trong lúc xem. Bật giảm chuyển động để xem tư thế đứng tại đích trong ba giây. Khi máy chủ gửi trạng thái mới, chuyến đi phải dừng.
 3. Chọn một Nông trại hoặc Xưởng gỗ trên đảo rồi mở cùng nút và chọn rồng. Với kho đầy, công trình đang nâng cấp, rồng đói hoặc thiếu năng lượng, kiểm tra thông báo phù hợp. **Chăm sóc rồng** chỉ mở hồ sơ. Xem thử không gửi lệnh, phát thưởng, ghi phân công hoặc thay đổi chỉ số.
 4. Khi có tài nguyên, bấm riêng **Thu hoạch** hai lần liên tiếp. Đối chiếu một lệnh `building.collect` đúng công trình và kết quả thực tế từ máy chủ. Nếu có hai công trình cùng loại, kiểm tra vị trí và ID từng công trình. Bấm lại nút cũ sau khi đổi phiên hoặc đồng bộ không được gửi lệnh mới.
+5. Chọn Rồng Mộc rồi chạm **Nhờ rồng thu** trên Nông trại có sẵn thức ăn. Bấm **Cổ vũ tăng tốc** rồi **Gọi về** trước khi thu. Kiểm tra đường đi, giỏ và nút biến mất, ví giữ nguyên.
+6. Gửi lại qua **Công việc → Nhờ rồng thu hoạch**. Để rồng đến nơi, kiểm tra một lệnh thu hoạch và giỏ chỉ có thức ăn sau khi máy chủ xác nhận. Cổ vũ lúc về rồi chọn **Chăm sóc rồng**. Đối chiếu số dư, không tự cho ăn. Khi kho trống, về đảo và chờ lần đồng bộ sản lượng tiếp theo. Lặp lại với giảm chuyển động và kiểm tra ví chỉ tăng một lần.
 
 **Kiểm tra chuyển động trên đảo**
 

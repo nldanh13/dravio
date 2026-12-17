@@ -52,6 +52,8 @@ namespace Dravio.Tests
             if (withScenery) Assert.IsNotNull(garden);
             var route = LocalDragonVisit.Plan(s, dragons, Dragon, "farm", garden);
             Assert.IsNotNull(route);
+            var pickup = LocalDragonVisit.PlanCourier(s, dragons, Dragon, "farm", garden);
+            Assert.IsNotNull(pickup);
             Assert.AreEqual(home, route.Sample(0, out _));
             Assert.AreEqual(route.Destination, route.Sample(route.WalkSeconds, out _));
             Assert.AreEqual(new V3(39.5f, 0, 33.5f), route.LookAt);
@@ -60,6 +62,7 @@ namespace Dravio.Tests
             for (int i = 0; i <= 300; i++)
             {
                 var p = route.Sample(i * route.WalkSeconds / 300, out var direction);
+                Assert.AreEqual(p, pickup.Sample(i * pickup.WalkSeconds / 300, out _));
                 Assert.Greater(direction.Length, .1f);
                 Assert.LessOrEqual((p - prior).Length, 2.81f * route.WalkSeconds / 300);
                 prior = p;
@@ -105,6 +108,12 @@ namespace Dravio.Tests
             Assert.IsNotNull(route);
             Assert.AreEqual(new V3(27.5f, 0, 39.5f), route.LookAt);
             Assert.AreEqual(0, s.Buildings[2].BufferAmount);
+            Assert.IsNull(LocalDragonVisit.PlanCourier(s, dragons, Dragon, "farm", garden));
+            s.Buildings[2].BufferAmount = 1440;
+            var delivery = LocalDragonVisit.PlanCourier(s, dragons, Dragon, "farm", garden);
+            Assert.IsNotNull(delivery);
+            Assert.AreEqual(route.Destination, delivery.Destination);
+            Assert.IsNull(LocalDragonVisit.Plan(s, dragons, Dragon, "farm", garden));
         }
 
         [TestCase("BLD_005", "wood", -16, -16)]
@@ -177,6 +186,7 @@ namespace Dravio.Tests
                 Id = "wall" + i, DefinitionId = "BLD_002", Level = 1, X = 4, Y = 2 * i - 16
             })).ToArray();
             Assert.IsNull(LocalDragonVisit.Plan(s, models, Dragon, "farm"));
+            Assert.IsNull(LocalDragonVisit.PlanCourier(s, models, Dragon, "farm"));
         }
     }
 }

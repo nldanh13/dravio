@@ -104,8 +104,17 @@ namespace Dravio.App
             _system?.Update(VisibleSurface, _island?.Prepared == true);
         }
 
-        void OnApplicationPause(bool paused) => _experience?.Pause(paused);
-        void OnApplicationFocus(bool focused) { if (!focused) _experience?.LostFocus(); }
+        void OnApplicationPause(bool paused)
+        {
+            if (paused) _island?.InterruptCourier();
+            _experience?.Pause(paused);
+        }
+        void OnApplicationFocus(bool focused)
+        {
+            if (focused) return;
+            _island?.InterruptCourier();
+            _experience?.LostFocus();
+        }
         void OnApplicationQuit() => _experience?.Quit();
         void OnDestroy() { _system?.Dispose(); _island?.Dispose(); }
 

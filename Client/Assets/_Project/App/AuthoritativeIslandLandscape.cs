@@ -20,7 +20,8 @@ namespace Dravio.App
         void SetLandscapeVisible(bool enabled)
         {
             bool show = enabled && _garden != null && OwnsSurface && _world != null && _world.SceneVisible &&
-                _ctx.GameState.CanWrite && CanShow(_shown) && _shown.ServerReady &&
+                (_ctx.GameState.CanWrite || (_courier?.AwaitingReceipt == true && _ctx.Bus.LocalBusy)) &&
+                CanShow(_shown) && _shown.ServerReady &&
                 _panelView != PanelView.Build && _panelView != PanelView.Rest &&
                 _planningGrid == null && !_world.GhostTop.HasValue;
             if (show)
