@@ -43,10 +43,11 @@ const legacyFeedFunctions={...careFunctions,
  run_local_manual_feed:source('014_manual_care').includes('\r\n')
   ?'83e61706fd30a97f6716ab38f79c3a0f6c2da2978d6ae1770778316126fd1e63'
   :'04c2b682ca54c0d2a85c33a698714fd37c24c4c535a504374aa41bfdc3d79237'};
+const questHash=declarations(source('014_quest_progress')).p1_quests;
 export function expectedInspection(){
  return {legacy:{rules:founderRules(),functions:{...legacyFunctions}},
   current:{rules:catchupRules(),functions:{...founderFunctions}},
-  care:{rules:catchupRules(),care_rules:manualCareRules(),functions:{...careFunctions}}};
+  care:{earned:careAll.p1_quests,progress:questHash,rules:catchupRules(),care_rules:manualCareRules(),functions:{...careFunctions}}};
 }
 const names=functionNames.map(quote).join(',');
 const tableNames=tables.map(quote).join(',');
@@ -61,6 +62,9 @@ select jsonb_build_object('database',current_database(),'user',current_user,
   where n.nspname='game' and c.relkind='r' and c.relname in (${tableNames})),'{}'::jsonb),
  'functions',coalesce((select jsonb_agg(jsonb_build_object('name',p.proname,'hash',encode(sha256(convert_to(p.prosrc,'UTF8')),'hex'),'invoker',not p.prosecdef))
   from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='game' and p.proname in (${names})),'[]'::jsonb),
+ 'quest_projection',(select case when count(*)=1 and bool_and(not p.prosecdef and p.provolatile='s'
+   and p.oid=to_regprocedure('game.p1_quests(uuid,timestamptz)')) then min(encode(sha256(convert_to(p.prosrc,'UTF8')),'hex')) end
+   from pg_proc p where p.pronamespace=to_regnamespace('game') and p.proname='p1_quests'),
  'care_tables',coalesce((select jsonb_object_agg(c.relname,c.relrowsecurity) from pg_class c join pg_namespace n on n.oid=c.relnamespace
   where n.nspname='game' and c.relkind='r' and c.relname in (${careTableNames})),'{}'::jsonb),
  'care_triggers',coalesce((select jsonb_object_agg(t.tgname,jsonb_build_object('enabled',t.tgenabled,'deferrable',t.tgdeferrable,'deferred',t.tginitdeferred,'function',p.proname,
@@ -125,6 +129,7 @@ export function inspectFixture(meta,state,care){
  if(currentCare){
   out.schema='current_014';out.migration='already_applied';out.manual_care_migration='already_applied';out.manual_feeds=care.feeds;
   out.build_settlement=orderedBuilds?'ordered':'legacy';
+  out.quest_progress=meta.quest_projection===questHash?'visible':meta.quest_projection===careAll.p1_quests?'earned_only':'unknown';
  }
  else if(current){out.schema='current_013';out.migration='already_applied';out.manual_care_migration='available';}
  else if(legacy){out.schema='legacy_012';out.migration=state.legacy_history_exceeded===0?'available':'history_unsupported';}
@@ -181,6 +186,18 @@ export function guardedBuildSettlement(){
  const definition=definitions[0].replace(/^create function /,'create or replace function ');
  const signature='game.run_local_manual_feed(uuid,uuid,bigint,uuid,text,text,bigint,bigint,jsonb)';
  const expected={...legacyFeedFunctions,settle_builds:careAll.settle_builds,settle_producer:careAll.settle_producer};
+ return guardedReplacement(expected,signature,definition,careFunctions.run_local_manual_feed);
+}
+
+// Updating this read function is independent of the optional feed settlement fix.
+export function guardedQuestProgress(settlement){
+ if(!['ordered','legacy'].includes(settlement))throw Error('Unknown feed history');
+ const expected={...(settlement==='ordered'?careFunctions:legacyFeedFunctions),p1_quests:careAll.p1_quests,
+  local_farm_journal:careAll.local_farm_journal,farm_rules:careAll.farm_rules};
+ return guardedReplacement(expected,'game.p1_quests(uuid,timestamptz)',source('014_quest_progress'),questHash);
+}
+
+function guardedReplacement(expected,signature,definition,resultHash){
  const functions=Object.keys(expected).map(quote).join(',');
  return `begin;
 set local lock_timeout='3s';
@@ -204,8 +221,8 @@ ${definition}
 do $$ begin
  if (select encode(sha256(convert_to(prosrc,'UTF8')),'hex') from pg_proc
      where oid=to_regprocedure(${quote(signature)}) and not prosecdef)
-     is distinct from ${quote(careFunctions.run_local_manual_feed)} then
-  raise exception 'Build settlement verification failed';
+     is distinct from ${quote(resultHash)} then
+  raise exception 'Local function verification failed';
  end if;
 end $$;
 commit;
