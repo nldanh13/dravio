@@ -179,7 +179,7 @@ namespace Dravio.UI.Screens
                 if (p.ChestState == QuestRowState.Claimed) chest.SetLabel(Loc.Get("ui.quest.claimed"));
                 Ui.FitWidth(chest, 128);
                 var a = p.Chest;
-                chest.Clicked += () => ActionBinder.Run(Ctx, a);
+                chest.Clicked += () => ActionBinder.Run(Ctx, a, source: chest);
             }
         }
 
@@ -242,7 +242,7 @@ namespace Dravio.UI.Screens
                 Ui.Size(claim, beside ? 120 : (float?)null, Tokens.TouchPrimary);
                 BottomCard.Slim(claim, 6);
                 var action = r.Claim;
-                claim.Clicked += () => ActionBinder.Run(Ctx, action);
+                claim.Clicked += () => ActionBinder.Run(Ctx, action, source: claim);
             }
             else if (r.Go != null)
             {
@@ -318,12 +318,15 @@ namespace Dravio.UI.Screens
             foreach (var r in _vm.Rows) if (r.Claim != null && r.Claim.Enabled) rows.Add(r.Claim);
             if (_vm.Points?.Chest != null && _vm.Points.ChestState == QuestRowState.Claimable) rows.Add(_vm.Points.Chest);
             int ok = 0, failed = 0;
+            var gained = new List<QuestReward>();
+            var from = RewardPopup.CenterOf(_claimAll);
             // Mỗi lúc chỉ một thao tác chưa có kết quả: gửi nối tiếp, dòng sau đi khi dòng trước có biên nhận.
             void Next(int i)
             {
                 if (i >= rows.Count)
                 {
                     if (ok + failed == 0) return;
+                    RewardPopup.Show(Ctx, gained, from);
                     if (failed == 0) Ctx.Root.Toast(Loc.Format("ui.toast.quest_claimed_n", ("n", ok.ToString())), ToastKind.Success);
                     else Ctx.Root.Toast(Loc.Format("ui.toast.quest_claimed_some", ("n", ok.ToString()), ("m", failed.ToString())), ToastKind.Info);
                     return;
@@ -331,7 +334,11 @@ namespace Dravio.UI.Screens
                 var a = rows[i];
                 bool sent = Ctx.Bus.Send(a.Endpoint, a.TargetId, a.PendingKey, r =>
                 {
-                    if (r.Accepted) ok++;
+                    if (r.Accepted)
+                    {
+                        ok++;
+                        if (r.QuestRewards != null) gained.AddRange(r.QuestRewards);
+                    }
                     else failed++;
                     Next(i + 1);
                 }, a.Payload);

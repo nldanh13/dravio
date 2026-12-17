@@ -26,7 +26,7 @@ Thanh trên: ← · "Hộp thư" · **Nhận tất cả** (48) · ⋯ (Xóa thư
 | Việc | Kết quả |
 |---|---|
 | Mở thư | Đánh dấu đã đọc (cục bộ, đồng bộ nhẹ) |
-| Nhận | `UI_mail_claim` → C-18 (không hộp xác nhận, xem chốt dưới) |
+| Nhận | `UI_mail_claim` → thưởng bay vào túi, có trứng mới mở C-18 (S62; không hộp xác nhận, xem chốt dưới) |
 | Nhận tất cả | `UI_mail_claim_all`: chỉ thư **không cần chọn** và không chờ chỗ; thư có lựa chọn phải mở riêng; tóm tắt "Đã nhận {n} thư · {m} thư cần mở" |
 | Nhận thư chờ chỗ | Nút khóa với lý do ("Kho trứng đầy 8/8") + **Tới Tổ rồng** |
 | Xóa thư đã nhận | Hộp xác nhận một bước; không xóa thư chưa nhận |

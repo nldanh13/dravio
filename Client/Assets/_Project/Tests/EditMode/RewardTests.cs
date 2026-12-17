@@ -32,11 +32,25 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Only_eggs_stop_the_player_and_same_rewards_merge()
+        {
+            var s = FakeIsland.Create(Now);
+            var gold = Res("gold", 100);
+            var plain = RewardPresenter.Popup(s, new[] { gold, Item("ITM_002", 1), Res("gold", 50) }, Lang.Vi, R.Quests);
+            Assert.IsFalse(plain.NeedsPopup);
+            Assert.AreEqual(2, plain.Cells.Count);
+            Assert.AreEqual("150", plain.Cells[0].Reward.AmountText);
+            Assert.AreEqual(100, gold.Qty, "không sửa biên nhận");
+            var egg = new QuestReward { Type = QuestReward.Kind.Egg, Id = "DRG_022", Qty = 1 };
+            Assert.IsTrue(RewardPresenter.Popup(s, new[] { gold, egg }, Lang.Vi, R.Quests).NeedsPopup);
+        }
+
+        [Test]
         public void Popup_scrolls_past_8_cells()
         {
             var s = FakeIsland.Create(Now);
             var list = new QuestReward[9];
-            for (int i = 0; i < 9; i++) list[i] = Res("gold", i + 1);
+            for (int i = 0; i < 9; i++) list[i] = Res("r" + i, i + 1);
             Assert.IsTrue(RewardPresenter.Popup(s, list, Lang.En, R.Quests).Scroll);
             Assert.IsFalse(RewardPresenter.Popup(s, new QuestReward[8] { list[0], list[1], list[2], list[3], list[4], list[5], list[6], list[7] }, Lang.En, R.Quests).Scroll);
         }

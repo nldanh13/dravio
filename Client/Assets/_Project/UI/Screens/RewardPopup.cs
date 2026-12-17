@@ -18,6 +18,22 @@ namespace Dravio.UI.Screens
     {
         const float Cell = 96;
 
+        /// <summary>Báo thưởng đã nhận: có trứng thì mở hộp, còn lại bay vào túi từ nút <paramref name="source"/>.</summary>
+        public static void Show(GameContext ctx, System.Collections.Generic.IReadOnlyList<Dravio.Domain.State.QuestReward> rewards, Vector3? source)
+        {
+            if (rewards == null || rewards.Count == 0) return;
+            var vm = RewardPresenter.Popup(ctx.State, rewards, Loc.Current, ctx.Rules.Quests);
+            if (vm.NeedsPopup) ctx.Root.ShowDialog(Spec(vm));
+            else RewardFly.Play(ctx.Root.LayerRoot(UiRoot.Layer.Dialog), vm, source);
+        }
+
+        /// <summary>Tâm nút theo tọa độ thế giới; lấy trước khi gửi vì dòng có thể dựng lại khi có biên nhận.</summary>
+        public static Vector3 CenterOf(Component c)
+        {
+            var rt = (RectTransform)c.transform;
+            return rt.TransformPoint(rt.rect.center);
+        }
+
         public static DialogSpec Spec(RewardPopupVM vm) => new DialogSpec
         {
             Id = "reward_popup",

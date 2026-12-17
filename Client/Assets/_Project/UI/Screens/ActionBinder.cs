@@ -18,7 +18,7 @@ namespace Dravio.UI.Screens
             UxId.Tag(b.gameObject, a.UxId);
         }
 
-        public static void Run(GameContext ctx, ActionVM a, System.Action<int> onAccepted = null)
+        public static void Run(GameContext ctx, ActionVM a, System.Action<int> onAccepted = null, UnityEngine.Component source = null)
         {
             if (a == null) return;
             if (a.Target != null)
@@ -27,6 +27,7 @@ namespace Dravio.UI.Screens
                 return;
             }
             if (a.Endpoint == null) return;
+            UnityEngine.Vector3? from = source != null ? RewardPopup.CenterOf(source) : (UnityEngine.Vector3?)null;
             ctx.Bus.Send(a.Endpoint, a.TargetId, a.PendingKey ?? a.Endpoint, r =>
             {
                 if (!r.Accepted) return;
@@ -40,7 +41,7 @@ namespace Dravio.UI.Screens
                 // Feed feedback only for dragons the receipt actually fed.
                 if (r.SatietyAfter.Count > 0) ctx.Root.PlayFed(r.SatietyAfter.Keys);
                 if (r.QuestRewards != null && r.QuestRewards.Length > 0)
-                    ctx.Root.ShowDialog(RewardPopup.Spec(RewardPresenter.Popup(ctx.State, r.QuestRewards, Loc.Current, ctx.Rules.Quests)));
+                    RewardPopup.Show(ctx, r.QuestRewards, from);
                 if (r.SkillLearned != null)
                     ctx.Root.Toast(Loc.Format("ui.toast.skill_learned", ("skill", ctx.Rules.Skills.Get(r.SkillLearned)?.Name.Get(Loc.Current) ?? r.SkillLearned)),
                         ToastKind.Success);

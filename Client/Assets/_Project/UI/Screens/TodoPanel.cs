@@ -73,7 +73,7 @@ namespace Dravio.UI.Screens
             Ui.FitWidth(b, primary ? 160 : 96);
             BottomCard.Slim(b, primary ? 8 : 3);
             var action = r.Action;
-            b.Clicked += () => ActionBinder.Run(Ctx, action);
+            b.Clicked += () => ActionBinder.Run(Ctx, action, source: b);
         }
     }
 }

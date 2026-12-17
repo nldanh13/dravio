@@ -218,7 +218,7 @@ namespace Dravio.UI.Screens
                 Ui.Size(claim, beside ? 120 : (float?)null, Tokens.TouchPrimary);
                 BottomCard.Slim(claim, 6);
                 var action = r.Claim;
-                claim.Clicked += () => Claim(action, id);
+                claim.Clicked += () => Claim(action, id, claim);
             }
             else if (r.Go != null)
             {
@@ -238,7 +238,7 @@ namespace Dravio.UI.Screens
         }
 
         /// <summary>Nhận → NPC đọc thoại kết thúc; nhiệm vụ cuối chương: "Hết chương n" rồi sang chương kế (S27 §5).</summary>
-        void Claim(ActionVM a, string questId)
+        void Claim(ActionVM a, string questId, UiButton source)
         {
             string chapter = _chapter;
             ActionBinder.Run(Ctx, a, _ =>
@@ -257,7 +257,7 @@ namespace Dravio.UI.Screens
                     }
                 }
                 Refresh();
-            });
+            }, source);
         }
 
         void ShowBubble()

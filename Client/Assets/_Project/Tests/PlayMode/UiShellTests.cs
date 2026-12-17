@@ -1385,10 +1385,11 @@ namespace Dravio.Tests
             UxId.Find(_root.transform, "quest.row.claim").GetComponent<UiButton>().SimulateClick();
             yield return new WaitForSecondsRealtime(0.2f);
             Assert.AreEqual(gold + 100, _ctx.State.Balance("gold"), "QST_003: +100 vàng qua biên nhận");
-            Assert.AreEqual("reward_popup", _root.CurrentDialog.Id, "S62: nhận thưởng mở hộp phần thưởng");
-            Assert.IsTrue(Exists("reward.grid[1]"));
-            UxId.Find(_root.transform, "reward_popup.primary").GetComponent<UiButton>().SimulateClick();
-            Assert.IsNull(_root.CurrentDialog);
+            Assert.IsNull(_root.CurrentDialog, "S62: thưởng thường không bắt xác nhận");
+            Assert.IsTrue(Exists("reward.fly.chip"), "thưởng bay vào túi");
+            Assert.IsFalse(UxId.Find(_root.transform, "reward.fly").GetComponent<CanvasGroup>().blocksRaycasts);
+            yield return new WaitForSecondsRealtime(2.5f);
+            Assert.IsFalse(Exists("reward.fly"), "bay xong thì tự dọn");
 
             UxId.Find(_root.transform, "quest.tab.daily").GetComponent<UiButton>().SimulateClick();
             yield return null;

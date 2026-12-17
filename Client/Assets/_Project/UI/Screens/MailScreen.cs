@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.Text;
 using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
+using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
 using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
@@ -228,11 +230,12 @@ namespace Dravio.UI.Screens
                 claim.Clicked += () =>
                 {
                     var m = Ctx.State.MailById(mailId);
-                    var popup = m != null && m.HasRewards ? RewardPresenter.Popup(Ctx.State, m.Rewards, Loc.Current, Ctx.Rules.Quests) : null;
+                    var rewards = m != null && m.HasRewards ? m.Rewards : null;
+                    var from = RewardPopup.CenterOf(claim);
                     Ctx.Bus.Send(a.Endpoint, a.TargetId, a.PendingKey, r =>
                     {
-                        // S62: nhận một thư có quà → reward_popup; "Nhận tất cả" vẫn gộp một toast.
-                        if (r.Accepted && popup != null) Ctx.Root.ShowDialog(RewardPopup.Spec(popup));
+                        // S62: quà thường bay vào túi, có trứng mới mở hộp.
+                        if (r.Accepted && rewards != null) RewardPopup.Show(Ctx, rewards, from);
                     });
                 };
             }
@@ -274,9 +277,17 @@ namespace Dravio.UI.Screens
             foreach (var m in Ctx.State.Mail)
                 if (m.Kind == "reward" && m.HasRewards && m.ClaimedAt == null && !MailPresenter.SafeToClaim(m, Ctx.Now)
                     && !MailPresenter.Expired(m, Ctx.Now)) needOpen++;
+            var from = RewardPopup.CenterOf(_claimAll);
             Ctx.Bus.Send(a.Endpoint, null, a.PendingKey, r =>
             {
                 if (!r.Accepted) return;
+                var gained = new List<QuestReward>();
+                foreach (var id in r.MailClaimed)
+                {
+                    var m = Ctx.State.MailById(id);
+                    if (m != null && m.HasRewards) gained.AddRange(m.Rewards);
+                }
+                RewardPopup.Show(Ctx, gained, from);
                 Ctx.Root.Toast(Loc.Format("ui.mail.claim_all_done", ("n", r.MailClaimed.Count.ToString()), ("m", (needOpen + r.MailSkipped).ToString())),
                     ToastKind.Success);
             }, a.Payload);
