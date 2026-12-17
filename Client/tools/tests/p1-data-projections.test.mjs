@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {auditBuildingCatalog, clientPath, placementPath} from '../check-building-catalog.mjs';
 import {fixtureRules} from '../../../Backend/vs1/lib/p1-fixture.mjs';
+import {loadCatalog} from '../../../GameData/resolve-implementation.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const generatorPath = 'Client/tools/generate-p1-action-routes.mjs';
@@ -159,4 +160,42 @@ test('quest preview check catches changed targets, grants and unreviewed tasks',
   assert.throws(() => checkQuestCatalog(questSource.replace('"DLY_04", "collect_food", 200', '"DLY_04", "collect_food", 20')), /DLY_04/);
   assert.throws(() => checkQuestCatalog(questSource.replace('E("DRG_021")', 'E("DRG_022")')), /QST_001 reward/);
   assert.throws(() => checkQuestCatalog(questSource.replace('AddWeekly("WEEKLY_MATERIALS"', 'AddWeekly("WKL_06"')));
+});
+
+// D05.14–17 / D11.19–24 give ten percentage points per production star.
+// Match every literal case and the fail-closed fallback, including on Windows.
+function checkProductionAptitude(source) {
+  const species = loadCatalog('dragons').data.filter(row => row.feature === 'P1');
+  const ages = loadCatalog('biology_rules').data.age_activity;
+  const table = (method, rows) => {
+    const block = source.match(new RegExp('static int ' + method + '\\(string \\w+\\) => \\w+ switch\\s*\\{([^}]*)\\};'));
+    assert.ok(block, method);
+    const cases = block[1].trim().split(/\r?\n/).map(line => line.trim());
+    assert.deepEqual(cases, [...rows.map(([key, value]) => `"${key}" => ${value},`), '_ => 0,'], method);
+  };
+  table('ProductionStars', species.map(row => [row.id, row.work_stars.production]));
+  table('BonusPerStar', Object.entries(ages).map(([age, values]) => [age, 100 * values.production]));
+}
+
+const aptitudeSource = readFileSync(join(root, 'Client/Assets/_Project/Domain/State/LocalProductionAptitude.cs'), 'utf8');
+test('production aptitude covers the pinned P1 species and age effects', () => {
+  checkProductionAptitude(aptitudeSource);
+});
+
+test('production aptitude check rejects changed stars, age scaling and unreviewed species', () => {
+  assert.throws(() => checkProductionAptitude(aptitudeSource.replace('"DRG_001" => 3', '"DRG_001" => 4')), /ProductionStars/);
+  assert.throws(() => checkProductionAptitude(aptitudeSource.replace('"juvenile" => 75', '"juvenile" => 100')), /BonusPerStar/);
+  assert.throws(() => checkProductionAptitude(aptitudeSource.replace('"DRG_001"', '"DRG_999"')), /ProductionStars/);
+});
+
+test('work preview uses the release thresholds for new tasks and stopping work', () => {
+  const rules = readFileSync(join(root, 'Client/Assets/_Project/Domain/State/P1Rules.cs'), 'utf8');
+  const biology = loadCatalog('biology_rules').data;
+  const min = Number(rules.match(/public int HungerNormalMin = (\d+);/)[1]);
+  const stop = Number(rules.match(/public int EnergyStopBelow = (\d+);/)[1]);
+  for (let value = 0; value <= 100; value++) {
+    const band = biology.hunger_bands.find(b => b.min <= value && value <= b.max);
+    assert.equal(value >= min, band.new_job);
+  }
+  assert.equal(stop, biology.energy_stop_below);
 });

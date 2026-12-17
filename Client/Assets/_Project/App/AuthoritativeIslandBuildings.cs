@@ -33,8 +33,11 @@ namespace Dravio.App
                 var box = BuildingCard(body, "ProductionCard");
                 BuildProductionDetails(box, snapshot, row);
                 if (complete)
+                {
                     CommandButton(box, snapshot, LocalP1Command.At(snapshot, LocalP1Action.CollectBuilding, row.Id),
                         Loc.Get("ui.local_p1.collect"), "auth.building.collect", false);
+                    WorkEntry(box, snapshot, "building", row.Id);
+                }
             }
 
             foreach (var job in snapshot.Jobs.Where(j => j.TargetId == row.Id))
