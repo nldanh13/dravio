@@ -395,6 +395,13 @@ namespace Dravio.UI.Screens
                             UxId = "reveal.genes", LabelText = Loc.Get("ui.dprof.tab.genes"),
                             Target = DeepLink.Destination("dragon_profile", r.NewDragon.Id) + "&tab=genes",
                         }, ButtonKind.Secondary);
+#if UNITY_EDITOR
+                    if (c.BreedingDemo && r.NewDragon.ParentIds?.Length == 2)
+                        AddAction(actions, c, new ActionVM
+                        {
+                            UxId = "reveal.again", LabelText = Loc.Get("ui.breed.again"), Target = "breed",
+                        }, ButtonKind.Secondary);
+#endif
                     AddAction(actions, c, vm.Primary, ButtonKind.Primary);
                 },
             });

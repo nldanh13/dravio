@@ -805,6 +805,8 @@ namespace Dravio.Core.Text
             add("ui.breed.inherited", "Nét di truyền", "Inherited traits");
             add("ui.breed.unpick", "Bỏ chọn", "Remove");
             add("ui.breed.demo_skip", "Tua đến khi xong (Demo)", "Skip to completion (Demo)");
+            add("ui.breed.demo_rest", "Tua đến khi bố mẹ nghỉ xong (Demo)", "Skip until parents recover (Demo)");
+            add("ui.breed.again", "Lai tiếp", "Breed again");
             add("ui.breed.changed", "Thông tin cặp đã thay đổi. Kiểm tra lại dự báo.", "Pair details changed. Review the forecast.");
             add("ui.breed.known_genes", "{n} gen ngoại hình", "{n} appearance genes");
             add("ui.gene.matches", "Giống nhau ở {traits}", "Shared traits · {traits}");

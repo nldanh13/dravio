@@ -153,6 +153,9 @@ namespace Dravio.UI.Screens
                     sb.Append(o.Id).Append('|').Append(o.NameText).Append('|').Append(o.ElementId)
                         .Append('|').Append(o.Value01).Append('|').Append(o.PercentText).Append(';');
             }
+#if UNITY_EDITOR
+            sb.Append('|').Append(Ctx.DemoRestDeadline);
+#endif
             foreach (var c in _vm.Cost) sb.Append('|').Append(c.ResourceId);
             sig = sb.ToString();
             if (_forecastSignature != sig) { _forecastSignature = sig; BuildSide(); }
@@ -417,6 +420,19 @@ namespace Dravio.UI.Screens
                         Ctx.Root.Open(new DeepLink("hatch", new Dictionary<string, string> { { "egg", id } }));
                 };
             }
+#if UNITY_EDITOR
+            long rest = Ctx.DemoRestDeadline;
+            if (rest > 0)
+            {
+                var skip = Ui.Button(_side, ButtonKind.Secondary, Loc.Get("ui.breed.demo_rest"), "breed.rest_skip");
+                Ui.Size(skip, null, Tokens.TouchMin);
+                skip.Clicked += () =>
+                {
+                    if (this != null && isActiveAndEnabled && skip != null && skip.gameObject.activeInHierarchy)
+                        Ctx.Bus.AdvanceDemoRest(Ctx, rest);
+                };
+            }
+#endif
             if (_vm.Outcomes.Count == 0)
             {
                 Ui.Text(_side, "Hint", Loc.Get("ui.breed.need_pair"), Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.UpperLeft, true);

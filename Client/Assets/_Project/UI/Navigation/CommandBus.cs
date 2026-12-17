@@ -295,6 +295,14 @@ namespace Dravio.UI.Navigation
             ((Dravio.Core.ServerSyncedClock)source.Clock).Sync(end);
             SettleDemo(true);
         }
+
+        internal void AdvanceDemoRest(GameContext source, long deadline)
+        {
+            if (_server == null || _local != null || _ctx != source || deadline <= 0 ||
+                source.DemoRestDeadline != deadline) return;
+            ((Dravio.Core.ServerSyncedClock)source.Clock).Sync(deadline);
+            SettleDemo(true);
+        }
 #endif
 
         void SettleDemo(bool refresh)

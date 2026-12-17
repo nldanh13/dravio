@@ -7,6 +7,7 @@ Mở thư mục `Client` trong Unity Editor. Chọn **Dravio → Chơi thử lai
 1. Xem bố mẹ, dự báo, thời gian nghỉ và chi phí. Chọn **Bắt đầu lai**, kiểm tra lần cuối rồi xác nhận.
 2. Chờ hoặc bấm **Tua đến khi xong (Demo)**. Chọn **Đến nhà ấp** trên trứng vừa tạo. Chọn ấp, rồi tua lần nữa nếu muốn.
 3. Tự nhận rồng con để xem ngoại hình và gen. Từ hồ sơ, xem bố mẹ và phả hệ. Nếu đàn hoạt động đã đầy, rồng con được chuyển vào khu bảo tồn.
+4. Muốn thử cặp khác ngay, bấm **Lai tiếp** khi rồng nở. Sau khi hoàn tất mọi công việc, chọn **Tua đến khi bố mẹ nghỉ xong (Demo)** rồi **Gợi ý cặp**. Bạn vẫn phải xác nhận chi phí cho lần lai mới.
 
 Đây là phiên thử riêng. Dừng Play sẽ kết thúc phiên và khôi phục lựa chọn kết nối trước đó. Bản thử dùng 90 cặp cùng họ của `BREED_STANDARD_V1` và bảng di truyền do `node Client/tools/generate-demo-inheritance.mjs` kiểm tra. Hai màu, mắt, sừng và đuôi có biến thể trên mô hình bố mẹ và màn nở. Mười gen ngoại hình đã biểu hiện có trong hồ sơ. Lai khác họ, đột biến và tăng trưởng tự động nằm ngoài phạm vi lần này.
 

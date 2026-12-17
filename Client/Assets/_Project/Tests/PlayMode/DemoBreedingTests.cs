@@ -149,6 +149,20 @@ namespace Dravio.Tests
             Press("hatch.claim");
             yield return new WaitForSecondsRealtime(.2f);
             Assert.AreEqual(before + 1, state.Dragons.Count);
+            Press("reveal.again");
+            yield return null;
+            long end = _ctx.DemoRestDeadline;
+            Assert.Greater(end, _ctx.Now);
+            long gold = state.Balance("gold");
+            Press("breed.rest_skip");
+            yield return null;
+            Assert.GreaterOrEqual(_ctx.Now, end);
+            Assert.AreEqual(0, _ctx.DemoRestDeadline);
+            Assert.IsEmpty(state.Jobs);
+            Assert.AreEqual(gold, state.Balance("gold"));
+            Press("breed.match");
+            yield return null;
+            Assert.IsTrue(Visible("breed.confirm").GetComponent<UiButton>().Interactable);
         }
 
         [UnityTest]
