@@ -7,16 +7,19 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { disposableDatabase, literal, startLocalHttp } from '../../vs1/tests/local-http-fixture.mjs';
 import { provisionLocalTutorial } from '../../vs1/tests/local-tutorial-account.mjs';
 import { createEngineBattleRoutes } from '../lib/engine-http.mjs';
+import { exerciseHatchery } from '../../vs1/tests/hatchery-http-fixture.mjs';
+import { hatcheryRules } from '../../vs1/lib/hatchery-rules.mjs';
+import { localPveRules } from '../lib/local-pve-rules.mjs';
 import { decodeReplay } from '../lib/battle-replay.mjs';
 
-let phase = 'setup';
+let phase = 'setup', server, disabled;
 try {
   const db = await disposableDatabase();
   const { signup, identity } = await provisionLocalTutorial(db);
   const uid = literal(identity.uid);
   const routes = createEngineBattleRoutes(db);
-  const server = await startLocalHttp(db, routes.battlePlan, routes.replayPlan);
-  const disabled = await startLocalHttp(db);
+  server = await startLocalHttp(db, routes.battlePlan, routes.replayPlan);
+  disabled = await startLocalHttp(db);
   const token = signup.access_token;
   const wire = async (endpoint, body, { base = server.base, status = 200 } = {}) => {
     const r = await fetch(base + '/' + endpoint, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
@@ -47,8 +50,9 @@ try {
   await step('building.collect', { building_id: farm.building_id });
   await step('tutorial.feed', { dragon_id });
   await step('tutorial.complete');
-  const request = (stage_id) => ({ request_id: randomUUID(), session_epoch: 1, config_version: 1,
-    payload: { stage_id, lineup: [{ dragon_id, position: 0 }], tactics: [{ dragon_id, target_priority: 'nearest', skill_order: [] }] } });
+  const request = (stage_id, team = [dragon_id], session_epoch = 1) => ({ request_id: randomUUID(), session_epoch, config_version: 1,
+    payload: { stage_id, lineup: team.map((dragon_id, position) => ({ dragon_id, position })),
+      tactics: team.map(dragon_id => ({ dragon_id, target_priority: 'nearest', skill_order: [] })) } });
 
   phase = 'baby rejected';
   const early = await wire('battle.resolve', request('PVE_001'));
@@ -58,18 +62,21 @@ try {
   await sleep(8000);
 
   phase = 'PVE_001 over HTTP';
-  const e = request('PVE_001');
-  const pending = await wire('battle.resolve', e);
-  assert.equal(pending.status, 'pending');
-  let receipt = pending;
-  for (let i = 0; i < 40 && receipt.status === 'pending'; i++) { await sleep(250); receipt = await wire('battle.resolve', e); }
-  assert.equal(receipt.status, 'committed');
-  assert.deepEqual(await wire('battle.resolve', e), receipt, 'exact retry returns the stored receipt');
-  assert.equal(receipt.result.battle_id, pending.battle_id);
-  assert.equal(receipt.result.replay.codec_version, 'replay_v1');
+  const battle = async e => {
+    const pending = await wire('battle.resolve', e);
+    assert.equal(pending.status, 'pending');
+    let receipt = pending;
+    for (let i = 0; i < 40 && receipt.status === 'pending'; i++) { await sleep(250); receipt = await wire('battle.resolve', e); }
+    assert.equal(receipt.status, 'committed');
+    assert.deepEqual(await wire('battle.resolve', e), receipt, 'exact retry returns the stored receipt');
+    assert.equal(receipt.result.battle_id, pending.battle_id);
+    assert.equal(receipt.result.replay.codec_version, 'replay_v1');
+    return receipt;
+  };
+  const receipt = await battle(request('PVE_001'));
 
   phase = 'replay';
-  const replay = await wire('battle.replay', { battle_id: pending.battle_id });
+  const replay = await wire('battle.replay', { battle_id: receipt.result.battle_id });
   assert.equal(replay.status, 'ok');
   const bytes = Uint8Array.from(Buffer.from(replay.replay_base64, 'base64'));
   assert.equal(bytes.length, receipt.result.replay.bytes);
@@ -83,8 +90,51 @@ try {
   console.log(JSON.stringify({ status: 'PASS', route: 'battle.resolve', engine: 'ENGINE_V1', outcome, ticks: receipt.result.summary.ticks,
     replay_bytes: bytes.length, events: decoded.events.length, grants: receipt.result.grants.resources,
     limits: 'Disposable loopback only; not Unity, Android or balance evidence' }));
-  await server.close(); await disabled.close();
+  if (outcome === 'win' && server.supportsHatch) {
+    phase = 'first-win egg and confirmed takeover';
+    const stage = id => localPveRules.stages.find(s => s.id === id);
+    const species = stage('PVE_001').first_win.egg_species_id;
+    // Controlled clock for this test UID only. Set birth during the original
+    // insert so that no immutable origin, XP or care history is rewritten.
+    const age = hatcheryRules().species[species].juvenile_seconds;
+    await db.sql(`create function game.fixture_juvenile() returns trigger language plpgsql as $$
+      begin new.born_at:=new.born_at-make_interval(secs=>${age}); return new; end $$;
+      create trigger fixture_juvenile before insert on game.local_hatched_dragons
+        for each row when (new.uid=${uid}) execute function game.fixture_juvenile()`);
+    try {
+      await exerciseHatchery({db,uid:identity.uid,wire,species,juvenile:true});
+    } finally {
+      await db.sql('drop trigger fixture_juvenile on game.local_hatched_dragons; drop function game.fixture_juvenile()');
+    }
+    phase = 'starter remains playable with a second active dragon';
+    const restored = await wire('session.bootstrap', { protocol_version: 1, app_version: 'pve-http' });
+    const { dragon_id: earned } = restored.snapshot.active_dragons.find(d => d.species_id === species);
+    const xp = async () => Number(await db.sql(`select game.hatched_battle_state(${uid},${literal(earned)},clock_timestamp())->>'xp_total'`));
+    const before = await xp();
+    const solo = {...request('PVE_001', [dragon_id], restored.session_epoch),expected_revision:restored.revision};
+    // Let idle hunger cross a milli-point between the read and admission.
+    // A sealed request cannot be rebased after a failed submission.
+    await sleep(4100);
+    const soloReceipt = await battle(solo);
+    assert.ok(soloReceipt.revision >= restored.revision + 2, 'clock settlement and battle each publish once');
+    const stale = await wire('battle.resolve',{...solo,request_id:randomUUID()});
+    assert.equal(stale.error_code,'VERSION_MISMATCH','a different ID at the old revision is still stale');
+    assert.equal(await xp(), before, 'unselected hatchling receives no XP');
+    phase = 'team battle and per-participant XP';
+    const team = await battle(request('PVE_002', [earned,dragon_id], restored.session_epoch));
+    assert.equal(team.result.outcome,'win');
+    const gain = stage('PVE_002').first_win.dragon_xp_per_participant;
+    assert.equal(await xp(), before + gain, 'child receives exactly one first-win grant');
+    assert.equal(await db.sql(`select count(*) from game.local_battle_reservations where uid=${uid}`),'0');
+    const fed = await wire('dragon.feed',{session_epoch:restored.session_epoch,config_version:1,
+      request_id:randomUUID(),payload:{dragon_id:earned,food_qty:1}});
+    assert.equal(fed.status,'committed');
+    assert.equal(await xp(), before + gain + 1);
+    console.log(JSON.stringify({status:'PASS',after_hatch:{species,controlled_juvenile:true,starter_solo:true,team_size:2,child_battle_xp:gain}}));
+  }
 } catch (error) {
   console.error('PvE HTTP failure at ' + phase + ': ' + error.name + ' ' + (error.message?.slice(0, 300) ?? ''));
   process.exitCode = 1;
+} finally {
+  await server?.close(); await disabled?.close();
 }

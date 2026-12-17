@@ -1,6 +1,7 @@
 // Private disposable worker. Each generator runs to completion inside one
 // transaction. The worker computes between claim and finalize without psql.
 import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { manualCareRules } from '../../vs1/lib/manual-care-rules.mjs';
 import { literal } from '../../vs1/tests/local-http-fixture.mjs';
 import { decodeSliceResponse } from '../../vs1/lib/slice-contract.mjs';
@@ -44,9 +45,14 @@ function rest(checkpoint,end){
 
 // SQL 013 owns the journal. Recompute from immutable event anchors before
 // allowing COMMIT, including natural health via settleDragonNeeds.
-export function verifyFounderRead({events,feeds,prior,at_ms,snapshot}){
-  const [dragon]=snapshot.active_dragons;
-  if(snapshot.active_dragons.length!==1||snapshot.tutorial_completed.length!==11||
+export function verifyFounderRead({events,feeds,prior,at_ms,snapshot,founder_id,hatched_pve,hatchlings}){
+  // The tutorial history proves only the starter. Independently match the
+  // remaining active roster to the server's settled hatchling projection.
+  const roster=snapshot.active_dragons;
+  const dragon=roster.find(d=>d.dragon_id===founder_id);
+  const others=roster.filter(d=>d.dragon_id!==founder_id);
+  if(!founder_id||!dragon||others.length+1!==roster.length||
+     !isDeepStrictEqual(others,hatched_pve===true?hatchlings:[])||snapshot.tutorial_completed.length!==11||
      !Number.isSafeInteger(events.birth)||!Number.isSafeInteger(events.feed)||
      at_ms-events.birth>localFounderGrowth.tutorial_checkpoint_limit_ms)throw Error('Unsupported history');
   const history={manual_checkpoint:feeds.at(-1),born_at_ms:events.birth,first_feed_at_ms:events.feed,species_id:dragon.species_id,
@@ -99,20 +105,32 @@ export function* prepareBattle(identity,raw,{engineVersion=engine}={}){
     if(!existing.battle_id)throw Error('Missing admitted battle');
     return {status:'pending',request_id:e.request_id,battle_id:existing.battle_id,retry_after_ms:localBattleLifecycle.poll_ms};
   }
-  const config=yield `select game.local_fixture_config(${uid},${session})`;
-  const {snapshot,won_stages,active}=yield* readStage(identity,e.session_epoch,config);
+  // require_session already holds the account lock. Compare the sealed
+  // request with the revision at admission, before this transaction's
+  // clock settlement can journal hunger or an age transition. Use the
+  // settled roster and stage gates below, preserving the exact wire hash.
+  const {config,revision}=yield `select jsonb_build_object('config',game.local_fixture_config(${uid},${session}),
+    'revision',revision) from game.accounts where uid=${uid}`;
+  const {snapshot,won_stages,active,founder_id,hatched_pve}=yield* readStage(identity,e.session_epoch,config);
   const dragons=snapshot.active_dragons.map(d=>({...d,active:true,owner_uid:identity.uid}));
   const account={uid:identity.uid,config_version:config,session_epoch:e.session_epoch,
-    revision:snapshot.revision,hq_level:snapshot.hq_level,policy_allowed:true,tutorial_done:true,
+    revision,hq_level:snapshot.hq_level,policy_allowed:true,tutorial_done:true,
     battle_active:active,won_stages,dragons};
   const candidate=preflightNewPve(localPveRules,account,e);
   if(candidate.status!=='eligible_for_snapshot')return candidate;
+  if(engineVersion!==ENGINE_VERSION&&candidate.selection.some(d=>d.dragon_id!==founder_id))
+    return {status:'ineligible',error_code:'DRAGON_INELIGIBLE'};
   const ids=candidate.selection.map(d=>literal(d.dragon_id)+'::uuid');
   const frozen={...candidate,dragons,encounter:localPveRules.stages.find(s=>s.id===candidate.stage_id)};
   if(engineVersion===ENGINE_VERSION)
     frozen.battle_input=assembleBattleInput(localBattleEngineRules,statRules,speciesRows,candidate,dragons,config);
+  // The 014 Stage 2 fixture has no hatchery relations. Never put unselected
+  // dragons or preserved hatchlings in the reservation roster.
+  const hatchRoster=hatched_pve===true
+    ?`union all select uid,dragon_id from game.local_hatched_dragons where uid=${uid} and roster_mode='active'`:'';
   const prepared=yield `insert into game.local_battle_fixture_roster(uid,dragon_id)
-    select uid,dragon_id from game.local_starter_dragons where uid=${uid} on conflict do nothing;
+    select uid,dragon_id from (select uid,dragon_id from game.local_starter_dragons where uid=${uid}
+      ${hatchRoster}) active_roster where dragon_id=any(array[${ids.join(',')}]) on conflict do nothing;
     select game.local_battle_prepare_fixture(${uid},${session},${e.session_epoch},${req},${literal(payloadHash)},
       ${e.config_version},${config},true,array[${ids.join(',')}],${json(frozen)},${literal(engineVersion)},${literal(configChecksum)})`;
   if(prepared.status!=='prepared')throw Error('Admission state changed');

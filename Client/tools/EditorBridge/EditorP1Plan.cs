@@ -11,14 +11,24 @@ namespace Dravio.LocalEditorBridge
     // again from the adapter's independent, verified read model before saving.
     public static class EditorP1Plan
     {
-        public static (string Endpoint, byte[] Payload) Build(TutorialReadView view, LocalP1Command command)
+        public static (string Endpoint, byte[] Payload) Build(TutorialReadView view, LocalP1Command command,
+            LocalHatchPreview? preview = null)
         {
             if (view == null || command == null ||
-                command.Check(EditorSnapshotMapper.Map(view), true) != LocalP1Block.None)
+                command.Check(EditorSnapshotMapper.Map(view), true, preview, view.ServerTimeMilliseconds) != LocalP1Block.None)
                 throw new InvalidOperationException("Local P1 selection is stale, unavailable or outside its snapshot");
             object payload;
             switch (command.Action)
             {
+                case LocalP1Action.HatchPreview:
+                    payload = new { egg_id = view.Eggs.Single(e => e.Id == command.TargetId).Id };
+                    break;
+                case LocalP1Action.HatchStart:
+                    payload = new { egg_id = preview!.EggId, slot_id = command.SlotId, preview_id = preview.PreviewId };
+                    break;
+                case LocalP1Action.HatchClaim:
+                    payload = new { job_id = view.Jobs.Single(j => j.Id == command.TargetId).Id };
+                    break;
                 case LocalP1Action.CollectAll:
                     // Producers are selected and settled atomically by the server.
                     payload = new { };

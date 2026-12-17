@@ -1,5 +1,36 @@
 # Dravio Client (Unity) — tích hợp local P1
 
+## Chơi thử nuôi rồng và chiến đấu
+
+Mở `Client` bằng Unity Editor 6000.6.10f1. Chọn **Dravio → Chơi thử nuôi rồng (Demo) → Chơi thử** để bắt đầu với một rồng vừa nở, một cuộn kỹ năng và ba cuốn sách. Nếu muốn tự chọn bố mẹ, hãy bắt đầu từ **Chơi thử lai rồng (Demo)** bên dưới rồi chọn **Nuôi rồng** sau khi trứng nở.
+
+1. Chọn **Vuốt ve** hoặc **Tập vỗ cánh** để chơi với rồng. Xem thời gian còn lại đến tuổi thiếu niên và trưởng thành. Từ tuổi thiếu niên, rồng đã có thể ra trận.
+2. Khi độ no giảm, kiểm tra giá rồi cho ăn. Duy trì độ no từ 75 trong suốt một giai đoạn giúp rút ngắn giai đoạn đó 10%. Nút tua đến tuổi tiếp theo chỉ dùng được trong hai phiên thử này khi không còn công việc hoặc lệnh đang chờ.
+3. Mở **Huấn luyện kỹ năng**, chọn cuộn và xác nhận học. Chọn **Trang bị** để đưa kỹ năng vào ô chiến đấu. Có thể đổi ô và dùng sách để nâng cấp. Hủy xác nhận học sẽ giữ lại cuộn.
+4. Chọn **Ra trận cùng** bố hoặc mẹ, hoặc **Tự xếp đội**. Kéo thả hoặc chạm để xếp tối đa ba rồng hàng trước và hai rồng hàng sau. Kiểm tra kỹ năng và chiến thuật rồi bấm **Đánh**.
+5. Xem trận đấu 3D, tạm dừng, đổi tốc độ hoặc bỏ qua. Kết quả hiển thị XP và cấp của từng rồng. Xem lại dùng cùng bản ghi, không cộng thưởng lần nữa. Chọn **Nuôi tiếp** để trở về đúng rồng.
+
+**Phạm vi Demo.** Dừng Play sẽ kết thúc phiên thử. Mô phỏng trên 20 màn PvE dùng chỉ số, cấp, giai đoạn tuổi, hệ chính, kỹ năng đã trang bị, chiến thuật và các giai đoạn của trùm. Di chuyển, tầm đánh, tốc độ hành động cộng thêm, trang bị vật phẩm, khống chế và phản ứng nguyên tố chưa được tính đầy đủ. Demo không tự tiêu thức ăn, dùng chất xúc tác hay mở tiến hóa. Các đặc tính tiềm ẩn dùng giá trị trung tính. Chạy `node Client/tools/generate-demo-growth.mjs` và `node Client/tools/generate-demo-combat.mjs` từ gốc kho để đối chiếu bảng Demo với nguồn P1.
+
+**Đảo local có máy chủ.** Trong hồ sơ rồng non, đồng bộ để nhận tuổi đã được máy chủ xác nhận. Khi đủ điều kiện, chọn **Vào đội cùng rồng này** để thêm rồng mà vẫn giữ các vị trí và chiến thuật đã chọn. Nếu đội đầy, chọn ô thay thế. Chỉ nút **Đánh** gửi lệnh chiến đấu. Đảo local vẫn dùng bốn màn PvE đã tích hợp. Các thao tác `UI_skills_preview`, `UI_skills_learn`, `UI_skills_equip` và `UI_skills_upgrade` trong danh mục hành động P1 chưa có hợp đồng `skill.*` được duyệt cho snapshot 015. Đảo local chưa gửi các lệnh này hoặc trừ cuộn và sách.
+
+## Chơi thử gia đình rồng
+
+Mở thư mục `Client` trong Unity Editor. Chọn **Dravio → Chơi thử lai rồng (Demo)** và xác nhận. Game mở với một cặp trưởng thành. Bạn có thể đổi cặp hoặc bấm **Gợi ý cặp**.
+
+1. Xem bố mẹ, dự báo, thời gian nghỉ và chi phí. Chọn **Bắt đầu lai**, kiểm tra lần cuối rồi xác nhận.
+2. Chờ hoặc bấm **Tua đến khi xong (Demo)**. Chọn **Đến nhà ấp** trên trứng vừa tạo. Chọn ấp, rồi tua lần nữa nếu muốn.
+3. Tự nhận rồng con để xem ngoại hình và gen. Từ hồ sơ, xem bố mẹ và phả hệ. Nếu đàn hoạt động đã đầy, rồng con được chuyển vào khu bảo tồn.
+4. Muốn thử cặp khác ngay, bấm **Lai tiếp** khi rồng nở. Sau khi hoàn tất mọi công việc, chọn **Tua đến khi bố mẹ nghỉ xong (Demo)** rồi **Gợi ý cặp**. Bạn vẫn phải xác nhận chi phí cho lần lai mới.
+
+Đây là phiên thử riêng. Dừng Play sẽ kết thúc phiên và khôi phục lựa chọn kết nối trước đó. Bản thử dùng 90 cặp cùng họ của `BREED_STANDARD_V1` và bảng di truyền do `node Client/tools/generate-demo-inheritance.mjs` kiểm tra. Hai màu, mắt, sừng và đuôi có biến thể trên mô hình bố mẹ và màn nở. Mười gen ngoại hình đã biểu hiện có trong hồ sơ. Rồng con lớn khi ở đàn hoạt động. Thời gian trong khu bảo tồn không được tính vào tăng trưởng. Bản thử chưa hỗ trợ lai khác họ hoặc đột biến.
+
+**Đảo local có máy chủ** dùng **Rồng → Ghép thử rồng → Tìm trứng** sau hướng dẫn. Từ đây có thể chọn trứng trong kho, xem nhiệm vụ đã có trên đảo hoặc mở đội hình PvE ở một trong bốn màn đầu. Chọn một rồng để lọc trứng cùng họ. Tỉ lệ theo loài chỉ dùng để so sánh. Máy chủ quyết định phần thưởng, lần thắng đầu và điều kiện ấp.
+
+**Giới hạn S37.** `UI_breed_preview` và `UI_breed_confirm` trong danh mục thao tác chưa có hợp đồng được duyệt cho vertical slice v1. `GameData/design/p1-wire-v4.schema.json` vẫn là bản thiết kế. Snapshot 015 thiếu huyết thống và thời gian nghỉ sau lai, nên đảo local chưa gửi hai lệnh này, giữ ô, trừ tiền hoặc tạo trứng lai. Tua thời gian chỉ có trong phiên Demo nói trên.
+
+## Kết nối và điều khiển trên đảo
+
 Client có hai chế độ Editor rõ ràng: **local authoritative** nhận trạng thái qua Editor Bridge từ Auth/HTTP/PostgreSQL disposable, và **Explicit Fake Demo** để xem các màn chưa được tích hợp. Mất cấu hình hoặc lỗi bridge sẽ khóa local mode. Android có đường transport riêng, hiện chưa được cấu hình để kết nối dịch vụ thật.
 
 Bố cục theo [06-UX-UI](../Docs/GDD-2.0/06-UX-UI/README.md), bàn giao [H01–H08](../Docs/GDD-2.0/06-UX-UI/handoff/README.md) và [CLIENT_ARCHITECTURE](../Docs/GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md). Xem [hướng dẫn integration](Integration/README.md) và [bằng chứng backend](../Backend/vs1/EVIDENCE.md) để biết phạm vi từng lần chạy; dấu check .NET không thay nghiệm thu Unity/Android.
@@ -45,6 +76,26 @@ Các bảng công trình, chăm rồng, công việc, nhiệm vụ và hộp xá
 Backend có migration `013_founder_catchup` cho lịch sử DRG_001 active/idle đã được kiểm chứng qua mốc 900 giây và lưu thời điểm chuyển tuổi; `014_manual_care` tiếp tục lịch sử hẹp này bằng `dragon.feed`. Giới hạn toán 25 giờ không gia hạn enrollment của fixture: enrollment vẫn 2 giờ. Founder sau lần cho ăn tutorial vẫn Lv2; các lần cho ăn thủ công sau đó chỉ được nhận khi server xác nhận lịch sử và miền XP an toàn. Chưa có cho ăn/XP tổng quát, auto-feed, làm việc hoặc preserved; xem [integration gaps](../Backend/vs2/INTEGRATION_GAPS.md). `git pull` chỉ cập nhật mã; DB đang chạy cần được kiểm tra phiên bản riêng theo [hướng dẫn backend](../Backend/vs1/README.md#upgrade-an-existing-disposable-local-database).
 
 Sau tutorial, chạm rồng trên đảo hoặc chọn từ danh sách → nhập lượng thức ăn nguyên dương → **Xem lại lượng cho ăn** → **Xác nhận**. Form hiển thị chi phí và thức ăn khả dụng sau giữ chỗ, khóa lượng sai/thiếu thức ăn/đối tượng đã thay đổi. Rồng đang no vẫn có thể ăn để nhận XP; kết quả thực tế do server trả về. Biên nhận ghi thức ăn đã dùng, XP nhận được và độ no trước/sau của riêng lần cho ăn. Hồ sơ hiện độ no và cấp từ lần đọc server đã đối soát, không cộng số liệu biên nhận vào trạng thái và không dựng thanh tổng XP từ trường chưa có. `FEATURE_LOCKED` giải thích phạm vi local chưa hỗ trợ; nó không tự mở lịch sử hoặc giới hạn mới.
+
+### Chơi PvE trên đảo
+
+Trong [môi trường local](tools/EditorBridge/README.md#run-on-the-disposable-developer-machine), dùng `bash Backend/vs1/run-local.sh --serve-pve` và giữ cửa sổ đó mở. Lệnh `--serve` thông thường không có PvE. Hai máy chủ thử nghiệm có dữ liệu tạm riêng. Nếu đang chơi trên đảo cũ, việc khởi tạo một môi trường mới không chuyển tiến độ sang đó.
+
+1. Chuẩn bị Editor Bridge theo hướng dẫn bên dưới. Trong Windows Editor mở scene Boot, chọn **Dravio → Local Tutorial Bridge → Chọn kết nối và chơi**, rồi chọn tệp kết nối của máy chủ PvE. Hoàn tất 11 bước hướng dẫn.
+2. Chạm **PvE** trên đảo, chọn màn và rồng. Chạm vị trí trống để đổi hàng, chọn mục tiêu ưu tiên của từng rồng rồi bấm **Chiến đấu**. Có bốn màn tới Tổ Vua Bọ. Màn 3 và 4 cần Nhà chính cấp 2. Máy chủ kiểm tra chiến thắng ở màn trước.
+3. Trận tự diễn ra theo đội hình đã chọn. Khi có kết quả, sân 3D phát lại diễn biến từ máy chủ. Bạn có thể tạm dừng, đổi tốc độ 1×, 2×, 4×, tắt âm hoặc bỏ qua. Nếu bật giảm chuyển động, bạn vào thẳng kết quả và có thể chọn **Xem lại trận**.
+4. Xem thưởng, chuẩn bị đội cho màn kế tiếp hoặc về đảo chăm rồng. Xem lại không gửi lệnh chiến đấu mới. Nếu trận đang chờ, **Thử lại** kiểm tra chính trận đó.
+
+### Từ trứng thưởng đến đội rồng
+
+Đóng Unity và chạy lại `node Client/tools/prepare-editor-bridge.mjs` sau khi cập nhật. Dùng tệp kết nối mới của máy chủ local 015. Máy chủ 014 chưa hỗ trợ nhà ấp sau hướng dẫn.
+
+1. Thắng màn PvE đầu tiên để lấy trứng Rồng Rêu. Chọn **Ấp trứng** ngay trong kết quả trận. Bạn cũng có thể mở nhà ấp từ **Việc cần làm**, danh sách rồng hoặc **Tổ rồng** để chọn trứng khác, kể cả trứng thưởng nhiệm vụ.
+2. Xem loài, thời gian và sức chứa rồi bấm **Ấp**. Đảo có một ô ấp. Trứng Rồng Rêu cần 30 phút. Bạn có thể về đảo và tiếp tục chơi trong khi máy chủ local vẫn chạy. Nếu phiên hết hạn, chọn **Đăng nhập phiên mới**, xác nhận tiếp quản rồi mở lại tổ trên cùng máy chủ.
+3. Khi đồng hồ chạy hết, chờ đồng bộ rồi chọn **Nhận rồng**. Bạn có thể bỏ qua cảnh nở. Nếu đàn trên đảo còn chỗ, chọn **Chăm sóc rồng** để cho ăn. Nếu đàn đã đầy, rồng vào khu bảo tồn và không tham gia đội hình.
+4. Rồng Rêu bắt đầu lớn từ lúc nhận. Khi được nuôi đủ no, sau 81 phút rồng chuyển sang tuổi Thiếu niên. Đồng bộ đảo, vào **PvE**, chọn cả hai rồng, sắp vị trí và chiến đấu. Chỉ những rồng tham gia trận mới được chia kinh nghiệm chiến đấu theo phần thưởng của màn.
+
+Máy chủ dùng thử giới hạn thời gian tham gia trong 2 giờ. Tổng thời gian ấp và lớn của Rồng Rêu là 111 phút nếu nhận ngay. Mốc 2 giờ tính cả lúc bạn làm hướng dẫn và chuẩn bị trận. Dữ liệu chỉ tồn tại trong môi trường local đó.
 
 ## Mở và chạy
 

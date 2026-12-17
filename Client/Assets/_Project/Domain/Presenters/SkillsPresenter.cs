@@ -47,13 +47,103 @@ namespace Dravio.Domain.Presenters
         public static string EquipPayload(DragonState d, string[] ids) =>
             "dragon_id=" + d.Id + "&skill_ids=" + string.Join(",", Array.ConvertAll(ids, x => x ?? ""));
 
-        public static SkillsScreenVM Screen(IslandState s, string dragonId, string selectedSkillId, Lang lang, P1Rules rules)
+        // D10.27 allows changing equipment during work on the island.
+        // Reading a scroll requires the dragon to be idle as well.
+        internal static bool Busy(DragonState d, long now, bool learning)
+        {
+            if (d.Evolving) return true;
+            var task = d.Task;
+            if (task == null || task.EndAt > 0 && task.EndAt <= now) return false;
+            return learning || task.Kind == "battle" || task.Kind == "battle_reserved" ||
+                task.Kind == "expedition" || task.Kind == "away_mission";
+        }
+
+        static string Block(IslandState s, DragonState d, long now, bool learning = false)
+        {
+            if (Busy(d, now, learning)) return "error.BUSY";
+            if (s.Pending.Count != 0 && !s.Pending.Contains("skill:" + d.Id)) return "ui.toast.wait_previous";
+            return null;
+        }
+
+        // A destination is one-based. Moving an equipped skill swaps slots;
+        // replacing a skill leaves the displaced one learned, never discarded.
+        public static string[] ProposedSlots(DragonState d, string skillId, int destination = 0)
+        {
+            var skill = d?.Skills.Find(k => k.Id == skillId);
+            if (skill == null) return null;
+            var ids = SlotIds(d);
+            if (destination == 0)
+            {
+                if (skill.Slot > 0 && skill.Slot <= ids.Length)
+                {
+                    ids[skill.Slot - 1] = null;
+                    return ids;
+                }
+                destination = Array.IndexOf(ids, null) + 1;
+            }
+            if (skill.Slot == destination || destination < 1 || destination > ids.Length) return null;
+            if (skill.Slot > 0 && skill.Slot <= ids.Length) ids[skill.Slot - 1] = ids[destination - 1];
+            ids[destination - 1] = skillId;
+            return ids;
+        }
+
+        public static ActionVM Move(IslandState s, string dragonId, string skillId, int destination, Lang lang, long now)
+        {
+            var dragon = s.Dragon(dragonId);
+            if (destination <= 0) return null;
+            var slots = ProposedSlots(dragon, skillId, destination);
+            if (slots == null) return null;
+            var move = DragonPresenter.WriteAction(s, lang, "skills.move:" + destination, EquipEndpoint,
+                Loc.Format("ui.skills.slot_number", lang, ("n", destination.ToString())),
+                "skill:" + dragonId, Block(s, dragon, now));
+            move.TargetId = dragonId;
+            move.Payload = EquipPayload(dragon, slots);
+            return move;
+        }
+
+        // Bind a dialog to the displayed dragon, available scrolls, prices and
+        // loadout. Unrelated production ticks need not invalidate this review.
+        public static bool Current(IslandState s, long epoch, SkillsScreenVM shown, ActionVM action,
+            Lang lang, P1Rules rules, long now, int destination = 0)
+        {
+            if (s.SessionEpoch != epoch || shown == null || action == null || !action.Enabled ||
+                action.Pending || SystemPresenter.MutationBlock(s, action.PendingKey) != null) return false;
+            var id = action.TargetId;
+            var fresh = Screen(s, id, shown.Detail?.SkillId, lang, rules, now);
+            if (fresh == null || fresh.TitleText != shown.TitleText || fresh.BooksText != shown.BooksText ||
+                fresh.Detail?.SkillId != shown.Detail?.SkillId || fresh.Known.Count != shown.Known.Count) return false;
+            for (int i = 0; i < shown.Known.Count; ++i)
+                if (fresh.Known[i].SkillId != shown.Known[i].SkillId ||
+                    fresh.Known[i].LevelText != shown.Known[i].LevelText) return false;
+            for (int i = 0; i < shown.Slots.Count; ++i)
+                if (fresh.Slots[i].SkillId != shown.Slots[i].SkillId ||
+                    fresh.Slots[i].Locked != shown.Slots[i].Locked) return false;
+            ActionVM expected;
+            if (action.Endpoint == LearnEndpoint)
+            {
+                var item = shown.LearnOptions.Find(x => x.Learn == action);
+                if (item == null) return false;
+                var scroll = fresh.LearnOptions.Find(x => x.ItemId == item.ItemId);
+                if (scroll == null || scroll.QtyText != item.QtyText) return false;
+                expected = scroll.Learn;
+            }
+            else if (action.Endpoint == EquipEndpoint)
+                expected = destination == 0 ? fresh.Equip : Move(s, id, shown.Detail?.SkillId, destination, lang, now);
+            else if (action.Endpoint == UpgradeEndpoint) expected = fresh.Upgrade;
+            else return false;
+            return expected != null && expected.Enabled && !expected.Pending &&
+                expected.Payload == action.Payload && expected.PendingKey == action.PendingKey;
+        }
+
+        public static SkillsScreenVM Screen(IslandState s, string dragonId, string selectedSkillId, Lang lang, P1Rules rules, long now = 0)
         {
             var d = s.Dragon(dragonId);
             if (d == null) return null;
             var cat = rules.Skills;
             int open = SkillCatalog.SlotsAt(d.Level);
             long books = Books(s);
+            string blocked = Block(s, d, now);
+            string learnBlock = Block(s, d, now, true);
             var vm = new SkillsScreenVM
             {
                 TitleText = Loc.Format("ui.skills.title", lang, ("name", DragonPresenter.DisplayName(d, lang))),
@@ -105,41 +195,32 @@ namespace Dravio.Domain.Presenters
                     QtyText = Fmt.Number(kv.Value, NumberStyle.Quantity, lang),
                     DescText = def.Description.Get(lang),
                 };
-                opt.Learn = DragonPresenter.WriteAction(s, lang, "skills.learn.confirm", LearnEndpoint,
+                opt.Learn = DragonPresenter.WriteAction(s, lang, "skills.learn.confirm:" + kv.Key, LearnEndpoint,
                     known ? Loc.Get("ui.skills.already", lang) : Loc.Get("ui.skills.learn", lang), "skill:" + d.Id,
-                    known ? "error.ALREADY_LEARNED" : d.Skills.Count >= SkillCatalog.LearnedMax ? "error.SKILL_CAP" : null);
+                    known ? "error.ALREADY_LEARNED" : d.Skills.Count >= SkillCatalog.LearnedMax ? "error.SKILL_CAP" : learnBlock);
                 opt.Learn.TargetId = d.Id;
                 opt.Learn.Payload = "dragon_id=" + d.Id + "&skill_id=" + def.Id + "&scroll_id=" + kv.Key;
                 vm.LearnOptions.Add(opt);
             }
             vm.LearnOptions.Sort((a, b) => string.CompareOrdinal(a.ItemId, b.ItemId));
-            bool anyLearnable = vm.LearnOptions.Exists(o => o.Learn.Enabled);
-            vm.LearnSlot = new ActionVM
-            {
-                UxId = "skills.learn_slot", LabelText = Loc.Get("ui.skills.learn", lang),
-                Enabled = d.Skills.Count < SkillCatalog.LearnedMax && anyLearnable,
-                DisabledReasonText = d.Skills.Count >= SkillCatalog.LearnedMax ? Loc.Get("ui.skills.learn_full", lang)
-                    : anyLearnable ? null : Loc.Get("ui.skills.no_scroll", lang),
-            };
+            string learnReason = d.Skills.Count >= SkillCatalog.LearnedMax ? "ui.skills.learn_full" :
+                learnBlock ?? (vm.LearnOptions.Count == 0 ? "ui.skills.no_scroll" :
+                vm.LearnOptions.Exists(o => o.Learn.Enabled) ? null : "ui.skills.already");
+            vm.LearnSlot = DragonPresenter.WriteAction(s, lang, "skills.learn_slot", null,
+                Loc.Get("ui.skills.learn", lang), "skill:" + d.Id, learnReason);
 
             if (selected == null) return vm;
             var sd = cat.Get(selected.Id);
             vm.Detail = Detail(selected, sd, books, lang);
 
             // Trang bị/Tháo: gửi cả danh sách ô mới (S34 §5).
-            var ids = SlotIds(d);
-            bool equipped = selected.Slot > 0 && selected.Slot <= ids.Length;
-            if (equipped) ids[selected.Slot - 1] = null;
-            else
-            {
-                int free = Array.IndexOf(ids, null);
-                if (free >= 0) ids[free] = selected.Id;
-            }
-            bool full = !equipped && Array.IndexOf(SlotIds(d), null) < 0;
+            var ids = ProposedSlots(d, selected.Id);
+            bool equipped = selected.Slot > 0 && selected.Slot <= open;
             vm.Equip = DragonPresenter.WriteAction(s, lang, "skills.equip", EquipEndpoint,
-                Loc.Get(equipped ? "ui.skills.unequip" : "ui.skills.equip", lang), "skill:" + d.Id, full ? "ui.skills.slots_full" : null);
+                Loc.Get(equipped ? "ui.skills.unequip" : "ui.skills.equip", lang), "skill:" + d.Id,
+                blocked ?? (ids == null ? "ui.skills.slots_full" : null));
             vm.Equip.TargetId = d.Id;
-            vm.Equip.Payload = EquipPayload(d, ids);
+            if (ids != null) vm.Equip.Payload = EquipPayload(d, ids);
 
             int max = sd?.MaxLevel ?? 5;
             if (selected.Level >= max)
@@ -153,7 +234,7 @@ namespace Dravio.Domain.Presenters
                 vm.Upgrade = DragonPresenter.WriteAction(s, lang, "skills.upgrade", UpgradeEndpoint,
                     short_ ? Loc.Format("ui.skills.short", lang, ("n", (need - books).ToString()))
                            : Loc.Format("ui.skills.upgrade", lang, ("n", need.ToString())),
-                    "skill:" + d.Id, null);
+                    "skill:" + d.Id, blocked);
                 if (short_ && vm.Upgrade.Enabled)
                 {
                     vm.Upgrade.Enabled = false;

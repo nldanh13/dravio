@@ -32,6 +32,8 @@ namespace Dravio.UI.Screens
         UiButton _feed;
         RectTransform _tabColumn;
         RectTransform _profileList;
+        ScrollRect _profileScroll;
+        bool _focusTab;
         RectTransform _content;
         readonly List<UiButton> _tabButtons = new List<UiButton>();
         /// <summary>Tab đang hiện: Tiến hóa ẩn khi hồ sơ phát hành tắt tiến hóa.</summary>
@@ -42,6 +44,7 @@ namespace Dravio.UI.Screens
 
         string _dragonId;
         string _tab = "overview";
+        int _childrenPage;
         bool _advanced;
         bool _statsLoaded;
         string _builtFor;
@@ -63,11 +66,11 @@ namespace Dravio.UI.Screens
             _advanced = Ctx.State.Account.TutorialDone && PlayerPrefs.GetString(PrefKey, "simple") == "advanced";
             string tab = Link.Arg("tab");
             foreach (var t in Tabs) if (t != "evo" || Ctx.Rules.EvolutionEnabled) _tabIds.Add(t);
-            if (tab != null && _tabIds.Contains(tab))
+            if (Ctx.State.Account.TutorialDone && tab != null && _tabIds.Contains(tab))
             {
                 _tab = tab;
                 // Mở đúng tab từ deep link mà không buộc bật chế độ chi tiết vĩnh viễn.
-                if (tab != "overview") _advanced = true;
+                if (tab != "overview") _advanced = _focusTab = true;
             }
 
             _chrome = ScreenChrome.Build((RectTransform)transform, "dragon_profile", Ctx.Root);
@@ -88,7 +91,7 @@ namespace Dravio.UI.Screens
                 _modeToggle.Clicked += ToggleMode;
             }
 
-            _profileList = Ui.ScrollV(_chrome.Body, Tokens.Space3, out _);
+            _profileList = Ui.ScrollV(_chrome.Body, Tokens.Space3, out _profileScroll);
             BuildModelColumn();
 
             _tabColumn = Ui.Node("Tabs", _profileList);
@@ -162,6 +165,7 @@ namespace Dravio.UI.Screens
             int i = order.IndexOf(_dragonId);
             if (i < 0 || order.Count == 0) return;
             _dragonId = order[(i + dir + order.Count) % order.Count];
+            _childrenPage = 0;
             _builtFor = null;
             StopAllCoroutines();
             StartCoroutine(LoadStats());
@@ -180,8 +184,23 @@ namespace Dravio.UI.Screens
         void SelectTab(string tab)
         {
             _tab = tab;
+            _focusTab = true;
             _builtFor = null;
             Refresh();
+        }
+
+        // Khi mở từ kết quả ấp hoặc từ hồ sơ khác, đưa đầu tab vào vùng nhìn
+        // thấy sau khi bố cục co giãn. Không kéo ngược khi người chơi cuộn.
+        void LateUpdate()
+        {
+            if (!_focusTab) return;
+            _focusTab = false;
+            if (!_tabColumn.gameObject.activeSelf) return;
+            Canvas.ForceUpdateCanvases();
+            float range = _profileList.rect.height - _profileScroll.viewport.rect.height;
+            float offset = -_tabColumn.anchoredPosition.y - (1f - _tabColumn.pivot.y) * _tabColumn.rect.height;
+            _profileScroll.StopMovement();
+            _profileScroll.verticalNormalizedPosition = range > 0 ? Mathf.Clamp01(1f - offset / range) : 1f;
         }
 
         public override void Refresh()
@@ -197,8 +216,8 @@ namespace Dravio.UI.Screens
             _vm = DragonPresenter.Profile(Ctx.State, d, Ctx.Now, lang, Ctx.Rules);
             // Rồng bảo tồn: hồ sơ chỉ đọc, chỉ tab Tổng quan (ROSTER_V1 §2).
             bool preserved = _vm.Preserved;
-            if (preserved) _tab = "overview";
-            bool advanced = _advanced && !preserved;
+            bool advanced = _advanced && Ctx.State.Account.TutorialDone && !preserved;
+            if (!advanced) _tab = "overview";
             _chrome.Title.text = _vm.Card.NameText;
             _foodBalance.text = Fmt.Number(Ctx.State.Balance("food"), NumberStyle.Hud, lang);
             if (_modeToggle != null)
@@ -216,6 +235,11 @@ namespace Dravio.UI.Screens
             {
                 _builtFor = key;
                 BuildContent();
+            }
+            else if (_tab == "genes")
+            {
+                // Đếm ngược thời gian nghỉ kể cả khi chưa có thay đổi ở đàn.
+                _tabAction = DragonTabsPresenter.BreedAction(d, Ctx.Now, lang);
             }
             var recipe = new PortraitRecipe
             {
@@ -269,7 +293,8 @@ namespace Dravio.UI.Screens
                 foreach (var g in Ctx.State.Gear) if (g.DragonId == d.Id) sb.Append(g.Id).Append(g.Enhance);
                 return sb.ToString();
             }
-            if (_tab == "genes") return d.KnownGenes.Count + "|" + d.Task?.Kind + d.BreedReadyAt + d.Satiety / 10 + d.Energy / 10;
+            // Tên, trạng thái bảo tồn và gen của rồng họ hàng cũng có thể đổi.
+            if (_tab == "genes") return Ctx.State.Revision.ToString();
             return "";
         }
 
@@ -292,8 +317,30 @@ namespace Dravio.UI.Screens
         void BuildGenes(RectTransform list, DragonState d)
         {
             var lang = Loc.Current;
-            var vm = DragonTabsPresenter.Genes(Ctx.State, d, Ctx.Now, lang, Ctx.Rules);
+            var vm = DragonTabsPresenter.Genes(Ctx.State, d, Ctx.Now, lang, Ctx.Rules, _childrenPage);
+            _childrenPage = vm.ChildrenPage;
             _tabAction = vm.Breed;
+
+            Heading2(list, Loc.Get("ui.gene.parents"));
+            var parents = Ui.Node("Parents", list);
+            Ui.Column(parents, Tokens.Space2);
+            UxId.Tag(parents.gameObject, "dprof.gen.parents");
+            for (int i = 0; i < vm.Parents.Count; i++)
+                FamilyCard(parents, vm.Parents[i], "dprof.gen.parent:" + i);
+            var actions = Flow(list, "FamilyActions", Tokens.TouchMin);
+            FamilyAction(actions, vm.Tree);
+            if (vm.ParentsPair != null) FamilyAction(actions, vm.ParentsPair);
+            if (vm.Children.Count > 0)
+            {
+                Heading2(list, Loc.Format("ui.gene.children", lang, ("n", vm.ChildCount.ToString())));
+                if (vm.ChildCount > DragonTabsPresenter.ChildrenPerPage) ChildrenPager(list, vm.ChildCount);
+                var children = Ui.Node("Children", list);
+                Ui.Column(children, Tokens.Space2);
+                UxId.Tag(children.gameObject, "dprof.gen.children");
+                foreach (var child in vm.Children)
+                    FamilyCard(children, child, "dprof.gen.child:" + child.DragonId);
+            }
+
             var head = Heading2(list, vm.KnownHeadText);
             UxId.Tag(head.gameObject, "dprof.gen.known");
 
@@ -307,7 +354,7 @@ namespace Dravio.UI.Screens
                 UxId.Tag(chip.gameObject, "dprof.gen.chip");
                 Ui.Text(chip.rectTransform, "Name", g.NameText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
                 Ui.Text(chip.rectTransform, "Value", g.ValueText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
-                string desc = g.NameText + ": " + g.DescText;
+                string desc = g.NameText + " · " + g.DescText;
                 var btn = chip.gameObject.AddComponent<Button>();
                 btn.transition = Selectable.Transition.None;
                 btn.onClick.AddListener(() => Ctx.Root.Toast(desc, ToastKind.Info));
@@ -321,37 +368,6 @@ namespace Dravio.UI.Screens
                 Ui.Text(unk.rectTransform, "Text", "? ×" + vm.UnknownCount, Tokens.TypeBody, Tokens.TextTertiary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
             }
 
-            Heading2(list, Loc.Get("ui.gene.parents"));
-            var parents = Ui.Node("Parents", list);
-            Ui.Column(parents, Tokens.Space2);
-            UxId.Tag(parents.gameObject, "dprof.gen.parents");
-            foreach (var p in vm.Parents)
-            {
-                var card = Ui.Image(parents, "Parent", p.Target != null ? Tokens.BgRaised : Tokens.BgPanelOpaque, Tokens.RadiusM, raycast: true);
-                Ui.Column(card.rectTransform, Tokens.Space1).padding = new RectOffset(26, 8, 8, 8);
-                Ui.Size(card, null, 64);
-                if (p.ElementId != null)
-                {
-                    var dot = Ui.Image(card.rectTransform, "Element", Tokens.Element(p.ElementId), 6);
-                    Ui.Le(dot).ignoreLayout = true;
-                    Ui.Place(dot.rectTransform, Ui.MiddleLeft, new Vector2(8, 0), new Vector2(12, 12));
-                }
-                Ui.Text(card.rectTransform, "Name", p.NameText, Tokens.TypeCaption, p.Target != null ? Tokens.TextPrimary : Tokens.TextSecondary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
-                var sub = Ui.Text(card.rectTransform, "Sub", p.TagText != null && p.SpeciesText != null ? p.SpeciesText + " · " + p.TagText : p.SpeciesText ?? p.TagText ?? "",
-                    Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
-                if (p.Target != null)
-                {
-                    string target = p.Target;
-                    var btn = card.gameObject.AddComponent<Button>();
-                    btn.transition = Selectable.Transition.None;
-                    btn.onClick.AddListener(() => Ctx.Root.Open(target));
-                }
-            }
-            var tree = Ui.Button(list, ButtonKind.Secondary, vm.Tree.LabelText, vm.Tree.UxId);
-            Ui.Size(tree, 200, Tokens.TouchMin);
-            var treeAction = vm.Tree;
-            tree.Clicked += () => ActionBinder.Run(Ctx, treeAction);
-
             Heading2(list, Loc.Get("ui.gene.elements"));
             var chips = Flow(list, "ElementChips", 28);
             UxId.Tag(chips.gameObject, "dprof.el.main");
@@ -362,6 +378,72 @@ namespace Dravio.UI.Screens
             Ui.Size(table, null, 20 * (vm.Elements.Count + 1));
             ElementRow(table, Loc.Get("ui.gene.col.element"), Loc.Get("ui.gene.col.affinity"), Loc.Get("ui.gene.col.mastery"), Loc.Get("ui.gene.col.resist"), true);
             foreach (var e in vm.Elements) ElementRow(table, e.NameText, e.AffinityText, e.MasteryText, e.ResistText, false);
+        }
+
+        void ChildrenPager(RectTransform list, int count)
+        {
+            int pages = 1 + (count - 1) / DragonTabsPresenter.ChildrenPerPage;
+            var row = Ui.Node("ChildrenPager", list);
+            Ui.Row(row, Tokens.Space2);
+            var prev = Ui.Button(row, ButtonKind.Icon, "‹", "dprof.gen.children.prev");
+            prev.SetEnabled(_childrenPage > 0, Loc.Get("ui.gene.first_page"));
+            prev.Clicked += () => ChangePage(-1);
+            var label = Ui.Text(row, "Page", (_childrenPage + 1) + " / " + pages, Tokens.TypeBody,
+                Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
+            Ui.Size(label, null, Tokens.TouchMin, 1);
+            var next = Ui.Button(row, ButtonKind.Icon, "›", "dprof.gen.children.next");
+            next.SetEnabled(_childrenPage + 1 < pages, Loc.Get("ui.gene.last_page"));
+            next.Clicked += () => ChangePage(1);
+
+            void ChangePage(int step)
+            {
+                _childrenPage = Mathf.Clamp(_childrenPage + step, 0, pages - 1);
+                _builtFor = null;
+                Refresh();
+            }
+        }
+
+        void FamilyAction(RectTransform list, ActionVM action)
+        {
+            var button = Ui.Button(list, ButtonKind.Secondary, action.LabelText, action.UxId);
+            Ui.FitWidth(button, 176);
+            button.Clicked += () => ActionBinder.Run(Ctx, action);
+        }
+
+        void FamilyCard(RectTransform list, ParentCardVM relative, string uxId)
+        {
+            bool active = relative.Target != null;
+            var card = Ui.Image(list, "Relative", active ? Tokens.BgRaised : Tokens.BgPanelOpaque, Tokens.RadiusM, raycast: active);
+            UxId.Tag(card.gameObject, uxId);
+            var rt = card.rectTransform;
+            Ui.Column(rt, Tokens.Space1).padding = new RectOffset(relative.ElementId != null ? 30 : 12, active ? 32 : 12, 8, 8);
+            Ui.Size(card, null, Tokens.TouchMin);
+            var details = new List<string>();
+            if (relative.SpeciesText != null && relative.SpeciesText != relative.NameText) details.Add(relative.SpeciesText);
+            if (relative.ElementId != null)
+            {
+                var dot = Ui.Image(rt, "Element", Tokens.Element(relative.ElementId), 6);
+                Ui.Le(dot).ignoreLayout = true;
+                Ui.Place(dot.rectTransform, Ui.MiddleLeft, new Vector2(10, 0), new Vector2(12, 12));
+                details.Add(Loc.Get("element." + relative.ElementId));
+            }
+            if (relative.TagText != null && relative.TagText != relative.NameText) details.Add(relative.TagText);
+            Ui.Text(rt, "Name", relative.NameText, Tokens.TypeBody, active ? Tokens.TextPrimary : Tokens.TextSecondary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+            if (details.Count > 0)
+                Ui.Text(rt, "Details", string.Join(" · ", details), Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+            if (relative.SharedText != null)
+                Ui.Text(rt, "Shared", relative.SharedText, Tokens.TypeCaption, Tokens.SuccessText, TextAnchor.MiddleLeft, true);
+            if (!active) return;
+            var arrow = Ui.Text(rt, "Open", "›", Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleCenter);
+            Ui.Le(arrow).ignoreLayout = true;
+            Ui.Place(arrow.rectTransform, Ui.MiddleRight, new Vector2(-8, 0), new Vector2(20, Tokens.TouchMin));
+            var button = card.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(() =>
+            {
+                if (Ctx.State.AnyDragon(relative.DragonId) != null) Ctx.Root.Open(relative.Target);
+                else Refresh();
+            });
         }
 
         static void ElementRow(RectTransform table, string a, string b, string c, string d, bool head)
@@ -473,6 +555,14 @@ namespace Dravio.UI.Screens
 
             // Nhóm 2: chăm sóc (ba chỉ số luôn hiện đủ, kèm chữ trạng thái và lý do) + việc hiện tại.
             Heading(list, Loc.Get("ui.dprof.group.care"));
+#if UNITY_EDITOR
+            if (!_vm.Preserved && Ctx.State.Account.TutorialDone)
+            {
+                var growth = Ui.Button(list, ButtonKind.Secondary, Loc.Get("ui.growth.title"), "dprof.growth");
+                Ui.Size(growth, height: Tokens.TouchMin);
+                growth.Clicked += () => Ctx.Root.Open(Dravio.Core.Navigation.DeepLink.Destination("dragon_growth", _dragonId));
+            }
+#endif
             var bioCol = Ui.Node("Bio", list);
             Ui.Column(bioCol, Tokens.Space1);
             UxId.Tag(bioCol.gameObject, "dprof.ov.bio");
@@ -495,7 +585,7 @@ namespace Dravio.UI.Screens
             _task = Line(list, "dprof.ov.task", Tokens.TypeBody, Tokens.TextSecondary);
 
             // Chi tiết: thêm chỉ số chiến đấu. Chế độ Đơn giản không nhồi bảng chỉ số vào Tổng quan.
-            if (_advanced)
+            if (_advanced && !_vm.Preserved && Ctx.State.Account.TutorialDone)
             {
                 Heading(list, Loc.Get("ui.dprof.group.combat"));
                 var grid = Ui.Node("Combat", list);

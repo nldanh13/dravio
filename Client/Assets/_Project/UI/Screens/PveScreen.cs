@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
+using Dravio.Core.Navigation;
 using Dravio.Core.Text;
 using Dravio.Domain.Fixtures;
 using Dravio.Domain.Presenters;
@@ -10,6 +11,7 @@ using Dravio.Domain.ViewModels;
 using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
 using Dravio.UI.Theme;
+using Dravio.UI.World;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -225,9 +227,9 @@ namespace Dravio.UI.Screens
     }
 
     /// <summary>
-    /// Chuẩn bị trận, mẫu K3 (S41, UX08 D2). Trái: 5 ô đội (Trước 2 · Sau 3), hàng chọn rồng theo cấp; rồng không dùng được
+    /// Chuẩn bị trận, mẫu K3 (S41, UX08 D2). Trái: 5 ô đội (Trước 3 · Sau 2), hàng chọn rồng theo cấp; rồng không dùng được
     /// mờ kèm một lý do. Phải: kẻ địch, chiến thuật (chạm đổi vòng), cảnh báo ít rồng, Điền đội lần trước, nút Đánh (64).
-    /// Deeplink: <c>pve_prep?stage=PVE_00n</c>.
+    /// <c>pve_prep?stage=PVE_001&amp;dragon=…&amp;parent=…</c> opens the family chosen on the growth screen.
     /// </summary>
     public sealed class PvePrepScreen : ViewBase
     {
@@ -250,21 +252,19 @@ namespace Dravio.UI.Screens
         HashSet<string> _seenReactions;
         readonly HashSet<string> _freshReactions = new HashSet<string>();
         UiButton _fight;
-        string _stage, _tactics, _signature;
-        string[] _lineup = new string[PveCatalog.TeamMax];
+        string _signature;
+        PveSquadDraft _draft;
+        RectTransform _family;
+        IslandPairStage _portrait;
+        string _familyKey;
+        float _started;
         PrepScreenVM _vm;
+
+        public override DeepLink RebuildLink => _draft?.RebuildLink() ?? Link;
 
         protected override void Build()
         {
-            var s = Ctx.State;
-            _stage = Link.Arg("stage") ?? PvePresenter.NextStage(s, Ctx.Rules.Pve).Id;
-            _tactics = s.Pve.Tactics;
-            // Mặc định: đội lần trước, bỏ rồng không còn dùng được (S41 §5.1).
-            for (int i = 0; i < _lineup.Length; i++)
-            {
-                var d = s.Dragon(s.Pve.LastLineup[i]);
-                _lineup[i] = d != null && PvePresenter.Ineligible(d, Ctx.Now) == null ? d.Id : null;
-            }
+            _draft = new PveSquadDraft(Ctx.State, Link, Ctx.Now, Ctx.Rules);
 
             _chrome = ScreenChrome.Build((RectTransform)transform, "pve_prep", Ctx.Root);
 
@@ -274,12 +274,16 @@ namespace Dravio.UI.Screens
             left.offsetMin = Vector2.zero;
             left.offsetMax = new Vector2(-Tokens.Space2, 0);
             var leftContent = Ui.ScrollV(left, Tokens.Space1, out _);
+            _family = Ui.Node("Together", leftContent);
+            Ui.Column(_family, Tokens.Space1);
             _slots = Ui.Node("Slots", leftContent);
             UxId.Tag(_slots.gameObject, "prep.slots");
             Ui.Row(_slots, Tokens.Space2, TextAnchor.LowerLeft);
             _links = Ui.Node("Links", leftContent);
             Ui.Size(_links, null, LinkH);
             UxId.Tag(_links.gameObject, "prep.reaction_links");
+            Ui.Text(leftContent, "Guide", Loc.Get("ui.prep.field_guide"), Tokens.TypeCaption, Tokens.TextSecondary,
+                TextAnchor.UpperLeft, true);
             _roster = Ui.Node("Roster", leftContent);
             Ui.Column(_roster, Tokens.Space1);
             UxId.Tag(_roster.gameObject, "prep.roster");
@@ -290,26 +294,49 @@ namespace Dravio.UI.Screens
             srt.anchorMax = Vector2.one;
             srt.offsetMin = new Vector2(Tokens.Space2, 0);
             srt.offsetMax = Vector2.zero;
-            var sideArea = Ui.Node("List", srt);
-            Ui.Stretch(sideArea, 12, 12, 12, 12);
+            var controls = Ui.Stretch(Ui.Node("Controls", srt), 12, 12, 12, 12);
+            Ui.Column(controls, Tokens.Space2);
+            var sideArea = Ui.Node("List", controls);
+            Ui.Le(sideArea).flexibleHeight = 1;
             var sideContent = Ui.ScrollV(sideArea, Tokens.Space2, out _);
             _side = Ui.Node("Values", sideContent);
             Ui.Column(_side, Tokens.Space2);
-            _fight = Ui.Button(sideContent, ButtonKind.Primary, "", "prep.fight");
+            _fight = Ui.Button(controls, ButtonKind.Primary, "", "prep.fight");
             Ui.Size(_fight, null, Tokens.TouchPrimary);
-            _fight.Clicked += () => Pve.Fight(Ctx, _vm?.Fight, OnResultTarget);
+            _fight.Clicked += Fight;
+        }
+
+        void Fight()
+        {
+            if (!isActiveAndEnabled || !_fight.Interactable) return;
+            string shown = _vm?.Fight.Payload;
+            Refresh();
+            // A roster transfer between the last frame and the tap can remove
+            // a member. Let the player review the updated team before sending.
+            if (shown != _vm.Fight.Payload)
+            {
+                Ctx.Root.Toast(Loc.Get("error.LINEUP_INVALID"), ToastKind.Info);
+                return;
+            }
+            Pve.Fight(Ctx, _vm.Fight, OnResultTarget);
         }
 
         public override void Refresh()
         {
-            _vm = PvePresenter.Prep(Ctx.State, _stage, _lineup, _tactics, Ctx.Now, Loc.Current, Ctx.Rules);
-            _stage = _vm.StageId;
+            _vm = _draft.Preview(Ctx.State, Ctx.Now, Loc.Current, Ctx.Rules);
             _chrome.Title.text = _vm.TitleText;
             ActionBinder.Apply(_fight, _vm.Fight);
 
             var sb = new StringBuilder(_vm.TacticsText);
             foreach (var d in _vm.Slots) sb.Append('|').Append(d?.DragonId).Append(d?.ReasonText);
-            foreach (var d in _vm.Roster) sb.Append('|').Append(d.DragonId).Append(d.Eligible).Append(d.ReasonText).Append(d.LevelText).Append(d.HpText);
+            foreach (var d in _vm.Roster)
+            {
+                var dragon = Ctx.State.Dragon(d.DragonId);
+                sb.Append('|').Append(d.DragonId).Append(d.Eligible).Append(d.ReasonText)
+                    .Append(d.NameText).Append(d.LevelText).Append(d.HpText).Append(dragon.Age);
+                foreach (var skill in dragon.Skills)
+                    if (skill.Slot > 0) sb.Append('|').Append(skill.Id).Append(':').Append(skill.Slot).Append(':').Append(skill.Level);
+            }
             sb.Append(_vm.AutoFill != null).Append(_vm.FewerText);
             foreach (var h in _vm.Reactions) sb.Append('|').Append(h.ReactionId).Append(h.FromSlot).Append(h.ToSlot);
             sb.Append(_vm.MoreReactionsText);
@@ -317,11 +344,46 @@ namespace Dravio.UI.Screens
             if (sig == _signature) return;
             _signature = sig;
             TrackReactions();
+            BuildFamily();
             BuildSlots();
             BuildLinks();
             BuildRoster();
             BuildSide();
         }
+
+        void BuildFamily()
+        {
+            var parent = _draft.SelectedParent(Ctx.State);
+            var child = parent != null ? Ctx.State.Dragon(_draft.FocusId) : null;
+            string key = parent == null ? null : $"{parent.Id}/{parent.Age}/{child.Id}/{child.Age}";
+            if (_portrait != null && key == _familyKey) return;
+            ReleaseFamily();
+            Pve.Clear(_family);
+            _family.gameObject.SetActive(parent != null);
+            if (parent == null || !isActiveAndEnabled) return;
+            _familyKey = key;
+            var host = Ui.Node("Family", _family);
+            Ui.Size(host, null, 140);
+            string Age(DragonState d) => d.Age == AgeStage.Adult ? "adult" : "juvenile";
+            _portrait = new IslandPairStage(host, parent.SpeciesId, child.SpeciesId,
+                parent.ElementPrimary, child.ElementPrimary, Age(parent), Age(child),
+                parent.KnownGenes, child.KnownGenes);
+            _started = Time.unscaledTime;
+            string caption = Loc.Format("ui.prep.family", ("parent", DragonPresenter.DisplayName(parent, Loc.Current)),
+                ("child", DragonPresenter.DisplayName(child, Loc.Current)));
+            var label = Ui.Text(_family, "Family", caption, Tokens.TypeBody, Tokens.TextPrimary,
+                TextAnchor.MiddleCenter, true, FontStyle.Bold);
+            UxId.Tag(label.gameObject, "prep.family");
+        }
+
+        void ReleaseFamily()
+        {
+            _portrait?.Dispose();
+            _portrait = null;
+        }
+
+        void OnDisable() { ReleaseFamily(); _signature = null; }
+        void OnEnable() => _signature = null;
 
         /// <summary>Đánh dấu phản ứng vừa mở so với lần dựng trước. Lần dựng đầu (đội lần trước) không chạy hiệu ứng.</summary>
         void TrackReactions()
@@ -345,6 +407,7 @@ namespace Dravio.UI.Screens
 
         void LateUpdate()
         {
+            _portrait?.Render(Time.unscaledTime - _started);
             // Use the laid-out card rectangles, not the old fixed 80dp stride.
             // This also keeps links attached after a viewport or text-scale change.
             if (_links == null) return;
@@ -447,8 +510,8 @@ namespace Dravio.UI.Screens
                 var col = Ui.Node("Slot" + i, _slots);
                 Ui.Size(col, Tokens.TouchMin, null, 1);
                 Ui.Column(col, Tokens.Space1);
-                // Front/back labels retain the actual team order (0–1 / 2–4).
-                if (i == 0 || i == 2)
+                // S41 uses three front slots and two rear slots.
+                if (i == 0 || i == 3)
                     Ui.Text(col, "Row", Loc.Get(i == 0 ? "ui.prep.front" : "ui.prep.back"), Tokens.TypeCaption,
                         Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
                 var d = _vm.Slots[i];
@@ -458,8 +521,11 @@ namespace Dravio.UI.Screens
                 var layout = Ui.Column(box.rectTransform, Tokens.Space1, TextAnchor.UpperCenter);
                 layout.padding = new RectOffset(4, 4, 8, 8);
                 UxId.Tag(box.gameObject, "prep.slot." + i);
+                int slot = i;
+                var drag = box.gameObject.AddComponent<PveSlotDrag>();
                 if (d == null)
                 {
+                    drag.Bind(slot, null, _slots, _roster);
                     Ui.Text(box.rectTransform, "Empty", Loc.Format("ui.prep.empty_slot", ("n", (i + 1).ToString())),
                         Tokens.TypeBody, Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
                     continue;
@@ -472,12 +538,25 @@ namespace Dravio.UI.Screens
                 Ui.Text(box.rectTransform, "Level", d.LevelText + " · " + d.HpText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
                 Ui.Text(box.rectTransform, "Match", d.MatchText, Tokens.TypeCaption,
                     d.Match > 0 ? Tokens.SuccessText : d.Match < 0 ? Tokens.DangerText : Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
-                int slot = i;
+                if (!d.Eligible && d.ReasonText != null)
+                {
+                    Ui.Ring(box.rectTransform, "Invalid", Tokens.DangerText, Tokens.RadiusM, 2);
+                    Ui.Text(box.rectTransform, "Reason", d.ReasonText, Tokens.TypeCaption, Tokens.DangerText,
+                        TextAnchor.MiddleCenter, true);
+                }
+                drag.Bind(slot, target =>
+                {
+                    if (!box.gameObject.activeInHierarchy || _vm.Fight.Pending) return;
+                    if (target < 0) _draft.Remove(slot, d.DragonId);
+                    else _draft.Swap(slot, d.DragonId, target);
+                    Refresh();
+                }, _slots, _roster);
                 var btn = box.gameObject.AddComponent<Button>();
                 btn.transition = Selectable.Transition.None;
                 btn.onClick.AddListener(() =>
                 {
-                    _lineup[slot] = null;
+                    if (!box.gameObject.activeInHierarchy || _vm.Fight.Pending) return;
+                    _draft.Remove(slot, d.DragonId);
                     Refresh();
                 });
             }
@@ -502,7 +581,12 @@ namespace Dravio.UI.Screens
                 Ui.Size(info, 0, null, 1);
                 Ui.Column(info, Tokens.Space1);
                 Ui.Text(info, "Name", d.NameText + " · " + d.LevelText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
-                Ui.Text(info, "Info", d.ElementText + " · " + d.HpText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                var dragon = Ctx.State.Dragon(d.DragonId);
+                string age = Loc.Get(DragonPresenter.AgeKey(dragon.Age));
+                Ui.Text(info, "Info", age + " · " + d.ElementText + " · " + d.HpText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                var skills = Ui.Text(info, "Skills", PveSquadDraft.Skills(dragon, Loc.Current, Ctx.Rules),
+                    Tokens.TypeCaption, d.InTeam ? Tokens.BrandPrimary : Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                UxId.Tag(skills.gameObject, "prep.skills:" + dragon.Id);
                 Ui.Text(info, "State", d.ReasonText ?? d.MatchText, Tokens.TypeCaption,
                     d.ReasonText != null ? Tokens.TextSecondary : d.Match > 0 ? Tokens.SuccessText : d.Match < 0 ? Tokens.DangerText : Tokens.TextSecondary,
                     TextAnchor.MiddleLeft, true);
@@ -510,27 +594,15 @@ namespace Dravio.UI.Screens
                 var vm = d;
                 var btn = row.gameObject.AddComponent<Button>();
                 btn.transition = Selectable.Transition.None;
-                btn.onClick.AddListener(() => Pick(vm));
+                btn.onClick.AddListener(() => { if (row.gameObject.activeInHierarchy) Pick(vm); });
             }
         }
 
         void Pick(PrepDragonVM d)
         {
-            if (d.InTeam)
-            {
-                int at = Array.IndexOf(_lineup, d.DragonId);
-                if (at >= 0) _lineup[at] = null;
-                Refresh();
-                return;
-            }
-            if (!d.Eligible)
-            {
-                Ctx.Root.Toast(d.ReasonText, ToastKind.Info);
-                return;
-            }
-            int free = Array.IndexOf(_lineup, null);
-            if (free < 0) return;
-            _lineup[free] = d.DragonId;
+            if (_vm.Fight.Pending) return;
+            string reason = _draft.Toggle(Ctx.State, Ctx.Now, d.DragonId);
+            if (reason != null) Ctx.Root.Toast(Loc.Get(reason), ToastKind.Info);
             Refresh();
         }
 
@@ -544,8 +616,8 @@ namespace Dravio.UI.Screens
             Ui.Size(tactics, null, Tokens.TouchMin);
             tactics.Clicked += () =>
             {
-                int i = Array.IndexOf(PvePresenter.Tactics, _tactics);
-                _tactics = PvePresenter.Tactics[(i + 1) % PvePresenter.Tactics.Length];
+                if (!tactics.gameObject.activeInHierarchy || _vm.Fight.Pending) return;
+                _draft.CycleTactics();
                 Refresh();
             };
             Ui.Text(_side, "TacticsDesc", _vm.TacticsDesc, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
@@ -562,9 +634,8 @@ namespace Dravio.UI.Screens
                 Ui.Size(fill, null, Tokens.TouchMin);
                 fill.Clicked += () =>
                 {
-                    var s = Ctx.State;
-                    for (int i = 0; i < _lineup.Length; i++) _lineup[i] = s.Pve.LastLineup[i];
-                    _tactics = s.Pve.Tactics;
+                    if (!fill.gameObject.activeInHierarchy || _vm.Fight.Pending) return;
+                    _draft.FillLast(Ctx.State, Ctx.Now);
                     Refresh();
                 };
             }
@@ -631,7 +702,7 @@ namespace Dravio.UI.Screens
         }
 
         /// <summary>"Đánh lại" cùng màn giữ đội đang chọn; đích khác mở như thường.</summary>
-        bool OnResultTarget(string target) => target == "pve_prep?stage=" + _stage;
+        bool OnResultTarget(string target) => target == "pve_prep?stage=" + _draft.StageId;
     }
 
     /// <summary>Phần dùng chung của bản đồ, chuẩn bị và hộp kết quả (S43, L4).</summary>
@@ -708,11 +779,11 @@ namespace Dravio.UI.Screens
                 Title = vm.TitleText,
                 Closable = false,
                 Width = 400,
-                BuildBody = (body, c) => ResultBody(body, c, vm, stay),
+                BuildBody = (body, c) => ResultBody(body, c, vm, o, stay),
             });
         }
 
-        static void ResultBody(RectTransform body, GameContext ctx, PveResultVM vm, Func<string, bool> stay)
+        static void ResultBody(RectTransform body, GameContext ctx, PveResultVM vm, BattleOutcome outcome, Func<string, bool> stay)
         {
             var head = Ui.Node("Head", body);
             Ui.Column(head, Tokens.Space2);
@@ -730,13 +801,18 @@ namespace Dravio.UI.Screens
             }
             if (vm.Rewards.Count > 0) Rewards(body, vm.Rewards, false, "result.rewards");
             if (vm.EggText != null) Ui.Text(body, "Egg", vm.EggText, Tokens.TypeBody, Tokens.BrandPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
-            foreach (var (name, xp) in vm.Xp)
+            // A replay may be viewed after another level-up. Use the receipt for
+            // the numbers and the active roster only to resolve profile links.
+            if (outcome.Progress.Count > 0)
             {
-                var row = Ui.Node("Xp", body);
-                Ui.Column(row, Tokens.Space1);
-                Ui.Text(row, "Name", name, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
-                Ui.Text(row, "Value", xp, Tokens.TypeCaption, Tokens.SuccessText, TextAnchor.MiddleLeft, true);
+                foreach (var id in outcome.Team)
+                {
+                    var d = ctx.State.AnyDragon(id);
+                    var xp = PveSquadDraft.Progress(outcome, id, Loc.Current);
+                    if (d != null && xp != null) ProgressRow(body, DragonPresenter.DisplayName(d, Loc.Current), xp, id);
+                }
             }
+            else foreach (var (name, xp) in vm.Xp) ProgressRow(body, name, xp, null);
             if (vm.LeftText != null) Ui.Text(body, "Left", vm.LeftText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
             if (vm.NoRewardText != null) Ui.Text(body, "NoReward", vm.NoRewardText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
             if (vm.TipText != null)
@@ -750,6 +826,32 @@ namespace Dravio.UI.Screens
             Ui.Size(actions, null, Tokens.TouchPrimary);
             foreach (var a in vm.Secondary) AddAction(actions, ctx, a, ButtonKind.Secondary, stay);
             AddAction(actions, ctx, vm.Primary, ButtonKind.Primary, stay);
+#if UNITY_EDITOR
+            foreach (var id in outcome.Team)
+            {
+                var dragon = ctx.State.Dragon(id);
+                if (dragon == null || (dragon.Age == AgeStage.Adult && dragon.ParentIds?.Length != 2)) continue;
+                var open = Ui.Button(body, ButtonKind.Secondary,
+                    Loc.Format("ui.result.grow", ("name", DragonPresenter.DisplayName(dragon, Loc.Current))),
+                    "result.growth:" + id);
+                Ui.Size(open, null, Tokens.TouchMin);
+                open.Clicked += () =>
+                {
+                    if (!open.gameObject.activeInHierarchy || ctx.State.Dragon(id) == null) return;
+                    ctx.Root.CloseDialog();
+                    ctx.Root.Open(DeepLink.Destination("dragon_growth", id));
+                };
+            }
+#endif
+        }
+
+        static void ProgressRow(RectTransform body, string name, string xp, string id)
+        {
+            var row = Ui.Node("Xp", body);
+            Ui.Column(row, Tokens.Space1);
+            Ui.Text(row, "Name", name, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
+            var value = Ui.Text(row, "Value", xp, Tokens.TypeBody, Tokens.SuccessText, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+            if (id != null) UxId.Tag(value.gameObject, "result.progress:" + id);
         }
 
         static void AddAction(RectTransform row, GameContext ctx, ActionVM a, ButtonKind kind, Func<string, bool> stay)

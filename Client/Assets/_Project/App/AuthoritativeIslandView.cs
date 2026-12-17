@@ -64,6 +64,11 @@ namespace Dravio.App
         public bool InputEnabled => OwnsSurface && _world?.Camera.InputEnabled == true;
         public RectTransform CanvasRoot => _canvas.Root;
         public Action OpenDiagnostics { get; set; }
+        public Action OpenBattle { get; set; }
+        public Action<string> OpenDragonBattle { get; set; }
+        public Action<string> OpenHatchery { get; set; }
+        public Action<string> OpenPairs { get; set; }
+        internal ReadPresentationClock Clock => _clock;
 
         public AuthoritativeIslandView(GameContext ctx, Transform host, Func<bool> isIslandSurface)
         {
@@ -153,7 +158,9 @@ namespace Dravio.App
 
         IslandHudCapabilities HudCapabilities => IslandHudCapabilities.Overview | IslandHudCapabilities.Wallet |
             IslandHudCapabilities.Jobs | IslandHudCapabilities.Quests | IslandHudCapabilities.Dragons |
-            IslandHudCapabilities.Settings | (_ctx.Bus.LocalP1Available ? IslandHudCapabilities.Build : IslandHudCapabilities.None);
+            IslandHudCapabilities.Settings | (_ctx.Bus.LocalP1Available ? IslandHudCapabilities.Build : IslandHudCapabilities.None) |
+            (_ctx.Bus.LocalBattleAvailable && _shown?.ConfigVersion == 1 && OpenBattle != null
+                ? IslandHudCapabilities.Pve : IslandHudCapabilities.None);
 
         void NavigateHud(string target)
         {
@@ -173,6 +180,7 @@ namespace Dravio.App
             {
                 case "build_catalog": if (_ctx.Bus.LocalP1Available) OpenPanel(PanelView.Build); break;
                 case "todo": OpenPanel(PanelView.Jobs); break;
+                case "pve": if (_ctx.Bus.LocalBattleAvailable && !_ctx.Bus.LocalBusy) OpenBattle?.Invoke(); break;
                 case "quest": OpenPanel(PanelView.Quests); break;
                 case "dragon_list": OpenPanel(PanelView.Dragons); break;
             }
@@ -278,7 +286,7 @@ namespace Dravio.App
                 snapshot.ConfigVersion, snapshot.ServerReady, Loc.Current, DisplaySettings.TextScale, DisplaySettings.UiScale,
                 DisplaySettings.HighContrast, Skin.Id, _world.WorkPreviewActive, _world.CanCheerCourier,
                 _panelView, _panelOpen, _kind, _id, _selectionNotice, _dismissedReceipt,
-                _ctx.GameState.CanWrite, _ctx.GameState.CanCollectAll, _ctx.Bus.LocalBusy, _ctx.Bus.BattlePending,
+                _ctx.GameState.CanWrite, _ctx.GameState.CanCollectAll, _ctx.GameState.CanHatch, _ctx.Bus.LocalBusy, _ctx.Bus.BattlePending,
                 _ctx.GameState.Pending, _ctx.GameState.StorageBlocked,
                 _ctx.GameState.ConnectionReason, _confirmAction != null, HudCapabilities, receipt?.RequestId, receipt?.Committed, receipt?.ErrorCode);
             if (_uiKey != key)
@@ -314,6 +322,7 @@ namespace Dravio.App
             // Leave placement, care input, other panels and unrelated results intact.
             if (_panelView != PanelView.Jobs && (_panelView != PanelView.Overview || _kind == "dragon")) return false;
             return receipt == null || receipt.RequestId == _dismissedReceipt || receipt.Endpoint == "battle.resolve" ||
+                SessionBarrier.IsHatchMutation(receipt.Endpoint) ||
                 (receipt.Committed && (receipt.Endpoint == "building.create" || receipt.Endpoint == "building.upgrade"));
         }
 
@@ -464,9 +473,13 @@ namespace Dravio.App
                     case PanelView.Build: BuildConstruction(body, snapshot); break;
                     case PanelView.Rest: BuildRestPanel(body, snapshot); break;
                     case PanelView.Work: BuildWork(body, snapshot); break;
-                    case PanelView.Jobs: BuildHarvests(body, snapshot); BuildJobs(body, snapshot); break;
+                    case PanelView.Jobs: HatchEntry(body, snapshot, "jobs"); BuildHarvests(body, snapshot); BuildJobs(body, snapshot); break;
                     case PanelView.Quests: BuildQuests(body, snapshot); break;
-                    case PanelView.Dragons: BuildDragons(body, snapshot); break;
+                    case PanelView.Dragons:
+                        HatchEntry(body, snapshot, "dragons");
+                        PairEntry(body, snapshot);
+                        BuildDragons(body, snapshot);
+                        break;
                     case PanelView.Wallet: BuildWallet(body, snapshot); break;
                     case PanelView.Settings: BuildSettings(body); break;
                     default: BuildOverview(body, snapshot); break;
@@ -487,6 +500,7 @@ namespace Dravio.App
         void BuildJobsDock(SliceSnapshot snapshot, IslandHudVM hud)
         {
             bool tracking = BuildQuestDock(snapshot);
+            bool hatch = HatchEntry(_canvas.Jobs, snapshot, "dock");
             if (!tracking && !hud.TutorialMode && hud.Builders.Count == 0 && _ctx.Bus.LocalP1Available &&
                 _ctx.GameState.CanWrite && !_ctx.Bus.LocalBusy && !_ctx.Bus.BattlePending &&
                 LocalConstructionPresentation.TryHqGoal(snapshot, out var hq, out var next))
@@ -499,7 +513,7 @@ namespace Dravio.App
                 _canvas.ShowJobs(true);
                 return;
             }
-            _canvas.ShowJobs(tracking || (hud.Builders.Count > 0 && !hud.TutorialMode));
+            _canvas.ShowJobs(hatch || tracking || (hud.Builders.Count > 0 && !hud.TutorialMode));
             int generation = _generation;
             for (int i = 0; i < hud.Builders.Count; i++)
             {
@@ -606,6 +620,11 @@ namespace Dravio.App
             {
                 var reconnect = Button(body, T("reconnect"), "auth.reconnect", () => RunOperation(LocalOperation.Reconnect));
                 BindEnabled(reconnect, body, BusyReason);
+                if (NeedsLogin(_ctx.GameState))
+                {
+                    var login = Button(body, Loc.Get("ui.local_diag.new_session"), "auth.login", () => RunOperation(LocalOperation.NewSession));
+                    BindEnabled(login, body, BusyReason);
+                }
             }
             if (_ctx.GameState.Pending)
             {
@@ -616,6 +635,10 @@ namespace Dravio.App
                 BindEnabled(retry, body, BusyReason);
             }
         }
+
+        internal static bool NeedsLogin(GameState state) =>
+            state.ConnectionReason == LocalConnectionReason.AuthenticationFailed ||
+            state.ConnectionReason == LocalConnectionReason.SessionReplaced;
 
         string BusyReason() => _ctx.Bus.LocalBusy ? Loc.Get("ui.local_connection.working") : null;
         void RunOperation(LocalOperation operation)
@@ -681,9 +704,61 @@ namespace Dravio.App
             else if (!inWorld) Label(body, T("unknown_model"));
             BuildFeedback(body, snapshot);
             DragonVitals(body, snapshot, dragon);
+            GrowthEntry(body, snapshot, dragon);
             if (inWorld && snapshot.CompletedSteps.Length == 11) WorkEntry(body, snapshot, "dragon", dragon.Id);
             if (snapshot.CompletedSteps.Length == 11) BuildCare(body, snapshot, dragon);
             if (inWorld) RestControl(body, snapshot, dragon.Id);
+            PairEntry(body, snapshot, dragon.Id);
+        }
+
+        // The 015 snapshot includes current age, not a growth deadline.
+        // Keep the same profile selected during refresh. No local clock or
+        // related dragon IDs are consulted when creating the PvE draft.
+        void GrowthEntry(Transform body, SliceSnapshot snapshot, SliceSnapshot.DragonRow dragon)
+        {
+            bool Current() => OwnsSurface && _kind == "dragon" && _id == dragon.Id &&
+                _ctx.GameState.CanWrite && !_ctx.Bus.LocalBusy && !_ctx.Bus.BattlePending &&
+                SameCheckpoint(snapshot, _ctx.GameState.Snapshot);
+            if (snapshot.CompletedSteps?.Length != 11 || snapshot.ConfigVersion != 1 || !snapshot.ServerReady ||
+                !Current()) return;
+            if (dragon.Age != "adult")
+            {
+                Label(body, Loc.Get("ui.growth.local"));
+                Button(body, T("refresh"), "auth.growth.refresh", () =>
+                {
+                    if (Current()) RunOperation(LocalOperation.Refresh);
+                });
+            }
+            if (OpenDragonBattle == null || !_ctx.Bus.LocalBattleAvailable) return;
+            string reason = IslandBattlePlan.IneligibleKey(dragon);
+            var party = Button(body, Loc.Get("ui.growth.party"), "auth.growth.party", () =>
+            {
+                if (Current() && IslandBattlePlan.Eligible(dragon)) OpenDragonBattle(dragon.Id);
+            }, primary: reason == null);
+            if (reason != null)
+            {
+                party.SetEnabled(false, Loc.Get(reason));
+                Label(body, Loc.Get(reason));
+            }
+        }
+
+        void PairEntry(Transform body, SliceSnapshot snapshot, string dragonId = null)
+        {
+            if (OpenPairs == null || !CanGuide(snapshot)) return;
+            string source = dragonId == null ? "dragons" : "dragon";
+            Button(body, Loc.Get("ui.pair.title"), "auth.pair.open." + source, () =>
+            {
+                if (CanGuide(snapshot)) OpenPairs(dragonId);
+            });
+        }
+
+        internal void OpenEggQuest(string questId)
+        {
+            var snapshot = _ctx.GameState.Snapshot;
+            if (!CanGuide(snapshot) || !snapshot.Quests.Any(q => q.Id == questId &&
+                q.PeriodId == "lifetime" && !q.Claimed)) return;
+            _trackedQuest = questId;
+            OpenPanel(PanelView.Quests);
         }
 
         void BuildDragons(Transform body, SliceSnapshot snapshot)
@@ -712,13 +787,35 @@ namespace Dravio.App
             BindEnabled(refresh, body, BusyReason);
         }
 
+        bool HatchEntry(Transform parent, SliceSnapshot snapshot, string where)
+        {
+            if (OpenHatchery == null || !_ctx.GameState.CanHatch || !_ctx.Bus.LocalP1Available ||
+                _ctx.Bus.BattlePending || _ctx.Bus.LocalBusy) return false;
+            var job = snapshot.Jobs.FirstOrDefault(j => LocalHatchPreview.IsHatchJob(snapshot, j));
+            if (where == "dock" && job == null && snapshot.Eggs.Length == 0) return false;
+            var button = Button(parent, "", "auth.hatch." + where, () =>
+            {
+                if ((where != "dock" || (!_panelOpen && InputEnabled)) && SameCheckpoint(snapshot, _ctx.GameState.Snapshot))
+                    OpenHatchery(null);
+            });
+            BindLabel(button, () => job == null ? Loc.Get("ui.hatch.title") + "  ·  " + N(snapshot.Eggs.Length) :
+                (ServerNow >= job.EndAtMilliseconds ? Loc.Get("ui.hatch.claim") :
+                    Loc.Get("ui.hatch.title") + "  ·  " + AuthoritativeIslandPresentation.JobTime(job, ServerNow, Loc.Current)));
+            return true;
+        }
+
         void BuildJobs(Transform body, SliceSnapshot snapshot)
         {
             Label(body, T("jobs"), true);
             if (snapshot.Jobs.Length == 0) Label(body, T("no_jobs"));
             foreach (var row in snapshot.Jobs)
             {
-                var button = Button(body, "", "auth.select.job:" + row.Id, () => Select("job", row.Id));
+                var button = Button(body, "", "auth.select.job:" + row.Id, () =>
+                {
+                    if (_ctx.GameState.CanHatch && OpenHatchery != null && LocalHatchPreview.IsHatchJob(snapshot, row))
+                        OpenHatchery(null);
+                    else Select("job", row.Id);
+                });
                 BindLabel(button, () => SelectedLabel("job", row.Id, JobTitle(snapshot, row) + "\n" + AuthoritativeIslandPresentation.JobTime(row, ServerNow, Loc.Current)));
             }
         }

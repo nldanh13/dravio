@@ -14,17 +14,18 @@ using BridgeCore = editorbridge::Dravio.Core.Network;
 
 namespace Dravio.Tests
 {
-    public sealed class LocalP1BridgeTests
+    public sealed partial class LocalP1BridgeTests
     {
         const string Uid = "00000000-0000-4000-8000-000000000051";
         const string Time0 = "2026-12-11T00:00:00.000Z";
         static byte[] Raw(object value) => JsonSerializer.SerializeToUtf8Bytes(value);
-        static Wire.SliceCodec Codec(bool local = true, bool bulk = false)
+        static Wire.SliceCodec Codec(bool local = true, bool bulk = false, bool hatch = false)
         {
             for (var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); d != null; d = d.Parent)
             {
                 var p = Path.Combine(d.FullName, "GameData", "contracts", "vertical-slice-v1", "schema.json");
-                if (File.Exists(p)) return new Wire.SliceCodec(File.ReadAllBytes(p), allowLocalP1: local, allowCollectAll: bulk);
+                if (File.Exists(p)) return new Wire.SliceCodec(File.ReadAllBytes(p), allowLocalP1: local,
+                    allowCollectAll: bulk, allowHatch: hatch);
             }
             throw new InvalidOperationException("Generated contract missing");
         }
@@ -66,10 +67,15 @@ namespace Dravio.Tests
         [Test]
         public void Named_actions_build_exact_schema_payloads_from_the_checkpoint()
         {
-            var codec = Codec(bulk: true); var view = View();
+            var codec = Codec(bulk: true, hatch: true); var view = View();
             foreach (BridgeCore.LocalP1Action action in Enum.GetValues(typeof(BridgeCore.LocalP1Action)))
             {
                 var command = Command(action);
+                if (command.IsHatch)
+                {
+                    AssertHatchPlan(codec, action);
+                    continue;
+                }
                 var plan = Bridge.EditorP1Plan.Build(view, command);
                 Assert.AreEqual(command.Endpoint, plan.Endpoint);
                 codec.ValidatePayload(plan.Endpoint, plan.Payload);

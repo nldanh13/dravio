@@ -12,9 +12,9 @@ using UnityEngine.UI;
 namespace Dravio.UI.Screens
 {
     /// <summary>
-    /// Phả hệ <c>genetics_view</c> (S32 §3, H04 §4, UX08 C4, wireframe W30). Cây ngang, rồng hiện tại bên trái; nút
-    /// 160 × 48 (chip nguyên tố, tên, loài); mặc định 2 đời, "+ Tải đời trước" thêm một đời (tối đa 5 đời tính cả rồng
-    /// hiện tại); rồng đã thả mờ + "đã thả", chạm không mở hồ sơ. Cây rộng hơn màn thì kéo ngang. Chú giải góc trái dưới.
+    /// Phả hệ <c>genetics_view</c> (S32 §3, H04 §4, UX08 C4, wireframe W30). Cây ngang, rồng hiện tại bên trái,
+    /// thẻ tự giãn theo chữ, mặc định 2 đời. "+ Tải đời trước" thêm một đời (tối đa 5 đời tính cả rồng
+    /// hiện tại). Chạm rồng đã thả để xem loài đã biết trong Codex. Cây cuộn hai chiều.
     /// Deeplink: <c>genetics_view?id=DRG_x</c>.
     /// </summary>
     public sealed class PedigreeScreen : ViewBase
@@ -31,6 +31,7 @@ namespace Dravio.UI.Screens
         string _dragonId, _signature;
         int _depth = DragonTabsPresenter.PedigreeDefaultDepth;
         PedigreeVM _vm;
+        float _rowHeight;
 
         protected override void Build()
         {
@@ -62,14 +63,27 @@ namespace Dravio.UI.Screens
 
             var center = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, Loc.Get("ui.gtree.center"), "gtree.center", new Vector2(104, Tokens.TouchMin));
             Ui.Size(center, 104, Tokens.TouchMin);
-            center.Clicked += () => _scroll.normalizedPosition = new Vector2(0, 0.5f);
+            center.Clicked += () => FocusNode(_vm.Nodes[0]);
             _expand = Ui.Button(_chrome.TopRight, ButtonKind.Primary, "", "gtree.expand", new Vector2(160, Tokens.TouchMin));
             Ui.Size(_expand, 160, Tokens.TouchMin);
-            _expand.Clicked += () =>
-            {
-                _depth++;
-                Refresh();
-            };
+            _expand.Clicked += () => Expand(_vm.Nodes.Find(n => n.CanExpand));
+        }
+
+        void FocusNode(PedigreeNodeVM node)
+        {
+            _scroll.StopMovement();
+            _canvas.anchoredPosition = new Vector2(-node.Generation * (NodeW + ColGap),
+                (node.Row + .5f) * _rowHeight - _canvas.rect.height * .5f);
+        }
+
+        void Expand(PedigreeNodeVM branch)
+        {
+            if (_vm?.Expand == null) return;
+            _depth++;
+            Refresh();
+            if (branch == null || _vm == null) return;
+            var node = _vm.Nodes.Find(n => n.Generation == branch.Generation && n.Slot == branch.Slot);
+            if (node != null) FocusNode(node);
         }
 
         public override void Refresh()
@@ -86,12 +100,16 @@ namespace Dravio.UI.Screens
             _expand.gameObject.SetActive(_vm.Expand != null);
             if (_vm.Expand != null) _expand.SetLabel(_vm.Expand.LabelText);
 
-            var sb = new StringBuilder().Append(_vm.Depth);
-            foreach (var n in _vm.Nodes) sb.Append('|').Append(n.DragonId).Append(n.NameText);
+            var sb = new StringBuilder().Append(_vm.Depth).Append(Loc.Current).Append(DisplaySettings.TextScale);
+            foreach (var n in _vm.Nodes)
+                sb.Append('|').Append(n.Generation).Append('.').Append(n.Slot).Append(n.DragonId).Append(n.NameText)
+                    .Append(n.SpeciesText).Append(n.ElementId).Append(n.Target).Append(n.Released).Append(n.Preserved).Append(n.CanExpand);
             string sig = sb.ToString();
             if (sig == _signature) return;
+            bool initial = _signature == null;
             _signature = sig;
             BuildTree();
+            if (initial) FocusNode(_vm.Nodes[0]);
         }
 
         void LateUpdate()
@@ -102,16 +120,17 @@ namespace Dravio.UI.Screens
             _scroll.viewport.offsetMin = new Vector2(0, height + Tokens.Space2);
         }
 
-        /// <summary>Each generation keeps its column; measured node heights reserve space for complete names.</summary>
+        /// <summary>Mỗi cột một đời, chiều cao vừa với tên dài nhất.</summary>
         void BuildTree()
         {
             Pve.Clear(_canvas);
             var boxes = new Dictionary<(int, int), RectTransform>();
-            float nodeHeight = 48;
-            float trailingWidth = 0;
+            float nodeHeight = Tokens.TouchMin;
+            int lastGeneration = 0;
             foreach (var n in _vm.Nodes)
             {
-                var box = Ui.Image(_canvas, "Node_" + n.DragonId, n.Released ? Tokens.BgPanelOpaque : Tokens.BgRaised, Tokens.RadiusM, raycast: true);
+                lastGeneration = Mathf.Max(lastGeneration, n.Generation);
+                var box = Ui.Image(_canvas, "Node_" + n.DragonId, n.Released ? Tokens.BgPanelOpaque : Tokens.BgRaised, Tokens.RadiusM, raycast: n.Target != null);
                 var rt = box.rectTransform;
                 boxes[(n.Generation, n.Slot)] = rt;
                 UxId.Tag(box.gameObject, n.Released ? "gtree.node.released" : "gtree.node");
@@ -124,63 +143,72 @@ namespace Dravio.UI.Screens
                     Ui.Le(dot).ignoreLayout = true;
                 }
                 var fg = n.Released ? Tokens.TextSecondary : Tokens.TextPrimary;
-                var name = Ui.Text(rt, "Name", n.NameText, Tokens.TypeCaption, fg, TextAnchor.MiddleLeft, true, FontStyle.Bold);
-                string sub = n.SpeciesText + (n.Released ? " · " + Loc.Get("ui.gene.released") : "");
+                var name = Ui.Text(rt, "Name", n.NameText + (n.Target != null ? "  ›" : ""), Tokens.TypeCaption, fg, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+                string sub = n.SpeciesText;
+                if (n.ElementId != null) sub += " · " + Loc.Get("element." + n.ElementId);
+                if (n.Preserved) sub += " · " + Loc.Get("ui.dlist.chip.preserved");
+                if (n.Released) sub += " · " + Loc.Get("ui.gene.released");
+                if (n.Released && n.Target != null) sub += " · " + Loc.Get("ui.codex.title");
                 var species = Ui.Text(rt, "Species", sub, Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
                 nodeHeight = Mathf.Max(nodeHeight, Ui.TextHeight(name, NodeW - 34) + Ui.TextHeight(species, NodeW - 34) + 14);
-                if (n.Owned && n.Generation > 0)
+                if (n.Target != null)
                 {
-                    string target = "dragon_profile?id=" + n.DragonId;
+                    string target = n.Target;
                     var button = box.gameObject.AddComponent<Button>();
                     button.transition = Selectable.Transition.None;
                     button.onClick.AddListener(() => Ctx.Root.Open(target));
                 }
-                if (n.CanExpand)
-                {
-                    var more = Ui.Text(rt, "More", "+", Tokens.TypeHeading, Tokens.BrandPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-                    float size = Mathf.Max(more.preferredWidth, more.preferredHeight) + 8;
-                    if (n.Generation == _vm.Depth) trailingWidth = Mathf.Max(trailingWidth, size);
-                    Ui.Place(more.rectTransform, Ui.MiddleRight, new Vector2(size, 0), new Vector2(size, size));
-                    Ui.Le(more).ignoreLayout = true;
-                }
             }
-            int generations = _vm.Depth + 1;
-            float leafSlots = 1 << _vm.Depth;
-            float height = Mathf.Max(leafSlots * (nodeHeight + Tokens.Space2), nodeHeight + Tokens.Space2);
-            float width = generations * NodeW + (generations - 1) * ColGap + trailingWidth;
-            _canvas.sizeDelta = new Vector2(width, height);
-            var positions = new Dictionary<(int, int), Vector2>();
+
+            _rowHeight = nodeHeight + Tokens.Space2;
+            float trailing = _vm.Expand != null ? Tokens.Space2 + Tokens.TouchMin : 0;
+            float width = NodeW + lastGeneration * (NodeW + ColGap) + trailing;
+            _canvas.sizeDelta = new Vector2(width, _rowHeight * _vm.RowCount);
             foreach (var n in _vm.Nodes)
             {
-                float span = height / (1 << n.Generation);
-                var position = new Vector2(n.Generation * (NodeW + ColGap), -(n.Slot + 0.5f) * span);
-                positions[(n.Generation, n.Slot)] = position;
+                var position = new Vector2(n.Generation * (NodeW + ColGap), -(n.Row + .5f) * _rowHeight);
                 var rt = boxes[(n.Generation, n.Slot)];
-                rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
-                rt.pivot = new Vector2(0, 0.5f);
+                rt.anchorMin = rt.anchorMax = Ui.TopLeft;
+                rt.pivot = Ui.MiddleLeft;
                 rt.anchoredPosition = position;
                 rt.sizeDelta = new Vector2(NodeW, nodeHeight);
+                if (n.CanExpand)
+                {
+                    var more = Ui.Button(_canvas, ButtonKind.Secondary, "+", "gtree.branch:" + n.Slot,
+                        new Vector2(Tokens.TouchMin, Tokens.TouchMin));
+                    Ui.Place((RectTransform)more.transform, Ui.TopLeft,
+                        position + new Vector2(NodeW + Tokens.Space2, Tokens.TouchMin * .5f), new Vector2(Tokens.TouchMin, Tokens.TouchMin));
+                    more.Clicked += () => Expand(n);
+                }
             }
+
+            // Một nhánh nối từ tâm cạnh phải của rồng con đến hai cạnh trái
+            // của bố mẹ. Khi chỉ biết một bên, nối thẳng ở cùng độ cao.
             foreach (var n in _vm.Nodes)
             {
-                if (n.Generation == 0 || !positions.TryGetValue((n.Generation - 1, n.Slot / 2), out var child)) continue;
-                var parent = positions[(n.Generation, n.Slot)];
-                float x0 = child.x + NodeW, x1 = parent.x;
-                var line = Ui.Image(_canvas, "Link", Tokens.TextTertiary);
-                var rt = line.rectTransform;
-                rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
-                rt.pivot = new Vector2(0, 0.5f);
-                rt.anchoredPosition = new Vector2(x0, (child.y + parent.y) / 2);
-                rt.sizeDelta = new Vector2(x1 - x0, 2);
-                rt.SetAsFirstSibling();
-                var vertical = Ui.Image(_canvas, "LinkV", Tokens.TextTertiary);
-                var vr = vertical.rectTransform;
-                vr.anchorMin = vr.anchorMax = new Vector2(0, 1);
-                vr.pivot = new Vector2(0.5f, 0.5f);
-                vr.anchoredPosition = new Vector2(x0 + (x1 - x0) / 2, (child.y + parent.y) / 2);
-                vr.sizeDelta = new Vector2(2, Mathf.Abs(child.y - parent.y));
-                vr.SetAsFirstSibling();
+                bool a = boxes.TryGetValue((n.Generation + 1, n.Slot * 2), out var first);
+                bool b = boxes.TryGetValue((n.Generation + 1, n.Slot * 2 + 1), out var second);
+                if (!a && !b) continue;
+                var child = boxes[(n.Generation, n.Slot)].anchoredPosition;
+                float start = child.x + NodeW;
+                float mid = start + ColGap * .5f;
+                if (a && b)
+                {
+                    float top = first.anchoredPosition.y, bottom = second.anchoredPosition.y;
+                    LinkLine(start, child.y, ColGap * .5f, 2);
+                    LinkLine(mid - 1, (top + bottom) * .5f, 2, top - bottom + 2);
+                    LinkLine(mid, top, ColGap * .5f, 2);
+                    LinkLine(mid, bottom, ColGap * .5f, 2);
+                }
+                else LinkLine(start, child.y, ColGap, 2);
             }
+        }
+
+        void LinkLine(float x, float y, float width, float height)
+        {
+            var line = Ui.Image(_canvas, "Link", Tokens.TextTertiary).rectTransform;
+            Ui.Place(line, Ui.TopLeft, new Vector2(x, y + height * .5f), new Vector2(width, height));
+            line.SetAsFirstSibling();
         }
     }
 }

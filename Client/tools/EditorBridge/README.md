@@ -27,9 +27,17 @@ Decision 2026-12-15: in the disposable Editor bridge, `battle.resolve` shares th
 - `StartBattle(uid, epoch, config, revision, stageId, dragons[], positions[], priorities[])` checks the displayed checkpoint, seals the exact `{stage_id, lineup, tactics}` (empty `skill_order`), then polls the same `request_id` after each verified read until a durable receipt. `pending` and `BATTLE_BUSY` are never terminal; an unknown transport outcome keeps the command sealed. `RetryBattle()` and `RetryPending()` resume a sealed battle with the same identity.
 - `LoadReplay()` reads the stored `replay_v1` bytes of the last committed battle from the fixture-only `battle.replay` route, checks size against the receipt, and exports them; a failed replay read never blocks writes.
 - The frame's `Battle` block projects phase, battle ID, outcome, reason, ticks, replay size and the receipt's grants (shown once as a reward). Wallet and progress still come only from the ready read.
-- In Play Mode, open the island's diagnostics and tick **PvE thật**. Pick a stage, up to five eligible dragons and a target priority, press **Đánh**, then **Xem lại trận**. `BattleReplayV1` (Core) decodes the bytes strictly and `BattleReplayPlayback` folds them into HP bars, positions and a short log at 1×/2×/4×. This is an IMGUI integration surface, not the final Canvas PvE screen.
+- For island combat start the server with `bash Backend/vs1/run-local.sh --serve-pve` in place of `--serve`. With Boot open, use **Dravio → Local Tutorial Bridge → Chọn kết nối và chơi** to select the descriptor and enter Play Mode. From the island after step 11, select **PvE**, choose a stage and team, set positions and priorities, then fight. The local bridge currently accepts stages 001–004. The Canvas plays the verified replay on a 3D stage. Reduced motion opens the result first. The diagnostic IMGUI remains a separate manual probe.
 
 Linux evidence: `DRAVIO_PVE_DESCRIPTOR=<descriptor path> dotnet test Client/DotnetTests --filter Category=LocalPveLive` drives this real controller (in-memory pending store, since DPAPI is Windows-only) through the tutorial, two battles, the replay and a P1 feed on the same gate. The `editor-pve` CI job runs it. Unity Play Mode on Windows remains separate evidence.
+
+## Earned eggs in the local Editor
+
+Rebuild the adapter with Unity closed before opening a new descriptor. A fresh 015 stack advertises `supports_hatch: true`. An older DLL rejects that unfamiliar field. The updated adapter also accepts older descriptors and keeps the hatch controls hidden there.
+
+After tutorial step 11, a first-win egg in the accepted read opens the hatchery from the result. Jobs and the Dragon Nest open the same Canvas. `HatchPreview` only reads the current offer. `HatchStart` binds the selected egg, slot and preview to that read. `HatchClaim` requires the job ID and a verified read at or after its deadline. The display clock can trigger a refresh. Only a tap submits a claim. A lost response keeps the original request pending. If the session expires, sign in again and explicitly confirm takeover before resuming the same island.
+
+The live .NET probe additionally starts a real incubation, rejects an early claim and checks a second egg against the occupied nest. The database and HTTP tests use controlled timestamps for later milestones. Windows Play Mode, cross-device storage and production remain separate checks.
 
 ## Run on the disposable developer machine
 

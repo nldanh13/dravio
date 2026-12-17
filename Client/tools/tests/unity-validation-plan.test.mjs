@@ -70,12 +70,13 @@ test('required case lists match the selected startup, gameplay and LQA methods i
   const f = fixture(t), plan = makePlan(f.repo, f.output);
   const selected = {startup: [], gameplay: [], lqa: []};
   for (const name of ['AuthoritativeStartupSmokeTests', 'AuthoritativeCanvasTests', 'IslandBuilderMotionTests', 'IslandDragonMotionTests',
-    'UiDisplayCameraTests', 'UiShellTests', 'ResponsiveTextLayoutTests']) {
+    'UiDisplayCameraTests', 'UiShellTests', 'ResponsiveTextLayoutTests', 'DemoBreedingTests']) {
     const parts = name === 'AuthoritativeCanvasTests'
       ? [name, 'AuthoritativeCanvasDragonMoodTests', 'AuthoritativeQuestCardTests', 'AuthoritativeDragonWorkTests',
         'AuthoritativeQuestGuideTests', 'AuthoritativePlacementTests', 'AuthoritativeHarvestReactionTests',
         'AuthoritativeBuildCatalogTests', 'AuthoritativeDragonCareTests', 'AuthoritativeRewardGridTests',
-        'AuthoritativeLandscapeTests', 'AuthoritativeHarvestAllTests'] : [name];
+        'AuthoritativeLandscapeTests', 'AuthoritativeHarvestAllTests', 'AuthoritativeIslandBattleTests',
+        'AuthoritativeHatcheryTests', 'AuthoritativeIslandPairTests', 'AuthoritativeGrowthTests'] : [name];
     const source = parts.map(part => readFileSync(new URL('../../Assets/_Project/Tests/PlayMode/' + part + '.cs',
       import.meta.url), 'utf8')).join('\n');
     const classOffset = source.indexOf('class ' + name);

@@ -6,6 +6,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {founderRules} from './founder-rules.mjs';
 import {catchupRules,migration} from './founder-catchup-migration.mjs';
 import {manualCareRules} from './manual-care-rules.mjs';
+import {hatcheryPresentSql} from './hatchery-inspection.mjs';
 import {careMigration} from './manual-care-migration.mjs';
 
 const files=['001_foundation','002_sessions','003_sync_commands','004_wallet','005_read_projection',
@@ -69,6 +70,7 @@ export const careTriggerState={manual_feeds_immutable:{enabled:'O',deferrable:fa
 export const metadataSql=`begin read only;
 set local statement_timeout='5s';
 select jsonb_build_object('database',current_database(),'user',current_user,
+ 'hatchery_present',${hatcheryPresentSql},
  'tables',coalesce((select jsonb_object_agg(c.relname,c.relrowsecurity) from pg_class c join pg_namespace n on n.oid=c.relnamespace
   where n.nspname='game' and c.relkind='r' and c.relname in (${tableNames})),'{}'::jsonb),
  'functions',coalesce((select jsonb_agg(jsonb_build_object('name',p.proname,'hash',encode(sha256(convert_to(p.prosrc,'UTF8')),'hex'),'invoker',not p.prosecdef))
@@ -117,7 +119,7 @@ const count=n=>Number.isSafeInteger(n)&&n>=0;
 export function inspectFixture(meta,state,care){
  const out={scope:'disposable_local_only',schema:'incompatible',migration:'blocked',manual_care_migration:'blocked',enrollment:'unknown',
   enrollment_counts:null,pending_requests:null,founders_beyond_proven_window:null};
- if(!compatibleBase(meta)||!state)return out;
+ if(!compatibleBase(meta)||!state||(meta.hatchery_present&&meta.hatchery_installed!==true))return out;
  const enrollment=state.enrollment;
  if(!enrollment||!['total','active','expired'].every(k=>count(enrollment[k]))||
   enrollment.total!==enrollment.active+enrollment.expired||!count(state.legacy_history_exceeded)||
@@ -137,8 +139,9 @@ export function inspectFixture(meta,state,care){
   isDeepStrictEqual(meta.stage_columns,{juvenile_at:true,adult_at:true})&&meta.stage_constraint===true&&
   (orderedBuilds||matchesCare(meta.functions,legacyFeedFunctions))&&careTables.every(name=>meta.care_tables?.[name]===true)&&
   isDeepStrictEqual(meta.care_triggers,careTriggerState)&&isDeepStrictEqual(care?.rules,manualCareRules())&&count(care?.feeds);
+ if(meta.hatchery_present&&(!currentCare||!orderedBuilds||meta.quest_projection!==questHash))return out;
  if(currentCare){
-  out.schema='current_014';out.migration='already_applied';out.manual_care_migration='already_applied';out.manual_feeds=care.feeds;
+  out.schema=meta.hatchery_present?'current_015':'current_014';out.migration='already_applied';out.manual_care_migration='already_applied';out.manual_feeds=care.feeds;
   out.build_settlement=orderedBuilds?'ordered':'legacy';
   out.quest_progress=meta.quest_projection===questHash?'visible':meta.quest_projection===careAll.p1_quests?'earned_only':'unknown';
  }

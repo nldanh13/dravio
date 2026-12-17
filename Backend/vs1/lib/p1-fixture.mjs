@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { loadCatalog,manifest } from '../../../GameData/resolve-implementation.mjs';
 
 export const p1Mutations=['skill.learn','skill.upgrade','skill.equip','gear.equip','gear.unequip',
-  'gear.enhance','craft.commit','mail.claim','quest.claim'];
-export const p1Queries=['gear.enhance_preview','craft.preview'];
+  'gear.enhance','craft.commit','mail.claim','quest.claim','egg.hatch_start','egg.hatch_claim'];
+export const p1Queries=['gear.enhance_preview','craft.preview','egg.hatch_preview'];
+export const hatchRoutes=[...p1Queries,...p1Mutations].filter(id=>id.startsWith('egg.'));
 const wire=JSON.parse(readFileSync(new URL('../../../GameData/design/p1-wire-v4.schema.json',import.meta.url),'utf8'));
 const actions=loadCatalog('screen_actions',{role:'contract'}).data;
 assert.equal(wire.status,'design_candidate_not_runtime');

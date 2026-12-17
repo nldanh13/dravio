@@ -23,11 +23,16 @@ rollback to settlement_test;
 // inside the same rollback-only completed island, without changing its data.
 const earned=readFileSync(new URL('../schema/012_local_inventory.sql',import.meta.url),'utf8')
  .match(/^create function game\.p1_quests\([\s\S]*?^\$\$;/m)[0].replace('create function','create or replace function');
+// 015 journals egg removals. Exercise the exact reviewed 014 source in
+// this savepoint only, keeping the operator's legacy fingerprint check.
+const journal014=readFileSync(new URL('../schema/009_tutorial_farm.sql',import.meta.url),'utf8')
+ .match(/^create function game\.local_farm_journal\([\s\S]*?^\$\$;/m)[0].replace('create function','create or replace function');
 const upgrade=guardedQuestProgress('ordered');
 assert.ok(upgrade.startsWith('begin;\n')&&upgrade.endsWith('commit;\n'));
 process.stdout.write(`savepoint progress_patch;
 create temp table progress_before as select * from game.accounts;
 ${earned}
+${journal014}
 ${upgrade.slice('begin;\n'.length,-'commit;\n'.length)}
 select ok(not exists(select * from progress_before except select * from game.accounts),
  'quest projection upgrade preserves the island revision');

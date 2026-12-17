@@ -32,7 +32,7 @@ namespace Dravio.Tests
         const string QuestPeriod = "once";
         const long InitialTime = 1800000000000L;
 
-        sealed class CanvasTransport : ILocalP1CommandTransport
+        sealed partial class CanvasTransport : ILocalP1CommandTransport
         {
             public readonly List<LocalP1Command> Commands = new List<LocalP1Command>();
             public readonly List<LocalOperation> Operations = new List<LocalOperation>();
@@ -42,6 +42,7 @@ namespace Dravio.Tests
             public readonly TaskCompletionSource<LocalTransportFrame> Takeover = new TaskCompletionSource<LocalTransportFrame>();
             public TaskCompletionSource<LocalTransportFrame> CommandReply;
             public SliceSnapshot Current;
+            public bool SupportsHatch;
             public bool Disposed;
             public Task<LocalTransportFrame> Operate(LocalOperation operation)
             {
@@ -53,7 +54,10 @@ namespace Dravio.Tests
                     case LocalOperation.Reconnect: return Recovery.Task;
                     case LocalOperation.RetryPending: return Retry.Task;
                     case LocalOperation.ConfirmTakeover: return Takeover.Task;
-                    case LocalOperation.Refresh: return Task.FromResult(Ready(Current));
+                    case LocalOperation.Refresh:
+                        var frame = Ready(Current);
+                        frame.SupportsHatch = SupportsHatch;
+                        return Task.FromResult(frame);
                     default: throw new InvalidOperationException("Unexpected fixture operation");
                 }
             }
@@ -195,7 +199,9 @@ namespace Dravio.Tests
         IEnumerator StartReady()
         {
             Assert.IsTrue(_ctx.Startup.Begin());
-            _transport.Bootstrap.SetResult(Ready(_transport.Current));
+            var initial = Ready(_transport.Current);
+            initial.SupportsHatch = _transport.SupportsHatch;
+            _transport.Bootstrap.SetResult(initial);
             yield return Idle();
             for (int i = 0; i < 120 && _view.VisibleSurface != AuthoritativeSurface.Island; i++) yield return null;
             Assert.AreEqual(AuthoritativeSurface.Island, _view.VisibleSurface, "A fresh fixture has no welcome-back interval");
@@ -390,7 +396,7 @@ namespace Dravio.Tests
             foreach (string resource in new[] { "gold", "food", "wood", "stone", "diamond" })
                 Assert.IsTrue(Under(Node("island.hud.res." + resource).transform, shared.transform));
             Assert.IsNull(Find("island.hud.res.crystal"), "The shared resource policy hides crystal below HQ10");
-            foreach (string unsupported in new[] { "island.side.mail", "island.side.bag", "island.side.codex", "island.main.world" })
+            foreach (string unsupported in new[] { "island.side.mail", "island.side.bag", "island.side.codex", "island.main.world", "island.main.pve" })
                 Assert.IsNull(Find(unsupported), "A local capability cannot fall through to a Demo route: " + unsupported);
 
             var retainedBuild = Node("island.main.build");

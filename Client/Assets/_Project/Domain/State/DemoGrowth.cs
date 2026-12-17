@@ -1,0 +1,166 @@
+using System;
+using Rules = Dravio.Domain.State.DemoGrowthCatalog;
+
+namespace Dravio.Domain.State
+{
+    /// <summary>
+    /// D06 §2–5, §8 and ROSTER_V1 for the explicitly scheduled Demo cohort.
+    /// The Demo has no polygenic biology rolls. Like the 015 hatchery it uses
+    /// neutral 5/5/5 biology. All deadlines are in fake-server seconds.
+    /// </summary>
+    public sealed class DemoGrowth
+    {
+        const int Hour = 3600;
+        const int WellFedMin = 75; // D06-Detail §5.1, also the threshold used by 015.
+        readonly (int baby, int juvenile, int workingLoss) _size;
+        long _last;
+        int _elapsed;
+        bool _preserved, _fed;
+        // 1/3600 of a point. The integer HUD need not consume an entire
+        // hunger point, energy point or health point on each short tick.
+        int _loss, _energy, _health;
+
+        DemoGrowth(DragonState d, long now, bool preserved, (int, int, int) size)
+        {
+            _size = size;
+            _last = now;
+            _preserved = preserved;
+            _fed = d.Satiety >= WellFedMin;
+        }
+
+        public static void Begin(DragonState d, long now, bool preserved = false)
+        {
+            if (d == null || d.Growth != null || now < 0) return;
+            var size = Rules.Size(SpeciesCatalog.P1.Get(d.SpeciesId)?.Size);
+            if (size.baby > 0) d.Growth = new DemoGrowth(d, now, preserved, size);
+        }
+
+        public static bool IsTracked(DragonState d) => d?.Growth != null;
+        public static long Elapsed(DragonState d) => d?.Growth?._elapsed ?? 0;
+
+        public static int Duration(DragonState d)
+        {
+            var g = d?.Growth;
+            if (g == null || d.Age == AgeStage.Adult) return 0;
+            int duration = d.Age == AgeStage.Baby ? g._size.baby : g._size.juvenile;
+            int fedDuration = duration * (100 - Rules.WellFedPercent) / 100;
+            return g.CanStayFed(d, fedDuration - g._elapsed) ? fedDuration : duration;
+        }
+
+        public static bool WellFed(DragonState d)
+        {
+            var g = d?.Growth;
+            return g != null && d.Age != AgeStage.Adult &&
+                Duration(d) < (d.Age == AgeStage.Baby ? g._size.baby : g._size.juvenile);
+        }
+
+        public static long NextAt(DragonState d)
+        {
+            var g = d?.Growth;
+            if (g == null || g._preserved || d.Evolving || d.Age == AgeStage.Adult) return 0;
+            int left = Duration(d) - g._elapsed;
+            return left > 0 && g._last <= long.MaxValue - left ? g._last + left : 0;
+        }
+
+        static bool Works(DragonState d, long at) =>
+            d.Task != null && d.Task.EndAt > at && d.Task.Kind != "breed";
+
+        // The forecast assumes the current assignment ends on schedule and
+        // no more food arrives. Feeding before the threshold can improve it.
+        bool CanStayFed(DragonState d, int seconds)
+        {
+            if (!_fed || seconds < 0) return false;
+            long work = Works(d, _last) ? Math.Min(seconds, d.Task.EndAt - _last) : 0;
+            long required = work * _size.workingLoss + (seconds - work) * Rules.IdleLoss;
+            return (d.Satiety - WellFedMin) * Hour - _loss >= required;
+        }
+
+        public static void SetSatiety(DragonState d, int value)
+        {
+            if (d == null || d.Growth?._preserved == true) return;
+            d.Satiety = Math.Max(0, Math.Min(Rules.Full, value));
+            if (d.Growth == null) return;
+            d.Growth._loss = 0;
+            d.Growth._fed &= d.Satiety >= WellFedMin;
+        }
+
+        public static void SetPreserved(DragonState d, bool preserved, long now)
+        {
+            var g = d?.Growth;
+            if (g == null || now < g._last || preserved == g._preserved) return;
+            if (preserved) g.Tick(d, now);
+            g._last = now;
+            g._preserved = preserved;
+        }
+
+        // Called by FakeServer only. A UI countdown reaching zero is never
+        // authority to change age, spend inventory or grant rewards.
+        public static bool Advance(IslandState state, long now)
+        {
+            bool changed = false;
+            foreach (var d in state.Dragons)
+                if (d.Growth != null) changed |= d.Growth.Tick(d, now);
+            return changed;
+        }
+
+        bool Tick(DragonState d, long now)
+        {
+            if (now <= _last || _preserved) return false;
+            if (d.Evolving) { _last = now; return false; }
+            var before = (d.Age, d.Satiety, d.Energy, d.Health);
+            // At most two age boundaries and one assignment boundary.
+            while (_last < now)
+            {
+                long step = now - _last;
+                if (d.Task != null && d.Task.EndAt > _last) step = Math.Min(step, d.Task.EndAt - _last);
+                int duration = Duration(d);
+                if (duration > 0) step = Math.Min(step, duration - _elapsed);
+                SettleVitals(d, step);
+                _last += step;
+                if (duration == 0) continue;
+                _elapsed += (int)step;
+                if (_elapsed < duration) continue;
+                d.Age = d.Age == AgeStage.Baby ? AgeStage.Juvenile : AgeStage.Adult;
+                _elapsed = 0;
+                _fed = d.Satiety * Hour - _loss >= WellFedMin * Hour;
+            }
+            return before != (d.Age, d.Satiety, d.Energy, d.Health);
+        }
+
+        void SettleVitals(DragonState d, long seconds)
+        {
+            // After 200 hours of uninterrupted activity all three bounded
+            // meters have reached their limiting values, even at 1 point/h.
+            int span = (int)Math.Min(seconds, 2 * Rules.Full * Hour);
+            bool resting = d.Task == null || d.Task.EndAt <= _last;
+            int loss = Works(d, _last) ? _size.workingLoss : Rules.IdleLoss;
+            int energyRate = resting ? Rules.Rest : d.Task.Kind switch
+            {
+                "production" => Rules.Production,
+                "build" => Rules.Build,
+                "gather" => Rules.Gather,
+                "combat" => Rules.Combat,
+                _ => 0,
+            };
+            int start = d.Satiety * Hour - _loss;
+            int end = Math.Max(0, start - span * loss);
+            d.Satiety = (end + Hour - 1) / Hour;
+            _loss = d.Satiety * Hour - end;
+            _fed &= end >= WellFedMin * Hour;
+
+            int energy = Math.Max(0, Math.Min(Rules.Full * Hour, d.Energy * Hour + _energy + span * energyRate));
+            d.Energy = energy / Hour;
+            _energy = energy % Hour;
+
+            // A long jump can include both recovery and starvation. Apply
+            // the cap between the two rather than netting their deltas.
+            int healing = resting ? Math.Min(span, Math.Max(0, start - Rules.RecoverMin * Hour) / loss) : 0;
+            int beforeLow = (Math.Max(0, start - Rules.ConservationBelow * Hour) + loss - 1) / loss;
+            int low = Math.Max(0, span - beforeLow);
+            int health = Math.Min(Rules.Full * Hour, d.Health * Hour + _health + Rules.Recovery * healing);
+            health = Math.Max(Rules.HealthFloor * Hour, health + Rules.Conservation * low);
+            d.Health = health / Hour;
+            _health = health % Hour;
+        }
+    }
+}

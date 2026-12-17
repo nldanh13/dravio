@@ -1,6 +1,7 @@
 using System;
 using System.Text;
 using System.Collections.Generic;
+using Dravio.Core.Navigation;
 using Dravio.Core.Text;
 using Dravio.Domain.Fixtures;
 using Dravio.Domain.Presenters;
@@ -36,8 +37,12 @@ namespace Dravio.UI.Screens
             new Dictionary<string, (Image, Image)>();
         HatchScreenVM _vm;
 
+        public override DeepLink RebuildLink => new DeepLink("hatch",
+            _selected == null ? null : new Dictionary<string, string> { { "egg", _selected } });
+
         protected override void Build()
         {
+            _selected = Link.Arg("egg");
             _chrome = ScreenChrome.Build((RectTransform)transform, "hatch", Ctx.Root);
             _chrome.Title.text = Loc.Get("ui.hatch.title");
             _caps = Ui.Text(_chrome.TopRight, "Caps", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight, true);
@@ -82,6 +87,9 @@ namespace Dravio.UI.Screens
             _start = Ui.Button(cardContent, ButtonKind.Primary, "", "hatch.start");
             Ui.Size(_start, null, Tokens.TouchPrimary);
             _start.Clicked += () => ActionBinder.Run(Ctx, _vm?.Start);
+            var breed = Ui.Button(cardContent, ButtonKind.Secondary, Loc.Get("ui.dprof.breed"), "hatch.breed");
+            Ui.Size(breed, null, Tokens.TouchMin);
+            breed.Clicked += () => Ctx.Root.Open("breed");
         }
 
         public override void Refresh()
@@ -96,7 +104,14 @@ namespace Dravio.UI.Screens
             // Countdown, pending state and selection are bindings, not reasons to destroy the whole screen.
             var slots = new StringBuilder();
             foreach (var s in _vm.Slots)
+            {
                 slots.Append(s.JobId).Append('|').Append(s.State).Append('|').Append(s.EggText).Append('|').Append(s.ElementId).Append(';');
+                if (s.JobId == null) continue;
+                slots.Append(BreedingDetails.Pair(Ctx, Ctx.State.Jobs.Find(j => j.Id == s.JobId)?.ParentIds));
+#if UNITY_EDITOR
+                slots.Append(Ctx.CanSkipDemoJob(s.JobId));
+#endif
+            }
             string sig = slots.ToString();
             if (_slotsSignature != sig) { _slotsSignature = sig; BuildSlots(); }
             for (int i = 0; i < _slotBindings.Count; i++)
@@ -111,7 +126,8 @@ namespace Dravio.UI.Screens
             var eggs = new StringBuilder(_vm.SortText).Append('|').Append(_vm.EmptyText);
             foreach (var e in _vm.Eggs)
                 eggs.Append(e.EggId).Append('|').Append(e.SpeciesText).Append('|').Append(e.ElementId)
-                    .Append('|').Append(e.RarityId).Append('|').Append(e.TimeText).Append(';');
+                    .Append('|').Append(e.RarityId).Append('|').Append(e.TimeText).Append('|')
+                    .Append(BreedingDetails.Pair(Ctx, Ctx.State.Egg(e.EggId)?.ParentIds)).Append(';');
             sig = eggs.ToString();
             if (_eggsSignature != sig) { _eggsSignature = sig; BuildEggs(); }
             foreach (var e in _vm.Eggs)
@@ -124,7 +140,8 @@ namespace Dravio.UI.Screens
 
             var d = _vm.Detail;
             sig = string.Join("|", d?.EggId, d?.TitleText, d?.RarityId, d?.RarityText, d?.ElementId, d?.ElementText,
-                d?.SizeText, d?.FamilyText, d?.TimeText, d?.SourceText, _vm.CapFullText, _vm.ActiveFullText);
+                d?.SizeText, d?.FamilyText, d?.TimeText, d?.SourceText, _vm.CapFullText, _vm.ActiveFullText,
+                BreedingDetails.Pair(Ctx, Ctx.State.Egg(d?.EggId)?.ParentIds));
             if (_detailSignature != sig) { _detailSignature = sig; BuildCard(); }
         }
 
@@ -154,6 +171,7 @@ namespace Dravio.UI.Screens
                 Ui.Size(egg, 44, 56);
                 var name = Ui.Text(header, "Name", vm.EggText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperLeft, true);
                 Ui.Size(name, 0, null, 1);
+                BreedingDetails.ParentLine(rt, Ctx, Ctx.State.Jobs.Find(j => j.Id == vm.JobId)?.ParentIds, "hatch.slot.parents");
                 if (vm.Claim != null)
                 {
                     var claim = Ui.Button(rt, ButtonKind.Primary, vm.Claim.LabelText, "hatch.claim");
@@ -174,6 +192,9 @@ namespace Dravio.UI.Screens
                     Ui.Size(bar, null, 8);
                     bar.Set(vm.Progress01);
                     _slotBindings.Add((time, bar, null));
+#if UNITY_EDITOR
+                    BreedingDetails.AddDemoSkip(rt, Ctx, vm.JobId, "hatch.skip");
+#endif
                 }
             }
         }
@@ -233,6 +254,7 @@ namespace Dravio.UI.Screens
             Ui.Size(info, 0, null, 1);
             Ui.Column(info, Tokens.Space1);
             Ui.Text(info, "Name", e.SpeciesText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
+            BreedingDetails.ParentLine(info, Ctx, Ctx.State.Egg(e.EggId)?.ParentIds, "hatch.egg.parents");
             Ui.Text(info, "Time", e.TimeText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
 
             string id = e.EggId;
@@ -265,6 +287,7 @@ namespace Dravio.UI.Screens
                 Ui.Size(chips, null, 24);
                 RarityChip(chips, d.RarityId, d.RarityText);
                 if (d.ElementId != null) Ui.ElementChip(chips, d.ElementId, d.ElementText);
+                BreedingDetails.ParentLine(_card, Ctx, Ctx.State.Egg(d.EggId)?.ParentIds, "hatch.preview.parents");
                 foreach (var line in new[] { d.SizeText, d.FamilyText, d.TimeText, d.SourceText })
                     if (line != null) Ui.Text(_card, "Line", line, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
             }
@@ -299,34 +322,43 @@ namespace Dravio.UI.Screens
         }
 
         /// <summary>
-        /// Hộp rồng nở (S39). Chưa có art/hoạt cảnh nứt vỏ: hiện thẳng thẻ kết quả như khi bỏ qua hoạt cảnh.
-        /// Nút Đặt tên chưa có vì thiếu thao tác <c>UI_dragon_rename</c>.
+        /// Hộp rồng nở (S39). Chỉ hiện con và gen đã mở sau biên nhận thành công.
         /// </summary>
         public static void ShowReveal(GameContext ctx, FakeReceipt r)
         {
+            if (r == null || !r.Accepted || r.NewDragon == null) return;
             var vm = HatchPresenter.Reveal(r.NewDragon, r.HatchPreserved, r.CodexFirst, Loc.Current, ctx.Rules);
+#if UNITY_EDITOR
+            float start = Time.unscaledTime;
+#endif
             ctx.Root.ShowDialog(new DialogSpec
             {
                 Id = "hatch_reveal",
                 Title = vm.TitleText,
-                Width = 360,
+                Width = 424,
                 BuildBody = (body, c) =>
                 {
                     var frame = Ui.Image(body, "DragonFrame", Tokens.BgRaised, Tokens.RadiusM);
+#if UNITY_EDITOR
+                    Ui.Size(frame, null, 164);
+                    var art = Ui.Stretch(Ui.Node("Dragon", frame.rectTransform), 3, 3, 3, 3);
+                    art.gameObject.AddComponent<HatchRevealPortrait>().Init(r.NewDragon, start,
+                        () => start = Time.unscaledTime - HatchRevealPortrait.Settled);
+#else
                     Ui.Size(frame, 88, 88);
                     var art = Ui.Image(frame.rectTransform, "Dragon", Color.clear);
                     Ui.Place(art.rectTransform, Ui.Center, Vector2.zero, new Vector2(80, 80));
                     art.preserveAspect = true;
+                    c.Portraits?.Request(new PortraitRecipe
+                    {
+                        SpeciesId = r.NewDragon.SpeciesId, Element = vm.ElementId, Rarity = vm.RarityId, SizePx = 160,
+                    }, art, urgent: true);
+#endif
                     // Khoảnh khắc "con này đặc biệt": viền độ hiếm + ánh lướt cho Epic trở lên (EMOTIONAL_REWARD_V1 §5).
                     var ring = Ui.Ring(frame.rectTransform, "Rarity", Tokens.Rarity(vm.RarityId), Tokens.RadiusM, 2);
                     ring.raycastTarget = false;
                     RarityFlairView.Attach(frame.rectTransform, vm.RarityId, ring, r.NewDragon.Id, Tokens.RadiusM);
                     UxId.Tag(art.gameObject, "reveal.portrait");
-                    // Only the committed receipt identifies the newly hatched dragon.
-                    c.Portraits?.Request(new PortraitRecipe
-                    {
-                        SpeciesId = r.NewDragon.SpeciesId, Element = vm.ElementId, Rarity = vm.RarityId, SizePx = 160,
-                    }, art, urgent: true);
                     var name = Ui.Text(body, "Name", vm.NameText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
                     UxId.Tag(name.gameObject, "reveal.card");
                     var chips = Ui.Node("Chips", body);
@@ -334,6 +366,9 @@ namespace Dravio.UI.Screens
                     Ui.Size(chips, null, 24);
                     RarityChip(chips, vm.RarityId, vm.RarityText);
                     Ui.ElementChip(chips, vm.ElementId, vm.ElementText);
+                    foreach (string element in r.NewDragon.ElementSecondary)
+                        if (element != vm.ElementId)
+                            Ui.ElementChip(chips, element, Loc.Get("element." + element));
                     if (vm.NewCodex)
                     {
                         var chip = Ui.Image(chips, "NewCodex", Tokens.SuccessBg, 12);
@@ -344,6 +379,7 @@ namespace Dravio.UI.Screens
                         UxId.Tag(chip.gameObject, "reveal.new_codex");
                     }
                     if (vm.FamilyText != null) Ui.Text(body, "Family", vm.FamilyText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                    BreedingDetails.Offspring(body, c, r.NewDragon);
                     if (vm.PreservedText != null)
                     {
                         var p = Ui.Text(body, "Preserved", vm.PreservedText, Tokens.TypeCaption, Tokens.Info, TextAnchor.UpperLeft, true);
@@ -353,6 +389,25 @@ namespace Dravio.UI.Screens
                     Ui.WrapRow(actions, Tokens.TouchGap);
                     Ui.Size(actions, null, Tokens.TouchPrimary);
                     if (vm.Profile != null) AddAction(actions, c, vm.Profile, ButtonKind.Secondary);
+                    if (vm.Profile != null && r.NewDragon.ParentIds?.Length == 2)
+                        AddAction(actions, c, new ActionVM
+                        {
+                            UxId = "reveal.genes", LabelText = Loc.Get("ui.dprof.tab.genes"),
+                            Target = DeepLink.Destination("dragon_profile", r.NewDragon.Id) + "&tab=genes",
+                        }, ButtonKind.Secondary);
+#if UNITY_EDITOR
+                    if (vm.Profile != null && !r.HatchPreserved && DemoGrowth.IsTracked(r.NewDragon))
+                        AddAction(actions, c, new ActionVM
+                        {
+                            UxId = "reveal.growth", LabelText = Loc.Get("ui.growth.title"),
+                            Target = DeepLink.Destination("dragon_growth", r.NewDragon.Id),
+                        }, ButtonKind.Primary);
+                    if (c.BreedingDemo && r.NewDragon.ParentIds?.Length == 2)
+                        AddAction(actions, c, new ActionVM
+                        {
+                            UxId = "reveal.again", LabelText = Loc.Get("ui.breed.again"), Target = "breed",
+                        }, ButtonKind.Secondary);
+#endif
                     AddAction(actions, c, vm.Primary, ButtonKind.Primary);
                 },
             });

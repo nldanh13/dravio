@@ -3,6 +3,7 @@ using System.IO;
 using System.Reflection;
 using System.Threading.Tasks;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace Dravio.Editor
@@ -30,6 +31,57 @@ namespace Dravio.Editor
             if (!EditorUtility.DisplayDialog("Fake demo", "Dữ liệu giả, không kết nối backend. Chỉ dùng xem giao diện.", "Chọn demo", "Hủy")) return;
             Environment.SetEnvironmentVariable(Connection, null);
             Environment.SetEnvironmentVariable(Mode, "demo");
+        }
+
+        const string Breeding = "Dravio.PlayBreedingDemo";
+        const string Growth = "Dravio.PlayGrowthDemo";
+
+        [MenuItem("Dravio/Chơi thử lai rồng (Demo)")]
+        static void PlayFamilies() => PlayFamilyDemo(false);
+
+        [MenuItem("Dravio/Chơi thử nuôi rồng (Demo)")]
+        static void PlayGrowth() => PlayFamilyDemo(true);
+
+        static void PlayFamilyDemo(bool growth)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || SessionState.GetBool(Breeding, false)) return;
+            if (!EditorUtility.DisplayDialog(growth ? "Chơi thử nuôi rồng" : "Chơi thử lai rồng",
+                growth ? "Nuôi rồng mới nở, học kỹ năng và vào trận cùng bố mẹ. Tiến trình thử kết thúc khi dừng Play."
+                    : "Mở đảo mẫu với ba rồng trưởng thành. Bạn có thể tua thời gian lai và ấp. Tiến trình thử kết thúc khi dừng Play.",
+                "Chơi thử", "Hủy")) return;
+            var boot = BootSceneSetup.EnsureBootScene();
+            if (boot == null) return;
+            // Unity can reload assemblies on both boundaries. Restore the
+            // previous scene and connection selection on returning to Edit Mode.
+            var scene = EditorSceneManager.playModeStartScene;
+            SessionState.SetString(Breeding + ".scene", scene == null ? "" : AssetDatabase.GetAssetPath(scene));
+            SessionState.SetString(Breeding + ".mode", Environment.GetEnvironmentVariable(Mode) ?? "");
+            SessionState.SetString(Breeding + ".path", Environment.GetEnvironmentVariable(Connection) ?? "");
+            SessionState.SetBool(Breeding, true);
+            SessionState.SetBool(Growth, growth);
+            EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(boot);
+            Environment.SetEnvironmentVariable(Connection, null);
+            Environment.SetEnvironmentVariable(Mode, "demo");
+            EditorApplication.isPlaying = true;
+        }
+
+        [InitializeOnLoadMethod]
+        static void ObserveDemoExit()
+        {
+            EditorApplication.playModeStateChanged -= RestoreAfterDemo;
+            EditorApplication.playModeStateChanged += RestoreAfterDemo;
+        }
+
+        static void RestoreAfterDemo(PlayModeStateChange state)
+        {
+            if (state != PlayModeStateChange.EnteredEditMode || !SessionState.GetBool(Breeding, false)) return;
+            var path = SessionState.GetString(Breeding + ".scene", "");
+            EditorSceneManager.playModeStartScene = path.Length == 0 ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(path);
+            Environment.SetEnvironmentVariable(Mode, SessionState.GetString(Breeding + ".mode", ""));
+            Environment.SetEnvironmentVariable(Connection, SessionState.GetString(Breeding + ".path", ""));
+            SessionState.EraseBool(Breeding);
+            SessionState.EraseBool(Growth);
+            foreach (string suffix in new[] { ".mode", ".path", ".scene" }) SessionState.EraseString(Breeding + suffix);
         }
 
         void OnEnable()
@@ -128,13 +180,41 @@ namespace Dravio.Editor
             Repaint();
         }
 
+        // The Play path opens no diagnostic session. A single CommandBus
+        // connects at Boot and validates the chosen descriptor in the bridge.
+        void PlayIsland()
+        {
+            var start = UnityEditor.SceneManagement.EditorSceneManager.playModeStartScene;
+            var scene = start != null ? AssetDatabase.GetAssetPath(start) :
+                UnityEngine.SceneManagement.SceneManager.GetActiveScene().path;
+            if (scene != BootSceneSetup.ScenePath)
+            {
+                _status = "Mở scene Boot trước khi chơi. Nếu chưa có, chọn Dravio → Setup → Create and register boot scene.";
+                return;
+            }
+            var dll = Path.Combine(Application.dataPath, "..", "Library", "DravioEditorBridge", "Dravio.LocalEditorBridge.dll");
+            if (!File.Exists(dll))
+            {
+                _status = "Đóng Unity, chạy node Client/tools/prepare-editor-bridge.mjs tại thư mục gốc dự án, rồi mở lại.";
+                return;
+            }
+            var path = EditorUtility.OpenFilePanel("Chọn editor-connection.json của máy chủ local", "", "json");
+            if (string.IsNullOrEmpty(path)) return;
+            _path = path;
+            Environment.SetEnvironmentVariable(Mode, "local");
+            Environment.SetEnvironmentVariable(Connection, path);
+            EditorApplication.isPlaying = true;
+        }
+
         void OnGUI()
         {
-            EditorGUILayout.HelpBox("Bridge local dùng Auth/HTTP/DB thật. Đây là công cụ kiểm chứng Editor, chưa phải cảnh game. Không chứa hoặc log descriptor. Chỉ Windows Editor; không production.", MessageType.Info);
+            EditorGUILayout.HelpBox("Chơi trên đảo trong Windows Editor. Để mở PvE sau hướng dẫn, dùng máy chủ local chạy với --serve-pve. Giữ tệp kết nối ngoài dự án.", MessageType.Info);
             using (new EditorGUI.DisabledScope(_operation != null || EditorApplication.isPlayingOrWillChangePlaymode))
             {
                 if (_controller == null)
                 {
+                    if (GUILayout.Button("Chọn kết nối và chơi", GUILayout.MinHeight(36))) PlayIsland();
+                    EditorGUILayout.LabelField("Chẩn đoán kết nối", EditorStyles.boldLabel);
                     if (GUILayout.Button("Chọn editor-connection.json và kết nối"))
                     {
                         var path = EditorUtility.OpenFilePanel("Descriptor local", "", "json");

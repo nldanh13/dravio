@@ -44,6 +44,8 @@ node "$source_dir/lib/founder-catchup-migration.mjs" >> "${migrations[0]}"
 node "$source_dir/lib/manual-care-migration.mjs" >> "${migrations[0]}"
 cat "$source_dir/schema/014_quest_progress.sql" >> "${migrations[0]}"
 cat "$source_dir/schema/014_collect_all.sql" >> "${migrations[0]}"
+cat "$source_dir/schema/015_reward_hatchery.sql" >> "${migrations[0]}"
+node "$source_dir/lib/hatchery-rules.mjs" >> "${migrations[0]}"
 mkdir -p supabase/tests/database
 cp "$source_dir/tests/foundation.test.sql" "$source_dir/tests/sessions.test.sql" "$source_dir/tests/sync-commands.test.sql" "$source_dir/tests/wallet.test.sql" "$source_dir/tests/read-projection.test.sql" "$source_dir/tests/early-tutorial.test.sql" supabase/tests/database/
 # Exercise the operator SQL inside the rollback-only completed tutorial.
@@ -64,6 +66,7 @@ end$$;
 rollback to renewal_test;
 SQL
 node "$source_dir/tests/build-settlement-probe.mjs" >> "$probe"
+cat "$source_dir/tests/hatchery-probe.sql" >> "$probe"
 sed "/'all eleven steps'/r $probe" "$source_dir/tests/early-tutorial.test.sql" > supabase/tests/database/early-tutorial.test.sql
 docker network create -o com.docker.network.bridge.host_binding_ipv4=127.0.0.1 "$network" >/dev/null
 network_created=1
@@ -81,6 +84,7 @@ if [[ "${1:-}" == "--race" ]]; then
   node "$source_dir/tests/auth-local.mjs"
   node "$source_dir/tests/hatch-race-local.mjs"
   node "$source_dir/tests/tutorial-http-local.mjs"
+  node "$source_dir/tests/hatchery-http-local.mjs"
   node "$source_dir/tests/restore-local.mjs"
   node "$source_dir/dev/serve-local.mjs" --smoke
 elif [[ "${1:-}" == "--p1-e2e" ]]; then
@@ -115,6 +119,7 @@ elif [[ "${1:-}" == "--pve-e2e" || "${1:-}" == "--serve-pve" ]]; then
   supabase db lint --local --level warning --fail-on warning
   if [[ "$1" == "--pve-e2e" ]]; then
     node "$source_dir/../vs2/tests/pve-http-local.mjs"
+    node "$source_dir/tests/hatchery-http-local.mjs"
   else
     node "$source_dir/dev/serve-local.mjs" --pve
   fi

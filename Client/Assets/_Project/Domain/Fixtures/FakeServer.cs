@@ -10,6 +10,7 @@ namespace Dravio.Domain.Fixtures
     public sealed class FakeReceipt
     {
         public string RequestId;
+        internal (string endpoint, string target, string payload)? DemoCommand;
         public bool Accepted;
         public string ErrorCode;
         public readonly Dictionary<string, long> BalanceDelta = new Dictionary<string, long>(StringComparer.Ordinal);
@@ -104,6 +105,7 @@ namespace Dravio.Domain.Fixtures
     {
         /// <summary>true: việc lai vừa xong (trứng vào kho); false: xây/nâng.</summary>
         public bool Breed;
+        public bool Biology;
         public string BuildingId;
         public Text2 BuildingName;
         public int Level;
@@ -128,6 +130,7 @@ namespace Dravio.Domain.Fixtures
         readonly Dictionary<string, int> _battlePolls = new Dictionary<string, int>(StringComparer.Ordinal);
         /// <summary>Trận đang pending (một trận active mỗi UID); xóa khi trả kết quả cuối.</summary>
         string _activeBattle;
+        (string endpoint, string target, string payload) _pendingBattle;
 
         /// <param name="now">Giờ máy chủ (giây unix); mặc định giờ máy.</param>
         public FakeServer(IslandState state, P1Rules rules, Func<long> now = null)
@@ -141,7 +144,21 @@ namespace Dravio.Domain.Fixtures
         /// <param name="payload">Tham số thêm dạng <c>k=v&amp;k2=v2</c> (ví dụ def_id, x, y, rotation của lệnh xây).</param>
         public FakeReceipt Resolve(string requestId, string endpoint, string targetId, string payload = null)
         {
-            if (_byRequest.TryGetValue(requestId, out var done)) return done;
+            bool tracked = endpoint == BreedPresenter.ConfirmEndpoint || endpoint == HatchPresenter.StartEndpoint
+                || endpoint == HatchPresenter.ClaimEndpoint || endpoint == PvePresenter.ResolveEndpoint
+                || endpoint == SkillsPresenter.LearnEndpoint || endpoint == SkillsPresenter.EquipEndpoint
+                || endpoint == SkillsPresenter.UpgradeEndpoint || endpoint == "UI_dragon_profile_feed"
+                || endpoint == "UI_island_feed_all" || endpoint == DragonPresenter.RosterMoveEndpoint;
+            var identity = (endpoint, targetId, payload);
+            if (_activeBattle == requestId && _activeBattle != null && _pendingBattle != identity)
+                return new FakeReceipt { RequestId = requestId, ErrorCode = "REQUEST_CONFLICT" };
+            if (_byRequest.TryGetValue(requestId, out var done))
+            {
+                if ((tracked || done.DemoCommand.HasValue) && done.DemoCommand != identity)
+                    return new FakeReceipt { RequestId = requestId, ErrorCode = "REQUEST_CONFLICT" };
+                return done;
+            }
+            DemoGrowth.Advance(_s, _now());
             if (endpoint == PvePresenter.ResolveEndpoint)
             {
                 // Một trận active mỗi UID: trận khác chưa có kết quả thì từ chối tạm thời, không ghi biên nhận cuối.
@@ -152,6 +169,7 @@ namespace Dravio.Domain.Fixtures
                 if (polls < BattlePendingPolls)
                 {
                     _activeBattle = requestId;
+                    _pendingBattle = identity;
                     _battlePolls[requestId] = polls + 1;
                     return new FakeReceipt
                     {
@@ -166,7 +184,9 @@ namespace Dravio.Domain.Fixtures
                 case "UI_dragon_profile_feed":
                 {
                     var d = _s.Dragon(targetId);
-                    string err = d == null ? "NOT_OWNED" : FeedOne(r, d);
+                    string err = d == null ? "NOT_OWNED" :
+                        DemoGrowth.IsTracked(d) && payload != null && payload != DragonPresenter.GrowthFeedQuote(d, _rules)
+                            ? "PREVIEW_EXPIRED" : FeedOne(r, d);
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
                     break;
                 }
@@ -287,7 +307,7 @@ namespace Dravio.Domain.Fixtures
                 case SkillsPresenter.EquipEndpoint:
                 case SkillsPresenter.UpgradeEndpoint:
                 {
-                    string err = SkillAction(r, endpoint, payload);
+                    string err = SkillAction(r, endpoint, targetId, payload);
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
                     break;
                 }
@@ -384,6 +404,7 @@ namespace Dravio.Domain.Fixtures
                     r.ErrorCode = "FEATURE_LOCKED";
                     break;
             }
+            if (tracked) r.DemoCommand = identity;
             _byRequest[requestId] = r;
             return r;
         }
@@ -481,6 +502,7 @@ namespace Dravio.Domain.Fixtures
         public List<FakeCompletion> AdvanceTo(long now)
         {
             var done = new List<FakeCompletion>();
+            if (DemoGrowth.Advance(_s, now)) done.Add(new FakeCompletion { Biology = true });
             for (int i = _s.Jobs.Count - 1; i >= 0; i--)
             {
                 var j = _s.Jobs[i];
@@ -490,12 +512,13 @@ namespace Dravio.Domain.Fixtures
                     _s.Jobs.RemoveAt(i);
                     _s.Eggs.Add(new EggState
                     {
-                        Id = "EGG_" + j.Id, SpeciesId = null, HiddenSpeciesId = j.HiddenSpeciesId, Rarity = j.Rarity, Source = "breed", ReceivedAt = j.EndAt,
+                        Id = j.EggId ?? "EGG_" + j.Id, Rarity = j.Rarity, Source = "breed", ReceivedAt = j.EndAt,
+                        ParentIds = (string[])j.ParentIds?.Clone(), Inheritance = j.Inheritance,
                     });
                     foreach (var pid in j.ParentIds ?? new string[0])
                     {
-                        var pd = _s.Dragon(pid);
-                        if (pd?.Task != null && pd.Task.Kind == "breed") pd.Task = null;
+                        var pd = _s.AnyDragon(pid);
+                        if (pd?.Task?.Kind == "breed" && pd.Task.EndAt == j.EndAt) pd.Task = null;
                     }
                     var qp = _s.Quests;
                     qp.Roll(now);
@@ -556,67 +579,6 @@ namespace Dravio.Domain.Fixtures
             r.SatietyAfter[d.Id] = 100;
             Progress(r, "feed_food", food);
             return null;
-        }
-
-        /// <summary>
-        /// Nhật ký trận giả (H05 §3) khớp kết quả đã quyết: thắng thì máu địch về 0 đúng lúc hết trận; thua thì còn máu,
-        /// hết giờ hoặc toàn đội gục. Số liệu chỉ để thấy phát lại chạy, không phải công thức chiến đấu.
-        /// </summary>
-        void FakeLog(BattleOutcome o, EnemyDef enemy, string requestId)
-        {
-            var rnd = new Random(requestId.GetHashCode());
-            int end = o.Seconds * 10;
-            o.EnemyId = enemy.Id;
-            o.EnemyHpMax = 2000 + 400 * o.Team.Count;
-            foreach (var id in o.Team) o.HpMax[id] = 600 + 20 * (_s.Dragon(id)?.Level ?? 1);
-            var hp = new Dictionary<string, int>(o.HpMax);
-            bool wipe = !o.Win && rnd.NextDouble() < 0.5;
-            o.Timeout = !o.Win && !wipe;
-            int enemyDealt = 0, target = o.Win ? o.EnemyHpMax : (int)(o.EnemyHpMax * (0.35 + 0.3 * rnd.NextDouble()));
-            var hits = new List<BattleEvent>();
-            for (int t = 8; t < end - 5; t += 12 + rnd.Next(8))
-            {
-                var alive = o.Team.FindAll(x => hp[x] > 0);
-                if (alive.Count == 0) break;
-                string who = alive[rnd.Next(alive.Count)];
-                var d = _s.Dragon(who);
-                hits.Add(new BattleEvent
-                {
-                    Tick = t, Actor = who, Target = "enemy", Amount = 1, Crit = rnd.NextDouble() < 0.15,
-                    Counter = d != null && _rules.Pve.Factor(d.ElementPrimary, enemy.Element) > 1f,
-                });
-                // Địch đánh trả xen kẽ; khi thua toàn đội thì máu rồng cạn dần tới cuối trận.
-                if (rnd.NextDouble() < 0.6)
-                {
-                    string victim = alive[rnd.Next(alive.Count)];
-                    int dmg = wipe ? (int)(o.HpMax[victim] * (0.12 + 0.1 * rnd.NextDouble())) : (int)(o.HpMax[victim] * 0.06);
-                    if (!wipe) dmg = Math.Min(dmg, hp[victim] - 1);
-                    if (dmg <= 0) continue;
-                    hp[victim] -= dmg;
-                    var ev = new BattleEvent { Tick = t + 4, Actor = "enemy", Target = victim, Amount = dmg, Defeat = hp[victim] <= 0 };
-                    o.Log.Add(ev);
-                    if (!wipe && hp[victim] < o.HpMax[victim] / 3 && rnd.NextDouble() < 0.5)
-                    {
-                        int heal = o.HpMax[victim] / 5;
-                        hp[victim] += heal;
-                        o.Log.Add(new BattleEvent { Tick = t + 6, Actor = victim, Target = victim, Amount = heal, Heal = true });
-                    }
-                }
-            }
-            // Chia đều tổng sát thương lên các đòn (đòn chí mạng nặng gấp đôi) để máu địch dừng đúng ở đích.
-            int weight = 0;
-            foreach (var h in hits) weight += h.Crit ? 2 : 1;
-            foreach (var h in hits)
-            {
-                int share = weight == 0 ? 0 : target * (h.Crit ? 2 : 1) / weight;
-                enemyDealt += share;
-                h.Amount = share;
-            }
-            if (hits.Count > 0) hits[hits.Count - 1].Amount += target - enemyDealt;
-            if (o.Win && hits.Count > 0) hits[hits.Count - 1].Defeat = true;
-            o.Timeout = !o.Win && o.Team.Exists(x => hp[x] > 0);
-            o.Log.AddRange(hits);
-            o.Log.Sort((x, y) => x.Tick.CompareTo(y.Tick));
         }
 
         /// <summary>
@@ -801,10 +763,7 @@ namespace Dravio.Domain.Fixtures
             return null;
         }
 
-        /// <summary>
-        /// battle.resolve (stage_id, lineup, tactics, config_version): máy chủ giả mô phỏng nhanh bằng điểm sức mạnh
-        /// Σ(cấp × hệ số khắc chế) so với gợi ý của màn. Không phải luật trận thật; chỉ để dựng UI kết quả.
-        /// </summary>
+        /// <summary>Demo only. Resolve combat and record hits together before awarding any loot.</summary>
         string ResolveBattle(FakeReceipt r, string payload)
         {
             var cat = _rules.Pve;
@@ -817,9 +776,6 @@ namespace Dravio.Domain.Fixtures
             if (slots.Length != PveCatalog.TeamMax) return "LINEUP_INVALID";
             long now = _now();
             var o = new BattleOutcome { StageId = st.Id };
-            var main = cat.Enemies[st.Enemies[0].enemyId];
-            foreach (var (id, _) in st.Enemies) if (cat.Enemies[id].Boss) main = cat.Enemies[id];
-            float power = 0;
             foreach (var id in slots)
             {
                 if (id.Length == 0) continue;
@@ -827,12 +783,10 @@ namespace Dravio.Domain.Fixtures
                 if (d == null || o.Team.Contains(id)) return "LINEUP_INVALID";
                 if (PvePresenter.Ineligible(d, now) != null) return "DRAGON_INELIGIBLE";
                 o.Team.Add(id);
-                power += d.Level * cat.Factor(d.ElementPrimary, main.Element);
             }
             if (o.Team.Count == 0) return "LINEUP_INVALID";
-            float score = power / (st.RecLevel * st.RecTeam);
-            o.Win = score >= 0.85f;
-            o.Seconds = o.Win ? (int)Math.Max(30, PveCatalog.TimeoutSeconds * Math.Min(1f, 0.9f / score)) : PveCatalog.TimeoutSeconds;
+            if (!new DemoBattle(o, _rules, r.RequestId).Run(_s, st, slots, tactics))
+                return "DRAGON_INELIGIBLE";
             r.SettledAt = now;
             if (o.Win)
             {
@@ -846,9 +800,14 @@ namespace Dravio.Domain.Fixtures
                     Progress(r, "rewarded_pve_wins", 1);
                 }
                 Progress(r, "build_steps_or_pve_win", 1);
-                foreach (var id in o.Team) if (o.Xp > 0) r.DragonXp[id] = o.Xp;
             }
-            FakeLog(o, main, r.RequestId);
+            foreach (var id in o.Team)
+            {
+                var d = _s.Dragon(id);
+                var plan = DemoBattleXp.Plan(d, o.Xp);
+                o.Progress[id] = (d.Level, plan.level, plan.credit);
+                if (o.Xp > 0) r.DragonXp[id] = plan.credit;
+            }
             r.Battle = o;
             r.Tactics = tactics;
             return null;
@@ -864,7 +823,7 @@ namespace Dravio.Domain.Fixtures
             if (e == null) return "NOT_OWNED";
             if (_s.FreeNests == 0) return "HATCH_SLOT_FULL";
             if (HatchPresenter.OwnedFull(_s, _rules)) return "DRAGON_CAP_FULL";
-            if (Arg(payload, "preview_id") == null) return "PREVIEW_EXPIRED";
+            if (Arg(payload, "preview_id") != "pv_" + e.Id || Arg(payload, "slot_id") != "1") return "PREVIEW_EXPIRED";
             long now = _now();
             r.SettledAt = now;
             r.EggConsumed = e.Id;
@@ -873,14 +832,15 @@ namespace Dravio.Domain.Fixtures
             {
                 Id = "JOB_H" + (++_jobSeq), Kind = JobKind.Incubate, BuildingName = new Text2("Ổ ấp", "Nest"),
                 StartAt = now, EndAt = now + HatchPresenter.HatchSeconds(e, _rules),
-                EggId = e.Id, SpeciesId = e.SpeciesId, Rarity = e.Rarity, HiddenSpeciesId = e.HiddenSpeciesId,
+                EggId = e.Id, SpeciesId = e.SpeciesId, Rarity = e.Rarity,
+                ParentIds = (string[])e.ParentIds?.Clone(), Inheritance = e.Inheritance,
             };
             return null;
         }
 
         /// <summary>
         /// egg.hatch_claim (job_id): việc xong, chưa nhận. Rồng vào đàn hoạt động nếu còn suất, không thì khu bảo tồn
-        /// (suất sở hữu đã giữ khi bắt đầu nên không chặn). Trứng lai chưa rõ loài: máy chủ quyết loài; bản giả lấy loài đầu.
+        /// (suất sở hữu đã giữ khi bắt đầu nên không chặn). Trứng lai nở theo kết quả đã khóa từ lúc lai.
         /// </summary>
         string ClaimHatch(FakeReceipt r, string jobId)
         {
@@ -888,7 +848,10 @@ namespace Dravio.Domain.Fixtures
             if (j == null) return "NOT_OWNED";
             long now = _now();
             if (j.EndAt > now) return "NOT_READY";
-            var sp = _rules.Species.Get(j.SpeciesId ?? j.HiddenSpeciesId) ?? _rules.Species.All[0];
+            // Chỉ trứng mẫu cũ thiếu cả loài và kết quả lai mới dùng loài mặc định.
+            string speciesId = j.Inheritance?.SpeciesId ?? j.SpeciesId;
+            var sp = speciesId == null ? _rules.Species.All[0] : _rules.Species.Get(speciesId);
+            if (sp == null) return "TARGET_INVALID";
             r.SettledAt = now;
             r.ClaimedJobId = j.Id;
             r.HatchPreserved = _s.ActiveCap > 0 && _s.Dragons.Count >= _s.ActiveCap;
@@ -897,8 +860,10 @@ namespace Dravio.Domain.Fixtures
             {
                 Id = "DRG_N" + r.RequestId, SpeciesId = sp.Id, SpeciesName = sp.Name, Rarity = j.Rarity ?? sp.BaseRarity,
                 Level = 1, Exp = 0, NextXp = 100, Age = AgeStage.Baby, ElementPrimary = sp.Element,
-                Satiety = 100, Energy = 100, Health = 100, BornAt = now,
+                Satiety = 100, Energy = 100, Health = 100, BornAt = now, ParentIds = (string[])j.ParentIds?.Clone(),
             };
+            j.Inheritance?.Reveal(r.NewDragon);
+            DemoGrowth.Begin(r.NewDragon, now, r.HatchPreserved);
             Progress(r, "hatch_eggs", 1);
             return null;
         }
@@ -914,23 +879,20 @@ namespace Dravio.Domain.Fixtures
             var b = _s.Dragon(Arg(payload, "parent_b_id"));
             string err = BreedPresenter.PairError(_s, a, b, now, _rules);
             if (err != null) return err;
-            if (Arg(payload, "preview_id") == null) return "PREVIEW_EXPIRED";
+            if (Arg(payload, "preview_id") != BreedPresenter.PreviewId(_s, a, b)) return "PREVIEW_EXPIRED";
             var (food, gold) = BreedPresenter.Cost(a, b, _s.Account.HqLevel);
             if (_s.Balance("food") < food || _s.Balance("gold") < gold) return "INSUFFICIENT";
-            var rnd = new Random(r.RequestId.GetHashCode());
-            string child = Pick(rnd, _rules.Breed.Outcomes(a.SpeciesId, b.SpeciesId));
-            var rar = BreedPresenter.ChildRarity(a, b);
-            double roll = rnd.NextDouble(), acc = 0;
-            int ri = 0;
-            for (; ri < rar.Length - 1; ri++) { acc += rar[ri]; if (roll < acc) break; }
+            var inheritance = new DemoInheritance(r.RequestId, a, b, _rules.Breed);
+            string jobId = "JOB_B" + r.RequestId;
             int sec = BreedPresenter.Seconds(a, b, _rules);
             r.SettledAt = now;
             r.BalanceDelta["food"] = -food;
             r.BalanceDelta["gold"] = -gold;
             r.StartedJob = new JobState
             {
-                Id = "JOB_B" + (++_jobSeq), Kind = JobKind.Breed, BuildingName = new Text2("Tổ rồng", "Dragon Nest"),
-                StartAt = now, EndAt = now + sec, HiddenSpeciesId = child, Rarity = SpeciesCatalog.Rarities[ri], ParentIds = new[] { a.Id, b.Id },
+                Id = jobId, EggId = "EGG_" + jobId, Kind = JobKind.Breed, BuildingName = new Text2("Tổ rồng", "Dragon Nest"),
+                StartAt = now, EndAt = now + sec, Rarity = inheritance.Rarity, ParentIds = new[] { a.Id, b.Id },
+                Inheritance = inheritance,
             };
             r.BreedParents = new[] { a.Id, b.Id };
             r.BreedReadyAt[a.Id] = now + sec + BreedPresenter.Rest(a, _rules);
@@ -939,12 +901,16 @@ namespace Dravio.Domain.Fixtures
         }
 
         /// <summary>skill.learn · skill.equip · skill.upgrade (S34 §5): rồng ở đảo; học 100% không tự trang bị; ô gửi cả danh sách.</summary>
-        string SkillAction(FakeReceipt r, string endpoint, string payload)
+        string SkillAction(FakeReceipt r, string endpoint, string targetId, string payload)
         {
-            var d = _s.Dragon(Arg(payload, "dragon_id"));
+            if (!_s.Online) return "OFFLINE";
+            if (_activeBattle != null) return "BATTLE_BUSY";
+            if (string.IsNullOrEmpty(targetId) || targetId != Arg(payload, "dragon_id")) return "TARGET_INVALID";
+            var d = _s.Dragon(targetId);
             if (d == null) return "NOT_OWNED";
-            if (d.Evolving) return "BUSY";
-            r.SettledAt = _now();
+            long now = _now();
+            if (_s.Syncing || SkillsPresenter.Busy(d, now, endpoint == SkillsPresenter.LearnEndpoint)) return "BUSY";
+            r.SettledAt = now;
             r.SkillDragonId = d.Id;
             var cat = _rules.Skills;
             if (endpoint == SkillsPresenter.LearnEndpoint)
@@ -952,6 +918,7 @@ namespace Dravio.Domain.Fixtures
                 string scroll = Arg(payload, "scroll_id");
                 var def = cat.ByScroll(scroll);
                 if (def == null || def.Id != Arg(payload, "skill_id")) return "ITEM_MISSING";
+                if (payload != $"dragon_id={d.Id}&skill_id={def.Id}&scroll_id={scroll}") return "TARGET_INVALID";
                 if ((_s.Inventory.TryGetValue(scroll, out var n) ? n : 0) < 1) return "ITEM_MISSING";
                 if (d.Skills.Exists(k => k.Id == def.Id)) return "ALREADY_LEARNED";
                 if (d.Skills.Count >= SkillCatalog.LearnedMax) return "SKILL_CAP";
@@ -962,22 +929,23 @@ namespace Dravio.Domain.Fixtures
             if (endpoint == SkillsPresenter.EquipEndpoint)
             {
                 var ids = (Arg(payload, "skill_ids") ?? "").Split(',');
-                if (ids.Length > SkillCatalog.SlotsAt(d.Level)) return "SLOT_CAP";
+                if (ids.Length != SkillCatalog.SlotsAt(d.Level)) return "SLOT_CAP";
+                if (payload != SkillsPresenter.EquipPayload(d, ids)) return "TARGET_INVALID";
                 var seen = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var id in ids)
                 {
                     if (id.Length == 0) continue;
-                    if (!d.Skills.Exists(k => k.Id == id)) return "SKILL_NOT_LEARNED";
+                    if (cat.Get(id) == null || !d.Skills.Exists(k => k.Id == id)) return "SKILL_NOT_LEARNED";
                     if (!seen.Add(id)) return "DUPLICATE_SKILL";
                 }
                 r.SkillSlots = Array.ConvertAll(ids, x => x.Length == 0 ? null : x);
                 return null;
             }
             var sk = d.Skills.Find(k => k.Id == Arg(payload, "skill_id"));
-            if (sk == null) return "SKILL_NOT_LEARNED";
+            if (sk == null || cat.Get(sk.Id) == null) return "SKILL_NOT_LEARNED";
             int.TryParse(Arg(payload, "target_level"), out int target);
-            int max = cat.Get(sk.Id)?.MaxLevel ?? 5;
-            if (target != sk.Level + 1 || target > max) return "LEVEL_INVALID";
+            if (target < 2 || target != sk.Level + 1 || target > cat.Get(sk.Id).MaxLevel) return "LEVEL_INVALID";
+            if (payload != $"dragon_id={d.Id}&skill_id={sk.Id}&target_level={target}") return "TARGET_INVALID";
             int need = SkillCatalog.BooksForLevel[target];
             if ((_s.Inventory.TryGetValue(SkillCatalog.BookItem, out var books) ? books : 0) < need) return "ITEM_MISSING";
             r.ItemDelta[SkillCatalog.BookItem] = -need;
@@ -1089,13 +1057,6 @@ namespace Dravio.Domain.Fixtures
             return null;
         }
 
-        static string Pick(Random rnd, (string species, int bp)[] weights)
-        {
-            int roll = rnd.Next(10000), acc = 0;
-            foreach (var (id, bp) in weights) { acc += bp; if (roll < acc) return id; }
-            return weights[weights.Length - 1].species;
-        }
-
         void ClaimMail(FakeReceipt r, MailState m)
         {
             r.MailClaimed.Add(m.Id);
@@ -1180,12 +1141,13 @@ namespace Dravio.Domain.Fixtures
         public static void Apply(IslandState s, FakeReceipt r)
         {
             if (!r.Accepted || r.Pending) return;
+            if (r.DemoCommand.HasValue && !s.AppliedDemoRequests.Add(r.RequestId)) return;
             if (r.SessionEpoch > 0) s.SessionEpoch = r.SessionEpoch;
             foreach (var kv in r.BalanceDelta) s.Balances[kv.Key] = s.Balance(kv.Key) + kv.Value;
             foreach (var kv in r.SatietyAfter)
             {
                 var d = s.Dragon(kv.Key);
-                if (d != null) d.Satiety = kv.Value;
+                if (d != null) DemoGrowth.SetSatiety(d, kv.Value);
             }
             foreach (var kv in r.CollectedMilli)
             {
@@ -1296,6 +1258,7 @@ namespace Dravio.Domain.Fixtures
                     from.Remove(d);
                     to.Add(d);
                     d.LastRosterMoveAt = r.SettledAt;
+                    DemoGrowth.SetPreserved(d, toPreserved, r.SettledAt);
                 }
                 var w = r.RosterSwapDragon == null ? null : s.Dragons.Find(x => x.Id == r.RosterSwapDragon);
                 if (w != null)
@@ -1303,6 +1266,7 @@ namespace Dravio.Domain.Fixtures
                     s.Dragons.Remove(w);
                     s.Preserved.Add(w);
                     w.LastRosterMoveAt = r.SettledAt;
+                    DemoGrowth.SetPreserved(w, true, r.SettledAt);
                 }
             }
             if (r.NewDragon != null)
@@ -1328,7 +1292,11 @@ namespace Dravio.Domain.Fixtures
             foreach (var kv in r.DragonXp)
             {
                 var d = s.Dragon(kv.Key);
-                if (d != null) d.Exp += kv.Value;
+                if (d == null) continue;
+                var plan = DemoBattleXp.Plan(d, (int)kv.Value);
+                d.Exp = plan.exp;
+                d.NextXp = plan.next;
+                d.Level = plan.level;
             }
             if (r.Battle != null)
             {
@@ -1343,7 +1311,11 @@ namespace Dravio.Domain.Fixtures
                 }
                 p.LastStage = o.StageId;
                 p.LastLineup = new string[PveCatalog.TeamMax];
-                for (int i = 0; i < o.Team.Count; i++) p.LastLineup[i] = o.Team[i];
+                for (int i = 0; i < o.Team.Count; i++)
+                {
+                    int position = o.Portraits?.Get(o.Team[i])?.Slot ?? i;
+                    p.LastLineup[position] = o.Team[i];
+                }
                 p.Tactics = r.Tactics;
             }
             foreach (var kv in r.ProgressDelta)

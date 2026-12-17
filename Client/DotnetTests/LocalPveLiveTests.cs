@@ -130,6 +130,56 @@ namespace Dravio.Tests
             var after = Frame(bridge);
             Assert.AreEqual("dragon.feed", after.ActionReceipt?.Endpoint, after.Status + " | " + after.ConnectionReason);
             Assert.IsTrue(after.CanStart && after.Battle.CanStart, after.Status);
+
+            // Older --serve-pve descriptors still run the battle and feed probe.
+            if (after.SupportsHatch) await StartRewardHatch(bridge, store, after);
+        }
+
+        static async Task StartRewardHatch(Bridge.EditorBridgeController bridge, MemoryStore store, LocalTransportFrame frame)
+        {
+            var state = new GameState();
+            Assert.IsTrue(state.Apply(frame) && state.CanHatch, frame.Status);
+            var s = state.Snapshot;
+            var egg = s.Eggs.Single(e => e.SpeciesId == "DRG_002"); // PVE_001 first win
+            int writes = store.Writes;
+            await bridge.HatchPreview(s.Uid, s.Epoch, s.ConfigVersion, s.Revision, s.AsOfMilliseconds, egg.Id);
+            frame = Frame(bridge);
+            Assert.IsTrue(state.Apply(frame) && state.HatchPreview?.Eligible == true, frame.Status);
+            var preview = state.HatchPreview;
+            Assert.AreEqual(egg.Id, preview.EggId);
+            Assert.AreEqual(0, preview.PendingHatch);
+            Assert.AreEqual(writes, store.Writes, "Preview must not seal a command");
+            Assert.IsNull(frame.ActionReceipt);
+
+            await bridge.HatchStart(s.Uid, s.Epoch, s.ConfigVersion, s.Revision, s.AsOfMilliseconds,
+                egg.Id, preview.SlotIds.Single(), preview.PreviewId);
+            frame = Frame(bridge);
+            Assert.IsTrue(state.Apply(frame) && frame.ActionReceipt?.Committed == true, frame.Status);
+            Assert.AreEqual("egg.hatch_start", state.LastAction?.Endpoint);
+            var start = state.LastAction.Hatch;
+            Assert.AreEqual(egg.Id, start.EggId);
+            Assert.AreEqual(writes + 1, store.Writes);
+            Assert.IsNull(store.Endpoint);
+
+            var started = state.Snapshot;
+            await bridge.HatchClaim(started.Uid, started.Epoch, started.ConfigVersion, started.Revision,
+                started.AsOfMilliseconds, start.JobId);
+            Assert.AreEqual(writes + 1, store.Writes, "An early claim must not pass the bridge gate");
+
+            // A reservation must survive another read without granting a dragon early.
+            await bridge.Refresh();
+            frame = Frame(bridge);
+            Assert.IsTrue(state.Apply(frame) && state.CanHatch && frame.Battle.CanStart, frame.Status);
+            Assert.IsNull(frame.ActionReceipt);
+            var pending = state.Snapshot;
+            Assert.IsFalse(pending.Eggs.Any(e => e.Id == egg.Id));
+            Assert.AreEqual(s.OwnedCount, pending.OwnedCount);
+            var job = pending.Jobs.Single(j => j.Id == start.JobId && j.Kind == "hatch");
+            Assert.AreEqual(egg.Id, job.TargetId);
+            Assert.AreEqual("started", job.State);
+            Assert.AreEqual(start.ReadyAtMilliseconds, job.EndAtMilliseconds);
+            Assert.Greater(job.EndAtMilliseconds, frame.ServerTimeMilliseconds);
+            TestContext.Progress.WriteLine(JsonSerializer.Serialize(new { egg.SpeciesId, job.State, preview.DurationSeconds }));
         }
     }
 }

@@ -4,6 +4,10 @@ using Dravio.Domain.Presenters;
 using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
 using Dravio.UI.Theme;
+#if UNITY_EDITOR
+using Dravio.Core.Network;
+using Dravio.UI.World;
+#endif
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,25 +17,32 @@ namespace Dravio.UI.Screens
     /// S42 <c>battle_replay</c> (W14, UX08 D3, H05 §3): phát lại nhật ký trận đã tính ở máy chủ, 10 bước/giây.
     /// Trên giữa: đồng hồ trận + thanh máu địch; trên phải: 1× · 2× · 4× (48) và Bỏ qua (64); dưới: 5 thẻ rồng (máu, gục ✕).
     /// Số nổi: sát thương trắng, chí mạng vàng to + "Chí mạng", hồi máu xanh "+", khắc chế kèm chữ. Không có nút tác động trận.
-    /// Back = Bỏ qua. Cảnh chiến trường 12 × 8 ô chưa có (chưa có art) nên giữa màn là khối địch giữ chỗ.
+    /// Back = Bỏ qua. Sân 3D dùng đúng đội hình và nhật ký của trận Demo đã chốt.
     /// </summary>
     public sealed class BattleReplayScreen : ViewBase
     {
         const float CardW = 136, CardH = 88;
 
-        RectTransform _safe, _field, _enemy, _cardRow;
+        RectTransform _safe, _field, _cardRow;
         RectTransform _stats, _controls, _cardsArea;
-        UiButton _skip;
+        UiButton _skip, _pause;
         Vector2 _layoutSize;
         Text _timer, _enemyName;
         ProgressBar _enemyHp;
         readonly UiButton[] _speed = new UiButton[3];
         readonly List<(RectTransform rt, ProgressBar hp, Text name, Image cross, string id)> _cards =
             new List<(RectTransform, ProgressBar, Text, Image, string)>();
-        readonly List<(RectTransform rt, float born)> _floats = new List<(RectTransform, float)>();
-        float _tick;
+        readonly List<(RectTransform rt, float born, int target)> _floats = new List<(RectTransform, float, int)>();
+        BattleOutcome _outcome;
+        float _tick, _floatClock, _hold;
         int _shown = -1;
-        bool _done;
+        bool _done, _paused;
+#if UNITY_EDITOR
+        IslandBattleArena _arena;
+        IslandBattleAudio _audio;
+        BattleReplayPlayback _playback;
+        readonly List<BattleReplayV1.Event> _events = new List<BattleReplayV1.Event>();
+#endif
 
         protected override void Build()
         {
@@ -64,15 +75,19 @@ namespace Dravio.UI.Screens
                 b.Clicked += () => SetSpeed(sp);
                 _speed[i] = b;
             }
+            _pause = Ui.Button(speeds, ButtonKind.Secondary, Loc.Get("ui.arena.pause"), "replay.pause");
+            _pause.Clicked += () => Pause(!_paused);
             var skip = _skip = Ui.Button(speeds, ButtonKind.Primary, Loc.Get("ui.replay.skip"), "replay.skip");
             Ui.Place((RectTransform)skip.transform, Ui.TopRight, new Vector2(-Tokens.HudMargin, -Tokens.HudMargin), new Vector2(120, Tokens.TouchPrimary));
             skip.Clicked += Finish;
 
             _field = Ui.Node("Field", _safe);
             Ui.Stretch(_field, Tokens.HudMargin, Tokens.HudMargin, 84, CardH + 2 * Tokens.HudMargin);
-            var enemy = Ui.Image(_field, "EnemyBody", Tokens.Pal("battle.enemy", "#3A4B57"), Tokens.RadiusPill);
-            _enemy = enemy.rectTransform;
-            Ui.Place(_enemy, Ui.Center, new Vector2(0, 8), new Vector2(120, 120));
+            _outcome = Ctx.LastBattle;
+#if UNITY_EDITOR
+            _playback = DemoReplay.Playback(_outcome, Ctx.Rules);
+            if (_playback == null) _enemyName.text = Loc.Get("ui.arena.unavailable");
+#endif
 
             _cardsArea = Ui.Node("Cards", _safe);
             var scroll = _cardsArea.gameObject.AddComponent<ScrollRect>();
@@ -98,13 +113,70 @@ namespace Dravio.UI.Screens
         public override void Tick() { } // Update tự chạy theo khung hình.
         public override void Refresh() { }
 
+        void Pause(bool pause)
+        {
+            if (_done || _pause == null || _paused == pause) return;
+            _paused = pause;
+            _pause.SetLabel(Loc.Get(pause ? "ui.arena.resume" : "ui.arena.pause"));
+#if UNITY_EDITOR
+            _audio?.Pause(pause);
+#endif
+            Layout();
+        }
+
+        void OnApplicationPause(bool paused) { if (paused) Pause(true); }
+        void OnApplicationFocus(bool focused) { if (!focused) Pause(true); }
+
+#if UNITY_EDITOR
+        void OnDisable()
+        {
+            _arena?.Dispose();
+            _arena = null;
+            _audio?.Dispose();
+            _audio = null;
+        }
+#endif
+
         void Update()
         {
-            var o = Ctx?.LastBattle;
-            if (o == null || _done) return;
-            int prev = (int)_tick;
-            _tick += Time.unscaledDeltaTime * ReplayPresenter.TicksPerSecond * SettingsStore.Current.ReplaySpeed;
-            var vm = ReplayPresenter.Frame(Ctx.State, o, _shown, (int)_tick, Loc.Current, Ctx.Rules);
+            if (_outcome == null || _done) return;
+#if UNITY_EDITOR
+            if (_playback == null) return;
+#endif
+            float dt = _paused ? 0 : Mathf.Min(.25f, Time.unscaledDeltaTime);
+            float advance = dt * SettingsStore.Current.ReplaySpeed;
+            int end = ReplayPresenter.EndTick(_outcome);
+            _tick = Mathf.Min(end, _tick + advance * ReplayPresenter.TicksPerSecond);
+            _floatClock += dt;
+#if UNITY_EDITOR
+            if (_arena == null)
+            {
+                var portraits = _outcome.Portraits ?? DemoReplay.Capture(Ctx.State, _outcome);
+                _arena = new IslandBattleArena(_field, _playback, null, portraits);
+                _arena.Viewport.SetAsFirstSibling();
+                UxId.Tag(_arena.Viewport.gameObject, "replay.arena");
+                _audio = new IslandBattleAudio(transform);
+                _audio.Pause(_paused);
+            }
+            _events.Clear();
+            _playback.AdvanceTo((int)_tick, _events);
+            _arena.Render(_events, advance);
+            if (!_paused && _events.Count > 0)
+            {
+                if (_playback.Finished) _audio.Result(_outcome.Win);
+                else _audio.Play(_events);
+            }
+#endif
+            if (_shown != (int)_tick) DrawFrame();
+            AnimateFloats();
+            if (_tick < end) return;
+            _hold += dt;
+            if (_hold >= .8f) Finish();
+        }
+
+        void DrawFrame()
+        {
+            var vm = ReplayPresenter.Frame(Ctx.State, _outcome, _shown, (int)_tick, Loc.Current, Ctx.Rules);
             _shown = (int)_tick;
             bool textChanged = _timer.text != vm.TimerText || _enemyName.text != vm.EnemyText;
             _timer.text = vm.TimerText;
@@ -120,8 +192,6 @@ namespace Dravio.UI.Screens
                 _cards[i].name.color = c.Defeated ? Tokens.TextDisabled : Tokens.TextPrimary;
             }
             foreach (var f in vm.Floats) SpawnFloat(f);
-            AnimateFloats();
-            if (vm.Finished) Finish();
         }
 
         void BuildCards(ReplayFrameVM vm)
@@ -173,7 +243,6 @@ namespace Dravio.UI.Screens
             if (_cardsArea == null) return;
             _layoutSize = _safe.rect.size;
             float safeWidth = _safe.rect.width > 0 ? _safe.rect.width : Tokens.CanvasDp.x;
-            float safeHeight = _safe.rect.height > 0 ? _safe.rect.height : Tokens.CanvasDp.y;
             float available = Mathf.Max(1, safeWidth - 2 * Tokens.HudMargin);
             float controlsWidth = 0;
             foreach (var button in _controls.GetComponentsInChildren<UiButton>(false))
@@ -204,52 +273,62 @@ namespace Dravio.UI.Screens
             Ui.Place(_cardsArea, Ui.BottomCenter, new Vector2(0, Tokens.HudMargin), new Vector2(available, cardsHeight));
             Ui.Stretch(_field, Tokens.HudMargin, Tokens.HudMargin, Tokens.HudMargin + headerHeight + Tokens.Space2,
                 Tokens.HudMargin + (cardsHeight > 0 ? cardsHeight + Tokens.Space2 : 0));
-            float fieldHeight = Mathf.Max(1, safeHeight - 2 * Tokens.HudMargin - headerHeight - cardsHeight - 2 * Tokens.Space2);
-            float enemySize = Mathf.Min(120, fieldHeight);
-            Ui.Place(_enemy, Ui.Center, Vector2.zero, new Vector2(enemySize, enemySize));
         }
 
         void SpawnFloat(ReplayFloatVM f)
         {
-            Vector2 at;
-            if (f.Target == "enemy") at = _enemy.anchoredPosition + new Vector2(Random.Range(-40f, 40f), 70);
-            else
-            {
-                int i = _cards.FindIndex(c => c.id == f.Target);
-                if (i < 0) return;
-                at = _field.InverseTransformPoint(_cards[i].rt.position) + new Vector3(0, 40);
-            }
             bool reduce = DisplaySettings.ReducedMotion;
-            if (reduce && !f.Crit && f.Tag == null) return; // giảm chuyển động: chỉ giữ chí mạng và khắc chế
-            var t = Ui.Text(_field, "Float", f.Tag != null ? f.Text + " " + f.Tag : f.Text,
+            if (reduce && !f.Crit && f.Tag == null && f.Skill == null) return;
+            int entity = f.Target == "enemy" ? _cards.Count + f.EnemyIndex : _cards.FindIndex(c => c.id == f.Target);
+            if (entity < 0) return;
+            string label = f.Tag != null ? f.Text + " " + f.Tag : f.Text;
+            if (f.Skill != null) label = string.IsNullOrEmpty(label) ? f.Skill : f.Skill + "  " + label;
+            var t = Ui.Text(_field, "Float", label,
                 f.Crit ? Tokens.TypeHeading : Tokens.TypeLabel,
-                f.Heal ? Tokens.SuccessText : f.Crit ? Tokens.BrandPrimary : Tokens.TextPrimary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
+                f.Heal ? Tokens.SuccessText : f.Crit ? Tokens.Warning : Tokens.TextOnScene, TextAnchor.MiddleCenter, true, FontStyle.Bold);
+            t.gameObject.AddComponent<Outline>().effectDistance = new Vector2(1.5f, -1.5f);
             t.raycastTarget = false;
             var rt = t.rectTransform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            float width = Mathf.Min(Mathf.Max(1, _field.rect.width), Mathf.Max(200, t.preferredWidth));
-            rt.sizeDelta = new Vector2(width, Ui.TextHeight(t, width, 28));
-            at.x = Mathf.Clamp(at.x, _field.rect.xMin + width * .5f, _field.rect.xMax - width * .5f);
-            at.y = Mathf.Clamp(at.y, _field.rect.yMin + rt.sizeDelta.y * .5f, _field.rect.yMax - rt.sizeDelta.y * .5f);
-            rt.anchoredPosition = at;
+            float width = Mathf.Min(Mathf.Max(1, _field.rect.width), Mathf.Max(36, t.preferredWidth + 8));
+            rt.sizeDelta = new Vector2(width, Ui.TextHeight(t, width, 24));
             UxId.Tag(t.gameObject, "replay.float");
-            _floats.Add((rt, Time.unscaledTime));
+            _floats.Add((rt, _floatClock, entity));
             if (_floats.Count > 24) { Destroy(_floats[0].rt.gameObject); _floats.RemoveAt(0); }
         }
 
         void AnimateFloats()
         {
+            // Group attacks and support skills can land on the same target on
+            // one tick. Give the newest line priority and stack the others.
+            var field = _field.rect;
             for (int i = _floats.Count - 1; i >= 0; i--)
             {
-                var (rt, born) = _floats[i];
-                float age = Time.unscaledTime - born;
-                if (age > 0.9f) { Destroy(rt.gameObject); _floats.RemoveAt(i); continue; }
-                if (!DisplaySettings.ReducedMotion)
+                var (rt, born, target) = _floats[i];
+                float age = _floatClock - born;
+#if UNITY_EDITOR
+                Vector2 at = _arena.FloatOrigin(target);
+#else
+                Vector2 at = Vector2.zero;
+#endif
+                var size = rt.sizeDelta;
+                float top = field.yMax - size.y * .5f;
+                at.x = Mathf.Clamp(at.x, field.xMin + size.x * .5f, field.xMax - size.x * .5f);
+                float drift = DisplaySettings.ReducedMotion ? 0 : 32 * age;
+                at.y = Mathf.Min(top, at.y + size.y * .5f + 9 + drift);
+                for (int j = _floats.Count - 1; j > i && at.y <= top; j--)
                 {
-                    var position = rt.anchoredPosition + new Vector2(0, 40 * Time.unscaledDeltaTime);
-                    position.y = Mathf.Min(position.y, _field.rect.yMax - rt.rect.height * .5f);
-                    rt.anchoredPosition = position;
+                    var other = _floats[j].rt;
+                    Vector2 gap = (size + other.sizeDelta) * .5f;
+                    if (Mathf.Abs(other.anchoredPosition.x - at.x) < gap.x &&
+                        Mathf.Abs(other.anchoredPosition.y - at.y) < gap.y + 2)
+                    {
+                        at.y = other.anchoredPosition.y + gap.y + 3;
+                        j = _floats.Count; // Recheck higher rows after moving this line.
+                    }
                 }
+                if (age <= .9f && at.y <= top) rt.anchoredPosition = at;
+                else { Destroy(rt.gameObject); _floats.RemoveAt(i); }
             }
         }
 
@@ -271,7 +350,7 @@ namespace Dravio.UI.Screens
         {
             if (_done) return;
             _done = true;
-            var o = Ctx.LastBattle;
+            var o = _outcome;
             Ctx.Root.Back();
             if (o != null) Pve.ShowResult(Ctx, o, null);
         }

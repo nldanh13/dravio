@@ -29,6 +29,7 @@ namespace Dravio.UI.Navigation
         // it then shares one gate with P1 (one sealed command at a time).
         public bool BattleAvailable => BattleTransport != null &&
             (!(_local is ILocalTutorialCommandTransport) || LocalBattle?.BattleServed == true);
+        public bool LocalBattleAvailable => LocalBattle?.BattleServed == true;
         public LocalBattleFrame LastBattle => LocalBattle?.LastBattle;
         public bool LoadReplay()
         {
@@ -43,10 +44,13 @@ namespace Dravio.UI.Navigation
             if (command == null) return Dravio.Core.Network.LocalP1Block.InvalidInput;
             if (command.Action == LocalP1Action.CollectAll && (!_ctx.GameState.CanCollectAll || BattlePending))
                 return Dravio.Core.Network.LocalP1Block.Unavailable;
+            if (command.IsHatch && (!_ctx.GameState.CanHatch || BattlePending))
+                return Dravio.Core.Network.LocalP1Block.Unavailable;
             var route = P1ActionRouter.Find(command.ActionId);
             if (route == null || route.Feature != "P1" || !route.HasWireContract || route.Endpoint != command.Endpoint)
                 return Dravio.Core.Network.LocalP1Block.Unavailable;
-            return command.Check(_ctx.GameState.Snapshot, !LocalBusy && _ctx.GameState.CanWrite);
+            var state = _ctx.GameState;
+            return command.Check(state.Snapshot, !LocalBusy && state.CanWrite, state.HatchPreview, state.ServerTimeMilliseconds);
         }
         public bool SendLocalP1(LocalP1Command command)
         {
@@ -229,7 +233,7 @@ namespace Dravio.UI.Navigation
                 return false;
             }
             s.Pending.Add(pendingKey);
-            s.NotifyChanged();
+            s.NotifyPresentationChanged();
             StartCoroutine(Resolve(new Unresolved
             {
                 RequestId = Guid.NewGuid().ToString("N"), Endpoint = endpoint, TargetId = targetId, Payload = payload,
@@ -245,11 +249,11 @@ namespace Dravio.UI.Navigation
         IEnumerator Reconnect()
         {
             _ctx.State.Syncing = true;
-            _ctx.State.NotifyChanged();
+            _ctx.State.NotifyPresentationChanged();
             yield return new WaitForSecondsRealtime(FakeSyncSeconds);
             if (!_ctx.State.Online) yield break;
             _ctx.State.Syncing = false;
-            _ctx.State.NotifyChanged();
+            _ctx.State.NotifyPresentationChanged();
             var u = _unresolved;
             _unresolved = null;
             if (u != null) StartCoroutine(Resolve(u));
@@ -273,18 +277,52 @@ namespace Dravio.UI.Navigation
                 else if (_ctx.State.Syncing)
                 {
                     _ctx.State.Syncing = false;
-                    _ctx.State.NotifyChanged();
+                    _ctx.State.NotifyPresentationChanged();
                 }
             }
             _advanceTimer += Time.unscaledDeltaTime;
             if (_advanceTimer < 1f) return;
             _advanceTimer = 0f;
+            SettleDemo(false);
+        }
+
+#if UNITY_EDITOR
+        internal void AdvanceDemoJob(GameContext source, string id)
+        {
+            if (_server == null || _local != null || _ctx != source || !source.CanSkipDemoJob(id)) return;
+            var end = source.State.Jobs.Find(j => j.Id == id).EndAt;
+            if (end <= source.Now) return;
+            ((Dravio.Core.ServerSyncedClock)source.Clock).Sync(end);
+            SettleDemo(true);
+        }
+
+        internal void AdvanceDemoRest(GameContext source, long deadline)
+        {
+            if (_server == null || _local != null || _ctx != source || deadline <= 0 ||
+                source.DemoRestDeadline != deadline) return;
+            ((Dravio.Core.ServerSyncedClock)source.Clock).Sync(deadline);
+            SettleDemo(true);
+        }
+
+        internal void AdvanceDemoGrowth(GameContext source, string id, long deadline)
+        {
+            if (_server == null || _local != null || _ctx != source || deadline <= 0 ||
+                source.DemoGrowthDeadline(id) != deadline) return;
+            ((Dravio.Core.ServerSyncedClock)source.Clock).Sync(deadline);
+            SettleDemo(true);
+        }
+#endif
+
+        void SettleDemo(bool refresh)
+        {
             // Giả delta máy chủ: việc nâng cấp tới giờ thì máy chủ chốt, client chỉ nhận kết quả.
             var done = _server.AdvanceTo(_ctx.Now);
-            if (done.Count == 0) return;
+            if (!refresh && done.Count == 0) return;
             _ctx.State.NotifyChanged();
+            if (_ctx.Root == null) return;
             foreach (var c in done)
             {
+                if (c.Biology) continue;
                 if (c.Breed) _ctx.Root.Toast(Loc.Get("ui.toast.breed_done"), ToastKind.Success);
                 else _ctx.Root.Toast(Loc.Format("ui.toast.upgrade_done", ("building", c.BuildingName.Get(Loc.Current)), ("n", c.Level.ToString())),
                     ToastKind.Success);
@@ -312,7 +350,8 @@ namespace Dravio.UI.Navigation
             }
             _server.ApplyReceipt(_ctx.State, receipt);
             _ctx.State.Pending.Remove(u.PendingKey);
-            _ctx.State.NotifyChanged();
+            if (receipt.Accepted) _ctx.State.NotifyChanged();
+            else _ctx.State.NotifyPresentationChanged();
             if (!receipt.Accepted)
             {
                 // H06 §1: SESSION_REPLACED/MAINTENANCE mở màn hệ thống L5 thay cho toast.

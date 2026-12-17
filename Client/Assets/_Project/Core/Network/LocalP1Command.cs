@@ -5,7 +5,8 @@ namespace Dravio.Core.Network
 {
     // Explicit disposable Editor capability. This is not a general endpoint
     // dispatcher and is never implemented by the Android transport.
-    public enum LocalP1Action { CollectBuilding, CreateBuilding, UpgradeBuilding, ClaimQuest, FeedDragon, CollectAll }
+    public enum LocalP1Action { CollectBuilding, CreateBuilding, UpgradeBuilding, ClaimQuest, FeedDragon, CollectAll,
+        HatchPreview, HatchStart, HatchClaim }
     public enum LocalP1Block { None, Unavailable, NeedTutorial, NotReady, StaleCheckpoint, MissingTarget, InvalidInput, NotClaimable, BusyTarget,
         InvalidFoodQuantity, FoodUnavailable, InsufficientFood, DragonBusy }
 
@@ -14,10 +15,13 @@ namespace Dravio.Core.Network
     {
         public LocalP1Action Action;
         public string Uid, TargetId, DefinitionId, PeriodId;
+        public string PreviewId = "", SlotId = "";
         public long Epoch, ConfigVersion, Revision, AsOfMilliseconds;
         public long FoodQuantity;
         public int X, Y, Rotation;
         public LocalP1Command Copy() => (LocalP1Command)MemberwiseClone();
+        public bool IsHatch => Action == LocalP1Action.HatchPreview || Action == LocalP1Action.HatchStart ||
+            Action == LocalP1Action.HatchClaim;
 
         public string Endpoint => Action switch
         {
@@ -27,6 +31,9 @@ namespace Dravio.Core.Network
             LocalP1Action.UpgradeBuilding => "building.upgrade",
             LocalP1Action.ClaimQuest => "quest.claim",
             LocalP1Action.FeedDragon => "dragon.feed",
+            LocalP1Action.HatchPreview => "egg.hatch_preview",
+            LocalP1Action.HatchStart => "egg.hatch_start",
+            LocalP1Action.HatchClaim => "egg.hatch_claim",
             _ => null
         };
         public string ActionId => Action switch
@@ -37,6 +44,9 @@ namespace Dravio.Core.Network
             LocalP1Action.UpgradeBuilding => "UI_building_upgrade",
             LocalP1Action.ClaimQuest => "UI_quest_claim",
             LocalP1Action.FeedDragon => "UI_dragon_profile_feed",
+            LocalP1Action.HatchPreview => "UI_hatch_preview",
+            LocalP1Action.HatchStart => "UI_hatch_start",
+            LocalP1Action.HatchClaim => "UI_hatch_claim",
             _ => null
         };
 
@@ -57,7 +67,10 @@ namespace Dravio.Core.Network
 
         // Only validates facts actually present in the checkpoint and the wire
         // shape. Server rules decide costs, free builders, footprint, HQ and gates.
-        public LocalP1Block Check(SliceSnapshot current, bool canWrite)
+#nullable enable annotations
+        public LocalP1Block Check(SliceSnapshot current, bool canWrite, LocalHatchPreview? preview = null,
+            long serverTimeMilliseconds = 0)
+#nullable restore annotations
         {
             if (Endpoint == null) return LocalP1Block.InvalidInput;
             if (current == null || !current.ServerReady || !canWrite) return LocalP1Block.NotReady;
@@ -65,6 +78,28 @@ namespace Dravio.Core.Network
             if (Uid != current.Uid || Epoch != current.Epoch || ConfigVersion != current.ConfigVersion ||
                 Revision != current.Revision || AsOfMilliseconds != current.AsOfMilliseconds)
                 return LocalP1Block.StaleCheckpoint;
+            if (Action != LocalP1Action.HatchStart && (!string.IsNullOrEmpty(PreviewId) || !string.IsNullOrEmpty(SlotId)))
+                return LocalP1Block.InvalidInput;
+            if (IsHatch)
+            {
+                if (current.ConfigVersion != 1 || serverTimeMilliseconds <= 0 ||
+                    serverTimeMilliseconds < current.AsOfMilliseconds) return LocalP1Block.NotReady;
+                if (string.IsNullOrWhiteSpace(TargetId) || !string.IsNullOrEmpty(DefinitionId) ||
+                    !string.IsNullOrEmpty(PeriodId) || X != 0 || Y != 0 || Rotation != 0 || FoodQuantity != 0)
+                    return LocalP1Block.InvalidInput;
+                if (Action == LocalP1Action.HatchClaim)
+                {
+                    var job = current.Jobs?.FirstOrDefault(j => j.Id == TargetId && LocalHatchPreview.IsHatchJob(current, j));
+                    if (job == null) return LocalP1Block.MissingTarget;
+                    return serverTimeMilliseconds >= job.EndAtMilliseconds ? LocalP1Block.None : LocalP1Block.NotReady;
+                }
+                if (current.Eggs?.Any(e => e.Id == TargetId) != true ||
+                    current.TutorialState?.StarterEggId == TargetId) return LocalP1Block.MissingTarget;
+                if (Action == LocalP1Action.HatchPreview) return LocalP1Block.None;
+                return preview != null && preview.Eligible && preview.Matches(current, serverTimeMilliseconds) &&
+                    preview.EggId == TargetId && preview.PreviewId == PreviewId && preview.SlotIds.Contains(SlotId)
+                    ? LocalP1Block.None : LocalP1Block.NotClaimable;
+            }
             if (Action == LocalP1Action.CollectAll)
             {
                 // The user selects a verified read, never a target list or payout.
@@ -116,12 +151,14 @@ namespace Dravio.Core.Network
         public bool Committed;
         public LocalFeedResult Feed;
 #nullable enable annotations
+        public LocalHatchResult? Hatch;
         public LocalBuildConfirmation? Build;
 #nullable restore annotations
         public LocalActionReceipt Copy()
         {
             var copy = (LocalActionReceipt)MemberwiseClone();
             copy.Feed = Feed?.Copy();
+            copy.Hatch = Hatch?.Copy();
             copy.Build = Build?.Copy();
             return copy;
         }
@@ -133,7 +170,78 @@ namespace Dravio.Core.Network
             Guid.TryParseExact(RequestId, "D", out var id) && id != Guid.Empty && id.ToString("D") == RequestId &&
             (SessionBarrier.IsTutorialEndpoint(Endpoint) || SessionBarrier.IsLocalP1Endpoint(Endpoint) || Endpoint == "battle.resolve") &&
             (Committed ? ErrorCode == null : !string.IsNullOrWhiteSpace(ErrorCode)) &&
-            (Committed && Endpoint == "dragon.feed" ? Feed != null && Feed.IsValid() : Feed == null);
+            (Committed && Endpoint == "dragon.feed" ? Feed != null && Feed.IsValid() : Feed == null) &&
+            (Committed && SessionBarrier.IsHatchMutation(Endpoint) ?
+                Hatch != null && Hatch.Matches(s, Endpoint, Revision) : Hatch == null);
+    }
+
+    // Preview data is transient. It can only authorize the displayed egg and
+    // a server-offered slot in the same verified session and read.
+    [Serializable]
+    public sealed class LocalHatchPreview
+    {
+        public string Uid = "", EggId = "", PreviewId = "";
+#nullable enable annotations
+        public string? ErrorCode;
+#nullable restore annotations
+        public long Epoch, Revision, ConfigVersion, AsOfMilliseconds;
+        public bool Eligible;
+        public long ServerTimeMilliseconds, ExpiresAtMilliseconds, DurationSeconds;
+        public long Active, ActiveCap, Owned, OwnedCap, PendingHatch;
+        public string[] SlotIds = Array.Empty<string>(), Requirements = Array.Empty<string>();
+        public LocalHatchPreview Copy()
+        {
+            var c = (LocalHatchPreview)MemberwiseClone();
+            c.SlotIds = (string[])SlotIds.Clone();
+            c.Requirements = (string[])Requirements.Clone();
+            return c;
+        }
+
+        public static bool IsHatchJob(SliceSnapshot s, SliceSnapshot.JobRow job) =>
+            s != null && job?.Kind == "hatch" && !string.IsNullOrWhiteSpace(job.Id) && job.Id != s.TutorialState?.StarterHatchJobId &&
+            !string.IsNullOrWhiteSpace(job.TargetId) && job.TargetId != s.TutorialState?.StarterEggId &&
+            (job.State == "started" || job.State == "ready") && job.HasEndAt && job.EndAtMilliseconds > 0;
+
+        public bool Matches(SliceSnapshot s, long readTime)
+        {
+            if (s == null || s.ActiveDragons == null || s.Jobs == null || s.CompletedSteps?.Length != 11 ||
+                s.Uid != Uid || s.Epoch != Epoch || s.ConfigVersion != ConfigVersion ||
+                s.Revision != Revision || s.AsOfMilliseconds != AsOfMilliseconds ||
+                ServerTimeMilliseconds < readTime || readTime <= 0 || s.Eggs?.Any(e => e.Id == EggId) != true ||
+                s.TutorialState?.StarterEggId == EggId || SlotIds == null || Requirements == null) return false;
+            if (!string.IsNullOrEmpty(ErrorCode))
+                return !Eligible && (ErrorCode == "FEATURE_LOCKED" || ErrorCode == "NOT_OWNED");
+            return !string.IsNullOrWhiteSpace(PreviewId) && ExpiresAtMilliseconds > ServerTimeMilliseconds &&
+                DurationSeconds >= 0 && Active == s.ActiveDragons.Length && Owned == s.OwnedCount &&
+                ActiveCap > 0 && OwnedCap > 0 && PendingHatch == s.Jobs.Count(j => IsHatchJob(s, j)) &&
+                SlotIds.Length <= 3 && SlotIds.All(id => !string.IsNullOrWhiteSpace(id)) &&
+                SlotIds.Distinct().Count() == SlotIds.Length &&
+                (!Eligible || (Requirements.Length == 0 && SlotIds.Length > 0 && PendingHatch == 0 && Owned < OwnedCap));
+        }
+    }
+
+    // A hatch receipt confirms a transition. It never creates a job or a
+    // dragon locally. A preserved newborn isn't in the active roster read.
+    [Serializable]
+    public sealed class LocalHatchResult
+    {
+        public string JobId = "", EggId = "", DragonId = "", SpeciesId = "", Destination = "";
+        public long ReadyAtMilliseconds, Active, Owned, PendingHatch;
+        public LocalHatchResult Copy() => (LocalHatchResult)MemberwiseClone();
+        internal bool Matches(SliceSnapshot s, string endpoint, long revision)
+        {
+            if (s.Jobs == null || s.ActiveDragons == null || s.CompletedSteps?.Length != 11 || string.IsNullOrWhiteSpace(JobId) ||
+                JobId == s.TutorialState?.StarterHatchJobId) return false;
+            if (endpoint == "egg.hatch_start")
+                return s.Jobs.Any(j => LocalHatchPreview.IsHatchJob(s, j) && j.Id == JobId && j.TargetId == EggId &&
+                    j.EndAtMilliseconds == ReadyAtMilliseconds);
+            if (string.IsNullOrWhiteSpace(DragonId) || string.IsNullOrWhiteSpace(SpeciesId) ||
+                s.Jobs.Any(j => j.Id == JobId) || DragonId == s.TutorialState?.StarterDragonId) return false;
+            if (revision == s.Revision && (Owned != s.OwnedCount || Active != s.ActiveDragons.Length ||
+                PendingHatch != s.Jobs.Count(j => LocalHatchPreview.IsHatchJob(s, j)))) return false;
+            return Destination == "active" ? s.ActiveDragons.Any(d => d.Id == DragonId && d.SpeciesId == SpeciesId) :
+                Destination == "preserved" && s.PreservedCount > 0 && !s.ActiveDragons.Any(d => d.Id == DragonId);
+        }
     }
 
     // Times on a committed build receipt. ConfirmedAt is the receipt timestamp,

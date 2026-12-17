@@ -1219,7 +1219,9 @@ namespace Dravio.Domain.ViewModels
         public string NameText;
         public string SpeciesText;
         public string ElementId;
-        /// <summary>"Đã thả" hoặc "Hoang dã"; null khi còn trong đàn.</summary>
+        /// <summary>Chỉ những đặc điểm ngoại hình đã biết ở cả hai rồng.</summary>
+        public string SharedText;
+        /// <summary>Đã thả, hoang dã hoặc bảo tồn.</summary>
         public string TagText;
         /// <summary>Mở hồ sơ khi còn trong đàn; null khi đã thả/hoang dã.</summary>
         public string Target;
@@ -1240,6 +1242,9 @@ namespace Dravio.Domain.ViewModels
         /// <summary>Số gen chưa biết, hiện thành các chip "?".</summary>
         public int UnknownCount;
         public readonly List<ParentCardVM> Parents = new List<ParentCardVM>();
+        public readonly List<ParentCardVM> Children = new List<ParentCardVM>();
+        public int ChildCount, ChildrenPage;
+        public ActionVM ParentsPair;
         public ActionVM Tree;
         public readonly List<ElementRowVM> Elements = new List<ElementRowVM>();
         public ActionVM Breed;
@@ -1266,8 +1271,11 @@ namespace Dravio.Domain.ViewModels
         public int Generation;
         /// <summary>Vị trí trong đời (0 … 2^gen − 1), để dựng cây ngang.</summary>
         public int Slot;
+        /// <summary>Hàng hiển thị, điểm giữa các nhánh bố mẹ đang mở (đếm từ 0).</summary>
+        public float Row;
         public string NameText, SpeciesText, ElementId;
-        public bool Released, Wild, Owned;
+        public bool Released, Wild, Owned, Preserved;
+        public string Target;
         /// <summary>Có đời trước chưa tải: hiện nút "+".</summary>
         public bool CanExpand;
     }
@@ -1276,6 +1284,7 @@ namespace Dravio.Domain.ViewModels
     {
         public string TitleText;
         public int Depth;
+        public int RowCount;
         public readonly List<PedigreeNodeVM> Nodes = new List<PedigreeNodeVM>();
         public ActionVM Expand;
         public string LegendText;

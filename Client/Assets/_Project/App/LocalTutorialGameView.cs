@@ -22,6 +22,9 @@ namespace Dravio.App
         bool _showP1;
         bool _diagnostics;
         AuthoritativeIslandView _island;
+        IslandBattleCanvas _battle;
+        IslandHatchCanvas _hatchery;
+        IslandPairCanvas _pairs;
         AuthoritativeSystemCanvas _system;
         int _screenIndex;
         LocalPvePanel _pve;
@@ -37,7 +40,7 @@ namespace Dravio.App
             // and blocked diagnostics as well as later full-screen Canvas UI.
             UiDisplayCamera.Attach(transform);
             _experience = new AuthoritativeExperience(context) { ReturnHome = () =>
-                { _diagnostics = false; _showP1 = false; _island?.ClearSelection(); } };
+                { _diagnostics = false; _showP1 = false; _pairs?.Close(); _battle?.Close(); _hatchery?.Close(); _island?.ClearSelection(); } };
             if (blocked == null && context.Bus != null)
             {
                 // Local mode returns from Bootstrap before the demo creates an
@@ -52,6 +55,43 @@ namespace Dravio.App
                     OpenDiagnostics = () => { _diagnostics = true; _island.Update(false); }
                 };
                 _experience.TryPresentHarvest = _island.TryPresentHarvest;
+                void Care(string id) { _island.Update(true); OpenSelection("dragon", id); }
+                bool OnIsland() => VisibleSurface == AuthoritativeSurface.Island;
+                _battle = new IslandBattleCanvas(context, transform, OnIsland, Care);
+                _hatchery = new IslandHatchCanvas(context, transform, OnIsland, _island.Clock, Care);
+                _pairs = new IslandPairCanvas(context, transform, OnIsland, Care);
+                _island.OpenPairs = dragon =>
+                {
+                    if (_battle.Active || _hatchery.Active || !_pairs.Open(dragon)) return;
+                    _island.ClearSelection();
+                    _island.Update(false);
+                };
+                _pairs.OpenQuest = id =>
+                {
+                    _pairs.Close();
+                    _island.Update(true);
+                    _island.OpenEggQuest(id);
+                };
+                void ShowBattle(string stage, string dragon)
+                {
+                    if (!_battle.Open(stage, dragon)) return;
+                    _pairs.Close();
+                    _hatchery.Close();
+                    _island.ClearSelection();
+                    _island.Update(false);
+                }
+                _pairs.OpenBattle = stage => ShowBattle(stage, null);
+                _island.OpenDragonBattle = dragon => ShowBattle(null, dragon);
+                _hatchery.OpenBattle = _island.OpenBattle = () => ShowBattle(null, null);
+                _pairs.OpenHatchery = _battle.OpenHatchery = _island.OpenHatchery = egg =>
+                {
+                    if (!_hatchery.Open(egg)) return;
+                    _pairs.Close();
+                    _battle.Close();
+                    _island.ClearSelection();
+                    _island.Update(false);
+                };
+                _experience.TryPresentBattle = _battle.TryPresentReward;
                 _system = new AuthoritativeSystemCanvas(context, _experience, transform, () => VisibleSurface, OpenSelection);
             }
         }
@@ -65,7 +105,7 @@ namespace Dravio.App
         {
             // A submitted link cannot replace an unsubmitted cost review. The
             // player first cancels or confirms the modal that currently owns input.
-            if (_island?.HasConfirmation == true) return false;
+            if (_island?.HasConfirmation == true || IslandOverlay) return false;
             bool accepted = _experience?.OpenIsland(link) == true;
             if (accepted && _experience.TryGetFocus(out var kind, out var id)) OpenSelection(kind, id);
             return accepted;
@@ -73,12 +113,14 @@ namespace Dravio.App
         public bool OpenSelection(string kind, string id)
         {
             var surface = VisibleSurface;
-            if (surface == AuthoritativeSurface.Boot || surface == AuthoritativeSurface.SessionChallenge ||
+            if (IslandOverlay || surface == AuthoritativeSurface.Boot || surface == AuthoritativeSurface.SessionChallenge ||
                 surface == AuthoritativeSurface.Modal || _island?.OpenFocus(kind, id) != true) return false;
             _experience.ClearFocus();
             _diagnostics = false;
             return true;
         }
+
+        bool IslandOverlay => _pairs?.Active == true || _battle?.Active == true || _hatchery?.Active == true;
 
         public void HandleBack()
         {
@@ -86,6 +128,9 @@ namespace Dravio.App
             // A session challenge owns Back even if an earlier receipt dialog
             // is queued. Cancelling confirmation must never consume that dialog.
             if (_ctx.Startup?.BootChallenge == true) { _system?.CancelTakeover(); return; }
+            if (_battle?.Active == true && VisibleSurface == AuthoritativeSurface.Island) { _battle.Back(); return; }
+            if (_hatchery?.Active == true && VisibleSurface == AuthoritativeSurface.Island) { _hatchery.Back(); return; }
+            if (_pairs?.Active == true && VisibleSurface == AuthoritativeSurface.Island) { _pairs.Close(); return; }
             _experience.Back(_ctx.Startup?.BootCompleted != true,
                 _showP1 || _diagnostics || _island?.HasSelection == true, () =>
                 {
@@ -100,23 +145,27 @@ namespace Dravio.App
             if (_ctx?.Bus == null) return;
             _experience.Observe();
             if (Input.GetKeyDown(KeyCode.Escape)) HandleBack();
-            _island?.Update(VisibleSurface == AuthoritativeSurface.Island);
+            _battle?.Update();
+            _hatchery?.Update();
+            _pairs?.Update();
+            _island?.Update(VisibleSurface == AuthoritativeSurface.Island && !IslandOverlay);
             _system?.Update(VisibleSurface, _island?.Prepared == true);
         }
 
         void OnApplicationPause(bool paused)
         {
-            if (paused) _island?.InterruptCourier();
+            if (paused) { _island?.InterruptCourier(); _battle?.Pause(); }
             _experience?.Pause(paused);
         }
         void OnApplicationFocus(bool focused)
         {
             if (focused) return;
+            _battle?.Pause();
             _island?.InterruptCourier();
             _experience?.LostFocus();
         }
         void OnApplicationQuit() => _experience?.Quit();
-        void OnDestroy() { _system?.Dispose(); _island?.Dispose(); }
+        void OnDestroy() { _pairs?.Dispose(); _hatchery?.Dispose(); _battle?.Dispose(); _system?.Dispose(); _island?.Dispose(); }
 
         void OnGUI()
         {
