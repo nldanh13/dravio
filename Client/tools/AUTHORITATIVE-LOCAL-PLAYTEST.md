@@ -57,6 +57,13 @@ Với tài khoản mới, hoàn tất 11 bước tutorial bằng nút hướng d
 - Trong **Cài đặt**, tắt rồi bật **Cảnh quan đảo trên máy này**. Kiểm tra lối đá, cây, hoa và khả năng chạm công trình. Vào **Xây** hoặc chọn chỗ nghỉ để xác nhận cảnh quan ẩn đi. Quay về đảo, kiểm tra cảnh quan xuất hiện lại khi đã đủ dữ liệu.
 - Mở hồ sơ rồng và cho ăn. Khi rồng khỏe và chuyển động được bật, kiểm tra bong bóng ăn rồi vui sau khi nhận biên nhận. Lặp lại đồng bộ cùng biên nhận để kiểm tra phản ứng chỉ phát một lần. Khi nhiều cảnh báo cùng xuất hiện, ưu tiên sức khỏe rồi đến đói và kiệt sức.
 
+**Theo dõi một mốc trên đảo**
+
+1. Dùng VS1 mới hoặc đảo đã có `quest_progress: visible`. Ngay sau hướng dẫn, kiểm tra mốc cho ăn 50/100, mốc Nhà chính 1/2, thu gỗ 0/100 và quyền nhận mốc thu thức ăn đầu tiên. Chỉ mốc có quyền nhận mới tăng huy hiệu.
+2. Chọn **Đi tới Rồng Mộc** từ mốc cho ăn rồi về đảo. Xem thẻ theo dõi cùng thanh tiến độ khi bật tiếng Việt, tiếng Anh và cỡ chữ 200%. Chạm thẻ hoặc biểu tượng cuộn giấy nếu hiện cạnh rồng. Kiểm tra chưa có giao dịch trước khi đích thân xác nhận. Sau khi cho ăn đủ, đồng bộ rồi chạm **Xem phần thưởng**. Chỉ nút **Nhận** mới gửi lệnh. Xem lịch sử, đổi tài khoản và kiểm tra thẻ cũ biến mất.
+3. Với đảo chưa có Xưởng gỗ, đủ chi phí và đất trống, chọn mốc thu gỗ để mở bản xem trước. Thử các nút −/+ theo từng trục, **Tìm ô gần**, **Ô khác**, **Về ô cũ** rồi hủy. Không có việc mới hoặc thay đổi ví. Thử chuyển sang công việc đang xây và **Bỏ theo dõi**.
+4. Với đảo cũ chỉ có mốc đã đạt, kiểm tra mục gợi ý không hiện số liệu giả. Thu hoạch trực tiếp trên bản đồ khi có rồng khỏe đang rảnh ở gần. Rồng chỉ phản ứng một lần sau xác nhận. Khi giảm chuyển động hoặc rồng đang ăn, hiệu ứng này phải nhường chỗ.
+
 **Kiểm tra rồng hỗ trợ sản xuất trong Editor**
 
 1. Sau hướng dẫn, mở **Rồng → Rồng Mộc → Thử hỗ trợ sản xuất**. Chạm **Chọn** trên Nông trại hoặc bấm tên công trình trong danh sách. Với rồng thiếu niên, kiểm tra 3/5 sao và mức mẫu +22,5%. Nông trại cấp 1 vẫn hiện 180 thức ăn/giờ. Thử cả tiếng Anh, cỡ chữ 200% và hai trạng thái của cảnh quan.
@@ -73,7 +80,7 @@ Với tài khoản mới, hoàn tất 11 bước tutorial bằng nút hướng d
 
 **Kiểm tra vị trí trên dữ liệu khởi đầu**
 
-- Chọn Xưởng gỗ 3×3. Thử X = 0, Y = 0 tại Nhà thợ xây. Thử X = 14, Y = 0 ở mép phải. Cả hai lần, khung đỏ và lý do phải hiện, nút xem lại bị khóa. Bấm **Tìm ô trống** để chọn vị trí khác. Ví giữ nguyên cho tới khi xác nhận và máy chủ trả kết quả.
+- Chọn Xưởng gỗ 3×3. Thử X = 0, Y = 0 tại Nhà thợ xây. Thử X = 14, Y = 0 ở mép phải. Cả hai lần, khung đỏ và lý do phải hiện, nút xem lại bị khóa. Bấm **Tìm ô gần** để chọn vị trí khác. Ví giữ nguyên cho tới khi xác nhận và máy chủ trả kết quả.
 - Chọn rồng rảnh và bấm **Chọn chỗ nghỉ**. Thử cạnh Nhà chính rồi chạm một bãi cỏ trống và bấm **Đặt chỗ nghỉ**. Mở lại Play Mode với cùng tài khoản. Rồng phải về chỗ đã lưu nếu còn trống. Thử **Đổi chỗ nghỉ → Tự chọn gần Nhà chính**. Kiểm tra khi chỉ chạm rồi hủy thì vị trí cũ, XP và thức ăn giữ nguyên.
 - Kiểm tra thanh sức chứa ở nông trại cấp 1 với lượng chờ thu trong lần đồng bộ cuối. Chi tiết phải ghi sản lượng cơ bản 180 mỗi giờ và sức chứa 1.440. Khi đã đầy, thẻ hiện **Đầy**. Đổi VI/EN rồi thử lại ở cỡ chữ lớn.
 

@@ -140,8 +140,23 @@ select is((select amount from game.balances where resource='food'),650::bigint,'
 select is((select level from game.local_starter_dragons),2,'level two');
 select is((select snapshot->'active_dragons'->0->>'age' from game.read_projections),'baby','biological age unchanged');
 select is(pg_temp.step('37000000-0000-4000-8000-000000000027','tutorial.feed',(select (receipt->>'revision')::bigint-1 from feed_receipt),jsonb_build_object('dragon_id',dragon_id)),(select receipt from feed_receipt),'feed exact retry') from game.local_starter_dragons;
+select ok(not exists(select 1 from game.read_projections p, lateral jsonb_array_elements(p.snapshot->'quests') q
+ where q->>'period_id'='lifetime'),'no lifetime goals before tutorial completion');
 select is(pg_temp.step('37000000-0000-4000-8000-000000000028','tutorial.complete',(select revision from game.accounts),'{}')->'result'->>'tutorial_done','true','tutorial completion');
 select is((select completed::integer from game.local_tutorial),11,'all eleven steps');
+create function pg_temp.milestone(id text) returns jsonb language sql stable as $$
+ select (select q from game.read_projections p, lateral jsonb_array_elements(p.snapshot->'quests') q
+   where q->>'quest_id'=$1 and q->>'period_id'='lifetime')
+$$;
+select is(pg_temp.milestone('QST_051'),'{"quest_id":"QST_051","period_id":"lifetime","progress":50,"claimable":false,"claimed":false}'::jsonb,
+ 'first feed is halfway to the lifetime milestone without a grant');
+select is(pg_temp.milestone('QST_061')->>'progress','1','the completed tutorial farm counts once');
+select is(pg_temp.milestone('QST_031')->>'progress','0','opening wood is not collected wood');
+select is(pg_temp.milestone('QST_001')->>'progress','1','HQ reads the actual level');
+select is(pg_temp.milestone('QST_021')->>'claimable','true','earned row wins over partial progress');
+select ok(pg_temp.milestone('QST_022') is null,'no future threshold until previous reward claimed');
+select is(game.p1_quests('17000000-0000-4000-8000-000000000099',now()),'[]'::jsonb,'no goals for another UID');
+select ok(not exists(select 1 from game.local_reward_rights where source_id='QST_051'),'partial progress never creates a right');
 select is((select count(*)::integer from game.reward_claims where claim_key like 'tutorial:%'),11,'one claim each');
 select is((select sum(delta) from game.ledger_entries where resource='food'),650::numeric,'food ledger reconciles');
 -- Ordinary manual care uses only the completed tutorial wallet. Keep this
@@ -261,6 +276,9 @@ create temp table care_first as select pg_temp.care('37000000-0000-4000-8000-000
 select is(receipt->>'status','committed','ordinary feed admitted after eleven tutorial steps') from care_first;
 select is(receipt->'result'->>'xp_granted','50','manual food grants one XP each, not tutorial bonus') from care_first;
 select is(receipt->'result'->>'consumed_food','50','manual feed consumes exact selected quantity') from care_first;
+select is(pg_temp.milestone('QST_051')->>'claimable','true','manual care replaces the same partial row with a real earned right');
+select ok(exists(select 1 from game.revision_log l, lateral jsonb_array_elements(l.delta->'quests_upsert') q
+ where l.revision=(select revision from game.accounts) and q=pg_temp.milestone('QST_051')),'delta agrees with snapshot after feeding');
 select is((select xp_total from game.local_starter_dragons),150::bigint,'tutorial XP100 plus manual XP50');
 select is((select fed_at from game.local_starter_dragons),(select tutorial_fed_at from care_start),'manual journal does not rewrite tutorial feed time');
 select is((select sum(-delta) from game.ledger_entries where ref_type in ('tutorial_feed','dragon_feed')),100::numeric,'existing feed_food progress includes manual debit');
@@ -417,6 +435,14 @@ create function pg_temp.p1(ep text,p jsonb,req uuid default gen_random_uuid()) r
  select game.p1_action('17000000-0000-4000-8000-000000000001','27000000-0000-4000-8000-000000000001',1,req,ep,
    encode(sha256(convert_to(ep||p::text,'UTF8')),'hex'),1,null,p)
 $$;
+savepoint quest_progress_claim;
+select is(pg_temp.p1('quest.claim','{"quest_id":"QST_051","period_id":"lifetime"}')->>'error_code','NOT_READY',
+ 'a published partial milestone is never a claim right');
+select is(pg_temp.p1('quest.claim','{"quest_id":"QST_021","period_id":"lifetime"}')->>'status','committed',
+ 'claim only through the existing action');
+select is(pg_temp.milestone('QST_021')->>'claimed','true','history still includes claimed milestones');
+select is(pg_temp.milestone('QST_022')->>'claimable','true','prior harvest counts after unlocking the next milestone');
+rollback to quest_progress_claim;
 insert into game.local_items select uid,id,n from game.accounts cross join
  (values ('ITM_021',1),('ITM_001',11),('ITM_010',2),('ITM_011',1),('ITM_088',1)) t(id,n);
 select is(pg_temp.p1('skill.learn',jsonb_build_object('dragon_id',dragon_id,'skill_id','SKL_001','scroll_id','ITM_021'))->>'status',

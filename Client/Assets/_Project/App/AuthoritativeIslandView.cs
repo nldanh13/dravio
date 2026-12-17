@@ -205,7 +205,11 @@ namespace Dravio.App
                 EndPlacement();
                 if (_world != null) { _world.SetSceneVisible(false); _world.Camera.InputEnabled = false; }
                 ReleasePreview();
-                if (snapshot == null || _ctx.GameState.TakeoverRequired || _ctx.GameState.CanRecoverTakeover) ClearSelection();
+                if (snapshot == null || _ctx.GameState.TakeoverRequired || _ctx.GameState.CanRecoverTakeover)
+                {
+                    ResetQuestGuide();
+                    ClearSelection();
+                }
                 return;
             }
             if (_world == null)
@@ -220,6 +224,7 @@ namespace Dravio.App
             bool changed = !SameCheckpoint(_shown, snapshot) || _shown.ServerReady != snapshot.ServerReady;
             if (_shown != null && (_shown.Uid != snapshot.Uid || _shown.Epoch != snapshot.Epoch))
             {
+                ResetQuestGuide();
                 if (_shown.Uid != snapshot.Uid) _canvas.Hud.Bind(null);
                 ClearSelection();
             }
@@ -413,6 +418,7 @@ namespace Dravio.App
             if (!shown)
             {
                 BuildUpgradeMarkers(snapshot);
+                BuildQuestMarker(snapshot);
                 BuildDragonBadges();
             }
             else if (!attention && _panelView == PanelView.Overview && _kind == "dragon" && _id != null)
@@ -452,7 +458,8 @@ namespace Dravio.App
 
         void BuildJobsDock(SliceSnapshot snapshot, IslandHudVM hud)
         {
-            if (!hud.TutorialMode && hud.Builders.Count == 0 && _ctx.Bus.LocalP1Available &&
+            bool tracking = BuildQuestDock(snapshot);
+            if (!tracking && !hud.TutorialMode && hud.Builders.Count == 0 && _ctx.Bus.LocalP1Available &&
                 _ctx.GameState.CanWrite && !_ctx.Bus.LocalBusy && !_ctx.Bus.BattlePending &&
                 LocalConstructionPresentation.TryHqGoal(snapshot, out var hq, out var next))
             {
@@ -464,7 +471,7 @@ namespace Dravio.App
                 _canvas.ShowJobs(true);
                 return;
             }
-            _canvas.ShowJobs(hud.Builders.Count > 0 && !hud.TutorialMode);
+            _canvas.ShowJobs(tracking || (hud.Builders.Count > 0 && !hud.TutorialMode));
             int generation = _generation;
             for (int i = 0; i < hud.Builders.Count; i++)
             {

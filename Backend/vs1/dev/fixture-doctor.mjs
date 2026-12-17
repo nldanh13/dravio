@@ -4,7 +4,7 @@ import {spawn} from 'node:child_process';
 import {lstat,readFile,realpath} from 'node:fs/promises';
 import {basename,isAbsolute,join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {metadataSql,stateSql,careStateSql,careTables,compatibleBase,inspectFixture,guardedMigration,guardedCareMigration,guardedBuildSettlement} from '../lib/fixture-inspection.mjs';
+import {metadataSql,stateSql,careStateSql,careTables,compatibleBase,inspectFixture,guardedMigration,guardedCareMigration,guardedBuildSettlement,guardedQuestProgress} from '../lib/fixture-inspection.mjs';
 
 const fail=code=>Object.assign(new Error('Local fixture diagnostic failed'),{safeCode:code});
 const absent=async path=>{try{await lstat(path);return false;}catch(e){if(e.code==='ENOENT')return true;throw e;}};
@@ -12,7 +12,8 @@ export function parseArguments(args){
  const options={apply:false};
  for(let i=0;i<args.length;i++){
   const key=args[i];
-  if(!options.renew&&!options.apply&&!options.applyCare&&!options.applyBuild){
+  if(!options.renew&&!options.apply&&!options.applyCare&&!options.applyBuild&&!options.applyQuests){
+   if(key==='--apply-quest-progress'){options.applyQuests=true;continue;}
    if(key==='--renew-expired'){options.renew=true;continue;}
    if(key==='--apply-founder-catchup'){options.apply=true;continue;}
    if(key==='--apply-manual-care'){options.applyCare=true;continue;}
@@ -88,7 +89,16 @@ export async function diagnose(options,io={command,inspectProject}){
   return inspectFixture(meta,state,care);
  };
  const report=await read();
- report.mode=options.apply||options.applyCare||options.applyBuild?'apply':'inspect';
+ report.mode=options.apply||options.applyCare||options.applyBuild||options.applyQuests?'apply':'inspect';
+ if(options.applyQuests){
+  if(options.apply||options.applyCare||options.applyBuild||options.renew||report.schema!=='current_014')throw fail('MIGRATION_NOT_ADMITTED');
+  if(report.quest_progress==='visible')return report;
+  if(report.quest_progress!=='earned_only'||report.pending_requests!==0)throw fail('MIGRATION_NOT_ADMITTED');
+  await sql(guardedQuestProgress(report.build_settlement));
+  const after=await read();
+  if(after.quest_progress!=='visible')throw fail('MIGRATION_VERIFICATION_FAILED');
+  return {...after,mode:'apply',quest_progress_applied:true};
+ }
  if(options.applyBuild){
   if(options.apply||options.applyCare||options.renew||report.schema!=='current_014')throw fail('MIGRATION_NOT_ADMITTED');
   if(report.build_settlement==='ordered')return report;
@@ -127,8 +137,8 @@ export async function diagnose(options,io={command,inspectProject}){
 
 export async function main(args){
  if(args.length===1&&args[0]==='--help'){
-  console.log('Usage: node Backend/vs1/dev/fixture-doctor.mjs --project /absolute/dravio-vs1.ID --container supabase_db_PROJECT [--apply-founder-catchup|--apply-manual-care|--apply-build-settlement|--renew-expired]');
-  console.log('Default: read-only inspection. --renew-expired renews one expired completed tutorial for up to 2h. Explicit migrations upgrade one exact disposable version (012 to 013, 013 to 014 or legacy 014 feed to ordered) without renewing enrollment or resetting progress.');
+  console.log('Usage: node Backend/vs1/dev/fixture-doctor.mjs --project /absolute/dravio-vs1.ID --container supabase_db_PROJECT [--apply-founder-catchup|--apply-manual-care|--apply-build-settlement|--apply-quest-progress|--renew-expired]');
+  console.log('Default: read-only inspection. --renew-expired renews one expired completed tutorial for up to 2h. Explicit migrations upgrade one exact disposable version (012 to 013, 013 to 014, 014 feed ordering or 014 quest visibility) without renewing enrollment or resetting progress.');
   return;
  }
  try{console.log(JSON.stringify(await diagnose(parseArguments(args))));}

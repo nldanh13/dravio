@@ -5,7 +5,7 @@ import {mkdtemp,mkdir,writeFile,chmod,rm,symlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {tables,careTables,careTriggerState,expectedInspection,inspectFixture,metadataSql,stateSql,careStateSql,guardedMigration,guardedCareMigration,guardedBuildSettlement} from '../lib/fixture-inspection.mjs';
+import {tables,careTables,careTriggerState,expectedInspection,inspectFixture,metadataSql,stateSql,careStateSql,guardedMigration,guardedCareMigration,guardedBuildSettlement,guardedQuestProgress} from '../lib/fixture-inspection.mjs';
 import {parseArguments,inspectProject,localDockerHost,checkedContainer,diagnose} from '../dev/fixture-doctor.mjs';
 
 const oldFeedHash=readFileSync(new URL('../schema/014_manual_care.sql',import.meta.url),'utf8').includes('\r\n')
@@ -17,7 +17,7 @@ const options={project:'/tmp/dravio-vs1.test',container:container.name.slice(1),
 function fixture(kind='current'){
  const expected=expectedInspection()[kind];
  return {meta:{database:'postgres',user:'postgres',tables:Object.fromEntries(tables.map(name=>[name,true])),
-  functions:Object.entries(expected.functions).map(([name,hash])=>({name,hash,invoker:true})),
+  quest_projection:expected.earned,functions:Object.entries(expected.functions).map(([name,hash])=>({name,hash,invoker:true})),
   care_tables:kind==='care'?Object.fromEntries(careTables.map(name=>[name,true])):{},
   care_triggers:kind==='care'?structuredClone(careTriggerState):{},
   stage_columns:kind!=='legacy'?{juvenile_at:true,adult_at:true}:{},stage_constraint:kind!=='legacy'},
@@ -36,6 +36,9 @@ function harness(kind='current'){
    if(input===metadataSql)return JSON.stringify(current.meta);
    if(input===stateSql)return JSON.stringify(current.state);
    if(input===careStateSql)return JSON.stringify(current.care);
+   if(input===guardedQuestProgress('ordered')||input===guardedQuestProgress('legacy')){
+    writes++;current.meta.quest_projection=expectedInspection().care.progress;return '';
+   }
    if(input===guardedBuildSettlement()){writes++;current=fixture('care');return '';}
    if(input===guardedCareMigration()){writes++;current=fixture('care');return '';}
    assert.equal(input,guardedMigration());writes++;current=fixture('current');return '';
@@ -232,4 +235,38 @@ test('renewal requires explicit exclusive opt-in and a single eligible expired a
   await assert.rejects(run(),{safeCode:'RENEWAL_NOT_ADMITTED'});
   assert.equal(calls,Object.keys(change).length?0:1);
  }
+});
+
+test('quest visibility is optional, guarded and independent of 014 feed ordering',async()=>{
+ const args=['--project',options.project,'--container',options.container,'--apply-quest-progress'];
+ const opt=parseArguments(args);
+ for(const flag of ['--apply-manual-care','--apply-founder-catchup','--renew-expired','--apply-build-settlement','--apply-quest-progress']){
+  assert.throws(()=>parseArguments([...args,flag]));
+  assert.throws(()=>parseArguments([flag,...args]));
+ }
+ for(const legacy of [true,false]){
+  const h=harness('care'),f=fixture('care');
+  if(legacy)f.meta.functions.find(row=>row.name==='run_local_manual_feed').hash=oldFeedHash;
+  h.value=f;
+  assert.equal((await diagnose(options,h.io)).quest_progress,'earned_only');
+  await assert.rejects(diagnose(opt,h.io),{safeCode:'MIGRATION_NOT_ADMITTED'});
+  f.state.pending_requests=0;
+  const original=f.meta.quest_projection;
+  f.meta.quest_projection='drift';
+  await assert.rejects(diagnose(opt,h.io),{safeCode:'MIGRATION_NOT_ADMITTED'});
+  assert.equal(h.writes,0);
+  f.meta.quest_projection=original;
+  assert.equal((await diagnose(opt,h.io)).quest_progress_applied,true);
+  assert.equal((await diagnose(opt,h.io)).quest_progress,'visible');
+  assert.equal(h.writes,1);
+ }
+ for(const kind of ['legacy','current']){
+  const h=harness(kind);
+  await assert.rejects(diagnose(opt,h.io),{safeCode:'MIGRATION_NOT_ADMITTED'});
+  assert.equal(h.writes,0);
+ }
+ const sql=guardedQuestProgress('ordered');
+ assert.match(sql,/create or replace function game\.p1_quests/);
+ assert.doesNotMatch(sql,/\b(update|delete|insert|truncate|drop|grant)\b/i);
+ assert.throws(()=>guardedQuestProgress('unknown'));
 });
