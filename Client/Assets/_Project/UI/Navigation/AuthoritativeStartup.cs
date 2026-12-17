@@ -364,10 +364,14 @@ namespace Dravio.UI.Navigation
             }
             else if (_dialogs.Current == "reward_popup")
             {
-                GUILayout.Label(Loc.Get("ui.reward.title"));
+                GUILayout.Label(LocalRewardPresentation.Title(_receipt.Endpoint, Loc.Current));
+                long config = _ctx.GameState.Snapshot?.ConfigVersion ?? 0;
                 foreach (var entry in _receipt.Entries)
-                    GUILayout.Label((entry.Kind == "resource" ? Loc.Get("res." + entry.Id) : entry.Id) + " · " + Fmt.Number(entry.Amount, NumberStyle.Full, Loc.Current));
-                if (GUILayout.Button(Loc.Get("ui.btn.claim"), GUILayout.MinHeight(48))) CloseModal("reward_popup");
+                {
+                    var cell = LocalRewardPresentation.Cell(entry, config, Loc.Current);
+                    GUILayout.Label(cell.Name + " · " + cell.Amount);
+                }
+                if (GUILayout.Button(Loc.Get("ui.btn.close"), GUILayout.MinHeight(48))) CloseModal("reward_popup");
             }
             else
             {

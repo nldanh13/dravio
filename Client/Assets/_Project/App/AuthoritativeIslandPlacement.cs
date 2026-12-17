@@ -167,16 +167,7 @@ namespace Dravio.App
             var def = string.IsNullOrEmpty(_buildDefinition) ? null : BuildingCatalog.P1.Get(_buildDefinition);
             if (def == null)
             {
-                Label(body, Loc.Get("ui.local_p1.build"), true);
-                Label(body, Loc.Get("ui.local_p1.choose_building"));
-                foreach (var choice in BuildingCatalog.P1.All.Where(d => !d.Prebuilt).OrderBy(d => d.TypeId))
-                {
-                    string label = choice.Name.Get(Loc.Current) + " · " + Loc.Format("ui.bld.req_hq", ("n", N(choice.UnlockHq)));
-                    Button(body, label, "auth.build.definition:" + choice.TypeId, () =>
-                    {
-                        if (Current()) StartBuildDraft(snapshot, choice.TypeId);
-                    });
-                }
+                BuildCatalog(body, snapshot, Current);
                 return;
             }
 

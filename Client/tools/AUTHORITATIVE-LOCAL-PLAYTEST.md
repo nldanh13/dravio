@@ -50,6 +50,13 @@ Với tài khoản mới, hoàn tất 11 bước tutorial bằng nút hướng d
 | Nhiệm vụ | Mở **Nhiệm vụ**, chọn mục server báo có thể nhận. | Nhận đúng nhiệm vụ/kỳ; bấm lặp và đọc lại không mở thưởng hoặc cấp tài nguyên thêm lần nữa. |
 | Chăm rồng | Chạm rồng rảnh gần Nhà chính, kiểm tra ba chỉ số và nhập lượng nhỏ như `1`, bấm **Xem lại lượng cho ăn**, xác nhận. | Rồng trên đảo có một mô hình duy nhất. Tim hiện một lần sau khi xác nhận thành công, tắt khi giảm chuyển động. Kiểm tra thức ăn đã dùng, XP và độ no trước/sau. Cấp và độ no hiện tại lấy từ server. Sai lượng, thiếu thức ăn, rồng bận hoặc checkpoint cũ không được gửi mới. |
 
+**Kiểm tra thẻ công trình, khẩu phần và phần thưởng**
+
+1. Sau hướng dẫn, mở **Xây**. Đối chiếu ảnh Xưởng gỗ, giá và thời gian với màn hình chọn vị trí. Thử xem vị trí khi thiếu tài nguyên rồi hủy. Khi đã đủ số lượng, thử mở công trình hiện có ngay trên thẻ. Thử chọn một công trình còn khóa để xem Nhà chính. Kiểm tra số dư sau mỗi lần quay lại.
+2. Mở **Rồng** rồi chọn Rồng Mộc. Lần lượt chọn 1, 10, 50 và nhập 0. Đối chiếu số thức ăn khả dụng với số dư trừ phần giữ chỗ. Chọn **Xem lại lượng cho ăn** rồi hủy. Nếu thiếu thức ăn và nông trại có sẵn sản lượng, đi theo lối tắt tới đó. Kiểm tra chưa có lệnh cho ăn hay thu hoạch.
+3. Nhận thưởng nhiệm vụ. Đối chiếu tên, số lượng và từng biểu tượng với kết quả máy chủ. Chuyển VI/EN và thử cỡ chữ 200%. Bấm **Đóng** hai lần liên tiếp, kiểm tra số dư và nhiệm vụ kế tiếp. Với biên nhận có nhiều dòng, kiểm tra cả các dòng trùng loại tài nguyên.
+4. Khi bật cảnh quan, kiểm tra bướm ở bãi hoa. Bật giảm chuyển động để ẩn bướm và bỏ hiệu ứng biểu tượng thưởng. Tắt cảnh quan rồi bật lại, kiểm tra vị trí hoa và việc chạm chọn công trình.
+
 **Kiểm tra bảng chi tiết và cảnh quan**
 
 - Ở Nhà chính cấp 1, chọn Nông trại cấp 1 rồi bấm **Xem Nhà chính**. Kiểm tra camera và bảng thông tin cùng chuyển đến Nhà chính, số dư vẫn giữ nguyên. Sau khi nâng Nhà chính và đồng bộ, kiểm tra bảng Nông trại dự kiến 180 → 212 thức ăn/giờ, sức chứa 1.440 → 1.780, 264 vàng và 2 phút 30 giây. Thử **Hủy** ở bước xác nhận.
