@@ -15,7 +15,7 @@ namespace Dravio.Domain.Presenters
     public enum IslandHudCapabilities
     {
         None = 0, Overview = 1, Wallet = 2, Build = 4, Jobs = 8,
-        Quests = 16, Dragons = 32, Settings = 64
+        Quests = 16, Dragons = 32, Settings = 64, Pve = 128
     }
 
     // The same HUD VM as Demo, populated only from the accepted read model.
@@ -87,6 +87,7 @@ namespace Dravio.Domain.Presenters
                 snapshot.Quests.Count(q => q.Claimable && !q.Claimed));
             Add(vm.Side, caps, IslandHudCapabilities.Settings, "island.side.settings", "ui.hud.side.settings", "settings", "settings", lang);
             Add(vm.Main, caps, IslandHudCapabilities.Build, "island.main.build", "ui.hud.main.build", "build", "build_catalog", lang);
+            Add(vm.Main, caps, IslandHudCapabilities.Pve, "island.main.pve", "ui.hud.main.pve", "pve", "pve", lang);
             Add(vm.Main, caps, IslandHudCapabilities.Dragons, "island.main.dragons", "ui.hud.main.dragons", "dragons", "dragon_list", lang);
             Add(vm.Main, caps, IslandHudCapabilities.Jobs, "island.main.todo", "ui.auth_island.jobs", "todo", "todo", lang,
                 snapshot.Jobs.Length);

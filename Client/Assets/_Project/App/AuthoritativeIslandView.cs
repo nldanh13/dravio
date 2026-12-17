@@ -64,6 +64,7 @@ namespace Dravio.App
         public bool InputEnabled => OwnsSurface && _world?.Camera.InputEnabled == true;
         public RectTransform CanvasRoot => _canvas.Root;
         public Action OpenDiagnostics { get; set; }
+        public Action OpenBattle { get; set; }
 
         public AuthoritativeIslandView(GameContext ctx, Transform host, Func<bool> isIslandSurface)
         {
@@ -153,7 +154,9 @@ namespace Dravio.App
 
         IslandHudCapabilities HudCapabilities => IslandHudCapabilities.Overview | IslandHudCapabilities.Wallet |
             IslandHudCapabilities.Jobs | IslandHudCapabilities.Quests | IslandHudCapabilities.Dragons |
-            IslandHudCapabilities.Settings | (_ctx.Bus.LocalP1Available ? IslandHudCapabilities.Build : IslandHudCapabilities.None);
+            IslandHudCapabilities.Settings | (_ctx.Bus.LocalP1Available ? IslandHudCapabilities.Build : IslandHudCapabilities.None) |
+            (_ctx.Bus.LocalBattleAvailable && _shown?.ConfigVersion == 1 && OpenBattle != null
+                ? IslandHudCapabilities.Pve : IslandHudCapabilities.None);
 
         void NavigateHud(string target)
         {
@@ -173,6 +176,7 @@ namespace Dravio.App
             {
                 case "build_catalog": if (_ctx.Bus.LocalP1Available) OpenPanel(PanelView.Build); break;
                 case "todo": OpenPanel(PanelView.Jobs); break;
+                case "pve": if (_ctx.Bus.LocalBattleAvailable && !_ctx.Bus.LocalBusy) OpenBattle?.Invoke(); break;
                 case "quest": OpenPanel(PanelView.Quests); break;
                 case "dragon_list": OpenPanel(PanelView.Dragons); break;
             }

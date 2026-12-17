@@ -46,6 +46,15 @@ Backend có migration `013_founder_catchup` cho lịch sử DRG_001 active/idle 
 
 Sau tutorial, chạm rồng trên đảo hoặc chọn từ danh sách → nhập lượng thức ăn nguyên dương → **Xem lại lượng cho ăn** → **Xác nhận**. Form hiển thị chi phí và thức ăn khả dụng sau giữ chỗ, khóa lượng sai/thiếu thức ăn/đối tượng đã thay đổi. Rồng đang no vẫn có thể ăn để nhận XP; kết quả thực tế do server trả về. Biên nhận ghi thức ăn đã dùng, XP nhận được và độ no trước/sau của riêng lần cho ăn. Hồ sơ hiện độ no và cấp từ lần đọc server đã đối soát, không cộng số liệu biên nhận vào trạng thái và không dựng thanh tổng XP từ trường chưa có. `FEATURE_LOCKED` giải thích phạm vi local chưa hỗ trợ; nó không tự mở lịch sử hoặc giới hạn mới.
 
+### Chơi PvE trên đảo
+
+Trong [môi trường local](tools/EditorBridge/README.md#run-on-the-disposable-developer-machine), dùng `bash Backend/vs1/run-local.sh --serve-pve` và giữ cửa sổ đó mở. Lệnh `--serve` thông thường không có PvE. Hai máy chủ thử nghiệm có dữ liệu tạm riêng. Nếu đang chơi trên đảo cũ, việc khởi tạo một môi trường mới không chuyển tiến độ sang đó.
+
+1. Chuẩn bị Editor Bridge theo hướng dẫn bên dưới. Trong Windows Editor mở scene Boot, chọn **Dravio → Local Tutorial Bridge → Chọn kết nối và chơi**, rồi chọn tệp kết nối của máy chủ PvE. Hoàn tất 11 bước hướng dẫn.
+2. Chạm **PvE** trên đảo, chọn màn và rồng. Chạm vị trí trống để đổi hàng, chọn mục tiêu ưu tiên của từng rồng rồi bấm **Chiến đấu**. Có bốn màn tới Tổ Vua Bọ. Màn 3 và 4 cần Nhà chính cấp 2. Máy chủ kiểm tra chiến thắng ở màn trước.
+3. Trận tự diễn ra theo đội hình đã chọn. Khi có kết quả, sân 3D phát lại diễn biến từ máy chủ. Bạn có thể tạm dừng, đổi tốc độ 1×, 2×, 4×, tắt âm hoặc bỏ qua. Nếu bật giảm chuyển động, bạn vào thẳng kết quả và có thể chọn **Xem lại trận**.
+4. Xem thưởng, chuẩn bị đội cho màn kế tiếp hoặc về đảo chăm rồng. Xem lại không gửi lệnh chiến đấu mới. Nếu trận đang chờ, **Thử lại** kiểm tra chính trận đó.
+
 ## Mở và chạy
 
 1. Unity Hub → **Add project from disk** → chọn `Client/`. Dùng **6000.6.10f1** theo `ProjectSettings/ProjectVersion.txt`; review riêng mọi thay đổi phiên bản Editor hoặc package.

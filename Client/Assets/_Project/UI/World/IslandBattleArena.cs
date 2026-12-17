@@ -1,0 +1,213 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using Dravio.Core.Network;
+using Dravio.Core.Procedural;
+using Dravio.UI.Kit;
+using Dravio.UI.Theme;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+namespace Dravio.UI.World
+{
+    // Read-only view of an already settled ENGINE_V1 battle. No physics, combat
+    // decisions, scene light changes, camera tags or autonomous Update methods.
+    public sealed partial class IslandBattleArena : IDisposable
+    {
+        const int Layer = 30;
+        readonly BattleReplayPlayback _playback;
+        readonly Actor[] _actors;
+        readonly List<Mesh> _meshes = new List<Mesh>();
+        readonly Transform _stage;
+        readonly RawImage _image;
+        readonly Camera _camera;
+        readonly Material _material;
+        readonly Canvas _canvas;
+        RenderTexture _target;
+        int _tick = -1;
+        float _clock;
+        Vector3 _focus;
+        bool _disposed, _still;
+
+        public IslandBattleArena(RectTransform parent, BattleReplayPlayback playback, SliceSnapshot read)
+        {
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+            _playback = playback ?? throw new ArgumentNullException(nameof(playback));
+            _image = Ui.Stretch(Ui.Node("BattleArena", parent)).gameObject.AddComponent<RawImage>();
+            _image.raycastTarget = false;
+            _canvas = parent.GetComponentInParent<Canvas>();
+            _stage = Node("ReplayStage", null);
+            _stage.position = new Vector3(0, -2000, 0);
+            try
+            {
+                _camera = Node("ReplayCamera", _stage).gameObject.AddComponent<Camera>();
+                _camera.enabled = false;
+                _camera.orthographic = true;
+                _camera.clearFlags = CameraClearFlags.SolidColor;
+                _camera.backgroundColor = Tokens.BgPanelOpaque;
+                _camera.nearClipPlane = .1f;
+                _camera.farClipPlane = 60;
+                _camera.allowHDR = _camera.useOcclusionCulling = false;
+                _camera.cullingMask = 1 << Layer;
+                _camera.transform.localRotation = Quaternion.Euler(35, 0, 0);
+                var shader = Shader.Find("Hidden/Dravio/IslandBattle");
+                _material = shader != null && shader.isSupported ? new Material(shader)
+                    : OrganicIslandMesh.MaterialFor("DravioOrganicSurface");
+                Landscape(playback.Replay.StageId);
+                _actors = new Actor[playback.Units.Count];
+                for (int i = 0; i < _actors.Length; i++)
+                    _actors[i] = new Actor(this, read, i);
+                foreach (var ev in playback.Replay.Events)
+                    if (ev.Kind == BattleReplayV1.Kind.Move) _actors[ev.Entity].Moves.Add(ev);
+                Render(null, 0);
+            }
+            catch { Dispose(); throw; }
+        }
+
+        static Transform Node(string name, Transform parent)
+        {
+            var go = new GameObject(name) { layer = Layer };
+            go.transform.SetParent(parent, false);
+            return go.transform;
+        }
+
+        static Vector3 V(V3 p) => new Vector3(p.X, p.Y, p.Z);
+
+        // One draw per moving part, regardless of the number of palette keys.
+        // All battle meshes belong to this stage and are released with it.
+        Transform Part(Transform parent, string name, ProcMesh data, Func<string, Color> tint, V3 pivot = default)
+        {
+            if (data == null || data.TriangleCount == 0) return null;
+            var node = Node(name, parent);
+            node.localPosition = V(pivot);
+            int count = data.TriangleCount * 3;
+            var vertices = new Vector3[count];
+            var indices = new int[count];
+            var colors = new Color32[count];
+            int i = 0;
+            foreach (var key in data.Keys)
+            {
+                var color = tint(key);
+                Color32 packed = QualitySettings.activeColorSpace == ColorSpace.Linear ? color.linear : color;
+                foreach (var point in data.Parts[key])
+                {
+                    vertices[i] = V(point);
+                    indices[i] = i;
+                    colors[i++] = packed;
+                }
+            }
+            var mesh = new Mesh { name = "Battle_" + name };
+            _meshes.Add(mesh);
+            if (count > 65535) mesh.indexFormat = IndexFormat.UInt32;
+            mesh.vertices = vertices;
+            mesh.colors32 = colors;
+            mesh.triangles = indices;
+            mesh.RecalculateNormals();
+            OrganicIslandMesh.Attach(node.gameObject, mesh, _material);
+            return node;
+        }
+
+        void Resize(Vector2 size)
+        {
+            float scale = Mathf.Min(_canvas != null ? _canvas.scaleFactor : 1f,
+                1536f / Mathf.Max(size.x, size.y));
+            int w = Mathf.Max(2, Mathf.RoundToInt(size.x * scale));
+            int h = Mathf.Max(2, Mathf.RoundToInt(size.y * scale));
+            _camera.aspect = size.x / size.y;
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
+            if (_target == null || w != _target.width || h != _target.height || !_target.IsCreated())
+            {
+                ReleaseTarget();
+                _target = new RenderTexture(w, h, 16, RenderTextureFormat.ARGB32)
+                    { name = "PveReplay", filterMode = FilterMode.Bilinear };
+                if (!_target.Create()) { ReleaseTarget(); return; }
+                _camera.targetTexture = _target;
+                _image.texture = _target;
+            }
+            _camera.enabled = true;
+        }
+
+        public void Render(IReadOnlyList<BattleReplayV1.Event> events, float elapsedSeconds)
+        {
+            if (_disposed || _image == null || _stage == null) return;
+            bool reset = _tick < 0 || _playback.Tick < _tick || _still != DisplaySettings.ReducedMotion;
+            _still = DisplaySettings.ReducedMotion;
+            _tick = _playback.Tick;
+            // Lock interpolation to the folded tick; frame hitches never leave
+            // a character trailing an old event. Zero elapsed freezes all poses.
+            float dt = Mathf.Max(0, elapsedSeconds);
+            // Keep the last impact and landing animating during the result hold.
+            float limit = _tick + (_playback.Finished ? 8 : .999f);
+            _clock = reset ? _tick : Mathf.Clamp(_clock + 10 * dt, _tick, limit);
+            if (reset) foreach (var a in _actors) a.Reset();
+            if (events != null && !_still)
+                for (int i = 0; i < events.Count; i++)
+                {
+                    var ev = events[i];
+                    if (_tick - ev.Tick > 8) continue;
+                    switch (ev.Kind)
+                    {
+                        case BattleReplayV1.Kind.Cast:
+                            _actors[ev.Entity].WindUp(ev);
+                            break;
+                        case BattleReplayV1.Kind.Hit:
+                        case BattleReplayV1.Kind.Heal:
+                            if ((ev.Flags & (BattleReplayV1.HitDot | BattleReplayV1.HitReflect)) == 0)
+                                _actors[ev.Source].Strike(ev);
+                            _actors[ev.Entity].Impact(ev);
+                            break;
+                        case BattleReplayV1.Kind.Defeat:
+                            _actors[ev.Entity].FallTick = ev.Tick;
+                            break;
+                    }
+                }
+            var size = _image.rectTransform.rect.size;
+            if (size.x < 2 || size.y < 2 || !_image.isActiveAndEnabled) { _camera.enabled = false; return; }
+            Resize(size);
+            var bounds = new Bounds();
+            for (int i = 0; i < _actors.Length; i++)
+            {
+                Vector3 point = _actors[i].Sample(_playback.Units[i], _clock, _still);
+                if (i == 0) bounds.center = point;
+                else bounds.Encapsulate(point);
+            }
+            // Fit both sides without stretching narrow single-lane fights.
+            // Reduced motion holds the whole board still for the entire fight.
+            var center = _still ? Vector3.zero : bounds.center;
+            var extents = _still ? new Vector3(6, 0, 4) : bounds.extents;
+            float ease = reset || _still ? 1 : 1 - Mathf.Exp(-4f * dt);
+            _focus = Vector3.Lerp(_focus, center, ease);
+            var error = center - _focus;
+            float height = Mathf.Max((extents.x + Mathf.Abs(error.x) + 1.72f) / _camera.aspect,
+                (extents.z + Mathf.Abs(error.z)) * .574f + 1.86f);
+            _camera.orthographicSize = Mathf.Max(height, Mathf.Lerp(_camera.orthographicSize, height, ease));
+            _camera.transform.localPosition = _focus + Vector3.up * .76f - _camera.transform.forward * 24;
+            for (int i = 0; i < _actors.Length; i++)
+                _actors[i].Pose(this, _playback.Units[i], i, size);
+        }
+
+        void ReleaseTarget()
+        {
+            if (_camera != null) { _camera.enabled = false; _camera.targetTexture = null; }
+            if (_image != null) _image.texture = null;
+            if (_target == null) return;
+            _target.Release();
+            Object.Destroy(_target);
+            _target = null;
+        }
+
+        public void Dispose()
+        {
+            if (_disposed) return;
+            _disposed = true;
+            ReleaseTarget();
+            if (_stage != null) { _stage.gameObject.SetActive(false); Object.Destroy(_stage.gameObject); }
+            if (_image != null) { _image.gameObject.SetActive(false); Object.Destroy(_image.gameObject); }
+            foreach (var mesh in _meshes) Object.Destroy(mesh);
+            if (_material != null) Object.Destroy(_material);
+        }
+    }
+}
+#endif
