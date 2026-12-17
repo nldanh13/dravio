@@ -199,7 +199,7 @@ namespace Dravio.Domain.Presenters
                 MaxLevel = next == null,
             };
 
-            BuildCompare(vm, b, cur, next, lang);
+            BuildCompare(vm.Compare, cur, next, lang);
             vm.EffectText = vm.Compare.Count == 0 ? Loc.Get("ui.bld.hq_unlocks", lang) : EffectLine(vm.Compare[0], lang);
             if (b.TypeId != BuildingCatalog.Hq && vm.Compare.Count == 0) vm.EffectText = "";
 
@@ -348,12 +348,12 @@ namespace Dravio.Domain.Presenters
             return a;
         }
 
-        static void BuildCompare(BuildingPanelVM vm, BuildingState b, BuildingLevelDef cur, BuildingLevelDef next, Lang lang)
+        internal static void BuildCompare(List<CompareRowVM> rows, BuildingLevelDef cur, BuildingLevelDef next, Lang lang)
         {
             if (cur == null) return;
             void Row(string key, double now, double? nxt, Func<double, string> fmt)
             {
-                vm.Compare.Add(new CompareRowVM
+                rows.Add(new CompareRowVM
                 {
                     LabelText = Loc.Get(key, lang),
                     CurrentText = fmt(now),
@@ -369,7 +369,7 @@ namespace Dravio.Domain.Presenters
             if (cur.Protection > 0) Row("ui.bld.protection", cur.Protection, next?.Protection, Num);
         }
 
-        static string EffectLine(CompareRowVM r, Lang lang) => r.NextText == null
+        internal static string EffectLine(CompareRowVM r, Lang lang) => r.NextText == null
             ? Loc.Format("ui.bld.effect_max", lang, ("label", r.LabelText), ("now", r.CurrentText))
             : Loc.Format("ui.bld.effect", lang, ("label", r.LabelText), ("now", r.CurrentText), ("next", r.NextText));
     }

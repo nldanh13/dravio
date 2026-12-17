@@ -346,6 +346,19 @@ namespace Dravio.UI.World
 
         public const float Fed_HappySeconds = 2.2f;
 
+        // Read the actor once per frame. Top follows the walking root, never
+        // the bobbing model, and the animation owns all gesture lifetimes.
+        public IslandDragonMood ReadDragonMood(SceneDragonVM model, out Vector3 top)
+        {
+            top = default;
+            if (!_authoritative || !SceneVisible || model?.DragonId == null) return IslandDragonMood.None;
+            if (!_dragons.TryGetValue(model.DragonId, out var actor)) return IslandDragonMood.None;
+            if (actor == null || !actor.isActiveAndEnabled || actor.Working) return IslandDragonMood.None;
+            top = actor.Top;
+            return IslandDragonMoods.Resolve(model, Dravio.UI.Kit.NightBorder.Level > 0.6f,
+                actor.Eating, actor.Happy, actor.Playing, DisplaySettings.ReducedMotion);
+        }
+
         /// <summary>Điểm trên đầu rồng để neo huy hiệu C-21.</summary>
         public Vector3? DragonTop(string dragonId) =>
             _dragons.TryGetValue(dragonId, out var wd) ? wd.Top : (Vector3?)null;

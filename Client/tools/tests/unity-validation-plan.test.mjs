@@ -71,7 +71,10 @@ test('required case lists match the selected startup, gameplay and LQA methods i
   const selected = {startup: [], gameplay: [], lqa: []};
   for (const name of ['AuthoritativeStartupSmokeTests', 'AuthoritativeCanvasTests', 'IslandBuilderMotionTests', 'IslandDragonMotionTests',
     'UiDisplayCameraTests', 'UiShellTests', 'ResponsiveTextLayoutTests']) {
-    const source = readFileSync(new URL('../../Assets/_Project/Tests/PlayMode/' + name + '.cs', import.meta.url), 'utf8');
+    const parts = name === 'AuthoritativeCanvasTests'
+      ? [name, 'AuthoritativeCanvasDragonMoodTests', 'AuthoritativeQuestCardTests'] : [name];
+    const source = parts.map(part => readFileSync(new URL('../../Assets/_Project/Tests/PlayMode/' + part + '.cs',
+      import.meta.url), 'utf8')).join('\n');
     const classOffset = source.indexOf('class ' + name);
     assert.ok(classOffset >= 0, name);
     const classGameplay = /\[Category\("Gameplay"\)\]/.test(source.slice(0, classOffset));

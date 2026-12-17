@@ -50,6 +50,13 @@ Với tài khoản mới, hoàn tất 11 bước tutorial bằng nút hướng d
 | Nhiệm vụ | Mở **Nhiệm vụ**, chọn mục server báo có thể nhận. | Nhận đúng nhiệm vụ/kỳ; bấm lặp và đọc lại không mở thưởng hoặc cấp tài nguyên thêm lần nữa. |
 | Chăm rồng | Chạm rồng rảnh gần Nhà chính, kiểm tra ba chỉ số và nhập lượng nhỏ như `1`, bấm **Xem lại lượng cho ăn**, xác nhận. | Rồng trên đảo có một mô hình duy nhất. Tim hiện một lần sau khi xác nhận thành công, tắt khi giảm chuyển động. Kiểm tra thức ăn đã dùng, XP và độ no trước/sau. Cấp và độ no hiện tại lấy từ server. Sai lượng, thiếu thức ăn, rồng bận hoặc checkpoint cũ không được gửi mới. |
 
+**Kiểm tra bảng chi tiết và cảnh quan**
+
+- Ở Nhà chính cấp 1, chọn Nông trại cấp 1 rồi bấm **Xem Nhà chính**. Kiểm tra camera và bảng thông tin cùng chuyển đến Nhà chính, số dư vẫn giữ nguyên. Sau khi nâng Nhà chính và đồng bộ, kiểm tra bảng Nông trại dự kiến 180 → 212 thức ăn/giờ, sức chứa 1.440 → 1.780, 264 vàng và 2 phút 30 giây. Thử **Hủy** ở bước xác nhận.
+- Đổi VI/EN và tăng cỡ chữ lên 200%. Kiểm tra thứ tự các nhóm nhiệm vụ, kỳ nhận, số đã đạt và phần thưởng. Bấm nhận hai lần liên tiếp. Chỉ đúng kỳ đã chọn được gửi một lần. Đồng bộ rồi kiểm tra biên nhận và số dư.
+- Trong **Cài đặt**, tắt rồi bật **Cảnh quan đảo trên máy này**. Kiểm tra lối đá, cây, hoa và khả năng chạm công trình. Vào **Xây** hoặc chọn chỗ nghỉ để xác nhận cảnh quan ẩn đi. Quay về đảo, kiểm tra cảnh quan xuất hiện lại khi đã đủ dữ liệu.
+- Mở hồ sơ rồng và cho ăn. Khi rồng khỏe và chuyển động được bật, kiểm tra bong bóng ăn rồi vui sau khi nhận biên nhận. Lặp lại đồng bộ cùng biên nhận để kiểm tra phản ứng chỉ phát một lần. Khi nhiều cảnh báo cùng xuất hiện, ưu tiên sức khỏe rồi đến đói và kiệt sức.
+
 **Kiểm tra chuyển động trên đảo**
 
 - Bật chuyển động, thu ở nông trại rồi đồng bộ. Số cộng phải khớp biên nhận và chỉ bay về ô thức ăn một lần. Lặp lại khi bật giảm chuyển động, kiểm tra hộp thưởng. Nhận thưởng nhiệm vụ vẫn dùng hộp riêng.

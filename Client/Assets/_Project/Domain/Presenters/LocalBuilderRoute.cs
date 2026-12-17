@@ -16,6 +16,7 @@ namespace Dravio.Domain.Presenters
         const float Speed = 2f, MaxSeconds = 3f;
 
         readonly int[] _path;
+        internal IReadOnlyList<int> Cells => _path;
         readonly string _job, _uid;
         readonly long _epoch;
         readonly int _rotation;
@@ -37,8 +38,8 @@ namespace Dravio.Domain.Presenters
             other != null && _uid == other._uid && _epoch == other._epoch &&
             _job == other._job && _rotation == other._rotation && _path.SequenceEqual(other._path);
 
-        static int Cell(int x, int y) => (y + Half) * Side + x + Half;
-        static V3 Center(int cell)
+        internal static int Cell(int x, int y) => (y + Half) * Side + x + Half;
+        internal static V3 Center(int cell)
         {
             const float offset = BuildingCatalog.IslandSize / 2 - Half + .5f;
             return new V3(cell % Side + offset, 0, cell / Side + offset);
@@ -46,7 +47,7 @@ namespace Dravio.Domain.Presenters
 
         // Prefer the camera-facing edges. Endpoints are outside both footprints,
         // even at the map boundary or beside a rotated or meshless building.
-        static IEnumerable<int> Perimeter(SliceSnapshot.BuildingRow row)
+        internal static IEnumerable<int> Perimeter(SliceSnapshot.BuildingRow row)
         {
             LocalBuildPlacement.TryFootprint(row.DefinitionId, out int size);
             for (int i = 0; i < size; i++)
@@ -61,11 +62,14 @@ namespace Dravio.Domain.Presenters
             }
         }
 
-        // One bounded four-way search from the builder hut for all upgrades.
-        static int[] Reachable(SliceSnapshot snapshot, SliceSnapshot.BuildingRow hut)
+        // One bounded four-way search. The builder always starts at the hut.
+        // The independent scenery pass can supply its own entrance and exclusions.
+        internal static int[] Reachable(SliceSnapshot snapshot, IEnumerable<int> entrances, bool[] excluded = null)
         {
             var parent = new int[Side * Side];
             Array.Fill(parent, Free);
+            if (excluded != null)
+                for (int i = 0; i < parent.Length; i++) if (excluded[i]) parent[i] = Blocked;
             foreach (var b in snapshot.Buildings)
             {
                 LocalBuildPlacement.TryFootprint(b.DefinitionId, out int size);
@@ -74,7 +78,7 @@ namespace Dravio.Domain.Presenters
                     parent[Cell(x, y)] = Blocked;
             }
             var queue = new Queue<int>();
-            foreach (int door in Perimeter(hut))
+            foreach (int door in entrances)
             {
                 if (parent[door] != Free) continue;
                 parent[door] = door;
@@ -107,7 +111,7 @@ namespace Dravio.Domain.Presenters
             if (huts.Length != 1) return null;
 
             var routes = new Dictionary<string, LocalBuilderRoute>(StringComparer.Ordinal);
-            int[] parent = Reachable(next, huts[0]);
+            int[] parent = Reachable(next, Perimeter(huts[0]));
             var stations = new HashSet<int>();
             bool continuous = previous != null && previous.ServerReady && previous.ConfigVersion == next.ConfigVersion &&
                 previous.CompletedSteps?.Length == 11 && previous.Jobs != null && previous.Buildings != null &&

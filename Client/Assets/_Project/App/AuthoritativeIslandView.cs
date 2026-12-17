@@ -28,6 +28,9 @@ namespace Dravio.App
         readonly ReadPresentationClock _clock = new ReadPresentationClock(() => Time.realtimeSinceStartupAsDouble);
         readonly LocalBuildRefresh _buildRefresh = new LocalBuildRefresh();
         bool _refreshingBuilds;
+        const string LandscapeKey = "Dravio.Local.Landscape.v1";
+        bool _showLandscape = PlayerPrefs.GetInt(LandscapeKey, 1) != 0;
+        bool _landscapeSaveFailed;
         readonly List<Action> _bindings = new List<Action>();
         readonly HashSet<string> _seenFeedReceipts = new HashSet<string>(StringComparer.Ordinal);
         IslandWorld _world;
@@ -166,7 +169,11 @@ namespace Dravio.App
             }
         }
 
-        void FenceInput() => SyncPlacementInput();
+        void FenceInput()
+        {
+            SyncPlacementInput();
+            SetLandscapeVisible(_visible && _showLandscape);
+        }
 
         bool CanShow(SliceSnapshot snapshot) => snapshot != null && !_ctx.GameState.TakeoverRequired &&
             !_ctx.GameState.CanRecoverTakeover && (snapshot.ServerReady || _world != null);
@@ -188,6 +195,7 @@ namespace Dravio.App
             _canvas.SetVisible(visible);
             if (!CanShow(snapshot))
             {
+                SetLandscapeVisible(false);
                 _timeline.Observe(null, null);
                 EndPlacement();
                 if (_world != null) { _world.SetSceneVisible(false); _world.Camera.InputEnabled = false; }
@@ -230,6 +238,7 @@ namespace Dravio.App
                 ReadRestPreferences(snapshot);
                 _islandDragons = AuthoritativeIslandProjection.IslandDragons(snapshot, models, Loc.Current, _preferredHomes);
                 _world.SyncDragons(_islandDragons, _kind == "dragon" ? _id : null);
+                SyncLandscape(snapshot);
                 if (_panelView == PanelView.Rest && !_islandDragons.Any(d => d.DragonId == _id))
                     OpenPanel(PanelView.Overview);
                 if (_focusAfterRest && _kind == "dragon" && _id != null) _world.FocusDragon(_id);
@@ -396,6 +405,8 @@ namespace Dravio.App
                 BuildUpgradeMarkers(snapshot);
                 BuildDragonBadges();
             }
+            else if (!attention && _panelView == PanelView.Overview && _kind == "dragon" && _id != null)
+                BuildDragonBadges(_id);
             if (shown)
             {
                 var body = _canvas.Body;
@@ -415,7 +426,8 @@ namespace Dravio.App
                     case PanelView.Settings: BuildSettings(body); break;
                     default: BuildOverview(body, snapshot); break;
                 }
-                BuildFooter(body, snapshot);
+                if (attention || _panelView == PanelView.Settings || _panelView == PanelView.Wallet ||
+                    (_panelView == PanelView.Overview && _id == null)) BuildFooter(body, snapshot);
             }
             _canvas.ShowConfirmation(_confirmAction != null);
             if (_confirmAction != null)
@@ -507,6 +519,20 @@ namespace Dravio.App
                     "auth.settings." + key, () => Change(key));
             Toggle("high_contrast", "ui.set.high_contrast", settings.HighContrast);
             Toggle("reduce_motion", "ui.set.reduce_motion", settings.ReduceMotion);
+            Button(body, T("landscape") + " · " + Loc.Get(_showLandscape ? "ui.set.on" : "ui.set.off"),
+                "auth.settings.landscape", () =>
+                {
+                    _showLandscape = !_showLandscape;
+                    try
+                    {
+                        PlayerPrefs.SetInt(LandscapeKey, _showLandscape ? 1 : 0);
+                        PlayerPrefs.Save();
+                        _landscapeSaveFailed = false;
+                    }
+                    catch (PlayerPrefsException) { _landscapeSaveFailed = true; }
+                    Invalidate();
+                });
+            if (_landscapeSaveFailed) Label(body, T("landscape_unsaved"));
         }
 
         void BuildFooter(Transform body, SliceSnapshot snapshot)
@@ -559,6 +585,12 @@ namespace Dravio.App
                 BuildDragon(body, snapshot, snapshot.ActiveDragons.FirstOrDefault(x => x.Id == _id));
                 return;
             }
+            if (_kind == "building" && snapshot.CompletedSteps.Length == 11)
+            {
+                BuildBuilding(body, snapshot, snapshot.Buildings.FirstOrDefault(x => x.Id == _id));
+                BuildBuildingList(body, snapshot);
+                return;
+            }
             Label(body, T("title"), true);
             Label(body, Loc.Format("ui.auth_island.hq", ("n", N(snapshot.HqLevel))), id: "auth.hud.hq");
             if (_id != null) Button(body, T("clear_selection"), "auth.selection.clear", ClearSelection);
@@ -567,11 +599,7 @@ namespace Dravio.App
             if (_kind == "dragon") BuildDragon(body, snapshot, snapshot.ActiveDragons.FirstOrDefault(x => x.Id == _id));
             if (_kind == "job") BuildJob(body, snapshot, snapshot.Jobs.FirstOrDefault(x => x.Id == _id));
             BuildJobs(body, snapshot);
-            Label(body, T("buildings"), true);
-            if (snapshot.Buildings.Length == 0) Label(body, T("no_buildings"));
-            foreach (var row in snapshot.Buildings)
-                Button(body, SelectedLabel("building", row.Id, LevelName(BuildingName(snapshot, row), row.Level) + " · (" +
-                    N(row.X) + ", " + N(row.Y) + ")"), "auth.select.building:" + row.Id, () => Select("building", row.Id));
+            BuildBuildingList(body, snapshot);
             BuildDragons(body, snapshot);
             Label(body, T("eggs") + " " + N(snapshot.Eggs.Length), true);
             if (snapshot.Eggs.Length == 0) Label(body, T("no_eggs"));
@@ -581,30 +609,6 @@ namespace Dravio.App
             }
             Label(body, T("presentation_only"));
             if (snapshot.CompletedSteps.Length != 11) Label(body, T("no_write"));
-        }
-
-        void BuildBuilding(Transform body, SliceSnapshot snapshot, SliceSnapshot.BuildingRow row)
-        {
-            if (row == null) return;
-            Label(body, T("selected_building"));
-            Label(body, LevelName(BuildingName(snapshot, row), row.Level), true);
-            Label(body, Loc.Format("ui.auth_island.anchor", ("x", N(row.X)), ("y", N(row.Y)), ("r", N(row.Rotation))));
-            bool producer = LocalConstructionPresentation.IsProducer(snapshot, row);
-            if (producer) BuildProductionDetails(body, snapshot, row);
-            if (!AuthoritativeIslandProjection.TryBuilding(snapshot, row, Loc.Current, out _)) Label(body, T("unknown_model"));
-            if (snapshot.CompletedSteps.Length == 11)
-            {
-                if (producer)
-                    CommandButton(body, snapshot, LocalP1Command.At(snapshot, LocalP1Action.CollectBuilding, row.Id),
-                        Loc.Get("ui.local_p1.collect"), "auth.building.collect", false);
-                CommandButton(body, snapshot, LocalP1Command.At(snapshot, LocalP1Action.UpgradeBuilding, row.Id),
-                    Loc.Format("ui.local_p1.upgrade", ("n", N(row.Level + 1))), "auth.building.upgrade.review", true);
-            }
-            foreach (var job in snapshot.Jobs.Where(j => j.TargetId == row.Id))
-            {
-                var button = Button(body, "", "auth.building.job:" + job.Id, () => Select("job", job.Id));
-                BindLabel(button, () => Loc.Get("ui.local_p1.view_job") + " · " + AuthoritativeIslandPresentation.JobTime(job, ServerNow, Loc.Current));
-            }
         }
 
         void BuildDragon(Transform body, SliceSnapshot snapshot, SliceSnapshot.DragonRow dragon)
@@ -646,23 +650,6 @@ namespace Dravio.App
             var bar = Ui.Bar(body, key, fill, 8);
             Ui.Size(bar, height: 8, flexW: 1);
             bar.Set(milli / 100000f);
-        }
-
-        void BuildDragonBadges()
-        {
-            foreach (var dragon in _islandDragons)
-            {
-                if (string.IsNullOrEmpty(dragon.BadgeText)) continue;
-                var id = dragon.DragonId;
-                var marker = Ui.Image(MapMarkerLayer, "DragonBadge", Tokens.DangerBg, Tokens.RadiusM).rectTransform;
-                var label = Ui.Text(marker, "Status", dragon.BadgeText, Tokens.TypeCaption, Tokens.DangerText,
-                    TextAnchor.MiddleCenter, style: FontStyle.Bold);
-                label.raycastTarget = false;
-                Ui.Stretch(label.rectTransform);
-                marker.sizeDelta = new Vector2(Mathf.Max(40, label.preferredWidth + 16), Mathf.Max(22, label.preferredHeight + 8));
-                UxId.Tag(marker.gameObject, "auth.map.dragon.status:" + id);
-                _bindings.Add(() => PlaceMapMarker(marker, _world.DragonTop(id)));
-            }
         }
 
         void BuildDragons(Transform body, SliceSnapshot snapshot)
@@ -725,24 +712,6 @@ namespace Dravio.App
             };
             _bindings.Add(update);
             update();
-        }
-
-        void BuildQuests(Transform body, SliceSnapshot snapshot)
-        {
-            Label(body, Loc.Get("ui.local_p1.quests"), true);
-            if (snapshot.Quests.Length == 0) Label(body, Loc.Get("ui.local_p1.no_quests"));
-            foreach (var row in snapshot.Quests.OrderBy(q => q.Claimed ? 2 : q.Claimable ? 0 : 1)
-                .ThenBy(q => q.Id, StringComparer.Ordinal).ThenBy(q => q.PeriodId, StringComparer.Ordinal))
-            {
-                Label(body, LocalConstructionPresentation.QuestName(snapshot, row, Loc.Current), true);
-                if (!row.Claimable || row.Claimed) Label(body, LocalConstructionPresentation.QuestState(row, Loc.Current));
-                Label(body, Loc.Format("ui.local_p1.quest_progress", ("n", N(row.Progress))) +
-                    " · " + LocalConstructionPresentation.QuestPeriod(row.PeriodId, Loc.Current));
-                if (!row.Claimable || row.Claimed) continue;
-                var command = LocalP1Command.At(snapshot, LocalP1Action.ClaimQuest, row.Id);
-                command.PeriodId = row.PeriodId;
-                CommandButton(body, snapshot, command, Loc.Get("ui.btn.claim"), "auth.quest.claim:" + row.Id + ":" + row.PeriodId, false);
-            }
         }
 
         string CommandReason(SliceSnapshot snapshot, LocalP1Command command, bool quote)
@@ -815,7 +784,13 @@ namespace Dravio.App
                 if (LocalBuildingQuote.TryGet(snapshot, command, out var quote, out var quoteBlock))
                 {
                     Label(body, LevelName(quote.Definition.Name.Get(Loc.Current), quote.TargetLevel));
-                    Label(body, CostsText(snapshot, quote));
+                    if (command.Action == LocalP1Action.UpgradeBuilding)
+                    {
+                        var preview = LocalUpgradePreview.Build(snapshot, command, Loc.Current);
+                        if (preview?.Quote != null) UpgradeDetails(body, preview, "auth.confirm", confirming: true);
+                        PriceRows(body, snapshot, quote, "auth.confirm");
+                    }
+                    else Label(body, CostsText(snapshot, quote));
                     if (command.Action == LocalP1Action.CreateBuilding)
                         Label(body, Loc.Format("ui.auth_island.anchor", ("x", N(command.X)), ("y", N(command.Y)), ("r", N(command.Rotation))));
                     else
@@ -1024,6 +999,7 @@ namespace Dravio.App
             _visible = false;
             EndPlacement();
             _bindings.Clear();
+            DisposeLandscape();
             ReleasePreview();
             if (_world != null)
             {
