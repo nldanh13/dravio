@@ -16,7 +16,7 @@ namespace Dravio.App
 {
     // The local integration's boot, session and receipt surfaces share the
     // game UI kit without requiring the demo's full IslandState/UiRoot.
-    internal sealed class AuthoritativeSystemCanvas : IDisposable
+    internal sealed partial class AuthoritativeSystemCanvas : IDisposable
     {
         readonly GameContext _ctx;
         readonly AuthoritativeExperience _experience;
@@ -74,12 +74,13 @@ namespace Dravio.App
             _scaler.referenceResolution = Tokens.CanvasDp;
             var available = _safe.rect.size;
             bool reward = surface == AuthoritativeSurface.Modal && _experience.DialogId == "reward_popup";
-            float height = available.y - Tokens.Space4 * 2;
-            if ((reward || surface == AuthoritativeSurface.SessionChallenge) && _body != null && _panel.rect.width > 0)
-                height = Mathf.Min(height, Mathf.Max(208, LayoutUtility.GetPreferredHeight(_body) + Tokens.Space4 * 2 + 8));
-            Ui.Place(_panel, Ui.Center, Vector2.zero, new Vector2(
-                Mathf.Max(48, Mathf.Min(reward ? 420 : surface == AuthoritativeSurface.SessionChallenge ? 480 : 640, available.x - Tokens.Space5 * 2)),
-                Mathf.Max(48, height)));
+            bool challenge = surface == AuthoritativeSurface.SessionChallenge;
+            float width = Mathf.Max(48, Mathf.Min(reward ? 472 : challenge ? 480 : 640, available.x - Tokens.Space5 * 2));
+            float height = Mathf.Max(48, available.y - Tokens.Space4 * 2);
+            bool compact = reward || challenge;
+            bool resized = !Mathf.Approximately(_panel.rect.width, width);
+            if (resized || !compact)
+                Ui.Place(_panel, Ui.Center, Vector2.zero, new Vector2(width, height));
             var snapshot = _ctx.GameState.Snapshot;
             string key = string.Join("|", surface, Loc.Current, DisplaySettings.TextScale,
                 DisplaySettings.UiScale, DisplaySettings.HighContrast, _confirmTakeover,
@@ -95,16 +96,29 @@ namespace Dravio.App
                 _experience.TryGetFocus(out var kind, out var id);
                 key += "|" + kind + "|" + id;
             }
-            if (_key != key)
+            if (reward) key += "|" + RewardColumns(width);
+            bool rebuild = _key != key;
+            if (rebuild)
             {
                 _key = key;
                 Build(surface, presentationReady);
             }
+            if (compact)
+            {
+                // Measure the new content at its actual width before the first
+                // paint. Keep the existing scroll area for oversized grants.
+                if (rebuild || resized) LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
+                float preferred = LayoutUtility.GetPreferredHeight(_body) + Tokens.Space4 * 2 + Tokens.Space2;
+                float fit = Mathf.Min(height, Mathf.Max(208, preferred));
+                Ui.Place(_panel, Ui.Center, Vector2.zero, new Vector2(width, fit));
+            }
+            if (reward) AnimateRewardIcons();
             if (surface == AuthoritativeSurface.Boot) _experience.CanvasBootPresented(presentationReady);
         }
 
         void Build(AuthoritativeSurface surface, bool presentationReady)
         {
+            _rewardIcons.Clear();
             var background = _panel.GetComponent<Image>();
             background.color = DisplaySettings.HighContrast ? Tokens.BgPanelOpaque : Tokens.BgPanel;
             Skin.Apply(background, "frame.panel");
@@ -124,7 +138,8 @@ namespace Dravio.App
                 case AuthoritativeSurface.Modal: BuildModal(); break;
                 case AuthoritativeSurface.Focus: BuildFocus(); break;
             }
-            if (surface != AuthoritativeSurface.SessionChallenge && (surface != AuthoritativeSurface.Modal || _experience.DialogId != "reward_popup")) BuildIdentity();
+            if (surface != AuthoritativeSurface.SessionChallenge &&
+                (surface != AuthoritativeSurface.Modal || _experience.DialogId != "reward_popup")) BuildIdentity();
         }
 
         void Label(string text, bool title = false)
@@ -168,7 +183,7 @@ namespace Dravio.App
             if (Skin.Sprite("logo.dravio") != null)
             {
                 var logo = Ui.Skinned(_body, "Logo", "logo.dravio", Color.white);
-                Ui.Size(logo, height: 96);
+                Ui.Size(logo, height: 96).preferredHeight = 96;
             }
             else Label("DRAVIO", true);
             float progress = _experience.CanvasBootProgress(presentationReady);
@@ -224,19 +239,7 @@ namespace Dravio.App
             }
             else if (expected == "reward_popup")
             {
-                Label(Loc.Get("ui.reward.title"), true);
-                var receipt = _experience.DisplayReward;
-                if (receipt != null)
-                    foreach (var entry in receipt.Entries)
-                    {
-                        if (entry.Kind == "resource" && Skin.Sprite("icon.res." + entry.Id) != null)
-                        {
-                            var art = Ui.Skinned(_body, "Grant", "icon.res." + entry.Id, Color.white);
-                            Ui.Size(art, height: 56);
-                        }
-                        Label((entry.Kind == "resource" ? Loc.Get("res." + entry.Id) : entry.Id) + " · " +
-                            Fmt.Number(entry.Amount, NumberStyle.Full, Loc.Current));
-                    }
+                BuildReward(_experience.DisplayReward);
                 Button(Loc.Get("ui.btn.close"), "local.system.reward.dismiss",
                     () => _experience.CloseModal(expected, version), primary: true);
             }
