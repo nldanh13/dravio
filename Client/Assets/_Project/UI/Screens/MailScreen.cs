@@ -122,7 +122,7 @@ namespace Dravio.UI.Screens
             var m = id != null ? Ctx.State.MailById(id) : null;
             if (m == null || m.ReadAt != null) return;
             m.ReadAt = Ctx.Now;
-            Ctx.State.NotifyChanged();
+            Ctx.State.NotifyPresentationChanged();
         }
 
         static string Signature(MailScreenVM vm)

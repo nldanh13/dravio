@@ -1,13 +1,15 @@
 # Dravio
 
-Dự án game Dravio: thiết kế GDD 2.0, dữ liệu có phiên bản, client Unity và backend local để kiểm chứng P0–P1.
+**[Nhật ký phát triển và việc tiếp theo](NHAT-KY.md)** · [Mở dự án Unity](Client/README.md) · [Tải mã nguồn mới nhất](https://github.com/nldanh13/dravio/archive/refs/heads/main.zip)
+
+Mở `Client` bằng Unity 6000.6.10f1 với .NET SDK 8 và chọn **Dravio → Chơi Dravio**. Máy chủ đi kèm tự mở đảo cá nhân trên máy tính. Vào **Đảo của tôi** để xem lần lưu gần nhất, tiếp tục công việc, nuôi và huấn luyện rồng hoặc xếp đội PvE.
 
 - [Mục lục GDD 2.0](Docs/GDD-2.0/README.md)
 - [Thiết kế tổng thể](Docs/GDD-2.0/MASTER_GDD.md)
 - [Sổ quyết định](Docs/GDD-2.0/DESIGN_DECISIONS.md)
-- [Nhật ký thay đổi](Docs/GDD-2.0/CHANGELOG.md)
+- [Lịch sử tài liệu thiết kế](Docs/GDD-2.0/CHANGELOG.md)
 
-GDD 2.0 là tài liệu nền. Client đã có cầu nối C# tới Auth/HTTP/PostgreSQL local với giao diện Canvas cho tutorial và năm thao tác sau tutorial, cùng chế độ demo dữ liệu giả cho các màn chưa tích hợp; backend có các giao dịch tutorial, xây dựng và inventory trong fixture disposable. Phạm vi đã chạy và commit được kiểm chứng nằm trong [bằng chứng backend](Backend/vs1/EVIDENCE.md). Các catalog và fixture chưa được duyệt triển khai production.
+GDD 2.0 là tài liệu nền. Bản chơi đơn hiện dùng máy chủ cục bộ. Bộ tích hợp Auth/HTTP/PostgreSQL 015 vẫn dành cho kiểm thử giao thức. Dữ liệu cá nhân chưa đồng bộ lên Internet.
 
 **Người mới: đọc [Đọc nhanh Dravio](Docs/DOC-NHANH.md) trước** (5 phút, lời thường, có giải thích viết tắt và danh sách phần đang tạm dừng).
 

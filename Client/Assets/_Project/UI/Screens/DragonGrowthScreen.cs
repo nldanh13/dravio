@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
 using System;
 using System.Collections.Generic;
 using Dravio.Core.Navigation;
@@ -14,7 +14,7 @@ using UnityEngine.UI;
 
 namespace Dravio.UI.Screens
 {
-    // Editor Demo only. The view never awards XP, changes age or spends food.
+    // The view never awards XP or changes age. A campaign uses server deadlines.
     public sealed class DragonGrowthScreen : ViewBase
     {
         ScreenChrome _chrome;
@@ -77,6 +77,8 @@ namespace Dravio.UI.Screens
             _loadout = Line(body, "equipped", Tokens.TypeCaption);
             Action(body, "ui.growth.training", "skills", () =>
                 Ctx.Root.Open(DeepLink.Destination("skills", _id) + "&from=growth"));
+            if (Ctx.Campaign)
+                Action(body, "ui.dprof.tab.gear", "gear", () => Ctx.Root.Open(DeepLink.Destination("gear", _id)));
             _choose = Action(body, "ui.growth.choose", "solo", () => Battle(false));
             Action(body, "ui.dpanel.profile", "profile", () =>
                 Ctx.Root.Open(DeepLink.Destination("dragon_profile", _id)));
@@ -137,15 +139,16 @@ namespace Dravio.UI.Screens
         void Battle(bool includeParent)
         {
             if (PvePresenter.Ineligible(Active, Ctx.Now) != null) { Changed(); return; }
+            string stage = Ctx.Campaign ? PvePresenter.NextStage(Ctx.State, Ctx.Rules.Pve).Id : "PVE_001";
             if (includeParent && _parentId != null)
             {
                 if (PveSquadDraft.AvailableParent(Ctx.State, Active, Ctx.Now)?.Id != _parentId)
                 { Changed(); return; }
-                Ctx.Root.Open(PveSquadDraft.FamilyLink("PVE_001", _id, _parentId));
+                Ctx.Root.Open(PveSquadDraft.FamilyLink(stage, _id, _parentId));
                 return;
             }
             Ctx.Root.Open(new DeepLink("pve_prep", new Dictionary<string, string>
-                { { "stage", "PVE_001" }, { "dragon", _id } }));
+                { { "stage", stage }, { "dragon", _id } }));
         }
 
         void Greet(bool flight)

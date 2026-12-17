@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
 using System.Collections.Generic;
 using Dravio.Core.Network;
 using Dravio.Core.Procedural;
@@ -47,6 +47,15 @@ namespace Dravio.UI.World
         public bool StartCourier(SliceSnapshot snapshot, string dragonId, string buildingId,
             LocalIslandLandscape scenery = null) => StartTrip(snapshot, dragonId, buildingId, scenery, true);
 
+        internal void CelebrateDelivery(string dragon, string site)
+        {
+            if (_authoritative || !SceneVisible || DisplaySettings.ReducedMotion ||
+                Dravio.UI.Kit.NightBorder.Level > .6f) return;
+            if (_dragons.TryGetValue(dragon, out var actor) && actor != null && !actor.Working &&
+                _buildings.TryGetValue(site, out var target) && target != null)
+                actor.WatchHarvest(target.Center);
+        }
+
         public void ReturnCourier(string resource)
         {
             if (!CourierOnSite) return;
@@ -73,6 +82,21 @@ namespace Dravio.UI.World
             var route = courier
                 ? LocalDragonVisit.PlanCourier(snapshot, _visitModels, dragonId, buildingId, scenery)
                 : LocalDragonVisit.Plan(snapshot, _visitModels, dragonId, buildingId, scenery);
+            return Launch(actor, target, route, courier);
+        }
+
+        internal bool StartDelivery(IslandDelivery delivery)
+        {
+            if (_authoritative || !SceneVisible || Camera == null || Camera.Cam == null || TripActive ||
+                delivery == null || !_dragons.TryGetValue(delivery.Dragon, out var actor) ||
+                !_buildings.TryGetValue(delivery.Building, out var target) ||
+                actor == null || !actor.isActiveAndEnabled || actor.Working ||
+                target == null || !target.isActiveAndEnabled || target.Busy) return false;
+            return Launch(actor, target, delivery.Route, true);
+        }
+
+        bool Launch(WorldDragon actor, WorldBuilding target, LocalDragonVisit route, bool courier)
+        {
             if (route == null || (target.Center - Point(route.LookAt)).sqrMagnitude > .001f ||
                 (actor.Home - Point(route.Sample(0, out _))).sqrMagnitude > .001f) return false;
             _visitor = actor;

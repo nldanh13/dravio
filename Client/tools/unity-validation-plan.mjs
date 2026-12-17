@@ -123,6 +123,8 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
           'Growth_meals_and_milestones_require_a_current_online_dragon',
           'Growth_training_consumes_one_scroll_and_only_equips_after_review',
           'Growth_family_team_replays_one_result_and_returns_to_the_same_dragon',
+          'Campaign_open_hub_resumes_jobs_and_uses_one_island',
+          'Campaign_gates_tutorial_account_and_time_skips',
         ].map(name => 'Dravio.Tests.DemoBreedingTests.' + name),
         ...[
           'Ui_display_camera_covers_an_empty_display_and_ignores_render_texture_cameras',

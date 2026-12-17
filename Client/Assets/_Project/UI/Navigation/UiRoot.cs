@@ -29,8 +29,9 @@ namespace Dravio.UI.Navigation
         {
             { "dragon_list", typeof(DragonListScreen) },
             { "dragon_profile", typeof(DragonProfileScreen) },
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             { "dragon_growth", typeof(DragonGrowthScreen) },
+            { "campaign", typeof(CampaignScreen) },
 #endif
             { "build_catalog", typeof(BuildCatalogScreen) },
             { "quest", typeof(QuestScreen) },
@@ -330,7 +331,11 @@ namespace Dravio.UI.Navigation
 
         public void Open(DeepLink link)
         {
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (link.ScreenId == "campaign" && (!_ctx.Campaign || _ctx.GameState != null ||
+                _ctx.State?.Account?.TutorialDone != true)) return;
+            if (_ctx.Campaign && (link.ScreenId == "account_view" || link.ScreenId == "world_map" ||
+                link.ScreenId == "system" || link.ScreenId == "boot")) return;
             if (link.ScreenId == "dragon_growth" && (_ctx.GameState != null ||
                 _ctx.State?.Dragon(link.Arg("id")) == null || !_ctx.State.Account.TutorialDone))
             {
@@ -616,7 +621,12 @@ namespace Dravio.UI.Navigation
         long LastSeen
         {
             get => long.TryParse(PlayerPrefs.GetString(LastSeenKey + _ctx.Uid, ""), out var v) ? v : 0;
-            set { PlayerPrefs.SetString(LastSeenKey + _ctx.Uid, value.ToString()); PlayerPrefs.Save(); }
+            set
+            {
+                if (_ctx.Campaign) return; // The campaign server supplies the previous visit.
+                PlayerPrefs.SetString(LastSeenKey + _ctx.Uid, value.ToString());
+                PlayerPrefs.Save();
+            }
         }
 
         /// <summary>Gọi một lần sau khi đảo dựng xong (Bootstrap), trước thẻ nhắc liên kết.</summary>
@@ -624,6 +634,13 @@ namespace Dravio.UI.Navigation
         {
             if (_welcomeChecked) return;
             _welcomeChecked = true;
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (_ctx.Campaign)
+            {
+                if (_ctx.State.Account.TutorialDone && _ctx.LastVisitAt > 0) ShowWelcomeBack(_ctx.LastVisitAt);
+                return;
+            }
+#endif
             long last = LastSeen;
             LastSeen = _ctx.Now;
             ShowWelcomeBack(last);
@@ -632,7 +649,11 @@ namespace Dravio.UI.Navigation
         /// <summary>S13: hộp L4 rộng 520 dp; trả false khi vắng chưa đủ 4 giờ hoặc không có dòng nào.</summary>
         public bool ShowWelcomeBack(long lastSeen)
         {
-            var vm = SystemPresenter.WelcomeBack(_ctx.State, _ctx.Now, lastSeen, Loc.Current, _ctx.Rules);
+            string summary = null;
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (_ctx.Campaign) summary = CampaignScreen.SinceLastVisit(_ctx);
+#endif
+            var vm = SystemPresenter.WelcomeBack(_ctx.State, _ctx.Now, lastSeen, Loc.Current, _ctx.Rules, summary);
             if (vm == null) return false;
             var ctx = _ctx;
             ShowDialog(new DialogSpec
@@ -642,6 +663,10 @@ namespace Dravio.UI.Navigation
                 Width = 520,
                 PrimaryLabel = vm.Primary.LabelText,
                 OnPrimary = () => ActionBinder.Run(ctx, vm.Primary),
+#if UNITY_EDITOR || UNITY_STANDALONE
+                SecondaryLabel = ctx.Campaign ? Loc.Get("ui.campaign.home") : null,
+                OnSecondary = () => ctx.Root.Open("campaign"),
+#endif
                 BuildBody = (body, c) =>
                 {
                     foreach (var line in vm.Lines)

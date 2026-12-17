@@ -10,11 +10,9 @@ using UnityEngine;
 namespace Dravio.UI.Navigation
 {
     /// <summary>
-    /// Mọi lệnh ghi đi qua đây (H01 quy tắc vàng 2). Bản khung dùng máy chủ giả có độ trễ để thấy trạng thái chờ:
-    /// đánh dấu mục tiêu đang chờ, gửi một request_id, chỉ đổi kho khi có biên nhận, rồi bỏ đánh dấu.
-    /// Khi có Network thật thì thay FakeServer bằng ApiClient + IdempotencyStore, giữ nguyên chỗ gọi.
+    /// Mỗi lần chỉ một lệnh ghi. Đảo cá nhân, kết nối 015 và kiểm thử dùng các transport riêng.
     /// </summary>
-    public sealed class CommandBus : MonoBehaviour
+    public sealed partial class CommandBus : MonoBehaviour
     {
         public float FakeLatencySeconds = 0.8f;
 
@@ -84,6 +82,9 @@ namespace Dravio.UI.Navigation
         bool _resumeLocalRead;
         void OnApplicationPause(bool paused)
         {
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (_connection != null && !paused) { Resync(); return; }
+#endif
 #if UNITY_EDITOR
             // Only restore a previously writable idle Editor session. Never
             // replay a mutation, retry a failed read or take over a session.
@@ -189,6 +190,9 @@ namespace Dravio.UI.Navigation
 
         void OnDestroy()
         {
+#if UNITY_EDITOR || UNITY_STANDALONE
+            CloseCampaign();
+#endif
             _local?.Dispose();
             _server?.Dispose();
         }
@@ -222,6 +226,9 @@ namespace Dravio.UI.Navigation
                     return SendP1("UI_building_collect", _ctx.GameState.Snapshot?.TutorialState.StarterFarmId);
                 return StartLocal(() => _local.Submit(endpoint));
             }
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (_connection != null) return SendCampaign(endpoint, targetId, pendingKey, onDone, payload);
+#endif
             if (_server == null) return false;
             var s = _ctx.State;
             string block = SystemPresenter.MutationBlock(s, pendingKey);
@@ -262,12 +269,18 @@ namespace Dravio.UI.Navigation
         /// <summary>Nút "Đồng bộ lại" của hộp lỗi trận: làm mới trạng thái như khi vừa có mạng lại.</summary>
         public void Resync()
         {
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (_connection != null) { SyncCampaign(); return; }
+#endif
             if (_local != null) { LocalAction(LocalOperation.Reconnect); return; }
             if (_server != null && _ctx.State.Online && !_ctx.State.Syncing) StartCoroutine(Reconnect());
         }
 
         void Update()
         {
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (_connection != null) { UpdateCampaign(); return; }
+#endif
             if (_ctx == null || _server == null) return;
             bool online = _ctx.State.Online;
             if (online != _wasOnline)
@@ -286,7 +299,7 @@ namespace Dravio.UI.Navigation
             SettleDemo(false);
         }
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
         internal void AdvanceDemoJob(GameContext source, string id)
         {
             if (_server == null || _local != null || _ctx != source || !source.CanSkipDemoJob(id)) return;
@@ -352,6 +365,11 @@ namespace Dravio.UI.Navigation
             _ctx.State.Pending.Remove(u.PendingKey);
             if (receipt.Accepted) _ctx.State.NotifyChanged();
             else _ctx.State.NotifyPresentationChanged();
+            Complete(u, receipt);
+        }
+
+        void Complete(Unresolved u, FakeReceipt receipt)
+        {
             if (!receipt.Accepted)
             {
                 // H06 §1: SESSION_REPLACED/MAINTENANCE mở màn hệ thống L5 thay cho toast.

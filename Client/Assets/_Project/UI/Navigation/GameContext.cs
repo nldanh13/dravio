@@ -7,8 +7,12 @@ namespace Dravio.UI.Navigation
     /// <summary>Phụ thuộc dùng chung cho view. Bootstrap dựng một lần (CLIENT_ARCHITECTURE §2 Core/DI).</summary>
     public sealed class GameContext
     {
-        // Legacy demo only. Local slice must not fabricate fields to populate it.
+        // Complete island snapshots are supplied by the desktop server.
+        // The limited 015 transport keeps its own GameState projection.
         public IslandState State;
+        public bool Campaign, CampaignBusy;
+        public long SavedAt, LastVisitAt;
+        public int FinishedWhileAway, GrownWhileAway;
         public Dravio.Core.Network.GameState GameState;
         public IClock Clock;
         public P1Rules Rules;
@@ -20,12 +24,11 @@ namespace Dravio.UI.Navigation
         public string Uid;
 
         public long Now => Clock.NowSeconds;
-#if UNITY_EDITOR
-        // Set only by the dedicated breeding and growth playtests. The clock jump
-        // cannot resolve a pending confirmation or claim an incubated egg.
+#if UNITY_EDITOR || UNITY_STANDALONE
+        // Isolated PlayMode tests only. The campaign clock has no advance command.
         public bool BreedingDemo;
         bool CanAdvanceDemo =>
-            BreedingDemo && GameState == null && State != null && State.Online && !State.Syncing &&
+            !Campaign && BreedingDemo && GameState == null && State != null && State.Online && !State.Syncing &&
             State.Pending.Count == 0 && Clock is ServerSyncedClock && Bus != null;
 
         public bool CanSkipDemoJob(string id) => CanAdvanceDemo &&

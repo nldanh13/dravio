@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
 using Dravio.Core.Text;
 using Dravio.Domain.State;
 using Dravio.UI.Kit;

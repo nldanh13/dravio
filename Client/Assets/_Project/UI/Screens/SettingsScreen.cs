@@ -72,6 +72,9 @@ namespace Dravio.UI.Screens
 
         public override void Refresh()
         {
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (Ctx.Campaign && _tab == "account") _tab = "support";
+#endif
             var vm = SettingsPresenter.Screen(SettingsStore.Current, _tab, Ctx.State, Ctx.Uid, Application.version,
                 Ctx.Rules.DataVersion, SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize < 4096, Loc.Current);
             _tab = _lastTab = vm.Tab;
@@ -80,6 +83,9 @@ namespace Dravio.UI.Screens
             Clear(_tabs);
             foreach (var t in vm.Tabs)
             {
+#if UNITY_EDITOR || UNITY_STANDALONE
+                if (Ctx.Campaign && t.Id == "account") continue;
+#endif
                 var b = Ui.Button(_tabs, ButtonKind.Flat, t.LabelText, "settings.tab." + t.Id);
                 Ui.Size(b, null, Tokens.TouchMin);
                 b.SetSelected(t.Selected);
@@ -93,7 +99,13 @@ namespace Dravio.UI.Screens
             }
 
             Clear(_rows);
-            foreach (var r in vm.Rows) AddRow(r);
+            foreach (var r in vm.Rows)
+            {
+#if UNITY_EDITOR || UNITY_STANDALONE
+                if (Ctx.Campaign && (r.Key == "report_bug" || r.Target == "account_view")) continue;
+#endif
+                AddRow(r);
+            }
         }
 
         static void Clear(RectTransform rt)

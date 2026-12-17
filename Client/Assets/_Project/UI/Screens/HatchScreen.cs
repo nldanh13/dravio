@@ -115,7 +115,7 @@ namespace Dravio.UI.Screens
                 slots.Append(s.JobId).Append('|').Append(s.State).Append('|').Append(s.EggText).Append('|').Append(s.ElementId).Append(';');
                 if (s.JobId == null) continue;
                 slots.Append(BreedingDetails.Pair(Ctx, Ctx.State.Jobs.Find(j => j.Id == s.JobId)?.ParentIds));
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
                 slots.Append(Ctx.CanSkipDemoJob(s.JobId));
 #endif
             }
@@ -199,7 +199,7 @@ namespace Dravio.UI.Screens
                     Ui.Size(bar, null, 8);
                     bar.Set(vm.Progress01);
                     _slotBindings.Add((time, bar, null));
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
                     BreedingDetails.AddDemoSkip(rt, Ctx, vm.JobId, "hatch.skip");
 #endif
                 }
@@ -335,7 +335,7 @@ namespace Dravio.UI.Screens
         {
             if (r == null || !r.Accepted || r.NewDragon == null) return;
             var vm = HatchPresenter.Reveal(r.NewDragon, r.HatchPreserved, r.CodexFirst, Loc.Current, ctx.Rules);
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             float start = Time.unscaledTime;
 #endif
             ctx.Root.ShowDialog(new DialogSpec
@@ -346,7 +346,7 @@ namespace Dravio.UI.Screens
                 BuildBody = (body, c) =>
                 {
                     var frame = Ui.Image(body, "DragonFrame", Tokens.BgRaised, Tokens.RadiusM);
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
                     Ui.Size(frame, null, 164);
                     var art = Ui.Stretch(Ui.Node("Dragon", frame.rectTransform), 3, 3, 3, 3);
                     art.gameObject.AddComponent<HatchRevealPortrait>().Init(r.NewDragon, start,
@@ -402,7 +402,7 @@ namespace Dravio.UI.Screens
                             UxId = "reveal.genes", LabelText = Loc.Get("ui.dprof.tab.genes"),
                             Target = DeepLink.Destination("dragon_profile", r.NewDragon.Id) + "&tab=genes",
                         }, ButtonKind.Secondary);
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
                     if (vm.Profile != null && !r.HatchPreserved && DemoGrowth.IsTracked(r.NewDragon))
                         AddAction(actions, c, new ActionVM
                         {

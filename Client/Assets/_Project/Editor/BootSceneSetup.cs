@@ -9,7 +9,7 @@ namespace Dravio.Editor
 {
     /// <summary>
     /// Creates an empty entry scene using the installed Editor's serializer.
-    /// Bootstrap selects the explicit Editor mode or the Android transport at
+    /// Bootstrap selects the island server or the configured transport at
     /// runtime; the scene contains no fixture, credentials or demo objects.
     /// </summary>
     public static class BootSceneSetup

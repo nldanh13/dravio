@@ -132,8 +132,9 @@ namespace Dravio.UI.Screens
             foreach (var job in Ctx.State.Jobs)
                 if (job.Kind == JobKind.Breed)
                 {
-                    sb.Append('|').Append(job.Id).Append('|').Append(BreedingDetails.Pair(Ctx, job.ParentIds));
-#if UNITY_EDITOR
+                    sb.Append('|').Append(job.Id).Append('|').Append(job.StartAt).Append('|').Append(job.EndAt)
+                        .Append('|').Append(BreedingDetails.Pair(Ctx, job.ParentIds));
+#if UNITY_EDITOR || UNITY_STANDALONE
                     sb.Append('|').Append(Ctx.CanSkipDemoJob(job.Id));
 #endif
                 }
@@ -153,7 +154,7 @@ namespace Dravio.UI.Screens
                     sb.Append(o.Id).Append('|').Append(o.NameText).Append('|').Append(o.ElementId)
                         .Append('|').Append(o.Value01).Append('|').Append(o.PercentText).Append(';');
             }
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             sb.Append('|').Append(Ctx.DemoRestDeadline);
 #endif
             foreach (var c in _vm.Cost) sb.Append('|').Append(c.ResourceId);
@@ -399,7 +400,7 @@ namespace Dravio.UI.Screens
                 var bar = Ui.Bar(_side, "Progress", Tokens.BrandPrimary, 8);
                 Ui.Size(bar, null, 8);
                 _runningBindings.Add((job, time, bar));
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
                 BreedingDetails.AddDemoSkip(_side, Ctx, job.Id, "breed.skip");
 #endif
             }
@@ -420,7 +421,7 @@ namespace Dravio.UI.Screens
                         Ctx.Root.Open(new DeepLink("hatch", new Dictionary<string, string> { { "egg", id } }));
                 };
             }
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
             long rest = Ctx.DemoRestDeadline;
             if (rest > 0)
             {

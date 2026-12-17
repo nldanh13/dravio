@@ -99,6 +99,9 @@ namespace Dravio.UI.Screens
                 sb.Append('|').Append(a.LabelText).Append(a.Enabled).Append(a.DisabledReasonText).Append(a.Pending);
             }
             A(vm.Collect);
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (Ctx.Campaign && vm.Collect != null) sb.Append('|').Append(Ctx.State.Revision);
+#endif
             A(vm.Primary);
             A(vm.Upgrade);
             foreach (var c in vm.Cost) sb.Append('|').Append(c.ResourceId).Append(c.NeedText).Append(c.HaveText).Append(c.IsShort);
@@ -168,6 +171,29 @@ namespace Dravio.UI.Screens
 
             AddSecondary(right, vm.Hatch);
             AddSecondary(right, vm.Collect);
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (Ctx.Campaign && vm.Collect?.Enabled == true && !vm.Collect.Pending)
+            {
+                var trip = IslandDelivery.Plan(Ctx.State, _id, Ctx.Now, Ctx.Rules,
+                    DragonPresenter.Scene(Ctx.State, Ctx.Now, Loc.Current, Ctx.Rules));
+                if (trip != null)
+                {
+                    string name = DragonPresenter.DisplayName(Ctx.State.Dragon(trip.Dragon), Loc.Current);
+                    var send = Ui.Button(right, ButtonKind.Secondary,
+                        Loc.Format("ui.courier.by_dragon", ("name", name)), "bld.info.courier");
+                    Ui.Size(send, null, Tokens.TouchMin);
+                    BottomCard.Slim(send, 3);
+                    send.Clicked += () =>
+                    {
+                        if (this == null || !isActiveAndEnabled || send == null || !send.isActiveAndEnabled ||
+                            !send.Interactable || _tab != "info" || Ctx.Root.OpenPanelLink?.Arg("id") != _id) return;
+                        var hud = Ctx.Root.GetComponentInChildren<IslandHud>();
+                        if (hud != null && hud.BeginDelivery(trip)) return;
+                        Ctx.Root.Toast(Loc.Get("ui.work.no_path"), ToastKind.Info);
+                    };
+                }
+            }
+#endif
             AddSecondary(right, vm.Craft);
             AddPrimary(right, vm.Primary);
             right.gameObject.SetActive(right.childCount > 0);

@@ -1,0 +1,180 @@
+using System;
+using System.IO;
+using System.Security.Cryptography;
+using Dravio.Core;
+using Dravio.Domain.Fixtures;
+using Dravio.Domain.Presenters;
+using Dravio.Domain.State;
+
+namespace Dravio.IslandServer
+{
+    // One OS-locked island, one writer. A transaction is confirmed only after
+    // both the complete snapshot and the last receipt have reached storage.
+    internal sealed class IslandSession : IDisposable
+    {
+        const int Format = 1;
+        readonly Func<long> _clock;
+        readonly IslandStore _store;
+        readonly long _previousVisit;
+        IslandState _island;
+        long _sequence, _saved, _now;
+        int _finished, _grown;
+        byte[] _fingerprint;
+        FakeReceipt _last;
+        bool _first = true, _failed;
+
+        internal IslandSession(string directory, Func<long> clock)
+        {
+            _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+            _store = new IslandStore(directory);
+            try
+            {
+                _now = _clock();
+                if (_now <= 0) throw new InvalidDataException();
+                byte[] record = _store.Load();
+                if (record == null)
+                {
+                    _island = FakeIsland.CreateCampaign(_now, Guid.NewGuid().ToString("N"));
+                    Persist();
+                }
+                else
+                {
+                    Restore(record);
+                    _previousVisit = _saved;
+                    _now = Math.Max(_now, _saved);
+                }
+            }
+            catch { _store.Dispose(); throw; }
+        }
+
+        internal IslandReply Handle(IslandRequest request)
+        {
+            if (_failed) throw new InvalidOperationException("Reopen the last committed island.");
+            try { return Run(request ?? throw new InvalidDataException()); }
+            catch
+            {
+                // No follow-up may observe or commit a partially applied command.
+                _failed = true;
+                throw;
+            }
+        }
+
+        IslandReply Run(IslandRequest q)
+        {
+            _now = Math.Max(_now, _clock());
+            using var engine = new FakeServer(_island, P1Rules.Default, () => _now);
+            long day = _island.Quests.DayId;
+            bool returning = _first && _previousVisit > 0;
+            var ages = returning ? _island.Dragons.ConvertAll(d => d.Age) : null;
+            var settled = engine.AdvanceTo(_now);
+            if (returning)
+            {
+                // Building and breeding jobs leave Jobs when settled. Incubation
+                // remains claimable, so count its deadline only on the first visit.
+                _finished = settled.FindAll(c => !c.Biology).Count +
+                    _island.Jobs.FindAll(j => j.Kind == JobKind.Incubate &&
+                        j.EndAt > _previousVisit && j.EndAt <= _now).Count;
+                for (int i = 0; i < ages.Count; i++)
+                    if (_island.Dragons[i].Age > ages[i]) _grown++;
+            }
+            bool changed = settled.Count != 0 || day != _island.Quests.DayId;
+            if (changed) _island.NotifyChanged();
+            bool write = _first || changed || _now - _saved >= 60;
+            _first = false;
+            FakeReceipt receipt = null;
+            if (!q.IsRead)
+            {
+                using var bytes = new MemoryStream();
+                q.Write(bytes);
+                byte[] fingerprint = SHA256.HashData(bytes.ToArray());
+                if (_last != null && q.Sequence == _sequence &&
+                    CryptographicOperations.FixedTimeEquals(_fingerprint, fingerprint))
+                {
+                    receipt = _last;
+                }
+                else if (q.Uid != _island.Account.Uid || q.Sequence != _sequence + 1 ||
+                    !Guid.TryParseExact(q.Id, "N", out _) || string.IsNullOrWhiteSpace(q.Endpoint) ||
+                    q.Id == _last?.RequestId || _island.AppliedDemoRequests.Contains(q.Id))
+                {
+                    receipt = Reject(q, "REQUEST_CONFLICT");
+                }
+                else
+                {
+                    receipt = Allowed(q) ? engine.Resolve(q.Id, q.Endpoint, q.Target, q.Payload)
+                        : Reject(q, "FEATURE_LOCKED");
+                    if (receipt.Pending) throw new InvalidDataException();
+                    if (receipt.Accepted)
+                    {
+                        FakeServer.Apply(_island, receipt);
+                        _island.AppliedDemoRequests.Add(q.Id);
+                        _island.NotifyChanged();
+                    }
+                    // Even a rejected valid attempt consumes its sequence. A delayed
+                    // retry cannot turn a rejection into a purchase after a new deposit.
+                    _sequence = q.Sequence;
+                    // The live island may still own the job or dragon in the
+                    // original receipt. Later timer ticks must not rewrite it.
+                    _last = IslandSnapshotCodec.DecodeReceipt(IslandSnapshotCodec.EncodeReceipt(receipt));
+                    _fingerprint = fingerprint;
+                    write = true;
+                }
+            }
+            if (write) Persist();
+            return new IslandReply
+            {
+                State = _island, Receipt = receipt, Now = _now, Sequence = _sequence,
+                SavedAt = _saved, LastVisitAt = _previousVisit,
+                FinishedWhileAway = _finished, GrownWhileAway = _grown,
+            };
+        }
+
+        bool Allowed(IslandRequest q)
+        {
+            if (q.Endpoint == AccountPresenter.LinkEndpoint || q.Endpoint == SettingsPresenter.ReportEndpoint ||
+                q.Endpoint == "session.takeover" || q.Endpoint == StoryCatalog.ClaimEndpoint) return false;
+            if (!_island.Account.TutorialDone)
+                return TutorialPresenter.CurrentDef(_island)?.Endpoint == q.Endpoint &&
+                    (q.Endpoint != TutorialPresenter.CollectEndpoint || q.Target == TutorialPresenter.FarmId);
+            return TutorialPresenter.Def(q.Endpoint) == null || q.Endpoint == TutorialPresenter.CollectEndpoint;
+        }
+
+        static FakeReceipt Reject(IslandRequest q, string error) =>
+            new FakeReceipt { RequestId = q.Id, ErrorCode = error };
+
+        void Persist()
+        {
+            using var buffer = new MemoryStream();
+            using var w = IslandPipe.Writer(buffer);
+            w.Write(Format);
+            w.Write(_now);
+            w.Write(_sequence);
+            IslandPipe.PutBytes(w, _fingerprint);
+            IslandPipe.PutBytes(w, _last == null ? null : IslandSnapshotCodec.EncodeReceipt(_last));
+            IslandPipe.PutBytes(w, IslandSnapshotCodec.Encode(_island));
+            w.Flush();
+            _store.Commit(buffer.ToArray());
+            _saved = _now;
+        }
+
+        void Restore(byte[] record)
+        {
+            using var data = new MemoryStream(record, false);
+            using var r = IslandPipe.Reader(data);
+            if (r.ReadInt32() != Format) throw new InvalidDataException();
+            _saved = r.ReadInt64();
+            _sequence = r.ReadInt64();
+            _fingerprint = IslandPipe.Bytes(r, 32);
+            byte[] receipt = IslandPipe.Bytes(r);
+            _last = receipt == null ? null : IslandSnapshotCodec.DecodeReceipt(receipt);
+            _island = IslandSnapshotCodec.Decode(IslandPipe.Bytes(r) ?? throw new InvalidDataException());
+            if (_saved <= 0 || _sequence < 0 || _sequence == long.MaxValue ||
+                (_sequence == 0 ? _last != null || _fingerprint != null :
+                    _last == null || _fingerprint?.Length != 32 || _last.Pending) ||
+                _island?.Account == null || string.IsNullOrEmpty(_island.Account.Uid) ||
+                _island.Account.CreatedAt > _saved || data.Position != data.Length)
+                throw new InvalidDataException();
+        }
+
+        public void Dispose() => _store.Dispose();
+    }
+}

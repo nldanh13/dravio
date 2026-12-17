@@ -3,12 +3,11 @@ using System.IO;
 using System.Reflection;
 using System.Threading.Tasks;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace Dravio.Editor
 {
-    /// <summary>Explicit local diagnostic UI, not the fake island or a player build.
+    /// <summary>Explicit 015 diagnostic UI for Editor integration tests.
     /// All HTTP is performed by the local-only managed library inside Editor.</summary>
     public sealed class LocalTutorialBridgeWindow : EditorWindow
     {
@@ -23,66 +22,6 @@ namespace Dravio.Editor
 
         [MenuItem("Dravio/Local Tutorial Bridge")]
         static void Open() => GetWindow<LocalTutorialBridgeWindow>("Local Tutorial");
-
-        [MenuItem("Dravio/Explicit Fake Demo")]
-        static void Demo()
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
-            if (!EditorUtility.DisplayDialog("Fake demo", "Dữ liệu giả, không kết nối backend. Chỉ dùng xem giao diện.", "Chọn demo", "Hủy")) return;
-            Environment.SetEnvironmentVariable(Connection, null);
-            Environment.SetEnvironmentVariable(Mode, "demo");
-        }
-
-        const string Breeding = "Dravio.PlayBreedingDemo";
-        const string Growth = "Dravio.PlayGrowthDemo";
-
-        [MenuItem("Dravio/Chơi thử lai rồng (Demo)")]
-        static void PlayFamilies() => PlayFamilyDemo(false);
-
-        [MenuItem("Dravio/Chơi thử nuôi rồng (Demo)")]
-        static void PlayGrowth() => PlayFamilyDemo(true);
-
-        static void PlayFamilyDemo(bool growth)
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode || SessionState.GetBool(Breeding, false)) return;
-            if (!EditorUtility.DisplayDialog(growth ? "Chơi thử nuôi rồng" : "Chơi thử lai rồng",
-                growth ? "Nuôi rồng mới nở, học kỹ năng và vào trận cùng bố mẹ. Tiến trình thử kết thúc khi dừng Play."
-                    : "Mở đảo mẫu với ba rồng trưởng thành. Bạn có thể tua thời gian lai và ấp. Tiến trình thử kết thúc khi dừng Play.",
-                "Chơi thử", "Hủy")) return;
-            var boot = BootSceneSetup.EnsureBootScene();
-            if (boot == null) return;
-            // Unity can reload assemblies on both boundaries. Restore the
-            // previous scene and connection selection on returning to Edit Mode.
-            var scene = EditorSceneManager.playModeStartScene;
-            SessionState.SetString(Breeding + ".scene", scene == null ? "" : AssetDatabase.GetAssetPath(scene));
-            SessionState.SetString(Breeding + ".mode", Environment.GetEnvironmentVariable(Mode) ?? "");
-            SessionState.SetString(Breeding + ".path", Environment.GetEnvironmentVariable(Connection) ?? "");
-            SessionState.SetBool(Breeding, true);
-            SessionState.SetBool(Growth, growth);
-            EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(boot);
-            Environment.SetEnvironmentVariable(Connection, null);
-            Environment.SetEnvironmentVariable(Mode, "demo");
-            EditorApplication.isPlaying = true;
-        }
-
-        [InitializeOnLoadMethod]
-        static void ObserveDemoExit()
-        {
-            EditorApplication.playModeStateChanged -= RestoreAfterDemo;
-            EditorApplication.playModeStateChanged += RestoreAfterDemo;
-        }
-
-        static void RestoreAfterDemo(PlayModeStateChange state)
-        {
-            if (state != PlayModeStateChange.EnteredEditMode || !SessionState.GetBool(Breeding, false)) return;
-            var path = SessionState.GetString(Breeding + ".scene", "");
-            EditorSceneManager.playModeStartScene = path.Length == 0 ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(path);
-            Environment.SetEnvironmentVariable(Mode, SessionState.GetString(Breeding + ".mode", ""));
-            Environment.SetEnvironmentVariable(Connection, SessionState.GetString(Breeding + ".path", ""));
-            SessionState.EraseBool(Breeding);
-            SessionState.EraseBool(Growth);
-            foreach (string suffix in new[] { ".mode", ".path", ".scene" }) SessionState.EraseString(Breeding + suffix);
-        }
 
         void OnEnable()
         {
@@ -126,7 +65,7 @@ namespace Dravio.Editor
         void Prepare()
         {
             // Establish local intent before even trying to load the adapter;
-            // an invalid descriptor never falls through into the fake game.
+            // an invalid descriptor cannot switch to the single-player island.
             Environment.SetEnvironmentVariable(Mode, "local");
             Environment.SetEnvironmentVariable(Connection, _path);
             try

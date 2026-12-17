@@ -170,7 +170,7 @@ namespace Dravio.UI.Screens
                 if (_vm.Detail != null) BuildDetail(_vm.Detail);
             }
             if (_vm.Detail != null && Ctx.State.SeenItems.Add(_vm.Detail.ItemId))
-                Ctx.State.NotifyChanged();
+                Ctx.State.NotifyPresentationChanged();
         }
 
         void RefreshTabs()
