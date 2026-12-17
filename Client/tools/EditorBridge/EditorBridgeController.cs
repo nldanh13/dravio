@@ -53,7 +53,7 @@ namespace Dravio.LocalEditorBridge
             descriptor = EditorConnection.Load(descriptorPath, repositoryRoot);
             codec = new SliceCodec(File.ReadAllBytes(Path.Combine(repositoryRoot, "GameData",
                 "contracts", "vertical-slice-v1", "schema.json")), allowLocalP1: true, allowLocalBattle: descriptor.PveEngine,
-                allowCollectAll: descriptor.SupportsCollectAll);
+                allowCollectAll: descriptor.SupportsCollectAll, allowHatch: descriptor.SupportsHatch);
             auth = new LocalPasswordAuth(descriptor.Auth, descriptor.Key);
             http = new LocalSliceHttp(descriptor.Api, codec);
         }
@@ -89,6 +89,7 @@ namespace Dravio.LocalEditorBridge
             {
                 HasSnapshot = v != null, Snapshot = v == null ? null : EditorSnapshotMapper.Map(v),
                 CanStart = HasReadyCheckpoint, SupportsCollectAll = descriptor.SupportsCollectAll,
+                SupportsHatch = descriptor.SupportsHatch, HatchPreview = HasReadyCheckpoint ? hatchPreview : null,
                 Pending = session?.HasPending == true, StorageBlocked = session?.StorageBlocked == true,
                 TakeoverRequired = challenge != null,
                 CanRecoverTakeover = confirmation != null || takeoverReceipt != null,
@@ -134,13 +135,20 @@ namespace Dravio.LocalEditorBridge
                 return SubmitP1(command);
             });
 
-        async Task SubmitP1(LocalP1Command selection)
+        async Task SubmitP1(LocalP1Command selection, LocalHatchPreview? preview = null)
         {
             if (session?.CanStart != true || session.View == null || driver == null)
                 throw new InvalidOperationException("No coherent writable checkpoint");
             if (selection.Action == LocalP1Action.CollectAll && !descriptor.SupportsCollectAll)
                 throw new InvalidOperationException("This fixture does not support bulk harvest");
-            var plan = EditorP1Plan.Build(session.View, selection);
+            if (selection.IsHatch && (!descriptor.SupportsHatch || !HasReadyCheckpoint))
+                throw new InvalidOperationException("Hatching unavailable");
+            var plan = EditorP1Plan.Build(session.View, selection, preview);
+            if (selection.Action == LocalP1Action.HatchPreview)
+            {
+                await ReadHatchPreview(session.View, selection.TargetId, plan.Payload);
+                return;
+            }
             long observed = failureVersion;
             var result = await driver.Submit(plan.Endpoint, plan.Payload, Ct);
             ObserveOutcome(result.Status, observed);
@@ -156,6 +164,8 @@ namespace Dravio.LocalEditorBridge
         {
             if (disposed || Interlocked.CompareExchange(ref busy, 1, 0) != 0)
                 return "Unavailable or operation in progress.";
+            // A preview can only confirm the immediately following operation.
+            hatchPreview = null;
             long observed = failureVersion;
             try { await operation(); }
             catch (Exception e)

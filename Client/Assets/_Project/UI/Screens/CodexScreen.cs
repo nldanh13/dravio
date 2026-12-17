@@ -32,6 +32,9 @@ namespace Dravio.UI.Screens
 
         protected override void Build()
         {
+            string species = Link.Arg("species");
+            if (species != null && CodexPresenter.State(Ctx.State, species, out _) != CodexState.Unknown)
+                _selected = species;
             _chrome = ScreenChrome.Build((RectTransform)transform, "codex", Ctx.Root);
             _chrome.Title.text = Loc.Get("ui.codex.title");
             _famBtn = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, "", "codex.filter.family");

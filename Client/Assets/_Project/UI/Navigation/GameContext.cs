@@ -20,6 +20,37 @@ namespace Dravio.UI.Navigation
         public string Uid;
 
         public long Now => Clock.NowSeconds;
+#if UNITY_EDITOR
+        // Set only by the dedicated breeding playtest. The clock jump
+        // cannot resolve a pending confirmation or claim an incubated egg.
+        public bool BreedingDemo;
+        bool CanAdvanceDemo =>
+            BreedingDemo && GameState == null && State != null && State.Online && !State.Syncing &&
+            State.Pending.Count == 0 && Clock is ServerSyncedClock && Bus != null;
+
+        public bool CanSkipDemoJob(string id) => CanAdvanceDemo &&
+            !string.IsNullOrEmpty(id) && State.Jobs.Exists(j => j.Id == id && j.EndAt > Now &&
+                (j.Kind == JobKind.Breed || j.Kind == JobKind.Incubate));
+
+        public void SkipDemoJob(string id)
+        {
+            if (CanSkipDemoJob(id)) Bus.AdvanceDemoJob(this, id);
+        }
+
+        // Only after every job has been settled. The clock moves to a recorded
+        // cooldown, never to a timestamp entered by the player.
+        public long DemoRestDeadline
+        {
+            get
+            {
+                if (!CanAdvanceDemo || State.Jobs.Count != 0) return 0;
+                long end = 0;
+                foreach (var d in State.Dragons)
+                    if (d.BreedReadyAt > end) end = d.BreedReadyAt;
+                return end > Now ? end : 0;
+            }
+        }
+#endif
         /// <summary>Đầu phiên (giây unix), đặt ở lần HUD đầu tiên; thẻ nhắc liên kết không hiện trong 60 giây đầu.</summary>
         public long SessionStart = -1;
         /// <summary>Kết quả trận gần nhất (biên nhận battle.resolve) cho battle_replay và "⟲ Xem lại".</summary>

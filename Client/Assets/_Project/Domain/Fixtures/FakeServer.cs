@@ -10,6 +10,7 @@ namespace Dravio.Domain.Fixtures
     public sealed class FakeReceipt
     {
         public string RequestId;
+        internal (string endpoint, string target, string payload)? NestCommand;
         public bool Accepted;
         public string ErrorCode;
         public readonly Dictionary<string, long> BalanceDelta = new Dictionary<string, long>(StringComparer.Ordinal);
@@ -141,7 +142,14 @@ namespace Dravio.Domain.Fixtures
         /// <param name="payload">Tham số thêm dạng <c>k=v&amp;k2=v2</c> (ví dụ def_id, x, y, rotation của lệnh xây).</param>
         public FakeReceipt Resolve(string requestId, string endpoint, string targetId, string payload = null)
         {
-            if (_byRequest.TryGetValue(requestId, out var done)) return done;
+            bool nest = endpoint == BreedPresenter.ConfirmEndpoint || endpoint == HatchPresenter.StartEndpoint
+                || endpoint == HatchPresenter.ClaimEndpoint;
+            if (_byRequest.TryGetValue(requestId, out var done))
+            {
+                if ((nest || done.NestCommand.HasValue) && done.NestCommand != (endpoint, targetId, payload))
+                    return new FakeReceipt { RequestId = requestId, ErrorCode = "REQUEST_CONFLICT" };
+                return done;
+            }
             if (endpoint == PvePresenter.ResolveEndpoint)
             {
                 // Một trận active mỗi UID: trận khác chưa có kết quả thì từ chối tạm thời, không ghi biên nhận cuối.
@@ -384,6 +392,7 @@ namespace Dravio.Domain.Fixtures
                     r.ErrorCode = "FEATURE_LOCKED";
                     break;
             }
+            if (nest) r.NestCommand = (endpoint, targetId, payload);
             _byRequest[requestId] = r;
             return r;
         }
@@ -490,12 +499,13 @@ namespace Dravio.Domain.Fixtures
                     _s.Jobs.RemoveAt(i);
                     _s.Eggs.Add(new EggState
                     {
-                        Id = "EGG_" + j.Id, SpeciesId = null, HiddenSpeciesId = j.HiddenSpeciesId, Rarity = j.Rarity, Source = "breed", ReceivedAt = j.EndAt,
+                        Id = j.EggId ?? "EGG_" + j.Id, Rarity = j.Rarity, Source = "breed", ReceivedAt = j.EndAt,
+                        ParentIds = (string[])j.ParentIds?.Clone(), Inheritance = j.Inheritance,
                     });
                     foreach (var pid in j.ParentIds ?? new string[0])
                     {
-                        var pd = _s.Dragon(pid);
-                        if (pd?.Task != null && pd.Task.Kind == "breed") pd.Task = null;
+                        var pd = _s.AnyDragon(pid);
+                        if (pd?.Task?.Kind == "breed" && pd.Task.EndAt == j.EndAt) pd.Task = null;
                     }
                     var qp = _s.Quests;
                     qp.Roll(now);
@@ -864,7 +874,7 @@ namespace Dravio.Domain.Fixtures
             if (e == null) return "NOT_OWNED";
             if (_s.FreeNests == 0) return "HATCH_SLOT_FULL";
             if (HatchPresenter.OwnedFull(_s, _rules)) return "DRAGON_CAP_FULL";
-            if (Arg(payload, "preview_id") == null) return "PREVIEW_EXPIRED";
+            if (Arg(payload, "preview_id") != "pv_" + e.Id || Arg(payload, "slot_id") != "1") return "PREVIEW_EXPIRED";
             long now = _now();
             r.SettledAt = now;
             r.EggConsumed = e.Id;
@@ -873,14 +883,15 @@ namespace Dravio.Domain.Fixtures
             {
                 Id = "JOB_H" + (++_jobSeq), Kind = JobKind.Incubate, BuildingName = new Text2("Ổ ấp", "Nest"),
                 StartAt = now, EndAt = now + HatchPresenter.HatchSeconds(e, _rules),
-                EggId = e.Id, SpeciesId = e.SpeciesId, Rarity = e.Rarity, HiddenSpeciesId = e.HiddenSpeciesId,
+                EggId = e.Id, SpeciesId = e.SpeciesId, Rarity = e.Rarity,
+                ParentIds = (string[])e.ParentIds?.Clone(), Inheritance = e.Inheritance,
             };
             return null;
         }
 
         /// <summary>
         /// egg.hatch_claim (job_id): việc xong, chưa nhận. Rồng vào đàn hoạt động nếu còn suất, không thì khu bảo tồn
-        /// (suất sở hữu đã giữ khi bắt đầu nên không chặn). Trứng lai chưa rõ loài: máy chủ quyết loài; bản giả lấy loài đầu.
+        /// (suất sở hữu đã giữ khi bắt đầu nên không chặn). Trứng lai nở theo kết quả đã khóa từ lúc lai.
         /// </summary>
         string ClaimHatch(FakeReceipt r, string jobId)
         {
@@ -888,7 +899,10 @@ namespace Dravio.Domain.Fixtures
             if (j == null) return "NOT_OWNED";
             long now = _now();
             if (j.EndAt > now) return "NOT_READY";
-            var sp = _rules.Species.Get(j.SpeciesId ?? j.HiddenSpeciesId) ?? _rules.Species.All[0];
+            // Chỉ trứng mẫu cũ thiếu cả loài và kết quả lai mới dùng loài mặc định.
+            string speciesId = j.Inheritance?.SpeciesId ?? j.SpeciesId;
+            var sp = speciesId == null ? _rules.Species.All[0] : _rules.Species.Get(speciesId);
+            if (sp == null) return "TARGET_INVALID";
             r.SettledAt = now;
             r.ClaimedJobId = j.Id;
             r.HatchPreserved = _s.ActiveCap > 0 && _s.Dragons.Count >= _s.ActiveCap;
@@ -897,8 +911,9 @@ namespace Dravio.Domain.Fixtures
             {
                 Id = "DRG_N" + r.RequestId, SpeciesId = sp.Id, SpeciesName = sp.Name, Rarity = j.Rarity ?? sp.BaseRarity,
                 Level = 1, Exp = 0, NextXp = 100, Age = AgeStage.Baby, ElementPrimary = sp.Element,
-                Satiety = 100, Energy = 100, Health = 100, BornAt = now,
+                Satiety = 100, Energy = 100, Health = 100, BornAt = now, ParentIds = (string[])j.ParentIds?.Clone(),
             };
+            j.Inheritance?.Reveal(r.NewDragon);
             Progress(r, "hatch_eggs", 1);
             return null;
         }
@@ -914,23 +929,20 @@ namespace Dravio.Domain.Fixtures
             var b = _s.Dragon(Arg(payload, "parent_b_id"));
             string err = BreedPresenter.PairError(_s, a, b, now, _rules);
             if (err != null) return err;
-            if (Arg(payload, "preview_id") == null) return "PREVIEW_EXPIRED";
+            if (Arg(payload, "preview_id") != BreedPresenter.PreviewId(_s, a, b)) return "PREVIEW_EXPIRED";
             var (food, gold) = BreedPresenter.Cost(a, b, _s.Account.HqLevel);
             if (_s.Balance("food") < food || _s.Balance("gold") < gold) return "INSUFFICIENT";
-            var rnd = new Random(r.RequestId.GetHashCode());
-            string child = Pick(rnd, _rules.Breed.Outcomes(a.SpeciesId, b.SpeciesId));
-            var rar = BreedPresenter.ChildRarity(a, b);
-            double roll = rnd.NextDouble(), acc = 0;
-            int ri = 0;
-            for (; ri < rar.Length - 1; ri++) { acc += rar[ri]; if (roll < acc) break; }
+            var inheritance = new DemoInheritance(r.RequestId, a, b, _rules.Breed);
+            string jobId = "JOB_B" + r.RequestId;
             int sec = BreedPresenter.Seconds(a, b, _rules);
             r.SettledAt = now;
             r.BalanceDelta["food"] = -food;
             r.BalanceDelta["gold"] = -gold;
             r.StartedJob = new JobState
             {
-                Id = "JOB_B" + (++_jobSeq), Kind = JobKind.Breed, BuildingName = new Text2("Tổ rồng", "Dragon Nest"),
-                StartAt = now, EndAt = now + sec, HiddenSpeciesId = child, Rarity = SpeciesCatalog.Rarities[ri], ParentIds = new[] { a.Id, b.Id },
+                Id = jobId, EggId = "EGG_" + jobId, Kind = JobKind.Breed, BuildingName = new Text2("Tổ rồng", "Dragon Nest"),
+                StartAt = now, EndAt = now + sec, Rarity = inheritance.Rarity, ParentIds = new[] { a.Id, b.Id },
+                Inheritance = inheritance,
             };
             r.BreedParents = new[] { a.Id, b.Id };
             r.BreedReadyAt[a.Id] = now + sec + BreedPresenter.Rest(a, _rules);
@@ -1089,13 +1101,6 @@ namespace Dravio.Domain.Fixtures
             return null;
         }
 
-        static string Pick(Random rnd, (string species, int bp)[] weights)
-        {
-            int roll = rnd.Next(10000), acc = 0;
-            foreach (var (id, bp) in weights) { acc += bp; if (roll < acc) return id; }
-            return weights[weights.Length - 1].species;
-        }
-
         void ClaimMail(FakeReceipt r, MailState m)
         {
             r.MailClaimed.Add(m.Id);
@@ -1180,6 +1185,7 @@ namespace Dravio.Domain.Fixtures
         public static void Apply(IslandState s, FakeReceipt r)
         {
             if (!r.Accepted || r.Pending) return;
+            if (r.NestCommand.HasValue && !s.AppliedNestRequests.Add(r.RequestId)) return;
             if (r.SessionEpoch > 0) s.SessionEpoch = r.SessionEpoch;
             foreach (var kv in r.BalanceDelta) s.Balances[kv.Key] = s.Balance(kv.Key) + kv.Value;
             foreach (var kv in r.SatietyAfter)

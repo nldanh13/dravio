@@ -1,5 +1,22 @@
 # Dravio Client (Unity) — tích hợp local P1
 
+## Chơi thử gia đình rồng
+
+Mở thư mục `Client` trong Unity Editor. Chọn **Dravio → Chơi thử lai rồng (Demo)** và xác nhận. Game mở với một cặp trưởng thành. Bạn có thể đổi cặp hoặc bấm **Gợi ý cặp**.
+
+1. Xem bố mẹ, dự báo, thời gian nghỉ và chi phí. Chọn **Bắt đầu lai**, kiểm tra lần cuối rồi xác nhận.
+2. Chờ hoặc bấm **Tua đến khi xong (Demo)**. Chọn **Đến nhà ấp** trên trứng vừa tạo. Chọn ấp, rồi tua lần nữa nếu muốn.
+3. Tự nhận rồng con để xem ngoại hình và gen. Từ hồ sơ, xem bố mẹ và phả hệ. Nếu đàn hoạt động đã đầy, rồng con được chuyển vào khu bảo tồn.
+4. Muốn thử cặp khác ngay, bấm **Lai tiếp** khi rồng nở. Sau khi hoàn tất mọi công việc, chọn **Tua đến khi bố mẹ nghỉ xong (Demo)** rồi **Gợi ý cặp**. Bạn vẫn phải xác nhận chi phí cho lần lai mới.
+
+Đây là phiên thử riêng. Dừng Play sẽ kết thúc phiên và khôi phục lựa chọn kết nối trước đó. Bản thử dùng 90 cặp cùng họ của `BREED_STANDARD_V1` và bảng di truyền do `node Client/tools/generate-demo-inheritance.mjs` kiểm tra. Hai màu, mắt, sừng và đuôi có biến thể trên mô hình bố mẹ và màn nở. Mười gen ngoại hình đã biểu hiện có trong hồ sơ. Lai khác họ, đột biến và tăng trưởng tự động nằm ngoài phạm vi lần này.
+
+**Đảo local có máy chủ** dùng **Rồng → Ghép thử rồng → Tìm trứng** sau hướng dẫn. Từ đây có thể chọn trứng trong kho, xem nhiệm vụ đã có trên đảo hoặc mở đội hình PvE ở một trong bốn màn đầu. Chọn một rồng để lọc trứng cùng họ. Tỉ lệ theo loài chỉ dùng để so sánh. Máy chủ quyết định phần thưởng, lần thắng đầu và điều kiện ấp.
+
+**Giới hạn S37.** `UI_breed_preview` và `UI_breed_confirm` trong danh mục thao tác chưa có hợp đồng được duyệt cho vertical slice v1. `GameData/design/p1-wire-v4.schema.json` vẫn là bản thiết kế. Snapshot 015 thiếu huyết thống và thời gian nghỉ sau lai, nên đảo local chưa gửi hai lệnh này, giữ ô, trừ tiền hoặc tạo trứng lai. Tua thời gian chỉ có trong phiên Demo nói trên.
+
+## Kết nối và điều khiển trên đảo
+
 Client có hai chế độ Editor rõ ràng: **local authoritative** nhận trạng thái qua Editor Bridge từ Auth/HTTP/PostgreSQL disposable, và **Explicit Fake Demo** để xem các màn chưa được tích hợp. Mất cấu hình hoặc lỗi bridge sẽ khóa local mode. Android có đường transport riêng, hiện chưa được cấu hình để kết nối dịch vụ thật.
 
 Bố cục theo [06-UX-UI](../Docs/GDD-2.0/06-UX-UI/README.md), bàn giao [H01–H08](../Docs/GDD-2.0/06-UX-UI/handoff/README.md) và [CLIENT_ARCHITECTURE](../Docs/GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md). Xem [hướng dẫn integration](Integration/README.md) và [bằng chứng backend](../Backend/vs1/EVIDENCE.md) để biết phạm vi từng lần chạy; dấu check .NET không thay nghiệm thu Unity/Android.
@@ -54,6 +71,17 @@ Trong [môi trường local](tools/EditorBridge/README.md#run-on-the-disposable-
 2. Chạm **PvE** trên đảo, chọn màn và rồng. Chạm vị trí trống để đổi hàng, chọn mục tiêu ưu tiên của từng rồng rồi bấm **Chiến đấu**. Có bốn màn tới Tổ Vua Bọ. Màn 3 và 4 cần Nhà chính cấp 2. Máy chủ kiểm tra chiến thắng ở màn trước.
 3. Trận tự diễn ra theo đội hình đã chọn. Khi có kết quả, sân 3D phát lại diễn biến từ máy chủ. Bạn có thể tạm dừng, đổi tốc độ 1×, 2×, 4×, tắt âm hoặc bỏ qua. Nếu bật giảm chuyển động, bạn vào thẳng kết quả và có thể chọn **Xem lại trận**.
 4. Xem thưởng, chuẩn bị đội cho màn kế tiếp hoặc về đảo chăm rồng. Xem lại không gửi lệnh chiến đấu mới. Nếu trận đang chờ, **Thử lại** kiểm tra chính trận đó.
+
+### Từ trứng thưởng đến đội rồng
+
+Đóng Unity và chạy lại `node Client/tools/prepare-editor-bridge.mjs` sau khi cập nhật. Dùng tệp kết nối mới của máy chủ local 015. Máy chủ 014 chưa hỗ trợ nhà ấp sau hướng dẫn.
+
+1. Thắng màn PvE đầu tiên để lấy trứng Rồng Rêu. Chọn **Ấp trứng** ngay trong kết quả trận. Bạn cũng có thể mở nhà ấp từ **Việc cần làm**, danh sách rồng hoặc **Tổ rồng** để chọn trứng khác, kể cả trứng thưởng nhiệm vụ.
+2. Xem loài, thời gian và sức chứa rồi bấm **Ấp**. Đảo có một ô ấp. Trứng Rồng Rêu cần 30 phút. Bạn có thể về đảo và tiếp tục chơi trong khi máy chủ local vẫn chạy. Nếu phiên hết hạn, chọn **Đăng nhập phiên mới**, xác nhận tiếp quản rồi mở lại tổ trên cùng máy chủ.
+3. Khi đồng hồ chạy hết, chờ đồng bộ rồi chọn **Nhận rồng**. Bạn có thể bỏ qua cảnh nở. Nếu đàn trên đảo còn chỗ, chọn **Chăm sóc rồng** để cho ăn. Nếu đàn đã đầy, rồng vào khu bảo tồn và không tham gia đội hình.
+4. Rồng Rêu bắt đầu lớn từ lúc nhận. Khi được nuôi đủ no, sau 81 phút rồng chuyển sang tuổi Thiếu niên. Đồng bộ đảo, vào **PvE**, chọn cả hai rồng, sắp vị trí và chiến đấu. Chỉ những rồng tham gia trận mới được chia kinh nghiệm chiến đấu theo phần thưởng của màn.
+
+Máy chủ dùng thử giới hạn thời gian tham gia trong 2 giờ. Tổng thời gian ấp và lớn của Rồng Rêu là 111 phút nếu nhận ngay. Mốc 2 giờ tính cả lúc bạn làm hướng dẫn và chuẩn bị trận. Dữ liệu chỉ tồn tại trong môi trường local đó.
 
 ## Mở và chạy
 

@@ -45,7 +45,7 @@ public sealed class TutorialClientSession
     {
         this.codec=codec??throw new ArgumentNullException(nameof(codec));
         gate=new SessionBarrier(store,allowBattle:codec.LocalBattleEnabled,allowLocalP1:codec.LocalP1Enabled,
-            allowCollectAll:codec.CollectAllEnabled);
+            allowCollectAll:codec.CollectAllEnabled,allowHatch:codec.HatchEnabled);
         // An optional prior validated in-memory checkpoint is a continuity
         // baseline only. Never expose it until a new binding is accepted.
         Checkpoint=retained;
@@ -100,9 +100,30 @@ public sealed class TutorialClientSession
     public bool TryStart(string endpoint,byte[] payload)
     {
         if(!CanStart||!codec.MutationEnabled(endpoint))return false;
-        if(endpoint=="building.collect_all"&&View?.TutorialDone!=true)return false;
+        if((endpoint=="building.collect_all"||SessionBarrier.IsHatchMutation(endpoint))&&View?.TutorialDone!=true)return false;
         var copy=(byte[])payload.Clone();
         codec.ValidatePayload(endpoint,copy);
+        if(SessionBarrier.IsHatchMutation(endpoint))
+        {
+            // Admission applies only to a new selection. A recovery can
+            // already see the resulting job or dragon in a later read.
+            var view=View!;
+            if(view.ConfigVersion!=1)return false;
+            var selected=SliceCodec.Raw(copy);
+            if(endpoint=="egg.hatch_start")
+            {
+                string egg=selected.GetProperty("egg_id").GetString()!;
+                if(egg==view.TutorialState.StarterEggId||!view.Eggs.Any(e=>e.Id==egg))return false;
+            }
+            else
+            {
+                string id=selected.GetProperty("job_id").GetString()!;
+                var job=view.Jobs.FirstOrDefault(j=>j.Id==id&&j.Kind=="hatch");
+                if(job?.EndAt==null||id==view.TutorialState.StarterHatchJobId||
+                    job.TargetId==view.TutorialState.StarterEggId||job.State is not ("started" or "ready")||
+                    job.EndAt.Value.ToUnixTimeMilliseconds()>view.ServerTimeMilliseconds)return false;
+            }
+        }
         return gate.TryStart(endpoint,copy);
     }
     public bool TryDispatch(out DispatchTicket ticket)

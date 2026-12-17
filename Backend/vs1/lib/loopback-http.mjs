@@ -1,7 +1,7 @@
 // Local-only transport. Identity, command planning and transaction execution
 // are injected by the trusted fixture adapter, never by a request.
 import { createServer } from 'node:http';
-import { p1Mutations,p1Queries } from './p1-fixture.mjs';
+import { hatchRoutes,p1Mutations,p1Queries } from './p1-fixture.mjs';
 export const isLocalSyncRoute=endpoint=>sync.has(endpoint);
 const sync=new Set(['region.profile_confirm','intro.complete_or_skip','leader.create','tutorial.find_egg',
  'tutorial.place_egg','tutorial.hatch_complete','tutorial.dragon_seen','tutorial.build_farm',
@@ -12,7 +12,7 @@ const fail=(status,code)=>Object.assign(new Error(code),{httpStatus:status,publi
 // Optional disposable PvE routes (VS2 ENGINE_V1): battle.resolve plus the
 // fixture-only battle.replay read. A command may carry after(result,identity),
 // called once its transaction has committed; it must not throw.
-export async function startLoopbackHttp({verify,plan,transact,battleFixturePlan,replayPlan}){
+export async function startLoopbackHttp({verify,plan,transact,battleFixturePlan,replayPlan,supportsHatch=false}){
  let active=0;
  const server=createServer({requestTimeout:15000,headersTimeout:10000,maxHeaderSize:65536},async(req,res)=>{
    let counted=false;
@@ -21,6 +21,7 @@ export async function startLoopbackHttp({verify,plan,transact,battleFixturePlan,
      if(req.socket.remoteAddress!=='127.0.0.1')throw fail(403,'FIXTURE_LOOPBACK_ONLY');
      if(req.method!=='POST')throw fail(405,'FIXTURE_METHOD');
      const endpoint=req.url?.slice(1);
+     if(hatchRoutes.includes(endpoint)&&supportsHatch!==true)throw fail(404,'FIXTURE_ROUTE_DISABLED');
      if(!sync.has(endpoint)&&!sessions.has(endpoint)&&!p1Queries.includes(endpoint)&&!(endpoint==='battle.resolve'&&battleFixturePlan)&&!(endpoint==='battle.replay'&&replayPlan))throw fail(404,'FIXTURE_ROUTE_DISABLED');
      if(req.headers['content-type']!=='application/json')throw fail(415,'FIXTURE_CONTENT_TYPE');
      if(active>=8)throw fail(503,'FIXTURE_BUSY');

@@ -27,6 +27,12 @@ namespace Dravio.App
         int _speed = 1, _lastSecond;
         bool _paused, _invalid, _unavailable;
         SliceSnapshot.EggRow[] _newEggs = Array.Empty<SliceSnapshot.EggRow>();
+        string _offeredEgg;
+
+        // A skipped replay may finish loading while the report is already open.
+        // Offer only an egg that is still in storage on this verified read.
+        string RewardEggId() => _ctx.GameState.CanHatch && OpenHatchery != null && !_ctx.Bus.LocalBusy
+            ? _newEggs.FirstOrDefault(egg => _read.Eggs.Any(e => e.Id == egg.Id))?.Id : null;
 
         static string Clock(long tick) => (tick / 600) + ":" + (tick / 10 % 60).ToString("00");
 
@@ -195,6 +201,12 @@ namespace Dravio.App
             }
 
             bool canContinue = win && next != null && _read.HqLevel >= next.UnlockHq;
+            _offeredEgg = RewardEggId();
+            if (win && _offeredEgg != null)
+            {
+                string eggId = _offeredEgg;
+                Button(actions, Loc.Get("ui.hatch.title"), "hatch", () => OpenHatchery(eggId));
+            }
             if (canContinue)
                 Button(actions, Loc.Get("ui.result.next") + "  " + next.Number, "next",
                     () => Prepare(next.Id), ButtonKind.Primary);

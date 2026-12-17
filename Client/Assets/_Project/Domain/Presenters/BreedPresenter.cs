@@ -33,24 +33,24 @@ namespace Dravio.Domain.Presenters
         /// </summary>
         public static bool Kin(IslandState s, DragonState a, DragonState b)
         {
-            if (Has(a.ParentIds, b.Id) || Has(b.ParentIds, a.Id)) return true;
             var ancA = Ancestors(s, a);
-            foreach (var x in Ancestors(s, b)) if (ancA.Contains(x)) return true;
-            return false;
+            var ancB = Ancestors(s, b);
+            return ancA.Contains(b.Id) || ancB.Contains(a.Id) || ancA.Overlaps(ancB);
         }
-
-        static bool Has(string[] ids, string id) => ids != null && Array.IndexOf(ids, id) >= 0;
 
         static HashSet<string> Ancestors(IslandState s, DragonState d)
         {
             var set = new HashSet<string>(StringComparer.Ordinal);
+            d.Inheritance?.AddGrandparents(set);
             if (d.ParentIds == null) return set;
             foreach (var p in d.ParentIds)
             {
-                if (p == null) continue;
+                if (string.IsNullOrEmpty(p)) continue;
                 set.Add(p);
-                var pd = s.Dragon(p);
-                if (pd?.ParentIds != null) foreach (var g in pd.ParentIds) if (g != null) set.Add(g);
+                var grandparents = s.AnyDragon(p)?.ParentIds;
+                if (grandparents == null && s.Lineage.TryGetValue(p, out var node)) grandparents = node.ParentIds;
+                if (grandparents != null)
+                    foreach (var g in grandparents) if (!string.IsNullOrEmpty(g)) set.Add(g);
             }
             return set;
         }
@@ -85,15 +85,9 @@ namespace Dravio.Domain.Presenters
             return (int)Math.Min(BreedCatalog.RestMax, Math.Round(sec));
         }
 
-        /// <summary>Phân bố độ hiếm con: bảng gốc Phổ thông dời lên theo bậc trung bình bố mẹ (bản giả của preview).</summary>
-        public static float[] ChildRarity(DragonState a, DragonState b)
-        {
-            int shift = AvgRarity(a, b);
-            var src = BreedCatalog.ChildRarityBase;
-            var res = new float[src.Length];
-            for (int i = 0; i < src.Length; i++) res[Math.Min(src.Length - 1, i + shift)] += src[i];
-            return res;
-        }
+        /// <summary>D07 §3.3: lấy phần nguyên trung bình, cộng chênh lệch rồi gộp vào hai biên.</summary>
+        public static float[] ChildRarity(DragonState a, DragonState b) =>
+            Array.ConvertAll(DemoInheritance.RarityWeights(a, b), bp => bp / 10000f);
 
         public static int EggCap(IslandState s) => SpeciesCatalog.EggCap(s.NestLevel);
 
@@ -102,7 +96,8 @@ namespace Dravio.Domain.Presenters
 
         public static string PairError(IslandState s, DragonState a, DragonState b, long now, P1Rules rules)
         {
-            if (a == null || b == null || a.Id == b.Id) return "PAIR_INVALID";
+            if (a == null || b == null || a.Id == b.Id || string.IsNullOrEmpty(a.ElementPrimary)
+                || string.IsNullOrEmpty(b.ElementPrimary)) return "PAIR_INVALID";
             if (a.Age != AgeStage.Adult || b.Age != AgeStage.Adult) return "AGE_LOCKED";
             if (a.Evolving || b.Evolving || (a.Task != null && a.Task.EndAt > now) || (b.Task != null && b.Task.EndAt > now)
                 || a.BreedReadyAt > now || b.BreedReadyAt > now) return "BUSY";
@@ -116,7 +111,10 @@ namespace Dravio.Domain.Presenters
             return null;
         }
 
-        static string Pct(float v) => Math.Round(v * 100, v < 0.01f && v > 0 ? 1 : 0).ToString(System.Globalization.CultureInfo.InvariantCulture) + "%";
+        // Mã xem trước của Demo chỉ dùng dữ liệu công khai, không chứa hạt giống hoặc kết quả con.
+        internal static string PreviewId(IslandState s, DragonState a, DragonState b) =>
+            $"pv_{s.SessionEpoch}_{s.Account.HqLevel}_{a.Id}_{a.SpeciesId}_{a.Rarity}_{a.ElementPrimary}_{a.BreedReadyAt}"
+            + $"_{b.Id}_{b.SpeciesId}_{b.Rarity}_{b.ElementPrimary}_{b.BreedReadyAt}";
 
         static BreedParentVM Parent(DragonState d, string labelKey, Lang lang)
         {
@@ -186,7 +184,7 @@ namespace Dravio.Domain.Presenters
             vm.Start = DragonPresenter.WriteAction(s, lang, "breed.confirm", ConfirmEndpoint, Loc.Get("ui.breed.start", lang),
                 pendingKey: "breed", blockedReasonKey: blocked);
             if (a != null && b != null)
-                vm.Start.Payload = "parent_a_id=" + a.Id + "&parent_b_id=" + b.Id + "&preview_id=pv_" + a.Id + "_" + b.Id;
+                vm.Start.Payload = "parent_a_id=" + a.Id + "&parent_b_id=" + b.Id + "&preview_id=" + PreviewId(s, a, b);
             return vm;
         }
 
@@ -204,19 +202,22 @@ namespace Dravio.Domain.Presenters
                 vm.Outcomes.Add(new OddsRowVM
                 {
                     Id = id, NameText = known && sp != null ? sp.Name.Get(lang) : Loc.Get("ui.breed.unknown_species", lang),
-                    Value01 = v, PercentText = Pct(v), ElementId = known ? sp?.Element : null,
+                    Value01 = v, PercentText = Fmt.Percent(v * 100, lang), ElementId = known ? sp?.Element : null,
                 });
-                if (sp != null) elements[sp.Element] = (elements.TryGetValue(sp.Element, out var e) ? e : 0) + v;
             }
+            float chanceA = DemoInheritanceCatalog.PrimaryBp / 10000f;
+            if (!string.IsNullOrEmpty(a.ElementPrimary)) elements[a.ElementPrimary] = chanceA;
+            if (!string.IsNullOrEmpty(b.ElementPrimary))
+                elements[b.ElementPrimary] = (elements.TryGetValue(b.ElementPrimary, out float prior) ? prior : 0) + (1 - chanceA);
             var rar = ChildRarity(a, b);
             for (int i = 0; i < rar.Length; i++)
                 if (rar[i] > 0)
                     vm.Rarities.Add(new OddsRowVM
                     {
-                        Id = SpeciesCatalog.Rarities[i], NameText = Loc.Get("rarity." + SpeciesCatalog.Rarities[i], lang), Value01 = rar[i], PercentText = Pct(rar[i]),
+                        Id = SpeciesCatalog.Rarities[i], NameText = Loc.Get("rarity." + SpeciesCatalog.Rarities[i], lang), Value01 = rar[i], PercentText = Fmt.Percent(rar[i] * 100, lang),
                     });
             foreach (var kv in elements)
-                vm.Elements.Add(new OddsRowVM { Id = kv.Key, ElementId = kv.Key, NameText = Loc.Get("element." + kv.Key, lang), Value01 = kv.Value, PercentText = Pct(kv.Value) });
+                vm.Elements.Add(new OddsRowVM { Id = kv.Key, ElementId = kv.Key, NameText = Loc.Get("element." + kv.Key, lang), Value01 = kv.Value, PercentText = Fmt.Percent(kv.Value * 100, lang) });
 
             vm.DisclaimerText = Loc.Get("ui.breed.disclaimer", lang);
             vm.SureEggText = Loc.Get("ui.breed.sure_egg", lang);

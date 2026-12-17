@@ -56,8 +56,8 @@ namespace Dravio.Domain.State
         public int TargetLevel;
         /// <summary>Việc ấp: trứng đã đặt vào ô (đã rời kho), loài (null = trứng lai chưa rõ) và độ hiếm.</summary>
         public string EggId, SpeciesId, Rarity;
-        /// <summary>Loài do máy chủ khóa lúc bắt đầu lai (genome_server_only); client không hiện trước khi nở.</summary>
-        public string HiddenSpeciesId;
+        /// <summary>Chỉ bản giả dùng để giữ kết quả đến lúc nhận rồng.</summary>
+        internal DemoInheritance Inheritance;
         /// <summary>Việc lai: hai bố mẹ.</summary>
         public string[] ParentIds;
         public long StartAt;
@@ -76,8 +76,9 @@ namespace Dravio.Domain.State
         /// <summary>pve · quest · mail · breed · tutorial.</summary>
         public string Source;
         public long ReceivedAt;
-        /// <summary>Loài thật của trứng lai (chỉ máy chủ biết); bản giả giữ để nở đúng loài.</summary>
-        public string HiddenSpeciesId;
+        /// <summary>Hai bố mẹ nếu đây là trứng lai.</summary>
+        public string[] ParentIds;
+        internal DemoInheritance Inheritance;
     }
 
     public sealed class DragonSkill
@@ -158,6 +159,7 @@ namespace Dravio.Domain.State
         public string[] ParentIds;
         /// <summary>Hết hồi phục sau lần lai trước (giây unix); 0 = chưa lai.</summary>
         public long BreedReadyAt;
+        internal DemoInheritance Inheritance;
         /// <summary>Kỹ năng đã học (tối đa 8, tính cả bẩm sinh); Slot 1–5 khi đang trang bị, 0 khi không.</summary>
         public readonly List<DragonSkill> Skills = new List<DragonSkill>();
         /// <summary>3 bộ trang bị, mỗi bộ 3 ô (tấn công, phòng thủ, hỗ trợ) chứa gear_id hoặc null; bộ đang dùng phản chiếu món đang mặc.</summary>
@@ -252,6 +254,7 @@ namespace Dravio.Domain.State
         public int ActiveCap;
         /// <summary>Ô bụi cây có trứng ở bước "Tìm trứng" (chỉ đảo mới); null khi đã nhặt hoặc không có.</summary>
         public (int X, int Y)? TutorialBush;
+        internal readonly HashSet<string> AppliedNestRequests = new HashSet<string>(StringComparer.Ordinal);
         /// <summary>Kho trứng (S:eggs). Trứng không hết hạn.</summary>
         public readonly List<EggState> Eggs = new List<EggState>();
         public int StoredEggs => Eggs.Count;

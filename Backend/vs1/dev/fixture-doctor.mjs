@@ -4,6 +4,7 @@ import {spawn} from 'node:child_process';
 import {lstat,readFile,realpath} from 'node:fs/promises';
 import {basename,isAbsolute,join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {hatcheryInstalled} from '../lib/hatchery-inspection.mjs';
 import {metadataSql,stateSql,careStateSql,careTables,compatibleBase,inspectFixture,guardedMigration,guardedCareMigration,guardedBuildSettlement,guardedQuestProgress} from '../lib/fixture-inspection.mjs';
 
 const fail=code=>Object.assign(new Error('Local fixture diagnostic failed'),{safeCode:code});
@@ -86,12 +87,13 @@ export async function diagnose(options,io={command,inspectProject}){
   const meta=JSON.parse(await sql(metadataSql));
   const state=compatibleBase(meta)?JSON.parse(await sql(stateSql)):null;
   const care=state&&careTables.every(name=>meta.care_tables?.[name]===true)?JSON.parse(await sql(careStateSql)):null;
+  if(meta.hatchery_present)meta.hatchery_installed=await hatcheryInstalled(sql);
   return inspectFixture(meta,state,care);
  };
  const report=await read();
  report.mode=options.apply||options.applyCare||options.applyBuild||options.applyQuests?'apply':'inspect';
  if(options.applyQuests){
-  if(options.apply||options.applyCare||options.applyBuild||options.renew||report.schema!=='current_014')throw fail('MIGRATION_NOT_ADMITTED');
+  if(options.apply||options.applyCare||options.applyBuild||options.renew||!['current_014','current_015'].includes(report.schema))throw fail('MIGRATION_NOT_ADMITTED');
   if(report.quest_progress==='visible')return report;
   if(report.quest_progress!=='earned_only'||report.pending_requests!==0)throw fail('MIGRATION_NOT_ADMITTED');
   await sql(guardedQuestProgress(report.build_settlement));
@@ -100,7 +102,7 @@ export async function diagnose(options,io={command,inspectProject}){
   return {...after,mode:'apply',quest_progress_applied:true};
  }
  if(options.applyBuild){
-  if(options.apply||options.applyCare||options.renew||report.schema!=='current_014')throw fail('MIGRATION_NOT_ADMITTED');
+  if(options.apply||options.applyCare||options.renew||!['current_014','current_015'].includes(report.schema))throw fail('MIGRATION_NOT_ADMITTED');
   if(report.build_settlement==='ordered')return report;
   if(report.build_settlement!=='legacy'||report.pending_requests!==0)throw fail('MIGRATION_NOT_ADMITTED');
   await sql(guardedBuildSettlement());
@@ -109,7 +111,7 @@ export async function diagnose(options,io={command,inspectProject}){
   return {...after,mode:'apply',build_settlement_applied:true};
  }
  if(options.renew){
-  if(options.apply||options.applyCare||report.schema!=='current_014'||report.enrollment_counts?.total!==1||
+  if(options.apply||options.applyCare||!['current_014','current_015'].includes(report.schema)||report.enrollment_counts?.total!==1||
      report.enrollment!=='expired'||report.pending_requests!==0||report.founders_beyond_proven_window!==0)
    throw fail('RENEWAL_NOT_ADMITTED');
   const body=await readFile(new URL('./renew.sql',import.meta.url),'utf8');

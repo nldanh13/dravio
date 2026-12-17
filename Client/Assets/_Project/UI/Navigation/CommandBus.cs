@@ -44,10 +44,13 @@ namespace Dravio.UI.Navigation
             if (command == null) return Dravio.Core.Network.LocalP1Block.InvalidInput;
             if (command.Action == LocalP1Action.CollectAll && (!_ctx.GameState.CanCollectAll || BattlePending))
                 return Dravio.Core.Network.LocalP1Block.Unavailable;
+            if (command.IsHatch && (!_ctx.GameState.CanHatch || BattlePending))
+                return Dravio.Core.Network.LocalP1Block.Unavailable;
             var route = P1ActionRouter.Find(command.ActionId);
             if (route == null || route.Feature != "P1" || !route.HasWireContract || route.Endpoint != command.Endpoint)
                 return Dravio.Core.Network.LocalP1Block.Unavailable;
-            return command.Check(_ctx.GameState.Snapshot, !LocalBusy && _ctx.GameState.CanWrite);
+            var state = _ctx.GameState;
+            return command.Check(state.Snapshot, !LocalBusy && state.CanWrite, state.HatchPreview, state.ServerTimeMilliseconds);
         }
         public bool SendLocalP1(LocalP1Command command)
         {
@@ -280,10 +283,35 @@ namespace Dravio.UI.Navigation
             _advanceTimer += Time.unscaledDeltaTime;
             if (_advanceTimer < 1f) return;
             _advanceTimer = 0f;
+            SettleDemo(false);
+        }
+
+#if UNITY_EDITOR
+        internal void AdvanceDemoJob(GameContext source, string id)
+        {
+            if (_server == null || _local != null || _ctx != source || !source.CanSkipDemoJob(id)) return;
+            var end = source.State.Jobs.Find(j => j.Id == id).EndAt;
+            if (end <= source.Now) return;
+            ((Dravio.Core.ServerSyncedClock)source.Clock).Sync(end);
+            SettleDemo(true);
+        }
+
+        internal void AdvanceDemoRest(GameContext source, long deadline)
+        {
+            if (_server == null || _local != null || _ctx != source || deadline <= 0 ||
+                source.DemoRestDeadline != deadline) return;
+            ((Dravio.Core.ServerSyncedClock)source.Clock).Sync(deadline);
+            SettleDemo(true);
+        }
+#endif
+
+        void SettleDemo(bool refresh)
+        {
             // Giả delta máy chủ: việc nâng cấp tới giờ thì máy chủ chốt, client chỉ nhận kết quả.
             var done = _server.AdvanceTo(_ctx.Now);
-            if (done.Count == 0) return;
+            if (!refresh && done.Count == 0) return;
             _ctx.State.NotifyChanged();
+            if (_ctx.Root == null) return;
             foreach (var c in done)
             {
                 if (c.Breed) _ctx.Root.Toast(Loc.Get("ui.toast.breed_done"), ToastKind.Success);

@@ -14,8 +14,8 @@ alter table game.local_battle_replays enable row level security;
 create trigger immutable_battle_replay before update or delete on game.local_battle_replays
  for each row execute function game.deny_asset_history_edit();
 
--- A fixed record of each accepted biology event. The only supported history is
--- one active, idle founder, with one tutorial feed and journaled manual feeds.
+-- A fixed record of each starter biology event. Optional 015 hatchlings
+-- use their own immutable origin, claim, manual feeds and battle receipts.
 create table game.local_founder_events(
  uid uuid not null, dragon_id uuid not null references game.local_starter_dragons(dragon_id),
  event text not null check(event in ('birth','feed','juvenile','adult')),
@@ -75,7 +75,10 @@ create constraint trigger reconcile_result_xp after insert on game.local_battle_
 create function game.local_stage_read(p_uid uuid,p_session uuid,p_epoch bigint,p_config bigint)
 returns jsonb language plpgsql set search_path=pg_catalog as $$
 declare d game.local_starter_dragons%rowtype; p game.read_projections%rowtype;
- history jsonb; prior jsonb;
+ history jsonb; prior jsonb; hatchlings jsonb:='[]'::jsonb;
+ -- Resolve optional 015 functions by exact signature, not dynamic client input.
+ active_fn regproc:=to_regprocedure('game.hatched_active(uuid,timestamptz)')::oid;
+ has_hatchery boolean:=active_fn is not null and to_regprocedure('game.hatched_battle_state(uuid,uuid,timestamptz)') is not null;
 begin
  perform game.require_session(p_uid,p_session,p_epoch);
  perform 1 from game.local_tutorial where uid=p_uid and completed=11 and config_version=p_config;
@@ -94,7 +97,14 @@ begin
    'age',case when d.adult_at is not null then 'adult' when d.juvenile_at is not null then 'juvenile' else 'baby' end);
  perform game.refresh_early_tutorial(p_uid,p_config);
  select * into strict p from game.read_projections where uid=p_uid and retry_after_ms is null;
- return jsonb_build_object('events',history,'feeds',coalesce((
+ if has_hatchery then
+  execute format('select %s($1,$2)',active_fn) into strict hatchlings using p_uid,p.as_of;
+  if hatchlings is distinct from (p.snapshot->'active_dragons')-0 then
+   raise exception 'Inconsistent active hatchlings' using errcode='23514';
+  end if;
+ end if;
+ return jsonb_build_object('founder_id',d.dragon_id,'hatched_pve',has_hatchery,'hatchlings',hatchlings,
+  'events',history,'feeds',coalesce((
   select jsonb_agg(jsonb_build_object('at',extract(epoch from m.fed_at)*1000,'qty',m.food_qty,
    'before',m.hunger_before_units,'after',m.hunger_after_units) order by m.ordinal)
   from game.local_manual_feeds m where m.uid=p_uid and m.dragon_id=d.dragon_id),'[]'::jsonb),'prior',prior,'at_ms',extract(epoch from p.as_of)*1000,
@@ -147,6 +157,8 @@ declare
  reward_egg game.local_reward_eggs%rowtype; attachments jsonb:='[]'::jsonb; ledgers jsonb:='[]'::jsonb;
  ledger_id uuid; line int:=0; xp bigint; next_level int; revision_after bigint; body jsonb;
  replay jsonb:='null'::jsonb; replay_bytes bytea;
+ founder_id uuid; member uuid; hatch_state jsonb;
+ hatch_fn regproc:=to_regprocedure('game.hatched_battle_state(uuid,uuid,timestamptz)')::oid;
 begin
  perform game.lock_active_account(p_uid);
  select * into strict j from game.local_battle_jobs where uid=p_uid and battle_id=p_battle for update;
@@ -180,6 +192,22 @@ begin
    where uid=p_uid and completed=11 and fixture_region_until>tick;
  stage:=j.snapshot->>'stage_id';
  if (cfg->'stages' ? stage) is not true then raise exception 'Unknown stage';end if;
+ -- Existing 014 fixtures have only the starter. For 015, a reserved
+ -- participant must still match its authenticated, active origin at prepare.
+ -- The reservation prevents any feed or competing battle through finalize.
+ select dragon_id into strict founder_id from game.local_starter_dragons where uid=p_uid;
+ foreach member in array j.dragon_ids loop
+  if member=founder_id then continue;end if;
+  if j.engine_version<>'ENGINE_V1' or hatch_fn is null then
+   raise exception 'Unsupported battle participant' using errcode='23514';
+  end if;
+  execute format('select %s($1,$2,$3)',hatch_fn) into strict hatch_state using p_uid,member,j.created_at;
+  if not exists(select 1 from jsonb_array_elements(j.snapshot->'dragons') v where v->>'dragon_id'=member::text
+    and v->>'owner_uid'=p_uid::text and v->'active'='true'::jsonb and v->>'activity'='idle'
+    and v->>'age' in ('juvenile','adult') and v->'species_id'=hatch_state->'species_id' and v->'level'=hatch_state->'level') then
+    raise exception 'Hatchling snapshot mismatch' using errcode='23514';
+  end if;
+ end loop;
  kind:='none';
  if p_result->>'outcome'='win' then
    if not exists(select 1 from game.local_battle_results where uid=p_uid and stage_id=stage and reward_kind='first_win') then
@@ -233,12 +261,20 @@ begin
      'requested_xp',prize->'xp_per_participant') order by ord) from unnest(j.dragon_ids) with ordinality team(id,ord))
    then raise exception 'Participant XP mismatch';end if;
    for entry in select value from jsonb_array_elements(p_plan->'grants'->'xp') loop
-     select xp_total+(entry->>'requested_xp')::bigint into strict xp from game.local_starter_dragons
-       where uid=p_uid and dragon_id=(entry->>'dragon_id')::uuid;
+     member:=(entry->>'dragon_id')::uuid;
+     if member=founder_id then
+      select xp_total into strict xp from game.local_starter_dragons where uid=p_uid and dragon_id=member;
+     else
+      execute format('select %s($1,$2,$3)',hatch_fn) into strict hatch_state using p_uid,member,tick;
+      xp:=(hatch_state->>'xp_total')::bigint;
+     end if;
+     xp:=xp+(entry->>'requested_xp')::bigint;
      select max((v->>'level')::int) into next_level from jsonb_array_elements(cfg->'levels') v
        where (v->>'cumulative_xp')::bigint<=xp;
      if next_level>=(cfg->>'safeLevel')::int then raise exception 'Unresolved founder potential cap';end if;
-     update game.local_starter_dragons set level=next_level,xp_total=xp where uid=p_uid and dragon_id=(entry->>'dragon_id')::uuid;
+     if member=founder_id then
+      update game.local_starter_dragons set level=next_level,xp_total=xp where uid=p_uid and dragon_id=member;
+     end if;
    end loop;
  else
    prize:='{"resources":[],"items":[]}';
@@ -253,8 +289,10 @@ begin
    insert into game.local_battle_replays values(p_uid,p_battle,'replay_v1',replay_bytes,encode(sha256(replay_bytes),'hex'));
    replay:=jsonb_build_object('codec_version','replay_v1','bytes',octet_length(replay_bytes),'ref',p_battle::text);
  end if;
- perform game.local_farm_journal(p_uid,r.config_version::bigint,tick);
- select revision into strict revision_after from game.accounts where uid=p_uid;
+ -- Reserve the next revision under the UID lock. Hatchling projections
+ -- need the committed battle receipt below to derive XP. Publication still
+ -- occurs in this same transaction, and a mismatch rolls everything back.
+ select revision+1 into strict revision_after from game.accounts where uid=p_uid;
  body:=jsonb_build_object('status','committed','request_id',j.request_id,'server_time',game.wire_time(tick),
    'revision',revision_after,'ledger_ids',ledgers,'result',jsonb_build_object('battle_id',p_battle,
    'outcome',p_result->'outcome','summary',jsonb_build_object('ticks',p_result->'ticks','reason',p_result->'reason'),
@@ -266,6 +304,10 @@ begin
  delete from game.local_battle_reservations where uid=p_uid and battle_id=p_battle;
  update game.request_registry set state='committed',terminal_at=tick,receipt=body
     where uid=p_uid and request_id=j.request_id;
+ perform game.local_farm_journal(p_uid,r.config_version::bigint,tick);
+ if not exists(select 1 from game.read_projections where uid=p_uid and revision=revision_after) then
+  raise exception 'Battle journal revision mismatch' using errcode='23514';
+ end if;
  return body;
 end;
 $$;

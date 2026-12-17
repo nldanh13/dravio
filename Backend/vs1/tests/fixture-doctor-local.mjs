@@ -8,7 +8,7 @@ let result,stage='inspect';
 try{
  result=await diagnose(parseArguments(['--project',project,'--container',container]));
  stage='verify_current_schema';
- assert.equal(result.schema,'current_014');assert.equal(result.migration,'already_applied');
+ assert.equal(result.schema,'current_015');assert.equal(result.migration,'already_applied');
  assert.equal(result.manual_care_migration,'already_applied');assert.equal(result.manual_feeds,0);
  assert.equal(result.quest_progress,'visible');assert.equal(result.mode,'inspect');assert.equal(result.enrollment,'empty');
  assert.equal(result.pending_requests,0);

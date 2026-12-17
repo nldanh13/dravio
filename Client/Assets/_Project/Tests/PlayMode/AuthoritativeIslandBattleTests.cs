@@ -93,11 +93,13 @@ namespace Dravio.Tests
             Assert.IsEmpty(_transport.Fights, "Picking a team is not a command");
         }
 
-        LocalTransportFrame WinBattle(string battleId = FightId)
+        LocalTransportFrame WinBattle(string battleId = FightId, SliceSnapshot.EggRow egg = null)
         {
             var next = NewRead();
+            if (egg != null) next.Eggs = next.Eggs.Append(egg).ToArray();
             next.Wallet.Single(w => w.Id == "food").Amount = 1100;
             var frame = Ready(next);
+            frame.SupportsHatch = _transport.SupportsHatch;
             frame.ActionReceipt = Receipt("battle.resolve", next);
             frame.Rewards = Reward(next, "battle.resolve", "food", 100);
             frame.Rewards.RequestId = frame.ActionReceipt.RequestId;
@@ -114,7 +116,9 @@ namespace Dravio.Tests
             Assert.AreEqual(1, _transport.ReplayReads, "Only one replay read is needed");
             var battle = _transport.LastBattle;
             battle.ReplayBase64 = FightReplay;
-            _transport.ReplyBattle(Ready(_transport.Current), battle);
+            var read = Ready(_transport.Current);
+            read.SupportsHatch = _transport.SupportsHatch;
+            _transport.ReplyBattle(read, battle);
             yield return Idle();
         }
 

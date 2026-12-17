@@ -29,16 +29,20 @@ public sealed class SliceCodec
     // default codec still rejects battle.resolve everywhere.
     public bool LocalBattleEnabled {get;}
     public bool CollectAllEnabled {get;}
+    public bool HatchEnabled {get;}
     bool LocalP1Endpoint(string endpoint)=>SessionBarrier.IsLocalP1Endpoint(endpoint)&&
-        (endpoint!="building.collect_all"||CollectAllEnabled);
+        (endpoint!="building.collect_all"||CollectAllEnabled)&&(!SessionBarrier.IsHatchMutation(endpoint)||HatchEnabled);
     bool LocalBattleEndpoint(string endpoint)=>LocalBattleEnabled&&endpoint=="battle.resolve";
     internal bool MutationEnabled(string endpoint)=>SessionBarrier.IsTutorialEndpoint(endpoint)||(LocalP1Enabled&&LocalP1Endpoint(endpoint))||LocalBattleEndpoint(endpoint);
     internal static readonly string[] InventoryFixtureEndpoints={"skill.learn","skill.upgrade","skill.equip",
         "gear.equip","gear.unequip","gear.enhance_preview","gear.enhance","craft.preview","craft.commit","mail.claim"};
-    public SliceCodec(byte[] generatedSchema,bool allowLocalP1=false,bool allowLocalBattle=false,bool allowCollectAll=false)
+    public SliceCodec(byte[] generatedSchema,bool allowLocalP1=false,bool allowLocalBattle=false,bool allowCollectAll=false,
+        bool allowHatch=false)
     {
         if(allowLocalBattle&&!allowLocalP1)throw new ArgumentException("Local battle is an Editor P1 capability");
         if(allowCollectAll&&!allowLocalP1)throw new ArgumentException("Bulk harvest is an Editor P1 capability");
+        if(allowHatch&&!allowLocalP1)throw new ArgumentException("Hatching is an Editor P1 capability");
+        HatchEnabled=allowHatch;
         LocalP1Enabled=allowLocalP1;LocalBattleEnabled=allowLocalBattle;CollectAllEnabled=allowCollectAll;
         var schema = Raw(generatedSchema);
         if (schema.GetProperty("id").GetString() != "VERTICAL_SLICE_WIRE_V1" ||
@@ -222,7 +226,8 @@ public sealed class SliceCodec
     }
     JsonElement Decode(string endpoint,string kind,byte[] raw)
     {
-        if((!Enabled(endpoint)&&!(LocalP1Enabled&&LocalP1Endpoint(endpoint))&&!LocalBattleEndpoint(endpoint))||!endpoints.TryGetProperty(endpoint,out var schema))throw Invalid();
+        if((!Enabled(endpoint)&&!MutationEnabled(endpoint)&&!(HatchEnabled&&endpoint=="egg.hatch_preview"))||
+            !endpoints.TryGetProperty(endpoint,out var schema))throw Invalid();
         var value=Raw(raw);
         if(!Valid(schema.GetProperty(kind),value))throw Invalid();
         return value;
@@ -279,6 +284,31 @@ public sealed class SliceCodec
 
     internal void ValidateResult(PendingCommand command,JsonElement receipt)
     {
+        if(SessionBarrier.IsHatchMutation(command.Endpoint))
+        {
+            long revision=receipt.GetProperty("revision").GetInt64();
+            if(revision<command.ExpectedRevision)throw Invalid();
+            if(receipt.GetProperty("status").GetString()!="committed")return;
+            if(revision!=command.ExpectedRevision+1||receipt.GetProperty("ledger_ids").GetArrayLength()!=0)throw Invalid();
+            var hatch=receipt.GetProperty("result");
+            if(command.Endpoint=="egg.hatch_start")
+            {
+                var job=hatch.GetProperty("job");
+                if(!hatch.GetProperty("reserved_owned_slot").GetBoolean()||
+                    job.GetProperty("config_version").GetInt64()!=command.ConfigVersion||
+                    string.IsNullOrWhiteSpace(job.GetProperty("job_id").GetString())||
+                    Time(job.GetProperty("ready_at"))<Time(receipt.GetProperty("server_time")))throw Invalid();
+            }
+            else
+            {
+                var counts=hatch.GetProperty("counts");
+                long owned=counts.GetProperty("owned").GetInt64(), active=counts.GetProperty("active").GetInt64();
+                if(string.IsNullOrWhiteSpace(hatch.GetProperty("dragon_id").GetString())||
+                    string.IsNullOrWhiteSpace(hatch.GetProperty("species_id").GetString())||active>owned||
+                    (hatch.GetProperty("destination").GetString()=="active"?active==0:owned==active))throw Invalid();
+            }
+            return;
+        }
         if(command.Endpoint!="dragon.feed"||receipt.GetProperty("status").GetString()!="committed")return;
         var sent=Raw(command.CopyPayload());
         var result=receipt.GetProperty("result");

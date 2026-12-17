@@ -34,6 +34,7 @@ namespace Dravio.App
         int _generation;
         bool _dirty, _canRetry, _teamCanStart;
         public bool Active { get; private set; }
+        public Action<string> OpenHatchery { get; set; }
 
         public IslandBattleCanvas(GameContext context, Transform parent, Func<bool> ownsScreen, Action<string> care)
         {
@@ -66,7 +67,7 @@ namespace Dravio.App
         bool Current(SliceSnapshot s) => SameSession(s) && s.Revision == _read.Revision &&
             s.AsOfMilliseconds == _read.AsOfMilliseconds;
 
-        public bool Open()
+        public bool Open(string stageId = null)
         {
             var bus = _ctx.Bus;
             var s = _ctx.GameState.Snapshot;
@@ -74,6 +75,7 @@ namespace Dravio.App
                 (!_ctx.GameState.CanWrite && !bus.BattlePending)) return false;
             _read = s;
             _plan.Reconcile(s);
+            if (stageId != null && !_plan.Choose(stageId)) return false;
             Active = true;
             _scaler.referenceResolution = Tokens.CanvasDp;
             _root.gameObject.SetActive(true);
@@ -235,6 +237,7 @@ namespace Dravio.App
             }
             else if (_page == Page.Waiting && !bus.LocalBusy) CheckBattle();
             else if (_page == Page.Loading && !bus.LocalBusy) BeginPlayback(bus.LastBattle);
+            else if (_page == Page.Result && _offeredEgg != RewardEggId()) Invalidate();
             if (_dirty) Rebuild();
             if (_page == Page.Playback) TickPlayback();
         }

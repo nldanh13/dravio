@@ -288,3 +288,16 @@ test('both original 014 coordinator functions remain compatible as a pair only',
    ?'aa16749052fa8c3df05905ba813122be3c8bbb43583757c2b09744cf0ef85e03'
    :'551bb6b211289dae75a877155bf0a60c3cc482dd28554f82a7874d93a47d7717'));
 });
+
+test('015 requires the reviewed dispatcher, complete protected hatchery and current quest projection',()=>{
+ const f=fixture('care');
+ f.meta.hatchery_present=true;
+ const check=()=>inspectFixture(f.meta,f.state,f.care).schema;
+ assert.equal(check(),'incompatible');
+ f.meta.hatchery_installed=true;
+ assert.equal(check(),'incompatible');
+ f.meta.quest_projection=expectedInspection().care.progress;
+ assert.equal(check(),'current_015');
+ f.meta.hatchery_installed=false;
+ assert.equal(check(),'incompatible');
+});

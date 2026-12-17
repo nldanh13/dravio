@@ -31,6 +31,14 @@ Decision 2026-12-15: in the disposable Editor bridge, `battle.resolve` shares th
 
 Linux evidence: `DRAVIO_PVE_DESCRIPTOR=<descriptor path> dotnet test Client/DotnetTests --filter Category=LocalPveLive` drives this real controller (in-memory pending store, since DPAPI is Windows-only) through the tutorial, two battles, the replay and a P1 feed on the same gate. The `editor-pve` CI job runs it. Unity Play Mode on Windows remains separate evidence.
 
+## Earned eggs in the local Editor
+
+Rebuild the adapter with Unity closed before opening a new descriptor. A fresh 015 stack advertises `supports_hatch: true`. An older DLL rejects that unfamiliar field. The updated adapter also accepts older descriptors and keeps the hatch controls hidden there.
+
+After tutorial step 11, a first-win egg in the accepted read opens the hatchery from the result. Jobs and the Dragon Nest open the same Canvas. `HatchPreview` only reads the current offer. `HatchStart` binds the selected egg, slot and preview to that read. `HatchClaim` requires the job ID and a verified read at or after its deadline. The display clock can trigger a refresh. Only a tap submits a claim. A lost response keeps the original request pending. If the session expires, sign in again and explicitly confirm takeover before resuming the same island.
+
+The live .NET probe additionally starts a real incubation, rejects an early claim and checks a second egg against the occupied nest. The database and HTTP tests use controlled timestamps for later milestones. Windows Play Mode, cross-device storage and production remain separate checks.
+
 ## Run on the disposable developer machine
 
 Use the exact reviewed repository and disposable bridge, not a real account. From repo root:

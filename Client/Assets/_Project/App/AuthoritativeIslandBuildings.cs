@@ -28,6 +28,7 @@ namespace Dravio.App
             Label(body, LevelName(BuildingName(snapshot, row), row.Level), true, "auth.building.title");
             if (!AuthoritativeIslandProjection.TryBuilding(snapshot, row, Loc.Current, out _)) Label(body, T("unknown_model"));
             bool complete = snapshot.CompletedSteps.Length == 11;
+            if (row.DefinitionId == "BLD_003") HatchEntry(body, snapshot, "nest");
             if (LocalConstructionPresentation.IsProducer(snapshot, row))
             {
                 var box = BuildingCard(body, "ProductionCard");

@@ -76,12 +76,15 @@ namespace Dravio.App
             // World preview is never enabled automatically, even in the explicit Editor demo.
             Dravio.Domain.State.WorldCatalog.PreviewEnabled = false;
             bool fresh = Debug.isDebugBuild && PlayerPrefs.GetInt(DevOverlay.FreshIslandKey, 0) == 1;
-            var state = fresh ? FakeIsland.CreateNew(serverNow) : FakeIsland.Create(serverNow);
+            bool families = UnityEditor.SessionState.GetBool("Dravio.PlayBreedingDemo", false);
+            var state = families ? FakeIsland.CreateBreeding(serverNow) :
+                fresh ? FakeIsland.CreateNew(serverNow) : FakeIsland.Create(serverNow);
             var rules = P1Rules.Default;
 
             var ctx = new GameContext
             {
                 State = state,
+                BreedingDemo = families,
                 Clock = clock,
                 Rules = rules,
                 Uid = "fake-uid",
@@ -101,7 +104,8 @@ namespace Dravio.App
             DevOverlay.Create(ctx);
             root.ShowBoot(() =>
             {
-                if (!ctx.State.Account.TutorialDone) { }
+                if (families) root.Open("breed?a=DRG_A4&b=DRG_A6");
+                else if (!ctx.State.Account.TutorialDone) { }
                 else if (string.IsNullOrEmpty(ctx.State.Account.LeaderName)) root.Open("leader_create");
                 else root.CheckWelcomeBack();
             });
