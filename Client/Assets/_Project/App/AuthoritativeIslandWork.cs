@@ -215,7 +215,7 @@ namespace Dravio.App
             {
                 var reference = Label(box, info.Potential(Loc.Current), id: "auth.work.potential");
                 reference.color = Tokens.BrandPrimary;
-                reference.fontStyle = FontStyle.Bold;
+                Ui.Bold(reference);
                 Label(box, LocalDragonWork.Vitals(dragon, Loc.Current));
             }
             Label(box, Loc.Get("ui.work.scope"), id: "auth.work.scope");

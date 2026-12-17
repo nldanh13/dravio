@@ -109,10 +109,9 @@ namespace Dravio.UI.Kit
         {
             var rt = Node(name, parent);
             var t = rt.gameObject.AddComponent<Text>();
-            t.font = Font;
             t.text = text;
             t.fontSize = DisplaySettings.Sp(sp);
-            t.fontStyle = style;
+            ApplyFont(t, sp, style);
             t.color = color;
             t.alignment = align;
             t.raycastTarget = false;
@@ -122,6 +121,21 @@ namespace Dravio.UI.Kit
             t.lineSpacing = 1f;
             return t;
         }
+
+        /// <summary>
+        /// Font theo vai trò: tiêu đề, số, nhãn nút và chữ thân đậm dùng font.heading; còn lại font.body / font.body_bold.
+        /// Font skin đã có nét đậm riêng nên không bật Bold giả. Skin không khai báo font thì giữ font tạm như cũ.
+        /// </summary>
+        static void ApplyFont(Text t, int sp, FontStyle style)
+        {
+            bool bold = style == FontStyle.Bold || style == FontStyle.BoldAndItalic;
+            var font = Skin.Font(sp >= Tokens.TypeNumber || bold && sp >= Tokens.TypeBody ? "font.heading" : bold ? "font.body_bold" : "font.body");
+            t.font = font != null ? font : Font;
+            t.fontStyle = font != null && bold ? FontStyle.Normal : style;
+        }
+
+        /// <summary>Đổi chữ đã tạo sang đậm, đúng font của skin. Không gán fontStyle trực tiếp.</summary>
+        public static void Bold(Text t, int sp = Tokens.TypeBody) => ApplyFont(t, sp, FontStyle.Bold);
 
         /// <summary>Nút theo loại; kích thước mặc định theo token (≥ 48 dp chạm).</summary>
         public static UiButton Button(Transform parent, ButtonKind kind, string label, string uxId, Vector2? size = null)
@@ -172,14 +186,14 @@ namespace Dravio.UI.Kit
                 // Biểu tượng 32 dp trong vòng tròn + nhãn 12 sp bên dưới (C-01c).
                 b.Label = Text(bgRt, "Icon", "", Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
                 Stretch(b.Label.rectTransform);
-                b.Caption = Text(rt, "Caption", label, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperCenter, true);
+                b.Caption = Text(rt, "Caption", label, Tokens.TypeCaption, Tokens.TextOnScene, TextAnchor.UpperCenter, true);
                 Place(b.Caption.rectTransform, TopCenter, new Vector2(0, -(bgHeight + 2)), new Vector2(sz.x, 16));
                 var shadow = b.Caption.gameObject.AddComponent<Shadow>();
                 shadow.effectColor = new Color(0, 0, 0, 0.8f);
             }
             else
             {
-                int sp = kind == ButtonKind.Primary ? Tokens.TypeLabel : Tokens.TypeBody;
+                int sp = kind == ButtonKind.Primary ? Tokens.TypeLabel : Skin.Size("size.button", Tokens.TypeBody);
                 b.Label = Text(rt, "Label", label, sp, Tokens.TextPrimary, TextAnchor.MiddleCenter, kind != ButtonKind.Icon,
                     kind == ButtonKind.Primary ? FontStyle.Bold : FontStyle.Normal);
                 Stretch(b.Label.rectTransform, 12, 12, 0, 0);

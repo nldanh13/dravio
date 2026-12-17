@@ -257,7 +257,7 @@ namespace Dravio.UI.Screens
             }
             var markBg = Ui.Image(it.Bubble, "FullBg", Tokens.BrandPrimary, 9);
             Ui.Place(markBg.rectTransform, Ui.TopRight, new Vector2(-2, -2), new Vector2(18, 18));
-            var mark = Ui.Text(markBg.rectTransform, "Full", "!", Tokens.TypeCaption, Tokens.TextOnBrand, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+            var mark = Ui.Text(markBg.rectTransform, "Full", "!", Tokens.TypeCaption, Tokens.On(Tokens.BrandPrimary, Tokens.TextOnBrand), TextAnchor.MiddleCenter, false, FontStyle.Bold);
             float markWidth = Mathf.Max(18, mark.preferredWidth + 6);
             markBg.rectTransform.sizeDelta = new Vector2(markWidth, Ui.TextHeight(mark, markWidth - 6, 14) + 4);
             Ui.Stretch(mark.rectTransform, 3, 3, 2, 2);

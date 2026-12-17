@@ -339,7 +339,7 @@ namespace Dravio.UI.Screens
                         var chip = Ui.Image(chips, "NewCodex", Tokens.SuccessBg, 12);
                         var layout = Ui.Column(chip.rectTransform, 0);
                         layout.padding = new RectOffset(8, 8, 4, 4);
-                        var text = Ui.Text(chip.rectTransform, "Text", vm.NewCodexText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
+                        var text = Ui.Text(chip.rectTransform, "Text", vm.NewCodexText, Tokens.TypeCaption, Tokens.On(Tokens.SuccessBg, Tokens.TextPrimary), TextAnchor.MiddleCenter, true, FontStyle.Bold);
                         Ui.Le(chip).preferredWidth = text.preferredWidth + 16;
                         UxId.Tag(chip.gameObject, "reveal.new_codex");
                     }

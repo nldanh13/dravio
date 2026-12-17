@@ -95,7 +95,7 @@ namespace Dravio.App
             Ui.Row(line, Tokens.Space2);
             Ui.Size(ResourceIcon.Create(line, row.BufferResource, 32), width: 32, height: 32);
             var title = Label(line, SiteName(snapshot, row), id: prefix + ".name");
-            title.fontStyle = FontStyle.Bold;
+            Ui.Bold(title);
             title.color = Tokens.TextPrimary;
             if (upgrading)
                 Label(card, Loc.Get("ui.reason.upgrading"), id: prefix + ".upgrading").color = Tokens.BrandPrimary;
@@ -214,7 +214,7 @@ namespace Dravio.App
             float lift = production == null ? 0 : 3;
             Ui.Place(ResourceIcon.Create(marker, resource, 28), Ui.MiddleLeft, new Vector2(10, lift), new Vector2(28, 28));
             var label = button.Label;
-            label.fontStyle = FontStyle.Bold;
+            Ui.Bold(label);
             label.alignment = TextAnchor.MiddleLeft;
             var caption = Ui.Text(marker, "Collect", Loc.Get("ui.local_p1.collect"), Tokens.TypeCaption,
                 Tokens.BrandPrimary, style: FontStyle.Bold);
