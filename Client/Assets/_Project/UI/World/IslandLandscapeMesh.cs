@@ -5,14 +5,19 @@ using UnityEngine;
 
 namespace Dravio.UI.World
 {
-    // One owned mesh sharing the island's vertex-colour material. No colliders,
-    // picking, independent actor updates or per-plant objects.
+    // One static garden and a single tiny moving mesh share the land material.
+    // No colliders, picking, independent actor updates or per-plant objects.
     public sealed class IslandLandscapeMesh : MonoBehaviour
     {
         LocalIslandLandscape _last;
         string _skin;
         Mesh _mesh;
         MeshFilter _filter;
+        IslandWorld _world;
+        MeshRenderer _flight;
+        Mesh _wings;
+        Vector3[] _vertices;
+        const int VerticesPerButterfly = 12;
 
         public static IslandLandscapeMesh Create(IslandWorld world)
         {
@@ -22,6 +27,7 @@ namespace Dravio.UI.World
             IslandAtmosphere.Caster(OrganicIslandMesh.Attach(go, null, land.LandMaterial), true);
             var view = go.AddComponent<IslandLandscapeMesh>();
             view._filter = go.GetComponent<MeshFilter>();
+            view._world = world;
             return view;
         }
 
@@ -36,16 +42,99 @@ namespace Dravio.UI.World
             _mesh = OrganicIslandMesh.ColoredMesh(plan.BuildMesh(), Palette, "Local garden (owned)");
             _filter.sharedMesh = _mesh;
             if (prior != null) Destroy(prior);
+            PrepareFlight();
         }
 
         static Color Palette(string key)
         {
             if (key == "slate") return MeshKit.Building("paving", Color.white, Color.white);
             if (key == "sandstone") return WorldKit.Pal("sand", "#E6D29E");
+            if (key == "turf" || key == "turfSun")
+                return Color.Lerp(WorldKit.Pal("lawn", "#98CB58"), MeshKit.Nature("leaf2"),
+                    key == "turf" ? .47f : .33f);
+            if (key == "pollen") return MeshKit.Nature("flower2");
+            if (key == "daisy") return Color.Lerp(Color.white, MeshKit.Nature("flower"), .15f);
             return MeshKit.Nature(key);
         }
 
-        void OnDestroy() { if (_mesh != null) Destroy(_mesh); }
+        void PrepareFlight()
+        {
+            int count = Mathf.Min(3, _last.Meadows.Count);
+            if (count == 0)
+            {
+                if (_flight != null) _flight.enabled = false;
+                return;
+            }
+            if (_flight == null)
+            {
+                var go = new GameObject("MeadowButterflies");
+                go.transform.SetParent(transform, false);
+                _wings = new Mesh { name = "Meadow wings (owned)" };
+                _wings.MarkDynamic();
+                _flight = OrganicIslandMesh.Attach(go, _wings, GetComponent<MeshRenderer>().sharedMaterial);
+            }
+            _flight.enabled = false;
+            _wings.Clear();
+            _vertices = new Vector3[count * VerticesPerButterfly];
+            var colors = new Color[_vertices.Length];
+            var indices = new int[_vertices.Length];
+            for (int i = 0; i < count; i++)
+            {
+                Color tint = Palette(i == 0 ? "flower2" : i == 1 ? "flower" : "daisy");
+                for (int j = 0; j < VerticesPerButterfly; j++)
+                {
+                    int k = i * VerticesPerButterfly + j;
+                    indices[k] = k;
+                    colors[k] = j % 3 == 0 ? MeshKit.Nature("trunk") : tint;
+                }
+            }
+            _wings.vertices = _vertices;
+            _wings.colors = colors;
+            _wings.triangles = indices;
+        }
+
+        void LateUpdate()
+        {
+            if (_flight == null) return;
+            _flight.enabled = _last.Meadows.Count > 0 && !DisplaySettings.ReducedMotion && !_world.WorkPreviewActive;
+            if (!_flight.enabled) return;
+
+            // Both the looping flight and the folding wings stay inside each
+            // reserved 2x2 clearing. Only 36 vertices at most change per frame.
+            for (int i = 0; i < _vertices.Length / VerticesPerButterfly; i++)
+            {
+                var p = _last.Meadows[i];
+                float t = Time.time * (1.16f + i * .13f) + i * 2.4f;
+                var body = new Vector3(p.X + .49f * Mathf.Cos(t), .65f + .18f * Mathf.Sin(3 * t),
+                    p.Z + .36f * Mathf.Sin(2 * t));
+                var forward = new Vector3(-.49f * Mathf.Sin(t), 0, .72f * Mathf.Cos(2 * t)).normalized;
+                var right = Vector3.Cross(Vector3.up, forward);
+                float flap = .55f + .52f * Mathf.Sin(16 * t);
+                int k = i * VerticesPerButterfly;
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    var span = right * (side * Mathf.Cos(flap)) + Vector3.up * Mathf.Sin(flap);
+                    var top = body + span * .24f + forward * .17f;
+                    var tip = body + span * .21f;
+                    var tail = body + span * .15f - forward * .14f;
+                    _vertices[k++] = body;
+                    _vertices[k++] = side > 0 ? top : tip;
+                    _vertices[k++] = side > 0 ? tip : top;
+                    _vertices[k++] = body;
+                    _vertices[k++] = side > 0 ? tip : tail;
+                    _vertices[k++] = side > 0 ? tail : tip;
+                }
+            }
+            _wings.vertices = _vertices;
+            _wings.RecalculateNormals();
+            _wings.RecalculateBounds();
+        }
+
+        void OnDestroy()
+        {
+            if (_mesh != null) Destroy(_mesh);
+            if (_wings != null) Destroy(_wings);
+        }
     }
 }
 #endif

@@ -652,23 +652,10 @@ namespace Dravio.App
             }
             else if (!inWorld) Label(body, T("unknown_model"));
             BuildFeedback(body, snapshot);
-            Label(body, Loc.Format("ui.auth_island.dragon_stage", ("age", AuthoritativeIslandPresentation.Age(dragon.Age, Loc.Current))));
-            Label(body, Loc.Format("ui.auth_island.dragon_activity", ("activity", AuthoritativeIslandPresentation.Activity(dragon.Activity, Loc.Current))));
-            DragonStat(body, "ui.auth_island.dragon_satiety", dragon.SatietyMilli, Tokens.BrandPrimary);
-            DragonStat(body, "ui.auth_island.dragon_energy", dragon.EnergyMilli, Tokens.Info);
-            DragonStat(body, "ui.auth_island.dragon_health", dragon.HealthMilli, Tokens.SuccessBg);
+            DragonVitals(body, snapshot, dragon);
+            if (snapshot.CompletedSteps.Length == 11) BuildCare(body, snapshot, dragon);
             if (inWorld && snapshot.CompletedSteps.Length == 11) WorkEntry(body, snapshot, "dragon", dragon.Id);
             if (inWorld) RestControl(body, snapshot, dragon.Id);
-            if (snapshot.CompletedSteps.Length == 11) BuildCare(body, snapshot, dragon);
-        }
-
-        void DragonStat(Transform body, string key, int milli, Color fill)
-        {
-            Label(body, Loc.Format(key, ("n", AuthoritativeIslandPresentation.Stat(milli, Loc.Current))));
-            if (milli < 0 || milli > 100000) return;
-            var bar = Ui.Bar(body, key, fill, 8);
-            Ui.Size(bar, height: 8, flexW: 1);
-            bar.Set(milli / 100000f);
         }
 
         void BuildDragons(Transform body, SliceSnapshot snapshot)
@@ -793,8 +780,10 @@ namespace Dravio.App
                 var dragon = snapshot.ActiveDragons.FirstOrDefault(d => d.Id == command.TargetId);
                 if (dragon != null) Label(body, LevelName(SpeciesName(snapshot, dragon.SpeciesId), dragon.Level));
                 Label(body, Loc.Format("ui.local_care.cost", ("n", N(command.FoodQuantity))));
-                var cost = LocalDragonCarePresentation.Cost(snapshot, command.FoodQuantity);
-                Label(body, Loc.Format("ui.local_care.available", ("n", cost.Known ? N(cost.Available) : T("value_unavailable"))));
+                var budget = new LocalFeedBudget(snapshot, command.FoodQuantity);
+                Label(body, Loc.Format("ui.local_care.available", ("n", budget.Available.HasValue ? N(budget.Available.Value) : T("value_unavailable"))));
+                if (budget.Remaining.HasValue)
+                    Label(body, Loc.Format("ui.local_care.after", ("n", N(budget.Remaining.Value))), id: "auth.care.confirm.remaining");
                 Label(body, Loc.Get("ui.local_care.full"));
                 Label(body, Loc.Get("ui.local_care.scope"));
             }
@@ -845,39 +834,6 @@ namespace Dravio.App
                 lines.Add(Loc.Format(cost.Enough ? "ui.local_p1.budget" : "ui.local_p1.budget_short", ("resource", Loc.Get("res." + cost.Resource)),
                     ("need", N(cost.Needed)), ("available", cost.Known ? N(cost.Available) : T("value_unavailable"))));
             return string.Join("\n", lines);
-        }
-
-        void BuildCare(Transform body, SliceSnapshot snapshot, SliceSnapshot.DragonRow dragon)
-        {
-            Label(body, Loc.Get("ui.local_care.title"), true);
-            Label(body, Loc.Get("ui.local_care.quantity"));
-            Action update = null;
-            Input(body, _feedQuantity, "auth.care.quantity", 24, value => { _feedQuantity = value; update?.Invoke(); });
-            var cost = LocalDragonCarePresentation.Cost(snapshot, 0);
-            Label(body, Loc.Format("ui.local_care.available", ("n", cost.Known ? N(cost.Available) : T("value_unavailable"))));
-            var quantity = Label(body, "", id: "auth.care.cost");
-            var reason = Label(body, "", id: "auth.care.reason");
-            var review = Button(body, Loc.Get("ui.local_care.review"), "auth.care.review", () =>
-            {
-                var block = LocalDragonCarePresentation.Draft(snapshot, dragon.Id, _feedQuantity, out var command);
-                if (block == LocalP1Block.None && _ctx.Bus.LocalP1Block(command) == LocalP1Block.None) Review(snapshot, command);
-            }, true);
-            update = () =>
-            {
-                var block = LocalDragonCarePresentation.Draft(snapshot, dragon.Id, _feedQuantity, out var command);
-                if (block == LocalP1Block.None) block = _ctx.Bus.LocalP1Block(command);
-                string blocked = block == LocalP1Block.None ? null : Loc.Get("ui.local_p1.block." + block);
-                quantity.text = command == null ? "" : Loc.Format("ui.local_care.cost", ("n", N(command.FoodQuantity)));
-                quantity.gameObject.SetActive(command != null);
-                reason.text = blocked ?? "";
-                reason.gameObject.SetActive(blocked != null);
-                review.SetEnabled(block == LocalP1Block.None, blocked);
-            };
-            _bindings.Add(update);
-            update();
-            Label(body, Loc.Get("ui.local_care.full"));
-            Label(body, Loc.Get("ui.local_care.scope"));
-            Label(body, Loc.Get("ui.local_care.read_state"));
         }
 
         LocalActionReceipt VisibleReceipt(SliceSnapshot snapshot)

@@ -27,7 +27,7 @@ namespace Dravio.Domain.Presenters
             ("stars", Fmt.Number(Stars, NumberStyle.Full, lang)), ("bonus", Fmt.Percent(BonusPermille / 10.0, lang)));
 
         // Do not display "25%" next to a refusal when the wire says 24.999%.
-        static string Meter(int value, int minimum, Lang lang)
+        public static string Meter(int value, int minimum, Lang lang)
         {
             string text = AuthoritativeIslandPresentation.Stat(value, lang);
             return value < minimum * 1000 && text == Fmt.Percent(minimum, lang) ? "<" + text : text;

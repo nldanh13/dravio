@@ -73,7 +73,9 @@ test('required case lists match the selected startup, gameplay and LQA methods i
     'UiDisplayCameraTests', 'UiShellTests', 'ResponsiveTextLayoutTests']) {
     const parts = name === 'AuthoritativeCanvasTests'
       ? [name, 'AuthoritativeCanvasDragonMoodTests', 'AuthoritativeQuestCardTests', 'AuthoritativeDragonWorkTests',
-        'AuthoritativeQuestGuideTests', 'AuthoritativePlacementTests', 'AuthoritativeHarvestReactionTests'] : [name];
+        'AuthoritativeQuestGuideTests', 'AuthoritativePlacementTests', 'AuthoritativeHarvestReactionTests',
+        'AuthoritativeBuildCatalogTests', 'AuthoritativeDragonCareTests', 'AuthoritativeRewardGridTests',
+        'AuthoritativeLandscapeTests'] : [name];
     const source = parts.map(part => readFileSync(new URL('../../Assets/_Project/Tests/PlayMode/' + part + '.cs',
       import.meta.url), 'utf8')).join('\n');
     const classOffset = source.indexOf('class ' + name);

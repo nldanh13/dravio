@@ -17,11 +17,14 @@ namespace Dravio.Domain.Presenters
         public const int MaxStones = 96;
         readonly List<V3> _stones = new List<V3>();
         readonly List<NatureItem> _plants = new List<NatureItem>();
+        readonly List<V3> _meadows = new List<V3>();
         public IReadOnlyList<V3> Stones => _stones;
         public IReadOnlyList<NatureItem> Plants => _plants;
+        public IReadOnlyList<V3> Meadows => _meadows;
 
         public bool SameLayout(LocalIslandLandscape other) => other != null &&
-            _stones.SequenceEqual(other._stones) && _plants.SequenceEqual(other._plants);
+            _stones.SequenceEqual(other._stones) && _plants.SequenceEqual(other._plants) &&
+            _meadows.SequenceEqual(other._meadows);
 
         // Mesh fronts face -Z before server rotation. If a door abuts another
         // building or the boundary, prefer the nearest reachable side.
@@ -116,7 +119,24 @@ namespace Dravio.Domain.Presenters
                 foreach (var walk in workers.Values)
                     foreach (int c in walk.Cells) taken[c] = true;
             garden.AddGroves(taken);
+            // Last pass only. Low flowers never enter the obstacle list read by
+            // the dragon visit preview or the published placement grid.
+            foreach (var (x, z) in Clearings)
+                if (Reserve(taken, x - 1, z - 1, 2))
+                    garden._meadows.Add(new V3(Origin + x, 0, Origin + z));
             return garden;
+        }
+
+        static bool Reserve(bool[] taken, int x, int z, int size)
+        {
+            if (x < -Half || x + size > Half || z < -Half || z + size > Half) return false;
+            for (int j = z; j < z + size; j++)
+            for (int k = x; k < x + size; k++)
+                if (taken[LocalBuilderRoute.Cell(k, j)]) return false;
+            for (int j = z; j < z + size; j++)
+            for (int k = x; k < x + size; k++)
+                taken[LocalBuilderRoute.Cell(k, j)] = true;
+            return true;
         }
 
         // Fixed asymmetrical groups stay put across refreshes. Drop an entire
@@ -126,21 +146,25 @@ namespace Dravio.Domain.Presenters
             (-12, 11), (9, 12), (13, -12), (-5, 13), (-14, -3), (3, -4)
         };
 
+        // Lattice corners, inner clearings first for the small flight detail.
+        static readonly (int x, int z)[] Clearings = {
+            (-4, -3), (-2, 5), (2, 3), (-7, 4), (5, 5), (-8, -2), (7, -2), (0, -5),
+            (0, 9), (-4, 9), (9, 7), (-8, 11), (14, 8), (14, 14), (4, 14), (0, 13),
+            (-9, 15), (-15, 8), (-8, 7), (-15, 1), (-13, -8), (-11, -12), (-15, -14), (-6, -12),
+            (-3, -14), (3, -13), (7, -10), (9, -14), (14, -5), (12, -8), (15, -1), (-5, -6)
+        };
+
         void AddGroves(bool[] taken)
         {
             for (int i = 0; i < Groves.Length; i++)
             {
                 var (x, z) = Groves[i];
-                if (x - 2 < -Half || x + 2 >= Half || z - 2 < -Half || z + 2 >= Half) continue;
-                bool clear = true;
-                for (int j = z - 2; j <= z + 2; j++)
-                for (int k = x - 2; k <= x + 2; k++)
-                    if (taken[LocalBuilderRoute.Cell(k, j)]) clear = false;
-                if (!clear) continue;
+                if (!Reserve(taken, x - 2, z - 2, 5)) continue;
                 float sign = i % 2 == 0 ? 1 : -1;
+                int member = 0;
                 void Add(NatureKind kind, float dx, float dz, float scale) => _plants.Add(new NatureItem {
                     X = Origin + x + .5f + dx * sign, Z = Origin + z + .5f + dz,
-                    Kind = kind, Scale = scale, Yaw = (i * 137 + _plants.Count * 53) % 360
+                    Kind = kind, Scale = scale, Yaw = (i * 137 + member++ * 53) % 360
                 });
                 Add(i % 3 == 0 ? NatureKind.RoundTree : NatureKind.Pine, 0, .35f, .87f + .09f * (i % 4));
                 Add(i % 3 == 1 ? NatureKind.Pine : NatureKind.Bush, 1.07f, -.34f, .72f);
@@ -149,9 +173,63 @@ namespace Dravio.Domain.Presenters
             }
         }
 
+        // Faceted grass skirts visually ground each cluster. Even the largest
+        // skirt stays inside the reserved square at any yaw.
+        static void Turf(ProcMesh m, float radius)
+        {
+            V3 Edge(int i)
+            {
+                double angle = i * Math.PI / 5;
+                float r = radius * (i % 3 == 0 ? 1f : .78f);
+                return new V3((float)Math.Cos(angle) * r, .014f, (float)Math.Sin(angle) * r * .76f);
+            }
+            var previous = Edge(9);
+            for (int i = 0; i < 10; i++)
+            {
+                var next = Edge(i);
+                m.Tri(i < 4 ? "turfSun" : "turf", V3.Up * .035f, next, previous);
+                previous = next;
+            }
+        }
+
+        static void Blossom(ProcMesh m, V3 root, float scale, string petals)
+        {
+            var tip = root + V3.Up * (.21f * scale);
+            var axis = new V3(scale, 0, 0);
+            for (int i = 0; i < 4; i++)
+            {
+                var side = V3.Cross(V3.Up, axis);
+                var leaf = root + axis * .25f + V3.Up * .13f;
+                m.Tri("leaf2", tip, leaf, root + side * .12f);
+                m.Tri("bush", tip, root - side * .12f, leaf);
+                var rim = tip + axis * .15f + V3.Up * .048f;
+                m.Tri(petals, tip, rim - side * .072f, rim + side * .072f);
+                m.Tri("pollen", tip + V3.Up * .065f, tip + axis * .06f, tip + side * .06f);
+                axis = side;
+            }
+        }
+
         public ProcMesh BuildMesh()
         {
             var m = NatureShapes.Build(_plants);
+            foreach (var item in _plants)
+            {
+                if (item.Kind != NatureKind.RoundTree && item.Kind != NatureKind.Pine) continue;
+                m.Offset = new V3(item.X, 0, item.Z);
+                m.YawDeg = item.Yaw;
+                Turf(m, 1.88f * item.Scale);
+            }
+            foreach (var p in _meadows)
+            {
+                int seed = (int)p.X * 37 + (int)p.Z * 61;
+                m.Offset = p;
+                m.YawDeg = seed % 360;
+                Turf(m, .79f + .05f * (seed % 4));
+                Blossom(m, new V3(-.26f, 0, -.12f), 1.12f, seed % 3 == 0 ? "flower2" : "flower");
+                Blossom(m, new V3(.24f, 0, -.2f), .87f, "daisy");
+                Blossom(m, new V3(.09f, 0, .21f), .96f, seed % 2 == 0 ? "flower" : "flower2");
+            }
+            m.YawDeg = 0;
             foreach (var center in _stones)
             {
                 // Leave grass between low, worn stones. Jitter and radius

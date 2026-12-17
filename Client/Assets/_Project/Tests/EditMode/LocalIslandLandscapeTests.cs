@@ -103,6 +103,43 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Wildflowers_leave_the_paths_clear_and_do_not_claim_buildable_cells()
+        {
+            var s = Read();
+            var plan = LocalIslandLandscape.Plan(s, Empty);
+            Assert.That(plan.Meadows.Count, Is.InRange(12, 32));
+            foreach (var p in plan.Meadows)
+            {
+                Assert.IsFalse(plan.Stones.Any(q => Math.Abs(p.X - q.X) < 1 && Math.Abs(p.Z - q.Z) < 1));
+                Assert.IsFalse(plan.Meadows.Any(q => !p.Equals(q) && Math.Abs(p.X - q.X) < 2 && Math.Abs(p.Z - q.Z) < 2));
+            }
+            var first = plan.Meadows.First();
+            int x = (int)first.X - Origin - 1, z = (int)first.Z - Origin - 1;
+            Assert.AreEqual(LocalPlacementState.Clear, LocalBuildPlacement.Check(s, "BLD_002", x, z, 0, out _));
+            s.Buildings = s.Buildings.Append(Site("other", "BLD_002", x, z)).ToArray();
+            var after = LocalIslandLandscape.Plan(s, Empty);
+            Assert.IsFalse(after.Meadows.Contains(first));
+            Assert.IsFalse(plan.SameLayout(after));
+            var mesh = plan.BuildMesh();
+            Assert.That(mesh.Parts["daisy"].Count, Is.EqualTo(12 * plan.Meadows.Count));
+            Assert.That(mesh.TriangleCount, Is.LessThan(8000));
+        }
+
+        [Test]
+        public void A_new_home_removes_nearby_clusters_without_turning_the_remaining_trees()
+        {
+            var s = Read();
+            var garden = LocalIslandLandscape.Plan(s, Empty);
+            var first = garden.Plants[0];
+            var changed = LocalIslandLandscape.Plan(s, new[] { new SceneDragonVM { X = first.X, Z = first.Z } });
+            Assert.IsFalse(changed.Plants.Contains(first));
+            Assert.IsNotEmpty(changed.Plants);
+            CollectionAssert.IsSubsetOf(changed.Plants, garden.Plants);
+            foreach (var p in changed.Meadows)
+                Assert.IsTrue(Math.Abs(p.X - first.X) >= 4 || Math.Abs(p.Z - first.Z) >= 4);
+        }
+
+        [Test]
         public void An_upgrade_keeps_its_worker_route_clear_of_trees()
         {
             var s = Read();
@@ -115,6 +152,7 @@ namespace Dravio.Tests
             {
                 route.Sample(i * route.Seconds / 120, out var point, out _);
                 Assert.IsTrue(plan.Plants.All(p => Math.Abs(p.X - point.X) > 1 || Math.Abs(p.Z - point.Z) > 1));
+                Assert.IsTrue(plan.Meadows.All(p => Math.Abs(p.X - point.X) >= 1 || Math.Abs(p.Z - point.Z) >= 1));
             }
         }
     }
