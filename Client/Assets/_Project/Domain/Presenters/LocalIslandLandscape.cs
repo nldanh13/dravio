@@ -9,7 +9,7 @@ using Dravio.Domain.ViewModels;
 namespace Dravio.Domain.Presenters
 {
     // An Editor garden sketch. Neither stones nor foliage are road tiles,
-    // obstacles or owned decorations. No route or placement query reads this.
+    // obstacles or owned decorations. Only decorative rehearsals read the foliage positions.
     public sealed class LocalIslandLandscape
     {
         const int Side = LocalBuildPlacement.GridSize, Half = Side / 2;
