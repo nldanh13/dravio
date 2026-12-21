@@ -8,8 +8,9 @@
 // with DRAVIO_ANALYTICS_SALT), so the lake can be joined per player without
 // holding real account ids. No names, tokens, chat, payloads or devices.
 import { createHmac } from 'node:crypto';
+import { realmKey } from './redis-keys.mjs';
 
-export const streamKey = realmId => 'dravio:' + realmId + ':events';
+export const streamKey = realmId => realmKey(realmId, 'events');
 export const SCHEMA = 1;
 
 export function pseudonym(salt, accountId) {

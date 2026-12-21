@@ -3,6 +3,8 @@
 // environment (or a secret manager that injects it), never from the repo.
 // Messages carry realm, metric, numbers and a suggested command: no account
 // ids, names, tokens or chat text.
+import { createBreaker } from './breaker.mjs';
+
 export function createAlerts(env = process.env, { fetchImpl = fetch, log = line => process.stderr.write(line + '\n') } = {}) {
   const targets = [];
   const slack = env.DRAVIO_ALERT_SLACK_WEBHOOK;
@@ -26,12 +28,16 @@ export function createAlerts(env = process.env, { fetchImpl = fetch, log = line 
     targets.push(text => fetchImpl(url.href, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text }), signal: AbortSignal.timeout(5000) }));
   }
+  const breakers = targets.map((_, i) => createBreaker('alert-' + i, { threshold: 3, cooldownMs: 60_000, log }));
   return {
     configured: targets.length > 0,
+    breakers: () => breakers.map(b => b.stats()),
     async send(text) {
       // Always leave a local trace, even with no destination configured.
       log(JSON.stringify({ msg: 'realm alert', text }));
-      const results = await Promise.allSettled(targets.map(t => t(text).then(r => { if (!r.ok) throw Error(); })));
+      // One breaker per destination: a dead Slack does not slow Telegram.
+      const results = await Promise.allSettled(targets.map((t, i) =>
+        breakers[i].run(() => t(text).then(r => { if (!r.ok) throw Error(); }))));
       const failed = results.filter(r => r.status === 'rejected').length;
       if (failed) log('Realm alert delivery failed for ' + failed + ' destination(s).');
       return { delivered: results.length - failed, failed };
