@@ -20,6 +20,11 @@
 
 ## Những lần cập nhật gần nhất
 
+### 21/12/2026 · Chế độ thử chữ dài trong Unity Editor
+
+- Theo UX07, thêm **Dravio → Kiểm thử → Thử chữ dài (+40%)** trước khi chọn **Chơi Dravio**. Tăng chiều dài chuỗi hiển thị, giữ nguyên gói VI/EN, mã khóa, giá trị tham số và dữ liệu lưu. Không đưa chế độ này vào bản build.
+- Bổ sung ca EditMode cho chuỗi giả và ca PlayMode kiểm tra chuỗi đó đến HUD, bảng công việc và kết quả PvE. Đây là công cụ phát hiện lỗi bố cục, không phải nghiệm thu toàn bộ ma trận TEXT_FIT_V1.
+
 ### 21/12/2026 · Thu hoạch khi đường rồng bị chặn
 
 - Trong **Dravio → Chơi Dravio**, nếu không thể cử rồng tới công trình đang có hàng, màn chọn rồng hiện **Thu hoạch trực tiếp** ngay dưới lời giải thích; nếu còn đường, vẫn cử rồng như trước.
