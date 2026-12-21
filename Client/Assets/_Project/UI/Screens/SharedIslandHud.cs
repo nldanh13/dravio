@@ -384,8 +384,23 @@ namespace Dravio.UI.Screens
             // Keep that decoration inside the scroll viewport's clipping area.
             _sideContent.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 8, 8, 0);
             foreach (var id in new[] { "quest", "mail", "bag", "codex", "settings" })
+            {
                 AddHudButton(_sideContent, ButtonKind.Icon, "island.side." + id, SideGlyph(id), new Vector2(48, 48));
+                // Nhãn chữ bên trái mỗi biểu tượng (cùng kiểu chữ trên cảnh với nhãn nút tròn), để người mới
+                // không phải đoán cuộn giấy hay quyển sách là gì. Không nhận chạm, không đổi chiều cao cột.
+                var b = _buttons["island.side." + id].btn;
+                var caption = Ui.Text(b.transform, "SideCaption", "", Tokens.TypeCaption, Tokens.TextOnScene, TextAnchor.MiddleRight, false, FontStyle.Bold);
+                caption.raycastTarget = false;
+                caption.rectTransform.anchorMin = caption.rectTransform.anchorMax = new Vector2(0, 0.5f);
+                caption.rectTransform.pivot = new Vector2(1, 0.5f);
+                caption.rectTransform.anchoredPosition = new Vector2(-SideCaptionGap, 0);
+                var shadow = caption.gameObject.AddComponent<Shadow>();
+                shadow.effectColor = new Color(0, 0, 0, 0.8f);
+                b.Caption = caption;
+            }
         }
+
+        const float SideCaptionGap = 6;
 
         static string SideGlyph(string id)
         {
@@ -475,7 +490,20 @@ namespace Dravio.UI.Screens
             foreach (var vm in _vm.Side)
                 if (vm != null && !string.IsNullOrEmpty(vm.UxId) && _buttons.TryGetValue(vm.UxId, out var entry) && entry.btn.gameObject.activeSelf)
                     sideWidth = Mathf.Max(sideWidth, entry.btn.Label.preferredWidth + 24);
-            float resourcesHeight = LayoutResources(rootWidth, sideWidth + 8);
+            float captionWidth = 0;
+            foreach (var vm in _vm.Side)
+                if (vm != null && !string.IsNullOrEmpty(vm.UxId) && _buttons.TryGetValue(vm.UxId, out var entry) && entry.btn.gameObject.activeSelf &&
+                    entry.btn.Caption != null && !string.IsNullOrEmpty(entry.btn.Caption.text))
+                    captionWidth = Mathf.Max(captionWidth, Mathf.Ceil(entry.btn.Caption.preferredWidth) + 2);
+            float captionReserve = captionWidth > 0 ? captionWidth + SideCaptionGap : 0;
+            foreach (var id in new[] { "quest", "mail", "bag", "codex", "settings" })
+            {
+                var caption = _buttons["island.side." + id].btn.Caption;
+                caption.rectTransform.sizeDelta = new Vector2(captionWidth, Mathf.Max(16, caption.preferredHeight));
+                caption.gameObject.SetActive(captionWidth > 0);
+            }
+            _sideContent.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(Mathf.CeilToInt(captionReserve), 8, 8, 0);
+            float resourcesHeight = LayoutResources(rootWidth, sideWidth + 8 + captionReserve);
 
             float mainWidth = Mathf.Max(3 * 64 + 2 * Tokens.Space4, rootWidth - _reservedLeftWidth - 3 * Tokens.HudMargin);
             float tileWidth = 64;
@@ -528,7 +556,7 @@ namespace Dravio.UI.Screens
                 sideBottom += tileHeight + Tokens.Space2;
             float sideAvailable = Mathf.Max(Tokens.TouchMin, rootHeight - 2 * Tokens.HudMargin - sideBottom);
             Ui.Place(_side, Ui.TopRight, new Vector2(-Tokens.HudMargin, -Tokens.HudMargin),
-                new Vector2(sideWidth + 8, Mathf.Min(sideHeight, sideAvailable)));
+                new Vector2(sideWidth + 8 + Mathf.Ceil(captionReserve), Mathf.Min(sideHeight, sideAvailable)));
             _side.gameObject.SetActive(sideHeight > 0);
 
             TopInset = Tokens.HudMargin + Mathf.Max(_avatar.gameObject.activeSelf ? _avatar.sizeDelta.y : 0,

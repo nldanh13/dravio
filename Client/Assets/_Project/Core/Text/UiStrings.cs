@@ -503,6 +503,7 @@ namespace Dravio.Core.Text
 
             add("ui.builder.idle", "Rảnh", "Idle");
             add("ui.builder.locked", "Mở thợ ở Nhà chính {hq}", "Unlocks at HQ {hq}");
+            add("ui.builder.locked_short", "Khóa", "Locked");
             add("ui.builder.target", "Lên cấp {n}", "To Lv {n}");
             add("ui.builder.done", "Xong", "Done");
 
@@ -613,7 +614,7 @@ namespace Dravio.Core.Text
             add("ui.dprof.tab.gear", "Trang bị", "Gear");
             add("ui.dprof.tab.evo", "Tiến hóa", "Evolution");
             add("ui.dprof.mode.advanced", "Chi tiết rồng", "Dragon details");
-            add("ui.dprof.mode.simple", "Đơn giản", "Simple");
+            add("ui.dprof.mode.simple", "Thu gọn", "Simple view");
             add("ui.mail.title", "Hộp thư", "Mail");
             add("ui.mail.tab.reward", "Phần thưởng", "Rewards");
             add("ui.mail.tab.notice", "Thông báo", "Notices");
@@ -1204,6 +1205,7 @@ namespace Dravio.Core.Text
             add("ui.local_pve.replay_invalid", "Bản ghi trận không hợp lệ; không phát lại.", "Invalid replay; not played.");
             add("ui.journey.step", "Bước {n}/{total} · {goal}", "Step {n}/{total} · {goal}");
             add("ui.journey.chip", "Hành trình {n}/{total}", "Journey {n}/{total}");
+            add("ui.journey.collapse", "Ẩn", "Hide");
             add("ui.journey.hq", "Nâng Nhà chính lên cấp {n}", "Upgrade the Main Hall to level {n}");
             add("ui.journey.egg", "1 trứng phổ thông", "1 common egg");
             add("ui.journey.builder", "Thợ xây thứ {n}", "Builder #{n}");

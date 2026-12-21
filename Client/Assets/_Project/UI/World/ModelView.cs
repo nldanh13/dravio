@@ -82,7 +82,7 @@ namespace Dravio.UI.World
                 if (islandShadow) view._animator.cullingMode = AnimatorCullingMode.CullCompletely;
             }
             view._lod = islandShadow;
-            view._lodPhase = (root.GetInstanceID() & 1023) / 1023f;
+            view._lodPhase = (root.GetEntityId().GetHashCode() & 1023) / 1023f;
             return view;
         }
 

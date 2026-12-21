@@ -15,7 +15,7 @@ namespace Dravio.UI.Screens
     /// <summary>
     /// Lớp UI bám cảnh 3D (L0): mỗi công trình có nhãn tên + cấp và thanh tiến độ khi đang nâng, bong bóng thu hoạch
     /// khi đệm ≥ 50% (H03 §1, UX08 B1, C-20). Vị trí chiếu từ nóc công trình trong <see cref="IslandWorld"/> mỗi frame.
-    /// Ở mức toàn đảo chỉ giữ cấp và bong bóng để không rối. Chạm bong bóng gửi <c>UI_building_collect</c>;
+    /// Ở mức toàn đảo (hoặc khi hết chỗ) nhãn rút gọn chỉ còn tên, bỏ cấp, để không rối. Chạm bong bóng gửi <c>UI_building_collect</c>;
     /// chạm công trình do camera đảo bắt (UiRoot), không qua lớp này.
     /// </summary>
     public sealed class IslandScene : ViewBase
@@ -154,13 +154,34 @@ namespace Dravio.UI.Screens
                 if (!visible) continue;
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(_rect, sp, null, out var local);
                 it.Root.anchoredPosition = local;
-                bool name = !overview && CanPlaceLabel(local, it.FullWidth, it.LabelHeight);
-                float width = name ? it.FullWidth : it.CompactWidth;
-                bool show = name || CanPlaceLabel(local, width, it.LabelHeight);
+                // Nhãn đầy đủ (tên + cấp) thử giữa, lệch phải, lệch trái rồi dưới nóc trước khi rút gọn,
+                // để hai công trình sát nhau không làm một nhãn chỉ còn mỗi con số.
+                bool full = false;
+                Vector2 offset = Vector2.zero;
+                for (int slot = 0; !overview && slot < LabelSlots; slot++)
+                {
+                    var candidate = LabelOffset(slot, it.FullWidth, it.LabelHeight);
+                    if (!CanPlaceLabel(local + candidate, it.FullWidth, it.LabelHeight)) continue;
+                    full = true;
+                    offset = candidate;
+                    break;
+                }
+                float width = full ? it.FullWidth : it.CompactWidth;
+                if (!full)
+                    for (int slot = 0; slot < LabelSlots; slot++)
+                    {
+                        var candidate = LabelOffset(slot, width, it.LabelHeight);
+                        if (!CanPlaceLabel(local + candidate, width, it.LabelHeight)) continue;
+                        offset = candidate;
+                        break;
+                    }
+                bool show = full || CanPlaceLabel(local + offset, width, it.LabelHeight);
                 it.Pill.sizeDelta = new Vector2(width, it.LabelHeight);
-                if (it.Name.gameObject.activeSelf != name) it.Name.gameObject.SetActive(name);
+                it.Pill.anchoredPosition = offset;
+                // Rút gọn giữ tên (người chơi nhận công trình bằng tên), bỏ chip cấp.
+                if (it.LevelChip.gameObject.activeSelf != full) it.LevelChip.gameObject.SetActive(full);
                 if (it.Pill.gameObject.activeSelf != show) it.Pill.gameObject.SetActive(show);
-                if (show) _labelBounds.Add(LabelBounds(local, width, it.LabelHeight));
+                if (show) _labelBounds.Add(LabelBounds(local + offset, width, it.LabelHeight));
             }
             foreach (var kv in _dragonBadges)
             {
@@ -176,6 +197,21 @@ namespace Dravio.UI.Screens
                 kv.Value.root.anchoredPosition = local;
                 bool covered = Covered(sp);
                 kv.Value.group.alpha = covered ? 0f : 1f;
+            }
+        }
+
+        const int LabelSlots = 4;
+
+        /// <summary>Vị trí thử cho nhãn so với nóc công trình: giữa · lệch phải · lệch trái · dưới nóc.</summary>
+        static Vector2 LabelOffset(int slot, float width, float height)
+        {
+            float side = Mathf.Max(0, width * 0.5f - 16);
+            switch (slot)
+            {
+                case 1: return new Vector2(side, 0);
+                case 2: return new Vector2(-side, 0);
+                case 3: return new Vector2(0, -(height + 12));
+                default: return Vector2.zero;
             }
         }
 
@@ -226,15 +262,22 @@ namespace Dravio.UI.Screens
             it.Root.sizeDelta = new Vector2(10, 10);
             UxId.Tag(it.Root.gameObject, "island.scene.building");
 
-            // Nhãn: chip cấp màu theo loại + tên trên nền tối (không nhận chạm để không che công trình).
+            // Nhãn: vạch màu theo loại · tên · "Cấp n" chữ nhạt (không nhận chạm để không che công trình).
+            // Cấp không còn là số trong vòng tròn màu: dạng đó dễ đọc nhầm thành huy hiệu thông báo.
             var pill = Ui.Image(it.Root, "Pill", Tokens.BgPanel, 11);
             it.Pill = pill.rectTransform;
             Ui.Place(pill.rectTransform, Ui.BottomCenter, Vector2.zero, new Vector2(10, 22));
-            var chip = Ui.Image(pill.rectTransform, "LevelChip", ColorOf(vm.TypeId), 8);
-            it.LevelChip = chip.rectTransform;
-            it.Level = Ui.Text(chip.rectTransform, "Level", vm.LevelText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-            Ui.Stretch(it.Level.rectTransform, 4, 4, 0, 0);
-            it.Name = Ui.Text(pill.rectTransform, "Name", vm.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft);
+            var accent = Ui.Image(pill.rectTransform, "TypeAccent", ColorOf(vm.TypeId), 2);
+            accent.rectTransform.anchorMin = new Vector2(0, 0);
+            accent.rectTransform.anchorMax = new Vector2(0, 1);
+            accent.rectTransform.pivot = new Vector2(0, 0.5f);
+            accent.rectTransform.anchoredPosition = new Vector2(4, 0);
+            accent.rectTransform.sizeDelta = new Vector2(4, -8);
+            it.Name = Ui.Text(pill.rectTransform, "Name", vm.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            var chip = Ui.Node("LevelChip", pill.rectTransform);
+            it.LevelChip = chip;
+            it.Level = Ui.Text(chip, "Level", LevelLabel(vm.LevelText), Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft);
+            Ui.Stretch(it.Level.rectTransform);
 
             it.JobBar = Ui.Bar(it.Root, "Job", Tokens.BrandPrimary, 5);
             Ui.Place((RectTransform)it.JobBar.transform, Ui.BottomCenter, new Vector2(0, -8), new Vector2(56, 5));
@@ -273,18 +316,23 @@ namespace Dravio.UI.Screens
             return it;
         }
 
+        /// <summary>"3" → "Cấp 3"; chuỗi đã có chữ (hoặc rỗng) giữ nguyên.</summary>
+        static string LevelLabel(string levelText) =>
+            int.TryParse(levelText, out var n) ? Loc.Format("ui.hud.level", ("n", n.ToString())) : levelText ?? "";
+
         static void Bind(Item it, SceneBuildingVM vm)
         {
-            it.Level.text = vm.LevelText;
+            it.Level.text = LevelLabel(vm.LevelText);
             it.Name.text = vm.NameText;
-            float levelWidth = Mathf.Max(22, Mathf.Ceil(it.Level.preferredWidth) + 8);
-            float nameWidth = Mathf.Ceil(it.Name.preferredWidth);
-            float textHeight = Mathf.Max(Ui.TextHeight(it.Level, levelWidth - 8, 16), Ui.TextHeight(it.Name, nameWidth, 16));
+            float levelWidth = Mathf.Ceil(it.Level.preferredWidth) + 2;
+            float nameWidth = Mathf.Ceil(it.Name.preferredWidth) + 2;
+            float textHeight = Mathf.Max(Ui.TextHeight(it.Level, levelWidth, 16), Ui.TextHeight(it.Name, nameWidth, 16));
             it.LabelHeight = textHeight + 6;
-            it.CompactWidth = 3 + levelWidth + 8;
-            it.FullWidth = it.CompactWidth + 4 + nameWidth;
-            Ui.Place(it.LevelChip, Ui.MiddleLeft, new Vector2(3, 0), new Vector2(levelWidth, textHeight));
-            Ui.Place(it.Name.rectTransform, Ui.MiddleLeft, new Vector2(3 + levelWidth + 4, 0), new Vector2(nameWidth, textHeight));
+            const float left = 12, gap = 6, right = 8;
+            it.CompactWidth = left + nameWidth + right;
+            it.FullWidth = left + nameWidth + gap + levelWidth + right;
+            Ui.Place(it.Name.rectTransform, Ui.MiddleLeft, new Vector2(left, 0), new Vector2(nameWidth, textHeight));
+            Ui.Place(it.LevelChip, Ui.MiddleLeft, new Vector2(left + nameWidth + gap, 0), new Vector2(levelWidth, textHeight));
             Ui.Place(it.Bubble, Ui.BottomCenter, new Vector2(0, it.LabelHeight + 2), new Vector2(48, 48));
             it.JobBar.gameObject.SetActive(vm.Busy);
             if (vm.Busy) it.JobBar.Set(vm.Job01);

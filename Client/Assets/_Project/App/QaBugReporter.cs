@@ -72,16 +72,18 @@ namespace Dravio.App
         {
             float size = Mathf.Max(48, Screen.dpi > 0 ? Screen.dpi * 0.3f : 48);
             var safe = Screen.safeArea;
-            var rect = new Rect(safe.xMax - size - 8, Screen.height - safe.yMax + size * 1.6f, size, size);
+            // Giữa mép dưới vùng an toàn: không đè cột biểu tượng bên phải hay mép màn, và đủ rộng cho chữ.
+            float width = size * 1.5f;
+            var rect = new Rect(safe.center.x - width / 2f, Screen.height - safe.yMin - size - 8, width, size);
             GUI.depth = -1000;
-            var style = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(size * 0.45f) };
+            var style = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(size * 0.32f), clipping = TextClipping.Overflow };
             GUI.enabled = !_busy;
             if (GUI.Button(rect, "BUG", style)) Trigger();
             GUI.enabled = true;
             if (_status != null && Time.unscaledTime < _statusUntil)
             {
                 var label = new GUIStyle(GUI.skin.box) { fontSize = Mathf.RoundToInt(size * 0.3f), wordWrap = true };
-                GUI.Box(new Rect(safe.xMax - size * 7 - 8, rect.yMax + 8, size * 7, size * 1.2f), _status, label);
+                GUI.Box(new Rect(safe.center.x - size * 3.5f, rect.yMin - size * 1.2f - 8, size * 7, size * 1.2f), _status, label);
             }
         }
 

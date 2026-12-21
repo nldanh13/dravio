@@ -23,6 +23,11 @@ namespace Dravio.UI.World
         // Calibrate the 70% gameplay level to allow pan even on a wide
         // landscape viewport. The long distance to world view uses its own range.
         public const float MidDistance = 64f;
+        /// <summary>
+        /// Khung mở màn đảo: gần hơn mức vừa để vùng đã xây chiếm phần lớn màn (nhà chính 5 × 5 ≈ 1/4 chiều cao),
+        /// nới ra tối đa tới mức vừa khi vùng đã xây rộng hơn <see cref="BuiltAreaScreenShare"/> bề ngang màn.
+        /// </summary>
+        public const float StartDistance = 46f, BuiltAreaScreenShare = 0.6f;
         public float Zoom01 => Distance <= MidDistance
             ? Mathf.Lerp(1f, DefaultIslandZoom, Mathf.InverseLerp(NearDistance, MidDistance, Distance))
             : Mathf.Lerp(DefaultIslandZoom, 0f, Mathf.InverseLerp(MidDistance, FarDistance, Distance));
@@ -102,6 +107,9 @@ namespace Dravio.UI.World
                 Apply();
             }
         }
+
+        /// <summary>Điểm nhìn sau khi giới hạn trong đảo ở khoảng cách cho trước (để so khung mặc định).</summary>
+        public Vector3 Clamped(Vector3 focus, float distance) => Clamp(focus, distance);
 
         // Clamp the projected ground footprint as well as the focus. If the
         // viewport is larger than the island at overview zoom, pin that axis
