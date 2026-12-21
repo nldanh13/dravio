@@ -16,6 +16,23 @@
   "damage_formula": "max(1,round(ATK*coef*100/(100+DEF)))",
   "max_shield_hp_percent": 25,
   "hard_cc_max_seconds_in_10s": 3,
+  "hard_cc_immunity_seconds": 1,
+  "same_stat_modifier_rule": "strongest_buff_plus_strongest_debuff_per_stat",
+  "dispel_tiers": {
+   "basic": {
+    "dispel": "any_cleanse",
+    "covers": "element statuses STS_001-STS_009 except root, stat buffs and debuffs"
+   },
+   "hard_cc": {
+    "dispel": "strong_cleanse_only",
+    "covers": "root (STS_002) and freeze (REA_002)"
+   },
+   "locked": {
+    "dispel": "never",
+    "covers": "boss and stage mechanics, shields, effects flagged undispellable"
+   }
+  },
+  "effect_rules_source": "D09.28-D09.30, Duy Anh chốt 2026-12-21",
   "crit_max_percent": 35,
   "crit_multiplier_max": 1.75,
   "element_resistance_max_percent": 60,

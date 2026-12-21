@@ -32,6 +32,8 @@ namespace Dravio.UI.Screens
         float _introStart = -1, _shake, _sentAt = -10;
         string _focused;
         TutorialStepVM _vm;
+        // Nền mờ phủ kín màn mà không có đích để chạm là trạng thái "ảnh vẫn động nhưng bấm không ăn".
+        readonly Dravio.Core.InputBlockWatchdog _watchdog = new Dravio.Core.InputBlockWatchdog();
 
         public static TutorialOverlay Create(RectTransform layer, GameContext ctx)
         {
@@ -159,6 +161,17 @@ namespace Dravio.UI.Screens
             }
 
             Vector2? hole = AnchorPoint(world);
+            // Đích không tìm thấy (công trình chưa dựng, rồng ngoài khung, lỗi giữa chừng): nền phủ kín, không có lỗ.
+            // Quá 8 giây thì nhả cảm ứng để người chơi tự đi tiếp; bước vẫn giữ trên máy chủ, đích xuất hiện lại thì lớp phủ quay lại.
+            bool stranded = _vm.Anchor != TutorialAnchor.None && hole == null;
+            if (_watchdog.Observe(stranded, Time.unscaledTime, _vm.Def.Id + "/" + _vm.AnchorId))
+                Debug.LogWarning("[Dravio] input-watchdog: tutorial " + _vm.Def.Id + " had no target for " +
+                    _watchdog.LimitSeconds + "s; touch released");
+            if (_watchdog.Released)
+            {
+                Hide();
+                return;
+            }
             Layout(hole);
         }
 
