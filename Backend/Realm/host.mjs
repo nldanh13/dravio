@@ -135,7 +135,7 @@ async function main() {
       await game.gracefullyShutdown(false);
       await social.shutdown();
       if (redis.isOpen) redis.destroy();
-      lease.release();
+      await lease.release();
       await pool.end();
       clearTimeout(timer);
       process.exit(code);

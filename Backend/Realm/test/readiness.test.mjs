@@ -37,7 +37,7 @@ test('merge inspection is read-only; FTUE counts first observations and deduplic
     const pool=new pg.Pool({connectionString,options:'-c search_path='+schema});
     let lease;
     t.after(async()=>{
-      lease?.release();
+      await lease?.release();
       await pool.end();
       await admin.query('DROP SCHEMA '+schema+' CASCADE');
       await admin.end();

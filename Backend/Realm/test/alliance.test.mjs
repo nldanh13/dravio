@@ -41,7 +41,7 @@ test('private guilds persist and isolate membership, chat and rallies across rec
     const leases = [], services = [];
     t.after(async () => {
       await Promise.all(services.map(s => s.close()));
-      leases.forEach(lease => lease.release());
+      await Promise.all(leases.map(lease => lease.release()));
       if (redis.isOpen) redis.destroy();
       await pool.end();
       await admin.query('DROP SCHEMA ' + schema + ' CASCADE');
