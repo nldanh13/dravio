@@ -172,7 +172,9 @@ namespace Dravio.UI.Kit
 
             b.Outline = Ring(bgRt, "Outline", Tokens.TextSecondary, kind == ButtonKind.Round ? 64 : radius, 2f);
 
-            bool hudSide = kind == ButtonKind.Icon && uxId != null && uxId.StartsWith("island.side.", System.StringComparison.Ordinal);
+            // Nút vuông của HUD đảo (cột phải + nhóm mục tiêu có Việc cần làm) dùng art biểu tượng như nút tròn.
+            bool hudSide = kind == ButtonKind.Icon && uxId != null &&
+                (uxId.StartsWith("island.side.", System.StringComparison.Ordinal) || uxId == "island.main.todo");
             if (kind == ButtonKind.Round || hudSide)
             {
                 string hud = uxId == null ? null : uxId.Substring(uxId.LastIndexOf('.') + 1);

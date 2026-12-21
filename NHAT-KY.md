@@ -20,6 +20,13 @@
 
 ## Những lần cập nhật gần nhất
 
+### 21/12/2026 · Sắp lại bố cục HUD đảo theo nhóm
+
+- Nhóm mục tiêu về một chỗ, ngay dưới avatar: Nhiệm vụ · Việc cần làm · chip "Hành trình n/10" (thẻ mở ra nằm ngay dưới).
+- Nút chính thành một hàng thẳng PvE · Rồng · Xây, Xây sát góc phải dưới. Cột phải còn Cài đặt (trên cùng) · Hộp thư · Túi · Codex.
+- Thợ rảnh/khóa thành viên trạng thái "Thợ ●●○" ngay sau dải tài nguyên (không còn ô búa trùng nút Xây). "Đã lưu" bản dev thành viên nhỏ chữ 12 sp.
+- Dải tài nguyên ôm sát số; nhãn công trình chỉ hiện tên ở mức mở màn ("Cấp n" khi phóng gần); camera mở màn đẩy cụm nhà lệch trái khỏi cột nút phải.
+
 ### 21/12/2026 · HUD đảo gọn hơn nữa
 
 - Thợ rảnh/khóa thành một hàng biểu tượng búa 48 dp (rảnh: chấm xanh; khóa: mờ), chỉ việc đang chạy mới là thẻ chữ. Thẻ hành trình hẹp còn 272 dp, nút "Ẩn" chỉ là chữ. Nút lưu (bản dev) chỉ ghi "Đã lưu · giờ" và rộng theo chữ.

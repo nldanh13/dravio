@@ -440,6 +440,7 @@ namespace Dravio.Core.Text
             add("ui.btn.more", "Thêm", "More");
 
             add("ui.hud.level", "Cấp {n}", "Lv {n}");
+            add("ui.hud.builders", "Thợ", "Builders");
             add("ui.hud.main.todo", "Việc cần làm", "To-do");
             add("ui.campaign.home", "Đảo của tôi", "My island");
             add("ui.pve.history", "Lịch sử đấu", "Battle history");

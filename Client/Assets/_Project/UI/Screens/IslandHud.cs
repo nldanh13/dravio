@@ -34,11 +34,12 @@ namespace Dravio.UI.Screens
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (Ctx.Campaign)
             {
-                // Chỉ là lối vào màn lưu/tải của bản dev: nút phụ một dòng, không giành màu nút chính.
-                _campaign = Ui.Button(_leftContent, ButtonKind.Secondary, "", "island.campaign");
-                _campaign.transform.SetAsFirstSibling();
+                // Chỉ là trạng thái lưu của bản dev: viên kem nhỏ chữ 12 sp ở đáy cột trái, không nổi hơn nút chơi.
+                _campaign = Ui.Button(_leftContent, ButtonKind.Icon, "", "island.campaign", new Vector2(96, 32));
+                _campaign.Label.fontSize = Tokens.TypeCaption;
+                _campaign.transform.SetAsLastSibling();
                 _core = Ui.Button(_leftContent, ButtonKind.Secondary, "", "island.core");
-                _core.transform.SetSiblingIndex(1);
+                _core.transform.SetSiblingIndex(_campaign.transform.GetSiblingIndex());
                 _core.Clicked += () =>
                 {
                     if (isActiveAndEnabled && _core.isActiveAndEnabled && Ctx.State.Core.Enabled &&
@@ -84,14 +85,13 @@ namespace Dravio.UI.Screens
         }
 
         /// <summary>
-        /// Thẻ "Hành trình đầu tiên" (S04 §5) nằm trên thanh thợ trong cột trái; chiều cao theo chữ và hành động.
-        /// Nút "Ẩn" thu gọn thành chip "Hành trình n/10"; cột cuộn khi vượt vùng an toàn.
+        /// Hành trình (S04 §5) thuộc nhóm mục tiêu trên cùng bên trái: chip "Hành trình n/10" nối cuối hàng
+        /// Nhiệm vụ · Việc cần làm; chạm chip mở thẻ đầy đủ ngay dưới hàng đó, nút "Ẩn" thu lại.
         /// </summary>
         void BuildJourney(RectTransform root)
         {
-            var card = Ui.Panel(_leftContent, "Journey", Tokens.RadiusM);
+            var card = Ui.Panel(root, "Journey", Tokens.RadiusM);
             _journey = card.rectTransform;
-            _journey.SetAsFirstSibling();
             Ui.Size(card, JourneyW, JourneyH);
             UxId.Tag(card.gameObject, "journey.card");
             _journeyStep = Ui.Text(_journey, "Step", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
@@ -107,9 +107,9 @@ namespace Dravio.UI.Screens
             Ui.Place((RectTransform)collapse.transform, Ui.TopRight, new Vector2(-4, -4), new Vector2(JourneyCollapse, JourneyCollapse));
             collapse.Clicked += () => { _journeyCollapsed = true; Refresh(); };
 
-            var chip = Ui.Button(_leftContent, ButtonKind.Secondary, "", "journey.chip", new Vector2(160, 48));
+            // Cùng kiểu viên kem với hai nút mục tiêu bên cạnh, không phải khối xanh nổi bật.
+            var chip = Ui.Button(root, ButtonKind.Icon, "", "journey.chip", new Vector2(160, 48));
             _journeyChip = (RectTransform)chip.transform;
-            _journeyChip.SetSiblingIndex(1);
             Ui.Size(chip, 160, Tokens.TouchMin);
             _journeyChipText = chip.Label;
             chip.Clicked += () => { _journeyCollapsed = false; Refresh(); };
@@ -184,19 +184,38 @@ namespace Dravio.UI.Screens
             v.childForceExpandHeight = false;
             for (int i = 0; i < 3; i++)
                 _builders.Add(BuilderSlotView.Create(col, i, this));
-            // Ô rảnh và ô khóa không có tiến độ: gộp thành một hàng chip thấp ở đáy cột
-            // thay vì mỗi ô một thẻ đầy chiều ngang (cột trái chiếm ít màn hơn).
-            _compactBuilders = Ui.Node("BuildersCompact", col);
-            Ui.Row(_compactBuilders, Tokens.Space2, TextAnchor.LowerLeft);
-            _compactBuilders.gameObject.SetActive(false);
+            // Thợ rảnh/khóa là trạng thái, không phải nút điều hướng: một viên "Thợ ● ● ○" cạnh thanh tài nguyên
+            // (vùng trạng thái trên cùng), khác hẳn khung vuông của nút và không dùng biểu tượng búa của nút Xây.
+            var pill = Ui.Panel(root, "BuilderStatus", 18, raycast: true, slot: "frame.chip");
+            pill.pixelsPerUnitMultiplier = 1.5f;
+            _builderPill = pill.rectTransform;
+            UxId.Tag(pill.gameObject, "island.hud.builders");
+            _builderLabel = Ui.Text(_builderPill, "Label", Loc.Get("ui.hud.builders"), Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            _compactBuilders = Ui.Node("Dots", _builderPill);
+            Ui.Row(_compactBuilders, 0, TextAnchor.MiddleLeft);
+            var tap = pill.gameObject.AddComponent<Button>();
+            tap.targetGraphic = pill;
+            tap.transition = Selectable.Transition.None;
+            tap.onClick.AddListener(() =>
+            {
+                if (!isActiveAndEnabled || !SharedIslandHud.AllowsNavigation(tap)) return;
+                foreach (var b in _builders)
+                    if (b.gameObject.activeSelf && b.Compact && !b.Locked) { OpenBuilderTarget(b.Slot); return; }
+                foreach (var b in _builders)
+                    if (b.gameObject.activeSelf && b.Compact) { OpenBuilderTarget(b.Slot); return; }
+            });
+            pill.gameObject.SetActive(false);
         }
 
-        RectTransform _compactBuilders;
+        RectTransform _compactBuilders, _builderPill;
+        Text _builderLabel;
+        const float BuilderDot = 20;
+
+        float BuilderPillWidth(int dots) => dots <= 0 ? 0 : 12 + Mathf.Ceil(_builderLabel.preferredWidth) + 4 + dots * BuilderDot + 8;
 
         float LayoutBuilders(float dockWidth)
         {
-            // Thợ rảnh/khóa chỉ là một hàng biểu tượng búa 48 dp (rảnh: sáng + chấm xanh; khóa: mờ);
-            // chỉ việc đang chạy hoặc xong mới thành thẻ có chữ và thanh tiến độ.
+            // Việc đang chạy hoặc xong là thẻ có chữ + thanh tiến độ ở cột trái; ô rảnh/khóa thành chấm trong viên trạng thái.
             int compact = 0;
             float height = 0;
             int index = 0;
@@ -208,7 +227,7 @@ namespace Dravio.UI.Screens
                 {
                     if (rt.parent != _compactBuilders) rt.SetParent(_compactBuilders, false);
                     rt.SetAsLastSibling();
-                    builder.LayoutCompact();
+                    builder.LayoutCompact(BuilderDot);
                     compact++;
                 }
                 else
@@ -218,14 +237,24 @@ namespace Dravio.UI.Screens
                     height += builder.LayoutForWidth(dockWidth) + Tokens.Space2;
                 }
             }
-            _compactBuilders.SetAsLastSibling();
-            _compactBuilders.gameObject.SetActive(compact > 0);
-            if (compact > 0)
-            {
-                Ui.Size(_compactBuilders, dockWidth, Tokens.TouchMin);
-                height += Tokens.TouchMin + Tokens.Space2;
-            }
+            _compactCount = compact;
             return Mathf.Max(0, height - Tokens.Space2);
+        }
+
+        int _compactCount;
+
+        void PlaceBuilderPill()
+        {
+            bool show = _compactCount > 0 && _buildersCol.gameObject.activeSelf;
+            _builderPill.gameObject.SetActive(show);
+            if (!show) return;
+            float rowHeight = Mathf.Max(Tokens.TouchMin, _shared.ResourceRowHeight);
+            float width = BuilderPillWidth(_compactCount);
+            float labelWidth = Mathf.Ceil(_builderLabel.preferredWidth) + 2;
+            // Cùng độ cao và nét khung với dải tài nguyên (khung 40 trong hàng 48), nằm ngay sau nó.
+            Ui.Place(_builderPill, Ui.TopLeft, new Vector2(_shared.ResourcesRight + Tokens.Space2, -Tokens.HudMargin - 4), new Vector2(width, rowHeight - 8));
+            Ui.Place(_builderLabel.rectTransform, Ui.MiddleLeft, new Vector2(12, 0), new Vector2(labelWidth, rowHeight - 8));
+            Ui.Place(_compactBuilders, Ui.MiddleLeft, new Vector2(12 + labelWidth + 2, 0), new Vector2(_compactCount * BuilderDot, rowHeight - 8));
         }
 
         IslandHudVM _vm;
@@ -281,6 +310,7 @@ namespace Dravio.UI.Screens
         void ApplyDetailFocus()
         {
             _buildersCol.gameObject.SetActive(!_detailFocus && _vm != null && !_vm.TutorialMode);
+            if (!_buildersCol.gameObject.activeSelf) _builderPill.gameObject.SetActive(false);
         }
 
         void LateUpdate()
@@ -300,32 +330,44 @@ namespace Dravio.UI.Screens
             float dockWidth = 208;
             foreach (var builder in _builders)
                 if (builder.gameObject.activeSelf && !builder.Compact) dockWidth = Mathf.Max(dockWidth, builder.NaturalWidth);
-            if (_journey.gameObject.activeSelf || _reminder.gameObject.activeSelf)
-                dockWidth = Mathf.Max(dockWidth, JourneyW);
+            if (_reminder.gameObject.activeSelf) dockWidth = Mathf.Max(dockWidth, JourneyW);
             dockWidth = Mathf.Min(dockWidth, Mathf.Max(208, rootWidth * .42f));
-            // Preserve a real gutter to the three minimum-size main controls.
+            // Preserve a real gutter to the minimum-size main controls.
             // Narrower safe areas wrap the left cards and let the column scroll.
-            dockWidth = Mathf.Min(dockWidth, Mathf.Max(1, rootWidth - 3 * Tokens.HudMargin - 3 * 64 - 2 * Tokens.Space4));
-
-            _shared.Reflow(dockWidth);
-            _hudTopInset = _shared.TopInset;
+            dockWidth = Mathf.Min(dockWidth, Mathf.Max(1, rootWidth - 3 * Tokens.HudMargin - 4 * 56 - 3 * Tokens.Space4));
 
             float jobsHeight = LayoutBuilders(dockWidth);
-            Ui.Size(_buildersCol, dockWidth, jobsHeight);
-            float contentHeight = _buildersCol.gameObject.activeSelf ? jobsHeight : 0;
-            if (_journey.gameObject.activeSelf) contentHeight += LayoutJourney(dockWidth) + (contentHeight > 0 ? Tokens.Space2 : 0);
+            _shared.TopReserve = _buildersCol.gameObject.activeSelf && _compactCount > 0 ? BuilderPillWidth(_compactCount) + Tokens.Space2 : 0;
+            _shared.Reflow(dockWidth);
+            _hudTopInset = _shared.TopInset;
+            PlaceBuilderPill();
+
+            // Nhóm mục tiêu trên cùng bên trái: [Nhiệm vụ][Việc cần làm][Hành trình n/10]; thẻ mở ra nằm ngay dưới.
+            float goalsBottom = _hudTopInset;
+            float goalsAvailable = Mathf.Max(Tokens.TouchMin, rootWidth - _shared.GoalsRight - 2 * Tokens.HudMargin - 64);
             if (_journeyChip.gameObject.activeSelf)
             {
-                float chipWidth = Mathf.Min(dockWidth, _journeyChipText.preferredWidth + 32);
+                float chipWidth = Mathf.Min(goalsAvailable, _journeyChipText.preferredWidth + 32);
                 float chipHeight = Mathf.Max(Tokens.TouchMin, Ui.TextHeight(_journeyChipText, chipWidth - 24) + 12);
-                Ui.Size(_journeyChip, chipWidth, chipHeight);
-                contentHeight += chipHeight + (contentHeight > 0 ? Tokens.Space2 : 0);
+                Ui.Place(_journeyChip, Ui.TopLeft, new Vector2(_shared.GoalsRight, -_shared.GoalsTop), new Vector2(chipWidth, chipHeight));
+                goalsBottom = Mathf.Max(goalsBottom, _shared.GoalsTop + chipHeight + Tokens.Space2);
             }
+            if (_journey.gameObject.activeSelf)
+            {
+                float width = Mathf.Min(JourneyW, Mathf.Max(208, rootWidth * .42f));
+                float top = _shared.GoalsRight > Tokens.HudMargin ? _hudTopInset : _shared.GoalsTop;
+                float height = LayoutJourney(width);
+                Ui.Place(_journey, Ui.TopLeft, new Vector2(Tokens.HudMargin, -top), new Vector2(width, height));
+                goalsBottom = top + height + Tokens.Space2;
+            }
+
+            Ui.Size(_buildersCol, dockWidth, jobsHeight);
+            float contentHeight = _buildersCol.gameObject.activeSelf ? jobsHeight : 0;
             if (_reminder.gameObject.activeSelf) contentHeight += LayoutReminder(dockWidth) + (contentHeight > 0 ? Tokens.Space2 : 0);
             if (_campaign != null && _campaign.gameObject.activeSelf)
             {
-                float width = Mathf.Min(dockWidth, _campaign.Label.preferredWidth + 32);
-                float height = Mathf.Max(Tokens.TouchMin, Ui.TextHeight(_campaign.Label, width - 32) + 12);
+                float width = Mathf.Min(dockWidth, _campaign.Label.preferredWidth + 24);
+                float height = Mathf.Max(32, Ui.TextHeight(_campaign.Label, width - 24) + 8);
                 Ui.Size(_campaign, width, height);
                 contentHeight += height + (contentHeight > 0 ? Tokens.Space2 : 0);
             }
@@ -349,8 +391,7 @@ namespace Dravio.UI.Screens
                 }
             }
 #endif
-            float top = _hudTopInset;
-            float availableHeight = Mathf.Max(Tokens.TouchMin, rootHeight - top - Tokens.HudMargin);
+            float availableHeight = Mathf.Max(Tokens.TouchMin, rootHeight - goalsBottom - Tokens.HudMargin);
             Ui.Place(_leftDock, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin),
                 new Vector2(dockWidth, Mathf.Min(contentHeight, availableHeight)));
             _leftDock.gameObject.SetActive(contentHeight > 0);
@@ -415,7 +456,8 @@ namespace Dravio.UI.Screens
     {
         Text _title;
         Text _detail;
-        Image _icon, _ready;
+        Image _ready;
+        Color _bgColor;
         ProgressBar _bar;
         Image _bg;
         Button _button;
@@ -440,13 +482,11 @@ namespace Dravio.UI.Screens
             Ui.Place(v._title.rectTransform, Ui.TopLeft, new Vector2(12, -8), new Vector2(184, 22));
             v._detail = Ui.Text(bg.rectTransform, "Detail", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
             Ui.Place(v._detail.rectTransform, Ui.TopLeft, new Vector2(12, -30), new Vector2(184, 16));
-            v._icon = Ui.Image(bg.rectTransform, "Hammer", Color.white);
-            v._icon.sprite = Skin.Sprite("icon.hud.build") ?? SpriteFactory.HudIcon("build");
-            v._icon.preserveAspect = true;
-            Ui.Place(v._icon.rectTransform, Ui.Center, Vector2.zero, new Vector2(28, 28));
-            v._icon.gameObject.SetActive(false);
-            v._ready = Ui.Image(bg.rectTransform, "Ready", Tokens.SuccessText, 5);
-            Ui.Place(v._ready.rectTransform, Ui.TopRight, new Vector2(-4, -4), new Vector2(10, 10));
+            v._bgColor = bg.color;
+            // Chấm trạng thái khi ô thu vào viên "Thợ": xanh = rảnh, vòng mờ = khóa.
+            v._ready = Ui.Image(bg.rectTransform, "Dot", Tokens.SuccessText, 6);
+            Ui.Place(v._ready.rectTransform, Ui.Center, Vector2.zero, new Vector2(12, 12));
+            v._ready.raycastTarget = false;
             v._ready.gameObject.SetActive(false);
             v._bar = Ui.Bar(bg.rectTransform, "Progress", Tokens.BrandPrimary, 6);
             Ui.Place((RectTransform)v._bar.transform, Ui.BottomLeft, new Vector2(12, 8), new Vector2(184, 6));
@@ -480,28 +520,40 @@ namespace Dravio.UI.Screens
             _detail.color = vm.State == SlotState.Done ? Tokens.SuccessText : Tokens.TextSecondary;
         }
 
-        /// <summary>Ô rảnh hoặc khóa, không có tiến độ hay dòng phụ: vẽ thành biểu tượng búa trong hàng chung.</summary>
+        public JobSlotVM Slot => _vm;
+        public bool Locked => _vm != null && _vm.State == SlotState.Locked;
+
+        /// <summary>Ô rảnh hoặc khóa, không có tiến độ hay dòng phụ: vẽ thành một chấm trong viên trạng thái "Thợ".</summary>
         public bool Compact => _vm != null && (_vm.State == SlotState.Idle || _vm.State == SlotState.Locked) &&
             string.IsNullOrEmpty(_vm.DetailText) && !_bar.gameObject.activeSelf;
 
-        /// <summary>Ô thu gọn: biểu tượng búa 48 × 48, không chữ. Chạm ô khóa vẫn báo điều kiện mở bằng toast.</summary>
-        public void LayoutCompact()
+        /// <summary>Ô thu gọn: chấm 12 dp trong ô rộng <paramref name="width"/>, không khung, không chữ. Chạm ô khóa vẫn báo điều kiện mở.</summary>
+        public void LayoutCompact(float width)
         {
             _title.gameObject.SetActive(false);
             _detail.gameObject.SetActive(false);
-            _icon.gameObject.SetActive(true);
-            bool locked = _vm.State == SlotState.Locked;
-            _icon.color = locked ? new Color(1, 1, 1, 0.35f) : Color.white;
-            _ready.gameObject.SetActive(!locked);
-            Ui.Size(_bg, Tokens.TouchMin, Tokens.TouchMin);
+            _ready.gameObject.SetActive(true);
+            bool locked = Locked;
+            _ready.color = locked ? new Color(Tokens.TextDisabled.r, Tokens.TextDisabled.g, Tokens.TextDisabled.b, 0.55f) : Tokens.SuccessText;
+            _ready.rectTransform.sizeDelta = locked ? new Vector2(10, 10) : new Vector2(12, 12);
+            _bg.color = new Color(0, 0, 0, 0);
+            SetFrame(false);
+            Ui.Size(_bg, width, 32);
+        }
+
+        void SetFrame(bool shown)
+        {
+            var ring = _bg.transform.Find("NightBorder");
+            if (ring != null && ring.gameObject.activeSelf != shown) ring.gameObject.SetActive(shown);
         }
 
         public float LayoutForWidth(float width)
         {
             _title.gameObject.SetActive(true);
             _detail.gameObject.SetActive(true);
-            _icon.gameObject.SetActive(false);
             _ready.gameObject.SetActive(false);
+            _bg.color = _bgColor;
+            SetFrame(true);
             float textWidth = Mathf.Max(1, width - 24);
             float titleHeight = Ui.TextHeight(_title, textWidth, 22);
             float detailHeight = string.IsNullOrEmpty(_detail.text) ? 0 : Ui.TextHeight(_detail, textWidth, 16);
