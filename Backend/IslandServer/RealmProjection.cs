@@ -41,7 +41,7 @@ namespace Dravio.IslandServer
                 return new {
                     hp = stats.hp, atk = stats.atk, def = stats.def, element = d.ElementPrimary,
                     factors = rules.ElementStatus.Keys.ToDictionary(e => e, e =>
-                        (int)Math.Round(rules.Factor(d.ElementPrimary, e) * 100))
+                        rules.FactorPercent(d.ElementPrimary, e))
                 };
             }).ToArray();
             // Give the gateway the next short flight segment. Re-sample on each

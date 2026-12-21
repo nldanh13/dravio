@@ -30,6 +30,18 @@ namespace Dravio.Tests
             Assert.AreEqual(1f, R.Pve.Factor("fire", "earth"), "cặp không có trong bảng là 1");
         }
 
+        [TestCase("fire", "wood", 12_000, 120)]
+        [TestCase("fire", "water", 8_000, 80)]
+        [TestCase("fire", "earth", 10_000, 100)]
+        [TestCase("dark", "light", 12_000, 120)]
+        [TestCase("light", "light", 10_000, 100)]
+        public void Element_factors_are_exact_and_keep_the_existing_realm_percent_scale(
+            string attacker, string defender, int bp, int percent)
+        {
+            Assert.AreEqual(bp, R.Pve.FactorBasisPoints(attacker, defender));
+            Assert.AreEqual(percent, R.Pve.FactorPercent(attacker, defender));
+        }
+
         [Test]
         public void Map_marks_won_next_and_locked_stages()
         {

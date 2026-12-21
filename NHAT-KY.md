@@ -20,6 +20,13 @@
 
 ## Những lần cập nhật gần nhất
 
+### 21/12/2026 · Bảo vệ độ chính xác số liệu trong bản Unity chung
+
+- PvE và máy chủ vương quốc đọc hệ số khắc chế từ điểm cơ bản nguyên (10.000 = 100%). Giữ nguyên hệ số P1, cách làm tròn, định dạng bản lưu và thang phần trăm trên giao thức Realm. Dùng trung gian 64 bit ở các phép tính sát thương, hồi máu và khiên đã rà soát; chưa mở rộng trường chỉ số/replay sang 64 bit.
+- HUD hiển thị được toàn dải số nguyên 64 bit, kể cả giá trị âm nhỏ nhất; giữ K/M và locale VI/EN hiện hành. Kiểm thử xác nhận ID chuỗi và hai ID liền nhau lớn hơn giới hạn nguyên an toàn JavaScript không đổi qua save và snapshot gửi về Unity. Không thêm Snowflake, không di chuyển ID/hồ sơ hiện có.
+- Không đổi catalog, manifest, freeze, giá, PvP, gacha hay IAP; không đưa dữ liệu thật vào staging. Các mục phục hồi cache tải từ xa, chế độ chống quá nhiệt và đối soát thanh toán chưa thuộc lần này. Cần kiểm giao diện và lưu/mở lại trên Unity Windows thật.
+
+
 ### 21/12/2026 · Nền tảng thị trường quốc tế, biểu tượng nguyên tố và thông báo đẩy thông minh
 
 - Hồ sơ 18 locale của L10N 1.0 với chiều chữ, chuẩn hóa tag hệ điều hành và luật chỉ phát hành vi/en. Định dạng số tách khỏi bộ chữ UI (de-DE, fr-FR, hi-IN, chữ số Ả Rập), giá tiền thật chỉ là chuỗi nền tảng được cô lập hai chiều, helper bidi và luật lật bố cục RTL. Chưa bật locale mới, chưa có renderer chữ Ả Rập.

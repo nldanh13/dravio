@@ -47,14 +47,14 @@ namespace Dravio.Core.Text
 
         static string Compact(long value, NumberFormatInfo nfi)
         {
-            long abs = Math.Abs(value);
-            string sign = value < 0 ? "-" : "";
-            if (abs < 10_000)
+            if (value > -10_000 && value < 10_000)
                 return value.ToString("#,0", nfi);
-            long unit = abs >= 1_000_000 ? 1_000_000 : 1_000;
+            string sign = value < 0 ? "-" : "";
+            long unit = value <= -1_000_000 || value >= 1_000_000 ? 1_000_000 : 1_000;
             string suffix = unit == 1_000_000 ? "M" : "K";
-            // Làm tròn xuống tới một chữ số thập phân: 12.499 → 12,4K; 9.999.999 → 9,9M.
-            long tenths = abs / (unit / 10);
+            // Divide first: taking Math.Abs of long.MinValue directly would overflow.
+            // Truncate to one decimal: 12.499 → 12,4K; 9.999.999 → 9,9M.
+            long tenths = Math.Abs(value / (unit / 10));
             long whole = tenths / 10;
             long frac = tenths % 10;
             string body = whole.ToString("#,0", nfi);
