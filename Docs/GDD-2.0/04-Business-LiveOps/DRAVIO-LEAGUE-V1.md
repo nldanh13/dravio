@@ -26,6 +26,8 @@ Start one region deployment, no extra infrastructure P1. Regional legal/data res
 
 ## 4. Long-term attachment
 
+Đài Vinh Danh và cosmetic uy tín không cộng chỉ số: [G3.03](../05-Production/P3-IAP-GUARDRAILS-V1.md#g303-vinh-danh-không-phá-cân-bằng).
+
 P1 solo: personal island goals, care, Codex, lineage, PvE, achievements, optional personal thematic goals. Do not introduce seasonal rank or new daily compulsory chores. P2 exploration/research only when approved. P3 optional league, alliance/social separate gates; PvP spatial proof in INTERNATIONAL_ROSTER_RECONNECT_V1 remains required for island defense, not assumed necessary for separate arena prototype until mode chosen. P4 events candidate. Rotation themes Sprout/Ember/Harvest/Frost reuse existing assets and accessible content; no guaranteed new species or new asset each month. Cosmetic-first; no real-money IAP before separate soft launch gate. Returners keep all possessions, no decay of owned dragons or penalty for skipped season; no power compensation or pay-to-catch-up. Day7/30/90/180/365 retention and returning cohorts measure voluntarily chosen goals, not promises.
 
 ## 5. Verification / no activation
