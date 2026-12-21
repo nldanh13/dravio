@@ -117,6 +117,16 @@ internal static class RealmJourney
         Check(first.TrySend(ticketPayload),"retry support ticket");
         Check((await Wait(first,"ticket")).GetProperty("ticketReceipt").GetString()==ticketId,"idempotent support receipt");
         Check((await Send(second,"refresh")).GetProperty("tickets").GetArrayLength()==0,"support isolation");
+        // Config hand-off rides on every state push; mail is opt-in and private.
+        var beat = A.GetProperty("config");
+        Check(beat.GetProperty("config_version").GetInt32() == 1 &&
+            beat.GetProperty("config_sha256").GetString().Length == 64, "config version heartbeat");
+        Check(A.GetProperty("mail").GetArrayLength() == 0, "empty private mailbox");
+        Check(first.TrySend("{\"op\":\"config\",\"version\":1}"), "report applied config");
+        await Wait(first, "config");
+        Check(first.TrySend("{\"op\":\"config\",\"version\":99}"), "report unknown config");
+        Check((await Wait(first, "config", "error")).GetProperty("code").GetString() == "CONFIG_UPDATE_REQUIRED",
+            "unknown config refused");
         var created = await Send(first, "create", name:"Mây Cam");
         Check(created.GetProperty("guildLog")[0].GetProperty("action").GetString()=="create","guild create event");
         var guild = created.GetProperty("guildId").GetString();

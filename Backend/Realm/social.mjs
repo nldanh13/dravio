@@ -1,5 +1,7 @@
 import { createServer } from 'node:http';
 import { once } from 'node:events';
+import { createConfigChannel } from './config.mjs';
+import { createMailbox, ensureMail } from './mail.mjs';
 import { WebSocketServer, WebSocket } from 'ws';
 import { govOps } from './governance.mjs';
 import { createAllianceService, cleanText } from './alliance.mjs';
@@ -33,6 +35,9 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
   const arena = await createDuels({pool, realmId, fence, profile, online: id => peers.has(id)});
   const alliance = await createAllianceService({pool, redis, realmId, notify, profile, fence, online:()=>[...players].map(([id,p])=>({id,power:p.power}))});
   const support = process.env.DRAVIO_REALM_SUPPORT === '1' ? await createSupport({pool,realmId,fence}) : null;
+  // Balance config hand-off: the version rides on every state push (heartbeat).
+  const config = await createConfigChannel({onChange: () => notify()});
+  const mail = process.env.DRAVIO_REALM_MAIL === '1' ? (await ensureMail(pool), createMailbox({pool,realmId,fence})) : null;
   const status = createServer({headersTimeout: 5000, requestTimeout: 10000}, (req, res) => {
     const m = meter();
     if (req.method !== 'GET' || req.url !== '/healthz') return res.writeHead(404).end();
@@ -84,6 +89,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
   async function push(p, ack, receipt = null) {
     const details = await alliance.snapshot(p.id);
     const tickets = support ? await support.list(p.id) : [];
+    const inbox = mail ? await mail.list(p.id) : [];
     if (!present(p)) return;
     const now = seconds();
     const roster = [];
@@ -94,7 +100,8 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
     send(p, { op:'state', ack, me:p.id, now, hq:profile(p.id).hq,
       players:roster, watch:p.focus, actors:[...nearby(players, p.focus, now), ...(ambient ? ambientFlights(p.focus, now, peers.size) : [])], ...details,
       sites:profile(p.id).sites.filter(s => inArea(p.focus, s.x, s.y)),
-      ...arena.offer(p.id), duel:p.duel, supportAvailable:!!support, tickets, ticketReceipt:receipt });
+      ...arena.offer(p.id), duel:p.duel, supportAvailable:!!support, tickets, ticketReceipt:receipt,
+      config:config.heartbeat(), mail:inbox });
   }
 
   async function onProfile(id, raw) {
@@ -152,6 +159,16 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       const receipt = await support.submit(p.id,data,p.clientVersion);
       await push(p,data.op,receipt);
       return;
+    } else if (data.op === 'config') {
+      // The client reports the version it switched to at a scene transition.
+      if (!Number.isInteger(data.version) || !config.accepts(data.version)) {
+        send(p, {op:'error', ack:'config', code:'CONFIG_UPDATE_REQUIRED', config:config.heartbeat()});
+        return;
+      }
+      p.config = data.version;
+    } else if (data.op === 'mail_read') {
+      if (!mail) reject('Hộp thư chưa được bật.');
+      await mail.read(p.id, data.id);
     } else if ((guild.has(data.op)||govOps.has(data.op))) await alliance.action(p.id, data);
     else if (data.op !== 'refresh') reject('Thao tác không hợp lệ.');
     await push(p, data.op);
@@ -195,13 +212,22 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
   sockets.on('error', () => {});
   status.listen(port, '127.0.0.1');
   await once(status, 'listening');
-  const poll = setInterval(notify, 5000);
+  const poll = setInterval(() => {
+    // After the grace window, sessions still on a retired config reload.
+    // Legacy clients that never report a version are unaffected.
+    for (const peer of peers.values()) if (peer.config !== undefined && !config.accepts(peer.config)) {
+      send(peer, {op:'error', ack:'', code:'CONFIG_UPDATE_REQUIRED', config:config.heartbeat()});
+      peer.ws.close(4011);
+    }
+    notify();
+  }, 5000);
   return {
     onProfile, port:status.address().port,
     async shutdown() {
       closing = true;
       clearTimeout(refresh);
       clearInterval(poll);
+      config.close();
       // No new work or queued non-acknowledged commands after the gate.
       // Await existing durable commands before closing services/pool.
       await Promise.allSettled([...inflight]);

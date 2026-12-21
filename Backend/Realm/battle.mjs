@@ -1,6 +1,7 @@
 // Invitations are transient, results durable. No inventory, XP, rank or
 // campaign health changes are made by a friendly duel.
 import { randomUUID } from 'node:crypto';
+import { migrator } from './migrate.mjs';
 
 export function reject(message) {
   throw Object.assign(Error('Command refused'), { publicMessage: message });
@@ -60,7 +61,19 @@ export async function createDuels({pool, realmId, fence, profile, online}) {
   async function load(id) {
     const { rows } = await pool.query('SELECT replay FROM dravio_last_duel WHERE realm_id=$1 AND account_id=$2',
       [realmId, id]);
-    return rows[0]?.replay ?? null;
+    const stored = rows[0]?.replay;
+    if (!stored) return null;
+    // Lazy migration: upgrade a 1.0 blob in memory, then write it back once.
+    // The compare-and-set never overwrites a newer duel saved meanwhile, and a
+    // failed write-back still serves the upgraded view.
+    const { value, changed } = migrator.upgrade('duel_replay', stored);
+    if (changed) {
+      await pool.query(`WITH host AS (SELECT realm_id FROM dravio_realms WHERE realm_id=$1 AND fence=$2 FOR SHARE)
+        UPDATE dravio_last_duel d SET replay=$5::jsonb FROM host
+        WHERE d.realm_id=host.realm_id AND d.account_id=$3 AND d.replay=$4::jsonb`,
+        [realmId, fence, id, stored, value]).catch(() => {});
+    }
+    return value;
   }
   async function act(id, {op, id: other}) {
     const mine = profile(id), theirs = profile(other);
@@ -88,9 +101,9 @@ export async function createDuels({pool, realmId, fence, profile, online}) {
     try {
       const match = randomUUID(), at = Math.floor(Date.now() / 1000);
       const { rounds, leftWins } = simulate(match, mine.team, theirs.team);
-      const a = { id: match, enemy: theirs.name, win: leftWins, rounds, at };
-      const b = { id: match, enemy: mine.name, win: !leftWins, at,
-        rounds: rounds.map(({ left, right }) => ({ left: right, right: left })) };
+      const a = migrator.stamp('duel_replay', { id: match, enemy: theirs.name, win: leftWins, rounds, at });
+      const b = migrator.stamp('duel_replay', { id: match, enemy: mine.name, win: !leftWins, at,
+        rounds: rounds.map(({ left, right }) => ({ left: right, right: left })) });
       // One fenced SQL statement replaces both private, mirrored views.
       const result = await pool.query(`WITH host AS (
           SELECT realm_id FROM dravio_realms WHERE realm_id=$1 AND fence=$2 FOR SHARE
