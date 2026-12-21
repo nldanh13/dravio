@@ -41,6 +41,7 @@ namespace Dravio.UI.Navigation
             {
                 try { JsonUtility.FromJsonOverwrite(json, v); }
                 catch (System.ArgumentException) { v = new SettingsValues(); }
+                SettingsDefaults.Migrate(v, json);
             }
             Current = v;
         }
