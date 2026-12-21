@@ -642,8 +642,10 @@ namespace Dravio.UI.Navigation
             set
             {
                 if (_ctx.Campaign) return; // The campaign server supplies the previous visit.
-                PlayerPrefs.SetString(LastSeenKey + _ctx.Uid, value.ToString());
-                PlayerPrefs.Save();
+                // Only stage the value. PlayerPrefs.Save() writes the whole prefs file
+                // synchronously; on slow eMMC phones a save every 30 s during play is a
+                // visible hitch and counts toward ANR. Persist on pause/quit instead.
+                PlayerPrefs.SetString(LastSeenKey + _ctx.Uid, value.ToString(System.Globalization.CultureInfo.InvariantCulture));
             }
         }
 
@@ -728,12 +730,16 @@ namespace Dravio.UI.Navigation
 
         void OnApplicationPause(bool paused)
         {
-            if (paused && _ctx != null) LastSeen = _ctx.Now;
+            if (!paused || _ctx == null) return;
+            LastSeen = _ctx.Now;
+            PlayerPrefs.Save();
         }
 
         void OnApplicationQuit()
         {
-            if (_ctx != null) LastSeen = _ctx.Now;
+            if (_ctx == null) return;
+            LastSeen = _ctx.Now;
+            PlayerPrefs.Save();
         }
 
         // ── Hộp thoại và toast ────────────────────────────────────────────────────

@@ -20,6 +20,14 @@
 
 ## Những lần cập nhật gần nhất
 
+### 21/12/2026 · Tin chưa đọc theo mốc đã đọc, fuzz máy chủ, tăng tốc không trừ oan, bỏ ghi đĩa giữa lúc chơi
+
+- Realm: chat liên minh đếm tin chưa đọc từ mốc `chat_read_at` của từng người; gửi tin không ghi vào dòng của thành viên khác. Tab hiện "Trò chuyện (n)". Sự kiện `progress.hq` và truy vấn P50/P90 thời gian đạt từng cấp Nhà chính.
+- Fuzz có hạt giống cố định: bộ giải mã khung và luật lệnh của máy chủ đảo (C#), bộ lọc chat, khung niêm phong và phiên bản client (Node).
+- Vật phẩm tăng tốc tính lại thời gian còn lại lúc xử lý: việc đã xong không trừ, còn ít thì chỉ trừ số cần.
+- Client: nhịp 30 giây không còn gọi `PlayerPrefs.Save()`; cache chân dung ghi trên luồng nền. CI `check-runtime-hygiene.mjs` chặn bật rich text và ghi đĩa đồng bộ mới. Chuẩn âm thanh ADPCM/Vorbis Streaming, sprite thế giới lưới Tight.
+- Đối chiếu và backlog: [RISK-BATCH-8-BACKLOG](Docs/GDD-2.0/05-Production/RISK-BATCH-8-BACKLOG.md). Cần mở Unity để kiểm biên dịch và PlayMode.
+
 ### 21/12/2026 · Chế độ thử chữ dài trong Unity Editor
 
 - Theo UX07, thêm **Dravio → Kiểm thử → Thử chữ dài (+40%)** trước khi chọn **Chơi Dravio**. Tăng chiều dài chuỗi hiển thị, giữ nguyên gói VI/EN, mã khóa, giá trị tham số và dữ liệu lưu. Không đưa chế độ này vào bản build.

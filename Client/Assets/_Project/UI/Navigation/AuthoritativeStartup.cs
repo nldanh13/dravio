@@ -190,7 +190,9 @@ namespace Dravio.UI.Navigation
             if (now <= _lastRecorded || (!force && now - _lastRecorded < 30)) return;
             _lastRecorded = now;
             PlayerPrefs.SetString(SeenKey, now.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            PlayerPrefs.Save();
+            // The 30 s heartbeat only stages the value; a synchronous prefs write
+            // during play hitches slow phones. Pause, quit and session end flush.
+            if (force) PlayerPrefs.Save();
         }
 
         public void Pause(bool paused)

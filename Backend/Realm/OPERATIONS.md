@@ -228,7 +228,7 @@ Ngưỡng là tham số vận hành để bắt lỗi khai thác, không phải 
 
 ### Luồng phân tích tách khỏi PostgreSQL (`events.mjs`, `analytics.mjs`)
 
-Bật bằng `DRAVIO_REALM_ANALYTICS=1` cùng `DRAVIO_ANALYTICS_SALT` (64 ký tự hex, lưu trong kho bí mật). Host ghi sự kiện `session.open`, `session.close`, `island.command` (endpoint, trace id, thời gian từng chặng, tính năng bị tắt), `economy.delta` và `social.command` vào Redis Stream `dravio:<realm>:events` (giới hạn ~1 triệu mục, `DRAVIO_ANALYTICS_STREAM_MAX`). Ghi không chờ, khi Redis chậm thì bỏ sự kiện thay vì làm chậm người chơi; `/healthz` báo số `emitted`/`dropped`. Người chơi chỉ xuất hiện dưới dạng mã giả HMAC của UID, không có tên, token, chat hay payload.
+Bật bằng `DRAVIO_REALM_ANALYTICS=1` cùng `DRAVIO_ANALYTICS_SALT` (64 ký tự hex, lưu trong kho bí mật). Host ghi sự kiện `session.open`, `session.close`, `island.command` (endpoint, trace id, thời gian từng chặng, tính năng bị tắt), `economy.delta`, `social.command` và `progress.hq` vào Redis Stream `dravio:<realm>:events` (giới hạn ~1 triệu mục, `DRAVIO_ANALYTICS_STREAM_MAX`). Ghi không chờ, khi Redis chậm thì bỏ sự kiện thay vì làm chậm người chơi; `/healthz` báo số `emitted`/`dropped`. Người chơi chỉ xuất hiện dưới dạng mã giả HMAC của UID, không có tên, token, chat hay payload.
 
 Repo hiện dùng Node + Redis, không có NATS JetStream hay server Go như đặc tả gốc; Redis Stream với consumer group làm đúng vai hàng đợi bền này. Một exporter cho mỗi realm:
 
@@ -244,6 +244,20 @@ SELECT endpoint, count(*), quantile_cont(total_ms, 0.95) AS p95_ms
 FROM read_json_auto('D:/dravio-lake/realm=home/*/*/*.ndjson.gz', hive_partitioning = true)
 WHERE type = 'island.command' GROUP BY endpoint ORDER BY p95_ms DESC;
 ```
+
+**Bức tường tiến độ.** Sự kiện `progress.hq` (`hq`, `from`) ghi lần đầu mỗi phiên thấy người chơi ở một cấp Nhà chính và mỗi lần lên cấp. Thời gian đạt từng cấp tính từ lần mở phiên đầu tiên trong kho, theo phân vị:
+
+```sql
+WITH e AS (SELECT * FROM read_json_auto('D:/dravio-lake/realm=home/*/*/*.ndjson.gz', hive_partitioning = true)),
+start AS (SELECT player, min(ts) AS t0 FROM e WHERE type = 'session.open' GROUP BY player),
+reach AS (SELECT player, hq, min(ts) AS t FROM e WHERE type = 'progress.hq' GROUP BY player, hq)
+SELECT hq, count(*) AS players,
+  quantile_cont((t - t0) / 3600000.0, 0.5) AS p50_hours,
+  quantile_cont((t - t0) / 3600000.0, 0.9) AS p90_hours
+FROM reach JOIN start USING (player) GROUP BY hq ORDER BY hq;
+```
+
+Chỉ tính người chơi có `session.open` đầu tiên nằm trong kho (người cũ hơn sẽ bị tính thiếu). Chưa đo được loại tài nguyên gây tắc: lệnh bị từ chối mới chỉ có cờ `error`, chưa có mã lỗi và tài nguyên thiếu (backlog đợt 8).
 
 Đồng bộ thư mục lên Cloudflare R2/S3 bằng công cụ object storage của bạn; ClickHouse đọc cùng layout qua hàm `s3()`. Chưa có chính sách giữ dữ liệu: phải chốt thời hạn xóa và cơ sở pháp lý trước khi đo người chơi bên ngoài.
 

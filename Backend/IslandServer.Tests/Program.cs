@@ -626,6 +626,7 @@ internal static class Program
         try
         {
             RoomWorkerTests.Run(root.FullName);
+            FuzzTests.Run();
             FeaturePauseTests.Run(root.FullName);
             ServerClockAuthority(Path.Combine(root.FullName, "clock"));
             VirtualCalendar(Path.Combine(root.FullName, "calendar"));

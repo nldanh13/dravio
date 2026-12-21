@@ -197,7 +197,8 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       const receipt = await support.submit(p.id,data,p.clientVersion);
       await push(p,data.op,receipt);
       return;
-    } else if ((guild.has(data.op)||govOps.has(data.op))) await alliance.action(p.id, data);
+    } else if (data.op === 'read') await alliance.markRead(p.id, data.id);
+    else if ((guild.has(data.op)||govOps.has(data.op))) await alliance.action(p.id, data);
     else if (data.op !== 'refresh') reject('Thao tác không hợp lệ.');
     await push(p, data.op);
   }

@@ -32,6 +32,10 @@ jobs:
         run: |
           node --test Client/tools/tests/culture.test.mjs
           node Client/tools/check-culture.mjs
+      - name: Tắt rich text cho chữ người chơi, không ghi đĩa đồng bộ giữa lúc chơi
+        run: |
+          node --test Client/tools/tests/runtime-hygiene.test.mjs
+          node Client/tools/check-runtime-hygiene.mjs
       - name: Quyền Android trong manifest nguồn (APK được kiểm ở android-trial)
         run: |
           node --test Client/tools/tests/android-permissions.test.mjs
