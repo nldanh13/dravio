@@ -19,7 +19,7 @@ namespace Dravio.App
     {
         Action<Vector2> _placePointer;
         int _placementGeneration;
-        bool _panMap;
+        bool _panMap, _layoutPreviewOnly;
         IslandPlanningGrid _planningGrid;
         SliceSnapshot _gridRead;
 
@@ -45,6 +45,12 @@ namespace Dravio.App
         {
             _panMap = false;
             _placePointer = null;
+            if (_layoutPreviewOnly)
+            {
+                _layoutPreviewOnly = false;
+                _buildDefinition = _buildX = _buildY = "";
+                _buildRotation = 0;
+            }
             ShowPlanningGrid(false);
             if (_world == null) return;
             if (_world.Camera.PointerOverride != null)
@@ -86,9 +92,11 @@ namespace Dravio.App
         }
 
         string PlacementProblem(SliceSnapshot snapshot, LocalP1Command command)
+            => PlacementProblem(snapshot, command.DefinitionId, command.X, command.Y, command.Rotation);
+
+        string PlacementProblem(SliceSnapshot snapshot, string definition, int x, int y, int rotation)
         {
-            var state = LocalBuildPlacement.Check(snapshot, command.DefinitionId, command.X, command.Y,
-                command.Rotation, out var blocker);
+            var state = LocalBuildPlacement.Check(snapshot, definition, x, y, rotation, out var blocker);
             switch (state)
             {
                 case LocalPlacementState.Clear: return null;
@@ -110,7 +118,7 @@ namespace Dravio.App
 
         // Both the catalogue and a quest shortcut start a fresh preview.
         // Reviewing and confirming still require the live build controls.
-        void StartBuildDraft(SliceSnapshot snapshot, string definitionId)
+        void StartBuildDraft(SliceSnapshot snapshot, string definitionId, bool layoutOnly = false)
         {
             if (!OwnsSurface || _confirmAction != null || !_ctx.Bus.LocalP1Available ||
                 _ctx.Bus.LocalBusy || _ctx.Bus.BattlePending || !_ctx.GameState.CanWrite ||
@@ -119,6 +127,7 @@ namespace Dravio.App
             var choice = BuildingCatalog.P1.Get(definitionId);
             if (choice == null || choice.Prebuilt) return;
             EndPlacement();
+            _layoutPreviewOnly = layoutOnly;
             _buildDefinition = choice.TypeId;
             _buildRotation = 0;
             _buildX = _buildY = "";
@@ -133,7 +142,7 @@ namespace Dravio.App
 
         // A non-interactive label follows the ghost even when the user has
         // scrolled to the quote. Keep the explicit placement reason in the form.
-        Action<LocalP1Command, Color, string> BuildDraftMarker()
+        Action<int, int, int, Color, string> BuildDraftMarker()
         {
             var marker = Ui.Node("DraftLocation", MapMarkerLayer);
             UxId.Tag(marker.gameObject, "auth.build.marker");
@@ -151,10 +160,10 @@ namespace Dravio.App
                 ReserveMapControl(_canvas.Panel);
                 PlaceMapMarker(marker, PlacementReady ? _world.GhostTop : null, Tokens.TouchGap, tip.rectTransform);
             });
-            return (draft, tint, state) =>
+            return (x, y, rotation, tint, state) =>
             {
                 tip.color = edge.color = tint;
-                label.text = Loc.Get(state) + "\nX " + N(draft.X) + " · Y " + N(draft.Y) + " · " + N(draft.Rotation) + "°";
+                label.text = Loc.Get(state) + "\nX " + N(x) + " · Y " + N(y) + " · " + N(rotation) + "°";
                 marker.sizeDelta = new Vector2(Mathf.Ceil(label.preferredWidth) + 24, Mathf.Ceil(label.preferredHeight) + 12);
             };
         }
@@ -171,6 +180,13 @@ namespace Dravio.App
                 return;
             }
 
+            bool layoutOnly = _layoutPreviewOnly;
+            if (layoutOnly)
+            {
+                Label(body, Loc.Get("ui.layout_preview.title"), true, "auth.layout.title");
+                Label(body, Loc.Get("ui.layout_preview.hint"), id: "auth.layout.hint");
+                Button(body, Loc.Get("ui.layout_preview.exit"), "auth.layout.exit", () => ClearSelection());
+            }
             Button(body, Loc.Format("ui.local_p1.change_building", ("name", def.Name.Get(Loc.Current))), "auth.build.change", () =>
             {
                 EndPlacement();
@@ -280,10 +296,10 @@ namespace Dravio.App
                     () => { if (!Current()) return; _buildRotation = rotation; update(); });
                 rotations.Add((button, rotation));
             }
-            var costs = Label(body, "", id: "auth.build.cost");
-            var review = Button(body, Loc.Get("ui.local_p1.review_build"), "auth.build.review", () =>
+            var costs = layoutOnly ? null : Label(body, "", id: "auth.build.cost");
+            var review = layoutOnly ? null : Button(body, Loc.Get("ui.local_p1.review_build"), "auth.build.review", () =>
             {
-                if (!Current()) return;
+                if (!Current() || _layoutPreviewOnly) return;
                 var input = LocalConstructionPresentation.Draft(snapshot, def.TypeId, _buildX, _buildY, _buildRotation, out var command);
                 if (input == LocalBuildInput.None && CommandReason(snapshot, command, true) == null) Review(snapshot, command);
             }, true);
@@ -303,13 +319,20 @@ namespace Dravio.App
                 Ui.FitWidth(suggest, Tokens.TouchMin);
                 suggest.gameObject.SetActive(nearby == null || nearby.Length > 1);
                 restore.gameObject.SetActive(nearby?.Length > 0);
-                var input = LocalConstructionPresentation.Draft(snapshot, def.TypeId, _buildX, _buildY, _buildRotation, out var command);
-                string blocked = input == LocalBuildInput.None ? CommandReason(snapshot, command, true) : Loc.Get("ui.local_p1.input." + input);
+                var input = LocalConstructionPresentation.DraftAnchor(snapshot, def.TypeId, _buildX, _buildY,
+                    _buildRotation, out int x, out int y);
+                bool hasAnchor = input == LocalBuildInput.None;
+                LocalP1Command command = null;
+                if (hasAnchor && !layoutOnly)
+                    LocalConstructionPresentation.Draft(snapshot, def.TypeId, _buildX, _buildY, _buildRotation, out command);
+                string blocked = !hasAnchor ? Loc.Get("ui.local_p1.input." + input)
+                    : layoutOnly ? PlacementProblem(snapshot, def.TypeId, x, y, _buildRotation)
+                    : CommandReason(snapshot, command, true);
                 foreach (var step in steps)
                 {
-                    bool enabled = PlacementReady && command != null &&
-                        LocalBuildPlacement.CanNudge(step.X ? command.X : command.Y, step.Delta, def.Footprint);
-                    step.Button.SetEnabled(enabled, enabled ? null : command == null ? blocked :
+                    bool enabled = PlacementReady && hasAnchor &&
+                        LocalBuildPlacement.CanNudge(step.X ? x : y, step.Delta, def.Footprint);
+                    step.Button.SetEnabled(enabled, enabled ? null : !hasAnchor ? blocked :
                         !PlacementReady ? T("read_only") : Loc.Get("ui.local_p1.grid_edge"));
                 }
                 if (noSpace)
@@ -318,28 +341,31 @@ namespace Dravio.App
                     blocked = map == LocalPlacementState.Unpublished ? Loc.Get("ui.local_p1.quote.UnpublishedConstruction")
                         : map == LocalPlacementState.Unknown ? Loc.Get("ui.local_p1.space_unknown") : Loc.Get("ui.local_p1.no_space");
                 }
-                string costText = input == LocalBuildInput.None && LocalBuildingQuote.TryGet(snapshot, command, out var quote)
-                    ? CostsText(snapshot, quote) : "";
-                costs.text = costText;
-                costs.gameObject.SetActive(costText.Length != 0);
+                if (costs != null)
+                {
+                    string costText = command != null && LocalBuildingQuote.TryGet(snapshot, command, out var quote)
+                        ? CostsText(snapshot, quote) : "";
+                    costs.text = costText;
+                    costs.gameObject.SetActive(costText.Length != 0);
+                }
                 status.text = blocked ?? Loc.Format("ui.local_p1.space_clear", ("size", N(def.Footprint)));
                 if (!noSpace && nearby?.Length == 0) status.text += "\n" + Loc.Get("ui.local_p1.only_cell");
                 if (nearby?.Length > 1) status.text += "\n" + Loc.Format("ui.local_p1.nearby_cell",
                     ("i", N(index == 0 ? nearby.Length : index)), ("count", N(nearby.Length)));
                 status.color = blocked == null ? Tokens.TextPrimary : Tokens.TextSecondary;
-                review.SetEnabled(blocked == null, blocked);
+                review?.SetEnabled(blocked == null, blocked);
                 if (!PlacementReady || input != LocalBuildInput.None)
                 {
                     if (_world.GhostTop.HasValue) _world.HideGhost();
                     return;
                 }
-                var stateOfCell = LocalBuildPlacement.Check(snapshot, command.DefinitionId, command.X, command.Y, command.Rotation, out _);
+                var stateOfCell = LocalBuildPlacement.Check(snapshot, def.TypeId, x, y, _buildRotation, out _);
                 bool conflict = stateOfCell == LocalPlacementState.Occupied || stateOfCell == LocalPlacementState.Outside;
                 var tint = conflict ? new Color(1f, .24f, .15f) : blocked == null ? new Color(.15f, .95f, .63f) : new Color(1f, .77f, .22f);
                 const int origin = BuildingCatalog.IslandSize / 2;
                 string mesh = BuildingShapes.Types.Contains(def.TypeId) ? def.TypeId : null;
-                _world.ShowGhost(def.Footprint, command.X + origin, command.Y + origin, command.Rotation, blocked == null, 0, mesh, tint);
-                showMarker(command, tint, stateOfCell == LocalPlacementState.Occupied ? "ui.local_p1.marker_taken" :
+                _world.ShowGhost(def.Footprint, x + origin, y + origin, _buildRotation, blocked == null, 0, mesh, tint);
+                showMarker(x, y, _buildRotation, tint, stateOfCell == LocalPlacementState.Occupied ? "ui.local_p1.marker_taken" :
                     stateOfCell == LocalPlacementState.Outside ? "ui.local_p1.marker_outside" :
                     blocked == null ? "ui.local_p1.marker_clear" : "ui.local_p1.marker_locked");
             };

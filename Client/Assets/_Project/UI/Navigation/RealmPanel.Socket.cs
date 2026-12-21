@@ -5,6 +5,7 @@ using System.Net.WebSockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Dravio.Core.Net;
 
 namespace Dravio.UI.Navigation
 {
@@ -18,6 +19,9 @@ namespace Dravio.UI.Navigation
         readonly CancellationTokenSource _cancel = new CancellationTokenSource();
         readonly CancellationToken _lifetime;
         int _sending, _closed;
+        // 0 = waiting for the first server line, 1 = sealed, 2 = server sent no seal.
+        int _sealState;
+        SessionSeal _seal;
         internal bool Closed => Volatile.Read(ref _closed) != 0;
 
         internal static bool Configuration(out Uri uri, out string token)
@@ -43,6 +47,8 @@ namespace Dravio.UI.Navigation
         internal RealmSocket(Uri uri, string token)
         {
             _lifetime = _cancel.Token;
+            var pins = uri.Scheme == "wss" ? CertificatePins.FromEnvironment() : null;
+            if (pins != null) _socket.Options.RemoteCertificateValidationCallback = pins.Callback;
             _ = Task.Run(() => Run(uri, token));
         }
 
@@ -52,7 +58,8 @@ namespace Dravio.UI.Navigation
             {
                 await _socket.ConnectAsync(uri, _lifetime).ConfigureAwait(false);
                 // The token was restricted to 64 lowercase hex characters.
-                await Write("{\"op\":\"auth\",\"token\":\"" + token + "\",\"client_version\":2}").ConfigureAwait(false);
+                // Ask for a session seal; the server answers with a nonce first.
+                await Write("{\"op\":\"auth\",\"token\":\"" + token + "\",\"client_version\":2,\"seal\":1}").ConfigureAwait(false);
                 var utf8 = new UTF8Encoding(false, true);
                 var buffer = new byte[Limit];
                 int offset = 0;
@@ -68,8 +75,19 @@ namespace Dravio.UI.Navigation
                         continue;
                     }
                     if (offset == 0 || _inbox.Count >= 32) return;
-                    _inbox.Enqueue(utf8.GetString(buffer, 0, offset));
+                    string line = utf8.GetString(buffer, 0, offset);
                     offset = 0;
+                    if (Volatile.Read(ref _sealState) == 0)
+                    {
+                        if (SessionSeal.TryReadAnnouncement(line, out var nonce))
+                        {
+                            _seal = new SessionSeal(token, nonce);
+                            Volatile.Write(ref _sealState, 1);
+                            continue;
+                        }
+                        Volatile.Write(ref _sealState, 2);
+                    }
+                    _inbox.Enqueue(line);
                 }
             }
             catch (Exception) { /* Do not log auth or personal content. */ }
@@ -80,10 +98,12 @@ namespace Dravio.UI.Navigation
 
         internal bool TrySend(string line)
         {
-            if (Closed || Interlocked.CompareExchange(ref _sending, 1, 0) != 0) return false;
+            if (Closed || Volatile.Read(ref _sealState) == 0 ||
+                Interlocked.CompareExchange(ref _sending, 1, 0) != 0) return false;
             _ = Task.Run(async () =>
             {
-                try { await Write(line).ConfigureAwait(false); }
+                // Seal inside the send gate so sequence numbers follow wire order.
+                try { await Write(_seal != null ? _seal.Seal(line) : line).ConfigureAwait(false); }
                 catch (Exception) { Dispose(); }
                 finally { Interlocked.Exchange(ref _sending, 0); }
             });
@@ -98,6 +118,7 @@ namespace Dravio.UI.Navigation
             if (Interlocked.Exchange(ref _closed, 1) != 0) return;
             _cancel.Cancel();
             _socket.Dispose();
+            _seal?.Dispose();
             _cancel.Dispose();
         }
     }

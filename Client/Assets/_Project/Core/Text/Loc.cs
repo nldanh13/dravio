@@ -43,7 +43,12 @@ namespace Dravio.Core.Text
 
         public static string Get(string key, Lang lang)
         {
-            return Table.TryGetValue(key, out var row) ? row[(int)lang] : key;
+            if (!Table.TryGetValue(key, out var row)) return key;
+            var value = row[(int)lang];
+#if UNITY_EDITOR
+            if (EditorPseudoLocale.Enabled) return EditorPseudoLocale.Expand(value);
+#endif
+            return value;
         }
 
         /// <summary>Thay tham số dạng {name}. Tham số thiếu giữ nguyên để lộ lỗi khi test.</summary>

@@ -82,7 +82,7 @@ namespace Dravio.UI.Navigation
             if (selected != null)
             {
                 string stock = string.IsNullOrEmpty(selected.resource) ? "" :
-                    T("   •   Còn ", "   •   Stock ") + selected.stock.ToString("N0");
+                    T("   •   Còn ", "   •   Stock ") + Fmt.Number(selected.stock, NumberStyle.Full, Loc.Current);
                 var label = Line(key, selected.name + stock, true);
                 UxId.Tag(label.gameObject, "realm.site");
             }

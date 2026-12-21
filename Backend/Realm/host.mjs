@@ -5,12 +5,23 @@
 import { access, constants } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { isAbsolute } from 'node:path';
+import { evictStale, poolOptions } from './db.mjs';
 import { ensureAccounts, leaseRealm, provision, rotateCredential, trustedImport } from './accounts.mjs';
 import { ensureFtue, observeFtue } from './ftue.mjs';
 import { minimumVersion } from './version.mjs';
 import { bucket } from './area.mjs';
 import { createProviders } from './providers/index.mjs';
-import { islandRoom, REQUEST_LIMIT } from './worker.mjs';
+import { islandRoom, REQUEST_LIMIT, writePause } from './worker.mjs';
+import { edgePolicy, limitUpgrades } from './edge.mjs';
+import { secret } from './secrets.mjs';
+import { watchSwitches } from './killswitch.mjs';
+import { createTracer } from './trace.mjs';
+import { createEvents, noEvents } from './events.mjs';
+import { createEconomy, ensureEconomy, loadRules, BUCKET_SECONDS } from './economy.mjs';
+import { createAlerts } from './alerts.mjs';
+import { migrateLegacyKeys } from './redis-keys.mjs';
+import { everyExclusive, keepalive, PING_SECONDS } from './keepalive.mjs';
+import { createBattleInputs, RETENTION_HOURS } from './battle-inputs.mjs';
 
 // Disable packet traces before loading Colyseus. Don't copy third-party
 // exceptions into process logs, since they can contain connection credentials.
@@ -57,11 +68,12 @@ async function main() {
   if (!standby && !rotate && args.length && (args[0] !== '--provision' || args.length > 2)) throw Error('Invalid command');
   const realmId = env.DRAVIO_REALM_ID ?? 'home';
   const capacity = integer('DRAVIO_REALM_CAPACITY', 5000, 5000, 10000);
-  if (!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(realmId) || !env.DATABASE_URL) throw Error('Invalid realm');
-  const pool = new pg.Pool({
-    connectionString: env.DATABASE_URL, max: 16, connectionTimeoutMillis: 4000,
+  const databaseUrl = await secret('DATABASE_URL');
+  if (!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(realmId) || !databaseUrl) throw Error('Invalid realm');
+  const pool = evictStale(new pg.Pool(poolOptions({
+    connectionString: databaseUrl, max: 16, connectionTimeoutMillis: 4000,
     statement_timeout: 8000, query_timeout: 10000, application_name: 'dravio-realm',
-  });
+  })), () => process.stderr.write('Realm database connection evicted (read-only or shutdown).\n'));
   pool.on('error', () => process.stderr.write('Realm database connection interrupted.\n'));
   if (rotate) {
     const issued = await rotateCredential(pool,realmId,args[1]);
@@ -84,7 +96,9 @@ async function main() {
   const executable = env.DRAVIO_ISLAND_SERVER;
   const port = integer('DRAVIO_REALM_PORT', 2567, 0, 65535);
   const workers = integer('DRAVIO_REALM_WORKERS', 32, 1, 1000);
-  if (!executable || !isAbsolute(executable) || !env.REDIS_URL) throw Error('Missing configuration');
+  const redisUrl = await secret('REDIS_URL');
+  const edge = edgePolicy();
+  if (!executable || !isAbsolute(executable) || !redisUrl) throw Error('Missing configuration');
   await access(executable, constants.X_OK);
   const { Room, Server, ServerError, matchMaker } = await import('@colyseus/core');
   const { WebSocketTransport } = await import('@colyseus/ws-transport');
@@ -92,7 +106,7 @@ async function main() {
   const { startSocial } = await import('./social.mjs');
 
   const redis = createClient({
-    url: env.REDIS_URL, disableOfflineQueue: true,
+    url: redisUrl, disableOfflineQueue: true,
     socket: { connectTimeout: 4000, reconnectStrategy: retry => retry < 5 ? 500 : false },
   });
   redis.on('error', () => process.stderr.write('Realm Redis connection interrupted.\n'));
@@ -104,6 +118,8 @@ async function main() {
   // while a replacement binds. Clients retry from their last durable receipt.
   const lease = await leaseRealm(pool, realmId, () => process.exit(1), waiting);
   await redis.connect();
+  const movedKeys = await migrateLegacyKeys(redis, realmId);
+  if (movedKeys.length) process.stderr.write(JSON.stringify({ msg: 'redis keys moved to hash-tag form', realmId, keys: movedKeys }) + '\n');
   const telemetry = env.DRAVIO_REALM_FTUE === '1';
   const behaviorAudit = env.DRAVIO_REALM_BEHAVIOR_AUDIT === '1';
   if (telemetry) await ensureFtue(pool);
@@ -112,15 +128,58 @@ async function main() {
   const providers = createProviders({ pool, realmId,
     onEvent: ({ port, adapter, event }) => { if (event !== 'error') process.stderr.write(`Realm provider ${port}/${adapter} ${event}.\n`); } });
   const authenticate = providers.identity.verify;
+  // Kill switches are always live; an empty Redis hash pauses nothing.
+  const switches = await watchSwitches(redis, realmId, { onChange: paused => {
+    process.stderr.write(JSON.stringify({ msg: 'realm kill switches', paused: [...paused.keys()] }) + '\n');
+    for (const room of owners.values()) if (room.directory) {
+      try { writePause(room.directory, paused); room.pauseVersion = switches.version; }
+      catch { /* the next command rewrites it before forwarding */ }
+    }
+  } });
+  const tracer = createTracer({ endpoint: env.OTEL_EXPORTER_OTLP_ENDPOINT ?? '', realmId,
+    slowMs: integer('DRAVIO_TRACE_SLOW_MS', 1000, 1, 600000) });
+  const events = env.DRAVIO_REALM_ANALYTICS === '1'
+    ? createEvents({ redis, realmId, salt: await secret('DRAVIO_ANALYTICS_SALT'),
+      maxLen: integer('DRAVIO_ANALYTICS_STREAM_MAX', 1000000, 10000, 50000000) }) : noEvents;
+  let economy = null, economyTimer = null;
+  if (env.DRAVIO_REALM_ECONOMY === '1') {
+    await ensureEconomy(pool);
+    economy = createEconomy({ pool, realmId, fence: lease.fence, alerts: createAlerts({
+      DRAVIO_ALERT_SLACK_WEBHOOK: await secret('DRAVIO_ALERT_SLACK_WEBHOOK'),
+      DRAVIO_ALERT_TELEGRAM_TOKEN: await secret('DRAVIO_ALERT_TELEGRAM_TOKEN'),
+      DRAVIO_ALERT_TELEGRAM_CHAT: env.DRAVIO_ALERT_TELEGRAM_CHAT,
+      DRAVIO_ALERT_TEST_WEBHOOK: env.DRAVIO_ALERT_TEST_WEBHOOK }),
+      rules: loadRules(env.DRAVIO_ECONOMY_RULES),
+      bucketSeconds: integer('DRAVIO_ECONOMY_BUCKET_SECONDS', BUCKET_SECONDS, 10, 3600) });
+    // A pass slower than the period skips the next tick instead of
+    // overlapping it. Shutdown awaits the pass in flight.
+    economyTimer = everyExclusive(async () => {
+      try { await economy.flush(); await economy.check(); }
+      catch { process.stderr.write('Realm economy check deferred.\n'); }
+    }, integer('DRAVIO_ECONOMY_FLUSH_SECONDS', 30, 1, 300) * 1000);
+  }
   const meter = () => ({
     ready: ready && !stopping && redis.isReady,
     workers: owners.size, limit: workers, uptimeSeconds: Math.floor(process.uptime()),
     ...(behaviorAudit ? {regularTimingSessions:[...owners.values()].filter(o=>o.behavior?.review).length} : {}),
+    paused: [...switches.paused.keys()],
+    traces: tracer.stats(),
+    ...(events.stats ? { analytics: events.stats } : {}),
+    ...(economy ? { economyPending: economy.pendingBuckets } : {}),
   });
-  const social = await startSocial({ pool, redis, realmId, authenticate, meter, fence: lease.fence, minimum });
+  // Battle inputs for exact replays (tools/replay-battle.mjs). 0 hours turns capture off.
+  const battleHours = integer('DRAVIO_BATTLE_INPUT_HOURS', RETENTION_HOURS, 0, 168);
+  const battleInputs = battleHours ? await createBattleInputs({ pool, realmId, hours: battleHours,
+    onError: () => process.stderr.write('Realm battle input capture skipped.\n') }) : null;
+  const battleInputTimer = battleInputs ? everyExclusive(async () => {
+    try { await battleInputs.prune(); }
+    catch { process.stderr.write('Realm battle input retention deferred.\n'); }
+  }, 3600 * 1000) : null;
+  const social = await startSocial({ pool, redis, realmId, authenticate, meter, fence: lease.fence, minimum, edge, switches, events, battleInputs });
   const http = createServer({ headersTimeout: 5000, requestTimeout: 10000 });
   http.maxConnections = workers * 2 + 32;
-  const transport = new WebSocketTransport({ server: http, maxPayload: REQUEST_LIMIT + 2 });
+  const transport = new WebSocketTransport({ server: http, maxPayload: REQUEST_LIMIT + 2,
+    ...keepalive(integer('DRAVIO_PING_SECONDS', PING_SECONDS, 10, 55)) });
   const game = new Server({
     transport, greet: false, gracefullyShutdown: false,
     logger: {
@@ -131,8 +190,23 @@ async function main() {
   matchMaker.controller.exposedMethods = ['create'];
   game.define('island', islandRoom({
     Room, ServerError, pool, realmId, fence: lease.fence, executable, workers, authenticate, owners, minimum, behaviorAudit, accepting:() => ready && !stopping, onDrainError:stage => { drainFailed=true; process.stderr.write("Realm drain failed at "+stage+".\n"); },
+    switches, tracer: tracer, battleInputs,
+    onOpen: async accountId => {
+      if (economy) await economy.open(accountId);
+      events.emit('session.open', { player: events.player(accountId) });
+    },
+    onClose: (accountId, seconds) => events.emit('session.close', { player: events.player(accountId), seconds }),
+    onCommand: (accountId, c) => events.emit('island.command', { player: events.player(accountId), ...c }),
     onProfile: async (accountId, raw) => {
       await social.onProfile(accountId, raw);
+      if (economy) {
+        if (!raw) economy.forget(accountId);
+        else {
+          const deltas = economy.observe(accountId, JSON.parse(raw).economy);
+          if (deltas && Object.keys(deltas).length)
+            events.emit('economy.delta', { player: events.player(accountId), deltas });
+        }
+      }
       if (telemetry && raw) {
         // Analytics failures do not affect a durable gameplay acknowledgment.
         try { await observeFtue(pool, realmId, lease.fence, accountId, JSON.parse(raw).ftue); }
@@ -143,6 +217,7 @@ async function main() {
   http.on('error', () => stop(1));
   await game.listen(port, '127.0.0.1');
   guard(http, () => ready && !stopping);
+  limitUpgrades(http, { ...edge, total: http.maxConnections });
 
   ready = true;
   async function stop(code) {
@@ -158,6 +233,12 @@ async function main() {
       await social.shutdown();
       stage="workers";
       await game.gracefullyShutdown(false);
+      stage="telemetry";
+      await economyTimer?.stop();
+      await battleInputTimer?.stop();
+      if (economy) await economy.flush();
+      await tracer.close();
+      await switches.close();
       stage="lease";
       if (redis.isOpen) redis.destroy();
       await lease.release();

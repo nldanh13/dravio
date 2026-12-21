@@ -73,6 +73,10 @@ jobs:
           DRAVIO_ISLAND_SERVER: ${{ github.workspace }}/Backend/IslandServer/bin/Release/net8.0/Dravio.IslandServer
           DRAVIO_REALM_TEST_DLL: ${{ github.workspace }}/Backend/IslandServer.Tests/bin/Release/net8.0/Dravio.IslandServer.Tests.dll
         run: |
+          # Point-in-time restore drill uses the runner's PostgreSQL server
+          # binaries in a throwaway cluster (no TCP listener); skipped if absent.
+          PGBIN=$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)
+          if [ -x "$PGBIN/pg_ctl" ]; then export DRAVIO_TEST_PG_BIN="$PGBIN"; fi
           npm test
           node balance.mjs > balance-summary.json
           node load.mjs 16 10 --drain-live > load-summary.json

@@ -14,8 +14,9 @@ Lưu ý: repo không có server Go. Máy chủ vương quốc là Node.js (`Back
 - Mỗi cổng là một chuỗi adapter theo thứ tự, chọn bằng `DRAVIO_PROVIDER_<CỔNG>=chinh,du_phong`. Tên lạ làm máy chủ dừng khi khởi động.
 - `providers/resilience.mjs`: mỗi adapter có timeout (identity 10 giây, còn lại 3 giây), ngắt mạch sau 3 lỗi liền trong 30 giây, 429 thì nghỉ đúng `Retry-After`, rồi chuyển adapter kế. Hết adapter thì trả `ERR_PROVIDER_UNAVAILABLE`.
 - Kết quả trả về (kể cả `null`) là câu trả lời, không thử adapter khác. Lỗi đánh dấu `definitive` không thử lại. Điều này bắt buộc với `identity`: "mã không hợp lệ" ở nhà cung cấp chính không được rơi sang nhà cung cấp phụ để thử vận may.
-- Mặc định hiện nay: `identity=local` (mã do realm cấp, ADR 0003), `push=none`, `translate=none`. Không có dịch vụ ngoài nào đang chạy.
-- CI chạy `check-vendor-boundary.mjs`: ngoài `providers/` chỉ được import hạ tầng tự vận hành (pg, redis, ws, express, Colyseus), không `fetch`, `node:https`, `node:tls`. Gói mới phải khai trong `vendor-boundary.json`.
+- Mặc định hiện nay: `identity=local` (mã do realm cấp, ADR 0003), `push=none`, `translate=none`.
+- Ba module gọi ra ngoài có trước ADR này được ghi trong `outbound_modules` của `vendor-boundary.json`: `attestation.mjs` (Google Play Integrity), `alerts.mjs` (Slack, Telegram) và `trace.mjs` (OTLP tới collector tự chạy). Mỗi module tự có timeout (CI bắt buộc `AbortSignal.timeout`), hai module đầu có ngắt mạch `breaker.mjs`. Module gọi ra ngoài mới phải vào `providers/`. Khi thêm nhà cung cấp thứ hai cho một trong ba việc trên, chuyển module đó thành cổng trong `providers/`.
+- CI chạy `check-vendor-boundary.mjs`: ngoài `providers/` và các module đã đăng ký chỉ được import hạ tầng tự vận hành (pg, redis, ws, express, Colyseus), không `fetch`, `node:https`, `node:tls`. Gói mới phải khai trong `vendor-boundary.json`.
 - Không log nội dung lỗi của nhà cung cấp vì có thể chứa khóa API.
 
 ## Thêm nhà cung cấp mới

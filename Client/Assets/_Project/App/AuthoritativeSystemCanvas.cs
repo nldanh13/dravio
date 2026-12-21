@@ -43,10 +43,8 @@ namespace Dravio.App
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 40;
             _scaler = Root.gameObject.AddComponent<CanvasScaler>();
-            _scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            CanvasFit.Apply(_scaler);
             _scaler.referenceResolution = Tokens.CanvasDp;
-            _scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            _scaler.matchWidthOrHeight = 1f;
             Root.gameObject.AddComponent<GraphicRaycaster>();
             var scrim = Ui.Image(Root, "Scrim", Tokens.BgScrim, raycast: true);
             Ui.Stretch(scrim.rectTransform);

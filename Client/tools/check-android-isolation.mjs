@@ -26,6 +26,9 @@ for(const p of paths) {
 const read=p=>readFileSync(resolve(assets,'_Project',p),'utf8');
 assert.ok(read('App/LocalEditorTransport.cs').startsWith('#if UNITY_EDITOR\n'));
 assert.ok(read('App/AndroidBuildTransport.cs').startsWith('#if UNITY_ANDROID && !UNITY_EDITOR\n'));
+// Nút báo lỗi QA không được vào bản phát hành: chỉ Editor, Development hoặc define DRAVIO_QA.
+assert.ok(read('App/QaBugReporter.cs').startsWith('#if UNITY_EDITOR || DEBUG || DRAVIO_QA\n'));
+assert.ok(!/DRAVIO_QA/.test(readFileSync(resolve(client,'ProjectSettings','ProjectSettings.asset'),'utf8')),'DRAVIO_QA must stay a per-build define');
 assert.ok(!/GetEnvironmentVariable|editor-connection\.json|Assembly\.Load|FakeServer|FakeIsland/.test(read('App/AndroidBuildTransport.cs')));
 assert.ok(read('App/Bootstrap.cs').includes('#if UNITY_ANDROID && !UNITY_EDITOR\n            BuildAndroid();\n#elif UNITY_EDITOR'));
 const native=read('Plugins/Android/DravioPendingVault.java');
@@ -42,4 +45,10 @@ assert.ok(build.includes('ScriptingImplementation.IL2CPP') && build.includes('An
 assert.ok(read('App/AndroidBuildTransport.cs').includes('IntegrationSafeArea.Current()'));
 const pending=read('Core/Network/EncryptedPendingStore.cs');
 assert.ok(!/PlayerPrefs|JsonUtility|JsonSerializer|File\.Write/.test(pending));
+// IL2CPP stripping guard: state/codec/DTO assemblies are preserved whole.
+const linker=read('link.xml');
+for(const asm of ['Dravio.Core','Dravio.Domain']){
+ assert.ok(new RegExp(`<assembly fullname="${asm.replace('.','\\.')}" preserve="all"/>`).test(linker),'link.xml must preserve '+asm);
+ assert.ok(read(asm.slice(7)+'/'+asm+'.asmdef').includes(`"name": "${asm}"`),'link.xml names a missing assembly '+asm);
+}
 console.log(JSON.stringify({status:'PASS',asset_files:paths.length,android_fixture_isolation:'static-only'}));

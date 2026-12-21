@@ -1,8 +1,9 @@
+import { ensureSchema } from './schema.mjs';
 // Closed-realm first-observed funnel, not installs or device tracking.
 // Only durable worker projections are accepted; never accept client events.
 const milestones = ['intro','hatch','harvest','tutorial','hq3','coreTended'];
 export async function ensureFtue(pool) {
-  await pool.query(`CREATE TABLE IF NOT EXISTS dravio_ftue (
+  await ensureSchema(pool, `CREATE TABLE IF NOT EXISTS dravio_ftue (
     realm_id text NOT NULL, account_id uuid NOT NULL, first_at timestamptz NOT NULL DEFAULT clock_timestamp(),
     eligible boolean NOT NULL,
     intro boolean NOT NULL DEFAULT false, hatch boolean NOT NULL DEFAULT false,

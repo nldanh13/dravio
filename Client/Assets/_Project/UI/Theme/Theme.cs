@@ -171,7 +171,7 @@ namespace Dravio.UI.Theme
             set => _textScale = Mathf.Clamp(value, 1f, 2f);
         }
 
-        static float _uiScale = 0.85f;
+        static float _uiScale = 1f;
 
         /// <summary>Cỡ cả giao diện 0,75 … 1 (cài đặt Hiển thị).</summary>
         public static float UiScale

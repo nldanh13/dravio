@@ -94,7 +94,6 @@ namespace Dravio.UI.World
             var vertices = new Vector3[count];
             var indices = new int[count];
             var colors = new Color32[count];
-            bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
             int i = 0;
             foreach (string key in data.Keys)
             foreach (var point in data.Parts[key])
@@ -102,7 +101,7 @@ namespace Dravio.UI.World
                 var color = paint(key, point);
                 vertices[i] = V(point);
                 indices[i] = i;
-                colors[i++] = linear ? color.linear : color;
+                colors[i++] = color; // sRGB; shader converts for Linear.
             }
             var mesh = new Mesh { name = "Nest_" + name };
             _meshes.Add(mesh);

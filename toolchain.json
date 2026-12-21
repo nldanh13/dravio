@@ -1,0 +1,8 @@
+{
+  "_comment": "Khóa chuỗi công cụ. Đổi một giá trị ở đây thì sửa cùng PR: Client/ProjectSettings/ProjectVersion.txt, global.json, mọi workflow. Kiểm bằng node Client/tools/check-toolchain.mjs.",
+  "unity": "6000.6.10f1",
+  "unityRevision": "40e81493c67d",
+  "node": "22",
+  "dotnet": "8.0.x",
+  "dotnetSdkFloor": "8.0.100"
+}

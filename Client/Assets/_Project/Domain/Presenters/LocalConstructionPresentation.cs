@@ -41,13 +41,23 @@ namespace Dravio.Domain.Presenters
             int rotation, out LocalP1Command command)
         {
             command = null;
-            if (shown == null) return LocalBuildInput.Unavailable;
-            if (string.IsNullOrWhiteSpace(definition)) return LocalBuildInput.ChooseDefinition;
-            if (!Coordinate(xText, out var x)) return LocalBuildInput.InvalidX;
-            if (!Coordinate(yText, out var y)) return LocalBuildInput.InvalidY;
-            if (rotation != 0 && rotation != 90 && rotation != 180 && rotation != 270) return LocalBuildInput.InvalidRotation;
+            var input = DraftAnchor(shown, definition, xText, yText, rotation, out int x, out int y);
+            if (input != LocalBuildInput.None) return input;
             command = LocalP1Command.At(shown, LocalP1Action.CreateBuilding);
             command.DefinitionId = definition; command.X = x; command.Y = y; command.Rotation = rotation;
+            return LocalBuildInput.None;
+        }
+
+        // A layout preview validates coordinates without creating a write command.
+        public static LocalBuildInput DraftAnchor(SliceSnapshot shown, string definition, string xText, string yText,
+            int rotation, out int x, out int y)
+        {
+            x = y = 0;
+            if (shown == null) return LocalBuildInput.Unavailable;
+            if (string.IsNullOrWhiteSpace(definition)) return LocalBuildInput.ChooseDefinition;
+            if (!Coordinate(xText, out x)) return LocalBuildInput.InvalidX;
+            if (!Coordinate(yText, out y)) return LocalBuildInput.InvalidY;
+            if (rotation != 0 && rotation != 90 && rotation != 180 && rotation != 270) return LocalBuildInput.InvalidRotation;
             return LocalBuildInput.None;
         }
 

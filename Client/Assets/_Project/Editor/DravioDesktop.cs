@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using Dravio.Core.Text;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -25,6 +26,8 @@ namespace Dravio.Editor
         const string Flights = "DRAVIO_EXPEDITIONS";
         const string Survival = "DRAVIO_SURVIVAL", Greybox = "DRAVIO_GREYBOX";
         const string GreyboxMenu = "Dravio/Đồ họa/Dùng hình khối thử nghiệm";
+        const string LongTextMenu = "Dravio/Kiểm thử/Thử chữ dài (+40%)";
+        const string LongTextSession = "Dravio.Editor.LongTextPreview";
         const string ExpeditionMenu = "Dravio/Quần đảo/Cho phép hành quân trên đảo cá nhân";
 
         // Session-scoped development switch. Never change a release profile,
@@ -46,6 +49,28 @@ namespace Dravio.Editor
             Menu.SetChecked(ExpeditionMenu, Environment.GetEnvironmentVariable(Flights) == "1");
             return !EditorApplication.isPlayingOrWillChangePlaymode &&
                 string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DRAVIO_REALTIME_URL"));
+        }
+
+        // Apply before the game creates its UI, including after a play-mode domain reload.
+        [InitializeOnLoadMethod]
+        static void LoadLongTextPreview() =>
+            EditorPseudoLocale.Enabled = SessionState.GetBool(LongTextSession, false);
+
+        [MenuItem(LongTextMenu)]
+        static void ToggleLongTextPreview()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            bool enabled = !SessionState.GetBool(LongTextSession, false);
+            SessionState.SetBool(LongTextSession, enabled);
+            EditorPseudoLocale.Enabled = enabled;
+            Menu.SetChecked(LongTextMenu, enabled);
+        }
+
+        [MenuItem(LongTextMenu, true)]
+        static bool CanToggleLongTextPreview()
+        {
+            Menu.SetChecked(LongTextMenu, SessionState.GetBool(LongTextSession, false));
+            return !EditorApplication.isPlayingOrWillChangePlaymode;
         }
 
         [MenuItem("Dravio/Colyseus/Bật hoặc cập nhật")]

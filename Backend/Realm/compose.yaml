@@ -7,10 +7,25 @@ services:
       POSTGRES_DB: dravio
       POSTGRES_PASSWORD: ${DRAVIO_LOCAL_PG:?Run node local.mjs up}
       POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    # Continuous WAL archiving for point-in-time recovery. archive_timeout
+    # forces a segment at least every 60 s, so at most ~1 minute of commits
+    # is exposed (RPO). This volume is on the same disk: production must ship
+    # segments to another region (see OPERATIONS.md, Phục hồi thảm họa).
+    # max_slot_wal_keep_size: a stalled replica/CDC slot is invalidated
+    # instead of pinning WAL until the disk is full (OPERATIONS.md).
+    command:
+      - sh
+      - -ec
+      - |
+        chown postgres:postgres /wal-archive && chmod 700 /wal-archive
+        exec docker-entrypoint.sh postgres -c wal_level=replica -c archive_mode=on -c archive_timeout=60 \
+          -c max_slot_wal_keep_size=4GB \
+          -c 'archive_command=test ! -f /wal-archive/%f && cp %p /wal-archive/%f.partial && mv /wal-archive/%f.partial /wal-archive/%f'
     ports:
       - "127.0.0.1:55432:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
+      - wal_archive:/wal-archive
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "dravio", "-d", "dravio"]
       interval: 3s
@@ -39,4 +54,5 @@ services:
       retries: 20
 volumes:
   pg_data:
+  wal_archive:
   redis_data:

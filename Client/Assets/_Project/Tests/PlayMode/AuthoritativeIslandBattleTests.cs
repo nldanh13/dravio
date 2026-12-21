@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Dravio.Core.Network;
+using Dravio.Core.Text;
 using Dravio.Domain.Fixtures;
 using Dravio.UI.Kit;
 using Dravio.UI.Theme;
@@ -120,6 +121,45 @@ namespace Dravio.Tests
             read.SupportsHatch = _transport.SupportsHatch;
             _transport.ReplyBattle(read, battle);
             yield return Idle();
+        }
+
+        [UnityTest]
+        public IEnumerator Canvas_editor_long_text_reaches_hud_jobs_and_battle_result()
+        {
+            bool previous = EditorPseudoLocale.Enabled;
+            try
+            {
+                EditorPseudoLocale.Enabled = false;
+                string normalHud = Loc.Get("ui.auth_island.jobs");
+                string normalJobs = Loc.Format("ui.jobs.harvest", ("n", "1"));
+                string normalResult = Loc.Get("ui.result.win");
+                EditorPseudoLocale.Enabled = true;
+
+                _transport.BattleServed = true;
+                _transport.Current.ActiveDragons.Single().Age = "juvenile";
+                yield return StartReady();
+                var hud = Node("island.main.todo").GetComponent<UiButton>().Caption.text;
+                Assert.AreEqual(Loc.Get("ui.auth_island.jobs"), hud);
+                Assert.Greater(hud.Length, normalHud.Length);
+                yield return Tap("island.main.todo");
+                var jobs = Node("auth.jobs.ready").GetComponent<Text>().text;
+                Assert.AreEqual(Loc.Format("ui.jobs.harvest", ("n", "1")), jobs);
+                Assert.Greater(jobs.Length, normalJobs.Length);
+                yield return Tap("auth.panel.close");
+                Assert.IsEmpty(_transport.Commands);
+
+                yield return Tap("island.main.pve");
+                yield return Tap("auth.pve.dragon:" + Dragon);
+                yield return Tap("auth.pve.fight");
+                WinBattle();
+                yield return Idle();
+                var result = Node("auth.pve.result").GetComponent<Text>().text;
+                Assert.AreEqual(Loc.Get("ui.result.win"), result);
+                Assert.Greater(result.Length, normalResult.Length);
+                Assert.AreEqual(1, _transport.Fights.Count);
+                Assert.IsEmpty(_transport.Commands);
+            }
+            finally { EditorPseudoLocale.Enabled = previous; }
         }
 
         [UnityTest]

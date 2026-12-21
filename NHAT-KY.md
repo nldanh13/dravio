@@ -23,9 +23,126 @@
 ### 21/12/2026 · Rà giấy phép, ranh giới nhà cung cấp và ADR
 
 - Thêm danh sách trắng giấy phép (`Backend/QA/license-policy.json`) và `check-licenses.mjs` chạy trong CI: 220 gói npm, 4 gói NuGet, gói Unity, 3 font OFL (`fsType` cho nhúng), âm thanh và plugin nhị phân. Không phát hiện GPL/AGPL. Bộ art `dravio_v2` còn thiếu ghi nguồn và quyền thương mại, chặn ở `--release`. Xem [LICENSING](Docs/LICENSING.md).
-- Realm Node có lớp `providers/` cho đăng nhập, thông báo đẩy và dịch chat, có timeout, ngắt mạch, xử lý 429 và dự phòng theo thứ tự. Mặc định giữ đúng hành vi cũ: mã đăng nhập của realm, không push, không dịch. `check-vendor-boundary.mjs` chặn SDK ngoài hoặc `fetch` trong mã nghiệp vụ.
+- Realm Node có lớp `providers/` cho đăng nhập, thông báo đẩy và dịch chat, có timeout, ngắt mạch, xử lý 429 và dự phòng theo thứ tự. Mặc định giữ đúng hành vi cũ: mã đăng nhập của realm, không push, không dịch. `check-vendor-boundary.mjs` chặn SDK ngoài hoặc `fetch` trong mã nghiệp vụ. Ba module gọi ra ngoài có sẵn (Play Integrity, cảnh báo Slack/Telegram, OTLP) được ghi danh và bắt buộc có timeout.
 - Thêm [Docs/adr](Docs/adr/README.md) với 13 quyết định đang có trong mã, gồm máy chủ có thẩm quyền, lease và fence, kim cương `paid`/`free`, thử việc R4 48 giờ.
-- Đã kiểm tại workspace: QA Node 8/8, Realm 23 pass/4 skip (PostgreSQL 16 và Redis cục bộ, thiếu .NET cho 4 bài journey). Không đổi gameplay, gate hay dữ liệu P1.
+- Đã kiểm tại workspace: QA Node 8/8, Realm 65 pass/6 skip sau khi hợp nhất main (PostgreSQL 16 và Redis cục bộ, thiếu .NET cho 4 bài journey). Không đổi gameplay, gate hay dữ liệu P1.
+
+### 21/12/2026 · Sắp lại bố cục HUD đảo theo nhóm
+
+- Nhóm mục tiêu về một chỗ, ngay dưới avatar: Nhiệm vụ · Việc cần làm · chip "Hành trình n/10" (thẻ mở ra nằm ngay dưới).
+- Nút chính thành một hàng thẳng PvE · Rồng · Xây, Xây sát góc phải dưới. Cột phải còn Cài đặt (trên cùng) · Hộp thư · Túi · Codex.
+- Thợ rảnh/khóa thành viên trạng thái "Thợ ●●○" ngay sau dải tài nguyên (không còn ô búa trùng nút Xây). "Đã lưu" bản dev thành viên nhỏ chữ 12 sp.
+- Dải tài nguyên ôm sát số; nhãn công trình chỉ hiện tên ở mức mở màn ("Cấp n" khi phóng gần); camera mở màn đẩy cụm nhà lệch trái khỏi cột nút phải.
+
+### 21/12/2026 · HUD đảo gọn hơn nữa
+
+- Thợ rảnh/khóa thành một hàng biểu tượng búa 48 dp (rảnh: chấm xanh; khóa: mờ), chỉ việc đang chạy mới là thẻ chữ. Thẻ hành trình hẹp còn 272 dp, nút "Ẩn" chỉ là chữ. Nút lưu (bản dev) chỉ ghi "Đã lưu · giờ" và rộng theo chữ.
+- Nhãn cột biểu tượng phải chỉ hiện khi chạm giữ hoặc rê chuột, không chiếm chỗ thường trực.
+- Thẻ hành trình mặc định là chip một dòng "Hành trình n/10" (chạm để mở). Bốn nút tròn chính 56 dp thay 64.
+
+### 21/12/2026 · Bố trí thử trên đảo
+
+- Trong **Dravio → Chơi Dravio → Xây**, chọn **Bố trí thử** ở công trình đủ điều kiện mở. Kéo hình mẫu, nhập tọa độ hoặc xoay để thấy ô trống, ô vướng công trình và mép lưới. Thiếu tài nguyên không ngăn xem thử vị trí.
+- Thoát để bỏ hình mẫu. Chế độ thử không tạo lệnh xây, không trừ tài nguyên và không ghi vị trí. **Chọn vị trí** vẫn mở quy trình xây có bước duyệt chi phí riêng.
+- Thêm ca PlayMode cho kéo/xoay, mép đất, ô vướng, thiếu ngân sách và thoát. Các ca cần được chạy trong Unity.
+
+### 21/12/2026 · Gọn giao diện màn hình đảo
+
+- Mở màn đảo: camera vào giữa vùng đã xây, gần hơn mức vừa (khoảng cách 46, nới tới 64 khi vùng xây rộng). Bản demo tô vùng đã mở sáng hơn rừng quanh nó 12%.
+- Cột trái: ô thợ rảnh/khóa gộp thành một hàng chip "Rảnh" · "Khóa" (chạm ô khóa vẫn báo điều kiện mở); nút "Đảo của tôi · Đã lưu" thành nút phụ một dòng. Thẻ hành trình dùng nút "Ẩn" thay ký hiệu ˅ (font vẽ thành chữ "V").
+- Cột biểu tượng phải có nhãn chữ bên trái. Nhãn công trình: tên · "Cấp n" chữ nhạt thay số trong vòng màu; hết chỗ thì thử lệch phải/trái/dưới, rút gọn chỉ giữ tên (trước đây nông trại cạnh Nhà chính chỉ còn số "1"). Nút BUG của QA chuyển xuống giữa mép dưới.
+- Hồ sơ rồng theo đúng mẫu K4: cột trái cố định (chân dung, ‹ ›, danh tính, cấp), cột tab dọc ở chế độ Chi tiết, nội dung tab cuộn riêng; ô kỹ năng/trang bị/bố mẹ cùng kiểu thẻ có viền; chỉ số chiến đấu lưới hai cột; nút đổi chế độ ghi "Thu gọn" thay "Đơn giản".
+- Chưa chạy Unity: cần mở Editor kiểm biên dịch, PlayMode `UiShellTests`/`ResponsiveTextLayoutTests` và nhìn lại màn đảo và hồ sơ rồng ở 360–432 dp cao.
+
+### 21/12/2026 · Rủi ro đợt 7: index khóa ngoại, nhãn metric, canvas màn dị biệt, rung, chỉ báo mạng 2 tầng, runbook
+
+- Realm: mọi khóa ngoại có index (lint `Backend/Realm/ddl-lint.mjs` trong `npm test`, chặn cả khóa `serial` 32-bit); 7 index thêm mới dựng không khóa ghi. Nhãn span chỉ nhận tập hữu hạn, tên endpoint lạ thành `other`.
+- **Cỡ giao diện mặc định 100%** (Duy Anh chốt): bản lưu cũ đang 85% tự lên 100% một lần. Luật P3 mới: nhãn vai trò rồng ([G3.12](Docs/GDD-2.0/05-Production/P3-IAP-GUARDRAILS-V1.md)) và Lò Chuyển Hóa (G3.13).
+- Client: canvas Expand theo tỷ lệ màn thật (tablet 4:3, máy gập không còn bị cắt); nút nhỏ nới vùng chạm tới 48 dp; rung vi mô theo nút Rung trong Cài đặt; mất mạng dưới 3 giây chỉ hiện chấm ở góc; model và rig rồng không cập nhật khi ngoài khung, 15 Hz khi camera xa. CI chạy `node Client/tools/check-ui-lifetime.mjs`.
+- [Sổ tay sự cố 10 kịch bản](Backend/Realm/RUNBOOKS.md) và [đối chiếu đợt 7](Docs/GDD-2.0/05-Production/RISK-BATCH-7-BACKLOG.md). Cần mở Unity để kiểm biên dịch, thử rung và chỉ báo mạng trên máy Android thật.
+
+### 21/12/2026 · Tái hiện trận lỗi, điểm nối dự phòng, khóa toolchain
+
+- Mỗi trận PvE và trận giao hữu trên vương quốc lưu input bất biến 72 giờ. `node Backend/Realm/replay-battle.mjs <id>` chạy lại đúng trận và báo MATCH/MISMATCH; xem [OPERATIONS](Backend/Realm/OPERATIONS.md#tái-hiện-trận-đấu-và-điểm-nối-dự-phòng-21122026).
+- `DRAVIO_REALTIME_URL` nhận nhiều origin cách nhau bằng dấu phẩy; origin chính treo thì sau 5 giây client chuyển sang origin dự phòng.
+- CI chặn `renderer.material`, giữ `Resources/` trong ngân sách và kiểm khóa Unity/.NET/Node/Action/lockfile theo `toolchain.json`. `global.json` khóa .NET SDK 8.0.
+- Đối chiếu đợt 6 và backlog P3/IAP: [RISK-BATCH-6-BACKLOG](Docs/GDD-2.0/05-Production/RISK-BATCH-6-BACKLOG.md).
+
+### 21/12/2026 · Chế độ thử chữ dài trong Unity Editor
+
+- Theo UX07, thêm **Dravio → Kiểm thử → Thử chữ dài (+40%)** trước khi chọn **Chơi Dravio**. Tăng chiều dài chuỗi hiển thị, giữ nguyên gói VI/EN, mã khóa, giá trị tham số và dữ liệu lưu. Không đưa chế độ này vào bản build.
+- Bổ sung ca EditMode cho chuỗi giả và ca PlayMode kiểm tra chuỗi đó đến HUD, bảng công việc và kết quả PvE. Đây là công cụ phát hiện lỗi bố cục, không phải nghiệm thu toàn bộ ma trận TEXT_FIT_V1.
+
+### 21/12/2026 · Văn hóa Invariant, tự nhả lớp chặn chạm, ngủ màn hình, giới hạn lệnh nặng
+
+- Client đặt `InvariantCulture` cho mọi luồng trước khi nạp scene; CI chạy `node Client/tools/check-culture.mjs` chặn parse/định dạng phụ thuộc văn hóa máy. Hiển thị số vẫn qua `Fmt`.
+- Nền mờ hướng dẫn tự nhả sau 8 giây khi không tìm thấy đích và ghi `input-watchdog` vào log. Màn hình chỉ giữ sáng khi xem lại trận hoặc đếm ngược tập kết.
+- Realm: lệnh xã hội nặng (vào/rời bang, quản trị, báo cáo, phiếu hỗ trợ) giới hạn 6 lệnh mỗi phút mỗi tài khoản. `dr.mjs status` kiểm khe sao chép WAL; compose đặt `max_slot_wal_keep_size`.
+- Đối chiếu và backlog: [RISK-BATCH-5-BACKLOG](Docs/GDD-2.0/05-Production/RISK-BATCH-5-BACKLOG.md). Cần mở Unity để kiểm biên dịch và PlayMode.
+### 21/12/2026 · Màu Linear, chuẩn nhập asset, nút báo lỗi QA và co giãn độ phân giải
+
+- Dự án chuyển sang **Linear Color Space**. Shader Dravio tự đổi màu đỉnh sRGB sang linear; xem [ART_BIBLE §6.1](Docs/GDD-2.0/02-World-Art-Audio/ART_BIBLE.md). Cần mở Unity, nhìn lại đảo, nở trứng, lai, trận PvE và UI bán trong suốt trên máy Android thật.
+- `DravioAssetImportRules` ép chuẩn ảnh và âm thanh khi nhập (tắt Read/Write, mipmap UI, ASTC Android, nhạc Streaming); CI chạy `node Client/tools/check-asset-imports.mjs`.
+- Bản Editor, Development hoặc build `-dravioQa` có nút **BUG** (hoặc lắc máy) gửi ảnh, 200 dòng log, UID, RAM, FPS; xem [QA-BUG-REPORTER](Client/tools/QA-BUG-REPORTER.md). Bản trial phát hành không có nút.
+- Cài đặt › Hiển thị có **Tự điều chỉnh hiệu năng** (mặc định bật): cảnh đảo hạ 100 → 90 → 85 → 75% khi tụt khung hoặc máy nóng, UI giữ 100%. Chỉ có tác dụng trên Vulkan.
+- Luật chặn trước cho P3 và IAP (tập kết, shadow-mute, đình chiến sau bảo trì, vinh danh, giá Webshop, OFAC, phễu thanh toán) ở [P3-IAP-GUARDRAILS-V1](Docs/GDD-2.0/05-Production/P3-IAP-GUARDRAILS-V1.md). Chưa bật gì.
+
+### 21/12/2026 · Thu hoạch khi đường rồng bị chặn
+
+- Trong **Dravio → Chơi Dravio**, nếu không thể cử rồng tới công trình đang có hàng, màn chọn rồng hiện **Thu hoạch trực tiếp** ngay dưới lời giải thích; nếu còn đường, vẫn cử rồng như trước.
+- Chỉ gửi lệnh thu hoạch hiện có khi người chơi bấm. Không tự cộng tài nguyên, không dịch chuyển rồng, không đổi luật sản xuất hoặc dữ liệu lưu.
+- Kiểm thử PlayMode dựng đường chắn, kiểm tra nút hết hiệu lực khi có bản đọc mới, bấm hai lần chỉ gửi một lệnh và số dư chỉ đổi sau phản hồi máy chủ giả lập. Cần chạy PlayMode trên Unity để xác nhận.
+
+### 21/12/2026 · Đóng góp từng rồng trên màn kết quả PvE
+
+- Hộp kết quả sau trận thắng hoặc thua ở bản Unity chung hiển thị sát thương thực gây/nhận và hồi máu thực hiện cho từng rồng. Số liệu là biến động HP đã ghi trong nhật ký trận, không tính khiên như sát thương nhận, không suy đoán khống chế và không chạy lại trận. Dùng tên tại thời điểm chiến đấu nếu bản ghi có ảnh chụp đội hình; bản ghi cũ chỉ có tóm tắt thì ghi rõ thiếu dữ liệu.
+- Bản dịch VI/EN, kiểm thử tổng 64 bit, phân biệt hồi máu và dùng kỹ năng, không đọc nhầm rồng đã đổi khỏi đội, và kiểm tra bảng hiển thị từ luồng PvE/replay trong PlayMode. Không đổi máy chủ, thưởng, hồ sơ lưu, cân bằng hay gate P1. Không bổ sung tải replay cho luồng HTTP Editor thử nghiệm; cần xác nhận bố cục trên Unity Windows/Android.
+
+
+### 21/12/2026 · Bản đồ PvE không chạy tác vụ cuộn khi đang ẩn
+
+- Khi replay nằm trên ngăn xếp, cập nhật của đảo không dựng lại bản đồ PvE đang ẩn. Quay lại bản đồ sẽ đọc trạng thái mới và cuộn tới màn đã chọn nếu bố cục cần cuộn. Tác vụ cuộn hủy khi màn ẩn và chỉ chạy lại khi màn hoạt động.
+- Thêm ca PlayMode tái tạo đường cập nhật khi đang xem replay rồi quay lại bản đồ. Không thay công thức trận, phát replay, dữ liệu lưu hay luật P1. Cần chạy lại ca trên Unity Windows để nghiệm thu lỗi Console.
+
+
+### 21/12/2026 · Kiểm thử tiến trình vắng mặt qua 00:00 UTC
+
+- Dùng cùng một bản lưu thử để đối chiếu mở đảo ở từng mốc với chỉ mở lại sau 14 giờ. Chạy ba ca nông trại hoàn tất nâng cấp ngay trước, đúng và ngay sau 00:00 UTC ngày thứ Hai; kiểm sản lượng cũ tới hạn nâng cấp, tiến độ ngày/tuần/toàn thời gian, chăm lõi và kết thúc bão khi không có người chơi can thiệp.
+- Mở lại ở cùng thời điểm không tính thêm công việc; kiểm số dư không đổi khi chưa thu hoạch và gửi lại đúng mã thu hoạch không cộng lần hai. Chỉ dùng đồng hồ và hồ sơ thử trên máy chủ đảo hiện có; không có lệnh tua giờ trong bản phát hành, không thay cân bằng P1 hay mở PvP.
+- Lượt kiểm thử này không xác nhận giao diện trên Unity Windows/Android hoặc máy chủ Internet.
+
+
+### 21/12/2026 · Khôi phục hướng dẫn Local Tutorial Bridge ở 11/11
+
+- Bản trước đã chặn nút Next ở cửa sổ chẩn đoán khi đủ 11 bước. Nay nút đó và đường gọi từ đảo dùng cùng bước kiểm tra trạng thái máy chủ; lời gọi đến muộn ở 11/11 không lập lệnh mới, không khóa ghi và không ghi đè nguyên nhân lỗi đang chờ xử lý.
+- Kiểm thử cầu nối HTTP giả lập hai trường hợp: đóng/mở lại sau khi hoàn thành và mở lại sau khi máy chủ đã hoàn thành nhưng mất biên nhận. Trường hợp thứ hai giữ yêu cầu đã lưu, dùng lại đúng mã khi người chơi chọn thử lại và chỉ mở ghi sau khi đọc trạng thái xác thực. Không cấp thêm tài nguyên, đổi API hay thay dữ liệu P1.
+- Trên Windows, đóng Unity và chạy `node Client/tools/prepare-editor-bridge.mjs` trước khi mở lại Editor. Kiểm thử trình điều khiển không thay thế chạy Unity/DPAPI thật.
+
+
+### 21/12/2026 · Bảo vệ độ chính xác số liệu trong bản Unity chung
+
+- PvE và máy chủ vương quốc đọc hệ số khắc chế từ điểm cơ bản nguyên (10.000 = 100%). Giữ nguyên hệ số P1, cách làm tròn, định dạng bản lưu và thang phần trăm trên giao thức Realm. Dùng trung gian 64 bit ở các phép tính sát thương, hồi máu và khiên đã rà soát; chưa mở rộng trường chỉ số/replay sang 64 bit.
+- HUD hiển thị được toàn dải số nguyên 64 bit, kể cả giá trị âm nhỏ nhất; giữ K/M và locale VI/EN hiện hành. Kiểm thử xác nhận ID chuỗi và hai ID liền nhau lớn hơn giới hạn nguyên an toàn JavaScript không đổi qua save và snapshot gửi về Unity. Không thêm Snowflake, không di chuyển ID/hồ sơ hiện có.
+- Không đổi catalog, manifest, freeze, giá, PvP, gacha hay IAP; không đưa dữ liệu thật vào staging. Các mục phục hồi cache tải từ xa, chế độ chống quá nhiệt và đối soát thanh toán chưa thuộc lần này. Cần kiểm giao diện và lưu/mở lại trên Unity Windows thật.
+
+
+### 21/12/2026 · Nền tảng thị trường quốc tế, biểu tượng nguyên tố và thông báo đẩy thông minh
+
+- Hồ sơ 18 locale của L10N 1.0 với chiều chữ, chuẩn hóa tag hệ điều hành và luật chỉ phát hành vi/en. Định dạng số tách khỏi bộ chữ UI (de-DE, fr-FR, hi-IN, chữ số Ả Rập), giá tiền thật chỉ là chuỗi nền tảng được cô lập hai chiều, helper bidi và luật lật bố cục RTL. Chưa bật locale mới, chưa có renderer chữ Ả Rập.
+- Chín nguyên tố có hình riêng (lửa, lá, núi, tia sét, giọt nước, bông tuyết, gió, mặt trời, trăng khuyết), luôn hiện trên chip, ô đội hình PvE, phả hệ, hồ sơ rồng, màn lai và Sách rồng. Luật nét viền lãnh thổ ta/địch cho bản đồ phase sau.
+- `PushPlanner`: giờ yên tĩnh 22:00–08:00 theo múi giờ máy (có giờ mùa hè), gom tin trong 30 phút, kinh tế tối đa một lần mỗi ngày, hai cảnh báo khẩn (bị tấn công, tập kết) mặc định tắt và chỉ chúng được vượt giờ yên tĩnh. Chưa có lớp gửi thật.
+- Đề xuất văn hóa cho Mỹ, Nhật, Hàn, Đài Loan, Trung Đông ở [INTERNATIONAL-MARKETS-V1](Docs/GDD-2.0/00-Product/INTERNATIONAL-MARKETS-V1.md). Đổi thứ tự đợt locale cần sửa L10N 1.0 đang bị khóa, để PR riêng.
+- Kiểm tại workspace: 803 .NET pass/1 skip, LQA inventory cập nhật. Chưa chạy Unity Editor hay thiết bị thật.
+
+
+### 21/12/2026 · Phòng thủ nhiều lớp cho máy chủ vương quốc
+
+- Giới hạn số kết nối WebSocket đồng thời theo dải IP /24 và /48 ở cả cổng đảo và cổng xã hội, trước khi xác thực. Chỉ tin địa chỉ do proxy TLS trên cùng máy ghi đè. Lớp chống DDoS ở biên (Cloudflare Spectrum hoặc AWS Global Accelerator, giới hạn theo ASN) và cách ẩn IP gốc được mô tả trong [hướng dẫn bảo mật](Backend/Realm/SECURITY.md), chưa triển khai.
+- Socket xã hội ký từng lệnh bằng số thứ tự tăng dần và HMAC theo khóa riêng mỗi lần kết nối. Gói tin bắt được không phát lại, sửa hay chèn được. Client Unity tự bật. Máy chủ mặc định vẫn nhận client cũ, chuyển sang bắt buộc bằng `DRAVIO_REALM_SEAL=required`.
+- Client hỗ trợ ghim khóa chứng chỉ, bắt buộc có khóa dự phòng và ngày hết hạn bộ pin để không khóa người chơi khi đổi chứng chỉ.
+- Máy chủ có module xác thực thiết bị cho Google Play Integrity và Apple App Attest với thử thách dùng một lần. Chưa nối vào thao tác nào vì tài khoản Khách, bản đồ 4X và giao dịch sự kiện chưa có trong P1. Chưa có plugin Android và iOS.
+- Thêm công cụ người vận hành: lệnh đền bù từ ngưỡng giá trị phải có người thứ hai duyệt, nhật ký quản trị chỉ ghi thêm và có chuỗi băm. Lệnh đã duyệt chưa cộng vào hồ sơ người chơi vì P1 không cho thêm nguồn tài nguyên. Mật khẩu cơ sở dữ liệu và Redis đọc được từ file do Vault/KMS cấp.
+- Đã thử trên Linux với PostgreSQL 16 và Redis: 33 bài Node.js của vương quốc đạt, gồm thử chặn SQL tay sửa nhật ký và tự duyệt. 772 bài .NET đạt, 1 bỏ qua như trước. Mã giao diện biên dịch với .NET Standard 2.1. Chưa chạy Unity Editor, chưa thử ghim chứng chỉ trên Mono, Android hay iOS, chưa có thiết bị thật.
 
 ### 21/12/2026 · Quản trị liên minh kín và bảo vệ phiên chơi (tiếp tục PR #296)
 

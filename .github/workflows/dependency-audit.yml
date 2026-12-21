@@ -1,0 +1,54 @@
+name: Dependency audit (npm + NuGet)
+# Quét lỗ hổng thư viện đã biết (tương đương govulncheck cho stack Node/C#).
+# Chạy khi đổi lockfile/csproj, mỗi thứ Hai, và chạy tay.
+on:
+  pull_request:
+    paths:
+      - '**/package.json'
+      - '**/package-lock.json'
+      - '**/*.csproj'
+      - '.github/workflows/dependency-audit.yml'
+  schedule:
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [Backend/Realm, Backend/Realtime, Backend/Realtime/runtime]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: npm audit (runtime dependencies, high and critical)
+        working-directory: ${{ matrix.dir }}
+        run: npm audit --omit=dev --audit-level=high
+  nuget:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: dotnet list package --vulnerable (including transitive)
+        run: |
+          set -euo pipefail
+          fail=0
+          for proj in Backend/IslandServer/Dravio.IslandServer.csproj \
+                      Backend/IslandServer.Tests/Dravio.IslandServer.Tests.csproj \
+                      Client/tools/EditorBridge/Dravio.EditorBridge.csproj; do
+            dotnet restore "$proj" >/dev/null
+            out=$(dotnet list "$proj" package --vulnerable --include-transitive)
+            echo "$out"
+            if echo "$out" | grep -qE '\b(High|Critical)\b'; then
+              echo "::error::Lỗ hổng High/Critical trong $proj"; fail=1
+            fi
+          done
+          exit $fail

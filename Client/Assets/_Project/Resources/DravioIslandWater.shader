@@ -15,6 +15,9 @@ Shader "Dravio/IslandWater"
             v2f vert(appdata v)
             {
                 v2f o; o.pos=UnityObjectToClipPos(v.vertex); o.color=v.color;
+                #ifndef UNITY_COLORSPACE_GAMMA
+                o.color.rgb = GammaToLinearSpace(o.color.rgb);
+                #endif
                 UNITY_TRANSFER_FOG(o,o.pos); return o;
             }
             fixed4 frag(v2f i):SV_Target

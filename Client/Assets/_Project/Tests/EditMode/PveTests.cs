@@ -30,6 +30,75 @@ namespace Dravio.Tests
             Assert.AreEqual(1f, R.Pve.Factor("fire", "earth"), "cặp không có trong bảng là 1");
         }
 
+        [TestCase("fire", "wood", 12_000, 120)]
+        [TestCase("fire", "water", 8_000, 80)]
+        [TestCase("fire", "earth", 10_000, 100)]
+        [TestCase("dark", "light", 12_000, 120)]
+        [TestCase("light", "light", 10_000, 100)]
+        public void Element_factors_are_exact_and_keep_the_existing_realm_percent_scale(
+            string attacker, string defender, int bp, int percent)
+        {
+            Assert.AreEqual(bp, R.Pve.FactorBasisPoints(attacker, defender));
+            Assert.AreEqual(percent, R.Pve.FactorPercent(attacker, defender));
+        }
+
+        [Test]
+        public void Result_reports_actual_hp_deltas_and_keeps_the_battle_portrait_when_roster_changes()
+        {
+            var s = FakeIsland.Create(Now);
+            var o = new BattleOutcome { StageId = "PVE_004", Seconds = 8, Win = false };
+            o.Team.AddRange(new[] { "DRG_A2", "DRG_A4", "DRG_A6" });
+            o.Portraits = DemoReplay.Capture(s, o, new[] { "DRG_A2", null, null, "DRG_A4", "DRG_A6" });
+            string oldName = o.Portraits.Get("DRG_A4").Name.Get(Lang.Vi);
+            s.Dragons.RemoveAll(d => d.Id == "DRG_A4");
+
+            o.Log.AddRange(new[] {
+                new BattleEvent { Tick = 1, Actor = "DRG_A2", Target = "enemy", Amount = int.MaxValue },
+                new BattleEvent { Tick = 2, Actor = "DRG_A2", Target = "enemy", Amount = 40, Crit = true },
+                new BattleEvent { Tick = 3, Actor = "enemy", Target = "DRG_A2", Amount = 31 },
+                new BattleEvent { Tick = 4, Actor = "DRG_A4", Target = "DRG_A2", Amount = 7, Heal = true },
+                new BattleEvent { Tick = 5, Actor = "DRG_A2", Target = "DRG_A2", Amount = 3, Heal = true },
+                new BattleEvent { Tick = 6, Actor = "DRG_A4", Target = "DRG_A2", Amount = 400, Cast = true },
+                new BattleEvent { Tick = 7, Actor = "enemy", Target = "enemy", Amount = 200, Heal = true },
+                new BattleEvent { Tick = 8, Actor = "enemy", Target = "DRG_A4", Amount = 0 },
+            });
+
+            var result = PvePresenter.Result(s, o, Now, Lang.Vi, R);
+            Assert.False(result.ContributionLogUnavailable);
+            Assert.AreEqual(3, result.Contributions.Count);
+            Assert.AreEqual((int.MaxValue + 40L, 31L, 3L), Values(result.Contributions[0]));
+            Assert.AreEqual((0L, 0L, 7L), Values(result.Contributions[1]));
+            Assert.AreEqual((0L, 0L, 0L), Values(result.Contributions[2]));
+            Assert.AreEqual("Ô 4 · " + oldName, result.Contributions[1].Label);
+            Assert.IsEmpty(result.Rewards, "The report is not a reward");
+            Assert.AreEqual(8, o.Log.Count, "The report must not consume or replay events");
+        }
+
+        [Test]
+        public void Result_does_not_guess_values_for_a_summary_or_an_invalid_log()
+        {
+            var s = FakeIsland.Create(Now);
+            var o = new BattleOutcome { StageId = "PVE_004", Seconds = 20 };
+            o.Team.Add("DRG_A2");
+            var summary = PvePresenter.Result(s, o, Now, Lang.En, R);
+            Assert.True(summary.ContributionLogUnavailable);
+            Assert.IsEmpty(summary.Contributions);
+
+            o.Log.Add(new BattleEvent { Tick = 1, Actor = "DRG_A2", Target = "enemy", Amount = 3 });
+            var older = PvePresenter.Result(s, o, Now, Lang.En, R);
+            Assert.False(older.ContributionLogUnavailable);
+            Assert.AreEqual("Slot 1", older.Contributions.Single().Label);
+            Assert.AreEqual((3L, 0L, 0L), Values(older.Contributions.Single()));
+
+            o.Log.Add(new BattleEvent { Tick = 2, Actor = "unknown", Target = "DRG_A2", Amount = 5 });
+            var invalid = PvePresenter.Result(s, o, Now, Lang.En, R);
+            Assert.True(invalid.ContributionLogUnavailable);
+            Assert.IsEmpty(invalid.Contributions, "Do not show partial totals from an invalid log");
+        }
+
+        static (long, long, long) Values(PveContributionVM row) =>
+            (row.DamageDealt, row.DamageTaken, row.HealingDone);
+
         [Test]
         public void Map_marks_won_next_and_locked_stages()
         {

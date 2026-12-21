@@ -33,6 +33,8 @@ namespace Dravio.UI.Screens
         UiButton _quick, _prepare;
         string _selected, _signature;
         PveMapVM _vm;
+        bool _focusPending;
+        Coroutine _focusRoutine;
 
         protected override void Build()
         {
@@ -77,8 +79,26 @@ namespace Dravio.UI.Screens
             _prepare.Clicked += () => ActionBinder.Run(Ctx, _vm?.Card?.Prepare);
         }
 
+        void OnEnable()
+        {
+            // AddComponent enables the view before ViewBase.Init builds it.
+            if (_map == null) return;
+            Refresh();
+            ScheduleFocus();
+        }
+
+        void OnDisable()
+        {
+            if (_focusRoutine == null) return;
+            StopCoroutine(_focusRoutine);
+            _focusRoutine = null;
+        }
+
         public override void Refresh()
         {
+            // UiRoot broadcasts receipt/time updates to all stacked screens,
+            // including the inactive map beneath a battle replay.
+            if (!isActiveAndEnabled || _map == null) return;
             _vm = PvePresenter.Map(Ctx.State, _selected, Ctx.Now, Loc.Current, Ctx.Rules);
             var c = _vm.Card;
             ActionBinder.Apply(_prepare, c.Prepare);
@@ -131,7 +151,14 @@ namespace Dravio.UI.Screens
                 rt.anchoredPosition = Vector2.zero;
                 rt.SetAsFirstSibling();
             }
-            StartCoroutine(FocusSelectedNode());
+            _focusPending = true;
+            ScheduleFocus();
+        }
+
+        void ScheduleFocus()
+        {
+            if (_focusPending && _focusRoutine == null && isActiveAndEnabled)
+                _focusRoutine = StartCoroutine(FocusSelectedNode());
         }
 
         IEnumerator FocusSelectedNode()
@@ -139,6 +166,9 @@ namespace Dravio.UI.Screens
             // The route opens at the selected stage even when large text makes
             // the bottom-up map taller than its viewport. Wait for its layout.
             yield return null;
+            _focusRoutine = null;
+            if (!isActiveAndEnabled) yield break;
+            _focusPending = false;
             if (_map == null || _mapScroll == null) yield break;
             int index = _vm.Nodes.FindIndex(n => n.Selected);
             if (index < 0) yield break;
@@ -543,6 +573,7 @@ namespace Dravio.UI.Screens
                 Ui.Row(chipRow, 0, TextAnchor.MiddleCenter);
                 var chip = Ui.Image(chipRow, "Element", Tokens.Element(d.ElementId), 14);
                 Ui.Size(chip, 28, 28);
+                Ui.ElementGlyph(chip.rectTransform, d.ElementId, 18);
                 Ui.Text(box.rectTransform, "Name", d.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, true);
                 Ui.Text(box.rectTransform, "Level", d.LevelText + " · " + d.HpText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
                 Ui.Text(box.rectTransform, "Match", d.MatchText, Tokens.TypeCaption,
@@ -586,6 +617,7 @@ namespace Dravio.UI.Screens
                 layout.padding = new RectOffset(12, 12, 8, 8);
                 var chip = Ui.Image(rt, "Element", Tokens.Element(d.ElementId), 14);
                 Ui.Size(chip, 28, 28);
+                Ui.ElementGlyph(chip.rectTransform, d.ElementId, 18);
                 var info = Ui.Node("Info", rt);
                 Ui.Size(info, 0, null, 1);
                 Ui.Column(info, Tokens.Space1);
@@ -676,10 +708,12 @@ namespace Dravio.UI.Screens
                 Ui.Column(head, Tokens.Space1);
                 var elements = Ui.Node("Elements", head);
                 Ui.Row(elements, Tokens.Space1);
-                var a = Ui.Image(elements, "From", Tokens.Element(h.FromElementId), 6);
-                Ui.Size(a, 12, 12);
-                var b = Ui.Image(elements, "To", Tokens.Element(h.ToElementId), 6);
-                Ui.Size(b, 12, 12);
+                var a = Ui.Image(elements, "From", Tokens.Element(h.FromElementId), 8);
+                Ui.Size(a, 16, 16);
+                Ui.ElementGlyph(a.rectTransform, h.FromElementId, 12);
+                var b = Ui.Image(elements, "To", Tokens.Element(h.ToElementId), 8);
+                Ui.Size(b, 16, 16);
+                Ui.ElementGlyph(b.rectTransform, h.ToElementId, 12);
                 Ui.Text(head, "Title", h.TitleText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
                 var tag = Ui.Image(head, "Tag", Tokens.BgPanelOpaque, Tokens.RadiusPill);
                 var tagLayout = Ui.Column(tag.rectTransform, 0);
@@ -836,6 +870,8 @@ namespace Dravio.UI.Screens
                 UxId.Tag(tip.gameObject, "result.tip");
             }
 
+            ContributionTable(body, vm);
+
             var actions = Ui.Node("Actions", body);
             Ui.WrapRow(actions, Tokens.TouchGap);
             Ui.Size(actions, null, Tokens.TouchPrimary);
@@ -858,6 +894,35 @@ namespace Dravio.UI.Screens
                 };
             }
 #endif
+        }
+
+        static void ContributionTable(RectTransform body, PveResultVM vm)
+        {
+            if (vm.Contributions.Count == 0 && !vm.ContributionLogUnavailable) return;
+            var table = Ui.Node("Contributions", body);
+            UxId.Tag(table.gameObject, "result.report");
+            Ui.Column(table, Tokens.Space2);
+            Ui.Text(table, "Title", Loc.Get("ui.result.report.title"), Tokens.TypeHeading,
+                Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+            if (vm.ContributionLogUnavailable)
+            {
+                Ui.Text(table, "Unavailable", Loc.Get("ui.result.report.unavailable"), Tokens.TypeCaption,
+                    Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                return;
+            }
+
+            for (int i = 0; i < vm.Contributions.Count; i++)
+            {
+                var contribution = vm.Contributions[i];
+                var row = Ui.Node("Dragon", table);
+                UxId.Tag(row.gameObject, "result.report.row." + i);
+                Ui.Column(row, Tokens.Space1);
+                var name = Ui.Text(row, "Name", contribution.Label, Tokens.TypeBody,
+                    Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+                name.supportRichText = false;
+                Ui.Text(row, "HpDeltas", contribution.MetricsText, Tokens.TypeCaption,
+                    Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+            }
         }
 
         static void ProgressRow(RectTransform body, string name, string xp, string id)

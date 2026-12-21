@@ -112,6 +112,8 @@ namespace Dravio.Core.Text
             add("ui.courier.map", "Nhờ rồng thu", "Send dragon");
             add("ui.courier.send", "Nhờ rồng thu {resource}", "Send dragon for {resource}");
             add("ui.courier.amount", "Đang có {n} {resource}. Rồng sẽ thu toàn bộ khi đến nơi.", "{n} {resource} stored. Your dragon collects everything on arrival.");
+            add("ui.courier.direct_hint", "Rồng chưa tìm được đường. Bạn vẫn có thể thu hoạch trực tiếp.", "Your dragon can't reach this building. You can still collect directly.");
+            add("ui.courier.direct_collect", "Thu hoạch trực tiếp", "Collect directly");
             add("ui.courier.go", "Đang đến {site} · Gọi về", "Heading to {site} · Recall");
             add("ui.courier.pick", "Đã đến {site} · Gọi về", "Reached {site} · Recall");
             add("ui.courier.wait", "Đang thu hoạch…", "Collecting…");
@@ -247,6 +249,9 @@ namespace Dravio.Core.Text
             add("ui.build_card.title", "Chọn công trình", "Choose a building");
             add("ui.build_card.site", "Chọn vị trí", "Choose a site");
             add("ui.build_card.preview", "Xem thử vị trí", "Preview placement");
+            add("ui.layout_preview.title", "Bố trí thử", "Test layout");
+            add("ui.layout_preview.hint", "Kéo hình mẫu hoặc nhập ô để thử. Không xây, không tốn tài nguyên, không lưu vị trí.", "Drag the model or enter a cell to try it. Nothing is built, spent, or saved.");
+            add("ui.layout_preview.exit", "Thoát bố trí thử", "Exit layout preview");
             add("ui.build_card.second", "Mở công trình thứ hai khi Nhà chính đạt cấp {n}", "Second building unlocks at Main Hall level {n}");
             add("ui.build_card.unlock", "Mở ở Nhà chính cấp {n}", "Unlocks at Main Hall level {n}");
             add("ui.build_card.rate", "Cấp 1 · {n} {res}/giờ", "Level 1 · {n} {res}/h");
@@ -435,6 +440,7 @@ namespace Dravio.Core.Text
             add("ui.btn.more", "Thêm", "More");
 
             add("ui.hud.level", "Cấp {n}", "Lv {n}");
+            add("ui.hud.builders", "Thợ", "Builders");
             add("ui.hud.main.todo", "Việc cần làm", "To-do");
             add("ui.campaign.home", "Đảo của tôi", "My island");
             add("ui.pve.history", "Lịch sử đấu", "Battle history");
@@ -608,7 +614,7 @@ namespace Dravio.Core.Text
             add("ui.dprof.tab.gear", "Trang bị", "Gear");
             add("ui.dprof.tab.evo", "Tiến hóa", "Evolution");
             add("ui.dprof.mode.advanced", "Chi tiết rồng", "Dragon details");
-            add("ui.dprof.mode.simple", "Đơn giản", "Simple");
+            add("ui.dprof.mode.simple", "Thu gọn", "Simple view");
             add("ui.mail.title", "Hộp thư", "Mail");
             add("ui.mail.tab.reward", "Phần thưởng", "Rewards");
             add("ui.mail.tab.notice", "Thông báo", "Notices");
@@ -739,6 +745,8 @@ namespace Dravio.Core.Text
             add("ui.set.fps.battery", "Tiết kiệm pin đang giữ 30 FPS", "Battery saver keeps 30 FPS");
             add("ui.set.battery", "Tiết kiệm pin", "Battery saver");
             add("ui.set.battery.desc", "30 FPS, ít hạt hiệu ứng hơn", "30 FPS, fewer particles");
+            add("ui.set.auto_perf", "Tự điều chỉnh hiệu năng", "Adaptive performance");
+            add("ui.set.auto_perf.desc", "Giảm độ nét cảnh đảo khi máy nóng, chữ và nút vẫn nét", "Lowers island detail when the device heats up; text stays sharp");
             add("ui.set.text_scale", "Cỡ chữ", "Text size");
             add("ui.set.text_scale.sample", "Rồng của bạn đã no và sẵn sàng làm việc.", "Your dragon is fed and ready to work.");
             add("ui.set.high_contrast", "Tương phản cao", "High contrast");
@@ -756,7 +764,20 @@ namespace Dravio.Core.Text
             add("ui.set.push.research", "Nghiên cứu", "Research");
             add("ui.set.push.event", "Sự kiện", "Events");
             add("ui.set.push.master_off", "Thông báo đẩy đang tắt", "Push notifications are off");
-            add("ui.set.push.quiet", "Không gửi 22:00–08:00 · tin kinh tế tối đa 1 lần/ngày", "Nothing sent 22:00–08:00 · economy alerts at most once a day");
+            add("ui.set.push.attack", "Đảo của bạn đang bị tấn công", "Your island is under attack");
+            add("ui.set.push.rally", "Liên minh phát động tập kết", "Your alliance starts a rally");
+            add("ui.set.push.critical.desc", "Cảnh báo khẩn, vẫn gửi trong giờ yên tĩnh. Mặc định tắt.", "Urgent alert, sent even during quiet hours. Off by default.");
+            add("ui.set.push.quiet", "Không gửi 22:00–08:00 giờ máy, trừ cảnh báo khẩn bạn đã bật · tin trong 30 phút gom thành một · tin kinh tế tối đa 1 lần/ngày", "Nothing sent 22:00–08:00 device time except urgent alerts you turned on · alerts within 30 minutes are grouped · economy alerts at most once a day");
+            // Client-only draft: notification bodies for PushPlanner deliveries, pending native LQA.
+            add("push.body.economy", "Kho trên đảo đã đầy, hãy về thu hoạch.", "Storage on your island is full. Come back to collect.");
+            add("push.body.hatch", "Một quả trứng đã nở.", "An egg has hatched.");
+            add("push.body.evolve", "Rồng của bạn đã tiến hóa xong.", "Your dragon has finished evolving.");
+            add("push.body.quest", "Có nhiệm vụ sẵn sàng nhận thưởng.", "A quest reward is ready to claim.");
+            add("push.body.research", "Nghiên cứu đã hoàn tất.", "Research is complete.");
+            add("push.body.event", "Sự kiện mới đã bắt đầu.", "A new event has started.");
+            add("push.body.attack", "Đảo của bạn đang bị tấn công!", "Your island is under attack!");
+            add("push.body.rally", "Liên minh vừa phát động tập kết!", "Your alliance just started a rally!");
+            add("push.body.digest", "{n} việc trên đảo đã xong.", "{n} things finished on your island.");
             add("ui.set.lang", "Ngôn ngữ", "Language");
             add("ui.set.lang.vi", "Tiếng Việt", "Tiếng Việt");
             add("ui.set.lang.en", "English", "English");
@@ -887,6 +908,10 @@ namespace Dravio.Core.Text
             add("status.STS_007", "Đẩy lùi", "Knockback");
             add("status.STS_008", "Chói", "Blind");
             add("status.STS_009", "Suy yếu", "Weaken");
+            add("ui.result.report.title", "Đóng góp từng rồng", "Dragon contributions");
+            add("ui.result.report.slot", "Ô {n}", "Slot {n}");
+            add("ui.result.report.metrics", "Sát thương gây: {dealt} · Nhận: {taken} · Hồi máu: {heal}", "Damage dealt: {dealt} · Taken: {taken} · Healing done: {heal}");
+            add("ui.result.report.unavailable", "Không có nhật ký chi tiết để tính đóng góp.", "No detailed log for this battle.");
             add("ui.result.win", "Thắng", "Victory");
             add("ui.result.lose", "Thua", "Defeat");
             add("ui.result.time", "Thời gian {t}", "Time {t}");
@@ -1180,6 +1205,7 @@ namespace Dravio.Core.Text
             add("ui.local_pve.replay_invalid", "Bản ghi trận không hợp lệ; không phát lại.", "Invalid replay; not played.");
             add("ui.journey.step", "Bước {n}/{total} · {goal}", "Step {n}/{total} · {goal}");
             add("ui.journey.chip", "Hành trình {n}/{total}", "Journey {n}/{total}");
+            add("ui.journey.collapse", "Ẩn", "Hide");
             add("ui.journey.hq", "Nâng Nhà chính lên cấp {n}", "Upgrade the Main Hall to level {n}");
             add("ui.journey.egg", "1 trứng phổ thông", "1 common egg");
             add("ui.journey.builder", "Thợ xây thứ {n}", "Builder #{n}");

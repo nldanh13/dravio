@@ -59,6 +59,7 @@ Luồng UI chuẩn: mở panel → chọn hành động → hiển thị điều
 |D21.48|Ủy quyền|Đo thao tác lõi: thu hoạch 1–2 chạm, cho ăn batch ≤3, job mới ≤4 sau vào panel; baseline UX.|
 |D21.49|Ủy quyền|Alpha ưu tiên tân thủ, đảo, hồ sơ rồng, xây, kho, Học viện, map, PvE; màn online xã hội theo flag.|
 |D21.50|Ủy quyền|Mockup và kích thước là thiết kế thử nghiệm, không thay art asset/Unity scene cho đến khi triển khai có đo.|
+|D21.51|Tùy chỉnh|Phản hồi tức thì (2026-12-21): thu hoạch một nhà và Thu hoạch tất cả phát hiệu ứng chạm, âm thanh và icon bay ngay khi bấm, không chờ server; kho không bao giờ đầy nên lệnh gần như không bị từ chối. Số dư, kho và nút chỉ đổi theo receipt; lỗi thì icon tan, hiện toast, không trừ lại số đã hiện. Thao tác tốn tài nguyên, không hoàn tác được hoặc tiền trả phí (ấp, nâng cấp, trận, sau này gacha/IAP) vẫn khóa chờ receipt như D21.36.|
 
 ## DRAGON_DISCLOSURE_V1 (bổ trợ D21.13–18, D21.23)
 Ba lớp: thẻ/đảo tối giản, hồ sơ đơn giản 3 nhóm, 5 tab chi tiết hiện có. Không mất thông tin cần quyết định: giá, odds, điều kiện và hậu quả luôn đầy đủ trước confirm. Tip theo ngữ cảnh, tối đa 2/phiên, không auto equip/spend. [Đặc tả](../06-UX-UI/DRAGON-DISCLOSURE-P1.md).

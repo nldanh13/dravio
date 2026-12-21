@@ -67,6 +67,8 @@ namespace Dravio.UI.Navigation
                 Uid = _ctx.Uid, Sequence = checked(_sequence + 1), Id = Guid.NewGuid().ToString("N"),
                 Endpoint = endpoint, Target = target, Payload = payload,
             };
+            Dravio.Core.Network.QaContext.PlayerId = _ctx.Uid;
+            Dravio.Core.Network.QaContext.LastRequestId = _write.Id;
             _callback = new Unresolved { OnDone = done, PendingKey = key };
             _ctx.CampaignBusy = true;
             island.Pending.Add(key);
@@ -136,6 +138,10 @@ namespace Dravio.UI.Navigation
                 }
                 else _reconnects = 0;
                 island.NotifyPresentationChanged();
+                // A dropped socket first shows only the corner cue and the non-blocking banner
+                // (SystemPresenter.Cue) while the 1/2/4 s retries run. The full offline screen
+                // comes when those fail, or at once for anything that is not a transport loss.
+                if (_reconnects > 0 && _reconnects <= 3) return;
                 _ctx.Root.ShowSystem(reply?.Error == "CLIENT_UPDATE_REQUIRED" ? SystemKind.ForceUpdate : SystemKind.OfflineFull);
                 return;
             }

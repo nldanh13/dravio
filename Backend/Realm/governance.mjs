@@ -1,3 +1,4 @@
+import { applySchema } from './schema.mjs';
 // Invitation-only governance. No territory, assets, paid items or production
 // gate changes. All mutators run under the existing host fence AND a common
 // realm transaction lock (small closed realms; shard/guild-lock before scale).
@@ -13,7 +14,7 @@ export async function govLock(db,realm){
   await db.query('SELECT pg_advisory_xact_lock(93423,hashtext($1))',[realm]);
 }
 export async function initializeGovernance(db,realm,enabled){
-  await db.query(`
+  await applySchema(db, `
     ALTER TABLE dravio_members ADD COLUMN IF NOT EXISTS rank smallint NOT NULL DEFAULT 1 CHECK(rank BETWEEN 1 AND 5);
     ALTER TABLE dravio_members ADD COLUMN IF NOT EXISTS promoted_at timestamptz;
     ALTER TABLE dravio_members ADD COLUMN IF NOT EXISTS perm_mask smallint NOT NULL DEFAULT 0 CHECK(perm_mask BETWEEN 0 AND 3);

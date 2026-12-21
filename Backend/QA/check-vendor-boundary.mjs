@@ -5,7 +5,9 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const specifier = /(?:\bfrom\s*|\bimport\s*\(\s*|^\s*import\s+)['"]([^'"]+)['"]/gm;
+// Static import/export ... from, side-effect import and dynamic import().
+// Anchored to statement starts so prose such as "must come from 'X'" is ignored.
+const specifier = /(?:^\s*(?:import|export)\b[^;'"]*?\bfrom\s*|^\s*import\s+|\bimport\s*\(\s*)['"]([^'"]+)['"]/gm;
 const packageName = s => s.startsWith('@') ? s.split('/').slice(0, 2).join('/') : s.split('/')[0];
 
 function sources(dir, out = []) {
@@ -45,10 +47,18 @@ export function checkVendorBoundary(root, policy) {
       // Operator CLIs may poll their own loopback health endpoint only.
       const loopback = rel in (policy.loopback_tools ?? {});
       if (loopback && /\bfetch\s*\(\s*['"](?!http:\/\/127\.0\.0\.1[:/])/.test(text)) errors.push(`${rel}: loopback tool fetches a non-loopback address`);
-      if (!inside && !loopback) for (const pattern of forbidden)
+      // Registered outbound modules predate providers/: each names its vendor
+      // and must bound every call with a timeout.
+      const outbound = policy.outbound_modules?.[rel];
+      if (outbound && (!outbound.vendors?.length || !outbound.resilience))
+        errors.push(`${rel}: outbound module needs vendors and resilience in vendor-boundary.json`);
+      if (outbound && !/AbortSignal\.timeout\s*\(/.test(text)) errors.push(`${rel}: outbound module without AbortSignal.timeout`);
+      if (!inside && !loopback && !outbound) for (const pattern of forbidden)
         if (pattern.test(text)) errors.push(`${rel}: outbound call ${pattern.source} outside providers/`);
     }
   }
+  for (const rel of Object.keys(policy.outbound_modules ?? {}))
+    if (!existsSync(join(root, rel))) errors.push(`${rel}: registered outbound module is missing`);
   return [...new Set(errors)].sort();
 }
 

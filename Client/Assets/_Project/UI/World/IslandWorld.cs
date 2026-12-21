@@ -185,6 +185,7 @@ namespace Dravio.UI.World
             cam.clearFlags = CameraClearFlags.SolidColor;
             Camera = cam.GetComponent<IslandCamera>();
             if (Camera == null) Camera = cam.gameObject.AddComponent<IslandCamera>();
+            if (cam.GetComponent<WorldResolutionScaler>() == null) cam.gameObject.AddComponent<WorldResolutionScaler>();
             // Trượt trong toàn đảo; mặc định nhìn giữa vùng đã mở ở mức vừa.
             Camera.Init(new Rect(0, 0, BuildingCatalog.IslandSize, BuildingCatalog.IslandSize), center);
             Camera.MoveTo(center, IslandCamera.MidDistance, instant: true);
@@ -262,6 +263,7 @@ namespace Dravio.UI.World
             }
             _selected = selectedId;
             RefreshGroundDetails();
+            FrameBuiltAreaOnce();
 
             // No leader world position exists in the slice; never spawn a demo leader.
             if (_authoritative) { RefreshIcons(); return; }
@@ -284,6 +286,40 @@ namespace Dravio.UI.World
                 Leader.Home = hq.Front(0.6f) + new Vector3(0.8f, 0, 0);
             }
             RefreshIcons();
+        }
+
+        bool _framedBuiltArea;
+
+        /// <summary>
+        /// Lần đầu có công trình: đưa camera vào giữa vùng đã xây ở mức gần hơn mức vừa, để màn đảo mở ra
+        /// thấy ngay nhà cửa thay vì một chấm nhỏ giữa rừng. Chỉ chạy khi camera còn ở khung mặc định
+        /// (người chơi hoặc luồng khác chưa di chuyển), và không ra xa hơn mức vừa.
+        /// </summary>
+        void FrameBuiltAreaOnce()
+        {
+            if (_framedBuiltArea || _buildings.Count == 0 || Camera == null || Camera.Cam == null) return;
+            _framedBuiltArea = true;
+            float half = BuildingCatalog.IslandSize / 2f;
+            if (Camera.IsAnimating || Mathf.Abs(Camera.Distance - IslandCamera.MidDistance) > 0.01f ||
+                (Camera.Focus - Camera.Clamped(new Vector3(half, 0, half), IslandCamera.MidDistance)).sqrMagnitude > 0.01f) return;
+            float minX = float.MaxValue, minZ = float.MaxValue, maxX = float.MinValue, maxZ = float.MinValue;
+            foreach (var b in _buildings.Values)
+            {
+                float r = b.Footprint / 2f;
+                minX = Mathf.Min(minX, b.Center.x - r); maxX = Mathf.Max(maxX, b.Center.x + r);
+                minZ = Mathf.Min(minZ, b.Center.z - r); maxZ = Mathf.Max(maxZ, b.Center.z + r);
+            }
+            var center = new Vector3((minX + maxX) / 2f, 0, (minZ + maxZ) / 2f);
+            // Lưới xoay 45°: bề ngang trên màn của khung chữ nhật ≈ (rộng + sâu) / √2.
+            float extent = (maxX - minX + maxZ - minZ) * 0.7071f;
+            float visiblePerDistance = 2f * Mathf.Tan(IslandCamera.FieldOfView * 0.5f * Mathf.Deg2Rad) * Mathf.Max(1f, Camera.Cam.aspect);
+            float fit = extent / (IslandCamera.BuiltAreaScreenShare * visiblePerDistance);
+            float distance = Mathf.Clamp(fit, IslandCamera.StartDistance, IslandCamera.MidDistance);
+            // Cột lối tắt và hàng nút chính nằm bên phải: lùi tâm khung sang phải một chút để cụm nhà hiện
+            // hơi lệch trái giữa màn (≈ 44% bề ngang), không dồn sát HUD phải.
+            var right = Quaternion.Euler(0, IslandCamera.Yaw, 0) * Vector3.right;
+            center += right * (IslandCamera.HudShiftShare * distance * visiblePerDistance);
+            Camera.MoveTo(center, distance, instant: true);
         }
 
         void RefreshGroundDetails()
@@ -325,7 +361,7 @@ namespace Dravio.UI.World
         public bool PickLeader(Vector2 screen)
         {
             if (Leader == null || Camera == null || Camera.Cam == null) return false;
-            float radius = 24f * Screen.height / 432f;
+            float radius = 24f * Dravio.Core.ScreenFit.PixelsPerUnit(Screen.width, Screen.height, 768f, 432f);
             var sp = Camera.Cam.WorldToScreenPoint(Leader.Middle);
             return sp.z > 0 && ((Vector2)sp - screen).sqrMagnitude <= radius * radius;
         }
@@ -443,7 +479,7 @@ namespace Dravio.UI.World
         public string PickDragon(Vector2 screen)
         {
             if (Camera == null || Camera.Cam == null) return null;
-            float radius = 24f * Screen.height / 432f;
+            float radius = 24f * Dravio.Core.ScreenFit.PixelsPerUnit(Screen.width, Screen.height, 768f, 432f);
             string best = null;
             float bestD = radius * radius;
             foreach (var kv in _dragons)
@@ -996,6 +1032,8 @@ namespace Dravio.UI.World
         DragonIdleStyle _style;
         float _eat, _beg, _play, _playIn;
         float _motionPhase, _poseHop, _poseTail, _poseWing;
+        float _poseDt;
+        double _poseNext;
         public bool Moving => _moving;
         public bool Eating => _eat > 0;
         public bool Playing => _play > 0;
@@ -1403,6 +1441,14 @@ namespace Dravio.UI.World
                     return;
                 }
             }
+
+            // Animation LOD: no procedural posing off screen, 15 Hz when the camera is far.
+            // Elapsed time is carried over, so the pose keeps its real speed.
+            _poseDt += dt;
+            if (!IslandCamera.InView(transform.position, 2f + 2f * _scale) ||
+                !Dravio.Core.AnimationLod.Due(ref _poseNext, Time.timeAsDouble, _phase / (Mathf.PI * 2f))) return;
+            dt = _poseDt;
+            _poseDt = 0;
 
             // The phase remains continuous when speed changes. Blend pose
             // parameters rather than switching transforms at state boundaries.
