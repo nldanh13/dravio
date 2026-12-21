@@ -176,16 +176,16 @@ Hộp thư là nơi báo tin và giữ quyền nhận, không phải kho phụ. 
 
 | Loại thư | Hết hạn | Khi hết hạn |
 |---|---|---|
-| Có tài nguyên (thưởng sự kiện, thành tựu, bồi thường) | 14 ngày | Tự nhập kho, không mất tài sản. Phần vượt sức chứa nằm trong kho theo D11.36 và có thể bị cướp. |
-| Chỉ có vật phẩm không cướp được (sách, trứng, gear) | 30 ngày | Tự nhận vào túi; túi đầy thì gia hạn tới khi có chỗ. |
+| Có tài nguyên (thưởng sự kiện, thành tựu, bồi thường) | 14 ngày | Tự nhập kho, không mất tài sản. Phần trên ngưỡng bảo vệ có thể bị cướp (D11.36). |
+| Chỉ có vật phẩm không cướp được (sách, trứng, gear) | 30 ngày | Tự nhận vào túi, không mất tài sản. |
 | Chỉ có chữ (thông báo bảo trì, tin hệ thống) | 30 ngày | Xóa. |
 | Biên nhận mua kim cương | Không hết hạn | Không áp dụng ở P1 (không IAP). |
 | Hoàn trả hệ thống | Nhập thẳng, không qua hộp thư | |
 
-- **Không tràn tài nguyên vào hộp thư.** Khi nhận thưởng tài nguyên mà kho đầy, tài nguyên vẫn nhập toàn bộ vào kho như D11.34; phần vượt ngưỡng không được bảo vệ. Chỉ vật phẩm mới vào hộp thư khi túi đầy.
+- **Kho không bao giờ đầy.** Sức chứa kho là ngưỡng bảo vệ, không phải trần (D11.36–39). Thưởng tài nguyên luôn nhập thẳng toàn bộ vào kho như D11.34, không bao giờ chuyển vào hộp thư vì "kho đầy"; phần trên ngưỡng không được bảo vệ.
 - **Trần 100 thư.** Khi thư mới tới mà đã đủ 100, xóa thư cũ nhất đã nhận trước. Nếu không còn thư đã nhận, thư tài nguyên cũ nhất tự nhập kho rồi xóa. Không bao giờ từ chối hay làm mất thư mới.
 - Tự nhập kho dùng cùng `claim_key` với nhận tay, nên không nhận trùng được. Thời điểm hết hạn tính theo `expires_at` trên máy chủ, kể cả khi người chơi offline.
-- Ví dụ: người chơi để 3 thư sự kiện, mỗi thư 50.000 gỗ, không nhận. Ngày thứ 14 cả 150.000 gỗ tự vào kho; kho chứa 100.000 thì 50.000 gỗ vượt ngưỡng và có thể bị cướp khi PvP mở.
+- Ví dụ: người chơi để 3 thư sự kiện, mỗi thư 50.000 gỗ, không nhận. Ngày thứ 14 cả 150.000 gỗ tự vào kho; ngưỡng bảo vệ là 100.000 thì 50.000 gỗ nằm trên ngưỡng và có thể bị cướp khi PvP mở.
 
 ---
 

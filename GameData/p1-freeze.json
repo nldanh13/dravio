@@ -15,7 +15,7 @@
     },
     {
       "path": "Docs/CURRENT.md",
-      "git_blob_sha": "d4f862fdac605bd8b43c6f68d02ca03292652e28"
+      "git_blob_sha": "e59440d556df31b78501c02ae4cc9f97aed4d71b"
     },
     {
       "path": "Docs/GBD-1.0/README.md",
@@ -59,7 +59,7 @@
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D01-Account-Detail.md",
-      "git_blob_sha": "7030b2caa656ce1aa287e623dd5f804a6cd173d1"
+      "git_blob_sha": "f1d06d9542bcac7f716f51268baeb41b50eb86a5"
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D01-Account.md",
@@ -143,11 +143,11 @@
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D11-Economy-Detail.md",
-      "git_blob_sha": "de709ce8bdd1ce5424d4b9e19f9c062d1c0eb98a"
+      "git_blob_sha": "4804d58878b6477562d8f2941945432d0c965868"
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D11-Economy.md",
-      "git_blob_sha": "10f4c883521aa444bf9916c900a7b78f49c69e8d"
+      "git_blob_sha": "095eec059c574998d679bbf31edad0b75eaa7a6e"
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D12-Research-Detail.md",
@@ -195,7 +195,7 @@
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D20-Progression-Detail.md",
-      "git_blob_sha": "0d4f5e4c203e9a8f578b23a6bb89b14bd7905c1e"
+      "git_blob_sha": "851f2ef2b998679f2334e86e8933a2536fc8fb72"
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D20-Progression.md",
