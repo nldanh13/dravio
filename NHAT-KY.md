@@ -20,6 +20,13 @@
 
 ## Những lần cập nhật gần nhất
 
+### 21/12/2026 · Mùa giải Chinh phục, Mã Nhà sáng tạo và nhận diện có sẵn (thiết kế)
+
+- Thêm [đặc tả ứng viên](Docs/GDD-2.0/04-Business-LiveOps/SEASON-CREATOR-UGC-V1.md) và [cấu hình](GameData/design/season-creator-ugc-v1.json). Mùa Chinh phục 56 ngày (bằng 2 vòng 28 ngày), xoay Bão Băng, Nham Thạch, Quần Đảo Trôi; giữ nguyên đảo, rồng và tài sản, chỉ làm mới mục tiêu chung, thưởng chỉ là mỹ phẩm. Cờ P3 vẫn tắt.
+- Mã Nhà sáng tạo cho Cửa hàng và Web Shop: người mua không được gì thêm, nhà sáng tạo nhận 5%, giữ tiền 60 ngày qua hoàn tiền, máy chủ thử tách riêng có watermark. Chỉ mở sau G2 và IAP thật. Cơ sở tính 5% (CC-01) còn chờ người dùng quyết.
+- Không tải ảnh ngoài: chỉ dùng Avatar, Khung và Biểu tượng bang có sẵn, máy chủ chỉ nhận ID đã sở hữu. Guard `Backend/QA/check-no-image-upload.mjs` chạy trong CI Realm, báo lỗi khi có plugin chọn ảnh, camera, quyền thư viện ảnh hay middleware upload.
+- Kiểm tra: validator mới 66 điểm, GameData/check-all và freeze (92 pin) đạt, guard và test của nó đạt trên repo hiện tại. Không đổi manifest, giá, flag hay mở phase. Chưa có runtime cho mùa giải hay Creator Code.
+
 ### 21/12/2026 · Phòng thủ nhiều lớp cho máy chủ vương quốc
 
 - Giới hạn số kết nối WebSocket đồng thời theo dải IP /24 và /48 ở cả cổng đảo và cổng xã hội, trước khi xác thực. Chỉ tin địa chỉ do proxy TLS trên cùng máy ghi đè. Lớp chống DDoS ở biên (Cloudflare Spectrum hoặc AWS Global Accelerator, giới hạn theo ASN) và cách ẩn IP gốc được mô tả trong [hướng dẫn bảo mật](Backend/Realm/SECURITY.md), chưa triển khai.
