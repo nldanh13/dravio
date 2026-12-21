@@ -39,6 +39,18 @@ internal static class RealmJourney
         Send("mission.start", "preview_id=" + island.World.Preview.Id);
         string profile = System.Text.Encoding.UTF8.GetString(RealmProjection.Encode(island, now));
         Check(!profile.Contains(island.Account.Uid) && !profile.Contains("DRG_A2"), "private data");
+        using var projection = JsonDocument.Parse(profile);
+        var team = projection.RootElement.GetProperty("team");
+        Check(team.GetArrayLength() > 0, "eligible formation");
+        var pve = P1Rules.Default.Pve;
+        foreach (var unit in team.EnumerateArray())
+        {
+            var element = unit.GetProperty("element").GetString();
+            var factors = unit.GetProperty("factors");
+            foreach (string defender in pve.ElementStatus.Keys)
+                Check(factors.GetProperty(defender).GetInt32() == pve.FactorPercent(element, defender),
+                    "integer combat factor with unchanged Realm scale");
+        }
     }
 
     static async Task<JsonElement> Wait(RealmSocket socket, string op, string kind = "state")

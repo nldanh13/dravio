@@ -29,13 +29,13 @@ namespace Dravio.Domain.Fixtures
             public Unit Target;
             public readonly List<Move> Moves = new List<Move>();
             public bool Enemy => Id == "enemy";
-            public int Attack(int t) => Power * (10000 + (t < AttackEnd ? AttackPct : 0)) / 10000;
+            public int Attack(int t) => checked((int)((long)Power * (10000 + (t < AttackEnd ? AttackPct : 0)) / 10000));
             public int Defense(int t)
             {
-                int passive = Health * 2 > Max ? DefenseHigh : DefenseLow;
+                int passive = (long)Health * 2 > Max ? DefenseHigh : DefenseLow;
                 return (int)((long)Armor * (10000 + passive) * (10000 + (t < DefenseEnd ? DefensePct : 0)) / 100000000);
             }
-            public int Fraction => Health * 10000 / Max;
+            public int Fraction => (int)((long)Health * 10000 / Max);
         }
 
         readonly List<Unit> friends = new List<Unit>(), foes = new List<Unit>();
@@ -259,23 +259,23 @@ namespace Dravio.Domain.Fixtures
         {
             u.Target = target;
             var hit = Record(u, target, skill?.Def.Id);
-            int multiplier = (int)Math.Round(rules.Pve.Factor(u.Element, target.Element) * 100);
+            int multiplier = rules.Pve.FactorPercent(u.Element, target.Element);
             int resistance = u.Element == target.Element ? Catalog.PrimaryResist : 0;
             int elemental = (100 - Catalog.ElementShare) * 10000 + Catalog.ElementShare * multiplier * (100 - resistance);
             hit.Counter = multiplier > 100;
             hit.Crit = Critical();
             // Round the D13 base hit first, then the neutral + primary split and crit.
-            int denom = 100 + target.Defense(tick);
-            int basis = Math.Max(1, (u.Attack(tick) * (skill?.Value ?? 100) + denom / 2) / denom);
-            long scaled = (long)basis * elemental * (hit.Crit ? 3 : 2);
-            int damage = (int)Math.Max(1, (scaled + 1000000) / 2000000);
+            long denom = 100L + target.Defense(tick);
+            long basis = Math.Max(1, ((long)u.Attack(tick) * (skill?.Value ?? 100) + denom / 2) / denom);
+            long scaled = checked(basis * elemental * (hit.Crit ? 3 : 2));
+            long damage = Math.Max(1, checked(scaled + 1000000) / 2000000);
             if (target.ShieldEnd > tick)
             {
-                int block = Math.Min(damage, target.Shield);
+                int block = (int)Math.Min(damage, target.Shield);
                 damage -= block;
                 target.Shield -= block;
             }
-            hit.Amount = Math.Min(target.Health, damage);
+            hit.Amount = (int)Math.Min(target.Health, damage);
             target.Health -= hit.Amount;
             hit.Defeat = target.Health == 0;
         }
@@ -284,16 +284,16 @@ namespace Dravio.Domain.Fixtures
         {
             var ev = Record(u, dst, id);
             ev.Cast = effect != "self_heal" && effect != "heal_max_hp_pct";
-            int amount = dst.Max * bp / 10000;
+            long amount = (long)dst.Max * bp / 10000;
             switch (effect)
             {
                 case "self_heal": case "heal_max_hp_pct":
                     ev.Heal = true;
-                    ev.Amount = Math.Min((dst.Max * bp + 5000) / 10000, dst.Max - dst.Health);
+                    ev.Amount = (int)Math.Min(((long)dst.Max * bp + 5000) / 10000, dst.Max - dst.Health);
                     dst.Health += ev.Amount;
                     break;
                 case "self_shield": case "shield_max_hp_pct":
-                    dst.Shield = Math.Min(dst.Max * Catalog.ShieldCap / 100, Math.Max(amount, tick < dst.ShieldEnd ? dst.Shield : 0));
+                    dst.Shield = (int)Math.Min((long)dst.Max * Catalog.ShieldCap / 100, Math.Max(amount, tick < dst.ShieldEnd ? dst.Shield : 0));
                     dst.ShieldEnd = tick + duration;
                     break;
                 case "self_atk_buff": case "atk_buff_pct":

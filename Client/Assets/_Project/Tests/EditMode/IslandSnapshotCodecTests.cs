@@ -55,6 +55,25 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Save_and_client_snapshot_keep_identifiers_opaque_beyond_js_integer_precision()
+        {
+            var island = FakeIsland.Create(Now);
+            const string first = "9007199254740992";
+            const string second = "9007199254740993";
+            island.Account.Uid = "00" + second;
+            island.Dragons[0].Id = first;
+            island.Dragons[1].Id = second;
+
+            foreach (var state in new[] { Restore(island), Codec.DecodeView(Codec.EncodeView(island)) })
+            {
+                Assert.AreEqual("00" + second, state.Account.Uid);
+                Assert.AreEqual(first, state.Dragon(first).Id);
+                Assert.AreEqual(second, state.Dragon(second).Id);
+                Assert.AreNotSame(state.Dragon(first), state.Dragon(second));
+            }
+        }
+
+        [Test]
         public void Replacing_a_live_view_keeps_listeners_pending_requests_and_transport_state()
         {
             var previous = FakeIsland.CreateNew(Now);

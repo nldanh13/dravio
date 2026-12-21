@@ -82,6 +82,17 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Number_format_preserves_int64_extremes_and_existing_units()
+        {
+            Assert.AreEqual("-9,223,372,036,854.7M", Fmt.Number(long.MinValue, NumberStyle.Hud, Lang.En));
+            Assert.AreEqual("×-9.223.372.036.854,7M", Fmt.Number(long.MinValue, NumberStyle.Quantity, Lang.Vi));
+            Assert.AreEqual("9,223,372,036,854.7M", Fmt.Number(long.MaxValue, NumberStyle.Hud, Lang.En));
+            Assert.AreEqual("9,223,372,036,854,775,807", Fmt.Number(long.MaxValue, NumberStyle.Full, Lang.En));
+            Assert.AreEqual("-9,999", Fmt.Number(-9_999, NumberStyle.Hud, Lang.En));
+            Assert.AreEqual("-10K", Fmt.Number(-10_000, NumberStyle.Hud, Lang.En));
+        }
+
+        [Test]
         public void Store_price_is_the_platform_string_isolated_never_recomputed()
         {
             Assert.AreEqual("\u2068US$4.99\u2069", Fmt.StorePrice(" US$4.99 "));

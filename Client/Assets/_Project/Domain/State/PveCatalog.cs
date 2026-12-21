@@ -50,8 +50,8 @@ namespace Dravio.Domain.State
 
         public readonly List<PveStageDef> Stages = new List<PveStageDef>();
         public readonly Dictionary<string, EnemyDef> Enemies = new Dictionary<string, EnemyDef>();
-        /// <summary>"tấn công&gt;phòng thủ" → hệ số (chỉ cặp khác 1).</summary>
-        public readonly Dictionary<string, float> Matchup = new Dictionary<string, float>();
+        /// <summary>"tấn công&gt;phòng thủ" → điểm cơ bản (10.000 = trung tính).</summary>
+        readonly Dictionary<string, int> matchupBp = new Dictionary<string, int>();
         public readonly Dictionary<string, Text2> Species = new Dictionary<string, Text2>();
         /// <summary>elements.status_id: nguyên tố → trạng thái nó gây ra.</summary>
         public readonly Dictionary<string, string> ElementStatus = new Dictionary<string, string>();
@@ -66,8 +66,13 @@ namespace Dravio.Domain.State
 
         public PveStageDef Get(string id) => Stages.Find(s => s.Id == id);
 
-        public float Factor(string attacker, string defender) =>
-            Matchup.TryGetValue(attacker + ">" + defender, out var f) ? f : 1f;
+        public int FactorBasisPoints(string attacker, string defender) =>
+            matchupBp.TryGetValue(attacker + ">" + defender, out var bp) ? bp : 10_000;
+
+        // Keep the existing Realm wire and combat scale; P1 entries are whole percentages.
+        public int FactorPercent(string attacker, string defender) => FactorBasisPoints(attacker, defender) / 100;
+
+        public float Factor(string attacker, string defender) => FactorBasisPoints(attacker, defender) / 10_000f;
 
         static PveCatalog Create()
         {
@@ -140,36 +145,36 @@ namespace Dravio.Domain.State
             AddEnemy("ENM_023", "Hải Vương", "water", true);
             AddEnemy("ENM_024", "Bóng Núi", "wind", true);
             AddEnemy("ENM_025", "Hộ Thần Đảo", "light", true);
-            Matchup["fire>wood"] = 1.2f;
-            Matchup["fire>lightning"] = 1.2f;
-            Matchup["fire>water"] = 0.8f;
-            Matchup["fire>wind"] = 0.8f;
-            Matchup["wood>fire"] = 0.8f;
-            Matchup["wood>earth"] = 1.2f;
-            Matchup["wood>water"] = 1.2f;
-            Matchup["wood>ice"] = 0.8f;
-            Matchup["earth>wood"] = 0.8f;
-            Matchup["earth>lightning"] = 1.2f;
-            Matchup["earth>ice"] = 1.2f;
-            Matchup["earth>wind"] = 0.8f;
-            Matchup["lightning>fire"] = 0.8f;
-            Matchup["lightning>earth"] = 0.8f;
-            Matchup["lightning>water"] = 1.2f;
-            Matchup["lightning>wind"] = 1.2f;
-            Matchup["water>fire"] = 1.2f;
-            Matchup["water>wood"] = 0.8f;
-            Matchup["water>lightning"] = 0.8f;
-            Matchup["water>ice"] = 1.2f;
-            Matchup["ice>wood"] = 1.2f;
-            Matchup["ice>earth"] = 0.8f;
-            Matchup["ice>water"] = 0.8f;
-            Matchup["ice>wind"] = 1.2f;
-            Matchup["wind>fire"] = 1.2f;
-            Matchup["wind>earth"] = 1.2f;
-            Matchup["wind>lightning"] = 0.8f;
-            Matchup["wind>ice"] = 0.8f;
-            Matchup["light>dark"] = 1.2f;
-            Matchup["dark>light"] = 1.2f;
+            matchupBp["fire>wood"] = 12_000;
+            matchupBp["fire>lightning"] = 12_000;
+            matchupBp["fire>water"] = 8_000;
+            matchupBp["fire>wind"] = 8_000;
+            matchupBp["wood>fire"] = 8_000;
+            matchupBp["wood>earth"] = 12_000;
+            matchupBp["wood>water"] = 12_000;
+            matchupBp["wood>ice"] = 8_000;
+            matchupBp["earth>wood"] = 8_000;
+            matchupBp["earth>lightning"] = 12_000;
+            matchupBp["earth>ice"] = 12_000;
+            matchupBp["earth>wind"] = 8_000;
+            matchupBp["lightning>fire"] = 8_000;
+            matchupBp["lightning>earth"] = 8_000;
+            matchupBp["lightning>water"] = 12_000;
+            matchupBp["lightning>wind"] = 12_000;
+            matchupBp["water>fire"] = 12_000;
+            matchupBp["water>wood"] = 8_000;
+            matchupBp["water>lightning"] = 8_000;
+            matchupBp["water>ice"] = 12_000;
+            matchupBp["ice>wood"] = 12_000;
+            matchupBp["ice>earth"] = 8_000;
+            matchupBp["ice>water"] = 8_000;
+            matchupBp["ice>wind"] = 12_000;
+            matchupBp["wind>fire"] = 12_000;
+            matchupBp["wind>earth"] = 12_000;
+            matchupBp["wind>lightning"] = 8_000;
+            matchupBp["wind>ice"] = 8_000;
+            matchupBp["light>dark"] = 12_000;
+            matchupBp["dark>light"] = 12_000;
             FillReactions();
             Species["DRG_002"] = new Text2("Rồng Rêu", "Moss Dragon");
             Species["DRG_003"] = new Text2("Rồng Dương Xỉ", "Fern Dragon");
