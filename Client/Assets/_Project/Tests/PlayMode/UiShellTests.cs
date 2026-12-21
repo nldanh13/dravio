@@ -1997,6 +1997,49 @@ namespace Dravio.Tests
             Assert.IsTrue(Exists("island.main.todo"));
         }
 
+        [UnityTest, Category("Gameplay")]
+        public IEnumerator Pve_map_defers_rebuild_while_replay_hides_it_and_shows_latest_result_on_return()
+        {
+            _ctx.Campaign = true;
+            _root.Open("pve?stage=PVE_004");
+            var map = UxId.Find(_root.transform, "pve.map").transform;
+            var before = map.Find("Node_PVE_004");
+            Assert.IsNotNull(before);
+
+            var core = _ctx.State.Core;
+            typeof(IslandCoreState).GetProperty(nameof(IslandCoreState.Enabled)).SetValue(core, true);
+            core.LastId = "hidden-pve-map-test";
+            var replay = core.LastBattle = new Dravio.Domain.Presenters.BattleOutcome
+            {
+                StageId = "PVE_001", Seconds = 20, EnemyHpMax = 100, Win = true
+            };
+            replay.Team.Add("DRG_A2");
+            replay.HpMax.Add("DRG_A2", 100);
+            replay.Log.Add(new Dravio.Domain.Presenters.BattleEvent
+                { Tick = 10, Actor = "DRG_A2", Target = "enemy", Amount = 100 });
+            replay.Portraits = Dravio.Domain.Presenters.DemoReplay.Capture(_ctx.State, replay);
+            _root.Open("battle_replay?storm=hidden-pve-map-test");
+            Assert.IsFalse(map.gameObject.activeInHierarchy);
+            Assert.IsTrue(Exists("replay.restart"));
+
+            Assert.IsTrue(_ctx.State.Pve.FirstWins.Add("PVE_004"));
+            // Same notification as the player's campaign refresh while watching a replay.
+            _ctx.State.NotifyPresentationChanged();
+            yield return null;
+            Assert.AreSame(before, map.Find("Node_PVE_004"), "A hidden map must not recreate nodes");
+            LogAssert.NoUnexpectedReceived();
+
+            _root.Back();
+            yield return null;
+            yield return null;
+            Assert.AreEqual("pve", _root.Stack[_root.StackDepth - 1].ScreenId);
+            Assert.IsTrue(map.gameObject.activeInHierarchy);
+            var after = map.Find("Node_PVE_004");
+            Assert.IsNotNull(after);
+            Assert.AreNotSame(before, after, "Returning to PvE must render the latest stage state");
+            LogAssert.NoUnexpectedReceived();
+        }
+
         [UnityTest]
         public IEnumerator Pve_map_prep_fight_and_result()
         {
