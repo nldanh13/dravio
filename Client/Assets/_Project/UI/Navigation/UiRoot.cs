@@ -144,12 +144,8 @@ namespace Dravio.UI.Navigation
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 10;
             var scaler = go.AddComponent<CanvasScaler>();
-            // Khung tham chiếu 768 × 432 dp (H01): 1 đơn vị UI = 1 dp; ngang khóa, khớp theo chiều cao.
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = Tokens.CanvasDp;
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 1f;
-            scaler.referencePixelsPerUnit = 100;
+            // Khung tham chiếu 768 × 432 dp (H01), ngang khóa; Expand theo tỷ lệ màn thật (CanvasFit).
+            CanvasFit.Apply(scaler);
             go.AddComponent<GraphicRaycaster>();
             var root = go.AddComponent<UiRoot>();
             root._ctx = ctx;
@@ -842,6 +838,7 @@ namespace Dravio.UI.Navigation
             if (_tickTimer < 1f) return;
             _tickTimer = 0f;
             TrackSystem();
+            if (_banner != null) _banner.Tick();
             if (_system != null) _system.Refresh();
             if (_scene != null) _scene.Tick();
             if (_hud != null && _hud.isActiveAndEnabled) _hud.Tick();

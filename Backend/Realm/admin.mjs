@@ -9,7 +9,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { secret } from './secrets.mjs';
-import { applySchema, schemaTransaction } from './schema.mjs';
+import { applySchema, schemaTransaction, createIndexConcurrently } from './schema.mjs';
 
 const digest = token => createHash('sha256').update(token).digest();
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -114,6 +114,10 @@ export async function ensureAdmin(pool) {
       if (!exists.rowCount) await db.query(sql);
     }
   });
+  // Foreign-key indexes (ddl-lint.mjs), built without blocking grants.
+  await createIndexConcurrently(pool, 'dravio_admin_grants_maker', 'ON dravio_admin_grants (maker)');
+  await createIndexConcurrently(pool, 'dravio_admin_grants_checker', 'ON dravio_admin_grants (checker)');
+  await createIndexConcurrently(pool, 'dravio_admin_grants_account', 'ON dravio_admin_grants (realm_id,account_id)');
 }
 
 const audit = (db, operator, action, subject, detail = {}) =>

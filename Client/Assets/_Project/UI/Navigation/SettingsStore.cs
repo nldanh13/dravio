@@ -68,6 +68,7 @@ namespace Dravio.UI.Navigation
             DisplaySettings.UiScale = v.UiScalePct / 100f;
             DisplaySettings.HighContrast = v.HighContrast;
             DisplaySettings.ReducedMotion = v.ReduceMotion;
+            Dravio.Core.Haptics.Enabled = v.Vibration;
             AudioListener.volume = v.MuteAll ? 0f : 1f;
             int levels = QualitySettings.names.Length;
             if (levels > 0)

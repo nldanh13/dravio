@@ -31,6 +31,10 @@ namespace Dravio.UI.World
         AnimationClipPlayable _playable;
         AnimationClip _clip;
         bool _manual;
+        // Animation LOD (Dravio.Core.AnimationLod): island models only, not portraits or replays.
+        bool _lod, _lodStepping;
+        double _lodNext, _lodTime;
+        float _lodPhase;
 
         public static ModelView Spawn(SkinModel model, Transform parent, string name, ModelFit fit, float size, bool islandShadow = false)
         {
@@ -73,7 +77,12 @@ namespace Dravio.UI.World
             {
                 view._animator.applyRootMotion = false;
                 view._animator.fireEvents = false;
+                // On the island, skip bone evaluation and skinning entirely while no camera sees the model.
+                // Portraits and replays sample manually and keep the default.
+                if (islandShadow) view._animator.cullingMode = AnimatorCullingMode.CullCompletely;
             }
+            view._lod = islandShadow;
+            view._lodPhase = (root.GetInstanceID() & 1023) / 1023f;
             return view;
         }
 
@@ -100,6 +109,7 @@ namespace Dravio.UI.World
             if (clip == _clip) return true;
             if (_graph.IsValid()) _graph.Destroy();
             _manual = false;
+            _lodStepping = false;
             _clip = clip;
             _playable = AnimationPlayableUtilities.PlayClip(_animator, clip, out _graph);
             if (DisplaySettings.ReducedMotion) _playable.SetSpeed(0);
@@ -135,8 +145,31 @@ namespace Dravio.UI.World
             if (_manual || !_graph.IsValid() || _clip == null) return;
             _playable.SetSpeed(DisplaySettings.ReducedMotion ? 0 : 1);
             if (DisplaySettings.ReducedMotion) { _playable.SetTime(0); return; }
+            if (_lod && StepFar()) return;
             double t = _playable.GetTime();
             if (_clip.length > 0 && t > _clip.length) _playable.SetTime(t % _clip.length);
+        }
+
+        /// <summary>Camera kéo xa: tự chạy graph ở 15 lần/giây thay vì mỗi khung. Trả true khi đang tự chạy.</summary>
+        bool StepFar()
+        {
+            bool far = Dravio.Core.AnimationLod.Far;
+            if (far != _lodStepping)
+            {
+                _lodStepping = far;
+                _lodTime = _playable.GetTime();
+                _lodNext = 0;
+                _graph.SetTimeUpdateMode(far ? DirectorUpdateMode.Manual : DirectorUpdateMode.GameTime);
+            }
+            if (!far) return false;
+            _lodTime += Time.deltaTime;
+            if (_clip.length > 0 && _lodTime > _clip.length) _lodTime %= _clip.length;
+            if (Dravio.Core.AnimationLod.Due(ref _lodNext, Time.timeAsDouble, _lodPhase))
+            {
+                _playable.SetTime(_lodTime);
+                _graph.Evaluate(0);
+            }
+            return true;
         }
 
         void OnEnable()

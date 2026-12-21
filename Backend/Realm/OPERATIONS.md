@@ -1,5 +1,7 @@
 # Vận hành vương quốc Dravio trên máy phát triển
 
+Gặp sự cố: mở [sổ tay xử lý sự cố](RUNBOOKS.md) trước.
+
 Vẫn dùng dự án Unity trong `Client`. Chế độ vương quốc lưu hồ sơ trong PostgreSQL và dùng Redis cho thông báo. Bản lưu đảo cá nhân trên máy được giữ riêng. Mọi cổng của cấu hình này chỉ lắng nghe trên máy hiện tại.
 
 ## Mở vương quốc trên Windows

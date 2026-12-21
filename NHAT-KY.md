@@ -20,6 +20,12 @@
 
 ## Những lần cập nhật gần nhất
 
+### 21/12/2026 · Rủi ro đợt 7: index khóa ngoại, nhãn metric, canvas màn dị biệt, rung, chỉ báo mạng 2 tầng, runbook
+
+- Realm: mọi khóa ngoại có index (lint `Backend/Realm/ddl-lint.mjs` trong `npm test`, chặn cả khóa `serial` 32-bit); 7 index thêm mới dựng không khóa ghi. Nhãn span chỉ nhận tập hữu hạn, tên endpoint lạ thành `other`.
+- Client: canvas Expand theo tỷ lệ màn thật (tablet 4:3, máy gập không còn bị cắt); nút nhỏ nới vùng chạm tới 48 dp; rung vi mô theo nút Rung trong Cài đặt; mất mạng dưới 3 giây chỉ hiện chấm ở góc; model và rig rồng không cập nhật khi ngoài khung, 15 Hz khi camera xa. CI chạy `node Client/tools/check-ui-lifetime.mjs`.
+- [Sổ tay sự cố 10 kịch bản](Backend/Realm/RUNBOOKS.md) và [đối chiếu đợt 7](Docs/GDD-2.0/05-Production/RISK-BATCH-7-BACKLOG.md). Cần mở Unity để kiểm biên dịch, thử rung và chỉ báo mạng trên máy Android thật.
+
 ### 21/12/2026 · Màu Linear, chuẩn nhập asset, nút báo lỗi QA và co giãn độ phân giải
 
 - Dự án chuyển sang **Linear Color Space**. Shader Dravio tự đổi màu đỉnh sRGB sang linear; xem [ART_BIBLE §6.1](Docs/GDD-2.0/02-World-Art-Audio/ART_BIBLE.md). Cần mở Unity, nhìn lại đảo, nở trứng, lai, trận PvE và UI bán trong suốt trên máy Android thật.

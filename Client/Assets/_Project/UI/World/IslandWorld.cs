@@ -326,7 +326,7 @@ namespace Dravio.UI.World
         public bool PickLeader(Vector2 screen)
         {
             if (Leader == null || Camera == null || Camera.Cam == null) return false;
-            float radius = 24f * Screen.height / 432f;
+            float radius = 24f * Dravio.Core.ScreenFit.PixelsPerUnit(Screen.width, Screen.height, 768f, 432f);
             var sp = Camera.Cam.WorldToScreenPoint(Leader.Middle);
             return sp.z > 0 && ((Vector2)sp - screen).sqrMagnitude <= radius * radius;
         }
@@ -444,7 +444,7 @@ namespace Dravio.UI.World
         public string PickDragon(Vector2 screen)
         {
             if (Camera == null || Camera.Cam == null) return null;
-            float radius = 24f * Screen.height / 432f;
+            float radius = 24f * Dravio.Core.ScreenFit.PixelsPerUnit(Screen.width, Screen.height, 768f, 432f);
             string best = null;
             float bestD = radius * radius;
             foreach (var kv in _dragons)
@@ -997,6 +997,8 @@ namespace Dravio.UI.World
         DragonIdleStyle _style;
         float _eat, _beg, _play, _playIn;
         float _motionPhase, _poseHop, _poseTail, _poseWing;
+        float _poseDt;
+        double _poseNext;
         public bool Moving => _moving;
         public bool Eating => _eat > 0;
         public bool Playing => _play > 0;
@@ -1404,6 +1406,14 @@ namespace Dravio.UI.World
                     return;
                 }
             }
+
+            // Animation LOD: no procedural posing off screen, 15 Hz when the camera is far.
+            // Elapsed time is carried over, so the pose keeps its real speed.
+            _poseDt += dt;
+            if (!IslandCamera.InView(transform.position, 2f + 2f * _scale) ||
+                !Dravio.Core.AnimationLod.Due(ref _poseNext, Time.timeAsDouble, _phase / (Mathf.PI * 2f))) return;
+            dt = _poseDt;
+            _poseDt = 0;
 
             // The phase remains continuous when speed changes. Blend pose
             // parameters rather than switching transforms at state boundaries.
