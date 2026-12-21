@@ -2549,6 +2549,10 @@ namespace Dravio.Tests
             _ctx.State.Account.TutorialFlags.Remove("hq3");
             _ctx.State.NotifyChanged();
             yield return null;
+            Assert.IsFalse(Exists("journey.card"), "mặc định chỉ hiện chip gọn");
+            Assert.IsTrue(Exists("journey.chip"));
+            UxId.Find(_root.transform, "journey.chip").GetComponent<UiButton>().SimulateClick();
+            yield return null;
             Assert.IsTrue(Exists("journey.card"));
             Assert.IsTrue(Exists("journey.go"));
             UxId.Find(_root.transform, "journey.collapse").GetComponent<UiButton>().SimulateClick();

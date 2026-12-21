@@ -190,7 +190,7 @@ namespace Dravio.UI.Kit
             }
             if (kind == ButtonKind.Round)
             {
-                // Biểu tượng 32 dp trong vòng tròn + nhãn 12 sp bên dưới (C-01c).
+                // Biểu tượng 32 dp trong vòng tròn (56 dp trên HUD đảo) + nhãn 12 sp bên dưới (C-01c).
                 b.Label = Text(bgRt, "Icon", "", Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
                 Stretch(b.Label.rectTransform);
                 b.Caption = Text(rt, "Caption", label, Tokens.TypeCaption, Tokens.TextOnScene, TextAnchor.UpperCenter, true);
