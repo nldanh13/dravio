@@ -10,6 +10,7 @@
 import { pathToFileURL } from 'node:url';
 import { secret } from './secrets.mjs';
 import { FEATURES, decode, key, setSwitch, validFeature } from './killswitch.mjs';
+import { migrateLegacyKeys } from './redis-keys.mjs';
 
 delete process.env.DEBUG;
 const { default: pg } = await import('pg');
@@ -50,6 +51,7 @@ async function main() {
     socket: { connectTimeout: 4000, reconnectStrategy: false } });
   redis.on('error', () => {});
   await redis.connect();
+  await migrateLegacyKeys(redis, realmId);
   try {
     if (command === 'status') {
       const paused = decode(await redis.hGetAll(key(realmId)));

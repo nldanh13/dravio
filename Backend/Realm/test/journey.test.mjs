@@ -7,6 +7,7 @@ import {once} from 'node:events';
 import {execFileSync, spawn} from 'node:child_process';
 import {randomBytes, randomUUID} from 'node:crypto';
 import {createClient} from 'redis';
+import {streamKey} from '../events.mjs';
 import pg from 'pg';
 import {nearby} from '../area.mjs';
 import {simulate} from '../battle.mjs';
@@ -92,11 +93,11 @@ test('Unity C# transports play two real islands, AOI, consent, alliance, chat, r
       const store = createClient({url:redis});
       await store.connect();
       try {
-        const entries = await store.xRange('dravio:'+realm+':events','-','+');
+        const entries = await store.xRange(streamKey(realm),'-','+');
         const types = new Set(entries.map(e => JSON.parse(e.message.e).type));
         for (const type of ['session.open','session.close']) assert.ok(types.has(type), type);
         assert.ok(entries.every(e => !e.message.e.includes(a) && !e.message.e.includes(b)), 'token in analytics');
-        await store.del('dravio:'+realm+':events');
+        await store.del(streamKey(realm));
       } finally { store.destroy(); }
     } finally {
       host.kill();

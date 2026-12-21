@@ -32,6 +32,7 @@ jobs:
         run: |
           node GameData/GCD-1.0/validate-p1-freeze.mjs
           node Client/tools/check-android-isolation.mjs
+          node Client/tools/check-android-permissions.mjs
       - uses: game-ci/unity-builder@v4
         with:
           projectPath: Client
@@ -41,6 +42,8 @@ jobs:
           buildMethod: Dravio.Editor.AndroidTrialBuild.Ci
           buildsPath: build
           versioning: None
+      - name: Block unexpected Android permissions in the merged APK manifest
+        run: node Client/tools/check-android-permissions.mjs --apk build/Android/Dravio-trial.apk
       - name: Retain trial artifact, never upload to a store
         uses: actions/upload-artifact@v4
         with:

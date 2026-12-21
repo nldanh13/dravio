@@ -3,6 +3,8 @@
 import { randomUUID } from 'node:crypto';
 import { initializeGovernance, govLock, govOps, replayGov, govAction, recordPresence, recordAudit, governanceView, sweepGovernance, canRally, removeMember } from './governance.mjs';
 import { initializeContest, contribute, contestView, pruneContest, validateSchedule } from './contest.mjs';
+import { realmKey } from './redis-keys.mjs';
+import { detachLegacy, adoptLegacy, ensurePartitions, maintainPartitions } from './partitions.mjs';
 
 const presets = new Set(['Xin chào!', 'Cùng tập kết nhé!', 'Tôi sẵn sàng!', 'Cảm ơn!']);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -71,6 +73,10 @@ async function initialize(pool, contest, realmId, schedule, governance) {
   await transaction(pool, async db => {
     await db.query('SELECT pg_advisory_xact_lock(93421, 2)');
     if (contest) await initializeContest(db, realmId, schedule);
+    // Chat and guild log are partitioned by day (partitions.mjs); a plain
+    // table from an older build is converted once, under this same lock.
+    const legacyLog = await detachLegacy(db, 'dravio_guild_log');
+    const legacyMessages = await detachLegacy(db, 'dravio_messages');
     await db.query(`
       CREATE TABLE IF NOT EXISTS dravio_guilds (
         realm_id text NOT NULL REFERENCES dravio_realms,
@@ -91,17 +97,19 @@ async function initialize(pool, contest, realmId, schedule, governance) {
         event_id uuid NOT NULL DEFAULT gen_random_uuid(), actor uuid NOT NULL,
         nickname text NOT NULL, action text NOT NULL CHECK (action IN ('create','join','leave')),
         at timestamptz NOT NULL DEFAULT clock_timestamp(),
-        PRIMARY KEY(realm_id,event_id), FOREIGN KEY(realm_id,actor) REFERENCES dravio_profiles
-      );
+        PRIMARY KEY(realm_id,event_id,at), FOREIGN KEY(realm_id,actor) REFERENCES dravio_profiles
+      ) PARTITION BY RANGE (at);
       CREATE INDEX IF NOT EXISTS dravio_guild_log_channel ON dravio_guild_log(realm_id,guild_id,at DESC);
       CREATE INDEX IF NOT EXISTS dravio_guild_log_expiry ON dravio_guild_log(realm_id,at);
       CREATE TABLE IF NOT EXISTS dravio_messages (
         realm_id text NOT NULL, guild_id uuid NOT NULL, sender uuid NOT NULL, nickname text NOT NULL,
         sent_at timestamptz NOT NULL DEFAULT clock_timestamp(), body text NOT NULL,
-        preset boolean NOT NULL, FOREIGN KEY (realm_id,guild_id) REFERENCES dravio_guilds ON DELETE CASCADE
-      );
-      ALTER TABLE dravio_messages ADD COLUMN IF NOT EXISTS message_id uuid NOT NULL DEFAULT gen_random_uuid();
-      CREATE UNIQUE INDEX IF NOT EXISTS dravio_message_identity ON dravio_messages (realm_id,message_id);
+        preset boolean NOT NULL, message_id uuid NOT NULL DEFAULT gen_random_uuid(),
+        FOREIGN KEY (realm_id,guild_id) REFERENCES dravio_guilds ON DELETE CASCADE
+      ) PARTITION BY RANGE (sent_at);
+      -- A unique index on a partitioned table must include the partition key.
+      -- message_id is server-generated, so (realm_id,message_id) stays unique.
+      CREATE UNIQUE INDEX IF NOT EXISTS dravio_message_identity ON dravio_messages (realm_id,message_id,sent_at);
       CREATE TABLE IF NOT EXISTS dravio_chat_blocks (
         realm_id text NOT NULL, actor uuid NOT NULL, target uuid NOT NULL,
         PRIMARY KEY (realm_id,actor,target), CHECK(actor<>target),
@@ -156,6 +164,9 @@ async function initialize(pool, contest, realmId, schedule, governance) {
       );
       CREATE INDEX IF NOT EXISTS dravio_rally_report_account ON dravio_rally_report_refs(realm_id,account_id,resolved_at DESC,report_id)`);
     await initializeGovernance(db,realmId,governance);
+    for (const table of ['dravio_guild_log', 'dravio_messages']) await ensurePartitions(db, table);
+    await adoptLegacy(db, 'dravio_guild_log', legacyLog);
+    await adoptLegacy(db, 'dravio_messages', legacyMessages);
   });
 }
 
@@ -172,15 +183,9 @@ async function prune(pool, realmId, fence, contest, governance) {
     await ensureOwner(db, realmId, fence);
     if(governance)await govLock(db,realmId);
     if (contest) await pruneContest(db, realmId);
-    await db.query(`DELETE FROM dravio_guild_log WHERE ctid IN (
-      SELECT ctid FROM dravio_guild_log WHERE realm_id=$1 AND at<now()-interval '30 days'
-      ORDER BY at LIMIT 1000 FOR UPDATE SKIP LOCKED)`,[realmId]);
     await db.query(`DELETE FROM dravio_chat_reports WHERE ctid IN (
       SELECT ctid FROM dravio_chat_reports WHERE realm_id=$1 AND created_at<now()-interval '30 days'
       ORDER BY created_at LIMIT 1000 FOR UPDATE SKIP LOCKED)`, [realmId]);
-    await db.query(`DELETE FROM dravio_messages WHERE ctid IN (
-      SELECT ctid FROM dravio_messages WHERE realm_id=$1 AND sent_at<now()-interval '30 days'
-      ORDER BY sent_at LIMIT 1000 FOR UPDATE SKIP LOCKED)`, [realmId]);
     await db.query(`DELETE FROM dravio_rally_reports WHERE realm_id=$1 AND report_id IN (
       SELECT report_id FROM dravio_rally_reports WHERE realm_id=$1
         AND resolved_at<=now()-interval '14 days' ORDER BY resolved_at LIMIT 1000 FOR UPDATE SKIP LOCKED)`,[realmId]);
@@ -188,6 +193,8 @@ async function prune(pool, realmId, fence, contest, governance) {
       SELECT raid_id FROM dravio_rallies WHERE realm_id=$1 AND result IS NOT NULL
         AND ends_at<now()-interval '30 days' ORDER BY ends_at LIMIT 100 FOR UPDATE SKIP LOCKED)`, [realmId]);
   });
+  // Chat and guild log leave by whole-day DROP (partitions.mjs), not DELETE.
+  await maintainPartitions(pool).catch(e => process.stderr.write('Realm partition pass deferred: ' + e.message + '\n'));
 }
 
 // One statement gives one MVCC snapshot, including the membership check.
@@ -325,7 +332,7 @@ export async function createAllianceService({ pool, redis, realmId, notify, prof
   schedule = process.env.DRAVIO_REALM_CONTEST_SCHEDULE ?? 'continuous',
   governance = process.env.DRAVIO_REALM_GOVERNANCE === '1', online = () => [] }) {
   const freeChat = process.env.DRAVIO_REALM_CHAT === 'private';
-  const topic = 'dravio:guild:changed:' + realmId;
+  const topic = realmKey(realmId, 'guild', 'changed');
   validateSchedule(schedule);
   if (!contest && schedule !== 'continuous') throw Error('Timetable requires the existing contest gate');
   await initialize(pool, contest, realmId, schedule, governance);

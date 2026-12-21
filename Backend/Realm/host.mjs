@@ -17,6 +17,7 @@ import { createTracer } from './trace.mjs';
 import { createEvents, noEvents } from './events.mjs';
 import { createEconomy, ensureEconomy, loadRules, BUCKET_SECONDS } from './economy.mjs';
 import { createAlerts } from './alerts.mjs';
+import { migrateLegacyKeys } from './redis-keys.mjs';
 
 // Disable packet traces before loading Colyseus. Don't copy third-party
 // exceptions into process logs, since they can contain connection credentials.
@@ -113,6 +114,8 @@ async function main() {
   // while a replacement binds. Clients retry from their last durable receipt.
   const lease = await leaseRealm(pool, realmId, () => process.exit(1), waiting);
   await redis.connect();
+  const movedKeys = await migrateLegacyKeys(redis, realmId);
+  if (movedKeys.length) process.stderr.write(JSON.stringify({ msg: 'redis keys moved to hash-tag form', realmId, keys: movedKeys }) + '\n');
   const telemetry = env.DRAVIO_REALM_FTUE === '1';
   const behaviorAudit = env.DRAVIO_REALM_BEHAVIOR_AUDIT === '1';
   if (telemetry) await ensureFtue(pool);
