@@ -93,5 +93,5 @@ Khi thiếu, `Space.Shortfall` cho biết số byte cần giải phóng. UI hi�
 ## 7. Bật cho bản thử
 
 1. Dựng bucket R2 với tên miền riêng, tải manifest và bundle theo §2.
-2. Bản Editor hoặc Development Build: đặt `DRAVIO_PATCH_MANIFEST_URL=https://.../manifest.json`. Bản phát hành bỏ qua biến này.
+2. Bản Editor hoặc bản build có define `DEBUG` (Development Build): đặt `DRAVIO_PATCH_MANIFEST_URL=https://.../manifest.json`. Bản phát hành bỏ qua biến này.
 3. Khi host và nội dung đã duyệt, ghi vào `PatchConfiguration.Approved` qua một PR riêng.

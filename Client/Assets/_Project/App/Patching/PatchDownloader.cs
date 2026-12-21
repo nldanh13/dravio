@@ -25,7 +25,7 @@ namespace Dravio.App.Patching
 
         public static PatchSource Current()
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEBUG
             // Staging only: an https manifest on a host you control. Never shipped in release builds.
             var url = Environment.GetEnvironmentVariable("DRAVIO_PATCH_MANIFEST_URL");
             if (!string.IsNullOrEmpty(url) && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps)

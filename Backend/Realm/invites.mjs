@@ -66,7 +66,8 @@ export async function ensureInvites(db) {
       PRIMARY KEY (realm_id, invitee), CHECK (invitee <> inviter),
       FOREIGN KEY (realm_id, invitee) REFERENCES dravio_profiles,
       FOREIGN KEY (realm_id, inviter) REFERENCES dravio_profiles
-    )`);
+    );
+    CREATE INDEX IF NOT EXISTS dravio_referrals_inviter ON dravio_referrals(realm_id, inviter)`);
 }
 
 // Runs inside provision()'s transaction, after the new profile row exists.
