@@ -18,6 +18,16 @@ Trong **Thông tin** của nông trại hoặc mỏ, chọn **Nhờ rồng thu h
 - Hồ sơ đã dùng Lõi Đảo chuyển sang v4, máy chủ cũ không đọc được. Việc đang chờ vẫn được giải quyết khi tắt chế độ mới.
 - Menu **Dravio → Đồ họa → Dùng hình khối thử nghiệm** cho phép kiểm tra cơ chế không phụ thuộc FBX. Module Addressables cục bộ là tùy chọn: **Dravio → Skin → Install local dragon Addressables**. Chỉ đăng ký FBX và clip do bạn sở hữu hoặc có quyền sử dụng sau khi kiểm duyệt; chưa có model FBX được duyệt trong kho. Khi thiếu model, game dùng mô hình dựng bằng code. Sau khi thêm gói, chạy **Dravio → Skin → Check duplicate bundle dependencies**: tài nguyên dùng chung (shader, font, texture khói) mà nhiều nhóm cùng kéo vào sẽ bị nhân bản vào từng gói; **Move duplicates to Shared_Common** gom chúng vào nhóm `Shared_Common`. Build tự động gọi `Dravio.DragonAddressables.Editor.DuplicateDependencyCheck.Ci`, thoát mã 1 nếu còn tài nguyên trùng.
 
+### Thử chữ dài trong Unity Editor
+
+Khi đang ở chế độ Stop, chọn **Dravio → Kiểm thử → Thử chữ dài (+40%)**,
+rồi chọn **Dravio → Chơi Dravio**. Kiểm tra HUD đảo, bảng **Việc cần làm**
+và màn kết quả PvE, nhất là ở khung ngang hẹp. Đoạn chữ `m` thêm vào là nội
+dung giả để lộ nhãn hoặc nút bị cắt, không phải bản dịch mới. Các giá trị chèn
+như số lượng, thời gian và tên rồng không bị biến đổi. Dừng Play rồi bỏ dấu
+chọn để quay lại chữ thường. Tùy chọn mặc định tắt khi mở lại Unity và không
+có trong bản build cho người chơi.
+
 ## Quần đảo và vương quốc thử nghiệm
 
 Dùng cùng cảnh Boot, HUD và luồng **Dravio → Chơi Dravio**. Bản mặc định vẫn giữ phạm vi P1. Có hai cách kết nối.

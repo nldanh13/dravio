@@ -27,6 +27,11 @@
 - CI chặn `renderer.material`, giữ `Resources/` trong ngân sách và kiểm khóa Unity/.NET/Node/Action/lockfile theo `toolchain.json`. `global.json` khóa .NET SDK 8.0.
 - Đối chiếu đợt 6 và backlog P3/IAP: [RISK-BATCH-6-BACKLOG](Docs/GDD-2.0/05-Production/RISK-BATCH-6-BACKLOG.md).
 
+### 21/12/2026 · Chế độ thử chữ dài trong Unity Editor
+
+- Theo UX07, thêm **Dravio → Kiểm thử → Thử chữ dài (+40%)** trước khi chọn **Chơi Dravio**. Tăng chiều dài chuỗi hiển thị, giữ nguyên gói VI/EN, mã khóa, giá trị tham số và dữ liệu lưu. Không đưa chế độ này vào bản build.
+- Bổ sung ca EditMode cho chuỗi giả và ca PlayMode kiểm tra chuỗi đó đến HUD, bảng công việc và kết quả PvE. Đây là công cụ phát hiện lỗi bố cục, không phải nghiệm thu toàn bộ ma trận TEXT_FIT_V1.
+
 ### 21/12/2026 · Văn hóa Invariant, tự nhả lớp chặn chạm, ngủ màn hình, giới hạn lệnh nặng
 
 - Client đặt `InvariantCulture` cho mọi luồng trước khi nạp scene; CI chạy `node Client/tools/check-culture.mjs` chặn parse/định dạng phụ thuộc văn hóa máy. Hiển thị số vẫn qua `Fmt`.
