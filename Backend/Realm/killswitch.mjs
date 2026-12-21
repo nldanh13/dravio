@@ -10,6 +10,7 @@
 
 // Registry of switchable features. A new module must add itself here before
 // it ships, together with every island endpoint prefix or social op it owns.
+import { realmKey } from './redis-keys.mjs';
 export const FEATURES = Object.freeze({
   breeding:    { island: ['UI_breed_'] },
   hatchery:    { island: ['UI_hatch_'] },
@@ -28,8 +29,8 @@ export const FEATURES = Object.freeze({
   tickets:     { social: ['ticket'] },
 });
 
-export const key = realmId => 'dravio:' + realmId + ':kill';
-export const channel = realmId => 'dravio:' + realmId + ':kill:changed';
+export const key = realmId => realmKey(realmId, 'kill');
+export const channel = realmId => realmKey(realmId, 'kill', 'changed');
 
 export function validFeature(name) {
   return typeof name === 'string' && Object.hasOwn(FEATURES, name);

@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import pg from 'pg';
 import { createClient } from 'redis';
 import { requestEndpoint } from '../worker.mjs';
-import { FEATURES, blocksIsland, blocksSocial, decode, islandPrefixes, setSwitch, watchSwitches } from '../killswitch.mjs';
+import { FEATURES, blocksIsland, blocksSocial, decode, islandPrefixes, setSwitch, watchSwitches, key as killKey } from '../killswitch.mjs';
 import { createEconomy, diff, ensureEconomy, loadRules, totals } from '../economy.mjs';
 import { createAlerts } from '../alerts.mjs';
 import { commandTrace, createTracer, otlpPayload } from '../trace.mjs';
@@ -112,7 +112,7 @@ test('kill switch reaches a watching host within a second, analytics drain to pa
     const realm = 'ks-' + randomUUID();
     const out = await mkdtemp(join(tmpdir(), 'lake-'));
     t.after(async () => {
-      await redis.del([streamKey(realm), 'dravio:' + realm + ':kill']);
+      await redis.del([streamKey(realm), killKey(realm)]);
       redis.destroy();
       await rm(out, { recursive: true, force: true });
     });
@@ -233,11 +233,11 @@ test('kill switch changes are audited append-only before they take effect',
     const redis = createClient({ url: redisUrl });
     await redis.connect();
     const realm = 'ops-' + randomUUID();
-    t.after(async () => { await redis.del('dravio:' + realm + ':kill'); redis.destroy(); });
+    t.after(async () => { await redis.del(killKey(realm)); redis.destroy(); });
     const db = await pool.connect();
     try {
       await change({ db, redis, realmId: realm, operator: 'Duy Anh', feature: 'breeding', pause: true, reason: 'egg loop' });
-      assert.equal(decode(await redis.hGetAll('dravio:' + realm + ':kill')).get('breeding').reason, 'egg loop');
+      assert.equal(decode(await redis.hGetAll(killKey(realm))).get('breeding').reason, 'egg loop');
       await assert.rejects(change({ db, redis, realmId: realm, operator: 'x', feature: 'breeding', pause: false, reason: '' }));
       await change({ db, redis, realmId: realm, operator: 'Duy Anh', feature: 'breeding', pause: false, reason: 'fixed in 1.2.1' });
       const { rows } = await db.query('SELECT action, feature, operator FROM dravio_ops_audit ORDER BY id');
@@ -324,7 +324,7 @@ test('live host: kill switch reaches a connected island, commands are traced, co
     child.stderr.on('data', d => { logs += d; });
     t.after(async () => {
       if (child.exitCode === null) child.kill('SIGKILL');
-      await redis.del([streamKey(realm), 'dravio:' + realm + ':kill']);
+      await redis.del([streamKey(realm), killKey(realm)]);
       redis.destroy();
       collector.close();
     });

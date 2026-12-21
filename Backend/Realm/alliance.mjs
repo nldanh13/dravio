@@ -3,6 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { initializeGovernance, govLock, govOps, replayGov, govAction, recordPresence, recordAudit, governanceView, sweepGovernance, canRally, removeMember } from './governance.mjs';
 import { initializeContest, contribute, contestView, pruneContest, validateSchedule } from './contest.mjs';
+import { realmKey } from './redis-keys.mjs';
 
 const presets = new Set(['Xin chào!', 'Cùng tập kết nhé!', 'Tôi sẵn sàng!', 'Cảm ơn!']);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -325,7 +326,7 @@ export async function createAllianceService({ pool, redis, realmId, notify, prof
   schedule = process.env.DRAVIO_REALM_CONTEST_SCHEDULE ?? 'continuous',
   governance = process.env.DRAVIO_REALM_GOVERNANCE === '1', online = () => [] }) {
   const freeChat = process.env.DRAVIO_REALM_CHAT === 'private';
-  const topic = 'dravio:guild:changed:' + realmId;
+  const topic = realmKey(realmId, 'guild', 'changed');
   validateSchedule(schedule);
   if (!contest && schedule !== 'continuous') throw Error('Timetable requires the existing contest gate');
   await initialize(pool, contest, realmId, schedule, governance);

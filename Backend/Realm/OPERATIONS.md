@@ -263,3 +263,16 @@ Compose cục bộ giờ bật `wal_level=replica`, `archive_mode=on` và `archi
 - CI chạy một bài diễn tập thật: cụm PostgreSQL tạm có archive, base backup, ghi thêm, khôi phục đúng tới mốc thời gian (15 hồ sơ, không lấy 100 hồ sơ ghi sau mốc) và tới cuối archive (115 hồ sơ).
 
 Còn thiếu trước khi vận hành thật: đẩy WAL và base backup sang vùng địa lý khác (ví dụ WAL-G hoặc pgBackRest tới R2/S3 có mã hóa, object lock và quyền chỉ ghi), Terraform/Ansible dựng lại hạ tầng (repo chưa có hạ tầng production nào), lịch diễn tập mỗi quý trên staging có ghi biên bản RPO/RTO đo được, và replica PostgreSQL/Redis cho failover. Redis không phải nguồn sự thật: mất Redis chỉ mất trạng thái công tắc đang bật (phải bật lại theo `dravio_ops_audit`) và sự kiện phân tích chưa xuất.
+
+## Khóa Redis và cầu chì dịch vụ ngoài (21/12/2026)
+
+**Khóa Redis theo hash tag.** Mọi khóa của một vương quốc dựng bằng `realmKey()` trong `redis-keys.mjs`, dạng `dravio:{home}:kill`, `dravio:{home}:events`. Redis Cluster chỉ băm phần trong ngoặc nhọn, nên mọi khóa của một vương quốc nằm chung một slot. Lệnh nhiều khóa, `MULTI` hay script Lua trên cùng vương quốc vẫn chạy khi chuyển từ một nút sang cluster, thay vì báo `CROSSSLOT`. Không tự nối chuỗi realm id vào khóa. Script chạm khóa của hai vương quốc khác nhau là sai thiết kế. Khi khởi động, host và `ops.mjs` đổi tên một lần các khóa dạng cũ `dravio:home:kill` và `dravio:home:events` sang dạng mới, để tính năng đang tạm dừng không tự chạy lại sau khi nâng cấp. Nhóm consumer của stream vẫn giữ nguyên.
+
+**Cầu chì ngắt mạch.** Mọi lệnh gọi ra ngoài đã có `AbortSignal.timeout` 4 đến 5 giây. Thêm vào đó, `breaker.mjs` mở cầu chì sau nhiều lần lỗi liên tiếp và trả lỗi ngay, không chờ hết thời gian chờ, rồi sau một khoảng nghỉ cho đúng một yêu cầu thử đi qua.
+
+| Dịch vụ | Mở sau | Nghỉ | Khi mở |
+|---|---|---|---|
+| Play Integrity | 5 lỗi liên tiếp (5xx, 401, 403, 429, timeout). Lỗi 400 của một token hỏng không tính. | 30 giây | Xác thực thiết bị thất bại ngay, giữ chặn (fail closed) như khi Google trả lỗi. |
+| Mỗi kênh cảnh báo (Slack, Telegram) | 3 lỗi liên tiếp | 60 giây | Bỏ qua kênh đó; kênh còn lại vẫn gửi; dòng log cục bộ luôn được ghi. |
+
+Log `circuit open` và `circuit closed` có tên dịch vụ, không có UID. Dịch vụ ngoài thêm sau này (biên nhận thanh toán, push, dịch tự động) phải đi qua `createBreaker` cùng timeout riêng.
