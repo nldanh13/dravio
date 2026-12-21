@@ -16,6 +16,21 @@ namespace Dravio.UI.Navigation
         // The initial Unity platform quality, not a new hardware classifier.
         static readonly int PlatformQuality = QualitySettings.GetQualityLevel();
 
+        // Only respond to OS memory-pressure signals; never unload on every
+        // navigation or poll. Unity preserves assets with live references.
+        static AsyncOperation _unload;
+        static double _lastUnload = double.NegativeInfinity;
+
+        static void TrimUnused()
+        {
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (_unload != null && !_unload.isDone) return;
+            if (now >= _lastUnload && now - _lastUnload < 30) return;
+            _lastUnload = now;
+            Skin.TrimUnused();
+            _unload = Resources.UnloadUnusedAssets();
+        }
+
         public static SettingsValues Current { get; private set; } = new SettingsValues();
 
         public static void Load()
@@ -54,7 +69,6 @@ namespace Dravio.UI.Navigation
             DisplaySettings.HighContrast = v.HighContrast;
             DisplaySettings.ReducedMotion = v.ReduceMotion;
             AudioListener.volume = v.MuteAll ? 0f : 1f;
-            Application.targetFrameRate = SettingsPresenter.TargetFps(v);
             int levels = QualitySettings.names.Length;
             if (levels > 0)
             {
@@ -62,14 +76,24 @@ namespace Dravio.UI.Navigation
                 // Do not accidentally select Unity's High tier for "medium".
                 string name = v.Quality == "low" ? "Low" : v.Quality == "medium" ? "Medium" : "High";
                 int idx = v.Quality == "auto" ? Mathf.Clamp(PlatformQuality, 0, levels - 1) : System.Array.IndexOf(QualitySettings.names, name);
+                // Match the existing <4GB low-device warning and the pinned
+                // 3GB low-tier target. Explicit quality still wins.
+                if (v.Quality == "auto" && Application.isMobilePlatform &&
+                    SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize < 4096)
+                    idx = System.Array.IndexOf(QualitySettings.names, "Low");
                 if (idx < 0) idx = 0;
                 if (QualitySettings.GetQualityLevel() != idx) QualitySettings.SetQualityLevel(idx, true);
             }
+            // Quality selection can reset vSync. Apply frame policy last.
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = SettingsPresenter.TargetFps(v);
         }
 
         public static void ApplyStartup()
         {
             Load();
+            Application.lowMemory -= TrimUnused;
+            Application.lowMemory += TrimUnused;
             ApplyRuntime(Current);
             if (!string.IsNullOrEmpty(Current.Lang)) Loc.SetLang(Current.Lang == "en" ? Lang.En : Lang.Vi);
         }

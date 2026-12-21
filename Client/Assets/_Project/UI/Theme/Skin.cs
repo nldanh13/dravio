@@ -140,6 +140,25 @@ namespace Dravio.UI.Theme
             return previous;
         }
 
+        /// <summary>Drop cache-only assets under OS pressure. Live model views retain their own handles.
+        /// Missing/rejected entries remain cached so this does not repeatedly probe rejected art.</summary>
+        public static void TrimUnused()
+        {
+            var idle = new List<string>();
+            foreach (var pair in Models)
+                if (pair.Value != null && pair.Value.CacheOnly) idle.Add(pair.Key);
+            foreach (string key in idle)
+            {
+                var model = Models[key];
+                Models.Remove(key);
+                model.Release();
+            }
+            idle.Clear();
+            foreach (var pair in Sprites)
+                if (pair.Value != null) idle.Add(pair.Key);
+            foreach (string key in idle) Sprites.Remove(key);
+        }
+
         static void ClearModels()
         {
             foreach (var model in Models.Values) model?.Release();
@@ -241,6 +260,7 @@ namespace Dravio.UI.Theme
         // Cache và mỗi ModelView giữ một tham chiếu. Đổi skin khi view cũ còn sống không được nhả bundle sớm.
         public System.Action OnRelease;
         int _users;
+        internal bool CacheOnly => _users == 1;
         internal void Retain() => _users++;
         internal void Release()
         {

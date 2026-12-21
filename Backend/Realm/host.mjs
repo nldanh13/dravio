@@ -92,11 +92,13 @@ async function main() {
   const lease = await leaseRealm(pool, realmId, () => process.exit(1), waiting);
   await redis.connect();
   const telemetry = env.DRAVIO_REALM_FTUE === '1';
+  const behaviorAudit = env.DRAVIO_REALM_BEHAVIOR_AUDIT === '1';
   if (telemetry) await ensureFtue(pool);
   const authenticate = authenticateIn(pool, realmId);
   const meter = () => ({
     ready: ready && !stopping && redis.isReady,
     workers: owners.size, limit: workers, uptimeSeconds: Math.floor(process.uptime()),
+    ...(behaviorAudit ? {regularTimingSessions:[...owners.values()].filter(o=>o.behavior?.review).length} : {}),
   });
   const social = await startSocial({ pool, redis, realmId, authenticate, meter, fence: lease.fence, minimum });
   const http = createServer({ headersTimeout: 5000, requestTimeout: 10000 });
@@ -111,7 +113,7 @@ async function main() {
   });
   matchMaker.controller.exposedMethods = ['create'];
   game.define('island', islandRoom({
-    Room, ServerError, pool, realmId, fence: lease.fence, executable, workers, authenticate, owners, minimum,
+    Room, ServerError, pool, realmId, fence: lease.fence, executable, workers, authenticate, owners, minimum, behaviorAudit,
     onProfile: async (accountId, raw) => {
       social.onProfile(accountId, raw);
       if (telemetry && raw) {

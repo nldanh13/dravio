@@ -9,3 +9,11 @@
 
 # Bash cần LF khi đọc script trong checkout Windows, kể cả qua WSL.
 *.sh   text eol=lf
+
+# Future source art only; existing PNG/meta/catalog pins stay ordinary Git.
+Client/**/*.fbx filter=lfs diff=lfs merge=lfs -text
+Client/**/*.psd filter=lfs diff=lfs merge=lfs -text
+Client/**/*.blend filter=lfs diff=lfs merge=lfs -text
+Client/**/*.spine filter=lfs diff=lfs merge=lfs -text
+Client/**/*.wav filter=lfs diff=lfs merge=lfs -text
+Client/**/*.aiff filter=lfs diff=lfs merge=lfs -text

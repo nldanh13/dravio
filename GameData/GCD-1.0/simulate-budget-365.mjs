@@ -1,7 +1,9 @@
 // Budget stress test, not actual player simulation: 15-minute production/construction; fixed visit schedules, assumed roster growth and PvE success from HQ/day gates; budget debits for care, XP, breeding, evolution, and crafting, not real biological eligibility or job resolution. No quests, weekly rewards, gear enhancement, expansions, research, trade, raid or speedups; no catchup discount. No claimed actual combat or inheritance.
-import {readFileSync} from 'node:fs';
-const get=k=>JSON.parse(readFileSync(new URL(k+'.json',import.meta.url),'utf8')).data;
+import {loadCatalog} from '../resolve-implementation.mjs';
+const get=k=>loadCatalog(({hq_levels_release:'hq_levels',building_levels_release:'building_levels'})[k]??k).data;
 const D=Object.fromEntries(["hq_levels_release","building_levels_release","buildings","dragons","evolutions","pve_stages","recipes","genetics_rules"].map(k=>[k,get(k)]));
+const days=Number(process.argv[2]??365);
+if(process.argv.length>3||![30,90,180,365].includes(days))throw Error('Expected 30, 90, 180 or 365');
 function budget(d,visits,policy){
  const money={gold:1500,food:650,wood:1000,stone:600,crystal:0,diamond:50},spent={},earned={},jobs=[],builds=[{id:"BLD_003",level:1,buffer:0},{id:"BLD_004",level:1,buffer:0}],milestones=[{hq:1,day:0}];let hq=1,hq25=null,shortfalls=0,careDemand=0,feed=0,breed=0,evo=0,stage=0,craft=0,lastDay=-1,activeDragons=1;
  const defs=d.buildings.filter(b=>b.feature==="P1"&&!["BLD_001","BLD_002"].includes(b.id)),bmap=new Map(defs.map(x=>[x.id,x])),lmap=new Map(d.building_levels_release.map(x=>[x.id,x]));
@@ -12,7 +14,7 @@ function budget(d,visits,policy){
  const schedule=(b,cost,seconds,kind,h)=>{if(!debit(cost,"construction"))return false;jobs.push({b,at:h+seconds/3600,kind});return true;};
  const items={},award=r=>{for(const k of Object.keys(money))if(r[k])credit(k,r[k],"assumed_pve");for(const i of r.items||[])items[i.id]=(items[i.id]||0)+i.qty;};
  const interval=24/visits;
- for(let h=0;h<365*24;h+=.25){
+ for(let h=0;h<days*24;h+=.25){
   for(let i=jobs.length-1;i>=0;i--)if(jobs[i].at<=h+1e-8){const j=jobs.splice(i,1)[0];if(j.kind==="hq"){hq++;milestones.push({hq,day:+(h/24).toFixed(2)});if(hq===25)hq25=h/24;}else j.b.level++;}
   for(const b of builds)if(b.level&&bmap.get(b.id).produces){const l=getLevel(b);b.buffer=Math.min(l.capacity,b.buffer+l.rate_per_hour*.25);}
   if(Math.abs(h/interval-Math.round(h/interval))>1e-8)continue;
@@ -37,6 +39,6 @@ function budget(d,visits,policy){
   for(const b of builds.filter(b=>b.level>0&&b.level<Math.min(hq,bmap.get(b.id).max_level)&&!jobs.some(j=>j.b===b)).sort((a,b)=>a.level-b.level)){if(avail<=0)break;const l=getLevel(b,b.level+1);if(!l)continue;const cost={...l.cost_each_step};if(nextHQ&&!jobs.some(j=>j.kind==="hq")&&!Object.entries(cost).every(([r,v])=>money[r]-v>=(nextHQ.cost[r]||0)*.4))continue;if(schedule(b,cost,l.seconds_each_step,"upgrade",h))avail--;}
   if(Object.values(money).some(v=>v<0))throw Error("negative wallet");
  }
- return {visits_per_day:visits,policy,days:365,hq,hq25_day:hq25===null?null:+hq25.toFixed(2),assumed_first_clears:stage,assumed_roster_size:activeDragons,care_demand:careDemand,care_shortfall_visits:shortfalls,xp_food_budget:feed,breeding_budget_paid:breed,evolution_budget_paid:evo,craft_budget_paid:craft,resources:money,spent,earned,milestones};
+ return {visits_per_day:visits,policy,days,hq,hq25_day:hq25===null?null:+hq25.toFixed(2),assumed_first_clears:stage,assumed_roster_size:activeDragons,care_demand:careDemand,care_shortfall_visits:shortfalls,xp_food_budget:feed,breeding_budget_paid:breed,evolution_budget_paid:evo,craft_budget_paid:craft,resources:money,spent,earned,milestones};
 }
 console.log(JSON.stringify([2,3,4].flatMap(v=>['active','casual'].map(s=>budget(D,v,s))),null,2));

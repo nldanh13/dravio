@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -24,6 +26,13 @@ jobs:
           node --test Client/tools/tests/p1-data-projections.test.mjs
       - name: Hồi quy 180 trận PvE và sáu kịch bản kinh tế 365 ngày
         run: node GameData/check-balance-regression.mjs
+      - name: Audit sáu tài nguyên tại 30, 90, 180 và 365 ngày
+        run: node GameData/audit-economy.mjs > economy-summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: economy-workload-summary
+          path: economy-summary.json
+          if-no-files-found: error
       - name: Kiểm tra liên kết tương đối trong Markdown
         run: |
           python3 - <<'PY'

@@ -202,6 +202,6 @@ namespace Dravio.Domain.Presenters
         }
 
         /// <summary>Khung hình thực: tiết kiệm pin khóa 30 FPS (S55 §2).</summary>
-        public static int TargetFps(SettingsValues v) => v.BatterySaver ? 30 : v.Fps;
+        public static int TargetFps(SettingsValues v) => v.BatterySaver || v.Fps != 60 ? 30 : 60;
     }
 }

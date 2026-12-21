@@ -77,6 +77,7 @@ namespace Dravio.Tests
                 Assert.IsFalse(field.textComponent.supportRichText);
                 Receive(Base + "\"chat\":[{\"id\":\"m1\",\"sender\":\"b\",\"name\":\"Lam\",\"text\":\"Xin chào!\",\"at\":100}]}");
                 Assert.IsNotNull(Find("report.m1"));
+                Assert.IsTrue(Array.Exists(root.GetComponentsInChildren<Text>(), t => t.text == Dravio.Core.Text.Loc.Get("ui.realm.preset.hello")));
                 Page(4);
                 Receive(Base + "\"rally\":{\"id\":\"r\",\"endsAt\":195,\"count\":1}}");
                 yield return null;
@@ -89,6 +90,8 @@ namespace Dravio.Tests
                 Receive(Base + "\"contest\":{\"id\":\"42\",\"endsAt\":200,\"scores\":[{\"id\":\"g\",\"name\":\"Bình Minh\",\"count\":1}]}}");
                 yield return null;
                 Assert.IsNotNull(Find("beacon"));
+                Receive(Base + "\"contest\":{\"id\":\"42\",\"endsAt\":200,\"closed\":true,\"nextOpensAt\":500}}");
+                Assert.IsNull(Find("beacon"));
                 Receive(Base + "\"contest\":{\"id\":\"42\",\"endsAt\":200,\"joined\":true}}");
                 yield return null;
                 Assert.IsNull(Find("beacon"));

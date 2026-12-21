@@ -1,3 +1,4 @@
+import { BehaviorWindow } from './behavior.mjs';
 // Binary compatibility with Backend/IslandServer/RoomWorker.cs. Each child
 // receives a private work directory and its own restored snapshot. No player
 // tokens or database connection strings are passed to the worker.
@@ -49,7 +50,7 @@ function environment(accountId) {
 }
 
 export function islandRoom({ Room, ServerError, pool, realmId, fence, authenticate,
-  executable, workers, onProfile, owners, minimum = 1 }) {
+  executable, workers, onProfile, owners, minimum = 1, behaviorAudit = false }) {
   // The seat reservation itself owns the lease. Abandoned reservations expire
   // in Colyseus and release it via onDispose without ever starting a process.
   return class Island extends Room {
@@ -72,6 +73,7 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
       if (!accountId || owners.has(accountId)) throw new ServerError(409, 'Island in use');
       if (owners.size >= workers) throw new ServerError(503, 'Realm busy');
       this.accountId = accountId;
+      if (behaviorAudit) this.behavior = new BehaviorWindow();
       owners.set(accountId, this);
       this.maxClients = 1;
       this.maxMessagesPerSecond = 25;
@@ -82,6 +84,11 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
         if (this.closing) return;
         if (this.pending || !(bytes instanceof Uint8Array) || !bytes.length ||
             bytes.length > REQUEST_LIMIT) return this.fail(client);
+        if (this.behavior && bytes.length >= 12) {
+          const header = Buffer.from(bytes.buffer, bytes.byteOffset, 12);
+          if (header.readUInt32LE(0) === 0x01435244)
+            this.behavior.sample(header.readBigInt64LE(4), performance.now());
+        }
         const frame = Buffer.allocUnsafe(4 + bytes.length);
         frame.writeInt32LE(bytes.length);
         frame.set(bytes, 4);

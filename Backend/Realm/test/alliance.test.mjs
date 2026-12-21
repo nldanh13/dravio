@@ -192,6 +192,21 @@ test('private guilds persist and isolate membership, chat and rallies across rec
     const again = await createAllianceService({ ...args, contest: true });
     services.push(again);
     assert.equal((await again.snapshot(a)).contest.winner, 'Hòa');
+    await assert.rejects(createAllianceService({...args,contest:true,schedule:'rotating-v1'}), /differs/);
+    // A separate disposable realm chooses rotation on first use; server UTC
+    // decides whether a real DB contribution is allowed.
+    const rotating = await createAllianceService({...second.args,contest:true,schedule:'rotating-v1'});
+    services.push(rotating);
+    const window = (await rotating.snapshot(d)).contest;
+    const attempt = rotating.action(d,{op:'beacon',id:window.id});
+    if (window.closed) {
+      await assert.rejects(attempt,/Chưa đến giờ|đã đổi/);
+      assert(window.nextOpensAt > Date.now()/1000);
+      assert.equal((await pool.query('SELECT 1 FROM dravio_beacon_teams WHERE realm_id=$1',[other])).rowCount,0);
+    } else {
+      await attempt;
+      assert.equal((await rotating.snapshot(d)).contest.joined,true);
+    }
     // Last available seat: one concurrent join succeeds, the other fails.
     const newcomers = await Promise.all(Array.from({ length: 30 }, () => account(realmId, p)));
     const attempts = await Promise.allSettled(newcomers.map(id => action(id, join)));

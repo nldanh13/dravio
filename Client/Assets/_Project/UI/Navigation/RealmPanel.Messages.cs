@@ -30,8 +30,8 @@ namespace Dravio.UI.Navigation
         [Serializable] sealed class Contest
         {
             public string id, winner;
-            public long endsAt;
-            public bool joined;
+            public long endsAt, nextOpensAt;
+            public bool joined, closed;
             public Guild[] scores;
         }
         [Serializable] sealed class Duel

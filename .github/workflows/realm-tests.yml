@@ -2,6 +2,7 @@ name: Realm integration (disposable)
 on:
   pull_request:
     paths:
+      - 'GameData/**'
       - 'Backend/Realm/**'
       - 'Backend/IslandServer*/**'
       - 'Client/Assets/_Project/**'
@@ -9,6 +10,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'GameData/**'
       - 'Backend/Realm/**'
       - 'Backend/IslandServer*/**'
       - 'Client/Assets/_Project/**'
@@ -61,4 +63,15 @@ jobs:
           DRAVIO_TEST_REDIS_URL: redis://127.0.0.1:6379
           DRAVIO_ISLAND_SERVER: ${{ github.workspace }}/Backend/IslandServer/bin/Release/net8.0/Dravio.IslandServer
           DRAVIO_REALM_TEST_DLL: ${{ github.workspace }}/Backend/IslandServer.Tests/bin/Release/net8.0/Dravio.IslandServer.Tests.dll
-        run: npm test
+        run: |
+          npm test
+          node balance.mjs > balance-summary.json
+          node load.mjs 16 10 > load-summary.json
+      - name: Upload synthetic aggregate reports (no account identifiers)
+        uses: actions/upload-artifact@v4
+        with:
+          name: realm-endurance-summary
+          path: |
+            Backend/Realm/balance-summary.json
+            Backend/Realm/load-summary.json
+          if-no-files-found: error

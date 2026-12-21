@@ -29,6 +29,28 @@ namespace Dravio.Editor
             Build(args[i + 1]);
         }
 
+        // GameCI runs this only on manually dispatched main builds.
+        // Same trial guard and Boot scene as a local build; no store signing.
+        public static void Ci()
+        {
+            try
+            {
+                if (PlayerSettings.Android.useCustomKeystore)
+                    throw new BuildFailedException("Store signing is not allowed in the trial workflow.");
+                string project = Directory.GetParent(Application.dataPath).FullName;
+                string output = Path.Combine(Directory.GetParent(project).FullName, "build", "Android", "Dravio-trial.apk");
+                Directory.CreateDirectory(Path.GetDirectoryName(output));
+                Build(output);
+                if (!File.Exists(output) || new FileInfo(output).Length == 0)
+                    throw new BuildFailedException("Missing trial APK.");
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                EditorApplication.Exit(1);
+            }
+        }
+
         public static void Validate(BuildOptions options)
         {
             if ((options & (BuildOptions.Development | BuildOptions.AllowDebugging | BuildOptions.ConnectWithProfiler)) != 0)
