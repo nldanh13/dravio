@@ -19,6 +19,7 @@ namespace Dravio.UI.Navigation
         long _sequence;
         bool _sent;
         float _nextCheck;
+        int _reconnects;
 
         public void InitCampaign(GameContext ctx, IslandConnection connection, IslandReply first)
         {
@@ -28,6 +29,7 @@ namespace Dravio.UI.Navigation
                 throw new InvalidOperationException("Invalid island connection");
             _ctx = ctx;
             _connection = connection;
+            ctx.CampaignRealtime = connection.Realtime;
             _sequence = first.Sequence;
             ctx.SavedAt = first.SavedAt;
             ctx.LastVisitAt = first.LastVisitAt;
@@ -87,16 +89,32 @@ namespace Dravio.UI.Navigation
         void UpdateCampaign()
         {
             var island = _ctx.State;
+            IslandReply reply;
             if (_exchange == null)
             {
-                if (island.Online && Time.unscaledTime >= _nextCheck) BeginExchange(null);
-                return;
+                if (_connection == null) return;
+                if (!island.Online)
+                {
+                    if (_ctx.CampaignRealtime && _reconnects > 0 && _reconnects <= 3 && Time.unscaledTime >= _nextCheck)
+                        SyncCampaign();
+                    return;
+                }
+                if (!_connection.Realtime)
+                {
+                    if (Time.unscaledTime >= _nextCheck) BeginExchange(null);
+                    return;
+                }
+                // No timer reads in a room. The single receive loop enqueues
+                // server updates and never touches Unity or the live island.
+                if (!_connection.TryReceivePush(out reply)) return;
             }
-            if (!_exchange.IsCompleted) return;
-
-            var reply = _exchange.Status == TaskStatus.RanToCompletion ? _exchange.Result : null;
-            _exchange = null;
-            _nextCheck = Time.unscaledTime + 1f;
+            else
+            {
+                if (!_exchange.IsCompleted) return;
+                reply = _exchange.Status == TaskStatus.RanToCompletion ? _exchange.Result : null;
+                _exchange = null;
+                _nextCheck = Time.unscaledTime + 1f;
+            }
             bool command = _sent;
             _sent = false;
             if (reply?.State?.Account == null || reply.Error != null || reply.State.Account.Uid != _ctx.Uid ||
@@ -105,13 +123,22 @@ namespace Dravio.UI.Navigation
                 // Retain the very same sequence and ID across a broken pipe. A
                 // full read must succeed before any outstanding write is retried.
                 island.Online = island.Syncing = _ctx.CampaignBusy = false;
+                // Only transport loss is transient. Never auto-retry a different
+                // UID, a locked save, or a failed storage check.
+                if (_ctx.CampaignRealtime && (reply == null || reply.Error == "DISCONNECTED"))
+                {
+                    _reconnects++;
+                    _nextCheck = Time.unscaledTime + (_reconnects == 1 ? 2f : _reconnects == 2 ? 4f : 8f);
+                }
+                else _reconnects = 0;
                 island.NotifyPresentationChanged();
                 _ctx.Root.ShowSystem(SystemKind.OfflineFull);
                 return;
             }
 
             bool wasOffline = !island.Online;
-            bool refresh = command || wasOffline || island.Syncing || _sequence != reply.Sequence ||
+            if (command || _write == null) _reconnects = 0;
+            bool refresh = command || _ctx.CampaignRealtime || wasOffline || island.Syncing || _sequence != reply.Sequence ||
                 reply.State.Revision != island.Revision || _ctx.SavedAt != reply.SavedAt;
             ((ServerSyncedClock)_ctx.Clock).Sync(reply.Now);
             _sequence = reply.Sequence;

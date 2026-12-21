@@ -39,6 +39,14 @@ namespace Dravio.UI.Screens
             _selected = Link.Arg("stage");
             _chrome = ScreenChrome.Build((RectTransform)transform, "pve", Ctx.Root);
             _chrome.Title.text = Loc.Get("ui.pve.title");
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (Ctx.Campaign && Ctx.GameState == null && Ctx.State.Account.TutorialDone)
+            {
+                var history = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, Loc.Get("ui.pve.history"), "pve.history");
+                Ui.FitWidth(history, 120);
+                history.Clicked += () => Ctx.Root.Open("battle_history");
+            }
+#endif
 
             var mapArea = Ui.Node("MapArea", _chrome.Body);
             mapArea.anchorMin = Vector2.zero;
@@ -328,6 +336,7 @@ namespace Dravio.UI.Screens
             ActionBinder.Apply(_fight, _vm.Fight);
 
             var sb = new StringBuilder(_vm.TacticsText);
+            sb.Append('|').Append(_draft.RecordNoticeKey).Append(_draft.MissingDragons);
             foreach (var d in _vm.Slots) sb.Append('|').Append(d?.DragonId).Append(d?.ReasonText);
             foreach (var d in _vm.Roster)
             {
@@ -609,6 +618,12 @@ namespace Dravio.UI.Screens
         void BuildSide()
         {
             Pve.Clear(_side);
+            if (_draft.RecordNoticeKey is string key)
+            {
+                var notice = Ui.Text(_side, "Record", Loc.Get(key) + _draft.MissingDragons, Tokens.TypeCaption,
+                    key == "ui.prep.record" ? Tokens.Info : Tokens.Warning, TextAnchor.UpperLeft, true, FontStyle.Bold);
+                UxId.Tag(notice.gameObject, "prep.record");
+            }
             Pve.Header(_side, Loc.Get("ui.prep.enemies"), null);
             Pve.Enemies(_side, _vm.Enemies, null);
 

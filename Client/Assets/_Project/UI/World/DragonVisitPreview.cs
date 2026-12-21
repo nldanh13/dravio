@@ -202,6 +202,7 @@ namespace Dravio.UI.World
                     _waypoints[i] = route.WalkSeconds - (steps - i) / LocalDragonVisit.Speed;
                 _nextWaypoint = 1;
                 _trail = CourierTrail.Create(transform.parent, route, _waypoints);
+                if (_overview) _trail.gameObject.SetActive(false);
             }
             AdvanceVisit(0);
         }
@@ -286,7 +287,7 @@ namespace Dravio.UI.World
             if (IsCourier && !_stillVisit)
             {
                 AdvanceCourierClock(dt);
-                if (_trail != null) _trail.Draw(LegProgress * arrive, Returning, _sprintLeft > 0);
+                if (!_overview && _trail != null) _trail.Draw(LegProgress * arrive, Returning, _sprintLeft > 0);
             }
             else
             {

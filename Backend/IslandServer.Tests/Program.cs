@@ -185,21 +185,30 @@ internal static class Program
         Console.WriteLine("PASS process lock, disconnect, restart, replay, failed commit, damaged and missing saves");
     }
 
-    // The test clock lives inside the server. Never accept a player's timestamp, inventory or save image.
-    // Recreate the entire session between steps and read only the player's projected reply.
+    static IslandReply Project(IslandSession session, IslandRequest request = null)
+    {
+        using var stream = new MemoryStream();
+        session.Handle(request ?? new IslandRequest()).Write(stream);
+        stream.Position = 0;
+        return IslandReply.Read(stream);
+    }
+
+    static byte[] BattleBytes(BattleOutcome battle) =>
+        IslandSnapshotCodec.EncodeViewReceipt(new FakeReceipt { Battle = battle });
+
+    // The test clock lives inside the server. Reopen between steps except for
+    // consecutive rematches, which also exercise live updates to an open island.
     static void PlayThrough(string directory)
     {
         long now = DateTimeOffset.UtcNow.AddDays(-3).ToUnixTimeSeconds();
         IslandReply Exchange(IslandRequest request = null)
         {
             using var session = new IslandSession(directory, () => now);
-            using var stream = new MemoryStream();
-            session.Handle(request ?? new IslandRequest()).Write(stream);
-            stream.Position = 0;
-            return IslandReply.Read(stream);
+            return Project(session, request);
         }
         var current = Exchange();
         var uid = current.State.Account.Uid;
+        Require(current.State.Pve.History.Count == 0, "New island with someone else's battles");
         void Resume(long at)
         {
             Require(at >= now, "Missing or past job deadline");
@@ -264,6 +273,49 @@ internal static class Program
                 current.Receipt.Battle.Log.Count == fight.Battle.Log.Count, "Persisted battle record");
         Require(current.State.Pve.FirstWins.Contains("PVE_001") &&
                 current.State.Pve.LastLineup[0] == first, "First win and squad");
+        var firstRecord = current.State.Pve.History.Single();
+        Require(firstRecord.Sequence == current.Sequence && firstRecord.PlayedAt == now &&
+                firstRecord.Tactics == "nearest" &&
+                BattleBytes(firstRecord.Outcome).SequenceEqual(BattleBytes(fight.Battle)),
+            "First battle and its cold retry must produce a single matching record");
+
+        // All rematches share a timestamp. Sorting by time alone could retain
+        // the wrong fight or lose a result. Vary slots and tactics each time.
+        var expected = new List<(long sequence, long at, int slot, string tactics, byte[] outcome)>();
+        using (var session = new IslandSession(directory, () => now))
+        {
+            current = Project(session);
+            for (int i = 0; i < BattleRecord.Limit + 1; i++)
+            {
+                int slot = i % PveCatalog.TeamMax;
+                var squad = new string[PveCatalog.TeamMax];
+                squad[slot] = first;
+                string tactics = PvePresenter.Tactics[i % PvePresenter.Tactics.Length];
+                var command = Next(current, PvePresenter.ResolveEndpoint, "PVE_001",
+                    PvePresenter.Payload("PVE_001", squad, tactics, Rules));
+                current = Project(session, command);
+                CheckWrite(current, command);
+                var result = current.Receipt.Battle;
+                expected.Insert(0, (command.Sequence, now, slot, tactics, BattleBytes(result)));
+                var history = current.State.Pve.History;
+                Require(history.Count == Math.Min(i + 2, BattleRecord.Limit) &&
+                        history[0].Sequence == command.Sequence && !result.FirstWin, "Live battle history");
+                if (i == 0)
+                {
+                    byte[] before = IslandSnapshotCodec.EncodeView(current.State);
+                    current = Project(session, command);
+                    CheckWrite(current, command);
+                    Require(before.SequenceEqual(IslandSnapshotCodec.EncodeView(current.State)),
+                        "Repeat battle retry duplicated rewards, daily usage or history");
+                }
+            }
+            Require(current.State.Pve.RepeatUsed == PveCatalog.RepeatCapPerDay && current.Receipt.Battle.Rewards == null &&
+                    current.Receipt.Battle.Xp == 0, "Recorded rematch exceeded daily rewards");
+            var empty = Next(current, PvePresenter.ResolveEndpoint, "PVE_001",
+                PvePresenter.Payload("PVE_001", null, "nearest", Rules));
+            current = Project(session, empty);
+            Require(current.Receipt?.ErrorCode == "LINEUP_INVALID", "Empty squad accepted");
+        }
 
         SkillsScreenVM Skills() => SkillsPresenter.Screen(current.State, first, "SKL_001", Lang.Vi, Rules, now);
         Choose(Skills().LearnOptions.Single(x => x.ItemId == "ITM_021").Learn);
@@ -301,6 +353,26 @@ internal static class Program
             "Family and growth after absence");
         Require((island.Balance("gold"), island.Balance("food")) == wallet && !island.Eggs.Any(),
             "Wallet and claimed egg");
+        var poll = child.Send();
+        Require(poll.State.Pve.History.Count == 0, "Routine poll retransmitted the archive");
+        IslandSnapshotCodec.CopyInto(island, poll.State);
+        Require(island.Pve.History.Count == 10, "Lost archive after reconnect and first poll");
+        var beforePlayback = IslandSnapshotCodec.EncodeView(island);
+        for (int i = 0; i < island.Pve.History.Count; i++)
+        {
+            var saved = island.Pve.History[i];
+            var original = expected[i];
+            Require(saved.Sequence == original.sequence && saved.PlayedAt == original.at &&
+                    saved.Tactics == original.tactics && BattleBytes(saved.Outcome).SequenceEqual(original.outcome),
+                "Battle order, tactics, rewards, portraits or events changed after later commands");
+            var playback = DemoReplay.Playback(saved.Outcome, Rules);
+            Require(playback != null && playback.Units[0].Position == original.slot, "Restored replay formation");
+            playback.AdvanceTo(ReplayPresenter.EndTick(saved.Outcome));
+            Require(playback.Finished, "Restored battle cannot play to completion");
+        }
+        Require(beforePlayback.SequenceEqual(IslandSnapshotCodec.EncodeView(island)),
+            "Watching saved fights changed the island");
+        Console.WriteLine("PASS last 10 battles, live retry, reward cap, archive after 48h, poll and replay");
         Console.WriteLine("PASS tutorial, farm, HQ, PvE, skills, eggs, family and two-day return");
     }
 
@@ -346,12 +418,79 @@ internal static class Program
         Console.WriteLine("PASS player adapter, missing server, lock, reconnect, UTF-8 paths and restart");
     }
 
+    static async Task RealtimePlayer(string realtime, string directory)
+    {
+        string executable = Path.Combine(AppContext.BaseDirectory,
+            OperatingSystem.IsWindows() ? "Dravio.IslandServer.exe" : "Dravio.IslandServer");
+        Require(Path.IsPathFullyQualified(realtime), "Use the absolute path of a staged gateway");
+        var read = new IslandRequest();
+        IslandRequest intro;
+        string uid;
+        using (var local = new IslandConnection(executable, directory))
+        {
+            var start = await local.Exchange(read);
+            uid = start.State.Account.Uid;
+            intro = Next(start, "intro.complete_or_skip", payload: "mode=skip");
+            CheckWrite(await local.Exchange(intro), intro);
+        }
+        using (var game = IslandConnection.ForGame(executable, directory, realtime))
+        {
+            Require(game.Realtime, "Realtime test unexpectedly used the private pipe");
+            var initial = await game.Exchange(read);
+            Require(initial.State?.Account.Uid == uid && initial.Sequence == intro.Sequence,
+                "Wrong island or no Colyseus session: " + initial.Error);
+            CheckWrite(await game.Exchange(intro), intro);
+            var create = Next(initial, LeaderCreatePresenter.Endpoint, payload: "template=m&name=" + Leader);
+            CheckWrite(await game.Exchange(create), create);
+            CheckWrite(await game.Exchange(create), create);
+            var afterCreate = await game.Exchange(read);
+            var egg = Next(afterCreate, "tutorial.find_egg");
+            var found = await game.Exchange(egg);
+            CheckWrite(found, egg);
+            var prompt = TutorialPresenter.Current(found.State, found.Now, 15, Lang.Vi, Rules);
+            var place = Next(found, prompt.Endpoint, prompt.TargetId, prompt.Payload);
+            var started = await game.Exchange(place);
+            CheckWrite(started, place);
+            long due = started.Receipt.StartedJob.EndAt;
+            Require(due > started.Now, "Expected a running incubation");
+            IslandReply pushed = null;
+            var watch = Stopwatch.StartNew();
+            while (watch.Elapsed < TimeSpan.FromSeconds(16))
+            {
+                if (game.TryReceivePush(out var message) && (message.Error != null || message.Now >= due))
+                {
+                    pushed = message;
+                    break;
+                }
+                await Task.Delay(50);
+            }
+            Require(pushed?.Receipt == null && pushed?.State?.Account.LeaderName == Leader &&
+                pushed.Sequence == place.Sequence && pushed.Now >= due && pushed.Now - due < 3 &&
+                pushed.State.Jobs.Single().EndAt == due, "Missing on-time hatch push without polling");
+            CheckWrite(await game.Exchange(place), place);
+            var claim = TutorialPresenter.Current(pushed.State, pushed.Now, 15, Lang.Vi, Rules);
+            var hatch = Next(pushed, claim.Endpoint, claim.TargetId, claim.Payload);
+            CheckWrite(await game.Exchange(hatch), hatch);
+            CheckWrite(await game.Exchange(hatch), hatch);
+        }
+        using var resumed = new IslandConnection(executable, directory);
+        var last = await resumed.Exchange(read);
+        Require(last.State?.Account.Uid == uid && last.State.Account.LeaderName == Leader &&
+                last.State.StoredEggs == 0 && last.State.Dragons.Count == 1 &&
+                last.State.Jobs.Count == 0 && last.Sequence == 5, "Local return lost progress");
+        Console.WriteLine("PASS Unity transport → Colyseus → C# worker, timed hatch push without polling, retries, one dragon after restart");
+    }
+
     static async Task Main()
     {
         var root = Directory.CreateTempSubdirectory("Dravio-");
         try
         {
+            RoomWorkerTests.Run(root.FullName);
             await PlayerConnection(Path.Combine(root.FullName, "Trở về đảo"));
+            string realtime = Environment.GetEnvironmentVariable("DRAVIO_TEST_REALTIME");
+            if (!string.IsNullOrEmpty(realtime))
+                await RealtimePlayer(realtime, Path.Combine(root.FullName, "Đảo thời gian thực"));
             ProcessRestarts(Path.Combine(root.FullName, "Hồ sơ đảo"));
             PlayThrough(Path.Combine(root.FullName, "journey"));
         }

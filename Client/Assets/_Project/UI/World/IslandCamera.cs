@@ -46,6 +46,7 @@ namespace Dravio.UI.World
         }
         /// <summary>Hai ngưỡng vào/ra chế độ toàn đảo để không đổi qua lại ở ranh giới (UX10 §2).</summary>
         public const float OverviewEnter = 190f, OverviewExit = 170f;
+        internal event Action<bool> OverviewChanged;
         const float TapSlopDp = 10f;
 
         public Camera Cam { get; private set; }
@@ -138,8 +139,10 @@ namespace Dravio.UI.World
             var rot = Quaternion.Euler(Pitch, Yaw, 0f);
             transform.rotation = rot;
             transform.position = Focus - rot * Vector3.forward * Distance;
+            bool previous = Overview;
             if (!Overview && Distance > OverviewEnter) Overview = true;
             else if (Overview && Distance < OverviewExit) Overview = false;
+            if (previous != Overview) OverviewChanged?.Invoke(Overview);
         }
 
         float DpToPx => Screen.height / Theme.Tokens.CanvasDp.y;

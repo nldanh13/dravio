@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
 using Dravio.UI.Kit;
@@ -17,7 +18,7 @@ namespace Dravio.UI.Screens
     /// S42 <c>battle_replay</c> (W14, UX08 D3, H05 §3): phát lại nhật ký trận đã tính ở máy chủ, 10 bước/giây.
     /// Trên giữa: đồng hồ trận + thanh máu địch; trên phải: 1× · 2× · 4× (48) và Bỏ qua (64); dưới: 5 thẻ rồng (máu, gục ✕).
     /// Số nổi: sát thương trắng, chí mạng vàng to + "Chí mạng", hồi máu xanh "+", khắc chế kèm chữ. Không có nút tác động trận.
-    /// Back = Bỏ qua. Sân 3D dùng đúng đội hình và nhật ký của trận Demo đã chốt.
+    /// Back = Bỏ qua. Khi xem từ lịch sử, quay lại trận đã chọn mà không mở hộp nhận thưởng.
     /// </summary>
     public sealed class BattleReplayScreen : ViewBase
     {
@@ -36,8 +37,9 @@ namespace Dravio.UI.Screens
         BattleOutcome _outcome;
         float _tick, _floatClock, _hold;
         int _shown = -1;
-        bool _done, _paused;
+        bool _done, _paused, _archived, _seeking;
 #if UNITY_EDITOR || UNITY_STANDALONE
+        long _record;
         IslandBattleArena _arena;
         IslandBattleAudio _audio;
         BattleReplayPlayback _playback;
@@ -46,6 +48,21 @@ namespace Dravio.UI.Screens
 
         protected override void Build()
         {
+            // A missing, summary-only or expired record must never fall back to the
+            // live receipt. Leave LastBattle untouched, even on a UI rebuild.
+            _archived = Link.Args.ContainsKey("record");
+            if (!_archived) _outcome = Ctx.LastBattle;
+#if UNITY_EDITOR || UNITY_STANDALONE
+            else if (Ctx.Campaign && Ctx.GameState == null && Ctx.State?.Account?.TutorialDone == true &&
+                long.TryParse(Link.Arg("record"), NumberStyles.None, CultureInfo.InvariantCulture, out _record) && _record > 0)
+            {
+                var saved = Ctx.State.Pve.History.Find(r => r.Sequence == _record)?.Outcome;
+                if (saved?.Log.Count > 0 && saved.Portraits != null &&
+                    saved.Team.TrueForAll(id => saved.Portraits.Get(id) != null)) _outcome = saved;
+            }
+            _playback = DemoReplay.Playback(_outcome, Ctx.Rules);
+            if (_archived && _playback == null) _outcome = null;
+#endif
             var root = (RectTransform)transform;
             var bg = Ui.Image(root, "Background", Tokens.Pal("battle.bg", "#14202A"), 0, raycast: true);
             Ui.Stretch(bg.rectTransform);
@@ -77,16 +94,35 @@ namespace Dravio.UI.Screens
             }
             _pause = Ui.Button(speeds, ButtonKind.Secondary, Loc.Get("ui.arena.pause"), "replay.pause");
             _pause.Clicked += () => Pause(!_paused);
-            var skip = _skip = Ui.Button(speeds, ButtonKind.Primary, Loc.Get("ui.replay.skip"), "replay.skip");
+            if (_archived)
+            {
+                if (_outcome == null)
+                {
+                    _enemyName.text = Loc.Get("ui.arena.unavailable");
+                    _timer.gameObject.SetActive(false);
+                    _enemyHp.gameObject.SetActive(false);
+                    _pause.gameObject.SetActive(false);
+                    foreach (var speed in _speed) speed.gameObject.SetActive(false);
+                }
+                else
+                {
+                    const int step = 5 * ReplayPresenter.TicksPerSecond;
+                    Ui.Button(speeds, ButtonKind.Secondary, Loc.Get("ui.replay.restart"), "replay.restart")
+                        .Clicked += () => Seek(0);
+                    Ui.Button(speeds, ButtonKind.Secondary, Loc.Get("ui.replay.rewind"), "replay.rewind")
+                        .Clicked += () => Seek(_tick - step);
+                    Ui.Button(speeds, ButtonKind.Secondary, Loc.Get("ui.replay.forward"), "replay.forward")
+                        .Clicked += () => Seek(_tick + step);
+                }
+            }
+            var skip = _skip = Ui.Button(speeds, ButtonKind.Primary, Loc.Get(_archived ? "ui.btn.back" : "ui.replay.skip"), "replay.skip");
             Ui.Place((RectTransform)skip.transform, Ui.TopRight, new Vector2(-Tokens.HudMargin, -Tokens.HudMargin), new Vector2(120, Tokens.TouchPrimary));
             skip.Clicked += Finish;
 
             _field = Ui.Node("Field", _safe);
             Ui.Stretch(_field, Tokens.HudMargin, Tokens.HudMargin, 84, CardH + 2 * Tokens.HudMargin);
-            _outcome = Ctx.LastBattle;
 #if UNITY_EDITOR || UNITY_STANDALONE
-            _playback = DemoReplay.Playback(_outcome, Ctx.Rules);
-            if (_playback == null) _enemyName.text = Loc.Get("ui.arena.unavailable");
+            if (!_archived && _playback == null) _enemyName.text = Loc.Get("ui.arena.unavailable");
 #endif
 
             _cardsArea = Ui.Node("Cards", _safe);
@@ -127,6 +163,20 @@ namespace Dravio.UI.Screens
         void OnApplicationPause(bool paused) { if (paused) Pause(true); }
         void OnApplicationFocus(bool focused) { if (!focused) Pause(true); }
 
+        void Seek(float tick)
+        {
+            if (!_archived || _done || _outcome == null) return;
+            _tick = Mathf.Clamp(tick, 0, ReplayPresenter.EndTick(_outcome));
+            _hold = 0;
+            _seeking = true;
+            foreach (var f in _floats) Destroy(f.rt.gameObject);
+            _floats.Clear();
+#if UNITY_EDITOR || UNITY_STANDALONE
+            _audio?.Pause(true); // Stop cues from the previous position without resuming a paused replay.
+            _audio?.Pause(_paused);
+#endif
+        }
+
 #if UNITY_EDITOR || UNITY_STANDALONE
         void OnDisable()
         {
@@ -143,7 +193,12 @@ namespace Dravio.UI.Screens
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (_playback == null) return;
 #endif
-            float dt = _paused ? 0 : Mathf.Min(.25f, Time.unscaledDeltaTime);
+            if (_archived && (Ctx.Root.SystemShown.HasValue || Ctx.Root.CurrentDialog != null))
+            {
+                Pause(true);
+                return;
+            }
+            float dt = _paused || _seeking ? 0 : Mathf.Min(.25f, Time.unscaledDeltaTime);
             float advance = dt * SettingsStore.Current.ReplaySpeed;
             int end = ReplayPresenter.EndTick(_outcome);
             _tick = Mathf.Min(end, _tick + advance * ReplayPresenter.TicksPerSecond);
@@ -159,15 +214,18 @@ namespace Dravio.UI.Screens
                 _audio.Pause(_paused);
             }
             _events.Clear();
+            // AdvanceTo rewinds and folds the saved events when necessary. Let
+            // the arena restore poses, but never play a burst of skipped cues.
             _playback.AdvanceTo((int)_tick, _events);
             _arena.Render(_events, advance);
-            if (!_paused && _events.Count > 0)
+            if (!_paused && !_seeking && _events.Count > 0)
             {
                 if (_playback.Finished) _audio.Result(_outcome.Win);
                 else _audio.Play(_events);
             }
 #endif
-            if (_shown != (int)_tick) DrawFrame();
+            if (_shown != (int)_tick || _seeking) DrawFrame();
+            _seeking = false;
             AnimateFloats();
             if (_tick < end) return;
             _hold += dt;
@@ -176,8 +234,9 @@ namespace Dravio.UI.Screens
 
         void DrawFrame()
         {
-            var vm = ReplayPresenter.Frame(Ctx.State, _outcome, _shown, (int)_tick, Loc.Current, Ctx.Rules);
+            var vm = ReplayPresenter.Frame(Ctx.State, _outcome, _seeking ? (int)_tick : _shown, (int)_tick, Loc.Current, Ctx.Rules);
             _shown = (int)_tick;
+            if (_archived) vm.TimerText += " / " + ReplayPresenter.Clock(ReplayPresenter.EndTick(_outcome));
             bool textChanged = _timer.text != vm.TimerText || _enemyName.text != vm.EnemyText;
             _timer.text = vm.TimerText;
             _enemyName.text = vm.EnemyText;
@@ -252,6 +311,9 @@ namespace Dravio.UI.Screens
                 controlsWidth += width + Tokens.Space1;
             }
             controlsWidth = Mathf.Min(available, Mathf.Max(0, controlsWidth - Tokens.Space1));
+            // Let the additional controls wrap beside the clock on desktop,
+            // leaving the centre of the screen for the 3D arena.
+            if (_archived && available >= 640) controlsWidth = Mathf.Min(controlsWidth, available - 280 - Tokens.Space4);
             bool stack = available - controlsWidth - Tokens.Space4 < 280;
             float statsWidth = stack ? available : available - controlsWidth - Tokens.Space4;
             float timerHeight = Ui.TextHeight(_timer, statsWidth, 32);
@@ -345,14 +407,21 @@ namespace Dravio.UI.Screens
             for (int i = 0; i < _speed.Length; i++) _speed[i].SetSelected(ReplayPresenter.Speeds[i] == SettingsStore.Current.ReplaySpeed);
         }
 
-        /// <summary>Bỏ qua hoặc hết trận: đóng màn, mở pve_result với kết quả đã có (không gửi lại).</summary>
+        /// <summary>Trận mới về kết quả. Trận đã lưu về lịch sử, giữ đúng lựa chọn.</summary>
         void Finish()
         {
             if (_done) return;
             _done = true;
             var o = _outcome;
-            Ctx.Root.Back();
-            if (o != null) Pve.ShowResult(Ctx, o, null);
+            var root = Ctx.Root;
+            root.Back();
+            if (!_archived && o != null) Pve.ShowResult(Ctx, o, null);
+#if UNITY_EDITOR || UNITY_STANDALONE
+            // A third screen replaces the second one. Reopen history only
+            // when it was replaced, keeping the original island or map below.
+            if (_archived && _record > 0 && (root.StackDepth == 0 || root.Stack[root.StackDepth - 1].ScreenId != "battle_history"))
+                root.Open("battle_history?record=" + _record.ToString(CultureInfo.InvariantCulture));
+#endif
         }
 
         public override bool OnBack()

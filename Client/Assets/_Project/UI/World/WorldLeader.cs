@@ -24,6 +24,12 @@ namespace Dravio.UI.World
         IslandWorld _world;
         ModelView _view;
         Transform _body;
+        GameObject _shadow;
+        internal void SetOverview(bool overview)
+        {
+            _body.gameObject.SetActive(!overview);
+            _shadow.SetActive(!overview);
+        }
         System.Random _rng;
         Vector3 _target, _look;
         float _wait, _wave, _act, _lastPet = -999f;
@@ -43,7 +49,7 @@ namespace Dravio.UI.World
             var l = go.AddComponent<WorldLeader>();
             l._world = world;
             l._rng = new System.Random(20261211);
-            WorldKit.ContactShadow(go.transform, Vector2.zero, new Vector2(0.65f, 0.8f));
+            l._shadow = WorldKit.ContactShadow(go.transform, Vector2.zero, new Vector2(0.65f, 0.8f));
             l._view = WorldBuilding.Person(go.transform, "Body", Skin.Model("model.hum.leader." + (leaderModel == "f" ? "f" : "m")),
                 "hum:leader", CharacterShapes.Leader, false, "idle", out l._body);
             l._wait = 2f;
@@ -186,7 +192,7 @@ namespace Dravio.UI.World
         // Blend only the fallback model root. Imported clips own their pose.
         void Pose(float y, float pitch, bool immediate = false)
         {
-            if (_body == null || (_view != null && _view.HasClips)) return;
+            if (_body == null || !_body.gameObject.activeSelf || (_view != null && _view.HasClips)) return;
             float blend = immediate ? 1f : 1f - Mathf.Exp(-Time.deltaTime * 12f);
             _poseY = Mathf.Lerp(_poseY, y, blend);
             _posePitch = Mathf.Lerp(_posePitch, pitch, blend);

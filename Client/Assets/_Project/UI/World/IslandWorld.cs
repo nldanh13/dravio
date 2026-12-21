@@ -18,6 +18,9 @@ namespace Dravio.UI.World
     {
         public IslandCamera Camera { get; private set; }
         public bool SceneVisible { get; private set; } = true;
+        public bool OverviewActive { get; private set; }
+        public int OverviewMarkerCount => _icons != null && _icons.isActiveAndEnabled ? _icons.Count : 0;
+        IslandUnitIcons _icons;
         GameObject _waves;
         OrganicIslandMesh _organic;
         GroundDetails _details;
@@ -35,19 +38,7 @@ namespace Dravio.UI.World
 #if UNITY_EDITOR || UNITY_STANDALONE
                 StopTrip();
 #endif
-                // Never replay celebrations from before a full-screen visit.
-                foreach (Transform child in _buildingRoot)
-                {
-                    if (child.GetComponent<Confetti>() == null) continue;
-                    child.gameObject.SetActive(false);
-                    Destroy(child.gameObject);
-                }
-                foreach (Transform child in _dragonRoot)
-                {
-                    if (child.GetComponent<Hearts>() == null) continue;
-                    child.gameObject.SetActive(false);
-                    Destroy(child.gameObject);
-                }
+                ClearCelebrations();
             }
             _buildingRoot.gameObject.SetActive(visible);
             _dragonRoot.gameObject.SetActive(visible);
@@ -56,6 +47,7 @@ namespace Dravio.UI.World
             if (_organic != null) _organic.SetVisible(visible);
             if (_atmosphere != null) _atmosphere.SetVisible(visible);
             UpdateDetailsVisibility();
+            RefreshIcons();
             if (_ghost != null) _ghost.SetActive(visible);
             UpdateGrid();
             if (Camera != null)
@@ -64,6 +56,61 @@ namespace Dravio.UI.World
                 Camera.enabled = visible;
                 if (Camera.Cam != null) Camera.Cam.enabled = visible;
             }
+        }
+
+        // The camera owns both thresholds. Only presentation switches here:
+        // leave actor roots, job timers, delivery routes and picking intact.
+        void SetOverview(bool overview)
+        {
+            OverviewActive = overview;
+            _organic.SetOverview(overview);
+            UpdateDetailsVisibility();
+            if (overview) ClearCelebrations();
+            foreach (var actor in _dragons.Values) actor.SetOverview(overview);
+            foreach (var building in _buildings.Values) building.SetOverview(overview);
+            if (Leader != null) Leader.SetOverview(overview);
+            RefreshIcons();
+        }
+
+        void ClearCelebrations()
+        {
+            // Do not resume an old burst when returning to the detailed view.
+            foreach (Transform child in _buildingRoot)
+            {
+                if (child.GetComponent<Confetti>() == null) continue;
+                child.gameObject.SetActive(false);
+                Destroy(child.gameObject);
+            }
+            foreach (Transform child in _dragonRoot)
+            {
+                if (child.GetComponent<Hearts>() == null) continue;
+                child.gameObject.SetActive(false);
+                Destroy(child.gameObject);
+            }
+        }
+
+        void RefreshIcons()
+        {
+            bool show = SceneVisible && OverviewActive;
+            if (show && _icons == null) _icons = IslandUnitIcons.Create(this);
+            if (_icons == null) return;
+            if (_icons.gameObject.activeSelf != show) _icons.gameObject.SetActive(show);
+            if (show) _icons.Refresh();
+        }
+
+        internal void CollectIcons(IslandUnitIcons icons)
+        {
+            foreach (var b in _buildings.Values)
+                if (b.Busy && b.isActiveAndEnabled) icons.Builder(b.WorkerPosition);
+            WorldDragon selected = null;
+            foreach (var d in _dragons.Values)
+            {
+                if (!d.isActiveAndEnabled) continue;
+                if (d.Selected) selected = d;
+                else icons.Dragon(d);
+            }
+            if (Leader != null && Leader.isActiveAndEnabled) icons.Leader(Leader.Middle);
+            if (selected != null) icons.Dragon(selected);
         }
 
         /// <summary>Mẫu thủ lĩnh ("m"/"f") để chọn model thật <c>model.hum.leader.*</c> khi skin có.</summary>
@@ -153,6 +200,7 @@ namespace Dravio.UI.World
             // Trượt trong toàn đảo; mặc định nhìn giữa vùng đã mở ở mức vừa.
             Camera.Init(new Rect(0, 0, BuildingCatalog.IslandSize, BuildingCatalog.IslandSize), center);
             Camera.MoveTo(center, IslandCamera.MidDistance, instant: true);
+            Camera.OverviewChanged += SetOverview;
             _atmosphere = IslandAtmosphere.Attach(gameObject, Camera);
             DayNight = DayNightLight.Attach(gameObject, _atmosphere);
             if (_authoritative) DayNight.enabled = false; // No simulated day/night state; use neutral preview lighting.
@@ -165,6 +213,7 @@ namespace Dravio.UI.World
             // OrganicIslandMesh owns the generated grid mesh/material.
             if (Camera != null)
             {
+                Camera.OverviewChanged -= SetOverview;
                 if (_ownsCamera) Destroy(Camera.gameObject);
                 else
                 {
@@ -207,6 +256,7 @@ namespace Dravio.UI.World
                     string key = known ? vm.TypeId : "other";
                     wb = WorldBuilding.Create(_buildingRoot, vm, WorldKit.Pal("wall." + key, look.Item1),
                         Tokens.Pal("building." + key, look.Item2));
+                    if (OverviewActive) wb.SetOverview(true);
                     _buildings[vm.BuildingId] = wb;
                     wb.Finished += b => { if (Leader != null) Leader.Cheer(b.Center); };
                 }
@@ -227,7 +277,7 @@ namespace Dravio.UI.World
             RefreshGroundDetails();
 
             // No leader world position exists in the slice; never spawn a demo leader.
-            if (_authoritative) return;
+            if (_authoritative) { RefreshIcons(); return; }
             // Thủ lĩnh đi dạo quanh đảo khi đã có Nhà chính (AN06 §2.1).
             WorldBuilding hq = null;
             foreach (var b in _buildings.Values) if (b.TypeId == BuildingCatalog.Hq) { hq = b; break; }
@@ -241,10 +291,12 @@ namespace Dravio.UI.World
                 if (Leader == null)
                 {
                     Leader = WorldLeader.Create(transform, this, LeaderModel);
+                    if (OverviewActive) Leader.SetOverview(true);
                     Leader.gameObject.SetActive(SceneVisible);
                 }
                 Leader.Home = hq.Front(0.6f) + new Vector3(0.8f, 0, 0);
             }
+            RefreshIcons();
         }
 
         void RefreshGroundDetails()
@@ -259,7 +311,7 @@ namespace Dravio.UI.World
 
         void UpdateDetailsVisibility()
         {
-            if (_details != null) _details.gameObject.SetActive(SceneVisible && !_gridEmphasis && _ghost == null);
+            if (_details != null) _details.gameObject.SetActive(SceneVisible && !OverviewActive && !_gridEmphasis && _ghost == null);
         }
 
         /// <summary>Thủ lĩnh trên đảo, null khi chưa có Nhà chính.</summary>
@@ -325,6 +377,7 @@ namespace Dravio.UI.World
                 {
                     if (wd != null) { wd.gameObject.SetActive(false); Destroy(wd.gameObject); }
                     wd = WorldDragon.Create(_dragonRoot, vm);
+                    if (OverviewActive) wd.SetOverview(true);
                     _dragons[vm.DragonId] = wd;
                 }
                 wd.Bind(vm, vm.DragonId == selectedId);
@@ -337,6 +390,7 @@ namespace Dravio.UI.World
                 Destroy(_dragons[id].gameObject);
                 _dragons.Remove(id);
             }
+            RefreshIcons();
         }
 
         /// <summary>
@@ -347,7 +401,7 @@ namespace Dravio.UI.World
         {
             if (!SceneVisible || !_dragons.TryGetValue(dragonId, out var wd) || wd == null) return false;
             wd.Fed(Fed_HappySeconds);
-            return Hearts.Burst(_dragonRoot, _dragonRoot.InverseTransformPoint(wd.Top)) != null;
+            return !OverviewActive && Hearts.Burst(_dragonRoot, _dragonRoot.InverseTransformPoint(wd.Top)) != null;
         }
 
         public const float Fed_HappySeconds = 2.2f;
@@ -380,7 +434,7 @@ namespace Dravio.UI.World
         public IslandDragonMood ReadDragonMood(SceneDragonVM model, out Vector3 top)
         {
             top = default;
-            if (!_authoritative || !SceneVisible || model?.DragonId == null) return IslandDragonMood.None;
+            if (!_authoritative || !SceneVisible || OverviewActive || model?.DragonId == null) return IslandDragonMood.None;
             if (!_dragons.TryGetValue(model.DragonId, out var actor)) return IslandDragonMood.None;
             if (actor == null || !actor.isActiveAndEnabled || actor.Working) return IslandDragonMood.None;
 #if UNITY_EDITOR || UNITY_STANDALONE
@@ -663,6 +717,15 @@ namespace Dravio.UI.World
         float _walkTime;
         bool _walking;
         public bool BuilderWalking => _walking;
+        internal Vector3 WorkerPosition => _builder.position + Vector3.up * .45f;
+        bool _overview;
+
+        internal void SetOverview(bool overview)
+        {
+            _overview = overview;
+            _builder.gameObject.SetActive(!overview);
+            _builderShadow.gameObject.SetActive(!overview);
+        }
         GameObject _select;
         Color _wall, _roof;
         int _level = -1;
@@ -837,7 +900,7 @@ namespace Dravio.UI.World
         {
             if (!gameObject.activeInHierarchy) return;
             _pop = 0.6f;
-            if (!DisplaySettings.ReducedMotion) Confetti.Burst(transform.parent, Center + Vector3.up * (_top * 0.8f), 28);
+            if (!_overview && !DisplaySettings.ReducedMotion) Confetti.Burst(transform.parent, Center + Vector3.up * (_top * 0.8f), 28);
             Finished?.Invoke(this);
         }
 
@@ -858,6 +921,7 @@ namespace Dravio.UI.World
                 if (_walkTime < _route.Seconds) { Walk(_walkTime); return; }
                 ResetBuilderPose();
             }
+            if (_overview) return;
             if (_rig != null) { _rig.Hammer(Mathf.Repeat(Time.time + _phase, 1f)); return; }
             if (_builderModel != null && _builderModel.HasClips) return;
             // A small lean and rebound suggest a hammer stroke in the static mesh.
@@ -885,7 +949,7 @@ namespace Dravio.UI.World
             _builderShadow.localScale = _shadowSize * scale;
             _builder.localRotation = Quaternion.Slerp(facing, _workFacing,
                 Mathf.InverseLerp(.22f, 0, _route.Seconds - elapsed));
-            _rig?.Walk(elapsed);
+            if (!_overview) _rig?.Walk(elapsed);
         }
 
         void OnDisable()
@@ -996,12 +1060,28 @@ namespace Dravio.UI.World
         ModelView _view;
         Transform _model, _wingL, _wingR, _tail, _head, _jaw;
         MeshRenderer[] _renderers;
-        GameObject _select;
+        GameObject _select, _shadow;
         Material _selectionMaterial;
         Color _main;
         float _scale = 1f;
         float _phase;
         bool _working, _selected;
+        bool _overview;
+        internal bool Selected => _selected;
+        internal Color IconColor => _main;
+        internal DragonBadge Badge { get; private set; }
+
+        internal void SetOverview(bool overview)
+        {
+            _overview = overview;
+            // Never disable the WorldDragon itself: OnDisable ends an active trip.
+            _model.gameObject.SetActive(!overview);
+            _shadow.SetActive(!overview);
+            SyncSelectionRing();
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (_trail != null) _trail.gameObject.SetActive(!overview);
+#endif
+        }
 
         AgeSize _size;
         string _family, _element;
@@ -1028,7 +1108,7 @@ namespace Dravio.UI.World
             string fam = vm.FamilyId ?? "FAM_001";
 
             float s = wd._scale;
-            WorldKit.ContactShadow(go.transform, Vector2.zero, new Vector2(1.4f * s, 1.75f * s));
+            wd._shadow = WorldKit.ContactShadow(go.transform, Vector2.zero, new Vector2(1.4f * s, 1.75f * s));
 
             wd._model = new GameObject("Model").transform;
             wd._model.SetParent(go.transform, false);
@@ -1087,6 +1167,7 @@ namespace Dravio.UI.World
 
         public void Bind(SceneDragonVM vm, bool selected)
         {
+            Badge = vm.Badge;
             var home = new Vector3(vm.X, 0, vm.Z);
             bool moved = !_placed || (home - Home).sqrMagnitude > 0.01f || vm.Working != _working;
 #if UNITY_EDITOR || UNITY_STANDALONE
@@ -1200,13 +1281,13 @@ namespace Dravio.UI.World
         {
             // Flat creates a private material. Never allocate one for a hidden
             // or never-selected actor. Body materials and meshes remain shared.
-            if (_selected && _select == null && isActiveAndEnabled)
+            if (!_overview && _selected && _select == null && isActiveAndEnabled)
             {
                 _select = WorldKit.Flat("Select", transform, new Vector3(0, 0.03f, 0), 1.9f * _scale,
                     WorldKit.Pal("select", "#F2C94C", 0.85f), WorldKit.RingTexture());
                 _selectionMaterial = _select.GetComponent<Renderer>().sharedMaterial;
             }
-            if (_select != null) _select.SetActive(_selected);
+            if (_select != null) _select.SetActive(_selected && !_overview);
         }
 
         void OnEnable() => SyncSelectionRing();
@@ -1321,6 +1402,7 @@ namespace Dravio.UI.World
             bool sleep = !workPose && Dravio.UI.Kit.NightBorder.Level > 0.6f;
             float lying = sleep || tired ? 1f : 0f;
             _sleep = reduced ? lying : Mathf.MoveTowards(_sleep, lying, dt * (Eating ? 5f : 0.8f));
+            if (_overview) return;
             if (_view != null && _useClips)
             {
                 string desired = workPose ? "work" : sleep ? "sleep" : Eating ? "eat" : tired ? "tired" :

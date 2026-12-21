@@ -169,6 +169,9 @@ namespace Dravio.UI.Screens
             foreach (var kv in _dragonBadges)
             {
                 if (!kv.Value.root.gameObject.activeSelf) continue;
+                // The overview batch already draws a small status mark. The
+                // full label would cover several neighbouring units at this zoom.
+                if (overview) { kv.Value.group.alpha = 0f; continue; }
                 var top = _world.DragonTop(kv.Key);
                 if (!top.HasValue) continue;
                 var sp = cam.WorldToScreenPoint(top.Value);

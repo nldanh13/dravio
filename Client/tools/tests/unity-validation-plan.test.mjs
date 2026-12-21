@@ -70,7 +70,7 @@ test('required case lists match the selected startup, gameplay and LQA methods i
   const f = fixture(t), plan = makePlan(f.repo, f.output);
   const selected = {startup: [], gameplay: [], lqa: []};
   for (const name of ['AuthoritativeStartupSmokeTests', 'AuthoritativeCanvasTests', 'IslandBuilderMotionTests', 'IslandDragonMotionTests',
-    'UiDisplayCameraTests', 'UiShellTests', 'ResponsiveTextLayoutTests', 'DemoBreedingTests']) {
+    'UiDisplayCameraTests', 'UiShellTests', 'ResponsiveTextLayoutTests', 'DemoBreedingTests', 'IslandZoomTests']) {
     const parts = name === 'AuthoritativeCanvasTests'
       ? [name, 'AuthoritativeCanvasDragonMoodTests', 'AuthoritativeQuestCardTests', 'AuthoritativeDragonWorkTests',
         'AuthoritativeQuestGuideTests', 'AuthoritativePlacementTests', 'AuthoritativeHarvestReactionTests',

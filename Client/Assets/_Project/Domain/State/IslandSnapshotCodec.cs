@@ -10,33 +10,38 @@ using Dravio.Domain.Presenters;
 namespace Dravio.Domain.State
 {
     /// <summary>
-    /// Single-player save format v1. The field order below is the schema. A change
-    /// to that order needs a new version and a reader for existing islands.
+    /// Single-player save format. State v2 appends history to v1. Receipts remain v1.
+    /// Changing the field order needs a new version and a reader for existing islands.
     /// No type names, CLR metadata, event handlers or pending UI operations are stored.
     /// The checksum detects file damage. It is not an authentication credential.
     /// </summary>
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte Version = 1, State = 1, Receipt = 2, Projection = 4;
+        const byte StateVersion = 2, Original = 1, State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
+        const int MaxBattleBytes = 64 * 1024;
         static readonly Encoding Utf8 = new UTF8Encoding(false, true);
 
         readonly BinaryReader _in;
         readonly BinaryWriter _out;
         readonly bool _view;
+        readonly byte _version;
         int _remaining = 1000000; // total entries, including nested collections
         internal bool Reading => _in != null;
 
-        IslandSnapshotCodec(BinaryReader reader, BinaryWriter writer, bool view)
+        IslandSnapshotCodec(BinaryReader reader, BinaryWriter writer, bool view, byte version)
         {
             _in = reader;
             _out = writer;
             _view = view;
+            _version = version;
         }
 
         public static byte[] Encode(IslandState state) => Pack(state, State, false, (c, s) => c.Island(s));
-        public static byte[] EncodeView(IslandState state) => Pack(state, State, true, (c, s) => c.Island(s));
+        public static byte[] EncodeView(IslandState state) => EncodeView(state, true);
+        public static byte[] EncodeView(IslandState state, bool includeHistory) =>
+            Pack(state, State, true, (c, s) => c.Island(s, includeHistory));
         public static byte[] EncodeReceipt(FakeReceipt receipt) => Pack(receipt, Receipt, false, (c, r) => c.Command(r));
         public static byte[] EncodeViewReceipt(FakeReceipt receipt) => Pack(receipt, Receipt, true, (c, r) => c.Command(r));
         public static IslandState Decode(byte[] data) => Unpack<IslandState>(data, State, false, (c, s) => c.Island(s));
@@ -50,9 +55,10 @@ namespace Dravio.Domain.State
             using var buffer = new MemoryStream();
             using var writer = new BinaryWriter(buffer, Utf8, true);
             writer.Write(Magic);
-            writer.Write(Version);
+            byte version = kind == State ? StateVersion : Original;
+            writer.Write(version);
             writer.Write((byte)(view ? kind | Projection : kind));
-            fields(new IslandSnapshotCodec(null, writer, view), item);
+            fields(new IslandSnapshotCodec(null, writer, view, version), item);
             writer.Flush();
             Check(buffer.Length + Digest <= MaxBytes);
             using var sha = SHA256.Create();
@@ -69,12 +75,14 @@ namespace Dravio.Domain.State
             for (int i = 0; i < Digest; i++) Check(hash[i] == data[length + i]);
             using var buffer = new MemoryStream(data, 0, length, false);
             using var reader = new BinaryReader(buffer, Utf8);
-            Check(reader.ReadInt32() == Magic && reader.ReadByte() == Version);
+            Check(reader.ReadInt32() == Magic);
+            byte version = reader.ReadByte();
+            Check(version == Original || (kind == State && version == StateVersion));
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
                 var item = new T();
-                fields(new IslandSnapshotCodec(reader, null, view), item);
+                fields(new IslandSnapshotCodec(reader, null, view, version), item);
                 Check(buffer.Position == length);
                 return item;
             }
@@ -244,7 +252,7 @@ namespace Dravio.Domain.State
             }
         }
 
-        void Island(IslandState s)
+        void Island(IslandState s, bool includeHistory = true)
         {
             long revision = s.Revision;
             Field(ref revision);
@@ -276,6 +284,54 @@ namespace Dravio.Domain.State
             Set(p.FirstWins); Field(ref p.RepeatUsed); Field(ref p.RepeatDay);
             Field(ref p.LastStage); Strings(ref p.LastLineup); Field(ref p.Tactics);
             Check(p.LastLineup?.Length == PveCatalog.TeamMax);
+            if (_version == Original) return;
+            if (_view && !Flag(includeHistory))
+            {
+                if (Reading) p.HistoryOmitted = true;
+                return;
+            }
+            Check(!p.HistoryOmitted);
+            History(p.History);
+        }
+
+        void History(List<BattleRecord> history)
+        {
+            int count = Count(history.Count, BattleRecord.Limit);
+            var stream = Reading ? _in.BaseStream : _out.BaseStream;
+            for (int i = 0; i < count; i++)
+            {
+                long start = stream.Position;
+                var r = Reading ? new BattleRecord { Outcome = new BattleOutcome() } : history[i];
+                Check(r?.Outcome != null);
+                Field(ref r.Sequence); Field(ref r.PlayedAt); Field(ref r.Tactics);
+                Check(r.Sequence > 0 && r.PlayedAt > 0 && r.PlayedAt <= DateTimeOffset.MaxValue.ToUnixTimeSeconds() &&
+                    Array.IndexOf(PvePresenter.Tactics, r.Tactics) >= 0);
+                if (i != 0) Check(r.Sequence < history[i - 1].Sequence && r.PlayedAt <= history[i - 1].PlayedAt);
+
+                var b = r.Outcome;
+                long offset = stream.Position;
+                int remaining = _remaining;
+                Battle(b);
+                if (!Reading && stream.Position - start > MaxBattleBytes)
+                {
+                    // Retry this entry as a summary if the full record exceeds D23's budget.
+                    // The live outcome and its idempotent receipt keep their original events.
+                    stream.SetLength(offset);
+                    _remaining = remaining;
+                    Battle(b, summary: true);
+                }
+                Check(stream.Position - start <= MaxBattleBytes);
+                Check(!string.IsNullOrEmpty(b.StageId) && b.Seconds > 0 && b.Seconds <= PveCatalog.TimeoutSeconds &&
+                    b.Team.Count > 0 && b.Team.Count <= PveCatalog.TeamMax);
+                int slots = 0;
+                foreach (string id in b.Team)
+                {
+                    var portrait = b.Portraits?.Get(id);
+                    Check(portrait != null && (slots & (1 << portrait.Slot)) == 0);
+                    slots |= 1 << portrait.Slot;
+                }
+                if (Reading) history.Add(r);
+            }
         }
 
         void Account(AccountState a)
@@ -438,7 +494,9 @@ namespace Dravio.Domain.State
             Field(ref r.BuildersOwnedSet); Field(ref r.LevelUpTo);
         }
 
-        void Battle(BattleOutcome b)
+        void Battle(BattleOutcome b) => Battle(b, false);
+
+        void Battle(BattleOutcome b, bool summary)
         {
             Field(ref b.StageId); Field(ref b.Win); Field(ref b.FirstWin); Field(ref b.Seconds);
             Vector(ref b.Rewards, Reward); Field(ref b.Xp); Strings(b.Team);
@@ -449,7 +507,9 @@ namespace Dravio.Domain.State
                 int hp = Int(Reading ? 0 : b.EnemyMaxima[i]);
                 if (Reading) b.EnemyMaxima.Add(hp);
             }
-            Map(b.Progress, Progress); Items(b.Log, Event);
+            Map(b.Progress, Progress);
+            if (summary) Count(0);
+            else Items(b.Log, Event);
             Field(ref b.EnemyId); Field(ref b.EnemyHpMax); Map(b.HpMax, Field); Field(ref b.Timeout);
         }
 
@@ -478,7 +538,8 @@ namespace Dravio.Domain.State
             var s = source;
             // These two badges are local presentation state. Keep them across
             // refreshes of this UID, without carrying them into another profile.
-            if (d.Account?.Uid == s.Account.Uid)
+            bool sameProfile = d.Account?.Uid == s.Account.Uid;
+            if (sameProfile)
             {
                 foreach (var letter in d.Mail)
                 {
@@ -514,6 +575,11 @@ namespace Dravio.Domain.State
             d.Pve.LastStage = s.Pve.LastStage;
             d.Pve.LastLineup = s.Pve.LastLineup;
             d.Pve.Tactics = s.Pve.Tactics;
+            if (!s.Pve.HistoryOmitted || !sameProfile)
+            {
+                Replace(d.Pve.History, s.Pve.History);
+                d.Pve.HistoryOmitted = s.Pve.HistoryOmitted;
+            }
         }
 
         static void Replace<T>(ICollection<T> destination, ICollection<T> source)

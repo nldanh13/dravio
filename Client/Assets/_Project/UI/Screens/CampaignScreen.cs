@@ -69,13 +69,15 @@ namespace Dravio.UI.Screens
             _save = Line(island, "save", Tokens.TypeBody, Tokens.SuccessText, true);
             _previous = Line(island, "last_visit", Tokens.TypeCaption, Tokens.TextSecondary);
             _away = Line(island, "while_away", Tokens.TypeBody, Tokens.Info, true);
-            Line(island, "storage", Tokens.TypeCaption, Tokens.TextSecondary).text = Loc.Get("ui.campaign.local");
+            Line(island, "storage", Tokens.TypeCaption, Tokens.TextSecondary).text =
+                Loc.Get(Ctx.CampaignRealtime ? "ui.campaign.realtime" : "ui.campaign.local");
 
             var journey = Card(left, "Journey");
             _wins = Line(journey, "wins", Tokens.TypeBody, Tokens.TextPrimary, true);
             _progress = Ui.Bar(journey, "PveProgress", Tokens.BrandPrimary);
             Ui.Size(_progress, height: 10);
             _resume = Button(journey, "resume", "", Resume, ButtonKind.Primary);
+            Go(journey, "battle_history", Loc.Get("ui.pve.history"));
             _jobs = Card(left, "Jobs");
             Line(_jobs, "jobs", Tokens.TypeBody, Tokens.Info, true).text = Loc.Get("ui.campaign.working");
 
