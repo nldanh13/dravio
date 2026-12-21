@@ -109,6 +109,7 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
       required_cases: [
         ...[
           'Confirmed_feed_floats_hearts_over_the_dragon',
+          'Pve_map_defers_rebuild_while_replay_hides_it_and_shows_latest_result_on_return',
           'Rejected_feed_does_not_create_hearts',
           'Reduced_motion_suppresses_and_cancels_feed_hearts',
           'Dialog_pops_in_without_blocking_input',
