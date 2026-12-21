@@ -1,3 +1,4 @@
+import { applySchema } from './schema.mjs';
 // Closed-realm prototype: one beacon, five-minute UTC rounds, one team per
 // account. No item, currency, territory ownership or P1 progression changes.
 const seconds = 300;
@@ -23,13 +24,13 @@ export function scheduleAt(round, mode) {
 
 export async function initializeContest(db, realm, mode) {
   validateSchedule(mode);
-  await db.query(`CREATE TABLE IF NOT EXISTS dravio_beacon_teams (
+  await applySchema(db, `CREATE TABLE IF NOT EXISTS dravio_beacon_teams (
     realm_id text NOT NULL, round bigint NOT NULL, account_id uuid NOT NULL,
     guild_id uuid NOT NULL, guild_name text NOT NULL,
     PRIMARY KEY (realm_id,round,account_id),
     FOREIGN KEY (realm_id,account_id) REFERENCES dravio_profiles
   )`);
-  await db.query(`CREATE TABLE IF NOT EXISTS dravio_beacon_timetable (
+  await applySchema(db, `CREATE TABLE IF NOT EXISTS dravio_beacon_timetable (
     realm_id text PRIMARY KEY REFERENCES dravio_realms, mode text NOT NULL
       CHECK (mode IN ('continuous','rotating-v1'))
   )`);

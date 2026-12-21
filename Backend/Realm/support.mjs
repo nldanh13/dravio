@@ -3,6 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { reject } from './battle.mjs';
 import { compatible } from './version.mjs';
+import { applySchema, schemaTransaction } from './schema.mjs';
 export const categories = new Set(['account','progress','connection','other']);
 const requestId = /^[a-f0-9]{32}$/;
 const expiry = "interval '30 days'";
@@ -21,9 +22,8 @@ async function transaction(pool, fn) {
 }
 
 export async function createSupport({pool,realmId,fence}) {
-  await transaction(pool, async db=>{
-    await db.query('SELECT pg_advisory_xact_lock(93421,3)');
-    await db.query(`CREATE TABLE IF NOT EXISTS dravio_support_tickets (
+  await schemaTransaction(pool, async db=>{
+    await applySchema(db, `CREATE TABLE IF NOT EXISTS dravio_support_tickets (
       realm_id text NOT NULL, account_id uuid NOT NULL,
       ticket_id uuid NOT NULL UNIQUE, request_id text NOT NULL CHECK (request_id ~ '^[a-f0-9]{32}$'),
       category text NOT NULL CHECK (category IN ('account','progress','connection','other')),
@@ -35,7 +35,7 @@ export async function createSupport({pool,realmId,fence}) {
     CREATE INDEX IF NOT EXISTS dravio_support_account_time
       ON dravio_support_tickets(realm_id,account_id,created_at DESC);
     CREATE INDEX IF NOT EXISTS dravio_support_expiry ON dravio_support_tickets(realm_id,created_at)`);
-  });
+  }, { advisory: [93421, 3] });
   async function prune() {
     await pool.query(`WITH owner AS (
       SELECT realm_id FROM dravio_realms WHERE realm_id=$1 AND fence=$2 FOR SHARE

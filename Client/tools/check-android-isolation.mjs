@@ -42,4 +42,10 @@ assert.ok(build.includes('ScriptingImplementation.IL2CPP') && build.includes('An
 assert.ok(read('App/AndroidBuildTransport.cs').includes('IntegrationSafeArea.Current()'));
 const pending=read('Core/Network/EncryptedPendingStore.cs');
 assert.ok(!/PlayerPrefs|JsonUtility|JsonSerializer|File\.Write/.test(pending));
+// IL2CPP stripping guard: state/codec/DTO assemblies are preserved whole.
+const linker=read('link.xml');
+for(const asm of ['Dravio.Core','Dravio.Domain']){
+ assert.ok(new RegExp(`<assembly fullname="${asm.replace('.','\\.')}" preserve="all"/>`).test(linker),'link.xml must preserve '+asm);
+ assert.ok(read(asm.slice(7)+'/'+asm+'.asmdef').includes(`"name": "${asm}"`),'link.xml names a missing assembly '+asm);
+}
 console.log(JSON.stringify({status:'PASS',asset_files:paths.length,android_fixture_isolation:'static-only'}));

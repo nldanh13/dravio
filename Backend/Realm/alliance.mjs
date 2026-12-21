@@ -5,6 +5,7 @@ import { initializeGovernance, govLock, govOps, replayGov, govAction, recordPres
 import { initializeContest, contribute, contestView, pruneContest, validateSchedule } from './contest.mjs';
 import { realmKey } from './redis-keys.mjs';
 import { detachLegacy, adoptLegacy, ensurePartitions, maintainPartitions } from './partitions.mjs';
+import { applySchema, schemaTransaction } from './schema.mjs';
 
 const presets = new Set(['Xin chào!', 'Cùng tập kết nhé!', 'Tôi sẵn sàng!', 'Cảm ơn!']);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -70,14 +71,13 @@ async function transaction(pool, fn) {
 }
 
 async function initialize(pool, contest, realmId, schedule, governance) {
-  await transaction(pool, async db => {
-    await db.query('SELECT pg_advisory_xact_lock(93421, 2)');
+  await schemaTransaction(pool, async db => {
     if (contest) await initializeContest(db, realmId, schedule);
     // Chat and guild log are partitioned by day (partitions.mjs); a plain
     // table from an older build is converted once, under this same lock.
     const legacyLog = await detachLegacy(db, 'dravio_guild_log');
     const legacyMessages = await detachLegacy(db, 'dravio_messages');
-    await db.query(`
+    await applySchema(db, `
       CREATE TABLE IF NOT EXISTS dravio_guilds (
         realm_id text NOT NULL REFERENCES dravio_realms,
         guild_id uuid NOT NULL,
@@ -167,7 +167,7 @@ async function initialize(pool, contest, realmId, schedule, governance) {
     for (const table of ['dravio_guild_log', 'dravio_messages']) await ensurePartitions(db, table);
     await adoptLegacy(db, 'dravio_guild_log', legacyLog);
     await adoptLegacy(db, 'dravio_messages', legacyMessages);
-  });
+  }, { advisory: [93421, 2] });
 }
 
 async function ensureOwner(db, realmId, fence) {

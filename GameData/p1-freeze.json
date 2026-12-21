@@ -219,7 +219,7 @@
     },
     {
       "path": "Docs/GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md",
-      "git_blob_sha": "8cdfb3fa30629404c997eff552b8d35f62fb6164"
+      "git_blob_sha": "b8ef8aaaf444acf89f4a642794cc233627289dda"
     },
     {
       "path": "Docs/GDD-2.0/03-Tech/D21-Interface-Detail.md",
@@ -227,7 +227,7 @@
     },
     {
       "path": "Docs/GDD-2.0/03-Tech/D21-Interface.md",
-      "git_blob_sha": "1d080bb4f88d5f3bc7b6e789a6224bfd890b3398"
+      "git_blob_sha": "f3268d1a96e35131714dc9a7e23f296060343a31"
     },
     {
       "path": "Docs/GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md",
