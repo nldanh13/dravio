@@ -24,6 +24,7 @@
 
 - Thợ rảnh/khóa thành một hàng biểu tượng búa 48 dp (rảnh: chấm xanh; khóa: mờ), chỉ việc đang chạy mới là thẻ chữ. Thẻ hành trình hẹp còn 272 dp, nút "Ẩn" chỉ là chữ. Nút lưu (bản dev) chỉ ghi "Đã lưu · giờ" và rộng theo chữ.
 - Nhãn cột biểu tượng phải chỉ hiện khi chạm giữ hoặc rê chuột, không chiếm chỗ thường trực.
+- Thẻ hành trình mặc định là chip một dòng "Hành trình n/10" (chạm để mở). Bốn nút tròn chính 56 dp thay 64.
 
 ### 21/12/2026 · Gọn giao diện màn hình đảo
 

@@ -80,7 +80,7 @@ Phần chung của mọi màn toàn phần (không nhắc lại ở từng màn)
 | `tut.hand` | C-24 | Bàn tay chỉ | 96 | cạnh đích | động · tĩnh (giảm chuyển động) | — |
 | `tut.bubble` | C-24 | Câu ≤ 60 ký tự (không có ở bước tìm trứng) | 16 sp | gần đích | — | — |
 | `tut.skip_intro` | C-01b | "Bỏ qua" (chỉ cảnh cập đảo, sau 3 giây) | 48 | TP | ẩn · hiện | Bỏ cảnh |
-| `journey.card` | C-08 | "Hành trình đầu tiên": bước hiện tại, thưởng | 272 × 96 | DT trên thanh thợ | mở · thu gọn thành chip | — |
+| `journey.card` | C-08 | "Hành trình đầu tiên": bước hiện tại, thưởng | 272 × 96 | DT trên thanh thợ | mặc định thu gọn thành chip "Hành trình n/10"; chạm chip mở thẻ | — |
 | `journey.go` | C-01b | "Đi tới" | 48 | trên thẻ | — | Điểm vào sâu của bước |
 | `journey.collapse` | C-02 (chữ, không nền) | Chữ "Ẩn" (không dùng ký hiệu ˅: font vẽ thành chữ "V") | 48 | góc thẻ | — | Thu gọn/mở |
 
@@ -114,10 +114,10 @@ Phần chung của mọi màn toàn phần (không nhắc lại ở từng màn)
 | `island.side.codex` | C-02 | 📖 Codex (nhãn chữ hiện bên trái khi chạm giữ/rê chuột) | 48 | GP | ẩn tới nhà chính 3 · huy hiệu mốc | `codex` [Mới] |
 | `island.side.settings` | C-02 | ⚙ Cài đặt (nhãn chữ hiện bên trái khi chạm giữ/rê chuột) | 48 | GP | chấm khi có bản cập nhật khuyến nghị | `settings` [Mới] |
 | `island.builder.slot[1..3]` | C-12 | Việc + đếm ngược; ô rảnh/khóa thu thành biểu tượng búa 48 × 48 cùng một hàng (rảnh: sáng + chấm xanh, khóa: mờ; chạm ô khóa hiện điều kiện mở) | thẻ chạy ≥ 64 cao · ô búa 48 | DT | chạy · rảnh · bị chặn · xong · khóa (thợ chưa có) | Chạy: `island?focus=building`; Rảnh: `build_catalog` |
-| `island.main.todo` | C-01c | ☑ Việc cần làm | 64 | DP sát góc | huy hiệu số | `todo` |
-| `island.main.dragons` | C-01c | 🐉 Rồng | 64 | DP | — | `dragon_list` |
-| `island.main.pve` | C-01c | ⚔ PvE | 64 | DP | ẩn tới nhà chính 3 | `UI_island_pve` |
-| `island.main.build` | C-01c | 🏗 Xây | 64 | DP trên Rồng | chấm khi có công trình mới mở | `build_catalog` |
+| `island.main.todo` | C-01c | ☑ Việc cần làm | 56 | DP sát góc | huy hiệu số | `todo` |
+| `island.main.dragons` | C-01c | 🐉 Rồng | 56 | DP | — | `dragon_list` |
+| `island.main.pve` | C-01c | ⚔ PvE | 56 | DP | ẩn tới nhà chính 3 | `UI_island_pve` |
+| `island.main.build` | C-01c | 🏗 Xây | 56 | DP trên Rồng | chấm khi có công trình mới mở | `build_catalog` |
 | `island.scene.bubble` | C-20 | Biểu tượng tài nguyên | 40 (vùng ≥ 48) | trên công trình | hiện khi đệm ≥ 50% | `UI_building_collect` |
 | `island.scene.dragon_icon` | C-21 | Đói / kiệt sức / sức khỏe thấp / xong việc | 32 | trên đầu rồng | 1 biểu tượng ưu tiên | `dragon_panel` |
 | `island.scene.building` | vùng chạm | Công trình; nhãn: vạch màu loại · tên · "Cấp n" chữ nhạt (không dùng số trong vòng màu, dễ nhầm huy hiệu). Hết chỗ thì thử lệch phải/trái/dưới, cuối cùng chỉ giữ tên | ≥ 48 ở zoom xa | cảnh | chọn (viền vàng) | `UI_island_building` → `building` |

@@ -124,7 +124,7 @@ Mỗi thành phần có: kích thước, biến thể, trạng thái, luật. Tr
 48 dp cao; viền 2 dp hoặc chỉ chữ. Nút nguy hiểm: viền và chữ `color.state.danger`, không bao giờ là nút chính mặc định trong hộp xác nhận.
 
 ### C-01c Nút tròn HUD
-4 nút chính HUD 64 dp tròn, biểu tượng 32 dp + nhãn 12 sp bên dưới (nhãn nằm ngoài vùng chạm tối thiểu nhưng trong vùng chạm mở rộng).
+4 nút chính HUD 56 dp tròn, biểu tượng 32 dp + nhãn 12 sp bên dưới (nhãn nằm ngoài vùng chạm tối thiểu nhưng trong vùng chạm mở rộng).
 
 ### C-02 Nút biểu tượng
 48 dp, biểu tượng 24–32 dp. Luôn có nhãn trợ năng; nhãn chữ hiện khi chạm giữ.

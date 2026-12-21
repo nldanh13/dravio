@@ -423,27 +423,33 @@ namespace Dravio.UI.Screens
             b.Clicked += () => NavigateButton(uxId, b);
         }
 
+        /// <summary>
+        /// Nút tròn chính 56 dp (vẫn ≥ 48 chạm) + nhãn 12 sp: nhỏ hơn 64 dp cũ để góc phải dưới không
+        /// chiếm gần nửa chiều cao màn ngang.
+        /// </summary>
+        const float MainSize = 56, MainTile = 72;
+
         void BuildMain(RectTransform root)
         {
             // DP: hàng [PvE · Rồng · Việc cần làm] sát góc; nút Xây nằm trên nút Rồng (UX08 B1).
             var row = Own(Ui.Node("Main", root));
             _mainRow = row;
-            Ui.Place(row, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin), new Vector2(3 * 64 + 2 * 16, 80));
+            Ui.Place(row, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin), new Vector2(3 * MainSize + 2 * 16, MainTile));
             Ui.Row(row, 16, TextAnchor.LowerRight).childForceExpandHeight = false;
-            AddHudButton(row, ButtonKind.Round, "island.main.pve", null, new Vector2(64, 80));
-            AddHudButton(row, ButtonKind.Round, "island.main.dragons", null, new Vector2(64, 80));
-            AddHudButton(row, ButtonKind.Round, "island.main.todo", null, new Vector2(64, 80));
+            AddHudButton(row, ButtonKind.Round, "island.main.pve", null, new Vector2(MainSize, MainTile));
+            AddHudButton(row, ButtonKind.Round, "island.main.dragons", null, new Vector2(MainSize, MainTile));
+            AddHudButton(row, ButtonKind.Round, "island.main.todo", null, new Vector2(MainSize, MainTile));
 
             var above = Own(Ui.Node("MainAbove", root));
             _mainAbove = above;
-            Ui.Place(above, Ui.BottomRight, new Vector2(-Tokens.HudMargin - 64 - 16, Tokens.HudMargin + 80 + Tokens.Space2), new Vector2(64, 80));
-            AddHudButton(above, ButtonKind.Round, "island.main.build", null, new Vector2(64, 80));
+            Ui.Place(above, Ui.BottomRight, new Vector2(-Tokens.HudMargin - MainSize - 16, Tokens.HudMargin + MainTile + Tokens.Space2), new Vector2(MainSize, MainTile));
+            AddHudButton(above, ButtonKind.Round, "island.main.build", null, new Vector2(MainSize, MainTile));
 
             // Quần đảo (bản xem trước, chỉ bản dev): góc phải trên Việc cần làm, như nút "ra thế giới" quen thuộc.
             var corner = Own(Ui.Node("MainCorner", root));
             _mainCorner = corner;
-            Ui.Place(corner, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin + 80 + Tokens.Space2), new Vector2(64, 80));
-            AddHudButton(corner, ButtonKind.Round, "island.main.world", null, new Vector2(64, 80));
+            Ui.Place(corner, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin + MainTile + Tokens.Space2), new Vector2(MainSize, MainTile));
+            AddHudButton(corner, ButtonKind.Round, "island.main.world", null, new Vector2(MainSize, MainTile));
         }
 
         IslandHudVM _vm;
@@ -497,13 +503,13 @@ namespace Dravio.UI.Screens
             }
             float resourcesHeight = LayoutResources(rootWidth, sideWidth + 8);
 
-            float mainWidth = Mathf.Max(3 * 64 + 2 * Tokens.Space4, rootWidth - _reservedLeftWidth - 3 * Tokens.HudMargin);
-            float tileWidth = 64;
+            float mainWidth = Mathf.Max(3 * MainSize + 2 * Tokens.Space4, rootWidth - _reservedLeftWidth - 3 * Tokens.HudMargin);
+            float tileWidth = MainSize;
             foreach (var vm in _vm.Main)
                 if (vm != null && !string.IsNullOrEmpty(vm.UxId) && _buttons.TryGetValue(vm.UxId, out var entry) && entry.btn.Caption != null && entry.btn.gameObject.activeSelf)
                     tileWidth = Mathf.Max(tileWidth, entry.btn.Caption.preferredWidth + 4);
             tileWidth = Mathf.Min(tileWidth, Mathf.Min(144, (mainWidth - 2 * Tokens.Space4) / 3));
-            float tileHeight = 80;
+            float tileHeight = MainTile;
             foreach (var vm in _vm.Main)
             {
                 if (vm == null || string.IsNullOrEmpty(vm.UxId) || !_buttons.TryGetValue(vm.UxId, out var entry) || entry.btn.Kind != ButtonKind.Round || !entry.btn.gameObject.activeSelf) continue;

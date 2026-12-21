@@ -66,7 +66,8 @@ namespace Dravio.UI.Screens
 #if UNITY_EDITOR || UNITY_STANDALONE
         UiButton _core;
 #endif
-        bool _journeyCollapsed;
+        // Mặc định chỉ hiện chip "Hành trình n/10" một dòng; chạm chip mới mở thẻ đầy đủ.
+        bool _journeyCollapsed = true;
         int _journeyNumber = -1;
         JourneyCardVM _journeyVm;
 
@@ -299,7 +300,7 @@ namespace Dravio.UI.Screens
             float dockWidth = 208;
             foreach (var builder in _builders)
                 if (builder.gameObject.activeSelf && !builder.Compact) dockWidth = Mathf.Max(dockWidth, builder.NaturalWidth);
-            if (_journey.gameObject.activeSelf || _journeyChip.gameObject.activeSelf || _reminder.gameObject.activeSelf)
+            if (_journey.gameObject.activeSelf || _reminder.gameObject.activeSelf)
                 dockWidth = Mathf.Max(dockWidth, JourneyW);
             dockWidth = Mathf.Min(dockWidth, Mathf.Max(208, rootWidth * .42f));
             // Preserve a real gutter to the three minimum-size main controls.
@@ -315,8 +316,9 @@ namespace Dravio.UI.Screens
             if (_journey.gameObject.activeSelf) contentHeight += LayoutJourney(dockWidth) + (contentHeight > 0 ? Tokens.Space2 : 0);
             if (_journeyChip.gameObject.activeSelf)
             {
-                float chipHeight = Mathf.Max(Tokens.TouchMin, Ui.TextHeight(_journeyChipText, dockWidth - 24) + 12);
-                Ui.Size(_journeyChip, dockWidth, chipHeight);
+                float chipWidth = Mathf.Min(dockWidth, _journeyChipText.preferredWidth + 32);
+                float chipHeight = Mathf.Max(Tokens.TouchMin, Ui.TextHeight(_journeyChipText, chipWidth - 24) + 12);
+                Ui.Size(_journeyChip, chipWidth, chipHeight);
                 contentHeight += chipHeight + (contentHeight > 0 ? Tokens.Space2 : 0);
             }
             if (_reminder.gameObject.activeSelf) contentHeight += LayoutReminder(dockWidth) + (contentHeight > 0 ? Tokens.Space2 : 0);
