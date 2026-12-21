@@ -20,6 +20,13 @@
 
 ## Những lần cập nhật gần nhất
 
+### 21/12/2026 · Tái hiện trận lỗi, điểm nối dự phòng, khóa toolchain
+
+- Mỗi trận PvE và trận giao hữu trên vương quốc lưu input bất biến 72 giờ. `node Backend/Realm/replay-battle.mjs <id>` chạy lại đúng trận và báo MATCH/MISMATCH; xem [OPERATIONS](Backend/Realm/OPERATIONS.md#tái-hiện-trận-đấu-và-điểm-nối-dự-phòng-21122026).
+- `DRAVIO_REALTIME_URL` nhận nhiều origin cách nhau bằng dấu phẩy; origin chính treo thì sau 5 giây client chuyển sang origin dự phòng.
+- CI chặn `renderer.material`, giữ `Resources/` trong ngân sách và kiểm khóa Unity/.NET/Node/Action/lockfile theo `toolchain.json`. `global.json` khóa .NET SDK 8.0.
+- Đối chiếu đợt 6 và backlog P3/IAP: [RISK-BATCH-6-BACKLOG](Docs/GDD-2.0/05-Production/RISK-BATCH-6-BACKLOG.md).
+
 ### 21/12/2026 · Chế độ thử chữ dài trong Unity Editor
 
 - Theo UX07, thêm **Dravio → Kiểm thử → Thử chữ dài (+40%)** trước khi chọn **Chơi Dravio**. Tăng chiều dài chuỗi hiển thị, giữ nguyên gói VI/EN, mã khóa, giá trị tham số và dữ liệu lưu. Không đưa chế độ này vào bản build.
@@ -31,7 +38,6 @@
 - Nền mờ hướng dẫn tự nhả sau 8 giây khi không tìm thấy đích và ghi `input-watchdog` vào log. Màn hình chỉ giữ sáng khi xem lại trận hoặc đếm ngược tập kết.
 - Realm: lệnh xã hội nặng (vào/rời bang, quản trị, báo cáo, phiếu hỗ trợ) giới hạn 6 lệnh mỗi phút mỗi tài khoản. `dr.mjs status` kiểm khe sao chép WAL; compose đặt `max_slot_wal_keep_size`.
 - Đối chiếu và backlog: [RISK-BATCH-5-BACKLOG](Docs/GDD-2.0/05-Production/RISK-BATCH-5-BACKLOG.md). Cần mở Unity để kiểm biên dịch và PlayMode.
-
 ### 21/12/2026 · Màu Linear, chuẩn nhập asset, nút báo lỗi QA và co giãn độ phân giải
 
 - Dự án chuyển sang **Linear Color Space**. Shader Dravio tự đổi màu đỉnh sRGB sang linear; xem [ART_BIBLE §6.1](Docs/GDD-2.0/02-World-Art-Audio/ART_BIBLE.md). Cần mở Unity, nhìn lại đảo, nở trứng, lai, trận PvE và UI bán trong suốt trên máy Android thật.

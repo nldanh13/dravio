@@ -20,6 +20,7 @@ import { createEconomy, ensureEconomy, loadRules, BUCKET_SECONDS } from './econo
 import { createAlerts } from './alerts.mjs';
 import { migrateLegacyKeys } from './redis-keys.mjs';
 import { everyExclusive, keepalive, PING_SECONDS } from './keepalive.mjs';
+import { createBattleInputs, RETENTION_HOURS } from './battle-inputs.mjs';
 
 // Disable packet traces before loading Colyseus. Don't copy third-party
 // exceptions into process logs, since they can contain connection credentials.
@@ -161,7 +162,15 @@ async function main() {
     ...(events.stats ? { analytics: events.stats } : {}),
     ...(economy ? { economyPending: economy.pendingBuckets } : {}),
   });
-  const social = await startSocial({ pool, redis, realmId, authenticate, meter, fence: lease.fence, minimum, edge, switches, events });
+  // Battle inputs for exact replays (tools/replay-battle.mjs). 0 hours turns capture off.
+  const battleHours = integer('DRAVIO_BATTLE_INPUT_HOURS', RETENTION_HOURS, 0, 168);
+  const battleInputs = battleHours ? await createBattleInputs({ pool, realmId, hours: battleHours,
+    onError: () => process.stderr.write('Realm battle input capture skipped.\n') }) : null;
+  const battleInputTimer = battleInputs ? everyExclusive(async () => {
+    try { await battleInputs.prune(); }
+    catch { process.stderr.write('Realm battle input retention deferred.\n'); }
+  }, 3600 * 1000) : null;
+  const social = await startSocial({ pool, redis, realmId, authenticate, meter, fence: lease.fence, minimum, edge, switches, events, battleInputs });
   const http = createServer({ headersTimeout: 5000, requestTimeout: 10000 });
   http.maxConnections = workers * 2 + 32;
   const transport = new WebSocketTransport({ server: http, maxPayload: REQUEST_LIMIT + 2,
@@ -176,7 +185,7 @@ async function main() {
   matchMaker.controller.exposedMethods = ['create'];
   game.define('island', islandRoom({
     Room, ServerError, pool, realmId, fence: lease.fence, executable, workers, authenticate, owners, minimum, behaviorAudit, accepting:() => ready && !stopping, onDrainError:stage => { drainFailed=true; process.stderr.write("Realm drain failed at "+stage+".\n"); },
-    switches, tracer: tracer,
+    switches, tracer: tracer, battleInputs,
     onOpen: async accountId => {
       if (economy) await economy.open(accountId);
       events.emit('session.open', { player: events.player(accountId) });
@@ -221,6 +230,7 @@ async function main() {
       await game.gracefullyShutdown(false);
       stage="telemetry";
       await economyTimer?.stop();
+      await battleInputTimer?.stop();
       if (economy) await economy.flush();
       await tracer.close();
       await switches.close();
