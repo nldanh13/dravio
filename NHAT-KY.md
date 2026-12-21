@@ -24,6 +24,8 @@
 
 - Đêm thật chỉ áp 40% lên ánh sáng đảo (nửa đêm vẫn tươi, ngả xanh nhẹ); nắng ngày mạnh hơn, vàng ấm; cỏ sáng hơn bản trước mà không về xanh chanh.
 - Huy hiệu Túi neo đúng góc ba lô; "≡" thành ba vạch kem có bóng; "Đã lưu" chữ trắng 70% có bóng; thẻ mục tiêu có vạch ngăn mờ trước "Hành trình", bớt khoảng thừa bên phải.
+- Cụm đáy trái/phải cách mép đáy 16 dp (tránh thanh cử chỉ máy 20:9); tên công trình tự ẩn khi camera xa (>58) hoặc đang có bong bóng thu hoạch, để đảo đông nhà không rối chữ.
+- Màn con: thẻ Xây dựng co cao theo màn (208–272) và thu ảnh khi chữ dài, không còn bị cắt đáy; ô gen chưa biết "? ×n" không xuống dòng; hàng "Bộ" ở tab Trang bị chia đều một hàng; "Việc cần làm" có nền tối phía sau, chạm nền để đóng; ô Túi đồ giãn phủ kín bề ngang lưới.
 
 ### 22/12/2026 · Màn con gọn và thống nhất hơn
 

@@ -383,7 +383,7 @@ namespace Dravio.UI.Screens
             }
 #endif
             float top = _hudTopInset + (_campaign != null && _campaign.gameObject.activeSelf ? 32 : 0);
-            float bottom = SharedIslandHud.Edge + _shared.BottomLeftInset;
+            float bottom = SharedIslandHud.EdgeBottom + _shared.BottomLeftInset;
             float availableHeight = Mathf.Max(Tokens.TouchMin, rootHeight - top - bottom);
             Ui.Place(_leftDock, Ui.BottomLeft, new Vector2(SharedIslandHud.Edge, bottom),
                 new Vector2(dockWidth, Mathf.Min(contentHeight, availableHeight)));

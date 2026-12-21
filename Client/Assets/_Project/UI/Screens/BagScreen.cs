@@ -19,7 +19,9 @@ namespace Dravio.UI.Screens
     /// </summary>
     public sealed class BagScreen : ViewBase
     {
-        const float Cell = 96, SearchH = 48;
+        const float Cell = 96, MinCell = 88, MaxCell = 124, SearchH = 48;
+        // Ô giãn để lưới phủ kín bề ngang cột giữa, không để dải trống bên phải (đánh giá 22/12).
+        float _cellW = Cell, _gridWidth;
 
         ScreenChrome _chrome;
         UiButton _sort, _searchToggle;
@@ -86,6 +88,18 @@ namespace Dravio.UI.Screens
         }
 
         public override void Tick() { }
+
+        void LateUpdate()
+        {
+            if (_grid == null) return;
+            float w = _grid.rect.width;
+            if (w <= 0 || Mathf.Abs(w - _gridWidth) < 1) return;
+            _gridWidth = w;
+            float sp = Tokens.Space2;
+            int cols = Mathf.Max(1, Mathf.FloorToInt((w + sp) / (MinCell + sp)));
+            _cellW = Mathf.Clamp((w - sp * (cols - 1)) / cols, MinCell, MaxCell);
+            if (_cellsRoot != null && _vm != null) RefreshCells();
+        }
 
         void BuildSearchBar()
         {
@@ -240,7 +254,7 @@ namespace Dravio.UI.Screens
             }
             _cellsRoot = Ui.Node("Grid", _grid);
             var g = _cellsRoot.gameObject.AddComponent<GridLayoutGroup>();
-            g.cellSize = new Vector2(Cell, Cell);
+            g.cellSize = new Vector2(_cellW, Cell);
             g.spacing = new Vector2(Tokens.Space2, Tokens.Space2);
             g.startCorner = GridLayoutGroup.Corner.UpperLeft;
         }
@@ -270,15 +284,15 @@ namespace Dravio.UI.Screens
                 view.Initial.text = c.Initial;
                 ApplyGlyph(view);
                 view.Qty.text = c.QtyText;
-                float qtyHeight = Ui.TextHeight(view.Qty, Cell - 12, 20);
-                view.Qty.rectTransform.sizeDelta = new Vector2(Cell - 12, qtyHeight);
+                float qtyHeight = Ui.TextHeight(view.Qty, _cellW - 12, 20);
+                view.Qty.rectTransform.sizeDelta = new Vector2(_cellW - 12, qtyHeight);
                 cellHeight = Mathf.Max(cellHeight, 10 + 56 + Tokens.Space1 + qtyHeight + 4);
                 view.Selection.gameObject.SetActive(c.Selected);
                 view.Dot.gameObject.SetActive(c.New);
                 if (view.Root.GetSiblingIndex() != index) view.Root.SetSiblingIndex(index);
                 index++;
             }
-            _cellsRoot.GetComponent<GridLayoutGroup>().cellSize = new Vector2(Cell, cellHeight);
+            _cellsRoot.GetComponent<GridLayoutGroup>().cellSize = new Vector2(_cellW, cellHeight);
         }
 
         static bool SameDetail(BagDetailVM a, BagDetailVM b)
@@ -340,7 +354,7 @@ namespace Dravio.UI.Screens
             var initial = Ui.Text(icon.rectTransform, "Initial", c.Initial, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(initial.rectTransform);
             var qty = Ui.Text(rt, "Qty", c.QtyText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.LowerRight, true, FontStyle.Bold);
-            Ui.Place(qty.rectTransform, Ui.BottomRight, new Vector2(-6, 4), new Vector2(Cell - 12, 20));
+            Ui.Place(qty.rectTransform, Ui.BottomRight, new Vector2(-6, 4), new Vector2(_cellW - 12, 20));
             var dot = Ui.Image(rt, "New", Tokens.BrandPrimary, 5);
             Ui.Place(dot.rectTransform, Ui.TopRight, new Vector2(-6, -6), new Vector2(10, 10));
             // Code-drawn category glyph; the initial stays for groups and as a fallback.

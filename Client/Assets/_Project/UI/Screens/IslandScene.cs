@@ -144,6 +144,8 @@ namespace Dravio.UI.Screens
             bool overview = _world.Camera.Overview;
             // Ở mức mở màn chỉ hiện tên; "Cấp n" chỉ thêm khi người chơi phóng gần (đỡ chật, cấp xem trong bảng công trình).
             bool showLevel = !overview && _world.Camera.Distance <= LevelDistance;
+            // Đảo đông (cuối game 15–25 công trình): lùi xa quá mức vừa thì không vẽ tên nữa, chỉ còn bong bóng.
+            bool names = !overview && _world.Camera.Distance <= NameDistance;
             _labelBounds.Clear();
             foreach (var it in _ordered)
             {
@@ -177,7 +179,8 @@ namespace Dravio.UI.Screens
                         offset = candidate;
                         break;
                     }
-                bool show = full || CanPlaceLabel(local + offset, width, it.LabelHeight);
+                // Công trình đang có bong bóng thu hoạch: bong bóng đã là tín hiệu, bỏ tên cho đỡ chồng.
+                bool show = names && !it.Bubble.gameObject.activeSelf && (full || CanPlaceLabel(local + offset, width, it.LabelHeight));
                 it.Pill.sizeDelta = new Vector2(width, it.LabelHeight);
                 it.Pill.anchoredPosition = offset;
                 // Rút gọn giữ tên (người chơi nhận công trình bằng tên), bỏ chip cấp.
@@ -205,6 +208,8 @@ namespace Dravio.UI.Screens
         const int LabelSlots = 4;
         /// <summary>Khoảng cách camera (gần hơn mức mở màn 46) bắt đầu hiện "Cấp n" trên nhãn.</summary>
         const float LevelDistance = 38f;
+        /// <summary>Xa hơn khoảng này (mức vừa 64 trừ một chút) nhãn tên tự ẩn; nhãn chồng nhau vẫn bị bỏ bớt ở mọi mức.</summary>
+        const float NameDistance = 58f;
 
         /// <summary>Vị trí thử cho nhãn so với nóc công trình: giữa · lệch phải · lệch trái · dưới nóc.</summary>
         static Vector2 LabelOffset(int slot, float width, float height)

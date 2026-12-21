@@ -21,6 +21,15 @@ namespace Dravio.UI.Screens
 
         protected override void Build()
         {
+            // Nền tối phía sau: danh sách việc là bảng chọn, không phải chi tiết của vật trên đảo, nên làm mờ cảnh
+            // để tách lớp; chạm nền = đóng. Tràn ra ngoài vùng an toàn để phủ cả tai thỏ/thanh cử chỉ.
+            var scrim = Ui.Image((RectTransform)transform, "Scrim", Tokens.BgScrim, 0, raycast: true);
+            Ui.Stretch(scrim.rectTransform);
+            scrim.rectTransform.offsetMin = new Vector2(-160, -160);
+            scrim.rectTransform.offsetMax = new Vector2(160, 160);
+            var scrimBtn = scrim.gameObject.AddComponent<Button>();
+            scrimBtn.transition = Selectable.Transition.None;
+            scrimBtn.onClick.AddListener(() => Ctx.Root.ClosePanel());
             var card = BottomCard.Create((RectTransform)transform, "todo", Tokens.Space1);
             card.Title(Loc.Get("ui.todo.title"), "todo.title");
             card.Close("todo.close").Clicked += Ctx.Root.ClosePanel;

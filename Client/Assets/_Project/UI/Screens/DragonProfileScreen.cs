@@ -409,11 +409,12 @@ namespace Dravio.UI.Screens
             }
             if (vm.UnknownCount > 0)
             {
+                // Chữ căn giữa trong ô cố định (không qua layout cột): không bị đẩy xuống và cắt nửa dưới.
                 var unk = Cell(row, "Unknown", true);
-                Ui.Column(unk.rectTransform, 0).padding = new RectOffset(8, 8, 6, 6);
                 Ui.Size(unk, 160, Tokens.TouchMin);
                 UxId.Tag(unk.gameObject, "dprof.gen.unknown");
-                Ui.Text(unk.rectTransform, "Text", "? ×" + vm.UnknownCount, Tokens.TypeBody, Tokens.TextTertiary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
+                var unkText = Ui.Text(unk.rectTransform, "Text", "? ×" + vm.UnknownCount, Tokens.TypeBody, Tokens.TextTertiary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+                Ui.Stretch(unkText.rectTransform, 8, 8, 2, 2);
             }
 
             Heading2(list, Loc.Get("ui.gene.elements"));
@@ -534,13 +535,16 @@ namespace Dravio.UI.Screens
         {
             var vm = DragonTabsPresenter.Gear(Ctx.State, d, Loc.Current, Ctx.Rules);
             _tabAction = vm.Manage;
-            var presets = Flow(list, "Presets", 32);
+            // Các bộ chia đều một hàng (không chip 120 cố định làm "Bộ 3" rớt dòng một mình).
+            var presets = Ui.Node("Presets", list);
+            Ui.Row(presets, Tokens.Space2).childForceExpandWidth = true;
+            Ui.Size(presets, null, 32);
             UxId.Tag(presets.gameObject, "dprof.gear.preset");
             foreach (var p in vm.Presets)
             {
                 var chip = Ui.Image(presets, "Preset", p.Selected ? Tokens.BrandPrimary : Tokens.BgRaised, 14);
                 Ui.Column(chip.rectTransform, 0).padding = new RectOffset(8, 8, 6, 6);
-                Ui.Size(chip, 120, 28);
+                Ui.Size(chip, 64, 28, 1);
                 Ui.Text(chip.rectTransform, "Text", p.LabelText, Tokens.TypeCaption, p.Selected ? Tokens.On(Tokens.BrandPrimary, Tokens.TextOnBrand) : Tokens.TextSecondary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
             }
             foreach (var x in vm.Slots)
