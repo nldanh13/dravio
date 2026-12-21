@@ -2,7 +2,7 @@
 
 **Trạng thái:** backlog, không phải luật P1. Ngày 21/12/2026. Danh sách gốc viết cho `game-node` Go, NATS, Valkey và mô hình 4X Pure IAP nhiều nền tảng. Dravio dùng Unity C#, IslandServer C# (mỗi đảo một tiến trình), Realm Node/Colyseus với PostgreSQL và Redis, chỉ phát hành Android, phạm vi P1 chơi một mình, F2P, không bán sức mạnh ([CURRENT](../../CURRENT.md) §2, [MONETIZATION_PRINCIPLES](../04-Business-LiveOps/MONETIZATION_PRINCIPLES.md) mục 2). Đợt trước: [đợt 4](RISK-BATCH-4-BACKLOG.md), [đợt 5](RISK-BATCH-5-BACKLOG.md), [luật chặn P3/IAP](P3-IAP-GUARDRAILS-V1.md).
 
-Ký hiệu: **Đã có** (repo đã xử lý), **Đã làm** (sửa trong đợt này), **Backlog** (ghi lại, chưa viết mã), **Chờ duyệt** (luật thiết kế mới, cần Duy Anh chốt).
+Ký hiệu: **Đã có** (repo đã xử lý), **Đã làm** (sửa trong đợt này), **Backlog** (ghi lại, chưa viết mã), **Đã chốt** (luật thiết kế mới, Duy Anh đã duyệt).
 
 ## 1. Sập tiến trình, chat quy mô lớn, mở rộng đón đầu
 
@@ -17,10 +17,10 @@ Ký hiệu: **Đã có** (repo đã xử lý), **Đã làm** (sửa trong đợt
 
 | Mục | Trạng thái | Chi tiết |
 |---|---|---|
-| Mỏ bị đào chừa 1% nằm lì trên bản đồ | Chờ duyệt | Chưa có bản đồ thế giới D15 với mỏ dùng chung; mỏ trên đảo cá nhân không bị người khác chiếm. D15.08 đã có stock và regen/respawn nhưng chưa có luật dọn mỏ khai thác dở. Đề xuất: mỏ còn dưới 10% sản lượng hoặc 30 phút không ai khai thác thì tự biến mất và trả chỗ cho vòng sinh mới; đoàn đang khai thác được về với hàng đã lấy (D15.27). |
+| Mỏ bị đào chừa 1% nằm lì trên bản đồ | Đã chốt (D15.51), Backlog mã | Chưa có bản đồ thế giới D15 với mỏ dùng chung; mỏ trên đảo cá nhân không bị người khác chiếm. D15.08 đã có stock và regen/respawn. Duy Anh chốt 21/12/2026 (D15.51): mỏ còn dưới 10% sản lượng hoặc 30 phút không ai khai thác thì tự biến mất và trả chỗ cho vòng sinh mới; đoàn đang khai thác được về với hàng đã lấy (D15.27). |
 | Trừ oan Đá Quý khi thời gian vừa về 0 | Không áp dụng phần Đá Quý, Đã làm phần vật phẩm | Xong ngay bằng kim cương đang tắt (`diamond_finish_requires_profile_flag=DIR11`, D04.28). Đã làm cho vật phẩm tăng tốc (`FakeServer.UseItem`, máy chủ đảo dùng chung): thời gian còn lại tính tại lúc xử lý lệnh; việc đã xong thì báo thành công và không trừ vật phẩm; còn ít hơn lúc xem trước thì chỉ trừ số vật phẩm còn cần (vật phẩm cuối có thể dư, đã cảnh báo ở màn xem trước). Test `BagTests.Speedup_recomputes_remaining_time_when_processed`. Việc đã được máy chủ quyết toán trước khi lệnh tới thì lệnh bị từ chối và cũng không trừ gì. Backlog khi bật DIR11: giá kim cương tính lại theo giây còn lại tại lúc xử lý, không theo giá hiển thị. |
 | Bộ đội hình và trang bị lưu sẵn | Đã có phần trang bị, Backlog phần đội hình | Đã có: mỗi rồng có bộ trang bị lưu sẵn (`UI_gear_view_preset_apply`); món đang đeo trên rồng khác bị từ chối (`GEAR_ALREADY_EQUIPPED`), rồng đang bận báo `BUSY`, món đã mất thành ô trống. Backlog khi có PvP/D15 nhiều đội: bộ đội hình lưu trên máy chủ theo mục đích (khai thác, boss, tập kết), khi áp dụng liệt kê rồng và món đang bị khóa ở một đoàn ngoài bản đồ thay vì tháo ngầm. |
-| Cày Xu Hỗ trợ Liên minh bằng tài khoản phụ | Đã có trong thiết kế, Chờ duyệt phần mới | D16 không có tiền tệ thưởng cho người hỗ trợ và không có cửa hàng liên minh mua bằng xu; D16.16–18 đã có: mỗi người hỗ trợ một lần mỗi việc, tối đa 5 lượt mỗi việc, 20 lượt mỗi ngày mỗi người, việc đã xong hoặc hủy không nhận hỗ trợ, không đặt lại khi đổi bang. Realm thử nghiệm chưa có hỗ trợ xây dựng. Đề xuất thêm: chỉ việc có thời lượng gốc từ 5 phút trở lên mới được xin hỗ trợ, nếu sau này có phần thưởng cho người hỗ trợ thì trần theo `player_id`. |
+| Cày Xu Hỗ trợ Liên minh bằng tài khoản phụ | Đã có trong thiết kế, Đã chốt phần mới (D16.52) | D16 không có tiền tệ thưởng cho người hỗ trợ và không có cửa hàng liên minh mua bằng xu; D16.16–18 đã có: mỗi người hỗ trợ một lần mỗi việc, tối đa 5 lượt mỗi việc, 20 lượt mỗi ngày mỗi người, việc đã xong hoặc hủy không nhận hỗ trợ, không đặt lại khi đổi bang. Realm thử nghiệm chưa có hỗ trợ xây dựng. Duy Anh chốt 21/12/2026 (D16.52): chỉ việc có thời lượng gốc từ 5 phút trở lên mới được xin hỗ trợ; nếu sau này có phần thưởng cho người hỗ trợ thì trần theo `player_id`. |
 
 ## 3. Client Unity
 
@@ -40,6 +40,6 @@ Ký hiệu: **Đã có** (repo đã xử lý), **Đã làm** (sửa trong đợt
 | Giả mạo quản lý VIP trên Discord/WhatsApp | Không áp dụng ở P1, Backlog P3 | Chưa có chương trình VIP. Đã có cảnh báo trong chat chặn từ khóa giả nhân viên và bán tài khoản (`nhanviendravio`, `hotrochinhthuc`, `banacc`, `napho`). Backlog khi có VIP: thẻ "Liên hệ chính thức" trong Cài đặt hiển thị tên quản lý và mã xác minh đổi theo chu kỳ lấy từ máy chủ; câu cố định "Dravio không bao giờ xin mã đăng nhập hay nhận chuyển khoản"; mọi giao dịch chỉ trong cửa hàng chính thức. |
 | Số liệu bức tường tiến độ | Đã làm phần đo cấp, Backlog phần nguyên nhân | Đã làm: sự kiện `progress.hq` (lần đầu mỗi phiên thấy một cấp Nhà chính và mỗi lần lên cấp) và truy vấn DuckDB P50/P90 thời gian đạt từng cấp trong [OPERATIONS](../../../Backend/Realm/OPERATIONS.md). Backlog: `island.command` mới có cờ lỗi; cần thêm mã lỗi và tài nguyên thiếu (vàng, gỗ, đá…) khi lệnh xây bị từ chối để biết loại tài nguyên gây tắc ở từng cấp. Mục tiêu cân bằng vẫn theo bảng số liệu gốc và mô phỏng `simulate-economy-v3`. |
 
-## Chờ duyệt
+## Luật đã chốt trong đợt này
 
-Hai luật mới đang hỏi Duy Anh: dọn mỏ khai thác dở (D15) và thời lượng tối thiểu để xin hỗ trợ liên minh (D16). Chưa sửa D15/D16 (đang khóa trong `p1-freeze.json`).
+D15.51 (dọn mỏ khai thác dở) và D16.52 (thời lượng tối thiểu để xin trợ giúp, trần thưởng theo `player_id`), Duy Anh chốt 21/12/2026. `p1-freeze.json` đã khóa lại hai tài liệu. Chưa có mã vì D15 bản đồ dùng chung và trợ giúp D16 chưa được triển khai.
