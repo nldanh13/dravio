@@ -18,53 +18,60 @@ namespace Dravio.Core.Text
     /// </summary>
     public static class Fmt
     {
-        static NumberFormatInfo Nfi(Lang lang)
-        {
-            var nfi = new NumberFormatInfo();
-            if (lang == Lang.Vi)
-            {
-                nfi.NumberGroupSeparator = ".";
-                nfi.NumberDecimalSeparator = ",";
-            }
-            else
-            {
-                nfi.NumberGroupSeparator = ",";
-                nfi.NumberDecimalSeparator = ".";
-            }
-            nfi.NegativeSign = "-";
-            return nfi;
-        }
+        static NumberFormatInfo Nfi(Lang lang) => Locales.For(lang).NumberFormat();
 
-        public static string Number(long value, NumberStyle style, Lang lang)
+        public static string Number(long value, NumberStyle style, Lang lang) => Number(value, style, Locales.For(lang));
+
+        /// <summary>
+        /// Định dạng theo hồ sơ locale (ký hiệu nhóm/thập phân, cỡ nhóm, chữ số bản địa), độc lập với bộ chữ UI.
+        /// Quy ước rút gọn K/M giữ nguyên ở mọi locale (L10N §5); 万/億 là đề xuất riêng.
+        /// </summary>
+        public static string Number(long value, NumberStyle style, LocaleProfile locale)
         {
+            var nfi = locale.NumberFormat();
+            string s;
             switch (style)
             {
                 case NumberStyle.Full:
-                    return value.ToString("#,0", Nfi(lang));
+                    s = value.ToString("#,0", nfi);
+                    break;
                 case NumberStyle.Quantity:
-                    return "×" + Compact(value, lang);
+                    s = "×" + Compact(value, nfi);
+                    break;
                 default:
-                    return Compact(value, lang);
+                    s = Compact(value, nfi);
+                    break;
             }
+            return locale.LocalizeDigits(s);
         }
 
-        static string Compact(long value, Lang lang)
+        static string Compact(long value, NumberFormatInfo nfi)
         {
             long abs = Math.Abs(value);
             string sign = value < 0 ? "-" : "";
             if (abs < 10_000)
-                return value.ToString("#,0", Nfi(lang));
+                return value.ToString("#,0", nfi);
             long unit = abs >= 1_000_000 ? 1_000_000 : 1_000;
             string suffix = unit == 1_000_000 ? "M" : "K";
             // Làm tròn xuống tới một chữ số thập phân: 12.499 → 12,4K; 9.999.999 → 9,9M.
             long tenths = abs / (unit / 10);
             long whole = tenths / 10;
             long frac = tenths % 10;
-            var nfi = Nfi(lang);
             string body = whole.ToString("#,0", nfi);
             if (frac != 0)
                 body += nfi.NumberDecimalSeparator + frac.ToString(CultureInfo.InvariantCulture);
             return sign + body + suffix;
+        }
+
+        /// <summary>
+        /// Giá tiền thật: chỉ hiển thị chuỗi nền tảng (Google Play/App Store) đã bản địa hóa, không tự tính, đổi tỷ giá
+        /// hay parse lại (L10N §5). Bọc cô lập hai chiều để ký hiệu tiền không bị đảo vị trí trong câu RTL.
+        /// Null hoặc rỗng trả null: nơi gọi phải chặn nút mua thay vì hiện giá đoán.
+        /// </summary>
+        public static string StorePrice(string platformLocalizedPrice)
+        {
+            if (string.IsNullOrWhiteSpace(platformLocalizedPrice)) return null;
+            return Bidi.Isolate(platformLocalizedPrice.Trim());
         }
 
         /// <summary>Phần trăm: số nguyên nếu tròn, không thì một chữ số thập phân (H08 §1.1).</summary>

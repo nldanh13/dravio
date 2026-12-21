@@ -20,6 +20,14 @@
 
 ## Những lần cập nhật gần nhất
 
+### 21/12/2026 · Nền tảng thị trường quốc tế, biểu tượng nguyên tố và thông báo đẩy thông minh
+
+- Hồ sơ 18 locale của L10N 1.0 với chiều chữ, chuẩn hóa tag hệ điều hành và luật chỉ phát hành vi/en. Định dạng số tách khỏi bộ chữ UI (de-DE, fr-FR, hi-IN, chữ số Ả Rập), giá tiền thật chỉ là chuỗi nền tảng được cô lập hai chiều, helper bidi và luật lật bố cục RTL. Chưa bật locale mới, chưa có renderer chữ Ả Rập.
+- Chín nguyên tố có hình riêng (lửa, lá, núi, tia sét, giọt nước, bông tuyết, gió, mặt trời, trăng khuyết), luôn hiện trên chip, ô đội hình PvE, phả hệ, hồ sơ rồng, màn lai và Sách rồng. Luật nét viền lãnh thổ ta/địch cho bản đồ phase sau.
+- `PushPlanner`: giờ yên tĩnh 22:00–08:00 theo múi giờ máy (có giờ mùa hè), gom tin trong 30 phút, kinh tế tối đa một lần mỗi ngày, hai cảnh báo khẩn (bị tấn công, tập kết) mặc định tắt và chỉ chúng được vượt giờ yên tĩnh. Chưa có lớp gửi thật.
+- Đề xuất văn hóa cho Mỹ, Nhật, Hàn, Đài Loan, Trung Đông ở [INTERNATIONAL-MARKETS-V1](Docs/GDD-2.0/00-Product/INTERNATIONAL-MARKETS-V1.md). Đổi thứ tự đợt locale cần sửa L10N 1.0 đang bị khóa, để PR riêng.
+- Kiểm tại workspace: 803 .NET pass/1 skip, LQA inventory cập nhật. Chưa chạy Unity Editor hay thiết bị thật.
+
 ### 21/12/2026 · Chống phình báo cáo, tranh chấp và QA trước thương mại hóa (tiếp tục PR #295)
 
 - Giữ cùng Unity Boot, hồ sơ/Realm hiện hành và P1 freeze. Không demo mới, không mở IAP, ad SDK, mua/bán tài sản, PvP/KvK hoặc thưởng mới. CI thêm kiểm tĩnh manifest/lock/plugin/marker quảng cáo và QA độc lập.

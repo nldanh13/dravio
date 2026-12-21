@@ -261,17 +261,39 @@ namespace Dravio.UI.Kit
         }
 
         /// <summary>Chip nguyên tố: màu + chữ tên (không chỉ dựa vào màu, D21.29), cao 24 dp.</summary>
+        const float ElementChipGlyph = 14;
+
+        /// <summary>
+        /// Đặt biểu tượng hình học của nguyên tố lên giữa một ô màu (chip, chấm, huy hiệu), cùng màu chữ của chip.
+        /// Trả null với nguyên tố lạ; ô màu vẫn giữ nhưng nơi gọi phải có chữ đi kèm.
+        /// </summary>
+        public static Image ElementGlyph(RectTransform host, string elementId, float sizeDp)
+        {
+            var sprite = SpriteFactory.ElementIcon(elementId);
+            if (sprite == null) return null;
+            var icon = Image(host, "Glyph", Tokens.ElementGlyph(elementId));
+            icon.sprite = sprite;
+            icon.preserveAspect = true;
+            Place(icon.rectTransform, Center, Vector2.zero, new Vector2(sizeDp, sizeDp));
+            Le(icon).ignoreLayout = true;
+            return icon;
+        }
+
         public static RectTransform ElementChip(Transform parent, string elementId, string name)
         {
             var bg = Image(parent, "Chip_" + elementId, Tokens.Element(elementId), 12);
             // Khung chip từ skin vẫn tô màu nguyên tố (màu là thông tin, D21.29).
             if (Skin.Apply(bg, "frame.chip")) bg.color = Tokens.Element(elementId);
+            // Hình nguyên tố đứng trước tên: không thông tin nào chỉ dựa vào màu (UX07 §1.4).
+            var glyph = ElementGlyph(bg.rectTransform, elementId, ElementChipGlyph);
+            float lead = glyph != null ? ElementChipGlyph + 4 : 0;
+            if (glyph != null) Place(glyph.rectTransform, MiddleLeft, new Vector2(8, 0), new Vector2(ElementChipGlyph, ElementChipGlyph));
             var t = Text(bg.rectTransform, "Text", name, Tokens.TypeCaption, Tokens.ElementGlyph(elementId), TextAnchor.MiddleCenter);
-            Stretch(t.rectTransform, 8, 8, 0, 0);
+            Stretch(t.rectTransform, 8 + lead, 8, 0, 0);
             if (Tokens.ElementNeedsOutline(elementId))
                 Ring(bg.rectTransform, "Outline", Tokens.DarkElementOutline, 12, 2);
             var le = Le(bg);
-            le.preferredWidth = t.preferredWidth + 16;
+            le.preferredWidth = t.preferredWidth + 16 + lead;
             le.preferredHeight = TextHeight(t, le.preferredWidth - 16, 24);
             bg.rectTransform.sizeDelta = new Vector2(le.preferredWidth, le.preferredHeight);
             return bg.rectTransform;

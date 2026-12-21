@@ -22,6 +22,8 @@ namespace Dravio.Domain.State
         public bool Vibration = true;
         public bool PushMaster = true;
         public bool PushEconomy = true, PushHatch = true, PushEvolve = true, PushQuest = true, PushResearch, PushEvent = true;
+        /// <summary>Cảnh báo sống còn (đảo bị tấn công, liên minh tập kết): mặc định tắt, chỉ chúng được gửi trong giờ yên tĩnh.</summary>
+        public bool PushAttack, PushRally;
         /// <summary>vi · en; rỗng = theo máy.</summary>
         public string Lang = "";
         /// <summary>Thẻ nhắc liên kết (S59): ngày (UTC) đã hiện gần nhất và hạn "Để sau 7 ngày" (giây unix).</summary>

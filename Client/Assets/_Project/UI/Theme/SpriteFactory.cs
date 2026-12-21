@@ -50,8 +50,23 @@ namespace Dravio.UI.Theme
                 case "world": paths = new[] { new float[] {21,12,20.3f,15.4f,18.4f,18.4f,15.4f,20.3f,12,21,8.6f,20.3f,5.6f,18.4f,3.7f,15.4f,3,12,3.7f,8.6f,5.6f,5.6f,8.6f,3.7f,12,3,15.4f,3.7f,18.4f,5.6f,20.3f,8.6f,21,12}, new float[] {16,12,15.7f,15.4f,14.8f,18.4f,13.5f,20.3f,12,21,10.5f,20.3f,9.2f,18.4f,8.3f,15.4f,8,12,8.3f,8.6f,9.2f,5.6f,10.5f,3.7f,12,3,13.5f,3.7f,14.8f,5.6f,15.7f,8.6f,16,12}, new float[] {3,12,21,12}, new float[] {4.5f,7.5f,19.5f,7.5f}, new float[] {4.5f,16.5f,19.5f,16.5f} }; break;
                 default: return null;
             }
+            return Cache[key] = StrokePaths(key, paths, 0.9f);
+        }
+
+        /// <summary>Biểu tượng hình học của nguyên tố (Core ElementGlyphs), trắng trên nền trong suốt để tô theo chip.</summary>
+        public static Sprite ElementIcon(string elementId)
+        {
+            var paths = Dravio.Core.Procedural.ElementGlyphs.Paths(elementId);
+            if (paths == null) return null;
+            string key = "element:" + elementId;
+            if (Cache.TryGetValue(key, out var cached) && cached != null) return cached;
+            return Cache[key] = StrokePaths(key, paths, 1.1f);
+        }
+
+        // Rasterize 24-unit polylines into a cached white alpha sprite.
+        static Sprite StrokePaths(string key, float[][] paths, float halfStroke)
+        {
             const int size = 96;
-            const float halfStroke = 0.9f;
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
             {
                 wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear,
@@ -78,7 +93,6 @@ namespace Dravio.UI.Theme
             tex.Apply(false, true);
             var result = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), ReferencePpu);
             result.name = tex.name;
-            Cache[key] = result;
             return result;
         }
 

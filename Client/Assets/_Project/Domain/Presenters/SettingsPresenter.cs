@@ -97,6 +97,17 @@ namespace Dravio.Domain.Presenters
                         }
                         rows.Add(r);
                     }
+                    foreach (var (key, on) in new[] { ("attack", v.PushAttack), ("rally", v.PushRally) })
+                    {
+                        var r = Toggle("settings.notify.push." + key, "push." + key, "ui.set.push." + key, on, lang);
+                        r.DescText = Loc.Get("ui.set.push.critical.desc", lang);
+                        if (!v.PushMaster)
+                        {
+                            r.Enabled = false;
+                            r.DisabledReasonText = Loc.Get("ui.set.push.master_off", lang);
+                        }
+                        rows.Add(r);
+                    }
                     rows.Add(new SettingRowVM { UxId = "settings.notify.quiet", Key = "quiet", Kind = SettingKind.Note, LabelText = Loc.Get("ui.set.push.quiet", lang) });
                     break;
                 case "lang":
@@ -196,6 +207,8 @@ namespace Dravio.Domain.Presenters
                 case "push.quest": n.PushQuest = !n.PushQuest; break;
                 case "push.research": n.PushResearch = !n.PushResearch; break;
                 case "push.event": n.PushEvent = !n.PushEvent; break;
+                case "push.attack": n.PushAttack = !n.PushAttack; break;
+                case "push.rally": n.PushRally = !n.PushRally; break;
                 case "lang": n.Lang = option == "en" ? "en" : "vi"; break;
             }
             return n;
