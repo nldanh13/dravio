@@ -80,9 +80,9 @@ Phần chung của mọi màn toàn phần (không nhắc lại ở từng màn)
 | `tut.hand` | C-24 | Bàn tay chỉ | 96 | cạnh đích | động · tĩnh (giảm chuyển động) | — |
 | `tut.bubble` | C-24 | Câu ≤ 60 ký tự (không có ở bước tìm trứng) | 16 sp | gần đích | — | — |
 | `tut.skip_intro` | C-01b | "Bỏ qua" (chỉ cảnh cập đảo, sau 3 giây) | 48 | TP | ẩn · hiện | Bỏ cảnh |
-| `journey.card` | C-08 | "Hành trình đầu tiên": bước hiện tại, thưởng | 320 × 96 | DT trên thanh thợ | mở · thu gọn thành chip | — |
+| `journey.card` | C-08 | "Hành trình đầu tiên": bước hiện tại, thưởng | 272 × 96 | DT trên thanh thợ | mở · thu gọn thành chip | — |
 | `journey.go` | C-01b | "Đi tới" | 48 | trên thẻ | — | Điểm vào sâu của bước |
-| `journey.collapse` | C-01b | Chữ "Ẩn" (không dùng ký hiệu ˅: font vẽ thành chữ "V") | 48 | góc thẻ | — | Thu gọn/mở |
+| `journey.collapse` | C-02 (chữ, không nền) | Chữ "Ẩn" (không dùng ký hiệu ˅: font vẽ thành chữ "V") | 48 | góc thẻ | — | Thu gọn/mở |
 
 ### A7. Hộp thoại dùng chung — W17, W66–W69
 | Mã | Loại | Nội dung | Cỡ | Vị trí | Trạng thái | Khi chạm |
@@ -108,12 +108,12 @@ Phần chung của mọi màn toàn phần (không nhắc lại ở từng màn)
 |---|---|---|---|---|---|---|
 | `island.hud.avatar` | C-04 | Ảnh thủ lĩnh, vòng XP, chip cấp | 64 | TT | có chấm khi có danh hiệu mới | `leader_profile` |
 | `island.hud.res.gold` … `.diamond` | C-03 ×6 | Vàng, Thức ăn, Gỗ, Đá, Tinh thể, Kim cương | 32 biểu tượng | TG–TP | Tinh thể ẩn tới nhà chính 10 | `UI_island_hud_resources` → `resource_ledger` |
-| `island.side.quest` | C-02 | 📜 Nhiệm vụ (nhãn chữ bên trái biểu tượng) | 48 | GP | ẩn tới xong tân thủ · huy hiệu số | `UI_island_quest` |
-| `island.side.mail` | C-02 | ✉ Hộp thư (nhãn chữ bên trái biểu tượng) | 48 | GP | ẩn tới nhà chính 2 · huy hiệu | `mail` |
-| `island.side.bag` | C-02 | 🎒 Túi (nhãn chữ bên trái biểu tượng) | 48 | GP | ẩn tới nhà chính 2 · chấm "Mới" | `bag` [Mới] |
-| `island.side.codex` | C-02 | 📖 Codex (nhãn chữ bên trái biểu tượng) | 48 | GP | ẩn tới nhà chính 3 · huy hiệu mốc | `codex` [Mới] |
-| `island.side.settings` | C-02 | ⚙ Cài đặt (nhãn chữ bên trái biểu tượng) | 48 | GP | chấm khi có bản cập nhật khuyến nghị | `settings` [Mới] |
-| `island.builder.slot[1..3]` | C-12 | Việc + đếm ngược; ô rảnh/khóa gộp thành một hàng chip "Rảnh" · "Khóa" (chạm ô khóa hiện điều kiện mở) | thẻ chạy ≥ 64 cao · chip 48 | DT | chạy · rảnh · bị chặn · xong · khóa (thợ chưa có) | Chạy: `island?focus=building`; Rảnh: `build_catalog` |
+| `island.side.quest` | C-02 | 📜 Nhiệm vụ (nhãn chữ hiện bên trái khi chạm giữ/rê chuột) | 48 | GP | ẩn tới xong tân thủ · huy hiệu số | `UI_island_quest` |
+| `island.side.mail` | C-02 | ✉ Hộp thư (nhãn chữ hiện bên trái khi chạm giữ/rê chuột) | 48 | GP | ẩn tới nhà chính 2 · huy hiệu | `mail` |
+| `island.side.bag` | C-02 | 🎒 Túi (nhãn chữ hiện bên trái khi chạm giữ/rê chuột) | 48 | GP | ẩn tới nhà chính 2 · chấm "Mới" | `bag` [Mới] |
+| `island.side.codex` | C-02 | 📖 Codex (nhãn chữ hiện bên trái khi chạm giữ/rê chuột) | 48 | GP | ẩn tới nhà chính 3 · huy hiệu mốc | `codex` [Mới] |
+| `island.side.settings` | C-02 | ⚙ Cài đặt (nhãn chữ hiện bên trái khi chạm giữ/rê chuột) | 48 | GP | chấm khi có bản cập nhật khuyến nghị | `settings` [Mới] |
+| `island.builder.slot[1..3]` | C-12 | Việc + đếm ngược; ô rảnh/khóa thu thành biểu tượng búa 48 × 48 cùng một hàng (rảnh: sáng + chấm xanh, khóa: mờ; chạm ô khóa hiện điều kiện mở) | thẻ chạy ≥ 64 cao · ô búa 48 | DT | chạy · rảnh · bị chặn · xong · khóa (thợ chưa có) | Chạy: `island?focus=building`; Rảnh: `build_catalog` |
 | `island.main.todo` | C-01c | ☑ Việc cần làm | 64 | DP sát góc | huy hiệu số | `todo` |
 | `island.main.dragons` | C-01c | 🐉 Rồng | 64 | DP | — | `dragon_list` |
 | `island.main.pve` | C-01c | ⚔ PvE | 64 | DP | ẩn tới nhà chính 3 | `UI_island_pve` |

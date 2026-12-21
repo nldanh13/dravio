@@ -20,6 +20,11 @@
 
 ## Những lần cập nhật gần nhất
 
+### 21/12/2026 · HUD đảo gọn hơn nữa
+
+- Thợ rảnh/khóa thành một hàng biểu tượng búa 48 dp (rảnh: chấm xanh; khóa: mờ), chỉ việc đang chạy mới là thẻ chữ. Thẻ hành trình hẹp còn 272 dp, nút "Ẩn" chỉ là chữ. Nút lưu (bản dev) chỉ ghi "Đã lưu · giờ" và rộng theo chữ.
+- Nhãn cột biểu tượng phải chỉ hiện khi chạm giữ hoặc rê chuột, không chiếm chỗ thường trực.
+
 ### 21/12/2026 · Gọn giao diện màn hình đảo
 
 - Mở màn đảo: camera vào giữa vùng đã xây, gần hơn mức vừa (khoảng cách 46, nới tới 64 khi vùng xây rộng). Bản demo tô vùng đã mở sáng hơn rừng quanh nó 12%.

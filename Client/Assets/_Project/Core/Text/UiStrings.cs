@@ -500,7 +500,6 @@ namespace Dravio.Core.Text
 
             add("ui.builder.idle", "Rảnh", "Idle");
             add("ui.builder.locked", "Mở thợ ở Nhà chính {hq}", "Unlocks at HQ {hq}");
-            add("ui.builder.locked_short", "Khóa", "Locked");
             add("ui.builder.target", "Lên cấp {n}", "To Lv {n}");
             add("ui.builder.done", "Xong", "Done");
 

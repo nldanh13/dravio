@@ -461,7 +461,6 @@
     "ui.builder.done",
     "ui.builder.idle",
     "ui.builder.locked",
-    "ui.builder.locked_short",
     "ui.builder.target",
     "ui.campaign.active",
     "ui.campaign.away",

@@ -70,8 +70,8 @@ Nguồn: [D02-Tutorial-Detail](../01-Gameplay/D02-Tutorial-Detail.md), `tutorial
 | Thanh tài nguyên 6 số | C-03 | Rút gọn (12,4K), chạm mở `resource_ledger`. Số tăng chạy 300 ms khi có receipt |
 | Avatar thủ lĩnh | C-04 | Ảnh + cấp + vòng XP; mở `leader_profile` |
 | 4 nút chính | C-01 | 64 dp; chấm số trên "Việc cần làm" |
-| Menu phụ | C-02 | 48 dp, nhãn chữ bên trái mỗi biểu tượng, ẩn khi tính năng chưa mở |
-| Thanh thợ | C-12 | 1–3 ô, đếm ngược theo giây client; ô rảnh/khóa gộp thành một hàng chip thấp |
+| Menu phụ | C-02 | 48 dp, nhãn chữ hiện khi chạm giữ, ẩn khi tính năng chưa mở |
+| Thanh thợ | C-12 | 1–3 ô, đếm ngược theo giây client; ô rảnh/khóa thu thành một hàng biểu tượng búa 48 dp |
 | Bong bóng thu hoạch | C-20 | Nổi trên công trình đầy ≥ 50%; chạm = `building.collect` |
 | Biểu tượng trên đầu rồng | C-21 | Chỉ khi có hậu quả: đói, kiệt sức, sức khỏe thấp, ấp/tiến hóa xong (D21.14) |
 
