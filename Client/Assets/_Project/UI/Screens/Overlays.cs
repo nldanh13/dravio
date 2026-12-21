@@ -267,13 +267,14 @@ namespace Dravio.UI.Screens
             var safe = Ui.Node("BannerSafe", layer);
             Ui.Stretch(safe);
             safe.gameObject.AddComponent<SafeAreaFitter>();
-            var bg = Ui.Image(safe, "Banner", Tokens.Warning, Tokens.RadiusS);
-            Ui.Place(bg.rectTransform, Ui.TopCenter, new Vector2(0, -64), new Vector2(360, 40));
+            // Dải mảnh 24 dp sát mép trên, rộng theo chữ: không rơi giữa màn che tab hay nội dung.
+            var bg = Ui.Image(safe, "Banner", Tokens.Warning, 12);
+            Ui.Place(bg.rectTransform, Ui.TopCenter, new Vector2(0, -2), new Vector2(200, 24));
             UxId.Tag(bg.gameObject, "island.banner");
             var b = bg.gameObject.AddComponent<NetworkBanner>();
             b._bg = bg;
-            b._text = Ui.Text(bg.rectTransform, "Text", "", Tokens.TypeBody, Tokens.TextOnBrand, TextAnchor.MiddleCenter, true);
-            Ui.Stretch(b._text.rectTransform, 12, 12, 8, 8);
+            b._text = Ui.Text(bg.rectTransform, "Text", "", Tokens.TypeCaption, Tokens.TextOnBrand, TextAnchor.MiddleCenter, true, FontStyle.Bold);
+            Ui.Stretch(b._text.rectTransform, 12, 12, 2, 2);
             bg.gameObject.SetActive(false);
 
             var corner = Ui.Image(safe, "NetCue", Tokens.BgPanel, Tokens.RadiusPill);
@@ -369,8 +370,8 @@ namespace Dravio.UI.Screens
         {
             var parent = (RectTransform)transform.parent;
             float available = parent.rect.width > 0 ? parent.rect.width : Tokens.CanvasDp.x;
-            float width = Mathf.Min(360, Mathf.Max(1, available - 2 * Tokens.HudMargin));
-            Ui.Place(_bg.rectTransform, Ui.TopCenter, new Vector2(0, -64), new Vector2(width, Mathf.Max(40, Ui.TextHeight(_text, width - 24) + 16)));
+            float width = Mathf.Min(Mathf.Ceil(_text.preferredWidth) + 28, Mathf.Max(1, available - 2 * Tokens.HudMargin));
+            Ui.Place(_bg.rectTransform, Ui.TopCenter, new Vector2(0, -2), new Vector2(width, Mathf.Max(24, Ui.TextHeight(_text, width - 24) + 4)));
         }
 
         void OnRectTransformDimensionsChange()

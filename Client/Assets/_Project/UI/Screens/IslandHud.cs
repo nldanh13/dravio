@@ -113,8 +113,8 @@ namespace Dravio.UI.Screens
 
             // Chỉ là chữ trên dải của thẻ mục tiêu: không hộp, không khối xanh, không ô vuông biểu tượng.
             var chip = Ui.Button(_shared.GoalSlot, ButtonKind.Flat, "", "journey.chip");
+            Ui.Bold(chip.Label, Tokens.TypeBody);
             chip.Label.fontSize = Tokens.TypeBody;
-            chip.Label.fontStyle = FontStyle.Bold;
             Ui.Stretch(chip.Label.rectTransform, 4, 12, 0, 0);
             _journeyChip = (RectTransform)chip.transform;
             Ui.Size(chip, 160, Tokens.TouchMin);

@@ -137,6 +137,14 @@ namespace Dravio.UI.Kit
         /// <summary>Đổi chữ đã tạo sang đậm, đúng font của skin. Không gán fontStyle trực tiếp.</summary>
         public static void Bold(Text t, int sp = Tokens.TypeBody) => ApplyFont(t, sp, FontStyle.Bold);
 
+        /// <summary>Bóng đổ mềm tông nâu ấm: tách lớp thẻ/nút khỏi nền bằng chiều sâu thay vì kẻ viền cứng.</summary>
+        public static void SoftShadow(Graphic g)
+        {
+            var shadow = g.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0.36f, 0.22f, 0.1f, 0.2f);
+            shadow.effectDistance = new Vector2(0, -2);
+        }
+
         /// <summary>Nút theo loại; kích thước mặc định theo token (≥ 48 dp chạm).</summary>
         public static UiButton Button(Transform parent, ButtonKind kind, string label, string uxId, Vector2? size = null)
         {
@@ -150,11 +158,17 @@ namespace Dravio.UI.Kit
             b.HeightFloor = sz.y;
             b.RoundDiameter = sz.x;
 
-            float radius = kind == ButtonKind.Round || kind == ButtonKind.Icon ? sz.y / 2f : Tokens.RadiusM;
+            // C-01b phụ (lọc, sắp xếp, đổi chế độ, xem): viên kem viền nâu nhạt, không art bóng, phần nhìn 36 dp
+            // giữa ô chạm 48. Chỉ nút chính (Primary) mang màu nổi (UX05 C-01b).
+            const float secondaryInset = 6;
+            float radius = kind == ButtonKind.Round || kind == ButtonKind.Icon ? sz.y / 2f
+                : kind == ButtonKind.Secondary ? (sz.y - 2 * secondaryInset) / 2f : Tokens.RadiusM;
             var bgRt = Node("Bg", rt);
             float bgHeight = kind == ButtonKind.Round ? sz.x : 0;
             if (kind == ButtonKind.Round)
                 Place(bgRt, TopCenter, Vector2.zero, new Vector2(sz.x, sz.x));
+            else if (kind == ButtonKind.Secondary)
+                Stretch(bgRt, 0, 0, secondaryInset, secondaryInset);
             else
                 Stretch(bgRt);
             b.Background = bgRt.gameObject.AddComponent<Image>();
@@ -168,7 +182,8 @@ namespace Dravio.UI.Kit
                 float slop = CanvasFit.TouchSlop(Mathf.Min(sz.x, sz.y));
                 b.Background.raycastPadding = new Vector4(-slop, -slop, -slop, -slop);
             }
-            b.Skinned = Skin.Apply(b.Background, "button." + kind.ToString().ToLowerInvariant());
+            b.Skinned = kind != ButtonKind.Secondary && Skin.Apply(b.Background, "button." + kind.ToString().ToLowerInvariant());
+            if (kind == ButtonKind.Secondary) SoftShadow(b.Background);
 
             b.Outline = Ring(bgRt, "Outline", Tokens.TextSecondary, kind == ButtonKind.Round ? 64 : radius, 2f);
 
@@ -203,11 +218,12 @@ namespace Dravio.UI.Kit
                 outline.effectDistance = new Vector2(1.2f, -1.2f);
                 var shadow = b.Caption.gameObject.AddComponent<Shadow>();
                 shadow.effectColor = new Color(0, 0, 0, 0.8f);
-                b.Caption.fontStyle = FontStyle.Bold;
+                Bold(b.Caption, Tokens.TypeCaption);
             }
             else
             {
-                int sp = kind == ButtonKind.Primary ? Tokens.TypeLabel : Skin.Size("size.button", Tokens.TypeBody);
+                int sp = kind == ButtonKind.Primary ? Tokens.TypeLabel : kind == ButtonKind.Secondary ? Tokens.TypeSmall
+                    : Skin.Size("size.button", Tokens.TypeBody);
                 b.Label = Text(rt, "Label", label, sp, Tokens.TextPrimary, TextAnchor.MiddleCenter, kind != ButtonKind.Icon,
                     kind == ButtonKind.Primary ? FontStyle.Bold : FontStyle.Normal);
                 Stretch(b.Label.rectTransform, 12, 12, 0, 0);

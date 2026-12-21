@@ -478,8 +478,8 @@ namespace Dravio.UI.Screens
             _settings = Own((RectTransform)_buttons["island.side.settings"].btn.transform);
             var more = _buttons[MoreId].btn;
             more.transform.SetSiblingIndex(1);
+            Ui.Bold(more.Label, Tokens.TypeHeading);
             more.Label.fontSize = Tokens.TypeHeading;
-            more.Label.fontStyle = FontStyle.Bold;
             more.Clicked += () =>
             {
                 if (!CanNavigate(more)) return;

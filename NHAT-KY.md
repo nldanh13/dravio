@@ -20,6 +20,13 @@
 
 ## Những lần cập nhật gần nhất
 
+### 22/12/2026 · Màn con gọn và thống nhất hơn
+
+- Nút phụ (lọc, sắp xếp, đổi chế độ, Xem…, Đi tới) thành viên kem 36 dp viền nâu nhạt, chữ 14 sp, không còn khối xanh bóng; chỉ nút chính mang màu.
+- Thanh tiêu đề màn con mỏng hơn (tiêu đề 20 sp, hàng 40); "‹" chỉ hiện khi vào sâu hơn một tầng, "‹ ×" là chữ không hộp.
+- Ô Kỹ năng, Trang bị, Gen trong hồ sơ rồng dùng khung kem như thẻ, bỏ viền nâu 1 px. Banner mạng thành dải mảnh 24 dp sát mép trên.
+- Tông ấm hơn (skin Đảo nhiệt đới): thẻ tối hơn nền một bậc + bóng nâu mềm, xanh dương nhấn thành xanh ngọc lì, xanh lá thành rêu dịu; cỏ đảo ô-liu bớt chói, nắng vàng nhẹ.
+
 ### 22/12/2026 · HUD đảo bớt hộp bọc, gom tầng
 
 - Nút phụ không còn hộp vuông: chính biểu tượng (bóng đổ) là nút, vùng chạm vẫn 48. Dải tài nguyên, viên Thợ và thẻ mục tiêu là dải mảnh 30–40 dp bán trong suốt. Lề HUD 8 dp, avatar 56, nút tròn chính 48 có nhãn viền nâu.

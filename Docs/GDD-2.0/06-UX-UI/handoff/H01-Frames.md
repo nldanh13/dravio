@@ -35,11 +35,11 @@ Riêng `battle_replay` (cảnh trận toàn màn + lớp UI mỏng) và `placeme
 
 ```
 Screen_<screen_id>                 (root, an toàn theo safe-area, khóa ngang)
-├─ TopBar                          56 dp
-│  ├─ Back            C-02 48      (*.top.back)
-│  ├─ Title           26 sp        (*.top.title)
+├─ TopBar                          44 dp (hàng 40 + lề 4)
+│  ├─ Back            chữ ‹, chạm 48 (*.top.back) — chỉ hiện khi sâu hơn một tầng; màn mở từ đảo chỉ có ×
+│  ├─ Title           20 sp        (*.top.title)
 │  ├─ TopRight        chip/nút phụ (*.top.balance, lọc, Nhận tất cả…)
-│  └─ Close           C-02 48      (*.top.close)
+│  └─ Close           chữ ×, chạm 48 (*.top.close)
 ├─ TabBar (tùy)                    C-07, 56 dp; ngang (K3) hoặc dọc (K4)
 ├─ Body                            vùng gắn dữ liệu, theo mẫu K3/K4/K5
 │  ├─ ListPane / Slots / Model
