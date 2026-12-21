@@ -16,14 +16,35 @@ namespace Dravio.UI.Navigation
         [Serializable] sealed class ChatRequest : ActionRequest { public string text; }
         [Serializable] sealed class TicketRequest : ActionRequest { public string id, category; }
         TicketRequest _ticketDraft;
+        [Serializable] class GovRequest : ActionRequest { public string requestId; }
+        [Serializable] class GovTarget : GovRequest { public string id; }
+        [Serializable] sealed class GovRank : GovTarget { public int rank; }
+        [Serializable] sealed class GovMask : GovTarget { public int mask; }
+        [Serializable] sealed class GovConfirmTarget : GovTarget { public bool confirmed; }
+        [Serializable] sealed class GovConfirm : GovRequest { public bool confirmed; }
+        GovRequest _govDraft;
+        string _govKey, _govConfirm, _govSelected;
+
         [Serializable] sealed class WatchRequest : ActionRequest { public int x, y; }
 
 #pragma warning disable 0649 // JsonUtility reads server-owned projections.
-        [Serializable] sealed class Player { public string id, name; public int power, hq; }
+        [Serializable] sealed class Player { public string id, name; public int power, hq, rank, mask; public bool seasoned; public long probationUntil; }
         [Serializable] sealed class Guild { public string id, name; public int count; }
         [Serializable] sealed class Message { public string id, sender, name, text; public long at; }
         [Serializable] sealed class RallyReport { public string id; public long at; public bool win; public int turns, hp, teams; }
         [Serializable] sealed class GuildEvent { public string name, action; public long at; }
+        [Serializable] sealed class Governance
+        {
+            public bool enabled, leaderAway, dormant;
+            public int rank, mask, kicksLeft, guildKicksLeft;
+            public long probationUntil, disbandAt;
+        }
+        [Serializable] sealed class GovernanceEvent
+        {
+            public string id, actor, target, action;
+            public int detail;
+            public long at;
+        }
         [Serializable] sealed class Ticket { public string id, category; public long at; }
         [Serializable] sealed class Rally
         {
@@ -70,6 +91,8 @@ namespace Dravio.UI.Navigation
             public string ticketReceipt;
             public Ticket[] tickets;
             public GuildEvent[] guildLog;
+            public Governance governance;
+            public GovernanceEvent[] governanceAudit;
             public Player[] players;
             public Guild[] guilds;
             public Player[] members;
@@ -101,7 +124,7 @@ namespace Dravio.UI.Navigation
                     break;
                 case Page.Guild:
                     visible.blocked = _frame.blocked;
-                    if (Joined) { visible.members = _frame.members; visible.players = _frame.players; visible.guildLog = _frame.guildLog; }
+                    if (Joined) { visible.members = _frame.members; visible.players = _frame.players; visible.guildLog = _frame.guildLog; visible.governance = _frame.governance; visible.governanceAudit = _frame.governanceAudit; }
                     else visible.guilds = _frame.guilds;
                     break;
                 case Page.Chat:
@@ -115,11 +138,12 @@ namespace Dravio.UI.Navigation
                     break;
                 case Page.Rally:
                     visible.rally = _frame.rally;
+                    visible.governance = _frame.governance;
                     visible.rallyReports = _frame.rallyReports;
                     visible.contest = _frame.contest;
                     break;
             }
-            return JsonUtility.ToJson(visible) + _confirmLeave + "/" + _x + "/" + _y;
+            return JsonUtility.ToJson(visible) + _confirmLeave + _govConfirm + _govSelected + "/" + _x + "/" + _y;
         }
 
         void Receive(string json)
@@ -129,14 +153,24 @@ namespace Dravio.UI.Navigation
             catch (ArgumentException) { _wire.Dispose(); return; }
             if (next?.op == "error")
             {
-                if (next.ack == _pending?.op) _pending = null;
+                if (next.ack == _pending?.op)
+                {
+                    if (_pending is GovRequest) { _govDraft = null; _govKey = null; _govConfirm = null; }
+                    _pending = null;
+                }
                 if (next.code == "CLIENT_UPDATE_REQUIRED")
                 {
                     _updateRequired = true;
                     _retries = 4;
                     Notice(Loc.Get("ui.realm.update_required"), true);
                 }
-                else Notice(next.text, true);
+                else
+                {
+                    string key = next.code == "ERR_PROBATION_ACTIVE" ? "ui.realm.gov.probation" :
+                        next.code == "ERR_DAILY_KICK_QUOTA" ? "ui.realm.gov.quota_error" :
+                        next.code == "ERR_ALLIANCE_PERMISSION" ? "ui.realm.gov.denied" : null;
+                    Notice(key == null ? next.text : Loc.Get(key), true);
+                }
                 if (_frame == null) _wire.Dispose();
                 return;
             }
@@ -152,6 +186,7 @@ namespace Dravio.UI.Navigation
             next.members ??= Array.Empty<Player>();
             next.chat ??= Array.Empty<Message>();
             next.guildLog ??= Array.Empty<GuildEvent>();
+            next.governanceAudit ??= Array.Empty<GovernanceEvent>();
             next.rallyReports ??= Array.Empty<RallyReport>();
             next.tickets ??= Array.Empty<Ticket>();
             next.blocked ??= Array.Empty<string>();
@@ -176,6 +211,7 @@ namespace Dravio.UI.Navigation
                     _ticketDraft = null;
                     Notice(Loc.Format("ui.realm.cs.sent", Loc.Current, ("id", next.ticketReceipt)));
                 }
+                if (_pending is GovRequest) { _govDraft = null; _govKey = null; _govConfirm = null; }
                 if (_pending.op == "chat") _nextMessage = Time.unscaledTime + 5f;
                 _pending = null;
             }
@@ -184,6 +220,8 @@ namespace Dravio.UI.Navigation
                 _lastGuild = next.guildId;
                 _draft = "";
                 _confirmLeave = false;
+                _govConfirm = null;
+                _govSelected = null;
             }
             bool newFight = next.duel != null && _frame != null && next.duel.id != _frame.duel?.id;
             if (newFight)

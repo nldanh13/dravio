@@ -50,7 +50,7 @@ test('Unity C# transports play two real islands, AOI, consent, alliance, chat, r
     scoped.searchParams.set('options','-c search_path=' + schema);
     const env = {...process.env, DATABASE_URL:scoped.href, REDIS_URL:redis,
       DRAVIO_REALM_ID:realm, DRAVIO_REALM_PORT:'0', DRAVIO_REALM_SOCIAL_PORT:'0',
-      DRAVIO_REALM_MIN_CLIENT:'2', DRAVIO_REALM_AMBIENT:'1', DRAVIO_REALM_FTUE:'1', DRAVIO_REALM_SUPPORT:'1'};
+      DRAVIO_REALM_MIN_CLIENT:'2', DRAVIO_REALM_AMBIENT:'1', DRAVIO_REALM_FTUE:'1', DRAVIO_REALM_SUPPORT:'1', DRAVIO_REALM_GOVERNANCE:'1'};
     const game = config => execFileSync('dotnet', [resolve(dll), '--realm-test'],
       {cwd,input:JSON.stringify(config)+'\n',timeout:25000,encoding:'utf8'});
     game({seed:root});

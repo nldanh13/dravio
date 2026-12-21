@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { WebSocketServer, WebSocket } from 'ws';
+import { govOps } from './governance.mjs';
 import { createAllianceService, cleanText } from './alliance.mjs';
 import { createDuels, reject } from './battle.mjs';
 import { compatible } from './version.mjs';
@@ -30,7 +31,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
     }, 80);
   }
   const arena = await createDuels({pool, realmId, fence, profile, online: id => peers.has(id)});
-  const alliance = await createAllianceService({pool, redis, realmId, notify, profile, fence});
+  const alliance = await createAllianceService({pool, redis, realmId, notify, profile, fence, online:()=>[...players].map(([id,p])=>({id,power:p.power}))});
   const support = process.env.DRAVIO_REALM_SUPPORT === '1' ? await createSupport({pool,realmId,fence}) : null;
   const status = createServer({headersTimeout: 5000, requestTimeout: 10000}, (req, res) => {
     const m = meter();
@@ -77,7 +78,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
     stats.commands++;
     return track(command(p, data).catch(err => {
       stats.rejected++;
-      send(p, {op:'error', ack:data.op, text:err?.publicMessage || invalid});
+      send(p, {op:'error', ack:data.op, text:err?.publicMessage || invalid, code:err?.publicCode});
     }).finally(() => finish(p)));
   }
   async function push(p, ack, receipt = null) {
@@ -96,7 +97,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       ...arena.offer(p.id), duel:p.duel, supportAvailable:!!support, tickets, ticketReceipt:receipt });
   }
 
-  function onProfile(id, raw) {
+  async function onProfile(id, raw) {
     const data = raw && JSON.parse(raw);
     if (!data?.ready) {
       players.delete(id);
@@ -109,6 +110,8 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       try { name = cleanText(data.name, {guild:true}); }
       catch { name = 'Thủ lĩnh ' + id.slice(0,4); }
       const power = team.reduce((sum, u) => sum + u.atk + u.def + Math.floor(u.hp / 10), 0);
+      const first=!players.has(id);
+      if(first)await alliance.observe(id,power);
       players.set(id, {name,hq,power,team,flights,sites});
     }
     notify();
@@ -149,7 +152,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       const receipt = await support.submit(p.id,data,p.clientVersion);
       await push(p,data.op,receipt);
       return;
-    } else if (guild.has(data.op)) await alliance.action(p.id, data);
+    } else if ((guild.has(data.op)||govOps.has(data.op))) await alliance.action(p.id, data);
     else if (data.op !== 'refresh') reject('Thao tác không hợp lệ.');
     await push(p, data.op);
   }
