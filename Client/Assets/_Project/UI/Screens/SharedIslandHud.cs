@@ -489,7 +489,7 @@ namespace Dravio.UI.Screens
             more.SetLabel("");
             for (int i = 0; i < 3; i++)
             {
-                var bar = Ui.Image(more.Background.transform, "Bar" + i, Tokens.Hex("#FFF8E7"), 1.5f);
+                var bar = Ui.Image(more.Background.transform, "Bar" + i, Tokens.TextOnScene, 1.5f);
                 Ui.Place(bar.rectTransform, Ui.Center, new Vector2(0, (1 - i) * 7), new Vector2(22, 3.5f));
                 var sh = bar.gameObject.AddComponent<Shadow>();
                 sh.effectColor = new Color(0.24f, 0.14f, 0.06f, 0.75f);
