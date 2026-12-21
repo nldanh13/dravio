@@ -43,9 +43,13 @@ namespace Dravio.Domain.Presenters
         public static string DisplayName(DragonState d, Lang lang) =>
             string.IsNullOrEmpty(d.Nickname) ? d.SpeciesName.Get(lang) : d.Nickname;
 
+        internal static bool Reserved(DragonState d) => d?.Task?.Kind == "expedition" || d?.Task?.Kind == "core";
+
         public static string TaskText(DragonState d, long now, Lang lang)
         {
             if (d.Task == null) return Loc.Get("ui.task.resting", lang);
+            if (d.Task.Kind == "core")
+                return new Text2("Chăm Lõi Đảo", "Tending the Island Core").Get(lang) + " · " + Fmt.Countdown(d.Task.EndAt - now, lang);
             if (d.Task.Kind == "expedition")
                 return new Text2("Viễn chinh", "Expedition").Get(lang) + " · " + Fmt.Countdown(d.Task.EndAt - now, lang);
             string key = d.Task.Kind == "build" ? "ui.task.build" : d.Task.Kind == "breed" ? "ui.task.breed" : "ui.task.production";
@@ -127,7 +131,7 @@ namespace Dravio.Domain.Presenters
             int hungry = 0;
             foreach (var d in s.Dragons)
             {
-                if (d.Satiety >= rules.HungerNormalMin) continue;
+                if (Reserved(d) || d.Satiety >= rules.HungerNormalMin) continue;
                 hungry++;
                 need += FoodToFull(d, rules);
             }
@@ -206,7 +210,8 @@ namespace Dravio.Domain.Presenters
 
             long food = FoodToFull(d, rules);
             string blocked = null;
-            if (d.Satiety >= 100) blocked = "ui.reason.full";
+            if (Reserved(d)) blocked = "error.BUSY";
+            else if (d.Satiety >= 100) blocked = "ui.reason.full";
             else if (s.Balance("food") < food) blocked = "ui.reason.no_food";
             vm.Feed = WriteAction(s, lang, "dprof.ov.feed", "UI_dragon_profile_feed",
                 Loc.Get("ui.btn.feed", lang) + (food > 0 ? " · " + Fmt.Number(food, NumberStyle.Full, lang) : ""),

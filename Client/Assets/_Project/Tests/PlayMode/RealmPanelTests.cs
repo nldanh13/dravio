@@ -81,6 +81,14 @@ namespace Dravio.Tests
                 yield return null;
                 Assert.IsNotNull(Find("resolve"));
                 Assert.IsNull(Find("support"));
+                Assert.IsNull(Find("beacon"));
+                Receive(Base + "\"contest\":{\"id\":\"42\",\"endsAt\":200,\"scores\":[{\"id\":\"g\",\"name\":\"Bình Minh\",\"count\":1}]}}");
+                yield return null;
+                Assert.IsNotNull(Find("beacon"));
+                Receive(Base + "\"contest\":{\"id\":\"42\",\"endsAt\":200,\"joined\":true}}");
+                yield return null;
+                Assert.IsNull(Find("beacon"));
+
             }
             finally { Object.Destroy(root); }
         }

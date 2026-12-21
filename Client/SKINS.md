@@ -96,6 +96,12 @@ approve icon.res.gold = sha256:<64 hex> 64x64 by:<người duyệt> on:2026-12-0
 - `color.world.window_glow`
 - `color.world.foam`
 - `color.world.heart`
+- `color.world.core.basalt`
+- `color.world.core.gold`
+- `color.world.core.frost`
+- `color.world.core.alert`
+- `color.world.core.protected`
+- `color.world.core.jade`
 - `color.world.ambient_sky`
 - `color.world.ambient_equator`
 - `color.world.ambient_equator_night`
@@ -252,6 +258,7 @@ Không bắt buộc; skin không khai báo thì giữ font tạm và cỡ chữ 
 | `bg.screen.dragon_growth` | Background | 768 × 432 | — | Nền riêng màn dragon_growth |
 | `bg.screen.campaign` | Background | 768 × 432 | — | Nền riêng màn campaign |
 | `bg.screen.battle_history` | Background | 768 × 432 | — | Nền riêng màn battle_history |
+| `bg.screen.island_core` | Background | 768 × 432 | — | Nền riêng màn island_core |
 | `illus.sys.force_update` | Illustration | 120 × 120 | — | Minh họa màn hệ thống force_update |
 | `illus.sys.maintenance` | Illustration | 120 × 120 | — | Minh họa màn hệ thống maintenance |
 | `illus.sys.session_replaced` | Illustration | 120 × 120 | — | Minh họa màn hệ thống session_replaced |

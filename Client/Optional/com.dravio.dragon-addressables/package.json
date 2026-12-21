@@ -1,0 +1,10 @@
+{
+  "name": "com.dravio.dragon-addressables",
+  "displayName": "Dravio Dragon Addressables",
+  "version": "1.0.0",
+  "unity": "6000.0",
+  "description": "Local, approved dragon art for Dravio.",
+  "dependencies": {
+    "com.unity.addressables": "2.10.4"
+  }
+}

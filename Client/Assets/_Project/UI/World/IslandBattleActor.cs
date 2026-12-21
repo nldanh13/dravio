@@ -21,6 +21,7 @@ namespace Dravio.UI.World
             public const int Travel = 4;
             readonly Transform _root, _body, _head, _jaw, _tail, _left, _right, _burst, _charge, _ray;
             readonly Transform _orb;
+            readonly DragonVisual _visual;
             readonly RectTransform _badge, _shield;
             readonly ProgressBar _hp;
             readonly Text _number;
@@ -45,7 +46,7 @@ namespace Dravio.UI.World
                 _hover = _enemy && (entry.Ref == "ENM_003" || entry.Ref == "ENM_010" ||
                     entry.Ref == "ENM_015" || entry.Ref == "ENM_016");
 
-                DragonModel rig;
+                DragonModel rig = null;
                 Color main = Tokens.Placeholder;
                 Dictionary<string, Color> accent = null;
                 if (_enemy)
@@ -53,33 +54,48 @@ namespace Dravio.UI.World
                     rig = IslandBattleFoes.Build(entry.Ref);
                     _scale = IslandBattleFoes.IsBoss(entry.Ref) ? .86f : .62f;
                 }
-                else if (portrait != null)
-                {
-                    var species = SpeciesCatalog.P1.Get(portrait.SpeciesId);
-                    int age = portrait.Age == AgeStage.Adult ? 2 : portrait.Age == AgeStage.Juvenile ? 1 : 0;
-                    rig = DragonShapes.Build(species?.FamilyId, age, true);
-                    accent = new Dictionary<string, Color>();
-                    main = new PortraitTraits(portrait.Traits).Apply(rig, age, Tokens.Element(portrait.Element), accent);
-                    _scale = age == 0 ? .53f : age == 1 ? .60f : .66f;
-                }
                 else
                 {
-                    var dragon = read?.ActiveDragons?.FirstOrDefault(row => row?.Id == entry.Ref);
-                    AuthoritativeIslandProjection.TryDragonPreview(read, dragon, out var appearance);
-                    int age = appearance?.Size == AgeSize.Small ? 0 : appearance?.Size == AgeSize.Large ? 2 : 1;
-                    rig = DragonShapes.Build(appearance?.FamilyId, age, true);
-                    if (appearance != null) main = Tokens.Element(appearance.ElementId);
+                    int age;
+                    string family;
+                    if (portrait != null)
+                    {
+                        family = SpeciesCatalog.P1.Get(portrait.SpeciesId)?.FamilyId;
+                        age = portrait.Age == AgeStage.Adult ? 2 : portrait.Age == AgeStage.Juvenile ? 1 : 0;
+                        main = Tokens.Element(portrait.Element);
+                    }
+                    else
+                    {
+                        var dragon = read?.ActiveDragons?.FirstOrDefault(row => row?.Id == entry.Ref);
+                        AuthoritativeIslandProjection.TryDragonPreview(read, dragon, out var appearance);
+                        age = appearance?.Size == AgeSize.Small ? 0 : appearance?.Size == AgeSize.Large ? 2 : 1;
+                        family = appearance?.FamilyId;
+                        if (appearance != null) main = Tokens.Element(appearance.ElementId);
+                    }
                     _scale = age == 0 ? .53f : age == 1 ? .60f : .66f;
+                    _visual = DragonVisual.Spawn(_body, family, main);
+                    if (_visual == null)
+                    {
+                        rig = DragonShapes.Build(family, age, true);
+                        if (portrait != null)
+                        {
+                            accent = new Dictionary<string, Color>();
+                            main = new PortraitTraits(portrait.Traits).Apply(rig, age, main, accent);
+                        }
+                    }
                 }
-                _height = rig.HeadTop.Y * _scale;
-                Color Tint(string key) => _enemy ? IslandBattleFoes.Tint(entry.Ref, key) :
-                    accent != null && accent.TryGetValue(key, out var color) ? color : MeshKit.Dragon(key, main);
-                arena.Part(_body, "Torso", rig.Body, Tint);
-                _head = arena.Part(_body, "Head", rig.Head, Tint, rig.HeadPivot);
-                _jaw = arena.Part(_head ?? _body, "Jaw", rig.Jaw, Tint, rig.JawPivot);
-                _tail = arena.Part(_body, "Tail", rig.Tail, Tint, rig.TailPivot);
-                _left = arena.Part(_body, "WingL", rig.WingL, Tint, rig.WingLPivot);
-                _right = arena.Part(_body, "WingR", rig.WingR, Tint, rig.WingRPivot);
+                _height = (_visual?.Height ?? rig.HeadTop.Y) * _scale;
+                if (_visual == null)
+                {
+                    Color Tint(string key) => _enemy ? IslandBattleFoes.Tint(entry.Ref, key) :
+                        accent != null && accent.TryGetValue(key, out var color) ? color : MeshKit.Dragon(key, main);
+                    arena.Part(_body, "Torso", rig.Body, Tint);
+                    _head = arena.Part(_body, "Head", rig.Head, Tint, rig.HeadPivot);
+                    _jaw = arena.Part(_head ?? _body, "Jaw", rig.Jaw, Tint, rig.JawPivot);
+                    _tail = arena.Part(_body, "Tail", rig.Tail, Tint, rig.TailPivot);
+                    _left = arena.Part(_body, "WingL", rig.WingL, Tint, rig.WingLPivot);
+                    _right = arena.Part(_body, "WingR", rig.WingR, Tint, rig.WingRPivot);
+                }
 
                 Color team = _enemy ? Tokens.DangerText : Tokens.SuccessText;
                 var mark = new ProcMesh();
@@ -221,6 +237,15 @@ namespace Dravio.UI.World
                 float hit = still ? 0 : Mathf.Clamp01(1 - (t - _hit) / 3.2f);
                 float down = !unit.Defeated ? 0 : still ? 1 : Mathf.SmoothStep(0, 1, (t - FallTick) / 4);
                 if (unit.Defeated) { phase = wind = strike = walk = 0; }
+                // Sample the replay clock, including pause and rewind. No animation event changes HP or timing.
+                if (_visual != null)
+                {
+                    if (unit.Defeated) _visual.Sample(DragonPose.Defeat, down);
+                    else if (hit > 0) _visual.Sample(DragonPose.Hit, 1 - hit);
+                    else if (strike > 0) _visual.Sample(DragonPose.Attack, 1 - strike);
+                    else if (wind > 0) _visual.Sample(DragonPose.Windup, (t - _wind) / Travel);
+                    else _visual.Sample(_moving ? DragonPose.Walk : DragonPose.Idle, t * .1f, loop: true);
+                }
                 if (_aim >= 0) Face(arena._actors[_aim]._root.localPosition - _root.localPosition);
                 _root.localRotation = Quaternion.Euler(0, _yaw, 0);
                 float rise = .09f * walk + .07f * strike + .08f * hit;

@@ -1494,6 +1494,95 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Island_core_keeps_the_warning_team_but_never_reuses_a_held_order()
+        {
+            UiButton Button(string id) => UxId.Find(_root.transform, id).GetComponent<UiButton>();
+            var state = _ctx.State;
+            var core = state.Core;
+            _ctx.Campaign = true;
+            _root.Open("island_core");
+            Assert.AreEqual(0, _root.StackDepth);
+            typeof(IslandCoreState).GetProperty(nameof(IslandCoreState.Enabled)).SetValue(core, true);
+            _root.Open("campaign");
+            yield return null;
+            Button("campaign.island_core").SimulateClick();
+            yield return null;
+            Assert.AreEqual(1, _root.StackDepth, "Leave room for a replay");
+            Assert.AreEqual("island_core", _root.Stack[0].ScreenId);
+            Assert.IsFalse(Button("core.submit").Interactable, "HQ is upgrading");
+            state.Jobs.Clear();
+            state.NotifyChanged();
+            Assert.IsTrue(Button("core.submit").Interactable);
+            Assert.IsFalse(Button("core.pick.DRG_A5").Interactable, "Baby");
+            Button("core.pick.DRG_A2").SimulateClick();
+            StringAssert.Contains("15s", Button("core.submit").Label.text);
+
+            core.StageId = "PVE_001";
+            core.StormAt = _ctx.Now + 1;
+            core.EndsAt = core.StormAt + IslandCoreState.StormSeconds;
+            state.NotifyChanged();
+            Button("core.pick.DRG_A2").SimulateClick();
+            var warning = Button("core.submit");
+            Assert.IsFalse(warning.Interactable);
+            ((FixedClock)_ctx.Clock).NowSeconds++;
+            state.NotifyPresentationChanged();
+            var order = Button("core.submit");
+            Assert.AreNotSame(warning, order);
+            Assert.IsTrue(order.Interactable);
+            StringAssert.Contains("1/5", order.Label.text);
+            Button("core.shelter").SimulateClick();
+            var confirmation = Button("core.submit");
+            Assert.AreNotSame(order, confirmation);
+            Assert.IsFalse(order.gameObject.activeSelf);
+            _ctx.CampaignBusy = true;
+            state.NotifyPresentationChanged();
+            Assert.IsFalse(Button("core.submit").Interactable);
+            _ctx.CampaignBusy = false;
+            state.NotifyPresentationChanged();
+            Assert.AreNotSame(confirmation, Button("core.submit"));
+            confirmation.SimulateClick();
+            Assert.IsEmpty(state.Pending);
+            ((FixedClock)_ctx.Clock).NowSeconds = core.EndsAt;
+            state.NotifyPresentationChanged();
+            Assert.IsNull(UxId.Find(_root.transform, "core.submit"));
+            _root.Back();
+            Assert.AreEqual(0, _root.StackDepth);
+        }
+
+        [UnityTest]
+        public IEnumerator Island_core_replay_returns_to_defence_without_touching_live_pve()
+        {
+            _ctx.Campaign = true;
+            var core = _ctx.State.Core;
+            typeof(IslandCoreState).GetProperty(nameof(IslandCoreState.Enabled)).SetValue(core, true);
+            var live = _ctx.LastBattle = new Dravio.Domain.Presenters.BattleOutcome();
+            core.LastId = "example";
+            var battle = core.LastBattle = new Dravio.Domain.Presenters.BattleOutcome
+            {
+                StageId = "PVE_001", Seconds = 20, EnemyHpMax = 100, Win = true
+            };
+            battle.Team.Add("DRG_A2");
+            battle.HpMax.Add("DRG_A2", 100);
+            battle.Log.Add(new Dravio.Domain.Presenters.BattleEvent { Tick = 10, Actor = "DRG_A2", Target = "enemy", Amount = 100 });
+            battle.Portraits = Dravio.Domain.Presenters.DemoReplay.Capture(_ctx.State, battle);
+            _root.Open("island_core");
+            yield return null;
+            _root.Open("battle_replay?storm=expired");
+            _root.Open("battle_replay?storm=example&record=1");
+            _root.Open("battle_replay?storm=example&flight=example");
+            Assert.AreEqual(1, _root.StackDepth);
+            UxId.Find(_root.transform, "core.replay").GetComponent<UiButton>().SimulateClick();
+            Assert.AreEqual(2, _root.StackDepth);
+            Assert.IsNotNull(UxId.Find(_root.transform, "replay.restart"));
+            _root.Back();
+            Assert.AreEqual(1, _root.StackDepth);
+            Assert.AreEqual("island_core", _root.Stack[0].ScreenId);
+            Assert.AreSame(live, _ctx.LastBattle);
+            Assert.IsNull(_root.CurrentDialog);
+            Assert.IsEmpty(_ctx.State.Pending);
+        }
+
+        [UnityTest]
         public IEnumerator Campaign_world_hides_unexplored_islands_and_restores_flights_on_reentry()
         {
             bool reduced = Dravio.UI.Theme.DisplaySettings.ReducedMotion;

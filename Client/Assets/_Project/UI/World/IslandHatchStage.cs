@@ -28,6 +28,7 @@ namespace Dravio.UI.World
         readonly Color _element;
         readonly PortraitTraits _traits;
         Transform _baby, _head, _jaw, _tail, _left, _right;
+        DragonVisual _visual;
         float _size;
         RenderTexture _target;
         bool _disposed;
@@ -116,10 +117,17 @@ namespace Dravio.UI.World
 
         void Newborn()
         {
+            // Resolve art only after reveal, even with a warm skin cache.
+            _baby = Node("Hatchling", _stage);
+            _visual = DragonVisual.Spawn(_baby, _species.FamilyId, _element);
+            if (_visual != null)
+            {
+                _size = Mathf.Min(1.64f, 1.93f / _visual.Height, 2.4f / _visual.Length);
+                return;
+            }
             var rig = DragonShapes.Build(_species.FamilyId, 0, true);
             Portrait(rig);
             _size = Mathf.Min(1.64f, 1.93f / rig.HeadTop.Y);
-            _baby = Node("Hatchling", _stage);
             var palette = new Dictionary<string, Color> {
                 ["glint"] = Glow(Color.white), ["cheek"] = MeshKit.Nature("flower")
             };
@@ -155,6 +163,12 @@ namespace Dravio.UI.World
             _baby.localPosition = new Vector3(-.20f * stand, .32f + lift, .15f);
             _baby.localRotation = Quaternion.Euler(0, 132 + 22 * stand + 5 * wag, 0);
             _baby.localScale = scale * new Vector3(1, 1 - .11f * squash + .022f * breath, 1);
+            if (_visual != null)
+            {
+                if (t < 2.6f) _visual.Sample(DragonPose.Hatch, (t - Break) / (2.6f - Break));
+                else _visual.Sample(DragonPose.Idle, t - 2.6f, loop: true);
+                return;
+            }
             _head.localRotation = Quaternion.Euler(-16 - 12 * chirp + 3 * breath, 16 + 4 * wag,
                 -15 + 11 * stand + 4 * breath);
             _jaw.localRotation = Quaternion.Euler(5 + 26 * chirp + 3 * breath, 0, 0);

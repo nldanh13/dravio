@@ -34,6 +34,7 @@ namespace Dravio.UI.World
         sealed class Dragon
         {
             public Transform Root, Head, Eyes, Jaw, Tail, Left, Right;
+            public DragonVisual Visual;
             public float Scale, Side, Offset, TailYaw;
         }
 
@@ -131,17 +132,25 @@ namespace Dravio.UI.World
         {
             if (species == null) return null;
             int age = stage == "baby" ? 0 : stage == "juvenile" ? 1 : 2;
-            var model = DragonShapes.Build(species.FamilyId, age, true);
-            var eyes = Portrait(model, age);
-            float scale = Mathf.Min(1.13f, 1.6f / model.HeadTop.Y) * (age == 0 ? .77f : age == 1 ? .89f : 1);
+            float ageScale = age == 0 ? .77f : age == 1 ? .89f : 1;
             var d = new Dragon
             {
                 Root = Node(side > 0 ? "ParentA" : "ParentB", _stage),
-                Side = side, Scale = scale, TailYaw = species.FamilyId == "FAM_006" ? 31 : 11,
-                // Leave a little room between snouts, including the longer sea-dragon muzzle.
-                Offset = _pair ? .255f + (.74f * model.HeadPivot.Z - side * .66f * model.HeadPivot.X +
-                    .4f * DragonShapes.HeadScale(age)) * scale : .22f
+                Side = side, TailYaw = species.FamilyId == "FAM_006" ? 31 : 11
             };
+            d.Visual = DragonVisual.Spawn(d.Root, species.FamilyId, element);
+            if (d.Visual != null)
+            {
+                d.Scale = Mathf.Min(1.13f, 1.6f / d.Visual.Height, 2.2f / d.Visual.Length) * ageScale;
+                d.Offset = _pair ? .255f + .4f * d.Visual.Length * d.Scale : .22f;
+                return d;
+            }
+            var model = DragonShapes.Build(species.FamilyId, age, true);
+            var eyes = Portrait(model, age);
+            d.Scale = Mathf.Min(1.13f, 1.6f / model.HeadTop.Y) * ageScale;
+            // Leave a little room between snouts, including the longer sea-dragon muzzle.
+            d.Offset = _pair ? .255f + (.74f * model.HeadPivot.Z - side * .66f * model.HeadPivot.X +
+                .4f * DragonShapes.HeadScale(age)) * d.Scale : .22f;
             var palette = new Dictionary<string, Color> {
                 ["glint"] = Glow(Color.white), ["cheek"] = MeshKit.Nature("flower"),
                 ["iris"] = Color.Lerp(element, Color.black, .56f),
@@ -181,6 +190,15 @@ namespace Dravio.UI.World
             d.Root.localPosition = new Vector3(-dir * (d.Offset - .21f * nod), 0, 0);
             d.Root.localRotation = Quaternion.Euler(0, dir * yaw, 0);
             d.Root.localScale = d.Scale * new Vector3(1, 1 + breathing - .08f * nod + .05f * delight, 1);
+            if (d.Visual != null)
+            {
+                float gesture = t - _gestureStart;
+                if (!_pair && gesture >= 0 && gesture < 1.35f && !DisplaySettings.ReducedMotion)
+                    d.Visual.Sample(DragonPose.Happy, gesture / 1.35f);
+                else if (celebrate && t < 1.98f) d.Visual.Sample(DragonPose.Happy, t / 1.98f);
+                else d.Visual.Sample(DragonPose.Idle, local, loop: true);
+                return;
+            }
             d.Head.localRotation = Quaternion.Euler(
                 -11 + 4 * Mathf.Sin(local * 2.1f) + 15 * nod - 13 * delight + 10 * greet,
                 dir * (_pair ? -17 + 12 * Mathf.Sin(local * 1.38f) - 16 * nod : 11 + 13 * Mathf.Sin(t * 1.4f)),
@@ -221,13 +239,13 @@ namespace Dravio.UI.World
                 if (_a.Left != null) _a.Left.localRotation = Quaternion.Euler(0, 0, -open);
                 if (_a.Right != null) _a.Right.localRotation = Quaternion.Euler(0, 0, open);
             }
-            else
+            else if (_a.Visual == null)
             {
                 _a.Eyes.localScale = new Vector3(1, 1 - .9f * motion, 1);
                 _a.Head.localRotation = Quaternion.Euler(-11 - 15 * motion, 11 + 20 * motion, 4 + 13 * motion);
                 _a.Jaw.localRotation = Quaternion.Euler(3 + 17 * motion, 0, 0);
             }
-            _a.Tail.localRotation = Quaternion.Euler(10, _a.TailYaw + 26 * motion * Mathf.Sin(Tau * 2 * t), 0);
+            if (_a.Tail != null) _a.Tail.localRotation = Quaternion.Euler(10, _a.TailYaw + 26 * motion * Mathf.Sin(Tau * 2 * t), 0);
         }
 
         // Time is relative to selection or the verified start. Jump to 2.4s to skip.

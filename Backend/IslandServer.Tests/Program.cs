@@ -543,6 +543,7 @@ internal static class Program
         {
             RoomWorkerTests.Run(root.FullName);
             ExpeditionTests.Run(root.FullName);
+            SurvivalTests.Run(root.FullName);
             BreedingDraws();
             await PlayerConnection(Path.Combine(root.FullName, "Trở về đảo"));
             string realtime = Environment.GetEnvironmentVariable("DRAVIO_TEST_REALTIME");

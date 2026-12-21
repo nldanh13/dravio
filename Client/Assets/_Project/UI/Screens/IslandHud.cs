@@ -36,6 +36,14 @@ namespace Dravio.UI.Screens
             {
                 _campaign = Ui.Button(_leftContent, ButtonKind.Primary, "", "island.campaign");
                 _campaign.transform.SetAsFirstSibling();
+                _core = Ui.Button(_leftContent, ButtonKind.Secondary, "", "island.core");
+                _core.transform.SetSiblingIndex(1);
+                _core.Clicked += () =>
+                {
+                    if (isActiveAndEnabled && _core.isActiveAndEnabled && Ctx.State.Core.Enabled &&
+                        Ctx.State.Account.TutorialDone && SharedIslandHud.AllowsNavigation(_core))
+                        Ctx.Root.Open("island_core");
+                };
                 BuildDelivery();
                 _campaign.Clicked += () =>
                 {
@@ -54,6 +62,9 @@ namespace Dravio.UI.Screens
         Text _journeyStep, _journeyReward, _journeyChipText;
         UiButton _journeyGo;
         UiButton _campaign;
+#if UNITY_EDITOR || UNITY_STANDALONE
+        UiButton _core;
+#endif
         bool _journeyCollapsed;
         int _journeyNumber = -1;
         JourneyCardVM _journeyVm;
@@ -185,6 +196,19 @@ namespace Dravio.UI.Screens
             {
                 _campaign.gameObject.SetActive(!_vm.TutorialMode && _trip == null);
                 _campaign.SetLabel(Loc.Get("ui.campaign.home") + "\n" + CampaignScreen.SaveStatus(Ctx, true));
+                var c = Ctx.State.Core;
+                bool show = c.Enabled && Ctx.State.Account.TutorialDone && _campaign.gameObject.activeSelf;
+                _core.gameObject.SetActive(show);
+                if (show)
+                {
+                    var phase = c.Phase(Ctx.State, Ctx.Now);
+                    long seconds = IslandCorePresenter.Remaining(c, phase, Ctx.Now);
+                    string label = IslandCorePresenter.Title(Loc.Current);
+                    if (seconds > 0)
+                        label += "\n" + IslandCorePresenter.PhaseText(phase, Loc.Current) + " · " + seconds + "s";
+                    _core.SetLabel(label);
+                    _core.SetSelected(phase == CorePhase.Warning || phase == CorePhase.Storm);
+                }
             }
 #endif
             _reminder.gameObject.SetActive(_campaign == null && AccountPresenter.ShowReminder(Ctx.State, Ctx.Now, Ctx.SessionStart, Ctx.Root.CurrentDialog != null,
@@ -256,6 +280,12 @@ namespace Dravio.UI.Screens
                 contentHeight += height + (contentHeight > 0 ? Tokens.Space2 : 0);
             }
 #if UNITY_EDITOR || UNITY_STANDALONE
+            if (_core != null && _core.gameObject.activeSelf)
+            {
+                float height = Mathf.Max(Tokens.TouchPrimary, Ui.TextHeight(_core.Label, dockWidth - 32) + 20);
+                Ui.Size(_core, dockWidth, height);
+                contentHeight += height + (contentHeight > 0 ? Tokens.Space2 : 0);
+            }
             if (_trip != null)
             {
                 float height = Mathf.Max(Tokens.TouchPrimary, Ui.TextHeight(_tripButton.Label, dockWidth - 32) + 20);

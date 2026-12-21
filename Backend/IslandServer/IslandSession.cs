@@ -23,7 +23,7 @@ namespace Dravio.IslandServer
         FakeReceipt _last;
         bool _first = true, _failed;
 
-        internal IslandSession(string directory, Func<long> clock, bool? expeditions = null)
+        internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null)
         {
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _store = new IslandStore(directory);
@@ -44,6 +44,7 @@ namespace Dravio.IslandServer
                     _now = Math.Max(_now, _saved);
                 }
                 _island.World.Enabled = expeditions ?? (Environment.GetEnvironmentVariable("DRAVIO_EXPEDITIONS") == "1");
+                _island.Core.Enabled = survival ?? (Environment.GetEnvironmentVariable("DRAVIO_SURVIVAL") == "1");
             }
             catch { _store.Dispose(); throw; }
         }
@@ -75,6 +76,7 @@ namespace Dravio.IslandServer
                 // Building and breeding jobs leave Jobs when settled. Incubation
                 // remains claimable, so count its deadline only on the first visit.
                 _finished = settled.FindAll(c => !c.Biology).Count +
+                    (_island.Core.TendEndsAt > _previousVisit && _island.Core.TendEndsAt <= _now ? 1 : 0) +
                     _island.World.Missions.FindAll(m => m.HomeAt > _previousVisit && m.HomeAt <= _now).Count +
                     _island.Jobs.FindAll(j => j.Kind == JobKind.Incubate &&
                         j.EndAt > _previousVisit && j.EndAt <= _now).Count;
@@ -82,8 +84,10 @@ namespace Dravio.IslandServer
                     if (_island.Dragons[i].Age > ages[i]) _grown++;
             }
             var lastFlight = _island.World.LastReturn;
-            // Flights already paid for must arrive even if new departures are disabled.
-            bool changed = Expeditions.Advance(_island, _now) || settled.Count != 0 || day != _island.Quests.DayId;
+            // Every outstanding timer settles even with new actions disabled.
+            bool changed = settled.Count != 0 || day != _island.Quests.DayId;
+            changed |= Expeditions.Advance(_island, _now);
+            changed |= _island.Core.Advance(_island, _now);
             if (changed) _island.NotifyChanged();
             bool write = _first || changed || _now - _saved >= 60;
             _first = false;
@@ -107,9 +111,12 @@ namespace Dravio.IslandServer
                 else
                 {
                     if (!Allowed(q)) receipt = Reject(q, "FEATURE_LOCKED");
-                    else if (q.Endpoint.StartsWith("mission.", StringComparison.Ordinal))
+                    else if (q.Endpoint.StartsWith("mission.", StringComparison.Ordinal) ||
+                        q.Endpoint.StartsWith("core.", StringComparison.Ordinal))
                     {
-                        string error = Expeditions.Execute(_island, q, _now);
+                        string error = q.Endpoint.StartsWith("core.", StringComparison.Ordinal)
+                            ? _island.Core.Execute(_island, q, _now)
+                            : Expeditions.Execute(_island, q, _now);
                         receipt = error == null
                             ? new FakeReceipt { RequestId = q.Id, Accepted = true, SettledAt = _now }
                             : Reject(q, error);
@@ -150,6 +157,7 @@ namespace Dravio.IslandServer
             {
                 State = _island, Receipt = receipt, Now = _now, Sequence = _sequence,
                 OmitBattleHistory = !opening && receipt?.Battle == null &&
+                    !(q.Endpoint == "core.defend" && receipt?.Accepted == true) &&
                     (lastFlight == _island.World.LastReturn || _island.World.LastReturn?.Battle == null),
                 SavedAt = _saved, LastVisitAt = _previousVisit,
                 FinishedWhileAway = _finished, GrownWhileAway = _grown,
@@ -200,6 +208,7 @@ namespace Dravio.IslandServer
                     _last == null || _fingerprint?.Length != 32 || _last.Pending) ||
                 _island?.Account == null || string.IsNullOrEmpty(_island.Account.Uid) ||
                 _island.Pve.History.Exists(b => b.Sequence > _sequence || b.PlayedAt > _saved) ||
+                _island.Core.LastAt > _saved ||
                 _island.Account.CreatedAt > _saved || data.Position != data.Length)
                 throw new InvalidDataException();
         }

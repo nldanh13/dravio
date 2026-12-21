@@ -63,7 +63,7 @@ namespace Dravio.Domain.State
         }
 
         static bool Works(DragonState d, long at) =>
-            d.Task != null && d.Task.EndAt > at && d.Task.Kind != "breed";
+            d.Task != null && d.Task.EndAt > at && d.Task.Kind != "breed" && d.Task.Kind != "core";
 
         // The forecast assumes the current assignment ends on schedule and
         // no more food arrives. Feeding before the threshold can improve it.
@@ -132,7 +132,7 @@ namespace Dravio.Domain.State
             // After 200 hours of uninterrupted activity all three bounded
             // meters have reached their limiting values, even at 1 point/h.
             int span = (int)Math.Min(seconds, 2 * Rules.Full * Hour);
-            bool resting = d.Task == null || d.Task.EndAt <= _last;
+            bool resting = d.Task == null || d.Task.EndAt <= _last || d.Task.Kind == "core";
             int loss = Works(d, _last) ? _size.workingLoss : Rules.IdleLoss;
             int energyRate = resting ? Rules.Rest : d.Task.Kind switch
             {

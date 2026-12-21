@@ -2,20 +2,30 @@
 
 ## Đang ở đâu?
 
-**21/12/2026 · Đã tích hợp Quần đảo Mầm Xanh và vương quốc nhiều tài khoản vào bản Unity chung.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
+**21/12/2026 · Bản đảo sống: Lõi Đảo, hệ sinh thái, phòng thủ bão và tranh điểm liên minh thử nghiệm trong bản Unity chung.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
 
 | Muốn làm gì | Bắt đầu từ đâu |
 |---|---|
+| Thử Lõi Đảo và thủ bão | Sao lưu hồ sơ, chọn **Dravio → Chơi Đảo sinh tồn**. Sau hướng dẫn, mở Lõi Đảo trên HUD. |
+| Đổi đồ họa thử nghiệm | Menu **Dravio → Đồ họa → Dùng hình khối thử nghiệm**, không cần FBX. |
 | Chơi lại đảo đang có | Chơi như trước. Máy chủ đọc lại hồ sơ, lịch sử 10 trận PvE và các việc đang chờ. |
 | Thử hành quân trên đảo cá nhân | Sao lưu thư mục Island khi đã thoát game. Chọn **Dravio → Quần đảo → Cho phép hành quân trên đảo cá nhân** trước khi bấm Play. |
 | Khám phá | Xong hướng dẫn và Nhà chính cấp 3, zoom xa hoặc vào **Đảo của tôi → Quần đảo Mầm Xanh**. Trinh sát (3, 4), chờ về rồi chọn lại Bãi quả Lộc để khai thác. |
 | Chơi cùng người khác | [Khởi động vương quốc và cấp tài khoản](Backend/Realm/OPERATIONS.md). Mở **Quần đảo → Vương quốc** để xem đoàn rồng ở gần và gửi lời mời giao hữu. |
-| Lập liên minh | Nhà chính cấp 5. Thử chat và tập kết đánh Vệ Binh với một người khác. |
+| Lập liên minh | Nhà chính cấp 5. Thử chat và tập kết đánh Vệ Binh. Bật tranh điểm trên vương quốc kín theo [hướng dẫn vận hành](Backend/Realm/OPERATIONS.md). |
 | Tiếp tục phát triển | Kiểm tra PlayMode và bản Windows, đo GPU khi zoom, thử hai máy qua HTTPS/WSS và diễn tập khôi phục PostgreSQL trước khi mở rộng. |
 
-**Giới hạn hiện tại.** Bản mặc định giữ P1. Hành quân và tương tác nhiều tài khoản thuộc chế độ thử nghiệm chủ động bật. Máy chủ mẫu chỉ mở trên máy phát triển. Chưa triển khai dịch vụ Internet, Android nhiều người chơi, PvP tranh tài nguyên hay chat công cộng. Không tự nhập đảo cá nhân vào vương quốc. Hồ sơ v3 có dữ liệu chuyến bay cần máy chủ mới để mở.
+**Giới hạn hiện tại.** Bản mặc định giữ P1. Hành quân và tương tác nhiều tài khoản thuộc chế độ thử nghiệm chủ động bật. Máy chủ mẫu chỉ mở trên máy phát triển. Chưa triển khai dịch vụ Internet, Android nhiều người chơi, PvP tranh tài nguyên hay chat công cộng. Không tự nhập đảo cá nhân vào vương quốc. Hồ sơ mới v4 có dữ liệu Lõi Đảo cần máy chủ mới để mở; giữ bản sao v2/v3 trước khi thử.
 
 ## Những lần cập nhật gần nhất
+
+### 21/12/2026 · Bản đảo sống và đồ họa thay thế
+
+- Dùng cùng một Unity Boot, không thêm game trình duyệt hay hồ sơ chơi riêng. Thêm bản xem hình khối (greybox), mô hình rồng dựng bằng code với hiệu ứng/hành vi theo công việc; đường nhập FBX và package Addressables cục bộ tùy chọn, kiểm SHA-256 và tiêu chí art trước khi dùng. Không có FBX đã được duyệt; không đưa tài liệu mẫu hay tài sản bên ngoài vào kho.
+- Thêm Lõi Đảo thức tỉnh theo tutorial, cảnh đảo thay đổi, chăm lõi, cảnh báo, bão băng, trú ẩn hoặc phòng thủ bằng đội tới 5 rồng, xem lại trận gần nhất. Máy chủ kiểm quyền và mốc giờ, lưu v4, xử lý công việc khi vắng mặt và chống thực thi lặp. Không mất tài nguyên vì bão, không thêm tiền/thưởng hoặc mở ranked trong P1.
+- Bổ sung Hải đăng Mầm Xanh trong tab Tập kết khi quản trị viên bật `DRAVIO_REALM_CONTEST=1`. Vòng 5 phút, mỗi UID đăng ký đội một lần, liên minh có nhiều đội nhất thắng, hòa khi đồng điểm, lưu PostgreSQL; chưa phải hành quân PvP chiếm lãnh thổ thực tế.
+- Kiểm tra dữ liệu và freeze P1 đạt. 764 kiểm thử .NET đạt (1 bỏ qua do thiếu cấu hình Editor Bridge), bộ kiểm thử tiến trình máy chủ gồm migration, phòng thủ và hồi phục offline đạt. 44 kiểm thử công cụ/skin đạt; 13 kiểm thử vương quốc với PostgreSQL, Redis và Colyseus đạt, có tranh điểm và kết nối lại.
+- Các assembly Unity Editor và kiểm thử biên dịch với thư viện tham chiếu; chưa chạy PlayMode trực tiếp, chưa kiểm nghiệm đồ họa/animation trên Unity Editor hay Windows x64. Package Addressables là tùy chọn chưa nghiệm thu runtime. Bước tiếp theo: thử hình ảnh thật, Profiler, lưu v4 và hai máy chơi qua mạng trước khi mở rộng.
 
 ### 21/12/2026 · Quần đảo, hành quân và vương quốc
 

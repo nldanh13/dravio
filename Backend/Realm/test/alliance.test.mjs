@@ -136,6 +136,46 @@ test('private guilds persist and isolate membership, chat and rallies across rec
     assert.deepEqual((await snapshot(b)).chat, []);
     await assert.rejects(action(b, join), /24 giờ/);
     await assert.rejects(action(b, message), /chưa tham gia/);
+    // Contest is an independent opt-in prototype and remains gated by default.
+    assert.equal((await snapshot(a)).contest, null);
+    await assert.rejects(action(a, { op: 'beacon', id: '1' }), /không hợp lệ/);
+    const experimental = await createAllianceService({ ...args, contest: true });
+    services.push(experimental);
+    const enemy = await account(realmId, { ...p, name: 'Gió Biển' });
+    await experimental.action(enemy, { op: 'create', name: 'Hải Vân' });
+    const supporter = await account(realmId, p);
+    await experimental.action(supporter, join);
+    let live = (await experimental.snapshot(a)).contest;
+    if (live.endsAt - Date.now() / 1000 < 3) {
+      await delay(Math.max(0, live.endsAt * 1000 - Date.now()) + 100);
+      live = (await experimental.snapshot(a)).contest;
+    }
+    const round = live.id;
+    const order = { op: 'beacon', id: round, power: 999999 };
+    await assert.rejects(experimental.action(c, order), /Nhà chính/);
+    await assert.rejects(experimental.action(b, order), /chưa tham gia/);
+    await assert.rejects(experimental.action(a, { ...order, id: String(Number(round) - 1) }), /đã đổi/);
+    await Promise.all([experimental.action(a, order), experimental.action(a, order)]);
+    await experimental.action(enemy, order);
+    assert.equal((await experimental.snapshot(a)).contest.joined, true);
+    assert.deepEqual((await experimental.snapshot(a)).contest.scores.map(x => x.count), [1, 1]);
+    await experimental.action(supporter, order);
+    const board = (await experimental.snapshot(enemy)).contest;
+    assert.deepEqual(board.scores.map(x => x.count), [2, 1]);
+    assert.equal(board.scores[0].name, 'Bình Minh');
+    assert.equal((await second.snapshot(d)).contest, null);
+    // Move only this isolated test's rows to the preceding round.
+    await pool.query('UPDATE dravio_beacon_teams SET round=round-1 WHERE realm_id=$1', [realmId]);
+    const afterRound = (await experimental.snapshot(a)).contest;
+    assert.equal(afterRound.winner, 'Bình Minh');
+    assert.equal(afterRound.joined, false);
+    assert.deepEqual(afterRound.scores, []);
+    await pool.query('DELETE FROM dravio_beacon_teams WHERE realm_id=$1 AND account_id=$2', [realmId,supporter]);
+    assert.equal((await experimental.snapshot(a)).contest.winner, 'Hòa');
+    await experimental.action(supporter, { op: 'leave' });
+    const again = await createAllianceService({ ...args, contest: true });
+    services.push(again);
+    assert.equal((await again.snapshot(a)).contest.winner, 'Hòa');
     // Last available seat: one concurrent join succeeds, the other fails.
     const newcomers = await Promise.all(Array.from({ length: 30 }, () => account(realmId, p)));
     const attempts = await Promise.allSettled(newcomers.map(id => action(id, join)));

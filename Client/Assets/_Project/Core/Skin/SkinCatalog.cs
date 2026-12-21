@@ -44,6 +44,7 @@ namespace Dravio.Core.Skin
             "moon", "ambient_night", "sky_night", "window_glow", "foam",
             // Tim bay lên khi rồng được cho ăn (Game Feel §3 Feed).
             "heart",
+            "core.basalt", "core.gold", "core.frost", "core.alert", "core.protected", "core.jade",
             // Casual lighting and environment detail palette (skin-overridable).
             "ambient_sky", "ambient_equator", "ambient_equator_night", "ambient_ground", "ambient_ground_night", "fog", "fog_night",
             "detail_grass", "detail_grass_light", "detail_flower", "detail_petal", "detail_pebble",
@@ -58,7 +59,7 @@ namespace Dravio.Core.Skin
         {
             "dragon_list", "dragon_profile", "build_catalog", "quest", "mail", "bag", "settings", "pve", "pve_prep", "hatch", "breed",
             "skills", "gear", "genetics_view", "craft", "story", "leader_profile", "account_view", "leader_create", "battle_replay",
-            "codex", "progress", "world_map", "dragon_growth", "campaign", "battle_history",
+            "codex", "progress", "world_map", "dragon_growth", "campaign", "battle_history", "island_core",
         };
         public static readonly string[] SystemScreens = { "force_update", "maintenance", "session_replaced", "offline_full", "takeover_required" };
 

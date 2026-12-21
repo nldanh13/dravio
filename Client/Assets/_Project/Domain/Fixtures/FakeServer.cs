@@ -426,6 +426,7 @@ namespace Dravio.Domain.Fixtures
         string Upgrade(FakeReceipt r, BuildingState b)
         {
             if (b == null) return "NOT_OWNED";
+            if (b.TypeId == BuildingCatalog.Hq && _s.Core.TendEndsAt != 0) return "BUSY";
             var next = BuildingPresenter.NextLevel(b, _rules.Buildings);
             if (next == null || _s.BuildJobOn(b.Id) != null) return "LEVEL_INVALID";
             if (_s.Account.HqLevel < next.MinHq) return "HQ_LOCKED";
@@ -585,7 +586,7 @@ namespace Dravio.Domain.Fixtures
         /// <summary>Trả về mã lỗi trong error_catalog, hoặc null khi cho ăn được.</summary>
         string FeedOne(FakeReceipt r, DragonState d)
         {
-            if (d.Task?.Kind == "expedition") return "BUSY";
+            if (DragonPresenter.Reserved(d)) return "BUSY";
             long food = DragonPresenter.FoodToFull(d, _rules);
             if (food == 0) return "INVALID_QUANTITY";
             long spent = r.BalanceDelta.TryGetValue("food", out var f) ? f : 0;
@@ -987,7 +988,7 @@ namespace Dravio.Domain.Fixtures
                 var g = _s.GearById(Arg(payload, "gear_id"));
                 var def = cat.Get(g?.DefId);
                 if (def == null) return "NOT_OWNED";
-                if (_s.Dragon(g.DragonId)?.Task?.Kind == "expedition") return "BUSY";
+                if (DragonPresenter.Reserved(_s.Dragon(g.DragonId))) return "BUSY";
                 int.TryParse(Arg(payload, "target_level"), out int target);
                 if (target != g.Enhance + 1 || target > GearCatalog.MaxEnhance) return "LEVEL_INVALID";
                 if (Arg(payload, "preview_id") != GearPresenter.LocalPreviewId) return "PREVIEW_EXPIRED";
@@ -1009,7 +1010,7 @@ namespace Dravio.Domain.Fixtures
             }
             var d = _s.Dragon(Arg(payload, "dragon_id"));
             if (d == null) return "NOT_OWNED";
-            if (d.Evolving || d.Task?.Kind == "expedition") return "BUSY";
+            if (d.Evolving || DragonPresenter.Reserved(d)) return "BUSY";
             if (endpoint == GearPresenter.UnequipEndpoint)
             {
                 var g = GearPresenter.Worn(_s, d.Id, Arg(payload, "slot"), cat);
@@ -1026,6 +1027,7 @@ namespace Dravio.Domain.Fixtures
                 string err = EquipCheck(d, def);
                 if (err != null) return err;
                 if (g.DragonId == d.Id) return "GEAR_ALREADY_EQUIPPED";
+                if (DragonPresenter.Reserved(_s.Dragon(g.DragonId))) return "BUSY";
                 var old = GearPresenter.Worn(_s, d.Id, def.Slot, cat);
                 if (old != null) r.GearOwner[old.Id] = "";
                 r.GearOwner[g.Id] = d.Id;

@@ -11,6 +11,13 @@
 
 Trong **Thông tin** của nông trại hoặc mỏ, chọn **Nhờ rồng thu hoạch** khi đã có sản lượng và rồng có thể đến đó. Bạn có thể gọi rồng về trước khi thu hoặc cổ vũ trên đường. Khi trở lại sau một thời gian, xem số công việc đã hoàn tất và số rồng đã lớn thêm trong **Đảo của tôi**.
 
+## Lõi Đảo và đồ họa thử nghiệm
+
+- Sao lưu thư mục Island khi đã thoát game. Chọn **Dravio → Chơi Đảo sinh tồn** để dùng cùng Boot và hồ sơ cá nhân, nhưng bật Lõi Đảo và hành quân. Mặc định **Chơi Dravio** không bật Lõi Đảo. Vương quốc kín đã bật Lõi Đảo trên máy chủ.
+- Lõi thức dậy theo tiến độ hướng dẫn. Sau hướng dẫn, mở **Lõi Đảo** trong HUD, chọn tự chăm (30 giây) hoặc rồng rảnh đủ điều kiện (15 giây). Có 15 giây cảnh báo trước bão, 120 giây đối phó; chọn trú bão hoặc đội rồng phòng thủ PvE. Phục hồi 60 giây. Có thể xem lại trận thủ bão gần nhất. Bão chỉ xảy ra khi người chơi bắt đầu chăm, không tự lặp hay làm mất tài nguyên khi vắng mặt.
+- Hồ sơ đã dùng Lõi Đảo chuyển sang v4, máy chủ cũ không đọc được. Việc đang chờ vẫn được giải quyết khi tắt chế độ mới.
+- Menu **Dravio → Đồ họa → Dùng hình khối thử nghiệm** cho phép kiểm tra cơ chế không phụ thuộc FBX. Module Addressables cục bộ là tùy chọn: **Dravio → Skin → Install local dragon Addressables**. Chỉ đăng ký FBX và clip do bạn sở hữu hoặc có quyền sử dụng sau khi kiểm duyệt; chưa có model FBX được duyệt trong kho. Khi thiếu model, game dùng mô hình dựng bằng code.
+
 ## Quần đảo và vương quốc thử nghiệm
 
 Dùng cùng cảnh Boot, HUD và luồng **Dravio → Chơi Dravio**. Bản mặc định vẫn giữ phạm vi P1. Có hai cách kết nối.
@@ -24,7 +31,7 @@ Trong chế độ vương quốc, mở **Vương quốc** trên bản đồ.
 
 - **Vùng biển** hiển thị điểm bạn đã khám phá và đoàn rồng trực tuyến ở vùng đang quan sát. Chạm bản đồ nhỏ để chuyển vùng. Mỗi ô mạng rộng 4 × 4 ô đất, máy chủ gửi ô đang chọn cùng tối đa tám ô lân cận.
 - **Giao hữu** cần hai người cùng mở bảng Vương quốc. Một người gửi lời mời, người kia nhận lời trong 60 giây. Mỗi bên dùng tối đa 5 rồng đủ điều kiện theo thứ tự đàn. Máy chủ tính các lượt theo chỉ số, trang bị, nội tại và khắc chế nguyên tố. Xem lại diễn biến HP của trận gần nhất. Không tính xếp hạng, thưởng hay mất tài nguyên.
-- **Nhà chính cấp 5** mở liên minh tối đa 30 người. Sau khi rời nhóm phải chờ 24 giờ để vào nhóm khác. Chat mặc định dùng câu có sẵn. Tập kết đánh Vệ Binh kéo dài 60 giây, cần ít nhất hai đội với tổng lực chiến từ 450. Chọn phân xử sau khi hết giờ. Kết quả được lưu riêng và không cấp vật phẩm.
+- **Nhà chính cấp 5** mở liên minh tối đa 30 người. Sau khi rời nhóm phải chờ 24 giờ để vào nhóm khác. Chat mặc định dùng câu có sẵn. Tập kết đánh Vệ Binh kéo dài 60 giây, cần ít nhất hai đội với tổng lực chiến từ 450. Chọn phân xử sau khi hết giờ. Kết quả được lưu riêng và không cấp vật phẩm. Trên máy chủ bật thử nghiệm tranh điểm, tab **Tập kết** có thêm Hải đăng Mầm Xanh (xem hướng dẫn vận hành).
 
 ## Zoom và xem lại trận
 

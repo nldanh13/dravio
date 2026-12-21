@@ -1008,7 +1008,6 @@ namespace Dravio.UI.World
         const float EatSeconds = 0.8f, BegSeconds = 1.6f, PlaySeconds = 1.5f;
         DragonIdleStyle _style;
         float _eat, _beg, _play, _playIn;
-        string _visualClip;
         float _motionPhase, _poseHop, _poseTail, _poseWing;
         public bool Moving => _moving;
         public bool Eating => _eat > 0;
@@ -1057,7 +1056,7 @@ namespace Dravio.UI.World
 #endif
         /// <summary>Mức nằm nghỉ 0 … 1 (ban đêm hoặc khi mệt).</summary>
         public float Sleep => _sleep;
-        ModelView _view;
+        DragonVisual _view;
         Transform _model, _wingL, _wingR, _tail, _head, _jaw;
         MeshRenderer[] _renderers;
         GameObject _select, _shadow;
@@ -1085,7 +1084,7 @@ namespace Dravio.UI.World
 
         AgeSize _size;
         string _family, _element;
-        bool _poseable, _useClips, _islandShadow;
+        bool _poseable, _islandShadow;
         internal bool MatchesAppearance(SceneDragonVM vm)
             => _size == vm.Size && _family == vm.FamilyId && _element == vm.ElementId &&
                 _poseable == (vm.IdleStyle != DragonIdleStyle.Default);
@@ -1114,17 +1113,12 @@ namespace Dravio.UI.World
             wd._model.SetParent(go.transform, false);
             wd._model.localScale = Vector3.one * s;
             var rs = new List<MeshRenderer>();
-            var skin = Skin.Model("model.dragon." + fam);
-            if (skin != null)
+            wd._view = DragonVisual.Spawn(wd._model, fam, wd._main, wd._islandShadow);
+            if (wd._view != null)
             {
-                // Model thật: một mesh skin theo rig của họ; tuổi chỉ thu nhỏ đều (đầu to hơn là BlendShape trong model).
-                wd._view = ModelView.Spawn(skin, wd._model, "Body", ModelFit.Length, SkinCatalog.Get(skin.Slot).SizeM, islandShadow: wd._islandShadow);
-                // Play() loops the previous clip on a miss. Do not start one-shot
-                // gestures on an incomplete rig without an idle clip to return to.
-                wd._useClips = wd._view.HasClips && (!wd._poseable || skin.Clip("idle") != null);
                 wd._headY = wd._view.Height;
-                wd._middleY = wd._view.Height * 0.5f;
-                wd._headZ = SkinCatalog.Get(skin.Slot).SizeM * 0.45f;
+                wd._middleY = wd._view.Height * .5f;
+                wd._headZ = wd._view.Length * .45f;
             }
             else
             {
@@ -1201,6 +1195,7 @@ namespace Dravio.UI.World
             // Chỗ nghỉ mới hoặc đổi việc: về đúng chỗ, quay mặt về phía camera (xuống–trái màn) để thấy đầu;
             // rồng có việc quay về công trình (trái).
             _placed = true;
+            ResetRoutine();
             _moving = false;
             _hold = _happy = 0;
             _target = Home;
@@ -1303,6 +1298,7 @@ namespace Dravio.UI.World
             EndVisit();
             EndHarvestGesture();
 #endif
+            ResetRoutine();
             // Do not resume the tail of a feed celebration after a full-screen visit.
             if (!_poseable) return;
             _hold = _happy = _eat = _beg = _play = 0;
@@ -1386,12 +1382,15 @@ namespace Dravio.UI.World
             if (Visiting)
             {
                 _harvestLeft = 0;
-                AdvanceVisit(dt);
+                if (!ReturnForCourier(dt)) AdvanceVisit(dt);
                 workPose = OnSite;
             }
             else if (!WatchHarvestTick(dt))
 #endif
-                Wander();
+            {
+                if (_routineWorld != null) workPose = AdvanceRoutine(dt);
+                else Wander();
+            }
             bool reduced = DisplaySettings.ReducedMotion;
             // Advance transient state even when an approved skin owns animation.
             _happy = Mathf.Max(0, _happy - dt);
@@ -1399,20 +1398,23 @@ namespace Dravio.UI.World
             _beg = Mathf.Max(0, _beg - dt);
             _play = Mathf.Max(0, _play - dt);
             bool tired = !workPose && !_moving && _style == DragonIdleStyle.Rest && !Eating && !Happy;
-            bool sleep = !workPose && Dravio.UI.Kit.NightBorder.Level > 0.6f;
+            bool sleep = !workPose && (_routineWorld == null || !_moving) &&
+                (Dravio.UI.Kit.NightBorder.Level > 0.6f || Sheltered);
             float lying = sleep || tired ? 1f : 0f;
             _sleep = reduced ? lying : Mathf.MoveTowards(_sleep, lying, dt * (Eating ? 5f : 0.8f));
             if (_overview) return;
-            if (_view != null && _useClips)
+            if (_view != null)
             {
-                string desired = workPose ? "work" : sleep ? "sleep" : Eating ? "eat" : tired ? "tired" :
-                    _beg > 0 ? "beg_food" : Happy || Playing ? "happy" : _moving ? "walk" : "idle";
-                if (_visualClip != desired)
+                var desired = workPose ? DragonPose.Work : sleep ? DragonPose.Sleep : Eating ? DragonPose.Eat :
+                    tired ? DragonPose.Tired : _beg > 0 ? DragonPose.BegFood : Happy || Playing ? DragonPose.Happy :
+                    _moving ? DragonPose.Walk : DragonPose.Idle;
+                if (_view.Play(desired))
                 {
-                    _visualClip = desired;
-                    if (!_view.Play(desired) && !(tired && _view.Play("sleep"))) _view.Play("idle");
+                    // Clear any root bounce left by procedural motion on a partial rig.
+                    _model.localPosition = Vector3.zero;
+                    _model.localScale = Vector3.one * _scale;
+                    return;
                 }
-                return;
             }
 
             // The phase remains continuous when speed changes. Blend pose
