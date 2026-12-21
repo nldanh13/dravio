@@ -1,0 +1,15 @@
+{
+  "_comment": "Thư mục Resources/ bị nạp mục lục ngay lúc mở app, làm chậm khởi động lạnh. Chỉ giữ thứ phải có trước khi Addressables sẵn sàng: shader đảo, font, skin UI. Không thêm mục mới; tài nguyên mới đi qua Addressables (Client/Optional/com.dravio.dragon-addressables). Ngân sách chỉ được giảm.",
+  "folder": "Client/Assets/_Project/Resources",
+  "maxBytes": 9437184,
+  "maxFiles": 110,
+  "allowed": [
+    "DravioContextualGrid.shader",
+    "DravioIslandWater.shader",
+    "DravioOrganicSurface.shader",
+    "DravioOverview.shader",
+    "DravioShoreFoam.shader",
+    "Fonts",
+    "Skins"
+  ]
+}

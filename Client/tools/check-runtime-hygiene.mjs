@@ -1,82 +1,77 @@
-// Hai quy ước cho mã Unity chạy trên máy người chơi (không gồm Tests/ và Editor/):
-//
-// 1. Chữ người chơi nhập không được thành thẻ định dạng. uGUI Text mặc định bật rich text:
-//    một tên hay tin nhắn chứa "<size=9999>" có thể làm vỡ cả khung chat. Mọi Text tạo bằng mã
-//    phải tắt supportRichText (Ui.Text đã làm), không chỗ nào được bật lại, và chưa dùng
-//    TextMeshPro cho tới khi có lớp thoát mã (<noparse>) cho chuỗi người chơi.
-//    Máy chủ realm cũng chặn "<", ">" trong tên và chat (alliance.mjs cleanText).
-// 2. Không ghi đĩa đồng bộ giữa lúc chơi. PlayerPrefs.Save() và File.Write*/Append* chạy trên
-//    luồng chính; trên máy Android eMMC chậm có thể treo 100–300 ms và cộng vào ANR.
-//    PlayerPrefs chỉ cho cờ cài đặt nhỏ, lưu khi người chơi bấm hoặc khi tạm dừng/thoát; bộ đệm
-//    cục bộ ghi qua Core/Media/BackgroundWriter. Chỗ được phép nằm trong danh sách dưới đây,
-//    kèm lý do; thêm chỗ mới phải thêm lý do ở đây để người duyệt thấy.
-// Chạy: node Client/tools/check-runtime-hygiene.mjs   (thoát mã 1 nếu có vi phạm)
-import {readFileSync, readdirSync, statSync} from 'node:fs';
-import {join, relative, resolve, dirname} from 'node:path';
-import {fileURLToPath} from 'node:url';
-import {stripComments} from './check-culture.mjs';
+// Runtime hygiene rules (risk batch 6), checked on source without Unity:
+// 1. Never read or assign Renderer.material/.materials. The getter silently
+//    clones a Material that is only freed with the scene; use sharedMaterial
+//    plus MaterialPropertyBlock (WorldKit) or an owned material you Destroy.
+// 2. Resources/ stays small and closed (Client/tools/resources-budget.json):
+//    Unity loads its whole index at startup, slowing a cold start on Android.
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../Assets/_Project');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
-export const prefsSaveAllowed = {
-  'UI/Navigation/SettingsStore.cs': 'người chơi bấm đổi cài đặt',
-  'UI/Theme/Skin.cs': 'người chơi chọn giao diện',
-  'UI/World/IslandBattleAudio.cs': 'người chơi bật/tắt âm trận',
-  'UI/Dev/DevOverlay.cs': 'công cụ dev, không có trong bản phát hành',
-  'App/AuthoritativeIslandView.cs': 'người chơi bật/tắt cảnh quan',
-  'App/AuthoritativeIslandRest.cs': 'người chơi lưu chỗ nghỉ của rồng',
-  'UI/Navigation/UiRoot.cs': 'chỉ khi tạm dừng/thoát',
-  'UI/Navigation/AuthoritativeStartup.cs': 'chỉ khi tạm dừng/thoát/hết phiên (force)',
-};
-export const fileWriteAllowed = {
-  'UI/Media/PortraitService.cs': 'ghi trong BackgroundWriter.Enqueue',
-  'App/QaBugReporter.cs': 'chỉ bản QA, khi người kiểm thử bấm gửi lỗi',
-};
-
-const rules = [
-  {re: /\b(supportRichText|richText)\s*=\s*true\b/g, why: () => 'không bật rich text cho Text; chữ người chơi có thể chứa thẻ định dạng'},
-  {re: /\busing\s+TMPro\s*;/g, why: () => 'TextMeshPro cần lớp thoát mã chuỗi người chơi trước khi dùng (xem đầu tệp này)'},
-  {re: /\bPlayerPrefs\.Save\s*\(\s*\)/g, allow: prefsSaveAllowed,
-    why: () => 'PlayerPrefs.Save() ghi đĩa trên luồng chính; chỉ lưu khi người chơi bấm hoặc khi tạm dừng/thoát'},
-  {re: /\bFile\.(WriteAll(?:Text|Bytes|Lines)|Append(?:AllText|AllLines|Text))\s*\(/g, allow: fileWriteAllowed,
-    why: m => `File.${m[1]} trên luồng chính; dùng Core/Media/BackgroundWriter`},
-];
-
-export function findViolations(source, path = '') {
-  const code = stripComments(source);
-  const out = [];
-  const line = i => code.slice(0, i).split('\n').length;
-  for (const rule of rules) {
-    if (rule.allow && Object.hasOwn(rule.allow, path)) continue;
-    for (const m of code.matchAll(rule.re)) out.push({line: line(m.index), message: rule.why(m)});
-  }
-  // Text tạo bằng mã phải tắt rich text trong cùng tệp.
-  const created = code.search(/AddComponent<(?:UnityEngine\.UI\.)?Text>\s*\(/);
-  if (created >= 0 && !/\bsupportRichText\s*=\s*false\b/.test(code))
-    out.push({line: line(created), message: 'Text tạo bằng mã phải đặt supportRichText = false'});
-  return out.sort((a, b) => a.line - b.line);
+// Blank out strings and comments, keep line breaks for line numbers.
+export function codeOnly(source) {
+  return source.replace(/@"(?:""|[^"])*"|\$?"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g,
+    value => value.replace(/[^\r\n]/g, ' '));
 }
 
-function* sources(dir) {
-  for (const name of readdirSync(dir)) {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) { if (name !== 'Tests' && name !== 'Editor') yield* sources(path); }
-    else if (name.endsWith('.cs')) yield path;
+export function materialUses(source) {
+  const code = codeOnly(source), hits = [];
+  for (const m of code.matchAll(/\.\s*materials?\b/g))
+    hits.push(code.slice(0, m.index).split('\n').length);
+  return hits;
+}
+
+function walk(dir, visit) {
+  for (const entry of readdirSync(dir)) {
+    const path = join(dir, entry);
+    if (statSync(path).isDirectory()) walk(path, visit);
+    else visit(path);
   }
+}
+
+export function resourcesProblems(budget, base = root) {
+  const problems = [];
+  const folder = join(base, budget.folder);
+  walk(join(base, 'Client/Assets'), path => {
+    const rel = relative(base, path);
+    if (/(^|\/)Resources\//.test(rel) && !rel.startsWith(budget.folder + '/'))
+      problems.push(`${rel}: only ${budget.folder} may be a Resources folder; use Addressables`);
+  });
+  if (!existsSync(folder)) return problems;
+  for (const entry of readdirSync(folder)) {
+    const name = entry.replace(/\.meta$/, '');
+    if (!budget.allowed.includes(name)) problems.push(`${budget.folder}/${entry}: not in resources-budget.json; use Addressables`);
+  }
+  let bytes = 0, files = 0;
+  walk(folder, path => {
+    if (path.endsWith('.meta')) return;
+    bytes += statSync(path).size;
+    files++;
+  });
+  if (bytes > budget.maxBytes) problems.push(`Resources/ is ${bytes} bytes > budget ${budget.maxBytes}`);
+  if (files > budget.maxFiles) problems.push(`Resources/ has ${files} files > budget ${budget.maxFiles}`);
+  return problems;
+}
+
+export function checkAll() {
+  const problems = [];
+  walk(join(root, 'Client/Assets/_Project'), path => {
+    if (!path.endsWith('.cs')) return;
+    for (const line of materialUses(readFileSync(path, 'utf8')))
+      problems.push(`${relative(root, path)}:${line}: .material/.materials clones a Material; use sharedMaterial + MaterialPropertyBlock`);
+  });
+  const budget = JSON.parse(readFileSync(join(root, 'Client/tools/resources-budget.json'), 'utf8'));
+  problems.push(...resourcesProblems(budget));
+  return problems;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const errors = [];
-  let files = 0;
-  for (const file of sources(root)) {
-    files++;
-    const path = relative(root, file).replaceAll('\\', '/');
-    for (const v of findViolations(readFileSync(file, 'utf8'), path)) errors.push(`${path}:${v.line}: ${v.message}`);
-  }
-  if (errors.length) {
-    console.error(errors.join('\n'));
-    console.error(`check-runtime-hygiene: ${errors.length} vi phạm`);
+  const problems = checkAll();
+  if (problems.length) {
+    console.error('Runtime hygiene violated:\n' + problems.map(p => '  - ' + p).join('\n'));
     process.exit(1);
   }
-  console.log(`check-runtime-hygiene: ${files} tệp C#, rich text tắt, không ghi đĩa đồng bộ ngoài danh sách`);
+  console.log('Runtime hygiene OK (no .material, Resources/ within budget)');
 }

@@ -11,6 +11,7 @@ import { openProfile } from './accounts.mjs';
 import { renameSync, writeFileSync } from 'node:fs';
 import { islandPrefixes, blocksIsland } from './killswitch.mjs';
 import { commandTrace } from './trace.mjs';
+import { CAPTURED_ENDPOINTS } from './battle-inputs.mjs';
 
 const REQUEST = 1, REPLY = 2, PUSH = 3;
 export const REQUEST_LIMIT = 24 * 1024;
@@ -43,8 +44,9 @@ export async function readFrames(stream, deliver) {
   if (offset || frame !== header) throw Error('Incomplete frame');
 }
 
-function environment(accountId) {
+function environment(accountId, capture) {
   const env = { DRAVIO_EXPEDITIONS: '1', DRAVIO_SURVIVAL: '1', DRAVIO_REALM_ACCOUNT_ID: accountId };
+  if (capture) env.DRAVIO_BATTLE_CAPTURE = '1';
   for (const name of ['PATH', 'DOTNET_ROOT', 'DOTNET_ROOT_X64', 'HOME', 'TEMP', 'TMP',
     'TMPDIR', 'SystemRoot', 'USERPROFILE', 'LANG']) {
     if (process.env[name]) env[name] = process.env[name];
@@ -72,6 +74,17 @@ export function requestEndpoint(bytes) {
   return null;
 }
 
+// battle-input.bin from Backend/IslandServer/BattleCapture.cs, removed once
+// read so a rejected later battle never records an older input twice.
+export async function takeCapture(directory) {
+  const file = join(directory, 'battle-input.bin');
+  try {
+    const bytes = await readFile(file);
+    await rm(file, { force: true });
+    return bytes;
+  } catch { return null; }
+}
+
 // Atomically replace the worker's paused.json (read by FeaturePause.cs).
 export function writePause(directory, paused) {
   const file = join(directory, 'paused.json');
@@ -81,7 +94,7 @@ export function writePause(directory, paused) {
 
 export function islandRoom({ Room, ServerError, pool, realmId, fence, authenticate,
   executable, workers, onProfile, owners, minimum = 1, behaviorAudit = false, accepting = () => true, onDrainError = () => {},
-  switches = null, tracer = null, onCommand = () => {}, onOpen = async () => {}, onClose = () => {} }) {
+  switches = null, tracer = null, battleInputs = null, onCommand = () => {}, onOpen = async () => {}, onClose = () => {} }) {
   // The seat reservation itself owns the lease. Abandoned reservations expire
   // in Colyseus and release it via onDispose without ever starting a process.
   return class Island extends Room {
@@ -165,7 +178,7 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
       if (profile.snapshot) await writeFile(save, profile.snapshot, { mode: 0o600, flag: 'wx' });
       const worker = this.worker = spawn(executable, ['--room', directory], {
         stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, shell: false,
-        env: environment(this.accountId),
+        env: environment(this.accountId, !!battleInputs),
       });
       worker.on('error', () => this.fail(client));
       worker.stdin.on('error', () => this.fail(client));
@@ -198,6 +211,10 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
           this.ready = true;
         }
         if (!this.pending) this.arm(client, 30000);
+        // Take the battle input before the client can send the next command,
+        // which may overwrite it. Stored after the reply, never awaited.
+        const capture = command && battleInputs && CAPTURED_ENDPOINTS.has(command.endpoint) &&
+          bytes.readInt32LE(4) === -1 ? await takeCapture(directory) : null;
         command?.trace?.mark('client.send');
         client.sendBytes(tag, bytes);
         if (command) {
@@ -205,6 +222,7 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
           const summary = command.trace?.end({ error, paused: command.paused });
           onCommand(this.accountId, { endpoint: command.endpoint, paused: command.paused, error, ...summary });
         }
+        if (capture) battleInputs.recordPve(this.accountId, capture);
       });
       this.frames.then(() => this.fail(client), () => this.fail(client));
     }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {findViolations} from '../check-runtime-hygiene.mjs';
+import {findViolations} from '../check-player-io.mjs';
 
 test('flags rich text, TextMeshPro and main-thread disk writes', () => {
   const src = [
