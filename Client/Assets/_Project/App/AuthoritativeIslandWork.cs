@@ -209,7 +209,7 @@ namespace Dravio.App
             var row = site.Row;
             var info = LocalDragonWork.Inspect(read, dragon);
             Label(body, SiteName(read, row), true);
-            CourierChoice(body, read, site, dragon);
+            bool directCollectShown = BuildCourierChoice(body, read, site, dragon);
             var box = BuildingCard(body, "WorkPreview");
             Label(box, WorkerName(read, dragon)).color = Tokens.TextPrimary;
             if (info != null)
@@ -238,7 +238,9 @@ namespace Dravio.App
             }
             else if (_workRouteFailed || LocalDragonVisit.Plan(read, _islandDragons, dragon.Id,
                 row.Id, _showLandscape ? _garden : null) == null)
-                Label(box, Loc.Get("ui.work.no_path"), id: "auth.work.block");
+            {
+                if (!directCollectShown) Label(box, Loc.Get("ui.work.no_path"), id: "auth.work.block");
+            }
             else Button(box, Loc.Get("ui.work.start"), "auth.work.start", () =>
             {
                 if (!CurrentVisit(read) || _world.WorkPreviewActive) return;
@@ -252,10 +254,16 @@ namespace Dravio.App
             BuildProductionDetails(production, read, row);
             if (!site.Production.Full)
                 Label(production, Loc.Format("ui.work.room", ("n", N(site.Room)), ("resource", Loc.Get("res." + row.BufferResource))));
-            if (_ctx.Bus.LocalP1Available && site.HasStoredUnits)
-                CommandButton(production, read, LocalP1Command.At(read, LocalP1Action.CollectBuilding, row.Id),
-                    Loc.Get("ui.local_p1.collect") + " · " + N(row.BufferAmount) + " " + Loc.Get("res." + row.BufferResource),
-                    "auth.work.collect", false);
+            if (!directCollectShown && _ctx.Bus.LocalP1Available && site.HasStoredUnits)
+                DirectWorkCollect(production, read, row);
+        }
+
+        void DirectWorkCollect(Transform body, SliceSnapshot read, SliceSnapshot.BuildingRow row,
+            string label = "ui.local_p1.collect")
+        {
+            CommandButton(body, read, LocalP1Command.At(read, LocalP1Action.CollectBuilding, row.Id),
+                Loc.Get(label) + " · " + N(row.BufferAmount) + " " + Loc.Get("res." + row.BufferResource),
+                "auth.work.collect", false);
         }
 
         void BuildVisitMarker(string dragon, string resource)

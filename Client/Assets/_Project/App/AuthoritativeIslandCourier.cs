@@ -41,16 +41,18 @@ namespace Dravio.App
             }
         }
 
-        void CourierChoice(Transform body, SliceSnapshot read, LocalProductionOverview site, SliceSnapshot.DragonRow dragon)
+        // Returns true when the direct action is already shown beside the route status.
+        bool BuildCourierChoice(Transform body, SliceSnapshot read, LocalProductionOverview site, SliceSnapshot.DragonRow dragon)
         {
-            if (!_ctx.Bus.LocalP1Available || _world.WorkPreviewActive || !site.HasStoredUnits) return;
+            if (!_ctx.Bus.LocalP1Available || _world.WorkPreviewActive || !site.HasStoredUnits) return false;
             var row = site.Row;
-            if (LocalDragonWork.Inspect(read, dragon)?.Block != WorkPreviewBlock.None || site.Upgrading) return;
+            if (LocalDragonWork.Inspect(read, dragon)?.Block != WorkPreviewBlock.None || site.Upgrading) return false;
             if (_workRouteFailed || LocalDragonVisit.PlanCourier(read, _islandDragons, dragon.Id, row.Id,
                 _showLandscape ? _garden : null) == null)
             {
-                if (site.Production.Full) Label(body, Loc.Get("ui.work.no_path"));
-                return;
+                Label(body, Loc.Get("ui.courier.direct_hint"), id: "auth.courier.direct_hint");
+                DirectWorkCollect(body, read, row, "ui.courier.direct_collect");
+                return true;
             }
             string resource = Loc.Get("res." + row.BufferResource);
             string caption = Loc.Format("ui.courier.send", ("resource", resource));
@@ -59,6 +61,7 @@ namespace Dravio.App
                 if (_panelView == PanelView.Work) SendCourier(read, dragon.Id, row);
             }, true);
             Label(body, Loc.Format("ui.courier.amount", ("n", N(row.BufferAmount)), ("resource", resource)));
+            return false;
         }
 
         void SendCourier(SliceSnapshot read, string dragonId, SliceSnapshot.BuildingRow row)
