@@ -870,6 +870,8 @@ namespace Dravio.UI.Screens
                 UxId.Tag(tip.gameObject, "result.tip");
             }
 
+            ContributionTable(body, vm);
+
             var actions = Ui.Node("Actions", body);
             Ui.WrapRow(actions, Tokens.TouchGap);
             Ui.Size(actions, null, Tokens.TouchPrimary);
@@ -892,6 +894,35 @@ namespace Dravio.UI.Screens
                 };
             }
 #endif
+        }
+
+        static void ContributionTable(RectTransform body, PveResultVM vm)
+        {
+            if (vm.Contributions.Count == 0 && !vm.ContributionLogUnavailable) return;
+            var table = Ui.Node("Contributions", body);
+            UxId.Tag(table.gameObject, "result.report");
+            Ui.Column(table, Tokens.Space2);
+            Ui.Text(table, "Title", Loc.Get("ui.result.report.title"), Tokens.TypeHeading,
+                Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+            if (vm.ContributionLogUnavailable)
+            {
+                Ui.Text(table, "Unavailable", Loc.Get("ui.result.report.unavailable"), Tokens.TypeCaption,
+                    Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                return;
+            }
+
+            for (int i = 0; i < vm.Contributions.Count; i++)
+            {
+                var contribution = vm.Contributions[i];
+                var row = Ui.Node("Dragon", table);
+                UxId.Tag(row.gameObject, "result.report.row." + i);
+                Ui.Column(row, Tokens.Space1);
+                var name = Ui.Text(row, "Name", contribution.Label, Tokens.TypeBody,
+                    Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+                name.supportRichText = false;
+                Ui.Text(row, "HpDeltas", contribution.MetricsText, Tokens.TypeCaption,
+                    Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+            }
         }
 
         static void ProgressRow(RectTransform body, string name, string xp, string id)
