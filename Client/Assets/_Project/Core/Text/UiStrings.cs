@@ -18,6 +18,11 @@ namespace Dravio.Core.Text
             add("ui.realm.block_chat", "Chặn chat", "Mute chat");
             add("ui.realm.report", "Báo cáo tin nhắn", "Report message");
             add("ui.realm.report_sent", "Đã gửi báo cáo tin nhắn.", "Message report submitted.");
+            add("ui.realm.preset.hello", "Xin chào!", "Hello!");
+            add("ui.realm.preset.rally", "Cùng tập kết nhé!", "Let's rally!");
+            add("ui.realm.preset.ready", "Tôi sẵn sàng!", "I'm ready!");
+            add("ui.realm.preset.thanks", "Cảm ơn!", "Thank you!");
+            add("ui.realm.beacon.closed", "Tạm nghỉ · Mở lại {time} (giờ địa phương)", "Break · Reopens {time} (local time)");
             add("ui.realm.npc_patrol", "Đoàn tuần tra (NPC)", "Patrol (NPC)");
             // Client-only draft: restricted authoritative island presentation, pending native LQA.
             add("ui.local_p1.quest_cards.empty", "Chưa có nhiệm vụ. Khi bạn đạt mốc mới, phần thưởng sẽ hiện ở đây.", "No quests yet. Reach a new milestone to see its reward here.");

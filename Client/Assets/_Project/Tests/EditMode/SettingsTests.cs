@@ -49,6 +49,8 @@ namespace Dravio.Tests
         {
             var v = SettingsPresenter.Apply(new SettingsValues(), "fps", "60");
             Assert.AreEqual(60, SettingsPresenter.TargetFps(v));
+            Assert.AreEqual(30, SettingsPresenter.TargetFps(new SettingsValues { Fps = -1 }));
+            Assert.AreEqual(30, SettingsPresenter.TargetFps(new SettingsValues()));
             v = SettingsPresenter.Apply(v, "battery_saver");
             Assert.AreEqual(30, SettingsPresenter.TargetFps(v));
             Assert.IsFalse(Screen(v, "display").Rows.Single(r => r.Key == "fps").Enabled);

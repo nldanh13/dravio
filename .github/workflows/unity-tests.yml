@@ -42,6 +42,8 @@ jobs:
         run: echo "::notice::UNITY_LICENSE chưa được cấu hình; bỏ qua test Unity."
       - uses: actions/checkout@v4
         if: env.UNITY_LICENSE != ''
+        with:
+          lfs: true
       - uses: actions/cache@v4
         if: env.UNITY_LICENSE != ''
         with:

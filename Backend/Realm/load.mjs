@@ -87,10 +87,15 @@ async function withHost(env, action) {
   const lines = createInterface({ input: host.stdout });
   try {
     const [line] = await deadline(Promise.race([once(lines, 'line'), exited]));
-    const { realmId, port } = JSON.parse(line);
+    const { realmId, port, socialPort } = JSON.parse(line);
     assert.equal(realmId, env.DRAVIO_REALM_ID);
     assert.ok(Number.isInteger(port) && port > 0 && port <= 65535);
-    await action(new Client('http://127.0.0.1:' + port));
+    assert.ok(Number.isInteger(socialPort) && socialPort > 0 && socialPort <= 65535);
+    await action(new Client('http://127.0.0.1:' + port), async () => {
+      const res = await fetch('http://127.0.0.1:' + socialPort + '/healthz',{signal:AbortSignal.timeout(5000)});
+      assert.ok(res.ok);
+      return res.json();
+    });
   } finally {
     lines.close();
     if (host.exitCode === null) host.kill();
@@ -112,7 +117,7 @@ function loopback(value, schemes) {
 let stage = 'configuration';
 async function run() {
   const n = Number(process.argv[2] ?? 8), rounds = Number(process.argv[3] ?? 20);
-  assert.ok(process.argv.length <= 4 && Number.isInteger(n) && n >= 2 && n <= 16);
+  assert.ok(process.argv.length <= 4 && Number.isInteger(n) && n >= 2 && n <= 64);
   assert.ok(Number.isInteger(rounds) && rounds >= 1 && rounds <= 100);
   const database = loopback(process.env.DRAVIO_TEST_DATABASE_URL, ['postgres:', 'postgresql:']);
   const redis = loopback(process.env.DRAVIO_TEST_REDIS_URL, ['redis:']);
@@ -122,6 +127,8 @@ async function run() {
   const admin = new pg.Pool({ connectionString: database.href, connectionTimeoutMillis: 5000 });
   const latencies = { open: [], write: [], read: [], resume: [], retry: [] };
   let pool, created = false;
+  const occupancy = [];
+  const started = performance.now();
   try {
     stage = 'test schema';
     await admin.query('CREATE SCHEMA ' + realmId);
@@ -142,17 +149,21 @@ async function run() {
     const users = await Promise.all(Array.from({ length: n }, async () => ({
       ...await provision(pool, realmId), requestId: randomUUID().replaceAll('-', ''),
     })));
-    async function measure(name, action) {
+    async function measure(name, action, batchSize = n) {
       stage = name;
-      await Promise.all(users.map(async user => {
-        const start = performance.now();
-        await action(user);
-        latencies[name].push(performance.now() - start);
-      }));
+      for (let i=0;i<users.length;i+=batchSize) {
+        await Promise.all(users.slice(i,i+batchSize).map(async user => {
+          const start = performance.now();
+          await action(user);
+          latencies[name].push(performance.now() - start);
+        }));
+        // Respect the shared admission token bucket, including on fast hosts.
+        if (i+batchSize<users.length) await wait(400);
+      }
     }
     for (const resume of [false, true]) {
       stage = resume ? 'restart' : 'startup';
-      await withHost(env, async client => {
+      await withHost(env, async (client, health) => {
         await measure(resume ? 'resume' : 'open', async user => {
           const room = user.room = await deadline(client.create('island', { token: user.token }));
           room.reconnection.enabled = false;
@@ -163,8 +174,11 @@ async function run() {
             assert.equal(uid, user.uid);
             assert.ok(reply.readBigInt64LE(24) > 0n);
           } else user.uid = uid;
-        });
+        }, 8);
         assert.equal(new Set(users.map(u => u.uid)).size, n);
+        const status=await health();
+        assert.equal(status.workers,n); // All workers truly online together.
+        occupancy.push(status.workers);
         await measure(resume ? 'retry' : 'write', async user => {
           const reply = await send(user.room, command(user.requestId, user.uid));
           assert.equal(inspect(reply, 1n, user.requestId), user.uid);
@@ -194,7 +208,7 @@ async function run() {
     } finally { await admin.end(); }
   }
   const ms = Object.fromEntries(Object.entries(latencies).map(([key, values]) => [key, summary(values)]));
-  process.stdout.write(JSON.stringify({ players: n, readsPerPlayer: rounds, resumed: n, ms }) + '\n');
+  process.stdout.write(JSON.stringify({ players: n, readsPerPlayer: rounds, resumed: n, occupancy, elapsedMs:Math.round(performance.now()-started), ms }) + '\n');
 }
 
 run().catch(() => {

@@ -10,7 +10,14 @@ namespace Dravio.UI.Navigation
 {
     public sealed partial class RealmPanel
     {
+        // Canonical wire phrases stay compatible with old servers/clients.
         static readonly string[] Phrases = { "Xin chào!", "Cùng tập kết nhé!", "Tôi sẵn sàng!", "Cảm ơn!" };
+        static readonly string[] PhraseKeys = { "ui.realm.preset.hello", "ui.realm.preset.rally", "ui.realm.preset.ready", "ui.realm.preset.thanks" };
+        static string LocalPhrase(string wire)
+        {
+            int index = Array.IndexOf(Phrases, wire);
+            return index < 0 ? wire : Loc.Get(PhraseKeys[index]);
+        }
         bool Joined => !string.IsNullOrEmpty(_frame.guildId);
         bool HasInvite => !string.IsNullOrEmpty(_frame.incoming);
         string _composer;
@@ -46,7 +53,7 @@ namespace Dravio.UI.Navigation
                 for (int i = 0; i < Phrases.Length; i++)
                 {
                     string phrase = Phrases[i];
-                    var b = Button(_footer, phrase, "preset." + i, () => Send(new ChatRequest { op = "chat", text = phrase }), false);
+                    var b = Button(_footer, LocalPhrase(phrase), "preset." + i, () => Send(new ChatRequest { op = "chat", text = phrase }), false);
                     var r = (RectTransform)b.transform;
                     Band(r, i / 2 * 56, 48);
                     r.anchorMin = new Vector2(i % 2 * .5f, 1);
@@ -165,7 +172,7 @@ namespace Dravio.UI.Navigation
                 var bubble = Card(_list, false);
                 var sender = Line(bubble, entry.name + "    " + Stamp(entry.at), true);
                 sender.color = Tokens.On(Tokens.BgRaised, Tokens.Info);
-                Line(bubble, entry.text).color = Tokens.TextPrimary;
+                Line(bubble, LocalPhrase(entry.text)).color = Tokens.TextPrimary;
                 if (!string.IsNullOrEmpty(entry.id) && entry.sender != _frame.me)
                     Button(bubble, Loc.Get("ui.realm.report"), "report." + entry.id, () => Send("report", entry.id), false);
             }
@@ -182,6 +189,14 @@ namespace Dravio.UI.Navigation
             Line(card, T("Hải đăng Mầm Xanh · Tranh điểm thử nghiệm", "Sprout Beacon · Test contest"), true);
             Line(card, T("Mỗi vòng 5 phút, đăng ký một đội từ hồ sơ máy chủ. Liên minh nhiều đội nhất thắng; không điều rồng thật, không có thưởng.",
                 "Five-minute rounds, one server-snapshot team per account. Most teams wins; no real deployment or rewards."));
+            if (contest.closed)
+            {
+                // Include the date: the next window can be tomorrow or later.
+                string opens = contest.nextOpensAt > 0 && contest.nextOpensAt <= 253402300799L
+                    ? DateTimeOffset.FromUnixTimeSeconds(contest.nextOpensAt).LocalDateTime.ToString("g") : "—";
+                Line(card, Loc.Format("ui.realm.beacon.closed", Loc.Current, ("time", opens)), true);
+                return;
+            }
             Line(card, T("Kết thúc lúc ", "Ends at ") + Stamp(contest.endsAt));
             if (!string.IsNullOrEmpty(contest.winner))
                 Line(card, T("Vòng trước: ", "Previous round: ") + contest.winner, true);

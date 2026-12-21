@@ -1,7 +1,7 @@
 // Invitation-only realms. Membership and raid results are separate from island
 // inventory. No fees, player-to-player transfers or P1 rewards are issued here.
 import { randomUUID } from 'node:crypto';
-import { initializeContest, contribute, contestView, pruneContest } from './contest.mjs';
+import { initializeContest, contribute, contestView, pruneContest, validateSchedule } from './contest.mjs';
 
 const presets = new Set(['Xin chào!', 'Cùng tập kết nhé!', 'Tôi sẵn sàng!', 'Cảm ơn!']);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -61,10 +61,10 @@ async function transaction(pool, fn) {
   } finally { db.release(); }
 }
 
-async function initialize(pool, contest) {
+async function initialize(pool, contest, realmId, schedule) {
   await transaction(pool, async db => {
     await db.query('SELECT pg_advisory_xact_lock(93421, 2)');
-    if (contest) await initializeContest(db);
+    if (contest) await initializeContest(db, realmId, schedule);
     await db.query(`
       CREATE TABLE IF NOT EXISTS dravio_guilds (
         realm_id text NOT NULL REFERENCES dravio_realms,
@@ -253,10 +253,13 @@ async function raid(db, realm, actor, gid, cmd, power) {
     VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING`, [realm, rid, actor, power]);
 }
 
-export async function createAllianceService({ pool, redis, realmId, notify, profile, fence, contest = process.env.DRAVIO_REALM_CONTEST === '1' }) {
+export async function createAllianceService({ pool, redis, realmId, notify, profile, fence, contest = process.env.DRAVIO_REALM_CONTEST === '1',
+  schedule = process.env.DRAVIO_REALM_CONTEST_SCHEDULE ?? 'continuous' }) {
   const freeChat = process.env.DRAVIO_REALM_CHAT === 'private';
   const topic = 'dravio:guild:changed:' + realmId;
-  await initialize(pool, contest);
+  validateSchedule(schedule);
+  if (!contest && schedule !== 'continuous') throw Error('Timetable requires the existing contest gate');
+  await initialize(pool, contest, realmId, schedule);
   await prune(pool, realmId, fence, contest);
   const sub = redis.duplicate();
   sub.on('error', () => {}); // Short interruptions are recovered on the next snapshot.
@@ -274,7 +277,7 @@ export async function createAllianceService({ pool, redis, realmId, notify, prof
       return { guildId: '', guildName: '', guilds: [], members: [], chat: [], blocked: [], rally: null, freeChat: false };
     const result = await pool.query(view, [realmId, id, freeChat, fence]);
     if (!result.rowCount) deny('Phiên máy chủ đã hết hạn.');
-    return { ...result.rows[0], freeChat, contest: contest ? await contestView(pool, realmId, id, fence) : null };
+    return { ...result.rows[0], freeChat, contest: contest ? await contestView(pool, realmId, id, fence, schedule) : null };
   }
 
   async function action(id, command) {
@@ -345,7 +348,7 @@ export async function createAllianceService({ pool, redis, realmId, notify, prof
       } else if (op === 'chat') {
         await sendMessage(db, realmId, id, gid, name, cleanText(command.text, { freeChat }));
       } else if (op === 'beacon' && contest) {
-        await contribute(db, realmId, id, gid, command.id, p.power);
+        await contribute(db, realmId, id, gid, command.id, p.power, schedule);
       } else if (op === 'rally' || op === 'support' || op === 'resolve') {
         await raid(db, realmId, id, gid, command, p.power);
       } else deny('Thao tác không hợp lệ.');

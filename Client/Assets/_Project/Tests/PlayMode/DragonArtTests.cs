@@ -21,6 +21,7 @@ namespace Dravio.Tests
         [SetUp]
         public void SetUp()
         {
+            _calls = _released = 0;
             _source = GameObject.CreatePrimitive(PrimitiveType.Cube);
             _stage = new GameObject("Art QA");
             _previousSkin = Skin.Id;
@@ -71,6 +72,23 @@ namespace Dravio.Tests
             Object.Destroy(b.gameObject);
             yield return null;
             Assert.AreEqual(1, _released);
+        }
+
+        [UnityTest]
+        public IEnumerator MemoryPressureDropsOnlyCacheOwnedModels()
+        {
+            Skin.Manifest.Approvals[Slot] = new SkinApproval { Slot = Slot, Tris = 12 };
+            var model = Skin.Model(Slot);
+            var view = ModelView.Spawn(model, _stage.transform, "Live", ModelFit.Length, 1.4f);
+            Skin.TrimUnused();
+            Assert.AreEqual(0, _released);
+            Assert.AreSame(model, Skin.Model(Slot));
+            Object.Destroy(view.gameObject);
+            yield return null;
+            Skin.TrimUnused();
+            Assert.AreEqual(1, _released);
+            Assert.AreNotSame(model, Skin.Model(Slot));
+            Assert.AreEqual(2, _calls);
         }
 
 #if UNITY_EDITOR

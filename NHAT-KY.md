@@ -2,7 +2,7 @@
 
 ## Đang ở đâu?
 
-**21/12/2026 · Bản vận hành vương quốc kín: tuần tra NPC, mute/báo cáo chat, version handshake, đo FTUE và kiểm tra gộp vương quốc trong bản Unity chung.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
+**21/12/2026 · Nền tảng độ bền: audit kinh tế 6 tháng, 10.000 trận giao hữu giả lập, lịch Hải đăng luân phiên, giảm tải bộ nhớ, kiểm thử 64 hồ sơ cùng online.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
 
 | Muốn làm gì | Bắt đầu từ đâu |
 |---|---|
@@ -19,6 +19,17 @@
 **Giới hạn hiện tại.** Bản mặc định giữ P1. Hành quân và tương tác nhiều tài khoản thuộc chế độ thử nghiệm chủ động bật. Máy chủ mẫu chỉ mở trên máy phát triển. Chưa triển khai dịch vụ Internet, Android nhiều người chơi, PvP tranh tài nguyên hay chat công cộng. Không tự nhập đảo cá nhân vào vương quốc. Hồ sơ mới v4 có dữ liệu Lõi Đảo cần máy chủ mới để mở; giữ bản sao v2/v3 trước khi thử.
 
 ## Những lần cập nhật gần nhất
+
+### 21/12/2026 · Nền tảng vận hành dài hạn (tiếp tục PR #293)
+
+- Giữ cùng Unity Boot, HUD, bản lưu và máy chủ hiện hành; không thêm demo, không thay manifest/freeze. Công cụ kiểm kinh tế qua resolver: 24 kịch bản đa tài nguyên 30/90/180/365 ngày. Kịch bản 3 lượt/ngày active: HQ24 ngày 180, 8.579.362 gỗ tồn (xả 18,01% nguồn vào), ngày 365 HQ25 và 31.583.452 gỗ (xả 6,61%). Đây là budget workload cũ giả định, không phải dự báo player thật.
+- Công cụ 10.000 trận 5v5 trên bộ phân xử giao hữu Realm thật: 10 đội mẫu từ 30 loài P1, seed tái lập, đảo thứ tự/initiative, báo cặp áp đảo (31/90 cặp khác đội cần review, chưa bao gồm skill/gear/di truyền). Không tự tăng/giảm chỉ số.
+- Vương quốc kín: lịch Hải đăng tùy chọn 2 giờ/ngày xoay 00/08/16 UTC, DB chặn ngoài giờ và ghim timetable theo realm; game hiển thị lần mở lại theo giờ máy. Không đổi gate, không thưởng, không mất tài sản. Bốn câu chat có sẵn tự hiện VI/EN đúng ngôn ngữ, không gửi nội dung sang dịch vụ ngoài. Không dịch tự do.
+- Bản Unity chung: giữ mặc định 30 FPS, thực thi giới hạn sau chọn quality, auto chọn Low trên mobile RAM báo dưới 4GB, tôn trọng lựa chọn explicit; nghe tín hiệu thiếu RAM, nhả cache model không còn view giữ handle và cache sprite, unload assets không dùng tối đa một lần/30s. Thêm kiểm thử PlayMode cache và lịch đóng. Không tự nén lại art, chưa đo RAM/thermal/atlas/instancing trên máy thật.
+- Test bot thụ động tùy chọn: chỉ đếm phiên có khoảng cách mutation sequence đều qua 12 mẫu, không lưu nội dung/ID, không tự phạt. Nâng harness tải disposable 2–64, test thật cả 32 và 64 cùng online; lần 64: 64 write + 1.280 read, restart 64, retry đủ; p95 read 93,20ms, open 372,90ms, resume 603,03ms (loopback). Lần 32: p95 read 28,49ms. Không tuyên bố 5k–10k hoặc chịu tải production.
+- Thêm LFS cho định dạng nguồn art lớn mới, giữ file PNG/pin hiện có; CI báo cáo tổng hợp, workflow Android trial thủ công chỉ main với license và guard hiện hành. Chưa xuất APK/iOS hay chạy Unity Editor trên máy thật.
+- Kiểm thử local: GameData/check-all, freeze 91 pin/53 catalog/15 contract, hồi quy 180 trận + 6 budget, audit kinh tế, 44 kiểm thử tools, 764 .NET pass/1 skip Editor Bridge, 9 nhóm IslandServer, 20 Realm pass không skip (PostgreSQL/Redis/Colyseus thật trong schema dùng một lần), load 32 và 64. Xem [hướng dẫn vận hành](Backend/Realm/OPERATIONS.md#độ-bền-6-tháng-phép-thử-và-cấu-hình-vương-quốc-kín).
+- Quyết định còn block: GCD1.8–1.9/P1 freeze không mở sink mới, rồng mới/gear mới, giá và loot; D08/CA03/10/13/15 chưa mở mastery/nhánh mới, PvP tài sản, offline auto-rally, bảo hiểm thương tích và Event Engine thưởng 7/14 ngày cần gate/thiết kế duyệt. Đo full 5v5 skills, cân bằng sau 180 ngày, thiết bị Android 3–4 GB, chat translation API/privacy, tải hỗn hợp 5k–10k, signed builds và PITR là bước tiếp theo.
 
 ### 21/12/2026 · Vận hành vương quốc kín và chuẩn bị soft launch
 
