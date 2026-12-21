@@ -24,13 +24,17 @@ namespace Dravio.Domain.Presenters
                 row.X < -32 || row.X > 31 || row.Y < -32 || row.Y > 31 ||
                 (row.Rotation != 0 && row.Rotation != 90 && row.Rotation != 180 && row.Rotation != 270) ||
                 row.Level < 1 || row.Level > 25) return false;
-            var def = BuildingCatalog.P1.Get(row.DefinitionId);
-            if (def == null || !BuildingShapes.Types.Contains(row.DefinitionId)) return false; // No generic substitute.
+            // The starter builder's hut is published without a catalog entry;
+            // its footprint and name come from the same reviewed helpers as placement.
+            // Every other type still needs a catalog record. No generic substitute.
+            if (!BuildingShapes.Types.Contains(row.DefinitionId) ||
+                (row.DefinitionId != "BLD_002" && BuildingCatalog.P1.Get(row.DefinitionId) == null) ||
+                !LocalBuildPlacement.TryFootprint(row.DefinitionId, out int footprint)) return false;
             model = new SceneBuildingVM {
-                BuildingId = row.Id, TypeId = row.DefinitionId, NameText = def.Name.Get(lang),
+                BuildingId = row.Id, TypeId = row.DefinitionId, NameText = AuthoritativeIslandPresentation.BuildingName(s, row, lang),
                 LevelText = row.Level.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 X = row.X + BuildingCatalog.IslandSize / 2, Y = row.Y + BuildingCatalog.IslandSize / 2,
-                Footprint = def.Footprint, ServerAnchor = true, ServerRotation = row.Rotation,
+                Footprint = footprint, ServerAnchor = true, ServerRotation = row.Rotation,
                 // Only upgrades have an existing building to attach a worker to.
                 // A deadline never ends the animation without a server update.
                 Busy = s.ServerReady && s.CompletedSteps?.Length == 11 &&
