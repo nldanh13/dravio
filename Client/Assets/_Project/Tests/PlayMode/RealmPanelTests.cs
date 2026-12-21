@@ -50,6 +50,8 @@ namespace Dravio.Tests
                     "\"guildId\":\"g\",\"guildName\":\"Bình Minh\",\"freeChat\":true,";
                 Receive(Base + "\"incoming\":\"b\",\"actors\":[{\"name\":\"Lam\",\"startAt\":80,\"endAt\":120,\"toX\":4}]}");
                 Assert.IsNotNull(Find("sea"));
+                Receive(Base + "\"actors\":[{\"name\":\"NPC\",\"npc\":true,\"startAt\":80,\"endAt\":120,\"toX\":4}]}");
+                Assert.IsTrue(Array.Exists(root.GetComponentsInChildren<Text>(), t => t.text == Dravio.Core.Text.Loc.Get("ui.realm.npc_patrol")));
                 Receive(Base + "\"incoming\":\"b\",\"watch\":{\"x\":3,\"y\":4}," +
                     "\"sites\":[{\"x\":3,\"y\":4,\"name\":\"Bãi quả Lộc\",\"type\":\"resource\",\"resource\":\"food\",\"stock\":75}]}");
                 Assert.That(Find("site").GetComponent<Text>().text, Does.Contain("Bãi quả Lộc").And.Contain("75"));
@@ -73,6 +75,8 @@ namespace Dravio.Tests
                 Assert.AreSame(field, Find("chat.field").GetComponent<InputField>());
                 Assert.AreEqual("Hẹn gặp ở bến", field.text);
                 Assert.IsFalse(field.textComponent.supportRichText);
+                Receive(Base + "\"chat\":[{\"id\":\"m1\",\"sender\":\"b\",\"name\":\"Lam\",\"text\":\"Xin chào!\",\"at\":100}]}");
+                Assert.IsNotNull(Find("report.m1"));
                 Page(4);
                 Receive(Base + "\"rally\":{\"id\":\"r\",\"endsAt\":195,\"count\":1}}");
                 yield return null;

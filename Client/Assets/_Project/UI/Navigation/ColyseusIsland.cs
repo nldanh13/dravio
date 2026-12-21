@@ -69,6 +69,11 @@ namespace Dravio.UI.Navigation
                     throw new InvalidDataException();
                 return reply;
             }
+            catch (UpdateRequired)
+            {
+                Close(channel);
+                return new IslandReply { Error = "CLIENT_UPDATE_REQUIRED" };
+            }
             catch
             {
                 Close(channel);

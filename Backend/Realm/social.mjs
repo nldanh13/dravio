@@ -3,16 +3,19 @@ import { once } from 'node:events';
 import { WebSocketServer, WebSocket } from 'ws';
 import { createAllianceService, cleanText } from './alliance.mjs';
 import { createDuels, reject } from './battle.mjs';
+import { compatible } from './version.mjs';
+import { ambientFlights } from './ambient.mjs';
 import { inArea, nearby, bucket } from './area.mjs';
 
 const seconds = () => Math.floor(Date.now() / 1000);
 const duels = new Set(['challenge','accept','decline']);
-const guild = new Set(['create','join','leave','chat','rally','support','resolve','beacon']);
+const guild = new Set(['create','join','leave','chat','rally','support','resolve','beacon','block','unblock','report']);
 const invalid = 'Không thể đồng bộ. Vui lòng thử lại.';
 
-export async function startSocial({pool, redis, realmId, authenticate, meter, fence}) {
+export async function startSocial({pool, redis, realmId, authenticate, meter, fence, minimum = 1}) {
   const port = Number(process.env.DRAVIO_REALM_SOCIAL_PORT ?? 2568);
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw Error('Invalid social port');
+  const ambient = process.env.DRAVIO_REALM_AMBIENT === '1';
   const players = new Map(), peers = new Map();
   const profile = id => players.get(id);
   let closing = false, refresh;
@@ -77,7 +80,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       roster.push({id, name, power, hq});
     }
     send(p, { op:'state', ack, me:p.id, now, hq:profile(p.id).hq,
-      players:roster, watch:p.focus, actors:nearby(players, p.focus, now), ...details,
+      players:roster, watch:p.focus, actors:[...nearby(players, p.focus, now), ...(ambient ? ambientFlights(p.focus, now, peers.size) : [])], ...details,
       sites:profile(p.id).sites.filter(s => inArea(p.focus, s.x, s.y)),
       ...arena.offer(p.id), duel:p.duel });
   }
@@ -102,6 +105,10 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
   async function command(p, data) {
     if (!p.id) {
       if (data.op !== 'auth' || !allowLogin()) return p.ws.close(4003);
+      if (!compatible(data.client_version, minimum)) {
+        send(p, {op:'error', ack:'auth', code:'CLIENT_UPDATE_REQUIRED'});
+        return p.ws.close(4006);
+      }
       const id = await authenticate(data.token);
       if (p.ws.readyState !== WebSocket.OPEN || closing) return;
       if (!id || !players.has(id) || peers.has(id)) return p.ws.close(4003);

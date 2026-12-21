@@ -66,6 +66,7 @@ namespace Dravio.App
             {
                 "SAVE_INVALID" => "ui.campaign.damaged",
                 "SAVE_UNAVAILABLE" => "ui.campaign.locked",
+                "CLIENT_UPDATE_REQUIRED" => "ui.realm.update_required",
                 "SERVER_MISSING" => "ui.campaign.missing",
                 "REALTIME_UNAVAILABLE" => "ui.campaign.realtime_failed",
                 _ when realtime => "ui.campaign.realtime_failed",

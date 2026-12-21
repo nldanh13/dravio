@@ -1,5 +1,6 @@
 #if UNITY_EDITOR || UNITY_STANDALONE
 using System;
+using Dravio.Core.Text;
 using Dravio.UI.Kit;
 using Dravio.UI.Theme;
 using UnityEngine;
@@ -103,6 +104,17 @@ namespace Dravio.UI.Navigation
         void GuildView()
         {
             if (NeedsGuild()) return;
+            if (_frame.blocked.Length > 0)
+            {
+                Line(_list, Loc.Get("ui.realm.blocked_chat"), true);
+                foreach (string target in _frame.blocked)
+                {
+                    var row = Card(_list);
+                    var member = Array.Find(_frame.members, m => m.id == target);
+                    Line(row, member?.name ?? Loc.Get("ui.realm.blocked_player"));
+                    Button(row, Loc.Get("ui.realm.unblock"), "unblock." + target, () => Send("unblock", target), false);
+                }
+            }
             if (Joined)
             {
                 var heading = Card(_list);
@@ -123,6 +135,8 @@ namespace Dravio.UI.Navigation
                     Line(row, member.name + (member.id == _frame.me ? T(" (bạn)", " (you)") : ""), true);
                     var presence = Line(row, online ? T("Trực tuyến", "Online") : T("Vắng mặt", "Away"));
                     presence.alignment = TextAnchor.MiddleRight;
+                    if (member.id != _frame.me && Array.IndexOf(_frame.blocked, member.id) < 0)
+                        Button(row, Loc.Get("ui.realm.block_chat"), "block." + member.id, () => Send("block", member.id), false);
                     if (online) presence.color = Tokens.On(Tokens.BgPanelOpaque, Tokens.SuccessText);
                 }
                 return;
@@ -152,6 +166,8 @@ namespace Dravio.UI.Navigation
                 var sender = Line(bubble, entry.name + "    " + Stamp(entry.at), true);
                 sender.color = Tokens.On(Tokens.BgRaised, Tokens.Info);
                 Line(bubble, entry.text).color = Tokens.TextPrimary;
+                if (!string.IsNullOrEmpty(entry.id) && entry.sender != _frame.me)
+                    Button(bubble, Loc.Get("ui.realm.report"), "report." + entry.id, () => Send("report", entry.id), false);
             }
         }
 

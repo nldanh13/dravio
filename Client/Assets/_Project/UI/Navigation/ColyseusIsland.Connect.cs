@@ -30,6 +30,15 @@ namespace Dravio.UI.Navigation
         }
 
         [DataContract]
+        sealed class MatchError
+        {
+            [DataMember] public int code = 0;
+            [DataMember] public string error = null;
+        }
+
+        internal sealed class UpdateRequired : Exception { }
+
+        [DataContract]
         sealed class Seat
         {
             [DataMember(IsRequired = true)] public string name = null;
@@ -133,10 +142,23 @@ namespace Dravio.UI.Navigation
             {
                 MaxResponseContentBufferSize = 8192,
             };
-            using var payload = new StringContent("{\"token\":\"" + key + "\"}", Encoding.UTF8, "application/json");
+            // The bundled solo host retains its existing protocol. Upgrade realm hosts first.
+            string version = _endpoint == null ? "" : ",\"client_version\":2";
+            using var payload = new StringContent("{\"token\":\"" + key + "\"" + version + "}", Encoding.UTF8, "application/json");
             using var response = await http.PostAsync(new Uri(origin, "matchmake/create/island"), payload, cancellation)
                 .ConfigureAwait(false);
-            response.EnsureSuccessStatusCode();
+            if (!response.IsSuccessStatusCode)
+            {
+                if ((int)response.StatusCode == 426) throw new UpdateRequired();
+                try
+                {
+                    using var errorStream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+                    var error = (MatchError)new DataContractJsonSerializer(typeof(MatchError)).ReadObject(errorStream);
+                    if (error?.code == 426 && error.error == "CLIENT_UPDATE_REQUIRED") throw new UpdateRequired();
+                }
+                catch (SerializationException) { }
+                response.EnsureSuccessStatusCode();
+            }
             using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
             var seat = (Seat)new DataContractJsonSerializer(typeof(Seat)).ReadObject(stream);
             if (seat?.name != "island" || !ValidId(seat.roomId) || !ValidId(seat.processId) ||

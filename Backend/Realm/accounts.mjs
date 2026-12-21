@@ -91,7 +91,9 @@ export function authenticateIn(pool, realmId) {
 export async function leaseRealm(pool, realmId, lost, onWaiting = null) {
   const db = await pool.connect();
   const fence = randomUUID();
-  db.on('error', lost);
+  let releasing = false, released;
+  const onLost = error => { if (!releasing) lost(error); };
+  db.on('error', onLost);
   try {
     // A standby never expires or revokes someone else's lease. PostgreSQL
     // releases the lock when the prior owner's dedicated connection closes.
@@ -110,8 +112,20 @@ export async function leaseRealm(pool, realmId, lost, onWaiting = null) {
     db.release(true);
     throw error;
   }
-  const timer = setInterval(() => db.query('SELECT 1').catch(lost), 10000);
-  return { fence, release() { clearInterval(timer); db.release(true); } };
+  const timer = setInterval(() => db.query('SELECT 1').catch(onLost), 10000);
+  return { fence, release() {
+    if (released) return released;
+    releasing = true;
+    clearInterval(timer);
+    // The host has drained its rooms before this call. Await PostgreSQL's
+    // explicit acknowledgment: closing a pool connection alone is asynchronous,
+    // so an immediate successor could otherwise see a still-occupied realm.
+    released = (async () => {
+      try { await db.query('SELECT pg_advisory_unlock(93422, hashtext($1))', [realmId]); }
+      finally { db.release(true); }
+    })();
+    return released;
+  } };
 }
 
 export async function openProfile(pool, realmId, fence, accountId) {

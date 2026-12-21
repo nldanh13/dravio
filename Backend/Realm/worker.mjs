@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { compatible } from './version.mjs';
 import { openProfile } from './accounts.mjs';
 
 const REQUEST = 1, REPLY = 2, PUSH = 3;
@@ -48,12 +49,15 @@ function environment(accountId) {
 }
 
 export function islandRoom({ Room, ServerError, pool, realmId, fence, authenticate,
-  executable, workers, onProfile, owners }) {
+  executable, workers, onProfile, owners, minimum = 1 }) {
   // The seat reservation itself owns the lease. Abandoned reservations expire
   // in Colyseus and release it via onDispose without ever starting a process.
   return class Island extends Room {
     static async onAuth(_bearer, options) {
-      if (!options || Object.keys(options).length !== 1) return false;
+      if (!options || !Object.hasOwn(options, 'token') ||
+          Object.keys(options).some(k => k !== 'token' && k !== 'client_version')) return false;
+      if (!compatible(options.client_version, minimum)) throw new ServerError(426, 'CLIENT_UPDATE_REQUIRED');
+      delete options.client_version;
       const token = options.token;
       delete options.token;
       let accountId;

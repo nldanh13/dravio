@@ -2,7 +2,7 @@
 
 ## Đang ở đâu?
 
-**21/12/2026 · Bản đảo sống: Lõi Đảo, hệ sinh thái, phòng thủ bão và tranh điểm liên minh thử nghiệm trong bản Unity chung.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
+**21/12/2026 · Bản vận hành vương quốc kín: tuần tra NPC, mute/báo cáo chat, version handshake, đo FTUE và kiểm tra gộp vương quốc trong bản Unity chung.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
 
 | Muốn làm gì | Bắt đầu từ đâu |
 |---|---|
@@ -13,11 +13,22 @@
 | Khám phá | Xong hướng dẫn và Nhà chính cấp 3, zoom xa hoặc vào **Đảo của tôi → Quần đảo Mầm Xanh**. Trinh sát (3, 4), chờ về rồi chọn lại Bãi quả Lộc để khai thác. |
 | Chơi cùng người khác | [Khởi động vương quốc và cấp tài khoản](Backend/Realm/OPERATIONS.md). Mở **Quần đảo → Vương quốc** để xem đoàn rồng ở gần và gửi lời mời giao hữu. |
 | Lập liên minh | Nhà chính cấp 5. Thử chat và tập kết đánh Vệ Binh. Bật tranh điểm trên vương quốc kín theo [hướng dẫn vận hành](Backend/Realm/OPERATIONS.md). |
+| Thử công cụ vận hành kín | [Nâng cấp vận hành, FTUE, kiểm tra gộp realm và báo cáo](Backend/Realm/OPERATIONS.md#nâng-cấp-vận-hành-vương-quốc-kín-21122026). |
 | Tiếp tục phát triển | Kiểm tra PlayMode và bản Windows, đo GPU khi zoom, thử hai máy qua HTTPS/WSS và diễn tập khôi phục PostgreSQL trước khi mở rộng. |
 
 **Giới hạn hiện tại.** Bản mặc định giữ P1. Hành quân và tương tác nhiều tài khoản thuộc chế độ thử nghiệm chủ động bật. Máy chủ mẫu chỉ mở trên máy phát triển. Chưa triển khai dịch vụ Internet, Android nhiều người chơi, PvP tranh tài nguyên hay chat công cộng. Không tự nhập đảo cá nhân vào vương quốc. Hồ sơ mới v4 có dữ liệu Lõi Đảo cần máy chủ mới để mở; giữ bản sao v2/v3 trước khi thử.
 
 ## Những lần cập nhật gần nhất
+
+### 21/12/2026 · Vận hành vương quốc kín và chuẩn bị soft launch
+
+- Tiếp tục trên main sau PR #292, giữ cùng Boot/Unity, máy chủ và hồ sơ. Tích hợp ngay Vương quốc → Liên minh/Trò chuyện: nút chặn/bỏ chặn chat, báo cáo theo ID tin thật, DB lưu mute/report, không chặn toàn bộ tương tác. Giới hạn 100 mute và 10 báo cáo mới/24h, báo lại không trùng; dọn báo cáo sau 30 ngày. Chưa mở chat công cộng.
+- Vùng biển có tuần tra NPC tùy chọn (cờ ambient tắt mặc định), đánh dấu riêng, không giả online, không cấp tài nguyên hay liên minh giả. Kiểm tra gộp realm chỉ đọc: sức chứa, UID và tên bang trùng, chặn thực thi vì chưa có ô đảo chung/giao dịch gộp. Không sửa dữ liệu người chơi.
+- Hai đường vào realm gửi wire 2; host mới vẫn nhận wire 1 mặc định; thử min 2 từ chối bản cũ. Nâng host trước client. Khi mất kết nối, giảm backoff lần đầu xuống 1 giây, giữ cơ chế đồng bộ snapshot/biên nhận trước khi gửi lại lệnh; chưa đo thời gian chuyển Wi-Fi/4G. Thêm chuỗi VI/EN qua Loc, cập nhật inventory LQA, và cue thu hoạch sau biên nhận được chấp nhận; không phát khi đọc lại/lệnh lỗi.
+- FTUE tùy chọn tắt mặc định: snapshot máy chủ đã ghi trước, đếm cohort lần đầu quan sát trước intro trong 30 phút; mốc intro, trứng đầu, thu hoạch, tutorial, HQ3, chăm Lõi Đảo (không có Core level 3). Hồ sơ đã tiến triển không tính vào cohort. DB lưu theo UID nội bộ; không SDK quảng cáo/thiết bị. Tạo lệnh nội bộ chỉ đọc cho báo cáo FTUE/merge/report; chưa có policy xóa FTUE, admin panel RBAC hoặc xử lý report production.
+- Kiểm tra cục bộ: GameData/check-all và freeze P1 đạt (91 pin, 53 catalog, 15 contract), 764 kiểm thử .NET đạt/1 bỏ qua do thiếu Editor Bridge; 44 kiểm thử công cụ client đạt; 9 nhóm kiểm thử tiến trình IslandServer đạt; 16 kiểm thử Realm đạt, không bỏ qua, gồm PostgreSQL/Redis/Colyseus thật trong DB thử riêng, hai client C#, FTUE, chặn bản cũ, NPC và mute/report. Thêm workflow Realm disposable để chạy lại khi thay đổi. Lần CI đầu trên PostgreSQL 17 phát hiện race khi releaser đóng kết nối chưa kịp nhả advisory lock; sửa graceful release đợi DB xác nhận nhả khóa trước khi tiến trình kế tiếp nhận vương quốc, kiểm thử lại.
+- Chưa chạy Unity Editor/PlayMode/Windows/Android thực tế; kiểm thử PlayMode mới được viết, chưa xác minh hình ảnh/âm thanh/rung. Không triển khai máy chủ Internet, chưa thử tải/độ trễ trên mạng di động thực, chưa kiểm tra CI tại thời điểm ghi. Không đổi manifest, freeze lock, giá, loot hay bật P2/P3/P4.
+- Cổng còn lại: full migration (tọa độ, guild và rank), anti-farm kinh tế chỉ khi có quyền chuyển/cướp, IAP/hoàn tiền xác thực và ledger, xóa tài khoản/retention, ATT nếu theo dõi quảng cáo, LQA bản xứ, CPI test có ngân sách được duyệt, admin RBAC và PITR/restore drill. Xem [runbook](Backend/Realm/OPERATIONS.md) để biết cấu hình thử và điều kiện pháp lý/store; chưa tuyên bố đủ điều kiện soft launch.
 
 ### 21/12/2026 · Bản đảo sống và đồ họa thay thế
 

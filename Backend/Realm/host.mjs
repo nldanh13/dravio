@@ -6,6 +6,8 @@ import { access, constants } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { isAbsolute } from 'node:path';
 import { authenticateIn, ensureAccounts, leaseRealm, provision, trustedImport } from './accounts.mjs';
+import { ensureFtue, observeFtue } from './ftue.mjs';
+import { minimumVersion } from './version.mjs';
 import { bucket } from './area.mjs';
 import { islandRoom, REQUEST_LIMIT } from './worker.mjs';
 
@@ -65,6 +67,7 @@ async function main() {
     return;
   }
 
+  const minimum = minimumVersion();
   const executable = env.DRAVIO_ISLAND_SERVER;
   const port = integer('DRAVIO_REALM_PORT', 2567, 0, 65535);
   const workers = integer('DRAVIO_REALM_WORKERS', 32, 1, 1000);
@@ -88,12 +91,14 @@ async function main() {
   // while a replacement binds. Clients retry from their last durable receipt.
   const lease = await leaseRealm(pool, realmId, () => process.exit(1), waiting);
   await redis.connect();
+  const telemetry = env.DRAVIO_REALM_FTUE === '1';
+  if (telemetry) await ensureFtue(pool);
   const authenticate = authenticateIn(pool, realmId);
   const meter = () => ({
     ready: ready && !stopping && redis.isReady,
     workers: owners.size, limit: workers, uptimeSeconds: Math.floor(process.uptime()),
   });
-  const social = await startSocial({ pool, redis, realmId, authenticate, meter, fence: lease.fence });
+  const social = await startSocial({ pool, redis, realmId, authenticate, meter, fence: lease.fence, minimum });
   const http = createServer({ headersTimeout: 5000, requestTimeout: 10000 });
   http.maxConnections = workers * 2 + 32;
   const transport = new WebSocketTransport({ server: http, maxPayload: REQUEST_LIMIT + 2 });
@@ -106,8 +111,15 @@ async function main() {
   });
   matchMaker.controller.exposedMethods = ['create'];
   game.define('island', islandRoom({
-    Room, ServerError, pool, realmId, fence: lease.fence, executable, workers, authenticate, owners,
-    onProfile: (accountId, raw) => social.onProfile(accountId, raw),
+    Room, ServerError, pool, realmId, fence: lease.fence, executable, workers, authenticate, owners, minimum,
+    onProfile: async (accountId, raw) => {
+      social.onProfile(accountId, raw);
+      if (telemetry && raw) {
+        // Analytics failures do not affect a durable gameplay acknowledgment.
+        try { await observeFtue(pool, realmId, lease.fence, accountId, JSON.parse(raw).ftue); }
+        catch { process.stderr.write('Realm FTUE observation deferred.\n'); }
+      }
+    },
   }));
   http.on('error', () => stop(1));
   await game.listen(port, '127.0.0.1');
@@ -123,7 +135,7 @@ async function main() {
       await game.gracefullyShutdown(false);
       await social.shutdown();
       if (redis.isOpen) redis.destroy();
-      lease.release();
+      await lease.release();
       await pool.end();
       clearTimeout(timer);
       process.exit(code);
