@@ -16,7 +16,7 @@
 
 | Cảnh | Chiếu | Góc nghiêng | Hướng | Zoom | Xoay | Ghi chú |
 |---|---|---|---|---|---|---|
-| **Đảo** (L1) | Phối cảnh FOV hẹp 20° (gần trực giao, vẫn có chiều sâu nhẹ) | 50° so với mặt đất | Cố định, lưới đảo thành hình thoi (xoay 45°) | 3 mức liên tục: xa (cả đảo), vừa (mặc định), gần (1 công trình 5×5 chiếm ~40% màn) | Không | Toàn đảo ưu tiên công trình và zoom vào vùng chạm. Ở mức vừa/gần, rồng có mục tiêu chạm ≥ 48 dp. |
+| **Đảo** (L1) | Phối cảnh FOV hẹp 20° (gần trực giao, vẫn có chiều sâu nhẹ) | 50° so với mặt đất | Cố định, lưới đảo thành hình thoi (xoay 45°) | 3 mức liên tục: xa (cả đảo), vừa, gần (1 công trình 5×5 chiếm ~40% màn). Mở màn: giữa vùng đã xây, giữa mức vừa và gần (khoảng cách 46, nới tới mức vừa khi vùng đã xây rộng hơn 60% bề ngang màn) | Không | Toàn đảo ưu tiên công trình và zoom vào vùng chạm. Ở mức vừa/gần, rồng có mục tiêu chạm ≥ 48 dp. |
 | **Trận PvE / đột kích** | Phối cảnh FOV 25° | 35° | Ngang, hai đội trái–phải | Cố định, không tự zoom (AN04 §5) | Không | Đủ 5 vs 5 trong khung |
 | **Hồ sơ rồng, tiến hóa, nở** | Phối cảnh FOV 30° | 15° (gần ngang để thấy rõ dáng) | Rồng quay mặt 30° về phía camera | Cố định | Người chơi kéo để xoay mô hình (không xoay camera) | Render texture 30 FPS (AN04 §6) |
 | **Thăm đảo** (S87) | Như đảo | Như đảo | Như đảo | Như đảo | Không | — |

@@ -263,6 +263,7 @@ namespace Dravio.UI.World
             }
             _selected = selectedId;
             RefreshGroundDetails();
+            FrameBuiltAreaOnce();
 
             // No leader world position exists in the slice; never spawn a demo leader.
             if (_authoritative) { RefreshIcons(); return; }
@@ -285,6 +286,35 @@ namespace Dravio.UI.World
                 Leader.Home = hq.Front(0.6f) + new Vector3(0.8f, 0, 0);
             }
             RefreshIcons();
+        }
+
+        bool _framedBuiltArea;
+
+        /// <summary>
+        /// Lần đầu có công trình: đưa camera vào giữa vùng đã xây ở mức gần hơn mức vừa, để màn đảo mở ra
+        /// thấy ngay nhà cửa thay vì một chấm nhỏ giữa rừng. Chỉ chạy khi camera còn ở khung mặc định
+        /// (người chơi hoặc luồng khác chưa di chuyển), và không ra xa hơn mức vừa.
+        /// </summary>
+        void FrameBuiltAreaOnce()
+        {
+            if (_framedBuiltArea || _buildings.Count == 0 || Camera == null || Camera.Cam == null) return;
+            _framedBuiltArea = true;
+            float half = BuildingCatalog.IslandSize / 2f;
+            if (Camera.IsAnimating || Mathf.Abs(Camera.Distance - IslandCamera.MidDistance) > 0.01f ||
+                (Camera.Focus - Camera.Clamped(new Vector3(half, 0, half), IslandCamera.MidDistance)).sqrMagnitude > 0.01f) return;
+            float minX = float.MaxValue, minZ = float.MaxValue, maxX = float.MinValue, maxZ = float.MinValue;
+            foreach (var b in _buildings.Values)
+            {
+                float r = b.Footprint / 2f;
+                minX = Mathf.Min(minX, b.Center.x - r); maxX = Mathf.Max(maxX, b.Center.x + r);
+                minZ = Mathf.Min(minZ, b.Center.z - r); maxZ = Mathf.Max(maxZ, b.Center.z + r);
+            }
+            var center = new Vector3((minX + maxX) / 2f, 0, (minZ + maxZ) / 2f);
+            // Lưới xoay 45°: bề ngang trên màn của khung chữ nhật ≈ (rộng + sâu) / √2.
+            float extent = (maxX - minX + maxZ - minZ) * 0.7071f;
+            float visiblePerDistance = 2f * Mathf.Tan(IslandCamera.FieldOfView * 0.5f * Mathf.Deg2Rad) * Mathf.Max(1f, Camera.Cam.aspect);
+            float fit = extent / (IslandCamera.BuiltAreaScreenShare * visiblePerDistance);
+            Camera.MoveTo(center, Mathf.Clamp(fit, IslandCamera.StartDistance, IslandCamera.MidDistance), instant: true);
         }
 
         void RefreshGroundDetails()
