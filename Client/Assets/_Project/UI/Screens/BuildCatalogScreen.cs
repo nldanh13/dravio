@@ -23,6 +23,8 @@ namespace Dravio.UI.Screens
 
         ScreenChrome _chrome;
         Text _builders;
+        Image _buildersChip;
+        const float FootH = 32;
         RectTransform _tabs;
         RectTransform _row;
         RectTransform _area;
@@ -35,9 +37,11 @@ namespace Dravio.UI.Screens
             _tab = Link.Arg("tab");
             _chrome = ScreenChrome.Build((RectTransform)transform, "build_catalog", Ctx.Root);
             _chrome.Title.text = Loc.Get("ui.catalog.title");
-            _builders = Ui.Text(_chrome.TopRight, "Builders", "", Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleRight, true);
+            // "Thợ rảnh n/m" là chip trạng thái nhỏ cạnh ×, không phải chữ trơn chiếm 180 dp.
+            _buildersChip = Ui.Card(_chrome.TopRight, "BuildersChip", Tokens.RadiusPill);
+            _builders = Ui.Text(_buildersChip.rectTransform, "Builders", "", Tokens.TypeSmall, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
             UxId.Tag(_builders.gameObject, "catalog.builders");
-            Ui.Size(_builders, 180, 48);
+            Ui.Stretch(_builders.rectTransform, 12, 12, 0, 0);
 
             _tabs = Ui.Node("Tabs", _chrome.Body);
             _tabs.anchorMin = new Vector2(0, 1);
@@ -77,6 +81,7 @@ namespace Dravio.UI.Screens
             var vm = CatalogPresenter.Catalog(Ctx.State, _tab, Loc.Current, Ctx.Rules.Buildings);
             _tab = vm.Tab;
             _builders.text = vm.BuildersText;
+            Ui.Size(_buildersChip, Mathf.Ceil(_builders.preferredWidth) + 24, 32);
 
             var sig = new StringBuilder(vm.Tab);
             foreach (var c in vm.Cards)
@@ -92,6 +97,7 @@ namespace Dravio.UI.Screens
             {
                 var b = Ui.Button(_tabs, ButtonKind.Flat, t.LabelText, "catalog.tab." + t.Id);
                 Ui.FitWidth(b, 112);
+                BottomCard.Slim(b, 5); // tab nhìn cao 38, vùng chạm 48
                 b.SetSelected(t.Selected);
                 string id = t.Id;
                 b.Clicked += () =>
@@ -155,53 +161,71 @@ namespace Dravio.UI.Screens
             var card = Ui.Card(_row, "Card_" + c.TypeId, Tokens.RadiusM, raycast: true);
             card.rectTransform.sizeDelta = new Vector2(CardW, CardH);
             Ui.Size(card, CardW, CardH);
-            var column = Ui.Column(card.rectTransform, Tokens.Space2);
-            column.padding = new RectOffset(12, 12, 12, 12);
+            var column = Ui.Column(card.rectTransform, Tokens.Space1);
+            column.padding = new RectOffset(10, 10, 10, 10);
             UxId.Tag(card.gameObject, c.UxId);
 
+            // Thứ tự (đặc tả 22/12): ảnh ~34% chiều cao thẻ → tên → giá + thời gian → "Đã xây n/m" → đáy là nút Xây
+            // hoặc nhãn trạng thái (Đã đủ / Cần Nhà chính n), không chèn nhãn giữa ảnh và tên.
+            float artH = Mathf.Round(CardH * 0.34f);
             var img = BuildingArt.Create(card.rectTransform, c.TypeId, c.NameText.Substring(0, 1), dim);
-            Ui.Size(img, CardW - 24, 100);
-            if (c.LockText != null || c.State == CatalogCardState.Owned)
-            {
-                var tag = Ui.Image(card.rectTransform, "Lock", Tokens.BgRaised, 12);
-                var lt = Ui.Text(tag.rectTransform, "Text", c.LockText ?? c.CountText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, true);
-                Ui.Stretch(lt.rectTransform, 8, 8, 4, 4);
-                Ui.Size(tag, CardW - 24, Ui.TextHeight(lt, CardW - 40, 18) + 8);
-            }
+            Ui.Size(img, CardW - 20, artH);
 
-            var name = Ui.Text(card.rectTransform, "Name", c.NameText, Tokens.TypeHeading, dim ? Tokens.TextSecondary : Tokens.TextPrimary,
+            var name = Ui.Text(card.rectTransform, "Name", c.NameText, Tokens.TypeLabel, dim ? Tokens.TextSecondary : Tokens.TextPrimary,
                 TextAnchor.UpperLeft, true, FontStyle.Bold);
-            Ui.Size(name, CardW - 24, 26);
+            Ui.Size(name, CardW - 20, 22);
 
-            // Giá: biểu tượng + số, thiếu thì đỏ + × (S24 §1.3).
+            // Giá: biểu tượng + số, thiếu thì đỏ + × (S24 §1.3); thời gian cùng khối.
             var costs = Ui.Node("Cost", card.rectTransform);
-            Ui.Column(costs, 2);
+            Ui.Column(costs, 0);
             if (c.FreeText != null)
             {
-                var free = Ui.Text(costs, "Free", c.FreeText, Tokens.TypeBody, Tokens.SuccessText, TextAnchor.MiddleLeft, true);
-                Ui.Size(free, null, 22);
+                var free = Ui.Text(costs, "Free", c.FreeText, Tokens.TypeSmall, Tokens.SuccessText, TextAnchor.MiddleLeft, true);
+                Ui.Size(free, null, 20);
             }
             foreach (var l in c.Cost)
             {
                 var line = Ui.Node("Cost_" + l.ResourceId, costs);
-                Ui.Size(line, null, 22);
-                Ui.Row(line, Tokens.Space2);
-                var icon = ResourceIcon.Create(line, l.ResourceId, 18);
-                Ui.Size(icon, 18, 18);
-                var t = Ui.Text(line, "Amount", l.NeedText + (l.IsShort ? "  ×" : ""), Tokens.TypeBody,
+                Ui.Size(line, null, 20);
+                Ui.Row(line, Tokens.Space1);
+                var icon = ResourceIcon.Create(line, l.ResourceId, 16);
+                Ui.Size(icon, 16, 16);
+                var t = Ui.Text(line, "Amount", l.NeedText + (l.IsShort ? "  ×" : ""), Tokens.TypeSmall,
                     l.IsShort ? Tokens.DangerText : Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
-                Ui.Size(t, null, 22, 1);
+                Ui.Size(t, null, 20, 1);
+            }
+            var time = Ui.Text(costs, "Time", c.TimeText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+            Ui.Size(time, null, 18);
+            var count = Ui.Text(card.rectTransform, "Count", c.CountText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+            Ui.Size(count, CardW - 20, 18);
+
+            var spacer = Ui.Node("Spacer", card.rectTransform);
+            Ui.Le(spacer).flexibleHeight = 1;
+            var foot = Ui.Node("Foot", card.rectTransform);
+            Ui.Size(foot, CardW - 20, FootH);
+            string status = c.LockText ?? c.BlockText ?? (c.State == CatalogCardState.Open ? null : c.CountText);
+            if (c.State == CatalogCardState.Open && c.BlockText == null)
+            {
+                var build = Ui.Image(foot, "Build", Tokens.BrandPrimary, Tokens.RadiusPill);
+                Ui.Stretch(build.rectTransform);
+                Ui.SoftShadow(build);
+                var bt = Ui.Text(build.rectTransform, "Label", Loc.Get("ui.catalog.build"), Tokens.TypeBody, Tokens.On(Tokens.BrandPrimary, Tokens.TextOnBrand), TextAnchor.MiddleCenter, false, FontStyle.Bold);
+                Ui.Stretch(bt.rectTransform);
+                UxId.Tag(build.gameObject, "catalog.card.build");
+            }
+            else if (!string.IsNullOrEmpty(status))
+            {
+                var tag = Ui.Image(foot, "Status", Ui.Lifted, Tokens.RadiusPill);
+                Ui.Stretch(tag.rectTransform);
+                var lt = Ui.Text(tag.rectTransform, "Text", status, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
+                Ui.Stretch(lt.rectTransform, 8, 8, 2, 2);
+                UxId.Tag(tag.gameObject, "catalog.card.status");
             }
 
-            var time = Ui.Text(card.rectTransform, "Time", c.TimeText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
-            Ui.Size(time, CardW - 24, 18);
-            var count = Ui.Text(card.rectTransform, "Count", c.CountText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight, true);
-            Ui.Size(count, CardW - 24, 18);
-
-            // Nội dung (giá nhiều dòng, nhãn khóa, chữ phóng to) dài hơn thẻ: thu ảnh lại trước, không cắt chữ dưới đáy.
+            // Nội dung (giá nhiều dòng, chữ phóng to) dài hơn thẻ: thu ảnh lại trước, không cắt chữ dưới đáy.
             LayoutRebuilder.ForceRebuildLayoutImmediate(card.rectTransform);
             float over = LayoutUtility.GetPreferredHeight(card.rectTransform) - CardH;
-            if (over > 0) Ui.Size(img, CardW - 24, Mathf.Max(48, 100 - over));
+            if (over > 0) Ui.Size(img, CardW - 20, Mathf.Max(40, artH - over));
 
             var btn = card.gameObject.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;

@@ -41,7 +41,7 @@ Menu ⋯: **Đổi tên** · **Đặt làm rồng đại diện** (chờ 24 gi�
 
 Không có dự báo tiêu hao hay tăng trưởng dài hạn (D21.15).
 
-### 2.3 Tab Gen · Nguyên tố (W26)
+### 2.3 Tab Di truyền (W26)
 - **Gen đã biết:** chip; gen chưa biết là "?"; giữ chip để đọc mô tả. Không bao giờ hiện gen ẩn chưa khám phá (genome chỉ ở server).
 - **Bố mẹ:** hai thẻ nhỏ; bố/mẹ đã thả hiện mờ "đã thả"; rồng hoang dã ghi "Hoang dã".
 - **Xem phả hệ** → `genetics_view`.
@@ -100,7 +100,7 @@ Giao diện: trong tab Tổng quan, dưới thanh sức khỏe, nút phụ **Tr�
 ## 4. Câu chữ chính
 | Khóa | Tiếng Việt |
 |---|---|
-| `ui.dprof.tab.overview` / `.genes` / `.skills` / `.gear` / `.evo` | Tổng quan / Gen · Nguyên tố / Kỹ năng / Trang bị / Tiến hóa |
+| `ui.dprof.tab.overview` / `.genes` / `.skills` / `.gear` / `.evo` | Tổng quan / Di truyền / Kỹ năng / Trang bị / Tiến hóa |
 | `ui.dprof.feed` | Cho ăn |
 | `ui.dprof.nurture` | Bồi dưỡng |
 | `ui.dprof.grow_in` | Lớn lên sau {thời gian} |

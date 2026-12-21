@@ -107,7 +107,7 @@ namespace Dravio.UI.Screens
                 var b = Ui.Button(tabList, ButtonKind.Flat, Loc.Get("ui.dprof.tab." + t), "dprof.tab." + t, new Vector2(TabWidth, Tokens.TabHeight));
                 b.Label.alignment = TextAnchor.MiddleLeft;
                 b.Label.horizontalOverflow = HorizontalWrapMode.Wrap;
-                b.Label.fontSize = Tokens.TypeBody; // "Gen · Nguyên tố" vừa một dòng
+                b.Label.fontSize = Tokens.TypeBody; // bốn tab đều vừa một dòng
                 Ui.Size(b, TabWidth, Tokens.TabHeight);
                 string id = t;
                 b.Clicked += () => SelectTab(id);
@@ -158,10 +158,13 @@ namespace Dravio.UI.Screens
             var frame = Ui.Card(col, "Frame", Tokens.RadiusL);
             Ui.Stretch(frame.rectTransform);
             _portraitRing = Ui.Ring(frame.rectTransform, "Rarity", Tokens.TextSecondary, Tokens.RadiusL, 2);
-            var backdrop = Ui.Image(col, "PortraitBackdrop", Tokens.BgPanelOpaque, Tokens.RadiusM);
+            // Một khung duy nhất: chân dung nằm trong mặt nạ bo cùng bán kính với khung (bớt đúng phần viền 8 dp),
+            // không còn nền chân dung bo khác bán kính cắt lẹm ở bốn góc.
+            var backdrop = Ui.Image(col, "PortraitBackdrop", Tokens.BgPanelOpaque, Tokens.RadiusL - 8);
             Ui.Place(backdrop.rectTransform, Ui.Center, Vector2.zero, new Vector2(PortraitSize, PortraitSize));
-            _portrait = Ui.Image(col, "Portrait", Color.white, 0);
-            Ui.Place(_portrait.rectTransform, Ui.Center, Vector2.zero, new Vector2(PortraitSize, PortraitSize));
+            backdrop.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            _portrait = Ui.Image(backdrop.rectTransform, "Portrait", Color.white, 0);
+            Ui.Stretch(_portrait.rectTransform);
             _portrait.preserveAspect = true;
             UxId.Tag(_portrait.gameObject, "dprof.model");
 
@@ -368,8 +371,11 @@ namespace Dravio.UI.Screens
             _tabAction = vm.Breed;
 
             Heading2(list, Loc.Get("ui.gene.parents"));
+            // Bố và Mẹ nằm song song hai cột (đặc tả 22/12), bớt ~1/3 chiều cao để mục gen hiện đủ.
             var parents = Ui.Node("Parents", list);
-            Ui.Column(parents, Tokens.Space2);
+            var pr = Ui.Row(parents, Tokens.Space2, TextAnchor.UpperLeft);
+            pr.childForceExpandWidth = true;
+            pr.childControlWidth = true;
             UxId.Tag(parents.gameObject, "dprof.gen.parents");
             for (int i = 0; i < vm.Parents.Count; i++)
                 FamilyCard(parents, vm.Parents[i], "dprof.gen.parent:" + i);
@@ -453,7 +459,7 @@ namespace Dravio.UI.Screens
         void FamilyAction(RectTransform list, ActionVM action)
         {
             var button = Ui.Button(list, ButtonKind.Secondary, action.LabelText, action.UxId);
-            Ui.FitWidth(button, 176);
+            Ui.FitWidth(button, 112); // nút phụ nhỏ (Xem phả hệ…), không khối 176
             button.Clicked += () => ActionBinder.Run(Ctx, action);
         }
 
@@ -465,6 +471,7 @@ namespace Dravio.UI.Screens
             var rt = card.rectTransform;
             Ui.Column(rt, Tokens.Space1).padding = new RectOffset(relative.ElementId != null ? 30 : 12, active ? 32 : 12, 8, 8);
             Ui.Size(card, null, Tokens.TouchMin);
+            Ui.Le(card).flexibleWidth = 1; // hai thẻ Bố/Mẹ chia đều một hàng
             var details = new List<string>();
             if (relative.SpeciesText != null && relative.SpeciesText != relative.NameText) details.Add(relative.SpeciesText);
             if (relative.ElementId != null)
@@ -512,17 +519,33 @@ namespace Dravio.UI.Screens
         {
             var vm = DragonTabsPresenter.Skills(Ctx.State, d, Loc.Current, Ctx.Rules);
             _tabAction = vm.Manage;
-            var slots = Flow(list, "Slots", 96);
+            // Năm ô xếp 3 trên – 2 dưới, rộng chia đều cột nội dung (S32 §2.4, đặc tả 22/12). Ô khóa mờ đi kèm
+            // ổ khóa, ô trống có dấu +, ô có kỹ năng ghi tên + cấp; nội dung căn giữa dọc, không viền.
+            float width = _content.rect.width > 0 ? _content.rect.width - 8 : 3 * 96 + 2 * Tokens.Space2;
+            float size = Mathf.Clamp(Mathf.Floor((width - 2 * Tokens.Space2) / 3), 80, 132);
+            var slots = Ui.Node("Slots", list);
+            var grid = slots.gameObject.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(size, Mathf.Min(size, 104));
+            grid.spacing = new Vector2(Tokens.Space2, Tokens.Space2);
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 3;
             UxId.Tag(slots.gameObject, "dprof.sk.slots");
             foreach (var x in vm.Slots)
             {
-                // Năm ô cùng một kiểu thẻ 96 × 96 (S32 §2.4); ô khóa mờ đi chứ không biến mất vào nền.
                 var box = Cell(slots, "Slot" + x.Index, x.Locked);
-                Ui.Column(box.rectTransform, 0).padding = new RectOffset(6, 6, 8, 8);
-                Ui.Size(box, 96, 96);
-                if (x.SkillId == null && !x.Locked) Ui.Ring(box.rectTransform, "Dashed", new Color(Tokens.TextTertiary.r, Tokens.TextTertiary.g, Tokens.TextTertiary.b, 0.5f), Tokens.RadiusM, 2);
+                var col = Ui.Column(box.rectTransform, 2, TextAnchor.MiddleCenter);
+                col.padding = new RectOffset(6, 6, 6, 6);
+                col.childForceExpandHeight = false;
+                if (x.SkillId == null)
+                {
+                    var glyph = Ui.Image(box.rectTransform, "Glyph", Tokens.TextTertiary);
+                    glyph.sprite = SpriteFactory.HudIcon(x.Locked ? "lock" : "plus");
+                    glyph.type = Image.Type.Simple;
+                    glyph.preserveAspect = true;
+                    Ui.Size(glyph, 22, 22);
+                }
                 string text = x.Locked ? x.LockText : x.SkillId != null ? x.NameText + "\n" + x.LevelText : x.NameText;
-                var t = Ui.Text(box.rectTransform, "Text", text, Tokens.TypeCaption, x.SkillId != null ? Tokens.TextPrimary : Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
+                Ui.Text(box.rectTransform, "Text", text, Tokens.TypeCaption, x.SkillId != null ? Tokens.TextPrimary : Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
             }
             var known = Ui.Text(list, "Known", vm.KnownText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
             UxId.Tag(known.gameObject, "dprof.sk.known");
@@ -548,7 +571,17 @@ namespace Dravio.UI.Screens
             foreach (var x in vm.Slots)
             {
                 var row = Cell(list, "Slot_" + x.Slot, x.Locked);
-                Ui.Column(row.rectTransform, Tokens.Space1).padding = new RectOffset(10, 10, 8, 8);
+                Ui.Column(row.rectTransform, Tokens.Space1).padding = new RectOffset(x.Locked ? 36 : 10, 10, 8, 8);
+                if (x.Locked)
+                {
+                    // Ổ khóa mờ bên trái ô chưa mở.
+                    var lockIcon = Ui.Image(row.rectTransform, "Lock", new Color(Tokens.TextTertiary.r, Tokens.TextTertiary.g, Tokens.TextTertiary.b, 0.7f));
+                    lockIcon.sprite = SpriteFactory.HudIcon("lock");
+                    lockIcon.type = Image.Type.Simple;
+                    lockIcon.preserveAspect = true;
+                    Ui.Le(lockIcon).ignoreLayout = true;
+                    Ui.Place(lockIcon.rectTransform, Ui.MiddleLeft, new Vector2(10, 0), new Vector2(18, 18));
+                }
                 Ui.Size(row, null, 48);
                 UxId.Tag(row.gameObject, "dprof.gear.slot");
                 Ui.Text(row.rectTransform, "Label", x.LabelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
@@ -594,12 +627,16 @@ namespace Dravio.UI.Screens
 
             // Nhóm 1 (danh tính, cấp) đã ở thẻ rồng bên trái.
             // Nhóm 2: chăm sóc (ba chỉ số luôn hiện đủ, kèm chữ trạng thái và lý do) + việc hiện tại.
-            Heading(list, Loc.Get("ui.dprof.group.care"));
+            // Tiêu đề "Chăm sóc" và (bản dev) chip "Nuôi rồng" chung một hàng, không còn nút phụ trải hết bề ngang.
+            var careHead = Ui.Node("CareHead", list);
+            Ui.Row(careHead, Tokens.Space2);
+            Heading(careHead, Loc.Get("ui.dprof.group.care"));
+            Ui.Le(careHead.GetChild(careHead.childCount - 1)).flexibleWidth = 1;
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (!_vm.Preserved && Ctx.State.Account.TutorialDone)
             {
-                var growth = Ui.Button(list, ButtonKind.Secondary, Loc.Get("ui.growth.title"), "dprof.growth");
-                Ui.Size(growth, height: Tokens.TouchMin);
+                var growth = Ui.Button(careHead, ButtonKind.Secondary, Loc.Get("ui.growth.title"), "dprof.growth");
+                Ui.FitWidth(growth, 96);
                 growth.Clicked += () => Ctx.Root.Open(Dravio.Core.Navigation.DeepLink.Destination("dragon_growth", _dragonId));
             }
 #endif

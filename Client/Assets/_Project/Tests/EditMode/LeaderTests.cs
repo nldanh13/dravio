@@ -31,7 +31,7 @@ namespace Dravio.Tests
             Assert.AreEqual("Người bảo vệ đảo 1", vm.EquippedTitleText);
             Assert.AreEqual("Cấp 7", vm.LevelText);
             Assert.AreEqual("1.240/2.277", vm.XpText);
-            CollectionAssert.AreEqual(new[] { "Số rồng", "Nhà chính", "Codex", "Ngày chơi" }, vm.Stats.Select(x => x.LabelText).ToArray());
+            CollectionAssert.AreEqual(new[] { "Số rồng", "Nhà chính", "Sách rồng", "Ngày chơi" }, vm.Stats.Select(x => x.LabelText).ToArray());
             Assert.AreEqual("7", vm.Stats[0].ValueText, "tính cả rồng bảo tồn");
             Assert.AreEqual("13 ngày", vm.Stats[3].ValueText);
             Assert.AreEqual("Mã người chơi: 7F3A9C21…1F08", vm.UidShortText);

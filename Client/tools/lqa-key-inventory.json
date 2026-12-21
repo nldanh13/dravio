@@ -496,6 +496,7 @@
     "ui.campaign.to_island",
     "ui.campaign.waiting",
     "ui.campaign.working",
+    "ui.catalog.build",
     "ui.catalog.builders",
     "ui.catalog.built",
     "ui.catalog.free",

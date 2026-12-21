@@ -20,6 +20,16 @@
 
 ## Những lần cập nhật gần nhất
 
+### 22/12/2026 · Bố cục từng màn theo đặc tả thống nhất
+
+- Đảo: cột phải một trục (Cài đặt · Túi · ≡), biểu tượng cách mép ≥ 16 dp; dải tài nguyên + pill Thợ cao 38 dp căn tâm theo avatar; ba nút tròn cách nhau 16 dp; "Đã lưu" 12 sp trắng 65%; banner mạng 28 dp.
+- Việc cần làm: bảng giữa màn rộng ~64%, cao tối đa 75%; cột nút 136 dp, chỉ "Thu hoạch tất cả" màu vàng.
+- Nhiệm vụ: "Nhận tất cả" là nút chính vàng; tab nhìn cao 38; cột thưởng rộng cố định; huy hiệu thưởng không phải tài nguyên thành đồng tròn có bóng; đệm đáy 16 dp.
+- Túi đồ: ba cột 18/47/35, lưới 4 ô, chấm mới đỏ san hô, nguồn kiếm thành hàng có pill "Đi tới ›", nút khóa kèm một dòng lý do.
+- Codex đổi tên "Sách rồng"; tiến độ thành chip cạnh tiêu đề; hai cột 62/38, lưới 4 thẻ cùng cỡ; "Xem rồng" là nút chính.
+- Xây: chip "Thợ rảnh" cạnh ×; thẻ ảnh 34% → tên → giá + thời gian → Đã xây → đáy nút Xây hoặc nhãn trạng thái.
+- Hồ sơ rồng: chân dung một khung có mặt nạ cùng bán kính; dòng danh tính bỏ lặp tên loài; tab "Di truyền"; Bố/Mẹ song song; kỹ năng lưới 3 + 2 có ổ khóa/dấu +; ô trang bị khóa có ổ khóa mờ; chip "Nuôi rồng" (dev) cạnh tiêu đề Chăm sóc.
+
 ### 22/12/2026 · Gộp Việc cần làm vào Nhiệm vụ
 
 - Thẻ góc dưới trái chỉ còn Nhiệm vụ + Hành trình: huy hiệu Nhiệm vụ cộng nhiệm vụ nhận được và dòng việc cần làm; màn Nhiệm vụ có tab đầu "Việc cần làm" (`quest?tab=todo`), mở thẳng tab này khi chỉ còn việc cần làm. Bảng `todo` cũ vẫn mở được qua deeplink.

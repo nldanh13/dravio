@@ -255,7 +255,7 @@ Chung: `dprof.model` (chân dung 152 × 152 trong thẻ rồng cột trái 248 d
 | `dprof.ov.task` | chữ | Việc đang làm | 16 sp | — | — |
 | `dprof.ov.feed` | C-01 | "Cho ăn" | 64 | khóa · chờ | `UI_dragon_profile_feed` |
 
-**Tab Gen · Nguyên tố** (W26)
+**Tab Di truyền** (W26)
 | Mã | Loại | Nội dung | Cỡ | Trạng thái | Khi chạm |
 |---|---|---|---|---|---|
 | `dprof.gen.known` | lưới chip | Gen đã biết (gen chưa biết hiện "?") | 48 | — | Giữ: mô tả gen |
