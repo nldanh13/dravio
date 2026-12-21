@@ -533,6 +533,8 @@
     "ui.courier.cheer",
     "ui.courier.choose",
     "ui.courier.delivered",
+    "ui.courier.direct_collect",
+    "ui.courier.direct_hint",
     "ui.courier.go",
     "ui.courier.map",
     "ui.courier.pick",

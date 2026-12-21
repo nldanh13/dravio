@@ -20,6 +20,12 @@
 
 ## Những lần cập nhật gần nhất
 
+### 21/12/2026 · Thu hoạch khi đường rồng bị chặn
+
+- Trong **Dravio → Chơi Dravio**, nếu không thể cử rồng tới công trình đang có hàng, màn chọn rồng hiện **Thu hoạch trực tiếp** ngay dưới lời giải thích; nếu còn đường, vẫn cử rồng như trước.
+- Chỉ gửi lệnh thu hoạch hiện có khi người chơi bấm. Không tự cộng tài nguyên, không dịch chuyển rồng, không đổi luật sản xuất hoặc dữ liệu lưu.
+- Kiểm thử PlayMode dựng đường chắn, kiểm tra nút hết hiệu lực khi có bản đọc mới, bấm hai lần chỉ gửi một lệnh và số dư chỉ đổi sau phản hồi máy chủ giả lập. Cần chạy PlayMode trên Unity để xác nhận.
+
 ### 21/12/2026 · Đóng góp từng rồng trên màn kết quả PvE
 
 - Hộp kết quả sau trận thắng hoặc thua ở bản Unity chung hiển thị sát thương thực gây/nhận và hồi máu thực hiện cho từng rồng. Số liệu là biến động HP đã ghi trong nhật ký trận, không tính khiên như sát thương nhận, không suy đoán khống chế và không chạy lại trận. Dùng tên tại thời điểm chiến đấu nếu bản ghi có ảnh chụp đội hình; bản ghi cũ chỉ có tóm tắt thì ghi rõ thiếu dữ liệu.
