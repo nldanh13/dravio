@@ -19,6 +19,29 @@ namespace Dravio.Editor
         const string Folder = "DravioServer";
         static string Client => Directory.GetParent(Application.dataPath).FullName;
         static string Library => Path.Combine(Client, "Library");
+        static string Gateway => Path.GetFullPath(Path.Combine(Client, "..", "Backend", "Realtime"));
+        static string Enabled => Path.Combine(Library, "DravioRealtime", "enabled");
+
+        [MenuItem("Dravio/Colyseus/Bật hoặc cập nhật")]
+        static void EnableRooms()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            try
+            {
+                EditorUtility.DisplayProgressBar("Dravio", "Đang cài Colyseus cho đảo…", .4f);
+                Run("node", "setup-desktop.mjs", Gateway);
+                Debug.Log("[Dravio] Đã bật Colyseus. Vào Dravio → Chơi Dravio để tiếp tục trên đảo hiện tại.");
+            }
+            finally { EditorUtility.ClearProgressBar(); }
+        }
+
+        [MenuItem("Dravio/Colyseus/Tắt")]
+        static void DisableRooms()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            if (File.Exists(Enabled)) File.Delete(Enabled);
+            Debug.Log("[Dravio] Đã tắt phòng Colyseus cục bộ. Hồ sơ đảo được giữ nguyên.");
+        }
 
         [MenuItem("Dravio/Chơi Dravio", false, 1)]
         public static void Play()
@@ -115,6 +138,8 @@ namespace Dravio.Editor
             // in the Editor cache out of the distributable game.
             string id = Guid.NewGuid().ToString("N");
             Publish(rid, Folder + "-" + id);
+            if (File.Exists(Enabled))
+                Run("node", "setup-desktop.mjs " + rid + " " + id, Gateway);
             SessionState.SetString(Session + "." + rid, id);
         }
 
@@ -135,9 +160,15 @@ namespace Dravio.Editor
             string binary = Server + (rid == "win-x64" ? ".exe" : "");
             if (!File.Exists(Path.Combine(source, binary)))
                 throw new BuildFailedException("Bản build thiếu máy chủ Dravio.");
+            string previous = Path.Combine(target, "Realtime", "enabled");
+            if (File.Exists(previous)) File.Delete(previous);
             CopyFiles(source, target);
             if (rid == "linux-x64" && Application.platform != RuntimePlatform.WindowsEditor)
+            {
                 Run("/bin/chmod", "u+x " + Server, target);
+                if (File.Exists(Path.Combine(source, "Realtime", "node")))
+                    Run("/bin/chmod", "u+x node", Path.Combine(target, "Realtime"));
+            }
             Directory.Delete(source, true);
         }
 
@@ -193,6 +224,7 @@ namespace Dravio.Editor
             }
             catch (System.ComponentModel.Win32Exception)
             {
+                if (file == "node") throw new BuildFailedException("Cần Node.js 22.14 trở lên và npm trong PATH. Cài xong hãy mở lại Unity.");
                 throw new BuildFailedException("Không chạy được " + file + ". Cần .NET SDK 8 và lệnh dotnet trong PATH của Unity.");
             }
         }

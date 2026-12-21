@@ -10,7 +10,7 @@ namespace Dravio.UI.Navigation
         // Complete island snapshots are supplied by the desktop server.
         // The limited 015 transport keeps its own GameState projection.
         public IslandState State;
-        public bool Campaign, CampaignBusy;
+        public bool Campaign, CampaignBusy, CampaignRealtime;
         public long SavedAt, LastVisitAt;
         public int FinishedWhileAway, GrownWhileAway;
         public Dravio.Core.Network.GameState GameState;

@@ -3,6 +3,7 @@ using System.Collections;
 using Dravio.Core;
 using Dravio.Core.Text;
 using Dravio.Domain.Fixtures;
+using Dravio.Domain.Presenters;
 using Dravio.Domain.State;
 using Dravio.UI.Kit;
 using Dravio.UI.Media;
@@ -133,11 +134,15 @@ namespace Dravio.Tests
         public IEnumerator Campaign_gates_tutorial_account_and_time_skips()
         {
             _ctx.Root.Open("campaign");
+            _ctx.Root.Open("battle_history");
             Assert.AreEqual(0, _ctx.Root.StackDepth);
             _ctx.Campaign = true;
             _ctx.State.Account.TutorialDone = false;
             _ctx.Root.RebuildAll();
             _ctx.Root.Open("campaign");
+            _ctx.Root.Open("battle_history");
+            _ctx.Root.Open("battle_replay?record=7");
+            _ctx.Root.Open("pve_prep?stage=PVE_001&record=7");
             Assert.AreEqual(0, _ctx.Root.StackDepth);
             Assert.IsNull(Visible("island.campaign"));
             _ctx.State.Account.TutorialDone = true;
@@ -391,6 +396,72 @@ namespace Dravio.Tests
             yield return null;
             Assert.IsNotNull(Visible("growth.equipped"));
             Assert.AreEqual(d.Id, _ctx.Root.Stack[_ctx.Root.StackDepth - 1].Arg("id"));
+        }
+
+        [UnityTest]
+        public IEnumerator Campaign_history_replays_the_selected_battle_without_claiming_or_starting_another()
+        {
+            _ctx.Campaign = true;
+            _ctx.Root.RebuildAll();
+            yield return null;
+            Press("island.campaign");
+            yield return null;
+            Press("campaign.battle_history");
+            yield return null;
+            Assert.IsNotNull(Visible("history.empty"));
+            Press("history.map");
+            yield return null;
+            Assert.IsNotNull(Visible("pve.history"));
+
+            var state = _ctx.State;
+            var lineup = new[] { null, null, null, "DRG_A4", null };
+            var payload = PvePresenter.Payload("PVE_001", lineup, "strongest", _ctx.Rules);
+            var receipt = _server.Resolve("history-selection", PvePresenter.ResolveEndpoint, "PVE_001", payload);
+            Assert.IsTrue(receipt.Accepted, receipt.ErrorCode);
+            var last = _ctx.LastBattle = new BattleOutcome();
+            var recent = IslandSnapshotCodec.DecodeReceipt(IslandSnapshotCodec.EncodeReceipt(receipt)).Battle;
+            recent.Log.Clear();
+            state.Pve.History.Add(new BattleRecord { Sequence = 8, PlayedAt = _ctx.Now, Tactics = "nearest", Outcome = recent });
+            state.Pve.History.Add(new BattleRecord { Sequence = 7, PlayedAt = _ctx.Now - 120, Tactics = "strongest", Outcome = receipt.Battle });
+            long gold = state.Balance("gold"), xp = state.Dragon("DRG_A4").Exp;
+            int repeat = state.Pve.RepeatUsed;
+            Press("pve.history");
+            yield return null;
+            Assert.IsNotNull(Visible("history.summary"));
+            Assert.IsNull(Visible("history.play"));
+            Press("history.record.7");
+            yield return null;
+            Assert.IsNotNull(Visible("history.slot.4"));
+            Assert.IsNotNull(Visible("history.hp.4"));
+            _ctx.Root.RebuildAll();
+            yield return null;
+            Press("history.play");
+            yield return null;
+            Assert.IsNotNull(Visible("replay.arena"));
+            Press("replay.pause");
+            Press("replay.restart");
+            yield return null;
+            string Timer() => Visible("replay.timer").GetComponent<UnityEngine.UI.Text>().text;
+            StringAssert.StartsWith("0:00 / ", Timer());
+            Press("replay.forward");
+            yield return null;
+            Assert.IsFalse(Timer().StartsWith("0:00 / "));
+            Press("replay.rewind");
+            yield return null;
+            StringAssert.StartsWith("0:00 / ", Timer());
+            Press("replay.skip");
+            yield return null;
+            Assert.IsNotNull(Visible("history.hp.4"));
+            Assert.IsNull(Visible("result.replay"));
+            Press("history.prepare");
+            yield return null;
+            Assert.IsNotNull(Visible("prep.record"));
+            Assert.AreEqual("7", _ctx.Root.Stack[_ctx.Root.StackDepth - 1].Arg("record"));
+            Assert.AreSame(last, _ctx.LastBattle);
+            Assert.AreEqual(gold, state.Balance("gold"));
+            Assert.AreEqual(xp, state.Dragon("DRG_A4").Exp);
+            Assert.AreEqual(repeat, state.Pve.RepeatUsed);
+            Assert.IsEmpty(state.Pending);
         }
 
         [UnityTest]

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Dravio.Core.Navigation;
 using Dravio.Core.Text;
 using Dravio.Domain.State;
@@ -11,6 +12,9 @@ namespace Dravio.Domain.Presenters
     public sealed class PveSquadDraft
     {
         readonly string[] _slots = new string[PveCatalog.TeamMax];
+        BattleRecord _record;
+        public string RecordNoticeKey { get; private set; }
+        public string MissingDragons { get; private set; }
         public string FocusId { get; }
         public string Tactics { get; private set; }
         public string StageId { get; }
@@ -35,14 +39,35 @@ namespace Dravio.Domain.Presenters
         public PveSquadDraft(IslandState state, DeepLink link, long now, P1Rules rules)
         {
             StageId = (rules.Pve.Get(link.Arg("stage")) ?? PvePresenter.NextStage(state, rules.Pve)).Id;
-            FocusId = link.Arg("dragon");
+            string record = link.Arg("record");
+            FocusId = record == null ? link.Arg("dragon") : null;
             Tactics = KnownTactics(state.Pve.Tactics);
+            if (record != null && StageId == link.Arg("stage") &&
+                long.TryParse(record, NumberStyles.None, CultureInfo.InvariantCulture, out long seq) && seq > 0)
+                _record = state.Pve.History.Find(r => r.Sequence == seq && r.Outcome?.StageId == StageId);
             if (link.Arg("draft") == "1")
             {
                 // A settings rebuild must preserve manual removals and slot order.
                 Tactics = KnownTactics(link.Arg("tactics"));
                 for (int i = 0; i < _slots.Length; i++)
                     SetIfAvailable(state, now, i, link.Arg("slot" + i));
+            }
+            else if (record != null)
+            {
+                // An expired or mismatched link must never load the last team.
+                if (_record?.Outcome.Portraits == null || _record.Outcome.Team.Count == 0)
+                {
+                    RecordNoticeKey = "ui.prep.record_stale";
+                    _record = null;
+                    return;
+                }
+                Tactics = KnownTactics(_record.Tactics);
+                foreach (string id in _record.Outcome.Team)
+                {
+                    int slot = _record.Outcome.Portraits.Get(id)?.Slot ?? -1;
+                    if (slot >= 0 && slot < _slots.Length && _slots[slot] == null)
+                        SetIfAvailable(state, now, slot, id);
+                }
             }
             else if (FocusId == null) FillLast(state, now);
             else
@@ -65,6 +90,7 @@ namespace Dravio.Domain.Presenters
         {
             var args = new Dictionary<string, string> { { "stage", StageId }, { "draft", "1" }, { "tactics", Tactics } };
             if (FocusId != null) args.Add("dragon", FocusId);
+            if (_record != null) args.Add("record", _record.Sequence.ToString(CultureInfo.InvariantCulture));
             for (int i = 0; i < _slots.Length; i++) if (_slots[i] != null) args.Add("slot" + i, _slots[i]);
             return new DeepLink("pve_prep", args);
         }
@@ -87,6 +113,9 @@ namespace Dravio.Domain.Presenters
 
         public void FillLast(IslandState state, long now)
         {
+            _record = null;
+            RecordNoticeKey = null;
+            MissingDragons = null;
             Array.Clear(_slots, 0, _slots.Length);
             var saved = state.Pve.LastLineup;
             for (int i = 0; i < saved.Length && i < _slots.Length; i++)
@@ -140,11 +169,40 @@ namespace Dravio.Domain.Presenters
             return null;
         }
 
+        void UpdateRecordNotice(IslandState state, long now, Lang lang)
+        {
+            MissingDragons = null;
+            if (_record == null)
+            {
+                if (RecordNoticeKey != null && Array.Exists(_slots, id => id != null)) RecordNoticeKey = null;
+                return;
+            }
+            int filled = 0;
+            foreach (string member in _slots) if (member != null) filled++;
+            bool same = _record.Tactics == Tactics && filled == _record.Outcome.Team.Count;
+            foreach (string id in _record.Outcome.Team)
+            {
+                var portrait = _record.Outcome.Portraits?.Get(id);
+                if (portrait == null || portrait.Slot < 0 || portrait.Slot >= _slots.Length)
+                {
+                    RecordNoticeKey = "ui.prep.record_stale";
+                    return;
+                }
+                int slot = portrait.Slot;
+                if (_slots[slot] == id) continue;
+                same = false;
+                if (_slots[slot] == null && Available(state, now, id) == null)
+                    MissingDragons += "\n" + (slot + 1) + " · " + portrait.Name.Get(lang);
+            }
+            RecordNoticeKey = MissingDragons != null ? "ui.prep.record_missing" : same ? "ui.prep.record" : null;
+        }
+
         public PrepScreenVM Preview(IslandState state, long now, Lang lang, P1Rules rules)
         {
             // A moved dragon has no visible tile to remove. Drop its opaque ID too.
             for (int i = 0; i < _slots.Length; i++)
                 if (_slots[i] != null && state.Dragon(_slots[i]) == null) _slots[i] = null;
+            UpdateRecordNotice(state, now, lang);
             var vm = PvePresenter.Prep(state, StageId, _slots, Tactics, now, lang, rules);
             var locked = PvePresenter.LockReason(state, rules.Pve.Get(StageId), lang);
             if (locked != null && vm.Fight.Enabled)

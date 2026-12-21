@@ -14,6 +14,8 @@ namespace Dravio.UI.Navigation
     {
         readonly object _gate = new object();
         readonly string _executable, _directory;
+        readonly ColyseusIsland _room;
+        public bool Realtime => _room != null;
         Process _server;
         bool _disposed;
         int _busy;
@@ -25,14 +27,34 @@ namespace Dravio.UI.Navigation
             if (_directory.Contains("\"")) throw new ArgumentException(nameof(directory));
         }
 
+        IslandConnection(ColyseusIsland room) => _room = room;
+
+        public static IslandConnection ForGame(string executable, string directory, string realtimeFolder)
+        {
+            string url = Environment.GetEnvironmentVariable("DRAVIO_REALTIME_URL");
+            string token = Environment.GetEnvironmentVariable("DRAVIO_REALTIME_TOKEN");
+            if (!string.IsNullOrEmpty(url) || !string.IsNullOrEmpty(token))
+                return new IslandConnection(new ColyseusIsland(url, token));
+            if (File.Exists(Path.Combine(realtimeFolder, "enabled")))
+                return new IslandConnection(new ColyseusIsland(executable, directory, realtimeFolder));
+            return new IslandConnection(executable, directory);
+        }
+
+        public bool TryReceivePush(out IslandReply reply)
+        {
+            reply = null;
+            return _room != null && _room.TryReceivePush(out reply);
+        }
+
         public Task<IslandReply> Exchange(IslandRequest request)
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
             if (Interlocked.Exchange(ref _busy, 1) != 0) throw new InvalidOperationException("Request still in flight");
-            return Task.Run(() =>
+            return Task.Run(async () =>
             {
                 try
                 {
+                    if (_room != null) return await _room.Exchange(request).ConfigureAwait(false);
                     Process child = Server();
                     // Timeout closes only the process which owns this request.
                     using var timer = new Timer(_ => Stop(child, true), null, 15000, Timeout.Infinite);
@@ -105,6 +127,7 @@ namespace Dravio.UI.Navigation
         public void Dispose()
         {
             lock (_gate) _disposed = true;
+            _room?.Dispose();
             Stop(null, false);
         }
     }

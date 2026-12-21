@@ -32,6 +32,7 @@ namespace Dravio.UI.Navigation
 #if UNITY_EDITOR || UNITY_STANDALONE
             { "dragon_growth", typeof(DragonGrowthScreen) },
             { "campaign", typeof(CampaignScreen) },
+            { "battle_history", typeof(BattleHistoryScreen) },
 #endif
             { "build_catalog", typeof(BuildCatalogScreen) },
             { "quest", typeof(QuestScreen) },
@@ -332,7 +333,9 @@ namespace Dravio.UI.Navigation
         public void Open(DeepLink link)
         {
 #if UNITY_EDITOR || UNITY_STANDALONE
-            if (link.ScreenId == "campaign" && (!_ctx.Campaign || _ctx.GameState != null ||
+            if ((link.ScreenId == "campaign" || link.ScreenId == "battle_history" ||
+                ((link.ScreenId == "battle_replay" || link.ScreenId == "pve_prep") && link.Arg("record") != null)) &&
+                (!_ctx.Campaign || _ctx.GameState != null ||
                 _ctx.State?.Account?.TutorialDone != true)) return;
             if (_ctx.Campaign && (link.ScreenId == "account_view" || link.ScreenId == "world_map" ||
                 link.ScreenId == "system" || link.ScreenId == "boot")) return;

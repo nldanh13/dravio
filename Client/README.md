@@ -11,9 +11,36 @@
 
 Trong **Thông tin** của nông trại hoặc mỏ, chọn **Nhờ rồng thu hoạch** khi đã có sản lượng và rồng có thể đến đó. Bạn có thể gọi rồng về trước khi thu hoặc cổ vũ trên đường. Khi trở lại sau một thời gian, xem số công việc đã hoàn tất và số rồng đã lớn thêm trong **Đảo của tôi**.
 
+## Zoom và xem lại trận
+
+Cuộn chuột hoặc chụm hai ngón trên đảo. Ở khoảng cách lớn hơn 190 ô, camera chuyển sang tổng quan. Rồng, thủ lĩnh, thợ xây và cây dùng biểu tượng phẳng. Khi trở lại gần hơn 170 ô, game khôi phục mô hình chi tiết. Giữa hai ngưỡng, game giữ cách hiển thị hiện tại để tránh nhấp nháy. Rồng vẫn di chuyển và công việc vẫn tiếp diễn. Chạm vào nền đảo trong tổng quan để tiến lại gần.
+
+Sau hướng dẫn, chọn **Đảo của tôi → Lịch sử đấu** để xem lại 10 trận gần nhất, tua tiến hoặc lùi 5 giây và dùng lại đội hình. Mọi lệnh đánh lại đều qua màn chuẩn bị.
+
+## Kết nối trực tiếp bằng Colyseus
+
+1. Trên máy làm game, cài Node.js từ 22.14 trở lên kèm npm. Nếu vừa cài, mở lại Unity Hub và Editor để nhận PATH mới.
+2. Khi đang dừng Play, chọn **Dravio → Colyseus → Bật hoặc cập nhật**. Chờ cài các gói đã ghim phiên bản. Cũng có thể chạy `node Backend/Realtime/setup-desktop.mjs` từ thư mục gốc của kho. Lặp lại sau khi đổi mã máy chủ Colyseus hoặc xóa `Client/Library`.
+3. Chọn **Dravio → Chơi Dravio** như trước. Game tự mở một phòng riêng qua WebSocket trên địa chỉ loopback. Xem trạng thái Colyseus trong **Đảo của tôi**. Đặt trứng vào ổ để kiểm tra cập nhật tự động khi đến giờ nở.
+4. Để trở lại đường kết nối cũ, thoát Play rồi chọn **Dravio → Colyseus → Tắt**. Cả hai chế độ trên cùng máy đều dùng một thư mục lưu. Nếu đã chọn Colyseus mà kết nối hỏng, game dừng ghi và thử nối lại. Game không tự chuyển sang hồ sơ khác.
+
+Khi xuất game với Colyseus, máy build cần truy cập npm để lấy các gói và runtime Node.js 24.24.0 theo nền tảng. Thư mục `Dravio_Data/DravioServer/Realtime` chứa cả runtime cho Windows x64 hoặc Linux x64. Giữ nguyên thư mục này và quyền chạy tệp `node` trên Linux. Máy chơi không cần cài Node.js.
+
+**Máy chủ do bạn vận hành** có thể dùng cùng giao thức. Đặt `DRAVIO_ISLAND_SERVER` và `DRAVIO_ISLAND_DIR` ở phía máy chủ thành đường dẫn tuyệt đối tới chương trình máy chủ .NET và thư mục hồ sơ. Dùng `DRAVIO_REALTIME_TOKEN` riêng gồm 32 byte ngẫu nhiên viết thành 64 chữ số hex thường. Trong `Backend/Realtime`, chạy `npm ci --ignore-scripts` rồi `npm start`. Dịch vụ chỉ lắng nghe trên `127.0.0.1:2567`. Mỗi tiến trình phục vụ một đảo, một người tại một thời điểm.
+
+Máy chơi có thể đặt `DRAVIO_REALTIME_URL` thành `http://127.0.0.1:2567` cùng `DRAVIO_REALTIME_TOKEN` trước khi khởi động. Cấu hình này ưu tiên hơn lựa chọn cục bộ trong Editor. Với máy khác, cần máy chủ HTTPS do bạn quản lý chuyển tiếp cả yêu cầu tạo phòng và kết nối WSS. Địa chỉ gốc không kèm đường dẫn, thông tin đăng nhập hay tham số. Không ghi mã truy cập vào dự án, tệp build hoặc nhật ký. Khi dùng máy chủ khác, hồ sơ nằm trên máy đó. Không có thao tác tự tải bản lưu cục bộ lên mạng.
+
+Để kiểm thử, chạy `npm test` trong `Backend/Realtime` sau khi cài đủ gói. Để kiểm tra chính mã kết nối C# của Unity, sau khi bật Colyseus, chạy trong PowerShell từ gốc kho
+
+```powershell
+$env:DRAVIO_TEST_REALTIME = (Resolve-Path Client/Library/DravioRealtime).Path
+dotnet run --project Backend/IslandServer.Tests -c Release
+Remove-Item Env:DRAVIO_TEST_REALTIME
+```
+
 ## Lưu và kết nối
 
-Máy chủ .NET 8 là một tiến trình con của game. Hai bên trao đổi qua đường ống riêng trên cùng máy. Máy chủ quản lý một hồ sơ, kiểm tra lệnh, tính thời gian vắng mặt, ghi bản lưu và biên nhận rồi mới xác nhận. Unity nhận dữ liệu hiển thị, không gửi số dư hoặc thời gian để ghi vào bản lưu. Khi kết nối gián đoạn, các thao tác ghi bị khóa. **Kết nối lại** đọc lại đảo và đối chiếu lệnh đang chờ với đúng mã cũ.
+Máy chủ .NET 8 quản lý một hồ sơ, kiểm tra lệnh, tính thời gian vắng mặt, ghi bản lưu và biên nhận rồi mới xác nhận. Ở chế độ mặc định, game kết nối trực tiếp với tiến trình này qua đường ống riêng. Khi bật Colyseus, phòng chuyển tiếp lệnh và đẩy thay đổi về Unity mỗi khi công việc hoàn tất. Máy chủ gửi tín hiệu sau 10 giây không có dữ liệu. Nếu mất kết nối, các thao tác ghi bị khóa. Game thử nối lại sau 2, 4 và 8 giây cho lỗi đường truyền, hoặc người chơi bấm **Kết nối lại**. Client đọc lại đảo trước khi gửi lại lệnh đang chờ với đúng mã cũ.
 
 Tệp chính là `island.sav`, bản trước là `island.bak`. Cả hai nằm trong `Application.persistentDataPath/Island`. Trên Windows với tên công ty và sản phẩm trong kho, đường dẫn thông thường là `%USERPROFILE%\AppData\LocalLow\Dravio\Dravio\Island`. Tắt game trước khi sao lưu cả thư mục. Mỗi lần chỉ mở một phiên. Nếu tệp bị hỏng hoặc thiếu, game dừng và giữ nguyên các tệp. Để phục hồi thủ công, đóng mọi phiên, sao chép nguyên thư mục ra nơi khác rồi mới sao chép bản dự phòng tốt thành `island.sav`. Tiến trình sau thời điểm bản dự phòng được tạo sẽ không có trong bản đó.
 

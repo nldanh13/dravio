@@ -13,8 +13,20 @@ namespace Dravio.UI.World
         readonly List<Mesh> _meshes = new List<Mesh>();
         readonly List<Material> _materials = new List<Material>();
         readonly List<GameObject> _parts = new List<GameObject>();
+        MeshRenderer _nature, _natureContacts, _treeIcons;
+        Material _treeMaterial;
         public IslandVisualGeometry Geometry { get; private set; }
         public Material LandMaterial { get; private set; }
+        internal Material TreeMaterial
+        {
+            get
+            {
+                if (_treeMaterial != null) return _treeMaterial;
+                _treeMaterial = MaterialFor("DravioOverview");
+                _materials.Add(_treeMaterial);
+                return _treeMaterial;
+            }
+        }
 
         public static Material MaterialFor(string resource)
         {
@@ -186,14 +198,14 @@ namespace Dravio.UI.World
             }
             var mesh = buf.Finish(); mesh.name = name; return mesh;
         }
-        GameObject OwnPart(Transform parent, string name, Mesh mesh, Material mat, bool cast, bool receive)
+        MeshRenderer OwnPart(Transform parent, string name, Mesh mesh, Material mat, bool cast, bool receive)
         {
             var go = new GameObject(name); go.transform.SetParent(parent, false);
             _meshes.Add(mesh); _parts.Add(go);
             var r = Attach(go, mesh, mat);
             r.shadowCastingMode = cast ? ShadowCastingMode.On : ShadowCastingMode.Off;
             r.receiveShadows = receive;
-            return go;
+            return r;
         }
 
         sealed class ContactBuffer
@@ -218,11 +230,10 @@ namespace Dravio.UI.World
             }
         }
 
-        // One vertex-colored forest draw and one batched contact-shadow draw.
-        // No per-tree GameObjects, colliders, or additional materials.
+        // The same scatter drives both meshes. Only one forest LOD draws at a time.
         public void CreateNature(Transform parent, IReadOnlyList<NatureItem> items)
         {
-            OwnPart(parent, "Nature", ColoredMesh(NatureShapes.Build(items), MeshKit.Nature, "Island forest"),
+            _nature = OwnPart(parent, "Nature", ColoredMesh(NatureShapes.Build(items), MeshKit.Nature, "Island forest"),
                 LandMaterial, true, true);
             var shadows = new ContactBuffer();
             foreach (var it in items)
@@ -233,7 +244,19 @@ namespace Dravio.UI.World
                 shadows.Quad(new V3(x-r,.018f,z-r),new V3(x-r,.018f,z+r),new V3(x+r,.018f,z+r),new V3(x+r,.018f,z-r),
                     Vector2.zero,Vector2.up,Vector2.one,Vector2.right);
             }
-            OwnPart(parent, "NatureContactShadows", shadows.Finish("Nature contact shadows"), WorldKit.ContactShadowMaterial(), false, false);
+            _natureContacts = OwnPart(parent, "NatureContactShadows", shadows.Finish("Nature contact shadows"),
+                WorldKit.ContactShadowMaterial(), false, false);
+            _treeIcons = OwnPart(parent, "ForestIcons", TreeIconMesh.Build(items), TreeMaterial, false, false);
+            _treeIcons.enabled = false;
+        }
+
+        // Scene visibility still owns the GameObjects. Changing the detail level
+        // while hidden must never resurrect terrain behind a full-screen view.
+        internal void SetOverview(bool overview)
+        {
+            if (_nature == null) return;
+            _nature.enabled = _natureContacts.enabled = !overview;
+            _treeIcons.enabled = overview;
         }
 
         public void SetVisible(bool visible)

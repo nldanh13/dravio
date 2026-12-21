@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Dravio.Domain.Presenters;
 
 namespace Dravio.Domain.State
 {
@@ -219,9 +220,21 @@ namespace Dravio.Domain.State
         }
     }
 
+    /// <summary>One settled battle, independent of the live roster. A summary has no log.</summary>
+    public sealed class BattleRecord
+    {
+        public const int Limit = 10;
+        public long Sequence, PlayedAt;
+        public string Tactics;
+        public BattleOutcome Outcome;
+    }
+
     /// <summary>Tiến độ PvE (S:pve_progress): màn đã thắng lần đầu, lượt thưởng lặp hôm nay, đội lần trước.</summary>
     public sealed class PveProgress
     {
+        /// <summary>Newest first. Island sequence disambiguates battles completed in the same second.</summary>
+        public readonly List<BattleRecord> History = new List<BattleRecord>();
+        internal bool HistoryOmitted; // Only a partial client update can omit unchanged history.
         public readonly HashSet<string> FirstWins = new HashSet<string>();
         public int RepeatUsed;
         public long RepeatDay;

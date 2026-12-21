@@ -64,7 +64,8 @@ namespace Dravio.IslandServer
             _now = Math.Max(_now, _clock());
             using var engine = new FakeServer(_island, P1Rules.Default, () => _now);
             long day = _island.Quests.DayId;
-            bool returning = _first && _previousVisit > 0;
+            bool opening = _first;
+            bool returning = opening && _previousVisit > 0;
             var ages = returning ? _island.Dragons.ConvertAll(d => d.Age) : null;
             var settled = engine.AdvanceTo(_now);
             if (returning)
@@ -115,6 +116,19 @@ namespace Dravio.IslandServer
                     // The live island may still own the job or dragon in the
                     // original receipt. Later timer ticks must not rewrite it.
                     _last = IslandSnapshotCodec.DecodeReceipt(IslandSnapshotCodec.EncodeReceipt(receipt));
+                    if (_last.Accepted && _last.Battle != null)
+                    {
+                        // New command only. Retries return the original receipt above.
+                        // The copy preserves the actual combat snapshot, including gaps
+                        // between slots, independently of future changes to the dragons.
+                        var history = _island.Pve.History;
+                        history.Insert(0, new BattleRecord
+                        {
+                            Sequence = _sequence, PlayedAt = _last.SettledAt,
+                            Tactics = _last.Tactics, Outcome = _last.Battle
+                        });
+                        if (history.Count > BattleRecord.Limit) history.RemoveAt(BattleRecord.Limit);
+                    }
                     _fingerprint = fingerprint;
                     write = true;
                 }
@@ -123,6 +137,7 @@ namespace Dravio.IslandServer
             return new IslandReply
             {
                 State = _island, Receipt = receipt, Now = _now, Sequence = _sequence,
+                OmitBattleHistory = !opening && receipt?.Battle == null,
                 SavedAt = _saved, LastVisitAt = _previousVisit,
                 FinishedWhileAway = _finished, GrownWhileAway = _grown,
             };
@@ -171,6 +186,7 @@ namespace Dravio.IslandServer
                 (_sequence == 0 ? _last != null || _fingerprint != null :
                     _last == null || _fingerprint?.Length != 32 || _last.Pending) ||
                 _island?.Account == null || string.IsNullOrEmpty(_island.Account.Uid) ||
+                _island.Pve.History.Exists(b => b.Sequence > _sequence || b.PlayedAt > _saved) ||
                 _island.Account.CreatedAt > _saved || data.Position != data.Length)
                 throw new InvalidDataException();
         }

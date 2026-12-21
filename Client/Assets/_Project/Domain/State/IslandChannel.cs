@@ -46,11 +46,14 @@ namespace Dravio.Domain.State
         public long Now, SavedAt, LastVisitAt, Sequence;
         public int FinishedWhileAway, GrownWhileAway;
         public string Error;
+        // The first reply on every pipe (including reconnects) and battle
+        // receipts carry the archive. Routine one-second polls reuse it.
+        internal bool OmitBattleHistory { get; set; }
 
         public void Write(Stream output)
         {
             // Encode before writing any bytes. A broken pipe never changes a committed result.
-            var state = Error == null ? IslandSnapshotCodec.EncodeView(State) : null;
+            var state = Error == null ? IslandSnapshotCodec.EncodeView(State, !OmitBattleHistory) : null;
             var receipt = Receipt == null ? null : IslandSnapshotCodec.EncodeViewReceipt(Receipt);
             using var w = IslandPipe.Writer(output);
             w.Write(IslandPipe.Response);

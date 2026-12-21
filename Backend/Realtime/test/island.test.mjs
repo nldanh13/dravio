@@ -1,0 +1,143 @@
+// End-to-end compatibility with the official Colyseus SDK. Everything written
+// by the worker lives under the temporary test directory, never the player's.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn, execFileSync } from 'node:child_process';
+import { once } from 'node:events';
+import { randomBytes } from 'node:crypto';
+import { mkdtempSync, existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
+import { Client } from '@colyseus/sdk';
+
+const root = mkdtempSync(join(tmpdir(), 'Dravio realtime '));
+const executable = join(root, 'bin', process.platform === 'win32' ? 'Dravio.IslandServer.exe' : 'Dravio.IslandServer');
+
+before(() => {
+  const project = resolve(import.meta.dirname, '../../IslandServer/Dravio.IslandServer.csproj');
+  execFileSync('dotnet', ['publish', project, '-c', 'Release', '--artifacts-path', join(root, 'obj'),
+    '-o', join(root, 'bin'), '--no-self-contained', '-p:NuGetAudit=false'], { timeout: 120000 });
+});
+after(() => rmSync(root, { recursive: true, force: true, maxRetries: 4 }));
+
+async function start(t, name) {
+  const directory = join(root, name);
+  const token = randomBytes(32).toString('hex');
+  const child = spawn(process.execPath, ['server.mjs', '--managed'], {
+    cwd: resolve(import.meta.dirname, '..'), env: { ...process.env, DEBUG: 'colyseus:*' },
+  });
+  const exited = once(child, 'exit');
+  let errors = '', stdout = '';
+  child.stderr.on('data', b => { errors += b; });
+  child.stdout.on('data', b => { stdout += b; });
+  t.after(async () => {
+    if (child.exitCode === null) child.stdin.end();
+    const guard = setTimeout(() => child.kill('SIGKILL'), 6500);
+    const [code] = await exited;
+    clearTimeout(guard);
+    assert.equal(code, 0);
+    assert.match(stdout, /^\d+\n$/);
+    assert.ok(!errors.includes(token) && !errors.includes(directory));
+  });
+  const config = JSON.stringify({ executable, token, directory }) + '\r\n';
+  // The managed startup handshake need not arrive in a single pipe read.
+  child.stdin.write(config.slice(0, 17));
+  await wait(20);
+  child.stdin.write(config.slice(17));
+  const ready = once(child.stdout, 'data');
+  await Promise.race([ready, exited]);
+  assert.match(stdout, /^\d+\n$/);
+  const client = new Client('http://127.0.0.1:' + Number(stdout));
+  async function connect() {
+    const room = await client.create('island', { token });
+    room.reconnection.enabled = false;
+    return room;
+  }
+  return { connect, client, token, directory, child, exited };
+}
+
+function receive(room, tag) {
+  return new Promise(resolve => {
+    const off = room.onMessage(tag, data => {
+      off();
+      resolve(Buffer.from(data));
+    });
+  });
+}
+
+const read = Buffer.alloc(32);
+read.writeInt32LE(0x01435244);
+read.fill(0xff, 12);
+
+async function send(room, bytes = read) {
+  const reply = receive(room, 2);
+  room.sendBytes(1, bytes);
+  return await reply;
+}
+
+function snapshot(bytes) {
+  assert.equal(bytes.readInt32LE(), 0x01535244);
+  assert.equal(bytes.readInt32LE(4), -1);
+  assert.equal(bytes.readInt32LE(48) + 56, bytes.length);
+  assert.equal(bytes.readInt32LE(bytes.length - 4), -1); // no receipt on reads
+  assert.equal(bytes.readInt32LE(52), 0x49565244);
+  assert.equal(bytes[57], 5); // projected state, never the full server snapshot
+  return {
+    now: bytes.readBigInt64LE(8),
+    lastVisit: bytes.readBigInt64LE(24),
+    sequence: bytes.readBigInt64LE(32),
+  };
+}
+
+test('SDK authenticates one player, receives a pushed snapshot and leaves cleanly', { timeout: 30000 }, async t => {
+  const host = await start(t, 'Đảo trên máy');
+  await assert.rejects(host.client.create('island', { token: 'f'.repeat(64) }), { code: 525 });
+  await assert.rejects(host.client.create('island', { token: host.token, directory: root }), { code: 525 });
+  assert.equal(existsSync(host.directory), false);
+  const room = await host.connect();
+  const initial = snapshot(await send(room));
+  await assert.rejects(host.connect(), { code: 409 });
+  assert.ok(existsSync(join(host.directory, 'island.sav')));
+  // No second request. The authoritative worker must initiate the update.
+  const pushed = snapshot(await receive(room, 3));
+  assert.ok(pushed.now > initial.now);
+  assert.equal(pushed.sequence, initial.sequence);
+  await room.leave();
+
+  // A second create may briefly wait for the first worker to release the lock.
+  let resumed;
+  for (let n = 0; !resumed; n++) {
+    try { resumed = await host.connect(); }
+    catch (error) {
+      if (error.code !== 409 || n >= 40) throw error;
+      await wait(100);
+    }
+  }
+  const saved = snapshot(await send(resumed));
+  assert.ok(saved.lastVisit >= initial.now);
+  assert.equal(saved.sequence, initial.sequence);
+  const left = new Promise(resolve => resumed.onLeave(resolve));
+  host.child.stdin.end(); // simulate the Unity parent going away
+  await left;
+  assert.equal((await host.exited)[0], 0);
+});
+
+test('an invalid first frame cannot create a save', { timeout: 12000 }, async t => {
+  const host = await start(t, 'invalid');
+  const room = await host.connect();
+  const closed = new Promise(resolve => room.onLeave(resolve));
+  const reply = await send(room, Buffer.concat([read, Buffer.from([1])]));
+  assert.equal(reply.subarray(8).toString(), 'INVALID_REQUEST');
+  await closed;
+  assert.equal(existsSync(host.directory), false);
+});
+
+test('an oversized binary request closes the room before an island is opened', { timeout: 12000 }, async t => {
+  const host = await start(t, 'oversized');
+  const room = await host.connect();
+  const closed = new Promise(resolve => room.onLeave(resolve));
+  room.sendBytes(1, Buffer.alloc(24 * 1024 + 1));
+  await closed;
+  assert.equal(existsSync(host.directory), false);
+});

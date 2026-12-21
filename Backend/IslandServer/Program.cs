@@ -8,9 +8,11 @@ namespace Dravio.IslandServer
     {
         static int Main(string[] args)
         {
-            if (args.Length != 2 || args[0] != "--island" || !Path.IsPathFullyQualified(args[1])) return 2;
+            if (args.Length != 2 || (args[0] != "--island" && args[0] != "--room") ||
+                !Path.IsPathFullyQualified(args[1])) return 2;
             using var input = Console.OpenStandardInput();
             using var output = Console.OpenStandardOutput();
+            if (args[0] == "--room") return RoomWorker.Run(args[1], input, output);
             try
             {
                 IslandRequest request;
@@ -26,13 +28,15 @@ namespace Dravio.IslandServer
             }
             catch (Exception e)
             {
-                // Keep the profile path, player data and stack out of the player log.
-                string code = e is InvalidDataException || e is EndOfStreamException ? "SAVE_INVALID" :
-                    e is IOException || e is UnauthorizedAccessException ? "SAVE_UNAVAILABLE" : "SERVER_ERROR";
-                try { new IslandReply { Error = code }.Write(output); }
+                try { new IslandReply { Error = ErrorCode(e) }.Write(output); }
                 catch (IOException) { }
                 return 1;
             }
         }
+
+        // Keep the profile path, player data and stack off both transports.
+        internal static string ErrorCode(Exception e) =>
+            e is InvalidDataException || e is EndOfStreamException ? "SAVE_INVALID" :
+            e is IOException || e is UnauthorizedAccessException ? "SAVE_UNAVAILABLE" : "SERVER_ERROR";
     }
 }

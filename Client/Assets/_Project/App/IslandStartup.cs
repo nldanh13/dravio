@@ -32,10 +32,16 @@ namespace Dravio.App
             _error = null;
             try
             {
-                _connection = new IslandConnection(Path.Combine(folder, executable),
-                    Path.Combine(Application.persistentDataPath, "Island"));
+#if UNITY_EDITOR
+                string realtime = Path.Combine(Application.dataPath, "..", "Library", "DravioRealtime");
+#else
+                string realtime = Path.Combine(folder, "Realtime");
+#endif
+                _connection = IslandConnection.ForGame(Path.Combine(folder, executable),
+                    Path.Combine(Application.persistentDataPath, "Island"), Path.GetFullPath(realtime));
                 _request = _connection.Exchange(new IslandRequest());
             }
+            catch (System.ArgumentException) { Failed("REALTIME_UNAVAILABLE"); }
             catch (System.Exception) { Failed("SAVE_UNAVAILABLE"); }
         }
 
@@ -53,6 +59,7 @@ namespace Dravio.App
 
         void Failed(string code)
         {
+            bool realtime = _connection?.Realtime == true;
             _connection?.Dispose();
             _connection = null;
             _error = code switch
@@ -60,6 +67,8 @@ namespace Dravio.App
                 "SAVE_INVALID" => "ui.campaign.damaged",
                 "SAVE_UNAVAILABLE" => "ui.campaign.locked",
                 "SERVER_MISSING" => "ui.campaign.missing",
+                "REALTIME_UNAVAILABLE" => "ui.campaign.realtime_failed",
+                _ when realtime => "ui.campaign.realtime_failed",
                 _ => "ui.campaign.failed",
             };
         }

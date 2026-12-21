@@ -11,8 +11,9 @@ namespace Dravio.UI.World
     {
         LocalIslandLandscape _last;
         string _skin;
-        Mesh _mesh;
-        MeshFilter _filter;
+        Mesh _mesh, _icons;
+        MeshFilter _filter, _iconFilter;
+        MeshRenderer _detail, _overview;
         IslandWorld _world;
         MeshRenderer _flight;
         Mesh _wings;
@@ -24,8 +25,14 @@ namespace Dravio.UI.World
             var go = new GameObject("LocalGarden");
             go.transform.SetParent(world.transform, false);
             var land = world.GetComponentInChildren<OrganicIslandMesh>(true);
-            IslandAtmosphere.Caster(OrganicIslandMesh.Attach(go, null, land.LandMaterial), true);
             var view = go.AddComponent<IslandLandscapeMesh>();
+            view._detail = OrganicIslandMesh.Attach(go, null, land.LandMaterial);
+            IslandAtmosphere.Caster(view._detail, true);
+            var icons = new GameObject("GardenIcons");
+            icons.transform.SetParent(go.transform, false);
+            view._overview = OrganicIslandMesh.Attach(icons, null, land.TreeMaterial);
+            view._overview.enabled = false;
+            view._iconFilter = icons.GetComponent<MeshFilter>();
             view._filter = go.GetComponent<MeshFilter>();
             view._world = world;
             return view;
@@ -33,6 +40,7 @@ namespace Dravio.UI.World
 
         public void Refresh(LocalIslandLandscape plan)
         {
+            ApplyDetailLevel();
             if (_skin == Skin.Id && plan == _last) return;
             bool rebuild = _skin != Skin.Id || !plan.SameLayout(_last);
             _last = plan;
@@ -42,6 +50,9 @@ namespace Dravio.UI.World
             _mesh = OrganicIslandMesh.ColoredMesh(plan.BuildMesh(), Palette, "Local garden (owned)");
             _filter.sharedMesh = _mesh;
             if (prior != null) Destroy(prior);
+            if (_icons != null) Destroy(_icons);
+            _icons = TreeIconMesh.Build(plan.Plants);
+            _iconFilter.sharedMesh = _icons;
             PrepareFlight();
         }
 
@@ -93,9 +104,19 @@ namespace Dravio.UI.World
             _wings.triangles = indices;
         }
 
+        void ApplyDetailLevel()
+        {
+            bool far = _world.Camera != null && _world.Camera.Overview;
+            if (_overview.enabled == far) return;
+            _overview.enabled = far;
+            _detail.enabled = !far;
+            if (far && _flight != null) _flight.enabled = false;
+        }
+
         void LateUpdate()
         {
-            if (_flight == null) return;
+            ApplyDetailLevel();
+            if (_flight == null || _overview.enabled) return;
             _flight.enabled = _last.Meadows.Count > 0 && !DisplaySettings.ReducedMotion &&
                 !_world.WorkPreviewActive && !_world.CourierActive;
             if (!_flight.enabled) return;
@@ -134,6 +155,7 @@ namespace Dravio.UI.World
         void OnDestroy()
         {
             if (_mesh != null) Destroy(_mesh);
+            if (_icons != null) Destroy(_icons);
             if (_wings != null) Destroy(_wings);
         }
     }

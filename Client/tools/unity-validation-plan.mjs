@@ -125,6 +125,7 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
           'Growth_family_team_replays_one_result_and_returns_to_the_same_dragon',
           'Campaign_open_hub_resumes_jobs_and_uses_one_island',
           'Campaign_gates_tutorial_account_and_time_skips',
+          'Campaign_history_replays_the_selected_battle_without_claiming_or_starting_another',
         ].map(name => 'Dravio.Tests.DemoBreedingTests.' + name),
         ...[
           'Ui_display_camera_covers_an_empty_display_and_ignores_render_texture_cameras',
@@ -135,6 +136,9 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
         'Dravio.Tests.IslandBuilderMotionTests.Worker_follows_island_coordinates_and_rebinds_without_replaying_the_walk',
         'Dravio.Tests.IslandDragonMotionTests.Playful_dragon_takes_a_break_to_hop_inside_its_own_wander_radius',
         'Dravio.Tests.IslandDragonMotionTests.Rest_hunger_and_play_cannot_start_or_replay_a_feed',
+        'Dravio.Tests.IslandZoomTests.Overview_reduces_geometry_and_preserves_actor_identity_through_both_zoom_thresholds',
+        'Dravio.Tests.IslandZoomTests.Hidden_island_reconciles_new_actors_and_finished_jobs_before_returning_to_overview',
+        'Dravio.Tests.IslandZoomTests.Published_garden_shows_only_planned_trees_and_suspends_butterflies_at_distance',
         ...[
           'Canvas_harvest_cards_sort_fullness_and_open_the_selected_producer',
           'Canvas_collect_all_submits_once_and_presents_verified_grants',

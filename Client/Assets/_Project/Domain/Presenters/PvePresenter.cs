@@ -7,8 +7,8 @@ using Dravio.Domain.ViewModels;
 namespace Dravio.Domain.Presenters
 {
     /// <summary>
-    /// PvE P1: bản đồ màn (S40, UX08 D1), chuẩn bị (S41, D2), kết quả (S43, D4). Xem lại trận (S42) chưa dựng:
-    /// sau biên nhận đi thẳng tới kết quả như khi bấm "Bỏ qua".
+    /// PvE P1 · bản đồ màn (S40), chuẩn bị (S41) và kết quả (S43).
+    /// ReplayPresenter dựng S42 từ biên nhận hoặc lịch sử trên đảo.
     /// </summary>
     public static class PvePresenter
     {
