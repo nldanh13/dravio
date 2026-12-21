@@ -422,9 +422,10 @@ namespace Dravio.UI.Screens
             if (relative.SpeciesText != null && relative.SpeciesText != relative.NameText) details.Add(relative.SpeciesText);
             if (relative.ElementId != null)
             {
-                var dot = Ui.Image(rt, "Element", Tokens.Element(relative.ElementId), 6);
+                var dot = Ui.Image(rt, "Element", Tokens.Element(relative.ElementId), 8);
                 Ui.Le(dot).ignoreLayout = true;
-                Ui.Place(dot.rectTransform, Ui.MiddleLeft, new Vector2(10, 0), new Vector2(12, 12));
+                Ui.Place(dot.rectTransform, Ui.MiddleLeft, new Vector2(8, 0), new Vector2(16, 16));
+                Ui.ElementGlyph(dot.rectTransform, relative.ElementId, 12);
                 details.Add(Loc.Get("element." + relative.ElementId));
             }
             if (relative.TagText != null && relative.TagText != relative.NameText) details.Add(relative.TagText);
@@ -671,9 +672,10 @@ namespace Dravio.UI.Screens
                         Ui.Column(row.rectTransform, Tokens.Space1).padding = new RectOffset(30, 8, 8, 8);
                         Ui.Size(row, null, 56);
                         UxId.Tag(row.gameObject, "roster_swap.option");
-                        var dot = Ui.Image(row.rectTransform, "Element", Tokens.Element(card.ElementIds[0]), 6);
+                        var dot = Ui.Image(row.rectTransform, "Element", Tokens.Element(card.ElementIds[0]), 8);
                         Ui.Le(dot).ignoreLayout = true;
-                        Ui.Place(dot.rectTransform, Ui.MiddleLeft, new Vector2(10, 0), new Vector2(12, 12));
+                        Ui.Place(dot.rectTransform, Ui.MiddleLeft, new Vector2(8, 0), new Vector2(16, 16));
+                        Ui.ElementGlyph(dot.rectTransform, card.ElementIds[0], 12);
                         Ui.Text(row.rectTransform, "Name", card.NameText + " · " + card.LevelText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
                         var sub = Ui.Text(row.rectTransform, "Reason", pick.Enabled ? card.TaskText ?? card.AgeText : pick.DisabledReasonText,
                             Tokens.TypeCaption, pick.Enabled ? Tokens.TextSecondary : Tokens.TextTertiary, TextAnchor.MiddleLeft, true);

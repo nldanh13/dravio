@@ -543,6 +543,7 @@ namespace Dravio.UI.Screens
                 Ui.Row(chipRow, 0, TextAnchor.MiddleCenter);
                 var chip = Ui.Image(chipRow, "Element", Tokens.Element(d.ElementId), 14);
                 Ui.Size(chip, 28, 28);
+                Ui.ElementGlyph(chip.rectTransform, d.ElementId, 18);
                 Ui.Text(box.rectTransform, "Name", d.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, true);
                 Ui.Text(box.rectTransform, "Level", d.LevelText + " · " + d.HpText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
                 Ui.Text(box.rectTransform, "Match", d.MatchText, Tokens.TypeCaption,
@@ -586,6 +587,7 @@ namespace Dravio.UI.Screens
                 layout.padding = new RectOffset(12, 12, 8, 8);
                 var chip = Ui.Image(rt, "Element", Tokens.Element(d.ElementId), 14);
                 Ui.Size(chip, 28, 28);
+                Ui.ElementGlyph(chip.rectTransform, d.ElementId, 18);
                 var info = Ui.Node("Info", rt);
                 Ui.Size(info, 0, null, 1);
                 Ui.Column(info, Tokens.Space1);
@@ -676,10 +678,12 @@ namespace Dravio.UI.Screens
                 Ui.Column(head, Tokens.Space1);
                 var elements = Ui.Node("Elements", head);
                 Ui.Row(elements, Tokens.Space1);
-                var a = Ui.Image(elements, "From", Tokens.Element(h.FromElementId), 6);
-                Ui.Size(a, 12, 12);
-                var b = Ui.Image(elements, "To", Tokens.Element(h.ToElementId), 6);
-                Ui.Size(b, 12, 12);
+                var a = Ui.Image(elements, "From", Tokens.Element(h.FromElementId), 8);
+                Ui.Size(a, 16, 16);
+                Ui.ElementGlyph(a.rectTransform, h.FromElementId, 12);
+                var b = Ui.Image(elements, "To", Tokens.Element(h.ToElementId), 8);
+                Ui.Size(b, 16, 16);
+                Ui.ElementGlyph(b.rectTransform, h.ToElementId, 12);
                 Ui.Text(head, "Title", h.TitleText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
                 var tag = Ui.Image(head, "Tag", Tokens.BgPanelOpaque, Tokens.RadiusPill);
                 var tagLayout = Ui.Column(tag.rectTransform, 0);

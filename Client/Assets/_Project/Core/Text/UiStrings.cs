@@ -756,7 +756,20 @@ namespace Dravio.Core.Text
             add("ui.set.push.research", "Nghiên cứu", "Research");
             add("ui.set.push.event", "Sự kiện", "Events");
             add("ui.set.push.master_off", "Thông báo đẩy đang tắt", "Push notifications are off");
-            add("ui.set.push.quiet", "Không gửi 22:00–08:00 · tin kinh tế tối đa 1 lần/ngày", "Nothing sent 22:00–08:00 · economy alerts at most once a day");
+            add("ui.set.push.attack", "Đảo của bạn đang bị tấn công", "Your island is under attack");
+            add("ui.set.push.rally", "Liên minh phát động tập kết", "Your alliance starts a rally");
+            add("ui.set.push.critical.desc", "Cảnh báo khẩn, vẫn gửi trong giờ yên tĩnh. Mặc định tắt.", "Urgent alert, sent even during quiet hours. Off by default.");
+            add("ui.set.push.quiet", "Không gửi 22:00–08:00 giờ máy, trừ cảnh báo khẩn bạn đã bật · tin trong 30 phút gom thành một · tin kinh tế tối đa 1 lần/ngày", "Nothing sent 22:00–08:00 device time except urgent alerts you turned on · alerts within 30 minutes are grouped · economy alerts at most once a day");
+            // Client-only draft: notification bodies for PushPlanner deliveries, pending native LQA.
+            add("push.body.economy", "Kho trên đảo đã đầy, hãy về thu hoạch.", "Storage on your island is full. Come back to collect.");
+            add("push.body.hatch", "Một quả trứng đã nở.", "An egg has hatched.");
+            add("push.body.evolve", "Rồng của bạn đã tiến hóa xong.", "Your dragon has finished evolving.");
+            add("push.body.quest", "Có nhiệm vụ sẵn sàng nhận thưởng.", "A quest reward is ready to claim.");
+            add("push.body.research", "Nghiên cứu đã hoàn tất.", "Research is complete.");
+            add("push.body.event", "Sự kiện mới đã bắt đầu.", "A new event has started.");
+            add("push.body.attack", "Đảo của bạn đang bị tấn công!", "Your island is under attack!");
+            add("push.body.rally", "Liên minh vừa phát động tập kết!", "Your alliance just started a rally!");
+            add("push.body.digest", "{n} việc trên đảo đã xong.", "{n} things finished on your island.");
             add("ui.set.lang", "Ngôn ngữ", "Language");
             add("ui.set.lang.vi", "Tiếng Việt", "Tiếng Việt");
             add("ui.set.lang.en", "English", "English");
