@@ -2,7 +2,7 @@
 
 **Trạng thái:** backlog, không phải luật P1. Ngày 21/12/2026. Danh sách gốc viết cho stack Go/NATS và mô hình 4X Pure IAP. Dravio dùng Unity C#, IslandServer C#, Realm Node/Colyseus với PostgreSQL và Redis, phạm vi P1 chơi một mình, F2P, không bán sức mạnh ([CURRENT](../../CURRENT.md) §2). Mỗi mục dưới đây ghi trạng thái thật trong repo và việc còn lại.
 
-Ký hiệu: **Đã có** (repo đã xử lý), **Đã làm** (sửa trong đợt này), **Backlog** (ghi lại, chưa viết mã), **Chờ duyệt** (luật thiết kế mới, cần Duy Anh chốt trước khi đưa vào đặc tả).
+Ký hiệu: **Đã có** (repo đã xử lý), **Đã làm** (sửa trong đợt này), **Backlog** (ghi lại, chưa viết mã), **Đã chốt** (luật thiết kế mới Duy Anh đã duyệt, ghi vào đặc tả).
 
 ## 1. Cụm máy chủ, giao dịch chéo, trôi dữ liệu
 
@@ -17,9 +17,9 @@ Ký hiệu: **Đã có** (repo đã xử lý), **Đã làm** (sửa trong đợt
 
 | Mục | Trạng thái | Chi tiết |
 |---|---|---|
-| Chỉ số đội trưởng đồn trú | Chờ duyệt | Chưa có đồn trú hay tiếp viện (D14, D16). Đề xuất: đội trưởng là Rồng Chúa mạnh nhất đang đồn trú, áp chỉ số của người đó cho cả đội; trần số quân tiếp viện theo cấp công trình liên minh trên đảo. |
-| Tài nguyên cướp được và tài nguyên khóa | Chờ duyệt (một phần đã chốt) | Đã chốt: kho không bao giờ đầy, sức chứa chỉ là ngưỡng bảo vệ, nên khi có PvP chỉ phần **vượt ngưỡng** của tài nguyên sản xuất cơ bản mới có thể bị cướp. Đề xuất thêm: trứng, nguyên liệu nâng sao, đá và nguyên liệu tiến hóa luôn được bảo vệ 100%. Hiện không có loot PvP (`OPERATIONS.md` mục chống lạm dụng). |
-| Hạn mức quỹ bang, nhật ký thu chi, phí duy trì lãnh thổ | Backlog + Chờ duyệt | Đã có nhật ký quản trị bang 30 ngày cho R4/R5 (`governance.mjs`). Chưa có quỹ bang. Khi mở: hạn mức chi mỗi ngày cho R4, ghi mọi biến động thu chi vào bảng audit append-only. Phí duy trì lãnh thổ là chỗ tiêu mới nên cần duyệt GCD riêng. |
+| Chỉ số đội trưởng đồn trú | Đã chốt (D16.51) | Duy Anh chốt 21/12/2026: cả đội đồn trú dùng chỉ số của người chơi mạnh nhất đang đồn trú làm đội trưởng, không lấy chỉ số chủ đảo; số đội tiếp viện tối đa theo cấp công trình liên minh trên đảo. Chưa viết mã vì D14/D16 đang tắt. |
+| Tài nguyên cướp được và tài nguyên khóa | Đã chốt (D14.21–22) | Kho không bao giờ đầy, sức chứa là ngưỡng bảo vệ, chỉ phần vượt ngưỡng của vàng/thức ăn/gỗ/đá/tinh thể có thể bị cướp. Duy Anh chốt 21/12/2026: item (gồm nguyên liệu nâng sao, đá và nguyên liệu tiến hóa), trứng, rồng, gear luôn được bảo vệ 100%. Hiện chưa có loot PvP. |
+| Hạn mức quỹ bang, nhật ký thu chi, phí duy trì lãnh thổ | Phần lớn không áp dụng | D16 không có ví liên minh: đóng góp dự án là chỗ tiêu, không tặng tài sản tự do (D16 luồng chính, D16.44). Đã có nhật ký quản trị bang 30 ngày cho R4/R5 (`governance.mjs`). Nếu sau này thêm quỹ bang: hạn mức chi mỗi ngày cho R4 và audit thu chi append-only. Phí duy trì lãnh thổ là chỗ tiêu mới, cần duyệt GCD riêng. |
 | Ba tầng hiển thị bản đồ theo mức zoom | Một phần có, còn lại Backlog | Đảo đã có hai tầng: xa hơn 190 ô hiện biểu tượng phẳng, gần hơn 170 ô hiện mô hình (NHAT-KY 21/12). Bản đồ thế giới (D15) chưa có; khi làm thì chia Gần / Trung / Chiến lược như đề xuất và đo bằng Profiler trên máy yếu. |
 
 ## 3. Kỷ luật dự án Unity
