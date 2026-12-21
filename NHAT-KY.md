@@ -20,6 +20,10 @@
 
 ## Những lần cập nhật gần nhất
 
+### 22/12/2026 · Gộp Việc cần làm vào Nhiệm vụ
+
+- Thẻ góc dưới trái chỉ còn Nhiệm vụ + Hành trình: huy hiệu Nhiệm vụ cộng nhiệm vụ nhận được và dòng việc cần làm; màn Nhiệm vụ có tab đầu "Việc cần làm" (`quest?tab=todo`), mở thẳng tab này khi chỉ còn việc cần làm. Bảng `todo` cũ vẫn mở được qua deeplink.
+
 ### 22/12/2026 · Bỏ viền kép ở tab, panel, thẻ
 
 - Tab, ô chọn (nút Flat) và panel không dùng art có viền trong nữa: chưa chọn = kem sáng, đang chọn = vàng kem, panel = tấm kem sáng hơn nền màn + bóng nâu ấm; thẻ rồng/công trình/ô hồ sơ = nền thẻ lì + bóng (Ui.Card). Art frame.panel/frame.raised/button.flat vẫn được duyệt nhưng code không gắn.

@@ -61,14 +61,15 @@ namespace Dravio.UI.Screens
                 Ui.Size(empty, null, 96);
                 return;
             }
-            foreach (var r in vm.Rows) AddRow(r);
+            foreach (var r in vm.Rows) AddRow(_list, r, Ctx);
         }
 
         const float RowH = 64;
 
-        void AddRow(TodoRowVM r)
+        /// <summary>Một dòng việc cần làm; dùng chung cho bảng này và tab "Việc cần làm" của màn Nhiệm vụ.</summary>
+        public static void AddRow(RectTransform list, TodoRowVM r, GameContext ctx)
         {
-            var row = Ui.Image(_list, "Row_" + r.UxId, Tokens.BgRaised, Tokens.RadiusM);
+            var row = Ui.Image(list, "Row_" + r.UxId, Tokens.BgRaised, Tokens.RadiusM);
             UxId.Tag(row.gameObject, r.UxId);
             Ui.Size(row, null, RowH);
             var h = Ui.Row(row.rectTransform, Tokens.Space3);
@@ -82,7 +83,7 @@ namespace Dravio.UI.Screens
             Ui.FitWidth(b, primary ? 160 : 96);
             BottomCard.Slim(b, primary ? 8 : 3);
             var action = r.Action;
-            b.Clicked += () => ActionBinder.Run(Ctx, action, source: b);
+            b.Clicked += () => ActionBinder.Run(ctx, action, source: b);
         }
     }
 }
