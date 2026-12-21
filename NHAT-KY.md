@@ -20,6 +20,15 @@
 
 ## Những lần cập nhật gần nhất
 
+### 21/12/2026 · Nền tảng thị trường quốc tế, biểu tượng nguyên tố và thông báo đẩy thông minh
+
+- Hồ sơ 18 locale của L10N 1.0 với chiều chữ, chuẩn hóa tag hệ điều hành và luật chỉ phát hành vi/en. Định dạng số tách khỏi bộ chữ UI (de-DE, fr-FR, hi-IN, chữ số Ả Rập), giá tiền thật chỉ là chuỗi nền tảng được cô lập hai chiều, helper bidi và luật lật bố cục RTL. Chưa bật locale mới, chưa có renderer chữ Ả Rập.
+- Chín nguyên tố có hình riêng (lửa, lá, núi, tia sét, giọt nước, bông tuyết, gió, mặt trời, trăng khuyết), luôn hiện trên chip, ô đội hình PvE, phả hệ, hồ sơ rồng, màn lai và Sách rồng. Luật nét viền lãnh thổ ta/địch cho bản đồ phase sau.
+- `PushPlanner`: giờ yên tĩnh 22:00–08:00 theo múi giờ máy (có giờ mùa hè), gom tin trong 30 phút, kinh tế tối đa một lần mỗi ngày, hai cảnh báo khẩn (bị tấn công, tập kết) mặc định tắt và chỉ chúng được vượt giờ yên tĩnh. Chưa có lớp gửi thật.
+- Đề xuất văn hóa cho Mỹ, Nhật, Hàn, Đài Loan, Trung Đông ở [INTERNATIONAL-MARKETS-V1](Docs/GDD-2.0/00-Product/INTERNATIONAL-MARKETS-V1.md). Đổi thứ tự đợt locale cần sửa L10N 1.0 đang bị khóa, để PR riêng.
+- Kiểm tại workspace: 803 .NET pass/1 skip, LQA inventory cập nhật. Chưa chạy Unity Editor hay thiết bị thật.
+
+
 ### 21/12/2026 · Phòng thủ nhiều lớp cho máy chủ vương quốc
 
 - Giới hạn số kết nối WebSocket đồng thời theo dải IP /24 và /48 ở cả cổng đảo và cổng xã hội, trước khi xác thực. Chỉ tin địa chỉ do proxy TLS trên cùng máy ghi đè. Lớp chống DDoS ở biên (Cloudflare Spectrum hoặc AWS Global Accelerator, giới hạn theo ASN) và cách ẩn IP gốc được mô tả trong [hướng dẫn bảo mật](Backend/Realm/SECURITY.md), chưa triển khai.
@@ -28,6 +37,7 @@
 - Máy chủ có module xác thực thiết bị cho Google Play Integrity và Apple App Attest với thử thách dùng một lần. Chưa nối vào thao tác nào vì tài khoản Khách, bản đồ 4X và giao dịch sự kiện chưa có trong P1. Chưa có plugin Android và iOS.
 - Thêm công cụ người vận hành: lệnh đền bù từ ngưỡng giá trị phải có người thứ hai duyệt, nhật ký quản trị chỉ ghi thêm và có chuỗi băm. Lệnh đã duyệt chưa cộng vào hồ sơ người chơi vì P1 không cho thêm nguồn tài nguyên. Mật khẩu cơ sở dữ liệu và Redis đọc được từ file do Vault/KMS cấp.
 - Đã thử trên Linux với PostgreSQL 16 và Redis: 33 bài Node.js của vương quốc đạt, gồm thử chặn SQL tay sửa nhật ký và tự duyệt. 772 bài .NET đạt, 1 bỏ qua như trước. Mã giao diện biên dịch với .NET Standard 2.1. Chưa chạy Unity Editor, chưa thử ghim chứng chỉ trên Mono, Android hay iOS, chưa có thiết bị thật.
+
 ### 21/12/2026 · Quản trị liên minh kín và bảo vệ phiên chơi (tiếp tục PR #296)
 
 - Tích hợp ngay RealmPanel trong bản Unity chung, không demo, không thay freeze hoặc mở P1/PvP production. Gate mới `DRAVIO_REALM_GOVERNANCE=1` chỉ cho realm kín mới; DB từ chối nâng guild legacy chưa migration và quay về mode legacy.

@@ -164,7 +164,12 @@ namespace Dravio.UI.Screens
                 Ui.Le(shape).preferredHeight = 52;
                 if (c.State == CodexState.Seen) shape.color = new Color(1, 1, 1, 0.5f);
             }
-            else if (c.State == CodexState.Seen) shape.color = Color.Lerp(shape.color, Tokens.BgPanelOpaque, 0.5f);
+            else if (!unknown)
+            {
+                // Chưa có chân dung: hình nguyên tố trên nền màu, để ô không chỉ khác nhau bằng màu.
+                if (c.State == CodexState.Seen) shape.color = Color.Lerp(shape.color, Tokens.BgPanelOpaque, 0.5f);
+                Ui.ElementGlyph(shape.rectTransform, c.ElementId, 30);
+            }
             var name = Ui.Text(rt, "Name", c.NameText, Tokens.TypeCaption, unknown ? Tokens.TextTertiary : Tokens.TextPrimary, TextAnchor.UpperCenter, true);
             Ui.Size(name, CellW - 12, 30);
             if (c.BadgeText != null)

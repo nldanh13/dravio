@@ -33,6 +33,8 @@ Một màn được coi là "thiết kế xong" khi đánh dấu đủ các dòn
 - [ ] Ở 200% chữ không tràn, không mất dấu (chuỗi thử dài nhất ở §3) (M-04).
 - [ ] Mọi cặp chữ/nền dùng token UX05 §1.1; cặp mới phải đo ≥ 4,5:1 (chữ thường) hoặc ≥ 3:1 (chữ lớn, nút khóa) (M-05).
 - [ ] Không có thông tin chỉ dựa vào màu: nguyên tố có hình, hợp lệ/không hợp lệ có biểu tượng và chữ, thắng/thua có chữ (D21.29).
+- [ ] Mỗi ô màu nguyên tố (chip, chấm, huy hiệu) dùng `Ui.ElementGlyph` hoặc có chữ tên nguyên tố ngay cạnh. Hình nguyên tố luôn hiện, không chờ chế độ mù màu ([INTERNATIONAL-MARKETS-V1 §5](../00-Product/INTERNATIONAL-MARKETS-V1.md)).
+- [ ] Lãnh thổ trên bản đồ phân biệt bằng kiểu nét `TerritoryStroke`: của mình và đồng minh nét liền, trung lập chấm, đối địch nét đứt.
 - [ ] Không câu nào trong danh sách từ cấm (UX06 §6.4).
 
 ### 1.5 Đếm chạm
