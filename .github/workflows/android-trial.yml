@@ -33,7 +33,7 @@ jobs:
           node GameData/GCD-1.0/validate-p1-freeze.mjs
           node Client/tools/check-android-isolation.mjs
           node Client/tools/check-android-permissions.mjs
-      - uses: game-ci/unity-builder@v4
+      - uses: game-ci/unity-builder@v6
         with:
           projectPath: Client
           unityVersion: 6000.6.10f1
