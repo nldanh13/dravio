@@ -1,0 +1,16 @@
+{
+  "_comment": "Chuẩn nhập asset cho Android 4 GB. Nguồn duy nhất cho Editor/DravioAssetImportRules.cs và tools/check-asset-imports.mjs. Nhóm đầu tiên khớp đường dẫn sẽ thắng.",
+  "maxSourcePixels": 4096,
+  "readWriteFolder": "/ReadWrite/",
+  "skins": { "path": "Assets/_Project/Resources/Skins/", "maxSourcePixels": 1024 },
+  "textures": [
+    { "name": "ui", "match": "/UI/", "sprite": true, "maxSize": 2048, "mipmaps": false, "android": "ASTC_4x4" },
+    { "name": "dragon", "match": "/Dragons/", "sprite": false, "maxSize": 1024, "mipmaps": true, "android": "ASTC_6x6" },
+    { "name": "world", "match": "", "sprite": false, "maxSize": 2048, "mipmaps": true, "android": "ASTC_6x6" }
+  ],
+  "audio": [
+    { "name": "music", "match": "/Music/", "loadType": "Streaming", "quality": 0.5 },
+    { "name": "ambience", "match": "/Ambience/", "loadType": "Streaming", "quality": 0.5 },
+    { "name": "sfx", "match": "", "loadType": "CompressedInMemory", "quality": 0.6 }
+  ]
+}

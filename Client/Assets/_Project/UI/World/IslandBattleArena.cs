@@ -94,7 +94,7 @@ namespace Dravio.UI.World
             foreach (var key in data.Keys)
             {
                 var color = tint(key);
-                Color32 packed = QualitySettings.activeColorSpace == ColorSpace.Linear ? color.linear : color;
+                Color32 packed = color; // sRGB; shader converts for Linear.
                 foreach (var point in data.Parts[key])
                 {
                     vertices[i] = V(point);
