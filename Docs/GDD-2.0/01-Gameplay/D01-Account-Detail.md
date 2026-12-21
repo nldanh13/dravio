@@ -213,7 +213,7 @@ Chi tiết chiến đấu ở D13.
 | Liên minh, sự kiện | Theo D16, D20 | |
 | Nghiên cứu | Danh hiệu thời đại (D12.22) | Hoàn thành một thời đại |
 
-- Khi mở khóa: hiện toast nhỏ, thêm chấm đỏ ở hồ sơ. Phần thưởng nhận một lần, từng cái hoặc "Nhận tất cả". Kho đầy thì phần thưởng vào hộp thư; đề xuất hộp thư giữ 30 ngày.
+- Khi mở khóa: hiện toast nhỏ, thêm chấm đỏ ở hồ sơ. Phần thưởng nhận một lần, từng cái hoặc "Nhận tất cả". Kho đầy thì tài nguyên vẫn nhập kho (phần vượt ngưỡng không được bảo vệ); chỉ vật phẩm vào hộp thư khi túi đầy. Hạn thư theo [D11-Detail §6.1](D11-Economy-Detail.md).
 - Hiển thị tối đa 1 danh hiệu, có thể ẩn. Sở hữu vĩnh viễn.
 - Hồ sơ công khai gồm: tên, avatar, mẫu, cấp, danh hiệu đang hiện, hai ô mỹ phẩm, huy hiệu thời đại (D12.39). Không hiện tài nguyên, rồng chi tiết hay cây nghiên cứu.
 

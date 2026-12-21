@@ -50,7 +50,7 @@ Không tự chuyển nguồn hoặc mở chuyến mới. Tiến trình hợp l�
 ## 5. Tràn kho và nguồn khác (11–12,34–39)
 D11.34 nhập tự động, D11.35 giải phóng toàn bộ đội. D11.36 F theo lời người chơi: “Hàng dư vẫn để kho nhưng sẽ dễ bị người cướp”. D11.37 không giới hạn hàng khai thác, D11.38 áp thu hoạch nội bộ, D11.39 bảo vệ tuyệt đối trong sức chứa. Vì vậy không giữ hàng dư ở rồng, không khóa rồng, không tạo kho phụ/hàng chờ hoặc dự trữ sức chứa tiếp nhận chuyến khai thác. Nhập hàng một lần và giải phóng cả đội. Nhiệm vụ tiếp theo vẫn kiểm tra điều kiện sinh học.
 
-D11.11–12 vẫn áp nguồn khác: thưởng có thể chờ nhận/hộp thư, hoàn trả bảo toàn quyền sở hữu, giao thương theo điều kiện D17. Mốc hết hạn thư 7 ngày chỉ là đề xuất. Không mặc định mọi nguồn thưởng đều hết hạn hoặc nhập vượt ngưỡng; chi tiết còn mở.
+D11.11–12 vẫn áp nguồn khác: thưởng có thể chờ nhận/hộp thư, hoàn trả bảo toàn quyền sở hữu, giao thương theo điều kiện D17. **Hộp thư không phải kho phụ (chốt 2026-12-21):** tối đa 100 thư; thư có tài nguyên hết hạn sau 14 ngày và khi đó tự nhập kho, không mất tài sản; phần vượt sức chứa theo D11.36, tức không được bảo vệ. Kho đầy không đẩy tài nguyên vào hộp thư: thưởng tài nguyên nhập thẳng như D11.34. Chỉ vật phẩm không cướp được mới vào hộp thư khi túi đầy. Mục đích: không ai giữ tài nguyên trong hộp thư để né ngưỡng bảo vệ khi PvP mở. Chi tiết ở [D11-Detail §6.1](D11-Economy-Detail.md).
 
 ## 6. Cướp tài nguyên (39–40)
 Chỉ phần vượt ngưỡng có thể bị cướp. Kết quả trận, sức tải, phòng thủ, lá chắn và giới hạn thiệt hại kiểm soát thực nhận. Kim cương không bị cướp; không mất phần trong ngưỡng kể cả phòng thủ thất bại. Cướp là chuyển giao, không mint. Đề xuất giới hạn loot <= min(phần vượt, tải khả dụng, giới hạn trận, giới hạn thiệt hại), tổng nhiều loại không vượt tải. Kiểm tra lại quyền, lá chắn và số dư khi giao dịch. Tỷ lệ và công thức chính thức, bảo vệ khi bị đánh liên tục, thời điểm chốt loot phụ thuộc D13–14. Không áp tỷ lệ minh họa cũ vào game.
@@ -102,7 +102,7 @@ Kiểm thử đề xuất:
 |D11.09|D|Kho theo nhóm: kho cơ bản, kho tinh thể, ví kim cương độc lập.|
 |D11.10|C|Sức chứa riêng theo từng tài nguyên; từ D11.39 là ngưỡng bảo vệ.|
 |D11.11|E|Xử lý vượt sức chứa theo nguồn; D11.36–38 thay quy tắc giữ hàng sản xuất/khai thác tại nguồn; thưởng/hoàn trả/giao thương xử lý riêng.|
-|D11.12|E|Lưu trữ tạm theo nguồn, thời hạn, sức chứa, quyền sở hữu; từ D11.36 không còn hàng khai thác chờ nhập kho.|
+|D11.12|E|Lưu trữ tạm theo nguồn, thời hạn, sức chứa, quyền sở hữu; từ D11.36 không còn hàng khai thác chờ nhập kho. Hộp thư tối đa 100 thư, thư tài nguyên hết hạn 14 ngày thì tự nhập kho; tài nguyên không bao giờ tràn vào hộp thư (chốt 2026-12-21).|
 |D11.13|E|Sức chứa cơ sở theo nhà chính, nghiên cứu, tiến trình và loại tài nguyên; cộng sức chứa kho.|
 |D11.14|A|Tối đa một kho cơ bản và một kho tinh thể; không kho kim cương.|
 |D11.15|E|Sức chứa tăng theo cấp, nhu cầu, tiến trình, nghiên cứu và cân bằng.|
