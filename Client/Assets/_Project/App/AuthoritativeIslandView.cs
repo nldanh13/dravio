@@ -203,6 +203,7 @@ namespace Dravio.App
             ServerNow = clockReady ? serverNow : (long?)null;
             if (!_ctx.Bus.LocalBusy) _refreshingIsland = false;
             bool visible = show && CanShow(snapshot);
+            bool revealingIsland = visible && !_visible;
             if (visible != _visible)
             {
                 if (!visible)
@@ -300,7 +301,7 @@ namespace Dravio.App
                 // unmatched receipts keep their normal results panel.
                 if (_timeline.Observe(snapshot, receipt) && !_panelOpen)
                     _dismissedReceipt = receipt.RequestId;
-                BuildView(snapshot);
+                BuildView(snapshot, revealingIsland);
             }
             foreach (var binding in _bindings) binding();
             SyncPlacementInput();
@@ -429,7 +430,7 @@ namespace Dravio.App
             update();
         }
 
-        void BuildView(SliceSnapshot snapshot)
+        void BuildView(SliceSnapshot snapshot, bool revealingIsland)
         {
             float position = _resetScroll ? 1 : _canvas.ScrollPosition;
             _resetScroll = false;
@@ -440,7 +441,9 @@ namespace Dravio.App
             AuthoritativeIslandCanvas.Clear(_canvas.Jobs);
             AuthoritativeIslandCanvas.Clear(_canvas.Confirmation);
             var hud = AuthoritativeIslandHudProjection.Build(_ctx.GameState, ServerNow, Loc.Current, HudCapabilities);
-            _canvas.Hud.Bind(hud);
+            // A confirmed checkpoint can arrive while a full-screen replay hides the HUD.
+            // On return show its balance immediately; only animate changes observed on the island.
+            _canvas.Hud.Bind(hud, snapBalances: revealingIsland);
             if (_courier != null)
             {
                 BuildCourierHud(snapshot);

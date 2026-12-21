@@ -20,6 +20,11 @@
 
 ## Những lần cập nhật gần nhất
 
+### 22/12/2026 · Số dư hiện ngay khi về đảo sau PvE
+
+- Khi đảo hiện lại, HUD hiển thị ngay số dư trong bản đọc đã xác nhận thay vì chạy hiệu ứng đếm từ số dư cũ. Các thay đổi khi HUD đang hiển thị vẫn dùng hiệu ứng như trước.
+- Ca PlayMode về đảo sau replay kiểm tra số dư máy chủ cố ý khác số cũ cộng phần thưởng. Không đổi luật thưởng, dữ liệu lưu hay lệnh máy chủ.
+
 ### 22/12/2026 · Đảo sáng ấm lại, tinh chỉnh HUD
 
 - Đêm thật chỉ áp 40% lên ánh sáng đảo (nửa đêm vẫn tươi, ngả xanh nhẹ); nắng ngày mạnh hơn, vàng ấm; cỏ sáng hơn bản trước mà không về xanh chanh.
