@@ -132,7 +132,7 @@ async function main() {
   game.define('island', islandRoom({
     Room, ServerError, pool, realmId, fence: lease.fence, executable, workers, authenticate, owners, minimum, behaviorAudit, accepting:() => ready && !stopping, onDrainError:stage => { drainFailed=true; process.stderr.write("Realm drain failed at "+stage+".\n"); },
     onProfile: async (accountId, raw) => {
-      social.onProfile(accountId, raw);
+      await social.onProfile(accountId, raw);
       if (telemetry && raw) {
         // Analytics failures do not affect a durable gameplay acknowledgment.
         try { await observeFtue(pool, realmId, lease.fence, accountId, JSON.parse(raw).ftue); }
