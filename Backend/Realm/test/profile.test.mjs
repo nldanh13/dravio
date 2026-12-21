@@ -197,7 +197,9 @@ test('two SDK accounts use independent C# islands and resume committed commands 
     await assert.rejects(client.create('island', { token: one.token, client_version: 3 }), { code: 426 });
     const [a, b] = await Promise.all([connect(one), connect(two)]);
     assert.equal((await health()).workers, 2);
-    await assert.rejects(connect(one), { code: 409 });
+    const conflicts = await Promise.allSettled(Array.from({length:5}, () => connect(one)));
+    assert.ok(conflicts.every(x => x.status === 'rejected' && x.reason.code === 409));
+    assert.equal((await health()).workers, 2); // Conflicts never displace the existing owner.
     await assert.rejects(connect(three), { code: 503 });
     const [start, other] = await Promise.all([send(a), send(b)]);
     const uid = start.toString('latin1').match(/[0-9a-f]{32}/)[0];
