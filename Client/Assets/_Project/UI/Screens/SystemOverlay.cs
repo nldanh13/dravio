@@ -164,8 +164,20 @@ namespace Dravio.UI.Screens
             _pending = true;
             Refresh();
 #if UNITY_EDITOR || UNITY_STANDALONE
-            if (_ctx.Campaign && Kind == SystemKind.OfflineFull && !_ctx.CampaignBusy)
-                _ctx.Bus.Resync();
+            if (_ctx.Campaign && (Kind == SystemKind.OfflineFull || Kind == SystemKind.SessionInUse ||
+                Kind == SystemKind.AuthRequired || Kind == SystemKind.SyncBlocked))
+            {
+                if (!_ctx.CampaignBusy) _ctx.Bus.Resync();
+                // Only a confirmed read can dismiss this screen. In particular
+                // an explicit 409 must not become the demo takeover flow.
+                while (_ctx.CampaignBusy) yield return null;
+                _pending = false;
+                _autoRetry = 0;
+                _attempt++;
+                if (_ctx.State.Online) _ctx.Root.HideSystem();
+                else Refresh();
+                yield break;
+            }
 #endif
             yield return new WaitForSecondsRealtime(0.8f);
             _pending = false;

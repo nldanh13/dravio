@@ -38,7 +38,25 @@ namespace Dravio.UI.Navigation
             [DataMember] public string error = null;
         }
 
-        internal sealed class UpdateRequired : Exception { }
+        // Only allowlisted local error codes cross into the presentation layer.
+        internal sealed class AdmissionRejected : Exception
+        {
+            internal readonly string Code;
+            internal AdmissionRejected(string code) => Code = code;
+        }
+
+        internal static string AdmissionError(int status, int code, string error)
+        {
+            if (status == 426 || (code == 426 && error == "CLIENT_UPDATE_REQUIRED"))
+                return "CLIENT_UPDATE_REQUIRED";
+            // A proxy's HTTP 409/525 is not sufficient evidence of a session conflict
+            // or invalid credential. Recognize the Realm/Colyseus protocol bodies.
+            if (code == 409 && error == "Island in use") return "SESSION_IN_USE";
+            if (code == 525 && error == "onAuth failed") return "AUTH_REQUIRED";
+            if (status == 503 || (code == 503 && (error == "Realm busy" ||
+                error == "Realm maintenance" || error == "Account unavailable"))) return "SERVER_BUSY";
+            return null;
+        }
 
         [DataContract]
         sealed class Seat
@@ -188,21 +206,24 @@ namespace Dravio.UI.Navigation
                     catch (Exception e) when (left > 0 && !cancellation.IsCancellationRequested &&
                         (e is HttpRequestException || e is OperationCanceledException)) { continue; }
                     origin = candidate;
-                    _endpoints.MarkGood(candidate);
                     break;
                 }
             }
             using var response = answered;
             if (!response.IsSuccessStatusCode)
             {
-                if ((int)response.StatusCode == 426) throw new UpdateRequired();
+                var direct = AdmissionError((int)response.StatusCode, 0, null);
+                if (direct != null) throw new AdmissionRejected(direct);
+                MatchError error = null;
                 try
                 {
                     using var errorStream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
-                    var error = (MatchError)new DataContractJsonSerializer(typeof(MatchError)).ReadObject(errorStream);
-                    if (error?.code == 426 && error.error == "CLIENT_UPDATE_REQUIRED") throw new UpdateRequired();
+                    error = (MatchError)new DataContractJsonSerializer(typeof(MatchError)).ReadObject(errorStream);
                 }
-                catch (SerializationException) { }
+                catch (SerializationException) { } // Non-JSON proxy failures are not account errors.
+                catch (System.Xml.XmlException) { }
+                var reason = AdmissionError((int)response.StatusCode, error?.code ?? 0, error?.error);
+                if (reason != null) throw new AdmissionRejected(reason);
                 response.EnsureSuccessStatusCode();
             }
             using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
@@ -230,6 +251,9 @@ namespace Dravio.UI.Navigation
                 greeting.ReadByte() != 'n' || greeting.ReadByte() != 'e') throw new InvalidDataException();
             await socket.SendAsync(new ArraySegment<byte>(new byte[] { Join }),
                 WebSocketMessageType.Binary, true, cancellation).ConfigureAwait(false);
+            // An HTTP response alone is not a working socket. Do not prefer a
+            // candidate until its room handshake actually completed.
+            _endpoints?.MarkGood(origin);
         }
     }
 }

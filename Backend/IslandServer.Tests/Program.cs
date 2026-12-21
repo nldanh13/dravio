@@ -642,12 +642,25 @@ internal static class Program
         Console.WriteLine("PASS QA-only 7/14/30-day virtual calendar, weekly rollover, restart and no GM route");
     }
 
+    static void MatchmakingAdmission()
+    {
+        Require(ColyseusIsland.AdmissionError(426, 0, null) == "CLIENT_UPDATE_REQUIRED", "force update");
+        Require(ColyseusIsland.AdmissionError(500, 409, "Island in use") == "SESSION_IN_USE", "structured conflict");
+        Require(ColyseusIsland.AdmissionError(409, 0, null) == null, "unstructured proxy conflict");
+        Require(ColyseusIsland.AdmissionError(525, 525, "onAuth failed") == "AUTH_REQUIRED", "auth refusal");
+        Require(ColyseusIsland.AdmissionError(525, 0, null) == null, "unstructured TLS proxy error");
+        Require(ColyseusIsland.AdmissionError(503, 0, null) == "SERVER_BUSY", "maintenance or capacity");
+        Require(ColyseusIsland.AdmissionError(500, 503, "Realm busy") == "SERVER_BUSY", "structured capacity");
+        Console.WriteLine("PASS matchmaking admission classification; no takeover or fallback on account refusals");
+    }
+
     static async Task Main(string[] args)
     {
         if (args.Length == 1 && args[0] == "--realm-test") { await RealmJourney.Run(); return; }
         var root = Directory.CreateTempSubdirectory("Dravio-");
         try
         {
+            MatchmakingAdmission();
             RoomWorkerTests.Run(root.FullName);
             FeaturePauseTests.Run(root.FullName);
             ServerClockAuthority(Path.Combine(root.FullName, "clock"));
