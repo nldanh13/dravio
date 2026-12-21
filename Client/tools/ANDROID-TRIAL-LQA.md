@@ -22,6 +22,14 @@ node Client/tools/check-localization-lqa.mjs --report
 ```
 Reports literal Loc.Get/Format missing sites and dynamic sites requiring review, checks all registered VI/EN placeholders and duplicates. Static audit is not exhaustive resolution of dynamic keys or hard-coded IMGUI strings. Draft inventory is audit metadata, not runtime content. No claim of bilingual completeness. 
 
+## IL2CPP stripping and mobile network (device only)
+
+The Editor runs Mono and never strips code, so these only show on a device build. `Client/Assets/_Project/link.xml` keeps `Dravio.Core` and `Dravio.Domain` whole (state, receipts, island codec, JsonUtility DTOs); `check-android-isolation.mjs` fails if it is removed. On every trial APK:
+
+- Cold start, restore a saved island, open settings (JsonUtility) and replay one battle. Any `MissingMethodException`, `TypeLoadException` or empty settings after restart is a stripping regression: add the type to `link.xml`, do not lower the stripping level.
+- Once an Android backend profile exists: play 10 minutes on real 4G/5G with Wi-Fi off, leave the island idle for 2 minutes, then lock the screen for 1 minute and resume. Expected: no silent disconnect while idle (server ping 25 s, idle island push 20 s, client watchdog 35 s), the session resumes from its last receipt after the lock, and the phone does not warm up while idle.
+- Android transport rule: close both sockets on `Backgrounded` and reconnect on `Resumed` (CLIENT_ARCHITECTURE §7.4). Do not keep a socket or heartbeat alive in the background.
+
 ## Unity Test Runner
 
 Windows: use [run-unity-validation.ps1 and the log protocol](UNITY-WINDOWS-VALIDATION.md) to run EditMode, startup smoke and LQA sequentially and collect their separate XML/logs outside the repository. The manifest keeps automated mock/demo results separate from manual HTTP and device evidence.

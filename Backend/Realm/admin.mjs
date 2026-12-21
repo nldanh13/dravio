@@ -9,6 +9,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { secret } from './secrets.mjs';
+import { applySchema, schemaTransaction } from './schema.mjs';
 
 const digest = token => createHash('sha256').update(token).digest();
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -29,9 +30,8 @@ async function transaction(pool, fn) {
 }
 
 export async function ensureAdmin(pool) {
-  await transaction(pool, async db => {
-    await db.query('SELECT pg_advisory_xact_lock(93421, 7)');
-    await db.query(`
+  await schemaTransaction(pool, async db => {
+    await applySchema(db, `
       CREATE TABLE IF NOT EXISTS dravio_operators (
         operator_id text PRIMARY KEY CHECK (operator_id ~ '^[a-z][a-z0-9_.-]{1,31}$'),
         token_digest bytea NOT NULL UNIQUE CHECK (octet_length(token_digest) = 32),

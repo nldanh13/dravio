@@ -5,6 +5,7 @@
 // Every check fails closed. See SECURITY.md for the rollout and key setup.
 import { createHash, createPublicKey, createVerify, randomBytes, timingSafeEqual, X509Certificate } from 'node:crypto';
 import { createBreaker } from './breaker.mjs';
+import { ensureSchema } from './schema.mjs';
 
 const sha256 = (...parts) => { const h = createHash('sha256'); for (const p of parts) h.update(p); return h.digest(); };
 const b64url = bytes => Buffer.from(bytes).toString('base64url');
@@ -200,7 +201,7 @@ export function verifyAppAssertion({ assertion, clientData, publicKey, counter, 
 export const clientData = (accountId, action, nonce) => Buffer.from(`dravio-attest-v1|${accountId}|${action}|${nonce}`);
 
 export async function ensureDeviceKeys(pool) {
-  await pool.query(`CREATE TABLE IF NOT EXISTS dravio_device_keys (
+  await ensureSchema(pool, `CREATE TABLE IF NOT EXISTS dravio_device_keys (
     realm_id text NOT NULL, account_id uuid NOT NULL, key_id text NOT NULL,
     public_key text NOT NULL, counter bigint NOT NULL CHECK (counter >= 0),
     created_at timestamptz NOT NULL DEFAULT now(),

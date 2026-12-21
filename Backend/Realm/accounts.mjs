@@ -3,6 +3,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { open } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
+import { applySchema, schemaTransaction } from './schema.mjs';
 
 const HEADER = 40, MAX_SAVE = HEADER + 32 * 1024 * 1024;
 const digest = bytes => createHash('sha256').update(bytes).digest();
@@ -39,10 +40,9 @@ async function transaction(pool, operation) {
 }
 
 export async function ensureAccounts(pool, realmId, capacity) {
-  await transaction(pool, async db => {
-    // Two newly provisioned realms may use the same initially empty database.
-    await db.query('SELECT pg_advisory_xact_lock(93421, 1)');
-    await db.query(`
+  // Two newly provisioned realms may use the same initially empty database.
+  await schemaTransaction(pool, async db => {
+    await applySchema(db, `
       CREATE TABLE IF NOT EXISTS dravio_realms (
         realm_id text PRIMARY KEY,
         capacity integer NOT NULL CHECK (capacity BETWEEN 5000 AND 10000),
@@ -59,7 +59,7 @@ export async function ensureAccounts(pool, realmId, capacity) {
       )`);
     await db.query('INSERT INTO dravio_realms (realm_id,capacity) VALUES ($1,$2) ON CONFLICT DO NOTHING',
       [realmId, capacity]);
-  });
+  }, { advisory: [93421, 1] });
 }
 
 export async function provision(pool, realmId, snapshot = null) {
