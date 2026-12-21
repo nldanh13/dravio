@@ -26,6 +26,12 @@
 - Nhãn cột biểu tượng phải chỉ hiện khi chạm giữ hoặc rê chuột, không chiếm chỗ thường trực.
 - Thẻ hành trình mặc định là chip một dòng "Hành trình n/10" (chạm để mở). Bốn nút tròn chính 56 dp thay 64.
 
+### 21/12/2026 · Bố trí thử trên đảo
+
+- Trong **Dravio → Chơi Dravio → Xây**, chọn **Bố trí thử** ở công trình đủ điều kiện mở. Kéo hình mẫu, nhập tọa độ hoặc xoay để thấy ô trống, ô vướng công trình và mép lưới. Thiếu tài nguyên không ngăn xem thử vị trí.
+- Thoát để bỏ hình mẫu. Chế độ thử không tạo lệnh xây, không trừ tài nguyên và không ghi vị trí. **Chọn vị trí** vẫn mở quy trình xây có bước duyệt chi phí riêng.
+- Thêm ca PlayMode cho kéo/xoay, mép đất, ô vướng, thiếu ngân sách và thoát. Các ca cần được chạy trong Unity.
+
 ### 21/12/2026 · Gọn giao diện màn hình đảo
 
 - Mở màn đảo: camera vào giữa vùng đã xây, gần hơn mức vừa (khoảng cách 46, nới tới 64 khi vùng xây rộng). Bản demo tô vùng đã mở sáng hơn rừng quanh nó 12%.

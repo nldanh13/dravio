@@ -249,6 +249,9 @@ namespace Dravio.Core.Text
             add("ui.build_card.title", "Chọn công trình", "Choose a building");
             add("ui.build_card.site", "Chọn vị trí", "Choose a site");
             add("ui.build_card.preview", "Xem thử vị trí", "Preview placement");
+            add("ui.layout_preview.title", "Bố trí thử", "Test layout");
+            add("ui.layout_preview.hint", "Kéo hình mẫu hoặc nhập ô để thử. Không xây, không tốn tài nguyên, không lưu vị trí.", "Drag the model or enter a cell to try it. Nothing is built, spent, or saved.");
+            add("ui.layout_preview.exit", "Thoát bố trí thử", "Exit layout preview");
             add("ui.build_card.second", "Mở công trình thứ hai khi Nhà chính đạt cấp {n}", "Second building unlocks at Main Hall level {n}");
             add("ui.build_card.unlock", "Mở ở Nhà chính cấp {n}", "Unlocks at Main Hall level {n}");
             add("ui.build_card.rate", "Cấp 1 · {n} {res}/giờ", "Level 1 · {n} {res}/h");
