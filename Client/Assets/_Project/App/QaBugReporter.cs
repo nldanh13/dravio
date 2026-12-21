@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD || DRAVIO_QA
+#if UNITY_EDITOR || DEBUG || DRAVIO_QA
 using System;
 using System.Collections;
 using System.Collections.Generic;
