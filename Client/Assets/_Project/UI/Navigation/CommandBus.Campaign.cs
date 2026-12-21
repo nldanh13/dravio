@@ -67,6 +67,8 @@ namespace Dravio.UI.Navigation
                 Uid = _ctx.Uid, Sequence = checked(_sequence + 1), Id = Guid.NewGuid().ToString("N"),
                 Endpoint = endpoint, Target = target, Payload = payload,
             };
+            Dravio.Core.Network.QaContext.PlayerId = _ctx.Uid;
+            Dravio.Core.Network.QaContext.LastRequestId = _write.Id;
             _callback = new Unresolved { OnDone = done, PendingKey = key };
             _ctx.CampaignBusy = true;
             island.Pending.Add(key);

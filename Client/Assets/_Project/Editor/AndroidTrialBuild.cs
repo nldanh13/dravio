@@ -19,6 +19,15 @@ namespace Dravio.Editor
             if (!string.IsNullOrEmpty(path)) Build(path);
         }
 
+        // Bản thử nghiệm có nút báo lỗi QA (define DRAVIO_QA). Nơi gửi đọc từ biến môi trường
+        // DRAVIO_QA_WEBHOOK (https), chỉ ghi tạm vào Resources trong lúc build rồi xóa.
+        [MenuItem("Dravio/Build/Android trial ARM64 (QA, có nút báo lỗi)")]
+        public static void MenuQa()
+        {
+            string path = EditorUtility.SaveFilePanel("Android trial APK (QA)", "", "Dravio-trial-qa", "apk");
+            if (!string.IsNullOrEmpty(path)) Build(path, qa: true);
+        }
+
         // -executeMethod Dravio.Editor.AndroidTrialBuild.Batch
         // -dravioAndroidOutput /absolute/path/Dravio-trial.apk
         public static void Batch()
@@ -26,7 +35,7 @@ namespace Dravio.Editor
             string[] args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "-dravioAndroidOutput");
             if (i < 0 || i + 1 >= args.Length) throw new BuildFailedException("Output path required");
-            Build(args[i + 1]);
+            Build(args[i + 1], qa: Array.IndexOf(args, "-dravioQa") >= 0);
         }
 
         // GameCI runs this only on manually dispatched main builds.
@@ -64,7 +73,9 @@ namespace Dravio.Editor
                 throw new BuildFailedException("Android trial requires landscape-only autorotation.");
         }
 
-        public static void Build(string path)
+        const string QaEndpointAsset = "Assets/_Project/Resources/QaReportEndpoint.txt";
+
+        public static void Build(string path, bool qa = false)
         {
             if (!Path.IsPathRooted(path) || !path.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
                 throw new BuildFailedException("Absolute APK output path required.");
@@ -90,8 +101,18 @@ namespace Dravio.Editor
             bool p = PlayerSettings.allowedAutorotateToPortrait, pu = PlayerSettings.allowedAutorotateToPortraitUpsideDown;
             bool l = PlayerSettings.allowedAutorotateToLandscapeLeft, r = PlayerSettings.allowedAutorotateToLandscapeRight;
             bool bundle = EditorUserBuildSettings.buildAppBundle;
+            bool endpoint = false;
             try
             {
+                string webhook = qa ? Environment.GetEnvironmentVariable("DRAVIO_QA_WEBHOOK") : null;
+                if (!string.IsNullOrEmpty(webhook))
+                {
+                    if (!webhook.StartsWith("https://", StringComparison.Ordinal))
+                        throw new BuildFailedException("DRAVIO_QA_WEBHOOK must be an https URL.");
+                    File.WriteAllText(QaEndpointAsset, webhook.Trim());
+                    endpoint = true;
+                    AssetDatabase.ImportAsset(QaEndpointAsset);
+                }
                 PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
                 PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
                 PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
@@ -100,7 +121,10 @@ namespace Dravio.Editor
                 EditorUserBuildSettings.buildAppBundle = false;
                 Validate(BuildOptions.None);
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
-                { scenes = scenes, target = BuildTarget.Android, locationPathName = full, options = BuildOptions.None });
+                {
+                    scenes = scenes, target = BuildTarget.Android, locationPathName = full, options = BuildOptions.None,
+                    extraScriptingDefines = qa ? new[] { "DRAVIO_QA" } : null,
+                });
                 if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException("Android trial build failed.");
             }
             finally
@@ -111,6 +135,7 @@ namespace Dravio.Editor
                 PlayerSettings.allowedAutorotateToPortrait = p; PlayerSettings.allowedAutorotateToPortraitUpsideDown = pu;
                 PlayerSettings.allowedAutorotateToLandscapeLeft = l; PlayerSettings.allowedAutorotateToLandscapeRight = r;
                 EditorUserBuildSettings.buildAppBundle = bundle;
+                if (endpoint) AssetDatabase.DeleteAsset(QaEndpointAsset); // Không để webhook lọt vào bản sau hay vào git.
             }
         }
     }
