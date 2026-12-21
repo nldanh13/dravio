@@ -150,7 +150,7 @@ namespace Dravio.App
             b.AppendLine("device: " + SystemInfo.deviceModel + " · " + SystemInfo.operatingSystem);
             b.AppendLine("gpu: " + SystemInfo.graphicsDeviceName + " · " + SystemInfo.graphicsDeviceType);
             b.AppendLine("screen: " + Screen.width + "x" + Screen.height + " @" + Screen.dpi + "dpi");
-            b.AppendLine("fps: " + _fps.ToString("0.0"));
+            b.AppendLine("fps: " + _fps.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
             b.AppendLine("ram_device_mb: " + SystemInfo.systemMemorySize);
             b.AppendLine("ram_allocated_mb: " + Profiler.GetTotalAllocatedMemoryLong() / MB);
             b.AppendLine("ram_reserved_mb: " + Profiler.GetTotalReservedMemoryLong() / MB);

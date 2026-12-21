@@ -3,8 +3,10 @@
 // PostgreSQL server binaries of the same major version as production.
 //
 //   DATABASE_URL=... node dr.mjs status [--max-rpo 60]
-//       Reads pg_stat_archiver on the live cluster. Exit 2 when WAL archiving
-//       is off, failing, or the last archived segment is older than the RPO.
+//       Reads pg_stat_archiver and pg_replication_slots on the live cluster.
+//       Exit 2 when WAL archiving is off, failing, or the last archived
+//       segment is older than the RPO, or when replication slots can pin WAL
+//       without bound (max_slot_wal_keep_size unset, lost or stuck slot).
 //
 //   node dr.mjs drill --base <dir> --wal <dir> [--target <ISO time>] [--max-rto 1800]
 //       Restores a base backup (pg_basebackup -Fp output, or an extracted
@@ -50,6 +52,29 @@ export async function archiverStatus(client, maxRpoSeconds = 60) {
   return { ok: problems.length === 0, problems, archiveMode: settings.mode, archiveTimeout: settings.timeout,
     archived: s.archived_count, failed: s.failed_count, lastArchivedWal: s.last_archived_wal,
     lastArchivedAgeSeconds: s.age === null ? null : Math.round(s.age), maxRpoSeconds };
+}
+
+// Replication slots (read replicas, CDC) make the primary keep every WAL
+// segment until the consumer confirms it. A consumer that stops for hours can
+// fill the disk and take every realm down. max_slot_wal_keep_size caps that:
+// PostgreSQL invalidates the slot (wal_status 'lost') instead of filling the
+// disk. Problems: the cap is unset, a slot is already lost or about to be
+// ('unreserved'), or an inactive slot holds more than warnBytes.
+export async function slotStatus(client, warnBytes = 2 * 1024 ** 3) {
+  const cap = (await client.query(`SELECT setting::bigint AS mb FROM pg_settings WHERE name='max_slot_wal_keep_size'`)).rows[0];
+  const slots = (await client.query(`SELECT slot_name AS name, slot_type AS type, active, wal_status AS status,
+    pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)::float8 AS retained FROM pg_replication_slots ORDER BY slot_name`)).rows;
+  const problems = [];
+  const capMb = cap ? Number(cap.mb) : -1;
+  if (!(capMb > 0)) problems.push('SLOT_WAL_UNBOUNDED');
+  for (const s of slots) {
+    if (s.status === 'lost') problems.push('SLOT_LOST:' + s.name);
+    else if (s.status === 'unreserved') problems.push('SLOT_UNRESERVED:' + s.name);
+    else if (!s.active && s.retained > warnBytes) problems.push('SLOT_INACTIVE_RETAINING:' + s.name);
+  }
+  return { ok: problems.length === 0, problems, maxSlotWalKeepMb: capMb > 0 ? capMb : null,
+    slots: slots.map(s => ({ name: s.name, type: s.type, active: s.active, walStatus: s.status,
+      retainedMb: s.retained === null ? null : Math.round(s.retained / 1024 ** 2) })) };
 }
 
 function run(program, params, options = {}) {
@@ -126,8 +151,10 @@ async function main() {
     await client.connect();
     try {
       const status = await archiverStatus(client, Number(o['max-rpo'] ?? 60));
-      console.log(JSON.stringify(status, null, 2));
-      if (!status.ok) process.exitCode = 2;
+      const slots = await slotStatus(client);
+      console.log(JSON.stringify({ ...status, ok: status.ok && slots.ok,
+        problems: [...status.problems, ...slots.problems], replicationSlots: slots }, null, 2));
+      if (!status.ok || !slots.ok) process.exitCode = 2;
     } finally { await client.end(); }
   } else if (command === 'drill') {
     const o = args(rest);

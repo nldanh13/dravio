@@ -28,6 +28,10 @@ jobs:
           node Client/tools/generate-p1-action-routes.mjs
           node Client/tools/check-building-catalog.mjs
           node --test Client/tools/tests/p1-data-projections.test.mjs
+      - name: Chuyển đổi chuỗi, số, ngày giờ không phụ thuộc văn hóa máy (InvariantCulture)
+        run: |
+          node --test Client/tools/tests/culture.test.mjs
+          node Client/tools/check-culture.mjs
       - name: Quyền Android trong manifest nguồn (APK được kiểm ở android-trial)
         run: |
           node --test Client/tools/tests/android-permissions.test.mjs
