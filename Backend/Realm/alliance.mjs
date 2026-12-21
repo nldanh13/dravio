@@ -1,6 +1,7 @@
 // Invitation-only realms. Membership and raid results are separate from island
 // inventory. No fees, player-to-player transfers or P1 rewards are issued here.
 import { randomUUID } from 'node:crypto';
+import { initializeContest, contribute, contestView, pruneContest } from './contest.mjs';
 
 const presets = new Set(['Xin chào!', 'Cùng tập kết nhé!', 'Tôi sẵn sàng!', 'Cảm ơn!']);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -60,9 +61,10 @@ async function transaction(pool, fn) {
   } finally { db.release(); }
 }
 
-async function initialize(pool) {
+async function initialize(pool, contest) {
   await transaction(pool, async db => {
     await db.query('SELECT pg_advisory_xact_lock(93421, 2)');
+    if (contest) await initializeContest(db);
     await db.query(`
       CREATE TABLE IF NOT EXISTS dravio_guilds (
         realm_id text NOT NULL REFERENCES dravio_realms,
@@ -113,9 +115,10 @@ async function ensureOwner(db, realmId, fence) {
 
 // These are closed test realms, without a production archive. A bounded
 // batch in the background prevents a long outage from blocking fresh sends.
-async function prune(pool, realmId, fence) {
+async function prune(pool, realmId, fence, contest) {
   await transaction(pool, async db => {
     await ensureOwner(db, realmId, fence);
+    if (contest) await pruneContest(db, realmId);
     await db.query(`DELETE FROM dravio_messages WHERE ctid IN (
       SELECT ctid FROM dravio_messages WHERE realm_id=$1 AND sent_at<now()-interval '30 days'
       ORDER BY sent_at LIMIT 1000 FOR UPDATE SKIP LOCKED)`, [realmId]);
@@ -227,17 +230,17 @@ async function raid(db, realm, actor, gid, cmd, power) {
     VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING`, [realm, rid, actor, power]);
 }
 
-export async function createAllianceService({ pool, redis, realmId, notify, profile, fence }) {
+export async function createAllianceService({ pool, redis, realmId, notify, profile, fence, contest = process.env.DRAVIO_REALM_CONTEST === '1' }) {
   const freeChat = process.env.DRAVIO_REALM_CHAT === 'private';
   const topic = 'dravio:guild:changed:' + realmId;
-  await initialize(pool);
-  await prune(pool, realmId, fence);
+  await initialize(pool, contest);
+  await prune(pool, realmId, fence, contest);
   const sub = redis.duplicate();
   sub.on('error', () => {}); // Short interruptions are recovered on the next snapshot.
   await sub.connect();
   try { await sub.subscribe(topic, () => notify()); }
   catch (e) { sub.destroy(); throw e; }
-  const cleanup = setInterval(() => prune(pool, realmId, fence).catch(() => {
+  const cleanup = setInterval(() => prune(pool, realmId, fence, contest).catch(() => {
     process.stderr.write('Realm alliance retention pass deferred.\n');
   }), 60000);
   cleanup.unref();
@@ -248,7 +251,7 @@ export async function createAllianceService({ pool, redis, realmId, notify, prof
       return { guildId: '', guildName: '', guilds: [], members: [], chat: [], rally: null, freeChat: false };
     const result = await pool.query(view, [realmId, id, freeChat, fence]);
     if (!result.rowCount) deny('Phiên máy chủ đã hết hạn.');
-    return { ...result.rows[0], freeChat };
+    return { ...result.rows[0], freeChat, contest: contest ? await contestView(pool, realmId, id, fence) : null };
   }
 
   async function action(id, command) {
@@ -281,6 +284,8 @@ export async function createAllianceService({ pool, redis, realmId, notify, prof
           (SELECT 1 FROM dravio_members WHERE realm_id=$1 AND guild_id=$2)`, [realmId, gid]);
       } else if (op === 'chat') {
         await sendMessage(db, realmId, id, gid, name, cleanText(command.text, { freeChat }));
+      } else if (op === 'beacon' && contest) {
+        await contribute(db, realmId, id, gid, command.id, p.power);
       } else if (op === 'rally' || op === 'support' || op === 'resolve') {
         await raid(db, realmId, id, gid, command, p.power);
       } else deny('Thao tác không hợp lệ.');

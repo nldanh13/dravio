@@ -1,0 +1,5 @@
+{
+    "name": "Dravio.DragonAddressables.Editor",
+    "references": ["Dravio.UI", "Dravio.Core", "Dravio.DragonAddressables", "Unity.Addressables.Editor", "Unity.Addressables"],
+    "includePlatforms": ["Editor"]
+}

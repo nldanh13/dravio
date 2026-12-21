@@ -26,6 +26,13 @@ namespace Dravio.UI.Navigation
             public long endsAt;
             public bool joined, finished;
         }
+        [Serializable] sealed class Contest
+        {
+            public string id, winner;
+            public long endsAt;
+            public bool joined;
+            public Guild[] scores;
+        }
         [Serializable] sealed class Duel
         {
             public string id, enemy;
@@ -58,6 +65,7 @@ namespace Dravio.UI.Navigation
             public Player[] members;
             public Message[] chat;
             public Rally rally;
+            public Contest contest;
             public Duel duel;
             public Actor[] actors;
             public Site[] sites;
@@ -89,6 +97,7 @@ namespace Dravio.UI.Navigation
                     break;
                 case Page.Rally:
                     visible.rally = _frame.rally;
+                    visible.contest = _frame.contest;
                     break;
             }
             return JsonUtility.ToJson(visible) + _confirmLeave + "/" + _x + "/" + _y;
@@ -120,6 +129,8 @@ namespace Dravio.UI.Navigation
             next.actors ??= Array.Empty<Actor>();
             next.sites ??= Array.Empty<Site>();
             if (next.watch != null) { _x = next.watch.x; _y = next.watch.y; }
+            if (string.IsNullOrEmpty(next.contest?.id)) next.contest = null;
+            else next.contest.scores ??= Array.Empty<Guild>();
             if (string.IsNullOrEmpty(next.rally?.id)) next.rally = null;
             if (string.IsNullOrEmpty(next.duel?.id)) next.duel = null;
             if (_pending != null && next.ack == _pending.op)

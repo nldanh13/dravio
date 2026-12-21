@@ -158,10 +158,29 @@ namespace Dravio.UI.Navigation
         static string Stamp(long unix) => unix < 0 || unix > 253402300799L ? "" :
             DateTimeOffset.FromUnixTimeSeconds(unix).LocalDateTime.ToString("HH:mm");
 
+        void BeaconView()
+        {
+            var contest = _frame.contest;
+            if (contest == null) return;
+            var card = Card(_list);
+            Line(card, T("Hải đăng Mầm Xanh · Tranh điểm thử nghiệm", "Sprout Beacon · Test contest"), true);
+            Line(card, T("Mỗi vòng 5 phút, đăng ký một đội từ hồ sơ máy chủ. Liên minh nhiều đội nhất thắng; không điều rồng thật, không có thưởng.",
+                "Five-minute rounds, one server-snapshot team per account. Most teams wins; no real deployment or rewards."));
+            Line(card, T("Kết thúc lúc ", "Ends at ") + Stamp(contest.endsAt));
+            if (!string.IsNullOrEmpty(contest.winner))
+                Line(card, T("Vòng trước: ", "Previous round: ") + contest.winner, true);
+            foreach (var score in contest.scores)
+                Line(card, score.name + "   •   " + score.count + T(" đội", " teams"), score.id == _frame.guildId);
+            if (contest.joined) Line(card, T("Đã gửi đội trong vòng này.", "Team submitted this round."), true);
+            else Button(card, T("Đăng ký đội giữ điểm", "Register a team"), "beacon", () => Send("beacon", contest.id))
+                .SetEnabled(contest.endsAt > Now, T("Chờ đồng bộ vòng mới", "Waiting for the next round"));
+        }
+
         void RallyView()
         {
             _clock = null;
             if (NeedsGuild()) return;
+            BeaconView();
             Line(_list, _frame.guildName + T("   •   Công phá pháo đài", "   •   Fortress assault"), true);
             Line(_list, T("Tập kết trong 60 giây. Cần ít nhất hai đội với tổng lực chiến từ 450. Không mất tài nguyên, không có thưởng.",
                           "Rally for 60 seconds. Bring at least two teams with 450 combined power. No cost or rewards."));

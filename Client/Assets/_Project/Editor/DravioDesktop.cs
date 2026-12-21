@@ -23,6 +23,8 @@ namespace Dravio.Editor
         static string Enabled => Path.Combine(Library, "DravioRealtime", "enabled");
 
         const string Flights = "DRAVIO_EXPEDITIONS";
+        const string Survival = "DRAVIO_SURVIVAL", Greybox = "DRAVIO_GREYBOX";
+        const string GreyboxMenu = "Dravio/Đồ họa/Dùng hình khối thử nghiệm";
         const string ExpeditionMenu = "Dravio/Quần đảo/Cho phép hành quân trên đảo cá nhân";
 
         // Session-scoped development switch. Never change a release profile,
@@ -67,8 +69,30 @@ namespace Dravio.Editor
             Debug.Log("[Dravio] Đã tắt phòng Colyseus cục bộ. Hồ sơ đảo được giữ nguyên.");
         }
 
+        [MenuItem(GreyboxMenu)]
+        static void ToggleGreybox()
+        {
+            bool enable = Environment.GetEnvironmentVariable(Greybox) != "1";
+            Environment.SetEnvironmentVariable(Greybox, enable ? "1" : null);
+            Menu.SetChecked(GreyboxMenu, enable);
+        }
+
+        [MenuItem(GreyboxMenu, true)]
+        static bool CanToggleGreybox()
+        {
+            Menu.SetChecked(GreyboxMenu, Environment.GetEnvironmentVariable(Greybox) == "1");
+            return !EditorApplication.isPlayingOrWillChangePlaymode;
+        }
+
         [MenuItem("Dravio/Chơi Dravio", false, 1)]
-        public static void Play()
+        public static void Play() => StartIsland(false);
+
+        // One Boot scene and the same save. The server owns the feature
+        // switch. Editor flags are restored even after a failed publish.
+        [MenuItem("Dravio/Chơi Đảo sinh tồn", false, 2)]
+        static void PlaySurvival() => StartIsland(true);
+
+        static void StartIsland(bool survival)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || SessionState.GetBool(Session, false)) return;
             string boot = BootSceneSetup.EnsureBootScene();
@@ -77,7 +101,14 @@ namespace Dravio.Editor
             SessionState.SetString(Session + ".scene", previous == null ? "" : AssetDatabase.GetAssetPath(previous));
             SessionState.SetString(Session + ".mode", Environment.GetEnvironmentVariable(Mode) ?? "");
             SessionState.SetString(Session + ".path", Environment.GetEnvironmentVariable(Connection) ?? "");
+            SessionState.SetString(Session + ".survival", Environment.GetEnvironmentVariable(Survival) ?? "");
+            SessionState.SetString(Session + ".flights", Environment.GetEnvironmentVariable(Flights) ?? "");
             SessionState.SetBool(Session, true);
+            if (survival && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DRAVIO_REALTIME_URL")))
+            {
+                Environment.SetEnvironmentVariable(Survival, "1");
+                Environment.SetEnvironmentVariable(Flights, "1");
+            }
             EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(boot);
             Environment.SetEnvironmentVariable(Mode, null);
             Environment.SetEnvironmentVariable(Connection, null);
@@ -119,8 +150,11 @@ namespace Dravio.Editor
             EditorSceneManager.playModeStartScene = path.Length == 0 ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(path);
             Environment.SetEnvironmentVariable(Mode, SessionState.GetString(Session + ".mode", ""));
             Environment.SetEnvironmentVariable(Connection, SessionState.GetString(Session + ".path", ""));
+            Environment.SetEnvironmentVariable(Survival, SessionState.GetString(Session + ".survival", ""));
+            Environment.SetEnvironmentVariable(Flights, SessionState.GetString(Session + ".flights", ""));
             SessionState.EraseBool(Session);
-            foreach (string suffix in new[] { ".mode", ".path", ".scene" }) SessionState.EraseString(Session + suffix);
+            foreach (string suffix in new[] { ".mode", ".path", ".scene", ".survival", ".flights" })
+                SessionState.EraseString(Session + suffix);
         }
 
         [MenuItem("Dravio/Build/Windows x64")]

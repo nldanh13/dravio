@@ -71,3 +71,9 @@ Cấu hình mặc định dùng một tiến trình cho vương quốc `home`, 3
 
 
 WebSocket xã hội sử dụng `DRAVIO_REALM_SOCIAL_URL` cùng mã tài khoản của `DRAVIO_REALTIME_TOKEN`. Chỉ cấp mã cho người được mời. Mặc định liên minh dùng tin nhắn có sẵn, tối đa 3 lần trong 10 giây. Chỉ đặt `DRAVIO_REALM_CHAT=private` trên máy chủ cho nhóm kín đã thống nhất cách quản lý chat. Chế độ này cho phép văn bản tối đa 200 ký tự với bộ lọc cơ bản. Chưa có hệ thống báo cáo, chặn người dùng và kiểm duyệt dành cho dịch vụ công cộng. Lịch sử chat hiển thị tối đa 30 tin từ thời điểm gia nhập. Máy chủ dọn tin cũ và kết quả tập kết đã chốt sau 30 ngày theo lô.
+
+## Bật tranh điểm Hải đăng Mầm Xanh (tùy chọn)
+
+Chỉ dùng trong vương quốc kín. Mặc định tắt. Trước khi chạy `node local.mjs host` (hoặc `node host.mjs`), đặt `$env:DRAVIO_REALM_CONTEST = '1'` trong PowerShell. Dùng cùng thiết lập cho máy chủ dự phòng; khởi động lại máy chủ để áp dụng. Tắt bằng `Remove-Item Env:DRAVIO_REALM_CONTEST` rồi khởi động lại.
+
+Người chơi có HQ5, đã gia nhập liên minh và có đội sẵn sàng mở **Vương quốc → Tập kết → Hải đăng Mầm Xanh**. Một vòng kéo dài 5 phút theo giờ DB, mỗi tài khoản đăng ký tối đa một lần bằng đội đã được máy chủ ghi nhận. Điểm là số đội, không phải lực chiến do client gửi. Liên minh có nhiều đội nhất thắng vòng; đồng điểm cao nhất là hòa. Bảng hiện tại (tối đa 50 nhóm) và kết quả vòng liền trước được lưu trong PostgreSQL; các lượt cũ được dọn theo lô. Không thực sự điều quân hoặc chiếm đảo, không cấp thưởng, không làm giảm tài nguyên. Đây là cơ chế thử nghiệm tách khỏi P1, không mở gate production.

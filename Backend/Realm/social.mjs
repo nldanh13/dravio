@@ -7,7 +7,7 @@ import { inArea, nearby, bucket } from './area.mjs';
 
 const seconds = () => Math.floor(Date.now() / 1000);
 const duels = new Set(['challenge','accept','decline']);
-const guild = new Set(['create','join','leave','chat','rally','support','resolve']);
+const guild = new Set(['create','join','leave','chat','rally','support','resolve','beacon']);
 const invalid = 'Không thể đồng bộ. Vui lòng thử lại.';
 
 export async function startSocial({pool, redis, realmId, authenticate, meter, fence}) {

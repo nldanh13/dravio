@@ -28,6 +28,7 @@ namespace Dravio.UI.Theme
 
         static readonly Dictionary<string, Sprite> Sprites = new Dictionary<string, Sprite>();
         static readonly Dictionary<string, SkinModel> Models = new Dictionary<string, SkinModel>();
+        static System.Func<string, SkinApproval, SkinModel> _modelProvider;
         static readonly Dictionary<string, Color> Colors = new Dictionary<string, Color>();
         static readonly Dictionary<string, Font> Fonts = new Dictionary<string, Font>();
 
@@ -65,7 +66,7 @@ namespace Dravio.UI.Theme
             Load("dravio_v2", save: false);
             var missing = new List<string>();
             foreach (var slot in Manifest.Approvals.Keys)
-                if (Sprite(slot) == null) missing.Add(slot);
+                if (SkinCatalog.Get(slot)?.Kind != SlotKind.Model && Sprite(slot) == null) missing.Add(slot);
             int count = Manifest.Approvals.Count;
             if (Id != "dravio_v2" || count == 0 || missing.Count > 0 || Manifest.Errors.Count > 0)
             {
@@ -76,14 +77,14 @@ namespace Dravio.UI.Theme
             }
             PlayerPrefs.SetString(PrefKey, Id);
             PlayerPrefs.Save();
-            Debug.Log("[Dravio Skin] dravio_v2: " + count + " sprites. Press Play to preview.");
+            Debug.Log("[Dravio Skin] dravio_v2: " + count + " approvals. Press Play to preview.");
         }
 #endif
 
         public static void Load(string id, bool save = true)
         {
             Sprites.Clear();
-            Models.Clear();
+            ClearModels();
             Colors.Clear();
             Fonts.Clear();
             Rejected.Clear();
@@ -130,29 +131,56 @@ namespace Dravio.UI.Theme
             return sp;
         }
 
-        /// <summary>
-        /// Model 3D đã duyệt của slot (<c>model.*</c>, tệp <c>&lt;slot&gt;.fbx</c> trong thư mục skin), hoặc null (dùng mô hình
-        /// dựng bằng code). Đếm tam giác LOD0 lúc nạp; chưa duyệt, đổi sau duyệt hoặc vượt ngân sách thì bỏ và log số đếm được.
-        /// </summary>
+        /// <summary>Nguồn tùy chọn cho model đã duyệt ngoài Resources. Trả nguồn cũ để khôi phục khi kết thúc thử nghiệm.</summary>
+        public static System.Func<string, SkinApproval, SkinModel> SetModelProvider(System.Func<string, SkinApproval, SkinModel> provider)
+        {
+            var previous = _modelProvider;
+            ClearModels();
+            _modelProvider = provider;
+            return previous;
+        }
+
+        static void ClearModels()
+        {
+            foreach (var model in Models.Values) model?.Release();
+            Models.Clear();
+        }
+
+        /// <summary>FBX cục bộ được ưu tiên. Lỗi tải, sai slot hoặc sai ngân sách đều quay về mô hình dựng bằng code.</summary>
         public static SkinModel Model(string slot)
         {
-            if (IsPlaceholder || slot == null) return null;
+            if (IsPlaceholder || slot == null || SkinCatalog.Get(slot)?.Kind != SlotKind.Model) return null;
             if (Models.TryGetValue(slot, out var cached)) return cached;
             SkinModel m = null;
-            var prefab = Resources.Load<GameObject>("Skins/" + Id + "/" + slot);
+            string path = "Skins/" + Id + "/" + slot;
+            var prefab = Resources.Load<GameObject>(path);
             if (prefab != null)
+                m = new SkinModel { Slot = slot, Prefab = prefab, Clips = Resources.LoadAll<AnimationClip>(path) };
+            else if (_modelProvider != null && Manifest.Approvals.TryGetValue(slot, out var approval))
             {
-                int tris = SkinModel.CountTris(prefab);
-                string why = Manifest.ReviewModel(slot, tris);
+                try { m = _modelProvider(Id, approval); }
+                catch (System.Exception e) { RejectModel(slot, e.Message); }
+            }
+            if (m != null)
+            {
+                m.Retain();
+                m.Tris = m.Prefab != null ? SkinModel.CountTris(m.Prefab) : 0;
+                string why = m.Slot == slot ? Manifest.ReviewModel(slot, m.Tris) : "wrong_slot";
                 if (why != null)
                 {
-                    Rejected.Add(slot + ": " + why + " (" + tris + " tam giác)");
-                    Debug.LogWarning("[Skin " + Id + "] Bỏ model " + slot + " (" + why + ", đếm được " + tris + " tam giác LOD0), dùng mô hình dựng bằng code.");
+                    RejectModel(slot, why + " (" + m.Tris + " tam giác LOD0)");
+                    m.Release();
+                    m = null;
                 }
-                else m = new SkinModel { Slot = slot, Prefab = prefab, Tris = tris, Clips = Resources.LoadAll<AnimationClip>("Skins/" + Id + "/" + slot) };
             }
             Models[slot] = m;
             return m;
+        }
+
+        static void RejectModel(string slot, string reason)
+        {
+            Rejected.Add(slot + ": " + reason);
+            Debug.LogWarning("[Skin " + Id + "] Bỏ model " + slot + " (" + reason + "), dùng mô hình dựng bằng code.");
         }
 
         /// <summary>Font của skin (<c>font.*</c>, tệp trong Resources/Fonts), hoặc null (dùng font tạm).</summary>
@@ -210,6 +238,18 @@ namespace Dravio.UI.Theme
         public int Tris;
         public AnimationClip[] Clips;
 
+        // Cache và mỗi ModelView giữ một tham chiếu. Đổi skin khi view cũ còn sống không được nhả bundle sớm.
+        public System.Action OnRelease;
+        int _users;
+        internal void Retain() => _users++;
+        internal void Release()
+        {
+            if (_users == 0 || --_users != 0) return;
+            var release = OnRelease;
+            OnRelease = null;
+            release?.Invoke();
+        }
+
         /// <summary>Clip có tên kết thúc bằng <paramref name="suffix"/> (<c>QWL@idle</c>, <c>idle</c>…), hoặc null.</summary>
         public AnimationClip Clip(string suffix)
         {
@@ -221,12 +261,27 @@ namespace Dravio.UI.Theme
         }
 
         /// <summary>Tam giác của LOD0 (cả mesh thường và skinned); không cần bật Read/Write khi nhập.</summary>
-        public static int CountTris(GameObject root)
+        public static int CountTris(GameObject root) => CountTris(LevelZero(root));
+
+        // Đếm cả phần không thuộc nhóm LOD, kể cả khi FBX có nhiều nhóm rời.
+        internal static HashSet<Renderer> LevelZero(GameObject root)
         {
-            var renderers = new List<Renderer>();
-            var lod = root.GetComponentInChildren<LODGroup>();
-            if (lod != null && lod.lodCount > 0) renderers.AddRange(lod.GetLODs()[0].renderers);
-            else renderers.AddRange(root.GetComponentsInChildren<Renderer>(true));
+            var renderers = new HashSet<Renderer>(root.GetComponentsInChildren<Renderer>(true));
+            var first = new HashSet<Renderer>();
+            foreach (var group in root.GetComponentsInChildren<LODGroup>(true))
+            {
+                if (!group.enabled || group.lodCount == 0) continue;
+                var levels = group.GetLODs();
+                first.UnionWith(levels[0].renderers);
+                foreach (var level in levels) renderers.ExceptWith(level.renderers);
+            }
+            renderers.UnionWith(first);
+            renderers.Remove(null);
+            return renderers;
+        }
+
+        internal static int CountTris(IEnumerable<Renderer> renderers)
+        {
             long n = 0;
             foreach (var r in renderers)
             {

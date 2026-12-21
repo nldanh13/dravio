@@ -14,6 +14,7 @@ import {createHash} from 'node:crypto';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const skinsDir = join(here, '..', 'Assets', '_Project', 'Resources', 'Skins');
+const externalDir = join(skinsDir, '..', '..', 'AddressableModels');
 const fontsDir = join(skinsDir, '..', 'Fonts');
 const catalog = JSON.parse(readFileSync(join(here, 'skin-slots.json'), 'utf8'));
 const slots = new Map(catalog.slots.map(s => [s.id, s]));
@@ -94,6 +95,12 @@ function parseManifest(file, id) {
 
 if (!existsSync(skinsDir)) { console.log('Không có thư mục skin.'); process.exit(0); }
 const dirs = readdirSync(skinsDir).filter(d => statSync(join(skinsDir, d)).isDirectory()).sort();
+if (existsSync(externalDir))
+  for (const d of readdirSync(externalDir)) {
+    if (d.endsWith('.meta')) continue;
+    if (!dirs.includes(d) || !statSync(join(externalDir, d)).isDirectory())
+      errors.push(`AddressableModels/${d}: cần thư mục theo mã skin có sẵn`);
+  }
 const indexFile = join(skinsDir, 'index.txt');
 if (existsSync(indexFile))
   for (const id of readFileSync(indexFile, 'utf8').split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#')))
@@ -124,11 +131,16 @@ for (const id of dirs) {
     }
   }
   const fbxs = readdirSync(dir).filter(f => f.toLowerCase().endsWith('.fbx'));
-  for (const f of fbxs) {
+  const external = join(externalDir, id);
+  const packs = existsSync(external) && statSync(external).isDirectory()
+    ? readdirSync(external).filter(f => f.toLowerCase().endsWith('.fbx')) : [];
+  for (const f of [...fbxs, ...packs]) {
     models++;
     const slot = f.slice(0, -4), def = slotDef(slot);
     if (!def || def.kind !== 'Model') { errors.push(`${id}/${f}: tên không phải mã slot model`); continue; }
-    const sha = createHash('sha256').update(readFileSync(join(dir, f))).digest('hex');
+    if (packs.includes(f) && !slot.startsWith('model.dragon.')) { errors.push(`${id}/${f}: gói Addressables chỉ nhận model rồng`); continue; }
+    if (packs.includes(f) && fbxs.includes(f)) { errors.push(`${id}/${f}: trùng giữa Resources và AddressableModels`); continue; }
+    const sha = createHash('sha256').update(readFileSync(join(packs.includes(f) ? external : dir, f))).digest('hex');
     const a = m.approvals.get(slot);
     const hint = `approve ${slot} = sha256:${sha} tris:<số tam giác game log ra> by:${reviewer} on:${new Date().toISOString().slice(0, 10)}`;
     if (!a) { errors.push(`${id}/${f}: chưa được duyệt`); if (reviewer) suggestions.push(hint); }
@@ -136,7 +148,7 @@ for (const id of dirs) {
   }
   for (const slot of m.approvals.keys()) {
     const file = slot + (slotDef(slot).kind === 'Model' ? '.fbx' : '.png');
-    if (![...pngs, ...fbxs].includes(file)) errors.push(`${id}/skin.txt: duyệt ${slot} nhưng không có ${file}`);
+    if (![...pngs, ...fbxs, ...packs].includes(file)) errors.push(`${id}/skin.txt: duyệt ${slot} nhưng không có ${file}`);
   }
 }
 

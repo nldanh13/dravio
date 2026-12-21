@@ -9,6 +9,15 @@ namespace Dravio.Domain.Presenters
     /// <summary>Dựng view-model HUD đảo, việc cần làm và sổ tài nguyên theo H03 §1, §3, §4.</summary>
     public static class IslandPresenter
     {
+        /// <summary>Read-only pose selection for campaign dragons. A countdown alone never releases a task.</summary>
+        public static DragonIdleStyle CampaignPose(DragonState dragon, P1Rules rules)
+        {
+            if (dragon == null || dragon.Evolving || dragon.Task != null || dragon.Health < rules.HealthLowBelow ||
+                dragon.Energy < rules.EnergyStopBelow || dragon.Satiety <= rules.HungerStarvingMax)
+                return DragonIdleStyle.Rest;
+            return dragon.Satiety < rules.HungerNormalMin ? DragonIdleStyle.Hungry : DragonIdleStyle.Playful;
+        }
+
         public static IslandHudVM Hud(IslandState s, long now, Lang lang, P1Rules rules)
         {
             var a = s.Account;

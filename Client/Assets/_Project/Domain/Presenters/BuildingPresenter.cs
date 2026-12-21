@@ -120,6 +120,7 @@ namespace Dravio.Domain.Presenters
             var next = NextLevel(b, cat);
             if (next == null) return Loc.Get("ui.reason.max_level", lang);
             if (s.BuildJobOn(b.Id) != null) return Loc.Get("ui.reason.upgrading", lang);
+            if (b.TypeId == BuildingCatalog.Hq && s.Core.TendEndsAt != 0) return Loc.Get("error.BUSY", lang);
             if (HqLevel(s) < next.MinHq) return Loc.Format("ui.reason.hq", lang, ("n", next.MinHq.ToString()));
             if (FreeBuilders(s) < 1) return Loc.Get("error.NO_BUILDER", lang);
             foreach (var (res, amount) in next.CostEachStep)

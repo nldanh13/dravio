@@ -20,7 +20,7 @@ namespace Dravio.UI.Screens
     {
         Text _player, _save, _previous, _away, _wins, _roster, _dragon, _vitals;
         UiButton _sync, _resume, _previousDragon, _nextDragon, _pve, _codex;
-        UiButton _chart;
+        UiButton _chart, _core;
         Text _chartUnlock;
         ProgressBar _progress, _health;
         RectTransform _jobs, _selected, _storage;
@@ -74,6 +74,14 @@ namespace Dravio.UI.Screens
             Line(island, "storage", Tokens.TypeCaption, Tokens.TextSecondary).text =
                 Loc.Get(Ctx.CampaignRealtime && RealmPanel.Available ? "ui.campaign.realm" :
                     Ctx.CampaignRealtime ? "ui.campaign.realtime" : "ui.campaign.local");
+            _core = Button(island, "island_core", "", () =>
+            {
+                if (Ctx.GameState != null || !Ctx.State.Core.Enabled) return;
+                // Keep the second slot free for viewing a defence.
+                var root = Ctx.Root;
+                root.CloseAllScreens();
+                root.Open("island_core");
+            });
             _chart = Button(island, "world_map", Loc.Get("ui.world.title"), () =>
             {
                 if (!WorldMapPresenter.Available(Ctx.State)) return;
@@ -214,6 +222,16 @@ namespace Dravio.UI.Screens
             if (!isActiveAndEnabled) return;
             var s = Ctx.State;
             var a = s.Account;
+            bool core = Ctx.Campaign && Ctx.GameState == null && a.TutorialDone && s.Core.Enabled;
+            _core.gameObject.SetActive(core);
+            if (core)
+            {
+                var phase = s.Core.Phase(s, Ctx.Now);
+                long remaining = IslandCorePresenter.Remaining(s.Core, phase, Ctx.Now);
+                _core.SetLabel(IslandCorePresenter.Title(Loc.Current) + " · " +
+                    IslandCorePresenter.PhaseText(phase, Loc.Current) +
+                    (remaining > 0 ? "  " + Fmt.Countdown(remaining, Loc.Current) : ""));
+            }
             bool chart = WorldMapPresenter.Available(s);
             _chart.gameObject.SetActive(chart);
             _chartUnlock.gameObject.SetActive(s.World.Enabled && !chart);

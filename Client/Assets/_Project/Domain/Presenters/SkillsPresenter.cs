@@ -55,7 +55,7 @@ namespace Dravio.Domain.Presenters
             var task = d.Task;
             if (task == null || task.EndAt > 0 && task.EndAt <= now) return false;
             return learning || task.Kind == "battle" || task.Kind == "battle_reserved" ||
-                task.Kind == "expedition" || task.Kind == "away_mission";
+                DragonPresenter.Reserved(d) || task.Kind == "away_mission";
         }
 
         static string Block(IslandState s, DragonState d, long now, bool learning = false)

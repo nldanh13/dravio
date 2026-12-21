@@ -10,7 +10,7 @@ using Dravio.Domain.Presenters;
 namespace Dravio.Domain.State
 {
     /// <summary>
-    /// Single-player save format. State v2 appends history to v1. Optional v3 appends expeditions. Receipts remain v1.
+    /// State v2 appends history to v1, v3 appends expeditions, v4 appends the island core. Receipts remain v1.
     /// Changing the field order needs a new version and a reader for existing islands.
     /// No type names, CLR metadata, event handlers or pending UI operations are stored.
     /// The checksum detects file damage. It is not an authentication credential.
@@ -18,7 +18,8 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte WorldVersion = 3, StateVersion = 2, Original = 1, State = 1, Receipt = 2, Projection = 4;
+        const byte CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1;
+        const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
         static readonly Encoding Utf8 = new UTF8Encoding(false, true);
@@ -55,9 +56,12 @@ namespace Dravio.Domain.State
             using var buffer = new MemoryStream();
             using var writer = new BinaryWriter(buffer, Utf8, true);
             writer.Write(Magic);
-            byte version = item is IslandState island && (island.World.HasData || view && island.World.Enabled)
-                ? WorldVersion :
-                kind == State ? StateVersion : Original;
+            byte version = kind == State ? StateVersion : Original;
+            if (item is IslandState island)
+            {
+                if (island.Core.HasData || view && island.Core.Enabled) version = CoreVersion;
+                else if (island.World.HasData || view && island.World.Enabled) version = WorldVersion;
+            }
             writer.Write(version);
             writer.Write((byte)(view ? kind | Projection : kind));
             fields(new IslandSnapshotCodec(null, writer, view, version), item);
@@ -79,7 +83,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || (kind == State && (version == StateVersion || version == WorldVersion)));
+            Check(version == Original || kind == State && version >= StateVersion && version <= CoreVersion);
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -296,7 +300,49 @@ namespace Dravio.Domain.State
                 Check(!p.HistoryOmitted);
                 History(p.History);
             }
-            if (_version == WorldVersion) World(s, includeHistory && !p.HistoryOmitted);
+            if (_version >= WorldVersion) World(s, includeHistory && !p.HistoryOmitted);
+            if (_version >= CoreVersion) Core(s, includeHistory && !p.HistoryOmitted);
+        }
+
+        void Core(IslandState s, bool includeHistory)
+        {
+            var c = s.Core;
+            if (_view) c.Enabled = Flag(c.Enabled);
+            Field(ref c.Tended); Field(ref c.Defended); Field(ref c.Sheltered); Field(ref c.Missed);
+            Field(ref c.TendEndsAt); Field(ref c.StormAt); Field(ref c.EndsAt); Field(ref c.NextAt);
+            Field(ref c.TenderId); Field(ref c.StageId); Field(ref c.StormLive);
+            Field(ref c.LastId); Field(ref c.LastAt); Field(ref c.LastResult);
+            if (includeHistory)
+            {
+                Optional(ref c.LastBattle, b => BoundedBattle(b,
+                    (Reading ? _in.BaseStream : _out.BaseStream).Position));
+                Check((c.LastBattle == null) == (c.LastId == null));
+                if (c.LastBattle != null)
+                    Check(PveCatalog.P1.Get(c.LastBattle.StageId) != null &&
+                        (c.LastResult != "won" || c.LastBattle.Win) && (c.LastResult != "lost" || !c.LastBattle.Win));
+            }
+            Check(c.Defended >= 0 && c.Sheltered >= 0 && c.Missed >= 0 &&
+                (long)c.Defended + c.Sheltered + c.Missed <= c.Tended);
+            Check(c.LastId == null ? c.LastAt == 0 && c.Defended == 0 :
+                Guid.TryParseExact(c.LastId, "N", out _) && c.LastAt > 0);
+            Check(c.LastResult == null || c.LastResult == "missed" && c.Missed > 0 ||
+                c.LastResult == "sheltered" && c.Sheltered > 0 || c.LastResult == "won" && c.Defended > 0 ||
+                c.LastResult == "lost" && c.LastId != null);
+            Check(c.TendEndsAt >= 0 && c.NextAt >= 0 && c.StormAt >= 0 && c.EndsAt >= 0);
+            if (c.StormAt == 0)
+                Check(c.StageId == null && !c.StormLive && c.TendEndsAt == 0 && c.EndsAt == 0);
+            else
+                Check(c.NextAt == 0 && PveCatalog.P1.Get(c.StageId) != null &&
+                    c.EndsAt - c.StormAt == IslandCoreState.StormSeconds &&
+                    (c.TendEndsAt > 0 ? !c.StormLive && c.StormAt - c.TendEndsAt == IslandCoreState.WarningSeconds
+                        : c.Tended > 0));
+            if (c.TenderId != null)
+            {
+                var task = s.Dragon(c.TenderId)?.Task;
+                Check(c.TendEndsAt > 0 && task?.Kind == "core" && task.EndAt == c.TendEndsAt &&
+                    s.Building(task.BuildingId)?.TypeId == BuildingCatalog.Hq);
+            }
+            Check(!s.Dragons.Exists(d => d.Task?.Kind == "core" && d.Id != c.TenderId));
         }
 
         void World(IslandState s, bool includeHistory)
@@ -627,14 +673,17 @@ namespace Dravio.Domain.State
             Field(ref e.Crit); Field(ref e.Counter); Field(ref e.Heal); Field(ref e.Defeat); Field(ref e.Cast);
         }
 
-        // A newer heartbeat can supersede the unread arrival push. The report
-        // is safe to share only between snapshots of the same island and trip.
+        // A newer heartbeat can supersede an unread battle push. Retain only
+        // the exact report for this profile and trip or defense.
         public static void RetainFlightReplay(IslandState next, IslandState previous)
         {
-            var trip = next?.World.LastReturn;
-            if (trip == null || trip.Battle != null || !next.Pve.HistoryOmitted ||
-                previous?.World.LastReturn?.Id != trip.Id || previous.Account.Uid != next.Account.Uid) return;
-            trip.Battle = previous.World.LastReturn.Battle;
+            if (next?.Pve.HistoryOmitted != true || previous == null || previous.Account.Uid != next.Account.Uid)
+                return;
+            var trip = next.World.LastReturn;
+            if (trip != null && trip.Battle == null && previous.World.LastReturn?.Id == trip.Id)
+                trip.Battle = previous.World.LastReturn.Battle;
+            if (next.Core.LastBattle == null && next.Core.LastId != null && previous.Core.LastId == next.Core.LastId)
+                next.Core.LastBattle = previous.Core.LastBattle;
         }
 
         /// <summary>
@@ -664,6 +713,7 @@ namespace Dravio.Domain.State
             RetainFlightReplay(s, d);
             d.Account = s.Account;
             d.World = s.World;
+            d.Core = s.Core;
             d.ActiveCap = s.ActiveCap;
             d.HatchSlots = s.HatchSlots;
             d.TutorialBush = s.TutorialBush;

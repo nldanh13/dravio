@@ -103,7 +103,8 @@ namespace Dravio.UI.Screens
 
             var dragons = DragonPresenter.Scene(Ctx.State, Ctx.Now, Loc.Current, Ctx.Rules);
             string dragonSel = link != null && link.ScreenId == "dragon_panel" ? link.Arg("id") : null;
-            _world.SyncDragons(dragons, dragonSel);
+            if (Ctx.Campaign) _world.SyncCampaignDragons(Ctx.State, Ctx.Now, Ctx.Rules, dragons, dragonSel);
+            else _world.SyncDragons(dragons, dragonSel);
             var seen = new HashSet<string>();
             foreach (var d in dragons)
             {

@@ -39,7 +39,7 @@ export async function readFrames(stream, deliver) {
 }
 
 function environment(accountId) {
-  const env = { DRAVIO_EXPEDITIONS: '1', DRAVIO_REALM_ACCOUNT_ID: accountId };
+  const env = { DRAVIO_EXPEDITIONS: '1', DRAVIO_SURVIVAL: '1', DRAVIO_REALM_ACCOUNT_ID: accountId };
   for (const name of ['PATH', 'DOTNET_ROOT', 'DOTNET_ROOT_X64', 'HOME', 'TEMP', 'TMP',
     'TMPDIR', 'SystemRoot', 'USERPROFILE', 'LANG']) {
     if (process.env[name]) env[name] = process.env[name];

@@ -33,6 +33,7 @@ namespace Dravio.UI.Navigation
             { "dragon_growth", typeof(DragonGrowthScreen) },
             { "campaign", typeof(CampaignScreen) },
             { "battle_history", typeof(BattleHistoryScreen) },
+            { "island_core", typeof(IslandCoreScreen) },
 #endif
             { "build_catalog", typeof(BuildCatalogScreen) },
             { "quest", typeof(QuestScreen) },
@@ -203,6 +204,7 @@ namespace Dravio.UI.Navigation
             _scene = _sceneOverlay.gameObject.AddComponent<IslandScene>();
             _scene.Attach(_world);
             _scene.Init(_ctx, DeepLink.Parse("island"));
+            if (_ctx.Campaign) IslandCoreEffects.Attach(_world, _ctx);
         }
 
         /// <summary>
@@ -335,6 +337,14 @@ namespace Dravio.UI.Navigation
         public void Open(DeepLink link)
         {
 #if UNITY_EDITOR || UNITY_STANDALONE
+            bool storm = link.ScreenId == "battle_replay" && link.Args.ContainsKey("storm");
+            if (link.ScreenId == "island_core" || storm)
+            {
+                if (!_ctx.Campaign || _ctx.GameState != null || _ctx.State?.Account?.TutorialDone != true ||
+                    !_ctx.State.Core.Enabled) return;
+                if (storm && (link.Args.ContainsKey("flight") || link.Args.ContainsKey("record") ||
+                    _ctx.State.Core.LastBattle == null || link.Arg("storm") != _ctx.State.Core.LastId)) return;
+            }
             if (link.ScreenId == "battle_replay" && link.Args.ContainsKey("flight") &&
                 (!_ctx.Campaign || !WorldAvailable || link.Args.ContainsKey("record"))) return;
             if ((link.ScreenId == "campaign" || link.ScreenId == "battle_history" ||
