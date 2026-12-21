@@ -19,7 +19,7 @@ namespace Dravio.UI.World
         {
             get
             {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEBUG
                 return System.Environment.GetEnvironmentVariable("DRAVIO_GREYBOX") == "1";
 #else
                 return false;

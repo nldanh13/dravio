@@ -82,7 +82,9 @@ namespace Dravio.UI.World
                 if (islandShadow) view._animator.cullingMode = AnimatorCullingMode.CullCompletely;
             }
             view._lod = islandShadow;
-            view._lodPhase = (root.GetEntityId().GetHashCode() & 1023) / 1023f;
+            // Pha lệch chỉ cần rải đều giữa các model, không phải định danh: dùng hash tham chiếu của CLR
+            // thay GetInstanceID (lỗi biên dịch từ Unity 6.5) và không phụ thuộc kiểu EntityId.
+            view._lodPhase = (System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(root) & 1023) / 1023f;
             return view;
         }
 
