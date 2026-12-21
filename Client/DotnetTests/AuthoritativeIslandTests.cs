@@ -390,7 +390,11 @@ namespace Dravio.Tests
         {
             var s = Snapshot(11);
             var b = s.Buildings[1]; b.DefinitionId = "BLD_010";
+            Assert.IsTrue(AuthoritativeIslandProjection.TryBuilding(s, b, Lang.En, out var crystal));
+            Assert.AreEqual(AuthoritativeIslandPresentation.BuildingName(s, b, Lang.En), crystal.NameText);
+            b.DefinitionId = "BLD_012"; // Island mesh exists, but no P1 catalog record.
             Assert.IsFalse(AuthoritativeIslandProjection.TryBuilding(s, b, Lang.En, out _));
+            b.DefinitionId = "BLD_010";
             Assert.AreNotEqual("BLD_010", AuthoritativeIslandPresentation.BuildingName(s, b, Lang.En));
             Assert.AreNotEqual("DRG_001", AuthoritativeIslandPresentation.SpeciesName(s, "DRG_001", Lang.Vi));
             Assert.AreEqual("unmapped", AuthoritativeIslandPresentation.SpeciesName(s, "unmapped", Lang.En));
@@ -529,9 +533,14 @@ namespace Dravio.Tests
             Assert.AreEqual(26, hq.X); Assert.AreEqual(32, hq.Y);
             Assert.IsTrue(hq.ServerAnchor); Assert.AreEqual(90, hq.ServerRotation);
             Assert.IsFalse(hq.Busy); Assert.IsFalse(hq.Bubble);
-            Assert.IsFalse(AuthoritativeIslandProjection.TryBuilding(s, s.Buildings[1], Lang.En, out _));
+            // The starter builder's hut has no catalog record but its own mesh, size and name.
+            Assert.IsTrue(AuthoritativeIslandProjection.TryBuilding(s, s.Buildings[1], Lang.En, out var hut));
+            Assert.AreEqual(2, hut.Footprint);
+            Assert.AreEqual(Loc.Get("ui.local_p1.builder_hut", Lang.En), hut.NameText);
             Assert.IsTrue(AuthoritativeIslandProjection.HasSelection(s, "building", "unknown-server"));
             s.Buildings[1].DefinitionId = "BLD_010";
+            Assert.IsTrue(AuthoritativeIslandProjection.TryBuilding(s, s.Buildings[1], Lang.En, out _), "Crystal mine has its own mesh");
+            s.Buildings[1].DefinitionId = "BLD_999";
             Assert.IsFalse(AuthoritativeIslandProjection.TryBuilding(s, s.Buildings[1], Lang.En, out _), "No generic model for unmapped catalog type");
             s.ConfigVersion = 2;
             Assert.IsFalse(AuthoritativeIslandProjection.TryBuilding(s, s.Buildings[0], Lang.En, out _));
@@ -669,7 +678,7 @@ namespace Dravio.Tests
 
         [TestCase("BLD_002", 2)]
         [TestCase("BLD_010", 3)]
-        public void Homes_respect_the_far_corner_of_unrendered_buildings_and_recover_after_removal(string definition, int size)
+        public void Homes_respect_the_far_corner_of_published_buildings_and_recover_after_removal(string definition, int size)
         {
             var s = Snapshot(11);
             var dragonId = s.ActiveDragons.Single().Id;
@@ -679,13 +688,15 @@ namespace Dravio.Tests
             hidden.X = 21 - 32 - size - 2;
             hidden.Y = 23 - 32 - size - 2;
             var buildings = VisibleBuildings(s);
-            Assert.IsFalse(buildings.Any(b => b.BuildingId == hidden.Id));
+            // The builder's hut and crystal mine now have island meshes.
+            Assert.AreEqual(size, buildings.Single(b => b.BuildingId == hidden.Id).Footprint);
             var homes = AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.Vi, saved);
             var fallback = homes.Single();
             Assert.AreNotEqual((21f, 23f), (fallback.X, fallback.Z));
             Assert.IsFalse(AuthoritativeIslandProjection.CanRestAt(s, buildings, homes, dragonId, 21, 23));
             Assert.IsTrue(AuthoritativeIslandProjection.CanRestAt(s, buildings, homes, dragonId, 22, 23));
             s.Buildings = s.Buildings.Where(b => b != hidden).ToArray();
+            buildings = VisibleBuildings(s);
             Assert.IsTrue(AuthoritativeIslandProjection.CanRestAt(s, buildings, homes, dragonId, 21, 23));
             var restored = AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.En, saved).Single();
             Assert.AreEqual((21f, 23f), (restored.X, restored.Z));
@@ -703,7 +714,7 @@ namespace Dravio.Tests
             Assert.IsTrue(Accept(45, 19));
             Assert.IsFalse(Accept(18, 45));
             Assert.IsFalse(Accept(19, 46));
-            Assert.IsFalse(Accept(34, 30), "The starter builder has no mesh but occupies its published footprint");
+            Assert.IsFalse(Accept(34, 30), "The starter builder's hut occupies its published footprint");
             Assert.IsFalse(Accept(33, 39), "Leave room beyond the 5x5 HQ's upper-right corner");
             var saved = new Dictionary<string, (int X, int Z)> { [d.DragonId] = (int.MinValue, int.MaxValue) };
             var fallback = AuthoritativeIslandProjection.IslandDragons(s, buildings, Lang.En, saved).Single();

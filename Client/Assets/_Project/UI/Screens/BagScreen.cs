@@ -39,7 +39,7 @@ namespace Dravio.UI.Screens
         sealed class CellView
         {
             public RectTransform Root;
-            public Image Icon, Selection, Dot;
+            public Image Icon, Glyph, Selection, Dot;
             public Text Initial, Qty;
             public BagCellVM Model;
         }
@@ -268,6 +268,7 @@ namespace Dravio.UI.Screens
                 view.Model = c;
                 view.Icon.color = CategoryColor(c.Category);
                 view.Initial.text = c.Initial;
+                ApplyGlyph(view);
                 view.Qty.text = c.QtyText;
                 float qtyHeight = Ui.TextHeight(view.Qty, Cell - 12, 20);
                 view.Qty.rectTransform.sizeDelta = new Vector2(Cell - 12, qtyHeight);
@@ -318,6 +319,16 @@ namespace Dravio.UI.Screens
             }
         }
 
+        static void ApplyGlyph(CellView view)
+        {
+            var c = view.Model;
+            var sprite = c.IsGroup ? null : SpriteFactory.ItemIcon(c.Category);
+            view.Glyph.sprite = sprite;
+            view.Glyph.color = Tokens.On(view.Icon.color, Tokens.TextPrimary);
+            view.Glyph.gameObject.SetActive(sprite != null);
+            view.Initial.gameObject.SetActive(sprite == null);
+        }
+
         CellView AddCell(RectTransform grid, BagCellVM c)
         {
             var cell = Ui.Image(grid, "Cell_" + c.ItemId, Tokens.BgRaised, Tokens.RadiusM, raycast: true);
@@ -332,7 +343,14 @@ namespace Dravio.UI.Screens
             Ui.Place(qty.rectTransform, Ui.BottomRight, new Vector2(-6, 4), new Vector2(Cell - 12, 20));
             var dot = Ui.Image(rt, "New", Tokens.BrandPrimary, 5);
             Ui.Place(dot.rectTransform, Ui.TopRight, new Vector2(-6, -6), new Vector2(10, 10));
-            var view = new CellView { Root = rt, Icon = icon, Initial = initial, Qty = qty, Selection = selection, Dot = dot, Model = c };
+            // Code-drawn category glyph; the initial stays for groups and as a fallback.
+            var glyph = Ui.Image(icon.rectTransform, "Glyph", Color.white);
+            glyph.type = Image.Type.Simple;
+            glyph.preserveAspect = true;
+            glyph.raycastTarget = false;
+            Ui.Stretch(glyph.rectTransform, 10, 10, 10, 10);
+            var view = new CellView { Root = rt, Icon = icon, Glyph = glyph, Initial = initial, Qty = qty, Selection = selection, Dot = dot, Model = c };
+            ApplyGlyph(view);
             var btn = cell.gameObject.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;
             btn.onClick.AddListener(() =>

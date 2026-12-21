@@ -125,18 +125,6 @@ namespace Dravio.UI.World
         string _selected;
         bool _ownsCamera;
 
-        static readonly Dictionary<string, (string body, string roof, float height)> Looks =
-            new Dictionary<string, (string, string, float)>
-            {
-                { "BLD_001", ("#E8D3A8", "#C0563B", 3.2f) }, // Nhà chính
-                { "BLD_003", ("#CFC4E6", "#7E5BB5", 1.6f) }, // Tổ rồng
-                { "BLD_004", ("#E9DDB8", "#9CBF4E", 1.4f) }, // Nông trại
-                { "BLD_005", ("#C99A67", "#6E4A2A", 1.8f) }, // Xưởng gỗ
-                { "BLD_006", ("#B9C1C7", "#6F7A83", 1.6f) }, // Mỏ đá
-                { "BLD_007", ("#E5D6A6", "#D9A93A", 1.6f) }, // Mỏ vàng
-                { "BLD_008", ("#D7C9A9", "#4F7C93", 2.0f) }, // Kho
-            };
-
         const int NatureSeed = 20261211;
 
         public static IslandWorld Create(bool authoritative = false)
@@ -251,11 +239,10 @@ namespace Dravio.UI.World
                 { prior.gameObject.SetActive(false); Destroy(prior.gameObject); _buildings.Remove(vm.BuildingId); }
                 if (!_buildings.TryGetValue(vm.BuildingId, out var wb))
                 {
-                    var known = Looks.TryGetValue(vm.TypeId, out var look);
-                    if (!known) look = ("#CCCCCC", "#888888", 1.5f);
+                    var known = BuildingShapes.TryPalette(vm.TypeId, out var wall, out var roof);
                     string key = known ? vm.TypeId : "other";
-                    wb = WorldBuilding.Create(_buildingRoot, vm, WorldKit.Pal("wall." + key, look.Item1),
-                        Tokens.Pal("building." + key, look.Item2));
+                    wb = WorldBuilding.Create(_buildingRoot, vm, WorldKit.Pal("wall." + key, wall),
+                        Tokens.Pal("building." + key, roof));
                     if (OverviewActive) wb.SetOverview(true);
                     _buildings[vm.BuildingId] = wb;
                     wb.Finished += b => { if (Leader != null) Leader.Cheer(b.Center); };

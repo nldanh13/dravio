@@ -8,6 +8,7 @@ using Dravio.Domain.State;
 using Dravio.UI.Kit;
 using Dravio.UI.Screens;
 using Dravio.UI.Theme;
+using Dravio.UI.World;
 using UnityEngine;
 
 namespace Dravio.App
@@ -99,7 +100,7 @@ namespace Dravio.App
             const float size = 92;
             var frame = Ui.Image(head, "Portrait", Tokens.BgPanelOpaque, Tokens.RadiusM).rectTransform;
             Ui.Size(frame, width: size, height: size);
-            var miniature = BuildingMiniature.Get(def);
+            var miniature = BuildingMiniature.Get(def.TypeId, def.Footprint);
             if (miniature != null)
             {
                 var image = Ui.Image(frame, "Miniature", Color.white);
@@ -108,8 +109,8 @@ namespace Dravio.App
                 Ui.Stretch(image.rectTransform, 3, 3, 3, 3);
                 return;
             }
-            // Crystal structures have no distinct island mesh yet. Never draw
-            // the default cottage as if it represented an actual crystal mine.
+            // Only a type without its own island mesh reaches this point; never
+            // draw the default cottage as if it represented that building.
             var icon = ResourceIcon.Create(frame, def.Produces ?? "crystal", size * .65f);
             Ui.Place(icon, Ui.Center, Vector2.zero, Vector2.one * (size * .65f));
         }
