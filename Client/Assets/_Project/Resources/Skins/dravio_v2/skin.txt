@@ -131,9 +131,11 @@ approve portrait.species.DRG_027 = sha256:25a4cb30284329262f047d2b51e9653777139a
 approve portrait.species.DRG_028 = sha256:1118970318a37d846fa5c7525403aab9d8e197b1fda9f4aad27a995a1946aac4 256x256 by:thu_nghiem on:2026-12-17
 approve portrait.species.DRG_029 = sha256:9d0fed4a2a27d9592ccdd17707cf8b2bed8adcac7ee73ec637d5534350ed1075 256x256 by:thu_nghiem on:2026-12-17
 approve portrait.species.DRG_030 = sha256:b02b2edec85aaf09f743e2be3867aa2373efedf1ffb2e6547f8d896f37dd78b1 256x256 by:thu_nghiem on:2026-12-17
-# Cỏ đảo bớt chói (2026-12-22, góp ý "xanh chanh quá chói, phẳng"): xanh ô-liu ấm, nắng vàng nhẹ.
-color.world.lawn = #9DB86A
-color.world.ground = #6E9150
-color.world.detail_grass = #7A9A4E
-color.world.detail_grass_light = #A9C27A
-color.world.sun = #FFEBCB
+# Cỏ đảo (2026-12-22): không chói neon như bản đầu, không xỉn như bản thứ hai; nắng vàng ấm như tranh màn Xây.
+color.world.lawn = #AECB70
+color.world.ground = #7BA257
+color.world.detail_grass = #86A956
+color.world.detail_grass_light = #B9D284
+color.world.sun = #FFE4B8
+color.world.ambient_equator = #E3DCC0
+color.world.ambient_sky = #CFE3EE

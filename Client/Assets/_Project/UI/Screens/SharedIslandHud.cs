@@ -37,6 +37,7 @@ namespace Dravio.UI.Screens
         RectTransform _resRow;
         RectTransform _avatar, _mainRow, _goals, _side, _sideContent;
         Image _goalsBg;
+        RectTransform _goalDivider;
         bool _drawerOpen;
         readonly List<float> _resWidths = new List<float>();
         Action<string> _navigate;
@@ -54,6 +55,12 @@ namespace Dravio.UI.Screens
         /// giữa màn để trống cho hòn đảo. Phần nhìn nhỏ hơn, vùng chạm vẫn ≥ 48.
         /// </summary>
         public const float Edge = 8;
+
+        /// <summary>
+        /// Lề đáy lớn hơn (16): Android 20:9 dùng thanh vuốt cử chỉ nằm trong vùng an toàn, nút sát đáy dễ bị
+        /// vuốt nhầm thành "về màn chính". Thẻ mục tiêu và hàng nút chính đứng trên dải này.
+        /// </summary>
+        public const float EdgeBottom = 16;
 
         /// <summary>Chiều cao người gọi phải chừa ở góc dưới trái cho thẻ mục tiêu (0 khi thẻ ẩn).</summary>
         public float BottomLeftInset { get; private set; }
@@ -478,8 +485,16 @@ namespace Dravio.UI.Screens
             _settings = Own((RectTransform)_buttons["island.side.settings"].btn.transform);
             var more = _buttons[MoreId].btn;
             more.transform.SetSiblingIndex(1);
-            Ui.Bold(more.Label, Tokens.TypeHeading);
-            more.Label.fontSize = Tokens.TypeHeading;
+            // "≡" vẽ bằng ba vạch kem có bóng (cùng độ sáng với bánh răng, ba lô), không phải chữ nâu chìm vào cỏ.
+            more.SetLabel("");
+            for (int i = 0; i < 3; i++)
+            {
+                var bar = Ui.Image(more.Background.transform, "Bar" + i, Tokens.TextOnScene, 1.5f);
+                Ui.Place(bar.rectTransform, Ui.Center, new Vector2(0, (1 - i) * 7), new Vector2(22, 3.5f));
+                var sh = bar.gameObject.AddComponent<Shadow>();
+                sh.effectColor = new Color(0.24f, 0.14f, 0.06f, 0.75f);
+                sh.effectDistance = new Vector2(0, -1.5f);
+            }
             more.Clicked += () =>
             {
                 if (!CanNavigate(more)) return;
@@ -503,13 +518,18 @@ namespace Dravio.UI.Screens
         void BuildGoals(RectTransform root)
         {
             _goals = Own(Ui.Node("Goals", root));
-            Ui.Place(_goals, Ui.BottomLeft, new Vector2(Edge, Edge), new Vector2(2 * 48, 48));
+            Ui.Place(_goals, Ui.BottomLeft, new Vector2(Edge, EdgeBottom), new Vector2(2 * 48, 48));
             _goalsBg = Strip(_goals, "GoalsStrip", 40);
             _goalsBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             Ui.Place(_goalsBg.rectTransform, Ui.MiddleLeft, Vector2.zero, new Vector2(96, 40));
             Ui.Row(_goals, 0, TextAnchor.MiddleLeft);
             AddIconButton(_goals, root, "island.side.quest", SideGlyph("quest"), captionRight: true, art: 30);
             AddIconButton(_goals, root, "island.main.todo", "", captionRight: true, art: 30);
+            // Vạch ngăn dọc mảnh, mờ giữa hai biểu tượng và phần chữ của người gọi.
+            _goalDivider = Ui.Node("Divider", _goals);
+            Ui.Size(_goalDivider, 9, 48);
+            Ui.Place(Ui.Image(_goalDivider, "Line", new Color(Tokens.TextSecondary.r, Tokens.TextSecondary.g, Tokens.TextSecondary.b, 0.35f)).rectTransform,
+                Ui.Center, Vector2.zero, new Vector2(1.5f, 22));
             GoalSlot = Ui.Node("GoalSlot", _goals);
             Ui.Row(GoalSlot, 0, TextAnchor.MiddleLeft);
         }
@@ -526,9 +546,11 @@ namespace Dravio.UI.Screens
                 drop.effectDistance = new Vector2(0, -2);
             }
             // Huy hiệu bám sát góc biểu tượng (nút không còn khung 48 để bám).
+            // Góc trên-phải của huy hiệu chồm 6 dp ra ngoài góc biểu tượng, vẫn nằm trong ô 48 (không bị mép màn
+            // hay mặt nạ cột cắt).
             var badge = (RectTransform)_buttons[uxId].badge.transform;
-            float inset = (48 - art) / 2 - 4;
-            badge.anchoredPosition += new Vector2(-inset, -inset);
+            float corner = Mathf.Min(0, -(48 - art) / 2 + 6);
+            badge.anchoredPosition = new Vector2(corner, corner);
             // Nhãn chữ hiện cạnh biểu tượng khi đang chạm/giữ (hoặc rê chuột), để người mới biết cuộn giấy
             // hay quyển sách là gì mà HUD vẫn gọn. Không nhận chạm, không chiếm chỗ trong bố cục.
             var caption = Ui.Text(b.transform, "SideCaption", "", Tokens.TypeCaption, Tokens.TextOnScene,
@@ -582,7 +604,7 @@ namespace Dravio.UI.Screens
             // sát góc phải dưới, chỗ ngón cái chạm dễ nhất (UX08 B1). Không còn nút treo phía trên hàng.
             var row = Own(Ui.Node("Main", root));
             _mainRow = row;
-            Ui.Place(row, Ui.BottomRight, new Vector2(-Edge, Edge), new Vector2(3 * MainSize + 2 * Tokens.Space3, MainTile));
+            Ui.Place(row, Ui.BottomRight, new Vector2(-Edge, EdgeBottom), new Vector2(3 * MainSize + 2 * Tokens.Space3, MainTile));
             Ui.Row(row, Tokens.Space3, TextAnchor.LowerRight).childForceExpandHeight = false;
             foreach (var id in MainIds)
                 AddHudButton(row, ButtonKind.Round, "island.main." + id, null, new Vector2(MainSize, MainTile));
@@ -673,7 +695,7 @@ namespace Dravio.UI.Screens
                 if (button.gameObject.activeSelf) rowWidth += tileWidth + Tokens.Space3;
             }
             rowWidth = Mathf.Max(0, rowWidth - Tokens.Space3);
-            Ui.Place(_mainRow, Ui.BottomRight, new Vector2(-Edge, Edge), new Vector2(rowWidth, tileHeight));
+            Ui.Place(_mainRow, Ui.BottomRight, new Vector2(-Edge, EdgeBottom), new Vector2(rowWidth, tileHeight));
 
             float sideHeight = 0;
             foreach (var id in SideIds)
@@ -687,15 +709,19 @@ namespace Dravio.UI.Screens
             sideHeight = sideHeight > 0 ? sideHeight + 6 : 0;
             float sideTop = Edge + 48 - 6;
             float sideBottom = !_detailFocus && rowWidth > 0 ? tileHeight + Tokens.Space2 : 0;
-            float sideAvailable = Mathf.Max(Tokens.TouchMin, rootHeight - sideTop - Edge - sideBottom);
+            float sideAvailable = Mathf.Max(Tokens.TouchMin, rootHeight - sideTop - EdgeBottom - sideBottom);
             Ui.Place(_side, Ui.TopRight, new Vector2(-Edge + 6, -sideTop), new Vector2(sideWidth, Mathf.Min(sideHeight, sideAvailable)));
             _side.gameObject.SetActive(sideHeight > 0);
 
             // Thẻ mục tiêu dưới trái: [Nhiệm vụ][Việc cần làm][phần người gọi gắn vào GoalSlot].
             float goalsWidth = 0;
+            bool guest = false;
+            foreach (Transform part in GoalSlot) guest |= part.gameObject.activeSelf;
+            _goalDivider.gameObject.SetActive(guest);
             foreach (Transform child in _goals)
             {
                 if (child == _goalsBg.transform || !child.gameObject.activeSelf) continue;
+                if (child == _goalDivider) { goalsWidth += 9; continue; }
                 if (child == GoalSlot)
                 {
                     float slot = 0;
@@ -708,7 +734,7 @@ namespace Dravio.UI.Screens
             }
             bool goalsShown = goalsWidth > 0 && !_detailFocus;
             _goals.gameObject.SetActive(goalsShown);
-            Ui.Place(_goals, Ui.BottomLeft, new Vector2(Edge, Edge), new Vector2(goalsWidth, 48));
+            Ui.Place(_goals, Ui.BottomLeft, new Vector2(Edge, EdgeBottom), new Vector2(goalsWidth, 48));
             Ui.Place(_goalsBg.rectTransform, Ui.MiddleLeft, new Vector2(2, 0), new Vector2(goalsWidth + 4, 40));
             BottomLeftInset = goalsShown ? 48 + Tokens.Space2 : 0;
 

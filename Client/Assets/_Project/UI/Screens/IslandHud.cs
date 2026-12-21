@@ -37,10 +37,13 @@ namespace Dravio.UI.Screens
                 // Chỉ là trạng thái lưu của bản dev: một dòng chữ 12 sp mờ dưới chân dung, không khung, không nền
                 // (vùng chạm vẫn 48, mở màn Đảo của tôi). Bản phát hành không có dòng này.
                 _campaign = Ui.Button(root, ButtonKind.Flat, "", "island.campaign");
-                _campaign.Label.fontSize = Tokens.TypeCaption;
-                _campaign.Label.alignment = TextAnchor.MiddleLeft;
-                Ui.Stretch(_campaign.Label.rectTransform, 4, 4, 0, 0);
-                _campaign.gameObject.AddComponent<CanvasGroup>().alpha = 0.7f;
+                // Chữ trắng 70% có bóng: đọc được trên cỏ sáng lẫn tối mà vẫn kín đáo.
+                _campaignText = Ui.Text(_campaign.transform, "Status", "", Tokens.TypeCaption, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleLeft, false, FontStyle.Bold);
+                Ui.Stretch(_campaignText.rectTransform, 4, 4, 0, 0);
+                _campaignText.raycastTarget = false;
+                var shadow = _campaignText.gameObject.AddComponent<Shadow>();
+                shadow.effectColor = new Color(0, 0, 0, 0.55f);
+                shadow.effectDistance = new Vector2(0, -1);
                 _core = Ui.Button(_leftContent, ButtonKind.Secondary, "", "island.core");
                 _core.transform.SetAsLastSibling();
                 _core.Clicked += () =>
@@ -67,6 +70,7 @@ namespace Dravio.UI.Screens
         Text _journeyStep, _journeyReward, _journeyChipText;
         UiButton _journeyGo, _journeyCollapse;
         UiButton _campaign;
+        Text _campaignText;
 #if UNITY_EDITOR || UNITY_STANDALONE
         UiButton _core;
 #endif
@@ -115,7 +119,7 @@ namespace Dravio.UI.Screens
             var chip = Ui.Button(_shared.GoalSlot, ButtonKind.Flat, "", "journey.chip");
             Ui.Bold(chip.Label, Tokens.TypeBody);
             chip.Label.fontSize = Tokens.TypeBody;
-            Ui.Stretch(chip.Label.rectTransform, 4, 12, 0, 0);
+            Ui.Stretch(chip.Label.rectTransform, 4, 8, 0, 0);
             _journeyChip = (RectTransform)chip.transform;
             Ui.Size(chip, 160, Tokens.TouchMin);
             _journeyChipText = chip.Label;
@@ -280,7 +284,7 @@ namespace Dravio.UI.Screens
             {
                 _campaign.gameObject.SetActive(!_vm.TutorialMode && _trip == null);
                 // Chỉ trạng thái lưu; chạm vẫn mở màn Đảo của tôi (bản dev).
-                _campaign.SetLabel(CampaignScreen.SaveStatus(Ctx, true));
+                _campaignText.text = CampaignScreen.SaveStatus(Ctx, true);
                 var c = Ctx.State.Core;
                 bool show = c.Enabled && Ctx.State.Account.TutorialDone && _campaign.gameObject.activeSelf;
                 _core.gameObject.SetActive(show);
@@ -345,7 +349,7 @@ namespace Dravio.UI.Screens
 
             float jobsHeight = LayoutBuilders(dockWidth);
             if (_journeyChip.gameObject.activeSelf)
-                Ui.Size(_journeyChip, Mathf.Min(rootWidth * .4f, Mathf.Ceil(_journeyChipText.preferredWidth) + 16), Tokens.TouchMin);
+                Ui.Size(_journeyChip, Mathf.Min(rootWidth * .4f, Mathf.Ceil(_journeyChipText.preferredWidth) + 12), Tokens.TouchMin);
             _shared.TopReserve = _buildersCol.gameObject.activeSelf && _compactCount > 0 ? BuilderPillWidth(_compactCount) + Tokens.Space2 : 0;
             _shared.Reflow(dockWidth);
             _hudTopInset = _shared.TopInset;
@@ -357,7 +361,7 @@ namespace Dravio.UI.Screens
             if (_reminder.gameObject.activeSelf) contentHeight += LayoutReminder(dockWidth) + (contentHeight > 0 ? Tokens.Space2 : 0);
             if (_campaign != null && _campaign.gameObject.activeSelf)
                 Ui.Place((RectTransform)_campaign.transform, Ui.TopLeft, new Vector2(SharedIslandHud.Edge, -(_hudTopInset - 8)),
-                    new Vector2(Mathf.Ceil(_campaign.Label.preferredWidth) + 8, Tokens.TouchMin));
+                    new Vector2(Mathf.Ceil(_campaignText.preferredWidth) + 8, Tokens.TouchMin));
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (_core != null && _core.gameObject.activeSelf)
             {
@@ -379,7 +383,7 @@ namespace Dravio.UI.Screens
             }
 #endif
             float top = _hudTopInset + (_campaign != null && _campaign.gameObject.activeSelf ? 32 : 0);
-            float bottom = SharedIslandHud.Edge + _shared.BottomLeftInset;
+            float bottom = SharedIslandHud.EdgeBottom + _shared.BottomLeftInset;
             float availableHeight = Mathf.Max(Tokens.TouchMin, rootHeight - top - bottom);
             Ui.Place(_leftDock, Ui.BottomLeft, new Vector2(SharedIslandHud.Edge, bottom),
                 new Vector2(dockWidth, Mathf.Min(contentHeight, availableHeight)));
