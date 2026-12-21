@@ -20,6 +20,12 @@
 
 ## Những lần cập nhật gần nhất
 
+### 22/12/2026 · HUD đảo bớt hộp bọc, gom tầng
+
+- Nút phụ không còn hộp vuông: chính biểu tượng (bóng đổ) là nút, vùng chạm vẫn 48. Dải tài nguyên, viên Thợ và thẻ mục tiêu là dải mảnh 30–40 dp bán trong suốt. Lề HUD 8 dp, avatar 56, nút tròn chính 48 có nhãn viền nâu.
+- Một thẻ mục tiêu dưới trái: Nhiệm vụ · Việc cần làm · "Hành trình n/10". Cột phải: bánh răng nhỏ sát góc, Túi, và "≡" mở ngăn kéo Hộp thư · Codex.
+- Nhãn công trình chỉ còn chữ viền (không hộp nền). Chấm huy hiệu tròn thay ô vuông. "Đã lưu" bản dev là một dòng chữ mờ dưới avatar.
+
 ### 21/12/2026 · Sắp lại bố cục HUD đảo theo nhóm
 
 - Nhóm mục tiêu về một chỗ, ngay dưới avatar: Nhiệm vụ · Việc cần làm · chip "Hành trình n/10" (thẻ mở ra nằm ngay dưới).

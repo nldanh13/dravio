@@ -172,8 +172,8 @@ namespace Dravio.UI.Kit
 
             b.Outline = Ring(bgRt, "Outline", Tokens.TextSecondary, kind == ButtonKind.Round ? 64 : radius, 2f);
 
-            // Nút vuông của HUD đảo (cột phải + nhóm mục tiêu có Việc cần làm) dùng art biểu tượng như nút tròn.
-            bool hudSide = kind == ButtonKind.Icon && uxId != null &&
+            // Nút biểu tượng của HUD đảo (cột phải, thẻ mục tiêu có Việc cần làm; vuông hoặc không hộp) dùng art như nút tròn.
+            bool hudSide = (kind == ButtonKind.Icon || kind == ButtonKind.Flat) && uxId != null &&
                 (uxId.StartsWith("island.side.", System.StringComparison.Ordinal) || uxId == "island.main.todo");
             if (kind == ButtonKind.Round || hudSide)
             {
@@ -197,8 +197,13 @@ namespace Dravio.UI.Kit
                 Stretch(b.Label.rectTransform);
                 b.Caption = Text(rt, "Caption", label, Tokens.TypeCaption, Tokens.TextOnScene, TextAnchor.UpperCenter, true);
                 Place(b.Caption.rectTransform, TopCenter, new Vector2(0, -(bgHeight + 2)), new Vector2(sz.x, 16));
+                // Viền chữ nâu đậm + bóng: nhãn trắng dưới nút tròn vẫn đọc rõ trên nền cỏ sáng.
+                var outline = b.Caption.gameObject.AddComponent<UnityEngine.UI.Outline>();
+                outline.effectColor = new Color(0.24f, 0.14f, 0.06f, 0.9f);
+                outline.effectDistance = new Vector2(1.2f, -1.2f);
                 var shadow = b.Caption.gameObject.AddComponent<Shadow>();
                 shadow.effectColor = new Color(0, 0, 0, 0.8f);
+                b.Caption.fontStyle = FontStyle.Bold;
             }
             else
             {
