@@ -86,13 +86,40 @@ namespace Dravio.UI.Kit
             return img;
         }
 
-        /// <summary>Nền panel/màn: #1E2A33 alpha 0,92 (1,0 khi tương phản cao) + viền đêm 1 dp.</summary>
-        /// <param name="slot">Slot skin của nền (mặc định <c>frame.panel</c>); null = không thay art (người gọi tự gắn slot).</param>
-        public static Image Panel(Transform parent, string name, float radius = Tokens.RadiusL, bool raycast = true, string slot = "frame.panel")
+        /// <summary>
+        /// Nền panel: tấm kem sáng hơn nền màn một bậc + bóng nâu ấm, không khung art viền kép (đánh giá 22/12: viền trong
+        /// 1 px của frame.panel làm mọi hộp trông như khung dây). Viền đêm 1 dp vẫn giữ.
+        /// </summary>
+        /// <param name="slot">Slot skin của nền; mặc định không dùng art. null = người gọi tự gắn slot.</param>
+        public static Image Panel(Transform parent, string name, float radius = Tokens.RadiusL, bool raycast = true, string slot = PanelArt)
         {
-            var img = Image(parent, name, DisplaySettings.HighContrast ? Tokens.BgPanelOpaque : Tokens.BgPanel, radius, raycast);
-            if (slot != null) Skin.Apply(img, slot);
+            var lifted = Lifted;
+            lifted.a = DisplaySettings.HighContrast ? 1f : Tokens.BgPanel.a;
+            var img = Image(parent, name, lifted, radius, raycast);
+            if (slot != null && slot != PanelArt) Skin.Apply(img, slot);
+            if (slot == PanelArt) LiftShadow(img);
             NightBorder.Attach(img.rectTransform, radius);
+            return img;
+        }
+
+        const string PanelArt = "frame.panel";
+
+        /// <summary>Kem sáng hơn nền màn một bậc (đặc): tấm panel, tab/ô chọn chưa chọn.</summary>
+        public static Color Lifted { get { var c = Color.Lerp(Tokens.BgPanel, Color.white, 0.55f); c.a = 1f; return c; } }
+
+        /// <summary>Bóng nâu ấm đậm hơn SoftShadow một chút: tách tấm panel/thẻ khỏi nền kem cùng tông.</summary>
+        public static void LiftShadow(Graphic g)
+        {
+            var shadow = g.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0.36f, 0.22f, 0.1f, 0.22f);
+            shadow.effectDistance = new Vector2(0, -3);
+        }
+
+        /// <summary>Thẻ/ô nổi trên nền màn: nền BgRaised bo góc + bóng ấm, không khung art.</summary>
+        public static Image Card(Transform parent, string name, float radius = Tokens.RadiusM, bool raycast = false)
+        {
+            var img = Image(parent, name, Tokens.BgRaised, radius, raycast);
+            SoftShadow(img);
             return img;
         }
 
@@ -182,8 +209,10 @@ namespace Dravio.UI.Kit
                 float slop = CanvasFit.TouchSlop(Mathf.Min(sz.x, sz.y));
                 b.Background.raycastPadding = new Vector4(-slop, -slop, -slop, -slop);
             }
-            b.Skinned = kind != ButtonKind.Secondary && Skin.Apply(b.Background, "button." + kind.ToString().ToLowerInvariant());
-            if (kind == ButtonKind.Secondary) SoftShadow(b.Background);
+            // Nút phụ và nút phẳng (tab, ô chọn) không dùng art có viền trong: nền lì + bóng ấm.
+            b.Skinned = kind != ButtonKind.Secondary && kind != ButtonKind.Flat &&
+                Skin.Apply(b.Background, "button." + kind.ToString().ToLowerInvariant());
+            if (kind == ButtonKind.Secondary || kind == ButtonKind.Flat) SoftShadow(b.Background);
 
             b.Outline = Ring(bgRt, "Outline", Tokens.TextSecondary, kind == ButtonKind.Round ? 64 : radius, 2f);
 

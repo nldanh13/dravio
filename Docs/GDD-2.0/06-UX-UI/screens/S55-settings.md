@@ -10,7 +10,7 @@ Mọi thay đổi có hiệu lực **ngay** và lưu cục bộ (D21.43); không
 |---|---|---|---|---|
 | Âm thanh | Nhạc · Hiệu ứng · Giọng rồng | Thanh trượt 0–100 + nút −/+ 48 dp (bước 10) | 70 · 80 · 80 | Kéo thanh hiệu ứng phát âm mẫu |
 | | Tắt hết | Công tắc | Tắt | Bật thì 3 thanh mờ nhưng giữ giá trị |
-| Hiển thị | Chất lượng | 3 nút Thấp/Trung/Cao + "Tự đặt theo máy" | Theo benchmark lần đầu | Đổi lên Cao trên máy yếu: chữ vàng "Có thể giật" |
+| Hiển thị | Chất lượng | 4 ô chọn Tự động/Thấp/Trung/Cao trên một hàng (chữ 16 sp) | Theo benchmark lần đầu | Đổi lên Cao trên máy yếu: chữ vàng "Có thể giật" |
 | | Khung hình | 30 / 60 FPS | 30 | |
 | | Tiết kiệm pin | Công tắc | Tắt | Bật: 30 FPS, giảm hạt, giảm độ sáng hiệu ứng |
 | | Tự điều chỉnh hiệu năng | Công tắc | Bật | Khi tụt khung hoặc máy nóng, cảnh đảo hạ dần 100 → 90 → 85 → 75% độ phân giải; chữ và nút luôn 100% (AN09 AN-D09, `WorldResolutionScaler`) |

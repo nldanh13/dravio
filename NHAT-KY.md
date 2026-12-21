@@ -20,6 +20,11 @@
 
 ## Những lần cập nhật gần nhất
 
+### 22/12/2026 · Bỏ viền kép ở tab, panel, thẻ
+
+- Tab, ô chọn (nút Flat) và panel không dùng art có viền trong nữa: chưa chọn = kem sáng, đang chọn = vàng kem, panel = tấm kem sáng hơn nền màn + bóng nâu ấm; thẻ rồng/công trình/ô hồ sơ = nền thẻ lì + bóng (Ui.Card). Art frame.panel/frame.raised/button.flat vẫn được duyệt nhưng code không gắn.
+- Hồ sơ rồng: cột tab 148 dp, chữ 16 sp ("Gen · Nguyên tố" một dòng). Cài đặt: ô chọn chữ 16 sp, "Tự đặt theo máy" → "Tự động" để bốn mức Chất lượng nằm một hàng.
+
 ### 22/12/2026 · Đảo sáng ấm lại, tinh chỉnh HUD
 
 - Đêm thật chỉ áp 40% lên ánh sáng đảo (nửa đêm vẫn tươi, ngả xanh nhẹ); nắng ngày mạnh hơn, vàng ấm; cỏ sáng hơn bản trước mà không về xanh chanh.
