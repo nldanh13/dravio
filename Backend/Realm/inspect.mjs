@@ -1,6 +1,8 @@
 import pg from 'pg';
 import { ftueSummary } from './ftue.mjs';
+import { economySummary } from './economy.mjs';
 import { pathToFileURL } from 'node:url';
+import { secret } from './secrets.mjs';
 const valid = id => typeof id === 'string' && /^[a-z0-9][a-z0-9_-]{0,47}$/.test(id);
 
 // Read-only snapshot, not an executable merge plan. The current map is personal
@@ -41,10 +43,12 @@ export async function mergeReadiness(pool, source, target) {
 
 async function main() {
   const [op, source, target, ...extra] = process.argv.slice(2);
-  if (!process.env.DATABASE_URL || !valid(source) || extra.length) throw Error('Invalid arguments');
-  const pool = new pg.Pool({connectionString:process.env.DATABASE_URL, statement_timeout:10000});
+  const url = await secret('DATABASE_URL');
+  if (!url || !valid(source) || extra.length) throw Error('Invalid arguments');
+  const pool = new pg.Pool({connectionString:url, statement_timeout:10000});
   try {
     if (op === 'merge' && valid(target)) console.log(JSON.stringify(await mergeReadiness(pool,source,target),null,2));
+    else if (op === 'economy' && target === undefined) console.log(JSON.stringify(await economySummary(pool,source),null,2));
     else if (op === 'ftue' && target === undefined) console.log(JSON.stringify(await ftueSummary(pool,source),null,2));
     else if (op === 'support' && typeof target === 'string' &&
       /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(target)) {

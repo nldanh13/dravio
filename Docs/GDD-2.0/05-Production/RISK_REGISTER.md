@@ -38,4 +38,21 @@
 | R27 | Lỗi tích hợp xuyên tầng | Cao | Cao | Local harness, fixtures, fault injection và correlation ID |
 | R28 | CI xanh nhưng balance không đạt | Cao | Cao | Gate readiness độc lập; fail closed |
 
+## Rủi ro sau P1 (đối chiếu 2026-12-21)
+
+Không làm trong P1 (không IAP, không PvP, chưa có tương tác giữa UID, chỉ Android). Ghi lại để mở đúng gate thì xử lý ngay từ thiết kế, không vá sau.
+
+| # | Rủi ro | Gate | Giảm thiểu khi mở gate |
+|---|---|---|---|
+| R29 | Đánh nhầm đồng minh vì chỉ có "bang mình / còn lại" | P3 liên minh, bản đồ | Quan hệ ngoại giao Đồng minh / Trung lập / Địch thủ (và NAP) giữa các bang, màu cờ riêng trên bản đồ, hộp thoại cảnh báo đỏ trước khi do thám, tấn công hay cắt tập kết của đồng minh |
+| R30 | Một liên minh top hút hết người, vương quốc mất cạnh tranh | P3 liên minh, Thánh Địa; G2 IAP | Sĩ số mở dần theo công nghệ bang thay cho trần cố định 30 (`alliance_rules.json`), trần số Thánh Địa giữ cùng lúc, không để quà bang trả phí là lý do chính để đổi bang |
+| R31 | Ngủ dậy không hiểu chuyện gì đã xảy ra, hòm thư ngập báo cáo | P3 PvP, sự kiện server | Biên niên sử vương quốc (chiếm Thánh Địa, mốc lớn) và một thẻ tóm tắt khi quay lại gom các báo cáo do thám/tấn công thay vì từng thư |
+| R32 | Bản dịch thứ ba trở đi sai số nhiều hoặc mất biến | Thêm ngôn ngữ ngoài vi/en | Chuyển bảng sang ICU MessageFormat (plural/select), giữ kiểm biến `{x}` khớp với bản nguồn trong CI (`project-p1-localization.mjs`, `check-localization-lqa.mjs`) cho mọi ngôn ngữ |
+| R33 | Báo cáo doanh thu sai chuẩn IFRS 15 / ASC 606 | G2 IAP | Hai chỉ số BI riêng từ đầu: Bookings (tiền thu) và Recognized Revenue (ghi nhận khi tiêu `gems_paid`, từ ledger tiền tệ) |
+| R34 | Bị ẩn khỏi store ở Hàn Quốc / Đài Loan vì phân loại tuổi | Phát hành ngoài VN | Ngoài IARC (LEGAL_COMPLIANCE), khai GRAC và phân loại Đài Loan cho gacha trả phí, PvP và chat tự do trước chiến dịch quảng cáo |
+| R35 | Phiếu hỗ trợ dồn khi viral hoặc lỗi thanh toán | G2 IAP, soft launch | Nút tự đối soát giao dịch trong màn hỗ trợ, macro xử lý gộp trên admin cho phiếu cùng nguyên nhân; hiện chỉ có ticket theo mẫu ở realm thử (`support.mjs`) |
+| R36 | Tiền bị giữ 30–60 ngày khi store/MoR rà soát | G2 IAP | Quỹ dự phòng 3–6 tháng chi phí server và nhân sự ngoài ngân sách quảng cáo, hồ sơ pháp lý/bản quyền sẵn để kháng nghị, lớp thanh toán webshop đổi được sang MoR dự phòng |
+| R37 | Index phình to trên bảng lớn | Khi bảng ngoài chat/guild log vượt vài GB | Chat và guild log đã chia partition theo ngày (bỏ cả ngày, không DELETE). Bảng khác: đo bloat, dùng `pg_repack` ngoài giờ cao điểm, index mới bằng `createIndexConcurrently` (Backend/Realm/schema.mjs) |
+| R38 | Âm thanh rè hoặc tắt nhạc khi nhiều nguồn phát cùng lúc | Thêm SFX thu hoạch/đảo | Dùng chung bộ giới hạn như `IslandBattleAudio` (vài kênh, giãn cách theo loại, đổi nhẹ cao độ); không phát một tiếng cho mỗi nhà/rồng khi Thu hoạch tất cả |
+
 R13: ưu tiên clearance trước truyền thông, không coi khả năng trùng đã được loại trừ. R12: ảnh hưởng Cao do cosmetic-first. [DRAVIO_READINESS_V3](../00-Product/DRAVIO-READINESS-V3.md).

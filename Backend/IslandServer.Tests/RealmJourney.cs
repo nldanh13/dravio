@@ -39,6 +39,18 @@ internal static class RealmJourney
         Send("mission.start", "preview_id=" + island.World.Preview.Id);
         string profile = System.Text.Encoding.UTF8.GetString(RealmProjection.Encode(island, now));
         Check(!profile.Contains(island.Account.Uid) && !profile.Contains("DRG_A2"), "private data");
+        using var projection = JsonDocument.Parse(profile);
+        var team = projection.RootElement.GetProperty("team");
+        Check(team.GetArrayLength() > 0, "eligible formation");
+        var pve = P1Rules.Default.Pve;
+        foreach (var unit in team.EnumerateArray())
+        {
+            var element = unit.GetProperty("element").GetString();
+            var factors = unit.GetProperty("factors");
+            foreach (string defender in pve.ElementStatus.Keys)
+                Check(factors.GetProperty(defender).GetInt32() == pve.FactorPercent(element, defender),
+                    "integer combat factor with unchanged Realm scale");
+        }
     }
 
     static async Task<JsonElement> Wait(RealmSocket socket, string op, string kind = "state")
@@ -76,13 +88,23 @@ internal static class RealmJourney
         }
         string origin = config["origin"], a = config["a"], b = config["b"];
         var uri = new Uri(config["social"]);
-        using var left = new ColyseusIsland(origin, a);
+        // Unreachable primary first: the fallback origin must still seat the island.
+        using var left = new ColyseusIsland("http://127.0.0.1:1/," + origin, a);
         using var right = new ColyseusIsland(origin, b);
         var views = await Task.WhenAll(left.Exchange(new IslandRequest()), right.Exchange(new IslandRequest()));
         foreach (var view in views)
             Check(view.Error == null && view.State.World.Enabled && view.State.World.Missions.Count == 1,
                 "C# server to Unity projection");
         Check(views[0].State.Account.Uid != views[1].State.Account.Uid, "independent profiles");
+        // A PvE battle through the realm leaves a replayable input (battle-inputs.mjs).
+        var fight = await left.Exchange(new IslandRequest
+        {
+            Id = Guid.NewGuid().ToString("N"), Uid = views[0].State.Account.Uid, Sequence = views[0].Sequence + 1,
+            Endpoint = Dravio.Domain.Presenters.PvePresenter.ResolveEndpoint, Target = "PVE_001",
+            Payload = Dravio.Domain.Presenters.PvePresenter.Payload("PVE_001",
+                new[] { "DRG_A4", null, null, null, null }, "nearest", P1Rules.Default),
+        });
+        Check(fight.Error == null && fight.Receipt?.Battle != null, "PvE battle through the realm");
         using var first = new RealmSocket(uri, a);
         var A = await Wait(first, "auth");
         using var second = new RealmSocket(uri, b);

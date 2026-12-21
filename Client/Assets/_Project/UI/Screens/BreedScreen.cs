@@ -237,6 +237,7 @@ namespace Dravio.UI.Screens
                 if (!c.Eligible && !c.Selected) color.a = 0.45f;
                 var dot = Ui.Image(rt, "Element", color, 12);
                 Ui.Size(dot, 24, 24);
+                Ui.ElementGlyph(dot.rectTransform, c.ElementId, 16);
                 var info = Ui.Node("Info", rt);
                 Ui.Size(info, 0, null, 1);
                 Ui.Column(info, Tokens.Space1);

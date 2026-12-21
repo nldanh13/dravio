@@ -125,21 +125,22 @@ Theo [D21-Interface-Detail §1.1](../03-Tech/D21-Interface-Detail.md#11-bản-đ
 
 ~~~text
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ [Avatar Lv12]   [Vàng 12,4K][Thức ăn 3,2K][Gỗ 980][Đá 540][Tinh thể 30][KC 85] │
-│                                                                    [Nhiệm vụ]│
-│                                                                    [Hộp thư] │
-│                       ( cảnh đảo, không che )                      [Túi]     │
-│                                                                    [Codex]   │
-│                                                                    [Cài đặt] │
-│                                                         [Xây]              │
-│ [Thợ 1: Nhà chính 2 · 03:12][Thợ 2: rảnh]    [PvE]   [Rồng]   [Việc cần làm●5]│
+│ [Avatar Lv12] [Vàng 12,4K][Thức ăn 3,2K][Gỗ 980][Đá 540][KC 85] [Thợ ●●○]  [Cài đặt]│
+│ [Nhiệm vụ][Việc cần làm●5][Hành trình 2/10]                         [Hộp thư] │
+│                                                                    [Túi]     │
+│                       ( cảnh đảo, không che )                      [Codex]   │
+│                                                                              │
+│ [Thợ 1: Nhà chính 2 · 03:12]                                                 │
+│ [Đã lưu · 23:42] (bản dev)                       [PvE]    [Rồng]    [Xây]    │
 └──────────────────────────────────────────────────────────────────────────────┘
 ~~~
 
 - **Vùng trên:** chỉ đọc. Avatar mở `leader_profile`; mỗi số dư chạm được mở `resource_ledger` (số chính xác, sức chứa, phần được bảo vệ).
-- **Mép phải giữa:** 5 nút phụ 48 dp, có chấm đỏ kèm số khi có việc. Tính năng chưa mở thì **ẩn nút**, không để nút chết (D21.31).
-- **Dưới trái:** thanh thợ (1–3 ô). Ô bận hiện tên việc và đếm ngược; ô rảnh hiện "Rảnh" và mở `build_catalog` khi chạm.
-- **Dưới phải:** 4 nút chính 64 dp quanh ngón cái phải. "Việc cần làm" nằm sát góc, chỗ ngón cái chạm dễ nhất; Rồng và PvE xếp sang trái, Xây ở trên Rồng.
+- **Vùng trên = trạng thái:** sau dải tài nguyên là viên **Thợ ●●○** (chấm xanh = thợ rảnh, chấm mờ = ô khóa; chạm mở `build_catalog`, ô khóa báo điều kiện mở). Viên này cùng kiểu khung với dải tài nguyên, không phải nút vuông, và không dùng biểu tượng búa của nút Xây.
+- **Trên trái = mục tiêu:** một hàng ngay dưới avatar gồm Nhiệm vụ · Việc cần làm (nút vuông 48 dp, huy hiệu số) · chip "Hành trình n/10". Chạm chip mở thẻ Hành trình ngay dưới hàng. Người chơi hỏi "giờ làm gì?" chỉ cần nhìn một chỗ.
+- **Mép phải trên:** 4 nút hệ thống 48 dp: Cài đặt (trên cùng) · Hộp thư · Túi · Codex, nhãn chữ chỉ hiện khi chạm giữ. Tính năng chưa mở thì **ẩn nút**, không để nút chết (D21.31).
+- **Dưới trái:** chỉ thẻ việc đang chạy (tên việc, đếm ngược, thanh tiến độ). Bản dev thêm viên nhỏ "Đã lưu · giờ" ở đáy, chữ 12 sp, không màu nút chính.
+- **Dưới phải:** một hàng thẳng nút chính 56 dp: PvE · Rồng · **Xây** (sát góc, chỗ ngón cái phải chạm dễ nhất). Bản dev có thêm Quần đảo ở đầu hàng. Không xếp chữ L, không nút treo trên hàng.
 
 ### 4.1 "Việc cần làm" (`todo`)
 Danh sách tự sinh ở client từ trạng thái đã đồng bộ, không gọi server. Thứ tự ưu tiên cố định:

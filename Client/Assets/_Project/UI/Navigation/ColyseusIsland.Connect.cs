@@ -11,13 +11,15 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Dravio.Core.Net;
 
 namespace Dravio.UI.Navigation
 {
     internal sealed partial class ColyseusIsland
     {
         readonly string _executable, _directory, _runtime, _token;
-        readonly Uri _endpoint;
+        readonly EndpointList _endpoints;
+        readonly CertificatePins _pins;
 
         // These DTOs only describe Colyseus matchmaking and the private
         // local launch pipe. Player data never travels in the matchmaking POST.
@@ -54,19 +56,31 @@ namespace Dravio.UI.Navigation
             _runtime = Path.GetFullPath(runtime);
         }
 
+        // url: one origin, or primary and fallbacks separated by commas
+        // (EndpointList). Every origin passes the same checks and pins.
         internal ColyseusIsland(string url, string token)
+        {
+            if (token?.Length != 64) throw new ArgumentException("Invalid Colyseus origin or token");
+            foreach (char c in token)
+                if (!(c >= '0' && c <= '9') && !(c >= 'a' && c <= 'f')) throw new ArgumentException("Invalid token");
+            _endpoints = EndpointList.Parse(url, Origin);
+            _token = token;
+            // Misconfigured pins fail here, before any credential is sent.
+            bool secure = false;
+            foreach (var origin in _endpoints.Ordered()) secure |= origin.Scheme == Uri.UriSchemeHttps;
+            _pins = secure ? CertificatePins.FromEnvironment() : null;
+        }
+
+        static Uri Origin(string url)
         {
             if (!Uri.TryCreate(url, UriKind.Absolute, out var endpoint) ||
                 (endpoint.Scheme != Uri.UriSchemeHttps &&
                     !(endpoint.Scheme == Uri.UriSchemeHttp &&
                       (endpoint.Host == "127.0.0.1" || endpoint.Host == "[::1]"))) ||
                 endpoint.AbsolutePath != "/" || endpoint.Query.Length != 0 || endpoint.Fragment.Length != 0 ||
-                endpoint.UserInfo.Length != 0 || token?.Length != 64)
+                endpoint.UserInfo.Length != 0)
                 throw new ArgumentException("Invalid Colyseus origin or token");
-            foreach (char c in token)
-                if (!(c >= '0' && c <= '9') && !(c >= 'a' && c <= 'f')) throw new ArgumentException("Invalid token");
-            _token = token;
-            _endpoint = endpoint;
+            return endpoint;
         }
 
         async Task<Uri> StartHost(Channel channel, string token)
@@ -134,19 +148,51 @@ namespace Dravio.UI.Navigation
             return true;
         }
 
+        static async Task<HttpResponseMessage> Matchmake(HttpClient http, Uri origin, string key, string version,
+            CancellationToken cancellation)
+        {
+            using var payload = new StringContent("{\"token\":\"" + key + "\"" + version + "}", Encoding.UTF8, "application/json");
+            return await http.PostAsync(new Uri(origin, "matchmake/create/island"), payload, cancellation)
+                .ConfigureAwait(false);
+        }
+
         async Task JoinRoom(Channel channel, CancellationToken cancellation)
         {
             string key = _token ?? NewToken();
-            var origin = _endpoint ?? await StartHost(channel, key).ConfigureAwait(false);
-            using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false })
+            var handler = new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false };
+            if (_pins != null) handler.ServerCertificateCustomValidationCallback = (_, certificate, chain, errors) =>
+                _pins.Validate(certificate, chain, errors, DateTime.UtcNow);
+            using var http = new HttpClient(handler)
             {
                 MaxResponseContentBufferSize = 8192,
             };
             // The bundled solo host retains its existing protocol. Upgrade realm hosts first.
-            string version = _endpoint == null ? "" : ",\"client_version\":2";
-            using var payload = new StringContent("{\"token\":\"" + key + "\"" + version + "}", Encoding.UTF8, "application/json");
-            using var response = await http.PostAsync(new Uri(origin, "matchmake/create/island"), payload, cancellation)
-                .ConfigureAwait(false);
+            string version = _endpoints == null ? "" : ",\"client_version\":2";
+            Uri origin = null;
+            HttpResponseMessage answered = null;
+            if (_endpoints == null)
+            {
+                origin = await StartHost(channel, key).ConfigureAwait(false);
+                answered = await Matchmake(http, origin, key, version, cancellation).ConfigureAwait(false);
+            }
+            else
+            {
+                int left = _endpoints.Count;
+                foreach (var candidate in _endpoints.Ordered())
+                {
+                    left--;
+                    using var attempt = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+                    if (left > 0) attempt.CancelAfter(EndpointList.AttemptBudget);
+                    try { answered = await Matchmake(http, candidate, key, version, attempt.Token).ConfigureAwait(false); }
+                    // No response at all (DNS, route, TLS, connect stall): try the next origin.
+                    catch (Exception e) when (left > 0 && !cancellation.IsCancellationRequested &&
+                        (e is HttpRequestException || e is OperationCanceledException)) { continue; }
+                    origin = candidate;
+                    _endpoints.MarkGood(candidate);
+                    break;
+                }
+            }
+            using var response = answered;
             if (!response.IsSuccessStatusCode)
             {
                 if ((int)response.StatusCode == 426) throw new UpdateRequired();
@@ -173,6 +219,7 @@ namespace Dravio.UI.Navigation
             };
             var socket = channel.Socket;
             socket.Options.Proxy = null;
+            if (_pins != null) socket.Options.RemoteCertificateValidationCallback = _pins.Callback;
             await socket.ConnectAsync(address.Uri, cancellation).ConfigureAwait(false);
             using var greeting = await Receive(socket, new byte[512], 512, cancellation).ConfigureAwait(false);
             if (greeting.ReadByte() != Join) throw new InvalidDataException();

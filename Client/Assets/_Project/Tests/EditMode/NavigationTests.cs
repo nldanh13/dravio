@@ -65,6 +65,24 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Dialog_queue_shows_higher_priority_next_without_preempting()
+        {
+            var q = new DialogQueue<string>();
+            Assert.IsTrue(q.Enqueue("upgrade", DialogPriority.Action));
+            Assert.IsFalse(q.Enqueue("welcome", DialogPriority.Notice));
+            Assert.IsFalse(q.Enqueue("reward_a", DialogPriority.Reward));
+            Assert.IsFalse(q.Enqueue("sync", DialogPriority.Critical));
+            Assert.IsFalse(q.Enqueue("reward_b", DialogPriority.Reward));
+            Assert.AreEqual("upgrade", q.Current);
+            Assert.AreEqual("sync", q.CloseCurrent());
+            Assert.AreEqual("reward_a", q.CloseCurrent());
+            Assert.AreEqual("reward_b", q.CloseCurrent());
+            Assert.AreEqual("welcome", q.CloseCurrent());
+            Assert.IsNull(q.CloseCurrent());
+            Assert.AreEqual(0, q.Waiting);
+        }
+
+        [Test]
         public void Toasts_cap_at_two_and_evict_oldest()
         {
             var t = new ToastSlots<string>();

@@ -23,6 +23,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { validateSave } from './accounts.mjs';
 import { ensureMail, sendCampaign } from './mail.mjs';
+import { ensureSchema } from './schema.mjs';
 
 export const MAX_ACCOUNTS = 5000;
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -36,7 +37,7 @@ export function parseAccounts(text) {
 }
 
 export async function ensureRestore(pool) {
-  await pool.query(`
+  await ensureSchema(pool, `
     CREATE TABLE IF NOT EXISTS dravio_restore_jobs (
       realm_id text NOT NULL REFERENCES dravio_realms, restore_id uuid NOT NULL DEFAULT gen_random_uuid(),
       reason text NOT NULL CHECK (reason ~ '^[a-z0-9_-]{1,40}$'),
@@ -51,7 +52,9 @@ export async function ensureRestore(pool) {
       PRIMARY KEY (realm_id, restore_id, account_id),
       FOREIGN KEY (realm_id, restore_id) REFERENCES dravio_restore_jobs,
       FOREIGN KEY (realm_id, account_id) REFERENCES dravio_profiles
-    )`);
+    );
+    CREATE INDEX IF NOT EXISTS dravio_restore_items_account ON dravio_restore_items (realm_id, account_id)`,
+    { advisory: [93421, 11] });
 }
 
 async function stagingRows(source, realmId, accounts) {

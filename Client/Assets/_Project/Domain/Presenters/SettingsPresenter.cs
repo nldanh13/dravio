@@ -64,6 +64,9 @@ namespace Dravio.Domain.Presenters
                     var bat = Toggle("settings.display.battery_saver", "battery_saver", "ui.set.battery", v.BatterySaver, lang);
                     bat.DescText = Loc.Get("ui.set.battery.desc", lang);
                     rows.Add(bat);
+                    var auto = Toggle("settings.display.auto_performance", "auto_performance", "ui.set.auto_perf", v.AutoPerformance, lang);
+                    auto.DescText = Loc.Get("ui.set.auto_perf.desc", lang);
+                    rows.Add(auto);
                     break;
                 }
                 case "access":
@@ -90,6 +93,17 @@ namespace Dravio.Domain.Presenters
                              })
                     {
                         var r = Toggle("settings.notify.push." + key, "push." + key, "ui.set.push." + key, on, lang);
+                        if (!v.PushMaster)
+                        {
+                            r.Enabled = false;
+                            r.DisabledReasonText = Loc.Get("ui.set.push.master_off", lang);
+                        }
+                        rows.Add(r);
+                    }
+                    foreach (var (key, on) in new[] { ("attack", v.PushAttack), ("rally", v.PushRally) })
+                    {
+                        var r = Toggle("settings.notify.push." + key, "push." + key, "ui.set.push." + key, on, lang);
+                        r.DescText = Loc.Get("ui.set.push.critical.desc", lang);
                         if (!v.PushMaster)
                         {
                             r.Enabled = false;
@@ -183,6 +197,7 @@ namespace Dravio.Domain.Presenters
                 case "quality": n.Quality = option; break;
                 case "fps": n.Fps = option == "60" ? 60 : 30; break;
                 case "battery_saver": n.BatterySaver = !n.BatterySaver; break;
+                case "auto_performance": n.AutoPerformance = !n.AutoPerformance; break;
                 case "text_scale": n.TextScalePct = int.TryParse(option, out var p) && Array.IndexOf(TextScales, p) >= 0 ? p : 100; break;
                 case "ui_scale": n.UiScalePct = int.TryParse(option, out var u) && Array.IndexOf(UiScales, u) >= 0 ? u : SettingsDefaults.UiScalePct; break;
                 case "high_contrast": n.HighContrast = !n.HighContrast; break;
@@ -196,6 +211,8 @@ namespace Dravio.Domain.Presenters
                 case "push.quest": n.PushQuest = !n.PushQuest; break;
                 case "push.research": n.PushResearch = !n.PushResearch; break;
                 case "push.event": n.PushEvent = !n.PushEvent; break;
+                case "push.attack": n.PushAttack = !n.PushAttack; break;
+                case "push.rally": n.PushRally = !n.PushRally; break;
                 case "lang": n.Lang = option == "en" ? "en" : "vi"; break;
             }
             return n;

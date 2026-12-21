@@ -58,6 +58,28 @@ Mã màu là điểm xuất phát; chốt lại sau khi kiểm tra tương phả
 
 Chia sẻ rig theo họ (6 rig), chia sẻ material, atlas texture để giảm draw call (D21 hiệu năng).
 
+### 6.1 Không gian màu (chốt 21/12/2026)
+- Dự án dùng **Linear Color Space** (`Client/ProjectSettings/ProjectSettings.asset`, `m_ActiveColorSpace: 1`). Ánh sáng, sương, lửa và hạt hòa trộn đúng vật lý hơn. `minSdk 26` (Android 8) nên mọi máy mục tiêu có OpenGL ES 3 hoặc Vulkan; không hỗ trợ GLES 2.
+- Màu trong JSON, palette skin và màu đỉnh (vertex color) vẫn viết theo **sRGB** như trên Photoshop. Shader tự đổi sang linear một lần (`#ifndef UNITY_COLORSPACE_GAMMA … GammaToLinearSpace`). Không đổi `color.linear` trong C# cho mesh dùng shader Dravio, nếu không sẽ đổi hai lần. Mesh dùng `Sprites/Default` thì phải tự đổi trong C# (xem `CourierTrail.cs`).
+- Xuất ảnh từ Photoshop/Blender: hồ sơ **sRGB IEC61966-2.1**, 8 bit mỗi kênh, nhúng profile. Không xuất Display P3 hoặc Adobe RGB; nếu vẽ trên Mac/iPad dải P3 thì bật soft-proof sRGB khi vẽ màu lửa/băng.
+- Texture màu (albedo, UI, icon) để `sRGB` bật; mask, normal map, dữ liệu noise để `sRGB` tắt.
+- Duyệt màu cuối cùng trên **máy Android thật** (ít nhất một máy LCD tầm thấp và một máy OLED), không duyệt chỉ trên màn hình thiết kế. Khi đổi không gian màu, UI bán trong suốt có thể sáng hơn một chút vì trộn alpha trong linear; kiểm lại overlay, bóng và thanh tiến trình.
+
+### 6.2 Chuẩn nhập asset tự động
+`Client/Assets/_Project/Editor/DravioAssetImportRules.cs` ép chuẩn ngay lúc nhập, luật nằm trong `Client/tools/asset-import-rules.json`, CI kiểm lại `.meta` bằng `node Client/tools/check-asset-imports.mjs`.
+
+| Nhóm (theo thư mục) | Trần cỡ | Mipmap | Android | Ghi chú |
+|---|---|---|---|---|
+| `/UI/` | 2048 | Tắt | ASTC 4x4 | Ép kiểu Sprite |
+| `/Dragons/` | 1024 | Bật | ASTC 6x6 | Khớp trần texture rồng ở bảng trên |
+| Còn lại | 2048 | Bật | ASTC 6x6 | Sprite/GUI luôn tắt mipmap |
+| `Resources/Skins/` | Ảnh gốc ≤ 1024 px | Tắt | Không nén | Do `SkinTextureImporter` quản lý |
+
+- Mọi ảnh tắt **Read/Write**. Ảnh cần đọc pixel lúc chạy phải đặt trong thư mục `ReadWrite/`.
+- Ảnh gốc lớn hơn 4096 px bị báo lỗi khi nhập và trong CI.
+- Âm thanh: `/Music/` và `/Ambience/` dùng **Streaming** (Vorbis 0,5, nạp nền); còn lại là hiệu ứng, **Compressed In Memory** (Vorbis 0,6).
+- Skin UI hiện để không nén (89 ảnh, khoảng 23,5 MB RGBA32 nếu nạp hết). Nên thử ASTC 4x4 cho icon và chân dung khi có thời gian kiểm 9-slice trên máy thật.
+
 ## 7. Quy trình duyệt
 1. Moodboard và 3 concept phong cách cho Rồng Mộc. Chọn một.
 2. Turnaround 6 họ ở giai đoạn trưởng thành, kiểm tra silhouette ở zoom xa.

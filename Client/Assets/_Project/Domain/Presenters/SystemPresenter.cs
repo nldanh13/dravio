@@ -9,6 +9,9 @@ namespace Dravio.Domain.Presenters
     /// <summary>Màn hệ thống L5 trong P1 (S01-system §2). <c>playtime_limit</c> (S12) chưa làm: PLAYTIME_LIMIT là P3.</summary>
     public enum SystemKind { ForceUpdate, Maintenance, SessionReplaced, OfflineFull, TakeoverRequired }
 
+    /// <summary>Chỉ báo mạng không chặn chạm trước khi tới màn offline_full.</summary>
+    public enum ConnectionCue { None, Spinner, Banner }
+
     public sealed class SystemScreenVM
     {
         public SystemKind Kind;
@@ -67,6 +70,22 @@ namespace Dravio.Domain.Presenters
 
         public static bool ShouldShowOffline(bool online, long offlineSince, long now) =>
             !online && offlineSince >= 0 && now - offlineSince >= OfflineFullAfterSeconds;
+
+        /// <summary>Mất mạng dưới mốc này chỉ hiện biểu tượng xoay nhỏ ở góc (MOBILE_RECONNECT_V1 §4: 0–3 giây).</summary>
+        public const long ConnectionBannerAfterSeconds = 3;
+
+        /// <summary>
+        /// Chỉ báo mạng nhiều tầng, không khóa màn: đang đồng bộ hoặc mất mạng dưới 3 giây → xoay nhỏ ở góc;
+        /// 3–30 giây → dải "Đang kết nối lại…" không chặn chạm; từ 30 giây → màn offline_full (S11) thay thế.
+        /// </summary>
+        public static ConnectionCue Cue(bool online, bool syncing, long offlineSince, long now)
+        {
+            if (online) return syncing ? ConnectionCue.Spinner : ConnectionCue.None;
+            if (offlineSince < 0) return ConnectionCue.Spinner;
+            long away = now - offlineSince;
+            if (away >= OfflineFullAfterSeconds) return ConnectionCue.None;
+            return away >= ConnectionBannerAfterSeconds ? ConnectionCue.Banner : ConnectionCue.Spinner;
+        }
 
         /// <summary>Mã lỗi biên nhận dẫn tới màn hệ thống (H06 §1 bước 3); null = toast bình thường.</summary>
         /// <summary>

@@ -10,13 +10,26 @@ import { compatible } from './version.mjs';
 import { createSupport } from './support.mjs';
 import { ambientFlights } from './ambient.mjs';
 import { inArea, nearby, bucket } from './area.mjs';
+import { blocksSocial } from './killswitch.mjs';
+import { limitUpgrades } from './edge.mjs';
+import { sealMode, openSeal } from './seal.mjs';
 
 const seconds = () => Math.floor(Date.now() / 1000);
 const duels = new Set(['challenge','accept','decline']);
 const guild = new Set(['create','join','leave','chat','rally','support','resolve','beacon','block','unblock','report']);
 const invalid = 'Không thể đồng bộ. Vui lòng thử lại.';
+// Cost classes per command. Every command already shares the per-socket
+// bucket (burst 10, 4/s) and is followed by a snapshot read. Commands that
+// write membership, governance, reports or tickets take row locks and
+// several statements, so a valid account may not repeat them at that rate:
+// they also draw from a slow per-account bucket (burst 6, 6 per minute).
+// Chat keeps its own database-backed limit in alliance.mjs.
+export const heavyOps = new Set(['create','join','leave','rally','block','unblock','report','ticket',...govOps]);
+export const HEAVY_BURST = 6, HEAVY_PER_MINUTE = 6;
+export const heavyBucket = () => bucket(HEAVY_BURST, HEAVY_PER_MINUTE / 60);
 
-export async function startSocial({pool, redis, realmId, authenticate, meter, fence, minimum = 1}) {
+export async function startSocial({pool, redis, realmId, authenticate, meter, fence, minimum = 1, edge = {trustProxy:false, perPrefix:64}, switches = null, events = null, battleInputs = null}) {
+  const seal = sealMode();
   const port = Number(process.env.DRAVIO_REALM_SOCIAL_PORT ?? 2568);
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw Error('Invalid social port');
   const ambient = process.env.DRAVIO_REALM_AMBIENT === '1';
@@ -24,15 +37,38 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
   const profile = id => players.get(id);
   let closing = false, refresh;
   const inflight = new Set();
-  const stats = { connections: 0, commands: 0, limited: 0, rejected: 0, duels: 0 };
+  const stats = { connections: 0, commands: 0, limited: 0, throttled: 0, rejected: 0, duels: 0, capped: 0, unsealed: 0 };
+  // Keyed by account, not socket: reconnecting does not refill the bucket.
+  const heavy = new Map();
+  const allowHeavy = id => {
+    let allow = heavy.get(id);
+    if (!allow) heavy.set(id, allow = heavyBucket());
+    return allow();
+  };
+  // The roster is identical for every viewer: build it once per change, not
+  // once per recipient (O(n) instead of O(n²) on each fan-out). Every change
+  // to peers or player profiles goes through notify().
+  let rosterVersion = 0, rosterBuilt = -1, roster = [];
+  function sharedRoster() {
+    if (rosterBuilt !== rosterVersion) {
+      roster = [];
+      for (const id of peers.keys()) {
+        const { name, power, hq } = profile(id);
+        roster.push({id, name, power, hq});
+      }
+      rosterBuilt = rosterVersion;
+    }
+    return roster;
+  }
   function notify() {
+    rosterVersion++;
     if (refresh || closing) return;
     refresh = setTimeout(() => {
       refresh = null;
       for (const peer of peers.values()) update(peer);
     }, 80);
   }
-  const arena = await createDuels({pool, realmId, fence, profile, online: id => peers.has(id)});
+  const arena = await createDuels({pool, realmId, fence, profile, online: id => peers.has(id), battleInputs});
   const alliance = await createAllianceService({pool, redis, realmId, notify, profile, fence, online:()=>[...players].map(([id,p])=>({id,power:p.power}))});
   const support = process.env.DRAVIO_REALM_SUPPORT === '1' ? await createSupport({pool,realmId,fence}) : null;
   // Balance config hand-off: the version rides on every state push (heartbeat).
@@ -46,6 +82,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
   });
   status.maxConnections = meter().limit * 2 + 32;
   const sockets = new WebSocketServer({server:status, path:'/', maxPayload:2048, perMessageDeflate:false});
+  limitUpgrades(status, { ...edge, total: status.maxConnections, onLimited: () => { stats.capped++; } });
   const allowLogin = bucket(40, 20);
   const present = p => peers.get(p.id) === p && players.has(p.id);
   function send(p, payload) {
@@ -81,7 +118,12 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
   function run(p, data) {
     p.processing = true;
     stats.commands++;
-    return track(command(p, data).catch(err => {
+    const started = performance.now();
+    const op = data.op;
+    return track(command(p, data).then(() => {
+      if (p.id && op !== 'auth' && op !== 'refresh' && op !== 'watch')
+        events?.emit('social.command', {player:events.player(p.id), op, ok:true, ms:Math.round(performance.now()-started)});
+    }, err => {
       stats.rejected++;
       send(p, {op:'error', ack:data.op, text:err?.publicMessage || invalid, code:err?.publicCode});
     }).finally(() => finish(p)));
@@ -92,13 +134,8 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
     const inbox = mail ? await mail.list(p.id) : [];
     if (!present(p)) return;
     const now = seconds();
-    const roster = [];
-    for (const id of peers.keys()) {
-      const { name, power, hq } = profile(id);
-      roster.push({id, name, power, hq});
-    }
     send(p, { op:'state', ack, me:p.id, now, hq:profile(p.id).hq,
-      players:roster, watch:p.focus, actors:[...nearby(players, p.focus, now), ...(ambient ? ambientFlights(p.focus, now, peers.size) : [])], ...details,
+      players:sharedRoster(), watch:p.focus, actors:[...nearby(players, p.focus, now), ...(ambient ? ambientFlights(p.focus, now, peers.size) : [])], ...details,
       sites:profile(p.id).sites.filter(s => inArea(p.focus, s.x, s.y)),
       ...arena.offer(p.id), duel:p.duel, supportAvailable:!!support, tickets, ticketReceipt:receipt,
       config:config.heartbeat(), mail:inbox });
@@ -130,6 +167,12 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
         send(p, {op:'error', ack:'auth', code:'CLIENT_UPDATE_REQUIRED'});
         return p.ws.close(4006);
       }
+      const sealed = data.seal === 1 && seal !== 'off';
+      if (seal === 'required' && !sealed) {
+        stats.unsealed++;
+        send(p, {op:'error', ack:'auth', code:'CLIENT_UPDATE_REQUIRED'});
+        return p.ws.close(4006);
+      }
       const id = await authenticate(data.token);
       if (p.ws.readyState !== WebSocket.OPEN || closing) return;
       if (!id || !players.has(id) || peers.has(id)) return p.ws.close(4003);
@@ -137,13 +180,27 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       p.clientVersion = data.client_version ?? 1;
       p.id = id;
       peers.set(id, p);
+      rosterVersion++;
+      // Announce the nonce before any state, then accept only sealed frames.
+      if (sealed) {
+        p.seal = openSeal(data.token);
+        send(p, {op:'seal', nonce:p.seal.nonce});
+      }
       try { p.duel = await arena.load(id); }
       catch { return p.ws.close(1011); }
       if (p.ws.readyState !== WebSocket.OPEN || !present(p)) return;
       clearTimeout(p.timer);
       notify();
     } else if (!present(p)) return p.ws.close(4003);
-    else if (data.op === 'watch') {
+    else if (heavyOps.has(data.op) && !allowHeavy(p.id)) {
+      stats.throttled++;
+      reject('Bạn thao tác quá nhanh. Vui lòng đợi một phút rồi thử lại.');
+    }
+    else if (switches && blocksSocial(switches.paused, data.op)) {
+      // Kill switch: refuse only this subsystem, keep the socket and state.
+      events?.emit('social.command', {player:events.player(p.id), op:data.op, paused:blocksSocial(switches.paused, data.op)});
+      reject('Tính năng này đang tạm bảo trì. Các phần khác vẫn hoạt động bình thường.');
+    } else if (data.op === 'watch') {
       if (!Number.isInteger(data.x) || data.x < 0 || data.x >= 32 ||
           !Number.isInteger(data.y) || data.y < 0 || data.y >= 24) reject('Vị trí ngoài bản đồ.');
       p.focus = {x:data.x, y:data.y};
@@ -183,6 +240,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
     ws.on('pong', () => { p.alive = true; });
     ws.on('close', () => {
       clearTimeout(p.timer);
+      p.seal?.close();
       if (peers.get(p.id) === p) {
         peers.delete(p.id);
         arena.drop(p.id);
@@ -193,7 +251,10 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       if (closing) return ws.close(1012);
       if (binary || !p.allow()) { stats.limited++; return ws.close(4008); }
       let data;
-      try { data = JSON.parse(bytes.toString('utf8')); } catch { return ws.close(4000); }
+      if (p.seal) {
+        data = p.seal.open(bytes.toString('utf8'));
+        if (!data) { stats.unsealed++; return ws.close(4009); }
+      } else try { data = JSON.parse(bytes.toString('utf8')); } catch { return ws.close(4000); }
       if (typeof data?.op !== 'string' || data.op.length > 20) return ws.close(4000);
       // A click during an unsolicited push must not be lost. Bound the
       // queue to a single command from an authenticated session.

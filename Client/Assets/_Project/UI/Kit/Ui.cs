@@ -161,11 +161,20 @@ namespace Dravio.UI.Kit
             b.Background.sprite = kind == ButtonKind.Round ? SpriteFactory.Circle() : SpriteFactory.Rounded(radius);
             b.Background.type = UnityEngine.UI.Image.Type.Sliced;
             b.Background.raycastTarget = true;
+            if (kind == ButtonKind.Icon || kind == ButtonKind.Secondary)
+            {
+                // 48 đơn vị UI chỉ còn ~34–40 dp thật trên điện thoại ngang cao 360–412 dp (cỡ giao diện 85%).
+                // Nút nhỏ (đóng, bật khiên, xuất kích phụ) được nới vùng chạm vô hình tới 48 dp, tối đa nửa khe 8.
+                float slop = CanvasFit.TouchSlop(Mathf.Min(sz.x, sz.y));
+                b.Background.raycastPadding = new Vector4(-slop, -slop, -slop, -slop);
+            }
             b.Skinned = Skin.Apply(b.Background, "button." + kind.ToString().ToLowerInvariant());
 
             b.Outline = Ring(bgRt, "Outline", Tokens.TextSecondary, kind == ButtonKind.Round ? 64 : radius, 2f);
 
-            bool hudSide = kind == ButtonKind.Icon && uxId != null && uxId.StartsWith("island.side.", System.StringComparison.Ordinal);
+            // Nút vuông của HUD đảo (cột phải + nhóm mục tiêu có Việc cần làm) dùng art biểu tượng như nút tròn.
+            bool hudSide = kind == ButtonKind.Icon && uxId != null &&
+                (uxId.StartsWith("island.side.", System.StringComparison.Ordinal) || uxId == "island.main.todo");
             if (kind == ButtonKind.Round || hudSide)
             {
                 string hud = uxId == null ? null : uxId.Substring(uxId.LastIndexOf('.') + 1);
@@ -183,7 +192,7 @@ namespace Dravio.UI.Kit
             }
             if (kind == ButtonKind.Round)
             {
-                // Biểu tượng 32 dp trong vòng tròn + nhãn 12 sp bên dưới (C-01c).
+                // Biểu tượng 32 dp trong vòng tròn (56 dp trên HUD đảo) + nhãn 12 sp bên dưới (C-01c).
                 b.Label = Text(bgRt, "Icon", "", Tokens.TypeLabel, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
                 Stretch(b.Label.rectTransform);
                 b.Caption = Text(rt, "Caption", label, Tokens.TypeCaption, Tokens.TextOnScene, TextAnchor.UpperCenter, true);
@@ -261,17 +270,39 @@ namespace Dravio.UI.Kit
         }
 
         /// <summary>Chip nguyên tố: màu + chữ tên (không chỉ dựa vào màu, D21.29), cao 24 dp.</summary>
+        const float ElementChipGlyph = 14;
+
+        /// <summary>
+        /// Đặt biểu tượng hình học của nguyên tố lên giữa một ô màu (chip, chấm, huy hiệu), cùng màu chữ của chip.
+        /// Trả null với nguyên tố lạ; ô màu vẫn giữ nhưng nơi gọi phải có chữ đi kèm.
+        /// </summary>
+        public static Image ElementGlyph(RectTransform host, string elementId, float sizeDp)
+        {
+            var sprite = SpriteFactory.ElementIcon(elementId);
+            if (sprite == null) return null;
+            var icon = Image(host, "Glyph", Tokens.ElementGlyph(elementId));
+            icon.sprite = sprite;
+            icon.preserveAspect = true;
+            Place(icon.rectTransform, Center, Vector2.zero, new Vector2(sizeDp, sizeDp));
+            Le(icon).ignoreLayout = true;
+            return icon;
+        }
+
         public static RectTransform ElementChip(Transform parent, string elementId, string name)
         {
             var bg = Image(parent, "Chip_" + elementId, Tokens.Element(elementId), 12);
             // Khung chip từ skin vẫn tô màu nguyên tố (màu là thông tin, D21.29).
             if (Skin.Apply(bg, "frame.chip")) bg.color = Tokens.Element(elementId);
+            // Hình nguyên tố đứng trước tên: không thông tin nào chỉ dựa vào màu (UX07 §1.4).
+            var glyph = ElementGlyph(bg.rectTransform, elementId, ElementChipGlyph);
+            float lead = glyph != null ? ElementChipGlyph + 4 : 0;
+            if (glyph != null) Place(glyph.rectTransform, MiddleLeft, new Vector2(8, 0), new Vector2(ElementChipGlyph, ElementChipGlyph));
             var t = Text(bg.rectTransform, "Text", name, Tokens.TypeCaption, Tokens.ElementGlyph(elementId), TextAnchor.MiddleCenter);
-            Stretch(t.rectTransform, 8, 8, 0, 0);
+            Stretch(t.rectTransform, 8 + lead, 8, 0, 0);
             if (Tokens.ElementNeedsOutline(elementId))
                 Ring(bg.rectTransform, "Outline", Tokens.DarkElementOutline, 12, 2);
             var le = Le(bg);
-            le.preferredWidth = t.preferredWidth + 16;
+            le.preferredWidth = t.preferredWidth + 16 + lead;
             le.preferredHeight = TextHeight(t, le.preferredWidth - 16, 24);
             bg.rectTransform.sizeDelta = new Vector2(le.preferredWidth, le.preferredHeight);
             return bg.rectTransform;

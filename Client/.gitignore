@@ -25,3 +25,6 @@
 /Integration/**/obj/
 /tools/EditorBridge/bin/
 /tools/EditorBridge/obj/
+# Webhook báo lỗi QA chỉ tồn tại trong lúc build (AndroidTrialBuild -dravioQa)
+/Assets/_Project/Resources/QaReportEndpoint.txt
+/Assets/_Project/Resources/QaReportEndpoint.txt.meta

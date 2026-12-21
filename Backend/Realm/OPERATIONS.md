@@ -1,5 +1,7 @@
 # Vận hành vương quốc Dravio trên máy phát triển
 
+Gặp sự cố: mở [sổ tay xử lý sự cố](RUNBOOKS.md) trước.
+
 Vẫn dùng dự án Unity trong `Client`. Chế độ vương quốc lưu hồ sơ trong PostgreSQL và dùng Redis cho thông báo. Bản lưu đảo cá nhân trên máy được giữ riêng. Mọi cổng của cấu hình này chỉ lắng nghe trên máy hiện tại.
 
 ## Mở vương quốc trên Windows
@@ -67,7 +69,7 @@ Lưu bản dump cùng bản sao mã hóa của thư mục thông tin đăng nh�
 
 ## Giới hạn thử nghiệm
 
-Cấu hình mặc định dùng một tiến trình cho vương quốc `home`, 32 phiên đảo và trần 5.000 tài khoản. Trần tài khoản không phải kết quả đo số người chơi đồng thời. Chế độ dự phòng chỉ bảo vệ tiến trình máy chủ game. PostgreSQL và Redis vẫn là từng dịch vụ đơn lẻ. Chưa mở cổng Internet hay cam kết thời gian hoạt động. Khi triển khai riêng, dùng `node host.mjs` cùng `DATABASE_URL`, `REDIS_URL`, `DRAVIO_ISLAND_SERVER` trỏ đến tệp thực thi bằng đường dẫn tuyệt đối và `DRAVIO_REALM_ID`. Cần HTTPS/WSS qua proxy, quản lý bí mật, sao lưu ngoài máy, kiểm thử tải và phương án phục hồi trước khi mở cho người chơi bên ngoài.
+Cấu hình mặc định dùng một tiến trình cho vương quốc `home`, 32 phiên đảo và trần 5.000 tài khoản. Trần tài khoản không phải kết quả đo số người chơi đồng thời. Chế độ dự phòng chỉ bảo vệ tiến trình máy chủ game. PostgreSQL và Redis vẫn là từng dịch vụ đơn lẻ. Chưa mở cổng Internet hay cam kết thời gian hoạt động. Khi triển khai riêng, dùng `node host.mjs` cùng `DATABASE_URL`, `REDIS_URL`, `DRAVIO_ISLAND_SERVER` trỏ đến tệp thực thi bằng đường dẫn tuyệt đối và `DRAVIO_REALM_ID`. Cần HTTPS/WSS qua proxy, quản lý bí mật, sao lưu ngoài máy, kiểm thử tải và phương án phục hồi trước khi mở cho người chơi bên ngoài. Các lớp chống DDoS, ký gói tin, ghim chứng chỉ, xác thực thiết bị, duyệt hai lớp và bí mật từ file nằm trong [SECURITY.md](SECURITY.md).
 
 
 WebSocket xã hội sử dụng `DRAVIO_REALM_SOCIAL_URL` cùng mã tài khoản của `DRAVIO_REALTIME_TOKEN`. Chỉ cấp mã cho người được mời. Mặc định liên minh dùng tin nhắn có sẵn, tối đa 3 lần trong 10 giây. Chỉ đặt `DRAVIO_REALM_CHAT=private` trên máy chủ cho nhóm kín đã thống nhất cách quản lý chat. Chế độ này cho phép văn bản tối đa 200 ký tự với bộ lọc cơ bản. Có báo cáo và mute chat trong nhóm kín (xem mục nâng cấp dưới); chưa đủ kiểm duyệt dành cho dịch vụ công cộng. Lịch sử chat hiển thị tối đa 30 tin từ thời điểm gia nhập. Máy chủ dọn tin cũ và kết quả tập kết đã chốt sau 30 ngày theo lô.
@@ -147,7 +149,7 @@ Tiếp tục trên cùng Unity Boot, hồ sơ và Realm kín. Không đổi pin,
 1. Thông báo bảo trì và dừng standby trước để không tự tiếp quản trong maintenance. Gửi SIGTERM đến host (service manager/container trên Linux; không dùng kill cưỡng bức).
 2. Host ngừng cạnh tranh nhận phiên và lệnh mới, từ chối admission; social ngừng nhận lệnh mới và chờ tác vụ đang xử lý, đóng kết nối. Tác vụ còn xếp hàng chưa xử lý có thể bị bỏ, không nhận ACK thành công.
 3. Worker thoát qua EOF; chờ commit các frame đảo đang xử lý xuống PostgreSQL trước khi đóng worker và giải phóng Redis/DB/lease. Exit khác 0 hoặc quá timeout 30 giây là bảo trì không sạch; không coi như đã lưu đủ. Kiểm tra health/lease và bản lưu/receipt ở môi trường quản trị trước restart.
-4. Khởi động host mới rồi standby; kiểm tra /healthz nội bộ, kết nối lại cả hai đường và gửi lại lệnh đảo chưa nhận receipt bằng cùng ID. Phiếu hỗ trợ cũng dedupe theo ID. Không hứa mọi thao tác chat/social chưa ACK là idempotent. Đảo hiện không có dirty:islands cache trong Redis; đoàn rồng dùng mốc UTC máy chủ và tự đối soát khi đọc lại, chưa có cơ chế đóng băng giờ chiến tranh hoặc cộng bù bảo trì.
+4. Khởi động host mới rồi standby; kiểm tra /healthz nội bộ, kết nối lại cả hai đường và gửi lại lệnh đảo chưa nhận receipt bằng cùng ID. Phiếu hỗ trợ cũng dedupe theo ID. Không hứa mọi thao tác chat/social chưa ACK là idempotent. Đảo hiện không có dirty:islands cache trong Redis; đoàn rồng dùng mốc UTC máy chủ và tự đối soát khi đọc lại, chưa có cơ chế đóng băng giờ chiến tranh hoặc cộng bù bảo trì. Trước khi bật PvP đánh đảo phải có Đình chiến 30–60 phút sau mỗi lần mở lại ([G3.05](../../Docs/GDD-2.0/05-Production/P3-IAP-GUARDRAILS-V1.md#g305-đình-chiến-sau-bảo-trì)).
 
 Regression với PostgreSQL thật giữ row lock trên hồ sơ trong khi gửi mutation, chờ phát hiện blocking rồi SIGTERM; nhả lock, xác minh exit thành công, sequence đã ghi và replay không ghi lần hai. Từ Backend/Realm, với ba biến test và DB/schema dùng một lần như hướng dẫn ở trên: `node load.mjs 32 20 --drain-live` / `node load.mjs 64 20 --drain-live`. Hai lượt giữ toàn bộ phiên sống đến khi SIGTERM; lần 64 có 1.280 read, 64 write, 64/64 resume + retry nguyên receipt; p95 read 67,30 ms, open 254,00 ms, resume 260,79 ms (loopback, không phải SLA mobile/production). Đồng hồ server không tiến theo 1.000 lần poll client nhanh và clamp khi giờ server lùi; không dựa nhịp heartbeat để treo tài khoản khi mạng chậm. Chưa có attestation hay obfuscation mới.
 
@@ -194,3 +196,115 @@ Giữ P1 freeze, cùng cảnh Boot và tiến trình server, không mở IAP/ti�
 - Bài thử `Backend/Realm/test/governance.test.mjs` sử dụng schema riêng; chỉnh timestamp SQL fixture để mô phỏng 48h/5/7/30 ngày và 72h. Không có GM/clock bypass production. C# transport journey bật gate trong realm disposable, kiểm rank, promote/retry và reconnect. PlayMode có regression UI xác nhận, quyền và probation.
 - **Chưa làm:** công trình liên minh (D14/D16/D18), phân quyền mời/duyệt/thư bang, phá công trình, shield chống phản bội, vùng đảo cá nhân dormant, PvP/KvK, đóng góp kinh tế, push và webhook ngoài; cần design/gate. Không bắt đầu OAuth, merge Guest hay force logout: D01/D23 giữ phiên đầu, từ chối kết nối trùng 409, có kiểm thử lần đăng nhập tranh chấp và receipt. Đăng nhập/cấp lại mã vẫn là tài khoản nội bộ, không tuyên bố Guest/OAuth đã làm.
 - Xóa account: chưa có endpoint phục vụ thật. Cần xác minh sở hữu, nút xóa ngay hoặc theo lịch/hủy được và thực thi cleanup mọi store, OAuth, backup/retention, ledger hợp pháp, kiểm restore không tái tạo UID xóa. Không ghi PII hoặc chạy xóa dữ liệu thật trong thử nghiệm. Đối chiếu [Apple – Offering account deletion in your app](https://developer.apple.com/support/offering-account-deletion-in-your-app/) và [Google Play – Account deletion requirements](https://support.google.com/googleplay/android-developer/answer/13327111) trước khi phát hành; không coi lịch chờ 14 ngày là mặc định pháp lý.
+
+## Vận hành dữ liệu lớn: công tắc ngắt, cảnh báo kinh tế, phân tích, truy vết và phục hồi thảm họa (21/12/2026)
+
+Không đổi pin, manifest, gate, giá hay nội dung P1. Không có dịch vụ production nào trong repo; các lệnh dưới đây chạy với biến môi trường đã cấp riêng, không ghi URL, mật khẩu, webhook hay token vào lệnh, GitHub hoặc nhật ký. `DATABASE_URL`, `REDIS_URL`, `DRAVIO_ANALYTICS_SALT`, `DRAVIO_ALERT_SLACK_WEBHOOK` và `DRAVIO_ALERT_TELEGRAM_TOKEN` cũng nhận dạng `<TÊN>_FILE` như các bí mật khác của host (bắt buộc khi `DRAVIO_REALM_SECRETS=file`), áp dụng cho `host.mjs`, `ops.mjs`, `analytics.mjs` và `dr.mjs status`.
+
+### Công tắc ngắt từng tính năng (`killswitch.mjs`, `ops.mjs`)
+
+Luôn bật, không cần cờ. Trạng thái nằm trong hash Redis `dravio:<realm>:kill`, mỗi thay đổi được phát qua kênh Redis nên host chính áp dụng dưới 1 giây (kiểm thử đo trên loopback), và host tự đọc lại mỗi 5 giây nếu lỡ tin. Nếu Redis tạm mất, host giữ trạng thái đã biết, không tự mở lại.
+
+```powershell
+$env:DRAVIO_OPERATOR = 'Tên người trực'
+node ops.mjs status home
+node ops.mjs pause home breeding "Lỗi nhận trứng lặp ở bản 1.2.0"
+node ops.mjs resume home breeding "Đã vá ở 1.2.1, kiểm lại ledger"
+```
+
+- Tính năng hiện có: `breeding` (Hang Lai Tạo), `hatchery`, `crafting`, `gear`, `mail`, `quests`, `pve`, `expeditions`, `survival` (lệnh đảo) và `rally` (Tập kết), `beacon` (Hải đăng), `duel`, `chat`, `alliance`, `tickets` (social). Cửa hàng Sự kiện và Quà Liên minh chưa tồn tại; module mới phải tự đăng ký trong `FEATURES` trước khi phát hành.
+- Lệnh đảo bị tắt nhận `FEATURE_LOCKED` (mã có sẵn trong error catalog, không side effect, vẫn tiêu sequence như mọi lệnh bị từ chối). Lệnh social bị tắt nhận thông báo "Tính năng này đang tạm bảo trì". Phần còn lại của đảo, bản đồ và kết nối vẫn chạy. Mã riêng `FEATURE_PAUSED` cần quyết định sửa error catalog đã khóa, chưa làm.
+- Chỉ chặn **thao tác mới**. Timer đã chạy (ví dụ một lượt lai đang ấp) vẫn kết toán theo quy tắc hiện hành. Nếu lỗi nằm trong chính phần kết toán, dùng bảo trì toàn realm.
+- Mỗi lần đổi được ghi trước vào `dravio_ops_audit` (người, lý do, thời điểm). Trigger PostgreSQL từ chối UPDATE, DELETE và TRUNCATE trên bảng này. Đây chưa phải Maker–Checker hay phân quyền GM; phần đó do luồng bảo mật phụ trách.
+
+### Cảnh báo dị thường kinh tế (`economy.mjs`, `alerts.mjs`)
+
+Bật bằng `DRAVIO_REALM_ECONOMY=1` trên host chính và standby. Worker C# thêm khối `economy` chỉ dành cho host vào projection (số dư theo loại, số trứng theo độ hiếm kể cả trứng đang ấp, số rồng sở hữu, tổng vật phẩm), không gửi cho người chơi khác. Host so với lần quan sát trước của từng tài khoản (mốc lưu trong `dravio_economy_marks`, nên phần sản lượng offline cũng được tính khi mở lại), cộng dồn trong RAM rồi mỗi 30 giây ghi một dòng cho mỗi chỉ số vào `dravio_economy_buckets` theo khung 5 phút. Không có truy vấn quét bảng hồ sơ.
+
+Sau khi mỗi khung đóng, sentinel áp hai luật:
+
+1. **Đột biến toàn realm:** lượng sinh ra lớn hơn `multiplier` (mặc định 4) × trung vị 12 khung trước và lớn hơn sàn của nhóm (mặc định: số dư 50.000, trứng 20, rồng 20, vật phẩm 500). Cần ít nhất 6 khung lịch sử.
+2. **Trần mỗi tài khoản:** một tài khoản sinh quá 6 trứng hoặc 6 rồng trong 5 phút.
+
+Ngưỡng là tham số vận hành để bắt lỗi khai thác, không phải định mức cân bằng; chỉnh bằng `DRAVIO_ECONOMY_RULES='{"multiplier":4,"floors":{"balance":50000},"perAccount":{"egg":6}}'`. Mỗi vi phạm được lưu một lần vào `dravio_economy_flags` và gửi Slack (`DRAVIO_ALERT_SLACK_WEBHOOK`, chỉ nhận `hooks.slack.com`) và/hoặc Telegram (`DRAVIO_ALERT_TELEGRAM_TOKEN`, `DRAVIO_ALERT_TELEGRAM_CHAT`), kèm lệnh `ops.mjs pause` gợi ý. Tin cảnh báo không chứa UID; người trực xem chi tiết bằng `node inspect.mjs economy home`. Sentinel **không** tự tắt tính năng, rollback hay sửa tài sản.
+
+### Luồng phân tích tách khỏi PostgreSQL (`events.mjs`, `analytics.mjs`)
+
+Bật bằng `DRAVIO_REALM_ANALYTICS=1` cùng `DRAVIO_ANALYTICS_SALT` (64 ký tự hex, lưu trong kho bí mật). Host ghi sự kiện `session.open`, `session.close`, `island.command` (endpoint, trace id, thời gian từng chặng, tính năng bị tắt), `economy.delta` và `social.command` vào Redis Stream `dravio:<realm>:events` (giới hạn ~1 triệu mục, `DRAVIO_ANALYTICS_STREAM_MAX`). Ghi không chờ, khi Redis chậm thì bỏ sự kiện thay vì làm chậm người chơi; `/healthz` báo số `emitted`/`dropped`. Người chơi chỉ xuất hiện dưới dạng mã giả HMAC của UID, không có tên, token, chat hay payload.
+
+Repo hiện dùng Node + Redis, không có NATS JetStream hay server Go như đặc tả gốc; Redis Stream với consumer group làm đúng vai hàng đợi bền này. Một exporter cho mỗi realm:
+
+```powershell
+node analytics.mjs export home D:\dravio-lake          # chạy liên tục
+node analytics.mjs export home D:\dravio-lake --once   # rút cạn rồi thoát (cron)
+```
+
+Tệp ra có dạng `realm=home/dt=2026-12-21/hour=13/part-….ndjson.gz`, chỉ xác nhận (XACK) sau khi đã fsync và đổi tên. Exporter chết giữa chừng thì lần sau nhận lại mục treo quá 60 giây, nên có thể trùng (at-least-once): lọc trùng theo cột `id`. DuckDB đọc trực tiếp:
+
+```sql
+SELECT endpoint, count(*), quantile_cont(total_ms, 0.95) AS p95_ms
+FROM read_json_auto('D:/dravio-lake/realm=home/*/*/*.ndjson.gz', hive_partitioning = true)
+WHERE type = 'island.command' GROUP BY endpoint ORDER BY p95_ms DESC;
+```
+
+Đồng bộ thư mục lên Cloudflare R2/S3 bằng công cụ object storage của bạn; ClickHouse đọc cùng layout qua hàm `s3()`. Chưa có chính sách giữ dữ liệu: phải chốt thời hạn xóa và cơ sở pháp lý trước khi đo người chơi bên ngoài.
+
+### Truy vết từng lệnh đảo (`trace.mjs`)
+
+Mỗi lệnh đảo có trace id W3C và bốn span con: `worker.compute` (worker C# tính lệnh), `pg.commit` (ghi PostgreSQL), `realm.publish` (cập nhật social) và `client.send`. Đặt `OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318` để gửi OTLP/HTTP JSON tới OpenTelemetry Collector, Jaeger hoặc Tempo trên mạng riêng. Không cần collector thì host vẫn ghi một dòng `slow island command` kèm trace id cho lệnh vượt `DRAVIO_TRACE_SLOW_MS` (mặc định 1000 ms). Span không chứa token, UID hay payload.
+
+Chặng mạng di động và client Unity chưa có trong trace: wire đảo hiện là giao thức nhị phân riêng đã freeze, thêm trace id từ client cần đổi wire có version.
+
+### Phục hồi thảm họa: RPO/RTO và diễn tập (`dr.mjs`)
+
+Compose cục bộ giờ bật `wal_level=replica`, `archive_mode=on` và `archive_timeout=60`, sao WAL vào volume `wal_archive`. Với dữ liệu đã có, chạy `node local.mjs stop` rồi `node local.mjs up` để áp cấu hình mới; volume dữ liệu được giữ nguyên.
+
+- **RPO dưới 1 phút:** `archive_timeout=60` buộc đóng segment ít nhất mỗi phút. `DATABASE_URL=... node dr.mjs status --max-rpo 60` đọc `pg_stat_archiver`, thoát mã 2 nếu archive tắt, đang lỗi, segment cuối cũ hơn RPO hoặc `archive_timeout` lớn hơn RPO. Gắn lệnh này vào cron/giám sát.
+- **Bản sao vật lý:** `node local.mjs basebackup` tạo `base-<thời điểm>.tar` (không kèm WAL), `node local.mjs wal <thư mục mới>` chép các segment đã archive ra ngoài container. Volume archive nằm cùng ổ đĩa, **không** phải bản sao khác vùng.
+- **RTO dưới 30 phút:** trên máy staging Linux có binary PostgreSQL cùng major với production (`PG_BIN` trỏ tới thư mục bin), giải nén base backup rồi chạy `node dr.mjs drill --base <thư mục base> --wal <thư mục wal> [--target 2026-12-21T13:00:00Z] [--max-rto 1800]`. Lệnh sao chép base sang cụm tạm chỉ có Unix socket, không mở cổng TCP, phát lại WAL tới thời điểm chọn, promote, đếm hồ sơ theo realm, đo thời gian rồi xóa cụm tạm; không đụng bản sao gốc. Thoát mã 2 nếu vượt RTO. Đặt `DRILL_PGUSER=dravio` khi superuser của cụm là `dravio` (như compose).
+- CI chạy một bài diễn tập thật: cụm PostgreSQL tạm có archive, base backup, ghi thêm, khôi phục đúng tới mốc thời gian (15 hồ sơ, không lấy 100 hồ sơ ghi sau mốc) và tới cuối archive (115 hồ sơ).
+
+Còn thiếu trước khi vận hành thật: đẩy WAL và base backup sang vùng địa lý khác (ví dụ WAL-G hoặc pgBackRest tới R2/S3 có mã hóa, object lock và quyền chỉ ghi), Terraform/Ansible dựng lại hạ tầng (repo chưa có hạ tầng production nào), lịch diễn tập mỗi quý trên staging có ghi biên bản RPO/RTO đo được, và replica PostgreSQL/Redis cho failover. Redis không phải nguồn sự thật: mất Redis chỉ mất trạng thái công tắc đang bật (phải bật lại theo `dravio_ops_audit`) và sự kiện phân tích chưa xuất.
+
+## Khóa Redis và cầu chì dịch vụ ngoài (21/12/2026)
+
+**Khóa Redis theo hash tag.** Mọi khóa của một vương quốc dựng bằng `realmKey()` trong `redis-keys.mjs`, dạng `dravio:{home}:kill`, `dravio:{home}:events`. Redis Cluster chỉ băm phần trong ngoặc nhọn, nên mọi khóa của một vương quốc nằm chung một slot. Lệnh nhiều khóa, `MULTI` hay script Lua trên cùng vương quốc vẫn chạy khi chuyển từ một nút sang cluster, thay vì báo `CROSSSLOT`. Không tự nối chuỗi realm id vào khóa. Script chạm khóa của hai vương quốc khác nhau là sai thiết kế. Khi khởi động, host và `ops.mjs` đổi tên một lần các khóa dạng cũ `dravio:home:kill` và `dravio:home:events` sang dạng mới, để tính năng đang tạm dừng không tự chạy lại sau khi nâng cấp. Nhóm consumer của stream vẫn giữ nguyên.
+
+**Cầu chì ngắt mạch.** Mọi lệnh gọi ra ngoài đã có `AbortSignal.timeout` 4 đến 5 giây. Thêm vào đó, `breaker.mjs` mở cầu chì sau nhiều lần lỗi liên tiếp và trả lỗi ngay, không chờ hết thời gian chờ, rồi sau một khoảng nghỉ cho đúng một yêu cầu thử đi qua.
+
+| Dịch vụ | Mở sau | Nghỉ | Khi mở |
+|---|---|---|---|
+| Play Integrity | 5 lỗi liên tiếp (5xx, 401, 403, 429, timeout). Lỗi 400 của một token hỏng không tính. | 30 giây | Xác thực thiết bị thất bại ngay, giữ chặn (fail closed) như khi Google trả lỗi. |
+| Mỗi kênh cảnh báo (Slack, Telegram) | 3 lỗi liên tiếp | 60 giây | Bỏ qua kênh đó; kênh còn lại vẫn gửi; dòng log cục bộ luôn được ghi. |
+
+Log `circuit open` và `circuit closed` có tên dịch vụ, không có UID. Dịch vụ ngoài thêm sau này (biên nhận thanh toán, push, dịch tự động) phải đi qua `createBreaker` cùng timeout riêng.
+
+## Chia bảng chat và nhật ký liên minh theo ngày (21/12/2026)
+
+`dravio_messages` và `dravio_guild_log` là bảng chia partition theo ngày UTC (`partitions.mjs`). Mỗi phút, sau lượt dọn dữ liệu, host tạo sẵn partition cho hôm nay và 3 ngày tới, rồi `DROP` nguyên các ngày đã quá 30 ngày. Không còn `DELETE` từng dòng trên hai bảng này, nên không sinh rác cần VACUUM và không làm nghẽn I/O khi bảng lớn. Mỗi bảng có một partition `_default` để đỡ các dòng nằm ngoài các ngày đã tạo. Chỉ partition này còn được dọn bằng `DELETE` theo lô 1000 dòng.
+
+Lượt bảo trì chạy trong giao dịch riêng với `lock_timeout` 2 giây. Nếu chat đang giữ khóa, lượt đó bỏ qua và thử lại một phút sau. Câu đọc vẫn lọc `> now() - 30 ngày`, nên một ngày bị DROP chậm không bao giờ hiện ra cho người chơi.
+
+Nâng cấp: lần đầu host mới khởi động trên database cũ, bảng thường được đổi tên thành `_unpartitioned`, dữ liệu còn trong hạn được chép sang bảng partition, rồi bảng cũ bị xóa. Tất cả nằm trong một giao dịch, dưới khóa advisory khởi tạo liên minh. Nên sao lưu trước khi nâng cấp như mọi lần đổi schema. Khi có kho lưu trữ lạnh (R2 hoặc Storage), xuất partition ra tệp nén trước khi `DROP` theo [CH04](../../Docs/GDD-2.0/08-Chat/CH04-Backend.md).
+
+## Khởi động không khóa bảng, nhịp kết nối di động (21/12/2026)
+
+Mọi realm dùng chung một PostgreSQL. Trước đây mỗi lần host khởi động lại đều chạy lại `CREATE INDEX IF NOT EXISTS` và `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`. Hai lệnh này vẫn xin khóa bảng dù không có gì để làm. Nếu có một giao dịch ghi đang chạy, lệnh DDL phải xếp hàng chờ khóa, và mọi lệnh đọc/ghi đến sau nó trên cùng bảng (chat của mọi realm) phải chờ theo, tới 8 giây.
+
+- `schema.mjs`: DDL lúc khởi động chạy qua `applySchema` và `schemaTransaction`. Bảng, index hay cột nào đã có thì bỏ qua lệnh đó trước khi xin khóa. Vì vậy một schema đã cập nhật khởi động mà không lấy khóa bảng nào. Lệnh nào còn phải chạy thì đặt `lock_timeout` 2 giây. Nếu không lấy được khóa, cả giao dịch rollback rồi thử lại tối đa 8 lần, có giãn cách. Khóa advisory giữa các host vẫn được lấy trước khi `lock_timeout` có hiệu lực.
+- Index mới trên bảng đã có dữ liệu: dùng `createIndexConcurrently(pool, name, 'ON bảng (cột)')`, chạy ngoài giao dịch. Hàm này tự xóa rồi dựng lại index INVALID do lần build trước bị hỏng. Không dùng được cho bảng cha có partition. Muốn đổi cột thì theo expand/contract: thêm cột nullable trước, backfill theo lô, ràng buộc ở bước sau.
+- `pg_repack`: chưa cần. Chat và nhật ký liên minh đã chia partition theo ngày. Khi một bảng khác vượt vài GB, đo bloat trước rồi chạy ngoài giờ cao điểm.
+- Timer kinh tế chạy bằng `everyExclusive` (`keepalive.mjs`). Nếu lượt trước chưa xong thì lượt sau bị bỏ qua, không chạy chồng; khi dừng host, timer chờ lượt đang chạy xong. Các lượt dọn liên minh và hỗ trợ vốn đã có cờ tương tự. Mỗi realm là một process khởi động vào thời điểm riêng, nên nhịp của các realm tự lệch pha nhau.
+- Nhịp kết nối: socket đảo (Colyseus) ping mỗi 25 giây qua `DRAVIO_PING_SECONDS` (10–55), thay cho mặc định 3 giây của `@colyseus/ws-transport`. Nếu mất 2 ping liền thì đóng kết nối. Worker đẩy snapshot khi rảnh mỗi 20 giây (`RoomWorker.cs`). Watchdog của host là 30 giây, của client 35 giây. Socket social ping 20 giây. Cả hai socket đều tắt `permessage-deflate`. Thử trên 4G/5G thật theo [ANDROID-TRIAL-LQA](../../Client/tools/ANDROID-TRIAL-LQA.md).
+
+## Khe sao chép WAL, lệnh xã hội nặng và mạng nội bộ (21/12/2026)
+
+- **Khe sao chép (replication slot).** Read replica hoặc luồng CDC sang kho phân tích giữ một khe trên PostgreSQL chính. Nếu bên nhận đứng yên vài giờ, máy chính phải giữ lại toàn bộ WAL chưa được xác nhận cho tới khi đầy đĩa và mọi realm cùng sập. Compose cục bộ đặt `max_slot_wal_keep_size=4GB`: vượt mức này PostgreSQL bỏ khe (`wal_status = lost`) thay vì làm đầy đĩa; bên nhận phải dựng lại từ base backup. Production đặt mức này nhỏ hơn khoảng 25% dung lượng trống của ổ WAL. `node dr.mjs status` nay kiểm thêm `pg_replication_slots` và thoát mã 2 khi chưa đặt trần (`SLOT_WAL_UNBOUNDED`), khi khe đã mất (`SLOT_LOST`) hoặc sắp mất (`SLOT_UNRESERVED`), hay khi khe không hoạt động giữ quá 2 GB (`SLOT_INACTIVE_RETAINING`). Hiện repo chưa tạo khe nào.
+- **Cảnh báo dung lượng đĩa 70% và 80%.** Đặt ở hệ giám sát máy chủ (node_exporter hoặc agent của nhà cung cấp), không trong host Node, vì PostgreSQL không tự báo dung lượng ổ. Mức 70% báo kênh vận hành, 80% báo khẩn kèm lệnh `node dr.mjs status`. Chưa làm vì repo chưa có hạ tầng production.
+- **Lệnh xã hội nặng.** Mọi lệnh trên socket xã hội đã dùng chung xô 10 lệnh, nạp 4 lệnh mỗi giây. Lệnh ghi thành viên, quản trị, báo cáo, phiếu hỗ trợ (`heavyOps` trong `social.mjs`) rút thêm từ xô thứ hai theo tài khoản: 6 lệnh, nạp 6 lệnh mỗi phút, không hồi lại khi kết nối lại. Vượt mức thì trả lỗi "thao tác quá nhanh" và giữ socket. `/healthz` có thêm bộ đếm `throttled`. Chat giữ giới hạn riêng trong `alliance.mjs`. Cổng đảo (Colyseus) đã có xô toàn cục 50/25 cho ghép phòng, và mỗi phòng chỉ xử lý một lệnh mỗi lần.
+- **Mạng nội bộ.** Xem [SECURITY.md](SECURITY.md) §1: host, PostgreSQL và Redis chỉ nghe `127.0.0.1`, không có route HTTP quản trị. Phần mTLS giữa các dịch vụ và lớp xác thực danh tính cho công cụ vận hành nằm trong [RISK-BATCH-5-BACKLOG](../../Docs/GDD-2.0/05-Production/RISK-BATCH-5-BACKLOG.md).
+## Tái hiện trận đấu và điểm nối dự phòng (21/12/2026)
+
+- **Lưu input trận 72 giờ.** Mỗi trận PvE (`UI_pve_resolve`, sau này `battle.resolve`) và mỗi trận giao hữu ghi một dòng vào `dravio_battle_inputs`. PvE: worker C# viết `battle-input.bin` gồm đảo đúng như engine thấy (đã quyết toán tới giờ trận), lệnh gốc và giờ trận; seed là request id, luật đóng gói trong bản server. Giao hữu: hai đội, match id, `duel-v1`. Mỗi dòng có SHA-256 của kết quả để biết tái hiện có khớp không. Tối đa 4 MiB một dòng; lỗi ghi không làm hỏng lệnh của người chơi. `DRAVIO_BATTLE_INPUT_HOURS` (mặc định 72, tối đa 168, `0` tắt). Dọn mỗi giờ theo lô 1000 dòng. Đặt `DRAVIO_BUILD` (ví dụ commit SHA) để biết input thuộc bản nào: input PvE chỉ tái hiện đúng trên đúng bản đó.
+- **Tái hiện:** `DATABASE_URL=... DRAVIO_ISLAND_SERVER=/abs/Dravio.IslandServer node replay-battle.mjs <input_id>` in `MATCH` hoặc `MISMATCH` (exit 0/3). Để debug từng nhịp: `--export /abs/in.bin` rồi chạy `Dravio.IslandServer --replay-battle /abs/in.bin` trong debugger. Dữ liệu này là dữ liệu vận hành, chỉ người có quyền DB đọc, không gửi cho client.
+- **Điểm nối dự phòng của client:** `DRAVIO_REALTIME_URL` nhận tối đa 4 origin cách nhau bằng dấu phẩy, ví dụ `https://realm.example/,https://realm-v4.example/`. Mỗi origin có 5 giây để trả lời matchmaking; chỉ lỗi trước khi có phản hồi HTTP (DNS, định tuyến, TLS, treo kết nối) mới chuyển sang origin kế, nên một đảo không bao giờ giữ hai ghế. Origin chạy được lần trước được thử trước. Cấu hình DNS: tên chính có A và AAAA, tên dự phòng **chỉ có bản ghi A** (IPv4) để né tuyến IPv6 hỏng của nhà mạng; TTL 60 giây cho cả hai. Android chưa có transport mạng (chờ provider được duyệt), khi có thì dùng cùng `EndpointList`.

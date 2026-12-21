@@ -10,6 +10,7 @@
 // restored state itself; the mail only explains what happened.
 import { randomUUID } from 'node:crypto';
 import { migrator } from './migrate.mjs';
+import { ensureSchema } from './schema.mjs';
 
 export const TEMPLATES = Object.freeze(['restore_notice', 'maintenance_notice']);
 export const MAIL_DAYS = 30, LIST_LIMIT = 10, SEGMENT_LIMIT = 10000;
@@ -20,31 +21,23 @@ export class MailError extends Error {
 }
 
 export async function ensureMail(pool) {
-  const db = await pool.connect();
-  try {
-    await db.query('BEGIN');
-    await db.query('SELECT pg_advisory_xact_lock(93421, 7)');
-    await db.query(`
-      CREATE TABLE IF NOT EXISTS dravio_mail_campaigns (
-        realm_id text NOT NULL REFERENCES dravio_realms, campaign_id uuid NOT NULL,
-        template text NOT NULL, segment jsonb NOT NULL, recipients integer NOT NULL,
-        created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
-        PRIMARY KEY(realm_id,campaign_id)
-      );
-      CREATE TABLE IF NOT EXISTS dravio_mail (
-        realm_id text NOT NULL, campaign_id uuid NOT NULL, account_id uuid NOT NULL,
-        body jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
-        read_at timestamptz,
-        PRIMARY KEY(realm_id,campaign_id,account_id),
-        FOREIGN KEY(realm_id,campaign_id) REFERENCES dravio_mail_campaigns ON DELETE CASCADE,
-        FOREIGN KEY(realm_id,account_id) REFERENCES dravio_profiles
-      );
-      CREATE INDEX IF NOT EXISTS dravio_mail_inbox ON dravio_mail(realm_id,account_id,created_at DESC)`);
-    await db.query('COMMIT');
-  } catch (error) {
-    await db.query('ROLLBACK').catch(() => {});
-    throw error;
-  } finally { db.release(); }
+  await ensureSchema(pool, `
+    CREATE TABLE IF NOT EXISTS dravio_mail_campaigns (
+      realm_id text NOT NULL REFERENCES dravio_realms, campaign_id uuid NOT NULL,
+      template text NOT NULL, segment jsonb NOT NULL, recipients integer NOT NULL,
+      created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+      PRIMARY KEY(realm_id,campaign_id)
+    );
+    CREATE TABLE IF NOT EXISTS dravio_mail (
+      realm_id text NOT NULL, campaign_id uuid NOT NULL, account_id uuid NOT NULL,
+      body jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+      read_at timestamptz,
+      PRIMARY KEY(realm_id,campaign_id,account_id),
+      FOREIGN KEY(realm_id,campaign_id) REFERENCES dravio_mail_campaigns ON DELETE CASCADE,
+      FOREIGN KEY(realm_id,account_id) REFERENCES dravio_profiles
+    );
+    CREATE INDEX IF NOT EXISTS dravio_mail_inbox ON dravio_mail(realm_id,account_id,created_at DESC)`,
+    { advisory: [93421, 10] });
 }
 
 // Closed segment grammar. Exactly one selector:

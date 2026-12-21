@@ -8,8 +8,9 @@ namespace Dravio.IslandServer
     {
         static int Main(string[] args)
         {
-            if (args.Length != 2 || (args[0] != "--island" && args[0] != "--room") ||
+            if (args.Length != 2 || (args[0] != "--island" && args[0] != "--room" && args[0] != "--replay-battle") ||
                 !Path.IsPathFullyQualified(args[1])) return 2;
+            if (args[0] == "--replay-battle") return BattleCapture.Main(args[1], Console.Out);
             using var input = Console.OpenStandardInput();
             using var output = Console.OpenStandardOutput();
             if (args[0] == "--room") return RoomWorker.Run(args[1], input, output);

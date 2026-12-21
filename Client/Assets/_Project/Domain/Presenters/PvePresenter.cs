@@ -356,6 +356,10 @@ namespace Dravio.Domain.Presenters
                 TitleText = Loc.Get(o.Win ? "ui.result.win" : "ui.result.lose", lang),
                 TimeText = Loc.Format("ui.result.time", lang, ("t", Fmt.Duration(o.Seconds, lang))),
             };
+            if (TryBattleContributions(o, lang, out var contributions))
+                vm.Contributions.AddRange(contributions);
+            else
+                vm.ContributionLogUnavailable = o.Team.Count > 0;
             if (o.Win)
             {
                 if (o.Rewards != null)
@@ -408,6 +412,60 @@ namespace Dravio.Domain.Presenters
                 vm.Secondary.Add(home);
             }
             return vm;
+        }
+
+        // Read the settled HP deltas. No damage formula, reward, or live roster lookup here.
+        static bool TryBattleContributions(BattleOutcome outcome, Lang lang, out PveContributionVM[] rows)
+        {
+            rows = null;
+            if (outcome.Log.Count == 0 || outcome.Team.Count == 0 || outcome.Team.Count > PveCatalog.TeamMax)
+                return false;
+
+            var lineup = new PveContributionVM[outcome.Team.Count];
+            var members = new Dictionary<string, PveContributionVM>(StringComparer.Ordinal);
+            for (int i = 0; i < lineup.Length; ++i)
+            {
+                string id = outcome.Team[i];
+                if (string.IsNullOrEmpty(id) || id == "enemy" || members.ContainsKey(id)) return false;
+                var portrait = outcome.Portraits?.Get(id);
+                int slot = portrait?.Slot ?? i;
+                string number = Fmt.Number(slot + 1L, NumberStyle.Full, lang);
+                string label = Loc.Format("ui.result.report.slot", lang, ("n", number));
+                string name = portrait?.Name.Get(lang);
+                if (!string.IsNullOrEmpty(name)) label += " · " + name;
+                var row = new PveContributionVM { Label = label };
+                members.Add(id, row);
+                lineup[i] = row;
+            }
+
+            int previousTick = 0;
+            foreach (var e in outcome.Log)
+            {
+                if (e == null || e.Amount < 0 || e.Tick < previousTick ||
+                    string.IsNullOrEmpty(e.Actor) || string.IsNullOrEmpty(e.Target)) return false;
+                previousTick = e.Tick;
+                bool enemySource = e.Actor == "enemy", enemyTarget = e.Target == "enemy";
+                members.TryGetValue(e.Actor, out var source);
+                members.TryGetValue(e.Target, out var target);
+                if ((!enemySource && source == null) || (!enemyTarget && target == null)) return false;
+                if (e.Cast) continue; // Buff/shield casts are not HP deltas.
+                if (e.Heal)
+                {
+                    if (source != null && target != null) source.HealingDone += e.Amount;
+                }
+                else
+                {
+                    if (source != null && enemyTarget) source.DamageDealt += e.Amount;
+                    if (enemySource && target != null) target.DamageTaken += e.Amount;
+                }
+            }
+            string Number(long value) => Fmt.Number(value, NumberStyle.Full, lang);
+            foreach (var row in lineup)
+                row.MetricsText = Loc.Format("ui.result.report.metrics", lang,
+                    ("dealt", Number(row.DamageDealt)), ("taken", Number(row.DamageTaken)),
+                    ("heal", Number(row.HealingDone)));
+            rows = lineup;
+            return true;
         }
 
         /// <summary>Gợi ý khách quan khi thua (S43 §2): khắc chế nguyên tố, nếu không thì cấp. Không nhắc mua.</summary>

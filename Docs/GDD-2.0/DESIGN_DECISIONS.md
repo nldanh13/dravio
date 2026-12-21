@@ -1004,6 +1004,7 @@
 |D21.48|Ủy quyền|Đo thao tác lõi: thu hoạch 1–2 chạm, cho ăn batch ≤3, job mới ≤4 sau vào panel; baseline UX.|
 |D21.49|Ủy quyền|Alpha ưu tiên tân thủ, đảo, hồ sơ rồng, xây, kho, Học viện, map, PvE; màn online xã hội theo flag.|
 |D21.50|Ủy quyền|Mockup và kích thước là thiết kế thử nghiệm, không thay art asset/Unity scene cho đến khi triển khai có đo.|
+|D21.51|Tùy chỉnh|Phản hồi tức thì (2026-12-21): thu hoạch một nhà và Thu hoạch tất cả phát hiệu ứng chạm, âm thanh và icon bay ngay khi bấm, không chờ server; kho không bao giờ đầy nên lệnh gần như không bị từ chối. Số dư, kho và nút chỉ đổi theo receipt; lỗi thì icon tan, hiện toast, không trừ lại số đã hiện. Thao tác tốn tài nguyên, không hoàn tác được hoặc tiền trả phí (ấp, nâng cấp, trận, sau này gacha/IAP) vẫn khóa chờ receipt như D21.36.|
 |D22.01|Ủy quyền|Âm thanh phục vụ cảm giác đảo sống động, rồng có cá tính và chiến đấu dễ đọc; không bắt buộc nghe mới chơi được.|
 |D22.02|Ủy quyền|Nhạc nền đảo yên bình, nhạc khám phá và chiến đấu riêng; không nhạc thương mại chưa có quyền.|
 |D22.03|Ủy quyền|Dùng nhạc gốc hoặc thư viện có license phù hợp, lưu chứng từ/nguồn; không nhúng file không rõ quyền.|

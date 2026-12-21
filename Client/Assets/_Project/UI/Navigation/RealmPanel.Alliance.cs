@@ -440,6 +440,8 @@ namespace Dravio.UI.Navigation
             if (_clock == null || _frame.rally == null) return;
             var raid = _frame.rally;
             long left = Math.Max(0L, (long)Math.Ceiling(raid.endsAt - Now));
+            // Người chơi để máy trên bàn canh đếm ngược tập kết: giữ sáng màn hình để không mất kết nối.
+            if (left > 0) Dravio.Core.ScreenWake.Request(Time.unscaledTime, "rally_countdown");
             if (left == 0 && !_ready)
             {
                 _signature = null;

@@ -114,6 +114,60 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Canvas_blocked_courier_offers_direct_collect_without_moving_dragon()
+        {
+            // Wall spans the playable grid, with nest and farm on opposite sides.
+            var fixture = _transport.Current;
+            fixture.Buildings = fixture.Buildings.Concat(Enumerable.Range(0, 16).Select(i =>
+                new SliceSnapshot.BuildingRow { Id = "wall" + i, DefinitionId = "BLD_002", Level = 1,
+                    X = 4, Y = 2 * i - 16 })).ToArray();
+            yield return StartReady();
+            var world = _host.GetComponentInChildren<IslandWorld>();
+            var actor = world.GetComponentsInChildren<WorldDragon>().Single();
+
+            yield return Tap("island.main.todo");
+            yield return Tap("auth.jobs.courier:" + Farm);
+            Assert.IsNotNull(Find("auth.courier.direct_hint"));
+            Assert.IsNull(Find("auth.courier.send"));
+            Assert.IsNull(Find("auth.work.start"));
+            Assert.IsEmpty(_transport.Commands);
+            Assert.IsFalse(world.CourierActive);
+
+            var retired = Node("auth.work.collect");
+            var before = NewRead();
+            before.Buildings.Single(b => b.Id == Farm).BufferAmount = 203;
+            Assert.IsTrue(_ctx.GameState.Apply(Ready(before)));
+            DispatchClick(retired.gameObject, Center((RectTransform)retired.transform));
+            yield return Settle();
+            Assert.IsEmpty(_transport.Commands, "A retired fallback button cannot harvest");
+            StringAssert.Contains(Loc.Get("ui.courier.direct_collect"),
+                Node("auth.work.collect").GetComponent<Dravio.UI.Kit.UiButton>().Label.text);
+            yield return Tap("auth.work.collect", twice: true);
+            var sent = _transport.Commands.Single();
+            AssertCommand(sent, LocalP1Action.CollectBuilding, before);
+            Assert.AreEqual(Farm, sent.TargetId);
+            Assert.AreEqual(1000, Amount(_ctx.GameState.Snapshot, "food"));
+            Assert.AreEqual(actor.Home, actor.transform.localPosition);
+            Assert.IsFalse(world.CourierActive);
+
+            var next = NewRead();
+            next.Buildings.Single(b => b.Id == Farm).BufferAmount = 0;
+            next.Wallet.Single(w => w.Id == "food").Amount = 1203;
+            var frame = Ready(next);
+            frame.ActionReceipt = Receipt("building.collect", next);
+            frame.Rewards = Reward(next, "building.collect", "food", 203);
+            frame.Rewards.RequestId = frame.ActionReceipt.RequestId;
+            frame.Rewards.Entries[0].BuildingId = Farm;
+            CompleteCommand(frame);
+            yield return Idle();
+            Assert.IsNull(Find("auth.courier.direct_hint"));
+            Assert.IsNull(Find("auth.work.collect"));
+            Assert.AreEqual(1203, Amount(_ctx.GameState.Snapshot, "food"));
+            Assert.AreEqual(1, _transport.Commands.Count);
+            Assert.IsFalse(world.CourierActive);
+        }
+
+        [UnityTest]
         public IEnumerator Canvas_courier_recalls_and_stale_reads_never_harvest()
         {
             yield return StartReady();

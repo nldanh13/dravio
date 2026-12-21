@@ -745,6 +745,12 @@ namespace Dravio.Domain.ViewModels
         public string ReactionsUnsupportedText;
     }
 
+    public sealed class PveContributionVM
+    {
+        public string Label, MetricsText;
+        public long DamageDealt, DamageTaken, HealingDone;
+    }
+
     /// <summary>Kết quả trận (S43): hộp L4.</summary>
     public sealed class PveResultVM
     {
@@ -757,6 +763,8 @@ namespace Dravio.Domain.ViewModels
         public string LeftText;
         public string NoRewardText;
         public string TipText;
+        public readonly List<PveContributionVM> Contributions = new List<PveContributionVM>();
+        public bool ContributionLogUnavailable;
         public ActionVM Primary;
         public readonly List<ActionVM> Secondary = new List<ActionVM>();
     }
