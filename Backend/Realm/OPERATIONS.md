@@ -194,3 +194,20 @@ Giữ P1 freeze, cùng cảnh Boot và tiến trình server, không mở IAP/ti�
 - Bài thử `Backend/Realm/test/governance.test.mjs` sử dụng schema riêng; chỉnh timestamp SQL fixture để mô phỏng 48h/5/7/30 ngày và 72h. Không có GM/clock bypass production. C# transport journey bật gate trong realm disposable, kiểm rank, promote/retry và reconnect. PlayMode có regression UI xác nhận, quyền và probation.
 - **Chưa làm:** công trình liên minh (D14/D16/D18), phân quyền mời/duyệt/thư bang, phá công trình, shield chống phản bội, vùng đảo cá nhân dormant, PvP/KvK, đóng góp kinh tế, push và webhook ngoài; cần design/gate. Không bắt đầu OAuth, merge Guest hay force logout: D01/D23 giữ phiên đầu, từ chối kết nối trùng 409, có kiểm thử lần đăng nhập tranh chấp và receipt. Đăng nhập/cấp lại mã vẫn là tài khoản nội bộ, không tuyên bố Guest/OAuth đã làm.
 - Xóa account: chưa có endpoint phục vụ thật. Cần xác minh sở hữu, nút xóa ngay hoặc theo lịch/hủy được và thực thi cleanup mọi store, OAuth, backup/retention, ledger hợp pháp, kiểm restore không tái tạo UID xóa. Không ghi PII hoặc chạy xóa dữ liệu thật trong thử nghiệm. Đối chiếu [Apple – Offering account deletion in your app](https://developer.apple.com/support/offering-account-deletion-in-your-app/) và [Google Play – Account deletion requirements](https://support.google.com/googleplay/android-developer/answer/13327111) trước khi phát hành; không coi lịch chờ 14 ngày là mặc định pháp lý.
+
+## Mời bạn vào đúng Vương quốc (thử nghiệm)
+
+Tắt mặc định. Bật bằng `DRAVIO_REALM_INVITES=1` trên host realm kín. Thiết kế đầy đủ ở [STOREFRONT-CPP-CSL §3](../../Docs/GDD-2.0/04-Business-LiveOps/STOREFRONT-CPP-CSL.md).
+
+- Người chơi từ Nhà chính cấp 3 gửi op `invite` (`{"op":"invite","id":"<32 hex>"}`) trên social socket. State trả `invites.active` (mã chưa dùng của chính họ, tối đa 5) và `invites.joined` (số bạn đã vào), cùng `inviteReceipt` cho lệnh vừa gửi. Giới hạn 5 mã chưa dùng, 10 mã mỗi 24 giờ, hạn 7 ngày. Gửi lại cùng `id` nhận lại cùng mã.
+- Mã có dạng `<DRAVIO_REALM_ID>.<26 ký tự base32>`. Mã của realm khác bị từ chối trước khi chạm DB.
+- Cấp tài khoản cho người được mời, ghi kết quả vào tệp riêng như `--provision` thường:
+
+  ```sh
+  node host.mjs --provision --invite s1.abcdefghijklmnopqrstuvwxyz [đường-dẫn/island.sav] > private/new-account.json
+  ```
+
+  Kết quả có thêm `inviter`. Tạo tài khoản, đánh dấu mã đã dùng và ghi `dravio_referrals` (kèm `neighbor_of`) nằm trong cùng một giao dịch. Mã sai, hết hạn, đã dùng hoặc thuộc realm khác thì lệnh thất bại và không có tài khoản nào được tạo.
+- Không có phần thưởng mời, không lộ UID người được mời cho người mời. `neighbor_of` chỉ được ghi lại, vì chưa có bản đồ đặt đảo chung (D15, P2).
+- Mã chưa dùng hết hạn quá 30 ngày được xóa theo lô mỗi giờ. Quan hệ mời giữ cùng hồ sơ.
+- Kiểm thử: `test/invites.test.mjs` (cần `DRAVIO_TEST_DATABASE_URL`) thử cấp đồng thời cùng request ID, giới hạn, đổi mã một lần, mã hết hạn, realm khác và fence cũ.

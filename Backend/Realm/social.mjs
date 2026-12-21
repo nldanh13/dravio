@@ -6,6 +6,7 @@ import { createAllianceService, cleanText } from './alliance.mjs';
 import { createDuels, reject } from './battle.mjs';
 import { compatible } from './version.mjs';
 import { createSupport } from './support.mjs';
+import { createInvites } from './invites.mjs';
 import { ambientFlights } from './ambient.mjs';
 import { inArea, nearby, bucket } from './area.mjs';
 
@@ -33,6 +34,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
   const arena = await createDuels({pool, realmId, fence, profile, online: id => peers.has(id)});
   const alliance = await createAllianceService({pool, redis, realmId, notify, profile, fence, online:()=>[...players].map(([id,p])=>({id,power:p.power}))});
   const support = process.env.DRAVIO_REALM_SUPPORT === '1' ? await createSupport({pool,realmId,fence}) : null;
+  const invites = process.env.DRAVIO_REALM_INVITES === '1' ? await createInvites({pool,realmId,fence}) : null;
   const status = createServer({headersTimeout: 5000, requestTimeout: 10000}, (req, res) => {
     const m = meter();
     if (req.method !== 'GET' || req.url !== '/healthz') return res.writeHead(404).end();
@@ -84,6 +86,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
   async function push(p, ack, receipt = null) {
     const details = await alliance.snapshot(p.id);
     const tickets = support ? await support.list(p.id) : [];
+    const invitations = invites ? await invites.view(p.id) : null;
     if (!present(p)) return;
     const now = seconds();
     const roster = [];
@@ -94,7 +97,9 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
     send(p, { op:'state', ack, me:p.id, now, hq:profile(p.id).hq,
       players:roster, watch:p.focus, actors:[...nearby(players, p.focus, now), ...(ambient ? ambientFlights(p.focus, now, peers.size) : [])], ...details,
       sites:profile(p.id).sites.filter(s => inArea(p.focus, s.x, s.y)),
-      ...arena.offer(p.id), duel:p.duel, supportAvailable:!!support, tickets, ticketReceipt:receipt });
+      ...arena.offer(p.id), duel:p.duel, supportAvailable:!!support, tickets, ticketReceipt:receipt,
+      ...(invites ? {invites:invitations, inviteReceipt:p.inviteReceipt ?? null} : {}) });
+    p.inviteReceipt = null;
   }
 
   async function onProfile(id, raw) {
@@ -152,6 +157,9 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       const receipt = await support.submit(p.id,data,p.clientVersion);
       await push(p,data.op,receipt);
       return;
+    } else if (data.op === 'invite') {
+      if (!invites) reject('Mời bạn thử nghiệm chưa được bật.');
+      p.inviteReceipt = await invites.issue(p.id, data, profile(p.id).hq);
     } else if ((guild.has(data.op)||govOps.has(data.op))) await alliance.action(p.id, data);
     else if (data.op !== 'refresh') reject('Thao tác không hợp lệ.');
     await push(p, data.op);
@@ -210,6 +218,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       await new Promise(resolve => status.close(resolve));
       await alliance.close();
       await support?.close();
+      await invites?.close();
     },
   };
 }
