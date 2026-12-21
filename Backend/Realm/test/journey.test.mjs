@@ -5,7 +5,8 @@ import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {once} from 'node:events';
 import {execFileSync, spawn} from 'node:child_process';
-import {randomUUID} from 'node:crypto';
+import {randomBytes, randomUUID} from 'node:crypto';
+import {createClient} from 'redis';
 import pg from 'pg';
 import {nearby} from '../area.mjs';
 import {simulate} from '../battle.mjs';
@@ -50,7 +51,9 @@ test('Unity C# transports play two real islands, AOI, consent, alliance, chat, r
     scoped.searchParams.set('options','-c search_path=' + schema);
     const env = {...process.env, DATABASE_URL:scoped.href, REDIS_URL:redis,
       DRAVIO_REALM_ID:realm, DRAVIO_REALM_PORT:'0', DRAVIO_REALM_SOCIAL_PORT:'0',
-      DRAVIO_REALM_MIN_CLIENT:'2', DRAVIO_REALM_AMBIENT:'1', DRAVIO_REALM_FTUE:'1', DRAVIO_REALM_SUPPORT:'1'};
+      DRAVIO_REALM_MIN_CLIENT:'2', DRAVIO_REALM_AMBIENT:'1', DRAVIO_REALM_FTUE:'1', DRAVIO_REALM_SUPPORT:'1',
+      DRAVIO_REALM_ECONOMY:'1', DRAVIO_ECONOMY_FLUSH_SECONDS:'1', DRAVIO_REALM_ANALYTICS:'1',
+      DRAVIO_ANALYTICS_SALT:randomBytes(32).toString('hex')};
     const game = config => execFileSync('dotnet', [resolve(dll), '--realm-test'],
       {cwd,input:JSON.stringify(config)+'\n',timeout:25000,encoding:'utf8'});
     game({seed:root});
@@ -70,13 +73,31 @@ test('Unity C# transports play two real islands, AOI, consent, alliance, chat, r
       assert.equal(obsolete.status,426);
       assert.match(game({origin,social,a,b}), /Realm journey passed/);
       const res = await fetch('http://127.0.0.1:' + socialPort + '/healthz');
-      assert.equal((await res.json()).duels, 1);
+      const health = await res.json();
+      assert.equal(health.duels, 1);
+      assert.deepEqual(health.paused, []);
+      assert.ok(health.analytics.emitted > 0 && health.analytics.dropped === 0);
       // Imported HQ5 fixtures must not inflate the new-user cohort.
       const check = await admin.query('SELECT eligible FROM '+schema+'.dravio_ftue');
       assert.equal(check.rowCount,2);
       assert.ok(check.rows.every(row=>!row.eligible));
       const tickets=await admin.query('SELECT category,wire_version,count(*)::int AS n FROM '+schema+'.dravio_support_tickets GROUP BY category,wire_version');
       assert.deepEqual(tickets.rows,[{category:'progress',wire_version:2,n:1}]);
+      host.kill();
+      await exited;
+      // Economy marks are the baseline for both islands; analytics stayed in
+      // Redis and never carried a token.
+      const marks = await admin.query('SELECT count(*)::int AS n FROM '+schema+'.dravio_economy_marks');
+      assert.equal(marks.rows[0].n, 2);
+      const store = createClient({url:redis});
+      await store.connect();
+      try {
+        const entries = await store.xRange('dravio:'+realm+':events','-','+');
+        const types = new Set(entries.map(e => JSON.parse(e.message.e).type));
+        for (const type of ['session.open','session.close']) assert.ok(types.has(type), type);
+        assert.ok(entries.every(e => !e.message.e.includes(a) && !e.message.e.includes(b)), 'token in analytics');
+        await store.del('dravio:'+realm+':events');
+      } finally { store.destroy(); }
     } finally {
       host.kill();
       await exited;

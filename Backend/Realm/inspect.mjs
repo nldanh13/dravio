@@ -1,5 +1,6 @@
 import pg from 'pg';
 import { ftueSummary } from './ftue.mjs';
+import { economySummary } from './economy.mjs';
 import { pathToFileURL } from 'node:url';
 const valid = id => typeof id === 'string' && /^[a-z0-9][a-z0-9_-]{0,47}$/.test(id);
 
@@ -45,6 +46,7 @@ async function main() {
   const pool = new pg.Pool({connectionString:process.env.DATABASE_URL, statement_timeout:10000});
   try {
     if (op === 'merge' && valid(target)) console.log(JSON.stringify(await mergeReadiness(pool,source,target),null,2));
+    else if (op === 'economy' && target === undefined) console.log(JSON.stringify(await economySummary(pool,source),null,2));
     else if (op === 'ftue' && target === undefined) console.log(JSON.stringify(await ftueSummary(pool,source),null,2));
     else if (op === 'support' && typeof target === 'string' &&
       /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(target)) {

@@ -8,6 +8,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { compatible } from './version.mjs';
 import { openProfile } from './accounts.mjs';
+import { renameSync, writeFileSync } from 'node:fs';
+import { islandPrefixes, blocksIsland } from './killswitch.mjs';
+import { commandTrace } from './trace.mjs';
 
 const REQUEST = 1, REPLY = 2, PUSH = 3;
 export const REQUEST_LIMIT = 24 * 1024;
@@ -49,8 +52,36 @@ function environment(accountId) {
   return env;
 }
 
+// Endpoint of a client request frame (IslandRequest.Write): magic, sequence,
+// then length-prefixed UTF-8 id, uid and endpoint. Null for a read or a frame
+// the worker will reject anyway. Used only for kill switches and tracing.
+export function requestEndpoint(bytes) {
+  try {
+    const b = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.length);
+    if (b.length < 12 || b.readUInt32LE(0) !== 0x01435244) return null;
+    let at = 12;
+    for (let field = 0; field < 3; field++) {
+      const n = b.readInt32LE(at);
+      at += 4;
+      if (n === -1) { if (field === 2) return null; continue; }
+      if (n < 0 || n > 128 || at + n > b.length) return null;
+      if (field === 2) return b.toString('utf8', at, at + n);
+      at += n;
+    }
+  } catch { return null; }
+  return null;
+}
+
+// Atomically replace the worker's paused.json (read by FeaturePause.cs).
+export function writePause(directory, paused) {
+  const file = join(directory, 'paused.json');
+  writeFileSync(file + '.next', JSON.stringify({ prefixes: islandPrefixes(paused) }), { mode: 0o600 });
+  renameSync(file + '.next', file);
+}
+
 export function islandRoom({ Room, ServerError, pool, realmId, fence, authenticate,
-  executable, workers, onProfile, owners, minimum = 1, behaviorAudit = false, accepting = () => true, onDrainError = () => {} }) {
+  executable, workers, onProfile, owners, minimum = 1, behaviorAudit = false, accepting = () => true, onDrainError = () => {},
+  switches = null, tracer = null, onCommand = () => {}, onOpen = async () => {}, onClose = () => {} }) {
   // The seat reservation itself owns the lease. Abandoned reservations expire
   // in Colyseus and release it via onDispose without ever starting a process.
   return class Island extends Room {
@@ -93,6 +124,18 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
           if (header.readUInt32LE(0) === 0x01435244)
             this.behavior.sample(header.readBigInt64LE(4), performance.now());
         }
+        const endpoint = requestEndpoint(bytes);
+        if (switches && this.pauseVersion !== switches.version) {
+          // A switch flipped since the last command: the worker must see the
+          // new list before this command, not after.
+          try { writePause(this.directory, switches.paused); this.pauseVersion = switches.version; }
+          catch { return this.fail(client); }
+        }
+        if (endpoint) {
+          this.command = { endpoint, paused: switches ? blocksIsland(switches.paused, endpoint) : null,
+            trace: tracer ? commandTrace(tracer, endpoint) : null };
+          this.command.trace?.mark('worker.compute');
+        }
         const frame = Buffer.allocUnsafe(4 + bytes.length);
         frame.writeInt32LE(bytes.length);
         frame.set(bytes, 4);
@@ -114,7 +157,10 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
 
     async open(client) {
       const profile = await openProfile(pool, realmId, fence, this.accountId);
+      await onOpen(this.accountId);
+      this.openedAt = Date.now();
       const directory = this.directory = await mkdtemp(join(tmpdir(), 'dravio-'));
+      if (switches) { writePause(directory, switches.paused); this.pauseVersion = switches.version; }
       const save = join(directory, 'island.sav');
       if (profile.snapshot) await writeFile(save, profile.snapshot, { mode: 0o600, flag: 'wx' });
       const worker = this.worker = spawn(executable, ['--room', directory], {
@@ -128,6 +174,8 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
       this.frames = readFrames(worker.stdout, async (tag, bytes) => {
         if (tag === REPLY ? !this.pending : tag !== PUSH || !this.ready)
           throw Error('Unexpected worker frame');
+        const command = tag === REPLY ? this.command : null;
+        if (tag === REPLY) this.command = null;
         if (bytes.readInt32LE(4) === -1) {
           // Never acknowledge an island mutation (including a timer settlement)
           // or expose the new public state until the snapshot is durable.
@@ -135,8 +183,10 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
           // save while this frame waits for the database. Its later projection
           // belongs to that frame, never to an earlier durable save.
           const raw = await this.projection(directory);
+          command?.trace?.mark('pg.commit');
           await profile.commit(await readFile(save));
           if (raw !== undefined && raw !== this.lastPublic && !this.closing) {
+            command?.trace?.mark('realm.publish');
             await onProfile(this.accountId, raw);
             this.lastPublic = raw;
           }
@@ -148,7 +198,13 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
           this.ready = true;
         }
         if (!this.pending) this.arm(client, 30000);
+        command?.trace?.mark('client.send');
         client.sendBytes(tag, bytes);
+        if (command) {
+          const error = bytes.readInt32LE(4) !== -1;
+          const summary = command.trace?.end({ error, paused: command.paused });
+          onCommand(this.accountId, { endpoint: command.endpoint, paused: command.paused, error, ...summary });
+        }
       });
       this.frames.then(() => this.fail(client), () => this.fail(client));
     }
@@ -196,6 +252,7 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
         await this.frames.catch(() => { if (!accepting()) onDrainError("frame-persistence"); });
       }
       try {
+        if (this.openedAt) onClose(this.accountId, Math.round((Date.now() - this.openedAt) / 1000));
         if (this.lastPublic !== undefined) await onProfile(this.accountId, null);
       } finally {
         if (this.directory) await rm(this.directory, { recursive: true, force: true, maxRetries: 4 });
