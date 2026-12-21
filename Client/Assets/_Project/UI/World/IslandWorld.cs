@@ -185,6 +185,7 @@ namespace Dravio.UI.World
             cam.clearFlags = CameraClearFlags.SolidColor;
             Camera = cam.GetComponent<IslandCamera>();
             if (Camera == null) Camera = cam.gameObject.AddComponent<IslandCamera>();
+            if (cam.GetComponent<WorldResolutionScaler>() == null) cam.gameObject.AddComponent<WorldResolutionScaler>();
             // Trượt trong toàn đảo; mặc định nhìn giữa vùng đã mở ở mức vừa.
             Camera.Init(new Rect(0, 0, BuildingCatalog.IslandSize, BuildingCatalog.IslandSize), center);
             Camera.MoveTo(center, IslandCamera.MidDistance, instant: true);

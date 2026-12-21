@@ -15,6 +15,8 @@ namespace Dravio.Domain.State
         public string Quality = "auto";
         public int Fps = 30;
         public bool BatterySaver;
+        /// <summary>Tự hạ độ phân giải cảnh đảo khi máy nóng hoặc tụt khung (AN09 AN-D09). Mặc định bật; UI luôn nét.</summary>
+        public bool AutoPerformance = true;
         public int TextScalePct = 100;
         /// <summary>Cỡ cả giao diện (nút, chữ, khoảng cách) 75 · 85 · 100%. Mặc định 85%: khung 768 × 432 dp ở 100% to so với màn.</summary>
         public int UiScalePct = SettingsDefaults.UiScalePct;

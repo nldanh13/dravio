@@ -739,6 +739,8 @@ namespace Dravio.Core.Text
             add("ui.set.fps.battery", "Tiết kiệm pin đang giữ 30 FPS", "Battery saver keeps 30 FPS");
             add("ui.set.battery", "Tiết kiệm pin", "Battery saver");
             add("ui.set.battery.desc", "30 FPS, ít hạt hiệu ứng hơn", "30 FPS, fewer particles");
+            add("ui.set.auto_perf", "Tự điều chỉnh hiệu năng", "Adaptive performance");
+            add("ui.set.auto_perf.desc", "Giảm độ nét cảnh đảo khi máy nóng, chữ và nút vẫn nét", "Lowers island detail when the device heats up; text stays sharp");
             add("ui.set.text_scale", "Cỡ chữ", "Text size");
             add("ui.set.text_scale.sample", "Rồng của bạn đã no và sẵn sàng làm việc.", "Your dragon is fed and ready to work.");
             add("ui.set.high_contrast", "Tương phản cao", "High contrast");

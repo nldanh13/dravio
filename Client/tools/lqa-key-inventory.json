@@ -1315,6 +1315,8 @@
     "ui.roster.swap.title",
     "ui.set.account",
     "ui.set.account.desc",
+    "ui.set.auto_perf",
+    "ui.set.auto_perf.desc",
     "ui.set.battery",
     "ui.set.battery.desc",
     "ui.set.colorblind",
