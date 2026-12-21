@@ -95,6 +95,15 @@ namespace Dravio.Tests
                 Receive(Base + "\"contest\":{\"id\":\"42\",\"endsAt\":200,\"joined\":true}}");
                 yield return null;
                 Assert.IsNull(Find("beacon"));
+                Page(2);
+                Receive(Base + "\"guildLog\":[{\"name\":\"Lam\",\"action\":\"join\",\"at\":100}]}");
+                Assert.IsTrue(Array.Exists(root.GetComponentsInChildren<Text>(), t => t.text == Dravio.Core.Text.Loc.Get("ui.realm.guild_log")));
+                Page(5);
+                Receive(Base + "\"supportAvailable\":false}");
+                Assert.IsNull(Find("ticket.progress"));
+                Receive(Base + "\"supportAvailable\":true,\"tickets\":[{\"id\":\"example-ticket\",\"category\":\"progress\",\"at\":100}]}");
+                Assert.IsNotNull(Find("ticket.progress"));
+                Assert.IsNotNull(Find("ticket.copy.example-ticket"));
 
             }
             finally { Object.Destroy(root); }

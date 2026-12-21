@@ -107,9 +107,21 @@ internal static class RealmJourney
         var other = (await Send(first, "refresh")).GetProperty("duel");
         Check(other.GetProperty("id").GetString() == duel.GetProperty("id").GetString() &&
             other.GetProperty("win").GetBoolean() != duel.GetProperty("win").GetBoolean(), "mirrored winner");
+        Check(A.GetProperty("supportAvailable").GetBoolean(), "opt-in support channel");
+        var req = Guid.NewGuid().ToString("N");
+        var ticketPayload = JsonSerializer.Serialize(new { op="ticket", id=req, category="progress" });
+        Check(first.TrySend(ticketPayload), "send support ticket");
+        var ticket = await Wait(first,"ticket");
+        string ticketId = ticket.GetProperty("ticketReceipt").GetString();
+        Check(Guid.TryParse(ticketId,out _) && ticket.GetProperty("tickets").GetArrayLength()==1,"stored receipt");
+        Check(first.TrySend(ticketPayload),"retry support ticket");
+        Check((await Wait(first,"ticket")).GetProperty("ticketReceipt").GetString()==ticketId,"idempotent support receipt");
+        Check((await Send(second,"refresh")).GetProperty("tickets").GetArrayLength()==0,"support isolation");
         var created = await Send(first, "create", name:"Mây Cam");
+        Check(created.GetProperty("guildLog")[0].GetProperty("action").GetString()=="create","guild create event");
         var guild = created.GetProperty("guildId").GetString();
-        await Send(second, "join", guild);
+        var joinLog=await Send(second,"join",guild);
+        Check(joinLog.GetProperty("guildLog").GetArrayLength()==1 && joinLog.GetProperty("guildLog")[0].GetProperty("action").GetString()=="join","guild log starts at admission");
         await Send(first, "chat", text:"Xin chào!");
         var raid = await Send(first, "rally");
         var joined = await Send(second, "support", raid.GetProperty("rally").GetProperty("id").GetString());
@@ -126,6 +138,7 @@ internal static class RealmJourney
         await Task.Delay(350);
         using var resumed = new RealmSocket(uri, a);
         var restored = await Wait(resumed, "auth");
+        Check(restored.GetProperty("tickets")[0].GetProperty("id").GetString()==ticketId,"support survives reconnect");
         Check(restored.GetProperty("guildId").GetString() == guild &&
             restored.GetProperty("duel").GetProperty("id").GetString() == duel.GetProperty("id").GetString(),
             "recovered after disconnection");

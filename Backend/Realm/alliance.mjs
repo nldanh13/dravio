@@ -80,6 +80,15 @@ async function initialize(pool, contest, realmId, schedule) {
         FOREIGN KEY (realm_id,guild_id) REFERENCES dravio_guilds
       );
       CREATE INDEX IF NOT EXISTS dravio_members_guild ON dravio_members (realm_id,guild_id);
+      CREATE TABLE IF NOT EXISTS dravio_guild_log (
+        realm_id text NOT NULL REFERENCES dravio_realms, guild_id uuid NOT NULL,
+        event_id uuid NOT NULL DEFAULT gen_random_uuid(), actor uuid NOT NULL,
+        nickname text NOT NULL, action text NOT NULL CHECK (action IN ('create','join','leave')),
+        at timestamptz NOT NULL DEFAULT clock_timestamp(),
+        PRIMARY KEY(realm_id,event_id), FOREIGN KEY(realm_id,actor) REFERENCES dravio_profiles
+      );
+      CREATE INDEX IF NOT EXISTS dravio_guild_log_channel ON dravio_guild_log(realm_id,guild_id,at DESC);
+      CREATE INDEX IF NOT EXISTS dravio_guild_log_expiry ON dravio_guild_log(realm_id,at);
       CREATE TABLE IF NOT EXISTS dravio_messages (
         realm_id text NOT NULL, guild_id uuid NOT NULL, sender uuid NOT NULL, nickname text NOT NULL,
         sent_at timestamptz NOT NULL DEFAULT clock_timestamp(), body text NOT NULL,
@@ -136,6 +145,9 @@ async function prune(pool, realmId, fence, contest) {
   await transaction(pool, async db => {
     await ensureOwner(db, realmId, fence);
     if (contest) await pruneContest(db, realmId);
+    await db.query(`DELETE FROM dravio_guild_log WHERE ctid IN (
+      SELECT ctid FROM dravio_guild_log WHERE realm_id=$1 AND at<now()-interval '30 days'
+      ORDER BY at LIMIT 1000 FOR UPDATE SKIP LOCKED)`,[realmId]);
     await db.query(`DELETE FROM dravio_chat_reports WHERE ctid IN (
       SELECT ctid FROM dravio_chat_reports WHERE realm_id=$1 AND created_at<now()-interval '30 days'
       ORDER BY created_at LIMIT 1000 FOR UPDATE SKIP LOCKED)`, [realmId]);
@@ -170,6 +182,12 @@ const view = `
     ) g),'[]') AS guilds,
     COALESCE((SELECT json_agg(json_build_object('id',account_id,'name',nickname) ORDER BY joined_at)
       FROM dravio_members WHERE realm_id=$1 AND guild_id=(SELECT guild_id FROM mine)),'[]') AS members,
+    COALESCE((SELECT json_agg(json_build_object('name',nickname,'action',action,
+      'at',floor(extract(epoch FROM at))) ORDER BY at DESC,event_id)
+      FROM (SELECT nickname,action,at,event_id FROM dravio_guild_log
+        WHERE realm_id=$1 AND guild_id=(SELECT guild_id FROM mine)
+          AND at >= (SELECT joined_at FROM me) AND at>now()-interval '30 days'
+        ORDER BY at DESC,event_id LIMIT 12) logs),'[]') AS "guildLog",
     COALESCE((SELECT json_agg(target ORDER BY target) FROM dravio_chat_blocks
       WHERE realm_id=$1 AND actor=$2),'[]') AS blocked,
     COALESCE((SELECT json_agg(json_build_object('id',message_id,'sender',sender,'name',nickname,'text',body,
@@ -205,6 +223,8 @@ async function joinGuild(db, realm, actor, name, cmd, member) {
   }
   await db.query(`UPDATE dravio_members SET guild_id=$3, nickname=$4, joined_at=clock_timestamp(), rejoin_at=NULL
     WHERE realm_id=$1 AND account_id=$2`, [realm, actor, gid, name]);
+  await db.query(`INSERT INTO dravio_guild_log(realm_id,guild_id,actor,nickname,action)
+    VALUES($1,$2,$3,$4,$5)`,[realm,gid,actor,name,cmd.op]);
 }
 
 async function lockGuild(db, realm, gid) {
@@ -266,15 +286,18 @@ export async function createAllianceService({ pool, redis, realmId, notify, prof
   await sub.connect();
   try { await sub.subscribe(topic, () => notify()); }
   catch (e) { sub.destroy(); throw e; }
-  const cleanup = setInterval(() => prune(pool, realmId, fence, contest).catch(() => {
-    process.stderr.write('Realm alliance retention pass deferred.\n');
-  }), 60000);
+  let cleaning;
+  const cleanup = setInterval(() => {
+    if (!cleaning) cleaning=prune(pool,realmId,fence,contest).catch(() => {
+      process.stderr.write('Realm alliance retention pass deferred.\n');
+    }).finally(()=>{ cleaning=null; });
+  },60000);
   cleanup.unref();
 
   async function snapshot(id) {
     const p = profile(id);
     if (!p || !(p.hq >= 5))
-      return { guildId: '', guildName: '', guilds: [], members: [], chat: [], blocked: [], rally: null, freeChat: false };
+      return { guildId: '', guildName: '', guilds: [], members: [], chat: [], guildLog: [], blocked: [], rally: null, freeChat: false };
     const result = await pool.query(view, [realmId, id, freeChat, fence]);
     if (!result.rowCount) deny('Phiên máy chủ đã hết hạn.');
     return { ...result.rows[0], freeChat, contest: contest ? await contestView(pool, realmId, id, fence, schedule) : null };
@@ -306,6 +329,10 @@ export async function createAllianceService({ pool, redis, realmId, notify, prof
       if (!gid) deny('Bạn chưa tham gia liên minh.');
       await lockGuild(db, realmId, gid);
       if (op === 'leave') {
+        // Write the event in the very same transaction as membership change.
+        // Keep the bounded retention log of a disbanded guild for operators.
+        await db.query(`INSERT INTO dravio_guild_log(realm_id,guild_id,actor,nickname,action)
+          VALUES($1,$2,$3,$4,'leave')`,[realmId,gid,id,name]);
         // Release a pending seat. Finalized raid teams stay immutable.
         await db.query(`DELETE FROM dravio_raid_teams t USING dravio_rallies r
           WHERE t.realm_id=$1 AND t.account_id=$2 AND r.guild_id=$3 AND r.realm_id=t.realm_id
@@ -359,6 +386,7 @@ export async function createAllianceService({ pool, redis, realmId, notify, prof
   }
   return { snapshot, action, async close() {
     clearInterval(cleanup);
+    await cleaning;
     if (sub.isOpen) sub.destroy();
   } };
 }

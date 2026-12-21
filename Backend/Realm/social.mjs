@@ -4,6 +4,7 @@ import { WebSocketServer, WebSocket } from 'ws';
 import { createAllianceService, cleanText } from './alliance.mjs';
 import { createDuels, reject } from './battle.mjs';
 import { compatible } from './version.mjs';
+import { createSupport } from './support.mjs';
 import { ambientFlights } from './ambient.mjs';
 import { inArea, nearby, bucket } from './area.mjs';
 
@@ -19,6 +20,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
   const players = new Map(), peers = new Map();
   const profile = id => players.get(id);
   let closing = false, refresh;
+  const inflight = new Set();
   const stats = { connections: 0, commands: 0, limited: 0, rejected: 0, duels: 0 };
   function notify() {
     if (refresh || closing) return;
@@ -29,6 +31,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
   }
   const arena = await createDuels({pool, realmId, fence, profile, online: id => peers.has(id)});
   const alliance = await createAllianceService({pool, redis, realmId, notify, profile, fence});
+  const support = process.env.DRAVIO_REALM_SUPPORT === '1' ? await createSupport({pool,realmId,fence}) : null;
   const status = createServer({headersTimeout: 5000, requestTimeout: 10000}, (req, res) => {
     const m = meter();
     if (req.method !== 'GET' || req.url !== '/healthz') return res.writeHead(404).end();
@@ -47,14 +50,21 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
 
   // Command replies are sequenced; async notifications coalesce behind an
   // in-flight reply so a stale guild snapshot never overwrites a new one.
+  function track(work) {
+    inflight.add(work);
+    work.then(()=>inflight.delete(work),()=>inflight.delete(work));
+    return work;
+  }
   function update(p) {
+    if (closing) return;
     if (p.processing) { p.dirty = true; return; }
     p.processing = true;
-    return push(p, '').catch(() => send(p, {op:'error', ack:'', text:invalid}))
-      .finally(() => finish(p));
+    return track(push(p, '').catch(() => send(p, {op:'error', ack:'', text:invalid}))
+      .finally(() => finish(p)));
   }
   function finish(p) {
     p.processing = false;
+    if (closing) { p.queued = null; p.dirty = false; return; }
     if (p.queued && present(p) && p.ws.readyState === WebSocket.OPEN) {
       const next = p.queued;
       p.queued = null;
@@ -65,13 +75,14 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
   function run(p, data) {
     p.processing = true;
     stats.commands++;
-    command(p, data).catch(err => {
+    return track(command(p, data).catch(err => {
       stats.rejected++;
       send(p, {op:'error', ack:data.op, text:err?.publicMessage || invalid});
-    }).finally(() => finish(p));
+    }).finally(() => finish(p)));
   }
-  async function push(p, ack) {
+  async function push(p, ack, receipt = null) {
     const details = await alliance.snapshot(p.id);
+    const tickets = support ? await support.list(p.id) : [];
     if (!present(p)) return;
     const now = seconds();
     const roster = [];
@@ -82,7 +93,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
     send(p, { op:'state', ack, me:p.id, now, hq:profile(p.id).hq,
       players:roster, watch:p.focus, actors:[...nearby(players, p.focus, now), ...(ambient ? ambientFlights(p.focus, now, peers.size) : [])], ...details,
       sites:profile(p.id).sites.filter(s => inArea(p.focus, s.x, s.y)),
-      ...arena.offer(p.id), duel:p.duel });
+      ...arena.offer(p.id), duel:p.duel, supportAvailable:!!support, tickets, ticketReceipt:receipt });
   }
 
   function onProfile(id, raw) {
@@ -113,6 +124,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       if (p.ws.readyState !== WebSocket.OPEN || closing) return;
       if (!id || !players.has(id) || peers.has(id)) return p.ws.close(4003);
       // Reserve before the replay read, then validate presence after await.
+      p.clientVersion = data.client_version ?? 1;
       p.id = id;
       peers.set(id, p);
       try { p.duel = await arena.load(id); }
@@ -132,12 +144,18 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
         for (const [key, duel] of results) if (peers.has(key)) peers.get(key).duel = duel;
       }
       notify();
+    } else if (data.op === 'ticket') {
+      if (!support) reject('Hỗ trợ thử nghiệm chưa được bật.');
+      const receipt = await support.submit(p.id,data,p.clientVersion);
+      await push(p,data.op,receipt);
+      return;
     } else if (guild.has(data.op)) await alliance.action(p.id, data);
     else if (data.op !== 'refresh') reject('Thao tác không hợp lệ.');
     await push(p, data.op);
   }
 
   sockets.on('connection', ws => {
+    if (closing) { ws.close(1012); return; }
     stats.connections++;
     const p = {ws, focus:{x:1,y:4}, alive:true, allow:bucket(10, 4),
       timer:setTimeout(() => ws.terminate(), 8000)};
@@ -152,7 +170,8 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       }
     });
     ws.on('message', (bytes, binary) => {
-      if (closing || binary || !p.allow()) { stats.limited++; return ws.close(4008); }
+      if (closing) return ws.close(1012);
+      if (binary || !p.allow()) { stats.limited++; return ws.close(4008); }
       let data;
       try { data = JSON.parse(bytes.toString('utf8')); } catch { return ws.close(4000); }
       if (typeof data?.op !== 'string' || data.op.length > 20) return ws.close(4000);
@@ -180,10 +199,14 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       closing = true;
       clearTimeout(refresh);
       clearInterval(poll);
+      // No new work or queued non-acknowledged commands after the gate.
+      // Await existing durable commands before closing services/pool.
+      await Promise.allSettled([...inflight]);
       for (const ws of sockets.clients) ws.terminate();
       sockets.close();
       await new Promise(resolve => status.close(resolve));
       await alliance.close();
+      await support?.close();
     },
   };
 }

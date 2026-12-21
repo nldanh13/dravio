@@ -102,6 +102,7 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
         'Ready_scene_preserves_boot_reward_focus_and_takeover_priority',
         'Failed_bootstrap_remains_blocked_and_cannot_start_tutorial_or_pve',
         'Safe_area_flips_y_and_keeps_asymmetric_cutouts',
+        'Safe_area_clamps_fold_resize_and_rejects_transient_invalid_geometry',
       ].map(name => 'Dravio.Tests.AuthoritativeStartupSmokeTests.' + name)},
     {id: 'gameplay', platform: 'PlayMode', assembly: 'Dravio.Tests.PlayMode',
       filter: ['-testCategory', 'Gameplay'], required_case: 'Dravio.Tests.UiShellTests.Confirmed_feed_floats_hearts_over_the_dragon',

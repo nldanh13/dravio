@@ -11,6 +11,19 @@ namespace Dravio.Core.Text
     {
         internal static void Register(Action<string, string, string> add)
         {
+            add("ui.realm.guild_log", "Nhật ký liên minh", "Alliance activity");
+            add("ui.realm.log.create", "Lập liên minh", "Created alliance");
+            add("ui.realm.log.join", "Gia nhập", "Joined");
+            add("ui.realm.log.leave", "Rời liên minh", "Left alliance");
+            add("ui.realm.cs.title", "Hỗ trợ", "Support");
+            add("ui.realm.cs.unavailable", "Kênh hỗ trợ thử nghiệm chưa được bật.", "Trial support is not enabled.");
+            add("ui.realm.cs.privacy", "Gửi loại sự cố, mã tài khoản nội bộ và phiên bản kết nối. Không gửi mã máy, nhật ký hay thông tin thanh toán. Phiếu cũ hơn 30 ngày được đưa vào đợt dọn của kênh thử.", "Send issue type, internal account ID and connection version. No device ID, logs or payment details. Trial cleanup removes tickets older than 30 days.");
+            add("ui.realm.cs.account", "Quyền truy cập tài khoản", "Account access");
+            add("ui.realm.cs.progress", "Kẹt tiến trình", "Progress issue");
+            add("ui.realm.cs.connection", "Kết nối không ổn định", "Connection issue");
+            add("ui.realm.cs.other", "Vấn đề khác", "Other issue");
+            add("ui.realm.cs.recent", "Các phiếu gần đây", "Recent tickets");
+            add("ui.realm.cs.sent", "Đã ghi phiếu {id}", "Ticket recorded: {id}");
             add("ui.realm.update_required", "Cần cập nhật Dravio trước khi vào vương quốc.", "Update Dravio before entering the kingdom.");
             add("ui.realm.blocked_chat", "Đã chặn tin nhắn", "Muted chat");
             add("ui.realm.blocked_player", "Người chơi đã chặn", "Muted player");

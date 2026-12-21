@@ -371,6 +371,18 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Safe_area_clamps_fold_resize_and_rejects_transient_invalid_geometry()
+        {
+            Assert.IsTrue(IntegrationSafeArea.TryAnchors(new Rect(-30, 20, 1800, 1600), 1600, 1200, out var min, out var max));
+            Assert.AreEqual(0f, min.x);
+            Assert.AreEqual(20f / 1200, min.y, .0001f);
+            Assert.AreEqual(Vector2.one, max);
+            Assert.IsFalse(IntegrationSafeArea.TryAnchors(Rect.zero, 1600, 1200, out _, out _));
+            Assert.IsFalse(IntegrationSafeArea.TryAnchors(new Rect(0, 0, 10, 10), 0, 1200, out _, out _));
+            Assert.IsFalse(IntegrationSafeArea.TryAnchors(new Rect(float.NaN, 0, 1, 1), 1600, 1200, out _, out _));
+        }
+
+        [Test]
         public void Safe_area_flips_y_and_keeps_asymmetric_cutouts()
         {
             var r = IntegrationSafeArea.ToGui(new Rect(80, 20, 1800, 1000), 2000, 1080, 16);

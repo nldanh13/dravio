@@ -146,6 +146,17 @@ namespace Dravio.UI.Navigation
                         Button(row, Loc.Get("ui.realm.block_chat"), "block." + member.id, () => Send("block", member.id), false);
                     if (online) presence.color = Tokens.On(Tokens.BgPanelOpaque, Tokens.SuccessText);
                 }
+                if (_frame.guildLog.Length > 0)
+                {
+                    Line(_list, Loc.Get("ui.realm.guild_log"), true);
+                    foreach (var entry in _frame.guildLog)
+                    {
+                        string verb = entry.action == "create" ? Loc.Get("ui.realm.log.create") :
+                            entry.action == "join" ? Loc.Get("ui.realm.log.join") :
+                            entry.action == "leave" ? Loc.Get("ui.realm.log.leave") : "";
+                        if (verb.Length > 0) Line(_list, DateStamp(entry.at) + " · " + entry.name + " · " + verb);
+                    }
+                }
                 return;
             }
             Line(_list, T("Gia nhập liên minh hoặc nhập tên để lập nhóm mới.", "Join an alliance or enter a name to create one."), true);
@@ -158,6 +169,52 @@ namespace Dravio.UI.Navigation
                 Line(row, guild.name + "   •   " + guild.count + "/30", true);
                 Button(row, T("Gia nhập", "Join"), "join." + index++, () => Send("join", guild.id))
                     .SetEnabled(guild.count < 30, T("Liên minh đã đủ thành viên", "Alliance is full"));
+            }
+        }
+
+        static string DateStamp(long unix) => unix < 0 || unix > 253402300799L ? "" :
+            DateTimeOffset.FromUnixTimeSeconds(unix).LocalDateTime.ToString("g");
+
+        static string TicketCaption(string category)
+        {
+            switch (category)
+            {
+                case "account": return Loc.Get("ui.realm.cs.account");
+                case "progress": return Loc.Get("ui.realm.cs.progress");
+                case "connection": return Loc.Get("ui.realm.cs.connection");
+                case "other": return Loc.Get("ui.realm.cs.other");
+                default: return Loc.Get("ui.realm.cs.other");
+            }
+        }
+
+        void SupportView()
+        {
+            Line(_list, Loc.Get("ui.realm.cs.title"), true);
+            if (!_frame.supportAvailable)
+            {
+                Line(_list, Loc.Get("ui.realm.cs.unavailable"));
+                return;
+            }
+            Line(_list, Loc.Get("ui.realm.cs.privacy"));
+            foreach (var category in new[] { "account", "progress", "connection", "other" })
+            {
+                string chosen = category;
+                Button(_list, TicketCaption(chosen), "ticket." + chosen, () =>
+                {
+                    // Re-use the same request after a broken connection and
+                    // lost ACK. The server scopes the key to this account.
+                    if (_ticketDraft == null || _ticketDraft.category != chosen)
+                        _ticketDraft = new TicketRequest { op = "ticket", id = Guid.NewGuid().ToString("N"), category = chosen };
+                    Send(_ticketDraft);
+                }, false);
+            }
+            Line(_list, Loc.Get("ui.realm.cs.recent"), true);
+            foreach (var ticket in _frame.tickets)
+            {
+                var row = Card(_list, false);
+                Line(row, TicketCaption(ticket.category) + " · " + DateStamp(ticket.at), true);
+                Line(row, ticket.id);
+                Button(row, Loc.Get("ui.set.copy"), "ticket.copy." + ticket.id, () => GUIUtility.systemCopyBuffer = ticket.id, false);
             }
         }
 

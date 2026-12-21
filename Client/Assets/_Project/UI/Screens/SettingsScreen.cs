@@ -106,6 +106,14 @@ namespace Dravio.UI.Screens
 #endif
                 AddRow(r);
             }
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (_tab == "support" && Ctx.CampaignRealtime && RealmPanel.Available)
+            {
+                var support = Ui.Button(_rows, ButtonKind.Secondary, Loc.Get("ui.realm.cs.title"), "settings.support.realm");
+                Ui.Size(support, null, Tokens.TouchMin);
+                support.Clicked += () => RealmPanel.OpenSupport((RectTransform)transform);
+            }
+#endif
         }
 
         static void Clear(RectTransform rt)

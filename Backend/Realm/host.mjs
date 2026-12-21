@@ -5,7 +5,7 @@
 import { access, constants } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { isAbsolute } from 'node:path';
-import { authenticateIn, ensureAccounts, leaseRealm, provision, trustedImport } from './accounts.mjs';
+import { authenticateIn, ensureAccounts, leaseRealm, provision, rotateCredential, trustedImport } from './accounts.mjs';
 import { ensureFtue, observeFtue } from './ftue.mjs';
 import { minimumVersion } from './version.mjs';
 import { bucket } from './area.mjs';
@@ -26,11 +26,15 @@ function integer(name, fallback, min, max) {
 
 // Global token bucket bounds database work even when individual credentials
 // are invalid or continually change. Do not trust any forwarding headers here.
-function guard(http) {
+function guard(http, accepting) {
   const routes = http.listeners('request');
   http.removeAllListeners('request');
   const allowed = bucket(50, 25);
   http.on('request', (req, res) => {
+    if (!accepting()) {
+      res.writeHead(503, {Connection:'close','Retry-After':'5'}).end();
+      return;
+    }
     const length = Number(req.headers['content-length']);
     if (req.method !== 'POST' || req.url !== '/matchmake/create/island' ||
         !(length > 0 && length <= 2048)) {
@@ -48,7 +52,8 @@ function guard(http) {
 async function main() {
   const args = process.argv.slice(2);
   const standby = args.length === 1 && args[0] === '--standby';
-  if (!standby && args.length && (args[0] !== '--provision' || args.length > 2)) throw Error('Invalid command');
+  const rotate = args.length === 2 && args[0] === '--rotate-token';
+  if (!standby && !rotate && args.length && (args[0] !== '--provision' || args.length > 2)) throw Error('Invalid command');
   const realmId = env.DRAVIO_REALM_ID ?? 'home';
   const capacity = integer('DRAVIO_REALM_CAPACITY', 5000, 5000, 10000);
   if (!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(realmId) || !env.DATABASE_URL) throw Error('Invalid realm');
@@ -57,6 +62,13 @@ async function main() {
     statement_timeout: 8000, query_timeout: 10000, application_name: 'dravio-realm',
   });
   pool.on('error', () => process.stderr.write('Realm database connection interrupted.\n'));
+  if (rotate) {
+    const issued = await rotateCredential(pool,realmId,args[1]);
+    await pool.end();
+    // As with provisioning, redirect to a private file, never a log.
+    process.stdout.write(JSON.stringify(issued) + '\n');
+    return;
+  }
   await ensureAccounts(pool, realmId, capacity);
   if (args[0] === '--provision') {
     const snapshot = args[1] ? await trustedImport(args[1]) : null;
@@ -83,7 +95,7 @@ async function main() {
     socket: { connectTimeout: 4000, reconnectStrategy: retry => retry < 5 ? 500 : false },
   });
   redis.on('error', () => process.stderr.write('Realm Redis connection interrupted.\n'));
-  let stopping = false, ready = false;
+  let stopping = false, ready = false, drainFailed = false;
   const owners = new Map();
   const waiting = standby ? () => process.stderr.write('Dravio realm standby waiting for lease.\n') : null;
   // Graceful drains retain the lock. If the lock connection itself is lost,
@@ -113,7 +125,7 @@ async function main() {
   });
   matchMaker.controller.exposedMethods = ['create'];
   game.define('island', islandRoom({
-    Room, ServerError, pool, realmId, fence: lease.fence, executable, workers, authenticate, owners, minimum, behaviorAudit,
+    Room, ServerError, pool, realmId, fence: lease.fence, executable, workers, authenticate, owners, minimum, behaviorAudit, accepting:() => ready && !stopping, onDrainError:stage => { drainFailed=true; process.stderr.write("Realm drain failed at "+stage+".\n"); },
     onProfile: async (accountId, raw) => {
       social.onProfile(accountId, raw);
       if (telemetry && raw) {
@@ -125,23 +137,29 @@ async function main() {
   }));
   http.on('error', () => stop(1));
   await game.listen(port, '127.0.0.1');
-  guard(http);
+  guard(http, () => ready && !stopping);
 
   ready = true;
   async function stop(code) {
     if (stopping) return;
     stopping = true;
     if (!ready) process.exit(1);
-    const timer = setTimeout(() => process.exit(1), 15000);
+    const timer = setTimeout(() => process.exit(1), 30000);
+    let stage="social";
     try {
-      await game.gracefullyShutdown(false);
+      // Stop new inbox work on both transports before closing either.
+      // Social transactions already started finish while island profiles
+      // are still available; workers drain their durable pipe writes next.
       await social.shutdown();
+      stage="workers";
+      await game.gracefullyShutdown(false);
+      stage="lease";
       if (redis.isOpen) redis.destroy();
       await lease.release();
       await pool.end();
       clearTimeout(timer);
-      process.exit(code);
-    } catch { process.exit(1); }
+      process.exit(drainFailed ? 1 : code);
+    } catch { process.stderr.write("Realm maintenance failed at "+stage+".\n"); process.exit(1); }
   }
   process.on('SIGINT', () => stop(0));
   process.on('SIGTERM', () => stop(0));

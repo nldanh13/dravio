@@ -85,6 +85,22 @@ export function authenticateIn(pool, realmId) {
   };
 }
 
+// Local recovery for an operator-verified test account. Acquiring the
+// same exclusive realm lease prevents rotating a live player's credentials.
+export async function rotateCredential(pool, realmId, accountId) {
+  if (typeof accountId !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(accountId))
+    throw Error('Invalid account');
+  const lease = await leaseRealm(pool, realmId, () => {});
+  try {
+    const token = randomBytes(32).toString('hex');
+    const changed = await pool.query(`UPDATE dravio_profiles p SET token_digest=$4
+      FROM dravio_realms r WHERE p.realm_id=r.realm_id AND r.realm_id=$1
+      AND r.fence=$2 AND p.account_id=$3 RETURNING p.account_id`, [realmId,lease.fence,accountId,digest(token)]);
+    if (changed.rowCount !== 1) throw Error('Account unavailable');
+    return {realmId,accountId,token};
+  } finally { await lease.release(); }
+}
+
 // One host owns a realm. A dedicated connection owns a session advisory lock.
 // Its replacement changes the fence before opening any rooms. A stale process
 // retaining another pooled connection can no longer write a snapshot.

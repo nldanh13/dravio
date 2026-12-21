@@ -50,11 +50,12 @@ function environment(accountId) {
 }
 
 export function islandRoom({ Room, ServerError, pool, realmId, fence, authenticate,
-  executable, workers, onProfile, owners, minimum = 1, behaviorAudit = false }) {
+  executable, workers, onProfile, owners, minimum = 1, behaviorAudit = false, accepting = () => true, onDrainError = () => {} }) {
   // The seat reservation itself owns the lease. Abandoned reservations expire
   // in Colyseus and release it via onDispose without ever starting a process.
   return class Island extends Room {
     static async onAuth(_bearer, options) {
+      if (!accepting()) throw new ServerError(503, 'Realm maintenance');
       if (!options || !Object.hasOwn(options, 'token') ||
           Object.keys(options).some(k => k !== 'token' && k !== 'client_version')) return false;
       if (!compatible(options.client_version, minimum)) throw new ServerError(426, 'CLIENT_UPDATE_REQUIRED');
@@ -65,11 +66,13 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
       try { accountId = await authenticate(token); }
       catch { throw new ServerError(503, 'Account unavailable'); }
       if (!accountId) return false;
+      if (!accepting()) throw new ServerError(503, 'Realm maintenance');
       options.accountId = accountId;
       return { accountId };
     }
 
     async onCreate({ accountId }) {
+      if (!accepting()) throw new ServerError(503, 'Realm maintenance');
       if (!accountId || owners.has(accountId)) throw new ServerError(409, 'Island in use');
       if (owners.size >= workers) throw new ServerError(503, 'Realm busy');
       this.accountId = accountId;
@@ -82,6 +85,7 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
       await this.setPrivate(true);
       this.onMessageBytes(REQUEST, (client, bytes) => {
         if (this.closing) return;
+        if (!accepting()) { client.leave(4010); this.stop(); return; }
         if (this.pending || !(bytes instanceof Uint8Array) || !bytes.length ||
             bytes.length > REQUEST_LIMIT) return this.fail(client);
         if (this.behavior && bytes.length >= 12) {
@@ -99,6 +103,7 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
     }
 
     async onJoin(client) {
+      if (!accepting()) throw new ServerError(503, 'Realm maintenance');
       if (client.auth?.accountId !== this.accountId || owners.get(this.accountId) !== this)
         throw new ServerError(403, 'Denied');
       try {
@@ -118,7 +123,7 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
       });
       worker.on('error', () => this.fail(client));
       worker.stdin.on('error', () => this.fail(client));
-      this.exited = new Promise(resolve => worker.once('close', resolve));
+      this.exited = new Promise(resolve => worker.once('close', (code,signal) => resolve([code,signal])));
       this.arm(client, 15000);
       this.frames = readFrames(worker.stdout, async (tag, bytes) => {
         if (tag === REPLY ? !this.pending : tag !== PUSH || !this.ready)
@@ -172,6 +177,7 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
 
     stop() {
       return this.closing ??= this.release().catch(() => {
+        if (!accepting()) onDrainError("cleanup");
         process.stderr.write('Realm worker cleanup failed.\n');
       });
     }
@@ -184,9 +190,10 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
         // the reply. A later retry then recovers the original stored receipt.
         this.worker.stdin.end();
         const force = setTimeout(() => this.worker.kill('SIGKILL'), 3000);
-        await this.exited;
+        const [code, signal] = await this.exited;
         clearTimeout(force);
-        await this.frames.catch(() => {});
+        if (!accepting() && (code !== 0 || signal)) onDrainError("worker-exit");
+        await this.frames.catch(() => { if (!accepting()) onDrainError("frame-persistence"); });
       }
       try {
         if (this.lastPublic !== undefined) await onProfile(this.accountId, null);

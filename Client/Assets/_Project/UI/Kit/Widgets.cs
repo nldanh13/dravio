@@ -155,13 +155,15 @@ namespace Dravio.UI.Kit
             var area = Screen.safeArea;
             var size = new Vector2Int(Screen.width, Screen.height);
             if (!force && area == _last && size == _lastSize && Screen.orientation == _lastOrientation) return;
+            // During fold/unfold keep the last valid anchors and try again
+            // next frame; do not cache a transient invalid safe rect.
+            if (!IntegrationSafeArea.TryAnchors(area, size.x, size.y, out var min, out var max)) return;
             _last = area;
             _lastSize = size;
             _lastOrientation = Screen.orientation;
-            if (size.x <= 0 || size.y <= 0) return;
             var rt = (RectTransform)transform;
-            rt.anchorMin = new Vector2(area.xMin / size.x, area.yMin / size.y);
-            rt.anchorMax = new Vector2(area.xMax / size.x, area.yMax / size.y);
+            rt.anchorMin = min;
+            rt.anchorMax = max;
             rt.offsetMin = rt.offsetMax = Vector2.zero;
         }
     }
