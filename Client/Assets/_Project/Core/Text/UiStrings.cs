@@ -61,6 +61,11 @@ namespace Dravio.Core.Text
             add("ui.realm.cs.other", "Vấn đề khác", "Other issue");
             add("ui.realm.cs.recent", "Các phiếu gần đây", "Recent tickets");
             add("ui.realm.cs.sent", "Đã ghi phiếu {id}", "Ticket recorded: {id}");
+            add("ui.realm.mail.title", "Thư từ vương quốc", "Kingdom mail");
+            add("ui.realm.mail.restore", "Đảo của bạn đã được khôi phục về trạng thái lúc {time} sau một lỗi máy chủ. Các đảo khác không bị ảnh hưởng.", "Your island was restored to its state at {time} after a server fault. No other islands were affected.");
+            add("ui.realm.mail.maintenance", "Vương quốc vừa được bảo trì. Tiến trình của bạn được giữ nguyên.", "The kingdom finished maintenance. Your progress is unchanged.");
+            add("ui.realm.mail.read", "Đã đọc", "Mark read");
+            add("ui.realm.config_updated", "Đã cập nhật bảng cân bằng mới, đang kết nối lại.", "Balance data updated. Reconnecting.");
             add("ui.realm.update_required", "Cần cập nhật Dravio trước khi vào vương quốc.", "Update Dravio before entering the kingdom.");
             add("ui.realm.blocked_chat", "Đã chặn tin nhắn", "Muted chat");
             add("ui.realm.blocked_player", "Người chơi đã chặn", "Muted player");

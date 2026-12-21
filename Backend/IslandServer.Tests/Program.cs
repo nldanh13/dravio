@@ -631,6 +631,7 @@ internal static class Program
             ExpeditionTests.Run(root.FullName);
             SurvivalTests.Run(root.FullName);
             BreedingDraws();
+            ConfigHandoffTests.Run();
             await PlayerConnection(Path.Combine(root.FullName, "Trở về đảo"));
             string realtime = Environment.GetEnvironmentVariable("DRAVIO_TEST_REALTIME");
             if (!string.IsNullOrEmpty(realtime))
