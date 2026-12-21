@@ -11,6 +11,8 @@ import {streamKey} from '../events.mjs';
 import pg from 'pg';
 import {nearby} from '../area.mjs';
 import {simulate} from '../battle.mjs';
+import {loadBattleInput} from '../battle-inputs.mjs';
+import {replayInput} from '../replay-battle.mjs';
 
 test('neighbouring cells include a passing formation but omit the private route', () => {
   const flights = [{x:12, y:4, toX:16, toY:4, startAt:10, endAt:20, cargo:100}];
@@ -84,6 +86,16 @@ test('Unity C# transports play two real islands, AOI, consent, alliance, chat, r
       assert.ok(check.rows.every(row=>!row.eligible));
       const tickets=await admin.query('SELECT category,wire_version,count(*)::int AS n FROM '+schema+'.dravio_support_tickets GROUP BY category,wire_version');
       assert.deepEqual(tickets.rows,[{category:'progress',wire_version:2,n:1}]);
+      // The friendly duel left an input that replays to the same rounds.
+      // So did the PvE battle, replayed by the same C# build.
+      const inputs = await admin.query('SELECT input_id,kind FROM '+schema+'.dravio_battle_inputs ORDER BY kind');
+      assert.deepEqual(inputs.rows.map(r => r.kind), ['duel','pve']);
+      await admin.query('SET search_path=' + schema);
+      for (const {input_id} of inputs.rows) {
+        const input = await loadBattleInput(admin, input_id);
+        assert.equal((await replayInput(input, {executable:worker})).same, true, input.kind);
+      }
+      await admin.query('RESET search_path');
       host.kill();
       await exited;
       // Economy marks are the baseline for both islands; analytics stayed in

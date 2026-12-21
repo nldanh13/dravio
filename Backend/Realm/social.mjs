@@ -26,7 +26,7 @@ export const heavyOps = new Set(['create','join','leave','rally','block','unbloc
 export const HEAVY_BURST = 6, HEAVY_PER_MINUTE = 6;
 export const heavyBucket = () => bucket(HEAVY_BURST, HEAVY_PER_MINUTE / 60);
 
-export async function startSocial({pool, redis, realmId, authenticate, meter, fence, minimum = 1, edge = {trustProxy:false, perPrefix:64}, switches = null, events = null}) {
+export async function startSocial({pool, redis, realmId, authenticate, meter, fence, minimum = 1, edge = {trustProxy:false, perPrefix:64}, switches = null, events = null, battleInputs = null}) {
   const seal = sealMode();
   const port = Number(process.env.DRAVIO_REALM_SOCIAL_PORT ?? 2568);
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw Error('Invalid social port');
@@ -43,14 +43,30 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
     if (!allow) heavy.set(id, allow = heavyBucket());
     return allow();
   };
+  // The roster is identical for every viewer: build it once per change, not
+  // once per recipient (O(n) instead of O(n²) on each fan-out). Every change
+  // to peers or player profiles goes through notify().
+  let rosterVersion = 0, rosterBuilt = -1, roster = [];
+  function sharedRoster() {
+    if (rosterBuilt !== rosterVersion) {
+      roster = [];
+      for (const id of peers.keys()) {
+        const { name, power, hq } = profile(id);
+        roster.push({id, name, power, hq});
+      }
+      rosterBuilt = rosterVersion;
+    }
+    return roster;
+  }
   function notify() {
+    rosterVersion++;
     if (refresh || closing) return;
     refresh = setTimeout(() => {
       refresh = null;
       for (const peer of peers.values()) update(peer);
     }, 80);
   }
-  const arena = await createDuels({pool, realmId, fence, profile, online: id => peers.has(id)});
+  const arena = await createDuels({pool, realmId, fence, profile, online: id => peers.has(id), battleInputs});
   const alliance = await createAllianceService({pool, redis, realmId, notify, profile, fence, online:()=>[...players].map(([id,p])=>({id,power:p.power}))});
   const support = process.env.DRAVIO_REALM_SUPPORT === '1' ? await createSupport({pool,realmId,fence}) : null;
   const status = createServer({headersTimeout: 5000, requestTimeout: 10000}, (req, res) => {
@@ -112,13 +128,8 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
     const tickets = support ? await support.list(p.id) : [];
     if (!present(p)) return;
     const now = seconds();
-    const roster = [];
-    for (const id of peers.keys()) {
-      const { name, power, hq } = profile(id);
-      roster.push({id, name, power, hq});
-    }
     send(p, { op:'state', ack, me:p.id, now, hq:profile(p.id).hq,
-      players:roster, watch:p.focus, actors:[...nearby(players, p.focus, now), ...(ambient ? ambientFlights(p.focus, now, peers.size) : [])], ...details,
+      players:sharedRoster(), watch:p.focus, actors:[...nearby(players, p.focus, now), ...(ambient ? ambientFlights(p.focus, now, peers.size) : [])], ...details,
       sites:profile(p.id).sites.filter(s => inArea(p.focus, s.x, s.y)),
       ...arena.offer(p.id), duel:p.duel, supportAvailable:!!support, tickets, ticketReceipt:receipt });
   }
@@ -162,6 +173,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       p.clientVersion = data.client_version ?? 1;
       p.id = id;
       peers.set(id, p);
+      rosterVersion++;
       // Announce the nonce before any state, then accept only sealed frames.
       if (sealed) {
         p.seal = openSeal(data.token);

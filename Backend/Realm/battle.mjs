@@ -36,7 +36,7 @@ export function simulate(id, left, right) {
   return { rounds, leftWins: difference ? difference > 0 : initiative === 0 };
 }
 
-export async function createDuels({pool, realmId, fence, profile, online}) {
+export async function createDuels({pool, realmId, fence, profile, online, battleInputs = null}) {
   await ensureSchema(pool, `CREATE TABLE IF NOT EXISTS dravio_last_duel (
     realm_id text NOT NULL, account_id uuid NOT NULL, replay jsonb NOT NULL,
     PRIMARY KEY(realm_id,account_id), FOREIGN KEY(realm_id,account_id) REFERENCES dravio_profiles)`);
@@ -102,6 +102,7 @@ export async function createDuels({pool, realmId, fence, profile, online}) {
         [realmId, fence, id, a, other, b]);
       if (result.rowCount !== 2) reject('Phiên máy chủ đã hết hạn.');
       cooldown.set(other, Date.now() + 5000);
+      battleInputs?.recordDuel(id, { match, left: mine.team, right: theirs.team, rounds });
       return new Map([[id, a], [other, b]]);
     } finally {
       busy.delete(id);
