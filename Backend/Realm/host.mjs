@@ -10,6 +10,8 @@ import { ensureFtue, observeFtue } from './ftue.mjs';
 import { minimumVersion } from './version.mjs';
 import { bucket } from './area.mjs';
 import { islandRoom, REQUEST_LIMIT } from './worker.mjs';
+import { edgePolicy, limitUpgrades } from './edge.mjs';
+import { secret } from './secrets.mjs';
 
 // Disable packet traces before loading Colyseus. Don't copy third-party
 // exceptions into process logs, since they can contain connection credentials.
@@ -56,9 +58,10 @@ async function main() {
   if (!standby && !rotate && args.length && (args[0] !== '--provision' || args.length > 2)) throw Error('Invalid command');
   const realmId = env.DRAVIO_REALM_ID ?? 'home';
   const capacity = integer('DRAVIO_REALM_CAPACITY', 5000, 5000, 10000);
-  if (!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(realmId) || !env.DATABASE_URL) throw Error('Invalid realm');
+  const databaseUrl = await secret('DATABASE_URL');
+  if (!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(realmId) || !databaseUrl) throw Error('Invalid realm');
   const pool = new pg.Pool({
-    connectionString: env.DATABASE_URL, max: 16, connectionTimeoutMillis: 4000,
+    connectionString: databaseUrl, max: 16, connectionTimeoutMillis: 4000,
     statement_timeout: 8000, query_timeout: 10000, application_name: 'dravio-realm',
   });
   pool.on('error', () => process.stderr.write('Realm database connection interrupted.\n'));
@@ -83,7 +86,9 @@ async function main() {
   const executable = env.DRAVIO_ISLAND_SERVER;
   const port = integer('DRAVIO_REALM_PORT', 2567, 0, 65535);
   const workers = integer('DRAVIO_REALM_WORKERS', 32, 1, 1000);
-  if (!executable || !isAbsolute(executable) || !env.REDIS_URL) throw Error('Missing configuration');
+  const redisUrl = await secret('REDIS_URL');
+  const edge = edgePolicy();
+  if (!executable || !isAbsolute(executable) || !redisUrl) throw Error('Missing configuration');
   await access(executable, constants.X_OK);
   const { Room, Server, ServerError, matchMaker } = await import('@colyseus/core');
   const { WebSocketTransport } = await import('@colyseus/ws-transport');
@@ -91,7 +96,7 @@ async function main() {
   const { startSocial } = await import('./social.mjs');
 
   const redis = createClient({
-    url: env.REDIS_URL, disableOfflineQueue: true,
+    url: redisUrl, disableOfflineQueue: true,
     socket: { connectTimeout: 4000, reconnectStrategy: retry => retry < 5 ? 500 : false },
   });
   redis.on('error', () => process.stderr.write('Realm Redis connection interrupted.\n'));
@@ -112,7 +117,7 @@ async function main() {
     workers: owners.size, limit: workers, uptimeSeconds: Math.floor(process.uptime()),
     ...(behaviorAudit ? {regularTimingSessions:[...owners.values()].filter(o=>o.behavior?.review).length} : {}),
   });
-  const social = await startSocial({ pool, redis, realmId, authenticate, meter, fence: lease.fence, minimum });
+  const social = await startSocial({ pool, redis, realmId, authenticate, meter, fence: lease.fence, minimum, edge });
   const http = createServer({ headersTimeout: 5000, requestTimeout: 10000 });
   http.maxConnections = workers * 2 + 32;
   const transport = new WebSocketTransport({ server: http, maxPayload: REQUEST_LIMIT + 2 });
@@ -138,6 +143,7 @@ async function main() {
   http.on('error', () => stop(1));
   await game.listen(port, '127.0.0.1');
   guard(http, () => ready && !stopping);
+  limitUpgrades(http, { ...edge, total: http.maxConnections });
 
   ready = true;
   async function stop(code) {

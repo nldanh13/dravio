@@ -20,6 +20,15 @@
 
 ## Những lần cập nhật gần nhất
 
+### 21/12/2026 · Phòng thủ nhiều lớp cho máy chủ vương quốc
+
+- Giới hạn số kết nối WebSocket đồng thời theo dải IP /24 và /48 ở cả cổng đảo và cổng xã hội, trước khi xác thực. Chỉ tin địa chỉ do proxy TLS trên cùng máy ghi đè. Lớp chống DDoS ở biên (Cloudflare Spectrum hoặc AWS Global Accelerator, giới hạn theo ASN) và cách ẩn IP gốc được mô tả trong [hướng dẫn bảo mật](Backend/Realm/SECURITY.md), chưa triển khai.
+- Socket xã hội ký từng lệnh bằng số thứ tự tăng dần và HMAC theo khóa riêng mỗi lần kết nối. Gói tin bắt được không phát lại, sửa hay chèn được. Client Unity tự bật. Máy chủ mặc định vẫn nhận client cũ, chuyển sang bắt buộc bằng `DRAVIO_REALM_SEAL=required`.
+- Client hỗ trợ ghim khóa chứng chỉ, bắt buộc có khóa dự phòng và ngày hết hạn bộ pin để không khóa người chơi khi đổi chứng chỉ.
+- Máy chủ có module xác thực thiết bị cho Google Play Integrity và Apple App Attest với thử thách dùng một lần. Chưa nối vào thao tác nào vì tài khoản Khách, bản đồ 4X và giao dịch sự kiện chưa có trong P1. Chưa có plugin Android và iOS.
+- Thêm công cụ người vận hành: lệnh đền bù từ ngưỡng giá trị phải có người thứ hai duyệt, nhật ký quản trị chỉ ghi thêm và có chuỗi băm. Lệnh đã duyệt chưa cộng vào hồ sơ người chơi vì P1 không cho thêm nguồn tài nguyên. Mật khẩu cơ sở dữ liệu và Redis đọc được từ file do Vault/KMS cấp.
+- Đã thử trên Linux với PostgreSQL 16 và Redis: 33 bài Node.js của vương quốc đạt, gồm thử chặn SQL tay sửa nhật ký và tự duyệt. 772 bài .NET đạt, 1 bỏ qua như trước. Mã giao diện biên dịch với .NET Standard 2.1. Chưa chạy Unity Editor, chưa thử ghim chứng chỉ trên Mono, Android hay iOS, chưa có thiết bị thật.
+
 ### 21/12/2026 · Chống phình báo cáo, tranh chấp và QA trước thương mại hóa (tiếp tục PR #295)
 
 - Giữ cùng Unity Boot, hồ sơ/Realm hiện hành và P1 freeze. Không demo mới, không mở IAP, ad SDK, mua/bán tài sản, PvP/KvK hoặc thưởng mới. CI thêm kiểm tĩnh manifest/lock/plugin/marker quảng cáo và QA độc lập.

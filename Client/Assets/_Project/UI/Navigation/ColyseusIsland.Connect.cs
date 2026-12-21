@@ -11,6 +11,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Dravio.Core.Net;
 
 namespace Dravio.UI.Navigation
 {
@@ -18,6 +19,7 @@ namespace Dravio.UI.Navigation
     {
         readonly string _executable, _directory, _runtime, _token;
         readonly Uri _endpoint;
+        readonly CertificatePins _pins;
 
         // These DTOs only describe Colyseus matchmaking and the private
         // local launch pipe. Player data never travels in the matchmaking POST.
@@ -67,6 +69,8 @@ namespace Dravio.UI.Navigation
                 if (!(c >= '0' && c <= '9') && !(c >= 'a' && c <= 'f')) throw new ArgumentException("Invalid token");
             _token = token;
             _endpoint = endpoint;
+            // Misconfigured pins fail here, before any credential is sent.
+            _pins = endpoint.Scheme == Uri.UriSchemeHttps ? CertificatePins.FromEnvironment() : null;
         }
 
         async Task<Uri> StartHost(Channel channel, string token)
@@ -138,7 +142,10 @@ namespace Dravio.UI.Navigation
         {
             string key = _token ?? NewToken();
             var origin = _endpoint ?? await StartHost(channel, key).ConfigureAwait(false);
-            using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false })
+            var handler = new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false };
+            if (_pins != null) handler.ServerCertificateCustomValidationCallback = (_, certificate, chain, errors) =>
+                _pins.Validate(certificate, chain, errors, DateTime.UtcNow);
+            using var http = new HttpClient(handler)
             {
                 MaxResponseContentBufferSize = 8192,
             };
@@ -173,6 +180,7 @@ namespace Dravio.UI.Navigation
             };
             var socket = channel.Socket;
             socket.Options.Proxy = null;
+            if (_pins != null) socket.Options.RemoteCertificateValidationCallback = _pins.Callback;
             await socket.ConnectAsync(address.Uri, cancellation).ConfigureAwait(false);
             using var greeting = await Receive(socket, new byte[512], 512, cancellation).ConfigureAwait(false);
             if (greeting.ReadByte() != Join) throw new InvalidDataException();
