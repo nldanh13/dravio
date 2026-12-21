@@ -20,6 +20,12 @@
 
 ## Những lần cập nhật gần nhất
 
+### 21/12/2026 · Đóng góp từng rồng trên màn kết quả PvE
+
+- Hộp kết quả sau trận thắng hoặc thua ở bản Unity chung hiển thị sát thương thực gây/nhận và hồi máu thực hiện cho từng rồng. Số liệu là biến động HP đã ghi trong nhật ký trận, không tính khiên như sát thương nhận, không suy đoán khống chế và không chạy lại trận. Dùng tên tại thời điểm chiến đấu nếu bản ghi có ảnh chụp đội hình; bản ghi cũ chỉ có tóm tắt thì ghi rõ thiếu dữ liệu.
+- Bản dịch VI/EN, kiểm thử tổng 64 bit, phân biệt hồi máu và dùng kỹ năng, không đọc nhầm rồng đã đổi khỏi đội, và kiểm tra bảng hiển thị từ luồng PvE/replay trong PlayMode. Không đổi máy chủ, thưởng, hồ sơ lưu, cân bằng hay gate P1. Không bổ sung tải replay cho luồng HTTP Editor thử nghiệm; cần xác nhận bố cục trên Unity Windows/Android.
+
+
 ### 21/12/2026 · Bản đồ PvE không chạy tác vụ cuộn khi đang ẩn
 
 - Khi replay nằm trên ngăn xếp, cập nhật của đảo không dựng lại bản đồ PvE đang ẩn. Quay lại bản đồ sẽ đọc trạng thái mới và cuộn tới màn đã chọn nếu bố cục cần cuộn. Tác vụ cuộn hủy khi màn ẩn và chỉ chạy lại khi màn hoạt động.

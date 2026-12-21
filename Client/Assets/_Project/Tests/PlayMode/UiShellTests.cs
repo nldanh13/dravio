@@ -2040,7 +2040,7 @@ namespace Dravio.Tests
             LogAssert.NoUnexpectedReceived();
         }
 
-        [UnityTest]
+        [UnityTest, Category("Gameplay")]
         public IEnumerator Pve_map_prep_fight_and_result()
         {
             _root.Open("pve");
@@ -2065,6 +2065,8 @@ namespace Dravio.Tests
             yield return null;
             Assert.IsTrue(Exists("pve_result"), "Bỏ qua: 1 chạm tới kết quả");
             Assert.IsTrue(Exists("result.replay"));
+            Assert.IsTrue(Exists("result.report"));
+            Assert.IsTrue(Exists("result.report.row.0"));
             UxId.Find(_root.transform, "result.next").GetComponent<UiButton>().SimulateClick();
             yield return null;
             Assert.IsFalse(Exists("pve_result"));

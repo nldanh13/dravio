@@ -900,6 +900,10 @@ namespace Dravio.Core.Text
             add("status.STS_007", "Đẩy lùi", "Knockback");
             add("status.STS_008", "Chói", "Blind");
             add("status.STS_009", "Suy yếu", "Weaken");
+            add("ui.result.report.title", "Đóng góp từng rồng", "Dragon contributions");
+            add("ui.result.report.slot", "Ô {n}", "Slot {n}");
+            add("ui.result.report.metrics", "Sát thương gây: {dealt} · Nhận: {taken} · Hồi máu: {heal}", "Damage dealt: {dealt} · Taken: {taken} · Healing done: {heal}");
+            add("ui.result.report.unavailable", "Không có nhật ký chi tiết để tính đóng góp.", "No detailed log for this battle.");
             add("ui.result.win", "Thắng", "Victory");
             add("ui.result.lose", "Thua", "Defeat");
             add("ui.result.time", "Thời gian {t}", "Time {t}");
