@@ -50,7 +50,7 @@ namespace Dravio.UI.Theme
                 case "world": paths = new[] { new float[] {21,12,20.3f,15.4f,18.4f,18.4f,15.4f,20.3f,12,21,8.6f,20.3f,5.6f,18.4f,3.7f,15.4f,3,12,3.7f,8.6f,5.6f,5.6f,8.6f,3.7f,12,3,15.4f,3.7f,18.4f,5.6f,20.3f,8.6f,21,12}, new float[] {16,12,15.7f,15.4f,14.8f,18.4f,13.5f,20.3f,12,21,10.5f,20.3f,9.2f,18.4f,8.3f,15.4f,8,12,8.3f,8.6f,9.2f,5.6f,10.5f,3.7f,12,3,13.5f,3.7f,14.8f,5.6f,15.7f,8.6f,16,12}, new float[] {3,12,21,12}, new float[] {4.5f,7.5f,19.5f,7.5f}, new float[] {4.5f,16.5f,19.5f,16.5f} }; break;
                 default: return null;
             }
-            return Cache[key] = StrokePaths(key, paths, 0.9f);
+            return LineIcon(key, paths);
         }
 
         /// <summary>Biểu tượng hình học của nguyên tố (Core ElementGlyphs), trắng trên nền trong suốt để tô theo chip.</summary>
@@ -60,11 +60,11 @@ namespace Dravio.UI.Theme
             if (paths == null) return null;
             string key = "element:" + elementId;
             if (Cache.TryGetValue(key, out var cached) && cached != null) return cached;
-            return Cache[key] = StrokePaths(key, paths, 1.1f);
+            return LineIcon(key, paths, 1.1f);
         }
 
-        // Rasterize 24-unit polylines into a cached white alpha sprite.
-        static Sprite StrokePaths(string key, float[][] paths, float halfStroke)
+        // Original 24-unit line art, rasterised once per key with a soft edge.
+        static Sprite LineIcon(string key, float[][] paths, float halfStroke = 0.9f)
         {
             const int size = 96;
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
@@ -93,7 +93,45 @@ namespace Dravio.UI.Theme
             tex.Apply(false, true);
             var result = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), ReferencePpu);
             result.name = tex.name;
+            Cache[key] = result;
             return result;
+        }
+
+        /// <summary>
+        /// Temporary original line icon for a bag item category (book, scroll, flame, ore, gem, hourglass, sprout,
+        /// parcel). Unknown categories share the parcel. Drawn white so the caller tints it on the category chip.
+        /// </summary>
+        public static Sprite ItemIcon(string category)
+        {
+            string kind = ItemIconKind(category);
+            string key = "item:" + kind;
+            if (Cache.TryGetValue(key, out var cached) && cached != null) return cached;
+            float[][] paths;
+            switch (kind)
+            {
+                case "book": paths = new[] { new float[] {6,3,19,3,19,18,6,18,6,3}, new float[] {6,18,6,21,19,21,19,18}, new float[] {12,7,13.2f,9.6f,16,10,14,11.8f,14.5f,14.5f,12,13.2f,9.5f,14.5f,10,11.8f,8,10,10.8f,9.6f,12,7} }; break;
+                case "scroll": paths = new[] { new float[] {7,4,17,4,17,20,7,20,7,4}, new float[] {4,4,20,4}, new float[] {4,20,20,20}, new float[] {10,9,14,9}, new float[] {10,12,14,12}, new float[] {10,15,13,15} }; break;
+                case "flame": paths = new[] { new float[] {12,2,17,9,15,9,18,16,12,22,6,16,9,9,7,9,12,2}, new float[] {12,11,14,15,12,18,10,15,12,11} }; break;
+                case "ore": paths = new[] { new float[] {4,15,7,8,13,5,19,8,21,15,15,20,8,20,4,15}, new float[] {7,8,11,13,13,5}, new float[] {11,13,15,20}, new float[] {11,13,21,15} }; break;
+                case "gem": paths = new[] { new float[] {6,8,9,4,15,4,18,8,12,20,6,8}, new float[] {6,8,18,8}, new float[] {9,4,10.5f,8,12,20}, new float[] {15,4,13.5f,8,12,20} }; break;
+                case "hourglass": paths = new[] { new float[] {6,3,18,3}, new float[] {6,21,18,21}, new float[] {7,3,7,6,12,12,7,18,7,21}, new float[] {17,3,17,6,12,12,17,18,17,21}, new float[] {9,18,15,18} }; break;
+                case "sprout": paths = new[] { new float[] {12,21,12,11}, new float[] {12,14,7,12,5,7,9,8,12,12}, new float[] {12,11,15,6,19,5,18,9,12,13}, new float[] {6,21,18,21} }; break;
+                default: paths = new[] { new float[] {4,8,12,4,20,8,20,17,12,21,4,17,4,8}, new float[] {4,8,12,12,20,8}, new float[] {12,12,12,21}, new float[] {8,6,16,10} }; break;
+            }
+            return LineIcon(key, paths);
+        }
+
+        static string ItemIconKind(string category)
+        {
+            if (string.IsNullOrEmpty(category)) return "parcel";
+            if (category == "skill_book") return "book";
+            if (category == "skill_scroll") return "scroll";
+            if (category.StartsWith("evolution")) return "flame";
+            if (category.StartsWith("socket")) return "gem";
+            if (category == "material" || category == "enhance_material") return "ore";
+            if (category == "speedup") return "hourglass";
+            if (category == "growth_speedup") return "sprout";
+            return "parcel";
         }
 
         /// <summary>Small original island illustration for the dev map.

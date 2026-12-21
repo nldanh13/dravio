@@ -108,6 +108,125 @@ namespace Dravio.UI.Navigation
             return true;
         }
 
+        bool Governed => _frame?.governance?.enabled == true;
+        static string RankName(int rank) => "R" + rank + " · " + Loc.Get(rank switch
+        {
+            5 => "ui.realm.gov.leader", 4 => "ui.realm.gov.officer", 3 => "ui.realm.gov.elite",
+            2 => "ui.realm.gov.member", _ => "ui.realm.gov.recruit"
+        });
+        static bool HasPermission(int mask, int bit) => (mask & bit) != 0;
+        void SendGov(string op, string target = null, int value = 0)
+        {
+            string key = op + "/" + target + "/" + value;
+            if (_govDraft == null || _govKey != key)
+            {
+                _govKey = key;
+                _govDraft = op == "set_rank" ? new GovRank { id = target, rank = value } :
+                    op == "set_mask" ? new GovMask { id = target, mask = value } :
+                    op == "kick" || op == "transfer" ? new GovConfirmTarget { id = target, confirmed = true } :
+                    op == "disband" ? new GovConfirm { confirmed = true } : new GovRequest();
+                _govDraft.op = op;
+                _govDraft.requestId = Guid.NewGuid().ToString("N");
+            }
+            if (Send(_govDraft)) { _govConfirm = null; _signature = null; Refresh(); }
+        }
+        void ConfirmGov(RectTransform parent, string label, string op, string target = null, bool danger = true)
+        {
+            string key = op + "/" + target;
+            if (_govConfirm == key)
+            {
+                Button(parent, Loc.Get("ui.realm.gov.confirm") + " · " + label, "gov.confirm." + key,
+                    () => SendGov(op, target), false).SetDanger(danger);
+                Button(parent, Loc.Get("ui.realm.gov.cancel"), "gov.cancel." + key, () =>
+                { _govConfirm = null; _signature = null; Refresh(); }, false);
+            }
+            else Button(parent, label, "gov." + key, () =>
+            { _govConfirm = key; _signature = null; Refresh(); }, false).SetDanger(danger);
+        }
+        void GovernanceHeading(RectTransform parent)
+        {
+            var g = _frame.governance;
+            if (!Governed) return;
+            Line(parent, RankName(g.rank), true);
+            if (g.leaderAway) Line(parent, Loc.Get("ui.realm.gov.leader_away"));
+            if (g.dormant) Line(parent, Loc.Get("ui.realm.gov.dormant"));
+            if (g.rank == 4)
+            {
+                Line(parent, Loc.Format("ui.realm.gov.quota", Loc.Current,
+                    ("me", g.kicksLeft.ToString()), ("guild", g.guildKicksLeft.ToString())));
+                if (g.probationUntil > Now)
+                    Line(parent, Loc.Format("ui.realm.gov.probation_until", Loc.Current, ("time", DateStamp(g.probationUntil))));
+            }
+            if (g.disbandAt > 0)
+            {
+                Line(parent, Loc.Format("ui.realm.gov.disband_at", Loc.Current, ("time", DateStamp(g.disbandAt))));
+                if (g.rank == 5) Button(parent, Loc.Get("ui.realm.gov.cancel_disband"), "gov.cancel_disband", () => SendGov("cancel_disband"), false);
+            }
+            else if (g.rank == 5) ConfirmGov(parent, Loc.Get("ui.realm.gov.disband"), "disband");
+        }
+        void GovernanceMember(Player member, RectTransform row)
+        {
+            if (!Governed || member.id == _frame.me) return;
+            var g = _frame.governance;
+            bool leader = g.rank == 5;
+            bool canKick = leader || (g.rank == 4 && HasPermission(g.mask, 1) && member.rank < 4);
+            if (!leader && !canKick) return;
+            Button(row, Loc.Get("ui.realm.gov.manage"), "gov.manage." + member.id, () =>
+            {
+                _govSelected = _govSelected == member.id ? null : member.id;
+                _govConfirm = null;
+                _signature = null;
+                Refresh();
+            }, false);
+            if (_govSelected != member.id) return;
+            var card = Card(_list, false);
+            Line(card, member.name + " · " + RankName(member.rank));
+            if (leader)
+            {
+                if (member.rank < 4) Button(card, Loc.Get("ui.realm.gov.promote"), "gov.up." + member.id,
+                    () => SendGov("set_rank", member.id, member.rank + 1), false);
+                if (member.rank > 1 && member.rank < 5) Button(card, Loc.Get("ui.realm.gov.demote"), "gov.down." + member.id,
+                    () => SendGov("set_rank", member.id, member.rank - 1), false);
+                if (member.rank == 4)
+                {
+                    Button(card, Loc.Get(HasPermission(member.mask, 1) ? "ui.realm.gov.revoke_kick" : "ui.realm.gov.grant_kick"),
+                        "gov.mask.kick." + member.id, () => SendGov("set_mask", member.id, member.mask ^ 1), false);
+                    Button(card, Loc.Get(HasPermission(member.mask, 2) ? "ui.realm.gov.revoke_rally" : "ui.realm.gov.grant_rally"),
+                        "gov.mask.rally." + member.id, () => SendGov("set_mask", member.id, member.mask ^ 2), false);
+                    if (member.seasoned) ConfirmGov(card, Loc.Get("ui.realm.gov.transfer"), "transfer", member.id);
+                }
+            }
+            if (canKick && member.rank < 5)
+            {
+                if (leader || (g.probationUntil <= Now && g.kicksLeft > 0 && g.guildKicksLeft > 0))
+                    ConfirmGov(card, Loc.Get("ui.realm.gov.kick"), "kick", member.id);
+                else Line(card, Loc.Get(g.probationUntil > Now ? "ui.realm.gov.probation" : "ui.realm.gov.quota_error"));
+            }
+        }
+        void GovernanceAudit()
+        {
+            if (!Governed || _frame.governance.rank < 4 || _frame.governanceAudit.Length == 0) return;
+            Line(_list, Loc.Get("ui.realm.gov.audit"), true);
+            foreach (var entry in _frame.governanceAudit)
+            {
+                string verb = entry.action switch
+                {
+                    "set_rank" => Loc.Get("ui.realm.gov.audit_rank") + " R" + entry.detail,
+                    "set_mask" => Loc.Get("ui.realm.gov.audit_mask"),
+                    "kick" => Loc.Get("ui.realm.gov.kick"),
+                    "transfer" => Loc.Get("ui.realm.gov.transfer"),
+                    "disband" => Loc.Get("ui.realm.gov.disband"),
+                    "cancel_disband" => Loc.Get("ui.realm.gov.cancel_disband"),
+                    "auto_successor" => Loc.Get("ui.realm.gov.auto_successor"),
+                    "dormant" => Loc.Get("ui.realm.gov.dormant"),
+                    "wake" => Loc.Get("ui.realm.gov.wake"),
+                    _ => ""
+                };
+                if (verb.Length > 0) Line(_list, DateStamp(entry.at) + " · " +
+                    (entry.actor ?? Loc.Get("ui.realm.gov.system")) + " · " + verb + (string.IsNullOrEmpty(entry.target) ? "" : " · " + entry.target));
+            }
+        }
+
         void GuildView()
         {
             if (NeedsGuild()) return;
@@ -126,6 +245,7 @@ namespace Dravio.UI.Navigation
             {
                 var heading = Card(_list);
                 Line(heading, _frame.guildName + "   •   " + _frame.members.Length + "/30", true);
+                GovernanceHeading(heading);
                 if (_confirmLeave)
                 {
                     Button(heading, T("Ở lại", "Stay"), "cancel", () => { _confirmLeave = false; Refresh(); }, false);
@@ -139,12 +259,14 @@ namespace Dravio.UI.Navigation
                     var row = Ui.Node("Member", _list);
                     Ui.Row(row, 8);
                     bool online = PlayerById(member.id) != null;
-                    Line(row, member.name + (member.id == _frame.me ? T(" (bạn)", " (you)") : ""), true);
+                    Line(row, member.name + (member.id == _frame.me ? T(" (bạn)", " (you)") : "") +
+                        (Governed ? " · R" + member.rank : ""), true);
                     var presence = Line(row, online ? T("Trực tuyến", "Online") : T("Vắng mặt", "Away"));
                     presence.alignment = TextAnchor.MiddleRight;
                     if (member.id != _frame.me && Array.IndexOf(_frame.blocked, member.id) < 0)
                         Button(row, Loc.Get("ui.realm.block_chat"), "block." + member.id, () => Send("block", member.id), false);
                     if (online) presence.color = Tokens.On(Tokens.BgPanelOpaque, Tokens.SuccessText);
+                    GovernanceMember(member, row);
                 }
                 if (_frame.guildLog.Length > 0)
                 {
@@ -157,6 +279,7 @@ namespace Dravio.UI.Navigation
                         if (verb.Length > 0) Line(_list, DateStamp(entry.at) + " · " + entry.name + " · " + verb);
                     }
                 }
+                GovernanceAudit();
                 return;
             }
             Line(_list, T("Gia nhập liên minh hoặc nhập tên để lập nhóm mới.", "Join an alliance or enter a name to create one."), true);
@@ -294,7 +417,9 @@ namespace Dravio.UI.Navigation
             if (raid == null || raid.finished)
             {
                 if (raid != null) Line(Card(_list, false), raid.result, true);
-                Button(_list, T("Kêu gọi tập kết", "Start rally"), "rally", () => Send("rally"));
+                Button(_list, T("Kêu gọi tập kết", "Start rally"), "rally", () => Send("rally"))
+                    .SetEnabled(!Governed || _frame.governance.rank == 5 ||
+                        (_frame.governance.rank == 4 && HasPermission(_frame.governance.mask, 2)), Loc.Get("ui.realm.gov.denied"));
                 RallyReports();
                 return;
             }

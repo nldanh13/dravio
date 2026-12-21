@@ -122,6 +122,19 @@ internal static class RealmJourney
         var guild = created.GetProperty("guildId").GetString();
         var joinLog=await Send(second,"join",guild);
         Check(joinLog.GetProperty("guildLog").GetArrayLength()==1 && joinLog.GetProperty("guildLog")[0].GetProperty("action").GetString()=="join","guild log starts at admission");
+        Check(created.GetProperty("governance").GetProperty("rank").GetInt32()==5 &&
+            joinLog.GetProperty("governance").GetProperty("rank").GetInt32()==1,"server-owned ranks");
+        await Task.Delay(750); // Allow the existing command-rate budget to refill.
+        var rankPayload=JsonSerializer.Serialize(new {op="set_rank", requestId=Guid.NewGuid().ToString("N"), id=peer, rank=4});
+        Check(first.TrySend(rankPayload),"promote officer");
+        var promoted=await Wait(first,"set_rank");
+        Check(promoted.GetProperty("governanceAudit")[0].GetProperty("action").GetString()=="set_rank","governance audit");
+        Check(first.TrySend(rankPayload),"retry promotion");
+        Check((await Wait(first,"set_rank")).GetProperty("governanceAudit").GetArrayLength()==1,"promotion replay");
+        var officer=await Send(second,"refresh");
+        Check(officer.GetProperty("governance").GetProperty("rank").GetInt32()==4 &&
+            officer.GetProperty("governance").GetProperty("probationUntil").GetInt64()>officer.GetProperty("now").GetInt64(),"officer probation");
+        await Task.Delay(500);
         await Send(first, "chat", text:"Xin chào!");
         var raid = await Send(first, "rally");
         var joined = await Send(second, "support", raid.GetProperty("rally").GetProperty("id").GetString());
@@ -142,6 +155,7 @@ internal static class RealmJourney
         Check(restored.GetProperty("guildId").GetString() == guild &&
             restored.GetProperty("duel").GetProperty("id").GetString() == duel.GetProperty("id").GetString(),
             "recovered after disconnection");
+        Check(restored.GetProperty("governance").GetProperty("rank").GetInt32()==5,"leadership survives reconnect");
         Console.WriteLine("Realm journey passed");
     }
 }

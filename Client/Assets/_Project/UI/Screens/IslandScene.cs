@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Dravio.Core.Procedural;
 using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
 using Dravio.Domain.ViewModels;
@@ -19,14 +20,8 @@ namespace Dravio.UI.Screens
     /// </summary>
     public sealed class IslandScene : ViewBase
     {
-        static readonly Dictionary<string, string> Colors = new Dictionary<string, string>
-        {
-            { "BLD_001", "#C0563B" }, { "BLD_003", "#7E5BB5" }, { "BLD_004", "#9CBF4E" }, { "BLD_005", "#6E4A2A" },
-            { "BLD_006", "#6F7A83" }, { "BLD_007", "#D9A93A" }, { "BLD_008", "#4F7C93" },
-        };
-
         public static Color ColorOf(string typeId) =>
-            Colors.TryGetValue(typeId, out var hex) ? Tokens.Pal("building." + typeId, hex) : Tokens.Pal("building.other", "#7A7A7A");
+            BuildingShapes.TryPalette(typeId, out _, out var hex) ? Tokens.Pal("building." + typeId, hex) : Tokens.Pal("building.other", "#7A7A7A");
 
         sealed class Item
         {

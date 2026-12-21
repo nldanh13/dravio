@@ -1,16 +1,14 @@
-#if UNITY_EDITOR
 using System.Collections.Generic;
 using Dravio.Core.Procedural;
-using Dravio.Domain.State;
 using Dravio.UI.Theme;
-using Dravio.UI.World;
 using UnityEngine;
 
-namespace Dravio.App
+namespace Dravio.UI.World
 {
     // Bake each level-one island mesh once. No extra camera, scene objects,
     // layer changes or render textures while scrolling through the catalogue.
-    internal static class BuildingMiniature
+    // Shared by the build catalogue and every building portrait without skin art.
+    public static class BuildingMiniature
     {
         const int Size = 128;
         static readonly Dictionary<(string skin, string type), Sprite> Cache = new Dictionary<(string, string), Sprite>();
@@ -19,25 +17,16 @@ namespace Dravio.App
         static readonly V3 Up = V3.Cross(Eye, Right);
         static readonly V3 Sun = new V3(-.45f, 1, .5f).Normalized;
 
-        public static Sprite Get(BuildingDef definition)
+        public static Sprite Get(string type, int footprint)
         {
-            string type = definition.TypeId;
-            var key = (Skin.Id, type);
+            if (string.IsNullOrEmpty(type)) return null;
+            var key = (Skin.Id, type + ":" + footprint);
             if (Cache.TryGetValue(key, out var sprite) && sprite != null) return sprite;
             // Same wall and roof palette slots and defaults as IslandWorld.
-            (string wall, string roof) palette = type switch
-            {
-                "BLD_004" => ("#E9DDB8", "#9CBF4E"),
-                "BLD_005" => ("#C99A67", "#6E4A2A"),
-                "BLD_006" => ("#B9C1C7", "#6F7A83"),
-                "BLD_007" => ("#E5D6A6", "#D9A93A"),
-                "BLD_008" => ("#D7C9A9", "#4F7C93"),
-                _ => default
-            };
-            if (palette.wall == null) return null;
-            var wall = WorldKit.Pal("wall." + type, palette.wall);
-            var roof = Tokens.Pal("building." + type, palette.roof);
-            var mesh = BuildingShapes.Build(type, definition.Footprint, 1);
+            if (!BuildingShapes.TryPalette(type, out var wallHex, out var roofHex)) return null;
+            var wall = WorldKit.Pal("wall." + type, wallHex);
+            var roof = Tokens.Pal("building." + type, roofHex);
+            var mesh = BuildingShapes.Build(type, footprint, 1);
             var min = new V3(float.MaxValue, float.MaxValue, 0);
             var max = new V3(float.MinValue, float.MinValue, 0);
             foreach (var vertices in mesh.Parts.Values)
@@ -102,4 +91,3 @@ namespace Dravio.App
         }
     }
 }
-#endif

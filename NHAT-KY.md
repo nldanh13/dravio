@@ -2,7 +2,7 @@
 
 ## Đang ở đâu?
 
-**21/12/2026 · Pure IAP (chưa mở giao dịch), báo cáo tập kết dùng chung, race test và QA lịch 30 ngày.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
+**21/12/2026 · Quản trị liên minh kín R1–R5, quota chống phá hoại và chuyển quyền an toàn; Pure IAP vẫn chưa mở giao dịch.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
 
 | Muốn làm gì | Bắt đầu từ đâu |
 |---|---|
@@ -27,6 +27,24 @@
 - `PushPlanner`: giờ yên tĩnh 22:00–08:00 theo múi giờ máy (có giờ mùa hè), gom tin trong 30 phút, kinh tế tối đa một lần mỗi ngày, hai cảnh báo khẩn (bị tấn công, tập kết) mặc định tắt và chỉ chúng được vượt giờ yên tĩnh. Chưa có lớp gửi thật.
 - Đề xuất văn hóa cho Mỹ, Nhật, Hàn, Đài Loan, Trung Đông ở [INTERNATIONAL-MARKETS-V1](Docs/GDD-2.0/00-Product/INTERNATIONAL-MARKETS-V1.md). Đổi thứ tự đợt locale cần sửa L10N 1.0 đang bị khóa, để PR riêng.
 - Kiểm tại workspace: 803 .NET pass/1 skip, LQA inventory cập nhật. Chưa chạy Unity Editor hay thiết bị thật.
+
+### 21/12/2026 · Quản trị liên minh kín và bảo vệ phiên chơi (tiếp tục PR #296)
+
+- Tích hợp ngay RealmPanel trong bản Unity chung, không demo, không thay freeze hoặc mở P1/PvP production. Gate mới `DRAVIO_REALM_GOVERNANCE=1` chỉ cho realm kín mới; DB từ chối nâng guild legacy chưa migration và quay về mode legacy.
+- R1–R5; R5 phân rank/quyền kick và rally PvE (bitmask), R4 thử việc 48h, rolling 3 kick/R4 và 10 kick/bang mỗi 24h (R5 miễn quota). Transaction PostgreSQL + fence + khóa realm, audit 30d, retry cùng request ID không trùng, Redis thông báo sau commit. UI VI/EN có xác nhận, quota, rank, audit riêng 20 mục cho R4/R5, rời bang vẫn giữ tiến trình và báo cáo đã lưu.
+- Manual chuyển bang chủ cho R4 gia nhập đủ 7d; cảnh báo trong UI sau 5d offline, tick 60s sau 7d chọn người active 72h theo rank, proxy số rally đã resolve đúng guild trong 14d, ngày vào, power, UID. Dormant 30d ẩn tuyển thành viên, login đảo thật khôi phục. Giải tán đợi 72h mọi cỡ, hủy được, không tuyển/tập kết mới trong thời gian chờ; không đụng tài nguyên/đảo. Trần 30 thành viên chưa đổi.
+- Kiểm thử mới: schema riêng 30 member và 20 kick cạnh tranh, quota/permission/idempotency, reload, chuyển quyền tranh chấp, fixture SQL tua 48h/5d/7d/30d/72h, disband/restore, archive giữ, expiry. C# transport thử promote/retry/reconnect và 5 kết nối trùng tài khoản bị từ chối, PlayMode kiểm UI. Không có GM cho production.
+- Kiểm tại workspace: GameData/check-all, freeze 91 pin/53 catalog/15 contract, balance, 44 tools, LQA, Android isolation, Unity source guard, QA 5/5 và ad-free static đạt; Realm Node thuần 12 pass/10 skip do thiếu DB/Redis/.NET cục bộ. CI PR #298 trên commit `2d24f99ba2b6` (đã hợp nhất PR #297 về đồ họa): Realm **24/24 pass, 0 skip**, bao gồm PostgreSQL/Redis/C# thật, test quota/auto succession/disband, session conflict, raid archive và drain/resume; load 16 × 10 và QA lịch 7/14/30 ngày đạt. GameData, DTO, Windows runner guards, 764 .NET pass/1 skip Editor Bridge. Hai job Unity báo thiếu license và bỏ qua Editor/PlayMode; chưa kiểm hình ảnh/giao diện trên máy thật.
+- Chưa có OAuth/Guest public, force logout, account deletion thực, shield/PvP, công trình/các quyền chưa tồn tại, đóng góp kinh tế đầy đủ, 50 thành viên hay scale lớn. Giữ phiên đầu (409). Chưa chạy Unity Editor/device; xem [runbook](Backend/Realm/OPERATIONS.md#quản-trị-liên-minh-vương-quốc-kín--21122026) trước khi bật realm kín.
+
+
+### 21/12/2026 · Hình mẫu cho mọi công trình và icon vật phẩm
+
+- Cả 17 công trình trong `buildings.json` có mô hình dựng bằng code riêng, lớn thêm chi tiết theo cấp. Mẫu mới: Nhà thợ xây, Học viện, Mỏ tinh thể, Kho tinh thể, Tháp canh, Tháp hộ vệ, Trạm hỗ trợ, Bến viễn chinh, Chợ, Nhà liên minh. Không còn công trình nào rơi về nhà mặc định.
+- Trên đảo của máy chủ, Nhà thợ xây, Mỏ tinh thể và Kho tinh thể giờ hiện mô hình thay vì chỉ chiếm đất vô hình. Loại chưa có bản ghi catalog P1 vẫn không hiện. Không đổi giá, gate hay dữ liệu P1.
+- Bảng màu tường/mái gom về `BuildingShapes.TryPalette`, dùng chung cho cảnh đảo, nhãn cấp và ảnh thu nhỏ. Thêm slot `model.building.*`, `portrait.building.*` và màu skin cho mọi công trình (SKINS.md sinh lại).
+- Ô ảnh công trình ở màn Xây và bảng công trình vẽ ảnh thu nhỏ từ chính mô hình khi skin chưa có ảnh, thay khối màu + chữ cái. Ô túi đồ có icon nét theo loại vật phẩm (sách, cuộn, lửa tiến hóa, quặng, ngọc, đồng hồ cát, mầm, hộp).
+- Đã kiểm: 764 .NET pass/1 skip, GameData/check-all, 44 kiểm thử tools, kiểm skin/Unity 6 tĩnh/assembly. Chưa biên dịch phần UI bằng Unity Editor và chưa chạy PlayMode; xem lại hình trong Editor trước khi duyệt art thật.
 
 ### 21/12/2026 · Chống phình báo cáo, tranh chấp và QA trước thương mại hóa (tiếp tục PR #295)
 
