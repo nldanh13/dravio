@@ -161,6 +161,13 @@ namespace Dravio.UI.Kit
             b.Background.sprite = kind == ButtonKind.Round ? SpriteFactory.Circle() : SpriteFactory.Rounded(radius);
             b.Background.type = UnityEngine.UI.Image.Type.Sliced;
             b.Background.raycastTarget = true;
+            if (kind == ButtonKind.Icon || kind == ButtonKind.Secondary)
+            {
+                // 48 đơn vị UI chỉ còn ~34–40 dp thật trên điện thoại ngang cao 360–412 dp (cỡ giao diện 85%).
+                // Nút nhỏ (đóng, bật khiên, xuất kích phụ) được nới vùng chạm vô hình tới 48 dp, tối đa nửa khe 8.
+                float slop = CanvasFit.TouchSlop(Mathf.Min(sz.x, sz.y));
+                b.Background.raycastPadding = new Vector4(-slop, -slop, -slop, -slop);
+            }
             b.Skinned = Skin.Apply(b.Background, "button." + kind.ToString().ToLowerInvariant());
 
             b.Outline = Ring(bgRt, "Outline", Tokens.TextSecondary, kind == ButtonKind.Round ? 64 : radius, 2f);

@@ -355,6 +355,7 @@ namespace Dravio.UI.Screens
         {
             if (r == null || !r.Accepted || r.NewDragon == null) return;
             var vm = HatchPresenter.Reveal(r.NewDragon, r.HatchPreserved, r.CodexFirst, Loc.Current, ctx.Rules);
+            Dravio.Core.Haptics.Play(Dravio.Core.Haptics.ForHatch(vm.RarityId), Time.unscaledTimeAsDouble);
 #if UNITY_EDITOR || UNITY_STANDALONE
             float start = Time.unscaledTime;
 #endif

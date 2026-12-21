@@ -145,7 +145,28 @@ namespace Dravio.UI.World
             if (previous != Overview) OverviewChanged?.Invoke(Overview);
         }
 
-        float DpToPx => Screen.height / Theme.Tokens.CanvasDp.y;
+        /// <summary>Camera đảo đang hoạt động gần nhất (cho kiểm tra trong khung hình của hoạt ảnh).</summary>
+        static IslandCamera _active;
+        static int _planesFrame = -1;
+        static readonly Plane[] Planes = new Plane[6];
+
+        /// <summary>
+        /// Điểm có nằm trong khung camera đảo không (nới <paramref name="radius"/> mét). Không có camera đảo thì coi như thấy,
+        /// để chân dung, trận và ảnh chụp không bị dừng hoạt ảnh. Mặt phẳng tính một lần mỗi khung.
+        /// </summary>
+        public static bool InView(Vector3 world, float radius)
+        {
+            var cam = _active != null && _active.isActiveAndEnabled ? _active.Cam : null;
+            if (cam == null || !cam.enabled) return true;
+            if (_planesFrame != Time.frameCount)
+            {
+                GeometryUtility.CalculateFrustumPlanes(cam, Planes);
+                _planesFrame = Time.frameCount;
+            }
+            return GeometryUtility.TestPlanesAABB(Planes, new Bounds(world, Vector3.one * (2f * radius)));
+        }
+
+        float DpToPx => Theme.CanvasFit.PixelsPerUnit;
 
         void Update()
         {
@@ -171,6 +192,15 @@ namespace Dravio.UI.World
                 }
             }
             Apply();
+            _active = this;
+            Dravio.Core.AnimationLod.CameraDistance = Distance;
+        }
+
+        void OnDisable()
+        {
+            if (_active != this) return;
+            _active = null;
+            Dravio.Core.AnimationLod.CameraDistance = 0;
         }
 
         // IMGUI HUD is outside EventSystem; a caller may supply its actual screen regions.

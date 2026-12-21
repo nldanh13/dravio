@@ -123,6 +123,7 @@ Phần chung của mọi màn toàn phần (không nhắc lại ở từng màn)
 | `island.scene.building` | vùng chạm | Công trình | ≥ 48 ở zoom xa | cảnh | chọn (viền vàng) | `UI_island_building` → `building` |
 | `island.scene.dragon` | vùng chạm | Rồng | ≥ 48 | cảnh | chọn | `UI_island_dragon` → `dragon_panel` |
 | `island.banner` | C-19 | Mất mạng / bảo trì sắp tới / đã kết nối | 40 cao | dưới thanh tài nguyên | ẩn · hiện | — |
+| `island.net_cue` | C-19 | Mất mạng dưới 3 giây hoặc đang đồng bộ sau chập chờn: chấm nhấp nháy, không chặn chạm; từ 3 giây chuyển sang `island.banner` | 44 × 24 | góc phải dưới thanh trên | ẩn · hiện | — |
 | `island.link_reminder` | C-08 | Thẻ nhắc liên kết | 320 × 120 | GT | ẩn · hiện (D01-Detail §2.2) | `account_link` |
 
 ### B2. `welcome_back` — W63

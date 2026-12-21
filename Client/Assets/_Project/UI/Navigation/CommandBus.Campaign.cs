@@ -138,6 +138,10 @@ namespace Dravio.UI.Navigation
                 }
                 else _reconnects = 0;
                 island.NotifyPresentationChanged();
+                // A dropped socket first shows only the corner cue and the non-blocking banner
+                // (SystemPresenter.Cue) while the 1/2/4 s retries run. The full offline screen
+                // comes when those fail, or at once for anything that is not a transport loss.
+                if (_reconnects > 0 && _reconnects <= 3) return;
                 _ctx.Root.ShowSystem(reply?.Error == "CLIENT_UPDATE_REQUIRED" ? SystemKind.ForceUpdate : SystemKind.OfflineFull);
                 return;
             }

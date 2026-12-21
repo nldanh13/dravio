@@ -18,6 +18,28 @@ function attribute(key, value) {
   return { key, value: { stringValue: String(value) } };
 }
 
+// Span and metric labels must come from small, fixed sets. A per-player value
+// (account id, guild id, trace id) as a label turns every player into a new
+// time series and takes the monitoring backend down within hours. Those go
+// to logs or to the trace id itself. Keys outside this list are dropped.
+export const SPAN_ATTRIBUTES = Object.freeze(['dravio.endpoint', 'dravio.paused']);
+const allowed = new Set(SPAN_ATTRIBUTES);
+
+// The island endpoint name arrives in the client's request frame, so a
+// modified client could invent a new one per command. Label values are
+// therefore capped: well-formed names up to `max` distinct ones per process,
+// everything else is reported as 'other'. Logs keep the raw value.
+export function labelSet(max = 256) {
+  const seen = new Set();
+  return value => {
+    if (typeof value !== 'string' || !/^[A-Za-z][A-Za-z0-9_.]{0,63}$/.test(value)) return 'other';
+    if (seen.has(value)) return value;
+    if (seen.size >= max) return 'other';
+    seen.add(value);
+    return value;
+  };
+}
+
 export function otlpPayload(service, realmId, spans) {
   return {
     resourceSpans: [{
@@ -28,7 +50,7 @@ export function otlpPayload(service, realmId, spans) {
           traceId: s.traceId, spanId: s.spanId, ...(s.parentSpanId ? { parentSpanId: s.parentSpanId } : {}),
           name: s.name, kind: s.parentSpanId ? 1 : 2,
           startTimeUnixNano: String(s.start), endTimeUnixNano: String(s.end),
-          attributes: Object.entries(s.attributes ?? {}).map(([k, v]) => attribute(k, v)),
+          attributes: Object.entries(s.attributes ?? {}).filter(([k]) => allowed.has(k)).map(([k, v]) => attribute(k, v)),
           status: { code: s.error ? 2 : 1 },
         })),
       }],
@@ -43,6 +65,7 @@ export function createTracer({ endpoint = '', service = 'dravio-realm', realmId 
   flushMs = 5000, max = 4096, slowMs = 1000, log = line => process.stderr.write(line + '\n') } = {}) {
   let queue = [], dropped = 0, exported = 0, failed = 0, sending = null;
   const url = endpoint ? new URL('/v1/traces', endpoint).href : null;
+  const label = labelSet();
   async function flush() {
     if (!url || !queue.length || sending) return sending;
     const batch = queue;
@@ -62,6 +85,7 @@ export function createTracer({ endpoint = '', service = 'dravio-realm', realmId 
   timer?.unref?.();
   return {
     enabled: !!url,
+    label,
     record(span) {
       if (!url) return;
       if (queue.length >= max) { dropped++; return; }
@@ -80,6 +104,7 @@ export function createTracer({ endpoint = '', service = 'dravio-realm', realmId 
 // One island command. mark(name) closes the previous phase and opens the next.
 export function commandTrace(tracer, endpoint) {
   const root = { traceId: traceId(), spanId: spanId(), start: nowNs() };
+  const name = tracer.label ? tracer.label(endpoint) : 'other';
   let phase = null;
   const phases = {};
   const close = at => {
@@ -95,13 +120,13 @@ export function commandTrace(tracer, endpoint) {
       const at = nowNs();
       close(at);
       phase = { traceId: root.traceId, spanId: spanId(), parentSpanId: root.spanId, name, start: at,
-        attributes: { 'dravio.endpoint': endpoint } };
+        attributes: { 'dravio.endpoint': name } };
     },
     end({ error = false, paused = null } = {}) {
       const at = nowNs();
       close(at);
       tracer.record({ ...root, name: 'island.command', end: at, error,
-        attributes: { 'dravio.endpoint': endpoint, ...(paused ? { 'dravio.paused': paused } : {}) } });
+        attributes: { 'dravio.endpoint': name, ...(paused ? { 'dravio.paused': paused } : {}) } });
       const ms = k => Math.round((phases[k] ?? 0) * 100) / 100;
       const summary = { trace_id: root.traceId, endpoint, worker_ms: ms('worker.compute'),
         commit_ms: ms('pg.commit'), publish_ms: ms('realm.publish'),
