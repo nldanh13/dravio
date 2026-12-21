@@ -185,6 +185,7 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
           'Canvas_growth_rejects_stale_profile_taps_and_requires_a_slot_when_full',
           'Canvas_courier_collects_one_full_farm_and_waits_for_a_verified_reward',
           'Canvas_courier_map_order_loads_only_after_commit_and_returns_the_same_dragon',
+          'Canvas_blocked_courier_offers_direct_collect_without_moving_dragon',
           'Canvas_courier_recalls_and_stale_reads_never_harvest',
           'Canvas_work_preview_returns_home_and_never_assigns_or_spends',
           'Canvas_work_picker_cancels_on_new_read_and_collects_only_after_explicit_tap',

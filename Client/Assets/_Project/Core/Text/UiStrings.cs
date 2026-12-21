@@ -112,6 +112,8 @@ namespace Dravio.Core.Text
             add("ui.courier.map", "Nhờ rồng thu", "Send dragon");
             add("ui.courier.send", "Nhờ rồng thu {resource}", "Send dragon for {resource}");
             add("ui.courier.amount", "Đang có {n} {resource}. Rồng sẽ thu toàn bộ khi đến nơi.", "{n} {resource} stored. Your dragon collects everything on arrival.");
+            add("ui.courier.direct_hint", "Rồng chưa tìm được đường. Bạn vẫn có thể thu hoạch trực tiếp.", "Your dragon can't reach this building. You can still collect directly.");
+            add("ui.courier.direct_collect", "Thu hoạch trực tiếp", "Collect directly");
             add("ui.courier.go", "Đang đến {site} · Gọi về", "Heading to {site} · Recall");
             add("ui.courier.pick", "Đã đến {site} · Gọi về", "Reached {site} · Recall");
             add("ui.courier.wait", "Đang thu hoạch…", "Collecting…");
