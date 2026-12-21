@@ -16,6 +16,15 @@ const seconds = () => Math.floor(Date.now() / 1000);
 const duels = new Set(['challenge','accept','decline']);
 const guild = new Set(['create','join','leave','chat','rally','support','resolve','beacon','block','unblock','report']);
 const invalid = 'Không thể đồng bộ. Vui lòng thử lại.';
+// Cost classes per command. Every command already shares the per-socket
+// bucket (burst 10, 4/s) and is followed by a snapshot read. Commands that
+// write membership, governance, reports or tickets take row locks and
+// several statements, so a valid account may not repeat them at that rate:
+// they also draw from a slow per-account bucket (burst 6, 6 per minute).
+// Chat keeps its own database-backed limit in alliance.mjs.
+export const heavyOps = new Set(['create','join','leave','rally','block','unblock','report','ticket',...govOps]);
+export const HEAVY_BURST = 6, HEAVY_PER_MINUTE = 6;
+export const heavyBucket = () => bucket(HEAVY_BURST, HEAVY_PER_MINUTE / 60);
 
 export async function startSocial({pool, redis, realmId, authenticate, meter, fence, minimum = 1, edge = {trustProxy:false, perPrefix:64}, switches = null, events = null}) {
   const seal = sealMode();
@@ -26,7 +35,14 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
   const profile = id => players.get(id);
   let closing = false, refresh;
   const inflight = new Set();
-  const stats = { connections: 0, commands: 0, limited: 0, rejected: 0, duels: 0, capped: 0, unsealed: 0 };
+  const stats = { connections: 0, commands: 0, limited: 0, throttled: 0, rejected: 0, duels: 0, capped: 0, unsealed: 0 };
+  // Keyed by account, not socket: reconnecting does not refill the bucket.
+  const heavy = new Map();
+  const allowHeavy = id => {
+    let allow = heavy.get(id);
+    if (!allow) heavy.set(id, allow = heavyBucket());
+    return allow();
+  };
   function notify() {
     if (refresh || closing) return;
     refresh = setTimeout(() => {
@@ -157,6 +173,10 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       clearTimeout(p.timer);
       notify();
     } else if (!present(p)) return p.ws.close(4003);
+    else if (heavyOps.has(data.op) && !allowHeavy(p.id)) {
+      stats.throttled++;
+      reject('Bạn thao tác quá nhanh. Vui lòng đợi một phút rồi thử lại.');
+    }
     else if (switches && blocksSocial(switches.paused, data.op)) {
       // Kill switch: refuse only this subsystem, keep the socket and state.
       events?.emit('social.command', {player:events.player(p.id), op:data.op, paused:blocksSocial(switches.paused, data.op)});

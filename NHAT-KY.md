@@ -26,6 +26,18 @@
 - Client: canvas Expand theo tỷ lệ màn thật (tablet 4:3, máy gập không còn bị cắt); nút nhỏ nới vùng chạm tới 48 dp; rung vi mô theo nút Rung trong Cài đặt; mất mạng dưới 3 giây chỉ hiện chấm ở góc; model và rig rồng không cập nhật khi ngoài khung, 15 Hz khi camera xa. CI chạy `node Client/tools/check-ui-lifetime.mjs`.
 - [Sổ tay sự cố 10 kịch bản](Backend/Realm/RUNBOOKS.md) và [đối chiếu đợt 7](Docs/GDD-2.0/05-Production/RISK-BATCH-7-BACKLOG.md). Cần mở Unity để kiểm biên dịch, thử rung và chỉ báo mạng trên máy Android thật.
 
+### 21/12/2026 · Chế độ thử chữ dài trong Unity Editor
+
+- Theo UX07, thêm **Dravio → Kiểm thử → Thử chữ dài (+40%)** trước khi chọn **Chơi Dravio**. Tăng chiều dài chuỗi hiển thị, giữ nguyên gói VI/EN, mã khóa, giá trị tham số và dữ liệu lưu. Không đưa chế độ này vào bản build.
+- Bổ sung ca EditMode cho chuỗi giả và ca PlayMode kiểm tra chuỗi đó đến HUD, bảng công việc và kết quả PvE. Đây là công cụ phát hiện lỗi bố cục, không phải nghiệm thu toàn bộ ma trận TEXT_FIT_V1.
+
+### 21/12/2026 · Văn hóa Invariant, tự nhả lớp chặn chạm, ngủ màn hình, giới hạn lệnh nặng
+
+- Client đặt `InvariantCulture` cho mọi luồng trước khi nạp scene; CI chạy `node Client/tools/check-culture.mjs` chặn parse/định dạng phụ thuộc văn hóa máy. Hiển thị số vẫn qua `Fmt`.
+- Nền mờ hướng dẫn tự nhả sau 8 giây khi không tìm thấy đích và ghi `input-watchdog` vào log. Màn hình chỉ giữ sáng khi xem lại trận hoặc đếm ngược tập kết.
+- Realm: lệnh xã hội nặng (vào/rời bang, quản trị, báo cáo, phiếu hỗ trợ) giới hạn 6 lệnh mỗi phút mỗi tài khoản. `dr.mjs status` kiểm khe sao chép WAL; compose đặt `max_slot_wal_keep_size`.
+- Đối chiếu và backlog: [RISK-BATCH-5-BACKLOG](Docs/GDD-2.0/05-Production/RISK-BATCH-5-BACKLOG.md). Cần mở Unity để kiểm biên dịch và PlayMode.
+
 ### 21/12/2026 · Màu Linear, chuẩn nhập asset, nút báo lỗi QA và co giãn độ phân giải
 
 - Dự án chuyển sang **Linear Color Space**. Shader Dravio tự đổi màu đỉnh sRGB sang linear; xem [ART_BIBLE §6.1](Docs/GDD-2.0/02-World-Art-Audio/ART_BIBLE.md). Cần mở Unity, nhìn lại đảo, nở trứng, lai, trận PvE và UI bán trong suốt trên máy Android thật.
