@@ -370,3 +370,12 @@ test('live host: kill switch reaches a connected island, commands are traced, co
     const marks = await pool.query('SELECT totals FROM dravio_economy_marks WHERE account_id=$1', [issued.accountId]);
     assert.equal(marks.rowCount, 1);
   });
+
+test('every social op the gateway routes has a kill switch', async () => {
+  const { govOps } = await import('../governance.mjs');
+  const src = await readFile(new URL('../social.mjs', import.meta.url), 'utf8');
+  const guild = JSON.parse(src.match(/const guild = new Set\((\[[^\]]+\])\)/)[1].replaceAll("'", '"'));
+  const covered = new Set(Object.values(FEATURES).flatMap(f => f.social ?? []));
+  for (const op of [...guild, ...govOps, 'ticket', 'challenge', 'accept', 'decline'])
+    if (!['block', 'unblock', 'report'].includes(op)) assert.ok(covered.has(op), op);
+});

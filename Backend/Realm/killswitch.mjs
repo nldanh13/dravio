@@ -24,7 +24,7 @@ export const FEATURES = Object.freeze({
   beacon:      { social: ['beacon'] },
   duel:        { social: ['challenge', 'accept', 'decline'] },
   chat:        { social: ['chat'] },
-  alliance:    { social: ['create', 'join', 'leave'] },
+  alliance:    { social: ['create', 'join', 'leave', 'set_rank', 'set_mask', 'kick', 'transfer', 'disband', 'cancel_disband'] },
   tickets:     { social: ['ticket'] },
 });
 

@@ -74,6 +74,16 @@ approve icon.res.gold = sha256:<64 hex> 64x64 by:<người duyệt> on:2026-12-0
 - `color.building.BLD_006`
 - `color.building.BLD_007`
 - `color.building.BLD_008`
+- `color.building.BLD_002`
+- `color.building.BLD_009`
+- `color.building.BLD_010`
+- `color.building.BLD_011`
+- `color.building.BLD_012`
+- `color.building.BLD_013`
+- `color.building.BLD_014`
+- `color.building.BLD_015`
+- `color.building.BLD_016`
+- `color.building.BLD_017`
 - `color.building.other`
 - `color.world.sea`
 - `color.world.shallow`
@@ -150,6 +160,16 @@ approve icon.res.gold = sha256:<64 hex> 64x64 by:<người duyệt> on:2026-12-0
 - `color.world.wall.BLD_006`
 - `color.world.wall.BLD_007`
 - `color.world.wall.BLD_008`
+- `color.world.wall.BLD_002`
+- `color.world.wall.BLD_009`
+- `color.world.wall.BLD_010`
+- `color.world.wall.BLD_011`
+- `color.world.wall.BLD_012`
+- `color.world.wall.BLD_013`
+- `color.world.wall.BLD_014`
+- `color.world.wall.BLD_015`
+- `color.world.wall.BLD_016`
+- `color.world.wall.BLD_017`
 - `color.world.wall.other`
 - `color.element.fire`
 - `color.element.wood`
@@ -276,8 +296,15 @@ Không bắt buộc; skin không khai báo thì giữ font tạm và cỡ chữ 
 | `portrait.building.BLD_006` | Portrait | 112 × 112 | — | Ảnh công trình BLD_006 ở màn Xây và bảng công trình, nền trong suốt |
 | `portrait.building.BLD_007` | Portrait | 112 × 112 | — | Ảnh công trình BLD_007 ở màn Xây và bảng công trình, nền trong suốt |
 | `portrait.building.BLD_008` | Portrait | 112 × 112 | — | Ảnh công trình BLD_008 ở màn Xây và bảng công trình, nền trong suốt |
+| `portrait.building.BLD_009` | Portrait | 112 × 112 | — | Ảnh công trình BLD_009 ở màn Xây và bảng công trình, nền trong suốt |
 | `portrait.building.BLD_010` | Portrait | 112 × 112 | — | Ảnh công trình BLD_010 ở màn Xây và bảng công trình, nền trong suốt |
 | `portrait.building.BLD_011` | Portrait | 112 × 112 | — | Ảnh công trình BLD_011 ở màn Xây và bảng công trình, nền trong suốt |
+| `portrait.building.BLD_012` | Portrait | 112 × 112 | — | Ảnh công trình BLD_012 ở màn Xây và bảng công trình, nền trong suốt |
+| `portrait.building.BLD_013` | Portrait | 112 × 112 | — | Ảnh công trình BLD_013 ở màn Xây và bảng công trình, nền trong suốt |
+| `portrait.building.BLD_014` | Portrait | 112 × 112 | — | Ảnh công trình BLD_014 ở màn Xây và bảng công trình, nền trong suốt |
+| `portrait.building.BLD_015` | Portrait | 112 × 112 | — | Ảnh công trình BLD_015 ở màn Xây và bảng công trình, nền trong suốt |
+| `portrait.building.BLD_016` | Portrait | 112 × 112 | — | Ảnh công trình BLD_016 ở màn Xây và bảng công trình, nền trong suốt |
+| `portrait.building.BLD_017` | Portrait | 112 × 112 | — | Ảnh công trình BLD_017 ở màn Xây và bảng công trình, nền trong suốt |
 | `model.building.BLD_001` | Model | ≤ 5000 tam giác, vừa chân | — | Công trình BLD_001, vừa chân công trình |
 | `model.building.BLD_003` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_003, vừa chân công trình |
 | `model.building.BLD_004` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_004, vừa chân công trình |
@@ -285,6 +312,16 @@ Không bắt buộc; skin không khai báo thì giữ font tạm và cỡ chữ 
 | `model.building.BLD_006` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_006, vừa chân công trình |
 | `model.building.BLD_007` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_007, vừa chân công trình |
 | `model.building.BLD_008` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_008, vừa chân công trình |
+| `model.building.BLD_002` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_002, vừa chân công trình |
+| `model.building.BLD_009` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_009, vừa chân công trình |
+| `model.building.BLD_010` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_010, vừa chân công trình |
+| `model.building.BLD_011` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_011, vừa chân công trình |
+| `model.building.BLD_012` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_012, vừa chân công trình |
+| `model.building.BLD_013` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_013, vừa chân công trình |
+| `model.building.BLD_014` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_014, vừa chân công trình |
+| `model.building.BLD_015` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_015, vừa chân công trình |
+| `model.building.BLD_016` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_016, vừa chân công trình |
+| `model.building.BLD_017` | Model | ≤ 3000 tam giác, vừa chân | — | Công trình BLD_017, vừa chân công trình |
 | `model.dragon.FAM_001` | Model | ≤ 4500 tam giác, 1.40 m | — | Rồng họ Lâm long (QWL), tuổi trưởng thành |
 | `model.dragon.FAM_002` | Model | ≤ 4500 tam giác, 1.75 m | — | Rồng họ Dực long (QWG), tuổi trưởng thành |
 | `model.dragon.FAM_003` | Model | ≤ 4500 tam giác, 2.31 m | — | Rồng họ Thạch long (HQD), tuổi trưởng thành |

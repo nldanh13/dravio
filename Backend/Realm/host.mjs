@@ -167,7 +167,7 @@ async function main() {
     onClose: (accountId, seconds) => events.emit('session.close', { player: events.player(accountId), seconds }),
     onCommand: (accountId, c) => events.emit('island.command', { player: events.player(accountId), ...c }),
     onProfile: async (accountId, raw) => {
-      social.onProfile(accountId, raw);
+      await social.onProfile(accountId, raw);
       if (economy) {
         if (!raw) economy.forget(accountId);
         else {

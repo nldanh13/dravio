@@ -107,6 +107,25 @@ namespace Dravio.Tests
                 Page(2);
                 Receive(Base + "\"guildLog\":[{\"name\":\"Lam\",\"action\":\"join\",\"at\":100}]}");
                 Assert.IsTrue(Array.Exists(root.GetComponentsInChildren<Text>(), t => t.text == Dravio.Core.Text.Loc.Get("ui.realm.guild_log")));
+                Receive(Base + "\"governance\":{\"enabled\":true,\"rank\":5}," +
+                    "\"members\":[{\"id\":\"a\",\"name\":\"Sương\",\"rank\":5},{\"id\":\"b\",\"name\":\"Lam\",\"rank\":4,\"mask\":3,\"seasoned\":true}]}");
+                yield return null;
+                Find("gov.manage.b").GetComponent<UiButton>().SimulateClick();
+                yield return null;
+                Assert.IsNotNull(Find("gov.mask.kick.b"));
+                Assert.IsNotNull(Find("gov.transfer/b"));
+                Find("gov.kick/b").GetComponent<UiButton>().SimulateClick();
+                yield return null;
+                Assert.IsNotNull(Find("gov.confirm.kick/b"));
+                Find("gov.cancel.kick/b").GetComponent<UiButton>().SimulateClick();
+                yield return null;
+                Assert.IsNull(Find("gov.confirm.kick/b"));
+                Receive(Base + "\"governance\":{\"enabled\":true,\"rank\":4,\"mask\":3,\"probationUntil\":9999,\"kicksLeft\":3,\"guildKicksLeft\":10}," +
+                    "\"members\":[{\"id\":\"a\",\"name\":\"Sương\",\"rank\":4},{\"id\":\"b\",\"name\":\"Lam\",\"rank\":1}]}");
+                yield return null;
+                Assert.IsNull(Find("gov.kick/b"));
+                Assert.IsNull(Find("gov.transfer/b"));
+                Assert.IsNull(Find("gov.mask.kick.b"));
                 Page(5);
                 Receive(Base + "\"supportAvailable\":false}");
                 Assert.IsNull(Find("ticket.progress"));

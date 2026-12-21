@@ -37,7 +37,8 @@ namespace Dravio.Core.Skin
         public static readonly string[] Elements = { "fire", "wood", "earth", "lightning", "water", "ice", "wind", "light", "dark" };
         public static readonly string[] QuestKinds = { "collect", "build", "dragon", "pve", "other" };
         public static readonly string[] ItemKinds = { "skill", "evolution", "material", "speedup", "other" };
-        public static readonly string[] Buildings = { "BLD_001", "BLD_003", "BLD_004", "BLD_005", "BLD_006", "BLD_007", "BLD_008", "other" };
+        public static readonly string[] Buildings = { "BLD_001", "BLD_003", "BLD_004", "BLD_005", "BLD_006", "BLD_007", "BLD_008",
+            "BLD_002", "BLD_009", "BLD_010", "BLD_011", "BLD_012", "BLD_013", "BLD_014", "BLD_015", "BLD_016", "BLD_017", "other" };
         /// <summary>Cảnh đảo 3D: biển, cát, cỏ, ánh sáng, vòng chọn, ô đặt hợp lệ/không, bụi trứng.</summary>
         public static readonly string[] World = { "sea", "shallow", "sand", "ground", "lawn", "sun", "ambient", "sky", "place_ok", "place_bad", "glow", "leaves", "egg", "select", "pole",
             // Ngày đêm: trăng, ánh sáng nền và trời ban đêm, cửa sổ sáng đèn.
@@ -74,7 +75,8 @@ namespace Dravio.Core.Skin
         public const string SpeciesPortraitPrefix = "portrait.species.";
 
         /// <summary>Công trình có ảnh trong màn Xây và bảng công trình (<c>portrait.building.{type_id}</c>).</summary>
-        public static readonly string[] BuildingPortraits = { "BLD_001", "BLD_002", "BLD_003", "BLD_004", "BLD_005", "BLD_006", "BLD_007", "BLD_008", "BLD_010", "BLD_011" };
+        public static readonly string[] BuildingPortraits = { "BLD_001", "BLD_002", "BLD_003", "BLD_004", "BLD_005", "BLD_006", "BLD_007", "BLD_008",
+            "BLD_009", "BLD_010", "BLD_011", "BLD_012", "BLD_013", "BLD_014", "BLD_015", "BLD_016", "BLD_017" };
         public const string BuildingPortraitPrefix = "portrait.building.";
 
         static List<SkinSlot> _all;

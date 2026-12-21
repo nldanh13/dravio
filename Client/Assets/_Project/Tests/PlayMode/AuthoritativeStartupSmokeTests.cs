@@ -248,7 +248,7 @@ namespace Dravio.Tests
             {
                 var snapshot = new SliceSnapshot { ConfigVersion = 1 };
                 var known = new SliceSnapshot.BuildingRow { Id = "server-hq", DefinitionId = "BLD_001", X = -6, Y = 0, Rotation = 90, Level = 1 };
-                var missing = new SliceSnapshot.BuildingRow { Id = "server-unknown", DefinitionId = "BLD_002", Level = 1 };
+                var missing = new SliceSnapshot.BuildingRow { Id = "server-unknown", DefinitionId = "BLD_999", Level = 1 };
                 Assert.IsTrue(Dravio.Domain.Presenters.AuthoritativeIslandProjection.TryBuilding(snapshot, known, Dravio.Core.Text.Lang.En, out var vm));
                 Assert.IsFalse(Dravio.Domain.Presenters.AuthoritativeIslandProjection.TryBuilding(snapshot, missing, Dravio.Core.Text.Lang.En, out _));
                 var rows = new List<Dravio.Domain.ViewModels.SceneBuildingVM> { vm };

@@ -134,7 +134,7 @@ namespace Dravio.Tests
             Assert.AreEqual(1.4f * 1.65f, SkinCatalog.Get("model.dragon.FAM_003").SizeM, 1e-4f, "Thạch long to nhất (ART_BIBLE §9)");
             foreach (var h in new[] { "model.hum.leader.m", "model.hum.leader.f", "model.hum.builder" })
                 Assert.AreEqual(0.9f, SkinCatalog.Get(h).SizeM, 1e-4f);
-            Assert.AreEqual(16, SkinCatalog.All.Count(x => x.Kind == SlotKind.Model));
+            Assert.AreEqual(26, SkinCatalog.All.Count(x => x.Kind == SlotKind.Model), "17 công trình, 6 họ rồng, 3 người");
         }
 
         [Test]
