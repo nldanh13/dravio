@@ -276,3 +276,11 @@ Còn thiếu trước khi vận hành thật: đẩy WAL và base backup sang v�
 | Mỗi kênh cảnh báo (Slack, Telegram) | 3 lỗi liên tiếp | 60 giây | Bỏ qua kênh đó; kênh còn lại vẫn gửi; dòng log cục bộ luôn được ghi. |
 
 Log `circuit open` và `circuit closed` có tên dịch vụ, không có UID. Dịch vụ ngoài thêm sau này (biên nhận thanh toán, push, dịch tự động) phải đi qua `createBreaker` cùng timeout riêng.
+
+## Chia bảng chat và nhật ký liên minh theo ngày (21/12/2026)
+
+`dravio_messages` và `dravio_guild_log` là bảng chia partition theo ngày UTC (`partitions.mjs`). Mỗi phút, sau lượt dọn dữ liệu, host tạo sẵn partition cho hôm nay và 3 ngày tới, rồi `DROP` nguyên các ngày đã quá 30 ngày. Không còn `DELETE` từng dòng trên hai bảng này, nên không sinh rác cần VACUUM và không làm nghẽn I/O khi bảng lớn. Mỗi bảng có một partition `_default` để đỡ các dòng nằm ngoài các ngày đã tạo. Chỉ partition này còn được dọn bằng `DELETE` theo lô 1000 dòng.
+
+Lượt bảo trì chạy trong giao dịch riêng với `lock_timeout` 2 giây. Nếu chat đang giữ khóa, lượt đó bỏ qua và thử lại một phút sau. Câu đọc vẫn lọc `> now() - 30 ngày`, nên một ngày bị DROP chậm không bao giờ hiện ra cho người chơi.
+
+Nâng cấp: lần đầu host mới khởi động trên database cũ, bảng thường được đổi tên thành `_unpartitioned`, dữ liệu còn trong hạn được chép sang bảng partition, rồi bảng cũ bị xóa. Tất cả nằm trong một giao dịch, dưới khóa advisory khởi tạo liên minh. Nên sao lưu trước khi nâng cấp như mọi lần đổi schema. Khi có kho lưu trữ lạnh (R2 hoặc Storage), xuất partition ra tệp nén trước khi `DROP` theo [CH04](../../Docs/GDD-2.0/08-Chat/CH04-Backend.md).
