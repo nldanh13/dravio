@@ -359,6 +359,11 @@ namespace Dravio.Tests
         [UnityTest]
         public IEnumerator Hud_shows_ux08_elements_for_hq4()
         {
+            // Hộp thư và Codex nằm trong ngăn kéo "≡" (tầng 2): đóng thì ẩn, mở thì hiện dưới nút.
+            Assert.IsTrue(Exists("island.side.more"));
+            Assert.IsFalse(Exists("island.side.mail"));
+            UxId.Find(_root.transform, "island.side.more").GetComponent<UiButton>().SimulateClick();
+            yield return null;
             foreach (var id in new[]
             {
                 "island.hud.avatar", "island.hud.res.gold", "island.hud.res.food", "island.hud.res.wood",

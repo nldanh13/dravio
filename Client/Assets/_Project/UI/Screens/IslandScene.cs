@@ -268,21 +268,22 @@ namespace Dravio.UI.Screens
 
             // Nhãn: vạch màu theo loại · tên · "Cấp n" chữ nhạt (không nhận chạm để không che công trình).
             // Cấp không còn là số trong vòng tròn màu: dạng đó dễ đọc nhầm thành huy hiệu thông báo.
-            var bgColor = Tokens.BgPanel;
-            bgColor.a *= 0.85f;
-            var pill = Ui.Image(it.Root, "Pill", bgColor, 10);
+            // Không hộp nền: chỉ chữ nhỏ có viền nâu đậm + bóng nhẹ, cảnh đảo thoáng (Pill chỉ còn là khung bố cục).
+            var pill = Ui.Image(it.Root, "Pill", new Color(0, 0, 0, 0), 10);
             it.Pill = pill.rectTransform;
             Ui.Place(pill.rectTransform, Ui.BottomCenter, Vector2.zero, new Vector2(10, 22));
-            var accent = Ui.Image(pill.rectTransform, "TypeAccent", ColorOf(vm.TypeId), 2);
+            var accent = Ui.Image(pill.rectTransform, "TypeAccent", ColorOf(vm.TypeId), 3);
             accent.rectTransform.anchorMin = new Vector2(0, 0);
             accent.rectTransform.anchorMax = new Vector2(0, 1);
             accent.rectTransform.pivot = new Vector2(0, 0.5f);
-            accent.rectTransform.anchoredPosition = new Vector2(4, 0);
-            accent.rectTransform.sizeDelta = new Vector2(4, -8);
-            it.Name = Ui.Text(pill.rectTransform, "Name", vm.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            accent.rectTransform.anchoredPosition = new Vector2(3, 0);
+            accent.rectTransform.sizeDelta = new Vector2(3, -10);
+            it.Name = Ui.Text(pill.rectTransform, "Name", vm.NameText, Tokens.TypeCaption, Color.white, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            SceneTextEffects(it.Name);
             var chip = Ui.Node("LevelChip", pill.rectTransform);
             it.LevelChip = chip;
-            it.Level = Ui.Text(chip, "Level", LevelLabel(vm.LevelText), Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft);
+            it.Level = Ui.Text(chip, "Level", LevelLabel(vm.LevelText), Tokens.TypeCaption, new Color(1, 0.95f, 0.85f, 0.9f), TextAnchor.MiddleLeft);
+            SceneTextEffects(it.Level);
             Ui.Stretch(it.Level.rectTransform);
 
             it.JobBar = Ui.Bar(it.Root, "Job", Tokens.BrandPrimary, 5);
@@ -320,6 +321,17 @@ namespace Dravio.UI.Screens
                 ActionBinder.Run(Ctx, a);
             });
             return it;
+        }
+
+        /// <summary>Chữ trên cảnh: viền nâu đậm + bóng đổ để đọc được trên cỏ sáng lẫn mái nhà mà không cần hộp nền.</summary>
+        static void SceneTextEffects(Text text)
+        {
+            var outline = text.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.22f, 0.13f, 0.05f, 0.9f);
+            outline.effectDistance = new Vector2(1, -1);
+            var shadow = text.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0, 0, 0, 0.45f);
+            shadow.effectDistance = new Vector2(0, -2);
         }
 
         /// <summary>"3" → "Cấp 3"; chuỗi đã có chữ (hoặc rỗng) giữ nguyên.</summary>

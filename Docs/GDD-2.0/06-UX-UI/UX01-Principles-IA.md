@@ -125,22 +125,22 @@ Theo [D21-Interface-Detail §1.1](../03-Tech/D21-Interface-Detail.md#11-bản-đ
 
 ~~~text
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ [Avatar Lv12] [Vàng 12,4K][Thức ăn 3,2K][Gỗ 980][Đá 540][KC 85] [Thợ ●●○]  [Cài đặt]│
-│ [Nhiệm vụ][Việc cần làm●5][Hành trình 2/10]                         [Hộp thư] │
-│                                                                    [Túi]     │
-│                       ( cảnh đảo, không che )                      [Codex]   │
-│                                                                              │
-│ [Thợ 1: Nhà chính 2 · 03:12]                                                 │
-│ [Đã lưu · 23:42] (bản dev)                       [PvE]    [Rồng]    [Xây]    │
+│(Avt) ─ Vàng 12,4K  Thức ăn 3,2K  Gỗ 980  Đá 540  KC 85 ─ ─ Thợ ●●○ ─      ⚙ │
+│Đã lưu · 23:42 (bản dev, chữ mờ)                                          🎒 │
+│                                                                          ≡● │
+│                       ( cảnh đảo, không che )                               │
+│[Thợ 1: Nhà chính 2 · 03:12]                                                  │
+│─ 📜 ✔⁵ Hành trình 2/10 ─                              (PvE)   (Rồng)   (Xây)  │
 └──────────────────────────────────────────────────────────────────────────────┘
 ~~~
 
 - **Vùng trên:** chỉ đọc. Avatar mở `leader_profile`; mỗi số dư chạm được mở `resource_ledger` (số chính xác, sức chứa, phần được bảo vệ).
-- **Vùng trên = trạng thái:** sau dải tài nguyên là viên **Thợ ●●○** (chấm xanh = thợ rảnh, chấm mờ = ô khóa; chạm mở `build_catalog`, ô khóa báo điều kiện mở). Viên này cùng kiểu khung với dải tài nguyên, không phải nút vuông, và không dùng biểu tượng búa của nút Xây.
-- **Trên trái = mục tiêu:** một hàng ngay dưới avatar gồm Nhiệm vụ · Việc cần làm (nút vuông 48 dp, huy hiệu số) · chip "Hành trình n/10". Chạm chip mở thẻ Hành trình ngay dưới hàng. Người chơi hỏi "giờ làm gì?" chỉ cần nhìn một chỗ.
-- **Mép phải trên:** 4 nút hệ thống 48 dp: Cài đặt (trên cùng) · Hộp thư · Túi · Codex, nhãn chữ chỉ hiện khi chạm giữ. Tính năng chưa mở thì **ẩn nút**, không để nút chết (D21.31).
-- **Dưới trái:** chỉ thẻ việc đang chạy (tên việc, đếm ngược, thanh tiến độ). Bản dev thêm viên nhỏ "Đã lưu · giờ" ở đáy, chữ 12 sp, không màu nút chính.
-- **Dưới phải:** một hàng thẳng nút chính 56 dp: PvE · Rồng · **Xây** (sát góc, chỗ ngón cái phải chạm dễ nhất). Bản dev có thêm Quần đảo ở đầu hàng. Không xếp chữ L, không nút treo trên hàng.
+- **Ít hộp bọc:** HUD không đóng khung từng nút. Nút phụ là chính biểu tượng (bóng đổ mềm, vùng chạm ẩn 48 dp); dải tài nguyên, viên Thợ và thẻ mục tiêu là dải mảnh 30–40 dp bán trong suốt, không viền 9 mảnh. Lề 8 dp tính từ vùng an toàn để cụm nút ép sát bốn góc.
+- **Vùng trên = trạng thái:** avatar 56 dp, dải tài nguyên mảnh 30 dp sát mép trên (số 16 sp đậm), ngay sau là **Thợ ●●○** (chấm xanh = thợ rảnh, chấm mờ = ô khóa; chạm mở `build_catalog`, ô khóa báo điều kiện mở). Không dùng biểu tượng búa của nút Xây.
+- **Phải trên:** bánh răng Cài đặt nhỏ sát góc; dưới nó chỉ Túi đồ và nút **≡** mở ngăn kéo Hộp thư · Codex (tầng 2; huy hiệu của hai nút cộng dồn lên ≡). Nhãn chữ chỉ hiện khi chạm giữ. Tính năng chưa mở thì **ẩn nút**, không để nút chết (D21.31).
+- **Dưới trái = mục tiêu:** một thẻ duy nhất gồm Nhiệm vụ · Việc cần làm (huy hiệu số tròn) · "Hành trình n/10". Chạm chữ hành trình mở thẻ đầy đủ ngay phía trên; thẻ việc đang chạy cũng xếp phía trên. Người chơi hỏi "giờ làm gì?" chỉ nhìn một chỗ.
+- **Dưới phải:** một hàng thẳng nút tròn 48 dp, nhãn 12 sp đậm có viền nâu: PvE · Rồng · **Xây** (sát góc, chỗ ngón cái phải chạm dễ nhất). Bản dev có thêm Quần đảo ở đầu hàng.
+- **Bản dev:** "Đã lưu · giờ" chỉ là một dòng chữ 12 sp mờ dưới avatar, không khung.
 
 ### 4.1 "Việc cần làm" (`todo`)
 Danh sách tự sinh ở client từ trạng thái đã đồng bộ, không gọi server. Thứ tự ưu tiên cố định:
