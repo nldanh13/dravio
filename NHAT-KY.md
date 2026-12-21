@@ -20,6 +20,13 @@
 
 ## Những lần cập nhật gần nhất
 
+### 21/12/2026 · Khôi phục hướng dẫn Local Tutorial Bridge ở 11/11
+
+- Bản trước đã chặn nút Next ở cửa sổ chẩn đoán khi đủ 11 bước. Nay nút đó và đường gọi từ đảo dùng cùng bước kiểm tra trạng thái máy chủ; lời gọi đến muộn ở 11/11 không lập lệnh mới, không khóa ghi và không ghi đè nguyên nhân lỗi đang chờ xử lý.
+- Kiểm thử cầu nối HTTP giả lập hai trường hợp: đóng/mở lại sau khi hoàn thành và mở lại sau khi máy chủ đã hoàn thành nhưng mất biên nhận. Trường hợp thứ hai giữ yêu cầu đã lưu, dùng lại đúng mã khi người chơi chọn thử lại và chỉ mở ghi sau khi đọc trạng thái xác thực. Không cấp thêm tài nguyên, đổi API hay thay dữ liệu P1.
+- Trên Windows, đóng Unity và chạy `node Client/tools/prepare-editor-bridge.mjs` trước khi mở lại Editor. Kiểm thử trình điều khiển không thay thế chạy Unity/DPAPI thật.
+
+
 ### 21/12/2026 · Bảo vệ độ chính xác số liệu trong bản Unity chung
 
 - PvE và máy chủ vương quốc đọc hệ số khắc chế từ điểm cơ bản nguyên (10.000 = 100%). Giữ nguyên hệ số P1, cách làm tròn, định dạng bản lưu và thang phần trăm trên giao thức Realm. Dùng trung gian 64 bit ở các phép tính sát thương, hồi máu và khiên đã rà soát; chưa mở rộng trường chỉ số/replay sang 64 bit.
