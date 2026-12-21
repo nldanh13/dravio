@@ -20,6 +20,11 @@
 
 ## Những lần cập nhật gần nhất
 
+### 22/12/2026 · Đảo sáng ấm lại, tinh chỉnh HUD
+
+- Đêm thật chỉ áp 40% lên ánh sáng đảo (nửa đêm vẫn tươi, ngả xanh nhẹ); nắng ngày mạnh hơn, vàng ấm; cỏ sáng hơn bản trước mà không về xanh chanh.
+- Huy hiệu Túi neo đúng góc ba lô; "≡" thành ba vạch kem có bóng; "Đã lưu" chữ trắng 70% có bóng; thẻ mục tiêu có vạch ngăn mờ trước "Hành trình", bớt khoảng thừa bên phải.
+
 ### 22/12/2026 · Màn con gọn và thống nhất hơn
 
 - Nút phụ (lọc, sắp xếp, đổi chế độ, Xem…, Đi tới) thành viên kem 36 dp viền nâu nhạt, chữ 14 sp, không còn khối xanh bóng; chỉ nút chính mang màu.

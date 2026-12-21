@@ -109,7 +109,7 @@ Phần chung của mọi màn toàn phần (không nhắc lại ở từng màn)
 | `island.hud.avatar` | C-04 | Ảnh thủ lĩnh, vòng XP, chip cấp | 64 | TT | có chấm khi có danh hiệu mới | `leader_profile` |
 | `island.hud.res.gold` … `.diamond` | C-03 ×6 | Vàng, Thức ăn, Gỗ, Đá, Tinh thể, Kim cương | 32 biểu tượng | TG–TP | Tinh thể ẩn tới nhà chính 10 | `UI_island_hud_resources` → `resource_ledger` |
 | `island.side.quest` | C-02 (không hộp) | 📜 Nhiệm vụ, đầu thẻ mục tiêu (nhãn chữ hiện bên phải khi chạm giữ/rê chuột) | art 30 · chạm 48 | DT, thẻ mục tiêu | ẩn tới xong tân thủ · huy hiệu số | `UI_island_quest` |
-| `island.side.more` | C-02 (không hộp) | "≡" mở/đóng ngăn kéo Hộp thư · Codex; huy hiệu = tổng huy hiệu hai nút | chạm 48 | TP dưới Túi | ẩn khi cả hai chưa mở | Mở/đóng ngăn kéo |
+| `island.side.more` | C-02 (không hộp) | Ba vạch kem có bóng (≡) mở/đóng ngăn kéo Hộp thư · Codex; huy hiệu = tổng huy hiệu hai nút | chạm 48 | TP dưới Túi | ẩn khi cả hai chưa mở | Mở/đóng ngăn kéo |
 | `island.side.mail` | C-02 (không hộp) | ✉ Hộp thư, trong ngăn kéo ≡ (nhãn chữ hiện bên trái khi chạm giữ/rê chuột) | art 32 · chạm 48 | TP dưới ≡ khi mở | ẩn tới nhà chính 2 · huy hiệu | `mail` |
 | `island.side.bag` | C-02 (không hộp) | 🎒 Túi (nhãn chữ hiện bên trái khi chạm giữ/rê chuột) | art 32 · chạm 48 | TP dưới bánh răng | ẩn tới nhà chính 2 · chấm "Mới" | `bag` [Mới] |
 | `island.side.codex` | C-02 (không hộp) | 📖 Codex, trong ngăn kéo ≡ (nhãn chữ hiện bên trái khi chạm giữ/rê chuột) | art 32 · chạm 48 | TP dưới ≡ khi mở | ẩn tới nhà chính 3 · huy hiệu mốc | `codex` [Mới] |

@@ -37,6 +37,7 @@ namespace Dravio.UI.Screens
         RectTransform _resRow;
         RectTransform _avatar, _mainRow, _goals, _side, _sideContent;
         Image _goalsBg;
+        RectTransform _goalDivider;
         bool _drawerOpen;
         readonly List<float> _resWidths = new List<float>();
         Action<string> _navigate;
@@ -478,8 +479,16 @@ namespace Dravio.UI.Screens
             _settings = Own((RectTransform)_buttons["island.side.settings"].btn.transform);
             var more = _buttons[MoreId].btn;
             more.transform.SetSiblingIndex(1);
-            Ui.Bold(more.Label, Tokens.TypeHeading);
-            more.Label.fontSize = Tokens.TypeHeading;
+            // "≡" vẽ bằng ba vạch kem có bóng (cùng độ sáng với bánh răng, ba lô), không phải chữ nâu chìm vào cỏ.
+            more.SetLabel("");
+            for (int i = 0; i < 3; i++)
+            {
+                var bar = Ui.Image(more.Background.transform, "Bar" + i, Tokens.Hex("#FFF8E7"), 1.5f);
+                Ui.Place(bar.rectTransform, Ui.Center, new Vector2(0, (1 - i) * 7), new Vector2(22, 3.5f));
+                var sh = bar.gameObject.AddComponent<Shadow>();
+                sh.effectColor = new Color(0.24f, 0.14f, 0.06f, 0.75f);
+                sh.effectDistance = new Vector2(0, -1.5f);
+            }
             more.Clicked += () =>
             {
                 if (!CanNavigate(more)) return;
@@ -510,6 +519,11 @@ namespace Dravio.UI.Screens
             Ui.Row(_goals, 0, TextAnchor.MiddleLeft);
             AddIconButton(_goals, root, "island.side.quest", SideGlyph("quest"), captionRight: true, art: 30);
             AddIconButton(_goals, root, "island.main.todo", "", captionRight: true, art: 30);
+            // Vạch ngăn dọc mảnh, mờ giữa hai biểu tượng và phần chữ của người gọi.
+            _goalDivider = Ui.Node("Divider", _goals);
+            Ui.Size(_goalDivider, 9, 48);
+            Ui.Place(Ui.Image(_goalDivider, "Line", new Color(Tokens.TextSecondary.r, Tokens.TextSecondary.g, Tokens.TextSecondary.b, 0.35f)).rectTransform,
+                Ui.Center, Vector2.zero, new Vector2(1.5f, 22));
             GoalSlot = Ui.Node("GoalSlot", _goals);
             Ui.Row(GoalSlot, 0, TextAnchor.MiddleLeft);
         }
@@ -526,9 +540,11 @@ namespace Dravio.UI.Screens
                 drop.effectDistance = new Vector2(0, -2);
             }
             // Huy hiệu bám sát góc biểu tượng (nút không còn khung 48 để bám).
+            // Góc trên-phải của huy hiệu chồm 6 dp ra ngoài góc biểu tượng, vẫn nằm trong ô 48 (không bị mép màn
+            // hay mặt nạ cột cắt).
             var badge = (RectTransform)_buttons[uxId].badge.transform;
-            float inset = (48 - art) / 2 - 4;
-            badge.anchoredPosition += new Vector2(-inset, -inset);
+            float corner = Mathf.Min(0, -(48 - art) / 2 + 6);
+            badge.anchoredPosition = new Vector2(corner, corner);
             // Nhãn chữ hiện cạnh biểu tượng khi đang chạm/giữ (hoặc rê chuột), để người mới biết cuộn giấy
             // hay quyển sách là gì mà HUD vẫn gọn. Không nhận chạm, không chiếm chỗ trong bố cục.
             var caption = Ui.Text(b.transform, "SideCaption", "", Tokens.TypeCaption, Tokens.TextOnScene,
@@ -693,9 +709,13 @@ namespace Dravio.UI.Screens
 
             // Thẻ mục tiêu dưới trái: [Nhiệm vụ][Việc cần làm][phần người gọi gắn vào GoalSlot].
             float goalsWidth = 0;
+            bool guest = false;
+            foreach (Transform part in GoalSlot) guest |= part.gameObject.activeSelf;
+            _goalDivider.gameObject.SetActive(guest);
             foreach (Transform child in _goals)
             {
                 if (child == _goalsBg.transform || !child.gameObject.activeSelf) continue;
+                if (child == _goalDivider) { goalsWidth += 9; continue; }
                 if (child == GoalSlot)
                 {
                     float slot = 0;
