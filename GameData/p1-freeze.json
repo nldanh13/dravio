@@ -131,7 +131,7 @@
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D09-Elements.md",
-      "git_blob_sha": "072c7ea29a817862b1ff8a08fcee28d52949ad61"
+      "git_blob_sha": "7ab455e2a145ea5956311560b68d614268ce2a0c"
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D10-Skills-Detail.md",
@@ -339,7 +339,7 @@
     },
     {
       "path": "GameData/implementation-profile.json",
-      "git_blob_sha": "a7d40684c93d879ffe170f1f1855a03d898365f0"
+      "git_blob_sha": "ee8631700b9c297e806d7cfe1606b0d61b2dbad9"
     },
     {
       "path": "GameData/localization/core-vi-en-v1.json",
