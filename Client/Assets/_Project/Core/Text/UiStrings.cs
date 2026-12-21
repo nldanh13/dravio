@@ -500,6 +500,7 @@ namespace Dravio.Core.Text
 
             add("ui.builder.idle", "Rảnh", "Idle");
             add("ui.builder.locked", "Mở thợ ở Nhà chính {hq}", "Unlocks at HQ {hq}");
+            add("ui.builder.locked_short", "Khóa", "Locked");
             add("ui.builder.target", "Lên cấp {n}", "To Lv {n}");
             add("ui.builder.done", "Xong", "Done");
 
@@ -1201,6 +1202,7 @@ namespace Dravio.Core.Text
             add("ui.local_pve.replay_invalid", "Bản ghi trận không hợp lệ; không phát lại.", "Invalid replay; not played.");
             add("ui.journey.step", "Bước {n}/{total} · {goal}", "Step {n}/{total} · {goal}");
             add("ui.journey.chip", "Hành trình {n}/{total}", "Journey {n}/{total}");
+            add("ui.journey.collapse", "Ẩn", "Hide");
             add("ui.journey.hq", "Nâng Nhà chính lên cấp {n}", "Upgrade the Main Hall to level {n}");
             add("ui.journey.egg", "1 trứng phổ thông", "1 common egg");
             add("ui.journey.builder", "Thợ xây thứ {n}", "Builder #{n}");
