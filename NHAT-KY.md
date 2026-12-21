@@ -20,6 +20,13 @@
 
 ## Những lần cập nhật gần nhất
 
+### 21/12/2026 · Rà giấy phép, ranh giới nhà cung cấp và ADR
+
+- Thêm danh sách trắng giấy phép (`Backend/QA/license-policy.json`) và `check-licenses.mjs` chạy trong CI: 220 gói npm, 4 gói NuGet, gói Unity, 3 font OFL (`fsType` cho nhúng), âm thanh và plugin nhị phân. Không phát hiện GPL/AGPL. Bộ art `dravio_v2` còn thiếu ghi nguồn và quyền thương mại, chặn ở `--release`. Xem [LICENSING](Docs/LICENSING.md).
+- Realm Node có lớp `providers/` cho đăng nhập, thông báo đẩy và dịch chat, có timeout, ngắt mạch, xử lý 429 và dự phòng theo thứ tự. Mặc định giữ đúng hành vi cũ: mã đăng nhập của realm, không push, không dịch. `check-vendor-boundary.mjs` chặn SDK ngoài hoặc `fetch` trong mã nghiệp vụ.
+- Thêm [Docs/adr](Docs/adr/README.md) với 13 quyết định đang có trong mã, gồm máy chủ có thẩm quyền, lease và fence, kim cương `paid`/`free`, thử việc R4 48 giờ.
+- Đã kiểm tại workspace: QA Node 8/8, Realm 23 pass/4 skip (PostgreSQL 16 và Redis cục bộ, thiếu .NET cho 4 bài journey). Không đổi gameplay, gate hay dữ liệu P1.
+
 ### 21/12/2026 · Quản trị liên minh kín và bảo vệ phiên chơi (tiếp tục PR #296)
 
 - Tích hợp ngay RealmPanel trong bản Unity chung, không demo, không thay freeze hoặc mở P1/PvP production. Gate mới `DRAVIO_REALM_GOVERNANCE=1` chỉ cho realm kín mới; DB từ chối nâng guild legacy chưa migration và quay về mode legacy.

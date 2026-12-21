@@ -1,0 +1,30 @@
+{
+  "about": "Mã nghiệp vụ của Realm chỉ được import hạ tầng do chính dự án vận hành. SDK nhà cung cấp ngoài chỉ nằm trong Backend/Realm/providers/. Xem Docs/adr/0012-dich-vu-ngoai-sau-adapter.md.",
+  "servers": [
+    "Backend/Realm",
+    "Backend/Realtime"
+  ],
+  "providers_dir": "Backend/Realm/providers",
+  "infrastructure": [
+    "pg",
+    "redis",
+    "ws",
+    "express",
+    "@colyseus/core",
+    "@colyseus/ws-transport",
+    "@colyseus/sdk"
+  ],
+  "provider_packages": [],
+  "forbidden_outside_providers": [
+    "\\bfetch\\s*\\(",
+    "['\"]node:https['\"]",
+    "['\"]node:tls['\"]",
+    "['\"]node:dgram['\"]",
+    "\\bXMLHttpRequest\\b",
+    "\\bhttps?\\.request\\s*\\("
+  ],
+  "loopback_tools": {
+    "Backend/Realm/load.mjs": "Bài tải chỉ gọi healthz trên 127.0.0.1",
+    "Backend/Realm/local.mjs": "CLI vận hành máy phát triển, chỉ gọi healthz trên 127.0.0.1"
+  }
+}

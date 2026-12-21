@@ -5,10 +5,11 @@
 import { access, constants } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { isAbsolute } from 'node:path';
-import { authenticateIn, ensureAccounts, leaseRealm, provision, rotateCredential, trustedImport } from './accounts.mjs';
+import { ensureAccounts, leaseRealm, provision, rotateCredential, trustedImport } from './accounts.mjs';
 import { ensureFtue, observeFtue } from './ftue.mjs';
 import { minimumVersion } from './version.mjs';
 import { bucket } from './area.mjs';
+import { createProviders } from './providers/index.mjs';
 import { islandRoom, REQUEST_LIMIT } from './worker.mjs';
 
 // Disable packet traces before loading Colyseus. Don't copy third-party
@@ -106,7 +107,11 @@ async function main() {
   const telemetry = env.DRAVIO_REALM_FTUE === '1';
   const behaviorAudit = env.DRAVIO_REALM_BEHAVIOR_AUDIT === '1';
   if (telemetry) await ensureFtue(pool);
-  const authenticate = authenticateIn(pool, realmId);
+  // Outbound services sit behind ports with ordered fallback (ADR 0012).
+  // Never log the cause: vendor errors can carry credentials.
+  const providers = createProviders({ pool, realmId,
+    onEvent: ({ port, adapter, event }) => { if (event !== 'error') process.stderr.write(`Realm provider ${port}/${adapter} ${event}.\n`); } });
+  const authenticate = providers.identity.verify;
   const meter = () => ({
     ready: ready && !stopping && redis.isReady,
     workers: owners.size, limit: workers, uptimeSeconds: Math.floor(process.uptime()),
