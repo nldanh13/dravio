@@ -15,6 +15,7 @@ namespace Dravio.IslandServer
         const int Format = 1;
         readonly Func<long> _clock;
         readonly IslandStore _store;
+        readonly FeaturePause _pause;
         readonly long _previousVisit;
         IslandState _island;
         long _sequence, _saved, _now;
@@ -27,6 +28,7 @@ namespace Dravio.IslandServer
         {
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _store = new IslandStore(directory);
+            _pause = new FeaturePause(directory);
             try
             {
                 _now = _clock();
@@ -110,7 +112,7 @@ namespace Dravio.IslandServer
                 }
                 else
                 {
-                    if (!Allowed(q)) receipt = Reject(q, "FEATURE_LOCKED");
+                    if (!Allowed(q) || _pause.Blocks(q.Endpoint)) receipt = Reject(q, "FEATURE_LOCKED");
                     else if (q.Endpoint.StartsWith("mission.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith("core.", StringComparison.Ordinal))
                     {

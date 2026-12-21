@@ -8,6 +8,7 @@ import { compatible } from './version.mjs';
 import { createSupport } from './support.mjs';
 import { ambientFlights } from './ambient.mjs';
 import { inArea, nearby, bucket } from './area.mjs';
+import { blocksSocial } from './killswitch.mjs';
 import { limitUpgrades } from './edge.mjs';
 import { sealMode, openSeal } from './seal.mjs';
 
@@ -16,7 +17,7 @@ const duels = new Set(['challenge','accept','decline']);
 const guild = new Set(['create','join','leave','chat','rally','support','resolve','beacon','block','unblock','report']);
 const invalid = 'Không thể đồng bộ. Vui lòng thử lại.';
 
-export async function startSocial({pool, redis, realmId, authenticate, meter, fence, minimum = 1, edge = {trustProxy:false, perPrefix:64}}) {
+export async function startSocial({pool, redis, realmId, authenticate, meter, fence, minimum = 1, edge = {trustProxy:false, perPrefix:64}, switches = null, events = null}) {
   const seal = sealMode();
   const port = Number(process.env.DRAVIO_REALM_SOCIAL_PORT ?? 2568);
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw Error('Invalid social port');
@@ -80,7 +81,12 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
   function run(p, data) {
     p.processing = true;
     stats.commands++;
-    return track(command(p, data).catch(err => {
+    const started = performance.now();
+    const op = data.op;
+    return track(command(p, data).then(() => {
+      if (p.id && op !== 'auth' && op !== 'refresh' && op !== 'watch')
+        events?.emit('social.command', {player:events.player(p.id), op, ok:true, ms:Math.round(performance.now()-started)});
+    }, err => {
       stats.rejected++;
       send(p, {op:'error', ack:data.op, text:err?.publicMessage || invalid, code:err?.publicCode});
     }).finally(() => finish(p)));
@@ -151,7 +157,11 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       clearTimeout(p.timer);
       notify();
     } else if (!present(p)) return p.ws.close(4003);
-    else if (data.op === 'watch') {
+    else if (switches && blocksSocial(switches.paused, data.op)) {
+      // Kill switch: refuse only this subsystem, keep the socket and state.
+      events?.emit('social.command', {player:events.player(p.id), op:data.op, paused:blocksSocial(switches.paused, data.op)});
+      reject('Tính năng này đang tạm bảo trì. Các phần khác vẫn hoạt động bình thường.');
+    } else if (data.op === 'watch') {
       if (!Number.isInteger(data.x) || data.x < 0 || data.x >= 32 ||
           !Number.isInteger(data.y) || data.y < 0 || data.y >= 24) reject('Vị trí ngoài bản đồ.');
       p.focus = {x:data.x, y:data.y};

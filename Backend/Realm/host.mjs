@@ -9,9 +9,14 @@ import { authenticateIn, ensureAccounts, leaseRealm, provision, rotateCredential
 import { ensureFtue, observeFtue } from './ftue.mjs';
 import { minimumVersion } from './version.mjs';
 import { bucket } from './area.mjs';
-import { islandRoom, REQUEST_LIMIT } from './worker.mjs';
+import { islandRoom, REQUEST_LIMIT, writePause } from './worker.mjs';
 import { edgePolicy, limitUpgrades } from './edge.mjs';
 import { secret } from './secrets.mjs';
+import { watchSwitches } from './killswitch.mjs';
+import { createTracer } from './trace.mjs';
+import { createEvents, noEvents } from './events.mjs';
+import { createEconomy, ensureEconomy, loadRules, BUCKET_SECONDS } from './economy.mjs';
+import { createAlerts } from './alerts.mjs';
 
 // Disable packet traces before loading Colyseus. Don't copy third-party
 // exceptions into process logs, since they can contain connection credentials.
@@ -112,12 +117,44 @@ async function main() {
   const behaviorAudit = env.DRAVIO_REALM_BEHAVIOR_AUDIT === '1';
   if (telemetry) await ensureFtue(pool);
   const authenticate = authenticateIn(pool, realmId);
+  // Kill switches are always live; an empty Redis hash pauses nothing.
+  const switches = await watchSwitches(redis, realmId, { onChange: paused => {
+    process.stderr.write(JSON.stringify({ msg: 'realm kill switches', paused: [...paused.keys()] }) + '\n');
+    for (const room of owners.values()) if (room.directory) {
+      try { writePause(room.directory, paused); room.pauseVersion = switches.version; }
+      catch { /* the next command rewrites it before forwarding */ }
+    }
+  } });
+  const tracer = createTracer({ endpoint: env.OTEL_EXPORTER_OTLP_ENDPOINT ?? '', realmId,
+    slowMs: integer('DRAVIO_TRACE_SLOW_MS', 1000, 1, 600000) });
+  const events = env.DRAVIO_REALM_ANALYTICS === '1'
+    ? createEvents({ redis, realmId, salt: await secret('DRAVIO_ANALYTICS_SALT'),
+      maxLen: integer('DRAVIO_ANALYTICS_STREAM_MAX', 1000000, 10000, 50000000) }) : noEvents;
+  let economy = null, economyTimer = null;
+  if (env.DRAVIO_REALM_ECONOMY === '1') {
+    await ensureEconomy(pool);
+    economy = createEconomy({ pool, realmId, fence: lease.fence, alerts: createAlerts({
+      DRAVIO_ALERT_SLACK_WEBHOOK: await secret('DRAVIO_ALERT_SLACK_WEBHOOK'),
+      DRAVIO_ALERT_TELEGRAM_TOKEN: await secret('DRAVIO_ALERT_TELEGRAM_TOKEN'),
+      DRAVIO_ALERT_TELEGRAM_CHAT: env.DRAVIO_ALERT_TELEGRAM_CHAT,
+      DRAVIO_ALERT_TEST_WEBHOOK: env.DRAVIO_ALERT_TEST_WEBHOOK }),
+      rules: loadRules(env.DRAVIO_ECONOMY_RULES),
+      bucketSeconds: integer('DRAVIO_ECONOMY_BUCKET_SECONDS', BUCKET_SECONDS, 10, 3600) });
+    economyTimer = setInterval(async () => {
+      try { await economy.flush(); await economy.check(); }
+      catch { process.stderr.write('Realm economy check deferred.\n'); }
+    }, integer('DRAVIO_ECONOMY_FLUSH_SECONDS', 30, 1, 300) * 1000);
+  }
   const meter = () => ({
     ready: ready && !stopping && redis.isReady,
     workers: owners.size, limit: workers, uptimeSeconds: Math.floor(process.uptime()),
     ...(behaviorAudit ? {regularTimingSessions:[...owners.values()].filter(o=>o.behavior?.review).length} : {}),
+    paused: [...switches.paused.keys()],
+    traces: tracer.stats(),
+    ...(events.stats ? { analytics: events.stats } : {}),
+    ...(economy ? { economyPending: economy.pendingBuckets } : {}),
   });
-  const social = await startSocial({ pool, redis, realmId, authenticate, meter, fence: lease.fence, minimum, edge });
+  const social = await startSocial({ pool, redis, realmId, authenticate, meter, fence: lease.fence, minimum, edge, switches, events });
   const http = createServer({ headersTimeout: 5000, requestTimeout: 10000 });
   http.maxConnections = workers * 2 + 32;
   const transport = new WebSocketTransport({ server: http, maxPayload: REQUEST_LIMIT + 2 });
@@ -131,8 +168,23 @@ async function main() {
   matchMaker.controller.exposedMethods = ['create'];
   game.define('island', islandRoom({
     Room, ServerError, pool, realmId, fence: lease.fence, executable, workers, authenticate, owners, minimum, behaviorAudit, accepting:() => ready && !stopping, onDrainError:stage => { drainFailed=true; process.stderr.write("Realm drain failed at "+stage+".\n"); },
+    switches, tracer: tracer,
+    onOpen: async accountId => {
+      if (economy) await economy.open(accountId);
+      events.emit('session.open', { player: events.player(accountId) });
+    },
+    onClose: (accountId, seconds) => events.emit('session.close', { player: events.player(accountId), seconds }),
+    onCommand: (accountId, c) => events.emit('island.command', { player: events.player(accountId), ...c }),
     onProfile: async (accountId, raw) => {
       await social.onProfile(accountId, raw);
+      if (economy) {
+        if (!raw) economy.forget(accountId);
+        else {
+          const deltas = economy.observe(accountId, JSON.parse(raw).economy);
+          if (deltas && Object.keys(deltas).length)
+            events.emit('economy.delta', { player: events.player(accountId), deltas });
+        }
+      }
       if (telemetry && raw) {
         // Analytics failures do not affect a durable gameplay acknowledgment.
         try { await observeFtue(pool, realmId, lease.fence, accountId, JSON.parse(raw).ftue); }
@@ -159,6 +211,11 @@ async function main() {
       await social.shutdown();
       stage="workers";
       await game.gracefullyShutdown(false);
+      stage="telemetry";
+      clearInterval(economyTimer);
+      if (economy) await economy.flush();
+      await tracer.close();
+      await switches.close();
       stage="lease";
       if (redis.isOpen) redis.destroy();
       await lease.release();

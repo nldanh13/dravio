@@ -10,6 +10,7 @@ namespace Dravio.IslandServer
 {
     // The host's side of the pipe. Never forward the file verbatim to peers.
     // No save, login, inventory, genes, request ids or player-chosen stats here.
+    // The host-only ftue and economy blocks carry flags and counts, never ids.
     internal sealed class RealmProjection
     {
         readonly string _path;
@@ -74,6 +75,17 @@ namespace Dravio.IslandServer
                     tutorial = island.Account.TutorialDone,
                     hq3 = island.Account.HqLevel >= 3,
                     coreTended = island.Core.Enabled && island.Core.Tended > 0
+                },
+                // Host-only economy totals for the anomaly sentinel (economy.mjs).
+                // Never forwarded to peers; carries counts, not item or egg ids.
+                economy = new {
+                    balances = island.Balances.Where(kv => kv.Value != 0)
+                        .ToDictionary(kv => kv.Key, kv => kv.Value),
+                    eggs = island.Eggs.Select(e => e.Rarity)
+                        .Concat(island.Jobs.Where(j => j.Kind == JobKind.Incubate).Select(j => j.Rarity))
+                        .GroupBy(r => r ?? "Common").ToDictionary(g => g.Key, g => (long)g.Count()),
+                    dragons = (long)island.OwnedCount,
+                    items = island.Inventory.Values.Where(v => v > 0).Sum()
                 },
                 team, flights, sites
             });
