@@ -13,6 +13,7 @@ Mọi thay đổi có hiệu lực **ngay** và lưu cục bộ (D21.43); không
 | Hiển thị | Chất lượng | 3 nút Thấp/Trung/Cao + "Tự đặt theo máy" | Theo benchmark lần đầu | Đổi lên Cao trên máy yếu: chữ vàng "Có thể giật" |
 | | Khung hình | 30 / 60 FPS | 30 | |
 | | Tiết kiệm pin | Công tắc | Tắt | Bật: 30 FPS, giảm hạt, giảm độ sáng hiệu ứng |
+| | Tự điều chỉnh hiệu năng | Công tắc | Bật | Khi tụt khung hoặc máy nóng, cảnh đảo hạ dần 100 → 90 → 85 → 75% độ phân giải; chữ và nút luôn 100% (AN09 AN-D09, `WorldResolutionScaler`) |
 | Trợ năng | Cỡ chữ | 100 · 125 · 150 · 200% (xem trước một dòng mẫu) | 100% | 200%: các panel chuyển bố cục một cột theo UX07 |
 | | Tương phản cao · Giảm chuyển động · Chế độ mù màu · Rung | Công tắc nhãn "Bật ✓ / Tắt" | Tắt · theo hệ thống · Tắt · Bật | Mù màu: thêm hoa văn vào chip nguyên tố và thanh |
 | Thông báo | Tổng | Công tắc | Bật | Quyền hệ thống bị tắt: thẻ vàng + **Mở cài đặt hệ thống** |

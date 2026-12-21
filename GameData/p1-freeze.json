@@ -167,7 +167,7 @@
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D14-Defense.md",
-      "git_blob_sha": "cc0ac35be50070ea1395ed14d0cb76ae87f1e20f"
+      "git_blob_sha": "99e10bb71dd083cb803642cedc655dc136a9e613"
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D15-WorldMap.md",
@@ -179,7 +179,7 @@
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D16-Alliance.md",
-      "git_blob_sha": "5deea8f32dda20eed2bf7a8969c586fcaa61bc57"
+      "git_blob_sha": "a975686434bfa8736aac3525dd5af0bef5422f2b"
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D17-Trade.md",
@@ -219,7 +219,7 @@
     },
     {
       "path": "Docs/GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md",
-      "git_blob_sha": "8cdfb3fa30629404c997eff552b8d35f62fb6164"
+      "git_blob_sha": "b8ef8aaaf444acf89f4a642794cc233627289dda"
     },
     {
       "path": "Docs/GDD-2.0/03-Tech/D21-Interface-Detail.md",
@@ -227,7 +227,7 @@
     },
     {
       "path": "Docs/GDD-2.0/03-Tech/D21-Interface.md",
-      "git_blob_sha": "1d080bb4f88d5f3bc7b6e789a6224bfd890b3398"
+      "git_blob_sha": "f3268d1a96e35131714dc9a7e23f296060343a31"
     },
     {
       "path": "Docs/GDD-2.0/03-Tech/D23-Battle-Transaction-Contract.md",

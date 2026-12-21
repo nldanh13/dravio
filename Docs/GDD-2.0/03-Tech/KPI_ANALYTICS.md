@@ -48,6 +48,8 @@ Quy ước: `domain_object_action`, chữ thường, gạch dưới, tiếng Anh
 | `notification_opened` | Client | `notification_type` |
 | `link_account_completed` | Máy chủ | `provider` |
 
+**Phễu thanh toán** (chỉ khi bật IAP): 5 event `shop_opened` → `offer_viewed` → `purchase_clicked` → `checkout_opened` → `purchase_completed`/`purchase_failed`, xem [G3.08](../05-Production/P3-IAP-GUARDRAILS-V1.md#g308-phễu-thanh-toán).
+
 **Không gửi vào analytics:** gen ẩn, số điện thoại, token, email, nội dung chat, IP thô (GCD RESEARCH, D23.36).
 
 ## 3. Lưu trữ và dashboard

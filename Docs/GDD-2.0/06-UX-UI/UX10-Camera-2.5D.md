@@ -57,7 +57,7 @@ Giật trên điện thoại đến từ vài nguồn cụ thể. Bảng dưới
 | Mô hình nặng | LOD 4.500 / 1.800 / 450 tam giác; texture ≤ 1024 | `art_assets.json` |
 | Bóng đổ | Bóng đĩa ở máy thấp và trung bình | §3 |
 | Hiệu ứng hạt | ≤ 300 hạt, ≤ 20 hệ hạt | AN04 §4.3 |
-| Nóng máy | Hạ độ phân giải trước, rồi hiệu ứng phụ, hoạt ảnh sau cùng | AN09 (ADPF) |
+| Nóng máy | Hạ độ phân giải trước, rồi hiệu ứng phụ, hoạt ảnh sau cùng. Bước độ phân giải đã có: `UI/World/WorldResolutionScaler.cs` + `Domain/Presenters/ResolutionPolicy.cs` (chỉ camera đảo, Vulkan; GLES giữ 100%) | AN09 (ADPF) |
 | Màn toàn phần | Tắt camera đảo, 30 FPS | D21-Detail §7.2 |
 | Cấp phát bộ nhớ khi kéo/zoom | 0 byte mỗi khung | D21-Detail |
 

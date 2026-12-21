@@ -619,6 +619,7 @@ namespace Dravio.UI.Navigation
             ShowDialog(new DialogSpec
             {
                 Id = "sync_error",
+                Priority = DialogPriority.Critical,
                 Title = Loc.Get("ui.sync_error.title." + code),
                 Body = Loc.Get("error." + code),
                 PrimaryLabel = Loc.Get("error." + code + ".cta"),
@@ -676,6 +677,7 @@ namespace Dravio.UI.Navigation
             ShowDialog(new DialogSpec
             {
                 Id = "welcome_back",
+                Priority = DialogPriority.Notice,
                 Title = vm.TitleText,
                 Width = 520,
                 PrimaryLabel = vm.Primary.LabelText,
@@ -738,7 +740,7 @@ namespace Dravio.UI.Navigation
 
         public void ShowDialog(DialogSpec spec)
         {
-            if (_dialogs.Enqueue(spec)) PresentDialog(spec);
+            if (_dialogs.Enqueue(spec, spec.Priority)) PresentDialog(spec);
         }
 
         // A callback from a retired dialog must not dismiss the next queued dialog.

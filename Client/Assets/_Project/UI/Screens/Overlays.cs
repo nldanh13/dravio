@@ -24,6 +24,8 @@ namespace Dravio.UI.Screens
         /// <summary>S61 confirm_irreversible: nút chính kiểu nguy hiểm; không đóng bằng chạm nền.</summary>
         public bool PrimaryDanger;
         public bool Closable = true;
+        /// <summary>Thứ tự trong hàng đợi (DialogPriority); không chen ngang hộp đang hiện.</summary>
+        public int Priority = Dravio.Core.Navigation.DialogPriority.Action;
         /// <summary>Hộp neo dưới thanh tài nguyên thay vì giữa màn (resource_ledger).</summary>
         public bool AnchorTopRight;
         /// <summary>Bề rộng hộp giữa màn (dp).</summary>

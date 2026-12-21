@@ -37,6 +37,7 @@ namespace Dravio.UI.Screens
         public static DialogSpec Spec(RewardPopupVM vm) => new DialogSpec
         {
             Id = "reward_popup",
+            Priority = Dravio.Core.Navigation.DialogPriority.Reward,
             Title = vm.TitleText,
             Width = 520,
             PrimaryLabel = vm.Claim.LabelText,

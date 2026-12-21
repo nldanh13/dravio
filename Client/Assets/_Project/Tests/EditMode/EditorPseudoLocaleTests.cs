@@ -4,7 +4,6 @@ using NUnit.Framework;
 
 namespace Dravio.Tests
 {
-    [NonParallelizable]
     public sealed class EditorPseudoLocaleTests
     {
         [Test]

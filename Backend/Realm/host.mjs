@@ -5,6 +5,7 @@
 import { access, constants } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { isAbsolute } from 'node:path';
+import { evictStale, poolOptions } from './db.mjs';
 import { authenticateIn, ensureAccounts, leaseRealm, provision, rotateCredential, trustedImport } from './accounts.mjs';
 import { ensureFtue, observeFtue } from './ftue.mjs';
 import { minimumVersion } from './version.mjs';
@@ -18,6 +19,7 @@ import { createEvents, noEvents } from './events.mjs';
 import { createEconomy, ensureEconomy, loadRules, BUCKET_SECONDS } from './economy.mjs';
 import { createAlerts } from './alerts.mjs';
 import { migrateLegacyKeys } from './redis-keys.mjs';
+import { everyExclusive, keepalive, PING_SECONDS } from './keepalive.mjs';
 
 // Disable packet traces before loading Colyseus. Don't copy third-party
 // exceptions into process logs, since they can contain connection credentials.
@@ -66,10 +68,10 @@ async function main() {
   const capacity = integer('DRAVIO_REALM_CAPACITY', 5000, 5000, 10000);
   const databaseUrl = await secret('DATABASE_URL');
   if (!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(realmId) || !databaseUrl) throw Error('Invalid realm');
-  const pool = new pg.Pool({
+  const pool = evictStale(new pg.Pool(poolOptions({
     connectionString: databaseUrl, max: 16, connectionTimeoutMillis: 4000,
     statement_timeout: 8000, query_timeout: 10000, application_name: 'dravio-realm',
-  });
+  })), () => process.stderr.write('Realm database connection evicted (read-only or shutdown).\n'));
   pool.on('error', () => process.stderr.write('Realm database connection interrupted.\n'));
   if (rotate) {
     const issued = await rotateCredential(pool,realmId,args[1]);
@@ -143,7 +145,9 @@ async function main() {
       DRAVIO_ALERT_TEST_WEBHOOK: env.DRAVIO_ALERT_TEST_WEBHOOK }),
       rules: loadRules(env.DRAVIO_ECONOMY_RULES),
       bucketSeconds: integer('DRAVIO_ECONOMY_BUCKET_SECONDS', BUCKET_SECONDS, 10, 3600) });
-    economyTimer = setInterval(async () => {
+    // A pass slower than the period skips the next tick instead of
+    // overlapping it. Shutdown awaits the pass in flight.
+    economyTimer = everyExclusive(async () => {
       try { await economy.flush(); await economy.check(); }
       catch { process.stderr.write('Realm economy check deferred.\n'); }
     }, integer('DRAVIO_ECONOMY_FLUSH_SECONDS', 30, 1, 300) * 1000);
@@ -160,7 +164,8 @@ async function main() {
   const social = await startSocial({ pool, redis, realmId, authenticate, meter, fence: lease.fence, minimum, edge, switches, events });
   const http = createServer({ headersTimeout: 5000, requestTimeout: 10000 });
   http.maxConnections = workers * 2 + 32;
-  const transport = new WebSocketTransport({ server: http, maxPayload: REQUEST_LIMIT + 2 });
+  const transport = new WebSocketTransport({ server: http, maxPayload: REQUEST_LIMIT + 2,
+    ...keepalive(integer('DRAVIO_PING_SECONDS', PING_SECONDS, 10, 55)) });
   const game = new Server({
     transport, greet: false, gracefullyShutdown: false,
     logger: {
@@ -215,7 +220,7 @@ async function main() {
       stage="workers";
       await game.gracefullyShutdown(false);
       stage="telemetry";
-      clearInterval(economyTimer);
+      await economyTimer?.stop();
       if (economy) await economy.flush();
       await tracer.close();
       await switches.close();

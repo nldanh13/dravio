@@ -1,6 +1,7 @@
 // Invitations are transient, results durable. No inventory, XP, rank or
 // campaign health changes are made by a friendly duel.
 import { randomUUID } from 'node:crypto';
+import { ensureSchema } from './schema.mjs';
 
 export function reject(message) {
   throw Object.assign(Error('Command refused'), { publicMessage: message });
@@ -36,7 +37,7 @@ export function simulate(id, left, right) {
 }
 
 export async function createDuels({pool, realmId, fence, profile, online}) {
-  await pool.query(`CREATE TABLE IF NOT EXISTS dravio_last_duel (
+  await ensureSchema(pool, `CREATE TABLE IF NOT EXISTS dravio_last_duel (
     realm_id text NOT NULL, account_id uuid NOT NULL, replay jsonb NOT NULL,
     PRIMARY KEY(realm_id,account_id), FOREIGN KEY(realm_id,account_id) REFERENCES dravio_profiles)`);
   const requests = new Map(), busy = new Set(), cooldown = new Map();

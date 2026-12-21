@@ -1,3 +1,4 @@
+import { ensureSchema } from './schema.mjs';
 // Real-time economy anomaly sentinel. Every durable island projection carries
 // host-only totals (balances, eggs by rarity, owned dragons, item count). The
 // host turns successive totals into per-metric "minted" and "burned" amounts,
@@ -76,7 +77,7 @@ function median(values) {
 }
 
 export async function ensureEconomy(pool) {
-  await pool.query(`
+  await ensureSchema(pool, `
     CREATE TABLE IF NOT EXISTS dravio_economy_buckets (
       realm_id text NOT NULL, bucket_start timestamptz NOT NULL, metric text NOT NULL,
       minted bigint NOT NULL DEFAULT 0 CHECK (minted >= 0), burned bigint NOT NULL DEFAULT 0 CHECK (burned >= 0),
