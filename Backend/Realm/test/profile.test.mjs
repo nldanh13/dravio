@@ -9,7 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { resolve } from 'node:path';
 import pg from 'pg';
 import { Client } from '@colyseus/sdk';
-import { authenticateIn, ensureAccounts, leaseRealm, openProfile, provision, validateSave } from '../accounts.mjs';
+import { authenticateIn, ensureAccounts, leaseRealm, openProfile, provision, rotateCredential, validateSave } from '../accounts.mjs';
 import { readFrames } from '../worker.mjs';
 
 function envelope(value) {
@@ -79,6 +79,39 @@ test('PostgreSQL isolates realms and fences stale writers after ownership change
     lease = await leaseRealm(pool, realm, assert.fail);
     await assert.rejects(owner.commit(envelope('old owner')), /Stale/);
     assert.deepEqual((await open()).snapshot, envelope('saved'));
+  });
+
+test('offline credential rotation preserves the snapshot and revokes the old token',
+  {skip:!database,timeout:15000},async t=>{
+    const pool=new pg.Pool({connectionString:database});
+    const realm='recover-'+randomUUID(), other='recover-'+randomUUID();
+    let lease;
+    t.after(async()=>{
+      await lease?.release();
+      try {
+        await pool.query('DELETE FROM dravio_profiles WHERE realm_id=ANY($1)',[[realm,other]]);
+        await pool.query('DELETE FROM dravio_realms WHERE realm_id=ANY($1)',[[realm,other]]);
+      } finally {await pool.end();}
+    });
+    await ensureAccounts(pool,realm,5000);
+    await ensureAccounts(pool,other,5000);
+    const issued=await provision(pool,realm,envelope('preserve'));
+    lease=await leaseRealm(pool,realm,assert.fail);
+    const owner=await openProfile(pool,realm,lease.fence,issued.accountId);
+    await owner.commit(envelope('last receipt'));
+    await assert.rejects(rotateCredential(pool,realm,issued.accountId),/occupied/);
+    assert.equal(await authenticateIn(pool,realm)(issued.token),issued.accountId);
+    await lease.release();
+    lease=null;
+    await assert.rejects(rotateCredential(pool,other,issued.accountId),/Account unavailable/);
+    const rotated=await rotateCredential(pool,realm,issued.accountId);
+    assert.notEqual(rotated.token,issued.token);
+    assert.equal(rotated.accountId,issued.accountId);
+    assert.equal(await authenticateIn(pool,realm)(issued.token),null);
+    assert.equal(await authenticateIn(pool,realm)(rotated.token),issued.accountId);
+    lease=await leaseRealm(pool,realm,assert.fail);
+    assert.deepEqual((await openProfile(pool,realm,lease.fence,issued.accountId)).snapshot,envelope('last receipt'));
+    await assert.rejects(owner.commit(envelope('stale')),/Stale/);
   });
 
 const read = Buffer.alloc(32);
@@ -284,4 +317,75 @@ test('standby waits without binding, then takes over both ports and the last com
     assert.equal(resumed.readBigInt64LE(32), 1n);
     assert.equal((await send(restored, request)).readBigInt64LE(32), 1n);
     await restored.leave();
+  });
+
+test('SIGTERM drains a blocked in-flight island commit before releasing the realm',
+  {skip:!database||!redis||!executable,timeout:35000},async t=>{
+    const realm='drain-'+randomUUID();
+    const cwd=resolve(import.meta.dirname,'..');
+    const pool=new pg.Pool({connectionString:database});
+    const env={...process.env,DATABASE_URL:database,REDIS_URL:redis,DRAVIO_REALM_ID:realm,
+      DRAVIO_REALM_PORT:'0',DRAVIO_REALM_SOCIAL_PORT:'0',DRAVIO_REALM_WORKERS:'2'};
+    const account=JSON.parse(execFileSync(process.execPath,['host.mjs','--provision'],{cwd,env}));
+    const hosts=[];
+    let blocker;
+    t.after(async()=>{
+      if(blocker){await blocker.query('ROLLBACK').catch(()=>{});blocker.release();}
+      for(const h of hosts){
+        if(h.child.exitCode===null) h.child.kill();
+        const timer=setTimeout(()=>h.child.kill('SIGKILL'),10000);
+        try{await h.exited;}finally{clearTimeout(timer);}
+      }
+      try{
+        await pool.query('DELETE FROM dravio_profiles WHERE realm_id=$1',[realm]);
+        await pool.query('DELETE FROM dravio_realms WHERE realm_id=$1',[realm]);
+      }finally{await pool.end();}
+    });
+    async function launch(){
+      const child=spawn(process.execPath,['host.mjs'],{cwd,env});
+      const exited=once(child,'exit');
+      const h={child,exited,diagnostics:[]};
+      child.stderr.on('data',b=>h.diagnostics.push(b.toString().replace(/[a-f0-9]{64}/g,'[redacted]')));
+      hosts.push(h);
+      const [first]=await Promise.race([once(child.stdout,'data'),exited]);
+      assert.ok(Buffer.isBuffer(first),'Host startup');
+      return {...h,...JSON.parse(first)};
+    }
+    async function connect(h){
+      const room=await new Client('http://127.0.0.1:'+h.port).create('island',{token:account.token});
+      room.reconnection.enabled=false;
+      room.onMessage(3,()=>{});
+      return room;
+    }
+    const old=await launch(), room=await connect(old);
+    const start=await send(room);
+    const uid=start.toString('latin1').match(/[0-9a-f]{32}/)[0];
+    const packet=command(uid);
+    blocker=await pool.connect();
+    await blocker.query('BEGIN');
+    const pid=(await blocker.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
+    await blocker.query('SELECT 1 FROM dravio_profiles WHERE realm_id=$1 AND account_id=$2 FOR UPDATE',[realm,account.accountId]);
+    room.sendBytes(1,packet);
+    let waiting=false;
+    for(let i=0;i<100&&!waiting;i++){
+      waiting=(await pool.query(`SELECT EXISTS(SELECT 1 FROM pg_stat_activity
+        WHERE $1::int=ANY(pg_blocking_pids(pid)) AND application_name='dravio-realm'
+          AND query LIKE '%UPDATE dravio_profiles%') AS yes`,[pid])).rows[0].yes;
+      if(!waiting) await delay(20);
+    }
+    assert(waiting,'The real worker commit must be waiting on our lock');
+    old.child.kill('SIGTERM');
+    // The process is in maintenance while an accepted DB write is blocked.
+    await delay(100);
+    assert.equal(old.child.exitCode,null);
+    await blocker.query('COMMIT');
+    blocker.release();blocker=null;
+    const [code]=await old.exited;
+    if(process.platform!=='win32')assert.equal(code,0,old.diagnostics.join(''));
+    const saved=(await pool.query('SELECT snapshot FROM dravio_profiles WHERE realm_id=$1 AND account_id=$2',[realm,account.accountId])).rows[0].snapshot;
+    assert.equal(validateSave(saved).readBigInt64LE(52),1n);
+    const next=await launch(), resumed=await connect(next);
+    assert.equal((await send(resumed)).readBigInt64LE(32),1n);
+    assert.equal((await send(resumed,packet)).readBigInt64LE(32),1n);
+    await resumed.leave();
   });

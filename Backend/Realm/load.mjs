@@ -117,7 +117,8 @@ function loopback(value, schemes) {
 let stage = 'configuration';
 async function run() {
   const n = Number(process.argv[2] ?? 8), rounds = Number(process.argv[3] ?? 20);
-  assert.ok(process.argv.length <= 4 && Number.isInteger(n) && n >= 2 && n <= 64);
+  const drainLive = process.argv[4] === '--drain-live';
+  assert.ok((process.argv.length <= 4 || (process.argv.length === 5 && drainLive)) && Number.isInteger(n) && n >= 2 && n <= 64);
   assert.ok(Number.isInteger(rounds) && rounds >= 1 && rounds <= 100);
   const database = loopback(process.env.DRAVIO_TEST_DATABASE_URL, ['postgres:', 'postgresql:']);
   const redis = loopback(process.env.DRAVIO_TEST_REDIS_URL, ['redis:']);
@@ -197,8 +198,15 @@ async function run() {
             assert.equal(inspect(await send(user.room), 1n), user.uid);
           });
         }
-        stage = 'disconnect';
-        await deadline(Promise.all(users.map(u => u.room.leave())));
+        if (!resume && drainLive) {
+          stage = 'graceful live drain';
+          assert.equal((await health()).workers,n);
+          // Keep all rooms connected; withHost's SIGTERM invokes the real
+          // maintenance drain. The next process must restore all receipts.
+        } else {
+          stage = 'disconnect';
+          await deadline(Promise.all(users.map(u => u.room.leave())));
+        }
       });
     }
   } finally {
@@ -208,7 +216,7 @@ async function run() {
     } finally { await admin.end(); }
   }
   const ms = Object.fromEntries(Object.entries(latencies).map(([key, values]) => [key, summary(values)]));
-  process.stdout.write(JSON.stringify({ players: n, readsPerPlayer: rounds, resumed: n, occupancy, elapsedMs:Math.round(performance.now()-started), ms }) + '\n');
+  process.stdout.write(JSON.stringify({ players: n, readsPerPlayer: rounds, resumed: n, drainLive, occupancy, elapsedMs:Math.round(performance.now()-started), ms }) + '\n');
 }
 
 run().catch(() => {

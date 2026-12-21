@@ -81,6 +81,8 @@ test('private guilds persist and isolate membership, chat and rallies across rec
     assert.equal(leaked, 0);
     const guild = await snapshot(a);
     assert.equal(guild.guildName, 'Bình Minh');
+    assert.deepEqual(guild.guildLog.map(x=>x.action),['create']);
+    assert.deepEqual((await second.snapshot(d)).guildLog,[]);
     assert.deepEqual(guild.guilds, [{ id: guild.guildId, name: 'Bình Minh', count: 1 }]);
     assert.deepEqual(guild.members, [{ id: a, name: p.name }]);
     assert.deepEqual((await snapshot(c)).guilds, []);
@@ -148,6 +150,9 @@ test('private guilds persist and isolate membership, chat and rallies across rec
     await action(b, { op: 'support', id: nextRaid.id });
     assert.equal((await snapshot(a)).rally.count, 2);
     await action(b, { op: 'leave' });
+    assert.equal((await snapshot(a)).guildLog[0].action,'leave');
+    assert.deepEqual((await snapshot(b)).guildLog,[]);
+    assert.ok(!(await second.snapshot(d)).guildLog.some(x=>x.name==='Bình An'));
     assert.equal((await snapshot(a)).rally.count, 1);
     assert.deepEqual((await snapshot(b)).chat, []);
     await assert.rejects(action(b, join), /24 giờ/);

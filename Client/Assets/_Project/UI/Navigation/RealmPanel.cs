@@ -28,6 +28,12 @@ namespace Dravio.UI.Navigation
             _current.Connect();
         }
 
+        public static void OpenSupport(RectTransform parent)
+        {
+            Open(parent);
+            if (_current != null) _current.SelectPage(Page.Support);
+        }
+
         public static bool DismissInput()
         {
             if (_current == null || _current._field == null) return false;
@@ -46,8 +52,8 @@ namespace Dravio.UI.Navigation
             return true;
         }
 
-        enum Page { Sea, Duel, Guild, Chat, Rally }
-        readonly UiButton[] _tabs = new UiButton[5];
+        enum Page { Sea, Duel, Guild, Chat, Rally, Support }
+        readonly UiButton[] _tabs = new UiButton[6];
         RealmSocket _wire;
         Frame _frame;
         Page _page;
@@ -66,7 +72,9 @@ namespace Dravio.UI.Navigation
 
         void Build()
         {
-            var shell = Ui.Stretch(Ui.Node("Shell", transform), 16, 16, 6, 6);
+            var safe = Ui.Stretch(Ui.Node("RealmSafe", transform));
+            safe.gameObject.AddComponent<SafeAreaFitter>();
+            var shell = Ui.Stretch(Ui.Node("Shell", safe), 16, 16, 6, 6);
             var header = Ui.Node("Header", shell);
             Band(header, 0, 48);
             var title = Ui.Text(header, "Title", T("Vương quốc", "Kingdom"), Tokens.TypeHeading,
@@ -81,7 +89,7 @@ namespace Dravio.UI.Navigation
             var nav = Ui.Node("Sections", shell);
             Band(nav, 50, 48);
             string[] labels = { T("Vùng biển", "Waters"), T("Giao hữu", "Duels"),
-                T("Liên minh", "Alliance"), T("Trò chuyện", "Chat"), T("Tập kết", "Rally") };
+                T("Liên minh", "Alliance"), T("Trò chuyện", "Chat"), T("Tập kết", "Rally"), Loc.Get("ui.realm.cs.title") };
             for (int i = 0; i < labels.Length; i++)
             {
                 int index = i;
@@ -243,6 +251,7 @@ namespace Dravio.UI.Navigation
                 case Page.Guild: GuildView(); break;
                 case Page.Chat: ChatView(); break;
                 case Page.Rally: RallyView(); break;
+                case Page.Support: SupportView(); break;
             }
             if (_page == Page.Chat && atBottom && _frame.chat.Length > 0)
             {
@@ -300,6 +309,7 @@ namespace Dravio.UI.Navigation
         public static bool DismissInput() => false;
         public static bool Available => false;
         public static void Open(RectTransform parent) { }
+        public static void OpenSupport(RectTransform parent) { }
         public static bool TryClose() => false;
 #endif
     }

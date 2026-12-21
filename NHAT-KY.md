@@ -2,7 +2,7 @@
 
 ## Đang ở đâu?
 
-**21/12/2026 · Nền tảng độ bền: audit kinh tế 6 tháng, 10.000 trận giao hữu giả lập, lịch Hải đăng luân phiên, giảm tải bộ nhớ, kiểm thử 64 hồ sơ cùng online.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
+**21/12/2026 · Bảo vệ tài khoản, phiếu hỗ trợ trong game, nhật ký liên minh, bảo trì lưu tiến trình và Safe Area.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
 
 | Muốn làm gì | Bắt đầu từ đâu |
 |---|---|
@@ -19,6 +19,17 @@
 **Giới hạn hiện tại.** Bản mặc định giữ P1. Hành quân và tương tác nhiều tài khoản thuộc chế độ thử nghiệm chủ động bật. Máy chủ mẫu chỉ mở trên máy phát triển. Chưa triển khai dịch vụ Internet, Android nhiều người chơi, PvP tranh tài nguyên hay chat công cộng. Không tự nhập đảo cá nhân vào vương quốc. Hồ sơ mới v4 có dữ liệu Lõi Đảo cần máy chủ mới để mở; giữ bản sao v2/v3 trước khi thử.
 
 ## Những lần cập nhật gần nhất
+
+### 21/12/2026 · Bảo trì và vận hành tài khoản (tiếp tục PR #294)
+
+- Cùng cảnh Boot/Unity và máy chủ Realm hiện hành, không demo mới, không đổi dữ liệu cân bằng hoặc gate P1. Cấp lại mã truy cập nội bộ khi realm đã offline, có khóa độc quyền và fencing; giữ UID/snapshot/receipt, thu hồi mã cũ. Chỉ dành cho operator sau xác minh chủ sở hữu, không phải đăng nhập Google/Apple công cộng.
+- Realm kín tùy chọn `DRAVIO_REALM_SUPPORT=1`: Cài đặt → Hỗ trợ và tab hỗ trợ ngay Vương quốc, 4 loại vấn đề, receipt/copy ID, danh sách riêng 5 phiếu, 3 mới/24h, retry không trùng, thời hạn 30 ngày. PostgreSQL lưu UID đã xác thực + phiên bản wire + thời gian, không thu nội dung tự do/mã máy/email/thông tin thanh toán. Operator tra cứu theo mã phiếu ở CLI; chưa có kênh CS/VIP hay quản lý bồi hoàn.
+- Nhật ký liên minh: thành lập, gia nhập, rời bang ghi chung giao dịch; UI Việt/Anh hiển thị 12 mục gần nhất đủ điều kiện, chỉ member hiện tại xem từ lúc gia nhập. Không backfill hoặc cấp thêm quyền chủ bang.
+- Bảo trì SIGTERM: chặn lệnh mới, chờ social đang xử lý và frame ghi đảo, kiểm exit của worker rồi mới nhả DB/Redis/lease. Quy trình dừng standby trước; chưa đóng băng hoặc cộng bù giờ bay. Đồng hồ đảo theo server; 1.000 poll liên tục không tăng thời gian và thử server clock lùi.
+- RealmPanel áp Safe Area, giữ anchors cuối hợp lệ khi resize thoáng qua và tính lại khi rect ổn định; thêm PlayMode cho các tình huống resize, nhật ký và ticket. Tận dụng sáu hình thể DragonShapes/MeshKit hiện có, chưa thêm bộ rig. Chưa chạy Unity Editor, Android/fold/iOS trên thiết bị thật.
+- Kiểm thử thực tế: 23/23 Realm (PostgreSQL, Redis, Colyseus, transport C#), 10 nhóm IslandServer; bài test khóa hàng DB và SIGTERM xác minh ghi xong, retry không nhân đôi. Thử tải khi 32 và 64 phiên còn online lúc tắt; 32/32 và 64/64 quay lại đúng hồ sơ/receipt. Lần 64: 1.280 read, p95 read 67,30 ms, open 254,00 ms, resume 260,79 ms trên loopback. Các lỗi test assertion/worker close ở lượt đầu đã sửa; chạy lại đầy đủ đạt. Không phải benchmark 5k–10k CCU. Hồi quy GameData/check-all, freeze 91 pin/53 catalog/15 contract, balance regression, 764 .NET pass/1 skip Editor Bridge, 44 tools pass; static LQA, Android isolation và Core/Domain compile đều đạt. Chưa chạy Unity PlayMode.
+- Các cổng vẫn block: GCD1.10/D01/D23/D24 và P3 — OAuth/link reward, D2C, giá vùng/nạp thật, R1–R5/quyền phá công trình/auto succession; chưa cấu hình kênh Discord, chống RMT, CMP/age gate, xóa toàn tài khoản và backup, chưa chạy obfuscation/hotfix code. Dùng config/cập nhật server an toàn, không tải mã thực thi để né Store review. Xem [runbook](Backend/Realm/OPERATIONS.md#bảo-vệ-tài-khoản-hỗ-trợ-nhật-ký-liên-minh-và-bảo-trì-21122026).
+
 
 ### 21/12/2026 · Nền tảng vận hành dài hạn (tiếp tục PR #293)
 

@@ -14,12 +14,16 @@ namespace Dravio.UI.Navigation
         [Serializable] sealed class TargetRequest : ActionRequest { public string id; }
         [Serializable] sealed class CreateRequest : ActionRequest { public string name; }
         [Serializable] sealed class ChatRequest : ActionRequest { public string text; }
+        [Serializable] sealed class TicketRequest : ActionRequest { public string id, category; }
+        TicketRequest _ticketDraft;
         [Serializable] sealed class WatchRequest : ActionRequest { public int x, y; }
 
 #pragma warning disable 0649 // JsonUtility reads server-owned projections.
         [Serializable] sealed class Player { public string id, name; public int power, hq; }
         [Serializable] sealed class Guild { public string id, name; public int count; }
         [Serializable] sealed class Message { public string id, sender, name, text; public long at; }
+        [Serializable] sealed class GuildEvent { public string name, action; public long at; }
+        [Serializable] sealed class Ticket { public string id, category; public long at; }
         [Serializable] sealed class Rally
         {
             public string id, result;
@@ -61,7 +65,10 @@ namespace Dravio.UI.Navigation
             public long now;
             public WatchRequest watch;
             public int hq;
-            public bool freeChat;
+            public bool freeChat, supportAvailable;
+            public string ticketReceipt;
+            public Ticket[] tickets;
+            public GuildEvent[] guildLog;
             public Player[] players;
             public Guild[] guilds;
             public Player[] members;
@@ -92,13 +99,17 @@ namespace Dravio.UI.Navigation
                     break;
                 case Page.Guild:
                     visible.blocked = _frame.blocked;
-                    if (Joined) { visible.members = _frame.members; visible.players = _frame.players; }
+                    if (Joined) { visible.members = _frame.members; visible.players = _frame.players; visible.guildLog = _frame.guildLog; }
                     else visible.guilds = _frame.guilds;
                     break;
                 case Page.Chat:
                     visible.blocked = _frame.blocked;
                     visible.freeChat = _frame.freeChat;
                     visible.chat = _frame.chat;
+                    break;
+                case Page.Support:
+                    visible.supportAvailable = _frame.supportAvailable;
+                    visible.tickets = _frame.tickets;
                     break;
                 case Page.Rally:
                     visible.rally = _frame.rally;
@@ -137,6 +148,8 @@ namespace Dravio.UI.Navigation
             next.guilds ??= Array.Empty<Guild>();
             next.members ??= Array.Empty<Player>();
             next.chat ??= Array.Empty<Message>();
+            next.guildLog ??= Array.Empty<GuildEvent>();
+            next.tickets ??= Array.Empty<Ticket>();
             next.blocked ??= Array.Empty<string>();
             next.actors ??= Array.Empty<Actor>();
             next.sites ??= Array.Empty<Site>();
@@ -154,6 +167,11 @@ namespace Dravio.UI.Navigation
                 }
                 if (_pending is CreateRequest && !string.IsNullOrEmpty(next.guildId)) _newGuild = "";
                 if (_pending.op == "report") Notice(Loc.Get("ui.realm.report_sent"));
+                if (_pending is TicketRequest && !string.IsNullOrEmpty(next.ticketReceipt))
+                {
+                    _ticketDraft = null;
+                    Notice(Loc.Format("ui.realm.cs.sent", Loc.Current, ("id", next.ticketReceipt)));
+                }
                 if (_pending.op == "chat") _nextMessage = Time.unscaledTime + 5f;
                 _pending = null;
             }

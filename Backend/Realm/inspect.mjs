@@ -46,6 +46,13 @@ async function main() {
   try {
     if (op === 'merge' && valid(target)) console.log(JSON.stringify(await mergeReadiness(pool,source,target),null,2));
     else if (op === 'ftue' && target === undefined) console.log(JSON.stringify(await ftueSummary(pool,source),null,2));
+    else if (op === 'support' && typeof target === 'string' &&
+      /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(target)) {
+      const {rows} = await pool.query(`SELECT ticket_id,account_id,category,wire_version,created_at
+        FROM dravio_support_tickets WHERE realm_id=$1 AND ticket_id=$2
+          AND created_at>now()-interval '30 days'`,[source,target]);
+      console.log(JSON.stringify(rows[0] ?? null,null,2));
+    }
     else if (op === 'reports' && target === undefined) {
       // Operator-local output only, deliberately no public route or token.
       const {rows} = await pool.query(`SELECT message_id,reporter,target,body,created_at

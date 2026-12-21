@@ -535,6 +535,26 @@ internal static class Program
         Console.WriteLine("PASS Unity transport → Colyseus → C# worker, timed hatch push without polling, retries, one dragon after restart");
     }
 
+    static void ServerClockAuthority(string directory)
+    {
+        long now = 1_800_000_000;
+        using var session = new IslandSession(directory, () => now);
+        var first = session.Handle(new IslandRequest());
+        for (int i = 0; i < 1000; i++)
+        {
+            var poll = session.Handle(new IslandRequest());
+            Require(poll.Now == first.Now && poll.Sequence == first.Sequence,
+                "Repeated client polls cannot advance server time");
+        }
+        now += 300;
+        var advanced = session.Handle(new IslandRequest());
+        Require(advanced.Now == first.Now + 300, "Server clock must advance timers");
+        now -= 1000;
+        Require(session.Handle(new IslandRequest()).Now == advanced.Now,
+            "Backward server clock cannot undo elapsed state");
+        Console.WriteLine("PASS server clock authority through rapid client polls and backward clock");
+    }
+
     static async Task Main(string[] args)
     {
         if (args.Length == 1 && args[0] == "--realm-test") { await RealmJourney.Run(); return; }
@@ -542,6 +562,7 @@ internal static class Program
         try
         {
             RoomWorkerTests.Run(root.FullName);
+            ServerClockAuthority(Path.Combine(root.FullName, "clock"));
             ExpeditionTests.Run(root.FullName);
             SurvivalTests.Run(root.FullName);
             BreedingDraws();
