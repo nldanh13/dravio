@@ -142,6 +142,8 @@ namespace Dravio.UI.Screens
             if (_world == null || _world.Camera == null || _world.Camera.Cam == null || _rect == null) return;
             var cam = _world.Camera.Cam;
             bool overview = _world.Camera.Overview;
+            // Ở mức mở màn chỉ hiện tên; "Cấp n" chỉ thêm khi người chơi phóng gần (đỡ chật, cấp xem trong bảng công trình).
+            bool showLevel = !overview && _world.Camera.Distance <= LevelDistance;
             _labelBounds.Clear();
             foreach (var it in _ordered)
             {
@@ -158,7 +160,7 @@ namespace Dravio.UI.Screens
                 // để hai công trình sát nhau không làm một nhãn chỉ còn mỗi con số.
                 bool full = false;
                 Vector2 offset = Vector2.zero;
-                for (int slot = 0; !overview && slot < LabelSlots; slot++)
+                for (int slot = 0; showLevel && slot < LabelSlots; slot++)
                 {
                     var candidate = LabelOffset(slot, it.FullWidth, it.LabelHeight);
                     if (!CanPlaceLabel(local + candidate, it.FullWidth, it.LabelHeight)) continue;
@@ -201,6 +203,8 @@ namespace Dravio.UI.Screens
         }
 
         const int LabelSlots = 4;
+        /// <summary>Khoảng cách camera (gần hơn mức mở màn 46) bắt đầu hiện "Cấp n" trên nhãn.</summary>
+        const float LevelDistance = 38f;
 
         /// <summary>Vị trí thử cho nhãn so với nóc công trình: giữa · lệch phải · lệch trái · dưới nóc.</summary>
         static Vector2 LabelOffset(int slot, float width, float height)
@@ -264,7 +268,9 @@ namespace Dravio.UI.Screens
 
             // Nhãn: vạch màu theo loại · tên · "Cấp n" chữ nhạt (không nhận chạm để không che công trình).
             // Cấp không còn là số trong vòng tròn màu: dạng đó dễ đọc nhầm thành huy hiệu thông báo.
-            var pill = Ui.Image(it.Root, "Pill", Tokens.BgPanel, 11);
+            var bgColor = Tokens.BgPanel;
+            bgColor.a *= 0.85f;
+            var pill = Ui.Image(it.Root, "Pill", bgColor, 10);
             it.Pill = pill.rectTransform;
             Ui.Place(pill.rectTransform, Ui.BottomCenter, Vector2.zero, new Vector2(10, 22));
             var accent = Ui.Image(pill.rectTransform, "TypeAccent", ColorOf(vm.TypeId), 2);
@@ -327,8 +333,8 @@ namespace Dravio.UI.Screens
             float levelWidth = Mathf.Ceil(it.Level.preferredWidth) + 2;
             float nameWidth = Mathf.Ceil(it.Name.preferredWidth) + 2;
             float textHeight = Mathf.Max(Ui.TextHeight(it.Level, levelWidth, 16), Ui.TextHeight(it.Name, nameWidth, 16));
-            it.LabelHeight = textHeight + 6;
-            const float left = 12, gap = 6, right = 8;
+            it.LabelHeight = textHeight + 4;
+            const float left = 11, gap = 5, right = 7;
             it.CompactWidth = left + nameWidth + right;
             it.FullWidth = left + nameWidth + gap + levelWidth + right;
             Ui.Place(it.Name.rectTransform, Ui.MiddleLeft, new Vector2(left, 0), new Vector2(nameWidth, textHeight));

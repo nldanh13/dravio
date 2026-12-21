@@ -782,6 +782,7 @@
     "ui.history.summary",
     "ui.history.timeout",
     "ui.hud.badge.new",
+    "ui.hud.builders",
     "ui.hud.level",
     "ui.hud.main.build",
     "ui.hud.main.dragons",

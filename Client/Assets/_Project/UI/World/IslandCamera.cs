@@ -28,6 +28,8 @@ namespace Dravio.UI.World
         /// nới ra tối đa tới mức vừa khi vùng đã xây rộng hơn <see cref="BuiltAreaScreenShare"/> bề ngang màn.
         /// </summary>
         public const float StartDistance = 46f, BuiltAreaScreenShare = 0.6f;
+        /// <summary>Phần bề ngang màn dùng để đẩy cụm nhà mở màn sang trái, tránh cột nút bên phải.</summary>
+        public const float HudShiftShare = 0.06f;
         public float Zoom01 => Distance <= MidDistance
             ? Mathf.Lerp(1f, DefaultIslandZoom, Mathf.InverseLerp(NearDistance, MidDistance, Distance))
             : Mathf.Lerp(DefaultIslandZoom, 0f, Mathf.InverseLerp(MidDistance, FarDistance, Distance));

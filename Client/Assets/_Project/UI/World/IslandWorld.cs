@@ -314,7 +314,12 @@ namespace Dravio.UI.World
             float extent = (maxX - minX + maxZ - minZ) * 0.7071f;
             float visiblePerDistance = 2f * Mathf.Tan(IslandCamera.FieldOfView * 0.5f * Mathf.Deg2Rad) * Mathf.Max(1f, Camera.Cam.aspect);
             float fit = extent / (IslandCamera.BuiltAreaScreenShare * visiblePerDistance);
-            Camera.MoveTo(center, Mathf.Clamp(fit, IslandCamera.StartDistance, IslandCamera.MidDistance), instant: true);
+            float distance = Mathf.Clamp(fit, IslandCamera.StartDistance, IslandCamera.MidDistance);
+            // Cột lối tắt và hàng nút chính nằm bên phải: lùi tâm khung sang phải một chút để cụm nhà hiện
+            // hơi lệch trái giữa màn (≈ 44% bề ngang), không dồn sát HUD phải.
+            var right = Quaternion.Euler(0, IslandCamera.Yaw, 0) * Vector3.right;
+            center += right * (IslandCamera.HudShiftShare * distance * visiblePerDistance);
+            Camera.MoveTo(center, distance, instant: true);
         }
 
         void RefreshGroundDetails()
