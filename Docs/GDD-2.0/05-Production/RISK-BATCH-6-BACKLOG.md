@@ -2,7 +2,7 @@
 
 **Trạng thái:** backlog, không phải luật P1. Ngày 21/12/2026. Danh sách gốc viết cho stack Go/Protobuf, iOS và mô hình 4X Pure IAP. Dravio dùng Unity C# (chỉ Android), IslandServer C#, Realm Node/Colyseus với PostgreSQL và Redis, phạm vi P1 chơi một mình, F2P, không bán sức mạnh ([CURRENT](../../CURRENT.md) §2). Luật đã chốt áp dụng cho mọi mục: kho không bao giờ đầy; không bán sức mạnh; item, trứng, rồng, gear không bao giờ bị cướp; rồng không bao giờ chết.
 
-Ký hiệu: **Đã có** (repo đã xử lý), **Đã làm** (sửa trong đợt này), **Backlog** (ghi lại, chưa viết mã), **Đề xuất** (luật thiết kế mới, chờ Duy Anh duyệt, chưa chốt), **Không áp dụng**.
+Ký hiệu: **Đã có** (repo đã xử lý), **Đã làm** (sửa trong đợt này), **Backlog** (ghi lại, chưa viết mã), **Đề xuất** (luật thiết kế mới, chờ Duy Anh duyệt, chưa chốt), **Đã chốt** (Duy Anh đã duyệt), **Không áp dụng**.
 
 ## 1. Thứ tự lệnh, phát tin, tái hiện trận, kết nối
 
@@ -35,7 +35,7 @@ Ký hiệu: **Đã có** (repo đã xử lý), **Đã làm** (sửa trong đợt
 
 | Mục | Trạng thái | Chi tiết |
 |---|---|---|
-| Thẻ tháng tiêu hao thay vì gia hạn tự động | Đề xuất | Chưa có IAP (GCD1.10). Đề xuất khi mở IAP: thẻ tháng là gói tiêu hao 30 ngày, cộng dồn tối đa 180 ngày, cùng định nghĩa cho Google Play và Webshop; không dùng subscription. Thẻ chỉ cho tiện ích và mỹ phẩm theo [P3-IAP-GUARDRAILS](P3-IAP-GUARDRAILS-V1.md). |
-| Không xóa, không dùng lại SKU | Đề xuất | Đề xuất: sổ SKU chỉ thêm; SKU ngừng bán gắn `archived` ở cửa hàng, định nghĩa cấp phát trên máy chủ giữ vĩnh viễn để xử lý giao dịch treo, hoàn tiền và đối soát. Kiểm bằng CI khi có catalog SKU. |
-| Đền bù bảo trì theo tuổi vương quốc | Đề xuất | Đề xuất: đền bù tính theo tuổi vương quốc hoặc cấp lõi đảo, ưu tiên tăng tốc, khiên, thể lực cho vương quốc mới thay vì Đá Quý lớn; gửi qua cơ chế đền bù idempotent đã ghi ở OPERATIONS. |
+| Thẻ tháng tiêu hao thay vì gia hạn tự động | Đã chốt (G3.09) | Duy Anh chốt 21/12/2026, ghi ở [P3-IAP-GUARDRAILS](P3-IAP-GUARDRAILS-V1.md). Chưa có IAP (GCD1.10). Khi mở IAP: thẻ tháng là gói tiêu hao 30 ngày, cộng dồn tối đa 180 ngày, cùng định nghĩa cho Google Play và Webshop; không dùng subscription. Thẻ chỉ cho tiện ích và mỹ phẩm theo [P3-IAP-GUARDRAILS](P3-IAP-GUARDRAILS-V1.md). |
+| Không xóa, không dùng lại SKU | Đã chốt (G3.10) | Duy Anh chốt 21/12/2026: sổ SKU chỉ thêm; SKU ngừng bán gắn `archived` ở cửa hàng, định nghĩa cấp phát trên máy chủ giữ vĩnh viễn để xử lý giao dịch treo, hoàn tiền và đối soát. Kiểm bằng CI khi có catalog SKU. |
+| Đền bù bảo trì theo tuổi vương quốc | Đã chốt (G3.11) | Duy Anh chốt 21/12/2026: đền bù tính theo tuổi vương quốc hoặc cấp lõi đảo, ưu tiên tăng tốc, khiên, thể lực cho vương quốc mới thay vì Đá Quý lớn; gửi qua cơ chế đền bù idempotent đã ghi ở OPERATIONS. |
 | Hồ sơ kỹ thuật cho nhà phát hành | Một phần có, còn lại Backlog | Đã có: workflow audit phụ thuộc, font OFL kèm giấy phép, skin có SHA-256 và người duyệt (`check-skins.mjs`), build Android trên CI, analytics phễu IAP đã định nghĩa. Backlog: danh mục giấy phép phụ thuộc (SBOM), sổ chuỗi quyền tài sản art/âm thanh, xuất cohort retention và LTV ròng từ analytics. |
