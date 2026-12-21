@@ -72,7 +72,7 @@ namespace Dravio.Tests
 
             var reveal = HatchPresenter.Reveal(r.NewDragon, r.HatchPreserved, r.CodexFirst, Lang.Vi, R);
             Assert.AreEqual("Rồng Gió", reveal.NameText);
-            Assert.AreEqual("Mới trong Codex", reveal.NewCodexText);
+            Assert.AreEqual("Mới trong Sách rồng", reveal.NewCodexText);
             Assert.AreEqual("dragon_profile?id=" + r.NewDragon.Id, reveal.Profile.Target);
 
             var vm = HatchPresenter.Screen(s, "EGG_1", "newest", Now, Lang.Vi, R);
