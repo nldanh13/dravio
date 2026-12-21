@@ -20,6 +20,12 @@
 
 ## Những lần cập nhật gần nhất
 
+### 21/12/2026 · Bản đồ PvE không chạy tác vụ cuộn khi đang ẩn
+
+- Khi replay nằm trên ngăn xếp, cập nhật của đảo không dựng lại bản đồ PvE đang ẩn. Quay lại bản đồ sẽ đọc trạng thái mới và cuộn tới màn đã chọn nếu bố cục cần cuộn. Tác vụ cuộn hủy khi màn ẩn và chỉ chạy lại khi màn hoạt động.
+- Thêm ca PlayMode tái tạo đường cập nhật khi đang xem replay rồi quay lại bản đồ. Không thay công thức trận, phát replay, dữ liệu lưu hay luật P1. Cần chạy lại ca trên Unity Windows để nghiệm thu lỗi Console.
+
+
 ### 21/12/2026 · Kiểm thử tiến trình vắng mặt qua 00:00 UTC
 
 - Dùng cùng một bản lưu thử để đối chiếu mở đảo ở từng mốc với chỉ mở lại sau 14 giờ. Chạy ba ca nông trại hoàn tất nâng cấp ngay trước, đúng và ngay sau 00:00 UTC ngày thứ Hai; kiểm sản lượng cũ tới hạn nâng cấp, tiến độ ngày/tuần/toàn thời gian, chăm lõi và kết thúc bão khi không có người chơi can thiệp.

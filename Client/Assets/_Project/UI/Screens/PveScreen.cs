@@ -33,6 +33,8 @@ namespace Dravio.UI.Screens
         UiButton _quick, _prepare;
         string _selected, _signature;
         PveMapVM _vm;
+        bool _focusPending;
+        Coroutine _focusRoutine;
 
         protected override void Build()
         {
@@ -77,8 +79,26 @@ namespace Dravio.UI.Screens
             _prepare.Clicked += () => ActionBinder.Run(Ctx, _vm?.Card?.Prepare);
         }
 
+        void OnEnable()
+        {
+            // AddComponent enables the view before ViewBase.Init builds it.
+            if (_map == null) return;
+            Refresh();
+            ScheduleFocus();
+        }
+
+        void OnDisable()
+        {
+            if (_focusRoutine == null) return;
+            StopCoroutine(_focusRoutine);
+            _focusRoutine = null;
+        }
+
         public override void Refresh()
         {
+            // UiRoot broadcasts receipt/time updates to all stacked screens,
+            // including the inactive map beneath a battle replay.
+            if (!isActiveAndEnabled || _map == null) return;
             _vm = PvePresenter.Map(Ctx.State, _selected, Ctx.Now, Loc.Current, Ctx.Rules);
             var c = _vm.Card;
             ActionBinder.Apply(_prepare, c.Prepare);
@@ -131,7 +151,14 @@ namespace Dravio.UI.Screens
                 rt.anchoredPosition = Vector2.zero;
                 rt.SetAsFirstSibling();
             }
-            StartCoroutine(FocusSelectedNode());
+            _focusPending = true;
+            ScheduleFocus();
+        }
+
+        void ScheduleFocus()
+        {
+            if (_focusPending && _focusRoutine == null && isActiveAndEnabled)
+                _focusRoutine = StartCoroutine(FocusSelectedNode());
         }
 
         IEnumerator FocusSelectedNode()
@@ -139,6 +166,9 @@ namespace Dravio.UI.Screens
             // The route opens at the selected stage even when large text makes
             // the bottom-up map taller than its viewport. Wait for its layout.
             yield return null;
+            _focusRoutine = null;
+            if (!isActiveAndEnabled) yield break;
+            _focusPending = false;
             if (_map == null || _mapScroll == null) yield break;
             int index = _vm.Nodes.FindIndex(n => n.Selected);
             if (index < 0) yield break;
