@@ -59,7 +59,7 @@ namespace Dravio.Editor
             string name = new AssemblyName(e.Name).Name;
             if (string.IsNullOrEmpty(name) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) return null;
             var file = Path.Combine(_library, name + ".dll");
-            return File.Exists(file) ? Assembly.LoadFrom(file) : null;
+            return File.Exists(file) ? UnityEngine.Assemblies.CurrentAssemblies.LoadFromPath(file) : null;
         }
 
         void Prepare()
@@ -78,7 +78,7 @@ namespace Dravio.Editor
                     AppDomain.CurrentDomain.AssemblyResolve += Resolve;
                     _resolverInstalled = true;
                 }
-                var asm = Assembly.LoadFrom(Path.Combine(_library, "Dravio.LocalEditorBridge.dll"));
+                var asm = UnityEngine.Assemblies.CurrentAssemblies.LoadFromPath(Path.Combine(_library, "Dravio.LocalEditorBridge.dll"));
                 var type = asm.GetType("Dravio.LocalEditorBridge.EditorBridgeController", true);
                 _controller = Activator.CreateInstance(type, _path, repo);
                 _tutorialCompleted = type.GetProperty("TutorialCompleted", BindingFlags.Instance | BindingFlags.Public);

@@ -45,7 +45,7 @@ namespace Dravio.App
                 AppDomain.CurrentDomain.AssemblyResolve += Resolve;
                 _resolverInstalled = true;
             }
-            var asm = Assembly.LoadFrom(Path.Combine(_library, "Dravio.LocalEditorBridge.dll"));
+            var asm = UnityEngine.Assemblies.CurrentAssemblies.LoadFromPath(Path.Combine(_library, "Dravio.LocalEditorBridge.dll"));
             var type = asm.GetType("Dravio.LocalEditorBridge.EditorBridgeController", true);
             // Descriptor validation and authentication happen inside the
             // existing strict adapter. Do not log reflection exceptions.
@@ -58,7 +58,7 @@ namespace Dravio.App
             if (string.IsNullOrEmpty(name) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
                 name.Contains("/") || name.Contains("\\") || name.Contains("..")) return null;
             string file = Path.Combine(_library, name + ".dll");
-            return File.Exists(file) ? Assembly.LoadFrom(file) : null;
+            return File.Exists(file) ? UnityEngine.Assemblies.CurrentAssemblies.LoadFromPath(file) : null;
         }
 
         async Task<LocalTransportFrame> Invoke(string method, object[] args)

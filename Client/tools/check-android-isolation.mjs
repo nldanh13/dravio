@@ -27,7 +27,7 @@ const read=p=>readFileSync(resolve(assets,'_Project',p),'utf8');
 assert.ok(read('App/LocalEditorTransport.cs').startsWith('#if UNITY_EDITOR\n'));
 assert.ok(read('App/AndroidBuildTransport.cs').startsWith('#if UNITY_ANDROID && !UNITY_EDITOR\n'));
 // Nút báo lỗi QA không được vào bản phát hành: chỉ Editor, Development hoặc define DRAVIO_QA.
-assert.ok(read('App/QaBugReporter.cs').startsWith('#if UNITY_EDITOR || DEVELOPMENT_BUILD || DRAVIO_QA\n'));
+assert.ok(read('App/QaBugReporter.cs').startsWith('#if UNITY_EDITOR || DEBUG || DRAVIO_QA\n'));
 assert.ok(!/DRAVIO_QA/.test(readFileSync(resolve(client,'ProjectSettings','ProjectSettings.asset'),'utf8')),'DRAVIO_QA must stay a per-build define');
 assert.ok(!/GetEnvironmentVariable|editor-connection\.json|Assembly\.Load|FakeServer|FakeIsland/.test(read('App/AndroidBuildTransport.cs')));
 assert.ok(read('App/Bootstrap.cs').includes('#if UNITY_ANDROID && !UNITY_EDITOR\n            BuildAndroid();\n#elif UNITY_EDITOR'));

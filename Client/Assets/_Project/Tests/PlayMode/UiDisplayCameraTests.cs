@@ -200,7 +200,7 @@ namespace Dravio.Tests
         [UnityTest]
         public IEnumerator Local_blocked_view_has_display_output_before_any_island_exists()
         {
-            var worldsBefore = Object.FindObjectsByType<IslandWorld>(FindObjectsSortMode.None);
+            var worldsBefore = Object.FindObjectsByType<IslandWorld>();
             var context = new GameContext { GameState = new GameState() };
             var view = _host.AddComponent<LocalTutorialGameView>();
             view.Init(context, "Fixture setup blocked");
@@ -217,7 +217,7 @@ namespace Dravio.Tests
             Assert.IsNull(context.GameState.Snapshot);
             Assert.IsNull(view.CanvasRoot);
             Assert.IsNull(view.SystemCanvasRoot);
-            CollectionAssert.AreEquivalent(worldsBefore, Object.FindObjectsByType<IslandWorld>(FindObjectsSortMode.None));
+            CollectionAssert.AreEquivalent(worldsBefore, Object.FindObjectsByType<IslandWorld>());
             CollectionAssert.AreEqual(new[] { output }, DisplayCameras());
             AssertClearOnly(output);
         }

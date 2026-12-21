@@ -32,6 +32,10 @@ jobs:
         run: |
           node --test Client/tools/tests/culture.test.mjs
           node Client/tools/check-culture.mjs
+      - name: Chặn API Unity lỗi thời (GetInstanceID, FindObjectsSortMode, DEVELOPMENT_BUILD, Assembly.LoadFrom…)
+        run: |
+          node --test Client/tools/tests/unity-api.test.mjs
+          node Client/tools/check-unity-api.mjs
       - name: Khóa toolchain, cấm renderer.material, ngân sách Resources/
         run: |
           node --test Client/tools/tests/toolchain-hygiene.test.mjs

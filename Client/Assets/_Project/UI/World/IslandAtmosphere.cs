@@ -56,7 +56,7 @@ namespace Dravio.UI.World
             _fogStart = RenderSettings.fogStartDistance; _fogEnd = RenderSettings.fogEndDistance;
             _priorSun = RenderSettings.sun;
             if (_camera != null && _camera.Cam != null) _background = _camera.Cam.backgroundColor;
-            foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+            foreach (var l in FindObjectsByType<Light>())
             {
                 if (l == _sun || l.type != LightType.Directional || !l.enabled) continue;
                 l.enabled = false; _muted.Add(l);
