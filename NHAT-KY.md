@@ -20,6 +20,13 @@
 
 ## Những lần cập nhật gần nhất
 
+### 21/12/2026 · Kiểm thử tiến trình vắng mặt qua 00:00 UTC
+
+- Dùng cùng một bản lưu thử để đối chiếu mở đảo ở từng mốc với chỉ mở lại sau 14 giờ. Chạy ba ca nông trại hoàn tất nâng cấp ngay trước, đúng và ngay sau 00:00 UTC ngày thứ Hai; kiểm sản lượng cũ tới hạn nâng cấp, tiến độ ngày/tuần/toàn thời gian, chăm lõi và kết thúc bão khi không có người chơi can thiệp.
+- Mở lại ở cùng thời điểm không tính thêm công việc; kiểm số dư không đổi khi chưa thu hoạch và gửi lại đúng mã thu hoạch không cộng lần hai. Chỉ dùng đồng hồ và hồ sơ thử trên máy chủ đảo hiện có; không có lệnh tua giờ trong bản phát hành, không thay cân bằng P1 hay mở PvP.
+- Lượt kiểm thử này không xác nhận giao diện trên Unity Windows/Android hoặc máy chủ Internet.
+
+
 ### 21/12/2026 · Khôi phục hướng dẫn Local Tutorial Bridge ở 11/11
 
 - Bản trước đã chặn nút Next ở cửa sổ chẩn đoán khi đủ 11 bước. Nay nút đó và đường gọi từ đảo dùng cùng bước kiểm tra trạng thái máy chủ; lời gọi đến muộn ở 11/11 không lập lệnh mới, không khóa ghi và không ghi đè nguyên nhân lỗi đang chờ xử lý.
