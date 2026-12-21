@@ -1,6 +1,7 @@
 #if UNITY_EDITOR || UNITY_STANDALONE
 using System;
 using UnityEngine;
+using Dravio.Core.Text;
 using Dravio.UI.Theme;
 
 namespace Dravio.UI.Navigation
@@ -18,7 +19,7 @@ namespace Dravio.UI.Navigation
 #pragma warning disable 0649 // JsonUtility reads server-owned projections.
         [Serializable] sealed class Player { public string id, name; public int power, hq; }
         [Serializable] sealed class Guild { public string id, name; public int count; }
-        [Serializable] sealed class Message { public string name, text; public long at; }
+        [Serializable] sealed class Message { public string id, sender, name, text; public long at; }
         [Serializable] sealed class Rally
         {
             public string id, result;
@@ -50,12 +51,13 @@ namespace Dravio.UI.Navigation
         [Serializable] sealed class Actor
         {
             public string name;
+            public bool npc;
             public float x, y, toX, toY;
             public long startAt, endAt;
         }
         [Serializable] sealed class Frame
         {
-            public string op, ack, me, text, incoming, outgoing, guildId, guildName;
+            public string op, ack, me, text, code, incoming, outgoing, guildId, guildName;
             public long now;
             public WatchRequest watch;
             public int hq;
@@ -64,6 +66,7 @@ namespace Dravio.UI.Navigation
             public Guild[] guilds;
             public Player[] members;
             public Message[] chat;
+            public string[] blocked;
             public Rally rally;
             public Contest contest;
             public Duel duel;
@@ -88,10 +91,12 @@ namespace Dravio.UI.Navigation
                     visible.duel = _frame.duel;
                     break;
                 case Page.Guild:
+                    visible.blocked = _frame.blocked;
                     if (Joined) { visible.members = _frame.members; visible.players = _frame.players; }
                     else visible.guilds = _frame.guilds;
                     break;
                 case Page.Chat:
+                    visible.blocked = _frame.blocked;
                     visible.freeChat = _frame.freeChat;
                     visible.chat = _frame.chat;
                     break;
@@ -111,7 +116,13 @@ namespace Dravio.UI.Navigation
             if (next?.op == "error")
             {
                 if (next.ack == _pending?.op) _pending = null;
-                Notice(next.text, true);
+                if (next.code == "CLIENT_UPDATE_REQUIRED")
+                {
+                    _updateRequired = true;
+                    _retries = 4;
+                    Notice(Loc.Get("ui.realm.update_required"), true);
+                }
+                else Notice(next.text, true);
                 if (_frame == null) _wire.Dispose();
                 return;
             }
@@ -126,6 +137,7 @@ namespace Dravio.UI.Navigation
             next.guilds ??= Array.Empty<Guild>();
             next.members ??= Array.Empty<Player>();
             next.chat ??= Array.Empty<Message>();
+            next.blocked ??= Array.Empty<string>();
             next.actors ??= Array.Empty<Actor>();
             next.sites ??= Array.Empty<Site>();
             if (next.watch != null) { _x = next.watch.x; _y = next.watch.y; }
@@ -141,6 +153,7 @@ namespace Dravio.UI.Navigation
                     if (_composer == "chat" && _field != null) _field.text = "";
                 }
                 if (_pending is CreateRequest && !string.IsNullOrEmpty(next.guildId)) _newGuild = "";
+                if (_pending.op == "report") Notice(Loc.Get("ui.realm.report_sent"));
                 if (_pending.op == "chat") _nextMessage = Time.unscaledTime + 5f;
                 _pending = null;
             }

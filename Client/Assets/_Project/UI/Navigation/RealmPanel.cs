@@ -58,7 +58,7 @@ namespace Dravio.UI.Navigation
         RectTransform _area, _list, _footer;
         ScrollRect _scroll;
         Text _status, _notice;
-        bool _confirmLeave;
+        bool _confirmLeave, _updateRequired;
         string _newGuild = "", _draft = "";
         double Now => _frame.now + (double)(Time.unscaledTime - _lastSync);
 
@@ -128,6 +128,7 @@ namespace Dravio.UI.Navigation
         void Connect()
         {
             _nextTry = 0;
+            _updateRequired = false;
             _wire?.Dispose();
             if (!RealmSocket.Configuration(out var uri, out var token)) { TryClose(); return; }
             _lastSync = Time.unscaledTime;
@@ -152,7 +153,7 @@ namespace Dravio.UI.Navigation
                 _pending = null;
                 _frame = null;
                 _status.text = T("Đã mất kết nối", "Disconnected");
-                if (++_retries <= 3) _nextTry = time + (1 << _retries);
+                if (++_retries <= 3) _nextTry = time + (1 << (_retries - 1));
                 Refresh();
                 return;
             }
@@ -223,7 +224,9 @@ namespace Dravio.UI.Navigation
             Compose();
             if (_frame == null)
             {
-                if (_retries > 3)
+                if (_updateRequired)
+                    Line(_list, Loc.Get("ui.realm.update_required"), true);
+                else if (_retries > 3)
                 {
                     Line(_list, T("Không thể kết nối. Kiểm tra kết nối vương quốc rồi thử lại.",
                                   "Realm unavailable. Check the connection and try again."));

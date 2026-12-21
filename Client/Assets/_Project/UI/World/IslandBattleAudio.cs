@@ -14,9 +14,9 @@ namespace Dravio.UI.World
     {
         const string Preference = "dravio.battle.sfx.v1";
         const int Rate = 24000;
-        enum Cue { None, Cast, Impact, Heal, Block, Down, Phase, Win, Loss, Shell, Chirp }
+        enum Cue { None, Cast, Impact, Heal, Block, Down, Phase, Win, Loss, Shell, Chirp, Harvest }
         readonly AudioSource[] _voices = new AudioSource[3];
-        readonly AudioClip[] _clips = new AudioClip[(int)Cue.Chirp + 1];
+        readonly AudioClip[] _clips = new AudioClip[(int)Cue.Harvest + 1];
         readonly GameObject _root;
         static event Action Muted;
         bool _paused, _disposed;
@@ -95,6 +95,7 @@ namespace Dravio.UI.World
             Sound(win ? Cue.Win : Cue.Loss);
         }
 
+        public void Harvest() => Sound(Cue.Harvest);
         public void ShellBreak() => Sound(Cue.Shell);
         public void Chirp(string size) => Sound(Cue.Chirp, size == "large" ? .78f : size == "medium" ? .91f : 1f);
 
@@ -163,6 +164,7 @@ namespace Dravio.UI.World
                     Cue.Phase => Note(t, .32, 165, 165) + Note(t - .115, .21, 246, 246),
                     Cue.Shell => (Note(t, .076, 1110, 320) + .6 * Note(t - .077, .078, 920, 240)) *
                         (2 * noise.NextDouble() - 1) + .35 * Note(t - .08, .22, 1175, 1319),
+                    Cue.Harvest => Note(t, .21, 740, 810) + .72 * Note(t - .06, .23, 1110, 1250),
                     Cue.Chirp => Note(t, .15, 570, 1220) + .86 * Note(t - .105, .22, 1175, 750),
                     Cue.Win => Note(t, .32, 392, 392) + Note(t - .1, .33, 523, 523) +
                         Note(t - .2, .34, 659, 659) + Note(t - .3, .45, 784, 784),

@@ -7,12 +7,14 @@ using Dravio.Domain.Fixtures;
 using Dravio.Domain.Presenters;
 using Dravio.Domain.State;
 using UnityEngine;
+using Dravio.UI.World;
 
 namespace Dravio.UI.Navigation
 {
     public sealed partial class CommandBus
     {
         IslandConnection _connection;
+        IslandBattleAudio _harvestAudio;
         Task<IslandReply> _exchange;
         IslandRequest _write;
         Unresolved _callback;
@@ -47,6 +49,8 @@ namespace Dravio.UI.Navigation
             var connection = _connection;
             _connection = null;
             connection?.Dispose();
+            _harvestAudio?.Dispose();
+            _harvestAudio = null;
         }
 
         bool SendCampaign(string endpoint, string target, string key, Action<FakeReceipt> done, string payload)
@@ -128,11 +132,11 @@ namespace Dravio.UI.Navigation
                 if (_ctx.CampaignRealtime && (reply == null || reply.Error == "DISCONNECTED"))
                 {
                     _reconnects++;
-                    _nextCheck = Time.unscaledTime + (_reconnects == 1 ? 2f : _reconnects == 2 ? 4f : 8f);
+                    _nextCheck = Time.unscaledTime + (_reconnects == 1 ? 1f : _reconnects == 2 ? 2f : 4f);
                 }
                 else _reconnects = 0;
                 island.NotifyPresentationChanged();
-                _ctx.Root.ShowSystem(SystemKind.OfflineFull);
+                _ctx.Root.ShowSystem(reply?.Error == "CLIENT_UPDATE_REQUIRED" ? SystemKind.ForceUpdate : SystemKind.OfflineFull);
                 return;
             }
 
@@ -161,7 +165,22 @@ namespace Dravio.UI.Navigation
             _ctx.CampaignBusy = _write != null;
             if (_write != null) BeginExchange(_write);
             if (refresh) island.NotifyPresentationChanged();
-            if (callback != null) Complete(callback, reply.Receipt);
+            if (callback != null)
+            {
+                // Only a confirmed harvest receipt; no cue for a rejected tap,
+                // background settlement, heartbeat or history replay.
+                Complete(callback, reply.Receipt);
+                if (reply.Receipt.Accepted && reply.Receipt.BuildingsCollected > 0 && isActiveAndEnabled)
+                {
+                    // Presentation failure must not interrupt receipt handling.
+                    try
+                    {
+                        _harvestAudio ??= new IslandBattleAudio(transform);
+                        _harvestAudio.Harvest();
+                    }
+                    catch (UnityException) { }
+                }
+            }
         }
     }
 }

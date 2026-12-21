@@ -49,7 +49,8 @@ test('Unity C# transports play two real islands, AOI, consent, alliance, chat, r
     const scoped = new URL(database);
     scoped.searchParams.set('options','-c search_path=' + schema);
     const env = {...process.env, DATABASE_URL:scoped.href, REDIS_URL:redis,
-      DRAVIO_REALM_ID:realm, DRAVIO_REALM_PORT:'0', DRAVIO_REALM_SOCIAL_PORT:'0'};
+      DRAVIO_REALM_ID:realm, DRAVIO_REALM_PORT:'0', DRAVIO_REALM_SOCIAL_PORT:'0',
+      DRAVIO_REALM_MIN_CLIENT:'2', DRAVIO_REALM_AMBIENT:'1', DRAVIO_REALM_FTUE:'1'};
     const game = config => execFileSync('dotnet', [resolve(dll), '--realm-test'],
       {cwd,input:JSON.stringify(config)+'\n',timeout:25000,encoding:'utf8'});
     game({seed:root});
@@ -64,9 +65,16 @@ test('Unity C# transports play two real islands, AOI, consent, alliance, chat, r
       const {port,socialPort} = JSON.parse(ready);
       const origin = 'http://127.0.0.1:' + port;
       const social = 'ws://127.0.0.1:' + socialPort + '/';
+      const obsolete = await fetch(origin+'/matchmake/create/island', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({token:a})});
+      assert.equal(obsolete.status,426);
       assert.match(game({origin,social,a,b}), /Realm journey passed/);
       const res = await fetch('http://127.0.0.1:' + socialPort + '/healthz');
       assert.equal((await res.json()).duels, 1);
+      // Imported HQ5 fixtures must not inflate the new-user cohort.
+      const check = await admin.query('SELECT eligible FROM '+schema+'.dravio_ftue');
+      assert.equal(check.rowCount,2);
+      assert.ok(check.rows.every(row=>!row.eligible));
     } finally {
       host.kill();
       await exited;

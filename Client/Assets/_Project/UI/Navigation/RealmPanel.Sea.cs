@@ -1,5 +1,6 @@
 #if UNITY_EDITOR || UNITY_STANDALONE
 using System;
+using Dravio.Core.Text;
 using Dravio.UI.Kit;
 using Dravio.UI.Theme;
 using Dravio.UI.World;
@@ -92,11 +93,11 @@ namespace Dravio.UI.Navigation
             _markers = new RectTransform[count];
             for (int i = 0; i < count; i++)
             {
-                var pin = Ui.Image(_sea, "Flight", Tokens.Warning);
+                var pin = Ui.Image(_sea, "Flight", _frame.actors[i].npc ? Tokens.Info : Tokens.Warning);
                 pin.sprite = SpriteFactory.HudIcon("dragons");
                 Position(pin.rectTransform, 0, 0, 19);
                 _markers[i] = pin.rectTransform;
-                Line(key, _frame.actors[i].name);
+                Line(key, _frame.actors[i].npc ? Loc.Get("ui.realm.npc_patrol") : _frame.actors[i].name);
             }
             Fly();
         }

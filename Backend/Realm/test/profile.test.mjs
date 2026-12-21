@@ -152,6 +152,7 @@ test('two SDK accounts use independent C# islands and resume committed commands 
     };
     await assert.rejects(connect({ token: 'e'.repeat(64) }), { code: 525 });
     await assert.rejects(client.create('island', { token: one.token, accountId: two.accountId }), { code: 525 });
+    await assert.rejects(client.create('island', { token: one.token, client_version: 3 }), { code: 426 });
     const [a, b] = await Promise.all([connect(one), connect(two)]);
     assert.equal((await health()).workers, 2);
     await assert.rejects(connect(one), { code: 409 });

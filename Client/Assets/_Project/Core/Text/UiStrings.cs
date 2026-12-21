@@ -11,6 +11,14 @@ namespace Dravio.Core.Text
     {
         internal static void Register(Action<string, string, string> add)
         {
+            add("ui.realm.update_required", "Cần cập nhật Dravio trước khi vào vương quốc.", "Update Dravio before entering the kingdom.");
+            add("ui.realm.blocked_chat", "Đã chặn tin nhắn", "Muted chat");
+            add("ui.realm.blocked_player", "Người chơi đã chặn", "Muted player");
+            add("ui.realm.unblock", "Bỏ chặn chat", "Unmute chat");
+            add("ui.realm.block_chat", "Chặn chat", "Mute chat");
+            add("ui.realm.report", "Báo cáo tin nhắn", "Report message");
+            add("ui.realm.report_sent", "Đã gửi báo cáo tin nhắn.", "Message report submitted.");
+            add("ui.realm.npc_patrol", "Đoàn tuần tra (NPC)", "Patrol (NPC)");
             // Client-only draft: restricted authoritative island presentation, pending native LQA.
             add("ui.local_p1.quest_cards.empty", "Chưa có nhiệm vụ. Khi bạn đạt mốc mới, phần thưởng sẽ hiện ở đây.", "No quests yet. Reach a new milestone to see its reward here.");
             add("ui.local_p1.quest_cards.ready", "Có thể nhận ({n})", "Ready to claim ({n})");

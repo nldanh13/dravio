@@ -85,6 +85,23 @@ async function initialize(pool, contest) {
         sent_at timestamptz NOT NULL DEFAULT clock_timestamp(), body text NOT NULL,
         preset boolean NOT NULL, FOREIGN KEY (realm_id,guild_id) REFERENCES dravio_guilds ON DELETE CASCADE
       );
+      ALTER TABLE dravio_messages ADD COLUMN IF NOT EXISTS message_id uuid NOT NULL DEFAULT gen_random_uuid();
+      CREATE UNIQUE INDEX IF NOT EXISTS dravio_message_identity ON dravio_messages (realm_id,message_id);
+      CREATE TABLE IF NOT EXISTS dravio_chat_blocks (
+        realm_id text NOT NULL, actor uuid NOT NULL, target uuid NOT NULL,
+        PRIMARY KEY (realm_id,actor,target), CHECK(actor<>target),
+        FOREIGN KEY (realm_id,actor) REFERENCES dravio_profiles,
+        FOREIGN KEY (realm_id,target) REFERENCES dravio_profiles
+      );
+      CREATE TABLE IF NOT EXISTS dravio_chat_reports (
+        realm_id text NOT NULL, reporter uuid NOT NULL, message_id uuid NOT NULL,
+        target uuid NOT NULL, body text NOT NULL,
+        created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+        PRIMARY KEY (realm_id,reporter,message_id),
+        FOREIGN KEY (realm_id,reporter) REFERENCES dravio_profiles,
+        FOREIGN KEY (realm_id,target) REFERENCES dravio_profiles
+      );
+      CREATE INDEX IF NOT EXISTS dravio_chat_report_expiry ON dravio_chat_reports(realm_id,created_at);
       CREATE INDEX IF NOT EXISTS dravio_messages_channel ON dravio_messages (realm_id,guild_id,sent_at DESC);
       CREATE INDEX IF NOT EXISTS dravio_messages_sender ON dravio_messages (realm_id,sender,sent_at DESC);
       CREATE INDEX IF NOT EXISTS dravio_messages_expiry ON dravio_messages (realm_id,sent_at);
@@ -119,6 +136,9 @@ async function prune(pool, realmId, fence, contest) {
   await transaction(pool, async db => {
     await ensureOwner(db, realmId, fence);
     if (contest) await pruneContest(db, realmId);
+    await db.query(`DELETE FROM dravio_chat_reports WHERE ctid IN (
+      SELECT ctid FROM dravio_chat_reports WHERE realm_id=$1 AND created_at<now()-interval '30 days'
+      ORDER BY created_at LIMIT 1000 FOR UPDATE SKIP LOCKED)`, [realmId]);
     await db.query(`DELETE FROM dravio_messages WHERE ctid IN (
       SELECT ctid FROM dravio_messages WHERE realm_id=$1 AND sent_at<now()-interval '30 days'
       ORDER BY sent_at LIMIT 1000 FOR UPDATE SKIP LOCKED)`, [realmId]);
@@ -150,11 +170,14 @@ const view = `
     ) g),'[]') AS guilds,
     COALESCE((SELECT json_agg(json_build_object('id',account_id,'name',nickname) ORDER BY joined_at)
       FROM dravio_members WHERE realm_id=$1 AND guild_id=(SELECT guild_id FROM mine)),'[]') AS members,
-    COALESCE((SELECT json_agg(json_build_object('name',nickname,'text',body,
+    COALESCE((SELECT json_agg(target ORDER BY target) FROM dravio_chat_blocks
+      WHERE realm_id=$1 AND actor=$2),'[]') AS blocked,
+    COALESCE((SELECT json_agg(json_build_object('id',message_id,'sender',sender,'name',nickname,'text',body,
       'at',floor(extract(epoch FROM sent_at))) ORDER BY sent_at)
-      FROM (SELECT nickname,body,sent_at FROM dravio_messages
+      FROM (SELECT message_id,sender,nickname,body,sent_at FROM dravio_messages
         WHERE realm_id=$1 AND guild_id=(SELECT guild_id FROM mine)
           AND sent_at >= (SELECT joined_at FROM me) AND sent_at > now()-interval '30 days'
+          AND NOT EXISTS (SELECT 1 FROM dravio_chat_blocks b WHERE b.realm_id=$1 AND b.actor=$2 AND b.target=sender)
           AND (preset OR $3) ORDER BY sent_at DESC LIMIT 30) c),'[]') AS chat,
     (SELECT json_build_object('id',r.raid_id,'endsAt',ceil(extract(epoch FROM r.ends_at)),
       'finished',r.result IS NOT NULL,'result',COALESCE(r.result,''),
@@ -248,7 +271,7 @@ export async function createAllianceService({ pool, redis, realmId, notify, prof
   async function snapshot(id) {
     const p = profile(id);
     if (!p || !(p.hq >= 5))
-      return { guildId: '', guildName: '', guilds: [], members: [], chat: [], rally: null, freeChat: false };
+      return { guildId: '', guildName: '', guilds: [], members: [], chat: [], blocked: [], rally: null, freeChat: false };
     const result = await pool.query(view, [realmId, id, freeChat, fence]);
     if (!result.rowCount) deny('Phiên máy chủ đã hết hạn.');
     return { ...result.rows[0], freeChat, contest: contest ? await contestView(pool, realmId, id, fence) : null };
@@ -270,6 +293,12 @@ export async function createAllianceService({ pool, redis, realmId, notify, prof
       const op = command?.op;
       if (op === 'create' || op === 'join')
         return joinGuild(db, realmId, id, name, command, member);
+      if (op === 'unblock') {
+        if (typeof command.id !== 'string' || !uuid.test(command.id)) deny('Người chơi không hợp lệ.');
+        await db.query('DELETE FROM dravio_chat_blocks WHERE realm_id=$1 AND actor=$2 AND target=$3',
+          [...keys, command.id]);
+        return;
+      }
       const gid = member.guild_id;
       if (!gid) deny('Bạn chưa tham gia liên minh.');
       await lockGuild(db, realmId, gid);
@@ -282,6 +311,37 @@ export async function createAllianceService({ pool, redis, realmId, notify, prof
           rejoin_at=clock_timestamp()+interval '24 hours' WHERE realm_id=$1 AND account_id=$2`, keys);
         await db.query(`DELETE FROM dravio_guilds WHERE realm_id=$1 AND guild_id=$2 AND NOT EXISTS
           (SELECT 1 FROM dravio_members WHERE realm_id=$1 AND guild_id=$2)`, [realmId, gid]);
+      } else if (op === 'block') {
+        if (typeof command.id !== 'string' || !uuid.test(command.id) || command.id === id)
+          deny('Người chơi không hợp lệ.');
+        const visible = await db.query('SELECT 1 FROM dravio_members WHERE realm_id=$1 AND guild_id=$2 AND account_id=$3',
+          [realmId, gid, command.id]);
+        if (!visible.rowCount) deny('Người chơi không thuộc liên minh.');
+        const already = await db.query('SELECT 1 FROM dravio_chat_blocks WHERE realm_id=$1 AND actor=$2 AND target=$3',
+          [...keys, command.id]);
+        if (already.rowCount) return;
+        const count = await db.query('SELECT count(*)::int AS n FROM dravio_chat_blocks WHERE realm_id=$1 AND actor=$2', keys);
+        if (count.rows[0].n >= 100) deny('Danh sách chặn đã đầy.');
+        await db.query('INSERT INTO dravio_chat_blocks (realm_id,actor,target) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING',
+          [...keys, command.id]);
+      } else if (op === 'report') {
+        if (typeof command.id !== 'string' || !uuid.test(command.id)) deny('Tin nhắn không hợp lệ.');
+        // Capture the actual visible message, never client-supplied body or target.
+        const existing = await db.query('SELECT 1 FROM dravio_chat_reports WHERE realm_id=$1 AND reporter=$2 AND message_id=$3',
+          [...keys, command.id]);
+        if (existing.rowCount) return;
+        const reports = await db.query(`SELECT count(*)::int AS n FROM dravio_chat_reports
+          WHERE realm_id=$1 AND reporter=$2 AND created_at>now()-interval '24 hours'`, keys);
+        if (reports.rows[0].n >= 10) deny('Đã đạt giới hạn báo cáo hôm nay.');
+        const recorded = await db.query(`INSERT INTO dravio_chat_reports (realm_id,reporter,message_id,target,body)
+          SELECT m.realm_id,$2,m.message_id,m.sender,m.body FROM dravio_messages m
+          JOIN dravio_members a ON a.realm_id=m.realm_id AND a.account_id=$2
+          WHERE m.realm_id=$1 AND m.message_id=$3 AND m.guild_id=a.guild_id AND m.sender<>$2
+            AND m.sent_at>=a.joined_at AND m.sent_at>now()-interval '30 days'
+            AND (m.preset OR $4)
+            AND NOT EXISTS (SELECT 1 FROM dravio_chat_blocks b WHERE b.realm_id=$1 AND b.actor=$2 AND b.target=m.sender)
+          ON CONFLICT DO NOTHING`, [...keys, command.id, freeChat]);
+        if (!recorded.rowCount) deny('Không tìm thấy tin nhắn có thể báo cáo.');
       } else if (op === 'chat') {
         await sendMessage(db, realmId, id, gid, name, cleanText(command.text, { freeChat }));
       } else if (op === 'beacon' && contest) {

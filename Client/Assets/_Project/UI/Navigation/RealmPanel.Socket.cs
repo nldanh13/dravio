@@ -52,7 +52,7 @@ namespace Dravio.UI.Navigation
             {
                 await _socket.ConnectAsync(uri, _lifetime).ConfigureAwait(false);
                 // The token was restricted to 64 lowercase hex characters.
-                await Write("{\"op\":\"auth\",\"token\":\"" + token + "\"}").ConfigureAwait(false);
+                await Write("{\"op\":\"auth\",\"token\":\"" + token + "\",\"client_version\":2}").ConfigureAwait(false);
                 var utf8 = new UTF8Encoding(false, true);
                 var buffer = new byte[Limit];
                 int offset = 0;

@@ -65,6 +65,16 @@ namespace Dravio.IslandServer
                 name = island.Account.LeaderName, hq = island.Account.HqLevel,
                 ready = island.World.Enabled && island.Account.TutorialDone &&
                     island.Account.HqLevel >= WorldCatalog.HqMin,
+                // Host-only signals; social.mjs publishes neither this object nor raw JSON.
+                ftue = new {
+                    newTutorial = !island.Account.TutorialDone && !island.Account.TutorialFlags.Contains("intro_seen"),
+                    intro = island.Account.TutorialFlags.Contains("intro_seen"),
+                    hatch = island.Account.TutorialFlags.Contains("egg_hatched"),
+                    harvest = island.Account.TutorialFlags.Contains("first_harvest"),
+                    tutorial = island.Account.TutorialDone,
+                    hq3 = island.Account.HqLevel >= 3,
+                    coreTended = island.Core.Enabled && island.Core.Tended > 0
+                },
                 team, flights, sites
             });
         }

@@ -1,0 +1,64 @@
+name: Realm integration (disposable)
+on:
+  pull_request:
+    paths:
+      - 'Backend/Realm/**'
+      - 'Backend/IslandServer*/**'
+      - 'Client/Assets/_Project/**'
+      - '.github/workflows/realm-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Backend/Realm/**'
+      - 'Backend/IslandServer*/**'
+      - 'Client/Assets/_Project/**'
+      - '.github/workflows/realm-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  realm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: dravio_test
+          POSTGRES_DB: dravio_test
+          POSTGRES_PASSWORD: disposable_test_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dravio_test -d dravio_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build server and C# transport harness
+        run: dotnet build Backend/IslandServer.Tests -c Release
+      - name: Island persistence and simulation regression
+        run: dotnet Backend/IslandServer.Tests/bin/Release/net8.0/Dravio.IslandServer.Tests.dll
+      - name: Install locked Realm dependencies
+        run: npm ci --ignore-scripts
+        working-directory: Backend/Realm
+      - name: Run Realm integration (no production credentials)
+        working-directory: Backend/Realm
+        env:
+          DRAVIO_TEST_DATABASE_URL: postgresql://dravio_test:disposable_test_only@127.0.0.1:5432/dravio_test
+          DRAVIO_TEST_REDIS_URL: redis://127.0.0.1:6379
+          DRAVIO_ISLAND_SERVER: ${{ github.workspace }}/Backend/IslandServer/bin/Release/net8.0/Dravio.IslandServer
+          DRAVIO_REALM_TEST_DLL: ${{ github.workspace }}/Backend/IslandServer.Tests/bin/Release/net8.0/Dravio.IslandServer.Tests.dll
+        run: npm test

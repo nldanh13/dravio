@@ -88,13 +88,16 @@ internal static class RealmJourney
         using var second = new RealmSocket(uri, b);
         var B = await Wait(second, "auth");
         string me = A.GetProperty("me").GetString(), peer = B.GetProperty("me").GetString();
-        Check(B.GetProperty("actors").GetArrayLength() == 2, "nearby flight markers");
+        bool Npc(JsonElement actor) => actor.TryGetProperty("npc", out var flag) && flag.GetBoolean();
+        Check(B.GetProperty("actors").EnumerateArray().Count(actor => !Npc(actor)) == 2, "nearby real flight markers");
+        Check(B.GetProperty("actors").EnumerateArray().Any(Npc) && B.GetProperty("players").GetArrayLength() == 2,
+            "NPC marker separate from online roster");
         Check(A.GetProperty("sites").GetArrayLength() == 1 && B.GetProperty("sites").GetArrayLength() == 0,
             "account discoveries remain private");
         Check((await Send(first, "watch", x:31, y:23)).GetProperty("sites").GetArrayLength() == 0,
             "distant island sites filtered");
         var far = await Send(second, "watch", x:31, y:23);
-        Check(far.GetProperty("actors").GetArrayLength() == 0, "distant markers filtered");
+        Check(!far.GetProperty("actors").EnumerateArray().Any(actor => !Npc(actor)), "distant player markers filtered");
         await Send(first, "accept", peer, kind:"error");
         await Send(first, "challenge", peer);
         var result = await Send(second, "accept", me);
@@ -112,6 +115,13 @@ internal static class RealmJourney
         var joined = await Send(second, "support", raid.GetProperty("rally").GetProperty("id").GetString());
         Check(joined.GetProperty("rally").GetProperty("count").GetInt32() == 2 &&
             joined.GetProperty("chat").GetArrayLength() == 1, "guild raid and chat");
+        var message = joined.GetProperty("chat")[0];
+        await Send(second, "report", message.GetProperty("id").GetString());
+        var muted = await Send(second, "block", me);
+        Check(muted.GetProperty("chat").GetArrayLength()==0 &&
+            muted.GetProperty("blocked")[0].GetString()==me,"server chat mute");
+        var unmuted = await Send(second, "unblock", me);
+        Check(unmuted.GetProperty("chat").GetArrayLength()==1,"server chat unmute");
         first.Dispose();
         await Task.Delay(350);
         using var resumed = new RealmSocket(uri, a);
