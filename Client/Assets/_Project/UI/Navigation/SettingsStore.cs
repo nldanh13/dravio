@@ -76,10 +76,10 @@ namespace Dravio.UI.Navigation
                 // Do not accidentally select Unity's High tier for "medium".
                 string name = v.Quality == "low" ? "Low" : v.Quality == "medium" ? "Medium" : "High";
                 int idx = v.Quality == "auto" ? Mathf.Clamp(PlatformQuality, 0, levels - 1) : System.Array.IndexOf(QualitySettings.names, name);
-                // Match the existing <4GB low-device warning and the pinned
-                // 3GB low-tier target. Explicit quality still wins.
-                if (v.Quality == "auto" && Application.isMobilePlatform &&
-                    SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize < 4096)
+                // Match the existing <4GB low-device warning, the pinned 3GB
+                // low-tier target and old GPU generations. Explicit quality still wins.
+                if (v.Quality == "auto" && Dravio.Core.DeviceTier.PrefersLow(Application.isMobilePlatform,
+                        SystemInfo.systemMemorySize, SystemInfo.graphicsDeviceName))
                     idx = System.Array.IndexOf(QualitySettings.names, "Low");
                 if (idx < 0) idx = 0;
                 if (QualitySettings.GetQualityLevel() != idx) QualitySettings.SetQualityLevel(idx, true);

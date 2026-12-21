@@ -1,6 +1,6 @@
 # D16 — Liên minh
 
-**Đặc tả bottom-up 2026-12-05 | 50 quyết định được ủy quyền.** Giữ 547 quyết định trước đó trên main. Số liệu mới là baseline thử nghiệm D24; chưa triển khai, chưa kiểm thử runtime.
+**Đặc tả bottom-up 2026-12-05 | 50 quyết định được ủy quyền, 1 quyết định Duy Anh chốt 2026-12-21.** Giữ 547 quyết định trước đó trên main. Số liệu mới là baseline thử nghiệm D24; chưa triển khai, chưa kiểm thử runtime.
 
 ## Luồng, phụ thuộc và ngoại lệ
 
@@ -59,6 +59,7 @@ Luồng: liên kết → tạo/gia nhập → yêu cầu trợ giúp → thành 
 |D16.48|Ủy quyền|Moderation có báo cáo, ẩn nội dung, cảnh báo/đình chỉ có lý do và quy trình khiếu nại; không tự cấm vĩnh viễn chỉ từ keyword.|
 |D16.49|Ủy quyền|Kiểm thử race gia nhập/rời, quyền phó, chuyển trưởng, help retry, project cap, boss kill trùng, vùng hạn chế.|
 |D16.50|Ủy quyền|Bật alpha chỉ hồ sơ/thành viên/trợ giúp nếu đạt tải và moderation; boss/chat/market rollout riêng qua flag.|
+|D16.51|Duy Anh chốt 2026-12-21|Đồn trú tiếp viện (khi D14 mở): cả đội đồn trú trên một đảo dùng chỉ số công nghệ và trang bị của người chơi mạnh nhất đang đồn trú làm đội trưởng, không lấy chỉ số chủ đảo. Số đội tiếp viện tối đa theo cấp công trình liên minh trên đảo. Rồng vẫn thuộc chủ cũ, rút về thì trả đúng trạng thái.|
 
 ## Thử nghiệm giá trị hợp tác khi mở liên minh
 
