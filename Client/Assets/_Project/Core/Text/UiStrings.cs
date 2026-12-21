@@ -1233,6 +1233,13 @@ namespace Dravio.Core.Text
             add("ui.btn.stay", "Ở lại", "Stay");
             add("ui.reward.title", "Phần thưởng", "Rewards");
             add("ui.reward.new", "Mới", "New");
+            add("ui.sys.session_in_use_title", "Tài khoản đang mở ở phiên khác", "Account already open");
+            add("ui.sys.session_in_use_body", "Hãy đóng phiên chơi trước rồi thử lại. Dravio không tự chiếm phiên.", "Close the previous game session, then retry. Dravio will not take it over.");
+            add("ui.sys.auth_required_title", "Không xác thực được tài khoản", "Account not authenticated");
+            add("ui.sys.auth_required_body", "Kiểm tra mã truy cập rồi thử lại. Không tạo đảo mới.", "Check your access code and retry. No new island will be created.");
+            add("ui.sys.sync_blocked_title", "Chưa xác nhận được dữ liệu đảo", "Island data not verified");
+            add("ui.sys.sync_blocked_body", "Dravio không gửi thêm lệnh. Hãy đồng bộ lại trước khi tiếp tục.", "Dravio will not send new commands. Retry sync before continuing.");
+            add("ui.campaign.server_busy", "Máy chủ đang bận. Vui lòng thử lại sau.", "The server is busy. Please retry shortly.");
             add("ui.sys.offline_title", "Mất kết nối mạng", "Connection Lost");
             add("ui.sys.offline_body", "Dravio cần kết nối internet. Đang thử kết nối lại với máy chủ...", "Dravio requires an internet connection. Reconnecting to server...");
             add("ui.sys.session_replaced_title", "Phiên đăng nhập đã thay đổi", "Session Replaced");

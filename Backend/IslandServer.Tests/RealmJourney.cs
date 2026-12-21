@@ -96,14 +96,35 @@ internal static class RealmJourney
             Check(view.Error == null && view.State.World.Enabled && view.State.World.Missions.Count == 1,
                 "C# server to Unity projection");
         Check(views[0].State.Account.Uid != views[1].State.Account.Uid, "independent profiles");
+        // Actual C# matchmaking sees an existing owner's conflict, not a
+        // generic disconnect. A served conflict never tries the dead fallback.
+        using (var duplicate = new ColyseusIsland(origin + ",http://127.0.0.1:1/", a))
+        {
+            var blocked = await duplicate.Exchange(new IslandRequest());
+            Check(blocked.Error == "SESSION_IN_USE" && blocked.State == null, "existing owner not replaced");
+        }
+        using (var invalid = new ColyseusIsland(origin, new string('e', 64)))
+        {
+            var denied = await invalid.Exchange(new IslandRequest());
+            Check(denied.Error == "AUTH_REQUIRED" && denied.State == null, "invalid credential not treated as transport loss");
+        }
+        using (var crowded = new ColyseusIsland(origin, config["c"]))
+        {
+            var denied = await crowded.Exchange(new IslandRequest());
+            Check(denied.Error == "SERVER_BUSY" && denied.State == null, "capacity rejection is retryable");
+        }
+        var stillOwner = await left.Exchange(new IslandRequest());
+        Check(stillOwner.Error == null && stillOwner.Sequence == views[0].Sequence &&
+            stillOwner.State.Account.Uid == views[0].State.Account.Uid, "rejection did not alter owner or progress");
         // A PvE battle through the realm leaves a replayable input (battle-inputs.mjs).
-        var fight = await left.Exchange(new IslandRequest
+        var fightRequest = new IslandRequest
         {
             Id = Guid.NewGuid().ToString("N"), Uid = views[0].State.Account.Uid, Sequence = views[0].Sequence + 1,
             Endpoint = Dravio.Domain.Presenters.PvePresenter.ResolveEndpoint, Target = "PVE_001",
             Payload = Dravio.Domain.Presenters.PvePresenter.Payload("PVE_001",
                 new[] { "DRG_A4", null, null, null, null }, "nearest", P1Rules.Default),
-        });
+        };
+        var fight = await left.Exchange(fightRequest);
         Check(fight.Error == null && fight.Receipt?.Battle != null, "PvE battle through the realm");
         using var first = new RealmSocket(uri, a);
         var A = await Wait(first, "auth");
@@ -178,6 +199,25 @@ internal static class RealmJourney
             restored.GetProperty("duel").GetProperty("id").GetString() == duel.GetProperty("id").GetString(),
             "recovered after disconnection");
         Check(restored.GetProperty("governance").GetProperty("rank").GetInt32()==5,"leadership survives reconnect");
+        // Simulate reconnect after a committed response was lost to the game.
+        // The client refuses an unresolved command on a new room until a read.
+        left.Dispose();
+        using var recovered = new ColyseusIsland(origin, a);
+        Check((await recovered.Exchange(fightRequest)).Error == "DISCONNECTED", "no write before sync");
+        IslandReply checkpoint = null;
+        for (int i = 0; i < 15; i++)
+        {
+            await Task.Delay(200);
+            checkpoint = await recovered.Exchange(new IslandRequest());
+            if (checkpoint.Error == null) break;
+            Check(checkpoint.Error == "SESSION_IN_USE", "old reservation may still drain, never take over");
+        }
+        Check(checkpoint?.Error == null && checkpoint?.State?.Account?.Uid == fightRequest.Uid &&
+            checkpoint.Sequence == fight.Sequence, "restored exact committed checkpoint");
+        var replay = await recovered.Exchange(fightRequest);
+        Check(replay.Error == null && replay.Sequence == fight.Sequence &&
+            replay.Receipt?.RequestId == fightRequest.Id && replay.Receipt.Battle != null,
+            "same pending request returns original battle receipt");
         Console.WriteLine("Realm journey passed");
     }
 }

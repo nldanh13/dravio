@@ -69,10 +69,10 @@ namespace Dravio.UI.Navigation
                     throw new InvalidDataException();
                 return reply;
             }
-            catch (UpdateRequired)
+            catch (AdmissionRejected rejection)
             {
                 Close(channel);
-                return new IslandReply { Error = "CLIENT_UPDATE_REQUIRED" };
+                return new IslandReply { Error = rejection.Code };
             }
             catch
             {
