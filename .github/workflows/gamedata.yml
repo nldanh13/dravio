@@ -32,6 +32,11 @@ jobs:
         run: |
           node --test Client/tools/tests/culture.test.mjs
           node Client/tools/check-culture.mjs
+      - name: Khóa toolchain, cấm renderer.material, ngân sách Resources/
+        run: |
+          node --test Client/tools/tests/toolchain-hygiene.test.mjs
+          node Client/tools/check-toolchain.mjs
+          node Client/tools/check-runtime-hygiene.mjs
       - name: Quyền Android trong manifest nguồn (APK được kiểm ở android-trial)
         run: |
           node --test Client/tools/tests/android-permissions.test.mjs
