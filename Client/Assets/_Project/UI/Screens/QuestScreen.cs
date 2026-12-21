@@ -27,6 +27,9 @@ namespace Dravio.UI.Screens
         RectTransform _tabs, _points, _list;
         Text _reset;
         QuestTab _tab;
+        // Tab "Việc cần làm" (gộp từ nút riêng trên đảo, Duy Anh chốt 22/12): chỉ ở lớp giao diện, không phải QuestTab.
+        bool _todo;
+        TodoVM _todoVm;
         string _signature;
         QuestScreenVM _vm;
 
@@ -37,7 +40,8 @@ namespace Dravio.UI.Screens
 
         protected override void Build()
         {
-            _tab = QuestPresenter.ParseTab(Link.Arg("tab"));
+            _todo = Link.Arg("tab") == "todo";
+            _tab = QuestPresenter.ParseTab(_todo ? null : Link.Arg("tab"));
             _chrome = ScreenChrome.Build((RectTransform)transform, "quest", Ctx.Root);
             _chrome.Title.text = Loc.Get("ui.quest.title");
             _claimAll = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, "", "quest.claim_all");
@@ -70,26 +74,43 @@ namespace Dravio.UI.Screens
         public override void Refresh()
         {
             _vm = QuestPresenter.Screen(Ctx.State, _tab, Ctx.Now, Loc.Current, Ctx.Rules);
-            _reset.text = _vm.ResetText ?? "";
-            _reset.gameObject.SetActive(!string.IsNullOrEmpty(_vm.ResetText)); // không chừa dòng trống dưới tab
+            _todoVm = IslandPresenter.Todo(Ctx.State, Ctx.Now, Loc.Current, Ctx.Rules);
+            _reset.text = _todo ? "" : _vm.ResetText ?? "";
+            _reset.gameObject.SetActive(!_todo && !string.IsNullOrEmpty(_vm.ResetText)); // không chừa dòng trống dưới tab
 
-            _claimAll.gameObject.SetActive(_vm.ClaimAll != null);
-            if (_vm.ClaimAll != null)
+            _claimAll.gameObject.SetActive(!_todo && _vm.ClaimAll != null);
+            if (!_todo && _vm.ClaimAll != null)
             {
                 ActionBinder.Apply(_claimAll, _vm.ClaimAll);
                 Ui.FitWidth(_claimAll, 160);
             }
 
-            string sig = Signature(_vm);
+            string sig = (_todo ? "todo|" : "") + Signature(_vm) + TodoSignature(_todoVm);
             if (sig == _signature) return;
             _signature = sig;
 
             Clear(_tabs);
+            // Tab đầu: Việc cần làm (thu hoạch, cho ăn…); chấm khi còn việc.
+            var todoTab = Ui.Button(_tabs, ButtonKind.Flat, Loc.Get("ui.todo.title"), "quest.tab.todo");
+            Ui.FitWidth(todoTab, 96);
+            todoTab.SetSelected(_todo);
+            if (_todoVm.Rows.Count > 0)
+            {
+                var dot = Ui.Image(todoTab.transform, "Dot", Tokens.BrandPrimary, 5);
+                Ui.Place(dot.rectTransform, Ui.TopRight, new Vector2(-8, -8), new Vector2(10, 10));
+            }
+            todoTab.Clicked += () =>
+            {
+                if (_todo) return;
+                _todo = true;
+                _signature = null;
+                Refresh();
+            };
             foreach (var t in _vm.Tabs)
             {
                 var b = Ui.Button(_tabs, ButtonKind.Flat, t.LabelText, "quest.tab." + t.Id);
                 Ui.FitWidth(b, 96);
-                b.SetSelected(t.Selected);
+                b.SetSelected(!_todo && t.Selected);
                 if (t.Dot)
                 {
                     var dot = Ui.Image(b.transform, "Dot", Tokens.BrandPrimary, 5);
@@ -98,7 +119,8 @@ namespace Dravio.UI.Screens
                 var tab = QuestPresenter.ParseTab(t.Id);
                 b.Clicked += () =>
                 {
-                    if (_tab == tab) return;
+                    if (!_todo && _tab == tab) return;
+                    _todo = false;
                     _tab = tab;
                     _signature = null;
                     Refresh();
@@ -115,9 +137,21 @@ namespace Dravio.UI.Screens
             }
             story.Clicked += () => Ctx.Root.Open("story");
 
-            BuildPoints(_vm.Points);
-
             Clear(_list);
+            if (_todo)
+            {
+                BuildPoints(null);
+                if (_todoVm.Rows.Count == 0)
+                {
+                    var none = Ui.Text(_list, "Empty", _todoVm.EmptyText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
+                    UxId.Tag(none.gameObject, "todo.empty");
+                    Ui.Size(none, null, RowH);
+                }
+                foreach (var r in _todoVm.Rows) TodoPanel.AddRow(_list, r, Ctx);
+                return;
+            }
+
+            BuildPoints(_vm.Points);
             if (_vm.EmptyText != null)
             {
                 var empty = Ui.Text(_list, "Empty", _vm.EmptyText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
@@ -135,6 +169,13 @@ namespace Dravio.UI.Screens
             foreach (var r in vm.Rows)
                 sb.Append('|').Append(r.QuestId).Append(r.State).Append(r.ProgressText).Append(r.Claim?.Pending).Append(r.Claim?.Enabled)
                     .Append(r.NameText);
+            return sb.ToString();
+        }
+
+        static string TodoSignature(TodoVM vm)
+        {
+            var sb = new StringBuilder("|todo");
+            foreach (var r in vm.Rows) sb.Append('|').Append(r.UxId).Append(r.Text).Append(r.Action.Enabled).Append(r.Action.Pending);
             return sb.ToString();
         }
 
