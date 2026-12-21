@@ -163,6 +163,7 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
           'Canvas_build_precision_cycles_nearby_slots_and_moves_one_cell_without_spending',
           'Canvas_nearby_dragon_celebrates_verified_harvest_once',
           'Canvas_harvest_respects_new_dragon_needs_and_feed_animation',
+          'Canvas_editor_long_text_reaches_hud_jobs_and_battle_result',
           'Canvas_pve_dispatches_once_replays_the_commit_and_returns_to_the_verified_wallet',
           'Canvas_pve_reduced_motion_waits_for_watch_and_refuses_another_battles_replay',
           'Canvas_pve_pending_retry_never_resubmits_and_rejection_returns_to_preparation',
