@@ -29,6 +29,14 @@
 - Chưa có OAuth/Guest public, force logout, account deletion thực, shield/PvP, công trình/các quyền chưa tồn tại, đóng góp kinh tế đầy đủ, 50 thành viên hay scale lớn. Giữ phiên đầu (409). Chưa chạy Unity Editor/device; xem [runbook](Backend/Realm/OPERATIONS.md#quản-trị-liên-minh-vương-quốc-kín--21122026) trước khi bật realm kín.
 
 
+### 21/12/2026 · Hình mẫu cho mọi công trình và icon vật phẩm
+
+- Cả 17 công trình trong `buildings.json` có mô hình dựng bằng code riêng, lớn thêm chi tiết theo cấp. Mẫu mới: Nhà thợ xây, Học viện, Mỏ tinh thể, Kho tinh thể, Tháp canh, Tháp hộ vệ, Trạm hỗ trợ, Bến viễn chinh, Chợ, Nhà liên minh. Không còn công trình nào rơi về nhà mặc định.
+- Trên đảo của máy chủ, Nhà thợ xây, Mỏ tinh thể và Kho tinh thể giờ hiện mô hình thay vì chỉ chiếm đất vô hình. Loại chưa có bản ghi catalog P1 vẫn không hiện. Không đổi giá, gate hay dữ liệu P1.
+- Bảng màu tường/mái gom về `BuildingShapes.TryPalette`, dùng chung cho cảnh đảo, nhãn cấp và ảnh thu nhỏ. Thêm slot `model.building.*`, `portrait.building.*` và màu skin cho mọi công trình (SKINS.md sinh lại).
+- Ô ảnh công trình ở màn Xây và bảng công trình vẽ ảnh thu nhỏ từ chính mô hình khi skin chưa có ảnh, thay khối màu + chữ cái. Ô túi đồ có icon nét theo loại vật phẩm (sách, cuộn, lửa tiến hóa, quặng, ngọc, đồng hồ cát, mầm, hộp).
+- Đã kiểm: 764 .NET pass/1 skip, GameData/check-all, 44 kiểm thử tools, kiểm skin/Unity 6 tĩnh/assembly. Chưa biên dịch phần UI bằng Unity Editor và chưa chạy PlayMode; xem lại hình trong Editor trước khi duyệt art thật.
+
 ### 21/12/2026 · Chống phình báo cáo, tranh chấp và QA trước thương mại hóa (tiếp tục PR #295)
 
 - Giữ cùng Unity Boot, hồ sơ/Realm hiện hành và P1 freeze. Không demo mới, không mở IAP, ad SDK, mua/bán tài sản, PvP/KvK hoặc thưởng mới. CI thêm kiểm tĩnh manifest/lock/plugin/marker quảng cáo và QA độc lập.
