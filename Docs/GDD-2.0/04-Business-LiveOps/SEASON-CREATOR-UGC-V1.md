@@ -7,7 +7,7 @@ Trang này làm mục 3 trong đề xuất của người dùng ngày 21/12/2026
 | Phần | Phase | Trạng thái |
 |---|---|---|
 | §1 Mùa giải Chinh phục | P3 | Ứng viên, cờ tắt. Cần hành quân chiếm lãnh thổ thật, hiện chưa có. |
-| §2 Mã Nhà sáng tạo | Sau G2 và IAP thật | Ứng viên, cờ tắt. **Còn chờ quyết định CC-01** (cơ sở tính 5%). |
+| §2 Mã Nhà sáng tạo | Sau G2 và IAP thật | Ứng viên, cờ tắt. CC-01 đã chốt: 5% tính trên doanh thu thuần. |
 | §3 Chỉ dùng Avatar, Khung, Biểu tượng bang có sẵn | Áp dụng từ P0 | Luật hiện hành: không có tính năng tải ảnh. Thêm guard tĩnh để giữ nguyên như vậy. |
 
 ## 1. Mùa giải Chinh phục (CONQUEST_SEASON_V1)
@@ -59,7 +59,7 @@ Trang này làm mục 3 trong đề xuất của người dùng ngày 21/12/2026
 | Người mua được gì | **Không gì cả.** Không giảm giá, không quà, không mở nội dung. Chỉ là "ủng hộ nhà sáng tạo". Lý do: App Store Review Guidelines 3.1.1 không cho dùng mã để mở khóa nội dung ngoài IAP, và giữ thông điệp "0 P2W". |
 | Ghi nhận | Mã có hiệu lực 14 ngày sau khi nhập. Người chơi đổi hoặc gỡ mã bất cứ lúc nào. Mã được chụp lại vào từng giao dịch lúc mua. |
 | Áp dụng cho | Sổ Hành Trình, Gói Đỡ Đầu, mỹ phẩm bán lẻ ([MONETIZATION V2](MONETIZATION-V2.md)). Tất cả đã là mỹ phẩm. |
-| Chia sẻ | 5%. **Cơ sở tính đang chờ CC-01.** Đề xuất: doanh thu thuần sau phí cửa hàng, thuế và hoàn tiền. |
+| Chia sẻ | 5% **doanh thu thuần**, tức sau phí cửa hàng, thuế và hoàn tiền (CC-01, người dùng chốt 21/12/2026). |
 | Giữ tiền | Trả sau khi qua 60 ngày cửa sổ hoàn tiền. Hoàn tiền hoặc chargeback thì trừ lại. Trả tay mỗi tháng khi đủ ngưỡng (ứng viên 50 USD). |
 | Chống gian lận | Không tính tài khoản của chính nhà sáng tạo và tài khoản liên kết. Cần ít nhất 5 người mua khác nhau mỗi kỳ trả. Tỷ lệ hoàn tiền trên 20% thì tạm dừng mã để xem xét. |
 | Nhà sáng tạo | Từ 18 tuổi, có hợp đồng, phải ghi rõ nội dung là quảng cáo theo Luật Quảng cáo sửa đổi số 75/2025/QH15 (hiệu lực 01/01/2026) và luật nội dung có tài trợ của từng nền tảng. Cần xem lại khấu trừ thuế cho cá nhân. |
@@ -99,8 +99,8 @@ Trang này làm mục 3 trong đề xuất của người dùng ngày 21/12/2026
 
 **Muốn mở lại tải ảnh** cần quyết định riêng của người dùng, cùng: nhà cung cấp lọc ảnh tự động, hàng chờ duyệt bằng người, đối chiếu hash CSAM đã biết, quy trình báo cáo và gỡ có SLA, rà chính sách Store và duyệt chi phí.
 
-## 4. Quyết định đang chờ
+## 4. Quyết định
 
-| ID | Câu hỏi | Đề xuất | Tác động nếu chưa quyết |
-|---|---|---|---|
-| CC-01 | 5% tính trên doanh thu thuần (sau phí Store, thuế, hoàn tiền) hay trên giá người chơi trả? | Doanh thu thuần | Chỉ chặn phần trả tiền cho nhà sáng tạo. Không chặn phần còn lại vì Creator Code còn chờ G2. |
+| ID | Câu hỏi | Kết quả |
+|---|---|---|
+| CC-01 | 5% tính trên doanh thu thuần hay giá người chơi trả? | **Doanh thu thuần** (sau phí Store, thuế, hoàn tiền). Người dùng chốt 21/12/2026. |

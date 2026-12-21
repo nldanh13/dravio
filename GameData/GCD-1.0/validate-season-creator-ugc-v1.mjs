@@ -44,7 +44,7 @@ t(cc.attribution.applies_to.every(k=>kinds.has(k)),'only cosmetic products');
 t(mv2.invariants.grants_forbidden.includes('resource')&&mv2.invariants.grants_forbidden.includes('diamond'),'products stay cosmetic per V2');
 const rs=cc.revenue_share;
 t(rs.percent===5&&rs.base_options.includes(rs.base_recommended),'5% with listed base');
-t(rs.base==='PENDING_CC-01'?c.pending_user_decisions.includes('CC-01_revenue_share_base'):rs.base_options.includes(rs.base),'base decided or pending');
+t(rs.base==='net_after_store_fee_tax_refund'&&c.decided['CC-01_revenue_share_base'].startsWith(rs.base)&&!c.pending_user_decisions.length,'CC-01: 5% of net revenue');
 t(rs.hold_days_for_refund>=60&&rs.refund_clawback===true,'refund hold and clawback');
 t(cc.fraud_guards.creator_own_accounts_excluded&&cc.fraud_guards.linked_accounts_excluded,'no self-referral');
 t(cc.creator_requirements.adult&&cc.creator_requirements.ad_disclosure_required&&cc.creator_requirements.written_contract,'creator obligations');

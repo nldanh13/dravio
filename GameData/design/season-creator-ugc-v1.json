@@ -5,9 +5,8 @@
   "enabled": false,
   "production_allowed": false,
   "authority": "candidate_only_CURRENT_and_manifest_win",
-  "pending_user_decisions": [
-    "CC-01_revenue_share_base"
-  ],
+  "pending_user_decisions": [],
+  "decided": {"CC-01_revenue_share_base": "net_after_store_fee_tax_refund (user 2026-12-21)"},
   "conquest_season": {
     "id": "CONQUEST_SEASON_V1",
     "feature": "P3",
@@ -127,7 +126,7 @@
     },
     "revenue_share": {
       "percent": 5,
-      "base": "PENDING_CC-01",
+      "base": "net_after_store_fee_tax_refund",
       "base_options": ["net_after_store_fee_tax_refund", "gross_price_paid"],
       "base_recommended": "net_after_store_fee_tax_refund",
       "hold_days_for_refund": 60,
