@@ -120,6 +120,8 @@ namespace Dravio.UI.World
 
         void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color color, float alpha)
         {
+            // Sprites/Default does not convert mesh vertex colors in Linear.
+            if (QualitySettings.activeColorSpace == ColorSpace.Linear) color = color.linear;
             color.a = alpha;
             int i = _cursor;
             _vertices[i] = a;

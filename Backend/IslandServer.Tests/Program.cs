@@ -316,6 +316,29 @@ internal static class Program
                 firstRecord.Tactics == "nearest" &&
                 BattleBytes(firstRecord.Outcome).SequenceEqual(BattleBytes(fight.Battle)),
             "First battle and its cold retry must produce a single matching record");
+        // Risk batch 6: the captured input replays the reported battle exactly,
+        // and a changed dragon is detected instead of silently "reproducing".
+        var captured = File.ReadAllBytes(Path.Combine(directory, BattleCapture.FileName));
+        Require(BattleCapture.Replay(captured, out var replayed) &&
+                BattleBytes(replayed.Battle).SequenceEqual(BattleBytes(fight.Battle)),
+            "Captured battle input did not replay the same battle");
+        var input = BattleCapture.Decode(captured);
+        var altered = IslandSnapshotCodec.Decode(input.Island);
+        altered.Dragons.Single(d => d.Id == first).Level += 20;
+        Require(!BattleCapture.Replay(BattleCapture.Encode(input.Now, IslandSnapshotCodec.Encode(altered),
+                input.Request, input.ReceiptHash), out _), "Replay ignored a changed battle input");
+        var replayTool = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
+        {
+            ArgumentList = { typeof(IslandSession).Assembly.Location, "--replay-battle",
+                Path.Combine(directory, BattleCapture.FileName) },
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true
+        };
+        using (var tool = Process.Start(replayTool))
+        {
+            string printed = tool.StandardOutput.ReadToEnd();
+            Require(tool.WaitForExit(30000) && tool.ExitCode == 0 && printed.StartsWith("MATCH"),
+                "Replay command did not reproduce the captured battle");
+        }
 
         // All rematches share a timestamp. Sorting by time alone could retain
         // the wrong fight or lose a result. Vary slots and tactics each time.
@@ -626,8 +649,10 @@ internal static class Program
         try
         {
             RoomWorkerTests.Run(root.FullName);
+            FeaturePauseTests.Run(root.FullName);
             ServerClockAuthority(Path.Combine(root.FullName, "clock"));
             VirtualCalendar(Path.Combine(root.FullName, "calendar"));
+            OfflineCatchUpTests.Run(root.FullName);
             ExpeditionTests.Run(root.FullName);
             SurvivalTests.Run(root.FullName);
             BreedingDraws();
@@ -636,6 +661,7 @@ internal static class Program
             if (!string.IsNullOrEmpty(realtime))
                 await RealtimePlayer(realtime, Path.Combine(root.FullName, "Đảo thời gian thực"));
             ProcessRestarts(Path.Combine(root.FullName, "Hồ sơ đảo"));
+            Environment.SetEnvironmentVariable("DRAVIO_BATTLE_CAPTURE", "1");
             PlayThrough(Path.Combine(root.FullName, "journey"));
         }
         finally { root.Delete(true); }

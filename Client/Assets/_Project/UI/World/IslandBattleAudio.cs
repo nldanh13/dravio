@@ -124,7 +124,7 @@ namespace Dravio.UI.World
         {
             // A generated Boot scene often has no listener at all. Reuse a
             // scene listener if one is active and leave it alone on disposal.
-            var listeners = Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None);
+            var listeners = Object.FindObjectsByType<AudioListener>();
             if (!Array.Exists(listeners, l => l.isActiveAndEnabled)) _root.AddComponent<AudioListener>();
             for (int i = 0; i < _voices.Length; ++i)
             {

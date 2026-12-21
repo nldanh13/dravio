@@ -26,6 +26,11 @@ namespace Dravio.UI.Dev
         UiButton _night, _lang, _scale, _offline, _probe, _fresh, _skin, _slots, _boot;
         Coroutine _fade;
 
+        void OnLangChanged(Lang _) => Relabel();
+
+        // Loc.Changed is static: unsubscribe or the destroyed overlay keeps receiving it.
+        void OnDestroy() => Loc.Changed -= OnLangChanged;
+
         public static DevOverlay Create(GameContext ctx)
         {
             if (!Debug.isDebugBuild) return null;
@@ -61,7 +66,7 @@ namespace Dravio.UI.Dev
             o._slots = o.Add(bar, "dev.slots", o.ToggleSlots);
             o._boot = o.Add(bar, "dev.boot", () => ctx.Root.Open("boot"));
             o.Relabel();
-            Loc.Changed += _ => o.Relabel();
+            Loc.Changed += o.OnLangChanged;
 
             // Bảng mặc định ẩn để không che đảo và hướng dẫn; nhớ lựa chọn giữa các lần chạy.
             var toggle = Ui.Button(safe, ButtonKind.Secondary, "Dev", "dev.toggle", new Vector2(ToggleW, ToggleH));

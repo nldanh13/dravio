@@ -49,6 +49,9 @@ namespace Dravio.DragonAddressables.Editor
             entry.address = DragonModelPack.Key(pack.SkinId, pack.Slot);
             AssetDatabase.SaveAssets();
             Debug.Log(report + "\nAddressables: " + entry.address, pack);
+            // A new pack can share a shader or texture with an existing one.
+            var duplicates = DuplicateDependencyCheck.Find(settings);
+            if (duplicates.Count > 0) Debug.LogWarning(DuplicateDependencyCheck.Report(duplicates));
         }
     }
 }

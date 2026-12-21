@@ -23,6 +23,13 @@ namespace Dravio.UI.World
         // Calibrate the 70% gameplay level to allow pan even on a wide
         // landscape viewport. The long distance to world view uses its own range.
         public const float MidDistance = 64f;
+        /// <summary>
+        /// Khung mở màn đảo: gần hơn mức vừa để vùng đã xây chiếm phần lớn màn (nhà chính 5 × 5 ≈ 1/4 chiều cao),
+        /// nới ra tối đa tới mức vừa khi vùng đã xây rộng hơn <see cref="BuiltAreaScreenShare"/> bề ngang màn.
+        /// </summary>
+        public const float StartDistance = 46f, BuiltAreaScreenShare = 0.6f;
+        /// <summary>Phần bề ngang màn dùng để đẩy cụm nhà mở màn sang trái, tránh cột nút bên phải.</summary>
+        public const float HudShiftShare = 0.06f;
         public float Zoom01 => Distance <= MidDistance
             ? Mathf.Lerp(1f, DefaultIslandZoom, Mathf.InverseLerp(NearDistance, MidDistance, Distance))
             : Mathf.Lerp(DefaultIslandZoom, 0f, Mathf.InverseLerp(MidDistance, FarDistance, Distance));
@@ -103,6 +110,9 @@ namespace Dravio.UI.World
             }
         }
 
+        /// <summary>Điểm nhìn sau khi giới hạn trong đảo ở khoảng cách cho trước (để so khung mặc định).</summary>
+        public Vector3 Clamped(Vector3 focus, float distance) => Clamp(focus, distance);
+
         // Clamp the projected ground footprint as well as the focus. If the
         // viewport is larger than the island at overview zoom, pin that axis
         // to the island center instead of allowing a pan into empty ocean.
@@ -145,7 +155,28 @@ namespace Dravio.UI.World
             if (previous != Overview) OverviewChanged?.Invoke(Overview);
         }
 
-        float DpToPx => Screen.height / Theme.Tokens.CanvasDp.y;
+        /// <summary>Camera đảo đang hoạt động gần nhất (cho kiểm tra trong khung hình của hoạt ảnh).</summary>
+        static IslandCamera _active;
+        static int _planesFrame = -1;
+        static readonly Plane[] Planes = new Plane[6];
+
+        /// <summary>
+        /// Điểm có nằm trong khung camera đảo không (nới <paramref name="radius"/> mét). Không có camera đảo thì coi như thấy,
+        /// để chân dung, trận và ảnh chụp không bị dừng hoạt ảnh. Mặt phẳng tính một lần mỗi khung.
+        /// </summary>
+        public static bool InView(Vector3 world, float radius)
+        {
+            var cam = _active != null && _active.isActiveAndEnabled ? _active.Cam : null;
+            if (cam == null || !cam.enabled) return true;
+            if (_planesFrame != Time.frameCount)
+            {
+                GeometryUtility.CalculateFrustumPlanes(cam, Planes);
+                _planesFrame = Time.frameCount;
+            }
+            return GeometryUtility.TestPlanesAABB(Planes, new Bounds(world, Vector3.one * (2f * radius)));
+        }
+
+        float DpToPx => Theme.CanvasFit.PixelsPerUnit;
 
         void Update()
         {
@@ -171,6 +202,15 @@ namespace Dravio.UI.World
                 }
             }
             Apply();
+            _active = this;
+            Dravio.Core.AnimationLod.CameraDistance = Distance;
+        }
+
+        void OnDisable()
+        {
+            if (_active != this) return;
+            _active = null;
+            Dravio.Core.AnimationLod.CameraDistance = 0;
         }
 
         // IMGUI HUD is outside EventSystem; a caller may supply its actual screen regions.

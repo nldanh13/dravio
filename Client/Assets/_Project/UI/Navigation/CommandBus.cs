@@ -356,8 +356,12 @@ namespace Dravio.UI.Navigation
             {
                 if (c.Biology) continue;
                 if (c.Breed) _ctx.Root.Toast(Loc.Get("ui.toast.breed_done"), ToastKind.Success);
-                else _ctx.Root.Toast(Loc.Format("ui.toast.upgrade_done", ("building", c.BuildingName.Get(Loc.Current)), ("n", c.Level.ToString())),
-                    ToastKind.Success);
+                else
+                {
+                    _ctx.Root.Toast(Loc.Format("ui.toast.upgrade_done", ("building", c.BuildingName.Get(Loc.Current)), ("n", c.Level.ToString())),
+                        ToastKind.Success);
+                    Dravio.Core.Haptics.Play(Dravio.Core.HapticKind.Confirm, Time.unscaledTimeAsDouble);
+                }
             }
         }
 

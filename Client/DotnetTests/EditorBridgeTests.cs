@@ -328,6 +328,77 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public async Task Reopened_completed_tutorial_ignores_stale_island_step_without_blocking_writes()
+        {
+            using var fixture = new TutorialControllerFixture(10);
+            using (var first = fixture.CreateBridge())
+            {
+                await first.Connect();
+                await first.SendStep("tutorial.complete");
+                Assert.AreEqual(11, ControllerFrame(first).Snapshot.CompletedSteps.Length);
+            }
+
+            using var reopened = fixture.CreateBridge();
+            await reopened.Connect();
+            var before = ControllerFrame(reopened);
+            Assert.IsTrue(before.CanStart, before.Status);
+            Assert.IsTrue(reopened.TutorialCompleted);
+            int calls = fixture.Requests.Count;
+            string snapshot = JsonSerializer.Serialize(before.Snapshot, Fields);
+
+            await reopened.SendStep("tutorial.complete");
+            var after = ControllerFrame(reopened);
+            Assert.IsTrue(after.CanStart, after.Status);
+            Assert.AreEqual(BridgeCore.LocalConnectionReason.None, after.ConnectionReason);
+            Assert.AreEqual(snapshot, JsonSerializer.Serialize(after.Snapshot, Fields));
+            Assert.AreEqual(calls, fixture.Requests.Count, "A stale island callback must not send a new request");
+            Assert.AreEqual(1, fixture.Store.Writes);
+            Assert.AreEqual(1, fixture.Store.Deletes);
+        }
+
+        [Test]
+        public async Task Lost_final_receipt_survives_reopen_and_only_exact_retry_releases_writes()
+        {
+            using var fixture = new TutorialControllerFixture(10);
+            fixture.LoseFinalReceipt = true;
+            string requestId;
+            using (var first = fixture.CreateBridge())
+            {
+                await first.Connect();
+                await first.SendStep("tutorial.complete");
+                Assert.IsTrue(ControllerFrame(first).Pending);
+                requestId = fixture.Store.Saved.RequestId;
+            }
+
+            using var reopened = fixture.CreateBridge();
+            await reopened.Connect();
+            var pending = ControllerFrame(reopened);
+            Assert.AreEqual(11, pending.Snapshot.CompletedSteps.Length);
+            Assert.IsFalse(pending.CanStart);
+            Assert.IsTrue(pending.Pending);
+            Assert.IsTrue(reopened.TutorialCompleted);
+            int calls = fixture.Requests.Count;
+            string snapshot = JsonSerializer.Serialize(pending.Snapshot, Fields);
+
+            await reopened.SendStep("tutorial.complete");
+            var unchanged = ControllerFrame(reopened);
+            Assert.IsTrue(unchanged.Pending);
+            Assert.AreEqual(pending.ConnectionReason, unchanged.ConnectionReason);
+            Assert.AreEqual(calls, fixture.Requests.Count);
+            Assert.AreEqual(requestId, fixture.Store.Saved.RequestId);
+
+            await reopened.RetryPending();
+            var ready = ControllerFrame(reopened);
+            Assert.IsTrue(ready.CanStart, ready.Status);
+            Assert.IsFalse(ready.Pending);
+            Assert.AreEqual(snapshot, JsonSerializer.Serialize(ready.Snapshot, Fields));
+            Assert.AreEqual(requestId, fixture.LastMutation.GetProperty("request_id").GetString());
+            Assert.AreEqual(1, fixture.FinalCommits);
+            Assert.AreEqual(1, fixture.Store.Writes);
+            Assert.AreEqual(1, fixture.Store.Deletes);
+        }
+
+        [Test]
         public async Task Incomplete_tutorial_next_submits_final_step_and_publishes_verified_completion()
         {
             using var fixture = new TutorialControllerFixture(10);
@@ -467,7 +538,9 @@ namespace Dravio.Tests
             readonly string directory, descriptor;
             readonly Task serving;
             int completedSteps;
-            public bool DenyReads;
+            public bool DenyReads, LoseFinalReceipt;
+            public int FinalCommits;
+            string finalRequest;
             public JsonElement LastMutation;
             public readonly ConcurrentQueue<string> Requests = new ConcurrentQueue<string>();
             public readonly TutorialPendingStore Store = new TutorialPendingStore();
@@ -521,10 +594,23 @@ namespace Dravio.Tests
                     {
                         using var request = JsonDocument.Parse(new string(body));
                         LastMutation = request.RootElement.Clone();
-                        completedSteps = 11;
-                        response = JsonSerializer.Serialize(new {
-                            status = "committed", request_id = LastMutation.GetProperty("request_id").GetString(),
-                            server_time = Timestamp, revision = 11,
+                        string requestId = LastMutation.GetProperty("request_id").GetString();
+                        if (completedSteps == 10)
+                        {
+                            completedSteps = 11;
+                            finalRequest = requestId;
+                            FinalCommits++;
+                        }
+                        if (requestId != finalRequest)
+                            throw new InvalidOperationException("The completed fixture received an unexpected final request");
+                        if (LoseFinalReceipt)
+                        {
+                            LoseFinalReceipt = false;
+                            status = 503;
+                            response = "{}";
+                        }
+                        else response = JsonSerializer.Serialize(new {
+                            status = "committed", request_id = requestId, server_time = Timestamp, revision = 11,
                             result = new { step_id = "TUT_011", tutorial_done = true }, ledger_ids = Array.Empty<string>() });
                     }
                     else { status = 404; response = "{}"; }

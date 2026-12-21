@@ -213,6 +213,8 @@ namespace Dravio.UI.Screens
                 Pause(true);
                 return;
             }
+            // Đang xem trận thì giữ sáng màn hình; tạm dừng hoặc xem xong thì trả lại chế độ tự tắt.
+            if (!_paused) Dravio.Core.ScreenWake.Request(Time.unscaledTime, "battle_replay");
             float dt = _paused || _seeking ? 0 : Mathf.Min(.25f, Time.unscaledDeltaTime);
             float advance = dt * SettingsStore.Current.ReplaySpeed;
             int end = ReplayPresenter.EndTick(_outcome);

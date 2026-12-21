@@ -40,10 +40,8 @@ namespace Dravio.App
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 10;
             _scaler = Root.gameObject.AddComponent<CanvasScaler>();
-            _scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            CanvasFit.Apply(_scaler);
             _scaler.referenceResolution = Tokens.CanvasDp;
-            _scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            _scaler.matchWidthOrHeight = 1;
             _raycaster = Root.gameObject.AddComponent<GraphicRaycaster>();
             if (UnityEngine.Object.FindAnyObjectByType<EventSystem>() == null)
             {

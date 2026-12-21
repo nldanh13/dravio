@@ -53,11 +53,20 @@ namespace Dravio.UI.Theme
             return LineIcon(key, paths);
         }
 
+        /// <summary>Biểu tượng hình học của nguyên tố (Core ElementGlyphs), trắng trên nền trong suốt để tô theo chip.</summary>
+        public static Sprite ElementIcon(string elementId)
+        {
+            var paths = Dravio.Core.Procedural.ElementGlyphs.Paths(elementId);
+            if (paths == null) return null;
+            string key = "element:" + elementId;
+            if (Cache.TryGetValue(key, out var cached) && cached != null) return cached;
+            return LineIcon(key, paths, 1.1f);
+        }
+
         // Original 24-unit line art, rasterised once per key with a soft edge.
-        static Sprite LineIcon(string key, float[][] paths)
+        static Sprite LineIcon(string key, float[][] paths, float halfStroke = 0.9f)
         {
             const int size = 96;
-            const float halfStroke = 0.9f;
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
             {
                 wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear,

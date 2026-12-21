@@ -31,7 +31,7 @@ Luồng phòng thủ: lưu bố cục hợp lệ → đăng ký matchmaking → 
 |D14.19|Ủy quyền|Sau raid hợp lệ bị thiệt hại, khiên 12 giờ; nếu thua và mất loot thì 24 giờ, lấy mốc dài nhất, không cộng dồn vô hạn.|
 |D14.20|Ủy quyền|Khiên không bán trong bản đầu; không cho tấn công đảo đang được bảo vệ; hành vi tấn công chủ động kết thúc khiên cá nhân có xác nhận.|
 |D14.21|Ủy quyền|Kho bảo vệ tuyệt đối min(số dư,ngưỡng) từng tài nguyên, kim cương luôn miễn nhiễm; không giảm bảo vệ do công trình bị phá trong snapshot.|
-|D14.22|Ủy quyền|Chỉ loot vàng/thức ăn/gỗ/đá/tinh thể vượt ngưỡng, không item, trứng, rồng, gear, tiền premium.|
+|D14.22|Duy Anh chốt 2026-12-21|Chỉ loot vàng/thức ăn/gỗ/đá/tinh thể vượt ngưỡng. Không bao giờ loot item (gồm nguyên liệu nâng sao, đá và nguyên liệu tiến hóa), trứng, rồng, gear, tiền premium: các loại này được bảo vệ 100%.|
 |D14.23|Ủy quyền|Trần loot từng loại = min(phần vượt tại snapshot, phần vượt hiện tại, 10% phần vượt snapshot, trần thời đại và tải đội); làm tròn xuống.|
 |D14.24|Ủy quyền|Tải chung dùng đơn vị cargo có trọng số; server phân bổ theo tỷ trọng loot hiển thị, không vượt từng trần.|
 |D14.25|Ủy quyền|Tài nguyên đặt trước vẫn thuộc số dư và có thể bị cướp phần vượt; phần chi phí đã trừ không bị cướp.|

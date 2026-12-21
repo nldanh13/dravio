@@ -65,9 +65,9 @@ Kiểm thử đề xuất: rồng tối đa ba và đúng một chủ đạo; t�
 |D09.25|E|Kháng riêng theo 9 nguyên tố, kể cả không sở hữu; có trần, không miễn nhiễm mặc định.|
 |D09.26|E|Xuyên kháng theo nguyên tố thực tế, thành thạo/năng lực/gear/tiềm năng/tiến hóa/ngữ cảnh, có trần.|
 |D09.27|E|Phản ứng theo hiệu ứng hợp lệ, thứ tự, trạng thái, thành thạo và giới hạn.|
-|D09.28|E|Trạng thái từ hành động hợp lệ, giới hạn thời gian/cường độ/điều kiện.|
-|D09.29|E|Cộng dồn hiệu ứng theo mạnh nhất/làm mới/thay thế/cộng có giới hạn và trần mục tiêu.|
-|D09.30|E|Thanh tẩy xóa/giảm trạng thái/cộng dồn/thời gian, không mặc định hồi máu/miễn nhiễm hay độc quyền Quang.|
+|D09.28|Duy Anh chốt 2026-12-21|Trạng thái từ hành động hợp lệ, giới hạn thời gian/cường độ/điều kiện. Khống chế cứng (Trói, Đóng băng) tối đa 3 giây trong mỗi 10 giây; khi một khống chế cứng kết thúc, mục tiêu miễn nhiễm khống chế cứng 1 giây (`hard_cc_immunity_seconds`), lần áp trong cửa sổ này hiện "Kháng".|
+|D09.29|Duy Anh chốt 2026-12-21|Cùng một trạng thái chỉ làm mới thời gian, không cộng mức. Nhiều hiệu ứng cùng chỉ số (khác loại hay khác nguồn, ví dụ Ướt −10% và Nặng nề −20% tốc độ) không cộng: chỉ tính buff mạnh nhất và debuff mạnh nhất của chỉ số đó (`same_stat_modifier_rule`).|
+|D09.30|Duy Anh chốt 2026-12-21|Thanh tẩy xóa/giảm trạng thái/thời gian, không mặc định hồi máu/miễn nhiễm hay độc quyền Quang. Ba tầng (`dispel_tiers`): cơ bản (trạng thái nguyên tố trừ Trói, buff/debuff chỉ số) mọi thanh tẩy xóa được; khống chế cứng (Trói, Đóng băng) chỉ thanh tẩy mạnh; khóa (cơ chế boss/màn, khiên, hiệu ứng gắn cờ) không bao giờ.|
 |D09.31|A|Nguyên tố không ảnh hưởng môi trường; thích ứng loài/sinh học vẫn độc lập.|
 |D09.32|A|Nguyên tố không ảnh hưởng sản xuất.|
 |D09.33|A|Nguyên tố không ảnh hưởng xây dựng.|
