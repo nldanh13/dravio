@@ -611,7 +611,7 @@ namespace Dravio.Core.Text
             add("ui.dprof.tab.gear", "Trang bị", "Gear");
             add("ui.dprof.tab.evo", "Tiến hóa", "Evolution");
             add("ui.dprof.mode.advanced", "Chi tiết rồng", "Dragon details");
-            add("ui.dprof.mode.simple", "Đơn giản", "Simple");
+            add("ui.dprof.mode.simple", "Thu gọn", "Simple view");
             add("ui.mail.title", "Hộp thư", "Mail");
             add("ui.mail.tab.reward", "Phần thưởng", "Rewards");
             add("ui.mail.tab.notice", "Thông báo", "Notices");

@@ -241,12 +241,12 @@ Thanh đầu panel: `bld.title` (tên + cấp, 26 sp), `bld.tabs` (Thông tin ·
 | `dpanel.feed` | C-01 | "Cho ăn" + 🍖 số | 64 | DP | khóa (no 100, thiếu thức ăn) · chờ | `UI_dragon_profile_feed` |
 
 ### C3. `dragon_profile` — W06, W26–W29
-Chung: `dprof.model` (mô hình xoay, 300 × 300), `dprof.prev` / `dprof.next` (‹ ›, 48), `dprof.tabs` (5 tab dọc, 56 mỗi tab, chấm khi có việc), `dprof.more` (⋯: Đổi tên, Thả rồng nếu có).
+Chung: `dprof.model` (chân dung 152 × 152 trong thẻ rồng cột trái 248 dp; danh tính và cấp ngay dưới, luôn thấy ở mọi tab), `dprof.prev` / `dprof.next` (‹ › hai bên chân dung, 48), `dprof.tabs` (5 tab dọc, 56 mỗi tab, chấm khi có việc), `dprof.more` (⋯: Đổi tên, Thả rồng nếu có).
 
 **Tab Tổng quan** (W06)
 | Mã | Loại | Nội dung | Cỡ | Trạng thái | Khi chạm |
 |---|---|---|---|---|---|
-| `dprof.ov.identity` | chip + chữ | Nguyên tố · loài · độ hiếm · giai đoạn tuổi | 16 sp | — | Chip: chú giải |
+| `dprof.ov.identity` | chip + chữ | Nguyên tố · loài · độ hiếm · giai đoạn tuổi (cột trái, dưới chân dung) | 12 sp | — | Chip: chú giải |
 | `dprof.ov.level` | C-10 | Cấp + XP | 12 cao | — | — |
 | `dprof.ov.bio` | C-11 | Ba chỉ số + chữ trạng thái và lý do | 3 × 48 | bình thường · đói · bảo tồn | Chạm "?" : giải thích ngưỡng |
 | `dprof.ov.combat` | lưới 2 × 3 | HP, Tấn công, Phòng thủ, Tốc độ, Chí mạng, Kháng | 16 sp | — | Giữ: giải thích |
