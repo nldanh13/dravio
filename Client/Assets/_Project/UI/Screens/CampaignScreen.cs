@@ -20,6 +20,8 @@ namespace Dravio.UI.Screens
     {
         Text _player, _save, _previous, _away, _wins, _roster, _dragon, _vitals;
         UiButton _sync, _resume, _previousDragon, _nextDragon, _pve, _codex;
+        UiButton _chart;
+        Text _chartUnlock;
         ProgressBar _progress, _health;
         RectTransform _jobs, _selected, _storage;
         readonly List<(string id, UiButton view)> _rows = new List<(string, UiButton)>();
@@ -70,7 +72,18 @@ namespace Dravio.UI.Screens
             _previous = Line(island, "last_visit", Tokens.TypeCaption, Tokens.TextSecondary);
             _away = Line(island, "while_away", Tokens.TypeBody, Tokens.Info, true);
             Line(island, "storage", Tokens.TypeCaption, Tokens.TextSecondary).text =
-                Loc.Get(Ctx.CampaignRealtime ? "ui.campaign.realtime" : "ui.campaign.local");
+                Loc.Get(Ctx.CampaignRealtime && RealmPanel.Available ? "ui.campaign.realm" :
+                    Ctx.CampaignRealtime ? "ui.campaign.realtime" : "ui.campaign.local");
+            _chart = Button(island, "world_map", Loc.Get("ui.world.title"), () =>
+            {
+                if (!WorldMapPresenter.Available(Ctx.State)) return;
+                // Leave room for the map and its battle replay on the two-view stack.
+                var root = Ctx.Root;
+                root.CloseAllScreens();
+                root.Open("world_map");
+            });
+            _chartUnlock = Line(island, "chart_unlock", Tokens.TypeCaption, Tokens.TextSecondary);
+            _chartUnlock.text = Loc.Get("ui.campaign.chart");
 
             var journey = Card(left, "Journey");
             _wins = Line(journey, "wins", Tokens.TypeBody, Tokens.TextPrimary, true);
@@ -201,6 +214,9 @@ namespace Dravio.UI.Screens
             if (!isActiveAndEnabled) return;
             var s = Ctx.State;
             var a = s.Account;
+            bool chart = WorldMapPresenter.Available(s);
+            _chart.gameObject.SetActive(chart);
+            _chartUnlock.gameObject.SetActive(s.World.Enabled && !chart);
             _player.text = Loc.Format("ui.campaign.greeting", ("name", a.LeaderName), ("hq", a.HqLevel.ToString()));
             _save.text = SaveStatus(Ctx, false);
             _save.color = !s.Online ? Tokens.Warning : s.Pending.Count > 0 || s.Syncing ? Tokens.Info : Tokens.SuccessText;

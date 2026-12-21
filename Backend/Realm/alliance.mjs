@@ -1,0 +1,296 @@
+// Invitation-only realms. Membership and raid results are separate from island
+// inventory. No fees, player-to-player transfers or P1 rewards are issued here.
+import { randomUUID } from 'node:crypto';
+
+const presets = new Set(['Xin chào!', 'Cùng tập kết nhé!', 'Tôi sẵn sàng!', 'Cảm ơn!']);
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+function deny(message) {
+  throw Object.assign(new Error(message), { publicMessage: message });
+}
+
+function fold(s) {
+  return s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('đ', 'd')
+    .replace(/[^a-z0-9]/g, '');
+}
+
+export function cleanText(value, { guild = false, freeChat = false } = {}) {
+  if (typeof value !== 'string' || value.length > 500)
+    deny('Nội dung không hợp lệ.');
+  const text = value.normalize('NFKC').trim().replace(/ +/gu, ' ');
+  if (!guild && !freeChat && !presets.has(text)) deny('Hãy chọn một câu có sẵn.');
+  const length = Array.from(text).length;
+  if (guild ? (length < 3 || length > 24 || !/^[\p{L}\p{N} ]+$/u.test(text)) :
+    (!length || length > 200 || !/^[\p{L}\p{N} .,!?\-:()]+$/u.test(text))) {
+    deny(guild ? 'Tên liên minh cần từ 3 đến 24 chữ hoặc số.' : 'Tối đa 200 ký tự. Chỉ gửi văn bản.');
+  }
+  const flat = fold(text);
+  const words = flat.replace(/[013457]/g, x => ({ 0:'o', 1:'i', 3:'e', 4:'a', 5:'s', 7:'t' })[x]);
+  if (!flat || /\p{N}{9}/u.test(text.replace(/[^\p{N}]/gu, '')) ||
+      /\.(?:com|vn|net|me|org|gg|io|xyz|app|link|ly)\b/i.test(text.replaceAll(' ', '')) ||
+      /https?|www|admin|nhanviendravio|hotrochinhthuc|banacc|napho|kimcuonggiare|caythue|facebook|zalo|telegram|discord|tiktok|acong|ditme|damdit|chochet/.test(words))
+    deny('Không gửi thông tin cá nhân, liên kết hoặc nội dung không phù hợp.');
+  return text;
+}
+
+function nickname(name) {
+  try { return cleanText(name, { guild: true }); }
+  catch { return 'Thủ lĩnh'; }
+}
+
+// Only server snapshots contribute. Solo attacks cannot break the sentry's
+// shield. Five volleys against 2250 HP decide the encounter without any loot.
+export function raidResult(powers) {
+  if (powers.length < 2) return 'Thất bại · Cần ít nhất hai đội để phá khiên.';
+  const damage = powers.reduce((sum, power) => sum + power, 0);
+  const turns = Math.ceil(2250 / damage);
+  return turns <= 5 ? 'Chiến thắng · Hạ Vệ Binh sau ' + turns + ' lượt!'
+    : 'Thất bại · Vệ Binh còn ' + (2250 - 5 * damage) + ' HP sau 5 lượt.';
+}
+
+async function transaction(pool, fn) {
+  const db = await pool.connect();
+  try {
+    await db.query('BEGIN');
+    const result = await fn(db);
+    await db.query('COMMIT');
+    return result;
+  } catch (e) {
+    await db.query('ROLLBACK').catch(() => {});
+    throw e;
+  } finally { db.release(); }
+}
+
+async function initialize(pool) {
+  await transaction(pool, async db => {
+    await db.query('SELECT pg_advisory_xact_lock(93421, 2)');
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS dravio_guilds (
+        realm_id text NOT NULL REFERENCES dravio_realms,
+        guild_id uuid NOT NULL,
+        name text NOT NULL, name_key text NOT NULL,
+        PRIMARY KEY (realm_id,guild_id), UNIQUE (realm_id,name_key)
+      );
+      CREATE TABLE IF NOT EXISTS dravio_members (
+        realm_id text NOT NULL, account_id uuid NOT NULL,
+        guild_id uuid, nickname text, joined_at timestamptz, rejoin_at timestamptz,
+        PRIMARY KEY (realm_id,account_id),
+        FOREIGN KEY (realm_id,account_id) REFERENCES dravio_profiles,
+        FOREIGN KEY (realm_id,guild_id) REFERENCES dravio_guilds
+      );
+      CREATE INDEX IF NOT EXISTS dravio_members_guild ON dravio_members (realm_id,guild_id);
+      CREATE TABLE IF NOT EXISTS dravio_messages (
+        realm_id text NOT NULL, guild_id uuid NOT NULL, sender uuid NOT NULL, nickname text NOT NULL,
+        sent_at timestamptz NOT NULL DEFAULT clock_timestamp(), body text NOT NULL,
+        preset boolean NOT NULL, FOREIGN KEY (realm_id,guild_id) REFERENCES dravio_guilds ON DELETE CASCADE
+      );
+      CREATE INDEX IF NOT EXISTS dravio_messages_channel ON dravio_messages (realm_id,guild_id,sent_at DESC);
+      CREATE INDEX IF NOT EXISTS dravio_messages_sender ON dravio_messages (realm_id,sender,sent_at DESC);
+      CREATE INDEX IF NOT EXISTS dravio_messages_expiry ON dravio_messages (realm_id,sent_at);
+      CREATE TABLE IF NOT EXISTS dravio_rallies (
+        realm_id text NOT NULL, guild_id uuid NOT NULL, raid_id uuid NOT NULL,
+        ends_at timestamptz NOT NULL DEFAULT clock_timestamp() + interval '60 seconds',
+        result text, PRIMARY KEY (realm_id,raid_id),
+        FOREIGN KEY (realm_id,guild_id) REFERENCES dravio_guilds ON DELETE CASCADE
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS dravio_rally_active
+        ON dravio_rallies (realm_id,guild_id) WHERE result IS NULL;
+      CREATE INDEX IF NOT EXISTS dravio_rally_recent ON dravio_rallies (realm_id,guild_id,ends_at DESC);
+      CREATE INDEX IF NOT EXISTS dravio_rally_expiry ON dravio_rallies (realm_id,ends_at) WHERE result IS NOT NULL;
+      CREATE TABLE IF NOT EXISTS dravio_raid_teams (
+        realm_id text NOT NULL, raid_id uuid NOT NULL, account_id uuid NOT NULL,
+        power integer NOT NULL CHECK (power > 0),
+        PRIMARY KEY (realm_id,raid_id,account_id),
+        FOREIGN KEY (realm_id,raid_id) REFERENCES dravio_rallies ON DELETE CASCADE
+      )`);
+  });
+}
+
+async function ensureOwner(db, realmId, fence) {
+  const valid = await db.query('SELECT 1 FROM dravio_realms WHERE realm_id=$1 AND fence=$2 FOR SHARE',
+    [realmId, fence]);
+  if (!valid.rowCount) deny('Phiên máy chủ đã hết hạn.');
+}
+
+// These are closed test realms, without a production archive. A bounded
+// batch in the background prevents a long outage from blocking fresh sends.
+async function prune(pool, realmId, fence) {
+  await transaction(pool, async db => {
+    await ensureOwner(db, realmId, fence);
+    await db.query(`DELETE FROM dravio_messages WHERE ctid IN (
+      SELECT ctid FROM dravio_messages WHERE realm_id=$1 AND sent_at<now()-interval '30 days'
+      ORDER BY sent_at LIMIT 1000 FOR UPDATE SKIP LOCKED)`, [realmId]);
+    await db.query(`DELETE FROM dravio_rallies WHERE realm_id=$1 AND raid_id IN (
+      SELECT raid_id FROM dravio_rallies WHERE realm_id=$1 AND result IS NOT NULL
+        AND ends_at<now()-interval '30 days' ORDER BY ends_at LIMIT 100 FOR UPDATE SKIP LOCKED)`, [realmId]);
+  });
+}
+
+// One statement gives one MVCC snapshot, including the membership check.
+// Guild IDs are public within a realm. Chat history starts at admission.
+const view = `
+  WITH me AS (
+    SELECT guild_id, joined_at FROM dravio_members WHERE realm_id=$1 AND account_id=$2
+  ), mine AS (
+    SELECT guild_id,name FROM dravio_guilds WHERE realm_id=$1 AND guild_id=(SELECT guild_id FROM me)
+  ), recent AS (
+    SELECT * FROM dravio_rallies WHERE realm_id=$1 AND guild_id=(SELECT guild_id FROM mine)
+    ORDER BY ends_at DESC LIMIT 1
+  )
+  SELECT
+    COALESCE((SELECT guild_id::text FROM mine),'') AS "guildId",
+    COALESCE((SELECT name FROM mine),'') AS "guildName",
+    COALESCE((SELECT json_agg(g) FROM (
+      SELECT g.guild_id AS id, g.name, count(m.account_id)::int AS count
+      FROM dravio_guilds g JOIN dravio_members m USING (realm_id,guild_id)
+      WHERE realm_id=$1 GROUP BY g.guild_id,g.name
+      ORDER BY (g.guild_id=(SELECT guild_id FROM mine)) DESC, g.name LIMIT 50
+    ) g),'[]') AS guilds,
+    COALESCE((SELECT json_agg(json_build_object('id',account_id,'name',nickname) ORDER BY joined_at)
+      FROM dravio_members WHERE realm_id=$1 AND guild_id=(SELECT guild_id FROM mine)),'[]') AS members,
+    COALESCE((SELECT json_agg(json_build_object('name',nickname,'text',body,
+      'at',floor(extract(epoch FROM sent_at))) ORDER BY sent_at)
+      FROM (SELECT nickname,body,sent_at FROM dravio_messages
+        WHERE realm_id=$1 AND guild_id=(SELECT guild_id FROM mine)
+          AND sent_at >= (SELECT joined_at FROM me) AND sent_at > now()-interval '30 days'
+          AND (preset OR $3) ORDER BY sent_at DESC LIMIT 30) c),'[]') AS chat,
+    (SELECT json_build_object('id',r.raid_id,'endsAt',ceil(extract(epoch FROM r.ends_at)),
+      'finished',r.result IS NOT NULL,'result',COALESCE(r.result,''),
+      'count',count(t.account_id),'joined',COALESCE(bool_or(t.account_id=$2),false))
+      FROM recent r LEFT JOIN dravio_raid_teams t USING (realm_id,raid_id)
+      GROUP BY r.raid_id,r.ends_at,r.result) AS rally
+  FROM dravio_realms WHERE realm_id=$1 AND fence=$4`;
+
+async function joinGuild(db, realm, actor, name, cmd, member) {
+  if (member.guild_id) deny('Bạn đã ở trong một liên minh.');
+  if (member.wait) deny('Cần chờ 24 giờ kể từ khi rời liên minh.');
+  let gid = cmd.id;
+  if (cmd.op === 'create') {
+    const label = cleanText(cmd.name, { guild: true });
+    gid = randomUUID();
+    const created = await db.query(`INSERT INTO dravio_guilds (realm_id,guild_id,name,name_key)
+      VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING`, [realm, gid, label, fold(label)]);
+    if (!created.rowCount) deny('Tên liên minh đã được sử dụng.');
+  } else {
+    if (typeof gid !== 'string' || !uuid.test(gid)) deny('Không tìm thấy liên minh.');
+    await lockGuild(db, realm, gid);
+    const seats = await db.query('SELECT count(*) AS n FROM dravio_members WHERE realm_id=$1 AND guild_id=$2',
+      [realm, gid]);
+    if (Number(seats.rows[0].n) >= 30) deny('Liên minh đã đủ 30 thành viên.');
+  }
+  await db.query(`UPDATE dravio_members SET guild_id=$3, nickname=$4, joined_at=clock_timestamp(), rejoin_at=NULL
+    WHERE realm_id=$1 AND account_id=$2`, [realm, actor, gid, name]);
+}
+
+async function lockGuild(db, realm, gid) {
+  const found = await db.query('SELECT 1 FROM dravio_guilds WHERE realm_id=$1 AND guild_id=$2 FOR UPDATE',
+    [realm, gid]);
+  if (!found.rowCount) deny('Không tìm thấy liên minh.');
+}
+
+async function sendMessage(db, realm, actor, gid, name, text) {
+  const limits = await db.query(`
+    SELECT count(*) FILTER (WHERE sent_at>clock_timestamp()-interval '5 seconds')>0 OR
+           count(*) FILTER (WHERE sent_at>clock_timestamp()-interval '10 seconds')>=3 OR
+           count(*) FILTER (WHERE sent_at>clock_timestamp()-interval '30 seconds')>=6 OR
+           count(*) FILTER (WHERE sent_at>clock_timestamp()-interval '60 seconds' AND body=$3)>=2 OR
+           count(*)>=20 AS blocked
+    FROM dravio_messages WHERE realm_id=$1 AND sender=$2
+      AND sent_at>clock_timestamp()-interval '10 minutes'`, [realm, actor, text]);
+  if (limits.rows[0].blocked) deny('Tin nhắn quá nhanh hoặc lặp lại. Vui lòng chờ.');
+  await db.query(`INSERT INTO dravio_messages (realm_id,guild_id,sender,nickname,body,preset)
+    VALUES ($1,$2,$3,$4,$5,$6)`, [realm, gid, actor, name, text, presets.has(text)]);
+}
+
+async function raid(db, realm, actor, gid, cmd, power) {
+  const active = (await db.query(`SELECT raid_id, ends_at<=clock_timestamp() AS due FROM dravio_rallies
+    WHERE realm_id=$1 AND guild_id=$2 AND result IS NULL`, [realm, gid])).rows[0];
+  let rid = active?.raid_id;
+  if (cmd.op === 'rally') {
+    if (active) deny('Đã có đợt tập kết. Hãy tham gia hoặc xem kết quả.');
+    rid = randomUUID();
+    await db.query('INSERT INTO dravio_rallies (realm_id,guild_id,raid_id) VALUES ($1,$2,$3)',
+      [realm, gid, rid]);
+  } else if (!active || rid !== cmd.id) deny('Đợt tập kết không còn hiệu lực.');
+  if (cmd.op === 'resolve') {
+    if (!active.due) deny('Chưa đến giờ xuất kích.');
+    const teams = await db.query('SELECT power FROM dravio_raid_teams WHERE realm_id=$1 AND raid_id=$2',
+      [realm, rid]);
+    await db.query('UPDATE dravio_rallies SET result=$3 WHERE realm_id=$1 AND raid_id=$2',
+      [realm, rid, raidResult(teams.rows.map(t => t.power))]);
+    return;
+  }
+  if (active?.due) deny('Đã hết thời gian tập kết.');
+  if (!Number.isSafeInteger(power) || power < 1 || power > 2147483647)
+    deny('Cần có rồng sẵn sàng chiến đấu.');
+  // Retrying support cannot resample the team's attack or count it twice.
+  await db.query(`INSERT INTO dravio_raid_teams (realm_id,raid_id,account_id,power)
+    VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING`, [realm, rid, actor, power]);
+}
+
+export async function createAllianceService({ pool, redis, realmId, notify, profile, fence }) {
+  const freeChat = process.env.DRAVIO_REALM_CHAT === 'private';
+  const topic = 'dravio:guild:changed:' + realmId;
+  await initialize(pool);
+  await prune(pool, realmId, fence);
+  const sub = redis.duplicate();
+  sub.on('error', () => {}); // Short interruptions are recovered on the next snapshot.
+  await sub.connect();
+  try { await sub.subscribe(topic, () => notify()); }
+  catch (e) { sub.destroy(); throw e; }
+  const cleanup = setInterval(() => prune(pool, realmId, fence).catch(() => {
+    process.stderr.write('Realm alliance retention pass deferred.\n');
+  }), 60000);
+  cleanup.unref();
+
+  async function snapshot(id) {
+    const p = profile(id);
+    if (!p || !(p.hq >= 5))
+      return { guildId: '', guildName: '', guilds: [], members: [], chat: [], rally: null, freeChat: false };
+    const result = await pool.query(view, [realmId, id, freeChat, fence]);
+    if (!result.rowCount) deny('Phiên máy chủ đã hết hạn.');
+    return { ...result.rows[0], freeChat };
+  }
+
+  async function action(id, command) {
+    await transaction(pool, async db => {
+      // Lock order is always host fence, member, then guild. Two joins racing
+      // for seat 30 and two commands by one account serialize independently.
+      await ensureOwner(db, realmId, fence);
+      const keys = [realmId, id];
+      await db.query(`INSERT INTO dravio_members (realm_id,account_id) VALUES ($1,$2)
+        ON CONFLICT DO NOTHING`, keys);
+      const member = (await db.query(`SELECT guild_id, rejoin_at>clock_timestamp() AS wait
+        FROM dravio_members WHERE realm_id=$1 AND account_id=$2 FOR UPDATE`, keys)).rows[0];
+      const p = profile(id);
+      if (!p || !(p.hq >= 5)) deny('Liên minh mở từ Nhà chính cấp 5.');
+      const name = nickname(p.name);
+      const op = command?.op;
+      if (op === 'create' || op === 'join')
+        return joinGuild(db, realmId, id, name, command, member);
+      const gid = member.guild_id;
+      if (!gid) deny('Bạn chưa tham gia liên minh.');
+      await lockGuild(db, realmId, gid);
+      if (op === 'leave') {
+        // Release a pending seat. Finalized raid teams stay immutable.
+        await db.query(`DELETE FROM dravio_raid_teams t USING dravio_rallies r
+          WHERE t.realm_id=$1 AND t.account_id=$2 AND r.guild_id=$3 AND r.realm_id=t.realm_id
+            AND r.raid_id=t.raid_id AND r.result IS NULL AND r.ends_at>clock_timestamp()`, [realmId, id, gid]);
+        await db.query(`UPDATE dravio_members SET guild_id=NULL, nickname=NULL, joined_at=NULL,
+          rejoin_at=clock_timestamp()+interval '24 hours' WHERE realm_id=$1 AND account_id=$2`, keys);
+        await db.query(`DELETE FROM dravio_guilds WHERE realm_id=$1 AND guild_id=$2 AND NOT EXISTS
+          (SELECT 1 FROM dravio_members WHERE realm_id=$1 AND guild_id=$2)`, [realmId, gid]);
+      } else if (op === 'chat') {
+        await sendMessage(db, realmId, id, gid, name, cleanText(command.text, { freeChat }));
+      } else if (op === 'rally' || op === 'support' || op === 'resolve') {
+        await raid(db, realmId, id, gid, command, p.power);
+      } else deny('Thao tác không hợp lệ.');
+    });
+    // Invalidate only after commit. No names, IDs or chat contents on Redis.
+    if (redis.isReady) await redis.publish(topic, '1').catch(() => notify());
+    else notify();
+  }
+  return { snapshot, action, async close() {
+    clearInterval(cleanup);
+    if (sub.isOpen) sub.destroy();
+  } };
+}

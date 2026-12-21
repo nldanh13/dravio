@@ -60,6 +60,14 @@ namespace Dravio.Domain.Fixtures
             return seed % 100 < 5; // ENGINE_V1 §5
         }
 
+        // Use precisely the same base stats, equipped gear and passives when
+        // projecting an eligible formation for a friendly realm duel.
+        internal (int hp, int atk, int def) FormationStats(IslandState island, DragonState d)
+        {
+            var unit = Create(island, d.SpeciesId, d.Level, d.ElementPrimary, 0, null, d);
+            return (unit.Max, unit.Attack(0), unit.Defense(0));
+        }
+
         Unit Create(IslandState island, string species, int level, string element, int slot, string priority, DragonState d = null)
         {
             var row = Catalog.Stats[species];

@@ -1494,6 +1494,76 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Campaign_world_hides_unexplored_islands_and_restores_flights_on_reentry()
+        {
+            bool reduced = Dravio.UI.Theme.DisplaySettings.ReducedMotion;
+            try
+            {
+                _ctx.Campaign = true;
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = true;
+                _root.Open("world_map");
+                Assert.AreEqual(0, _root.StackDepth, "A disabled campaign cannot be opened by a direct link");
+                var w = _ctx.State.World;
+                typeof(WorldState).GetProperty(nameof(WorldState.Enabled)).SetValue(w, true);
+                _ctx.State.NotifyChanged();
+                UxId.Find(_root.transform, "island.main.world").GetComponent<UiButton>().SimulateClick();
+                yield return null;
+                var poi = UxId.Find(_root.transform, "world.poi.POI_001");
+                Assert.IsTrue(poi.transform.parent.Find("Mist").gameObject.activeSelf);
+                Assert.IsFalse(poi.transform.parent.Find("Island").gameObject.activeSelf);
+                poi.GetComponent<UiButton>().SimulateClick();
+                yield return null;
+                var send = UxId.Find(_root.transform, "world.send").GetComponent<UiButton>();
+                Assert.IsFalse(send.Interactable);
+                UxId.Find(_root.transform, "world.pick.DRG_A2").GetComponent<UiButton>().SimulateClick();
+                Assert.IsTrue(send.Interactable);
+                Assert.AreEqual("Xem lộ trình", send.Label.text);
+                _root.Back();
+                var now = _ctx.Now;
+                w.Missions.Add(new Expedition
+                {
+                    Id = "flight", StartAt = now - 120, ArriveAt = now + 120, ReturnAt = now + 120, HomeAt = now + 360,
+                    DragonIds = new[] { "DRG_A2" }, PoiId = "POI_001", Path = new[] { "POI_019", "POI_001" },
+                });
+                _root.Open("world_map");
+                yield return null;
+                Assert.IsTrue(UxId.Find(_root.transform, "world.flight.flight").gameObject.activeInHierarchy);
+                var recall = UxId.Find(_root.transform, "world.send").GetComponent<UiButton>();
+                Assert.AreEqual("Gọi về", recall.Label.text);
+                recall.SimulateClick();
+                var confirm = UxId.Find(_root.transform, "world.send").GetComponent<UiButton>();
+                Assert.AreNotSame(recall, confirm, "A press on Recall must never release onto Confirm.");
+                Assert.IsFalse(recall.gameObject.activeSelf);
+                Assert.AreEqual("Xác nhận gọi về", confirm.Label.text);
+                _ctx.State.NotifyChanged();
+                Assert.AreSame(confirm, UxId.Find(_root.transform, "world.send").GetComponent<UiButton>());
+                _ctx.CampaignBusy = true;
+                _ctx.State.NotifyPresentationChanged();
+                var blocked = UxId.Find(_root.transform, "world.send").GetComponent<UiButton>();
+                Assert.IsFalse(blocked.Interactable);
+                _ctx.CampaignBusy = false;
+                _ctx.State.NotifyPresentationChanged();
+                Assert.AreNotSame(blocked, UxId.Find(_root.transform, "world.send").GetComponent<UiButton>(),
+                    "A held press on a disabled confirmation cannot commit after a server response.");
+                w.Discovered.Add("POI_001");
+                w.Missions.Clear();
+                _ctx.State.NotifyChanged();
+                yield return null;
+                poi = UxId.Find(_root.transform, "world.poi.POI_001");
+                Assert.IsFalse(poi.transform.parent.Find("Mist").gameObject.activeSelf);
+                Assert.IsTrue(poi.transform.parent.Find("Island").gameObject.activeSelf);
+                Assert.IsNull(UxId.Find(_root.transform, "world.flight.flight"));
+                _root.Back();
+                Assert.IsTrue(_root.World.Camera.InputEnabled);
+            }
+            finally
+            {
+                _ctx.Campaign = false;
+                Dravio.UI.Theme.DisplaySettings.ReducedMotion = reduced;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator World_zoom_coroutine_restores_camera_when_preview_is_revoked()
         {
             var camera = _root.World.Camera;

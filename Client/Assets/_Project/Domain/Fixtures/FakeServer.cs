@@ -122,6 +122,7 @@ namespace Dravio.Domain.Fixtures
         readonly IslandState _s;
         readonly P1Rules _rules;
         readonly Func<long> _now;
+        readonly Func<int, int> _breedDraw;
         readonly Dictionary<string, FakeReceipt> _byRequest = new Dictionary<string, FakeReceipt>(StringComparer.Ordinal);
         /// <summary>Số lần trả pending trước khi có kết quả trận (giả lease worker); 0 = trả ngay.</summary>
         public int BattlePendingPolls;
@@ -132,11 +133,13 @@ namespace Dravio.Domain.Fixtures
         (string endpoint, string target, string payload) _pendingBattle;
 
         /// <param name="now">Giờ máy chủ (giây unix); mặc định giờ máy.</param>
-        public FakeServer(IslandState state, P1Rules rules, Func<long> now = null)
+        /// <param name="breedDraw">Server-side uniform draw below an exclusive bound. Null only for deterministic fixtures.</param>
+        public FakeServer(IslandState state, P1Rules rules, Func<long> now = null, Func<int, int> breedDraw = null)
         {
             _s = state;
             _rules = rules;
             _now = now ?? (() => DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+            _breedDraw = breedDraw;
         }
 
         /// <summary>Gửi lại cùng request_id trả cùng biên nhận, không cộng lần hai.</summary>
@@ -582,6 +585,7 @@ namespace Dravio.Domain.Fixtures
         /// <summary>Trả về mã lỗi trong error_catalog, hoặc null khi cho ăn được.</summary>
         string FeedOne(FakeReceipt r, DragonState d)
         {
+            if (d.Task?.Kind == "expedition") return "BUSY";
             long food = DragonPresenter.FoodToFull(d, _rules);
             if (food == 0) return "INVALID_QUANTITY";
             long spent = r.BalanceDelta.TryGetValue("food", out var f) ? f : 0;
@@ -874,8 +878,12 @@ namespace Dravio.Domain.Fixtures
                 Satiety = 100, Energy = 100, Health = 100, BornAt = now, ParentIds = (string[])j.ParentIds?.Clone(),
             };
             if (j.Inheritance != null) j.Inheritance.Reveal(r.NewDragon);
-            else if (DemoInheritanceCatalog.Innate.TryGetValue(sp.Id, out string innate))
-                r.NewDragon.Skills.Add(new DragonSkill { Id = innate, Innate = true, Slot = 1 });
+            else
+            {
+                if (_breedDraw != null) r.NewDragon.Inheritance = DemoInheritance.NewFounder(r.NewDragon, _breedDraw);
+                if (DemoInheritanceCatalog.Innate.TryGetValue(sp.Id, out string innate))
+                    r.NewDragon.Skills.Add(new DragonSkill { Id = innate, Innate = true, Slot = 1 });
+            }
             DemoGrowth.Begin(r.NewDragon, now, r.HatchPreserved);
             Progress(r, "hatch_eggs", 1);
             return null;
@@ -883,7 +891,7 @@ namespace Dravio.Domain.Fixtures
 
         /// <summary>
         /// breed.start (parent_a_id, parent_b_id, preview_id): kiểm lại mọi điều kiện, trừ giá, giữ 1 ô kho trứng, khóa loài con
-        /// và độ hiếm lúc bắt đầu (bản giả: chọn theo xác suất bằng hạt giống từ request_id).
+        /// và độ hiếm lúc bắt đầu. Chỉ fixture dùng hạt giống từ request_id.
         /// </summary>
         string StartBreed(FakeReceipt r, string payload)
         {
@@ -895,7 +903,9 @@ namespace Dravio.Domain.Fixtures
             if (Arg(payload, "preview_id") != BreedPresenter.PreviewId(_s, a, b)) return "PREVIEW_EXPIRED";
             var (food, gold) = BreedPresenter.Cost(a, b, _s.Account.HqLevel);
             if (_s.Balance("food") < food || _s.Balance("gold") < gold) return "INSUFFICIENT";
-            var inheritance = new DemoInheritance(r.RequestId, a, b, _rules.Breed);
+            var inheritance = _breedDraw == null
+                ? new DemoInheritance(r.RequestId, a, b, _rules.Breed)
+                : new DemoInheritance(_breedDraw, a, b, _rules.Breed);
             string jobId = "JOB_B" + r.RequestId;
             int sec = BreedPresenter.Seconds(a, b, _rules);
             r.SettledAt = now;
@@ -977,6 +987,7 @@ namespace Dravio.Domain.Fixtures
                 var g = _s.GearById(Arg(payload, "gear_id"));
                 var def = cat.Get(g?.DefId);
                 if (def == null) return "NOT_OWNED";
+                if (_s.Dragon(g.DragonId)?.Task?.Kind == "expedition") return "BUSY";
                 int.TryParse(Arg(payload, "target_level"), out int target);
                 if (target != g.Enhance + 1 || target > GearCatalog.MaxEnhance) return "LEVEL_INVALID";
                 if (Arg(payload, "preview_id") != GearPresenter.LocalPreviewId) return "PREVIEW_EXPIRED";
@@ -998,7 +1009,7 @@ namespace Dravio.Domain.Fixtures
             }
             var d = _s.Dragon(Arg(payload, "dragon_id"));
             if (d == null) return "NOT_OWNED";
-            if (d.Evolving) return "BUSY";
+            if (d.Evolving || d.Task?.Kind == "expedition") return "BUSY";
             if (endpoint == GearPresenter.UnequipEndpoint)
             {
                 var g = GearPresenter.Worn(_s, d.Id, Arg(payload, "slot"), cat);

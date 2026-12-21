@@ -1,0 +1,124 @@
+using System.Text.Json;
+using Dravio.Domain.Fixtures;
+using Dravio.Domain.State;
+using Dravio.UI.Navigation;
+
+namespace Dravio.IslandServer.Tests;
+
+// Runs only inside Backend/Realm/test/journey.test.mjs, on a disposable realm.
+// No fixture endpoints, special accounts or level overrides on the game host.
+internal static class RealmJourney
+{
+    static void Check(bool result, string where)
+    {
+        if (!result) throw new InvalidOperationException("Realm journey: " + where);
+    }
+
+    static void Seed(string path, string leader)
+    {
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        using var session = new IslandSession(path, () => now, true);
+        var reply = session.Handle(new IslandRequest());
+        var island = reply.State;
+        island.Account.TutorialDone = true;
+        island.Account.LeaderName = leader;
+        island.Account.HqLevel = 5;
+        if (leader == "Rồng Biển") island.World.Discovered.Add("POI_002");
+        island.Dragons.AddRange(FakeIsland.CreateBreeding(now).Dragons
+            .Where(d => d.Id == "DRG_A2" || d.Id == "DRG_A4" || d.Id == "DRG_A6"));
+        void Send(string endpoint, string payload)
+        {
+            reply = session.Handle(new IslandRequest
+            {
+                Id = Guid.NewGuid().ToString("N"), Uid = island.Account.Uid, Sequence = reply.Sequence + 1,
+                Endpoint = endpoint, Payload = payload
+            });
+            Check(reply.Receipt.Accepted, endpoint);
+        }
+        Send("mission.preview", "poi_id=POI_001&dragon_ids=DRG_A2&mission_type=scout");
+        Send("mission.start", "preview_id=" + island.World.Preview.Id);
+        string profile = System.Text.Encoding.UTF8.GetString(RealmProjection.Encode(island, now));
+        Check(!profile.Contains(island.Account.Uid) && !profile.Contains("DRG_A2"), "private data");
+    }
+
+    static async Task<JsonElement> Wait(RealmSocket socket, string op, string kind = "state")
+    {
+        for (int i = 0; i < 500 && !socket.Closed; i++)
+        {
+            while (socket.Read(out var message))
+            {
+                using var frame = JsonDocument.Parse(message);
+                var data = frame.RootElement;
+                if (data.GetProperty("ack").GetString() != op) continue;
+                Check(data.GetProperty("op").GetString() == kind, op);
+                return data.Clone();
+            }
+            await Task.Delay(10);
+        }
+        throw new TimeoutException(op);
+    }
+
+    static Task<JsonElement> Send(RealmSocket socket, string op, string id = null, string name = null,
+        string text = null, int x = 1, int y = 4, string kind = "state")
+    {
+        Check(socket.TrySend(JsonSerializer.Serialize(new { op, id, name, text, x, y })), "send " + op);
+        return Wait(socket, op, kind);
+    }
+
+    internal static async Task Run()
+    {
+        var config = JsonSerializer.Deserialize<Dictionary<string,string>>(Console.ReadLine());
+        if (config.TryGetValue("seed", out var directory))
+        {
+            Seed(Path.Combine(directory, "one"), "Rồng Biển");
+            Seed(Path.Combine(directory, "two"), "Mây Trắng");
+            return;
+        }
+        string origin = config["origin"], a = config["a"], b = config["b"];
+        var uri = new Uri(config["social"]);
+        using var left = new ColyseusIsland(origin, a);
+        using var right = new ColyseusIsland(origin, b);
+        var views = await Task.WhenAll(left.Exchange(new IslandRequest()), right.Exchange(new IslandRequest()));
+        foreach (var view in views)
+            Check(view.Error == null && view.State.World.Enabled && view.State.World.Missions.Count == 1,
+                "C# server to Unity projection");
+        Check(views[0].State.Account.Uid != views[1].State.Account.Uid, "independent profiles");
+        using var first = new RealmSocket(uri, a);
+        var A = await Wait(first, "auth");
+        using var second = new RealmSocket(uri, b);
+        var B = await Wait(second, "auth");
+        string me = A.GetProperty("me").GetString(), peer = B.GetProperty("me").GetString();
+        Check(B.GetProperty("actors").GetArrayLength() == 2, "nearby flight markers");
+        Check(A.GetProperty("sites").GetArrayLength() == 1 && B.GetProperty("sites").GetArrayLength() == 0,
+            "account discoveries remain private");
+        Check((await Send(first, "watch", x:31, y:23)).GetProperty("sites").GetArrayLength() == 0,
+            "distant island sites filtered");
+        var far = await Send(second, "watch", x:31, y:23);
+        Check(far.GetProperty("actors").GetArrayLength() == 0, "distant markers filtered");
+        await Send(first, "accept", peer, kind:"error");
+        await Send(first, "challenge", peer);
+        var result = await Send(second, "accept", me);
+        var duel = result.GetProperty("duel");
+        Check(duel.GetProperty("rounds").GetArrayLength() > 1, "replay");
+        await Send(second, "accept", me, kind:"error");
+        var other = (await Send(first, "refresh")).GetProperty("duel");
+        Check(other.GetProperty("id").GetString() == duel.GetProperty("id").GetString() &&
+            other.GetProperty("win").GetBoolean() != duel.GetProperty("win").GetBoolean(), "mirrored winner");
+        var created = await Send(first, "create", name:"Mây Cam");
+        var guild = created.GetProperty("guildId").GetString();
+        await Send(second, "join", guild);
+        await Send(first, "chat", text:"Xin chào!");
+        var raid = await Send(first, "rally");
+        var joined = await Send(second, "support", raid.GetProperty("rally").GetProperty("id").GetString());
+        Check(joined.GetProperty("rally").GetProperty("count").GetInt32() == 2 &&
+            joined.GetProperty("chat").GetArrayLength() == 1, "guild raid and chat");
+        first.Dispose();
+        await Task.Delay(350);
+        using var resumed = new RealmSocket(uri, a);
+        var restored = await Wait(resumed, "auth");
+        Check(restored.GetProperty("guildId").GetString() == guild &&
+            restored.GetProperty("duel").GetProperty("id").GetString() == duel.GetProperty("id").GetString(),
+            "recovered after disconnection");
+        Console.WriteLine("Realm journey passed");
+    }
+}

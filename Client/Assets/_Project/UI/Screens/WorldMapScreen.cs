@@ -12,15 +12,16 @@ using UnityEngine.UI;
 
 namespace Dravio.UI.Screens
 {
-    /// <summary>
-    /// Quần đảo (S72 `world_map`, P2) — bản xem trước chỉ có ở bản dev. Biển kéo ngang, mỗi điểm GameData là một đảo
-    /// tròn có ký hiệu (số bậc cho mỏ, ⚓ bến nhà), tuyến biển/đất nối điểm; điểm chưa đủ Nhà chính mờ kèm "NC n".
-    /// Chạm một đảo mở thẻ phải: loại, trữ lượng, khoảng cách từ bến, điều kiện mở; Gửi đoàn khóa có lý do.
-    /// Chưa có: ảnh chunk, sương mù, zoom, đoàn (chờ cổng P2 và thao tác viễn chinh).
-    /// </summary>
-    public sealed class WorldMapScreen : ViewBase
+    /// <summary>Shared, pannable map. Only a live campaign can issue server commands.</summary>
+    public sealed partial class WorldMapScreen : ViewBase
     {
-        const float Tile = 44, Dot = 36, DetailW = 248;
+        const float DetailW = 248;
+        float Tile => _live ? 64 : 44;
+        float Dot => _live ? 46 : 36;
+        bool _live, _lastBlocked, _waitingOnNode;
+        long _lastRevision = -1;
+        Text _note;
+        readonly Dictionary<string, Image> _routes = new Dictionary<string, Image>();
 
         ScreenChrome _chrome;
         RectTransform _content, _detail;
@@ -33,7 +34,10 @@ namespace Dravio.UI.Screens
 
         protected override void Build()
         {
+            _live = Ctx.Campaign && WorldMapPresenter.Available(Ctx.State);
             _selected = Link.Arg("poi");
+            if (_live && _selected == null && Ctx.State.World.Missions.Count > 0)
+                _selected = Ctx.State.World.Missions[0].PoiId;
             _chrome = ScreenChrome.Build((RectTransform)transform, "world_map", Ctx.Root);
 
             var area = Ui.Node("Map", _chrome.Body);
@@ -54,7 +58,7 @@ namespace Dravio.UI.Screens
             _scroll.viewport = viewport;
             _scroll.content = _content;
 
-            var note = Ui.Text(area, "Note", "", Tokens.TypeCaption, Tokens.TextOnScene, TextAnchor.LowerLeft);
+            var note = _note = Ui.Text(area, "Note", "", Tokens.TypeCaption, Tokens.TextOnScene, TextAnchor.LowerLeft);
             Ui.Place(note.rectTransform, Ui.BottomLeft, new Vector2(Tokens.Space2, Tokens.Space2), new Vector2(360, 18));
             note.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.8f);
             note.raycastTarget = false;
@@ -69,13 +73,27 @@ namespace Dravio.UI.Screens
             _detail.offsetMax = Vector2.zero;
             UxId.Tag(detail.gameObject, "world.detail");
 
-            _vm = WorldMapPresenter.Screen(Ctx.State, WorldCatalog.P2Preview, _selected, Loc.Current);
+            _vm = WorldMapPresenter.Screen(Ctx.State, WorldCatalog.P2Preview, _selected, Loc.Current, Ctx.Now);
             _chrome.Title.text = _vm.TitleText;
             note.text = _vm.NoteText;
+            if (_live) BuildControls(area);
             BuildMap();
         }
 
-        public override void Tick() { }
+        public override bool OnBack() => _live && RealmPanel.TryClose();
+
+        void OnEnable()
+        {
+            // A flight can return while a replay covers the chart.
+            if (_live && _content != null) Redraw();
+        }
+
+        public override void Tick()
+        {
+            if (!_live) return;
+            if (_waitingOnNode && Ctx.State.World.Stock(_selected, Ctx.Now) > 0) Redraw();
+            else UpdateTimers();
+        }
 
         Vector2 At(int x, int y) => new Vector2((x + 0.5f) * Tile, -(y + 0.5f) * Tile + _vm.Rows * Tile * 0.5f);
 
@@ -95,9 +113,9 @@ namespace Dravio.UI.Screens
                 rt.sizeDelta = new Vector2(Vector2.Distance(a, b), r.Sea ? 3 : 5);
                 rt.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg);
                 line.raycastTarget = false;
+                _routes.Add(r.Id, line);
             }
             foreach (var n in _vm.Nodes) AddNode(n);
-            Refresh();
         }
 
         void AddNode(WorldNodeVM n)
@@ -128,13 +146,13 @@ namespace Dravio.UI.Screens
             b.Label.transform.SetAsLastSibling();
             Ui.Place(b.Label.rectTransform, Ui.BottomRight, new Vector2(-1, 1), new Vector2(20, 20));
             b.Label.fontSize = Mathf.Min(b.Label.fontSize, 14);
+            b.Label.alignment = TextAnchor.MiddleCenter;
             Ui.Bold(b.Label);
             b.Label.raycastTarget = false;
             string id = n.Id;
             b.Clicked += () =>
             {
-                _selected = id;
-                Refresh();
+                Select(id);
             };
 
             var name = Ui.Text(root, "Name", n.NameText, Tokens.TypeCaption, Tokens.TextOnScene, TextAnchor.UpperCenter, true);
@@ -165,14 +183,33 @@ namespace Dravio.UI.Screens
             }
         }
 
+        void Redraw()
+        {
+            _lastRevision = -1;
+            Refresh();
+        }
+
         public override void Refresh()
         {
-            if (_content == null) return;
+            if (_content == null || !isActiveAndEnabled) return;
+            // A room heartbeat with no state change must not rebuild the roster
+            // while the player scrolls it or holds down a command button.
+            if (_live && _lastRevision == Ctx.State.Revision && _lastBlocked == Blocked) return;
+            _lastRevision = Ctx.State.Revision;
+            _lastBlocked = Blocked;
+            _waitingOnNode = false;
             var previous = _vm;
-            _vm = WorldMapPresenter.Screen(Ctx.State, WorldCatalog.P2Preview, _selected, Loc.Current);
+            _vm = WorldMapPresenter.Screen(Ctx.State, WorldCatalog.P2Preview, _selected, Loc.Current, Ctx.Now);
             _selected = _vm.Detail?.Id;
             foreach (var n in _vm.Nodes) ApplyNode(n);
             LayoutNames();
+            if (_live)
+            {
+                _note.text = _vm.NoteText;
+                RefreshFlightPlan();
+                RefreshMarkers();
+                return;
+            }
             if (!SameDetail(previous?.Detail, _vm.Detail) || _detail.childCount == 0) BuildDetail();
         }
 
@@ -181,12 +218,20 @@ namespace Dravio.UI.Screens
             if (!_nodes.TryGetValue(n.Id, out var v)) return;
             v.Ring.gameObject.SetActive(n.Selected);
             v.Name.text = n.NameText;
+            if (_live)
+            {
+                v.Button.SetLabel(n.Glyph);
+                v.Island.sprite = SpriteFactory.MapIsland(n.Kind);
+                v.Island.gameObject.SetActive(n.Kind != "fog");
+                ApplyFog(n, v.Island.rectTransform.parent);
+            }
             v.Lock.text = n.LockText ?? "";
             v.Lock.gameObject.SetActive(n.Locked);
             v.Island.color = n.Locked ? new Color(0.72f, 0.76f, 0.80f, 0.82f) : Color.white;
             var fill = KindColor(n.Kind);
             fill.a = n.Locked ? 0.80f : 1f;
             v.Badge.color = fill;
+            v.Button.Label.color = Tokens.On(fill, Tokens.TextOnScene);
         }
 
         static bool SameDetail(WorldPoiDetailVM a, WorldPoiDetailVM b)
@@ -214,7 +259,7 @@ namespace Dravio.UI.Screens
             if (!_nodes.TryGetValue(n.Id, out var node)) return;
             var p = At(n.X, n.Y);
             var bounds = new Rect(p.x - 48, p.y - Dot * 0.5f - 34, 96, 30);
-            bool show = true;
+            bool show = !_live || n.Kind != "fog" || n.Selected;
             foreach (var other in _nameBounds)
                 if (other.Overlaps(bounds)) { show = false; break; }
             node.Name.gameObject.SetActive(show);

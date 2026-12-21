@@ -56,7 +56,7 @@ namespace Dravio.UI.Navigation
             { "battle_replay", typeof(BattleReplayScreen) },
             { "codex", typeof(CodexScreen) },
             { "progress", typeof(ProgressScreen) },
-            { "world_map", typeof(WorldMapScreen) }, // bản xem trước P2, nút chỉ hiện ở bản dev
+            { "world_map", typeof(WorldMapScreen) },
         };
 
         static readonly Dictionary<string, Type> Panels = new Dictionary<string, Type>
@@ -271,8 +271,10 @@ namespace Dravio.UI.Navigation
             Open(parsed);
         }
 
-        bool WorldPreviewAllowed => WorldCatalog.PreviewEnabled && _ctx.State.Account.TutorialDone;
-        bool CanZoomToWorld() => WorldPreviewAllowed && _stack.Count == 0 && !WorldZooming &&
+        bool WorldAvailable => _ctx.Campaign
+            ? _ctx.GameState == null && WorldMapPresenter.Available(_ctx.State)
+            : WorldCatalog.PreviewEnabled && _ctx.State.Account.TutorialDone;
+        bool CanZoomToWorld() => WorldAvailable && _stack.Count == 0 && !WorldZooming &&
             _dialogs.Current == null && _system == null && _boot == null && OpenPanelId != "placement";
 
         void BeginWorldZoom(DeepLink link)
@@ -295,7 +297,7 @@ namespace Dravio.UI.Navigation
         {
             // Yield first so _worldZoom has been assigned before completion.
             yield return null;
-            while (_world.Camera.IsAnimating && WorldPreviewAllowed && _dialogs.Current == null &&
+            while (_world.Camera.IsAnimating && WorldAvailable && _dialogs.Current == null &&
                 _system == null && _boot == null && _stack.Count == 0) yield return null;
             _worldZoom = null;
             if (!CanZoomToWorld()) { RestoreIslandCamera(); yield break; }
@@ -333,11 +335,13 @@ namespace Dravio.UI.Navigation
         public void Open(DeepLink link)
         {
 #if UNITY_EDITOR || UNITY_STANDALONE
+            if (link.ScreenId == "battle_replay" && link.Args.ContainsKey("flight") &&
+                (!_ctx.Campaign || !WorldAvailable || link.Args.ContainsKey("record"))) return;
             if ((link.ScreenId == "campaign" || link.ScreenId == "battle_history" ||
                 ((link.ScreenId == "battle_replay" || link.ScreenId == "pve_prep") && link.Arg("record") != null)) &&
                 (!_ctx.Campaign || _ctx.GameState != null ||
                 _ctx.State?.Account?.TutorialDone != true)) return;
-            if (_ctx.Campaign && (link.ScreenId == "account_view" || link.ScreenId == "world_map" ||
+            if (_ctx.Campaign && (link.ScreenId == "account_view" ||
                 link.ScreenId == "system" || link.ScreenId == "boot")) return;
             if (link.ScreenId == "dragon_growth" && (_ctx.GameState != null ||
                 _ctx.State?.Dragon(link.Arg("id")) == null || !_ctx.State.Account.TutorialDone))
@@ -348,8 +352,8 @@ namespace Dravio.UI.Navigation
 #endif
             if (link.ScreenId == "world_map")
             {
-                // P2 remains disabled in release, including direct deep links.
-                if (!WorldPreviewAllowed) return;
+                // Only the server can open expeditions in a campaign, including via deep links.
+                if (!WorldAvailable) return;
                 if (!_openingWorld && _stack.Count == 0)
                 {
                     BeginWorldZoom(link);
@@ -820,7 +824,7 @@ namespace Dravio.UI.Navigation
         void Update()
         {
             if (_ctx == null) return; // Domain vừa nạp lại khi đang Play; BootstrapHost sẽ dựng lại UI.
-            if (Input.GetKeyDown(KeyCode.Escape)) Back(); // Nút Back Android = Escape.
+            if (Input.GetKeyDown(KeyCode.Escape) && !RealmPanel.DismissInput()) Back(); // Nút Back Android = Escape.
 
             _tickTimer += Time.unscaledDeltaTime;
             if (_tickTimer < 1f) return;

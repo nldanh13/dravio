@@ -50,9 +50,18 @@ namespace Dravio.UI.Screens
         {
             // A missing, summary-only or expired record must never fall back to the
             // live receipt. Leave LastBattle untouched, even on a UI rebuild.
-            _archived = Link.Args.ContainsKey("record");
+            bool fromFlight = Link.Args.ContainsKey("flight");
+            _archived = fromFlight || Link.Args.ContainsKey("record");
             if (!_archived) _outcome = Ctx.LastBattle;
 #if UNITY_EDITOR || UNITY_STANDALONE
+            else if (fromFlight)
+            {
+                // Returning to the chart must never consume the current PvE receipt or grant rewards.
+                var report = Ctx.State.World.LastReturn;
+                if (!Link.Args.ContainsKey("record") && Ctx.Campaign && Ctx.GameState == null &&
+                    WorldMapPresenter.Available(Ctx.State) && report?.Battle?.Log.Count > 0 &&
+                    report.Id == Link.Arg("flight")) _outcome = report.Battle;
+            }
             else if (Ctx.Campaign && Ctx.GameState == null && Ctx.State?.Account?.TutorialDone == true &&
                 long.TryParse(Link.Arg("record"), NumberStyles.None, CultureInfo.InvariantCulture, out _record) && _record > 0)
             {

@@ -75,5 +75,82 @@ namespace Dravio.Tests
             }
             finally { WorldCatalog.PreviewEnabled = before; }
         }
+
+        static IslandState WithWorld()
+        {
+            var state = FakeIsland.Create(Now);
+            typeof(WorldState).GetProperty(nameof(WorldState.Enabled)).SetValue(state.World, true);
+            return state;
+        }
+
+        [Test]
+        public void Server_permission_still_requires_tutorial_and_hq()
+        {
+            var s = WithWorld();
+            s.Account.HqLevel = WorldCatalog.HqMin - 1;
+            Assert.IsFalse(WorldMapPresenter.Available(s));
+            s.Account.HqLevel = WorldCatalog.HqMin;
+            s.Account.TutorialDone = false;
+            Assert.IsFalse(WorldMapPresenter.Available(s));
+            s.Account.TutorialDone = true;
+            Assert.IsTrue(WorldMapPresenter.Available(s));
+            var button = IslandPresenter.Hud(s, Now, Lang.Vi, P1Rules.Default).Main.Single(b => b.UxId == "island.main.world");
+            Assert.IsTrue(button.Visible);
+            Assert.AreEqual("world_map", button.Target);
+        }
+
+        [Test]
+        public void Uncharted_view_hides_resource_and_only_offers_scout()
+        {
+            var s = WithWorld();
+            var point = W.Get("POI_001");
+            var map = WorldMapPresenter.Screen(s, W, point.Id, Lang.En, Now);
+            var n = map.Nodes.Single(x => x.Id == point.Id);
+            Assert.AreEqual("fog", n.Kind);
+            Assert.AreEqual("?", n.Glyph);
+            Assert.AreNotEqual(point.NameVi, map.Detail.NameText);
+            Assert.IsFalse(map.Detail.Lines.Any(l => l.Contains("1,200")));
+            Assert.AreEqual("scout", WorldMapPresenter.MissionType(s, point));
+            Assert.IsNull(WorldMapPresenter.MissionType(s, W.Get("POI_024")));
+            s.World.Discovered.Add(point.Id);
+            var after = WorldMapPresenter.Screen(s, W, point.Id, Lang.Vi, Now);
+            Assert.AreEqual("res.food", after.Nodes.Single(x => x.Id == point.Id).Kind);
+            CollectionAssert.Contains(after.Detail.Lines, "Trữ lượng 1.200");
+            Assert.AreEqual("gather", WorldMapPresenter.MissionType(s, point));
+            s.World.Discovered.Add("POI_020");
+            Assert.AreEqual("combat", WorldMapPresenter.MissionType(s, W.Get("POI_020")));
+            s.Account.HqLevel = 25;
+            s.World.Discovered.Add("POI_009");
+            Assert.IsNull(WorldMapPresenter.MissionType(s, W.Get("POI_009")), "Research required");
+        }
+
+        [Test]
+        public void Flight_samples_use_distance_along_pinned_segments()
+        {
+            var path = new WorldFlightPath(W, new[] { "POI_019", "POI_004", "POI_020", "POI_005" });
+            Assert.AreEqual((1f, 4f), path.Sample(-1f));
+            var corner = path.Sample(7f / (7f + 2.236f));
+            Assert.AreEqual(8f, corner.x, .001f);
+            Assert.AreEqual(4f, corner.y, .001f);
+            var midLeg = path.Sample((7f + 1.118f) / (7f + 2.236f));
+            Assert.AreEqual(8.5f, midLeg.x, .001f);
+            Assert.AreEqual(3f, midLeg.y, .001f);
+            Assert.AreEqual((9f, 2f), path.Sample(1.5f));
+            Assert.IsFalse(path.Uses(W.Routes.Single(r => r.Id == "RTE_001")));
+            Assert.IsTrue(path.Uses(W.Routes.Single(r => r.Id == "RTE_004")));
+            Assert.Throws<System.ArgumentException>(() => new WorldFlightPath(W, new[] { "POI_019", "POI_005" }));
+        }
+
+        [Test]
+        public void Dragon_is_away_until_server_removes_task_even_when_countdown_has_ended()
+        {
+            var state = WithWorld();
+            var dragon = state.Dragon("DRG_A2");
+            dragon.Task = new DragonTask { Kind = "expedition", EndAt = Now + 10 };
+            Assert.IsFalse(DragonPresenter.Scene(state, Now + 12, Lang.Vi, P1Rules.Default).Any(x => x.DragonId == dragon.Id));
+            StringAssert.Contains("Viễn chinh", DragonPresenter.TaskText(dragon, Now, Lang.Vi));
+            dragon.Task = null;
+            Assert.IsTrue(DragonPresenter.Scene(state, Now + 12, Lang.Vi, P1Rules.Default).Any(x => x.DragonId == dragon.Id));
+        }
     }
 }

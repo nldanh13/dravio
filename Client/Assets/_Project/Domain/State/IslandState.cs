@@ -251,6 +251,7 @@ namespace Dravio.Domain.State
     public sealed class IslandState
     {
         public AccountState Account = new AccountState();
+        public WorldState World { get; internal set; } = new WorldState();
         public readonly Dictionary<string, long> Balances = new Dictionary<string, long>(StringComparer.Ordinal);
         public readonly List<JobState> Jobs = new List<JobState>();
         public readonly List<DragonState> Dragons = new List<DragonState>();

@@ -1,0 +1,148 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
+import pg from 'pg';
+import { createClient } from 'redis';
+import { ensureAccounts, leaseRealm, provision } from '../accounts.mjs';
+import { cleanText, createAllianceService, raidResult } from '../alliance.mjs';
+
+test('preset chat is closed to arbitrary input and private chat removes unsafe content', () => {
+  for (const text of ['Xin chào!', 'Cùng tập kết nhé!', 'Tôi sẵn sàng!', 'Cảm ơn!'])
+    assert.equal(cleanText(text), text);
+  assert.throws(() => cleanText('Custom message'));
+  assert.equal(cleanText('  Hẹn  gặp lại!  ', { freeChat: true }), 'Hẹn gặp lại!');
+  for (const text of ['a'.repeat(201), 'A\nB', 'a\u202Eb', '<b>É</b>', 'a@b.vn', 'h t t p s : abc',
+    'a . vn', 'xin chào 012 345 6789', 'Z a l o', 'a dm in', 'x.y.org'])
+    assert.throws(() => cleanText(text, { freeChat: true }));
+  for (const name of ['12', '🍀🍀🍀', 'Hội\u200bTrưởng', 'z'.repeat(25), 'Admin'])
+    assert.throws(() => cleanText(name, { guild: true }));
+});
+
+test('sentry raid requires allies and sufficient combined attack', () => {
+  assert.match(raidResult([2000]), /hai đội/);
+  assert.match(raidResult([249, 200]), /5 HP/);
+  assert.match(raidResult([249, 201]), /Chiến thắng.*5 lượt/);
+  assert.match(raidResult([1260, 1100]), /Chiến thắng.*1 lượt/);
+});
+
+const connectionString = process.env.DRAVIO_TEST_DATABASE_URL;
+const redisUrl = process.env.DRAVIO_TEST_REDIS_URL;
+
+test('private guilds persist and isolate membership, chat and rallies across reconnects',
+  { skip: !connectionString || !redisUrl, timeout: 30000 }, async t => {
+    // Use an isolated schema even on a shared CI test database. No production
+    // table or in-progress realm can be modified by these tests.
+    const schema = 'g' + randomUUID().replaceAll('-', '');
+    const admin = new pg.Pool({ connectionString });
+    await admin.query('CREATE SCHEMA ' + schema);
+    const pool = new pg.Pool({ connectionString, options: '-c search_path=' + schema });
+    const redis = createClient({ url: redisUrl });
+    const leases = [], services = [];
+    t.after(async () => {
+      await Promise.all(services.map(s => s.close()));
+      leases.forEach(lease => lease.release());
+      if (redis.isOpen) redis.destroy();
+      await pool.end();
+      await admin.query('DROP SCHEMA ' + schema + ' CASCADE');
+      await admin.end();
+    });
+    await redis.connect();
+    const profiles = new Map();
+    const profile = id => profiles.get(id);
+    async function account(realmId, entry) {
+      const { accountId } = await provision(pool, realmId);
+      profiles.set(accountId, entry);
+      return accountId;
+    }
+    const realmId = schema, other = schema + 'b';
+    async function launch(realmId, notify) {
+      await ensureAccounts(pool, realmId, 5000);
+      const lease = await leaseRealm(pool, realmId, assert.fail);
+      leases.push(lease);
+      const args = { pool, redis, realmId, profile, notify, fence: lease.fence };
+      const service = await createAllianceService(args);
+      services.push(service);
+      return { ...service, args };
+    }
+    let changed = 0, leaked = 0;
+    const { action, snapshot, args } = await launch(realmId, () => changed++);
+    const second = await launch(other, () => leaked++);
+    const p = { name: 'Đảo Xanh', hq: 5, power: 240 };
+    const a = await account(realmId, p);
+    const b = await account(realmId, { ...p, name: 'Bình An' });
+    const c = await account(realmId, { ...p, hq: 4 });
+    const d = await account(other, p);
+    const create = { op: 'create', name: 'Bình Minh' };
+    await assert.rejects(action(c, create), /Nhà chính/);
+    await action(a, create);
+    for (let i = 0; !changed && i < 30; i++) await delay(10);
+    assert.ok(changed > 0);
+    assert.equal(leaked, 0);
+    const guild = await snapshot(a);
+    assert.equal(guild.guildName, 'Bình Minh');
+    assert.deepEqual(guild.guilds, [{ id: guild.guildId, name: 'Bình Minh', count: 1 }]);
+    assert.deepEqual(guild.members, [{ id: a, name: p.name }]);
+    assert.deepEqual((await snapshot(c)).guilds, []);
+    assert.deepEqual((await second.snapshot(d)).guilds, []);
+    const join = { op: 'join', id: guild.guildId };
+    await assert.rejects(second.action(d, join), /Không tìm thấy/);
+    await second.action(d, create); // Same name is valid in a separate realm.
+    await assert.rejects(action(b, { op: 'create', name: 'BINH MINH' }), /sử dụng/);
+    const message = { op: 'chat', text: 'Xin chào!' };
+    await assert.rejects(action(b, message), /chưa tham gia/);
+    await action(a, message);
+    await assert.rejects(action(a, message), /quá nhanh/);
+    assert.deepEqual((await snapshot(b)).chat, []);
+    assert.deepEqual((await snapshot(b)).members, []);
+    const joins = await Promise.allSettled([action(b, join), action(b, join)]);
+    assert.equal(joins.filter(r => r.status === 'fulfilled').length, 1);
+    assert.deepEqual((await snapshot(b)).chat, []); // No history before joining.
+    await action(b, { op: 'chat', text: 'Cảm ơn!' });
+    const channel = await snapshot(a);
+    assert.deepEqual(channel.chat.map(m => m.text), ['Xin chào!', 'Cảm ơn!']);
+    assert.ok(channel.chat.every(m => Number.isInteger(m.at)));
+    assert.deepEqual((await second.snapshot(d)).chat, []);
+    await action(a, { op: 'rally', power: 99999 });
+    const { rally } = await snapshot(b);
+    assert.equal(rally.count, 1);
+    assert.equal(rally.joined, false);
+    assert.ok(Number.isInteger(rally.endsAt));
+    const support = { op: 'support', id: rally.id, power: 0 };
+    const resolve = { op: 'resolve', id: rally.id };
+    await assert.rejects(second.action(d, support), /hiệu lực/);
+    await assert.rejects(action(b, resolve), /Chưa đến/);
+    await Promise.all([action(b, support), action(b, support)]);
+    assert.equal((await snapshot(b)).rally.count, 2);
+    await assert.rejects(action(a, { op: 'rally' }), /Đã có/);
+    await pool.query("UPDATE dravio_rallies SET ends_at=clock_timestamp()-interval '1 second' WHERE raid_id=$1",
+      [rally.id]);
+    await assert.rejects(action(b, support), /hết thời gian/);
+    const resolves = await Promise.allSettled([action(a, resolve), action(b, resolve)]);
+    assert.equal(resolves.filter(r => r.status === 'fulfilled').length, 1);
+    await pool.query("UPDATE dravio_messages SET sent_at=now()-interval '31 days' WHERE sender=$1", [a]);
+    const resumed = await createAllianceService(args);
+    services.push(resumed);
+    const finished = (await resumed.snapshot(b)).rally;
+    assert.equal(finished.finished, true);
+    assert.match(finished.result, /Chiến thắng.*5 lượt/);
+    assert.equal((await pool.query('SELECT 1 FROM dravio_messages WHERE sender=$1', [a])).rowCount, 0);
+    await action(a, { op: 'rally' });
+    const nextRaid = (await snapshot(b)).rally;
+    await action(b, { op: 'support', id: nextRaid.id });
+    assert.equal((await snapshot(a)).rally.count, 2);
+    await action(b, { op: 'leave' });
+    assert.equal((await snapshot(a)).rally.count, 1);
+    assert.deepEqual((await snapshot(b)).chat, []);
+    await assert.rejects(action(b, join), /24 giờ/);
+    await assert.rejects(action(b, message), /chưa tham gia/);
+    // Last available seat: one concurrent join succeeds, the other fails.
+    const newcomers = await Promise.all(Array.from({ length: 30 }, () => account(realmId, p)));
+    const attempts = await Promise.allSettled(newcomers.map(id => action(id, join)));
+    assert.equal(attempts.filter(r => r.status === 'fulfilled').length, 29);
+    assert.equal((await snapshot(a)).members.length, 30);
+    await pool.query('UPDATE dravio_realms SET fence=NULL WHERE realm_id=$1', [realmId]);
+    await assert.rejects(action(a, { op: 'leave' }), /hết hạn/);
+    await assert.rejects(snapshot(a), /hết hạn/);
+    assert.equal((await pool.query('SELECT 1 FROM dravio_members WHERE guild_id=$1', [guild.guildId])).rowCount, 30);
+  });

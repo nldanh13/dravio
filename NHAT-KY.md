@@ -2,26 +2,30 @@
 
 ## Đang ở đâu?
 
-**21/12/2026 · Đã tích hợp Colyseus và LOD vào cùng đảo với lịch sử PvE.** Trong Unity, chọn **Dravio → Colyseus → Bật hoặc cập nhật** một lần rồi **Dravio → Chơi Dravio**. Xem [cách cài đặt và kiểm tra](Client/README.md). Để xem lại trận, vào **Đảo của tôi → Lịch sử đấu**.
+**21/12/2026 · Đã tích hợp Quần đảo Mầm Xanh và vương quốc nhiều tài khoản vào bản Unity chung.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
 
-| Nội dung | Tình trạng hiện tại |
+| Muốn làm gì | Bắt đầu từ đâu |
 |---|---|
-| Chơi tiếp | Máy chủ cục bộ tự mở và đọc lại hồ sơ. Mục **Đảo của tôi** hiện lần lưu, lần chơi trước, việc đang chờ và gợi ý tiếp tục. |
-| Kết nối | Có thể bật phòng Colyseus riêng để nhận cập nhật qua WebSocket. Máy chủ C# vẫn xác thực lệnh và ghi hồ sơ. |
-| Zoom | Khi nhìn toàn đảo, rồng, thủ lĩnh, thợ xây và cây chuyển thành biểu tượng. Zoom gần để xem lại mô hình chi tiết. |
-| Đảo và rồng | Tạo thủ lĩnh, hướng dẫn, xây và nâng cấp, thu hoạch, nhiệm vụ, kho đồ, nuôi, ấp, lai, gia phả, bảo tồn, học và đổi kỹ năng, chế tạo và trang bị. |
-| Chiến đấu | Đội tối đa 5 rồng, 20 màn PvE, chiến thuật, XP và thưởng. Đảo lưu 10 trận gần nhất để xem lại 3D hoặc dùng lại đội hình. |
-| Lưu tiến trình | Một hồ sơ theo người dùng hệ điều hành trên máy này. Lưu sau từng lệnh và khi công việc hoàn tất. Đồng hồ của máy chủ tính thời gian vắng mặt. |
-| Phần còn mở | Chưa xác nhận trực tiếp trong Unity Editor hoặc trên Windows. Chưa có đồng bộ qua Internet, chuyển thiết bị, bản Android có máy chủ hay PvP. Tiến hóa và các nội dung đang khóa vẫn theo quy định P1. |
+| Chơi lại đảo đang có | Chơi như trước. Máy chủ đọc lại hồ sơ, lịch sử 10 trận PvE và các việc đang chờ. |
+| Thử hành quân trên đảo cá nhân | Sao lưu thư mục Island khi đã thoát game. Chọn **Dravio → Quần đảo → Cho phép hành quân trên đảo cá nhân** trước khi bấm Play. |
+| Khám phá | Xong hướng dẫn và Nhà chính cấp 3, zoom xa hoặc vào **Đảo của tôi → Quần đảo Mầm Xanh**. Trinh sát (3, 4), chờ về rồi chọn lại Bãi quả Lộc để khai thác. |
+| Chơi cùng người khác | [Khởi động vương quốc và cấp tài khoản](Backend/Realm/OPERATIONS.md). Mở **Quần đảo → Vương quốc** để xem đoàn rồng ở gần và gửi lời mời giao hữu. |
+| Lập liên minh | Nhà chính cấp 5. Thử chat và tập kết đánh Vệ Binh với một người khác. |
+| Tiếp tục phát triển | Kiểm tra PlayMode và bản Windows, đo GPU khi zoom, thử hai máy qua HTTPS/WSS và diễn tập khôi phục PostgreSQL trước khi mở rộng. |
 
-**Việc cần thử tiếp trên Windows** với Unity 6000.6.10f1
-
-1. Bật Colyseus. Mở lại đảo, đặt trứng vào ổ và kiểm tra thông báo khi đến hạn. Dùng Unity Profiler và Frame Debugger để so số tam giác, lần vẽ và thời gian GPU ở hai mức zoom. Thử thu phóng khi rồng đang mang tài nguyên.
-2. Đánh hai trận với hai đội hình khác nhau, cho một rồng đi làm rồi thoát sau khi hiện **Đã lưu**.
-3. Mở lại hồ sơ. Xem trận đầu, thử tạm dừng và tua, kiểm tra âm thanh, thanh HP và số vàng khi trở về. Chọn **Dùng lại đội hình** và kiểm tra ô của rồng đang bận.
-4. Xuất bản Windows x64 và thử trên máy không cài SDK hoặc Node.js.
+**Giới hạn hiện tại.** Bản mặc định giữ P1. Hành quân và tương tác nhiều tài khoản thuộc chế độ thử nghiệm chủ động bật. Máy chủ mẫu chỉ mở trên máy phát triển. Chưa triển khai dịch vụ Internet, Android nhiều người chơi, PvP tranh tài nguyên hay chat công cộng. Không tự nhập đảo cá nhân vào vương quốc. Hồ sơ v3 có dữ liệu chuyến bay cần máy chủ mới để mở.
 
 ## Những lần cập nhật gần nhất
+
+### 21/12/2026 · Quần đảo, hành quân và vương quốc
+
+- Giữ đảo 3D, LOD, nuôi, lai, ấp, gia phả, kỹ năng, trang bị, 20 màn PvE và lịch sử trận trong một trò chơi. Máy chủ chọn kết quả lai bằng bộ sinh ngẫu nhiên an toàn. Chỉ khi nhận rồng mới trả loài, độ hiếm và gen. Thời gian ấp vẫn hiện để người chơi lên kế hoạch.
+- Trinh sát, khai thác ở mỏ cá nhân, gọi về giữa đường, xem trận luyện tập NPC sau chuyến đi. Máy chủ giữ đường bay và mốc thời gian, khóa rồng đang bận, tự nhập hàng một lần cả khi thoát nhiều ngày. Mỏ cộng đồng và nghiên cứu chưa mở.
+- Colyseus quản lý phiên trên từng đảo. PostgreSQL lưu hồ sơ trước khi xác nhận. Một kết nối riêng đồng bộ vùng biển, lời mời và kết quả giao hữu. Liên minh dùng Redis Pub/Sub để báo thay đổi và PostgreSQL lưu thành viên, chat, kết quả tập kết. Các trận này không đổi kho đồ.
+- Đã thử bằng C# trên Linux từ đảo mới qua 11 bước hướng dẫn, nâng Nhà chính, trinh sát và khai thác. Đã thử hai tài khoản qua Colyseus, WebSocket, PostgreSQL và Redis, gồm chuyển vùng, đấu có xác nhận, lập nhóm, gửi tin, tập kết và kết nối lại.
+- Đã thử 16 tài khoản cục bộ với 480 lượt đọc và khởi động lại máy chủ. Cả 16 khôi phục đúng hồ sơ, gửi lại lệnh giữ nguyên biên nhận. Giới hạn 5.000 tài khoản mỗi vương quốc và 32 phiên cùng lúc là cấu hình mặc định. Chưa kiểm chứng ở quy mô đó.
+- Đã thử dừng đột ngột máy chủ game đang hoạt động. Máy chủ dự phòng nhận lại cả hai cổng, mở đúng đảo và không thực hiện lại lệnh đã lưu. Chưa thử dự phòng cơ sở dữ liệu hay sao lưu bằng Docker.
+- Còn phải chạy trực tiếp Unity Editor, thử thao tác chuột và cảm ứng, đo Profiler và Frame Debugger khi zoom, xuất Windows x64 và thử chuyển phiên giữa hai máy. Biên dịch bằng thư viện Unity chỉ kiểm tra mã nguồn.
 
 ### 21/12/2026 · Phòng Colyseus và zoom toàn đảo
 

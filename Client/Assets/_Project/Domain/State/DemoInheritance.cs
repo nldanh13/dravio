@@ -5,8 +5,8 @@ using Catalog = Dravio.Domain.State.DemoInheritanceCatalog;
 namespace Dravio.Domain.State
 {
     /// <summary>
-    /// Kết quả khóa ở máy chủ giả lúc bắt đầu lai (D07 §3). Không gắn vào wire hoặc ViewModel.
-    /// Mỗi bit tương ứng một locus ngoại hình trong catalog. Hai bộ alen không rời bản giả.
+    /// Kết quả khóa ở máy chủ lúc bắt đầu lai (D07 §3). Không gắn vào wire hoặc ViewModel.
+    /// Mỗi bit tương ứng một locus ngoại hình trong catalog. Hai bộ alen chỉ lưu trên máy chủ.
     /// </summary>
     internal sealed partial class DemoInheritance
     {
@@ -16,23 +16,26 @@ namespace Dravio.Domain.State
         readonly string[] grandparents;
         readonly int fromA, fromB;
 
+        // Reproducible, offline test data only.
         internal DemoInheritance(string requestId, DragonState a, DragonState b, BreedCatalog breed)
+            : this(new Random(Seed("breed:" + requestId)).Next, a, b, breed) { }
+
+        internal DemoInheritance(Func<int, int> draw, DragonState a, DragonState b, BreedCatalog breed)
         {
-            var rng = new Random(Seed("breed:" + requestId));
-            int roll = rng.Next(10000);
+            int roll = draw(10000);
             foreach (var (id, bp) in breed.Outcomes(a.SpeciesId, b.SpeciesId))
                 if ((roll -= bp) < 0) { SpeciesId = id; break; }
 
             int[] weights = RarityWeights(a, b);
-            roll = rng.Next(10000);
+            roll = draw(10000);
             for (int i = 0; i < weights.Length; i++)
                 if ((roll -= weights[i]) < 0) { Rarity = SpeciesCatalog.Rarities[i]; break; }
             if (SpeciesId == null || Rarity == null) throw new InvalidOperationException("Invalid Demo breeding weights");
 
-            primary = rng.Next(10000) < Catalog.PrimaryBp ? a.ElementPrimary : b.ElementPrimary;
-            secondary = SecondaryElements(rng, a, b, primary);
-            fromA = DrawAlleles(rng, a);
-            fromB = DrawAlleles(rng, b);
+            primary = draw(10000) < Catalog.PrimaryBp ? a.ElementPrimary : b.ElementPrimary;
+            secondary = SecondaryElements(draw, a, b, primary);
+            fromA = DrawAlleles(draw, a);
+            fromB = DrawAlleles(draw, b);
             var ids = new List<string>();
             if (a.ParentIds != null) ids.AddRange(a.ParentIds);
             if (b.ParentIds != null) ids.AddRange(b.ParentIds);
@@ -62,7 +65,7 @@ namespace Dravio.Domain.State
             return (int)(h & int.MaxValue);
         }
 
-        static string[] SecondaryElements(Random rng, DragonState a, DragonState b, string primary)
+        static string[] SecondaryElements(Func<int, int> draw, DragonState a, DragonState b, string primary)
         {
             var affinity = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var d in new[] { a, b })
@@ -77,16 +80,31 @@ namespace Dravio.Domain.State
                 ? affinity[y].CompareTo(affinity[x]) : string.CompareOrdinal(x, y));
             var result = new List<string>();
             foreach (string id in ids)
-                if (rng.Next(10000) < Catalog.SecondaryBp && result.Count < Catalog.MaxSecondary) result.Add(id);
+                if (draw(10000) < Catalog.SecondaryBp && result.Count < Catalog.MaxSecondary) result.Add(id);
             return result.ToArray();
         }
 
-        // Rồng gốc của fixture chỉ có kiểu hình. Lấy mẫu một cặp cố định theo trọng số gốc,
+        // A new founder's ID contains a client request ID, so never use it as a
+        // seed. Sample both alleles at hatch and persist them across all matings.
+        internal static DemoInheritance NewFounder(DragonState dragon, Func<int, int> draw)
+        {
+            int left = 0, right = 0;
+            for (int i = 0; i < Catalog.Appearance.Length; i++)
+            {
+                var pair = Founder(dragon, i, draw);
+                if (pair.left) left |= 1 << i;
+                if (pair.right) right |= 1 << i;
+            }
+            return new DemoInheritance(dragon.SpeciesId, dragon.Rarity, dragon.ElementPrimary,
+                dragon.ElementSecondary ?? Array.Empty<string>(), Array.Empty<string>(), left, right);
+        }
+
+        // Rồng gốc của fixture và hồ sơ cũ chỉ có kiểu hình. Lấy mẫu một cặp cố định theo trọng số gốc,
         // có điều kiện theo biểu hiện đã biết (standard có thể mang alen variant).
-        static (bool left, bool right) Founder(DragonState parent, int i)
+        static (bool left, bool right) Founder(DragonState parent, int i, Func<int, int> draw = null)
         {
             var locus = Catalog.Appearance[i];
-            var rng = new Random(Seed(parent.Id + ":" + locus.id));
+            if (draw == null) draw = new Random(Seed(parent.Id + ":" + locus.id)).Next;
             if (parent.KnownGenes.TryGetValue(locus.id, out string known))
             {
                 if (known == locus.second) return (true, true);
@@ -96,19 +114,19 @@ namespace Dravio.Domain.State
             bool left, right;
             do
             {
-                left = rng.Next(10000) < locus.secondBp;
-                right = rng.Next(10000) < locus.secondBp;
+                left = draw(10000) < locus.secondBp;
+                right = draw(10000) < locus.secondBp;
             } while (left && right && known == locus.first);
             return (left, right);
         }
 
-        static int DrawAlleles(Random rng, DragonState parent)
+        static int DrawAlleles(Func<int, int> draw, DragonState parent)
         {
             int alleles = 0;
             for (int i = 0; i < Catalog.Appearance.Length; i++)
             {
                 int bit = 1 << i;
-                bool first = rng.Next(10000) < Catalog.AlleleBp;
+                bool first = draw(10000) < Catalog.AlleleBp;
                 var birth = parent.Inheritance;
                 if (birth != null)
                     alleles |= (first ? birth.fromA : birth.fromB) & bit;

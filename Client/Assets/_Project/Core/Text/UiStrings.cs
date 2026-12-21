@@ -224,7 +224,9 @@ namespace Dravio.Core.Text
             add("ui.local_diag.setup", "Để dùng backend local, dừng Play và chọn Dravio → Local Tutorial Bridge.", "To use the local backend, stop Play and choose Dravio → Local Tutorial Bridge.");
             add("ui.local_diag.demo", "Chọn đảo cá nhân và dừng Play", "Select my island and stop Play");
             add("ui.local_diag.play_again", "Nhấn Play lần nữa để mở đảo cá nhân.", "Press Play again to open your island.");
-            add("ui.campaign.start", "Đang kết nối với máy chủ trên máy này…", "Connecting to the server on this computer…");
+            add("ui.campaign.start", "Đang kết nối với máy chủ đảo…", "Connecting to the island server…");
+            add("ui.campaign.realm", "Vương quốc · Tiến trình lưu theo tài khoản trên máy chủ.", "Realm · Saved on the server under your account.");
+            add("ui.campaign.chart", "Hoàn tất hướng dẫn và nâng Nhà chính lên cấp 3 để mở Quần đảo.", "Finish the tutorial and reach HQ 3 to open the archipelago.");
             add("error.REQUEST_CONFLICT", "Yêu cầu trùng mã nhưng khác nội dung.", "This request ID was already used with different content.");
             add("ui.campaign.damaged", "Không đọc được bản lưu. Game đã giữ nguyên các tệp để bạn có thể khôi phục.", "Could not read the save. The files have been left untouched for recovery.");
             add("ui.campaign.locked", "Không mở được bản lưu. Hãy đóng phiên Dravio khác và kiểm tra quyền ghi vào thư mục lưu.", "Cannot access the save. Close any other Dravio session and check the save folder permissions.");

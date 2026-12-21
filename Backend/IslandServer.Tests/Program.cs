@@ -196,6 +196,39 @@ internal static class Program
     static byte[] BattleBytes(BattleOutcome battle) =>
         IslandSnapshotCodec.EncodeViewReceipt(new FakeReceipt { Battle = battle });
 
+    static void BreedingDraws()
+    {
+        const long now = 1760000000;
+        string Roll(string id, int roll)
+        {
+            var state = FakeIsland.CreateBreeding(now);
+            var start = BreedPresenter.Screen(state, "DRG_A4", "DRG_A6", now, Lang.Vi, Rules).Start;
+            int count = 0;
+            using var engine = new FakeServer(state, Rules, () => now, bound =>
+            {
+                Require(bound == 10000, "Breeding weights must be in basis points");
+                count++;
+                return roll;
+            });
+            var invalid = engine.Resolve("invalid", start.Endpoint, null, "");
+            Require(!invalid.Accepted && count == 0, "Invalid pair consumed a draw");
+            var receipt = engine.Resolve(id, start.Endpoint, null, start.Payload);
+            Require(receipt.Accepted && count >= 23, "Server draw missing for species, rarity, element or alleles");
+            int drawn = count;
+            var retry = engine.Resolve(id, start.Endpoint, null, start.Payload);
+            Require(count == drawn && retry == receipt, "Retry rerolled inheritance");
+            var privateCopy = IslandSnapshotCodec.DecodeReceipt(IslandSnapshotCodec.EncodeReceipt(receipt));
+            var publicCopy = IslandSnapshotCodec.DecodeViewReceipt(IslandSnapshotCodec.EncodeViewReceipt(receipt));
+            Require(privateCopy.StartedJob.Inheritance != null && publicCopy.StartedJob.Rarity == null &&
+                    publicCopy.StartedJob.Inheritance == null, "Private and public breeding receipts");
+            return privateCopy.StartedJob.Rarity;
+        }
+        var low = Roll("pair", 0);
+        Require(low == Roll("other", 0) && low != Roll("pair", 9999),
+            "The request ID must not determine the server roll");
+        Console.WriteLine("PASS server-controlled breeding draws, retries and private receipts");
+    }
+
     // The test clock lives inside the server. Reopen between steps except for
     // consecutive rematches, which also exercise live updates to an open island.
     static void PlayThrough(string directory)
@@ -238,10 +271,15 @@ internal static class Program
         }
         string Hatch(string eggId)
         {
+            bool bred = current.State.Egg(eggId).Source == "breed";
             var screen = HatchPresenter.Screen(current.State, eggId, "newest", now, Lang.Vi, Rules);
             var job = Choose(screen.Start).StartedJob;
             Require(job.EggId == eggId && job.Inheritance == null, "Incubation target and privacy");
+            Require(bred ? job.Rarity == null && job.SpeciesId == null && screen.Detail.RarityText == null
+                         : job.Rarity != null && screen.Detail.RarityText != null, "Egg preview privacy");
             Resume(job.EndAt);
+            if (bred) Require(current.State.Jobs.Single(j => j.Id == job.Id).Rarity == null,
+                "Reopening the game leaked incubation rarity");
             var ready = HatchPresenter.Screen(current.State, null, "newest", now, Lang.Vi, Rules);
             var hatch = Choose(ready.Slots.Single(s => s.Claim?.TargetId == job.Id).Claim);
             return hatch.NewDragon.Id;
@@ -326,13 +364,29 @@ internal static class Program
         Resume(DemoGrowth.NextAt(current.State.Dragon(second)));
         string[] parents = { first, second };
         var breed = Choose(BreedPresenter.Screen(current.State, first, second, now, Lang.Vi, Rules).Start);
-        Require(breed.StartedJob.Inheritance == null && current.State.Jobs.Single().Inheritance == null,
+        Require(breed.StartedJob.Inheritance == null && current.State.Jobs.Single().Inheritance == null &&
+                breed.StartedJob.Rarity == null && current.State.Jobs.Single().Rarity == null,
             "Hidden inheritance leaked during breeding");
+        DemoInheritance sealedBirth;
+        using (var session = new IslandSession(directory, () => now))
+        {
+            var saved = session.Handle(new IslandRequest()).State;
+            Require(parents.All(id => saved.Dragon(id).Inheritance != null), "Founder allele pairs missing");
+            sealedBirth = saved.Jobs.Single().Inheritance;
+            Require(sealedBirth != null && sealedBirth.Rarity == saved.Jobs.Single().Rarity,
+                "Missing private inheritance on disk");
+        }
         Resume(breed.StartedJob.EndAt);
         var egg = current.State.Eggs.Single();
-        Require(egg.ParentIds.SequenceEqual(parents) && egg.SpeciesId == null &&
+        Require(egg.ParentIds.SequenceEqual(parents) && egg.SpeciesId == null && egg.Rarity == null &&
                 egg.Inheritance == null && HatchPresenter.HatchSeconds(egg, Rules) > 0, "Private sealed egg");
         string third = Hatch(egg.Id);
+        var newborn = current.State.Dragon(third);
+        var expectedBirth = new DragonState();
+        sealedBirth.Reveal(expectedBirth);
+        Require(newborn.Rarity == sealedBirth.Rarity && newborn.SpeciesId == sealedBirth.SpeciesId &&
+                newborn.KnownGenes.OrderBy(g => g.Key).SequenceEqual(expectedBirth.KnownGenes.OrderBy(g => g.Key)),
+            "Hatch must reveal exactly the saved server result");
         Require(current.State.Dragon(third).Age == AgeStage.Baby, "Newborn stage");
         var wallet = (current.State.Balance("gold"), current.State.Balance("food"));
         Resume(now + 2 * 86400);
@@ -481,12 +535,15 @@ internal static class Program
         Console.WriteLine("PASS Unity transport → Colyseus → C# worker, timed hatch push without polling, retries, one dragon after restart");
     }
 
-    static async Task Main()
+    static async Task Main(string[] args)
     {
+        if (args.Length == 1 && args[0] == "--realm-test") { await RealmJourney.Run(); return; }
         var root = Directory.CreateTempSubdirectory("Dravio-");
         try
         {
             RoomWorkerTests.Run(root.FullName);
+            ExpeditionTests.Run(root.FullName);
+            BreedingDraws();
             await PlayerConnection(Path.Combine(root.FullName, "Trở về đảo"));
             string realtime = Environment.GetEnvironmentVariable("DRAVIO_TEST_REALTIME");
             if (!string.IsNullOrEmpty(realtime))

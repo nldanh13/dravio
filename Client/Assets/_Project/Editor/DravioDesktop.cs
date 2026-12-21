@@ -22,6 +22,30 @@ namespace Dravio.Editor
         static string Gateway => Path.GetFullPath(Path.Combine(Client, "..", "Backend", "Realtime"));
         static string Enabled => Path.Combine(Library, "DravioRealtime", "enabled");
 
+        const string Flights = "DRAVIO_EXPEDITIONS";
+        const string ExpeditionMenu = "Dravio/Quần đảo/Cho phép hành quân trên đảo cá nhân";
+
+        // Session-scoped development switch. Never change a release profile,
+        // bake a flag into a player build, or override a remote realm.
+        [MenuItem(ExpeditionMenu)]
+        static void ToggleFlights()
+        {
+            bool enable = Environment.GetEnvironmentVariable(Flights) != "1";
+            Environment.SetEnvironmentVariable(Flights, enable ? "1" : null);
+            Menu.SetChecked(ExpeditionMenu, enable);
+            Debug.Log(enable
+                ? "[Dravio] Đã bật hành quân cho phiên Editor này. Sau hướng dẫn và Nhà chính cấp 3, hãy zoom ra Quần đảo."
+                : "[Dravio] Tắt khởi hành mới. Đoàn đang đi vẫn sẽ về bến.");
+        }
+
+        [MenuItem(ExpeditionMenu, true)]
+        static bool CanToggleFlights()
+        {
+            Menu.SetChecked(ExpeditionMenu, Environment.GetEnvironmentVariable(Flights) == "1");
+            return !EditorApplication.isPlayingOrWillChangePlaymode &&
+                string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DRAVIO_REALTIME_URL"));
+        }
+
         [MenuItem("Dravio/Colyseus/Bật hoặc cập nhật")]
         static void EnableRooms()
         {
@@ -71,6 +95,7 @@ namespace Dravio.Editor
         {
             if (change == PlayModeStateChange.EnteredEditMode) Restore();
             if (change != PlayModeStateChange.ExitingEditMode || Application.isBatchMode ||
+                !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DRAVIO_REALTIME_URL")) ||
                 !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(Mode)) ||
                 !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(Connection))) return;
             try

@@ -27,11 +27,13 @@ namespace Dravio.IslandServer
                 if (request == null) return 0;
                 if (!request.IsRead) throw new InvalidFrame();
                 using var session = new IslandSession(directory, () => DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+                var projection = RealmProjection.ForWorker(directory);
                 var tick = new IslandRequest();
                 var idle = new Stopwatch();
                 while (request != null)
                 {
                     var current = session.Handle(request);
+                    projection?.Publish(current);
                     Write(output, Reply, current);
                     idle.Restart();
                     // The session reuses its IslandState, so compare scalar values
@@ -53,6 +55,7 @@ namespace Dravio.IslandServer
                         if (!due && next.State.Revision == revision && next.SavedAt == saved &&
                             idle.ElapsedMilliseconds < HeartbeatMs) continue;
 
+                        projection?.Publish(next);
                         Write(output, Push, next);
                         revision = next.State.Revision;
                         saved = next.SavedAt;
