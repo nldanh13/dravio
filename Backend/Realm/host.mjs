@@ -5,6 +5,7 @@
 import { access, constants } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { isAbsolute } from 'node:path';
+import { evictStale, poolOptions } from './db.mjs';
 import { authenticateIn, ensureAccounts, leaseRealm, provision, rotateCredential, trustedImport } from './accounts.mjs';
 import { ensureFtue, observeFtue } from './ftue.mjs';
 import { minimumVersion } from './version.mjs';
@@ -66,10 +67,10 @@ async function main() {
   const capacity = integer('DRAVIO_REALM_CAPACITY', 5000, 5000, 10000);
   const databaseUrl = await secret('DATABASE_URL');
   if (!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(realmId) || !databaseUrl) throw Error('Invalid realm');
-  const pool = new pg.Pool({
+  const pool = evictStale(new pg.Pool(poolOptions({
     connectionString: databaseUrl, max: 16, connectionTimeoutMillis: 4000,
     statement_timeout: 8000, query_timeout: 10000, application_name: 'dravio-realm',
-  });
+  })), () => process.stderr.write('Realm database connection evicted (read-only or shutdown).\n'));
   pool.on('error', () => process.stderr.write('Realm database connection interrupted.\n'));
   if (rotate) {
     const issued = await rotateCredential(pool,realmId,args[1]);

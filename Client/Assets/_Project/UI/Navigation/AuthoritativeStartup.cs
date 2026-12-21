@@ -126,7 +126,7 @@ namespace Dravio.UI.Navigation
             _dialogVersion++;
             return true;
         }
-        void QueueDialog(string id) { if (_dialogs.Enqueue(id)) _dialogVersion++; }
+        void QueueDialog(string id, int priority = DialogPriority.Action) { if (_dialogs.Enqueue(id, priority)) _dialogVersion++; }
 
         public float CanvasBootProgress(bool presentationReady)
         {
@@ -240,7 +240,7 @@ namespace Dravio.UI.Navigation
             if (newVisit && !ModalOpen)
             {
                 var lines = SystemPresenter.SnapshotWelcome(s, _lastRecorded, Loc.Current, Dravio.Domain.State.P1Rules.Default.HungerNormalMin);
-                if (lines.Length > 0) { _welcomeBody = string.Join("\n", lines); QueueDialog("welcome_back"); }
+                if (lines.Length > 0) { _welcomeBody = string.Join("\n", lines); QueueDialog("welcome_back", DialogPriority.Notice); }
             }
             _awaitFresh = false;
             if (_visitClock == null || s.AsOfMilliseconds > _lastCheckpoint)
@@ -258,7 +258,7 @@ namespace Dravio.UI.Navigation
                     _receipt = null;
                 if (_receipt?.Endpoint == "battle.resolve" && TryPresentBattle?.Invoke(_receipt.Copy()) == true)
                     _receipt = null;
-                if (_receipt != null) QueueDialog("reward_popup");
+                if (_receipt != null) QueueDialog("reward_popup", DialogPriority.Reward);
             }
         }
 
