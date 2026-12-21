@@ -187,12 +187,17 @@ namespace Dravio.UI.Screens
             Ui.Size(_xpBar, null, 10, 1);
         }
 
-        /// <summary>Ô nội dung có nền và viền mảnh, để thẻ không chìm vào nền màn (kể cả ô khóa).</summary>
+        /// <summary>
+        /// Ô nội dung cùng chất liệu khung kem viền mềm của thẻ (frame.raised), không viền nâu 1 px riêng:
+        /// một bộ giao diện cho cả cột trái lẫn tab Kỹ năng, Trang bị, Gen. Ô khóa mờ đi bằng tint.
+        /// </summary>
         static Image Cell(RectTransform parent, string name, bool dim, bool raycast = false)
         {
             var cell = Ui.Image(parent, name, Tokens.BgRaised, Tokens.RadiusM, raycast);
-            if (dim) cell.color = Color.Lerp(Tokens.BgRaised, Tokens.BgPanelOpaque, 0.5f);
-            Ui.Le(Ui.Ring(cell.rectTransform, "Edge", Tokens.TextTertiary, Tokens.RadiusM, 1)).ignoreLayout = true;
+            if (Skin.Apply(cell, "frame.raised")) cell.pixelsPerUnitMultiplier = 1.5f;
+            else Ui.Le(Ui.Ring(cell.rectTransform, "Edge", new Color(Tokens.TextTertiary.r, Tokens.TextTertiary.g, Tokens.TextTertiary.b, 0.35f), Tokens.RadiusM, 2)).ignoreLayout = true;
+            if (dim) cell.color = new Color(cell.color.r, cell.color.g, cell.color.b, cell.color.a * 0.6f);
+            Ui.SoftShadow(cell);
             return cell;
         }
 
@@ -516,7 +521,7 @@ namespace Dravio.UI.Screens
                 var box = Cell(slots, "Slot" + x.Index, x.Locked);
                 Ui.Column(box.rectTransform, 0).padding = new RectOffset(6, 6, 8, 8);
                 Ui.Size(box, 96, 96);
-                if (x.SkillId == null && !x.Locked) Ui.Ring(box.rectTransform, "Dashed", Tokens.TextTertiary, Tokens.RadiusM, 1);
+                if (x.SkillId == null && !x.Locked) Ui.Ring(box.rectTransform, "Dashed", new Color(Tokens.TextTertiary.r, Tokens.TextTertiary.g, Tokens.TextTertiary.b, 0.5f), Tokens.RadiusM, 2);
                 string text = x.Locked ? x.LockText : x.SkillId != null ? x.NameText + "\n" + x.LevelText : x.NameText;
                 var t = Ui.Text(box.rectTransform, "Text", text, Tokens.TypeCaption, x.SkillId != null ? Tokens.TextPrimary : Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
             }

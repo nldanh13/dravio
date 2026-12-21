@@ -11,7 +11,8 @@ size.button = 18
 # Thẻ rồng rộng 140 dp: cỡ 17 cắt ít tên hơn font cũ cỡ 16, từ 18 trở lên cắt nhiều hơn.
 size.card_name = 17
 color.bg.panel = #FFF8E7
-color.bg.raised = #F6E8CB
+# Thẻ/ô tối hơn nền màn một bậc rõ (tách lớp bằng độ sáng + bóng nâu ấm, không kẻ viền cứng).
+color.bg.raised = #F0DDB8
 color.bg.scrim = #2B1D1299
 color.text.primary = #3D2A1B
 color.text.secondary = #6A503A
@@ -19,12 +20,13 @@ color.text.tertiary = #735B46
 color.text.on_brand = #3D2A1B
 color.text.on_scene = #FFFFFF
 color.brand = #A35C00
-color.success.bg = #2E7D4F
+# Màu nhấn phụ giữ tông ấm: xanh rêu dịu thay xanh lá đậm phẳng, xanh ngọc lì thay xanh dương lạnh.
+color.success.bg = #5E8B4F
 color.success.text = #25703F
 color.danger.bg = #C2412D
 color.danger.text = #B5331F
 color.warning = #A84300
-color.info = #1F6FA8
+color.info = #3D7D76
 color.placeholder = #9CCAD9
 color.npc = #9CCAD9
 color.selected = #FFE3A3
@@ -129,3 +131,9 @@ approve portrait.species.DRG_027 = sha256:25a4cb30284329262f047d2b51e9653777139a
 approve portrait.species.DRG_028 = sha256:1118970318a37d846fa5c7525403aab9d8e197b1fda9f4aad27a995a1946aac4 256x256 by:thu_nghiem on:2026-12-17
 approve portrait.species.DRG_029 = sha256:9d0fed4a2a27d9592ccdd17707cf8b2bed8adcac7ee73ec637d5534350ed1075 256x256 by:thu_nghiem on:2026-12-17
 approve portrait.species.DRG_030 = sha256:b02b2edec85aaf09f743e2be3867aa2373efedf1ffb2e6547f8d896f37dd78b1 256x256 by:thu_nghiem on:2026-12-17
+# Cỏ đảo bớt chói (2026-12-22, góp ý "xanh chanh quá chói, phẳng"): xanh ô-liu ấm, nắng vàng nhẹ.
+color.world.lawn = #9DB86A
+color.world.ground = #6E9150
+color.world.detail_grass = #7A9A4E
+color.world.detail_grass_light = #A9C27A
+color.world.sun = #FFEBCB

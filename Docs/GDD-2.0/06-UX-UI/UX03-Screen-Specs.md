@@ -59,7 +59,7 @@ Nguồn: [D02-Tutorial-Detail](../01-Gameplay/D02-Tutorial-Detail.md), `tutorial
 - Chạm ngoài lỗ sáng: bàn tay rung nhẹ, không có âm báo lỗi.
 - Ngắt giữa chừng (thoát app): mở lại tiếp đúng bước theo cờ server (`egg_found`, `farm_1_built`…).
 - `leader_create`: hai thẻ mẫu nam/nữ (chạm chọn), ô tên 3–16 ký tự có dấu, nút "Tên ngẫu nhiên", nút chính "Xác nhận". Lỗi tên: hiện dưới ô, chữ đỏ + biểu tượng "!" (không chỉ màu).
-- Sau TUT_011: thẻ **"Hành trình đầu tiên"** (trên trái, trong nhóm mục tiêu cạnh Nhiệm vụ · Việc cần làm) với bước hiện tại, phần thưởng và nút "Đi tới". Mặc định hiện dạng chip một dòng "Hành trình n/10" cuối hàng mục tiêu; chạm chip mở thẻ đầy đủ ngay dưới hàng, nút "Ẩn" thu lại.
+- Sau TUT_011: thẻ **"Hành trình đầu tiên"** (dưới trái, trong thẻ mục tiêu cạnh Nhiệm vụ · Việc cần làm) với bước hiện tại, phần thưởng và nút "Đi tới". Mặc định chỉ là chữ "Hành trình n/10" cuối thẻ mục tiêu; chạm mở thẻ đầy đủ ngay phía trên, nút "Ẩn" thu lại.
 
 ## 5. `island` — Đảo và HUD
 
@@ -67,11 +67,11 @@ Nguồn: [D02-Tutorial-Detail](../01-Gameplay/D02-Tutorial-Detail.md), `tutorial
 
 | Thành phần | Mã UX05 | Hành vi |
 |---|---|---|
-| Thanh tài nguyên 6 số | C-03 | Rút gọn (12,4K), chạm mở `resource_ledger`. Số tăng chạy 300 ms khi có receipt. Mỗi ô rộng theo số của nó, khung ôm sát nội dung |
+| Thanh tài nguyên 6 số | C-03 | Dải mảnh 30 dp bán trong suốt sát mép trên, số 16 sp đậm. Rút gọn (12,4K), chạm mở `resource_ledger`. Số tăng chạy 300 ms khi có receipt. Mỗi ô rộng theo số của nó |
 | Avatar thủ lĩnh | C-04 | Ảnh + cấp + vòng XP; mở `leader_profile` |
-| Nút chính | C-01 | Một hàng 56 dp (vẫn ≥ 48 chạm), nhãn 12 sp: PvE · Rồng · Xây (Xây sát góc phải dưới) |
-| Nhóm mục tiêu | C-02 + C-08 | Dưới avatar: Nhiệm vụ · Việc cần làm (48 dp, huy hiệu số) · chip Hành trình |
-| Menu hệ thống | C-02 | Cột phải trên: Cài đặt · Hộp thư · Túi · Codex, 48 dp, nhãn chữ hiện khi chạm giữ, ẩn khi tính năng chưa mở |
+| Nút chính | C-01 | Một hàng tròn 48 dp, nhãn 12 sp đậm viền nâu: PvE · Rồng · Xây (Xây sát góc phải dưới) |
+| Thẻ mục tiêu | C-02 + C-08 | Dưới trái, một dải mảnh: Nhiệm vụ · Việc cần làm (biểu tượng không hộp, huy hiệu tròn) · "Hành trình n/10" |
+| Menu hệ thống | C-02 | Bánh răng nhỏ sát góc phải trên; dưới nó Túi · ≡ (ngăn kéo Hộp thư, Codex). Biểu tượng không hộp, vùng chạm 48, nhãn chữ hiện khi chạm giữ, ẩn khi tính năng chưa mở |
 | Thanh thợ | C-12 | Việc đang chạy: thẻ đếm ngược ở dưới trái. Ô rảnh/khóa: chấm trong viên "Thợ ●●○" cạnh dải tài nguyên |
 | Bong bóng thu hoạch | C-20 | Nổi trên công trình đầy ≥ 50%; chạm = `building.collect` |
 | Biểu tượng trên đầu rồng | C-21 | Chỉ khi có hậu quả: đói, kiệt sức, sức khỏe thấp, ấp/tiến hóa xong (D21.14) |
@@ -80,7 +80,7 @@ Nguồn: [D02-Tutorial-Detail](../01-Gameplay/D02-Tutorial-Detail.md), `tutorial
 
 **Khung mở màn:** camera vào giữa vùng đã xây, gần hơn mức vừa (UX10 §2) để nhà cửa chiếm phần lớn màn; chỉ nới ra tới mức vừa khi vùng đã xây rộng. Tâm khung lùi sang phải 6% bề ngang màn để cụm nhà không dồn sát cột nút bên phải.
 
-**Nhãn công trình:** ở mức mở màn chỉ hiện tên (vạch màu loại · tên, nền mờ 85%); "Cấp n" chỉ thêm khi phóng gần hơn khoảng cách 38.
+**Nhãn công trình:** không hộp nền, chỉ vạch màu loại · tên chữ trắng 12 sp viền nâu đậm + bóng; "Cấp n" chỉ thêm khi phóng gần hơn khoảng cách 38. (Còn hiện thường trực vì mô hình thử nghiệm khó phân biệt; khi có art thật có thể chỉ hiện khi chạm.)
 
 **Trạng thái:** `loading` (đảo dựng dần, HUD hiện số đã cache, mờ 50%) · `ready` · `offline_reconnect` (banner, nút ghi khóa, xem được).
 
