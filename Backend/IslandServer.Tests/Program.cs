@@ -555,6 +555,70 @@ internal static class Program
         Console.WriteLine("PASS server clock authority through rapid client polls and backward clock");
     }
 
+    // QA-only virtual calendar: no executable GM command or env switch in
+    // either shipping server entry point. All data stays in a temp profile.
+    static void VirtualCalendar(string directory)
+    {
+        long now = 1_800_000_000;
+        IslandReply current;
+        using (var session = new IslandSession(directory, () => now))
+        {
+            current = Project(session);
+            foreach (var step in TutorialPresenter.Steps)
+            {
+                var prompt = TutorialPresenter.Current(current.State, now, 15, Lang.Vi, Rules);
+                Require(prompt.Def.Id == step.Id, "Unexpected virtual tutorial step");
+                if (prompt.SecondsLeft > 0) { now += prompt.SecondsLeft; current = Project(session); }
+                var request = step.Endpoint == LeaderCreatePresenter.Endpoint
+                    ? Next(current, step.Endpoint, payload: "template=m&name=" + Leader)
+                    : Next(current, step.Endpoint, prompt.TargetId, prompt.Payload);
+                current = Project(session, request);
+                CheckWrite(current, request);
+            }
+        }
+        Require(current.State.Account.TutorialDone, "QA calendar needs a played island");
+        var uid = current.State.Account.Uid;
+        var dragon = current.State.Dragons.Single().Id;
+        var seq = current.Sequence;
+        var origin = now;
+        var gold = current.State.Balance("gold");
+        var lifetime = current.State.Quests.Lifetime.OrderBy(x=>x.Key).ToArray();
+        foreach (int days in new[] {7,14,30})
+        {
+            now = origin + days * 86400L;
+            byte[] saved;
+            using (var session = new IslandSession(directory, () => now))
+            {
+                var next = Project(session);
+                Require(next.Now == now && next.Sequence == seq && next.State.Account.Uid == uid &&
+                    next.State.Dragon(dragon) != null && next.State.Account.TutorialDone,
+                    "Calendar jump lost profile progress");
+                Require(next.State.Quests.DayId == QuestProgress.Day(now) &&
+                    next.State.Quests.WeekId == QuestProgress.Week(now) &&
+                    next.State.Quests.Daily.Count == 0 && next.State.Quests.Weekly.Count == 0 &&
+                    next.State.Quests.Lifetime.OrderBy(x=>x.Key).SequenceEqual(lifetime),
+                    "Daily/weekly rollover changed lifetime progress");
+                Require(next.State.Balance("gold") == gold, "Time jump issued unclaimed rewards");
+                saved = IslandSnapshotCodec.EncodeView(next.State);
+            }
+            using (var reopened = new IslandSession(directory, () => now))
+                Require(saved.SequenceEqual(IslandSnapshotCodec.EncodeView(Project(reopened).State)),
+                    "Reopening at the same virtual date duplicated time settlement");
+        }
+        var forbidden = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
+        {
+            ArgumentList = { typeof(IslandSession).Assembly.Location, "--time-warp", directory },
+            UseShellExecute = false, CreateNoWindow = true
+        };
+        using (var production = Process.Start(forbidden))
+        {
+            bool exited = production.WaitForExit(5000);
+            if (!exited) production.Kill();
+            Require(exited && production.ExitCode == 2, "Shipping server accepted a QA time command");
+        }
+        Console.WriteLine("PASS QA-only 7/14/30-day virtual calendar, weekly rollover, restart and no GM route");
+    }
+
     static async Task Main(string[] args)
     {
         if (args.Length == 1 && args[0] == "--realm-test") { await RealmJourney.Run(); return; }
@@ -563,6 +627,7 @@ internal static class Program
         {
             RoomWorkerTests.Run(root.FullName);
             ServerClockAuthority(Path.Combine(root.FullName, "clock"));
+            VirtualCalendar(Path.Combine(root.FullName, "calendar"));
             ExpeditionTests.Run(root.FullName);
             SurvivalTests.Run(root.FullName);
             BreedingDraws();

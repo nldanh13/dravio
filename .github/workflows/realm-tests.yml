@@ -4,6 +4,7 @@ on:
     paths:
       - 'GameData/**'
       - 'Backend/Realm/**'
+      - 'Backend/QA/**'
       - 'Backend/IslandServer*/**'
       - 'Client/Assets/_Project/**'
       - '.github/workflows/realm-tests.yml'
@@ -12,6 +13,7 @@ on:
     paths:
       - 'GameData/**'
       - 'Backend/Realm/**'
+      - 'Backend/QA/**'
       - 'Backend/IslandServer*/**'
       - 'Client/Assets/_Project/**'
       - '.github/workflows/realm-tests.yml'
@@ -49,6 +51,11 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+      - name: Offline commercial and matchmaking QA (synthetic only)
+        run: |
+          node --test Backend/QA/*.test.mjs
+          node Backend/QA/check-ad-free.mjs
+          node Backend/QA/production-preview.mjs > Backend/QA/production-summary.json
       - name: Build server and C# transport harness
         run: dotnet build Backend/IslandServer.Tests -c Release
       - name: Island persistence and simulation regression
@@ -74,4 +81,5 @@ jobs:
           path: |
             Backend/Realm/balance-summary.json
             Backend/Realm/load-summary.json
+            Backend/QA/production-summary.json
           if-no-files-found: error

@@ -40,13 +40,18 @@ function nickname(name) {
 
 // Only server snapshots contribute. Solo attacks cannot break the sentry's
 // shield. Five volleys against 2250 HP decide the encounter without any loot.
-export function raidResult(powers) {
-  if (powers.length < 2) return 'Thất bại · Cần ít nhất hai đội để phá khiên.';
+function raidOutcome(powers) {
+  if (powers.length < 2) return {win:false,turns:0,hp:2250};
   const damage = powers.reduce((sum, power) => sum + power, 0);
   const turns = Math.ceil(2250 / damage);
-  return turns <= 5 ? 'Chiến thắng · Hạ Vệ Binh sau ' + turns + ' lượt!'
-    : 'Thất bại · Vệ Binh còn ' + (2250 - 5 * damage) + ' HP sau 5 lượt.';
+  return {win:turns<=5,turns:Math.min(5,turns),hp:Math.max(0,2250-5*damage)};
 }
+function outcomeText({win,turns,hp}) {
+  if (!turns) return 'Thất bại · Cần ít nhất hai đội để phá khiên.';
+  return win ? 'Chiến thắng · Hạ Vệ Binh sau ' + turns + ' lượt!'
+    : 'Thất bại · Vệ Binh còn ' + hp + ' HP sau 5 lượt.';
+}
+export function raidResult(powers) { return outcomeText(raidOutcome(powers)); }
 
 async function transaction(pool, fn) {
   const db = await pool.connect();
@@ -129,7 +134,26 @@ async function initialize(pool, contest, realmId, schedule) {
         power integer NOT NULL CHECK (power > 0),
         PRIMARY KEY (realm_id,raid_id,account_id),
         FOREIGN KEY (realm_id,raid_id) REFERENCES dravio_rallies ON DELETE CASCADE
-      )`);
+      );
+      -- A compact report per resolved raid, not one copied log per participant.
+      -- Independent of mutable guild membership/disbandment; no names or chat.
+      CREATE TABLE IF NOT EXISTS dravio_rally_reports (
+        realm_id text NOT NULL REFERENCES dravio_realms, report_id uuid NOT NULL,
+        resolved_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+        win boolean NOT NULL, turns smallint NOT NULL CHECK(turns BETWEEN 0 AND 5),
+        hp smallint NOT NULL CHECK(hp BETWEEN 0 AND 2250),
+        teams smallint NOT NULL CHECK(teams BETWEEN 0 AND 30),
+        PRIMARY KEY(realm_id,report_id)
+      );
+      CREATE INDEX IF NOT EXISTS dravio_rally_report_expiry ON dravio_rally_reports(realm_id,resolved_at);
+      CREATE TABLE IF NOT EXISTS dravio_rally_report_refs (
+        realm_id text NOT NULL, report_id uuid NOT NULL, account_id uuid NOT NULL,
+        resolved_at timestamptz NOT NULL,
+        PRIMARY KEY(realm_id,report_id,account_id),
+        FOREIGN KEY(realm_id,report_id) REFERENCES dravio_rally_reports ON DELETE CASCADE,
+        FOREIGN KEY(realm_id,account_id) REFERENCES dravio_profiles
+      );
+      CREATE INDEX IF NOT EXISTS dravio_rally_report_account ON dravio_rally_report_refs(realm_id,account_id,resolved_at DESC,report_id)`);
   });
 }
 
@@ -154,6 +178,9 @@ async function prune(pool, realmId, fence, contest) {
     await db.query(`DELETE FROM dravio_messages WHERE ctid IN (
       SELECT ctid FROM dravio_messages WHERE realm_id=$1 AND sent_at<now()-interval '30 days'
       ORDER BY sent_at LIMIT 1000 FOR UPDATE SKIP LOCKED)`, [realmId]);
+    await db.query(`DELETE FROM dravio_rally_reports WHERE realm_id=$1 AND report_id IN (
+      SELECT report_id FROM dravio_rally_reports WHERE realm_id=$1
+        AND resolved_at<=now()-interval '14 days' ORDER BY resolved_at LIMIT 1000 FOR UPDATE SKIP LOCKED)`,[realmId]);
     await db.query(`DELETE FROM dravio_rallies WHERE realm_id=$1 AND raid_id IN (
       SELECT raid_id FROM dravio_rallies WHERE realm_id=$1 AND result IS NOT NULL
         AND ends_at<now()-interval '30 days' ORDER BY ends_at LIMIT 100 FOR UPDATE SKIP LOCKED)`, [realmId]);
@@ -197,6 +224,13 @@ const view = `
           AND sent_at >= (SELECT joined_at FROM me) AND sent_at > now()-interval '30 days'
           AND NOT EXISTS (SELECT 1 FROM dravio_chat_blocks b WHERE b.realm_id=$1 AND b.actor=$2 AND b.target=sender)
           AND (preset OR $3) ORDER BY sent_at DESC LIMIT 30) c),'[]') AS chat,
+    COALESCE((SELECT json_agg(report ORDER BY report.at DESC,report.id)
+      FROM (SELECT r.report_id AS id,floor(extract(epoch FROM r.resolved_at)) AS at,
+          r.win,r.turns,r.hp,r.teams
+        FROM dravio_rally_report_refs f JOIN dravio_rally_reports r USING(realm_id,report_id)
+        WHERE f.realm_id=$1 AND f.account_id=$2 AND f.resolved_at>now()-interval '14 days'
+          AND r.resolved_at>now()-interval '14 days'
+        ORDER BY f.resolved_at DESC,f.report_id LIMIT 10) report),'[]') AS "rallyReports",
     (SELECT json_build_object('id',r.raid_id,'endsAt',ceil(extract(epoch FROM r.ends_at)),
       'finished',r.result IS NOT NULL,'result',COALESCE(r.result,''),
       'count',count(t.account_id),'joined',COALESCE(bool_or(t.account_id=$2),false))
@@ -261,8 +295,18 @@ async function raid(db, realm, actor, gid, cmd, power) {
     if (!active.due) deny('Chưa đến giờ xuất kích.');
     const teams = await db.query('SELECT power FROM dravio_raid_teams WHERE realm_id=$1 AND raid_id=$2',
       [realm, rid]);
+    const outcome=raidOutcome(teams.rows.map(t=>t.power));
+    // Same fenced, guild-locked transaction as resolution. No orphan report,
+    // duplicate recipient, or client-controlled outcome. Existing result is
+    // a short compatibility projection, not another full battle payload.
     await db.query('UPDATE dravio_rallies SET result=$3 WHERE realm_id=$1 AND raid_id=$2',
-      [realm, rid, raidResult(teams.rows.map(t => t.power))]);
+      [realm,rid,outcomeText(outcome)]);
+    await db.query(`INSERT INTO dravio_rally_reports(realm_id,report_id,win,turns,hp,teams)
+      VALUES($1,$2,$3,$4,$5,$6)`,[realm,rid,outcome.win,outcome.turns,outcome.hp,teams.rowCount]);
+    await db.query(`INSERT INTO dravio_rally_report_refs(realm_id,report_id,account_id,resolved_at)
+      SELECT t.realm_id,t.raid_id,t.account_id,r.resolved_at FROM dravio_raid_teams t
+      JOIN dravio_rally_reports r ON r.realm_id=t.realm_id AND r.report_id=t.raid_id
+      WHERE t.realm_id=$1 AND t.raid_id=$2`,[realm,rid]);
     return;
   }
   if (active?.due) deny('Đã hết thời gian tập kết.');
@@ -297,7 +341,7 @@ export async function createAllianceService({ pool, redis, realmId, notify, prof
   async function snapshot(id) {
     const p = profile(id);
     if (!p || !(p.hq >= 5))
-      return { guildId: '', guildName: '', guilds: [], members: [], chat: [], guildLog: [], blocked: [], rally: null, freeChat: false };
+      return { guildId: '', guildName: '', guilds: [], members: [], chat: [], guildLog: [], blocked: [], rallyReports: [], rally: null, freeChat: false };
     const result = await pool.query(view, [realmId, id, freeChat, fence]);
     if (!result.rowCount) deny('Phiên máy chủ đã hết hạn.');
     return { ...result.rows[0], freeChat, contest: contest ? await contestView(pool, realmId, id, fence, schedule) : null };
