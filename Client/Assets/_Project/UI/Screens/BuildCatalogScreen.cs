@@ -152,7 +152,7 @@ namespace Dravio.UI.Screens
         void AddCard(CatalogCardVM c)
         {
             bool dim = c.State != CatalogCardState.Open;
-            var card = Ui.Skinned(_row, "Card_" + c.TypeId, "frame.raised", Tokens.BgRaised, Tokens.RadiusM, raycast: true);
+            var card = Ui.Card(_row, "Card_" + c.TypeId, Tokens.RadiusM, raycast: true);
             card.rectTransform.sizeDelta = new Vector2(CardW, CardH);
             Ui.Size(card, CardW, CardH);
             var column = Ui.Column(card.rectTransform, Tokens.Space2);

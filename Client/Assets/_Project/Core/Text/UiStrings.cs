@@ -736,7 +736,7 @@ namespace Dravio.Core.Text
             add("ui.set.mute_all", "Tắt hết âm thanh", "Mute all");
             add("ui.set.muted", "Đang tắt hết âm thanh", "All sound is muted");
             add("ui.set.quality", "Chất lượng", "Quality");
-            add("ui.set.quality.auto", "Tự đặt theo máy", "Auto");
+            add("ui.set.quality.auto", "Tự động", "Auto");
             add("ui.set.quality.low", "Thấp", "Low");
             add("ui.set.quality.medium", "Trung", "Medium");
             add("ui.set.quality.high", "Cao", "High");

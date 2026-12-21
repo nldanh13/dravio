@@ -211,7 +211,9 @@ namespace Dravio.UI.Screens
                     foreach (var o in r.Options)
                     {
                         var b = Ui.Button(ctrl, ButtonKind.Flat, o.LabelText, r.UxId + "." + o.Id);
-                        Ui.FitWidth(b, 64);
+                        // Chữ 16 sp, ô hẹp hơn: bốn lựa chọn Chất lượng nằm một hàng.
+                        b.Label.fontSize = Tokens.TypeBody;
+                        Ui.FitWidth(b, 56);
                         Ui.Size(b, null, 48);
                         b.SetSelected(o.Selected);
                         b.SetEnabled(r.Enabled, r.DisabledReasonText);
