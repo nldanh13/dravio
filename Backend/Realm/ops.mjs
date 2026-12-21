@@ -8,6 +8,7 @@
 //   node ops.mjs pause  <realm> <feature> "<reason>"
 //   node ops.mjs resume <realm> <feature> "<reason>"
 import { pathToFileURL } from 'node:url';
+import { secret } from './secrets.mjs';
 import { FEATURES, decode, key, setSwitch, validFeature } from './killswitch.mjs';
 
 delete process.env.DEBUG;
@@ -43,8 +44,9 @@ export async function change({ db, redis, realmId, operator, feature, pause, rea
 async function main() {
   const [command, realmId, feature, reason] = process.argv.slice(2);
   const env = process.env;
-  if (!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(realmId ?? '') || !env.REDIS_URL) throw Error('Usage');
-  const redis = createClient({ url: env.REDIS_URL, disableOfflineQueue: true,
+  const redisUrl = await secret('REDIS_URL');
+  if (!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(realmId ?? '') || !redisUrl) throw Error('Usage');
+  const redis = createClient({ url: redisUrl, disableOfflineQueue: true,
     socket: { connectTimeout: 4000, reconnectStrategy: false } });
   redis.on('error', () => {});
   await redis.connect();
@@ -57,8 +59,9 @@ async function main() {
     }
     if (command !== 'pause' && command !== 'resume') throw Error('Usage');
     const operator = env.DRAVIO_OPERATOR;
-    if (!/^[\p{L}\p{N} ._@-]{2,64}$/u.test(operator ?? '') || !env.DATABASE_URL) throw Error('Operator');
-    const db = new pg.Client({ connectionString: env.DATABASE_URL, application_name: 'dravio-ops' });
+    const databaseUrl = await secret('DATABASE_URL');
+    if (!/^[\p{L}\p{N} ._@-]{2,64}$/u.test(operator ?? '') || !databaseUrl) throw Error('Operator');
+    const db = new pg.Client({ connectionString: databaseUrl, application_name: 'dravio-ops' });
     await db.connect();
     try { await change({ db, redis, realmId, operator, feature, pause: command === 'pause', reason }); }
     finally { await db.end(); }

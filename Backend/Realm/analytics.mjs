@@ -87,9 +87,12 @@ export async function exportOnce(redis, realmId, out, { consumer = 'exporter', c
 async function main() {
   const [command, realmId, dir, flag] = process.argv.slice(2);
   if (command !== 'export' || !/^[a-z0-9][a-z0-9_-]{0,47}$/.test(realmId ?? '') || !dir ||
-      (flag && flag !== '--once') || !process.env.REDIS_URL) throw Error('Usage');
+      (flag && flag !== '--once')) throw Error('Usage');
+  const { secret } = await import('./secrets.mjs');
+  const url = await secret('REDIS_URL');
+  if (!url) throw Error('Usage');
   const { createClient } = await import('redis');
-  const redis = createClient({ url: process.env.REDIS_URL, socket: { connectTimeout: 4000 } });
+  const redis = createClient({ url, socket: { connectTimeout: 4000 } });
   redis.on('error', () => {});
   await redis.connect();
   const out = resolve(dir);

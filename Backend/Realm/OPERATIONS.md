@@ -67,7 +67,7 @@ Lưu bản dump cùng bản sao mã hóa của thư mục thông tin đăng nh�
 
 ## Giới hạn thử nghiệm
 
-Cấu hình mặc định dùng một tiến trình cho vương quốc `home`, 32 phiên đảo và trần 5.000 tài khoản. Trần tài khoản không phải kết quả đo số người chơi đồng thời. Chế độ dự phòng chỉ bảo vệ tiến trình máy chủ game. PostgreSQL và Redis vẫn là từng dịch vụ đơn lẻ. Chưa mở cổng Internet hay cam kết thời gian hoạt động. Khi triển khai riêng, dùng `node host.mjs` cùng `DATABASE_URL`, `REDIS_URL`, `DRAVIO_ISLAND_SERVER` trỏ đến tệp thực thi bằng đường dẫn tuyệt đối và `DRAVIO_REALM_ID`. Cần HTTPS/WSS qua proxy, quản lý bí mật, sao lưu ngoài máy, kiểm thử tải và phương án phục hồi trước khi mở cho người chơi bên ngoài.
+Cấu hình mặc định dùng một tiến trình cho vương quốc `home`, 32 phiên đảo và trần 5.000 tài khoản. Trần tài khoản không phải kết quả đo số người chơi đồng thời. Chế độ dự phòng chỉ bảo vệ tiến trình máy chủ game. PostgreSQL và Redis vẫn là từng dịch vụ đơn lẻ. Chưa mở cổng Internet hay cam kết thời gian hoạt động. Khi triển khai riêng, dùng `node host.mjs` cùng `DATABASE_URL`, `REDIS_URL`, `DRAVIO_ISLAND_SERVER` trỏ đến tệp thực thi bằng đường dẫn tuyệt đối và `DRAVIO_REALM_ID`. Cần HTTPS/WSS qua proxy, quản lý bí mật, sao lưu ngoài máy, kiểm thử tải và phương án phục hồi trước khi mở cho người chơi bên ngoài. Các lớp chống DDoS, ký gói tin, ghim chứng chỉ, xác thực thiết bị, duyệt hai lớp và bí mật từ file nằm trong [SECURITY.md](SECURITY.md).
 
 
 WebSocket xã hội sử dụng `DRAVIO_REALM_SOCIAL_URL` cùng mã tài khoản của `DRAVIO_REALTIME_TOKEN`. Chỉ cấp mã cho người được mời. Mặc định liên minh dùng tin nhắn có sẵn, tối đa 3 lần trong 10 giây. Chỉ đặt `DRAVIO_REALM_CHAT=private` trên máy chủ cho nhóm kín đã thống nhất cách quản lý chat. Chế độ này cho phép văn bản tối đa 200 ký tự với bộ lọc cơ bản. Có báo cáo và mute chat trong nhóm kín (xem mục nâng cấp dưới); chưa đủ kiểm duyệt dành cho dịch vụ công cộng. Lịch sử chat hiển thị tối đa 30 tin từ thời điểm gia nhập. Máy chủ dọn tin cũ và kết quả tập kết đã chốt sau 30 ngày theo lô.
@@ -197,7 +197,7 @@ Giữ P1 freeze, cùng cảnh Boot và tiến trình server, không mở IAP/ti�
 
 ## Vận hành dữ liệu lớn: công tắc ngắt, cảnh báo kinh tế, phân tích, truy vết và phục hồi thảm họa (21/12/2026)
 
-Không đổi pin, manifest, gate, giá hay nội dung P1. Không có dịch vụ production nào trong repo; các lệnh dưới đây chạy với biến môi trường đã cấp riêng, không ghi URL, mật khẩu, webhook hay token vào lệnh, GitHub hoặc nhật ký.
+Không đổi pin, manifest, gate, giá hay nội dung P1. Không có dịch vụ production nào trong repo; các lệnh dưới đây chạy với biến môi trường đã cấp riêng, không ghi URL, mật khẩu, webhook hay token vào lệnh, GitHub hoặc nhật ký. `DATABASE_URL`, `REDIS_URL`, `DRAVIO_ANALYTICS_SALT`, `DRAVIO_ALERT_SLACK_WEBHOOK` và `DRAVIO_ALERT_TELEGRAM_TOKEN` cũng nhận dạng `<TÊN>_FILE` như các bí mật khác của host (bắt buộc khi `DRAVIO_REALM_SECRETS=file`), áp dụng cho `host.mjs`, `ops.mjs`, `analytics.mjs` và `dr.mjs status`.
 
 ### Công tắc ngắt từng tính năng (`killswitch.mjs`, `ops.mjs`)
 

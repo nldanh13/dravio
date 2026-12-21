@@ -118,9 +118,11 @@ async function main() {
   const [command, ...rest] = process.argv.slice(2);
   if (command === 'status') {
     const o = args(rest);
-    if (!process.env.DATABASE_URL) throw Error('Usage');
+    const { secret } = await import('./secrets.mjs');
+    const databaseUrl = await secret('DATABASE_URL');
+    if (!databaseUrl) throw Error('Usage');
     const { default: pg } = await import('pg');
-    const client = new pg.Client({ connectionString: process.env.DATABASE_URL, application_name: 'dravio-dr' });
+    const client = new pg.Client({ connectionString: databaseUrl, application_name: 'dravio-dr' });
     await client.connect();
     try {
       const status = await archiverStatus(client, Number(o['max-rpo'] ?? 60));
