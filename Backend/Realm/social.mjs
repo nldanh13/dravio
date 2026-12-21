@@ -1,0 +1,182 @@
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { WebSocketServer, WebSocket } from 'ws';
+import { createAllianceService, cleanText } from './alliance.mjs';
+import { createDuels, reject } from './battle.mjs';
+import { inArea, nearby, bucket } from './area.mjs';
+
+const seconds = () => Math.floor(Date.now() / 1000);
+const duels = new Set(['challenge','accept','decline']);
+const guild = new Set(['create','join','leave','chat','rally','support','resolve']);
+const invalid = 'Không thể đồng bộ. Vui lòng thử lại.';
+
+export async function startSocial({pool, redis, realmId, authenticate, meter, fence}) {
+  const port = Number(process.env.DRAVIO_REALM_SOCIAL_PORT ?? 2568);
+  if (!Number.isInteger(port) || port < 0 || port > 65535) throw Error('Invalid social port');
+  const players = new Map(), peers = new Map();
+  const profile = id => players.get(id);
+  let closing = false, refresh;
+  const stats = { connections: 0, commands: 0, limited: 0, rejected: 0, duels: 0 };
+  function notify() {
+    if (refresh || closing) return;
+    refresh = setTimeout(() => {
+      refresh = null;
+      for (const peer of peers.values()) update(peer);
+    }, 80);
+  }
+  const arena = await createDuels({pool, realmId, fence, profile, online: id => peers.has(id)});
+  const alliance = await createAllianceService({pool, redis, realmId, notify, profile, fence});
+  const status = createServer({headersTimeout: 5000, requestTimeout: 10000}, (req, res) => {
+    const m = meter();
+    if (req.method !== 'GET' || req.url !== '/healthz') return res.writeHead(404).end();
+    res.writeHead(m.ready ? 200 : 503, { 'Content-Type':'application/json','Cache-Control':'no-store' })
+      .end(JSON.stringify({...m, social:peers.size, ...stats}));
+  });
+  status.maxConnections = meter().limit * 2 + 32;
+  const sockets = new WebSocketServer({server:status, path:'/', maxPayload:2048, perMessageDeflate:false});
+  const allowLogin = bucket(40, 20);
+  const present = p => peers.get(p.id) === p && players.has(p.id);
+  function send(p, payload) {
+    if (p.ws.readyState !== WebSocket.OPEN) return;
+    if (p.ws.bufferedAmount > 256 * 1024) return p.ws.terminate();
+    p.ws.send(JSON.stringify(payload));
+  }
+
+  // Command replies are sequenced; async notifications coalesce behind an
+  // in-flight reply so a stale guild snapshot never overwrites a new one.
+  function update(p) {
+    if (p.processing) { p.dirty = true; return; }
+    p.processing = true;
+    return push(p, '').catch(() => send(p, {op:'error', ack:'', text:invalid}))
+      .finally(() => finish(p));
+  }
+  function finish(p) {
+    p.processing = false;
+    if (p.queued && present(p) && p.ws.readyState === WebSocket.OPEN) {
+      const next = p.queued;
+      p.queued = null;
+      return run(p, next);
+    }
+    if (p.dirty && present(p)) { p.dirty = false; update(p); }
+  }
+  function run(p, data) {
+    p.processing = true;
+    stats.commands++;
+    command(p, data).catch(err => {
+      stats.rejected++;
+      send(p, {op:'error', ack:data.op, text:err?.publicMessage || invalid});
+    }).finally(() => finish(p));
+  }
+  async function push(p, ack) {
+    const details = await alliance.snapshot(p.id);
+    if (!present(p)) return;
+    const now = seconds();
+    const roster = [];
+    for (const id of peers.keys()) {
+      const { name, power, hq } = profile(id);
+      roster.push({id, name, power, hq});
+    }
+    send(p, { op:'state', ack, me:p.id, now, hq:profile(p.id).hq,
+      players:roster, watch:p.focus, actors:nearby(players, p.focus, now), ...details,
+      sites:profile(p.id).sites.filter(s => inArea(p.focus, s.x, s.y)),
+      ...arena.offer(p.id), duel:p.duel });
+  }
+
+  function onProfile(id, raw) {
+    const data = raw && JSON.parse(raw);
+    if (!data?.ready) {
+      players.delete(id);
+      peers.get(id)?.ws.close(4003);
+      peers.delete(id);
+      arena.drop(id);
+    } else {
+      const {hq,team,flights,sites} = data;
+      let name;
+      try { name = cleanText(data.name, {guild:true}); }
+      catch { name = 'Thủ lĩnh ' + id.slice(0,4); }
+      const power = team.reduce((sum, u) => sum + u.atk + u.def + Math.floor(u.hp / 10), 0);
+      players.set(id, {name,hq,power,team,flights,sites});
+    }
+    notify();
+  }
+  async function command(p, data) {
+    if (!p.id) {
+      if (data.op !== 'auth' || !allowLogin()) return p.ws.close(4003);
+      const id = await authenticate(data.token);
+      if (p.ws.readyState !== WebSocket.OPEN || closing) return;
+      if (!id || !players.has(id) || peers.has(id)) return p.ws.close(4003);
+      // Reserve before the replay read, then validate presence after await.
+      p.id = id;
+      peers.set(id, p);
+      try { p.duel = await arena.load(id); }
+      catch { return p.ws.close(1011); }
+      if (p.ws.readyState !== WebSocket.OPEN || !present(p)) return;
+      clearTimeout(p.timer);
+      notify();
+    } else if (!present(p)) return p.ws.close(4003);
+    else if (data.op === 'watch') {
+      if (!Number.isInteger(data.x) || data.x < 0 || data.x >= 32 ||
+          !Number.isInteger(data.y) || data.y < 0 || data.y >= 24) reject('Vị trí ngoài bản đồ.');
+      p.focus = {x:data.x, y:data.y};
+    } else if (duels.has(data.op)) {
+      const results = await arena.act(p.id, data);
+      if (results) {
+        stats.duels++;
+        for (const [key, duel] of results) if (peers.has(key)) peers.get(key).duel = duel;
+      }
+      notify();
+    } else if (guild.has(data.op)) await alliance.action(p.id, data);
+    else if (data.op !== 'refresh') reject('Thao tác không hợp lệ.');
+    await push(p, data.op);
+  }
+
+  sockets.on('connection', ws => {
+    stats.connections++;
+    const p = {ws, focus:{x:1,y:4}, alive:true, allow:bucket(10, 4),
+      timer:setTimeout(() => ws.terminate(), 8000)};
+    ws.on('error', () => ws.terminate());
+    ws.on('pong', () => { p.alive = true; });
+    ws.on('close', () => {
+      clearTimeout(p.timer);
+      if (peers.get(p.id) === p) {
+        peers.delete(p.id);
+        arena.drop(p.id);
+        notify();
+      }
+    });
+    ws.on('message', (bytes, binary) => {
+      if (closing || binary || !p.allow()) { stats.limited++; return ws.close(4008); }
+      let data;
+      try { data = JSON.parse(bytes.toString('utf8')); } catch { return ws.close(4000); }
+      if (typeof data?.op !== 'string' || data.op.length > 20) return ws.close(4000);
+      // A click during an unsolicited push must not be lost. Bound the
+      // queue to a single command from an authenticated session.
+      if (p.processing) {
+        if (p.queued || !present(p)) return ws.close(4008);
+        p.queued = data;
+      } else run(p, data);
+    });
+    ws.once('close', () => clearInterval(p.ping));
+    p.ping = setInterval(() => {
+      if (!p.alive) return ws.terminate();
+      p.alive = false;
+      ws.ping();
+    }, 20000);
+  });
+  sockets.on('error', () => {});
+  status.listen(port, '127.0.0.1');
+  await once(status, 'listening');
+  const poll = setInterval(notify, 5000);
+  return {
+    onProfile, port:status.address().port,
+    async shutdown() {
+      closing = true;
+      clearTimeout(refresh);
+      clearInterval(poll);
+      for (const ws of sockets.clients) ws.terminate();
+      sockets.close();
+      await new Promise(resolve => status.close(resolve));
+      await alliance.close();
+    },
+  };
+}

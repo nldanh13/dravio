@@ -1,0 +1,249 @@
+using Dravio.Core.Text;
+using Dravio.Domain.Fixtures;
+using Dravio.Domain.Presenters;
+using Dravio.Domain.State;
+
+namespace Dravio.IslandServer.Tests;
+
+// Exercise the same command, snapshot and save/restart boundaries as the Unity player.
+internal static class ExpeditionTests
+{
+    static void Require(bool ok, string message)
+    {
+        if (!ok) throw new InvalidOperationException("Expedition: " + message);
+    }
+
+    static IslandState View(IslandReply reply)
+    {
+        using var stream = new MemoryStream();
+        reply.Write(stream);
+        stream.Position = 0;
+        var client = new IslandState();
+        IslandSnapshotCodec.CopyInto(client, IslandReply.Read(stream).State);
+        return client;
+    }
+
+    static void FromTutorial(string root)
+    {
+        string directory = Path.Combine(root, "Từ đảo mới");
+        long now = 1800000000;
+        using var game = new IslandSession(directory, () => now, true);
+        var reply = game.Handle(new IslandRequest());
+        void Advance(long time)
+        {
+            Require(time >= now, "monotonic clock");
+            now = time;
+            reply = game.Handle(new IslandRequest());
+        }
+        void Send(string endpoint, string target = null, string payload = null)
+        {
+            reply = game.Handle(new IslandRequest
+            {
+                Id = Guid.NewGuid().ToString("N"), Uid = reply.State.Account.Uid, Sequence = reply.Sequence + 1,
+                Endpoint = endpoint, Target = target, Payload = payload
+            });
+            Require(reply.Receipt?.Accepted == true, $"{endpoint} failed: {reply.Receipt?.ErrorCode}");
+        }
+        foreach (var step in TutorialPresenter.Steps)
+        {
+            var prompt = TutorialPresenter.Current(reply.State, now, 15, Lang.Vi, P1Rules.Default);
+            if (prompt.SecondsLeft > 0) Advance(now + prompt.SecondsLeft);
+            if (step.Endpoint == LeaderCreatePresenter.Endpoint)
+                Send(step.Endpoint, payload: "template=m&name=Phi Long");
+            else Send(step.Endpoint, prompt.TargetId, prompt.Payload);
+        }
+        Require(!WorldMapPresenter.Available(View(reply)), "world before HQ3");
+        for (int level = 2; level <= 3; level++)
+        {
+            Send(BuildingPresenter.UpgradeEndpoint, "B_HQ");
+            Advance(reply.Receipt.StartedJob.EndAt);
+            Require(reply.State.Account.HqLevel == level, "upgrade to HQ" + level);
+        }
+        Require(WorldMapPresenter.Available(View(reply)), "world at HQ3");
+        var d = reply.State.Dragons.Single();
+        if (d.Age == AgeStage.Baby) Advance(DemoGrowth.NextAt(d));
+        foreach (string mode in new[] { "scout", "gather" })
+        {
+            Send("mission.preview", "POI_001", $"poi_id=POI_001&dragon_ids={d.Id}&mission_type={mode}");
+            string quote = View(reply).World.Preview.Id;
+            Send("mission.start", quote, "preview_id=" + quote);
+            var flight = View(reply).World.Missions.Single();
+            long food = reply.State.Balance("food");
+            Advance(flight.HomeAt);
+            Require((flight.Cargo > 0) == (mode == "gather") && reply.State.Balance("food") == food + flight.Cargo,
+                "first journey cargo");
+            Require(reply.State.World.Discovered.Contains("POI_001") && d.Task == null, "first journey return");
+        }
+        Console.WriteLine("PASS new island → tutorial → HQ3 → scout → gather → automatic deposit");
+    }
+
+    internal static void Run(string root)
+    {
+        FromTutorial(root);
+        string directory = Path.Combine(root, "Bay qua biển");
+        long now = 1800000000;
+        var read = new IslandRequest();
+        IslandSession session = null;
+        IslandReply reply = null;
+        void Reopen(bool enabled)
+        {
+            session?.Dispose();
+            session = new IslandSession(directory, () => now, enabled);
+            reply = session.Handle(read);
+            Require(View(reply).World.Enabled == enabled, "flag belongs to the server");
+        }
+
+        IslandRequest Command(string endpoint, string payload, string error = null)
+        {
+            var request = new IslandRequest
+            {
+                Id = Guid.NewGuid().ToString("N"), Uid = reply.State.Account.Uid, Sequence = reply.Sequence + 1,
+                Endpoint = endpoint, Payload = payload
+            };
+            reply = session.Handle(request);
+            Require(reply.Receipt?.Accepted == (error == null) && reply.Receipt.ErrorCode == error,
+                $"{endpoint}, expected {error ?? "success"}, got {reply.Receipt?.ErrorCode}");
+            return request;
+        }
+
+        void Preview(string poi, string mode, string dragons, string error = null) =>
+            Command("mission.preview", $"poi_id={poi}&dragon_ids={dragons}&mission_type={mode}", error);
+
+        Expedition Launch()
+        {
+            var preview = View(reply).World.Preview;
+            var q = Command("mission.start", "preview_id=" + preview.Id);
+            var m = View(reply).World.Missions.Last();
+            Require(m.Id != preview.Id && m.Path.SequenceEqual(preview.Path), "server reserves the confirmed path");
+            reply = session.Handle(q);
+            Require(reply.Receipt.Accepted && View(reply).World.Missions.Count(x => x.Id == m.Id) == 1,
+                "duplicate request replayed one receipt");
+            return m;
+        }
+
+        try
+        {
+            Reopen(false);
+            var s = reply.State;
+            Require(IslandSnapshotCodec.Encode(s)[4] == 2, "disabled islands still use v2");
+            s.Account.TutorialDone = true;
+            s.Account.HqLevel = 3;
+            s.Dragons.AddRange(FakeIsland.CreateBreeding(now).Dragons.Where(d =>
+                d.Id == "DRG_A2" || d.Id == "DRG_A4" || d.Id == "DRG_A6"));
+            const string a = "DRG_A2", b = "DRG_A4", c = "DRG_A6";
+            const string first = "POI_001", second = "POI_002";
+            Preview(first, "scout", a, "FEATURE_LOCKED");
+            Reopen(true);
+            s = reply.State;
+            s.Account.HqLevel = 2;
+            Preview(first, "scout", a, "FEATURE_LOCKED");
+            s.Account.HqLevel = 3;
+            Preview("POI_009", "scout", a, "FEATURE_LOCKED");
+            Preview(first, "gather", a, "TARGET_INVALID");
+            Preview(first, "scout", a + "," + b, "TARGET_INVALID");
+            Command("mission.preview", $"poi_id={first}&dragon_ids={a}&mission_type=scout&cargo=999", "TARGET_INVALID");
+            Preview(first, "scout", a);
+            string invalidated = s.World.Preview.Id;
+            Preview(first, "scout", a);
+            Command("mission.start", "preview_id=" + invalidated, "PREVIEW_EXPIRED");
+            Reopen(true);
+            var scout = Launch();
+            Require(scout.ArriveAt == now + 240 && scout.HomeAt == now + 480, "30 tiles/h");
+            var malformed = View(reply);
+            malformed.World.Missions[0].Path = new[] { WorldMapPresenter.HomeId, "POI_024", first };
+            try { IslandSnapshotCodec.Encode(malformed); throw new Exception("invalid path accepted"); }
+            catch (InvalidDataException) { }
+            Preview(second, "scout", b, "BUSY");
+            Require(PvePresenter.Ineligible(reply.State.Dragon(a), now) != null, "flight reserves dragon");
+            now += 80;
+            Command("mission.recall", "mission_id=" + scout.Id);
+            var reversed = View(reply).World.Missions.Single();
+            Require(reversed.HomeAt == now + 80 && reversed.Progress(now) == scout.Progress(now) &&
+                reversed.Progress(now + 40) < reversed.Progress(now), "recall from true position");
+            now += 80;
+            Reopen(true);
+            Require(!reply.State.World.Discovered.Contains(first) && reply.State.Dragon(a).Task == null, "no phantom discovery");
+            Preview(first, "scout", a);
+            scout = Launch();
+            now = scout.ArriveAt;
+            reply = session.Handle(read);
+            Require(View(reply).World.Discovered.Contains(first), "discovered on arrival");
+            now = scout.HomeAt;
+            Reopen(true);
+            s = reply.State;
+            Preview(first, "gather", a + "," + a, "TARGET_INVALID");
+            Preview(first, "gather", a + "," + b + "," + c, "TARGET_INVALID");
+            Preview(first, "gather", a + "," + b);
+            var gather = Launch();
+            long food = s.Balance("food");
+            Require(gather.Cargo > 0 && gather.Cargo <= 1200 && gather.EnergyCost <= 100, "bounded quote");
+            Preview(first, "gather", c, "BUSY");
+            Preview(second, "scout", a, "BUSY");
+            now = gather.ArriveAt + (gather.ReturnAt - gather.ArriveAt) / 2;
+            long partial = gather.Gathered(now);
+            Require(partial > 0 && partial < gather.Cargo, "partial cargo");
+            var recall = Command("mission.recall", "mission_id=" + gather.Id);
+            var returning = View(reply).World.Missions.Single();
+            Require(returning.Cargo == partial && s.Balance("food") == food &&
+                s.World.Stock(first, now) == 1200 - partial, "cargo is in flight");
+            now += 3 * 86400;
+            Reopen(false);
+            Require(reply.FinishedWhileAway == 1, "returning mission in welcome summary");
+            reply = session.Handle(recall);
+            Require(reply.Receipt.Accepted && reply.State.Balance("food") == food + partial &&
+                reply.State.Dragon(a).Task == null && reply.State.Dragon(b).Task == null,
+                "offline return while disabled, duplicate recall cannot mint");
+            Reopen(true);
+            s = reply.State;
+            Require(s.Balance("food") == food + partial && s.World.LastReturn.Id == gather.Id, "credit persists once");
+            Command("mission.claim", "mission_id=" + gather.Id, "FEATURE_LOCKED");
+            s.World.Remaining[first] = 3;
+            Preview(first, "gather", c);
+            gather = Launch();
+            now = gather.HomeAt;
+            reply = session.Handle(read);
+            Require(s.Balance("food") == food + partial + 3 && s.World.Stock(first, now) == 0, "depletion");
+            Preview(first, "gather", b, "BUSY");
+            now = gather.ReturnAt + 1800;
+            Require(s.World.Stock(first, now) == 1200, "resource respawn");
+            Preview("POI_020", "scout", c);
+            scout = Launch();
+            now = scout.HomeAt;
+            Preview("POI_020", "combat", a + "," + b);
+            int wins = s.Pve.FirstWins.Count;
+            long gold = s.Balance("gold");
+            var encounter = Launch();
+            Require(!encounter.Won && encounter.Battle == null && encounter.StageId == "PVE_005",
+                "no result before arrival");
+            Reopen(true);
+            Require(View(reply).World.Missions.Single().Battle == null, "sealed across restart");
+            now = encounter.HomeAt;
+            reply = session.Handle(read);
+            s = View(reply);
+            var battle = s.World.LastReturn.Battle;
+            Require(battle?.Log.Count > 0 && DemoReplay.Playback(battle, P1Rules.Default) != null, "practice replay");
+            var poll = View(session.Handle(read));
+            Require(poll.World.LastReturn.Battle == null, "no replay retransmit on routine updates");
+            IslandSnapshotCodec.CopyInto(s, poll);
+            Require(s.World.LastReturn.Battle == battle, "retain local replay through poll");
+            var heartbeat = View(session.Handle(read));
+            IslandSnapshotCodec.RetainFlightReplay(heartbeat, s);
+            Require(heartbeat.World.LastReturn.Battle == battle, "coalesced unread arrival retains replay");
+            var alien = View(session.Handle(read));
+            alien.Account.Uid = Guid.NewGuid().ToString("N");
+            IslandSnapshotCodec.RetainFlightReplay(alien, s);
+            Require(alien.World.LastReturn.Battle == null, "never transfer a replay between profiles");
+            var otherTrip = View(session.Handle(read));
+            otherTrip.World.LastReturn.Id = Guid.NewGuid().ToString("N");
+            IslandSnapshotCodec.RetainFlightReplay(otherTrip, s);
+            Require(otherTrip.World.LastReturn.Battle == null, "never transfer a replay to another trip");
+            Reopen(true);
+            s = View(reply);
+            Require(s.World.LastReturn.Battle?.Log.Count == battle.Log.Count, "replay on reconnect");
+            Require(s.World.LastReturn.StageId == "PVE_005" && s.Balance("gold") == gold &&
+                s.Pve.FirstWins.Count == wins, "practice pays no second campaign reward");
+            Console.WriteLine("PASS world: gated travel, fog, busy dragons, practice, recall, cargo, restart and resupply");
+        }
+        finally { session?.Dispose(); }
+    }
+}

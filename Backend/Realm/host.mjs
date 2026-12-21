@@ -1,0 +1,140 @@
+// Run one active process per realm behind a TLS-terminating reverse proxy.
+// A second process with --standby waits on PostgreSQL before binding.
+// The Unity client still uses /matchmake/create/island and the original
+// request/reply/push byte protocol. Social traffic uses a separate socket.
+import { access, constants } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { isAbsolute } from 'node:path';
+import { authenticateIn, ensureAccounts, leaseRealm, provision, trustedImport } from './accounts.mjs';
+import { bucket } from './area.mjs';
+import { islandRoom, REQUEST_LIMIT } from './worker.mjs';
+
+// Disable packet traces before loading Colyseus. Don't copy third-party
+// exceptions into process logs, since they can contain connection credentials.
+delete process.env.DEBUG;
+delete process.env.COLYSEUS_CLOUD;
+const { default: pg } = await import('pg');
+const env = process.env;
+
+function integer(name, fallback, min, max) {
+  const value = env[name] ?? String(fallback);
+  if (!/^\d+$/.test(value) || Number(value) < min || Number(value) > max) throw Error(name);
+  return Number(value);
+}
+
+// Global token bucket bounds database work even when individual credentials
+// are invalid or continually change. Do not trust any forwarding headers here.
+function guard(http) {
+  const routes = http.listeners('request');
+  http.removeAllListeners('request');
+  const allowed = bucket(50, 25);
+  http.on('request', (req, res) => {
+    const length = Number(req.headers['content-length']);
+    if (req.method !== 'POST' || req.url !== '/matchmake/create/island' ||
+        !(length > 0 && length <= 2048)) {
+      res.writeHead(400, { Connection: 'close' }).end();
+      return;
+    }
+    if (!allowed()) {
+      res.writeHead(429, { Connection: 'close', 'Retry-After': '1' }).end();
+      return;
+    }
+    for (const route of routes) route.call(http, req, res);
+  });
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const standby = args.length === 1 && args[0] === '--standby';
+  if (!standby && args.length && (args[0] !== '--provision' || args.length > 2)) throw Error('Invalid command');
+  const realmId = env.DRAVIO_REALM_ID ?? 'home';
+  const capacity = integer('DRAVIO_REALM_CAPACITY', 5000, 5000, 10000);
+  if (!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(realmId) || !env.DATABASE_URL) throw Error('Invalid realm');
+  const pool = new pg.Pool({
+    connectionString: env.DATABASE_URL, max: 16, connectionTimeoutMillis: 4000,
+    statement_timeout: 8000, query_timeout: 10000, application_name: 'dravio-realm',
+  });
+  pool.on('error', () => process.stderr.write('Realm database connection interrupted.\n'));
+  await ensureAccounts(pool, realmId, capacity);
+  if (args[0] === '--provision') {
+    const snapshot = args[1] ? await trustedImport(args[1]) : null;
+    const issued = await provision(pool, realmId, snapshot);
+    await pool.end();
+    // The only disclosure of the token. Redirect stdout to a private file.
+    process.stdout.write(JSON.stringify(issued) + '\n');
+    return;
+  }
+
+  const executable = env.DRAVIO_ISLAND_SERVER;
+  const port = integer('DRAVIO_REALM_PORT', 2567, 0, 65535);
+  const workers = integer('DRAVIO_REALM_WORKERS', 32, 1, 1000);
+  if (!executable || !isAbsolute(executable) || !env.REDIS_URL) throw Error('Missing configuration');
+  await access(executable, constants.X_OK);
+  const { Room, Server, ServerError, matchMaker } = await import('@colyseus/core');
+  const { WebSocketTransport } = await import('@colyseus/ws-transport');
+  const { createClient } = await import('redis');
+  const { startSocial } = await import('./social.mjs');
+
+  const redis = createClient({
+    url: env.REDIS_URL, disableOfflineQueue: true,
+    socket: { connectTimeout: 4000, reconnectStrategy: retry => retry < 5 ? 500 : false },
+  });
+  redis.on('error', () => process.stderr.write('Realm Redis connection interrupted.\n'));
+  let stopping = false, ready = false;
+  const owners = new Map();
+  const waiting = standby ? () => process.stderr.write('Dravio realm standby waiting for lease.\n') : null;
+  // Graceful drains retain the lock. If the lock connection itself is lost,
+  // immediately release both listeners rather than serving a stale session
+  // while a replacement binds. Clients retry from their last durable receipt.
+  const lease = await leaseRealm(pool, realmId, () => process.exit(1), waiting);
+  await redis.connect();
+  const authenticate = authenticateIn(pool, realmId);
+  const meter = () => ({
+    ready: ready && !stopping && redis.isReady,
+    workers: owners.size, limit: workers, uptimeSeconds: Math.floor(process.uptime()),
+  });
+  const social = await startSocial({ pool, redis, realmId, authenticate, meter, fence: lease.fence });
+  const http = createServer({ headersTimeout: 5000, requestTimeout: 10000 });
+  http.maxConnections = workers * 2 + 32;
+  const transport = new WebSocketTransport({ server: http, maxPayload: REQUEST_LIMIT + 2 });
+  const game = new Server({
+    transport, greet: false, gracefullyShutdown: false,
+    logger: {
+      debug() {}, trace() {}, info() {}, warn() {},
+      error() { process.stderr.write('Realm realtime connection error.\n'); },
+    },
+  });
+  matchMaker.controller.exposedMethods = ['create'];
+  game.define('island', islandRoom({
+    Room, ServerError, pool, realmId, fence: lease.fence, executable, workers, authenticate, owners,
+    onProfile: (accountId, raw) => social.onProfile(accountId, raw),
+  }));
+  http.on('error', () => stop(1));
+  await game.listen(port, '127.0.0.1');
+  guard(http);
+
+  ready = true;
+  async function stop(code) {
+    if (stopping) return;
+    stopping = true;
+    if (!ready) process.exit(1);
+    const timer = setTimeout(() => process.exit(1), 15000);
+    try {
+      await game.gracefullyShutdown(false);
+      await social.shutdown();
+      if (redis.isOpen) redis.destroy();
+      lease.release();
+      await pool.end();
+      clearTimeout(timer);
+      process.exit(code);
+    } catch { process.exit(1); }
+  }
+  process.on('SIGINT', () => stop(0));
+  process.on('SIGTERM', () => stop(0));
+  process.stdout.write(JSON.stringify({ realmId, port: http.address().port, socialPort: social.port }) + '\n');
+}
+
+main().catch(() => {
+  process.stderr.write('Dravio realm command failed. Check startup settings, database, account capacity and ports.\n');
+  process.exit(1);
+});

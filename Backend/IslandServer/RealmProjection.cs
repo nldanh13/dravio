@@ -1,0 +1,72 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using Dravio.Domain.Fixtures;
+using Dravio.Domain.Presenters;
+using Dravio.Domain.State;
+
+namespace Dravio.IslandServer
+{
+    // The host's side of the pipe. Never forward the file verbatim to peers.
+    // No save, login, inventory, genes, request ids or player-chosen stats here.
+    internal sealed class RealmProjection
+    {
+        readonly string _path;
+        byte[] _previous;
+        internal RealmProjection(string directory) => _path = Path.Combine(directory, "realm-public.json");
+
+        internal static RealmProjection ForWorker(string directory) =>
+            Guid.TryParse(Environment.GetEnvironmentVariable("DRAVIO_REALM_ACCOUNT_ID"), out _)
+                ? new RealmProjection(directory) : null;
+
+        internal void Publish(IslandReply reply)
+        {
+            var bytes = Encode(reply.State, reply.Now);
+            if (_previous != null && bytes.AsSpan().SequenceEqual(_previous)) return;
+            File.WriteAllBytes(_path + ".next", bytes);
+            File.Move(_path + ".next", _path, true);
+            _previous = bytes;
+        }
+
+        internal static byte[] Encode(IslandState island, long now)
+        {
+            var battle = new DemoBattle(new BattleOutcome(), P1Rules.Default, "");
+            var rules = P1Rules.Default.Pve;
+            var team = island.Dragons.Where(d => PvePresenter.Ineligible(d, now) == null)
+                .Take(PveCatalog.TeamMax).Select(d =>
+            {
+                var stats = battle.FormationStats(island, d);
+                return new {
+                    hp = stats.hp, atk = stats.atk, def = stats.def, element = d.ElementPrimary,
+                    factors = rules.ElementStatus.Keys.ToDictionary(e => e, e =>
+                        (int)Math.Round(rules.Factor(d.ElementPrimary, e) * 100))
+                };
+            }).ToArray();
+            // Give the gateway the next short flight segment. Re-sample on each
+            // heartbeat, and never disclose the unexplored destination or cargo.
+            var flights = island.World.Missions.Where(m => now < m.HomeAt).Select(m =>
+            {
+                var path = new WorldFlightPath(WorldCatalog.P2Preview, m.Path);
+                long endAt = Math.Min(now + 12, m.HomeAt);
+                foreach (long boundary in new[] { m.ArriveAt, m.ReturnAt })
+                    if (boundary > now) endAt = Math.Min(endAt, boundary);
+                var a = path.Sample(m.Progress(now));
+                var b = path.Sample(m.Progress(endAt));
+                return new { a.x, a.y, toX = b.x, toY = b.y, startAt = now, endAt };
+            });
+            var sites = WorldCatalog.P2Preview.Pois.Where(p =>
+                p.Type != "home_anchor" && island.World.Discovered.Contains(p.Id))
+                .Select(p => new {
+                    x = p.X, y = p.Y, type = p.Type, resource = p.Resource,
+                    name = p.NameVi, stock = island.World.Stock(p.Id, now)
+                });
+            return JsonSerializer.SerializeToUtf8Bytes(new {
+                name = island.Account.LeaderName, hq = island.Account.HqLevel,
+                ready = island.World.Enabled && island.Account.TutorialDone &&
+                    island.Account.HqLevel >= WorldCatalog.HqMin,
+                team, flights, sites
+            });
+        }
+    }
+}

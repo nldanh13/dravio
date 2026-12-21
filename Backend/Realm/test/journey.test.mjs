@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join, resolve} from 'node:path';
+import {once} from 'node:events';
+import {execFileSync, spawn} from 'node:child_process';
+import {randomUUID} from 'node:crypto';
+import pg from 'pg';
+import {nearby} from '../area.mjs';
+import {simulate} from '../battle.mjs';
+
+test('neighbouring cells include a passing formation but omit the private route', () => {
+  const flights = [{x:12, y:4, toX:16, toY:4, startAt:10, endAt:20, cargo:100}];
+  const players = new Map([['a', {name:'D', flights}]]);
+  assert.equal(nearby(players, {x:4, y:4}, 11).length, 0);
+  const actors = nearby(players, {x:8, y:4}, 15);
+  assert.equal(actors.length, 1);
+  assert.equal('cargo' in actors[0], false);
+  assert.equal(nearby(players, {x:16,y:4}, 21).length, 0);
+});
+
+test('friendly battles repeat from the same snapshot and respect primary affinity', () => {
+  const dragon = {hp:500, atk:50, def:35, factors:{ice:130,fire:70}};
+  const a = [{...dragon,element:'fire'}], b = [{...dragon,element:'ice'}];
+  const result = simulate('1', a, b);
+  assert.deepEqual(result, simulate('1', a, b));
+  assert.equal(a[0].hp, 500);
+  assert.equal(result.leftWins, true);
+  assert.equal(result.rounds.at(-1).right, 0);
+});
+
+const {DRAVIO_TEST_DATABASE_URL: database, DRAVIO_TEST_REDIS_URL: redis,
+  DRAVIO_REALM_TEST_DLL: dll, DRAVIO_ISLAND_SERVER: worker} = process.env;
+
+test('Unity C# transports play two real islands, AOI, consent, alliance, chat, raid and resume',
+  {skip: !database || !redis || !dll || !worker, timeout: 55000}, async t => {
+    const cwd = resolve(import.meta.dirname, '..');
+    const root = await mkdtemp(join(tmpdir(), 'realm-test-'));
+    const admin = new pg.Client({connectionString:database});
+    const realm = 'journey-' + randomUUID();
+    const schema = 'journey_' + randomUUID().replaceAll('-','');
+    await admin.connect();
+    await admin.query('CREATE SCHEMA ' + schema);
+    t.after(async () => {
+      try { await admin.query('DROP SCHEMA ' + schema + ' CASCADE'); }
+      finally { await admin.end(); await rm(root, {recursive:true,force:true}); }
+    });
+    const scoped = new URL(database);
+    scoped.searchParams.set('options','-c search_path=' + schema);
+    const env = {...process.env, DATABASE_URL:scoped.href, REDIS_URL:redis,
+      DRAVIO_REALM_ID:realm, DRAVIO_REALM_PORT:'0', DRAVIO_REALM_SOCIAL_PORT:'0'};
+    const game = config => execFileSync('dotnet', [resolve(dll), '--realm-test'],
+      {cwd,input:JSON.stringify(config)+'\n',timeout:25000,encoding:'utf8'});
+    game({seed:root});
+    const issue = dir => JSON.parse(execFileSync(process.execPath,
+      ['host.mjs','--provision',join(root,dir,'island.sav')],{cwd,env})).token;
+    const a = issue('one'), b = issue('two');
+    const host = spawn(process.execPath,['host.mjs'],{cwd,env});
+    const exited = once(host,'exit');
+    try {
+      const [ready] = await Promise.race([once(host.stdout,'data'),exited]);
+      assert.ok(Buffer.isBuffer(ready),'Host startup');
+      const {port,socialPort} = JSON.parse(ready);
+      const origin = 'http://127.0.0.1:' + port;
+      const social = 'ws://127.0.0.1:' + socialPort + '/';
+      assert.match(game({origin,social,a,b}), /Realm journey passed/);
+      const res = await fetch('http://127.0.0.1:' + socialPort + '/healthz');
+      assert.equal((await res.json()).duels, 1);
+    } finally {
+      host.kill();
+      await exited;
+    }
+  });

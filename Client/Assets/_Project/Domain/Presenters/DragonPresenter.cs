@@ -46,6 +46,8 @@ namespace Dravio.Domain.Presenters
         public static string TaskText(DragonState d, long now, Lang lang)
         {
             if (d.Task == null) return Loc.Get("ui.task.resting", lang);
+            if (d.Task.Kind == "expedition")
+                return new Text2("Viễn chinh", "Expedition").Get(lang) + " · " + Fmt.Countdown(d.Task.EndAt - now, lang);
             string key = d.Task.Kind == "build" ? "ui.task.build" : d.Task.Kind == "breed" ? "ui.task.breed" : "ui.task.production";
             return Loc.Format(key, lang,
                 ("building", d.Task.BuildingName.Get(lang)),
@@ -285,6 +287,8 @@ namespace Dravio.Domain.Presenters
             int restIndex = 0;
             foreach (var d in s.Dragons)
             {
+                // Return is confirmed by the server, not by the local countdown.
+                if (d.Task?.Kind == "expedition") continue;
                 var badge = Badge(d, now, rules);
                 var vm = new SceneDragonVM
                 {

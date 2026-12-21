@@ -9,5 +9,6 @@
     <ProjectReference Include="../IslandServer/Dravio.IslandServer.csproj" />
     <Compile Include="../../Client/Assets/_Project/UI/Navigation/IslandConnection.cs" Link="IslandConnection.cs" />
     <Compile Include="../../Client/Assets/_Project/UI/Navigation/ColyseusIsland*.cs" />
+    <Compile Include="../../Client/Assets/_Project/UI/Navigation/RealmPanel.Socket.cs" />
   </ItemGroup>
 </Project>

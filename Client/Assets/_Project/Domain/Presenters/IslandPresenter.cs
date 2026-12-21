@@ -85,9 +85,10 @@ namespace Dravio.Domain.Presenters
             });
             vm.Main.Add(new HudButtonVM
             {
-                // Bản xem trước Quần đảo (S72, P2): chỉ bản dev; bản phát hành ẩn vì cổng P2 tắt.
+                // Campaign access comes from the server. An Editor preview remains read-only.
                 UxId = "island.main.world", LabelText = Loc.Get("ui.hud.main.world", lang), Icon = "world",
-                Visible = WorldCatalog.PreviewEnabled, Target = "world_map",
+                Visible = WorldCatalog.PreviewEnabled || WorldMapPresenter.Available(s), Target = "world_map",
+                BadgeCount = s.World.Missions.Count,
             });
             vm.Main.Add(new HudButtonVM
             {

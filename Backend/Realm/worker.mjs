@@ -1,0 +1,193 @@
+// Binary compatibility with Backend/IslandServer/RoomWorker.cs. Each child
+// receives a private work directory and its own restored snapshot. No player
+// tokens or database connection strings are passed to the worker.
+import { spawn } from 'node:child_process';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { openProfile } from './accounts.mjs';
+
+const REQUEST = 1, REPLY = 2, PUSH = 3;
+export const REQUEST_LIMIT = 24 * 1024;
+const REPLY_LIMIT = 34 * 1024 * 1024;
+
+// Read one complete bounded frame at a time. Awaiting deliver() serializes
+// PostgreSQL writes and applies backpressure to the worker's output pipe.
+export async function readFrames(stream, deliver) {
+  const header = Buffer.alloc(4);
+  let frame = header, offset = 0;
+  for await (const chunk of stream) {
+    for (let pos = 0; pos < chunk.length;) {
+      const size = Math.min(frame.length - offset, chunk.length - pos);
+      chunk.copy(frame, offset, pos, pos + size);
+      pos += size;
+      offset += size;
+      if (offset !== frame.length) continue;
+      if (frame === header) {
+        const length = header.readInt32LE();
+        if (length < 9 || length > REPLY_LIMIT) throw Error('Invalid length');
+        frame = Buffer.allocUnsafe(length);
+      } else {
+        if (frame.readUInt32LE(1) !== 0x01535244) throw Error('Invalid response');
+        await deliver(frame[0], frame.subarray(1));
+        frame = header;
+      }
+      offset = 0;
+    }
+  }
+  if (offset || frame !== header) throw Error('Incomplete frame');
+}
+
+function environment(accountId) {
+  const env = { DRAVIO_EXPEDITIONS: '1', DRAVIO_REALM_ACCOUNT_ID: accountId };
+  for (const name of ['PATH', 'DOTNET_ROOT', 'DOTNET_ROOT_X64', 'HOME', 'TEMP', 'TMP',
+    'TMPDIR', 'SystemRoot', 'USERPROFILE', 'LANG']) {
+    if (process.env[name]) env[name] = process.env[name];
+  }
+  return env;
+}
+
+export function islandRoom({ Room, ServerError, pool, realmId, fence, authenticate,
+  executable, workers, onProfile, owners }) {
+  // The seat reservation itself owns the lease. Abandoned reservations expire
+  // in Colyseus and release it via onDispose without ever starting a process.
+  return class Island extends Room {
+    static async onAuth(_bearer, options) {
+      if (!options || Object.keys(options).length !== 1) return false;
+      const token = options.token;
+      delete options.token;
+      let accountId;
+      try { accountId = await authenticate(token); }
+      catch { throw new ServerError(503, 'Account unavailable'); }
+      if (!accountId) return false;
+      options.accountId = accountId;
+      return { accountId };
+    }
+
+    async onCreate({ accountId }) {
+      if (!accountId || owners.has(accountId)) throw new ServerError(409, 'Island in use');
+      if (owners.size >= workers) throw new ServerError(503, 'Realm busy');
+      this.accountId = accountId;
+      owners.set(accountId, this);
+      this.maxClients = 1;
+      this.maxMessagesPerSecond = 25;
+      this.patchRate = null;
+      this.seatReservationTimeout = 10;
+      await this.setPrivate(true);
+      this.onMessageBytes(REQUEST, (client, bytes) => {
+        if (this.closing) return;
+        if (this.pending || !(bytes instanceof Uint8Array) || !bytes.length ||
+            bytes.length > REQUEST_LIMIT) return this.fail(client);
+        const frame = Buffer.allocUnsafe(4 + bytes.length);
+        frame.writeInt32LE(bytes.length);
+        frame.set(bytes, 4);
+        this.pending = true;
+        this.arm(client, 15000);
+        this.worker.stdin.write(frame);
+      });
+    }
+
+    async onJoin(client) {
+      if (client.auth?.accountId !== this.accountId || owners.get(this.accountId) !== this)
+        throw new ServerError(403, 'Denied');
+      try {
+        this.opening = this.open(client);
+        await this.opening;
+      } catch { throw new ServerError(503, 'Profile unavailable'); }
+    }
+
+    async open(client) {
+      const profile = await openProfile(pool, realmId, fence, this.accountId);
+      const directory = this.directory = await mkdtemp(join(tmpdir(), 'dravio-'));
+      const save = join(directory, 'island.sav');
+      if (profile.snapshot) await writeFile(save, profile.snapshot, { mode: 0o600, flag: 'wx' });
+      const worker = this.worker = spawn(executable, ['--room', directory], {
+        stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, shell: false,
+        env: environment(this.accountId),
+      });
+      worker.on('error', () => this.fail(client));
+      worker.stdin.on('error', () => this.fail(client));
+      this.exited = new Promise(resolve => worker.once('close', resolve));
+      this.arm(client, 15000);
+      this.frames = readFrames(worker.stdout, async (tag, bytes) => {
+        if (tag === REPLY ? !this.pending : tag !== PUSH || !this.ready)
+          throw Error('Unexpected worker frame');
+        if (bytes.readInt32LE(4) === -1) {
+          // Never acknowledge an island mutation (including a timer settlement)
+          // or expose the new public state until the snapshot is durable.
+          // Read the projection first. A subsequent tick may commit its own
+          // save while this frame waits for the database. Its later projection
+          // belongs to that frame, never to an earlier durable save.
+          const raw = await this.projection(directory);
+          await profile.commit(await readFile(save));
+          if (raw !== undefined && raw !== this.lastPublic && !this.closing) {
+            await onProfile(this.accountId, raw);
+            this.lastPublic = raw;
+          }
+        }
+        if (this.closing) return;
+        if (client.ref.bufferedAmount > REPLY_LIMIT) throw Error('Slow client');
+        if (tag === REPLY) {
+          this.pending = false;
+          this.ready = true;
+        }
+        if (!this.pending) this.arm(client, 30000);
+        client.sendBytes(tag, bytes);
+      });
+      this.frames.then(() => this.fail(client), () => this.fail(client));
+    }
+
+    async projection(directory) {
+      let raw;
+      try { raw = await readFile(join(directory, 'realm-public.json'), 'utf8'); }
+      catch (error) {
+        if (error.code === 'ENOENT') return;
+        throw error;
+      }
+      if (Buffer.byteLength(raw) > 256 * 1024) throw Error('Oversized public profile');
+      return raw;
+    }
+
+    arm(client, ms) {
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => this.fail(client), ms);
+    }
+
+    fail(client) {
+      if (this.closing) return;
+      client.leave(4010);
+      this.stop();
+    }
+
+    stop() {
+      return this.closing ??= this.release().catch(() => {
+        process.stderr.write('Realm worker cleanup failed.\n');
+      });
+    }
+
+    async release() {
+      if (this.opening) await this.opening.catch(() => {});
+      clearTimeout(this.timer);
+      if (this.worker) {
+        // Drain an in-flight mutation even if the client disconnected before
+        // the reply. A later retry then recovers the original stored receipt.
+        this.worker.stdin.end();
+        const force = setTimeout(() => this.worker.kill('SIGKILL'), 3000);
+        await this.exited;
+        clearTimeout(force);
+        await this.frames.catch(() => {});
+      }
+      try {
+        if (this.lastPublic !== undefined) await onProfile(this.accountId, null);
+      } finally {
+        if (this.directory) await rm(this.directory, { recursive: true, force: true, maxRetries: 4 });
+      }
+    }
+
+    onLeave() { return this.stop(); }
+    async onDispose() {
+      await this.stop();
+      if (owners.get(this.accountId) === this) owners.delete(this.accountId);
+    }
+  };
+}

@@ -1,0 +1,25 @@
+{
+  "name": "dravio-realm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "start": "node host.mjs",
+    "provision": "node host.mjs --provision",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@colyseus/core": "0.17.56",
+    "@colyseus/ws-transport": "0.17.13",
+    "express": "5.2.1",
+    "pg": "8.23.1",
+    "redis": "6.4.0",
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "@colyseus/sdk": "0.17.43"
+  }
+}

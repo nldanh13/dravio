@@ -104,7 +104,7 @@ namespace Dravio.Domain.Presenters
                     SpeciesText = sp != null ? sp.Name.Get(lang) : "?",
                     ElementId = sp?.Element,
                     RarityId = e.Rarity,
-                    RarityText = Loc.Get("rarity." + e.Rarity, lang),
+                    RarityText = e.Rarity == null ? null : Loc.Get("rarity." + e.Rarity, lang),
                     TimeText = Fmt.Duration(HatchSeconds(e, rules), lang),
                     Selected = e == selected,
                 });
@@ -143,7 +143,7 @@ namespace Dravio.Domain.Presenters
                 EggId = e.Id,
                 TitleText = EggName(e.SpeciesId, lang, rules.Species),
                 RarityId = e.Rarity,
-                RarityText = Loc.Get("rarity." + e.Rarity, lang),
+                RarityText = e.Rarity == null ? null : Loc.Get("rarity." + e.Rarity, lang),
                 ElementId = sp?.Element,
                 ElementText = sp != null ? Loc.Get("element." + sp.Element, lang) : null,
                 SizeText = sp != null ? Loc.Get("ui.hatch.size." + sp.Size, lang) : null,

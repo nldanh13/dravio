@@ -272,8 +272,11 @@ namespace Dravio.UI.Screens
             layout.padding = new RectOffset(8, 8, 8, 8);
             var egg = EggArt(rt, "Shape", e.ElementId);
             EggSize(egg);
-            var rarity = Ui.Image(egg.rectTransform, "Rarity", Tokens.Rarity(e.RarityId), 3);
-            Ui.Place(rarity.rectTransform, Ui.BottomCenter, new Vector2(0, -2), new Vector2(24, 6));
+            if (e.RarityId != null)
+            {
+                var rarity = Ui.Image(egg.rectTransform, "Rarity", Tokens.Rarity(e.RarityId), 3);
+                Ui.Place(rarity.rectTransform, Ui.BottomCenter, new Vector2(0, -2), new Vector2(24, 6));
+            }
             var info = Ui.Node("Info", rt);
             Ui.Size(info, 0, null, 1);
             Ui.Column(info, Tokens.Space1);
@@ -309,7 +312,7 @@ namespace Dravio.UI.Screens
                 var chips = Ui.Node("Chips", _card);
                 Ui.WrapRow(chips, Tokens.Space2);
                 Ui.Size(chips, null, 24);
-                RarityChip(chips, d.RarityId, d.RarityText);
+                if (d.RarityId != null) RarityChip(chips, d.RarityId, d.RarityText);
                 if (d.ElementId != null) Ui.ElementChip(chips, d.ElementId, d.ElementText);
                 BreedingDetails.ParentLine(_card, Ctx, Ctx.State.Egg(d.EggId)?.ParentIds, "hatch.preview.parents");
                 foreach (var line in new[] { d.SizeText, d.FamilyText, d.TimeText, d.SourceText })

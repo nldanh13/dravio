@@ -10,7 +10,7 @@ using Dravio.Domain.Presenters;
 namespace Dravio.Domain.State
 {
     /// <summary>
-    /// Single-player save format. State v2 appends history to v1. Receipts remain v1.
+    /// Single-player save format. State v2 appends history to v1. Optional v3 appends expeditions. Receipts remain v1.
     /// Changing the field order needs a new version and a reader for existing islands.
     /// No type names, CLR metadata, event handlers or pending UI operations are stored.
     /// The checksum detects file damage. It is not an authentication credential.
@@ -18,7 +18,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte StateVersion = 2, Original = 1, State = 1, Receipt = 2, Projection = 4;
+        const byte WorldVersion = 3, StateVersion = 2, Original = 1, State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
         static readonly Encoding Utf8 = new UTF8Encoding(false, true);
@@ -55,7 +55,9 @@ namespace Dravio.Domain.State
             using var buffer = new MemoryStream();
             using var writer = new BinaryWriter(buffer, Utf8, true);
             writer.Write(Magic);
-            byte version = kind == State ? StateVersion : Original;
+            byte version = item is IslandState island && (island.World.HasData || view && island.World.Enabled)
+                ? WorldVersion :
+                kind == State ? StateVersion : Original;
             writer.Write(version);
             writer.Write((byte)(view ? kind | Projection : kind));
             fields(new IslandSnapshotCodec(null, writer, view, version), item);
@@ -77,7 +79,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || (kind == State && version == StateVersion));
+            Check(version == Original || (kind == State && (version == StateVersion || version == WorldVersion)));
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -288,10 +290,89 @@ namespace Dravio.Domain.State
             if (_view && !Flag(includeHistory))
             {
                 if (Reading) p.HistoryOmitted = true;
-                return;
             }
-            Check(!p.HistoryOmitted);
-            History(p.History);
+            else
+            {
+                Check(!p.HistoryOmitted);
+                History(p.History);
+            }
+            if (_version == WorldVersion) World(s, includeHistory && !p.HistoryOmitted);
+        }
+
+        void World(IslandState s, bool includeHistory)
+        {
+            var w = s.World;
+            // Server configuration is sent to the player but never trusted on restore.
+            if (_view) w.Enabled = Flag(w.Enabled);
+            if (Reading) w.Discovered.Clear();
+            Set(w.Discovered);
+            Check(w.Discovered.Contains(WorldMapPresenter.HomeId));
+            Map(w.Remaining, Field);
+            Map(w.RespawnAt, Field);
+            var map = WorldCatalog.P2Preview;
+            foreach (string id in w.Discovered) Check(map.Get(id) != null);
+            foreach (var item in w.Remaining)
+            {
+                var poi = map.Get(item.Key);
+                Check(Expeditions.CanGather(poi) && w.Discovered.Contains(item.Key) &&
+                    item.Value >= 0 && item.Value <= poi.Stock);
+            }
+            foreach (var item in w.RespawnAt)
+                Check(item.Value > 0 && w.Remaining.TryGetValue(item.Key, out long left) && left == 0);
+            Optional(ref w.Preview, Flight);
+            Optional(ref w.LastReturn, m => Flight(m, includeHistory));
+            Items(w.Missions, Flight);
+            Check(w.Missions.Count <= 7);
+            var busy = new HashSet<string>(StringComparer.Ordinal);
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var mission in w.Missions)
+            {
+                Check(ids.Add(mission.Id));
+                foreach (string id in mission.DragonIds)
+                {
+                    var task = s.Dragon(id)?.Task;
+                    Check(busy.Add(id) && task?.Kind == "expedition" &&
+                        task.BuildingId == mission.Id && task.EndAt == mission.HomeAt);
+                }
+            }
+        }
+
+        void Flight(Expedition m) => Flight(m, false);
+
+        void Flight(Expedition m, bool includeBattle)
+        {
+            Field(ref m.Id); Field(ref m.PoiId); Field(ref m.Resource); Field(ref m.StageId);
+            Vector(ref m.DragonIds, Field, PveCatalog.TeamMax);
+            Vector(ref m.Path, Field, 128);
+            Field(ref m.StartAt); Field(ref m.ArriveAt); Field(ref m.ReturnAt); Field(ref m.HomeAt);
+            Field(ref m.EnergyCost); Field(ref m.RateTenths); Field(ref m.Cargo);
+            Field(ref m.Arrived); Field(ref m.Loaded);
+            // Practice outcomes stay private until the return. Routine pushes
+            // keep using the last transferred replay, as for campaign history.
+            if (!_view || includeBattle)
+            {
+                Optional(ref m.Battle, b => BoundedBattle(b,
+                    (Reading ? _in.BaseStream : _out.BaseStream).Position));
+                Check(m.Battle == null || m.StageId == m.Battle.StageId);
+            }
+            bool won = m.Won && (!_view || m.Arrived);
+            Field(ref won);
+            if (Reading) m.Won = won;
+            Check(Guid.TryParseExact(m.Id, "N", out _) && m.PoiId != null &&
+                m.DragonIds?.Length > 0 && m.Path?.Length >= 2 &&
+                m.Path[0] == WorldMapPresenter.HomeId && m.Path[m.Path.Length - 1] == m.PoiId &&
+                m.StartAt > 0 && m.ArriveAt > m.StartAt && m.ReturnAt >= m.StartAt && m.HomeAt >= m.ReturnAt &&
+                m.EnergyCost >= 0 && m.EnergyCost <= 100 && m.RateTenths >= 0 && m.Cargo >= 0);
+            var map = WorldCatalog.P2Preview;
+            var poi = map.Get(m.PoiId);
+            Check(poi != null && (m.StageId == null || m.StageId == Expeditions.Encounter(m.PoiId)) &&
+                (m.Resource == null ? m.Cargo == 0 : Expeditions.CanGather(poi) &&
+                    m.Resource == poi.Resource && m.Cargo <= poi.Stock));
+            for (int i = 1; i < m.Path.Length; i++)
+            {
+                string a = m.Path[i - 1], b = m.Path[i];
+                Check(map.Routes.Exists(r => r.From == a && r.To == b || r.From == b && r.To == a));
+            }
         }
 
         void History(List<BattleRecord> history)
@@ -308,29 +389,34 @@ namespace Dravio.Domain.State
                     Array.IndexOf(PvePresenter.Tactics, r.Tactics) >= 0);
                 if (i != 0) Check(r.Sequence < history[i - 1].Sequence && r.PlayedAt <= history[i - 1].PlayedAt);
 
-                var b = r.Outcome;
-                long offset = stream.Position;
-                int remaining = _remaining;
-                Battle(b);
-                if (!Reading && stream.Position - start > MaxBattleBytes)
-                {
-                    // Retry this entry as a summary if the full record exceeds D23's budget.
-                    // The live outcome and its idempotent receipt keep their original events.
-                    stream.SetLength(offset);
-                    _remaining = remaining;
-                    Battle(b, summary: true);
-                }
-                Check(stream.Position - start <= MaxBattleBytes);
-                Check(!string.IsNullOrEmpty(b.StageId) && b.Seconds > 0 && b.Seconds <= PveCatalog.TimeoutSeconds &&
-                    b.Team.Count > 0 && b.Team.Count <= PveCatalog.TeamMax);
-                int slots = 0;
-                foreach (string id in b.Team)
-                {
-                    var portrait = b.Portraits?.Get(id);
-                    Check(portrait != null && (slots & (1 << portrait.Slot)) == 0);
-                    slots |= 1 << portrait.Slot;
-                }
+                BoundedBattle(r.Outcome, start);
                 if (Reading) history.Add(r);
+            }
+        }
+
+        void BoundedBattle(BattleOutcome b, long start)
+        {
+            var stream = Reading ? _in.BaseStream : _out.BaseStream;
+            long offset = stream.Position;
+            int remaining = _remaining;
+            Battle(b);
+            if (!Reading && stream.Position - start > MaxBattleBytes)
+            {
+                // Keep a summary if the full record exceeds the D23 budget.
+                // The live outcome and its idempotent receipt keep their original events.
+                stream.SetLength(offset);
+                _remaining = remaining;
+                Battle(b, summary: true);
+            }
+            Check(stream.Position - start <= MaxBattleBytes);
+            Check(!string.IsNullOrEmpty(b.StageId) && b.Seconds > 0 && b.Seconds <= PveCatalog.TimeoutSeconds &&
+                b.Team.Count > 0 && b.Team.Count <= PveCatalog.TeamMax);
+            int slots = 0;
+            foreach (string id in b.Team)
+            {
+                var portrait = b.Portraits?.Get(id);
+                Check(portrait != null && (slots & (1 << portrait.Slot)) == 0);
+                slots |= 1 << portrait.Slot;
             }
         }
 
@@ -352,7 +438,8 @@ namespace Dravio.Domain.State
             Check(kind >= 0 && kind <= (int)JobKind.Breed);
             if (Reading) j.Kind = (JobKind)kind;
             Field(ref j.TargetId); Field(ref j.BuildingName); Field(ref j.TargetLevel);
-            Field(ref j.EggId); Field(ref j.SpeciesId); Field(ref j.Rarity);
+            Field(ref j.EggId);
+            EggIdentity(ref j.SpeciesId, ref j.Rarity, j.Inheritance);
             Strings(ref j.ParentIds); Field(ref j.StartAt); Field(ref j.EndAt);
             Vector(ref j.Cost, Price);
             if (!_view) DemoInheritance.Transfer(this, ref j.Inheritance);
@@ -371,9 +458,24 @@ namespace Dravio.Domain.State
             Field(ref b.LastSettledAt); Field(ref b.CarryMilli);
         }
 
+        // The save and retry receipt retain the actual outcome. The client
+        // sees it only on the claimed dragon. Keep the same wire field order.
+        void EggIdentity(ref string species, ref string rarity, DemoInheritance birth)
+        {
+            if (_view && !Reading && birth != null)
+            {
+                Text(null);
+                Text(null);
+                return;
+            }
+            Field(ref species);
+            Field(ref rarity);
+        }
+
         void Egg(EggState e)
         {
-            Field(ref e.Id); Field(ref e.SpeciesId); Field(ref e.Rarity);
+            Field(ref e.Id);
+            EggIdentity(ref e.SpeciesId, ref e.Rarity, e.Inheritance);
             Field(ref e.Source); Field(ref e.ReceivedAt); Strings(ref e.ParentIds);
             if (!_view) DemoInheritance.Transfer(this, ref e.Inheritance);
             else
@@ -525,6 +627,16 @@ namespace Dravio.Domain.State
             Field(ref e.Crit); Field(ref e.Counter); Field(ref e.Heal); Field(ref e.Defeat); Field(ref e.Cast);
         }
 
+        // A newer heartbeat can supersede the unread arrival push. The report
+        // is safe to share only between snapshots of the same island and trip.
+        public static void RetainFlightReplay(IslandState next, IslandState previous)
+        {
+            var trip = next?.World.LastReturn;
+            if (trip == null || trip.Battle != null || !next.Pve.HistoryOmitted ||
+                previous?.World.LastReturn?.Id != trip.Id || previous.Account.Uid != next.Account.Uid) return;
+            trip.Battle = previous.World.LastReturn.Battle;
+        }
+
         /// <summary>
         /// Adopt a freshly decoded snapshot without disconnecting UI observers. The caller
         /// owns pending keys, connectivity and the single presentation notification.
@@ -549,7 +661,9 @@ namespace Dravio.Domain.State
                 }
             }
             else d.SeenItems.Clear();
+            RetainFlightReplay(s, d);
             d.Account = s.Account;
+            d.World = s.World;
             d.ActiveCap = s.ActiveCap;
             d.HatchSlots = s.HatchSlots;
             d.TutorialBush = s.TutorialBush;

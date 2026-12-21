@@ -139,6 +139,7 @@ namespace Dravio.Domain.State
                 "production" => Rules.Production,
                 "build" => Rules.Build,
                 "gather" => Rules.Gather,
+                "expedition" => Rules.Gather,
                 "combat" => Rules.Combat,
                 _ => 0,
             };

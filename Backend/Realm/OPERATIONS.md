@@ -1,0 +1,73 @@
+# Vận hành vương quốc Dravio trên máy phát triển
+
+Vẫn dùng dự án Unity trong `Client`. Chế độ vương quốc lưu hồ sơ trong PostgreSQL và dùng Redis cho thông báo. Bản lưu đảo cá nhân trên máy được giữ riêng. Mọi cổng của cấu hình này chỉ lắng nghe trên máy hiện tại.
+
+## Mở vương quốc trên Windows
+
+Cài Docker Desktop chạy Linux containers với Compose v2 hỗ trợ `--wait`, Node.js từ 22.14, .NET SDK 8 và Unity 6000.6.10f1. Chạy trong PowerShell từ thư mục gốc của kho mã. Dùng cùng một tài khoản Windows cho các cửa sổ bên dưới.
+
+```powershell
+Set-Location Backend/Realm
+npm ci --ignore-scripts
+dotnet build ../IslandServer/Dravio.IslandServer.csproj -c Release
+node local.mjs up
+node local.mjs provision anh
+node local.mjs host
+```
+
+Giữ cửa sổ này mở. Lệnh `provision` chỉ chạy một lần cho mỗi tài khoản mới. Nếu đã có tài khoản `anh`, bỏ qua dòng đó. Từ lần sau, chạy `up` rồi `host`. Chạy lại lệnh build khi cập nhật mã C# và cài lại gói khi đổi tệp khóa npm.
+
+Ở PowerShell thứ hai, từ thư mục gốc, đóng Unity đang mở dự án rồi chạy các lệnh sau. Thay đường dẫn nếu bạn cài Unity ở nơi khác.
+
+```powershell
+Set-Location Backend/Realm
+node local.mjs health
+$editor = 'C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Unity.exe'
+$project = (Resolve-Path ../../Client).Path
+node local.mjs play anh $editor -projectPath $project
+```
+
+Khi `ready` là `true`, chọn **Dravio → Chơi Dravio**. Công cụ chuyển mã tài khoản vào tiến trình Unity qua biến môi trường. Mở trực tiếp từ Hub sẽ không nhận mã đó. Để thử hai người, tạo thêm tài khoản bằng `node local.mjs provision binh` và chạy `node local.mjs play binh "C:\Games\Dravio\Dravio.exe"` với tệp game đã xuất, trong một cửa sổ khác. Mỗi người dùng một tài khoản riêng.
+
+Để sao chép một hồ sơ cá nhân đáng tin cậy sang **tài khoản mới**, đóng game và dùng `node local.mjs provision moi "C:\DuongDan\island.sav"` thay cho lệnh tạo tài khoản trống. Thao tác này chỉ sao chép một lần. Chỉ người vận hành được nhập dữ liệu đã kiểm tra nguồn gốc.
+
+## Kiểm tra và dừng
+
+- PostgreSQL dùng cổng 55432, Redis dùng 56379. Colyseus chạy ở `http://127.0.0.1:2567/`, WebSocket xã hội ở `ws://127.0.0.1:2568/`. Nếu cổng bận, kiểm tra các dịch vụ khác trước khi mở lại.
+- `node local.mjs health` đọc `http://127.0.0.1:2568/healthz`. Theo dõi số phiên đảo `workers`, giới hạn `limit` và số kết nối xã hội `social`. Khi kiểm tra kho lưu, hãy thu hoạch, đợi xác nhận đã lưu, thoát rồi mở lại đúng tài khoản. Chỉ số sẵn sàng không xác nhận mỗi lần ghi.
+- Đóng game, nhấn Ctrl+C ở cửa sổ máy chủ và chờ tiến trình thoát. Chạy `node local.mjs stop` để dừng hai dịch vụ dữ liệu. Cả hai dùng volume riêng. Không xóa volume hay dùng `down -v` khi còn cần dữ liệu.
+- Thư mục `$HOME\.dravio\realm-local` chứa mật khẩu dịch vụ và từng tệp `player-*.json` có mã đăng nhập thật. Giới hạn quyền truy cập vào tài khoản cá nhân. Không chia sẻ tệp, biến môi trường, kết quả kiểm tra cấu hình Docker hay bản sao dữ liệu. Quản trị viên Docker có thể đọc thông tin môi trường của container.
+
+## Máy chủ dự phòng và kiểm thử
+
+Sau khi máy chủ chính báo sẵn sàng, có thể dùng một PowerShell khác trong cùng thư mục để chạy `node local.mjs standby`. Tiến trình này chờ khóa vương quốc trong PostgreSQL rồi mới mở hai cổng. Nếu máy chủ chính dừng, tiến trình dự phòng có thể tiếp quản và phục hồi các lệnh đã ghi. Hãy dừng tiến trình dự phòng trước máy chủ chính khi chủ động bảo trì. Với cấu hình tùy chỉnh, chạy `node host.mjs --standby` với cùng mã vương quốc và cùng cơ sở dữ liệu. Cần giữ nguyên địa chỉ kết nối mà người chơi sử dụng.
+
+Khi chạy kiểm thử tích hợp, dùng cơ sở dữ liệu và Redis riêng trên máy thử. Tài khoản thử cần quyền tạo schema. Chạy trong thư mục này sau khi cài gói và tạo bản Release của máy chủ. Đặt `DRAVIO_TEST_DATABASE_URL` và `DRAVIO_TEST_REDIS_URL` trỏ đến hai dịch vụ thử trên loopback. Không dùng kho lưu của người chơi.
+
+```powershell
+dotnet build ../IslandServer.Tests -c Release
+$env:DRAVIO_ISLAND_SERVER = (Resolve-Path ../IslandServer/bin/Release/net8.0/Dravio.IslandServer.exe).Path
+$env:DRAVIO_REALM_TEST_DLL = (Resolve-Path ../IslandServer.Tests/bin/Release/net8.0/Dravio.IslandServer.Tests.dll).Path
+npm test
+node load.mjs 16 30
+```
+
+Các kiểm thử thiếu biến môi trường sẽ bị bỏ qua. Bài tải tạo tài khoản tạm, kiểm tra độ trễ của từng nhóm yêu cầu, khởi động lại máy chủ rồi so khớp hồ sơ và biên nhận. Chỉ dùng trong môi trường kiểm thử riêng.
+
+## Sao lưu và thử phục hồi
+
+Chạy từ `Backend/Realm` khi PostgreSQL đang hoạt động. Trước khi chuyển máy, hãy dừng máy chủ game để hoàn tất ghi. Lệnh thứ hai khôi phục bản sao vào một PostgreSQL tạm cách ly mạng, đếm hồ sơ theo vương quốc, sau đó dừng và xóa container tạm. Chỉ thử với bản sao đã biết nguồn gốc.
+
+```powershell
+$dump = node local.mjs backup
+if ($LASTEXITCODE -eq 0) { node local.mjs verify $dump }
+```
+
+Lưu bản dump cùng bản sao mã hóa của thư mục thông tin đăng nhập ngoài máy này. PostgreSQL chỉ lưu giá trị băm của mã đăng nhập. Redis không thay thế bản sao hồ sơ. Để chuyển sang máy khác, tạo cụm PostgreSQL mới trống, khôi phục dump bằng `pg_restore --exit-on-error --single-transaction` vào cơ sở dữ liệu mới, đối chiếu số hồ sơ và mở thử bằng mã đã lưu. Chỉ chuyển người chơi sang cụm mới sau khi đã kiểm tra đảo. Giữ cụm cũ để có thể quay lại.
+
+## Giới hạn thử nghiệm
+
+Cấu hình mặc định dùng một tiến trình cho vương quốc `home`, 32 phiên đảo và trần 5.000 tài khoản. Trần tài khoản không phải kết quả đo số người chơi đồng thời. Chế độ dự phòng chỉ bảo vệ tiến trình máy chủ game. PostgreSQL và Redis vẫn là từng dịch vụ đơn lẻ. Chưa mở cổng Internet hay cam kết thời gian hoạt động. Khi triển khai riêng, dùng `node host.mjs` cùng `DATABASE_URL`, `REDIS_URL`, `DRAVIO_ISLAND_SERVER` trỏ đến tệp thực thi bằng đường dẫn tuyệt đối và `DRAVIO_REALM_ID`. Cần HTTPS/WSS qua proxy, quản lý bí mật, sao lưu ngoài máy, kiểm thử tải và phương án phục hồi trước khi mở cho người chơi bên ngoài.
+
+
+WebSocket xã hội sử dụng `DRAVIO_REALM_SOCIAL_URL` cùng mã tài khoản của `DRAVIO_REALTIME_TOKEN`. Chỉ cấp mã cho người được mời. Mặc định liên minh dùng tin nhắn có sẵn, tối đa 3 lần trong 10 giây. Chỉ đặt `DRAVIO_REALM_CHAT=private` trên máy chủ cho nhóm kín đã thống nhất cách quản lý chat. Chế độ này cho phép văn bản tối đa 200 ký tự với bộ lọc cơ bản. Chưa có hệ thống báo cáo, chặn người dùng và kiểm duyệt dành cho dịch vụ công cộng. Lịch sử chat hiển thị tối đa 30 tin từ thời điểm gia nhập. Máy chủ dọn tin cũ và kết quả tập kết đã chốt sau 30 ngày theo lô.

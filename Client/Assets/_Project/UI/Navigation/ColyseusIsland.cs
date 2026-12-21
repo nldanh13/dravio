@@ -109,6 +109,7 @@ namespace Dravio.UI.Navigation
                     lock (_gate)
                     {
                         if (channel.Closed || _active != channel) return;
+                        IslandSnapshotCodec.RetainFlightReplay(message.State, channel.Latest?.State);
                         if (tag == Push)
                         {
                             if (message.Error != null || message.Receipt != null) throw new InvalidDataException();
