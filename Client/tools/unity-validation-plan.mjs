@@ -160,6 +160,8 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
           'Canvas_feed_shortcuts_preview_reserved_food_and_reject_stale_taps',
           'Canvas_reward_grid_preserves_each_grant_and_close_cannot_spend_or_claim',
           'Canvas_meadow_butterflies_follow_motion_and_scenery_visibility',
+          'Canvas_layout_preview_rotates_flags_collisions_and_exits_without_sending',
+          'Canvas_layout_preview_checks_geometry_even_without_build_budget',
           'Canvas_build_precision_cycles_nearby_slots_and_moves_one_cell_without_spending',
           'Canvas_nearby_dragon_celebrates_verified_harvest_once',
           'Canvas_harvest_respects_new_dragon_needs_and_feed_animation',
