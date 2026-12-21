@@ -264,10 +264,28 @@ namespace Dravio.UI.Navigation
                 .SetEnabled(contest.endsAt > Now, T("Chờ đồng bộ vòng mới", "Waiting for the next round"));
         }
 
+        void RallyReports()
+        {
+            if (_frame.rallyReports.Length == 0) return;
+            Line(_list, Loc.Get("ui.realm.raid_reports.title"), true);
+            foreach (var report in _frame.rallyReports)
+            {
+                var card = Card(_list, false);
+                string result = report.turns == 0 ? Loc.Get("ui.realm.raid_reports.shield") : report.win
+                    ? Loc.Format("ui.realm.raid_reports.win", Loc.Current, ("n", report.turns.ToString()))
+                    : Loc.Format("ui.realm.raid_reports.loss", Loc.Current, ("n", report.hp.ToString()));
+                var title = Line(card, result, true);
+                UxId.Tag(title.gameObject, "realm.raid_report." + report.id);
+                string date = report.at > 0 && report.at <= 253402300799L
+                    ? DateTimeOffset.FromUnixTimeSeconds(report.at).LocalDateTime.ToString("g") : "—";
+                Line(card, Loc.Format("ui.realm.raid_reports.meta", Loc.Current, ("time", date), ("n", report.teams.ToString())));
+            }
+        }
+
         void RallyView()
         {
             _clock = null;
-            if (NeedsGuild()) return;
+            if (NeedsGuild()) { RallyReports(); return; }
             BeaconView();
             Line(_list, _frame.guildName + T("   •   Công phá pháo đài", "   •   Fortress assault"), true);
             Line(_list, T("Tập kết trong 60 giây. Cần ít nhất hai đội với tổng lực chiến từ 450. Không mất tài nguyên, không có thưởng.",
@@ -277,6 +295,7 @@ namespace Dravio.UI.Navigation
             {
                 if (raid != null) Line(Card(_list, false), raid.result, true);
                 Button(_list, T("Kêu gọi tập kết", "Start rally"), "rally", () => Send("rally"));
+                RallyReports();
                 return;
             }
             var card = Card(_list);
@@ -286,6 +305,7 @@ namespace Dravio.UI.Navigation
             else if (raid.joined) Line(card, T("Đã tham gia", "Joined")).alignment = TextAnchor.MiddleRight;
             else Button(card, T("Tham gia", "Join rally"), "support", () => Send("support", raid.id));
             Countdown();
+            RallyReports();
         }
 
         long _clockSecond = -1;

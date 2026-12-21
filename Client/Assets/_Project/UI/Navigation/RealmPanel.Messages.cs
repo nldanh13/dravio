@@ -22,6 +22,7 @@ namespace Dravio.UI.Navigation
         [Serializable] sealed class Player { public string id, name; public int power, hq; }
         [Serializable] sealed class Guild { public string id, name; public int count; }
         [Serializable] sealed class Message { public string id, sender, name, text; public long at; }
+        [Serializable] sealed class RallyReport { public string id; public long at; public bool win; public int turns, hp, teams; }
         [Serializable] sealed class GuildEvent { public string name, action; public long at; }
         [Serializable] sealed class Ticket { public string id, category; public long at; }
         [Serializable] sealed class Rally
@@ -75,6 +76,7 @@ namespace Dravio.UI.Navigation
             public Message[] chat;
             public string[] blocked;
             public Rally rally;
+            public RallyReport[] rallyReports;
             public Contest contest;
             public Duel duel;
             public Actor[] actors;
@@ -113,6 +115,7 @@ namespace Dravio.UI.Navigation
                     break;
                 case Page.Rally:
                     visible.rally = _frame.rally;
+                    visible.rallyReports = _frame.rallyReports;
                     visible.contest = _frame.contest;
                     break;
             }
@@ -149,6 +152,7 @@ namespace Dravio.UI.Navigation
             next.members ??= Array.Empty<Player>();
             next.chat ??= Array.Empty<Message>();
             next.guildLog ??= Array.Empty<GuildEvent>();
+            next.rallyReports ??= Array.Empty<RallyReport>();
             next.tickets ??= Array.Empty<Ticket>();
             next.blocked ??= Array.Empty<string>();
             next.actors ??= Array.Empty<Actor>();

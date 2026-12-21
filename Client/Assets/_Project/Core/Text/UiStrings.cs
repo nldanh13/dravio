@@ -11,6 +11,11 @@ namespace Dravio.Core.Text
     {
         internal static void Register(Action<string, string, string> add)
         {
+            add("ui.realm.raid_reports.title", "Báo cáo tập kết của bạn · 14 ngày", "Your rally reports · 14 days");
+            add("ui.realm.raid_reports.shield", "Thất bại · Không phá được khiên", "Defeat · Shield held");
+            add("ui.realm.raid_reports.win", "Chiến thắng · {n} lượt", "Victory · {n} turns");
+            add("ui.realm.raid_reports.loss", "Thất bại · Vệ Binh còn {n} HP", "Defeat · Sentry has {n} HP left");
+            add("ui.realm.raid_reports.meta", "{time} · {n} đội", "{time} · {n} teams");
             add("ui.realm.guild_log", "Nhật ký liên minh", "Alliance activity");
             add("ui.realm.log.create", "Lập liên minh", "Created alliance");
             add("ui.realm.log.join", "Gia nhập", "Joined");

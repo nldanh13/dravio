@@ -79,6 +79,15 @@ test('PostgreSQL isolates realms and fences stale writers after ownership change
     lease = await leaseRealm(pool, realm, assert.fail);
     await assert.rejects(owner.commit(envelope('old owner')), /Stale/);
     assert.deepEqual((await open()).snapshot, envelope('saved'));
+    // Two independent handles race the same expected version; one and only
+    // one compare-and-swap wins even when commands arrive together.
+    const [one,two]=await Promise.all([open(),open()]);
+    const contenders=[envelope('simultaneous A'),envelope('simultaneous B')];
+    const race=await Promise.allSettled([one.commit(contenders[0]),two.commit(contenders[1])]);
+    assert.equal(race.filter(r=>r.status==='fulfilled').length,1);
+    assert.match(race.find(r=>r.status==='rejected').reason.message,/Stale/);
+    assert.deepEqual((await open()).snapshot,contenders[race.findIndex(r=>r.status==='fulfilled')]);
+
   });
 
 test('offline credential rotation preserves the snapshot and revokes the old token',

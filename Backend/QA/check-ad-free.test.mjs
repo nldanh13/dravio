@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {checkAdFree} from './check-ad-free.mjs';
+test('detects manifest and transitive ad SDK, bundled plugin names and advertising ID permission',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'dravio-ad-qa-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ mkdirSync(join(dir,'Packages'));mkdirSync(join(dir,'Assets','Plugins'),{recursive:true});
+ const write=(path,value)=>writeFileSync(join(dir,path),value);
+ write('Packages/manifest.json','{"dependencies":{"com.unity.ugui":"2.0.0"}}');
+ write('Packages/packages-lock.json','{"dependencies":{}}');
+ assert.deepEqual(checkAdFree(dir),[]);
+ write('Packages/manifest.json','{"dependencies":{"com.unity.ads":"1.0.0"}}');
+ write('Packages/packages-lock.json','{"dependencies":{"com.unity.services.levelplay":{}}}');
+ write('Assets/Plugins/GoogleMobileAds.aar','fixture');
+ write('Assets/Plugins/AndroidManifest.xml','<uses-permission android:name="com.google.android.gms.permission.AD_ID"/>');
+ const issues=checkAdFree(dir);
+ assert.equal(issues.length,4);
+ assert.ok(issues.some(p=>p.includes('levelplay')));
+});

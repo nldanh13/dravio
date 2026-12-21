@@ -144,6 +144,14 @@ test('private guilds persist and isolate membership, chat and rallies across rec
     const finished = (await resumed.snapshot(b)).rally;
     assert.equal(finished.finished, true);
     assert.match(finished.result, /Chiến thắng.*5 lượt/);
+    const report=(await resumed.snapshot(b)).rallyReports;
+    assert.equal(report.length,1);
+    assert.deepEqual(report[0],{id:rally.id,at:report[0].at,win:true,turns:5,hp:0,teams:2});
+    assert.deepEqual((await resumed.snapshot(a)).rallyReports,report);
+    assert.deepEqual((await second.snapshot(d)).rallyReports,[]);
+    assert.equal((await pool.query('SELECT 1 FROM dravio_rally_reports WHERE realm_id=$1',[realmId])).rowCount,1);
+    assert.equal((await pool.query('SELECT 1 FROM dravio_rally_report_refs WHERE realm_id=$1',[realmId])).rowCount,2);
+
     assert.equal((await pool.query('SELECT 1 FROM dravio_messages WHERE sender=$1', [a])).rowCount, 0);
     await action(a, { op: 'rally' });
     const nextRaid = (await snapshot(b)).rally;
@@ -154,6 +162,8 @@ test('private guilds persist and isolate membership, chat and rallies across rec
     assert.deepEqual((await snapshot(b)).guildLog,[]);
     assert.ok(!(await second.snapshot(d)).guildLog.some(x=>x.name==='Bình An'));
     assert.equal((await snapshot(a)).rally.count, 1);
+    assert.deepEqual((await snapshot(b)).rallyReports,report); // Participant's archive survives departure.
+
     assert.deepEqual((await snapshot(b)).chat, []);
     await assert.rejects(action(b, join), /24 giờ/);
     await assert.rejects(action(b, message), /chưa tham gia/);
@@ -216,7 +226,35 @@ test('private guilds persist and isolate membership, chat and rallies across rec
     const newcomers = await Promise.all(Array.from({ length: 30 }, () => account(realmId, p)));
     const attempts = await Promise.allSettled(newcomers.map(id => action(id, join)));
     assert.equal(attempts.filter(r => r.status === 'fulfilled').length, 29);
-    assert.equal((await snapshot(a)).members.length, 30);
+    const full=(await snapshot(a)).members;
+    assert.equal(full.length,30);
+    assert.deepEqual((await snapshot(newcomers.find(id=>full.some(m=>m.id===id)))).rallyReports,[]);
+    // 50 overlapping supports, including repeats, against the same rally.
+    const crowd=full.filter(m=>m.id!==a).map(m=>m.id);
+    await Promise.all([...crowd,...crowd.slice(0,21)].map(id=>action(id,{op:'support',id:nextRaid.id})));
+    assert.equal((await snapshot(a)).rally.count,30);
+    await pool.query("UPDATE dravio_rallies SET ends_at=now()-interval '1 second' WHERE realm_id=$1 AND raid_id=$2",[realmId,nextRaid.id]);
+    const finalizers=await Promise.allSettled(full.map(m=>action(m.id,{op:'resolve',id:nextRaid.id})));
+    assert.equal(finalizers.filter(r=>r.status==='fulfilled').length,1);
+    assert.equal((await pool.query('SELECT 1 FROM dravio_rally_reports WHERE realm_id=$1 AND report_id=$2',[realmId,nextRaid.id])).rowCount,1);
+    assert.equal((await pool.query('SELECT 1 FROM dravio_rally_report_refs WHERE realm_id=$1 AND report_id=$2',[realmId,nextRaid.id])).rowCount,30);
+    assert.equal((await snapshot(crowd[0])).rallyReports[0].teams,30);
+    assert.deepEqual((await snapshot(b)).rallyReports,report);
+    // Expiry filters immediately and the next retention pass cascades refs.
+    await pool.query("UPDATE dravio_rally_reports SET resolved_at=now()-interval '14 days 1 second' WHERE realm_id=$1 AND report_id=$2",[realmId,rally.id]);
+    assert.deepEqual((await snapshot(b)).rallyReports,[]);
+    const cleaned=await createAllianceService(args);
+    services.push(cleaned);
+    assert.equal((await pool.query('SELECT 1 FROM dravio_rally_report_refs WHERE realm_id=$1 AND report_id=$2',[realmId,rally.id])).rowCount,0);
+    // Archived report stays accessible after the last guild member leaves.
+    await second.action(d,{op:'rally'});
+    const solo=(await second.snapshot(d)).rally;
+    await pool.query("UPDATE dravio_rallies SET ends_at=now()-interval '1 second' WHERE realm_id=$1 AND raid_id=$2",[other,solo.id]);
+    await second.action(d,{op:'resolve',id:solo.id});
+    await second.action(d,{op:'leave'});
+    assert.equal((await second.snapshot(d)).guildId,'');
+    assert.equal((await second.snapshot(d)).rallyReports[0].id,solo.id);
+    assert.ok(!(await snapshot(a)).rallyReports.some(r=>r.id===solo.id));
     await pool.query('UPDATE dravio_realms SET fence=NULL WHERE realm_id=$1', [realmId]);
     await assert.rejects(action(a, { op: 'leave' }), /hết hạn/);
     await assert.rejects(snapshot(a), /hết hạn/);

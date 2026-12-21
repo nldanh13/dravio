@@ -86,6 +86,15 @@ namespace Dravio.Tests
                 yield return null;
                 Assert.IsNotNull(Find("resolve"));
                 Assert.IsNull(Find("support"));
+                Receive(Base + "\"rallyReports\":[{\"id\":\"old\",\"at\":99,\"win\":true,\"turns\":5,\"teams\":2}]}");
+                yield return null;
+                Assert.IsNotNull(Find("raid_report.old"));
+                Receive("{\"op\":\"state\",\"now\":100,\"me\":\"a\",\"hq\":5,\"rallyReports\":[{\"id\":\"old\",\"at\":99,\"win\":true,\"turns\":5,\"teams\":2}]}");
+                yield return null;
+                Assert.IsNotNull(Find("raid_report.old")); // Even after leaving the alliance.
+                Receive(Base + "\"rallyReports\":[]}");
+                yield return null;
+                Assert.IsNull(Find("raid_report.old"));
                 Assert.IsNull(Find("beacon"));
                 Receive(Base + "\"contest\":{\"id\":\"42\",\"endsAt\":200,\"scores\":[{\"id\":\"g\",\"name\":\"Bình Minh\",\"count\":1}]}}");
                 yield return null;

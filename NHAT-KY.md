@@ -2,7 +2,7 @@
 
 ## Đang ở đâu?
 
-**21/12/2026 · Bảo vệ tài khoản, phiếu hỗ trợ trong game, nhật ký liên minh, bảo trì lưu tiến trình và Safe Area.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
+**21/12/2026 · Pure IAP (chưa mở giao dịch), báo cáo tập kết dùng chung, race test và QA lịch 30 ngày.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
 
 | Muốn làm gì | Bắt đầu từ đâu |
 |---|---|
@@ -19,6 +19,16 @@
 **Giới hạn hiện tại.** Bản mặc định giữ P1. Hành quân và tương tác nhiều tài khoản thuộc chế độ thử nghiệm chủ động bật. Máy chủ mẫu chỉ mở trên máy phát triển. Chưa triển khai dịch vụ Internet, Android nhiều người chơi, PvP tranh tài nguyên hay chat công cộng. Không tự nhập đảo cá nhân vào vương quốc. Hồ sơ mới v4 có dữ liệu Lõi Đảo cần máy chủ mới để mở; giữ bản sao v2/v3 trước khi thử.
 
 ## Những lần cập nhật gần nhất
+
+### 21/12/2026 · Chống phình báo cáo, tranh chấp và QA trước thương mại hóa (tiếp tục PR #295)
+
+- Giữ cùng Unity Boot, hồ sơ/Realm hiện hành và P1 freeze. Không demo mới, không mở IAP, ad SDK, mua/bán tài sản, PvP/KvK hoặc thưởng mới. CI thêm kiểm tĩnh manifest/lock/plugin/marker quảng cáo và QA độc lập.
+- Bản game chung Vương quốc → Tập kết hiển thị tối đa 10 báo cáo của chính participant trong 14 ngày. PostgreSQL một summary có cấu trúc mỗi report_id, tham chiếu per participant (không copy replay), ghi cùng giao dịch resolve, giới hạn đọc và cascade TTL; history giữ qua rời/disband, không lộ sang UID khác. Legacy result text ngắn giữ tương thích, không backfill. Không phải dịch vụ R2/replay PvP hoàn chỉnh.
+- Regression tranh chấp bổ sung 50 support đồng thời (29 account và 21 retry) → 30 đội, 30 resolve → một report và 30 refs; kiểm truy cập/expiry/disband, hai CAS cùng version → một thành công. Thêm QA clock trong assembly test chơi tutorial, nhảy ngày 7/14/30, kiểm daily/weekly, tiền, lifetime và mở lại; process server không chấp nhận --time-warp. Không thêm GM command.
+- QA mô phỏng offer off-by-default; cửa sổ trượt 2/24h và khoảng cách 3h, không dùng thật. Synthetic KvK top300 active 14 ngày + top10 + active count, chỉ báo cờ review, không tự ghép. Cashflow 180 ngày với 30/45/75 ngày lag giả định cho thấy margin ghi nhận +22.500 đơn vị mà buffer thiếu hụt đỉnh 76.950/83.700/91.600. Đây là mô hình minh họa, không phải dự báo giá hay ngân sách. Không mua quảng cáo, không chào bán gói lúc thua.
+- Kiểm tại workspace: GameData/check-all, freeze 91 pin/53 catalog/15 contract, balance, 44 tools, LQA, Android isolation và Unity source guard; QA 5/5, ad-free static đạt, Realm Node thuần 12 pass/9 skip (không có DB/Redis/.NET trong phiên làm việc cục bộ). CI PR #296 (commit 0b7075ebdd9c8): Realm 23/23 pass/0 skip với PostgreSQL/Redis và C# thật, virtual calendar 7/14/30 ngày pass, shipping --time-warp bị từ chối; load 16 × 10 và drain/resume pass; 764 .NET pass/1 skip Editor Bridge; GameData, DTO, Windows runner guards pass. Hai job Editor báo thiếu Unity license và bỏ qua EditMode/PlayMode, chưa thử device. Không coi thử tải đã chứng minh 5k–10k.
+- Block GCD1.10, D01/D23/D24/P3: ledger cap thực, chargeback/MoR, Store/thuế/pháp nhân, giá vùng, KvK và GM production; desktop Win/Linux hiện có workflow Editor, tôn trọng tài khoản thường, Mac chưa hỗ trợ, chưa xuất APK/IPA/PC trong lần này. [Runbook](Backend/Realm/OPERATIONS.md#pure-iap-báo-cáo-tập-kết-và-qa-trước-thương-mại-hóa-21122026) có giả định và nguồn đối chiếu chính thức.
+
 
 ### 21/12/2026 · Bảo trì và vận hành tài khoản (tiếp tục PR #294)
 
