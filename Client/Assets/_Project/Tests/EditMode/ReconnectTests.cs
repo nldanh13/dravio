@@ -91,6 +91,56 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Campaign_retries_with_jitter_until_30_seconds_not_three_attempts()
+        {
+            var policy = new CampaignReconnect();
+            Assert.IsFalse(policy.CanRetry(100));
+            policy.Failed(100, .5);
+            Assert.IsFalse(policy.CanRetry(100.9));
+            Assert.IsTrue(policy.CanRetry(101));
+            policy.Failed(101, .5);
+            Assert.IsFalse(policy.CanRetry(102.9));
+            Assert.IsTrue(policy.CanRetry(103));
+            policy.Failed(103, .5);
+            Assert.IsTrue(policy.CanRetry(107));
+            policy.Failed(107, .5);
+            Assert.IsTrue(policy.CanRetry(115), "fourth retry still allowed");
+            policy.Failed(115, .5);
+            Assert.IsTrue(policy.CanRetry(123));
+            policy.Failed(123, .5);
+            Assert.IsTrue(policy.InGrace(129.99));
+            Assert.IsFalse(policy.CanRetry(130));
+            Assert.IsTrue(policy.Expired(130));
+            policy.Reset();
+            Assert.IsFalse(policy.Expired(999));
+            policy.Failed(999, 0);
+            Assert.That(CampaignReconnect.Delay(0, 0), Is.EqualTo(.85).Within(.0001));
+            Assert.That(CampaignReconnect.Delay(0, 1), Is.EqualTo(1.15).Within(.0001));
+            Assert.That(CampaignReconnect.Delay(99, 1), Is.EqualTo(8));
+            Assert.IsFalse(policy.CanRetry(999.8));
+            Assert.IsTrue(policy.CanRetry(1000));
+        }
+
+        [Test]
+        public void Admission_refusals_never_offer_takeover_or_transient_retry()
+        {
+            Assert.IsTrue(CampaignReconnect.Transient("DISCONNECTED"));
+            Assert.IsTrue(CampaignReconnect.Transient("SERVER_BUSY"));
+            foreach (var code in new[] { "SESSION_IN_USE", "AUTH_REQUIRED", "SYNC_BLOCKED", "CLIENT_UPDATE_REQUIRED", "SAVE_INVALID" })
+                Assert.IsFalse(CampaignReconnect.Transient(code), code);
+            var kind = SystemPresenter.FromError("SESSION_IN_USE");
+            Assert.AreEqual(SystemKind.SessionInUse, kind);
+            var vm = SystemPresenter.View(kind.Value, 0, Lang.Vi, null, false);
+            Assert.AreEqual("Tài khoản đang mở ở phiên khác", vm.TitleText);
+            Assert.AreEqual(Loc.Get("ui.btn.retry", Lang.Vi), vm.Primary.LabelText);
+            Assert.IsNull(vm.Primary.Endpoint);
+            Assert.IsNull(vm.Secondary);
+            StringAssert.Contains("will not take it over", SystemPresenter.View(kind.Value, 0, Lang.En, null, false).BodyText);
+            Assert.AreEqual(SystemKind.AuthRequired, SystemPresenter.FromError("AUTH_REQUIRED"));
+            Assert.AreEqual(SystemKind.SyncBlocked, SystemPresenter.FromError("SYNC_BLOCKED"));
+        }
+
+        [Test]
         public void Takeover_needs_explicit_confirm_and_previous_epoch()
         {
             var s = FakeIsland.Create(Now);

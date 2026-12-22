@@ -21,7 +21,16 @@ namespace Dravio.UI.Navigation
         long _sequence;
         bool _sent;
         float _nextCheck;
-        int _reconnects;
+        readonly CampaignReconnect _reconnect = new CampaignReconnect();
+        readonly System.Random _retryJitter = new System.Random();
+
+        void ResumeCampaign()
+        {
+            // Foreground events do not bypass backoff or an explicit admission
+            // refusal. A live connection may refresh; an offline one uses its
+            // scheduler or the manual retry button.
+            if (_ctx.State.Online) SyncCampaign();
+        }
 
         public void InitCampaign(GameContext ctx, IslandConnection connection, IslandReply first)
         {
@@ -101,8 +110,14 @@ namespace Dravio.UI.Navigation
                 if (_connection == null) return;
                 if (!island.Online)
                 {
-                    if (_ctx.CampaignRealtime && _reconnects > 0 && _reconnects <= 3 && Time.unscaledTime >= _nextCheck)
+                    double now = Time.realtimeSinceStartupAsDouble;
+                    if (_ctx.CampaignRealtime && _ctx.Root.SystemShown == null && _reconnect.CanRetry(now))
                         SyncCampaign();
+                    else if (_reconnect.Expired(now))
+                    {
+                        _reconnect.Reset();
+                        if (_ctx.Root.SystemShown == null) _ctx.Root.ShowSystem(SystemKind.OfflineFull);
+                    }
                     return;
                 }
                 if (!_connection.Realtime)
@@ -129,25 +144,25 @@ namespace Dravio.UI.Navigation
                 // Retain the very same sequence and ID across a broken pipe. A
                 // full read must succeed before any outstanding write is retried.
                 island.Online = island.Syncing = _ctx.CampaignBusy = false;
-                // Only transport loss is transient. Never auto-retry a different
-                // UID, a locked save, or a failed storage check.
-                if (_ctx.CampaignRealtime && (reply == null || reply.Error == "DISCONNECTED"))
-                {
-                    _reconnects++;
-                    _nextCheck = Time.unscaledTime + (_reconnects == 1 ? 1f : _reconnects == 2 ? 2f : 4f);
-                }
-                else _reconnects = 0;
+                string code = reply == null ? "DISCONNECTED" : reply.Error ?? "SYNC_BLOCKED";
+                bool transient = CampaignReconnect.Transient(code);
                 island.NotifyPresentationChanged();
-                // A dropped socket first shows only the corner cue and the non-blocking banner
-                // (SystemPresenter.Cue) while the 1/2/4 s retries run. The full offline screen
-                // comes when those fail, or at once for anything that is not a transport loss.
-                if (_reconnects > 0 && _reconnects <= 3) return;
-                _ctx.Root.ShowSystem(reply?.Error == "CLIENT_UPDATE_REQUIRED" ? SystemKind.ForceUpdate : SystemKind.OfflineFull);
+                if (_ctx.CampaignRealtime && transient && _ctx.Root.SystemShown == null)
+                {
+                    double now = Time.realtimeSinceStartupAsDouble;
+                    _reconnect.Failed(now, _retryJitter.NextDouble());
+                    // Keep the scene for the whole grace window, not just three
+                    // failed attempts. The full-screen retry owns later recovery.
+                    if (_reconnect.InGrace(now)) return;
+                }
+                _reconnect.Reset();
+                _ctx.Root.ShowSystem(SystemPresenter.FromError(code) ??
+                    (transient ? SystemKind.OfflineFull : SystemKind.SyncBlocked));
                 return;
             }
 
             bool wasOffline = !island.Online;
-            if (command || _write == null) _reconnects = 0;
+            if (command || _write == null) _reconnect.Reset();
             bool refresh = command || _ctx.CampaignRealtime || wasOffline || island.Syncing || _sequence != reply.Sequence ||
                 reply.State.Revision != island.Revision || _ctx.SavedAt != reply.SavedAt;
             ((ServerSyncedClock)_ctx.Clock).Sync(reply.Now);

@@ -107,6 +107,7 @@ namespace Dravio.UI.Screens
                 var b = Ui.Button(tabList, ButtonKind.Flat, Loc.Get("ui.dprof.tab." + t), "dprof.tab." + t, new Vector2(TabWidth, Tokens.TabHeight));
                 b.Label.alignment = TextAnchor.MiddleLeft;
                 b.Label.horizontalOverflow = HorizontalWrapMode.Wrap;
+                b.Label.fontSize = Tokens.TypeBody; // "Gen · Nguyên tố" vừa một dòng
                 Ui.Size(b, TabWidth, Tokens.TabHeight);
                 string id = t;
                 b.Clicked += () => SelectTab(id);
@@ -138,7 +139,7 @@ namespace Dravio.UI.Screens
             Refresh();
         }
 
-        const float LeftWidth = 248, TabWidth = 132, PortraitSize = 152;
+        const float LeftWidth = 248, TabWidth = 148, PortraitSize = 152;
 
         static void PlaceColumn(RectTransform rt, float left, float width)
         {
@@ -154,7 +155,7 @@ namespace Dravio.UI.Screens
         {
             var col = Ui.Node("Model", list);
             Ui.Size(col, null, PortraitSize + 16);
-            var frame = Ui.Skinned(col, "Frame", "frame.raised", Tokens.BgRaised, Tokens.RadiusL);
+            var frame = Ui.Card(col, "Frame", Tokens.RadiusL);
             Ui.Stretch(frame.rectTransform);
             _portraitRing = Ui.Ring(frame.rectTransform, "Rarity", Tokens.TextSecondary, Tokens.RadiusL, 2);
             var backdrop = Ui.Image(col, "PortraitBackdrop", Tokens.BgPanelOpaque, Tokens.RadiusM);
@@ -188,16 +189,13 @@ namespace Dravio.UI.Screens
         }
 
         /// <summary>
-        /// Ô nội dung cùng chất liệu khung kem viền mềm của thẻ (frame.raised), không viền nâu 1 px riêng:
+        /// Ô nội dung cùng chất liệu thẻ (Ui.Card: nền lì + bóng ấm, không khung viền):
         /// một bộ giao diện cho cả cột trái lẫn tab Kỹ năng, Trang bị, Gen. Ô khóa mờ đi bằng tint.
         /// </summary>
         static Image Cell(RectTransform parent, string name, bool dim, bool raycast = false)
         {
-            var cell = Ui.Image(parent, name, Tokens.BgRaised, Tokens.RadiusM, raycast);
-            if (Skin.Apply(cell, "frame.raised")) cell.pixelsPerUnitMultiplier = 1.5f;
-            else Ui.Le(Ui.Ring(cell.rectTransform, "Edge", new Color(Tokens.TextTertiary.r, Tokens.TextTertiary.g, Tokens.TextTertiary.b, 0.35f), Tokens.RadiusM, 2)).ignoreLayout = true;
+            var cell = Ui.Card(parent, name, Tokens.RadiusM, raycast);
             if (dim) cell.color = new Color(cell.color.r, cell.color.g, cell.color.b, cell.color.a * 0.6f);
-            Ui.SoftShadow(cell);
             return cell;
         }
 
