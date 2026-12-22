@@ -89,8 +89,10 @@ internal static class RealmJourney
         string origin = config["origin"], a = config["a"], b = config["b"];
         var uri = new Uri(config["social"]);
         // Unreachable primary first: the fallback origin must still seat the island.
-        using var left = new ColyseusIsland("http://127.0.0.1:1/," + origin, a);
-        using var right = new ColyseusIsland(origin, b);
+        using var left = IslandConnection.ForRealm("http://127.0.0.1:1/," + origin, a, config["social"]);
+        using var right = IslandConnection.ForRealm(origin, b, config["social"]);
+        Check(!left.TrySocial(out _, out _) && !right.TrySocial(out _, out _),
+            "no social credentials before admitted read");
         var views = await Task.WhenAll(left.Exchange(new IslandRequest()), right.Exchange(new IslandRequest()));
         foreach (var view in views)
             Check(view.Error == null && view.State.World.Enabled && view.State.World.Missions.Count == 1,
@@ -126,9 +128,18 @@ internal static class RealmJourney
         };
         var fight = await left.Exchange(fightRequest);
         Check(fight.Error == null && fight.Receipt?.Battle != null, "PvE battle through the realm");
-        using var first = new RealmSocket(uri, a);
+        Check(left.RemoteRealm && right.RemoteRealm, "realm sources");
+        // The UI gets credentials from the admitted island connection, not
+        // process environment. The two clients can never borrow each other's token.
+        Check(left.TrySocial(out var leftUri, out var leftCode) && leftUri == uri && leftCode == a,
+            "left social binding");
+        Check(right.TrySocial(out var rightUri, out var rightCode) && rightUri == uri && rightCode == b,
+            "right social binding");
+        using (var noSocial = IslandConnection.ForRealm(origin, a, "ws://invalid.example/"))
+            Check(noSocial.RemoteRealm && !noSocial.TrySocial(out _, out _), "invalid social disabled");
+        using var first = new RealmSocket(leftUri, leftCode);
         var A = await Wait(first, "auth");
-        using var second = new RealmSocket(uri, b);
+        using var second = new RealmSocket(rightUri, rightCode);
         var B = await Wait(second, "auth");
         string me = A.GetProperty("me").GetString(), peer = B.GetProperty("me").GetString();
         bool Npc(JsonElement actor) => actor.TryGetProperty("npc", out var flag) && flag.GetBoolean();
@@ -192,7 +203,7 @@ internal static class RealmJourney
         Check(unmuted.GetProperty("chat").GetArrayLength()==1,"server chat unmute");
         first.Dispose();
         await Task.Delay(350);
-        using var resumed = new RealmSocket(uri, a);
+        using var resumed = new RealmSocket(leftUri, leftCode);
         var restored = await Wait(resumed, "auth");
         Check(restored.GetProperty("tickets")[0].GetProperty("id").GetString()==ticketId,"support survives reconnect");
         Check(restored.GetProperty("guildId").GetString() == guild &&
@@ -202,7 +213,8 @@ internal static class RealmJourney
         // Simulate reconnect after a committed response was lost to the game.
         // The client refuses an unresolved command on a new room until a read.
         left.Dispose();
-        using var recovered = new ColyseusIsland(origin, a);
+        Check(!left.TrySocial(out _, out _), "closed connection cannot issue social credentials");
+        using var recovered = IslandConnection.ForRealm(origin, a, config["social"]);
         Check((await recovered.Exchange(fightRequest)).Error == "DISCONNECTED", "no write before sync");
         IslandReply checkpoint = null;
         for (int i = 0; i < 15; i++)
@@ -218,6 +230,7 @@ internal static class RealmJourney
         Check(replay.Error == null && replay.Sequence == fight.Sequence &&
             replay.Receipt?.RequestId == fightRequest.Id && replay.Receipt.Battle != null,
             "same pending request returns original battle receipt");
+        Console.WriteLine("PASS invited Realm source shares only its own social credential and resumes same UID/receipt");
         Console.WriteLine("Realm journey passed");
     }
 }

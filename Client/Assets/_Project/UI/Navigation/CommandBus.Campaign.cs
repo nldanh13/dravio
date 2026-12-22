@@ -44,12 +44,21 @@ namespace Dravio.UI.Navigation
             _connection = connection;
             _pending = pending;
             ctx.CampaignRealtime = connection.Realtime;
+            ctx.CampaignRemoteRealm = connection.RemoteRealm;
             _sequence = first.Sequence;
             ctx.SavedAt = first.SavedAt;
             ctx.LastVisitAt = first.LastVisitAt;
             ctx.FinishedWhileAway = first.FinishedWhileAway;
             ctx.GrownWhileAway = first.GrownWhileAway;
             _nextCheck = Time.unscaledTime + 1f;
+        }
+
+        internal bool TryRealmSocial(out Uri uri, out string token)
+        {
+            uri = null;
+            token = null;
+            return _ctx?.CampaignRemoteRealm == true && _connection != null &&
+                _connection.TrySocial(out uri, out token);
         }
 
         // PlayMode domain reload can occur before OnDestroy. The next host
