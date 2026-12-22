@@ -47,6 +47,30 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Campaign_account_never_offers_fixture_provider_proofs()
+        {
+            var s = FakeIsland.Create(Now);
+            var local = AccountPresenter.View(s, Lang.Vi, AccountAccess.PersonalIsland);
+            Assert.That(local.StatusText, Does.Contain("lưu trên máy"));
+            Assert.IsNull(local.Link);
+            Assert.IsEmpty(local.ProviderOptions);
+            var realm = AccountPresenter.View(s, Lang.Vi, AccountAccess.RealmInvite);
+            Assert.That(realm.StatusText, Does.Contain("mã mời"));
+            Assert.That(realm.NoteText, Does.Contain("máy chủ"));
+            Assert.AreEqual(local.Uid, realm.Uid);
+            Assert.IsNull(realm.Link);
+            Assert.IsEmpty(realm.ProviderOptions);
+
+            // Imported snapshot metadata is not a verified provider login.
+            s.Account.LinkedProvider = "google";
+            s.Account.LinkedEmail = "test@example.invalid";
+            var imported = AccountPresenter.View(s, Lang.En, AccountAccess.RealmInvite);
+            Assert.That(imported.StatusText, Does.Not.Contain("Google"));
+            Assert.That(imported.StatusText, Does.Not.Contain("@"));
+            Assert.IsNull(imported.Link);
+        }
+
+        [Test]
         public void Reminder_rules()
         {
             var s = FakeIsland.Create(Now);

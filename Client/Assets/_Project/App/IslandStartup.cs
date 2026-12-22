@@ -1,7 +1,9 @@
 #if UNITY_EDITOR || UNITY_STANDALONE
+using System;
 using System.IO;
 using System.Threading.Tasks;
 using Dravio.Core.Text;
+using Dravio.Core.Net;
 using Dravio.Domain.State;
 using Dravio.UI.Navigation;
 using UnityEngine;
@@ -19,6 +21,10 @@ namespace Dravio.App
         IslandRequest _acknowledgement;
         string _ackScope;
         bool _superseded;
+        bool _configured, _awaitInvite;
+        string _realmUrl, _socialUrl, _activeToken, _typedCode = "", _realmLabel;
+        Vector2 _inviteScroll;
+
 
         async Task<IslandReply> OpenIsland(IslandConnection connection, CampaignPending pending, IslandRequest acknowledgement)
         {
@@ -29,6 +35,33 @@ namespace Dravio.App
         internal void Begin()
         {
             if (_request != null) return;
+            if (!_configured)
+            {
+                _realmUrl = Environment.GetEnvironmentVariable("DRAVIO_REALTIME_URL");
+                _socialUrl = Environment.GetEnvironmentVariable("DRAVIO_REALM_SOCIAL_URL");
+                _activeToken = Environment.GetEnvironmentVariable("DRAVIO_REALTIME_TOKEN");
+                _configured = true;
+            }
+            var mode = RealmInvitePolicy.Select(_realmUrl, _activeToken);
+            if (mode == RealmLaunchMode.Invalid)
+            {
+                Failed("REALTIME_UNAVAILABLE");
+                return;
+            }
+            if (mode == RealmLaunchMode.Prompt)
+            {
+                _awaitInvite = true;
+                _activeToken = null;
+                // These are validated, operator-configured origins, not an
+                // editable destination into which a player could leak an invite.
+                var origins = new System.Collections.Generic.List<string>();
+                foreach (var origin in RealmInvitePolicy.Endpoints(_realmUrl).Ordered())
+                    origins.Add(origin.AbsoluteUri);
+                _realmLabel = string.Join(" · ", origins);
+                return;
+            }
+            _awaitInvite = false;
+            _typedCode = "";
 #if UNITY_EDITOR
             string folder = Path.Combine(Application.dataPath, "..", "Library", "DravioServer");
 #else
@@ -48,8 +81,10 @@ namespace Dravio.App
 #else
                 string realtime = Path.Combine(folder, "Realtime");
 #endif
-                _connection = IslandConnection.ForGame(Path.Combine(folder, executable),
-                    Path.Combine(Application.persistentDataPath, "Island"), Path.GetFullPath(realtime));
+                _connection = mode == RealmLaunchMode.Ready
+                    ? IslandConnection.ForRealm(_realmUrl, _activeToken, _socialUrl)
+                    : IslandConnection.ForLocal(Path.Combine(folder, executable),
+                        Path.Combine(Application.persistentDataPath, "Island"), Path.GetFullPath(realtime));
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
                 _pending = new CampaignPending(Path.Combine(Application.persistentDataPath, "PendingCampaign"),
                     _connection.PendingScope, new WindowsCampaignPendingProtector());
@@ -72,6 +107,8 @@ namespace Dravio.App
             if (first?.State == null || first.Error != null || first.Receipt != null) { Failed(first?.Error); return; }
             Bootstrap.EnterIsland(gameObject, _connection, first, _pending);
             _connection = null; // CommandBus owns the live connection.
+            _activeToken = null;
+            _typedCode = "";
             enabled = false;
             Destroy(this);
         }
@@ -87,6 +124,14 @@ namespace Dravio.App
             bool realtime = _connection?.Realtime == true;
             _connection?.Dispose();
             _connection = null;
+            if (code == "AUTH_REQUIRED" && !string.IsNullOrEmpty(_realmUrl))
+            {
+                // Do not retry a rejected bearer automatically. The player can
+                // enter a replacement without changing the configured Realm.
+                _activeToken = null;
+                _typedCode = "";
+                Begin();
+            }
             _error = code switch
             {
                 "SAVE_INVALID" => "ui.campaign.damaged",
@@ -105,10 +150,58 @@ namespace Dravio.App
             };
         }
 
-        void OnDisable() => _connection?.Dispose();
+        void OnDisable()
+        {
+            _connection?.Dispose();
+            _activeToken = null;
+            _typedCode = "";
+        }
+
+        void SubmitInvite()
+        {
+            if (!_awaitInvite || !RealmInvitePolicy.ValidToken(_typedCode)) return;
+            _activeToken = _typedCode;
+            _typedCode = "";
+            Begin();
+        }
+
+        void InviteGui()
+        {
+            float width = Mathf.Min(620f, Screen.width - 32f);
+            float height = Mathf.Min(350f, Screen.height - 16f);
+            var rect = new Rect((Screen.width - width) / 2, (Screen.height - height) / 2, width, height);
+            GUILayout.BeginArea(rect, GUI.skin.box);
+            _inviteScroll = GUILayout.BeginScrollView(_inviteScroll);
+            try
+            {
+                var title = new GUIStyle(GUI.skin.label)
+                {
+                    alignment = TextAnchor.MiddleCenter, fontSize = 24, fontStyle = FontStyle.Bold, wordWrap = true,
+                };
+                var body = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 15 };
+                GUILayout.Label(Loc.Get("ui.campaign.invite_title"), title);
+                GUILayout.Label(Loc.Get("ui.campaign.invite_body"), body);
+                GUILayout.Label(_realmLabel, body);
+                if (_error != null) GUILayout.Label(Loc.Get(_error), body);
+                GUILayout.Label(Loc.Get("ui.campaign.invite_code"), body);
+                GUI.SetNextControlName("RealmInvite");
+                _typedCode = GUILayout.PasswordField(_typedCode, '*', 64, GUILayout.Height(36));
+                GUILayout.Space(8);
+                bool previous = GUI.enabled;
+                GUI.enabled = previous && RealmInvitePolicy.ValidToken(_typedCode);
+                try
+                {
+                    if (GUILayout.Button(Loc.Get("ui.campaign.invite_connect"), GUILayout.Height(42)))
+                        SubmitInvite();
+                }
+                finally { GUI.enabled = previous; }
+            }
+            finally { GUILayout.EndScrollView(); GUILayout.EndArea(); }
+        }
 
         void OnGUI()
         {
+            if (_awaitInvite) { InviteGui(); return; }
             float width = Mathf.Min(520f, Screen.width - 32f);
             var rect = new Rect((Screen.width - width) / 2, (Screen.height - 210f) / 2, width, 210f);
             GUI.Box(rect, "");
