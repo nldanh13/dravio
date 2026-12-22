@@ -20,6 +20,17 @@ namespace Dravio.UI.Navigation
         readonly string _executable, _directory, _runtime, _token;
         readonly EndpointList _endpoints;
         readonly CertificatePins _pins;
+        internal string PendingScope
+        {
+            get
+            {
+                if (_endpoints == null) return "local:" + _directory;
+                var origins = new System.Collections.Generic.List<string>();
+                foreach (var origin in _endpoints.Ordered()) origins.Add(origin.AbsoluteUri);
+                origins.Sort(StringComparer.Ordinal);
+                return "realm:" + string.Join(",", origins);
+            }
+        }
 
         // These DTOs only describe Colyseus matchmaking and the private
         // local launch pipe. Player data never travels in the matchmaking POST.

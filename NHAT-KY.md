@@ -2,7 +2,7 @@
 
 ## Đang ở đâu?
 
-**22/12/2026 · Bảo vệ kết nối lại và tiến trình: phân biệt lỗi phiên, xác thực, máy chủ bận; Pure IAP vẫn chưa mở giao dịch.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
+**22/12/2026 · Khôi phục lệnh đang chờ sau khi mở lại game trên Windows; Pure IAP vẫn chưa mở giao dịch.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
 
 | Muốn làm gì | Bắt đầu từ đâu |
 |---|---|
@@ -19,6 +19,13 @@
 **Giới hạn hiện tại.** Bản mặc định giữ P1. Hành quân và tương tác nhiều tài khoản thuộc chế độ thử nghiệm chủ động bật. Máy chủ mẫu chỉ mở trên máy phát triển. Chưa triển khai dịch vụ Internet, Android nhiều người chơi, PvP tranh tài nguyên hay chat công cộng. Không tự nhập đảo cá nhân vào vương quốc. Hồ sơ mới v4 có dữ liệu Lõi Đảo cần máy chủ mới để mở; giữ bản sao v2/v3 trước khi thử.
 
 ## Những lần cập nhật gần nhất
+
+### 22/12/2026 · Khôi phục lệnh đang chờ qua lần mở lại game Windows
+
+- Cùng Boot/CommandBus/IslandConnection và wire IslandRequest hiện có. Trên Windows Editor/Standalone, trước khi truyền lệnh gameplay đã được người chơi xác nhận, lưu đúng UID/request ID/sequence/endpoint/target/payload đã mã hóa bằng Windows DPAPI CurrentUser vào một slot theo UID (thư mục PendingCampaign trong persistentDataPath). Bind vào profile/local path hoặc tập origin Realm đã xác thực cấu hình; không lưu mã truy cập, OAuth, chat hay hỗ trợ, không thêm lệnh ngoại tuyến. File tạm chỉ chứa ciphertext, flush rồi rename không ghi đè, khóa độc lập theo UID. Chỉ xóa khi nhận đúng receipt cuối hoặc người chơi xác nhận dùng snapshot máy chủ mới hơn khi không thể xác định kết quả cũ.
+- Khi mở lại, đọc trạng thái từ máy chủ trước; chỉ retry nguyên wire nếu sequence khớp lệnh hoặc ngay trước nó. Server đã xử lý: nhận lại biên nhận cũ. Nếu sequence đã vượt, yêu cầu người chơi xác nhận dùng snapshot mới, không gửi lệnh mới thay cho lệnh cũ. Nếu cùng sequence nhưng conflict, yêu cầu xác nhận với đúng envelope. Snapshot lùi, UID/scope sai hoặc lỗi giải mã: khóa ghi, giữ slot. Không takeover, không đoán thưởng, không mở gate P2/P3/IAP hoặc đổi luật P1.
+- Kiểm thử bổ sung: C# store/recovery (chưa gửi, mất receipt, xung đột sequence, sai UID/scope/tamper, từ chối route nhạy cảm); test tiến trình server thật qua pipe đóng/mở lại trước send và sau commit; Windows CI test DPAPI thật. Kiểm tại workspace: GameData/check-all, P1 freeze, LQA, Android isolation, Unity source/runtime/culture guards đạt. Chưa có dotnet/Unity Editor tại workspace; xem kết quả CI của PR trước khi merge. Test Unity runtime chưa được xác nhận.
+- Giới hạn: DPAPI chỉ trên Windows, không chuyển slot qua thiết bị/tài khoản Windows; macOS/Linux giữ RAM như trước, Android chưa mở luồng campaign. Không bảo đảm lưu qua mất điện/ổ đĩa hỏng, chưa đo latency ghi/khởi động trên thiết bị. Nếu slot hỏng hãy giữ tệp và chẩn đoán, không tự xóa hồ sơ hoặc mở máy chủ khác để bỏ qua.
 
 ### 22/12/2026 · Bảo vệ phiên chơi và tự kết nối lại trên bản Unity chung
 

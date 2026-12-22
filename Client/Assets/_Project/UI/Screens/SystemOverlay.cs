@@ -127,6 +127,13 @@ namespace Dravio.UI.Screens
                     // Đường dẫn cửa hàng theo nền tảng chưa có nguồn (H06 §2): báo thay vì mở trang trống.
                     _ctx.Root.Toast(Loc.Get("ui.sys.store_missing"), ToastKind.Info);
                     break;
+                case SystemKind.PendingStorage:
+#if UNITY_EDITOR
+                    UnityEditor.EditorApplication.isPlaying = false;
+#else
+                    Application.Quit();
+#endif
+                    break;
                 case SystemKind.TakeoverRequired:
                     Takeover();
                     break;

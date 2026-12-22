@@ -7,7 +7,7 @@ using Dravio.Domain.ViewModels;
 namespace Dravio.Domain.Presenters
 {
     /// <summary>Màn hệ thống L5 trong P1 (S01-system §2). <c>playtime_limit</c> (S12) chưa làm: PLAYTIME_LIMIT là P3.</summary>
-    public enum SystemKind { ForceUpdate, Maintenance, SessionReplaced, OfflineFull, TakeoverRequired, SessionInUse, AuthRequired, SyncBlocked }
+    public enum SystemKind { ForceUpdate, Maintenance, SessionReplaced, OfflineFull, TakeoverRequired, SessionInUse, AuthRequired, SyncBlocked, PendingStorage }
 
     /// <summary>Chỉ báo mạng không chặn chạm trước khi tới màn offline_full.</summary>
     public enum ConnectionCue { None, Spinner, Banner }
@@ -83,6 +83,7 @@ namespace Dravio.Domain.Presenters
             { "session_in_use", SystemKind.SessionInUse },
             { "auth_required", SystemKind.AuthRequired },
             { "sync_blocked", SystemKind.SyncBlocked },
+            { "pending_storage", SystemKind.PendingStorage },
         };
 
         public const string TakeoverEndpoint = "session.takeover";
@@ -179,6 +180,11 @@ namespace Dravio.Domain.Presenters
                     vm.IconText = k == SystemKind.SessionInUse ? "⇄" : "!";
                     btn = "ui.btn.retry";
                     vm.BodyText = Loc.Get("ui.sys." + id + "_body", lang);
+                    break;
+                case SystemKind.PendingStorage:
+                    vm.IconText = "!";
+                    btn = "ui.btn.quit";
+                    vm.BodyText = Loc.Get("ui.sys.pending_storage_body", lang);
                     break;
                 case SystemKind.SessionReplaced:
                     vm.IconText = "⇄";

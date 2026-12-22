@@ -1239,6 +1239,11 @@ namespace Dravio.Core.Text
             add("ui.sys.auth_required_body", "Kiểm tra mã truy cập rồi thử lại. Không tạo đảo mới.", "Check your access code and retry. No new island will be created.");
             add("ui.sys.sync_blocked_title", "Chưa xác nhận được dữ liệu đảo", "Island data not verified");
             add("ui.sys.sync_blocked_body", "Dravio không gửi thêm lệnh. Hãy đồng bộ lại trước khi tiếp tục.", "Dravio will not send new commands. Retry sync before continuing.");
+            add("ui.campaign.pending_storage", "Chưa mở được lệnh đang chờ. Hãy kiểm tra quyền lưu trữ và thử lại với đúng tài khoản/máy chủ.", "Could not open the pending command. Check storage permissions and retry on the original account/server.");
+            add("ui.campaign.pending_superseded", "Máy chủ đã có trạng thái khác. Bạn có thể dùng trạng thái máy chủ mà không gửi lệnh mới; kết quả lệnh cũ chưa xác định.", "The server has a different state. Use the server state without sending a new command; the old outcome is unknown.");
+            add("ui.campaign.use_server", "Dùng trạng thái máy chủ", "Use server state");
+            add("ui.sys.pending_storage_title", "Lệnh đang chờ chưa xác nhận", "Pending command not verified");
+            add("ui.sys.pending_storage_body", "Không gửi thêm lệnh. Hãy đóng rồi mở lại Dravio bằng đúng tài khoản/máy chủ để khôi phục.", "No new commands will be sent. Close and reopen Dravio with the original account/server to recover.");
             add("ui.campaign.server_busy", "Máy chủ đang bận. Vui lòng thử lại sau.", "The server is busy. Please retry shortly.");
             add("ui.sys.offline_title", "Mất kết nối mạng", "Connection Lost");
             add("ui.sys.offline_body", "Dravio cần kết nối internet. Đang thử kết nối lại với máy chủ...", "Dravio requires an internet connection. Reconnecting to server...");
