@@ -16,6 +16,7 @@ namespace Dravio.UI.Navigation
         readonly string _executable, _directory;
         readonly ColyseusIsland _room;
         public bool Realtime => _room != null;
+        public string PendingScope => _room?.PendingScope ?? "local:" + _directory;
         Process _server;
         bool _disposed;
         int _busy;
