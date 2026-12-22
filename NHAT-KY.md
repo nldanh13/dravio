@@ -20,6 +20,13 @@
 
 ## Những lần cập nhật gần nhất
 
+### 22/12/2026 · Kỹ năng rồng có tác dụng thật trong trận
+
+- Ba kỹ năng học bằng cuộn trước đây tốn cuộn và sách nhưng không làm gì khi đánh PvE, nay chạy đúng catalog P1: **Phản đòn** (15% cơ hội phản 20–30% sát thương, nghỉ 5 giây, không phản dây chuyền), **Bản năng né** (né 6–8,4% đòn trực tiếp), **Nhịp nhanh** (đòn thường nhanh hơn 6–8,4%, không giảm hồi chiêu). Xem lại trận ghi "Né" và tên kỹ năng phản đòn; bảng đóng góp cộng cả sát thương phản.
+- 11 kỹ năng chưa có tác dụng ghi rõ "Bản này chưa áp dụng hiệu ứng" ở hồ sơ kỹ năng và lúc chọn cuộn: 7 kỹ năng làm chậm (trận chưa có di chuyển), Tập trung (chưa kẻ địch nào né), 2 kỹ năng xây và 1 kỹ năng sản lượng (hợp đồng P1 chưa có lệnh giao việc). Vẫn học và nâng được như trước.
+- Không đổi giá, thưởng, dữ liệu boss hay định dạng bản lưu. Kẻ địch P1 không có ba kỹ năng này. 800 trận mẫu của đội không dùng chúng cho nhật ký giống hệt bản trước, nên input trận đã lưu vẫn tái hiện khớp; trận cũ có rồng trang bị một trong ba kỹ năng sẽ báo MISMATCH khi chạy lại bằng bản mới. Đo 2.000 trận mỗi kỹ năng (đội 5 rồng cấp 12, 20 màn): tỷ lệ thắng 78,4% thành 78,3% / 80,8% / 79,9%, ngang hai nội tại HP và tấn công đang chạy.
+- Chưa mở Unity: cần nhìn lại chữ "Né", đòn phản trong phát lại và dòng ghi chú kỹ năng ở màn hẹp.
+
 ### 22/12/2026 · Khôi phục lệnh đang chờ qua lần mở lại game Windows
 
 - Cùng Boot/CommandBus/IslandConnection và wire IslandRequest hiện có. Trên Windows Editor/Standalone, trước khi truyền lệnh gameplay đã được người chơi xác nhận, lưu đúng UID/request ID/sequence/endpoint/target/payload đã mã hóa bằng Windows DPAPI CurrentUser vào một slot theo UID (thư mục PendingCampaign trong persistentDataPath). Bind vào profile/local path hoặc tập origin Realm đã xác thực cấu hình; không lưu mã truy cập, OAuth, chat hay hỗ trợ, không thêm lệnh ngoại tuyến. File tạm chỉ chứa ciphertext, flush rồi rename không ghi đè, khóa độc lập theo UID. Chỉ xóa khi nhận đúng receipt cuối hoặc người chơi xác nhận dùng snapshot máy chủ mới hơn khi không thể xác định kết quả cũ.

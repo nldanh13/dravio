@@ -115,8 +115,10 @@ namespace Dravio.Domain.Presenters
                     {
                         Kind = hit.Heal ? BattleReplayV1.Kind.Heal : BattleReplayV1.Kind.Hit,
                         Tick = hit.Tick, Source = from, Entity = to, Amount = hit.Amount,
-                        Flags = !hit.Heal && hit.Amount == 0 ? BattleReplayV1.HitShielded :
-                            hit.Crit ? BattleReplayV1.HitCrit : 0,
+                        Flags = hit.Dodged ? BattleReplayV1.HitMiss :
+                            (hit.Reflected ? BattleReplayV1.HitReflect : 0) |
+                            (!hit.Heal && hit.Amount == 0 ? BattleReplayV1.HitShielded :
+                                hit.Crit ? BattleReplayV1.HitCrit : 0),
                     });
                 if (hit.Defeat)
                     replay.Events.Add(new BattleReplayV1.Event

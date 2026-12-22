@@ -104,6 +104,10 @@ namespace Dravio.Domain.Fixtures
             { "SKL_035", "while_hp_above_50" },
             { "SKL_041", "while_hp_at_or_below_50" },
         };
+        internal static readonly Dictionary<string, int> Triggers = new Dictionary<string, int>
+        {
+            { "SKL_005", 15 },
+        };
         internal static readonly Dictionary<string, (string target, int limit, int min, int hpGate, int duration, int windup, int cycle)> Moves = new Dictionary<string, (string target, int limit, int min, int hpGate, int duration, int windup, int cycle)>
         {
             { "SKL_001", ("cone_3_tiles", 3, 1, 100, 0, 5, 10) },
