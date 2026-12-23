@@ -59,6 +59,7 @@ Bản đồ logic: WorldRegion → Chunk → PointOfInterest → RouteEdge; Miss
 |D15.48|Ủy quyền|Thay version map không xóa đoàn đang đi; route cũ hoàn thành hoặc server recall miễn phí an toàn, không mất cargo.|
 |D15.49|Ủy quyền|Test đồng thời đến mỏ, mỏ cạn, logout 3 ngày, mất quyền, đảo đầy kho, rồng bận, route thay version, giới hạn 5 đoàn.|
 |D15.50|Ủy quyền|Alpha dùng một vùng nhỏ có 12–24 POI theo seed; mở vùng theo tải và nội dung, không tạo thế giới vô hạn trước khi đo.|
+|D15.51|Duy Anh chốt 2026-12-21|Điểm tài nguyên dùng chung đã khai thác dở tự biến mất khi còn dưới 10% sản lượng hoặc 30 phút không có đoàn nào khai thác, rồi trả chỗ cho vòng sinh mới; đoàn đang khai thác về với hàng đã lấy theo D15.27, không mất cargo. Chống chừa 1% để giữ mỏ ([đợt 8](../05-Production/RISK-BATCH-8-BACKLOG.md)).|
 
 ## EXPEDITION_FALLBACK_V1 (ứng viên P3)
 Preconfirm one alternate or wait 15min or return, one reroute extra≤30min, return energy reserved, no mint/no auto new expedition. P2 stock per UID remains. [SYSTEM_REVIEW_V2](../00-Product/SYSTEM-REVIEW-V2.md).

@@ -216,7 +216,8 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       const receipt = await support.submit(p.id,data,p.clientVersion);
       await push(p,data.op,receipt);
       return;
-    } else if (data.op === 'config') {
+    } else if (data.op === 'read') await alliance.markRead(p.id, data.id);
+    else if (data.op === 'config') {
       // The client reports the version it switched to at a scene transition.
       if (!Number.isInteger(data.version) || !config.accepts(data.version)) {
         send(p, {op:'error', ack:'config', code:'CONFIG_UPDATE_REQUIRED', config:config.heartbeat()});

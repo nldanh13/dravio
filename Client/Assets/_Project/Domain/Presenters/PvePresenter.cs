@@ -39,7 +39,7 @@ namespace Dravio.Domain.Presenters
             return lastOpen ?? cat.Stages[0];
         }
 
-        static EnemyDef MainEnemy(PveStageDef st, PveCatalog cat)
+        internal static EnemyDef MainEnemy(PveStageDef st, PveCatalog cat)
         {
             EnemyDef best = null;
             int bestLv = -1;
@@ -524,5 +524,13 @@ namespace Dravio.Domain.Presenters
         /// <summary>Sát thương (hoặc lượng hồi khi Heal).</summary>
         public int Amount;
         public bool Crit, Counter, Heal, Defeat, Cast;
+
+        // The skill that decided the event is already in the saved log, so these
+        // need no new snapshot field and older reports still decode.
+        const string DodgeSkill = "SKL_036", ReflectSkill = "SKL_005";
+        /// <summary>Đòn trượt vì mục tiêu né (SkillId là kỹ năng né của mục tiêu).</summary>
+        public bool Dodged => !Heal && !Cast && SkillId == DodgeSkill;
+        /// <summary>Sát thương phản lại (Actor là rồng phản đòn).</summary>
+        public bool Reflected => !Heal && !Cast && SkillId == ReflectSkill;
     }
 }

@@ -24,7 +24,9 @@ namespace Dravio.Domain.Fixtures
             public int Slot, Health, Max, Power, Armor, Windup, Interval;
             public int Shield, ShieldEnd, AttackPct, AttackEnd, DefensePct, DefenseEnd;
             public int Next, Phase, PhaseAt;
-            public int DefenseHigh, DefenseLow;
+            public int DefenseHigh, DefenseLow, DodgePct, HastePct;
+            public string DodgeSkill;
+            public Move Reflect;
             public bool Boss;
             public Unit Target;
             public readonly List<Move> Moves = new List<Move>();
@@ -58,6 +60,14 @@ namespace Dravio.Domain.Fixtures
         {
             seed = unchecked(1664525 * seed + 1013904223);
             return seed % 100 < 5; // ENGINE_V1 §5
+        }
+
+        // Drawn only by a dragon that has the skill, so every other battle keeps
+        // its exact sequence and stored inputs still replay byte for byte.
+        bool Chance(int basisPoints)
+        {
+            seed = unchecked(1664525 * seed + 1013904223);
+            return (long)((ulong)seed * 10000 >> 32) < basisPoints;
         }
 
         // Use precisely the same base stats, equipped gear and passives when
@@ -94,6 +104,9 @@ namespace Dravio.Domain.Fixtures
                         break;
                     case "hp_pct": u.Max += u.Max * bp / 10000; break;
                     case "attack_pct": u.Power += u.Power * bp / 10000; break;
+                    case "dodge_pct": u.DodgePct += bp; u.DodgeSkill = id; break;
+                    case "attack_speed_pct": u.HastePct += bp; break;
+                    case "reflect_damage_pct": u.Reflect = new Move { Def = def, Rank = rank - 1 }; break;
                     case "defense_pct":
                         var condition = Catalog.DefenseGuards[id];
                         if (condition != "while_hp_at_or_below_50") u.DefenseHigh += bp;
@@ -131,6 +144,9 @@ namespace Dravio.Domain.Fixtures
                     if (sk != null) Equip(sk.Id, sk.Level);
                 }
             }
+            // Shortens the basic attack cycle only; skill cooldowns stay as authored.
+            if (u.HastePct > 0)
+                u.Interval = Math.Max(u.Windup, (u.Interval * 10000 + 9999 + u.HastePct) / (10000 + u.HastePct));
             u.Health = u.Max;
             u.Next = u.Windup;
             return u;
@@ -163,6 +179,8 @@ namespace Dravio.Domain.Fixtures
                 foreach (var u in friends) Act(u, friends, foes);
                 if (!foes.Exists(x => x.Health > 0)) { outcome.Win = true; break; }
                 foreach (var u in foes) Act(u, foes, friends);
+                // A reflected hit can defeat the last enemy during its own turn.
+                if (!foes.Exists(x => x.Health > 0)) { outcome.Win = true; break; }
                 if (!friends.Exists(x => x.Health > 0)) break;
             }
             outcome.Timeout = tick > limit;
@@ -223,6 +241,7 @@ namespace Dravio.Domain.Fixtures
                 available.Insert(0, lead);
                 foreach (var target in available.Take(shape.limit))
                 {
+                    if (u.Health <= 0) break; // defeated by a reflected hit
                     if (attack) Hit(u, target, move);
                     else Assist(u, target, move.Def.Effect, move.Value, shape.duration, move.Def.Id);
                 }
@@ -258,6 +277,12 @@ namespace Dravio.Domain.Fixtures
         void Hit(Unit u, Unit target, Move skill)
         {
             u.Target = target;
+            if (target.DodgePct > 0 && Chance(target.DodgePct))
+            {
+                // No damage, crit or reflect. The dodge skill names the event.
+                Record(u, target, target.DodgeSkill);
+                return;
+            }
             var hit = Record(u, target, skill?.Def.Id);
             int multiplier = rules.Pve.FactorPercent(u.Element, target.Element);
             int resistance = u.Element == target.Element ? Catalog.PrimaryResist : 0;
@@ -269,7 +294,18 @@ namespace Dravio.Domain.Fixtures
             long basis = Math.Max(1, ((long)u.Attack(tick) * (skill?.Value ?? 100) + denom / 2) / denom);
             long scaled = checked(basis * elemental * (hit.Crit ? 3 : 2));
             long damage = Math.Max(1, checked(scaled + 1000000) / 2000000);
-            if (target.ShieldEnd > tick)
+            Damage(hit, target, damage);
+            // Direct hits only: a reflected hit never dodges, crits or reflects again.
+            var reflect = target.Reflect;
+            if (reflect == null || target.Health == 0 || tick < reflect.Ready || !Chance(Catalog.Triggers[reflect.Def.Id] * 100)) return;
+            reflect.Ready = tick + (int)Math.Round(reflect.Def.Cooldowns[reflect.Rank] * Hz);
+            Damage(Record(target, u, reflect.Def.Id), u, Math.Max(1, damage * reflect.Value / 10000));
+        }
+
+        static void Damage(BattleEvent hit, Unit target, long damage)
+        {
+            if (target.Health == 0) return;
+            if (target.ShieldEnd > hit.Tick)
             {
                 int block = (int)Math.Min(damage, target.Shield);
                 damage -= block;

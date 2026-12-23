@@ -39,3 +39,22 @@ export function createEvents({ redis, realmId, salt, maxLen = 1000000, inflight 
 }
 
 export const noEvents = { stats: null, player: () => null, emit() {} };
+
+// Progression-wall telemetry: one `progress.hq` event the first time a
+// session sees a player at an HQ level and on every level-up. The lake keeps
+// min(ts) per player and level, so offline level-ups are still dated by the
+// next visit, and P50/P90 time-to-level comes from a plain query
+// (OPERATIONS.md, "Bức tường tiến độ"). No per-tick events.
+export function hqProgress() {
+  const seen = new Map();
+  return {
+    observe(accountId, hq) {
+      if (!Number.isInteger(hq) || hq < 1) return null;
+      const before = seen.get(accountId);
+      if (before !== undefined && hq <= before) return null;
+      seen.set(accountId, hq);
+      return { hq, from: before ?? null };
+    },
+    forget(accountId) { seen.delete(accountId); },
+  };
+}

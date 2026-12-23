@@ -181,7 +181,8 @@ namespace Dravio.UI.World
                 for (int i = _upcoming; i < log.Count && log[i].Tick <= _clock + Actor.Travel; i++)
                 {
                     var ev = log[i];
-                    if (ev.Kind == BattleReplayV1.Kind.Hit || ev.Kind == BattleReplayV1.Kind.Heal)
+                    if ((ev.Kind == BattleReplayV1.Kind.Hit || ev.Kind == BattleReplayV1.Kind.Heal) &&
+                        (ev.Flags & BattleReplayV1.HitReflect) == 0)
                         _actors[ev.Source].Anticipate(ev, _clock);
                 }
             }

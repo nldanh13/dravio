@@ -2,7 +2,7 @@
 
 ## Đang ở đâu?
 
-**23/12/2026 · Vào vương quốc thử nghiệm bằng mã mời trong Unity, dùng lại tiến trình máy chủ; Pure IAP vẫn chưa mở giao dịch.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
+**23/12/2026 · Bổ sung đội hình PvE theo đề xuất từ đàn rồng hiện có; vẫn dùng chung Unity và máy chủ.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
 
 | Muốn làm gì | Bắt đầu từ đâu |
 |---|---|
@@ -20,12 +20,25 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Đội hình đề xuất trong chuẩn bị PvE
+
+- Cùng **Chơi Dravio → PvE → Chuẩn bị**, khi đội chưa đủ số rồng gợi ý của màn, thẻ Rồng đề xuất liệt kê tên, cấp, ô dự kiến và tương khắc với địch chính. Chỉ thêm vào ô trống khi người chơi bấm nút; giữ vị trí đã chọn và chiến thuật, có thể sửa lại trước khi Xuất trận. Không đề xuất rồng nhỏ, bận, tiến hóa, sức khỏe dưới 40 hoặc đang bảo tồn; nếu thành viên hiện tại không hợp lệ thì yêu cầu người chơi xử lý bằng thao tác sẵn có. Không thay đội hoặc gửi lệnh khi màn khóa / trận đang chờ.
+- D13.03–05/08/11 và CURRENT §3: đề xuất là hỗ trợ cục bộ, ưu tiên rồng đạt cấp gợi ý, rồi tương khắc với địch chính, cấp, sức khỏe và ID ổn định; nếu chưa đạt cấp thì cấp cao hơn trước. Không dự báo thắng, không tính trang bị/role thành mô hình sức mạnh, không tự chọn kỹ năng hay chi phí. Dữ liệu từ P1Rules và điều kiện PvE dùng chung; không thay catalog, gate, thưởng, IAP, engine hay API. Kiểm lại chính xác danh sách trước khi áp dụng; nếu đã đổi, báo xem lại. Chỉ Xuất trận mới gửi lệnh bình thường và lưu đội thật khi máy chủ chấp nhận.
+- Thêm 4 test logic đề xuất (xếp hạng, trần/ô thủ công, điều kiện rồng, snapshot thay đổi, pending/màn khóa, không ghi tài sản), PlayMode thao tác đề xuất rồi thêm mà không gửi trận, cập nhật bộ Windows validation; Realm journey qua PostgreSQL/Redis lấy đề xuất từ snapshot đã xác thực, kiểm read-only rồi xuất trận đúng đội và retry receipt. Kết quả workspace: GameData/check-all, freeze, LQA, Android isolation, Unity source/runtime/lifetime/culture guards và công cụ 66/66 đạt. PR #349 (CI commit d52e57a2d9fa): C# 891 pass/2 skip, 69/69 Realm không skip (có journey dùng đội đề xuất), Windows DPAPI 12/12 và công cụ Windows 13/13; GameData/DTO và cả 3 workflow thành công. Hai job Unity bỏ qua Editor do thiếu UNITY_LICENSE, ca PlayMode mới chưa chạy trong Editor; chưa nghiệm thu thiết bị hoặc đo hiệu năng.
+
 ### 23/12/2026 · Đăng nhập bằng mã mời trên cùng bản Unity và trạng thái tài khoản đúng nguồn
 
 - Cùng Boot/IslandStartup/IslandConnection, khi có `DRAVIO_REALTIME_URL` hợp lệ nhưng thiếu mã mời, hiện ô nhập 64 hex che ký tự; khi máy chủ trả AUTH_REQUIRED chuyển về nhập lại, giữ nguyên origin đã cấu hình. Không tự mở đảo cục bộ nếu thiếu/sai mã, origin sai hoặc phiên bận. Không lưu mã vào file, PlayerPrefs, telemetry, environment hay argv từ UI; chỉ giữ trong RAM phiên. Origin HTTPS hoặc loopback HTTP như trước, không nhập địa chỉ tự do. Công cụ `node local.mjs play-prompt <exe> ...` khởi chạy với origin loopback, bỏ mã/DB secret/Editor descriptor kế thừa, không đọc file tài khoản. Lệnh `play <alias>` cũ giữ tương thích.
 - Đảo, WebSocket xã hội và hỗ trợ lấy đúng mã từ cùng IslandConnection đã đọc snapshot; không đọc lại biến môi trường để chọn account, không tự mở social từ đảo cá nhân. Chỉ cấp mã cho socket xã hội sau read hợp lệ; khi auth/phiên bị từ chối hoặc dispose kết nối thì chặn socket mới, đóng panel. Mã hết hiệu lực khi đang chơi: thoát rồi mở lại để nhập mã mới, giữ pending đã lưu. Màn Cài đặt → Tài khoản hiện đảo cá nhân lưu cục bộ hoặc vương quốc thử nghiệm lưu phía máy chủ, UID đầy đủ vẫn sao chép được; không dùng proof giả trong campaign, kể cả snapshot được nhập có metadata provider. Fixture kiểm thử riêng vẫn giữ nguyên.
 - D01.01–02 / CURRENT §4: Guest đăng ký công khai, liên kết Google/Apple, thưởng liên kết, xử lý xung đột hai bản save, xóa tài khoản và chuyển phiên không có contract/runtime được duyệt, nên chưa triển khai; không mở gate P2/P3/IAP hay đổi kinh tế. Mã mời là bí mật bearer do operator cấp, không phải OAuth, không tự phục hồi khi mất mã. Đổi thiết bị thử nghiệm dùng cùng realm/mã sau khi đóng phiên cũ. Chưa triển khai HTTPS/WSS Internet hoặc Android; chưa thử thao tác prompt trong Editor/thiết bị thực.
 - Kiểm thử thêm chính sách origin/mã mời, trạng thái AccountPresenter, CLI play-prompt không kế thừa bí mật và C# Realm journey dùng factory chung + social của đúng hai UID, đóng kết nối và resume đúng receipt. Kết quả workspace: GameData/check-all, P1 freeze, LQA, Android isolation, Unity source/runtime/culture guards và 66/66 tools đạt; CLI 1/1 pass. PR #348 (CI commit 10803484bc9d): 887 C# pass/2 skip, biên dịch assembly đạt, Windows DPAPI 12/12 và kiểm tra công cụ Windows 13/13; Realm PostgreSQL/Redis 69/69. Cả 3 workflow thành công; hai job Unity EditMode/PlayMode không chạy Editor vì thiếu UNITY_LICENSE. Chưa nghiệm thu Unity runtime hay thiết bị thật.
+
+### 22/12/2026 · Kỹ năng rồng có tác dụng thật trong trận
+
+- Ba kỹ năng học bằng cuộn trước đây tốn cuộn và sách nhưng không làm gì khi đánh PvE, nay chạy đúng catalog P1: **Phản đòn** (15% cơ hội phản 20–30% sát thương, nghỉ 5 giây, không phản dây chuyền), **Bản năng né** (né 6–8,4% đòn trực tiếp), **Nhịp nhanh** (đòn thường nhanh hơn 6–8,4%, không giảm hồi chiêu). Xem lại trận ghi "Né" và tên kỹ năng phản đòn; bảng đóng góp cộng cả sát thương phản.
+- 11 kỹ năng chưa có tác dụng ghi rõ "Bản này chưa áp dụng hiệu ứng" ở hồ sơ kỹ năng và lúc chọn cuộn: 7 kỹ năng làm chậm (trận chưa có di chuyển), Tập trung (chưa kẻ địch nào né), 2 kỹ năng xây và 1 kỹ năng sản lượng (hợp đồng P1 chưa có lệnh giao việc). Vẫn học và nâng được như trước.
+- Không đổi giá, thưởng, dữ liệu boss hay định dạng bản lưu. Kẻ địch P1 không có ba kỹ năng này. 800 trận mẫu của đội không dùng chúng cho nhật ký giống hệt bản trước, nên input trận đã lưu vẫn tái hiện khớp; trận cũ có rồng trang bị một trong ba kỹ năng sẽ báo MISMATCH khi chạy lại bằng bản mới. Đo 2.000 trận mỗi kỹ năng (đội 5 rồng cấp 12, 20 màn): tỷ lệ thắng 78,4% thành 78,3% / 80,8% / 79,9%, ngang hai nội tại HP và tấn công đang chạy.
+- Chưa mở Unity: cần nhìn lại chữ "Né", đòn phản trong phát lại và dòng ghi chú kỹ năng ở màn hẹp.
 
 ### 22/12/2026 · Khôi phục lệnh đang chờ qua lần mở lại game Windows
 
@@ -41,6 +54,11 @@
 - Thêm bài thử C# với 2 worker, từ chối phiên trùng và token sai, worker thứ ba báo bận; phiên cũ còn đọc đúng UID/sequence. Kết nối lại, chặn ghi trước read, gửi lại đúng request PvE trả cùng receipt và sequence; DB chỉ có một battle input PvE, không có thao tác mới. Test thuần thêm lịch retry hết 30 giây, giới hạn, loại lỗi và chữ/CTA. Kiểm tại workspace: GameData/check-all, freeze, balance, 66 tools, LQA, Android isolation, Unity source guards, lifetime/culture, 5 QA và ad-free static đạt; Realm 43 pass/23 skip do thiếu DB/Redis/.NET. Không chạy assembly build cục bộ do thiếu dotnet. CI PR #344 (commit a8e1fabae415): 68/68 Realm pass, 0 skip (PostgreSQL/Redis, transport C# thật, PITR drill), C# Core/Domain 865 pass/1 skip, assembly compile, 66 tools, GameData/DTO/guard pass; load 16 × 10 drain/resume pass. Hai job Unity thiếu license nên bỏ qua EditMode/PlayMode.
 - Chưa có OAuth/Guest, force logout, xóa tài khoản, durable pending envelope qua khi tắt app; giữ lệnh trong RAM cùng phiên Unity. Chưa chạy Editor/PlayMode/thiết bị, chưa đo Wi-Fi/4G và p95 reconnect thật. Không coi backend CI là chứng nhận Mobile Reconnect hoặc Alpha.
 
+
+### 22/12/2026 · Số dư hiện ngay khi về đảo sau PvE
+
+- Khi đảo hiện lại, HUD hiển thị ngay số dư trong bản đọc đã xác nhận thay vì chạy hiệu ứng đếm từ số dư cũ. Các thay đổi khi HUD đang hiển thị vẫn dùng hiệu ứng như trước.
+- Ca PlayMode về đảo sau replay kiểm tra số dư máy chủ cố ý khác số cũ cộng phần thưởng. Không đổi luật thưởng, dữ liệu lưu hay lệnh máy chủ.
 
 ### 22/12/2026 · Gộp Việc cần làm vào Nhiệm vụ
 
@@ -97,6 +115,14 @@
 - Cột biểu tượng phải có nhãn chữ bên trái. Nhãn công trình: tên · "Cấp n" chữ nhạt thay số trong vòng màu; hết chỗ thì thử lệch phải/trái/dưới, rút gọn chỉ giữ tên (trước đây nông trại cạnh Nhà chính chỉ còn số "1"). Nút BUG của QA chuyển xuống giữa mép dưới.
 - Hồ sơ rồng theo đúng mẫu K4: cột trái cố định (chân dung, ‹ ›, danh tính, cấp), cột tab dọc ở chế độ Chi tiết, nội dung tab cuộn riêng; ô kỹ năng/trang bị/bố mẹ cùng kiểu thẻ có viền; chỉ số chiến đấu lưới hai cột; nút đổi chế độ ghi "Thu gọn" thay "Đơn giản".
 - Chưa chạy Unity: cần mở Editor kiểm biên dịch, PlayMode `UiShellTests`/`ResponsiveTextLayoutTests` và nhìn lại màn đảo và hồ sơ rồng ở 360–432 dp cao.
+
+### 21/12/2026 · Tin chưa đọc theo mốc đã đọc, fuzz máy chủ, tăng tốc không trừ oan, bỏ ghi đĩa giữa lúc chơi
+
+- Realm: chat liên minh đếm tin chưa đọc từ mốc `chat_read_at` của từng người; gửi tin không ghi vào dòng của thành viên khác. Tab hiện "Trò chuyện (n)". Sự kiện `progress.hq` và truy vấn P50/P90 thời gian đạt từng cấp Nhà chính.
+- Fuzz có hạt giống cố định: bộ giải mã khung và luật lệnh của máy chủ đảo (C#), bộ lọc chat, khung niêm phong và phiên bản client (Node).
+- Vật phẩm tăng tốc tính lại thời gian còn lại lúc xử lý: việc đã xong không trừ, còn ít thì chỉ trừ số cần.
+- Client: nhịp 30 giây không còn gọi `PlayerPrefs.Save()`; cache chân dung ghi trên luồng nền. CI `check-player-io.mjs` chặn bật rich text và ghi đĩa đồng bộ mới. Chuẩn âm thanh ADPCM/Vorbis Streaming, sprite thế giới lưới Tight.
+- Đối chiếu và backlog: [RISK-BATCH-8-BACKLOG](Docs/GDD-2.0/05-Production/RISK-BATCH-8-BACKLOG.md). Cần mở Unity để kiểm biên dịch và PlayMode.
 
 ### 21/12/2026 · Rủi ro đợt 7: index khóa ngoại, nhãn metric, canvas màn dị biệt, rung, chỉ báo mạng 2 tầng, runbook
 

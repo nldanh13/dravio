@@ -349,6 +349,7 @@ namespace Dravio.UI.Theme
             t.color = new Color(1f, 0.87f, 0.3f);
             t.text = slot;
             t.raycastTarget = false;
+            t.supportRichText = false;
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
             rt.sizeDelta = new Vector2(t.preferredWidth + 4, 12);
         }

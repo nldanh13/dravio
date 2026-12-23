@@ -1,5 +1,5 @@
 {
-  "_comment": "Chuẩn nhập asset cho Android 4 GB. Nguồn duy nhất cho Editor/DravioAssetImportRules.cs và tools/check-asset-imports.mjs. Nhóm đầu tiên khớp đường dẫn sẽ thắng.",
+  "_comment": "Chuẩn nhập asset cho Android 4 GB. Âm thanh: nhạc/bão lặp dùng WAV/OGG (MP3 có khoảng lặng đầu/cuối gây tạch khi lặp) và Vorbis Streaming; tiếng rồng gầm dài (Voice/) Vorbis nén trong RAM; hiệu ứng ngắn bấm dày (UI, thu hoạch) ADPCM để giải mã rẻ. Ảnh Sprite ngoài UI dùng lưới Tight để GPU không tô vùng trong suốt. Nguồn duy nhất cho Editor/DravioAssetImportRules.cs và tools/check-asset-imports.mjs. Nhóm đầu tiên khớp đường dẫn sẽ thắng.",
   "maxSourcePixels": 4096,
   "readWriteFolder": "/ReadWrite/",
   "skins": { "path": "Assets/_Project/Resources/Skins/", "maxSourcePixels": 1024 },
@@ -9,8 +9,9 @@
     { "name": "world", "match": "", "sprite": false, "maxSize": 2048, "mipmaps": true, "android": "ASTC_6x6" }
   ],
   "audio": [
-    { "name": "music", "match": "/Music/", "loadType": "Streaming", "quality": 0.5 },
-    { "name": "ambience", "match": "/Ambience/", "loadType": "Streaming", "quality": 0.5 },
-    { "name": "sfx", "match": "", "loadType": "CompressedInMemory", "quality": 0.6 }
+    { "name": "music", "match": "/Music/", "loadType": "Streaming", "compression": "Vorbis", "quality": 0.5, "sources": [".wav", ".ogg"] },
+    { "name": "ambience", "match": "/Ambience/", "loadType": "Streaming", "compression": "Vorbis", "quality": 0.5, "sources": [".wav", ".ogg"] },
+    { "name": "voice", "match": "/Voice/", "loadType": "CompressedInMemory", "compression": "Vorbis", "quality": 0.5, "sources": [".wav", ".ogg"] },
+    { "name": "sfx", "match": "", "loadType": "CompressedInMemory", "compression": "ADPCM", "quality": 1, "sources": [".wav"] }
   ]
 }

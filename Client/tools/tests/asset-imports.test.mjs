@@ -50,9 +50,21 @@ test('skin chỉ kiểm Read/Write, mipmap và cỡ ảnh gốc', () => {
   assert.equal(checkTexture(path, texture({mip: 0}), [2048, 512]).length, 1);
 });
 
-test('nhạc nền phải Streaming, hiệu ứng thì nén trong RAM', () => {
-  const audio = load => `AudioImporter:\n  defaultSettings:\n    serializedVersion: 2\n    loadType: ${load}\n`;
-  assert.deepEqual(checkAudio('Assets/Audio/Music/theme.ogg', audio(2)), []);
-  assert.equal(checkAudio('Assets/Audio/Music/theme.ogg', audio(0)).length, 1);
-  assert.deepEqual(checkAudio('Assets/Audio/Sfx/click.wav', audio(1)), []);
+test('nhạc nền Vorbis Streaming từ WAV/OGG, hiệu ứng ngắn ADPCM trong RAM', () => {
+  const audio = (load, format) => `AudioImporter:\n  defaultSettings:\n    serializedVersion: 2\n    loadType: ${load}\n    compressionFormat: ${format}\n`;
+  assert.deepEqual(checkAudio('Assets/Audio/Music/theme.ogg', audio(2, 1)), []);
+  assert.equal(checkAudio('Assets/Audio/Music/theme.ogg', audio(0, 1)).length, 1);
+  assert.equal(checkAudio('Assets/Audio/Ambience/storm.mp3', audio(2, 1)).length, 1, 'MP3 lặp có khoảng lặng');
+  assert.deepEqual(checkAudio('Assets/Audio/Sfx/click.wav', audio(1, 2)), []);
+  assert.equal(checkAudio('Assets/Audio/Sfx/click.wav', audio(1, 1)).length, 1, 'Vorbis cho tiếng bấm tốn CPU');
+  assert.deepEqual(checkAudio('Assets/Audio/Voice/roar.ogg', audio(1, 1)), []);
+  assert.equal(checkAudio('Assets/Audio/Voice/roar.ogg', audio(0, 1)).length, 1, 'giải nén toàn bộ tốn RAM');
+});
+
+test('sprite trong thế giới phải dùng lưới Tight, UI giữ FullRect', () => {
+  const sprite = mesh => texture({mip: 0, type: 8}) + `  spriteMeshType: ${mesh}\n`;
+  assert.deepEqual(checkTexture('Assets/Art/World/cloud.png', sprite(1), null), []);
+  assert.equal(checkTexture('Assets/Art/World/cloud.png', sprite(0), null).length, 1);
+  const ui = texture({mip: 0, type: 8, android: 48}) + '  spriteMeshType: 0\n';
+  assert.deepEqual(checkTexture('Assets/Art/UI/panel.png', ui, null), []);
 });

@@ -41,6 +41,10 @@ jobs:
           node --test Client/tools/tests/toolchain-hygiene.test.mjs
           node Client/tools/check-toolchain.mjs
           node Client/tools/check-runtime-hygiene.mjs
+      - name: Tắt rich text cho chữ người chơi, không ghi đĩa đồng bộ giữa lúc chơi
+        run: |
+          node --test Client/tools/tests/player-io.test.mjs
+          node Client/tools/check-player-io.mjs
       - name: Quyền Android trong manifest nguồn (APK được kiểm ở android-trial)
         run: |
           node --test Client/tools/tests/android-permissions.test.mjs

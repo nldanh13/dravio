@@ -14,7 +14,7 @@ namespace Dravio.Editor
     public sealed class DravioAssetImportRules : AssetPostprocessor
     {
         [Serializable] sealed class TextureRule { public string name, match, android; public bool sprite, mipmaps; public int maxSize; }
-        [Serializable] sealed class AudioRule { public string name, match, loadType; public float quality; }
+        [Serializable] sealed class AudioRule { public string name, match, loadType, compression; public float quality; public string[] sources; }
         [Serializable] sealed class SkinRule { public string path; public int maxSourcePixels; }
         [Serializable] sealed class Rules
         {
@@ -58,6 +58,14 @@ namespace Dravio.Editor
             bool ui = rule.sprite || importer.textureType == TextureImporterType.Sprite
                 || importer.textureType == TextureImporterType.GUI;
             importer.mipmapEnabled = !ui && rule.mipmaps;
+            if (!rule.sprite && importer.textureType == TextureImporterType.Sprite)
+            {
+                // Sprite đặt trong thế giới: lưới cắt sát viền để GPU không tô vùng trong suốt (overdraw).
+                var s = new TextureImporterSettings();
+                importer.ReadTextureSettings(s);
+                s.spriteMeshType = SpriteMeshType.Tight;
+                importer.SetTextureSettings(s);
+            }
             importer.maxTextureSize = Mathf.Min(importer.maxTextureSize, rule.maxSize);
 
             var android = importer.GetPlatformTextureSettings("Android");
@@ -88,7 +96,10 @@ namespace Dravio.Editor
             var importer = (AudioImporter)assetImporter;
             var settings = importer.defaultSampleSettings;
             settings.loadType = (AudioClipLoadType)Enum.Parse(typeof(AudioClipLoadType), rule.loadType);
-            settings.compressionFormat = AudioCompressionFormat.Vorbis;
+            settings.compressionFormat = (AudioCompressionFormat)Enum.Parse(typeof(AudioCompressionFormat), rule.compression);
+            string ext = Path.GetExtension(path).ToLowerInvariant();
+            if (Array.IndexOf(rule.sources, ext) < 0)
+                Debug.LogError($"[Dravio] {path}: nhóm {rule.name} cần tệp nguồn {string.Join(" hoặc ", rule.sources)} (MP3 có khoảng lặng đầu/cuối, lặp sẽ bị tạch).");
             settings.quality = rule.quality;
             settings.preloadAudioData = settings.loadType != AudioClipLoadType.Streaming;
             importer.defaultSampleSettings = settings;
