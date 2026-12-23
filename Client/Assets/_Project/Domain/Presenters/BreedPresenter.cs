@@ -175,7 +175,7 @@ namespace Dravio.Domain.Presenters
             if (a != null && b != null)
             {
                 string err = PairError(s, a, b, now, rules);
-                if (err != null) blocked = err == "EGG_CAP_FULL" ? "ui.breed.egg_full" : "error." + err;
+                if (err != null) blocked = err == "EGG_CAP_FULL" ? "ui.breed.egg_full" : PlayerError.Key(err);
                 Forecast(vm, s, a, b, now, lang, rules);
                 foreach (var c in vm.Cost) if (c.IsShort && blocked == null) blocked = "error.INSUFFICIENT";
             }

@@ -20,6 +20,14 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Màn khởi động, điều khoản và popup mạng cho Closed Testing
+
+- Từ lúc mở icon tới khi vào đảo dùng chung một khung giấy ấm: logo, việc đang làm, thanh tải. Thêm màn điều khoản lần đầu, trang đọc Điều khoản và Chính sách trong app, luồng yêu cầu xóa tài khoản ba bước (chỉ tạo nội dung để sao chép, chưa gửi vì chưa có máy chủ nhận).
+- Popup Đang nối lại, Mất kết nối, Xung đột phiên và Bảo trì dùng chung `SystemCard`, nền tối 55%. Dưới 3 giây chỉ có chấm góc. Chi tiết: [S01 §3a](Docs/GDD-2.0/06-UX-UI/screens/S01-system.md).
+- `PlayerError` là chỗ duy nhất đổi mã lỗi sang chữ VI/EN; mã lạ dùng câu chung. Không còn mã lỗi hay URL máy chủ trên giao diện người chơi.
+- Đã chạy test C# ngoài Unity, các lệnh kiểm tra tĩnh và biên dịch thử bằng Roslyn. `UiSystemFlowTests` và phần nhìn **chưa chạy trong Unity Editor**.
+- Còn cần: duyệt câu chữ pháp lý, trang web công khai cho chính sách và xóa tài khoản, email liên hệ.
+
 ### 23/12/2026 · Phòng duyệt Art 3D và Art Brief cho Alpha
 
 - Menu **Dravio → Kiểm thử → Mở phòng duyệt Art**: scene tạm dùng đúng camera, đèn, sương, cỏ và bóng của đảo, có lưới ô đất 1 × 1, 2 × 2, 3 × 3, 5 × 5. Kéo prefab hoặc FBX vào để xem cỡ, pivot, LOD, ngày/đêm và bấm thử clip. Scene không có tệp nên không vào bản build.

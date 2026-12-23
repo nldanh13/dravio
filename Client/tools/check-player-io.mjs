@@ -20,6 +20,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../Assets/_Projec
 
 export const prefsSaveAllowed = {
   'UI/Navigation/SettingsStore.cs': 'người chơi bấm đổi cài đặt',
+  'UI/Navigation/LegalConsentStore.cs': 'một lần, khi người chơi bấm Bắt đầu ở màn điều khoản',
   'UI/Theme/Skin.cs': 'người chơi chọn giao diện',
   'UI/World/IslandBattleAudio.cs': 'người chơi bật/tắt âm trận',
   'UI/Dev/DevOverlay.cs': 'công cụ dev, không có trong bản phát hành',

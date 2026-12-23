@@ -81,7 +81,17 @@ namespace Dravio.Tests
             var ui = Screen(v, "display").Rows.Single(r => r.Key == "ui_scale");
             Assert.AreEqual(new[] { "75%", "85%", "100%" }, ui.Options.Select(o => o.LabelText).ToArray());
             var legal = Screen(v, "legal").Rows;
-            Assert.IsTrue(legal.All(r => !r.Enabled && r.DisabledReasonText != null), "chưa có trang thì khóa có lý do");
+            Assert.AreEqual("legal?doc=terms", legal.Single(r => r.Key == "tos").Target);
+            Assert.AreEqual("legal?doc=privacy", legal.Single(r => r.Key == "privacy").Target);
+            Assert.IsTrue(legal.Where(r => r.Key != "licenses").All(r => r.Enabled));
+            var licenses = legal.Single(r => r.Key == "licenses");
+            Assert.IsTrue(!licenses.Enabled && licenses.DisabledReasonText != null, "chưa có trang thì khóa có lý do");
+            const string uid = "7f3a9c21-0000-4000-8000-00000a1b1f08";
+            var support = SettingsPresenter.Screen(v, "support", FakeIsland.Create(Now), uid, "0.1.0", "GCD-1.0", false, Lang.Vi).Rows;
+            var id = support.Single(r => r.Key == "player_id");
+            Assert.AreEqual("7f3a9c21…1f08", id.ValueText, "hiện rút gọn");
+            Assert.AreEqual(uid, id.CopyText, "sao chép đủ mã");
+            Assert.AreEqual("account_delete", support.Single(r => r.Key == "delete_account").Target);
         }
 
         [Test]

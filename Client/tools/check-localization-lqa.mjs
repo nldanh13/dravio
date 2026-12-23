@@ -19,7 +19,7 @@ for(const x of pack.error_messages){
  register(pinned,x.message_key,x.message_vi,x.message_en);
  if(x.cta_key)register(pinned,x.cta_key,x.cta_vi,x.cta_en);
 }
-const registries=['UiStrings.cs','P1PveStrings.cs'];
+const registries=['UiStrings.cs','P1PveStrings.cs','SystemStrings.cs'];
 const code=registries.map(f=>readFileSync(resolve(root,'Client/Assets/_Project/Core/Text',f),'utf8')).join('\n');
 const row=/^\s*add\(("(?:[^"\\]|\\.)*"), ("(?:[^"\\]|\\.)*"), ("(?:[^"\\]|\\.)*")\);\s*$/;
 const params=s=>[...new Set([...s.matchAll(/\{([a-zA-Z0-9_]+)\}/g)].map(m=>m[1]))].sort();

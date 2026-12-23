@@ -60,7 +60,7 @@ namespace Dravio.Core.Skin
         {
             "dragon_list", "dragon_profile", "build_catalog", "quest", "mail", "bag", "settings", "pve", "pve_prep", "hatch", "breed",
             "skills", "gear", "genetics_view", "craft", "story", "leader_profile", "account_view", "leader_create", "battle_replay",
-            "codex", "progress", "world_map", "dragon_growth", "campaign", "battle_history", "island_core",
+            "codex", "progress", "world_map", "dragon_growth", "campaign", "battle_history", "island_core", "account_delete", "legal",
         };
         public static readonly string[] SystemScreens = { "force_update", "maintenance", "session_replaced", "offline_full", "takeover_required" };
 

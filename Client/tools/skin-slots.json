@@ -80,6 +80,8 @@
     {"id": "bg.screen.campaign", "kind": "Background", "size": [768, 432], "border": 0},
     {"id": "bg.screen.battle_history", "kind": "Background", "size": [768, 432], "border": 0},
     {"id": "bg.screen.island_core", "kind": "Background", "size": [768, 432], "border": 0},
+    {"id": "bg.screen.account_delete", "kind": "Background", "size": [768, 432], "border": 0},
+    {"id": "bg.screen.legal", "kind": "Background", "size": [768, 432], "border": 0},
     {"id": "illus.sys.force_update", "kind": "Illustration", "size": [120, 120], "border": 0},
     {"id": "illus.sys.maintenance", "kind": "Illustration", "size": [120, 120], "border": 0},
     {"id": "illus.sys.session_replaced", "kind": "Illustration", "size": [120, 120], "border": 0},

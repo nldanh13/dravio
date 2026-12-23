@@ -56,7 +56,7 @@ namespace Dravio.Domain.Presenters
                 return feedback;
             }
             feedback.Body = Loc.Has("error." + receipt.ErrorCode) ? Loc.Get("error." + receipt.ErrorCode, lang) :
-                Loc.Format("ui.local_p1.error_unknown", lang, ("code", receipt.ErrorCode ?? "?"));
+                Loc.Get("ui.local_p1.error_unknown", lang);
             string hint = receipt.ErrorCode == "FEATURE_LOCKED" ? "hint_scope" :
                 receipt.ErrorCode == "INSUFFICIENT_FOOD" ? "hint_food" :
                 receipt.ErrorCode == "DRAGON_BUSY" ? "hint_busy" :

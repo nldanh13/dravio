@@ -630,6 +630,8 @@ namespace Dravio.Domain.ViewModels
         public string WarningText;
         public string Target;
         public string ButtonText;
+        /// <summary>Chữ đưa vào bộ nhớ tạm khi khác <see cref="ValueText"/> (mã người chơi hiện rút gọn, chép đủ).</summary>
+        public string CopyText;
     }
 
     public sealed class SettingsScreenVM

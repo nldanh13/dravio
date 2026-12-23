@@ -7,7 +7,7 @@ using Dravio.Domain.ViewModels;
 namespace Dravio.Domain.Presenters
 {
     /// <summary>Màn hệ thống L5 trong P1 (S01-system §2). <c>playtime_limit</c> (S12) chưa làm: PLAYTIME_LIMIT là P3.</summary>
-    public enum SystemKind { ForceUpdate, Maintenance, SessionReplaced, OfflineFull, TakeoverRequired, SessionInUse, AuthRequired, SyncBlocked, PendingStorage }
+    public enum SystemKind { ForceUpdate, Maintenance, SessionReplaced, OfflineFull, TakeoverRequired, SessionInUse, AuthRequired, SyncBlocked, PendingStorage, Reconnecting }
 
     /// <summary>Chỉ báo mạng không chặn chạm trước khi tới màn offline_full.</summary>
     public enum ConnectionCue { None, Spinner, Banner }
@@ -49,7 +49,7 @@ namespace Dravio.Domain.Presenters
         public string TitleText;
         public string BodyText;
         public ActionVM Primary;
-        /// <summary>Nút phụ (chỉ takeover_required: Thoát).</summary>
+        /// <summary>Nút phụ: Đóng (popup mạng, bảo trì) hoặc Thoát (xung đột phiên, lỗi xác thực); null khi nút chính đã là Thoát.</summary>
         public ActionVM Secondary;
     }
 
@@ -84,6 +84,7 @@ namespace Dravio.Domain.Presenters
             { "auth_required", SystemKind.AuthRequired },
             { "sync_blocked", SystemKind.SyncBlocked },
             { "pending_storage", SystemKind.PendingStorage },
+            { "reconnecting", SystemKind.Reconnecting },
         };
 
         public const string TakeoverEndpoint = "session.takeover";
@@ -98,6 +99,22 @@ namespace Dravio.Domain.Presenters
             return null;
         }
 
+        /// <summary>S03 §2: bảo trì tự hỏi lại mỗi 60 giây.</summary>
+        public const int MaintenanceRetrySeconds = 60;
+
+        /// <summary>Popup mạng: đóng lại khi mạng về; dưới 3 giây chỉ có chấm nhỏ ở góc, chưa có bảng.</summary>
+        public static bool IsNetwork(SystemKind k) => k == SystemKind.Reconnecting || k == SystemKind.OfflineFull;
+
+        /// <summary>Bảng có nút Đóng. Xung đột phiên, xác thực và dữ liệu chưa khớp phải được giải quyết nên không đóng được.</summary>
+        public static bool Dismissible(SystemKind k) => IsNetwork(k) || k == SystemKind.Maintenance;
+
+        /// <summary>Bảng theo số giây mất mạng liên tục; null khi mạng còn hoặc mất dưới 3 giây.</summary>
+        public static SystemKind? NetworkPopup(bool online, long away)
+        {
+            if (online || away < ConnectionBannerAfterSeconds) return null;
+            return away < OfflineFullAfterSeconds ? SystemKind.Reconnecting : SystemKind.OfflineFull;
+        }
+
         public static int RetryDelay(int attempt) => RetryBackoff[Math.Min(Math.Max(attempt, 0), RetryBackoff.Length - 1)];
 
         public static bool ShouldShowOffline(bool online, long offlineSince, long now) =>
@@ -109,6 +126,7 @@ namespace Dravio.Domain.Presenters
         /// <summary>
         /// Chỉ báo mạng nhiều tầng, không khóa màn: đang đồng bộ hoặc mất mạng dưới 3 giây → xoay nhỏ ở góc;
         /// 3–30 giây → dải "Đang kết nối lại…" không chặn chạm; từ 30 giây → màn offline_full (S11) thay thế.
+        /// Từ 23/12/2026 bảng Đang nối lại (<see cref="NetworkPopup"/>) đứng trước dải; dải chỉ còn sau khi người chơi đóng bảng.
         /// </summary>
         public static ConnectionCue Cue(bool online, bool syncing, long offlineSince, long now)
         {
@@ -172,7 +190,6 @@ namespace Dravio.Domain.Presenters
                     vm.IconText = "⇄";
                     btn = "ui.sys.btn.takeover";
                     vm.BodyText = Loc.Get("ui.sys.takeover_required_body", lang);
-                    vm.Secondary = new ActionVM { UxId = "sys.secondary", LabelText = Loc.Get("ui.btn.quit", lang) };
                     break;
                 case SystemKind.SessionInUse:
                 case SystemKind.AuthRequired:
@@ -185,6 +202,11 @@ namespace Dravio.Domain.Presenters
                     vm.IconText = "!";
                     btn = "ui.btn.quit";
                     vm.BodyText = Loc.Get("ui.sys.pending_storage_body", lang);
+                    break;
+                case SystemKind.Reconnecting:
+                    vm.IconText = "☁";
+                    btn = "ui.btn.retry";
+                    vm.BodyText = Loc.Get("ui.sys.reconnecting_body", lang);
                     break;
                 case SystemKind.SessionReplaced:
                     vm.IconText = "⇄";
@@ -200,6 +222,8 @@ namespace Dravio.Domain.Presenters
             string titleKey = k == SystemKind.OfflineFull ? "ui.sys.offline_title" : "ui.sys." + id + "_title";
             vm.TitleText = Loc.Get(titleKey, lang);
             vm.Primary = new ActionVM { UxId = "sys.primary", LabelText = Loc.Get(btn, lang), Pending = pending };
+            if (btn != "ui.btn.quit")
+                vm.Secondary = new ActionVM { UxId = "sys.secondary", LabelText = Loc.Get(Dismissible(k) ? "ui.btn.close" : "ui.btn.quit", lang) };
             return vm;
         }
 

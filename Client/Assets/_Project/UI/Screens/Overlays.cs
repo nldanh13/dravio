@@ -281,7 +281,7 @@ namespace Dravio.UI.Screens
     /// (<see cref="SystemPresenter.Cue"/>): dưới 3 giây chỉ có chấm xoay nhỏ ở góc phải, 3–30 giây mới hiện dải vàng,
     /// từ 30 giây là màn offline_full. Chập chờn 0,5 giây trên 4G không làm cả màn nhấp nháy.
     /// </summary>
-    public sealed class NetworkBanner : MonoBehaviour
+    public sealed class NetworkBanner : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHandler
     {
         Image _bg;
         Text _text;
@@ -294,6 +294,28 @@ namespace Dravio.UI.Screens
         bool _quiet;
         int _dots;
         Coroutine _hide;
+        bool _suppressed;
+
+        /// <summary>Chạm dải khi đang mất mạng: mở lại popup.</summary>
+        public event Action Tapped;
+
+        public void OnPointerClick(UnityEngine.EventSystems.PointerEventData e)
+        {
+            if (!_online) Tapped?.Invoke();
+        }
+
+        /// <summary>Popup mạng đang hiện thì dải và chấm góc ẩn, không báo cùng một việc hai lần.</summary>
+        public bool Suppressed
+        {
+            set
+            {
+                if (_suppressed == value) return;
+                _suppressed = value;
+                if (_online) return;
+                _barShown |= value; // người chơi đã thấy popup nên khi có mạng lại vẫn báo "Đã kết nối"
+                ApplyOffline();
+            }
+        }
 
         public static NetworkBanner Create(RectTransform layer)
         {
@@ -302,6 +324,8 @@ namespace Dravio.UI.Screens
             safe.gameObject.AddComponent<SafeAreaFitter>();
             // Dải mảnh 28 dp sát mép trên, rộng theo chữ: không rơi giữa màn che tab hay nội dung.
             var bg = Ui.Image(safe, "Banner", Tokens.Warning, 14);
+            // Dải mảnh nhưng vùng chạm cao 48 dp.
+            bg.raycastPadding = new Vector4(0, -20, 0, 0);
             Ui.Place(bg.rectTransform, Ui.TopCenter, new Vector2(0, -2), new Vector2(200, 28));
             UxId.Tag(bg.gameObject, "island.banner");
             var b = bg.gameObject.AddComponent<NetworkBanner>();
@@ -331,10 +355,11 @@ namespace Dravio.UI.Screens
         {
             long away = (long)(Time.unscaledTime - _offlineAt);
             var cue = SystemPresenter.Cue(false, false, 0, away);
-            bool bar = cue == ConnectionCue.Banner;
+            // Quá 30 giây mà popup đã được đóng thì dải vẫn giữ trạng thái mất mạng.
+            bool bar = !_suppressed && cue != ConnectionCue.Spinner;
             if (_corner != null)
             {
-                _corner.SetActive(cue == ConnectionCue.Spinner);
+                _corner.SetActive(!_suppressed && cue == ConnectionCue.Spinner);
                 _dots = _dots % 3 + 1;
                 _cornerText.text = new string('•', _dots);
             }
@@ -354,6 +379,7 @@ namespace Dravio.UI.Screens
             bool wasOnline = _online;
             _online = online;
             _syncing = syncing;
+            _bg.raycastTarget = !online; // chỉ nhận chạm khi mất mạng, không chắn HUD lúc báo đã kết nối
             if (_hide != null) StopCoroutine(_hide);
             bool announced = _barShown;
             if (online)

@@ -31,7 +31,8 @@ color.placeholder = #9CCAD9
 color.npc = #9CCAD9
 color.selected = #FFE3A3
 color.skeleton = #E6D6B8
-color.boot.bg = #CDEBF5
+# Màn khởi động cùng tông giấy ấm với các màn con; ProjectSettings (splash) dùng đúng mã này.
+color.boot.bg = #F5E6C8
 color.battle.bg = #DDEBC8
 color.battle.enemy = #F0C4B4
 color.rarity.Common = #7D7063

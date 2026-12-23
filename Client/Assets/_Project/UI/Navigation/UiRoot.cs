@@ -54,6 +54,8 @@ namespace Dravio.UI.Navigation
             { "story", typeof(StoryScreen) },
             { "leader_profile", typeof(LeaderProfileScreen) },
             { "account_view", typeof(AccountScreen) },
+            { "account_delete", typeof(AccountDeleteScreen) },
+            { "legal", typeof(LegalScreen) },
             { "leader_create", typeof(LeaderCreateScreen) },
             { "battle_replay", typeof(BattleReplayScreen) },
             { "codex", typeof(CodexScreen) },
@@ -97,7 +99,12 @@ namespace Dravio.UI.Navigation
         float _returnDistance;
         public bool WorldZooming => _worldZoom != null;
         float _tickTimer;
-        long _offlineSince = -1;
+        /// <summary>Mốc mất mạng theo đồng hồ máy (không phải giờ máy chủ), cùng thang với NetworkBanner; -1 khi có mạng.</summary>
+        float _offlineAt = -1;
+        /// <summary>Người chơi đã đóng popup mạng: giữ dải mảnh, không bật popup lại cho tới khi có mạng hoặc họ chạm dải.</summary>
+        bool _networkDismissed;
+        float _dismissedRetry;
+        int _dismissedAttempt;
         float _lastSeenTimer;
         /// <summary>S13 §3: welcome_back không hiện quá 1 lần mỗi lần mở app.</summary>
         static bool _welcomeChecked;
@@ -190,6 +197,7 @@ namespace Dravio.UI.Navigation
             }
             _sceneOverlay = SceneBackdrop.Build(_layers[(int)Layer.Scene]);
             _banner = NetworkBanner.Create(_layers[(int)Layer.System]);
+            _banner.Tapped += ReopenNetwork;
         }
 
         void BuildScene()
@@ -412,7 +420,7 @@ namespace Dravio.UI.Navigation
             if (!Screens.TryGetValue(link.ScreenId, out var screenType))
             {
                 // H01 §6 luật 1: đích chưa có/tắt → giữ màn hiện tại + toast lý do, không mở màn trống.
-                Toast(Loc.Format("ui.toast.not_built", ("screen", link.ScreenId)), ToastKind.Info);
+                Toast(Loc.Get("ui.toast.not_built"), ToastKind.Info);
                 return;
             }
             // Chạm liên tiếp cùng đích không dựng lại màn hoặc làm mất vị trí cuộn.
@@ -545,7 +553,12 @@ namespace Dravio.UI.Navigation
         {
             var target = BackPolicy.Decide(_system != null || _boot != null,
                 _dialogs.Current != null, _dialogs.Current?.Closable == true, _stack.Count, _panel != null);
-            if (target == BackTarget.Blocked) return;
+            if (target == BackTarget.Blocked)
+            {
+                // Popup mạng có nút Đóng nên Back đóng nó; các màn hệ thống khác vẫn chặn Back.
+                if (_boot == null && _system != null && SystemPresenter.IsNetwork(_system.Kind)) DismissSystem();
+                return;
+            }
             if (target == BackTarget.Dialog) { CloseDialog(); return; }
             if (WorldZooming) { CancelWorldZoom(); return; }
             if (target == BackTarget.Screen)
@@ -589,8 +602,8 @@ namespace Dravio.UI.Navigation
         {
             if (_boot != null) return;
             // S01 xử lý lỗi mạng ngay trên màn; S11 chỉ dành cho phiên đã vào game.
-            if (_system != null && _system.Kind == SystemKind.OfflineFull) HideSystem();
-            _offlineSince = -1;
+            if (_system != null && SystemPresenter.IsNetwork(_system.Kind)) HideSystem();
+            _offlineAt = -1;
             _boot = BootScreen.Create(_layers[(int)Layer.System], _ctx, () =>
             {
                 _boot = null;
@@ -604,6 +617,8 @@ namespace Dravio.UI.Navigation
 
         public void ShowSystem(SystemKind kind, long maintenanceEndAt = 0)
         {
+            // Lượt thử nền thất bại không bật lại popup mà người chơi vừa đóng.
+            if (_networkDismissed && !_ctx.State.Online && SystemPresenter.Dismissible(kind)) return;
             if (_system != null)
             {
                 if (_system.Kind == kind) return;
@@ -613,6 +628,36 @@ namespace Dravio.UI.Navigation
             // Thanh dev (bật/tắt mạng giả) phải nổi trên màn hệ thống, nếu không sẽ kẹt ở màn mất kết nối.
             var dev = _layers[(int)Layer.System].Find("DevSafe");
             if (dev != null) dev.SetAsLastSibling();
+            _banner.Suppressed = true;
+            FadeIn(_system.gameObject, Tokens.MotionPanel, 0.55f);
+        }
+
+        /// <summary>Đang nối lại chưa phải lỗi cuối: CommandBus vẫn được tự thử như khi không có màn nào.</summary>
+        public bool AwaitingReconnect => _system == null || _system.Kind == SystemKind.Reconnecting;
+
+        /// <summary>Nút Đóng của popup mạng và bảo trì: về đảo, dải mảnh ở mép trên giữ trạng thái, game vẫn tự thử lại.</summary>
+        public void DismissSystem()
+        {
+            if (_system == null || !SystemPresenter.Dismissible(_system.Kind)) return;
+            RemoveSystem();
+            _networkDismissed = !_ctx.State.Online;
+            _dismissedRetry = 0;
+            _dismissedAttempt = 0;
+        }
+
+        void ReopenNetwork()
+        {
+            if (_ctx.State.Online || _system != null || _boot != null) return;
+            _networkDismissed = false;
+            TrackNetwork();
+        }
+
+        void RemoveSystem()
+        {
+            _system.gameObject.SetActive(false);
+            Destroy(_system.gameObject);
+            _system = null;
+            _banner.Suppressed = false;
         }
 
         /// <summary>BATTLE_BUSY / BATTLE_ABORTED (error_catalog modal_confirm): hộp một nút "Đồng bộ lại", khác hộp thua trận.</summary>
@@ -624,7 +669,7 @@ namespace Dravio.UI.Navigation
                 Id = "sync_error",
                 Priority = DialogPriority.Critical,
                 Title = Loc.Get("ui.sync_error.title." + code),
-                Body = Loc.Get("error." + code),
+                Body = PlayerError.Text(code),
                 PrimaryLabel = Loc.Get("error." + code + ".cta"),
                 OnPrimary = () => ctx.Bus.Resync(),
                 Closable = false,
@@ -634,9 +679,8 @@ namespace Dravio.UI.Navigation
         public void HideSystem()
         {
             if (_system == null) return;
-            Destroy(_system.gameObject);
-            _system = null;
-            if (!_ctx.State.Online) _offlineSince = _ctx.Now; // Đóng tay khi vẫn mất mạng: đếm lại 30 giây.
+            RemoveSystem();
+            if (!_ctx.State.Online) _offlineAt = Time.unscaledTime; // Gỡ khi vẫn mất mạng: đếm lại từ đầu.
         }
 
         long LastSeen
@@ -707,22 +751,42 @@ namespace Dravio.UI.Navigation
             return true;
         }
 
-        void TrackSystem()
+        /// <summary>
+        /// Hai tầng: mất mạng dưới 3 giây chỉ có chấm nhỏ ở góc (NetworkBanner); từ 3 giây hiện Đang nối lại; từ 30 giây đổi
+        /// thành Mất kết nối. Mạng về thì popup tự đóng.
+        /// </summary>
+        void TrackNetwork()
         {
             if (_ctx.State.Online)
             {
-                _offlineSince = -1;
-                if (_system != null && _system.Kind == SystemKind.OfflineFull) HideSystem();
+                _offlineAt = -1;
+                _networkDismissed = false;
+                if (_system != null && SystemPresenter.IsNetwork(_system.Kind)) HideSystem();
+                return;
             }
-            else
+            if (Booting)
             {
-                if (Booting) _offlineSince = -1;
-                else
-                {
-                    if (_offlineSince < 0) _offlineSince = _ctx.Now;
-                    if (_system == null && SystemPresenter.ShouldShowOffline(false, _offlineSince, _ctx.Now)) ShowSystem(SystemKind.OfflineFull);
-                }
+                _offlineAt = -1;
+                return;
             }
+            if (_offlineAt < 0) _offlineAt = Time.unscaledTime;
+            if (_networkDismissed)
+            {
+                if (!_ctx.Campaign || _ctx.CampaignBusy) return;
+                _dismissedRetry += 1f;
+                if (_dismissedRetry < SystemPresenter.RetryDelay(_dismissedAttempt)) return;
+                _dismissedRetry = 0;
+                _dismissedAttempt++;
+                _ctx.Bus.Resync();
+                return;
+            }
+            var popup = SystemPresenter.NetworkPopup(false, (long)(Time.unscaledTime - _offlineAt));
+            if (popup != null && AwaitingReconnect) ShowSystem(popup.Value);
+        }
+
+        void TrackSystem()
+        {
+            TrackNetwork();
             _lastSeenTimer += 1f;
             if (_lastSeenTimer >= 30f)
             {
@@ -870,6 +934,13 @@ namespace Dravio.UI.Navigation
         void OnStateChanged()
         {
             _banner.Set(_ctx.State.Online, _ctx.State.Syncing);
+            // Bắt mốc ngay lúc rớt mạng để popup và chấm góc tính cùng một đồng hồ.
+            if (_ctx.State.Online)
+            {
+                _offlineAt = -1;
+                _networkDismissed = false;
+            }
+            else if (_offlineAt < 0 && !Booting) _offlineAt = Time.unscaledTime;
             if (_scene != null) _scene.Refresh();
             if (_hud != null) _hud.Refresh();
             if (_panel != null) _panel.Refresh();

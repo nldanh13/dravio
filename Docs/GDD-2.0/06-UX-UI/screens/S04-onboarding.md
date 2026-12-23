@@ -7,6 +7,8 @@ Hộp L3 giữa màn. Tiêu đề "Chào mừng tới Dravio"; chữ nhỏ "Khu 
 
 Năm sinh cho tuổi < 13 (global) **[Đề xuất theo chính sách cửa hàng]**: "Bạn cần lớn hơn để chơi." — không cho chọn lại năm khác trong phiên này.
 
+**Bản Closed Testing (23/12/2026).** Năm sinh là ô nhập 4 số, chỉ kiểm tra trên máy, không lưu và không gửi. Nút **Xem** mở toàn văn ngay trong app và giữ nguyên các ô đã tích. Màn này hiện trước mọi kết nối mạng. Phiên bản điều khoản đã đồng ý chỉ nhớ trên máy vì chưa có hợp đồng gửi lên máy chủ. Bỏ dòng khu vực vì chưa có nguồn dữ liệu.
+
 ## 2. S05 `vn_phone_verify` và S06 `guardian_consent` (chỉ hồ sơ `vn`)
 1. Giải thích 1–2 câu vì sao cần số điện thoại + link Chính sách.
 2. Ô số (+84, bàn phím số) → **Gửi mã** (đếm 60 giây trước khi gửi lại).
