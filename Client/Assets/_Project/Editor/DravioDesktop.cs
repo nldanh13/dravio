@@ -18,6 +18,7 @@ namespace Dravio.Editor
         const string Session = "Dravio.Desktop.Play";
         const string Alpha = "DRAVIO_ALPHA_P1", AlphaBuild = "Dravio.Desktop.AlphaBuild";
         const string Server = "Dravio.IslandServer";
+        const string QaEndpointAsset = "Assets/_Project/Resources/QaReportEndpoint.txt";
         const string Folder = "DravioServer";
         static string Client => Directory.GetParent(Application.dataPath).FullName;
         static string Library => Path.Combine(Client, "Library");
@@ -214,16 +215,12 @@ namespace Dravio.Editor
                 throw new BuildFailedException("Alpha defines must be scoped to the Alpha build menu.");
             if (alpha)
             {
-                // Do not distribute a QA endpoint, debug define, or a stale
-                // folder from a prior experimental/Colyseus build.
-                if (Directory.Exists(Path.Combine(Path.GetDirectoryName(path), Path.GetFileNameWithoutExtension(path) + "_Data")) || File.Exists(path))
-                    throw new BuildFailedException("Alpha P1 cần thư mục xuất mới, không ghi đè bản cũ.");
-                var defines = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Standalone).Split(';');
-                if (Array.IndexOf(defines, "DRAVIO_QA") >= 0 || Array.IndexOf(defines, "DEBUG") >= 0 ||
-                    AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Resources/QaReportEndpoint.txt") != null)
-                    throw new BuildFailedException("Tắt define DEBUG/DRAVIO_QA và bỏ endpoint QA trước khi build Alpha.");
-                if (PlayerSettings.colorSpace != ColorSpace.Linear)
-                    throw new BuildFailedException("Alpha P1 yêu cầu Linear color space.");
+                ValidateAlphaRelease(NamedBuildTarget.Standalone, BuildOptions.None);
+                // Distribute only a new, empty directory, not leftovers, .env,
+                // saves, developer logs or a previously bundled room server.
+                string output = Path.GetDirectoryName(Path.GetFullPath(path));
+                if (Directory.Exists(output) && Directory.GetFileSystemEntries(output).Length != 0)
+                    throw new BuildFailedException("Alpha P1 cần thư mục xuất mới, trống hoàn toàn.");
             }
             SessionState.SetBool(AlphaBuild, alpha);
             try
@@ -237,6 +234,26 @@ namespace Dravio.Editor
                 EditorUtility.RevealInFinder(path);
             }
             finally { SessionState.EraseBool(AlphaBuild); }
+        }
+
+        // Only dedicated per-build defines may enable Alpha. Shared by both
+        // release build menus; do not persist debug/QA/experimental defines.
+        internal static void ValidateAlphaRelease(NamedBuildTarget target, BuildOptions options)
+        {
+            if (options != BuildOptions.None)
+                throw new BuildFailedException("Alpha P1 requires non-development build options.");
+            foreach (string raw in PlayerSettings.GetScriptingDefineSymbols(target).Split(';'))
+            {
+                string define = raw.Trim();
+                if (define == "DEBUG" || define == "DEVELOPMENT_BUILD" ||
+                    define.StartsWith("DRAVIO_", StringComparison.Ordinal))
+                    throw new BuildFailedException("Remove persistent DEBUG/development/Dravio defines before Alpha build.");
+            }
+            if (File.Exists(QaEndpointAsset) || File.Exists(QaEndpointAsset + ".meta") ||
+                AssetDatabase.LoadAssetAtPath<TextAsset>(QaEndpointAsset) != null)
+                throw new BuildFailedException("Remove the QA endpoint before building Alpha.");
+            if (PlayerSettings.colorSpace != ColorSpace.Linear)
+                throw new BuildFailedException("Alpha P1 requires Linear color space.");
         }
 
         static string Runtime(BuildTarget target) => target == BuildTarget.StandaloneWindows64 ? "win-x64" :
@@ -253,11 +270,18 @@ namespace Dravio.Editor
                 throw new BuildFailedException("Do not persist Alpha defines in Player Settings.");
             if (PlayerSettings.GetScriptingBackend(NamedBuildTarget.Standalone) != ScriptingImplementation.Mono2x)
                 throw new BuildFailedException("Chọn Mono trong Player Settings cho bản desktop có máy chủ cục bộ.");
+            bool alpha = SessionState.GetBool(AlphaBuild, false);
+            if (alpha)
+            {
+                ValidateAlphaRelease(NamedBuildTarget.Standalone, report.summary.options);
+                if (File.Exists(AndroidTrialBuild.StagingOriginsAsset) || File.Exists(AndroidTrialBuild.StagingOriginsAsset + ".meta"))
+                    throw new BuildFailedException("Remove stale Android staging origin asset before desktop Alpha.");
+            }
             // A fresh directory keeps old runtime files and anything unrelated
             // in the Editor cache out of the distributable game.
             string id = Guid.NewGuid().ToString("N");
             Publish(rid, Folder + "-" + id);
-            if (!SessionState.GetBool(AlphaBuild, false) && File.Exists(Enabled))
+            if (!alpha && File.Exists(Enabled))
                 Run("node", "setup-desktop.mjs " + rid + " " + id, Gateway);
             SessionState.SetString(Session + "." + rid, id);
         }
@@ -279,6 +303,9 @@ namespace Dravio.Editor
             string binary = Server + (rid == "win-x64" ? ".exe" : "");
             if (!File.Exists(Path.Combine(source, binary)))
                 throw new BuildFailedException("Bản build thiếu máy chủ Dravio.");
+            if (SessionState.GetBool(AlphaBuild, false) &&
+                (Directory.Exists(target) || Directory.Exists(Path.Combine(source, "Realtime"))))
+                throw new BuildFailedException("Alpha P1 cannot package a stale or realtime server folder.");
             string previous = Path.Combine(target, "Realtime", "enabled");
             if (File.Exists(previous)) File.Delete(previous);
             CopyFiles(source, target);
@@ -328,6 +355,17 @@ namespace Dravio.Editor
             };
             start.EnvironmentVariables.Remove(Mode);
             start.EnvironmentVariables.Remove(Connection);
+            bool alpha = SessionState.GetBool(AlphaBuild, false);
+            if (alpha)
+            {
+                // Do not pass invite, webhook, or staging secrets from the
+                // build operator environment into the publish subprocess.
+                var names = new System.Collections.Generic.List<string>();
+                foreach (string name in start.EnvironmentVariables.Keys) names.Add(name);
+                foreach (string name in names)
+                    if (name.StartsWith("DRAVIO_", StringComparison.OrdinalIgnoreCase))
+                        start.EnvironmentVariables.Remove(name);
+            }
             try
             {
                 using var process = Process.Start(start);
@@ -339,7 +377,9 @@ namespace Dravio.Editor
                     throw new BuildFailedException("Quá thời gian chuẩn bị máy chủ Dravio.");
                 }
                 if (process.ExitCode != 0)
-                    throw new BuildFailedException("Không chuẩn bị được máy chủ Dravio.\n" + stdout.Result + "\n" + stderr.Result);
+                    throw new BuildFailedException(alpha
+                        ? "Không chuẩn bị được máy chủ Alpha. Kiểm tra SDK .NET và dependency trên máy build."
+                        : "Không chuẩn bị được máy chủ Dravio.\n" + stdout.Result + "\n" + stderr.Result);
             }
             catch (System.ComponentModel.Win32Exception)
             {

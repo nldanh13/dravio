@@ -8,7 +8,7 @@ namespace Dravio.IslandServer
     {
         static int Main(string[] args)
         {
-            if (args.Length != 2 || (args[0] != "--island" && args[0] != "--room" && args[0] != "--room-p1" && args[0] != "--replay-battle") ||
+            if (args.Length != 2 || (args[0] != "--island" && args[0] != "--island-p1" && args[0] != "--room" && args[0] != "--room-p1" && args[0] != "--replay-battle") ||
                 !Path.IsPathFullyQualified(args[1])) return 2;
             if (args[0] == "--replay-battle") return BattleCapture.Main(args[1], Console.Out);
             using var input = Console.OpenStandardInput();
@@ -19,7 +19,9 @@ namespace Dravio.IslandServer
                 IslandRequest request;
                 try { request = IslandRequest.Read(input); }
                 catch (EndOfStreamException) { return 0; }
-                using var session = new IslandSession(args[1], () => DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+                bool p1Only = args[0] == "--island-p1";
+                using var session = new IslandSession(args[1], () => DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                    p1Only ? false : (bool?)null, p1Only ? false : (bool?)null);
                 while (true)
                 {
                     session.Handle(request).Write(output);
