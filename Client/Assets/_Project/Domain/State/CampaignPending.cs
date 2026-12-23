@@ -15,11 +15,19 @@ namespace Dravio.Domain.State
         byte[] Open(byte[] bytes, byte[] binding);
     }
 
+    public interface ICampaignPendingRecord
+    {
+        byte[] Read(string uid);
+        bool TryCreate(string uid, byte[] ciphertext);
+        bool TryDelete(string uid, byte[] ciphertext);
+    }
+
     public sealed class CampaignPending
     {
         const int MaxFile = 64 * 1024;
         readonly string _root, _scope;
         readonly ICampaignPendingProtector _protector;
+        readonly ICampaignPendingRecord _record;
         public IslandRequest Superseded { get; private set; }
         static readonly Encoding Utf8 = new UTF8Encoding(false, true);
 
@@ -28,6 +36,13 @@ namespace Dravio.Domain.State
             _root = Path.GetFullPath(directory);
             _scope = !string.IsNullOrWhiteSpace(scope) ? scope : throw new ArgumentException(nameof(scope));
             _protector = protector ?? throw new ArgumentNullException(nameof(protector));
+        }
+
+        public CampaignPending(string scope, ICampaignPendingProtector protector, ICampaignPendingRecord record)
+        {
+            _scope = !string.IsNullOrWhiteSpace(scope) ? scope : throw new ArgumentException(nameof(scope));
+            _protector = protector ?? throw new ArgumentNullException(nameof(protector));
+            _record = record ?? throw new ArgumentNullException(nameof(record));
         }
 
         static byte[] Hash(string s)
@@ -120,6 +135,11 @@ namespace Dravio.Domain.State
 
         public IslandRequest Load(string uid)
         {
+            if (_record != null)
+            {
+                var value = _record.Read(uid);
+                return value == null ? null : Decode(uid, value);
+            }
             var slot = Slot(uid);
             using var held = Lock(slot);
             var bytes = Read(slot);
@@ -128,6 +148,16 @@ namespace Dravio.Domain.State
 
         public void Save(IslandRequest q)
         {
+            if (_record != null)
+            {
+                byte[] data = Encode(q, q?.Uid);
+                byte[] ciphertext;
+                try { ciphertext = _protector.Protect(data, Binding(q.Uid)); }
+                finally { Array.Clear(data, 0, data.Length); }
+                if (ciphertext == null || ciphertext.Length == 0 || ciphertext.Length > MaxFile ||
+                    !_record.TryCreate(q.Uid, ciphertext)) throw new InvalidOperationException("Pending slot occupied");
+                return;
+            }
             var slot = Slot(q?.Uid);
             using var held = Lock(slot);
             if (Read(slot) != null) throw new InvalidOperationException("Pending slot already occupied");
@@ -153,15 +183,28 @@ namespace Dravio.Domain.State
 
         public void Clear(IslandRequest q)
         {
+            if (_record != null)
+            {
+                var value = _record.Read(q?.Uid);
+                if (value == null) throw new InvalidOperationException("Pending slot absent");
+                VerifySame(q, Decode(q.Uid, value));
+                if (!_record.TryDelete(q.Uid, value)) throw new InvalidOperationException("Pending identity mismatch");
+                return;
+            }
             string slot = Slot(q?.Uid);
             using var held = Lock(slot);
             var bytes = Read(slot);
             if (bytes == null) throw new InvalidOperationException("Pending slot absent");
             var old = Decode(q.Uid, bytes);
+            VerifySame(q, old);
+            File.Delete(slot);
+        }
+
+        static void VerifySame(IslandRequest q, IslandRequest old)
+        {
             if (old.Id != q.Id || old.Sequence != q.Sequence || old.Endpoint != q.Endpoint ||
                 old.Target != q.Target || old.Payload != q.Payload)
                 throw new InvalidOperationException("Pending identity mismatch");
-            File.Delete(slot);
         }
 
         public static bool CanReplay(IslandRequest q, IslandReply read) =>
@@ -211,7 +254,7 @@ namespace Dravio.Domain.State
                 }
                 if (acknowledged && first.Sequence < pending.Sequence) return Fail("SYNC_BLOCKED");
                 if (!CanReplay(pending, first)) return Fail("SYNC_BLOCKED");
-                var reply = await exchange(pending).ConfigureAwait(false);
+                var reply = await exchange(pending);
                 if (reply?.Error != null) return reply;
                 if (reply?.State?.Account?.Uid == pending.Uid && reply.Sequence == pending.Sequence &&
                     reply.Receipt?.RequestId == pending.Id && reply.Receipt.ErrorCode == "REQUEST_CONFLICT")

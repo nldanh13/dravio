@@ -72,7 +72,7 @@ namespace Dravio.UI.Screens
 
         public override void Refresh()
         {
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (Ctx.Campaign && _tab == "account") _tab = "support";
 #endif
             var vm = SettingsPresenter.Screen(SettingsStore.Current, _tab, Ctx.State, Ctx.Uid, Application.version,
@@ -83,7 +83,7 @@ namespace Dravio.UI.Screens
             Clear(_tabs);
             foreach (var t in vm.Tabs)
             {
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
                 if (Ctx.Campaign && t.Id == "account") continue;
 #endif
                 var b = Ui.Button(_tabs, ButtonKind.Flat, t.LabelText, "settings.tab." + t.Id);
@@ -101,12 +101,12 @@ namespace Dravio.UI.Screens
             Clear(_rows);
             foreach (var r in vm.Rows)
             {
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
                 if (Ctx.Campaign && (r.Key == "report_bug" || r.Target == "account_view")) continue;
 #endif
                 AddRow(r);
             }
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (_tab == "support" && Ctx.CampaignRealtime && RealmPanel.Available(Ctx))
             {
                 var support = Ui.Button(_rows, ButtonKind.Secondary, Loc.Get("ui.realm.cs.title"), "settings.support.realm");

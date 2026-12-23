@@ -41,7 +41,7 @@ namespace Dravio.UI.Screens
             _selected = Link.Arg("stage");
             _chrome = ScreenChrome.Build((RectTransform)transform, "pve", Ctx.Root);
             _chrome.Title.text = Loc.Get("ui.pve.title");
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (Ctx.Campaign && Ctx.GameState == null && Ctx.State.Account.TutorialDone)
             {
                 var history = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, Loc.Get("ui.pve.history"), "pve.history");
@@ -959,7 +959,7 @@ namespace Dravio.UI.Screens
             Ui.Size(actions, null, Tokens.TouchPrimary);
             foreach (var a in vm.Secondary) AddAction(actions, ctx, a, ButtonKind.Secondary, stay);
             AddAction(actions, ctx, vm.Primary, ButtonKind.Primary, stay);
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             foreach (var id in outcome.Team)
             {
                 var dragon = ctx.State.Dragon(id);

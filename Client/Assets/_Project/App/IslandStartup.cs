@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
 using System;
 using System.IO;
 using System.Threading.Tasks;
@@ -41,8 +41,22 @@ namespace Dravio.App
 
         async Task<IslandReply> OpenIsland(IslandConnection connection, CampaignPending pending, IslandRequest acknowledgement)
         {
-            var first = await connection.Exchange(new IslandRequest()).ConfigureAwait(false);
-            return pending == null ? first : await pending.Recover(first, connection.Exchange, acknowledgement).ConfigureAwait(false);
+            var first = await connection.Exchange(new IslandRequest());
+#if UNITY_ANDROID && !UNITY_EDITOR && DRAVIO_ANDROID_STAGING
+            if (_startupPaused || _startupInterrupted) return new IslandReply { Error = "DISCONNECTED" };
+            if (connection.StagingP1 && first?.Error == null && first?.State?.Account != null)
+            {
+                try
+                {
+                    var storage = new AndroidCampaignPending(
+                        Dravio.Core.Network.AndroidTransportConfiguration.ForCampaignP1(connection.PendingScope),
+                        first.State.Account.Uid);
+                    _pending = pending = new CampaignPending(connection.PendingScope, storage, storage);
+                }
+                catch (Exception) { return new IslandReply { Error = "PENDING_STORAGE" }; }
+            }
+#endif
+            return pending == null ? first : await pending.Recover(first, connection.Exchange, acknowledgement);
         }
 
         internal void Begin()
@@ -50,12 +64,19 @@ namespace Dravio.App
             if (_request != null) return;
             if (!_configured)
             {
+#if UNITY_ANDROID && !UNITY_EDITOR && DRAVIO_ANDROID_STAGING
+                // Only non-secret, operator-supplied origins are in the APK.
+                _realmUrl = Resources.Load<TextAsset>("AndroidAlphaOrigins")?.text.Trim();
+                try { RealmInvitePolicy.StagingEndpoints(_realmUrl); }
+                catch (Exception) { Failed("REALTIME_UNAVAILABLE"); return; }
+#else
                 if (!AlphaP1)
                 {
                     _realmUrl = Environment.GetEnvironmentVariable("DRAVIO_REALTIME_URL");
                     _socialUrl = Environment.GetEnvironmentVariable("DRAVIO_REALM_SOCIAL_URL");
                     _activeToken = Environment.GetEnvironmentVariable("DRAVIO_REALTIME_TOKEN");
                 }
+#endif
                 _configured = true;
             }
             var mode = RealmInvitePolicy.Select(_realmUrl, _activeToken);
@@ -97,6 +118,10 @@ namespace Dravio.App
 #else
                 string realtime = Path.Combine(folder, "Realtime");
 #endif
+    #if UNITY_ANDROID && !UNITY_EDITOR && DRAVIO_ANDROID_STAGING
+                if (mode != RealmLaunchMode.Ready) { Failed("AUTH_REQUIRED"); return; }
+                _connection = IslandConnection.ForStagingP1(_realmUrl, _activeToken);
+#else
                 _connection = AlphaP1
                     ? new IslandConnection(Path.Combine(folder, executable),
                         Path.Combine(Application.persistentDataPath, "AlphaP1", "Island"), p1Only: true)
@@ -104,6 +129,7 @@ namespace Dravio.App
                     ? IslandConnection.ForRealm(_realmUrl, _activeToken, _socialUrl)
                     : IslandConnection.ForLocal(Path.Combine(folder, executable),
                         Path.Combine(Application.persistentDataPath, "Island"), Path.GetFullPath(realtime));
+#endif
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
                 _pending = new CampaignPending(Path.Combine(Application.persistentDataPath, "PendingCampaign"),
                     _connection.PendingScope, new WindowsCampaignPendingProtector());
@@ -118,8 +144,35 @@ namespace Dravio.App
             catch (System.Exception) { Failed("SAVE_UNAVAILABLE"); }
         }
 
+#if UNITY_ANDROID && !UNITY_EDITOR && DRAVIO_ANDROID_STAGING
+        bool _startupPaused, _startupInterrupted;
+        readonly Dravio.Domain.Presenters.CampaignReconnect _startupRetry = new Dravio.Domain.Presenters.CampaignReconnect();
+        void OnApplicationPause(bool paused)
+        {
+            _startupPaused = paused;
+            if (paused && _request != null)
+            {
+                _startupInterrupted = true;
+                _connection?.Disconnect();
+            }
+        }
+#endif
         void Update()
         {
+#if UNITY_ANDROID && !UNITY_EDITOR && DRAVIO_ANDROID_STAGING
+            if (_startupPaused) return;
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (_request == null && !_awaitInvite && _startupRetry.CanRetry(now)) { Begin(); return; }
+            if (_startupRetry.Expired(now)) _startupRetry.Reset();
+            if (_startupInterrupted && _request?.IsCompleted == true)
+            {
+                _startupInterrupted = false;
+                _request = null;
+                Failed("DISCONNECTED");
+                Begin();
+                return;
+            }
+#endif
             if (_request == null || !_request.IsCompleted) return;
             var first = _request.Status == TaskStatus.RanToCompletion ? _request.Result : null;
             _request = null;
@@ -134,6 +187,11 @@ namespace Dravio.App
 
         void Failed(string code)
         {
+#if UNITY_ANDROID && !UNITY_EDITOR && DRAVIO_ANDROID_STAGING
+            if (Dravio.Domain.Presenters.CampaignReconnect.Transient(code) && RealmInvitePolicy.ValidToken(_activeToken))
+                _startupRetry.Failed(Time.realtimeSinceStartupAsDouble, .5, stagingP1: true);
+            else _startupRetry.Reset();
+#endif
             _superseded = code == "PENDING_SUPERSEDED" && _pending?.Superseded != null;
             if (_superseded)
             {
@@ -184,6 +242,9 @@ namespace Dravio.App
             Begin();
         }
 
+#if UNITY_ANDROID && !UNITY_EDITOR && DRAVIO_ANDROID_STAGING
+        TouchScreenKeyboard _inviteKeyboard;
+#endif
         void InviteGui()
         {
             float width = Mathf.Min(620f, Screen.width - 32f);
@@ -203,8 +264,24 @@ namespace Dravio.App
                 GUILayout.Label(_realmLabel, body);
                 if (_error != null) GUILayout.Label(Loc.Get(_error), body);
                 GUILayout.Label(Loc.Get("ui.campaign.invite_code"), body);
+#if UNITY_ANDROID && !UNITY_EDITOR && DRAVIO_ANDROID_STAGING
+                if (GUILayout.Button(new string('*', _typedCode.Length), GUILayout.Height(36)))
+                    _inviteKeyboard = TouchScreenKeyboard.Open("", TouchScreenKeyboardType.ASCIICapable, false, false, true, false, "", 64);
+                if (_inviteKeyboard != null)
+                {
+                    if (_inviteKeyboard.status == TouchScreenKeyboard.Status.Done)
+                    {
+                        _typedCode = _inviteKeyboard.text;
+                        _inviteKeyboard = null;
+                    }
+                    else if (_inviteKeyboard.status == TouchScreenKeyboard.Status.Canceled ||
+                        _inviteKeyboard.status == TouchScreenKeyboard.Status.LostFocus)
+                    { _typedCode = ""; _inviteKeyboard = null; }
+                }
+#else
                 GUI.SetNextControlName("RealmInvite");
                 _typedCode = GUILayout.PasswordField(_typedCode, '*', 64, GUILayout.Height(36));
+#endif
                 GUILayout.Space(8);
                 bool previous = GUI.enabled;
                 GUI.enabled = previous && RealmInvitePolicy.ValidToken(_typedCode);

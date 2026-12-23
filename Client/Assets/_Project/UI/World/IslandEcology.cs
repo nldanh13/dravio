@@ -67,7 +67,7 @@ namespace Dravio.UI.World
             !_headingHome && _walked >= Routine.WalkSeconds;
         internal bool CanGreet => _routineWorld != null && isActiveAndEnabled && !_working && !_selected &&
             _style == DragonIdleStyle.Playful && _hold <= 0 && !Happy && !Playing && !Eating &&
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             !Visiting &&
 #endif
             Routine == null && _peer == null;
@@ -75,7 +75,7 @@ namespace Dravio.UI.World
         internal void JoinIsland(IslandWorld world, bool layoutChanged)
         {
             _routineWorld = world;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (Visiting) return;
 #endif
             if (layoutChanged) ResetRoutine();
@@ -141,7 +141,7 @@ namespace Dravio.UI.World
             if (_headingHome && _walked <= 0) ResetRoutine();
         }
 
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
         // A real courier starts at Home. Retrace any longer ambient walk first, instead of
         // letting the default short approach cut diagonally through buildings.
         bool ReturnForCourier(float dt)

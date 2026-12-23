@@ -187,7 +187,7 @@ namespace Dravio.UI.Screens
         {
             _pending = true;
             Refresh();
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (_ctx.Campaign && (Kind == SystemKind.OfflineFull || Kind == SystemKind.SessionInUse ||
                 Kind == SystemKind.AuthRequired || Kind == SystemKind.SyncBlocked))
             {

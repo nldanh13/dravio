@@ -82,7 +82,8 @@ namespace Dravio.UI.Navigation
         bool _resumeLocalRead;
         void OnApplicationPause(bool paused)
         {
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
+            if (_connection?.StagingP1 == true) return; // AppLifecycleDriver owns staging pause/focus.
             if (_connection != null && !paused) { ResumeCampaign(); return; }
 #endif
 #if UNITY_EDITOR
@@ -209,7 +210,7 @@ namespace Dravio.UI.Navigation
 
         void OnDestroy()
         {
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             CloseCampaign();
 #endif
             _local?.Dispose();
@@ -245,7 +246,7 @@ namespace Dravio.UI.Navigation
                     return SendP1("UI_building_collect", _ctx.GameState.Snapshot?.TutorialState.StarterFarmId);
                 return StartLocal(() => _local.Submit(endpoint));
             }
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (_connection != null) return SendCampaign(endpoint, targetId, pendingKey, onDone, payload);
 #endif
             if (_server == null) return false;
@@ -288,7 +289,7 @@ namespace Dravio.UI.Navigation
         /// <summary>Nút "Đồng bộ lại" của hộp lỗi trận: làm mới trạng thái như khi vừa có mạng lại.</summary>
         public void Resync()
         {
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (_connection != null) { SyncCampaign(); return; }
 #endif
             if (_local != null) { LocalAction(LocalOperation.Reconnect); return; }
@@ -297,7 +298,7 @@ namespace Dravio.UI.Navigation
 
         void Update()
         {
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (_connection != null) { UpdateCampaign(); return; }
 #endif
             if (_ctx == null || _server == null) return;
@@ -318,7 +319,7 @@ namespace Dravio.UI.Navigation
             SettleDemo(false);
         }
 
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
         internal void AdvanceDemoJob(GameContext source, string id)
         {
             if (_server == null || _local != null || _ctx != source || !source.CanSkipDemoJob(id)) return;

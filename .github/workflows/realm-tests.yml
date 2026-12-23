@@ -4,6 +4,7 @@ on:
     paths:
       - 'GameData/**'
       - 'Backend/Realm/**'
+      - 'Backend/Realtime/**'
       - 'Backend/QA/**'
       - 'Backend/IslandServer*/**'
       - 'Client/Assets/_Project/**'
@@ -13,6 +14,7 @@ on:
     paths:
       - 'GameData/**'
       - 'Backend/Realm/**'
+      - 'Backend/Realtime/**'
       - 'Backend/QA/**'
       - 'Backend/IslandServer*/**'
       - 'Client/Assets/_Project/**'
@@ -63,6 +65,11 @@ jobs:
         run: dotnet build Backend/IslandServer.Tests -c Release
       - name: Island persistence and simulation regression
         run: dotnet run --project Backend/IslandServer.Tests/Dravio.IslandServer.Tests.csproj -c Release
+      - name: Realtime island transport tests (disposable)
+        working-directory: Backend/Realtime
+        run: |
+          npm ci --ignore-scripts
+          npm test
       - name: Install locked Realm dependencies
         run: npm ci --ignore-scripts
         working-directory: Backend/Realm

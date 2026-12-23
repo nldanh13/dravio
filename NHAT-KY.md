@@ -20,6 +20,14 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Android Alpha P1 — HTTPS/WSS staging candidate
+
+- Thêm build riêng cho Android P1, chung campaign/Boot/UI đảo, chỉ nhập origin HTTPS công khai lúc build và mã mời bí mật lúc chạy. Phòng `island_p1`/worker `--room-p1` duy nhất, tắt Core/Expeditions kể cả biến môi trường thử nghiệm; không Realm, không local backend, không takeover. Hai origin phải cùng một profile/instance. APK trial thường vẫn fail-closed, không đổi freeze/gate/balance, không chỉnh Look-Dev/Art Brief.
+- Kết nối sau lỗi 2/4/8 giây; chỉ failover khi không có phản hồi hoặc lần thử tiếp theo sau lỗi WSS/proxy. Khóa ghi lúc mất kết nối/pause, đọc state UID/sequence/revision trước; lưu đúng envelope qua native Android Keystore/CAS no-backup, không lưu mã mời. Giữ request_id cũ, không phát sinh giao dịch mới khi chưa sync.
+- Menu Android Alpha staging: ARM64 IL2CPP, Linear, Vulkan → GLES3, ASTC, landscape, Internet, không BUG/QA/Development, restore setting/asset tạm. Mở khóa các khối code campaign hiện có qua compile define riêng (không đổi nội dung UI/audio/art).
+- Workspace: GameData/check-all 114 JSON + freeze đạt, toolchain/asset import/Unity source/culture/Android isolation đạt; dotnet SDK thiếu (127), npm cache thiếu dependency và npm test không nạp được SDK. Thêm ca C# fault trước/sau commit harvest/build/PvE và Node staging admission/reconnect; CI chạy đúng hai bộ test. Chưa có Unity license, APK, HTTPS/WSS thực tế hoặc thiết bị; không tuyên bố Alpha đạt. [Hướng dẫn staging và APK](Client/tools/ANDROID-ALPHA-STAGING.md).
+
+
 ### 23/12/2026 · Hiệu năng và telemetry Alpha chơi thử 7 ngày
 
 - LOD 15 Hz: ngưỡng vào xa >110, trở gần ≤100; rig FBX ngừng evaluate ngoài viewport, giữ đồng hồ tư thế và đồng bộ pha khi trở gần. DRS policy 100/90/85/75% giữ khoảng cách đổi, loại mẫu nền, reset trạng thái khi disable và đợi nhịp khi resume; không đổi Settings UI. Bỏ collision/raycast nhãn ngoài viewport hoặc nhãn đã ẩn; PvE replay tái dùng frame/card/HP buffer và chuỗi đồng hồ, quantize render texture 16 px, không thay BATTLE_TX_V1 hay thưởng.

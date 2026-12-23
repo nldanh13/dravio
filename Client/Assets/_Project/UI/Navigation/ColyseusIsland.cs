@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
 using System;
 using System.IO;
 using System.Net.WebSockets;
@@ -26,6 +26,7 @@ namespace Dravio.UI.Navigation
             public TaskCompletionSource<IslandReply> Waiting;
             public IslandReply Latest;
             public bool Closed;
+            public Uri Origin;
         }
 
         // Reads and writes are serialized by IslandConnection. Only a full sync
@@ -76,6 +77,7 @@ namespace Dravio.UI.Navigation
             }
             catch
             {
+                if (_staging && opening && channel.Origin != null) _endpoints.MarkFailed(channel.Origin);
                 Close(channel);
                 return Disconnected();
             }
@@ -165,6 +167,13 @@ namespace Dravio.UI.Navigation
             }
             try { channel.Socket.Dispose(); }
             finally { StopHost(channel.Host); }
+        }
+
+        public void Disconnect()
+        {
+            Channel channel;
+            lock (_gate) channel = _active;
+            Close(channel);
         }
 
         public void Dispose()

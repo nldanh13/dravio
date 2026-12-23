@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
 using System;
 using System.Diagnostics;
 using System.Globalization;
@@ -20,6 +20,8 @@ namespace Dravio.UI.Navigation
         readonly string _executable, _directory, _runtime, _token;
         readonly EndpointList _endpoints;
         readonly CertificatePins _pins;
+        readonly bool _staging;
+        string RoomName => _staging ? "island_p1" : "island";
         internal string PendingScope
         {
             get
@@ -28,7 +30,7 @@ namespace Dravio.UI.Navigation
                 var origins = new System.Collections.Generic.List<string>();
                 foreach (var origin in _endpoints.Ordered()) origins.Add(origin.AbsoluteUri);
                 origins.Sort(StringComparer.Ordinal);
-                return "realm:" + string.Join(",", origins);
+                return (_staging ? "alpha-p1:" : "realm:") + string.Join(",", origins);
             }
         }
 
@@ -87,15 +89,16 @@ namespace Dravio.UI.Navigation
 
         // url: one origin, or primary and fallbacks separated by commas
         // (EndpointList). Every origin passes the same checks and pins.
-        internal ColyseusIsland(string url, string token)
+        internal ColyseusIsland(string url, string token, bool staging = false)
         {
             if (!RealmInvitePolicy.ValidToken(token)) throw new ArgumentException("Invalid Realm invite");
-            _endpoints = RealmInvitePolicy.Endpoints(url);
+            _staging = staging;
+            _endpoints = staging ? RealmInvitePolicy.StagingEndpoints(url) : RealmInvitePolicy.Endpoints(url);
             _token = token;
             // Misconfigured pins fail here, before any credential is sent.
             bool secure = false;
             foreach (var origin in _endpoints.Ordered()) secure |= origin.Scheme == Uri.UriSchemeHttps;
-            _pins = secure ? CertificatePins.FromEnvironment() : null;
+            _pins = secure && !staging ? CertificatePins.FromEnvironment() : null; // staging uses platform TLS trust
         }
 
         async Task<Uri> StartHost(Channel channel, string token)
@@ -163,11 +166,11 @@ namespace Dravio.UI.Navigation
             return true;
         }
 
-        static async Task<HttpResponseMessage> Matchmake(HttpClient http, Uri origin, string key, string version,
+        async Task<HttpResponseMessage> Matchmake(HttpClient http, Uri origin, string key, string version,
             CancellationToken cancellation)
         {
             using var payload = new StringContent("{\"token\":\"" + key + "\"" + version + "}", Encoding.UTF8, "application/json");
-            return await http.PostAsync(new Uri(origin, "matchmake/create/island"), payload, cancellation)
+            return await http.PostAsync(new Uri(origin, "matchmake/create/" + RoomName), payload, cancellation)
                 .ConfigureAwait(false);
         }
 
@@ -182,7 +185,7 @@ namespace Dravio.UI.Navigation
                 MaxResponseContentBufferSize = 8192,
             };
             // The bundled solo host retains its existing protocol. Upgrade realm hosts first.
-            string version = _endpoints == null ? "" : ",\"client_version\":2";
+            string version = _staging ? ",\"p1_alpha\":1" : _endpoints == null ? "" : ",\"client_version\":2";
             Uri origin = null;
             HttpResponseMessage answered = null;
             if (_endpoints == null)
@@ -221,11 +224,13 @@ namespace Dravio.UI.Navigation
                 catch (System.Xml.XmlException) { }
                 var reason = AdmissionError((int)response.StatusCode, error?.code ?? 0, error?.error);
                 if (reason != null) throw new AdmissionRejected(reason);
+                if (_staging && ((int)response.StatusCode == 502 || (int)response.StatusCode == 504))
+                    _endpoints.MarkFailed(origin); // only the next scheduled attempt, not a second seat now
                 response.EnsureSuccessStatusCode();
             }
             using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
             var seat = (Seat)new DataContractJsonSerializer(typeof(Seat)).ReadObject(stream);
-            if (seat?.name != "island" || !ValidId(seat.roomId) || !ValidId(seat.processId) ||
+            if (seat?.name != RoomName || !ValidId(seat.roomId) || !ValidId(seat.processId) ||
                 !ValidId(seat.sessionId)) throw new InvalidDataException();
 
             // Never redirect the seat or the island to an address from a response.
@@ -235,6 +240,7 @@ namespace Dravio.UI.Navigation
                 Port = origin.Port,
                 Path = seat.processId + "/" + seat.roomId, Query = "sessionId=" + seat.sessionId,
             };
+            channel.Origin = origin;
             var socket = channel.Socket;
             socket.Options.Proxy = null;
             if (_pins != null) socket.Options.RemoteCertificateValidationCallback = _pins.Callback;

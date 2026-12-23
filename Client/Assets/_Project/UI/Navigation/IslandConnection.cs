@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -18,6 +18,7 @@ namespace Dravio.UI.Navigation
         readonly ColyseusIsland _room;
         readonly Uri _social;
         readonly string _realmToken;
+        public bool StagingP1 { get; private set; }
         public bool RemoteRealm => _realmToken != null;
         public bool Realtime => _room != null;
         public string PendingScope => _room?.PendingScope ?? "local:" + _directory;
@@ -52,6 +53,14 @@ namespace Dravio.UI.Navigation
             }
         }
 
+        public static IslandConnection ForStagingP1(string origins, string token) =>
+            new IslandConnection(new ColyseusIsland(origins, token, staging: true)) { StagingP1 = true };
+
+        public void Disconnect() => _room?.Disconnect();
+
+        public static bool IsP1(IslandReply reply) => reply?.State != null &&
+            !reply.State.World.Enabled && !reply.State.Core.Enabled;
+
         public static IslandConnection ForRealm(string url, string token, string socialUrl)
         {
             var room = new ColyseusIsland(url, token);
@@ -80,7 +89,10 @@ namespace Dravio.UI.Navigation
         public bool TryReceivePush(out IslandReply reply)
         {
             reply = null;
-            return _room != null && _room.TryReceivePush(out reply);
+            if (_room == null || !_room.TryReceivePush(out reply)) return false;
+            if (StagingP1 && reply?.Error == null && !IsP1(reply))
+            { _room.Disconnect(); reply = new IslandReply { Error = "SYNC_BLOCKED" }; }
+            return true;
         }
 
         public Task<IslandReply> Exchange(IslandRequest request)
@@ -94,6 +106,8 @@ namespace Dravio.UI.Navigation
                     if (_room != null)
                     {
                         var remote = await _room.Exchange(request).ConfigureAwait(false);
+                        if (StagingP1 && remote?.Error == null && !IsP1(remote))
+                        { _room.Disconnect(); return new IslandReply { Error = "SYNC_BLOCKED" }; }
                         if (RemoteRealm)
                         {
                             lock (_gate)
