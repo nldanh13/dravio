@@ -18,6 +18,13 @@ namespace Dravio.UI.Kit
         public RectTransform Head { get; private set; }
         public RectTransform Body { get; private set; }
         RectTransform _area;
+
+        /// <summary>
+        /// Bảng chọn giữa màn (Việc cần làm, đặc tả 22/12): rộng ~64% màn, cao theo nội dung tối đa 75% rồi cuộn,
+        /// căn giữa dọc thay vì bám đáy.
+        /// </summary>
+        public bool Centered;
+        const float CenteredWidth = 0.64f, CenteredMaxFraction = 0.75f;
         float _slide;
 
         /// <summary>Đủ chỗ đặt cột nút cạnh thông tin.</summary>
@@ -109,15 +116,17 @@ namespace Dravio.UI.Kit
             float screenH = screen.height > 0 ? screen.height : Tokens.CanvasDp.y;
             float width = screenW - 2 * Tokens.HudMargin;
             if (Beside) width = Mathf.Min(width, MaxWidth * Mathf.Max(1f, DisplaySettings.TextScale));
+            if (Centered && Beside) width = Mathf.Min(width, Mathf.Max(360, screenW * CenteredWidth));
 
             float head = Mathf.Max(Tokens.TouchMin, LayoutUtility.GetPreferredHeight(Head));
             Head.sizeDelta = new Vector2(0, head);
             Ui.Stretch(_area, PadX, PadX, PadTop + head + Tokens.Space1, PadBottom);
-            float height = Mathf.Min(MaxFraction * screenH,
+            float height = Mathf.Min((Centered ? CenteredMaxFraction : MaxFraction) * screenH,
                 PadTop + head + Tokens.Space1 + LayoutUtility.GetPreferredHeight(Body) + PadBottom);
             Sheet.sizeDelta = new Vector2(width - screenW, height);
             float k = 1f - Mathf.Pow(1f - _slide, 3f);
-            Sheet.anchoredPosition = new Vector2(0, Mathf.Lerp(-height, Bottom, k));
+            float rest = Centered ? Mathf.Max(Bottom, (screenH - height) / 2) : Bottom;
+            Sheet.anchoredPosition = new Vector2(0, Mathf.Lerp(-height, rest, k));
         }
     }
 }

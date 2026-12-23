@@ -180,7 +180,7 @@ Ba tab: **Hồ sơ** (tên, mẫu, cấp và XP, danh hiệu đang đeo, số r�
 | Tab | Gom các nhóm D21.13 | Nội dung | Thao tác chính |
 |---|---|---|---|
 | Tổng quan | Tổng quan, sinh học, nhiệm vụ | Loài, họ, độ hiếm, giai đoạn tuổi, cấp + XP, chỉ số chiến đấu; 3 chỉ số no/năng lượng/sức khỏe với lý do chặn (C-11, D21.15, không dự báo); việc đang làm | Cho ăn, Giao việc |
-| Gen · Nguyên tố | Gen/huyết thống, nguyên tố | Gen đã biết, huyết thống, nút phả hệ tải theo nhánh (D21.18) → `genetics_view`; nguyên tố chủ/phụ, affinity, thành thạo, kháng (D21.23) | Xem phả hệ, Lai tạo |
+| Di truyền | Gen/huyết thống, nguyên tố | Gen đã biết, huyết thống, nút phả hệ tải theo nhánh (D21.18) → `genetics_view`; nguyên tố chủ/phụ, affinity, thành thạo, kháng (D21.23) | Xem phả hệ, Lai tạo |
 | Kỹ năng | Kỹ năng | 5 ô đang trang bị, tối đa 8 kỹ năng đã học → `skills` | Quản lý |
 | Trang bị | Gear | 3 ô (tấn công mở ở cấp 5, phòng thủ 15, hỗ trợ 25), bộ đang dùng → `gear_view` | Quản lý |
 | Tiến hóa | Tiến hóa | Nhánh khả dụng, lượt còn → `evolve` | Tiến hóa |

@@ -49,7 +49,7 @@ Lớp theo [UX01 §2](UX01-Principles-IA.md#2-mô-hình-lớp-hiển-thị): L2 
 | S34 | `skills` | Kỹ năng | L3 | GSD | Hồ sơ | [UX03 §13](UX03-Screen-Specs.md#13-skills--kỹ-năng) |
 | S35 | `gear_view` | Trang bị | L3 | GSD | Hồ sơ | [UX03 §14](UX03-Screen-Specs.md#14-gear_view--trang-bị) |
 | S36 | `hatch` | Ấp trứng | L3 | GSD | Tổ rồng, Việc cần làm | [UX03 §15](UX03-Screen-Specs.md#15-hatch--ấp-trứng) |
-| S37 | `breed` | Lai tạo | L3 | GSD | Hồ sơ rồng (tab Gen · Nguyên tố) | [UX03 §16](UX03-Screen-Specs.md#16-breed--lai-tạo) |
+| S37 | `breed` | Lai tạo | L3 | GSD | Hồ sơ rồng (tab Di truyền) | [UX03 §16](UX03-Screen-Specs.md#16-breed--lai-tạo) |
 | S38 | `evolve` | Tiến hóa | L3 | GSD | Hồ sơ | [UX03 §17](UX03-Screen-Specs.md#17-evolve--tiến-hóa) |
 | S39 | `hatch_reveal` | Rồng nở / tiến hóa xong | L4 | [Mới] | Claim ấp/tiến hóa | [UX03 §15](UX03-Screen-Specs.md#15-hatch--ấp-trứng) |
 

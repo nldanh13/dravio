@@ -267,9 +267,9 @@ namespace Dravio.UI.Screens
             var safe = Ui.Node("BannerSafe", layer);
             Ui.Stretch(safe);
             safe.gameObject.AddComponent<SafeAreaFitter>();
-            // Dải mảnh 24 dp sát mép trên, rộng theo chữ: không rơi giữa màn che tab hay nội dung.
-            var bg = Ui.Image(safe, "Banner", Tokens.Warning, 12);
-            Ui.Place(bg.rectTransform, Ui.TopCenter, new Vector2(0, -2), new Vector2(200, 24));
+            // Dải mảnh 28 dp sát mép trên, rộng theo chữ: không rơi giữa màn che tab hay nội dung.
+            var bg = Ui.Image(safe, "Banner", Tokens.Warning, 14);
+            Ui.Place(bg.rectTransform, Ui.TopCenter, new Vector2(0, -2), new Vector2(200, 28));
             UxId.Tag(bg.gameObject, "island.banner");
             var b = bg.gameObject.AddComponent<NetworkBanner>();
             b._bg = bg;
@@ -371,7 +371,7 @@ namespace Dravio.UI.Screens
             var parent = (RectTransform)transform.parent;
             float available = parent.rect.width > 0 ? parent.rect.width : Tokens.CanvasDp.x;
             float width = Mathf.Min(Mathf.Ceil(_text.preferredWidth) + 28, Mathf.Max(1, available - 2 * Tokens.HudMargin));
-            Ui.Place(_bg.rectTransform, Ui.TopCenter, new Vector2(0, -2), new Vector2(width, Mathf.Max(24, Ui.TextHeight(_text, width - 24) + 4)));
+            Ui.Place(_bg.rectTransform, Ui.TopCenter, new Vector2(0, -2), new Vector2(width, Mathf.Max(28, Ui.TextHeight(_text, width - 24) + 4)));
         }
 
         void OnRectTransformDimensionsChange()
