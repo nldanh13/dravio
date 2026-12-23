@@ -1,6 +1,6 @@
 # 07 — Animation
 
-**Trạng thái:** đề xuất, cần duyệt. Bản thiết kế (blueprint) cho toàn bộ chuyển động của Dravio: rig, clip, state machine, đồng bộ với trận đấu 10 bước/giây, VFX, ngân sách hiệu năng và quy trình sinh animation bằng code. Chưa dựng asset trong Blender hay Unity.
+**Trạng thái:** đề xuất, cần duyệt. Bản thiết kế (blueprint) cho toàn bộ chuyển động của Wings to Light: rig, clip, state machine, đồng bộ với trận đấu 10 bước/giây, VFX, ngân sách hiệu năng và quy trình sinh animation bằng code. Chưa dựng asset trong Blender hay Unity.
 
 **Nguyên tắc gốc**
 1. **Animation không quyết định kết quả.** Máy chủ tính sinh học, sản xuất, tiến hóa và trọn trận (D06.50, DIR.01, D20.22). Unity chỉ trình bày; tắt hoặc bỏ qua animation không đổi gì.

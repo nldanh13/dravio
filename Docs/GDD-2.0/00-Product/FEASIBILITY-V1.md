@@ -1,4 +1,4 @@
-# FEASIBILITY_V1 — Dravio khả thi với solo developer
+# FEASIBILITY_V1 — Wings to Light khả thi với solo developer
 
 2026-12-06. Người dùng yêu cầu merge phương án rà soát. Đây là định hướng thiết kế và bộ tiêu chí kiểm thử, không phải triển khai hoặc duyệt thanh toán, quảng cáo, giá, thị trường hay production. DIR.07, BUS 1.0, KPI, ART_BIBLE, ANTI_CHEAT cập nhật theo văn bản này; các ràng buộc gameplay/GCD hiện hành giữ nguyên.
 

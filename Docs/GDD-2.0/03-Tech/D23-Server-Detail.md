@@ -249,7 +249,7 @@ Thiết kế FK và vòng đời dữ liệu theo [quy trình xóa tài khoản]
 
 ## Máy chủ cập nhật đảo khi người chơi đăng nhập lại
 
-Dravio yêu cầu kết nối mạng để chơi. Khi mất kết nối, client báo mất mạng và tạm dừng thao tác gameplay. Khi kết nối lại, client lấy trạng thái và đối chiếu biên nhận của các lệnh đã gửi trước lúc mất mạng. Trong thời gian người chơi vắng mặt, chỉ những tiến trình tự động do luật game cho phép mới được máy chủ tính theo thời gian đã trôi qua.
+Wings to Light yêu cầu kết nối mạng để chơi. Khi mất kết nối, client báo mất mạng và tạm dừng thao tác gameplay. Khi kết nối lại, client lấy trạng thái và đối chiếu biên nhận của các lệnh đã gửi trước lúc mất mạng. Trong thời gian người chơi vắng mặt, chỉ những tiến trình tự động do luật game cho phép mới được máy chủ tính theo thời gian đã trôi qua.
 
 Đơn vị quyết toán là đảo của một UID. Kho thức ăn, đệm từng nhà, sinh học của rồng active, lịch làm/nghỉ và reservation cùng tham chiếu một revision. Rồng preserved áp dụng freeze của ROSTER_V1. Đọc hồ sơ riêng và bootstrap dùng cùng ảnh trạng thái đã commit. Tách phép tính khỏi transaction dài theo quy trình sau.
 

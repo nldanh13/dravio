@@ -182,8 +182,8 @@
       },
       {
         "key": "ui.sys.offline_body",
-        "vi": "Dravio cần kết nối internet. Đang thử kết nối lại với máy chủ...",
-        "en": "Dravio requires an internet connection. Reconnecting to server..."
+        "vi": "Wings to Light cần kết nối internet. Đang thử kết nối lại với máy chủ...",
+        "en": "Wings to Light requires an internet connection. Reconnecting to server..."
       },
       {
         "key": "ui.sys.session_replaced_title",
@@ -212,8 +212,8 @@
       },
       {
         "key": "ui.sys.force_update_body",
-        "vi": "Phiên bản hiện tại đã cũ. Vui lòng cập nhật Dravio từ cửa hàng chính thức để tiếp tục.",
-        "en": "Your app version is outdated. Update Dravio from the official store to continue."
+        "vi": "Phiên bản hiện tại đã cũ. Vui lòng cập nhật Wings to Light từ cửa hàng chính thức để tiếp tục.",
+        "en": "Your app version is outdated. Update Wings to Light from the official store to continue."
       }
     ],
     "push_notifications": [

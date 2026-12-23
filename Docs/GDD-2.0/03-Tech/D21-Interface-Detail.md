@@ -9,7 +9,7 @@
 > - Chữ thân tối thiểu 16 sp, cho phóng tới 200%; tương phản chữ ≥ 4,5:1.
 > - Chạm phải có phản hồi hình ảnh trong 100 ms; thao tác chờ server quá 1 giây thì hiện tiến trình.
 > - Máy yếu: 30 FPS, không quá 5% khung hình chậm hơn 34 ms; RAM ≤ 700 MB; khởi động lạnh tới khung hình đầu ≤ 3 giây.
-> - Crash dưới 1,09% và ANR dưới 0,47% người dùng là **ngưỡng phạt của Google Play**; mục tiêu của Dravio chặt hơn: 0,5% và 0,2%.
+> - Crash dưới 1,09% và ANR dưới 0,47% người dùng là **ngưỡng phạt của Google Play**; mục tiêu của Wings to Light chặt hơn: 0,5% và 0,2%.
 
 ---
 
@@ -137,7 +137,7 @@ Hạng được đặt tự động lần đầu chạy bằng benchmark 10 giâ
 | Thông số | Giá trị | Nguồn |
 |---|---|---|
 | Google Play coi là phiên chậm | > 25% khung hình chậm hơn 50 ms (20 FPS); có thêm chỉ số 34 ms (30 FPS). Play sẽ hướng người dùng tránh game không đạt 20 FPS | [Nền tảng: Android vitals](https://developer.android.com/google/play/vitals/slow-session) |
-| Mục tiêu Dravio máy thấp | p95 khung ≤ 33,3 ms; ≤ 5% khung > 34 ms; ≤ 1% khung > 50 ms | D24.45, [Đề xuất] |
+| Mục tiêu Wings to Light máy thấp | p95 khung ≤ 33,3 ms; ≤ 5% khung > 34 ms; ≤ 1% khung > 50 ms | D24.45, [Đề xuất] |
 | Ngân sách 33,3 ms máy thấp | Logic + mô phỏng sống 6 ms, animation 5 ms, render 12 ms, UI 4 ms, dự phòng 6 ms | [Đề xuất] |
 | Cấp phát bộ nhớ mỗi khung lúc ổn định | 0 byte (không GC trong lúc pan/zoom) | [Đề xuất] |
 | Tần số màn hình | Khớp với FPS mục tiêu bằng frame pacing (Swappy, `optimizedFramePacing` trong Unity); màn 90/120 Hz không chạy cao hơn mục tiêu | [Nền tảng: Android power](https://developer.android.com/games/optimize/power?hl=en) |
@@ -172,12 +172,12 @@ Theo [hướng dẫn tối ưu UI của Unity](https://unity.com/how-to/unity-ui
 | Phân bổ gợi ý | Texture 250 MB, mesh 80 MB, animation 40 MB, âm thanh 30 MB, UI + font 60 MB, heap managed 120 MB, còn lại dự phòng | [Đề xuất] |
 | Atlas UI | Theo màn, tối đa 2048 × 2048, nén ASTC; ảnh khung dùng 9-slice | [Nền tảng: Unity](https://blog.unity.com/fr/games/mobile-ui-design-best-practices-part-2) |
 | Khởi động lạnh, Google coi là quá chậm | ≥ 5 giây tới khung hình đầu (ấm ≥ 2 giây, nóng ≥ 1,5 giây) | [Nền tảng: Android vitals](https://developer.android.com/google/play/vitals/launch-time) |
-| Mục tiêu Dravio máy thấp | Khung hình đầu ≤ 3 giây; vào đảo tương tác được ≤ 10 giây lần đầu sau đăng nhập, ≤ 6 giây các lần sau | [Đề xuất] |
+| Mục tiêu Wings to Light máy thấp | Khung hình đầu ≤ 3 giây; vào đảo tương tác được ≤ 10 giây lần đầu sau đăng nhập, ≤ 6 giây các lần sau | [Đề xuất] |
 | Dung lượng APK/AAB tải đầu | ≤ 150 MB; tài sản thời đại sau tải theo nhu cầu | [Đề xuất] |
 | Dữ liệu mạng | Bootstrap ≤ 200 KB nén; delta ≤ 10 KB; nhật ký trận ≤ 64 KB (DIR.01); mỗi thao tác người chơi ≤ 1 request | [Đề xuất] |
 
 ### 7.6 Ổn định
-| Thông số | Ngưỡng phạt Google Play | Mục tiêu Dravio | Nguồn |
+| Thông số | Ngưỡng phạt Google Play | Mục tiêu Wings to Light | Nguồn |
 |---|---|---|---|
 | Tỷ lệ crash người dùng nhận thấy | 1,09% (tổng), 8% (từng dòng máy) | ≤ 0,5% | [Nền tảng: Android vitals](https://developer.android.com/games/optimize/vitals) |
 | Tỷ lệ ANR người dùng nhận thấy | 0,47% (tổng), 8% (từng dòng máy) | ≤ 0,2% | [Nền tảng: Android vitals] |

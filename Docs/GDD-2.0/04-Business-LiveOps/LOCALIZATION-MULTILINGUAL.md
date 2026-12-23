@@ -1,4 +1,4 @@
-# Dravio — Đặc tả ngôn ngữ đa quốc gia (L10N 1.0)
+# Wings to Light — Đặc tả ngôn ngữ đa quốc gia (L10N 1.0)
 
 **Ngày:** 2026-12-06. **Trạng thái:** đề xuất thiết kế, chưa triển khai bản dịch hoặc runtime. Bổ trợ [LOCALIZATION](LOCALIZATION.md), D21.41–42, D22.45, [S55](../06-UX-UI/screens/S55-settings.md), [H08](../06-UX-UI/handoff/H08-Cross-Cutting.md), D11.45–50, D17.29, [Chat](../08-Chat/README.md). Khi mâu thuẫn, DIR và quyết định GDD hiện hành ưu tiên. Tài liệu này không mở thêm quốc gia phát hành, không thay đổi flag P1–P4, quyền tài khoản, tiền tệ, giá, cân bằng hoặc quy định khu vực. Chỉ tiếng Việt và Anh thuộc phạm vi ra mắt đã thiết kế; chưa khẳng định hai bộ dịch đã đầy đủ.
 
