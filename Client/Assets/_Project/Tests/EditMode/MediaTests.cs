@@ -39,6 +39,20 @@ namespace Dravio.Tests
             CollectionAssert.AreEqual(new[] { "b" }, s.Tick());
         }
 
+#if !UNITY_5_3_OR_NEWER // Bộ đếm theo luồng của .NET; trong Unity dùng Playtester.
+        [Test]
+        public void Scheduler_tick_does_not_allocate()
+        {
+            // Chạy mỗi khung ở mọi màn, gần như luôn không có ảnh chờ.
+            var s = new PortraitScheduler<string>(2);
+            s.Tick();
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++) s.Tick();
+            long bytes = System.GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.AreEqual(0, bytes);
+        }
+#endif
+
         [Test]
         public void Lru_evicts_least_recently_used_by_bytes()
         {

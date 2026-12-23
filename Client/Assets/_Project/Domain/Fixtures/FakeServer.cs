@@ -501,15 +501,18 @@ namespace Dravio.Domain.Fixtures
             return null;
         }
 
+        /// <summary>Kết quả dùng chung khi không có việc nào xong (gọi mỗi giây): người nhận chỉ đọc.</summary>
+        static readonly List<FakeCompletion> NothingDone = new List<FakeCompletion>(0);
+
         /// <summary>
         /// Giả lập delta máy chủ: việc xây/nâng đến end_at thì chốt bậc, lên cấp khi đủ bậc, đổi sản lượng và
         /// sức chứa theo cấp mới. Đệm được chốt theo sản lượng cũ tới lúc xong. Trả về các việc vừa xong.
         /// </summary>
         public List<FakeCompletion> AdvanceTo(long now)
         {
-            var done = new List<FakeCompletion>();
+            List<FakeCompletion> done = null;
             _s.Quests.Roll(now);
-            if (DemoGrowth.Advance(_s, now)) done.Add(new FakeCompletion { Biology = true });
+            if (DemoGrowth.Advance(_s, now)) (done ??= new List<FakeCompletion>()).Add(new FakeCompletion { Biology = true });
             for (int i = _s.Jobs.Count - 1; i >= 0; i--)
             {
                 var j = _s.Jobs[i];
@@ -528,7 +531,7 @@ namespace Dravio.Domain.Fixtures
                         if (pd?.Task?.Kind == "breed" && pd.Task.EndAt == j.EndAt) pd.Task = null;
                     }
                     RecordCompletion("breed_eggs", j.EndAt);
-                    done.Add(new FakeCompletion { Breed = true, BuildingName = j.BuildingName });
+                    (done ??= new List<FakeCompletion>()).Add(new FakeCompletion { Breed = true, BuildingName = j.BuildingName });
                     continue;
                 }
                 if ((j.Kind != JobKind.Upgrade && j.Kind != JobKind.Build) || j.EndAt > now) continue;
@@ -556,10 +559,10 @@ namespace Dravio.Domain.Fixtures
                     }
                     JourneyOnBuilt(b);
                 }
-                done.Add(new FakeCompletion { BuildingId = b.Id, BuildingName = j.BuildingName, Level = b.Level });
+                (done ??= new List<FakeCompletion>()).Add(new FakeCompletion { BuildingId = b.Id, BuildingName = j.BuildingName, Level = b.Level });
             }
             if (_s.Mail.Count != 0) RefreshEggMail(_s, now);
-            return done;
+            return done ?? NothingDone;
         }
 
         // An offline completion counts toward the period in which it finished.

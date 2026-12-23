@@ -128,8 +128,8 @@ namespace Dravio.UI.Navigation
             {
                 var layer = _layers[i];
                 if (layer == null || !layer.gameObject.activeInHierarchy) continue;
-                var ray = layer.GetComponent<GraphicRaycaster>();
-                if (ray == null) continue;
+                // Chạy mỗi khung cho từng nhãn; GetComponent hụt thì Editor cấp phát, TryGetComponent thì không.
+                if (!layer.TryGetComponent<GraphicRaycaster>(out var ray)) continue;
                 CoverHits.Clear();
                 ray.Raycast(_coverProbe, CoverHits);
                 if (CoverHits.Count > 0) return true;

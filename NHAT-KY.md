@@ -42,7 +42,9 @@
 - Số sát thương, hồi máu và khắc chế bay lên lấy từ 24 nhãn tạo sẵn lúc mở màn, không tạo và hủy giữa trận. Chữ của cả trận (số, tên kỹ năng, đồng hồ, số địch còn lại) ghép một lần lúc mở màn.
 - Tiếng đánh được dựng lúc mở trận thay vì ở đòn đầu tiên. Cảnh đảo đang bị che không còn tự làm mới mỗi giây; về đảo thì làm mới ngay.
 - Đo ngoài Unity với trận mẫu PVE_004: phần tính chữ và diễn biến từ 59/270 bước có cấp phát (30,9 KB) xuống 0. Công thức và kết quả trận không đổi.
-- Số đo thật của cảnh `pve_battle_4x` **chưa chạy lại**: cần mở Unity chạy Bot QA Playtest.
+- Lần hai, theo báo cáo cấp phát trên 100% khung hình: hàng đợi chân dung rồng tạo một danh sách rỗng mỗi khung ở mọi màn, giờ dùng lại một danh sách. Nút BUG của bản thử tạo kiểu chữ mỗi lượt vẽ, giờ tạo một lần. Lớp hướng dẫn và thẻ hệ thống không ghép chuỗi mỗi khung.
+- Nhịp máy chủ mẫu mỗi giây trên đảo không cấp phát khi không có việc nào xong. HUD, nhãn công trình vẫn dựng lại theo giây.
+- Số đo thật của `pve_battle_4x` và `island_zoom` **chưa chạy lại**: cần mở Unity chạy Bot QA Playtest.
 
 ### 23/12/2026 · Tổng kiểm tra UI trước Alpha: tám màn P1
 

@@ -138,6 +138,18 @@ namespace Dravio.Tests
             Assert.AreEqual(0, Played(s, warmup));
         }
 
+        [Test]
+        public void Demo_server_second_without_completions_does_not_allocate()
+        {
+            var server = new FakeServer(FakeIsland.Create(Now), R, () => Now);
+            server.AdvanceTo(Now);
+            Assert.IsEmpty(server.AdvanceTo(Now + 1));
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int t = 2; t < 60; t++) server.AdvanceTo(Now + t);
+            long bytes = System.GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.AreEqual(0, bytes);
+        }
+
         static long Played(IslandState s, BattleOutcome o)
         {
             var vm = new ReplayFrameVM();
