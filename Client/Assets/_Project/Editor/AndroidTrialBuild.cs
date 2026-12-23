@@ -95,6 +95,14 @@ namespace Dravio.Editor
             foreach (string scene in scenes)
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scene) == null)
                     throw new BuildFailedException("Enabled build scene is missing or invalid: " + scene);
+            if (!qa)
+            {
+                var defines = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Android).Split(';');
+                if (Array.IndexOf(defines, "DRAVIO_QA") >= 0 || Array.IndexOf(defines, "DEBUG") >= 0 || File.Exists(QaEndpointAsset))
+                    throw new BuildFailedException("Release trial cannot include QA defines or a QA endpoint.");
+                if (PlayerSettings.colorSpace != ColorSpace.Linear)
+                    throw new BuildFailedException("P1 trial requires Linear color space.");
+            }
             var backend = PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android);
             var arch = PlayerSettings.Android.targetArchitectures;
             var orientation = PlayerSettings.defaultInterfaceOrientation;

@@ -194,6 +194,167 @@ internal static class Program
         return IslandReply.Read(stream);
     }
 
+    // A fresh campaign, no grants, no edits to player state. The clock is
+    // test-only and advances exactly 30 minutes (plus the later fixture
+    // coverage below, deliberately separate from new-player progression).
+    static void AlphaFirstThirtyMinutes(string directory)
+    {
+        long start = 1800000000, now = start;
+        IslandReply current;
+        using (var session = new IslandSession(directory, () => now, expeditions: false, survival: false))
+        {
+            current = Project(session);
+            string uid = current.State.Account.Uid;
+            Require(!current.State.Core.Enabled && !current.State.World.Enabled, "P1 gates on fresh profile");
+            void Send(string endpoint, string target = null, string payload = null)
+            {
+                var request = Next(current, endpoint, target, payload);
+                current = Project(session, request);
+                CheckWrite(current, request);
+            }
+            void Advance(long at)
+            {
+                Require(at >= now && at <= start + 1800, "FTUE reached a deadline beyond 30 minutes");
+                now = at; current = Project(session);
+            }
+            // TUT_001 is the region/bootstrap prerequisite on fresh campaign
+            // creation, not a second client action. TUT_002–011 are ten actions.
+            Require(current.State.Account.TutorialFlags.Contains("region_ok"), "FTUE TUT_001 bootstrap");
+            int steps = 1;
+            foreach (var step in TutorialPresenter.Steps)
+            {
+                var prompt = TutorialPresenter.Current(current.State, now, 15, Lang.Vi, Rules);
+                Require(prompt?.Def.Id == step.Id, "FTUE step " + step.Id);
+                if (prompt.SecondsLeft > 0) Advance(now + prompt.SecondsLeft);
+                Send(step.Endpoint, prompt.TargetId, step.Endpoint == LeaderCreatePresenter.Endpoint
+                    ? "template=m&name=" + Leader : prompt.Payload);
+                steps++;
+            }
+            Require(steps == 11 && current.State.Account.TutorialDone && current.State.Dragons.Count == 1,
+                "FTUE must finish all eleven steps");
+            string first = current.State.Dragons.Single().Id;
+            string farm = TutorialPresenter.FarmId;
+            Require(current.State.Building(farm) != null && current.State.Account.TutorialFlags.Contains("first_feed"),
+                "FTUE build, first harvest and feed");
+            var upgrade = Next(current, BuildingPresenter.UpgradeEndpoint, "B_HQ");
+            current = Project(session, upgrade); CheckWrite(current, upgrade);
+            long deadline = current.Receipt.StartedJob.EndAt;
+            Require(deadline > now, "HQ upgrade must have a real deadline");
+            if (deadline <= start + 1800) Advance(deadline);
+            Advance(start + 1800);
+            var farmState = current.State.Building(farm);
+            long amount = BuildingPresenter.BufferNow(farmState, now);
+            Require(amount > 0, "Farm did not produce during the first 30 minutes");
+            long food = current.State.Balance("food");
+            Send(BuildingPresenter.CollectEndpoint, farm);
+            Require(current.State.Balance("food") == food + amount, "Collect lost or duplicated food");
+            var dragon = current.State.Dragon(first);
+            var feed = DragonPresenter.Profile(current.State, dragon, now, Lang.Vi, Rules).Feed;
+            if (feed.Enabled) Send(feed.Endpoint, feed.TargetId, feed.Payload);
+            else Require(dragon.Satiety >= 100, "Feeding blocked unexpectedly");
+            Require(current.State.Dragon(first).Age == AgeStage.Baby &&
+                DemoGrowth.NextAt(current.State.Dragon(first)) > now, "Frozen growth must not be accelerated for Alpha");
+            var attempt = Next(current, PvePresenter.ResolveEndpoint, "PVE_001",
+                PvePresenter.Payload("PVE_001", new[] { first, null, null, null, null }, "nearest", Rules));
+            current = Project(session, attempt);
+            Require(current.Receipt?.Accepted == false && current.Receipt.ErrorCode == "DRAGON_INELIGIBLE" &&
+                current.State.Pve.History.Count == 0, "Under-age dragon must not enter PvE");
+            Require(current.State.Account.Uid == uid && !current.State.World.Enabled && !current.State.Core.Enabled,
+                "P1 scope drifted");
+        }
+        // Routine non-battle replies intentionally omit archive data. Compare
+        // like-for-like projections and verify the full archive independently.
+        byte[] saved = IslandSnapshotCodec.EncodeView(current.State, includeHistory: false);
+        using (var reopened = new IslandSession(directory, () => now, expeditions: false, survival: false))
+        {
+            var restored = Project(reopened);
+            Require(restored.Sequence == current.Sequence && restored.State.Pve.History.Count == 0 &&
+                saved.SequenceEqual(IslandSnapshotCodec.EncodeView(restored.State, includeHistory: false)),
+                "FTUE save changed at same timestamp on reopen");
+        }
+        Require(new FileInfo(Path.Combine(directory, "island.sav")).Length > 0 &&
+                new FileInfo(Path.Combine(directory, "island.bak")).Length > 0, "Both save files must exist");
+        Console.WriteLine("PASS Alpha P1 first 30 simulated minutes: 11 tutorial steps, harvest/build/feed, growth gate, save/reopen");
+    }
+
+    // PvE 1–4 require a mature team. A separate disposable QA fixture
+    // exercises all four battles through the real session and codecs, not
+    // an override of the fresh player's frozen growth or balance.
+    static void AlphaFourStageReplay(string directory)
+    {
+        const long now = 1800000000;
+        IslandReply current;
+        var records = new List<byte[]>();
+        using (var session = new IslandSession(directory, () => now, expeditions: false, survival: false))
+        {
+            var initial = session.Handle(new IslandRequest());
+            var island = initial.State;
+            island.Account.TutorialDone = true;
+            island.Account.LeaderName = Leader;
+            island.Account.HqLevel = 2;
+            island.Dragons.AddRange(FakeIsland.CreateBreeding(now).Dragons.Where(d =>
+                d.Id == "DRG_A2" || d.Id == "DRG_A4" || d.Id == "DRG_A6"));
+            island.Pve.FirstWins.Clear();
+            current = Project(session);
+            for (int stage = 1; stage <= 4; stage++)
+            {
+                string id = $"PVE_{stage:000}";
+                Require(PvePresenter.LockReason(current.State, Rules.Pve.Get(id), Lang.Vi) == null, "Stage unexpectedly locked " + id);
+                var party = new[] { "DRG_A2", "DRG_A4", "DRG_A6", null, null };
+                var request = Next(current, PvePresenter.ResolveEndpoint, id, PvePresenter.Payload(id, party, "nearest", Rules));
+                current = Project(session, request); CheckWrite(current, request);
+                Require(current.Receipt.Battle is { Win: true, FirstWin: true }, "QA mature squad failed " + id);
+                var bytes = BattleBytes(current.Receipt.Battle);
+                records.Add(bytes);
+                var duplicate = Project(session, request); CheckWrite(duplicate, request);
+                Require(bytes.SequenceEqual(BattleBytes(duplicate.Receipt.Battle)) && duplicate.State.Pve.History.Count == stage,
+                    "Retry duplicated battle history");
+                current = duplicate;
+            }
+        }
+        using (var reopened = new IslandSession(directory, () => now, expeditions: false, survival: false))
+        {
+            var restored = Project(reopened);
+            Require(restored.Sequence == current.Sequence && restored.State.Pve.History.Count == 4 &&
+                restored.State.Account.Uid == current.State.Account.Uid, "Replay archive lost on reopen");
+            var saved = IslandSnapshotCodec.EncodeView(restored.State);
+            for (int i = 0; i < 4; i++)
+            {
+                var battle = restored.State.Pve.History[i].Outcome;
+                Require(records[3-i].SequenceEqual(BattleBytes(battle)), "Battle history changed");
+                var playback = DemoReplay.Playback(battle, Rules);
+                Require(playback != null, "Missing replay");
+                playback.AdvanceTo(ReplayPresenter.EndTick(battle));
+                Require(playback.Finished, "Replay did not finish");
+            }
+            Require(saved.SequenceEqual(IslandSnapshotCodec.EncodeView(restored.State)), "Replay mutated saved player");
+        }
+        Console.WriteLine("PASS Alpha P1 PvE 001–004, idempotent retry and archived replay (mature disposable fixture)");
+    }
+
+    static async Task AlphaLaunchScope(string directory)
+    {
+        string executable = Path.Combine(AppContext.BaseDirectory,
+            OperatingSystem.IsWindows() ? "Dravio.IslandServer.exe" : "Dravio.IslandServer");
+        var survival = Environment.GetEnvironmentVariable("DRAVIO_SURVIVAL");
+        var flights = Environment.GetEnvironmentVariable("DRAVIO_EXPEDITIONS");
+        try
+        {
+            Environment.SetEnvironmentVariable("DRAVIO_SURVIVAL", "1");
+            Environment.SetEnvironmentVariable("DRAVIO_EXPEDITIONS", "1");
+            using var child = new IslandConnection(executable, directory, p1Only: true);
+            var view = await child.Exchange(new IslandRequest());
+            Require(view.Error == null && !view.State.Core.Enabled && !view.State.World.Enabled && !child.Realtime,
+                "Alpha client leaked inherited experimental flags");
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("DRAVIO_SURVIVAL", survival);
+            Environment.SetEnvironmentVariable("DRAVIO_EXPEDITIONS", flights);
+        }
+        Console.WriteLine("PASS Alpha P1 private child ignores inherited feature flags");
+    }
+
     static byte[] BattleBytes(BattleOutcome battle) =>
         IslandSnapshotCodec.EncodeViewReceipt(new FakeReceipt { Battle = battle });
 
@@ -751,6 +912,9 @@ internal static class Program
             ConfigHandoffTests.Run();
             await CampaignPendingRestart(Path.Combine(root.FullName, "pending-restart"));
             await PlayerConnection(Path.Combine(root.FullName, "Trở về đảo"));
+            await AlphaLaunchScope(Path.Combine(root.FullName, "alpha-child"));
+            AlphaFirstThirtyMinutes(Path.Combine(root.FullName, "alpha-ftue"));
+            AlphaFourStageReplay(Path.Combine(root.FullName, "alpha-pve"));
             string realtime = Environment.GetEnvironmentVariable("DRAVIO_TEST_REALTIME");
             if (!string.IsNullOrEmpty(realtime))
                 await RealtimePlayer(realtime, Path.Combine(root.FullName, "Đảo thời gian thực"));

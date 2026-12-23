@@ -88,6 +88,37 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Initial_island_frames_buildings_and_paths_reuse_mesh_until_footprints_change()
+        {
+            var state = FakeIsland.CreateNew(Now);
+            var buildings = BuildingPresenter.Scene(state, Now, Lang.Vi, P1Rules.Default.Buildings);
+            _world = IslandWorld.Create();
+            var camera = _world.Camera;
+            camera.Cam.aspect = 16f / 9f;
+            _world.Sync(buildings, null);
+            yield return null;
+            var bounds = buildings.Select(b => new Vector3(b.X + b.Footprint / 2f, 0, b.Y + b.Footprint / 2f)).ToArray();
+            var mean = bounds.Aggregate(Vector3.zero, (sum, point) => sum + point) / bounds.Length;
+            var screen = camera.Cam.WorldToViewportPoint(mean);
+            Assert.That(screen.x, Is.InRange(.24f, .58f), "Buildings stay in central/left free region");
+            Assert.That(screen.y, Is.InRange(.23f, .76f));
+            var detail = Part("GroundDetails");
+            var mesh = detail.GetComponent<MeshFilter>().sharedMesh;
+            Assert.Greater(detail.GetComponent<GroundDetails>().PathCount, 0);
+            Assert.IsNull(detail.GetComponent<Collider>());
+            Assert.IsTrue(detail.GetComponent<Renderer>().receiveShadows);
+            _world.Sync(buildings, null);
+            Assert.AreSame(mesh, detail.GetComponent<MeshFilter>().sharedMesh);
+            _world.SetGridEmphasis(true);
+            Assert.IsFalse(detail.gameObject.activeSelf);
+            _world.SetGridEmphasis(false);
+            Assert.IsTrue(detail.gameObject.activeSelf);
+            _world.Sync(buildings.Take(1).ToList(), null);
+            Assert.AreEqual(0, detail.GetComponent<GroundDetails>().PathCount);
+            Assert.AreNotSame(mesh, detail.GetComponent<MeshFilter>().sharedMesh);
+        }
+
+        [UnityTest]
         public IEnumerator Overview_reduces_geometry_and_preserves_actor_identity_through_both_zoom_thresholds()
         {
             var state = FakeIsland.Create(Now);

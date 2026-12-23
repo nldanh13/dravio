@@ -7,3 +7,6 @@ Land colors #98CB58/#629E48, sand #E6D29E, rocks #B6B3A0, water #78E1D2/#258FBC;
  
 ## Verification
 Pure geometry, tier, fog and detail tests included in dotnet. PlayMode assertions for actual renderers/settings and authoritative scene; existing CI lacks a Unity runner, so shader import/Editor/PlayMode and Android evidence remain unverified. Run Unity 6000.6 PlayMode and inspect actual shadows, no ghost cast, foliage, sea/foam seams, low/medium/high switch and close/far fog, night/reduced motion, hidden scene/global state restoration; confirm known authoritative anchors and no invented occupancy. Profile 120s camera script on actual Adreno610/Mali-G52 and higher tiers with Frame Debugger: shadow map resolution/cascades, GPU/CPU p95, draw calls/thermal. Target 30 FPS low/mid, 60 high, not measured. Reduce shadow distance/quality or use blob if budget fails. No freeze pin updates.
+
+## Alpha P1 visual retune (23/12/2026)
+Linear color space; warm sun intensity 1.15, ambient neutral pastel, olive/meadow fallback #7BA257/#AECB70, softer contact shadow opacity and reduced built-area lift. GroundDetails now contains at most 12 decorative connected trail segments (not gameplay routes) in its existing mesh, using actual visual clearances only, hidden at overview/placement, no new collider or draw call. See ALPHA-P1-PLAYTEST.md for acceptance, no device evidence yet.
