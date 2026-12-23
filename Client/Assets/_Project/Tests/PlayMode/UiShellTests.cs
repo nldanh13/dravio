@@ -1843,8 +1843,8 @@ namespace Dravio.Tests
             yield return null;
             Assert.IsFalse(_root.LayerRoot(UiRoot.Layer.Scene).gameObject.activeSelf, "ngoài đảo: ẩn nhãn cảnh");
             Assert.IsFalse(_root.LayerRoot(UiRoot.Layer.Hud).gameObject.activeSelf);
-            var bg = _root.LayerRoot(UiRoot.Layer.Screen).GetComponentInChildren<UnityEngine.UI.Image>();
-            Assert.AreEqual(1f, bg.color.a, 0.001f, "nền màn đặc, không thấy đảo xuyên qua");
+            var bg = UxId.Find(_root.transform, "quest").GetComponent<UnityEngine.UI.Image>();
+            Assert.AreEqual(1f, bg.color.a, 0.001f, "khung cửa sổ đặc, không thấy đảo xuyên qua chữ");
             _root.CloseAllScreens();
             yield return null;
             Assert.IsTrue(_root.LayerRoot(UiRoot.Layer.Scene).gameObject.activeSelf);

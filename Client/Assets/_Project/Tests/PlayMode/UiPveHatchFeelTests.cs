@@ -148,10 +148,10 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
-        public IEnumerator Only_start_battle_is_honey_and_the_map_fits_with_pinned_buttons()
+        public IEnumerator Each_pve_screen_has_one_honey_button_and_the_map_fits_with_pinned_buttons()
         {
             yield return Open("pve?stage=PVE_004");
-            Assert.IsEmpty(Primaries(UiRoot.Layer.Screen), "bản đồ chỉ có viên kem");
+            CollectionAssert.AreEqual(new[] { "pve.prepare" }, Primaries(UiRoot.Layer.Screen));
             AssertOnScreen("pve.prepare");
             AssertOnScreen("pve.map");
             yield return Open("pve_prep?stage=PVE_004");
@@ -200,6 +200,98 @@ namespace Dravio.Tests
             }
             // Hàng nút nằm dưới thân cuộn, không nằm trong thân.
             Assert.IsNull(Node("result.home").GetComponentInParent<ScrollRect>());
+        }
+
+        [UnityTest]
+        public IEnumerator Result_footer_is_two_equal_columns_and_replay_is_a_pill([Values(false, true)] bool win, [Values(1f, 1.5f)] float scale)
+        {
+            DisplaySettings.TextScale = scale;
+            yield return ShowResult(Outcome(_ctx.State, win));
+            var footer = Node("result.home").parent;
+            Assert.AreEqual(2, footer.Cast<Transform>().Count(t => t.gameObject.activeSelf));
+            Rect home = Dp(Node("result.home")), main = Dp((RectTransform)footer.Cast<Transform>().Last(t => t.gameObject.activeSelf));
+            Assert.Less(home.xMax, main.xMin, "Về đảo bên trái");
+            Assert.AreEqual(home.width, main.width, 0.5f);
+            Assert.AreEqual(home.yMin, main.yMin, 0.5f);
+            Assert.IsNull(Node("result.home").GetComponentInParent<ScrollRect>());
+            foreach (string id in new[] { "result.home", "result.retry", "result.replay" }) AssertOnScreen(id);
+            var replay = Node("result.replay").GetComponent<UiButton>();
+            Assert.AreEqual(ButtonKind.Secondary, replay.Kind);
+            Assert.IsNotNull(replay.Background.transform.Find("Play").GetComponent<Image>().sprite);
+        }
+
+        [UnityTest]
+        public IEnumerator Locked_map_nodes_have_discs_and_captions_clear_of_the_vertical_links()
+        {
+            _ctx.State.Account.HqLevel = 3;
+            yield return Open("pve?stage=PVE_004");
+            var map = Node("pve.map");
+            var links = map.Cast<Transform>().Where(t => t.gameObject.activeSelf && t.name == "Link").Select(t => Dp((RectTransform)t)).ToArray();
+            Assert.AreEqual(19, links.Length);
+            int captions = 0;
+            for (int i = 6; i <= 20; i++)
+            {
+                var node = Node("pve.node.PVE_" + i.ToString("000", System.Globalization.CultureInfo.InvariantCulture));
+                Assert.AreNotEqual(Tokens.BgPanelOpaque, node.GetComponent<Image>().color, "màn khóa phải thấy nền tròn");
+                var caption = node.Find("Notes/Lock");
+                if (caption == null) continue;
+                captions++;
+                var rect = Dp((RectTransform)caption);
+                foreach (var link in links) Assert.IsFalse(rect.Overlaps(link), "nhãn khóa màn " + i + " bị vạch nối đâm qua");
+            }
+            Assert.Greater(captions, 0);
+            foreach (string id in new[] { "pve.card.footer", "pve.prepare" }) AssertOnScreen(id);
+            Assert.IsNull(Node("pve.card.footer").GetComponentInParent<ScrollRect>());
+        }
+
+        [UnityTest]
+        public IEnumerator Empty_squad_slots_are_dashed_cards()
+        {
+            yield return Open("pve_prep?stage=PVE_004");
+            int empty = 0;
+            for (int i = 0; i < 5; i++)
+            {
+                bool filled = Find("prep.slot.level." + i) != null;
+                if (!filled) empty++;
+                Assert.AreEqual(!filled, Node("prep.slot." + i).Find("Dashed") != null, "ô " + (i + 1));
+            }
+            Assert.Greater(empty, 0);
+        }
+
+        [UnityTest]
+        public IEnumerator Replay_arena_spans_the_width_and_skip_matches_the_other_pills()
+        {
+            _ctx.LastBattle = Outcome(_ctx.State, true);
+            _root.Open("battle_replay");
+            yield return Settle();
+            Rect skip = Dp(Node("replay.skip")), pause = Dp(Node("replay.pause")), arena = Dp(Node("replay.arena"));
+            Assert.AreEqual(ButtonKind.Secondary, Node("replay.skip").GetComponent<UiButton>().Kind);
+            Assert.AreEqual(pause.height, skip.height, 0.5f);
+            Assert.AreEqual(pause.yMin, skip.yMin, 0.5f);
+            var safe = Dp((RectTransform)Node("replay.arena").parent.parent);
+            Assert.AreEqual(safe.width, arena.width, 0.5f);
+            Assert.LessOrEqual(arena.yMax, skip.yMin + 0.5f, "sân không chui dưới hàng nút");
+        }
+
+        [UnityTest]
+        public IEnumerator Quest_rewards_never_reach_the_claim_button()
+        {
+            int measured = 0;
+            foreach (string tab in new[] { "main", "daily", "weekly" })
+            {
+                yield return Open("quest?tab=" + tab);
+                foreach (var row in UxId.All(_root.transform, false).Where(u => u.Value == "quest.row" && u.gameObject.activeInHierarchy))
+                {
+                    var button = row.GetComponentInChildren<UiButton>(false);
+                    var rewards = row.transform.Find("Rewards");
+                    if (button == null || rewards == null) continue;
+                    float edge = Dp((RectTransform)button.transform).xMin;
+                    foreach (Transform cell in rewards)
+                        Assert.LessOrEqual(Dp((RectTransform)cell).xMax, edge - 8f, tab + " " + row.name + " " + cell.name);
+                    measured++;
+                }
+            }
+            Assert.Greater(measured, 0);
         }
 
         [UnityTest]

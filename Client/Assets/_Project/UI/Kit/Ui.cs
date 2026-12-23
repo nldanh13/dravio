@@ -64,7 +64,7 @@ namespace Dravio.UI.Kit
         public static Image Image(Transform parent, string name, Color color, float radius = 0, bool raycast = false)
         {
             var rt = Node(name, parent);
-            var img = rt.gameObject.AddComponent<Image>();
+            Image img = rt.gameObject.AddComponent<UiImage>();
             img.color = color;
             img.raycastTarget = raycast;
             if (radius > 0)
@@ -200,6 +200,32 @@ namespace Dravio.UI.Kit
             shadow.effectDistance = new Vector2(0, -2);
         }
 
+        /// <summary>
+        /// Chân nổi: bản sao đặc màu <paramref name="edge"/> nằm dưới hình <paramref name="depth"/> dp, cho cảm giác khối đồ chơi.
+        /// Không thêm node hay lượt vẽ.
+        /// </summary>
+        public static Shadow Bevel(Graphic g, Color edge, float depth = BevelDepth)
+        {
+            var shadow = g.gameObject.AddComponent<Shadow>();
+            edge.a = 1;
+            shadow.effectColor = edge;
+            shadow.effectDistance = new Vector2(0, -depth);
+            return shadow;
+        }
+
+        public const float BevelDepth = 3;
+
+        /// <summary>Viền sáng mảnh ở cạnh trên.</summary>
+        public static Image Shine(RectTransform host, float radius)
+        {
+            var img = Image(host, "Shine", new Color(1, 1, 1, 0.7f));
+            img.sprite = SpriteFactory.Shine(radius, 1.5f);
+            img.type = UnityEngine.UI.Image.Type.Sliced;
+            Stretch(img.rectTransform);
+            Le(img).ignoreLayout = true;
+            return img;
+        }
+
         /// <summary>Nút theo loại; kích thước mặc định theo token (≥ 48 dp chạm).</summary>
         public static UiButton Button(Transform parent, ButtonKind kind, string label, string uxId, Vector2? size = null)
         {
@@ -237,10 +263,12 @@ namespace Dravio.UI.Kit
                 float slop = CanvasFit.TouchSlop(Mathf.Min(sz.x, sz.y));
                 b.Background.raycastPadding = new Vector4(-slop, -slop, -slop, -slop);
             }
-            // Nút phụ và nút phẳng (tab, ô chọn) không dùng art có viền trong: nền lì + bóng ấm.
+            // Nút phụ và nút phẳng (tab, ô chọn) không dùng art có viền trong: nền lì.
             b.Skinned = kind != ButtonKind.Secondary && kind != ButtonKind.Flat &&
                 Skin.Apply(b.Background, "button." + kind.ToString().ToLowerInvariant());
-            if (kind == ButtonKind.Secondary || kind == ButtonKind.Flat) SoftShadow(b.Background);
+            // Mọi nút nổi khối: chân đậm 3 dp phía dưới, viền sáng phía trên. Màu theo trạng thái ở UiButton.ApplyVisual.
+            b.Edge = Bevel(b.Background, Tokens.FrameWoodDark);
+            if (!b.Skinned && kind != ButtonKind.Round) b.Gloss = Shine(bgRt, radius);
 
             b.Outline = Ring(bgRt, "Outline", Tokens.TextSecondary, kind == ButtonKind.Round ? 64 : radius,
                 kind == ButtonKind.Secondary && !DisplaySettings.HighContrast ? 1.5f : 2f);
@@ -454,6 +482,8 @@ namespace Dravio.UI.Kit
             return Mathf.Max(minimum, Mathf.Ceil(height));
         }
 
+        const int ScrollFade = 8;
+
         /// <summary>Vùng cuộn dọc; trả về Content để thêm phần tử (có VerticalLayoutGroup + ContentSizeFitter).</summary>
         public static RectTransform ScrollV(RectTransform area, float spacing, out ScrollRect scroll)
         {
@@ -463,7 +493,10 @@ namespace Dravio.UI.Kit
             scroll.movementType = ScrollRect.MovementType.Clamped;
             var viewport = Node("Viewport", area);
             Stretch(viewport);
-            viewport.gameObject.AddComponent<RectMask2D>();
+            // Mép cắt nới ra 8 dp và mờ dần: dấu tiếng Việt, chân nút ở mép không bị xén, dòng cuộn dở mờ đi thay vì đứt ngang.
+            var mask = viewport.gameObject.AddComponent<RectMask2D>();
+            mask.padding = new Vector4(-4, -ScrollFade, -4, -ScrollFade);
+            mask.softness = new Vector2Int(0, ScrollFade);
             var hit = viewport.gameObject.AddComponent<Image>();
             hit.color = new Color(0, 0, 0, 0);
             var content = Node("Content", viewport);

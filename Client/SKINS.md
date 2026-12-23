@@ -51,6 +51,13 @@ approve icon.res.gold = sha256:<64 hex> 64x64 by:<người duyệt> on:2026-12-0
 - `color.battle.bg`
 - `color.battle.enemy`
 - `color.boot.bg`
+- `color.frame.wood`
+- `color.frame.wood_dark`
+- `color.frame.plank`
+- `color.frame.lip`
+- `color.frame.paper_warm`
+- `color.button.edge`
+- `color.backdrop.sea`
 - `color.quest.collect`
 - `color.quest.build`
 - `color.quest.dragon`

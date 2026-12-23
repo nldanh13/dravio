@@ -11,11 +11,11 @@ Chọn màn PvE và vào chuẩn bị. Vào từ nút PvE ở HUD (S20), dòng V
 | `name_vi`, `description_vi` | Tiêu đề và một câu mô tả |
 | `unlock_hq`, `previous_stage_id`, `unlock_requirements` | Khóa: "Nhà chính {n}" hoặc "Thắng màn {m} trước"; tuổi tối thiểu, sức khỏe ≥ 40 hiện ở pve_prep |
 | `enemy_lineup` | Chip kẻ địch: biểu tượng + nguyên tố (chữ) + cấp |
-| `recommended_dragon_level`, `recommended_team_size`, `recommended_roles` | "Gợi ý: cấp 21 · 2 rồng · vai trò bất kỳ" + chữ nhỏ "gợi ý, không bắt buộc" |
+| `recommended_dragon_level`, `recommended_team_size`, `recommended_roles` | "Gợi ý: Cấp 21 · 2 rồng" (vai trò không hiện trên thẻ) |
 | `first_win` | Thưởng lần đầu (vàng, thức ăn, vật phẩm, **trứng** {loài}, XP mỗi rồng); đã nhận thì gạch và ✓ |
-| `repeat_win`, `repeat_reward_cap_account_per_day` = 3, phạm vi `account_all_pve_stages` | "Thưởng lặp · còn {n}/3 hôm nay (chung mọi màn)" |
+| `repeat_win`, `repeat_reward_cap_account_per_day` = 3, phạm vi `account_all_pve_stages` | "Thưởng lặp: {n}/3" |
 | `win_condition`, `timeout_seconds` = 180 | "Hạ hết kẻ địch trong 3 phút" |
-| `on_defeat` | Dòng cố định "Thua không mất rồng hay tài nguyên" |
+| `on_defeat` | Không hiện trên thẻ; chỉ nhắc ở kết quả khi thua |
 | `boss_phase_config` | Chip "Trùm · {n} giai đoạn" |
 
 ## 3. Bố cục
@@ -37,7 +37,7 @@ Thanh trên: ← · "PvE" · tab vùng (C-07) · ×. Trái 62%: bản đồ cu�
 4. Hết thưởng lặp: vẫn đánh được; thẻ ghi "Hết thưởng lặp hôm nay · vẫn nhận XP?" theo `repeat_win` (nếu dữ liệu không cho XP thì ghi "Không có thưởng").
 
 ## 6. Câu chữ
-`ui.pve.suggest` "Gợi ý: cấp {lv} · {n} rồng · {roles}" · `ui.pve.not_required` "gợi ý, không bắt buộc" · `ui.pve.repeat_left` "Thưởng lặp còn {n}/3 hôm nay (chung mọi màn)" · `ui.pve.no_loss` "Thua không mất rồng hay tài nguyên" · `ui.pve.locked_hq` "Cần Nhà chính {n}" · `ui.pve.locked_prev` "Thắng màn {m} trước".
+`ui.pve.suggest` "Gợi ý: Cấp {lv} · {n} rồng" · `ui.pve.repeat_left` "Thưởng lặp: {n}/3" · `ui.pve.no_loss` "Thua không mất rồng hay tài nguyên" · `ui.pve.locked_hq` "Cần Nhà chính {n}" · `ui.pve.locked_prev` "Thắng màn {m} trước".
 
 ## 7. Chấp nhận
 1. Đánh lại màn vừa đánh từ đảo ≤ 3 chạm (PvE → Đánh nhanh → kết quả).

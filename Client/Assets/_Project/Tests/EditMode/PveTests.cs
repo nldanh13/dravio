@@ -113,7 +113,7 @@ namespace Dravio.Tests
             Assert.IsTrue(vm.Nodes.Any(n => n.LockText == "NC 5"));
             Assert.IsTrue(vm.Nodes[3].Boss);
             Assert.AreEqual("4. Tổ Vua Bọ", vm.Card.TitleText);
-            Assert.AreEqual("Thưởng lặp còn 2/3 hôm nay (chung mọi màn)", vm.Card.RepeatLeftText);
+            Assert.AreEqual("Thưởng lặp: 2/3", vm.Card.RepeatLeftText);
             Assert.IsTrue(vm.Card.FirstWin.Any(w => w.NameText == "Trứng Rồng Gai Lá" || w.Id == "DRG_005"));
             Assert.IsTrue(vm.Card.Prepare.Enabled);
             Assert.AreEqual("pve_prep?stage=PVE_004", vm.Card.Prepare.Target);

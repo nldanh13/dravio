@@ -1,6 +1,7 @@
 using System.Text;
 using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
+using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
 using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
@@ -12,11 +13,11 @@ namespace Dravio.UI.Screens
     /// <summary>
     /// Tiến trình Nhà chính, mẫu K3 (S54, H01 §4 hàng <c>progress</c>, H05 §6, D20.41). Trái: thẻ Nhà chính kế
     /// (giá cần/có, thời gian, điều kiện √/✕, việc đang chạy). Phải: Mở khóa ở cấp kế. Nút chính Tới Nhà chính.
-    /// Chỉ đọc, không dự báo kinh tế.
+    /// Ảnh Nhà chính đứng đầu thẻ. Chỉ đọc, không dự báo kinh tế.
     /// </summary>
     public sealed class ProgressScreen : ViewBase
     {
-        const float SideW = 320;
+        const float SideW = 288, ArtSize = 112;
 
         ScreenChrome _chrome;
         RectTransform _card, _unlocks;
@@ -85,19 +86,28 @@ namespace Dravio.UI.Screens
         void BuildCard()
         {
             Pve.Clear(_card);
-            Ui.Text(_card, "Current", _vm.CurrentText, Tokens.TypeLabel, Tokens.TextSecondary, wrap: true);
+            // Ảnh Nhà chính cạnh mốc: nhìn là biết đang nói về công trình nào.
+            var head = Ui.Node("Head", _card);
+            Ui.Row(head, Tokens.Space3);
+            var art = BuildingArt.Create(head, BuildingCatalog.Hq, "", false);
+            Ui.Size(art, ArtSize, ArtSize);
+            UxId.Tag(art.gameObject, "progress.art");
+            var titles = Ui.Node("Titles", head);
+            Ui.Column(titles, Tokens.Space1);
+            Ui.Size(titles, 0, null, 1);
+            Ui.Text(titles, "Current", _vm.CurrentText, Tokens.TypeBody, Tokens.TextSecondary, wrap: true);
             if (_vm.MaxText != null)
             {
-                var max = Ui.Text(_card, "Max", _vm.MaxText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
+                var max = Ui.Text(titles, "Max", _vm.MaxText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
                 UxId.Tag(max.gameObject, "progress.max");
                 return;
             }
-            var next = Ui.Text(_card, "Next", _vm.NextText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
+            var next = Ui.Text(titles, "Next", _vm.NextText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
             UxId.Tag(next.gameObject, "progress.next");
 
             if (_vm.JobText != null)
             {
-                var job = Ui.Text(_card, "Job", _vm.JobText, Tokens.TypeBody, Tokens.Info, TextAnchor.UpperLeft, true, FontStyle.Bold);
+                var job = Ui.Text(titles, "Job", _vm.JobText, Tokens.TypeBody, Tokens.Info, TextAnchor.UpperLeft, true, FontStyle.Bold);
                 UxId.Tag(job.gameObject, "progress.job");
             }
             foreach (var c in _vm.Cost)
@@ -119,7 +129,6 @@ namespace Dravio.UI.Screens
                 var t = Ui.Text(_card, "Condition", (met ? "√ " : "✕ ") + text, Tokens.TypeBody, met ? Tokens.SuccessText : Tokens.DangerText, TextAnchor.UpperLeft, true);
                 UxId.Tag(t.gameObject, "progress.condition");
             }
-            Ui.Text(_card, "Note", _vm.NoteText, Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.UpperLeft, true);
         }
 
         void BuildUnlocks()
@@ -133,14 +142,15 @@ namespace Dravio.UI.Screens
                 Ui.Size(row, null, 44);
                 UxId.Tag(row.gameObject, "progress.unlock");
                 Ui.Row(row.rectTransform, Tokens.Space2).padding = new RectOffset(10, 8, 4, 4);
-                var dot = Ui.Image(row.rectTransform, "Kind", KindColor(kind), 6);
-                Ui.Size(dot, 12, 12);
+                var icon = Ui.Image(row.rectTransform, "Kind", Color.white);
+                string hud = kind == "dragon" ? "dragons" : kind == "pve" ? "pve" : kind == "island" ? "world" : "build";
+                icon.sprite = Skin.Sprite("icon.hud." + hud) ?? SpriteFactory.HudIcon(hud);
+                icon.preserveAspect = true;
+                if (icon.sprite == null) icon.color = Color.clear;
+                Ui.Size(icon, 24, 24);
                 var t = Ui.Text(row.rectTransform, "Text", text, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
                 Ui.Size(t, null, 36, 1);
             }
         }
-
-        static Color KindColor(string kind) =>
-            kind == "dragon" ? Tokens.BrandPrimary : kind == "pve" ? Tokens.DangerText : kind == "island" ? Tokens.SuccessText : Tokens.Info;
     }
 }

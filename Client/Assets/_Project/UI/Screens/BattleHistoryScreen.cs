@@ -36,7 +36,7 @@ namespace Dravio.UI.Screens
             var chrome = ScreenChrome.Build((RectTransform)transform, "battle_history", Ctx.Root);
             chrome.Title.text = Loc.Get("ui.pve.history");
             long.TryParse(Link.Arg("record"), NumberStyles.None, CultureInfo.InvariantCulture, out _selected);
-            _score = Line(chrome.TopRight, "score", "", Tokens.Info, Tokens.TypeBody);
+            _score = Line(chrome.TopRight, "score", "", Tokens.TextPrimary, Tokens.TypeBody);
             _list = Column(chrome.Body, true, out _listScroll);
             _detail = Column(chrome.Body, false, out _detailScroll);
             _prepare = ActionButton(chrome.PrimaryHost, "prepare", "ui.history.prepare", false);

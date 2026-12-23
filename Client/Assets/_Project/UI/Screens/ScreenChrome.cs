@@ -8,12 +8,15 @@ using UnityEngine.UI;
 namespace Dravio.UI.Screens
 {
     /// <summary>
-    /// Cây node chuẩn của màn L3 (H01 §3): nền, TopBar 52 (Back · Title · TopRight · Close), Body,
-    /// PrimaryAction neo DP cách mép 16 dp. Nền tràn viền; nội dung nằm trong safe area.
+    /// Cây node chuẩn của màn L3 (H01 §3): cửa sổ gỗ kem nổi 92% trên nền đảo mờ, TopBar 52 trên bảng gỗ
+    /// (Back · Title · TopRight · Close), Body, PrimaryAction neo dưới phải. Riêng màn tạo thủ lĩnh (chưa có đảo) tràn viền.
     /// </summary>
     public sealed class ScreenChrome
     {
+        /// <summary>Vùng nội dung: lòng cửa sổ, hoặc cả vùng an toàn với màn tràn viền.</summary>
         public RectTransform Safe;
+        /// <summary>Lề giữa mép vùng nội dung và Body/nút chính.</summary>
+        public float Margin { get; private set; } = Tokens.HudMargin;
         public RectTransform TopBar;
         public Text Title;
         /// <summary>Chip trạng thái nhỏ đứng ngay sau tiêu đề (vd. "Đã mở 1/30 loài"); null khi màn không dùng.</summary>
@@ -29,17 +32,26 @@ namespace Dravio.UI.Screens
         public static ScreenChrome Build(RectTransform host, string screenId, UiRoot root)
         {
             var c = new ScreenChrome();
-            var bg = Ui.Panel(host, "Background", 0, slot: null);
-            Ui.Stretch(bg.rectTransform);
-            // Nền màn L3: art riêng của màn, không có thì nền chung, không có nữa thì màu panel tạm.
-            if (Skin.Sprite("bg.screen." + screenId) != null) Skin.Apply(bg, "bg.screen." + screenId);
-            else if (!Skin.Apply(bg, "bg.screen"))
-                bg.color = Tokens.BgPanelOpaque; // nền tạm đặc: ngoài đảo không thấy cảnh/nhãn đảo xuyên qua
-            UxId.Tag(bg.gameObject, screenId);
-
-            c.Safe = Ui.Node("Safe", host);
-            Ui.Stretch(c.Safe);
-            c.Safe.gameObject.AddComponent<SafeAreaFitter>();
+            var safe = Ui.Node("Safe", host);
+            Ui.Stretch(safe);
+            safe.gameObject.AddComponent<SafeAreaFitter>();
+            bool floating = screenId != "leader_create";
+            if (floating)
+            {
+                c.Safe = GameWindow.Build(safe, screenId);
+                c.Margin = Tokens.Space3;
+            }
+            else
+            {
+                c.Safe = safe;
+                var bg = Ui.Panel(host, "Background", 0, slot: null);
+                Ui.Stretch(bg.rectTransform);
+                bg.transform.SetAsFirstSibling();
+                // Nền màn L3: art riêng của màn, không có thì nền chung, không có nữa thì màu panel tạm.
+                if (Skin.Sprite("bg.screen." + screenId) != null) Skin.Apply(bg, "bg.screen." + screenId);
+                else if (!Skin.Apply(bg, "bg.screen")) bg.color = Tokens.BgPanelOpaque;
+                UxId.Tag(bg.gameObject, screenId);
+            }
 
             c.TopBar = Ui.Node("TopBar", c.Safe);
             c.TopBar.anchorMin = new Vector2(0, 1);
@@ -47,6 +59,7 @@ namespace Dravio.UI.Screens
             c.TopBar.pivot = new Vector2(0.5f, 1);
             c.TopBar.sizeDelta = new Vector2(0, Tokens.TopBarHeight);
             c.TopBar.anchoredPosition = Vector2.zero;
+            if (floating) GameWindow.Plank(c.TopBar);
             // ‹ và × là chữ trên nền màn (Flat), không hộp vuông; ‹ chỉ hiện khi đã vào sâu hơn một tầng.
             var back = Ui.Button(c.TopBar, ButtonKind.Flat, "‹", screenId + ".top.back");
             Ui.Bold(back.Label, Tokens.TypeTitle);
@@ -69,10 +82,10 @@ namespace Dravio.UI.Screens
             close.Clicked += root.CloseAllScreens;
 
             c.Body = Ui.Node("Body", c.Safe);
-            Ui.Stretch(c.Body, Tokens.HudMargin, Tokens.HudMargin, Tokens.TopBarHeight + Tokens.Space2, Tokens.HudMargin);
+            Ui.Stretch(c.Body, c.Margin, c.Margin, Tokens.TopBarHeight + Tokens.Space2, c.Margin);
 
             c.PrimaryHost = Ui.Node("PrimaryAction", c.Safe);
-            Ui.Place(c.PrimaryHost, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin), new Vector2(10, 0));
+            Ui.Place(c.PrimaryHost, Ui.BottomLeft, new Vector2(c.Margin, c.Margin), new Vector2(10, 0));
             c._layout = c.Safe.gameObject.AddComponent<ScreenChromeLayout>();
             c._layout.Init(c, back, close, root);
             return c;
@@ -228,12 +241,12 @@ namespace Dravio.UI.Screens
             if (c.TopBar.sizeDelta != headerSize) c.TopBar.sizeDelta = headerSize;
 
             Children(c.PrimaryHost, _primary);
-            float primaryWidth = Mathf.Max(1, width - 2 * Tokens.HudMargin);
+            float primaryWidth = Mathf.Max(1, width - 2 * c.Margin);
             float primaryHeight = Flow(_primary, primaryWidth, true);
-            Place(c.PrimaryHost, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin), new Vector2(primaryWidth, primaryHeight));
-            var bottom = new Vector2(Tokens.HudMargin,
-                Tokens.HudMargin + (_primary.Count > 0 ? primaryHeight + Tokens.Space2 : 0));
-            var topOffset = new Vector2(-Tokens.HudMargin, -(headerHeight + Tokens.Space2));
+            Place(c.PrimaryHost, Ui.BottomLeft, new Vector2(c.Margin, c.Margin), new Vector2(primaryWidth, primaryHeight));
+            var bottom = new Vector2(c.Margin,
+                c.Margin + (_primary.Count > 0 ? primaryHeight + Tokens.Space2 : 0));
+            var topOffset = new Vector2(-c.Margin, -(headerHeight + Tokens.Space2));
             if (c.Body.offsetMin != bottom) c.Body.offsetMin = bottom;
             if (c.Body.offsetMax != topOffset) c.Body.offsetMax = topOffset;
         }

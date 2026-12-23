@@ -76,6 +76,20 @@ namespace Dravio.UI.Theme
         public const float NightStrokeWidth = 1f;
         public const float HighContrastStrokeWidth = 2f;
 
+        // 1.1b Cửa sổ game nổi: khung gỗ, viền kem, bảng tiêu đề, nút nổi khối
+        public static Color FrameWood => Pal("frame.wood", "#B98148");
+        public static Color FrameWoodDark => Pal("frame.wood_dark", "#7A4E26");
+        public static Color FramePlank => Pal("frame.plank", "#E8C692");
+        public static Color FrameLip => Pal("frame.lip", "#FFF3D2");
+        /// <summary>Sắc ấm phủ dần xuống đáy lòng cửa sổ.</summary>
+        public static Color PaperWarm => Pal("frame.paper_warm", "#EBCF98", 0.45f);
+        /// <summary>Chân nổi của nút vàng mật ong.</summary>
+        public static Color ButtonEdge => Pal("button.edge", "#A5681B");
+        /// <summary>Nền thay cho ảnh đảo khi không chụp được.</summary>
+        public static Color BackdropSea => Pal("backdrop.sea", "#7FB9BE");
+        public static Color BackdropDim { get { var c = BgScrim; c.a = 0.5f; return c; } }
+        public static Color WindowShadow { get { var c = BgScrim; c.a = 0.6f; return c; } }
+
         // 1.2 Nguyên tố
         public static Color Element(string id) => Skin.Palette("color.element." + id, ElementDefault(id));
 
