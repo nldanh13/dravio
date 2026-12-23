@@ -20,12 +20,6 @@
 
 ## Những lần cập nhật gần nhất
 
-### 23/12/2026 · Staging Alpha P1 kín — vận hành và checklist Play
-
-- Bổ sung mode Realtime `DRAVIO_DEPLOYMENT=alpha-p1` riêng (allowlist SHA-256, ≤50 hồ sơ, một worker/profile, không Realm, bucket chống spam, chỉ health aggregate nội bộ). Không thay UI P0, manifest, freeze hoặc cân bằng. Realm Compose vẫn dev-only.
-- Backup offline/restore đích mới với khóa chung host, kiểm toàn vẹn sav/bak và marker, không ghi đè. CI có soak 20 phiên / 180 giây, UID/receipt qua restore, drain room/socket/worker, RSS; Realm soak riêng 20 / 180 giây kiểm kết nối PostgreSQL sau drain.
-- Local: kiểm chính sách/backup synthetic 2/2 đạt; .NET/Colyseus/PostgreSQL cần runner có đủ toolchain; không tuyên bố đã dựng máy chủ thật hoặc xuất AAB. Link runbook [Staging](Docs/ALPHA-P1-STAGING.md), [Google Play](Docs/GOOGLE-PLAY-ALPHA-CHECKLIST.md). API 36, ký riêng, Data Safety, Closed track và kiểm QA/offline là gate bàn giao thủ công.
-
 ### 23/12/2026 · Android Alpha P1 — HTTPS/WSS staging candidate
 
 - Thêm build riêng cho Android P1, chung campaign/Boot/UI đảo, chỉ nhập origin HTTPS công khai lúc build và mã mời bí mật lúc chạy. Phòng `island_p1`/worker `--room-p1` duy nhất, tắt Core/Expeditions kể cả biến môi trường thử nghiệm; không Realm, không local backend, không takeover. Hai origin phải cùng một profile/instance. APK trial thường vẫn fail-closed, không đổi freeze/gate/balance, không chỉnh Look-Dev/Art Brief.
@@ -33,6 +27,13 @@
 - Menu Android Alpha staging: ARM64 IL2CPP, Linear, Vulkan → GLES3, ASTC, landscape, Internet, không BUG/QA/Development, restore setting/asset tạm. Mở khóa các khối code campaign hiện có qua compile define riêng (không đổi nội dung UI/audio/art).
 - Workspace: GameData/check-all 114 JSON + freeze đạt, toolchain/asset import/Unity source/culture/Android isolation đạt; dotnet SDK thiếu (127), npm cache thiếu dependency và npm test không nạp được SDK. Thêm ca C# fault trước/sau commit harvest/build/PvE và Node staging admission/reconnect; CI PR #354 (commit f377bbbb7866): Pre-release 15/15 + đúng lệnh dotnet run đạt (PASS staging origin/2-4-8s, fault model harvest/build/PvE, room P1 và FTUE/replay); bước npm test Backend/Realtime cũng đạt. Hai workflow phụ ban đầu bị chặn do tạo global.json đã tồn tại; dùng SDK 8 thông qua lock đã commit, không đổi global.json, chạy lại CI. Unity workflow bỏ EditMode/PlayMode vì thiếu UNITY_LICENSE. Chưa có APK, HTTPS/WSS thực tế hoặc thiết bị; không tuyên bố Alpha đạt. [Hướng dẫn staging và APK](Client/tools/ANDROID-ALPHA-STAGING.md).
 
+
+### 23/12/2026 · Staging Alpha P1 kín — vận hành và checklist Play (#355)
+
+- Bổ sung mode Realtime `DRAVIO_DEPLOYMENT=alpha-p1` riêng (allowlist SHA-256, ≤50 hồ sơ, một worker/profile, không Realm, bucket chống spam, chỉ health aggregate nội bộ). Không thay UI P0, manifest, freeze hoặc cân bằng. Realm Compose vẫn dev-only.
+- [CI backend](https://github.com/nldanh13/dravio/actions/runs/51253175194): IslandServer.Tests Release đạt; Realtime 6/6, Realm 86/86 (không skip, PITR đúng mốc đạt). [GameData](https://github.com/nldanh13/dravio/actions/runs/51253175178) đạt, local 114 JSON; policy/backup local 2/2; môi trường local không có .NET/Colyseus/pg nên test tích hợp chạy trên runner.
+- P1 thật (fixture loopback): 20 phiên/180s/1.200 reads, p95 đọc 11,85ms, ghi 113,85ms; backup/restore 61 tệp/20 hồ sơ, tất cả cùng UID/receipt; drain 0 room/worker/socket. RSS Node 89,71→84,14 MB (đỉnh 90,26 MB), worker tổng 1.051,97→1.205,07 MB (đỉnh 1.220,02 MB). Chưa kết luận không leak trong 3 phút. Realm thử riêng 20/180s, 1.200 reads, p95 34,2ms, PostgreSQL 1–16 kết nối, sau host exit về baseline, resume đúng 20 UID/receipt.
+- Runbook [Staging](Docs/ALPHA-P1-STAGING.md), [Google Play](Docs/GOOGLE-PLAY-ALPHA-CHECKLIST.md). API 36, ký ngoài repo, Data Safety, Closed track, kiểm BUG/chữ +40% là gate bàn giao. Chưa dựng TLS Internet, chưa đo 50 phiên lâu dài/máy thật hoặc xuất AAB/chứng nhận Store. Giữ các mục UI/art do luồng khác cập nhật độc lập.
 
 ### 23/12/2026 · Hiệu năng và telemetry Alpha chơi thử 7 ngày
 
