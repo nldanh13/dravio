@@ -125,6 +125,12 @@ namespace Dravio.Domain.Presenters
             {
                 vm.BubbleSpeaker = ch.Npc;
                 vm.Bubbles.AddRange(Bubbles(st == QuestRowState.Claimed ? selected.DialogueComplete : selected.DialogueStart));
+                if (st == QuestRowState.Claimed && !string.IsNullOrEmpty(selected.DialogueCompanion))
+                {
+                    // Cốt truyện chỉ có tiếng Việt nên tên người nói cũng lấy bản tiếng Việt.
+                    vm.CompanionSpeaker = SpeciesCatalog.P1.Get(TutorialPresenter.FirstSpecies).Name.Vi;
+                    vm.CompanionBubbles.AddRange(Bubbles(selected.DialogueCompanion));
+                }
             }
             return vm;
         }

@@ -2353,6 +2353,29 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Story_last_quest_of_chapter_speaks_before_moving_on()
+        {
+            _ctx.State.Quests.Claimed["STQ_004"] = _ctx.Now;
+            _ctx.State.Quests.Lifetime["hatch_eggs"] = 2;
+            _root.Open("story");
+            yield return null;
+            UxId.Find(_root.transform, "story.row.claim").GetComponent<UiButton>().SimulateClick();
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.IsTrue(_ctx.State.Quests.Claimed.ContainsKey("STQ_005"));
+            var bubble = UxId.Find(_root.transform, "story.bubble");
+            var chapter = UxId.Find(_root.transform, "story.chapter").GetComponent<UnityEngine.UI.Text>();
+            string first = chapter.text;
+            string last = "";
+            for (int i = 0; i < 8 && chapter.text == first; i++)
+            {
+                last = bubble.GetComponentInChildren<UnityEngine.UI.Text>().text;
+                bubble.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            }
+            StringAssert.StartsWith("Rồng Mộc: ", last);
+            Assert.AreNotEqual(first, chapter.text, "đọc hết thoại mới sang chương kế");
+        }
+
+        [UnityTest]
         public IEnumerator Leader_profile_tabs_and_public_view()
         {
             _root.Open("leader_profile");

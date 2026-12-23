@@ -71,7 +71,7 @@
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D02-Tutorial.md",
-      "git_blob_sha": "212c41055f86df922573493ae4099dfdca355841"
+      "git_blob_sha": "df4c28b6d6e8b5cf16377e1fb9dc99ba2689e711"
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D03-Island-Detail.md",
@@ -343,7 +343,7 @@
     },
     {
       "path": "GameData/implementation-profile.json",
-      "git_blob_sha": "ee8631700b9c297e806d7cfe1606b0d61b2dbad9"
+      "git_blob_sha": "d7d0b85827d3c65f221e14dc0cfef488c8df3567"
     },
     {
       "path": "GameData/localization/core-vi-en-v1.json",
@@ -351,7 +351,7 @@
     },
     {
       "path": "GameData/localization/gated-story-vi-en-v1.json",
-      "git_blob_sha": "a373a1ccd6e160fe9261b2399eb49be8b5ec2640"
+      "git_blob_sha": "ae1e2de3e805aa2470d9952604e491ed2b6badca"
     },
     {
       "path": "GameData/localization/p1-item-details-vi-en-v3.json",
@@ -371,7 +371,7 @@
     },
     {
       "path": "GameData/project-p1-localization.mjs",
-      "git_blob_sha": "bef3aa8b6df4b5b07c507f77c0cd96e009a7449d"
+      "git_blob_sha": "9290c6db32607b6e85c9d738e19d43cd50727305"
     }
   ],
   "notes": "Integrity lock only. CURRENT defines scope and precedence; implementation-profile defines catalog roles/flags/pins. Candidate and historical sources remain non-authoritative even if pinned. Change only with reviewed source/decision/test in same PR."

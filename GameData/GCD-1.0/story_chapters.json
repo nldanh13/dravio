@@ -5,9 +5,9 @@
  "data": [
   {
    "id": "CHP_001",
-   "name_vi": "Mầm sống",
-   "npc_name_vi": "Người giữ bến",
-   "summary_vi": "Hòn đảo cần nền móng để đàn rồng có chỗ trở về.",
+   "name_vi": "Chuyến đò trả trước",
+   "npc_name_vi": "Bà Mây",
+   "summary_vi": "Có người đã trả tiền đò cho bạn, từ rất lâu rồi.",
    "quest_ids": [
     "STQ_001",
     "STQ_002",
@@ -21,9 +21,9 @@
   },
   {
    "id": "CHP_002",
-   "name_vi": "Bờ đá",
-   "npc_name_vi": "Thợ đá",
-   "summary_vi": "Những vết khắc dẫn tới một tổ cổ.",
+   "name_vi": "Hai dấu trên cột nhà",
+   "npc_name_vi": "Cả Đẽo",
+   "summary_vi": "Cột nhà có hai chữ ký. Một của người, một thì không.",
    "quest_ids": [
     "STQ_006",
     "STQ_007",
@@ -37,9 +37,9 @@
   },
   {
    "id": "CHP_003",
-   "name_vi": "Hang sương",
-   "npc_name_vi": "Người ghi chép",
-   "summary_vi": "Ánh sáng dưới hang hé lộ nguồn tinh thể.",
+   "name_vi": "Trang sổ bị xé",
+   "npc_name_vi": "Thầy Lục",
+   "summary_vi": "Sổ gia phả thiếu đúng một trang. Trang chép về đảo này.",
    "quest_ids": [
     "STQ_011",
     "STQ_012",
@@ -53,9 +53,9 @@
   },
   {
    "id": "CHP_004",
-   "name_vi": "Đỉnh gió",
-   "npc_name_vi": "Người canh đỉnh",
-   "summary_vi": "Những ngọn gió giữ đường đến di tích.",
+   "name_vi": "Ngọn đèn trên di tích",
+   "npc_name_vi": "Ngàn",
+   "summary_vi": "Đêm nào di tích cũng sáng đèn. Ở đó đâu có ai.",
    "quest_ids": [
     "STQ_016",
     "STQ_017",
@@ -69,9 +69,9 @@
   },
   {
    "id": "CHP_005",
-   "name_vi": "Di tích",
-   "npc_name_vi": "Người giữ di tích",
-   "summary_vi": "Hộ Thần chỉ thử lòng người giữ đảo, không cần bị hủy diệt.",
+   "name_vi": "Ba tiếng chuông",
+   "npc_name_vi": "Giọng trong sương",
+   "summary_vi": "Có người đã đợi rất lâu, chỉ để hỏi bạn một câu.",
    "quest_ids": [
     "STQ_021",
     "STQ_022",

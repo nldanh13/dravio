@@ -13,6 +13,7 @@ Kể câu chuyện của đảo qua 5 chương, mỗi chương 5 nhiệm vụ v�
 | `progress_event_id` + `threshold` | Thanh "1.240/2.000"; đơn vị theo sự kiện (thức ăn, cấp công trình, màn thắng lần đầu, trứng nở…) |
 | `previous_story_quest_id` | Nhiệm vụ sau khóa tới khi nhận nhiệm vụ trước; hiện "Sau: {tên nhiệm vụ trước}" |
 | `dialogue_start_vi` / `dialogue_complete_vi` | Bong bóng thoại khi mở / khi nhận |
+| `dialogue_companion_vi` | Lời Rồng Mộc, nối ngay sau thoại hoàn thành, người nói là "Rồng Mộc" |
 | `reward` | Vàng, EXP thủ lĩnh, vật phẩm |
 | `claim_once`, `entitlement_key` | Nhận một lần; đã nhận hiện ✓ |
 
@@ -30,7 +31,7 @@ Thanh trên: ← · "Hành trình đảo" · "Chương {n}/5" · ×. Trái (≈ 
 **Đi tới** theo `progress_event_id`: `collect_*` → đảo, camera tới công trình sản xuất tương ứng; `build_steps`, `hq_level` → S23 Nhà chính; `pve_first_wins` → S40 màn kế tiếp; `hatch_eggs` → S36; `feed_food` → S30.
 
 ## 5. Nhận thưởng
-`UI_story_claim` → bong bóng NPC đọc `dialogue_complete_vi` (chạm để qua, ≤ 60 ký tự mỗi bong bóng) → C-18 thưởng. Nhiệm vụ cuối chương: thẻ "Hết chương {n}" 1,5 giây rồi tự cuộn sang chương kế.
+`UI_story_claim` → bong bóng NPC đọc `dialogue_complete_vi`, rồi Rồng Mộc nói `dialogue_companion_vi` (chạm để qua, ≤ 60 ký tự mỗi bong bóng) → C-18 thưởng. Nhiệm vụ cuối chương: thẻ "Hết chương {n}" 1,5 giây; đọc hết thoại mới sang chương kế, để không mất câu chốt chương.
 
 > **Chốt:** GSD đặt `confirmation_required: true` cho `UI_story_claim`. Nhận thưởng không tốn gì và không hoàn tác được theo hướng có hại, nên UI **không** hiện hộp xác nhận (D21.39 đứng trên GameData). Xem [mục lục §3](README.md#3-các-điểm-đã-chốt).
 

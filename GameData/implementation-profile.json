@@ -511,12 +511,12 @@
     {
       "path": "GameData/GCD-1.0/story_chapters.json",
       "role": "gated_design",
-      "git_blob_sha": "a3fe9c97b2a8b67f6210b5084dfc106da02b7d1c"
+      "git_blob_sha": "9c33e240084e51e18a6b5336bfffb143c3297517"
     },
     {
       "path": "GameData/GCD-1.0/story_quests.json",
       "role": "gated_design",
-      "git_blob_sha": "9b711033d56fa4b35afb0a7ee1366339efe1c577"
+      "git_blob_sha": "83ed6896048a2df8ba116423e75db5564a22a46c"
     },
     {
       "path": "GameData/GCD-1.0/system_review_v2.json",

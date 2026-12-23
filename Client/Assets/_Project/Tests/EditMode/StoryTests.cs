@@ -28,7 +28,7 @@ namespace Dravio.Tests
             var vm = StoryPresenter.Screen(s, null, null, Now, Lang.Vi, R);
             Assert.AreEqual("Hành trình đảo", vm.TitleText);
             Assert.AreEqual("Chương 1/5", vm.ChapterText);
-            Assert.AreEqual("Người giữ bến", vm.NpcText);
+            Assert.AreEqual("Bà Mây", vm.NpcText);
             Assert.IsNull(vm.SuggestText, "Nhà chính 4 ≥ gợi ý 3");
             var states = vm.Rows.Select(r => r.State).ToArray();
             CollectionAssert.AreEqual(new[] { QuestRowState.Claimed, QuestRowState.Claimed, QuestRowState.Claimed, QuestRowState.Claimable, QuestRowState.Locked }, states);
@@ -36,7 +36,8 @@ namespace Dravio.Tests
             Assert.AreEqual("Sau: " + R.Story.Get("STQ_004").Name, vm.Rows[4].LockText);
             Assert.AreEqual("STQ_004", vm.SelectedQuestId);
             Assert.IsTrue(vm.Bubbles.Count > 0);
-            Assert.AreEqual("Người giữ bến", vm.BubbleSpeaker);
+            Assert.AreEqual("Bà Mây", vm.BubbleSpeaker);
+            Assert.AreEqual(0, vm.CompanionBubbles.Count, "chưa nhận thì Rồng Mộc chưa nói");
 
             Assert.IsTrue(vm.Chapters[0].Dot);
             Assert.IsTrue(vm.Chapters[2].Dim, "chương 3 gợi ý Nhà chính 10");
@@ -73,6 +74,23 @@ namespace Dravio.Tests
 
             var vm = StoryPresenter.Screen(s, null, "STQ_004", Now, Lang.Vi, R);
             CollectionAssert.AreEqual(StoryPresenter.Bubbles(R.Story.Get("STQ_004").DialogueComplete), vm.Bubbles);
+            Assert.AreEqual("Rồng Mộc", vm.CompanionSpeaker);
+            CollectionAssert.AreEqual(StoryPresenter.Bubbles(R.Story.Get("STQ_004").DialogueCompanion), vm.CompanionBubbles);
+        }
+
+        [Test]
+        public void Every_quest_has_spoken_lines_that_fit_a_bubble()
+        {
+            foreach (var q in R.Story.Chapters.SelectMany(c => c.QuestIds).Select(R.Story.Get))
+            {
+                Assert.AreNotEqual(q.Description, q.DialogueStart, q.Id + ": lời mở không chép lại mục tiêu");
+                foreach (var text in new[] { q.DialogueStart, q.DialogueComplete, q.DialogueCompanion })
+                {
+                    Assert.IsFalse(string.IsNullOrWhiteSpace(text), q.Id);
+                    foreach (var b in StoryPresenter.Bubbles(text))
+                        Assert.LessOrEqual(b.Length, StoryPresenter.BubbleMax, q.Id + ": " + b);
+                }
+            }
         }
 
         [Test]

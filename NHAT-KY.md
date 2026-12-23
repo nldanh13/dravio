@@ -20,6 +20,14 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Kịch bản mới cho Hành trình đảo
+
+- 25 nhiệm vụ cốt truyện có tên, lời mở và lời hoàn thành mới, xoay quanh một câu hỏi: ai dựng sẵn ngôi nhà và cái tổ? Mục tiêu, ngưỡng và phần thưởng giữ nguyên.
+- Năm nhân vật có tên và tính cách (Bà Mây, Cả Đẽo, Thầy Lục, Ngàn, Giọng trong sương), dùng chung cho `LORE.md` và `09-STORY.md`. Tên là tên tạm, chưa tra trùng nhãn hiệu.
+- Rồng Mộc nói một câu riêng sau mỗi nhiệm vụ. Nhận thưởng nhiệm vụ cuối chương giờ đọc hết thoại rồi mới sang chương kế; trước đây câu chốt chương bị bỏ qua.
+- Bản tiếng Anh nằm trong gói chờ duyệt, client vẫn chỉ hiện tiếng Việt ở màn này. Máy chủ đảo vẫn từ chối lệnh nhận thưởng truyện, nên người chơi thật chưa nhận được.
+- Kiểm thử PlayMode mới **chưa chạy trong Unity Editor**.
+
 ### 23/12/2026 · Bốn tab Hồ sơ rồng chạm được ngay khi mở
 
 - Bot QA báo thiếu `dprof.tab.overview / genes / skills / gear` vì chế độ Đơn giản (mặc định) ẩn cả cột tab. Tên nút vẫn đúng.
