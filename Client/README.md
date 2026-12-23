@@ -189,7 +189,7 @@ Ví dụ batch (thay đường dẫn bằng đường dẫn trên máy chạy Un
 /path/to/Unity -batchmode -quit -projectPath /path/to/dravio/Client -buildTarget Android -executeMethod Dravio.Editor.AndroidTrialBuild.Batch -dravioAndroidOutput /path/outside-project/Dravio-trial.apk -logFile /path/outside-project/android-build.log
 ```
 
-Đường build này chưa cung cấp backend cho APK. `AndroidBuildTransport` vẫn cần configuration/factory được duyệt; khi chưa có, màn kết nối bị khóa là hành vi dự kiến. Không đóng gói descriptor hoặc DLL Editor Bridge vào `Assets`. Cần chạy Editor, build IL2CPP và thử thiết bị thật để xác nhận kết quả; các static checks chỉ kiểm phạm vi hẹp của source.
+Bản trial thường này chưa cung cấp backend cho APK. Để thử đường campaign P1 qua HTTPS/WSS riêng, xem [Android Alpha P1 staging](tools/ANDROID-ALPHA-STAGING.md). Menu staging dùng build define riêng, không thay provider mặc định hay gate production. `AndroidBuildTransport` vẫn cần configuration/factory được duyệt; khi chưa có, màn kết nối bị khóa là hành vi dự kiến. Không đóng gói descriptor hoặc DLL Editor Bridge vào `Assets`. Cần chạy Editor, build IL2CPP và thử thiết bị thật để xác nhận kết quả; các static checks chỉ kiểm phạm vi hẹp của source.
 
 ## Danh mục màn và phạm vi kiểm thử
 

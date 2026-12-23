@@ -667,7 +667,7 @@ namespace Dravio.UI.Screens
             Ui.Row(careHead, Tokens.Space2);
             Heading(careHead, Loc.Get("ui.dprof.group.care"));
             Ui.Le(careHead.GetChild(careHead.childCount - 1)).flexibleWidth = 1;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (!_vm.Preserved && Ctx.State.Account.TutorialDone)
             {
                 var growth = Ui.Button(careHead, ButtonKind.Secondary, Loc.Get("ui.growth.title"), "dprof.growth");

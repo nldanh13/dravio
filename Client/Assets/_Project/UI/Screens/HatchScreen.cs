@@ -126,7 +126,7 @@ namespace Dravio.UI.Screens
                 slots.Append(s.JobId).Append('|').Append(s.State).Append('|').Append(s.EggText).Append('|').Append(s.ElementId).Append(';');
                 if (s.JobId == null) continue;
                 slots.Append(BreedingDetails.Pair(Ctx, Ctx.State.Jobs.Find(j => j.Id == s.JobId)?.ParentIds));
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
                 slots.Append(Ctx.CanSkipDemoJob(s.JobId));
 #endif
             }
@@ -210,7 +210,7 @@ namespace Dravio.UI.Screens
                     Ui.Size(bar, null, 8);
                     bar.Set(vm.Progress01);
                     _slotBindings.Add((time, bar, null));
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
                     BreedingDetails.AddDemoSkip(rt, Ctx, vm.JobId, "hatch.skip");
 #endif
                 }
@@ -362,7 +362,7 @@ namespace Dravio.UI.Screens
             float start = Time.unscaledTime;
             // Thông tin hiện từng nhịp sau khi vỏ vỡ; bấm Bỏ qua thì đồng hồ nhảy tới cuối nên hiện ngay.
             float Clock() => Time.unscaledTime - start;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             const float first = 1.6f;
             // Có hoạt cảnh thì HatchRevealPortrait phát đúng lúc vỏ vỡ.
             if (DisplaySettings.ReducedMotion) Dravio.Core.Audio.Sfx.Play(Dravio.Core.Audio.SfxCue.Hatch);
@@ -391,7 +391,7 @@ namespace Dravio.UI.Screens
                         Ui.Size(body, 0, null, 1);
                     }
                     var frame = Ui.Image(portraitHost, "DragonFrame", Tokens.BgRaised, Tokens.RadiusM);
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
                     Ui.Size(frame, null, 164);
                     var art = Ui.Stretch(Ui.Node("Dragon", frame.rectTransform), 3, 3, 3, 3);
                     art.gameObject.AddComponent<HatchRevealPortrait>().Init(r.NewDragon, start,
@@ -452,7 +452,7 @@ namespace Dravio.UI.Screens
                             UxId = "reveal.genes", LabelText = Loc.Get("ui.dprof.tab.genes"),
                             Target = DeepLink.Destination("dragon_profile", r.NewDragon.Id) + "&tab=genes",
                         }, ButtonKind.Secondary);
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
                     growth = vm.Profile != null && !r.HatchPreserved && DemoGrowth.IsTracked(r.NewDragon);
                     if (growth)
                         AddAction(actions, c, new ActionVM

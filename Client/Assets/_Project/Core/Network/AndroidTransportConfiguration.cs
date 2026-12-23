@@ -12,17 +12,28 @@ namespace Dravio.Core.Network
         public Uri ApiOrigin { get; }
         public Uri AuthOrigin { get; }
         public long ProtocolVersion => 1;
+        readonly string _campaignScope;
         public string VaultRealm
         {
             get
             {
                 using var sha = SHA256.Create();
                 return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(
-                    "dravio:android:pending-v1:" + ApiOrigin.AbsoluteUri + "|" + AuthOrigin.AbsoluteUri)))
+                    _campaignScope == null ? "dravio:android:pending-v1:" + ApiOrigin.AbsoluteUri + "|" + AuthOrigin.AbsoluteUri :
+                    "dravio:android:campaign-p1:" + _campaignScope)))
                     .Replace("-", "").ToLowerInvariant();
             }
         }
         AndroidTransportConfiguration(Uri api, Uri auth) { ApiOrigin = api; AuthOrigin = auth; }
+
+        private AndroidTransportConfiguration(string scope) { _campaignScope = scope; }
+
+        public static AndroidTransportConfiguration ForCampaignP1(string scope)
+        {
+            if (string.IsNullOrEmpty(scope) || !scope.StartsWith("alpha-p1:", StringComparison.Ordinal))
+                throw new ArgumentException("Staging scope required");
+            return new AndroidTransportConfiguration(scope);
+        }
 
         static Uri PublicHttpsOrigin(string value)
         {

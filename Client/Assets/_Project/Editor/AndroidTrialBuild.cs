@@ -5,6 +5,8 @@ using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
+using UnityEngine.Rendering;
+using Dravio.Core.Net;
 
 namespace Dravio.Editor
 {
@@ -17,6 +19,13 @@ namespace Dravio.Editor
         {
             string path = EditorUtility.SaveFilePanel("Android trial APK", "", "Dravio-trial", "apk");
             if (!string.IsNullOrEmpty(path)) Build(path);
+        }
+
+        [MenuItem("Dravio/Build/Android Alpha P1 (staging)")]
+        public static void MenuStaging()
+        {
+            string path = EditorUtility.SaveFilePanel("Android Alpha P1 staging APK", "", "Dravio-Alpha-P1", "apk");
+            if (!string.IsNullOrEmpty(path)) Build(path, staging: true);
         }
 
         // Bản thử nghiệm có nút báo lỗi QA (define DRAVIO_QA). Nơi gửi đọc từ biến môi trường
@@ -35,7 +44,8 @@ namespace Dravio.Editor
             string[] args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "-dravioAndroidOutput");
             if (i < 0 || i + 1 >= args.Length) throw new BuildFailedException("Output path required");
-            Build(args[i + 1], qa: Array.IndexOf(args, "-dravioQa") >= 0);
+            Build(args[i + 1], qa: Array.IndexOf(args, "-dravioQa") >= 0,
+                staging: Array.IndexOf(args, "-dravioStaging") >= 0);
         }
 
         // GameCI runs this only on manually dispatched main builds.
@@ -63,8 +73,9 @@ namespace Dravio.Editor
         public static void Validate(BuildOptions options)
         {
             var alphaDefines = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Android).Split(';');
-            if (Array.IndexOf(alphaDefines, "DRAVIO_ALPHA_PLAYTEST") >= 0 || Array.IndexOf(alphaDefines, "DRAVIO_ALPHA_P1") >= 0)
-                throw new BuildFailedException("Alpha Android transport is not approved; do not persist Alpha defines.");
+            if (Array.IndexOf(alphaDefines, "DRAVIO_ALPHA_PLAYTEST") >= 0 || Array.IndexOf(alphaDefines, "DRAVIO_ALPHA_P1") >= 0 ||
+                Array.IndexOf(alphaDefines, "DRAVIO_ANDROID_STAGING") >= 0)
+                throw new BuildFailedException("Do not persist Alpha or staging defines; use the dedicated build command.");
             if ((options & (BuildOptions.Development | BuildOptions.AllowDebugging | BuildOptions.ConnectWithProfiler)) != 0)
                 throw new BuildFailedException("Android trial must be a non-development player.");
             if (PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android) != ScriptingImplementation.IL2CPP ||
@@ -78,8 +89,28 @@ namespace Dravio.Editor
 
         const string QaEndpointAsset = "Assets/_Project/Resources/QaReportEndpoint.txt";
 
-        public static void Build(string path, bool qa = false)
+        internal const string StagingOriginsAsset = "Assets/_Project/Resources/AndroidAlphaOrigins.txt";
+
+        internal static bool StagingBuildActive { get; private set; }
+
+        public static void Build(string path, bool qa = false, bool staging = false)
         {
+            if (qa && staging) throw new BuildFailedException("P1 staging cannot include QA reporter.");
+            if (File.Exists(StagingOriginsAsset) || File.Exists(StagingOriginsAsset + ".meta"))
+                throw new BuildFailedException("Remove stale temporary staging origin asset before building.");
+            string origins = null;
+            if (staging)
+            {
+                // Only validated public URLs, not credentials, in the transient asset.
+                try
+                {
+                    var endpoints = RealmInvitePolicy.StagingEndpoints(Environment.GetEnvironmentVariable("DRAVIO_ANDROID_STAGING_ORIGINS"));
+                    origins = string.Join(",", endpoints.Ordered().Select(x => x.AbsoluteUri));
+                }
+                catch (Exception) { throw new BuildFailedException("Set DRAVIO_ANDROID_STAGING_ORIGINS to approved HTTPS origins."); }
+                if (PlayerSettings.Android.useCustomKeystore)
+                    throw new BuildFailedException("Use trial signing, not Store signing.");
+            }
             if (!Path.IsPathRooted(path) || !path.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
                 throw new BuildFailedException("Absolute APK output path required.");
             string full = Path.GetFullPath(path);
@@ -112,7 +143,11 @@ namespace Dravio.Editor
             bool p = PlayerSettings.allowedAutorotateToPortrait, pu = PlayerSettings.allowedAutorotateToPortraitUpsideDown;
             bool l = PlayerSettings.allowedAutorotateToLandscapeLeft, r = PlayerSettings.allowedAutorotateToLandscapeRight;
             bool bundle = EditorUserBuildSettings.buildAppBundle;
-            bool endpoint = false;
+            bool endpoint = false, stagingAsset = false;
+            bool defaultApi = PlayerSettings.GetUseDefaultGraphicsAPIs(BuildTarget.Android);
+            var graphicsApis = PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
+            var textureFormat = EditorUserBuildSettings.androidBuildSubtarget;
+            var internet = PlayerSettings.Android.forceInternetPermission;
             try
             {
                 string webhook = qa ? Environment.GetEnvironmentVariable("DRAVIO_QA_WEBHOOK") : null;
@@ -124,6 +159,17 @@ namespace Dravio.Editor
                     endpoint = true;
                     AssetDatabase.ImportAsset(QaEndpointAsset);
                 }
+                if (staging)
+                {
+                    stagingAsset = true;
+                    StagingBuildActive = true;
+                    File.WriteAllText(StagingOriginsAsset, origins);
+                    AssetDatabase.ImportAsset(StagingOriginsAsset, ImportAssetOptions.ForceSynchronousImport);
+                }
+                PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+                PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
+                EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
+                PlayerSettings.Android.forceInternetPermission = true;
                 PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
                 PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
                 PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
@@ -134,7 +180,7 @@ namespace Dravio.Editor
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     scenes = scenes, target = BuildTarget.Android, locationPathName = full, options = BuildOptions.None,
-                    extraScriptingDefines = qa ? new[] { "DRAVIO_QA" } : null,
+                    extraScriptingDefines = staging ? new[] { "DRAVIO_ANDROID_STAGING", "DRAVIO_ALPHA_P1" } : qa ? new[] { "DRAVIO_QA" } : null,
                 });
                 if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException("Android trial build failed.");
             }
@@ -146,6 +192,17 @@ namespace Dravio.Editor
                 PlayerSettings.allowedAutorotateToPortrait = p; PlayerSettings.allowedAutorotateToPortraitUpsideDown = pu;
                 PlayerSettings.allowedAutorotateToLandscapeLeft = l; PlayerSettings.allowedAutorotateToLandscapeRight = r;
                 EditorUserBuildSettings.buildAppBundle = bundle;
+                PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, graphicsApis);
+                PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, defaultApi);
+                EditorUserBuildSettings.androidBuildSubtarget = textureFormat;
+                PlayerSettings.Android.forceInternetPermission = internet;
+                StagingBuildActive = false;
+                if (stagingAsset)
+                {
+                    AssetDatabase.DeleteAsset(StagingOriginsAsset);
+                    File.Delete(StagingOriginsAsset);
+                    File.Delete(StagingOriginsAsset + ".meta");
+                }
                 if (endpoint) AssetDatabase.DeleteAsset(QaEndpointAsset); // Không để webhook lọt vào bản sau hay vào git.
             }
         }

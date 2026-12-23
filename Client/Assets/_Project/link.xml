@@ -9,4 +9,7 @@
 <linker>
   <assembly fullname="Dravio.Core" preserve="all"/>
   <assembly fullname="Dravio.Domain" preserve="all"/>
+  <!-- Colyseus matchmaking DTOs are reflected; the regular Android build
+       does not compile them, so preserve the existing containing assembly. -->
+  <assembly fullname="Dravio.UI" preserve="all"/>
 </linker>

@@ -122,6 +122,23 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Staging_backoff_is_exactly_two_four_eight_seconds()
+        {
+            var policy = new CampaignReconnect();
+            policy.Failed(100, 0, stagingP1: true);
+            Assert.IsFalse(policy.CanRetry(101.99));
+            Assert.IsTrue(policy.CanRetry(102));
+            policy.Failed(102, 1, stagingP1: true);
+            Assert.IsFalse(policy.CanRetry(105.99));
+            Assert.IsTrue(policy.CanRetry(106));
+            policy.Failed(106, .5, stagingP1: true);
+            Assert.IsFalse(policy.CanRetry(113.99));
+            Assert.IsTrue(policy.CanRetry(114));
+            policy.Failed(114, .5, stagingP1: true);
+            Assert.IsTrue(policy.CanRetry(122));
+        }
+
+        [Test]
         public void Admission_refusals_never_offer_takeover_or_transient_retry()
         {
             Assert.IsTrue(CampaignReconnect.Transient("DISCONNECTED"));

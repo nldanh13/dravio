@@ -34,7 +34,7 @@ namespace Dravio.UI.World
             ? Mathf.Lerp(1f, DefaultIslandZoom, Mathf.InverseLerp(NearDistance, MidDistance, Distance))
             : Mathf.Lerp(DefaultIslandZoom, 0f, Mathf.InverseLerp(MidDistance, FarDistance, Distance));
         public bool IsAnimating => _animating;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
         internal int ManualViewChange { get; private set; }
 #endif
         public Func<bool> CanEnterWorld;
@@ -337,7 +337,7 @@ namespace Dravio.UI.World
         void Pan(Vector2 from, Vector2 to)
         {
             if (!Ground(from, out var a) || !Ground(to, out var b)) return;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             ManualViewChange++;
 #endif
             _animating = false;
@@ -348,7 +348,7 @@ namespace Dravio.UI.World
         public void ZoomAt(Vector2 screen, float factor)
         {
             if (!InputEnabled || Cam == null || factor <= 0 || float.IsNaN(factor) || float.IsInfinity(factor)) return;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             ManualViewChange++;
 #endif
             float requested = Distance * factor;

@@ -30,7 +30,8 @@ assert.ok(read('App/AndroidBuildTransport.cs').startsWith('#if UNITY_ANDROID && 
 assert.ok(read('App/QaBugReporter.cs').startsWith('#if UNITY_EDITOR || DEBUG || DRAVIO_QA\n'));
 assert.ok(!/DRAVIO_QA/.test(readFileSync(resolve(client,'ProjectSettings','ProjectSettings.asset'),'utf8')),'DRAVIO_QA must stay a per-build define');
 assert.ok(!/GetEnvironmentVariable|editor-connection\.json|Assembly\.Load|FakeServer|FakeIsland/.test(read('App/AndroidBuildTransport.cs')));
-assert.ok(read('App/Bootstrap.cs').includes('#if UNITY_ANDROID && !UNITY_EDITOR\n            BuildAndroid();\n#elif UNITY_EDITOR'));
+assert.ok(read('App/Bootstrap.cs').includes('#elif UNITY_ANDROID && !UNITY_EDITOR\n            BuildAndroid();\n#elif UNITY_EDITOR'));
+assert.ok(read('App/Bootstrap.cs').includes('#if UNITY_ANDROID && !UNITY_EDITOR && DRAVIO_ANDROID_STAGING\n            BuildCampaign();'));
 const native=read('Plugins/Android/DravioPendingVault.java');
 assert.ok(native.includes('Os.rename(tmp.getAbsolutePath(), target.getAbsolutePath())'));
 assert.ok(native.includes('out.getFD().sync()') && native.includes('syncDirectory(directory)'));
@@ -41,6 +42,9 @@ assert.ok(!/PreviewEnabled\s*=\s*(true|Debug\.isDebugBuild)/.test(read('App/Boot
 assert.ok(read('Domain/State/WorldCatalog.cs').includes('get => false; set { }'));
 assert.ok(read('UI/Theme/Skin.cs').includes('get => false; set { }'));
 const build=read('Editor/AndroidTrialBuild.cs');
+assert.ok(!paths.some(p => basename(p) === 'AndroidAlphaOrigins.txt'), 'Staging origin asset must be build-only');
+assert.ok(build.includes('GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3') && build.includes('MobileTextureSubtarget.ASTC'));
+assert.ok(build.includes('qa && staging') && build.includes('DRAVIO_ANDROID_STAGING_ORIGINS'));
 assert.ok(build.includes('ScriptingImplementation.IL2CPP') && build.includes('AndroidArchitecture.ARM64'));
 assert.ok(read('App/AndroidBuildTransport.cs').includes('IntegrationSafeArea.Current()'));
 const pending=read('Core/Network/EncryptedPendingStore.cs');

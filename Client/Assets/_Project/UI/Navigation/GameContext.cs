@@ -24,7 +24,7 @@ namespace Dravio.UI.Navigation
         public string Uid;
 
         public long Now => Clock.NowSeconds;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
         // Isolated PlayMode tests only. The campaign clock has no advance command.
         public bool BreedingDemo;
         bool CanAdvanceDemo =>

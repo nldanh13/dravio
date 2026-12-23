@@ -5,7 +5,7 @@ using Dravio.Domain.Presenters;
 using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
 using Dravio.UI.Theme;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
 using Dravio.Core.Network;
 using Dravio.UI.World;
 #endif
@@ -41,7 +41,7 @@ namespace Dravio.UI.Screens
         float _tick, _floatClock, _hold;
         int _shown = -1;
         bool _done, _paused, _archived, _seeking;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
         long _record;
         IslandBattleArena _arena;
         IslandBattleAudio _audio;
@@ -57,7 +57,7 @@ namespace Dravio.UI.Screens
             bool fromStorm = Link.Args.ContainsKey("storm");
             _archived = fromFlight || fromStorm || Link.Args.ContainsKey("record");
             if (!_archived) _outcome = Ctx.LastBattle;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             else if (fromStorm)
             {
                 if (!fromFlight && !Link.Args.ContainsKey("record") && Ctx.Campaign && Ctx.GameState == null)
@@ -139,7 +139,7 @@ namespace Dravio.UI.Screens
 
             _field = Ui.Node("Field", _safe);
             Ui.Stretch(_field, Tokens.HudMargin, Tokens.HudMargin, 84, CardH + 2 * Tokens.HudMargin);
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (!_archived && _playback == null) _enemyName.text = Loc.Get("ui.arena.unavailable");
 #endif
 
@@ -172,7 +172,7 @@ namespace Dravio.UI.Screens
             if (_done || _pause == null || _paused == pause) return;
             _paused = pause;
             _pause.SetLabel(Loc.Get(pause ? "ui.arena.resume" : "ui.arena.pause"));
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             _audio?.Pause(pause);
 #endif
             Layout();
@@ -189,13 +189,13 @@ namespace Dravio.UI.Screens
             _seeking = true;
             foreach (var f in _floats) Destroy(f.rt.gameObject);
             _floats.Clear();
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             _audio?.Pause(true); // Stop cues from the previous position without resuming a paused replay.
             _audio?.Pause(_paused);
 #endif
         }
 
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
         void OnDisable()
         {
             _arena?.Dispose();
@@ -208,7 +208,7 @@ namespace Dravio.UI.Screens
         void Update()
         {
             if (_outcome == null || _done) return;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (_playback == null) return;
 #endif
             if (_archived && (Ctx.Root.SystemShown.HasValue || Ctx.Root.CurrentDialog != null))
@@ -223,7 +223,7 @@ namespace Dravio.UI.Screens
             int end = ReplayPresenter.EndTick(_outcome);
             _tick = Mathf.Min(end, _tick + advance * ReplayPresenter.TicksPerSecond);
             _floatClock += dt;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (_arena == null)
             {
                 var portraits = _outcome.Portraits ?? DemoReplay.Capture(Ctx.State, _outcome);
@@ -394,7 +394,7 @@ namespace Dravio.UI.Screens
             {
                 var (rt, born, target) = _floats[i];
                 float age = _floatClock - born;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
                 Vector2 at = _arena.FloatOrigin(target);
 #else
                 Vector2 at = Vector2.zero;
@@ -444,7 +444,7 @@ namespace Dravio.UI.Screens
             var root = Ctx.Root;
             root.Back();
             if (!_archived && o != null) Pve.ShowResult(Ctx, o, null);
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             // A third screen replaces the second one. Reopen history only
             // when it was replaced, keeping the original island or map below.
             if (_archived && _record > 0 && (root.StackDepth == 0 || root.Stack[root.StackDepth - 1].ScreenId != "battle_history"))
