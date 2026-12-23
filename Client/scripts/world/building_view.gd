@@ -10,6 +10,8 @@ const PLANK: Color = Color("c99b5f")
 const NEST: Vector3 = Vector3(-0.5, 0.36, 0.62)
 const EGG: Color = Color("fbeed2")
 const EGG_SPOT: Color = Color("9cc77a")
+## Bong bóng báo trứng trong tổ đã nở, thay cho mã tài nguyên.
+const EGG_READY: String = "egg"
 
 var building_id: String
 var type_id: String
@@ -75,7 +77,7 @@ func set_bubble(resource: String) -> void:
 	if resource.is_empty():
 		_bubble.hide()
 	elif not _bubble.visible:
-		_bubble.texture = Art.resource_icon(resource)
+		_bubble.texture = Art.hud("dragons") if resource == EGG_READY else Art.resource_icon(resource)
 		_bubble.show()
 	_label.visible = not _bubble.visible
 

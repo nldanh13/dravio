@@ -1,0 +1,224 @@
+class_name DragonSkillsTab
+extends RefCounted
+## Tab Kỹ năng của hồ sơ rồng: ô trang bị, kỹ năng đã học, cuộn trong túi.
+
+var _window: DragonScreen
+## Mã kỹ năng đang chọn, đã học hoặc từ cuộn.
+var _picked: String = ""
+
+
+func _init(window: DragonScreen, scroll: String) -> void:
+	_window = window
+	var skill: Catalog.Skill = Catalog.p1().skill_of_scroll(scroll)
+	if skill != null:
+		_picked = skill.id
+
+
+func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: IslandState) -> void:
+	var known: DragonState.Skill = SkillRules.find(dragon, _picked)
+	var def: Catalog.Skill = Catalog.p1().skill(_picked)
+	if def != null and known == null and state.item_count(def.scroll) == 0:
+		def = null
+	if def == null:
+		_window.draw_portrait(side, dragon)
+		side.add_child(UiKit.label(I18n.t("ui.skills.pick"), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	else:
+		_detail(side, dragon, state, def, known)
+
+	var head: HBoxContainer = UiKit.row(20)
+	head.add_child(UiKit.label(I18n.t("ui.skills.slots"), "HeadingLabel"))
+	head.add_child(UiKit.spacer())
+	head.add_child(UiKit.label(I18n.t("ui.skills.books", {"n": I18n.number(state.item_count(SkillRules.BOOK))}), "NumberLabel"))
+	main.add_child(head)
+	var slots: HBoxContainer = UiKit.row(8)
+	for slot: int in range(1, SkillRules.slot_max() + 1):
+		slots.add_child(_slot(dragon, slot, known))
+	main.add_child(slots)
+	var list: VBoxContainer = UiKit.column()
+	list.add_child(UiKit.label(I18n.t("ui.skills.known", {"n": str(dragon.skills.size())}), "HeadingLabel"))
+	var learned: GridContainer = _grid()
+	for skill: DragonState.Skill in dragon.skills:
+		learned.add_child(_card(Catalog.p1().skill(skill.id), skill))
+	list.add_child(learned)
+	list.add_child(UiKit.label(I18n.t("ui.skills.learn_title"), "HeadingLabel"))
+	var scrolls: GridContainer = _grid()
+	for skill: Catalog.Skill in SkillRules.scrolls(state):
+		if SkillRules.find(dragon, skill.id) == null:
+			scrolls.add_child(_card(skill, null))
+	if scrolls.get_child_count() == 0:
+		scrolls.free()
+		list.add_child(UiKit.label(I18n.t("ui.skills.no_scroll"), "SoftLabel"))
+	else:
+		list.add_child(scrolls)
+	main.add_child(_window.keep_scroll("skills", list))
+
+
+static func effect_text(def: Catalog.Skill, level: int) -> String:
+	return I18n.t("ui.skills.fx." + def.effect, {"v": I18n.decimal(def.values[level - 1])})
+
+
+func _slot(dragon: DragonState, slot: int, picked: DragonState.Skill) -> Control:
+	var content: VBoxContainer = UiKit.column(2)
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	var skill: DragonState.Skill = SkillRules.in_slot(dragon, slot)
+	var open: bool = slot <= SkillRules.slots_at(dragon.level)
+	var caption: String = I18n.t("ui.skills.slot_empty")
+	if not open:
+		content.add_child(Glyph.new("lock", Palette.PLANK, 34))
+		caption = I18n.t("ui.skills.slot_locked", {"n": str(SkillRules.unlock_level(slot))})
+	elif skill != null:
+		content.add_child(_glyph(Catalog.p1().skill(skill.id), 34))
+		caption = I18n.name_of(Catalog.p1().skill(skill.id).name)
+	else:
+		content.add_child(Glyph.new("plus", Palette.WOOD, 34))
+	content.add_child(UiKit.small_caption(caption))
+	var action: Callable = _pick.bind(skill.id) if skill != null else _equip.bind(dragon.id, slot)
+	var node: Button = UiKit.cell(content, action, skill != null and skill.id == _picked, 4)
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	node.disabled = not open or (skill == null and picked == null)
+	return node
+
+
+func _card(def: Catalog.Skill, skill: DragonState.Skill) -> Control:
+	var line: HBoxContainer = UiKit.row(10)
+	line.add_child(_glyph(def, 48))
+	var line_two: String = I18n.t("ui.skills.kind." + def.kind)
+	if skill != null:
+		line_two = "%s · %s" % [I18n.t("ui.skills.next", {"n": str(skill.level)}),
+			I18n.t("ui.skills.slot_number", {"n": str(skill.slot)}) if skill.slot > 0 else line_two]
+	line.add_child(UiKit.caption(I18n.name_of(def.name), UiKit.label(line_two, "SoftLabel")))
+	var node: Button = UiKit.cell(line, _pick.bind(def.id), def.id == _picked, 10)
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return node
+
+
+func _detail(side: VBoxContainer, dragon: DragonState, state: IslandState, def: Catalog.Skill, known: DragonState.Skill) -> void:
+	var info: VBoxContainer = UiKit.column(8)
+	var head: HBoxContainer = UiKit.row()
+	head.add_child(_glyph(def, 64))
+	var names: VBoxContainer = UiKit.column(0)
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.add_child(UiKit.paragraph(I18n.name_of(def.name), "HeadingLabel"))
+	names.add_child(UiKit.label(I18n.t("ui.skills.kind." + def.kind), "SoftLabel"))
+	head.add_child(names)
+	info.add_child(head)
+	info.add_child(UiKit.paragraph(I18n.name_of(def.description), "SoftLabel"))
+	var level: int = known.level if known != null else 1
+	info.add_child(UiKit.label(I18n.t("ui.skills.level", {"n": str(level), "max": str(SkillRules.max_level())}), "NumberLabel"))
+	info.add_child(UiKit.paragraph(_numbers(def, level), "NumberLabel"))
+	if known != null and level < SkillRules.max_level():
+		info.add_child(UiKit.paragraph("%s: %s" % [I18n.t("ui.skills.next", {"n": str(level + 1)}), _numbers(def, level + 1)], "SoftLabel"))
+	if SkillRules.NOT_APPLIED.has(def.effect):
+		info.add_child(UiKit.paragraph(I18n.t("ui.skills.not_applied"), "ErrorLabel"))
+	side.add_child(_window.keep_scroll("skill", info))
+	if known == null:
+		_learn_actions(side, dragon, def)
+	else:
+		_known_actions(side, dragon, state, known)
+
+
+func _learn_actions(side: VBoxContainer, dragon: DragonState, def: Catalog.Skill) -> void:
+	var block: String = ""
+	if dragon.skills.size() >= SkillRules.learned_max():
+		block = I18n.t("ui.skills.learn_full")
+	elif SkillRules.busy(dragon, Session.server_now(), true):
+		block = I18n.error_text("DRAGON_BUSY")
+	if not block.is_empty():
+		side.add_child(UiKit.paragraph(block, "ErrorLabel"))
+	var learn: Button = UiKit.button(I18n.t("ui.skills.learn"), func() -> void:
+		_window.confirm(I18n.t("ui.skills.learn_title"), func(column: VBoxContainer) -> void:
+			column.add_child(UiKit.paragraph(I18n.t("ui.skills.use_scroll", {"name": I18n.name_of(def.name)}), "NumberLabel"))
+			column.add_child(UiKit.paragraph(I18n.t("ui.skills.learn_note"), "SoftLabel"))
+			if SkillRules.NOT_APPLIED.has(def.effect):
+				column.add_child(UiKit.paragraph(I18n.t("ui.skills.not_applied"), "ErrorLabel")),
+			I18n.t("ui.skills.learn"), Session.send.bind(SkillRules.LEARN, dragon.id, SkillRules.learn_payload(dragon, def))), "PrimaryButton")
+	learn.disabled = not block.is_empty()
+	side.add_child(learn)
+
+
+func _known_actions(side: VBoxContainer, dragon: DragonState, state: IslandState, known: DragonState.Skill) -> void:
+	var busy: bool = SkillRules.busy(dragon, Session.server_now(), false)
+	if busy:
+		side.add_child(UiKit.label(I18n.error_text("DRAGON_BUSY"), "ErrorLabel"))
+	if known.level < SkillRules.max_level():
+		var need: int = SkillRules.books_for(known.level + 1)
+		var short: int = need - state.item_count(SkillRules.BOOK)
+		if short > 0:
+			side.add_child(UiKit.label(I18n.t("ui.skills.short", {"n": str(short)}), "SoftLabel"))
+		var upgrade: Button = UiKit.button(I18n.t("ui.skills.upgrade", {"n": str(need)}),
+			Session.send.bind(SkillRules.UPGRADE, dragon.id, SkillRules.upgrade_payload(dragon, known)), "PrimaryButton")
+		upgrade.disabled = busy or short > 0
+		side.add_child(upgrade)
+	else:
+		side.add_child(UiKit.label(I18n.t("ui.skills.max"), "SoftLabel"))
+	var line: HBoxContainer = UiKit.row()
+	var choose: Button = UiKit.button(I18n.t("ui.skills.equip" if known.slot == 0 else "ui.godot.change_slot"), _choose_slot.bind(dragon.id))
+	choose.disabled = busy
+	choose.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(choose)
+	if known.slot > 0:
+		var remove: Button = UiKit.button(I18n.t("ui.skills.unequip"), _equip.bind(dragon.id, 0))
+		remove.disabled = busy
+		remove.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(remove)
+	side.add_child(line)
+
+
+## Còn ô trống thì lắp luôn; hết ô hoặc đang đổi chỗ thì hỏi ô nào.
+func _choose_slot(dragon_id: String) -> void:
+	var dragon: DragonState = Session.state.dragon(dragon_id)
+	var known: DragonState.Skill = SkillRules.find(dragon, _picked)
+	if known.slot == 0:
+		for slot: int in range(1, SkillRules.slots_at(dragon.level) + 1):
+			if SkillRules.in_slot(dragon, slot) == null:
+				_equip(dragon_id, slot)
+				return
+	_window.open_dialog(_draw_slot_dialog.bind(dragon_id))
+
+
+func _draw_slot_dialog(column: VBoxContainer, dragon_id: String) -> void:
+	var dragon: DragonState = Session.state.dragon(dragon_id)
+	column.add_child(UiKit.label(I18n.t("ui.skills.change_slot"), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	if dragon == null:
+		return
+	for slot: int in range(1, SkillRules.slots_at(dragon.level) + 1):
+		var skill: DragonState.Skill = SkillRules.in_slot(dragon, slot)
+		var caption: String = I18n.name_of(Catalog.p1().skill(skill.id).name) if skill != null else I18n.t("ui.skills.slot_empty")
+		var pick: Button = UiKit.button("%s · %s" % [I18n.t("ui.skills.slot_number", {"n": str(slot)}), caption], func() -> void:
+			if _equip(dragon_id, slot):
+				_window.close_dialog())
+		pick.disabled = skill != null and skill.id == _picked
+		column.add_child(pick)
+	column.add_child(UiKit.button(I18n.t("ui.btn.cancel"), _window.close_dialog))
+
+
+func _equip(dragon_id: String, slot: int) -> bool:
+	var dragon: DragonState = Session.state.dragon(dragon_id)
+	if dragon == null or SkillRules.find(dragon, _picked) == null:
+		return false
+	return Session.send(SkillRules.EQUIP, dragon_id, SkillRules.equip_payload(dragon, SkillRules.slots_after(dragon, _picked, slot)))
+
+
+func _pick(id: String) -> void:
+	_picked = id
+	_window.render()
+
+
+static func _numbers(def: Catalog.Skill, level: int) -> String:
+	var text: String = effect_text(def, level)
+	if def.cooldowns[level - 1] > 0:
+		text += " · " + I18n.t("ui.skills.cooldown", {"v": I18n.decimal(def.cooldowns[level - 1])})
+	return text
+
+
+static func _glyph(def: Catalog.Skill, side: float) -> Glyph:
+	var kinds: Dictionary[String, String] = {"active": "sword", "passive": "shield"}
+	return Glyph.new(kinds.get(def.kind, "star") as String, Color("b5562f") if def.kind == "active" else Palette.MOSS, side)
+
+
+static func _grid() -> GridContainer:
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	return grid

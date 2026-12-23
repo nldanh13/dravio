@@ -513,22 +513,22 @@ static func _receipt(r: WireReader) -> CommandReceipt:
 	r.text() # claimed_job_id
 	if r.flag():
 		c.new_dragon = _dragon(r)
-	r.flag() # hatch_preserved
-	r.flag() # codex_first
-	r.text() # roster_dragon
-	r.text() # roster_destination
+	c.hatch_preserved = r.flag()
+	c.codex_first = r.flag()
+	c.roster_dragon = r.text()
+	c.roster_destination = r.text()
 	r.text() # roster_swap_dragon
 	r.strings() # breed_parents
 	r.map_i64() # breed_ready_at
 	r.text() # skill_dragon_id
-	r.text() # skill_learned
-	r.text() # skill_upgraded
+	c.skill_learned = r.text()
+	c.skill_upgraded = r.text()
 	r.strings() # skill_slots
-	r.i32() # skill_level
+	c.skill_level = r.i32()
 	r.map_i64() # job_end_at
 	r.text() # ticket_id
-	r.string_list() # mail_claimed
-	r.i32() # mail_skipped
+	c.mail_claimed = r.string_list()
+	c.mail_skipped = r.i32()
 	r.map_i64() # progress_delta
 	if r.flag():
 		c.battle = _battle(r)
@@ -538,12 +538,12 @@ static func _receipt(r: WireReader) -> CommandReceipt:
 	r.text() # gear_preset_dragon
 	r.i32() # gear_preset_index
 	r.strings() # gear_preset_ids
-	r.text() # gear_enhanced
-	r.flag() # gear_enhance_ok
-	r.i32() # gear_level
+	c.gear_enhanced = r.text()
+	c.gear_enhance_ok = r.flag()
+	c.gear_level = r.i32()
 	r.i32() # gear_fails
-	r.text() # craft_recipe
-	r.i32() # craft_qty
+	c.craft_recipe = r.text()
+	c.craft_qty = r.i32()
 	for i: int in r.count():
 		if r.failed:
 			return c

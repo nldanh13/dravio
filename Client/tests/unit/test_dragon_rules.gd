@@ -1,0 +1,220 @@
+extends TestCase
+## Luật ấp, lai, kỹ năng, trang bị, chế tạo, túi, thư và Sách rồng, đối chiếu với số của máy chủ.
+
+const FIXTURE: String = "res://tests/fixtures/battle_reply.bin"
+const NOW: int = 1800000000
+
+
+func test_hatching() -> void:
+	var state: IslandState = _state()
+	equal(HatchRules.owned_cap(4), 24, "owned cap")
+	equal(HatchRules.egg_cap(state), 6 + state.nest_level() / 2, "egg cap")
+	var egg: EggState = _egg("EGG_1", "DRG_004", "Rare")
+	state.eggs.append(egg)
+	equal(HatchRules.seconds(egg), 7200, "rare small egg")
+	egg.hatch_seconds = 60
+	equal(HatchRules.seconds(egg), 60, "the server's time wins")
+	equal(HatchRules.start_block(state), "", "free nest")
+	equal(HatchRules.start_payload(egg), "egg_id=EGG_1&slot_id=1&preview_id=pv_EGG_1")
+	state.jobs.append(_job("JOB_1", JobState.Kind.INCUBATE, NOW + 10))
+	equal(HatchRules.start_block(state), "ui.hatch.no_slot")
+	equal(HatchRules.ready_count(state, NOW), 0)
+	equal(HatchRules.ready_count(state, NOW + 10), 1)
+	state.jobs.append(_job("JOB_2", JobState.Kind.BREED, NOW + 10))
+	equal(HatchRules.egg_used(state), 2, "a running pair holds one egg slot")
+
+
+func test_breeding() -> void:
+	var state: IslandState = _state()
+	var a: DragonState = state.dragon("DRG_A4")
+	var b: DragonState = state.dragon("DRG_A6")
+	equal(BreedRules.reason(state.dragon("DRG_A3"), NOW), "ui.breed.reason.age")
+	equal(BreedRules.reason(state.dragon("DRG_A1"), NOW), "ui.breed.reason.busy")
+	equal(BreedRules.reason(a, NOW), "")
+	check(BreedRules.kin(state, a, state.dragon("DRG_G1")), "parent and child")
+	check(not BreedRules.kin(state, a, b), "strangers")
+	check(BreedRules.compatible(a, b), "same family")
+	check(not BreedRules.compatible(a, state.dragon("DRG_A1")), "other family")
+	# Sử thi và Huyền thoại trung bình 3,5 bậc, làm tròn lên bậc 4.
+	var cost: Dictionary[String, int] = BreedRules.cost(a, b, 4)
+	equal(cost, {"food": 2250, "gold": 1350} as Dictionary[String, int], "price")
+	equal(BreedRules.seconds(a, b), 7200 if Catalog.p1().species(a.species_id).size != "large" and Catalog.p1().species(b.species_id).size != "large" else 10800)
+	var total: int = 0
+	for share: int in BreedRules.rarity_odds(a, b).values():
+		total += share
+	equal(total, 10000, "rarity odds")
+	equal(BreedRules.pair_block(state, a, null, NOW), "ui.breed.need_pair")
+	equal(BreedRules.pair_block(state, a, b, NOW), "")
+	equal(BreedRules.pair_block(state, a, state.dragon("DRG_G1"), NOW), "ui.breed.reason.age")
+	state.balances["gold"] = 0
+	equal(BreedRules.pair_block(state, a, b, NOW), "error.INSUFFICIENT")
+	equal(BreedRules.payload(state, a, b), "parent_a_id=DRG_A4&parent_b_id=DRG_A6&preview_id=pv_%d_4_DRG_A4_DRG_008_Epic_%s_0_DRG_A6_DRG_010_Legendary_%s_0" % [state.session_epoch, a.element, b.element])
+
+
+func test_every_pair_has_full_odds() -> void:
+	var pairs: int = 0
+	for a: Catalog.Species in Catalog.p1().species_list:
+		for b: Catalog.Species in Catalog.p1().species_list:
+			var children: Dictionary[String, int] = Catalog.p1().offspring(a.id, b.id)
+			if children.is_empty():
+				continue
+			pairs += 1
+			var total: int = 0
+			for id: String in children:
+				total += children[id]
+				check(Catalog.p1().species(id) != null, "child " + id)
+			equal(total, 10000, a.id + "+" + b.id)
+	check(pairs >= 90, "pairs")
+
+
+func test_skills() -> void:
+	var state: IslandState = _state()
+	equal([SkillRules.slots_at(1), SkillRules.slots_at(10), SkillRules.slots_at(25), SkillRules.slots_at(40)], [2, 3, 4, 5], "slots")
+	equal(SkillRules.unlock_level(4), 25)
+	equal(SkillRules.books_for(5), 5)
+	var dragon: DragonState = DragonState.new()
+	dragon.id = "D"
+	dragon.level = 10
+	for i: int in 3:
+		var skill: DragonState.Skill = DragonState.Skill.new()
+		skill.id = "SKL_00%d" % (i + 1)
+		skill.slot = i
+		dragon.skills.append(skill)
+	equal(SkillRules.slots_after(dragon, "SKL_001", 3), PackedStringArray(["SKL_002", "SKL_003", "SKL_001"]), "into a free slot")
+	equal(SkillRules.slots_after(dragon, "SKL_001", 1), PackedStringArray(["SKL_001", "SKL_003", ""]), "replaces")
+	equal(SkillRules.slots_after(dragon, "SKL_003", 1), PackedStringArray(["SKL_003", "SKL_002", ""]), "swaps")
+	equal(SkillRules.slots_after(dragon, "SKL_002", 0), PackedStringArray(["", "SKL_003", ""]), "removes")
+	equal(SkillRules.equip_payload(dragon, SkillRules.slots_after(dragon, "SKL_002", 0)), "dragon_id=D&skill_ids=,SKL_003,")
+	check(SkillRules.busy(state.dragon("DRG_A1"), 0, true), "a working dragon can't learn")
+	check(not SkillRules.busy(state.dragon("DRG_A1"), 0, false), "but it can change slots")
+	for item: Catalog.Item in Catalog.p1().items:
+		if item.category == "skill_scroll":
+			var def: Catalog.Skill = Catalog.p1().skill_of_scroll(item.id)
+			check(def != null and I18n.has_key("ui.skills.fx." + def.effect) and I18n.has_key("ui.skills.kind." + def.kind), item.id)
+			equal(def.values.size(), SkillRules.max_level(), def.id)
+
+
+func test_gear() -> void:
+	var state: IslandState = _state()
+	var def: Catalog.Gear = Catalog.p1().gear("GEA_001")
+	equal(GearRules.value(def, 0), 8.0)
+	equal(GearRules.value(def, 5), 10.4, "five steps of 6%")
+	equal([GearRules.chance(5, 0), GearRules.chance(6, 0), GearRules.chance(6, 1), GearRules.chance(10, 0), GearRules.chance(10, 1), GearRules.chance(10, 3)], [100, 90, 100, 50, 66, 100], "chance and pity")
+	var dragon: DragonState = state.dragon("DRG_A4")
+	equal(GearRules.worn(state, dragon.id, Catalog.p1().gear("GEA_007").slot).id, "G_2")
+	equal(GearRules.preset_payload(state, dragon, 1), "dragon_id=DRG_A4&preset_index=1&gear_ids=G_5,,", "a lost item leaves its slot empty")
+	check(not GearRules.equip_block(state.dragon("DRG_A5"), def).is_empty(), "level 2 has no attack slot")
+	for gear: GearState in state.gear:
+		check(not DragonGearTab.stat_text(Catalog.p1().gear(gear.def_id), gear.enhance).contains("ui."), gear.def_id)
+
+
+func test_crafting() -> void:
+	var state: IslandState = _state()
+	var recipe: Catalog.Recipe = Catalog.p1().recipe("REC_002")
+	equal(CraftRules.craftable(recipe, state), 3, "limited by the scarcer input")
+	equal(CraftRules.block(recipe, state), "")
+	equal(CraftRules.payload(recipe, 2), "recipe_id=REC_002&quantity=2&preview_id=local")
+	state.inventory["ITM_011"] = 0
+	equal(CraftRules.block(recipe, state), I18n.t("ui.craft.missing"))
+	for other: Catalog.Recipe in Catalog.p1().recipes:
+		check(not CraftRules.output_name(other).is_empty(), other.id)
+
+
+func test_bag() -> void:
+	var state: IslandState = _state()
+	var all: Array[Catalog.Item] = BagRules.owned("all", state)
+	equal(all.size(), 13, "every owned item is known")
+	equal(all[0].category, "speedup", "speedups first")
+	for item: Catalog.Item in Catalog.p1().items:
+		check(BagRules.ORDER.has(item.category) and I18n.has_key("ui.bag.cat." + item.category) and I18n.has_key("ui.bag.desc." + item.category), item.id)
+		for source: Catalog.ItemSource in item.sources:
+			check(I18n.has_key("ui.bag.src." + source.kind), source.kind)
+	var five: Catalog.Item = Catalog.p1().item("ITM_003")
+	var job: JobState = _job("JOB_1", JobState.Kind.BUILD, NOW + 301)
+	state.jobs.append(_job("JOB_2", JobState.Kind.INCUBATE, NOW + 50))
+	state.jobs.append(job)
+	equal(BagRules.speedup_targets(state, NOW), [job] as Array[JobState], "only construction")
+	equal(BagRules.enough(five, job, state, NOW), 2)
+	equal(BagRules.use_payload(five, 2, job), "item_id=ITM_003&quantity=2&target_id=JOB_1&preview_id=local")
+
+
+func test_mail() -> void:
+	var state: IslandState = _state()
+	state.mail.append(_mail("M_OLD", NOW - 100, -1))
+	state.mail.append(_mail("M_NEW", NOW - 10, -1))
+	state.mail.append(_mail("M_GONE", NOW - 5, NOW))
+	state.mail.append(_mail("M_WAIT", NOW - 200, -1))
+	state.mail[3].waiting_reason = "egg_storage_full"
+	state.mail.append(_mail("M_DONE", NOW, -1))
+	state.mail[4].claimed_at = NOW
+	var order: PackedStringArray = []
+	var safe: Array[MailState] = []
+	for mail: MailState in MailRules.visible("reward", state, NOW):
+		order.append(mail.id)
+		if MailRules.safe(mail, NOW):
+			safe.append(mail)
+	equal(order, PackedStringArray(["M_NEW", "M_OLD", "M_WAIT", "M_DONE"]))
+	equal(MailRules.claim_all_payload(safe), "entitlement_ids=M_NEW,M_OLD")
+	equal(MailRules.unclaimed_count(state, NOW), 3)
+
+
+func test_codex() -> void:
+	var state: IslandState = _state()
+	equal(CodexRules.status("DRG_010", state), CodexRules.Status.OWNED)
+	equal(CodexRules.count_of("DRG_010", state), 2)
+	equal(CodexRules.status("DRG_002", state), CodexRules.Status.OWNED_BEFORE)
+	equal(CodexRules.status("DRG_011", state), CodexRules.Status.SEEN)
+	equal(CodexRules.status("DRG_030", state), CodexRules.Status.UNKNOWN)
+	check(CodexRules.source_open(Catalog.p1().species("DRG_004"), state), "the stage before it was won")
+	check(not CodexRules.source_open(Catalog.p1().species("DRG_020"), state), "a far stage stays secret")
+
+
+func test_roster() -> void:
+	var state: IslandState = _state()
+	equal(RosterRules.leave_block(state, state.dragon("DRG_A4"), NOW), "ui.reason.roster_rep")
+	equal(RosterRules.leave_block(state, state.dragon("DRG_A1"), NOW), "ui.reason.roster_busy")
+	var dragon: DragonState = state.dragon("DRG_A2")
+	equal(RosterRules.leave_block(state, dragon, NOW), "")
+	dragon.last_roster_move_at = NOW - 299
+	equal(RosterRules.leave_block(state, dragon, NOW), "ui.reason.roster_cooldown")
+	equal(RosterRules.payload(state, dragon, "active", "X"), "dragon_id=DRG_A2&destination=active&expected_revision=%d&swap_dragon_id=X" % state.revision)
+
+
+func test_number_text() -> void:
+	equal([I18n.duration(45), I18n.duration(300), I18n.duration(330), I18n.duration(7200)], ["45s", "5p", "5p 30s", "2g 0p"])
+	equal([I18n.decimal(1.5), I18n.decimal(10.0), I18n.decimal(1.65)], ["1,5", "10", "1,65"])
+
+
+func _egg(id: String, species: String, rarity: String) -> EggState:
+	var egg: EggState = EggState.new()
+	egg.id = id
+	egg.species_id = species
+	egg.rarity = rarity
+	return egg
+
+
+func _job(id: String, kind: JobState.Kind, end_at: int) -> JobState:
+	var job: JobState = JobState.new()
+	job.id = id
+	job.kind = kind
+	job.end_at = end_at
+	return job
+
+
+func _mail(id: String, created_at: int, expires_at: int) -> MailState:
+	var mail: MailState = MailState.new()
+	mail.id = id
+	mail.kind = "reward"
+	mail.created_at = created_at
+	mail.expires_at = expires_at
+	mail.rewards.append(Reward.new())
+	return mail
+
+
+func _state() -> IslandState:
+	var state: IslandState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).state
+	var task: DragonState.Task = DragonState.Task.new()
+	task.kind = "production"
+	task.end_at = NOW + 60
+	state.dragon("DRG_A1").task = task
+	return state

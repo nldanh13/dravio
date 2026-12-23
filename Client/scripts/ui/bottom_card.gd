@@ -96,6 +96,7 @@ func _draw_building(id: String) -> void:
 		if not error.is_empty():
 			var reason: String = I18n.t("ui.reason.hq", {"n": str(next.min_hq)}) if error == "HQ_LOCKED" else I18n.error_text(error)
 			info.add_child(UiKit.label(reason, "ErrorLabel"))
+	_links(info, def.id, state)
 	var actions: VBoxContainer = _actions()
 	if building.is_producer() and building.buffer_at(now) > 0:
 		actions.add_child(UiKit.button(I18n.t("ui.btn.collect"), Session.send.bind(BuildRules.COLLECT, id, "")))
@@ -116,6 +117,7 @@ func _draw_dragon(id: String) -> void:
 	info.add_child(UiKit.label(dragon_line(dragon), "SoftLabel"))
 	info.add_child(satiety_bar(dragon))
 	var actions: VBoxContainer = _actions()
+	actions.add_child(UiKit.button(I18n.t("ui.dpanel.profile"), Router.open.bind("dragon", {"id": id})))
 	if dragon.satiety < 100:
 		actions.add_child(UiKit.button(I18n.t("ui.btn.feed"), Session.send.bind("UI_dragon_profile_feed", id, ""), "PrimaryButton"))
 	else:
@@ -132,6 +134,19 @@ func _draw_placement(def: Catalog.Building, confirm: Callable) -> void:
 	actions.add_child(UiKit.button(I18n.t("ui.btn.cancel"), close))
 	actions.add_child(UiKit.button(I18n.t("ui.catalog.build"), confirm, "PrimaryButton"))
 	_content.add_child(actions)
+
+
+## Màn mở từ công trình: Tổ rồng để ấp và lai, Nhà chính để chế tạo.
+func _links(info: VBoxContainer, type_id: String, state: IslandState) -> void:
+	if not state.account.tutorial_done or (type_id != IslandState.NEST and type_id != IslandState.HQ):
+		return
+	var line: HBoxContainer = UiKit.row()
+	if type_id == IslandState.HQ:
+		line.add_child(UiKit.button(I18n.t("ui.craft.title"), Router.open.bind("craft")))
+	else:
+		line.add_child(UiKit.button(I18n.t("ui.hatch.title"), Router.open.bind("hatch")))
+		line.add_child(UiKit.button(I18n.t("ui.breed.title"), Router.open.bind("breed")))
+	info.add_child(line)
 
 
 static func dragon_line(dragon: DragonState) -> String:

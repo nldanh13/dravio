@@ -2819,9 +2819,17 @@
   "Hoang dã",
   "Wild"
  ],
+ "ui.godot.back_to_island": [
+  "Về đảo",
+  "Back to island"
+ ],
  "ui.godot.change_invite": [
   "Đổi mã mời",
   "Change invite"
+ ],
+ "ui.godot.change_slot": [
+  "Đổi ô",
+  "Change slot"
  ],
  "ui.godot.connecting": [
   "Đang vào đảo…",
@@ -2859,6 +2867,14 @@
   "Vào bản thử",
   "Join the test"
  ],
+ "ui.godot.item_later": [
+  "Chưa dùng được trong bản này",
+  "Not usable in this version yet"
+ ],
+ "ui.godot.no_parents": [
+  "Rồng đời đầu, không có bố mẹ",
+  "First generation, no parents"
+ ],
  "ui.godot.no_room": [
   "Không còn chỗ trống để xây.",
   "There is no free spot left."
@@ -2866,6 +2882,10 @@
  "ui.godot.not_ported": [
   "Màn này đang được chuyển sang bản mới.",
   "This screen is still moving to the new version."
+ ],
+ "ui.godot.owned": [
+  "Sở hữu {a}/{b}",
+  "Owned {a}/{b}"
  ],
  "ui.godot.place_egg": [
   "Chạm Tổ rồng để đặt trứng vào ấp.",
