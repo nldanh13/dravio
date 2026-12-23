@@ -79,6 +79,11 @@ namespace Dravio.UI.Screens
         {
             var vm = SystemPresenter.View(Kind, _endAt, Loc.Current,
                 t => Fmt.ClockTime(DateTimeOffset.FromUnixTimeSeconds(t).ToLocalTime().DateTime), _pending);
+            if (_ctx.CampaignRemoteRealm && Kind == SystemKind.AuthRequired)
+            {
+                vm.BodyText = Loc.Get("ui.sys.realm_invite_reopen");
+                vm.Primary.LabelText = Loc.Get("ui.btn.quit");
+            }
             _icon.text = vm.IconText;
             _title.text = vm.TitleText;
             _body.text = vm.BodyText;
@@ -121,11 +126,21 @@ namespace Dravio.UI.Screens
         void OnPrimary()
         {
             if (_pending) return;
+            if (_ctx.CampaignRemoteRealm && Kind == SystemKind.AuthRequired)
+            {
+                // Keep any durable pending envelope: quit, then enter the
+                // replacement invitation during the next startup.
+                QuitCampaign();
+                return;
+            }
             switch (Kind)
             {
                 case SystemKind.ForceUpdate:
                     // Đường dẫn cửa hàng theo nền tảng chưa có nguồn (H06 §2): báo thay vì mở trang trống.
                     _ctx.Root.Toast(Loc.Get("ui.sys.store_missing"), ToastKind.Info);
+                    break;
+                case SystemKind.PendingStorage:
+                    QuitCampaign();
                     break;
                 case SystemKind.TakeoverRequired:
                     Takeover();
@@ -134,6 +149,15 @@ namespace Dravio.UI.Screens
                     StartCoroutine(Retry());
                     break;
             }
+        }
+
+        static void QuitCampaign()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         /// <summary>session.takeover với xác nhận tường minh; xong thì đồng bộ lại (bootstrap ready), không mất việc đang chạy.</summary>
@@ -164,8 +188,20 @@ namespace Dravio.UI.Screens
             _pending = true;
             Refresh();
 #if UNITY_EDITOR || UNITY_STANDALONE
-            if (_ctx.Campaign && Kind == SystemKind.OfflineFull && !_ctx.CampaignBusy)
-                _ctx.Bus.Resync();
+            if (_ctx.Campaign && (Kind == SystemKind.OfflineFull || Kind == SystemKind.SessionInUse ||
+                Kind == SystemKind.AuthRequired || Kind == SystemKind.SyncBlocked))
+            {
+                if (!_ctx.CampaignBusy) _ctx.Bus.Resync();
+                // Only a confirmed read can dismiss this screen. In particular
+                // an explicit 409 must not become the demo takeover flow.
+                while (_ctx.CampaignBusy) yield return null;
+                _pending = false;
+                _autoRetry = 0;
+                _attempt++;
+                if (_ctx.State.Online) _ctx.Root.HideSystem();
+                else Refresh();
+                yield break;
+            }
 #endif
             yield return new WaitForSecondsRealtime(0.8f);
             _pending = false;

@@ -119,3 +119,14 @@ jobs:
         if: ${{ !cancelled() }}
         shell: powershell
         run: .\Client\tools\tests\unity-validation-runner.test.ps1
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Verify Windows DPAPI campaign pending recovery (no Unity Editor)
+        shell: pwsh
+        run: |
+          dotnet build Client/DotnetTests/Dravio.ClientCore.Tests.csproj
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet vstest Client/DotnetTests/bin/Debug/net8.0/Dravio.ClientCore.Tests.dll /TestCaseFilter:"FullyQualifiedName~CampaignPendingTests"
+          exit $LASTEXITCODE
