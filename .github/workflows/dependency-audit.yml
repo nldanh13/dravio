@@ -43,7 +43,7 @@ jobs:
           fail=0
           for proj in Backend/IslandServer/Dravio.IslandServer.csproj \
                       Backend/IslandServer.Tests/Dravio.IslandServer.Tests.csproj \
-                      Client/tools/EditorBridge/Dravio.EditorBridge.csproj; do
+                      Backend/Shared.Tests/Dravio.Shared.Tests.csproj; do
             dotnet restore "$proj" >/dev/null
             out=$(dotnet list "$proj" package --vulnerable --include-transitive)
             echo "$out"

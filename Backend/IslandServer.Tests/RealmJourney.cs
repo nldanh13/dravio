@@ -102,7 +102,7 @@ internal static class RealmJourney
         var views = await Task.WhenAll(left.Exchange(new IslandRequest()), right.Exchange(new IslandRequest()));
         foreach (var view in views)
             Check(view.Error == null && view.State.World.Enabled && view.State.World.Missions.Count == 1,
-                "C# server to Unity projection");
+                "C# server to client projection");
         Check(views[0].State.Account.Uid != views[1].State.Account.Uid, "independent profiles");
         // Actual C# matchmaking sees an existing owner's conflict, not a
         // generic disconnect. A served conflict never tries the dead fallback.
@@ -124,7 +124,7 @@ internal static class RealmJourney
         var stillOwner = await left.Exchange(new IslandRequest());
         Check(stillOwner.Error == null && stillOwner.Sequence == views[0].Sequence &&
             stillOwner.State.Account.Uid == views[0].State.Account.Uid, "rejection did not alter owner or progress");
-        // The shared Unity preparation flow proposes a team from the admitted snapshot.
+        // The shared preparation flow proposes a team from the admitted snapshot.
         // Merely previewing/applying a draft has no server write; explicitly send its normal action.
         var beforeFight = stillOwner.State;
         long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();

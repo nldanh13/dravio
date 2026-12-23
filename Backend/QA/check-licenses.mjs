@@ -1,4 +1,4 @@
-// Static licensing guard: npm locks, NuGet references, Unity packages, fonts,
+// Static licensing guard: npm locks, NuGet references, Godot add-ons, fonts,
 // audio, bundled binaries and art packs against Backend/QA/license-policy.json.
 // It reads only what is committed. It does not replace legal review.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -10,7 +10,7 @@ const AUDIO = new Set(['.wav', '.mp3', '.ogg', '.aif', '.aiff', '.flac', '.m4a',
 const BINARY = new Set(['.dll', '.aar', '.jar', '.so', '.a', '.dylib', '.bundle', '.framework', '.xcframework']);
 const ART = new Set(['.png', '.jpg', '.jpeg', '.psd', '.fbx', '.tga', '.exr']);
 const FONT_LICENSES = new Set(['OFL-1.1', 'Apache-2.0']);
-const SKIP = new Set(['.git', 'node_modules', 'Library', 'Temp', 'obj', 'bin', 'Logs', 'UserSettings']);
+const SKIP = new Set(['.git', 'node_modules', '.godot', 'build', 'obj', 'bin']);
 
 // SPDX expression: every AND term needs one allowed alternative of its OR group.
 export function spdxAllowed(expression, allowed, denied) {
@@ -74,16 +74,11 @@ export function checkLicenses(root, policy) {
     }
   }
 
-  const unityFiles = ['Client/Packages/manifest.json', 'Client/Packages/packages-lock.json',
-    ...files.filter(f => /^Client\/Optional\/[^/]+\/package\.json$/.test(f))];
-  for (const file of unityFiles) {
-    if (!existsSync(join(root, file))) continue;
-    for (const name of Object.keys(JSON.parse(read(file)).dependencies ?? {})) {
-      if (name.startsWith(policy.unity.first_party_prefix)) continue;
-      const entry = policy.unity.third_party[name];
-      if (!entry) errors.push(`${file}: Unity package ${name} not in license policy`);
-      else if (!spdxAllowed(entry.license, allowed, denied)) errors.push(`${file}: Unity package ${name} license ${entry.license}`);
-    }
+  const addons = new Set(files.map(f => /^Client\/addons\/[^/]+/.exec(f)?.[0]).filter(Boolean));
+  for (const addon of [...addons].sort()) {
+    const entry = policy.godot_addons[addon];
+    if (!entry) errors.push(`${addon}: Godot add-on not in license policy`);
+    else if (!spdxAllowed(entry.license, allowed, denied)) errors.push(`${addon}: Godot add-on license ${entry.license}`);
   }
 
   const scoped = files.filter(f => policy.assets_scan.some(s => f === s || f.startsWith(s + '/')));
@@ -111,8 +106,8 @@ export function checkLicenses(root, policy) {
     }
   }
 
-  const packs = new Set(scoped.filter(f => ART.has(extname(f).toLowerCase()) && /\/Resources\/Skins\/[^/]+\//.test(f))
-    .map(f => f.replace(/(\/Resources\/Skins\/[^/]+)\/.*$/, '$1')));
+  const packs = new Set(scoped.filter(f => ART.has(extname(f).toLowerCase()) && /\/assets\/skins\/[^/]+\//.test(f))
+    .map(f => f.replace(/(\/assets\/skins\/[^/]+)\/.*$/, '$1')));
   for (const pack of [...packs].sort()) {
     const entry = policy.art_packs[pack];
     if (!entry) errors.push(`${pack}: art pack not in license policy`);
@@ -130,7 +125,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { errors, pending } = checkLicenses(root, policy);
   const fail = errors.length > 0 || (release && pending.length > 0);
   console.log(JSON.stringify({ status: fail ? 'FAIL' : 'PASS', release,
-    scope: 'committed npm/NuGet/Unity manifests, fonts, audio, binaries and art packs; not a legal opinion',
+    scope: 'committed npm/NuGet manifests, Godot add-ons, fonts, audio, binaries and art packs; not a legal opinion',
     errors, pending }, null, 1));
   if (fail) process.exitCode = 1;
 }

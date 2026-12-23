@@ -1,30 +1,20 @@
-# Unity
-/[Ll]ibrary/
-/[Tt]emp/
-/[Oo]bj/
-/[Bb]uild/
-/[Bb]uilds/
-/[Ll]ogs/
-/[Uu]ser[Ss]ettings/
-/[Mm]emoryCaptures/
-*.csproj
-*.sln
-*.suo
-*.user
-*.pidb
-*.booproj
+# Godot 4
+.godot/
+.import/
+*.translation
+.mono/
+data_*/
+
+# Xuất bản và khóa ký: không bao giờ đưa vào repo
+export_credentials.cfg
+android/
+build/
 *.apk
 *.aab
-.vs/
-.idea/
-# Test dotnet chạy ngoài Unity giữ lại project riêng
-!/DotnetTests/*.csproj
-/DotnetTests/bin/
-/DotnetTests/obj/
-/Integration/**/bin/
-/Integration/**/obj/
-/tools/EditorBridge/bin/
-/tools/EditorBridge/obj/
-# Webhook báo lỗi QA chỉ tồn tại trong lúc build (AndroidTrialBuild -dravioQa)
-/Assets/_Project/Resources/QaReportEndpoint.txt
-/Assets/_Project/Resources/QaReportEndpoint.txt.meta
+*.keystore
+*.jks
+
+*.tmp
+
+# Có thể chứa đường dẫn và mật khẩu keystore.
+export_presets.cfg

@@ -1,4 +1,0 @@
-{
-    "name": "Dravio.DragonAddressables",
-    "references": ["Dravio.Core", "Dravio.UI", "Unity.Addressables", "Unity.ResourceManager"]
-}

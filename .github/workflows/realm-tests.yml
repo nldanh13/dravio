@@ -7,7 +7,7 @@ on:
       - 'Backend/Realtime/**'
       - 'Backend/QA/**'
       - 'Backend/IslandServer*/**'
-      - 'Client/Assets/_Project/**'
+      - 'Backend/Shared/**'
       - '.github/workflows/realm-tests.yml'
   push:
     branches: [main]
@@ -17,7 +17,7 @@ on:
       - 'Backend/Realtime/**'
       - 'Backend/QA/**'
       - 'Backend/IslandServer*/**'
-      - 'Client/Assets/_Project/**'
+      - 'Backend/Shared/**'
       - '.github/workflows/realm-tests.yml'
   workflow_dispatch:
 permissions:

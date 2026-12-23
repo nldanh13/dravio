@@ -21,6 +21,7 @@ ADR không thay [CURRENT](../CURRENT.md), manifest hay [Sổ quyết định GDD
 | [0011](0011-danh-sach-trang-giay-phep.md) | Danh sách trắng giấy phép font, âm thanh, thư viện | Đang áp dụng |
 | [0012](0012-dich-vu-ngoai-sau-adapter.md) | Dịch vụ ngoài nằm sau adapter có dự phòng | Đang áp dụng |
 | [0013](0013-giao-dich-tran-ba-buoc.md) | Giao dịch trận ba bước, tính trận ngoài transaction | Đang áp dụng |
+| [0014](0014-client-godot-4-standard.md) | Client dùng Godot 4 Standard, .NET 8 chỉ ở Backend | Đang áp dụng |
 
 ## Cách viết ADR mới
 

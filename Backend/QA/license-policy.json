@@ -28,32 +28,24 @@
     "NUnit3TestAdapter": {
       "license": "MIT",
       "scope": "test-only"
-    },
-    "System.Text.Json": {
-      "license": "MIT",
-      "scope": "editor-tool"
     }
   },
-  "unity": {
-    "first_party_prefix": "com.unity.",
-    "first_party_terms": "Unity Companion License / Unity Terms of Service, đi kèm Unity Editor",
-    "third_party": {}
-  },
+  "godot_addons": {},
   "fonts": {
-    "Client/Assets/_Project/Resources/Fonts/Baloo2-Bold.ttf": {
+    "Client/assets/fonts/Baloo2-Bold.ttf": {
       "family": "Baloo 2",
       "license": "OFL-1.1",
       "license_file": "OFL-Baloo2.txt",
       "source": "Google Fonts, Baloo 2 v23",
       "modified": "Chỉ đổi chiều cao dòng (hhea, OS/2); bản gốc không khai Reserved Font Name nên giữ tên được."
     },
-    "Client/Assets/_Project/Resources/Fonts/Nunito-Bold.ttf": {
+    "Client/assets/fonts/Nunito-Bold.ttf": {
       "family": "Nunito",
       "license": "OFL-1.1",
       "license_file": "OFL-Nunito.txt",
       "source": "Google Fonts, Nunito v32"
     },
-    "Client/Assets/_Project/Resources/Fonts/Nunito-SemiBold.ttf": {
+    "Client/assets/fonts/Nunito-SemiBold.ttf": {
       "family": "Nunito",
       "license": "OFL-1.1",
       "license_file": "OFL-Nunito.txt",
@@ -62,7 +54,7 @@
   },
   "audio": {},
   "art_packs": {
-    "Client/Assets/_Project/Resources/Skins/dravio_v2": {
+    "Client/assets/skins/dravio_v2": {
       "status": "pending",
       "note": "Art V2 đã được duyệt hình (skin.txt) nhưng chưa ghi người vẽ, công cụ tạo ảnh và quyền sử dụng thương mại. Chủ dự án cần điền trước khi phát hành."
     }

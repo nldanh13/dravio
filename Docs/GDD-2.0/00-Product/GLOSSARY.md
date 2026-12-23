@@ -33,7 +33,7 @@ Dùng thống nhất trong tài liệu, UI và dữ liệu. Cột "ID/khóa" là
 | Chuyên môn | Specialization | `specializations` | Nhánh chức năng của công trình | D04 |
 | Thời đại | Era | — | 5 thời đại nghiên cứu theo nhà chính | D12 |
 | Ảnh chụp trận | Battle snapshot | — | Trạng thái đội khóa lúc bắt đầu trận | D13 |
-| Phát lại | Replay | — | Unity chiếu lại nhật ký trận máy chủ đã tính | DIR.01 |
+| Phát lại | Replay | — | Client chiếu lại nhật ký trận máy chủ đã tính | DIR.01 |
 | Khiên | Shield | — | Thời gian không bị tấn công sau khi bị cướp | D14 |
 | Tháp Thử thách | Challenge Tower | — | PvE lặp vô hạn, trần 5 trận có thưởng/ngày | DIR.12 |
 | Cờ tính năng | Feature flag | — | Bật/tắt mô-đun theo phiên bản hoặc khu vực | D23, MASTER §6a |

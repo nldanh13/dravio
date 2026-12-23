@@ -4,7 +4,7 @@
 
 ## 0. Định hướng 2026-12-06 (ưu tiên cao nhất)
 Người dùng chốt 8 định hướng, thắng mọi đặc tả khác khi mâu thuẫn. Chi tiết: [DIR-2026-12-06-Direction.md](00-Product/DIR-2026-12-06-Direction.md).
-- **Chiến đấu:** server tính trọn trận trong một lần gọi từ đội hình và chiến thuật đặt trước; Unity phát lại, không lệnh tay trong trận.
+- **Chiến đấu:** server tính trọn trận trong một lần gọi từ đội hình và chiến thuật đặt trước; client phát lại, không lệnh tay trong trận.
 - **PvP:** giữ luật cướp phần vượt ngưỡng bảo vệ (D14).
 - **Phiên chơi:** 5–10 phút, 2–4 lần mỗi ngày.
 - **Bản phát hành đầu:** P0 + P1, thêm chuỗi PvE đơn giản quanh đảo; P2–P4 tắt bằng cờ.
@@ -23,7 +23,7 @@ Dravio là game chiến thuật nuôi rồng, xây dựng hòn đảo và phát 
 3. Nuôi dưỡng dài hạn, không chết do tuổi/đói/bệnh; tự chăm sóc và tiến trình khi không đăng nhập.
 4. Lai tạo chiến lược nhiều thế hệ, giữ phả hệ, huyết thống, ngân sách tiềm năng; sinh sản hợp lệ luôn tạo một trứng.
 5. Tiến hóa phân nhánh, bảo toàn thành quả, thông thường 100%, đặc biệt có xác suất và bảo hộ; kích thước và kỹ năng không tự đổi.
-6. Android online bắt buộc, tối ưu thiết bị yếu, tất cả rồng có mặt trên đảo tồn tại trong 3D. Máy chủ có thẩm quyền; Unity xử lý hình ảnh.
+6. Android online bắt buộc, tối ưu thiết bị yếu, tất cả rồng có mặt trên đảo tồn tại trong 3D. Máy chủ có thẩm quyền; client xử lý hình ảnh.
 
 ## 2. Vòng lặp người chơi
 ~~~mermaid
@@ -80,12 +80,12 @@ Phân biệt tuổi (4 giai đoạn), cấp độ (EXP), độ hiếm (7 bậc),
 Thông số đã chốt gồm lưới 32/40/48/56/64, mở nhà chính 5/10/18/25, trần nhà chính 25, footprint nhà chính 5×5 và đường 1×1, 3% ô chướng ngại, respawn 12–48h, 5 bố cục miễn phí, 2 đầu và 3 mở theo nhà chính 10/18/25 (D14.35) và cooldown 24h, 5 thợ (2 miễn phí, 1 qua chuỗi nhiệm vụ đầu, 2 kim cương), một rồng hỗ trợ mỗi dự án, hoàn 50% khi hủy xây sau bắt đầu, trứng đầu 7 giây, chu kỳ ngày đêm 120 phút, một thức ăn chung, một trứng mỗi lần sinh sản hợp lệ. Hệ số chi phí/XP/thời lượng/cap rồng/xác suất mới trong D24 là baseline thử nghiệm, không phải số live đã kiểm chứng; danh mục chi tiết theo backlog.
 
 ## 5. UI/UX và hình ảnh — định hướng và đề xuất
-Landscape, camera hướng cố định, pan/pinch, HUD tối giản. Quản lý trực tiếp từ đảo và bảng tập trung; thông tin theo ngữ cảnh/zoom, cảnh báo gom nhóm. UI đề xuất: màn hình tài khoản, tân thủ, xây dựng/bố cục, thợ/hàng chờ, hồ sơ rồng, chăm sóc, phả hệ/dự báo, trung tâm lai/ấp, cây tiến hóa và preview. Các sơ đồ/mô phỏng giúp hiểu thao tác; không coi chúng là tài sản Unity cuối hoặc kích thước pixel chính thức.
+Landscape, camera hướng cố định, pan/pinch, HUD tối giản. Quản lý trực tiếp từ đảo và bảng tập trung; thông tin theo ngữ cảnh/zoom, cảnh báo gom nhóm. UI đề xuất: màn hình tài khoản, tân thủ, xây dựng/bố cục, thợ/hàng chờ, hồ sơ rồng, chăm sóc, phả hệ/dự báo, trung tâm lai/ấp, cây tiến hóa và preview. Các sơ đồ/mô phỏng giúp hiểu thao tác; không coi chúng là tài sản cuối hoặc kích thước pixel chính thức.
 
 Phong cách 3D stylized, gọn như bố cục game chiến thuật di động, không cho rồng tiến hóa lớn hơn chỉ vì tiến hóa. Mọi cá thể có mặt tồn tại trong scene; LOD/culling, chia sẻ rig/material, animation theo chất lượng. Ưu tiên ngày/đêm và sóng biển; không thêm weather nặng ngoài phạm vi được duyệt.
 
 ## 6. Kiến trúc kỹ thuật — nguyên tắc đã chốt và đề xuất
-Unity là client duy nhất. Máy chủ quản lý quyền sở hữu, tài nguyên, kết quả RNG, tiến trình, xác thực session và giao dịch; không cho Unity tự quyết định kết quả. Tính thời gian dựa timestamp và sự kiện, không mô phỏng tất cả rồng mỗi frame. Unity hiển thị trạng thái, animation, ánh sáng, camera, preview. Đề xuất giao dịch nguyên tử, idempotency key, khóa phiên bản công thức, cache có hiệu lực khi dữ liệu nguồn đổi, không lộ gen ẩn; cần kiểm thử tải và thiết kế schema chính thức D23. Môi trường Seoul: gói miễn phí đến alpha, Pro từ beta (DIR.08); chi phí khác phải duyệt. Chiến đấu tính trọn một lần gọi (DIR.01).
+Client Godot 4 là client duy nhất ([ADR 0014](../adr/0014-client-godot-4-standard.md)). Máy chủ quản lý quyền sở hữu, tài nguyên, kết quả RNG, tiến trình, xác thực session và giao dịch; không cho client tự quyết định kết quả. Tính thời gian dựa timestamp và sự kiện, không mô phỏng tất cả rồng mỗi frame. Client hiển thị trạng thái, animation, ánh sáng, camera, preview. Đề xuất giao dịch nguyên tử, idempotency key, khóa phiên bản công thức, cache có hiệu lực khi dữ liệu nguồn đổi, không lộ gen ẩn; cần kiểm thử tải và thiết kế schema chính thức D23. Môi trường Seoul: gói miễn phí đến alpha, Pro từ beta (DIR.08); chi phí khác phải duyệt. Chiến đấu tính trọn một lần gọi (DIR.01).
 
 ## 6a. Tuân thủ pháp luật theo khu vực — GEN-REGION-COMPLIANCE (đã chốt)
 Luật từng nước được thiết kế **riêng thành mô-đun tuân thủ theo khu vực**: nước nào yêu cầu gì thì bật hoặc bổ sung tính năng cho khu vực đó. Lõi gameplay D01–D24 thiết kế cho bản toàn cầu và **không phụ thuộc luật của một nước**.
@@ -110,7 +110,7 @@ Luật từng nước được thiết kế **riêng thành mô-đun tuân thủ
 Mục tiêu: logic, tối ưu, không gây khó chịu. Tóm tắt trong từng đặc tả (đánh dấu "Cải tiến 2026-12-05"); **đặc tả chi tiết (luồng, bảng số đề xuất, UI, ngoại lệ, kiểm thử) ở [IMP-2026-12-05-Improvements.md](01-Gameplay/IMP-2026-12-05-Improvements.md)**.
 - F2P công bằng: thợ thứ ba mở bằng chuỗi nhiệm vụ đầu (D04.14); 3 slot bố cục thêm mở miễn phí theo nhà chính (D14.35 giải quyết D03.25); lượt tiến hóa thêm có nguồn F2P định kỳ và giới hạn mua mỗi rồng (D08.43–44); sách kỹ năng có nguồn F2P ngày/tuần, shop giới hạn mỗi ngày (D10.23).
 - Lỗ hổng: thả rồng về tự nhiên, giữ codex/phả hệ (D05.18); ROSTER_V1: trần hoạt động 4–40, sở hữu 12–1.000, khu bảo tồn; active đầy vẫn ấp nếu còn owned slot (D05.20); nông trại/mỏ vàng thứ hai (D11.25); chuỗi gợi ý "Hành trình đầu tiên" (D02.18).
-- Giảm độ nặng: máy chủ chỉ lưu no/năng lượng/sức khỏe, tâm trạng do Unity suy ra (D06.01–02); ký ức nguyên tố 50% khi mất (D09.17); nhắc liên kết nhẹ và chọn bản giữ khi trùng dữ liệu (D01.02).
+- Giảm độ nặng: máy chủ chỉ lưu no/năng lượng/sức khỏe, tâm trạng do client suy ra (D06.01–02); ký ức nguyên tố 50% khi mất (D09.17); nhắc liên kết nhẹ và chọn bản giữ khi trùng dữ liệu (D01.02).
 
 ## 7a. D11 — Quy tắc kinh tế ưu tiên (50/50)
 Xem [D11-Economy.md](01-Gameplay/D11-Economy.md). Chỉ sáu tài nguyên; một công trình sản xuất mỗi loại trừ kim cương (thêm nông trại thứ hai ở nhà chính 10, mỏ vàng thứ hai ở 18), hai kho. Sản xuất có đệm nội bộ hữu hạn, thu hoạch thủ công không trần kho chính; khai thác tối đa năm chuyến, trở về tự động nhập toàn bộ và giải phóng đội. Kho chính là ngưỡng bảo vệ tuyệt đối, không phải trần số dư; phần vượt có nguy cơ bị cướp theo D11.40, không kho phụ. Kim cương không bị cướp. Đặt trước không tăng ngưỡng bảo vệ; giữ nhiệm vụ thiếu chi phí và khôi phục theo quyền. Không chuyển đổi trực tiếp tài nguyên, cân bằng qua phiên bản, HUD chỉ sáu số dư. Các lựa chọn này ưu tiên hơn diễn giải tràn kho cũ trong D02/D04. Số liệu baseline D24; D11.48–50 đã chốt.
@@ -130,4 +130,4 @@ D12.48–50 và D13–D24 đã có đặc tả theo ủy quyền; giữ nguyên 
 - D23–24: kiến trúc logic, API, schema, baseline số, backlog theo phụ thuộc, kiểm thử, release gates. Giữ Supabase Seoul; gói miễn phí đến alpha, Pro khoảng 25 USD/tháng từ beta (DIR.08); không phát hành tự động. PvP/market/realtime giữ tắt đến khi có kiểm thử bảo mật, tải, công bằng và pháp lý phù hợp.
 
 ## 9. Việc cần làm sau GDD
-Rà soát code Unity và schema thật so với đặc tả, tạo migration/test trên môi trường an toàn; dựng simulator nguồn/sink, stat, time-to-unlock và test thiết bị thấp; bổ sung catalog nội dung/gen/skill/asset cụ thể theo từng milestone. Tài liệu chưa chứng minh performance, pháp lý hoặc cân bằng live. Xem [D24](01-Gameplay/D24-Balance.md) và [D23](03-Tech/D23-Server.md).
+Rà soát code client và schema thật so với đặc tả, tạo migration/test trên môi trường an toàn; dựng simulator nguồn/sink, stat, time-to-unlock và test thiết bị thấp; bổ sung catalog nội dung/gen/skill/asset cụ thể theo từng milestone. Tài liệu chưa chứng minh performance, pháp lý hoặc cân bằng live. Xem [D24](01-Gameplay/D24-Balance.md) và [D23](03-Tech/D23-Server.md).

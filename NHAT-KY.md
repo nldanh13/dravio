@@ -2,21 +2,24 @@
 
 ## Đang ở đâu?
 
-**23/12/2026 · Huấn luyện từng rồng từ đội hình PvE, quay lại đúng đội đã xếp; dùng chung Unity và máy chủ.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
+**23/12/2026 · Client chuyển sang Godot 4 Standard.** Mở và chạy theo [hướng dẫn client](Client/README.md).
 
 | Muốn làm gì | Bắt đầu từ đâu |
 |---|---|
-| Thử Lõi Đảo và thủ bão | Sao lưu hồ sơ, chọn **Dravio → Chơi Đảo sinh tồn**. Sau hướng dẫn, mở Lõi Đảo trên HUD. |
-| Đổi đồ họa thử nghiệm | Menu **Dravio → Đồ họa → Dùng hình khối thử nghiệm**, không cần FBX. |
-| Chơi lại đảo đang có | Chơi như trước. Máy chủ đọc lại hồ sơ, lịch sử 10 trận PvE và các việc đang chờ. |
-| Thử hành quân trên đảo cá nhân | Sao lưu thư mục Island khi đã thoát game. Chọn **Dravio → Quần đảo → Cho phép hành quân trên đảo cá nhân** trước khi bấm Play. |
-| Khám phá | Xong hướng dẫn và Nhà chính cấp 3, zoom xa hoặc vào **Đảo của tôi → Quần đảo Mầm Xanh**. Trinh sát (3, 4), chờ về rồi chọn lại Bãi quả Lộc để khai thác. |
-| Chơi cùng người khác | [Khởi động vương quốc và cấp tài khoản](Backend/Realm/OPERATIONS.md). Mở **Quần đảo → Vương quốc** để xem đoàn rồng ở gần và gửi lời mời giao hữu. |
-| Lập liên minh | Nhà chính cấp 5. Thử chat và tập kết đánh Vệ Binh. Bật tranh điểm trên vương quốc kín theo [hướng dẫn vận hành](Backend/Realm/OPERATIONS.md). |
-| Thử công cụ vận hành kín | [Nâng cấp vận hành, FTUE, kiểm tra gộp realm và báo cáo](Backend/Realm/OPERATIONS.md#nâng-cấp-vận-hành-vương-quốc-kín-21122026). |
-| Tiếp tục phát triển | Kiểm tra PlayMode và bản Windows, đo GPU khi zoom, thử hai máy qua HTTPS/WSS và diễn tập khôi phục PostgreSQL trước khi mở rộng. |
+| Chơi trên máy tính với máy chủ thật | `node Client/tools/play-local.mjs`, thêm `--new` để tạo đảo mới |
+| Kiểm client | `node Client/tools/check-live.mjs`, thêm `--ui <thư mục>` để chơi bằng cú chạm và chụp ảnh |
+| Vận hành vương quốc kín | [Hướng dẫn máy chủ Realm](Backend/Realm/OPERATIONS.md). Client Godot chưa có chế độ này. |
+| Tiếp tục phát triển | Chuyển các màn còn thiếu trong [Client/README](Client/README.md), rồi xuất bản Android thử trên máy thật |
 
-**Giới hạn hiện tại.** Bản mặc định giữ P1. Hành quân và tương tác nhiều tài khoản thuộc chế độ thử nghiệm chủ động bật. Máy chủ mẫu chỉ mở trên máy phát triển. Chưa triển khai dịch vụ Internet, Android nhiều người chơi, PvP tranh tài nguyên hay chat công cộng. Không tự nhập đảo cá nhân vào vương quốc. Hồ sơ mới v4 có dữ liệu Lõi Đảo cần máy chủ mới để mở; giữ bản sao v2/v3 trước khi thử.
+**Giới hạn hiện tại.** Chỉ có đảo cá nhân P1. Chưa có bản Android, chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
+
+## 23/12/2026 · Chuyển client sang Godot 4 Standard, gỡ Unity
+
+- `Client/` giờ là project Godot 4.8 Standard viết bằng GDScript. Đã chơi trọn hướng dẫn 11 bước, xây, nhận nhiệm vụ và nối lại sau khi mất mạng với `Backend/IslandServer` thật, bằng cả lệnh mạng lẫn cú chạm trên giao diện.
+- Bản Unity nằm ở nhánh `archive/unity-client`. Luật C# mà máy chủ dùng chuyển sang `Backend/Shared/`, giữ nguyên nội dung luật; test đi kèm ở `Backend/Shared.Tests/`. Bộ kiểm thử C# của VS1 ở `Backend/vs1/Integration/`.
+- GitHub Actions bỏ các job cần giấy phép Unity, thêm job Godot chạy miễn phí. Quyết định ghi ở [ADR 0014](Docs/adr/0014-client-godot-4-standard.md).
+- Chưa có trong client Godot: đánh PvE, ấp và lai ngoài hướng dẫn, trang bị, kỹ năng, túi đồ, thư, Sách rồng, chế độ vương quốc, âm thanh, model 3D chính thức và bản Android.
+- Các mục nhật ký cũ hơn nói về Unity mô tả bản đã lưu trữ.
 
 ## 23/12/2026 · Đối chiếu Playtest 19:58 và bảo vệ bản lưu Windows
 
@@ -116,7 +119,7 @@
 
 - Windows Alpha: chỉ Boot, Mono x64 non-QA, thư mục xuất mới trống, worker self-contained qua pipe với `--island-p1`. Cả client và worker chặn Lõi Đảo/hành quân, bỏ mọi biến môi trường DRAVIO_ khỏi tiến trình Alpha; không đóng gói Realtime và không in stderr thô khi publish lỗi. Hai menu Alpha từ chối define DEBUG/DRAVIO_ lưu cố định và tài nguyên QA còn sót. Pseudo-locale +40% vẫn chỉ biên dịch trong Editor.
 - Android staging Alpha: IL2CPP ARM64, Vulkan/GLES3, ASTC, ngang; origin HTTPS công khai được xác thực, không mã mời đóng gói, giữ cùng hồ sơ khi nối lại. Chỉ staging Alpha mới có telemetry P1, xuất báo cáo cục bộ khi pause/thoát; chỉ ghi sau snapshot đảo hợp lệ. Bản trial thường vẫn chặn mạng, không telemetry.
-- `node Client/tools/summarize-playtest.mjs "<thư-mục>" --days 7`: báo cáo VI tutorial 11 bước, thời gian trung vị và cỡ mẫu, phiên/ngày ước tính, PvE 20 màn (chưa xác nhận ≠ thua, bỏ replay riêng), FPS/RAM, nhóm lỗi. Đọc schema 1, bỏ Editor, trùng nội dung, báo tệp lỗi; không upload, không in tên tệp/dữ liệu thô. Theo [hướng dẫn 7 ngày](Client/tools/ALPHA-7-DAY-TELEMETRY.md).
+- `node Client/tools/summarize-playtest.mjs "<thư-mục>" --days 7`: báo cáo VI tutorial 11 bước, thời gian trung vị và cỡ mẫu, phiên/ngày ước tính, PvE 20 màn (chưa xác nhận ≠ thua, bỏ replay riêng), FPS/RAM, nhóm lỗi. Đọc schema 1, bỏ Editor, trùng nội dung, báo tệp lỗi; không upload, không in tên tệp/dữ liệu thô. Theo [hướng dẫn 7 ngày](https://github.com/nldanh13/dravio/blob/archive/unity-client/Client/tools/ALPHA-7-DAY-TELEMETRY.md).
 - Snapshot nguồn main + patch: GameData (gồm freeze), readiness baseline, toolchain, imports, LQA, hygiene, player IO, lifetime, culture, Unity API/6, Android isolation/permissions và 6/6 test report PASS. Hai gate phụ thuộc .NET thiếu SDK cục bộ; CI PR #362 đã PASS alpha-pre-release, client-core, check, slice-dto, DPAPI, Realm và closed-alpha soak 20 phiên/3 phút; Unity EditMode/PlayMode bỏ qua do thiếu license. Merge vào main: `1684af7e`. Không sửa UI layout, dữ liệu cân bằng hay freeze. Chưa có báo cáo từ tester, Unity build/PlayMode, APK/ADB, FPS thiết bị thật hoặc staging thật; chưa mở cổng Alpha production.
 
 ### 23/12/2026 · Bề mặt pastel 3D và sân PvE mềm hơn
@@ -194,7 +197,7 @@
 - Thêm build riêng cho Android P1, chung campaign/Boot/UI đảo, chỉ nhập origin HTTPS công khai lúc build và mã mời bí mật lúc chạy. Phòng `island_p1`/worker `--room-p1` duy nhất, tắt Core/Expeditions kể cả biến môi trường thử nghiệm; không Realm, không local backend, không takeover. Hai origin phải cùng một profile/instance. APK trial thường vẫn fail-closed, không đổi freeze/gate/balance, không chỉnh Look-Dev/Art Brief.
 - Kết nối sau lỗi 2/4/8 giây; chỉ failover khi không có phản hồi hoặc lần thử tiếp theo sau lỗi WSS/proxy. Khóa ghi lúc mất kết nối/pause, đọc state UID/sequence/revision trước; lưu đúng envelope qua native Android Keystore/CAS no-backup, không lưu mã mời. Giữ request_id cũ, không phát sinh giao dịch mới khi chưa sync.
 - Menu Android Alpha staging: ARM64 IL2CPP, Linear, Vulkan → GLES3, ASTC, landscape, Internet, không BUG/QA/Development, restore setting/asset tạm. Mở khóa các khối code campaign hiện có qua compile define riêng (không đổi nội dung UI/audio/art).
-- Workspace: GameData/check-all 114 JSON + freeze đạt, toolchain/asset import/Unity source/culture/Android isolation đạt; dotnet SDK thiếu (127), npm cache thiếu dependency và npm test không nạp được SDK. Thêm ca C# fault trước/sau commit harvest/build/PvE và Node staging admission/reconnect; CI PR #354 (commit f377bbbb7866): Pre-release 15/15 + đúng lệnh dotnet run đạt (PASS staging origin/2-4-8s, fault model harvest/build/PvE, room P1 và FTUE/replay); bước npm test Backend/Realtime cũng đạt. Hai workflow phụ ban đầu bị chặn do tạo global.json đã tồn tại; dùng SDK 8 thông qua lock đã commit, không đổi global.json, chạy lại CI. Unity workflow bỏ EditMode/PlayMode vì thiếu UNITY_LICENSE. Chưa có APK, HTTPS/WSS thực tế hoặc thiết bị; không tuyên bố Alpha đạt. [Hướng dẫn staging và APK](Client/tools/ANDROID-ALPHA-STAGING.md).
+- Workspace: GameData/check-all 114 JSON + freeze đạt, toolchain/asset import/Unity source/culture/Android isolation đạt; dotnet SDK thiếu (127), npm cache thiếu dependency và npm test không nạp được SDK. Thêm ca C# fault trước/sau commit harvest/build/PvE và Node staging admission/reconnect; CI PR #354 (commit f377bbbb7866): Pre-release 15/15 + đúng lệnh dotnet run đạt (PASS staging origin/2-4-8s, fault model harvest/build/PvE, room P1 và FTUE/replay); bước npm test Backend/Realtime cũng đạt. Hai workflow phụ ban đầu bị chặn do tạo global.json đã tồn tại; dùng SDK 8 thông qua lock đã commit, không đổi global.json, chạy lại CI. Unity workflow bỏ EditMode/PlayMode vì thiếu UNITY_LICENSE. Chưa có APK, HTTPS/WSS thực tế hoặc thiết bị; không tuyên bố Alpha đạt. [Hướng dẫn staging và APK](https://github.com/nldanh13/dravio/blob/archive/unity-client/Client/tools/ANDROID-ALPHA-STAGING.md).
 
 
 ### 23/12/2026 · Staging Alpha P1 kín — vận hành và checklist Play (#355)
@@ -209,7 +212,7 @@
 - LOD 15 Hz: ngưỡng vào xa >110, trở gần ≤100; rig FBX ngừng evaluate ngoài viewport, giữ đồng hồ tư thế và đồng bộ pha khi trở gần. DRS policy 100/90/85/75% giữ khoảng cách đổi, loại mẫu nền, reset trạng thái khi disable và đợi nhịp khi resume; không đổi Settings UI. Bỏ collision/raycast nhãn ngoài viewport hoặc nhãn đã ẩn; PvE replay tái dùng frame/card/HP buffer và chuỗi đồng hồ, quantize render texture 16 px, không thay BATTLE_TX_V1 hay thưởng.
 - Chỉ menu Alpha P1 Windows / Editor: thêm collector cục bộ qua biên nhận terminal, mask 11 bước (TUT_001 đã được xác nhận), thời lượng foreground, đếm hành động, PvE thắng/thua/chưa xác nhận và skip replay riêng, FPS, peak Unity reserve/working set (lấy mẫu), DRS, GC, lỗi phân nhóm và missing Loc. Không lưu UID, định danh máy, nội dung lỗi, token, stack hay timestamp. Checkpoint 30 giây/pause/quit, ghi nền, F8 hoặc thoát xuất JSON tối đa 256 phiên; công cụ tổng hợp offline, không upload. Bản Windows thường không thu, Android vẫn block transport; không thay Audio/Tutorial UI/Settings UI hoặc hồ sơ trò chơi.
 - LQA: bổ sung copy VI/EN ứng viên cho 20 màn và 25 địch PvE theo catalog P1, không sửa nguồn đã freeze; static audit fail nếu literal/nhánh điều kiện thiếu khóa, kiểm 116 khóa động từ resolver và tên Sách rồng. Còn site động và native LQA chưa nghiệm thu; telemetry đếm thiếu khóa khi chơi thật. Không sửa UI của luồng khác.
-- Script tổng hợp mới `node Client/tools/check-alpha-pre-release.mjs --dotnet` (không tìm thấy script Alpha Đợt 2 trong main). Workspace GameData/check-all, readiness baseline, LQA 1673 khóa/1027 literal/116 dynamic domain/0 thiếu literal, tools static 72/72 đạt; assembly boundary và dotnet run thiếu SDK local. PR #353 (commit 0b9edea739af): CI Pre-release 15/15 + đúng lệnh dotnet run đạt, C# 944 pass/2 skip, Realm PostgreSQL/Redis 86/86, QA giả lập 10/10, Windows tools 13/13, DPAPI 12/12, 3 workflow thành công. Unity EditMode/PlayMode bị skip vì thiếu UNITY_LICENSE. [Quy trình 7 ngày và 10 tiêu chí](Client/tools/ALPHA-7-DAY-TELEMETRY.md). Chưa có Unity Editor, GPU/thermal/GC profiler hay thiết bị thật, chưa chứng nhận Alpha.
+- Script tổng hợp mới `node Client/tools/check-alpha-pre-release.mjs --dotnet` (không tìm thấy script Alpha Đợt 2 trong main). Workspace GameData/check-all, readiness baseline, LQA 1673 khóa/1027 literal/116 dynamic domain/0 thiếu literal, tools static 72/72 đạt; assembly boundary và dotnet run thiếu SDK local. PR #353 (commit 0b9edea739af): CI Pre-release 15/15 + đúng lệnh dotnet run đạt, C# 944 pass/2 skip, Realm PostgreSQL/Redis 86/86, QA giả lập 10/10, Windows tools 13/13, DPAPI 12/12, 3 workflow thành công. Unity EditMode/PlayMode bị skip vì thiếu UNITY_LICENSE. [Quy trình 7 ngày và 10 tiêu chí](https://github.com/nldanh13/dravio/blob/archive/unity-client/Client/tools/ALPHA-7-DAY-TELEMETRY.md). Chưa có Unity Editor, GPU/thermal/GC profiler hay thiết bị thật, chưa chứng nhận Alpha.
 
 
 ### 23/12/2026 · Cảnh đảo 3D và đường kiểm thử Alpha P1
@@ -218,7 +221,7 @@
 - Không sửa HUD hoặc màn hình con (bao gồm IslandScene): nhãn hiện có chữ trắng viền tối, bỏ cấp ngoài zoom gần, ẩn tên ngoài khoảng cách 58 và khi chồng/che HUD; bong bóng đầy và thanh việc là node độc lập. Thêm kiểm tra PlayMode cho nhãn, status, camera, đường mòn và tái dùng mesh; không khẳng định đã nhìn trực tiếp trong Unity.
 - Menu **Dravio → Chơi Alpha P1 (hồ sơ riêng)**, **Dravio → Build → Windows x64 (Alpha P1 release)**: boot campaign riêng `AlphaP1/Island` dưới persistentDataPath, không tự kết nối Realm/Colyseus hoặc kế thừa DRAVIO_EXPEDITIONS/DRAVIO_SURVIVAL, đóng QA define/endpoint, non-development, Linear. Không đổi save cũ, không mở P2/P3/IAP. Android trial ARM64 release vẫn chặn QA endpoint/define; transport Android chưa được duyệt, không phải APK chơi P1 đầy đủ. Các menu thử nghiệm có sẵn không mở gate mặc định.
 - Kiểm thử đầu-cuối: 11 bước tutorial (TUT_001 region_ok đã có, 10 lệnh TUT_002–011), xây farm/nâng HQ, thu hoạch/cho ăn, đóng và mở `island.sav`/`island.bak` với 30 phút đồng hồ QA; không sửa freeze: rồng nhỏ 5400 giây (tốt nhất 4860 giây) mới trưởng thành bước đầu, nên PvE khóa ở 30 phút. Test PvE 001–004 và replay, chống lặp receipt, lưu lại kết quả trên đội rồng trưởng thành trong hồ sơ QA riêng; không cấp cho người chơi. Test bổ sung child process bỏ biến môi trường thử nghiệm. Workflow chạy đúng lệnh dotnet run được yêu cầu.
-- Kiểm tra workspace: GameData/check-all (114 JSON, freeze), toolchain, asset imports (89 ảnh), Unity source/runtime, Android isolation và 69/69 kiểm thử công cụ đạt. dotnet run tại workspace thiếu SDK (127), nhưng đúng lệnh dotnet run trên CI PR #352 (commit 2474629dfa62) đạt cả 3 ca Alpha và toàn bộ regression; C# 937 pass/2 skip, Realm PostgreSQL/Redis 86/86, QA thương mại 10/10, Windows 13/13 và DPAPI 12/12. Cả 3 workflow thành công; Unity test runner bỏ qua vì thiếu UNITY_LICENSE. Chưa nghiệm thu Editor, build thật, GPU/thermal và thiết bị. Xem [quy trình Alpha P1](Client/tools/ALPHA-P1-PLAYTEST.md). Không cập nhật p1-freeze.json, catalog, kinh tế hoặc gameplay gate.
+- Kiểm tra workspace: GameData/check-all (114 JSON, freeze), toolchain, asset imports (89 ảnh), Unity source/runtime, Android isolation và 69/69 kiểm thử công cụ đạt. dotnet run tại workspace thiếu SDK (127), nhưng đúng lệnh dotnet run trên CI PR #352 (commit 2474629dfa62) đạt cả 3 ca Alpha và toàn bộ regression; C# 937 pass/2 skip, Realm PostgreSQL/Redis 86/86, QA thương mại 10/10, Windows 13/13 và DPAPI 12/12. Cả 3 workflow thành công; Unity test runner bỏ qua vì thiếu UNITY_LICENSE. Chưa nghiệm thu Editor, build thật, GPU/thermal và thiết bị. Xem [quy trình Alpha P1](https://github.com/nldanh13/dravio/blob/archive/unity-client/Client/tools/ALPHA-P1-PLAYTEST.md). Không cập nhật p1-freeze.json, catalog, kinh tế hoặc gameplay gate.
 
 
 ### 23/12/2026 · Đường lát đá oval mềm trên đảo 3D
@@ -399,7 +402,7 @@
 
 - Dự án chuyển sang **Linear Color Space**. Shader Dravio tự đổi màu đỉnh sRGB sang linear; xem [ART_BIBLE §6.1](Docs/GDD-2.0/02-World-Art-Audio/ART_BIBLE.md). Cần mở Unity, nhìn lại đảo, nở trứng, lai, trận PvE và UI bán trong suốt trên máy Android thật.
 - `DravioAssetImportRules` ép chuẩn ảnh và âm thanh khi nhập (tắt Read/Write, mipmap UI, ASTC Android, nhạc Streaming); CI chạy `node Client/tools/check-asset-imports.mjs`.
-- Bản Editor, Development hoặc build `-dravioQa` có nút **BUG** (hoặc lắc máy) gửi ảnh, 200 dòng log, UID, RAM, FPS; xem [QA-BUG-REPORTER](Client/tools/QA-BUG-REPORTER.md). Bản trial phát hành không có nút.
+- Bản Editor, Development hoặc build `-dravioQa` có nút **BUG** (hoặc lắc máy) gửi ảnh, 200 dòng log, UID, RAM, FPS; xem [QA-BUG-REPORTER](https://github.com/nldanh13/dravio/blob/archive/unity-client/Client/tools/QA-BUG-REPORTER.md). Bản trial phát hành không có nút.
 - Cài đặt › Hiển thị có **Tự điều chỉnh hiệu năng** (mặc định bật): cảnh đảo hạ 100 → 90 → 85 → 75% khi tụt khung hoặc máy nóng, UI giữ 100%. Chỉ có tác dụng trên Vulkan.
 - Luật chặn trước cho P3 và IAP (tập kết, shadow-mute, đình chiến sau bảo trì, vinh danh, giá Webshop, OFAC, phễu thanh toán) ở [P3-IAP-GUARDRAILS-V1](Docs/GDD-2.0/05-Production/P3-IAP-GUARDRAILS-V1.md). Chưa bật gì.
 

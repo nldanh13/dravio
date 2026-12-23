@@ -1,4 +1,4 @@
-// Offline synthetic QA ONLY. Never imported by host.mjs or a Unity build.
+// Offline synthetic QA ONLY. Never imported by host.mjs or a game client build.
 // No financial predictions, product IDs, player data, actual revenue, or
 // activation of any paid feature. Candidate assumptions require review.
 import { pathToFileURL } from 'node:url';

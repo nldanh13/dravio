@@ -5,7 +5,7 @@
 | Mục | Nội dung |
 |---|---|
 | Thể loại | Chiến thuật nuôi rồng, xây đảo, online (midcore) |
-| Nền tảng | Android, màn hình ngang, Unity; máy chủ Supabase có thẩm quyền |
+| Nền tảng | Android, màn hình ngang, Godot 4; máy chủ Supabase có thẩm quyền |
 | Câu một dòng | Đánh thức trứng cổ trên đảo hoang, nuôi và lai tạo những con rồng có gen, phả hệ và nhánh tiến hóa riêng, rồi dựng lại vương quốc rồng trên quần đảo. |
 | Người chơi mục tiêu | 18–35 tuổi, thích sưu tầm và xây dựng dài hạn, chơi 5–10 phút, 2–4 lần mỗi ngày ([chi tiết](AUDIENCE_COMPETITORS.md)) |
 | Điểm khác biệt | Mỗi con rồng là một cá thể có gen, tuổi, phả hệ; lai nhiều thế hệ có chiến lược; rồng không bao giờ chết; mọi rồng có mặt đều tồn tại trong 3D trên đảo |

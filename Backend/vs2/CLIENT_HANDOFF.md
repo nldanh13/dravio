@@ -1,5 +1,7 @@
 # Backend/UI handoff — status, not a new contract
 
+> Since 2026-12-23 the game client is Godot 4 ([ADR 0014](../../Docs/adr/0014-client-godot-4-standard.md)). References to Unity below describe the retired client on `archive/unity-client`.
+
 ## Inventory, skills and reward claims on the disposable bridge
 
 After TUT_011 the authenticated loopback bridge accepts the following `screen_actions` for fixture integration. The additional DTOs come from `p1-wire-v4.schema.json` under the local test authorization. Production admission and the Unity allowlist still require client and backend contract approval.

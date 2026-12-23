@@ -1,4 +1,4 @@
-// Foreground Unity Editor integration bridge. Never deploy this fixture.
+// Foreground local integration bridge. Never deploy this fixture.
 import { existsSync,readFileSync,realpathSync,statSync,writeFileSync,unlinkSync } from 'node:fs';
 import { basename,join } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -45,7 +45,7 @@ async function smoke(server,db,account){
  const restored=await wire('session.bootstrap',boot,second.access_token);
  assert.equal(restored.status,'ready');assert.equal(restored.snapshot.revision,1);
  assert.deepEqual(await wire('region.profile_confirm',{...request,session_epoch:2},second.access_token),receipt);
- console.log(JSON.stringify({status:'PASS',editor_bridge:{real_local_auth:true,bootstrap:true,mutation_retry:true,delta:true,takeover:true,stale_session_denied:true,reconnect_revision:1},limits:'Disposable loopback only; not Unity or Android evidence'}));
+ console.log(JSON.stringify({status:'PASS',editor_bridge:{real_local_auth:true,bootstrap:true,mutation_retry:true,delta:true,takeover:true,stale_session_denied:true,reconnect_revision:1},limits:'Disposable loopback only; not game client or Android evidence'}));
 }
 async function main(){
  const mode=process.argv.slice(2);

@@ -290,5 +290,5 @@ try{
    build_crash_before_commit:'rolled back',completed_producers:2,collected:produced.result.entries[0],pending_restore_jobs:1}}));
  console.log(JSON.stringify({status:'PASS',tutorial_http:{steps,exact_retries:11,real_local_auth:true,precommit_validation_rollback:true,
   takeover_epoch:2,stale_session_denied:true,changed_payload_denied:true,level_after_tutorial:2,final_food:care.final_food,dragons:totals.dragons,farms:totals.farms,
-  final_level:care.final_level,age:'baby',revision:state.revision},limits:'Loopback fixture only, privileged disposable psql; not production service or Unity/device evidence'}));
+  final_level:care.final_level,age:'baby',revision:state.revision},limits:'Loopback fixture only, privileged disposable psql; not production service or device evidence'}));
 }finally{await server.close();}

@@ -1,0 +1,52 @@
+name: Client Godot 4 Standard
+# Bản Godot Standard miễn phí, tải thẳng từ GitHub của Godot; không cần giấy phép hay secret.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+env:
+  GODOT_VERSION: 4.8-stable
+  GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Cài Godot Standard và kiểm SHA-512
+        run: |
+          set -euo pipefail
+          name="Godot_v${GODOT_VERSION}_linux.x86_64"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${name}.zip"
+          echo "${GODOT_SHA512}  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+          mkdir -p "$RUNNER_TEMP/godot-bin"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot-bin"
+          mv "$RUNNER_TEMP/godot-bin/$name" "$RUNNER_TEMP/godot-bin/godot"
+          echo "$RUNNER_TEMP/godot-bin" >> "$GITHUB_PATH"
+      - name: Nhập tài nguyên
+        run: godot --headless --path Client --import
+      - name: Nạp project rồi thoát, không được có lỗi script
+        run: |
+          set -euo pipefail
+          godot --headless --path Client --quit 2>&1 | tee "$RUNNER_TEMP/load.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|^ERROR' "$RUNNER_TEMP/load.log"; then exit 1; fi
+      - name: Test GDScript
+        run: godot --headless --path Client res://tests/run_tests.tscn
+      - name: Dựng IslandServer và Realtime
+        run: |
+          dotnet build Backend/IslandServer -c Release
+          npm ci --prefix Backend/Realtime
+      - name: Chơi hướng dẫn qua mạng với IslandServer thật
+        run: node Client/tools/check-live.mjs
+      - name: Chơi hướng dẫn bằng cú chạm trên giao diện
+        run: node Client/tools/check-live.mjs --ui

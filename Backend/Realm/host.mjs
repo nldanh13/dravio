@@ -1,6 +1,6 @@
 // Run one active process per realm behind a TLS-terminating reverse proxy.
 // A second process with --standby waits on PostgreSQL before binding.
-// The Unity client still uses /matchmake/create/island and the original
+// The game client uses /matchmake/create/island and the original
 // request/reply/push byte protocol. Social traffic uses a separate socket.
 import { access, constants } from 'node:fs/promises';
 import { createServer } from 'node:http';

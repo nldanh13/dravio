@@ -2,14 +2,14 @@
 
 - Trạng thái: Đang áp dụng
 - Ngày: 2026-12-21 (ghi lại quyết định đã chạy từ PR #289)
-- Phạm vi: `Backend/IslandServer`, `Backend/Realm/worker.mjs`, `Client/Assets/_Project/App`
+- Phạm vi: `Backend/IslandServer`, `Backend/Realm/worker.mjs`, `Client/scripts/core`
 
 ## Bối cảnh
 Đảo, rồng làm việc, nông trại, ấp trứng và trận PvE tạo ra tài nguyên và tài sản. Nếu client tự tính kết quả, người chơi sửa bộ nhớ hoặc chỉnh đồng hồ máy là có tài nguyên. Game còn có tiến trình theo thời gian thực khi offline.
 
 ## Quyết định
 - `IslandSession` (C#, `Backend/IslandServer`) giữ đồng hồ, RNG, hàng chờ việc và ghi kết quả trước khi báo thành công. Mỗi phiên đảo chạy trong một tiến trình `RoomWorker` riêng, chỉ nhận thư mục làm việc và snapshot của chính nó, không nhận token hay chuỗi kết nối DB.
-- Unity chỉ gửi lệnh, nhận biên nhận và hiển thị. Đồng hồ đếm ngược nội suy theo giờ máy chủ (D23.32). Khi offline không cho thay đổi mới. Kết nối lại thì đồng bộ trước rồi mới chơi tiếp.
+- Client chỉ gửi lệnh, nhận biên nhận và hiển thị. Đồng hồ đếm ngược nội suy theo giờ máy chủ (D23.32). Khi offline không cho thay đổi mới. Kết nối lại thì đồng bộ trước rồi mới chơi tiếp.
 - Bản chơi đơn cũng dùng cùng máy chủ cục bộ đi kèm, không có nhánh mô phỏng riêng ở client.
 
 ## Phương án đã loại

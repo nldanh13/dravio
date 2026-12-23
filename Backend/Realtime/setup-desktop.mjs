@@ -1,4 +1,4 @@
-// Prepare just the runtime dependencies outside Assets. Use a clean directory
+// Prepare just the runtime dependencies in Client/build (git-ignored). Use a clean directory
 // so the build can never include server configuration, tokens or game saves.
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const [major, minor] = process.versions.node.split('.').map(Number);
 if (major < 22 || (major === 22 && minor < 14)) throw Error('Requires Node.js 22.14 or newer.');
 const root = fileURLToPath(new URL('.', import.meta.url));
-const library = resolve(root, '../../Client/Library');
+const library = resolve(root, '../../Client/build');
 const [rid, id] = process.argv.slice(2);
 if (process.argv.length !== 2 &&
     (process.argv.length !== 4 || !['win-x64', 'linux-x64'].includes(rid) || !/^[a-f0-9]{32}$/.test(id))) {
@@ -49,7 +49,7 @@ try {
     throw error;
   }
   if (existsSync(previous)) rmSync(previous, { recursive: true });
-  console.log('Dravio · Colyseus is ready for Editor Play and desktop builds.');
+  console.log('Dravio · Colyseus is ready for desktop builds.');
 } finally {
   rmSync(stage, { force: true, recursive: true });
 }

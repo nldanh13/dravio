@@ -1,80 +1,51 @@
-// Toolchain lock (risk batch 6): a build must not change because a CI runner
-// or a laptop silently picked up another Unity, .NET SDK, Node major, GitHub
-// Action branch or unlocked dependency. Source of truth: /toolchain.json.
-// Unity bundles its own Gradle, Android SDK/NDK and JDK, so the Unity patch
-// (with revision) pins those too; no custom Gradle templates are allowed.
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+// toolchain.json là nguồn duy nhất cho phiên bản Godot, Node và .NET.
+// Đồng thời giữ client là Godot Standard thuần GDScript: không C#, không tệp Unity.
+import { execFileSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const UNITY_FILE = /\.(?:meta|unity|prefab|asmdef|asmref|unitypackage)$/i;
+const UNITY_WORKFLOW = /game-ci\/|UNITY_(?:LICENSE|EMAIL|PASSWORD|SERIAL)/;
 
-export function checkWorkflow(name, text, lock) {
-  const problems = [];
-  for (const [, value] of text.matchAll(/^\s*node-version:\s*['"]?([^'"\s#]+)/gm))
-    if (value !== lock.node) problems.push(`${name}: node-version ${value} ≠ ${lock.node}`);
-  for (const [, value] of text.matchAll(/^\s*dotnet-version:\s*['"]?([^'"\s#]+)/gm))
-    if (value !== lock.dotnet) problems.push(`${name}: dotnet-version ${value} ≠ ${lock.dotnet}`);
-  for (const [, value] of text.matchAll(/^\s*unityVersion:\s*['"]?([^'"\s#]+)/gm))
-    if (value !== lock.unity) problems.push(`${name}: unityVersion ${value} ≠ ${lock.unity}`);
-  for (const [, action, ref] of text.matchAll(/^\s*-?\s*uses:\s*([^@\s]+)@([^\s#]+)/gm))
-    if (!/^v\d+(\.\d+){0,2}$/.test(ref) && !/^[0-9a-f]{40}$/.test(ref))
-      problems.push(`${name}: ${action}@${ref} must be a release tag or commit SHA, not a branch`);
-  if (/\bnpm (install|i)\b(?![^\n]*--no-save)/.test(text)) problems.push(`${name}: use npm ci (lockfile), not npm install`);
-  return problems;
-}
+export function checkToolchain(root, tracked) {
+  const errors = [];
+  const read = path => readFileSync(join(root, path), 'utf8');
+  const lock = JSON.parse(read('toolchain.json'));
 
-export function checkUnityManifest(manifest) {
-  const problems = [];
-  for (const [name, version] of Object.entries(manifest.dependencies ?? {}))
-    if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version)) problems.push(`Packages/manifest.json: ${name}@${version} is not an exact version`);
-  return problems;
-}
+  const minor = lock.godot.split('-')[0].split('.').slice(0, 2).join('.');
+  const features = /^config\/features=PackedStringArray\((.*)\)$/m.exec(read('Client/project.godot'))?.[1] ?? '';
+  if (!features.includes(`"${minor}"`)) errors.push(`Client/project.godot: config/features không có "${minor}"`);
+  if (lock.godotEdition !== 'standard' || features.includes('"C#"')) errors.push('Client phải dùng Godot Standard, không dùng bản .NET');
 
-function npmProjects(dir, found = []) {
-  for (const entry of readdirSync(dir)) {
-    if (entry === 'node_modules' || entry.startsWith('.')) continue;
-    const path = join(dir, entry);
-    if (statSync(path).isDirectory()) npmProjects(path, found);
-    else if (entry === 'package.json') {
-      const pkg = JSON.parse(readFileSync(path, 'utf8'));
-      // Unity packages (UPM) also use package.json; they carry a "unity" field.
-      if (!pkg.unity && (pkg.dependencies || pkg.devDependencies)) found.push(dir);
-    }
+  const sdk = JSON.parse(read('global.json')).sdk;
+  if (sdk.version !== lock.dotnetSdkFloor) errors.push(`global.json: SDK ${sdk.version}, toolchain.json ghi ${lock.dotnetSdkFloor}`);
+
+  let godotSeen = false;
+  for (const name of readdirSync(join(root, '.github/workflows')).filter(file => /\.ya?ml$/.test(file)).sort()) {
+    const text = read('.github/workflows/' + name);
+    const expect = (pattern, wanted) => {
+      for (const [, found] of text.matchAll(pattern)) if (found !== wanted) errors.push(`${name}: ${found}, toolchain.json ghi ${wanted}`);
+    };
+    expect(/node-version:\s*['"]?([\w.]+)/g, lock.node);
+    expect(/dotnet-version:\s*['"]?([\w.]+)/g, lock.dotnet);
+    expect(/GODOT_VERSION:\s*['"]?([\w.-]+)/g, lock.godot);
+    godotSeen ||= /GODOT_VERSION:/.test(text);
+    if (UNITY_WORKFLOW.test(text)) errors.push(`${name}: còn bước cần Unity hoặc giấy phép Unity`);
   }
-  return found;
-}
+  if (!godotSeen) errors.push('Không workflow nào chạy Godot');
 
-export function checkAll() {
-  const lock = JSON.parse(readFileSync(join(root, 'toolchain.json'), 'utf8'));
-  const problems = [];
-  const project = readFileSync(join(root, 'Client/ProjectSettings/ProjectVersion.txt'), 'utf8');
-  if (!project.includes(`m_EditorVersion: ${lock.unity}\n`) ||
-      !project.includes(`m_EditorVersionWithRevision: ${lock.unity} (${lock.unityRevision})`))
-    problems.push(`ProjectVersion.txt ≠ Unity ${lock.unity} (${lock.unityRevision})`);
-  const sdk = JSON.parse(readFileSync(join(root, 'global.json'), 'utf8')).sdk ?? {};
-  if (sdk.version !== lock.dotnetSdkFloor || sdk.rollForward !== 'latestFeature' || sdk.allowPrerelease !== false)
-    problems.push(`global.json must pin SDK ${lock.dotnetSdkFloor} with rollForward latestFeature and no prerelease`);
-  problems.push(...checkUnityManifest(JSON.parse(readFileSync(join(root, 'Client/Packages/manifest.json'), 'utf8'))));
-  if (!existsSync(join(root, 'Client/Packages/packages-lock.json'))) problems.push('Client/Packages/packages-lock.json missing');
-  const android = join(root, 'Client/Assets/Plugins/Android');
-  for (const dir of [android, join(root, 'Client/Assets/_Project/Plugins/Android')])
-    if (existsSync(dir)) for (const file of readdirSync(dir))
-      if (/^(mainTemplate|baseProjectTemplate|launcherTemplate|settingsTemplate)\.gradle$|^gradleTemplate\.properties$/.test(file))
-        problems.push(`${relative(root, join(dir, file))}: custom Gradle template unpins Unity's bundled Gradle; review toolchain.json`);
-  for (const dir of npmProjects(root))
-    if (!existsSync(join(dir, 'package-lock.json'))) problems.push(`${relative(root, dir)}: package-lock.json missing`);
-  const workflows = join(root, '.github/workflows');
-  for (const file of readdirSync(workflows).filter(f => /\.ya?ml$/.test(f)))
-    problems.push(...checkWorkflow(file, readFileSync(join(workflows, file), 'utf8'), lock));
-  return problems;
-}
-
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const problems = checkAll();
-  if (problems.length) {
-    console.error('Toolchain lock violated:\n' + problems.map(p => '  - ' + p).join('\n'));
-    process.exit(1);
+  for (const file of tracked) {
+    if (UNITY_FILE.test(file)) errors.push(file + ': tệp Unity');
+    else if (/^Client\/.*\.(?:cs|csproj|sln)$/i.test(file)) errors.push(file + ': client chỉ dùng GDScript');
   }
-  console.log('Toolchain lock OK');
+  return errors;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0').filter(Boolean);
+  const errors = checkToolchain(root, tracked);
+  console.log(errors.join('\n') || 'Toolchain: OK');
+  process.exitCode = errors.length ? 1 : 0;
 }

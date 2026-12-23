@@ -1,282 +1,55 @@
-# Dravio trên Unity
+# Client Dravio · Godot 4 Standard
 
-**[Nhật ký phát triển](../NHAT-KY.md)** cập nhật tính năng, các bước đã kiểm tra và công việc tiếp theo.
+Project Godot **4.8 Standard** viết bằng GDScript, màn hình ngang 1280×720, renderer Compatibility. Không dùng bản Godot .NET. Client chỉ gửi lệnh và vẽ dữ liệu; mọi kết quả do `Backend/IslandServer` quyết định.
 
-## Mở và chơi tiếp
+## Chơi trên máy tính
 
-1. Giữ nguyên cấu trúc kho, gồm `Client`, `Backend` và `GameData`. Cài .NET SDK 8 và bảo đảm Unity chạy được lệnh `dotnet`. Mở thư mục `Client` bằng Unity Hub, phiên bản **6000.6.10f1**.
-2. Chọn **Dravio → Chơi Dravio**. Khi Unity hỏi lưu scene đang sửa, chọn vị trí an toàn. Unity chuẩn bị scene Boot và máy chủ. Play thông thường cũng kết nối đảo cá nhân khi không có cấu hình tích hợp riêng.
-3. Lần đầu, tạo thủ lĩnh và làm hướng dẫn. Sau đó mở **Đảo của tôi**. Từ cùng một đảo, bạn có thể xây, thu hoạch, nuôi rồng, tìm trứng qua PvE, ghép cặp, ấp trứng, học kỹ năng, chế tạo, trang bị và chiến đấu. Một số tính năng mở dần theo cấp hoặc tuổi rồng.
-4. Khi thoát, kiểm tra giờ **Đã lưu** sau lệnh cuối. Mở lại bằng cùng tài khoản hệ điều hành để tiếp tục. Không cần chạy lệnh dựng máy chủ hay chọn màn chơi riêng.
-
-Trong **Thông tin** của nông trại hoặc mỏ, chọn **Nhờ rồng thu hoạch** khi đã có sản lượng và rồng có thể đến đó. Bạn có thể gọi rồng về trước khi thu hoặc cổ vũ trên đường. Khi trở lại sau một thời gian, xem số công việc đã hoàn tất và số rồng đã lớn thêm trong **Đảo của tôi**.
-
-## Lõi Đảo và đồ họa thử nghiệm
-
-- Sao lưu thư mục Island khi đã thoát game. Chọn **Dravio → Chơi Đảo sinh tồn** để dùng cùng Boot và hồ sơ cá nhân, nhưng bật Lõi Đảo và hành quân. Mặc định **Chơi Dravio** không bật Lõi Đảo. Vương quốc kín đã bật Lõi Đảo trên máy chủ.
-- Lõi thức dậy theo tiến độ hướng dẫn. Sau hướng dẫn, mở **Lõi Đảo** trong HUD, chọn tự chăm (30 giây) hoặc rồng rảnh đủ điều kiện (15 giây). Có 15 giây cảnh báo trước bão, 120 giây đối phó; chọn trú bão hoặc đội rồng phòng thủ PvE. Phục hồi 60 giây. Có thể xem lại trận thủ bão gần nhất. Bão chỉ xảy ra khi người chơi bắt đầu chăm, không tự lặp hay làm mất tài nguyên khi vắng mặt.
-- Hồ sơ đã dùng Lõi Đảo chuyển sang v4, máy chủ cũ không đọc được. Việc đang chờ vẫn được giải quyết khi tắt chế độ mới.
-- Menu **Dravio → Đồ họa → Dùng hình khối thử nghiệm** cho phép kiểm tra cơ chế không phụ thuộc FBX. Module Addressables cục bộ là tùy chọn: **Dravio → Skin → Install local dragon Addressables**. Chỉ đăng ký FBX và clip do bạn sở hữu hoặc có quyền sử dụng sau khi kiểm duyệt; chưa có model FBX được duyệt trong kho. Khi thiếu model, game dùng mô hình dựng bằng code. Sau khi thêm gói, chạy **Dravio → Skin → Check duplicate bundle dependencies**: tài nguyên dùng chung (shader, font, texture khói) mà nhiều nhóm cùng kéo vào sẽ bị nhân bản vào từng gói; **Move duplicates to Shared_Common** gom chúng vào nhóm `Shared_Common`. Build tự động gọi `Dravio.DragonAddressables.Editor.DuplicateDependencyCheck.Ci`, thoát mã 1 nếu còn tài nguyên trùng.
-
-### Thử chữ dài trong Unity Editor
-
-Khi đang ở chế độ Stop, chọn **Dravio → Kiểm thử → Thử chữ dài (+40%)**,
-rồi chọn **Dravio → Chơi Dravio**. Kiểm tra HUD đảo, bảng **Việc cần làm**
-và màn kết quả PvE, nhất là ở khung ngang hẹp. Đoạn chữ `m` thêm vào là nội
-dung giả để lộ nhãn hoặc nút bị cắt, không phải bản dịch mới. Các giá trị chèn
-như số lượng, thời gian và tên rồng không bị biến đổi. Dừng Play rồi bỏ dấu
-chọn để quay lại chữ thường. Tùy chọn mặc định tắt khi mở lại Unity và không
-có trong bản build cho người chơi.
-
-## Quần đảo và vương quốc thử nghiệm
-
-Dùng cùng cảnh Boot, HUD và luồng **Dravio → Chơi Dravio**. Bản mặc định vẫn giữ phạm vi P1. Có hai cách kết nối.
-
-- **Tiếp tục đảo cá nhân.** Khi đã dừng Play, chọn **Dravio → Quần đảo → Cho phép hành quân trên đảo cá nhân**. Dấu chọn chỉ giữ trong phiên Editor này. Game desktop có thể nhận biến môi trường `DRAVIO_EXPEDITIONS=1` lúc khởi động. Sao lưu thư mục Island trước khi thử. Máy chủ mới đọc hồ sơ cũ, nhưng phiên bản game trước khi có hành quân không đọc được bản lưu v3. Khi tắt khởi hành, các đoàn đã đi vẫn được xử lý lúc đến hạn.
-- **Chơi cùng người khác.** Làm theo [hướng dẫn chạy vương quốc](../Backend/Realm/OPERATIONS.md). Máy chủ Colyseus này cấp tài khoản riêng, tự bật hành quân và lưu PostgreSQL. Có thể nhập một bản sao đảo cá nhân khi tạo tài khoản. Hai bản lưu sẽ tiến triển riêng. Kết nối thất bại sẽ báo lỗi để thử lại, tránh ghi nhầm hồ sơ.
-
-Sau hướng dẫn và **Nhà chính cấp 3**, tiếp tục zoom xa khỏi đảo hoặc mở **Đảo của tôi → Quần đảo Mầm Xanh**. Chọn dấu hỏi ở tọa độ (3, 4), chọn rồng rảnh đã qua giai đoạn sơ sinh, **Xem lộ trình → Cất cánh**. Từ Bến Khởi Hành đến Bãi quả Lộc mất 4 phút một chiều. Khi rồng về, chọn lại bãi để khai thác. Máy chủ tính giờ, năng lượng và hàng mang về, kể cả khi bạn đã thoát. Chọn đoàn ở **Bến nhà** để theo dõi hoặc gọi về. Có thể xem lại trận luyện tập với NPC sau khi đoàn về, cho đến khi báo cáo chuyến sau thay thế.
-
-Trong chế độ vương quốc, mở **Vương quốc** trên bản đồ.
-
-- **Vùng biển** hiển thị điểm bạn đã khám phá và đoàn rồng trực tuyến ở vùng đang quan sát. Chạm bản đồ nhỏ để chuyển vùng. Mỗi ô mạng rộng 4 × 4 ô đất, máy chủ gửi ô đang chọn cùng tối đa tám ô lân cận.
-- **Giao hữu** cần hai người cùng mở bảng Vương quốc. Một người gửi lời mời, người kia nhận lời trong 60 giây. Mỗi bên dùng tối đa 5 rồng đủ điều kiện theo thứ tự đàn. Máy chủ tính các lượt theo chỉ số, trang bị, nội tại và khắc chế nguyên tố. Xem lại diễn biến HP của trận gần nhất. Không tính xếp hạng, thưởng hay mất tài nguyên.
-- **Nhà chính cấp 5** mở liên minh tối đa 30 người. Sau khi rời nhóm phải chờ 24 giờ để vào nhóm khác. Chat mặc định dùng câu có sẵn. Tập kết đánh Vệ Binh kéo dài 60 giây, cần ít nhất hai đội với tổng lực chiến từ 450. Chọn phân xử sau khi hết giờ. Kết quả được lưu riêng và không cấp vật phẩm. Trên máy chủ bật thử nghiệm tranh điểm, tab **Tập kết** có thêm Hải đăng Mầm Xanh (xem hướng dẫn vận hành).
-
-## Zoom và xem lại trận
-
-Cuộn chuột hoặc chụm hai ngón trên đảo. Ở khoảng cách lớn hơn 190 ô, camera chuyển sang tổng quan. Rồng, thủ lĩnh, thợ xây và cây dùng biểu tượng phẳng. Khi trở lại gần hơn 170 ô, game khôi phục mô hình chi tiết. Giữa hai ngưỡng, game giữ cách hiển thị hiện tại để tránh nhấp nháy. Rồng vẫn di chuyển và công việc vẫn tiếp diễn. Chạm vào nền đảo trong tổng quan để tiến lại gần.
-
-Sau hướng dẫn, chọn **Đảo của tôi → Lịch sử đấu** để xem lại 10 trận gần nhất, tua tiến hoặc lùi 5 giây và dùng lại đội hình. Mọi lệnh đánh lại đều qua màn chuẩn bị.
-
-## Kết nối đảo cá nhân bằng Colyseus
-
-1. Trên máy làm game, cài Node.js từ 22.14 trở lên kèm npm. Nếu vừa cài, mở lại Unity Hub và Editor để nhận PATH mới.
-2. Khi đang dừng Play, chọn **Dravio → Colyseus → Bật hoặc cập nhật**. Chờ cài các gói đã ghim phiên bản. Cũng có thể chạy `node Backend/Realtime/setup-desktop.mjs` từ thư mục gốc của kho. Lặp lại sau khi đổi mã máy chủ Colyseus hoặc xóa `Client/Library`.
-3. Chọn **Dravio → Chơi Dravio** như trước. Game tự mở một phòng riêng qua WebSocket trên địa chỉ loopback. Xem trạng thái Colyseus trong **Đảo của tôi**. Đặt trứng vào ổ để kiểm tra cập nhật tự động khi đến giờ nở.
-4. Để trở lại đường kết nối cũ, thoát Play rồi chọn **Dravio → Colyseus → Tắt**. Cả hai chế độ trên cùng máy đều dùng một thư mục lưu. Nếu đã chọn Colyseus mà kết nối hỏng, game dừng ghi và thử nối lại. Game không tự chuyển sang hồ sơ khác.
-
-Khi xuất game với Colyseus, máy build cần truy cập npm để lấy các gói và runtime Node.js 24.24.0 theo nền tảng. Thư mục `Dravio_Data/DravioServer/Realtime` chứa cả runtime cho Windows x64 hoặc Linux x64. Giữ nguyên thư mục này và quyền chạy tệp `node` trên Linux. Máy chơi không cần cài Node.js.
-
-**Máy chủ do bạn vận hành** có thể dùng cùng giao thức. Đặt `DRAVIO_ISLAND_SERVER` và `DRAVIO_ISLAND_DIR` ở phía máy chủ thành đường dẫn tuyệt đối tới chương trình máy chủ .NET và thư mục hồ sơ. Dùng `DRAVIO_REALTIME_TOKEN` riêng gồm 32 byte ngẫu nhiên viết thành 64 chữ số hex thường. Trong `Backend/Realtime`, chạy `npm ci --ignore-scripts` rồi `npm start`. Dịch vụ chỉ lắng nghe trên `127.0.0.1:2567`. Mỗi tiến trình phục vụ một đảo, một người tại một thời điểm.
-
-Máy chơi có thể đặt `DRAVIO_REALTIME_URL` thành `http://127.0.0.1:2567` cùng `DRAVIO_REALTIME_TOKEN` trước khi khởi động. Cấu hình này ưu tiên hơn lựa chọn cục bộ trong Editor. Với máy khác, cần máy chủ HTTPS do bạn quản lý chuyển tiếp cả yêu cầu tạo phòng và kết nối WSS. Địa chỉ gốc không kèm đường dẫn, thông tin đăng nhập hay tham số. Không ghi mã truy cập vào dự án, tệp build hoặc nhật ký. Khi dùng máy chủ khác, hồ sơ nằm trên máy đó. Không có thao tác tự tải bản lưu cục bộ lên mạng.
-
-Để kiểm thử, chạy `npm test` trong `Backend/Realtime` sau khi cài đủ gói. Để kiểm tra chính mã kết nối C# của Unity, sau khi bật Colyseus, chạy trong PowerShell từ gốc kho
-
-```powershell
-$env:DRAVIO_TEST_REALTIME = (Resolve-Path Client/Library/DravioRealtime).Path
-dotnet run --project Backend/IslandServer.Tests -c Release
-Remove-Item Env:DRAVIO_TEST_REALTIME
-```
-
-## Lưu và kết nối
-
-Máy chủ .NET 8 quản lý một hồ sơ, kiểm tra lệnh, tính thời gian vắng mặt, ghi bản lưu và biên nhận rồi mới xác nhận. Ở chế độ mặc định, game kết nối trực tiếp với tiến trình này qua đường ống riêng. Khi bật Colyseus, phòng chuyển tiếp lệnh và đẩy thay đổi về Unity mỗi khi công việc hoàn tất. Máy chủ gửi tín hiệu sau 10 giây không có dữ liệu. Nếu mất kết nối, các thao tác ghi bị khóa. Game thử nối lại sau 2, 4 và 8 giây cho lỗi đường truyền, hoặc người chơi bấm **Kết nối lại**. Client đọc lại đảo trước khi gửi lại lệnh đang chờ với đúng mã cũ.
-
-Tệp chính là `island.sav`, bản trước là `island.bak`. Cả hai nằm trong `Application.persistentDataPath/Island`. Trên Windows với tên công ty và sản phẩm trong kho, đường dẫn thông thường là `%USERPROFILE%\AppData\LocalLow\Dravio\Dravio\Island`. Tắt game trước khi sao lưu cả thư mục. Mỗi lần chỉ mở một phiên. Nếu tệp bị hỏng hoặc thiếu, game dừng và giữ nguyên các tệp. Để phục hồi thủ công, đóng mọi phiên, sao chép nguyên thư mục ra nơi khác rồi mới sao chép bản dự phòng tốt thành `island.sav`. Tiến trình sau thời điểm bản dự phòng được tạo sẽ không có trong bản đó.
-
-Đảo cá nhân không nhập các phiên thử tạm thời cũ. Đổi máy hoặc xóa dữ liệu hệ điều hành có thể làm mất tiến trình nếu chưa tự sao lưu. Phiên bản này chưa có lưu đám mây, đăng nhập liên thiết bị hay máy chủ công cộng. Đồng hồ hệ điều hành do máy chủ cục bộ đọc, không có xác thực giờ từ dịch vụ bên ngoài.
-
-## Build một bản desktop
-
-Trong **File → Build Profiles**, chọn Windows x64 hoặc Linux x64 làm nền tảng hiện tại và dùng Mono. Chọn **Dravio → Build → Windows x64** hoặc **Linux x64** rồi chọn đường dẫn ngoài dự án. Máy build cần có module nền tảng tương ứng và tải được gói runtime .NET khi xuất lần đầu. Công cụ tự đóng gói máy chủ kèm runtime vào `Dravio_Data/DravioServer`. Phát hành cả thư mục kết quả. Người chơi mở tệp chạy Dravio và không phải cài SDK. Trên Linux cần giữ quyền thực thi cho game và máy chủ khi chuyển tệp.
-
-**Phát hành Alpha P1:** dùng menu **Dravio → Build → Windows x64 (Alpha P1 release)**, chọn thư mục mới trống ngoài repo. Đây là bản non-QA với worker private pipe `--island-p1`, không đóng gói Realtime/Realm, không lấy origin/token từ môi trường. Không dùng menu Windows thường cho đợt Alpha. Android dùng menu staging riêng ở dưới. [Hướng dẫn 7 ngày chơi thử và công cụ tổng hợp](tools/ALPHA-7-DAY-TELEMETRY.md) · cổng tĩnh/backend: `node Client/tools/check-alpha-pre-release.mjs --dotnet`.
-
-Kiểm tra đường lưu khi phát triển bằng `dotnet run --project Backend/IslandServer.Tests/Dravio.IslandServer.Tests.csproj -c Release` từ gốc kho. Bộ này dùng thư mục tạm riêng, khởi động tiến trình thật, thử lỗi ghi và kết nối lại, rồi mô phỏng quay lại đảo sau hai ngày. Các bài Unity cần chạy riêng trong Editor.
-
-## Công cụ kiểm thử tích hợp 015
-
-Các mục về đảo local, Editor Bridge và Auth/HTTP/PostgreSQL dưới đây dành cho kiểm thử giao thức 015. Máy chủ kiểm thử dùng dữ liệu tạm và có ít màn hơn đảo cá nhân. Cấu hình 015 thiếu hoặc sai sẽ hiện chẩn đoán, không chuyển dữ liệu giữa hai nơi. Menu **Dravio → Chơi Dravio** luôn mở hồ sơ cá nhân.
-
-Bố cục theo [06-UX-UI](../Docs/GDD-2.0/06-UX-UI/README.md), bàn giao [H01–H08](../Docs/GDD-2.0/06-UX-UI/handoff/README.md) và [CLIENT_ARCHITECTURE](../Docs/GDD-2.0/03-Tech/CLIENT_ARCHITECTURE.md). Xem [hướng dẫn integration](Integration/README.md) và [bằng chứng backend](../Backend/vs1/EVIDENCE.md) để biết phạm vi từng lần chạy; dấu check .NET không thay nghiệm thu Unity/Android.
-
-Local mode có tutorial 11 bước, đảo 3D đọc snapshot và các thao tác thu hoạch riêng, thu hoạch toàn đảo, xây, nâng cấp, nhận thưởng nhiệm vụ và cho rồng ăn thủ công. Các lệnh có kiểu rõ ràng đi qua cùng cơ chế lưu pending/retry; lựa chọn và xác nhận bị chặn nếu checkpoint đã thay đổi. Báo giá xây/nâng dùng subset release config 1 đã đối chiếu catalog, còn vị trí signed-coordinate, footprint, thợ và điều kiện cuối do server kiểm tra. Xem [phạm vi Editor Bridge](tools/EditorBridge/README.md).
-
-Đảo cá nhân và đảo kiểm thử dùng chung **`SharedIslandHud`** cho avatar, chip tài nguyên, nút biểu tượng, badge, bố cục và hiệu ứng số dư. `IslandPresenter` và `AuthoritativeIslandHudProjection` chỉ cung cấp hai nguồn view-model cho cùng renderer. Thẻ công việc cũng dùng chung `BuilderSlotView`; local chỉ hiện job có thật trong snapshot, không dựng số thợ rảnh/khóa hoặc thanh phần trăm từ trường còn thiếu. Cấp/XP thủ lĩnh chưa có trong snapshot được ẩn; cấp Nhà chính nằm riêng trong bảng đảo. Các màn Demo chưa có capability local vẫn được ẩn khỏi HUD local.
-
-Sau tutorial, đảo local mở với HUD gọn. Chạm **avatar** để xem danh sách công trình, **chip tài nguyên** để xem số đầy đủ và phần giữ chỗ, các nút **Xây**, **Rồng**, **Công việc**, **Nhiệm vụ** để mở bảng tương ứng. **Cài đặt** có ngôn ngữ, cỡ chữ/giao diện, tương phản, giảm chuyển động và cảnh quan. **Đồng bộ** và **Chẩn đoán kết nối** nằm trong Cài đặt, bảng tổng quan, ví và bảng cần khôi phục kết nối. **Về đảo** hoặc Back đóng bảng, khôi phục các nút dưới cùng. Hướng dẫn, kết nối cần khôi phục và kết quả thao tác vẫn được đưa ra khi cần.
-
-Trong **Công việc**, công trình có sản lượng được xếp theo tỷ lệ đầy kho. Chọn **Thu hoạch tất cả** để thu toàn đảo bằng một lệnh hoặc thu riêng từng nơi. Hộp thưởng gộp theo loại tài nguyên và ghi số công trình đã thu. Tính năng thu toàn đảo cần máy chủ VS1 local khởi tạo từ bản mới và Editor Bridge đã biên dịch lại. Với phiên cũ, bạn vẫn thu riêng từng nơi như trước. Giữ cửa sổ `--serve` cũ mở nếu cần giữ đảo đang chơi.
-
-Bảng **Xây** ưu tiên công trình đủ tài nguyên. Mỗi thẻ cho biết kích thước, số lượng đã xây và điều kiện mở. Khi có báo giá, thẻ hiện chi phí, thời gian và sản lượng cấp 1 nếu có. Chọn vị trí chỉ mở bản xem trước. Khi có công trình đang xây mà dữ liệu chưa cho biết loại, mở **Xem công việc đang làm** rồi đồng bộ sau khi hoàn tất.
-
-Trong **Rồng**, xem độ no, năng lượng và sức khỏe. Chọn **1**, **10**, **50** hoặc nhập lượng khác để xem số thức ăn còn dùng được sau khi cho ăn. Phần đã giữ chỗ được trừ trước. Nếu thiếu, có thể mở nông trại đang có thức ăn để tự thu hoạch. Chỉ bước xác nhận mới gửi lệnh cho ăn.
-
-Hộp thưởng hiển thị từng món theo biên nhận. Nút **Đóng** đưa người chơi về màn hình trước hoặc mở thông báo đang chờ. Số dư luôn lấy từ lần đồng bộ với máy chủ.
-
-Bảng **Nhiệm vụ** xếp các mốc đã công bố theo nhóm **Có thể nhận**, **Đang làm** và lịch sử **Đã nhận** thu gọn. Với dữ liệu v1 khớp loại và kỳ nhận, thẻ hiển thị tiến độ và phần thưởng dự kiến. Quyền nhận và kết quả cộng tài nguyên vẫn do máy chủ quyết định. Chạm công trình để xem sản lượng hiện tại. Nếu có báo giá nâng cấp, bảng hiện thời gian, giá, số khả dụng hoặc số còn thiếu sau khi trừ phần giữ chỗ. Công trình sản xuất có đủ dữ liệu còn cho xem thay đổi sản lượng và sức chứa. Nếu cần nâng Nhà chính trước, bấm **Xem Nhà chính** để chuyển đến đó.
-
-Sau hướng dẫn, **Nhiệm vụ** có thể hiện tiến độ trọn đời của Nhà chính, thu vàng, thức ăn, gỗ, đá, cho rồng ăn và hoàn tất xây dựng. Chọn **Đi tới** hoặc **Chọn vị trí xây** để theo dõi một mốc trong phiên này. Thẻ dưới góc trái cập nhật theo lần đồng bộ mới, cạnh công việc đang diễn ra. Chạm biểu tượng cuộn giấy trên đích nếu đích đang hiện trên đảo. Khi đủ điều kiện, chạm **Xem phần thưởng**, rồi bấm **Nhận** trong bảng nhiệm vụ. Chọn **Bỏ theo dõi** để gỡ thẻ. Việc theo dõi không tự xây, cho ăn, thu hoạch hoặc nhận thưởng. Nếu đích chưa có trên bản đồ hoặc chưa đáp ứng điều kiện, nút tương ứng có thể ẩn.
-
-Bản VS1 mới gửi cả tiến độ từng phần. Đảo 014 cũ có thể hiện **Mốc tiếp theo** dưới dạng gợi ý, không tự điền số liệu. Giữ tiến trình đang chạy và xem [cách bật tiến độ trên đảo có sẵn](../Backend/vs1/README.md#lifetime-quest-progress-on-an-existing-island). Sau khi thu trên bản đồ và máy chủ xác nhận, một rồng khỏe ở gần có thể quay về phía công trình và mừng thu hoạch. Hiệu ứng tôn trọng cài đặt giảm chuyển động và không thay đổi chỉ số.
-
-**Cảnh quan đảo trên máy này** thêm cụm cây, đá, bãi hoa và lối đi ở những ô phù hợp với dữ liệu đã đồng bộ. Bướm bay quanh hoa khi bật chuyển động và tự ẩn trong lúc thử hỗ trợ sản xuất. Đây là trang trí cục bộ. Cảnh quan tự ẩn khi đặt công trình, chọn chỗ nghỉ hoặc chưa biết vị trí công trình mới. Tùy chọn này không thay đổi ô đất, quyền xây, ví hay tiến độ nhiệm vụ lát đường. Bong bóng trên đầu rồng ưu tiên cảnh báo sức khỏe, đói và kiệt sức. Bật giảm chuyển động để ẩn các phản ứng ngắn khi ăn và chơi.
-
-**Nhờ rồng thu hoạch** trên đảo 3D sau hướng dẫn. Chọn rồng rảnh, chạm **Nhờ rồng thu** trên công trình có hàng hoặc chọn **Công việc → Nhờ rồng thu hoạch**. Chạm **Cổ vũ tăng tốc** một lần mỗi chiều để rồng chạy nhanh hơn. **Gọi về** hủy chuyến trước khi gửi lệnh. Rồng chất hàng theo biên nhận của máy chủ. Sau khi mang thức ăn về, chọn **Chăm sóc rồng** để mở hồ sơ. Khi giảm chuyển động, hành trình được rút gọn. Dùng VS1 mới để thu cả phần sản xuất thêm trong lúc rồng di chuyển.
-
-**Giao việc cho rồng** xuất hiện sau hướng dẫn trong hồ sơ rồng trên đảo và bảng công trình sản xuất. Chọn nơi làm việc hoặc rồng từ danh sách hay bản đồ. Mỗi công trình có kho riêng, kể cả hai Nông trại. Danh sách xếp theo tỷ lệ đầy. Chọn **Xem rồng làm thử** để xem một chuyến đi và về. Kéo hoặc thu phóng để tự điều khiển camera. Khi bật giảm chuyển động, rồng xuất hiện ở công trình trong ba giây rồi về chỗ nghỉ.
-
-Mức hỗ trợ mẫu dựa trên sao sản xuất của loài và hệ số tuổi theo D05.14–17, D06 và D11.19–24. Rồng Mộc có 3 sao, minh họa +15% khi còn non, +22,5% lúc thiếu niên và +30% khi trưởng thành. Chỉ số cá thể và kỹ năng chưa được áp dụng. Không dùng hệ nguyên tố hay độ hiếm. Rồng cần rảnh, độ no từ 25% và năng lượng từ 20%. Khi kho đầy, có thể bấm **Thu hoạch** riêng để gửi lệnh thật theo đúng ID công trình.
-
-Trong P1, hai thao tác `UI_dragon_assign_task` và `UI_building_assign_dragon` còn trong [danh sách đề xuất UX](../Docs/GDD-2.0/06-UX-UI/screens/README.md). Hợp đồng `screen_actions` chưa có lệnh phân công và thu hồi. Dữ liệu VS1 chưa công bố liên kết công trình với rồng. Xem thử chỉ thay đổi cách hiển thị trên Editor, không tạo việc trên máy chủ, không trừ năng lượng và không tăng sản lượng. Nút thu hoạch vẫn dùng `UI_building_collect` với `building_id`, không gửi mức thưởng hoặc ID rồng. Chỉ cập nhật số dư theo phản hồi máy chủ.
-
-Khi đã hoàn thành hướng dẫn, rồng rảnh có thể đi dạo quanh Nhà chính. Chạm **Chọn chỗ nghỉ**, chọn bãi cỏ rồi bấm **Đặt chỗ nghỉ**. Chỗ nghỉ là tùy chọn hiển thị riêng cho từng tài khoản và rồng trên máy này. Khi có công trình chắn chỗ cũ, rồng tạm đi dạo ở nơi khác. Bấm **Đổi chỗ nghỉ → Tự chọn gần Nhà chính** để bỏ vị trí đã lưu. Chạm rồng để xem độ no, năng lượng và sức khỏe. Nếu không có chỗ phù hợp hoặc rồng đang bận, mở **Rồng** để xem hồ sơ. Huy hiệu và thanh chỉ số dựa trên lần đồng bộ gần nhất. Hiệu ứng tim chỉ phát một lần khi nhận được biên nhận cho ăn hợp lệ và người chơi đang xem đảo với chuyển động bật.
-
-Khi no và khỏe, rồng thỉnh thoảng nhảy chơi. Rồng đói đi chậm và có thể ngẩng đầu khi được chạm. Rồng quá đói, yếu hoặc mệt sẽ nghỉ. Động tác ăn cần biên nhận cho ăn thành công. Rồng không tự lấy thức ăn.
-
-Chạm số sản lượng trên công trình để thu hoạch. Nếu biên nhận khớp với công trình và ô tài nguyên đang hiển thị, lượng thực nhận bay về thanh tài nguyên. Khi bật giảm chuyển động hoặc thiếu điểm hiển thị, game dùng hộp thưởng. Với công trình sản xuất đã đối chiếu được cấp và tài nguyên, thanh trên nút thu hoạch cho thấy lượng trong kho so với sức chứa. Chi tiết công trình có sản lượng cơ bản mỗi giờ. Số lượng chờ thu luôn theo lần đọc gần nhất. Khi bản đồ chật, có thể thu ở **Công việc** hoặc trong hồ sơ công trình. Khi đảo rảnh và đủ tài nguyên theo báo giá, gợi ý nâng Nhà chính đưa camera đến công trình. Người chơi vẫn phải xem lại và xác nhận. Khi máy chủ ghi nhận nâng cấp, thợ đi từ Nhà thợ xây tới giàn giáo nếu có đường trống đã xác định. Chạm đồng hồ trên mái để xem công việc. Thanh thời gian dựa vào lúc máy chủ xác nhận lệnh và hạn dự kiến của cùng công việc. Sau khi đổi phiên có thể chỉ còn đồng hồ đếm ngược. Khi hết giờ, chờ máy chủ cập nhật cấp. Việc xây mới chưa có vị trí được công bố chỉ hiện trong danh sách công việc.
-
-Các bảng công trình, chăm rồng, công việc, nhiệm vụ và hộp xác nhận đọc trạng thái server. Boot, đổi phiên, hộp thưởng và Back giữ thứ tự ưu tiên trước khi cho chạm đảo; không dựng `IslandState` từ dữ liệu local. Bảng **Chẩn đoán kết nối** vẫn dùng IMGUI cho các probe kỹ thuật. Trong **Xây**, chọn loại công trình, chạm hoặc kéo trên đảo, xoay rồi xem lại báo giá. Dùng **Di chuyển bản đồ** để đổi góc nhìn và **Tiếp tục đặt** để kéo tiếp. Có thể nhập X/Y trực tiếp. Vùng xây của bản local dùng lưới 32×32 đầu tiên, từ −16 đến 15 trên mỗi trục. Công trình phải nằm trọn trong lưới. Ô kẻ sọc đã có công trình, kể cả Nhà thợ xây chưa có mô hình. Khi chọn công trình, vị trí gợi ý ban đầu ở gần tâm đảo. Nhấn − hoặc + ở trục X/Y để dịch từng ô. **Tìm ô gần** rồi **Ô khác** lần lượt chọn tối đa bốn vị trí trống gần điểm ban đầu. **Về ô cũ** khôi phục điểm ấy. Kéo, nhập tọa độ hoặc dịch từng ô để bắt đầu tìm từ điểm khác. Nhãn cạnh công trình ghi tọa độ, góc xoay và trạng thái. Khung đỏ báo vướng hoặc ngoài lưới, vàng báo chưa thể xây, xanh lục cho phép xem lại dự kiến. Máy chủ kiểm tra lại trước khi nhận lệnh. Khi việc xây mới chưa công bố vị trí, hãy chờ đồng bộ sau khi hoàn tất. Công việc đến hạn vẫn chờ lần đọc server xác nhận hoàn tất.
-
-Backend có migration `013_founder_catchup` cho lịch sử DRG_001 active/idle đã được kiểm chứng qua mốc 900 giây và lưu thời điểm chuyển tuổi; `014_manual_care` tiếp tục lịch sử hẹp này bằng `dragon.feed`. Giới hạn toán 25 giờ không gia hạn enrollment của fixture: enrollment vẫn 2 giờ. Founder sau lần cho ăn tutorial vẫn Lv2; các lần cho ăn thủ công sau đó chỉ được nhận khi server xác nhận lịch sử và miền XP an toàn. Chưa có cho ăn/XP tổng quát, auto-feed, làm việc hoặc preserved; xem [integration gaps](../Backend/vs2/INTEGRATION_GAPS.md). `git pull` chỉ cập nhật mã; DB đang chạy cần được kiểm tra phiên bản riêng theo [hướng dẫn backend](../Backend/vs1/README.md#upgrade-an-existing-disposable-local-database).
-
-Sau tutorial, chạm rồng trên đảo hoặc chọn từ danh sách → nhập lượng thức ăn nguyên dương → **Xem lại lượng cho ăn** → **Xác nhận**. Form hiển thị chi phí và thức ăn khả dụng sau giữ chỗ, khóa lượng sai/thiếu thức ăn/đối tượng đã thay đổi. Rồng đang no vẫn có thể ăn để nhận XP; kết quả thực tế do server trả về. Biên nhận ghi thức ăn đã dùng, XP nhận được và độ no trước/sau của riêng lần cho ăn. Hồ sơ hiện độ no và cấp từ lần đọc server đã đối soát, không cộng số liệu biên nhận vào trạng thái và không dựng thanh tổng XP từ trường chưa có. `FEATURE_LOCKED` giải thích phạm vi local chưa hỗ trợ; nó không tự mở lịch sử hoặc giới hạn mới.
-
-### Chơi PvE trên đảo
-
-Trong [môi trường local](tools/EditorBridge/README.md#run-on-the-disposable-developer-machine), dùng `bash Backend/vs1/run-local.sh --serve-pve` và giữ cửa sổ đó mở. Lệnh `--serve` thông thường không có PvE. Hai máy chủ thử nghiệm có dữ liệu tạm riêng. Nếu đang chơi trên đảo cũ, việc khởi tạo một môi trường mới không chuyển tiến độ sang đó.
-
-1. Chuẩn bị Editor Bridge theo hướng dẫn bên dưới. Trong Windows Editor mở scene Boot, chọn **Dravio → Local Tutorial Bridge → Chọn kết nối và chơi**, rồi chọn tệp kết nối của máy chủ PvE. Hoàn tất 11 bước hướng dẫn.
-2. Chạm **PvE** trên đảo, chọn màn và rồng. Chạm vị trí trống để đổi hàng, chọn mục tiêu ưu tiên của từng rồng rồi bấm **Chiến đấu**. Có bốn màn tới Tổ Vua Bọ. Màn 3 và 4 cần Nhà chính cấp 2. Máy chủ kiểm tra chiến thắng ở màn trước.
-3. Trận tự diễn ra theo đội hình đã chọn. Khi có kết quả, sân 3D phát lại diễn biến từ máy chủ. Bạn có thể tạm dừng, đổi tốc độ 1×, 2×, 4×, tắt âm hoặc bỏ qua. Nếu bật giảm chuyển động, bạn vào thẳng kết quả và có thể chọn **Xem lại trận**.
-4. Xem thưởng, chuẩn bị đội cho màn kế tiếp hoặc về đảo chăm rồng. Xem lại không gửi lệnh chiến đấu mới. Nếu trận đang chờ, **Thử lại** kiểm tra chính trận đó.
-
-### Từ trứng thưởng đến đội rồng
-
-Đóng Unity và chạy lại `node Client/tools/prepare-editor-bridge.mjs` sau khi cập nhật. Dùng tệp kết nối mới của máy chủ local 015. Máy chủ 014 chưa hỗ trợ nhà ấp sau hướng dẫn.
-
-1. Thắng màn PvE đầu tiên để lấy trứng Rồng Rêu. Chọn **Ấp trứng** ngay trong kết quả trận. Bạn cũng có thể mở nhà ấp từ **Việc cần làm**, danh sách rồng hoặc **Tổ rồng** để chọn trứng khác, kể cả trứng thưởng nhiệm vụ.
-2. Xem loài, thời gian và sức chứa rồi bấm **Ấp**. Đảo có một ô ấp. Trứng Rồng Rêu cần 30 phút. Bạn có thể về đảo và tiếp tục chơi trong khi máy chủ local vẫn chạy. Nếu phiên hết hạn, chọn **Đăng nhập phiên mới**, xác nhận tiếp quản rồi mở lại tổ trên cùng máy chủ.
-3. Khi đồng hồ chạy hết, chờ đồng bộ rồi chọn **Nhận rồng**. Bạn có thể bỏ qua cảnh nở. Nếu đàn trên đảo còn chỗ, chọn **Chăm sóc rồng** để cho ăn. Nếu đàn đã đầy, rồng vào khu bảo tồn và không tham gia đội hình.
-4. Rồng Rêu bắt đầu lớn từ lúc nhận. Khi được nuôi đủ no, sau 81 phút rồng chuyển sang tuổi Thiếu niên. Đồng bộ đảo, vào **PvE**, chọn cả hai rồng, sắp vị trí và chiến đấu. Chỉ những rồng tham gia trận mới được chia kinh nghiệm chiến đấu theo phần thưởng của màn.
-
-Máy chủ dùng thử giới hạn thời gian tham gia trong 2 giờ. Tổng thời gian ấp và lớn của Rồng Rêu là 111 phút nếu nhận ngay. Mốc 2 giờ tính cả lúc bạn làm hướng dẫn và chuẩn bị trận. Dữ liệu chỉ tồn tại trong môi trường local đó.
-
-## Mở riêng môi trường kiểm thử 015
-
-1. Chọn **Dravio → Setup → Create and register boot scene**.
-2. Chuẩn bị backend, descriptor và Editor Bridge theo [hướng dẫn tích hợp](Integration/README.md), chọn **Dravio → Local Tutorial Bridge** để cấu hình kết nối.
-3. Mở `Boot.unity` rồi bấm **Play**. Đặt Game view ngang 1920 × 1080 hoặc 2400 × 1080.
-
-Có thể gọi `Dravio.Editor.BootSceneSetup.Configure` bằng `-executeMethod` trong batch khi Boot đã có hoặc các scene đang tải đã có đường dẫn lưu. Nếu Boot chưa có và vẫn còn `Untitled`, batch dừng với hướng dẫn chuẩn bị scene trong Editor; nó không mở hộp thoại hoặc đóng bỏ scene. Trên bản cũ gặp `Cannot create a new scene additively with an untitled scene unsaved`, lưu scene đang mở bằng **File → Save As…**, rồi chạy lại menu Setup.
-
-Kiểm tra hồi quy công cụ Setup trong một bản sao project dùng để thử, chưa có Boot:
-
-- Tạo một đối tượng trong `Untitled`, gọi Setup rồi chọn **Cancel**: scene, đối tượng và trạng thái chưa lưu phải còn nguyên; chưa có Boot mới hoặc mục build được thêm.
-- Gọi lại Setup và lưu scene vào một đường dẫn riêng: Boot được tạo trống và đăng ký một lần; scene vừa lưu vẫn mở và active. Scene có đường dẫn nhưng còn chỉnh sửa chưa lưu cũng phải được giữ nguyên khi tạo Boot.
-- Trong một bản sao khác chưa có Boot, lưu `Untitled` trực tiếp thành `Assets/_Project/Scenes/Boot.unity`: Setup dùng lại scene vừa lưu, giữ nguyên đối tượng thay vì ghi đè bằng scene trống. Gọi Setup lần nữa không tạo thêm mục build.
-- Kiểm tra batch với Boot đã có và với Boot còn thiếu cùng scene `Untitled`: trường hợp đầu dùng lại Boot, trường hợp sau dừng rõ lý do trước khi thay scene hoặc thiết lập build. Lưu log Unity riêng; kiểm tra source/CI không xác nhận các thao tác Editor này.
-
-## Kiểm thử Unity trên Windows
-
-[Runner và cách lấy log](tools/UNITY-WINDOWS-VALIDATION.md) chạy EditMode, PlayMode smoke và LQA bằng Editor 6000.6.10f1, ghi SHA/version/exit/XML và ZIP bên ngoài repository. Smoke dùng checkpoint mock; lượt chơi Editor Bridge qua HTTP thật và thử thiết bị được ghi riêng.
-
-Runner có thêm nhóm **gameplay** cho thao tác Canvas local và hiệu ứng Demo, kiểm từng ca bắt buộc trong XML. Xem [kịch bản nghiệm thu giao diện local](tools/AUTHORITATIVE-LOCAL-PLAYTEST.md) để chạy năm thao tác, mất phản hồi và khôi phục qua HTTP thật. Test mock, CI và kiểm cú pháp không thay cho log Unity trên máy Windows.
-
-Lượt Windows mới nhất ngày **15/12/2026**, 22:53–22:55 giờ Việt Nam, ghi nhận commit `7132be48` có **322/322 kết quả NUnit PASS**: EditMode 285, Startup 7, Gameplay 19, LQA 11; không có trạng thái Failed/Skipped/Inconclusive. Ma trận chữ VI/EN 100–200% đạt tại viewport 640 × 480, UI scale 0,85. ZIP ghi checkout có thay đổi local, nên chưa xác nhận tree sạch; xem [bằng chứng và phạm vi](tools/UNITY-WINDOWS-VALIDATION.md), gồm lưu ý về case xuất OBJ tùy chọn. Lượt UI qua HTTP thật, DPAPI + HTTP và kiểm thiết bị vẫn cần nghiệm thu riêng.
-
-Các regression camera nền và tạo thủ lĩnh **đã PASS trong lượt Unity này**: Display 0 qua boot/màn toàn màn hình, đường chạm chọn mẫu → focus/kiểm tên → xác nhận và bố cục rộng/hẹp có giữ nội dung. Test rộng/hẹp dùng container logic; ZIP chưa kèm ảnh mới hoặc bằng chứng nhiều độ phân giải/thiết bị. Các lượt lịch sử, gồm 315 PASS tại `04f23aa3`, vẫn được giữ riêng trong báo cáo.
-
-Workflow `.github/workflows/unity-tests.yml` chạy EditMode và PlayMode trên Linux bằng GameCI khi repository có secret `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`; thiếu secret thì job chỉ ghi chú và bỏ qua. Kết quả này bắt lỗi biên dịch và hồi quy sớm, không thay cho lượt Windows, HTTP thật hay thiết bị.
-
-## Build Android từ checkout sạch
-
-Cài Android Build Support cùng SDK/NDK/JDK qua Unity Hub, chọn build target Android rồi dùng **Dravio → Build → Android trial ARM64 (release)**. Đầu ra là APK ở đường dẫn tuyệt đối bên ngoài thư mục project. Nếu chưa có scene build nào được bật, script chuẩn bị và dùng scene boot theo quy tắc lưu scene ở trên; scene đã cấu hình được giữ nguyên. Hủy hộp lưu `Untitled` dừng lần build trước khi thay `PlayerSettings`. Với batch từ checkout sạch, chuẩn bị Boot trong Editor trước nếu chưa có scene build đã lưu. IL2CPP, ARM64 và landscape-only được áp dụng trong lần build, rồi khôi phục các thiết lập trước đó ngay cả khi build lỗi.
-
-Ví dụ batch (thay đường dẫn bằng đường dẫn trên máy chạy Unity):
+Cần Godot 4.8 Standard, Node.js 22 và .NET SDK 8 (chỉ để dựng máy chủ). Nếu lệnh `godot` không có trong PATH, đặt biến `GODOT` bằng đường dẫn tới tệp chạy.
 
 ```sh
-/path/to/Unity -batchmode -quit -projectPath /path/to/dravio/Client -buildTarget Android -executeMethod Dravio.Editor.AndroidTrialBuild.Batch -dravioAndroidOutput /path/outside-project/Dravio-trial.apk -logFile /path/outside-project/android-build.log
+dotnet build -c Release Backend/IslandServer
+npm ci --prefix Backend/Realtime
+node Client/tools/play-local.mjs          # chơi tiếp đảo đang có
+node Client/tools/play-local.mjs --new    # tạo đảo mới
 ```
 
-Bản trial thường này chưa cung cấp backend cho APK. Để thử đường campaign P1 qua HTTPS/WSS riêng, xem [Android Alpha P1 staging](tools/ANDROID-ALPHA-STAGING.md). Menu staging dùng build define riêng, không thay provider mặc định hay gate production. `AndroidBuildTransport` vẫn cần configuration/factory được duyệt; khi chưa có, màn kết nối bị khóa là hành vi dự kiến. Không đóng gói descriptor hoặc DLL Editor Bridge vào `Assets`. Cần chạy Editor, build IL2CPP và thử thiết bị thật để xác nhận kết quả; các static checks chỉ kiểm phạm vi hẹp của source.
-
-## Danh mục màn và phạm vi kiểm thử
-
-Bảng dưới mô tả thiết kế và các màn có trong mã nguồn, bao gồm cả dữ liệu kiểm thử. Các chức năng yêu cầu dịch vụ bên ngoài, màn chẩn đoán và thao tác tua thời gian không mở trong đảo cá nhân. Khả năng sử dụng trên giao thức 015 phụ thuộc hợp đồng được duyệt.
-
-| Phần | Nguồn spec | Ghi chú |
-|---|---|---|
-| Router 6 lớp L0–L5, `ScreenStack` tối đa 2 màn (màn thứ ba thay màn trên cùng, mở lại cùng màn thì pop về), một panel L2, `DialogQueue` một hộp mỗi lúc, toast tối đa 2, banner mạng | H01 §1, §6; UX01 §2.1 | Back: L4 đóng hộp → L3 pop → L2 đóng → hỏi thoát |
-| HUD đảo K1: avatar + vòng XP, ô tài nguyên (tinh thể ẩn tới NC10), cột 5 nút phụ, 3 ô thợ, 4 nút tròn | H03 §1, UX08 B1 | Nút chưa mở thì ẩn, không để nút chết. Hai lớp tách hẳn: trên đảo, nhãn công trình/huy hiệu rồng nằm dưới khối HUD hoặc panel thì ẩn (`UiRoot.CoversScene`, dò raycast L1–L2); mở màn L3 (ngoài đảo) thì ẩn cả HUD lẫn nhãn cảnh, nền màn tạm đặc |
-| Việc cần làm K2, sổ tài nguyên K6 | H03 §3–4, UX08 B3–B4 | Dòng theo thứ tự bảng, trống thì C-25 |
-| Cảnh đảo 3D giữ chỗ với camera 2.5D: FOV 20°, nghiêng 50°, lưới thoi xoay 45°, không xoay; kéo để trượt, cuộn chuột / chụm hai ngón để zoom liên tục xa (cả đảo 64 × 64) · vừa (vùng đã mở 32 × 32, mặc định) · gần (Nhà chính ~40% màn); chạm nhà mở panel, chạm nền ở mức xa thì zoom vào | UX10 §2–3 | Khối màu thay mô hình, bóng đĩa, một đèn từ trên–trái; shader Standard + Sprites/Default của built-in pipeline |
-| Công trình trên cảnh (khối 3D theo footprint, giàn giáo khi nâng, nhãn cấp và bong bóng thu hoạch bám theo nhà), panel công trình K2 tab Thông tin · Nâng cấp: đệm "có / sức chứa · Đầy lúc", Thu hoạch {n}, so sánh cấp, giá cần/có, yêu cầu Nhà chính, lý do khóa theo thứ tự NC thấp → không thợ → thiếu tài nguyên | H03 §1, §5; H02 §4.1; UX08 B1, B4 | 7 công trình P1, số cấp 1–12 chép từ `building_levels_release` / `hq_levels_release`; máy chủ giả chốt việc nâng khi tới giờ. Chưa có tab Chuyên môn, Di chuyển, Hủy việc |
-| Danh mục xây K3 (tab Sản xuất · Rồng · Kho, thẻ cuộn ngang, sắp xây được → thiếu → khóa) và chế độ đặt công trình trên lưới 3D (khối bóng lục/đỏ theo ngón tay lệch 48 dp, lý do "Chồng lên …"/"Ngoài đảo", Xoay · Hủy · Đặt) | S24 §1–2, H03 §6–7, UX08 B6–B7 | Tab Trang trí/Đường ẩn vì chưa có catalog; kéo khối sát mép màn 32 dp thì camera tự trượt tới 200 dp/giây về phía đó (`Core/Navigation/EdgePan`, tăng dần trong nửa ngoài của dải), khối bóng đi theo phần đảo vừa lộ ra; chưa rung 10 ms khi snap ô (Unity chỉ có rung dài, cần plugin Android); chưa có lát đường và di chuyển nhà |
-| Rồng trên cảnh (khối giữ chỗ màu hệ, cỡ theo tuổi, đứng cạnh công trình đang làm hoặc nghỉ quanh Nhà chính, huy hiệu một trạng thái ưu tiên) và panel rồng K2: tên · cấp · chip hệ, 3 chỉ số no/năng lượng/sức khỏe, việc hiện tại, Hồ sơ, Giao việc, Cho ăn | H04 §1–2, UX08 C1–C2, UX10 §2 | Chạm rồng trong bán kính 24 dp, bỏ qua ở mức toàn đảo. "Giao việc" khóa kèm lý do: `screen_actions` chưa có lệnh giao việc (không bịa endpoint) |
-| Nhiệm vụ K3: tab Chính · Ngày · Tuần (chấm khi có cái nhận) + tab Hành trình mở màn S27, "Làm mới sau {t}" theo 00:00 UTC / thứ Hai, thanh mốc ngày với rương, dòng 72 (loại · mô tả · "a/b" · tối đa 3 thưởng + "+n" · Nhận / Đi tới / Đã nhận), Nhận tất cả ({n}) khi ≥ 2 | S50, H05 §5, UX08 E1 | 100 nhiệm vụ chính + DAILY/WEEKLY/WEEKLY_MATERIALS sinh từ `quests.json`, `reward_tables.json`; chuỗi chỉ hiện nhiệm vụ chưa nhận đầu tiên, tối đa 3 dòng đang làm. Chưa có: hộp thưởng bay C-18 (dùng toast), bảng tuần `proposal` và di vật họ |
-| Hộp thư K3: tab Phần thưởng · Thông báo (số chưa đọc), danh sách trái 40% dòng 72 (chưa đọc đậm + chấm, "Còn {n} ngày" cảnh báo khi ≤ 3, "Chờ chỗ trống", đã nhận mờ cuối), chi tiết phải 60% với thưởng và Nhận 64; thư chờ chỗ khóa có lý do + "Tới Tổ rồng"; Nhận tất cả chỉ thư an toàn | S51, H06 §6, UX08 E3, UX09 §6 | Mở thư đánh dấu đọc ngay (mail.read). Ẩn tab Báo cáo (P3). Chưa có "Xóa thư đã nhận": `screen_actions` không có lệnh xóa |
-| Túi đồ K3: tab dọc Tất cả · Kỹ năng · Tiến hóa · Nguyên liệu · Tăng tốc (chấm "Mới"), lưới ô 96 (cuộn kỹ năng gom một nhóm), "Sắp xếp: Loại/Số lượng/Mới", nút "Tìm" mở ô tìm theo tên (cả tiếng Việt và Anh, không cần gõ dấu, lọc ngay khi gõ, không khớp thì có "Xóa tìm kiếm"), thẻ chi tiết với nguồn kiếm "Đi tới" và nút theo `use_action`; hộp Sử dụng tăng tốc W39 (− n + Tối đa, chọn việc, xem trước, "Dư … sẽ mất" + "Chỉ dùng đủ") | S52, H06 §7, UX08 E4, UX09 §3 | 73 vật phẩm P1 sinh từ `item_details.json` + `items.json`. Thẻ chi tiết 280 thay 560 cho vừa khung 768. Chưa có tab Trang bị trong túi |
-| Cài đặt K3: 8 tab dọc (Âm thanh · Hiển thị · Trợ năng · Thông báo · Ngôn ngữ · Tài khoản · Hỗ trợ · Pháp lý), dòng 72, đổi có hiệu lực ngay và lưu PlayerPrefs; cỡ chữ/tương phản/cỡ giao diện dựng lại UI giữ màn; gửi báo lỗi `UI_settings_report_bug`; chân trang phiên bản app + dữ liệu | S55, H06 §8, UX08 E6 | Âm lượng: −/+ bước 10 hoặc chạm/kéo thẳng lên thanh (vùng chạm 48 dp, bám bước 5, thả tay mới lưu, `UI/Kit/SliderDrag`); chưa có màn Tài khoản (S56), FAQ/cộng đồng/trang pháp lý chưa có URL nên khóa có lý do; tùy chọn thông báo chưa đồng bộ máy chủ (`account.notification_prefs` chưa có lệnh) |
-| PvE K3: bản đồ 20 màn (đường rắn 5 × 4, nút 64, trạng thái đã thắng/kế tiếp/mở/khóa kèm lý do), thẻ màn 280 (kẻ địch, gợi ý không bắt buộc, điều kiện thắng, thưởng lần đầu/lặp 3 lượt/ngày, "thua không mất gì"); chuẩn bị 5 ô Trước/Sau, hàng chọn kèm một lý do không dùng được, khắc chế ▲▼, chiến thuật đổi vòng, Điền đội lần trước; kết quả là hộp L4 với nút theo trường hợp; gửi `UI_pve_resolve` | S40, S41, S43, UX08 D1/D2/D4 | Chưa có màn xem trận S42: biên nhận về là hiện kết quả như khi bấm Bỏ qua; máy chủ giả tính thắng thua bằng điểm cấp × khắc chế, không phải luật trận thật |
-| Ngoại hình độ hiếm trên thẻ: Sử thi có ánh lướt qua thẻ mỗi 8 giây, Huyền thoại mỗi 6 giây (vạch sáng nghiêng 0,6 giây trong vùng cắt), Thần thoại có viền sáng lên rồi dịu xuống chậm (3 giây); Phổ thông–Hiếm chỉ viền màu; lệch pha theo mã rồng để các thẻ không lướt cùng lúc; áp cho thẻ đàn rồng, khung hồ sơ rồng và hộp rồng nở (thêm viền độ hiếm); tắt khi Giảm chuyển động, rồng bảo tồn giữ thẻ tĩnh | EMOTIONAL_REWARD_V1 §5, UX05 §1.4 | Chỉ để nhìn, không đổi chỉ số hay giá; nhãn chữ độ hiếm giữ nguyên. Primordial đang tắt nên không có hiệu ứng riêng. Chưa làm: rim light/decal/hạt trên đảo 3D (chờ model và shader), chuỗi nở theo độ hiếm (chờ art), phân cấp theo máy yếu/trung/mạnh (`perf_budgets` chưa đo) |
-| Gợi ý phản ứng nguyên tố ở màn chuẩn bị (S41): khi đội có cặp gây trạng thái → kích hoạt (REA_001–006, `elements.status_id` → `element_rules.reactions`) thì nối hai ô bằng dải mảnh hai màu nguyên tố dưới hàng ô, cột phải hiện "Phản ứng có thể kích hoạt" với tối đa 2 thẻ (tên phản ứng · nhãn "Có thể", tác dụng một dòng, điều kiện "Thủy gây Ướt, rồi Lôi đánh trúng") và "+n phản ứng khác"; vừa mở phản ứng mới thì dải chạy từ ô gây trạng thái sang ô kia trong 300 ms, chấm giữa nảy, thẻ hiện dần (tắt khi Giảm chuyển động); câu "không bảo đảm kích hoạt" và "Bản thử nghiệm chưa hỗ trợ phản ứng này." | EMOTIONAL_REWARD_V1 §3, GAME_FEEL_SPECS §5, S41 | Chỉ tính rồng hợp lệ trong ô; nguồn nguyên tố là đòn đánh thường (`basic_attacks.element_component = true`, nguyên tố chính), chưa xét kỹ năng có nguyên tố vì snapshot kỹ năng chưa có; `PveCatalog.ReactionsSupported = false` vì máy chủ giả và prototype trận trả reaction null. Chưa có âm "khớp" (chưa có lớp âm thanh), chưa có thẻ "Phản ứng đã kích hoạt" ở S43 (receipt chưa có `contributions`). Tên trạng thái `status.*` và câu `ui.prep.reaction.*` là bản nháp client, cần LQA |
-| Ấp trứng K5: thanh trên Sở hữu · Hoạt động · Kho trứng; 1 ô ấp P1 (trống / đang ấp với đếm ngược / đã nở + Nhận rồng); kho trứng ô 64 sắp Mới nhất · Độ hiếm · Ấp nhanh nhất, trứng lai hiện "?"; thẻ trứng (độ hiếm bằng chữ, nguyên tố, cỡ, họ, thời gian ấp H02 §4.6, nguồn); Ấp khóa khi owned + đang ấp đầy, active đầy chỉ báo rồng vào khu bảo tồn; hộp rồng nở L4 (Mới trong Codex, Xem hồ sơ, Về đảo); gửi `UI_hatch_start`, `UI_hatch_claim` | S36, S39, H04 §7, UX09 §2, ROSTER_V1 | Chưa có hoạt cảnh nở (chờ art); chưa có Đặt tên (thiếu thao tác `UI_dragon_rename`); chưa có Tăng tốc ấp (chưa có thao tác tăng tốc cho việc ấp); xem trước tính tại chỗ, chưa gọi `UI_hatch_preview`; chưa lọc theo họ/nguyên tố; tên họ chỉ có tiếng Việt trong dữ liệu |
-| Lai tạo K5: ô Bố · + · Mẹ 144 × 168, ứng viên mờ + một lý do (chưa trưởng thành · bận · cần nghỉ · đói · mệt · sức khỏe · huyết thống gần), chọn một bên thì chỉ hiện cùng họ; dự báo loài con ("???" nếu chưa có trong Codex), độ hiếm con, nguyên tố con, câu "không đảm bảo", giá (thiếu thì đỏ + ×), thời gian, hồi phục; hộp xác nhận giá → `UI_breed_confirm`; lai xong trứng (chưa lộ loài) vào ô đã giữ | S37, H04 §8, D07-Detail §4 | Dự báo tính tại chỗ từ breeding.json/genetics_rules, chưa gọi `UI_breed_preview`; độ hiếm con là bảng Phổ thông dời theo bậc TB (giả); chưa có chip gen đã biết (chưa có màn gen); chưa lọc giới tính/nguyên tố; chưa có lối vào từ hồ sơ rồng (tab Gen chưa dựng), hiện mở từ nhiệm vụ |
-| Kỹ năng K5: 5 ô trang bị (ô khóa ghi "Mở ở cấp n"), lưới đã học (tối đa 8) + ô Học viền đứt; thẻ chi tiết hiện tại → cấp kế (hiệu ứng, hồi chiêu), loại, ngữ cảnh Chiến đấu/Công việc, nguồn; Trang bị/Tháo gửi cả danh sách ô `UI_skills_equip`; hộp học cuộn `UI_skills_learn` (100%, không tự trang bị); nâng cấp tốn sách cố định `UI_skills_upgrade`; lối vào từ tab Kỹ năng và tab Gen (Lai tạo) của hồ sơ rồng | S34, H04 §5, D10-Detail | Chưa có so sánh 2 cột (giữ để so), kéo thả đổi ô, giảng dạy (đề xuất), mẫu ô Chiến đấu/Lao động; chưa gọi `UI_skills_preview`; biểu tượng kỹ năng là khối màu chờ art |
-| Codex K3: "Đã mở a/30 loài", lưới nhóm theo họ, 4 trạng thái (chưa biết bóng "???" không lộ tên/nguyên tố · đã thấy · từng sở hữu "Đã thả" · đang có "×n"), lọc Họ/Nguyên tố, thẻ chi tiết theo trạng thái (nơi gặp, sở trường, Xem rồng); gợi ý nơi gặp chỉ khi màn PvE đã mở | S53, H05 §8 | Tab Tiến hóa ẩn (hồ sơ phát hành tắt tiến hóa); mốc thưởng Codex chưa có thao tác nhận `UI_codex_claim` nên chưa dựng; chưa có lore (dữ liệu chưa có khóa `dragon.<id>.lore`); Xem rồng mở danh sách rồng chưa lọc theo loài; lọc độ hiếm bỏ vì mọi loài P1 đều Phổ thông |
-| Trang bị K3: 3 ô dọc Tấn công/Phòng thủ/Hỗ trợ (ô khóa "Mở ở cấp n"), lưới túi lọc theo ô (nhãn "Đang mặc: {rồng}"), thẻ so sánh Đang mặc/Món chọn + dòng "Tấn công rồng a → b ▲▼"; Mặc/Tháo `UI_gear_view_equip`/`UI_gear_view_unequip` (món ở rồng khác hỏi "Tháo từ … và mặc cho …?" trước); tab Bộ 1/2/3 `UI_gear_view_preset_apply` (món mất thì ô trống); hộp cường hóa W32 (trước/sau, giá vàng + đá, số dư sau, tỷ lệ, "Đã trượt k lần · chắc chắn thành sau m lần nữa") `UI_gear_view_enhance`; trống: "Trang bị kiếm từ PvE" + Tới PvE; lối vào từ tab Trang bị của hồ sơ rồng | S35, H04 §6, D05-Detail §9 | Xem trước cường hóa tính tại chỗ, chưa gọi `UI_gear_view_enhance_preview` (preview_id giả "local"); menu ⋯ chưa hiện: khảm ngọc và nâng độ hiếm là P2, phân rã thiếu thao tác `UI_gear_salvage`; chưa có chỉ số phụ/ô khảm (món P1 không có); lưới 3 cột 88 thay 120 cho vừa khung 768; tên trang bị chỉ có tiếng Việt trong dữ liệu (bản en dùng chung); chưa lọc/sắp xếp |
-| Chế tạo K3: tab trạm đã xây (Nhà chính · Tổ rồng), lọc Tất cả · Làm được · Trang bị · Vật phẩm, dòng công thức 72 ("● Làm được ×n" / "Cần Nhà chính n"); thẻ công thức: ô đầu ra 96, độ hiếm, chỉ số chính, dòng cố định/ngẫu nhiên, nguyên liệu "cần · có" (thiếu: đỏ ✕ "thiếu n", chạm → nguồn kiếm), bộ chọn − ×n + Tối đa (≤ batch_max và số làm được); Chế tạo → hộp xác nhận → `UI_craft_confirm`; lối vào từ panel Nhà chính/Tổ rồng (nút Chế tạo) và túi đồ ("Dùng để chế tạo") | S28, H05 §9 | Xem trước tính tại chỗ, chưa gọi `UI_craft_preview` (preview_id giả "local"); chưa có nút "Mặc cho rồng" sau khi chế tạo trang bị (chưa rõ chọn rồng nào); chưa có hiệu ứng lóe ô đầu ra; tên công thức chưa có trong gói bản địa hóa nên hiện tên đầu ra; thẻ phải 320 thay 224 (H01 K3) cho đủ chỗ nguyên liệu |
-| Hành trình đảo K3: trái 5 thẻ chương 88 (✓ xong, mờ "Gợi ý Nhà chính n" nhưng vẫn mở được), phải đầu chương (chân dung NPC 96 giữ chỗ, tên, tóm tắt) + 5 dòng nhiệm vụ 72 (khóa "Sau: …" · thanh + Đi tới · Nhận · ✓), tính cả việc đã làm trước; bong bóng thoại ≤ 60 ký tự, chạm để qua; Nhận `UI_story_claim` không hộp xác nhận (S27 §5 chốt), hết chương thì báo "Hết chương n" và sang chương kế; lối vào từ tab "Hành trình" của màn Nhiệm vụ | S27, H05 §7 | Chữ cốt truyện (tên, tóm tắt, thoại) chỉ có tiếng Việt trong dữ liệu; chưa có chân dung NPC (chờ art); chưa có dòng Việc cần làm "Hành trình có thưởng" và chưa cộng vào huy hiệu Nhiệm vụ HUD; "Hết chương" là toast thay thẻ 1,5 giây; kho đầy khi nhận chưa chuyển hộp thư |
-| Hồ sơ thủ lĩnh K4: ảnh giữ chỗ 248 × 312, tab dọc Hồ sơ · Danh hiệu · Lịch sử; Hồ sơ: tên, danh hiệu đang đeo, cấp + thanh EXP theo `leader_xp_levels` ("Tối đa" ở trần), lưới Số rồng · Nhà chính · Codex % · Ngày chơi, mã người chơi rút gọn + Sao chép, chip "Xem như người khác thấy" (ẩn số liệu và mã), câu "không làm rồng mạnh hơn"; Danh hiệu: lưới đã có / đã đạt (chấm) / chưa mở "a/b" từ `achievements.json`; Lịch sử: trạng thái trống; mở từ ảnh thủ lĩnh trên HUD | S26, H03 §8, D01-Account-Detail §6, §9 | Chưa có Đổi tên, Đeo/Bỏ đeo, Nhận quà danh hiệu: thiếu thao tác `UI_leader_rename`, `UI_leader_title_equip`, `UI_leader_title_claim` (S26 §3 ghi thao tác mới); Lịch sử chưa có nguồn `ledger_entries`; chưa có nút Tiến trình (S54 chưa dựng) và 2 ô mỹ phẩm (P2); thành tựu tiến hóa ẩn vì hồ sơ phát hành tắt tiến hóa; tên danh hiệu chỉ có tiếng Việt; Ngày chơi và danh hiệu đang đeo là trường đề xuất |
-| Tài khoản: dòng Trạng thái (khách: chữ vàng "Chưa liên kết · dữ liệu chỉ ở máy này"; đã liên kết: "Google · n•••@gmail.com"), mã người chơi rút gọn + Sao chép, Khu vực chỉ đọc; khách: Liên kết tài khoản (64) → hộp chọn Google · Email → `UI_account_view_link`; thẻ nhắc liên kết 320 × 120 góc trái giữa HUD (khách, chơi ≥ 24 giờ hoặc Nhà chính 3, không trong 60 giây đầu phiên, không khi có hộp thoại, Liên kết thì thôi trong ngày, "Để sau 7 ngày" lưu cục bộ); mở từ Cài đặt → Tài khoản | S56–S59, H06 §10, D01-Account-Detail §2 | Chưa có lớp Auth: bước đăng nhập hệ thống bỏ qua, `proof` giả; màn xung đột (2 thẻ, cảnh báo kim cương mua, giữ 3 giây) thiếu `account.link_conflict_preview` / `account.link_resolve` trong `screen_actions.json`; Đăng xuất chưa có (cần lớp Auth và S01); Xóa tài khoản 3 bước và hộp hủy xóa thiếu `UI_account_delete_request` / `UI_account_delete_cancel` (S56 §3 ghi thao tác mới); quà liên kết một lần chưa có số trong dữ liệu; hộp chặn PvP/liên minh khi chưa liên kết là P2+ |
-| Màn hệ thống L5 `force_update`, `maintenance`, `session_replaced`, `offline_full` (nền tối, minh họa tạm 120, tiêu đề 26, thân 16, một nút 64, không ×, Back không làm gì); mất mạng ≥ 30 giây tự hiện, tự thử lại 5 → 10 → 20 → 30 giây, mạng về tự đóng; biên nhận `SESSION_REPLACED` mở màn thay toast; hộp `welcome_back` 520 dp khi vắng > 4 giờ, tối đa 3 dòng (đầy hàng, việc xong, rồng đói), Thu hoạch tất cả hoặc Về đảo, 1 lần mỗi lần mở app | S01-system §2, S13, H06 §1–2, UX08 A2/B2 | Chữ lấy `ui.sys.*` của GameData. Chưa có lớp Network/Auth nên Thử lại/Vào lại chỉ đóng màn (mất mạng thì chờ mạng giả về); đường dẫn cửa hàng và trang cộng đồng chưa có nguồn → nút Cập nhật báo toast, ẩn link cộng đồng; `maintenance_end_at` chỉ có qua deeplink dev `system?kind=…&end=…`; `playtime_limit` (S12) chưa làm vì PLAYTIME_LIMIT là P3; banner báo trước bảo trì 15 phút chưa có nguồn cờ |
-| Hộp phần thưởng `reward_popup` 520 dp: lưới ô 96 dp 4 cột (≤ 8 ô không cuộn), nhãn "Mới" cho vật phẩm chưa xem, giữ ô 0,4 giây → tên, nút Nhận; mở sau biên nhận nhận nhiệm vụ, Hành trình, thư có quà; `exit_confirm` theo S63 (Ở lại chính 64 · Thoát phụ 48, "Việc đang chạy vẫn tiếp tục.") | S60 §4–5, H06 §5, C-18 | "Nhận tất cả" (nhiệm vụ, thư) vẫn gộp một toast; chưa có hiệu ứng số bay về HUD 400 ms; dòng "{n} món đã gửi vào hộp thư" chưa có vì máy chủ giả chưa trả phần tràn kho |
-| Tạo thủ lĩnh `leader_create`: hai thẻ mẫu 240 × 320 (nam, nữ), ô tên 56 kiểm 3–16 ký tự có dấu (chuẩn hóa NFC), số, khoảng trắng đơn, lỗi đỏ "!" dưới ô, Xác nhận 64 → `leader.create` (template, name); không ‹/×, Back không rời màn; khởi động chưa có tên thủ lĩnh thì mở màn này | S04-onboarding §3, UX08 A5, H06 §1/§3, vertical-slice-wire-v1 `leader.create` | Chưa có 🎲 Tên ngẫu nhiên (thiếu `ui.leader.random_parts.*`); hợp đồng chỉ có NAME_REJECTED nên chưa có câu "Tên đã có người dùng"; máy chủ giả không lọc từ cấm, không khóa một lần (uid:TUT_003); `region_gate` chặn: H06 §3 gửi `birth_year`, `tos_version`, `privacy_version` nhưng `region.profile_confirm` trong hợp đồng có payload rỗng |
-| Lớp hướng dẫn `tutorial` (S08): 10 bước bắt buộc theo `tutorial_mapping` (cập đảo có Bỏ qua sau 3 giây và tự xong sau 15 giây; tạo thủ lĩnh; tìm trứng ở bụi cây sáng, không chữ; đặt trứng vào tổ; ấp 7 giây đếm ngược; chào rồng; xây nông trại ô cạnh nhà chính; thu hoạch đầu; cho ăn −50 lên cấp 2; Tự do); nền mờ 60% một lỗ sáng 112 dp, bàn tay, câu ≤ 60 ký tự, chạm ngoài lỗ thì tay rung; bước kế theo cờ máy chủ (mở lại tiếp đúng bước); camera tự đưa đích vào giữa; thanh dev có nút Đảo mới (lần mở sau dùng đảo trống) | S04-onboarding §4, H06 §4, UX08 A6, vertical-slice-wire-v1 `tutorial_mapping` | Chưa ẩn dần HUD theo bước (UX01 §5); chưa có thẻ "Hành trình đầu tiên" (S04 §5); kéo trứng vào tổ, kéo thức ăn vào rồng thay bằng chạm; chưa có hoạt cảnh nở rút gọn và cảnh thuyền cập bến; bàn tay, bụi cây, trứng là hình giữ chỗ; câu tiếng Anh do client tự dịch |
-| Thẻ "Hành trình đầu tiên" 320 × 96 góc trái dưới trên thanh thợ: "Bước n/10 · mục tiêu" + thưởng + Đi tới, ˅ thu gọn thành chip "Hành trình n/10", xong bước thì toast; bước 10 (Học viện, P2) đổi thành "Nâng Nhà chính lên cấp 4" cùng thưởng; HUD trong lúc hướng dẫn chỉ còn vàng và thức ăn (ẩn avatar, thanh thợ, mọi nút) | S04 §5, UX01 §5, D02-Tutorial-Detail §2/§4, tutorial_steps.json `first_journey` | Máy chủ giả ghi cờ và cộng thưởng cho thu hoạch nông trại, xây xưởng gỗ/mỏ đá/kho, nâng nhà chính, ấp trứng thứ hai; bước 2 (lát đường, dọn cây) và bước 5 (gán rồng hỗ trợ xây) chưa có thao tác nên thẻ dừng ở bước 2 trên đảo mới; cờ `hq4` là tên client tự đặt; chưa có hiệu ứng lóe 400 ms, thưởng bay về HUD, chưa có cài đặt Ẩn chuỗi |
-| Phát lại trận `battle_replay`: biên nhận trận về thì phát lại nhật ký 10 bước/giây (đồng hồ, thanh máu địch, 5 thẻ rồng có máu và "✕ Gục", số nổi sát thương/chí mạng vàng/hồi máu xanh/khắc chế), tốc độ 1×/2×/4× nhớ cục bộ, Bỏ qua 1 chạm và Back như Bỏ qua → `pve_result`; kết quả có "▶ Xem lại" | S42, S43 §1, H05 §3, UX08 D3 | Máy chủ giả sinh nhật ký giả khớp thắng/thua (không phải công thức chiến đấu); chưa có cảnh chiến trường 12 × 8 ô, animation, trạng thái, phản ứng, khiên, kỹ năng và hồi chiêu; chưa có "Không tải được phát lại" vì chưa có tải log qua mạng |
-| Hủy xây/nâng trong panel công trình: ⋯ cạnh dòng việc đang chạy hiện "Hủy" → `confirm_irreversible` (⚠ "Không thể hoàn tác", số hoàn từng tài nguyên và số dư sau, nút nguy hiểm đỏ, không đóng bằng chạm nền, nút phụ Giữ lại) → `UI_building_cancel` hoàn 50% làm tròn xuống; hủy xây mới thì gỡ chỗ | S23 §3, S60 §3 (S61), D04-Detail §3.4, screen_actions `UI_building_cancel` | Chưa có lệnh xem trước hủy nên client tự tính số hoàn và gửi `preview_id` cục bộ; menu ⋯ mới có Hủy (chưa có công tắc tự đổi rồng); chưa có Tăng tốc, Xong miễn phí, Xong ◇ (thao tác còn là đề xuất) |
-| Quần đảo Mầm Xanh · 24 điểm, 26 tuyến, sương mù, trinh sát, khai thác, săn quái luyện tập, gọi về và báo cáo | D15, S72 | Bản đồ chơi được khi máy chủ thử nghiệm cho phép và người chơi đạt HQ3. Bản xem trước độc lập của Editor chỉ đọc. Mỏ cộng đồng và các mỏ yêu cầu nghiên cứu vẫn khóa. |
-| Khu bảo tồn rồng: tab Đàn rồng Tất cả · Hoạt động · Bảo tồn (số sở hữu/hoạt động), chip "Bảo tồn"; hồ sơ bảo tồn chỉ đọc (không cho ăn, không tab chi tiết); nút "Chuyển vào Khu bảo tồn" / "Đưa ra đảo"; đàn hoạt động đầy thì bảng chọn rồng rảnh để đổi chỗ (một lệnh nguyên tử) | S30 §9, D05-Dragon-Roster-Preservation, UI_dragon_profile_roster_move | Chặn rồng bận, rồng đại diện, rồng hoạt động cuối, chờ 300 s mỗi rồng; cho ăn tất cả bỏ qua rồng bảo tồn. Ô tìm "Tìm" (dlist.search) lọc tại chỗ theo tên riêng, loài (Việt/Anh), nguyên tố, không cần gõ dấu; không khớp thì "Xóa tìm kiếm". Chưa có tab Yêu thích (thiếu dữ liệu favorite P1), chưa có `dragon.roster_page` (phân trang/tìm phía máy chủ) và chưa có thao tác đổi rồng đại diện; rồng đại diện mẫu là giả |
-| Tiến trình Nhà chính K3: thẻ mốc kế (giá cần/có √/✕, thời gian, thợ rảnh, đủ tài nguyên, việc đang nâng), cột Mở khóa ở cấp kế (đàn hoạt động, sức chứa sở hữu, trần cấp công trình, công trình mới/thêm cái thứ hai, màn PvE, mở rộng đảo), nút Tới Nhà chính; mở từ Nhiệm vụ và Hồ sơ thủ lĩnh | S54, H05 §6, D20.41 | Chỉ đọc, không dự báo thời gian đủ tiền. Catalog Nhà chính trong client mới tới cấp 12 nên cấp 12 hiện "cấp cao nhất của bản này"; mở rộng đảo chỉ là dòng thông tin (chưa có thao tác mở rộng) |
-| Kết nối và phiên theo hợp đồng backend: mỗi lúc một thao tác chưa có kết quả (Nhận tất cả gửi nối tiếp), chạm lúc mất mạng báo "chưa gửi" không xếp hàng, lệnh mất phản hồi giữ trạng thái chờ rồi gửi lại đúng `request_id` sau khi đồng bộ, trạng thái `syncing` (banner "Đang đồng bộ…", nút ghi "Đang đồng bộ"), hộp "Đồng bộ lại" cho `BATTLE_BUSY` / `BATTLE_ABORTED` | Backend/vs2/CLIENT_HANDOFF.md, MOBILE_RECONNECT_V1 §4, UX04 F-16, error_catalog | Vẫn là máy chủ giả: chưa nối HTTP của Backend/vs1 (chưa có adapter Unity, lưu pending mã hóa, xác nhận takeover). Deeplink dev `sync_error?code=BATTLE_ABORTED` |
-| Màn `takeover_required` (L5: "Tài khoản đang mở ở máy khác", Tiếp tục trên máy này · Thoát) gửi `session.takeover` với `confirm` và `expected_previous_epoch`; "Vào lại trên máy này" ở màn phiên bị thay dẫn tới màn này (F-17). Trận `battle.resolve` trả pending (`battle_id`, `retry_after_ms`): giữ trạng thái chờ, toast "Máy chủ đang xử lý trận…", gửi lại đúng `request_id`; trận khác lúc này bị `BATTLE_BUSY` | vertical-slice-wire-v1 `session.bootstrap/takeover`, D23-Battle-Transaction-Contract, CLIENT_HANDOFF | Máy chủ giả trả pending 1 lần mỗi trận trong bản chạy thử. Chưa có tóm tắt trận đang chờ trong snapshot (DTO chưa có, không tự đặt trường) |
-| Lớp skin: màn chỉ gọi slot (`frame.panel`, `button.primary`, `icon.res.gold`, `bg.screen.<màn>`, `illus.sys.<màn>`, `portrait.species.<loài>`…), bảng màu `color.*` qua `Skin.Palette`; skin = `Resources/Skins/<id>/skin.txt` + PNG tên slot; thiếu hoặc chưa duyệt thì dùng hình tạm vẽ bằng code; nút Dev "Skin" đổi skin và dựng lại, "Slot" hiện mã slot trên mọi chỗ thay được; PNG trong thư mục skin tự nhập thành Sprite (PPU theo 1×/2×/3×, border 9-slice theo slot) | Yêu cầu chủ dự án 2026-12-09; [SKINS.md](SKINS.md) | Kiểm duyệt art: dòng `approve` có người duyệt, ngày, SHA-256, cỡ; `node Client/tools/check-skins.mjs` (CI) chặn ảnh chưa duyệt hoặc sửa sau duyệt. Skin mẫu `sample_warm` chỉ đổi màu, chưa có ảnh. Mọi màu màn 2D qua bảng màu (`Tokens.Pal`, có test chặn mã hex trong màn); cảnh đảo 3D dùng `color.world.*` |
-| Tab Thông tin theo loại công trình: Kho cơ bản hiện bảng Tài nguyên · Số dư · Ngưỡng bảo vệ (√ khi số dư nằm trong ngưỡng), dòng "Ngưỡng = gốc + từ kho" và "Tài nguyên trong ngưỡng không bao giờ bị mất"; Tổ rồng hiện "Đàn hoạt động a/b", "Kho trứng c/d" và nút Ấp trứng; hộp `resource_ledger` thêm dòng "Ngưỡng bảo vệ xem ở Kho" + Tới Kho; deeplink `island?focus=building:<id hoặc mã loại>|job:<id>|dragon:<id>` về đảo và mở panel đích | UX09 §1.1–1.2 (W65), S23 §4, D11-Detail §5 | Ngưỡng = `resources.protection_base` + `protection_each_resource` của Kho; phần từ Nhà chính (7.450 ở cấp 10 trong D11-Detail §5.1) chưa có cột trong GameData nên chưa cộng. Không có cột "Phần vượt ngưỡng" (chỉ khi PvP mở, P3); Kho tinh thể ngoài P1 |
-| Màn khởi động `boot` (L5): nền tĩnh `bg.boot`, logo 160 (`logo.dravio`, chữ giữ chỗ khi chưa có art), thanh tải 50% × 12 đi theo bước thật 20/40/60/100% và không lùi, mẹo ≤ 80 ký tự, "Mạng chậm, đang thử lại…" + Thử lại khi một bước > 10 giây, lỗi mạng ở bước phiên → Thử lại ngay trên màn; góc dưới phải phiên bản + mã rút gọn, giữ 2 giây để sao chép; xong mờ 300 ms rồi mới mở `leader_create` / `welcome_back`; Back không làm gì; nút Dev "Khởi động" chạy lại | S01-system §1, UX08 A1 (W52) | Chưa có lớp mạng: kiểm phiên bản, làm mới token và `session.bootstrap` là bước giả (≈ 0,35 giây mỗi bước), chỉ bước phiên lỗi khi tắt mạng giả; chưa rẽ sang S02/S03/hộp hủy xóa từ kết quả bootstrap. Sáu câu mẹo do client viết (GameData chưa có `ui.boot.tip.*`) |
-| Đàn rồng K3 lưới, hồ sơ rồng K4; tab chi tiết Gen · Nguyên tố (gen đã biết dạng chip, gen chưa biết gộp "? ×n", bố mẹ "Đã thả"/"Hoang dã", bảng ái lực · thành thạo · kháng, nút chính Lai tạo), Kỹ năng (5 ô, "Đã học n/8", Quản lý kỹ năng), Trang bị (bộ đang dùng, 3 ô, tổng chỉ số, Quản lý trang bị); phả hệ `genetics_view` cây ngang 160 × 48, mặc định 2 đời, "+ Tải đời trước" tới 5 đời, rồng đã thả mờ, kéo ngang/dọc, Về giữa, chú giải | H04 §2–4, S32, DRAGON_DISCLOSURE_V1 | Mặc định Đơn giản; "Chi tiết rồng" sau tutorial_done. Tab Tiến hóa ẩn (hồ sơ phát hành tắt tiến hóa). Tên gen/alen là chữ UI tự đặt vì dữ liệu chưa có khóa bản địa hóa; gen đã biết, chỉ số nguyên tố, phả hệ là dữ liệu giả (chưa có Network cho `dragon.get`/`dragon.lineage`); chưa có pinch zoom phả hệ; chưa có menu ⋯ (đổi tên, thả, tự cho ăn: thiếu thao tác) |
-| Token màu/chữ/khoảng cách, panel `#1E2A33` α 0,92, viền đêm 1 dp `#B8C2C9` α 0,45 | UX05 §1 | Một chỗ duy nhất: `UI/Theme/Theme.cs` |
-| `CommandBus` + máy chủ giả: chờ biên nhận mới đổi số dư, cùng request_id trả cùng biên nhận, lỗi theo `error_catalog` | H01 quy tắc vàng 2 | Thay bằng ApiClient khi có Network |
-| Ảnh chân dung runtime: 1–2 ảnh/frame, cache LRU bộ nhớ + đĩa | Quyết định đã chốt; UX10 | Ảnh giữ chỗ; codec PNG tạm (UX10 chốt WebP/ETC2) |
-| `UxId` = mã UX08 trên node lá, kiểm tràn chữ vi/en trên nút ≥ 48 dp | H08 §10, UX07 | |
-
-Còn thiếu ở mức sản phẩm: provider/backend Android được duyệt, toàn bộ read model/action P1, catalog runtime đầy đủ, mô hình và art cuối, Addressables (`ui_core`, `island`, `dragons_<family>`, `combat`, `forms`), URP và nghiệm thu Unity/thiết bị. P2+ giữ gate hiện hành.
-
-## Cấu trúc
-
-```
-Assets/_Project/
-  Core/      Dravio.Core   (không phụ thuộc Unity) Fmt, Loc, ScreenStack, DialogQueue, PortraitScheduler, LruIndex, đồng hồ
-  Domain/    Dravio.Domain (không phụ thuộc Unity) kho trạng thái, view-model H02 §5, presenter, luật chơi, codec bản lưu
-  UI/        Dravio.UI     theme, bộ thành phần uGUI dựng bằng code, router, các màn, công cụ dev
-  App/       Dravio.App    Bootstrap
-  Tests/     EditMode (logic) + PlayMode (UI theo UxId)
-DotnetTests/ chạy test EditMode bằng dotnet, không cần Unity
-```
-
-Thành phần chỉ đọc view-model; không gọi mạng, không tự cộng trừ số dư. Mọi chữ hiển thị đi qua `Loc` (khóa `ui.btn.*` và `error.*` chép từ gói `ui-copy-and-errors-vi-en-v1`; các khóa còn lại là bản nháp, cần LQA và đưa vào gói bản địa hóa).
-
-## Quyết định kỹ thuật trong bản khung
-
-- **uGUI**, không UI Toolkit: D21-Detail chỉ định TextMeshPro, CLIENT_ARCHITECTURE nói SafeArea "từ Canvas gốc".
-- **Dựng node bằng code** thay prefab để review được bằng diff khi chưa có art; khi có prefab/atlas thì thay trong `UI/Kit/Ui.cs`, view-model và `UxId` giữ nguyên.
-- **Chữ tạm dùng font dựng sẵn của Unity** (legacy `Text`, đủ dấu tiếng Việt). D21.46 chốt TextMeshPro + font OFL atlas tĩnh; đổi ở một chỗ `Ui.Font`/`Ui.Text` khi font được duyệt.
-- Canvas tham chiếu 768 × 432 dp, khớp theo chiều cao: 1 đơn vị UI = 1 dp. Cỡ giao diện (Cài đặt → Hiển thị, 75/85/100%, mặc định 85%) mở rộng khung thành `Tokens.CanvasDp` = 768 × 432 / tỷ lệ, nên mọi nút, chữ, khoảng cách nhỏ lại đều nhau; đổi dp ↔ px phải dùng `CanvasDp`, không dùng `ReferenceDp`. Ở 85% nút 48 dp còn ~41 dp thật, chọn 100% nếu cần đủ chuẩn chạm.
-- Input cũ (`Input.GetKeyDown`) cho Back; chưa thêm gói Input System.
+Để sửa cảnh, mở `Client/project.godot` bằng Godot Editor. Bấm Play trong Editor sẽ hiện màn nhập địa chỉ và mã mời, vì máy chủ chỉ tự mở khi chạy qua `play-local.mjs`.
 
 ## Kiểm tra
 
-```bash
-dotnet test Client/DotnetTests/Dravio.ClientCore.Tests.csproj
+```sh
+godot --headless --path Client --import                       # một lần sau khi tải mã
+godot --headless --path Client --quit                         # nạp project
+godot --headless --path Client res://tests/run_tests.tscn     # test GDScript
+node Client/tools/check-live.mjs                              # hướng dẫn, xây, mất mạng, mở lại, với máy chủ thật
+node Client/tools/check-live.mjs --ui anh/                    # chơi bằng cú chạm và chụp ảnh
+node Client/tools/check-toolchain.mjs                         # đúng phiên bản, không lẫn C# hay tệp Unity
 ```
 
-Kiểm tra tương thích Unity 6 không cần Unity Editor:
+## Cấu trúc
 
-```bash
-node Client/tools/check-unity6-compat.mjs
-```
+| Thư mục | Nội dung |
+|---|---|
+| `scripts/core` | Kết nối, mã hóa gói tin, phiên chơi, lưu lệnh đang chờ, ngôn ngữ, cài đặt, âm thanh |
+| `scripts/domain` | Đọc danh mục và tính phần hiển thị: hướng dẫn, nhiệm vụ, ô xây |
+| `scripts/world` | Đảo 3D, camera, công trình, rồng |
+| `scripts/ui` | Bộ khung giao diện, HUD và các màn hình |
+| `data` | `catalog.json` sinh từ GameData bằng `tools/generate-catalog.mjs`, không sửa tay |
+| `theme` | `dravio_theme.tres` sinh bằng `tools/build_theme.gd` |
 
-Trong Unity: Window → General → Test Runner → EditMode và PlayMode. Ghi riêng commit, phiên bản Editor, thiết bị và kết quả của mỗi lần chạy. Các test logic .NET, static compatibility và E2E disposable không xác nhận cảnh 3D, import scene, IL2CPP hoặc Android lifecycle.
+## Đã có
+
+Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, xây và nâng công trình, thu hoạch, cho rồng ăn, danh sách rồng, nhận nhiệm vụ, danh sách ải PvE (chỉ xem), cài đặt, tiếng Việt và tiếng Anh, tự nối lại và gửi lại lệnh dang dở đúng một lần.
+
+## Chưa có
+
+- Đánh PvE và phát lại trận.
+- Ấp trứng ngoài hướng dẫn, lai rồng.
+- Hồ sơ rồng, kỹ năng, trang bị, chế tạo.
+- Túi đồ, thư, Sách rồng, thành tựu, hồ sơ thủ lĩnh.
+- Chế độ vương quốc (Realm) và ký gói tin phiên.
+- Âm thanh: khung phát đã có nhưng chưa có tệp nào có giấy phép, nên game im lặng.
+- Model 3D chính thức: rồng và công trình đang là khối dựng bằng mã.
+- Bản Android: chưa có preset xuất và chưa chạy trên điện thoại.
+
+Bản Unity trước đây nằm ở nhánh `archive/unity-client`. Lý do chuyển ghi ở [ADR 0014](../Docs/adr/0014-client-godot-4-standard.md).

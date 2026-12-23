@@ -1,6 +1,6 @@
 # Staging Alpha P1 kín · vận hành 10–50 người
 
-**Không phải production.** CURRENT §§2–4 và P1 freeze giữ nguyên. Dùng chung Unity Android Alpha P1, không bật Realm, P2–P4, Lõi Đảo, march, guild, PvP, shop/IAP, ads hoặc GM. Realm Compose chỉ dành cho multiplayer dev. P1 ghi atomic `island.sav`/`island.bak` riêng từng hồ sơ, **không dùng PostgreSQL/Redis**. Không đưa volume dev lên Internet.
+**Không phải production.** CURRENT §§2–4 và P1 freeze giữ nguyên. Dùng chung client Android Alpha P1, không bật Realm, P2–P4, Lõi Đảo, march, guild, PvP, shop/IAP, ads hoặc GM. Realm Compose chỉ dành cho multiplayer dev. P1 ghi atomic `island.sav`/`island.bak` riêng từng hồ sơ, **không dùng PostgreSQL/Redis**. Không đưa volume dev lên Internet.
 
 ## Khởi chạy (Linux, Node 22, .NET 8)
 
