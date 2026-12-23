@@ -25,6 +25,9 @@ namespace Dravio.UI.Navigation
             UxId.Tag(cover.gameObject, "realm");
             _current = cover.gameObject.AddComponent<RealmPanel>();
             _current._ctx = ctx;
+            // Opening the realm view is a scene transition: a verified config
+            // bundle downloaded in the background takes effect here.
+            ConfigTransition();
             _current.Build();
             _current.Connect();
         }
@@ -60,7 +63,7 @@ namespace Dravio.UI.Navigation
         Frame _frame;
         Page _page;
         ActionRequest _pending;
-        float _lastSync, _nextTry, _noticeUntil, _nextMessage, _pendingAt;
+        float _lastSync, _nextTry, _noticeUntil, _nextMessage, _pendingAt, _nextRead;
         int _retries;
         string _signature, _lastGuild;
         RectTransform _area, _list, _footer;
@@ -159,6 +162,7 @@ namespace Dravio.UI.Navigation
                 return;
             }
             while (_wire.Read(out string json)) Receive(json);
+            PumpConfig();
             if (_wire.Closed || time - _lastSync > 20f || (_pending != null && time - _pendingAt > 15f))
             {
                 _wire.Dispose();
@@ -225,6 +229,8 @@ namespace Dravio.UI.Navigation
                     T(" trực tuyến", " online");
                 _tabs[(int)Page.Duel].SetLabel(T("Giao hữu", "Duels") + (HasInvite ? " •" : ""));
                 _tabs[(int)Page.Rally].SetLabel(T("Tập kết", "Rally") + (_frame.rally?.finished == false ? " •" : ""));
+                _tabs[(int)Page.Chat].SetLabel(T("Trò chuyện", "Chat") + UnreadBadge(_page == Page.Chat ? 0 : _frame.unread));
+                MarkChatRead();
                 string key = ContentKey();
                 if (key == _signature) return;
                 _signature = key;
@@ -263,6 +269,22 @@ namespace Dravio.UI.Navigation
                 Canvas.ForceUpdateCanvases();
                 _scroll.verticalNormalizedPosition = 0;
             }
+        }
+
+        // Server counts unread from the player's own read mark (no per-member
+        // counter per message). Viewing the chat moves the mark to the newest
+        // visible message, at most once every 10 seconds.
+        internal static string UnreadBadge(int unread) =>
+            unread <= 0 ? "" : unread >= 99 ? " (99+)" : " (" + unread + ")";
+
+        void MarkChatRead()
+        {
+            if (_page != Page.Chat || _frame.unread <= 0 || _frame.chat == null || _frame.chat.Length == 0 ||
+                _pending != null || Time.unscaledTime < _nextRead) return;
+            string newest = _frame.chat[_frame.chat.Length - 1].id;
+            if (string.IsNullOrEmpty(newest)) return;
+            _nextRead = Time.unscaledTime + 10f;
+            Send(new TargetRequest { op = "read", id = newest });
         }
 
         static void Clear(RectTransform root)

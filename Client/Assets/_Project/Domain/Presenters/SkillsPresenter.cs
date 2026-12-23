@@ -34,6 +34,16 @@ namespace Dravio.Domain.Presenters
 
         internal static bool IsWork(SkillDef d) => d.Effect == "build_bonus_pct" || d.Effect == "production_bonus_pct";
 
+        /// <summary>
+        /// Kỹ năng P1 học được nhưng bản này chưa áp hiệu ứng: làm chậm (trận chưa có di chuyển), chính xác (chưa kẻ địch nào né),
+        /// tốc độ xây và sản lượng (chưa có lệnh giao việc). Phải nói rõ trước khi người chơi tốn cuộn hay sách.
+        /// </summary>
+        public static bool NotApplied(SkillDef d) => IsWork(d) || d.Effect == "slow_duration" || d.Effect == "accuracy_pct";
+
+        static string Describe(SkillDef d, Lang lang) => NotApplied(d)
+            ? d.Description.Get(lang) + " " + Loc.Get("ui.skills.not_applied", lang)
+            : d.Description.Get(lang);
+
         public static long Books(IslandState s) => s.Inventory.TryGetValue(SkillCatalog.BookItem, out var n) ? n : 0;
 
         /// <summary>Danh sách ô mới (id hoặc rỗng) theo số ô đã mở, để gửi <c>skill_ids</c>.</summary>
@@ -193,7 +203,7 @@ namespace Dravio.Domain.Presenters
                     ItemId = kv.Key,
                     NameText = def.Name.Get(lang),
                     QtyText = Fmt.Number(kv.Value, NumberStyle.Quantity, lang),
-                    DescText = def.Description.Get(lang),
+                    DescText = Describe(def, lang),
                 };
                 opt.Learn = DragonPresenter.WriteAction(s, lang, "skills.learn.confirm:" + kv.Key, LearnEndpoint,
                     known ? Loc.Get("ui.skills.already", lang) : Loc.Get("ui.skills.learn", lang), "skill:" + d.Id,
@@ -253,7 +263,7 @@ namespace Dravio.Domain.Presenters
             vm.LevelText = Loc.Format("ui.skills.level", lang, ("n", k.Level.ToString()), ("max", d.MaxLevel.ToString()));
             vm.KindText = Loc.Get("ui.skills.kind." + d.Kind, lang);
             vm.ContextText = Loc.Get(IsWork(d) ? "ui.skills.ctx.work" : "ui.skills.ctx.combat", lang);
-            vm.DescText = d.Description.Get(lang);
+            vm.DescText = Describe(d, lang);
             vm.EffectNow = Effect(d, k.Level, lang);
             vm.CooldownNow = Cooldown(d, k.Level, lang);
             vm.SourceText = Loc.Get(k.Innate ? "ui.skills.src.innate" : "ui.skills.src.scroll", lang);

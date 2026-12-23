@@ -301,6 +301,10 @@ namespace Dravio.Tests
             Assert.AreEqual((1, 1, 0, 1), PveSquadDraft.Loadout(d, Rules));
             StringAssert.Contains("Quick Pounce Lv 2", PveSquadDraft.Skills(d, Lang.En, Rules));
             StringAssert.DoesNotContain("Diligence", PveSquadDraft.Skills(d, Lang.En, Rules));
+            d.Skills.RemoveAll(x => x.Id == "unknown");
+            d.Skills.Add(new DragonSkill { Id = "SKL_003", Slot = 3 });
+            Assert.AreEqual((1, 1, 0, 1), PveSquadDraft.Loadout(d, Rules));
+            Assert.AreEqual("Quick Pounce Lv 2", PveSquadDraft.Skills(d, Lang.En, Rules));
         }
 
         [Test]

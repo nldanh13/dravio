@@ -61,6 +61,11 @@ namespace Dravio.Core.Text
             add("ui.realm.cs.other", "Vấn đề khác", "Other issue");
             add("ui.realm.cs.recent", "Các phiếu gần đây", "Recent tickets");
             add("ui.realm.cs.sent", "Đã ghi phiếu {id}", "Ticket recorded: {id}");
+            add("ui.realm.mail.title", "Thư từ vương quốc", "Kingdom mail");
+            add("ui.realm.mail.restore", "Đảo của bạn đã được khôi phục về trạng thái lúc {time} sau một lỗi máy chủ. Các đảo khác không bị ảnh hưởng.", "Your island was restored to its state at {time} after a server fault. No other islands were affected.");
+            add("ui.realm.mail.maintenance", "Vương quốc vừa được bảo trì. Tiến trình của bạn được giữ nguyên.", "The kingdom finished maintenance. Your progress is unchanged.");
+            add("ui.realm.mail.read", "Đã đọc", "Mark read");
+            add("ui.realm.config_updated", "Đã cập nhật bảng cân bằng mới, đang kết nối lại.", "Balance data updated. Reconnecting.");
             add("ui.realm.update_required", "Cần cập nhật Dravio trước khi vào vương quốc.", "Update Dravio before entering the kingdom.");
             add("ui.realm.blocked_chat", "Đã chặn tin nhắn", "Muted chat");
             add("ui.realm.blocked_player", "Người chơi đã chặn", "Muted player");
@@ -576,6 +581,7 @@ namespace Dravio.Core.Text
             add("age.adult", "Trưởng thành", "Adult");
             add("ui.growth.title", "Nuôi rồng", "Raise a dragon");
             add("ui.replay.blocked", "Đã đỡ đòn", "Blocked");
+            add("ui.replay.dodged", "Né", "Dodged");
             add("ui.replay.phase", "Chuyển giai đoạn", "Phase change");
             add("ui.growth.with_parent", "Ra trận cùng {name}", "Team up with {name}");
             add("ui.growth.choose", "Tự xếp đội", "Choose team");
@@ -612,7 +618,7 @@ namespace Dravio.Core.Text
             add("ui.prep.no_skills", "Chưa trang bị kỹ năng chiến đấu", "No combat skills equipped");
             add("ui.prep.training", "Kỹ năng trong đội", "Squad skills");
             add("ui.prep.training_slots", "Chiến đấu: {combat} · Công việc: {work} · Trống: {empty}", "Combat: {combat} · Work: {work} · Empty: {empty}");
-            add("ui.prep.training_unknown", "Có ô kỹ năng chưa nhận diện được.", "An equipped skill is unrecognized.");
+            add("ui.prep.training_unknown", "Có kỹ năng chưa áp dụng trong trận hoặc chưa nhận diện được.", "An equipped skill is inactive in battle or unrecognized.");
             add("ui.prep.training_open", "Mở huấn luyện", "Open training");
             add("ui.result.grow", "Nuôi tiếp · {name}", "Raise · {name}");
             add("ui.result.level_up", "Lên cấp {before} → {after}", "Level up {before} → {after}");
@@ -1059,6 +1065,7 @@ namespace Dravio.Core.Text
             add("ui.skills.no_scroll", "Không có cuộn kỹ năng", "No skill scrolls");
             add("ui.skills.learn_title", "Học kỹ năng", "Learn a skill");
             add("ui.skills.learn_note", "Học ngay, chắc chắn thành công, không tự trang bị.", "Learning is instant and always succeeds. It does not auto-equip.");
+            add("ui.skills.not_applied", "Bản này chưa áp dụng hiệu ứng.", "This effect is not active in this version yet.");
             add("ui.skills.already", "Đã học", "Already learned");
             add("ui.skills.kind.active", "Chủ động", "Active");
             add("ui.skills.kind.passive", "Thụ động", "Passive");

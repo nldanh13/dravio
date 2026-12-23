@@ -20,6 +20,7 @@ GDD 2.0 là tài liệu nền. Bản chơi đơn hiện dùng máy chủ cục b
 - [Mở client Unity và tạo scene khởi động](Client/README.md).
 - [Chạy backend disposable](Backend/vs1/README.md).
 - [Cầu nối và kiểm thử client C#](Client/Integration/README.md).
+- [Quyết định kiến trúc (ADR)](Docs/adr/README.md): đọc trước khi gỡ một chỗ trông phức tạp. [Giấy phép tài nguyên và thư viện](Docs/LICENSING.md).
 
 Các mô tả tiến độ lịch sử trong tài liệu thiết kế không thay thế bằng chứng tại commit đang kiểm tra. Kiểm thử Node, DB hoặc .NET không xác nhận giao diện Unity, APK hay thiết bị Android.
 

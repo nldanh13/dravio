@@ -121,5 +121,31 @@ namespace Dravio.Tests
             Assert.AreEqual(0, s.Inventory["ITM_003"]);
             Assert.AreEqual("ITEM_MISSING", server.Resolve("again", BagPresenter.UseEndpoint, "ITM_003", vm.Use.Payload).ErrorCode);
         }
+
+        [Test]
+        public void Speedup_recomputes_remaining_time_when_processed()
+        {
+            var s = FakeIsland.Create(Now);
+            var job = s.Jobs.Single(j => j.Id == "JOB_1");
+            long have = s.Inventory["ITM_002"];
+            // Preview shown with 4 hours left; by processing time an ally's help
+            // left 2 minutes 30 seconds. Only 3 of the 5 items are still needed.
+            var vm = BagPresenter.Use(s, "ITM_002", 5, "JOB_1", Now, Lang.Vi, R);
+            job.EndAt = Now + 150;
+            var server = new FakeServer(s, R, () => Now);
+            var r = server.Resolve("late", BagPresenter.UseEndpoint, vm.Use.TargetId, vm.Use.Payload);
+            Assert.IsTrue(r.Accepted, r.ErrorCode);
+            Assert.AreEqual(-3, r.ItemDelta["ITM_002"]);
+            FakeServer.Apply(s, r);
+            Assert.AreEqual(have - 3, s.Inventory["ITM_002"]);
+            Assert.AreEqual(Now, job.EndAt);
+
+            // The job finished before the command arrived: success, nothing charged.
+            var done = new FakeServer(s, R, () => Now + 1);
+            r = done.Resolve("after", BagPresenter.UseEndpoint, "ITM_002",
+                "item_id=ITM_002&quantity=1&target_id=JOB_1&preview_id=local");
+            Assert.IsTrue(r.Accepted, r.ErrorCode);
+            Assert.AreEqual(0, r.ItemDelta.Count);
+        }
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Dravio.Core.Network;
 using Dravio.Core.Text;
 using Dravio.Domain.Fixtures;
 using Dravio.Domain.Presenters;
@@ -118,6 +119,92 @@ namespace Dravio.Tests
             Assert.IsTrue(tank.Log.Any(h => h.SkillId == "SKL_014" && h.Actor == "DRG_A3"));
             Assert.IsTrue(tank.Log.Any(h => h.SkillId == "SKL_025" && h.Cast));
             Assert.IsFalse(pair.Win);
+        }
+
+        // Same requests and team, with one passive learned at level 5 on the only dragon.
+        static BattleOutcome[] Duels(string skill, string stage = "PVE_005", int count = 200)
+        {
+            var s = FakeIsland.Create(Now);
+            s.Pve.FirstWins.Add("PVE_004");
+            var d = s.Dragon("DRG_A3");
+            d.Level = 25;
+            d.Skills.Clear();
+            if (skill != null) d.Skills.Add(new DragonSkill { Id = skill, Slot = 1, Level = 5 });
+            return Enumerable.Range(0, count).Select(i => Fight(s, stage, "duel-" + i, "DRG_A3").Battle).ToArray();
+        }
+
+        [Test]
+        public void Evasive_instinct_avoids_its_stated_share_of_direct_hits_and_replays_as_a_miss()
+        {
+            Assert.IsFalse(Duels(null, count: 20).Any(o => o.Log.Any(e => e.Dodged)));
+            var fights = Duels("SKL_036");
+            var attacks = fights.SelectMany(o => o.Log).Where(e => e.Actor == "enemy" && !e.Cast && !e.Heal).ToArray();
+            var dodged = attacks.Where(e => e.Dodged).ToArray();
+            Assert.That(attacks.Length, Is.GreaterThan(1000));
+            Assert.That(dodged.Length / (double)attacks.Length, Is.InRange(.064, .104), "level 5 is 8.4%");
+            Assert.IsTrue(dodged.All(e => e.Amount == 0 && !e.Crit && !e.Defeat && e.Target == "DRG_A3"));
+
+            var fight = fights.First(o => o.Log.Any(e => e.Dodged));
+            var dodge = fight.Log.First(e => e.Dodged);
+            Assert.IsTrue(DemoReplay.Playback(fight, Rules).AdvanceTo(dodge.Tick)
+                .Any(e => e.Tick == dodge.Tick && e.Flags == BattleReplayV1.HitMiss));
+            var frame = ReplayPresenter.Frame(FakeIsland.Create(Now), fight, dodge.Tick - 1, dodge.Tick, Lang.Vi, Rules);
+            Assert.IsTrue(frame.Floats.Any(f => f.Text == "Né"));
+        }
+
+        [Test]
+        public void Retaliation_returns_a_share_of_the_hit_once_per_cooldown_and_never_chains()
+        {
+            var fights = Duels("SKL_005");
+            Assert.IsTrue(fights.Any(o => o.Log.Any(e => e.Reflected)));
+            foreach (var o in fights)
+            {
+                int ready = 0;
+                for (int i = 0; i < o.Log.Count; i++)
+                {
+                    var e = o.Log[i];
+                    if (!e.Reflected) continue;
+                    var hit = o.Log[i - 1];
+                    Assert.IsTrue(hit.Actor == "enemy" && hit.Target == e.Actor && hit.Tick == e.Tick && !hit.Reflected);
+                    Assert.AreEqual("enemy", e.Target);
+                    Assert.IsFalse(e.Crit);
+                    // No shield on this dragon, so the recorded hit is the whole incoming damage.
+                    if (!e.Defeat && e.Amount > 0) Assert.AreEqual(Math.Max(1, hit.Amount * 30 / 100), e.Amount);
+                    Assert.GreaterOrEqual(e.Tick, ready);
+                    ready = e.Tick + 50;
+                }
+                Assert.AreEqual(o.Win, o.EnemyHpMax <= o.Log.Where(e => e.Target == "enemy" && !e.Heal && !e.Cast).Sum(e => e.Amount));
+                Assert.IsNotNull(DemoReplay.Playback(o, Rules));
+            }
+        }
+
+        [Test]
+        public void Quickened_rhythm_shortens_basic_attacks_but_not_skill_cooldowns()
+        {
+            int Gap(string skill)
+            {
+                var ticks = Duels(skill, count: 1)[0].Log.Where(e => e.Actor == "DRG_A3" && e.SkillId == null).Select(e => e.Tick).ToArray();
+                return ticks[1] - ticks[0];
+            }
+            Assert.AreEqual(20, Gap(null));
+            Assert.AreEqual(19, Gap("SKL_039"), "ceil(20 / 1.084)");
+
+            int[] Casts()
+            {
+                var s = FakeIsland.Create(Now);
+                s.Pve.FirstWins.Add("PVE_004");
+                var d = s.Dragon("DRG_A3");
+                d.Level = 10;
+                d.Skills.Clear();
+                d.Skills.Add(new DragonSkill { Id = "SKL_014", Slot = 1, Level = 1 });
+                d.Skills.Add(new DragonSkill { Id = "SKL_039", Slot = 2, Level = 5 });
+                return Fight(s, "PVE_005", "cast", "DRG_A3").Battle.Log
+                    .Where(e => e.Actor == "DRG_A3" && e.SkillId == "SKL_014").Select(e => e.Tick).ToArray();
+            }
+            float cooldown = Rules.Skills.Get("SKL_014").Cooldowns[0] * 10;
+            var hasted = Casts();
+            Assert.Greater(hasted.Length, 1);
+            for (int i = 1; i < hasted.Length; i++) Assert.GreaterOrEqual(hasted[i] - hasted[i - 1], cooldown);
         }
 
         [Test]

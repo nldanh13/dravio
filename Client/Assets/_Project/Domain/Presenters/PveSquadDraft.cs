@@ -145,6 +145,7 @@ namespace Dravio.Domain.Presenters
                 var def = rules.Skills.Get(id);
                 if (def == null) unknown++;
                 else if (SkillsPresenter.IsWork(def)) work++;
+                else if (SkillsPresenter.NotApplied(def)) unknown++;
                 else combat++;
             }
             return (combat, work, empty, unknown);
@@ -338,7 +339,7 @@ namespace Dravio.Domain.Presenters
             foreach (string id in SkillsPresenter.SlotIds(d))
             {
                 var def = rules.Skills.Get(id);
-                if (def == null || SkillsPresenter.IsWork(def)) continue;
+                if (def == null || SkillsPresenter.NotApplied(def)) continue;
                 var skill = d.Skills.Find(x => x.Id == id);
                 labels.Add(def.Name.Get(lang) + " " + Loc.Format("ui.hud.level", lang, ("n", skill.Level.ToString())));
             }

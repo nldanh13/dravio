@@ -88,6 +88,7 @@ namespace Dravio.Domain.Presenters
                     EnemyIndex = ev.EnemyIndex,
                     Skill = skill,
                     Text = ev.Cast ? (skill == null ? Loc.Get("ui.replay.phase", lang) : "") :
+                        ev.Dodged ? Loc.Get("ui.replay.dodged", lang) :
                         ev.Amount == 0 && !ev.Heal ? Loc.Get("ui.replay.blocked", lang) :
                         (ev.Heal ? "+" : "-") + Fmt.Number(ev.Amount, NumberStyle.Full, lang),
                     Crit = ev.Crit, Heal = ev.Heal,

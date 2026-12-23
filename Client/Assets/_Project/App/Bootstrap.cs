@@ -72,6 +72,10 @@ namespace Dravio.App
             var services = new GameObject("Services");
             Object.DontDestroyOnLoad(services);
             services.AddComponent<BootstrapHost>().MarkAlive();
+            var lifecycle = AppLifecycleDriver.Attach(services);
+            // Inert until a reviewed CDN source exists (PatchConfiguration.Approved).
+            Patching.PatchDownloader.Attach(services, lifecycle.Lifecycle);
+            Invites.DeferredInviteIntake.Attach(services);
 
             services.AddComponent<IslandStartup>().Begin();
         }
@@ -88,6 +92,8 @@ namespace Dravio.App
             };
             ctx.Bus = services.AddComponent<CommandBus>();
             ctx.Bus.InitCampaign(ctx, connection, first, pending);
+            var driver = services.GetComponent<AppLifecycleDriver>();
+            if (driver != null) driver.Bind(ctx.Bus);
             ctx.Portraits = services.AddComponent<PortraitService>();
             ctx.Portraits.Init(new PngCodec(), Path.Combine(Application.persistentDataPath, "portraits"));
             var root = UiRoot.Create(ctx);
@@ -117,6 +123,9 @@ namespace Dravio.App
             var services = new GameObject("AndroidTransportServices");
             Object.DontDestroyOnLoad(services);
             services.AddComponent<BootstrapHost>().MarkAlive();
+            var lifecycle = AppLifecycleDriver.Attach(services);
+            Patching.PatchDownloader.Attach(services, lifecycle.Lifecycle);
+            Invites.DeferredInviteIntake.Attach(services);
             var view = services.AddComponent<AndroidConnectionBlockedView>();
             var ctx = new GameContext { GameState = new GameState() };
             IAuthoritativeCommandTransport transport = null;
@@ -127,6 +136,7 @@ namespace Dravio.App
                 transport = AndroidBuildTransport.Create();
                 ctx.Bus = services.AddComponent<CommandBus>();
                 ctx.Bus.Init(ctx, transport);
+                lifecycle.Bind(ctx.Bus);
                 view.Init(ctx);
                 ctx.Startup = new AuthoritativeStartup(ctx);
                 ctx.Startup.Begin();
