@@ -28,7 +28,7 @@ jobs:
         env:
           SDK_VERSION: ${{ steps.sdk.outputs.dotnet-version }}
         run: |
-          dotnet new globaljson --sdk-version "$SDK_VERSION"
+          dotnet new globaljson --sdk-version "$SDK_VERSION" --force
           dotnet --version
           dotnet --list-runtimes
       - run: dotnet run --project Client/Integration/SessionBarrier.Tests/SessionBarrier.Tests.csproj --configuration Release
