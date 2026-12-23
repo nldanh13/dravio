@@ -1,0 +1,127 @@
+extends Node
+## Chạy qua tools/check-live.mjs. Lượt `play` chơi hết hướng dẫn bằng đúng các lệnh client dùng; lượt `return` mở lại đảo đã lưu.
+
+const LIMIT_SECONDS: float = 90.0
+
+var _failed: bool = false
+var _rejected: String = ""
+
+
+func _ready() -> void:
+	get_tree().create_timer(LIMIT_SECONDS).timeout.connect(_timeout)
+	Session.command_rejected.connect(_on_rejected)
+	var config: ServerConfig = ServerConfig.load_config()
+	if not config.ready():
+		_fail("Missing DRAVIO_REALTIME_URL or DRAVIO_REALTIME_TOKEN")
+	else:
+		PendingStore.new().clear()
+		Session.start(config)
+		await _until_online()
+		if OS.get_cmdline_user_args().has("return"):
+			_check_return()
+		else:
+			await _play()
+	Session.stop()
+	get_tree().quit(1 if _failed else 0)
+
+
+func _play() -> void:
+	_check(not Session.state.account.tutorial_done, "A new island starts in the tutorial")
+	var seen: PackedStringArray = []
+	while not _failed and not Session.state.account.tutorial_done:
+		var step: TutorialFlow.Step = TutorialFlow.current(Session.state)
+		if step == null or seen.has(step.id):
+			_fail("Tutorial is stuck after " + ", ".join(seen))
+			return
+		seen.append(step.id)
+		if step.id == "TUT_006":
+			while Session.state.hatch_job().seconds_left(Session.server_now()) > 0:
+				await get_tree().create_timer(0.25).timeout
+		var payload: String = "template=f&name=Mộc Lan" if step.id == "TUT_003" else TutorialFlow.payload(step, Session.state)
+		await _command(step.endpoint, TutorialFlow.command_target(step), payload)
+	_check(seen.size() == 10, "Ten interactive steps, got %d" % seen.size())
+	_check(Session.state.dragons.size() == 1, "One dragon after the tutorial")
+	await _build_and_claim()
+	await _lost_reply()
+
+
+func _build_and_claim() -> void:
+	var lumber: Catalog.Building = null
+	for def: Catalog.Building in Catalog.p1().buildings:
+		if BuildRules.build_error(def, Session.state).is_empty():
+			lumber = def
+			break
+	_check(lumber != null, "Something can be built after the tutorial")
+	if lumber == null:
+		return
+	var hq: BuildingState = Session.state.building_of_type(IslandState.HQ)
+	var cell: Vector2i = BuildRules.nearest_free(lumber, Vector2i(hq.x, hq.y), Session.state)
+	var before: int = Session.state.buildings.size() + Session.state.jobs.size()
+	await _command(BuildRules.BUILD, "", BuildRules.build_payload(lumber, cell))
+	_check(Session.state.buildings.size() + Session.state.jobs.size() > before, "Building was placed")
+	for tab: String in ["main", "daily"]:
+		for quest: Catalog.Quest in QuestRules.visible(tab, Session.state):
+			if QuestRules.status(quest, Session.state) == QuestRules.Status.CLAIMABLE:
+				await _command(QuestRules.CLAIM, quest.id, QuestRules.payload(quest, Session.state.quests))
+				_check(QuestRules.status(quest, Session.state) == QuestRules.Status.CLAIMED, "Claimed " + quest.id)
+				return
+	_fail("No quest was claimable after the tutorial")
+
+
+## Gửi lệnh rồi cắt kênh trước khi biên nhận về. Client phải tự nối lại và lệnh chỉ được tính một lần.
+func _lost_reply() -> void:
+	var dragon: DragonState = Session.state.dragons[0]
+	var sequence: int = Session._sequence
+	_check(Session.send("UI_dragon_profile_feed", dragon.id), "Feed was sent")
+	await get_tree().process_frame
+	Session._socket.close()
+	while not _failed and (Session.link != Session.Link.ONLINE or Session.is_busy()):
+		await get_tree().process_frame
+	_check(Session._sequence == sequence + 1, "The interrupted command ran exactly once")
+	_check(not FileAccess.file_exists(PendingStore.PATH), "Nothing is left pending")
+
+
+func _check_return() -> void:
+	var account: AccountState = Session.state.account
+	_check(account.tutorial_done, "Tutorial stays done")
+	_check(account.leader_name == "Mộc Lan", "Leader name survives, got " + account.leader_name)
+	_check(Session.state.dragons.size() == 1, "Dragon survives")
+
+
+func _command(endpoint: String, target: String, payload: String) -> void:
+	_rejected = ""
+	if not Session.send(endpoint, target, payload):
+		_fail("Not sent: " + endpoint)
+		return
+	while Session.is_busy() and not _failed:
+		await get_tree().process_frame
+	_check(_rejected.is_empty(), "%s accepted %s" % [endpoint, _rejected])
+
+
+func _until_online() -> void:
+	while not _failed and Session.link != Session.Link.ONLINE:
+		if Session.link == Session.Link.BLOCKED:
+			_fail("Blocked: " + Session.link_code)
+			return
+		await get_tree().process_frame
+
+
+func _on_rejected(code: String) -> void:
+	_rejected = code
+
+
+func _timeout() -> void:
+	_fail("Timed out, link %s %s" % [Session.link, Session.link_code])
+	get_tree().quit(1)
+
+
+func _check(condition: bool, message: String) -> void:
+	if condition:
+		print("ok   ", message)
+	else:
+		_fail(message)
+
+
+func _fail(message: String) -> void:
+	_failed = true
+	printerr("FAIL ", message)

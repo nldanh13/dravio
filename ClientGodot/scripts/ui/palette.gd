@@ -1,0 +1,24 @@
+class_name Palette
+extends RefCounted
+## Bảng màu giấy ấm (ART_BIBLE §5, skin dravio_v2). Màn hình lấy màu ở đây, không viết mã màu rời.
+
+const PANEL: Color = Color("fff8e7")
+const RAISED: Color = Color("f0ddb8")
+const SCRIM: Color = Color("2b1d128c")
+const TEXT: Color = Color("3d2a1b")
+const TEXT_SOFT: Color = Color("6a503a")
+const TEXT_FAINT: Color = Color("735b46")
+const TEXT_SCENE: Color = Color("ffffff")
+const BRAND: Color = Color("a35c00")
+const HONEY: Color = Color("ffcf55")
+const HONEY_EDGE: Color = Color("a5681b")
+const SELECTED: Color = Color("ffe3a3")
+const MOSS: Color = Color("5e8b4f")
+const SUCCESS_TEXT: Color = Color("25703f")
+const DANGER: Color = Color("c2412d")
+const DANGER_TEXT: Color = Color("b5331f")
+const WOOD: Color = Color("b98148")
+const WOOD_DARK: Color = Color("7a4e26")
+const PLANK: Color = Color("e8c692")
+const BOOT: Color = Color("f5e6c8")
+const SHADOW: Color = Color("4a2c1233")

@@ -1,0 +1,294 @@
+class_name IslandScene
+extends Node3D
+## Đảo đang chơi: dựng công trình và rồng theo ảnh chụp của máy chủ, biến cú chạm thành lệnh.
+## Không có _process: mọi thay đổi đến từ signal của Session, camera hoặc một Timer.
+
+const LABEL_DISTANCE: float = 58.0
+
+@onready var _camera: IslandCamera = %Camera
+@onready var _terrain: IslandTerrain = %Terrain
+@onready var _objects: Node3D = %Objects
+@onready var _marker: TutorialMarker = %Marker
+@onready var _screens: Control = %Screens
+@onready var _hud_host: Control = %HudHost
+
+var _buildings: Dictionary[String, BuildingView] = {}
+var _dragons: Dictionary[String, DragonView] = {}
+var _tutorial_spot: Node3D
+var _step: TutorialFlow.Step
+var _hud: Hud = Hud.new()
+var _card: BottomCard = BottomCard.new()
+var _tutorial: TutorialPanel = TutorialPanel.new()
+var _notice: Notice = Notice.new()
+var _bubble_timer: Timer = Timer.new()
+var _placing: Catalog.Building
+var _ghost: Node3D
+var _ghost_cell: Vector2i
+
+
+func _ready() -> void:
+	for part: Control in [_hud, _card, _tutorial, _notice] as Array[Control]:
+		_hud_host.add_child(part)
+	_bubble_timer.one_shot = true
+	_bubble_timer.timeout.connect(_refresh_buildings)
+	add_child(_bubble_timer)
+	_tutorial.act.connect(_send_step)
+	_card.closed.connect(_on_card_closed)
+	_camera.target_tapped.connect(_on_target)
+	_camera.ground_tapped.connect(_on_ground)
+	_camera.moved.connect(_on_camera_moved)
+	Router.setup(_screens)
+	Router.register("build", _make_build_screen)
+	Router.register("dragons", DragonListScreen.new)
+	Router.register("quests", QuestScreen.new)
+	Router.register("pve", PveScreen.new)
+	Router.register("settings", SettingsScreen.new)
+	Router.opened.connect(_on_screen_opened)
+	Session.state_changed.connect(_on_state)
+	Session.receipt_received.connect(_on_receipt)
+	Session.command_rejected.connect(_on_rejected)
+	I18n.language_changed.connect(_on_language)
+	_on_state(Session.state)
+
+
+func _exit_tree() -> void:
+	Router.clear()
+
+
+func _on_state(state: IslandState) -> void:
+	_sync_buildings(state)
+	_sync_dragons(state)
+	_hud.refresh(state)
+	if _card.visible:
+		_card.redraw()
+		_hud.set_bottom_visible(not _card.visible)
+	_sync_tutorial(state)
+
+
+func _sync_buildings(state: IslandState) -> void:
+	for id: String in _buildings.keys():
+		if state.building(id) == null:
+			_buildings[id].queue_free()
+			_buildings.erase(id)
+	for building: BuildingState in state.buildings:
+		if not _buildings.has(building.id):
+			var view: BuildingView = BuildingView.new(building)
+			_buildings[building.id] = view
+			_objects.add_child(view)
+	_refresh_buildings()
+
+
+## Bong bóng thu hoạch hiện khi đệm đạt nửa sức chứa; Timer chỉ đánh thức đúng lúc kế tiếp có gì đổi.
+func _refresh_buildings() -> void:
+	var state: IslandState = Session.state
+	var now: int = Session.server_now()
+	var next: int = 0
+	for building: BuildingState in state.buildings:
+		var view: BuildingView = _buildings[building.id]
+		var def: Catalog.Building = Catalog.p1().building(building.type_id)
+		view.set_label(I18n.name_of(def.name) if def != null else "")
+		view.set_building(state.construction_job(building.id) != null)
+		var ready_at: int = building.reaches_at((building.buffer_cap + 1) / 2, now)
+		var ready: bool = state.account.tutorial_done and ready_at >= 0 and ready_at <= now
+		view.set_bubble(def.produces if def != null and ready else "")
+		if ready_at > now and (next == 0 or ready_at < next):
+			next = ready_at
+	_on_camera_moved()
+	_bubble_timer.stop()
+	if next > 0:
+		_bubble_timer.start(next - now + 1)
+
+
+func _sync_dragons(state: IslandState) -> void:
+	for id: String in _dragons.keys():
+		if state.dragon(id) == null:
+			_dragons[id].queue_free()
+			_dragons.erase(id)
+	var nest: BuildingState = state.building_of_type(IslandState.NEST)
+	for i: int in state.dragons.size():
+		var dragon: DragonState = state.dragons[i]
+		if _dragons.has(dragon.id):
+			_dragons[dragon.id].roaming = state.account.tutorial_done
+			continue
+		# Đứng bên trái tổ, hai hàng, để không khuất sau Nhà chính.
+		var corner: Vector2 = Vector2(nest.x, nest.y) if nest != null else Vector2(31, 39)
+		var home: Vector3 = Vector3(corner.x - 1.6 - (i / 2) * 2.2, 0, -(corner.y + 1.8 - (i % 2) * 2.4))
+		var view: DragonView = DragonView.new(dragon, home)
+		view.roaming = state.account.tutorial_done
+		_dragons[dragon.id] = view
+		_objects.add_child(view)
+
+
+func _on_camera_moved() -> void:
+	var near: bool = _camera.distance() <= LABEL_DISTANCE
+	for id: String in _buildings:
+		_buildings[id].set_label_visible(near)
+
+
+# ── Hướng dẫn ───────────────────────────────────────────────────────────────
+
+func _sync_tutorial(state: IslandState) -> void:
+	var step: TutorialFlow.Step = TutorialFlow.current(state)
+	_tutorial.refresh(step)
+	if (step.id if step != null else "") == (_step.id if _step != null else ""):
+		return
+	_step = step
+	if _tutorial_spot != null:
+		_tutorial_spot.queue_free()
+		_tutorial_spot = null
+	_marker.stop()
+	if step == null:
+		_camera.focus_on(_buildings[state.building_of_type(IslandState.HQ).id].position, IslandCamera.START_DISTANCE)
+		return
+	match step.anchor:
+		TutorialFlow.Anchor.CELL:
+			var cell: Vector2i = TutorialFlow.target_cell(step, state)
+			var side: float = 3.0 if step.id == "TUT_008" else 1.0
+			var place: Vector3 = Vector3(cell.x + side / 2, 0, -(cell.y + side / 2))
+			_tutorial_spot = Node3D.new()
+			_tutorial_spot.position = place
+			_objects.add_child(_tutorial_spot)
+			_tutorial_spot.add_child(WorldTarget.new(WorldTarget.Kind.SPOT, step.id, Vector3(maxf(side, 2.0), 1.5, maxf(side, 2.0))))
+			if step.id == "TUT_004":
+				_bush(_tutorial_spot)
+			else:
+				MeshKit.box(_tutorial_spot, Color(Palette.HONEY, 0.45), Vector3(side, 0.06, side), Vector3.ZERO)
+			_marker.point_at(place, 1.2 if step.id == "TUT_004" else 2.0, 1.2)
+			_camera.focus_on(place)
+		TutorialFlow.Anchor.BUILDING:
+			var view: BuildingView = _buildings.get(TutorialFlow.target_id(step, state))
+			if view == null:
+				return
+			if step.id != "TUT_006":
+				_marker.point_at(view.position, 2.1, view.height)
+			_camera.focus_on(view.position)
+		TutorialFlow.Anchor.DRAGON:
+			var dragon: DragonView = _dragons.get(TutorialFlow.target_id(step, state))
+			if dragon == null:
+				return
+			_marker.point_at(dragon.home, 1.1, 0.1)
+			_camera.focus_on(dragon.home, 36.0)
+
+
+static func _bush(parent: Node3D) -> void:
+	for spot: Vector3 in [Vector3(-0.4, 0.4, 0), Vector3(0.4, 0.38, 0.1), Vector3(0, 0.5, -0.35)]:
+		MeshKit.ball(parent, Color("6f9a4a"), Vector3(0.95, 0.85, 0.95), spot)
+	MeshKit.ball(parent, Color("f4ead0"), Vector3(0.45, 0.6, 0.45), Vector3(-0.05, 0.42, 0.55), Vector3(0, 0, 12))
+
+
+func _send_step(payload: String) -> void:
+	if _step == null:
+		return
+	var body: String = payload if not payload.is_empty() else TutorialFlow.payload(_step, Session.state)
+	Session.send(_step.endpoint, TutorialFlow.command_target(_step), body)
+
+
+# ── Chạm ────────────────────────────────────────────────────────────────────
+
+func _on_target(target: WorldTarget) -> void:
+	if _placing != null:
+		return
+	AudioManager.play(AudioManager.Cue.TAP)
+	if _step != null:
+		var wanted: String = _step.id if _step.anchor == TutorialFlow.Anchor.CELL else TutorialFlow.target_id(_step, Session.state)
+		if target.id == wanted and _step.id != "TUT_006":
+			_send_step("")
+		return
+	match target.kind:
+		WorldTarget.Kind.BUILDING:
+			var building: BuildingState = Session.state.building(target.id)
+			if building.buffer_at(Session.server_now()) * 2 >= building.buffer_cap and building.is_producer():
+				Session.send(BuildRules.COLLECT, target.id)
+				return
+			_hud.set_bottom_visible(false)
+			_card.show_building(target.id)
+		WorldTarget.Kind.DRAGON:
+			_hud.set_bottom_visible(false)
+			_card.show_dragon(target.id)
+
+
+func _on_ground(cell: Vector2i) -> void:
+	if _placing == null:
+		_card.close()
+		return
+	var origin: Vector2i = cell - Vector2i.ONE * (_placing.footprint / 2)
+	if BuildRules.can_place(_placing, origin, Session.state):
+		_move_ghost(origin)
+	else:
+		_notice.say(I18n.error_text("CELL_OCCUPIED"))
+
+
+# ── Xây ─────────────────────────────────────────────────────────────────────
+
+func _make_build_screen() -> Control:
+	var screen: BuildScreen = BuildScreen.new()
+	screen.chosen.connect(_start_placing)
+	return screen
+
+
+func _start_placing(def: Catalog.Building) -> void:
+	Router.clear()
+	var hq: BuildingState = Session.state.building_of_type(IslandState.HQ)
+	var cell: Vector2i = BuildRules.nearest_free(def, Vector2i(hq.x, hq.y), Session.state)
+	if cell.x < 0:
+		_notice.say(I18n.t("ui.godot.no_room"))
+		return
+	_placing = def
+	_terrain.set_placing(true)
+	_ghost = Node3D.new()
+	MeshKit.box(_ghost, Color(Palette.HONEY, 0.5), Vector3(def.footprint, 0.1, def.footprint), Vector3.ZERO)
+	_objects.add_child(_ghost)
+	_move_ghost(cell)
+	_camera.focus_on(_ghost.position)
+	_hud.set_bottom_visible(false)
+	_card.show_placement(def, _confirm_placing)
+
+
+func _move_ghost(cell: Vector2i) -> void:
+	_ghost_cell = cell
+	_ghost.position = Vector3(cell.x + _placing.footprint / 2.0, 0.05, -(cell.y + _placing.footprint / 2.0))
+
+
+func _confirm_placing() -> void:
+	if Session.send(BuildRules.BUILD, "", BuildRules.build_payload(_placing, _ghost_cell)):
+		_card.close()
+
+
+func _on_card_closed() -> void:
+	if _placing != null:
+		_placing = null
+		_ghost.queue_free()
+		_ghost = null
+		_terrain.set_placing(false)
+	_hud.set_bottom_visible(true)
+
+
+func _on_screen_opened(_screen: Control) -> void:
+	_card.close()
+
+
+# ── Phản hồi sau biên nhận ──────────────────────────────────────────────────
+
+func _on_receipt(receipt: CommandReceipt) -> void:
+	for id: String in receipt.satiety_after:
+		if _dragons.has(id):
+			_dragons[id].cheer()
+	var gains: PackedStringArray = []
+	for id: String in receipt.balance_delta:
+		if receipt.balance_delta[id] > 0:
+			gains.append("+%s %s" % [I18n.number(receipt.balance_delta[id]), I18n.t("res." + id)])
+	if not gains.is_empty():
+		_notice.say("  ".join(gains))
+	if receipt.tutorial_event == "egg_hatched" or receipt.tutorial_event == "dragon_1_id":
+		for id: String in _dragons:
+			_dragons[id].cheer()
+
+
+func _on_rejected(code: String) -> void:
+	_notice.say(I18n.error_text(code), 3.0)
+
+
+func _on_language(_locale: String) -> void:
+	UiKit.clear(_hud)
+	_hud.rebuild()
+	_on_state(Session.state)

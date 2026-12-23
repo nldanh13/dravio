@@ -1,0 +1,5486 @@
+{
+ "age.adult": [
+  "Trưởng thành",
+  "Adult"
+ ],
+ "age.baby": [
+  "Rồng non",
+  "Hatchling"
+ ],
+ "age.juvenile": [
+  "Thiếu niên",
+  "Juvenile"
+ ],
+ "element.dark": [
+  "Ám",
+  "Dark"
+ ],
+ "element.earth": [
+  "Thổ",
+  "Earth"
+ ],
+ "element.fire": [
+  "Hỏa",
+  "Fire"
+ ],
+ "element.ice": [
+  "Băng",
+  "Ice"
+ ],
+ "element.light": [
+  "Quang",
+  "Light"
+ ],
+ "element.lightning": [
+  "Lôi",
+  "Lightning"
+ ],
+ "element.water": [
+  "Thủy",
+  "Water"
+ ],
+ "element.wind": [
+  "Phong",
+  "Wind"
+ ],
+ "element.wood": [
+  "Mộc",
+  "Wood"
+ ],
+ "error.ACTIVE_ROSTER_FULL": [
+  "Đàn hoạt động đã đầy. Chọn một rồng rảnh để đổi chỗ.",
+  "Your active roster is full. Choose an idle dragon to swap."
+ ],
+ "error.AGE_LOCKED": [
+  "Rồng chưa trưởng thành.",
+  "The dragon has not reached adulthood."
+ ],
+ "error.ALREADY_CLAIMED": [
+  "Đã nhận phần thưởng.",
+  "This reward has already been claimed."
+ ],
+ "error.ALREADY_LEARNED": [
+  "Rồng đã học kỹ năng này.",
+  "The dragon already knows this skill."
+ ],
+ "error.ASSET_NOT_READY": [
+  "Tài sản đồ họa chưa tải xong.",
+  "The visual assets have not finished downloading."
+ ],
+ "error.BATTLE_ABORTED": [
+  "Không thể hoàn tất trận do lỗi hệ thống. Không mất lượt hay phần thưởng đã sở hữu.",
+  "The battle could not finish due to a system error. No attempt or previously owned reward was lost."
+ ],
+ "error.BATTLE_ABORTED.cta": [
+  "Đồng bộ lại",
+  "Sync State"
+ ],
+ "error.BATTLE_BUSY": [
+  "Đang xử lý một trận khác. Hãy đợi kết quả trước khi đánh tiếp.",
+  "Another battle is being processed. Wait for its result before starting another."
+ ],
+ "error.BATTLE_BUSY.cta": [
+  "Đồng bộ lại",
+  "Sync State"
+ ],
+ "error.BIOLOGY_LOW": [
+  "Rồng cần nghỉ ngơi hoặc chăm sóc.",
+  "The dragon needs rest or care."
+ ],
+ "error.BUSY": [
+  "Đang có công việc khác.",
+  "Another task is in progress."
+ ],
+ "error.CELL_OCCUPIED": [
+  "Vị trí không hợp lệ hoặc đã có vật thể.",
+  "This location is invalid or occupied."
+ ],
+ "error.DRAGON_BUSY": [
+  "Rồng đang bận.",
+  "This dragon is busy."
+ ],
+ "error.DRAGON_CAP_FULL": [
+  "Khu bảo tồn đã đạt tổng sức chứa rồng. Trứng vẫn được giữ an toàn.",
+  "The sanctuary has reached its total dragon capacity. Your egg is still safe."
+ ],
+ "error.DRAGON_INELIGIBLE": [
+  "Có rồng chưa đủ điều kiện tham chiến.",
+  "One or more dragons are not eligible for battle."
+ ],
+ "error.DRAGON_PRESERVED": [
+  "Rồng đang ở khu bảo tồn. Đưa ra đảo trước khi thực hiện.",
+  "This dragon is in the sanctuary. Move it to the island first."
+ ],
+ "error.DUPLICATE_SKILL": [
+  "Kỹ năng bị trùng.",
+  "Duplicate skill."
+ ],
+ "error.EGG_CAP_FULL": [
+  "Kho trứng đã đầy.",
+  "Egg storage is full."
+ ],
+ "error.FEATURE_LOCKED": [
+  "Tính năng chưa mở.",
+  "This feature is not available yet."
+ ],
+ "error.GEAR_ALREADY_EQUIPPED": [
+  "Trang bị đang được rồng khác sử dụng.",
+  "Another dragon is using this gear."
+ ],
+ "error.GEAR_INCOMPATIBLE": [
+  "Trang bị không tương thích với rồng hoặc ô.",
+  "This gear is incompatible with the dragon or slot."
+ ],
+ "error.GEAR_NOT_EQUIPPED": [
+  "Ô này chưa có trang bị.",
+  "No gear is equipped in this slot."
+ ],
+ "error.GEAR_RECIPE_INVALID": [
+  "Ba trang bị hoặc đầu ra nâng độ hiếm không hợp lệ.",
+  "The three gear items or rarity upgrade output are invalid."
+ ],
+ "error.HATCH_SLOT_FULL": [
+  "Không còn ô ấp.",
+  "No incubation slot is available."
+ ],
+ "error.HQ_LOCKED": [
+  "Cần nâng cấp nhà chính.",
+  "Upgrade your main hall first."
+ ],
+ "error.INSUFFICIENT": [
+  "Không đủ tài nguyên.",
+  "Not enough resources."
+ ],
+ "error.INSUFFICIENT_FOOD": [
+  "Không đủ thức ăn khả dụng.",
+  "Not enough available food."
+ ],
+ "error.INVALID_QUANTITY": [
+  "Số lượng không hợp lệ.",
+  "Invalid quantity."
+ ],
+ "error.ITEM_MISSING": [
+  "Không đủ vật phẩm.",
+  "Not enough items."
+ ],
+ "error.JOB_FINISHED": [
+  "Công việc đã hoàn tất.",
+  "This task has already finished."
+ ],
+ "error.KINSHIP_BLOCKED": [
+  "Cặp này có quan hệ huyết thống gần.",
+  "These dragons are closely related."
+ ],
+ "error.LEVEL_INVALID": [
+  "Cấp đích không hợp lệ.",
+  "Invalid target level."
+ ],
+ "error.LINEUP_INVALID": [
+  "Đội hình không hợp lệ.",
+  "Invalid lineup."
+ ],
+ "error.MARKET_BLOCKED": [
+  "Lô hàng không còn đủ số lượng.",
+  "The listing no longer has enough stock."
+ ],
+ "error.NAME_REJECTED": [
+  "Tên không phù hợp quy tắc đặt tên.",
+  "This name does not meet the naming rules."
+ ],
+ "error.NODE_OCCUPIED": [
+  "Điểm tài nguyên đang có đoàn khác.",
+  "Another expedition is at this resource point."
+ ],
+ "error.NOT_OWNED": [
+  "Không tìm thấy nội dung thuộc tài khoản.",
+  "This content could not be found in your account."
+ ],
+ "error.NOT_PRODUCER": [
+  "Công trình không sản xuất tài nguyên.",
+  "This building does not produce resources."
+ ],
+ "error.NOT_READY": [
+  "Chưa đủ điều kiện.",
+  "Requirements have not been met."
+ ],
+ "error.NO_BUILDER": [
+  "Không có thợ rảnh.",
+  "No builder is available."
+ ],
+ "error.NO_EVOLUTION_ATTEMPT": [
+  "Không còn lượt tiến hóa.",
+  "No evolution attempts remain."
+ ],
+ "error.OFFLINE": [
+  "Mất kết nối. Thử lại khi có mạng.",
+  "Connection lost. Try again when online."
+ ],
+ "error.PAIR_INVALID": [
+  "Cặp bố mẹ không hợp lệ.",
+  "This breeding pair is not valid."
+ ],
+ "error.PREREQ_MISSING": [
+  "Thiếu công nghệ tiên quyết.",
+  "A prerequisite technology is missing."
+ ],
+ "error.PREVIEW_EXPIRED": [
+  "Thông tin đã thay đổi, hãy xem lại.",
+  "The information has changed. Please review it again."
+ ],
+ "error.PRICE_CHANGED": [
+  "Giá hoặc số lượng thay đổi.",
+  "The price or quantity has changed."
+ ],
+ "error.QUEUE_FULL": [
+  "Hàng chờ đã đầy.",
+  "The queue is full."
+ ],
+ "error.RAID_CAP": [
+  "Đã đạt giới hạn đột kích.",
+  "The raid limit has been reached."
+ ],
+ "error.REGION_LOCKED": [
+  "Tính năng chưa khả dụng ở khu vực.",
+  "This feature is not available in your region."
+ ],
+ "error.REQUEST_CONFLICT": [
+  "Yêu cầu trùng mã nhưng khác nội dung.",
+  "This request ID was already used with different content."
+ ],
+ "error.REQ_MISSING": [
+  "Chưa đạt điều kiện.",
+  "A requirement has not been met."
+ ],
+ "error.ROLE_FORBIDDEN": [
+  "Vai trò không có quyền.",
+  "Your role does not allow this action."
+ ],
+ "error.ROSTER_MOVE_BLOCKED": [
+  "Chưa thể chuyển rồng này. Kiểm tra rồng đại diện, nhiệm vụ và đàn hoạt động.",
+  "This dragon cannot be moved. Check your representative dragon, tasks and active roster."
+ ],
+ "error.ROSTER_MOVE_COOLDOWN": [
+  "Rồng vừa chuyển khu. Hãy đợi hết thời gian chờ.",
+  "This dragon recently moved. Wait until the cooldown ends."
+ ],
+ "error.ROUTE_BLOCKED": [
+  "Tuyến đường không hợp lệ.",
+  "This route is not available."
+ ],
+ "error.SESSION_REPLACED": [
+  "Tài khoản đang được sử dụng ở thiết bị khác.",
+  "Your account is being used on another device."
+ ],
+ "error.SHIELD_ACTIVE": [
+  "Đảo đang được bảo vệ.",
+  "This island is protected."
+ ],
+ "error.SKILL_CAP": [
+  "Đã đạt giới hạn học.",
+  "The learned skill limit has been reached."
+ ],
+ "error.SKILL_NOT_LEARNED": [
+  "Rồng chưa học kỹ năng.",
+  "The dragon has not learned this skill."
+ ],
+ "error.SLOT_BUSY": [
+  "Ô đang hoạt động.",
+  "This slot is in use."
+ ],
+ "error.SLOT_CAP": [
+  "Không đủ ô kỹ năng.",
+  "Not enough skill slots."
+ ],
+ "error.SOCKET_CAP": [
+  "Không đủ ô khảm hợp lệ.",
+  "Not enough eligible gem sockets."
+ ],
+ "error.SOCKET_EMPTY": [
+  "Ô khảm chưa có ngọc.",
+  "This socket is empty."
+ ],
+ "error.SOCKET_OCCUPIED": [
+  "Ô khảm đã có ngọc.",
+  "This socket already contains a gem."
+ ],
+ "error.STAGE_LOCKED": [
+  "Màn chưa mở.",
+  "This stage is not unlocked."
+ ],
+ "error.TACTICS_INVALID": [
+  "Chiến thuật không hợp lệ.",
+  "Invalid tactics."
+ ],
+ "error.TARGET_INVALID": [
+  "Không thể sử dụng với mục tiêu này.",
+  "This target is not eligible."
+ ],
+ "error.VERSION_MISMATCH": [
+  "Dữ liệu đã cập nhật; hãy đồng bộ lại.",
+  "Game data has been updated. Please sync again."
+ ],
+ "rarity.Common": [
+  "Phổ thông",
+  "Common"
+ ],
+ "rarity.Epic": [
+  "Sử thi",
+  "Epic"
+ ],
+ "rarity.Legendary": [
+  "Huyền thoại",
+  "Legendary"
+ ],
+ "rarity.Mythic": [
+  "Thần thoại",
+  "Mythic"
+ ],
+ "rarity.Rare": [
+  "Hiếm",
+  "Rare"
+ ],
+ "rarity.Uncommon": [
+  "Khá",
+  "Uncommon"
+ ],
+ "res.crystal": [
+  "Tinh thể",
+  "Crystal"
+ ],
+ "res.diamond": [
+  "Kim cương",
+  "Diamond"
+ ],
+ "res.food": [
+  "Thức ăn",
+  "Food"
+ ],
+ "res.gold": [
+  "Vàng",
+  "Gold"
+ ],
+ "res.leader_xp": [
+  "XP thủ lĩnh",
+  "Leader XP"
+ ],
+ "res.stone": [
+  "Đá",
+  "Stone"
+ ],
+ "res.wood": [
+  "Gỗ",
+  "Wood"
+ ],
+ "status.STS_001": [
+  "Bỏng",
+  "Burn"
+ ],
+ "status.STS_002": [
+  "Trói",
+  "Root"
+ ],
+ "status.STS_003": [
+  "Nặng nề",
+  "Heavy"
+ ],
+ "status.STS_004": [
+  "Tê",
+  "Stun"
+ ],
+ "status.STS_005": [
+  "Ướt",
+  "Wet"
+ ],
+ "status.STS_006": [
+  "Lạnh",
+  "Chill"
+ ],
+ "status.STS_007": [
+  "Đẩy lùi",
+  "Knockback"
+ ],
+ "status.STS_008": [
+  "Chói",
+  "Blind"
+ ],
+ "status.STS_009": [
+  "Suy yếu",
+  "Weaken"
+ ],
+ "ui.acc.guest": [
+  "Chưa liên kết · dữ liệu chỉ ở máy này",
+  "Not linked · data only on this device"
+ ],
+ "ui.acc.link": [
+  "Liên kết tài khoản",
+  "Link account"
+ ],
+ "ui.acc.linked": [
+  "Đã liên kết",
+  "Linked"
+ ],
+ "ui.acc.personal_island": [
+  "Đảo cá nhân · lưu trên máy",
+  "Personal island · local save"
+ ],
+ "ui.acc.personal_note": [
+  "Đảo này không tự đồng bộ lên vương quốc. Liên kết Google hoặc Apple chưa được mở.",
+  "This island does not automatically sync to a realm. Google and Apple linking are not available."
+ ],
+ "ui.acc.provider.apple": [
+  "Apple",
+  "Apple"
+ ],
+ "ui.acc.provider.email": [
+  "Email",
+  "Email"
+ ],
+ "ui.acc.provider.google": [
+  "Google",
+  "Google"
+ ],
+ "ui.acc.realm_configured_region": [
+  "Theo cấu hình vương quốc",
+  "Configured by the realm"
+ ],
+ "ui.acc.realm_invite": [
+  "Vương quốc thử nghiệm · mã mời",
+  "Test realm · invite access"
+ ],
+ "ui.acc.realm_invite_note": [
+  "Tiến trình lưu trên máy chủ. Khi đổi máy, dùng mã mời từ người vận hành cho đúng vương quốc; đóng phiên cũ trước. Chưa liên kết Google hoặc Apple.",
+  "Progress is stored on the server. On a new device, use the operator-issued invite for the same realm; close the previous session first. Google and Apple linking are not available."
+ ],
+ "ui.acc.region": [
+  "Khu vực",
+  "Region"
+ ],
+ "ui.acc.region.vn": [
+  "Việt Nam",
+  "Vietnam"
+ ],
+ "ui.acc.region_note": [
+  "Muốn đổi khu vực, hãy liên hệ hỗ trợ.",
+  "To change region, contact support."
+ ],
+ "ui.acc.status": [
+  "Trạng thái",
+  "Status"
+ ],
+ "ui.acc.title": [
+  "Tài khoản",
+  "Account"
+ ],
+ "ui.acc.uid": [
+  "Mã người chơi",
+  "Player ID"
+ ],
+ "ui.allele.active": [
+  "Năng động",
+  "Active"
+ ],
+ "ui.allele.calm": [
+  "Điềm tĩnh",
+  "Calm"
+ ],
+ "ui.allele.palette_a": [
+  "Bảng màu A",
+  "Palette A"
+ ],
+ "ui.allele.palette_b": [
+  "Bảng màu B",
+  "Palette B"
+ ],
+ "ui.allele.standard": [
+  "Thường",
+  "Standard"
+ ],
+ "ui.allele.variant": [
+  "Biến thể",
+  "Variant"
+ ],
+ "ui.arena.ENM_001": [
+  "Bọ vỏ cứng",
+  "Shell Beetle"
+ ],
+ "ui.arena.ENM_002": [
+  "Sói rêu",
+  "Moss Wolf"
+ ],
+ "ui.arena.ENM_003": [
+  "Dơi đá",
+  "Stone Bat"
+ ],
+ "ui.arena.ENM_004": [
+  "Cua cát",
+  "Sand Crab"
+ ],
+ "ui.arena.ENM_005": [
+  "Rắn gai",
+  "Thorn Snake"
+ ],
+ "ui.arena.ENM_006": [
+  "Diều gió",
+  "Wind Kite"
+ ],
+ "ui.arena.ENM_007": [
+  "Golem nhỏ",
+  "Lesser Golem"
+ ],
+ "ui.arena.ENM_008": [
+  "Nhện hang",
+  "Cave Spider"
+ ],
+ "ui.arena.ENM_009": [
+  "Thằn lằn lửa",
+  "Fire Lizard"
+ ],
+ "ui.arena.ENM_010": [
+  "Hồn sương",
+  "Mist Spirit"
+ ],
+ "ui.arena.ENM_011": [
+  "Cá sấu bùn",
+  "Mud Crocodile"
+ ],
+ "ui.arena.ENM_012": [
+  "Bọ điện",
+  "Electric Beetle"
+ ],
+ "ui.arena.ENM_013": [
+  "Hộ vệ đá",
+  "Stone Guardian"
+ ],
+ "ui.arena.ENM_014": [
+  "Cú băng",
+  "Ice Owl"
+ ],
+ "ui.arena.ENM_015": [
+  "Bóng đêm",
+  "Night Shadow"
+ ],
+ "ui.arena.ENM_016": [
+  "Linh thú gió",
+  "Wind Spirit Beast"
+ ],
+ "ui.arena.ENM_017": [
+  "Golem ngọc",
+  "Jade Golem"
+ ],
+ "ui.arena.ENM_018": [
+  "Kỳ nhông sét",
+  "Lightning Salamander"
+ ],
+ "ui.arena.ENM_019": [
+  "Hộ vệ cổ",
+  "Ancient Guardian"
+ ],
+ "ui.arena.ENM_020": [
+  "Quái thú vực",
+  "Abyss Beast"
+ ],
+ "ui.arena.ENM_021": [
+  "Vua Bọ",
+  "Beetle King"
+ ],
+ "ui.arena.ENM_022": [
+  "Golem Cổ",
+  "Ancient Golem"
+ ],
+ "ui.arena.ENM_023": [
+  "Hải Vương",
+  "Sea King"
+ ],
+ "ui.arena.ENM_024": [
+  "Bóng Núi",
+  "Mountain Shadow"
+ ],
+ "ui.arena.ENM_025": [
+  "Hộ Thần Đảo",
+  "Island Guardian"
+ ],
+ "ui.arena.PVE_001": [
+  "Lối mòn lá non",
+  "Newleaf Trail"
+ ],
+ "ui.arena.PVE_002": [
+  "Vết chân trong rêu",
+  "Tracks in the Moss"
+ ],
+ "ui.arena.PVE_003": [
+  "Vách đá đổ",
+  "Fallen Cliffs"
+ ],
+ "ui.arena.PVE_004": [
+  "Tổ Vua Bọ",
+  "The Beetle King's Nest"
+ ],
+ "ui.arena.PVE_005": [
+  "Bãi cát vỏ sò",
+  "Shellsand Beach"
+ ],
+ "ui.arena.PVE_006": [
+  "Cánh gió trên bờ",
+  "Wings over the Shore"
+ ],
+ "ui.arena.PVE_007": [
+  "Mỏ đá bỏ hoang",
+  "Abandoned Quarry"
+ ],
+ "ui.arena.PVE_008": [
+  "Trụ đá thức tỉnh",
+  "Awakened Stone Pillar"
+ ],
+ "ui.arena.PVE_009": [
+  "Lối vào hang lửa",
+  "Fire Cave Entrance"
+ ],
+ "ui.arena.PVE_010": [
+  "Màn sương ẩm",
+  "Damp Mist"
+ ],
+ "ui.arena.PVE_011": [
+  "Đầm lầy trong hang",
+  "Cavern Marsh"
+ ],
+ "ui.arena.PVE_012": [
+  "Vực nước ngầm",
+  "Underground Abyss"
+ ],
+ "ui.arena.PVE_013": [
+  "Sườn núi hộ vệ",
+  "Guardian Ridge"
+ ],
+ "ui.arena.PVE_014": [
+  "Gió lạnh trên dốc",
+  "Cold Wind on the Slope"
+ ],
+ "ui.arena.PVE_015": [
+  "Bóng tối trên đỉnh",
+  "Shadows on the Summit"
+ ],
+ "ui.arena.PVE_016": [
+  "Đỉnh Bóng Núi",
+  "Mountain Shadow Peak"
+ ],
+ "ui.arena.PVE_017": [
+  "Cổng ngọc cổ",
+  "Ancient Jade Gate"
+ ],
+ "ui.arena.PVE_018": [
+  "Hành lang tia sét",
+  "Lightning Corridor"
+ ],
+ "ui.arena.PVE_019": [
+  "Sân trong di tích",
+  "Ruined Courtyard"
+ ],
+ "ui.arena.PVE_020": [
+  "Hộ Thần của đảo",
+  "Island Guardian"
+ ],
+ "ui.arena.blocked": [
+  "Chưa thể vào trận",
+  "Battle unavailable"
+ ],
+ "ui.arena.desc.PVE_001": [
+  "Học tấn công cơ bản và hồi HP.",
+  "Learn basic attacks and HP recovery."
+ ],
+ "ui.arena.desc.PVE_002": [
+  "Nhận biết kẻ địch ưu tiên mục tiêu yếu.",
+  "Recognize enemies that prioritize weak targets."
+ ],
+ "ui.arena.desc.PVE_003": [
+  "Thử đội hình chống kẻ nhanh.",
+  "Try a formation against fast enemies."
+ ],
+ "ui.arena.desc.PVE_004": [
+  "Vượt boss có khiên, không yêu cầu nguyên tố cụ thể.",
+  "Defeat a shielded boss; no specific element is required."
+ ],
+ "ui.arena.desc.PVE_005": [
+  "Đánh kẻ phòng thủ cao.",
+  "Fight an enemy with high defense."
+ ],
+ "ui.arena.desc.PVE_006": [
+  "Thử đội hình hai rồng.",
+  "Try a two-dragon formation."
+ ],
+ "ui.arena.desc.PVE_007": [
+  "Đánh tuyến trước và khống chế.",
+  "Attack the front line and control enemies."
+ ],
+ "ui.arena.desc.PVE_008": [
+  "Vượt boss phòng thủ, chọn kỹ năng đơn mục tiêu.",
+  "Defeat a defensive boss with single-target skills."
+ ],
+ "ui.arena.desc.PVE_009": [
+  "Tập trung kẻ sát thương cao.",
+  "Focus enemies with high damage."
+ ],
+ "ui.arena.desc.PVE_010": [
+  "Đối phó khống chế.",
+  "Counter crowd control."
+ ],
+ "ui.arena.desc.PVE_011": [
+  "Phối hợp tuyến trước và hỗ trợ.",
+  "Combine frontline and support roles."
+ ],
+ "ui.arena.desc.PVE_012": [
+  "Vượt boss có tự hồi giới hạn.",
+  "Defeat a boss with limited self-healing."
+ ],
+ "ui.arena.desc.PVE_013": [
+  "Phân bổ vai trò tấn công và thủ.",
+  "Balance offensive and defensive roles."
+ ],
+ "ui.arena.desc.PVE_014": [
+  "Đối phó hai nguồn khống chế.",
+  "Counter two sources of crowd control."
+ ],
+ "ui.arena.desc.PVE_015": [
+  "Cân bằng đòn vùng và đòn đơn.",
+  "Balance area and single-target attacks."
+ ],
+ "ui.arena.desc.PVE_016": [
+  "Boss chuyển pha có tín hiệu.",
+  "The boss signals its phase transitions."
+ ],
+ "ui.arena.desc.PVE_017": [
+  "Chống đội hình có hồi phục.",
+  "Counter a formation with healing."
+ ],
+ "ui.arena.desc.PVE_018": [
+  "Chọn ưu tiên mục tiêu sát thương.",
+  "Prioritize high-damage enemies."
+ ],
+ "ui.arena.desc.PVE_019": [
+  "Đánh đội hình bốn rồng địch.",
+  "Fight a formation of four enemy dragons."
+ ],
+ "ui.arena.desc.PVE_020": [
+  "Hoàn thành thử thách lõi của đảo.",
+  "Complete the island’s core challenge."
+ ],
+ "ui.arena.full": [
+  "Đội đã đủ rồng",
+  "Your team is full"
+ ],
+ "ui.arena.launch": [
+  "Chiến đấu · Màn {n}",
+  "Fight · Stage {n}"
+ ],
+ "ui.arena.level": [
+  "Cấp {n}",
+  "Lv {n}"
+ ],
+ "ui.arena.loading": [
+  "Đang tải trận đấu…",
+  "Loading battle…"
+ ],
+ "ui.arena.move": [
+  "Ô 1–3 ở hàng trước, 4–5 ở hàng sau. Chạm số để chọn rồng hoặc dấu + để di chuyển.",
+  "Slots 1–3 are in front, 4–5 in back. Tap a number to select a dragon or + to move it."
+ ],
+ "ui.arena.mute": [
+  "Tắt âm",
+  "Mute"
+ ],
+ "ui.arena.no_grant": [
+  "Không có phần thưởng mới.",
+  "No new rewards."
+ ],
+ "ui.arena.pause": [
+  "Tạm dừng",
+  "Pause"
+ ],
+ "ui.arena.pending": [
+  "Trận đang chờ kết quả. Thử lại để kiểm tra trận này.",
+  "Battle pending. Retry to check the same fight."
+ ],
+ "ui.arena.recover": [
+  "Về đảo và đồng bộ để kiểm tra trạng thái trận.",
+  "Return to the island and sync to check the battle."
+ ],
+ "ui.arena.requires": [
+  "Điều kiện mở màn này là thắng màn {n}.",
+  "Win stage {n} to unlock this stage."
+ ],
+ "ui.arena.resume": [
+  "Tiếp tục",
+  "Resume"
+ ],
+ "ui.arena.suggest": [
+  "Đội gợi ý gồm {count} rồng cấp {n}",
+  "Suggested team size {count} · Level {n}"
+ ],
+ "ui.arena.team": [
+  "Đội rồng  {n}/{limit}",
+  "Dragon team  {n}/{limit}"
+ ],
+ "ui.arena.tip.PVE_001": [
+  "Chọn rồng và vị trí xuất phát để vượt qua Bọ vỏ cứng.",
+  "Pick a dragon and a starting position to get past the Shell Beetle."
+ ],
+ "ui.arena.tip.PVE_002": [
+  "Sói rêu nhắm vào mục tiêu yếu. Thử bảo vệ đồng đội.",
+  "The Moss Wolf hunts weak targets. Try protecting your allies."
+ ],
+ "ui.arena.tip.PVE_003": [
+  "Dơi đá rất nhanh. Thử đổi vị trí hàng trước và hàng sau.",
+  "The Stone Bat is fast. Try swapping the front and back rows."
+ ],
+ "ui.arena.tip.PVE_004": [
+  "Vua Bọ có khiên. Kiểm tra cấp và sức khỏe rồng trước khi đánh.",
+  "The Beetle King has a shield. Check your dragons’ level and health before the fight."
+ ],
+ "ui.arena.tip.PVE_005": [
+  "Đánh kẻ phòng thủ cao.",
+  "Fight an enemy with high defense."
+ ],
+ "ui.arena.tip.PVE_006": [
+  "Thử đội hình hai rồng.",
+  "Try a two-dragon formation."
+ ],
+ "ui.arena.tip.PVE_007": [
+  "Đánh tuyến trước và khống chế.",
+  "Attack the front line and control enemies."
+ ],
+ "ui.arena.tip.PVE_008": [
+  "Vượt boss phòng thủ, chọn kỹ năng đơn mục tiêu.",
+  "Defeat a defensive boss with single-target skills."
+ ],
+ "ui.arena.tip.PVE_009": [
+  "Tập trung kẻ sát thương cao.",
+  "Focus enemies with high damage."
+ ],
+ "ui.arena.tip.PVE_010": [
+  "Đối phó khống chế.",
+  "Counter crowd control."
+ ],
+ "ui.arena.tip.PVE_011": [
+  "Phối hợp tuyến trước và hỗ trợ.",
+  "Combine frontline and support roles."
+ ],
+ "ui.arena.tip.PVE_012": [
+  "Vượt boss có tự hồi giới hạn.",
+  "Defeat a boss with limited self-healing."
+ ],
+ "ui.arena.tip.PVE_013": [
+  "Phân bổ vai trò tấn công và thủ.",
+  "Balance offensive and defensive roles."
+ ],
+ "ui.arena.tip.PVE_014": [
+  "Đối phó hai nguồn khống chế.",
+  "Counter two sources of crowd control."
+ ],
+ "ui.arena.tip.PVE_015": [
+  "Cân bằng đòn vùng và đòn đơn.",
+  "Balance area and single-target attacks."
+ ],
+ "ui.arena.tip.PVE_016": [
+  "Boss chuyển pha có tín hiệu.",
+  "The boss signals its phase transitions."
+ ],
+ "ui.arena.tip.PVE_017": [
+  "Chống đội hình có hồi phục.",
+  "Counter a formation with healing."
+ ],
+ "ui.arena.tip.PVE_018": [
+  "Chọn ưu tiên mục tiêu sát thương.",
+  "Prioritize high-damage enemies."
+ ],
+ "ui.arena.tip.PVE_019": [
+  "Đánh đội hình bốn rồng địch.",
+  "Fight a formation of four enemy dragons."
+ ],
+ "ui.arena.tip.PVE_020": [
+  "Hoàn thành thử thách lõi của đảo.",
+  "Complete the island’s core challenge."
+ ],
+ "ui.arena.unavailable": [
+  "Chưa tải được trận. Bạn có thể thử xem lại.",
+  "The replay could not load. You can try again."
+ ],
+ "ui.arena.unmute": [
+  "Bật âm",
+  "Unmute"
+ ],
+ "ui.arena.watch": [
+  "Xem lại trận",
+  "Watch replay"
+ ],
+ "ui.badge.done": [
+  "Xong việc",
+  "Task done"
+ ],
+ "ui.badge.evolving": [
+  "Tiến hóa",
+  "Evolving"
+ ],
+ "ui.badge.hungry": [
+  "Đói",
+  "Hungry"
+ ],
+ "ui.badge.sick": [
+  "Sức khỏe thấp",
+  "Low health"
+ ],
+ "ui.badge.tired": [
+  "Kiệt sức",
+  "Exhausted"
+ ],
+ "ui.bag.back_group": [
+  "Tất cả cuộn",
+  "All scrolls"
+ ],
+ "ui.bag.cat.enhance_material": [
+  "Nguyên liệu cường hóa",
+  "Enhancement material"
+ ],
+ "ui.bag.cat.evolution_branch_material": [
+  "Vật phẩm tiến hóa",
+  "Evolution item"
+ ],
+ "ui.bag.cat.evolution_essence": [
+  "Vật phẩm tiến hóa",
+  "Evolution item"
+ ],
+ "ui.bag.cat.evolution_fragment": [
+  "Vật phẩm tiến hóa",
+  "Evolution item"
+ ],
+ "ui.bag.cat.evolution_reset": [
+  "Vật phẩm tiến hóa",
+  "Evolution item"
+ ],
+ "ui.bag.cat.growth_speedup": [
+  "Tăng tốc trưởng thành",
+  "Growth speedup"
+ ],
+ "ui.bag.cat.material": [
+  "Nguyên liệu",
+  "Material"
+ ],
+ "ui.bag.cat.skill_book": [
+  "Sách kỹ năng",
+  "Skill book"
+ ],
+ "ui.bag.cat.skill_scroll": [
+  "Cuộn kỹ năng",
+  "Skill scroll"
+ ],
+ "ui.bag.cat.speedup": [
+  "Tăng tốc",
+  "Speedup"
+ ],
+ "ui.bag.desc.enhance_material": [
+  "Dùng để cường hóa trang bị.",
+  "Used to enhance gear."
+ ],
+ "ui.bag.desc.evolution_branch_material": [
+  "Mở nhánh tiến hóa riêng của một họ rồng.",
+  "Unlocks a family's own evolution branch."
+ ],
+ "ui.bag.desc.evolution_essence": [
+  "Thêm lượt tiến hóa cho rồng.",
+  "Adds evolution attempts for a dragon."
+ ],
+ "ui.bag.desc.evolution_fragment": [
+  "Ghép thành tinh hoa tiến hóa.",
+  "Combines into evolution essence."
+ ],
+ "ui.bag.desc.evolution_reset": [
+  "Đặt lại nhánh tiến hóa đã chọn.",
+  "Resets a chosen evolution branch."
+ ],
+ "ui.bag.desc.growth_speedup": [
+  "Rút ngắn {t} thời gian lớn lên còn lại của một rồng đang lớn.",
+  "Cuts {t} off a growing dragon's remaining growth time."
+ ],
+ "ui.bag.desc.material": [
+  "Dùng để chế tạo và tiến hóa.",
+  "Used for crafting and evolution."
+ ],
+ "ui.bag.desc.skill_book": [
+  "Nâng cấp một kỹ năng rồng đã học.",
+  "Upgrades a skill a dragon has learned."
+ ],
+ "ui.bag.desc.skill_scroll": [
+  "Dạy rồng một kỹ năng mới.",
+  "Teaches a dragon a new skill."
+ ],
+ "ui.bag.desc.speedup": [
+  "Rút ngắn {t} một việc xây đang chạy.",
+  "Cuts {t} off a running construction."
+ ],
+ "ui.bag.empty.all": [
+  "Túi trống. Làm nhiệm vụ để nhận đồ.",
+  "Bag is empty. Complete quests to earn items."
+ ],
+ "ui.bag.empty.evolution": [
+  "Chưa có vật phẩm tiến hóa.",
+  "No evolution items yet."
+ ],
+ "ui.bag.empty.go": [
+  "Tới Nhiệm vụ",
+  "Go to Quests"
+ ],
+ "ui.bag.empty.material": [
+  "Chưa có nguyên liệu.",
+  "No materials yet."
+ ],
+ "ui.bag.empty.skill": [
+  "Chưa có sách hay cuộn kỹ năng.",
+  "No skill books or scrolls yet."
+ ],
+ "ui.bag.empty.speedup": [
+  "Chưa có tăng tốc.",
+  "No speedups yet."
+ ],
+ "ui.bag.just_enough": [
+  "Chỉ dùng đủ",
+  "Use just enough"
+ ],
+ "ui.bag.kinds": [
+  "{n} loại",
+  "{n} kinds"
+ ],
+ "ui.bag.left": [
+  "còn {t}",
+  "{t} left"
+ ],
+ "ui.bag.max": [
+  "Tối đa",
+  "Max"
+ ],
+ "ui.bag.more_sources": [
+  "và {n} nguồn khác",
+  "and {n} more"
+ ],
+ "ui.bag.owned": [
+  "Đang có {n}",
+  "You have {n}"
+ ],
+ "ui.bag.preview": [
+  "{job} xong sớm {t} · còn {left}",
+  "{job} finishes {t} sooner · {left} left"
+ ],
+ "ui.bag.qty": [
+  "Số lượng",
+  "Quantity"
+ ],
+ "ui.bag.reason.no_job": [
+  "Không có việc xây đang chạy",
+  "No construction is running"
+ ],
+ "ui.bag.reason.no_screen": [
+  "Chế tạo và trang bị chưa có trong bản này",
+  "Crafting and gear aren't in this build yet"
+ ],
+ "ui.bag.scroll_group": [
+  "Cuộn kỹ năng",
+  "Skill scrolls"
+ ],
+ "ui.bag.search": [
+  "Tìm",
+  "Search"
+ ],
+ "ui.bag.search.clear": [
+  "Xóa tìm kiếm",
+  "Clear search"
+ ],
+ "ui.bag.search.hint": [
+  "Tên vật phẩm…",
+  "Item name…"
+ ],
+ "ui.bag.search.none": [
+  "Không có vật phẩm nào khớp “{q}”.",
+  "No items match “{q}”."
+ ],
+ "ui.bag.sort": [
+  "Sắp xếp: {mode}",
+  "Sort: {mode}"
+ ],
+ "ui.bag.sort.new": [
+  "Mới",
+  "New"
+ ],
+ "ui.bag.sort.qty": [
+  "Số lượng",
+  "Amount"
+ ],
+ "ui.bag.sort.type": [
+  "Loại",
+  "Type"
+ ],
+ "ui.bag.sources": [
+  "Nguồn kiếm",
+  "Where to get"
+ ],
+ "ui.bag.src.achievement": [
+  "Thành tựu",
+  "Achievements"
+ ],
+ "ui.bag.src.daily": [
+  "Nhiệm vụ ngày",
+  "Daily quests"
+ ],
+ "ui.bag.src.event": [
+  "Sự kiện",
+  "Events"
+ ],
+ "ui.bag.src.evolution": [
+  "Mốc tiến hóa",
+  "Evolution milestones"
+ ],
+ "ui.bag.src.family": [
+  "Thưởng tuần theo họ rồng",
+  "Weekly family reward"
+ ],
+ "ui.bag.src.main": [
+  "Nhiệm vụ chính",
+  "Main quests"
+ ],
+ "ui.bag.src.other": [
+  "Nguồn khác",
+  "Other sources"
+ ],
+ "ui.bag.src.pve_daily": [
+  "Thưởng PvE hằng ngày",
+  "Daily PvE reward"
+ ],
+ "ui.bag.src.pve_first": [
+  "Màn PvE {n} · thắng lần đầu",
+  "PvE stage {n} · first win"
+ ],
+ "ui.bag.src.pve_repeat": [
+  "Màn PvE {n} · thắng lại",
+  "PvE stage {n} · repeat win"
+ ],
+ "ui.bag.src.recipe": [
+  "Chế tạo",
+  "Crafting"
+ ],
+ "ui.bag.src.weekly": [
+  "Nhiệm vụ tuần",
+  "Weekly quests"
+ ],
+ "ui.bag.tab.all": [
+  "Tất cả",
+  "All"
+ ],
+ "ui.bag.tab.evolution": [
+  "Tiến hóa",
+  "Evolution"
+ ],
+ "ui.bag.tab.material": [
+  "Nguyên liệu",
+  "Materials"
+ ],
+ "ui.bag.tab.skill": [
+  "Kỹ năng",
+  "Skills"
+ ],
+ "ui.bag.tab.speedup": [
+  "Tăng tốc",
+  "Speedups"
+ ],
+ "ui.bag.target": [
+  "Việc",
+  "Job"
+ ],
+ "ui.bag.title": [
+  "Túi đồ",
+  "Bag"
+ ],
+ "ui.bag.use": [
+  "Sử dụng",
+  "Use"
+ ],
+ "ui.bag.use_craft": [
+  "Dùng để chế tạo",
+  "Use to craft"
+ ],
+ "ui.bag.use_on_dragon": [
+  "Dùng cho rồng",
+  "Use on a dragon"
+ ],
+ "ui.bag.waste": [
+  "Dư {t} sẽ mất",
+  "{t} extra will be wasted"
+ ],
+ "ui.bag.where_used": [
+  "Xem nơi dùng",
+  "Where it's used"
+ ],
+ "ui.banner.offline": [
+  "Mất kết nối. Đang thử lại…",
+  "Offline. Reconnecting…"
+ ],
+ "ui.banner.online": [
+  "Đã kết nối",
+  "Connected"
+ ],
+ "ui.banner.syncing": [
+  "Đang đồng bộ…",
+  "Syncing…"
+ ],
+ "ui.battle.combo_condition": [
+  "Cần đúng mục tiêu, trạng thái và thứ tự ra đòn; không bảo đảm kích hoạt.",
+  "Requires the right target, status and attack order; not guaranteed."
+ ],
+ "ui.battle.combo_possible": [
+  "Phản ứng có thể kích hoạt",
+  "Possible reactions"
+ ],
+ "ui.battle.combo_unsupported": [
+  "Bản thử nghiệm chưa hỗ trợ phản ứng này.",
+  "This prototype does not support this reaction yet."
+ ],
+ "ui.battle.pending": [
+  "Đang xử lý trận…",
+  "Resolving battle…"
+ ],
+ "ui.battle.reaction.REA_001": [
+  "Điện giật (Thủy → Lôi)",
+  "Shock (Water → Lightning)"
+ ],
+ "ui.battle.reaction.REA_002": [
+  "Đóng băng (Thủy → Băng)",
+  "Freeze (Water → Ice)"
+ ],
+ "ui.battle.reaction.REA_003": [
+  "Bùng cháy (Hỏa → Phong)",
+  "Spread Burn (Fire → Wind)"
+ ],
+ "ui.battle.reaction.REA_004": [
+  "Bùn lầy (Thổ → Thủy)",
+  "Mud (Earth → Water)"
+ ],
+ "ui.battle.reaction.REA_005": [
+  "Hư không (Ám → Quang)",
+  "Void (Dark → Light)"
+ ],
+ "ui.battle.reaction.REA_006": [
+  "Hư không (Quang → Ám)",
+  "Void (Light → Dark)"
+ ],
+ "ui.bio.energy": [
+  "Năng lượng",
+  "Energy"
+ ],
+ "ui.bio.health": [
+  "Sức khỏe",
+  "Health"
+ ],
+ "ui.bio.hungry": [
+  "Đói — hiệu quả {p}",
+  "Hungry — {p} efficiency"
+ ],
+ "ui.bio.normal": [
+  "Bình thường",
+  "Normal"
+ ],
+ "ui.bio.satiety": [
+  "No",
+  "Fullness"
+ ],
+ "ui.bio.sick": [
+  "Sức khỏe thấp — không ra trận",
+  "Low health — can't battle"
+ ],
+ "ui.bio.starving": [
+  "Rất đói — ngừng làm việc",
+  "Starving — stops working"
+ ],
+ "ui.bio.tired": [
+  "Mệt — đang nghỉ",
+  "Tired — resting"
+ ],
+ "ui.bld.buffer": [
+  "{have} / {cap} · Đầy lúc {time}",
+  "{have} / {cap} · Full at {time}"
+ ],
+ "ui.bld.buffer_full": [
+  "{have} / {cap} · Đã đầy",
+  "{have} / {cap} · Full"
+ ],
+ "ui.bld.cancel": [
+  "Hủy",
+  "Cancel"
+ ],
+ "ui.bld.cancel.body": [
+  "Hoàn 50% tài nguyên, làm tròn xuống.",
+  "Refunds 50% of resources, rounded down."
+ ],
+ "ui.bld.cancel.confirm": [
+  "Hủy nâng cấp",
+  "Cancel upgrade"
+ ],
+ "ui.bld.cancel.confirm_build": [
+  "Hủy xây",
+  "Cancel build"
+ ],
+ "ui.bld.cancel.done": [
+  "Đã hủy, hoàn {rewards}",
+  "Cancelled, refunded {rewards}"
+ ],
+ "ui.bld.cancel.title": [
+  "Hủy nâng cấp {name}?",
+  "Cancel upgrading {name}?"
+ ],
+ "ui.bld.cancel.title_build": [
+  "Hủy xây {name}?",
+  "Cancel building {name}?"
+ ],
+ "ui.bld.capacity": [
+  "Sức chứa",
+  "Capacity"
+ ],
+ "ui.bld.collect": [
+  "Thu hoạch {n}",
+  "Collect {n}"
+ ],
+ "ui.bld.effect": [
+  "{label}: {now} → {next}",
+  "{label}: {now} → {next}"
+ ],
+ "ui.bld.effect_max": [
+  "{label}: {now} (tối đa)",
+  "{label}: {now} (max)"
+ ],
+ "ui.bld.hq_unlocks": [
+  "Nâng Nhà chính để mở công trình, cấp và thợ mới",
+  "Upgrade the Main Hall to unlock buildings, levels and builders"
+ ],
+ "ui.bld.job": [
+  "Đang nâng lên cấp {n} · còn {t}",
+  "Upgrading to Lv {n} · {t} left"
+ ],
+ "ui.bld.job_done": [
+  "Xong, chờ máy chủ chốt",
+  "Done, waiting for server"
+ ],
+ "ui.bld.max": [
+  "Tối đa",
+  "Max"
+ ],
+ "ui.bld.more": [
+  "⋯",
+  "⋯"
+ ],
+ "ui.bld.nest_active": [
+  "Đàn hoạt động {a}/{b}",
+  "Active dragons {a}/{b}"
+ ],
+ "ui.bld.progress": [
+  "Xem tiến độ",
+  "View progress"
+ ],
+ "ui.bld.protection": [
+  "Bảo vệ mỗi loại",
+  "Protected each"
+ ],
+ "ui.bld.rate": [
+  "Sản lượng",
+  "Output"
+ ],
+ "ui.bld.rate_value": [
+  "{n}/giờ",
+  "{n}/h"
+ ],
+ "ui.bld.req_hq": [
+  "Nhà chính {n}",
+  "Main Hall {n}"
+ ],
+ "ui.bld.steps": [
+  "Bậc {k}/{n}",
+  "Step {k}/{n}"
+ ],
+ "ui.bld.storage_balance": [
+  "Số dư",
+  "Balance"
+ ],
+ "ui.bld.storage_breakdown": [
+  "Ngưỡng = {base} gốc + {store} từ kho",
+  "Threshold = {base} base + {store} from storage"
+ ],
+ "ui.bld.storage_note": [
+  "Tài nguyên trong ngưỡng không bao giờ bị mất",
+  "Resources within the threshold are never lost"
+ ],
+ "ui.bld.storage_protected": [
+  "Ngưỡng bảo vệ",
+  "Protected"
+ ],
+ "ui.bld.storage_res": [
+  "Tài nguyên",
+  "Resource"
+ ],
+ "ui.bld.tab.info": [
+  "Thông tin",
+  "Info"
+ ],
+ "ui.bld.tab.upgrade": [
+  "Nâng cấp",
+  "Upgrade"
+ ],
+ "ui.bld.time": [
+  "Thời gian {t}",
+  "Time {t}"
+ ],
+ "ui.bld.title": [
+  "{name} · Cấp {n}",
+  "{name} · Lv {n}"
+ ],
+ "ui.bld.upgrade_step": [
+  "Nâng bậc {k}",
+  "Upgrade step {k}"
+ ],
+ "ui.boot.copied": [
+  "Đã sao chép mã người chơi",
+  "Player ID copied"
+ ],
+ "ui.boot.offline": [
+  "Không kết nối được. Kiểm tra mạng rồi thử lại.",
+  "Can't connect. Check your network and try again."
+ ],
+ "ui.boot.slow": [
+  "Mạng chậm, đang thử lại…",
+  "Slow connection, retrying…"
+ ],
+ "ui.boot.stage.connect": [
+  "Đang kết nối…",
+  "Connecting…"
+ ],
+ "ui.boot.stage.data": [
+  "Đang tải đảo của bạn…",
+  "Loading your island…"
+ ],
+ "ui.boot.stage.island": [
+  "Đang dựng đảo…",
+  "Preparing your island…"
+ ],
+ "ui.boot.tip.1": [
+  "Tài nguyên trong ngưỡng bảo vệ của Kho không bao giờ bị mất.",
+  "Resources within your Warehouse threshold are never lost."
+ ],
+ "ui.boot.tip.2": [
+  "Việc xây và ấp vẫn chạy khi bạn rời game.",
+  "Building and hatching keep going while you're away."
+ ],
+ "ui.boot.tip.3": [
+  "Thu hoạch trước khi đệm đầy để không phí sản lượng.",
+  "Collect before buffers fill so nothing goes to waste."
+ ],
+ "ui.boot.tip.4": [
+  "Khắc chế nguyên tố giúp thắng màn khó dễ hơn.",
+  "Element counters make tough stages easier."
+ ],
+ "ui.boot.tip.5": [
+  "Rồng trong Khu bảo tồn vẫn là của bạn, chỉ không làm việc.",
+  "Preserved dragons are still yours; they just don't work."
+ ],
+ "ui.boot.tip.6": [
+  "Liên kết tài khoản để giữ đảo khi đổi máy.",
+  "Link your account to keep your island on a new phone."
+ ],
+ "ui.boot.version": [
+  "Bản {v} · {id}",
+  "v{v} · {id}"
+ ],
+ "ui.boot.version_only": [
+  "Bản {v}",
+  "v{v}"
+ ],
+ "ui.breed.candidates": [
+  "Ứng viên",
+  "Candidates"
+ ],
+ "ui.breed.changed": [
+  "Thông tin cặp đã thay đổi. Kiểm tra lại dự báo.",
+  "Pair details changed. Review the forecast."
+ ],
+ "ui.breed.confirm_busy": [
+  "Bố mẹ bận {t} và nghỉ {h} sau đó",
+  "Parents are busy for {t}, then rest {h}"
+ ],
+ "ui.breed.confirm_slot": [
+  "Giữ 1 ô kho trứng",
+  "Reserves 1 egg slot"
+ ],
+ "ui.breed.confirm_title": [
+  "Bắt đầu lai?",
+  "Start breeding?"
+ ],
+ "ui.breed.demo_rest": [
+  "Tua đến khi bố mẹ nghỉ xong (bản thử)",
+  "Skip until parents recover (Demo)"
+ ],
+ "ui.breed.demo_skip": [
+  "Tua đến khi xong (bản thử)",
+  "Skip to completion (Demo)"
+ ],
+ "ui.breed.disclaimer": [
+  "Xác suất dựa trên gen đã biết. Không đảm bảo.",
+  "Odds are based on known genes. Not guaranteed."
+ ],
+ "ui.breed.egg_full": [
+  "Kho trứng đầy",
+  "Egg storage is full"
+ ],
+ "ui.breed.element": [
+  "Nguyên tố con",
+  "Offspring element"
+ ],
+ "ui.breed.in_progress": [
+  "Đang lai · {t}",
+  "Breeding · {t}"
+ ],
+ "ui.breed.inherited": [
+  "Nét di truyền",
+  "Inherited traits"
+ ],
+ "ui.breed.known_genes": [
+  "{n} gen ngoại hình",
+  "{n} appearance genes"
+ ],
+ "ui.breed.match": [
+  "Gợi ý cặp",
+  "Suggest a pair"
+ ],
+ "ui.breed.need_pair": [
+  "Chọn đủ bố và mẹ",
+  "Pick both parents"
+ ],
+ "ui.breed.new_egg": [
+  "Trứng lai đã sẵn sàng",
+  "Bred egg ready"
+ ],
+ "ui.breed.no_match": [
+  "Chưa có cặp phù hợp. Xem điều kiện của từng rồng.",
+  "No eligible pair yet. Check each dragon’s requirements."
+ ],
+ "ui.breed.outcomes": [
+  "Có thể nở ra",
+  "May hatch"
+ ],
+ "ui.breed.parent_a": [
+  "Bố",
+  "Sire"
+ ],
+ "ui.breed.parent_b": [
+  "Mẹ",
+  "Dam"
+ ],
+ "ui.breed.pick": [
+  "Chọn rồng",
+  "Pick a dragon"
+ ],
+ "ui.breed.rarity": [
+  "Độ hiếm con",
+  "Offspring rarity"
+ ],
+ "ui.breed.reason.age": [
+  "Chưa trưởng thành",
+  "Not adult yet"
+ ],
+ "ui.breed.reason.busy": [
+  "Đang bận",
+  "Busy"
+ ],
+ "ui.breed.reason.health": [
+  "Sức khỏe thấp",
+  "Low health"
+ ],
+ "ui.breed.reason.hungry": [
+  "Đói",
+  "Hungry"
+ ],
+ "ui.breed.reason.kin": [
+  "Huyết thống gần",
+  "Close kin"
+ ],
+ "ui.breed.reason.rest": [
+  "Cần nghỉ thêm {t}",
+  "Needs {t} more rest"
+ ],
+ "ui.breed.reason.tired": [
+  "Mệt",
+  "Tired"
+ ],
+ "ui.breed.rest": [
+  "Bố mẹ nghỉ {t} sau khi lai",
+  "Parents rest {t} after breeding"
+ ],
+ "ui.breed.same_family": [
+  "Chỉ hiện rồng cùng họ {f}",
+  "Showing only {f} family"
+ ],
+ "ui.breed.start": [
+  "Bắt đầu lai",
+  "Start breeding"
+ ],
+ "ui.breed.storage": [
+  "Kho trứng {c}/{d}",
+  "Eggs {c}/{d}"
+ ],
+ "ui.breed.sure_egg": [
+  "Chắc chắn ra 1 trứng",
+  "Always yields 1 egg"
+ ],
+ "ui.breed.time": [
+  "Thời gian lai {t}",
+  "Breeding time {t}"
+ ],
+ "ui.breed.title": [
+  "Lai tạo",
+  "Breeding"
+ ],
+ "ui.breed.to_nest": [
+  "Đến nhà ấp",
+  "Open hatchery"
+ ],
+ "ui.breed.traits": [
+  "Nét đã biết của bố mẹ",
+  "Known parent traits"
+ ],
+ "ui.breed.unknown_species": [
+  "???",
+  "???"
+ ],
+ "ui.breed.unpick": [
+  "Bỏ chọn",
+  "Remove"
+ ],
+ "ui.btn.back": [
+  "Quay lại",
+  "Back"
+ ],
+ "ui.btn.battle": [
+  "Chiến đấu",
+  "Battle"
+ ],
+ "ui.btn.cancel": [
+  "Hủy",
+  "Cancel"
+ ],
+ "ui.btn.claim": [
+  "Nhận",
+  "Claim"
+ ],
+ "ui.btn.close": [
+  "Đóng",
+  "Close"
+ ],
+ "ui.btn.collect": [
+  "Thu hoạch",
+  "Collect"
+ ],
+ "ui.btn.confirm": [
+  "Xác nhận",
+  "Confirm"
+ ],
+ "ui.btn.feed": [
+  "Cho ăn",
+  "Feed"
+ ],
+ "ui.btn.hatch": [
+  "Ấp trứng",
+  "Hatch"
+ ],
+ "ui.btn.keep": [
+  "Giữ lại",
+  "Keep"
+ ],
+ "ui.btn.more": [
+  "Thêm",
+  "More"
+ ],
+ "ui.btn.move_to_island": [
+  "Đưa ra đảo",
+  "Bring to Island"
+ ],
+ "ui.btn.move_to_sanctuary": [
+  "Chuyển vào Khu bảo tồn",
+  "Move to Sanctuary"
+ ],
+ "ui.btn.open": [
+  "Mở",
+  "Open"
+ ],
+ "ui.btn.quit": [
+  "Thoát",
+  "Quit"
+ ],
+ "ui.btn.retry": [
+  "Thử lại",
+  "Retry"
+ ],
+ "ui.btn.stay": [
+  "Ở lại",
+  "Stay"
+ ],
+ "ui.btn.upgrade": [
+  "Nâng cấp",
+  "Upgrade"
+ ],
+ "ui.btn.view": [
+  "Xem",
+  "View"
+ ],
+ "ui.build_card.pending": [
+  "Đang xây. Xong sẽ hiện giá mới.",
+  "Building. New price shows when done."
+ ],
+ "ui.build_card.preview": [
+  "Xem thử vị trí",
+  "Preview placement"
+ ],
+ "ui.build_card.rate": [
+  "Cấp 1 · {n} {res}/giờ",
+  "Level 1 · {n} {res}/h"
+ ],
+ "ui.build_card.second": [
+  "Mở công trình thứ hai khi Nhà chính đạt cấp {n}",
+  "Second building unlocks at Main Hall level {n}"
+ ],
+ "ui.build_card.site": [
+  "Chọn vị trí",
+  "Choose a site"
+ ],
+ "ui.build_card.title": [
+  "Chọn công trình",
+  "Choose a building"
+ ],
+ "ui.build_card.unlock": [
+  "Mở ở Nhà chính cấp {n}",
+  "Unlocks at Main Hall level {n}"
+ ],
+ "ui.builder.done": [
+  "Xong",
+  "Done"
+ ],
+ "ui.builder.idle": [
+  "Rảnh",
+  "Idle"
+ ],
+ "ui.builder.locked": [
+  "Mở thợ ở Nhà chính {hq}",
+  "Unlocks at HQ {hq}"
+ ],
+ "ui.builder.target": [
+  "Lên cấp {n}",
+  "To Lv {n}"
+ ],
+ "ui.campaign.active": [
+  "Rồng trên đảo · {n}/{total}",
+  "Active dragon · {n}/{total}"
+ ],
+ "ui.campaign.away": [
+  "Khi bạn vắng mặt · {jobs} việc đã xong, {dragons} rồng đã lớn thêm.",
+  "While away · Jobs completed {jobs} · Dragons that grew {dragons}"
+ ],
+ "ui.campaign.battle": [
+  "PvE · Màn {n}",
+  "PvE · Stage {n}"
+ ],
+ "ui.campaign.build": [
+  "Xây dựng",
+  "Construction"
+ ],
+ "ui.campaign.chart": [
+  "Hoàn tất hướng dẫn và nâng Nhà chính lên cấp 3 để mở Quần đảo.",
+  "Finish the tutorial and reach HQ 3 to open the archipelago."
+ ],
+ "ui.campaign.damaged": [
+  "Không đọc được bản lưu. Game đã giữ nguyên các tệp để bạn có thể khôi phục.",
+  "Could not read the save. The files have been left untouched for recovery."
+ ],
+ "ui.campaign.disconnected": [
+  "Mất kết nối",
+  "Disconnected"
+ ],
+ "ui.campaign.done": [
+  "Trong lúc bạn đi vắng, {n} việc đã xong.",
+  "Jobs completed while you were away · {n}"
+ ],
+ "ui.campaign.dragon": [
+  "{name} · {age} · Cấp {lv}",
+  "{name} · {age} · Lv {lv}"
+ ],
+ "ui.campaign.egg": [
+  "Vào nhà ấp · {n} trứng",
+  "Hatchery · {n} eggs"
+ ],
+ "ui.campaign.failed": [
+  "Chưa mở được đảo của bạn. Hãy thử lại.",
+  "Could not open your island. Please try again."
+ ],
+ "ui.campaign.finished": [
+  "Đã đến hạn",
+  "Due now"
+ ],
+ "ui.campaign.greeting": [
+  "{name}  ·  Nhà chính cấp {hq}",
+  "{name}  ·  Main Hall Lv {hq}"
+ ],
+ "ui.campaign.home": [
+  "Đảo của tôi",
+  "My island"
+ ],
+ "ui.campaign.invite_body": [
+  "Nhập mã mời mà bạn nhận được trong lời mời thử nghiệm. Mã không lưu trong game. Không chia sẻ mã với người khác.",
+  "Enter the code from your test invitation. The game does not save it. Do not share it with others."
+ ],
+ "ui.campaign.invite_code": [
+  "Mã mời (64 ký tự)",
+  "Invite code (64 characters)"
+ ],
+ "ui.campaign.invite_connect": [
+  "Đăng nhập vương quốc",
+  "Sign in to realm"
+ ],
+ "ui.campaign.invite_title": [
+  "Vào vương quốc thử nghiệm",
+  "Join the test realm"
+ ],
+ "ui.campaign.local": [
+  "Tiến trình được lưu trên máy chủ cục bộ của máy này.",
+  "Progress is saved on the local server on this device."
+ ],
+ "ui.campaign.locked": [
+  "Không mở được bản lưu. Hãy đóng cửa sổ Dravio khác rồi thử lại.",
+  "Could not open the save. Close any other Dravio window, then retry."
+ ],
+ "ui.campaign.manage": [
+  "Quản lý đảo",
+  "Manage island"
+ ],
+ "ui.campaign.missing": [
+  "Bản cài đặt thiếu tệp cần thiết. Hãy cài lại Dravio.",
+  "This installation is missing a required file. Please reinstall Dravio."
+ ],
+ "ui.campaign.older": [
+  "Trong lúc bạn đi vắng, {n} rồng đã lớn thêm.",
+  "Dragons that grew while you were away · {n}"
+ ],
+ "ui.campaign.pending_storage": [
+  "Chưa mở được lệnh đang chờ. Hãy kiểm tra quyền lưu trữ và thử lại với đúng tài khoản/máy chủ.",
+  "Could not open the pending command. Check storage permissions and retry on the original account/server."
+ ],
+ "ui.campaign.pending_superseded": [
+  "Máy chủ đã có trạng thái khác. Bạn có thể dùng trạng thái máy chủ mà không gửi lệnh mới; kết quả lệnh cũ chưa xác định.",
+  "The server has a different state. Use the server state without sending a new command; the old outcome is unknown."
+ ],
+ "ui.campaign.previous": [
+  "Lần chơi trước · {time}",
+  "Last played · {time}"
+ ],
+ "ui.campaign.pve": [
+  "Đã thắng {n}/{total} màn PvE",
+  "{n}/{total} PvE stages cleared"
+ ],
+ "ui.campaign.quests": [
+  "Nhận thưởng nhiệm vụ · {n}",
+  "View quest rewards · {n}"
+ ],
+ "ui.campaign.realm": [
+  "Vương quốc · Tiến trình lưu theo tài khoản trên máy chủ.",
+  "Realm · Saved on the server under your account."
+ ],
+ "ui.campaign.realtime": [
+  "Đảo nhận cập nhật trực tiếp từ máy chủ.",
+  "Your island receives live updates from the server."
+ ],
+ "ui.campaign.realtime_failed": [
+  "Không kết nối được với Dravio. Kiểm tra mạng rồi thử lại.",
+  "Could not reach Dravio. Check your connection, then retry."
+ ],
+ "ui.campaign.resume": [
+  "Chơi tiếp",
+  "Continue playing"
+ ],
+ "ui.campaign.retry": [
+  "Kết nối lại",
+  "Reconnect"
+ ],
+ "ui.campaign.saved": [
+  "Đã lưu · {time}",
+  "Saved · {time}"
+ ],
+ "ui.campaign.saving": [
+  "Đang lưu…",
+  "Saving…"
+ ],
+ "ui.campaign.server_busy": [
+  "Máy chủ đang bận. Vui lòng thử lại sau.",
+  "The server is busy. Please retry shortly."
+ ],
+ "ui.campaign.start": [
+  "Đang kết nối…",
+  "Connecting…"
+ ],
+ "ui.campaign.sync": [
+  "Đồng bộ lại",
+  "Sync again"
+ ],
+ "ui.campaign.to_island": [
+  "Về đảo",
+  "Back to island"
+ ],
+ "ui.campaign.use_server": [
+  "Dùng trạng thái máy chủ",
+  "Use server state"
+ ],
+ "ui.campaign.waiting": [
+  "Đang đồng bộ…",
+  "Syncing…"
+ ],
+ "ui.campaign.working": [
+  "Đang thực hiện",
+  "In progress"
+ ],
+ "ui.care.preserved": [
+  "Trong Khu bảo tồn",
+  "In Sanctuary"
+ ],
+ "ui.catalog.build": [
+  "Xây",
+  "Build"
+ ],
+ "ui.catalog.builders": [
+  "Thợ rảnh {free}/{total}",
+  "Free builders {free}/{total}"
+ ],
+ "ui.catalog.built": [
+  "Đã xây {a}/{b}",
+  "Built {a}/{b}"
+ ],
+ "ui.catalog.free": [
+  "Miễn phí",
+  "Free"
+ ],
+ "ui.catalog.full": [
+  "Đã đủ",
+  "Limit reached"
+ ],
+ "ui.catalog.have": [
+  "Đã có",
+  "Owned"
+ ],
+ "ui.catalog.locked": [
+  "Nhà chính {n}",
+  "Main Hall {n}"
+ ],
+ "ui.catalog.tab.decor": [
+  "Trang trí",
+  "Decor"
+ ],
+ "ui.catalog.tab.dragon": [
+  "Rồng",
+  "Dragons"
+ ],
+ "ui.catalog.tab.production": [
+  "Sản xuất",
+  "Production"
+ ],
+ "ui.catalog.tab.road": [
+  "Đường",
+  "Roads"
+ ],
+ "ui.catalog.tab.storage": [
+  "Kho",
+  "Storage"
+ ],
+ "ui.catalog.title": [
+  "Xây",
+  "Build"
+ ],
+ "ui.codex.count": [
+  "×{n}",
+  "×{n}"
+ ],
+ "ui.codex.empty": [
+  "Không có loài nào khớp bộ lọc",
+  "No species match the filter"
+ ],
+ "ui.codex.filter.all": [
+  "Tất cả",
+  "All"
+ ],
+ "ui.codex.filter.element": [
+  "Nguyên tố: {e}",
+  "Element: {e}"
+ ],
+ "ui.codex.filter.family": [
+  "Họ: {f}",
+  "Family: {f}"
+ ],
+ "ui.codex.hint": [
+  "Gợi ý: {w}",
+  "Hint: {w}"
+ ],
+ "ui.codex.niche": [
+  "Sở trường: {t}",
+  "Specialty: {t}"
+ ],
+ "ui.codex.progress": [
+  "Đã mở {a}/{b} loài",
+  "Discovered {a}/{b} species"
+ ],
+ "ui.codex.released": [
+  "Đã thả",
+  "Released"
+ ],
+ "ui.codex.src.pve": [
+  "Thắng màn {n} lần đầu",
+  "First win on stage {n}"
+ ],
+ "ui.codex.src.quest": [
+  "Nhiệm vụ chính",
+  "Main quests"
+ ],
+ "ui.codex.src.tutorial": [
+  "Hướng dẫn đầu game",
+  "Opening tutorial"
+ ],
+ "ui.codex.state.owned": [
+  "Đang có {n}",
+  "You have {n}"
+ ],
+ "ui.codex.state.owned_before": [
+  "Từng sở hữu",
+  "Owned before"
+ ],
+ "ui.codex.state.seen": [
+  "Đã thấy",
+  "Seen"
+ ],
+ "ui.codex.title": [
+  "Sách rồng",
+  "Dragon Book"
+ ],
+ "ui.codex.unknown": [
+  "???",
+  "???"
+ ],
+ "ui.codex.unknown_detail": [
+  "Chưa gặp loài này.",
+  "You haven't met this species yet."
+ ],
+ "ui.codex.view_dragons": [
+  "Xem rồng",
+  "View dragons"
+ ],
+ "ui.codex.where": [
+  "Nơi gặp: {w}",
+  "Found: {w}"
+ ],
+ "ui.confirm.roster_move.body": [
+  "Rồng trong Khu bảo tồn sẽ đóng băng sinh học và không tiêu thụ thức ăn. Thời gian chờ đổi lại là 5 phút.",
+  "Dragons in the Sanctuary pause biology and consume no food. Swap cooldown is 5 minutes."
+ ],
+ "ui.courier.amount": [
+  "Đang có {n} {resource}. Rồng sẽ thu toàn bộ khi đến nơi.",
+  "{n} {resource} stored. Your dragon collects everything on arrival."
+ ],
+ "ui.courier.by_dragon": [
+  "Nhờ {name} thu hoạch",
+  "Send {name} to collect"
+ ],
+ "ui.courier.cheer": [
+  "Cổ vũ tăng tốc",
+  "Cheer to sprint"
+ ],
+ "ui.courier.choose": [
+  "Nhờ rồng thu hoạch",
+  "Choose a courier"
+ ],
+ "ui.courier.delivered": [
+  "Đã nhận +{n} {resource}",
+  "Delivered +{n} {resource}"
+ ],
+ "ui.courier.direct_collect": [
+  "Thu hoạch trực tiếp",
+  "Collect directly"
+ ],
+ "ui.courier.direct_hint": [
+  "Rồng chưa tìm được đường. Bạn vẫn có thể thu hoạch trực tiếp.",
+  "Your dragon can't reach this building. You can still collect directly."
+ ],
+ "ui.courier.go": [
+  "Đang đến {site} · Gọi về",
+  "Heading to {site} · Recall"
+ ],
+ "ui.courier.map": [
+  "Nhờ rồng thu",
+  "Send dragon"
+ ],
+ "ui.courier.pick": [
+  "Đã đến {site} · Gọi về",
+  "Reached {site} · Recall"
+ ],
+ "ui.courier.return": [
+  "Mang về +{n} {resource}",
+  "Returning with +{n} {resource}"
+ ],
+ "ui.courier.send": [
+  "Nhờ rồng thu {resource}",
+  "Send dragon for {resource}"
+ ],
+ "ui.courier.wait": [
+  "Đang thu hoạch…",
+  "Collecting…"
+ ],
+ "ui.craft.can_make": [
+  "Làm được ×{n}",
+  "Can make ×{n}"
+ ],
+ "ui.craft.confirm": [
+  "Chế tạo",
+  "Craft"
+ ],
+ "ui.craft.confirm_body": [
+  "Dùng {spend} để nhận {out}.",
+  "Spend {spend} to get {out}."
+ ],
+ "ui.craft.confirm_title": [
+  "Xác nhận chế tạo",
+  "Confirm crafting"
+ ],
+ "ui.craft.empty": [
+  "Không có công thức nào ở mục này",
+  "No recipes in this filter"
+ ],
+ "ui.craft.filter.all": [
+  "Tất cả",
+  "All"
+ ],
+ "ui.craft.filter.can": [
+  "Làm được",
+  "Can make"
+ ],
+ "ui.craft.filter.gear": [
+  "Trang bị",
+  "Gear"
+ ],
+ "ui.craft.filter.item": [
+  "Vật phẩm",
+  "Items"
+ ],
+ "ui.craft.fixed_sub": [
+  "Chỉ số cố định, không có chỉ số phụ",
+  "Fixed stats, no substats"
+ ],
+ "ui.craft.inputs": [
+  "Nguyên liệu",
+  "Materials"
+ ],
+ "ui.craft.kind.gear": [
+  "Trang bị",
+  "Gear"
+ ],
+ "ui.craft.kind.item": [
+  "Vật phẩm",
+  "Item"
+ ],
+ "ui.craft.locked_hq": [
+  "Cần Nhà chính {n}",
+  "Requires Main Hall {n}"
+ ],
+ "ui.craft.locked_tech": [
+  "Cần nghiên cứu Chế tạo nâng cao",
+  "Requires Advanced Crafting research"
+ ],
+ "ui.craft.max": [
+  "Tối đa",
+  "Max"
+ ],
+ "ui.craft.missing": [
+  "Thiếu nguyên liệu",
+  "Missing materials"
+ ],
+ "ui.craft.need_have": [
+  "{name} {need} · có {have}",
+  "{name} {need} · have {have}"
+ ],
+ "ui.craft.no_station": [
+  "Chưa xây trạm chế tạo",
+  "No crafting station built yet"
+ ],
+ "ui.craft.preview": [
+  "Nhận ngay: {out}",
+  "You get now: {out}"
+ ],
+ "ui.craft.random_sub": [
+  "Chỉ số phụ ngẫu nhiên",
+  "Random substats"
+ ],
+ "ui.craft.short": [
+  "thiếu {n}",
+  "need {n}"
+ ],
+ "ui.craft.title": [
+  "Chế tạo",
+  "Craft"
+ ],
+ "ui.del.1.a": [
+  "Đảo và mọi công trình",
+  "Your island and all buildings"
+ ],
+ "ui.del.1.b": [
+  "Toàn bộ rồng và trứng",
+  "All dragons and eggs"
+ ],
+ "ui.del.1.c": [
+  "Tài nguyên, kim cương, vật phẩm và trang bị",
+  "Resources, diamonds, items and gear"
+ ],
+ "ui.del.1.d": [
+  "Tên thủ lĩnh, nhiệm vụ và lịch sử trận",
+  "Leader name, quests and battle history"
+ ],
+ "ui.del.1.lead": [
+  "Khi yêu cầu được xử lý, những thứ sau sẽ bị xóa và không lấy lại được:",
+  "Once the request is processed, the following is deleted and cannot be recovered:"
+ ],
+ "ui.del.2.lead": [
+  "Để tránh bấm nhầm, hãy gõ chữ {word} vào ô bên dưới.",
+  "To avoid mistakes, type {word} in the box below."
+ ],
+ "ui.del.3.body": [
+  "Hãy sao chép nội dung dưới đây và gửi cho người đã mời bạn thử nghiệm. Tài khoản vẫn hoạt động cho tới khi yêu cầu được xử lý.",
+  "Copy the text below and send it to the person who invited you to the test. Your account stays active until the request is processed."
+ ],
+ "ui.del.3.body_web": [
+  "Hãy sao chép nội dung dưới đây rồi gửi qua trang yêu cầu xóa. Tài khoản vẫn hoạt động cho tới khi yêu cầu được xử lý.",
+  "Copy the text below and submit it on the deletion page. Your account stays active until the request is processed."
+ ],
+ "ui.del.3.lead": [
+  "Yêu cầu đã sẵn sàng nhưng chưa được gửi.",
+  "Your request is ready but has not been sent yet."
+ ],
+ "ui.del.continue": [
+  "Tiếp tục",
+  "Continue"
+ ],
+ "ui.del.copied": [
+  "Đã sao chép yêu cầu",
+  "Request copied"
+ ],
+ "ui.del.copy": [
+  "Sao chép yêu cầu",
+  "Copy request"
+ ],
+ "ui.del.create": [
+  "Tạo yêu cầu",
+  "Create request"
+ ],
+ "ui.del.desc": [
+  "Tạo yêu cầu xóa tài khoản và dữ liệu",
+  "Request deletion of your account and data"
+ ],
+ "ui.del.need_word": [
+  "Hãy gõ đúng chữ {word}.",
+  "Type {word} exactly."
+ ],
+ "ui.del.open_web": [
+  "Mở trang xóa",
+  "Open deletion page"
+ ],
+ "ui.del.request": [
+  "Yêu cầu xóa tài khoản Dravio\nMã người chơi: {id}\nBản game: {v}",
+  "Dravio account deletion request\nPlayer ID: {id}\nGame version: {v}"
+ ],
+ "ui.del.step": [
+  "Bước {n}/3",
+  "Step {n} of 3"
+ ],
+ "ui.del.title": [
+  "Xóa tài khoản",
+  "Delete account"
+ ],
+ "ui.del.word": [
+  "XÓA",
+  "DELETE"
+ ],
+ "ui.dlg.after": [
+  "còn {n}",
+  "then {n}"
+ ],
+ "ui.dlg.irreversible": [
+  "Không thể hoàn tác",
+  "This can't be undone"
+ ],
+ "ui.dlist.chip.preserved": [
+  "Bảo tồn",
+  "Sanctuary"
+ ],
+ "ui.dlist.empty": [
+  "Chưa có rồng",
+  "No dragons yet"
+ ],
+ "ui.dlist.empty_preserved": [
+  "Khu bảo tồn trống",
+  "The Sanctuary is empty"
+ ],
+ "ui.dlist.feed_all": [
+  "Cho ăn tất cả · {food}",
+  "Feed all · {food}"
+ ],
+ "ui.dlist.full": [
+  "Đầy",
+  "Full"
+ ],
+ "ui.dlist.search.hint": [
+  "Tên rồng, loài, nguyên tố…",
+  "Dragon, species, element…"
+ ],
+ "ui.dlist.search.none": [
+  "Không có rồng nào khớp “{q}”",
+  "No dragons match “{q}”"
+ ],
+ "ui.dlist.tab.active": [
+  "Hoạt động · {n}/{cap}",
+  "Active · {n}/{cap}"
+ ],
+ "ui.dlist.tab.all": [
+  "Tất cả · {n}/{cap}",
+  "All · {n}/{cap}"
+ ],
+ "ui.dlist.tab.preserved": [
+  "Bảo tồn · {n}",
+  "Sanctuary · {n}"
+ ],
+ "ui.dlist.title": [
+  "Đàn rồng · {n}/{cap}",
+  "Dragons · {n}/{cap}"
+ ],
+ "ui.dpanel.assign": [
+  "Giao việc",
+  "Assign"
+ ],
+ "ui.dpanel.profile": [
+  "Hồ sơ",
+  "Profile"
+ ],
+ "ui.dprof.breed": [
+  "Lai tạo",
+  "Breed"
+ ],
+ "ui.dprof.gear.manage": [
+  "Quản lý trang bị",
+  "Manage gear"
+ ],
+ "ui.dprof.gear.none": [
+  "Chưa mặc trang bị nào",
+  "No gear equipped"
+ ],
+ "ui.dprof.gear.total": [
+  "Từ trang bị: {stats}",
+  "From gear: {stats}"
+ ],
+ "ui.dprof.group.care": [
+  "Chăm sóc",
+  "Care"
+ ],
+ "ui.dprof.group.combat": [
+  "Chỉ số chiến đấu",
+  "Combat stats"
+ ],
+ "ui.dprof.level_max": [
+  "Tối đa",
+  "Max"
+ ],
+ "ui.dprof.mode.advanced": [
+  "Chi tiết rồng",
+  "Dragon details"
+ ],
+ "ui.dprof.mode.simple": [
+  "Thu gọn",
+  "Simple view"
+ ],
+ "ui.dprof.sk.manage": [
+  "Quản lý kỹ năng",
+  "Manage skills"
+ ],
+ "ui.dprof.tab.evo": [
+  "Tiến hóa",
+  "Evolution"
+ ],
+ "ui.dprof.tab.gear": [
+  "Trang bị",
+  "Gear"
+ ],
+ "ui.dprof.tab.genes": [
+  "Di truyền",
+  "Genetics"
+ ],
+ "ui.dprof.tab.overview": [
+  "Tổng quan",
+  "Overview"
+ ],
+ "ui.dprof.tab.skills": [
+  "Kỹ năng",
+  "Skills"
+ ],
+ "ui.dprof.tab_skeleton": [
+  "Nội dung tab này dựng ở bước sau.",
+  "This tab is built in a later step."
+ ],
+ "ui.error.generic": [
+  "Chưa thực hiện được. Hãy thử lại sau ít phút.",
+  "That didn't work. Please try again in a few minutes."
+ ],
+ "ui.error.maintenance": [
+  "Máy chủ đang bảo trì. Hãy quay lại sau.",
+  "The server is under maintenance. Please come back later."
+ ],
+ "ui.error.server": [
+  "Máy chủ đang gặp sự cố. Hãy thử lại sau ít phút.",
+  "The server is having a problem. Please try again in a few minutes."
+ ],
+ "ui.exit.body": [
+  "Việc đang chạy vẫn tiếp tục.",
+  "Running jobs keep going."
+ ],
+ "ui.exit.title": [
+  "Thoát Dravio?",
+  "Quit Dravio?"
+ ],
+ "ui.gate.birth": [
+  "Năm sinh",
+  "Year of birth"
+ ],
+ "ui.gate.birth_hint": [
+  "Ví dụ 2001",
+  "e.g. 2001"
+ ],
+ "ui.gate.need_birth": [
+  "Hãy nhập năm sinh gồm 4 chữ số.",
+  "Enter your 4-digit year of birth."
+ ],
+ "ui.gate.need_privacy": [
+  "Hãy đánh dấu đã đọc Chính sách quyền riêng tư.",
+  "Please confirm you have read the Privacy Policy."
+ ],
+ "ui.gate.need_terms": [
+  "Hãy đánh dấu đồng ý Điều khoản sử dụng.",
+  "Please agree to the Terms of Service."
+ ],
+ "ui.gate.note": [
+  "Năm sinh chỉ dùng để kiểm tra độ tuổi ngay trên máy, không lưu và không gửi đi.",
+  "Your year of birth is only checked on this device. It is not saved or sent."
+ ],
+ "ui.gate.privacy": [
+  "Tôi đã đọc Chính sách quyền riêng tư",
+  "I have read the Privacy Policy"
+ ],
+ "ui.gate.read": [
+  "Xem",
+  "View"
+ ],
+ "ui.gate.start": [
+  "Bắt đầu",
+  "Start"
+ ],
+ "ui.gate.terms": [
+  "Tôi đồng ý với Điều khoản sử dụng",
+  "I agree to the Terms of Service"
+ ],
+ "ui.gate.title": [
+  "Chào mừng tới Dravio",
+  "Welcome to Dravio"
+ ],
+ "ui.gate.too_young": [
+  "Bạn cần lớn hơn để chơi.",
+  "You need to be older to play."
+ ],
+ "ui.gate.too_young_title": [
+  "Chưa thể chơi",
+  "Can't play yet"
+ ],
+ "ui.gear.col.chosen": [
+  "Món chọn",
+  "Selected"
+ ],
+ "ui.gear.col.worn": [
+  "Đang mặc",
+  "Equipped"
+ ],
+ "ui.gear.delta": [
+  "{stat} rồng {a} → {b}",
+  "Dragon {stat} {a} → {b}"
+ ],
+ "ui.gear.empty": [
+  "Trang bị kiếm từ PvE",
+  "Gear drops from PvE"
+ ],
+ "ui.gear.empty_list": [
+  "Chưa có trang bị ô này",
+  "No gear for this slot yet"
+ ],
+ "ui.gear.empty_slot": [
+  "Trống",
+  "Empty"
+ ],
+ "ui.gear.enh_after": [
+  "Còn lại: {gold} vàng · {stones} đá",
+  "Left: {gold} gold · {stones} stones"
+ ],
+ "ui.gear.enh_chance": [
+  "Tỷ lệ {p}%",
+  "Success {p}%"
+ ],
+ "ui.gear.enh_cost": [
+  "Giá",
+  "Cost"
+ ],
+ "ui.gear.enh_max": [
+  "Đã tối đa +10",
+  "Maxed at +10"
+ ],
+ "ui.gear.enh_next": [
+  "Sau cường hóa",
+  "After"
+ ],
+ "ui.gear.enh_note": [
+  "Trượt không mất cấp, không vỡ món.",
+  "A failure keeps the level and the item."
+ ],
+ "ui.gear.enh_now": [
+  "Hiện tại",
+  "Now"
+ ],
+ "ui.gear.enh_pity": [
+  "Đã trượt {k} lần · chắc chắn thành sau {m} lần nữa",
+  "Failed {k} times · guaranteed after {m} more"
+ ],
+ "ui.gear.enh_title": [
+  "Cường hóa {name} +{a} → +{b}",
+  "Enhance {name} +{a} → +{b}"
+ ],
+ "ui.gear.enhance": [
+  "Cường hóa",
+  "Enhance"
+ ],
+ "ui.gear.equip": [
+  "Mặc",
+  "Equip"
+ ],
+ "ui.gear.go_pve": [
+  "Tới PvE",
+  "Go to PvE"
+ ],
+ "ui.gear.list_title": [
+  "Túi · {slot}",
+  "Bag · {slot}"
+ ],
+ "ui.gear.move_confirm": [
+  "Tháo từ {from} và mặc cho {to}?",
+  "Remove from {from} and equip on {to}?"
+ ],
+ "ui.gear.move_title": [
+  "Chuyển trang bị",
+  "Move gear"
+ ],
+ "ui.gear.need_level": [
+  "Cần rồng cấp {n}",
+  "Requires dragon Lv {n}"
+ ],
+ "ui.gear.open": [
+  "Mở Trang bị",
+  "Open Gear"
+ ],
+ "ui.gear.pick": [
+  "Chọn một món trong túi",
+  "Pick an item from the bag"
+ ],
+ "ui.gear.preset": [
+  "Bộ {n}",
+  "Set {n}"
+ ],
+ "ui.gear.slot.attack": [
+  "Tấn công",
+  "Attack"
+ ],
+ "ui.gear.slot.defense": [
+  "Phòng thủ",
+  "Defense"
+ ],
+ "ui.gear.slot.support": [
+  "Hỗ trợ",
+  "Support"
+ ],
+ "ui.gear.slot_locked": [
+  "Mở ở cấp {n}",
+  "Unlocks at Lv {n}"
+ ],
+ "ui.gear.stat.build_pct": [
+  "Tốc độ xây",
+  "Build speed"
+ ],
+ "ui.gear.stat.production_pct": [
+  "Sản lượng",
+  "Production"
+ ],
+ "ui.gear.stone": [
+  "đá cường hóa",
+  "enhancement stones"
+ ],
+ "ui.gear.title": [
+  "Trang bị · {name}",
+  "Gear · {name}"
+ ],
+ "ui.gear.unequip": [
+  "Tháo",
+  "Unequip"
+ ],
+ "ui.gear.worn_by": [
+  "Đang mặc: {name}",
+  "Worn by: {name}"
+ ],
+ "ui.gear.worn_here": [
+  "Đang mặc",
+  "Equipped"
+ ],
+ "ui.gene.activity": [
+  "Hoạt bát",
+  "Activity"
+ ],
+ "ui.gene.atk": [
+  "Tấn công",
+  "Attack"
+ ],
+ "ui.gene.base_color": [
+  "Màu chính",
+  "Main color"
+ ],
+ "ui.gene.build": [
+  "Xây dựng",
+  "Building"
+ ],
+ "ui.gene.cargo": [
+  "Sức tải",
+  "Cargo"
+ ],
+ "ui.gene.cat.look": [
+  "Gen ngoại hình, di truyền từ bố mẹ.",
+  "Appearance gene, inherited from parents."
+ ],
+ "ui.gene.cat.stat": [
+  "Gen năng lực (0–10), di truyền từ bố mẹ.",
+  "Ability gene (0–10), inherited from parents."
+ ],
+ "ui.gene.cat.trait": [
+  "Gen tính cách, di truyền từ bố mẹ.",
+  "Temperament gene, inherited from parents."
+ ],
+ "ui.gene.children": [
+  "Rồng con ({n})",
+  "Offspring ({n})"
+ ],
+ "ui.gene.col.affinity": [
+  "Ái lực",
+  "Affinity"
+ ],
+ "ui.gene.col.element": [
+  "Nguyên tố",
+  "Element"
+ ],
+ "ui.gene.col.mastery": [
+  "Thành thạo",
+  "Mastery"
+ ],
+ "ui.gene.col.resist": [
+  "Kháng",
+  "Resist"
+ ],
+ "ui.gene.def": [
+  "Phòng thủ",
+  "Defense"
+ ],
+ "ui.gene.elements": [
+  "Nguyên tố",
+  "Elements"
+ ],
+ "ui.gene.energy_recovery": [
+  "Hồi năng lượng",
+  "Energy recovery"
+ ],
+ "ui.gene.eye_color": [
+  "Màu mắt",
+  "Eye color"
+ ],
+ "ui.gene.first_page": [
+  "Đây là trang đầu của danh sách rồng con.",
+  "This is the first page of offspring."
+ ],
+ "ui.gene.food_efficiency": [
+  "Tiết kiệm ăn",
+  "Food efficiency"
+ ],
+ "ui.gene.gather": [
+  "Khai thác",
+  "Gathering"
+ ],
+ "ui.gene.growth": [
+  "Lớn nhanh",
+  "Growth"
+ ],
+ "ui.gene.horn": [
+  "Sừng",
+  "Horns"
+ ],
+ "ui.gene.hp": [
+  "Sinh lực",
+  "Vitality"
+ ],
+ "ui.gene.known": [
+  "Gen đã biết {a}/{b}",
+  "Known genes {a}/{b}"
+ ],
+ "ui.gene.last_page": [
+  "Đây là trang cuối của danh sách rồng con.",
+  "This is the last page of offspring."
+ ],
+ "ui.gene.matches": [
+  "Giống nhau ở {traits}",
+  "Shared traits · {traits}"
+ ],
+ "ui.gene.pair": [
+  "Xem lại cặp bố mẹ",
+  "View parents as a pair"
+ ],
+ "ui.gene.parents": [
+  "Bố mẹ",
+  "Parents"
+ ],
+ "ui.gene.pattern_a": [
+  "Hoa văn A",
+  "Pattern A"
+ ],
+ "ui.gene.pattern_b": [
+  "Hoa văn B",
+  "Pattern B"
+ ],
+ "ui.gene.primary": [
+  "chủ",
+  "main"
+ ],
+ "ui.gene.production": [
+  "Sản xuất",
+  "Production"
+ ],
+ "ui.gene.released": [
+  "Đã thả",
+  "Released"
+ ],
+ "ui.gene.scale_a": [
+  "Vảy A",
+  "Scales A"
+ ],
+ "ui.gene.scale_b": [
+  "Vảy B",
+  "Scales B"
+ ],
+ "ui.gene.score": [
+  "{n}/10",
+  "{n}/10"
+ ],
+ "ui.gene.secondary_color": [
+  "Màu phụ",
+  "Accent color"
+ ],
+ "ui.gene.sociability": [
+  "Hòa đồng",
+  "Sociability"
+ ],
+ "ui.gene.speed": [
+  "Tốc độ",
+  "Speed"
+ ],
+ "ui.gene.tail": [
+  "Đuôi",
+  "Tail"
+ ],
+ "ui.gene.tree": [
+  "Xem phả hệ",
+  "View family tree"
+ ],
+ "ui.gene.vfx": [
+  "Hiệu ứng",
+  "Effect"
+ ],
+ "ui.gene.wild": [
+  "Hoang dã",
+  "Wild"
+ ],
+ "ui.godot.change_invite": [
+  "Đổi mã mời",
+  "Change invite"
+ ],
+ "ui.godot.connecting": [
+  "Đang vào đảo…",
+  "Opening your island…"
+ ],
+ "ui.godot.done": [
+  "Khám phá đảo",
+  "Explore the island"
+ ],
+ "ui.godot.empty_dragons": [
+  "Chưa có rồng. Hãy ấp quả trứng đầu tiên nhé!",
+  "No dragons yet. Hatch your first egg!"
+ ],
+ "ui.godot.fed": [
+  "{name} no bụng rồi!",
+  "{name} is full!"
+ ],
+ "ui.godot.find_egg": [
+  "Có gì đó lấp ló trong bụi cây. Chạm để xem!",
+  "Something is hiding in the bush. Tap to look!"
+ ],
+ "ui.godot.harvest_all": [
+  "Thu hoạch hết",
+  "Harvest all"
+ ],
+ "ui.godot.harvested": [
+  "Đã thu hoạch",
+  "Harvested"
+ ],
+ "ui.godot.intro": [
+  "Hòn đảo nhỏ đang chờ một thủ lĩnh.",
+  "A little island is waiting for its leader."
+ ],
+ "ui.godot.invite_title": [
+  "Vào bản thử",
+  "Join the test"
+ ],
+ "ui.godot.no_room": [
+  "Không còn chỗ trống để xây.",
+  "There is no free spot left."
+ ],
+ "ui.godot.not_ported": [
+  "Màn này đang được chuyển sang bản mới.",
+  "This screen is still moving to the new version."
+ ],
+ "ui.godot.place_egg": [
+  "Chạm Tổ rồng để đặt trứng vào ấp.",
+  "Tap the Dragon Nest to place the egg."
+ ],
+ "ui.godot.place_hint": [
+  "Chạm ô trống để đổi chỗ xây {name}",
+  "Tap an empty spot to move {name}"
+ ],
+ "ui.godot.pve_later": [
+  "Trận đấu đang được chuyển sang bản mới. Bạn xem trước các màn ở đây.",
+  "Battles are being moved to the new version. You can preview the stages here."
+ ],
+ "ui.godot.satiety": [
+  "Độ no",
+  "Fullness"
+ ],
+ "ui.godot.saved_note": [
+  "Mã mời được giữ trên máy này. Đừng chia sẻ mã với người khác.",
+  "The invite stays on this device. Do not share it."
+ ],
+ "ui.godot.server": [
+  "Địa chỉ máy chủ",
+  "Server address"
+ ],
+ "ui.godot.server_invalid": [
+  "Địa chỉ cần bắt đầu bằng https://",
+  "The address must start with https://"
+ ],
+ "ui.godot.stage_locked": [
+  "Chưa mở",
+  "Locked"
+ ],
+ "ui.godot.stage_open": [
+  "Đã mở",
+  "Open"
+ ],
+ "ui.godot.stage_won": [
+  "Đã thắng",
+  "Won"
+ ],
+ "ui.godot.start": [
+  "Bắt đầu",
+  "Start"
+ ],
+ "ui.godot.time_left": [
+  "Còn {t}",
+  "{t} left"
+ ],
+ "ui.growth.battle": [
+  "Xếp đội PvE",
+  "Set up a PvE team"
+ ],
+ "ui.growth.choose": [
+  "Tự xếp đội",
+  "Choose team"
+ ],
+ "ui.growth.companion": [
+  "Rồng đã nghe tiếng gọi!",
+  "Your dragon heard you!"
+ ],
+ "ui.growth.early": [
+  "Rồng non có thể tập vỗ cánh. Đến tuổi thiếu niên, rồng có thể vào đội.",
+  "Hatchlings can practise flapping. Juveniles can join the team."
+ ],
+ "ui.growth.food": [
+  "Thức ăn · {n}",
+  "Food · {n}"
+ ],
+ "ui.growth.full": [
+  "Đội đã đủ rồng. Chọn một ô để đổi.",
+  "The team is full. Choose a slot to change."
+ ],
+ "ui.growth.local": [
+  "Tuổi và cấp do máy chủ xác nhận. Đồng bộ để cập nhật.",
+  "The server confirms age and level. Sync for an update."
+ ],
+ "ui.growth.mature": [
+  "Đã trưởng thành. Có thể chiến đấu và tìm bạn cùng họ.",
+  "Fully grown. Join a battle or find a mate in the same family."
+ ],
+ "ui.growth.next": [
+  "Tua đến tuổi {age} (bản thử)",
+  "Skip to {age} (Demo)"
+ ],
+ "ui.growth.normal": [
+  "Cho ăn để duy trì sức khỏe khi rồng lớn.",
+  "Feed your dragon to keep it healthy as it grows."
+ ],
+ "ui.growth.party": [
+  "Vào đội cùng rồng này",
+  "Add to PvE team"
+ ],
+ "ui.growth.pause": [
+  "Hoàn thành công việc đang chờ để tua thời gian.",
+  "Finish pending tasks before skipping time."
+ ],
+ "ui.growth.pet": [
+  "Vuốt ve",
+  "Pet"
+ ],
+ "ui.growth.practice": [
+  "Tập vỗ cánh",
+  "Flap wings"
+ ],
+ "ui.growth.ready": [
+  "{name} đã lớn thành {age}!",
+  "{name} is now a {age}!"
+ ],
+ "ui.growth.stale": [
+  "Trạng thái rồng đã đổi. Hãy kiểm tra lại.",
+  "Your dragon’s condition has changed. Check again."
+ ],
+ "ui.growth.title": [
+  "Nuôi rồng",
+  "Raise a dragon"
+ ],
+ "ui.growth.training": [
+  "Huấn luyện kỹ năng",
+  "Train skills"
+ ],
+ "ui.growth.until": [
+  "Đến giai đoạn {age} · {t}",
+  "Until {age} · {t}"
+ ],
+ "ui.growth.well_fed": [
+  "Giữ độ no từ 75 để lớn sớm hơn 10%.",
+  "Keep fullness at 75 or above to grow 10% sooner."
+ ],
+ "ui.growth.wings": [
+  "Rồng đang tập cất cánh!",
+  "Your dragon is practising take-off!"
+ ],
+ "ui.growth.with_parent": [
+  "Ra trận cùng {name}",
+  "Team up with {name}"
+ ],
+ "ui.growth.xp": [
+  "{level}   ·   {xp} XP",
+  "{level}   ·   {xp} XP"
+ ],
+ "ui.growth.young": [
+  "Có thể vào trận. Chọn kỹ năng trước khi xếp đội.",
+  "Ready for a team. Choose skills before setting your lineup."
+ ],
+ "ui.gtree.center": [
+  "Về giữa",
+  "Recenter"
+ ],
+ "ui.gtree.expand": [
+  "+ Tải đời trước",
+  "+ Load earlier generation"
+ ],
+ "ui.gtree.legend": [
+  "Chấm màu: nguyên tố chủ · Ô mờ: rồng đã thả · +: còn đời trước",
+  "Dot: main element · Faded: released dragon · +: earlier generations"
+ ],
+ "ui.gtree.title": [
+  "Phả hệ · {name}",
+  "Family tree · {name}"
+ ],
+ "ui.guide.build": [
+  "Chọn vị trí xây {name}",
+  "Choose a site for {name}"
+ ],
+ "ui.guide.focus": [
+  "Đi tới {name}",
+  "Go to {name}"
+ ],
+ "ui.guide.fold": [
+  "Thu gọn lịch sử",
+  "Hide history"
+ ],
+ "ui.guide.hint": [
+  "Chọn một đích để theo dõi trên đảo.",
+  "Choose a destination to track on the island."
+ ],
+ "ui.guide.history": [
+  "Xem nhiệm vụ đã nhận ({n})",
+  "Show claimed quests ({n})"
+ ],
+ "ui.guide.job": [
+  "Xem công việc đang làm",
+  "View current job"
+ ],
+ "ui.guide.no_progress": [
+  "Đây là mốc gợi ý. Đảo này chưa hiển thị tiến độ từng phần.",
+  "Suggested milestones. This island has no partial progress to display yet."
+ ],
+ "ui.guide.reward": [
+  "Xem phần thưởng",
+  "View reward"
+ ],
+ "ui.guide.suggestions": [
+  "Mốc tiếp theo",
+  "Next milestones"
+ ],
+ "ui.guide.tracking": [
+  "Đang theo dõi",
+  "Tracking"
+ ],
+ "ui.guide.unpin": [
+  "Bỏ theo dõi",
+  "Stop tracking"
+ ],
+ "ui.hatch.active_full": [
+  "Đàn hoạt động đầy: rồng mới sẽ vào khu bảo tồn",
+  "Active roster full: the new dragon will go to the sanctuary"
+ ],
+ "ui.hatch.cap_full": [
+  "Sức chứa sở hữu đã đầy ({a}/{b}). Trứng vẫn an toàn.",
+  "Ownership capacity is full ({a}/{b}). Your eggs are safe."
+ ],
+ "ui.hatch.caps": [
+  "Sở hữu {a}/{b} · Hoạt động {active}/{active_cap} · Kho trứng {c}/{d}",
+  "Owned {a}/{b} · Active {active}/{active_cap} · Eggs {c}/{d}"
+ ],
+ "ui.hatch.claim": [
+  "Nhận rồng",
+  "Claim dragon"
+ ],
+ "ui.hatch.continues": [
+  "Bạn có thể về đảo. Trứng vẫn được ấp trong tổ.",
+  "You can return to the island. The egg will keep incubating."
+ ],
+ "ui.hatch.cracking": [
+  "Vỏ trứng đang nứt…",
+  "The shell is cracking…"
+ ],
+ "ui.hatch.empty": [
+  "Chưa có trứng. Trứng kiếm từ PvE lần đầu thắng và lai tạo.",
+  "No eggs yet. Earn eggs from first PvE wins and breeding."
+ ],
+ "ui.hatch.family": [
+  "Họ {f}",
+  "Family {f}"
+ ],
+ "ui.hatch.first_win": [
+  "Tổ còn trống. Thắng một màn PvE lần đầu để nhận trứng.",
+  "Your nest is empty. Win a PvE stage for the first time to earn an egg."
+ ],
+ "ui.hatch.go_pve": [
+  "Tới PvE",
+  "Go to PvE"
+ ],
+ "ui.hatch.joined": [
+  "Rồng non đã về đảo. Khi lớn đến tuổi Thiếu niên, rồng có thể vào đội PvE.",
+  "Your hatchling is on the island. It can join your PvE team once it reaches Juvenile."
+ ],
+ "ui.hatch.next": [
+  "Ấp trứng tiếp theo",
+  "Hatch another egg"
+ ],
+ "ui.hatch.no_slot": [
+  "Không còn ô ấp trống",
+  "No free nest"
+ ],
+ "ui.hatch.pick_egg": [
+  "Chọn một trứng",
+  "Pick an egg"
+ ],
+ "ui.hatch.ready": [
+  "Đã nở",
+  "Hatched"
+ ],
+ "ui.hatch.recover": [
+  "Đồng bộ lại để kiểm tra trứng và rồng của bạn.",
+  "Sync again to check your eggs and dragons."
+ ],
+ "ui.hatch.sanctuary": [
+  "Đàn trên đảo đã đầy. Rồng non đang ở khu bảo tồn.",
+  "Your island roster is full. The hatchling is in the sanctuary."
+ ],
+ "ui.hatch.size.large": [
+  "Cỡ lớn",
+  "Large"
+ ],
+ "ui.hatch.size.medium": [
+  "Cỡ vừa",
+  "Medium"
+ ],
+ "ui.hatch.size.small": [
+  "Cỡ nhỏ",
+  "Small"
+ ],
+ "ui.hatch.slot_empty": [
+  "+ Ô trống",
+  "+ Empty nest"
+ ],
+ "ui.hatch.slots": [
+  "Ô ấp",
+  "Nests"
+ ],
+ "ui.hatch.sort": [
+  "Sắp: {s}",
+  "Sort: {s}"
+ ],
+ "ui.hatch.sort.newest": [
+  "Mới nhất",
+  "Newest"
+ ],
+ "ui.hatch.sort.rarity": [
+  "Độ hiếm",
+  "Rarity"
+ ],
+ "ui.hatch.sort.time": [
+  "Ấp nhanh nhất",
+  "Fastest"
+ ],
+ "ui.hatch.source.breed": [
+  "Nguồn: lai tạo",
+  "Source: breeding"
+ ],
+ "ui.hatch.source.mail": [
+  "Nguồn: thư",
+  "Source: mail"
+ ],
+ "ui.hatch.source.pve": [
+  "Nguồn: thắng PvE lần đầu",
+  "Source: first PvE win"
+ ],
+ "ui.hatch.source.quest": [
+  "Nguồn: nhiệm vụ",
+  "Source: quest"
+ ],
+ "ui.hatch.source.tutorial": [
+  "Nguồn: hướng dẫn",
+  "Source: tutorial"
+ ],
+ "ui.hatch.start": [
+  "Ấp",
+  "Hatch"
+ ],
+ "ui.hatch.storage": [
+  "Kho trứng {c}/{d}",
+  "Eggs {c}/{d}"
+ ],
+ "ui.hatch.time": [
+  "Thời gian ấp {t}",
+  "Hatch time {t}"
+ ],
+ "ui.hatch.title": [
+  "Ấp trứng",
+  "Hatchery"
+ ],
+ "ui.hatch.unknown": [
+  "Trứng lai chưa rõ loài",
+  "Bred egg, species unknown"
+ ],
+ "ui.history.capped": [
+  "Hết lượt thưởng lặp",
+  "No repeat rewards left"
+ ],
+ "ui.history.earned": [
+  "Nhận: {rewards}",
+  "Earned: {rewards}"
+ ],
+ "ui.history.empty": [
+  "Đánh trận PvE đầu tiên để có lịch sử.",
+  "Fight your first PvE battle to start a history."
+ ],
+ "ui.history.faster": [
+  "Nhanh hơn {t} so với lần trước",
+  "{t} faster than last win"
+ ],
+ "ui.history.first": [
+  "Thắng lần đầu",
+  "First win"
+ ],
+ "ui.history.foes": [
+  "HP địch còn lại  ·  {n}%",
+  "Enemy HP remaining  ·  {n}%"
+ ],
+ "ui.history.hp": [
+  "Cuối trận  ·  {n}% HP",
+  "At finish  ·  {n}% HP"
+ ],
+ "ui.history.limit": [
+  "{n} trận gần nhất",
+  "Last {n} battles"
+ ],
+ "ui.history.play": [
+  "Xem lại 3D",
+  "Watch in 3D"
+ ],
+ "ui.history.prepare": [
+  "Dùng lại đội hình",
+  "Reuse lineup"
+ ],
+ "ui.history.roster": [
+  "Đội hình khi ra trận",
+  "Lineup at the start"
+ ],
+ "ui.history.score": [
+  "Thắng {wins}  ·  Thua {losses}",
+  "Wins {wins}  ·  Losses {losses}"
+ ],
+ "ui.history.slot": [
+  "Ô {n}  ·  {name}",
+  "Slot {n}  ·  {name}"
+ ],
+ "ui.history.slower": [
+  "Chậm hơn {t} so với lần trước",
+  "{t} slower than last win"
+ ],
+ "ui.history.summary": [
+  "Trận này chỉ còn tóm tắt",
+  "Summary only"
+ ],
+ "ui.history.timeout": [
+  "Hết giờ",
+  "Time ran out"
+ ],
+ "ui.hud.badge.new": [
+  "Mới",
+  "New"
+ ],
+ "ui.hud.builders": [
+  "Thợ",
+  "Builders"
+ ],
+ "ui.hud.level": [
+  "Cấp {n}",
+  "Lv {n}"
+ ],
+ "ui.hud.main.build": [
+  "Xây",
+  "Build"
+ ],
+ "ui.hud.main.dragons": [
+  "Rồng",
+  "Dragons"
+ ],
+ "ui.hud.main.pve": [
+  "PvE",
+  "PvE"
+ ],
+ "ui.hud.main.todo": [
+  "Việc cần làm",
+  "To-do"
+ ],
+ "ui.hud.main.world": [
+  "Quần đảo",
+  "Archipelago"
+ ],
+ "ui.hud.side.bag": [
+  "Túi",
+  "Bag"
+ ],
+ "ui.hud.side.codex": [
+  "Sách rồng",
+  "Dragon Book"
+ ],
+ "ui.hud.side.mail": [
+  "Hộp thư",
+  "Mail"
+ ],
+ "ui.hud.side.quest": [
+  "Nhiệm vụ",
+  "Quests"
+ ],
+ "ui.hud.side.settings": [
+  "Cài đặt",
+  "Settings"
+ ],
+ "ui.jobs.harvest": [
+  "Chờ thu hoạch · {n}",
+  "Ready to collect · {n}"
+ ],
+ "ui.jobs.harvest_empty": [
+  "Chưa có sản lượng ở lần đồng bộ gần nhất.",
+  "No stored resources at the last sync."
+ ],
+ "ui.jobs.harvest_scope": [
+  "Thu từ mọi công trình, kể cả phần vừa sản xuất sau lần đồng bộ.",
+  "Collect from all producers, including new output since the last sync."
+ ],
+ "ui.journey.builder": [
+  "Thợ xây thứ {n}",
+  "Builder #{n}"
+ ],
+ "ui.journey.chip": [
+  "Hành trình {n}/{total}",
+  "Journey {n}/{total}"
+ ],
+ "ui.journey.clear": [
+  "Dọn",
+  "Clear"
+ ],
+ "ui.journey.clearing": [
+  "Đang dọn cây đổ…",
+  "Clearing fallen tree…"
+ ],
+ "ui.journey.collapse": [
+  "Ẩn",
+  "Hide"
+ ],
+ "ui.journey.done": [
+  "Hoàn thành: {goal}",
+  "Done: {goal}"
+ ],
+ "ui.journey.egg": [
+  "1 trứng phổ thông",
+  "1 common egg"
+ ],
+ "ui.journey.hq": [
+  "Nâng Nhà chính lên cấp {n}",
+  "Upgrade the Main Hall to level {n}"
+ ],
+ "ui.journey.pave": [
+  "Lát",
+  "Pave"
+ ],
+ "ui.journey.road": [
+  "5 ô đường · 50 vàng",
+  "5 tiles · 50 gold"
+ ],
+ "ui.journey.step": [
+  "Bước {n}/{total} · {goal}",
+  "Step {n}/{total} · {goal}"
+ ],
+ "ui.journey.tree": [
+  "Cây đổ · 50 vàng · 30 giây",
+  "Tree · 50 gold · 30s"
+ ],
+ "ui.launch.closed_body": [
+  "Bản cài này chưa được mở kết nối. Hãy dùng đường dẫn thử nghiệm mới nhất mà bạn nhận được.",
+  "This build isn't connected yet. Use the latest test link you received."
+ ],
+ "ui.launch.closed_title": [
+  "Bản thử chưa mở",
+  "Test not open yet"
+ ],
+ "ui.launch.error_title": [
+  "Chưa vào được đảo",
+  "Couldn't open your island"
+ ],
+ "ui.launch.invite_invalid": [
+  "Mã mời gồm 64 ký tự, chỉ có số và chữ thường a–f. Hãy dán lại nguyên mã.",
+  "An invite code has 64 characters: digits and lowercase a–f only. Paste the whole code again."
+ ],
+ "ui.launch.invite_placeholder": [
+  "Dán mã mời vào đây",
+  "Paste your invite code here"
+ ],
+ "ui.layout_preview.exit": [
+  "Thoát bố trí thử",
+  "Exit layout preview"
+ ],
+ "ui.layout_preview.hint": [
+  "Kéo hình mẫu hoặc nhập ô để thử. Không xây, không tốn tài nguyên, không lưu vị trí.",
+  "Drag the model or enter a cell to try it. Nothing is built, spent, or saved."
+ ],
+ "ui.layout_preview.title": [
+  "Bố trí thử",
+  "Test layout"
+ ],
+ "ui.lc.err.length": [
+  "Tên cần 3–16 ký tự",
+  "Name needs 3–16 characters"
+ ],
+ "ui.lc.model.f": [
+  "Mẫu nữ",
+  "Female"
+ ],
+ "ui.lc.model.m": [
+  "Mẫu nam",
+  "Male"
+ ],
+ "ui.lc.name": [
+  "Tên thủ lĩnh",
+  "Leader name"
+ ],
+ "ui.lc.name_hint": [
+  "{min}–{max} ký tự",
+  "{min}–{max} characters"
+ ],
+ "ui.lc.need_fix": [
+  "Sửa tên theo dòng báo đỏ",
+  "Fix the name as shown in red"
+ ],
+ "ui.lc.need_model": [
+  "Chọn một mẫu thủ lĩnh",
+  "Pick a leader model"
+ ],
+ "ui.lc.need_name": [
+  "Nhập tên thủ lĩnh",
+  "Enter a leader name"
+ ],
+ "ui.lc.title": [
+  "Tạo thủ lĩnh",
+  "Create your leader"
+ ],
+ "ui.leader.copied": [
+  "Đã sao chép mã người chơi",
+  "Player ID copied"
+ ],
+ "ui.leader.copy": [
+  "Sao chép",
+  "Copy"
+ ],
+ "ui.leader.days": [
+  "{n} ngày",
+  "{n} days"
+ ],
+ "ui.leader.equipped": [
+  "Đang đeo",
+  "Worn"
+ ],
+ "ui.leader.history_empty": [
+  "Chưa có sự kiện lớn trong 30 ngày qua",
+  "No major events in the last 30 days"
+ ],
+ "ui.leader.max": [
+  "Tối đa",
+  "Max"
+ ],
+ "ui.leader.no_title": [
+  "Chưa đeo danh hiệu",
+  "No title worn"
+ ],
+ "ui.leader.note": [
+  "Cấp thủ lĩnh không làm rồng mạnh hơn.",
+  "Leader level doesn't make dragons stronger."
+ ],
+ "ui.leader.owned": [
+  "Đã có",
+  "Owned"
+ ],
+ "ui.leader.ready": [
+  "Đã đạt",
+  "Achieved"
+ ],
+ "ui.leader.stat.codex": [
+  "Sách rồng",
+  "Dragon Book"
+ ],
+ "ui.leader.stat.days": [
+  "Ngày chơi",
+  "Days played"
+ ],
+ "ui.leader.stat.dragons": [
+  "Số rồng",
+  "Dragons"
+ ],
+ "ui.leader.stat.hq": [
+  "Nhà chính",
+  "Main Hall"
+ ],
+ "ui.leader.tab.history": [
+  "Lịch sử",
+  "History"
+ ],
+ "ui.leader.tab.profile": [
+  "Hồ sơ",
+  "Profile"
+ ],
+ "ui.leader.tab.titles": [
+  "Danh hiệu",
+  "Titles"
+ ],
+ "ui.leader.title": [
+  "Thủ lĩnh",
+  "Leader"
+ ],
+ "ui.leader.titles_head": [
+  "Đã có {a}/{b} danh hiệu",
+  "{a}/{b} titles owned"
+ ],
+ "ui.leader.uid": [
+  "Mã người chơi: {id}",
+  "Player ID: {id}"
+ ],
+ "ui.leader.view_public": [
+  "Xem như người khác thấy",
+  "View as others see it"
+ ],
+ "ui.leader.view_self": [
+  "Quay lại hồ sơ của tôi",
+  "Back to my profile"
+ ],
+ "ui.ledger.protect_hint": [
+  "Ngưỡng bảo vệ xem ở Kho",
+  "See protection limits at the Warehouse"
+ ],
+ "ui.ledger.title": [
+  "Tài nguyên",
+  "Resources"
+ ],
+ "ui.ledger.to_storage": [
+  "Tới Kho",
+  "Warehouse"
+ ],
+ "ui.legal.draft": [
+  "Bản tóm tắt cho đợt thử kín, cập nhật 23/12/2026. Bản đầy đủ sẽ được công bố trước khi game mở rộng rãi.",
+  "Summary for the closed test, updated 23 Dec 2026. The full version will be published before the wider release."
+ ],
+ "ui.legal.open_web": [
+  "Mở bản đầy đủ trên web",
+  "Open the full version online"
+ ],
+ "ui.legal.privacy.1.b": [
+  "Mã người chơi, tên thủ lĩnh và tiến trình chơi: đảo, rồng, tài nguyên, nhiệm vụ, trận đấu và các thao tác trong game. Dữ liệu này dùng để lưu tiến trình, giữ công bằng và hỗ trợ bạn.",
+  "Your player ID, leader name and game progress: island, dragons, resources, quests, battles and in-game actions. It is used to save progress, keep the game fair and support you."
+ ],
+ "ui.legal.privacy.1.h": [
+  "Máy chủ lưu gì",
+  "What the server stores"
+ ],
+ "ui.legal.privacy.2.b": [
+  "Cài đặt, lần bạn đồng ý điều khoản, thao tác đang chờ gửi và mã mời kết bạn trong đường dẫn cài đặt (nếu có). Mã mời vào vương quốc không được lưu.",
+  "Settings, your acceptance of these terms, any action waiting to be sent, and a friend invite from the install link (if any). Your realm invite code is not saved."
+ ],
+ "ui.legal.privacy.2.h": [
+  "Máy của bạn lưu gì",
+  "What your device stores"
+ ],
+ "ui.legal.privacy.3.b": [
+  "Game không đọc danh bạ, vị trí, ảnh hay micro của bạn. Chúng tôi không bán dữ liệu cá nhân.",
+  "The game does not read your contacts, location, photos or microphone. We do not sell personal data."
+ ],
+ "ui.legal.privacy.3.h": [
+  "Dravio không lấy gì",
+  "What Dravio does not collect"
+ ],
+ "ui.legal.privacy.4.b": [
+  "Game dành cho người từ 13 tuổi. Năm sinh bạn nhập chỉ kiểm tra trên máy, không lưu và không gửi đi.",
+  "The game is for players aged 13 and over. The birth year you enter is only checked on your device; it is not saved or sent."
+ ],
+ "ui.legal.privacy.4.h": [
+  "Trẻ em",
+  "Children"
+ ],
+ "ui.legal.privacy.5.b": [
+  "Tài khoản và tiến trình được giữ tới khi bạn yêu cầu xóa. Vào Cài đặt → Hỗ trợ → Xóa tài khoản để tạo yêu cầu.",
+  "Your account and progress are kept until you ask for deletion. Go to Settings → Support → Delete account to create a request."
+ ],
+ "ui.legal.privacy.5.h": [
+  "Xóa dữ liệu",
+  "Deleting your data"
+ ],
+ "ui.legal.privacy.6.b": [
+  "Trong đợt thử kín, hãy liên hệ người đã gửi lời mời thử nghiệm cho bạn.",
+  "During the closed test, contact the person who sent you the test invitation."
+ ],
+ "ui.legal.privacy.6.h": [
+  "Liên hệ",
+  "Contact"
+ ],
+ "ui.legal.privacy.title": [
+  "Chính sách quyền riêng tư",
+  "Privacy Policy"
+ ],
+ "ui.legal.terms.1.b": [
+  "Khi chơi Dravio, bạn đồng ý với điều khoản này và Chính sách quyền riêng tư. Nếu không đồng ý, vui lòng không chơi.",
+  "By playing Dravio you agree to these terms and the Privacy Policy. If you do not agree, please do not play."
+ ],
+ "ui.legal.terms.1.h": [
+  "Chấp nhận",
+  "Acceptance"
+ ],
+ "ui.legal.terms.2.b": [
+  "Bạn phải từ 13 tuổi trở lên. Người chưa đủ tuổi thành niên cần cha mẹ hoặc người giám hộ đồng ý.",
+  "You must be at least 13. If you are a minor where you live, you need permission from a parent or guardian."
+ ],
+ "ui.legal.terms.2.h": [
+  "Độ tuổi",
+  "Age"
+ ],
+ "ui.legal.terms.3.b": [
+  "Giữ kín mã mời của bạn. Không chia sẻ, mua, bán hoặc cho thuê tài khoản. Mỗi tài khoản chỉ chơi trên một thiết bị tại một thời điểm.",
+  "Keep your invite code private. Do not share, buy, sell or rent accounts. An account can be played on one device at a time."
+ ],
+ "ui.legal.terms.3.h": [
+  "Tài khoản và mã mời",
+  "Account and invite code"
+ ],
+ "ui.legal.terms.4.b": [
+  "Rồng, tài nguyên, kim cương và vật phẩm chỉ dùng trong game, không có giá trị tiền mặt và không quy đổi ra tiền.",
+  "Dragons, resources, diamonds and items are for use in the game only. They have no cash value and cannot be exchanged for money."
+ ],
+ "ui.legal.terms.4.h": [
+  "Vật phẩm trong game",
+  "In-game items"
+ ],
+ "ui.legal.terms.5.b": [
+  "Dùng phần mềm gian lận hoặc bot, can thiệp kết nối, cố ý khai thác lỗi, quấy rối hoặc mạo danh người khác.",
+  "Using cheats or bots, tampering with the connection, deliberately exploiting bugs, harassing or impersonating others."
+ ],
+ "ui.legal.terms.5.h": [
+  "Không được làm",
+  "Not allowed"
+ ],
+ "ui.legal.terms.6.b": [
+  "Đây là bản thử kín. Game có thể gián đoạn, bảo trì hoặc thay đổi chỉ số để cân bằng. Quyền của người tiêu dùng theo pháp luật vẫn được giữ nguyên.",
+  "This is a closed test. The game may be interrupted, under maintenance or rebalanced. Your legal consumer rights are not affected."
+ ],
+ "ui.legal.terms.6.h": [
+  "Bản thử nghiệm",
+  "Test build"
+ ],
+ "ui.legal.terms.title": [
+  "Điều khoản sử dụng",
+  "Terms of Service"
+ ],
+ "ui.mail.ago": [
+  "{t} trước",
+  "{t} ago"
+ ],
+ "ui.mail.claim_all": [
+  "Nhận tất cả",
+  "Claim all"
+ ],
+ "ui.mail.claim_all_done": [
+  "Đã nhận {n} thư · {m} thư cần mở",
+  "Claimed {n} mails · {m} need opening"
+ ],
+ "ui.mail.empty": [
+  "Hộp thư trống.",
+  "Your mailbox is empty."
+ ],
+ "ui.mail.expires": [
+  "Còn {n} ngày",
+  "{n} days left"
+ ],
+ "ui.mail.go_nest": [
+  "Tới Tổ rồng",
+  "Go to Dragon Nest"
+ ],
+ "ui.mail.tab.notice": [
+  "Thông báo",
+  "Notices"
+ ],
+ "ui.mail.tab.reward": [
+  "Phần thưởng",
+  "Rewards"
+ ],
+ "ui.mail.title": [
+  "Hộp thư",
+  "Mail"
+ ],
+ "ui.mail.wait.egg_storage_full": [
+  "Kho trứng đầy",
+  "Egg storage is full"
+ ],
+ "ui.mail.waiting": [
+  "Chờ chỗ trống",
+  "Waiting for space"
+ ],
+ "ui.pair.clear": [
+  "Đổi cặp",
+  "Reset pair"
+ ],
+ "ui.pair.different": [
+  "Khác họ",
+  "Different family"
+ ],
+ "ui.pair.family": [
+  "Trứng cùng họ với {name}",
+  "Eggs in the same family as {name}"
+ ],
+ "ui.pair.first": [
+  "Trứng thưởng lần đầu",
+  "First-win egg"
+ ],
+ "ui.pair.hint": [
+  "Chọn hai rồng cùng họ để xem tỉ lệ theo loài.",
+  "Pick two dragons in one family to compare species odds."
+ ],
+ "ui.pair.no_partner": [
+  "Chưa tìm thấy bạn cùng họ trong đàn. Hãy tìm thêm trứng.",
+  "No other dragon in this family yet. Look for eggs."
+ ],
+ "ui.pair.no_source": [
+  "Hiện chưa có nguồn trứng cho họ này trên đảo.",
+  "No egg sources for this family on this island yet."
+ ],
+ "ui.pair.once": [
+  "Mỗi màn chỉ tặng trứng khi thắng lần đầu.",
+  "Each stage awards its egg on the first win only."
+ ],
+ "ui.pair.read_only": [
+  "Máy chủ chưa hỗ trợ kiểm tra huyết thống và tạo trứng lai.",
+  "The server does not support kinship checks or breeding yet."
+ ],
+ "ui.pair.sources": [
+  "Tìm trứng",
+  "Find eggs"
+ ],
+ "ui.pair.title": [
+  "Ghép thử rồng",
+  "Compare dragons"
+ ],
+ "ui.place.confirm": [
+  "Đặt",
+  "Place"
+ ],
+ "ui.place.drag_hint": [
+  "Kéo để di chuyển",
+  "Drag to move"
+ ],
+ "ui.place.outside": [
+  "Ngoài đảo",
+  "Outside the island"
+ ],
+ "ui.place.overlap_building": [
+  "Chồng lên {name}",
+  "Overlaps {name}"
+ ],
+ "ui.place.rotate": [
+  "Xoay",
+  "Rotate"
+ ],
+ "ui.place.valid": [
+  "Hợp lệ",
+  "Valid"
+ ],
+ "ui.prep.auto_fill": [
+  "Điền đội lần trước",
+  "Fill last team"
+ ],
+ "ui.prep.back": [
+  "Sau",
+  "Back"
+ ],
+ "ui.prep.empty_slot": [
+  "+ {n}",
+  "+ {n}"
+ ],
+ "ui.prep.enemies": [
+  "Kẻ địch",
+  "Enemies"
+ ],
+ "ui.prep.family": [
+  "{parent} đồng hành cùng {child}",
+  "{parent} accompanies {child}"
+ ],
+ "ui.prep.fewer": [
+  "Ít hơn số rồng gợi ý ({n})",
+  "Fewer than suggested ({n})"
+ ],
+ "ui.prep.field_guide": [
+  "Kéo ô để đổi chỗ",
+  "Drag slots to swap"
+ ],
+ "ui.prep.fight": [
+  "Bắt đầu trận",
+  "Start battle"
+ ],
+ "ui.prep.front": [
+  "Trước",
+  "Front"
+ ],
+ "ui.prep.match.down": [
+  "Yếu hơn ▼",
+  "Weaker ▼"
+ ],
+ "ui.prep.match.even": [
+  "Ngang",
+  "Even"
+ ],
+ "ui.prep.match.up": [
+  "Mạnh hơn ▲",
+  "Stronger ▲"
+ ],
+ "ui.prep.need_one": [
+  "Chọn ít nhất 1 rồng",
+  "Pick at least 1 dragon"
+ ],
+ "ui.prep.no_skills": [
+  "Chưa trang bị kỹ năng chiến đấu",
+  "No combat skills equipped"
+ ],
+ "ui.prep.reaction.condition": [
+  "{a} gây {status}, rồi {b} đánh trúng",
+  "{a} applies {status}, then {b} hits"
+ ],
+ "ui.prep.reaction.consume": [
+  " · gỡ {status}",
+  " · removes {status}"
+ ],
+ "ui.prep.reaction.effect.extend": [
+  "{status} kéo dài thêm {s} giây",
+  "{status} lasts {s}s longer"
+ ],
+ "ui.prep.reaction.effect.freeze": [
+  "Đóng băng kẻ địch {s} giây",
+  "Freezes the enemy for {s}s"
+ ],
+ "ui.prep.reaction.effect.multiplier": [
+  "Sát thương nguyên tố ×{v}",
+  "Elemental damage ×{v}"
+ ],
+ "ui.prep.reaction.effect.spread": [
+  "Lan {status} sang {n} kẻ địch khác",
+  "Spreads {status} to {n} more enemy"
+ ],
+ "ui.prep.reaction.maybe": [
+  "Có thể",
+  "Possible"
+ ],
+ "ui.prep.reaction.more": [
+  "+{n} phản ứng khác",
+  "+{n} more"
+ ],
+ "ui.prep.reason.age": [
+  "Chưa đủ tuổi (cần Thiếu niên)",
+  "Too young (needs Juvenile)"
+ ],
+ "ui.prep.reason.busy": [
+  "Đang làm việc",
+  "Working"
+ ],
+ "ui.prep.reason.evolving": [
+  "Đang tiến hóa",
+  "Evolving"
+ ],
+ "ui.prep.reason.health": [
+  "Sức khỏe dưới 40",
+  "Health below 40"
+ ],
+ "ui.prep.reason.in_team": [
+  "Đã trong đội",
+  "Already in team"
+ ],
+ "ui.prep.record": [
+  "Đã xếp đội cũ. Kiểm tra trước khi đấu.",
+  "Last lineup loaded. Check it before fighting."
+ ],
+ "ui.prep.record_missing": [
+  "Vài rồng chưa ra trận được.",
+  "Some dragons are unavailable."
+ ],
+ "ui.prep.record_stale": [
+  "Không còn đội hình này. Chọn lại rồng.",
+  "Lineup unavailable. Choose a new team."
+ ],
+ "ui.prep.suggest_add": [
+  "Thêm {n} rồng vào đội",
+  "Add {n} dragons to team"
+ ],
+ "ui.prep.suggest_changed": [
+  "Đàn rồng vừa đổi. Xem lại đề xuất.",
+  "Roster changed. Check the suggestion."
+ ],
+ "ui.prep.suggest_member": [
+  "Ô {slot} · {name} · {lv} · {match}",
+  "Slot {slot} · {name} · {lv} · {match}"
+ ],
+ "ui.prep.suggest_note": [
+  "Chỉ thêm vào ô trống",
+  "Fills empty slots only"
+ ],
+ "ui.prep.suggest_title": [
+  "Rồng đề xuất",
+  "Suggested dragons"
+ ],
+ "ui.prep.tactic.lowest_hp": [
+  "Máu thấp nhất",
+  "Lowest HP"
+ ],
+ "ui.prep.tactic.lowest_hp.desc": [
+  "Kết liễu kẻ yếu",
+  "Finish off the weakest"
+ ],
+ "ui.prep.tactic.nearest": [
+  "Gần nhất",
+  "Nearest"
+ ],
+ "ui.prep.tactic.nearest.desc": [
+  "Đánh kẻ địch gần nhất",
+  "Attack the closest enemy"
+ ],
+ "ui.prep.tactic.protect_ally": [
+  "Bảo vệ đồng đội",
+  "Protect allies"
+ ],
+ "ui.prep.tactic.protect_ally.desc": [
+  "Đánh kẻ đang nhắm đồng đội yếu nhất",
+  "Hit whoever targets your weakest ally"
+ ],
+ "ui.prep.tactic.strongest": [
+  "Mạnh nhất",
+  "Strongest"
+ ],
+ "ui.prep.tactic.strongest.desc": [
+  "Nhắm kẻ có tấn công cao nhất",
+  "Target the hardest hitter"
+ ],
+ "ui.prep.tactics": [
+  "Mục tiêu: {t}",
+  "Target: {t}"
+ ],
+ "ui.prep.training": [
+  "Kỹ năng trong đội",
+  "Squad skills"
+ ],
+ "ui.prep.training_open": [
+  "Mở huấn luyện",
+  "Open training"
+ ],
+ "ui.prep.training_slots": [
+  "Đánh {combat} · Việc {work} · Trống {empty}",
+  "Combat {combat} · Work {work} · Empty {empty}"
+ ],
+ "ui.prep.training_unknown": [
+  "Có kỹ năng chưa dùng được trong trận",
+  "A skill is inactive in battle"
+ ],
+ "ui.progress.cond.builder": [
+  "Thợ rảnh: {n}",
+  "Free builders: {n}"
+ ],
+ "ui.progress.cond.res_ok": [
+  "Đủ tài nguyên",
+  "Enough resources"
+ ],
+ "ui.progress.cond.res_short": [
+  "Chưa đủ tài nguyên",
+  "Not enough resources"
+ ],
+ "ui.progress.current": [
+  "Nhà chính cấp {n}",
+  "Main Hall Lv {n}"
+ ],
+ "ui.progress.go_hq": [
+  "Tới Nhà chính",
+  "Go to Main Hall"
+ ],
+ "ui.progress.max": [
+  "Nhà chính đã đạt cấp cao nhất của bản này",
+  "The Main Hall is at the highest level in this version"
+ ],
+ "ui.progress.next": [
+  "Mốc kế tiếp: Nhà chính cấp {n}",
+  "Next milestone: Main Hall Lv {n}"
+ ],
+ "ui.progress.open": [
+  "Tiến trình",
+  "Progress"
+ ],
+ "ui.progress.title": [
+  "Tiến trình",
+  "Progress"
+ ],
+ "ui.progress.u.active": [
+  "Đàn hoạt động {a} → {b}",
+  "Active dragons {a} → {b}"
+ ],
+ "ui.progress.u.building": [
+  "Công trình mới: {name}",
+  "New building: {name}"
+ ],
+ "ui.progress.u.expansion": [
+  "Mở rộng đảo {n} × {n}",
+  "Island expansion {n} × {n}"
+ ],
+ "ui.progress.u.level_cap": [
+  "Công trình khác lên tối đa cấp {n}",
+  "Other buildings up to Lv {n}"
+ ],
+ "ui.progress.u.owned": [
+  "Sức chứa sở hữu {a} → {b}",
+  "Dragon capacity {a} → {b}"
+ ],
+ "ui.progress.u.pve": [
+  "Màn PvE {name}",
+  "PvE stage {name}"
+ ],
+ "ui.progress.u.second": [
+  "Thêm 1 {name}",
+  "One more {name}"
+ ],
+ "ui.progress.unlocks": [
+  "Mở khóa ở cấp {n}",
+  "Unlocks at Lv {n}"
+ ],
+ "ui.pve.boss": [
+  "Trùm · {n} giai đoạn",
+  "Boss · {n} phases"
+ ],
+ "ui.pve.first_claimed": [
+  "Đã nhận ✓",
+  "Claimed ✓"
+ ],
+ "ui.pve.first_win": [
+  "Thưởng lần đầu",
+  "First-win reward"
+ ],
+ "ui.pve.history": [
+  "Lịch sử đấu",
+  "Battle history"
+ ],
+ "ui.pve.locked_hq": [
+  "Cần Nhà chính {n}",
+  "Requires Main Hall {n}"
+ ],
+ "ui.pve.locked_hq_short": [
+  "NC {n}",
+  "HQ {n}"
+ ],
+ "ui.pve.locked_prev": [
+  "Thắng màn {m} trước",
+  "Win stage {m} first"
+ ],
+ "ui.pve.no_loss": [
+  "Thua không mất rồng hay tài nguyên",
+  "Losing costs no dragons or resources"
+ ],
+ "ui.pve.prepare": [
+  "Chuẩn bị",
+  "Prepare"
+ ],
+ "ui.pve.quick": [
+  "Đánh nhanh với đội cũ",
+  "Quick fight with last team"
+ ],
+ "ui.pve.quick_missing": [
+  "Đội cũ thiếu {n} rồng",
+  "Last team is missing {n} dragons"
+ ],
+ "ui.pve.repeat_left": [
+  "Thưởng lặp: {n}/3",
+  "Repeat rewards: {n}/3"
+ ],
+ "ui.pve.suggest": [
+  "Gợi ý: Cấp {lv} · {n} rồng",
+  "Suggested: Lv {lv} · {n} dragons"
+ ],
+ "ui.pve.title": [
+  "PvE",
+  "PvE"
+ ],
+ "ui.pve.win": [
+  "Giới hạn: {t}",
+  "Time limit: {t}"
+ ],
+ "ui.quest.chest": [
+  "Rương ngày",
+  "Daily chest"
+ ],
+ "ui.quest.chest.claimed": [
+  "Đã nhận rương hôm nay",
+  "Today's chest is claimed"
+ ],
+ "ui.quest.chest.need": [
+  "Nhận thêm {n} việc để mở",
+  "Claim {n} more tasks to open"
+ ],
+ "ui.quest.claim": [
+  "Nhận",
+  "Claim"
+ ],
+ "ui.quest.claim_all": [
+  "Nhận tất cả ({n})",
+  "Claim all ({n})"
+ ],
+ "ui.quest.claimed": [
+  "Đã nhận",
+  "Claimed"
+ ],
+ "ui.quest.egg": [
+  "Trứng {species}",
+  "{species} egg"
+ ],
+ "ui.quest.empty": [
+  "Chưa có nhiệm vụ ở đây.",
+  "No quests here yet."
+ ],
+ "ui.quest.go": [
+  "Đi tới",
+  "Go"
+ ],
+ "ui.quest.locked_prev": [
+  "Mở sau nhiệm vụ trước",
+  "Unlocks after the previous quest"
+ ],
+ "ui.quest.locked_tutorial": [
+  "Mở sau hướng dẫn",
+  "Unlocks after the tutorial"
+ ],
+ "ui.quest.points.daily": [
+  "Đã nhận {a}/{b} việc hôm nay",
+  "{a}/{b} tasks claimed today"
+ ],
+ "ui.quest.points.weekly": [
+  "Ngày hoàn thành {a}/{b}",
+  "Days completed {a}/{b}"
+ ],
+ "ui.quest.reset_in": [
+  "Làm mới sau {t}",
+  "Refreshes in {t}"
+ ],
+ "ui.quest.tab.daily": [
+  "Ngày",
+  "Daily"
+ ],
+ "ui.quest.tab.main": [
+  "Chính",
+  "Main"
+ ],
+ "ui.quest.tab.story": [
+  "Hành trình",
+  "Journey"
+ ],
+ "ui.quest.tab.weekly": [
+  "Tuần",
+  "Weekly"
+ ],
+ "ui.quest.title": [
+  "Nhiệm vụ",
+  "Quests"
+ ],
+ "ui.quest.trig.build_steps_or_pve_win": [
+  "Xong {n} bậc xây hoặc thắng PvE",
+  "Finish {n} build steps or PvE wins"
+ ],
+ "ui.quest.trig.collect_any": [
+  "Thu hoạch {n} lần",
+  "Collect {n} times"
+ ],
+ "ui.quest.trig.collect_food": [
+  "Thu {n} thức ăn",
+  "Collect {n} food"
+ ],
+ "ui.quest.trig.daily_claimed": [
+  "Nhận {n} việc ngày",
+  "Claim {n} daily tasks"
+ ],
+ "ui.quest.trig.daily_complete": [
+  "Hoàn thành nhiệm vụ ngày {n} lần",
+  "Complete the daily set {n} times"
+ ],
+ "ui.quest.trig.feed_food": [
+  "Cho rồng ăn {n} thức ăn",
+  "Feed dragons {n} food"
+ ],
+ "ui.quest.trig.visit_dragon_profile": [
+  "Xem hồ sơ một con rồng",
+  "View a dragon's profile"
+ ],
+ "ui.reason.busy": [
+  "Đang bận",
+  "Busy"
+ ],
+ "ui.reason.full": [
+  "Đã no",
+  "Already full"
+ ],
+ "ui.reason.hq": [
+  "Cần Nhà chính {n}",
+  "Needs Main Hall {n}"
+ ],
+ "ui.reason.hungry": [
+  "Đang đói",
+  "Hungry"
+ ],
+ "ui.reason.max_level": [
+  "Đã đạt cấp tối đa",
+  "Max level reached"
+ ],
+ "ui.reason.no_assign_action": [
+  "Chưa có lệnh giao việc trong bản này",
+  "Assigning isn't available in this build"
+ ],
+ "ui.reason.no_food": [
+  "Thiếu thức ăn",
+  "Not enough food"
+ ],
+ "ui.reason.offline": [
+  "Chờ mạng",
+  "Waiting for network"
+ ],
+ "ui.reason.quantity_max": [
+  "Đã ở số lượng tối đa.",
+  "Maximum quantity reached."
+ ],
+ "ui.reason.quantity_min": [
+  "Đã ở số lượng tối thiểu.",
+  "Minimum quantity reached."
+ ],
+ "ui.reason.roster_busy": [
+  "Rồng đang bận việc",
+  "This dragon is busy"
+ ],
+ "ui.reason.roster_cooldown": [
+  "Chờ {t} để chuyển lại",
+  "Can move again in {t}"
+ ],
+ "ui.reason.roster_last": [
+  "Cần ít nhất một rồng trên đảo",
+  "Keep at least one dragon on the island"
+ ],
+ "ui.reason.roster_rep": [
+  "Rồng đại diện luôn ở trên đảo",
+  "Your representative stays on the island"
+ ],
+ "ui.reason.syncing": [
+  "Đang đồng bộ",
+  "Syncing"
+ ],
+ "ui.reason.upgrading": [
+  "Đang nâng cấp",
+  "Upgrading"
+ ],
+ "ui.receipt.battle": [
+  "Đã nhận thưởng trận đấu",
+  "Battle rewards received"
+ ],
+ "ui.receipt.entitlement": [
+  "Quyền lợi",
+  "Entitlement"
+ ],
+ "ui.receipt.grant": [
+  "Phần thưởng",
+  "Reward"
+ ],
+ "ui.receipt.harvest": [
+  "Đã thu hoạch",
+  "Harvest collected"
+ ],
+ "ui.receipt.island": [
+  "Đã thu hoạch toàn đảo",
+  "Island harvest collected"
+ ],
+ "ui.receipt.producers": [
+  "Đã thu từ {n} công trình",
+  "Harvested sites · {n}"
+ ],
+ "ui.receipt.quest": [
+  "Đã nhận thưởng nhiệm vụ",
+  "Quest rewards received"
+ ],
+ "ui.remind.body": [
+  "Liên kết để giữ đảo và rồng khi đổi máy",
+  "Link to keep your island and dragons when you change devices"
+ ],
+ "ui.remind.later": [
+  "Để sau 7 ngày",
+  "Later (7 days)"
+ ],
+ "ui.remind.link": [
+  "Liên kết",
+  "Link"
+ ],
+ "ui.replay.again": [
+  "Xem lại",
+  "Replay"
+ ],
+ "ui.replay.blocked": [
+  "Đã đỡ đòn",
+  "Blocked"
+ ],
+ "ui.replay.counter": [
+  "Khắc chế",
+  "Advantage"
+ ],
+ "ui.replay.crit": [
+  "Chí mạng",
+  "Critical"
+ ],
+ "ui.replay.defeated": [
+  "Gục",
+  "Down"
+ ],
+ "ui.replay.dodged": [
+  "Né",
+  "Dodged"
+ ],
+ "ui.replay.forward": [
+  "+5 giây",
+  "+5s"
+ ],
+ "ui.replay.phase": [
+  "Chuyển giai đoạn",
+  "Phase change"
+ ],
+ "ui.replay.restart": [
+  "Từ đầu",
+  "Restart"
+ ],
+ "ui.replay.rewind": [
+  "−5 giây",
+  "−5s"
+ ],
+ "ui.replay.skip": [
+  "Bỏ qua",
+  "Skip"
+ ],
+ "ui.result.change": [
+  "Đổi đội",
+  "Change team"
+ ],
+ "ui.result.egg": [
+  "Trứng {species} · đã vào kho trứng",
+  "{species} egg · added to egg storage"
+ ],
+ "ui.result.grow": [
+  "Nuôi tiếp · {name}",
+  "Raise · {name}"
+ ],
+ "ui.result.home": [
+  "Về đảo",
+  "Back to island"
+ ],
+ "ui.result.left": [
+  "Thưởng lặp còn {n}/3",
+  "{n}/3 repeat rewards left"
+ ],
+ "ui.result.level_up": [
+  "Lên cấp {before} → {after}",
+  "Level up {before} → {after}"
+ ],
+ "ui.result.lose": [
+  "Thua",
+  "Defeat"
+ ],
+ "ui.result.next": [
+  "Màn kế tiếp",
+  "Next stage"
+ ],
+ "ui.result.no_repeat": [
+  "Hết thưởng lặp hôm nay",
+  "No repeat rewards left today"
+ ],
+ "ui.result.no_reward": [
+  "Không có thưởng khi thua",
+  "No rewards on defeat"
+ ],
+ "ui.result.report.dealt": [
+  "Gây",
+  "Dealt"
+ ],
+ "ui.result.report.heal": [
+  "Hồi máu",
+  "Healed"
+ ],
+ "ui.result.report.metrics": [
+  "Sát thương gây: {dealt} · Nhận: {taken} · Hồi máu: {heal}",
+  "Damage dealt: {dealt} · Taken: {taken} · Healing done: {heal}"
+ ],
+ "ui.result.report.slot": [
+  "Ô {n}",
+  "Slot {n}"
+ ],
+ "ui.result.report.taken": [
+  "Nhận",
+  "Taken"
+ ],
+ "ui.result.report.title": [
+  "Đóng góp từng rồng",
+  "Dragon contributions"
+ ],
+ "ui.result.report.unavailable": [
+  "Không có nhật ký chi tiết để tính đóng góp.",
+  "No detailed log for this battle."
+ ],
+ "ui.result.retry": [
+  "Đánh lại",
+  "Fight again"
+ ],
+ "ui.result.time": [
+  "Thời gian {t}",
+  "Time {t}"
+ ],
+ "ui.result.tip_element": [
+  "Kẻ địch hệ {a} mạnh hơn rồng hệ {b}",
+  "{a} enemies are strong against {b} dragons"
+ ],
+ "ui.result.tip_level": [
+  "Cấp gợi ý {n}, đội trung bình {m}",
+  "Suggested level {n}, your team averages {m}"
+ ],
+ "ui.result.win": [
+  "Thắng",
+  "Victory"
+ ],
+ "ui.reveal.active": [
+  "Đã vào Đàn hoạt động",
+  "Joined your active roster"
+ ],
+ "ui.reveal.new_codex": [
+  "Mới trong Sách rồng",
+  "New in the Dragon Book"
+ ],
+ "ui.reveal.preserved": [
+  "Đàn đầy, đã vào Khu bảo tồn",
+  "Roster full, moved to the sanctuary"
+ ],
+ "ui.reveal.profile": [
+  "Xem rồng",
+  "View dragon"
+ ],
+ "ui.reveal.skip": [
+  "Chạm để tua nhanh",
+  "Tap to skip ahead"
+ ],
+ "ui.reveal.title": [
+  "Trứng đã nở!",
+  "Your egg hatched!"
+ ],
+ "ui.reward.new": [
+  "Mới",
+  "New"
+ ],
+ "ui.reward.title": [
+  "Phần thưởng",
+  "Rewards"
+ ],
+ "ui.roster.swap.pick": [
+  "Đổi chỗ",
+  "Swap"
+ ],
+ "ui.roster.swap.title": [
+  "Đổi chỗ với rồng nào?",
+  "Swap with which dragon?"
+ ],
+ "ui.set.account": [
+  "Tài khoản",
+  "Account"
+ ],
+ "ui.set.account.desc": [
+  "Liên kết, đăng xuất, xóa tài khoản",
+  "Link, sign out, delete account"
+ ],
+ "ui.set.auto_perf": [
+  "Tự điều chỉnh hiệu năng",
+  "Adaptive performance"
+ ],
+ "ui.set.auto_perf.desc": [
+  "Giảm độ nét cảnh đảo khi máy nóng, chữ và nút vẫn nét",
+  "Lowers island detail when the device heats up; text stays sharp"
+ ],
+ "ui.set.battery": [
+  "Tiết kiệm pin",
+  "Battery saver"
+ ],
+ "ui.set.battery.desc": [
+  "30 FPS, ít hạt hiệu ứng hơn",
+  "30 FPS, fewer particles"
+ ],
+ "ui.set.colorblind": [
+  "Chế độ mù màu",
+  "Colorblind mode"
+ ],
+ "ui.set.colorblind.desc": [
+  "Thêm hoa văn vào nhãn nguyên tố và thanh",
+  "Adds patterns to element chips and bars"
+ ],
+ "ui.set.community": [
+  "Cộng đồng",
+  "Community"
+ ],
+ "ui.set.copied": [
+  "Đã sao chép mã người chơi",
+  "Player ID copied"
+ ],
+ "ui.set.copy": [
+  "Sao chép",
+  "Copy"
+ ],
+ "ui.set.faq": [
+  "Câu hỏi thường gặp",
+  "FAQ"
+ ],
+ "ui.set.footer": [
+  "Phiên bản {app} · dữ liệu {data}",
+  "Version {app} · data {data}"
+ ],
+ "ui.set.fps": [
+  "Khung hình (FPS)",
+  "Frame rate (FPS)"
+ ],
+ "ui.set.fps.battery": [
+  "Tiết kiệm pin đang giữ 30 FPS",
+  "Battery saver keeps 30 FPS"
+ ],
+ "ui.set.high_contrast": [
+  "Tương phản cao",
+  "High contrast"
+ ],
+ "ui.set.lang": [
+  "Ngôn ngữ",
+  "Language"
+ ],
+ "ui.set.lang.en": [
+  "English",
+  "English"
+ ],
+ "ui.set.lang.vi": [
+  "Tiếng Việt",
+  "Tiếng Việt"
+ ],
+ "ui.set.licenses": [
+  "Giấy phép mã nguồn mở",
+  "Open-source licenses"
+ ],
+ "ui.set.music": [
+  "Nhạc nền",
+  "Music"
+ ],
+ "ui.set.mute_all": [
+  "Tắt hết âm thanh",
+  "Mute all"
+ ],
+ "ui.set.muted": [
+  "Đang tắt hết âm thanh",
+  "All sound is muted"
+ ],
+ "ui.set.no_content": [
+  "Chưa có nội dung trong bản này",
+  "Not available in this build yet"
+ ],
+ "ui.set.off": [
+  "Tắt",
+  "Off"
+ ],
+ "ui.set.on": [
+  "Bật ✓",
+  "On ✓"
+ ],
+ "ui.set.player_id": [
+  "Mã người chơi",
+  "Player ID"
+ ],
+ "ui.set.privacy": [
+  "Chính sách quyền riêng tư",
+  "Privacy Policy"
+ ],
+ "ui.set.push.attack": [
+  "Đảo của bạn đang bị tấn công",
+  "Your island is under attack"
+ ],
+ "ui.set.push.critical.desc": [
+  "Cảnh báo khẩn, vẫn gửi trong giờ yên tĩnh. Mặc định tắt.",
+  "Urgent alert, sent even during quiet hours. Off by default."
+ ],
+ "ui.set.push.economy": [
+  "Kho sản xuất đầy",
+  "Production full"
+ ],
+ "ui.set.push.event": [
+  "Sự kiện",
+  "Events"
+ ],
+ "ui.set.push.evolve": [
+  "Tiến hóa xong",
+  "Evolution done"
+ ],
+ "ui.set.push.hatch": [
+  "Ấp xong",
+  "Hatching done"
+ ],
+ "ui.set.push.master_off": [
+  "Thông báo đẩy đang tắt",
+  "Push notifications are off"
+ ],
+ "ui.set.push.quest": [
+  "Nhiệm vụ",
+  "Quests"
+ ],
+ "ui.set.push.quiet": [
+  "Không gửi 22:00–08:00 giờ máy, trừ cảnh báo khẩn bạn đã bật · tin trong 30 phút gom thành một · tin kinh tế tối đa 1 lần/ngày",
+  "Nothing sent 22:00–08:00 device time except urgent alerts you turned on · alerts within 30 minutes are grouped · economy alerts at most once a day"
+ ],
+ "ui.set.push.rally": [
+  "Liên minh phát động tập kết",
+  "Your alliance starts a rally"
+ ],
+ "ui.set.push.research": [
+  "Nghiên cứu",
+  "Research"
+ ],
+ "ui.set.push_master": [
+  "Thông báo đẩy",
+  "Push notifications"
+ ],
+ "ui.set.quality": [
+  "Chất lượng",
+  "Quality"
+ ],
+ "ui.set.quality.auto": [
+  "Tự động",
+  "Auto"
+ ],
+ "ui.set.quality.high": [
+  "Cao",
+  "High"
+ ],
+ "ui.set.quality.low": [
+  "Thấp",
+  "Low"
+ ],
+ "ui.set.quality.medium": [
+  "Trung",
+  "Medium"
+ ],
+ "ui.set.quality.warn": [
+  "Có thể giật",
+  "May stutter"
+ ],
+ "ui.set.reduce_motion": [
+  "Giảm chuyển động",
+  "Reduce motion"
+ ],
+ "ui.set.report": [
+  "Gửi báo lỗi",
+  "Report a bug"
+ ],
+ "ui.set.report.attach": [
+  "Đính kèm nhật ký",
+  "Attach logs"
+ ],
+ "ui.set.report.desc": [
+  "Đính kèm nhật ký giúp sửa nhanh hơn",
+  "Attaching logs helps us fix it faster"
+ ],
+ "ui.set.report.hint": [
+  "Mô tả lỗi (ít nhất 10 ký tự)",
+  "Describe the bug (at least 10 characters)"
+ ],
+ "ui.set.report.open": [
+  "Viết báo lỗi",
+  "Write report"
+ ],
+ "ui.set.report.send": [
+  "Gửi",
+  "Send"
+ ],
+ "ui.set.report.sent": [
+  "Đã gửi báo lỗi · mã phiếu {id}",
+  "Report sent · ticket {id}"
+ ],
+ "ui.set.report.short": [
+  "Mô tả cần ít nhất 10 ký tự",
+  "Please write at least 10 characters"
+ ],
+ "ui.set.sfx": [
+  "Hiệu ứng âm thanh",
+  "Sound effects"
+ ],
+ "ui.set.tab.access": [
+  "Trợ năng",
+  "Accessibility"
+ ],
+ "ui.set.tab.account": [
+  "Tài khoản",
+  "Account"
+ ],
+ "ui.set.tab.audio": [
+  "Âm thanh",
+  "Audio"
+ ],
+ "ui.set.tab.display": [
+  "Hiển thị",
+  "Display"
+ ],
+ "ui.set.tab.lang": [
+  "Ngôn ngữ",
+  "Language"
+ ],
+ "ui.set.tab.legal": [
+  "Pháp lý",
+  "Legal"
+ ],
+ "ui.set.tab.notify": [
+  "Thông báo",
+  "Notifications"
+ ],
+ "ui.set.tab.support": [
+  "Hỗ trợ",
+  "Support"
+ ],
+ "ui.set.text_scale": [
+  "Cỡ chữ",
+  "Text size"
+ ],
+ "ui.set.text_scale.sample": [
+  "Rồng của bạn đã no và sẵn sàng làm việc.",
+  "Your dragon is fed and ready to work."
+ ],
+ "ui.set.title": [
+  "Cài đặt",
+  "Settings"
+ ],
+ "ui.set.tos": [
+  "Điều khoản sử dụng",
+  "Terms of Service"
+ ],
+ "ui.set.ui_scale": [
+  "Cỡ giao diện",
+  "Interface size"
+ ],
+ "ui.set.ui_scale.desc": [
+  "Thu nhỏ hoặc phóng to mọi nút và bảng",
+  "Shrink or enlarge every button and panel"
+ ],
+ "ui.set.update": [
+  "Có bản mới",
+  "Update available"
+ ],
+ "ui.set.vibration": [
+  "Rung",
+  "Vibration"
+ ],
+ "ui.set.voice": [
+  "Giọng rồng",
+  "Dragon voices"
+ ],
+ "ui.skills.already": [
+  "Đã học",
+  "Already learned"
+ ],
+ "ui.skills.books": [
+  "Sách: {n}",
+  "Books: {n}"
+ ],
+ "ui.skills.change_slot": [
+  "Chọn ô trang bị",
+  "Choose slot"
+ ],
+ "ui.skills.confirm_slots": [
+  "Kỹ năng sau khi đổi ô",
+  "Equipped skills after this change"
+ ],
+ "ui.skills.cooldown": [
+  "Hồi chiêu {v} giây",
+  "Cooldown {v}s"
+ ],
+ "ui.skills.ctx.combat": [
+  "Chiến đấu",
+  "Combat"
+ ],
+ "ui.skills.ctx.work": [
+  "Công việc",
+  "Work"
+ ],
+ "ui.skills.equip": [
+  "Trang bị",
+  "Equip"
+ ],
+ "ui.skills.fx.accuracy_pct": [
+  "+{v}% chính xác",
+  "+{v}% accuracy"
+ ],
+ "ui.skills.fx.atk_buff_pct": [
+  "Đồng đội +{v}% tấn công",
+  "Ally +{v}% attack"
+ ],
+ "ui.skills.fx.attack": [
+  "Sát thương ×{v}",
+  "Damage ×{v}"
+ ],
+ "ui.skills.fx.attack_pct": [
+  "+{v}% tấn công",
+  "+{v}% attack"
+ ],
+ "ui.skills.fx.attack_speed_pct": [
+  "+{v}% tốc đánh",
+  "+{v}% attack speed"
+ ],
+ "ui.skills.fx.build_bonus_pct": [
+  "+{v}% tốc độ xây",
+  "+{v}% build speed"
+ ],
+ "ui.skills.fx.def_buff_pct": [
+  "Đồng đội +{v}% phòng thủ",
+  "Ally +{v}% defense"
+ ],
+ "ui.skills.fx.defense_pct": [
+  "+{v}% phòng thủ",
+  "+{v}% defense"
+ ],
+ "ui.skills.fx.dodge_pct": [
+  "+{v}% né",
+  "+{v}% dodge"
+ ],
+ "ui.skills.fx.heal_max_hp_pct": [
+  "Hồi {v}% HP tối đa",
+  "Heal {v}% max HP"
+ ],
+ "ui.skills.fx.hp_pct": [
+  "+{v}% HP",
+  "+{v}% HP"
+ ],
+ "ui.skills.fx.production_bonus_pct": [
+  "+{v}% sản lượng",
+  "+{v}% production"
+ ],
+ "ui.skills.fx.reflect_damage_pct": [
+  "Phản {v}% sát thương",
+  "Reflect {v}% damage"
+ ],
+ "ui.skills.fx.shield_max_hp_pct": [
+  "Khiên {v}% HP tối đa",
+  "Shield {v}% max HP"
+ ],
+ "ui.skills.fx.slow_duration": [
+  "Làm chậm {v} giây",
+  "Slow for {v}s"
+ ],
+ "ui.skills.kind.active": [
+  "Chủ động",
+  "Active"
+ ],
+ "ui.skills.kind.passive": [
+  "Thụ động",
+  "Passive"
+ ],
+ "ui.skills.kind.trigger": [
+  "Kích hoạt",
+  "Trigger"
+ ],
+ "ui.skills.known": [
+  "Đã học {n}/8",
+  "Learned {n}/8"
+ ],
+ "ui.skills.learn": [
+  "Học",
+  "Learn"
+ ],
+ "ui.skills.learn_full": [
+  "Đã đủ 8 kỹ năng",
+  "Already knows 8 skills"
+ ],
+ "ui.skills.learn_note": [
+  "Chắc chắn thành công · chưa trang bị",
+  "Always succeeds · not auto-equipped"
+ ],
+ "ui.skills.learn_title": [
+  "Học kỹ năng",
+  "Learn a skill"
+ ],
+ "ui.skills.level": [
+  "Cấp {n}/{max}",
+  "Lv {n}/{max}"
+ ],
+ "ui.skills.max": [
+  "Cấp tối đa",
+  "Max level"
+ ],
+ "ui.skills.next": [
+  "Cấp {n}",
+  "Lv {n}"
+ ],
+ "ui.skills.no_scroll": [
+  "Không có cuộn kỹ năng",
+  "No skill scrolls"
+ ],
+ "ui.skills.not_applied": [
+  "Bản này chưa áp dụng hiệu ứng.",
+  "This effect is not active in this version yet."
+ ],
+ "ui.skills.now": [
+  "Hiện tại",
+  "Current"
+ ],
+ "ui.skills.open": [
+  "Mở Kỹ năng",
+  "Open skills"
+ ],
+ "ui.skills.pick": [
+  "Chọn một kỹ năng",
+  "Pick a skill"
+ ],
+ "ui.skills.review_changed": [
+  "Kỹ năng vừa đổi. Kiểm tra lại.",
+  "Skills changed. Review again."
+ ],
+ "ui.skills.short": [
+  "Thiếu {n} sách",
+  "Need {n} more books"
+ ],
+ "ui.skills.slot_empty": [
+  "Ô trống",
+  "Empty"
+ ],
+ "ui.skills.slot_locked": [
+  "Mở ở cấp {n}",
+  "Unlocks at Lv {n}"
+ ],
+ "ui.skills.slot_number": [
+  "Ô {n}",
+  "Slot {n}"
+ ],
+ "ui.skills.slots": [
+  "Ô trang bị",
+  "Equipped slots"
+ ],
+ "ui.skills.slots_full": [
+  "Hết ô trống",
+  "No free slot"
+ ],
+ "ui.skills.src.innate": [
+  "Bẩm sinh",
+  "Innate"
+ ],
+ "ui.skills.src.scroll": [
+  "Học từ cuộn",
+  "Learned from scroll"
+ ],
+ "ui.skills.title": [
+  "Kỹ năng · {name}",
+  "Skills · {name}"
+ ],
+ "ui.skills.to_growth": [
+  "Trở về nuôi rồng",
+  "Back to growth"
+ ],
+ "ui.skills.to_prep": [
+  "Trở về đội hình",
+  "Back to squad"
+ ],
+ "ui.skills.unequip": [
+  "Tháo",
+  "Unequip"
+ ],
+ "ui.skills.upgrade": [
+  "Nâng cấp · {n} sách",
+  "Upgrade · {n} books"
+ ],
+ "ui.skills.upgrade_info": [
+  "{owned}/{required} sách",
+  "{owned}/{required} books"
+ ],
+ "ui.skills.use_scroll": [
+  "Dùng 1 cuộn để học {name}",
+  "Spend 1 scroll to learn {name}"
+ ],
+ "ui.stat.atk": [
+  "Tấn công",
+  "Attack"
+ ],
+ "ui.stat.crit": [
+  "Chí mạng",
+  "Crit"
+ ],
+ "ui.stat.def": [
+  "Phòng thủ",
+  "Defense"
+ ],
+ "ui.stat.hp": [
+  "HP",
+  "HP"
+ ],
+ "ui.stat.res": [
+  "Kháng",
+  "Resist"
+ ],
+ "ui.stat.spd": [
+  "Tốc độ",
+  "Speed"
+ ],
+ "ui.story.after": [
+  "Sau: {name}",
+  "After: {name}"
+ ],
+ "ui.story.chapter": [
+  "Chương {n}/{max}",
+  "Chapter {n}/{max}"
+ ],
+ "ui.story.chapter_done": [
+  "Hết chương {n}",
+  "Chapter {n} complete"
+ ],
+ "ui.story.chapter_n": [
+  "Chương {n}",
+  "Chapter {n}"
+ ],
+ "ui.story.suggest_hq": [
+  "Gợi ý Nhà chính {n}",
+  "Suggested Main Hall {n}"
+ ],
+ "ui.story.title": [
+  "Hành trình đảo",
+  "Island Journey"
+ ],
+ "ui.sync_error.title.BATTLE_ABORTED": [
+  "Trận chưa hoàn tất",
+  "Battle not completed"
+ ],
+ "ui.sync_error.title.BATTLE_BUSY": [
+  "Trận đang xử lý",
+  "Battle in progress"
+ ],
+ "ui.sys.auth_required_body": [
+  "Kiểm tra mã truy cập rồi thử lại. Không tạo đảo mới.",
+  "Check your access code and retry. No new island will be created."
+ ],
+ "ui.sys.auth_required_title": [
+  "Không xác thực được tài khoản",
+  "Account not authenticated"
+ ],
+ "ui.sys.btn.reenter": [
+  "Vào lại trên máy này",
+  "Continue on this device"
+ ],
+ "ui.sys.btn.takeover": [
+  "Dùng máy này",
+  "Use this device"
+ ],
+ "ui.sys.btn.update": [
+  "Cập nhật",
+  "Update"
+ ],
+ "ui.sys.eta_unknown": [
+  "(chưa rõ giờ)",
+  "(time not announced)"
+ ],
+ "ui.sys.force_update_body": [
+  "Phiên bản hiện tại đã cũ. Vui lòng cập nhật Dravio từ cửa hàng chính thức để tiếp tục.",
+  "Your app version is outdated. Update Dravio from the official store to continue."
+ ],
+ "ui.sys.force_update_title": [
+  "Cần cập nhật phiên bản mới",
+  "Update Required"
+ ],
+ "ui.sys.maintenance_body": [
+  "Hệ thống đang bảo trì. Dự kiến mở lại lúc {eta_local}.",
+  "Maintenance is in progress. Expected back at {eta_local}."
+ ],
+ "ui.sys.maintenance_title": [
+  "Máy chủ đang bảo trì",
+  "Server Maintenance"
+ ],
+ "ui.sys.offline_body": [
+  "Dravio cần kết nối internet. Đang thử kết nối lại với máy chủ...",
+  "Dravio requires an internet connection. Reconnecting to server..."
+ ],
+ "ui.sys.offline_title": [
+  "Mất kết nối mạng",
+  "Connection Lost"
+ ],
+ "ui.sys.pending_storage_body": [
+  "Không gửi thêm lệnh. Hãy đóng rồi mở lại Dravio bằng đúng tài khoản/máy chủ để khôi phục.",
+  "No new commands will be sent. Close and reopen Dravio with the original account/server to recover."
+ ],
+ "ui.sys.pending_storage_title": [
+  "Lệnh đang chờ chưa xác nhận",
+  "Pending command not verified"
+ ],
+ "ui.sys.realm_invite_reopen": [
+  "Mã mời không còn hợp lệ. Đóng rồi mở lại game để nhập mã mới của đúng vương quốc. Lệnh đang chờ đã lưu được giữ nguyên.",
+  "The invite is no longer valid. Close and reopen the game to enter a new code for the same realm. Any saved pending command is retained."
+ ],
+ "ui.sys.reconnecting_body": [
+  "Mạng đang chập chờn. Dravio đang tự nối lại, việc trên đảo vẫn chạy tiếp.",
+  "Your connection is unstable. Dravio is reconnecting; work on your island keeps going."
+ ],
+ "ui.sys.reconnecting_title": [
+  "Đang nối lại",
+  "Reconnecting"
+ ],
+ "ui.sys.session_in_use_body": [
+  "Hãy đóng phiên chơi trước rồi thử lại. Dravio không tự chiếm phiên.",
+  "Close the previous game session, then retry. Dravio will not take it over."
+ ],
+ "ui.sys.session_in_use_title": [
+  "Tài khoản đang mở ở phiên khác",
+  "Account already open"
+ ],
+ "ui.sys.session_replaced_body": [
+  "Tài khoản này vừa đăng nhập trên thiết bị khác. Hãy đăng nhập lại và xác nhận nếu cần tiếp quản phiên.",
+  "This account signed in on another device. Sign in again and confirm a takeover if needed."
+ ],
+ "ui.sys.session_replaced_title": [
+  "Phiên đăng nhập đã thay đổi",
+  "Session Replaced"
+ ],
+ "ui.sys.store_missing": [
+  "Chưa có đường dẫn cửa hàng trong bản này",
+  "No store link in this build yet"
+ ],
+ "ui.sys.sync_blocked_body": [
+  "Dravio không gửi thêm lệnh. Hãy đồng bộ lại trước khi tiếp tục.",
+  "Dravio will not send new commands. Retry sync before continuing."
+ ],
+ "ui.sys.sync_blocked_title": [
+  "Chưa xác nhận được dữ liệu đảo",
+  "Island data not verified"
+ ],
+ "ui.sys.takeover_required_body": [
+  "Tiếp tục ở máy này thì phiên trên máy kia sẽ dừng. Công việc và trận đang chờ không bị mất.",
+  "Continuing here ends the session on the other device. Running jobs and pending battles are kept."
+ ],
+ "ui.sys.takeover_required_title": [
+  "Tài khoản mở ở máy khác",
+  "Account open elsewhere"
+ ],
+ "ui.task.breed": [
+  "Đang lai ở {building} · còn {t}",
+  "Breeding at {building} · {t} left"
+ ],
+ "ui.task.build": [
+  "Hỗ trợ xây {building} · còn {t}",
+  "Helping build {building} · {t} left"
+ ],
+ "ui.task.production": [
+  "Làm ở {building} · còn {t}",
+  "Working at {building} · {t} left"
+ ],
+ "ui.task.resting": [
+  "Đang nghỉ",
+  "Resting"
+ ],
+ "ui.time.days": [
+  "{n} ngày",
+  "{n} d"
+ ],
+ "ui.time.hours": [
+  "{n} giờ",
+  "{n} h"
+ ],
+ "ui.time.minutes": [
+  "{n} phút",
+  "{n} min"
+ ],
+ "ui.toast.breed_done": [
+  "Lai xong: 1 trứng vào kho",
+  "Breeding done: 1 egg stored"
+ ],
+ "ui.toast.breed_started": [
+  "Đã bắt đầu lai",
+  "Breeding started"
+ ],
+ "ui.toast.build_started": [
+  "Bắt đầu xây {building}",
+  "Started building {building}"
+ ],
+ "ui.toast.collected": [
+  "Đã thu hoạch",
+  "Collected"
+ ],
+ "ui.toast.collected_n": [
+  "+{n} {res}",
+  "+{n} {res}"
+ ],
+ "ui.toast.crafted": [
+  "Đã chế tạo {item} ×{n}",
+  "Crafted {item} ×{n}"
+ ],
+ "ui.toast.fed": [
+  "{name} đã no",
+  "{name} is full"
+ ],
+ "ui.toast.fed_all": [
+  "Đã cho {n} rồng ăn",
+  "Fed {n} dragons"
+ ],
+ "ui.toast.focus_missing": [
+  "Chưa có trên đảo",
+  "Not on your island yet"
+ ],
+ "ui.toast.gear_enh_fail": [
+  "Chưa thành công · không mất cấp",
+  "Not this time · no level lost"
+ ],
+ "ui.toast.gear_enh_ok": [
+  "Cường hóa thành công: +{n}",
+  "Enhanced to +{n}"
+ ],
+ "ui.toast.hatch_started": [
+  "Bắt đầu ấp {species}",
+  "Started hatching {species}"
+ ],
+ "ui.toast.item_used": [
+  "Đã dùng {n} {item}",
+  "Used {n} {item}"
+ ],
+ "ui.toast.not_built": [
+  "Tính năng này chưa có trong bản hiện tại",
+  "This feature isn't in the current build yet"
+ ],
+ "ui.toast.quest_claimed": [
+  "Đã nhận: {rewards}",
+  "Received: {rewards}"
+ ],
+ "ui.toast.quest_claimed_n": [
+  "Đã nhận {n} nhiệm vụ",
+  "Claimed {n} quests"
+ ],
+ "ui.toast.quest_claimed_some": [
+  "Đã nhận {n} nhiệm vụ · {m} lỗi",
+  "Claimed {n} quests · {m} failed"
+ ],
+ "ui.toast.roster_active": [
+  "{name} đã ra đảo",
+  "{name} is back on the island"
+ ],
+ "ui.toast.roster_preserved": [
+  "{name} đã vào Khu bảo tồn",
+  "{name} moved to the Sanctuary"
+ ],
+ "ui.toast.skill_learned": [
+  "Đã học {skill}",
+  "Learned {skill}"
+ ],
+ "ui.toast.skill_up": [
+  "{skill} lên cấp {n}",
+  "{skill} reached Lv {n}"
+ ],
+ "ui.toast.upgrade_done": [
+  "{building} đã lên cấp {n}",
+  "{building} reached Lv {n}"
+ ],
+ "ui.toast.upgrade_started": [
+  "Bắt đầu nâng {building} lên cấp {n}",
+  "Upgrading {building} to Lv {n}"
+ ],
+ "ui.toast.wait_previous": [
+  "Đang chờ kết quả thao tác trước",
+  "Waiting for the previous action"
+ ],
+ "ui.todo.builder": [
+  "Thợ rảnh · đủ tài nguyên nâng {building}",
+  "Builder free · can upgrade {building}"
+ ],
+ "ui.todo.claim.incubate": [
+  "Trứng đã nở",
+  "Egg hatched"
+ ],
+ "ui.todo.empty": [
+  "Đảo đang ổn. Việc tiếp theo lúc {time}.",
+  "All good. Next task at {time}."
+ ],
+ "ui.todo.feed": [
+  "{n} rồng đói",
+  "{n} hungry dragons"
+ ],
+ "ui.todo.feed_all": [
+  "Cho ăn tất cả",
+  "Feed all"
+ ],
+ "ui.todo.harvest": [
+  "{n} công trình đầy hàng",
+  "{n} buildings ready to collect"
+ ],
+ "ui.todo.harvest_all": [
+  "Thu hoạch tất cả",
+  "Collect all"
+ ],
+ "ui.todo.hatch": [
+  "Ô ấp trống · {n} trứng chờ",
+  "Free nest · {n} eggs waiting"
+ ],
+ "ui.todo.mail": [
+  "{n} thư chưa nhận",
+  "{n} unclaimed mail"
+ ],
+ "ui.todo.title": [
+  "Việc cần làm",
+  "To-do"
+ ],
+ "ui.tut.build_farm": [
+  "Chạm ô sáng để xây nông trại nhé, tớ phụ một tay!",
+  "Tap the bright spot to build a farm. I'll help!"
+ ],
+ "ui.tut.feed": [
+  "Tớ đói rồi! Chạm vào tớ để cho ăn nhé.",
+  "I'm hungry! Tap me and I'll have a bite."
+ ],
+ "ui.tut.free": [
+  "Đảo còn rộng lắm. Mình đi khám phá thôi!",
+  "There's so much more island. Let's explore!"
+ ],
+ "ui.tut.harvest": [
+  "Có thức ăn rồi! Chạm nông trại để thu hoạch nhé.",
+  "The food is ready! Tap the farm to collect it."
+ ],
+ "ui.tut.hatching": [
+  "Đang ấp · {s} giây",
+  "Hatching · {s}s"
+ ],
+ "ui.tut.hello": [
+  "Chào! Tớ ngủ lâu quá… Đảo này giờ là nhà của chúng ta!",
+  "Hi! I slept for ages… This island is our home now!"
+ ],
+ "ui.tut.skip": [
+  "Bỏ qua",
+  "Skip"
+ ],
+ "ui.wb.full": [
+  "{n} công trình đầy hàng",
+  "{n} buildings full"
+ ],
+ "ui.wb.home": [
+  "Về đảo",
+  "Back to island"
+ ],
+ "ui.wb.hungry": [
+  "{n} rồng đói",
+  "{n} dragons hungry"
+ ],
+ "ui.wb.job.breed": [
+  "Lai rồng",
+  "Breeding"
+ ],
+ "ui.wb.job.evolve": [
+  "Tiến hóa",
+  "Evolution"
+ ],
+ "ui.wb.job.incubate": [
+  "Ấp trứng",
+  "Incubation"
+ ],
+ "ui.wb.job.upgrade": [
+  "{building} cấp {n}",
+  "{building} level {n}"
+ ],
+ "ui.wb.job_done": [
+  "{job} đã xong",
+  "{job} finished"
+ ],
+ "ui.wb.jobs_done": [
+  "{n} việc đã xong",
+  "{n} jobs finished"
+ ],
+ "ui.wb.title": [
+  "Khi bạn vắng mặt",
+  "While you were away"
+ ],
+ "ui.work.block.Busy": [
+  "Rồng đang bận. Hãy chọn rồng rảnh.",
+  "This dragon is busy. Choose an idle dragon."
+ ],
+ "ui.work.block.Full": [
+  "Kho đã đầy. Thu hoạch trước khi cho rồng làm thử.",
+  "Storage is full. Collect before starting a preview."
+ ],
+ "ui.work.block.Hungry": [
+  "Cần độ no từ {n} để bắt đầu. Hãy cho rồng ăn.",
+  "Feed the dragon to reach at least {n} fullness."
+ ],
+ "ui.work.block.Tired": [
+  "Hãy để rồng nghỉ đến khi năng lượng đạt {n}.",
+  "Let the dragon rest until energy reaches {n}."
+ ],
+ "ui.work.block.Unavailable": [
+  "Chưa đủ dữ liệu để xem thử.",
+  "More island data is needed for this preview."
+ ],
+ "ui.work.block.Upgrading": [
+  "Đang nâng cấp. Hãy thử lại khi công trình hoàn tất.",
+  "Upgrade in progress. Try again when it finishes."
+ ],
+ "ui.work.care": [
+  "Chăm sóc rồng",
+  "Care for dragon"
+ ],
+ "ui.work.change_dragon": [
+  "Đổi rồng",
+  "Change dragon"
+ ],
+ "ui.work.change_site": [
+  "Đổi công trình",
+  "Change building"
+ ],
+ "ui.work.choose": [
+  "Chọn",
+  "Select"
+ ],
+ "ui.work.dragons": [
+  "Chọn rồng hỗ trợ",
+  "Choose a helper"
+ ],
+ "ui.work.empty": [
+  "Chưa có công trình sản xuất phù hợp.",
+  "No compatible producers yet."
+ ],
+ "ui.work.hint": [
+  "Chọn trong danh sách hoặc chạm trên đảo.",
+  "Choose from the list or tap on the island."
+ ],
+ "ui.work.no_path": [
+  "Chưa có đường đi an toàn. Thử đổi chỗ nghỉ hoặc chọn công trình khác.",
+  "No clear path. Try another resting spot or building."
+ ],
+ "ui.work.none": [
+  "Chưa có rồng phù hợp trên đảo.",
+  "No suitable dragon on the island yet."
+ ],
+ "ui.work.on_site": [
+  "Đang làm thử",
+  "At work · Preview"
+ ],
+ "ui.work.open": [
+  "Giao việc cho rồng",
+  "Send a dragon"
+ ],
+ "ui.work.potential": [
+  "{stars}/5 sao · Hỗ trợ mẫu +{bonus}",
+  "{stars}/5 stars · Sample bonus +{bonus}"
+ ],
+ "ui.work.room": [
+  "Còn chỗ cho {n} {resource}",
+  "Room for {n} {resource}"
+ ],
+ "ui.work.scope": [
+  "Minh họa theo loài và tuổi. Thử việc không tăng sản lượng, tốn năng lượng hay lưu phân công.",
+  "Based on species and age. The preview uses no energy, adds no output and saves no assignment."
+ ],
+ "ui.work.sites": [
+  "Chọn nơi làm việc",
+  "Choose a workplace"
+ ],
+ "ui.work.start": [
+  "Xem rồng làm thử",
+  "Watch a work preview"
+ ],
+ "ui.work.stop": [
+  "Dừng xem thử",
+  "Stop preview"
+ ],
+ "ui.work.vitals": [
+  "Độ no {satiety} · Năng lượng {energy}",
+  "Fullness {satiety} · Energy {energy}"
+ ]
+}

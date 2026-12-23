@@ -1,0 +1,61 @@
+extends Node
+## Chạy: godot --headless --path <thư mục client> res://tests/run_tests.tscn
+## Nạp mọi script và scene, rồi chạy các hàm test_* trong tests/unit. Mã thoát 1 nếu có lỗi.
+
+## Lỗi script lúc chạy chỉ dừng hàm đang chạy, nên phải đếm riêng để test không đạt giả.
+class ErrorCounter extends Logger:
+	var count: int = 0
+
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String,
+			_editor_notify: bool, error_type: int, _backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type != ERROR_TYPE_WARNING:
+			count += 1
+
+var _failures: int = 0
+
+
+func _ready() -> void:
+	var errors: ErrorCounter = ErrorCounter.new()
+	OS.add_logger(errors)
+	_load_all("res://scripts")
+	_load_all("res://scenes")
+	var count: int = 0
+	for file: String in DirAccess.get_files_at("res://tests/unit"):
+		if not file.ends_with(".gd"):
+			continue
+		var script: GDScript = load("res://tests/unit/" + file)
+		if script == null or not script.can_instantiate():
+			_fail("Cannot load " + file)
+			continue
+		for method: Dictionary in script.get_script_method_list():
+			var title: String = str(method["name"])
+			if not title.begins_with("test_"):
+				continue
+			var test: TestCase = script.new()
+			test.call(title)
+			count += 1
+			if test.checks == 0:
+				_fail("%s.%s made no checks" % [file, title])
+			for message: String in test.failures:
+				_fail("%s.%s: %s" % [file, title, message])
+	if errors.count > 0:
+		_fail("%d engine errors" % errors.count)
+	print("%d tests, %d failures" % [count, _failures])
+	get_tree().quit(1 if _failures > 0 or count == 0 else 0)
+
+
+func _load_all(path: String) -> void:
+	for folder: String in DirAccess.get_directories_at(path):
+		_load_all(path + "/" + folder)
+	for file: String in DirAccess.get_files_at(path):
+		if not (file.ends_with(".gd") or file.ends_with(".tscn")):
+			continue
+		var resource: Resource = load(path + "/" + file)
+		var script: GDScript = resource as GDScript
+		if resource == null or (script != null and not script.can_instantiate()):
+			_fail("Cannot load %s/%s" % [path, file])
+
+
+func _fail(message: String) -> void:
+	_failures += 1
+	printerr("FAIL ", message)

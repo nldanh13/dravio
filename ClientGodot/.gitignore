@@ -1,0 +1,20 @@
+# Godot 4
+.godot/
+.import/
+*.translation
+.mono/
+data_*/
+
+# Xuất bản và khóa ký: không bao giờ đưa vào repo
+export_credentials.cfg
+android/
+build/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+*.tmp
+
+# Có thể chứa đường dẫn và mật khẩu keystore.
+export_presets.cfg

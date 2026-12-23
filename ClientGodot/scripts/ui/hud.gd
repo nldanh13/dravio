@@ -1,0 +1,164 @@
+class_name Hud
+extends Control
+## HUD gọn của đảo: trạng thái ở trên, mục tiêu dưới trái, điều hướng dưới phải.
+## Dựng khung một lần; mỗi lần đảo đổi chỉ gán lại chữ, không chạy theo khung hình.
+
+const RESOURCES: Array[String] = ["gold", "food", "wood", "stone", "crystal", "diamond"]
+const PVE_HQ: int = 3
+const CRYSTAL_HQ: int = 10
+
+var _name: Label
+var _level: Label
+var _portrait: TextureRect
+var _counts: Dictionary[String, Label] = {}
+var _cells: Dictionary[String, Control] = {}
+var _builders: Label
+var _builder_strip: Control
+var _goal: Button
+var _goal_text: Label
+var _badge: PanelContainer
+var _badge_text: Label
+var _nav: HBoxContainer
+var _pve: Control
+var _settings: Button
+
+
+func _ready() -> void:
+	UiKit.fill(self)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rebuild()
+
+
+func rebuild() -> void:
+	_build_top()
+	_build_goal()
+	_nav = UiKit.row(18)
+	_pve = _nav_button("pve", "ui.hud.main.pve", "pve")
+	_nav_button("dragons", "ui.hud.main.dragons", "dragons")
+	_nav_button("build", "ui.hud.main.build", "build")
+	_nav.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_nav.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_nav.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_nav.position -= Vector2(20, 20)
+	add_child(_nav)
+
+
+func refresh(state: IslandState) -> void:
+	var account: AccountState = state.account
+	var learning: bool = not account.tutorial_done
+	_name.text = account.leader_name
+	_name.visible = not account.leader_name.is_empty()
+	_level.text = I18n.t("ui.hud.level", {"n": str(account.leader_level)})
+	_portrait.texture = Art.texture("portrait.leader." + ("m" if account.leader_model == "m" else "f"))
+	for id: String in RESOURCES:
+		_counts[id].text = I18n.compact(state.balance(id))
+		_cells[id].visible = id == "gold" or id == "food" if learning else id != "crystal" or account.hq_level >= CRYSTAL_HQ
+	_builder_strip.visible = not learning
+	_builders.text = "%s %d/%d" % [I18n.t("ui.hud.builders"), state.free_builders(), account.builders_owned]
+	_nav.visible = not learning
+	_goal.visible = not learning
+	_pve.visible = account.hq_level >= PVE_HQ
+	var claimable: int = QuestRules.claimable_count(state)
+	_badge.visible = claimable > 0
+	_badge_text.text = str(claimable)
+	_goal_text.text = _goal_line(state)
+
+
+## Ẩn mục tiêu và điều hướng khi thẻ dưới đang mở.
+func set_bottom_visible(on: bool) -> void:
+	var done: bool = Session.state != null and Session.state.account.tutorial_done
+	_nav.visible = on and done
+	_goal.visible = on and done
+
+
+func _goal_line(state: IslandState) -> String:
+	for tab: String in ["main", "daily"]:
+		var list: Array[Catalog.Quest] = QuestRules.visible(tab, state)
+		if not list.is_empty():
+			return quest_name(list[0])
+	return I18n.t("ui.quest.title")
+
+
+static func quest_name(quest: Catalog.Quest) -> String:
+	var name: String = I18n.name_of(quest.name)
+	return name if not name.is_empty() else I18n.t("ui.quest.trig." + quest.event, {"n": I18n.number(quest.threshold)})
+
+
+func _build_top() -> void:
+	var line: HBoxContainer = UiKit.row(14)
+	line.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	line.offset_left = 16
+	line.offset_right = -16
+	line.offset_top = 12
+	var leader: HBoxContainer = UiKit.row(10)
+	_portrait = UiKit.image(null, 60)
+	leader.add_child(_portrait)
+	var names: VBoxContainer = UiKit.column(-6)
+	_name = UiKit.label("", "SceneLabel")
+	_level = UiKit.label("", "SceneLabel")
+	_level.add_theme_font_size_override("font_size", 19)
+	names.add_child(_name)
+	names.add_child(_level)
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	leader.add_child(names)
+	line.add_child(leader)
+	line.add_child(UiKit.spacer())
+	var cells: HBoxContainer = UiKit.row(20)
+	for id: String in RESOURCES:
+		var cell: HBoxContainer = UiKit.row(6)
+		cell.add_child(UiKit.image(Art.resource_icon(id), 34))
+		_counts[id] = UiKit.label("", "NumberLabel")
+		cell.add_child(_counts[id])
+		cell.tooltip_text = I18n.t("res." + id)
+		_cells[id] = cell
+		cells.add_child(cell)
+	line.add_child(_strip(cells))
+	_builders = UiKit.label("", "NumberLabel")
+	_builder_strip = _strip(_builders)
+	line.add_child(_builder_strip)
+	line.add_child(UiKit.spacer())
+	_settings = UiKit.round_button(Art.hud("settings"), I18n.t("ui.hud.side.settings"), Router.open.bind("settings"), 80)
+	line.add_child(_settings)
+	add_child(line)
+
+
+func _build_goal() -> void:
+	_goal = UiKit.button("", Router.open.bind("quests"))
+	_goal.custom_minimum_size = Vector2(460, 84)
+	_goal.accessibility_name = I18n.t("ui.hud.side.quest")
+	var line: HBoxContainer = UiKit.row(12)
+	UiKit.fill(line)
+	line.offset_left = 16
+	line.offset_right = -16
+	line.add_child(UiKit.image(Art.hud("quest"), 56))
+	_goal_text = UiKit.label("", "NumberLabel")
+	_goal_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_goal_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_goal_text.add_theme_font_size_override("font_size", 22)
+	line.add_child(_goal_text)
+	_badge_text = UiKit.label("", "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	_badge_text.add_theme_constant_override("outline_size", 0)
+	_badge = UiKit.panel("BadgePanel", _badge_text)
+	_badge.custom_minimum_size.x = 30
+	_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(_badge)
+	_goal.add_child(line)
+	_goal.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_goal.position += Vector2(16, -24)
+	add_child(_goal)
+
+
+func _nav_button(icon: String, caption_key: String, screen: String) -> Control:
+	var stack: VBoxContainer = UiKit.column(-2)
+	stack.add_child(UiKit.round_button(Art.hud(icon), I18n.t(caption_key), Router.open.bind(screen), 100))
+	stack.add_child(UiKit.label(I18n.t(caption_key), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	_nav.add_child(stack)
+	return stack
+
+
+static func _strip(content: Control) -> PanelContainer:
+	var strip: PanelContainer = UiKit.panel("StripPanel", content)
+	strip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	strip.custom_minimum_size.y = 52
+	return strip

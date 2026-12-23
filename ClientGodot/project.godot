@@ -1,0 +1,61 @@
+; Engine configuration file.
+; Client Dravio: Godot 4 Standard, chỉ GDScript. Phiên bản engine khóa ở toolchain.json.
+
+config_version=5
+
+[application]
+
+config/name="Dravio"
+config/version="0.1.0"
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+run/low_processor_mode=false
+run/max_fps=60
+boot_splash/bg_color=Color(0.960784, 0.901961, 0.784314, 1)
+boot_splash/show_image=false
+config/icon="res://assets/icon.png"
+
+[autoload]
+
+I18n="*res://scripts/core/i18n.gd"
+Settings="*res://scripts/core/user_settings.gd"
+Session="*res://scripts/core/game_session.gd"
+AudioManager="*res://scripts/core/audio_manager.gd"
+Router="*res://scripts/core/screen_router.gd"
+
+[debug]
+
+gdscript/warnings/integer_division=0
+gdscript/warnings/untyped_declaration=2
+gdscript/warnings/unused_variable=2
+gdscript/warnings/unused_private_class_variable=2
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[dravio]
+
+server/origins=""
+
+[gui]
+
+theme/custom="res://theme/dravio_theme.tres"
+theme/custom_font="res://assets/fonts/Nunito-SemiBold.ttf"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=1
+environment/defaults/default_clear_color=Color(0.498039, 0.72549, 0.745098, 1)

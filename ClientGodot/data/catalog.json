@@ -1,0 +1,5732 @@
+{
+ "_comment": "Sinh bởi tools/generate-catalog.mjs từ GameData (release_candidate). Không sửa tay.",
+ "buildings": [
+  {
+   "id": "BLD_001",
+   "name": [
+    "Nhà chính",
+    "Main Hall"
+   ],
+   "footprint": 5,
+   "unlock_hq": 1,
+   "produces": "",
+   "prebuilt": true,
+   "first_build_free": false,
+   "max_instances": 1,
+   "second_hq": 0,
+   "second_cost": {},
+   "levels": [
+    {
+     "min_hq": 1,
+     "cost": {},
+     "seconds": 0,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 1,
+     "cost": {
+      "gold": 400,
+      "wood": 320
+     },
+     "seconds": 300,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 2,
+     "cost": {
+      "gold": 528,
+      "wood": 422,
+      "stone": 317
+     },
+     "seconds": 600,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 3,
+     "cost": {
+      "gold": 697,
+      "wood": 558,
+      "stone": 418
+     },
+     "seconds": 900,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 4,
+     "cost": {
+      "gold": 920,
+      "wood": 736,
+      "stone": 552
+     },
+     "seconds": 1800,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 5,
+     "cost": {
+      "gold": 1210,
+      "wood": 972,
+      "stone": 729
+     },
+     "seconds": 3600,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 6,
+     "cost": {
+      "gold": 1600,
+      "wood": 1280,
+      "stone": 962
+     },
+     "seconds": 7200,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 7,
+     "cost": {
+      "gold": 2120,
+      "wood": 1690,
+      "stone": 1270
+     },
+     "seconds": 14400,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 8,
+     "cost": {
+      "gold": 2790,
+      "wood": 2230,
+      "stone": 1680
+     },
+     "seconds": 21600,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 9,
+     "cost": {
+      "gold": 3690,
+      "wood": 2950,
+      "stone": 2210
+     },
+     "seconds": 28800,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 4870,
+      "wood": 3890,
+      "stone": 2920,
+      "crystal": 97
+     },
+     "seconds": 86400,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 11,
+     "cost": {
+      "gold": 6420,
+      "wood": 5140,
+      "stone": 3850,
+      "crystal": 128
+     },
+     "seconds": 172800,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 12,
+     "cost": {
+      "gold": 8480,
+      "wood": 6780,
+      "stone": 5090,
+      "crystal": 170
+     },
+     "seconds": 259200,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 13,
+     "cost": {
+      "gold": 11200,
+      "wood": 8950,
+      "stone": 6720,
+      "crystal": 224
+     },
+     "seconds": 345600,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 14,
+     "cost": {
+      "gold": 14800,
+      "wood": 11800,
+      "stone": 8860,
+      "crystal": 295
+     },
+     "seconds": 432000,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 15,
+     "cost": {
+      "gold": 19500,
+      "wood": 15600,
+      "stone": 11700,
+      "crystal": 390
+     },
+     "seconds": 518400,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 16,
+     "cost": {
+      "gold": 25700,
+      "wood": 20600,
+      "stone": 15400,
+      "crystal": 515
+     },
+     "seconds": 604800,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 17,
+     "cost": {
+      "gold": 34000,
+      "wood": 27200,
+      "stone": 20400,
+      "crystal": 680
+     },
+     "seconds": 691200,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 18,
+     "cost": {
+      "gold": 44900,
+      "wood": 35900,
+      "stone": 26900,
+      "crystal": 897
+     },
+     "seconds": 1209600,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 19,
+     "cost": {
+      "gold": 59200,
+      "wood": 47400,
+      "stone": 35500,
+      "crystal": 1180
+     },
+     "seconds": 1382400,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 20,
+     "cost": {
+      "gold": 78200,
+      "wood": 62500,
+      "stone": 46900,
+      "crystal": 1560
+     },
+     "seconds": 1555200,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 21,
+     "cost": {
+      "gold": 103000,
+      "wood": 82500,
+      "stone": 61900,
+      "crystal": 2060
+     },
+     "seconds": 1728000,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 22,
+     "cost": {
+      "gold": 136000,
+      "wood": 109000,
+      "stone": 81700,
+      "crystal": 2720
+     },
+     "seconds": 1900800,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 23,
+     "cost": {
+      "gold": 180000,
+      "wood": 144000,
+      "stone": 108000,
+      "crystal": 3600
+     },
+     "seconds": 2073600,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 24,
+     "cost": {
+      "gold": 237000,
+      "wood": 190000,
+      "stone": 142000,
+      "crystal": 4750
+     },
+     "seconds": 2592000,
+     "rate": 0,
+     "capacity": 0
+    }
+   ]
+  },
+  {
+   "id": "BLD_003",
+   "name": [
+    "Tổ rồng",
+    "Dragon Nest"
+   ],
+   "footprint": 3,
+   "unlock_hq": 1,
+   "produces": "",
+   "prebuilt": true,
+   "first_build_free": false,
+   "max_instances": 1,
+   "second_hq": 0,
+   "second_cost": {},
+   "levels": [
+    {
+     "min_hq": 1,
+     "cost": {
+      "gold": 150,
+      "food": 150
+     },
+     "seconds": 120,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 2,
+     "cost": {
+      "gold": 198,
+      "food": 198
+     },
+     "seconds": 150,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 3,
+     "cost": {
+      "gold": 261,
+      "food": 261
+     },
+     "seconds": 188,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 4,
+     "cost": {
+      "gold": 345,
+      "food": 345
+     },
+     "seconds": 235,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 5,
+     "cost": {
+      "gold": 455,
+      "food": 455
+     },
+     "seconds": 293,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 6,
+     "cost": {
+      "gold": 601,
+      "food": 601
+     },
+     "seconds": 367,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 7,
+     "cost": {
+      "gold": 793,
+      "food": 793
+     },
+     "seconds": 458,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 8,
+     "cost": {
+      "gold": 1050,
+      "food": 1050
+     },
+     "seconds": 573,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 9,
+     "cost": {
+      "gold": 1380,
+      "food": 1380
+     },
+     "seconds": 716,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 1820,
+      "food": 1820
+     },
+     "seconds": 895,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 11,
+     "cost": {
+      "gold": 2410,
+      "food": 2410
+     },
+     "seconds": 1118,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 12,
+     "cost": {
+      "gold": 3180,
+      "food": 3180
+     },
+     "seconds": 1397,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 13,
+     "cost": {
+      "gold": 4200,
+      "food": 4200
+     },
+     "seconds": 1747,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 14,
+     "cost": {
+      "gold": 5540,
+      "food": 5540
+     },
+     "seconds": 2183,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 15,
+     "cost": {
+      "gold": 7310,
+      "food": 7310
+     },
+     "seconds": 2729,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 16,
+     "cost": {
+      "gold": 9650,
+      "food": 9650
+     },
+     "seconds": 3411,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 17,
+     "cost": {
+      "gold": 12700,
+      "food": 12700
+     },
+     "seconds": 4264,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 18,
+     "cost": {
+      "gold": 16800,
+      "food": 16800
+     },
+     "seconds": 5330,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 19,
+     "cost": {
+      "gold": 22200,
+      "food": 22200
+     },
+     "seconds": 6662,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 20,
+     "cost": {
+      "gold": 29300,
+      "food": 29300
+     },
+     "seconds": 8327,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 21,
+     "cost": {
+      "gold": 38700,
+      "food": 38700
+     },
+     "seconds": 10409,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 22,
+     "cost": {
+      "gold": 51100,
+      "food": 51100
+     },
+     "seconds": 13011,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 23,
+     "cost": {
+      "gold": 67400,
+      "food": 67400
+     },
+     "seconds": 16264,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 24,
+     "cost": {
+      "gold": 89000,
+      "food": 89000
+     },
+     "seconds": 20329,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 25,
+     "cost": {
+      "gold": 117000,
+      "food": 117000
+     },
+     "seconds": 25411,
+     "rate": 0,
+     "capacity": 0
+    }
+   ]
+  },
+  {
+   "id": "BLD_004",
+   "name": [
+    "Nông trại",
+    "Farm"
+   ],
+   "footprint": 3,
+   "unlock_hq": 1,
+   "produces": "food",
+   "prebuilt": false,
+   "first_build_free": true,
+   "max_instances": 2,
+   "second_hq": 10,
+   "second_cost": {
+    "gold": 900
+   },
+   "levels": [
+    {
+     "min_hq": 1,
+     "cost": {
+      "gold": 200
+     },
+     "seconds": 120,
+     "rate": 180,
+     "capacity": 1440
+    },
+    {
+     "min_hq": 2,
+     "cost": {
+      "gold": 264
+     },
+     "seconds": 150,
+     "rate": 212,
+     "capacity": 1780
+    },
+    {
+     "min_hq": 3,
+     "cost": {
+      "gold": 348
+     },
+     "seconds": 188,
+     "rate": 250,
+     "capacity": 2200
+    },
+    {
+     "min_hq": 4,
+     "cost": {
+      "gold": 460
+     },
+     "seconds": 235,
+     "rate": 295,
+     "capacity": 2714
+    },
+    {
+     "min_hq": 5,
+     "cost": {
+      "gold": 607
+     },
+     "seconds": 293,
+     "rate": 348,
+     "capacity": 3340
+    },
+    {
+     "min_hq": 6,
+     "cost": {
+      "gold": 801
+     },
+     "seconds": 367,
+     "rate": 411,
+     "capacity": 4110
+    },
+    {
+     "min_hq": 7,
+     "cost": {
+      "gold": 1060
+     },
+     "seconds": 458,
+     "rate": 485,
+     "capacity": 5044
+    },
+    {
+     "min_hq": 8,
+     "cost": {
+      "gold": 1400
+     },
+     "seconds": 573,
+     "rate": 573,
+     "capacity": 6188
+    },
+    {
+     "min_hq": 9,
+     "cost": {
+      "gold": 1840
+     },
+     "seconds": 716,
+     "rate": 676,
+     "capacity": 7571
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 2430
+     },
+     "seconds": 895,
+     "rate": 798,
+     "capacity": 9256
+    },
+    {
+     "min_hq": 11,
+     "cost": {
+      "gold": 3210
+     },
+     "seconds": 1118,
+     "rate": 942,
+     "capacity": 11304
+    },
+    {
+     "min_hq": 12,
+     "cost": {
+      "gold": 4240
+     },
+     "seconds": 1397,
+     "rate": 1111,
+     "capacity": 13776
+    },
+    {
+     "min_hq": 13,
+     "cost": {
+      "gold": 5600
+     },
+     "seconds": 1747,
+     "rate": 1311,
+     "capacity": 16780
+    },
+    {
+     "min_hq": 14,
+     "cost": {
+      "gold": 7390
+     },
+     "seconds": 2183,
+     "rate": 1547,
+     "capacity": 20420
+    },
+    {
+     "min_hq": 15,
+     "cost": {
+      "gold": 9750
+     },
+     "seconds": 2729,
+     "rate": 1826,
+     "capacity": 24833
+    },
+    {
+     "min_hq": 16,
+     "cost": {
+      "gold": 12900
+     },
+     "seconds": 3411,
+     "rate": 2155,
+     "capacity": 30170
+    },
+    {
+     "min_hq": 17,
+     "cost": {
+      "gold": 17000
+     },
+     "seconds": 4264,
+     "rate": 2543,
+     "capacity": 36619
+    },
+    {
+     "min_hq": 18,
+     "cost": {
+      "gold": 22400
+     },
+     "seconds": 5330,
+     "rate": 3001,
+     "capacity": 44414
+    },
+    {
+     "min_hq": 19,
+     "cost": {
+      "gold": 29600
+     },
+     "seconds": 6662,
+     "rate": 3541,
+     "capacity": 53823
+    },
+    {
+     "min_hq": 20,
+     "cost": {
+      "gold": 39100
+     },
+     "seconds": 8327,
+     "rate": 4178,
+     "capacity": 65176
+    },
+    {
+     "min_hq": 21,
+     "cost": {
+      "gold": 51600
+     },
+     "seconds": 10409,
+     "rate": 4930,
+     "capacity": 78880
+    },
+    {
+     "min_hq": 22,
+     "cost": {
+      "gold": 68100
+     },
+     "seconds": 13011,
+     "rate": 5818,
+     "capacity": 95415
+    },
+    {
+     "min_hq": 23,
+     "cost": {
+      "gold": 89900
+     },
+     "seconds": 16264,
+     "rate": 6865,
+     "capacity": 115332
+    },
+    {
+     "min_hq": 24,
+     "cost": {
+      "gold": 119000
+     },
+     "seconds": 20329,
+     "rate": 8101,
+     "capacity": 139337
+    },
+    {
+     "min_hq": 25,
+     "cost": {
+      "gold": 157000
+     },
+     "seconds": 25411,
+     "rate": 9559,
+     "capacity": 168238
+    }
+   ]
+  },
+  {
+   "id": "BLD_005",
+   "name": [
+    "Xưởng gỗ",
+    "Lumber Mill"
+   ],
+   "footprint": 3,
+   "unlock_hq": 1,
+   "produces": "wood",
+   "prebuilt": false,
+   "first_build_free": false,
+   "max_instances": 1,
+   "second_hq": 0,
+   "second_cost": {},
+   "levels": [
+    {
+     "min_hq": 1,
+     "cost": {
+      "gold": 150
+     },
+     "seconds": 120,
+     "rate": 100,
+     "capacity": 800
+    },
+    {
+     "min_hq": 2,
+     "cost": {
+      "gold": 198
+     },
+     "seconds": 150,
+     "rate": 118,
+     "capacity": 991
+    },
+    {
+     "min_hq": 3,
+     "cost": {
+      "gold": 261
+     },
+     "seconds": 188,
+     "rate": 139,
+     "capacity": 1223
+    },
+    {
+     "min_hq": 4,
+     "cost": {
+      "gold": 345
+     },
+     "seconds": 235,
+     "rate": 164,
+     "capacity": 1508
+    },
+    {
+     "min_hq": 5,
+     "cost": {
+      "gold": 455
+     },
+     "seconds": 293,
+     "rate": 193,
+     "capacity": 1852
+    },
+    {
+     "min_hq": 6,
+     "cost": {
+      "gold": 601
+     },
+     "seconds": 367,
+     "rate": 228,
+     "capacity": 2280
+    },
+    {
+     "min_hq": 7,
+     "cost": {
+      "gold": 793
+     },
+     "seconds": 458,
+     "rate": 269,
+     "capacity": 2797
+    },
+    {
+     "min_hq": 8,
+     "cost": {
+      "gold": 1050
+     },
+     "seconds": 573,
+     "rate": 318,
+     "capacity": 3434
+    },
+    {
+     "min_hq": 9,
+     "cost": {
+      "gold": 1380
+     },
+     "seconds": 716,
+     "rate": 375,
+     "capacity": 4200
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 1820
+     },
+     "seconds": 895,
+     "rate": 443,
+     "capacity": 5138
+    },
+    {
+     "min_hq": 11,
+     "cost": {
+      "gold": 2410
+     },
+     "seconds": 1118,
+     "rate": 523,
+     "capacity": 6276
+    },
+    {
+     "min_hq": 12,
+     "cost": {
+      "gold": 3180
+     },
+     "seconds": 1397,
+     "rate": 617,
+     "capacity": 7650
+    },
+    {
+     "min_hq": 13,
+     "cost": {
+      "gold": 4200
+     },
+     "seconds": 1747,
+     "rate": 728,
+     "capacity": 9318
+    },
+    {
+     "min_hq": 14,
+     "cost": {
+      "gold": 5540
+     },
+     "seconds": 2183,
+     "rate": 859,
+     "capacity": 11338
+    },
+    {
+     "min_hq": 15,
+     "cost": {
+      "gold": 7310
+     },
+     "seconds": 2729,
+     "rate": 1014,
+     "capacity": 13790
+    },
+    {
+     "min_hq": 16,
+     "cost": {
+      "gold": 9650
+     },
+     "seconds": 3411,
+     "rate": 1197,
+     "capacity": 16758
+    },
+    {
+     "min_hq": 17,
+     "cost": {
+      "gold": 12700
+     },
+     "seconds": 4264,
+     "rate": 1412,
+     "capacity": 20332
+    },
+    {
+     "min_hq": 18,
+     "cost": {
+      "gold": 16800
+     },
+     "seconds": 5330,
+     "rate": 1667,
+     "capacity": 24671
+    },
+    {
+     "min_hq": 19,
+     "cost": {
+      "gold": 22200
+     },
+     "seconds": 6662,
+     "rate": 1967,
+     "capacity": 29898
+    },
+    {
+     "min_hq": 20,
+     "cost": {
+      "gold": 29300
+     },
+     "seconds": 8327,
+     "rate": 2321,
+     "capacity": 36207
+    },
+    {
+     "min_hq": 21,
+     "cost": {
+      "gold": 38700
+     },
+     "seconds": 10409,
+     "rate": 2739,
+     "capacity": 43824
+    },
+    {
+     "min_hq": 22,
+     "cost": {
+      "gold": 51100
+     },
+     "seconds": 13011,
+     "rate": 3232,
+     "capacity": 53004
+    },
+    {
+     "min_hq": 23,
+     "cost": {
+      "gold": 67400
+     },
+     "seconds": 16264,
+     "rate": 3814,
+     "capacity": 64075
+    },
+    {
+     "min_hq": 24,
+     "cost": {
+      "gold": 89000
+     },
+     "seconds": 20329,
+     "rate": 4500,
+     "capacity": 77400
+    },
+    {
+     "min_hq": 25,
+     "cost": {
+      "gold": 117000
+     },
+     "seconds": 25411,
+     "rate": 5310,
+     "capacity": 93456
+    }
+   ]
+  },
+  {
+   "id": "BLD_006",
+   "name": [
+    "Mỏ đá",
+    "Stone Quarry"
+   ],
+   "footprint": 3,
+   "unlock_hq": 1,
+   "produces": "stone",
+   "prebuilt": false,
+   "first_build_free": false,
+   "max_instances": 1,
+   "second_hq": 0,
+   "second_cost": {},
+   "levels": [
+    {
+     "min_hq": 1,
+     "cost": {
+      "gold": 180,
+      "wood": 50
+     },
+     "seconds": 120,
+     "rate": 80,
+     "capacity": 640
+    },
+    {
+     "min_hq": 2,
+     "cost": {
+      "gold": 238,
+      "wood": 66
+     },
+     "seconds": 150,
+     "rate": 94,
+     "capacity": 789
+    },
+    {
+     "min_hq": 3,
+     "cost": {
+      "gold": 314,
+      "wood": 87
+     },
+     "seconds": 188,
+     "rate": 111,
+     "capacity": 976
+    },
+    {
+     "min_hq": 4,
+     "cost": {
+      "gold": 414,
+      "wood": 115
+     },
+     "seconds": 235,
+     "rate": 131,
+     "capacity": 1205
+    },
+    {
+     "min_hq": 5,
+     "cost": {
+      "gold": 546,
+      "wood": 152
+     },
+     "seconds": 293,
+     "rate": 155,
+     "capacity": 1488
+    },
+    {
+     "min_hq": 6,
+     "cost": {
+      "gold": 721,
+      "wood": 200
+     },
+     "seconds": 367,
+     "rate": 183,
+     "capacity": 1830
+    },
+    {
+     "min_hq": 7,
+     "cost": {
+      "gold": 952,
+      "wood": 264
+     },
+     "seconds": 458,
+     "rate": 215,
+     "capacity": 2236
+    },
+    {
+     "min_hq": 8,
+     "cost": {
+      "gold": 1260,
+      "wood": 349
+     },
+     "seconds": 573,
+     "rate": 254,
+     "capacity": 2743
+    },
+    {
+     "min_hq": 9,
+     "cost": {
+      "gold": 1660,
+      "wood": 461
+     },
+     "seconds": 716,
+     "rate": 300,
+     "capacity": 3360
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 2190,
+      "wood": 608
+     },
+     "seconds": 895,
+     "rate": 354,
+     "capacity": 4106
+    },
+    {
+     "min_hq": 11,
+     "cost": {
+      "gold": 2890,
+      "wood": 803
+     },
+     "seconds": 1118,
+     "rate": 418,
+     "capacity": 5016
+    },
+    {
+     "min_hq": 12,
+     "cost": {
+      "gold": 3820,
+      "wood": 1060
+     },
+     "seconds": 1397,
+     "rate": 494,
+     "capacity": 6125
+    },
+    {
+     "min_hq": 13,
+     "cost": {
+      "gold": 5040,
+      "wood": 1400
+     },
+     "seconds": 1747,
+     "rate": 583,
+     "capacity": 7462
+    },
+    {
+     "min_hq": 14,
+     "cost": {
+      "gold": 6650,
+      "wood": 1850
+     },
+     "seconds": 2183,
+     "rate": 687,
+     "capacity": 9068
+    },
+    {
+     "min_hq": 15,
+     "cost": {
+      "gold": 8780,
+      "wood": 2440
+     },
+     "seconds": 2729,
+     "rate": 811,
+     "capacity": 11029
+    },
+    {
+     "min_hq": 16,
+     "cost": {
+      "gold": 11600,
+      "wood": 3220
+     },
+     "seconds": 3411,
+     "rate": 957,
+     "capacity": 13398
+    },
+    {
+     "min_hq": 17,
+     "cost": {
+      "gold": 15300,
+      "wood": 4250
+     },
+     "seconds": 4264,
+     "rate": 1130,
+     "capacity": 16272
+    },
+    {
+     "min_hq": 18,
+     "cost": {
+      "gold": 20200,
+      "wood": 5610
+     },
+     "seconds": 5330,
+     "rate": 1333,
+     "capacity": 19728
+    },
+    {
+     "min_hq": 19,
+     "cost": {
+      "gold": 26600,
+      "wood": 7400
+     },
+     "seconds": 6662,
+     "rate": 1573,
+     "capacity": 23909
+    },
+    {
+     "min_hq": 20,
+     "cost": {
+      "gold": 35200,
+      "wood": 9770
+     },
+     "seconds": 8327,
+     "rate": 1857,
+     "capacity": 28969
+    },
+    {
+     "min_hq": 21,
+     "cost": {
+      "gold": 46400,
+      "wood": 12900
+     },
+     "seconds": 10409,
+     "rate": 2191,
+     "capacity": 35056
+    },
+    {
+     "min_hq": 22,
+     "cost": {
+      "gold": 61300,
+      "wood": 17000
+     },
+     "seconds": 13011,
+     "rate": 2585,
+     "capacity": 42393
+    },
+    {
+     "min_hq": 23,
+     "cost": {
+      "gold": 80900,
+      "wood": 22500
+     },
+     "seconds": 16264,
+     "rate": 3051,
+     "capacity": 51256
+    },
+    {
+     "min_hq": 24,
+     "cost": {
+      "gold": 107000,
+      "wood": 29700
+     },
+     "seconds": 20329,
+     "rate": 3600,
+     "capacity": 61920
+    },
+    {
+     "min_hq": 25,
+     "cost": {
+      "gold": 141000,
+      "wood": 39200
+     },
+     "seconds": 25411,
+     "rate": 4248,
+     "capacity": 74764
+    }
+   ]
+  },
+  {
+   "id": "BLD_007",
+   "name": [
+    "Mỏ vàng",
+    "Gold Mine"
+   ],
+   "footprint": 3,
+   "unlock_hq": 1,
+   "produces": "gold",
+   "prebuilt": false,
+   "first_build_free": false,
+   "max_instances": 2,
+   "second_hq": 18,
+   "second_cost": {
+    "wood": 1700,
+    "stone": 1700
+   },
+   "levels": [
+    {
+     "min_hq": 1,
+     "cost": {
+      "wood": 100,
+      "stone": 100
+     },
+     "seconds": 120,
+     "rate": 120,
+     "capacity": 960
+    },
+    {
+     "min_hq": 2,
+     "cost": {
+      "wood": 132,
+      "stone": 132
+     },
+     "seconds": 150,
+     "rate": 141,
+     "capacity": 1184
+    },
+    {
+     "min_hq": 3,
+     "cost": {
+      "wood": 174,
+      "stone": 174
+     },
+     "seconds": 188,
+     "rate": 167,
+     "capacity": 1469
+    },
+    {
+     "min_hq": 4,
+     "cost": {
+      "wood": 230,
+      "stone": 230
+     },
+     "seconds": 235,
+     "rate": 197,
+     "capacity": 1812
+    },
+    {
+     "min_hq": 5,
+     "cost": {
+      "wood": 304,
+      "stone": 304
+     },
+     "seconds": 293,
+     "rate": 232,
+     "capacity": 2227
+    },
+    {
+     "min_hq": 6,
+     "cost": {
+      "wood": 401,
+      "stone": 401
+     },
+     "seconds": 367,
+     "rate": 274,
+     "capacity": 2740
+    },
+    {
+     "min_hq": 7,
+     "cost": {
+      "wood": 529,
+      "stone": 529
+     },
+     "seconds": 458,
+     "rate": 323,
+     "capacity": 3359
+    },
+    {
+     "min_hq": 8,
+     "cost": {
+      "wood": 698,
+      "stone": 698
+     },
+     "seconds": 573,
+     "rate": 382,
+     "capacity": 4125
+    },
+    {
+     "min_hq": 9,
+     "cost": {
+      "wood": 922,
+      "stone": 922
+     },
+     "seconds": 716,
+     "rate": 451,
+     "capacity": 5051
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "wood": 1220,
+      "stone": 1220
+     },
+     "seconds": 895,
+     "rate": 532,
+     "capacity": 6171
+    },
+    {
+     "min_hq": 11,
+     "cost": {
+      "wood": 1610,
+      "stone": 1610
+     },
+     "seconds": 1118,
+     "rate": 628,
+     "capacity": 7536
+    },
+    {
+     "min_hq": 12,
+     "cost": {
+      "wood": 2120,
+      "stone": 2120
+     },
+     "seconds": 1397,
+     "rate": 741,
+     "capacity": 9188
+    },
+    {
+     "min_hq": 13,
+     "cost": {
+      "wood": 2800,
+      "stone": 2800
+     },
+     "seconds": 1747,
+     "rate": 874,
+     "capacity": 11187
+    },
+    {
+     "min_hq": 14,
+     "cost": {
+      "wood": 3690,
+      "stone": 3690
+     },
+     "seconds": 2183,
+     "rate": 1031,
+     "capacity": 13609
+    },
+    {
+     "min_hq": 15,
+     "cost": {
+      "wood": 4880,
+      "stone": 4880
+     },
+     "seconds": 2729,
+     "rate": 1217,
+     "capacity": 16551
+    },
+    {
+     "min_hq": 16,
+     "cost": {
+      "wood": 6440,
+      "stone": 6440
+     },
+     "seconds": 3411,
+     "rate": 1436,
+     "capacity": 20104
+    },
+    {
+     "min_hq": 17,
+     "cost": {
+      "wood": 8500,
+      "stone": 8500
+     },
+     "seconds": 4264,
+     "rate": 1695,
+     "capacity": 24408
+    },
+    {
+     "min_hq": 18,
+     "cost": {
+      "wood": 11200,
+      "stone": 11200
+     },
+     "seconds": 5330,
+     "rate": 1762,
+     "capacity": 26077
+    },
+    {
+     "min_hq": 19,
+     "cost": {
+      "wood": 14800,
+      "stone": 14800
+     },
+     "seconds": 6662,
+     "rate": 1833,
+     "capacity": 27861
+    },
+    {
+     "min_hq": 20,
+     "cost": {
+      "wood": 19500,
+      "stone": 19500
+     },
+     "seconds": 8327,
+     "rate": 1906,
+     "capacity": 29733
+    },
+    {
+     "min_hq": 21,
+     "cost": {
+      "wood": 25800,
+      "stone": 25800
+     },
+     "seconds": 10409,
+     "rate": 1982,
+     "capacity": 31712
+    },
+    {
+     "min_hq": 22,
+     "cost": {
+      "wood": 34000,
+      "stone": 34000
+     },
+     "seconds": 13011,
+     "rate": 2062,
+     "capacity": 33816
+    },
+    {
+     "min_hq": 23,
+     "cost": {
+      "wood": 44900,
+      "stone": 44900
+     },
+     "seconds": 16264,
+     "rate": 2144,
+     "capacity": 36019
+    },
+    {
+     "min_hq": 24,
+     "cost": {
+      "wood": 59300,
+      "stone": 59300
+     },
+     "seconds": 20329,
+     "rate": 2230,
+     "capacity": 38356
+    },
+    {
+     "min_hq": 25,
+     "cost": {
+      "wood": 78300,
+      "stone": 78300
+     },
+     "seconds": 25411,
+     "rate": 2319,
+     "capacity": 40814
+    }
+   ]
+  },
+  {
+   "id": "BLD_008",
+   "name": [
+    "Kho cơ bản",
+    "Warehouse"
+   ],
+   "footprint": 3,
+   "unlock_hq": 1,
+   "produces": "",
+   "prebuilt": false,
+   "first_build_free": false,
+   "max_instances": 1,
+   "second_hq": 0,
+   "second_cost": {},
+   "levels": [
+    {
+     "min_hq": 1,
+     "cost": {
+      "wood": 200,
+      "stone": 150
+     },
+     "seconds": 180,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 2,
+     "cost": {
+      "wood": 264,
+      "stone": 198
+     },
+     "seconds": 225,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 3,
+     "cost": {
+      "wood": 348,
+      "stone": 261
+     },
+     "seconds": 282,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 4,
+     "cost": {
+      "wood": 460,
+      "stone": 345
+     },
+     "seconds": 352,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 5,
+     "cost": {
+      "wood": 607,
+      "stone": 455
+     },
+     "seconds": 440,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 6,
+     "cost": {
+      "wood": 801,
+      "stone": 601
+     },
+     "seconds": 550,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 7,
+     "cost": {
+      "wood": 1060,
+      "stone": 793
+     },
+     "seconds": 687,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 8,
+     "cost": {
+      "wood": 1400,
+      "stone": 1050
+     },
+     "seconds": 859,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 9,
+     "cost": {
+      "wood": 1840,
+      "stone": 1380
+     },
+     "seconds": 1073,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "wood": 2430,
+      "stone": 1820
+     },
+     "seconds": 1342,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 11,
+     "cost": {
+      "wood": 3210,
+      "stone": 2410
+     },
+     "seconds": 1677,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 12,
+     "cost": {
+      "wood": 4240,
+      "stone": 3180
+     },
+     "seconds": 2096,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 13,
+     "cost": {
+      "wood": 5600,
+      "stone": 4200
+     },
+     "seconds": 2620,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 14,
+     "cost": {
+      "wood": 7390,
+      "stone": 5540
+     },
+     "seconds": 3275,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 15,
+     "cost": {
+      "wood": 9750,
+      "stone": 7310
+     },
+     "seconds": 4093,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 16,
+     "cost": {
+      "wood": 12900,
+      "stone": 9650
+     },
+     "seconds": 5116,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 17,
+     "cost": {
+      "wood": 17000,
+      "stone": 12700
+     },
+     "seconds": 6395,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 18,
+     "cost": {
+      "wood": 22400,
+      "stone": 16800
+     },
+     "seconds": 7994,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 19,
+     "cost": {
+      "wood": 29600,
+      "stone": 22200
+     },
+     "seconds": 9993,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 20,
+     "cost": {
+      "wood": 39100,
+      "stone": 29300
+     },
+     "seconds": 12491,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 21,
+     "cost": {
+      "wood": 51600,
+      "stone": 38700
+     },
+     "seconds": 15613,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 22,
+     "cost": {
+      "wood": 68100,
+      "stone": 51100
+     },
+     "seconds": 19516,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 23,
+     "cost": {
+      "wood": 89900,
+      "stone": 67400
+     },
+     "seconds": 24395,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 24,
+     "cost": {
+      "wood": 119000,
+      "stone": 89000
+     },
+     "seconds": 30494,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 25,
+     "cost": {
+      "wood": 157000,
+      "stone": 117000
+     },
+     "seconds": 38117,
+     "rate": 0,
+     "capacity": 0
+    }
+   ]
+  },
+  {
+   "id": "BLD_010",
+   "name": [
+    "Mỏ tinh thể",
+    "Crystal Mine"
+   ],
+   "footprint": 3,
+   "unlock_hq": 10,
+   "produces": "crystal",
+   "prebuilt": false,
+   "first_build_free": false,
+   "max_instances": 1,
+   "second_hq": 0,
+   "second_cost": {},
+   "levels": [
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 1500,
+      "stone": 1500
+     },
+     "seconds": 300,
+     "rate": 5,
+     "capacity": 40
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 1980,
+      "stone": 1980,
+      "crystal": 40
+     },
+     "seconds": 375,
+     "rate": 5,
+     "capacity": 42
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 2610,
+      "stone": 2610,
+      "crystal": 52
+     },
+     "seconds": 469,
+     "rate": 6,
+     "capacity": 52
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 3450,
+      "stone": 3450,
+      "crystal": 69
+     },
+     "seconds": 586,
+     "rate": 8,
+     "capacity": 73
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 4550,
+      "stone": 4550,
+      "crystal": 91
+     },
+     "seconds": 733,
+     "rate": 9,
+     "capacity": 86
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 6010,
+      "stone": 6010,
+      "crystal": 120
+     },
+     "seconds": 916,
+     "rate": 11,
+     "capacity": 110
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 7930,
+      "stone": 7930,
+      "crystal": 159
+     },
+     "seconds": 1145,
+     "rate": 13,
+     "capacity": 135
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 10500,
+      "stone": 10500,
+      "crystal": 210
+     },
+     "seconds": 1431,
+     "rate": 15,
+     "capacity": 162
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 13800,
+      "stone": 13800,
+      "crystal": 276
+     },
+     "seconds": 1789,
+     "rate": 18,
+     "capacity": 201
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 18200,
+      "stone": 18200,
+      "crystal": 364
+     },
+     "seconds": 2236,
+     "rate": 22,
+     "capacity": 255
+    },
+    {
+     "min_hq": 11,
+     "cost": {
+      "gold": 24100,
+      "stone": 24100,
+      "crystal": 482
+     },
+     "seconds": 2794,
+     "rate": 26,
+     "capacity": 312
+    },
+    {
+     "min_hq": 12,
+     "cost": {
+      "gold": 31800,
+      "stone": 31800,
+      "crystal": 636
+     },
+     "seconds": 3493,
+     "rate": 30,
+     "capacity": 372
+    },
+    {
+     "min_hq": 13,
+     "cost": {
+      "gold": 42000,
+      "stone": 42000,
+      "crystal": 840
+     },
+     "seconds": 4366,
+     "rate": 36,
+     "capacity": 460
+    },
+    {
+     "min_hq": 14,
+     "cost": {
+      "gold": 55400,
+      "stone": 55400,
+      "crystal": 1110
+     },
+     "seconds": 5457,
+     "rate": 42,
+     "capacity": 554
+    },
+    {
+     "min_hq": 15,
+     "cost": {
+      "gold": 73100,
+      "stone": 73100,
+      "crystal": 1460
+     },
+     "seconds": 6822,
+     "rate": 50,
+     "capacity": 680
+    },
+    {
+     "min_hq": 16,
+     "cost": {
+      "gold": 96500,
+      "stone": 96500,
+      "crystal": 1930
+     },
+     "seconds": 8527,
+     "rate": 59,
+     "capacity": 826
+    },
+    {
+     "min_hq": 17,
+     "cost": {
+      "gold": 127000,
+      "stone": 127000,
+      "crystal": 2540
+     },
+     "seconds": 10659,
+     "rate": 70,
+     "capacity": 1008
+    },
+    {
+     "min_hq": 18,
+     "cost": {
+      "gold": 168000,
+      "stone": 168000,
+      "crystal": 3360
+     },
+     "seconds": 13323,
+     "rate": 83,
+     "capacity": 1228
+    },
+    {
+     "min_hq": 19,
+     "cost": {
+      "gold": 222000,
+      "stone": 222000,
+      "crystal": 4440
+     },
+     "seconds": 16654,
+     "rate": 98,
+     "capacity": 1489
+    },
+    {
+     "min_hq": 20,
+     "cost": {
+      "gold": 293000,
+      "stone": 293000,
+      "crystal": 5860
+     },
+     "seconds": 20817,
+     "rate": 116,
+     "capacity": 1809
+    },
+    {
+     "min_hq": 21,
+     "cost": {
+      "gold": 387000,
+      "stone": 387000,
+      "crystal": 7740
+     },
+     "seconds": 26021,
+     "rate": 136,
+     "capacity": 2176
+    },
+    {
+     "min_hq": 22,
+     "cost": {
+      "gold": 511000,
+      "stone": 511000,
+      "crystal": 10200
+     },
+     "seconds": 32527,
+     "rate": 161,
+     "capacity": 2640
+    },
+    {
+     "min_hq": 23,
+     "cost": {
+      "gold": 674000,
+      "stone": 674000,
+      "crystal": 13500
+     },
+     "seconds": 40658,
+     "rate": 190,
+     "capacity": 3192
+    },
+    {
+     "min_hq": 24,
+     "cost": {
+      "gold": 890000,
+      "stone": 890000,
+      "crystal": 17800
+     },
+     "seconds": 50822,
+     "rate": 225,
+     "capacity": 3870
+    },
+    {
+     "min_hq": 25,
+     "cost": {
+      "gold": 1170000,
+      "stone": 1170000,
+      "crystal": 23400
+     },
+     "seconds": 63528,
+     "rate": 265,
+     "capacity": 4664
+    }
+   ]
+  },
+  {
+   "id": "BLD_011",
+   "name": [
+    "Kho tinh thể",
+    "Crystal Vault"
+   ],
+   "footprint": 2,
+   "unlock_hq": 10,
+   "produces": "",
+   "prebuilt": false,
+   "first_build_free": false,
+   "max_instances": 1,
+   "second_hq": 0,
+   "second_cost": {},
+   "levels": [
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 1000,
+      "stone": 1000
+     },
+     "seconds": 300,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 1320,
+      "stone": 1320,
+      "crystal": 26
+     },
+     "seconds": 375,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 1740,
+      "stone": 1740,
+      "crystal": 35
+     },
+     "seconds": 469,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 2300,
+      "stone": 2300,
+      "crystal": 46
+     },
+     "seconds": 586,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 3040,
+      "stone": 3040,
+      "crystal": 61
+     },
+     "seconds": 733,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 4010,
+      "stone": 4010,
+      "crystal": 80
+     },
+     "seconds": 916,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 5290,
+      "stone": 5290,
+      "crystal": 106
+     },
+     "seconds": 1145,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 6980,
+      "stone": 6980,
+      "crystal": 140
+     },
+     "seconds": 1431,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 9220,
+      "stone": 9220,
+      "crystal": 184
+     },
+     "seconds": 1789,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 10,
+     "cost": {
+      "gold": 12200,
+      "stone": 12200,
+      "crystal": 244
+     },
+     "seconds": 2236,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 11,
+     "cost": {
+      "gold": 16100,
+      "stone": 16100,
+      "crystal": 322
+     },
+     "seconds": 2794,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 12,
+     "cost": {
+      "gold": 21200,
+      "stone": 21200,
+      "crystal": 424
+     },
+     "seconds": 3493,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 13,
+     "cost": {
+      "gold": 28000,
+      "stone": 28000,
+      "crystal": 560
+     },
+     "seconds": 4366,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 14,
+     "cost": {
+      "gold": 36900,
+      "stone": 36900,
+      "crystal": 738
+     },
+     "seconds": 5457,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 15,
+     "cost": {
+      "gold": 48800,
+      "stone": 48800,
+      "crystal": 976
+     },
+     "seconds": 6822,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 16,
+     "cost": {
+      "gold": 64400,
+      "stone": 64400,
+      "crystal": 1290
+     },
+     "seconds": 8527,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 17,
+     "cost": {
+      "gold": 85000,
+      "stone": 85000,
+      "crystal": 1700
+     },
+     "seconds": 10659,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 18,
+     "cost": {
+      "gold": 112000,
+      "stone": 112000,
+      "crystal": 2240
+     },
+     "seconds": 13323,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 19,
+     "cost": {
+      "gold": 148000,
+      "stone": 148000,
+      "crystal": 2960
+     },
+     "seconds": 16654,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 20,
+     "cost": {
+      "gold": 195000,
+      "stone": 195000,
+      "crystal": 3900
+     },
+     "seconds": 20817,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 21,
+     "cost": {
+      "gold": 258000,
+      "stone": 258000,
+      "crystal": 5160
+     },
+     "seconds": 26021,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 22,
+     "cost": {
+      "gold": 340000,
+      "stone": 340000,
+      "crystal": 6800
+     },
+     "seconds": 32527,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 23,
+     "cost": {
+      "gold": 449000,
+      "stone": 449000,
+      "crystal": 8980
+     },
+     "seconds": 40658,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 24,
+     "cost": {
+      "gold": 593000,
+      "stone": 593000,
+      "crystal": 11900
+     },
+     "seconds": 50822,
+     "rate": 0,
+     "capacity": 0
+    },
+    {
+     "min_hq": 25,
+     "cost": {
+      "gold": 783000,
+      "stone": 783000,
+      "crystal": 15700
+     },
+     "seconds": 63528,
+     "rate": 0,
+     "capacity": 0
+    }
+   ]
+  }
+ ],
+ "species": [
+  {
+   "id": "DRG_001",
+   "name": [
+    "Rồng Mộc",
+    "Woodland Dragon"
+   ],
+   "element": "wood",
+   "size": "small",
+   "colors": [
+    "#6B9E52",
+    "#ABC76E"
+   ]
+  },
+  {
+   "id": "DRG_002",
+   "name": [
+    "Rồng Rêu",
+    "Moss Dragon"
+   ],
+   "element": "wood",
+   "size": "small",
+   "colors": [
+    "#4B7444",
+    "#B7C990"
+   ]
+  },
+  {
+   "id": "DRG_003",
+   "name": [
+    "Rồng Dương Xỉ",
+    "Fern Dragon"
+   ],
+   "element": "wind",
+   "size": "small",
+   "colors": [
+    "#3C8B65",
+    "#9ED6AE"
+   ]
+  },
+  {
+   "id": "DRG_004",
+   "name": [
+    "Rồng Nấm",
+    "Spore Dragon"
+   ],
+   "element": "dark",
+   "size": "small",
+   "colors": [
+    "#856B9E",
+    "#E3B6CC"
+   ]
+  },
+  {
+   "id": "DRG_005",
+   "name": [
+    "Rồng Cổ Thụ",
+    "Ancient Oak Dragon"
+   ],
+   "element": "wood",
+   "size": "small",
+   "colors": [
+    "#6D6040",
+    "#7EA65C"
+   ]
+  },
+  {
+   "id": "DRG_006",
+   "name": [
+    "Rồng Lửa",
+    "Flame Dragon"
+   ],
+   "element": "fire",
+   "size": "medium",
+   "colors": [
+    "#C84E38",
+    "#F8B060"
+   ]
+  },
+  {
+   "id": "DRG_007",
+   "name": [
+    "Rồng Mây",
+    "Cloud Dragon"
+   ],
+   "element": "wind",
+   "size": "medium",
+   "colors": [
+    "#B6CADF",
+    "#F3F0DF"
+   ]
+  },
+  {
+   "id": "DRG_008",
+   "name": [
+    "Rồng Sét",
+    "Thunder Dragon"
+   ],
+   "element": "lightning",
+   "size": "medium",
+   "colors": [
+    "#4F649C",
+    "#F0D04B"
+   ]
+  },
+  {
+   "id": "DRG_009",
+   "name": [
+    "Rồng Bình Minh",
+    "Dawn Dragon"
+   ],
+   "element": "light",
+   "size": "medium",
+   "colors": [
+    "#D8A46D",
+    "#F7D6AD"
+   ]
+  },
+  {
+   "id": "DRG_010",
+   "name": [
+    "Rồng Hoàng Hôn",
+    "Dusk Dragon"
+   ],
+   "element": "dark",
+   "size": "medium",
+   "colors": [
+    "#514668",
+    "#B58CB5"
+   ]
+  },
+  {
+   "id": "DRG_011",
+   "name": [
+    "Rồng Đá",
+    "Stone Dragon"
+   ],
+   "element": "earth",
+   "size": "large",
+   "colors": [
+    "#817C73",
+    "#C8BCA4"
+   ]
+  },
+  {
+   "id": "DRG_012",
+   "name": [
+    "Rồng Quặng",
+    "Ore Dragon"
+   ],
+   "element": "earth",
+   "size": "large",
+   "colors": [
+    "#74675A",
+    "#9EBCA0"
+   ]
+  },
+  {
+   "id": "DRG_013",
+   "name": [
+    "Rồng Núi Lửa",
+    "Volcano Dragon"
+   ],
+   "element": "fire",
+   "size": "large",
+   "colors": [
+    "#453B3B",
+    "#E26838"
+   ]
+  },
+  {
+   "id": "DRG_014",
+   "name": [
+    "Rồng Sa Thạch",
+    "Sandstone Dragon"
+   ],
+   "element": "earth",
+   "size": "large",
+   "colors": [
+    "#C8A374",
+    "#E4CEAA"
+   ]
+  },
+  {
+   "id": "DRG_015",
+   "name": [
+    "Rồng Băng Sơn",
+    "Glacier Dragon"
+   ],
+   "element": "ice",
+   "size": "large",
+   "colors": [
+    "#7EA9C4",
+    "#E2EFF7"
+   ]
+  },
+  {
+   "id": "DRG_016",
+   "name": [
+    "Rồng Dòng Sông",
+    "River Dragon"
+   ],
+   "element": "water",
+   "size": "medium",
+   "colors": [
+    "#3B91A2",
+    "#A6D4CB"
+   ]
+  },
+  {
+   "id": "DRG_017",
+   "name": [
+    "Rồng Lốc",
+    "Whirlwind Dragon"
+   ],
+   "element": "wind",
+   "size": "medium",
+   "colors": [
+    "#739C98",
+    "#C2DEDC"
+   ]
+  },
+  {
+   "id": "DRG_018",
+   "name": [
+    "Rồng Tinh Vân",
+    "Nebula Dragon"
+   ],
+   "element": "lightning",
+   "size": "medium",
+   "colors": [
+    "#524F89",
+    "#B4A5E2"
+   ]
+  },
+  {
+   "id": "DRG_019",
+   "name": [
+    "Rồng Nguyệt",
+    "Moon Dragon"
+   ],
+   "element": "light",
+   "size": "medium",
+   "colors": [
+    "#A4A9C0",
+    "#F1E8D0"
+   ]
+  },
+  {
+   "id": "DRG_020",
+   "name": [
+    "Rồng Hắc Xà",
+    "Black Serpent Dragon"
+   ],
+   "element": "dark",
+   "size": "medium",
+   "colors": [
+    "#393444",
+    "#9E688F"
+   ]
+  },
+  {
+   "id": "DRG_021",
+   "name": [
+    "Rồng Gió",
+    "Wind Dragon"
+   ],
+   "element": "wind",
+   "size": "small",
+   "colors": [
+    "#78AF9B",
+    "#D8E4C5"
+   ]
+  },
+  {
+   "id": "DRG_022",
+   "name": [
+    "Rồng Tuyết",
+    "Snow Dragon"
+   ],
+   "element": "ice",
+   "size": "small",
+   "colors": [
+    "#E3EAF0",
+    "#91B4D3"
+   ]
+  },
+  {
+   "id": "DRG_023",
+   "name": [
+    "Rồng Chớp",
+    "Lightning Dragon"
+   ],
+   "element": "lightning",
+   "size": "small",
+   "colors": [
+    "#D8BE5C",
+    "#666B99"
+   ]
+  },
+  {
+   "id": "DRG_024",
+   "name": [
+    "Rồng Nắng",
+    "Sunlight Dragon"
+   ],
+   "element": "light",
+   "size": "small",
+   "colors": [
+    "#DBA445",
+    "#F6DE8D"
+   ]
+  },
+  {
+   "id": "DRG_025",
+   "name": [
+    "Rồng Sương",
+    "Mist Dragon"
+   ],
+   "element": "ice",
+   "size": "small",
+   "colors": [
+    "#A6AFBD",
+    "#DCE4EA"
+   ]
+  },
+  {
+   "id": "DRG_026",
+   "name": [
+    "Rồng Nước",
+    "Water Dragon"
+   ],
+   "element": "water",
+   "size": "medium",
+   "colors": [
+    "#4779A9",
+    "#89D3E2"
+   ]
+  },
+  {
+   "id": "DRG_027",
+   "name": [
+    "Rồng San Hô",
+    "Coral Dragon"
+   ],
+   "element": "wood",
+   "size": "medium",
+   "colors": [
+    "#CE887D",
+    "#69B9AB"
+   ]
+  },
+  {
+   "id": "DRG_028",
+   "name": [
+    "Rồng Sóng",
+    "Wave Dragon"
+   ],
+   "element": "water",
+   "size": "medium",
+   "colors": [
+    "#367E9B",
+    "#D0E9E9"
+   ]
+  },
+  {
+   "id": "DRG_029",
+   "name": [
+    "Rồng Hàn Hải",
+    "Frostsea Dragon"
+   ],
+   "element": "ice",
+   "size": "medium",
+   "colors": [
+    "#80AFC7",
+    "#E3F2F4"
+   ]
+  },
+  {
+   "id": "DRG_030",
+   "name": [
+    "Rồng Vực Sâu",
+    "Abyss Dragon"
+   ],
+   "element": "dark",
+   "size": "medium",
+   "colors": [
+    "#37465E",
+    "#77B5C3"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "ITM_001",
+   "name": [
+    "Sách kỹ năng",
+    "Skill Book"
+   ]
+  },
+  {
+   "id": "ITM_002",
+   "name": [
+    "Tăng tốc 1 phút",
+    "1-Minute Speedup"
+   ]
+  },
+  {
+   "id": "ITM_003",
+   "name": [
+    "Tăng tốc 5 phút",
+    "5-Minute Speedup"
+   ]
+  },
+  {
+   "id": "ITM_004",
+   "name": [
+    "Tăng tốc 15 phút",
+    "15-Minute Speedup"
+   ]
+  },
+  {
+   "id": "ITM_005",
+   "name": [
+    "Tăng tốc 60 phút",
+    "60-Minute Speedup"
+   ]
+  },
+  {
+   "id": "ITM_006",
+   "name": [
+    "Mảnh Tinh hoa",
+    "Essence Fragment"
+   ]
+  },
+  {
+   "id": "ITM_007",
+   "name": [
+    "Tinh hoa tiến hóa",
+    "Evolution Essence"
+   ]
+  },
+  {
+   "id": "ITM_008",
+   "name": [
+    "Vảy cổ",
+    "Ancient Scale"
+   ]
+  },
+  {
+   "id": "ITM_009",
+   "name": [
+    "Đá hoàn nguyên",
+    "Reversion Stone"
+   ]
+  },
+  {
+   "id": "ITM_010",
+   "name": [
+    "Quặng thô",
+    "Raw Ore"
+   ]
+  },
+  {
+   "id": "ITM_011",
+   "name": [
+    "Sợi bền",
+    "Strong Fiber"
+   ]
+  },
+  {
+   "id": "ITM_012",
+   "name": [
+    "Da mềm",
+    "Soft Hide"
+   ]
+  },
+  {
+   "id": "ITM_013",
+   "name": [
+    "Vảy mỏng",
+    "Thin Scale"
+   ]
+  },
+  {
+   "id": "ITM_021",
+   "name": [
+    "Cuộn Hơi thở rực",
+    "Blazing Breath Scroll"
+   ]
+  },
+  {
+   "id": "ITM_022",
+   "name": [
+    "Cuộn Vảy cứng",
+    "Hardened Scales Scroll"
+   ]
+  },
+  {
+   "id": "ITM_023",
+   "name": [
+    "Cuộn Tiếng gầm",
+    "Dread Roar Scroll"
+   ]
+  },
+  {
+   "id": "ITM_024",
+   "name": [
+    "Cuộn Nhựa sống",
+    "Life Sap Scroll"
+   ]
+  },
+  {
+   "id": "ITM_025",
+   "name": [
+    "Cuộn Phản đòn",
+    "Retaliation Scroll"
+   ]
+  },
+  {
+   "id": "ITM_026",
+   "name": [
+    "Cuộn Cần mẫn",
+    "Diligence Scroll"
+   ]
+  },
+  {
+   "id": "ITM_027",
+   "name": [
+    "Cuộn Tay thợ",
+    "Master Builder Scroll"
+   ]
+  },
+  {
+   "id": "ITM_029",
+   "name": [
+    "Cuộn Cắn chính xác",
+    "Execution Bite Scroll"
+   ]
+  },
+  {
+   "id": "ITM_030",
+   "name": [
+    "Cuộn Vồ nhanh",
+    "Quick Pounce Scroll"
+   ]
+  },
+  {
+   "id": "ITM_031",
+   "name": [
+    "Cuộn Quật đuôi",
+    "Tail Lash Scroll"
+   ]
+  },
+  {
+   "id": "ITM_032",
+   "name": [
+    "Cuộn Móng xé",
+    "Rending Claw Scroll"
+   ]
+  },
+  {
+   "id": "ITM_033",
+   "name": [
+    "Cuộn Đâm sừng",
+    "Horn Thrust Scroll"
+   ]
+  },
+  {
+   "id": "ITM_034",
+   "name": [
+    "Cuộn Lao tới",
+    "Lunge Scroll"
+   ]
+  },
+  {
+   "id": "ITM_035",
+   "name": [
+    "Cuộn Nanh xoáy",
+    "Spiral Fang Scroll"
+   ]
+  },
+  {
+   "id": "ITM_036",
+   "name": [
+    "Cuộn Cú bổ",
+    "Crushing Strike Scroll"
+   ]
+  },
+  {
+   "id": "ITM_037",
+   "name": [
+    "Cuộn Sóng xung kích",
+    "Shockwave Scroll"
+   ]
+  },
+  {
+   "id": "ITM_038",
+   "name": [
+    "Cuộn Đập đất",
+    "Earth Slam Scroll"
+   ]
+  },
+  {
+   "id": "ITM_039",
+   "name": [
+    "Cuộn Quét cánh",
+    "Wing Sweep Scroll"
+   ]
+  },
+  {
+   "id": "ITM_040",
+   "name": [
+    "Cuộn Vòng xoáy",
+    "Vortex Scroll"
+   ]
+  },
+  {
+   "id": "ITM_041",
+   "name": [
+    "Cuộn Hất đuôi",
+    "Tail Sweep Scroll"
+   ]
+  },
+  {
+   "id": "ITM_042",
+   "name": [
+    "Cuộn Vũ điệu móng",
+    "Claw Dance Scroll"
+   ]
+  },
+  {
+   "id": "ITM_043",
+   "name": [
+    "Cuộn Che chắn",
+    "Emergency Ward Scroll"
+   ]
+  },
+  {
+   "id": "ITM_044",
+   "name": [
+    "Cuộn Giáp đồng đội",
+    "Group Ward Scroll"
+   ]
+  },
+  {
+   "id": "ITM_045",
+   "name": [
+    "Cuộn Chắn đường",
+    "Hold the Line Scroll"
+   ]
+  },
+  {
+   "id": "ITM_046",
+   "name": [
+    "Cuộn Bảo hộ",
+    "Champion's Guard Scroll"
+   ]
+  },
+  {
+   "id": "ITM_047",
+   "name": [
+    "Cuộn Phòng tuyến",
+    "Bulwark Scroll"
+   ]
+  },
+  {
+   "id": "ITM_048",
+   "name": [
+    "Cuộn Vệ sĩ",
+    "Bodyguard Scroll"
+   ]
+  },
+  {
+   "id": "ITM_049",
+   "name": [
+    "Cuộn Chữa lành",
+    "Mend Scroll"
+   ]
+  },
+  {
+   "id": "ITM_050",
+   "name": [
+    "Cuộn Hơi thở dịu",
+    "Soothing Breath Scroll"
+   ]
+  },
+  {
+   "id": "ITM_051",
+   "name": [
+    "Cuộn Hồi sức",
+    "Second Wind Scroll"
+   ]
+  },
+  {
+   "id": "ITM_052",
+   "name": [
+    "Cuộn Chia sẻ sinh lực",
+    "Share Vitality Scroll"
+   ]
+  },
+  {
+   "id": "ITM_053",
+   "name": [
+    "Cuộn Bàn tay lành",
+    "Healing Touch Scroll"
+   ]
+  },
+  {
+   "id": "ITM_054",
+   "name": [
+    "Cuộn Tịnh dưỡng",
+    "Restoration Scroll"
+   ]
+  },
+  {
+   "id": "ITM_055",
+   "name": [
+    "Cuộn Bước vững",
+    "Steady Stance Scroll"
+   ]
+  },
+  {
+   "id": "ITM_056",
+   "name": [
+    "Cuộn Bản năng né",
+    "Evasive Instinct Scroll"
+   ]
+  },
+  {
+   "id": "ITM_057",
+   "name": [
+    "Cuộn Tập trung",
+    "Focus Scroll"
+   ]
+  },
+  {
+   "id": "ITM_058",
+   "name": [
+    "Cuộn Móng sắc",
+    "Keen Claws Scroll"
+   ]
+  },
+  {
+   "id": "ITM_059",
+   "name": [
+    "Cuộn Nhịp nhanh",
+    "Quickened Rhythm Scroll"
+   ]
+  },
+  {
+   "id": "ITM_060",
+   "name": [
+    "Cuộn Kiên cường",
+    "Resolve Scroll"
+   ]
+  },
+  {
+   "id": "ITM_061",
+   "name": [
+    "Cuộn Hộ thân",
+    "Self Ward Scroll"
+   ]
+  },
+  {
+   "id": "ITM_062",
+   "name": [
+    "Cuộn Bền bỉ",
+    "Endurance Scroll"
+   ]
+  },
+  {
+   "id": "ITM_067",
+   "name": [
+    "Cuộn Thợ khéo",
+    "Skilled Artisan Scroll"
+   ]
+  },
+  {
+   "id": "ITM_071",
+   "name": [
+    "Cuộn Gầm cảnh cáo",
+    "Warning Roar Scroll"
+   ]
+  },
+  {
+   "id": "ITM_072",
+   "name": [
+    "Cuộn Đẩy lui",
+    "Repulse Scroll"
+   ]
+  },
+  {
+   "id": "ITM_073",
+   "name": [
+    "Cuộn Cản bước",
+    "Hamstring Scroll"
+   ]
+  },
+  {
+   "id": "ITM_074",
+   "name": [
+    "Cuộn Gây nhiễu",
+    "Disruption Scroll"
+   ]
+  },
+  {
+   "id": "ITM_075",
+   "name": [
+    "Cuộn Dồn ép",
+    "Pressure Field Scroll"
+   ]
+  },
+  {
+   "id": "ITM_076",
+   "name": [
+    "Cuộn Mất nhịp",
+    "Offbeat Scroll"
+   ]
+  },
+  {
+   "id": "ITM_077",
+   "name": [
+    "Cuộn Hỗ trợ tiến công",
+    "War Cry Scroll"
+   ]
+  },
+  {
+   "id": "ITM_078",
+   "name": [
+    "Cuộn Thủ thế tập thể",
+    "Shared Guard Scroll"
+   ]
+  },
+  {
+   "id": "ITM_079",
+   "name": [
+    "Cuộn Khích lệ",
+    "Inspire Scroll"
+   ]
+  },
+  {
+   "id": "ITM_080",
+   "name": [
+    "Cuộn Hợp lực",
+    "United Defense Scroll"
+   ]
+  },
+  {
+   "id": "ITM_081",
+   "name": [
+    "Ấn cổ Lâm long",
+    "Ancient Woodland Seal"
+   ]
+  },
+  {
+   "id": "ITM_082",
+   "name": [
+    "Ấn cổ Dực long",
+    "Ancient Winged Seal"
+   ]
+  },
+  {
+   "id": "ITM_083",
+   "name": [
+    "Ấn cổ Thạch long",
+    "Ancient Stone Seal"
+   ]
+  },
+  {
+   "id": "ITM_084",
+   "name": [
+    "Ấn cổ Xà long",
+    "Ancient Serpent Seal"
+   ]
+  },
+  {
+   "id": "ITM_085",
+   "name": [
+    "Ấn cổ Vũ long",
+    "Ancient Sky Seal"
+   ]
+  },
+  {
+   "id": "ITM_086",
+   "name": [
+    "Ấn cổ Hải long",
+    "Ancient Sea Seal"
+   ]
+  },
+  {
+   "id": "ITM_087",
+   "name": [
+    "Xúc tác tăng trưởng",
+    "Growth Catalyst"
+   ]
+  },
+  {
+   "id": "ITM_088",
+   "name": [
+    "Đá cường hóa",
+    "Enhancement Stone"
+   ]
+  }
+ ],
+ "quests": [
+  {
+   "id": "QST_001",
+   "tab": "main",
+   "event": "hq_level",
+   "threshold": 2,
+   "previous": "",
+   "name": [
+    "Trứng mới — Rồng Gió",
+    "A New Egg — Wind Dragon"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": "DRG_021"
+   }
+  },
+  {
+   "id": "QST_002",
+   "tab": "main",
+   "event": "hq_level",
+   "threshold": 3,
+   "previous": "QST_001",
+   "name": [
+    "Trứng mới — Rồng Tuyết",
+    "A New Egg — Snow Dragon"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": "DRG_022"
+   }
+  },
+  {
+   "id": "QST_003",
+   "tab": "main",
+   "event": "hq_level",
+   "threshold": 4,
+   "previous": "QST_002",
+   "name": [
+    "Trứng mới — Rồng Chớp",
+    "A New Egg — Lightning Dragon"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": "DRG_023"
+   }
+  },
+  {
+   "id": "QST_004",
+   "tab": "main",
+   "event": "hq_level",
+   "threshold": 5,
+   "previous": "QST_003",
+   "name": [
+    "Trứng mới — Rồng Nắng",
+    "A New Egg — Sunlight Dragon"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": "DRG_024"
+   }
+  },
+  {
+   "id": "QST_005",
+   "tab": "main",
+   "event": "hq_level",
+   "threshold": 6,
+   "previous": "QST_004",
+   "name": [
+    "Trứng mới — Rồng Sương",
+    "A New Egg — Mist Dragon"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": "DRG_025"
+   }
+  },
+  {
+   "id": "QST_006",
+   "tab": "main",
+   "event": "hq_level",
+   "threshold": 7,
+   "previous": "QST_005",
+   "name": [
+    "Trứng mới — Rồng Nước",
+    "A New Egg — Water Dragon"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": "DRG_026"
+   }
+  },
+  {
+   "id": "QST_007",
+   "tab": "main",
+   "event": "hq_level",
+   "threshold": 8,
+   "previous": "QST_006",
+   "name": [
+    "Trứng mới — Rồng San Hô",
+    "A New Egg — Coral Dragon"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": "DRG_027"
+   }
+  },
+  {
+   "id": "QST_008",
+   "tab": "main",
+   "event": "hq_level",
+   "threshold": 9,
+   "previous": "QST_007",
+   "name": [
+    "Trứng mới — Rồng Sóng",
+    "A New Egg — Wave Dragon"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": "DRG_028"
+   }
+  },
+  {
+   "id": "QST_009",
+   "tab": "main",
+   "event": "hq_level",
+   "threshold": 10,
+   "previous": "QST_008",
+   "name": [
+    "Trứng mới — Rồng Hàn Hải",
+    "A New Egg — Frostsea Dragon"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": "DRG_029"
+   }
+  },
+  {
+   "id": "QST_010",
+   "tab": "main",
+   "event": "hq_level",
+   "threshold": 11,
+   "previous": "QST_009",
+   "name": [
+    "Trứng mới — Rồng Vực Sâu",
+    "A New Egg — Abyss Dragon"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": "DRG_030"
+   }
+  },
+  {
+   "id": "QST_011",
+   "tab": "main",
+   "event": "collect_gold",
+   "threshold": 100,
+   "previous": "",
+   "name": [
+    "Kho vàng — Khởi đầu",
+    "Gold Reserves — First Steps"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 50,
+     "leader_xp": 25
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_012",
+   "tab": "main",
+   "event": "collect_gold",
+   "threshold": 200,
+   "previous": "QST_011",
+   "name": [
+    "Kho vàng — Làm quen",
+    "Gold Reserves — Getting Started"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_013",
+   "tab": "main",
+   "event": "collect_gold",
+   "threshold": 400,
+   "previous": "QST_012",
+   "name": [
+    "Kho vàng — Vững bước",
+    "Gold Reserves — Finding Your Feet"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 150,
+     "leader_xp": 75
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_014",
+   "tab": "main",
+   "event": "collect_gold",
+   "threshold": 800,
+   "previous": "QST_013",
+   "name": [
+    "Kho vàng — Gom góp",
+    "Gold Reserves — Stockpiling"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 200,
+     "leader_xp": 100
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_015",
+   "tab": "main",
+   "event": "collect_gold",
+   "threshold": 1600,
+   "previous": "QST_014",
+   "name": [
+    "Kho vàng — Mở rộng",
+    "Gold Reserves — Expansion"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 250,
+     "leader_xp": 125
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_016",
+   "tab": "main",
+   "event": "collect_gold",
+   "threshold": 3200,
+   "previous": "QST_015",
+   "name": [
+    "Kho vàng — Chăm chỉ",
+    "Gold Reserves — Diligence"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 300,
+     "leader_xp": 150
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_017",
+   "tab": "main",
+   "event": "collect_gold",
+   "threshold": 6400,
+   "previous": "QST_016",
+   "name": [
+    "Kho vàng — Thành thạo",
+    "Gold Reserves — Proficiency"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 350,
+     "leader_xp": 175
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_018",
+   "tab": "main",
+   "event": "collect_gold",
+   "threshold": 12800,
+   "previous": "QST_017",
+   "name": [
+    "Kho vàng — Bền bỉ",
+    "Gold Reserves — Perseverance"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 400,
+     "leader_xp": 200
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_019",
+   "tab": "main",
+   "event": "collect_gold",
+   "threshold": 25600,
+   "previous": "QST_018",
+   "name": [
+    "Kho vàng — Chuyên nghiệp",
+    "Gold Reserves — Expert"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 450,
+     "leader_xp": 225
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_020",
+   "tab": "main",
+   "event": "collect_gold",
+   "threshold": 51200,
+   "previous": "QST_019",
+   "name": [
+    "Kho vàng — Bậc thầy",
+    "Gold Reserves — Master"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 500,
+     "leader_xp": 250
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_021",
+   "tab": "main",
+   "event": "collect_food",
+   "threshold": 100,
+   "previous": "",
+   "name": [
+    "Mùa thu hoạch — Khởi đầu",
+    "Harvest Season — First Steps"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 50,
+     "leader_xp": 25
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_022",
+   "tab": "main",
+   "event": "collect_food",
+   "threshold": 200,
+   "previous": "QST_021",
+   "name": [
+    "Mùa thu hoạch — Làm quen",
+    "Harvest Season — Getting Started"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_023",
+   "tab": "main",
+   "event": "collect_food",
+   "threshold": 400,
+   "previous": "QST_022",
+   "name": [
+    "Mùa thu hoạch — Vững bước",
+    "Harvest Season — Finding Your Feet"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 150,
+     "leader_xp": 75
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_024",
+   "tab": "main",
+   "event": "collect_food",
+   "threshold": 800,
+   "previous": "QST_023",
+   "name": [
+    "Mùa thu hoạch — Gom góp",
+    "Harvest Season — Stockpiling"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 200,
+     "leader_xp": 100
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_025",
+   "tab": "main",
+   "event": "collect_food",
+   "threshold": 1600,
+   "previous": "QST_024",
+   "name": [
+    "Mùa thu hoạch — Mở rộng",
+    "Harvest Season — Expansion"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 250,
+     "leader_xp": 125
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_026",
+   "tab": "main",
+   "event": "collect_food",
+   "threshold": 3200,
+   "previous": "QST_025",
+   "name": [
+    "Mùa thu hoạch — Chăm chỉ",
+    "Harvest Season — Diligence"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 300,
+     "leader_xp": 150
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_027",
+   "tab": "main",
+   "event": "collect_food",
+   "threshold": 6400,
+   "previous": "QST_026",
+   "name": [
+    "Mùa thu hoạch — Thành thạo",
+    "Harvest Season — Proficiency"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 350,
+     "leader_xp": 175
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_028",
+   "tab": "main",
+   "event": "collect_food",
+   "threshold": 12800,
+   "previous": "QST_027",
+   "name": [
+    "Mùa thu hoạch — Bền bỉ",
+    "Harvest Season — Perseverance"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 400,
+     "leader_xp": 200
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_029",
+   "tab": "main",
+   "event": "collect_food",
+   "threshold": 25600,
+   "previous": "QST_028",
+   "name": [
+    "Mùa thu hoạch — Chuyên nghiệp",
+    "Harvest Season — Expert"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 450,
+     "leader_xp": 225
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_030",
+   "tab": "main",
+   "event": "collect_food",
+   "threshold": 51200,
+   "previous": "QST_029",
+   "name": [
+    "Mùa thu hoạch — Bậc thầy",
+    "Harvest Season — Master"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 500,
+     "leader_xp": 250
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_031",
+   "tab": "main",
+   "event": "collect_wood",
+   "threshold": 100,
+   "previous": "",
+   "name": [
+    "Vân gỗ — Khởi đầu",
+    "Timber Stores — First Steps"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 50,
+     "leader_xp": 25
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_032",
+   "tab": "main",
+   "event": "collect_wood",
+   "threshold": 200,
+   "previous": "QST_031",
+   "name": [
+    "Vân gỗ — Làm quen",
+    "Timber Stores — Getting Started"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_033",
+   "tab": "main",
+   "event": "collect_wood",
+   "threshold": 400,
+   "previous": "QST_032",
+   "name": [
+    "Vân gỗ — Vững bước",
+    "Timber Stores — Finding Your Feet"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 150,
+     "leader_xp": 75
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_034",
+   "tab": "main",
+   "event": "collect_wood",
+   "threshold": 800,
+   "previous": "QST_033",
+   "name": [
+    "Vân gỗ — Gom góp",
+    "Timber Stores — Stockpiling"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 200,
+     "leader_xp": 100
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_035",
+   "tab": "main",
+   "event": "collect_wood",
+   "threshold": 1600,
+   "previous": "QST_034",
+   "name": [
+    "Vân gỗ — Mở rộng",
+    "Timber Stores — Expansion"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 250,
+     "leader_xp": 125
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_036",
+   "tab": "main",
+   "event": "collect_wood",
+   "threshold": 3200,
+   "previous": "QST_035",
+   "name": [
+    "Vân gỗ — Chăm chỉ",
+    "Timber Stores — Diligence"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 300,
+     "leader_xp": 150
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_037",
+   "tab": "main",
+   "event": "collect_wood",
+   "threshold": 6400,
+   "previous": "QST_036",
+   "name": [
+    "Vân gỗ — Thành thạo",
+    "Timber Stores — Proficiency"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 350,
+     "leader_xp": 175
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_038",
+   "tab": "main",
+   "event": "collect_wood",
+   "threshold": 12800,
+   "previous": "QST_037",
+   "name": [
+    "Vân gỗ — Bền bỉ",
+    "Timber Stores — Perseverance"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 400,
+     "leader_xp": 200
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_039",
+   "tab": "main",
+   "event": "collect_wood",
+   "threshold": 25600,
+   "previous": "QST_038",
+   "name": [
+    "Vân gỗ — Chuyên nghiệp",
+    "Timber Stores — Expert"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 450,
+     "leader_xp": 225
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_040",
+   "tab": "main",
+   "event": "collect_wood",
+   "threshold": 51200,
+   "previous": "QST_039",
+   "name": [
+    "Vân gỗ — Bậc thầy",
+    "Timber Stores — Master"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 500,
+     "leader_xp": 250
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_041",
+   "tab": "main",
+   "event": "collect_stone",
+   "threshold": 100,
+   "previous": "",
+   "name": [
+    "Nền đá — Khởi đầu",
+    "Stone Foundations — First Steps"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 50,
+     "leader_xp": 25
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_042",
+   "tab": "main",
+   "event": "collect_stone",
+   "threshold": 200,
+   "previous": "QST_041",
+   "name": [
+    "Nền đá — Làm quen",
+    "Stone Foundations — Getting Started"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_043",
+   "tab": "main",
+   "event": "collect_stone",
+   "threshold": 400,
+   "previous": "QST_042",
+   "name": [
+    "Nền đá — Vững bước",
+    "Stone Foundations — Finding Your Feet"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 150,
+     "leader_xp": 75
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_044",
+   "tab": "main",
+   "event": "collect_stone",
+   "threshold": 800,
+   "previous": "QST_043",
+   "name": [
+    "Nền đá — Gom góp",
+    "Stone Foundations — Stockpiling"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 200,
+     "leader_xp": 100
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_045",
+   "tab": "main",
+   "event": "collect_stone",
+   "threshold": 1600,
+   "previous": "QST_044",
+   "name": [
+    "Nền đá — Mở rộng",
+    "Stone Foundations — Expansion"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 250,
+     "leader_xp": 125
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_046",
+   "tab": "main",
+   "event": "collect_stone",
+   "threshold": 3200,
+   "previous": "QST_045",
+   "name": [
+    "Nền đá — Chăm chỉ",
+    "Stone Foundations — Diligence"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 300,
+     "leader_xp": 150
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_047",
+   "tab": "main",
+   "event": "collect_stone",
+   "threshold": 6400,
+   "previous": "QST_046",
+   "name": [
+    "Nền đá — Thành thạo",
+    "Stone Foundations — Proficiency"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 350,
+     "leader_xp": 175
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_048",
+   "tab": "main",
+   "event": "collect_stone",
+   "threshold": 12800,
+   "previous": "QST_047",
+   "name": [
+    "Nền đá — Bền bỉ",
+    "Stone Foundations — Perseverance"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 400,
+     "leader_xp": 200
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_049",
+   "tab": "main",
+   "event": "collect_stone",
+   "threshold": 25600,
+   "previous": "QST_048",
+   "name": [
+    "Nền đá — Chuyên nghiệp",
+    "Stone Foundations — Expert"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 450,
+     "leader_xp": 225
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_050",
+   "tab": "main",
+   "event": "collect_stone",
+   "threshold": 51200,
+   "previous": "QST_049",
+   "name": [
+    "Nền đá — Bậc thầy",
+    "Stone Foundations — Master"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 500,
+     "leader_xp": 250
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_051",
+   "tab": "main",
+   "event": "feed_food",
+   "threshold": 100,
+   "previous": "",
+   "name": [
+    "Bữa ăn của đàn — Khởi đầu",
+    "Feeding the Flock — First Steps"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 50,
+     "leader_xp": 25
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_052",
+   "tab": "main",
+   "event": "feed_food",
+   "threshold": 200,
+   "previous": "QST_051",
+   "name": [
+    "Bữa ăn của đàn — Làm quen",
+    "Feeding the Flock — Getting Started"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_053",
+   "tab": "main",
+   "event": "feed_food",
+   "threshold": 400,
+   "previous": "QST_052",
+   "name": [
+    "Bữa ăn của đàn — Vững bước",
+    "Feeding the Flock — Finding Your Feet"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 150,
+     "leader_xp": 75
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_054",
+   "tab": "main",
+   "event": "feed_food",
+   "threshold": 800,
+   "previous": "QST_053",
+   "name": [
+    "Bữa ăn của đàn — Gom góp",
+    "Feeding the Flock — Stockpiling"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 200,
+     "leader_xp": 100
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_055",
+   "tab": "main",
+   "event": "feed_food",
+   "threshold": 1600,
+   "previous": "QST_054",
+   "name": [
+    "Bữa ăn của đàn — Mở rộng",
+    "Feeding the Flock — Expansion"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 250,
+     "leader_xp": 125
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_056",
+   "tab": "main",
+   "event": "feed_food",
+   "threshold": 3200,
+   "previous": "QST_055",
+   "name": [
+    "Bữa ăn của đàn — Chăm chỉ",
+    "Feeding the Flock — Diligence"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 300,
+     "leader_xp": 150
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_057",
+   "tab": "main",
+   "event": "feed_food",
+   "threshold": 6400,
+   "previous": "QST_056",
+   "name": [
+    "Bữa ăn của đàn — Thành thạo",
+    "Feeding the Flock — Proficiency"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 350,
+     "leader_xp": 175
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_058",
+   "tab": "main",
+   "event": "feed_food",
+   "threshold": 12800,
+   "previous": "QST_057",
+   "name": [
+    "Bữa ăn của đàn — Bền bỉ",
+    "Feeding the Flock — Perseverance"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 400,
+     "leader_xp": 200
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_059",
+   "tab": "main",
+   "event": "feed_food",
+   "threshold": 25600,
+   "previous": "QST_058",
+   "name": [
+    "Bữa ăn của đàn — Chuyên nghiệp",
+    "Feeding the Flock — Expert"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 450,
+     "leader_xp": 225
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_060",
+   "tab": "main",
+   "event": "feed_food",
+   "threshold": 51200,
+   "previous": "QST_059",
+   "name": [
+    "Bữa ăn của đàn — Bậc thầy",
+    "Feeding the Flock — Master"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 500,
+     "leader_xp": 250
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_061",
+   "tab": "main",
+   "event": "build_steps",
+   "threshold": 2,
+   "previous": "",
+   "name": [
+    "Dựng đảo — Khởi đầu",
+    "Building the Island — First Steps"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 50,
+     "leader_xp": 25
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_062",
+   "tab": "main",
+   "event": "build_steps",
+   "threshold": 4,
+   "previous": "QST_061",
+   "name": [
+    "Dựng đảo — Làm quen",
+    "Building the Island — Getting Started"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_063",
+   "tab": "main",
+   "event": "build_steps",
+   "threshold": 6,
+   "previous": "QST_062",
+   "name": [
+    "Dựng đảo — Vững bước",
+    "Building the Island — Finding Your Feet"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 150,
+     "leader_xp": 75
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_064",
+   "tab": "main",
+   "event": "build_steps",
+   "threshold": 8,
+   "previous": "QST_063",
+   "name": [
+    "Dựng đảo — Gom góp",
+    "Building the Island — Stockpiling"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 200,
+     "leader_xp": 100
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_065",
+   "tab": "main",
+   "event": "build_steps",
+   "threshold": 10,
+   "previous": "QST_064",
+   "name": [
+    "Dựng đảo — Mở rộng",
+    "Building the Island — Expansion"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 250,
+     "leader_xp": 125
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_066",
+   "tab": "main",
+   "event": "build_steps",
+   "threshold": 12,
+   "previous": "QST_065",
+   "name": [
+    "Dựng đảo — Chăm chỉ",
+    "Building the Island — Diligence"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 300,
+     "leader_xp": 150
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_067",
+   "tab": "main",
+   "event": "build_steps",
+   "threshold": 14,
+   "previous": "QST_066",
+   "name": [
+    "Dựng đảo — Thành thạo",
+    "Building the Island — Proficiency"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 350,
+     "leader_xp": 175
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_068",
+   "tab": "main",
+   "event": "build_steps",
+   "threshold": 16,
+   "previous": "QST_067",
+   "name": [
+    "Dựng đảo — Bền bỉ",
+    "Building the Island — Perseverance"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 400,
+     "leader_xp": 200
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_069",
+   "tab": "main",
+   "event": "build_steps",
+   "threshold": 18,
+   "previous": "QST_068",
+   "name": [
+    "Dựng đảo — Chuyên nghiệp",
+    "Building the Island — Expert"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 450,
+     "leader_xp": 225
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_070",
+   "tab": "main",
+   "event": "build_steps",
+   "threshold": 20,
+   "previous": "QST_069",
+   "name": [
+    "Dựng đảo — Bậc thầy",
+    "Building the Island — Master"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 500,
+     "leader_xp": 250
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_071",
+   "tab": "main",
+   "event": "hatch_eggs",
+   "threshold": 1,
+   "previous": "",
+   "name": [
+    "Mầm sống — Khởi đầu",
+    "New Life — First Steps"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 50,
+     "leader_xp": 25
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_072",
+   "tab": "main",
+   "event": "hatch_eggs",
+   "threshold": 2,
+   "previous": "QST_071",
+   "name": [
+    "Mầm sống — Làm quen",
+    "New Life — Getting Started"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_073",
+   "tab": "main",
+   "event": "hatch_eggs",
+   "threshold": 3,
+   "previous": "QST_072",
+   "name": [
+    "Mầm sống — Vững bước",
+    "New Life — Finding Your Feet"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 150,
+     "leader_xp": 75
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_074",
+   "tab": "main",
+   "event": "hatch_eggs",
+   "threshold": 4,
+   "previous": "QST_073",
+   "name": [
+    "Mầm sống — Gom góp",
+    "New Life — Stockpiling"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 200,
+     "leader_xp": 100
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_075",
+   "tab": "main",
+   "event": "hatch_eggs",
+   "threshold": 5,
+   "previous": "QST_074",
+   "name": [
+    "Mầm sống — Mở rộng",
+    "New Life — Expansion"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 250,
+     "leader_xp": 125
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_076",
+   "tab": "main",
+   "event": "hatch_eggs",
+   "threshold": 6,
+   "previous": "QST_075",
+   "name": [
+    "Mầm sống — Chăm chỉ",
+    "New Life — Diligence"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 300,
+     "leader_xp": 150
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_077",
+   "tab": "main",
+   "event": "hatch_eggs",
+   "threshold": 7,
+   "previous": "QST_076",
+   "name": [
+    "Mầm sống — Thành thạo",
+    "New Life — Proficiency"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 350,
+     "leader_xp": 175
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_078",
+   "tab": "main",
+   "event": "hatch_eggs",
+   "threshold": 8,
+   "previous": "QST_077",
+   "name": [
+    "Mầm sống — Bền bỉ",
+    "New Life — Perseverance"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 400,
+     "leader_xp": 200
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_079",
+   "tab": "main",
+   "event": "hatch_eggs",
+   "threshold": 9,
+   "previous": "QST_078",
+   "name": [
+    "Mầm sống — Chuyên nghiệp",
+    "New Life — Expert"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 450,
+     "leader_xp": 225
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_080",
+   "tab": "main",
+   "event": "hatch_eggs",
+   "threshold": 10,
+   "previous": "QST_079",
+   "name": [
+    "Mầm sống — Bậc thầy",
+    "New Life — Master"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 500,
+     "leader_xp": 250
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_081",
+   "tab": "main",
+   "event": "pve_first_wins",
+   "threshold": 2,
+   "previous": "",
+   "name": [
+    "Bảo vệ đảo — Khởi đầu",
+    "Island Defender — First Steps"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 50,
+     "leader_xp": 25
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_082",
+   "tab": "main",
+   "event": "pve_first_wins",
+   "threshold": 4,
+   "previous": "QST_081",
+   "name": [
+    "Bảo vệ đảo — Làm quen",
+    "Island Defender — Getting Started"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_083",
+   "tab": "main",
+   "event": "pve_first_wins",
+   "threshold": 6,
+   "previous": "QST_082",
+   "name": [
+    "Bảo vệ đảo — Vững bước",
+    "Island Defender — Finding Your Feet"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 150,
+     "leader_xp": 75
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_084",
+   "tab": "main",
+   "event": "pve_first_wins",
+   "threshold": 8,
+   "previous": "QST_083",
+   "name": [
+    "Bảo vệ đảo — Gom góp",
+    "Island Defender — Stockpiling"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 200,
+     "leader_xp": 100
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_085",
+   "tab": "main",
+   "event": "pve_first_wins",
+   "threshold": 10,
+   "previous": "QST_084",
+   "name": [
+    "Bảo vệ đảo — Mở rộng",
+    "Island Defender — Expansion"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 250,
+     "leader_xp": 125
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_086",
+   "tab": "main",
+   "event": "pve_first_wins",
+   "threshold": 12,
+   "previous": "QST_085",
+   "name": [
+    "Bảo vệ đảo — Chăm chỉ",
+    "Island Defender — Diligence"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 300,
+     "leader_xp": 150
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_087",
+   "tab": "main",
+   "event": "pve_first_wins",
+   "threshold": 14,
+   "previous": "QST_086",
+   "name": [
+    "Bảo vệ đảo — Thành thạo",
+    "Island Defender — Proficiency"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 350,
+     "leader_xp": 175
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_088",
+   "tab": "main",
+   "event": "pve_first_wins",
+   "threshold": 16,
+   "previous": "QST_087",
+   "name": [
+    "Bảo vệ đảo — Bền bỉ",
+    "Island Defender — Perseverance"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 400,
+     "leader_xp": 200
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_089",
+   "tab": "main",
+   "event": "pve_first_wins",
+   "threshold": 18,
+   "previous": "QST_088",
+   "name": [
+    "Bảo vệ đảo — Chuyên nghiệp",
+    "Island Defender — Expert"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 450,
+     "leader_xp": 225
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_090",
+   "tab": "main",
+   "event": "pve_first_wins",
+   "threshold": 20,
+   "previous": "QST_089",
+   "name": [
+    "Bảo vệ đảo — Bậc thầy",
+    "Island Defender — Master"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 500,
+     "leader_xp": 250
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_091",
+   "tab": "main",
+   "event": "breed_eggs",
+   "threshold": 1,
+   "previous": "",
+   "name": [
+    "Dòng giống — Khởi đầu",
+    "Bloodlines — First Steps"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 50,
+     "leader_xp": 25
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_092",
+   "tab": "main",
+   "event": "breed_eggs",
+   "threshold": 2,
+   "previous": "QST_091",
+   "name": [
+    "Dòng giống — Làm quen",
+    "Bloodlines — Getting Started"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 50
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_093",
+   "tab": "main",
+   "event": "breed_eggs",
+   "threshold": 3,
+   "previous": "QST_092",
+   "name": [
+    "Dòng giống — Vững bước",
+    "Bloodlines — Finding Your Feet"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 150,
+     "leader_xp": 75
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_094",
+   "tab": "main",
+   "event": "breed_eggs",
+   "threshold": 4,
+   "previous": "QST_093",
+   "name": [
+    "Dòng giống — Gom góp",
+    "Bloodlines — Stockpiling"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 200,
+     "leader_xp": 100
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_095",
+   "tab": "main",
+   "event": "breed_eggs",
+   "threshold": 5,
+   "previous": "QST_094",
+   "name": [
+    "Dòng giống — Mở rộng",
+    "Bloodlines — Expansion"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 250,
+     "leader_xp": 125
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_096",
+   "tab": "main",
+   "event": "breed_eggs",
+   "threshold": 6,
+   "previous": "QST_095",
+   "name": [
+    "Dòng giống — Chăm chỉ",
+    "Bloodlines — Diligence"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 300,
+     "leader_xp": 150
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_097",
+   "tab": "main",
+   "event": "breed_eggs",
+   "threshold": 7,
+   "previous": "QST_096",
+   "name": [
+    "Dòng giống — Thành thạo",
+    "Bloodlines — Proficiency"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 350,
+     "leader_xp": 175
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_098",
+   "tab": "main",
+   "event": "breed_eggs",
+   "threshold": 8,
+   "previous": "QST_097",
+   "name": [
+    "Dòng giống — Bền bỉ",
+    "Bloodlines — Perseverance"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 400,
+     "leader_xp": 200
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_099",
+   "tab": "main",
+   "event": "breed_eggs",
+   "threshold": 9,
+   "previous": "QST_098",
+   "name": [
+    "Dòng giống — Chuyên nghiệp",
+    "Bloodlines — Expert"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 450,
+     "leader_xp": 225
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "QST_100",
+   "tab": "main",
+   "event": "breed_eggs",
+   "threshold": 10,
+   "previous": "QST_099",
+   "name": [
+    "Dòng giống — Bậc thầy",
+    "Bloodlines — Master"
+   ],
+   "reward": {
+    "resources": {
+     "gold": 500,
+     "leader_xp": 250
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "DLY_01",
+   "tab": "daily",
+   "event": "collect_any",
+   "threshold": 3,
+   "previous": "",
+   "name": [
+    "",
+    ""
+   ],
+   "reward": {
+    "resources": {
+     "gold": 20
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "DLY_02",
+   "tab": "daily",
+   "event": "feed_food",
+   "threshold": 100,
+   "previous": "",
+   "name": [
+    "",
+    ""
+   ],
+   "reward": {
+    "resources": {
+     "gold": 20
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "DLY_03",
+   "tab": "daily",
+   "event": "build_steps_or_pve_win",
+   "threshold": 1,
+   "previous": "",
+   "name": [
+    "",
+    ""
+   ],
+   "reward": {
+    "resources": {
+     "gold": 20
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "DLY_04",
+   "tab": "daily",
+   "event": "collect_food",
+   "threshold": 200,
+   "previous": "",
+   "name": [
+    "",
+    ""
+   ],
+   "reward": {
+    "resources": {
+     "gold": 20
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "DLY_05",
+   "tab": "daily",
+   "event": "visit_dragon_profile",
+   "threshold": 1,
+   "previous": "",
+   "name": [
+    "",
+    ""
+   ],
+   "reward": {
+    "resources": {
+     "gold": 20
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "DAILY_COMPLETE_3",
+   "tab": "daily",
+   "event": "daily_claimed",
+   "threshold": 3,
+   "previous": "",
+   "name": [
+    "",
+    ""
+   ],
+   "reward": {
+    "resources": {
+     "gold": 100
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "WKL_01",
+   "tab": "weekly",
+   "event": "daily_complete",
+   "threshold": 1,
+   "previous": "",
+   "name": [
+    "",
+    ""
+   ],
+   "reward": {
+    "resources": {},
+    "items": {
+     "ITM_003": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "WKL_02",
+   "tab": "weekly",
+   "event": "collect_any",
+   "threshold": 15,
+   "previous": "",
+   "name": [
+    "",
+    ""
+   ],
+   "reward": {
+    "resources": {
+     "gold": 200
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "WKL_03",
+   "tab": "weekly",
+   "event": "feed_food",
+   "threshold": 500,
+   "previous": "",
+   "name": [
+    "",
+    ""
+   ],
+   "reward": {
+    "resources": {},
+    "items": {
+     "ITM_006": 1
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "WKL_04",
+   "tab": "weekly",
+   "event": "build_steps_or_pve_win",
+   "threshold": 5,
+   "previous": "",
+   "name": [
+    "",
+    ""
+   ],
+   "reward": {
+    "resources": {
+     "diamond": 10
+    },
+    "items": {},
+    "egg": ""
+   }
+  },
+  {
+   "id": "WKL_05",
+   "tab": "weekly",
+   "event": "daily_complete",
+   "threshold": 5,
+   "previous": "",
+   "name": [
+    "",
+    ""
+   ],
+   "reward": {
+    "resources": {},
+    "items": {
+     "ITM_001": 5
+    },
+    "egg": ""
+   }
+  },
+  {
+   "id": "WEEKLY_MATERIALS",
+   "tab": "weekly",
+   "event": "daily_complete",
+   "threshold": 3,
+   "previous": "",
+   "name": [
+    "",
+    ""
+   ],
+   "reward": {
+    "resources": {},
+    "items": {
+     "ITM_002": 3,
+     "ITM_003": 2,
+     "ITM_004": 1,
+     "ITM_005": 1,
+     "ITM_006": 2,
+     "ITM_087": 2
+    },
+    "egg": ""
+   }
+  }
+ ],
+ "stages": [
+  {
+   "id": "PVE_001",
+   "name": [
+    "Lối mòn lá non",
+    "Sprout Trail"
+   ],
+   "unlock_hq": 1,
+   "previous": "",
+   "level": 2
+  },
+  {
+   "id": "PVE_002",
+   "name": [
+    "Vết chân trong rêu",
+    "Tracks in the Moss"
+   ],
+   "unlock_hq": 1,
+   "previous": "PVE_001",
+   "level": 3
+  },
+  {
+   "id": "PVE_003",
+   "name": [
+    "Vách đá đổ",
+    "Fallen Cliffs"
+   ],
+   "unlock_hq": 2,
+   "previous": "PVE_002",
+   "level": 5
+  },
+  {
+   "id": "PVE_004",
+   "name": [
+    "Tổ Vua Bọ",
+    "Beetle King's Nest"
+   ],
+   "unlock_hq": 2,
+   "previous": "PVE_003",
+   "level": 8
+  },
+  {
+   "id": "PVE_005",
+   "name": [
+    "Bãi cát vỏ sò",
+    "Shellsand Beach"
+   ],
+   "unlock_hq": 3,
+   "previous": "PVE_004",
+   "level": 10
+  },
+  {
+   "id": "PVE_006",
+   "name": [
+    "Cánh gió trên bờ",
+    "Coastal Winds"
+   ],
+   "unlock_hq": 4,
+   "previous": "PVE_005",
+   "level": 12
+  },
+  {
+   "id": "PVE_007",
+   "name": [
+    "Mỏ đá bỏ hoang",
+    "Abandoned Quarry"
+   ],
+   "unlock_hq": 5,
+   "previous": "PVE_006",
+   "level": 14
+  },
+  {
+   "id": "PVE_008",
+   "name": [
+    "Trụ đá thức tỉnh",
+    "Awakened Monolith"
+   ],
+   "unlock_hq": 5,
+   "previous": "PVE_007",
+   "level": 16
+  },
+  {
+   "id": "PVE_009",
+   "name": [
+    "Lối vào hang lửa",
+    "Ember Cave Entrance"
+   ],
+   "unlock_hq": 6,
+   "previous": "PVE_008",
+   "level": 19
+  },
+  {
+   "id": "PVE_010",
+   "name": [
+    "Màn sương ẩm",
+    "Damp Mist"
+   ],
+   "unlock_hq": 7,
+   "previous": "PVE_009",
+   "level": 21
+  },
+  {
+   "id": "PVE_011",
+   "name": [
+    "Đầm lầy trong hang",
+    "Cavern Marsh"
+   ],
+   "unlock_hq": 8,
+   "previous": "PVE_010",
+   "level": 23
+  },
+  {
+   "id": "PVE_012",
+   "name": [
+    "Vực nước ngầm",
+    "Underground Abyss"
+   ],
+   "unlock_hq": 9,
+   "previous": "PVE_011",
+   "level": 25
+  },
+  {
+   "id": "PVE_013",
+   "name": [
+    "Sườn núi hộ vệ",
+    "Guardian's Ridge"
+   ],
+   "unlock_hq": 10,
+   "previous": "PVE_012",
+   "level": 27
+  },
+  {
+   "id": "PVE_014",
+   "name": [
+    "Gió lạnh trên dốc",
+    "Frostwind Slope"
+   ],
+   "unlock_hq": 11,
+   "previous": "PVE_013",
+   "level": 30
+  },
+  {
+   "id": "PVE_015",
+   "name": [
+    "Bóng tối trên đỉnh",
+    "Shadowed Summit"
+   ],
+   "unlock_hq": 12,
+   "previous": "PVE_014",
+   "level": 32
+  },
+  {
+   "id": "PVE_016",
+   "name": [
+    "Đỉnh Bóng Núi",
+    "Mountain Shade Peak"
+   ],
+   "unlock_hq": 14,
+   "previous": "PVE_015",
+   "level": 34
+  },
+  {
+   "id": "PVE_017",
+   "name": [
+    "Cổng ngọc cổ",
+    "Ancient Jade Gate"
+   ],
+   "unlock_hq": 16,
+   "previous": "PVE_016",
+   "level": 36
+  },
+  {
+   "id": "PVE_018",
+   "name": [
+    "Hành lang tia sét",
+    "Lightning Corridor"
+   ],
+   "unlock_hq": 18,
+   "previous": "PVE_017",
+   "level": 38
+  },
+  {
+   "id": "PVE_019",
+   "name": [
+    "Sân trong di tích",
+    "Ruined Courtyard"
+   ],
+   "unlock_hq": 21,
+   "previous": "PVE_018",
+   "level": 41
+  },
+  {
+   "id": "PVE_020",
+   "name": [
+    "Hộ Thần của đảo",
+    "Island Guardian"
+   ],
+   "unlock_hq": 25,
+   "previous": "PVE_019",
+   "level": 43
+  }
+ ]
+}
