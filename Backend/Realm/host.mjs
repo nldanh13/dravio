@@ -6,11 +6,12 @@ import { access, constants } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { isAbsolute } from 'node:path';
 import { evictStale, poolOptions } from './db.mjs';
-import { authenticateIn, ensureAccounts, leaseRealm, provision, rotateCredential, trustedImport } from './accounts.mjs';
+import { ensureAccounts, leaseRealm, provision, rotateCredential, trustedImport } from './accounts.mjs';
 import { ensureFtue, observeFtue } from './ftue.mjs';
 import { redeemer } from './invites.mjs';
 import { minimumVersion } from './version.mjs';
 import { bucket } from './area.mjs';
+import { createProviders } from './providers/index.mjs';
 import { islandRoom, REQUEST_LIMIT, writePause } from './worker.mjs';
 import { edgePolicy, limitUpgrades } from './edge.mjs';
 import { secret } from './secrets.mjs';
@@ -127,7 +128,11 @@ async function main() {
   const telemetry = env.DRAVIO_REALM_FTUE === '1';
   const behaviorAudit = env.DRAVIO_REALM_BEHAVIOR_AUDIT === '1';
   if (telemetry) await ensureFtue(pool);
-  const authenticate = authenticateIn(pool, realmId);
+  // Outbound services sit behind ports with ordered fallback (ADR 0012).
+  // Never log the cause: vendor errors can carry credentials.
+  const providers = createProviders({ pool, realmId,
+    onEvent: ({ port, adapter, event }) => { if (event !== 'error') process.stderr.write(`Realm provider ${port}/${adapter} ${event}.\n`); } });
+  const authenticate = providers.identity.verify;
   // Kill switches are always live; an empty Redis hash pauses nothing.
   const switches = await watchSwitches(redis, realmId, { onChange: paused => {
     process.stderr.write(JSON.stringify({ msg: 'realm kill switches', paused: [...paused.keys()] }) + '\n');

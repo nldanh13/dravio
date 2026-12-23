@@ -351,3 +351,7 @@ Tắt mặc định. Bật bằng `DRAVIO_REALM_INVITES=1` trên host realm kín
 - Không có phần thưởng mời, không lộ UID người được mời cho người mời. `neighbor_of` chỉ được ghi lại, vì chưa có bản đồ đặt đảo chung (D15, P2).
 - Mã chưa dùng hết hạn quá 30 ngày được xóa theo lô mỗi giờ. Quan hệ mời giữ cùng hồ sơ.
 - Kiểm thử: `test/invites.test.mjs` (cần `DRAVIO_TEST_DATABASE_URL`) thử cấp đồng thời cùng request ID, giới hạn, đổi mã một lần, mã hết hạn, realm khác và fence cũ.
+
+## Nhà cung cấp ngoài (adapter)
+
+Máy chủ gọi dịch vụ ngoài qua `Backend/Realm/providers/` ([ADR 0012](../../Docs/adr/0012-dich-vu-ngoai-sau-adapter.md)). Mặc định không cần cấu hình: `DRAVIO_PROVIDER_IDENTITY=local`, `DRAVIO_PROVIDER_PUSH=none`, `DRAVIO_PROVIDER_TRANSLATE=none`. Khi có nhà cung cấp mới, đặt chuỗi theo thứ tự ưu tiên, ví dụ `DRAVIO_PROVIDER_PUSH=moi,none`, cho cả máy chủ chính và dự phòng rồi khởi động lại. Tên lạ làm máy chủ dừng khi khởi động. Có thể chỉnh `DRAVIO_PROVIDER_<CỔNG>_TIMEOUT_MS` (100–30000), `DRAVIO_PROVIDER_FAILURES` (mặc định 3) và `DRAVIO_PROVIDER_COOLDOWN_MS` (mặc định 30000). Log chỉ ghi tên cổng, adapter và sự kiện `open` hoặc `fallback`, không ghi nội dung lỗi.
