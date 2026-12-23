@@ -61,7 +61,7 @@ const storySeen=new Set();
 for(const [table,rows] of Object.entries(storyPack.keys)){
  assert.ok(['story_chapters','story_quests'].includes(table));
  for(const [id,keys] of Object.entries(rows)){
-  const expected=table==='story_chapters'?['name','npc_name','summary']:['name','description','npc_name','dialogue_start','dialogue_complete'];
+  const expected=table==='story_chapters'?['name','npc_name','summary']:['name','description','npc_name','dialogue_start','dialogue_complete','dialogue_companion'];
   assert.deepEqual(Object.keys(keys).sort(),expected.map(f=>f+'_key').sort());
   for(const f of expected){const k=keys[f+'_key'];assert.equal(k,table+'.'+id+'.'+f);assert.ok(!storySeen.has(k)&&!Object.hasOwn(locale.vi,k));storySeen.add(k);for(const l of ['vi','en'])assert.ok(typeof storyPack.locales[l][k]==='string'&&storyPack.locales[l][k].trim());}
  }

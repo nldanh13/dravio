@@ -70,7 +70,7 @@ Tab **Chính · Ngày · Tuần · Hành trình**. Nhiệm vụ ngày/tuần l�
 | `story.row` | `C:story_quests`: `name_vi`, `description_vi`, `threshold`, `reward`, `previous_story_quest_id`; tiến độ `S:quest_progress` [ĐX] | "{a}/{b}"; khóa "Sau: {tên trước}" | — |
 | `story.row.go` | `C:story_quests.progress_event_id` → bảng đích ([S27 §4](../screens/S27-story.md)) | — | — |
 | `story.row.claim` | → `UI_story_claim` | — | — |
-| `story.bubble` | `dialogue_start_vi` khi mở nhiệm vụ, `dialogue_complete_vi` khi nhận | ≤ 60 ký tự/lần, cắt câu theo dấu chấm | — |
+| `story.bubble` | `dialogue_start_vi` khi mở nhiệm vụ, `dialogue_complete_vi` rồi `dialogue_companion_vi` khi nhận | ≤ 60 ký tự/lần, cắt câu theo dấu chấm | — |
 
 ## 8. `codex` (K3)
 

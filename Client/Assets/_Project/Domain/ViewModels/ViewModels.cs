@@ -1176,6 +1176,9 @@ namespace Dravio.Domain.ViewModels
         /// <summary>Bong bóng thoại của nhiệm vụ đang chọn, cắt ≤ 60 ký tự mỗi bong bóng.</summary>
         public readonly List<string> Bubbles = new List<string>();
         public string BubbleSpeaker;
+        /// <summary>Lời Rồng Mộc nối sau thoại hoàn thành; rỗng khi nhiệm vụ chưa nhận.</summary>
+        public readonly List<string> CompanionBubbles = new List<string>();
+        public string CompanionSpeaker;
     }
 
     public enum TitleState { Owned, Ready, Locked }

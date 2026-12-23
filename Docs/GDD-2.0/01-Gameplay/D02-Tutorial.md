@@ -6,7 +6,7 @@
 **Đặc tả gameplay đang xây dựng | 2026-12-04.** Nguồn: [checkpoint quyết định](../CHECKPOINT_2026-12-04.md). Phần diễn giải và luồng được phát triển từ lựa chọn đã chốt; mọi UI, mô hình dữ liệu, kiểm thử và quy tắc ghi là đề xuất chưa được duyệt riêng. Không phải bản chép nguyên văn hội thoại. **Đặc tả chi tiết và số liệu:** [D02-Tutorial-Detail.md](D02-Tutorial-Detail.md).
 
 ## 1. Mục tiêu
-Giới thiệu đảo hoang, rồng và vòng lặp kinh tế bằng một hành trình có ý nghĩa thay vì nhiều màn hướng dẫn bắt buộc. Rồng Mộc là người bạn đồng hành đầu tiên; sau khi hoàn thành vòng xây–thu hoạch–cho ăn, người chơi tự do phát triển. Nhà chính và tổ rồng đã có sẵn theo GDD 1.0; nguyên nhân tồn tại của hai công trình trên đảo hoang chưa có cốt truyện chi tiết.
+Giới thiệu đảo hoang, rồng và vòng lặp kinh tế bằng một hành trình có ý nghĩa thay vì nhiều màn hướng dẫn bắt buộc. Rồng Mộc là người bạn đồng hành đầu tiên; sau khi hoàn thành vòng xây–thu hoạch–cho ăn, người chơi tự do phát triển. Nhà chính và tổ rồng đã có sẵn theo GDD 1.0; lý do hai công trình có sẵn trên đảo hoang là bí ẩn dẫn truyện, giải ở [cốt truyện §2](../02-World-Art-Audio/LORE.md#2-bối-cảnh). Tân thủ chỉ để người chơi thấy điều lạ, không giải thích.
 
 ## 2. Kịch bản bắt buộc (D02.01–18)
 | Giai đoạn | Trải nghiệm, thao tác và phản hồi | Quyết định |

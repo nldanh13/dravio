@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const run=pack=>JSON.parse(execFileSync(process.execPath,[fileURLToPath(new URL('../project-p1-localization.mjs',import.meta.url)),pack],{encoding:'utf8'}));
 const result=run('check'),keys=run('keys'),vi=run('vi'),en=run('en');
 assert.equal(result.data.records,776);assert.equal(result.data.keys,1258);assert.equal(result.data.production_allowed,false);
-assert.equal(result.data.item_detail_records,73);assert.equal(result.data.error_records,112);assert.equal(result.data.ui_copy_records,72);assert.equal(result.data.gated_ui_keys,2);assert.ok(!Object.hasOwn(vi.data,'push.research_complete.title'));assert.equal(result.data.gated_story_keys,140);
+assert.equal(result.data.item_detail_records,73);assert.equal(result.data.error_records,112);assert.equal(result.data.ui_copy_records,72);assert.equal(result.data.gated_ui_keys,2);assert.ok(!Object.hasOwn(vi.data,'push.research_complete.title'));assert.equal(result.data.gated_story_keys,165);
 for(const p of [keys,vi,en])assert.equal(p.bundle_id,result.bundle_id,'Mixed localization bundle');
 assert.ok(!Object.hasOwn(keys.data,'story_quests')&&!Object.hasOwn(keys.data,'story_chapters'));
 const refs=Object.values(keys.data).flatMap(rows=>rows.flatMap(row=>Object.entries(row).filter(([k])=>k.endsWith('_key')).map(([,v])=>v))).sort();

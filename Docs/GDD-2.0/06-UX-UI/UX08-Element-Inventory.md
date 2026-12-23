@@ -508,7 +508,7 @@ Chung: `settings.tabs` (cột tab dọc trái, 8 tab, cuộn được, 56 mỗi 
 | `story.row` | C-09 | Tên nhiệm vụ, mục tiêu, thanh "{a}/{b}", thưởng | 72 | phải | khóa ("Sau: …") · đang làm · nhận được · đã nhận | — |
 | `story.row.go` | C-01b | "Đi tới" | 48 | phải dòng | — | Điểm vào sâu theo `progress_event_id` |
 | `story.row.claim` | C-01 | "Nhận" | 64 | phải dòng | chờ | `UI_story_claim` |
-| `story.bubble` | bong bóng | Thoại NPC ≤ 60 ký tự | 16 sp | dưới | — | Chạm để qua |
+| `story.bubble` | bong bóng | Thoại NPC, rồi lời Rồng Mộc khi đã nhận; ≤ 60 ký tự | 16 sp | dưới | — | Chạm để qua |
 
 ### E9. `craft` — Chế tạo
 | Mã | Loại | Nội dung | Cỡ | Vị trí | Trạng thái | Khi chạm |

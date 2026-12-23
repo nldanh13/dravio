@@ -14,7 +14,7 @@ namespace Dravio.UI.Screens
     /// Hành trình đảo, mẫu K3 (S27, H05 §7, UX08 E8, wireframe W70). Thanh trên: ‹ · "Hành trình đảo" · "Chương n/5" · ×.
     /// Trái 240: 5 thẻ chương 88 (✓ xong · đang mở · mờ "Gợi ý Nhà chính n", không khóa cứng). Phải: đầu chương (chân dung
     /// NPC 96 + tên + tóm tắt), 5 dòng nhiệm vụ 72 (khóa "Sau: …" · thanh + Đi tới · Nhận · ✓). Dưới: bong bóng thoại của
-    /// nhiệm vụ đang chọn, chạm để qua. Deeplink: <c>story</c>, <c>story?chapter=CHP_x</c>.
+    /// nhiệm vụ đang chọn, chạm để qua; nhận xong thì Rồng Mộc nói tiếp sau NPC. Deeplink: <c>story</c>, <c>story?chapter=CHP_x</c>.
     /// </summary>
     public sealed class StoryScreen : ViewBase
     {
@@ -25,6 +25,8 @@ namespace Dravio.UI.Screens
         RectTransform _chapters, _head, _rows, _bubble, _bodyArea;
         Text _bubbleText;
         string _chapter, _quest, _signature, _bubbleKey;
+        /// <summary>Chương kế, chỉ mở sau khi đọc hết thoại của nhiệm vụ cuối chương.</summary>
+        string _nextChapter;
         int _bubbleIndex;
         bool _bubbleHidden;
         StoryScreenVM _vm;
@@ -83,11 +85,11 @@ namespace Dravio.UI.Screens
             var sb = new StringBuilder(_vm.ChapterId).Append(_vm.SelectedQuestId);
             foreach (var c in _vm.Chapters) sb.Append('|').Append(c.Done).Append(c.Dot).Append(c.Selected);
             foreach (var r in _vm.Rows) sb.Append('|').Append(r.State).Append(r.ProgressText).Append(r.Claim?.Pending);
-            sb.Append(string.Join("/", _vm.Bubbles));
+            sb.Append(string.Join("/", _vm.Bubbles)).Append(string.Join("/", _vm.CompanionBubbles));
             string sig = sb.ToString();
             if (sig == _signature) return;
             _signature = sig;
-            string bubbleKey = _vm.SelectedQuestId + string.Join("/", _vm.Bubbles);
+            string bubbleKey = _vm.SelectedQuestId + string.Join("/", _vm.Bubbles) + string.Join("/", _vm.CompanionBubbles);
             if (bubbleKey != _bubbleKey)
             {
                 _bubbleKey = bubbleKey;
@@ -130,6 +132,7 @@ namespace Dravio.UI.Screens
                 btn.transition = Selectable.Transition.None;
                 btn.onClick.AddListener(() =>
                 {
+                    _nextChapter = null;
                     if (id == _chapter) return;
                     _chapter = id;
                     _quest = null;
@@ -190,6 +193,7 @@ namespace Dravio.UI.Screens
             select.onClick.AddListener(() =>
             {
                 if (id == _quest) return;
+                _nextChapter = null;
                 _quest = id;
                 Refresh();
             });
@@ -250,7 +254,7 @@ namespace Dravio.UI.Screens
             }
         }
 
-        /// <summary>Nhận → NPC đọc thoại kết thúc; nhiệm vụ cuối chương: "Hết chương n" rồi sang chương kế (S27 §5).</summary>
+        /// <summary>Nhận → NPC đọc thoại kết thúc; nhiệm vụ cuối chương: "Hết chương n", đọc hết thoại rồi sang chương kế (S27 §5).</summary>
         void Claim(ActionVM a, string questId, UiButton source)
         {
             string chapter = _chapter;
@@ -263,11 +267,7 @@ namespace Dravio.UI.Screens
                 {
                     Ctx.Root.Toast(Loc.Format("ui.story.chapter_done", ("n", ch.Number.ToString())), ToastKind.Success);
                     int i = cat.Chapters.IndexOf(ch);
-                    if (i + 1 < cat.Chapters.Count)
-                    {
-                        _chapter = cat.Chapters[i + 1].Id;
-                        _quest = null;
-                    }
+                    if (i + 1 < cat.Chapters.Count) _nextChapter = cat.Chapters[i + 1].Id;
                 }
                 Refresh();
             }, source);
@@ -275,15 +275,30 @@ namespace Dravio.UI.Screens
 
         void ShowBubble()
         {
-            bool show = !_bubbleHidden && _bubbleIndex < _vm.Bubbles.Count;
+            int npc = _vm.Bubbles.Count;
+            bool show = !_bubbleHidden && _bubbleIndex < npc + _vm.CompanionBubbles.Count;
             _bubble.gameObject.SetActive(show);
-            if (show) _bubbleText.text = _vm.BubbleSpeaker + ": " + _vm.Bubbles[_bubbleIndex];
+            if (!show) return;
+            _bubbleText.text = _bubbleIndex < npc
+                ? _vm.BubbleSpeaker + ": " + _vm.Bubbles[_bubbleIndex]
+                : _vm.CompanionSpeaker + ": " + _vm.CompanionBubbles[_bubbleIndex - npc];
         }
 
         void NextBubble()
         {
             _bubbleIndex++;
-            if (_bubbleIndex >= _vm.Bubbles.Count) _bubbleHidden = true;
+            if (_bubbleIndex >= _vm.Bubbles.Count + _vm.CompanionBubbles.Count)
+            {
+                _bubbleHidden = true;
+                if (_nextChapter != null)
+                {
+                    _chapter = _nextChapter;
+                    _nextChapter = null;
+                    _quest = null;
+                    Refresh();
+                    return;
+                }
+            }
             ShowBubble();
         }
     }
