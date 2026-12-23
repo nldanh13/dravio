@@ -5,7 +5,7 @@ import { initializeGovernance, govLock, govOps, replayGov, govAction, recordPres
 import { initializeContest, contribute, contestView, pruneContest, validateSchedule } from './contest.mjs';
 import { realmKey } from './redis-keys.mjs';
 import { detachLegacy, adoptLegacy, ensurePartitions, maintainPartitions } from './partitions.mjs';
-import { applySchema, schemaTransaction } from './schema.mjs';
+import { applySchema, schemaTransaction, createIndexConcurrently } from './schema.mjs';
 
 const presets = new Set(['Xin chào!', 'Cùng tập kết nhé!', 'Tôi sẵn sàng!', 'Cảm ơn!']);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -107,6 +107,10 @@ async function initialize(pool, contest, realmId, schedule, governance) {
       ) PARTITION BY RANGE (at);
       CREATE INDEX IF NOT EXISTS dravio_guild_log_channel ON dravio_guild_log(realm_id,guild_id,at DESC);
       CREATE INDEX IF NOT EXISTS dravio_guild_log_expiry ON dravio_guild_log(realm_id,at);
+      -- Foreign-key index. A partitioned parent cannot be indexed concurrently;
+      -- the log keeps 30 days of create/join/leave rows, so the one-time build
+      -- under this transaction's lock_timeout is short.
+      CREATE INDEX IF NOT EXISTS dravio_guild_log_actor ON dravio_guild_log(realm_id,actor);
       CREATE TABLE IF NOT EXISTS dravio_messages (
         realm_id text NOT NULL, guild_id uuid NOT NULL, sender uuid NOT NULL, nickname text NOT NULL,
         sent_at timestamptz NOT NULL DEFAULT clock_timestamp(), body text NOT NULL,
@@ -174,6 +178,11 @@ async function initialize(pool, contest, realmId, schedule, governance) {
     await adoptLegacy(db, 'dravio_guild_log', legacyLog);
     await adoptLegacy(db, 'dravio_messages', legacyMessages);
   }, { advisory: [93421, 2] });
+  // Foreign keys need an index on the referencing side (ddl-lint.mjs). These
+  // tables already hold rows in running realms, so build without a write lock.
+  await createIndexConcurrently(pool, 'dravio_chat_blocks_target', 'ON dravio_chat_blocks (realm_id,target)');
+  await createIndexConcurrently(pool, 'dravio_chat_reports_target', 'ON dravio_chat_reports (realm_id,target)');
+  if (contest) await createIndexConcurrently(pool, 'dravio_beacon_teams_account', 'ON dravio_beacon_teams (realm_id,account_id)');
 }
 
 async function ensureOwner(db, realmId, fence) {

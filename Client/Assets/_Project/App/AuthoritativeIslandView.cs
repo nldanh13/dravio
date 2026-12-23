@@ -205,7 +205,11 @@ namespace Dravio.App
             bool visible = show && CanShow(snapshot);
             if (visible != _visible)
             {
-                if (!visible) ClearRestDraft();
+                if (!visible)
+                {
+                    ClearRestDraft();
+                    if (_layoutPreviewOnly) EndPlacement();
+                }
                 Invalidate();
             }
             _visible = visible;

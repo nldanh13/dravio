@@ -14,6 +14,8 @@ namespace Dravio.UI.Navigation
     public sealed partial class CommandBus
     {
         IslandConnection _connection;
+        CampaignPending _pending;
+        bool _pendingStorageBlocked;
         IslandBattleAudio _harvestAudio;
         Task<IslandReply> _exchange;
         IslandRequest _write;
@@ -21,9 +23,18 @@ namespace Dravio.UI.Navigation
         long _sequence;
         bool _sent;
         float _nextCheck;
-        int _reconnects;
+        readonly CampaignReconnect _reconnect = new CampaignReconnect();
+        readonly System.Random _retryJitter = new System.Random();
 
-        public void InitCampaign(GameContext ctx, IslandConnection connection, IslandReply first)
+        void ResumeCampaign()
+        {
+            // Foreground events do not bypass backoff or an explicit admission
+            // refusal. A live connection may refresh; an offline one uses its
+            // scheduler or the manual retry button.
+            if (_ctx.State.Online) SyncCampaign();
+        }
+
+        public void InitCampaign(GameContext ctx, IslandConnection connection, IslandReply first, CampaignPending pending)
         {
             if (_ctx != null || connection == null || ctx == null || !ctx.Campaign || ctx.GameState != null ||
                 first?.State == null || ctx.State != first.State || first.Error != null || first.Receipt != null ||
@@ -31,13 +42,23 @@ namespace Dravio.UI.Navigation
                 throw new InvalidOperationException("Invalid island connection");
             _ctx = ctx;
             _connection = connection;
+            _pending = pending;
             ctx.CampaignRealtime = connection.Realtime;
+            ctx.CampaignRemoteRealm = connection.RemoteRealm;
             _sequence = first.Sequence;
             ctx.SavedAt = first.SavedAt;
             ctx.LastVisitAt = first.LastVisitAt;
             ctx.FinishedWhileAway = first.FinishedWhileAway;
             ctx.GrownWhileAway = first.GrownWhileAway;
             _nextCheck = Time.unscaledTime + 1f;
+        }
+
+        internal bool TryRealmSocial(out Uri uri, out string token)
+        {
+            uri = null;
+            token = null;
+            return _ctx?.CampaignRemoteRealm == true && _connection != null &&
+                _connection.TrySocial(out uri, out token);
         }
 
         // PlayMode domain reload can occur before OnDestroy. The next host
@@ -62,11 +83,19 @@ namespace Dravio.UI.Navigation
                 if (!string.IsNullOrEmpty(block)) _ctx.Root.Toast(Loc.Get(block), ToastKind.Info);
                 return false;
             }
-            _write = new IslandRequest
+            if (_pending != null && !CampaignPending.Allowed(endpoint))
+            {
+                _ctx.Root.Toast(Loc.Get("error.FEATURE_LOCKED"), ToastKind.Info);
+                return false;
+            }
+            var write = new IslandRequest
             {
                 Uid = _ctx.Uid, Sequence = checked(_sequence + 1), Id = Guid.NewGuid().ToString("N"),
                 Endpoint = endpoint, Target = target, Payload = payload,
             };
+            try { _pending?.Save(write); }
+            catch (Exception) { BlockPendingStorage(); return false; }
+            _write = write;
             Dravio.Core.Network.QaContext.PlayerId = _ctx.Uid;
             Dravio.Core.Network.QaContext.LastRequestId = _write.Id;
             _callback = new Unresolved { OnDone = done, PendingKey = key };
@@ -80,10 +109,20 @@ namespace Dravio.UI.Navigation
         void SyncCampaign()
         {
             var island = _ctx.State;
+            if (_pendingStorageBlocked) return;
             if (island.Syncing || _sent) return;
             island.Syncing = _ctx.CampaignBusy = true;
             if (_exchange == null) BeginExchange(null);
             island.NotifyPresentationChanged();
+        }
+
+        void BlockPendingStorage()
+        {
+            _pendingStorageBlocked = true;
+            _reconnect.Reset();
+            _ctx.State.Online = _ctx.State.Syncing = _ctx.CampaignBusy = false;
+            _ctx.State.NotifyPresentationChanged();
+            _ctx.Root.ShowSystem(SystemKind.PendingStorage);
         }
 
         void BeginExchange(IslandRequest command)
@@ -95,14 +134,21 @@ namespace Dravio.UI.Navigation
         void UpdateCampaign()
         {
             var island = _ctx.State;
+            if (_pendingStorageBlocked) return;
             IslandReply reply;
             if (_exchange == null)
             {
                 if (_connection == null) return;
                 if (!island.Online)
                 {
-                    if (_ctx.CampaignRealtime && _reconnects > 0 && _reconnects <= 3 && Time.unscaledTime >= _nextCheck)
+                    double now = Time.realtimeSinceStartupAsDouble;
+                    if (_ctx.CampaignRealtime && _ctx.Root.SystemShown == null && _reconnect.CanRetry(now))
                         SyncCampaign();
+                    else if (_reconnect.Expired(now))
+                    {
+                        _reconnect.Reset();
+                        if (_ctx.Root.SystemShown == null) _ctx.Root.ShowSystem(SystemKind.OfflineFull);
+                    }
                     return;
                 }
                 if (!_connection.Realtime)
@@ -124,26 +170,46 @@ namespace Dravio.UI.Navigation
             bool command = _sent;
             _sent = false;
             if (reply?.State?.Account == null || reply.Error != null || reply.State.Account.Uid != _ctx.Uid ||
-                reply.Sequence < _sequence || (command && reply.Receipt == null))
+                reply.Sequence < _sequence || (command && !CampaignPending.Terminal(_write, reply)))
             {
                 // Retain the very same sequence and ID across a broken pipe. A
                 // full read must succeed before any outstanding write is retried.
                 island.Online = island.Syncing = _ctx.CampaignBusy = false;
-                // Only transport loss is transient. Never auto-retry a different
-                // UID, a locked save, or a failed storage check.
-                if (_ctx.CampaignRealtime && (reply == null || reply.Error == "DISCONNECTED"))
+                if (command && _pending != null && reply?.Receipt?.ErrorCode == "REQUEST_CONFLICT")
                 {
-                    _reconnects++;
-                    _nextCheck = Time.unscaledTime + (_reconnects == 1 ? 1f : _reconnects == 2 ? 2f : 4f);
+                    BlockPendingStorage();
+                    return;
                 }
-                else _reconnects = 0;
+                string code = reply == null ? "DISCONNECTED" : reply.Error ?? "SYNC_BLOCKED";
+                bool transient = CampaignReconnect.Transient(code);
                 island.NotifyPresentationChanged();
-                _ctx.Root.ShowSystem(reply?.Error == "CLIENT_UPDATE_REQUIRED" ? SystemKind.ForceUpdate : SystemKind.OfflineFull);
+                if (_ctx.CampaignRealtime && transient && _ctx.Root.SystemShown == null)
+                {
+                    double now = Time.realtimeSinceStartupAsDouble;
+                    _reconnect.Failed(now, _retryJitter.NextDouble());
+                    // Keep the scene for the whole grace window, not just three
+                    // failed attempts. The full-screen retry owns later recovery.
+                    if (_reconnect.InGrace(now)) return;
+                }
+                _reconnect.Reset();
+                _ctx.Root.ShowSystem(SystemPresenter.FromError(code) ??
+                    (transient ? SystemKind.OfflineFull : SystemKind.SyncBlocked));
                 return;
             }
 
+            if (!command && _write != null && !CampaignPending.CanReplay(_write, reply))
+            {
+                BlockPendingStorage();
+                return;
+            }
+            if (command && _pending != null)
+            {
+                try { _pending.Clear(_write); }
+                catch (Exception) { BlockPendingStorage(); return; }
+            }
+
             bool wasOffline = !island.Online;
-            if (command || _write == null) _reconnects = 0;
+            if (command || _write == null) _reconnect.Reset();
             bool refresh = command || _ctx.CampaignRealtime || wasOffline || island.Syncing || _sequence != reply.Sequence ||
                 reply.State.Revision != island.Revision || _ctx.SavedAt != reply.SavedAt;
             ((ServerSyncedClock)_ctx.Clock).Sync(reply.Now);

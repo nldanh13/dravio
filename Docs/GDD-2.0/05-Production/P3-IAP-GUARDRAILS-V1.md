@@ -15,6 +15,8 @@
 | G3.09 | Thẻ tháng là gói tiêu hao, không gia hạn tự động | IAP thật | Không có IAP. Duy Anh chốt 21/12/2026 (đợt rủi ro 6) |
 | G3.10 | Sổ SKU chỉ thêm, không xóa hay dùng lại | IAP thật | Không có catalog SKU. Duy Anh chốt 21/12/2026 |
 | G3.11 | Đền bù bảo trì theo tuổi vương quốc | Vương quốc mở công khai | Chưa có cơ chế gửi đền bù idempotent ([OPERATIONS](../../../Backend/Realm/OPERATIONS.md)). Duy Anh chốt 21/12/2026 |
+| G3.12 | Nhãn vai trò rồng, hệ số PvE/PvP tách riêng | PvP 5v5 hoặc chế độ PvE diện rộng mới (P3) | Duy Anh chốt 21/12/2026 (đợt rủi ro 7). Chưa có nhãn trên thẻ rồng |
+| G3.13 | Lò Chuyển Hóa vật phẩm hết công dụng | Túi đồ có vật phẩm không còn dùng được (P3) | Duy Anh chốt 21/12/2026 (đợt rủi ro 7). Chưa có |
 
 ## G3.01 Tập kết không giấu quân
 - Rồng đã gửi vào một cuộc tập kết **vẫn thuộc phòng thủ của đảo** cho tới lúc đoàn thật sự xuất phát. Nếu đảo bị đánh trong giờ chuẩn bị, rồng đó tham gia phòng thủ và chịu thương vong như rồng ở nhà.
@@ -82,3 +84,15 @@ Event do client phát cho bước UI, máy chủ phát cho bước có biên nh�
 - Quà đền bù sự cố tính theo tuổi vương quốc (số ngày từ khi mở) hoặc cấp lõi đảo, không phát cùng một lượng lớn Đá Quý cho mọi server.
 - Vương quốc mới ưu tiên vật phẩm tiện ích: tăng tốc, khiên, thể lực.
 - Gửi qua cơ chế đền bù idempotent có audit, một lần cho mỗi tài khoản và mỗi sự cố.
+
+## G3.12 Nhãn vai trò rồng và hệ số theo ngữ cảnh
+Duy Anh chốt 21/12/2026.
+- Thẻ rồng (danh sách, chi tiết, chọn đội) hiện 1–2 nhãn vai trò: **Thủ Bão**, **Đánh Boss**, **Công Thành**, **Đồn Trú**. Nhãn suy ra từ catalog kỹ năng có sẵn (diện rộng, đơn mục tiêu, sát thương công trình, phòng thủ), không thêm chỉ số mới, không cần dữ liệu tay cho từng loài.
+- Khi PvP mở: hệ số kỹ năng tách theo ngữ cảnh PvE và PvP trong catalog, để rồng mạnh ở một chế độ vẫn có chỗ dùng ở chế độ kia. Đổi hệ số là thay đổi cân bằng, phải qua hồi quy D24.
+- Không bán rồng hay sức mạnh; nhãn chỉ để người chơi chọn đội.
+
+## G3.13 Lò Chuyển Hóa
+Duy Anh chốt 21/12/2026.
+- Đổi vật phẩm **không còn công dụng** (nguyên liệu nâng sao của rồng đã tối đa, xu sự kiện hết hạn, bản vẽ công trình đã vượt cấp) thành bụi nâng cấp theo tỷ lệ cố định trong catalog.
+- Không bao giờ nhận rồng hay trứng: rồng thừa vẫn theo luồng thả/bảo tồn [D05](../01-Gameplay/D05-Dragon-Roster-Preservation.md). Không đổi ra vé quay hay tiền premium. Không có vật phẩm nào chỉ bán được để mang vào lò.
+- Ledger ghi một dòng trừ và một dòng cộng cùng `request_id`; kiểm theo audit kinh tế sáu tài nguyên trước khi bật, để lò không thành nguồn mint.

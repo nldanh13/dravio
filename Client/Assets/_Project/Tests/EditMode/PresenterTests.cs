@@ -51,6 +51,21 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Todo_is_folded_into_the_quest_button()
+        {
+            var s = FakeIsland.Create(Now);
+            s.Account.TutorialDone = true;
+            var hud = IslandPresenter.Hud(s, Now, Lang.Vi, R);
+            var quest = hud.Side.First(b => b.UxId == "island.side.quest");
+            var todo = hud.Main.First(b => b.UxId == "island.main.todo");
+            int todoRows = IslandPresenter.Todo(s, Now, Lang.Vi, R).Rows.Count;
+            int claimable = QuestPresenter.ClaimableCount(s, R.Quests);
+            Assert.IsFalse(todo.Visible, "Việc cần làm không còn biểu tượng riêng trên đảo");
+            Assert.AreEqual(claimable + todoRows, quest.BadgeCount);
+            Assert.AreEqual(claimable == 0 && todoRows > 0 ? "quest?tab=todo" : "quest", quest.Target);
+        }
+
+        [Test]
         public void Builder_slots_show_running_idle_and_locked_with_reason()
         {
             var s = FakeIsland.Create(Now);

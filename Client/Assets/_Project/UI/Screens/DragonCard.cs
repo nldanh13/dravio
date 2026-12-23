@@ -23,7 +23,7 @@ namespace Dravio.UI.Screens
         {
             float s = DisplaySettings.TextScale;
             float w = CardSize.x;
-            var bg = Ui.Skinned(parent, "Card_" + vm.DragonId, "frame.raised", Tokens.BgRaised, Tokens.RadiusM, raycast: true);
+            var bg = Ui.Card(parent, "Card_" + vm.DragonId, Tokens.RadiusM, raycast: true);
             var rt = bg.rectTransform;
             UxId.Tag(bg.gameObject, "dlist.card");
             var ring = Ui.Ring(rt, "Rarity", Tokens.Rarity(vm.Rarity), Tokens.RadiusM, 2);

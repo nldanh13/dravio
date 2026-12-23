@@ -359,12 +359,17 @@ namespace Dravio.Tests
         [UnityTest]
         public IEnumerator Hud_shows_ux08_elements_for_hq4()
         {
+            // Hộp thư và Codex nằm trong ngăn kéo "≡" (tầng 2): đóng thì ẩn, mở thì hiện dưới nút.
+            Assert.IsTrue(Exists("island.side.more"));
+            Assert.IsFalse(Exists("island.side.mail"));
+            UxId.Find(_root.transform, "island.side.more").GetComponent<UiButton>().SimulateClick();
+            yield return null;
             foreach (var id in new[]
             {
                 "island.hud.avatar", "island.hud.res.gold", "island.hud.res.food", "island.hud.res.wood",
                 "island.hud.res.stone", "island.hud.res.diamond", "island.side.quest", "island.side.mail",
                 "island.side.bag", "island.side.codex", "island.side.settings", "island.builder.slot[1]",
-                "island.builder.slot[2]", "island.builder.slot[3]", "island.main.todo", "island.main.dragons",
+                "island.builder.slot[2]", "island.builder.slot[3]", "island.side.quest", "island.main.dragons",
                 "island.main.pve", "island.main.build",
             })
                 Assert.IsTrue(Exists(id), id);
@@ -379,7 +384,7 @@ namespace Dravio.Tests
             Assert.AreEqual(1, huds.Length, "Demo must render the same shared HUD component used by the local server route");
             var shared = huds[0];
             foreach (var id in new[] { "island.side.quest", "island.side.mail", "island.side.bag",
-                "island.side.codex", "island.side.settings", "island.main.todo", "island.main.dragons",
+                "island.side.codex", "island.side.settings", "island.side.quest", "island.main.dragons",
                 "island.main.pve", "island.main.build" })
             {
                 var button = UxId.Find(_root.transform, id).GetComponent<UiButton>();
@@ -485,7 +490,7 @@ namespace Dravio.Tests
             _root.Back();
             Assert.AreEqual(0, _root.StackDepth);
             yield return null;
-            Assert.IsTrue(Exists("island.main.todo"), "về đảo thì HUD hiện lại");
+            Assert.IsTrue(Exists("island.side.quest"), "về đảo thì HUD hiện lại");
         }
 
         [UnityTest]
@@ -610,7 +615,7 @@ namespace Dravio.Tests
             Assert.IsTrue(Exists("island.hud.avatar"));
             Assert.IsTrue(Exists("dpanel.feed"));
             foreach (var id in new[] { "island.builder.slot[1]", "island.builder.slot[2]", "island.builder.slot[3]",
-                "island.main.build", "island.main.dragons", "island.main.todo", "island.main.pve" })
+                "island.main.build", "island.main.dragons", "island.side.quest", "island.main.pve" })
                 Assert.IsFalse(Exists(id), id);
             _ctx.State.NotifyChanged();
             yield return null;
@@ -620,10 +625,10 @@ namespace Dravio.Tests
             Assert.IsTrue(Exists("island.main.build"));
             _root.Open("building?id=B_FARM");
             yield return null;
-            Assert.IsFalse(Exists("island.main.todo"));
+            Assert.IsFalse(Exists("island.side.quest"));
             Assert.IsTrue(Exists("island.hud.res.food"));
             _root.Back();
-            Assert.IsTrue(Exists("island.main.todo"));
+            Assert.IsTrue(Exists("island.side.quest"));
             _root.Open("todo");
             yield return null;
             Assert.IsFalse(Exists("island.main.build"), "the centred todo card must not leave half-covered actions");
@@ -1331,7 +1336,7 @@ namespace Dravio.Tests
             _root.Open("placement?type=BLD_005");
             yield return null;
             Assert.AreEqual("placement", _root.OpenPanelId);
-            Assert.IsFalse(Exists("island.main.todo"), "chế độ đặt ẩn HUD");
+            Assert.IsFalse(Exists("island.side.quest"), "chế độ đặt ẩn HUD");
             Assert.IsTrue(Exists("place.reason"));
             var confirm = UxId.Find(_root.transform, "place.confirm").GetComponent<UiButton>();
             Assert.IsTrue(confirm.Interactable, confirm.DisabledReason);
@@ -1339,7 +1344,7 @@ namespace Dravio.Tests
             yield return new WaitForSecondsRealtime(0.2f);
             Assert.AreEqual(1, _ctx.State.Buildings.FindAll(b => b.TypeId == "BLD_005").Count);
             Assert.IsNull(_root.OpenPanelId, "đặt xong thì thoát chế độ đặt");
-            Assert.IsTrue(Exists("island.main.todo"));
+            Assert.IsTrue(Exists("island.side.quest"));
         }
 
         [UnityTest]
@@ -1988,13 +1993,13 @@ namespace Dravio.Tests
             Assert.AreEqual("BLD_005", _root.OpenPanelLink.Arg("type"));
             Assert.IsNotNull(_root.World.Camera.PointerOverride);
             Assert.IsTrue(_root.World.GhostTop.HasValue);
-            Assert.IsFalse(Exists("island.main.todo"));
+            Assert.IsFalse(Exists("island.side.quest"));
             Assert.AreEqual(0, _ctx.State.Buildings.FindAll(b => b.TypeId == "BLD_005").Count);
 
             _root.ClosePanel();
             Assert.IsNull(_root.World.Camera.PointerOverride);
             Assert.IsFalse(_root.World.GhostTop.HasValue);
-            Assert.IsTrue(Exists("island.main.todo"));
+            Assert.IsTrue(Exists("island.side.quest"));
         }
 
         [UnityTest, Category("Gameplay")]
@@ -2548,6 +2553,10 @@ namespace Dravio.Tests
         {
             _ctx.State.Account.TutorialFlags.Remove("hq3");
             _ctx.State.NotifyChanged();
+            yield return null;
+            Assert.IsFalse(Exists("journey.card"), "mặc định chỉ hiện chip gọn");
+            Assert.IsTrue(Exists("journey.chip"));
+            UxId.Find(_root.transform, "journey.chip").GetComponent<UiButton>().SimulateClick();
             yield return null;
             Assert.IsTrue(Exists("journey.card"));
             Assert.IsTrue(Exists("journey.go"));

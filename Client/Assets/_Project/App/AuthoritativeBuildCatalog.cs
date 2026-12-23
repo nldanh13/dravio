@@ -64,9 +64,15 @@ namespace Dravio.App
                     var choose = Button(box, Loc.Get(card.Affordable ? "ui.build_card.site" : "ui.build_card.preview"),
                         "auth.build.definition:" + def.TypeId, () =>
                         {
-                            if (current()) StartBuildDraft(snapshot, def.TypeId);
+                            if (current()) StartBuildDraft(snapshot, def.TypeId, layoutOnly: !card.Affordable);
                         }, card.Affordable);
                     BindEnabled(choose, box, () => current() ? null : T("read_only"));
+                    if (card.Affordable)
+                    {
+                        var preview = Button(box, Loc.Get("ui.layout_preview.title"), "auth.build.preview:" + def.TypeId,
+                            () => { if (current()) StartBuildDraft(snapshot, def.TypeId, layoutOnly: true); });
+                        BindEnabled(preview, box, () => current() ? null : T("read_only"));
+                    }
                     continue;
                 }
 

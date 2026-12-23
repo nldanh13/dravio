@@ -24,23 +24,13 @@ namespace Dravio.UI.Navigation
         SessionSeal _seal;
         internal bool Closed => Volatile.Read(ref _closed) != 0;
 
-        internal static bool Configuration(out Uri uri, out string token)
-        {
-            token = Environment.GetEnvironmentVariable("DRAVIO_REALTIME_TOKEN");
-            string url = Environment.GetEnvironmentVariable("DRAVIO_REALM_SOCIAL_URL");
-            return Valid(url, token, out uri) &&
-                   !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DRAVIO_REALTIME_URL"));
-        }
-
         internal static bool Valid(string url, string token, out Uri uri)
         {
             if (!Uri.TryCreate(url, UriKind.Absolute, out uri) || uri.Host.Length == 0 ||
                 uri.Fragment.Length != 0 || uri.UserInfo.Length != 0 || uri.Query.Length != 0 ||
-                uri.Port <= 0 || token?.Length != 64) return false;
+                uri.Port <= 0 || !RealmInvitePolicy.ValidToken(token)) return false;
             if (uri.Scheme != "wss" && !(uri.Scheme == "ws" && uri.AbsolutePath == "/" &&
                 (uri.Host == "127.0.0.1" || uri.Host == "[::1]"))) return false;
-            foreach (char c in token)
-                if (!(c >= '0' && c <= '9') && !(c >= 'a' && c <= 'f')) return false;
             return true;
         }
 

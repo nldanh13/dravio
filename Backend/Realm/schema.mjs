@@ -153,6 +153,11 @@ export const ensureSchema = (pool, sql, options) => schemaTransaction(pool, db =
 // Must run outside a transaction. A failed concurrent build leaves an
 // INVALID index behind; it is dropped and rebuilt on the next attempt.
 // Not for partitioned parents: PostgreSQL cannot build those concurrently.
+// Realms share one database and boot at the same time, so builds take a
+// session advisory lock: a second host must not see another host's index
+// mid-build (INVALID) and drop it. The lock is polled with try-lock: a
+// session blocked inside pg_advisory_lock holds a snapshot, and the
+// concurrent build waits for old snapshots, so the two would deadlock.
 export async function createIndexConcurrently(pool, name, definition, {
   lockTimeoutMs = LOCK_TIMEOUT_MS, attempts = 8, backoffMs = 250,
 } = {}) {
@@ -160,7 +165,10 @@ export async function createIndexConcurrently(pool, name, definition, {
   if (!/^(UNIQUE\s+)?ON\s/i.test(definition.trim())) throw Error('index definition');
   for (let attempt = 1; ; attempt++) {
     const db = await pool.connect();
+    let locked = false;
     try {
+      for (let wait = 50; !(locked = (await db.query('SELECT pg_try_advisory_lock(93421, 9) AS ok')).rows[0].ok);
+        wait = Math.min(wait * 2, 2000)) await sleep(wait);
       await db.query(`SET lock_timeout = ${Math.floor(lockTimeoutMs)}`);
       const { rows: [state] } = await db.query(`SELECT i.indisvalid AS valid FROM pg_class c
         JOIN pg_namespace n ON n.oid=c.relnamespace JOIN pg_index i ON i.indexrelid=c.oid
@@ -175,6 +183,7 @@ export async function createIndexConcurrently(pool, name, definition, {
       if (error?.code !== LOCK_NOT_AVAILABLE || attempt >= attempts) throw error;
     } finally {
       await db.query('RESET lock_timeout').catch(() => {});
+      if (locked) await db.query('SELECT pg_advisory_unlock(93421, 9)').catch(() => {});
       db.release();
     }
     const wait = Math.min(backoffMs * 2 ** (attempt - 1), 8000);

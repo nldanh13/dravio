@@ -9,6 +9,8 @@ namespace Dravio.Domain.Presenters
     /// đã liên kết: nhà cung cấp + email đã che. Liên kết gửi <c>UI_account_view_link</c> (provider, proof). Màn xung đột,
     /// đăng xuất và xóa tài khoản chưa có thao tác nên chưa hiện.
     /// </summary>
+    public enum AccountAccess { Fixture, PersonalIsland, RealmInvite }
+
     public static class AccountPresenter
     {
         public const string LinkEndpoint = "UI_account_view_link";
@@ -30,7 +32,7 @@ namespace Dravio.Domain.Presenters
             return email.Substring(0, 1) + "•••" + email.Substring(at);
         }
 
-        public static AccountVM View(IslandState s, Lang lang)
+        public static AccountVM View(IslandState s, Lang lang, AccountAccess access = AccountAccess.Fixture)
         {
             var a = s.Account;
             var vm = new AccountVM
@@ -41,6 +43,17 @@ namespace Dravio.Domain.Presenters
                 RegionText = Loc.Get("ui.acc.region." + a.Region, lang),
                 NoteText = Loc.Get("ui.acc.region_note", lang),
             };
+            // The campaign has no reviewed OAuth contract. Do not expose fake
+            // proofs or treat an imported snapshot field as verified linkage.
+            if (access != AccountAccess.Fixture)
+            {
+                vm.Guest = true;
+                bool realm = access == AccountAccess.RealmInvite;
+                vm.StatusText = Loc.Get(realm ? "ui.acc.realm_invite" : "ui.acc.personal_island", lang);
+                vm.NoteText = Loc.Get(realm ? "ui.acc.realm_invite_note" : "ui.acc.personal_note", lang);
+                if (realm) vm.RegionText = Loc.Get("ui.acc.realm_configured_region", lang);
+                return vm;
+            }
             vm.StatusText = vm.Guest ? Loc.Get("ui.acc.guest", lang)
                 : Loc.Get("ui.acc.provider." + a.LinkedProvider, lang) + (a.LinkedEmail != null ? " · " + MaskEmail(a.LinkedEmail) : "");
             if (vm.Guest)
