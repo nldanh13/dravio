@@ -5,8 +5,7 @@ namespace Dravio.UI.World
 {
     /// <summary>
     /// Khối, mặt phẳng, vật liệu và texture vẽ bằng code cho cảnh giữ chỗ (chưa có art, chưa có URP).
-    /// Vật liệu khối dùng shader Standard của built-in pipeline; mặt phẳng trong suốt dùng Sprites/Default.
-    /// Khi build ra máy cần thêm hai shader này vào Always Included Shaders, hoặc thay bằng vật liệu thật.
+    /// Vật liệu khối dùng PaintedSolid (built-in, Always Included); mặt phẳng trong suốt vẫn dùng Sprites/Default.
     /// </summary>
     public static class WorldKit
     {
@@ -23,12 +22,18 @@ namespace Dravio.UI.World
             return c;
         }
 
+        static Shader _solidShader;
         static Shader Lit()
         {
-            var s = Shader.Find("Standard");
+            if (_solidShader != null) return _solidShader;
+            // GraphicsSettings pins the shader and keeps instancing variants
+            // because the palette materials are created only at runtime.
+            var s = Shader.Find("Dravio/PaintedSolid");
+            if (s != null && s.isSupported) return _solidShader = s;
+            s = Shader.Find("Standard");
             if (s == null) s = Shader.Find("Legacy Shaders/Diffuse");
             if (s == null) s = Shader.Find("Unlit/Color");
-            return s;
+            return _solidShader = s;
         }
 
         static Shader Transparent()
@@ -41,8 +46,13 @@ namespace Dravio.UI.World
         public static Material SolidMaterial(Color c)
         {
             if (Solid.TryGetValue(c, out var m) && m != null) return m;
-            m = new Material(Lit()) { color = c, name = "dravio_solid_" + ColorUtility.ToHtmlStringRGB(c) };
+            m = new Material(Lit());
+            m.color = c;
+            m.name = "dravio_solid_" + ColorUtility.ToHtmlStringRGB(c);
             if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.08f);
+            // Same cache key and material count; allow identical cached
+            // primitive/procedural meshes to instance on Vulkan/GLES3.
+            m.enableInstancing = m.shader.name == "Dravio/PaintedSolid" && SystemInfo.supportsInstancing;
             Solid[c] = m;
             return m;
         }
