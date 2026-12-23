@@ -91,6 +91,8 @@ namespace Dravio.UI.World
             }
         }
 
+        const float BuiltAreaLift = 0.06f; // nhẹ: vùng nhà sáng hơn chút, không thành mảng xanh chanh
+
         Mesh BuildSurface(int open, out Mesh water, out Mesh rockMesh, out Mesh rockContacts)
         {
             var g = Geometry;
@@ -105,8 +107,15 @@ namespace Dravio.UI.World
                 var noise = IslandVisualGeometry.Noise(p.X * .18f, p.Z * .18f, g.Seed + 3);
                 var col = c * (1f + noise * strength); col.a = 1f; return col;
             }
-            Color Grass(V3 p) => Tone(Color.Lerp(forest, meadow,
-                IslandVisualGeometry.MeadowWeight(p.X, p.Z, g.Size, open, g.Seed)), p, .11f);
+            Color Grass(V3 p)
+            {
+                float w = IslandVisualGeometry.MeadowWeight(p.X, p.Z, g.Size, open, g.Seed);
+                var c = Color.Lerp(forest, meadow, w);
+                // Vùng đã mở (nơi có nhà) sáng hơn rừng quanh nó một chút để mắt tìm ra ngay.
+                // Bản authoritative không biết vùng mở (open = 0) nên giữ một màu trung tính.
+                if (open > 0) c *= 1f + BuiltAreaLift * w;
+                return Tone(c, p, .11f);
+            }
             Color Rock(V3 p) => Tone(rock, p, .16f);
             Color Sand(V3 p) => Tone(sand, p, .13f);
             var buf = new Buffer();

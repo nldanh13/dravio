@@ -10,13 +10,15 @@ Mọi thay đổi có hiệu lực **ngay** và lưu cục bộ (D21.43); không
 |---|---|---|---|---|
 | Âm thanh | Nhạc · Hiệu ứng · Giọng rồng | Thanh trượt 0–100 + nút −/+ 48 dp (bước 10) | 70 · 80 · 80 | Kéo thanh hiệu ứng phát âm mẫu |
 | | Tắt hết | Công tắc | Tắt | Bật thì 3 thanh mờ nhưng giữ giá trị |
-| Hiển thị | Chất lượng | 3 nút Thấp/Trung/Cao + "Tự đặt theo máy" | Theo benchmark lần đầu | Đổi lên Cao trên máy yếu: chữ vàng "Có thể giật" |
+| Hiển thị | Chất lượng | 4 ô chọn Tự động/Thấp/Trung/Cao trên một hàng (chữ 16 sp) | Theo benchmark lần đầu | Đổi lên Cao trên máy yếu: chữ vàng "Có thể giật" |
 | | Khung hình | 30 / 60 FPS | 30 | |
 | | Tiết kiệm pin | Công tắc | Tắt | Bật: 30 FPS, giảm hạt, giảm độ sáng hiệu ứng |
+| | Tự điều chỉnh hiệu năng | Công tắc | Bật | Khi tụt khung hoặc máy nóng, cảnh đảo hạ dần 100 → 90 → 85 → 75% độ phân giải; chữ và nút luôn 100% (AN09 AN-D09, `WorldResolutionScaler`) |
 | Trợ năng | Cỡ chữ | 100 · 125 · 150 · 200% (xem trước một dòng mẫu) | 100% | 200%: các panel chuyển bố cục một cột theo UX07 |
 | | Tương phản cao · Giảm chuyển động · Chế độ mù màu · Rung | Công tắc nhãn "Bật ✓ / Tắt" | Tắt · theo hệ thống · Tắt · Bật | Mù màu: thêm hoa văn vào chip nguyên tố và thanh |
 | Thông báo | Tổng | Công tắc | Bật | Quyền hệ thống bị tắt: thẻ vàng + **Mở cài đặt hệ thống** |
-| | Kinh tế (đệm đầy) · Ấp xong · Tiến hóa xong · Nhiệm vụ · Nghiên cứu · Sự kiện | Công tắc | Bật · Bật · Bật · Bật · **Tắt** · Bật | Dòng cố định "Không gửi 22:00–08:00 · tin kinh tế tối đa 1 lần/ngày" (D11.49) |
+| | Kinh tế (đệm đầy) · Ấp xong · Tiến hóa xong · Nhiệm vụ · Nghiên cứu · Sự kiện | Công tắc | Bật · Bật · Bật · Bật · **Tắt** · Bật | Dòng cố định "Không gửi 22:00–08:00 giờ máy, trừ cảnh báo khẩn bạn đã bật · tin trong 30 phút gom thành một · tin kinh tế tối đa 1 lần/ngày" (D11.49, [INTERNATIONAL-MARKETS-V1 §4](../../00-Product/INTERNATIONAL-MARKETS-V1.md)) |
+| | Cảnh báo khẩn: Đảo bị tấn công · Liên minh tập kết | Công tắc, mô tả "vẫn gửi trong giờ yên tĩnh" | **Tắt** · **Tắt** | Chỉ hai loại này vượt giờ yên tĩnh; cùng loại trong 10 phút gộp một lần. Có nghĩa khi Vương quốc (P3) mở |
 | Ngôn ngữ | Tiếng Việt · English | Chọn một | Theo máy | Đổi: tải gói chữ (thanh nhỏ), không khởi động lại |
 | Tài khoản | → S56 | Dòng điều hướng | — | `UI_settings_account` |
 | Hỗ trợ | Mã người chơi + Sao chép · Gửi báo lỗi · Câu hỏi thường gặp · Cộng đồng | Nút/link | — | Báo lỗi: ô mô tả ≥ 10 ký tự, ô tích "Đính kèm nhật ký" (mặc định tích), gửi → toast mã phiếu |

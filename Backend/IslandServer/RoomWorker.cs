@@ -14,7 +14,9 @@ namespace Dravio.IslandServer
     {
         const byte Reply = 2, Push = 3;
         const int RequestLimit = 24 * 1024, ResponseLimit = 34 * 1024 * 1024;
-        const int TickMs = 1000, HeartbeatMs = 10000;
+        // An idle push every 20 s keeps carrier NAT mappings alive without holding
+        // the phone radio awake. Watchdogs: host 30 s (worker.mjs), client 35 s.
+        const int TickMs = 1000, HeartbeatMs = 20000;
 
         sealed class InvalidFrame : Exception { }
 

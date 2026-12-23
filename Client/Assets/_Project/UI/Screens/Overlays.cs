@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Dravio.Core.Text;
 using Dravio.Core.Navigation;
+using Dravio.Domain.Presenters;
 using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
 using Dravio.UI.Theme;
@@ -24,6 +25,8 @@ namespace Dravio.UI.Screens
         /// <summary>S61 confirm_irreversible: nút chính kiểu nguy hiểm; không đóng bằng chạm nền.</summary>
         public bool PrimaryDanger;
         public bool Closable = true;
+        /// <summary>Thứ tự trong hàng đợi (DialogPriority); không chen ngang hộp đang hiện.</summary>
+        public int Priority = Dravio.Core.Navigation.DialogPriority.Action;
         /// <summary>Hộp neo dưới thanh tài nguyên thay vì giữa màn (resource_ledger).</summary>
         public bool AnchorTopRight;
         /// <summary>Bề rộng hộp giữa màn (dp).</summary>
@@ -240,12 +243,23 @@ namespace Dravio.UI.Screens
         }
     }
 
-    /// <summary>C-19 banner mạng ở L5: không chặn chạm; mất mạng (vàng), đã kết nối (xanh lục 2 giây).</summary>
+    /// <summary>
+    /// C-19 banner mạng ở L5: không chặn chạm; mất mạng (vàng), đã kết nối (xanh lục 2 giây). Mất mạng chia tầng
+    /// (<see cref="SystemPresenter.Cue"/>): dưới 3 giây chỉ có chấm xoay nhỏ ở góc phải, 3–30 giây mới hiện dải vàng,
+    /// từ 30 giây là màn offline_full. Chập chờn 0,5 giây trên 4G không làm cả màn nhấp nháy.
+    /// </summary>
     public sealed class NetworkBanner : MonoBehaviour
     {
         Image _bg;
         Text _text;
+        GameObject _corner;
+        Text _cornerText;
         bool _online = true;
+        float _offlineAt = -1;
+        bool _barShown;
+        // Back online after a blip nobody saw: the follow-up sync also stays in the corner.
+        bool _quiet;
+        int _dots;
         Coroutine _hide;
 
         public static NetworkBanner Create(RectTransform layer)
@@ -253,15 +267,49 @@ namespace Dravio.UI.Screens
             var safe = Ui.Node("BannerSafe", layer);
             Ui.Stretch(safe);
             safe.gameObject.AddComponent<SafeAreaFitter>();
-            var bg = Ui.Image(safe, "Banner", Tokens.Warning, Tokens.RadiusS);
-            Ui.Place(bg.rectTransform, Ui.TopCenter, new Vector2(0, -64), new Vector2(360, 40));
+            // Dải mảnh 24 dp sát mép trên, rộng theo chữ: không rơi giữa màn che tab hay nội dung.
+            var bg = Ui.Image(safe, "Banner", Tokens.Warning, 12);
+            Ui.Place(bg.rectTransform, Ui.TopCenter, new Vector2(0, -2), new Vector2(200, 24));
             UxId.Tag(bg.gameObject, "island.banner");
             var b = bg.gameObject.AddComponent<NetworkBanner>();
             b._bg = bg;
-            b._text = Ui.Text(bg.rectTransform, "Text", "", Tokens.TypeBody, Tokens.TextOnBrand, TextAnchor.MiddleCenter, true);
-            Ui.Stretch(b._text.rectTransform, 12, 12, 8, 8);
+            b._text = Ui.Text(bg.rectTransform, "Text", "", Tokens.TypeCaption, Tokens.TextOnBrand, TextAnchor.MiddleCenter, true, FontStyle.Bold);
+            Ui.Stretch(b._text.rectTransform, 12, 12, 2, 2);
             bg.gameObject.SetActive(false);
+
+            var corner = Ui.Image(safe, "NetCue", Tokens.BgPanel, Tokens.RadiusPill);
+            Ui.Place(corner.rectTransform, Ui.TopRight, new Vector2(-Tokens.HudMargin, -(Tokens.TopBarHeight + Tokens.Space2)), new Vector2(44, 24));
+            UxId.Tag(corner.gameObject, "island.net_cue");
+            b._cornerText = Ui.Text(corner.rectTransform, "Dots", "•", Tokens.TypeCaption, Tokens.Warning, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+            Ui.Stretch(b._cornerText.rectTransform);
+            b._corner = corner.gameObject;
+            b._corner.SetActive(false);
             return b;
+        }
+
+        /// <summary>Gọi mỗi giây (UiRoot): chuyển tầng chỉ báo khi mất mạng kéo dài.</summary>
+        public void Tick()
+        {
+            if (_online || _offlineAt < 0) return;
+            ApplyOffline();
+        }
+
+        void ApplyOffline()
+        {
+            long away = (long)(Time.unscaledTime - _offlineAt);
+            var cue = SystemPresenter.Cue(false, false, 0, away);
+            bool bar = cue == ConnectionCue.Banner;
+            if (_corner != null)
+            {
+                _corner.SetActive(cue == ConnectionCue.Spinner);
+                _dots = _dots % 3 + 1;
+                _cornerText.text = new string('•', _dots);
+            }
+            if (bar == gameObject.activeSelf) return;
+            gameObject.SetActive(bar);
+            if (!bar) return;
+            _barShown = true;
+            Layout();
         }
 
         bool _syncing;
@@ -274,12 +322,32 @@ namespace Dravio.UI.Screens
             _online = online;
             _syncing = syncing;
             if (_hide != null) StopCoroutine(_hide);
+            bool announced = _barShown;
+            if (online)
+            {
+                if (!wasOnline) _quiet = !announced;
+                _offlineAt = -1;
+                _barShown = false;
+                if (_corner != null) _corner.SetActive(false);
+            }
+            if (online && _quiet)
+            {
+                if (!syncing) _quiet = false;
+                if (_corner != null) _corner.SetActive(syncing);
+                gameObject.SetActive(false);
+                return;
+            }
             gameObject.SetActive(true);
             if (!online)
             {
                 _bg.color = Tokens.Warning;
                 _text.color = Tokens.On(Tokens.Warning, Tokens.TextOnBrand);
                 _text.text = Loc.Get("ui.banner.offline");
+                if (_offlineAt < 0) _offlineAt = Time.unscaledTime;
+                _quiet = false;
+                gameObject.SetActive(false);
+                ApplyOffline();
+                return;
             }
             else if (syncing)
             {
@@ -302,8 +370,8 @@ namespace Dravio.UI.Screens
         {
             var parent = (RectTransform)transform.parent;
             float available = parent.rect.width > 0 ? parent.rect.width : Tokens.CanvasDp.x;
-            float width = Mathf.Min(360, Mathf.Max(1, available - 2 * Tokens.HudMargin));
-            Ui.Place(_bg.rectTransform, Ui.TopCenter, new Vector2(0, -64), new Vector2(width, Mathf.Max(40, Ui.TextHeight(_text, width - 24) + 16)));
+            float width = Mathf.Min(Mathf.Ceil(_text.preferredWidth) + 28, Mathf.Max(1, available - 2 * Tokens.HudMargin));
+            Ui.Place(_bg.rectTransform, Ui.TopCenter, new Vector2(0, -2), new Vector2(width, Mathf.Max(24, Ui.TextHeight(_text, width - 24) + 4)));
         }
 
         void OnRectTransformDimensionsChange()

@@ -4,6 +4,8 @@
 // Integrity verdict or an Apple App Attest assertion over that challenge.
 // Every check fails closed. See SECURITY.md for the rollout and key setup.
 import { createHash, createPublicKey, createVerify, randomBytes, timingSafeEqual, X509Certificate } from 'node:crypto';
+import { createBreaker } from './breaker.mjs';
+import { ensureSchema } from './schema.mjs';
 
 const sha256 = (...parts) => { const h = createHash('sha256'); for (const p of parts) h.update(p); return h.digest(); };
 const b64url = bytes => Buffer.from(bytes).toString('base64url');
@@ -114,16 +116,27 @@ export function checkPlayIntegrity(payload, { accountId, action, nonce }, policy
 // Server-side decode. `accessToken()` returns an OAuth token for a service
 // account with the Play Integrity API scope (workload identity or a KMS-held
 // key, never a key file in the repo).
-export function playIntegrityDecoder({ packageName, accessToken, fetch = globalThis.fetch }) {
-  return async token => {
-    if (typeof token !== 'string' || token.length > 16384) throw Error('Integrity token');
+// Google outages fail fast through the breaker instead of holding every
+// login for the full timeout; the caller still fails closed.
+export function playIntegrityDecoder({ packageName, accessToken, fetch = globalThis.fetch,
+  breaker = createBreaker('play-integrity') }) {
+  const call = async token => {
     const res = await fetch(`https://playintegrity.googleapis.com/v1/${encodeURIComponent(packageName)}:decodeIntegrityToken`, {
       method: 'POST', signal: AbortSignal.timeout(5000),
       headers: { Authorization: 'Bearer ' + await accessToken(), 'Content-Type': 'application/json' },
       body: JSON.stringify({ integrity_token: token }),
     });
+    // 400 is a bad token from one client, not an unhealthy service: it must
+    // not trip the breaker for everyone else.
+    if (res.status === 400) return { rejected: 'Integrity decode 400' };
     if (!res.ok) throw Error('Integrity decode ' + res.status);
-    return (await res.json()).tokenPayloadExternal;
+    return { payload: (await res.json()).tokenPayloadExternal };
+  };
+  return async token => {
+    if (typeof token !== 'string' || token.length > 16384) throw Error('Integrity token');
+    const r = await breaker.run(() => call(token));
+    if (r.rejected) throw Error(r.rejected);
+    return r.payload;
   };
 }
 
@@ -188,7 +201,7 @@ export function verifyAppAssertion({ assertion, clientData, publicKey, counter, 
 export const clientData = (accountId, action, nonce) => Buffer.from(`dravio-attest-v1|${accountId}|${action}|${nonce}`);
 
 export async function ensureDeviceKeys(pool) {
-  await pool.query(`CREATE TABLE IF NOT EXISTS dravio_device_keys (
+  await ensureSchema(pool, `CREATE TABLE IF NOT EXISTS dravio_device_keys (
     realm_id text NOT NULL, account_id uuid NOT NULL, key_id text NOT NULL,
     public_key text NOT NULL, counter bigint NOT NULL CHECK (counter >= 0),
     created_at timestamptz NOT NULL DEFAULT now(),

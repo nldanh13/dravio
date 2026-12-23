@@ -455,7 +455,7 @@ namespace Dravio.Tests
                 Canvas.ForceUpdateCanvases();
                 chrome.RefreshLayout();
                 Canvas.ForceUpdateCanvases();
-                Assert.AreEqual(52, chrome.Title.fontSize);
+                Assert.AreEqual(2 * Tokens.TypeHeading, chrome.Title.fontSize);
                 Assert.Greater(chrome.TopBar.rect.height, Tokens.TopBarHeight);
                 Assert.LessOrEqual(Top(chrome.TopRight), Bottom(chrome.Title.rectTransform) - 7);
                 Assert.LessOrEqual(Top(chrome.Body), Bottom(chrome.TopBar) - 7);

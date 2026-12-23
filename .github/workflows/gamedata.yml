@@ -19,11 +19,36 @@ jobs:
         run: node GameData/check-all.mjs
       - name: Kiểm duyệt art skin (slot, kích thước, SHA-256, người duyệt)
         run: node Client/tools/check-skins.mjs
+      - name: Chuẩn nhập ảnh và âm thanh (Read/Write, mipmap UI, ASTC Android, nhạc Streaming)
+        run: |
+          node --test Client/tools/tests/asset-imports.test.mjs
+          node Client/tools/check-asset-imports.mjs
       - name: Verify client projections and standalone source pins
         run: |
           node Client/tools/generate-p1-action-routes.mjs
           node Client/tools/check-building-catalog.mjs
           node --test Client/tools/tests/p1-data-projections.test.mjs
+      - name: Chuyển đổi chuỗi, số, ngày giờ không phụ thuộc văn hóa máy (InvariantCulture)
+        run: |
+          node --test Client/tools/tests/culture.test.mjs
+          node Client/tools/check-culture.mjs
+      - name: Chặn API Unity lỗi thời (GetInstanceID, FindObjectsSortMode, DEVELOPMENT_BUILD, Assembly.LoadFrom…)
+        run: |
+          node --test Client/tools/tests/unity-api.test.mjs
+          node Client/tools/check-unity-api.mjs
+      - name: Khóa toolchain, cấm renderer.material, ngân sách Resources/
+        run: |
+          node --test Client/tools/tests/toolchain-hygiene.test.mjs
+          node Client/tools/check-toolchain.mjs
+          node Client/tools/check-runtime-hygiene.mjs
+      - name: Quyền Android trong manifest nguồn (APK được kiểm ở android-trial)
+        run: |
+          node --test Client/tools/tests/android-permissions.test.mjs
+          node Client/tools/check-android-permissions.mjs
+      - name: Vòng đời sự kiện C#, async void, rung thô
+        run: |
+          node --test Client/tools/tests/ui-lifetime.test.mjs
+          node Client/tools/check-ui-lifetime.mjs
       - name: Hồi quy 180 trận PvE và sáu kịch bản kinh tế 365 ngày
         run: node GameData/check-balance-regression.mjs
       - name: Audit sáu tài nguyên tại 30, 90, 180 và 365 ngày
@@ -94,3 +119,14 @@ jobs:
         if: ${{ !cancelled() }}
         shell: powershell
         run: .\Client\tools\tests\unity-validation-runner.test.ps1
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Verify Windows DPAPI campaign pending recovery (no Unity Editor)
+        shell: pwsh
+        run: |
+          dotnet build Client/DotnetTests/Dravio.ClientCore.Tests.csproj
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet vstest Client/DotnetTests/bin/Debug/net8.0/Dravio.ClientCore.Tests.dll /TestCaseFilter:"FullyQualifiedName~CampaignPendingTests"
+          exit $LASTEXITCODE

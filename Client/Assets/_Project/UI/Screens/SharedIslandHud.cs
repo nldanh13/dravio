@@ -35,7 +35,11 @@ namespace Dravio.UI.Screens
         readonly List<RectTransform> _ownedNodes = new List<RectTransform>();
         readonly List<CanvasGroup> _groups = new List<CanvasGroup>();
         RectTransform _resRow;
-        RectTransform _avatar, _mainRow, _mainAbove, _mainCorner, _side, _sideContent;
+        RectTransform _avatar, _mainRow, _goals, _side, _sideContent;
+        Image _goalsBg;
+        RectTransform _goalDivider;
+        bool _drawerOpen;
+        readonly List<float> _resWidths = new List<float>();
         Action<string> _navigate;
         bool _detailFocus, _interactable = true;
         float _reservedLeftWidth, _textScale;
@@ -43,8 +47,33 @@ namespace Dravio.UI.Screens
         object _skinManifest;
         Vector2 _layoutSize;
 
-        /// <summary>Distance from the host's top to the clear area below avatar and wallet.</summary>
+        /// <summary>Distance from the host's top to the clear area below avatar, wallet and goal row.</summary>
         public float TopInset { get; private set; }
+
+        /// <summary>
+        /// Lề HUD đảo tính từ vùng an toàn (đã trừ tai thỏ): 8 dp thay 16 để cụm nút ép sát bốn góc,
+        /// giữa màn để trống cho hòn đảo. Phần nhìn nhỏ hơn, vùng chạm vẫn ≥ 48.
+        /// </summary>
+        public const float Edge = 8;
+
+        /// <summary>
+        /// Lề đáy lớn hơn (16): Android 20:9 dùng thanh vuốt cử chỉ nằm trong vùng an toàn, nút sát đáy dễ bị
+        /// vuốt nhầm thành "về màn chính". Thẻ mục tiêu và hàng nút chính đứng trên dải này.
+        /// </summary>
+        public const float EdgeBottom = 16;
+
+        /// <summary>Chiều cao người gọi phải chừa ở góc dưới trái cho thẻ mục tiêu (0 khi thẻ ẩn).</summary>
+        public float BottomLeftInset { get; private set; }
+
+        /// <summary>Chỗ trong thẻ mục tiêu dưới trái để người gọi gắn phần riêng (vd. "Hành trình n/10") sau Nhiệm vụ · Việc cần làm.</summary>
+        public RectTransform GoalSlot { get; private set; }
+
+        /// <summary>Mép phải khung tài nguyên và chiều cao một hàng của nó (để người gọi đặt chỉ báo trạng thái kế bên).</summary>
+        public float ResourcesRight { get; private set; }
+        public float ResourceRowHeight { get; private set; }
+
+        /// <summary>Bề ngang người gọi cần giữ bên phải khung tài nguyên (vd. chỉ báo thợ xây). Đặt trước Reflow.</summary>
+        public float TopReserve { get; set; }
 
         /// <summary>
         /// Attach to the caller's safe-area host. Owned visual nodes are direct children;
@@ -64,6 +93,7 @@ namespace Dravio.UI.Screens
         {
             var root = (RectTransform)transform;
             BuildAvatar(root);
+            BuildGoals(root);
             BuildResources(root);
             BuildSide(root);
             BuildMain(root);
@@ -90,6 +120,11 @@ namespace Dravio.UI.Screens
             // Rebuild only this renderer's children. Never remove the caller's dock,
             // current form or confirmation, even when they share the same host.
             for (int i = _flights.Count - 1; i >= 0; i--) RemoveFlight(i);
+            // Phần người gọi gắn vào thẻ mục tiêu (vd. Hành trình) không thuộc renderer này: nhấc ra trước khi dựng lại.
+            var guests = new List<Transform>();
+            if (GoalSlot != null)
+                foreach (Transform guest in GoalSlot) guests.Add(guest);
+            foreach (var guest in guests) guest.SetParent(transform, false);
             foreach (var node in _ownedNodes)
                 if (node != null)
                 {
@@ -102,9 +137,12 @@ namespace Dravio.UI.Screens
             _res.Clear();
             _resourceOrder.Clear();
             _strips.Clear();
+            _resWidths.Clear();
             _buttons.Clear();
             _balances.Clear();
             Build();
+            foreach (var guest in guests)
+                if (guest != null) guest.SetParent(GoalSlot, false);
         }
 
         public void Bind(IslandHudVM vm)
@@ -150,6 +188,7 @@ namespace Dravio.UI.Screens
             // Iterate existing controls as well as the new model, so removed
             // capabilities cannot leave a previous action visible or clickable.
             foreach (var pair in _buttons) ApplyButton(pair.Key, pair.Value);
+            ApplyDrawer();
             ApplyDetailFocus();
             ApplyInteraction();
             Reflow(_reservedLeftWidth);
@@ -166,8 +205,38 @@ namespace Dravio.UI.Screens
         {
             bool shown = _vm != null && !_detailFocus;
             _mainRow.gameObject.SetActive(shown);
-            _mainAbove.gameObject.SetActive(shown);
-            _mainCorner.gameObject.SetActive(shown);
+            // Thẻ mục tiêu nằm ở đáy như hàng nút chính: thẻ chi tiết (bảng đáy) đang mở thì ẩn cả hai.
+            _goals.gameObject.SetActive(shown);
+            if (_buttons.TryGetValue("island.main.todo", out var todo))
+            {
+                ApplyButton("island.main.todo", todo);
+                if (!shown) todo.btn.gameObject.SetActive(false);
+            }
+        }
+
+        /// <summary>
+        /// Nút "≡" chỉ hiện khi Hộp thư hoặc Codex đã mở khóa; huy hiệu cộng dồn của hai nút bên trong.
+        /// Ngăn kéo đóng thì Hộp thư, Codex ẩn khỏi màn chính (tầng 2).
+        /// </summary>
+        void ApplyDrawer()
+        {
+            if (!_buttons.TryGetValue(MoreId, out var more)) return;
+            int count = 0;
+            bool dot = false, any = false;
+            foreach (var id in DrawerIds)
+            {
+                var vm = Find(id);
+                var entry = _buttons[id];
+                if (!entry.btn.gameObject.activeSelf) continue;
+                any = true;
+                count += vm?.BadgeCount ?? 0;
+                dot |= vm != null && vm.Dot;
+                if (!_drawerOpen) entry.btn.gameObject.SetActive(false);
+            }
+            if (!any) _drawerOpen = false;
+            more.btn.gameObject.SetActive(any);
+            more.btn.SetEnabled(true);
+            more.badge.Set(_drawerOpen ? 0 : count, !_drawerOpen && dot);
         }
 
         /// <summary>Block HUD navigation while a caller-owned confirmation or overlay has input.</summary>
@@ -225,7 +294,9 @@ namespace Dravio.UI.Screens
 
         void NavigateButton(string uxId, UiButton button)
         {
+            if (uxId == MoreId) return; // Nút ngăn kéo tự xử lý, không có đích trong mô hình HUD.
             var vm = Find(uxId);
+            if (vm != null && System.Array.IndexOf(DrawerIds, uxId) >= 0) _drawerOpen = false;
             if (CanNavigate(button) && button.Interactable && vm != null && vm.Visible && vm.Enabled && !string.IsNullOrEmpty(vm.Target))
                 _navigate?.Invoke(vm.Target);
         }
@@ -270,32 +341,32 @@ namespace Dravio.UI.Screens
         {
             var holder = Own(Ui.Node("Avatar", root));
             _avatar = holder;
-            Ui.Place(holder, Ui.TopLeft, new Vector2(Tokens.HudMargin, -Tokens.HudMargin), new Vector2(64, 64));
+            Ui.Place(holder, Ui.TopLeft, new Vector2(Edge, -Edge), new Vector2(AvatarSize, AvatarSize));
             UxId.Tag(holder.gameObject, "island.hud.avatar");
             var bg = Ui.Image(holder, "Portrait", Tokens.BgPanel, 32, raycast: true);
             bg.sprite = SpriteFactory.Circle();
-            Ui.Place(bg.rectTransform, Ui.TopCenter, new Vector2(0, -4), new Vector2(56, 56));
+            Ui.Place(bg.rectTransform, Ui.TopCenter, new Vector2(0, -3), new Vector2(AvatarSize - 6, AvatarSize - 6));
             bg.gameObject.AddComponent<Mask>().showMaskGraphic = true;
             _leaderArt = Ui.Image(bg.rectTransform, "LeaderArt", Color.white);
             // Chân dung cao hơn rộng: phủ kín vòng tròn, phần thừa trên dưới bị mặt nạ cắt.
-            Ui.Place(_leaderArt.rectTransform, Ui.Center, Vector2.zero, new Vector2(56, 56f * 312 / 248));
+            Ui.Place(_leaderArt.rectTransform, Ui.Center, Vector2.zero, new Vector2(AvatarSize - 6, (AvatarSize - 6) * 312f / 248));
             _leaderArt.raycastTarget = false;
             _leaderName = Ui.Text(bg.rectTransform, "Initial", "", Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(_leaderName.rectTransform);
 
             // Vòng XP quanh viền: Image Filled kiểu Radial360.
             var ring = Ui.Image(holder, "XpRing", Tokens.BrandPrimary);
-            ring.sprite = SpriteFactory.CircleRing(4);
+            ring.sprite = SpriteFactory.CircleRing(3);
             ring.type = Image.Type.Filled;
             ring.fillMethod = Image.FillMethod.Radial360;
             ring.fillOrigin = (int)Image.Origin360.Top;
             ring.fillClockwise = true;
-            Ui.Place(ring.rectTransform, Ui.TopCenter, Vector2.zero, new Vector2(64, 64));
+            Ui.Place(ring.rectTransform, Ui.TopCenter, Vector2.zero, new Vector2(AvatarSize, AvatarSize));
             _xpFill = ring;
 
             var chip = Ui.Image(holder, "LevelChip", Tokens.BrandPrimary, 10);
             _levelChip = chip.rectTransform;
-            Ui.Place(chip.rectTransform, Ui.BottomCenter, Vector2.zero, new Vector2(44, 20));
+            Ui.Place(chip.rectTransform, Ui.BottomCenter, Vector2.zero, new Vector2(40, 18));
             _level = Ui.Text(chip.rectTransform, "Level", "", Tokens.TypeCaption, Tokens.On(Tokens.BrandPrimary, Tokens.TextOnBrand), TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(_level.rectTransform, 2, 2, 0, 0);
 
@@ -306,11 +377,26 @@ namespace Dravio.UI.Screens
             btn.onClick.AddListener(() => NavigateAvatar(btn));
         }
 
+        /// <summary>Chân dung 56 dp (cũ 64): vẫn ≥ 48 chạm.</summary>
+        const float AvatarSize = 56;
+
+        /// <summary>Dải trạng thái mảnh: ô chạm 44 cao, phần nhìn chỉ là dải 30 dp bán trong suốt ở giữa.</summary>
+        public const float StripCell = 44, StripHeight = 30;
+
+        /// <summary>Nền mảnh bán trong suốt, không khung 9 mảnh, không viền: dùng chung cho dải tài nguyên, viên Thợ, thẻ mục tiêu.</summary>
+        public static Image Strip(Transform parent, string name, float height)
+        {
+            var c = DisplaySettings.HighContrast ? Tokens.BgPanelOpaque : Tokens.BgPanel;
+            if (!DisplaySettings.HighContrast) c.a *= 0.78f;
+            var img = Ui.Image(parent, name, c, height / 2, raycast: false);
+            return img;
+        }
+
         void BuildResources(RectTransform root)
         {
             // Reserve the right shortcut column; resources wrap by measured size.
             _resRow = Own(Ui.Node("Resources", root));
-            Ui.Place(_resRow, Ui.TopLeft, new Vector2(104, -Tokens.HudMargin), new Vector2(480, Tokens.TouchMin));
+            Ui.Place(_resRow, Ui.TopLeft, new Vector2(80, -Edge), new Vector2(480, StripCell));
         }
 
         ResourceView ResourceChip(string id)
@@ -321,9 +407,10 @@ namespace Dravio.UI.Screens
             var bg = Ui.Image(_resRow, "Res_" + id, new Color(0, 0, 0, 0), 0, raycast: true);
             UxId.Tag(bg.gameObject, "island.hud.res." + id);
             var icon = ResourceIcon.Create(bg.rectTransform, id, 32);
-            Ui.Place(icon, Ui.MiddleLeft, new Vector2(8, 0), new Vector2(26, 26));
-            var amount = Ui.Text(bg.rectTransform, "Amount", "", Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
-            Ui.Stretch(amount.rectTransform, 38, 4, 4, 4);
+            Ui.Place(icon, Ui.MiddleLeft, new Vector2(4, 0), new Vector2(24, 24));
+            // Số 16 sp đậm (cũ 18): dải mảnh hơn mà vẫn đọc nhanh.
+            var amount = Ui.Text(bg.rectTransform, "Amount", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+            Ui.Stretch(amount.rectTransform, 31, 4, 2, 2);
             var btn = bg.gameObject.AddComponent<Button>();
             btn.targetGraphic = bg;
             btn.transition = Selectable.Transition.None;
@@ -335,56 +422,150 @@ namespace Dravio.UI.Screens
 
         float LayoutResources(float rootWidth, float sideWidth)
         {
+            ResourcesRight = 0;
+            ResourceRowHeight = 0;
             if (_resourceOrder.Count == 0) return 0;
-            float left = Tokens.HudMargin + (_avatar.gameObject.activeSelf ? _avatar.sizeDelta.x : 64) + Tokens.Space5;
-            float available = Mathf.Max(84, rootWidth - left - Tokens.HudMargin - sideWidth - Tokens.TouchGap);
-            float width = 76;
-            foreach (var id in _resourceOrder)
-                width = Mathf.Max(width, _res[id].Amount.preferredWidth + 46);
+            float left = Edge + (_avatar.gameObject.activeSelf ? _avatar.sizeDelta.x : AvatarSize) + Tokens.Space2;
+            float available = Mathf.Max(84, rootWidth - left - Edge - sideWidth - Tokens.TouchGap - Mathf.Max(0, TopReserve));
             int count = _resourceOrder.Count;
-            const float gap = 0;
-            int columns = Mathf.Clamp(Mathf.FloorToInt((available + gap) / (width + gap)), 1, count);
-            width = Mathf.Min(width, (available - (columns - 1) * gap) / columns);
-            float height = Tokens.TouchMin;
+            // Mỗi ô rộng theo số của chính nó: khung chung ôm sát nội dung, không dư khoảng trống sau số cuối.
+            _resWidths.Clear();
+            float height = StripCell;
             foreach (var id in _resourceOrder)
-                height = Mathf.Max(height, Ui.TextHeight(_res[id].Amount, width - 42) + 8);
-            int rows = (count + columns - 1) / columns;
-            float totalHeight = rows * height + (rows - 1) * gap;
-            Ui.Place(_resRow, Ui.TopLeft, new Vector2(left, -Tokens.HudMargin), new Vector2(available, totalHeight));
-            for (int i = 0; i < count; i++)
             {
-                var chip = _res[_resourceOrder[i]];
-                Ui.Place(chip.Root, Ui.TopLeft, new Vector2((i % columns) * (width + gap),
-                    -(i / columns) * (height + gap)), new Vector2(width, height));
+                float w = Mathf.Min(available, Mathf.Max(56, Mathf.Ceil(_res[id].Amount.preferredWidth) + 40));
+                _resWidths.Add(w);
+                height = Mathf.Max(height, Ui.TextHeight(_res[id].Amount, w - 33) + 4);
             }
-            // Một khung chung cho mỗi hàng, mảnh hơn vùng chạm 48 dp.
-            for (int r = 0; r < Mathf.Max(rows, _strips.Count); r++)
+            int rows = 0;
+            float x = 0, maxRow = 0;
+            for (int i = 0; i <= count; i++)
             {
-                if (r == _strips.Count)
+                bool wrap = i == count || (x > 0 && x + _resWidths[i] > available);
+                if (wrap)
                 {
-                    var strip = Ui.Panel(_resRow, "ResourceStrip", 18, raycast: false, slot: "frame.chip");
-                    strip.pixelsPerUnitMultiplier = 1.5f;
-                    strip.rectTransform.SetAsFirstSibling();
-                    _strips.Add(strip.rectTransform);
+                    if (rows == _strips.Count)
+                    {
+                        var strip = Strip(_resRow, "ResourceStrip", StripHeight);
+                        strip.rectTransform.SetAsFirstSibling();
+                        _strips.Add(strip.rectTransform);
+                    }
+                    // Một dải mảnh chung cho mỗi hàng (30 dp giữa ô chạm 44), không khung viền.
+                    _strips[rows].gameObject.SetActive(true);
+                    float stripHeight = Mathf.Max(StripHeight, height - (StripCell - StripHeight));
+                    Ui.Place(_strips[rows], Ui.TopLeft, new Vector2(-2, -rows * height - (height - stripHeight) / 2), new Vector2(x + 8, stripHeight));
+                    maxRow = Mathf.Max(maxRow, x);
+                    rows++;
+                    x = 0;
+                    if (i == count) break;
                 }
-                _strips[r].gameObject.SetActive(r < rows);
-                if (r >= rows) continue;
-                int cells = Mathf.Min(columns, count - r * columns);
-                Ui.Place(_strips[r], Ui.TopLeft, new Vector2(-4, -r * height - 4), new Vector2(cells * width + 8, height - 8));
+                var chip = _res[_resourceOrder[i]];
+                Ui.Place(chip.Root, Ui.TopLeft, new Vector2(x, -(rows * height)), new Vector2(_resWidths[i], height));
+                x += _resWidths[i];
             }
+            for (int r = rows; r < _strips.Count; r++) _strips[r].gameObject.SetActive(false);
+            float totalHeight = rows * height;
+            // Dải 30 dp sát mép trên: ô chạm 44 lấn 7 dp lên vùng mép (vẫn trong màn).
+            Ui.Place(_resRow, Ui.TopLeft, new Vector2(left, -(Edge - (StripCell - StripHeight) / 2)), new Vector2(maxRow, totalHeight));
+            ResourcesRight = left + maxRow + 6;
+            ResourceRowHeight = height;
             return totalHeight;
         }
 
         void BuildSide(RectTransform root)
         {
+            // Cài đặt: bánh răng nhỏ sát góc phải trên. Cột dưới nó chỉ giữ Túi đồ và nút "≡" mở ngăn kéo
+            // Hộp thư · Codex (tầng 2). Nút không có hộp bọc: chính biểu tượng (bóng đổ mềm) là nút, vùng chạm 48.
             _side = Own(Ui.Node("Side", root));
-            Ui.Place(_side, Ui.TopRight, new Vector2(-Tokens.HudMargin, -Tokens.HudMargin), new Vector2(48, 5 * 48 + 4 * Tokens.TouchGap));
-            _sideContent = Ui.ScrollV(_side, Tokens.TouchGap, out _);
-            // Notification badges extend 6 dp above/right of their button.
-            // Keep that decoration inside the scroll viewport's clipping area.
-            _sideContent.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 8, 8, 0);
-            foreach (var id in new[] { "quest", "mail", "bag", "codex", "settings" })
-                AddHudButton(_sideContent, ButtonKind.Icon, "island.side." + id, SideGlyph(id), new Vector2(48, 48));
+            Ui.Place(_side, Ui.TopRight, new Vector2(-Edge, -Edge - 48), new Vector2(48, 4 * 48));
+            _sideContent = Ui.ScrollV(_side, 0, out _);
+            _sideContent.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 6, 0);
+            foreach (var id in SideIds)
+                AddIconButton(id == "settings" ? (RectTransform)root : _sideContent, root, "island.side." + id, SideGlyph(id), captionRight: false, art: id == "settings" ? 24 : 32);
+            _settings = Own((RectTransform)_buttons["island.side.settings"].btn.transform);
+            var more = _buttons[MoreId].btn;
+            more.transform.SetSiblingIndex(1);
+            // "≡" vẽ bằng ba vạch kem có bóng (cùng độ sáng với bánh răng, ba lô), không phải chữ nâu chìm vào cỏ.
+            more.SetLabel("");
+            for (int i = 0; i < 3; i++)
+            {
+                var bar = Ui.Image(more.Background.transform, "Bar" + i, Tokens.TextOnScene, 1.5f);
+                Ui.Place(bar.rectTransform, Ui.Center, new Vector2(0, (1 - i) * 7), new Vector2(22, 3.5f));
+                var sh = bar.gameObject.AddComponent<Shadow>();
+                sh.effectColor = new Color(0.24f, 0.14f, 0.06f, 0.75f);
+                sh.effectDistance = new Vector2(0, -1.5f);
+            }
+            more.Clicked += () =>
+            {
+                if (!CanNavigate(more)) return;
+                _drawerOpen = !_drawerOpen;
+                Bind(_vm);
+            };
+        }
+
+        const string MoreId = "island.side.more";
+        static readonly string[] SideIds = { "settings", "bag", "more", "mail", "codex" };
+        static readonly string[] DrawerIds = { "island.side.mail", "island.side.codex" };
+        RectTransform _settings;
+
+        /// <summary>Ngăn kéo "≡" đang mở (Hộp thư, Codex hiện dưới nút).</summary>
+        public bool DrawerOpen => _drawerOpen;
+
+        /// <summary>
+        /// Thẻ mục tiêu duy nhất ở góc dưới trái: Nhiệm vụ · Việc cần làm (biểu tượng không hộp, huy hiệu tròn) và
+        /// chỗ cho người gọi gắn "Hành trình n/10". Nền là dải mảnh bán trong suốt như thanh tài nguyên.
+        /// </summary>
+        void BuildGoals(RectTransform root)
+        {
+            _goals = Own(Ui.Node("Goals", root));
+            Ui.Place(_goals, Ui.BottomLeft, new Vector2(Edge, EdgeBottom), new Vector2(2 * 48, 48));
+            _goalsBg = Strip(_goals, "GoalsStrip", 40);
+            _goalsBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            Ui.Place(_goalsBg.rectTransform, Ui.MiddleLeft, Vector2.zero, new Vector2(96, 40));
+            Ui.Row(_goals, 0, TextAnchor.MiddleLeft);
+            AddIconButton(_goals, root, "island.side.quest", SideGlyph("quest"), captionRight: true, art: 30);
+            AddIconButton(_goals, root, "island.main.todo", "", captionRight: true, art: 30);
+            // Vạch ngăn dọc mảnh, mờ giữa hai biểu tượng và phần chữ của người gọi.
+            _goalDivider = Ui.Node("Divider", _goals);
+            Ui.Size(_goalDivider, 9, 48);
+            Ui.Place(Ui.Image(_goalDivider, "Line", new Color(Tokens.TextSecondary.r, Tokens.TextSecondary.g, Tokens.TextSecondary.b, 0.35f)).rectTransform,
+                Ui.Center, Vector2.zero, new Vector2(1.5f, 22));
+            GoalSlot = Ui.Node("GoalSlot", _goals);
+            Ui.Row(GoalSlot, 0, TextAnchor.MiddleLeft);
+        }
+
+        void AddIconButton(RectTransform parent, RectTransform host, string uxId, string glyph, bool captionRight, float art)
+        {
+            AddHudButton(parent, ButtonKind.Flat, uxId, glyph, new Vector2(48, 48));
+            var b = _buttons[uxId].btn;
+            if (b.IconArt != null)
+            {
+                b.IconArt.rectTransform.sizeDelta = new Vector2(art, art);
+                var drop = b.IconArt.gameObject.AddComponent<Shadow>();
+                drop.effectColor = new Color(0, 0, 0, 0.35f);
+                drop.effectDistance = new Vector2(0, -2);
+            }
+            // Huy hiệu bám sát góc biểu tượng (nút không còn khung 48 để bám).
+            // Góc trên-phải của huy hiệu chồm 6 dp ra ngoài góc biểu tượng, vẫn nằm trong ô 48 (không bị mép màn
+            // hay mặt nạ cột cắt).
+            var badge = (RectTransform)_buttons[uxId].badge.transform;
+            float corner = Mathf.Min(0, -(48 - art) / 2 + 6);
+            badge.anchoredPosition = new Vector2(corner, corner);
+            // Nhãn chữ hiện cạnh biểu tượng khi đang chạm/giữ (hoặc rê chuột), để người mới biết cuộn giấy
+            // hay quyển sách là gì mà HUD vẫn gọn. Không nhận chạm, không chiếm chỗ trong bố cục.
+            var caption = Ui.Text(b.transform, "SideCaption", "", Tokens.TypeCaption, Tokens.TextOnScene,
+                captionRight ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight, false, FontStyle.Bold);
+            caption.raycastTarget = false;
+            var outline = caption.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.24f, 0.14f, 0.06f, 0.9f);
+            var shadow = caption.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0, 0, 0, 0.8f);
+            b.Caption = caption;
+            caption.gameObject.SetActive(false);
+            var hint = b.gameObject.AddComponent<HoldCaption>();
+            hint.Caption = caption;
+            hint.Host = host;
+            hint.Right = captionRight;
         }
 
         static string SideGlyph(string id)
@@ -394,7 +575,8 @@ namespace Dravio.UI.Screens
                 case "quest": return "!";
                 case "mail": return "@";
                 case "bag": return "#";
-                case "codex": return "≡";
+                case "codex": return "?";
+                case "more": return "≡";
                 default: return "*";
             }
         }
@@ -408,27 +590,24 @@ namespace Dravio.UI.Screens
             b.Clicked += () => NavigateButton(uxId, b);
         }
 
+        /// <summary>
+        /// Nút tròn chính 48 dp (đúng ngưỡng chạm) + nhãn 12 sp đậm có viền: phần nhìn nhỏ hơn 15% so với 56,
+        /// góc phải dưới chiếm ít màn hơn.
+        /// </summary>
+        const float MainSize = 48, MainTile = 64;
+
+        static readonly string[] MainIds = { "world", "pve", "dragons", "build" };
+
         void BuildMain(RectTransform root)
         {
-            // DP: hàng [PvE · Rồng · Việc cần làm] sát góc; nút Xây nằm trên nút Rồng (UX08 B1).
+            // DP: một hàng thẳng [Quần đảo (bản dev) · PvE · Rồng · Xây]; Xây là hành động chính nên nằm
+            // sát góc phải dưới, chỗ ngón cái chạm dễ nhất (UX08 B1). Không còn nút treo phía trên hàng.
             var row = Own(Ui.Node("Main", root));
             _mainRow = row;
-            Ui.Place(row, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin), new Vector2(3 * 64 + 2 * 16, 80));
-            Ui.Row(row, 16, TextAnchor.LowerRight).childForceExpandHeight = false;
-            AddHudButton(row, ButtonKind.Round, "island.main.pve", null, new Vector2(64, 80));
-            AddHudButton(row, ButtonKind.Round, "island.main.dragons", null, new Vector2(64, 80));
-            AddHudButton(row, ButtonKind.Round, "island.main.todo", null, new Vector2(64, 80));
-
-            var above = Own(Ui.Node("MainAbove", root));
-            _mainAbove = above;
-            Ui.Place(above, Ui.BottomRight, new Vector2(-Tokens.HudMargin - 64 - 16, Tokens.HudMargin + 80 + Tokens.Space2), new Vector2(64, 80));
-            AddHudButton(above, ButtonKind.Round, "island.main.build", null, new Vector2(64, 80));
-
-            // Quần đảo (bản xem trước, chỉ bản dev): góc phải trên Việc cần làm, như nút "ra thế giới" quen thuộc.
-            var corner = Own(Ui.Node("MainCorner", root));
-            _mainCorner = corner;
-            Ui.Place(corner, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin + 80 + Tokens.Space2), new Vector2(64, 80));
-            AddHudButton(corner, ButtonKind.Round, "island.main.world", null, new Vector2(64, 80));
+            Ui.Place(row, Ui.BottomRight, new Vector2(-Edge, EdgeBottom), new Vector2(3 * MainSize + 2 * Tokens.Space3, MainTile));
+            Ui.Row(row, Tokens.Space3, TextAnchor.LowerRight).childForceExpandHeight = false;
+            foreach (var id in MainIds)
+                AddHudButton(row, ButtonKind.Round, "island.main." + id, null, new Vector2(MainSize, MainTile));
         }
 
         IslandHudVM _vm;
@@ -455,8 +634,10 @@ namespace Dravio.UI.Screens
             _layoutSize = root.rect.size;
             if (_vm == null)
             {
-                TopInset = Tokens.HudMargin;
+                TopInset = Edge;
+                BottomLeftInset = 0;
                 _side.gameObject.SetActive(false);
+                _goals.gameObject.SetActive(false);
                 return;
             }
             float rootWidth = root.rect.width > 0 ? root.rect.width : Tokens.CanvasDp.x;
@@ -464,35 +645,46 @@ namespace Dravio.UI.Screens
 
             if (_levelChip.gameObject.activeSelf)
             {
-                float levelWidth = Mathf.Max(44, Mathf.Ceil(_level.preferredWidth) + 8);
-                float levelHeight = Mathf.Max(20, Ui.TextHeight(_level, levelWidth - 4) + 4);
+                float levelWidth = Mathf.Max(40, Mathf.Ceil(_level.preferredWidth) + 8);
+                float levelHeight = Mathf.Max(18, Ui.TextHeight(_level, levelWidth - 4) + 2);
                 Ui.Place(_levelChip, Ui.BottomCenter, Vector2.zero, new Vector2(levelWidth, levelHeight));
-                _avatar.sizeDelta = new Vector2(Mathf.Max(64, levelWidth), 64 + levelHeight - 6);
+                _avatar.sizeDelta = new Vector2(Mathf.Max(AvatarSize, levelWidth), AvatarSize + levelHeight - 8);
             }
-            else _avatar.sizeDelta = new Vector2(64, 64);
+            else _avatar.sizeDelta = new Vector2(AvatarSize, AvatarSize);
 
-            float sideWidth = Tokens.TouchMin;
-            foreach (var vm in _vm.Side)
-                if (vm != null && !string.IsNullOrEmpty(vm.UxId) && _buttons.TryGetValue(vm.UxId, out var entry) && entry.btn.gameObject.activeSelf)
-                    sideWidth = Mathf.Max(sideWidth, entry.btn.Label.preferredWidth + 24);
-            float resourcesHeight = LayoutResources(rootWidth, sideWidth + 8);
-
-            float mainWidth = Mathf.Max(3 * 64 + 2 * Tokens.Space4, rootWidth - _reservedLeftWidth - 3 * Tokens.HudMargin);
-            float tileWidth = 64;
-            foreach (var vm in _vm.Main)
-                if (vm != null && !string.IsNullOrEmpty(vm.UxId) && _buttons.TryGetValue(vm.UxId, out var entry) && entry.btn.Caption != null && entry.btn.gameObject.activeSelf)
-                    tileWidth = Mathf.Max(tileWidth, entry.btn.Caption.preferredWidth + 4);
-            tileWidth = Mathf.Min(tileWidth, Mathf.Min(144, (mainWidth - 2 * Tokens.Space4) / 3));
-            float tileHeight = 80;
-            foreach (var vm in _vm.Main)
+            const float sideWidth = 48;
+            foreach (var pair in _buttons)
             {
-                if (vm == null || string.IsNullOrEmpty(vm.UxId) || !_buttons.TryGetValue(vm.UxId, out var entry) || entry.btn.Kind != ButtonKind.Round || !entry.btn.gameObject.activeSelf) continue;
-                var rt = (RectTransform)entry.btn.transform;
-                rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, tileWidth);
-                tileHeight = Mathf.Max(tileHeight, entry.btn.preferredHeight);
+                var caption = pair.Value.btn.Caption;
+                if (pair.Value.btn.Kind != ButtonKind.Flat || caption == null) continue;
+                caption.rectTransform.sizeDelta = new Vector2(Mathf.Ceil(caption.preferredWidth) + 2, Mathf.Max(16, caption.preferredHeight));
+            }
+            // Bánh răng ở góc phải trên cùng hàng với dải tài nguyên.
+            var settings = _buttons["island.side.settings"].btn;
+            Ui.Place(_settings, Ui.TopRight, new Vector2(-Edge + 6, -Edge + 6), new Vector2(sideWidth, 48));
+            float resourcesHeight = LayoutResources(rootWidth, settings.gameObject.activeSelf ? sideWidth - 6 : 0);
+
+            float mainWidth = Mathf.Max(3 * MainSize + 2 * Tokens.Space3, rootWidth - _reservedLeftWidth - 3 * Edge);
+            float tileWidth = MainSize;
+            int mainCount = 0;
+            foreach (var id in MainIds)
+            {
+                var button = _buttons["island.main." + id].btn;
+                if (!button.gameObject.activeSelf) continue;
+                mainCount++;
+                if (button.Caption != null) tileWidth = Mathf.Max(tileWidth, button.Caption.preferredWidth + 4);
+            }
+            tileWidth = Mathf.Min(tileWidth, Mathf.Min(128, (mainWidth - Mathf.Max(0, mainCount - 1) * Tokens.Space3) / Mathf.Max(3, mainCount)));
+            float tileHeight = MainTile;
+            foreach (var id in MainIds)
+            {
+                var button = _buttons["island.main." + id].btn;
+                if (!button.gameObject.activeSelf) continue;
+                ((RectTransform)button.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, tileWidth);
+                tileHeight = Mathf.Max(tileHeight, button.preferredHeight);
             }
             float rowWidth = 0;
-            foreach (var id in new[] { "pve", "dragons", "todo", "build", "world" })
+            foreach (var id in MainIds)
             {
                 var button = _buttons["island.main." + id].btn;
                 var rt = (RectTransform)button.transform;
@@ -500,39 +692,54 @@ namespace Dravio.UI.Screens
                 rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, tileHeight);
                 Ui.Size(button, tileWidth, tileHeight);
                 button.RefreshLayout();
-                if ((id == "pve" || id == "dragons" || id == "todo") && button.gameObject.activeSelf)
-                    rowWidth += tileWidth + Tokens.Space4;
+                if (button.gameObject.activeSelf) rowWidth += tileWidth + Tokens.Space3;
             }
-            rowWidth = Mathf.Max(0, rowWidth - Tokens.Space4);
-            Ui.Place(_mainRow, Ui.BottomRight, new Vector2(-Tokens.HudMargin, Tokens.HudMargin), new Vector2(rowWidth, tileHeight));
-            Ui.Place(_mainAbove, Ui.BottomRight, new Vector2(-Tokens.HudMargin - tileWidth - Tokens.Space4,
-                Tokens.HudMargin + tileHeight + Tokens.Space2), new Vector2(tileWidth, tileHeight));
-            Ui.Place(_mainCorner, Ui.BottomRight, new Vector2(-Tokens.HudMargin,
-                Tokens.HudMargin + tileHeight + Tokens.Space2), new Vector2(tileWidth, tileHeight));
-            Ui.Place((RectTransform)_buttons["island.main.build"].btn.transform, Ui.BottomRight, Vector2.zero, new Vector2(tileWidth, tileHeight));
-            Ui.Place((RectTransform)_buttons["island.main.world"].btn.transform, Ui.BottomRight, Vector2.zero, new Vector2(tileWidth, tileHeight));
+            rowWidth = Mathf.Max(0, rowWidth - Tokens.Space3);
+            Ui.Place(_mainRow, Ui.BottomRight, new Vector2(-Edge, EdgeBottom), new Vector2(rowWidth, tileHeight));
 
             float sideHeight = 0;
-            foreach (var vm in _vm.Side)
+            foreach (var id in SideIds)
             {
-                if (vm == null || string.IsNullOrEmpty(vm.UxId) || !_buttons.TryGetValue(vm.UxId, out var entry) || !entry.btn.gameObject.activeSelf) continue;
-                var rt = (RectTransform)entry.btn.transform;
-                rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, sideWidth);
-                float height = Mathf.Max(Tokens.TouchMin, entry.btn.preferredHeight);
-                Ui.Size(entry.btn, sideWidth, height);
-                sideHeight += height + Tokens.TouchGap;
+                if (id == "settings") continue;
+                var entry = _buttons["island.side." + id];
+                if (!entry.btn.gameObject.activeSelf) continue;
+                Ui.Size(entry.btn, sideWidth, 48);
+                sideHeight += 48;
             }
-            sideHeight = sideHeight > 0 ? sideHeight - Tokens.TouchGap + 8 : 0;
-            float sideBottom = !_detailFocus ? tileHeight + Tokens.Space2 : 0;
-            if (!_detailFocus && _buttons["island.main.world"].btn.gameObject.activeSelf)
-                sideBottom += tileHeight + Tokens.Space2;
-            float sideAvailable = Mathf.Max(Tokens.TouchMin, rootHeight - 2 * Tokens.HudMargin - sideBottom);
-            Ui.Place(_side, Ui.TopRight, new Vector2(-Tokens.HudMargin, -Tokens.HudMargin),
-                new Vector2(sideWidth + 8, Mathf.Min(sideHeight, sideAvailable)));
+            sideHeight = sideHeight > 0 ? sideHeight + 6 : 0;
+            float sideTop = Edge + 48 - 6;
+            float sideBottom = !_detailFocus && rowWidth > 0 ? tileHeight + Tokens.Space2 : 0;
+            float sideAvailable = Mathf.Max(Tokens.TouchMin, rootHeight - sideTop - EdgeBottom - sideBottom);
+            Ui.Place(_side, Ui.TopRight, new Vector2(-Edge + 6, -sideTop), new Vector2(sideWidth, Mathf.Min(sideHeight, sideAvailable)));
             _side.gameObject.SetActive(sideHeight > 0);
 
-            TopInset = Tokens.HudMargin + Mathf.Max(_avatar.gameObject.activeSelf ? _avatar.sizeDelta.y : 0,
-                resourcesHeight) + Tokens.Space2;
+            // Thẻ mục tiêu dưới trái: [Nhiệm vụ][Việc cần làm][phần người gọi gắn vào GoalSlot].
+            float goalsWidth = 0;
+            bool guest = false;
+            foreach (Transform part in GoalSlot) guest |= part.gameObject.activeSelf;
+            _goalDivider.gameObject.SetActive(guest);
+            foreach (Transform child in _goals)
+            {
+                if (child == _goalsBg.transform || !child.gameObject.activeSelf) continue;
+                if (child == _goalDivider) { goalsWidth += 9; continue; }
+                if (child == GoalSlot)
+                {
+                    float slot = 0;
+                    foreach (Transform part in GoalSlot)
+                        if (part.gameObject.activeSelf) slot += LayoutUtility.GetPreferredWidth((RectTransform)part);
+                    Ui.Size(GoalSlot, slot, 48);
+                    goalsWidth += slot;
+                }
+                else goalsWidth += 48;
+            }
+            bool goalsShown = goalsWidth > 0 && !_detailFocus;
+            _goals.gameObject.SetActive(goalsShown);
+            Ui.Place(_goals, Ui.BottomLeft, new Vector2(Edge, EdgeBottom), new Vector2(goalsWidth, 48));
+            Ui.Place(_goalsBg.rectTransform, Ui.MiddleLeft, new Vector2(2, 0), new Vector2(goalsWidth + 4, 40));
+            BottomLeftInset = goalsShown ? 48 + Tokens.Space2 : 0;
+
+            float headerHeight = Mathf.Max(_avatar.gameObject.activeSelf ? _avatar.sizeDelta.y : 0, resourcesHeight);
+            TopInset = Edge + headerHeight + Tokens.Space2;
         }
 
         void BindBalance(ResourceChipVM chip, Text label, bool wasVisible)
@@ -667,5 +874,59 @@ namespace Dravio.UI.Screens
             for (int i = _flights.Count - 1; i >= 0; i--) RemoveFlight(i);
         }
 
+    }
+
+    /// <summary>Hiện nhãn của nút biểu tượng khi chạm giữ hoặc rê chuột; ẩn sau khi thả 0,8 giây.</summary>
+    public sealed class HoldCaption : MonoBehaviour, UnityEngine.EventSystems.IPointerDownHandler,
+        UnityEngine.EventSystems.IPointerUpHandler, UnityEngine.EventSystems.IPointerEnterHandler, UnityEngine.EventSystems.IPointerExitHandler
+    {
+        public Text Caption;
+        /// <summary>Lớp HUD ngoài cột cuộn: nhãn treo ở đây để mặt nạ của cột không cắt mất.</summary>
+        public RectTransform Host;
+        /// <summary>true: nhãn nằm bên phải nút (nhóm mục tiêu ở mép trái); false: bên trái (cột phải).</summary>
+        public bool Right;
+        float _hideAt = -1;
+        static readonly Vector3[] Corners = new Vector3[4];
+
+        void Show()
+        {
+            _hideAt = -1;
+            if (Caption == null || string.IsNullOrEmpty(Caption.text)) return;
+            var rt = Caption.rectTransform;
+            if (Host != null && rt.parent != Host) rt.SetParent(Host, false);
+            rt.SetAsLastSibling();
+            ((RectTransform)transform).GetWorldCorners(Corners);
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(Right ? 0 : 1, 0.5f);
+            rt.position = Right ? (Corners[2] + Corners[3]) * 0.5f : (Corners[0] + Corners[1]) * 0.5f;
+            rt.anchoredPosition += new Vector2(Right ? 6 : -6, 0);
+            Caption.gameObject.SetActive(true);
+        }
+        void HideSoon() => _hideAt = Time.unscaledTime + 0.8f;
+
+        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) => Show();
+        public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData e) => Show();
+        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) => HideSoon();
+        public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e) => HideSoon();
+
+        void Update()
+        {
+            if (_hideAt >= 0 && Time.unscaledTime >= _hideAt && Caption != null)
+            {
+                Caption.gameObject.SetActive(false);
+                _hideAt = -1;
+            }
+        }
+
+        void OnDisable()
+        {
+            if (Caption != null) Caption.gameObject.SetActive(false);
+            _hideAt = -1;
+        }
+
+        void OnDestroy()
+        {
+            if (Caption != null && Caption.transform.parent != transform) Destroy(Caption.gameObject);
+        }
     }
 }

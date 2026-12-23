@@ -15,6 +15,7 @@ namespace Dravio.IslandServer
         const int Format = 1;
         readonly Func<long> _clock;
         readonly IslandStore _store;
+        readonly FeaturePause _pause;
         readonly long _previousVisit;
         IslandState _island;
         long _sequence, _saved, _now;
@@ -22,11 +23,15 @@ namespace Dravio.IslandServer
         byte[] _fingerprint;
         FakeReceipt _last;
         bool _first = true, _failed;
+        readonly bool _capture = BattleCapture.Enabled;
+        readonly string _directory;
 
         internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null)
         {
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _store = new IslandStore(directory);
+            _directory = directory;
+            _pause = new FeaturePause(directory);
             try
             {
                 _now = _clock();
@@ -110,7 +115,7 @@ namespace Dravio.IslandServer
                 }
                 else
                 {
-                    if (!Allowed(q)) receipt = Reject(q, "FEATURE_LOCKED");
+                    if (!Allowed(q) || _pause.Blocks(q.Endpoint)) receipt = Reject(q, "FEATURE_LOCKED");
                     else if (q.Endpoint.StartsWith("mission.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith("core.", StringComparison.Ordinal))
                     {
@@ -120,6 +125,20 @@ namespace Dravio.IslandServer
                         receipt = error == null
                             ? new FakeReceipt { RequestId = q.Id, Accepted = true, SettledAt = _now }
                             : Reject(q, error);
+                    }
+                    else if (_capture && BattleCapture.Captures(q.Endpoint))
+                    {
+                        // The island as the engine sees it: settled to _now, before the battle.
+                        byte[] before = IslandSnapshotCodec.Encode(_island);
+                        receipt = engine.Resolve(q.Id, q.Endpoint, q.Target, q.Payload);
+                        // Diagnostics only: a full disk must not fail the player's battle.
+                        try
+                        {
+                            BattleCapture.Write(_directory, BattleCapture.Encode(_now, before, bytes.ToArray(),
+                                BattleCapture.Hash(receipt)));
+                        }
+                        catch (IOException) { }
+                        catch (UnauthorizedAccessException) { }
                     }
                     else receipt = engine.Resolve(q.Id, q.Endpoint, q.Target, q.Payload);
                     if (receipt.Pending) throw new InvalidDataException();

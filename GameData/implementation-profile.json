@@ -136,7 +136,7 @@
     {
       "path": "GameData/GCD-1.0/combat_rules.json",
       "role": "baseline",
-      "git_blob_sha": "5394318fbd4831a4368abe62d12c939568278cd7"
+      "git_blob_sha": "09d96dc05c689839acbbe33b7d493ce2eb0064a1"
     },
     {
       "path": "GameData/GCD-1.0/combat_spatial_ai.json",

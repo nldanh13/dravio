@@ -40,10 +40,8 @@ namespace Dravio.App
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 10;
             _scaler = Root.gameObject.AddComponent<CanvasScaler>();
-            _scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            CanvasFit.Apply(_scaler);
             _scaler.referenceResolution = Tokens.CanvasDp;
-            _scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            _scaler.matchWidthOrHeight = 1;
             _raycaster = Root.gameObject.AddComponent<GraphicRaycaster>();
             if (UnityEngine.Object.FindAnyObjectByType<EventSystem>() == null)
             {
@@ -157,8 +155,10 @@ namespace Dravio.App
                     jobsHeight += Mathf.Max(Tokens.TouchMin, Ui.TextHeight(goal.Label, dockWidth - 24) + 12) + Tokens.Space2;
             }
             jobsHeight = Mathf.Max(0, jobsHeight - Tokens.Space2);
-            Ui.Place(_jobDock, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin),
-                new Vector2(dockWidth, Mathf.Min(jobsHeight, availableHeight)));
+            // Thẻ mục tiêu dùng chung (Nhiệm vụ · Việc cần làm) giữ góc dưới trái; dock việc nằm ngay trên nó.
+            float dockBottom = Tokens.HudMargin + Hud.BottomLeftInset;
+            Ui.Place(_jobDock, Ui.BottomLeft, new Vector2(Tokens.HudMargin, dockBottom),
+                new Vector2(dockWidth, Mathf.Min(jobsHeight, Mathf.Max(Tokens.TouchMin, availableHeight - Hud.BottomLeftInset))));
             var modalSize = ((RectTransform)_dialog.parent).rect.size;
             Ui.Place(_dialog, Ui.Center, Vector2.zero, new Vector2(
                 Mathf.Max(Tokens.TouchMin, Mathf.Min(600, modalSize.x - Tokens.Space4 * 2)),

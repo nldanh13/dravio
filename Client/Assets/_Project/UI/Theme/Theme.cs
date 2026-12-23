@@ -130,6 +130,8 @@ namespace Dravio.UI.Theme
         public const int TypeLabel = 18;
         public const int TypeBody = 16;
         public const int TypeCaption = 12;
+        /// <summary>Chữ nút phụ dạng viên (C-01b).</summary>
+        public const int TypeSmall = 14;
         public const int TypeNumber = 18;
 
         // 1.6 Khoảng cách, kích thước, bo góc (dp)
@@ -171,7 +173,7 @@ namespace Dravio.UI.Theme
             set => _textScale = Mathf.Clamp(value, 1f, 2f);
         }
 
-        static float _uiScale = 0.85f;
+        static float _uiScale = 1f;
 
         /// <summary>Cỡ cả giao diện 0,75 … 1 (cài đặt Hiển thị).</summary>
         public static float UiScale

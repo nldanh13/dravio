@@ -44,8 +44,7 @@ namespace Dravio.App
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 20;
             _scaler = _root.gameObject.AddComponent<CanvasScaler>();
-            _scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            _scaler.matchWidthOrHeight = 1;
+            CanvasFit.Apply(_scaler);
             _root.gameObject.AddComponent<GraphicRaycaster>();
             Ui.Stretch(Ui.Image(_root, "Backdrop", Tokens.BgPanelOpaque, raycast: true).rectTransform);
             var safe = Ui.Stretch(Ui.Node("Safe", _root));

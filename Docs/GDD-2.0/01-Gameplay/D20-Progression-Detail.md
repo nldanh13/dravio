@@ -103,8 +103,8 @@ Cấu hình sự kiện **[Đề xuất]**, lưu trong `config_versions`:
 
 ## 9. Hộp thư
 - Chứa: thưởng chưa nhận khi hết hạn, bù lỗi, quà sự kiện, thông báo bảo trì.
-- Mỗi thư có `expires_at` (mặc định 30 ngày **[Đề xuất]**), `claim_key`, nội dung theo khóa bản địa hóa.
-- Tối đa 100 thư; thư cũ nhất đã nhận bị xóa trước.
+- Mỗi thư có `expires_at`, `claim_key`, nội dung theo khóa bản địa hóa. Hạn và xử lý khi hết hạn theo [D11-Detail §6.1](D11-Economy-Detail.md): thư tài nguyên 14 ngày rồi tự nhập kho, thư vật phẩm hoặc chữ 30 ngày.
+- Tối đa 100 thư; thư cũ nhất đã nhận bị xóa trước. Kho không có trần nên tài nguyên luôn nhập thẳng kho, không chuyển vào hộp thư.
 
 ## 10. UI
 - Nút "Việc cần làm" (D21) hiện số nhiệm vụ có thể nhận.

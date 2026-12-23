@@ -69,13 +69,28 @@ function provision() {
   console.log('Player ready:', name);
 }
 
+// Launch either an existing invited account or the explicit in-game prompt.
+function playEnv(token) {
+  const env = { ...process.env,
+    DRAVIO_REALTIME_URL: 'http://127.0.0.1:2567/', DRAVIO_REALM_SOCIAL_URL: 'ws://127.0.0.1:2568/' };
+  for (const key of ['DATABASE_URL', 'REDIS_URL', 'DRAVIO_LOCAL_PG', 'DRAVIO_LOCAL_REDIS',
+    'DRAVIO_REALTIME_TOKEN', 'DRAVIO_EDITOR_MODE', 'DRAVIO_EDITOR_CONNECTION']) delete env[key];
+  if (token) env.DRAVIO_REALTIME_TOKEN = token;
+  return env;
+}
+
 function play() {
   const { token, realmId } = read(account());
   if (!valid(token) || realmId !== 'home' || !path) fail('Missing player or executable.');
-  const env = { ...process.env, DRAVIO_REALTIME_TOKEN: token,
-    DRAVIO_REALTIME_URL: 'http://127.0.0.1:2567/', DRAVIO_REALM_SOCIAL_URL: 'ws://127.0.0.1:2568/' };
-  for (const key of ['DATABASE_URL', 'REDIS_URL', 'DRAVIO_LOCAL_PG', 'DRAVIO_LOCAL_REDIS']) delete env[key];
-  run(resolve(path), args, { cwd: process.cwd(), env });
+  run(resolve(path), args, { cwd: process.cwd(), env: playEnv(token) });
+}
+
+function playPrompt() {
+  if (!name) fail('Missing executable.');
+  // No account file read, no secret in argv or environment. The operator
+  // configures these loopback addresses; the player types the invite in Unity.
+  run(resolve(name), path === undefined ? [] : [path, ...args],
+    { cwd: process.cwd(), env: playEnv(null) });
 }
 
 function backup() {
@@ -87,6 +102,27 @@ function backup() {
   } finally { closeSync(fd); }
   renameSync(file + '.partial', file);
   console.log(file);
+}
+
+// Physical base backup for point-in-time recovery (dr.mjs drill). WAL is
+// not embedded (-X none): replay comes from the continuous archive volume.
+function basebackup() {
+  const file = join(root, 'base-' + Date.now() + '.tar');
+  const fd = openSync(file + '.partial', 'wx', 0o600);
+  try {
+    compose(['exec', '-T', 'postgres', 'pg_basebackup', '-U', 'dravio', '-D', '-', '-Ft', '-X', 'none',
+      '-c', 'fast', '--no-sync'], ['ignore', fd, 'inherit']);
+  } finally { closeSync(fd); }
+  renameSync(file + '.partial', file);
+  console.log(file);
+}
+
+// Copy the archived WAL segments out of the container volume.
+function walCopy() {
+  const target = resolve(name);
+  if (existsSync(target)) fail('Choose a new, empty folder for the WAL copy.');
+  compose(['cp', 'postgres:/wal-archive', target]);
+  console.log(target);
 }
 
 // Restore a trusted dump into an independent, network-isolated disposable
@@ -111,16 +147,19 @@ function verify() {
 }
 
 async function main() {
-  const limits = { up: 0, stop: 0, backup: 0, host: 0, standby: 0, health: 0, verify: 1, provision: 2 };
-  if (process.argv.length - 3 > limits[command] || (command === 'verify' && !name))
+  const limits = { up: 0, stop: 0, backup: 0, basebackup: 0, wal: 1, host: 0, standby: 0, health: 0, verify: 1, provision: 2 };
+  if (process.argv.length - 3 > limits[command] || ((command === 'verify' || command === 'wal') && !name))
     fail('Read OPERATIONS.md for usage.');
   switch (command) {
     case 'up': return compose(['up', '-d', '--wait', '--wait-timeout', '90']);
     case 'stop': return compose(['stop']);
     case 'backup': return backup();
+    case 'basebackup': return basebackup();
+    case 'wal': return walCopy();
     case 'verify': return verify();
     case 'provision': return provision();
     case 'play': return play();
+    case 'play-prompt': return playPrompt();
     case 'standby':
     case 'host': {
       const app = process.platform === 'win32' ? 'Dravio.IslandServer.exe' : 'Dravio.IslandServer';
@@ -134,9 +173,9 @@ async function main() {
     case 'health': {
       const result = await fetch('http://127.0.0.1:2568/healthz', { signal: AbortSignal.timeout(4000) });
       if (!result.ok) fail('Realm unavailable.');
-      const { ready, workers, limit, social, uptimeSeconds } = await result.json();
+      const { ready, workers, limit, social, uptimeSeconds, paused } = await result.json();
       if (ready !== true) fail('Realm unavailable.');
-      console.log({ ready, workers, limit, social, uptimeSeconds });
+      console.log({ ready, workers, limit, social, uptimeSeconds, paused });
       return;
     }
     default: fail('Read OPERATIONS.md for usage.');

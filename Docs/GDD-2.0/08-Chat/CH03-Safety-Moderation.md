@@ -148,6 +148,7 @@ Chủ nhóm và Quản trị: ẩn tin trong nhóm, loại thành viên (không 
 - Không có quản trị là người chơi. Chỉ đội kiểm duyệt và máy chủ.
 - **Tự ẩn tạm** ở Thế giới với ngưỡng 3 báo cáo trong 15 phút (thay vì 1 giờ), cùng điều kiện người báo như §4.
 - Tài khoản bị tự cấm chat ≥ 2 lần trong 7 ngày thì mất quyền gửi ở Thế giới 7 ngày (vẫn chat liên minh, nhóm, bạn bè).
+- Tài khoản spam ở Thế giới bị **cấm ngầm** (shadow-mute): vẫn thấy tin mình gửi thành công, người khác không thấy. Chi tiết: [G3.04](../05-Production/P3-IAP-GUARDRAILS-V1.md#g304-cấm-ngầm-ở-kênh-thế-giới).
 - Bảng điều khiển có chế độ "xem phòng" (đọc trực tiếp một phòng) cho ca trực trong giờ cao điểm 19:00–23:00 giờ Việt Nam ở tuần đầu bật.
 
 ### 6.3 Tin riêng và nhóm: quyền riêng tư

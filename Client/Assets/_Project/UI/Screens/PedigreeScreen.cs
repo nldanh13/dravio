@@ -138,9 +138,11 @@ namespace Dravio.UI.Screens
                 if (n.Generation == 0) Ui.Ring(rt, "Self", Tokens.BrandPrimary, Tokens.RadiusM, 2);
                 if (n.ElementId != null)
                 {
-                    var dot = Ui.Image(rt, "Element", Tokens.Element(n.ElementId), 6);
-                    Ui.Place(dot.rectTransform, Ui.MiddleLeft, new Vector2(8, 0), new Vector2(12, 12));
+                    // Chấm lớn hơn để chứa hình nguyên tố; tên nguyên tố vẫn có ở dòng phụ.
+                    var dot = Ui.Image(rt, "Element", Tokens.Element(n.ElementId), 8);
+                    Ui.Place(dot.rectTransform, Ui.MiddleLeft, new Vector2(5, 0), new Vector2(16, 16));
                     Ui.Le(dot).ignoreLayout = true;
+                    Ui.ElementGlyph(dot.rectTransform, n.ElementId, 12);
                 }
                 var fg = n.Released ? Tokens.TextSecondary : Tokens.TextPrimary;
                 var name = Ui.Text(rt, "Name", n.NameText + (n.Target != null ? "  ›" : ""), Tokens.TypeCaption, fg, TextAnchor.MiddleLeft, true, FontStyle.Bold);

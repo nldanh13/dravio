@@ -359,12 +359,17 @@ namespace Dravio.Tests
         [UnityTest]
         public IEnumerator Hud_shows_ux08_elements_for_hq4()
         {
+            // Hộp thư và Codex nằm trong ngăn kéo "≡" (tầng 2): đóng thì ẩn, mở thì hiện dưới nút.
+            Assert.IsTrue(Exists("island.side.more"));
+            Assert.IsFalse(Exists("island.side.mail"));
+            UxId.Find(_root.transform, "island.side.more").GetComponent<UiButton>().SimulateClick();
+            yield return null;
             foreach (var id in new[]
             {
                 "island.hud.avatar", "island.hud.res.gold", "island.hud.res.food", "island.hud.res.wood",
                 "island.hud.res.stone", "island.hud.res.diamond", "island.side.quest", "island.side.mail",
                 "island.side.bag", "island.side.codex", "island.side.settings", "island.builder.slot[1]",
-                "island.builder.slot[2]", "island.builder.slot[3]", "island.main.todo", "island.main.dragons",
+                "island.builder.slot[2]", "island.builder.slot[3]", "island.side.quest", "island.main.dragons",
                 "island.main.pve", "island.main.build",
             })
                 Assert.IsTrue(Exists(id), id);
@@ -379,7 +384,7 @@ namespace Dravio.Tests
             Assert.AreEqual(1, huds.Length, "Demo must render the same shared HUD component used by the local server route");
             var shared = huds[0];
             foreach (var id in new[] { "island.side.quest", "island.side.mail", "island.side.bag",
-                "island.side.codex", "island.side.settings", "island.main.todo", "island.main.dragons",
+                "island.side.codex", "island.side.settings", "island.side.quest", "island.main.dragons",
                 "island.main.pve", "island.main.build" })
             {
                 var button = UxId.Find(_root.transform, id).GetComponent<UiButton>();
@@ -485,7 +490,7 @@ namespace Dravio.Tests
             _root.Back();
             Assert.AreEqual(0, _root.StackDepth);
             yield return null;
-            Assert.IsTrue(Exists("island.main.todo"), "về đảo thì HUD hiện lại");
+            Assert.IsTrue(Exists("island.side.quest"), "về đảo thì HUD hiện lại");
         }
 
         [UnityTest]
@@ -610,7 +615,7 @@ namespace Dravio.Tests
             Assert.IsTrue(Exists("island.hud.avatar"));
             Assert.IsTrue(Exists("dpanel.feed"));
             foreach (var id in new[] { "island.builder.slot[1]", "island.builder.slot[2]", "island.builder.slot[3]",
-                "island.main.build", "island.main.dragons", "island.main.todo", "island.main.pve" })
+                "island.main.build", "island.main.dragons", "island.side.quest", "island.main.pve" })
                 Assert.IsFalse(Exists(id), id);
             _ctx.State.NotifyChanged();
             yield return null;
@@ -620,10 +625,10 @@ namespace Dravio.Tests
             Assert.IsTrue(Exists("island.main.build"));
             _root.Open("building?id=B_FARM");
             yield return null;
-            Assert.IsFalse(Exists("island.main.todo"));
+            Assert.IsFalse(Exists("island.side.quest"));
             Assert.IsTrue(Exists("island.hud.res.food"));
             _root.Back();
-            Assert.IsTrue(Exists("island.main.todo"));
+            Assert.IsTrue(Exists("island.side.quest"));
             _root.Open("todo");
             yield return null;
             Assert.IsFalse(Exists("island.main.build"), "the centred todo card must not leave half-covered actions");
@@ -1331,7 +1336,7 @@ namespace Dravio.Tests
             _root.Open("placement?type=BLD_005");
             yield return null;
             Assert.AreEqual("placement", _root.OpenPanelId);
-            Assert.IsFalse(Exists("island.main.todo"), "chế độ đặt ẩn HUD");
+            Assert.IsFalse(Exists("island.side.quest"), "chế độ đặt ẩn HUD");
             Assert.IsTrue(Exists("place.reason"));
             var confirm = UxId.Find(_root.transform, "place.confirm").GetComponent<UiButton>();
             Assert.IsTrue(confirm.Interactable, confirm.DisabledReason);
@@ -1339,7 +1344,7 @@ namespace Dravio.Tests
             yield return new WaitForSecondsRealtime(0.2f);
             Assert.AreEqual(1, _ctx.State.Buildings.FindAll(b => b.TypeId == "BLD_005").Count);
             Assert.IsNull(_root.OpenPanelId, "đặt xong thì thoát chế độ đặt");
-            Assert.IsTrue(Exists("island.main.todo"));
+            Assert.IsTrue(Exists("island.side.quest"));
         }
 
         [UnityTest]
@@ -1988,16 +1993,59 @@ namespace Dravio.Tests
             Assert.AreEqual("BLD_005", _root.OpenPanelLink.Arg("type"));
             Assert.IsNotNull(_root.World.Camera.PointerOverride);
             Assert.IsTrue(_root.World.GhostTop.HasValue);
-            Assert.IsFalse(Exists("island.main.todo"));
+            Assert.IsFalse(Exists("island.side.quest"));
             Assert.AreEqual(0, _ctx.State.Buildings.FindAll(b => b.TypeId == "BLD_005").Count);
 
             _root.ClosePanel();
             Assert.IsNull(_root.World.Camera.PointerOverride);
             Assert.IsFalse(_root.World.GhostTop.HasValue);
-            Assert.IsTrue(Exists("island.main.todo"));
+            Assert.IsTrue(Exists("island.side.quest"));
         }
 
-        [UnityTest]
+        [UnityTest, Category("Gameplay")]
+        public IEnumerator Pve_map_defers_rebuild_while_replay_hides_it_and_shows_latest_result_on_return()
+        {
+            _ctx.Campaign = true;
+            _root.Open("pve?stage=PVE_004");
+            var map = UxId.Find(_root.transform, "pve.map").transform;
+            var before = map.Find("Node_PVE_004");
+            Assert.IsNotNull(before);
+
+            var core = _ctx.State.Core;
+            typeof(IslandCoreState).GetProperty(nameof(IslandCoreState.Enabled)).SetValue(core, true);
+            core.LastId = "hidden-pve-map-test";
+            var replay = core.LastBattle = new Dravio.Domain.Presenters.BattleOutcome
+            {
+                StageId = "PVE_001", Seconds = 20, EnemyHpMax = 100, Win = true
+            };
+            replay.Team.Add("DRG_A2");
+            replay.HpMax.Add("DRG_A2", 100);
+            replay.Log.Add(new Dravio.Domain.Presenters.BattleEvent
+                { Tick = 10, Actor = "DRG_A2", Target = "enemy", Amount = 100 });
+            replay.Portraits = Dravio.Domain.Presenters.DemoReplay.Capture(_ctx.State, replay);
+            _root.Open("battle_replay?storm=hidden-pve-map-test");
+            Assert.IsFalse(map.gameObject.activeInHierarchy);
+            Assert.IsTrue(Exists("replay.restart"));
+
+            Assert.IsTrue(_ctx.State.Pve.FirstWins.Add("PVE_004"));
+            // Same notification as the player's campaign refresh while watching a replay.
+            _ctx.State.NotifyPresentationChanged();
+            yield return null;
+            Assert.AreSame(before, map.Find("Node_PVE_004"), "A hidden map must not recreate nodes");
+            LogAssert.NoUnexpectedReceived();
+
+            _root.Back();
+            yield return null;
+            yield return null;
+            Assert.AreEqual("pve", _root.Stack[_root.StackDepth - 1].ScreenId);
+            Assert.IsTrue(map.gameObject.activeInHierarchy);
+            var after = map.Find("Node_PVE_004");
+            Assert.IsNotNull(after);
+            Assert.AreNotSame(before, after, "Returning to PvE must render the latest stage state");
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [UnityTest, Category("Gameplay")]
         public IEnumerator Pve_map_prep_fight_and_result()
         {
             _root.Open("pve");
@@ -2022,6 +2070,8 @@ namespace Dravio.Tests
             yield return null;
             Assert.IsTrue(Exists("pve_result"), "Bỏ qua: 1 chạm tới kết quả");
             Assert.IsTrue(Exists("result.replay"));
+            Assert.IsTrue(Exists("result.report"));
+            Assert.IsTrue(Exists("result.report.row.0"));
             UxId.Find(_root.transform, "result.next").GetComponent<UiButton>().SimulateClick();
             yield return null;
             Assert.IsFalse(Exists("pve_result"));
@@ -2503,6 +2553,10 @@ namespace Dravio.Tests
         {
             _ctx.State.Account.TutorialFlags.Remove("hq3");
             _ctx.State.NotifyChanged();
+            yield return null;
+            Assert.IsFalse(Exists("journey.card"), "mặc định chỉ hiện chip gọn");
+            Assert.IsTrue(Exists("journey.chip"));
+            UxId.Find(_root.transform, "journey.chip").GetComponent<UiButton>().SimulateClick();
             yield return null;
             Assert.IsTrue(Exists("journey.card"));
             Assert.IsTrue(Exists("journey.go"));

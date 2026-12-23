@@ -1,0 +1,33 @@
+{
+  "_note": "Quyền Android được phép trong APK cuối. Thêm quyền mới phải sửa file này trong PR riêng và cập nhật Data Safety trên Google Play cùng lúc.",
+  "allowed": [
+    "android.permission.INTERNET",
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.VIBRATE"
+  ],
+  "allowed_app_scoped_suffixes": [
+    ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "always_denied": {
+    "android.permission.READ_PHONE_STATE": "Định danh thiết bị, không khai trong Data Safety",
+    "android.permission.READ_PHONE_NUMBERS": "Định danh thiết bị",
+    "android.permission.ACCESS_FINE_LOCATION": "Vị trí chính xác",
+    "android.permission.ACCESS_COARSE_LOCATION": "Vị trí",
+    "android.permission.ACCESS_BACKGROUND_LOCATION": "Vị trí nền",
+    "android.permission.QUERY_ALL_PACKAGES": "Google Play hạn chế, cần khai báo riêng",
+    "android.permission.GET_ACCOUNTS": "Danh sách tài khoản",
+    "android.permission.READ_CONTACTS": "Danh bạ",
+    "android.permission.RECORD_AUDIO": "Micro",
+    "android.permission.CAMERA": "Camera",
+    "android.permission.READ_EXTERNAL_STORAGE": "Bộ nhớ ngoài",
+    "android.permission.WRITE_EXTERNAL_STORAGE": "Bộ nhớ ngoài",
+    "android.permission.MANAGE_EXTERNAL_STORAGE": "Toàn bộ bộ nhớ",
+    "android.permission.READ_MEDIA_IMAGES": "Ảnh của người dùng",
+    "android.permission.READ_MEDIA_VIDEO": "Video của người dùng",
+    "android.permission.SYSTEM_ALERT_WINDOW": "Vẽ đè ứng dụng khác",
+    "android.permission.REQUEST_INSTALL_PACKAGES": "Cài ứng dụng khác",
+    "com.google.android.gms.permission.AD_ID": "Game không quảng cáo (check-ad-free)",
+    "android.permission.ACCESS_ADSERVICES_AD_ID": "Game không quảng cáo",
+    "android.permission.ACCESS_ADSERVICES_ATTRIBUTION": "Game không quảng cáo"
+  }
+}

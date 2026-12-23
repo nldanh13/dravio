@@ -7,7 +7,38 @@ using Dravio.Domain.ViewModels;
 namespace Dravio.Domain.Presenters
 {
     /// <summary>Màn hệ thống L5 trong P1 (S01-system §2). <c>playtime_limit</c> (S12) chưa làm: PLAYTIME_LIMIT là P3.</summary>
-    public enum SystemKind { ForceUpdate, Maintenance, SessionReplaced, OfflineFull, TakeoverRequired }
+    public enum SystemKind { ForceUpdate, Maintenance, SessionReplaced, OfflineFull, TakeoverRequired, SessionInUse, AuthRequired, SyncBlocked, PendingStorage }
+
+    /// <summary>Chỉ báo mạng không chặn chạm trước khi tới màn offline_full.</summary>
+    public enum ConnectionCue { None, Spinner, Banner }
+
+    // One 30-second grace window for a single unresolved exchange. Time is
+    // unscaled local monotonic time, never the server clock or device wall clock.
+    public sealed class CampaignReconnect
+    {
+        double _since = -1, _next;
+        int _attempt;
+
+        public static bool Transient(string code) => code == "DISCONNECTED" || code == "SERVER_BUSY";
+        public static double Delay(int attempt, double jitter)
+        {
+            if (double.IsNaN(jitter) || double.IsInfinity(jitter)) jitter = .5;
+            jitter = Math.Max(0, Math.Min(1, jitter));
+            return Math.Min(8, (1 << Math.Min(3, Math.Max(0, attempt))) * (.85 + .30 * jitter));
+        }
+
+        public void Failed(double now, double jitter)
+        {
+            if (_since < 0) _since = now;
+            _next = now + Delay(_attempt, jitter);
+            _attempt = Math.Min(3, _attempt + 1);
+        }
+
+        public bool InGrace(double now) => _since >= 0 && now - _since < SystemPresenter.OfflineFullAfterSeconds;
+        public bool Expired(double now) => _since >= 0 && !InGrace(now);
+        public bool CanRetry(double now) => InGrace(now) && now >= _next;
+        public void Reset() { _since = -1; _next = 0; _attempt = 0; }
+    }
 
     public sealed class SystemScreenVM
     {
@@ -49,6 +80,10 @@ namespace Dravio.Domain.Presenters
             { "session_replaced", SystemKind.SessionReplaced },
             { "offline_full", SystemKind.OfflineFull },
             { "takeover_required", SystemKind.TakeoverRequired },
+            { "session_in_use", SystemKind.SessionInUse },
+            { "auth_required", SystemKind.AuthRequired },
+            { "sync_blocked", SystemKind.SyncBlocked },
+            { "pending_storage", SystemKind.PendingStorage },
         };
 
         public const string TakeoverEndpoint = "session.takeover";
@@ -67,6 +102,22 @@ namespace Dravio.Domain.Presenters
 
         public static bool ShouldShowOffline(bool online, long offlineSince, long now) =>
             !online && offlineSince >= 0 && now - offlineSince >= OfflineFullAfterSeconds;
+
+        /// <summary>Mất mạng dưới mốc này chỉ hiện biểu tượng xoay nhỏ ở góc (MOBILE_RECONNECT_V1 §4: 0–3 giây).</summary>
+        public const long ConnectionBannerAfterSeconds = 3;
+
+        /// <summary>
+        /// Chỉ báo mạng nhiều tầng, không khóa màn: đang đồng bộ hoặc mất mạng dưới 3 giây → xoay nhỏ ở góc;
+        /// 3–30 giây → dải "Đang kết nối lại…" không chặn chạm; từ 30 giây → màn offline_full (S11) thay thế.
+        /// </summary>
+        public static ConnectionCue Cue(bool online, bool syncing, long offlineSince, long now)
+        {
+            if (online) return syncing ? ConnectionCue.Spinner : ConnectionCue.None;
+            if (offlineSince < 0) return ConnectionCue.Spinner;
+            long away = now - offlineSince;
+            if (away >= OfflineFullAfterSeconds) return ConnectionCue.None;
+            return away >= ConnectionBannerAfterSeconds ? ConnectionCue.Banner : ConnectionCue.Spinner;
+        }
 
         /// <summary>Mã lỗi biên nhận dẫn tới màn hệ thống (H06 §1 bước 3); null = toast bình thường.</summary>
         /// <summary>
@@ -89,6 +140,10 @@ namespace Dravio.Domain.Presenters
         {
             if (code == "SESSION_REPLACED") return SystemKind.SessionReplaced;
             if (code == "MAINTENANCE") return SystemKind.Maintenance;
+            if (code == "SESSION_IN_USE") return SystemKind.SessionInUse;
+            if (code == "AUTH_REQUIRED") return SystemKind.AuthRequired;
+            if (code == "SYNC_BLOCKED") return SystemKind.SyncBlocked;
+            if (code == "CLIENT_UPDATE_REQUIRED") return SystemKind.ForceUpdate;
             return null;
         }
 
@@ -118,6 +173,18 @@ namespace Dravio.Domain.Presenters
                     btn = "ui.sys.btn.takeover";
                     vm.BodyText = Loc.Get("ui.sys.takeover_required_body", lang);
                     vm.Secondary = new ActionVM { UxId = "sys.secondary", LabelText = Loc.Get("ui.btn.quit", lang) };
+                    break;
+                case SystemKind.SessionInUse:
+                case SystemKind.AuthRequired:
+                case SystemKind.SyncBlocked:
+                    vm.IconText = k == SystemKind.SessionInUse ? "⇄" : "!";
+                    btn = "ui.btn.retry";
+                    vm.BodyText = Loc.Get("ui.sys." + id + "_body", lang);
+                    break;
+                case SystemKind.PendingStorage:
+                    vm.IconText = "!";
+                    btn = "ui.btn.quit";
+                    vm.BodyText = Loc.Get("ui.sys.pending_storage_body", lang);
                     break;
                 case SystemKind.SessionReplaced:
                     vm.IconText = "⇄";

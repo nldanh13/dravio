@@ -18,8 +18,19 @@ namespace Dravio.UI.Navigation
     internal sealed partial class ColyseusIsland
     {
         readonly string _executable, _directory, _runtime, _token;
-        readonly Uri _endpoint;
+        readonly EndpointList _endpoints;
         readonly CertificatePins _pins;
+        internal string PendingScope
+        {
+            get
+            {
+                if (_endpoints == null) return "local:" + _directory;
+                var origins = new System.Collections.Generic.List<string>();
+                foreach (var origin in _endpoints.Ordered()) origins.Add(origin.AbsoluteUri);
+                origins.Sort(StringComparer.Ordinal);
+                return "realm:" + string.Join(",", origins);
+            }
+        }
 
         // These DTOs only describe Colyseus matchmaking and the private
         // local launch pipe. Player data never travels in the matchmaking POST.
@@ -38,7 +49,25 @@ namespace Dravio.UI.Navigation
             [DataMember] public string error = null;
         }
 
-        internal sealed class UpdateRequired : Exception { }
+        // Only allowlisted local error codes cross into the presentation layer.
+        internal sealed class AdmissionRejected : Exception
+        {
+            internal readonly string Code;
+            internal AdmissionRejected(string code) => Code = code;
+        }
+
+        internal static string AdmissionError(int status, int code, string error)
+        {
+            if (status == 426 || (code == 426 && error == "CLIENT_UPDATE_REQUIRED"))
+                return "CLIENT_UPDATE_REQUIRED";
+            // A proxy's HTTP 409/525 is not sufficient evidence of a session conflict
+            // or invalid credential. Recognize the Realm/Colyseus protocol bodies.
+            if (code == 409 && error == "Island in use") return "SESSION_IN_USE";
+            if (code == 525 && error == "onAuth failed") return "AUTH_REQUIRED";
+            if (status == 503 || (code == 503 && (error == "Realm busy" ||
+                error == "Realm maintenance" || error == "Account unavailable"))) return "SERVER_BUSY";
+            return null;
+        }
 
         [DataContract]
         sealed class Seat
@@ -56,21 +85,17 @@ namespace Dravio.UI.Navigation
             _runtime = Path.GetFullPath(runtime);
         }
 
+        // url: one origin, or primary and fallbacks separated by commas
+        // (EndpointList). Every origin passes the same checks and pins.
         internal ColyseusIsland(string url, string token)
         {
-            if (!Uri.TryCreate(url, UriKind.Absolute, out var endpoint) ||
-                (endpoint.Scheme != Uri.UriSchemeHttps &&
-                    !(endpoint.Scheme == Uri.UriSchemeHttp &&
-                      (endpoint.Host == "127.0.0.1" || endpoint.Host == "[::1]"))) ||
-                endpoint.AbsolutePath != "/" || endpoint.Query.Length != 0 || endpoint.Fragment.Length != 0 ||
-                endpoint.UserInfo.Length != 0 || token?.Length != 64)
-                throw new ArgumentException("Invalid Colyseus origin or token");
-            foreach (char c in token)
-                if (!(c >= '0' && c <= '9') && !(c >= 'a' && c <= 'f')) throw new ArgumentException("Invalid token");
+            if (!RealmInvitePolicy.ValidToken(token)) throw new ArgumentException("Invalid Realm invite");
+            _endpoints = RealmInvitePolicy.Endpoints(url);
             _token = token;
-            _endpoint = endpoint;
             // Misconfigured pins fail here, before any credential is sent.
-            _pins = endpoint.Scheme == Uri.UriSchemeHttps ? CertificatePins.FromEnvironment() : null;
+            bool secure = false;
+            foreach (var origin in _endpoints.Ordered()) secure |= origin.Scheme == Uri.UriSchemeHttps;
+            _pins = secure ? CertificatePins.FromEnvironment() : null;
         }
 
         async Task<Uri> StartHost(Channel channel, string token)
@@ -138,10 +163,17 @@ namespace Dravio.UI.Navigation
             return true;
         }
 
+        static async Task<HttpResponseMessage> Matchmake(HttpClient http, Uri origin, string key, string version,
+            CancellationToken cancellation)
+        {
+            using var payload = new StringContent("{\"token\":\"" + key + "\"" + version + "}", Encoding.UTF8, "application/json");
+            return await http.PostAsync(new Uri(origin, "matchmake/create/island"), payload, cancellation)
+                .ConfigureAwait(false);
+        }
+
         async Task JoinRoom(Channel channel, CancellationToken cancellation)
         {
             string key = _token ?? NewToken();
-            var origin = _endpoint ?? await StartHost(channel, key).ConfigureAwait(false);
             var handler = new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false };
             if (_pins != null) handler.ServerCertificateCustomValidationCallback = (_, certificate, chain, errors) =>
                 _pins.Validate(certificate, chain, errors, DateTime.UtcNow);
@@ -150,20 +182,45 @@ namespace Dravio.UI.Navigation
                 MaxResponseContentBufferSize = 8192,
             };
             // The bundled solo host retains its existing protocol. Upgrade realm hosts first.
-            string version = _endpoint == null ? "" : ",\"client_version\":2";
-            using var payload = new StringContent("{\"token\":\"" + key + "\"" + version + "}", Encoding.UTF8, "application/json");
-            using var response = await http.PostAsync(new Uri(origin, "matchmake/create/island"), payload, cancellation)
-                .ConfigureAwait(false);
+            string version = _endpoints == null ? "" : ",\"client_version\":2";
+            Uri origin = null;
+            HttpResponseMessage answered = null;
+            if (_endpoints == null)
+            {
+                origin = await StartHost(channel, key).ConfigureAwait(false);
+                answered = await Matchmake(http, origin, key, version, cancellation).ConfigureAwait(false);
+            }
+            else
+            {
+                int left = _endpoints.Count;
+                foreach (var candidate in _endpoints.Ordered())
+                {
+                    left--;
+                    using var attempt = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+                    if (left > 0) attempt.CancelAfter(EndpointList.AttemptBudget);
+                    try { answered = await Matchmake(http, candidate, key, version, attempt.Token).ConfigureAwait(false); }
+                    // No response at all (DNS, route, TLS, connect stall): try the next origin.
+                    catch (Exception e) when (left > 0 && !cancellation.IsCancellationRequested &&
+                        (e is HttpRequestException || e is OperationCanceledException)) { continue; }
+                    origin = candidate;
+                    break;
+                }
+            }
+            using var response = answered;
             if (!response.IsSuccessStatusCode)
             {
-                if ((int)response.StatusCode == 426) throw new UpdateRequired();
+                var direct = AdmissionError((int)response.StatusCode, 0, null);
+                if (direct != null) throw new AdmissionRejected(direct);
+                MatchError error = null;
                 try
                 {
                     using var errorStream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
-                    var error = (MatchError)new DataContractJsonSerializer(typeof(MatchError)).ReadObject(errorStream);
-                    if (error?.code == 426 && error.error == "CLIENT_UPDATE_REQUIRED") throw new UpdateRequired();
+                    error = (MatchError)new DataContractJsonSerializer(typeof(MatchError)).ReadObject(errorStream);
                 }
-                catch (SerializationException) { }
+                catch (SerializationException) { } // Non-JSON proxy failures are not account errors.
+                catch (System.Xml.XmlException) { }
+                var reason = AdmissionError((int)response.StatusCode, error?.code ?? 0, error?.error);
+                if (reason != null) throw new AdmissionRejected(reason);
                 response.EnsureSuccessStatusCode();
             }
             using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
@@ -191,6 +248,9 @@ namespace Dravio.UI.Navigation
                 greeting.ReadByte() != 'n' || greeting.ReadByte() != 'e') throw new InvalidDataException();
             await socket.SendAsync(new ArraySegment<byte>(new byte[] { Join }),
                 WebSocketMessageType.Binary, true, cancellation).ConfigureAwait(false);
+            // An HTTP response alone is not a working socket. Do not prefer a
+            // candidate until its room handshake actually completed.
+            _endpoints?.MarkGood(origin);
         }
     }
 }

@@ -213,7 +213,7 @@ Chi tiết chiến đấu ở D13.
 | Liên minh, sự kiện | Theo D16, D20 | |
 | Nghiên cứu | Danh hiệu thời đại (D12.22) | Hoàn thành một thời đại |
 
-- Khi mở khóa: hiện toast nhỏ, thêm chấm đỏ ở hồ sơ. Phần thưởng nhận một lần, từng cái hoặc "Nhận tất cả". Kho đầy thì phần thưởng vào hộp thư; đề xuất hộp thư giữ 30 ngày.
+- Khi mở khóa: hiện toast nhỏ, thêm chấm đỏ ở hồ sơ. Phần thưởng nhận một lần, từng cái hoặc "Nhận tất cả". Tài nguyên luôn nhập thẳng kho vì kho không bao giờ đầy (phần trên ngưỡng bảo vệ có thể bị cướp). Hạn thư theo [D11-Detail §6.1](D11-Economy-Detail.md).
 - Hiển thị tối đa 1 danh hiệu, có thể ẩn. Sở hữu vĩnh viễn.
 - Hồ sơ công khai gồm: tên, avatar, mẫu, cấp, danh hiệu đang hiện, hai ô mỹ phẩm, huy hiệu thời đại (D12.39). Không hiện tài nguyên, rồng chi tiết hay cây nghiên cứu.
 
@@ -260,7 +260,7 @@ Mọi lệnh có `request_id` chống gửi lặp (D01.50).
 5. **Danh hiệu có điều kiện "giữ hạng"**: không tồn tại (D01.45). Danh hiệu theo mùa vẫn được giữ vĩnh viễn sau mùa.
 6. **Tài khoản `vn` dưới 18 tuổi đang trong trận khi hết giờ**: cho kết thúc trận hiện tại (tối đa 3 phút) rồi mới đăng xuất. Thời gian thêm này vẫn tính vào giới hạn. Cần luật sư xác nhận.
 7. **Hai thẻ nhắc trùng ngày**: chỉ hiện một.
-8. **Nhận thưởng danh hiệu khi kho đầy**: vào hộp thư, không mất.
+8. **Nhận thưởng danh hiệu khi tài nguyên đã trên ngưỡng bảo vệ**: vẫn nhập thẳng kho, không qua hộp thư, không mất.
 
 ## 13. Kiểm thử chấp nhận
 - Liên kết giữ nguyên UID; quà liên kết chỉ nhận một lần, kể cả khi hủy liên kết rồi liên kết lại.

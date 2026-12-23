@@ -1,0 +1,15 @@
+# Chỉ mở PR cập nhật bảo mật và phiên bản hằng tuần; không tự merge.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: ["/Backend/Realm", "/Backend/Realtime", "/Backend/Realtime/runtime"]
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: nuget
+    directories: ["/Backend/IslandServer", "/Backend/IslandServer.Tests", "/Client/tools/EditorBridge"]
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 3

@@ -19,7 +19,7 @@ namespace Dravio.UI.Screens
         const float PanelW = 520;
 
         ScreenChrome _chrome;
-        RectTransform _list;
+        RectTransform _list, _area;
         UiButton _link;
         string _signature;
         AccountVM _vm;
@@ -36,7 +36,7 @@ namespace Dravio.UI.Screens
             rt.sizeDelta = new Vector2(PanelW, 0);
             rt.anchoredPosition = Vector2.zero;
             UxId.Tag(panel.gameObject, "acc.panel");
-            var area = Ui.Node("List", rt);
+            var area = _area = Ui.Node("List", rt);
             Ui.Stretch(area, 16, 16, 12, 12 + Tokens.TouchPrimary + Tokens.Space2);
             _list = Ui.ScrollV(area, Tokens.Space2, out _);
 
@@ -47,10 +47,13 @@ namespace Dravio.UI.Screens
 
         public override void Refresh()
         {
-            _vm = AccountPresenter.View(Ctx.State, Loc.Current);
+            var access = !Ctx.Campaign ? AccountAccess.Fixture :
+                Ctx.CampaignRemoteRealm ? AccountAccess.RealmInvite : AccountAccess.PersonalIsland;
+            _vm = AccountPresenter.View(Ctx.State, Loc.Current, access);
             _link.gameObject.SetActive(_vm.Link != null);
+            Ui.Stretch(_area, 16, 16, 12, _vm.Link == null ? 12 : 12 + Tokens.TouchPrimary + Tokens.Space2);
             if (_vm.Link != null) ActionBinder.Apply(_link, _vm.Link);
-            string sig = _vm.StatusText + _vm.UidText + _vm.RegionText;
+            string sig = _vm.StatusText + _vm.Uid + _vm.RegionText + _vm.NoteText;
             if (sig == _signature) return;
             _signature = sig;
             Pve.Clear(_list);

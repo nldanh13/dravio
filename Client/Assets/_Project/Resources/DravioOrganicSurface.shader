@@ -36,6 +36,9 @@ Shader "Dravio/OrganicSurface"
                 half lambert = saturate(dot(n, normalize(_WorldSpaceLightPos0.xyz)));
                 o.direct = _LightColor0.rgb * (.54 * lambert);
                 o.color = v.color;
+                #ifndef UNITY_COLORSPACE_GAMMA
+                o.color.rgb = GammaToLinearSpace(o.color.rgb);
+                #endif
                 TRANSFER_SHADOW(o);
                 UNITY_TRANSFER_FOG(o,o.pos);
                 return o;

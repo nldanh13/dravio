@@ -93,7 +93,7 @@ function islandRoom({ token, executable, directory }) {
           this.pending = false;
           this.ready = true;
         }
-        // The worker pushes a heartbeat at least every ten seconds. An
+        // The worker pushes a heartbeat at least every twenty seconds. An
         // unrelated push must never extend a pending command's deadline.
         if (!this.pending) this.arm(client, 30000);
         client.sendBytes(tag, bytes);

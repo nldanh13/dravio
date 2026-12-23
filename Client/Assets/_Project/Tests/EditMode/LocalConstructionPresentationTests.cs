@@ -112,6 +112,22 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Layout_preview_anchor_uses_signed_coordinates_without_binding_a_command()
+        {
+            var s = Snapshot();
+            var input = LocalConstructionPresentation.DraftAnchor(s, "BLD_005", "−16", "+15", 270,
+                out int x, out int y);
+            Assert.AreEqual(LocalBuildInput.None, input);
+            Assert.AreEqual(-16, x);
+            Assert.AreEqual(15, y);
+            Assert.AreEqual(LocalPlacementState.Outside, LocalBuildPlacement.Check(s, "BLD_005", x, y, 270, out _));
+            Assert.AreEqual(LocalBuildInput.InvalidRotation, LocalConstructionPresentation.DraftAnchor(s,
+                "BLD_005", "0", "0", 45, out _, out _));
+            Assert.AreEqual(LocalBuildInput.InvalidY, LocalConstructionPresentation.DraftAnchor(s,
+                "BLD_005", "0", "0.5", 90, out _, out _));
+        }
+
+        [Test]
         public void Draft_requires_definition_rotation_and_exact_checkpoint_without_scene_offset()
         {
             var s = Snapshot();

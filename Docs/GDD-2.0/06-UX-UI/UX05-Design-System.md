@@ -121,10 +121,10 @@ Mỗi thành phần có: kích thước, biến thể, trạng thái, luật. Tr
 64 dp cao, rộng ≥ 160 dp, nền `color.brand.primary`, chữ `type.label` tối. Có thể kèm giá (biểu tượng + số) bên dưới nhãn. Một nút chính mỗi màn (N2). Trạng thái chờ: nhãn thay bằng vòng xoay, nút khóa (chống chạm đôi). Khóa: nền `color.bg.raised`, chữ `color.text.disabled`, **vẫn chạm được** để hiện lý do.
 
 ### C-01b Nút phụ / nút văn bản
-48 dp cao; viền 2 dp hoặc chỉ chữ. Nút nguy hiểm: viền và chữ `color.state.danger`, không bao giờ là nút chính mặc định trong hộp xác nhận.
+Vùng chạm 48 dp; phần nhìn là viên kem 36 dp viền nâu nhạt 2 dp, không art bóng, chữ 14 sp, hoặc chỉ chữ. Dùng cho lọc, sắp xếp, đổi chế độ, "Xem…", "Đi tới": chỉ nút chính (C-01) mang màu nổi. Nút nguy hiểm: viền và chữ `color.state.danger`, không bao giờ là nút chính mặc định trong hộp xác nhận.
 
 ### C-01c Nút tròn HUD
-4 nút chính HUD 64 dp tròn, biểu tượng 32 dp + nhãn 12 sp bên dưới (nhãn nằm ngoài vùng chạm tối thiểu nhưng trong vùng chạm mở rộng).
+Nút chính HUD 48 dp tròn, biểu tượng 32 dp + nhãn 12 sp đậm viền nâu bên dưới (nhãn nằm ngoài vùng chạm tối thiểu nhưng trong vùng chạm mở rộng).
 
 ### C-02 Nút biểu tượng
 48 dp, biểu tượng 24–32 dp. Luôn có nhãn trợ năng; nhãn chữ hiện khi chạm giữ.
@@ -178,7 +178,7 @@ Neo trên giữa, rộng ≤ 640 dp, ≤ 2 dòng; tối đa 2 cùng lúc, toast 
 Lưới biểu tượng + số; > 8 mục thì cuộn. Một nút **Nhận**. Vật phẩm mới có nhãn "Mới".
 
 ### C-19 Banner
-Toàn chiều rộng, cao 40 dp, dưới thanh tài nguyên: mất mạng (vàng), bảo trì sắp tới (xanh), đã kết nối (xanh lục 2 giây).
+Dải mảnh 24 dp sát mép trên vùng an toàn, rộng theo chữ 12 sp, không che tab hay nội dung: mất mạng (vàng), đang đồng bộ (xanh), đã kết nối (xanh lục 2 giây).
 
 ### C-20 Bong bóng thu hoạch (trên cảnh)
 Biểu tượng tài nguyên 40 dp nổi trên công trình, vùng chạm ≥ 48 dp ở mức zoom xa nhất. Chạm: bay số về HUD.

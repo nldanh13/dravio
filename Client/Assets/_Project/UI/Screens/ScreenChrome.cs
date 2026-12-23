@@ -45,18 +45,24 @@ namespace Dravio.UI.Screens
             c.TopBar.pivot = new Vector2(0.5f, 1);
             c.TopBar.sizeDelta = new Vector2(0, Tokens.TopBarHeight);
             c.TopBar.anchoredPosition = Vector2.zero;
-            var back = Ui.Button(c.TopBar, ButtonKind.Icon, "‹", screenId + ".top.back");
+            // ‹ và × là chữ trên nền màn (Flat), không hộp vuông; ‹ chỉ hiện khi đã vào sâu hơn một tầng.
+            var back = Ui.Button(c.TopBar, ButtonKind.Flat, "‹", screenId + ".top.back");
+            Ui.Bold(back.Label, Tokens.TypeTitle);
+            back.Label.fontSize = Tokens.TypeTitle;
             Ui.Size(back, 48, 48);
             back.Clicked += root.Back;
 
-            c.Title = Ui.Text(c.TopBar, "Title", "", Tokens.TypeTitle, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+            // Tiêu đề 20 sp (cũ 26): thanh trên mỏng hơn ~20%, chừa chỗ cho nội dung màn ngang.
+            c.Title = Ui.Text(c.TopBar, "Title", "", Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             UxId.Tag(c.Title.gameObject, screenId + ".top.title");
             Ui.Size(c.Title, null, 48, 1);
 
             c.TopRight = Ui.Node("TopRight", c.TopBar);
             Ui.Size(c.TopRight, null, 48, 0);
 
-            var close = Ui.Button(c.TopBar, ButtonKind.Icon, "×", screenId + ".top.close");
+            var close = Ui.Button(c.TopBar, ButtonKind.Flat, "×", screenId + ".top.close");
+            Ui.Bold(close.Label, Tokens.TypeTitle);
+            close.Label.fontSize = Tokens.TypeTitle;
             Ui.Size(close, 48, 48);
             close.Clicked += root.CloseAllScreens;
 
@@ -66,7 +72,7 @@ namespace Dravio.UI.Screens
             c.PrimaryHost = Ui.Node("PrimaryAction", c.Safe);
             Ui.Place(c.PrimaryHost, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin), new Vector2(10, 0));
             c._layout = c.Safe.gameObject.AddComponent<ScreenChromeLayout>();
-            c._layout.Init(c, back, close);
+            c._layout.Init(c, back, close, root);
             return c;
         }
     }
@@ -76,14 +82,19 @@ namespace Dravio.UI.Screens
     {
         ScreenChrome _chrome;
         UiButton _back, _close;
+        UiRoot _root;
+        CanvasGroup _backGroup;
+        /// <summary>Hàng tiêu đề 40 dp (nút ‹ × vẫn có ô chạm 48 tràn đều hai phía).</summary>
+        const float RowHeight = 40;
         readonly List<RectTransform> _actions = new List<RectTransform>();
         readonly List<RectTransform> _primary = new List<RectTransform>();
         readonly List<float> _widths = new List<float>();
         readonly List<float> _heights = new List<float>();
 
-        public void Init(ScreenChrome chrome, UiButton back, UiButton close)
+        public void Init(ScreenChrome chrome, UiButton back, UiButton close, UiRoot root = null)
         {
-            _chrome = chrome; _back = back; _close = close;
+            _chrome = chrome; _back = back; _close = close; _root = root;
+            _backGroup = back.gameObject.AddComponent<CanvasGroup>();
             Reflow();
         }
 
@@ -169,7 +180,14 @@ namespace Dravio.UI.Screens
             float width = c.Safe.rect.width;
             if (width <= 0) return;
             float innerWidth = Mathf.Max(1, width - 16);
-            bool back = _back.gameObject.activeSelf, close = _close.gameObject.activeSelf;
+            // Màn mở thẳng từ đảo: × đã đủ, không cần ‹ làm cùng việc. Màn tự ẩn ‹ (tạo thủ lĩnh) vẫn ẩn.
+            bool deep = _root == null || _root.StackDepth > 1;
+            if (_backGroup.alpha != (deep ? 1f : 0f))
+            {
+                _backGroup.alpha = deep ? 1f : 0f;
+                _backGroup.interactable = _backGroup.blocksRaycasts = deep;
+            }
+            bool back = _back.gameObject.activeSelf && deep, close = _close.gameObject.activeSelf;
             float left = back ? Tokens.TouchMin + Tokens.Space2 : 0;
             float right = close ? Tokens.TouchMin + Tokens.Space2 : 0;
             float titleWidth = Mathf.Max(1, innerWidth - left - right);
@@ -179,15 +197,15 @@ namespace Dravio.UI.Screens
             if (_actions.Count > 1) actionWidth += (_actions.Count - 1) * Tokens.Space2;
             bool inline = _actions.Count > 0 && c.Title.preferredWidth + Tokens.Space2 + actionWidth <= titleWidth;
             if (inline) titleWidth -= actionWidth + Tokens.Space2;
-            float titleHeight = Ui.TextHeight(c.Title, titleWidth, Tokens.TouchMin);
+            float titleHeight = Ui.TextHeight(c.Title, titleWidth, RowHeight);
             float actionHeight = _actions.Count == 0 ? 0 : Flow(_actions, inline ? actionWidth : innerWidth, true);
             float firstHeight = inline ? Mathf.Max(titleHeight, actionHeight) : titleHeight;
-            Place(c.Title.rectTransform, Ui.TopLeft, new Vector2(8 + left, -4), new Vector2(titleWidth, firstHeight));
-            Place((RectTransform)_back.transform, Ui.TopLeft, new Vector2(8, -4 - (firstHeight - 48) * 0.5f), new Vector2(48, 48));
-            Place((RectTransform)_close.transform, Ui.TopRight, new Vector2(-8, -4 - (firstHeight - 48) * 0.5f), new Vector2(48, 48));
-            float headerHeight = firstHeight + 8;
+            Place(c.Title.rectTransform, Ui.TopLeft, new Vector2(8 + left, -2), new Vector2(titleWidth, firstHeight));
+            Place((RectTransform)_back.transform, Ui.TopLeft, new Vector2(8, -2 - (firstHeight - 48) * 0.5f), new Vector2(48, 48));
+            Place((RectTransform)_close.transform, Ui.TopRight, new Vector2(-8, -2 - (firstHeight - 48) * 0.5f), new Vector2(48, 48));
+            float headerHeight = firstHeight + 4;
             if (inline)
-                Place(c.TopRight, Ui.TopLeft, new Vector2(8 + left + titleWidth + Tokens.Space2, -4 - (firstHeight - actionHeight) * 0.5f), new Vector2(actionWidth, actionHeight));
+                Place(c.TopRight, Ui.TopLeft, new Vector2(8 + left + titleWidth + Tokens.Space2, -2 - (firstHeight - actionHeight) * 0.5f), new Vector2(actionWidth, actionHeight));
             else
             {
                 Place(c.TopRight, Ui.TopLeft, new Vector2(8, -(headerHeight + Tokens.Space2)), new Vector2(innerWidth, actionHeight));

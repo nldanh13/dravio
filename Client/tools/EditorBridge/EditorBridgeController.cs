@@ -100,14 +100,7 @@ namespace Dravio.LocalEditorBridge
             return receipts.Export(frame);
         }
 
-        public Task<string> SendStep(string endpoint) => Run(async () =>
-        {
-            if (session?.CanStart != true || session.View == null || driver == null)
-                throw new InvalidOperationException("No coherent writable checkpoint");
-            var next = EditorTutorialPlan.Next(session.View, descriptor.ApprovedName);
-            if (endpoint != next.Endpoint) throw new InvalidOperationException("Unexpected tutorial endpoint");
-            await Submit(false);
-        });
+        public Task<string> SendStep(string endpoint) => Run(() => AdvanceTutorial(endpoint, requireEndpoint: true));
 
         LocalP1Command Selection(LocalP1Action action, string uid, long epoch, long config, long revision,
             long asOf, string? target = null, string? period = null, string? definition = null, int x = 0, int y = 0, int rotation = 0)
@@ -362,11 +355,13 @@ namespace Dravio.LocalEditorBridge
                 Revision = receipt.GetProperty("revision").GetInt64(), Entries = entries }, action);
         }
 
-        async Task Submit(bool loseFeed)
+        async Task Submit(bool loseFeed, string? endpoint = null, bool requireEndpoint = false)
         {
             if (session?.CanStart != true || session.View == null || driver == null)
                 throw new InvalidOperationException("No coherent writable checkpoint");
             var next = EditorTutorialPlan.Next(session.View, descriptor.ApprovedName);
+            if (requireEndpoint && endpoint != next.Endpoint)
+                throw new InvalidOperationException("Unexpected tutorial endpoint");
             if (loseFeed && next.Endpoint != "tutorial.feed") throw new InvalidOperationException("Fault probe is feed only");
             if (loseFeed) feedProbe.Arm();
             try
@@ -389,18 +384,21 @@ namespace Dravio.LocalEditorBridge
             }
             finally { if (loseFeed) feedProbe.Clear(); }
         }
-        public Task<string> Next() => Run(async () =>
+        public Task<string> Next() => Run(() => AdvanceTutorial(null, requireEndpoint: false));
+
+        async Task AdvanceTutorial(string? endpoint, bool requireEndpoint)
         {
-            // Completion is not a new command or a recovery action. Preserve
-            // existing failures/pending state until their explicit recovery.
+            // The island callback and the diagnostic button share the same
+            // checkpoint guard. Completion must not plan a new write, and a
+            // stale tap cannot discard pending or replace a recovery reason.
             if (!HasReadyCheckpoint) return;
             if (TutorialCompleted)
             {
                 audit = "Tutorial complete (11/11).";
                 return;
             }
-            await Submit(false);
-        });
+            await Submit(false, endpoint, requireEndpoint);
+        }
         public Task<string> LoseFeedReceipt() => Run(async () =>
         {
             if (session?.CanStart != true || session.View == null || driver == null)
