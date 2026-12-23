@@ -38,7 +38,8 @@ namespace Dravio.UI.Screens
                 // (vùng chạm vẫn 48, mở màn Đảo của tôi). Bản phát hành không có dòng này.
                 _campaign = Ui.Button(root, ButtonKind.Flat, "", "island.campaign");
                 // Chữ trắng 70% có bóng: đọc được trên cỏ sáng lẫn tối mà vẫn kín đáo.
-                _campaignText = Ui.Text(_campaign.transform, "Status", "", Tokens.TypeCaption, new Color(1, 1, 1, 0.7f), TextAnchor.MiddleLeft, false, FontStyle.Bold);
+                _campaignText = Ui.Text(_campaign.transform, "Status", "", Tokens.TypeCaption, new Color(1, 1, 1, 0.65f), TextAnchor.MiddleLeft, false, FontStyle.Bold);
+                _campaignText.fontSize = 12; // dòng dev "Đã lưu · hh:mm": 12 sp, trắng 65% có bóng
                 Ui.Stretch(_campaignText.rectTransform, 4, 4, 0, 0);
                 _campaignText.raycastTarget = false;
                 var shadow = _campaignText.gameObject.AddComponent<Shadow>();
@@ -263,7 +264,7 @@ namespace Dravio.UI.Screens
             float width = BuilderPillWidth(_compactCount);
             float labelWidth = Mathf.Ceil(_builderLabel.preferredWidth) + 2;
             // Cùng dải mảnh 30 dp với thanh tài nguyên, sát mép trên, nằm ngay sau nó.
-            Ui.Place(_builderPill, Ui.TopLeft, new Vector2(_shared.ResourcesRight, -SharedIslandHud.Edge), new Vector2(width, h));
+            Ui.Place(_builderPill, Ui.TopLeft, new Vector2(_shared.ResourcesRight, -SharedIslandHud.StripTop), new Vector2(width, h));
             Ui.Place(_builderLabel.rectTransform, Ui.MiddleLeft, new Vector2(12, 0), new Vector2(labelWidth, h));
             Ui.Place(_compactBuilders, Ui.MiddleLeft, new Vector2(12 + labelWidth + 2, 0), new Vector2(_compactCount * BuilderDot, h));
         }

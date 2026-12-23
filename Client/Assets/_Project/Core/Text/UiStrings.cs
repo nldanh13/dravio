@@ -507,7 +507,7 @@ namespace Dravio.Core.Text
             add("ui.hud.side.quest", "Nhiệm vụ", "Quests");
             add("ui.hud.side.mail", "Hộp thư", "Mail");
             add("ui.hud.side.bag", "Túi", "Bag");
-            add("ui.hud.side.codex", "Codex", "Codex");
+            add("ui.hud.side.codex", "Sách rồng", "Dragon Book");
             add("ui.hud.side.settings", "Cài đặt", "Settings");
             add("ui.hud.badge.new", "Mới", "New");
 
@@ -619,7 +619,7 @@ namespace Dravio.Core.Text
             add("ui.result.level_up", "Lên cấp {before} → {after}", "Level up {before} → {after}");
 
             add("ui.dprof.tab.overview", "Tổng quan", "Overview");
-            add("ui.dprof.tab.genes", "Gen · Nguyên tố", "Genes · Elements");
+            add("ui.dprof.tab.genes", "Di truyền", "Genetics");
             add("ui.dprof.tab.skills", "Kỹ năng", "Skills");
             add("ui.dprof.tab.gear", "Trang bị", "Gear");
             add("ui.dprof.tab.evo", "Tiến hóa", "Evolution");
@@ -977,7 +977,7 @@ namespace Dravio.Core.Text
             add("ui.hatch.source.breed", "Nguồn: lai tạo", "Source: breeding");
             add("ui.hatch.source.tutorial", "Nguồn: hướng dẫn", "Source: tutorial");
             add("ui.reveal.title", "Trứng đã nở!", "Your egg hatched!");
-            add("ui.reveal.new_codex", "Mới trong Codex", "New in Codex");
+            add("ui.reveal.new_codex", "Mới trong Sách rồng", "New in the Dragon Book");
             add("ui.reveal.preserved", "Đàn hoạt động đầy nên rồng vào khu bảo tồn. Có thể đổi chỗ sau.", "Your active roster is full, so this dragon went to the sanctuary. You can swap later.");
             add("ui.reveal.profile", "Xem hồ sơ", "View profile");
             add("ui.toast.hatch_started", "Bắt đầu ấp {species}", "Started hatching {species}");
@@ -1364,7 +1364,7 @@ namespace Dravio.Core.Text
             add("ui.leader.max", "Tối đa", "Max");
             add("ui.leader.stat.dragons", "Số rồng", "Dragons");
             add("ui.leader.stat.hq", "Nhà chính", "Main Hall");
-            add("ui.leader.stat.codex", "Codex", "Codex");
+            add("ui.leader.stat.codex", "Sách rồng", "Dragon Book");
             add("ui.leader.stat.days", "Ngày chơi", "Days played");
             add("ui.leader.days", "{n} ngày", "{n} days");
             add("ui.leader.uid", "Mã người chơi: {id}", "Player ID: {id}");
@@ -1457,7 +1457,7 @@ namespace Dravio.Core.Text
             add("error.SKILL_NOT_LEARNED", "Rồng chưa học kỹ năng.", "The dragon has not learned this skill.");
             add("error.SLOT_CAP", "Không đủ ô kỹ năng.", "Not enough skill slots.");
             add("error.DUPLICATE_SKILL", "Kỹ năng bị trùng.", "Duplicate skill.");
-            add("ui.codex.title", "Codex", "Codex");
+            add("ui.codex.title", "Sách rồng", "Dragon Book");
             add("ui.codex.progress", "Đã mở {a}/{b} loài", "Discovered {a}/{b} species");
             add("ui.codex.filter.family", "Họ: {f}", "Family: {f}");
             add("ui.codex.filter.element", "Nguyên tố: {e}", "Element: {e}");
@@ -1574,6 +1574,7 @@ namespace Dravio.Core.Text
             add("ui.catalog.tab.road", "Đường", "Roads");
             add("ui.catalog.built", "Đã xây {a}/{b}", "Built {a}/{b}");
             add("ui.catalog.full", "Đã đủ", "Limit reached");
+            add("ui.catalog.build", "Xây", "Build");
             add("ui.catalog.locked", "Nhà chính {n}", "Main Hall {n}");
             add("ui.catalog.have", "Đã có", "Owned");
             add("ui.catalog.free", "Miễn phí", "Free");

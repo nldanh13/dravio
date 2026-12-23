@@ -30,7 +30,8 @@ namespace Dravio.UI.Screens
             var scrimBtn = scrim.gameObject.AddComponent<Button>();
             scrimBtn.transition = Selectable.Transition.None;
             scrimBtn.onClick.AddListener(() => Ctx.Root.ClosePanel());
-            var card = BottomCard.Create((RectTransform)transform, "todo", Tokens.Space1);
+            var card = BottomCard.Create((RectTransform)transform, "todo", Tokens.Space2);
+            card.Centered = true;
             card.Title(Loc.Get("ui.todo.title"), "todo.title");
             card.Close("todo.close").Clicked += Ctx.Root.ClosePanel;
             _list = card.Body;
@@ -64,7 +65,7 @@ namespace Dravio.UI.Screens
             foreach (var r in vm.Rows) AddRow(_list, r, Ctx);
         }
 
-        const float RowH = 64;
+        const float RowH = 64, ActionW = 136;
 
         /// <summary>Một dòng việc cần làm; dùng chung cho bảng này và tab "Việc cần làm" của màn Nhiệm vụ.</summary>
         public static void AddRow(RectTransform list, TodoRowVM r, GameContext ctx)
@@ -76,11 +77,13 @@ namespace Dravio.UI.Screens
             h.padding = new RectOffset(16, 8, 0, 0);
             var text = Ui.Text(row.rectTransform, "Text", r.Text, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
             Ui.Size(text, null, 48, 1);
-            bool primary = r.Action.Endpoint != null; // Thu hoạch tất cả / Cho ăn tất cả là C-01 64.
+            // Chỉ "Thu hoạch tất cả" mang màu vàng (một nút chính); các việc khác là nút phụ. Cột nút rộng cố định
+            // 136 dp để các nút thẳng một cột.
+            bool primary = r.UxId == "todo.row.harvest" && r.Action.Endpoint != null;
             var b = Ui.Button(row.rectTransform, primary ? ButtonKind.Primary : ButtonKind.Secondary, r.Action.LabelText, r.Action.UxId + ".action");
             ActionBinder.Apply(b, r.Action);
             UxId.Tag(b.gameObject, r.Action.UxId + ".action");
-            Ui.FitWidth(b, primary ? 160 : 96);
+            Ui.Size(b, ActionW, null);
             BottomCard.Slim(b, primary ? 8 : 3);
             var action = r.Action;
             b.Clicked += () => ActionBinder.Run(ctx, action, source: b);

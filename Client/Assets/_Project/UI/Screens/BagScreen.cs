@@ -19,7 +19,9 @@ namespace Dravio.UI.Screens
     /// </summary>
     public sealed class BagScreen : ViewBase
     {
-        const float Cell = 96, MinCell = 88, MaxCell = 124, SearchH = 48;
+        const float Cell = 96, MinCell = 76, MaxCell = 124, SearchH = 48;
+        // Ba cột cố định 18% · 47% · 35% (đặc tả 22/12): tab dọc · lưới 4 cột · chi tiết.
+        const float TabsEnd = 0.18f, GridEnd = 0.65f;
         // Ô giãn để lưới phủ kín bề ngang cột giữa, không để dải trống bên phải (đánh giá 22/12).
         float _cellW = Cell, _gridWidth;
 
@@ -64,15 +66,15 @@ namespace Dravio.UI.Screens
 
             var tabArea = Ui.Node("Tabs", _chrome.Body);
             tabArea.anchorMin = Vector2.zero;
-            tabArea.anchorMax = new Vector2(0.20f, 1);
+            tabArea.anchorMax = new Vector2(TabsEnd, 1);
             tabArea.offsetMin = Vector2.zero;
             tabArea.offsetMax = new Vector2(-Tokens.Space2, 0);
             _tabs = Ui.ScrollV(tabArea, Tokens.Space1, out _);
             UxId.Tag(_tabs.gameObject, "bag.tabs");
 
             var gridArea = _gridArea = Ui.Node("GridArea", _chrome.Body);
-            gridArea.anchorMin = new Vector2(0.20f, 0);
-            gridArea.anchorMax = new Vector2(0.62f, 1);
+            gridArea.anchorMin = new Vector2(TabsEnd, 0);
+            gridArea.anchorMax = new Vector2(GridEnd, 1);
             gridArea.offsetMin = new Vector2(Tokens.Space1, 0);
             gridArea.offsetMax = new Vector2(-Tokens.Space2, 0);
             _grid = Ui.ScrollV(gridArea, Tokens.Space2, out _scroll);
@@ -80,7 +82,7 @@ namespace Dravio.UI.Screens
 
             var detail = Ui.Panel(_chrome.Body, "Detail", Tokens.RadiusM);
             _detail = detail.rectTransform;
-            _detail.anchorMin = new Vector2(0.62f, 0);
+            _detail.anchorMin = new Vector2(GridEnd, 0);
             _detail.anchorMax = Vector2.one;
             _detail.offsetMin = new Vector2(Tokens.Space1, 0);
             _detail.offsetMax = Vector2.zero;
@@ -104,8 +106,8 @@ namespace Dravio.UI.Screens
         void BuildSearchBar()
         {
             _searchBar = Ui.Node("SearchBar", _chrome.Body);
-            _searchBar.anchorMin = new Vector2(0.20f, 1);
-            _searchBar.anchorMax = new Vector2(0.62f, 1);
+            _searchBar.anchorMin = new Vector2(TabsEnd, 1);
+            _searchBar.anchorMax = new Vector2(GridEnd, 1);
             _searchBar.pivot = new Vector2(0.5f, 1);
             _searchBar.offsetMin = new Vector2(Tokens.Space1, -SearchH);
             _searchBar.offsetMax = new Vector2(-Tokens.Space2, 0);
@@ -198,7 +200,8 @@ namespace Dravio.UI.Screens
                 {
                     var b = Ui.Button(_tabs, ButtonKind.Flat, t.LabelText, "bag.tab." + t.Id);
                     Ui.Size(b, null, Tokens.TabHeight);
-                    var dot = Ui.Image(b.transform, "New", Tokens.BrandPrimary, 5);
+                    // Chấm mới màu đỏ san hô như huy hiệu ngoài đảo.
+                    var dot = Ui.Image(b.transform, "New", Tokens.DangerBg, 5);
                     Ui.Place(dot.rectTransform, Ui.TopRight, new Vector2(-8, -8), new Vector2(10, 10));
                     string id = t.Id;
                     b.Clicked += () =>
@@ -355,7 +358,7 @@ namespace Dravio.UI.Screens
             Ui.Stretch(initial.rectTransform);
             var qty = Ui.Text(rt, "Qty", c.QtyText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.LowerRight, true, FontStyle.Bold);
             Ui.Place(qty.rectTransform, Ui.BottomRight, new Vector2(-6, 4), new Vector2(_cellW - 12, 20));
-            var dot = Ui.Image(rt, "New", Tokens.BrandPrimary, 5);
+            var dot = Ui.Image(rt, "New", Tokens.DangerBg, 5);
             Ui.Place(dot.rectTransform, Ui.TopRight, new Vector2(-6, -6), new Vector2(10, 10));
             // Code-drawn category glyph; the initial stays for groups and as a fallback.
             var glyph = Ui.Image(icon.rectTransform, "Glyph", Color.white);
@@ -398,20 +401,21 @@ namespace Dravio.UI.Screens
                 var head = Ui.Text(col, "SourcesHead", Loc.Get("ui.bag.sources"), Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
                 Ui.Size(head, null, 18);
                 var list = Ui.Node("Sources", col);
-                Ui.Column(list, 2);
+                Ui.Column(list, Tokens.Space1);
                 UxId.Tag(list.gameObject, "bag.sources");
                 foreach (var s in d.Sources)
                 {
-                    var row = Ui.Node("Source", list);
-                    if (BottomCard.Beside) Ui.Row(row, Tokens.Space2);
-                    else Ui.Column(row, Tokens.Space1);
+                    // Mỗi nguồn là một hàng nền thẻ nhẹ, có pill "Đi tới ›" rõ ràng bên phải.
+                    var row = Ui.Card(list, "Source", Tokens.RadiusM).rectTransform;
+                    if (BottomCard.Beside) Ui.Row(row, Tokens.Space2).padding = new RectOffset(10, 4, 0, 0);
+                    else Ui.Column(row, Tokens.Space1).padding = new RectOffset(10, 10, 4, 4);
                     Ui.Size(row, null, s.Target != null ? Tokens.TouchMin : 24);
                     var t = Ui.Text(row, "Text", s.Text, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
                     if (BottomCard.Beside) Ui.Size(t, 0, 20, 1);
                     else Ui.Size(t, null, 20);
                     if (s.Target != null)
                     {
-                        var go = Ui.Button(row, ButtonKind.Flat, Loc.Get("ui.quest.go"), "bag.sources.go");
+                        var go = Ui.Button(row, ButtonKind.Secondary, Loc.Get("ui.quest.go") + " ›", "bag.sources.go");
                         if (BottomCard.Beside) Ui.FitWidth(go, 88);
                         else Ui.Size(go, null, Tokens.TouchMin);
                         string target = s.Target;
@@ -425,6 +429,12 @@ namespace Dravio.UI.Screens
                 }
             }
 
+            // Đang khóa: một dòng lý do ngắn ngay trên nút (nút xám ấm), không bắt người chơi bấm để biết.
+            if (!d.Action.Enabled && !string.IsNullOrEmpty(d.Action.DisabledReasonText))
+            {
+                var why = Ui.Text(column, "Reason", d.Action.DisabledReasonText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
+                Ui.Size(why, null, 18);
+            }
             var action = Ui.Button(column, ButtonKind.Primary, d.Action.LabelText, "bag.action");
             ActionBinder.Apply(action, d.Action);
             Ui.Size(action, null, Tokens.TouchPrimary);

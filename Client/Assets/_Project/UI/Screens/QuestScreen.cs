@@ -20,7 +20,7 @@ namespace Dravio.UI.Screens
     /// </summary>
     public sealed class QuestScreen : ViewBase
     {
-        const float RowH = 72;
+        const float RowH = 72, RewardColW = 132;
 
         ScreenChrome _chrome;
         UiButton _claimAll;
@@ -44,7 +44,9 @@ namespace Dravio.UI.Screens
             _tab = QuestPresenter.ParseTab(_todo ? null : Link.Arg("tab"));
             _chrome = ScreenChrome.Build((RectTransform)transform, "quest", Ctx.Root);
             _chrome.Title.text = Loc.Get("ui.quest.title");
-            _claimAll = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, "", "quest.claim_all");
+            // Nhận tất cả là nút chính duy nhất của màn: vàng mật ong, thanh mảnh trên thanh đầu.
+            _claimAll = Ui.Button(_chrome.TopRight, ButtonKind.Primary, "", "quest.claim_all");
+            BottomCard.Slim(_claimAll, 6);
             _claimAll.Clicked += ClaimAll;
             // S54 Tiến trình Nhà chính (mở từ Nhiệm vụ và Hồ sơ thủ lĩnh, UX02).
             var progress = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, Loc.Get("ui.progress.open"), "quest.progress");
@@ -52,6 +54,8 @@ namespace Dravio.UI.Screens
             progress.Clicked += () => Ctx.Root.Open("progress");
 
             var content = Ui.ScrollV(_chrome.Body, Tokens.Space2, out _);
+            // Đệm đáy 16 dp: thẻ cuối không sát mép khi cuộn hết.
+            content.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 0, 16);
             _tabs = Ui.Node("Tabs", content);
             Ui.WrapRow(_tabs, Tokens.Space2);
             UxId.Tag(_tabs.gameObject, "quest.tabs");
@@ -93,6 +97,7 @@ namespace Dravio.UI.Screens
             // Tab đầu: Việc cần làm (thu hoạch, cho ăn…); chấm khi còn việc.
             var todoTab = Ui.Button(_tabs, ButtonKind.Flat, Loc.Get("ui.todo.title"), "quest.tab.todo");
             Ui.FitWidth(todoTab, 96);
+            BottomCard.Slim(todoTab, 5); // tab nhìn cao 38, vùng chạm 48
             todoTab.SetSelected(_todo);
             if (_todoVm.Rows.Count > 0)
             {
@@ -110,6 +115,7 @@ namespace Dravio.UI.Screens
             {
                 var b = Ui.Button(_tabs, ButtonKind.Flat, t.LabelText, "quest.tab." + t.Id);
                 Ui.FitWidth(b, 96);
+                BottomCard.Slim(b, 5);
                 b.SetSelected(!_todo && t.Selected);
                 if (t.Dot)
                 {
@@ -130,6 +136,7 @@ namespace Dravio.UI.Screens
             var story = Ui.Button(_tabs, ButtonKind.Flat, Loc.Get("ui.quest.tab.story"), "quest.tab.story");
             story.SetSelected(false);
             Ui.FitWidth(story, 96);
+            BottomCard.Slim(story, 5);
             if (StoryPresenter.ClaimableCount(Ctx.State, Ctx.Rules.Story) > 0)
             {
                 var dot = Ui.Image(story.transform, "Dot", Tokens.BrandPrimary, 5);
@@ -267,7 +274,8 @@ namespace Dravio.UI.Screens
 
             var foot = rt;
             var rewards = Ui.Node("Rewards", foot);
-            if (beside) Ui.Row(rewards, 0);
+            // Cột thưởng rộng cố định để mọi thẻ thẳng hàng (đặc tả 22/12: tên+thanh · thưởng · nút).
+            if (beside) { Ui.Row(rewards, 0, TextAnchor.MiddleCenter); Ui.Size(rewards, RewardColW, null); }
             else Ui.WrapRow(rewards, Tokens.Space2);
             foreach (var w in r.Rewards) AddReward(rewards, w, dim);
             if (r.MoreRewardsText != null)
@@ -331,10 +339,16 @@ namespace Dravio.UI.Screens
             }
             else
             {
-                var chip = Ui.Image(cell, "Chip", dim ? Tokens.BgPanelOpaque : Tokens.Placeholder, 6);
-                var initial = Ui.Text(chip.rectTransform, "Initial", w.Initial ?? "", Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-                Ui.Size(chip, Mathf.Max(28, initial.preferredWidth + 8), Mathf.Max(22, initial.preferredHeight + 4));
-                Ui.Stretch(initial.rectTransform, 4, 4, 2, 2);
+                // Huy hiệu tròn có khối (nền ấm + bóng, chữ kem viền nâu) cùng cỡ đồng xu, thay ô vuông chữ phẳng.
+                var chip = Ui.Image(cell, "Chip", dim ? Tokens.TextDisabled : (w.Id != null && w.Id.Contains("xp") ? Tokens.Info : Tokens.BrandPrimary), 11);
+                Ui.LiftShadow(chip);
+                var initial = Ui.Text(chip.rectTransform, "Initial", w.Initial ?? "", Tokens.TypeCaption, Tokens.TextOnScene, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+                initial.fontSize = 11;
+                var ol = initial.gameObject.AddComponent<Outline>();
+                ol.effectColor = new Color(0.24f, 0.14f, 0.06f, 0.6f);
+                ol.effectDistance = new Vector2(1, -1);
+                Ui.Size(chip, Mathf.Max(22, initial.preferredWidth + 8), 22);
+                Ui.Stretch(initial.rectTransform);
             }
             var amount = Ui.Text(cell, "Amount", w.AmountText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, true);
             Ui.Size(amount, null, 16);

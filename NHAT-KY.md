@@ -47,6 +47,16 @@
 - Kiểm thử bổ sung: C# store/recovery (chưa gửi, mất receipt, xung đột sequence, sai UID/scope/tamper, từ chối route nhạy cảm); test tiến trình server thật qua pipe đóng/mở lại trước send và sau commit; Windows CI test DPAPI thật. Kiểm tại workspace: GameData/check-all, P1 freeze, LQA, Android isolation, Unity source/runtime/culture guards, 66/66 tools đạt. PR #346 (CI commit 2ba971eeeb6b): C# Core/Domain 876 pass/2 skip, assembly compile, test server subprocess trước send/sau commit pass; Windows runner 12/12 CampaignPendingTests (DPAPI thực, 0 skip), Realm 68/68 (0 skip); 3 workflow thành công. Hai job Unity bỏ qua EditMode/PlayMode do thiếu UNITY_LICENSE. Không coi test C# hoặc DPAPI là kiểm thử Unity runtime, chưa chạy game/device thật.
 - Giới hạn: DPAPI chỉ trên Windows, không chuyển slot qua thiết bị/tài khoản Windows; macOS/Linux giữ RAM như trước, Android chưa mở luồng campaign. Không bảo đảm lưu qua mất điện/ổ đĩa hỏng, chưa đo latency ghi/khởi động trên thiết bị. Nếu slot hỏng hãy giữ tệp và chẩn đoán, không tự xóa hồ sơ hoặc mở máy chủ khác để bỏ qua.
 
+### 22/12/2026 · Bố cục từng màn theo đặc tả thống nhất
+
+- Đảo: cột phải một trục (Cài đặt · Túi · ≡), biểu tượng cách mép ≥ 16 dp; dải tài nguyên + pill Thợ cao 38 dp căn tâm theo avatar; ba nút tròn cách nhau 16 dp; "Đã lưu" 12 sp trắng 65%; banner mạng 28 dp.
+- Việc cần làm: bảng giữa màn rộng ~64%, cao tối đa 75%; cột nút 136 dp, chỉ "Thu hoạch tất cả" màu vàng.
+- Nhiệm vụ: "Nhận tất cả" là nút chính vàng; tab nhìn cao 38; cột thưởng rộng cố định; huy hiệu thưởng không phải tài nguyên thành đồng tròn có bóng; đệm đáy 16 dp.
+- Túi đồ: ba cột 18/47/35, lưới 4 ô, chấm mới đỏ san hô, nguồn kiếm thành hàng có pill "Đi tới ›", nút khóa kèm một dòng lý do.
+- Codex đổi tên "Sách rồng"; tiến độ thành chip cạnh tiêu đề; hai cột 62/38, lưới 4 thẻ cùng cỡ; "Xem rồng" là nút chính.
+- Xây: chip "Thợ rảnh" cạnh ×; thẻ ảnh 34% → tên → giá + thời gian → Đã xây → đáy nút Xây hoặc nhãn trạng thái.
+- Hồ sơ rồng: chân dung một khung có mặt nạ cùng bán kính; dòng danh tính bỏ lặp tên loài; tab "Di truyền"; Bố/Mẹ song song; kỹ năng lưới 3 + 2 có ổ khóa/dấu +; ô trang bị khóa có ổ khóa mờ; chip "Nuôi rồng" (dev) cạnh tiêu đề Chăm sóc.
+
 ### 22/12/2026 · Bảo vệ phiên chơi và tự kết nối lại trên bản Unity chung
 
 - Cùng Boot/IslandConnection/CommandBus và Realm đã có; không mở gate P2/P3/IAP hoặc đổi snapshot, token, API quyền tài sản. Phân biệt SESSION_IN_USE (409 có body đúng), AUTH_REQUIRED (525 có body đúng), SERVER_BUSY (503) và CLIENT_UPDATE_REQUIRED; proxy không có body phù hợp không bị coi là lỗi tài khoản. Không thử origin khác sau khi có phản hồi HTTP. Chỉ ghi nhận origin tốt sau handshake WebSocket.

@@ -18,12 +18,16 @@ namespace Dravio.UI.Screens
     /// </summary>
     public sealed class CodexScreen : ViewBase
     {
-        const float SideW = 280, CellW = 96, CellH = 104;
+        // Hai cột 62% · 38%; lưới 4 thẻ/hàng cùng kích thước cho loài đã mở lẫn chưa mở (đặc tả 22/12).
+        const float SideShare = 0.38f, MaxSideW = 320, CellH = 112;
+        const int Columns = 4;
+        float SideW = 280, CellW = 96;
         static readonly string[] Families = { null, "FAM_001", "FAM_002", "FAM_003", "FAM_004", "FAM_005", "FAM_006" };
 
         ScreenChrome _chrome;
         UiButton _famBtn, _elemBtn;
         Text _progress;
+        Image _progressChip;
         RectTransform _grid, _detail;
         RectTransform _left, _gridArea, _side, _sideArea;
         Vector2 _layoutSize;
@@ -38,6 +42,12 @@ namespace Dravio.UI.Screens
                 _selected = species;
             _chrome = ScreenChrome.Build((RectTransform)transform, "codex", Ctx.Root);
             _chrome.Title.text = Loc.Get("ui.codex.title");
+            // "Đã mở n/30 loài" thành chip nhỏ cạnh tiêu đề, không chiếm một dòng của lưới.
+            var chip = Ui.Card(_chrome.TopRight, "ProgressChip", Tokens.RadiusPill);
+            _progress = Ui.Text(chip.rectTransform, "Progress", "", Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
+            UxId.Tag(_progress.gameObject, "codex.progress");
+            Ui.Stretch(_progress.rectTransform, 12, 12, 0, 0);
+            _progressChip = chip;
             _famBtn = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, "", "codex.filter.family");
             _famBtn.Clicked += () =>
             {
@@ -54,11 +64,8 @@ namespace Dravio.UI.Screens
 
             var left = _left = Ui.Node("Left", _chrome.Body);
             Ui.Stretch(left, 0, SideW + Tokens.Space3, 0, 0);
-            _progress = Ui.Text(left, "Progress", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
-            UxId.Tag(_progress.gameObject, "codex.progress");
-            Ui.Place(_progress.rectTransform, Ui.TopLeft, Vector2.zero, new Vector2(360, 20));
             var area = _gridArea = Ui.Node("Grid", left);
-            Ui.Stretch(area, 0, 0, 28, 0);
+            Ui.Stretch(area, 0, 0, 0, 0);
             _grid = Ui.ScrollV(area, Tokens.Space2, out _);
 
             var side = Ui.Panel(_chrome.Body, "Detail", Tokens.RadiusL);
@@ -72,7 +79,8 @@ namespace Dravio.UI.Screens
             var sideArea = _sideArea = Ui.Node("List", srt);
             Ui.Stretch(sideArea, 12, 12, 12, 12 + Tokens.TouchMin + Tokens.Space2);
             _detail = Ui.ScrollV(sideArea, Tokens.Space2, out _);
-            _view = Ui.Button(srt, ButtonKind.Secondary, "", "codex.view_dragons");
+            _view = Ui.Button(srt, ButtonKind.Primary, "", "codex.view_dragons");
+            BottomCard.Slim(_view, 2); // nhìn cao ~44 dp
             Ui.Place((RectTransform)_view.transform, Ui.BottomCenter, new Vector2(0, 12), new Vector2(SideW - 24, Tokens.TouchMin));
             _view.Clicked += () => ActionBinder.Run(Ctx, _vm?.Detail?.ViewDragons);
         }
@@ -81,6 +89,7 @@ namespace Dravio.UI.Screens
         {
             _vm = CodexPresenter.Screen(Ctx.State, _selected, _family, _element, Loc.Current, Ctx.Rules);
             _progress.text = _vm.ProgressText;
+            Ui.Size(_progressChip, Mathf.Ceil(_progress.preferredWidth) + 24, 32);
             _famBtn.SetLabel(_vm.FamilyFilterText);
             Ui.FitWidth(_famBtn, 120);
             _elemBtn.SetLabel(_vm.ElementFilterText);
@@ -108,13 +117,18 @@ namespace Dravio.UI.Screens
         {
             _layoutSize = _chrome.Body.rect.size;
             float available = _chrome.Body.rect.width > 0 ? _chrome.Body.rect.width : Tokens.CanvasDp.x - 32;
-            float sideWidth = Mathf.Min(SideW, Mathf.Max(120, available * .4f));
+            float sideWidth = Mathf.Min(MaxSideW, Mathf.Max(120, available * SideShare));
+            SideW = sideWidth;
             _side.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, sideWidth);
             Ui.Stretch(_left, 0, sideWidth + Tokens.Space3, 0, 0);
             float leftWidth = Mathf.Max(1, available - sideWidth - Tokens.Space3);
-            float progressHeight = Ui.TextHeight(_progress, leftWidth, 20);
-            Ui.Place(_progress.rectTransform, Ui.TopLeft, Vector2.zero, new Vector2(leftWidth, progressHeight));
-            Ui.Stretch(_gridArea, 0, 0, progressHeight + Tokens.Space2, 0);
+            Ui.Stretch(_gridArea, 0, 0, 0, 0);
+            float cellW = Mathf.Max(80, Mathf.Floor((leftWidth - 8 - (Columns - 1) * Tokens.Space2) / Columns));
+            if (Mathf.Abs(cellW - CellW) >= 1)
+            {
+                CellW = cellW;
+                if (_vm != null) { BuildGrid(); }
+            }
             var action = (RectTransform)_view.transform;
             action.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, sideWidth - 24);
             float actionHeight = _view.gameObject.activeSelf ? _view.preferredHeight : 0;
