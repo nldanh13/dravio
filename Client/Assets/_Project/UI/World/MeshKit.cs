@@ -41,11 +41,23 @@ namespace Dravio.UI.World
                 keys.Add(k);
                 start += n;
             }
-            mesh.RecalculateNormals();
+            SoftenTriangleNormals(mesh);
             mesh.RecalculateBounds();
             e = new Entry { Mesh = mesh, Keys = keys.ToArray() };
             if (cacheKey != null) Cache[cacheKey] = e;
             return e;
+        }
+
+        // Only procedural meshes whose topology is a sequential triangle list.
+        // Never mutate imported FBX or rig data; cache once per shape on island.
+        internal static void SoftenTriangleNormals(Mesh mesh)
+        {
+            var verts = mesh.vertices;
+            var points = new V3[verts.Length];
+            for (int i = 0; i < verts.Length; i++) points[i] = new V3(verts[i].x, verts[i].y, verts[i].z);
+            var normals = PaintedNormals.Calculate(points);
+            for (int i = 0; i < verts.Length; i++) verts[i] = new Vector3(normals[i].X, normals[i].Y, normals[i].Z);
+            mesh.normals = verts;
         }
 
         /// <summary>Tạo GameObject có MeshFilter + MeshRenderer, màu từng khóa lấy qua <paramref name="color"/>.</summary>
@@ -100,7 +112,12 @@ namespace Dravio.UI.World
             _window.color = Color.Lerp(WorldKit.Pal("mat.window", "#9ED4E8"), glow, level);
             if (_window.HasProperty("_EmissionColor"))
             {
-                if (level > 0.01f) _window.EnableKeyword("_EMISSION"); else _window.DisableKeyword("_EMISSION");
+                // PaintedSolid has an always-present zero-by-default emission
+                // property. The fallback Standard shader still needs its keyword.
+                if (_window.shader.name != "Dravio/PaintedSolid")
+                {
+                    if (level > 0.01f) _window.EnableKeyword("_EMISSION"); else _window.DisableKeyword("_EMISSION");
+                }
                 _window.SetColor("_EmissionColor", glow * (0.9f * level));
             }
         }
