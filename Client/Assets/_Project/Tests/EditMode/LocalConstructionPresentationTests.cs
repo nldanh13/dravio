@@ -66,12 +66,12 @@ namespace Dravio.Tests
         public void No_preview_for_busy_stale_unreviewed_or_unpublished_upgrades()
         {
             var s = Snapshot();
-            s.HqLevel = 12;
+            s.HqLevel = 25;
             var command = LocalP1Command.At(s, LocalP1Action.UpgradeBuilding, "farm");
             s.Jobs = new[] { new SliceSnapshot.JobRow { Kind = "build", TargetId = "farm", State = "started" } };
             Assert.IsNull(LocalUpgradePreview.Build(s, command, Lang.Vi));
             s.Jobs = Array.Empty<SliceSnapshot.JobRow>();
-            s.Buildings[1].Level = 12;
+            s.Buildings[1].Level = 25;
             Assert.IsNull(LocalUpgradePreview.Build(s, command, Lang.Vi));
             s.Buildings[1].Level = 1;
             s.Buildings[1].BufferResource = "stone";
@@ -188,7 +188,7 @@ namespace Dravio.Tests
             s.Jobs = new[] { new SliceSnapshot.JobRow { Id = "job", Kind = "build", State = "started", TargetId = "unpublished" } };
             Assert.IsFalse(LocalBuildingQuote.TryGet(s, command, out _, out block));
             Assert.AreEqual(LocalQuoteBlock.UnpublishedConstruction, block);
-            s.Jobs = Array.Empty<SliceSnapshot.JobRow>(); s.HqLevel = 25; s.Buildings[1].Level = 12;
+            s.Jobs = Array.Empty<SliceSnapshot.JobRow>(); s.HqLevel = 25; s.Buildings[1].Level = 25;
             command = LocalP1Command.At(s, LocalP1Action.UpgradeBuilding, "farm");
             Assert.IsFalse(LocalBuildingQuote.TryGet(s, command, out _, out block));
             Assert.AreEqual(LocalQuoteBlock.LevelUnavailable, block);

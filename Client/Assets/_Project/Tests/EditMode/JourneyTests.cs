@@ -68,7 +68,12 @@ namespace Dravio.Tests
                 Assert.AreEqual(i, s.Account.HqLevel);
             }
             Assert.AreEqual("LEVEL_INVALID", server.Resolve("over", BuildingPresenter.UpgradeEndpoint, "B_HQ").ErrorCode);
-            foreach (var stage in R.Pve.Stages) Assert.LessOrEqual(stage.UnlockHq, s.Account.HqLevel);
+            foreach (var stage in R.Pve.Stages)
+            {
+                if (stage.Previous != null) Assert.IsNotNull(PvePresenter.LockReason(s, stage, Lang.En));
+                if (stage.Previous != null) s.Pve.FirstWins.Add(stage.Previous);
+                Assert.IsNull(PvePresenter.LockReason(s, stage, Lang.En), stage.Id);
+            }
         }
 
         [Test]

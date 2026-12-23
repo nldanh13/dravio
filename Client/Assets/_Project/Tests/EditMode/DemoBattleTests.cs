@@ -17,7 +17,7 @@ namespace Dravio.Tests
 
         static FakeReceipt Fight(IslandState s, string stage, string request, params string[] ids)
         {
-            var server = new FakeServer(s, Rules, () => Now);
+            using var server = new FakeServer(s, Rules, () => Now, replaySeed: 123u);
             string payload = PvePresenter.Payload(stage, ids, "nearest", Rules);
             return server.Resolve(request, PvePresenter.ResolveEndpoint, stage, payload);
         }

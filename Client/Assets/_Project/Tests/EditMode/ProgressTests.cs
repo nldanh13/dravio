@@ -53,7 +53,7 @@ namespace Dravio.Tests
         public void Max_level_has_no_next()
         {
             var s = FakeIsland.Create(Now);
-            s.Account.HqLevel = 12;
+            s.Account.HqLevel = 25;
             var vm = ProgressPresenter.Screen(s, Now, Lang.Vi, R);
             Assert.IsNotNull(vm.MaxText);
             Assert.IsNull(vm.NextText);
