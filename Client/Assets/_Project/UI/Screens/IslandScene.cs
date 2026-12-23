@@ -85,7 +85,7 @@ namespace Dravio.UI.Screens
             var link = Ctx.Root.OpenPanelLink;
             string selected = link != null && link.ScreenId == "building" ? link.Arg("id") : null;
             _world.LeaderModel = Ctx.State.Account.LeaderModel ?? "m";
-            _world.Sync(vms, selected);
+            _world.Sync(vms, selected, starterFlags: Ctx.State.Account.TutorialFlags);
             foreach (var vm in vms)
             {
                 if (!_items.TryGetValue(vm.BuildingId, out var it))

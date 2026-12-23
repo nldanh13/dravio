@@ -15,6 +15,28 @@ namespace Dravio.UI.World
         Mesh _mesh;
         MeshFilter _filter;
         bool _initialized;
+        int _starterX, _starterY;
+        bool _fallen;
+        internal void Starter(HashSet<string> flags)
+        {
+            bool paved = flags != null && flags.Contains(Dravio.Domain.Presenters.JourneyPresenter.Paved);
+            bool fallen = paved && !flags.Contains("fallen_tree_cleared");
+            if (paved == (_starterX > 0) && fallen == _fallen) return;
+            _starterX = 0;
+            _fallen = fallen;
+            _initialized = false;
+            if (!paved) return;
+            foreach (string flag in flags)
+            {
+                if (!flag.StartsWith("OBS_002:", StringComparison.Ordinal)) continue;
+                var xy = flag.Split(':');
+                if (xy.Length == 3 &&
+                    int.TryParse(xy[1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int end) &&
+                    int.TryParse(xy[2], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _starterY))
+                    _starterX = end - 5;
+                break;
+            }
+        }
         VisualClearance[] _bounds = Array.Empty<VisualClearance>();
         VisualPath[] _paths = Array.Empty<VisualPath>();
         public int PathCount => _paths.Length;
@@ -64,6 +86,22 @@ namespace Dravio.UI.World
             var stones = VisualStoneLayout.Create(_paths);
             StoneCount = stones.Length;
             VisualStoneLayout.AppendMesh(p, stones);
+            if (_starterX > 0)
+            {
+                p.YawDeg = 0;
+                for (int i = 0; i < 5; i++)
+                {
+                    p.Offset = new V3(_starterX + i + .5f, .022f, _starterY + .5f);
+                    p.Ellipsoid("stoneSand", V3.Zero, new V3(.52f,.036f,.41f), 10, 4);
+                }
+                if (_fallen)
+                {
+                    p.Offset = new V3(_starterX + 5.5f, .15f, _starterY + .5f);
+                    p.YawDeg = 28;
+                    p.Ellipsoid("fallen", V3.Zero, new V3(.52f,.15f,.16f), 8, 4);
+                    p.Ellipsoid("grass", new V3(.31f,.09f,0), new V3(.25f,.21f,.22f), 7, 4);
+                }
+            }
             for (int i = 0; i < _candidates.Length; i++)
             {
                 if (!_shown[i]) continue;
@@ -102,6 +140,7 @@ namespace Dravio.UI.World
             {
                 switch (key)
                 {
+                    case "fallen": return WorldKit.Pal("mat.wood", "#AB7552");
                     case "stoneWarm": return stone;
                     case "stoneSand": return Color.Lerp(stone, sand, .16f);
                     case "stonePale": return Color.Lerp(stone, rock, .20f);

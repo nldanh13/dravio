@@ -220,7 +220,7 @@ namespace Dravio.UI.World
         string _buildingSkin, _dragonSkin, _builtLeader;
 
         public void Sync(List<SceneBuildingVM> vms, string selectedId,
-            IReadOnlyDictionary<string, LocalBuilderRoute> routes = null)
+            IReadOnlyDictionary<string, LocalBuilderRoute> routes = null, HashSet<string> starterFlags = null)
         {
             // Đổi skin (thanh Dev) hoặc mẫu thủ lĩnh thì dựng lại để dùng model mới.
             if (_buildingSkin != Skin.Id || _builtLeader != LeaderModel)
@@ -264,6 +264,7 @@ namespace Dravio.UI.World
             }
             _selected = selectedId;
             RefreshBuildingBatch();
+            if (_details != null) _details.Starter(starterFlags);
             RefreshGroundDetails();
             FrameBuiltAreaOnce();
 

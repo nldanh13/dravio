@@ -230,6 +230,13 @@ internal sealed class Island : IDisposable
             if (fresh && after.Receipt.JourneyEvents.Contains(ev)) continue;
             foreach (var (id, qty) in step.Rewards) gold[id] = gold.GetValueOrDefault(id) + qty;
         }
+        if (s.Account.TutorialFlags.Contains("fallen_tree_cleared") &&
+            !before.State.Account.TutorialFlags.Contains("fallen_tree_cleared"))
+        {
+            if (!before.State.Quests.Lifetime.TryGetValue(JourneyPresenter.Clearing, out long due) || after.Now < due)
+                Bad("OBS_002 completed before deadline", after.Now.ToString());
+            gold["wood"] = gold.GetValueOrDefault("wood") + 100;
+        }
         Compare("Sổ tài nguyên lệch (cộng trùng hoặc mất)", before.State.Balances, s.Balances, gold);
         Compare("Sổ vật phẩm lệch (cộng trùng hoặc mất)", before.State.Inventory, s.Inventory,
             fresh ? after.Receipt.ItemDelta : new Dictionary<string, long>());
