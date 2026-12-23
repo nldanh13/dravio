@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+#if UNITY_EDITOR || DRAVIO_QA_DOTNET
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -42,7 +42,8 @@ namespace Dravio.Tests.Playtester
 
     /// <summary>
     /// Ngưỡng lấy từ Docs/GDD-2.0/03-Tech/D21-Interface-Measurement.md (M-10, M-11, M-12). Mức "low" là hạng máy của
-    /// ngân sách đó nên vượt là FAIL; mức "medium" chưa có ngân sách riêng nên vượt draw call/tam giác chỉ là WARN.
+    /// ngân sách đó nên vượt là FAIL; riêng island_zoom áp dụng mục tiêu < 120 cho cả low/medium.
+    /// Các cảnh khác giữ chính sách medium WARN.
     /// Không dùng API Unity để kiểm được bằng dotnet.
     /// </summary>
     public static class PerfGate
@@ -52,6 +53,7 @@ namespace Dravio.Tests.Playtester
         // Editor chạy trên PC: dưới 60 (trung bình) hoặc 30 (1% low) thì điện thoại gần như chắc chắn hụt 30 FPS.
         public const double WarnFps = 60, WarnLowFps = 30;
         public const long MaxDraw = 150, MaxTriangles = 150_000;
+        public const long IslandZoomDrawTarget = 120; // strict acceptance for both tiers
         // M-11: 0 byte ở ≥ 99% khung. Ngưỡng FAIL 4 KB/khung là của bộ QA (≈ 7 MB rác mỗi phút ở 30 FPS).
         public const double GcFramesPct = 1, GcFailMean = 4096;
         // So với mốc đã lưu trước khi gộp nhánh đồ họa.
@@ -93,8 +95,14 @@ namespace Dravio.Tests.Playtester
             if (stall > StallPct) Raise(row, Verdict.Fail, N(stall) + "% khung chậm hơn 50 ms, cho phép 1%");
 
             var heavy = tier == "low" ? Verdict.Fail : Verdict.Warn;
-            if (s.Draw.Take(s.Count).All(v => v <= 0)) Raise(row, Verdict.Warn, "không đọc được bộ đếm draw call");
+            bool islandZoom = scene == "island_zoom";
+            if (s.Draw.Take(s.Count).All(v => v <= 0))
+                Raise(row, islandZoom ? Verdict.Fail : Verdict.Warn, "không đọc được bộ đếm draw call");
+            else if (islandZoom && row.DrawMax >= IslandZoomDrawTarget)
+                Raise(row, Verdict.Fail, "island_zoom: draw call cao nhất " + row.DrawMax + " phải dưới 120");
             else if (row.DrawMax > MaxDraw) Raise(row, heavy, "draw call cao nhất " + row.DrawMax + " > 150");
+            if (islandZoom && s.SetPass.Take(s.Count).All(v => v <= 0))
+                Raise(row, Verdict.Warn, "không đọc được bộ đếm SetPass");
             if (row.TrianglesMax > MaxTriangles) Raise(row, heavy, "tam giác cao nhất " + row.TrianglesMax + " > 150000");
 
             if (idle.Gc.Take(idle.Count).Concat(s.Gc.Take(s.Count)).All(v => v <= 0))
@@ -108,6 +116,7 @@ namespace Dravio.Tests.Playtester
                 Compare(row, "FPS trung bình", before.AvgFps, row.AvgFps, false);
                 Compare(row, "1% low", before.Low1Fps, row.Low1Fps, false);
                 Compare(row, "draw call cao nhất", before.DrawMax, row.DrawMax, true);
+                if (before.SetPassMax > 0) Compare(row, "SetPass cao nhất", before.SetPassMax, row.SetPassMax, true);
                 if (row.GcMean > before.GcMean + 256) Compare(row, "GC mỗi khung", before.GcMean, row.GcMean, true);
             }
             return row;
@@ -148,7 +157,8 @@ namespace Dravio.Tests.Playtester
             {
                 var c = line.Trim().Split(',');
                 if (c.Length < 12 || !D(c[3], out double avg) || !D(c[4], out double low) || !D(c[6], out double draw) || !D(c[11], out double gc)) continue;
-                var row = new PerfRow { Scene = c[0], Tier = c[1], AvgFps = avg, Low1Fps = low, DrawMax = (long)draw, GcMean = gc };
+                D(c[9], out double setPass);
+                var row = new PerfRow { Scene = c[0], Tier = c[1], AvgFps = avg, Low1Fps = low, DrawMax = (long)draw, SetPassMax = (long)setPass, GcMean = gc };
                 rows[row.Key] = row;
             }
             return rows;
