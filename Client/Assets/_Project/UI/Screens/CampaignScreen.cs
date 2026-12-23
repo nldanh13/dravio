@@ -72,7 +72,7 @@ namespace Dravio.UI.Screens
             _previous = Line(island, "last_visit", Tokens.TypeCaption, Tokens.TextSecondary);
             _away = Line(island, "while_away", Tokens.TypeBody, Tokens.Info, true);
             Line(island, "storage", Tokens.TypeCaption, Tokens.TextSecondary).text =
-                Loc.Get(Ctx.CampaignRealtime && RealmPanel.Available ? "ui.campaign.realm" :
+                Loc.Get(Ctx.CampaignRemoteRealm ? "ui.campaign.realm" :
                     Ctx.CampaignRealtime ? "ui.campaign.realtime" : "ui.campaign.local");
             _core = Button(island, "island_core", "", () =>
             {

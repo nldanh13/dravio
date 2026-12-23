@@ -2,7 +2,7 @@
 
 ## Đang ở đâu?
 
-**21/12/2026 · Quản trị liên minh kín R1–R5, quota chống phá hoại và chuyển quyền an toàn; Pure IAP vẫn chưa mở giao dịch.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
+**23/12/2026 · Vào vương quốc thử nghiệm bằng mã mời trong Unity, dùng lại tiến trình máy chủ; Pure IAP vẫn chưa mở giao dịch.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
 
 | Muốn làm gì | Bắt đầu từ đâu |
 |---|---|
@@ -20,6 +20,20 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Đăng nhập bằng mã mời trên cùng bản Unity và trạng thái tài khoản đúng nguồn
+
+- Cùng Boot/IslandStartup/IslandConnection, khi có `DRAVIO_REALTIME_URL` hợp lệ nhưng thiếu mã mời, hiện ô nhập 64 hex che ký tự; khi máy chủ trả AUTH_REQUIRED chuyển về nhập lại, giữ nguyên origin đã cấu hình. Không tự mở đảo cục bộ nếu thiếu/sai mã, origin sai hoặc phiên bận. Không lưu mã vào file, PlayerPrefs, telemetry, environment hay argv từ UI; chỉ giữ trong RAM phiên. Origin HTTPS hoặc loopback HTTP như trước, không nhập địa chỉ tự do. Công cụ `node local.mjs play-prompt <exe> ...` khởi chạy với origin loopback, bỏ mã/DB secret/Editor descriptor kế thừa, không đọc file tài khoản. Lệnh `play <alias>` cũ giữ tương thích.
+- Đảo, WebSocket xã hội và hỗ trợ lấy đúng mã từ cùng IslandConnection đã đọc snapshot; không đọc lại biến môi trường để chọn account, không tự mở social từ đảo cá nhân. Chỉ cấp mã cho socket xã hội sau read hợp lệ; khi auth/phiên bị từ chối hoặc dispose kết nối thì chặn socket mới, đóng panel. Mã hết hiệu lực khi đang chơi: thoát rồi mở lại để nhập mã mới, giữ pending đã lưu. Màn Cài đặt → Tài khoản hiện đảo cá nhân lưu cục bộ hoặc vương quốc thử nghiệm lưu phía máy chủ, UID đầy đủ vẫn sao chép được; không dùng proof giả trong campaign, kể cả snapshot được nhập có metadata provider. Fixture kiểm thử riêng vẫn giữ nguyên.
+- D01.01–02 / CURRENT §4: Guest đăng ký công khai, liên kết Google/Apple, thưởng liên kết, xử lý xung đột hai bản save, xóa tài khoản và chuyển phiên không có contract/runtime được duyệt, nên chưa triển khai; không mở gate P2/P3/IAP hay đổi kinh tế. Mã mời là bí mật bearer do operator cấp, không phải OAuth, không tự phục hồi khi mất mã. Đổi thiết bị thử nghiệm dùng cùng realm/mã sau khi đóng phiên cũ. Chưa triển khai HTTPS/WSS Internet hoặc Android; chưa thử thao tác prompt trong Editor/thiết bị thực.
+- Kiểm thử thêm chính sách origin/mã mời, trạng thái AccountPresenter, CLI play-prompt không kế thừa bí mật và C# Realm journey dùng factory chung + social của đúng hai UID, đóng kết nối và resume đúng receipt. Kết quả workspace: GameData/check-all, P1 freeze, LQA, Android isolation, Unity source/runtime/culture guards và 66/66 tools đạt; CLI 1/1 pass. PR #348 (CI commit 10803484bc9d): 887 C# pass/2 skip, biên dịch assembly đạt, Windows DPAPI 12/12 và kiểm tra công cụ Windows 13/13; Realm PostgreSQL/Redis 69/69. Cả 3 workflow thành công; hai job Unity EditMode/PlayMode không chạy Editor vì thiếu UNITY_LICENSE. Chưa nghiệm thu Unity runtime hay thiết bị thật.
+
+### 22/12/2026 · Khôi phục lệnh đang chờ qua lần mở lại game Windows
+
+- Cùng Boot/CommandBus/IslandConnection và wire IslandRequest hiện có. Trên Windows Editor/Standalone, trước khi truyền lệnh gameplay đã được người chơi xác nhận, lưu đúng UID/request ID/sequence/endpoint/target/payload đã mã hóa bằng Windows DPAPI CurrentUser vào một slot theo UID (thư mục PendingCampaign trong persistentDataPath). Bind vào profile/local path hoặc tập origin Realm đã xác thực cấu hình; không lưu mã truy cập, OAuth, chat hay hỗ trợ, không thêm lệnh ngoại tuyến. File tạm chỉ chứa ciphertext, flush rồi rename không ghi đè, khóa độc lập theo UID. Chỉ xóa khi nhận đúng receipt cuối hoặc người chơi xác nhận dùng snapshot máy chủ mới hơn khi không thể xác định kết quả cũ.
+- Khi mở lại, đọc trạng thái từ máy chủ trước; chỉ retry nguyên wire nếu sequence khớp lệnh hoặc ngay trước nó. Server đã xử lý: nhận lại biên nhận cũ. Nếu sequence đã vượt, yêu cầu người chơi xác nhận dùng snapshot mới, không gửi lệnh mới thay cho lệnh cũ. Nếu cùng sequence nhưng conflict, yêu cầu xác nhận với đúng envelope. Snapshot lùi, UID/scope sai hoặc lỗi giải mã: khóa ghi, giữ slot. Không takeover, không đoán thưởng, không mở gate P2/P3/IAP hoặc đổi luật P1.
+- Kiểm thử bổ sung: C# store/recovery (chưa gửi, mất receipt, xung đột sequence, sai UID/scope/tamper, từ chối route nhạy cảm); test tiến trình server thật qua pipe đóng/mở lại trước send và sau commit; Windows CI test DPAPI thật. Kiểm tại workspace: GameData/check-all, P1 freeze, LQA, Android isolation, Unity source/runtime/culture guards, 66/66 tools đạt. PR #346 (CI commit 2ba971eeeb6b): C# Core/Domain 876 pass/2 skip, assembly compile, test server subprocess trước send/sau commit pass; Windows runner 12/12 CampaignPendingTests (DPAPI thực, 0 skip), Realm 68/68 (0 skip); 3 workflow thành công. Hai job Unity bỏ qua EditMode/PlayMode do thiếu UNITY_LICENSE. Không coi test C# hoặc DPAPI là kiểm thử Unity runtime, chưa chạy game/device thật.
+- Giới hạn: DPAPI chỉ trên Windows, không chuyển slot qua thiết bị/tài khoản Windows; macOS/Linux giữ RAM như trước, Android chưa mở luồng campaign. Không bảo đảm lưu qua mất điện/ổ đĩa hỏng, chưa đo latency ghi/khởi động trên thiết bị. Nếu slot hỏng hãy giữ tệp và chẩn đoán, không tự xóa hồ sơ hoặc mở máy chủ khác để bỏ qua.
+
 ### 22/12/2026 · Bố cục từng màn theo đặc tả thống nhất
 
 - Đảo: cột phải một trục (Cài đặt · Túi · ≡), biểu tượng cách mép ≥ 16 dp; dải tài nguyên + pill Thợ cao 38 dp căn tâm theo avatar; ba nút tròn cách nhau 16 dp; "Đã lưu" 12 sp trắng 65%; banner mạng 28 dp.
@@ -29,6 +43,14 @@
 - Codex đổi tên "Sách rồng"; tiến độ thành chip cạnh tiêu đề; hai cột 62/38, lưới 4 thẻ cùng cỡ; "Xem rồng" là nút chính.
 - Xây: chip "Thợ rảnh" cạnh ×; thẻ ảnh 34% → tên → giá + thời gian → Đã xây → đáy nút Xây hoặc nhãn trạng thái.
 - Hồ sơ rồng: chân dung một khung có mặt nạ cùng bán kính; dòng danh tính bỏ lặp tên loài; tab "Di truyền"; Bố/Mẹ song song; kỹ năng lưới 3 + 2 có ổ khóa/dấu +; ô trang bị khóa có ổ khóa mờ; chip "Nuôi rồng" (dev) cạnh tiêu đề Chăm sóc.
+
+### 22/12/2026 · Bảo vệ phiên chơi và tự kết nối lại trên bản Unity chung
+
+- Cùng Boot/IslandConnection/CommandBus và Realm đã có; không mở gate P2/P3/IAP hoặc đổi snapshot, token, API quyền tài sản. Phân biệt SESSION_IN_USE (409 có body đúng), AUTH_REQUIRED (525 có body đúng), SERVER_BUSY (503) và CLIENT_UPDATE_REQUIRED; proxy không có body phù hợp không bị coi là lỗi tài khoản. Không thử origin khác sau khi có phản hồi HTTP. Chỉ ghi nhận origin tốt sau handshake WebSocket.
+- Thông báo ngay khi mở game và màn trạng thái hiện hành có chữ VI/EN; phiên đang có chủ và mã truy cập sai chỉ thử lại bằng thao tác rõ ràng, không dùng luồng takeover của demo. Snapshot sai/không xác nhận được chặn ghi, không tự tạo đảo, không đoán kết quả. Tự retry lỗi vận chuyển/máy chủ bận trong cửa sổ 30 giây (1/2/4/8 giây, jitter 15%, tối đa 8s) theo đồng hồ đơn điệu, giữ đúng request ID/sequence/payload đang chờ; không thêm hàng đợi offline. Foreground không vượt backoff. Sau 30 giây dùng màn offline hiện hành.
+- Thêm bài thử C# với 2 worker, từ chối phiên trùng và token sai, worker thứ ba báo bận; phiên cũ còn đọc đúng UID/sequence. Kết nối lại, chặn ghi trước read, gửi lại đúng request PvE trả cùng receipt và sequence; DB chỉ có một battle input PvE, không có thao tác mới. Test thuần thêm lịch retry hết 30 giây, giới hạn, loại lỗi và chữ/CTA. Kiểm tại workspace: GameData/check-all, freeze, balance, 66 tools, LQA, Android isolation, Unity source guards, lifetime/culture, 5 QA và ad-free static đạt; Realm 43 pass/23 skip do thiếu DB/Redis/.NET. Không chạy assembly build cục bộ do thiếu dotnet. CI PR #344 (commit a8e1fabae415): 68/68 Realm pass, 0 skip (PostgreSQL/Redis, transport C# thật, PITR drill), C# Core/Domain 865 pass/1 skip, assembly compile, 66 tools, GameData/DTO/guard pass; load 16 × 10 drain/resume pass. Hai job Unity thiếu license nên bỏ qua EditMode/PlayMode.
+- Chưa có OAuth/Guest, force logout, xóa tài khoản, durable pending envelope qua khi tắt app; giữ lệnh trong RAM cùng phiên Unity. Chưa chạy Editor/PlayMode/thiết bị, chưa đo Wi-Fi/4G và p95 reconnect thật. Không coi backend CI là chứng nhận Mobile Reconnect hoặc Alpha.
+
 
 ### 22/12/2026 · Gộp Việc cần làm vào Nhiệm vụ
 
