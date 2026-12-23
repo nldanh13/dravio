@@ -262,11 +262,14 @@ internal static class Program
             Require(current.State.Account.Uid == uid && !current.State.World.Enabled && !current.State.Core.Enabled,
                 "P1 scope drifted");
         }
-        byte[] saved = IslandSnapshotCodec.EncodeView(current.State);
+        // Routine non-battle replies intentionally omit archive data. Compare
+        // like-for-like projections and verify the full archive independently.
+        byte[] saved = IslandSnapshotCodec.EncodeView(current.State, includeHistory: false);
         using (var reopened = new IslandSession(directory, () => now, expeditions: false, survival: false))
         {
             var restored = Project(reopened);
-            Require(restored.Sequence == current.Sequence && saved.SequenceEqual(IslandSnapshotCodec.EncodeView(restored.State)),
+            Require(restored.Sequence == current.Sequence && restored.State.Pve.History.Count == 0 &&
+                saved.SequenceEqual(IslandSnapshotCodec.EncodeView(restored.State, includeHistory: false)),
                 "FTUE save changed at same timestamp on reopen");
         }
         Require(new FileInfo(Path.Combine(directory, "island.sav")).Length > 0 &&
