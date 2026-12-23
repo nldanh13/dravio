@@ -18,6 +18,7 @@ namespace Dravio.UI.World
         VisualClearance[] _bounds = Array.Empty<VisualClearance>();
         VisualPath[] _paths = Array.Empty<VisualPath>();
         public int PathCount => _paths.Length;
+        public int StoneCount { get; private set; }
         public int VisibleCount { get; private set; }
 
         public static GroundDetails Create(Transform parent, int size, int span, int seed, Material material)
@@ -57,22 +58,12 @@ namespace Dravio.UI.World
             _initialized = true;
             VisibleCount = 0;
             var p = new ProcMesh();
-            // Same opaque batched mesh/material; a lighter narrow center
-            // and muted warm shoulders, no collider and no extra draw call.
-            foreach (var path in _paths)
-            {
-                var direction = new Vector2(path.X2-path.X1, path.Z2-path.Z1).normalized;
-                var side = new Vector2(-direction.y, direction.x);
-                V3 Point(float x, float z, float offset) => new V3(x+side.x*offset, .012f, z+side.y*offset);
-                float w = VisualPath.HalfWidth;
-                for (int strip = 0; strip < 3; strip++)
-                {
-                    float l = strip == 0 ? -w : strip == 1 ? -w*.64f : w*.64f;
-                    float r = strip == 0 ? -w*.64f : strip == 1 ? w*.64f : w;
-                    p.Quad(strip == 1 ? "trail" : "trailEdge", Point(path.X1,path.Z1,l), Point(path.X1,path.Z1,r),
-                        Point(path.X2,path.Z2,r), Point(path.X2,path.Z2,l));
-                }
-            }
+            // Rounded stepping stones share this opaque, vertex-colored mesh.
+            // The curved/staggered silhouettes leave small patches of lawn
+            // between them; no extra material, collider or object per stone.
+            var stones = VisualStoneLayout.Create(_paths);
+            StoneCount = stones.Length;
+            VisualStoneLayout.AppendMesh(p, stones);
             for (int i = 0; i < _candidates.Length; i++)
             {
                 if (!_shown[i]) continue;
@@ -101,16 +92,20 @@ namespace Dravio.UI.World
                         break;
                 }
             }
-            // Blend registered world palette entries so any selected skin
-            // controls the trail too; do not introduce a parallel palette.
-            var trail = Color.Lerp(WorldKit.Pal("sand", "#E6D29E"), WorldKit.Pal("mat.wood", "#9C6B3F"), .32f);
-            var edge = Color.Lerp(trail, WorldKit.Pal("ground", "#7BA257"), .42f);
+            // Sample the existing skin's stone, warm sand and lawn colors;
+            // do not change the grass material, sun or ambient lighting.
+            var rock = WorldKit.Pal("mat.rock", "#B6B3A0");
+            var sand = WorldKit.Pal("sand", "#E6D29E");
+            var ground = WorldKit.Pal("ground", "#7BA257");
+            var stone = Color.Lerp(Color.Lerp(rock, sand, .37f), ground, .13f);
             var next = OrganicIslandMesh.ColoredMesh(p, key =>
             {
                 switch (key)
                 {
-                    case "trail": return trail;
-                    case "trailEdge": return edge;
+                    case "stoneWarm": return stone;
+                    case "stoneSand": return Color.Lerp(stone, sand, .16f);
+                    case "stonePale": return Color.Lerp(stone, rock, .20f);
+                    case "stoneEdge": return Color.Lerp(stone, ground, .28f);
                     case "grass": return WorldKit.Pal("detail_grass", "#86A956");
                     case "grassLight": return WorldKit.Pal("detail_grass_light", "#B9D284");
                     case "flower": return WorldKit.Pal("detail_flower", "#FFF1AE");
