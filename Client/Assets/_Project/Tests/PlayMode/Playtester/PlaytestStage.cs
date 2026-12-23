@@ -11,6 +11,7 @@ using Dravio.Domain.State;
 using Dravio.UI.Kit;
 using Dravio.UI.Media;
 using Dravio.UI.Navigation;
+using Dravio.UI.Theme;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -18,18 +19,9 @@ using Object = UnityEngine.Object;
 
 namespace Dravio.Tests.Playtester
 {
-    /// <summary>Cờ chung giữa menu Editor và bot. SessionState còn nguyên khi Unity nạp lại domain để vào Play.</summary>
+    /// <summary>Đường dẫn chung giữa menu Editor và bot.</summary>
     public static class PlaytestFlags
     {
-        const string Armed = "Dravio.Playtest.Armed";
-
-        /// <summary>Menu bật cờ này. Không có cờ thì bot tự bỏ qua, để bộ PlayMode thường và CI không phải chạy nhiều phút.</summary>
-        public static bool Requested
-        {
-            get => SessionState.GetBool(Armed, false) || Environment.GetEnvironmentVariable("DRAVIO_PLAYTEST") == "1";
-            set => SessionState.SetBool(Armed, value);
-        }
-
         public static string Client => Directory.GetParent(Application.dataPath).FullName;
         public static string Shots => Path.Combine(Client, "Temp", "PlaytestShots");
         /// <summary>Library/ nằm ngoài git và không bị xóa khi đóng Unity như Temp/.</summary>
@@ -61,6 +53,9 @@ namespace Dravio.Tests.Playtester
             PlayModeWindow.GetRenderingResolution(out _width, out _height);
             PlayModeWindow.SetViewType(PlayModeWindow.PlayModeViewTypes.GameView);
             Application.runInBackground = true;
+            // Bootstrap của game không chạy trong cảnh kiểm thử, nên bot tự nạp skin để ảnh giống bản thật.
+            Skin.ShowSlotNames = false;
+            Skin.Init();
             Application.logMessageReceived += OnLog;
             if (Object.FindAnyObjectByType<EventSystem>() == null)
                 _events = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
