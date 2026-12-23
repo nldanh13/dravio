@@ -75,7 +75,7 @@ jobs:
         env:
           DRAVIO_ISLAND_SERVER: ${{ github.workspace }}/Backend/IslandServer/bin/Release/net8.0/Dravio.IslandServer
         run: |
-          node staging-load.mjs 20 180 | tee staging-summary.json
+          node test/staging-load.mjs 20 180 | tee staging-summary.json
       - name: Install locked Realm dependencies
         run: npm ci --ignore-scripts
         working-directory: Backend/Realm

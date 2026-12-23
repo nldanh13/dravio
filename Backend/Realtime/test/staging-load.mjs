@@ -4,11 +4,11 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
-import { isAbsolute, join } from 'node:path';
+import { isAbsolute, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { setTimeout as wait } from 'node:timers/promises';
-import { backup, restore } from './staging-backup.mjs';
-import { hash } from './staging.mjs';
+import { backup, restore } from '../staging-backup.mjs';
+import { hash } from '../staging.mjs';
 delete process.env.DEBUG;
 const { Client } = await import('@colyseus/sdk');
 
@@ -86,8 +86,10 @@ async function withHost(root, action) {
   };
   for (const key of ['PATH','HOME','TMPDIR','DOTNET_ROOT','DOTNET_ROOT_X64','DRAVIO_ISLAND_SERVER'])
     if (process.env[key]) env[key] = process.env[key];
-  const host = spawn(process.execPath,['server.mjs'],{cwd:import.meta.dirname,env,stdio:['ignore','pipe','ignore']});
+  const host = spawn(process.execPath,['server.mjs'],{cwd:resolve(import.meta.dirname,'..'),env,stdio:['ignore','pipe','pipe']});
   const exited = once(host,'exit');
+  let stderr = '';
+  host.stderr.on('data', bytes => { if (stderr.length < 65536) stderr += bytes.toString(); });
   try {
     const [line] = await deadline(Promise.race([once(host.stdout,'data'),exited]));
     const port = Number(line);
@@ -106,7 +108,10 @@ async function withHost(root, action) {
   } finally {
     if (host.exitCode === null) host.kill();
     const timer = setTimeout(()=>host.kill('SIGKILL'),8000);
-    try { assert.equal((await exited)[0],0); } finally { clearTimeout(timer); }
+    try {
+      assert.equal((await exited)[0],0);
+      assert.ok(!stderr.includes(root) && !/[a-f0-9]{64}/.test(stderr));
+    } finally { clearTimeout(timer); }
   }
 }
 
@@ -153,7 +158,7 @@ async function run() {
         };
         if(!resume) {
           await assert.rejects(client.create('island_p1',{token:randomBytes(32).toString('hex'),p1_alpha:1}),{code:525});
-          const r=await fetch(origin+'/matchmake/create/island',{method:'POST',body:'{}'});
+          const r=await fetch(origin+'/matchmake/create/island',{method:'POST',body:'{}',signal:AbortSignal.timeout(5000)});
           assert.equal(r.status,400);
         }
         await measure(resume?'restore':'open',connect,5);
@@ -173,6 +178,7 @@ async function run() {
             await measure('read',async u=>assert.equal(inspect(await send(u.room),1n),u.uid));
             const status=await health();
             assert.equal(status.workers,n); assert.equal(status.sockets,n);
+            assert.ok(status.workerRssBytes > 0);
             samples.push(status);
             await wait(3000);
           }
@@ -182,7 +188,7 @@ async function run() {
         if (!resume) {
           stage='admission spam guard';
           const replies=await Promise.all(Array.from({length:80},()=>fetch(origin+'/matchmake/create/island_p1',{
-            method:'POST',headers:{'Content-Type':'application/json'},
+            method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(5000),
             body:JSON.stringify({token:randomBytes(32).toString('hex'),p1_alpha:1})
           })));
           await Promise.all(replies.map(r=>r.arrayBuffer()));

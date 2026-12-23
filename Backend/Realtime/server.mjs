@@ -67,6 +67,7 @@ function islandRoom({ token, executable, directory, p1Only, invitations, stats }
     }
 
     async onCreate() {
+      if (invitations && stats.rooms >= 64) { stats.throttled++; throw new ServerError(429, 'Try later'); }
       if (!invitations) {
         if (owner) throw new ServerError(409, 'Island in use');
         owner = this;
@@ -240,10 +241,11 @@ async function main() {
   let sockets = 0;
   let stopping = false;
   if (closedAlpha) {
+    const allowUpgrade = bucket(64,12);
     const upgrades = http.listeners('upgrade');
     http.removeAllListeners('upgrade');
     http.on('upgrade', (req, socket, head) => {
-      if (sockets >= 64 || stopping) {
+      if (sockets >= 64 || stopping || !allowUpgrade()) {
         stats.throttled++;
         socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n');
         return;
