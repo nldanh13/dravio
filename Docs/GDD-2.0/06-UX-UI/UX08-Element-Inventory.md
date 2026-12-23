@@ -26,7 +26,7 @@ Phần chung của mọi màn toàn phần (không nhắc lại ở từng màn)
 ### A1. `boot` — W52
 | Mã | Loại | Nội dung | Cỡ | Vị trí | Trạng thái | Khi chạm |
 |---|---|---|---|---|---|---|
-| `boot.logo` | ảnh | Logo Dravio | 160 cao | G | — | — |
+| `boot.logo` | ảnh | Logo Wings to Light | 160 cao | G | — | — |
 | `boot.progress` | C-10 | Thanh tải theo bước thật | 12 cao, 50% rộng | DG | chạy · dừng | — |
 | `boot.tip` | chữ | Mẹo ngắn ≤ 80 ký tự | 16 sp | DG | — | — |
 | `boot.retry` | C-01b | "Thử lại" | 48 | DG | ẩn · hiện khi lỗi mạng | Chạy lại bước lỗi |
@@ -45,7 +45,7 @@ Phần chung của mọi màn toàn phần (không nhắc lại ở từng màn)
 ### A3. `region_gate` — W58
 | Mã | Loại | Nội dung | Cỡ | Vị trí | Trạng thái | Khi chạm |
 |---|---|---|---|---|---|---|
-| `region.title` | chữ | "Chào mừng tới Dravio" | 26 sp | TG | — | — |
+| `region.title` | chữ | "Chào mừng tới Wings to Light" | 26 sp | TG | — | — |
 | `region.region_label` | chữ | "Khu vực: Việt Nam" (từ cửa hàng) | 12 sp | TG | — | — |
 | `region.birth_year` | bánh xe chọn | Năm sinh, mặc định trống | 56 | G | trống · đã chọn · lỗi | Mở bánh xe |
 | `region.tos_check` | ô tích | "Tôi đồng ý Điều khoản dịch vụ" | 48 | G | chưa tích · tích | Đổi |

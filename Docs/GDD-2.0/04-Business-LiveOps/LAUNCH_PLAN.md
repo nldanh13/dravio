@@ -28,7 +28,7 @@
 - Tổng hợp câu hỏi, lỗi và clip có đồng ý sau mỗi lứa. Đợt 30–50 người dùng để tìm vấn đề; gate chuyển Beta giữ cỡ mẫu và KPI hiện hành.
 
 ## 4. Trang cửa hàng (ASO)
-- **Tên:** "Dravio: Dragon Island" (đề xuất; tra trùng trước).
+- **Tên:** tiêu đề ngắn, cũng là tên trong game: "Wings to Light". Tiêu đề đầy đủ có thể dùng trên Google Play và App Store: "Wings to Light: Dragon Island" (29 ký tự, giới hạn 30). Dùng nguyên tên này ở mọi ngôn ngữ, không dịch. Tra trùng nhãn hiệu trước khi công bố.
 - **Mô tả ngắn (80 ký tự):** Hatch, breed and evolve unique dragons on your own island.
 - **Ảnh:** 5–8 ảnh ngang: rồng nở, phả hệ, tiến hóa, đảo, trận PvE, codex. Chữ to trên ảnh.
 - **Video:** 30 giây, 5 giây đầu là cảnh trứng nở.

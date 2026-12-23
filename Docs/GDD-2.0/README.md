@@ -1,4 +1,4 @@
-# Dravio — GDD 2.0: Bộ thiết kế gameplay
+# Wings to Light — GDD 2.0: Bộ thiết kế gameplay
 
 **Bản đặc tả baseline hoàn thành ngày 2026-12-05.** 1.150 mục (1.148 ID đánh số và 2 lựa chọn độc lập), 24/24 nhóm; giữ nguyên 547 quyết định có sẵn trên main, bổ sung 603 quyết định theo ủy quyền. Đây là thiết kế hoàn thành phạm vi quyết định, chưa phải game đã triển khai hoặc cân bằng kiểm chứng.
 
@@ -15,7 +15,7 @@
 |[07-Animation](07-Animation/README.md)|Thiết kế animation: 10 rig, 25 định nghĩa clip cơ sở và 49 clip mở rộng, state machine, đồng bộ trận 10 bước/giây, VFX, ngân sách và pipeline sinh bằng code|
 |[08-Chat](08-Chat/README.md)|Khung chat và bạn bè: kênh thế giới, liên minh, nhóm, tin riêng, hệ thống; quản lý bạn bè; 11 mã màn riêng, 23 wireframe; kiểm duyệt và bảo vệ trẻ em; backend Supabase Realtime. **Tạm dừng (P3)**|
 
-Mỗi README thư mục liệt kê tài liệu và trạng thái. Người mới đọc trước [Đọc nhanh Dravio](../DOC-NHANH.md) và [Tóm tắt một trang](00-Product/ONE_PAGER.md). Mã nhóm D01–D24 giữ nguyên khi đổi thư mục.
+Mỗi README thư mục liệt kê tài liệu và trạng thái. Người mới đọc trước [Đọc nhanh Wings to Light](../DOC-NHANH.md) và [Tóm tắt một trang](00-Product/ONE_PAGER.md). Mã nhóm D01–D24 giữ nguyên khi đổi thư mục.
 
 ## Điểm vào triển khai duy nhất
 

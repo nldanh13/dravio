@@ -232,7 +232,7 @@ async function main() {
     transport, greet: false, gracefullyShutdown: false,
     logger: {
       debug() {}, info() {}, trace() {}, warn() {},
-      error() { process.stderr.write('Dravio realtime connection error.\n'); },
+      error() { process.stderr.write('Wings to Light realtime connection error.\n'); },
     },
   });
   matchMaker.controller.exposedMethods = ['create'];
@@ -306,6 +306,6 @@ async function main() {
 
 main().catch(() => {
   // Do not forward process errors, paths or the parent configuration.
-  process.stderr.write('Dravio realtime startup failed. Check server configuration and port.\n');
+  process.stderr.write('Wings to Light realtime startup failed. Check server configuration and port.\n');
   process.exit(1);
 });

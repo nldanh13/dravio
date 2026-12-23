@@ -1852,16 +1852,16 @@
   "Progress is saved on the local server on this device."
  ],
  "ui.campaign.locked": [
-  "Không mở được bản lưu. Hãy đóng cửa sổ Dravio khác rồi thử lại.",
-  "Could not open the save. Close any other Dravio window, then retry."
+  "Không mở được bản lưu. Hãy đóng cửa sổ Wings to Light khác rồi thử lại.",
+  "Could not open the save. Close any other Wings to Light window, then retry."
  ],
  "ui.campaign.manage": [
   "Quản lý đảo",
   "Manage island"
  ],
  "ui.campaign.missing": [
-  "Bản cài đặt thiếu tệp cần thiết. Hãy cài lại Dravio.",
-  "This installation is missing a required file. Please reinstall Dravio."
+  "Bản cài đặt thiếu tệp cần thiết. Hãy cài lại Wings to Light.",
+  "This installation is missing a required file. Please reinstall Wings to Light."
  ],
  "ui.campaign.older": [
   "Trong lúc bạn đi vắng, {n} rồng đã lớn thêm.",
@@ -1896,8 +1896,8 @@
   "Your island receives live updates from the server."
  ],
  "ui.campaign.realtime_failed": [
-  "Không kết nối được với Dravio. Kiểm tra mạng rồi thử lại.",
-  "Could not reach Dravio. Check your connection, then retry."
+  "Không kết nối được với Wings to Light. Kiểm tra mạng rồi thử lại.",
+  "Could not reach Wings to Light. Check your connection, then retry."
  ],
  "ui.campaign.resume": [
   "Chơi tiếp",
@@ -2292,8 +2292,8 @@
   "Open deletion page"
  ],
  "ui.del.request": [
-  "Yêu cầu xóa tài khoản Dravio\nMã người chơi: {id}\nBản game: {v}",
-  "Dravio account deletion request\nPlayer ID: {id}\nGame version: {v}"
+  "Yêu cầu xóa tài khoản Wings to Light\nMã người chơi: {id}\nBản game: {v}",
+  "Wings to Light account deletion request\nPlayer ID: {id}\nGame version: {v}"
  ],
  "ui.del.step": [
   "Bước {n}/3",
@@ -2448,8 +2448,8 @@
   "Running jobs keep going."
  ],
  "ui.exit.title": [
-  "Thoát Dravio?",
-  "Quit Dravio?"
+  "Thoát Wings to Light?",
+  "Quit Wings to Light?"
  ],
  "ui.gate.birth": [
   "Năm sinh",
@@ -2492,8 +2492,8 @@
   "I agree to the Terms of Service"
  ],
  "ui.gate.title": [
-  "Chào mừng tới Dravio",
-  "Welcome to Dravio"
+  "Chào mừng tới Wings to Light",
+  "Welcome to Wings to Light"
  ],
  "ui.gate.too_young": [
   "Bạn cần lớn hơn để chơi.",
@@ -3592,8 +3592,8 @@
   "The game does not read your contacts, location, photos or microphone. We do not sell personal data."
  ],
  "ui.legal.privacy.3.h": [
-  "Dravio không lấy gì",
-  "What Dravio does not collect"
+  "Wings to Light không lấy gì",
+  "What Wings to Light does not collect"
  ],
  "ui.legal.privacy.4.b": [
   "Game dành cho người từ 13 tuổi. Năm sinh bạn nhập chỉ kiểm tra trên máy, không lưu và không gửi đi.",
@@ -3624,8 +3624,8 @@
   "Privacy Policy"
  ],
  "ui.legal.terms.1.b": [
-  "Khi chơi Dravio, bạn đồng ý với điều khoản này và Chính sách quyền riêng tư. Nếu không đồng ý, vui lòng không chơi.",
-  "By playing Dravio you agree to these terms and the Privacy Policy. If you do not agree, please do not play."
+  "Khi chơi Wings to Light, bạn đồng ý với điều khoản này và Chính sách quyền riêng tư. Nếu không đồng ý, vui lòng không chơi.",
+  "By playing Wings to Light you agree to these terms and the Privacy Policy. If you do not agree, please do not play."
  ],
  "ui.legal.terms.1.h": [
   "Chấp nhận",
@@ -5080,8 +5080,8 @@
   "(time not announced)"
  ],
  "ui.sys.force_update_body": [
-  "Phiên bản hiện tại đã cũ. Vui lòng cập nhật Dravio từ cửa hàng chính thức để tiếp tục.",
-  "Your app version is outdated. Update Dravio from the official store to continue."
+  "Phiên bản hiện tại đã cũ. Vui lòng cập nhật Wings to Light từ cửa hàng chính thức để tiếp tục.",
+  "Your app version is outdated. Update Wings to Light from the official store to continue."
  ],
  "ui.sys.force_update_title": [
   "Cần cập nhật phiên bản mới",
@@ -5096,16 +5096,16 @@
   "Server Maintenance"
  ],
  "ui.sys.offline_body": [
-  "Dravio cần kết nối internet. Đang thử kết nối lại với máy chủ...",
-  "Dravio requires an internet connection. Reconnecting to server..."
+  "Wings to Light cần kết nối internet. Đang thử kết nối lại với máy chủ...",
+  "Wings to Light requires an internet connection. Reconnecting to server..."
  ],
  "ui.sys.offline_title": [
   "Mất kết nối mạng",
   "Connection Lost"
  ],
  "ui.sys.pending_storage_body": [
-  "Không gửi thêm lệnh. Hãy đóng rồi mở lại Dravio bằng đúng tài khoản/máy chủ để khôi phục.",
-  "No new commands will be sent. Close and reopen Dravio with the original account/server to recover."
+  "Không gửi thêm lệnh. Hãy đóng rồi mở lại Wings to Light bằng đúng tài khoản/máy chủ để khôi phục.",
+  "No new commands will be sent. Close and reopen Wings to Light with the original account/server to recover."
  ],
  "ui.sys.pending_storage_title": [
   "Lệnh đang chờ chưa xác nhận",
@@ -5116,16 +5116,16 @@
   "The invite is no longer valid. Close and reopen the game to enter a new code for the same realm. Any saved pending command is retained."
  ],
  "ui.sys.reconnecting_body": [
-  "Mạng đang chập chờn. Dravio đang tự nối lại, việc trên đảo vẫn chạy tiếp.",
-  "Your connection is unstable. Dravio is reconnecting; work on your island keeps going."
+  "Mạng đang chập chờn. Wings to Light đang tự nối lại, việc trên đảo vẫn chạy tiếp.",
+  "Your connection is unstable. Wings to Light is reconnecting; work on your island keeps going."
  ],
  "ui.sys.reconnecting_title": [
   "Đang nối lại",
   "Reconnecting"
  ],
  "ui.sys.session_in_use_body": [
-  "Hãy đóng phiên chơi trước rồi thử lại. Dravio không tự chiếm phiên.",
-  "Close the previous game session, then retry. Dravio will not take it over."
+  "Hãy đóng phiên chơi trước rồi thử lại. Wings to Light không tự chiếm phiên.",
+  "Close the previous game session, then retry. Wings to Light will not take it over."
  ],
  "ui.sys.session_in_use_title": [
   "Tài khoản đang mở ở phiên khác",
@@ -5144,8 +5144,8 @@
   "No store link in this build yet"
  ],
  "ui.sys.sync_blocked_body": [
-  "Dravio không gửi thêm lệnh. Hãy đồng bộ lại trước khi tiếp tục.",
-  "Dravio will not send new commands. Retry sync before continuing."
+  "Wings to Light không gửi thêm lệnh. Hãy đồng bộ lại trước khi tiếp tục.",
+  "Wings to Light will not send new commands. Retry sync before continuing."
  ],
  "ui.sys.sync_blocked_title": [
   "Chưa xác nhận được dữ liệu đảo",

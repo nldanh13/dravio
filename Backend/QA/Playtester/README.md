@@ -1,4 +1,4 @@
-# Dravio Automated Playtester
+# Wings to Light Automated Playtester
 
 Công cụ QA. Không sửa code game, `GameData` hay save thật của người chơi.
 

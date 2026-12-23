@@ -1,4 +1,4 @@
-# Dravio — Mô hình kiếm tiền V2 (MONETIZATION_V2)
+# Wings to Light — Mô hình kiếm tiền V2 (MONETIZATION_V2)
 
 Ngày 2026-12-08. Đây là **thiết kế ứng viên**, không phải bảng giá chính thức, không có shop, không có thanh toán và không bật gì. Mọi thứ vẫn F2P tới hết beta và chỉ có thể bán sau cổng G2 soft launch ([BUS](MONETIZATION-SOCIAL-ROADMAP.md) §6). Số liệu và cờ nằm ở [monetization-v2.json](../../../GameData/design/monetization-v2.json), kiểm bằng `validate-monetization-v2.mjs`. [CURRENT](../../CURRENT.md) vẫn là nguồn quyền cao nhất.
 

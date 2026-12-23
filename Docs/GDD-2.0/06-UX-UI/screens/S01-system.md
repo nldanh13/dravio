@@ -19,7 +19,7 @@ Bố cục chung: nền tối phủ toàn màn, minh họa 120 dp, tiêu đề 2
 | Màn | Tiêu đề | Thân | Nút | Hành vi |
 |---|---|---|---|---|
 | S02 `force_update` | "Đã có bản mới" | "Cập nhật để tiếp tục chơi. Đảo và rồng của bạn được giữ an toàn." | **Cập nhật** (mở cửa hàng) | — |
-| S03 `maintenance` | "Dravio đang bảo trì" | "Dự kiến xong lúc {giờ địa phương}." | **Thử lại** · Trang cộng đồng | Tự thử lại mỗi 60 giây; giữa phiên: banner C-19 báo trước 15 phút |
+| S03 `maintenance` | "Wings to Light đang bảo trì" | "Dự kiến xong lúc {giờ địa phương}." | **Thử lại** · Trang cộng đồng | Tự thử lại mỗi 60 giây; giữa phiên: banner C-19 báo trước 15 phút |
 | S09 `session_replaced` | "Tài khoản đang mở ở máy khác" | "Việc đang chạy không bị ảnh hưởng." | **Vào lại trên máy này** | Vào lại → đá phiên máy kia, chạy lại S01 bước 3–5 |
 | S11 `offline_full` | "Mất kết nối" | "Kiểm tra mạng rồi thử lại. Việc đang chạy vẫn tiếp tục." | **Thử lại** | Hiện sau 30 giây mất mạng; tự thử lại 5 → 10 → 20 → 30 giây |
 | S12 `playtime_limit` | "Hôm nay bạn đã chơi đủ {60} phút" | "Hẹn gặp lại lúc {00:00}." + 3 dòng việc đang chạy và giờ xong | **Đóng game** | Toast cảnh báo ở mốc 30 và 5 phút còn lại; đang trong trận thì cho xong trận (≤ 3 phút) |

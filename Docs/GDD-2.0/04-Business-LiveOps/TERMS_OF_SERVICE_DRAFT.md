@@ -1,4 +1,4 @@
-# Điều khoản sử dụng Dravio — bản nháp
+# Điều khoản sử dụng Wings to Light — bản nháp
 
 > **Bản nháp nội bộ, chưa có hiệu lực.** Cần luật sư xem trước khi công bố. Phần trong `[ngoặc vuông]` điền khi có thông tin. Viết theo đề cương trong [pháp lý](LEGAL_COMPLIANCE.md) §3.2. Khi công bố cần bản tiếng Anh tương đương.
 
@@ -6,7 +6,7 @@
 **Nhà cung cấp:** [Tên công ty], [địa chỉ], [email hỗ trợ]
 
 ## 1. Chấp nhận điều khoản
-Khi tải, cài đặt hoặc chơi Dravio, bạn đồng ý với các điều khoản này và [Chính sách quyền riêng tư](PRIVACY_POLICY_DRAFT.md). Nếu không đồng ý, vui lòng không sử dụng.
+Khi tải, cài đặt hoặc chơi Wings to Light, bạn đồng ý với các điều khoản này và [Chính sách quyền riêng tư](PRIVACY_POLICY_DRAFT.md). Nếu không đồng ý, vui lòng không sử dụng.
 
 ## 2. Độ tuổi
 Bạn phải từ [13] tuổi trở lên. Người chưa đủ tuổi thành niên theo pháp luật nơi cư trú cần cha mẹ hoặc người giám hộ đồng ý. Tại Việt Nam áp dụng thêm quy định xác minh và giới hạn giờ chơi.

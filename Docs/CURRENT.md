@@ -1,10 +1,12 @@
-# Dravio — CURRENT: P1 spec freeze 1.0
+# Wings to Light — CURRENT: P1 spec freeze 1.0
+
+Tên hiển thị của game là **Wings to Light** ở mọi ngôn ngữ (tên cũ: Dravio, đổi ngày 23/12/2026). Tên repo, thư mục, namespace và ID nội bộ giữ `dravio`.
 
 **Đây là điểm vào duy nhất cho việc lập trình và kiểm thử P0–P1.** Trang này không có nghĩa là đã được duyệt production, Alpha hay cân bằng cuối.
 
 Trang này chốt phạm vi của profile `release_candidate` tính từ commit 11f52f3. Trong cùng đợt freeze, chỉ hiệu chỉnh số liệu boss và sản lượng vàng cuối game, không bật nội dung nào đang tắt. Bản này thay toàn bộ chuỗi cập nhật CURRENT trước đây, không cộng dồn. [Lịch sử trước freeze](CURRENT-HISTORY-2026-12-07.md) chỉ dùng để truy vết. [Manifest](../GameData/implementation-profile.json) là nguồn cấu hình duy nhất. [Freeze lock](../GameData/p1-freeze.json) chỉ khóa nội dung file, không chứa bảng giá hay luật thứ hai.
 
-Người mới nên đọc `Docs/DOC-NHANH.md` (Đọc nhanh Dravio) trước. Trang đó có bảng giải thích các viết tắt dùng ở đây.
+Người mới nên đọc `Docs/DOC-NHANH.md` (Đọc nhanh Wings to Light) trước. Trang đó có bảng giải thích các viết tắt dùng ở đây.
 
 ## 1. Cách đọc bắt buộc
 

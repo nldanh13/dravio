@@ -4,7 +4,7 @@
 
 ## 1. Vì sao cần
 
-Dravio có hai giới hạn có chủ ý:
+Wings to Light có hai giới hạn có chủ ý:
 - **Người chơi không điều khiển tay trong trận.** Máy chủ tính trận, máy khách chỉ chiếu lại.
 - **Trần sức mạnh chặt.** Hệ số độ hiếm chỉ từ 1,00 tới 1,25, không bán sức mạnh, không có "điểm lực chiến".
 

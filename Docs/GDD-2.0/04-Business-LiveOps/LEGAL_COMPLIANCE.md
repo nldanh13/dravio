@@ -5,7 +5,7 @@
 ## 1. Việt Nam — Nghị định 147/2024/NĐ-CP
 
 ### 1.1 Phân loại
-| Loại | Định nghĩa | Thủ tục | Dravio |
+| Loại | Định nghĩa | Thủ tục | Wings to Light |
 |---|---|---|---|
 | G1 | Nhiều người chơi tương tác với nhau qua máy chủ | Giấy phép G1 và quyết định phát hành từng game | Có thể khi bật tương tác liên UID (kể cả cấu trúc/gián tiếp); cần phân loại theo chức năng thực tế |
 | G2 | Người chơi chỉ tương tác với máy chủ | Giấy chứng nhận và thông báo phát hành | Ứng viên P0–P2 nếu chỉ tương tác với server; cần xác nhận, không miễn thủ tục |
@@ -27,7 +27,7 @@ Nguồn: [Điều 39](https://thuviennhadat.vn/phap-luat/de-duoc-cap-giay-phep-t
 | An ninh, sao lưu, dự phòng | D23 | Bổ sung kế hoạch sao lưu và khôi phục |
 
 ### 1.3 Xếp hạng tuổi Việt Nam
-Tự phân loại 00+, 12+, 16+, 18+ và ghi trong hồ sơ. Với giọng văn và phong cách đề xuất ([cốt truyện](../02-World-Art-Audio/LORE.md)), Dravio nhắm **12+**: chiến đấu kiểu hoạt hình, không máu, tiếng va chạm nhẹ.
+Tự phân loại 00+, 12+, 16+, 18+ và ghi trong hồ sơ. Với giọng văn và phong cách đề xuất ([cốt truyện](../02-World-Art-Audio/LORE.md)), Wings to Light nhắm **12+**: chiến đấu kiểu hoạt hình, không máu, tiếng va chạm nhẹ.
 
 ### 1.4 Theo dõi
 - Dự thảo sửa Nghị định 147 (13/07/2026) bỏ giấy phép kép nhưng giữ yêu cầu doanh nghiệp trong nước; tài liệu vận động của CCIA cho biết dự thảo còn yêu cầu máy chủ G1 đặt tại Việt Nam ([CCIA](https://ccianet.org/wp-content/uploads/securepdfs/2026/07/2026-07-30-Vietnams-Online-Services-Reforms-Leave-Gaming-Barriers-Unresolved.pdf)). Cần đối chiếu văn bản gốc.
@@ -75,7 +75,7 @@ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, hiệu lực 01/01/2026 ([
 - Lập công ty TNHH (đề xuất) có ngành nghề phần mềm và trò chơi điện tử trên mạng.
 - Cần kế toán cho thuế giá trị gia tăng, thuế thu nhập doanh nghiệp, và khoản thuế Google khấu trừ/kê khai thay. Chưa nghiên cứu sâu; hỏi kế toán.
 - Sổ giấy phép cho mọi asset, font, nhạc mua hoặc tải về; nếu sau này có cộng tác viên thì cần hợp đồng chuyển giao quyền tác giả.
-- Nhãn hiệu "Dravio": nộp ở nhóm 9 và 41; xử lý khoảng 12–18 tháng, hiệu lực 10 năm ([Luật Việt An](https://luatvietan.vn/thoi-han-xu-ly-don-dang-ky-nhan-hieu.html)).
+- Nhãn hiệu "Wings to Light": nộp ở nhóm 9 và 41; xử lý khoảng 12–18 tháng, hiệu lực 10 năm ([Luật Việt An](https://luatvietan.vn/thoi-han-xu-ly-don-dang-ky-nhan-hieu.html)).
 
 ## 5. Danh sách việc
 - [ ] Chọn thị trường đầu tiên ([kế hoạch phát hành](LAUNCH_PLAN.md)).
@@ -100,4 +100,4 @@ Xử lý yêu cầu theo job có thể chạy lại. Khóa ghi mới, thu hồi 
 Kiểm thử xóa hai lần, lỗi giữa các bước, giao dịch đồng thời và trường hợp con của tài khoản khác còn tham chiếu tổ tiên. Xác minh tài khoản cũ mất quyền truy cập, phả hệ còn truy được trong quyền cho phép và số dư tổng hợp vẫn đối soát được. Đối chiếu [chính sách Google Play](https://support.google.com/googleplay/android-developer/answer/10144311) và [Luật 91/2025/QH15](https://vanban.chinhphu.vn/?pageid=27160&docid=214590) khi duyệt chính sách lưu giữ cho từng thị trường.
 
 ## PRIVACY_RETENTION_V1 — gate V3
-[Gate V3](../00-Product/DRAVIO-READINESS-V3.md): phân loại G1/G2 và hồ sơ quốc gia theo chức năng thực tế, giữ VN chưa duyệt. Không coi 24 tháng là nghĩa vụ toàn cầu; xác nhận purpose/legal basis/expiry/legal hold theo từng khu vực và loại dữ liệu. Tách định danh không tự tạo dữ liệu ẩn danh, cần xét nội dung tự nhận diện và backup. Chat P3+ chưa có schema/runtime. Clearance Dravio ở thị trường mục tiêu trước công bố lớn; chưa tra cứu hoặc nộp đơn.
+[Gate V3](../00-Product/DRAVIO-READINESS-V3.md): phân loại G1/G2 và hồ sơ quốc gia theo chức năng thực tế, giữ VN chưa duyệt. Không coi 24 tháng là nghĩa vụ toàn cầu; xác nhận purpose/legal basis/expiry/legal hold theo từng khu vực và loại dữ liệu. Tách định danh không tự tạo dữ liệu ẩn danh, cần xét nội dung tự nhận diện và backup. Chat P3+ chưa có schema/runtime. Clearance Wings to Light ở thị trường mục tiêu trước công bố lớn; chưa tra cứu hoặc nộp đơn.

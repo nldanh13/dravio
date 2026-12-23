@@ -1,4 +1,4 @@
-# Chính sách quyền riêng tư Dravio — bản nháp
+# Chính sách quyền riêng tư Wings to Light — bản nháp
 
 > **Bản nháp nội bộ, chưa có hiệu lực.** Cần luật sư xem trước khi công bố. Phần trong `[ngoặc vuông]` điền khi có thông tin. Viết theo đề cương trong [pháp lý](LEGAL_COMPLIANCE.md) §3.1 và các quyết định D23. Khi công bố cần bản tiếng Anh tương đương.
 
@@ -6,7 +6,7 @@
 **Bên kiểm soát dữ liệu:** [Tên công ty], [địa chỉ], email [privacy@...]
 
 ## 1. Phạm vi
-Chính sách này áp dụng cho trò chơi Dravio trên Android, trang web [dravio...] và các kênh hỗ trợ chính thức.
+Chính sách này áp dụng cho trò chơi Wings to Light trên Android, trang web [dravio...] và các kênh hỗ trợ chính thức.
 
 ## 2. Dữ liệu chúng tôi thu thập
 | Loại | Ví dụ | Khi nào | Bắt buộc? |

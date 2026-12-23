@@ -2,35 +2,35 @@
 
 **Trạng thái:** đã chốt theo ủy quyền của Duy Anh (2026-12-06: "Bạn hãy chốt các phương án giúp"). Mỗi quyết định ghi nguồn và lý do; số đo thật ở bước A0 trên máy hạng thấp có thể đổi lại quyết định nào ghi "đo lại ở A0".
 
-Nhãn nguồn: **[Nền tảng]** tài liệu chính thức của Unity hoặc Android · **[Nghiên cứu]** sách, bài nói GDC/SIGGRAPH, bài phân tích của người làm game · **[Suy luận]** áp dụng của Dravio, chưa có số đo riêng.
+Nhãn nguồn: **[Nền tảng]** tài liệu chính thức của Unity hoặc Android · **[Nghiên cứu]** sách, bài nói GDC/SIGGRAPH, bài phân tích của người làm game · **[Suy luận]** áp dụng của Wings to Light, chưa có số đo riêng.
 
 ---
 
 ## 1. Người làm game xử lý animation như thế nào
 
 ### 1.1 Nguyên tắc chuyển động trong game
-| Nguồn | Họ làm gì | Dravio áp dụng |
+| Nguồn | Họ làm gì | Wings to Light áp dụng |
 |---|---|---|
 | Jonathan Cooper, *Game Anim: Video Game Animation Explained*, chương 12 nguyên tắc ([Game Developer trích](https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games)) **[Nghiên cứu]** | Đà chuẩn bị (anticipation) ngắn thì đòn nhẹ bẫng, dài thì nhân vật chậm phản hồi. Đòn của **địch** cố ý chuẩn bị lâu (telegraph) để người chơi kịp đọc; đòn càng mạnh chuẩn bị càng lâu. Pha lắng (follow-through) ít ràng buộc gameplay hơn nên là chỗ thêm "trọng lượng". Hành động phải phóng đại ("plusing") và có bóng đen rõ để đọc được từ xa | Đòn thường của rồng chuẩn bị 0,4 s cố định theo dữ liệu (`basic_attacks.json`); boss chuẩn bị 1,5–2,0 s. Trọng lượng của Thạch long đặt ở pha lắng (6 khung), không kéo dài pha chuẩn bị. Tư thế chính phải đọc được bằng bóng đen (AN07 §14) |
 | Bài phân tích hitstop của critpoints ([nguồn](https://critpoints.net/2017/05/17/hitstophitfreezehitlaghitpausehitshit/)) **[Nghiên cứu]** | Dừng hình ngắn đúng lúc trúng đòn để người chơi kịp thấy đòn đã trúng và cảm thấy lực. Street Fighter 2 dừng cả hai nhân vật khoảng 10 khung; thiếu hitstop (Dark Souls 2) thì đòn khó nhận ra | Giữ tư thế đánh 2 khung ở `ev_contact` (AN07 §6). Vì trận là phát lại có thời gian cố định, hitstop **chỉ dừng tư thế, không dừng đồng hồ trận** và nằm sẵn trong clip |
 | Hướng dẫn đi bốn chân ([Game Developer: Animating four-legged beasts](https://gamedeveloper.com/art/animating-four-legged-beasts)) **[Nghiên cứu]** | Thứ tự đặt chân: sau trái → trước trái → sau phải → trước phải. Hông và ngực như hai quả bóng nảy lệch pha, đầu là quả bóng thứ ba. Chu kỳ phải đối xứng, nếu không bước đi bị giật; chân đi theo đường cong, không đi thẳng | AN07 §2.1 dùng đúng thứ tự này và cho ngực thấp nhất lệch 25 % chu kỳ so với hông; script sinh clip kiểm tra đối xứng hai nửa chu kỳ |
 
 ### 1.2 Animation bằng code và ít keyframe
-| Nguồn | Họ làm gì | Dravio áp dụng |
+| Nguồn | Họ làm gì | Wings to Light áp dụng |
 |---|---|---|
-| David Rosen (Wolfire), GDC 2014 *Animation Bootcamp: An Indie Approach to Procedural Animation* ([GDC Vault](https://gdcvault.com/play/1020049/Animation-Bootcamp-An-Indie-Approach)) **[Nghiên cứu]** | Dùng các kỹ thuật procedural đơn giản để có chuyển động mượt và phản hồi với **rất ít keyframe** (Overgrowth, Receiver) | Mỗi clip của Dravio chỉ là vài tư thế khóa + đường cong easing, sinh bằng script (AN05 §2, AN07) |
-| Rain World ([Unity blog](https://unity.com/blog/exploring-procedural-design-rain-world)) **[Nghiên cứu]** | Hơn 100 sinh vật dựng bằng code; tay chân, đuôi của nhân vật chính hoàn toàn procedural; tác giả: "code is how you make things move in a computer game" | Xác nhận hướng "Claude viết code sinh animation" khả thi cho một đội nhỏ. Dravio không chạy vật lý thời gian thực (máy yếu), chỉ sinh keyframe trước |
-| Chris Hecker và cộng sự, *Real-time Motion Retargeting to Highly Varied User-Created Morphologies* (Spore, SIGGRAPH 2008, [DOI](https://doi.org/10.1145%2f1360612.1360626)) **[Nghiên cứu]** | Viết animation một lần ở dạng ngữ nghĩa ("đưa miệng tới mục tiêu", "chân chạm đất") rồi áp lên sinh vật hình dạng bất kỳ | Dravio đơn giản hơn: 6 rig cố định, nhưng giữ ý tưởng "một mô tả, nhiều loài": tham số dáng theo loài (AN01 §5) thay vì clip riêng |
-| Dragon Up (East Side Games, [bài viết](https://www.eastsidegames.com/?p=1698)) **[Nghiên cứu]** | Game nuôi rồng: mỗi con rồng trông khác nhau nhưng thiết kế đủ giống để **dùng chung một bộ animation**; bỏ tay chân để đơn giản hóa | Khớp lựa chọn 6 rig dùng chung cho 30 loài và 210 biến thể của Dravio |
+| David Rosen (Wolfire), GDC 2014 *Animation Bootcamp: An Indie Approach to Procedural Animation* ([GDC Vault](https://gdcvault.com/play/1020049/Animation-Bootcamp-An-Indie-Approach)) **[Nghiên cứu]** | Dùng các kỹ thuật procedural đơn giản để có chuyển động mượt và phản hồi với **rất ít keyframe** (Overgrowth, Receiver) | Mỗi clip của Wings to Light chỉ là vài tư thế khóa + đường cong easing, sinh bằng script (AN05 §2, AN07) |
+| Rain World ([Unity blog](https://unity.com/blog/exploring-procedural-design-rain-world)) **[Nghiên cứu]** | Hơn 100 sinh vật dựng bằng code; tay chân, đuôi của nhân vật chính hoàn toàn procedural; tác giả: "code is how you make things move in a computer game" | Xác nhận hướng "Claude viết code sinh animation" khả thi cho một đội nhỏ. Wings to Light không chạy vật lý thời gian thực (máy yếu), chỉ sinh keyframe trước |
+| Chris Hecker và cộng sự, *Real-time Motion Retargeting to Highly Varied User-Created Morphologies* (Spore, SIGGRAPH 2008, [DOI](https://doi.org/10.1145%2f1360612.1360626)) **[Nghiên cứu]** | Viết animation một lần ở dạng ngữ nghĩa ("đưa miệng tới mục tiêu", "chân chạm đất") rồi áp lên sinh vật hình dạng bất kỳ | Wings to Light đơn giản hơn: 6 rig cố định, nhưng giữ ý tưởng "một mô tả, nhiều loài": tham số dáng theo loài (AN01 §5) thay vì clip riêng |
+| Dragon Up (East Side Games, [bài viết](https://www.eastsidegames.com/?p=1698)) **[Nghiên cứu]** | Game nuôi rồng: mỗi con rồng trông khác nhau nhưng thiết kế đủ giống để **dùng chung một bộ animation**; bỏ tay chân để đơn giản hóa | Khớp lựa chọn 6 rig dùng chung cho 30 loài và 210 biến thể của Wings to Light |
 
 ### 1.3 Trận đấu tính trước, phát lại như video
-| Nguồn | Họ làm gì | Dravio áp dụng |
+| Nguồn | Họ làm gì | Wings to Light áp dụng |
 |---|---|---|
 | Devlog *Pre-calculated battles & time controls* ([itch.io](https://itch.io/devlog/1180973/pre-calculated-battles-time-controls.amp)) **[Nghiên cứu]** | Mô phỏng trọn trận trước, ghi lại rồi "phát lại như video"; cho đổi tốc độ, tua. HUD vẽ từ dữ liệu ghi lại chứ không hỏi thực thể đang chạy; đạn tính đường bay để tới đúng điểm đã định | Giống DIR.01. Chốt: thanh HP, số sát thương, biểu tượng trạng thái đọc từ nhật ký theo tick, không từ trạng thái animation; đạn bắn sớm để chạm đúng tick (AN04 §4.1) |
 | Riot Games, loạt bài *Determinism in League of Legends* ([Riot](https://www.riotgames.com/en/news/determinism-league-legends-implementation)) **[Nghiên cứu]** | Tách mô phỏng xác định khỏi phần trình bày để phát lại chính xác | Mô phỏng ở máy chủ (D13 chi tiết), Unity chỉ trình bày; animation không bao giờ ghi ngược vào kết quả |
 
 ### 1.4 Hiệu năng animation trên điện thoại
-| Nguồn | Nội dung | Dravio áp dụng |
+| Nguồn | Nội dung | Wings to Light áp dụng |
 |---|---|---|
 | Unity Manual, *Mecanim performance and optimization* ([Unity](https://docs.unity.com/en-us/engine/6000.6/manual/animation-section/animation-mecanim/mecanim-peformanceand-optimization)) **[Nền tảng]** | Curve scale đắt hơn xoay/tịnh tiến, tránh dùng; curve hằng số rẻ. Giữ ít layer; layer có trọng số 0 thì bỏ qua. Rig Generic không dùng root motion thì đừng đặt root bone. Dùng hash thay chuỗi. Đặt Culling Mode `Cull Completely` và tắt `Update When Offscreen` | Không curve scale (AN01 §4). Chỉ 2 layer (trạng thái + `hit` additive), layer `hit` về trọng số 0 khi rảnh. Không root motion. Tham số Animator gọi bằng hash |
 | Unity `AnimatorCullingMode` ([Unity](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/animatorcullingmode)) **[Nền tảng]** | `AlwaysAnimate`, `CullUpdateTransforms` (vẫn chạy state machine, không ghi transform khi khuất), `CullCompletely` (tắt hẳn khi khuất) | Rồng và quái: `CullCompletely`. Rồng đang trong chuỗi ấp nở/tiến hóa có camera nhìn: không bị ảnh hưởng vì luôn trong khung |

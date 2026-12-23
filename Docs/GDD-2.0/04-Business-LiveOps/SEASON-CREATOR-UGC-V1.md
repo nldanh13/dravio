@@ -1,4 +1,4 @@
-# Dravio — Mùa giải Chinh phục, Mã Nhà sáng tạo và nhận diện có sẵn (SEASON_CREATOR_UGC_V1)
+# Wings to Light — Mùa giải Chinh phục, Mã Nhà sáng tạo và nhận diện có sẵn (SEASON_CREATOR_UGC_V1)
 
 Ngày 2026-12-21. Đây là **thiết kế ứng viên**, không bật gì. [CURRENT](../../CURRENT.md) và manifest vẫn là nguồn quyền cao nhất. Số liệu và cờ nằm ở [season-creator-ugc-v1.json](../../../GameData/design/season-creator-ugc-v1.json), kiểm bằng `validate-season-creator-ugc-v1.mjs` (chạy trong `check-all.mjs`).
 

@@ -5,7 +5,7 @@
 ## 1. Bằng chứng và vấn đề
 
 - [GCD 1.6](../../GCD-1.0/SEASONS-ECONOMY-1.6.md) mô hình 365 ngày: 3 phiên/ngày, không tham gia 67.650.399 vàng, medium 15.749.335, high 14.762.423. 40 cấp đại công trình hữu hạn, cần nguồn chi dài hạn. Mô hình này chưa chứng minh hành vi thật.
-- [Top Eleven, PLOS ONE 2017](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0186407): thử nghiệm 575.000 người chơi; tăng endowment tiền ảo có thể gây lạm phát nhanh; không suy ra hệ số cho Dravio.
+- [Top Eleven, PLOS ONE 2017](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0186407): thử nghiệm 575.000 người chơi; tăng endowment tiền ảo có thể gây lạm phát nhanh; không suy ra hệ số cho Wings to Light.
 - [Market Interventions in a Large-Scale Virtual Economy](https://arxiv.org/abs/2210.07970): phí giao dịch OSRS không có ảnh hưởng rõ tại ngưỡng thuế, item sink tăng giá đồ xa xỉ. Không tự áp thuế cao hoặc mua lại/xóa gear.
 - [EVE Online MER May 2026](https://www.eveonline.com/news/view/monthly-economic-report-may-2026): đo source/sink định kỳ và công bố dữ liệu tổng hợp. Áp dụng cách đo, không sao chép cơ chế tiền tệ.
 

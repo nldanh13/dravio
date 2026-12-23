@@ -1,6 +1,6 @@
 # Đối chiếu rủi ro đợt 6 và backlog
 
-**Trạng thái:** backlog, không phải luật P1. Ngày 21/12/2026. Danh sách gốc viết cho stack Go/Protobuf, iOS và mô hình 4X Pure IAP. Dravio dùng Unity C# (chỉ Android), IslandServer C#, Realm Node/Colyseus với PostgreSQL và Redis, phạm vi P1 chơi một mình, F2P, không bán sức mạnh ([CURRENT](../../CURRENT.md) §2). Luật đã chốt áp dụng cho mọi mục: kho không bao giờ đầy; không bán sức mạnh; item, trứng, rồng, gear không bao giờ bị cướp; rồng không bao giờ chết.
+**Trạng thái:** backlog, không phải luật P1. Ngày 21/12/2026. Danh sách gốc viết cho stack Go/Protobuf, iOS và mô hình 4X Pure IAP. Wings to Light dùng Unity C# (chỉ Android), IslandServer C#, Realm Node/Colyseus với PostgreSQL và Redis, phạm vi P1 chơi một mình, F2P, không bán sức mạnh ([CURRENT](../../CURRENT.md) §2). Luật đã chốt áp dụng cho mọi mục: kho không bao giờ đầy; không bán sức mạnh; item, trứng, rồng, gear không bao giờ bị cướp; rồng không bao giờ chết.
 
 Ký hiệu: **Đã có** (repo đã xử lý), **Đã làm** (sửa trong đợt này), **Backlog** (ghi lại, chưa viết mã), **Đề xuất** (luật thiết kế mới, chờ Duy Anh duyệt, chưa chốt), **Đã chốt** (Duy Anh đã duyệt), **Không áp dụng**.
 

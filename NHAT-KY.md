@@ -1,4 +1,4 @@
-# Dravio · Nhật ký phát triển
+# Wings to Light · Nhật ký phát triển
 
 ## Đang ở đâu?
 
@@ -12,6 +12,12 @@
 | Tiếp tục phát triển | Chuyển các màn còn thiếu trong [Client/README](Client/README.md), rồi xuất bản Android thử trên máy thật |
 
 **Giới hạn hiện tại.** Chỉ có đảo cá nhân P1. Chưa có bản Android, chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
+
+## 23/12/2026 · Đổi tên game thành Wings to Light
+
+- Tên hiển thị đổi từ Dravio sang **Wings to Light**, dùng chung cho mọi ngôn ngữ và không dịch. Logo và biểu tượng là bản dựng tạm, chưa duyệt.
+- Giữ nguyên tên repo, thư mục, namespace, biến môi trường `DRAVIO_*`, skin `dravio_v2` và package Android `com.dravio.game`. Quần đảo trong cốt truyện vẫn tên Dravio.
+- Trên máy tính, client vẫn dùng thư mục dữ liệu cũ `app_userdata/Dravio` để không mất cài đặt và lệnh chưa gửi.
 
 ## 23/12/2026 · Đánh PvE trong client Godot
 

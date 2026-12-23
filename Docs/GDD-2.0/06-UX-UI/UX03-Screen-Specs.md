@@ -28,7 +28,7 @@ Wireframe vẽ trên lưới 1920 × 1080. Hình khung ở [wireframes/](wirefra
 | Mã | Nội dung | Nút | Ghi chú |
 |---|---|---|---|
 | `force_update` | "Đã có bản mới. Cập nhật để tiếp tục chơi." | **Cập nhật** (mở cửa hàng) | Không có nút đóng; tài sản an toàn ở server |
-| `maintenance` | "Dravio đang bảo trì tới {giờ địa phương}." + link trang cộng đồng | **Thử lại** | Giữa phiên: banner báo trước 15 phút, lúc bắt đầu hiện màn này |
+| `maintenance` | "Wings to Light đang bảo trì tới {giờ địa phương}." + link trang cộng đồng | **Thử lại** | Giữa phiên: banner báo trước 15 phút, lúc bắt đầu hiện màn này |
 | `session_replaced` | "Tài khoản đang được dùng ở thiết bị khác." | **Vào lại trên máy này** | Khóa mọi thao tác; công việc đang chạy không mất (D21.37). Vào lại sẽ đá phiên máy kia |
 | `playtime_limit` | "Hôm nay bạn đã chơi đủ {60} phút. Hẹn gặp lại lúc {00:00}." + 3 dòng việc đang chạy và giờ xong | **Đóng game** | Cảnh báo trước ở mốc 30 phút và 5 phút còn lại (toast); D01-Detail §3 |
 
@@ -37,7 +37,7 @@ Wireframe vẽ trên lưới 1920 × 1080. Hình khung ở [wireframes/](wirefra
 **Mục đích:** gán hồ sơ khu vực lúc tạo tài khoản (D01-Detail §3), lấy đồng ý điều khoản và chính sách riêng tư.
 
 ~~~text
-┌─────────────────────────────────── Chào mừng tới Dravio ───────────────────────────────────┐
+┌─────────────────────────────── Chào mừng tới Wings to Light ───────────────────────────────┐
 │  Năm sinh của bạn   [ 2008 ▾ ]                                                              │
 │  [✓] Tôi đồng ý Điều khoản dịch vụ (đọc)   [✓] Tôi đã đọc Chính sách riêng tư (đọc)       │
 │                                                                    [ Bắt đầu  (64 dp) ]    │

@@ -24,7 +24,7 @@ namespace Dravio.Core.Text
 
             // Popup mạng và lỗi
             add("ui.sys.reconnecting_title", "Đang nối lại", "Reconnecting");
-            add("ui.sys.reconnecting_body", "Mạng đang chập chờn. Dravio đang tự nối lại, việc trên đảo vẫn chạy tiếp.", "Your connection is unstable. Dravio is reconnecting; work on your island keeps going.");
+            add("ui.sys.reconnecting_body", "Mạng đang chập chờn. Wings to Light đang tự nối lại, việc trên đảo vẫn chạy tiếp.", "Your connection is unstable. Wings to Light is reconnecting; work on your island keeps going.");
             add("ui.error.generic", "Chưa thực hiện được. Hãy thử lại sau ít phút.", "That didn't work. Please try again in a few minutes.");
             add("ui.error.server", "Máy chủ đang gặp sự cố. Hãy thử lại sau ít phút.", "The server is having a problem. Please try again in a few minutes.");
             add("ui.error.maintenance", "Máy chủ đang bảo trì. Hãy quay lại sau.", "The server is under maintenance. Please come back later.");
@@ -50,7 +50,7 @@ namespace Dravio.Core.Text
             add("error.ASSET_NOT_READY", "Tài sản đồ họa chưa tải xong.", "The visual assets have not finished downloading.");
 
             // Điều khoản lần đầu (S04 region_gate)
-            add("ui.gate.title", "Chào mừng tới Dravio", "Welcome to Dravio");
+            add("ui.gate.title", "Chào mừng tới Wings to Light", "Welcome to Wings to Light");
             add("ui.gate.birth", "Năm sinh", "Year of birth");
             add("ui.gate.birth_hint", "Ví dụ 2001", "e.g. 2001");
             add("ui.gate.terms", "Tôi đồng ý với Điều khoản sử dụng", "I agree to the Terms of Service");
@@ -70,7 +70,7 @@ namespace Dravio.Core.Text
             add("ui.legal.draft", "Bản tóm tắt cho đợt thử kín, cập nhật 23/12/2026. Bản đầy đủ sẽ được công bố trước khi game mở rộng rãi.", "Summary for the closed test, updated 23 Dec 2026. The full version will be published before the wider release.");
             add("ui.legal.open_web", "Mở bản đầy đủ trên web", "Open the full version online");
             add("ui.legal.terms.1.h", "Chấp nhận", "Acceptance");
-            add("ui.legal.terms.1.b", "Khi chơi Dravio, bạn đồng ý với điều khoản này và Chính sách quyền riêng tư. Nếu không đồng ý, vui lòng không chơi.", "By playing Dravio you agree to these terms and the Privacy Policy. If you do not agree, please do not play.");
+            add("ui.legal.terms.1.b", "Khi chơi Wings to Light, bạn đồng ý với điều khoản này và Chính sách quyền riêng tư. Nếu không đồng ý, vui lòng không chơi.", "By playing Wings to Light you agree to these terms and the Privacy Policy. If you do not agree, please do not play.");
             add("ui.legal.terms.2.h", "Độ tuổi", "Age");
             add("ui.legal.terms.2.b", "Bạn phải từ 13 tuổi trở lên. Người chưa đủ tuổi thành niên cần cha mẹ hoặc người giám hộ đồng ý.", "You must be at least 13. If you are a minor where you live, you need permission from a parent or guardian.");
             add("ui.legal.terms.3.h", "Tài khoản và mã mời", "Account and invite code");
@@ -85,7 +85,7 @@ namespace Dravio.Core.Text
             add("ui.legal.privacy.1.b", "Mã người chơi, tên thủ lĩnh và tiến trình chơi: đảo, rồng, tài nguyên, nhiệm vụ, trận đấu và các thao tác trong game. Dữ liệu này dùng để lưu tiến trình, giữ công bằng và hỗ trợ bạn.", "Your player ID, leader name and game progress: island, dragons, resources, quests, battles and in-game actions. It is used to save progress, keep the game fair and support you.");
             add("ui.legal.privacy.2.h", "Máy của bạn lưu gì", "What your device stores");
             add("ui.legal.privacy.2.b", "Cài đặt, lần bạn đồng ý điều khoản, thao tác đang chờ gửi và mã mời kết bạn trong đường dẫn cài đặt (nếu có). Mã mời vào vương quốc không được lưu.", "Settings, your acceptance of these terms, any action waiting to be sent, and a friend invite from the install link (if any). Your realm invite code is not saved.");
-            add("ui.legal.privacy.3.h", "Dravio không lấy gì", "What Dravio does not collect");
+            add("ui.legal.privacy.3.h", "Wings to Light không lấy gì", "What Wings to Light does not collect");
             add("ui.legal.privacy.3.b", "Game không đọc danh bạ, vị trí, ảnh hay micro của bạn. Chúng tôi không bán dữ liệu cá nhân.", "The game does not read your contacts, location, photos or microphone. We do not sell personal data.");
             add("ui.legal.privacy.4.h", "Trẻ em", "Children");
             add("ui.legal.privacy.4.b", "Game dành cho người từ 13 tuổi. Năm sinh bạn nhập chỉ kiểm tra trên máy, không lưu và không gửi đi.", "The game is for players aged 13 and over. The birth year you enter is only checked on your device; it is not saved or sent.");
@@ -111,7 +111,7 @@ namespace Dravio.Core.Text
             add("ui.del.3.lead", "Yêu cầu đã sẵn sàng nhưng chưa được gửi.", "Your request is ready but has not been sent yet.");
             add("ui.del.3.body", "Hãy sao chép nội dung dưới đây và gửi cho người đã mời bạn thử nghiệm. Tài khoản vẫn hoạt động cho tới khi yêu cầu được xử lý.", "Copy the text below and send it to the person who invited you to the test. Your account stays active until the request is processed.");
             add("ui.del.3.body_web", "Hãy sao chép nội dung dưới đây rồi gửi qua trang yêu cầu xóa. Tài khoản vẫn hoạt động cho tới khi yêu cầu được xử lý.", "Copy the text below and submit it on the deletion page. Your account stays active until the request is processed.");
-            add("ui.del.request", "Yêu cầu xóa tài khoản Dravio\nMã người chơi: {id}\nBản game: {v}", "Dravio account deletion request\nPlayer ID: {id}\nGame version: {v}");
+            add("ui.del.request", "Yêu cầu xóa tài khoản Wings to Light\nMã người chơi: {id}\nBản game: {v}", "Wings to Light account deletion request\nPlayer ID: {id}\nGame version: {v}");
             add("ui.del.copy", "Sao chép yêu cầu", "Copy request");
             add("ui.del.copied", "Đã sao chép yêu cầu", "Request copied");
             add("ui.del.open_web", "Mở trang xóa", "Open deletion page");

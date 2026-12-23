@@ -228,7 +228,7 @@ export function createEconomy({ pool, realmId, fence, alerts, rules = DEFAULT_RU
       const what = f.rule === 'realm_spike'
         ? `toàn realm sinh ${f.value} (ngưỡng ${Math.round(f.threshold)})`
         : `${f.over} tài khoản vượt trần ${f.threshold} trong 5 phút, cao nhất ${f.value}`;
-      await alerts?.send(`[Dravio ${realmId}] Dị thường kinh tế ${f.metric} lúc ${when} UTC: ${what}. ` +
+      await alerts?.send(`[Wings to Light ${realmId}] Dị thường kinh tế ${f.metric} lúc ${when} UTC: ${what}. ` +
         `Xem: node inspect.mjs economy ${realmId}. Nếu xác nhận lỗi khai thác: node ops.mjs pause ${realmId} ${suggestFeature(f.metric)} "<lý do>"`);
     }
     return raised;

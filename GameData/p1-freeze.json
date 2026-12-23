@@ -7,7 +7,7 @@
   "source_pins": [
     {
       "path": "AGENTS.md",
-      "git_blob_sha": "a66095ed96487dfef910f30fdac2876b58f3136f"
+      "git_blob_sha": "9b105f8820574d5cffc15d7ddd9e6a5cc1d79f05"
     },
     {
       "path": "Docs/CURRENT-HISTORY-2026-12-07.md",
@@ -15,7 +15,7 @@
     },
     {
       "path": "Docs/CURRENT.md",
-      "git_blob_sha": "e59440d556df31b78501c02ae4cc9f97aed4d71b"
+      "git_blob_sha": "b9cb65e05f482f2890d99822ad68fb86bd333240"
     },
     {
       "path": "Docs/GBD-1.0/README.md",
@@ -27,15 +27,15 @@
     },
     {
       "path": "Docs/GDD-2.0/00-Product/DIR-2026-12-06-Direction.md",
-      "git_blob_sha": "529e560ef7c8fd5d1ec513c5e3253a9db3e922b1"
+      "git_blob_sha": "d6ae032e64140591a2097545e246ab1fd978957c"
     },
     {
       "path": "Docs/GDD-2.0/00-Product/DRAVIO-READINESS-V3.md",
-      "git_blob_sha": "c12a1c6d07427c3430dcaab6877bb58d11d458e1"
+      "git_blob_sha": "f7f0f1ba4e30f1427b9fa32f7f276172102fef32"
     },
     {
       "path": "Docs/GDD-2.0/00-Product/FEASIBILITY-V1.md",
-      "git_blob_sha": "de50b6ccb986528fbf45ea4fa1e8fc76a36ad313"
+      "git_blob_sha": "dbda6c17d42717c93f4f45e71627065aedbf4f17"
     },
     {
       "path": "Docs/GDD-2.0/00-Product/GAMEDATA-SCHEMA-V2.md",
@@ -47,7 +47,7 @@
     },
     {
       "path": "Docs/GDD-2.0/00-Product/P1-CLOSURE-V1.md",
-      "git_blob_sha": "261b74d18a5392b420a8ad5d1879e72da96326ea"
+      "git_blob_sha": "32c660e434072f8e37ac9968923b6b88ab15b822"
     },
     {
       "path": "Docs/GDD-2.0/00-Product/QUALITY-GATE-V2.md",
@@ -123,7 +123,7 @@
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D08-Evolution.md",
-      "git_blob_sha": "464febe51bd93ecd9aa72a2d8803b6b66c8e193f"
+      "git_blob_sha": "625b78817c94538a3303a0d642b767aeff7dcd80"
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D09-Elements-Detail.md",
@@ -151,7 +151,7 @@
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D12-Research-Detail.md",
-      "git_blob_sha": "8b64ef4d74c961a04576764768c9dd01ad9b535d"
+      "git_blob_sha": "265cfdb1dcb5eb2e44d0dea9700d70124bd8d1a9"
     },
     {
       "path": "Docs/GDD-2.0/01-Gameplay/D12-Research.md",
@@ -223,7 +223,7 @@
     },
     {
       "path": "Docs/GDD-2.0/03-Tech/D21-Interface-Detail.md",
-      "git_blob_sha": "51d67972c2bfef3ae4caad6a56bfa0f854052c9c"
+      "git_blob_sha": "272b7d38b2852fc832f4b6d33afe6e9bd8430982"
     },
     {
       "path": "Docs/GDD-2.0/03-Tech/D21-Interface.md",
@@ -235,7 +235,7 @@
     },
     {
       "path": "Docs/GDD-2.0/03-Tech/D23-Server-Detail.md",
-      "git_blob_sha": "7788f87113447f3a126a7c1476f7b34366bcc51e"
+      "git_blob_sha": "b26e0015f0d203a885ba28da0ae67f4293f64eee"
     },
     {
       "path": "Docs/GDD-2.0/03-Tech/D23-Server.md",
@@ -251,23 +251,23 @@
     },
     {
       "path": "Docs/GDD-2.0/04-Business-LiveOps/LEGAL_COMPLIANCE.md",
-      "git_blob_sha": "a3d88b9bf050debaba94486b724fff5f5569e97d"
+      "git_blob_sha": "3fc58918f61d96da745491d194c55d544db4e0d9"
     },
     {
       "path": "Docs/GDD-2.0/04-Business-LiveOps/LIVEOPS.md",
-      "git_blob_sha": "c180fcbfb23e4fe181c99342f97710de725ec7c4"
+      "git_blob_sha": "db89a4068fe3252aba97c876e93c168562d00fef"
     },
     {
       "path": "Docs/GDD-2.0/04-Business-LiveOps/LOCALIZATION-MULTILINGUAL.md",
-      "git_blob_sha": "9f900c5339c1adc99635df1fedb5b2de90b70541"
+      "git_blob_sha": "aac8284b4a9fad9ef18ffc4123b71448ab34042c"
     },
     {
       "path": "Docs/GDD-2.0/04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md",
-      "git_blob_sha": "b71cb19a8c470421edc1551f9ea02befe851d574"
+      "git_blob_sha": "891ade94eec2f67ee33197ac82eedb831123da9a"
     },
     {
       "path": "Docs/GDD-2.0/04-Business-LiveOps/MONETIZATION-V2.md",
-      "git_blob_sha": "43196b0ca17c4b4061a3b8e86dfcd0422f6b7494"
+      "git_blob_sha": "cfd6f98f5da8acf46d69faec62b805a31e2536f4"
     },
     {
       "path": "Docs/GDD-2.0/05-Production/PRODUCTION_PLAN.md",
@@ -275,7 +275,7 @@
     },
     {
       "path": "Docs/GDD-2.0/06-UX-UI/DRAGON-DISCLOSURE-P1.md",
-      "git_blob_sha": "8a422fc4581685eeec8e14ab2dbcc22bd608094d"
+      "git_blob_sha": "df3badd7680d40b02a431be93ee48d77c9af444f"
     },
     {
       "path": "Docs/GDD-2.0/06-UX-UI/GAME_FEEL_SPECS.md",
@@ -291,15 +291,15 @@
     },
     {
       "path": "Docs/GDD-2.0/06-UX-UI/README.md",
-      "git_blob_sha": "771904448d49fec533dd73085036da42c4b7b7c1"
+      "git_blob_sha": "6d3b75d86f4d51ceea6fa242c6c3a66910fdf584"
     },
     {
       "path": "Docs/GDD-2.0/06-UX-UI/SHOWCASE-P1.md",
-      "git_blob_sha": "eaf9fcbb7fd6be6dfdbcb2efba72ae4d8f5a5517"
+      "git_blob_sha": "d39cbd3c9f9d513b4d99fa056808f4f7e52498af"
     },
     {
       "path": "Docs/GDD-2.0/07-Animation/README.md",
-      "git_blob_sha": "75478d250ddc8a851f4ea8ae3f1cbc4d8f70c5f3"
+      "git_blob_sha": "6f4dd71cfd24fb96da99398aad93397714cefb6c"
     },
     {
       "path": "Docs/GDD-2.0/08-Chat/README.md",
@@ -323,7 +323,7 @@
     },
     {
       "path": "GameData/design/liveops-28d-v1.json",
-      "git_blob_sha": "b97b87edd819b90c988f94624a4e345ff828d036"
+      "git_blob_sha": "a5dd34193531e12bd6c7b97f51f0e7699aeb2523"
     },
     {
       "path": "GameData/design/monetization-v2.json",
@@ -363,7 +363,7 @@
     },
     {
       "path": "GameData/localization/ui-copy-and-errors-vi-en-v1.json",
-      "git_blob_sha": "1d495ffc5761fd886a8b198549d147f7236f7409"
+      "git_blob_sha": "e987407dffb05ecdf8b653f73f7338d716f4b1e3"
     },
     {
       "path": "GameData/project-core-localization.mjs",

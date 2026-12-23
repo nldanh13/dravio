@@ -1,6 +1,6 @@
 # P1 CLOSURE V1 — việc còn tồn tại sau #84–86
 
-2026-12-07. Scope: repo thiết kế Dravio, sửa dữ liệu và lỗi kiểm tra offline. Không Unity/backend/migration/chi phí/production; không kích hoạt P2–P4 hoặc content flags. [CURRENT](../../CURRENT.md), manifest và READINESS_V3 là authority. Không coi PR merge hoặc CI pass là Alpha.
+2026-12-07. Scope: repo thiết kế Wings to Light, sửa dữ liệu và lỗi kiểm tra offline. Không Unity/backend/migration/chi phí/production; không kích hoạt P2–P4 hoặc content flags. [CURRENT](../../CURRENT.md), manifest và READINESS_V3 là authority. Không coi PR merge hoặc CI pass là Alpha.
 
 ## A. Sửa được trong thiết kế
 

@@ -1,3 +1,3 @@
-# AGENTS — Dravio
+# AGENTS — Wings to Light
 
 Chỉ làm việc trong repo này. Đọc [Docs/CURRENT.md](Docs/CURRENT.md) §2–4, chọn đúng workstream; không đọc lịch sử/đề xuất như luật. [Manifest](GameData/implementation-profile.json) và resolver là cấu hình duy nhất; [freeze lock](GameData/p1-freeze.json) chỉ kiểm integrity. release_candidate là baseline lập trình/test, không production. Không glob JSON, overlay, tự bật gate hay chọn theo timestamp. Nếu action/nguồn mâu thuẫn chưa phân giải, ghi ID, nguồn, tác động và block phần việc. Sửa trực tiếp mục CURRENT hiện hành, nguồn/catalog/manifest/test/lock cùng PR khi quyết định được duyệt; không nối thêm ngoại lệ. Chạy `node GameData/check-all.mjs` và không bỏ qua `validate-p1-freeze.mjs`. Không coi CI là evidence runtime.
