@@ -25,6 +25,9 @@ namespace Dravio.UI.Navigation
             UxId.Tag(cover.gameObject, "realm");
             _current = cover.gameObject.AddComponent<RealmPanel>();
             _current._ctx = ctx;
+            // Opening the realm view is a scene transition: a verified config
+            // bundle downloaded in the background takes effect here.
+            ConfigTransition();
             _current.Build();
             _current.Connect();
         }
@@ -159,6 +162,7 @@ namespace Dravio.UI.Navigation
                 return;
             }
             while (_wire.Read(out string json)) Receive(json);
+            PumpConfig();
             if (_wire.Closed || time - _lastSync > 20f || (_pending != null && time - _pendingAt > 15f))
             {
                 _wire.Dispose();
