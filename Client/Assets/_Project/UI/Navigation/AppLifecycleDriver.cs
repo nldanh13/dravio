@@ -23,7 +23,13 @@ namespace Dravio.UI.Navigation
             return d != null ? d : host.AddComponent<AppLifecycleDriver>();
         }
 
-        public void Bind(CommandBus bus) => _bus = bus;
+        public void Bind(CommandBus bus)
+        {
+            _bus = bus;
+#if UNITY_ANDROID && DRAVIO_ANDROID_STAGING && !UNITY_EDITOR
+            _bus?.CampaignPresence(Lifecycle.Presence == AppPresence.Foreground);
+#endif
+        }
 
         void Awake()
         {
@@ -54,6 +60,9 @@ namespace Dravio.UI.Navigation
         {
             bool foreground = presence == AppPresence.Foreground;
             SimulationGate.Frozen = !foreground;
+#if UNITY_ANDROID && DRAVIO_ANDROID_STAGING && !UNITY_EDITOR
+            _bus?.CampaignPresence(foreground);
+#endif
             AudioListener.pause = !foreground;
             Application.targetFrameRate = Lifecycle.TargetFps(SettingsPresenter.TargetFps(SettingsStore.Current));
             OnDemandRendering.renderFrameInterval = Lifecycle.RenderInterval;

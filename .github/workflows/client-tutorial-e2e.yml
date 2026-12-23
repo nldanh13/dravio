@@ -25,15 +25,14 @@ jobs:
           path: pinned-backend
           persist-credentials: false
       - uses: actions/setup-dotnet@v4
-        id: sdk
         with:
           dotnet-version: '8.0.x'
       - name: Select and report .NET 8 SDK
-        env:
-          SDK_VERSION: ${{ steps.sdk.outputs.dotnet-version }}
         run: |
-          dotnet new globaljson --sdk-version "$SDK_VERSION"
-          dotnet --version
+          # Respect the committed global.json; never overwrite the SDK lock.
+          sdk="$(dotnet --version)"
+          echo "$sdk"
+          [[ "$sdk" == 8.0.* ]]
           dotnet --list-runtimes
       - uses: actions/setup-node@v4
         with:
@@ -77,15 +76,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
-        id: sdk
         with:
           dotnet-version: '8.0.x'
       - name: Select and report .NET 8 SDK
-        env:
-          SDK_VERSION: ${{ steps.sdk.outputs.dotnet-version }}
         run: |
-          dotnet new globaljson --sdk-version "$SDK_VERSION"
-          dotnet --version
+          # Respect the committed global.json; never overwrite the SDK lock.
+          sdk="$(dotnet --version)"
+          echo "$sdk"
+          [[ "$sdk" == 8.0.* ]]
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -116,15 +114,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
-        id: sdk
         with:
           dotnet-version: '8.0.x'
       - name: Select and report .NET 8 SDK
-        env:
-          SDK_VERSION: ${{ steps.sdk.outputs.dotnet-version }}
         run: |
-          dotnet new globaljson --sdk-version "$SDK_VERSION"
-          dotnet --version
+          # Respect the committed global.json; never overwrite the SDK lock.
+          sdk="$(dotnet --version)"
+          echo "$sdk"
+          [[ "$sdk" == 8.0.* ]]
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -158,15 +155,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
-        id: sdk
         with:
           dotnet-version: '8.0.x'
       - name: Select and report .NET 8 SDK
-        env:
-          SDK_VERSION: ${{ steps.sdk.outputs.dotnet-version }}
         run: |
-          dotnet new globaljson --sdk-version "$SDK_VERSION"
-          dotnet --version
+          # Respect the committed global.json; never overwrite the SDK lock.
+          sdk="$(dotnet --version)"
+          echo "$sdk"
+          [[ "$sdk" == 8.0.* ]]
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

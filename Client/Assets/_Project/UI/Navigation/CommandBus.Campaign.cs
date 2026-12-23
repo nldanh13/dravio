@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
 using System;
 using System.Threading.Tasks;
 using Dravio.Core;
@@ -22,6 +22,45 @@ namespace Dravio.UI.Navigation
         Unresolved _callback;
         long _sequence;
         bool _sent;
+        bool _campaignSuspended, _resumeReadRequired;
+        NetworkReachability _lastReachability;
+        bool _reachabilityKnown;
+
+        // Reachability is advisory, not proof of a live server. A carrier or
+        // Wi-Fi transition invalidates the channel even if OS reports online.
+        bool StagingNetworkReady()
+        {
+            if (_connection?.StagingP1 != true || !Application.isMobilePlatform) return true;
+            var current = Application.internetReachability;
+            if (!_reachabilityKnown || current != _lastReachability ||
+                (current == NetworkReachability.NotReachable && _ctx.State.Online))
+            {
+                bool changed = _reachabilityKnown;
+                _reachabilityKnown = true;
+                _lastReachability = current;
+                if (changed || current == NetworkReachability.NotReachable)
+                    RequireFreshCampaignRead();
+            }
+            return current != NetworkReachability.NotReachable;
+        }
+
+        void RequireFreshCampaignRead()
+        {
+            _resumeReadRequired = true;
+            _ctx.State.Online = _ctx.State.Syncing = _ctx.CampaignBusy = false;
+            _reconnect.Reset();
+            _connection.Disconnect();
+            _ctx.State.NotifyPresentationChanged();
+        }
+
+        internal void CampaignPresence(bool foreground)
+        {
+            if (_connection?.StagingP1 != true || _campaignSuspended == !foreground) return;
+            _campaignSuspended = !foreground;
+            if (foreground) return;
+            RequireFreshCampaignRead(); // never open a new room from the background
+        }
+
         float _nextCheck;
         readonly CampaignReconnect _reconnect = new CampaignReconnect();
         readonly System.Random _retryJitter = new System.Random();
@@ -51,6 +90,8 @@ namespace Dravio.UI.Navigation
             ctx.FinishedWhileAway = first.FinishedWhileAway;
             ctx.GrownWhileAway = first.GrownWhileAway;
             _nextCheck = Time.unscaledTime + 1f;
+            if (connection.StagingP1 && Application.isMobilePlatform)
+            { _lastReachability = Application.internetReachability; _reachabilityKnown = true; }
         }
 
         internal bool TryRealmSocial(out Uri uri, out string token)
@@ -76,14 +117,16 @@ namespace Dravio.UI.Navigation
 
         bool SendCampaign(string endpoint, string target, string key, Action<FakeReceipt> done, string payload)
         {
+            if (!StagingNetworkReady()) return false;
             var island = _ctx.State;
             string block = SystemPresenter.MutationBlock(island, key);
-            if (block != null || _write != null || string.IsNullOrEmpty(endpoint))
+            if (_campaignSuspended || _resumeReadRequired || block != null || _write != null || string.IsNullOrEmpty(endpoint))
             {
                 if (!string.IsNullOrEmpty(block)) _ctx.Root.Toast(Loc.Get(block), ToastKind.Info);
                 return false;
             }
-            if (_pending != null && !CampaignPending.Allowed(endpoint))
+            if ((_pending != null && !CampaignPending.Allowed(endpoint)) ||
+                (_connection.StagingP1 && (endpoint.StartsWith("mission.", StringComparison.Ordinal) || endpoint.StartsWith("core.", StringComparison.Ordinal))))
             {
                 _ctx.Root.Toast(Loc.Get("error.FEATURE_LOCKED"), ToastKind.Info);
                 return false;
@@ -110,7 +153,7 @@ namespace Dravio.UI.Navigation
         void SyncCampaign()
         {
             var island = _ctx.State;
-            if (_pendingStorageBlocked) return;
+            if (_pendingStorageBlocked || _campaignSuspended || _resumeReadRequired || !StagingNetworkReady()) return;
             if (island.Syncing || _sent) return;
             island.Syncing = _ctx.CampaignBusy = true;
             if (_exchange == null) BeginExchange(null);
@@ -135,7 +178,20 @@ namespace Dravio.UI.Navigation
         void UpdateCampaign()
         {
             var island = _ctx.State;
-            if (_pendingStorageBlocked) return;
+            if (_pendingStorageBlocked || _campaignSuspended || !StagingNetworkReady()) return;
+            if (_resumeReadRequired)
+            {
+                // Discard any reply that arrived during suspension, including
+                // an already committed command receipt. Retain the exact
+                // persisted envelope and resolve it after a new server read.
+                if (_exchange != null && !_exchange.IsCompleted) return;
+                _exchange = null;
+                _sent = false;
+                _resumeReadRequired = false;
+                _connection.Disconnect();
+                SyncCampaign();
+                return;
+            }
             IslandReply reply;
             if (_exchange == null)
             {
@@ -171,7 +227,7 @@ namespace Dravio.UI.Navigation
             bool command = _sent;
             _sent = false;
             if (reply?.State?.Account == null || reply.Error != null || reply.State.Account.Uid != _ctx.Uid ||
-                reply.Sequence < _sequence || (command && !CampaignPending.Terminal(_write, reply)))
+                reply.Sequence < _sequence || (_connection.StagingP1 && (reply.State.Revision < island.Revision || reply.SavedAt < _ctx.SavedAt)) || (command && !CampaignPending.Terminal(_write, reply)))
             {
                 // Retain the very same sequence and ID across a broken pipe. A
                 // full read must succeed before any outstanding write is retried.
@@ -187,7 +243,7 @@ namespace Dravio.UI.Navigation
                 if (_ctx.CampaignRealtime && transient && _ctx.Root.SystemShown == null)
                 {
                     double now = Time.realtimeSinceStartupAsDouble;
-                    _reconnect.Failed(now, _retryJitter.NextDouble());
+                    _reconnect.Failed(now, _retryJitter.NextDouble(), _connection.StagingP1);
                     // Keep the scene for the whole grace window, not just three
                     // failed attempts. The full-screen retry owns later recovery.
                     if (_reconnect.InGrace(now)) return;
