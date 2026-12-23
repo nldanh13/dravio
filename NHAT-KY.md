@@ -90,6 +90,11 @@
 - Kiểm tra workspace: GameData/check-all (114 JSON, freeze), toolchain, asset imports (89 ảnh), Unity source/runtime, Android isolation và 69/69 kiểm thử công cụ đạt. dotnet run tại workspace thiếu SDK (127), nhưng đúng lệnh dotnet run trên CI PR #352 (commit 2474629dfa62) đạt cả 3 ca Alpha và toàn bộ regression; C# 937 pass/2 skip, Realm PostgreSQL/Redis 86/86, QA thương mại 10/10, Windows 13/13 và DPAPI 12/12. Cả 3 workflow thành công; Unity test runner bỏ qua vì thiếu UNITY_LICENSE. Chưa nghiệm thu Editor, build thật, GPU/thermal và thiết bị. Xem [quy trình Alpha P1](Client/tools/ALPHA-P1-PLAYTEST.md). Không cập nhật p1-freeze.json, catalog, kinh tế hoặc gameplay gate.
 
 
+### 23/12/2026 · Đường lát đá oval mềm trên đảo 3D
+
+- Thay dải chữ nhật bằng đá oval thấp cạnh vát, kích cỡ, góc và màu ấm lệch nhẹ theo seed tuyến; tự bỏ viên trùng ở đoạn chữ V. Giữ tuyến giữa footprint, khoảng hở với nhà và màu cỏ/đèn hiện có. Cùng một mesh GroundDetails, không collider, không thay cơ chế gameplay hoặc freeze; ẩn ở tổng quan/đặt nhà như cũ.
+- Bổ sung kiểm thử hình học thuần C# (khoảng hở, V, hướng mặt, giới hạn tam giác, ổn định) và PlayMode về số viên/tái dùng một submesh. Local: GameData 114 JSON + freeze, toolchain, asset imports 89 ảnh, static Unity source đạt; assembly boundary cần .NET trên CI. Chưa chạy Unity Editor/quan sát hình thật hoặc đo GPU trên thiết bị; xem kết quả CI gắn PR trước merge.
+
 ### 23/12/2026 · Nối huấn luyện kỹ năng và chuẩn bị PvE trong game chung
 
 - **Chơi Dravio → PvE → Chuẩn bị → Kỹ năng trong đội → Mở huấn luyện**: mỗi thành viên hiện số ô kỹ năng chiến đấu/công việc/trống ở cấp hiện tại, cảnh báo nếu có kỹ năng chưa áp dụng trong trận hoặc ID chưa nhận diện. Thống nhất phân loại với quy tắc NotApplied của main mới; giữ nguyên cập nhật hiệu ứng chiến đấu song song. Chỉ xem thông tin, không gợi ý hoặc tự trang bị/tự học. Mở màn kỹ năng đã có bằng đúng ID rồng trong ô, chỉ khi không có lệnh đang chờ và đã hoàn thành tutorial. Không thêm đường vào cho vertical slice hạn chế.

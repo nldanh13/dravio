@@ -135,6 +135,105 @@ namespace Dravio.Core.Procedural
             return lo <= hi;
         }
     }
+    /// <summary>One low, rounded stepping stone, decorative only. Radii in island metres.</summary>
+    public readonly struct VisualStone
+    {
+        public readonly float X, Z, Along, Across, Yaw, Height;
+        public readonly int Tone;
+        public VisualStone(float x, float z, float along, float across, float yaw, float height, int tone)
+        { X = x; Z = z; Along = along; Across = across; Yaw = yaw; Height = height; Tone = tone; }
+        public float Radius => Math.Max(Along, Across);
+    }
+
+    /// <summary>Scatter warm, bevelled ovals within the existing clearance
+    /// corridor. Stable under input reordering; no Unity RNG, collider or
+    /// gameplay route changes. Keep the whole path in one decorative mesh.</summary>
+    public static class VisualStoneLayout
+    {
+        public const int MaxPerPath = 32, Sides = 12;
+        public const int TriangleLimit = VisualPathLayout.Limit * MaxPerPath * Sides * 3;
+        const float Spacing = .70f, LateralLimit = .075f;
+
+        public static VisualStone[] Create(IReadOnlyList<VisualPath> paths)
+        {
+            var result = new List<VisualStone>();
+            for (int p = 0; p < paths.Count && p < VisualPathLayout.Limit; p++)
+            {
+                var path = paths[p];
+                float dx = path.X2 - path.X1, dz = path.Z2 - path.Z1;
+                float length = (float)Math.Sqrt(dx * dx + dz * dz);
+                if (length < .01f) continue;
+                float ux = dx / length, uz = dz / length;
+                // The seed follows the route rather than its array index, so
+                // nearby construction does not reshuffle unaffected stones.
+                int seed = unchecked((int)(path.X1 * 1009) * 397 ^ (int)(path.Z1 * 1009) * 31 ^
+                    (int)(path.X2 * 1013) * 17 ^ (int)(path.Z2 * 1013));
+                var rng = new Random(seed);
+                int intervals = length < Spacing ? 0 : Math.Min(MaxPerPath - 1,
+                    Math.Max(1, (int)Math.Ceiling(length / .78f)));
+                float step = intervals == 0 ? Spacing : length / intervals;
+                float bow = (float)(rng.NextDouble() * 2 - 1) * .05f;
+                for (int i = 0; i <= intervals; i++)
+                {
+                    float t = intervals == 0 ? .5f : (float)i / intervals;
+                    float lateral = bow * (float)Math.Sin(Math.PI * t) +
+                        (float)(rng.NextDouble() * 2 - 1) * .025f;
+                    float radiusCap = Math.Min(VisualPath.HalfWidth - LateralLimit, step * .44f);
+                    float along = Math.Min(radiusCap, .28f + .055f * (float)rng.NextDouble());
+                    float across = Math.Min(radiusCap, .22f + .075f * (float)rng.NextDouble());
+                    float yaw = (float)Math.Atan2(-uz, ux) * (180f / (float)Math.PI) +
+                        (float)(rng.NextDouble() * 2 - 1) * 22f;
+                    var stone = new VisualStone(path.X1 + dx*t - uz*lateral, path.Z1 + dz*t + ux*lateral,
+                        along, across, yaw, .033f + .021f * (float)rng.NextDouble(), rng.Next(3));
+                    // Two branches at a V can converge near the same model.
+                    // Keep the first whole stone instead of intersecting ovals
+                    // or doubled faces. The cap also bounds the dense case.
+                    bool crowded = false;
+                    foreach (var other in result)
+                    {
+                        float x = stone.X - other.X, z = stone.Z - other.Z;
+                        float safe = stone.Radius + other.Radius + .018f;
+                        if (x*x + z*z < safe*safe) { crowded = true; break; }
+                    }
+                    if (!crowded) result.Add(stone);
+                }
+            }
+            return result.ToArray();
+        }
+
+        /// <summary>Shallow, upward-facing bevel and rounded top; no cylinders,
+        /// boxes, extra objects or heavy shadows for individual stones.</summary>
+        public static void AppendMesh(ProcMesh mesh, IReadOnlyList<VisualStone> stones)
+        {
+            foreach (var stone in stones)
+            {
+                mesh.Offset = new V3(stone.X, 0, stone.Z);
+                mesh.YawDeg = stone.Yaw;
+                var top = new V3(0, stone.Height, 0);
+                const float baseY = .012f;
+                V3 Ring(int i, float scale, float y)
+                {
+                    double angle = i * Math.PI * 2 / Sides;
+                    // Slightly irregular outline, always inside the radius.
+                    float shape = .965f + .035f * (float)Math.Cos(angle * 3 + stone.Tone * 1.7);
+                    return new V3((float)Math.Cos(angle) * stone.Along * scale * shape, y,
+                        (float)Math.Sin(angle) * stone.Across * scale * shape);
+                }
+                string color = stone.Tone == 0 ? "stoneWarm" : stone.Tone == 1 ? "stoneSand" : "stonePale";
+                var inside = new V3(0, baseY, 0);
+                for (int i = 0; i < Sides; i++)
+                {
+                    var a = Ring(i, .81f, stone.Height);
+                    var b = Ring(i + 1, .81f, stone.Height);
+                    mesh.Tri(color, top, b, a);
+                    mesh.QuadOut("stoneEdge", Ring(i, 1, baseY), Ring(i + 1, 1, baseY), b, a, inside);
+                }
+            }
+            mesh.Offset = V3.Zero;
+            mesh.YawDeg = 0;
+        }
+    }
+
     public static class GroundDetailLayout
     {
         public const int GrassCount = 144, FlowerCount = 40, PebbleCount = 28;

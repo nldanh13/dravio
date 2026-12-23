@@ -105,6 +105,8 @@ namespace Dravio.Tests
             var detail = Part("GroundDetails");
             var mesh = detail.GetComponent<MeshFilter>().sharedMesh;
             Assert.Greater(detail.GetComponent<GroundDetails>().PathCount, 0);
+            Assert.Greater(detail.GetComponent<GroundDetails>().StoneCount, 0);
+            Assert.AreEqual(1, mesh.subMeshCount, "Round stones share the existing ground-detail material");
             Assert.IsNull(detail.GetComponent<Collider>());
             Assert.IsTrue(detail.GetComponent<Renderer>().receiveShadows);
             _world.Sync(buildings, null);
@@ -115,6 +117,7 @@ namespace Dravio.Tests
             Assert.IsTrue(detail.gameObject.activeSelf);
             _world.Sync(buildings.Take(1).ToList(), null);
             Assert.AreEqual(0, detail.GetComponent<GroundDetails>().PathCount);
+            Assert.AreEqual(0, detail.GetComponent<GroundDetails>().StoneCount);
             Assert.AreNotSame(mesh, detail.GetComponent<MeshFilter>().sharedMesh);
         }
 
