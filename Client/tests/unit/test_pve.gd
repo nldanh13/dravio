@@ -10,7 +10,7 @@ func test_catalog_has_every_text_and_enemy() -> void:
 	equal(catalog.stages.size(), 20, "stages")
 	for stage: PveCatalog.Stage in catalog.stages:
 		check(I18n.has_key("ui.arena." + stage.id) and I18n.has_key("ui.arena.desc." + stage.id), "text of " + stage.id)
-		check(BattleArena.LOOKS.has(stage.environment), "look of " + stage.id)
+		check(BattleArena.ground_color(stage.environment).a == 1.0, "ground of " + stage.id)
 		check(not stage.first_win.is_empty() and not stage.repeat_win.is_empty(), "rewards of " + stage.id)
 		for foe: PveCatalog.Foe in stage.foes:
 			check(I18n.has_key("ui.arena." + foe.enemy.id) and Art.element(foe.enemy.element) != null, foe.enemy.id)

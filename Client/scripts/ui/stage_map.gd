@@ -38,14 +38,56 @@ func _layout() -> void:
 func _draw() -> void:
 	if _spots.is_empty():
 		return
-	var ground: StyleBoxFlat = StyleBoxFlat.new()
-	ground.bg_color = Palette.RAISED
-	ground.set_corner_radius_all(20)
-	draw_style_box(ground, Rect2(Vector2.ZERO, size))
-	# Mảng cỏ mềm dưới đường đi.
-	for i: int in range(0, _spots.size(), 2):
-		draw_circle(_spots[i] + Vector2(14, 10), 58.0 + 10.0 * sin(i), Color(Palette.MOSS, 0.13), true, -1.0, true)
+	var sea: StyleBoxFlat = StyleBoxFlat.new()
+	sea.bg_color = Palette.SEA
+	sea.set_corner_radius_all(20)
+	draw_style_box(sea, Rect2(Vector2.ZERO, size))
+	_land(1.0, Palette.SEA_FOAM)
+	_land(0.965, Palette.SAND)
+	_land(0.9, Palette.GRASS)
+	# Đồi cỏ và lùm cây nằm giữa các hàng ải, không che số.
+	var row: float = size.y / ceili(float(_spots.size()) / COLUMNS)
+	for i: int in 9:
+		var hill: Vector2 = Vector2(size.x * (0.14 + 0.09 * i), size.y * (0.18 + 0.23 * (i * 2 % 4)))
+		draw_circle(hill, 34.0 + 9.0 * sin(i * 2.3), Color(Palette.GRASS_DARK, 0.35), true, -1.0, true)
+	for i: int in 3:
+		for x: float in [0.3, 0.5, 0.7]:
+			_tree(Vector2(size.x * (x + 0.035 * sin(i * 2.1 + x * 9)), row * (i + 1) + 12))
 	for i: int in range(1, _spots.size()):
 		var open: bool = PveRules.is_unlocked(PveCatalog.p1().stages[i], _state)
-		var way: Vector2 = (_spots[i] - _spots[i - 1]).normalized() * 42.0
-		draw_dashed_line(_spots[i - 1] + way, _spots[i] - way, Palette.WOOD_DARK if open else Palette.WOOD, 5.0, 11.0, true, true)
+		_trail(_spots[i - 1], _spots[i], Palette.TEXT_WOOD if open else Palette.SAND)
+	var rim: StyleBoxFlat = StyleBoxFlat.new()
+	rim.draw_center = false
+	rim.border_color = Palette.WOOD
+	rim.set_border_width_all(4)
+	rim.set_corner_radius_all(20)
+	draw_style_box(rim, Rect2(Vector2.ZERO, size))
+
+
+## Bờ đảo gợn, gần lấp đầy khung để mọi ải đều nằm trên đất.
+func _land(reach: float, color: Color) -> void:
+	var shore: PackedVector2Array = []
+	for i: int in 96:
+		var angle: float = TAU * i / 96
+		var way: Vector2 = Vector2(cos(angle), sin(angle))
+		var wave: float = 1.0 + 0.018 * sin(angle * 7.0) + 0.012 * sin(angle * 11.0 + 1.0)
+		var box: Vector2 = Vector2(signf(way.x) * pow(absf(way.x), 0.36), signf(way.y) * pow(absf(way.y), 0.36))
+		shore.append(size / 2 + box * (size / 2 - Vector2(10, 10)) * reach * wave)
+	draw_colored_polygon(shore, color)
+
+
+func _tree(at: Vector2) -> void:
+	draw_rect(Rect2(at + Vector2(-3, 0), Vector2(6, 11)), Palette.WOOD_DARK)
+	draw_circle(at + Vector2(0, -7), 13, Palette.MOSS, true, -1.0, true)
+	draw_circle(at + Vector2(-4, -11), 6, Palette.GRASS_DARK, true, -1.0, true)
+
+
+## Đường chấm cong giữa hai ải.
+func _trail(from: Vector2, to: Vector2, color: Color) -> void:
+	var way: Vector2 = to - from
+	var bend: Vector2 = way.orthogonal().normalized() * 9.0
+	for step: int in 4:
+		var t: float = lerpf(0.36, 0.64, step / 3.0) if absf(way.x) > absf(way.y) else lerpf(0.4, 0.6, step / 3.0)
+		var dot: Vector2 = from + way * t + bend * sin(t * PI)
+		draw_circle(dot + Vector2(0, 2), 5.0, Color(Palette.WOOD_DARK, 0.45), true, -1.0, true)
+		draw_circle(dot, 4.5, color, true, -1.0, true)

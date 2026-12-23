@@ -32,32 +32,28 @@ func rebuild() -> void:
 	window.grow_vertical = Control.GROW_DIRECTION_BOTH
 	window.custom_minimum_size = Vector2(860, 0)
 	add_child(window)
-	var header: HBoxContainer = UiKit.row(20)
-	var title: Label = UiKit.label(I18n.t("ui.result.win" if _battle.win else "ui.result.lose"), "TitleLabel")
-	title.add_theme_font_size_override("font_size", 44)
-	title.add_theme_color_override("font_color", Palette.SUCCESS_TEXT if _battle.win else Palette.DANGER_TEXT)
-	header.add_child(title)
-	header.add_child(UiKit.label(I18n.t("ui.result.time", {"t": BattleScreen.clock(_battle.seconds)}), "SoftLabel"))
-	header.add_child(UiKit.spacer())
-	header.add_child(UiKit.button(I18n.t("ui.replay.again"), replay_requested.emit))
-	content.add_child(header)
+	content.add_child(Ribbon.new(I18n.t("ui.result.win" if _battle.win else "ui.result.lose"), Palette.MOSS if _battle.win else Palette.DANGER))
+	content.add_child(UiKit.label(I18n.t("ui.result.time", {"t": BattleScreen.clock(_battle.seconds)}), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	_summary(content)
 	content.add_child(UiKit.panel("CardPanel", _table()))
 	content.add_child(_actions())
+	Juice.pop_in(window, 0.8)
 
 
 func _summary(content: VBoxContainer) -> void:
 	if not _battle.win:
-		content.add_child(UiKit.label(I18n.t("ui.pve.no_loss"), "SoftLabel"))
+		content.add_child(UiKit.label(I18n.t("ui.pve.no_loss"), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
 		if not _archived:
 			content.add_child(UiKit.paragraph(PveRules.loss_tip(_battle, Session.state), "NumberLabel", 780))
 		return
 	if not _battle.rewards.is_empty():
-		content.add_child(UiKit.reward_flow(_battle.rewards))
+		var flow: HFlowContainer = UiKit.reward_flow(_battle.rewards)
+		flow.alignment = FlowContainer.ALIGNMENT_CENTER
+		content.add_child(flow)
 	if _archived or _battle.first_win:
 		return
 	var left: int = Session.state.pve.repeat_left(Session.server_now())
-	content.add_child(UiKit.label(I18n.t("ui.result.no_repeat") if _battle.rewards.is_empty() else I18n.t("ui.result.left", {"n": str(left)}), "SoftLabel"))
+	content.add_child(UiKit.label(I18n.t("ui.result.no_repeat") if _battle.rewards.is_empty() else I18n.t("ui.result.left", {"n": str(left)}), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
 
 
 func _table() -> Control:
@@ -103,7 +99,8 @@ static func _cell(text: String, variation: String) -> Label:
 
 func _actions() -> Control:
 	var line: HBoxContainer = UiKit.row(14)
-	line.alignment = BoxContainer.ALIGNMENT_END
+	line.add_child(UiKit.button(I18n.t("ui.replay.again"), replay_requested.emit))
+	line.add_child(UiKit.spacer())
 	if _archived:
 		line.add_child(UiKit.button(I18n.t("ui.btn.close"), Router.back, "PrimaryButton"))
 		return line
@@ -116,5 +113,5 @@ func _actions() -> Control:
 	if go_next:
 		line.add_child(UiKit.button(I18n.t("ui.result.next"), PvePrepScreen.open_for.bind(next.id), "PrimaryButton"))
 	if go_home:
-		line.move_child(line.get_child(0), 1)
+		line.move_child(line.get_child(-1), -2)
 	return line

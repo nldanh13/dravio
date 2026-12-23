@@ -36,6 +36,7 @@ godot --headless --path Client res://tests/run_tests.tscn     # test GDScript
 node Client/tools/check-live.mjs                              # hướng dẫn, xây, mất mạng, mở lại, với máy chủ thật
 node Client/tools/check-live.mjs --ui anh/                    # chơi bằng cú chạm và chụp ảnh
 node Client/tools/check-live.mjs --ui anh/ --lang en --size 1600x720 --cutout 90   # tiếng Anh, màn 20:9 có tai thỏ
+node Client/tools/check-live.mjs --ui --lang en --size 1600x720 --cutout 90 --stretch 0.4   # chữ dài thêm 40%, tìm nút tràn, đè hoặc quá nhỏ
 node Client/tools/check-live.mjs --pve anh/                   # đánh PvE bằng cú chạm; cần lệnh faketime (Linux)
 node Client/tools/check-toolchain.mjs                         # đúng phiên bản, không lẫn C# hay tệp Unity
 ```
@@ -62,6 +63,13 @@ godot --headless --path Client -s res://tools/build_models.gd -- DRG_001 BLD_001
 ```
 
 Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
+
+## Sửa giao diện
+
+- Hình dáng nút, thẻ, cửa sổ nằm ở `tools/build_theme.gd`, màu ở `scripts/ui/palette.gd`. Sửa xong chạy `godot --headless --path Client -s res://tools/build_theme.gd`.
+- Mỗi màn nhiều nhất một nút vàng (`PrimaryButton`). Vùng chạm tối thiểu 64 × 64 px ở khung 1280 × 720.
+- Chuyển động phản hồi đi qua `scripts/ui/juice.gd`, tự tắt khi bật Giảm chuyển động. Màn trống dùng `UiKit.empty`, phần thưởng dùng `UiKit.reward_flow`.
+- Lượt chơi `--ui` và `--pve` đo bố cục ở mỗi điểm chụp và báo dòng `LAYOUT` khi nút ra khỏi màn hình, đè nhau, quá nhỏ hoặc chữ bị cắt mất.
 
 ## Đã có
 

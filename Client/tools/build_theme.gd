@@ -22,10 +22,18 @@ func _initialize() -> void:
 	_label(theme, "SceneLabel", bold, 22, Palette.TEXT_SCENE)
 	theme.set_color("font_outline_color", "SceneLabel", Palette.TEXT)
 	theme.set_constant("outline_size", "SceneLabel", 8)
+	# Tiêu đề trên thanh gỗ và chữ trên thanh chỉ số: chữ sáng có viền để đọc được trên mọi nền.
+	_label(theme, "WoodLabel", heading, 34, Palette.TEXT_WOOD)
+	theme.set_color("font_outline_color", "WoodLabel", Palette.WOOD_DARK)
+	theme.set_constant("outline_size", "WoodLabel", 8)
+	_label(theme, "BarLabel", bold, 20, Palette.TEXT_SCENE)
+	theme.set_color("font_outline_color", "BarLabel", Palette.TEXT)
+	theme.set_constant("outline_size", "BarLabel", 6)
+	_label(theme, "ToastLabel", bold, 24, Palette.TEXT_WOOD)
 
-	# Nút thường: viên giấy kem lì. Nút vàng chỉ một cái mỗi màn.
-	_button(theme, "Button", bold, 24, _pill(Palette.RAISED), _pill(Palette.RAISED.lightened(0.25)),
-		_pill(Palette.RAISED.darkened(0.12)), _pill(Color(Palette.RAISED, 0.5)))
+	# Nút thường: viên lì có chân nổi, nhấn thì lún. Nút vàng chỉ một cái mỗi màn.
+	_button(theme, "Button", bold, 24, _pill(Palette.BUTTON, Palette.BUTTON_EDGE), _pill(Palette.BUTTON.lightened(0.2), Palette.BUTTON_EDGE),
+		_sunk(_pill(Palette.BUTTON.darkened(0.06), Palette.BUTTON_EDGE)), _shut())
 	theme.set_type_variation("PrimaryButton", "Button")
 	_button(theme, "PrimaryButton", heading, 28, _slice("button.primary", 40, Color.WHITE), _slice("button.primary", 40, Color(1.04, 1.04, 1.04)),
 		_slice("button.primary", 40, Color(0.9, 0.87, 0.82)), _slice("button.primary", 40, Color(0.86, 0.84, 0.8, 0.6)))
@@ -36,18 +44,28 @@ func _initialize() -> void:
 	var empty: StyleBoxEmpty = StyleBoxEmpty.new()
 	_button(theme, "GhostButton", bold, 24, empty, empty, empty, empty)
 	theme.set_type_variation("TabButton", "Button")
-	_button(theme, "TabButton", bold, 24, _pill(Palette.PANEL.darkened(0.04)), _pill(Palette.PANEL),
-		_pill(Palette.SELECTED), _pill(Color(Palette.RAISED, 0.5)))
+	var tab: Color = Palette.PANEL.darkened(0.03)
+	_button(theme, "TabButton", bold, 24, _pill(tab, Palette.PLANK), _pill(Palette.PANEL, Palette.PLANK),
+		_pill(Palette.HONEY.lightened(0.2), Palette.HONEY_EDGE), _shut())
 
 	# Ô trong lưới: chỉ đậm hơn nền một tông, không viền; ô đang chọn vàng nhạt.
 	theme.set_type_variation("CellButton", "Button")
-	var cell: StyleBoxFlat = _flat(Palette.RAISED.lightened(0.35), 14, 0, false)
-	var chosen: StyleBoxFlat = _flat(Palette.SELECTED, 14, 0, false)
-	_button(theme, "CellButton", bold, 22, cell, _flat(Palette.RAISED.lightened(0.5), 14, 0, false), chosen, _flat(Color(Palette.RAISED, 0.3), 14, 0, false))
+	_button(theme, "CellButton", bold, 22, _cell(Palette.RAISED.lightened(0.15), Palette.PLANK), _cell(Palette.RAISED.lightened(0.35), Palette.PLANK),
+		_cell(Palette.SELECTED, Palette.HONEY_EDGE), _flat(Color(Palette.SHUT, 0.45), 14, 0, false))
 
 	theme.set_stylebox("panel", "PanelContainer", _flat(Palette.PANEL, 22, 20, true))
 	theme.set_type_variation("CardPanel", "PanelContainer")
 	theme.set_stylebox("panel", "CardPanel", _flat(Palette.RAISED, 18, 16, false))
+	theme.set_type_variation("ReadyPanel", "PanelContainer")
+	var ready: StyleBoxFlat = _flat(Palette.SELECTED, 18, 16, false)
+	ready.border_color = Palette.HONEY
+	ready.border_width_left = 8
+	theme.set_stylebox("panel", "ReadyPanel", ready)
+	theme.set_type_variation("ToastPanel", "PanelContainer")
+	var toast: StyleBoxFlat = _flat(Palette.TOAST, 24, 10, true)
+	toast.content_margin_left = 26
+	toast.content_margin_right = 26
+	theme.set_stylebox("panel", "ToastPanel", toast)
 	theme.set_type_variation("StripPanel", "PanelContainer")
 	var strip: StyleBoxFlat = _flat(Color(Palette.PANEL, 0.88), 26, 6, false)
 	strip.content_margin_left = 16
@@ -65,10 +83,23 @@ func _initialize() -> void:
 	theme.set_stylebox("panel", "BadgePanel", badge)
 	# Cửa sổ nổi: khung gỗ, viền kem, nền giấy.
 	theme.set_type_variation("WindowPanel", "PanelContainer")
-	var window: StyleBoxFlat = _flat(Palette.PANEL, 28, 24, true)
-	window.border_color = Palette.WOOD
-	window.set_border_width_all(8)
-	theme.set_stylebox("panel", "WindowPanel", window)
+	theme.set_stylebox("panel", "WindowPanel", _frame(24))
+	# Màn con có thanh gỗ tiêu đề chạy sát khung, nên lề nội dung nằm ở bên trong.
+	theme.set_type_variation("ScreenPanel", "PanelContainer")
+	theme.set_stylebox("panel", "ScreenPanel", _frame(0))
+	theme.set_type_variation("HeaderPanel", "PanelContainer")
+	var header: StyleBoxFlat = _flat(Palette.WOOD, 0, 6, false)
+	header.corner_radius_top_left = 20
+	header.corner_radius_top_right = 20
+	header.content_margin_left = 24
+	header.content_margin_right = 10
+	header.content_margin_bottom = 11
+	header.border_color = Palette.WOOD_DARK
+	# Phủ qua mép bo của khung để không hở một đường sáng.
+	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT]:
+		header.set_expand_margin(side, 3)
+	header.border_width_bottom = 5
+	theme.set_stylebox("panel", "HeaderPanel", header)
 
 	theme.set_stylebox("background", "ProgressBar", _bar("bar.track", Color.WHITE))
 	theme.set_stylebox("fill", "ProgressBar", _bar("bar.fill", Palette.MOSS.lightened(0.15)))
@@ -107,6 +138,8 @@ func _initialize() -> void:
 	theme.set_stylebox("grabber_highlight", "VScrollBar", thumb)
 	theme.set_stylebox("grabber_pressed", "VScrollBar", thumb)
 	theme.set_stylebox("scroll", "VScrollBar", StyleBoxEmpty.new())
+	# Bóng mờ ở mép cho biết danh sách còn dài.
+	theme.set_color("scroll_hint_vertical_color", "ScrollContainer", Color(Palette.WOOD_DARK, 0.55))
 
 	for box: String in ["HBoxContainer", "VBoxContainer"]:
 		theme.set_constant("separation", box, 12)
@@ -152,13 +185,48 @@ func _button(theme: Theme, type: String, font: Font, size: int, normal: StyleBox
 	theme.set_color("font_disabled_color", type, Palette.TEXT_SOFT)
 
 
-func _pill(color: Color) -> StyleBoxFlat:
-	var box: StyleBoxFlat = _flat(color, 24, 10, false)
-	box.content_margin_left = 24
-	box.content_margin_right = 24
-	box.shadow_color = Palette.SHADOW
-	box.shadow_size = 3
-	box.shadow_offset = Vector2(0, 3)
+func _pill(color: Color, edge: Color) -> StyleBoxFlat:
+	var box: StyleBoxFlat = _flat(color, 22, 9, false)
+	box.content_margin_left = 22
+	box.content_margin_right = 22
+	box.content_margin_bottom = 14
+	box.border_color = edge
+	box.border_width_bottom = 5
+	return box
+
+
+## Nút đang nhấn: mặt hạ xuống sát chân.
+func _sunk(box: StyleBoxFlat) -> StyleBoxFlat:
+	box.border_width_bottom = 1
+	box.expand_margin_top = -4
+	box.content_margin_top += 4
+	box.content_margin_bottom -= 4
+	return box
+
+
+## Nút đang khóa: phẳng và xám, không có chân.
+func _shut() -> StyleBoxFlat:
+	var box: StyleBoxFlat = _pill(Palette.SHUT, Palette.SHUT)
+	box.border_width_bottom = 0
+	return box
+
+
+func _cell(color: Color, edge: Color) -> StyleBoxFlat:
+	var box: StyleBoxFlat = _flat(color, 14, 0, false)
+	box.border_color = edge
+	box.border_width_bottom = 4
+	return box
+
+
+## Khung gỗ có cạnh dưới dày và bóng đổ mềm.
+func _frame(margin: int) -> StyleBoxFlat:
+	var box: StyleBoxFlat = _flat(Palette.PANEL, 28, margin + 8, true)
+	box.border_color = Palette.WOOD
+	box.set_border_width_all(8)
+	box.border_width_bottom = 12
+	box.content_margin_bottom = margin + 12
+	box.shadow_size = 22
+	box.shadow_offset = Vector2(0, 10)
 	return box
 
 

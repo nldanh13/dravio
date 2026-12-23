@@ -28,7 +28,10 @@ func _render(state: IslandState) -> void:
 	var captions: PackedStringArray = []
 	for filter: String in FILTERS:
 		captions.append(I18n.t("ui.craft.filter." + filter))
-	left.add_child(UiKit.tabs(FILTERS, captions, _filter, _set_filter, 130))
+	var filters: HBoxContainer = UiKit.tabs(FILTERS, captions, _filter, _set_filter)
+	for button: Button in filters.get_children():
+		UiKit.flexible(button, 110)
+	left.add_child(filters)
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 10)

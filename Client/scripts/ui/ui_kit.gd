@@ -3,6 +3,10 @@ extends RefCounted
 ## Khối dựng giao diện dùng chung. Hình dáng nằm ở theme, ở đây chỉ ghép nút, chữ và ảnh.
 
 const TOUCH: float = 80.0
+## Cỡ chữ nhỏ nhất trên nút khi phải co.
+const SMALLEST: int = 18
+
+static var _fills: Dictionary[Color, StyleBox] = {}
 
 
 static func label(text: String, variation: String = "", align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
@@ -58,10 +62,44 @@ static func button(text: String, action: Callable, variation: String = "") -> Bu
 	node.pressed.connect(func() -> void:
 		AudioManager.play(AudioManager.Cue.PRIMARY if variation == "PrimaryButton" else AudioManager.Cue.TAP)
 		action.call())
+	Juice.pressable(node, 0.98 if variation == "CellButton" else 0.94)
 	return node
 
 
-## Nút đóng (×) hoặc lùi (‹). Tên đọc cho trình đọc màn hình đi kèm vì chữ chỉ là ký hiệu.
+## Cho nút co theo chỗ còn lại: chữ nhỏ dần tới [constant SMALLEST], hết cỡ mới cắt bằng dấu ba chấm.
+static func flexible(node: Button, least: float = 130.0) -> Button:
+	var full: int = ThemeDB.get_project_theme().get_font_size("font_size", node.theme_type_variation if not node.theme_type_variation.is_empty() else &"Button")
+	var fit: Callable = func() -> void:
+		var room: float = node.size.x - node.get_theme_stylebox("normal").get_minimum_size().x
+		var wide: float = node.get_theme_font("font").get_string_size(node.text, HORIZONTAL_ALIGNMENT_LEFT, -1, full).x
+		node.add_theme_font_size_override("font_size", clampi(floori(full * room / maxf(1.0, wide)), SMALLEST, full))
+	node.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	node.custom_minimum_size.x = least
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	node.resized.connect(fit)
+	return node
+
+
+## Chữ một dòng chịu cắt gọn khi hết chỗ, còn lại tối thiểu [param least] px.
+static func trimmed(node: Label, least: float = 60.0) -> Label:
+	node.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	node.custom_minimum_size.x = least
+	return node
+
+
+## Nút đóng hoặc lùi vẽ bằng nét, vì dấu × và ‹ của phông chữ quá nhỏ để nhận ra nhanh.
+static func glyph_button(kind: String, spoken_key: String, action: Callable) -> Button:
+	var node: Button = button("", action)
+	node.custom_minimum_size = Vector2(76, 64)
+	node.accessibility_name = I18n.t(spoken_key)
+	var glyph: Glyph = Glyph.new(kind, Palette.WOOD_DARK, 34)
+	node.add_child(glyph)
+	glyph.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	glyph.position.y -= 2
+	return node
+
+
+## Nút ký hiệu − và +. Tên đọc cho trình đọc màn hình đi kèm vì chữ chỉ là ký hiệu.
 static func symbol_button(symbol: String, spoken_key: String, action: Callable) -> Button:
 	var node: Button = button(symbol, action)
 	node.custom_minimum_size = Vector2(80, 64)
@@ -131,6 +169,7 @@ static func scroll(content: Control) -> ScrollContainer:
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	node.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	node.scroll_deadzone = 12
+	node.scroll_hint_mode = ScrollContainer.SCROLL_HINT_MODE_ALL
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_pass_drags(content)
 	node.add_child(content)
@@ -154,6 +193,23 @@ static func cell(content: Control, action: Callable, chosen: bool = false, margi
 	var fit: Callable = func() -> void: node.custom_minimum_size = box.get_combined_minimum_size().max(Vector2(TOUCH, 64))
 	box.minimum_size_changed.connect(fit)
 	node.ready.connect(fit)
+	return node
+
+
+## Màn hoặc tab chưa có gì: hình lớn, một câu và nhiều nhất một nút dẫn đi tiếp, ở chính giữa phần còn trống.
+static func empty(art: Control, text: String, action: Button = null) -> VBoxContainer:
+	var node: VBoxContainer = column(14)
+	node.alignment = BoxContainer.ALIGNMENT_CENTER
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	node.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	node.add_child(art)
+	var words: Label = paragraph(text, "SoftLabel", 260)
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	node.add_child(words)
+	if action != null:
+		action.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		node.add_child(action)
 	return node
 
 
@@ -260,36 +316,80 @@ static func rewards(list: Array[Reward]) -> HBoxContainer:
 	return line
 
 
-## Phần thưởng tự xuống dòng khi khung hẹp.
+## Phần thưởng thành ô vuông có hình và số, tự xuống dòng. Chạm một ô để xem tên.
 static func reward_flow(list: Array[Reward]) -> HFlowContainer:
 	var flow: HFlowContainer = HFlowContainer.new()
-	flow.add_theme_constant_override("h_separation", 16)
-	flow.add_theme_constant_override("v_separation", 2)
+	flow.add_theme_constant_override("h_separation", 8)
+	flow.add_theme_constant_override("v_separation", 8)
 	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for reward: Reward in list:
-		flow.add_child(_reward(reward))
+		flow.add_child(reward_tile(reward))
 	return flow
+
+
+static func reward_tile(reward: Reward) -> Button:
+	var node: Button = button("", func() -> void: pass, "CellButton")
+	node.pressed.connect(func() -> void: Hint.above(node, node.accessibility_name))
+	node.custom_minimum_size = Vector2(76, 76)
+	node.accessibility_name = "%s ×%s" % [reward_name(reward), I18n.number(reward.qty)]
+	var icon: Control = reward_icon(reward, 46)
+	node.add_child(icon)
+	icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	icon.position.y = 6
+	var count: Label = label(I18n.compact(reward.qty), "BarLabel", HORIZONTAL_ALIGNMENT_RIGHT)
+	node.add_child(count)
+	count.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	count.offset_left = 4
+	count.offset_right = -6
+	count.offset_top = -30
+	count.offset_bottom = -4
+	return node
+
+
+static func reward_icon(reward: Reward, side: float) -> Control:
+	match reward.kind:
+		Reward.Kind.ITEM:
+			var item: Catalog.Item = Catalog.p1().item(reward.id)
+			return Glyph.of_item(item, side) if item != null else Glyph.new("star", Palette.WOOD, side)
+		Reward.Kind.EGG:
+			return Glyph.of_egg(reward.id, side)
+	var icon: Texture2D = Art.resource_icon(reward.id)
+	return image(icon, side) if icon != null else Glyph.new("xp", Palette.XP, side) as Control
+
+
+static func reward_name(reward: Reward) -> String:
+	match reward.kind:
+		Reward.Kind.ITEM:
+			return I18n.name_of(Catalog.p1().item_name(reward.id))
+		Reward.Kind.EGG:
+			var species: Catalog.Species = Catalog.p1().species(reward.id)
+			return I18n.t("ui.quest.egg", {"species": I18n.name_of(species.name) if species != null else ""})
+	return I18n.t("res." + reward.id)
 
 
 static func _reward(reward: Reward) -> HBoxContainer:
 	var pair: HBoxContainer = row(5)
-	match reward.kind:
-		Reward.Kind.RESOURCE:
-			var icon: Texture2D = Art.resource_icon(reward.id)
-			if icon != null:
-				pair.add_child(image(icon, 32))
-				pair.add_child(label(I18n.number(reward.qty), "NumberLabel"))
-			else:
-				pair.add_child(label("%s %s" % [I18n.number(reward.qty), I18n.t("res." + reward.id)], "NumberLabel"))
-		Reward.Kind.ITEM:
-			pair.add_child(label("%s ×%d" % [I18n.name_of(Catalog.p1().item_name(reward.id)), reward.qty], "NumberLabel"))
-		Reward.Kind.EGG:
-			var species: Catalog.Species = Catalog.p1().species(reward.id)
-			pair.add_child(label(I18n.t("ui.quest.egg", {"species": I18n.name_of(species.name) if species != null else ""}), "NumberLabel"))
+	pair.add_child(reward_icon(reward, 32))
+	var text: String = I18n.number(reward.qty)
+	if reward.kind == Reward.Kind.EGG:
+		text = reward_name(reward)
+	elif reward.kind == Reward.Kind.ITEM:
+		text = "%s ×%d" % [reward_name(reward), reward.qty]
+	pair.add_child(label(text, "NumberLabel"))
 	return pair
 
 
-static func bar(ratio: float, text: String = "") -> ProgressBar:
+## Thanh chỉ số có ký hiệu và màu riêng, để phân biệt được mà không phải đọc chữ.
+static func stat_bar(id: String, ratio: float, text: String) -> HBoxContainer:
+	var tints: Dictionary[String, Color] = {"satiety": Palette.HUNGER, "energy": Palette.ENERGY, "health": Palette.HEALTH}
+	var line: HBoxContainer = row(8)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(Glyph.of_stat(id, 30))
+	line.add_child(bar(ratio, text, tints.get(id, Palette.XP) as Color))
+	return line
+
+
+static func bar(ratio: float, text: String = "", tint: Color = Palette.MOSS) -> ProgressBar:
 	var node: ProgressBar = ProgressBar.new()
 	node.max_value = 1.0
 	node.step = 0.001
@@ -299,12 +399,22 @@ static func bar(ratio: float, text: String = "") -> ProgressBar:
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	node.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if tint != Palette.MOSS:
+		node.add_theme_stylebox_override("fill", _fill(tint))
 	if not text.is_empty():
-		var caption: Label = label(text, "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER)
-		caption.add_theme_font_size_override("font_size", 20)
+		var caption: Label = label(text, "BarLabel", HORIZONTAL_ALIGNMENT_CENTER)
 		caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		node.add_child(caption)
 	return node
+
+
+## Ruột thanh theo màu, mỗi màu dựng một lần.
+static func _fill(tint: Color) -> StyleBox:
+	if not _fills.has(tint):
+		var box: StyleBoxTexture = ThemeDB.get_project_theme().get_stylebox("fill", "ProgressBar").duplicate()
+		box.modulate_color = tint
+		_fills[tint] = box
+	return _fills[tint]
 
 
 ## Nút nằm trong vùng cuộn phải chuyển tiếp cú kéo, nếu không vuốt trên nút sẽ không cuộn.

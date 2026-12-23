@@ -28,6 +28,35 @@ func test_screens_in_both_languages() -> void:
 	_close_host()
 
 
+## Câu dài thêm 40% (bản dịch khác) vẫn phải vừa bề ngang cửa sổ.
+func test_long_text_fits_the_window() -> void:
+	_open_host()
+	I18n.stretch = 0.4
+	for locale: String in I18n.LOCALES:
+		I18n.set_language(locale)
+		for screen: GameWindow in [QuestScreen.new(), BuildScreen.new(), PveScreen.new(), PvePrepScreen.new(), PveHistoryScreen.new(), SettingsScreen.new(),
+				BagScreen.new(), CodexScreen.new(), HatchScreen.new(), BreedScreen.new(), CraftScreen.new(), MailScreen.new(), DragonListScreen.new()] as Array[GameWindow]:
+			_check_screen(screen, {})
+		for tab: String in DragonScreen.TABS:
+			_check_screen(DragonScreen.new(), {"id": "DRG_A4", "tab": tab, "scroll": "ITM_030"})
+	I18n.stretch = 0.0
+	_close_host()
+
+
+func test_a_reward_tile_tells_its_name() -> void:
+	_open_host()
+	var reward: Reward = Reward.new()
+	reward.kind = Reward.Kind.ITEM
+	reward.id = "ITM_003"
+	reward.qty = 2
+	var tile: Button = UiKit.reward_tile(reward)
+	_host.add_child(tile)
+	tile.pressed.emit()
+	check(_texts(tile).has(I18n.name_of(Catalog.p1().item_name("ITM_003")) + " ×2"), "tapping shows the item name")
+	check(tile.custom_minimum_size.x >= 64.0, "the tile is large enough to tap")
+	_close_host()
+
+
 func test_every_choice_can_be_picked() -> void:
 	_open_host()
 	var bag: BagScreen = BagScreen.new()
@@ -145,7 +174,7 @@ func _check_window(screen: GameWindow, title: String) -> void:
 	check(screen.body.get_child_count() > 0, title + " is empty")
 	for text: String in _texts(screen):
 		check(not _known.has(text) and not text.contains("{"), "%s shows a raw key or parameter: %s" % [title, text])
-	var window: Control = screen.get_child(1)
+	var window: Control = screen._window
 	check(window.get_combined_minimum_size().x <= WIDTH, "%s is %d wide" % [title, window.get_combined_minimum_size().x])
 	var primary: int = 0
 	for button: Button in _buttons(screen.body):

@@ -9,9 +9,10 @@ func _init() -> void:
 
 func _render(state: IslandState) -> void:
 	UiKit.clear(body)
-	var list: VBoxContainer = UiKit.column(10)
 	if state.pve.history.is_empty():
-		list.add_child(UiKit.label(I18n.t("ui.history.empty"), "SoftLabel"))
+		body.add_child(UiKit.empty(UiKit.image(Art.hud("pve"), 140), I18n.t("ui.history.empty")))
+		return
+	var list: VBoxContainer = UiKit.column(10)
 	for record: BattleRecord in state.pve.history:
 		if record.outcome != null:
 			list.add_child(_row(record.outcome))

@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Chỉ có đảo cá nhân P1. APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 23/12/2026 · Nâng chất lượng giao diện
+
+- Mọi cửa sổ dùng chung khung gỗ, nền giấy, nút có chân lún khi chạm và thông báo nền tối. Cửa sổ và thẻ có chuyển động ngắn, tắt hết khi bật Giảm chuyển động.
+- Hồ sơ rồng hiện mô hình 3D xoay được bằng cách kéo. Bản đồ PvE là hòn đảo vẽ, màn chuẩn bị có màu theo vùng, kết quả trận có dải thắng hoặc thua. Màn trống có hình và nút dẫn đi tiếp.
+- `check-live.mjs --ui` đo thêm vùng chạm, phần tử chồng nhau, chữ bị cắt và nội dung ra ngoài màn. `--stretch 0.4` kéo dài chữ 40% để thử.
+- Không đổi luật chơi, API hay GameData. Chưa xem trên điện thoại thật.
+
 ## 23/12/2026 · Âm thanh, bản Android, màn 20:9 và tiếng Anh
 
 - Game có nhạc đảo ngày và đêm, nhạc trận, tiếng biển và 21 hiệu ứng, đều tổng hợp bằng `Client/tools/build-audio.mjs` nên không vướng bản quyền. Cài đặt thêm Tắt hết âm thanh và Rung. Màn PvE có nhạc trận và tiếng đòn đánh.

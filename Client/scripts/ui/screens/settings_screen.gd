@@ -20,12 +20,14 @@ func _render(_state: IslandState) -> void:
 	grid.add_child(_switch("ui.set.vibration", Settings.vibration, func() -> void: Settings.vibration = not Settings.vibration))
 	grid.add_child(_switch("ui.set.reduce_motion", Settings.reduced_motion, func() -> void: Settings.reduced_motion = not Settings.reduced_motion))
 	var languages: HBoxContainer = UiKit.row()
+	languages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	languages.size_flags_stretch_ratio = 2.2
 	for locale: String in I18n.LOCALES:
 		var choice: Button = UiKit.button(I18n.t("ui.set.lang." + locale), _set_language.bind(locale), "TabButton")
 		choice.toggle_mode = true
 		choice.set_pressed_no_signal(locale == I18n.locale)
-		languages.add_child(choice)
-	grid.add_child(_line("ui.set.lang", languages, 240))
+		languages.add_child(UiKit.flexible(choice, 125))
+	grid.add_child(_line("ui.set.lang", languages, 100))
 	list.add_child(UiKit.label("%s %s" % [ProjectSettings.get_setting("application/config/name"), ProjectSettings.get_setting("application/config/version")], "SoftLabel"))
 	body.add_child(UiKit.scroll(list))
 
@@ -34,9 +36,13 @@ static func _line(key: String, control: Control, caption_width: float = 360.0) -
 	var line: HBoxContainer = UiKit.row(20)
 	var caption: Label = UiKit.label(I18n.t(key), "HeadingLabel")
 	caption.custom_minimum_size.x = caption_width
+	caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	if not control is HSlider:
+		caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(caption)
 	line.add_child(control)
 	var card: PanelContainer = UiKit.panel("CardPanel", line)
+	card.custom_minimum_size = Vector2(500, 96)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return card
 
@@ -56,14 +62,10 @@ func _volume(key: String, value: float, assign: Callable) -> Control:
 
 
 func _switch(key: String, on: bool, flip: Callable) -> Control:
-	var toggle: Button = UiKit.button(I18n.t("ui.set.on" if on else "ui.set.off"), func() -> void:
+	return _line(key, ToggleSwitch.new(I18n.t(key), on, func() -> void:
 		flip.call()
 		Settings.save()
-		render(), "TabButton")
-	toggle.toggle_mode = true
-	toggle.set_pressed_no_signal(on)
-	toggle.accessibility_name = I18n.t(key)
-	return _line(key, toggle, 240)
+		render()), 200)
 
 
 func _set_language(locale: String) -> void:

@@ -64,22 +64,32 @@ func _field(state: IslandState, now: int) -> Control:
 	line.add_child(_rank("ui.prep.front", [0, 1, 2], state, now))
 	line.add_child(UiKit.spacer())
 	var foes: VBoxContainer = UiKit.column(6)
-	foes.add_child(UiKit.label(I18n.t("ui.prep.enemies"), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	foes.add_child(UiKit.label(I18n.t("ui.prep.enemies"), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 1 if _stage.foes.size() == 1 else 2
 	grid.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
 	for foe: PveCatalog.Foe in _stage.foes:
-		grid.add_child(PveScreen.foe_chip(foe))
+		grid.add_child(PveScreen.foe_chip(foe, 150 if _stage.foes.size() == 1 else 96, "SceneLabel"))
 	foes.add_child(grid)
 	line.add_child(foes)
 	var panel: PanelContainer = UiKit.panel("CardPanel", line)
+	# Nền cùng màu đất của vùng sắp đánh.
+	var soil: Color = BattleArena.ground_color(_stage.environment)
+	var ground: StyleBoxFlat = StyleBoxFlat.new()
+	ground.bg_color = soil.lightened(0.12)
+	ground.border_color = soil.darkened(0.2)
+	ground.set_border_width_all(4)
+	ground.border_width_bottom = 8
+	ground.set_corner_radius_all(20)
+	ground.set_content_margin_all(16)
+	panel.add_theme_stylebox_override("panel", ground)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return panel
 
 
 func _rank(title: String, slots: Array[int], state: IslandState, now: int) -> Control:
 	var column: VBoxContainer = UiKit.column(6)
-	column.add_child(UiKit.label(I18n.t(title), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	column.add_child(UiKit.label(I18n.t(title), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	var stack: VBoxContainer = UiKit.column(8)
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
 	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
