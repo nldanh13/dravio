@@ -28,13 +28,6 @@
 - Đã chạy test C# ngoài Unity, các lệnh kiểm tra tĩnh và biên dịch thử bằng Roslyn. `UiSystemFlowTests` và phần nhìn **chưa chạy trong Unity Editor**.
 - Còn cần: duyệt câu chữ pháp lý, trang web công khai cho chính sách và xóa tài khoản, email liên hệ.
 
-### 23/12/2026 · Android Alpha P1 — HTTPS/WSS staging candidate
-
-- Thêm build riêng cho Android P1, chung campaign/Boot/UI đảo, chỉ nhập origin HTTPS công khai lúc build và mã mời bí mật lúc chạy. Phòng `island_p1`/worker `--room-p1` duy nhất, tắt Core/Expeditions kể cả biến môi trường thử nghiệm; không Realm, không local backend, không takeover. Hai origin phải cùng một profile/instance. APK trial thường vẫn fail-closed, không đổi freeze/gate/balance, không chỉnh Look-Dev/Art Brief.
-- Kết nối sau lỗi 2/4/8 giây; chỉ failover khi không có phản hồi hoặc lần thử tiếp theo sau lỗi WSS/proxy. Khóa ghi lúc mất kết nối/pause, đọc state UID/sequence/revision trước; lưu đúng envelope qua native Android Keystore/CAS no-backup, không lưu mã mời. Giữ request_id cũ, không phát sinh giao dịch mới khi chưa sync.
-- Menu Android Alpha staging: ARM64 IL2CPP, Linear, Vulkan → GLES3, ASTC, landscape, Internet, không BUG/QA/Development, restore setting/asset tạm. Mở khóa các khối code campaign hiện có qua compile define riêng (không đổi nội dung UI/audio/art).
-- Workspace: GameData/check-all 114 JSON + freeze đạt, toolchain/asset import/Unity source/culture/Android isolation đạt; dotnet SDK thiếu (127), npm cache thiếu dependency và npm test không nạp được SDK. Thêm ca C# fault trước/sau commit harvest/build/PvE và Node staging admission/reconnect; CI PR #354 (commit f377bbbb7866): Pre-release 15/15 + đúng lệnh dotnet run đạt (PASS staging origin/2-4-8s, fault model harvest/build/PvE, room P1 và FTUE/replay); bước npm test Backend/Realtime cũng đạt. Hai workflow phụ ban đầu bị chặn do tạo global.json đã tồn tại; dùng SDK 8 thông qua lock đã commit, không đổi global.json, chạy lại CI. Unity workflow bỏ EditMode/PlayMode vì thiếu UNITY_LICENSE. Chưa có APK, HTTPS/WSS thực tế hoặc thiết bị; không tuyên bố Alpha đạt. [Hướng dẫn staging và APK](Client/tools/ANDROID-ALPHA-STAGING.md).
-
 ### 23/12/2026 · Phòng duyệt Art 3D và Art Brief cho Alpha
 
 - Menu **Dravio → Kiểm thử → Mở phòng duyệt Art**: scene tạm dùng đúng camera, đèn, sương, cỏ và bóng của đảo, có lưới ô đất 1 × 1, 2 × 2, 3 × 3, 5 × 5. Kéo prefab hoặc FBX vào để xem cỡ, pivot, LOD, ngày/đêm và bấm thử clip. Scene không có tệp nên không vào bản build.
@@ -64,6 +57,14 @@
 - Mỗi màn danh sách chỉ một nút vàng mật ong: Nhiệm vụ (Nhận tất cả), Xây (thẻ xây được đầu tiên), Cốt truyện (nhiệm vụ nhận được đầu tiên).
 - Phần thưởng dùng huy hiệu tròn thay ô chữ XP/S ở Nhiệm vụ, hộp thưởng, thư và hiệu ứng bay. Túi đồ tối đa 4 cột lấp đầy khung. Sách rồng có chip tiến độ cạnh tiêu đề, thẻ cùng cỡ, tên không rớt lẻ chữ. Hồ sơ rồng chia 32/16/52%, chân dung một khung, dòng danh tính ba phần, ô kỹ năng có biểu tượng.
 - Thêm `MatteUiModelTests` (EditMode) và `UiMatteLayoutTests` (PlayMode). Test .NET của Core/Domain và các bộ kiểm tra Node đạt. Chưa chạy Unity: cần chạy PlayMode và nhìn lại các màn ở 16:9 và 20:9.
+
+### 23/12/2026 · Android Alpha P1 — HTTPS/WSS staging candidate
+
+- Thêm build riêng cho Android P1, chung campaign/Boot/UI đảo, chỉ nhập origin HTTPS công khai lúc build và mã mời bí mật lúc chạy. Phòng `island_p1`/worker `--room-p1` duy nhất, tắt Core/Expeditions kể cả biến môi trường thử nghiệm; không Realm, không local backend, không takeover. Hai origin phải cùng một profile/instance. APK trial thường vẫn fail-closed, không đổi freeze/gate/balance, không chỉnh Look-Dev/Art Brief.
+- Kết nối sau lỗi 2/4/8 giây; chỉ failover khi không có phản hồi hoặc lần thử tiếp theo sau lỗi WSS/proxy. Khóa ghi lúc mất kết nối/pause, đọc state UID/sequence/revision trước; lưu đúng envelope qua native Android Keystore/CAS no-backup, không lưu mã mời. Giữ request_id cũ, không phát sinh giao dịch mới khi chưa sync.
+- Menu Android Alpha staging: ARM64 IL2CPP, Linear, Vulkan → GLES3, ASTC, landscape, Internet, không BUG/QA/Development, restore setting/asset tạm. Mở khóa các khối code campaign hiện có qua compile define riêng (không đổi nội dung UI/audio/art).
+- Workspace: GameData/check-all 114 JSON + freeze đạt, toolchain/asset import/Unity source/culture/Android isolation đạt; dotnet SDK thiếu (127), npm cache thiếu dependency và npm test không nạp được SDK. Thêm ca C# fault trước/sau commit harvest/build/PvE và Node staging admission/reconnect; CI PR #354 (commit f377bbbb7866): Pre-release 15/15 + đúng lệnh dotnet run đạt (PASS staging origin/2-4-8s, fault model harvest/build/PvE, room P1 và FTUE/replay); bước npm test Backend/Realtime cũng đạt. Hai workflow phụ ban đầu bị chặn do tạo global.json đã tồn tại; dùng SDK 8 thông qua lock đã commit, không đổi global.json, chạy lại CI. Unity workflow bỏ EditMode/PlayMode vì thiếu UNITY_LICENSE. Chưa có APK, HTTPS/WSS thực tế hoặc thiết bị; không tuyên bố Alpha đạt. [Hướng dẫn staging và APK](Client/tools/ANDROID-ALPHA-STAGING.md).
+
 
 ### 23/12/2026 · Hiệu năng và telemetry Alpha chơi thử 7 ngày
 
