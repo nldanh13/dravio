@@ -56,7 +56,7 @@ namespace Dravio.UI.Navigation
                 if (flags.Contains(step.Event)) mask |= 1 << step.Number;
             return mask;
         }
-        internal static void Bind(IslandState state)
+        public static void Bind(IslandState state)
         {
             if (_active == null || _active._bound) return;
             _active._session.Start(Mask(state));
@@ -210,7 +210,7 @@ namespace Dravio.UI.Navigation
         }
 #else
         public static void Attach(GameObject host) { }
-        internal static void Bind(IslandState state) { }
+        public static void Bind(IslandState state) { }
         internal static void Sent(string endpoint, string target) { }
         internal static void Receipt(string endpoint, FakeReceipt receipt, IslandState state) { }
         internal static void ReplaySkipped(string stage) { }
