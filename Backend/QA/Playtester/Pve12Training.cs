@@ -35,6 +35,12 @@ internal static class Pve12Training
         int wins = 0, attempts = 0, boss = 0, xp = 0;
         var counts = new SortedDictionary<string, int>();
         string Levels() => string.Join("/", team.Select(id => me.S.Dragon(id).Level));
+        string Sample()
+        {
+            var copy = IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(me.S, false));
+            var result = Pve12Probe.Sample(copy, rules, stage, team, Tactic);
+            return $"{result.wins}/{Pve12Probe.Trials}";
+        }
         BattleOutcome Fight(string id)
         {
             var receipt = me.Do(PvePresenter.ResolveEndpoint, id, PvePresenter.Payload(id, team, Tactic, rules));
@@ -44,6 +50,7 @@ internal static class Pve12Training
         }
 
         report.Line("Giữ cố định 5 rồng, đánh mục tiêu ít máu nhất. Nếu thua màn luyện, lùi một màn. Mỗi ngày thử boss một lần.");
+        report.Line("Đo trước và sau lượt luyện bằng cùng bộ seed trên bản sao, không tính thưởng hoặc chọn lại kết quả máy chủ.");
         for (int day = 1; day <= Days; day++)
         {
             now += 86400;
@@ -65,6 +72,7 @@ internal static class Pve12Training
                     me.Do("UI_dragon_profile_feed", id, DemoGrowth.IsTracked(d) ? DragonPresenter.GrowthFeedQuote(d, rules) : null);
             }
             if (team.Any(id => PvePresenter.Ineligible(me.S.Dragon(id), now) != null)) continue;
+            string baseline = Sample();
             int index = 0;
             while (index < farms.Length && me.S.Pve.RepeatLeft(now) > 0)
             {
@@ -80,10 +88,10 @@ internal static class Pve12Training
                 wins++;
             }
             string levels = Levels();
+            string trained = Sample();
             var trial = Fight(Target);
             boss++;
-            if (day == 1 || day % 5 == 0 || trial.Win)
-                report.Line($"- Ngày +{day}, cấp trước trận {levels}, đã luyện thắng {wins}/{attempts}, tổng XP luyện cả đội {xp}, PVE_012 {(trial.Win ? "thắng" : "thua")}.");
+            report.Line($"- Ngày +{day}, mẫu thắng {baseline} → {trained}, cấp trước trận {levels}, đã luyện thắng {wins}/{attempts}, tổng XP luyện cả đội {xp}, PVE_012 {(trial.Win ? "thắng" : "thua")}.");
             if (trial.Win) break;
         }
         bool won = me.S.Pve.FirstWins.Contains(Target);

@@ -7,7 +7,7 @@ namespace Dravio.QA.Playtester;
 // Paired trials on a detached copy. No server commands, rewards or changes to the grinder.
 internal sealed class Pve12Probe
 {
-    const int Trials = 500;
+    internal const int Trials = 500;
     byte[] snapshot;
     string[] slots;
     int best = -1;
@@ -46,19 +46,28 @@ internal sealed class Pve12Probe
             string label = floor == 0 ? "Gốc " + string.Join("/", ids.Select(id => copy.Dragon(id).Level)) : $"Giả định ≥{floor}";
             foreach (string tactic in PvePresenter.Tactics)
             {
-                int wins = 0, expired = 0;
-                for (uint i = 1; i <= Trials; i++)
-                {
-                    var result = new BattleOutcome { StageId = stage.Id };
-                    result.Team.AddRange(ids);
-                    uint seed = unchecked(i * 2654435761u);
-                    if (!new DemoBattle(result, rules, seed).Run(copy, stage, slots, tactic))
-                        throw new InvalidOperationException("Đội PVE_012 không hợp lệ");
-                    if (result.Win) wins++;
-                    else if (result.Timeout) expired++;
-                }
+                var (wins, expired) = Sample(copy, rules, stage, slots, tactic);
                 report.Line($"| {label} | {tactic} | {wins} | {Trials - wins - expired} | {expired} |");
             }
         }
+    }
+
+    // Use identical seeds for each point on the earned and hypothetical curves.
+    internal static (int wins, int expired) Sample(IslandState copy, P1Rules rules,
+        PveStageDef stage, string[] slots, string tactic)
+    {
+        var ids = slots.Where(id => !string.IsNullOrEmpty(id)).ToArray();
+        int wins = 0, expired = 0;
+        for (uint i = 1; i <= Trials; i++)
+        {
+            var result = new BattleOutcome { StageId = stage.Id };
+            result.Team.AddRange(ids);
+            uint seed = unchecked(i * 2654435761u);
+            if (!new DemoBattle(result, rules, seed).Run(copy, stage, slots, tactic))
+                throw new InvalidOperationException("Đội PVE_012 không hợp lệ");
+            if (result.Win) wins++;
+            else if (result.Timeout) expired++;
+        }
+        return (wins, expired);
     }
 }
