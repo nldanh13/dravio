@@ -26,7 +26,7 @@ func _ready() -> void:
 	view.size = Vector2i(_pixels, _pixels)
 	view.own_world_3d = true
 	view.transparent_bg = true
-	view.msaa_3d = Viewport.MSAA_4X
+	view.msaa_3d = Viewport.MSAA_DISABLED if Gpu.is_software() else Viewport.MSAA_4X
 	view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(view)
 	var model: EnemyModel = EnemyModel.new(_enemy)

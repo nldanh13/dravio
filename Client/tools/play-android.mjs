@@ -50,6 +50,7 @@ try {
     console.log(entered ? `Vào đảo sau ${entered} giây` : 'Chưa vào đảo sau 90 giây');
     await wait(30000);
     await shoot('3-dao');
+    const covered = bootShare();
     // Xuống nền rồi quay lại: game phải còn sống và nối lại được.
     await key('3');
     await wait(3000);
@@ -70,6 +71,9 @@ try {
       console.log(`${name}.png ${size} byte`);
       if (size < 100000) throw Error(`Ảnh ${name}.png gần như trống`);
     }
+    // Cảnh 3D không vẽ được thì màu nền màn khởi động còn nguyên phía sau HUD.
+    console.log(`Màu nền màn khởi động chiếm ${Math.round(covered * 100)}% ảnh đảo`);
+    if (covered > 0.3) throw Error('Đảo 3D không hiện: màn hình vẫn là nền màn khởi động');
     console.log('play-android: OK');
   } else {
     console.log('Đang chơi trên điện thoại. Nhấn Ctrl+C để tắt máy chủ.');
@@ -95,6 +99,19 @@ async function waitForKeyboard() {
   console.log(shown ? `Bàn phím bật sau ${shown} giây` : 'Không thấy bàn phím bật; vẫn thử nhập');
   if (!shown) console.log(shell('dumpsys window | grep -E "mCurrentFocus|mFocusedApp"'));
   await wait(2000);
+}
+
+// Phần màn hình còn đúng màu nền màn khởi động (Palette.BOOT, #f5e6c8). screencap không có -p trả 16 byte đầu rồi tới RGBA thô.
+function bootShare() {
+  const raw = adb('exec-out', 'screencap');
+  const pixels = raw.readUInt32LE(0) * raw.readUInt32LE(4);
+  const start = raw.length - pixels * 4;
+  let same = 0, seen = 0;
+  for (let pixel = 0; pixel < pixels; pixel += 97, seen++) {
+    const at = start + pixel * 4;
+    if ([0xf5, 0xe6, 0xc8].every((value, channel) => Math.abs(raw[at + channel] - value) <= 3)) same++;
+  }
+  return same / seen;
 }
 
 async function shoot(name) {

@@ -29,7 +29,9 @@ var _hatched: CommandReceipt
 
 
 func _ready() -> void:
-	_sun.shadow_enabled = can_draw_shadow(RenderingServer.get_video_adapter_name())
+	if Gpu.is_software():
+		_sun.shadow_enabled = false
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 	for part: Control in [_hud, _card, _tutorial] as Array[Control]:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
@@ -66,12 +68,6 @@ func _ready() -> void:
 	I18n.language_changed.connect(_on_language)
 	_on_state(Session.state)
 	AudioManager.play_island()
-
-
-## SwiftShader (dựng hình bằng CPU, như trên máy ảo Android) chỉ cho 261 vector uniform và có vẻ tính cả uniform block,
-## nên shader bóng nắng của Godot không liên kết được. Chuẩn OpenGL ES 3 không tính uniform block vào giới hạn này.
-static func can_draw_shadow(adapter: String) -> bool:
-	return not adapter.contains("SwiftShader")
 
 
 func _exit_tree() -> void:
