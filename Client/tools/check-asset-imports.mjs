@@ -12,6 +12,7 @@ const rules = JSON.parse(readFileSync(join(here, 'asset-import-rules.json'), 'ut
 // TextureImporterFormat / AudioClipLoadType theo giá trị số trong .meta.
 const FORMAT = {ASTC_4x4: 48, ASTC_5x5: 49, ASTC_6x6: 50, ASTC_8x8: 51};
 const LOAD = {DecompressOnLoad: 0, CompressedInMemory: 1, Streaming: 2};
+const COMPRESSION = {PCM: 0, Vorbis: 1, ADPCM: 2, MP3: 3};
 const TEXTURE = new Set(['.png', '.jpg', '.jpeg', '.tga', '.psd', '.exr', '.tif', '.tiff']);
 const AUDIO = new Set(['.wav', '.mp3', '.ogg', '.aif', '.aiff', '.flac']);
 
@@ -54,6 +55,9 @@ export function checkTexture(path, meta, size) {
   const rule = rules.textures.find(r => path.includes(r.match));
   const sprite = rule.sprite || num(meta, 'textureType') === 8 || num(meta, 'textureType') === 2;
   if (sprite && num(meta, 'enableMipMap') !== 0) say('ảnh UI/Sprite không được bật mipmap');
+  // UI 9-slice cần FullRect; sprite đặt trong thế giới phải cắt sát viền (Tight) để giảm overdraw.
+  if (!rule.sprite && num(meta, 'textureType') === 8 && num(meta, 'spriteMeshType') !== 1)
+    say(`sprite trong thế giới phải dùng spriteMeshType Tight (nhóm ${rule.name})`);
   if (max > rule.maxSize) say(`maxTextureSize ${max} > ${rule.maxSize} (nhóm ${rule.name})`);
   const android = platform(meta, 'Android');
   if (!android || num(android, 'overridden') !== 1 || num(android, 'textureFormat') !== FORMAT[rule.android])
@@ -68,6 +72,11 @@ export function checkAudio(path, meta) {
   const defaults = meta.split(/\n  defaultSettings:\n/)[1] ?? '';
   if (num(defaults, 'loadType') !== LOAD[rule.loadType])
     errors.push(`${path}: loadType phải là ${rule.loadType} (nhóm ${rule.name})`);
+  if (num(defaults, 'compressionFormat') !== COMPRESSION[rule.compression])
+    errors.push(`${path}: nén phải là ${rule.compression} (nhóm ${rule.name})`);
+  const ext = extname(path).toLowerCase();
+  if (!rule.sources.includes(ext))
+    errors.push(`${path}: tệp nguồn ${ext} không dùng cho nhóm ${rule.name}; dùng ${rule.sources.join(' hoặc ')}`);
   return errors;
 }
 

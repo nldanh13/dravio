@@ -2046,6 +2046,30 @@ namespace Dravio.Tests
         }
 
         [UnityTest, Category("Gameplay")]
+        public IEnumerator Pve_suggestion_previews_then_adds_without_sending_a_battle()
+        {
+            var saved = _ctx.State.Pve.LastLineup.ToArray();
+            var gold = _ctx.State.Balance("gold");
+            _root.Open("pve_prep?stage=PVE_004&draft=1");
+            yield return null;
+            var button = UxId.Find(_root.transform, "prep.suggest.add").GetComponent<UiButton>();
+            var preview = UxId.Find(_root.transform, "prep.suggest.preview");
+            Assert.IsNotNull(preview);
+            Assert.IsTrue(button.Interactable);
+            var fight = UxId.Find(_root.transform, "prep.fight").GetComponent<UiButton>();
+            Assert.IsFalse(fight.Interactable, "opening preparation must not auto-pick");
+            button.SimulateClick();
+            yield return null;
+            Assert.IsTrue(fight.Interactable);
+            Assert.IsFalse(Exists("prep.suggest.add"), "stage 4 recommends one dragon");
+            Assert.AreEqual("pve_prep", _root.Stack[_root.StackDepth - 1].ScreenId);
+            Assert.IsFalse(_ctx.State.Pve.FirstWins.Contains("PVE_004"));
+            CollectionAssert.AreEqual(saved, _ctx.State.Pve.LastLineup);
+            Assert.AreEqual(gold, _ctx.State.Balance("gold"));
+            Assert.IsEmpty(_ctx.State.Pending);
+        }
+
+        [UnityTest, Category("Gameplay")]
         public IEnumerator Pve_map_prep_fight_and_result()
         {
             _root.Open("pve");

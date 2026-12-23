@@ -30,7 +30,7 @@ const connectionString = process.env.DRAVIO_TEST_DATABASE_URL;
 const redisUrl = process.env.DRAVIO_TEST_REDIS_URL;
 
 test('private guilds persist and isolate membership, chat and rallies across reconnects',
-  { skip: !connectionString || !redisUrl, timeout: 30000 }, async t => {
+  { skip: !connectionString || !redisUrl, timeout: 45000 }, async t => {
     // Use an isolated schema even on a shared CI test database. No production
     // table or in-progress realm can be modified by these tests.
     const schema = 'g' + randomUUID().replaceAll('-', '');
@@ -121,6 +121,27 @@ test('private guilds persist and isolate membership, chat and rallies across rec
     await action(a,{op:'unblock',id:b});
     assert.equal((await snapshot(a)).chat.length,2);
     assert.deepEqual((await second.snapshot(d)).chat, []);
+    // Unread = messages after the reader's own mark. Sending writes no
+    // per-member counter; only the reader's mark moves, and never backwards.
+    const { markRead } = services[0];
+    assert.equal((await snapshot(a)).unread, 1, 'own message is never unread');
+    assert.equal((await snapshot(b)).unread, 0, 'history before joining is not unread');
+    const members = async () => (await pool.query('SELECT account_id,chat_read_at FROM dravio_members ORDER BY account_id')).rows;
+    const marksBefore = await members();
+    await delay(5100); // chat cooldown
+    await action(b, { op: 'chat', text: 'Tôi sẵn sàng!' });
+    assert.deepEqual(await members(), marksBefore, 'sending does not touch other members');
+    assert.equal((await snapshot(a)).unread, 2);
+    await assert.rejects(markRead(a, 'x'), /không hợp lệ/);
+    await markRead(a, incoming.id);
+    assert.equal((await snapshot(a)).unread, 1);
+    const latest = (await snapshot(a)).chat.at(-1);
+    await markRead(a, latest.id);
+    assert.equal((await snapshot(a)).unread, 0);
+    await markRead(a, incoming.id); // older mark is ignored
+    assert.equal((await snapshot(a)).unread, 0);
+    await second.markRead(d, latest.id); // another realm cannot move it
+    assert.equal((await second.snapshot(d)).unread, 0);
     await action(a, { op: 'rally', power: 99999 });
     const { rally } = await snapshot(b);
     assert.equal(rally.count, 1);
