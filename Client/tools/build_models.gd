@@ -1,0 +1,97 @@
+extends SceneTree
+## Dựng model của công trình và rồng vào assets/models. Model là tệp sinh ra: sửa hình thì sửa tools/models rồi chạy lại.
+## Chạy: godot --headless --path <thư mục client> -s res://tools/build_models.gd [-- BLD_001 DRG_001 ...]
+
+const BUILDINGS: String = "res://assets/models/buildings/"
+const DRAGONS: String = "res://assets/models/dragons/"
+
+const Builder := preload("models/model_builder.gd")
+const BuildingSculptor := preload("models/building_sculptor.gd")
+const DragonSculptor := preload("models/dragon_sculptor.gd")
+const DragonClips := preload("models/dragon_clips.gd")
+const Specs := preload("models/dragon_specs.gd")
+
+var _buildings: PackedStringArray = []
+var _species: PackedStringArray = []
+var _houses: Array[Builder] = []
+var _dragons: Array[DragonSculptor] = []
+var _failed: bool = false
+
+
+func _initialize() -> void:
+	for folder: String in [BUILDINGS, DRAGONS]:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+	var wanted: PackedStringArray = OS.get_cmdline_user_args()
+	for def: Catalog.Building in Catalog.p1().buildings:
+		if wanted.is_empty() or wanted.has(def.id):
+			_buildings.append(def.id)
+	for i: int in range(1, 31):
+		var id: String = "DRG_%03d" % i
+		if wanted.is_empty() or wanted.has(id):
+			_species.append(id)
+	_houses.resize(_buildings.size())
+	_dragons.resize(_species.size())
+	# Nặn hình chạy song song; tạo Mesh phải ở luồng chính.
+	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(_sculpt, _houses.size() + _dragons.size()))
+	for i: int in _buildings.size():
+		_save(_houses[i].build(false), BUILDINGS + _buildings[i] + ".res", _houses[i].triangles())
+	var done: Dictionary[int, bool] = {}
+	for i: int in _species.size():
+		var made: DragonSculptor = _dragons[i]
+		_save(_scene(made), DRAGONS + _species[i] + ".scn", made.builder.triangles())
+		var rig: Specs.Rig = Specs.of(_species[i]).rig
+		if not done.has(rig):
+			done[rig] = true
+			var base: int = made.bone("spine_04" if rig == Specs.Rig.SERPENT else "pelvis")
+			_save(DragonClips.new().library(rig, made.bone_names, made.bone_places[base]), DRAGONS + _clips_name(rig), 0)
+	quit(1 if _failed else 0)
+
+
+func _sculpt(index: int) -> void:
+	if index < _buildings.size():
+		_houses[index] = BuildingSculptor.new().build(_buildings[index])
+	else:
+		var made: DragonSculptor = DragonSculptor.new()
+		made.sculpt(_species[index - _buildings.size()])
+		_dragons[index - _buildings.size()] = made
+
+
+static func _clips_name(rig: Specs.Rig) -> String:
+	return "clips_%s.res" % (Specs.Rig.find_key(rig) as String).to_lower()
+
+
+func _scene(made: DragonSculptor) -> PackedScene:
+	var root_node: Node3D = Node3D.new()
+	root_node.name = "Dragon"
+	var skeleton: Skeleton3D = Skeleton3D.new()
+	skeleton.name = "Skeleton"
+	root_node.add_child(skeleton)
+	skeleton.owner = root_node
+	for i: int in made.bone_names.size():
+		skeleton.add_bone(made.bone_names[i])
+		var parent: int = made.bone_parents[i]
+		skeleton.set_bone_parent(i, parent)
+		skeleton.set_bone_rest(i, Transform3D(Basis.IDENTITY, made.bone_places[i] - (made.bone_places[parent] if parent >= 0 else Vector3.ZERO)))
+	skeleton.reset_bone_poses()
+	var body: MeshInstance3D = MeshInstance3D.new()
+	body.name = "Body"
+	body.mesh = made.builder.build(true)
+	body.material_override = load("res://assets/models/model.tres")
+	skeleton.add_child(body)
+	body.owner = root_node
+	body.skin = skeleton.create_skin_from_rest_transforms()
+	body.skeleton = NodePath("..")
+	var player: AnimationPlayer = AnimationPlayer.new()
+	player.name = "Clips"
+	root_node.add_child(player)
+	player.owner = root_node
+	var packed: PackedScene = PackedScene.new()
+	packed.pack(root_node)
+	root_node.free()
+	return packed
+
+
+func _save(resource: Resource, path: String, triangles: int) -> void:
+	var error: Error = ResourceSaver.save(resource, path, ResourceSaver.FLAG_COMPRESS)
+	_failed = _failed or error != OK
+	print("%s %d tam giác%s" % [path.get_file(), triangles, "" if error == OK else " LỖI %d" % error])

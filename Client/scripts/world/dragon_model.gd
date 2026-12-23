@@ -1,0 +1,55 @@
+class_name DragonModel
+extends Node3D
+## Hình một con rồng có xương và chuyển động, dùng chung cho đảo và sân đấu. Mặt nhìn về +Z, chân ở y = 0.
+
+const FOLDER: String = "res://assets/models/dragons/"
+const FALLBACK: String = "DRG_001"
+const CLIPS: PackedStringArray = ["clips_forest.res", "clips_winged.res", "clips_heavy.res", "clips_serpent.res", "clips_feathered.res", "clips_aquatic.res"]
+## Con non đầu to hơn (stage_offsets); cỡ được nâng so với tỷ lệ sinh học 35/65/100 để còn nhìn rõ và chạm được.
+const AGE_SIZE: PackedFloat32Array = [0.95, 1.2, 1.45]
+const AGE_HEAD: PackedFloat32Array = [1.22, 1.1, 1.0]
+## Tỷ lệ hiển thị theo họ trên đảo (ART_BIBLE §9), đã thu hẹp để rồng lớn không tràn ô.
+const FAMILY_SIZE: PackedFloat32Array = [1.0, 1.1, 1.25, 1.12, 1.02, 1.12]
+
+## Chiều cao tới đỉnh đầu, tính cả cỡ theo tuổi.
+var height: float
+var _player: AnimationPlayer
+
+
+func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT) -> void:
+	var id: String = species_id if ResourceLoader.exists(FOLDER + species_id + ".scn") else FALLBACK
+	var family: int = (id.trim_prefix("DRG_").to_int() - 1) / 5
+	var model: Node3D = (load(FOLDER + id + ".scn") as PackedScene).instantiate()
+	model.scale = Vector3.ONE * AGE_SIZE[age] * FAMILY_SIZE[family]
+	add_child(model)
+	var skeleton: Skeleton3D = model.get_node("Skeleton")
+	skeleton.set_bone_pose_scale(skeleton.find_bone("head"), Vector3.ONE * AGE_HEAD[age])
+	var body: MeshInstance3D = skeleton.get_node("Body")
+	height = body.mesh.get_aabb().end.y * model.scale.y
+	_player = model.get_node("Clips")
+	_player.add_animation_library("", load(FOLDER + CLIPS[family]) as AnimationLibrary)
+	_player.playback_default_blend_time = 0.2
+
+
+func _ready() -> void:
+	Settings.changed.connect(_apply_motion)
+	_apply_motion()
+
+
+## Clip: idle, walk, eat, happy, attack (chạm đòn ở 0,5 s), hit, defeat. Clip không lặp tự về idle, trừ defeat.
+func play(clip: StringName) -> void:
+	if Settings.reduced_motion:
+		return
+	_player.play(clip)
+	if clip != &"defeat" and _player.get_animation(clip).loop_mode == Animation.LOOP_NONE:
+		_player.clear_queue()
+		_player.queue(&"idle")
+
+
+func _apply_motion() -> void:
+	if Settings.reduced_motion:
+		_player.play(&"idle")
+		_player.seek(0.0, true)
+		_player.stop(true)
+	else:
+		_player.play(&"idle")
