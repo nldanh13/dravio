@@ -21,7 +21,7 @@ namespace Dravio.Tests.Playtester
     /// <summary>Cờ chung giữa menu Editor và bot. SessionState còn nguyên khi Unity nạp lại domain để vào Play.</summary>
     public static class PlaytestFlags
     {
-        const string Armed = "Dravio.Playtest.Armed", Long = "Dravio.Playtest.LongText";
+        const string Armed = "Dravio.Playtest.Armed";
 
         /// <summary>Menu bật cờ này. Không có cờ thì bot tự bỏ qua, để bộ PlayMode thường và CI không phải chạy nhiều phút.</summary>
         public static bool Requested
@@ -30,15 +30,8 @@ namespace Dravio.Tests.Playtester
             set => SessionState.SetBool(Armed, value);
         }
 
-        public static bool LongText
-        {
-            get => SessionState.GetBool(Long, false);
-            set => SessionState.SetBool(Long, value);
-        }
-
-        static string Client => Directory.GetParent(Application.dataPath).FullName;
+        public static string Client => Directory.GetParent(Application.dataPath).FullName;
         public static string Shots => Path.Combine(Client, "Temp", "PlaytestShots");
-        public static string PerfCsv => Path.Combine(Shots, "performance.csv");
         /// <summary>Library/ nằm ngoài git và không bị xóa khi đóng Unity như Temp/.</summary>
         public static string PerfBaseline => Path.Combine(Client, "Library", "DravioPlaytest", "performance-baseline.csv");
     }

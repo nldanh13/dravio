@@ -20,18 +20,21 @@ Báo cáo nằm ở `Backend/QA/Playtester/out/` (ngoài git): `report.md`, `gri
 Hồ sơ Cày đều dùng đồng hồ ảo nên gọi thẳng lớp phiên của máy chủ trong cùng tiến trình. Tân thủ (phần hướng dẫn) và
 Phá game chạy tiến trình máy chủ thật qua stdin/stdout.
 
-## Phần 2 · Bot giao diện và cổng hiệu năng (trong Unity Editor)
-
-Mã ở `Client/Assets/_Project/Tests/PlayMode/Playtester/`, menu ở `Client/Assets/_Project/Tests/PlaytestMenu/`.
+## Một nút trong Unity: chạy tất cả
 
 1. Mở dự án `Client` bằng Unity, chờ biên dịch xong.
-2. Bấm **Dravio → Kiểm thử → Chạy Bot duyệt toàn bộ màn hình** và để cửa sổ Unity ở phía trước tới khi Console in bảng.
+2. Bấm **Dravio → Kiểm thử → Chạy tất cả kiểm thử** và để cửa sổ Unity ở phía trước tới khi thư mục kết quả tự mở.
 
-Kết quả ở `Client/Temp/PlaytestShots/`: ảnh `01_island_16x9_vi.png`…, `report.md`, `performance.csv`, `performance.md`.
+Một lượt gồm: bot Backend ở phần 1, `check-all`, `check-ui-lifetime`, `check-culture`, hướng dẫn và mọi màn hình (16:9, 20:9,
+tiếng Việt, tiếng Anh, chữ dài +40%), rồi cổng hiệu năng. Cần .NET 8 SDK và Node.js 22 trong PATH.
+
+Kết quả ở `Client/Temp/PlaytestShots/`: `TONG-KET.md` là bảng chung, cạnh đó là ảnh `01_island_16x9_vi.png`… và `performance.csv`.
 Unity xóa `Temp/` khi đóng Editor: chép ảnh cần giữ ra chỗ khác trước.
 
-So trước và sau khi gộp nhánh đồ họa: trên bản cũ chạy **Chạy cổng hiệu năng**, bấm **Lưu số đo hiệu năng làm mốc so sánh**,
-đổi sang bản mới rồi chạy lại trên cùng máy. Kém mốc quá 10% thì báo WARN.
+Lượt đo hiệu năng sạch đầu tiên trên máy tự thành mốc, lưu ở `Client/Library/DravioPlaytest/`. Các lượt sau kém mốc quá 10%
+thì báo WARN. Muốn đặt mốc mới thì xóa thư mục đó rồi chạy lại.
+
+Mã ở `Client/Assets/_Project/Tests/PlayMode/Playtester/`, menu ở `Client/Assets/_Project/Tests/PlaytestMenu/`.
 
 Ngưỡng (nguồn: `Docs/GDD-2.0/03-Tech/D21-Interface-Measurement.md`, M-10 đến M-12, trừ chỗ ghi QA):
 
