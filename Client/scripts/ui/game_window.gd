@@ -143,6 +143,11 @@ func close_dialog() -> bool:
 	return true
 
 
+## Router hỏi trước khi đóng màn; trả true nghĩa là nút lùi đã được dùng để đóng hộp thoại.
+func on_back() -> bool:
+	return close_dialog()
+
+
 ## Hỏi lại trước một lệnh tốn tài nguyên. Các dòng do [param lines] dựng để luôn khớp trạng thái mới nhất.
 func confirm(title: String, lines: Callable, ok: String, action: Callable) -> void:
 	open_dialog(func(column: VBoxContainer) -> void:

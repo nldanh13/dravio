@@ -20,6 +20,7 @@ const ENDPOINTS: Array[String] = [
 	SkillRules.LEARN, SkillRules.EQUIP, SkillRules.UPGRADE,
 	GearRules.EQUIP, GearRules.UNEQUIP, GearRules.PRESET, GearRules.ENHANCE,
 	CraftRules.CONFIRM, BagRules.USE, MailRules.CLAIM, MailRules.CLAIM_ALL,
+	"UI_pve_resolve",
 ]
 const RETRY_SECONDS: Array[float] = [2.0, 4.0, 8.0]
 ## Quá chừng này thì thôi tự thử và chờ người chơi bấm Thử lại.

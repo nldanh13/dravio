@@ -61,8 +61,8 @@ func back() -> void:
 	if _ids.is_empty():
 		exit_requested.emit()
 		return
-	var window: GameWindow = _screens[-1] as GameWindow
-	if window != null and window.close_dialog():
+	# Màn có thể tự dùng nút lùi, ví dụ trận đang phát thì lùi là Bỏ qua, có hộp thoại thì đóng hộp thoại.
+	if _screens[-1].has_method(&"on_back") and _screens[-1].call(&"on_back") == true:
 		return
 	_pop()
 	AudioManager.play(AudioManager.Cue.PANEL_CLOSE)

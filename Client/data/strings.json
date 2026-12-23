@@ -2895,10 +2895,6 @@
   "Chạm ô trống để đổi chỗ xây {name}",
   "Tap an empty spot to move {name}"
  ],
- "ui.godot.pve_later": [
-  "Trận đấu đang được chuyển sang bản mới. Bạn xem trước các màn ở đây.",
-  "Battles are being moved to the new version. You can preview the stages here."
- ],
  "ui.godot.satiety": [
   "Độ no",
   "Fullness"
@@ -2914,18 +2910,6 @@
  "ui.godot.server_invalid": [
   "Địa chỉ cần bắt đầu bằng https://",
   "The address must start with https://"
- ],
- "ui.godot.stage_locked": [
-  "Chưa mở",
-  "Locked"
- ],
- "ui.godot.stage_open": [
-  "Đã mở",
-  "Open"
- ],
- "ui.godot.stage_won": [
-  "Đã thắng",
-  "Won"
  ],
  "ui.godot.start": [
   "Bắt đầu",

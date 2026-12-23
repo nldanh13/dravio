@@ -256,22 +256,37 @@ static func amounts(values: Dictionary[String, int], state: IslandState = null) 
 static func rewards(list: Array[Reward]) -> HBoxContainer:
 	var line: HBoxContainer = row(14)
 	for reward: Reward in list:
-		var pair: HBoxContainer = row(5)
-		match reward.kind:
-			Reward.Kind.RESOURCE:
-				var icon: Texture2D = Art.resource_icon(reward.id)
-				if icon != null:
-					pair.add_child(image(icon, 32))
-					pair.add_child(label(I18n.number(reward.qty), "NumberLabel"))
-				else:
-					pair.add_child(label("%s %s" % [I18n.number(reward.qty), I18n.t("res." + reward.id)], "NumberLabel"))
-			Reward.Kind.ITEM:
-				pair.add_child(label("%s ×%d" % [I18n.name_of(Catalog.p1().item_name(reward.id)), reward.qty], "NumberLabel"))
-			Reward.Kind.EGG:
-				var species: Catalog.Species = Catalog.p1().species(reward.id)
-				pair.add_child(label(I18n.t("ui.quest.egg", {"species": I18n.name_of(species.name) if species != null else ""}), "NumberLabel"))
-		line.add_child(pair)
+		line.add_child(_reward(reward))
 	return line
+
+
+## Phần thưởng tự xuống dòng khi khung hẹp.
+static func reward_flow(list: Array[Reward]) -> HFlowContainer:
+	var flow: HFlowContainer = HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 16)
+	flow.add_theme_constant_override("v_separation", 2)
+	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for reward: Reward in list:
+		flow.add_child(_reward(reward))
+	return flow
+
+
+static func _reward(reward: Reward) -> HBoxContainer:
+	var pair: HBoxContainer = row(5)
+	match reward.kind:
+		Reward.Kind.RESOURCE:
+			var icon: Texture2D = Art.resource_icon(reward.id)
+			if icon != null:
+				pair.add_child(image(icon, 32))
+				pair.add_child(label(I18n.number(reward.qty), "NumberLabel"))
+			else:
+				pair.add_child(label("%s %s" % [I18n.number(reward.qty), I18n.t("res." + reward.id)], "NumberLabel"))
+		Reward.Kind.ITEM:
+			pair.add_child(label("%s ×%d" % [I18n.name_of(Catalog.p1().item_name(reward.id)), reward.qty], "NumberLabel"))
+		Reward.Kind.EGG:
+			var species: Catalog.Species = Catalog.p1().species(reward.id)
+			pair.add_child(label(I18n.t("ui.quest.egg", {"species": I18n.name_of(species.name) if species != null else ""}), "NumberLabel"))
+	return pair
 
 
 static func bar(ratio: float, text: String = "") -> ProgressBar:
