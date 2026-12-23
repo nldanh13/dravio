@@ -2,7 +2,7 @@
 
 ## Đang ở đâu?
 
-**21/12/2026 · Quản trị liên minh kín R1–R5, quota chống phá hoại và chuyển quyền an toàn; Pure IAP vẫn chưa mở giao dịch.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
+**23/12/2026 · Vào vương quốc thử nghiệm bằng mã mời trong Unity, dùng lại tiến trình máy chủ; Pure IAP vẫn chưa mở giao dịch.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
 
 | Muốn làm gì | Bắt đầu từ đâu |
 |---|---|
@@ -20,13 +20,43 @@
 
 ## Những lần cập nhật gần nhất
 
-### 21/12/2026 · Tải tài nguyên tiếp khi đứt mạng, vòng đời app mobile và mời bạn đúng Vương quốc
+### 23/12/2026 · Đăng nhập bằng mã mời trên cùng bản Unity và trạng thái tài khoản đúng nguồn
 
-- Thêm bộ tải bản vá cho Addressables từ CDN (Cloudflare R2): tải tiếp bằng HTTP Range và If-Range, chỉ quyết định nối hay ghi lại sau khi thấy mã trạng thái, flush mỗi 1 MiB, thử lại theo backoff chỉ đếm lần không tiến triển, kiểm SHA-256 trên luồng nền. Kiểm dung lượng trống trước khi ghi (Android StatFs, iOS plugin, desktop DriveInfo) và báo đúng số MB còn thiếu. Nhóm `boot` tải trước, `background` tải ngầm trong lúc chơi hướng dẫn. Gói tùy chọn Addressables đọc bundle đã kiểm từ đĩa. **Tắt mặc định**: chưa có CDN được duyệt; Editor/Development Build thử bằng `DRAVIO_PATCH_MANIFEST_URL`. Xem [MOBILE-PATCHING-LIFECYCLE](Docs/GDD-2.0/03-Tech/MOBILE-PATCHING-LIFECYCLE.md).
-- `AppLifecycleDriver` là chỗ duy nhất xử lý pause/focus toàn app: mất focus quá 1 giây thì 10 FPS và render 1/6 khung; vào nền thì 1 FPS, dừng mô phỏng rồng thợ, thủ lĩnh và hiệu ứng công trình, tắt tiếng, hủy lượt tải. Bỏ qua mất focus do bàn phím ảo Android. Khi quay lại, phiên đang rảnh tự đọc lại trạng thái và giờ máy chủ, không gửi lại lệnh hay chiếm phiên. Desktop giữ hành vi cũ.
-- Realm kín tùy chọn `DRAVIO_REALM_INVITES=1`: mã mời theo realm, dùng một lần, hạn 7 ngày, tối đa 5 mã chưa dùng và 10 mã/24h từ Nhà chính cấp 3. `--provision --invite` tạo tài khoản, đổi mã và ghi quan hệ mời trong một giao dịch. Client nhận mã từ link khi mở app, Play Install Referrer và ô nhập mã. Không thưởng mời. Vị trí "cạnh đảo người mời" mới chỉ được ghi lại vì bản đồ đảo chung thuộc P2.
-- Trang Store tùy biến (CPP iOS, CSL Android) cho các nhóm quảng cáo `breed`, `alliance`, `island` và việc ngoài code ghi ở [STOREFRONT-CPP-CSL](Docs/GDD-2.0/04-Business-LiveOps/STOREFRONT-CPP-CSL.md).
-- Đã kiểm tại workspace: xem PR. Chưa biên dịch bằng Unity Editor, chưa PlayMode, chưa thử trên máy iOS/Android thật hay với bucket R2 thật.
+- Cùng Boot/IslandStartup/IslandConnection, khi có `DRAVIO_REALTIME_URL` hợp lệ nhưng thiếu mã mời, hiện ô nhập 64 hex che ký tự; khi máy chủ trả AUTH_REQUIRED chuyển về nhập lại, giữ nguyên origin đã cấu hình. Không tự mở đảo cục bộ nếu thiếu/sai mã, origin sai hoặc phiên bận. Không lưu mã vào file, PlayerPrefs, telemetry, environment hay argv từ UI; chỉ giữ trong RAM phiên. Origin HTTPS hoặc loopback HTTP như trước, không nhập địa chỉ tự do. Công cụ `node local.mjs play-prompt <exe> ...` khởi chạy với origin loopback, bỏ mã/DB secret/Editor descriptor kế thừa, không đọc file tài khoản. Lệnh `play <alias>` cũ giữ tương thích.
+- Đảo, WebSocket xã hội và hỗ trợ lấy đúng mã từ cùng IslandConnection đã đọc snapshot; không đọc lại biến môi trường để chọn account, không tự mở social từ đảo cá nhân. Chỉ cấp mã cho socket xã hội sau read hợp lệ; khi auth/phiên bị từ chối hoặc dispose kết nối thì chặn socket mới, đóng panel. Mã hết hiệu lực khi đang chơi: thoát rồi mở lại để nhập mã mới, giữ pending đã lưu. Màn Cài đặt → Tài khoản hiện đảo cá nhân lưu cục bộ hoặc vương quốc thử nghiệm lưu phía máy chủ, UID đầy đủ vẫn sao chép được; không dùng proof giả trong campaign, kể cả snapshot được nhập có metadata provider. Fixture kiểm thử riêng vẫn giữ nguyên.
+- D01.01–02 / CURRENT §4: Guest đăng ký công khai, liên kết Google/Apple, thưởng liên kết, xử lý xung đột hai bản save, xóa tài khoản và chuyển phiên không có contract/runtime được duyệt, nên chưa triển khai; không mở gate P2/P3/IAP hay đổi kinh tế. Mã mời là bí mật bearer do operator cấp, không phải OAuth, không tự phục hồi khi mất mã. Đổi thiết bị thử nghiệm dùng cùng realm/mã sau khi đóng phiên cũ. Chưa triển khai HTTPS/WSS Internet hoặc Android; chưa thử thao tác prompt trong Editor/thiết bị thực.
+- Kiểm thử thêm chính sách origin/mã mời, trạng thái AccountPresenter, CLI play-prompt không kế thừa bí mật và C# Realm journey dùng factory chung + social của đúng hai UID, đóng kết nối và resume đúng receipt. Kết quả workspace: GameData/check-all, P1 freeze, LQA, Android isolation, Unity source/runtime/culture guards và 66/66 tools đạt; CLI 1/1 pass. PR #348 (CI commit 10803484bc9d): 887 C# pass/2 skip, biên dịch assembly đạt, Windows DPAPI 12/12 và kiểm tra công cụ Windows 13/13; Realm PostgreSQL/Redis 69/69. Cả 3 workflow thành công; hai job Unity EditMode/PlayMode không chạy Editor vì thiếu UNITY_LICENSE. Chưa nghiệm thu Unity runtime hay thiết bị thật.
+
+### 22/12/2026 · Khôi phục lệnh đang chờ qua lần mở lại game Windows
+
+- Cùng Boot/CommandBus/IslandConnection và wire IslandRequest hiện có. Trên Windows Editor/Standalone, trước khi truyền lệnh gameplay đã được người chơi xác nhận, lưu đúng UID/request ID/sequence/endpoint/target/payload đã mã hóa bằng Windows DPAPI CurrentUser vào một slot theo UID (thư mục PendingCampaign trong persistentDataPath). Bind vào profile/local path hoặc tập origin Realm đã xác thực cấu hình; không lưu mã truy cập, OAuth, chat hay hỗ trợ, không thêm lệnh ngoại tuyến. File tạm chỉ chứa ciphertext, flush rồi rename không ghi đè, khóa độc lập theo UID. Chỉ xóa khi nhận đúng receipt cuối hoặc người chơi xác nhận dùng snapshot máy chủ mới hơn khi không thể xác định kết quả cũ.
+- Khi mở lại, đọc trạng thái từ máy chủ trước; chỉ retry nguyên wire nếu sequence khớp lệnh hoặc ngay trước nó. Server đã xử lý: nhận lại biên nhận cũ. Nếu sequence đã vượt, yêu cầu người chơi xác nhận dùng snapshot mới, không gửi lệnh mới thay cho lệnh cũ. Nếu cùng sequence nhưng conflict, yêu cầu xác nhận với đúng envelope. Snapshot lùi, UID/scope sai hoặc lỗi giải mã: khóa ghi, giữ slot. Không takeover, không đoán thưởng, không mở gate P2/P3/IAP hoặc đổi luật P1.
+- Kiểm thử bổ sung: C# store/recovery (chưa gửi, mất receipt, xung đột sequence, sai UID/scope/tamper, từ chối route nhạy cảm); test tiến trình server thật qua pipe đóng/mở lại trước send và sau commit; Windows CI test DPAPI thật. Kiểm tại workspace: GameData/check-all, P1 freeze, LQA, Android isolation, Unity source/runtime/culture guards, 66/66 tools đạt. PR #346 (CI commit 2ba971eeeb6b): C# Core/Domain 876 pass/2 skip, assembly compile, test server subprocess trước send/sau commit pass; Windows runner 12/12 CampaignPendingTests (DPAPI thực, 0 skip), Realm 68/68 (0 skip); 3 workflow thành công. Hai job Unity bỏ qua EditMode/PlayMode do thiếu UNITY_LICENSE. Không coi test C# hoặc DPAPI là kiểm thử Unity runtime, chưa chạy game/device thật.
+- Giới hạn: DPAPI chỉ trên Windows, không chuyển slot qua thiết bị/tài khoản Windows; macOS/Linux giữ RAM như trước, Android chưa mở luồng campaign. Không bảo đảm lưu qua mất điện/ổ đĩa hỏng, chưa đo latency ghi/khởi động trên thiết bị. Nếu slot hỏng hãy giữ tệp và chẩn đoán, không tự xóa hồ sơ hoặc mở máy chủ khác để bỏ qua.
+
+### 22/12/2026 · Bảo vệ phiên chơi và tự kết nối lại trên bản Unity chung
+
+- Cùng Boot/IslandConnection/CommandBus và Realm đã có; không mở gate P2/P3/IAP hoặc đổi snapshot, token, API quyền tài sản. Phân biệt SESSION_IN_USE (409 có body đúng), AUTH_REQUIRED (525 có body đúng), SERVER_BUSY (503) và CLIENT_UPDATE_REQUIRED; proxy không có body phù hợp không bị coi là lỗi tài khoản. Không thử origin khác sau khi có phản hồi HTTP. Chỉ ghi nhận origin tốt sau handshake WebSocket.
+- Thông báo ngay khi mở game và màn trạng thái hiện hành có chữ VI/EN; phiên đang có chủ và mã truy cập sai chỉ thử lại bằng thao tác rõ ràng, không dùng luồng takeover của demo. Snapshot sai/không xác nhận được chặn ghi, không tự tạo đảo, không đoán kết quả. Tự retry lỗi vận chuyển/máy chủ bận trong cửa sổ 30 giây (1/2/4/8 giây, jitter 15%, tối đa 8s) theo đồng hồ đơn điệu, giữ đúng request ID/sequence/payload đang chờ; không thêm hàng đợi offline. Foreground không vượt backoff. Sau 30 giây dùng màn offline hiện hành.
+- Thêm bài thử C# với 2 worker, từ chối phiên trùng và token sai, worker thứ ba báo bận; phiên cũ còn đọc đúng UID/sequence. Kết nối lại, chặn ghi trước read, gửi lại đúng request PvE trả cùng receipt và sequence; DB chỉ có một battle input PvE, không có thao tác mới. Test thuần thêm lịch retry hết 30 giây, giới hạn, loại lỗi và chữ/CTA. Kiểm tại workspace: GameData/check-all, freeze, balance, 66 tools, LQA, Android isolation, Unity source guards, lifetime/culture, 5 QA và ad-free static đạt; Realm 43 pass/23 skip do thiếu DB/Redis/.NET. Không chạy assembly build cục bộ do thiếu dotnet. CI PR #344 (commit a8e1fabae415): 68/68 Realm pass, 0 skip (PostgreSQL/Redis, transport C# thật, PITR drill), C# Core/Domain 865 pass/1 skip, assembly compile, 66 tools, GameData/DTO/guard pass; load 16 × 10 drain/resume pass. Hai job Unity thiếu license nên bỏ qua EditMode/PlayMode.
+- Chưa có OAuth/Guest, force logout, xóa tài khoản, durable pending envelope qua khi tắt app; giữ lệnh trong RAM cùng phiên Unity. Chưa chạy Editor/PlayMode/thiết bị, chưa đo Wi-Fi/4G và p95 reconnect thật. Không coi backend CI là chứng nhận Mobile Reconnect hoặc Alpha.
+
+
+### 22/12/2026 · Gộp Việc cần làm vào Nhiệm vụ
+
+- Thẻ góc dưới trái chỉ còn Nhiệm vụ + Hành trình: huy hiệu Nhiệm vụ cộng nhiệm vụ nhận được và dòng việc cần làm; màn Nhiệm vụ có tab đầu "Việc cần làm" (`quest?tab=todo`), mở thẳng tab này khi chỉ còn việc cần làm. Bảng `todo` cũ vẫn mở được qua deeplink.
+
+### 22/12/2026 · Bỏ viền kép ở tab, panel, thẻ
+
+- Tab, ô chọn (nút Flat) và panel không dùng art có viền trong nữa: chưa chọn = kem sáng, đang chọn = vàng kem, panel = tấm kem sáng hơn nền màn + bóng nâu ấm; thẻ rồng/công trình/ô hồ sơ = nền thẻ lì + bóng (Ui.Card). Art frame.panel/frame.raised/button.flat vẫn được duyệt nhưng code không gắn.
+- Hồ sơ rồng: cột tab 148 dp, chữ 16 sp ("Gen · Nguyên tố" một dòng). Cài đặt: ô chọn chữ 16 sp, "Tự đặt theo máy" → "Tự động" để bốn mức Chất lượng nằm một hàng.
+
+### 22/12/2026 · Đảo sáng ấm lại, tinh chỉnh HUD
+
+- Đêm thật chỉ áp 40% lên ánh sáng đảo (nửa đêm vẫn tươi, ngả xanh nhẹ); nắng ngày mạnh hơn, vàng ấm; cỏ sáng hơn bản trước mà không về xanh chanh.
+- Huy hiệu Túi neo đúng góc ba lô; "≡" thành ba vạch kem có bóng; "Đã lưu" chữ trắng 70% có bóng; thẻ mục tiêu có vạch ngăn mờ trước "Hành trình", bớt khoảng thừa bên phải.
+- Cụm đáy trái/phải cách mép đáy 16 dp (tránh thanh cử chỉ máy 20:9); tên công trình tự ẩn khi camera xa (>58) hoặc đang có bong bóng thu hoạch, để đảo đông nhà không rối chữ.
+- Màn con: thẻ Xây dựng co cao theo màn (208–272) và thu ảnh khi chữ dài, không còn bị cắt đáy; ô gen chưa biết "? ×n" không xuống dòng; hàng "Bộ" ở tab Trang bị chia đều một hàng; "Việc cần làm" có nền tối phía sau, chạm nền để đóng; ô Túi đồ giãn phủ kín bề ngang lưới.
 
 ### 22/12/2026 · Màn con gọn và thống nhất hơn
 
@@ -48,6 +78,14 @@
 - Nút chính thành một hàng thẳng PvE · Rồng · Xây, Xây sát góc phải dưới. Cột phải còn Cài đặt (trên cùng) · Hộp thư · Túi · Codex.
 - Thợ rảnh/khóa thành viên trạng thái "Thợ ●●○" ngay sau dải tài nguyên (không còn ô búa trùng nút Xây). "Đã lưu" bản dev thành viên nhỏ chữ 12 sp.
 - Dải tài nguyên ôm sát số; nhãn công trình chỉ hiện tên ở mức mở màn ("Cấp n" khi phóng gần); camera mở màn đẩy cụm nhà lệch trái khỏi cột nút phải.
+
+### 21/12/2026 · Tải tài nguyên tiếp khi đứt mạng, vòng đời app mobile và mời bạn đúng Vương quốc
+
+- Thêm bộ tải bản vá cho Addressables từ CDN (Cloudflare R2): tải tiếp bằng HTTP Range và If-Range, chỉ quyết định nối hay ghi lại sau khi thấy mã trạng thái, flush mỗi 1 MiB, thử lại theo backoff chỉ đếm lần không tiến triển, kiểm SHA-256 trên luồng nền. Kiểm dung lượng trống trước khi ghi (Android StatFs, iOS plugin, desktop DriveInfo) và báo đúng số MB còn thiếu. Nhóm `boot` tải trước, `background` tải ngầm trong lúc chơi hướng dẫn. Gói tùy chọn Addressables đọc bundle đã kiểm từ đĩa. **Tắt mặc định**: chưa có CDN được duyệt; Editor/Development Build thử bằng `DRAVIO_PATCH_MANIFEST_URL`. Xem [MOBILE-PATCHING-LIFECYCLE](Docs/GDD-2.0/03-Tech/MOBILE-PATCHING-LIFECYCLE.md).
+- `AppLifecycleDriver` là chỗ duy nhất xử lý pause/focus toàn app: mất focus quá 1 giây thì 10 FPS và render 1/6 khung; vào nền thì 1 FPS, dừng mô phỏng rồng thợ, thủ lĩnh và hiệu ứng công trình, tắt tiếng, hủy lượt tải. Bỏ qua mất focus do bàn phím ảo Android. Khi quay lại, phiên đang rảnh tự đọc lại trạng thái và giờ máy chủ, không gửi lại lệnh hay chiếm phiên. Desktop giữ hành vi cũ.
+- Realm kín tùy chọn `DRAVIO_REALM_INVITES=1`: mã mời theo realm, dùng một lần, hạn 7 ngày, tối đa 5 mã chưa dùng và 10 mã/24h từ Nhà chính cấp 3. `--provision --invite` tạo tài khoản, đổi mã và ghi quan hệ mời trong một giao dịch. Client nhận mã từ link khi mở app, Play Install Referrer và ô nhập mã. Không thưởng mời. Vị trí "cạnh đảo người mời" mới chỉ được ghi lại vì bản đồ đảo chung thuộc P2.
+- Trang Store tùy biến (CPP iOS, CSL Android) cho các nhóm quảng cáo `breed`, `alliance`, `island` và việc ngoài code ghi ở [STOREFRONT-CPP-CSL](Docs/GDD-2.0/04-Business-LiveOps/STOREFRONT-CPP-CSL.md).
+- Đã kiểm tại workspace: xem PR. Chưa biên dịch bằng Unity Editor, chưa PlayMode, chưa thử trên máy iOS/Android thật hay với bucket R2 thật.
 
 ### 21/12/2026 · HUD đảo gọn hơn nữa
 

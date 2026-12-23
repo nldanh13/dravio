@@ -30,13 +30,13 @@ namespace Dravio.UI.Screens
 
         void BuildControls(RectTransform area)
         {
-            if (RealmPanel.Available)
+            if (RealmPanel.Available(Ctx))
             {
                 var social = Ui.Button(_chrome.TopRight, ButtonKind.Primary, T("Vương quốc", "Realm"), "world.realm");
                 Ui.FitWidth(social, 132);
                 social.Clicked += () =>
                 {
-                    if (RealmPanel.Available) RealmPanel.Open((RectTransform)transform);
+                    if (RealmPanel.Available(Ctx)) RealmPanel.Open((RectTransform)transform, Ctx);
                 };
             }
             var fleet = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, T("Bến nhà", "Harbour"), "world.home");

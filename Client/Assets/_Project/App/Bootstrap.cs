@@ -80,7 +80,7 @@ namespace Dravio.App
             services.AddComponent<IslandStartup>().Begin();
         }
 
-        internal static void EnterIsland(GameObject services, IslandConnection connection, IslandReply first)
+        internal static void EnterIsland(GameObject services, IslandConnection connection, IslandReply first, CampaignPending pending)
         {
             var ctx = new GameContext
             {
@@ -91,7 +91,7 @@ namespace Dravio.App
                 Uid = first.State.Account.Uid,
             };
             ctx.Bus = services.AddComponent<CommandBus>();
-            ctx.Bus.InitCampaign(ctx, connection, first);
+            ctx.Bus.InitCampaign(ctx, connection, first, pending);
             var driver = services.GetComponent<AppLifecycleDriver>();
             if (driver != null) driver.Bind(ctx.Bus);
             ctx.Portraits = services.AddComponent<PortraitService>();

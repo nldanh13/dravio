@@ -108,15 +108,15 @@ Phần chung của mọi màn toàn phần (không nhắc lại ở từng màn)
 |---|---|---|---|---|---|---|
 | `island.hud.avatar` | C-04 | Ảnh thủ lĩnh, vòng XP, chip cấp | 64 | TT | có chấm khi có danh hiệu mới | `leader_profile` |
 | `island.hud.res.gold` … `.diamond` | C-03 ×6 | Vàng, Thức ăn, Gỗ, Đá, Tinh thể, Kim cương | 32 biểu tượng | TG–TP | Tinh thể ẩn tới nhà chính 10 | `UI_island_hud_resources` → `resource_ledger` |
-| `island.side.quest` | C-02 (không hộp) | 📜 Nhiệm vụ, đầu thẻ mục tiêu (nhãn chữ hiện bên phải khi chạm giữ/rê chuột) | art 30 · chạm 48 | DT, thẻ mục tiêu | ẩn tới xong tân thủ · huy hiệu số | `UI_island_quest` |
-| `island.side.more` | C-02 (không hộp) | "≡" mở/đóng ngăn kéo Hộp thư · Codex; huy hiệu = tổng huy hiệu hai nút | chạm 48 | TP dưới Túi | ẩn khi cả hai chưa mở | Mở/đóng ngăn kéo |
+| `island.side.quest` | C-02 (không hộp) | 📜 Nhiệm vụ, đầu thẻ mục tiêu (nhãn chữ hiện bên phải khi chạm giữ/rê chuột) | art 30 · chạm 48 | DT, thẻ mục tiêu | ẩn tới xong tân thủ · huy hiệu số = nhiệm vụ nhận được + dòng việc cần làm; không có nhiệm vụ nhận được mà còn việc thì mở `quest?tab=todo` | `UI_island_quest` |
+| `island.side.more` | C-02 (không hộp) | Ba vạch kem có bóng (≡) mở/đóng ngăn kéo Hộp thư · Codex; huy hiệu = tổng huy hiệu hai nút | chạm 48 | TP dưới Túi | ẩn khi cả hai chưa mở | Mở/đóng ngăn kéo |
 | `island.side.mail` | C-02 (không hộp) | ✉ Hộp thư, trong ngăn kéo ≡ (nhãn chữ hiện bên trái khi chạm giữ/rê chuột) | art 32 · chạm 48 | TP dưới ≡ khi mở | ẩn tới nhà chính 2 · huy hiệu | `mail` |
 | `island.side.bag` | C-02 (không hộp) | 🎒 Túi (nhãn chữ hiện bên trái khi chạm giữ/rê chuột) | art 32 · chạm 48 | TP dưới bánh răng | ẩn tới nhà chính 2 · chấm "Mới" | `bag` [Mới] |
 | `island.side.codex` | C-02 (không hộp) | 📖 Codex, trong ngăn kéo ≡ (nhãn chữ hiện bên trái khi chạm giữ/rê chuột) | art 32 · chạm 48 | TP dưới ≡ khi mở | ẩn tới nhà chính 3 · huy hiệu mốc | `codex` [Mới] |
 | `island.side.settings` | C-02 (không hộp) | ⚙ Cài đặt, bánh răng nhỏ (nhãn chữ hiện bên trái khi chạm giữ/rê chuột) | art 24 · chạm 48 | TP sát góc | chấm khi có bản cập nhật khuyến nghị | `settings` [Mới] |
 | `island.builder.slot[1..3]` | C-12 | Việc + đếm ngược; ô rảnh/khóa là chấm trong viên trạng thái `island.hud.builders` (rảnh: chấm xanh, khóa: chấm mờ; chạm ô khóa hiện điều kiện mở) | thẻ chạy ≥ 64 cao · chấm 12 | Thẻ chạy: DT · chấm: TG sau tài nguyên | chạy · rảnh · bị chặn · xong · khóa (thợ chưa có) | Chạy: `island?focus=building`; Rảnh: `build_catalog` |
 | `island.hud.builders` | C-03 (dải mảnh) | Viên "Thợ ●●○": chữ "Thợ" + một chấm cho mỗi ô rảnh/khóa. Là chỉ báo trạng thái, không dùng khung nút vuông hay biểu tượng búa | 30 cao | TG ngay sau dải tài nguyên | ẩn khi không có ô rảnh/khóa hoặc khi thẻ chi tiết mở | Có thợ rảnh: `build_catalog`; chỉ còn ô khóa: toast điều kiện |
-| `island.main.todo` | C-02 (không hộp) | ☑ Việc cần làm, thẻ mục tiêu (nhãn chữ hiện bên phải khi chạm giữ) | art 30 · chạm 48 | DT, sau Nhiệm vụ | huy hiệu số · ẩn khi thẻ chi tiết mở | `todo` |
+| `island.main.todo` | — | Đảo cục bộ: gộp vào `island.side.quest` (tab đầu "Việc cần làm" của màn Nhiệm vụ, Duy Anh chốt 22/12/2026); đảo máy chủ vẫn giữ nút Jobs riêng | — | — | ẩn | `quest?tab=todo` |
 | `island.main.dragons` | C-01c | 🐉 Rồng | 48 | DP | — | `dragon_list` |
 | `island.main.pve` | C-01c | ⚔ PvE | 48 | DP | ẩn tới nhà chính 3 | `UI_island_pve` |
 | `island.main.build` | C-01c | 🏗 Xây | 48 | DP sát góc (cuối hàng PvE · Rồng · Xây) | chấm khi có công trình mới mở | `build_catalog` |

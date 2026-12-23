@@ -83,7 +83,7 @@ namespace Dravio.UI.Navigation
         void OnApplicationPause(bool paused)
         {
 #if UNITY_EDITOR || UNITY_STANDALONE
-            if (_connection != null && !paused) { Resync(); return; }
+            if (_connection != null && !paused) { ResumeCampaign(); return; }
 #endif
 #if UNITY_EDITOR
             // Only restore a previously writable idle Editor session. Never

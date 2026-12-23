@@ -31,6 +31,18 @@ node local.mjs play anh $editor -projectPath $project
 
 Khi `ready` là `true`, chọn **Dravio → Chơi Dravio**. Công cụ chuyển mã tài khoản vào tiến trình Unity qua biến môi trường. Mở trực tiếp từ Hub sẽ không nhận mã đó. Để thử hai người, tạo thêm tài khoản bằng `node local.mjs provision binh` và chạy `node local.mjs play binh "C:\Games\Dravio\Dravio.exe"` với tệp game đã xuất, trong một cửa sổ khác. Mỗi người dùng một tài khoản riêng.
 
+### Nhập mã mời trực tiếp trong Unity (không đưa mã vào biến môi trường)
+
+Sau khi người vận hành đã cấp tài khoản và host sẵn sàng, có thể mở cùng project/cùng bản game bằng:
+
+```powershell
+node local.mjs play-prompt $editor -projectPath $project
+```
+
+Chọn **Dravio → Chơi Dravio**. Màn khởi động hiện đúng các origin được cấu hình; nhập mã mời 64 ký tự hex từ người vận hành vào ô che ký tự. Game chỉ giữ mã trong RAM của phiên, không lưu PlayerPrefs, file cấu hình hay nhật ký; lệnh `play-prompt` cũng không đọc file tài khoản hoặc truyền bí mật vào tiến trình. Với bản Windows đã build, thay `$editor -projectPath $project` bằng đường dẫn exe game. Luồng `play anh` có sẵn vẫn dùng được.
+
+Đổi máy: đóng phiên cũ, dùng đúng origin của cùng vương quốc và mã do người vận hành cấp. Khi phiên cũ còn hoạt động, server từ chối phiên thứ hai; không takeover, không tạo đảo mới. Khi mã sai, nhập lại trong game. Địa chỉ Realm phải do người vận hành cấu hình đáng tin; HTTPS/WSS khi qua mạng ngoài loopback (cả origin đảo và social); không gửi mã qua clipboard/chụp màn hình/chat/log hoặc lưu trên GitHub. Nếu mã mất, dùng quy trình xoay mã ngoại tuyến đã có ở dưới (không chỉ dựa vào UID). Không tự nhập đảo cá nhân vào vương quốc, không tự mở Google/Apple, không cấp thưởng liên kết hoặc đăng ký khách công khai.
+
 Để sao chép một hồ sơ cá nhân đáng tin cậy sang **tài khoản mới**, đóng game và dùng `node local.mjs provision moi "C:\DuongDan\island.sav"` thay cho lệnh tạo tài khoản trống. Thao tác này chỉ sao chép một lần. Chỉ người vận hành được nhập dữ liệu đã kiểm tra nguồn gốc.
 
 ## Kiểm tra và dừng
@@ -72,7 +84,7 @@ Lưu bản dump cùng bản sao mã hóa của thư mục thông tin đăng nh�
 Cấu hình mặc định dùng một tiến trình cho vương quốc `home`, 32 phiên đảo và trần 5.000 tài khoản. Trần tài khoản không phải kết quả đo số người chơi đồng thời. Chế độ dự phòng chỉ bảo vệ tiến trình máy chủ game. PostgreSQL và Redis vẫn là từng dịch vụ đơn lẻ. Chưa mở cổng Internet hay cam kết thời gian hoạt động. Khi triển khai riêng, dùng `node host.mjs` cùng `DATABASE_URL`, `REDIS_URL`, `DRAVIO_ISLAND_SERVER` trỏ đến tệp thực thi bằng đường dẫn tuyệt đối và `DRAVIO_REALM_ID`. Cần HTTPS/WSS qua proxy, quản lý bí mật, sao lưu ngoài máy, kiểm thử tải và phương án phục hồi trước khi mở cho người chơi bên ngoài. Các lớp chống DDoS, ký gói tin, ghim chứng chỉ, xác thực thiết bị, duyệt hai lớp và bí mật từ file nằm trong [SECURITY.md](SECURITY.md).
 
 
-WebSocket xã hội sử dụng `DRAVIO_REALM_SOCIAL_URL` cùng mã tài khoản của `DRAVIO_REALTIME_TOKEN`. Chỉ cấp mã cho người được mời. Mặc định liên minh dùng tin nhắn có sẵn, tối đa 3 lần trong 10 giây. Chỉ đặt `DRAVIO_REALM_CHAT=private` trên máy chủ cho nhóm kín đã thống nhất cách quản lý chat. Chế độ này cho phép văn bản tối đa 200 ký tự với bộ lọc cơ bản. Có báo cáo và mute chat trong nhóm kín (xem mục nâng cấp dưới); chưa đủ kiểm duyệt dành cho dịch vụ công cộng. Lịch sử chat hiển thị tối đa 30 tin từ thời điểm gia nhập. Máy chủ dọn tin cũ và kết quả tập kết đã chốt sau 30 ngày theo lô.
+WebSocket xã hội sử dụng `DRAVIO_REALM_SOCIAL_URL` cùng mã mời đang được kết nối đảo giữ trong phiên (không đọc lại biến môi trường sau khi đăng nhập). Chỉ cấp mã cho người được mời. Mặc định liên minh dùng tin nhắn có sẵn, tối đa 3 lần trong 10 giây. Chỉ đặt `DRAVIO_REALM_CHAT=private` trên máy chủ cho nhóm kín đã thống nhất cách quản lý chat. Chế độ này cho phép văn bản tối đa 200 ký tự với bộ lọc cơ bản. Có báo cáo và mute chat trong nhóm kín (xem mục nâng cấp dưới); chưa đủ kiểm duyệt dành cho dịch vụ công cộng. Lịch sử chat hiển thị tối đa 30 tin từ thời điểm gia nhập. Máy chủ dọn tin cũ và kết quả tập kết đã chốt sau 30 ngày theo lô.
 
 ## Bật tranh điểm Hải đăng Mầm Xanh (tùy chọn)
 

@@ -21,6 +21,8 @@ namespace Dravio.Domain.Presenters
         public static IslandHudVM Hud(IslandState s, long now, Lang lang, P1Rules rules)
         {
             var a = s.Account;
+            var todo = Todo(s, now, lang, rules);
+            int questClaimable = QuestPresenter.ClaimableCount(s, rules.Quests);
             var vm = new IslandHudVM
             {
                 LeaderName = a.LeaderName,
@@ -53,7 +55,10 @@ namespace Dravio.Domain.Presenters
             vm.Side.Add(new HudButtonVM
             {
                 UxId = "island.side.quest", LabelText = Loc.Get("ui.hud.side.quest", lang), Icon = "quest",
-                Visible = a.TutorialDone, BadgeCount = QuestPresenter.ClaimableCount(s, rules.Quests), Target = "quest",
+                // Gộp Việc cần làm vào nút Nhiệm vụ (Duy Anh chốt 22/12): huy hiệu cộng cả hai; không có nhiệm vụ
+                // nhận được mà còn việc cần làm thì mở thẳng tab Việc cần làm.
+                Visible = a.TutorialDone, BadgeCount = questClaimable + todo.Rows.Count,
+                Target = questClaimable == 0 && todo.Rows.Count > 0 ? "quest?tab=todo" : "quest",
             });
             vm.Side.Add(new HudButtonVM
             {
@@ -78,7 +83,6 @@ namespace Dravio.Domain.Presenters
 
             BuildBuilders(vm, s, now, lang, rules);
 
-            var todo = Todo(s, now, lang, rules);
             vm.Main.Add(new HudButtonVM
             {
                 UxId = "island.main.build", LabelText = Loc.Get("ui.hud.main.build", lang), Icon = "build", Target = "build_catalog",
@@ -101,8 +105,9 @@ namespace Dravio.Domain.Presenters
             });
             vm.Main.Add(new HudButtonVM
             {
+                // Đảo cục bộ: nằm trong nút Nhiệm vụ (tab Việc cần làm), không còn biểu tượng riêng.
                 UxId = "island.main.todo", LabelText = Loc.Get("ui.hud.main.todo", lang), Icon = "todo",
-                BadgeCount = todo.Rows.Count, Target = "todo",
+                Visible = false, BadgeCount = todo.Rows.Count, Target = "quest?tab=todo",
             });
             if (!a.TutorialDone)
             {
