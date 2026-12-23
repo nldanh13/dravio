@@ -48,6 +48,8 @@ color.frame.lip = #FFF3D2
 color.frame.paper_warm = #EBCF98
 color.button.edge = #A5681B
 color.backdrop.sea = #7FB9BE
+# Ánh vàng ấm của lớp nở trứng.
+color.hatch.light = #FFD27A
 color.battle.bg = #DDEBC8
 color.battle.enemy = #F0C4B4
 color.rarity.Common = #7D7063

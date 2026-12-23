@@ -47,6 +47,25 @@ namespace Dravio.Tests.EditMode
         }
 
         [Test]
+        public void Egg_layers_stay_inside_the_shell_and_rays_fade_before_the_edge()
+        {
+            byte[] shell = PaintedUi.EggShell(), spots = PaintedUi.EggSpots(), crack = PaintedUi.EggCrack();
+            int solid = 0, spotted = 0, cracked = 0;
+            for (int i = 3; i < shell.Length; i += 4)
+            {
+                if (shell[i] == 255) solid++;
+                if (spots[i] > 0) spotted++;
+                if (crack[i] > 0) cracked++;
+                if (shell[i] == 0) Assert.AreEqual(0, spots[i] + crack[i]);
+            }
+            Assert.That(solid / (float)(shell.Length / 4), Is.InRange(0.6f, 0.8f));
+            Assert.That(spotted, Is.InRange(solid / 20, solid / 2));
+            Assert.That(cracked, Is.InRange(100, solid / 6));
+            var rays = PaintedUi.Rays();
+            for (int x = 0; x < PaintedUi.RaysSize; x++) Assert.LessOrEqual(rays[x * 4 + 3], 1);
+        }
+
+        [Test]
         public void Pve_item_rewards_never_show_their_code()
         {
             foreach (string id in new[] { "ITM_010", "ITM_UNKNOWN" })

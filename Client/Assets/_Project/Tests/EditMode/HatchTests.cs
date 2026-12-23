@@ -74,6 +74,8 @@ namespace Dravio.Tests
             Assert.AreEqual("Rồng Gió", reveal.NameText);
             Assert.AreEqual("Mới trong Sách rồng", reveal.NewCodexText);
             Assert.AreEqual("dragon_profile?id=" + r.NewDragon.Id, reveal.Profile.Target);
+            Assert.IsFalse(reveal.Preserved);
+            Assert.AreEqual("Đã vào Đàn hoạt động", reveal.DestinationText);
 
             var vm = HatchPresenter.Screen(s, "EGG_1", "newest", Now, Lang.Vi, R);
             Assert.AreEqual(HatchSlotState.Empty, vm.Slots[0].State);
@@ -103,8 +105,9 @@ namespace Dravio.Tests
             Assert.AreEqual(6, s.Dragons.Count);
             Assert.AreEqual(2, s.PreservedCount, "1 rồng bảo tồn mẫu + rồng mới nở");
             var reveal = HatchPresenter.Reveal(r.NewDragon, true, false, Lang.Vi, R);
-            Assert.IsNotNull(reveal.PreservedText);
-            Assert.IsNull(reveal.Profile);
+            Assert.IsTrue(reveal.Preserved);
+            Assert.AreEqual("Đàn đầy, đã vào Khu bảo tồn", reveal.DestinationText);
+            Assert.AreEqual("dragon_profile?id=" + r.NewDragon.Id, reveal.Profile.Target, "rồng bảo tồn vẫn có hồ sơ");
             Assert.IsNull(reveal.NewCodexText);
 
             // 6 hoạt động + 18 bảo tồn = 24 = owned cap HQ4.

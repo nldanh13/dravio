@@ -19,7 +19,7 @@ namespace Dravio.UI.Screens
     /// <summary>
     /// Ấp trứng, mẫu K5 (S36, H04 §7, UX09 §2, wireframe W09). Thanh trên: ‹ · "Ấp trứng" · Sở hữu · Hoạt động · Kho trứng · ×.
     /// Trái: ô ấp (P1 có 1 ô), kho trứng và nút sắp xếp. Phải: thẻ trứng đang chọn và nút chính Ấp.
-    /// Hai vùng cuộn độc lập, thẻ tăng chiều cao theo chữ. Nhận rồng mở hộp rồng nở (S39, L4). Deeplink: <c>hatch</c>.
+    /// Hai vùng cuộn độc lập, thẻ tăng chiều cao theo chữ. Nhận rồng mở lớp nở trứng <see cref="HatchingReveal"/> (S39, L4). Deeplink: <c>hatch</c>.
     /// </summary>
     public sealed class HatchScreen : ViewBase
     {
@@ -344,144 +344,8 @@ namespace Dravio.UI.Screens
         void Claim(ActionVM a)
         {
             if (a == null || !a.Enabled || a.Pending) return;
-            Ctx.Bus.Send(a.Endpoint, a.TargetId, a.PendingKey, r =>
-            {
-                if (!r.Accepted || r.NewDragon == null) return;
-                ShowReveal(Ctx, r);
-            }, a.Payload);
-        }
-
-        /// <summary>
-        /// Hộp rồng nở (S39). Chỉ hiện con và gen đã mở sau biên nhận thành công.
-        /// </summary>
-        public static void ShowReveal(GameContext ctx, FakeReceipt r)
-        {
-            if (r == null || !r.Accepted || r.NewDragon == null) return;
-            var vm = HatchPresenter.Reveal(r.NewDragon, r.HatchPreserved, r.CodexFirst, Loc.Current, ctx.Rules);
-            Dravio.Core.Haptics.Play(Dravio.Core.Haptics.ForHatch(vm.RarityId), Time.unscaledTimeAsDouble);
-            float start = Time.unscaledTime;
-            // Thông tin hiện từng nhịp sau khi vỏ vỡ; bấm Bỏ qua thì đồng hồ nhảy tới cuối nên hiện ngay.
-            float Clock() => Time.unscaledTime - start;
-#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
-            const float first = 1.6f;
-            // Có hoạt cảnh thì HatchRevealPortrait phát đúng lúc vỏ vỡ.
-            if (DisplaySettings.ReducedMotion) Dravio.Core.Audio.Sfx.Play(Dravio.Core.Audio.SfxCue.Hatch);
-#else
-            const float first = 0.25f;
-            Dravio.Core.Audio.Sfx.Play(Dravio.Core.Audio.SfxCue.Hatch);
-#endif
-            ctx.Root.ShowDialog(new DialogSpec
-            {
-                Id = "hatch_reveal",
-                Title = vm.TitleText,
-                Width = BottomCard.Beside ? 560 : 424,
-                BuildBody = (body, c) =>
-                {
-                    // Chân dung bên trái, thông tin bên phải: cả hai cùng thấy khi hàng nút đã ghim dưới hộp.
-                    var portraitHost = body;
-                    if (BottomCard.Beside)
-                    {
-                        var columns = Ui.Node("Columns", body);
-                        Ui.Row(columns, Tokens.Space4, TextAnchor.UpperLeft);
-                        portraitHost = Ui.Node("Portrait", columns);
-                        Ui.Column(portraitHost, 0);
-                        Ui.Size(portraitHost, 220, null, 0);
-                        body = Ui.Node("Info", columns);
-                        Ui.Column(body, Tokens.Space1);
-                        Ui.Size(body, 0, null, 1);
-                    }
-                    var frame = Ui.Image(portraitHost, "DragonFrame", Tokens.BgRaised, Tokens.RadiusM);
-#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
-                    Ui.Size(frame, null, 164);
-                    var art = Ui.Stretch(Ui.Node("Dragon", frame.rectTransform), 3, 3, 3, 3);
-                    art.gameObject.AddComponent<HatchRevealPortrait>().Init(r.NewDragon, start,
-                        () => start = Time.unscaledTime - HatchRevealPortrait.Settled);
-#else
-                    Ui.Size(frame, null, 120);
-                    var art = Ui.Image(frame.rectTransform, "Dragon", Color.clear);
-                    Ui.Place(art.rectTransform, Ui.Center, Vector2.zero, new Vector2(104, 104));
-                    art.preserveAspect = true;
-                    c.Portraits?.Request(new PortraitRecipe
-                    {
-                        SpeciesId = r.NewDragon.SpeciesId, Element = vm.ElementId, Rarity = vm.RarityId, SizePx = 160,
-                    }, art, urgent: true);
-                    WarmGlow.Behind(frame.rectTransform, 116);
-                    RevealBeat.Attach(art, Clock, 0.05f);
-#endif
-                    // Khoảnh khắc "con này đặc biệt": viền độ hiếm + ánh lướt cho Epic trở lên (EMOTIONAL_REWARD_V1 §5).
-                    var ring = Ui.Ring(frame.rectTransform, "Rarity", Tokens.Rarity(vm.RarityId), Tokens.RadiusM, 2);
-                    ring.raycastTarget = false;
-                    RarityFlairView.Attach(frame.rectTransform, vm.RarityId, ring, r.NewDragon.Id, Tokens.RadiusM);
-                    UxId.Tag(art.gameObject, "reveal.portrait");
-                    var name = Ui.Text(body, "Name", vm.NameText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
-                    UxId.Tag(name.gameObject, "reveal.card");
-                    RevealBeat.Attach(name, Clock, first);
-                    var chips = Ui.Node("Chips", body);
-                    Ui.WrapRow(chips, Tokens.Space2);
-                    Ui.Size(chips, null, 24);
-                    RevealBeat.Attach(chips, Clock, first + 0.18f);
-                    RarityChip(chips, vm.RarityId, vm.RarityText);
-                    Ui.ElementChip(chips, vm.ElementId, vm.ElementText);
-                    foreach (string element in r.NewDragon.ElementSecondary)
-                        if (element != vm.ElementId)
-                            Ui.ElementChip(chips, element, Loc.Get("element." + element));
-                    if (vm.NewCodex)
-                    {
-                        var chip = Ui.Image(chips, "NewCodex", Tokens.SuccessBg, 12);
-                        var layout = Ui.Column(chip.rectTransform, 0);
-                        layout.padding = new RectOffset(8, 8, 4, 4);
-                        var text = Ui.Text(chip.rectTransform, "Text", vm.NewCodexText, Tokens.TypeCaption, Tokens.On(Tokens.SuccessBg, Tokens.TextPrimary), TextAnchor.MiddleCenter, true, FontStyle.Bold);
-                        Ui.Le(chip).preferredWidth = text.preferredWidth + 16;
-                        UxId.Tag(chip.gameObject, "reveal.new_codex");
-                    }
-                    if (vm.FamilyText != null) Ui.Text(body, "Family", vm.FamilyText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
-                    BreedingDetails.Offspring(body, c, r.NewDragon);
-                    if (vm.PreservedText != null)
-                    {
-                        var p = Ui.Text(body, "Preserved", vm.PreservedText, Tokens.TypeCaption, Tokens.Info, TextAnchor.UpperLeft, true);
-                        UxId.Tag(p.gameObject, "reveal.preserved");
-                    }
-                },
-                BuildFooter = (actions, c) =>
-                {
-                    bool growth = false;
-                    if (vm.Profile != null) AddAction(actions, c, vm.Profile, ButtonKind.Secondary);
-                    if (vm.Profile != null && r.NewDragon.ParentIds?.Length == 2)
-                        AddAction(actions, c, new ActionVM
-                        {
-                            UxId = "reveal.genes", LabelText = Loc.Get("ui.dprof.tab.genes"),
-                            Target = DeepLink.Destination("dragon_profile", r.NewDragon.Id) + "&tab=genes",
-                        }, ButtonKind.Secondary);
-#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
-                    growth = vm.Profile != null && !r.HatchPreserved && DemoGrowth.IsTracked(r.NewDragon);
-                    if (growth)
-                        AddAction(actions, c, new ActionVM
-                        {
-                            UxId = "reveal.growth", LabelText = Loc.Get("ui.growth.title"),
-                            Target = DeepLink.Destination("dragon_growth", r.NewDragon.Id),
-                        }, ButtonKind.Primary);
-                    if (c.BreedingDemo && r.NewDragon.ParentIds?.Length == 2)
-                        AddAction(actions, c, new ActionVM
-                        {
-                            UxId = "reveal.again", LabelText = Loc.Get("ui.breed.again"), Target = "breed",
-                        }, ButtonKind.Secondary);
-#endif
-                    // Đã có "Nuôi lớn" màu vàng thì Về đảo là nút phụ.
-                    AddAction(actions, c, vm.Primary, growth ? ButtonKind.Secondary : ButtonKind.Primary);
-                },
-            });
-        }
-
-        static void AddAction(RectTransform row, GameContext ctx, ActionVM a, ButtonKind kind)
-        {
-            var b = Ui.Button(row, kind, a.LabelText, a.UxId);
-            Ui.FitWidth(b, kind == ButtonKind.Primary ? 120 : 96);
-            b.Clicked += () =>
-            {
-                ctx.Root.CloseDialog();
-                if (a.Target == "island") ctx.Root.CloseAllScreens();
-                else ctx.Root.Open(a.Target);
-            };
+            // Chỉ mở lớp nở khi biên nhận của máy chủ có rồng.
+            Ctx.Bus.Send(a.Endpoint, a.TargetId, a.PendingKey, r => HatchingReveal.Show(Ctx, r), a.Payload);
         }
     }
 }

@@ -566,7 +566,11 @@ namespace Dravio.UI.Navigation
                 if (_boot == null && _system != null && SystemPresenter.IsNetwork(_system.Kind)) DismissSystem();
                 return;
             }
-            if (target == BackTarget.Dialog) { CloseDialog(); return; }
+            if (target == BackTarget.Dialog)
+            {
+                if (_dialogs.Current.OnBack == null || !_dialogs.Current.OnBack()) CloseDialog();
+                return;
+            }
             if (WorldZooming) { CancelWorldZoom(); return; }
             if (target == BackTarget.Screen)
             {

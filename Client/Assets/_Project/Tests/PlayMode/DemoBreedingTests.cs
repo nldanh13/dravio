@@ -234,7 +234,9 @@ namespace Dravio.Tests
             Press("hatch.claim");
             yield return new WaitForSecondsRealtime(.2f);
             Assert.AreEqual(before + 1, state.Dragons.Count);
-            Press("reveal.again");
+            _ctx.Root.CloseDialog();
+            yield return null;
+            Press("hatch.breed");
             yield return null;
             long end = _ctx.DemoRestDeadline;
             Assert.Greater(end, _ctx.Now);
@@ -299,14 +301,12 @@ namespace Dravio.Tests
             Assert.AreEqual(count + 1, state.Dragons.Count);
             Assert.IsNotNull(Visible("reveal.parents"));
             Assert.IsNotNull(Visible("reveal.trait"));
-            Assert.IsNotNull(Visible("reveal.growth"));
             Assert.IsNotNull(Visible("reveal.portrait").GetComponentInChildren<UnityEngine.UI.RawImage>());
             Assert.IsNull(Visible("reveal.skip"), "Reduced motion goes directly to the settled pose.");
-            Press("reveal.genes");
+            Press("reveal.profile");
             yield return null;
             var profile = _ctx.Root.Stack[_ctx.Root.StackDepth - 1];
             Assert.AreEqual("dragon_profile", profile.ScreenId);
-            Assert.AreEqual("genes", profile.Arg("tab"));
             CollectionAssert.AreEqual(job.ParentIds, state.Dragon(profile.Arg("id")).ParentIds);
         }
 

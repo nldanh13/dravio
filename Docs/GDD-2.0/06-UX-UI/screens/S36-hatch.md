@@ -30,14 +30,20 @@ Thanh trên: ← · "Ấp trứng" · "Đàn 12/20 · Kho trứng 4/8" · ×. H�
 4. `PREVIEW_EXPIRED` → tải lại xem trước tại chỗ, giữ lựa chọn.
 
 ## 5. `hatch_reveal`
+Lớp phủ toàn màn, nền tối 65% chặn mọi chạm xuống dưới. Chỉ mở sau biên nhận `UI_hatch_claim` thành công. Tổng 2,5 giây, nhịp nằm ở `HatchRevealPlan`.
+
 | Giây | Hình | Ghi chú |
 |---|---|---|
-| 0–1,5 | Trứng rung, vết nứt lan | Bỏ qua sau 0,5 giây |
-| 1,5–2,5 | Vỏ vỡ, ánh sáng màu nguyên tố | Giảm chuyển động: mờ dần thẳng tới kết quả |
-| 2,5–3 | Rồng non hiện, quay về camera, kêu | Âm theo hồ sơ loài |
-| Kết quả | Thẻ: tên loài, độ hiếm (chữ), nguyên tố, họ; chip "Mới trong Codex" nếu lần đầu | Không hiện chỉ số ẩn; khoảng tiềm năng ("Tấn công 4–8") theo D07-Detail §7 |
+| 0–1,2 | Trứng giữa màn lắc đúng 2 nhịp, vết nứt hiện ở nhịp sau | Chạm bất kỳ đâu hoặc Back: tua thẳng tới kết quả |
+| 1,3–1,8 | Vỏ vỡ, ánh vàng ấm bung một lần, chân dung rồng con hiện giữa màn | Âm nở + rung; 0,35 giây sau là âm chúc mừng |
+| 1,8–2,5 | Chân dung nhường sang trái, thẻ thông tin rồi hàng nút hiện | Vết nứt của Epic trở lên mang màu độ hiếm |
+| Kết quả | Tên loài, độ hiếm (chữ), chip nguyên tố có biểu tượng, "Mới trong Sách rồng" nếu lần đầu, nơi rồng vào (Đàn hoạt động / Khu bảo tồn), họ; rồng lai thêm cha mẹ và tối đa 3 gen đã lộ | Không hiện chỉ số ẩn. Đích lấy từ biên nhận, không tự suy |
 
-Nút: **Đặt tên** (hộp nhập, gợi ý tên ngẫu nhiên) · **Về đảo** (chính) · **Xem hồ sơ**. Thao tác mới: `UI_dragon_rename`.
+Giảm chuyển động: bỏ trứng, lắc và chớp sáng, vào thẳng kết quả và chỉ mờ dần 0,15 giây.
+
+Nút: **Về đảo** (phụ) · **Xem rồng** (chính, mở hồ sơ rồng vừa nở, kể cả rồng ở Khu bảo tồn). Lai tiếp, tab Gen và Nuôi rồng đi từ màn Ấp trứng hoặc hồ sơ.
+
+**Đang chặn: đặt tên.** `UI_dragon_rename` / `dragon.rename` chỉ là tên đề xuất trong `ux_action_additions.json` (trạng thái `ux_decision_pending_gsd_import`), chưa có trong `screen_actions.json`, wire V4 hay máy chủ. Client không vẽ ô đặt tên cho tới khi action được duyệt.
 
 ## 6. Trạng thái màn
 `empty` (kho trống: "Chưa có trứng. Trứng kiếm từ PvE lần đầu thắng và lai tạo." + Tới PvE) · `active` · `ready` · `cap_full`.
