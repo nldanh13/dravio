@@ -305,8 +305,15 @@ namespace Dravio.UI.Screens
                         UxId.Tag(pity.gameObject, "gear.enh.pity");
                     }
                     Ui.Text(body, "Note", Loc.Get("ui.gear.enh_note"), Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
-                    var b = Ui.Button(body, ButtonKind.Primary, e.Confirm.LabelText, e.Confirm.UxId, new Vector2(200, Tokens.TouchPrimary));
-                    Ui.Size(b, null, Tokens.TouchPrimary);
+                },
+                // Nút ghim dưới hộp: chữ dài cuộn ở trên, không đẩy nút ra khỏi mép.
+                BuildFooter = (actions, c) =>
+                {
+                    var g = c.State.GearById(gearId);
+                    var def = c.Rules.Gear.Get(g?.DefId);
+                    if (def == null || g.Enhance >= Domain.State.GearCatalog.MaxEnhance) return;
+                    var e = GearPresenter.EnhanceDialog(c.State, g, def, Loc.Current);
+                    var b = Ui.Button(actions, ButtonKind.Primary, e.Confirm.LabelText, e.Confirm.UxId, new Vector2(200, Tokens.TouchPrimary));
                     ActionBinder.Apply(b, e.Confirm);
                     var a = e.Confirm;
                     b.Clicked += () => ActionBinder.Run(c, a);

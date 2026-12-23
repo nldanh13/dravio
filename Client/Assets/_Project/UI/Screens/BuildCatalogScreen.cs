@@ -228,6 +228,8 @@ namespace Dravio.UI.Screens
                 Ui.Stretch(tag.rectTransform);
                 var lt = Ui.Text(tag.rectTransform, "Text", status, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
                 Ui.Stretch(lt.rectTransform, 8, 8, 2, 2);
+                // Lý do khóa hai dòng thì chân thẻ cao theo, chữ không tràn khỏi viên.
+                Ui.Size(foot, CardW - 20, Mathf.Max(FootH, Ui.TextHeight(lt, CardW - 36) + 4));
                 UxId.Tag(tag.gameObject, "catalog.card.status");
             }
 

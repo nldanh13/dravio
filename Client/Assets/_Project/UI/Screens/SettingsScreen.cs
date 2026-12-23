@@ -16,7 +16,7 @@ namespace Dravio.UI.Screens
     /// </summary>
     public sealed class SettingsScreen : ViewBase
     {
-        const float RowH = 64, TabW = 160, LabelW = 190;
+        const float RowH = 64, TabW = 160, LabelW = 190, LinkW = 112;
 
         /// <summary>Giữ tab qua lần dựng lại UI (đổi cỡ chữ/tương phản/ngôn ngữ).</summary>
         static string _lastTab = "audio";
@@ -170,7 +170,7 @@ namespace Dravio.UI.Screens
             else Ui.WrapRow(ctrl, Tokens.Space2);
             if (!beside) Ui.Size(ctrl, null, Tokens.TouchMin);
             else if (r.Kind == SettingKind.Slider || r.Kind == SettingKind.Choice) Ui.Size(ctrl, 0, Tokens.TouchMin, 1);
-            else Ui.Size(ctrl, r.Kind == SettingKind.Info ? 320 : r.Kind == SettingKind.Link ? 48 : 160, Tokens.TouchMin, 0);
+            else Ui.Size(ctrl, r.Kind == SettingKind.Info ? 320 : r.Kind == SettingKind.Link ? LinkW : 160, Tokens.TouchMin, 0);
 
             switch (r.Kind)
             {
@@ -230,8 +230,9 @@ namespace Dravio.UI.Screens
                     break;
                 case SettingKind.Link:
                 {
-                    var b = Ui.Button(ctrl, ButtonKind.Flat, "›", r.UxId + ".open");
-                    Ui.Size(b, 48, 48);
+                    // Viên phụ có chữ, không phải dấu › trơ trên nền: Điều khoản, Chính sách, Xóa tài khoản đều trông bấm được.
+                    var b = Ui.Button(ctrl, ButtonKind.Secondary, Loc.Get("ui.btn.open") + " ›", r.UxId + ".open");
+                    Ui.Size(b, LinkW, Tokens.TouchMin);
                     b.SetEnabled(r.Enabled, r.DisabledReasonText);
                     string target = r.Target;
                     b.Clicked += () => { if (target != null) Ctx.Root.Open(target); };
@@ -240,7 +241,7 @@ namespace Dravio.UI.Screens
                 case SettingKind.Info:
                 {
                     var v = Ui.Text(ctrl, "Value", r.ValueText, Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight, true);
-                    Ui.Size(v, 180, 48);
+                    Ui.Size(v, 120, 48, 1);
                     var b = Ui.Button(ctrl, ButtonKind.Secondary, r.ButtonText, r.UxId + ".copy");
                     Ui.FitWidth(b, 112);
                     string text = r.CopyText ?? r.ValueText;
@@ -279,12 +280,14 @@ namespace Dravio.UI.Screens
                 {
                     if (field != null) text = field.text;
                     field = Input(body, text);
-                    var t = Ui.Button(body, attach ? ButtonKind.Primary : ButtonKind.Secondary,
+                    var t = Ui.Button(body, ButtonKind.Secondary,
                         Loc.Get("ui.set.report.attach") + " · " + Loc.Get(attach ? "ui.set.on" : "ui.set.off"), "settings.report.attach");
                     Ui.Size(t, null, 48);
+                    t.SetSelected(attach); // công tắc: bật = nền vàng kem; nút vàng duy nhất của hộp là Gửi
                     t.Clicked += () =>
                     {
                         attach = !attach;
+                        t.SetSelected(attach);
                         t.SetLabel(Loc.Get("ui.set.report.attach") + " · " + Loc.Get(attach ? "ui.set.on" : "ui.set.off"));
                     };
                 },

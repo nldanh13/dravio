@@ -203,13 +203,22 @@ namespace Dravio.UI.Screens
             var rt = card.rectTransform;
             var layout = Ui.Column(rt, Tokens.Space1);
             layout.padding = new RectOffset(8, 8, 8, 8);
-            string label = p.DragonId == null ? p.LabelText : p.LabelText + "  ·  " + Loc.Get("ui.breed.unpick");
-            Ui.Text(rt, "Label", label, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
             if (p.DragonId == null)
             {
+                Ui.Text(rt, "Label", p.LabelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
                 Ui.Text(rt, "Empty", p.EmptyText, Tokens.TypeBody, Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
                 return;
             }
+            // "Bỏ chọn" là viên phụ ở góc, không phải chữ trơ cạnh "Bố"; cả thẻ là vùng chạm.
+            var head = Ui.Node("Head", rt);
+            Ui.Row(head, Tokens.Space2);
+            var side = Ui.Text(head, "Label", p.LabelText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+            Ui.Size(side, 24, null, 1);
+            var unpick = Ui.Image(head, "Unpick", Ui.Lifted, 12);
+            UxId.Tag(unpick.gameObject, uxId + ".unpick");
+            Ui.Ring(unpick.rectTransform, "Outline", Ui.SoftStroke, 12, 1.5f);
+            Ui.Column(unpick.rectTransform, 0).padding = new RectOffset(8, 8, 3, 3);
+            Ui.Text(unpick.rectTransform, "Text", Loc.Get("ui.breed.unpick") + " ×", Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, true);
             var portraitRow = Ui.Node("PortraitRow", rt);
             Ui.Row(portraitRow, 0, TextAnchor.MiddleCenter);
             var frame = Ui.Image(portraitRow, "PortraitFrame", Tokens.BgPanelOpaque, Tokens.RadiusM);

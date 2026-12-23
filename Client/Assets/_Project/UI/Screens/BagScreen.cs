@@ -133,7 +133,7 @@ namespace Dravio.UI.Screens
                 Refresh();
             });
 
-            var close = Ui.Button(_searchBar, ButtonKind.Flat, "×", "bag.search.close");
+            var close = Ui.Button(_searchBar, ButtonKind.Secondary, "×", "bag.search.close");
             var crt = (RectTransform)close.transform;
             crt.anchorMin = crt.anchorMax = new Vector2(1, 0.5f);
             crt.pivot = new Vector2(1, 0.5f);
@@ -253,7 +253,7 @@ namespace Dravio.UI.Screens
             }
             if (_vm.Group != null)
             {
-                var back = Ui.Button(_grid, ButtonKind.Flat, "‹ " + Loc.Get("ui.bag.back_group"), "bag.group.back");
+                var back = Ui.Button(_grid, ButtonKind.Secondary, "‹ " + Loc.Get("ui.bag.back_group"), "bag.group.back");
                 Ui.Size(back, null, 48);
                 back.Clicked += () => { _group = null; Refresh(); };
             }
@@ -478,7 +478,7 @@ namespace Dravio.UI.Screens
                 Ui.Size(plus, 48, 48);
                 plus.SetEnabled(qty < current.MaxQty, Loc.Get("ui.reason.quantity_max"));
                 plus.Clicked += () => { qty++; Rebuild(body, ctx); };
-                var max = Ui.Button(row, ButtonKind.Flat, Loc.Get("ui.bag.max"), "bag.use.max");
+                var max = Ui.Button(row, ButtonKind.Secondary, Loc.Get("ui.bag.max"), "bag.use.max");
                 Ui.FitWidth(max, 72);
                 max.Clicked += () => { qty = current.MaxQty; Rebuild(body, ctx); };
 

@@ -172,32 +172,42 @@ namespace Dravio.UI.Screens
             column.padding = new RectOffset(6, 6, 8, 8);
             column.childForceExpandWidth = false;
             if (c.Selected) Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
-            // Chưa biết: bóng đen, không lộ màu nguyên tố hay tên.
+            // Nhãn "Đã thả" (hoặc số dài) rộng hơn khoảng trống cạnh hình: nhãn đứng trên, hình thu nhỏ xuống dưới.
+            // Thẻ vẫn cùng cỡ và nhãn không đè lên chân dung.
+            Text badge = null;
+            float shapeSize = 52;
+            if (c.BadgeText != null)
+            {
+                badge = Ui.Text(rt, "Badge", c.BadgeText, Tokens.TypeCaption,
+                    c.State == CodexState.Owned ? Tokens.SuccessText : Tokens.TextSecondary, TextAnchor.UpperRight, false, FontStyle.Bold);
+                Ui.Le(badge).ignoreLayout = true;
+                var size = new Vector2(Mathf.Ceil(badge.preferredWidth), Mathf.Ceil(badge.preferredHeight));
+                Ui.Place(badge.rectTransform, Ui.TopRight, new Vector2(-8, -4), size);
+                if (size.x + 8 > (CellW - shapeSize) / 2)
+                {
+                    column.padding.top = (int)size.y + 6;
+                    shapeSize = Mathf.Max(28, 60 - column.padding.top);
+                }
+            }
+            // Chưa biết: bóng nâu đậm, không lộ màu nguyên tố hay tên.
             var shape = Ui.Image(rt, "Shape", unknown ? Tokens.Pal("unknown", "#0E1418") : Tokens.Element(c.ElementId), 26);
-            Ui.Size(shape, 52, 52);
+            Ui.Size(shape, shapeSize, shapeSize);
             if (!unknown && Skin.Apply(shape, SkinCatalog.SpeciesPortraitPrefix + c.SpeciesId))
             {
                 shape.preserveAspect = true;
-                Ui.Le(shape).preferredHeight = 52;
+                Ui.Le(shape).preferredHeight = shapeSize;
                 if (c.State == CodexState.Seen) shape.color = new Color(1, 1, 1, 0.5f);
             }
             else if (!unknown)
             {
                 // Chưa có chân dung: hình nguyên tố trên nền màu, để ô không chỉ khác nhau bằng màu.
                 if (c.State == CodexState.Seen) shape.color = Color.Lerp(shape.color, Tokens.BgPanelOpaque, 0.5f);
-                Ui.ElementGlyph(shape.rectTransform, c.ElementId, 30);
+                Ui.ElementGlyph(shape.rectTransform, c.ElementId, shapeSize * 0.58f);
             }
             var name = Ui.Text(rt, "Name", c.NameText, Tokens.TypeCaption, unknown ? Tokens.TextTertiary : Tokens.TextPrimary, TextAnchor.UpperCenter, true);
             Ui.BalanceLines(name, CellW - 12);
             Ui.Size(name, CellW - 12, nameHeight);
-            if (c.BadgeText != null)
-            {
-                var badge = Ui.Text(rt, "Badge", c.BadgeText, Tokens.TypeCaption,
-                    c.State == CodexState.Owned ? Tokens.SuccessText : Tokens.TextSecondary, TextAnchor.UpperRight, false, FontStyle.Bold);
-                // Đè lên góc trên phải, không chiếm một dòng: thẻ có rồng không cao hơn thẻ chưa mở.
-                Ui.Le(badge).ignoreLayout = true;
-                Ui.Place(badge.rectTransform, Ui.TopRight, new Vector2(-8, -6), new Vector2(Mathf.Ceil(badge.preferredWidth), Mathf.Ceil(badge.preferredHeight)));
-            }
+            if (badge != null) badge.transform.SetAsLastSibling();
             string id = c.SpeciesId;
             var btn = cell.gameObject.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;

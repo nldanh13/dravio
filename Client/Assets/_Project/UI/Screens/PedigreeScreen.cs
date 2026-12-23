@@ -62,10 +62,9 @@ namespace Dravio.UI.Screens
             UxId.Tag(_legend.gameObject, "gtree.legend");
 
             var center = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, Loc.Get("ui.gtree.center"), "gtree.center", new Vector2(104, Tokens.TouchMin));
-            Ui.Size(center, 104, Tokens.TouchMin);
+            Ui.FitWidth(center, 104);
             center.Clicked += () => FocusNode(_vm.Nodes[0]);
             _expand = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, "", "gtree.expand", new Vector2(160, Tokens.TouchMin));
-            Ui.Size(_expand, 160, Tokens.TouchMin);
             _expand.Clicked += () => Expand(_vm.Nodes.Find(n => n.CanExpand));
         }
 
@@ -98,7 +97,11 @@ namespace Dravio.UI.Screens
             _chrome.Title.text = _vm.TitleText;
             _legend.text = _vm.LegendText;
             _expand.gameObject.SetActive(_vm.Expand != null);
-            if (_vm.Expand != null) _expand.SetLabel(_vm.Expand.LabelText);
+            if (_vm.Expand != null)
+            {
+                _expand.SetLabel(_vm.Expand.LabelText);
+                Ui.FitWidth(_expand, 160);
+            }
 
             var sb = new StringBuilder().Append(_vm.Depth).Append(Loc.Current).Append(DisplaySettings.TextScale);
             foreach (var n in _vm.Nodes)

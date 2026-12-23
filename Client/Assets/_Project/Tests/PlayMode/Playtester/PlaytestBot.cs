@@ -27,7 +27,8 @@ namespace Dravio.Tests.Playtester
     /// <summary>
     /// Bot tự chơi trong PlayMode. Chạy từ menu Dravio → Kiểm thử, không chạy cùng bộ test thường.
     /// Lượt đi: tạo thủ lĩnh, 11 bước hướng dẫn, rồi mọi màn chính. Mỗi màn được đo bố cục, chụp ảnh và bấm thử,
-    /// ở 16:9 và 20:9, tiếng Việt và tiếng Anh. Kết quả nằm trong Client/Temp/PlaytestShots.
+    /// ở 16:9 và 20:9, tiếng Việt, tiếng Anh và chữ dài +40%. Cùng một lượt còn chạy bot Backend, kiểm tra dữ liệu và
+    /// cổng hiệu năng. Kết quả nằm trong Client/Temp/PlaytestShots.
     /// </summary>
     public sealed class PlaytestBot
     {
@@ -42,6 +43,7 @@ namespace Dravio.Tests.Playtester
             public string Aspect, Tag;
             public int Width, Height;
             public Lang Lang;
+            public bool Long;
             public string Key => Aspect + "_" + Tag;
         }
 
@@ -58,6 +60,8 @@ namespace Dravio.Tests.Playtester
             new Pass { Aspect = "20x9", Tag = "vi", Width = 2400, Height = 1080, Lang = Lang.Vi },
             new Pass { Aspect = "16x9", Tag = "en", Width = 1920, Height = 1080, Lang = Lang.En },
             new Pass { Aspect = "20x9", Tag = "en", Width = 2400, Height = 1080, Lang = Lang.En },
+            new Pass { Aspect = "16x9", Tag = "vi_long", Width = 1920, Height = 1080, Lang = Lang.Vi, Long = true },
+            new Pass { Aspect = "20x9", Tag = "vi_long", Width = 2400, Height = 1080, Lang = Lang.Vi, Long = true },
         };
 
         readonly List<string> _order = new List<string>();
@@ -65,7 +69,6 @@ namespace Dravio.Tests.Playtester
         readonly Dictionary<string, List<string>> _results = new Dictionary<string, List<string>>();
         PlaytestStage _stage;
         Pass _pass;
-        bool _long;
 
         [OneTimeTearDown]
         public void Disarm() => PlaytestFlags.Requested = false;
@@ -83,41 +86,54 @@ namespace Dravio.Tests.Playtester
         /// </summary>
         sealed class Host : MonoBehaviour { }
 
-        static IEnumerator Drive(IEnumerator body)
+        static IEnumerator Drive(IEnumerator body, Action<string> crashed)
         {
             var host = new GameObject("PlaytestHost").AddComponent<Host>();
             bool done = false;
-            string crash = null;
             IEnumerator Run()
             {
-                yield return PlaytestStage.Safe(body, e => crash = e);
+                yield return PlaytestStage.Safe(body, crashed);
                 done = true;
             }
             host.StartCoroutine(Run());
             while (!done) yield return null;
             Object.Destroy(host.gameObject);
-            Assert.IsNull(crash, "Bot dừng giữa chừng: " + crash);
         }
 
         // ── Lượt duyệt màn hình ───────────────────────────────────────────────────
 
-        [UnityTest, Order(1), Timeout(3600000)]
-        public IEnumerator Screens()
+        [UnityTest, Timeout(7200000)]
+        public IEnumerator Everything()
         {
             RequireMenu();
             LogAssert.ignoreFailingMessages = true; // Bot tự gom lỗi Console theo từng màn.
-            int failed = -1;
-            yield return Drive(RunScreens(count => failed = count));
-            Assert.AreEqual(0, failed, "Số màn có lỗi. Xem bảng trong Console hoặc " + PlaytestFlags.Shots);
+            Directory.CreateDirectory(PlaytestFlags.Shots);
+            var parts = new List<PlaytestPart>();
+            // Một phần hỏng không chặn các phần sau. Hiệu năng chạy cuối, khi các tiến trình ngoài đã xong.
+            yield return Part("Bot Backend và kiểm tra dữ liệu", parts, PlaytestBackend.Run(parts.Add));
+            yield return Part("Màn hình và hướng dẫn", parts, RunScreens(parts.Add));
+            yield return Part("Cổng hiệu năng", parts, RunPerformance(parts.Add));
+
+            var worst = parts.Max(p => p.Verdict);
+            string summary = PlaytestPart.Summary(parts);
+            string file = Path.Combine(PlaytestFlags.Shots, "TONG-KET.md");
+            File.WriteAllText(file, summary + "\n" + string.Join("\n", parts.Select(p => "## " + p.Name + "\n\n" + p.Detail + "\n")));
+            string message = "[Playtest] TỔNG KẾT " + worst.ToString().ToUpperInvariant() + " · " + file + "\n" + summary;
+            if (worst == Verdict.Pass) Debug.Log(message); else Debug.LogWarning(message);
+            UnityEditor.EditorUtility.RevealInFinder(file);
+            Assert.AreNotEqual(Verdict.Fail, worst, summary);
         }
 
-        IEnumerator RunScreens(Action<int> finished)
+        static IEnumerator Part(string name, List<PlaytestPart> parts, IEnumerator body)
         {
-            _long = PlaytestFlags.LongText;
-            Directory.CreateDirectory(PlaytestFlags.Shots);
-            string suffix = _long ? "_long" : "";
-            foreach (string old in Directory.GetFiles(PlaytestFlags.Shots, "*.png"))
-                if (Path.GetFileNameWithoutExtension(old).EndsWith("_long", StringComparison.Ordinal) == _long) File.Delete(old);
+            string crash = null;
+            yield return Drive(body, e => crash = e);
+            if (crash != null) parts.Add(new PlaytestPart { Name = name, Verdict = Verdict.Fail, Note = "bot dừng giữa chừng: " + crash, Detail = crash });
+        }
+
+        IEnumerator RunScreens(Action<PlaytestPart> finished)
+        {
+            foreach (string old in Directory.GetFiles(PlaytestFlags.Shots, "*.png")) File.Delete(old);
 
             _stage = new PlaytestStage();
             foreach (var pass in Passes)
@@ -128,11 +144,12 @@ namespace Dravio.Tests.Playtester
             yield return _stage.Close();
             _stage = null;
 
-            string report = Report();
-            File.WriteAllText(Path.Combine(PlaytestFlags.Shots, "report" + suffix + ".md"), report);
             int failed = _order.Count(id => Passes.Any(p => Issues(id, p)?.Count > 0));
-            Debug.Log("[Playtest] Màn hình " + (failed == 0 ? "PASS" : "FAIL") + " · ảnh ở " + PlaytestFlags.Shots + "\n" + report);
-            finished(failed);
+            finished(new PlaytestPart
+            {
+                Name = "Màn hình và hướng dẫn", Verdict = failed == 0 ? Verdict.Pass : Verdict.Fail,
+                Note = (_order.Count - failed) + "/" + _order.Count + " màn đạt", Detail = Report(),
+            });
         }
 
         IEnumerator RunPass()
@@ -150,7 +167,7 @@ namespace Dravio.Tests.Playtester
         void ResetSettings() => _stage.Apply(new SettingsValues
         {
             Lang = _pass.Lang == Lang.En ? "en" : "vi", MuteAll = true, ReplaySpeed = 1,
-        }, _pass.Lang, _long);
+        }, _pass.Lang, _pass.Long);
 
         IEnumerable<Shot> MainScreens()
         {
@@ -233,8 +250,8 @@ namespace Dravio.Tests.Playtester
             foreach (string issue in PlaytestAudit.Run(_stage.Root)) Problem(shot.File, shot.Title, issue);
             Console(shot, null);
             yield return Capture(shot.File, shot.Title);
-            // Bấm thử không phụ thuộc ngôn ngữ, nên chỉ làm ở lượt tiếng Việt.
-            if (!opened || _pass.Lang != Lang.Vi) yield break;
+            // Bấm thử không phụ thuộc ngôn ngữ, nên chỉ làm ở lượt tiếng Việt thường.
+            if (!opened || _pass.Lang != Lang.Vi || _pass.Long) yield break;
 
             var top = _stage.Root.LayerRoot(PlaytestAudit.Top(_stage.Root));
             var targets = top.GetComponentsInChildren<UiButton>(false).Where(b => b.Interactable)
@@ -392,7 +409,7 @@ namespace Dravio.Tests.Playtester
                     for (int y = 0; y < 16 && blank; y++)
                         blank = image.GetPixel(image.width * x / 16, image.height * y / 16) == first;
                 if (blank) Problem(file, title, "Ảnh một màu: không vẽ được màn");
-                File.WriteAllBytes(Path.Combine(PlaytestFlags.Shots, file + "_" + _pass.Key + (_long ? "_long" : "") + ".png"), image.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(PlaytestFlags.Shots, file + "_" + _pass.Key + ".png"), image.EncodeToPNG());
             }
             finally { Object.Destroy(image); }
         }
@@ -444,23 +461,12 @@ namespace Dravio.Tests.Playtester
 
         const float IslandSeconds = 15f, BattleSeconds = 20f;
 
-        [UnityTest, Order(2), Timeout(900000)]
-        public IEnumerator Performance()
+        IEnumerator RunPerformance(Action<PlaytestPart> finished)
         {
-            RequireMenu();
-            LogAssert.ignoreFailingMessages = true;
-            string failure = "Không có số đo";
-            yield return Drive(RunPerformance(table => failure = table));
-            Assert.IsNull(failure, failure);
-        }
-
-        /// <summary>Gọi <paramref name="finished"/> với null khi đạt (kể cả WARN), hoặc bảng số khi FAIL.</summary>
-        IEnumerator RunPerformance(Action<string> finished)
-        {
-            Directory.CreateDirectory(PlaytestFlags.Shots);
             var before = File.Exists(PlaytestFlags.PerfBaseline) ? PerfGate.Parse(File.ReadAllText(PlaytestFlags.PerfBaseline)) : new Dictionary<string, PerfRow>();
             var rows = new List<PerfRow>();
             var problems = new List<string>();
+            bool focused = true;
             _pass = Passes[1]; // 20:9 là khung rộng nhất, thấy nhiều vật thể nhất.
             _stage = new PlaytestStage();
             yield return PlaytestStage.Safe(_stage.Resize(_pass.Width, _pass.Height, problems.Add), problems.Add);
@@ -479,25 +485,40 @@ namespace Dravio.Tests.Playtester
                     var island = new PerfSample(40000);
                     yield return PlaytestStage.Safe(MeasureIsland(meter, tier, island), e => problems.Add("Đảo/" + tier + ": " + e));
                     rows.Add(Judge("island_zoom", island));
+                    focused &= island.Unfocused == 0;
                     var battle = new PerfSample(40000);
                     yield return PlaytestStage.Safe(MeasureBattle(meter, tier, battle), e => problems.Add("Trận/" + tier + ": " + e));
                     rows.Add(Judge("pve_battle_4x", battle));
+                    focused &= battle.Unfocused == 0;
                 }
             }
             problems.AddRange(_stage.TakeErrors().Select(e => "Console: " + e));
             yield return _stage.Close();
             _stage = null;
 
-            File.WriteAllText(PlaytestFlags.PerfCsv, PerfGate.CsvHeader + "\n" + string.Join("\n", rows.Select(PerfGate.Csv)) + "\n");
-            string table = PerfGate.Table(rows) + string.Concat(problems.Select(p => "- FAIL: " + p + "\n")) +
-                "\nMáy đo: " + SystemInfo.graphicsDeviceName + ", " + SystemInfo.processorType + ". " +
-                (before.Count == 0 ? "Chưa có mốc so sánh." : "Có so với mốc đã lưu.") +
-                " Số đo trong Editor trên PC chỉ để chặn thụt lùi, không thay cho đo trên điện thoại.\n";
-            File.WriteAllText(Path.Combine(PlaytestFlags.Shots, "performance.md"), table);
+            string csv = PerfGate.CsvHeader + "\n" + string.Join("\n", rows.Select(PerfGate.Csv)) + "\n";
+            File.WriteAllText(Path.Combine(PlaytestFlags.Shots, "performance.csv"), csv);
+            string compared = "Có so với mốc đã lưu.";
+            if (before.Count == 0)
+            {
+                // Lượt đo sạch đầu tiên trên máy này tự thành mốc cho các lượt sau.
+                bool clean = problems.Count == 0 && focused && rows.All(r => r.Frames >= 60);
+                compared = clean ? "Đã lưu lượt này làm mốc so sánh." : "Chưa lưu mốc vì lượt đo này không sạch.";
+                if (clean)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(PlaytestFlags.PerfBaseline));
+                    File.WriteAllText(PlaytestFlags.PerfBaseline, csv);
+                }
+            }
             var worst = problems.Count > 0 ? Verdict.Fail : rows.Max(r => r.Verdict);
-            string message = "[Playtest] Hiệu năng " + worst.ToString().ToUpperInvariant() + "\n" + table;
-            if (worst == Verdict.Pass) Debug.Log(message); else Debug.LogWarning(message);
-            finished(worst == Verdict.Fail ? table : null);
+            finished(new PlaytestPart
+            {
+                Name = "Cổng hiệu năng", Verdict = worst,
+                Note = "FPS thấp nhất (1% low) " + PerfGate.N(rows.Min(r => r.Low1Fps)) + ", draw call cao nhất " + rows.Max(r => r.DrawMax) + ". " + compared,
+                Detail = PerfGate.Table(rows) + string.Concat(problems.Select(p => "- FAIL: " + p + "\n")) +
+                    "\nMáy đo: " + SystemInfo.graphicsDeviceName + ", " + SystemInfo.processorType + ". " + compared +
+                    " Số đo trong Editor trên PC chỉ để chặn thụt lùi, không thay cho đo trên điện thoại.\n",
+            });
         }
 
         /// <summary>Bỏ trần khung hình, nếu không mọi máy đều báo đúng 30 FPS.</summary>
