@@ -50,3 +50,7 @@ jobs:
         run: node Client/tools/check-live.mjs
       - name: Chơi hướng dẫn bằng cú chạm trên giao diện
         run: node Client/tools/check-live.mjs --ui
+      - name: Đánh PvE bằng cú chạm, từ bản đồ ải tới kết quả và xem lại
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq faketime
+          node Client/tools/check-live.mjs --pve

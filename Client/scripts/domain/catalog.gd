@@ -56,18 +56,10 @@ class Quest extends RefCounted:
 	var name: Text2
 	var rewards: Array[Reward] = []
 
-class Stage extends RefCounted:
-	var id: String = ""
-	var name: Text2
-	var unlock_hq: int = 1
-	var previous: String = ""
-	var level: int = 1
-
 static var _instance: Catalog
 
 var buildings: Array[Building] = []
 var quests: Array[Quest] = []
-var stages: Array[Stage] = []
 var _species: Dictionary[String, Species] = {}
 var _items: Dictionary[String, Text2] = {}
 
@@ -103,16 +95,8 @@ func _init() -> void:
 		quest.threshold = _int(row["threshold"])
 		quest.previous = str(row["previous"])
 		quest.name = _name(row)
-		quest.rewards = _rewards(row["reward"])
+		quest.rewards = read_rewards(row["reward"])
 		quests.append(quest)
-	for row: Dictionary in root["stages"]:
-		var stage: Stage = Stage.new()
-		stage.id = str(row["id"])
-		stage.name = _name(row)
-		stage.unlock_hq = _int(row["unlock_hq"])
-		stage.previous = str(row["previous"])
-		stage.level = _int(row["level"])
-		stages.append(stage)
 
 
 func building(type_id: String) -> Building:
@@ -153,7 +137,8 @@ static func _read_building(row: Dictionary) -> Building:
 	return b
 
 
-static func _rewards(source: Dictionary) -> Array[Reward]:
+## Đọc một gói thưởng do generate-catalog.mjs ghi.
+static func read_rewards(source: Dictionary) -> Array[Reward]:
 	var out: Array[Reward] = []
 	var resources: Dictionary[String, int] = _amounts(source["resources"])
 	for id: String in resources:

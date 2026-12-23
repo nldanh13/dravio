@@ -8,9 +8,17 @@ import { fileURLToPath } from 'node:url';
 export const clientRoot = fileURLToPath(new URL('..', import.meta.url));
 const backend = resolve(clientRoot, '../Backend');
 
-export async function startServer(saveDirectory) {
-  const executable = process.env.DRAVIO_ISLAND_SERVER ||
-    join(backend, 'IslandServer/bin/Release/net8.0', process.platform === 'win32' ? 'Dravio.IslandServer.exe' : 'Dravio.IslandServer');
+const islandServer = process.env.DRAVIO_ISLAND_SERVER ||
+  join(backend, 'IslandServer/bin/Release/net8.0', process.platform === 'win32' ? 'Dravio.IslandServer.exe' : 'Dravio.IslandServer');
+
+// Chỉ để kiểm thử: IslandServer không có lệnh chỉnh giờ, nên đổi giờ của riêng tiến trình bằng libfaketime.
+export function clockScript(directory, offset) {
+  const file = join(directory, 'island-server-clock.sh');
+  writeFileSync(file, `#!/bin/sh\nexec faketime --exclude-monotonic -f '${offset}' '${islandServer}' "$@"\n`, { mode: 0o700 });
+  return file;
+}
+
+export async function startServer(saveDirectory, executable = islandServer) {
   if (!existsSync(executable)) throw Error('Chưa có máy chủ đảo. Chạy: dotnet build -c Release Backend/IslandServer');
   if (!existsSync(join(backend, 'Realtime/node_modules'))) throw Error('Thiếu thư viện. Chạy: npm ci --prefix Backend/Realtime');
   mkdirSync(saveDirectory, { recursive: true, mode: 0o700 });
