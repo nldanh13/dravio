@@ -279,6 +279,8 @@ Không bắt buộc; skin không khai báo thì giữ font tạm và cỡ chữ 
 | `bg.screen.campaign` | Background | 768 × 432 | — | Nền riêng màn campaign |
 | `bg.screen.battle_history` | Background | 768 × 432 | — | Nền riêng màn battle_history |
 | `bg.screen.island_core` | Background | 768 × 432 | — | Nền riêng màn island_core |
+| `bg.screen.account_delete` | Background | 768 × 432 | — | Nền riêng màn account_delete |
+| `bg.screen.legal` | Background | 768 × 432 | — | Nền riêng màn legal |
 | `illus.sys.force_update` | Illustration | 120 × 120 | — | Minh họa màn hệ thống force_update |
 | `illus.sys.maintenance` | Illustration | 120 × 120 | — | Minh họa màn hệ thống maintenance |
 | `illus.sys.session_replaced` | Illustration | 120 × 120 | — | Minh họa màn hệ thống session_replaced |

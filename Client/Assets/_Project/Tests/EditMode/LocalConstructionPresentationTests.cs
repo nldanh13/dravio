@@ -236,7 +236,7 @@ namespace Dravio.Tests
                 receipt.ErrorCode = "CELL_OCCUPIED";
             }
             receipt.ErrorCode = "NEW_CODE";
-            Assert.IsTrue(LocalConstructionPresentation.Feedback(receipt, Lang.En).Body.Contains("NEW_CODE"));
+            Assert.IsFalse(LocalConstructionPresentation.Feedback(receipt, Lang.En).Body.Contains("NEW_CODE"), "không lộ mã lạ");
             receipt.ErrorCode = null; receipt.Committed = true;
             Assert.AreEqual(LocalActionDestination.Jobs, LocalConstructionPresentation.Feedback(receipt, Lang.Vi).Destination);
             receipt.Endpoint = "tutorial.complete";

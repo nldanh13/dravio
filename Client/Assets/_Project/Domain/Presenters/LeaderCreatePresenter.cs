@@ -52,7 +52,7 @@ namespace Dravio.Domain.Presenters
         public static string ErrorText(string code, Lang lang)
         {
             if (code == null) return null;
-            return code == "length" ? Loc.Get("ui.lc.err.length", lang) : Loc.Get("error." + code, lang);
+            return code == "length" ? Loc.Get("ui.lc.err.length", lang) : PlayerError.Text(code, lang);
         }
 
         /// <param name="serverError">Mã lỗi từ biên nhận gần nhất cho đúng tên đang gõ.</param>

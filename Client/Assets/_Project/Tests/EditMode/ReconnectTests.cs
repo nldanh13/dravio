@@ -151,7 +151,8 @@ namespace Dravio.Tests
             Assert.AreEqual("Tài khoản đang mở ở phiên khác", vm.TitleText);
             Assert.AreEqual(Loc.Get("ui.btn.retry", Lang.Vi), vm.Primary.LabelText);
             Assert.IsNull(vm.Primary.Endpoint);
-            Assert.IsNull(vm.Secondary);
+            Assert.AreEqual("Thoát", vm.Secondary.LabelText, "nút phụ chỉ thoát game, không mời chiếm phiên");
+            Assert.IsNull(vm.Secondary.Endpoint);
             StringAssert.Contains("will not take it over", SystemPresenter.View(kind.Value, 0, Lang.En, null, false).BodyText);
             Assert.AreEqual(SystemKind.AuthRequired, SystemPresenter.FromError("AUTH_REQUIRED"));
             Assert.AreEqual(SystemKind.SyncBlocked, SystemPresenter.FromError("SYNC_BLOCKED"));
@@ -171,7 +172,9 @@ namespace Dravio.Tests
             Assert.AreEqual("Use this device", en.Primary.LabelText);
             StringAssert.Contains("ends the session on the other device", en.BodyText);
             Assert.AreEqual("takeover_required", vm.ScreenId);
-            Assert.IsNull(SystemPresenter.View(SystemKind.SessionReplaced, 0, Lang.Vi, t => "", false).Secondary);
+            var replaced = SystemPresenter.View(SystemKind.SessionReplaced, 0, Lang.Vi, t => "", false).Secondary;
+            Assert.AreEqual("Thoát", replaced.LabelText);
+            Assert.IsNull(replaced.Endpoint);
 
             Assert.AreEqual("SESSION_REPLACED", server.Resolve("t0", SystemPresenter.TakeoverEndpoint, null,
                 SystemPresenter.TakeoverPayload(7)).ErrorCode, "epoch cũ sai");

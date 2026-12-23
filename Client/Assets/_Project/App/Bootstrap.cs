@@ -55,22 +55,29 @@ namespace Dravio.App
 #endif
         }
 
-#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
-        static void BuildCampaign()
+        /// <summary>
+        /// Camera, chạm, cài đặt và skin cho màn đầu tiên. Nền camera trùng nền màn khởi động nên giữa splash của Unity và
+        /// khung đầu của Canvas không lộ màu khác.
+        /// </summary>
+        static void PrepareUi()
         {
+            SettingsStore.ApplyStartup(); // cài đặt cục bộ (S55) trước khi dựng UI
+            Dravio.UI.Theme.Skin.Init(); // skin đã chọn (hình tạm nếu chưa có art duyệt)
             if (Camera.main == null)
             {
                 var cam = new GameObject("Main Camera", typeof(Camera)).GetComponent<Camera>();
                 cam.tag = "MainCamera";
                 cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = new Color(0.106f, 0.369f, 0.541f);
+                cam.backgroundColor = Dravio.UI.Screens.BootFrame.Background;
             }
             if (Object.FindAnyObjectByType<EventSystem>() == null)
                 new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+        }
 
-            SettingsStore.ApplyStartup(); // cài đặt cục bộ (S55) trước khi dựng UI
-            Dravio.UI.Theme.Skin.Init(); // skin đã chọn (hình tạm nếu chưa có art duyệt)
-
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
+        static void BuildCampaign()
+        {
+            PrepareUi();
             var services = new GameObject("Services");
             Object.DontDestroyOnLoad(services);
             services.AddComponent<BootstrapHost>().MarkAlive();
@@ -80,11 +87,13 @@ namespace Dravio.App
             Invites.DeferredInviteIntake.Attach(services);
 
             AlphaPlaytestTelemetry.Attach(services);
-            services.AddComponent<IslandStartup>().Begin();
+            services.AddComponent<IslandStartup>().Open();
         }
 
         internal static void EnterIsland(GameObject services, IslandConnection connection, IslandReply first, CampaignPending pending)
         {
+            // Màu biển sau cảnh đảo; màn khởi động đang phủ nên người chơi không thấy lúc đổi.
+            if (Camera.main != null) Camera.main.backgroundColor = new Color(0.106f, 0.369f, 0.541f);
             var ctx = new GameContext
             {
                 Campaign = true,
@@ -151,6 +160,10 @@ namespace Dravio.App
                 ctx.Bus = null;
                 ctx.GameState.BlockWrites("Android transport not approved");
                 view.Init(ctx);
+                PrepareUi();
+                var closed = Dravio.UI.Screens.LaunchScreen.Create();
+                Object.DontDestroyOnLoad(closed.transform.root.gameObject);
+                closed.Error("ui.launch.closed_title", "ui.launch.closed_body", null, null);
             }
         }
 #endif

@@ -243,7 +243,7 @@ namespace Dravio.UI.Screens
                     Ui.Size(v, 180, 48);
                     var b = Ui.Button(ctrl, ButtonKind.Secondary, r.ButtonText, r.UxId + ".copy");
                     Ui.FitWidth(b, 112);
-                    string text = r.ValueText;
+                    string text = r.CopyText ?? r.ValueText;
                     b.Clicked += () =>
                     {
                         GUIUtility.systemCopyBuffer = text;

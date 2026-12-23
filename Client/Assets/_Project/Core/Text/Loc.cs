@@ -25,6 +25,7 @@ namespace Dravio.Core.Text
         {
             UiStrings.Register(Add);
             P1PveStrings.Register(Add);
+            SystemStrings.Register(Add);
         }
 
         public static void SetLang(Lang lang)

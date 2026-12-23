@@ -204,7 +204,8 @@ namespace Dravio.Tests
                 "genetics_view?id=DRG_A5", "quest", "mail", "bag", "settings", "pve",
                 "pve_prep?stage=PVE_004", "hatch", "breed?a=DRG_A4&b=DRG_A6", "skills?id=DRG_A1",
                 "gear?id=DRG_A4", "craft?recipe=REC_002", "leader_profile", "account_view",
-                "leader_create", "codex", "progress", "story", "resource_ledger", "battle_replay", "system?kind=maintenance&end=1800000000", "system?kind=takeover_required", "system?kind=offline_full", "boot"
+                "leader_create", "codex", "progress", "story", "resource_ledger", "battle_replay", "system?kind=maintenance&end=1800000000", "system?kind=takeover_required", "system?kind=offline_full",
+                "system?kind=reconnecting", "system?kind=session_in_use", "legal?doc=terms", "legal?doc=privacy", "account_delete", "boot"
             };
             try
             {

@@ -195,12 +195,12 @@ namespace Dravio.UI.Navigation
                 if (!island.Online)
                 {
                     double now = Time.realtimeSinceStartupAsDouble;
-                    if (_ctx.CampaignRealtime && _ctx.Root.SystemShown == null && _reconnect.CanRetry(now))
+                    if (_ctx.CampaignRealtime && _ctx.Root.AwaitingReconnect && _reconnect.CanRetry(now))
                         SyncCampaign();
                     else if (_reconnect.Expired(now))
                     {
                         _reconnect.Reset();
-                        if (_ctx.Root.SystemShown == null) _ctx.Root.ShowSystem(SystemKind.OfflineFull);
+                        if (_ctx.Root.AwaitingReconnect) _ctx.Root.ShowSystem(SystemKind.OfflineFull);
                     }
                     return;
                 }
@@ -236,7 +236,7 @@ namespace Dravio.UI.Navigation
                 string code = reply == null ? "DISCONNECTED" : reply.Error ?? "SYNC_BLOCKED";
                 bool transient = CampaignReconnect.Transient(code);
                 island.NotifyPresentationChanged();
-                if (_ctx.CampaignRealtime && transient && _ctx.Root.SystemShown == null)
+                if (_ctx.CampaignRealtime && transient && _ctx.Root.AwaitingReconnect)
                 {
                     double now = Time.realtimeSinceStartupAsDouble;
                     _reconnect.Failed(now, _retryJitter.NextDouble(), _connection.StagingP1);

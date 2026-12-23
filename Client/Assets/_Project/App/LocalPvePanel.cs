@@ -97,7 +97,7 @@ namespace Dravio.App
             if (b == null || (b.Outcome == null && b.ErrorCode == null)) return;
             if (b.ErrorCode != null)
             {
-                GUILayout.Label(Loc.Format("ui.local_pve.rejected", ("stage", b.StageId ?? "-"), ("code", b.ErrorCode)));
+                GUILayout.Label(Loc.Format("ui.local_pve.rejected", ("stage", b.StageId ?? "-"), ("reason", PlayerError.Text(b.ErrorCode))));
                 return;
             }
             GUILayout.Label(Loc.Format(b.Outcome == "win" ? "ui.local_pve.result_win" : "ui.local_pve.result_loss",

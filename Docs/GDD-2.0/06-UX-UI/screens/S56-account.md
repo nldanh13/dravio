@@ -31,6 +31,8 @@
 | 2 | Ô gõ "XÓA" (đúng chữ in hoa có dấu; bàn phím tự bật in hoa) | Hủy · **Xóa tài khoản** (khóa tới khi đúng) |
 | 3 | "Đã lên lịch xóa ngày {d}. Đăng nhập lại trước ngày này để hủy." | **Đóng** → S01 |
 
+**Trạng thái client 23/12/2026.** `UI_account_delete_request` chưa có hợp đồng và máy chủ. Bước 3 tạo nội dung yêu cầu để người chơi sao chép và nói rõ là **chưa gửi**; không báo đã lên lịch xóa. Mở từ Cài đặt, tab Tài khoản và Hỗ trợ.
+
 Đăng nhập lại trong 7 ngày: hộp "Tài khoản đang chờ xóa ngày {d}" với **Hủy xóa** (chính) và **Tiếp tục xóa**. Thao tác mới: `UI_account_delete_request`, `UI_account_delete_cancel`.
 
 ## 4. `link_reminder`

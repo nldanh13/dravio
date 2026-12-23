@@ -24,6 +24,8 @@ namespace Dravio.Domain.Presenters
         public BootStep Step;
         public float Progress01;
         public string TipText;
+        /// <summary>Việc đang làm, luôn có: "Đang kết nối…", "Đang tải đảo của bạn…", "Đang dựng đảo…".</summary>
+        public string StageText;
         /// <summary>"Mạng chậm, đang thử lại…" khi một bước quá 10 giây; lỗi mạng ở bước phiên; null khi bình thường.</summary>
         public string StatusText;
         public bool ShowRetry;
@@ -60,6 +62,9 @@ namespace Dravio.Domain.Presenters
         public static string Tip(int index, Lang lang) =>
             Loc.Get("ui.boot.tip." + (((index % TipCount) + TipCount) % TipCount + 1), lang);
 
+        public static string StageText(BootStep step, Lang lang) => Loc.Get(
+            step <= BootStep.Session ? "ui.boot.stage.connect" : step == BootStep.Bootstrap ? "ui.boot.stage.data" : "ui.boot.stage.island", lang);
+
         public static BootVM View(BootStep current, bool failed, double stepSeconds, int tipIndex, string version, string uid, Lang lang)
         {
             var vm = new BootVM
@@ -67,6 +72,7 @@ namespace Dravio.Domain.Presenters
                 Step = current,
                 Progress01 = ProgressAt(current),
                 TipText = Tip(tipIndex, lang),
+                StageText = StageText(current, lang),
                 VersionText = Loc.Format("ui.boot.version", lang, ("v", version ?? "—"), ("id", LeaderPresenter.ShortUid(uid))),
             };
             if (failed)

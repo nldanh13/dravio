@@ -52,7 +52,7 @@ namespace Dravio.App
         {
             var bus = _ctx.Bus;
             var state = _ctx.GameState;
-            GUILayout.Label("PvE — vertical slice PVE_001–004");
+            GUILayout.Label("PvE");
             GUILayout.Label(bus.BattleStatus);
             if (!bus.BattleAvailable) return;
             GUI.enabled = !bus.LocalBusy;
@@ -66,9 +66,9 @@ namespace Dravio.App
             if (bus.BattlePending)
             {
                 GUI.enabled = !bus.LocalBusy && bus.BattleRetryRemainingMs == 0 && !state.TakeoverRequired && !state.CanRecoverTakeover;
-                if (GUILayout.Button("Thử lại trận đang chờ (cùng request_id)")) bus.RetryBattle();
+                if (GUILayout.Button("Thử lại trận đang chờ")) bus.RetryBattle();
                 GUI.enabled = true;
-                GUILayout.Label("Chờ server: " + bus.BattleRetryRemainingMs + " ms");
+                GUILayout.Label("Đang chờ máy chủ…");
                 return;
             }
             var snapshot = state.Snapshot;
@@ -103,12 +103,11 @@ namespace Dravio.App
 
         void OnGUI()
         {
+            // Chưa mở kết nối: LaunchScreen đã báo bằng chữ thường, không vẽ bảng tích hợp lên trên.
+            if (_ctx == null || _ctx.Bus == null) return;
             GUILayout.BeginArea(Dravio.UI.Kit.IntegrationSafeArea.Current(), GUI.skin.box);
             _scroll = GUILayout.BeginScrollView(_scroll);
-            GUILayout.Label("Dravio — Android integration");
-            if (_ctx == null || _ctx.Bus == null)
-                GUILayout.Label("Chưa có cấu hình backend Android và kho pending được nghiệm thu. Không thể kết nối hoặc ghi dữ liệu.");
-            else
+            GUILayout.Label("Dravio");
             {
                 if (_experience.DrawBoot() || _experience.DrawModal() || _experience.DrawFocus())
                 { GUILayout.EndScrollView(); GUILayout.EndArea(); return; }
@@ -119,18 +118,16 @@ namespace Dravio.App
                 if (GUILayout.Button("Đồng bộ")) _ctx.Bus.LocalAction(LocalOperation.Refresh);
                 GUI.enabled = true;
                 var screen = _ctx.Startup?.Screen ?? StartupScreen.Blocked;
-                GUILayout.Label(screen.ToString());
                 if (screen == StartupScreen.Tutorial)
                 {
                     GUI.enabled = !_ctx.Bus.LocalBusy && _ctx.Bus.TutorialAvailable && _ctx.GameState.CanWrite;
                     if (GUILayout.Button(_ctx.GameState.NextEndpoint ?? "Tutorial")) _ctx.Startup.NextTutorial();
                     GUI.enabled = true;
-                    if (!_ctx.Bus.TutorialAvailable) GUILayout.Label("Tutorial transport not approved");
+                    if (!_ctx.Bus.TutorialAvailable) GUILayout.Label("Hướng dẫn chưa mở trong bản này");
                 }
                 else if (screen == StartupScreen.Pve || _ctx.GameState.TakeoverRequired ||
                     _ctx.GameState.CanRecoverTakeover || _ctx.Bus.BattlePending) Pve();
             }
-            GUILayout.Label("Bản dựng không dùng fixture Editor hay dữ liệu giả.");
             GUILayout.EndScrollView();
             GUILayout.EndArea();
         }

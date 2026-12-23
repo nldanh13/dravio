@@ -27,6 +27,16 @@ Bố cục chung: nền tối phủ toàn màn, minh họa 120 dp, tiêu đề 2
 ## 3. S10 `offline_banner`
 Banner vàng 40 dp dưới thanh tài nguyên: "Mất mạng · đang kết nối lại…". Mọi nút ghi đổi nhãn "Chờ mạng" và khóa; đồng hồ vẫn chạy. Kết nối lại: banner lục "Đã kết nối" 2 giây; lệnh đang chờ gửi lại cùng `request_id`.
 
+## 3a. Popup hệ thống cho Closed Testing (chốt 23/12/2026)
+Mục này thay bố cục toàn màn ở §2 và banner 3–30 giây ở §3 trên client.
+
+- Mọi popup dùng `SystemCard`: nền tối 55%, thẻ giấy ấm giữa màn, một nút vàng, tối đa một nút phụ kem. Thân tự cuộn khi chữ dài, nút không bao giờ ra ngoài thẻ.
+- Mất mạng dưới 3 giây: chỉ có chấm nhỏ ở góc. Từ 3 giây: **Đang nối lại**. Từ 30 giây: **Mất kết nối**. Cả hai có **Thử lại** và **Đóng**; mạng về thì tự đóng.
+- Sau khi bấm Đóng: popup không tự bật lại, dải mảnh ở mép trên giữ trạng thái và chạm vào thì mở lại popup. Client vẫn tự thử nền; nút ghi vẫn khóa.
+- Xung đột phiên: **Thử lại** hoặc **Vào lại** cùng **Thoát**, không đóng được, không tự chiếm phiên. Bảo trì: **Thử lại** và **Đóng**, tự thử mỗi 60 giây.
+- Chữ lỗi lấy qua `PlayerError` (thông điệp VI/EN của `error_catalog`). Mã lạ dùng câu chung. Không hiện mã, địa chỉ máy chủ hay stack trace.
+- S01 trước và sau khi có đảo dùng chung `BootFrame`, nên không có khung trống và logo không nhảy chỗ.
+
 ## 4. Chấp nhận
 1. Không màn hệ thống nào khiến người chơi nghĩ tài sản bị mất.
 2. Khởi động lần sau: đảo tương tác được ≤ 6 giây trên máy chuẩn.

@@ -140,7 +140,7 @@ namespace Dravio.Tests
                 Assert.AreEqual(LocalActionDestination.None, result.Destination);
             }
             receipt.ErrorCode = "NEW_CODE";
-            Assert.IsTrue(LocalDragonCarePresentation.Feedback(receipt, Lang.En).Body.Contains("NEW_CODE"));
+            Assert.IsFalse(LocalDragonCarePresentation.Feedback(receipt, Lang.En).Body.Contains("NEW_CODE"), "không lộ mã lạ");
         }
     }
 }

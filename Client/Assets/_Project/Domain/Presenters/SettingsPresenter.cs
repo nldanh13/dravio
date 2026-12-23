@@ -127,12 +127,13 @@ namespace Dravio.Domain.Presenters
                         UxId = "settings.account", Key = "account", Kind = SettingKind.Link, LabelText = Loc.Get("ui.set.account", lang),
                         DescText = Loc.Get("ui.set.account.desc", lang), Target = "account_view",
                     });
+                    rows.Add(DeleteAccount("settings.account.delete", lang));
                     break;
                 case "support":
                     rows.Add(new SettingRowVM
                     {
                         UxId = "settings.support.player_id", Key = "player_id", Kind = SettingKind.Info, LabelText = Loc.Get("ui.set.player_id", lang),
-                        ValueText = uid, ButtonText = Loc.Get("ui.set.copy", lang),
+                        ValueText = LeaderPresenter.ShortUid(uid), CopyText = uid, ButtonText = Loc.Get("ui.set.copy", lang),
                     });
                     rows.Add(new SettingRowVM
                     {
@@ -140,12 +141,13 @@ namespace Dravio.Domain.Presenters
                         DescText = Loc.Get("ui.set.report.desc", lang), ButtonText = Loc.Get("ui.set.report.open", lang),
                         Enabled = s.Online, DisabledReasonText = s.Online ? null : Loc.Get("ui.reason.offline", lang),
                     });
+                    rows.Add(DeleteAccount("settings.support.delete_account", lang));
                     rows.Add(Unavailable("settings.support.faq", "faq", "ui.set.faq", lang));
                     rows.Add(Unavailable("settings.support.community", "community", "ui.set.community", lang));
                     break;
                 default:
-                    rows.Add(Unavailable("settings.legal.tos", "tos", "ui.set.tos", lang));
-                    rows.Add(Unavailable("settings.legal.privacy", "privacy", "ui.set.privacy", lang));
+                    rows.Add(Link("settings.legal.tos", "tos", "ui.set.tos", "legal?doc=terms", lang));
+                    rows.Add(Link("settings.legal.privacy", "privacy", "ui.set.privacy", "legal?doc=privacy", lang));
                     rows.Add(Unavailable("settings.legal.licenses", "licenses", "ui.set.licenses", lang));
                     break;
             }
@@ -176,7 +178,20 @@ namespace Dravio.Domain.Presenters
             return r;
         }
 
-        /// <summary>Dòng chưa có đích (FAQ, cộng đồng, trang pháp lý chưa có URL/nội dung): khóa kèm lý do.</summary>
+        static SettingRowVM Link(string ux, string key, string labelKey, string target, Lang lang) => new SettingRowVM
+        {
+            UxId = ux, Key = key, Kind = SettingKind.Link, LabelText = Loc.Get(labelKey, lang), Target = target,
+        };
+
+        /// <summary>Google Play yêu cầu có đường xóa tài khoản trong game; hiện cả khi tab Tài khoản bị ẩn.</summary>
+        static SettingRowVM DeleteAccount(string ux, Lang lang)
+        {
+            var row = Link(ux, "delete_account", "ui.del.title", "account_delete", lang);
+            row.DescText = Loc.Get("ui.del.desc", lang);
+            return row;
+        }
+
+        /// <summary>Dòng chưa có đích (FAQ, cộng đồng, giấy phép mã nguồn): khóa kèm lý do.</summary>
         static SettingRowVM Unavailable(string ux, string key, string labelKey, Lang lang) => new SettingRowVM
         {
             UxId = ux, Key = key, Kind = SettingKind.Link, LabelText = Loc.Get(labelKey, lang), Enabled = false,

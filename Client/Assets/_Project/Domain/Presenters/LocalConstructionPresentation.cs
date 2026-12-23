@@ -133,7 +133,7 @@ namespace Dravio.Domain.Presenters
             var result = new LocalActionFeedback { Title = Loc.Get("ui.local_p1.action." + action, lang),
                 Body = receipt.Committed ? Loc.Get("ui.local_p1.committed", lang) :
                     Loc.Has("error." + receipt.ErrorCode) ? Loc.Get("error." + receipt.ErrorCode, lang) :
-                    Loc.Format("ui.local_p1.error_unknown", lang, ("code", receipt.ErrorCode ?? "?")) };
+                    Loc.Get("ui.local_p1.error_unknown", lang) };
             if (receipt.Committed)
             {
                 if (action == "build" || action == "upgrade")

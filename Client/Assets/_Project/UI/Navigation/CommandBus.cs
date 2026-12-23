@@ -61,10 +61,10 @@ namespace Dravio.UI.Navigation
         public bool CanStartBattle => BattleAvailable && !LocalBusy && _ctx?.GameState?.CanWrite == true && BattleTransport?.CanStartBattle == true;
         public bool BattlePending => BattleTransport?.BattlePending == true;
         public long BattleRetryRemainingMs => BattleTransport?.RetryRemainingMs ?? 0;
-        public string BattleStatus => BattleTransport == null ? "PvE backend chưa được duyệt" :
-            BattleTransport.Phase + (BattleTransport.BattleId == null ? "" : " · " + BattleTransport.BattleId) +
-            (BattleTransport.ErrorCode == null ? "" : " · " + BattleTransport.ErrorCode) +
-            (BattleTransport.Outcome == null ? "" : " · " + BattleTransport.Outcome);
+        /// <summary>Trạng thái trận cho người chơi: không kèm mã trận, tên pha hay mã lỗi.</summary>
+        public string BattleStatus => BattleTransport == null ? PlayerError.Text("FEATURE_LOCKED") :
+            BattleTransport.ErrorCode != null ? PlayerError.Text(BattleTransport.ErrorCode) :
+            BattleTransport.BattlePending ? Loc.Get("ui.banner.syncing") : "";
 
         public bool SendBattle(BattleSelection selection)
         {
@@ -424,7 +424,7 @@ namespace Dravio.UI.Navigation
                 var sys = SystemPresenter.FromError(receipt.ErrorCode);
                 if (sys != null) _ctx.Root.ShowSystem(sys.Value);
                 else if (SystemPresenter.IsSyncModal(receipt.ErrorCode)) _ctx.Root.ShowSyncError(receipt.ErrorCode);
-                else _ctx.Root.Toast(Loc.Get("error." + receipt.ErrorCode), ToastKind.Error);
+                else _ctx.Root.Toast(PlayerError.Text(receipt.ErrorCode), ToastKind.Error);
             }
             u.OnDone?.Invoke(receipt);
         }

@@ -243,7 +243,7 @@ namespace Dravio.Core.Text
             add("ui.receipt.producers", "Đã thu từ {n} công trình", "Harvested sites · {n}");
             add("ui.local_p1.action.collect", "Thu hoạch", "Collection");
             add("ui.local_p1.action.claim", "Nhận nhiệm vụ", "Quest claim");
-            add("ui.local_p1.error_unknown", "Máy chủ từ chối thao tác (mã {code}). Đồng bộ rồi kiểm tra lại.", "The server rejected this action (code {code}). Refresh and review it.");
+            add("ui.local_p1.error_unknown", "Máy chủ từ chối thao tác này. Đồng bộ rồi kiểm tra lại.", "The server rejected this action. Refresh and review it.");
             add("ui.local_p1.hint.jobs", "Xem công việc được máy chủ ghi nhận. Công trình và cấp mới chỉ xuất hiện sau khi hoàn tất và đồng bộ.", "View the jobs recorded by the server. New buildings and levels appear after completion and synchronization.");
             add("ui.local_p1.hint.builders", "Xem các công việc đang chạy và đồng bộ khi chúng hoàn tất trước khi thử lại.", "Check the current jobs and refresh after they finish before trying again.");
             add("ui.local_p1.hint.coordinates", "Xem lại ô góc trái dưới và góc xoay. Máy chủ kiểm tra toàn bộ diện tích công trình.", "Review the lower-left cell and rotation. The server checks the building's full footprint.");
@@ -298,17 +298,17 @@ namespace Dravio.Core.Text
             add("ui.local_diag.demo", "Chọn đảo cá nhân và dừng Play", "Select my island and stop Play");
             add("ui.local_diag.play_again", "Nhấn Play lần nữa để mở đảo cá nhân.", "Press Play again to open your island.");
             add("ui.campaign.invite_title", "Vào vương quốc thử nghiệm", "Join the test realm");
-            add("ui.campaign.invite_body", "Nhập mã mời do người vận hành cấp cho máy chủ bên dưới. Mã không lưu trong game. Không chia sẻ mã với người khác.", "Enter the invite issued by the operator for the server below. The game does not save the code. Do not share it with others.");
+            add("ui.campaign.invite_body", "Nhập mã mời mà bạn nhận được trong lời mời thử nghiệm. Mã không lưu trong game. Không chia sẻ mã với người khác.", "Enter the code from your test invitation. The game does not save it. Do not share it with others.");
             add("ui.campaign.invite_code", "Mã mời (64 ký tự)", "Invite code (64 characters)");
             add("ui.campaign.invite_connect", "Đăng nhập vương quốc", "Sign in to realm");
-            add("ui.campaign.start", "Đang kết nối với máy chủ đảo…", "Connecting to the island server…");
+            add("ui.campaign.start", "Đang kết nối…", "Connecting…");
             add("ui.campaign.realm", "Vương quốc · Tiến trình lưu theo tài khoản trên máy chủ.", "Realm · Saved on the server under your account.");
             add("ui.campaign.chart", "Hoàn tất hướng dẫn và nâng Nhà chính lên cấp 3 để mở Quần đảo.", "Finish the tutorial and reach HQ 3 to open the archipelago.");
             add("error.REQUEST_CONFLICT", "Yêu cầu trùng mã nhưng khác nội dung.", "This request ID was already used with different content.");
             add("ui.campaign.damaged", "Không đọc được bản lưu. Game đã giữ nguyên các tệp để bạn có thể khôi phục.", "Could not read the save. The files have been left untouched for recovery.");
-            add("ui.campaign.locked", "Không mở được bản lưu. Hãy đóng phiên Dravio khác và kiểm tra quyền ghi vào thư mục lưu.", "Cannot access the save. Close any other Dravio session and check the save folder permissions.");
-            add("ui.campaign.missing", "Thiếu máy chủ đi kèm. Hãy kiểm tra lại thư mục DravioServer.", "The bundled server is missing. Check the DravioServer folder.");
-            add("ui.campaign.failed", "Không kết nối được với máy chủ trên máy này. Hãy thử lại.", "Could not connect to the local server. Please try again.");
+            add("ui.campaign.locked", "Không mở được bản lưu. Hãy đóng cửa sổ Dravio khác rồi thử lại.", "Could not open the save. Close any other Dravio window, then retry.");
+            add("ui.campaign.missing", "Bản cài đặt thiếu tệp cần thiết. Hãy cài lại Dravio.", "This installation is missing a required file. Please reinstall Dravio.");
+            add("ui.campaign.failed", "Chưa mở được đảo của bạn. Hãy thử lại.", "Could not open your island. Please try again.");
             add("ui.local_diag.summary", "TUT {step}/11 · Epoch {epoch} · Revision {revision} · NC {hq}", "TUT {step}/11 · Epoch {epoch} · Revision {revision} · HQ {hq}");
             add("ui.local_diag.population", "Rồng active {active} / sở hữu {owned} · trứng {eggs} · jobs {jobs}", "Active dragons {active} / owned {owned} · eggs {eggs} · jobs {jobs}");
             add("ui.local_diag.wallet", "{resource}: {amount} (giữ chỗ {reserved})", "{resource}: {amount} (reserved {reserved})");
@@ -487,8 +487,8 @@ namespace Dravio.Core.Text
             add("ui.campaign.sync", "Đồng bộ lại", "Sync again");
             add("ui.campaign.retry", "Kết nối lại", "Reconnect");
             add("ui.campaign.local", "Tiến trình được lưu trên máy chủ cục bộ của máy này.", "Progress is saved on the local server on this device.");
-            add("ui.campaign.realtime", "Colyseus · Đảo nhận cập nhật trực tiếp từ máy chủ.", "Colyseus · Live updates from the island server.");
-            add("ui.campaign.realtime_failed", "Không kết nối được Colyseus. Kiểm tra Node.js hoặc địa chỉ và mã truy cập máy chủ rồi thử lại.", "Cannot connect to Colyseus. Check Node.js or the server address and access token, then retry.");
+            add("ui.campaign.realtime", "Đảo nhận cập nhật trực tiếp từ máy chủ.", "Your island receives live updates from the server.");
+            add("ui.campaign.realtime_failed", "Không kết nối được với Dravio. Kiểm tra mạng rồi thử lại.", "Could not reach Dravio. Check your connection, then retry.");
             add("ui.campaign.resume", "Chơi tiếp", "Continue playing");
             add("ui.campaign.pve", "Đã thắng {n}/{total} màn PvE", "{n}/{total} PvE stages cleared");
             add("ui.campaign.battle", "PvE · Màn {n}", "PvE · Stage {n}");
@@ -811,8 +811,8 @@ namespace Dravio.Core.Text
             add("ui.set.report.sent", "Đã gửi báo lỗi · mã phiếu {id}", "Report sent · ticket {id}");
             add("ui.set.faq", "Câu hỏi thường gặp", "FAQ");
             add("ui.set.community", "Cộng đồng", "Community");
-            add("ui.set.tos", "Điều khoản dịch vụ", "Terms of Service");
-            add("ui.set.privacy", "Chính sách riêng tư", "Privacy Policy");
+            add("ui.set.tos", "Điều khoản sử dụng", "Terms of Service");
+            add("ui.set.privacy", "Chính sách quyền riêng tư", "Privacy Policy");
             add("ui.set.licenses", "Giấy phép mã nguồn mở", "Open-source licenses");
             add("ui.set.no_content", "Chưa có nội dung trong bản này", "Not available in this build yet");
             add("ui.set.footer", "Phiên bản {app} · dữ liệu {data}", "Version {app} · data {data}");
@@ -1222,7 +1222,7 @@ namespace Dravio.Core.Text
             add("ui.local_pve.priority.strongest", "Mạnh nhất", "Strongest");
             add("ui.local_pve.priority.protect_ally", "Bảo vệ đồng đội", "Protect ally");
             add("ui.local_pve.fight", "Đánh {stage}", "Fight {stage}");
-            add("ui.local_pve.rejected", "{stage}: máy chủ từ chối ({code})", "{stage}: rejected by the server ({code})");
+            add("ui.local_pve.rejected", "{stage}: {reason}", "{stage}: {reason}");
             add("ui.local_pve.result_win", "{stage}: THẮNG sau {time} ({reason})", "{stage}: WIN after {time} ({reason})");
             add("ui.local_pve.result_loss", "{stage}: THUA sau {time} ({reason})", "{stage}: LOSS after {time} ({reason})");
             add("ui.local_pve.load_replay", "Xem lại trận ({bytes} byte)", "Watch replay ({bytes} bytes)");
@@ -1543,7 +1543,7 @@ namespace Dravio.Core.Text
             add("ui.exit.title", "Thoát Dravio?", "Quit Dravio?");
             add("ui.exit.body", "Việc đang chạy vẫn tiếp tục.", "Running jobs keep going.");
 
-            add("ui.toast.not_built", "Màn {screen} chưa có trong bản khung UI", "{screen} isn't in this UI skeleton yet");
+            add("ui.toast.not_built", "Tính năng này chưa có trong bản hiện tại", "This feature isn't in the current build yet");
             add("ui.toast.fed", "{name} đã no", "{name} is full");
             add("ui.toast.fed_all", "Đã cho {n} rồng ăn", "Fed {n} dragons");
             add("ui.toast.collected", "Đã thu hoạch", "Collected");
