@@ -31,7 +31,7 @@ namespace Dravio.UI.Screens
             BuildBuilders(root);
             BuildReminder(root);
             BuildJourney(root);
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (Ctx.Campaign)
             {
                 // Chỉ là trạng thái lưu của bản dev: một dòng chữ 12 sp mờ dưới chân dung, không khung, không nền
@@ -72,7 +72,7 @@ namespace Dravio.UI.Screens
         UiButton _journeyGo, _journeyCollapse;
         UiButton _campaign;
         Text _campaignText;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
         UiButton _core;
 #endif
         // Mặc định chỉ hiện chip "Hành trình n/10" một dòng; chạm chip mới mở thẻ đầy đủ.
@@ -280,7 +280,7 @@ namespace Dravio.UI.Screens
 
             if (Ctx.SessionStart < 0) Ctx.SessionStart = Ctx.Now;
             var set = SettingsStore.Current;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (_campaign != null)
             {
                 _campaign.gameObject.SetActive(!_vm.TutorialMode && _trip == null);
@@ -363,7 +363,7 @@ namespace Dravio.UI.Screens
             if (_campaign != null && _campaign.gameObject.activeSelf)
                 Ui.Place((RectTransform)_campaign.transform, Ui.TopLeft, new Vector2(SharedIslandHud.Edge, -(_hudTopInset - 8)),
                     new Vector2(Mathf.Ceil(_campaignText.preferredWidth) + 8, Tokens.TouchMin));
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (_core != null && _core.gameObject.activeSelf)
             {
                 float height = Mathf.Max(Tokens.TouchPrimary, Ui.TextHeight(_core.Label, dockWidth - 32) + 20);

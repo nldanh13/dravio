@@ -20,7 +20,7 @@ namespace Dravio.IslandServer
 
         sealed class InvalidFrame : Exception { }
 
-        internal static int Run(string directory, Stream input, Stream output)
+        internal static int Run(string directory, Stream input, Stream output, bool p1Only = false)
         {
             byte tag = Reply;
             try
@@ -28,8 +28,9 @@ namespace Dravio.IslandServer
                 var request = Read(input);
                 if (request == null) return 0;
                 if (!request.IsRead) throw new InvalidFrame();
-                using var session = new IslandSession(directory, () => DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-                var projection = RealmProjection.ForWorker(directory);
+                using var session = new IslandSession(directory, () => DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                    expeditions: p1Only ? false : null, survival: p1Only ? false : null);
+                var projection = p1Only ? null : RealmProjection.ForWorker(directory);
                 var tick = new IslandRequest();
                 var idle = new Stopwatch();
                 while (request != null)

@@ -21,11 +21,11 @@ before(() => {
 });
 after(() => rmSync(root, { recursive: true, force: true, maxRetries: 4 }));
 
-async function start(t, name) {
+async function start(t, name, p1Only = false) {
   const directory = join(root, name);
   const token = randomBytes(32).toString('hex');
   const child = spawn(process.execPath, ['server.mjs', '--managed'], {
-    cwd: resolve(import.meta.dirname, '..'), env: { ...process.env, DEBUG: 'colyseus:*' },
+    cwd: resolve(import.meta.dirname, '..'), env: { ...process.env, DEBUG: 'colyseus:*', DRAVIO_EXPEDITIONS: p1Only ? '1' : '0', DRAVIO_SURVIVAL: p1Only ? '1' : '0' },
   });
   const exited = once(child, 'exit');
   let errors = '', stdout = '';
@@ -40,7 +40,7 @@ async function start(t, name) {
     assert.match(stdout, /^\d+\n$/);
     assert.ok(!errors.includes(token) && !errors.includes(directory));
   });
-  const config = JSON.stringify({ executable, token, directory }) + '\r\n';
+  const config = JSON.stringify({ executable, token, directory, p1Only }) + '\r\n';
   // The managed startup handshake need not arrive in a single pipe read.
   child.stdin.write(config.slice(0, 17));
   await wait(20);
@@ -50,7 +50,7 @@ async function start(t, name) {
   assert.match(stdout, /^\d+\n$/);
   const client = new Client('http://127.0.0.1:' + Number(stdout));
   async function connect() {
-    const room = await client.create('island', { token });
+    const room = await client.create(p1Only ? 'island_p1' : 'island', p1Only ? { token, p1_alpha: 1 } : { token });
     room.reconnection.enabled = false;
     return room;
   }
@@ -140,4 +140,29 @@ test('an oversized binary request closes the room before an island is opened', {
   room.sendBytes(1, Buffer.alloc(24 * 1024 + 1));
   await closed;
   assert.equal(existsSync(host.directory), false);
+});
+
+test('P1 staging has separate admission and resumes the same save after carrier-style disconnect', { timeout: 20000 }, async t => {
+  const host = await start(t, 'P1 staging', true);
+  await assert.rejects(host.client.create('island_p1', { token: host.token }), { code: 525 });
+  await assert.rejects(host.client.create('island_p1', { token: 'f'.repeat(64), p1_alpha: 1 }), { code: 525 });
+  assert.equal(existsSync(host.directory), false);
+  const room = await host.connect();
+  const first = snapshot(await send(room));
+  await assert.rejects(host.connect(), { code: 409 });
+  await room.leave(false);
+  await wait(600);
+  let resumed;
+  for (let n = 0; !resumed; n++) {
+    try { resumed = await host.connect(); }
+    catch (error) {
+      if (error.code !== 409 || n >= 40) throw error;
+      await wait(100);
+    }
+  }
+  await wait(350); // simulate delayed remote read
+  const second = snapshot(await send(resumed));
+  assert.equal(second.sequence, first.sequence);
+  assert.ok(second.lastVisit >= first.now);
+  await resumed.leave();
 });

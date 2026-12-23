@@ -16,6 +16,8 @@ namespace Dravio.Editor
         {
             if (report.summary.platform != BuildTarget.Android) return;
             AndroidTrialBuild.Validate(report.summary.options);
+            if (File.Exists(AndroidTrialBuild.StagingOriginsAsset) && !AndroidTrialBuild.StagingBuildActive)
+                throw new BuildFailedException("Staging origin asset outside dedicated staging build.");
             foreach (string path in AssetDatabase.GetAllAssetPaths())
             {
                 if (!path.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase)) continue;

@@ -20,7 +20,7 @@ namespace Dravio.App
         static void Start()
         {
             if (Object.FindAnyObjectByType<UiRoot>() != null) return;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (Object.FindAnyObjectByType<IslandStartup>() != null) return;
 #endif
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -39,7 +39,9 @@ namespace Dravio.App
             ApplyLandscape();
             WorldCatalog.PreviewEnabled = false;
             Dravio.UI.Theme.Skin.ShowSlotNames = false;
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID && !UNITY_EDITOR && DRAVIO_ANDROID_STAGING
+            BuildCampaign();
+#elif UNITY_ANDROID && !UNITY_EDITOR
             BuildAndroid();
 #elif UNITY_EDITOR
             var mode = System.Environment.GetEnvironmentVariable("DRAVIO_EDITOR_MODE");
@@ -53,7 +55,7 @@ namespace Dravio.App
 #endif
         }
 
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
         static void BuildCampaign()
         {
             if (Camera.main == null)

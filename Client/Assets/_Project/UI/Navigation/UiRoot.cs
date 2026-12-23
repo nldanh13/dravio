@@ -30,7 +30,7 @@ namespace Dravio.UI.Navigation
         {
             { "dragon_list", typeof(DragonListScreen) },
             { "dragon_profile", typeof(DragonProfileScreen) },
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             { "dragon_growth", typeof(DragonGrowthScreen) },
             { "campaign", typeof(CampaignScreen) },
             { "battle_history", typeof(BattleHistoryScreen) },
@@ -334,7 +334,7 @@ namespace Dravio.UI.Navigation
 
         public void Open(DeepLink link)
         {
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             bool storm = link.ScreenId == "battle_replay" && link.Args.ContainsKey("storm");
             if (link.ScreenId == "island_core" || storm)
             {
@@ -657,7 +657,7 @@ namespace Dravio.UI.Navigation
         {
             if (_welcomeChecked) return;
             _welcomeChecked = true;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (_ctx.Campaign)
             {
                 if (_ctx.State.Account.TutorialDone && _ctx.LastVisitAt > 0) ShowWelcomeBack(_ctx.LastVisitAt);
@@ -673,7 +673,7 @@ namespace Dravio.UI.Navigation
         public bool ShowWelcomeBack(long lastSeen)
         {
             string summary = null;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (_ctx.Campaign) summary = CampaignScreen.SinceLastVisit(_ctx);
 #endif
             var vm = SystemPresenter.WelcomeBack(_ctx.State, _ctx.Now, lastSeen, Loc.Current, _ctx.Rules, summary);
@@ -687,7 +687,7 @@ namespace Dravio.UI.Navigation
                 Width = 520,
                 PrimaryLabel = vm.Primary.LabelText,
                 OnPrimary = () => ActionBinder.Run(ctx, vm.Primary),
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
                 SecondaryLabel = ctx.Campaign ? Loc.Get("ui.campaign.home") : null,
                 OnSecondary = () => ctx.Root.Open("campaign"),
 #endif

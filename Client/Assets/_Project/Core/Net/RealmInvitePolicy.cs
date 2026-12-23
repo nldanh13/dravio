@@ -30,6 +30,20 @@ namespace Dravio.Core.Net
 
         public static EndpointList Endpoints(string url) => EndpointList.Parse(url, Origin);
 
+
+        // The separate Alpha staging channel never admits loopback HTTP, even
+        // on Editor. Only operator-configured HTTPS origins receive an invite.
+        public static EndpointList StagingEndpoints(string value) => EndpointList.Parse(value, origin =>
+        {
+            var uri = Origin(origin);
+            if (uri.Scheme != Uri.UriSchemeHttps || uri.IsLoopback || uri.HostNameType != UriHostNameType.Dns ||
+                uri.Port != 443 || !uri.IdnHost.Contains(".") || uri.IdnHost.EndsWith(".", StringComparison.Ordinal) ||
+                uri.IdnHost.EndsWith(".local", StringComparison.OrdinalIgnoreCase) ||
+                uri.IdnHost.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("Invalid staging HTTPS origin");
+            return uri;
+        });
+
         public static RealmLaunchMode Select(string url, string token)
         {
             if (string.IsNullOrEmpty(url))

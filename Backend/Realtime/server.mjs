@@ -42,15 +42,17 @@ async function readWorker(stream, deliver) {
   }
 }
 
-function islandRoom({ token, executable, directory }) {
+function islandRoom({ token, executable, directory, p1Only }) {
   // A private, one-seat room alone does not prevent a second create(). Keep
   // the host lease until the previous worker has released the island lock.
   let owner;
   return class Island extends Room {
     static onAuth(_bearer, options) {
-      if (!validToken(options?.token) || Object.keys(options).length !== 1 ||
+      if (!validToken(options?.token) || Object.keys(options).length !== (p1Only ? 2 : 1) ||
+          (p1Only && options.p1_alpha !== 1) ||
           !timingSafeEqual(Buffer.from(token), Buffer.from(options.token))) return false;
       if (owner) throw new ServerError(409, 'Island in use');
+      delete options.p1_alpha;
       delete options.token; // Keep it out of the stored reservation and join options.
       return { granted: true };
     }
@@ -78,7 +80,8 @@ function islandRoom({ token, executable, directory }) {
 
     onJoin(client) {
       if (client.auth?.granted !== true || owner !== this) throw new ServerError(403, 'Denied');
-      const worker = this.worker = spawn(executable, ['--room', directory], {
+      const worker = this.worker = spawn(executable, [p1Only ? '--room-p1' : '--room', directory], {
+        env: p1Only ? p1Environment() : process.env,
         stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, shell: false,
       });
       worker.on('error', () => this.fail(client));
@@ -137,6 +140,13 @@ function islandRoom({ token, executable, directory }) {
   };
 }
 
+function p1Environment() {
+  const env = { ...process.env };
+  for (const key of ['DRAVIO_EXPEDITIONS', 'DRAVIO_SURVIVAL', 'DRAVIO_BATTLE_CAPTURE',
+    'DRAVIO_REALTIME_TOKEN']) delete env[key];
+  return env;
+}
+
 async function managedConfig() {
   // The parent owns this pipe for the entire session. No secrets on the CLI.
   const config = Buffer.alloc(32768);
@@ -160,11 +170,17 @@ async function main() {
     executable: process.env.DRAVIO_ISLAND_SERVER,
     directory: process.env.DRAVIO_ISLAND_DIR,
     token: process.env.DRAVIO_REALTIME_TOKEN,
+    p1Only: process.env.DRAVIO_REALTIME_P1 === '1',
   };
   delete process.env.DRAVIO_REALTIME_TOKEN;
   if (!isAbsolute(config.directory) || !isAbsolute(config.executable) || !validToken(config.token)) {
     throw Error('Invalid server configuration');
   }
+  if (config.p1Only !== undefined && typeof config.p1Only !== 'boolean') throw Error('Invalid P1 profile');
+  // A staging instance uses one private profile and one loopback port. Never
+  // point two processes at independent copies of the same player's save.
+  const port = managed ? 0 : Number(process.env.DRAVIO_REALTIME_PORT ?? 2567);
+  if (!managed && (!Number.isInteger(port) || port < 1024 || port > 65535)) throw Error('Invalid port');
   const http = createServer({ headersTimeout: 5000, requestTimeout: 10000 });
   http.maxConnections = 16;
   const transport = new WebSocketTransport({ server: http, maxPayload: REQUEST_LIMIT + 2 });
@@ -176,8 +192,8 @@ async function main() {
     },
   });
   matchMaker.controller.exposedMethods = ['create'];
-  game.define('island', islandRoom(config));
-  await game.listen(managed ? 0 : 2567, '127.0.0.1');
+  game.define(config.p1Only ? 'island_p1' : 'island', islandRoom(config));
+  await game.listen(port, '127.0.0.1');
 
   // Keep the HTTP body bounded before Colyseus reads JSON. The official
   // SDK and the desktop client both send a tiny, fixed-length token POST.
@@ -185,7 +201,7 @@ async function main() {
   http.removeAllListeners('request');
   http.on('request', (request, response) => {
     const length = Number(request.headers['content-length']);
-    if (request.method !== 'POST' || request.url !== '/matchmake/create/island' ||
+    if (request.method !== 'POST' || request.url !== (config.p1Only ? '/matchmake/create/island_p1' : '/matchmake/create/island') ||
         !(length > 0 && length <= 2048)) {
       response.writeHead(400, { Connection: 'close' });
       response.end();

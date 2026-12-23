@@ -99,7 +99,7 @@ namespace Dravio.UI.Screens
                 sb.Append('|').Append(a.LabelText).Append(a.Enabled).Append(a.DisabledReasonText).Append(a.Pending);
             }
             A(vm.Collect);
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (Ctx.Campaign && vm.Collect != null) sb.Append('|').Append(Ctx.State.Revision);
 #endif
             A(vm.Primary);
@@ -171,7 +171,7 @@ namespace Dravio.UI.Screens
 
             AddSecondary(right, vm.Hatch);
             AddSecondary(right, vm.Collect);
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (Ctx.Campaign && vm.Collect?.Enabled == true && !vm.Collect.Pending)
             {
                 var trip = IslandDelivery.Plan(Ctx.State, _id, Ctx.Now, Ctx.Rules,

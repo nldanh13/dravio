@@ -27,10 +27,10 @@ namespace Dravio.Domain.Presenters
             return Math.Min(8, (1 << Math.Min(3, Math.Max(0, attempt))) * (.85 + .30 * jitter));
         }
 
-        public void Failed(double now, double jitter)
+        public void Failed(double now, double jitter, bool stagingP1 = false)
         {
             if (_since < 0) _since = now;
-            _next = now + Delay(_attempt, jitter);
+            _next = now + (stagingP1 ? (2 << Math.Min(2, _attempt)) : Delay(_attempt, jitter));
             _attempt = Math.Min(3, _attempt + 1);
         }
 

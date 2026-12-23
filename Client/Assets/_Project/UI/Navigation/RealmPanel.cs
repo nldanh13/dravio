@@ -1,5 +1,5 @@
 using UnityEngine;
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
 using System;
 using Dravio.Core.Text;
 using Dravio.UI.Kit;
@@ -12,7 +12,7 @@ namespace Dravio.UI.Navigation
     /// <summary>Overlay owned by the active world map. No socket on a solo island.</summary>
     public sealed partial class RealmPanel : MonoBehaviour
     {
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
         static RealmPanel _current;
         public static bool IsOpen => _current != null;
         public static bool Available(GameContext ctx) => ctx?.Bus != null && ctx.Bus.TryRealmSocial(out _, out _);

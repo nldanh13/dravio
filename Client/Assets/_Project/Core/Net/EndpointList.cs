@@ -49,6 +49,14 @@ namespace Dravio.Core.Net
             for (int i = 0; i < _all.Length; i++) yield return _all[(start + i) % _all.Length];
         }
 
+        // A seat with a failed WSS handshake may still be reserved. Do not
+        // immediately create another one; rotate on the next scheduled read.
+        public void MarkFailed(Uri origin)
+        {
+            int index = Array.IndexOf(_all, origin);
+            if (index >= 0) lock (_all) _preferred = (index + 1) % _all.Length;
+        }
+
         public void MarkGood(Uri origin)
         {
             int index = Array.IndexOf(_all, origin);

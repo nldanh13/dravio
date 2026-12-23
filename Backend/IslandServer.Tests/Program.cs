@@ -638,6 +638,107 @@ internal static class Program
         }
     }
 
+
+    sealed class PendingCasRecord : ICampaignPendingRecord
+    {
+        byte[] _value;
+        string _uid;
+        public byte[] Read(string uid) => _uid == uid ? _value?.ToArray() : null;
+        public bool TryCreate(string uid, byte[] data)
+        {
+            if (_value != null) return false;
+            _uid = uid;
+            _value = data.ToArray();
+            return true;
+        }
+        public bool TryDelete(string uid, byte[] data)
+        {
+            if (_uid != uid || _value == null || !_value.SequenceEqual(data)) return false;
+            _value = null;
+            return true;
+        }
+    }
+
+    // Synthetic network faults at the authoritative transaction boundary:
+    // dropped command (before commit), dropped receipt (after commit), then
+    // reopen the same profile and re-read before replay. No live account.
+    static async Task MobilePendingFaults(string directory)
+    {
+        long now = 1800000000;
+        string dragonId;
+        using (var fixture = new IslandSession(directory, () => now, expeditions: false, survival: false))
+        {
+            var current = Project(fixture);
+            foreach (var step in TutorialPresenter.Steps)
+            {
+                var prompt = TutorialPresenter.Current(current.State, now, 15, Lang.Vi, Rules);
+                if (prompt.SecondsLeft > 0) { now += prompt.SecondsLeft; current = Project(fixture); }
+                var q = Next(current, step.Endpoint, prompt.TargetId, step.Endpoint == LeaderCreatePresenter.Endpoint
+                    ? "template=m&name=" + Leader : prompt.Payload);
+                current = Project(fixture, q);
+                CheckWrite(current, q);
+            }
+            dragonId = current.State.Dragons.Single().Id;
+        }
+        now += 1800; // let the real tutorial farm produce
+        var record = new PendingCasRecord();
+        var protector = new PendingTestProtector();
+        CampaignPending Store() => new CampaignPending("alpha-p1:synthetic", protector, record);
+        async Task<IslandReply> Interrupted(string endpoint, string target, string payload, bool committed)
+        {
+            IslandRequest original;
+            IslandReply after = null;
+            using (var host = new IslandSession(directory, () => now, expeditions: false, survival: false))
+            {
+                var read = Project(host);
+                original = Next(read, endpoint, target, payload);
+                Store().Save(original);
+                if (committed) after = Project(host, original); // receipt lost on transport
+            }
+            // Delay represents a paused app / carrier transition using the authoritative clock.
+            now += 2;
+            using var resumed = new IslandSession(directory, () => now, expeditions: false, survival: false);
+            var first = Project(resumed);
+            Require(first.State.Account.Uid == original.Uid && first.Sequence == original.Sequence - (committed ? 0 : 1),
+                "Mobile snapshot before replay");
+            var recovered = await Store().Recover(first, async q =>
+            {
+                await Task.Delay(30); // deterministic high latency relative to immediate calls
+                Require(q.Id == original.Id && q.Sequence == original.Sequence && q.Target == original.Target &&
+                    q.Endpoint == original.Endpoint && q.Payload == original.Payload, "Mobile exact pending envelope");
+                var reply = Project(resumed, q);
+                CheckWrite(reply, original);
+                Require(CampaignPending.Terminal(original, reply), "Mobile terminal receipt");
+                if (after != null)
+                    Require(reply.Receipt.Accepted == after.Receipt.Accepted &&
+                        reply.Receipt.ErrorCode == after.Receipt.ErrorCode &&
+                        (after.Receipt.Battle == null || BattleBytes(after.Receipt.Battle).SequenceEqual(BattleBytes(reply.Receipt.Battle))),
+                        "Mobile lost receipt replay altered outcome");
+                return reply;
+            });
+            Require(recovered.Error == null && recovered.Sequence == original.Sequence &&
+                Store().Load(original.Uid) == null && !recovered.State.World.Enabled && !recovered.State.Core.Enabled,
+                "Mobile recovery failed");
+            var probe = Project(resumed);
+            Require(probe.Sequence == original.Sequence && probe.State.Account.Uid == original.Uid, "Duplicate mobile mutation");
+            return recovered;
+        }
+        await Interrupted(BuildingPresenter.CollectEndpoint, TutorialPresenter.FarmId, null, true);
+        var upgraded = await Interrupted(BuildingPresenter.UpgradeEndpoint, "B_HQ", null, false);
+        now = Math.Max(now, upgraded.State.Jobs.Single(j => j.Kind == JobKind.Upgrade && j.TargetId == "B_HQ").EndAt);
+        // Same natural growth gate as the main journey regression.
+        using (var host = new IslandSession(directory, () => now, expeditions: false, survival: false))
+        {
+            var current = Project(host);
+            now = Math.Max(now, DemoGrowth.NextAt(current.State.Dragon(dragonId)));
+            Project(host);
+        }
+        var fought = await Interrupted(PvePresenter.ResolveEndpoint, "PVE_001",
+            PvePresenter.Payload("PVE_001", new[] { dragonId, null, null, null, null }, "nearest", Rules), true);
+        Require(fought.State.Pve.History.Count == 1, "Mobile replay history duplicated or lost");
+        Console.WriteLine("PASS mobile fault model: read before exact CAS-protected harvest/build/PvE replay, same UID/sequence after pause");
+    }
+
     static async Task CampaignPendingRestart(string root)
     {
         var directory = Path.Combine(root, "island");
@@ -890,6 +991,25 @@ internal static class Program
         Require(ColyseusIsland.AdmissionError(525, 0, null) == null, "unstructured TLS proxy error");
         Require(ColyseusIsland.AdmissionError(503, 0, null) == "SERVER_BUSY", "maintenance or capacity");
         Require(ColyseusIsland.AdmissionError(500, 503, "Realm busy") == "SERVER_BUSY", "structured capacity");
+        var retry = new CampaignReconnect();
+        retry.Failed(100, 0, stagingP1: true);
+        Require(!retry.CanRetry(101.99) && retry.CanRetry(102), "Staging 2s");
+        retry.Failed(102, 1, stagingP1: true);
+        Require(!retry.CanRetry(105.99) && retry.CanRetry(106), "Staging 4s");
+        retry.Failed(106, .5, stagingP1: true);
+        Require(!retry.CanRetry(113.99) && retry.CanRetry(114), "Staging 8s");
+        var endpoints = Dravio.Core.Net.RealmInvitePolicy.StagingEndpoints("https://alpha.example.com/,https://alpha-v4.example.com/");
+        var initial = endpoints.Ordered().First();
+        endpoints.MarkFailed(initial);
+        Require(endpoints.Ordered().First() != initial, "Staging fallback on next attempt");
+        foreach (var invalid in new[] { "http://127.0.0.1:2567", "http://alpha.example.com", "https://alpha.example.com/?token=x",
+            "https://user@alpha.example.com", "https://localhost", "https://alpha.example.com:8443" })
+        {
+            bool blocked = false;
+            try { Dravio.Core.Net.RealmInvitePolicy.StagingEndpoints(invalid); } catch (ArgumentException) { blocked = true; }
+            Require(blocked, "Unsafe staging origin");
+        }
+        Console.WriteLine("PASS staging origin restrictions, fallback and 2/4/8s retry schedule");
         Console.WriteLine("PASS matchmaking admission classification; no takeover or fallback on account refusals");
     }
 
@@ -911,6 +1031,7 @@ internal static class Program
             BreedingDraws();
             ConfigHandoffTests.Run();
             await CampaignPendingRestart(Path.Combine(root.FullName, "pending-restart"));
+            await MobilePendingFaults(Path.Combine(root.FullName, "mobile-faults"));
             await PlayerConnection(Path.Combine(root.FullName, "Trở về đảo"));
             await AlphaLaunchScope(Path.Combine(root.FullName, "alpha-child"));
             AlphaFirstThirtyMinutes(Path.Combine(root.FullName, "alpha-ftue"));
