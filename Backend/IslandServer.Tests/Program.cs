@@ -40,11 +40,11 @@ internal static class Program
     sealed class ServerChild : IDisposable
     {
         readonly Process _process;
-        public ServerChild(string directory)
+        public ServerChild(string directory, bool p1Only = false)
         {
             var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
             {
-                ArgumentList = { typeof(IslandSession).Assembly.Location, "--island", directory },
+                ArgumentList = { typeof(IslandSession).Assembly.Location, p1Only ? "--island-p1" : "--island", directory },
                 UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true,
                 CreateNoWindow = true
             };
@@ -346,6 +346,12 @@ internal static class Program
             var view = await child.Exchange(new IslandRequest());
             Require(view.Error == null && !view.State.Core.Enabled && !view.State.World.Enabled && !child.Realtime,
                 "Alpha client leaked inherited experimental flags");
+            // Independent server-mode check: deliberately do not strip the
+            // parent's flags, as the real Alpha client does.
+            using var direct = new ServerChild(directory + "-direct", p1Only: true);
+            var serverView = direct.Send();
+            Require(serverView.Error == null && IslandConnection.IsP1(serverView),
+                "Explicit P1 server mode accepted inherited feature flags");
         }
         finally
         {
