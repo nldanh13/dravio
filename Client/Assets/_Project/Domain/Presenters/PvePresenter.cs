@@ -39,7 +39,7 @@ namespace Dravio.Domain.Presenters
             return lastOpen ?? cat.Stages[0];
         }
 
-        static EnemyDef MainEnemy(PveStageDef st, PveCatalog cat)
+        internal static EnemyDef MainEnemy(PveStageDef st, PveCatalog cat)
         {
             EnemyDef best = null;
             int bestLv = -1;

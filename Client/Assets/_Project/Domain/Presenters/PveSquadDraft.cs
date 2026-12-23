@@ -123,6 +123,70 @@ namespace Dravio.Domain.Presenters
             Tactics = KnownTactics(state.Pve.Tactics);
         }
 
+        /// <summary>
+        /// Suggest only additions to empty slots, up to the stage's recommended team size.
+        /// No combat simulation, equipment change, network request, or saved-lineup write.
+        /// Reuse the same eligibility and matchup as the preparation screen.
+        /// </summary>
+        public string[] SuggestedAdditions(IslandState state, long now, P1Rules rules)
+        {
+            var additions = new string[_slots.Length];
+            var stage = rules.Pve.Get(StageId);
+            if (stage == null || PvePresenter.LockReason(state, stage, Lang.Vi) != null ||
+                state.Pending.Contains("battle")) return additions;
+            int selected = 0;
+            foreach (string id in _slots)
+            {
+                if (id == null) continue;
+                // Do not steer around blocked members; the player must explicitly remove them.
+                if (Available(state, now, id) == null) return additions;
+                selected++;
+            }
+            int missing = Math.Min(_slots.Length, Math.Max(1, stage.RecTeam)) - selected;
+            if (missing <= 0) return additions;
+            var enemy = PvePresenter.MainEnemy(stage, rules.Pve);
+            if (enemy == null) return additions;
+            var candidates = new List<DragonState>();
+            foreach (var dragon in state.Dragons)
+                if (Available(state, now, dragon.Id) == dragon && Array.IndexOf(_slots, dragon.Id) < 0)
+                    candidates.Add(dragon);
+
+            // A dragon at/above the recommended level is preferred. Within
+            // that tier prefer its matchup; below it prefer higher level first.
+            // Final ties are stable even if the roster arrives in another order.
+            candidates.Sort((a, b) =>
+            {
+                bool readyA = a.Level >= stage.RecLevel, readyB = b.Level >= stage.RecLevel;
+                int cmp = readyB.CompareTo(readyA);
+                if (cmp != 0) return cmp;
+                if (!readyA && (cmp = b.Level.CompareTo(a.Level)) != 0) return cmp;
+                cmp = PvePresenter.Match(b, enemy, rules.Pve).CompareTo(PvePresenter.Match(a, enemy, rules.Pve));
+                if (cmp != 0) return cmp;
+                cmp = b.Level.CompareTo(a.Level);
+                if (cmp != 0) return cmp;
+                cmp = b.Health.CompareTo(a.Health);
+                return cmp != 0 ? cmp : StringComparer.Ordinal.Compare(a.Id, b.Id);
+            });
+            int index = 0;
+            for (int i = 0; i < _slots.Length && index < candidates.Count && index < missing; i++)
+                if (_slots[i] == null) additions[i] = candidates[index++].Id;
+            return additions;
+        }
+
+        // Apply precisely the preview shown before the tap. If the authoritative
+        // roster or draft changed, refresh rather than silently replacing a dragon.
+        public bool ApplySuggestedAdditions(IslandState state, long now, P1Rules rules, string[] shown)
+        {
+            if (shown == null || shown.Length != _slots.Length) return false;
+            var current = SuggestedAdditions(state, now, rules);
+            if (!Array.Exists(current, id => id != null)) return false;
+            for (int i = 0; i < current.Length; i++)
+                if (current[i] != shown[i]) return false;
+            for (int i = 0; i < current.Length; i++)
+                if (current[i] != null) _slots[i] = current[i];
+            return true;
+        }
+
         public void CycleTactics()
         {
             var choices = PvePresenter.Tactics;

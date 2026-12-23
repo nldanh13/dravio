@@ -130,6 +130,106 @@ namespace Dravio.Tests
             Assert.AreEqual(Young, draft.At(0));
         }
 
+        static PveSquadDraft SuggestionDraft(IslandState s, string stage = "PVE_006")
+        {
+            s.Account.HqLevel = 4;
+            foreach (var id in new[] { "PVE_001", "PVE_002", "PVE_003", "PVE_004", "PVE_005" })
+                s.Pve.FirstWins.Add(id);
+            return new PveSquadDraft(s, DeepLink.Parse("pve_prep?stage=" + stage + "&draft=1"), Now, Rules);
+        }
+
+        static DragonState Candidate(string id, int level, string element, int health = 100) =>
+            new DragonState { Id = id, Level = level, ElementPrimary = element, Age = AgeStage.Adult, Health = health };
+
+        [Test]
+        public void Suggestion_prefers_recommended_level_then_matchup_and_is_independent_of_roster_order()
+        {
+            var s = Family();
+            s.Dragons.Clear();
+            // Stage 6 recommends Lv12 and two dragons. Main enemy is wood.
+            s.Dragons.AddRange(new[] {
+                Candidate("under", 11, "fire"), Candidate("neutral", 20, "wood"),
+                Candidate("counter-b", 12, "fire"), Candidate("counter-a", 12, "fire"),
+            });
+            var draft = SuggestionDraft(s);
+            var plan = draft.SuggestedAdditions(s, Now, Rules);
+            CollectionAssert.AreEqual(new[] { "counter-a", "counter-b", null, null, null }, plan);
+            s.Dragons.Reverse();
+            CollectionAssert.AreEqual(plan, draft.SuggestedAdditions(s, Now, Rules));
+            Assert.IsNull(draft.At(0), "preview alone cannot modify a draft");
+            var saved = s.Pve.LastLineup.ToArray();
+            var gold = s.Balance("gold");
+            string tactic = draft.Tactics;
+            Assert.True(draft.ApplySuggestedAdditions(s, Now, Rules, plan));
+            Assert.AreEqual("counter-a", draft.At(0));
+            Assert.AreEqual("counter-b", draft.At(1));
+            Assert.IsNull(draft.At(2));
+            Assert.AreEqual(tactic, draft.Tactics);
+            CollectionAssert.AreEqual(saved, s.Pve.LastLineup);
+            Assert.AreEqual(gold, s.Balance("gold"));
+            Assert.IsEmpty(s.Pending);
+            Assert.IsFalse(draft.ApplySuggestedAdditions(s, Now, Rules, plan), "cannot apply the old plan twice");
+            var rebuilt = new PveSquadDraft(s, draft.RebuildLink(), Now, Rules);
+            Assert.AreEqual("counter-a", rebuilt.At(0));
+            Assert.AreEqual("counter-b", rebuilt.At(1));
+        }
+
+        [Test]
+        public void Suggestion_keeps_manual_positions_and_excludes_every_ineligible_or_preserved_dragon()
+        {
+            var s = Family();
+            s.Dragons.Clear();
+            var healthy = Candidate("healthy", 11, "wood", 40);
+            var young = Candidate("baby", 99, "fire"); young.Age = AgeStage.Baby;
+            var tired = Candidate("tired", 99, "fire", 39);
+            var busy = Candidate("busy", 99, "fire"); busy.Task = new DragonTask { Kind = "build", EndAt = Now + 10 };
+            var evolving = Candidate("evolving", 99, "fire"); evolving.Evolving = true;
+            var parent = Candidate("manual", 8, "fire");
+            s.Dragons.AddRange(new[] { healthy, young, tired, busy, evolving, parent });
+            s.Preserved.Add(Candidate("preserved", 99, "fire"));
+            var draft = SuggestionDraft(s);
+            Assert.IsNull(draft.Toggle(s, Now, parent.Id));
+            Assert.True(draft.Swap(0, parent.Id, 4));
+            CollectionAssert.AreEqual(new[] { healthy.Id, null, null, null, null }, draft.SuggestedAdditions(s, Now, Rules));
+            Assert.True(draft.ApplySuggestedAdditions(s, Now, Rules, draft.SuggestedAdditions(s, Now, Rules)));
+            Assert.AreEqual(parent.Id, draft.At(4));
+            Assert.AreEqual(healthy.Id, draft.At(0));
+        }
+
+        [Test]
+        public void Stale_suggestion_is_atomic_and_does_not_replace_a_busy_or_locked_member()
+        {
+            var s = Family();
+            var draft = SuggestionDraft(s);
+            var plan = draft.SuggestedAdditions(s, Now, Rules);
+            Assert.AreEqual(2, plan.Count(x => x != null));
+            s.Dragon(plan[0]).Health = 39;
+            Assert.IsFalse(draft.ApplySuggestedAdditions(s, Now, Rules, plan));
+            Assert.IsNull(draft.At(0));
+            Assert.IsNull(draft.At(1));
+            var newPlan = draft.SuggestedAdditions(s, Now, Rules);
+            Assert.AreNotEqual(plan[0], newPlan[0]);
+            s.Pending.Add("battle");
+            Assert.IsTrue(draft.SuggestedAdditions(s, Now, Rules).All(x => x == null));
+            Assert.IsFalse(draft.ApplySuggestedAdditions(s, Now, Rules, newPlan));
+            s.Pending.Clear();
+            Assert.IsNull(draft.Toggle(s, Now, newPlan[0]));
+            s.Dragon(newPlan[0]).Evolving = true;
+            Assert.IsTrue(draft.SuggestedAdditions(s, Now, Rules).All(x => x == null));
+            Assert.AreEqual(newPlan[0], draft.At(0), "never auto-remove a manually selected member");
+            Assert.IsTrue(SuggestionDraft(s, "PVE_020").SuggestedAdditions(s, Now, Rules).All(x => x == null));
+        }
+
+        [Test]
+        public void Suggestion_below_recommended_level_prefers_level_before_matchup_and_leaves_extra_slots_empty()
+        {
+            var s = Family();
+            s.Dragons.Clear();
+            s.Dragons.AddRange(new[] { Candidate("high", 11, "water"), Candidate("low", 10, "fire") });
+            var draft = SuggestionDraft(s);
+            CollectionAssert.AreEqual(new[] { "high", "low", null, null, null }, draft.SuggestedAdditions(s, Now, Rules));
+        }
+
         [Test]
         public void Combat_loadout_filters_unlearned_work_and_locked_slots_and_results_use_actual_credit()
         {
