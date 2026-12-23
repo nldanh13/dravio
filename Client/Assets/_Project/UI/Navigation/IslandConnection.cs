@@ -132,6 +132,8 @@ namespace Dravio.UI.Navigation
                             reply.Receipt == null || reply.Receipt.RequestId != request.Id ||
                             reply.State.Account.Uid != request.Uid))
                         throw new InvalidDataException();
+                    if (_p1Only && reply.Error == null && !IsP1(reply))
+                    { Stop(child, true); return new IslandReply { Error = "SYNC_BLOCKED" }; }
                     return reply;
                 }
                 catch (Exception e)
@@ -156,7 +158,7 @@ namespace Dravio.UI.Navigation
                 {
                     FileName = _executable,
                     WorkingDirectory = Path.GetDirectoryName(_executable),
-                    Arguments = "--island \"" + _directory + "\"",
+                    Arguments = (_p1Only ? "--island-p1 " : "--island ") + "\"" + _directory + "\"",
                     CreateNoWindow = true, UseShellExecute = false,
                     RedirectStandardInput = true, RedirectStandardOutput = true,
                 };
@@ -164,9 +166,13 @@ namespace Dravio.UI.Navigation
                 {
                     // Alpha is a private-pipe, P1-only child even if the
                     // parent has experimental developer variables.
-                    start.EnvironmentVariables.Remove("DRAVIO_EXPEDITIONS");
-                    start.EnvironmentVariables.Remove("DRAVIO_SURVIVAL");
-                    start.EnvironmentVariables.Remove("DRAVIO_BATTLE_CAPTURE");
+                    // Strip all project-specific values, including credentials,
+                    // rather than relying on an ever-growing feature denylist.
+                    var names = new System.Collections.Generic.List<string>();
+                    foreach (string name in start.EnvironmentVariables.Keys) names.Add(name);
+                    foreach (string name in names)
+                        if (name.StartsWith("DRAVIO_", StringComparison.OrdinalIgnoreCase))
+                            start.EnvironmentVariables.Remove(name);
                 }
                 _server = Process.Start(start) ?? throw new IOException();
                 return _server;
