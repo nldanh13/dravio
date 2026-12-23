@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
 import { isAbsolute } from 'node:path';
+import { bucket, exclusive, hash, roster, validateProfiles } from './staging.mjs';
 
 // Colyseus debug namespaces can print packet contents and write to stdout.
 // This host is always private and only its port belongs on that stream.
@@ -42,32 +43,47 @@ async function readWorker(stream, deliver) {
   }
 }
 
-function islandRoom({ token, executable, directory, p1Only }) {
+function islandRoom({ token, executable, directory, p1Only, invitations, stats }) {
   // A private, one-seat room alone does not prevent a second create(). Keep
   // the host lease until the previous worker has released the island lock.
   let owner;
+  const owners = new Map();
+  const admission = new Map();
   return class Island extends Room {
     static onAuth(_bearer, options) {
       if (!validToken(options?.token) || Object.keys(options).length !== (p1Only ? 2 : 1) ||
-          (p1Only && options.p1_alpha !== 1) ||
-          !timingSafeEqual(Buffer.from(token), Buffer.from(options.token))) return false;
-      if (owner) throw new ServerError(409, 'Island in use');
+          (p1Only && options.p1_alpha !== 1)) { stats.denied++; return false; }
+      const profile = invitations ? invitations.get(hash(options.token)) :
+        timingSafeEqual(Buffer.from(token), Buffer.from(options.token)) ? directory : undefined;
+      if (!profile) { stats.denied++; return false; }
+      if (invitations) {
+        if (!admission.has(profile)) admission.set(profile, bucket(6, 1));
+        if (!admission.get(profile)()) { stats.throttled++; throw new ServerError(429, 'Try later'); }
+        if (owners.has(profile)) throw new ServerError(409, 'Island in use');
+      } else if (owner) throw new ServerError(409, 'Island in use');
       delete options.p1_alpha;
       delete options.token; // Keep it out of the stored reservation and join options.
-      return { granted: true };
+      return { granted: true, profile };
     }
 
     async onCreate() {
-      if (owner) throw new ServerError(409, 'Island in use');
-      owner = this;
+      if (invitations && stats.rooms >= 64) { stats.throttled++; throw new ServerError(429, 'Try later'); }
+      if (!invitations) {
+        if (owner) throw new ServerError(409, 'Island in use');
+        owner = this;
+      }
+      stats.rooms++;
+      this.counted = true;
       this.maxClients = 1;
-      this.maxMessagesPerSecond = 60;
+      this.maxMessagesPerSecond = invitations ? 12 : 60;
       this.patchRate = null;
       this.seatReservationTimeout = 10;
       await this.setPrivate(true);
+      const permit = bucket(12, 4);
       this.onMessageBytes(REQUEST, (client, bytes) => {
         if (this.closing) return;
-        if (this.pending || !(bytes instanceof Uint8Array) || bytes.length === 0 ||
+        if (invitations && !permit()) { stats.throttled++; return this.fail(client); }
+        if (!this.worker || this.pending || !(bytes instanceof Uint8Array) || bytes.length === 0 ||
             bytes.length > REQUEST_LIMIT) return this.fail(client);
         const frame = Buffer.allocUnsafe(4 + bytes.length);
         frame.writeInt32LE(bytes.length);
@@ -79,14 +95,22 @@ function islandRoom({ token, executable, directory, p1Only }) {
     }
 
     onJoin(client) {
-      if (client.auth?.granted !== true || owner !== this) throw new ServerError(403, 'Denied');
-      const worker = this.worker = spawn(executable, [p1Only ? '--room-p1' : '--room', directory], {
+      if (client.auth?.granted !== true) throw new ServerError(403, 'Denied');
+      const profile = client.auth.profile;
+      if (invitations) {
+        if (owners.has(profile)) throw new ServerError(409, 'Island in use');
+        // Static authentication precedes seat reservation; claim again here.
+        this.profile = profile;
+        owners.set(profile, this);
+      } else if (owner !== this) throw new ServerError(403, 'Denied');
+      const worker = this.worker = spawn(executable, [p1Only ? '--room-p1' : '--room', profile], {
         env: p1Only ? p1Environment() : process.env,
         stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, shell: false,
       });
       worker.on('error', () => this.fail(client));
       worker.stdin.on('error', () => this.fail(client));
-      this.exited = new Promise(resolve => worker.once('close', resolve));
+      stats.workers++;
+      this.exited = new Promise(resolve => worker.once('close', () => { stats.workers--; resolve(); }));
       this.arm(client, 15000);
       readWorker(worker.stdout, (tag, bytes) => {
         if (this.closing) return;
@@ -110,6 +134,7 @@ function islandRoom({ token, executable, directory, p1Only }) {
 
     fail(client) {
       if (this.closing) return;
+      stats.connectionErrors++;
       client.leave(4010);
       this.stop();
     }
@@ -136,14 +161,18 @@ function islandRoom({ token, executable, directory, p1Only }) {
     async onDispose() {
       await this.stop();
       if (owner === this) owner = undefined;
+      if (owners.get(this.profile) === this) owners.delete(this.profile);
+      if (this.counted) stats.rooms--;
     }
   };
 }
 
 function p1Environment() {
-  const env = { ...process.env };
-  for (const key of ['DRAVIO_EXPEDITIONS', 'DRAVIO_SURVIVAL', 'DRAVIO_BATTLE_CAPTURE',
-    'DRAVIO_REALTIME_TOKEN']) delete env[key];
+  const env = {};
+  for (const key of ['PATH', 'HOME', 'USERPROFILE', 'TMP', 'TEMP', 'TMPDIR', 'SystemRoot',
+    'DOTNET_ROOT', 'DOTNET_ROOT_X64', 'LANG', 'LC_ALL']) {
+    if (process.env[key]) env[key] = process.env[key];
+  }
   return env;
 }
 
@@ -165,6 +194,8 @@ async function managedConfig() {
 async function main() {
   const managed = process.argv[2] === '--managed';
   if (process.argv.length !== (managed ? 3 : 2)) throw Error('Invalid arguments');
+  const closedAlpha = !managed && process.env.DRAVIO_DEPLOYMENT === 'alpha-p1';
+  if (!managed && (process.env.DRAVIO_DEPLOYMENT || process.env.DRAVIO_ALPHA_ROOT) && !closedAlpha) throw Error('Invalid deployment');
   const startupTimeout = setTimeout(() => process.exit(1), 15000);
   const config = managed ? await managedConfig() : {
     executable: process.env.DRAVIO_ISLAND_SERVER,
@@ -172,17 +203,30 @@ async function main() {
     token: process.env.DRAVIO_REALTIME_TOKEN,
     p1Only: process.env.DRAVIO_REALTIME_P1 === '1',
   };
+  const stats = { rooms: 0, workers: 0, denied: 0, throttled: 0, connectionErrors: 0 };
+  config.stats = stats;
+  // Legacy solo or closed roster on one loopback origin.
+  const port = managed ? 0 : Number(process.env.DRAVIO_REALTIME_PORT ?? 2567);
+  if (!managed && (!Number.isInteger(port) || (port < 1024 && !(closedAlpha && port === 0)) || port > 65535)) throw Error('Invalid port');
+  let unlock;
+  if (closedAlpha) {
+    if (!config.p1Only || config.token || config.directory || !isAbsolute(config.executable)) throw Error('Invalid alpha configuration');
+    process.umask(0o077);
+    const root = process.env.DRAVIO_ALPHA_ROOT;
+    if (!root) throw Error('Missing alpha root');
+    unlock = exclusive(root);
+    try {
+      config.invitations = roster(root);
+      validateProfiles(root, config.invitations);
+    } catch (error) { unlock(); throw error; }
+  }
   delete process.env.DRAVIO_REALTIME_TOKEN;
-  if (!isAbsolute(config.directory) || !isAbsolute(config.executable) || !validToken(config.token)) {
+  if (!closedAlpha && (!isAbsolute(config.directory) || !isAbsolute(config.executable) || !validToken(config.token))) {
     throw Error('Invalid server configuration');
   }
   if (config.p1Only !== undefined && typeof config.p1Only !== 'boolean') throw Error('Invalid P1 profile');
-  // A staging instance uses one private profile and one loopback port. Never
-  // point two processes at independent copies of the same player's save.
-  const port = managed ? 0 : Number(process.env.DRAVIO_REALTIME_PORT ?? 2567);
-  if (!managed && (!Number.isInteger(port) || port < 1024 || port > 65535)) throw Error('Invalid port');
   const http = createServer({ headersTimeout: 5000, requestTimeout: 10000 });
-  http.maxConnections = 16;
+  http.maxConnections = closedAlpha ? 128 : 16;
   const transport = new WebSocketTransport({ server: http, maxPayload: REQUEST_LIMIT + 2 });
   const game = new Server({
     transport, greet: false, gracefullyShutdown: false,
@@ -194,12 +238,36 @@ async function main() {
   matchMaker.controller.exposedMethods = ['create'];
   game.define(config.p1Only ? 'island_p1' : 'island', islandRoom(config));
   await game.listen(port, '127.0.0.1');
+  let sockets = 0;
+  let stopping = false;
+  if (closedAlpha) {
+    const allowUpgrade = bucket(64,12);
+    const upgrades = http.listeners('upgrade');
+    http.removeAllListeners('upgrade');
+    http.on('upgrade', (req, socket, head) => {
+      if (sockets >= 64 || stopping || !allowUpgrade()) {
+        stats.throttled++;
+        socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n');
+        return;
+      }
+      sockets++;
+      socket.once('close', () => sockets--);
+      for (const upgrade of upgrades) upgrade.call(http, req, socket, head);
+    });
+  }
 
   // Keep the HTTP body bounded before Colyseus reads JSON. The official
   // SDK and the desktop client both send a tiny, fixed-length token POST.
   const routes = http.listeners('request');
+  const permit = bucket(64, 12);
   http.removeAllListeners('request');
   http.on('request', (request, response) => {
+    if (closedAlpha && request.method === 'GET' && request.url === '/healthz') {
+      response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      response.end(JSON.stringify({ ...stats, sockets, rssBytes: process.memoryUsage.rss() }));
+      return;
+    }
+    if (stopping) { response.writeHead(503, { Connection: 'close' }).end(); return; }
     const length = Number(request.headers['content-length']);
     if (request.method !== 'POST' || request.url !== (config.p1Only ? '/matchmake/create/island_p1' : '/matchmake/create/island') ||
         !(length > 0 && length <= 2048)) {
@@ -207,17 +275,22 @@ async function main() {
       response.end();
       return;
     }
+    if (closedAlpha && (!permit() || stats.rooms >= 64)) {
+      stats.throttled++;
+      response.writeHead(429, { Connection: 'close', 'Retry-After': '2' }).end();
+      return;
+    }
     for (const route of routes) route.call(http, request, response);
   });
 
   clearTimeout(startupTimeout);
-  let stopping = false;
   async function shutdown() {
     if (stopping) return;
     stopping = true;
     const limit = setTimeout(() => process.exit(1), 4500);
     await game.gracefullyShutdown(false);
     clearTimeout(limit);
+    unlock?.();
     process.exit(0);
   }
   process.on('SIGTERM', shutdown);

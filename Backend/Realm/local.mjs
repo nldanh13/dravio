@@ -5,6 +5,11 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, r
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+if (process.env.DRAVIO_DEPLOYMENT === 'alpha-p1') {
+  process.stderr.write('Closed P1 Alpha must use Realtime.\n');
+  process.exit(1);
+}
+
 const [command, name, path, ...args] = process.argv.slice(2);
 const root = join(homedir(), '.dravio', 'realm-local');
 const settings = join(root, 'database.json');

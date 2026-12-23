@@ -1,3 +1,5 @@
+# Local multiplayer development only. Closed P1 Alpha uses Backend/Realtime;
+# do not expose or reuse these test volumes for Alpha.
 name: dravio-local
 services:
   postgres:
