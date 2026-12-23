@@ -8,6 +8,7 @@ import { isAbsolute } from 'node:path';
 import { evictStale, poolOptions } from './db.mjs';
 import { authenticateIn, ensureAccounts, leaseRealm, provision, rotateCredential, trustedImport } from './accounts.mjs';
 import { ensureFtue, observeFtue } from './ftue.mjs';
+import { redeemer } from './invites.mjs';
 import { minimumVersion } from './version.mjs';
 import { bucket } from './area.mjs';
 import { islandRoom, REQUEST_LIMIT, writePause } from './worker.mjs';
@@ -64,7 +65,10 @@ async function main() {
   const args = process.argv.slice(2);
   const standby = args.length === 1 && args[0] === '--standby';
   const rotate = args.length === 2 && args[0] === '--rotate-token';
-  if (!standby && !rotate && args.length && (args[0] !== '--provision' || args.length > 2)) throw Error('Invalid command');
+  // --provision [island.sav] | --provision --invite <code> [island.sav]
+  const invited = args[0] === '--provision' && args[1] === '--invite';
+  if (!standby && !rotate && args.length && (args[0] !== '--provision' ||
+      (invited ? args.length < 3 || args.length > 4 : args.length > 2))) throw Error('Invalid command');
   const realmId = env.DRAVIO_REALM_ID ?? 'home';
   const capacity = integer('DRAVIO_REALM_CAPACITY', 5000, 5000, 10000);
   const databaseUrl = await secret('DATABASE_URL');
@@ -83,8 +87,9 @@ async function main() {
   }
   await ensureAccounts(pool, realmId, capacity);
   if (args[0] === '--provision') {
-    const snapshot = args[1] ? await trustedImport(args[1]) : null;
-    const issued = await provision(pool, realmId, snapshot);
+    const file = invited ? args[3] : args[1];
+    const snapshot = file ? await trustedImport(file) : null;
+    const issued = await provision(pool, realmId, snapshot, invited ? redeemer(realmId, args[2]) : null);
     await pool.end();
     // The only disclosure of the token. Redirect stdout to a private file.
     process.stdout.write(JSON.stringify(issued) + '\n');

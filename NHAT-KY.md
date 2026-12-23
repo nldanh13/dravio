@@ -89,12 +89,21 @@
 - Một thẻ mục tiêu dưới trái: Nhiệm vụ · Việc cần làm · "Hành trình n/10". Cột phải: bánh răng nhỏ sát góc, Túi, và "≡" mở ngăn kéo Hộp thư · Codex.
 - Nhãn công trình chỉ còn chữ viền (không hộp nền). Chấm huy hiệu tròn thay ô vuông. "Đã lưu" bản dev là một dòng chữ mờ dưới avatar.
 
+
 ### 21/12/2026 · Sắp lại bố cục HUD đảo theo nhóm
 
 - Nhóm mục tiêu về một chỗ, ngay dưới avatar: Nhiệm vụ · Việc cần làm · chip "Hành trình n/10" (thẻ mở ra nằm ngay dưới).
 - Nút chính thành một hàng thẳng PvE · Rồng · Xây, Xây sát góc phải dưới. Cột phải còn Cài đặt (trên cùng) · Hộp thư · Túi · Codex.
 - Thợ rảnh/khóa thành viên trạng thái "Thợ ●●○" ngay sau dải tài nguyên (không còn ô búa trùng nút Xây). "Đã lưu" bản dev thành viên nhỏ chữ 12 sp.
 - Dải tài nguyên ôm sát số; nhãn công trình chỉ hiện tên ở mức mở màn ("Cấp n" khi phóng gần); camera mở màn đẩy cụm nhà lệch trái khỏi cột nút phải.
+
+### 21/12/2026 · Tải tài nguyên tiếp khi đứt mạng, vòng đời app mobile và mời bạn đúng Vương quốc
+
+- Thêm bộ tải bản vá cho Addressables từ CDN (Cloudflare R2): tải tiếp bằng HTTP Range và If-Range, chỉ quyết định nối hay ghi lại sau khi thấy mã trạng thái, flush mỗi 1 MiB, thử lại theo backoff chỉ đếm lần không tiến triển, kiểm SHA-256 trên luồng nền. Kiểm dung lượng trống trước khi ghi (Android StatFs, iOS plugin, desktop DriveInfo) và báo đúng số MB còn thiếu. Nhóm `boot` tải trước, `background` tải ngầm trong lúc chơi hướng dẫn. Gói tùy chọn Addressables đọc bundle đã kiểm từ đĩa. **Tắt mặc định**: chưa có CDN được duyệt; Editor/Development Build thử bằng `DRAVIO_PATCH_MANIFEST_URL`. Xem [MOBILE-PATCHING-LIFECYCLE](Docs/GDD-2.0/03-Tech/MOBILE-PATCHING-LIFECYCLE.md).
+- `AppLifecycleDriver` là chỗ duy nhất xử lý pause/focus toàn app: mất focus quá 1 giây thì 10 FPS và render 1/6 khung; vào nền thì 1 FPS, dừng mô phỏng rồng thợ, thủ lĩnh và hiệu ứng công trình, tắt tiếng, hủy lượt tải. Bỏ qua mất focus do bàn phím ảo Android. Khi quay lại, phiên đang rảnh tự đọc lại trạng thái và giờ máy chủ, không gửi lại lệnh hay chiếm phiên. Desktop giữ hành vi cũ.
+- Realm kín tùy chọn `DRAVIO_REALM_INVITES=1`: mã mời theo realm, dùng một lần, hạn 7 ngày, tối đa 5 mã chưa dùng và 10 mã/24h từ Nhà chính cấp 3. `--provision --invite` tạo tài khoản, đổi mã và ghi quan hệ mời trong một giao dịch. Client nhận mã từ link khi mở app, Play Install Referrer và ô nhập mã. Không thưởng mời. Vị trí "cạnh đảo người mời" mới chỉ được ghi lại vì bản đồ đảo chung thuộc P2.
+- Trang Store tùy biến (CPP iOS, CSL Android) cho các nhóm quảng cáo `breed`, `alliance`, `island` và việc ngoài code ghi ở [STOREFRONT-CPP-CSL](Docs/GDD-2.0/04-Business-LiveOps/STOREFRONT-CPP-CSL.md).
+- Đã kiểm tại workspace: xem PR. Chưa biên dịch bằng Unity Editor, chưa PlayMode, chưa thử trên máy iOS/Android thật hay với bucket R2 thật.
 
 ### 21/12/2026 · HUD đảo gọn hơn nữa
 
@@ -213,6 +222,7 @@
 - Máy chủ có module xác thực thiết bị cho Google Play Integrity và Apple App Attest với thử thách dùng một lần. Chưa nối vào thao tác nào vì tài khoản Khách, bản đồ 4X và giao dịch sự kiện chưa có trong P1. Chưa có plugin Android và iOS.
 - Thêm công cụ người vận hành: lệnh đền bù từ ngưỡng giá trị phải có người thứ hai duyệt, nhật ký quản trị chỉ ghi thêm và có chuỗi băm. Lệnh đã duyệt chưa cộng vào hồ sơ người chơi vì P1 không cho thêm nguồn tài nguyên. Mật khẩu cơ sở dữ liệu và Redis đọc được từ file do Vault/KMS cấp.
 - Đã thử trên Linux với PostgreSQL 16 và Redis: 33 bài Node.js của vương quốc đạt, gồm thử chặn SQL tay sửa nhật ký và tự duyệt. 772 bài .NET đạt, 1 bỏ qua như trước. Mã giao diện biên dịch với .NET Standard 2.1. Chưa chạy Unity Editor, chưa thử ghim chứng chỉ trên Mono, Android hay iOS, chưa có thiết bị thật.
+
 
 ### 21/12/2026 · Quản trị liên minh kín và bảo vệ phiên chơi (tiếp tục PR #296)
 

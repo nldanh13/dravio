@@ -62,8 +62,11 @@ export async function ensureAccounts(pool, realmId, capacity) {
   }, { advisory: [93421, 1] });
 }
 
-export async function provision(pool, realmId, snapshot = null) {
+// redeem(db, accountId) runs in the same transaction, e.g. a friend invite.
+// If it throws, no account is created and the token is never disclosed.
+export async function provision(pool, realmId, snapshot = null, redeem = null) {
   if (snapshot !== null) validateSave(snapshot);
+  let extra = null;
   const token = randomBytes(32).toString('hex'), accountId = randomUUID();
   await transaction(pool, async db => {
     const realm = await db.query('SELECT capacity FROM dravio_realms WHERE realm_id=$1 FOR UPDATE', [realmId]);
@@ -71,8 +74,9 @@ export async function provision(pool, realmId, snapshot = null) {
     if (Number(count.rows[0].count) >= realm.rows[0].capacity) throw Error('Realm full');
     await db.query(`INSERT INTO dravio_profiles (realm_id,account_id,token_digest,snapshot)
       VALUES ($1,$2,$3,$4)`, [realmId, accountId, digest(token), snapshot]);
+    if (redeem) extra = await redeem(db, accountId);
   });
-  return { realmId, accountId, token };
+  return { realmId, accountId, token, ...extra };
 }
 
 export function authenticateIn(pool, realmId) {

@@ -8,6 +8,7 @@ import { createAllianceService, cleanText } from './alliance.mjs';
 import { createDuels, reject } from './battle.mjs';
 import { compatible } from './version.mjs';
 import { createSupport } from './support.mjs';
+import { createInvites } from './invites.mjs';
 import { ambientFlights } from './ambient.mjs';
 import { inArea, nearby, bucket } from './area.mjs';
 import { blocksSocial } from './killswitch.mjs';
@@ -74,6 +75,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
   // Balance config hand-off: the version rides on every state push (heartbeat).
   const config = await createConfigChannel({onChange: () => notify()});
   const mail = process.env.DRAVIO_REALM_MAIL === '1' ? (await ensureMail(pool), createMailbox({pool,realmId,fence})) : null;
+  const invites = process.env.DRAVIO_REALM_INVITES === '1' ? await createInvites({pool,realmId,fence}) : null;
   const status = createServer({headersTimeout: 5000, requestTimeout: 10000}, (req, res) => {
     const m = meter();
     if (req.method !== 'GET' || req.url !== '/healthz') return res.writeHead(404).end();
@@ -132,13 +134,16 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
     const details = await alliance.snapshot(p.id);
     const tickets = support ? await support.list(p.id) : [];
     const inbox = mail ? await mail.list(p.id) : [];
+    const invitations = invites ? await invites.view(p.id) : null;
     if (!present(p)) return;
     const now = seconds();
     send(p, { op:'state', ack, me:p.id, now, hq:profile(p.id).hq,
       players:sharedRoster(), watch:p.focus, actors:[...nearby(players, p.focus, now), ...(ambient ? ambientFlights(p.focus, now, peers.size) : [])], ...details,
       sites:profile(p.id).sites.filter(s => inArea(p.focus, s.x, s.y)),
       ...arena.offer(p.id), duel:p.duel, supportAvailable:!!support, tickets, ticketReceipt:receipt,
-      config:config.heartbeat(), mail:inbox });
+      config:config.heartbeat(), mail:inbox,
+      ...(invites ? {invites:invitations, inviteReceipt:p.inviteReceipt ?? null} : {}) });
+    p.inviteReceipt = null;
   }
 
   async function onProfile(id, raw) {
@@ -227,6 +232,9 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
     } else if (data.op === 'mail_read') {
       if (!mail) reject('Hộp thư chưa được bật.');
       await mail.read(p.id, data.id);
+    } else if (data.op === 'invite') {
+      if (!invites) reject('Mời bạn thử nghiệm chưa được bật.');
+      p.inviteReceipt = await invites.issue(p.id, data, profile(p.id).hq);
     } else if ((guild.has(data.op)||govOps.has(data.op))) await alliance.action(p.id, data);
     else if (data.op !== 'refresh') reject('Thao tác không hợp lệ.');
     await push(p, data.op);
@@ -298,6 +306,7 @@ export async function startSocial({pool, redis, realmId, authenticate, meter, fe
       await new Promise(resolve => status.close(resolve));
       await alliance.close();
       await support?.close();
+      await invites?.close();
     },
   };
 }

@@ -334,3 +334,20 @@ Mọi realm dùng chung một PostgreSQL. Trước đây mỗi lần host khởi
 - **Lưu input trận 72 giờ.** Mỗi trận PvE (`UI_pve_resolve`, sau này `battle.resolve`) và mỗi trận giao hữu ghi một dòng vào `dravio_battle_inputs`. PvE: worker C# viết `battle-input.bin` gồm đảo đúng như engine thấy (đã quyết toán tới giờ trận), lệnh gốc và giờ trận; seed là request id, luật đóng gói trong bản server. Giao hữu: hai đội, match id, `duel-v1`. Mỗi dòng có SHA-256 của kết quả để biết tái hiện có khớp không. Tối đa 4 MiB một dòng; lỗi ghi không làm hỏng lệnh của người chơi. `DRAVIO_BATTLE_INPUT_HOURS` (mặc định 72, tối đa 168, `0` tắt). Dọn mỗi giờ theo lô 1000 dòng. Đặt `DRAVIO_BUILD` (ví dụ commit SHA) để biết input thuộc bản nào: input PvE chỉ tái hiện đúng trên đúng bản đó.
 - **Tái hiện:** `DATABASE_URL=... DRAVIO_ISLAND_SERVER=/abs/Dravio.IslandServer node replay-battle.mjs <input_id>` in `MATCH` hoặc `MISMATCH` (exit 0/3). Để debug từng nhịp: `--export /abs/in.bin` rồi chạy `Dravio.IslandServer --replay-battle /abs/in.bin` trong debugger. Dữ liệu này là dữ liệu vận hành, chỉ người có quyền DB đọc, không gửi cho client.
 - **Điểm nối dự phòng của client:** `DRAVIO_REALTIME_URL` nhận tối đa 4 origin cách nhau bằng dấu phẩy, ví dụ `https://realm.example/,https://realm-v4.example/`. Mỗi origin có 5 giây để trả lời matchmaking; chỉ lỗi trước khi có phản hồi HTTP (DNS, định tuyến, TLS, treo kết nối) mới chuyển sang origin kế, nên một đảo không bao giờ giữ hai ghế. Origin chạy được lần trước được thử trước. Cấu hình DNS: tên chính có A và AAAA, tên dự phòng **chỉ có bản ghi A** (IPv4) để né tuyến IPv6 hỏng của nhà mạng; TTL 60 giây cho cả hai. Android chưa có transport mạng (chờ provider được duyệt), khi có thì dùng cùng `EndpointList`.
+
+## Mời bạn vào đúng Vương quốc (thử nghiệm)
+
+Tắt mặc định. Bật bằng `DRAVIO_REALM_INVITES=1` trên host realm kín. Thiết kế đầy đủ ở [STOREFRONT-CPP-CSL §3](../../Docs/GDD-2.0/04-Business-LiveOps/STOREFRONT-CPP-CSL.md).
+
+- Người chơi từ Nhà chính cấp 3 gửi op `invite` (`{"op":"invite","id":"<32 hex>"}`) trên social socket. State trả `invites.active` (mã chưa dùng của chính họ, tối đa 5) và `invites.joined` (số bạn đã vào), cùng `inviteReceipt` cho lệnh vừa gửi. Giới hạn 5 mã chưa dùng, 10 mã mỗi 24 giờ, hạn 7 ngày. Gửi lại cùng `id` nhận lại cùng mã.
+- Mã có dạng `<DRAVIO_REALM_ID>.<26 ký tự base32>`. Mã của realm khác bị từ chối trước khi chạm DB.
+- Cấp tài khoản cho người được mời, ghi kết quả vào tệp riêng như `--provision` thường:
+
+  ```sh
+  node host.mjs --provision --invite s1.abcdefghijklmnopqrstuvwxyz [đường-dẫn/island.sav] > private/new-account.json
+  ```
+
+  Kết quả có thêm `inviter`. Tạo tài khoản, đánh dấu mã đã dùng và ghi `dravio_referrals` (kèm `neighbor_of`) nằm trong cùng một giao dịch. Mã sai, hết hạn, đã dùng hoặc thuộc realm khác thì lệnh thất bại và không có tài khoản nào được tạo.
+- Không có phần thưởng mời, không lộ UID người được mời cho người mời. `neighbor_of` chỉ được ghi lại, vì chưa có bản đồ đặt đảo chung (D15, P2).
+- Mã chưa dùng hết hạn quá 30 ngày được xóa theo lô mỗi giờ. Quan hệ mời giữ cùng hồ sơ.
+- Kiểm thử: `test/invites.test.mjs` (cần `DRAVIO_TEST_DATABASE_URL`) thử cấp đồng thời cùng request ID, giới hạn, đổi mã một lần, mã hết hạn, realm khác và fence cũ.

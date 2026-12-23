@@ -25,11 +25,13 @@ export const prefsSaveAllowed = {
   'UI/Dev/DevOverlay.cs': 'công cụ dev, không có trong bản phát hành',
   'App/AuthoritativeIslandView.cs': 'người chơi bật/tắt cảnh quan',
   'App/AuthoritativeIslandRest.cs': 'người chơi lưu chỗ nghỉ của rồng',
+  'App/Invites/DeferredInviteIntake.cs': 'một lần khi mở app lần đầu, nhận hoặc dùng xong mã mời; mất mã thì không lấy lại được',
   'UI/Navigation/UiRoot.cs': 'chỉ khi tạm dừng/thoát',
   'UI/Navigation/AuthoritativeStartup.cs': 'chỉ khi tạm dừng/thoát/hết phiên (force)',
 };
 export const fileWriteAllowed = {
   'UI/Media/PortraitService.cs': 'ghi trong BackgroundWriter.Enqueue',
+  'App/Patching/PatchDownloader.cs': 'vài chục byte mỗi gói tải xong, trước khi vào chơi; nguồn CDN đang tắt',
   'App/QaBugReporter.cs': 'chỉ bản QA, khi người kiểm thử bấm gửi lỗi',
 };
 

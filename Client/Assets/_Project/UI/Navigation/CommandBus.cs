@@ -110,8 +110,27 @@ namespace Dravio.UI.Navigation
             }
 #endif
             if (!paused || BattleTransport == null) return;
+            var gs = _ctx.GameState;
+            // Same rule as the Editor path: only an idle, writable session reopens by itself.
+            _resumeAfterPause = !LocalBusy && gs.CanWrite && !gs.Pending && !BattlePending;
             BattleTransport.Suspend();
-            _ctx.GameState.BlockWrites("Paused; refresh before retry");
+            gs.BlockWrites("Paused; refresh before retry");
+        }
+
+        bool _resumeAfterPause;
+
+        /// <summary>
+        /// Called by AppLifecycleDriver after the OS resumed the app. Re-reads server state and time
+        /// before any write; never replays a mutation, retries a failed read or takes over a session.
+        /// </summary>
+        public void ResumeFromBackground()
+        {
+            if (!_resumeAfterPause || _ctx?.GameState == null) return;
+            _resumeAfterPause = false;
+            var state = _ctx.GameState;
+            if (LocalBusy || state.Pending || BattlePending || state.StorageBlocked || state.TakeoverRequired ||
+                state.CanRecoverTakeover || state.ConnectionReason != LocalConnectionReason.None) return;
+            Resync();
         }
 
         public P1ActionBlock P1Block(string actionId, string targetId = null) =>

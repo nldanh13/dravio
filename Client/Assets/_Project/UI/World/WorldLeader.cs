@@ -90,6 +90,7 @@ namespace Dravio.UI.World
 
         void Update()
         {
+            if (Dravio.Core.SimulationGate.Frozen) return;
             if (!_placed)
             {
                 transform.localPosition = Home;
