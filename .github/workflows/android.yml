@@ -81,11 +81,19 @@ jobs:
           sed -i -e 's|architectures/arm64-v8a=true|architectures/arm64-v8a=false|' -e 's|architectures/x86_64=false|architectures/x86_64=true|' Client/export_presets.cfg
           image='system-images;android-34;google_apis;x86_64'
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator "$image" > /dev/null
+          # avdmanager và emulator tìm thư mục máy ảo ở hai nơi khác nhau nếu không nói rõ.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd" PATH="$ANDROID_HOME/platform-tools:$PATH"
+          mkdir -p "$ANDROID_AVD_HOME" android-shots
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n phone -k "$image" -d pixel_6 --force
           DRAVIO_ANDROID_ABI=x86_64 node Client/tools/build-android.mjs
-          "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -memory 3072 -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -memory 3072 -gpu swiftshader_indirect > android-shots/emulator.log 2>&1 &
+          emulator=$!
+          for _ in $(seq 120); do
+            [ "$(timeout 5 adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && booted=1 && break
+            kill -0 "$emulator" 2> /dev/null || break
+            sleep 2
+          done
+          if [ -z "${booted:-}" ]; then tail -40 android-shots/emulator.log; echo 'Máy ảo không khởi động được'; exit 1; fi
           node Client/tools/play-android.mjs --new --shots android-shots
       - uses: actions/upload-artifact@v4
         if: always()

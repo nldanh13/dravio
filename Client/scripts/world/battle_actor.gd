@@ -50,7 +50,7 @@ func center() -> Vector3:
 func strike(seconds: float) -> void:
 	if not _can_move():
 		return
-	_play(&"attack")
+	_play(&"attack", 0.5 / seconds)
 	_motion = create_tween()
 	_motion.tween_property(_rig, "position:z", -0.18, seconds * 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	_motion.tween_property(_rig, "position:z", 0.75, seconds * 0.6).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
@@ -60,7 +60,7 @@ func strike(seconds: float) -> void:
 func flinch(seconds: float) -> void:
 	if not _can_move():
 		return
-	_play(&"hit")
+	_play(&"hit", 0.3 / seconds)
 	_motion = create_tween()
 	_motion.tween_property(_rig, "position:z", -0.28, seconds * 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	_motion.tween_property(_rig, "position:z", 0.0, seconds * 0.65)
@@ -93,8 +93,9 @@ func _can_move() -> bool:
 	return true
 
 
-func _play(clip: StringName) -> void:
+## [param rate] khớp lúc chạm đòn của clip rồng với nhịp phát lại.
+func _play(clip: StringName, rate: float = 1.0) -> void:
 	if _dragon != null:
-		_dragon.play(clip)
+		_dragon.play(clip, rate)
 	else:
 		_enemy.play(clip)
