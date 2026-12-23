@@ -101,12 +101,16 @@ namespace Dravio.UI.World
                         break;
                 }
             }
+            // Blend registered world palette entries so any selected skin
+            // controls the trail too; do not introduce a parallel palette.
+            var trail = Color.Lerp(WorldKit.Pal("sand", "#E6D29E"), WorldKit.Pal("mat.wood", "#9C6B3F"), .32f);
+            var edge = Color.Lerp(trail, WorldKit.Pal("ground", "#7BA257"), .42f);
             var next = OrganicIslandMesh.ColoredMesh(p, key =>
             {
                 switch (key)
                 {
-                    case "trail": return WorldKit.Pal("trail", "#CDB48B");
-                    case "trailEdge": return WorldKit.Pal("trail_edge", "#A9A56E");
+                    case "trail": return trail;
+                    case "trailEdge": return edge;
                     case "grass": return WorldKit.Pal("detail_grass", "#86A956");
                     case "grassLight": return WorldKit.Pal("detail_grass_light", "#B9D284");
                     case "flower": return WorldKit.Pal("detail_flower", "#FFF1AE");
