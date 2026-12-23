@@ -40,6 +40,20 @@ func test_dragons_grow_with_age() -> void:
 	adult.free()
 
 
+func test_defeated_dragon_lies_down_even_with_reduced_motion() -> void:
+	var before: bool = Settings.reduced_motion
+	Settings.reduced_motion = true
+	var dragon: DragonModel = DragonModel.new("DRG_001")
+	Settings.add_child(dragon)
+	var skeleton: Skeleton3D = dragon.find_child("Skeleton", true, false)
+	var pelvis: int = skeleton.find_bone("pelvis")
+	var standing: float = skeleton.get_bone_pose_position(pelvis).y
+	dragon.play(&"defeat")
+	check(skeleton.get_bone_pose_position(pelvis).y < standing - 0.1, "The dragon is still standing")
+	dragon.free()
+	Settings.reduced_motion = before
+
+
 static func _triangles(mesh: ArrayMesh) -> int:
 	var total: int = 0
 	for surface: int in mesh.get_surface_count():

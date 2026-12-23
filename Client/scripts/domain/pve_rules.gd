@@ -1,0 +1,153 @@
+class_name PveRules
+extends RefCounted
+## Điều kiện ra trận để hiển thị và gói lệnh. Theo PvePresenter và PveSquadDraft của Backend/Shared; máy chủ kiểm lại.
+
+const RESOLVE: String = "UI_pve_resolve"
+const CONFIG_VERSION: String = "GCD-1.0"
+const TACTICS: Array[String] = ["nearest", "lowest_hp", "strongest", "protect_ally"]
+const MIN_HEALTH: int = 40
+
+
+static func needs_hq(stage: PveCatalog.Stage, state: IslandState) -> bool:
+	return state.account.hq_level < stage.unlock_hq
+
+
+static func is_unlocked(stage: PveCatalog.Stage, state: IslandState) -> bool:
+	return not needs_hq(stage, state) and (stage.previous.is_empty() or state.pve.first_wins.has(stage.previous))
+
+
+## Nhà chính trước, rồi ải trước. Rỗng nếu đã mở.
+static func lock_text(stage: PveCatalog.Stage, state: IslandState) -> String:
+	if needs_hq(stage, state):
+		return I18n.t("ui.pve.locked_hq", {"n": str(stage.unlock_hq)})
+	if not is_unlocked(stage, state):
+		return I18n.t("ui.pve.locked_prev", {"m": str(PveCatalog.p1().stage(stage.previous).number)})
+	return ""
+
+
+## Ải mở đầu tiên chưa thắng; thắng hết thì ải mở cuối.
+static func next_stage(state: IslandState) -> PveCatalog.Stage:
+	var last: PveCatalog.Stage = PveCatalog.p1().stages[0]
+	for stage: PveCatalog.Stage in PveCatalog.p1().stages:
+		if not is_unlocked(stage, state):
+			continue
+		last = stage
+		if not state.pve.first_wins.has(stage.id):
+			return stage
+	return last
+
+
+## Khóa chữ của một lý do duy nhất, hoặc rỗng nếu rồng ra trận được.
+static func blocked_key(dragon: DragonState, now: int) -> String:
+	if dragon.evolving:
+		return "ui.prep.reason.evolving"
+	if dragon.task != null and dragon.task.end_at > now:
+		return "ui.prep.reason.busy"
+	if dragon.age == DragonState.Age.BABY:
+		return "ui.prep.reason.age"
+	if dragon.health < MIN_HEALTH:
+		return "ui.prep.reason.health"
+	return ""
+
+
+## 1 mạnh hơn, -1 yếu hơn, 0 ngang.
+static func matchup(dragon: DragonState, enemy: PveCatalog.Enemy) -> int:
+	return signi(roundi((PveCatalog.p1().factor(dragon.element, enemy.element) - 1.0) * 100.0))
+
+
+static func payload(stage: PveCatalog.Stage, lineup: PackedStringArray, tactics: String) -> String:
+	return "stage_id=%s&lineup=%s&tactics=%s&config_version=%s" % [stage.id, ",".join(full_lineup(lineup)), tactics, CONFIG_VERSION]
+
+
+static func full_lineup(lineup: PackedStringArray) -> PackedStringArray:
+	var out: PackedStringArray = lineup.duplicate()
+	out.resize(PveProgress.TEAM_MAX)
+	return out
+
+
+## Đánh nhanh chỉ dành cho ải đã thắng hoặc vừa đánh, khi có đội cũ.
+static func can_quick(stage: PveCatalog.Stage, state: IslandState) -> bool:
+	return is_unlocked(stage, state) and (state.pve.first_wins.has(stage.id) or state.pve.last_stage == stage.id) \
+		and not "".join(state.pve.last_lineup).is_empty()
+
+
+## Số rồng của đội cũ không ra trận được.
+static func quick_missing(state: IslandState, now: int) -> int:
+	var missing: int = 0
+	for id: String in state.pve.last_lineup:
+		if not id.is_empty() and not _available(state, id, now):
+			missing += 1
+	return missing
+
+
+static func last_lineup(state: IslandState, now: int) -> PackedStringArray:
+	var out: PackedStringArray = full_lineup(state.pve.last_lineup)
+	for i: int in out.size():
+		if not _available(state, out[i], now):
+			out[i] = ""
+	return out
+
+
+## Đội hình sau khi lấp ô trống tới số rồng gợi ý. Đủ cấp trước, rồi khắc chế, cấp, sức khỏe.
+static func suggested(stage: PveCatalog.Stage, lineup: PackedStringArray, state: IslandState, now: int) -> PackedStringArray:
+	var out: PackedStringArray = full_lineup(lineup)
+	var selected: int = 0
+	for id: String in out:
+		if id.is_empty():
+			continue
+		if not _available(state, id, now):
+			return out
+		selected += 1
+	var candidates: Array[DragonState] = []
+	for dragon: DragonState in state.dragons:
+		if blocked_key(dragon, now).is_empty() and not out.has(dragon.id):
+			candidates.append(dragon)
+	candidates.sort_custom(_better.bind(stage))
+	for i: int in out.size():
+		if candidates.is_empty() or selected >= stage.team:
+			break
+		if out[i].is_empty():
+			out[i] = candidates.pop_front().id
+			selected += 1
+	return out
+
+
+static func _better(a: DragonState, b: DragonState, stage: PveCatalog.Stage) -> bool:
+	var ready: bool = a.level >= stage.level
+	if ready != (b.level >= stage.level):
+		return ready
+	if not ready and a.level != b.level:
+		return a.level > b.level
+	var enemy: PveCatalog.Enemy = stage.main_enemy()
+	if matchup(a, enemy) != matchup(b, enemy):
+		return matchup(a, enemy) > matchup(b, enemy)
+	if a.level != b.level:
+		return a.level > b.level
+	return a.health > b.health if a.health != b.health else a.id < b.id
+
+
+static func _available(state: IslandState, id: String, now: int) -> bool:
+	var dragon: DragonState = state.dragon(id)
+	return dragon != null and blocked_key(dragon, now).is_empty()
+
+
+## Một gợi ý khách quan sau trận thua: khắc chế nguyên tố, nếu không thì cấp.
+static func loss_tip(battle: BattleState, state: IslandState) -> String:
+	var stage: PveCatalog.Stage = PveCatalog.p1().stage(battle.stage_id)
+	if stage == null:
+		return ""
+	var enemy: PveCatalog.Enemy = stage.main_enemy()
+	var levels: int = 0
+	var count: int = 0
+	var weak: String = ""
+	for id: String in battle.team:
+		var dragon: DragonState = state.dragon(id)
+		if dragon == null:
+			continue
+		levels += dragon.level
+		count += 1
+		if PveCatalog.p1().factor(enemy.element, dragon.element) > 1.0:
+			weak = dragon.element
+	if not weak.is_empty():
+		return I18n.t("ui.result.tip_element", {"a": I18n.t("element." + enemy.element), "b": I18n.t("element." + weak)})
+	return I18n.t("ui.result.tip_level", {"n": str(stage.level), "m": str(levels / maxi(1, count))})

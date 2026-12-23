@@ -37,16 +37,23 @@ func _ready() -> void:
 
 
 ## Clip: idle, walk, eat, happy, attack (chạm đòn ở 0,5 s), hit, defeat. Clip không lặp tự về idle, trừ defeat.
-func play(clip: StringName) -> void:
-	if Settings.reduced_motion:
+## [param rate] là tốc độ phát. Khi giảm chuyển động chỉ còn đổi sang tư thế gục.
+func play(clip: StringName, rate: float = 1.0) -> void:
+	if Settings.reduced_motion and clip != &"defeat":
 		return
-	_player.play(clip)
-	if clip != &"defeat" and _player.get_animation(clip).loop_mode == Animation.LOOP_NONE:
-		_player.clear_queue()
+	_player.clear_queue()
+	_player.play(clip, -1, rate)
+	if clip == &"defeat":
+		if Settings.reduced_motion:
+			_player.play(clip, 0.0)
+			_player.seek(_player.current_animation_length, true)
+	elif _player.get_animation(clip).loop_mode == Animation.LOOP_NONE:
 		_player.queue(&"idle")
 
 
 func _apply_motion() -> void:
+	if _player.assigned_animation == &"defeat":
+		return
 	if Settings.reduced_motion:
 		_player.play(&"idle")
 		_player.seek(0.0, true)

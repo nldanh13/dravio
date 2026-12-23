@@ -1,3 +1,4 @@
+class_name SafeArea
 extends Control
 ## Co HUD vào vùng an toàn của máy có tai thỏ hoặc góc bo.
 

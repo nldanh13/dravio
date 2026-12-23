@@ -58,6 +58,9 @@ func back() -> void:
 	if _ids.is_empty():
 		exit_requested.emit()
 		return
+	# Màn có thể tự dùng nút lùi, ví dụ trận đang phát thì lùi là Bỏ qua.
+	if _screens[-1].has_method(&"on_back") and _screens[-1].call(&"on_back") == true:
+		return
 	_pop()
 	AudioManager.play(AudioManager.Cue.PANEL_CLOSE)
 	if _screens.is_empty():

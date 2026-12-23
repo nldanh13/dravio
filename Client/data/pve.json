@@ -1,0 +1,1302 @@
+{
+ "_comment": "Sinh bởi tools/generate-catalog.mjs từ GameData (release_candidate). Không sửa tay.",
+ "stages": [
+  {
+   "id": "PVE_001",
+   "unlock_hq": 1,
+   "previous": "",
+   "level": 2,
+   "team": 1,
+   "foes": [
+    {
+     "id": "ENM_001",
+     "level": 1
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 80,
+     "food": 100
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_021": 1,
+     "ITM_041": 1,
+     "ITM_061": 1
+    },
+    "egg": "DRG_002"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 20,
+     "food": 25
+    },
+    "items": {
+     "ITM_010": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 0,
+   "environment": "forest",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_002",
+   "unlock_hq": 1,
+   "previous": "PVE_001",
+   "level": 3,
+   "team": 1,
+   "foes": [
+    {
+     "id": "ENM_002",
+     "level": 3
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 94,
+     "food": 118
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_022": 1,
+     "ITM_042": 1,
+     "ITM_062": 1
+    },
+    "egg": "DRG_003"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 24,
+     "food": 30
+    },
+    "items": {
+     "ITM_011": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 0,
+   "environment": "forest",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_003",
+   "unlock_hq": 2,
+   "previous": "PVE_002",
+   "level": 5,
+   "team": 1,
+   "foes": [
+    {
+     "id": "ENM_003",
+     "level": 5
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 111,
+     "food": 139
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_023": 1,
+     "ITM_043": 1
+    },
+    "egg": "DRG_004"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 28,
+     "food": 35
+    },
+    "items": {
+     "ITM_012": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 0,
+   "environment": "forest",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_004",
+   "unlock_hq": 2,
+   "previous": "PVE_003",
+   "level": 8,
+   "team": 1,
+   "foes": [
+    {
+     "id": "ENM_021",
+     "level": 8
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 131,
+     "food": 164
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_024": 1,
+     "ITM_044": 1
+    },
+    "egg": "DRG_005"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 33,
+     "food": 41
+    },
+    "items": {
+     "ITM_013": 1,
+     "ITM_088": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 1,
+   "environment": "forest",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_005",
+   "unlock_hq": 3,
+   "previous": "PVE_004",
+   "level": 10,
+   "team": 1,
+   "foes": [
+    {
+     "id": "ENM_004",
+     "level": 10
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 155,
+     "food": 194
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_025": 1,
+     "ITM_045": 1
+    },
+    "egg": "DRG_006"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 39,
+     "food": 48
+    },
+    "items": {
+     "ITM_010": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 0,
+   "environment": "shore",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_006",
+   "unlock_hq": 4,
+   "previous": "PVE_005",
+   "level": 12,
+   "team": 2,
+   "foes": [
+    {
+     "id": "ENM_005",
+     "level": 12
+    },
+    {
+     "id": "ENM_006",
+     "level": 12
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 183,
+     "food": 229
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_026": 1,
+     "ITM_046": 1
+    },
+    "egg": "DRG_007"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 46,
+     "food": 57
+    },
+    "items": {
+     "ITM_011": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 0,
+   "environment": "shore",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_007",
+   "unlock_hq": 5,
+   "previous": "PVE_006",
+   "level": 14,
+   "team": 2,
+   "foes": [
+    {
+     "id": "ENM_007",
+     "level": 14
+    },
+    {
+     "id": "ENM_008",
+     "level": 14
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 216,
+     "food": 270
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_027": 1,
+     "ITM_047": 1,
+     "ITM_067": 1
+    },
+    "egg": "DRG_008"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 54,
+     "food": 67
+    },
+    "items": {
+     "ITM_012": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 0,
+   "environment": "shore",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_008",
+   "unlock_hq": 5,
+   "previous": "PVE_007",
+   "level": 16,
+   "team": 2,
+   "foes": [
+    {
+     "id": "ENM_022",
+     "level": 16
+    },
+    {
+     "id": "ENM_009",
+     "level": 16
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 255,
+     "food": 319
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_048": 1
+    },
+    "egg": "DRG_009"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 64,
+     "food": 80
+    },
+    "items": {
+     "ITM_013": 1,
+     "ITM_088": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 2,
+   "environment": "shore",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_009",
+   "unlock_hq": 6,
+   "previous": "PVE_008",
+   "level": 19,
+   "team": 2,
+   "foes": [
+    {
+     "id": "ENM_009",
+     "level": 19
+    },
+    {
+     "id": "ENM_010",
+     "level": 19
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 301,
+     "food": 376
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_029": 1,
+     "ITM_049": 1
+    },
+    "egg": "DRG_010"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 75,
+     "food": 94
+    },
+    "items": {
+     "ITM_010": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 0,
+   "environment": "cave",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_010",
+   "unlock_hq": 7,
+   "previous": "PVE_009",
+   "level": 21,
+   "team": 2,
+   "foes": [
+    {
+     "id": "ENM_010",
+     "level": 21
+    },
+    {
+     "id": "ENM_011",
+     "level": 21
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 355,
+     "food": 444
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_006": 1,
+     "ITM_030": 1,
+     "ITM_050": 1
+    },
+    "egg": "DRG_011"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 89,
+     "food": 111
+    },
+    "items": {
+     "ITM_011": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 0,
+   "environment": "cave",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_011",
+   "unlock_hq": 8,
+   "previous": "PVE_010",
+   "level": 23,
+   "team": 3,
+   "foes": [
+    {
+     "id": "ENM_011",
+     "level": 23
+    },
+    {
+     "id": "ENM_012",
+     "level": 23
+    },
+    {
+     "id": "ENM_013",
+     "level": 23
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 419,
+     "food": 523
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_006": 1,
+     "ITM_031": 1,
+     "ITM_051": 1,
+     "ITM_071": 1
+    },
+    "egg": "DRG_012"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 105,
+     "food": 131
+    },
+    "items": {
+     "ITM_012": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 0,
+   "environment": "cave",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_012",
+   "unlock_hq": 9,
+   "previous": "PVE_011",
+   "level": 25,
+   "team": 3,
+   "foes": [
+    {
+     "id": "ENM_023",
+     "level": 25
+    },
+    {
+     "id": "ENM_013",
+     "level": 25
+    },
+    {
+     "id": "ENM_014",
+     "level": 25
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 494,
+     "food": 618
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_006": 1,
+     "ITM_032": 1,
+     "ITM_052": 1,
+     "ITM_072": 1
+    },
+    "egg": "DRG_013"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 124,
+     "food": 154
+    },
+    "items": {
+     "ITM_013": 1,
+     "ITM_088": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 2,
+   "environment": "cave",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_013",
+   "unlock_hq": 10,
+   "previous": "PVE_012",
+   "level": 27,
+   "team": 3,
+   "foes": [
+    {
+     "id": "ENM_013",
+     "level": 27
+    },
+    {
+     "id": "ENM_014",
+     "level": 27
+    },
+    {
+     "id": "ENM_015",
+     "level": 27
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 583,
+     "food": 729
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_006": 1,
+     "ITM_033": 1,
+     "ITM_053": 1,
+     "ITM_073": 1
+    },
+    "egg": "DRG_014"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 146,
+     "food": 182
+    },
+    "items": {
+     "ITM_010": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 0,
+   "environment": "ridge",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_014",
+   "unlock_hq": 11,
+   "previous": "PVE_013",
+   "level": 30,
+   "team": 3,
+   "foes": [
+    {
+     "id": "ENM_014",
+     "level": 30
+    },
+    {
+     "id": "ENM_015",
+     "level": 30
+    },
+    {
+     "id": "ENM_016",
+     "level": 30
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 688,
+     "food": 860
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_006": 1,
+     "ITM_034": 1,
+     "ITM_054": 1,
+     "ITM_074": 1
+    },
+    "egg": "DRG_015"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 172,
+     "food": 215
+    },
+    "items": {
+     "ITM_011": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 0,
+   "environment": "ridge",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_015",
+   "unlock_hq": 12,
+   "previous": "PVE_014",
+   "level": 32,
+   "team": 3,
+   "foes": [
+    {
+     "id": "ENM_015",
+     "level": 32
+    },
+    {
+     "id": "ENM_016",
+     "level": 32
+    },
+    {
+     "id": "ENM_017",
+     "level": 32
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 812,
+     "food": 1015
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_006": 1,
+     "ITM_008": 1,
+     "ITM_035": 1,
+     "ITM_055": 1,
+     "ITM_075": 1
+    },
+    "egg": "DRG_016"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 203,
+     "food": 254
+    },
+    "items": {
+     "ITM_012": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 0,
+   "environment": "ridge",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_016",
+   "unlock_hq": 14,
+   "previous": "PVE_015",
+   "level": 34,
+   "team": 4,
+   "foes": [
+    {
+     "id": "ENM_024",
+     "level": 34
+    },
+    {
+     "id": "ENM_017",
+     "level": 34
+    },
+    {
+     "id": "ENM_018",
+     "level": 34
+    },
+    {
+     "id": "ENM_019",
+     "level": 34
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 958,
+     "food": 1197
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_006": 1,
+     "ITM_036": 1,
+     "ITM_056": 1,
+     "ITM_076": 1
+    },
+    "egg": "DRG_017"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 239,
+     "food": 299
+    },
+    "items": {
+     "ITM_013": 1,
+     "ITM_088": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 2,
+   "environment": "ridge",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_017",
+   "unlock_hq": 16,
+   "previous": "PVE_016",
+   "level": 36,
+   "team": 4,
+   "foes": [
+    {
+     "id": "ENM_017",
+     "level": 36
+    },
+    {
+     "id": "ENM_018",
+     "level": 36
+    },
+    {
+     "id": "ENM_019",
+     "level": 36
+    },
+    {
+     "id": "ENM_020",
+     "level": 36
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 1130,
+     "food": 1413
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_006": 1,
+     "ITM_037": 1,
+     "ITM_057": 1,
+     "ITM_077": 1
+    },
+    "egg": "DRG_018"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 283,
+     "food": 353
+    },
+    "items": {
+     "ITM_010": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 0,
+   "environment": "ruins",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_018",
+   "unlock_hq": 18,
+   "previous": "PVE_017",
+   "level": 38,
+   "team": 4,
+   "foes": [
+    {
+     "id": "ENM_018",
+     "level": 38
+    },
+    {
+     "id": "ENM_019",
+     "level": 38
+    },
+    {
+     "id": "ENM_020",
+     "level": 38
+    },
+    {
+     "id": "ENM_017",
+     "level": 38
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 1334,
+     "food": 1667
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_006": 1,
+     "ITM_038": 1,
+     "ITM_058": 1,
+     "ITM_078": 1
+    },
+    "egg": "DRG_019"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 333,
+     "food": 417
+    },
+    "items": {
+     "ITM_011": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 0,
+   "environment": "ruins",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_019",
+   "unlock_hq": 21,
+   "previous": "PVE_018",
+   "level": 41,
+   "team": 4,
+   "foes": [
+    {
+     "id": "ENM_019",
+     "level": 41
+    },
+    {
+     "id": "ENM_020",
+     "level": 41
+    },
+    {
+     "id": "ENM_016",
+     "level": 41
+    },
+    {
+     "id": "ENM_017",
+     "level": 41
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 1574,
+     "food": 1967
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_006": 1,
+     "ITM_039": 1,
+     "ITM_059": 1,
+     "ITM_079": 1
+    },
+    "egg": "DRG_020"
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 393,
+     "food": 492
+    },
+    "items": {
+     "ITM_012": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 0,
+   "environment": "ruins",
+   "timeout": 180
+  },
+  {
+   "id": "PVE_020",
+   "unlock_hq": 25,
+   "previous": "PVE_019",
+   "level": 43,
+   "team": 4,
+   "foes": [
+    {
+     "id": "ENM_025",
+     "level": 43
+    },
+    {
+     "id": "ENM_019",
+     "level": 41
+    },
+    {
+     "id": "ENM_018",
+     "level": 41
+    },
+    {
+     "id": "ENM_017",
+     "level": 41
+    }
+   ],
+   "first_win": {
+    "resources": {
+     "gold": 1857,
+     "food": 2321
+    },
+    "items": {
+     "ITM_001": 1,
+     "ITM_006": 1,
+     "ITM_008": 3,
+     "ITM_040": 1,
+     "ITM_060": 1,
+     "ITM_080": 1
+    },
+    "egg": ""
+   },
+   "repeat_win": {
+    "resources": {
+     "gold": 464,
+     "food": 580
+    },
+    "items": {
+     "ITM_013": 1,
+     "ITM_088": 1
+    },
+    "egg": ""
+   },
+   "boss_phases": 3,
+   "environment": "ruins",
+   "timeout": 180
+  }
+ ],
+ "enemies": [
+  {
+   "id": "ENM_001",
+   "element": "earth",
+   "boss": false
+  },
+  {
+   "id": "ENM_002",
+   "element": "wood",
+   "boss": false
+  },
+  {
+   "id": "ENM_003",
+   "element": "earth",
+   "boss": false
+  },
+  {
+   "id": "ENM_004",
+   "element": "earth",
+   "boss": false
+  },
+  {
+   "id": "ENM_005",
+   "element": "wood",
+   "boss": false
+  },
+  {
+   "id": "ENM_006",
+   "element": "wind",
+   "boss": false
+  },
+  {
+   "id": "ENM_007",
+   "element": "earth",
+   "boss": false
+  },
+  {
+   "id": "ENM_008",
+   "element": "dark",
+   "boss": false
+  },
+  {
+   "id": "ENM_009",
+   "element": "fire",
+   "boss": false
+  },
+  {
+   "id": "ENM_010",
+   "element": "ice",
+   "boss": false
+  },
+  {
+   "id": "ENM_011",
+   "element": "water",
+   "boss": false
+  },
+  {
+   "id": "ENM_012",
+   "element": "lightning",
+   "boss": false
+  },
+  {
+   "id": "ENM_013",
+   "element": "earth",
+   "boss": false
+  },
+  {
+   "id": "ENM_014",
+   "element": "ice",
+   "boss": false
+  },
+  {
+   "id": "ENM_015",
+   "element": "dark",
+   "boss": false
+  },
+  {
+   "id": "ENM_016",
+   "element": "wind",
+   "boss": false
+  },
+  {
+   "id": "ENM_017",
+   "element": "light",
+   "boss": false
+  },
+  {
+   "id": "ENM_018",
+   "element": "lightning",
+   "boss": false
+  },
+  {
+   "id": "ENM_019",
+   "element": "earth",
+   "boss": false
+  },
+  {
+   "id": "ENM_020",
+   "element": "dark",
+   "boss": false
+  },
+  {
+   "id": "ENM_021",
+   "element": "earth",
+   "boss": true
+  },
+  {
+   "id": "ENM_022",
+   "element": "earth",
+   "boss": true
+  },
+  {
+   "id": "ENM_023",
+   "element": "water",
+   "boss": true
+  },
+  {
+   "id": "ENM_024",
+   "element": "wind",
+   "boss": true
+  },
+  {
+   "id": "ENM_025",
+   "element": "light",
+   "boss": true
+  }
+ ],
+ "matchups": {
+  "fire": {
+   "wood": 1.2,
+   "lightning": 1.2,
+   "water": 0.8,
+   "wind": 0.8
+  },
+  "wood": {
+   "fire": 0.8,
+   "earth": 1.2,
+   "water": 1.2,
+   "ice": 0.8
+  },
+  "earth": {
+   "wood": 0.8,
+   "lightning": 1.2,
+   "ice": 1.2,
+   "wind": 0.8
+  },
+  "lightning": {
+   "fire": 0.8,
+   "earth": 0.8,
+   "water": 1.2,
+   "wind": 1.2
+  },
+  "water": {
+   "fire": 1.2,
+   "wood": 0.8,
+   "lightning": 0.8,
+   "ice": 1.2
+  },
+  "ice": {
+   "wood": 1.2,
+   "earth": 0.8,
+   "water": 0.8,
+   "wind": 1.2
+  },
+  "wind": {
+   "fire": 1.2,
+   "earth": 1.2,
+   "lightning": 0.8,
+   "ice": 0.8
+  },
+  "light": {
+   "dark": 1.2
+  },
+  "dark": {
+   "light": 1.2
+  }
+ },
+ "skills": {
+  "SKL_001": [
+   "Hơi thở rực",
+   "Blazing Breath"
+  ],
+  "SKL_002": [
+   "Vảy cứng",
+   "Hardened Scales"
+  ],
+  "SKL_003": [
+   "Tiếng gầm",
+   "Dread Roar"
+  ],
+  "SKL_004": [
+   "Nhựa sống",
+   "Life Sap"
+  ],
+  "SKL_005": [
+   "Phản đòn",
+   "Retaliation"
+  ],
+  "SKL_006": [
+   "Cần mẫn",
+   "Diligence"
+  ],
+  "SKL_007": [
+   "Tay thợ",
+   "Master Builder"
+  ],
+  "SKL_009": [
+   "Cắn chính xác",
+   "Execution Bite"
+  ],
+  "SKL_010": [
+   "Vồ nhanh",
+   "Quick Pounce"
+  ],
+  "SKL_011": [
+   "Quật đuôi",
+   "Tail Lash"
+  ],
+  "SKL_012": [
+   "Móng xé",
+   "Rending Claw"
+  ],
+  "SKL_013": [
+   "Đâm sừng",
+   "Horn Thrust"
+  ],
+  "SKL_014": [
+   "Lao tới",
+   "Lunge"
+  ],
+  "SKL_015": [
+   "Nanh xoáy",
+   "Spiral Fang"
+  ],
+  "SKL_016": [
+   "Cú bổ",
+   "Crushing Strike"
+  ],
+  "SKL_017": [
+   "Sóng xung kích",
+   "Shockwave"
+  ],
+  "SKL_018": [
+   "Đập đất",
+   "Earth Slam"
+  ],
+  "SKL_019": [
+   "Quét cánh",
+   "Wing Sweep"
+  ],
+  "SKL_020": [
+   "Vòng xoáy",
+   "Vortex"
+  ],
+  "SKL_021": [
+   "Hất đuôi",
+   "Tail Sweep"
+  ],
+  "SKL_022": [
+   "Vũ điệu móng",
+   "Claw Dance"
+  ],
+  "SKL_023": [
+   "Che chắn",
+   "Emergency Ward"
+  ],
+  "SKL_024": [
+   "Giáp đồng đội",
+   "Group Ward"
+  ],
+  "SKL_025": [
+   "Chắn đường",
+   "Hold the Line"
+  ],
+  "SKL_026": [
+   "Bảo hộ",
+   "Champion's Guard"
+  ],
+  "SKL_027": [
+   "Phòng tuyến",
+   "Bulwark"
+  ],
+  "SKL_028": [
+   "Vệ sĩ",
+   "Bodyguard"
+  ],
+  "SKL_029": [
+   "Chữa lành",
+   "Mend"
+  ],
+  "SKL_030": [
+   "Hơi thở dịu",
+   "Soothing Breath"
+  ],
+  "SKL_031": [
+   "Hồi sức",
+   "Second Wind"
+  ],
+  "SKL_032": [
+   "Chia sẻ sinh lực",
+   "Share Vitality"
+  ],
+  "SKL_033": [
+   "Bàn tay lành",
+   "Healing Touch"
+  ],
+  "SKL_034": [
+   "Tịnh dưỡng",
+   "Restoration"
+  ],
+  "SKL_035": [
+   "Bước vững",
+   "Steady Stance"
+  ],
+  "SKL_036": [
+   "Bản năng né",
+   "Evasive Instinct"
+  ],
+  "SKL_037": [
+   "Tập trung",
+   "Focus"
+  ],
+  "SKL_038": [
+   "Móng sắc",
+   "Keen Claws"
+  ],
+  "SKL_039": [
+   "Nhịp nhanh",
+   "Quickened Rhythm"
+  ],
+  "SKL_040": [
+   "Kiên cường",
+   "Resolve"
+  ],
+  "SKL_041": [
+   "Hộ thân",
+   "Self Ward"
+  ],
+  "SKL_042": [
+   "Bền bỉ",
+   "Endurance"
+  ],
+  "SKL_047": [
+   "Thợ khéo",
+   "Skilled Artisan"
+  ],
+  "SKL_051": [
+   "Gầm cảnh cáo",
+   "Warning Roar"
+  ],
+  "SKL_052": [
+   "Đẩy lui",
+   "Repulse"
+  ],
+  "SKL_053": [
+   "Cản bước",
+   "Hamstring"
+  ],
+  "SKL_054": [
+   "Gây nhiễu",
+   "Disruption"
+  ],
+  "SKL_055": [
+   "Dồn ép",
+   "Pressure Field"
+  ],
+  "SKL_056": [
+   "Mất nhịp",
+   "Offbeat"
+  ],
+  "SKL_057": [
+   "Hỗ trợ tiến công",
+   "War Cry"
+  ],
+  "SKL_058": [
+   "Thủ thế tập thể",
+   "Shared Guard"
+  ],
+  "SKL_059": [
+   "Khích lệ",
+   "Inspire"
+  ],
+  "SKL_060": [
+   "Hợp lực",
+   "United Defense"
+  ]
+ }
+}

@@ -6,7 +6,6 @@ const FIXTURE: String = "res://tests/fixtures/battle_reply.bin"
 func test_catalog_matches_the_p1_scope() -> void:
 	var catalog: Catalog = Catalog.p1()
 	equal(catalog.buildings.size(), 9, "buildings")
-	equal(catalog.stages.size(), 20, "stages")
 	for def: Catalog.Building in catalog.buildings:
 		check(not def.levels.is_empty() and not def.name.vi.is_empty(), def.id)
 		check(Art.building(def.id) != null, "art of " + def.id)

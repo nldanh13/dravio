@@ -23,6 +23,7 @@ godot --headless --path Client --quit                         # nạp project
 godot --headless --path Client res://tests/run_tests.tscn     # test GDScript
 node Client/tools/check-live.mjs                              # hướng dẫn, xây, mất mạng, mở lại, với máy chủ thật
 node Client/tools/check-live.mjs --ui anh/                    # chơi bằng cú chạm và chụp ảnh
+node Client/tools/check-live.mjs --pve anh/                   # đánh PvE bằng cú chạm; cần lệnh faketime (Linux)
 node Client/tools/check-toolchain.mjs                         # đúng phiên bản, không lẫn C# hay tệp Unity
 ```
 
@@ -31,11 +32,11 @@ node Client/tools/check-toolchain.mjs                         # đúng phiên b�
 | Thư mục | Nội dung |
 |---|---|
 | `scripts/core` | Kết nối, mã hóa gói tin, phiên chơi, lưu lệnh đang chờ, ngôn ngữ, cài đặt, âm thanh |
-| `scripts/domain` | Đọc danh mục và tính phần hiển thị: hướng dẫn, nhiệm vụ, ô xây |
-| `scripts/world` | Đảo 3D, camera, công trình, rồng |
+| `scripts/domain` | Đọc danh mục và tính phần hiển thị: hướng dẫn, nhiệm vụ, ô xây, luật ra trận, đọc nhật ký trận |
+| `scripts/world` | Đảo 3D, camera, công trình, rồng, sân đấu và kẻ địch |
 | `assets/models` | 9 công trình, 30 loài rồng và chuyển động, sinh bằng `tools/build_models.gd`, không sửa tay |
 | `scripts/ui` | Bộ khung giao diện, HUD và các màn hình |
-| `data` | `catalog.json` sinh từ GameData bằng `tools/generate-catalog.mjs`, không sửa tay |
+| `data` | `catalog.json` và `pve.json` sinh từ GameData bằng `tools/generate-catalog.mjs`, không sửa tay |
 | `theme` | `dravio_theme.tres` sinh bằng `tools/build_theme.gd` |
 
 ## Sửa hình rồng và công trình
@@ -50,17 +51,16 @@ Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 
 ## Đã có
 
-Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, bảy chuyển động), xây và nâng công trình, thu hoạch, cho rồng ăn, danh sách rồng, nhận nhiệm vụ, danh sách ải PvE (chỉ xem), cài đặt, tiếng Việt và tiếng Anh, tự nối lại và gửi lại lệnh dang dở đúng một lần.
+Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, bảy chuyển động), xây và nâng công trình, thu hoạch, cho rồng ăn, danh sách rồng, nhận nhiệm vụ, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), cài đặt, tiếng Việt và tiếng Anh, tự nối lại và gửi lại lệnh dang dở đúng một lần.
 
 ## Chưa có
 
-- Đánh PvE và phát lại trận.
 - Ấp trứng ngoài hướng dẫn, lai rồng.
 - Hồ sơ rồng, kỹ năng, trang bị, chế tạo.
 - Túi đồ, thư, Sách rồng, thành tựu, hồ sơ thủ lĩnh.
 - Chế độ vương quốc (Realm) và ký gói tin phiên.
 - Âm thanh: khung phát đã có nhưng chưa có tệp nào có giấy phép, nên game im lặng.
-- Model 3D của họa sĩ: rồng và công trình đang dùng model tự dựng từ `tools/models`, chưa qua duyệt mỹ thuật.
+- Model 3D của họa sĩ: rồng và công trình đang dùng model tự dựng từ `tools/models`, chưa qua duyệt mỹ thuật; kẻ địch còn là khối dựng bằng mã.
 - Bản Android: chưa có preset xuất và chưa chạy trên điện thoại.
 
 Bản Unity trước đây nằm ở nhánh `archive/unity-client`. Lý do chuyển ghi ở [ADR 0014](../Docs/adr/0014-client-godot-4-standard.md).

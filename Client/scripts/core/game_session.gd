@@ -16,6 +16,7 @@ const ENDPOINTS: Array[String] = [
 	"tutorial.dragon_seen", "tutorial.build_farm", "tutorial.feed", "tutorial.complete",
 	"UI_building_collect", "UI_building_build", "UI_building_upgrade", "UI_island_harvest_all",
 	"UI_dragon_profile_feed", "UI_island_feed_all", "UI_quest_claim",
+	"UI_pve_resolve",
 ]
 const RETRY_SECONDS: Array[float] = [2.0, 4.0, 8.0]
 ## Quá chừng này thì thôi tự thử và chờ người chơi bấm Thử lại.

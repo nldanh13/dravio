@@ -42,6 +42,9 @@ func _ready() -> void:
 	Router.register("dragons", DragonListScreen.new)
 	Router.register("quests", QuestScreen.new)
 	Router.register("pve", PveScreen.new)
+	Router.register("pve_prep", PvePrepScreen.new)
+	Router.register("pve_history", PveHistoryScreen.new)
+	Router.register("battle", BattleScreen.new)
 	Router.register("settings", SettingsScreen.new)
 	Router.opened.connect(_on_screen_opened)
 	Session.state_changed.connect(_on_state)
@@ -265,13 +268,27 @@ func _on_card_closed() -> void:
 	_hud.set_bottom_visible(true)
 
 
-func _on_screen_opened(_screen: Control) -> void:
+func _on_screen_opened(screen: Control) -> void:
 	_card.close()
+	# Trận đấu chiếm cả màn hình, nên HUD đảo nghỉ tới khi trận đóng.
+	if screen is BattleScreen:
+		_hud_host.hide()
+		screen.tree_exited.connect(_on_battle_closed)
+
+
+func _on_battle_closed() -> void:
+	# Trận mới có thể đã thay trận cũ trước khi trận cũ rời cây.
+	if is_inside_tree() and Router.current() != "battle":
+		_hud_host.show()
+		_camera.make_current()
 
 
 # ── Phản hồi sau biên nhận ──────────────────────────────────────────────────
 
 func _on_receipt(receipt: CommandReceipt) -> void:
+	if receipt.battle != null:
+		BattleScreen.play(receipt.battle)
+		return
 	for id: String in receipt.satiety_after:
 		if _dragons.has(id):
 			_dragons[id].eat()
