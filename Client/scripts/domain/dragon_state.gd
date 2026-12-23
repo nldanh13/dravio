@@ -66,3 +66,8 @@ func age_key() -> String:
 		Age.BABY: return "age.baby"
 		Age.JUVENILE: return "age.juvenile"
 		_: return "age.adult"
+
+
+## Thức ăn để no hẳn: 1, 2 hoặc 3 mỗi điểm no theo tuổi.
+func feed_cost() -> int:
+	return (100 - satiety) * (age + 1)

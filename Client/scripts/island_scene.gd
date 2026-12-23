@@ -24,11 +24,14 @@ var _bubble_timer: Timer = Timer.new()
 var _placing: Catalog.Building
 var _ghost: Node3D
 var _ghost_cell: Vector2i
+var _hatched: CommandReceipt
 
 
 func _ready() -> void:
-	for part: Control in [_hud, _card, _tutorial, _notice] as Array[Control]:
+	for part: Control in [_hud, _card, _tutorial] as Array[Control]:
 		_hud_host.add_child(part)
+	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
+	_screens.get_parent().add_child(_notice)
 	_bubble_timer.one_shot = true
 	_bubble_timer.timeout.connect(_refresh_buildings)
 	add_child(_bubble_timer)
@@ -46,6 +49,14 @@ func _ready() -> void:
 	Router.register("pve_history", PveHistoryScreen.new)
 	Router.register("battle", BattleScreen.new)
 	Router.register("settings", SettingsScreen.new)
+	Router.register("dragon", DragonScreen.new)
+	Router.register("hatch", HatchScreen.new)
+	Router.register("breed", BreedScreen.new)
+	Router.register("craft", CraftScreen.new)
+	Router.register("bag", BagScreen.new)
+	Router.register("mail", MailScreen.new)
+	Router.register("codex", CodexScreen.new)
+	Router.register("reveal", _make_reveal)
 	Router.opened.connect(_on_screen_opened)
 	Session.state_changed.connect(_on_state)
 	Session.receipt_received.connect(_on_receipt)
@@ -96,6 +107,11 @@ func _refresh_buildings() -> void:
 		var ready_at: int = building.reaches_at((building.buffer_cap + 1) / 2, now)
 		var ready: bool = state.account.tutorial_done and ready_at >= 0 and ready_at <= now
 		view.set_bubble(def.produces if def != null and ready else "")
+		if building.type_id == IslandState.NEST and state.account.tutorial_done:
+			view.set_bubble(BuildingView.EGG_READY if HatchRules.ready_count(state, now) > 0 else "")
+			for job: JobState in state.jobs_of(JobState.Kind.INCUBATE):
+				if job.end_at > now and (next == 0 or job.end_at < next):
+					next = job.end_at
 		if ready_at > now and (next == 0 or ready_at < next):
 			next = ready_at
 	_on_camera_moved()
@@ -206,6 +222,9 @@ func _on_target(target: WorldTarget) -> void:
 			if building.buffer_at(Session.server_now()) * 2 >= building.buffer_cap and building.is_producer():
 				Session.send(BuildRules.COLLECT, target.id)
 				return
+			if building.type_id == IslandState.NEST and HatchRules.ready_count(Session.state, Session.server_now()) > 0:
+				Router.open("hatch")
+				return
 			_hud.set_bottom_visible(false)
 			_card.show_building(target.id)
 		WorldTarget.Kind.DRAGON:
@@ -295,15 +314,20 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 	for id: String in receipt.satiety_after:
 		if _dragons.has(id):
 			_dragons[id].eat()
-	var gains: PackedStringArray = []
-	for id: String in receipt.balance_delta:
-		if receipt.balance_delta[id] > 0:
-			gains.append("+%s %s" % [I18n.number(receipt.balance_delta[id]), I18n.t("res." + id)])
-	if not gains.is_empty():
-		_notice.say("  ".join(gains))
+	var text: String = ReceiptText.of(receipt, Session.state)
+	if not text.is_empty():
+		_notice.say(text)
+	if receipt.new_dragon != null and receipt.tutorial_event.is_empty():
+		_hatched = receipt
+		Router.clear()
+		Router.open("reveal")
 	if receipt.tutorial_event == "egg_hatched" or receipt.tutorial_event == "dragon_1_id":
 		for id: String in _dragons:
 			_dragons[id].cheer()
+
+
+func _make_reveal() -> Control:
+	return HatchReveal.new(_hatched)
 
 
 func _on_rejected(code: String) -> void:

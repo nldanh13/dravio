@@ -94,3 +94,28 @@ func countdown(seconds: int) -> String:
 	if left >= 3600:
 		return ("%dg %dp" if vi else "%dh %dm") % [left / 3600, left % 3600 / 60]
 	return "%02d:%02d" % [left / 60, left % 60]
+
+
+## Độ dài cố định (giá thời gian), gọn hơn đồng hồ đếm ngược.
+func duration(seconds: int) -> String:
+	if seconds >= 3600:
+		return countdown(seconds)
+	var unit: String = "p" if locale == "vi" else "m"
+	if seconds < 60:
+		return "%ds" % maxi(0, seconds)
+	return "%d%s" % [seconds / 60, unit] if seconds % 60 == 0 else "%d%s %ds" % [seconds / 60, unit, seconds % 60]
+
+
+## Số lẻ tối đa hai chữ số, bỏ số 0 thừa.
+func decimal(value: float) -> String:
+	var text: String = ("%.2f" % value).rstrip("0").rstrip(".")
+	return text.replace(".", ",") if locale == "vi" else text
+
+
+## Tuổi của một sự việc: phút, giờ, ngày, làm tròn xuống.
+func ago(seconds: int) -> String:
+	if seconds < 3600:
+		return t("ui.time.minutes", {"n": str(maxi(1, seconds / 60))})
+	if seconds < 86400:
+		return t("ui.time.hours", {"n": str(seconds / 3600)})
+	return t("ui.time.days", {"n": str(seconds / 86400)})

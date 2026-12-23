@@ -1,40 +1,97 @@
 class_name DragonListScreen
 extends GameWindow
+## Đàn rồng: trên đảo, tất cả, Khu bảo tồn. Chạm một rồng để mở hồ sơ. Tham số tùy chọn: `species` chỉ hiện một loài.
+
+const TABS: Array[String] = ["active", "all", "preserved"]
+## Dưới mức này nút cho ăn cả đàn mới có việc để làm.
+const HUNGRY: int = 25
+
+var _tab: String = "active"
 
 
 func _init() -> void:
-	super("ui.dlist.title")
+	super("ui.hud.main.dragons")
+
+
+func _ready() -> void:
+	if args.has("species"):
+		_tab = "all"
+	super()
 
 
 func _title_text() -> String:
-	return I18n.t(title_key, {"n": str(Session.state.dragons.size()), "cap": str(Session.state.active_cap)})
+	return I18n.name_of(Catalog.p1().species(args["species"] as String).name) if args.has("species") else super()
 
 
 func _render(state: IslandState) -> void:
 	UiKit.clear(body)
-	if state.dragons.is_empty():
-		body.add_child(UiKit.label(I18n.t("ui.godot.empty_dragons"), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
-		return
+	if not args.has("species"):
+		body.add_child(_head(state))
+	var dragons: Array[DragonState] = []
+	if _tab != "preserved":
+		dragons.append_array(state.dragons)
+	if _tab != "active":
+		dragons.append_array(state.preserved)
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
+	for dragon: DragonState in dragons:
+		if not args.has("species") or dragon.species_id == args["species"]:
+			grid.add_child(_card(dragon, state))
+	if grid.get_child_count() == 0:
+		grid.free()
+		body.add_child(UiKit.label(I18n.t("ui.dlist.empty_preserved" if _tab == "preserved" else "ui.godot.empty_dragons"), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
+		return
+	body.add_child(keep_scroll("dragons_" + _tab, grid))
+
+
+func _head(state: IslandState) -> Control:
+	var captions: PackedStringArray = [
+		I18n.t("ui.dlist.tab.active", {"n": str(state.dragons.size()), "cap": str(state.active_cap)}),
+		I18n.t("ui.dlist.tab.all", {"n": str(state.owned_count()), "cap": str(HatchRules.owned_cap(state.account.hq_level))}),
+		I18n.t("ui.dlist.tab.preserved", {"n": str(state.preserved.size())}),
+	]
+	var line: HBoxContainer = UiKit.tabs(TABS, captions, _tab, _set_tab, 180)
+	line.add_child(UiKit.spacer())
+	var food: int = 0
 	for dragon: DragonState in state.dragons:
-		grid.add_child(_card(dragon))
-	body.add_child(UiKit.scroll(grid))
+		if dragon.satiety < HUNGRY:
+			food += dragon.feed_cost()
+	if food > 0 and _tab != "preserved":
+		line.add_child(UiKit.button(I18n.t("ui.dlist.feed_all", {"food": I18n.number(food)}), Session.send.bind("UI_island_feed_all", "", "")))
+	return line
 
 
-func _card(dragon: DragonState) -> Control:
+func _card(dragon: DragonState, state: IslandState) -> Control:
 	var content: HBoxContainer = UiKit.row(16)
-	content.add_child(UiKit.image(Art.species(dragon.species_id), 120))
+	content.add_child(UiKit.portrait(dragon.species_id, dragon.rarity, 100))
 	var info: VBoxContainer = UiKit.column(6)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.add_child(UiKit.label(dragon.display_name(I18n.locale), "HeadingLabel"))
-	info.add_child(UiKit.label(BottomCard.dragon_line(dragon), "SoftLabel"))
-	info.add_child(BottomCard.satiety_bar(dragon))
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	var title: Label = UiKit.label(dragon.display_name(I18n.locale), "HeadingLabel")
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	info.add_child(title)
+	var traits: HBoxContainer = UiKit.row(8)
+	traits.add_child(UiKit.image(Art.element(dragon.element), 28))
+	var stage: Label = UiKit.label("%s · %s" % [I18n.t("ui.hud.level", {"n": str(dragon.level)}), I18n.t(dragon.age_key())], "SoftLabel")
+	stage.add_theme_font_size_override("font_size", 20)
+	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stage.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	traits.add_child(stage)
+	info.add_child(traits)
+	var active: bool = state.dragon(dragon.id) != null
+	info.add_child(BottomCard.satiety_bar(dragon) if active else UiKit.label(I18n.t("ui.dlist.chip.preserved"), "SoftLabel") as Control)
 	content.add_child(info)
-	var feed: Button = UiKit.button(I18n.t("ui.btn.feed" if dragon.satiety < 100 else "ui.reason.full"), Session.send.bind("UI_dragon_profile_feed", dragon.id, ""))
-	feed.disabled = dragon.satiety >= 100
-	feed.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	content.add_child(feed)
-	var card: PanelContainer = UiKit.panel("CardPanel", content)
+	if active:
+		var feed: Button = UiKit.button(I18n.t("ui.btn.feed" if dragon.satiety < 100 else "ui.reason.full"), Session.send.bind("UI_dragon_profile_feed", dragon.id, ""))
+		feed.disabled = dragon.satiety >= 100
+		feed.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		content.add_child(feed)
+	var card: Button = UiKit.cell(content, Router.open.bind("dragon", {"id": dragon.id}))
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.accessibility_name = dragon.display_name(I18n.locale)
 	return card
+
+
+func _set_tab(tab: String) -> void:
+	_tab = tab
+	render()

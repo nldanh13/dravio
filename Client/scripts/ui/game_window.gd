@@ -4,10 +4,25 @@ extends Control
 ## Lớp con ghi đè [method _render]; hàm này chỉ chạy lại khi đảo đổi, khi đổi ngôn ngữ hoặc khi hiện lại.
 
 var title_key: String = ""
+## Tham số từ [method Router.open], có sẵn trước lần dựng đầu.
+var args: Dictionary = {}
 var body: VBoxContainer
 var _title: Label
+var _chip: Label
+var _chip_strip: PanelContainer
 var _close: Button
 var _revision: int = -1
+var _dialog: Control
+var _build_dialog: Callable
+## Vị trí cuộn theo tên, giữ qua các lần dựng lại.
+var _scrolls: Dictionary[String, ScrollContainer] = {}
+var _clock: Timer
+var _countdowns: Array[Countdown] = []
+
+## Đồng hồ đếm ngược đang hiện: chỉ gán lại chữ, tới giờ thì dựng lại màn.
+class Countdown extends RefCounted:
+	var end_at: int = 0
+	var update: Callable
 
 
 func _init(p_title_key: String) -> void:
@@ -30,14 +45,21 @@ func _ready() -> void:
 	add_child(window)
 	var header: HBoxContainer = UiKit.row()
 	_title = UiKit.label("", "TitleLabel")
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title)
+	_chip = UiKit.label("", "NumberLabel")
+	_chip_strip = UiKit.panel("ChipPanel", _chip)
+	_chip_strip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(_chip_strip)
+	header.add_child(UiKit.spacer())
 	_close = UiKit.symbol_button("×", "ui.btn.close", Router.back)
 	header.add_child(_close)
 	content.add_child(header)
 	body = UiKit.column()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(body)
+	_clock = Timer.new()
+	_clock.timeout.connect(_on_clock)
+	add_child(_clock)
 	Session.state_changed.connect(_on_state)
 	I18n.language_changed.connect(_on_language)
 	render()
@@ -47,18 +69,161 @@ func render() -> void:
 	if Session.state == null:
 		return
 	_revision = Session.state.revision
+	_countdowns.clear()
 	_title.text = _title_text()
+	_chip.text = _chip_text()
+	_chip_strip.visible = not _chip.text.is_empty()
 	_close.text = "×" if Router.depth() <= 1 else "‹"
 	_close.accessibility_name = I18n.t("ui.btn.close" if Router.depth() <= 1 else "ui.btn.back")
 	_render(Session.state)
+	if _dialog != null:
+		_draw_dialog()
+	if _countdowns.is_empty():
+		_clock.stop()
+	elif _clock.is_stopped():
+		_clock.start(1.0)
 
 
 func _title_text() -> String:
 	return I18n.t(title_key)
 
 
+## Con số nhỏ cạnh tiêu đề; rỗng thì ẩn.
+func _chip_text() -> String:
+	return ""
+
+
 func _render(_state: IslandState) -> void:
 	pass
+
+
+## Đếm ngược tới [param end_at]. [param update] nhận số giây còn lại, chạy ngay một lần rồi mỗi giây.
+func count_down(end_at: int, update: Callable) -> void:
+	if end_at <= Session.server_now():
+		update.call(0)
+		return
+	var item: Countdown = Countdown.new()
+	item.end_at = end_at
+	item.update = update
+	_countdowns.append(item)
+	update.call(end_at - Session.server_now())
+
+
+## Vùng cuộn giữ nguyên vị trí khi màn dựng lại.
+func keep_scroll(id: String, content: Control) -> ScrollContainer:
+	var offset: int = _scrolls[id].scroll_vertical if _scrolls.has(id) and is_instance_valid(_scrolls[id]) else 0
+	var scroll: ScrollContainer = UiKit.scroll(content)
+	_scrolls[id] = scroll
+	if offset > 0:
+		scroll.get_v_scroll_bar().changed.connect(scroll.set_v_scroll.bind(offset), CONNECT_ONE_SHOT)
+	return scroll
+
+
+# ── Hộp thoại ───────────────────────────────────────────────────────────────
+
+## Mở hộp thoại trên màn này. [param build] nhận một cột trống và chạy lại mỗi khi màn dựng lại;
+## nó tự gọi [method close_dialog] khi nội dung không còn hợp lệ.
+func open_dialog(build: Callable) -> void:
+	close_dialog()
+	_build_dialog = build
+	_dialog = Control.new()
+	UiKit.fill(_dialog)
+	add_child(_dialog)
+	_draw_dialog()
+	AudioManager.play(AudioManager.Cue.PANEL_OPEN)
+
+
+## Trả true nếu có hộp thoại vừa được đóng.
+func close_dialog() -> bool:
+	if _dialog == null:
+		return false
+	remove_child(_dialog)
+	_dialog.queue_free()
+	_dialog = null
+	return true
+
+
+## Router hỏi trước khi đóng màn; trả true nghĩa là nút lùi đã được dùng để đóng hộp thoại.
+func on_back() -> bool:
+	return close_dialog()
+
+
+## Hỏi lại trước một lệnh tốn tài nguyên. Các dòng do [param lines] dựng để luôn khớp trạng thái mới nhất.
+func confirm(title: String, lines: Callable, ok: String, action: Callable) -> void:
+	open_dialog(func(column: VBoxContainer) -> void:
+		column.add_child(UiKit.label(title, "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+		lines.call(column)
+		column.add_child(dialog_actions(ok, action)))
+
+
+## Chọn một rồng trong danh sách. [param block] trả lý do không chọn được (rỗng nếu được),
+## [param action] nhận rồng và trả true khi xong việc để đóng hộp thoại.
+func pick_dragon(title: String, dragons: Array[DragonState], block: Callable, action: Callable) -> void:
+	open_dialog(func(column: VBoxContainer) -> void:
+		column.add_child(UiKit.label(title, "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+		var list: VBoxContainer = UiKit.column(10)
+		for dragon: DragonState in dragons:
+			var reason: String = block.call(dragon)
+			var line: HBoxContainer = UiKit.row(14)
+			line.add_child(UiKit.portrait(dragon.species_id, dragon.rarity, 72))
+			var info: VBoxContainer = UiKit.column(0)
+			info.alignment = BoxContainer.ALIGNMENT_CENTER
+			info.add_child(UiKit.label(dragon.display_name(I18n.locale), "NumberLabel"))
+			var level: String = "%s · %s" % [I18n.t("ui.hud.level", {"n": str(dragon.level)}), I18n.t(dragon.age_key())]
+			info.add_child(UiKit.label(level if reason.is_empty() else reason, "SoftLabel"))
+			line.add_child(info)
+			var pick: Button = UiKit.cell(line, func() -> void:
+				if action.call(dragon) == true:
+					close_dialog(), false, 8)
+			pick.disabled = not reason.is_empty()
+			list.add_child(pick)
+		var scroll: ScrollContainer = keep_scroll("pick_dragon", list)
+		scroll.custom_minimum_size.y = 340
+		column.add_child(scroll)
+		var cancel: Button = UiKit.button(I18n.t("ui.btn.cancel"), close_dialog)
+		cancel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		column.add_child(cancel))
+
+
+## Hàng nút Hủy và nút chính. Lệnh gửi được thì hộp thoại đóng.
+func dialog_actions(ok: String, action: Callable, disabled: bool = false) -> HBoxContainer:
+	var line: HBoxContainer = UiKit.row(20)
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	line.add_child(UiKit.button(I18n.t("ui.btn.cancel"), close_dialog))
+	var button: Button = UiKit.button(ok, func() -> void:
+		if action.call() == true:
+			close_dialog(), "PrimaryButton")
+	button.disabled = disabled
+	line.add_child(button)
+	return line
+
+
+func _draw_dialog() -> void:
+	UiKit.clear(_dialog)
+	var scrim: ColorRect = ColorRect.new()
+	scrim.color = Palette.SCRIM
+	UiKit.fill(scrim)
+	scrim.gui_input.connect(_on_scrim_input)
+	_dialog.add_child(scrim)
+	var column: VBoxContainer = UiKit.column(16)
+	column.custom_minimum_size.x = 620
+	var panel: PanelContainer = UiKit.panel("WindowPanel", column)
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_dialog.add_child(panel)
+	_build_dialog.call(column)
+
+
+func _on_clock() -> void:
+	if not is_visible_in_tree():
+		return
+	var now: int = Session.server_now()
+	for item: Countdown in _countdowns:
+		if item.end_at <= now:
+			render()
+			return
+		item.update.call(item.end_at - now)
 
 
 func _on_state(state: IslandState) -> void:

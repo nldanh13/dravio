@@ -45,7 +45,7 @@ node Client/tools/check-toolchain.mjs                         # đúng phiên b�
 | Thư mục | Nội dung |
 |---|---|
 | `scripts/core` | Kết nối, mã hóa gói tin, phiên chơi, lưu lệnh đang chờ, ngôn ngữ, cài đặt, âm thanh |
-| `scripts/domain` | Đọc danh mục và tính phần hiển thị: hướng dẫn, nhiệm vụ, ô xây, luật ra trận, đọc nhật ký trận |
+| `scripts/domain` | Đọc danh mục và tính phần hiển thị: hướng dẫn, nhiệm vụ, ô xây, ấp, lai, kỹ năng, trang bị, túi, thư, luật ra trận, đọc nhật ký trận |
 | `scripts/world` | Đảo 3D, camera, công trình, rồng, sân đấu và kẻ địch |
 | `assets/models` | 9 công trình, 30 loài rồng và chuyển động, sinh bằng `tools/build_models.gd`, không sửa tay |
 | `scripts/ui` | Bộ khung giao diện, HUD và các màn hình |
@@ -65,13 +65,12 @@ Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 
 ## Đã có
 
-Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, bảy chuyển động), xây và nâng công trình, thu hoạch, cho rồng ăn, danh sách rồng, nhận nhiệm vụ, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), cài đặt, tiếng Việt và tiếng Anh, nhạc ngày, đêm và trận, tiếng biển, 21 hiệu ứng âm thanh, rung, bản APK, tự nối lại và gửi lại lệnh dang dở đúng một lần.
+Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, bảy chuyển động), xây và nâng công trình, thu hoạch, cho rồng ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, trang bị, di truyền), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), cài đặt, tiếng Việt và tiếng Anh, nhạc ngày, đêm và trận, tiếng biển, 21 hiệu ứng âm thanh, rung, bản APK, tự nối lại và gửi lại lệnh dang dở đúng một lần.
 
 ## Chưa có
 
-- Ấp trứng ngoài hướng dẫn, lai rồng.
-- Hồ sơ rồng, kỹ năng, trang bị, chế tạo.
-- Túi đồ, thư, Sách rồng, thành tựu, hồ sơ thủ lĩnh.
+- Thành tựu, hồ sơ thủ lĩnh, cây phả hệ, dùng xúc tác tăng trưởng.
+- Ảnh riêng cho vật phẩm, trang bị và trứng: đang vẽ bằng mã trong `scripts/ui/glyph.gd`.
 - Chế độ vương quốc (Realm) và ký gói tin phiên.
 - Tiếng rồng riêng theo loài và tuổi.
 - Model 3D của họa sĩ: rồng và công trình đang dùng model tự dựng từ `tools/models`, chưa qua duyệt mỹ thuật; kẻ địch còn là khối dựng bằng mã.

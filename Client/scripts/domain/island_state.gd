@@ -69,6 +69,54 @@ func dragon(id: String) -> DragonState:
 	return null
 
 
+func preserved_dragon(id: String) -> DragonState:
+	for item: DragonState in preserved:
+		if item.id == id:
+			return item
+	return null
+
+
+## Rồng trên đảo hoặc trong Khu bảo tồn.
+func any_dragon(id: String) -> DragonState:
+	var found: DragonState = dragon(id)
+	return found if found != null else preserved_dragon(id)
+
+
+func owned_count() -> int:
+	return dragons.size() + preserved.size()
+
+
+func egg(id: String) -> EggState:
+	for item: EggState in eggs:
+		if item.id == id:
+			return item
+	return null
+
+
+func gear_by_id(id: String) -> GearState:
+	for item: GearState in gear:
+		if item.id == id:
+			return item
+	return null
+
+
+func item_count(id: String) -> int:
+	return inventory.get(id, 0)
+
+
+func nest_level() -> int:
+	var nest: BuildingState = building_of_type(NEST)
+	return nest.level if nest != null else 0
+
+
+func jobs_of(kind: JobState.Kind) -> Array[JobState]:
+	var out: Array[JobState] = []
+	for job: JobState in jobs:
+		if job.kind == kind:
+			out.append(job)
+	return out
+
+
 func construction_job(building_id: String) -> JobState:
 	for job: JobState in jobs:
 		if job.is_construction() and job.target_id == building_id:

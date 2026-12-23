@@ -1,6 +1,6 @@
 extends Node
 ## Autoload `Router`: ngăn xếp màn con, tối đa hai lớp (NAV_SHALLOW_V1).
-## Màn thứ ba thay màn trên cùng; mở lại màn đang có thì quay về nó. Nút Back của Android đóng từng lớp.
+## Màn thứ ba thay màn trên cùng; mở lại màn đang có thì quay về nó. Nút Back của Android đóng hộp thoại trước, rồi từng lớp.
 
 signal opened(screen: Control)
 signal emptied
@@ -37,7 +37,8 @@ func current() -> String:
 	return _ids[-1] if not _ids.is_empty() else ""
 
 
-func open(id: String) -> void:
+## [param args] đến tay màn qua [member GameWindow.args] trước khi màn dựng lần đầu.
+func open(id: String, args: Dictionary = {}) -> void:
 	if not _factories.has(id) or _host == null:
 		push_error("Unknown screen: " + id)
 		return
@@ -47,6 +48,8 @@ func open(id: String) -> void:
 	if not _screens.is_empty():
 		_screens[-1].hide()
 	var screen: Control = _factories[id].call()
+	if screen is GameWindow:
+		(screen as GameWindow).args = args
 	_ids.append(id)
 	_screens.append(screen)
 	_host.add_child(screen)
@@ -58,7 +61,7 @@ func back() -> void:
 	if _ids.is_empty():
 		exit_requested.emit()
 		return
-	# Màn có thể tự dùng nút lùi, ví dụ trận đang phát thì lùi là Bỏ qua.
+	# Màn có thể tự dùng nút lùi, ví dụ trận đang phát thì lùi là Bỏ qua, có hộp thoại thì đóng hộp thoại.
 	if _screens[-1].has_method(&"on_back") and _screens[-1].call(&"on_back") == true:
 		return
 	_pop()

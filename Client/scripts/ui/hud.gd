@@ -5,6 +5,8 @@ extends Control
 
 const RESOURCES: Array[String] = ["gold", "food", "wood", "stone", "crystal", "diamond"]
 const PVE_HQ: int = 3
+const BAG_HQ: int = 2
+const CODEX_HQ: int = 3
 const CRYSTAL_HQ: int = 10
 
 var _name: Label
@@ -21,6 +23,10 @@ var _badge_text: Label
 var _nav: HBoxContainer
 var _pve: Control
 var _settings: Button
+var _side: VBoxContainer
+var _codex: Control
+var _mail_badge: PanelContainer
+var _mail_count: Label
 
 
 func _ready() -> void:
@@ -43,6 +49,7 @@ func rebuild() -> void:
 	_nav.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_nav.position -= Vector2(20, 20)
 	add_child(_nav)
+	_build_side()
 
 
 func refresh(state: IslandState) -> void:
@@ -60,6 +67,12 @@ func refresh(state: IslandState) -> void:
 	_nav.visible = not learning
 	_goal.visible = not learning
 	_pve.visible = account.hq_level >= PVE_HQ
+	_side.visible = not learning and account.hq_level >= BAG_HQ
+	_codex.visible = account.hq_level >= CODEX_HQ
+	var letters: int = MailRules.unclaimed_count(state, Session.server_now())
+	_mail_badge.visible = letters > 0
+	_mail_count.text = str(letters)
+	_mail_badge.reset_size()
 	var claimable: int = QuestRules.claimable_count(state)
 	_badge.visible = claimable > 0
 	_badge_text.text = str(claimable)
@@ -138,17 +151,55 @@ func _build_goal() -> void:
 	_goal_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_goal_text.add_theme_font_size_override("font_size", 22)
 	line.add_child(_goal_text)
-	_badge_text = UiKit.label("", "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER)
-	_badge_text.add_theme_constant_override("outline_size", 0)
-	_badge = UiKit.panel("BadgePanel", _badge_text)
-	_badge.custom_minimum_size.x = 30
-	_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_badge_text = _badge_label()
+	_badge = _badge_panel(_badge_text)
 	line.add_child(_badge)
 	_goal.add_child(line)
 	_goal.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_goal.position += Vector2(16, -24)
 	add_child(_goal)
+
+
+## Túi, thư và Sách rồng dọc cạnh phải, dưới nút cài đặt.
+func _build_side() -> void:
+	_side = UiKit.column(4)
+	_side_button("bag")
+	var mail: Control = _side_button("mail")
+	_mail_count = _badge_label()
+	_mail_badge = _badge_panel(_mail_count)
+	_mail_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_mail_badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	mail.get_child(0).add_child(_mail_badge)
+	_codex = _side_button("codex")
+	_side.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_side.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_side.position += Vector2(-16, 104)
+	add_child(_side)
+
+
+func _side_button(id: String) -> Control:
+	var caption: String = I18n.t("ui.hud.side." + id)
+	var stack: VBoxContainer = UiKit.column(-6)
+	stack.add_child(UiKit.round_button(Art.hud(id), caption, Router.open.bind(id), 80))
+	var text: Label = UiKit.label(caption, "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	text.add_theme_font_size_override("font_size", 19)
+	stack.add_child(text)
+	_side.add_child(stack)
+	return stack
+
+
+static func _badge_label() -> Label:
+	var text: Label = UiKit.label("", "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	text.add_theme_constant_override("outline_size", 0)
+	return text
+
+
+static func _badge_panel(text: Label) -> PanelContainer:
+	var badge: PanelContainer = UiKit.panel("BadgePanel", text)
+	badge.custom_minimum_size.x = 30
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return badge
 
 
 func _nav_button(icon: String, caption_key: String, screen: String) -> Control:

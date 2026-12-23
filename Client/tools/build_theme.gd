@@ -39,6 +39,12 @@ func _initialize() -> void:
 	_button(theme, "TabButton", bold, 24, _pill(Palette.PANEL.darkened(0.04)), _pill(Palette.PANEL),
 		_pill(Palette.SELECTED), _pill(Color(Palette.RAISED, 0.5)))
 
+	# Ô trong lưới: chỉ đậm hơn nền một tông, không viền; ô đang chọn vàng nhạt.
+	theme.set_type_variation("CellButton", "Button")
+	var cell: StyleBoxFlat = _flat(Palette.RAISED.lightened(0.35), 14, 0, false)
+	var chosen: StyleBoxFlat = _flat(Palette.SELECTED, 14, 0, false)
+	_button(theme, "CellButton", bold, 22, cell, _flat(Palette.RAISED.lightened(0.5), 14, 0, false), chosen, _flat(Color(Palette.RAISED, 0.3), 14, 0, false))
+
 	theme.set_stylebox("panel", "PanelContainer", _flat(Palette.PANEL, 22, 20, true))
 	theme.set_type_variation("CardPanel", "PanelContainer")
 	theme.set_stylebox("panel", "CardPanel", _flat(Palette.RAISED, 18, 16, false))
@@ -47,6 +53,11 @@ func _initialize() -> void:
 	strip.content_margin_left = 16
 	strip.content_margin_right = 16
 	theme.set_stylebox("panel", "StripPanel", strip)
+	theme.set_type_variation("ChipPanel", "PanelContainer")
+	var chip: StyleBoxFlat = _flat(Palette.RAISED, 18, 4, false)
+	chip.content_margin_left = 14
+	chip.content_margin_right = 14
+	theme.set_stylebox("panel", "ChipPanel", chip)
 	theme.set_type_variation("BadgePanel", "PanelContainer")
 	var badge: StyleBoxFlat = _flat(Palette.DANGER, 14, 0, false)
 	badge.content_margin_left = 8

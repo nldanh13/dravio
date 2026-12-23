@@ -18,13 +18,19 @@ static func hud(id: String) -> Texture2D:
 	return texture("icon.hud." + id)
 
 
+static func element(id: String) -> Texture2D:
+	return texture("icon.element." + id)
+
+
+## Skin chưa có khung cho mọi bậc; bậc thiếu dùng khung Phổ thông.
+static func rarity_frame(id: String) -> Texture2D:
+	var frame: Texture2D = texture("frame.rarity." + id)
+	return frame if frame != null else texture("frame.rarity.Common")
+
+
 static func building(type_id: String) -> Texture2D:
 	return texture("portrait.building." + type_id)
 
 
 static func species(id: String) -> Texture2D:
 	return texture("portrait.species." + id)
-
-
-static func element(id: String) -> Texture2D:
-	return texture("icon.element." + id)
