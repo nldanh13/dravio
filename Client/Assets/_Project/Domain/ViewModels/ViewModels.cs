@@ -141,6 +141,8 @@ namespace Dravio.Domain.ViewModels
     {
         public DragonCardVM Card;
         public string IdentityText;
+        /// <summary>Tên rồng; đã đặt tên riêng thì kèm tên loài.</summary>
+        public string TitleText;
         public string LevelText;
         public string XpText;
         public float Xp01;
@@ -405,6 +407,8 @@ namespace Dravio.Domain.ViewModels
         public string AmountText;
         public string NameText;
         public string Initial;
+        /// <summary>Nhóm biểu tượng của thưởng không phải tài nguyên: loại vật phẩm trong catalog, "leader_xp" hoặc "egg".</summary>
+        public string Category;
     }
 
     /// <summary>quest.row (H05 §5, S50 §3).</summary>
@@ -905,6 +909,8 @@ namespace Dravio.Domain.ViewModels
     {
         public int Index;
         public string SkillId;
+        /// <summary>Kỹ năng công việc (xây, sản xuất) chứ không phải chiến đấu: để chọn biểu tượng ô.</summary>
+        public bool Work;
         public string NameText;
         public string LevelText;
         public bool Locked;

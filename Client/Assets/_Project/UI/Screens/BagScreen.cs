@@ -19,7 +19,9 @@ namespace Dravio.UI.Screens
     /// </summary>
     public sealed class BagScreen : ViewBase
     {
-        const float Cell = 96, MinCell = 76, MaxCell = 124, SearchH = 48;
+        const float Cell = 96, MinCell = 76, SearchH = 48;
+        /// <summary>Lưới đúng 4 cột ở cả 16:9 lẫn 20:9; ô giãn theo bề ngang cột giữa. Màn quá hẹp mới bớt cột.</summary>
+        const int Columns = 4;
         // Ba cột cố định 18% · 47% · 35% (đặc tả 22/12): tab dọc · lưới 4 cột · chi tiết.
         const float TabsEnd = 0.18f, GridEnd = 0.65f;
         // Ô giãn để lưới phủ kín bề ngang cột giữa, không để dải trống bên phải (đánh giá 22/12).
@@ -98,8 +100,8 @@ namespace Dravio.UI.Screens
             if (w <= 0 || Mathf.Abs(w - _gridWidth) < 1) return;
             _gridWidth = w;
             float sp = Tokens.Space2;
-            int cols = Mathf.Max(1, Mathf.FloorToInt((w + sp) / (MinCell + sp)));
-            _cellW = Mathf.Clamp((w - sp * (cols - 1)) / cols, MinCell, MaxCell);
+            int cols = Mathf.Clamp(Mathf.FloorToInt((w + sp) / (MinCell + sp)), 1, Columns);
+            _cellW = Mathf.Max(1, Mathf.Floor((w - sp * (cols - 1)) / cols));
             if (_cellsRoot != null && _vm != null) RefreshCells();
         }
 

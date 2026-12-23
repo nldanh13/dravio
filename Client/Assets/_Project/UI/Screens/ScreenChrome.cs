@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace Dravio.UI.Screens
 {
     /// <summary>
-    /// Cây node chuẩn của màn L3 (H01 §3): nền, TopBar 56 (Back · Title · TopRight · Close), Body,
+    /// Cây node chuẩn của màn L3 (H01 §3): nền, TopBar 52 (Back · Title · TopRight · Close), Body,
     /// PrimaryAction neo DP cách mép 16 dp. Nền tràn viền; nội dung nằm trong safe area.
     /// </summary>
     public sealed class ScreenChrome
@@ -16,6 +16,8 @@ namespace Dravio.UI.Screens
         public RectTransform Safe;
         public RectTransform TopBar;
         public Text Title;
+        /// <summary>Chip trạng thái nhỏ đứng ngay sau tiêu đề (vd. "Đã mở 1/30 loài"); null khi màn không dùng.</summary>
+        public RectTransform TitleChip;
         public RectTransform TopRight;
         public RectTransform Body;
         public RectTransform PrimaryHost;
@@ -84,8 +86,8 @@ namespace Dravio.UI.Screens
         UiButton _back, _close;
         UiRoot _root;
         CanvasGroup _backGroup;
-        /// <summary>Hàng tiêu đề 40 dp (nút ‹ × vẫn có ô chạm 48 tràn đều hai phía).</summary>
-        const float RowHeight = 40;
+        /// <summary>Hàng tiêu đề 48 dp + lề 2 dp hai phía: thanh trên cao đúng 52 dp ở mọi màn, có hay không có nút phụ.</summary>
+        const float RowHeight = 48;
         readonly List<RectTransform> _actions = new List<RectTransform>();
         readonly List<RectTransform> _primary = new List<RectTransform>();
         readonly List<float> _widths = new List<float>();
@@ -195,12 +197,23 @@ namespace Dravio.UI.Screens
             float actionWidth = 0;
             foreach (var action in _actions) actionWidth += DesiredWidth(action);
             if (_actions.Count > 1) actionWidth += (_actions.Count - 1) * Tokens.Space2;
-            bool inline = _actions.Count > 0 && c.Title.preferredWidth + Tokens.Space2 + actionWidth <= titleWidth;
+            bool chip = c.TitleChip != null && c.TitleChip.gameObject.activeSelf;
+            float chipWidth = chip ? DesiredWidth(c.TitleChip) : 0;
+            float chipSpace = chip ? chipWidth + Tokens.Space2 : 0;
+            bool inline = _actions.Count > 0 && c.Title.preferredWidth + chipSpace + Tokens.Space2 + actionWidth <= titleWidth;
             if (inline) titleWidth -= actionWidth + Tokens.Space2;
-            float titleHeight = Ui.TextHeight(c.Title, titleWidth, RowHeight);
+            // Có chip thì chữ tiêu đề chỉ rộng vừa nó để chip đứng sát bên.
+            float textWidth = chip ? Mathf.Min(Mathf.Ceil(c.Title.preferredWidth) + 1, Mathf.Max(1, titleWidth - chipSpace)) : titleWidth;
+            float titleHeight = Ui.TextHeight(c.Title, textWidth, RowHeight);
             float actionHeight = _actions.Count == 0 ? 0 : Flow(_actions, inline ? actionWidth : innerWidth, true);
             float firstHeight = inline ? Mathf.Max(titleHeight, actionHeight) : titleHeight;
-            Place(c.Title.rectTransform, Ui.TopLeft, new Vector2(8 + left, -2), new Vector2(titleWidth, firstHeight));
+            Place(c.Title.rectTransform, Ui.TopLeft, new Vector2(8 + left, -2), new Vector2(textWidth, firstHeight));
+            if (chip)
+            {
+                float chipHeight = LayoutUtility.GetPreferredHeight(c.TitleChip);
+                Place(c.TitleChip, Ui.TopLeft, new Vector2(8 + left + textWidth + Tokens.Space2, -2 - (firstHeight - chipHeight) * 0.5f),
+                    new Vector2(chipWidth, chipHeight));
+            }
             Place((RectTransform)_back.transform, Ui.TopLeft, new Vector2(8, -2 - (firstHeight - 48) * 0.5f), new Vector2(48, 48));
             Place((RectTransform)_close.transform, Ui.TopRight, new Vector2(-8, -2 - (firstHeight - 48) * 0.5f), new Vector2(48, 48));
             float headerHeight = firstHeight + 4;

@@ -115,6 +115,34 @@ namespace Dravio.UI.Kit
             shadow.effectDistance = new Vector2(0, -3);
         }
 
+        /// <summary>Viền nâu nhạt của viên nút phụ (lọc, sắp xếp, đổi chế độ): thấy được mép mà không thành khung dây sẫm.</summary>
+        public static Color SoftStroke => Color.Lerp(Tokens.TextSecondary, Tokens.BgRaised, 0.55f);
+
+        /// <summary>Nền ô con không viền: kem đậm hơn nền màn một tông; ô khóa hoặc trống nhạt hơn nửa bậc.</summary>
+        public static Color CellFill(bool dim) => dim ? Color.Lerp(Tokens.BgPanelOpaque, Tokens.BgRaised, 0.5f) : Tokens.BgRaised;
+
+        /// <summary>
+        /// Chữ dài hơn một dòng thì ngắt ở khoảng trắng cho hai dòng cân nhất ("Rồng / Dương Xỉ"), không để rớt lẻ một chữ.
+        /// Vẫn không vừa hai dòng thì giữ nguyên để tự xuống dòng như thường.
+        /// </summary>
+        public static void BalanceLines(Text t, float width)
+        {
+            string source = t.text;
+            if (string.IsNullOrEmpty(source) || t.preferredWidth <= width) return;
+            string best = null;
+            float bestWidth = width;
+            for (int i = source.IndexOf(' '); i >= 0; i = source.IndexOf(' ', i + 1))
+            {
+                string candidate = source.Substring(0, i) + "\n" + source.Substring(i + 1);
+                t.text = candidate;
+                float w = t.preferredWidth;
+                if (w > bestWidth) continue;
+                bestWidth = w;
+                best = candidate;
+            }
+            t.text = best ?? source;
+        }
+
         /// <summary>Thẻ/ô nổi trên nền màn: nền BgRaised bo góc + bóng ấm, không khung art.</summary>
         public static Image Card(Transform parent, string name, float radius = Tokens.RadiusM, bool raycast = false)
         {
@@ -214,7 +242,8 @@ namespace Dravio.UI.Kit
                 Skin.Apply(b.Background, "button." + kind.ToString().ToLowerInvariant());
             if (kind == ButtonKind.Secondary || kind == ButtonKind.Flat) SoftShadow(b.Background);
 
-            b.Outline = Ring(bgRt, "Outline", Tokens.TextSecondary, kind == ButtonKind.Round ? 64 : radius, 2f);
+            b.Outline = Ring(bgRt, "Outline", Tokens.TextSecondary, kind == ButtonKind.Round ? 64 : radius,
+                kind == ButtonKind.Secondary && !DisplaySettings.HighContrast ? 1.5f : 2f);
 
             // Nút biểu tượng của HUD đảo (cột phải, thẻ mục tiêu có Việc cần làm; vuông hoặc không hộp) dùng art như nút tròn.
             bool hudSide = (kind == ButtonKind.Icon || kind == ButtonKind.Flat) && uxId != null &&

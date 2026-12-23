@@ -233,12 +233,15 @@ namespace Dravio.Domain.Presenters
                     vm.IsResource = r.Id != "leader_xp";
                     vm.NameText = Loc.Get("res." + r.Id, lang);
                     vm.Initial = r.Id == "leader_xp" ? "XP" : null;
+                    vm.Category = r.Id == "leader_xp" ? "leader_xp" : null;
                     break;
                 case QuestReward.Kind.Item:
+                    vm.Category = ItemCatalog.P1.Get(r.Id)?.Category;
                     vm.NameText = cat.ItemNames.TryGetValue(r.Id, out var n) ? n.Get(lang) : r.Id;
                     vm.Initial = vm.NameText.Substring(0, 1);
                     break;
                 default:
+                    vm.Category = "egg";
                     vm.NameText = Loc.Format("ui.quest.egg", lang,
                         ("species", cat.SpeciesNames.TryGetValue(r.Id, out var sp) ? sp.Get(lang) : r.Id));
                     vm.Initial = vm.NameText.Substring(0, 1);

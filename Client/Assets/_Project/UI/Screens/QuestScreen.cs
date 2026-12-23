@@ -101,7 +101,7 @@ namespace Dravio.UI.Screens
             todoTab.SetSelected(_todo);
             if (_todoVm.Rows.Count > 0)
             {
-                var dot = Ui.Image(todoTab.transform, "Dot", Tokens.BrandPrimary, 5);
+                var dot = Ui.Image(todoTab.transform, "Dot", Tokens.DangerBg, 5);
                 Ui.Place(dot.rectTransform, Ui.TopRight, new Vector2(-8, -8), new Vector2(10, 10));
             }
             todoTab.Clicked += () =>
@@ -119,7 +119,7 @@ namespace Dravio.UI.Screens
                 b.SetSelected(!_todo && t.Selected);
                 if (t.Dot)
                 {
-                    var dot = Ui.Image(b.transform, "Dot", Tokens.BrandPrimary, 5);
+                    var dot = Ui.Image(b.transform, "Dot", Tokens.DangerBg, 5);
                     Ui.Place(dot.rectTransform, Ui.TopRight, new Vector2(-8, -8), new Vector2(10, 10));
                 }
                 var tab = QuestPresenter.ParseTab(t.Id);
@@ -139,7 +139,7 @@ namespace Dravio.UI.Screens
             BottomCard.Slim(story, 5);
             if (StoryPresenter.ClaimableCount(Ctx.State, Ctx.Rules.Story) > 0)
             {
-                var dot = Ui.Image(story.transform, "Dot", Tokens.BrandPrimary, 5);
+                var dot = Ui.Image(story.transform, "Dot", Tokens.DangerBg, 5);
                 Ui.Place(dot.rectTransform, Ui.TopRight, new Vector2(-8, -8), new Vector2(10, 10));
             }
             story.Clicked += () => Ctx.Root.Open("story");
@@ -285,11 +285,13 @@ namespace Dravio.UI.Screens
             }
             if (r.Claim != null)
             {
-                var claim = Ui.Button(foot, ButtonKind.Primary, r.Claim.LabelText, "quest.row.claim");
+                // Một nút vàng mỗi màn: khi đã có "Nhận tất cả" thì nút Nhận từng dòng là viên kem.
+                bool primary = _vm.ClaimAll == null;
+                var claim = Ui.Button(foot, primary ? ButtonKind.Primary : ButtonKind.Secondary, r.Claim.LabelText, "quest.row.claim");
                 ActionBinder.Apply(claim, r.Claim);
                 Ui.FitWidth(claim, 120);
-                Ui.Size(claim, beside ? 120 : (float?)null, Tokens.TouchPrimary);
-                BottomCard.Slim(claim, 6);
+                Ui.Size(claim, beside ? 120 : (float?)null, primary ? Tokens.TouchPrimary : Tokens.TouchMin);
+                BottomCard.Slim(claim, primary ? 6 : 3);
                 var action = r.Claim;
                 claim.Clicked += () => ActionBinder.Run(Ctx, action, source: claim);
             }
@@ -334,21 +336,12 @@ namespace Dravio.UI.Screens
             column.childForceExpandWidth = false;
             if (w.IsResource)
             {
-                var icon = ResourceIcon.Create(cell, w.Id, 22);
-                Ui.Size(icon, 22, 22);
+                var icon = ResourceIcon.Create(cell, w.Id, 24);
+                Ui.Size(icon, 24, 24);
             }
             else
             {
-                // Huy hiệu tròn có khối (nền ấm + bóng, chữ kem viền nâu) cùng cỡ đồng xu, thay ô vuông chữ phẳng.
-                var chip = Ui.Image(cell, "Chip", dim ? Tokens.TextDisabled : (w.Id != null && w.Id.Contains("xp") ? Tokens.Info : Tokens.BrandPrimary), 11);
-                Ui.LiftShadow(chip);
-                var initial = Ui.Text(chip.rectTransform, "Initial", w.Initial ?? "", Tokens.TypeCaption, Tokens.TextOnScene, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-                initial.fontSize = 11;
-                var ol = initial.gameObject.AddComponent<Outline>();
-                ol.effectColor = new Color(0.24f, 0.14f, 0.06f, 0.6f);
-                ol.effectDistance = new Vector2(1, -1);
-                Ui.Size(chip, Mathf.Max(22, initial.preferredWidth + 8), 22);
-                Ui.Stretch(initial.rectTransform);
+                Ui.Size(RewardBadge.Create(cell, w.Category, 24, dim), 24, 24);
             }
             var amount = Ui.Text(cell, "Amount", w.AmountText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, true);
             Ui.Size(amount, null, 16);

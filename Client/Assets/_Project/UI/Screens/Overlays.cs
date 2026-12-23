@@ -491,4 +491,32 @@ namespace Dravio.UI.Screens
             return holder;
         }
     }
+
+    /// <summary>
+    /// Huy hiệu tròn có khối cho thưởng không phải tài nguyên (XP, sách, tăng tốc, trứng…): vành đồng nâu, mặt vàng kem,
+    /// bóng ấm và biểu tượng vẽ, cùng cỡ với đồng xu tài nguyên. Thay ô chữ "XP", "S".
+    /// </summary>
+    public static class RewardBadge
+    {
+        public static RectTransform Create(Transform parent, string category, float size, bool dim)
+        {
+            Color rimColor = dim ? Tokens.TextTertiary : Tokens.BrandPrimary;
+            var rim = Ui.Image(parent, "RewardBadge", rimColor);
+            rim.sprite = SpriteFactory.Circle();
+            rim.type = Image.Type.Simple;
+            rim.rectTransform.sizeDelta = new Vector2(size, size);
+            Ui.LiftShadow(rim);
+            var face = Ui.Image(rim.rectTransform, "Face", dim ? Tokens.BgRaised : Skin.Palette("color.selected", Tokens.BgRaised));
+            face.sprite = SpriteFactory.Circle();
+            face.type = Image.Type.Simple;
+            float edge = Mathf.Max(1.5f, size * 0.08f);
+            Ui.Stretch(face.rectTransform, edge, edge, edge, edge);
+            var glyph = Ui.Image(face.rectTransform, "Glyph", rimColor);
+            glyph.sprite = SpriteFactory.ItemIcon(category);
+            glyph.preserveAspect = true;
+            float pad = size * 0.12f;
+            Ui.Stretch(glyph.rectTransform, pad, pad, pad, pad);
+            return rim.rectTransform;
+        }
+    }
 }

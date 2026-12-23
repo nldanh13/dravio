@@ -64,7 +64,7 @@ namespace Dravio.UI.Screens
             _bubble.pivot = new Vector2(0.5f, 0);
             _bubble.sizeDelta = new Vector2(0, BubbleH);
             _bubble.anchoredPosition = Vector2.zero;
-            Ui.Ring(_bubble, "Outline", Tokens.BrandPrimary, Tokens.RadiusL, 1);
+            Ui.LiftShadow(bubble);
             UxId.Tag(bubble.gameObject, "story.bubble");
             _bubbleText = Ui.Text(_bubble, "Text", "", Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
             Ui.Stretch(_bubbleText.rectTransform, 12, 12, 4, 4);
@@ -167,8 +167,13 @@ namespace Dravio.UI.Screens
         void BuildRows()
         {
             Pve.Clear(_rows);
+            // Một nút vàng mỗi màn: chỉ nhiệm vụ nhận được đầu tiên; các dòng sau là viên kem.
+            _primaryUsed = false;
             foreach (var r in _vm.Rows) AddRow(r);
         }
+
+        /// <summary>Danh sách đang dựng đã có nút Nhận màu vàng.</summary>
+        bool _primaryUsed;
 
         void AddRow(QuestRowVM r)
         {
@@ -218,10 +223,12 @@ namespace Dravio.UI.Screens
 
             if (r.Claim != null)
             {
-                var claim = Ui.Button(foot, ButtonKind.Primary, r.Claim.LabelText, "story.row.claim");
+                bool primary = !_primaryUsed;
+                _primaryUsed = true;
+                var claim = Ui.Button(foot, primary ? ButtonKind.Primary : ButtonKind.Secondary, r.Claim.LabelText, "story.row.claim");
                 ActionBinder.Apply(claim, r.Claim);
-                Ui.Size(claim, beside ? 120 : (float?)null, Tokens.TouchPrimary);
-                BottomCard.Slim(claim, 6);
+                Ui.Size(claim, beside ? 120 : (float?)null, primary ? Tokens.TouchPrimary : Tokens.TouchMin);
+                BottomCard.Slim(claim, primary ? 6 : 3);
                 var action = r.Claim;
                 claim.Clicked += () => Claim(action, id, claim);
             }

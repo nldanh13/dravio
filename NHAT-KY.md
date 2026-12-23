@@ -20,6 +20,13 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Chuẩn hóa giao diện lì ấm cho HUD đảo và các màn con
+
+- Chỉ sửa UI của Client. Header màn con cố định 52 dp; nền tối sau popup là 55%; nút lọc, sắp xếp, đổi chế độ là pill kem lì viền nâu nhạt; ô Kỹ năng, Trang bị, Bố mẹ bỏ viền, dùng nền kem đậm hơn một tông.
+- Mỗi màn danh sách chỉ một nút vàng mật ong: Nhiệm vụ (Nhận tất cả), Xây (thẻ xây được đầu tiên), Cốt truyện (nhiệm vụ nhận được đầu tiên).
+- Phần thưởng dùng huy hiệu tròn thay ô chữ XP/S ở Nhiệm vụ, hộp thưởng, thư và hiệu ứng bay. Túi đồ tối đa 4 cột lấp đầy khung. Sách rồng có chip tiến độ cạnh tiêu đề, thẻ cùng cỡ, tên không rớt lẻ chữ. Hồ sơ rồng chia 32/16/52%, chân dung một khung, dòng danh tính ba phần, ô kỹ năng có biểu tượng.
+- Thêm `MatteUiModelTests` (EditMode) và `UiMatteLayoutTests` (PlayMode). Test .NET của Core/Domain và các bộ kiểm tra Node đạt. Chưa chạy Unity: cần chạy PlayMode và nhìn lại các màn ở 16:9 và 20:9.
+
 ### 23/12/2026 · Nối huấn luyện kỹ năng và chuẩn bị PvE trong game chung
 
 - **Chơi Dravio → PvE → Chuẩn bị → Kỹ năng trong đội → Mở huấn luyện**: mỗi thành viên hiện số ô kỹ năng chiến đấu/công việc/trống ở cấp hiện tại, cảnh báo nếu có kỹ năng chưa áp dụng trong trận hoặc ID chưa nhận diện. Thống nhất phân loại với quy tắc NotApplied của main mới; giữ nguyên cập nhật hiệu ứng chiến đấu song song. Chỉ xem thông tin, không gợi ý hoặc tự trang bị/tự học. Mở màn kỹ năng đã có bằng đúng ID rồng trong ô, chỉ khi không có lệnh đang chờ và đã hoàn thành tutorial. Không thêm đường vào cho vertical slice hạn chế.

@@ -201,7 +201,9 @@ namespace Dravio.UI.Screens
                 }
                 case SettingKind.Toggle:
                 {
-                    var b = Ui.Button(ctrl, r.On ? ButtonKind.Primary : ButtonKind.Secondary, r.StateText, r.UxId + ".toggle");
+                    // Công tắc là trạng thái, không phải nút chính: bật = nền vàng kem, tắt = kem.
+                    var b = Ui.Button(ctrl, ButtonKind.Secondary, r.StateText, r.UxId + ".toggle");
+                    b.SetSelected(r.On);
                     Ui.Size(b, 112, 48);
                     b.SetEnabled(r.Enabled, r.DisabledReasonText);
                     b.Clicked += () => Change(r.Key);

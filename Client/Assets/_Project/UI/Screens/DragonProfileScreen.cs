@@ -94,21 +94,20 @@ namespace Dravio.UI.Screens
             // Màn ngang không xếp chồng mọi thứ trong một cột cuộn: chân dung, tên và cấp luôn thấy,
             // chỉ phần nội dung tab cuộn.
             _left = Ui.Node("Left", _chrome.Body);
-            PlaceColumn(_left, 0, LeftWidth);
             var leftList = Ui.ScrollV(_left, Tokens.Space2, out _);
             BuildModelColumn(leftList);
 
             _tabColumn = Ui.Node("Tabs", _chrome.Body);
-            PlaceColumn(_tabColumn, LeftWidth + Tokens.Space4, TabWidth);
             var tabList = Ui.ScrollV(_tabColumn, Tokens.Space2, out _);
             UxId.Tag(_tabColumn.gameObject, "dprof.tabs");
             foreach (var t in _tabIds)
             {
-                var b = Ui.Button(tabList, ButtonKind.Flat, Loc.Get("ui.dprof.tab." + t), "dprof.tab." + t, new Vector2(TabWidth, Tokens.TabHeight));
+                var b = Ui.Button(tabList, ButtonKind.Flat, Loc.Get("ui.dprof.tab." + t), "dprof.tab." + t, new Vector2(Tokens.TouchMin, Tokens.TabHeight));
+                Ui.Stretch(b.Label.rectTransform, 10, 4, 0, 0);
                 b.Label.alignment = TextAnchor.MiddleLeft;
                 b.Label.horizontalOverflow = HorizontalWrapMode.Wrap;
                 b.Label.fontSize = Tokens.TypeBody; // bốn tab đều vừa một dòng
-                Ui.Size(b, TabWidth, Tokens.TabHeight);
+                Ui.Size(b, null, Tokens.TabHeight);
                 string id = t;
                 b.Clicked += () => SelectTab(id);
                 _tabButtons.Add(b);
@@ -139,7 +138,32 @@ namespace Dravio.UI.Screens
             Refresh();
         }
 
-        const float LeftWidth = 248, TabWidth = 148, PortraitSize = 152;
+        // Ba cột 32% · 16% · 52% bề ngang; cột tab không hẹp hơn chữ dài nhất ("Tổng quan"), chữ phóng to thì rộng thêm.
+        const float LeftShare = 0.32f, TabShare = 0.16f, MinTabWidth = 112, MaxTabMinimum = 148, MaxPortrait = 168;
+        const float ColumnGap = Tokens.Space3;
+        RectTransform _model, _portraitMask;
+        float _columnsWidth = -1;
+        bool _columnsAdvanced;
+
+        /// <summary>Chia cột theo bề ngang thật của thân màn; chân dung co giãn theo cột trái, chừa hai nút ‹ ›.</summary>
+        void LayoutColumns(bool advanced)
+        {
+            float width = _chrome.Body.rect.width > 0 ? _chrome.Body.rect.width : Tokens.CanvasDp.x - 2 * Tokens.HudMargin;
+            if (Mathf.Approximately(width, _columnsWidth) && advanced == _columnsAdvanced) return;
+            _columnsWidth = width;
+            _columnsAdvanced = advanced;
+            float left = Mathf.Floor(width * LeftShare);
+            float tab = advanced ? Mathf.Max(Mathf.Floor(width * TabShare), Mathf.Min(MaxTabMinimum, MinTabWidth * DisplaySettings.TextScale)) : 0;
+            PlaceColumn(_left, 0, left - ColumnGap);
+            PlaceColumn(_tabColumn, left, Mathf.Max(1, tab - ColumnGap));
+            _right.anchorMin = Vector2.zero;
+            _right.anchorMax = Vector2.one;
+            _right.offsetMin = new Vector2(left + tab, 0);
+            _right.offsetMax = Vector2.zero;
+            float portrait = Mathf.Clamp(left - ColumnGap - 2 * Tokens.TouchMin, 96, MaxPortrait);
+            Ui.Size(_model, null, portrait + 16);
+            _portraitMask.sizeDelta = new Vector2(portrait, portrait);
+        }
 
         static void PlaceColumn(RectTransform rt, float left, float width)
         {
@@ -154,15 +178,16 @@ namespace Dravio.UI.Screens
         void BuildModelColumn(RectTransform list)
         {
             var col = Ui.Node("Model", list);
-            Ui.Size(col, null, PortraitSize + 16);
+            _model = col;
             var frame = Ui.Card(col, "Frame", Tokens.RadiusL);
             Ui.Stretch(frame.rectTransform);
             _portraitRing = Ui.Ring(frame.rectTransform, "Rarity", Tokens.TextSecondary, Tokens.RadiusL, 2);
-            // Một khung duy nhất: chân dung nằm trong mặt nạ bo cùng bán kính với khung (bớt đúng phần viền 8 dp),
-            // không còn nền chân dung bo khác bán kính cắt lẹm ở bốn góc.
+            // Chỉ một khung nhìn thấy: mặt nạ chân dung không vẽ nền riêng, nên không còn hai ô bo khác bán kính
+            // chồng nhau ở bốn góc. Bán kính mặt nạ đồng tâm với khung (bớt đúng 8 dp lề).
             var backdrop = Ui.Image(col, "PortraitBackdrop", Tokens.BgPanelOpaque, Tokens.RadiusL - 8);
-            Ui.Place(backdrop.rectTransform, Ui.Center, Vector2.zero, new Vector2(PortraitSize, PortraitSize));
-            backdrop.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            _portraitMask = backdrop.rectTransform;
+            Ui.Place(_portraitMask, Ui.Center, Vector2.zero, new Vector2(MaxPortrait, MaxPortrait));
+            backdrop.gameObject.AddComponent<Mask>().showMaskGraphic = false;
             _portrait = Ui.Image(backdrop.rectTransform, "Portrait", Color.white, 0);
             Ui.Stretch(_portrait.rectTransform);
             _portrait.preserveAspect = true;
@@ -240,6 +265,14 @@ namespace Dravio.UI.Screens
         // Đổi tab hoặc mở từ deep link: nội dung tab bắt đầu từ đầu, không giữ vị trí cuộn của tab cũ.
         void LateUpdate()
         {
+            if (_vm != null && _chrome.Body.rect.width > 0 && !Mathf.Approximately(_chrome.Body.rect.width, _columnsWidth))
+            {
+                // Xoay màn, gập máy hoặc khung đầu tiên: chia lại cột rồi dựng lại lưới ô theo bề ngang mới.
+                LayoutColumns(_columnsAdvanced);
+                Canvas.ForceUpdateCanvases();
+                _builtFor = null;
+                Refresh();
+            }
             if (!_focusTab) return;
             _focusTab = false;
             Canvas.ForceUpdateCanvases();
@@ -262,7 +295,7 @@ namespace Dravio.UI.Screens
             bool preserved = _vm.Preserved;
             bool advanced = _advanced && Ctx.State.Account.TutorialDone && !preserved;
             if (!advanced) _tab = "overview";
-            _chrome.Title.text = _vm.Card.NameText;
+            _chrome.Title.text = _vm.TitleText;
             _foodBalance.text = Fmt.Number(Ctx.State.Balance("food"), NumberStyle.Hud, lang);
             if (_modeToggle != null)
             {
@@ -272,11 +305,7 @@ namespace Dravio.UI.Screens
             }
 
             _tabColumn.gameObject.SetActive(advanced);
-            float rightLeft = LeftWidth + Tokens.Space4 + (advanced ? TabWidth + Tokens.Space4 : 0);
-            _right.anchorMin = new Vector2(0, 0);
-            _right.anchorMax = new Vector2(1, 1);
-            _right.offsetMin = new Vector2(rightLeft, 0);
-            _right.offsetMax = Vector2.zero;
+            LayoutColumns(advanced);
             for (int i = 0; i < _tabIds.Count; i++) _tabButtons[i].SetSelected(_tabIds[i] == _tab);
 
             string key = _dragonId + "|" + advanced + "|" + preserved + "|" + _tab + "|" + lang + "|" + TabSignature(d);
@@ -536,14 +565,12 @@ namespace Dravio.UI.Screens
                 var col = Ui.Column(box.rectTransform, 2, TextAnchor.MiddleCenter);
                 col.padding = new RectOffset(6, 6, 6, 6);
                 col.childForceExpandHeight = false;
-                if (x.SkillId == null)
-                {
-                    var glyph = Ui.Image(box.rectTransform, "Glyph", Tokens.TextTertiary);
-                    glyph.sprite = SpriteFactory.HudIcon(x.Locked ? "lock" : "plus");
-                    glyph.type = Image.Type.Simple;
-                    glyph.preserveAspect = true;
-                    Ui.Size(glyph, 22, 22);
-                }
+                // Mọi ô đều có hình: khóa · dấu + · kiếm (chiến đấu) hoặc búa (công việc).
+                var glyph = Ui.Image(box.rectTransform, "Glyph", x.SkillId != null ? Tokens.BrandPrimary : Tokens.TextTertiary);
+                glyph.sprite = SpriteFactory.HudIcon(x.Locked ? "lock" : x.SkillId == null ? "plus" : x.Work ? "build" : "pve");
+                glyph.type = Image.Type.Simple;
+                glyph.preserveAspect = true;
+                Ui.Size(glyph, 24, 24);
                 string text = x.Locked ? x.LockText : x.SkillId != null ? x.NameText + "\n" + x.LevelText : x.NameText;
                 Ui.Text(box.rectTransform, "Text", text, Tokens.TypeCaption, x.SkillId != null ? Tokens.TextPrimary : Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
             }

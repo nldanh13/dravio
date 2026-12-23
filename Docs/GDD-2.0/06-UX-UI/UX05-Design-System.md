@@ -14,7 +14,7 @@ Tên token theo dạng `nhóm.vai_trò.biến_thể`. Khi dựng, token gom về
 |---|---|---|---|
 | `color.bg.panel` | `#1E2A33` (alpha 0,92) | Nền panel, màn toàn phần | — |
 | `color.bg.raised` | `#2B3A46` | Thẻ, ô danh sách trên panel | — |
-| `color.bg.scrim` | `#141C22` (alpha 0,6) | Nền mờ sau hộp thoại, lớp hướng dẫn | — |
+| `color.bg.scrim` | `#141C22` (alpha 0,55) | Nền mờ sau hộp thoại, lớp hướng dẫn | — |
 | `color.text.primary` | `#F4F1E8` | Chữ chính | 12,96:1 trên panel; 10,35:1 trên thẻ |
 | `color.text.secondary` | `#B8C2C9` | Chữ phụ, nhãn | 8,09:1 |
 | `color.text.tertiary` | `#8A96A0` | Chú thích, đơn vị (không dùng cho thông tin quyết định) | 4,85:1 trên panel |
