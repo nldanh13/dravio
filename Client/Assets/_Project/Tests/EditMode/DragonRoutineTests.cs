@@ -37,6 +37,19 @@ namespace Dravio.Tests
         LocalDragonVisit Route(DragonRoutine activity, int turn = 0) =>
             _map.Plan(_home, activity, turn, V3.Zero, Array.Empty<V3>());
 
+        [Test]
+        public void Replanning_keeps_old_walks_and_does_not_allocate_a_grid_per_walk()
+        {
+            var first = Route(DragonRoutine.SeekFood);
+            var original = first.Sample(first.WalkSeconds / 2, out _);
+            Route(DragonRoutine.Shelter);
+            long start = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 64; i++) Route(DragonRoutine.Shelter);
+            long bytes = GC.GetAllocatedBytesForCurrentThread() - start;
+            Assert.Less(bytes, 64L * 1024, "Only the short path and its owner should escape");
+            Assert.AreEqual(original, first.Sample(first.WalkSeconds / 2, out _));
+        }
+
         [TestCase(DragonRoutine.Tend)]
         [TestCase(DragonRoutine.SeekFood)]
         [TestCase(DragonRoutine.Shelter)]

@@ -35,6 +35,32 @@ namespace Dravio.Tests.Dotnet
                 "RFJWMQlFTkdJTkVfVjERcmVsZWFzZV9jYW5kaWRhdGUkMTExMTExMTEtMjIyMi00MzMzLTg0NDQtNTU1NTU1NTU1NTUxB1BWRV8wMDhfAAMAAAJEMNAP0A/QuxsBAAdFTk1fMDIyqEbQD4DoawEBB0VOTV8wMDmoRqAfgLUYLgIAARsBBAUBAbABAQQAAQIoAQEEAJwY0A8BAAKoN8QaAgkCAAABAAKoK8wVAQEA6CDQDwEAAeg+0A8DAwIAMAAABQAAAQEBAQcA+SaaEgEAAag36g8DAwAACRAAAgQCAAACAQAAAQEAAPUmiBMCAAEAAAEAAYgy1RADAwIAMAAAAwEAARcEAAMAAQAjAAAFAAABAwEDAQAACRAAAwoAAAkQAAUBAAEBAAIBAgAAAgMAAAEDAQIAMAAAAgEBAAADAgABFwQABQEAAQMAAwEBACMAAAIJAgAAAwQCADAAAAIBAAABAgACCQACBAEAAAMAAAEXAAADAQIATQAJAwMBADQCAAIFAgAAAwQCADAAAAUAAAEBAQcAAAgBAA=="),
         };
 
+        [Test]
+        public void Rewind_reuses_units_without_carrying_any_damage_or_shield()
+        {
+            var replay = BattleReplayV1.FromBase64(Goldens[0].Base64);
+            var playback = new BattleReplayPlayback(replay);
+            var buffer = new List<BattleReplayV1.Event>(replay.Events.Count);
+            var first = playback.Units[0];
+            playback.AdvanceTo(replay.Ticks, buffer);
+            first.Shield = 12;
+            first.Defeated = true;
+            playback.Reset();
+            long start = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 50; ++i)
+            {
+                buffer.Clear();
+                playback.AdvanceTo(replay.Ticks, buffer);
+                playback.Reset();
+            }
+            long bytes = GC.GetAllocatedBytesForCurrentThread() - start;
+            Assert.AreEqual(0, bytes);
+            Assert.AreSame(first, playback.Units[0]);
+            Assert.AreEqual(first.MaxHp, first.Hp);
+            Assert.AreEqual(0, first.Shield);
+            Assert.IsFalse(first.Defeated);
+        }
+
         static IEnumerable<object> Cases() => Goldens;
 
         [TestCaseSource(nameof(Cases))]

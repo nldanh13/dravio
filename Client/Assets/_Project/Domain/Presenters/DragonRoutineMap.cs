@@ -16,6 +16,9 @@ namespace Dravio.Domain.Presenters
             new List<(string, int, int, int, bool)>();
         readonly List<int> _producers = new List<int>();
         readonly bool _valid = true;
+        // Each island owns its scratch space. Returned walks own their waypoints.
+        readonly int[] _parents = new int[Side * Side];
+        readonly Queue<int> _frontier = new Queue<int>(Side * 4);
 
         public DragonRoutineMap(IslandState state, BuildingCatalog catalog)
         {
@@ -61,7 +64,7 @@ namespace Dravio.Domain.Presenters
                 home.X < Margin + Side && home.Z < Margin + Side)) return null;
             int start = Cell((int)home.X, (int)home.Z);
             if (_blocked[start]) return null;
-            var parent = LocalBuilderRoute.FromCell(start, _blocked);
+            var parent = LocalBuilderRoute.FromCell(start, _blocked, _parents, _frontier);
             int best = -1, cost = int.MaxValue;
             V3 look = home;
             void Consider(int x, int z, V3 focus)
@@ -120,13 +123,14 @@ namespace Dravio.Domain.Presenters
                 }
             }
             if (best < 0) return null;
-            var path = new List<V3>(cost + 2);
-            for (int c = best; c != start; c = parent[c]) path.Add(LocalBuilderRoute.Center(c));
             var first = LocalBuilderRoute.Center(start);
-            if ((home - first).Length > .0001f) path.Add(first);
-            path.Add(home);
-            path.Reverse();
-            return new LocalDragonVisit(path.ToArray(), look);
+            bool connector = (home - first).Length > .0001f;
+            var path = new V3[cost + (connector ? 2 : 1)];
+            int cursor = path.Length;
+            for (int c = best; c != start; c = parent[c]) path[--cursor] = LocalBuilderRoute.Center(c);
+            if (connector) path[1] = first;
+            path[0] = home;
+            return new LocalDragonVisit(path, look);
         }
     }
 }

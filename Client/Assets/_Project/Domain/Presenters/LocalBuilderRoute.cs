@@ -80,11 +80,19 @@ namespace Dravio.Domain.Presenters
             return Flood(entrances, parent);
         }
 
-        internal static int[] FromCell(int start, bool[] blocked)
+        internal static int[] FromCell(int start, bool[] blocked) =>
+            FromCell(start, blocked, new int[Side * Side], new Queue<int>());
+
+        internal static int[] FromCell(int start, bool[] blocked, int[] parent, Queue<int> queue)
         {
-            var parent = new int[Side * Side];
+            queue.Clear();
             for (int i = 0; i < parent.Length; i++) parent[i] = blocked[i] ? Blocked : Free;
-            return Flood(new[] { start }, parent);
+            if (!blocked[start])
+            {
+                parent[start] = start;
+                queue.Enqueue(start);
+            }
+            return Flood(queue, parent);
         }
 
         static int[] Flood(IEnumerable<int> entrances, int[] parent)
@@ -97,6 +105,11 @@ namespace Dravio.Domain.Presenters
                 queue.Enqueue(door);
                 break;
             }
+            return Flood(queue, parent);
+        }
+
+        static int[] Flood(Queue<int> queue, int[] parent)
+        {
             while (queue.Count > 0)
             {
                 int c = queue.Dequeue();

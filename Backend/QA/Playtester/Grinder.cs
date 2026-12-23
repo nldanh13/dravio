@@ -157,6 +157,8 @@ internal static class Grinder
 
             Summary();
             probe.ReportResults(r, Rules);
+            me.Drop();
+            Pve12Training.Run(r, directory, Path.Combine(root, "training"), now);
 
             void Summary()
             {

@@ -9,6 +9,36 @@ using UnityEngine;
 
 namespace Dravio.UI.World
 {
+#if UNITY_EDITOR
+    // Only sample the QA capture window. This is main-thread allocation inside
+    // the named calls, separate from the full-frame Unity Profiler counters.
+    public readonly struct WorldAllocationSample : System.IDisposable
+    {
+        public enum Part { BuildingSync, DragonSync, DragonUpdate, IslandLate, BattleRender }
+        static readonly long[] Bytes = new long[5];
+        static bool _active;
+        readonly Part _part;
+        readonly long _start;
+        public WorldAllocationSample(Part part)
+        {
+            _part = part;
+            _start = _active ? System.GC.GetAllocatedBytesForCurrentThread() : -1;
+        }
+        public void Dispose()
+        {
+            if (_start >= 0) Bytes[(int)_part] += System.GC.GetAllocatedBytesForCurrentThread() - _start;
+        }
+        public static void Begin()
+        {
+            System.Array.Clear(Bytes, 0, Bytes.Length);
+            _active = true;
+        }
+        public static void Resume() => _active = true;
+        public static void Stop() => _active = false;
+        public static long Total(Part part) => Bytes[(int)part];
+    }
+#endif
+
     /// <summary>
     /// Cảnh đảo 3D giữ chỗ (L0) cho camera 2.5D UX10: biển, đảo logic 64 × 64 ô, bờ tự nhiên và lưới đặt công trình theo ngữ cảnh,
     /// công trình, rồng và người là mô hình low-poly dựng bằng code (Core/Procedural), bóng đĩa dưới chân (UX10 §3),
@@ -230,6 +260,9 @@ namespace Dravio.UI.World
         public void Sync(List<SceneBuildingVM> vms, string selectedId,
             IReadOnlyDictionary<string, LocalBuilderRoute> routes = null, HashSet<string> starterFlags = null)
         {
+#if UNITY_EDITOR
+            using var allocation = new WorldAllocationSample(WorldAllocationSample.Part.BuildingSync);
+#endif
             // Đổi skin (thanh Dev) hoặc mẫu thủ lĩnh thì dựng lại để dùng model mới.
             if (_buildingSkin != Skin.Id || _builtLeader != LeaderModel)
             {
@@ -310,6 +343,9 @@ namespace Dravio.UI.World
         }
         void LateUpdate()
         {
+#if UNITY_EDITOR
+            using var allocation = new WorldAllocationSample(WorldAllocationSample.Part.IslandLate);
+#endif
             if (_buildingBatchDirty) RefreshBuildingBatch();
             FollowVisit();
             if (SceneVisible) _contacts?.Refresh(_dragons.Values, OverviewActive);
@@ -432,6 +468,9 @@ namespace Dravio.UI.World
 
         public void SyncDragons(List<SceneDragonVM> vms, string selectedId)
         {
+#if UNITY_EDITOR
+            using var allocation = new WorldAllocationSample(WorldAllocationSample.Part.DragonSync);
+#endif
 #if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (_authoritative) _visitModels = vms;
 #endif
@@ -1503,6 +1542,9 @@ namespace Dravio.UI.World
 
         void Update()
         {
+#if UNITY_EDITOR
+            using var allocation = new WorldAllocationSample(WorldAllocationSample.Part.DragonUpdate);
+#endif
             if (Dravio.Core.SimulationGate.Frozen) return;
             if (!_placed || _model == null) return;
             float dt = Time.deltaTime;

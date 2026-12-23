@@ -20,6 +20,7 @@ namespace Dravio.UI.World
             public Mesh Mesh;
             public string[] Keys;
             public int[] Counts;
+            public Color[] Scratch;
             public readonly List<PaletteVariant> Palettes = new List<PaletteVariant>();
         }
         sealed class PaletteVariant { public Mesh Mesh; public Color[] Colors; }
@@ -142,7 +143,7 @@ namespace Dravio.UI.World
         // building swaps the mesh, never recolors another actor or allocates a material.
         static void PaintPalette(MeshRenderer r, Entry e, Func<string, Color> color)
         {
-            var palette = new Color[e.Keys.Length];
+            var palette = e.Scratch ??= new Color[e.Keys.Length];
             for (int k = 0; k < palette.Length; k++)
             {
                 var c = e.Keys[k] == "window" ? Color.white : color(e.Keys[k]);
@@ -170,6 +171,7 @@ namespace Dravio.UI.World
                 mesh.SetTriangles(indices, 0, false);
                 mesh.colors = colors; // sRGB, converted exactly once in the shader
                 e.Palettes.Add(new PaletteVariant { Mesh = mesh, Colors = palette });
+                e.Scratch = null; // Ownership moved to the immutable variant.
                 PaletteOwners[mesh] = e;
             }
             r.GetComponent<MeshFilter>().sharedMesh = mesh;
