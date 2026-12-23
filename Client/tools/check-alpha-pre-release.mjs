@@ -7,7 +7,7 @@ const commands=[
  ['GameData/check-all.mjs'],
  ['GameData/check-release-readiness.mjs'],
  ...['check-toolchain','check-asset-imports','check-localization-lqa','check-runtime-hygiene','check-player-io','check-ui-lifetime','check-culture','check-unity-api','check-unity6-compat','check-assembly-boundaries','check-android-isolation','check-android-permissions'].map(x=>['Client/tools/'+x+'.mjs']),
- ['--test','Client/tools/tests/alpha-playtest.test.mjs'],
+ ['--test','Client/tools/tests/alpha-playtest.test.mjs','Client/tools/tests/painted-surfaces.test.mjs'],
 ];
 let fail=0;
 for(const args of commands){

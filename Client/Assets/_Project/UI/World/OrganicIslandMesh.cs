@@ -38,6 +38,17 @@ namespace Dravio.UI.World
 
         public static MeshRenderer Attach(GameObject go, Mesh mesh, Material material)
         {
+            // The replay's private procedural opaque models share one shader.
+            // Select lit geometry only; do not touch markers, impact, bolts,
+            // replay/animation logic, or imported meshes.
+            if (material.shader.name == "Hidden/Dravio/IslandBattle")
+                switch (mesh.name)
+                {
+                    case "Battle_Battleground":
+                    case "Battle_Torso": case "Battle_Head": case "Battle_Jaw":
+                    case "Battle_Tail": case "Battle_WingL": case "Battle_WingR":
+                        MeshKit.SoftenTriangleNormals(mesh); break;
+                }
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = material;
