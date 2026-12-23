@@ -112,6 +112,7 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
           'Pve_map_defers_rebuild_while_replay_hides_it_and_shows_latest_result_on_return',
           'Pve_map_prep_fight_and_result',
           'Pve_suggestion_previews_then_adds_without_sending_a_battle',
+          'Pve_training_returns_to_exact_draft_after_confirmed_skill_upgrade',
           'Rejected_feed_does_not_create_hearts',
           'Reduced_motion_suppresses_and_cancels_feed_hearts',
           'Dialog_pops_in_without_blocking_input',

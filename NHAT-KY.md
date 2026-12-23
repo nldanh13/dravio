@@ -2,7 +2,7 @@
 
 ## Đang ở đâu?
 
-**23/12/2026 · Bổ sung đội hình PvE theo đề xuất từ đàn rồng hiện có; vẫn dùng chung Unity và máy chủ.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
+**23/12/2026 · Huấn luyện từng rồng từ đội hình PvE, quay lại đúng đội đã xếp; dùng chung Unity và máy chủ.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
 
 | Muốn làm gì | Bắt đầu từ đâu |
 |---|---|
@@ -19,6 +19,13 @@
 **Giới hạn hiện tại.** Bản mặc định giữ P1. Hành quân và tương tác nhiều tài khoản thuộc chế độ thử nghiệm chủ động bật. Máy chủ mẫu chỉ mở trên máy phát triển. Chưa triển khai dịch vụ Internet, Android nhiều người chơi, PvP tranh tài nguyên hay chat công cộng. Không tự nhập đảo cá nhân vào vương quốc. Hồ sơ mới v4 có dữ liệu Lõi Đảo cần máy chủ mới để mở; giữ bản sao v2/v3 trước khi thử.
 
 ## Những lần cập nhật gần nhất
+
+### 23/12/2026 · Nối huấn luyện kỹ năng và chuẩn bị PvE trong game chung
+
+- **Chơi Dravio → PvE → Chuẩn bị → Kỹ năng trong đội → Mở huấn luyện**: mỗi thành viên hiện số ô kỹ năng chiến đấu/công việc/trống ở cấp hiện tại, cảnh báo nếu có ID chưa nhận diện. Chỉ xem thông tin, không gợi ý hoặc tự trang bị/tự học. Mở màn kỹ năng đã có bằng đúng ID rồng trong ô, chỉ khi không có lệnh đang chờ và đã hoàn thành tutorial. Không thêm đường vào cho vertical slice hạn chế.
+- Nút Trở về đội hình và Back hệ thống khôi phục stage, chiến thuật, vị trí/rồng chọn và ngữ cảnh draft từ deeplink cục bộ, kể cả khi ngăn xếp hai màn thay màn trên cùng. Khi trạng thái đổi, dựng lại từ snapshot mới; bỏ rồng đã mất/chuyển kho/không còn hợp lệ theo quy tắc draft hiện có. Nếu rồng biến mất khi đang huấn luyện, gỡ control ghi cũ và giữ đường về, không tự gửi lệnh. Đích về chỉ nhận draft PvE hợp lệ chứa đúng rồng ban đầu.
+- D10.08–30/CURRENT §3: tái dùng UI và lệnh học, trang bị, nâng cấp đã có; không thêm endpoint, preset, giá, skill mới, EXP/timer skill, tự tối ưu, reward hoặc bật gate. Khi về PvE, skill/cấp đã đổi được đọc từ trạng thái sau receipt. Cấu hình và tính trận bất biến.
+- Thêm 3 test logic (đi/về qua stack 2, từ chối đích sai và kiểm lại sở hữu, phân loại ô mở), 1 test PlayMode nâng cấp rồi về đúng vị trí/chiến thuật, cập nhật danh sách Windows. Realm journey dùng dữ liệu thử trong server cô lập: học một cuộn, chọn ô, nâng 1 cấp bằng 1 sách, retry cùng ID không trừ lại, quay về draft rồi PvE và đọc lại cấp/ô sau reconnect. Kết quả workspace: GameData/check-all, freeze, LQA, Android isolation, Unity source/runtime/lifetime/culture guards và công cụ 66/66 đạt. CI sẽ kiểm C# và Realm; chưa nghiệm thu Unity Editor/thiết bị.
 
 ### 23/12/2026 · Đội hình đề xuất trong chuẩn bị PvE
 

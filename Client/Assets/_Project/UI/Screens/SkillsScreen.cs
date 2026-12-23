@@ -28,6 +28,14 @@ namespace Dravio.UI.Screens
         string _dragonId, _selected, _signature;
         long _epoch;
         SkillsScreenVM _vm;
+        DeepLink _returnToPrep;
+
+        public override bool OnBack()
+        {
+            if (_returnToPrep == null || Ctx.GameState != null) return false;
+            Ctx.Root.Open(_returnToPrep);
+            return true;
+        }
 
         protected override void Build()
         {
@@ -43,7 +51,18 @@ namespace Dravio.UI.Screens
             left.offsetMin = Vector2.zero;
             left.offsetMax = new Vector2(-Tokens.Space2, 0);
             var leftContent = Ui.ScrollV(left, Tokens.Space2, out _);
-            if (Link.Arg("from") == "growth")
+            _returnToPrep = Ctx.GameState == null ? PveSquadDraft.TrainingReturn(Link, Ctx.Rules) : null;
+            if (_returnToPrep != null)
+            {
+                var back = Ui.Button(leftContent, ButtonKind.Secondary, Loc.Get("ui.skills.to_prep"), "skills.prep");
+                Ui.Size(back, null, Tokens.TouchMin);
+                back.Clicked += () =>
+                {
+                    if (isActiveAndEnabled && back.gameObject.activeInHierarchy && Ctx.GameState == null)
+                        OnBack();
+                };
+            }
+            else if (Link.Arg("from") == "growth")
             {
                 var back = Ui.Button(leftContent, ButtonKind.Secondary, Loc.Get("ui.skills.to_growth"), "skills.growth");
                 Ui.Size(back, null, Tokens.TouchMin);
@@ -99,7 +118,21 @@ namespace Dravio.UI.Screens
             _vm = SkillsPresenter.Screen(Ctx.State, _dragonId, _selected, Loc.Current, Ctx.Rules, Ctx.Now);
             if (_vm == null)
             {
-                Ctx.Root.Back();
+                if (_returnToPrep == null) { Ctx.Root.Back(); return; }
+                // Ownership may change after a server refresh. Keep the return
+                // route visible, retire stale mutation controls, and do not
+                // navigate while UiRoot is iterating its refresh listeners.
+                if (_signature == "missing-pve-member") return;
+                _signature = "missing-pve-member";
+                _chrome.Title.text = Loc.Get("ui.toast.focus_missing");
+                _books.text = _known.text = "";
+                _learn.SetEnabled(false, Loc.Get("ui.toast.focus_missing"));
+                _equip.gameObject.SetActive(false);
+                _move.gameObject.SetActive(false);
+                Pve.Clear(_slots);
+                Pve.Clear(_grid);
+                Pve.Clear(_detail);
+                Pve.Clear(_upgradeHost);
                 return;
             }
             _chrome.Title.text = _vm.TitleText;

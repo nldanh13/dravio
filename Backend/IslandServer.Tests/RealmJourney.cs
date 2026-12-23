@@ -29,6 +29,9 @@ internal static class RealmJourney
         if (leader == "Rồng Biển") island.World.Discovered.Add("POI_002");
         island.Dragons.AddRange(FakeIsland.CreateBreeding(now).Dragons
             .Where(d => d.Id == "DRG_A2" || d.Id == "DRG_A4" || d.Id == "DRG_A6"));
+        // Disposable test account only; do not add any production grant or route.
+        island.Inventory["ITM_022"] = 1;
+        island.Inventory[SkillCatalog.BookItem] = 1;
         void Send(string endpoint, string payload)
         {
             reply = session.Handle(new IslandRequest
@@ -131,14 +134,57 @@ internal static class RealmJourney
         Check(selected != null && selected != "DRG_A2", "suggestion skips dragon on expedition");
         Check(draft.At(0) == null && draft.ApplySuggestedAdditions(beforeFight, now, P1Rules.Default, plan),
             "explicitly apply proposed team");
-        var action = draft.Preview(beforeFight, now, Lang.En, P1Rules.Default).Fight;
-        Check(action.Enabled && action.Endpoint == PvePresenter.ResolveEndpoint, "prepared proposal is eligible");
+        var training = draft.TrainingLink(beforeFight, 0, selected);
+        Check(training?.Arg("id") == selected, "open training directly from the proposed team");
+        var returnLink = PveSquadDraft.TrainingReturn(training, P1Rules.Default);
+        Check(returnLink != null, "validated return draft");
         var readOnly = await left.Exchange(new IslandRequest());
-        Check(readOnly.Sequence == stillOwner.Sequence, "draft did not mutate server");
-        // A PvE battle through the realm leaves a replayable input (battle-inputs.mjs).
+        Check(readOnly.Sequence == stillOwner.Sequence, "draft and training navigation did not mutate server");
+        // Actual existing campaign commands: learn, explicitly equip (or replace), then upgrade.
+        // The exact proposal returns after the server has committed the trained skill.
+        var current = readOnly;
+        IslandRequest lastTraining = null;
+        async Task Train(Dravio.Domain.ViewModels.SkillsScreenVM shown, Dravio.Domain.ViewModels.ActionVM action, int destination = 0)
+        {
+            Check(SkillsPresenter.Current(current.State, current.State.SessionEpoch, shown, action, Lang.En,
+                P1Rules.Default, now, destination), "training review is current");
+            lastTraining = new IslandRequest
+            {
+                Id = Guid.NewGuid().ToString("N"), Uid = current.State.Account.Uid, Sequence = current.Sequence + 1,
+                Endpoint = action.Endpoint, Target = action.TargetId, Payload = action.Payload,
+            };
+            var reply = await left.Exchange(lastTraining);
+            Check(reply.Error == null && reply.Receipt?.Accepted == true && reply.Sequence == lastTraining.Sequence,
+                "training action committed");
+            current = reply;
+        }
+        const string newSkill = "SKL_002";
+        var learn = SkillsPresenter.Screen(current.State, selected, null, Lang.En, P1Rules.Default, now);
+        await Train(learn, learn.LearnOptions.Single(o => o.ItemId == "ITM_022").Learn);
+        Check(current.State.Dragon(selected).Skills.Single(k => k.Id == newSkill).Slot == 0 &&
+            (!current.State.Inventory.TryGetValue("ITM_022", out long scrolls) || scrolls == 0), "learning consumes only scroll and never auto-equips");
+        var equip = SkillsPresenter.Screen(current.State, selected, newSkill, Lang.En, P1Rules.Default, now);
+        await Train(equip, SkillsPresenter.Move(current.State, selected, newSkill, 2, Lang.En, now), 2);
+        Check(current.State.Dragon(selected).Skills.Single(k => k.Id == newSkill).Slot == 2, "manual slot applied");
+        var upgrade = SkillsPresenter.Screen(current.State, selected, newSkill, Lang.En, P1Rules.Default, now);
+        await Train(upgrade, upgrade.Upgrade);
+        var trained = current.State.Dragon(selected).Skills.Single(k => k.Id == newSkill);
+        Check(trained.Level == 2 && trained.Slot == 2 && SkillsPresenter.Books(current.State) == 0,
+            "upgrade consumes exactly one book");
+        var duplicateTraining = await left.Exchange(lastTraining);
+        Check(duplicateTraining.Error == null && duplicateTraining.Sequence == current.Sequence &&
+            duplicateTraining.Receipt?.RequestId == lastTraining.Id &&
+            duplicateTraining.State.Dragon(selected).Skills.Single(k => k.Id == newSkill).Level == 2 &&
+            SkillsPresenter.Books(duplicateTraining.State) == 0, "training retry cannot charge or upgrade twice");
+        var resumedDraft = new PveSquadDraft(current.State, returnLink, now, P1Rules.Default);
+        Check(resumedDraft.At(0) == selected && resumedDraft.Tactics == draft.Tactics &&
+            PveSquadDraft.Skills(current.State.Dragon(selected), Lang.En, P1Rules.Default).Contains("Hardened Scales Lv 2"),
+            "return displays committed trained skill and exact team");
+        var action = resumedDraft.Preview(current.State, now, Lang.En, P1Rules.Default).Fight;
+        Check(action.Enabled && action.Endpoint == PvePresenter.ResolveEndpoint, "trained team is eligible");
         var fightRequest = new IslandRequest
         {
-            Id = Guid.NewGuid().ToString("N"), Uid = views[0].State.Account.Uid, Sequence = views[0].Sequence + 1,
+            Id = Guid.NewGuid().ToString("N"), Uid = current.State.Account.Uid, Sequence = current.Sequence + 1,
             Endpoint = action.Endpoint, Target = action.TargetId, Payload = action.Payload,
         };
         var fight = await left.Exchange(fightRequest);
@@ -242,6 +288,10 @@ internal static class RealmJourney
         }
         Check(checkpoint?.Error == null && checkpoint?.State?.Account?.Uid == fightRequest.Uid &&
             checkpoint.Sequence == fight.Sequence, "restored exact committed checkpoint");
+        var restoredSkill = checkpoint.State.Dragon(selected).Skills.Single(k => k.Id == newSkill);
+        Check(restoredSkill.Level == 2 && restoredSkill.Slot == 2,
+            "trained skill survives battle and reconnect");
+        Console.WriteLine("PASS training and PvE shared campaign journey with persisted skill and idempotent receipt");
         var replay = await recovered.Exchange(fightRequest);
         Check(replay.Error == null && replay.Sequence == fight.Sequence &&
             replay.Receipt?.RequestId == fightRequest.Id && replay.Receipt.Battle != null,

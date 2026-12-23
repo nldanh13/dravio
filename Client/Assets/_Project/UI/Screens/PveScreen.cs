@@ -379,7 +379,8 @@ namespace Dravio.UI.Screens
             }
             _suggested = _draft.SuggestedAdditions(Ctx.State, Ctx.Now, Ctx.Rules);
             foreach (string id in _suggested) sb.Append('|').Append(id);
-            sb.Append(_vm.AutoFill != null).Append(_vm.FewerText).Append(_vm.Fight.Pending);
+            sb.Append(_vm.AutoFill != null).Append(_vm.FewerText).Append(_vm.Fight.Pending)
+                .Append(Ctx.State.Pending.Count).Append(Ctx.State.Account.TutorialDone);
             foreach (var h in _vm.Reactions) sb.Append('|').Append(h.ReactionId).Append(h.FromSlot).Append(h.ToSlot);
             sb.Append(_vm.MoreReactionsText);
             string sig = sb.ToString();
@@ -660,6 +661,7 @@ namespace Dravio.UI.Screens
                 UxId.Tag(notice.gameObject, "prep.record");
             }
             BuildSuggestedAdditions();
+            BuildTrainingLinks();
             Pve.Header(_side, Loc.Get("ui.prep.enemies"), null);
             Pve.Enemies(_side, _vm.Enemies, null);
 
@@ -688,6 +690,49 @@ namespace Dravio.UI.Screens
                     if (!fill.gameObject.activeInHierarchy || _vm.Fight.Pending) return;
                     _draft.FillLast(Ctx.State, Ctx.Now);
                     Refresh();
+                };
+            }
+        }
+
+        void BuildTrainingLinks()
+        {
+            // The authoritative vertical-slice surface has its own restricted routes.
+            // Only the existing campaign/fixture skill screen supports these mutations.
+            if (Ctx.GameState != null || Ctx.State.Account.TutorialDone != true) return;
+            bool heading = false;
+            for (int i = 0; i < _vm.Slots.Length; i++)
+            {
+                var member = _vm.Slots[i];
+                if (member == null) continue;
+                var dragon = Ctx.State.Dragon(member.DragonId);
+                if (dragon == null) continue;
+                if (!heading)
+                {
+                    Pve.Header(_side, Loc.Get("ui.prep.training"), null);
+                    heading = true;
+                }
+                int slot = i;
+                string id = dragon.Id;
+                var counts = PveSquadDraft.Loadout(dragon, Ctx.Rules);
+                var name = Ui.Text(_side, "Member", member.NameText, Tokens.TypeCaption,
+                    Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+                name.supportRichText = false;
+                var info = Ui.Text(_side, "Loadout", Loc.Format("ui.prep.training_slots",
+                    ("combat", counts.combat.ToString()), ("work", counts.work.ToString()), ("empty", counts.empty.ToString())),
+                    Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                UxId.Tag(info.gameObject, "prep.training.loadout." + slot);
+                if (counts.unknown > 0)
+                    Ui.Text(_side, "Unknown", Loc.Get("ui.prep.training_unknown"), Tokens.TypeCaption,
+                        Tokens.Warning, TextAnchor.MiddleLeft, true);
+                var review = Ui.Button(_side, ButtonKind.Secondary, Loc.Get("ui.prep.training_open"), "prep.training.open." + slot);
+                Ui.Size(review, null, Tokens.TouchMin);
+                review.SetEnabled(_draft.TrainingLink(Ctx.State, slot, id) != null, Loc.Get("ui.toast.wait_previous"));
+                review.Clicked += () =>
+                {
+                    if (!review.gameObject.activeInHierarchy || !review.Interactable || Ctx.GameState != null) return;
+                    var target = _draft.TrainingLink(Ctx.State, slot, id);
+                    if (target != null) Ctx.Root.Open(target);
+                    else Refresh();
                 };
             }
         }

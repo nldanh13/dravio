@@ -32,7 +32,7 @@ namespace Dravio.Domain.Presenters
             return cd > 0 ? Loc.Format("ui.skills.cooldown", lang, ("v", Num(cd, lang))) : null;
         }
 
-        static bool IsWork(SkillDef d) => d.Effect == "build_bonus_pct" || d.Effect == "production_bonus_pct";
+        internal static bool IsWork(SkillDef d) => d.Effect == "build_bonus_pct" || d.Effect == "production_bonus_pct";
 
         public static long Books(IslandState s) => s.Inventory.TryGetValue(SkillCatalog.BookItem, out var n) ? n : 0;
 

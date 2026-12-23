@@ -95,6 +95,61 @@ namespace Dravio.Domain.Presenters
             return new DeepLink("pve_prep", args);
         }
 
+        // The two-screen navigation stack may replace preparation with the
+        // training screen. Carry only its local draft, never a mutation payload.
+        public DeepLink TrainingLink(IslandState state, int slot, string expectedId)
+        {
+            if (slot < 0 || slot >= _slots.Length || string.IsNullOrEmpty(expectedId) ||
+                _slots[slot] != expectedId || state.Dragon(expectedId) == null ||
+                state.Account?.TutorialDone != true || state.Pending.Count != 0) return null;
+            return new DeepLink("skills", new Dictionary<string, string>
+            {
+                { "id", expectedId }, { "from", "pve_prep" }, { "return", RebuildLink().ToString() },
+            });
+        }
+
+        // Do not accept a general navigation target embedded in a deep link.
+        // The return destination must be a PvE draft containing this dragon.
+        // The draft constructor revalidates ownership, eligibility and stage
+        // against the latest snapshot (including a roster transfer while away).
+        public static DeepLink TrainingReturn(DeepLink training, P1Rules rules)
+        {
+            if (training == null || training.ScreenId != "skills" ||
+                training.Arg("from") != "pve_prep" || string.IsNullOrEmpty(training.Arg("id"))) return null;
+            string raw = training.Arg("return");
+            if (string.IsNullOrEmpty(raw)) return null;
+            DeepLink draft;
+            try { draft = DeepLink.Parse(raw); }
+            catch (ArgumentException) { return null; }
+            catch (FormatException) { return null; }
+            if (draft.ScreenId != "pve_prep" || draft.Arg("draft") != "1" ||
+                rules.Pve.Get(draft.Arg("stage")) == null) return null;
+            int matches = 0;
+            for (int i = 0; i < PveCatalog.TeamMax; i++)
+                if (draft.Arg("slot" + i) == training.Arg("id")) matches++;
+            if (matches != 1) return null;
+            // Return links are local and only carry recognized preparation arguments.
+            var args = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (string key in new[] { "stage", "draft", "tactics", "dragon", "record", "slot0", "slot1", "slot2", "slot3", "slot4" })
+                if (draft.Arg(key) is string value) args.Add(key, value);
+            return new DeepLink("pve_prep", args);
+        }
+
+        /// <summary>Read-only equipped-slot counts for preparation; no skill ranking or auto-equip.</summary>
+        public static (int combat, int work, int empty, int unknown) Loadout(DragonState dragon, P1Rules rules)
+        {
+            int combat = 0, work = 0, empty = 0, unknown = 0;
+            foreach (string id in SkillsPresenter.SlotIds(dragon))
+            {
+                if (id == null) { empty++; continue; }
+                var def = rules.Skills.Get(id);
+                if (def == null) unknown++;
+                else if (SkillsPresenter.IsWork(def)) work++;
+                else combat++;
+            }
+            return (combat, work, empty, unknown);
+        }
+
         static string KnownTactics(string value) =>
             Array.IndexOf(PvePresenter.Tactics, value) >= 0 ? value : PvePresenter.Tactics[0];
 
@@ -283,7 +338,7 @@ namespace Dravio.Domain.Presenters
             foreach (string id in SkillsPresenter.SlotIds(d))
             {
                 var def = rules.Skills.Get(id);
-                if (def == null || def.Effect == "build_bonus_pct" || def.Effect == "production_bonus_pct") continue;
+                if (def == null || SkillsPresenter.IsWork(def)) continue;
                 var skill = d.Skills.Find(x => x.Id == id);
                 labels.Add(def.Name.Get(lang) + " " + Loc.Format("ui.hud.level", lang, ("n", skill.Level.ToString())));
             }
