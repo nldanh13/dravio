@@ -23,9 +23,9 @@ Panel L2 cao 194 dp. Trái: tên + cấp + chip nguyên tố. Giữa: 3 thanh si
 ## 2. `dragon_profile`
 
 ### 2.1 Bố cục
-**DRAGON_DISCLOSURE_V1:** phần bố cục 5 tab bên dưới là chế độ Chi tiết. Mặc định hồ sơ Đơn giản: 3 nhóm (danh tính/cấp, chăm sóc/việc, một CTA theo ngữ cảnh). Lối Chi tiết rồng sau tutorial_done; không khóa theo HQ/ngày. Xem [đặc tả](../DRAGON-DISCLOSURE-P1.md). Các tab giữ guard hiện hành; mọi preview/confirm đầy đủ điều kiện.
+**DRAGON_DISCLOSURE_V1:** mặc định hồ sơ Đơn giản: tab Tổng quan với 3 nhóm (danh tính/cấp, chăm sóc/việc, một CTA theo ngữ cảnh). Sau tutorial_done cột tab hiện ở cả hai chế độ; chế độ Chi tiết thêm chỉ số chiến đấu vào Tổng quan. Mở tab khác không đổi lựa chọn đã nhớ. Rồng bảo tồn không có cột tab. Không khóa theo HQ/ngày. Xem [đặc tả](../DRAGON-DISCLOSURE-P1.md). Các tab giữ guard hiện hành; mọi preview/confirm đầy đủ điều kiện.
 
-Thanh trên: ← · tên rồng · số dư thức ăn · nút đổi chế độ ("Chi tiết rồng" / "Thu gọn") · ⋯ · ×. Trái (248 dp, cố định, không cuộn theo nội dung): thẻ chân dung có viền độ hiếm, ‹ › hai bên để đổi rồng, dưới là danh tính và cấp + XP. Giữa: cột tab dọc (132 dp rộng, 56 dp mỗi tab), chỉ ở chế độ Chi tiết. Phải: nội dung tab, cuộn riêng; chế độ Đơn giản thì nội dung chiếm luôn chỗ cột tab. Nút chính DP. Ô nội dung (kỹ năng, trang bị, bố mẹ) cùng một kiểu thẻ có nền và viền; ô khóa mờ đi chứ không chìm vào nền.
+Thanh trên: ← · tên rồng · số dư thức ăn · nút đổi chế độ ("Chi tiết rồng" / "Thu gọn") · ⋯ · ×. Trái (248 dp, cố định, không cuộn theo nội dung): thẻ chân dung có viền độ hiếm, ‹ › hai bên để đổi rồng, dưới là danh tính và cấp + XP. Giữa: cột tab dọc (132 dp rộng, 56 dp mỗi tab), hiện ở cả hai chế độ sau tutorial_done. Phải: nội dung tab, cuộn riêng; trong tutorial và với rồng bảo tồn thì nội dung chiếm luôn chỗ cột tab. Nút chính DP. Ô nội dung (kỹ năng, trang bị, bố mẹ) cùng một kiểu thẻ có nền và viền; ô khóa mờ đi chứ không chìm vào nền.
 
 Menu ⋯: **Đổi tên** · **Đặt làm rồng đại diện** (chờ 24 giờ giữa hai lần đổi, D05-Detail §8) · **Tự cho ăn** (công tắc toàn đàn, dẫn tới cài đặt §2.7) · **Thả về tự nhiên**.
 
