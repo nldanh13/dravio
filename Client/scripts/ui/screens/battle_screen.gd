@@ -75,6 +75,7 @@ func _start() -> void:
 	_ahead = 0
 	_ending = false
 	_build()
+	AudioManager.play_battle()
 	AudioManager.play(AudioManager.Cue.BATTLE_START)
 	set_process(true)
 
@@ -110,6 +111,9 @@ func _show(event: BattleState.Event) -> void:
 	var target: int = _replay.target_of(event)
 	_arena.impact(_replay.actor_of(event), target, event, 4 * _tick_seconds())
 	_float(target, event)
+	var cue: int = AudioManager.battle_cue(event)
+	if cue >= 0:
+		AudioManager.play(cue as AudioManager.Cue)
 
 
 static func _tick_seconds() -> float:
@@ -120,6 +124,7 @@ func _finish() -> void:
 	if _result != null:
 		return
 	set_process(false)
+	AudioManager.play_island()
 	_controls.hide()
 	_overlay.hide()
 	_result = BattleResult.new(_battle, _archived)

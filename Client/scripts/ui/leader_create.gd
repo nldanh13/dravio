@@ -4,6 +4,8 @@ extends Control
 
 signal submitted(payload: String)
 
+const BLEED: float = 400.0
+
 var _model: String = ""
 var _name: LineEdit
 var _hint: Label
@@ -23,6 +25,11 @@ func open() -> void:
 	var scrim: ColorRect = ColorRect.new()
 	scrim.color = Palette.SCRIM
 	UiKit.fill(scrim)
+	# Nền tối phủ cả phần tai thỏ, còn hộp nội dung vẫn ở trong vùng an toàn.
+	for side: Side in [SIDE_LEFT, SIDE_TOP]:
+		scrim.set_offset(side, -BLEED)
+	for side: Side in [SIDE_RIGHT, SIDE_BOTTOM]:
+		scrim.set_offset(side, BLEED)
 	add_child(scrim)
 	var content: VBoxContainer = UiKit.column(16)
 	content.add_child(UiKit.label(I18n.t("ui.lc.title"), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
@@ -59,6 +66,7 @@ func open() -> void:
 	var center: CenterContainer = CenterContainer.new()
 	UiKit.fill(center)
 	center.add_child(UiKit.panel("WindowPanel", content))
+	center.add_child(KeyboardLift.new())
 	add_child(center)
 	show()
 	_validate()

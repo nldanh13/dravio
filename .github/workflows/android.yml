@@ -1,0 +1,128 @@
+name: Bản Android
+# Xuất APK để cài thử, thử đường xuất AAB, rồi mở game trên máy ảo Android với máy chủ thật.
+# Khóa ký ở đây sinh tạm cho từng lượt, không phải khóa phát hành. Máy ảo không thay cho thử trên điện thoại.
+on:
+  pull_request:
+    paths:
+      - 'Client/**'
+      - '.github/workflows/android.yml'
+      - 'toolchain.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  GODOT_VERSION: 4.8-stable
+  GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+  TEMPLATES_SHA512: 1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Cài Godot Standard, bộ xuất Android và kiểm SHA-512
+        run: |
+          set -euo pipefail
+          url="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          name="Godot_v${GODOT_VERSION}_linux.x86_64"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o godot.zip "$url/$name.zip"
+          curl -fsSL --retry 3 -o templates.tpz "$url/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          echo "${GODOT_SHA512}  godot.zip" | sha512sum -c -
+          echo "${TEMPLATES_SHA512}  templates.tpz" | sha512sum -c -
+          mkdir -p godot-bin && unzip -q godot.zip -d godot-bin && mv "godot-bin/$name" godot-bin/godot
+          echo "$RUNNER_TEMP/godot-bin" >> "$GITHUB_PATH"
+          templates="$HOME/.local/share/godot/export_templates/${GODOT_VERSION/-/.}"
+          mkdir -p "$templates"
+          unzip -q -j templates.tpz 'templates/android_*' templates/version.txt -d "$templates"
+          rm templates.tpz godot.zip
+      - name: Cài Android SDK 36
+        run: |
+          # yes nhận SIGPIPE khi sdkmanager đọc đủ câu trả lời, nên không bật pipefail ở đây.
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platform-tools' 'platforms;android-36' 'build-tools;36.1.0' > /dev/null
+      - name: Nhập tài nguyên
+        run: godot --headless --path Client --import
+      - name: Xuất và kiểm APK arm64
+        run: node Client/tools/build-android.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dravio-apk-thu
+          path: Client/build/Dravio.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Thử đường xuất AAB bằng khóa tạm
+        run: |
+          set -euo pipefail
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/throwaway.keystore"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_USER=throwaway GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=throwaway
+          keytool -genkeypair -keystore "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH" -storepass throwaway -alias throwaway -keyalg RSA -keysize 2048 -validity 2 -dname CN=throwaway
+          node Client/tools/build-android.mjs --aab
+      - name: Dựng máy chủ
+        run: |
+          dotnet build Backend/IslandServer -c Release
+          npm ci --prefix Backend/Realtime
+      - name: Mở game trên máy ảo Android 14, màn 20:9
+        run: |
+          set -euo pipefail
+          sudo chmod 666 /dev/kvm
+          sed -i -e 's|architectures/arm64-v8a=true|architectures/arm64-v8a=false|' -e 's|architectures/x86_64=false|architectures/x86_64=true|' Client/export_presets.cfg
+          image='system-images;android-34;google_apis;x86_64'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator "$image" > /dev/null
+          # avdmanager và emulator tìm thư mục máy ảo ở hai nơi khác nhau nếu không nói rõ.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd" PATH="$ANDROID_HOME/platform-tools:$PATH"
+          mkdir -p "$ANDROID_AVD_HOME" android-shots
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n phone -k "$image" -d pixel_6 --force
+          # Máy chạy còn ít chỗ: bỏ phần dựng AAB và thu nhỏ bộ nhớ máy ảo.
+          rm -rf Client/android Client/build/Dravio.aab "$HOME/.gradle"
+          sed -i '/^disk.dataPartition.size/d' "$ANDROID_AVD_HOME/phone.avd/config.ini"
+          echo 'disk.dataPartition.size=3G' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
+          DRAVIO_ANDROID_ABI=x86_64 node Client/tools/build-android.mjs
+          "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -memory 3072 -gpu swiftshader_indirect > android-shots/emulator.log 2>&1 &
+          emulator=$!
+          for _ in $(seq 120); do
+            [ "$(timeout 5 adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && booted=1 && break
+            kill -0 "$emulator" 2> /dev/null || break
+            sleep 2
+          done
+          if [ -z "${booted:-}" ]; then tail -40 android-shots/emulator.log; echo 'Máy ảo không khởi động được'; exit 1; fi
+          # Android che game bằng lời nhắc "đang xem toàn màn hình" ở lần mở đầu tiên.
+          adb shell settings put secure immersive_mode_confirmations confirmed
+          adb shell settings put secure show_ime_with_hard_keyboard 1
+          # Máy ảo chậm hay báo "System UI isn't responding"; hộp thoại đó che game và nuốt phím.
+          adb shell settings put global hide_error_dialogs 1
+          node Client/tools/play-android.mjs --new --shots android-shots
+      - name: In ảnh thu nhỏ vào nhật ký
+        # Có nơi chỉ đọc được nhật ký, không tải được tệp đính kèm. Giải mã: base64 -d.
+        if: always()
+        run: |
+          [ -d android-shots ] || exit 0
+          python3 -m pip install --quiet --break-system-packages pillow
+          python3 - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for path in sorted(glob.glob('android-shots/*.png')):
+              image = Image.open(path).convert('RGB')
+              image.thumbnail((900, 900))
+              out = io.BytesIO()
+              image.save(out, 'JPEG', quality=55)
+              print(f'ANH {path} {base64.b64encode(out.getvalue()).decode()}')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: anh-may-ao-android
+          path: android-shots
+          if-no-files-found: ignore

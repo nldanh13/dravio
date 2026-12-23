@@ -7,7 +7,7 @@ data_*/
 
 # Xuất bản và khóa ký: không bao giờ đưa vào repo
 export_credentials.cfg
-android/
+/android/
 build/
 *.apk
 *.aab
@@ -16,5 +16,5 @@ build/
 
 *.tmp
 
-# Có thể chứa đường dẫn và mật khẩu keystore.
-export_presets.cfg
+# Địa chỉ máy chủ build-android.mjs ghi tạm lúc xuất. export_presets.cfg có trong repo và không chứa khóa ký.
+data/server_origins.txt

@@ -2,6 +2,7 @@
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,6 +19,16 @@ export function clockScript(directory, offset) {
   return file;
 }
 
+// Hỏi hệ điều hành một cổng trống; chọn bừa một số có lúc trúng cổng đang dùng và máy chủ tắt ngay.
+function freePort() {
+  return new Promise((done, fail) => {
+    const probe = createServer().once('error', fail).listen(0, '127.0.0.1', () => {
+      const { port } = probe.address();
+      probe.close(() => done(port));
+    });
+  });
+}
+
 export async function startServer(saveDirectory, executable = islandServer) {
   if (!existsSync(executable)) throw Error('Chưa có máy chủ đảo. Chạy: dotnet build -c Release Backend/IslandServer');
   if (!existsSync(join(backend, 'Realtime/node_modules'))) throw Error('Thiếu thư viện. Chạy: npm ci --prefix Backend/Realtime');
@@ -26,7 +37,7 @@ export async function startServer(saveDirectory, executable = islandServer) {
   const tokenFile = join(saveDirectory, 'invite.token');
   if (!existsSync(tokenFile)) writeFileSync(tokenFile, randomBytes(32).toString('hex'), { mode: 0o600 });
   const token = readFileSync(tokenFile, 'utf8').trim();
-  const port = 20000 + randomBytes(2).readUInt16LE() % 20000;
+  const port = await freePort();
   const server = spawn(process.execPath, [join(backend, 'Realtime/server.mjs')], {
     env: {
       ...process.env, DRAVIO_ISLAND_SERVER: executable, DRAVIO_ISLAND_DIR: join(saveDirectory, 'island'),
@@ -41,6 +52,7 @@ export async function startServer(saveDirectory, executable = islandServer) {
   });
   server.stdout.resume();
   return {
+    port, token,
     env: { DRAVIO_REALTIME_URL: 'http://127.0.0.1:' + port, DRAVIO_REALTIME_TOKEN: token },
     stop: () => new Promise(done => {
       if (server.exitCode !== null || server.signalCode !== null) return done();

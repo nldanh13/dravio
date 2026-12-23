@@ -9,9 +9,16 @@
 | Chơi trên máy tính với máy chủ thật | `node Client/tools/play-local.mjs`, thêm `--new` để tạo đảo mới |
 | Kiểm client | `node Client/tools/check-live.mjs`, thêm `--ui <thư mục>` để chơi bằng cú chạm và chụp ảnh |
 | Vận hành vương quốc kín | [Hướng dẫn máy chủ Realm](Backend/Realm/OPERATIONS.md). Client Godot chưa có chế độ này. |
-| Tiếp tục phát triển | Chuyển các màn còn thiếu trong [Client/README](Client/README.md), rồi xuất bản Android thử trên máy thật |
+| Tiếp tục phát triển | Chuyển các màn còn thiếu trong [Client/README](Client/README.md), rồi thử APK trên máy thật |
 
-**Giới hạn hiện tại.** Chỉ có đảo cá nhân P1. Chưa có bản Android, chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
+**Giới hạn hiện tại.** Chỉ có đảo cá nhân P1. APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
+
+## 23/12/2026 · Âm thanh, bản Android, màn 20:9 và tiếng Anh
+
+- Game có nhạc đảo ngày và đêm, nhạc trận, tiếng biển và 21 hiệu ứng, đều tổng hợp bằng `Client/tools/build-audio.mjs` nên không vướng bản quyền. Cài đặt thêm Tắt hết âm thanh và Rung. Màn PvE có nhạc trận và tiếng đòn đánh.
+- Xuất được APK arm64 khoảng 33 MB bằng `Client/tools/build-android.mjs`, có preset AAB. `play-android.mjs` cài lên điện thoại và nối máy chủ qua cáp USB. GitHub Actions mở game trên máy ảo Android.
+- Sửa: nền tối không phủ vùng tai thỏ, nút Rồng và Xây lệch khỏi mép phải, tên nhiệm vụ tiếng Anh bị cắt, bàn phím ảo che ô nhập.
+- Chưa có: thử trên điện thoại thật và duyệt nghe của chủ dự án.
 
 ## 23/12/2026 · Đổi tên game thành Wings to Light
 

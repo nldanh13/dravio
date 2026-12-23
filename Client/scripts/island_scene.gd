@@ -9,6 +9,7 @@ const LABEL_DISTANCE: float = 58.0
 @onready var _terrain: IslandTerrain = %Terrain
 @onready var _objects: Node3D = %Objects
 @onready var _marker: TutorialMarker = %Marker
+@onready var _sun: DirectionalLight3D = $Sun
 @onready var _screens: Control = %Screens
 @onready var _hud_host: Control = %HudHost
 
@@ -28,6 +29,7 @@ var _hatched: CommandReceipt
 
 
 func _ready() -> void:
+	_sun.shadow_enabled = can_draw_shadow(RenderingServer.get_video_adapter_name())
 	for part: Control in [_hud, _card, _tutorial] as Array[Control]:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
@@ -63,6 +65,13 @@ func _ready() -> void:
 	Session.command_rejected.connect(_on_rejected)
 	I18n.language_changed.connect(_on_language)
 	_on_state(Session.state)
+	AudioManager.play_island()
+
+
+## SwiftShader (dựng hình bằng CPU, như trên máy ảo Android) chỉ cho 261 vector uniform và có vẻ tính cả uniform block,
+## nên shader bóng nắng của Godot không liên kết được. Chuẩn OpenGL ES 3 không tính uniform block vào giới hạn này.
+static func can_draw_shadow(adapter: String) -> bool:
+	return not adapter.contains("SwiftShader")
 
 
 func _exit_tree() -> void:
@@ -228,6 +237,7 @@ func _on_target(target: WorldTarget) -> void:
 			_card.show_building(target.id)
 		WorldTarget.Kind.DRAGON:
 			_hud.set_bottom_visible(false)
+			AudioManager.play(AudioManager.Cue.CHIRP)
 			_card.show_dragon(target.id)
 
 
@@ -300,6 +310,7 @@ func _on_battle_closed() -> void:
 	if is_inside_tree() and Router.current() != "battle":
 		_hud_host.show()
 		_camera.make_current()
+		AudioManager.play_island()
 
 
 # ── Phản hồi sau biên nhận ──────────────────────────────────────────────────

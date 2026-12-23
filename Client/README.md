@@ -15,6 +15,18 @@ node Client/tools/play-local.mjs --new    # tạo đảo mới
 
 Để sửa cảnh, mở `Client/project.godot` bằng Godot Editor. Bấm Play trong Editor sẽ hiện màn nhập địa chỉ và mã mời, vì máy chủ chỉ tự mở khi chạy qua `play-local.mjs`.
 
+## Chơi trên điện thoại Android
+
+Cần Android SDK 36 (platform-tools, build-tools 36.1.0), JDK 17, bộ xuất Android của Godot 4.8 và điện thoại ARM64 đã bật Gỡ lỗi USB. Đặt `ANDROID_HOME` và `JAVA_HOME` trước.
+
+```sh
+node Client/tools/build-android.mjs           # tạo Client/build/Dravio.apk
+node Client/tools/play-android.mjs --new      # cài lên điện thoại, mở máy chủ, tự điền mã mời
+node Client/tools/play-android.mjs            # chơi tiếp đảo cũ
+```
+
+Không muốn cài Android SDK thì tải `Dravio-apk-thu` trong lượt chạy **Bản Android** trên GitHub Actions, đặt vào `Client/build/Dravio.apk` rồi chạy lệnh thứ hai (vẫn cần `adb`). Gói Google Play xuất bằng `build-android.mjs --aab` với khóa ký riêng; xem [Bản Android thử](tools/ANDROID-TRIAL-LQA.md).
+
 ## Kiểm tra
 
 ```sh
@@ -23,6 +35,7 @@ godot --headless --path Client --quit                         # nạp project
 godot --headless --path Client res://tests/run_tests.tscn     # test GDScript
 node Client/tools/check-live.mjs                              # hướng dẫn, xây, mất mạng, mở lại, với máy chủ thật
 node Client/tools/check-live.mjs --ui anh/                    # chơi bằng cú chạm và chụp ảnh
+node Client/tools/check-live.mjs --ui anh/ --lang en --size 1600x720 --cutout 90   # tiếng Anh, màn 20:9 có tai thỏ
 node Client/tools/check-live.mjs --pve anh/                   # đánh PvE bằng cú chạm; cần lệnh faketime (Linux)
 node Client/tools/check-toolchain.mjs                         # đúng phiên bản, không lẫn C# hay tệp Unity
 ```
@@ -37,6 +50,7 @@ node Client/tools/check-toolchain.mjs                         # đúng phiên b�
 | `assets/models` | 9 công trình, 30 loài rồng và chuyển động, sinh bằng `tools/build_models.gd`, không sửa tay |
 | `scripts/ui` | Bộ khung giao diện, HUD và các màn hình |
 | `data` | `catalog.json` và `pve.json` sinh từ GameData bằng `tools/generate-catalog.mjs`, không sửa tay |
+| `assets/audio` | Nhạc và hiệu ứng, sinh bằng `tools/build-audio.mjs`, không sửa tay |
 | `theme` | `dravio_theme.tres` sinh bằng `tools/build_theme.gd` |
 
 ## Sửa hình rồng và công trình
@@ -51,15 +65,15 @@ Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 
 ## Đã có
 
-Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, bảy chuyển động), xây và nâng công trình, thu hoạch, cho rồng ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, trang bị, di truyền), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), cài đặt, tiếng Việt và tiếng Anh, tự nối lại và gửi lại lệnh dang dở đúng một lần.
+Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, bảy chuyển động), xây và nâng công trình, thu hoạch, cho rồng ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, trang bị, di truyền), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), cài đặt, tiếng Việt và tiếng Anh, nhạc ngày, đêm và trận, tiếng biển, 21 hiệu ứng âm thanh, rung, bản APK, tự nối lại và gửi lại lệnh dang dở đúng một lần.
 
 ## Chưa có
 
 - Thành tựu, hồ sơ thủ lĩnh, cây phả hệ, dùng xúc tác tăng trưởng.
 - Ảnh riêng cho vật phẩm, trang bị và trứng: đang vẽ bằng mã trong `scripts/ui/glyph.gd`.
 - Chế độ vương quốc (Realm) và ký gói tin phiên.
-- Âm thanh: khung phát đã có nhưng chưa có tệp nào có giấy phép, nên game im lặng.
+- Tiếng rồng riêng theo loài và tuổi.
 - Model 3D của họa sĩ: rồng và công trình đang dùng model tự dựng từ `tools/models`, chưa qua duyệt mỹ thuật; kẻ địch còn là khối dựng bằng mã.
-- Bản Android: chưa có preset xuất và chưa chạy trên điện thoại.
+- Chưa thử trên điện thoại Android thật.
 
 Bản Unity trước đây nằm ở nhánh `archive/unity-client`. Lý do chuyển ghi ở [ADR 0014](../Docs/adr/0014-client-godot-4-standard.md).

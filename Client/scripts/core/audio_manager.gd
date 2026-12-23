@@ -1,19 +1,44 @@
 extends Node
-## Autoload `AudioManager`: pool cố định, âm lượng, chuyển nhạc. Nơi gọi chỉ nêu cue.
-## Chưa có tệp âm thanh đã cấp phép (AUDIO_LICENSED_V1), nên thiếu tệp là im lặng, không phải lỗi.
-## Đặt tệp vào res://assets/audio/sfx/<tên cue>.ogg hoặc res://assets/audio/music/<tên nhạc>.ogg.
+## Autoload `AudioManager`: nơi duy nhất phát tiếng, nhạc nền và rung. Nơi gọi chỉ nêu cue.
+## Tệp âm sinh bằng tools/build-audio.mjs; tên tệp trùng tên cue viết thường. Thiếu tệp thì im lặng, không phải lỗi.
 
-enum Cue { TAP, PRIMARY, PANEL_CLOSE, PANEL_OPEN, DENIED, FEED, BUILD_START, EGG_START, BATTLE_START, HARVEST, BUILD_DONE, LEVEL_UP, HATCH, LOSS, WIN }
+## Từ đầu tới DENIED là tiếng giao diện. Số lớn hơn được ưu tiên khi nhiều cue tới cùng lúc.
+enum Cue {
+	TAP, PRIMARY, PANEL_CLOSE, PANEL_OPEN, DENIED,
+	CHIRP, HIT, SHIELD, HEAL, SKILL, DOWN,
+	FEED, BUILD_START, EGG_START, BATTLE_START, HARVEST, BUILD_DONE, LEVEL_UP, HATCH, LOSS, WIN,
+}
 
 const VOICES: int = 8
+const MAX_SAME: int = 2
+const MAX_PER_FRAME: int = 2
 const UI_GAP_MS: int = 50
 const GAMEPLAY_GAP_MS: int = 150
+const CROSSFADE_SECONDS: float = 1.2
+const SILENT_DB: float = -60.0
+const NIGHT_FROM: int = 18
+const NIGHT_TO: int = 6
+## Cue đi kèm rung: thời lượng mili giây và độ mạnh.
+const VIBRATIONS: Dictionary[Cue, Vector2] = {
+	Cue.HARVEST: Vector2(12, 0.3),
+	Cue.BUILD_DONE: Vector2(25, 0.5),
+	Cue.LEVEL_UP: Vector2(25, 0.5),
+	Cue.HATCH: Vector2(40, 0.7),
+}
 
 var _voices: Array[AudioStreamPlayer] = []
-var _music: AudioStreamPlayer
+var _voice_cues: Array[Cue] = []
+var _voice_started: PackedInt64Array = []
+var _players: Array[AudioStreamPlayer] = []
+var _playing: int = 0
+var _sea: AudioStreamPlayer
 var _streams: Dictionary[Cue, AudioStream] = {}
 var _last_ms: Dictionary[Cue, int] = {}
+var _wanted: Array[Cue] = []
 var _track: String = ""
+var _fade: Tween
+var _clock: Timer = Timer.new()
+var _building: Dictionary[String, int] = {}
 
 
 func _ready() -> void:
@@ -21,68 +46,251 @@ func _ready() -> void:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
 	for i: int in VOICES:
-		var voice: AudioStreamPlayer = AudioStreamPlayer.new()
-		voice.bus = "SFX"
-		add_child(voice)
-		_voices.append(voice)
-	_music = AudioStreamPlayer.new()
-	_music.bus = "Music"
-	add_child(_music)
+		_voices.append(_player("SFX"))
+		_voice_cues.append(Cue.TAP)
+		_voice_started.append(0)
+	for i: int in 2:
+		_players.append(_player("Music"))
+	_sea = _player("SFX")
 	for cue_name: String in Cue:
 		var path: String = "res://assets/audio/sfx/%s.ogg" % cue_name.to_lower()
 		if ResourceLoader.exists(path):
 			_streams[Cue[cue_name] as Cue] = load(path)
+	_clock.wait_time = 60.0
+	_clock.timeout.connect(play_island)
+	add_child(_clock)
 	Settings.changed.connect(_apply_volume)
+	Session.state_changed.connect(_on_state)
 	Session.receipt_received.connect(_on_receipt)
 	Session.command_rejected.connect(_on_rejected)
 	_apply_volume()
 
 
+func _notification(what: int) -> void:
+	# Xuống nền thì dừng hẳn; quay lại không phát bù tiếng cũ (D22.34, D22.35).
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_RESUMED:
+		var paused: bool = what == NOTIFICATION_APPLICATION_PAUSED
+		_wanted.clear()
+		for voice: AudioStreamPlayer in _voices:
+			voice.stop()
+		for player: AudioStreamPlayer in _players:
+			player.stream_paused = paused
+		if _sea != null:
+			_sea.stream_paused = paused
+
+
+# ── Hiệu ứng ────────────────────────────────────────────────────────────────
+
+## Gom mọi cue trong một khung hình rồi mới chọn, để một cú chạm mở bảng không kêu hai tiếng.
 func play(cue: Cue) -> void:
+	if _wanted.is_empty():
+		_flush.call_deferred()
+	if not _wanted.has(cue):
+		_wanted.append(cue)
+
+
+func _flush() -> void:
 	var now: int = Time.get_ticks_msec()
-	var gap: int = UI_GAP_MS if cue <= Cue.DENIED else GAMEPLAY_GAP_MS
-	if not _streams.has(cue) or now - _last_ms.get(cue, -100000) < gap:
+	for cue: Cue in choose(_wanted, _last_ms, now):
+		_last_ms[cue] = now
+		_emit(cue, now)
+	_wanted.clear()
+
+
+## Có âm gameplay thì bỏ tiếng giao diện; mỗi khung tối đa hai âm gameplay hoặc một tiếng giao diện.
+static func choose(wanted: Array[Cue], last_ms: Dictionary[Cue, int], now: int) -> Array[Cue]:
+	var sorted: Array[Cue] = wanted.duplicate()
+	sorted.sort()
+	sorted.reverse()
+	var out: Array[Cue] = []
+	if sorted.is_empty():
+		return out
+	var gameplay: bool = sorted[0] > Cue.DENIED
+	for cue: Cue in sorted:
+		if out.size() >= (MAX_PER_FRAME if gameplay else 1) or (gameplay and cue <= Cue.DENIED):
+			break
+		if now - last_ms.get(cue, -100000) >= (GAMEPLAY_GAP_MS if gameplay else UI_GAP_MS):
+			out.append(cue)
+	return out
+
+
+func _emit(cue: Cue, now: int) -> void:
+	if Settings.vibration and VIBRATIONS.has(cue):
+		Input.vibrate_handheld(int(VIBRATIONS[cue].x), VIBRATIONS[cue].y)
+	if not _streams.has(cue):
 		return
-	_last_ms[cue] = now
-	for voice: AudioStreamPlayer in _voices:
-		if not voice.playing:
-			voice.stream = _streams[cue]
-			voice.play()
-			return
+	var index: int = _take(cue)
+	if index < 0:
+		return
+	_voice_cues[index] = cue
+	_voice_started[index] = now
+	_voices[index].stream = _streams[cue]
+	_voices[index].play()
 
 
+## Mỗi cue tối đa hai tiếng cùng lúc. Hết chỗ thì tiếng giao diện nhường trước, rồi tới tiếng cũ nhất.
+func _take(cue: Cue) -> int:
+	var free: int = -1
+	var same: int = 0
+	var oldest_same: int = -1
+	var oldest_ui: int = -1
+	var oldest: int = -1
+	for i: int in VOICES:
+		if not _voices[i].playing:
+			free = i
+			continue
+		if oldest < 0 or _voice_started[i] < _voice_started[oldest]:
+			oldest = i
+		if _voice_cues[i] <= Cue.DENIED and (oldest_ui < 0 or _voice_started[i] < _voice_started[oldest_ui]):
+			oldest_ui = i
+		if _voice_cues[i] == cue:
+			same += 1
+			if oldest_same < 0 or _voice_started[i] < _voice_started[oldest_same]:
+				oldest_same = i
+	if same >= MAX_SAME:
+		return oldest_same
+	if free >= 0:
+		return free
+	if oldest_ui >= 0:
+		return oldest_ui
+	return -1 if cue <= Cue.DENIED else oldest
+
+
+# ── Nhạc nền ────────────────────────────────────────────────────────────────
+
+## Nhạc đảo theo giờ trên máy, kèm tiếng biển. Tự đổi bản khi trời tối hoặc sáng.
+func play_island() -> void:
+	play_music(island_track(Time.get_time_dict_from_system()["hour"] as int))
+	_clock.start()
+	if not _sea.playing:
+		_sea.stream = _music_stream("sea")
+		_sea.play()
+
+
+## Nhạc trận: tắt tiếng biển và ngừng đổi theo giờ. Xong trận gọi [method play_island].
+func play_battle() -> void:
+	_clock.stop()
+	_sea.stop()
+	play_music("battle")
+
+
+static func island_track(hour: int) -> String:
+	return "island_night" if hour >= NIGHT_FROM or hour < NIGHT_TO else "island_day"
+
+
+## Chuyển bản êm; gọi lại cùng tên thì không phát lại từ đầu.
 func play_music(track: String) -> void:
 	if track == _track:
 		return
 	_track = track
-	_music.stop()
+	var old: AudioStreamPlayer = _players[_playing]
+	_playing = 1 - _playing
+	var next: AudioStreamPlayer = _players[_playing]
+	next.stream = _music_stream(track)
+	next.volume_db = SILENT_DB
+	if next.stream != null:
+		next.play()
+	if _fade != null:
+		_fade.kill()
+	_fade = create_tween().set_parallel()
+	_fade.tween_property(next, "volume_linear", 1.0, CROSSFADE_SECONDS)
+	_fade.tween_property(old, "volume_linear", 0.0, CROSSFADE_SECONDS)
+	_fade.chain().tween_callback(old.stop)
+
+
+func current_track() -> String:
+	return _track
+
+
+func is_music_playing() -> bool:
+	return _players[_playing].playing
+
+
+static func _music_stream(track: String) -> AudioStream:
 	var path: String = "res://assets/audio/music/%s.ogg" % track
-	if ResourceLoader.exists(path):
-		_music.stream = load(path)
-		_music.play()
+	if not ResourceLoader.exists(path):
+		return null
+	var stream: AudioStreamOggVorbis = load(path)
+	stream.loop = true
+	return stream
+
+
+func _player(bus: String) -> AudioStreamPlayer:
+	var player: AudioStreamPlayer = AudioStreamPlayer.new()
+	player.bus = bus
+	add_child(player)
+	return player
 
 
 func _apply_volume() -> void:
+	AudioServer.set_bus_mute(0, Settings.mute_all)
 	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index("Music"), Settings.music_volume)
 	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index("SFX"), Settings.sfx_volume)
 
 
+# ── Sự kiện từ máy chủ ──────────────────────────────────────────────────────
+
 ## Âm gameplay chỉ phát sau biên nhận đã xác nhận.
 func _on_receipt(receipt: CommandReceipt) -> void:
+	for cue: Cue in cues_for(receipt):
+		play(cue)
+
+
+static func cues_for(receipt: CommandReceipt) -> Array[Cue]:
+	var out: Array[Cue] = []
 	if receipt.pending:
-		return
+		return out
 	if receipt.buildings_collected > 0:
-		play(Cue.HARVEST)
+		out.append(Cue.HARVEST)
 	if not receipt.level_up_dragon.is_empty():
-		play(Cue.LEVEL_UP)
+		out.append(Cue.LEVEL_UP)
 	if not receipt.satiety_after.is_empty():
-		play(Cue.FEED)
+		out.append(Cue.FEED)
 	if receipt.started_job != null:
-		play(Cue.BUILD_START if receipt.started_job.is_construction() else Cue.EGG_START)
+		out.append(Cue.BUILD_START if receipt.started_job.is_construction() else Cue.EGG_START)
 	if receipt.tutorial_event == "egg_hatched":
-		play(Cue.HATCH)
+		out.append(Cue.HATCH)
 	elif receipt.tutorial_event == "farm_1_built":
+		out.append(Cue.BUILD_DONE)
+	return out
+
+
+## Tiếng của một dòng trong nhật ký trận; -1 là im lặng (né đòn).
+static func battle_cue(event: BattleState.Event) -> int:
+	if event.defeat:
+		return Cue.DOWN
+	if event.heal:
+		return Cue.HEAL
+	if event.cast:
+		return Cue.SKILL
+	if event.skill_id == BattleReplay.DODGE:
+		return -1
+	if event.amount == 0:
+		return Cue.SHIELD
+	return Cue.HIT if event.skill_id.is_empty() else Cue.SKILL
+
+
+## Công trình xong khi việc xây biến mất và nhà đã đạt cấp đích. Hủy việc thì không kêu.
+func _on_state(state: IslandState) -> void:
+	if any_finished(_building, state):
 		play(Cue.BUILD_DONE)
+	_building = construction_targets(state)
+
+
+static func construction_targets(state: IslandState) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = {}
+	for job: JobState in state.jobs:
+		if job.is_construction() and not job.target_id.is_empty():
+			out[job.target_id] = job.target_level
+	return out
+
+
+static func any_finished(before: Dictionary[String, int], after: IslandState) -> bool:
+	for id: String in before:
+		var building: BuildingState = after.building(id)
+		if building != null and building.level >= before[id] and after.construction_job(id) == null:
+			return true
+	return false
 
 
 func _on_rejected(_code: String) -> void:

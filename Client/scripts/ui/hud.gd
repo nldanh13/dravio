@@ -39,6 +39,8 @@ func rebuild() -> void:
 	_build_top()
 	_build_goal()
 	_nav = UiKit.row(18)
+	# Nút PvE ẩn lúc đầu; canh phải để không hở một khoảng ở mép.
+	_nav.alignment = BoxContainer.ALIGNMENT_END
 	_pve = _nav_button("pve", "ui.hud.main.pve", "pve")
 	_nav_button("dragons", "ui.hud.main.dragons", "dragons")
 	_nav_button("build", "ui.hud.main.build", "build")
@@ -137,7 +139,7 @@ func _build_top() -> void:
 
 func _build_goal() -> void:
 	_goal = UiKit.button("", Router.open.bind("quests"))
-	_goal.custom_minimum_size = Vector2(460, 84)
+	_goal.custom_minimum_size = Vector2(540, 84)
 	_goal.accessibility_name = I18n.t("ui.hud.side.quest")
 	var line: HBoxContainer = UiKit.row(12)
 	UiKit.fill(line)

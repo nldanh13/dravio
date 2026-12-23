@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/keyboard_lift.gd" id="3"]
 [ext_resource type="Texture2D" path="res://assets/skins/dravio_v2/logo.dravio.png" id="2"]
 
 [node name="Main" type="Control"]
@@ -38,6 +39,9 @@ stretch_mode = 5
 [node name="BootBody" type="VBoxContainer" parent="Boot/Center/Stack"]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="KeyboardLift" type="Node" parent="Boot/Center"]
+script = ExtResource("3")
 
 [node name="Top" type="CanvasLayer" parent="."]
 layer = 10
