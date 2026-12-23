@@ -20,6 +20,13 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Khóa build Alpha P1 và tổng hợp Playtest 7 ngày
+
+- Windows Alpha: chỉ Boot, Mono x64 non-QA, thư mục xuất mới trống, worker self-contained qua pipe với `--island-p1`. Cả client và worker chặn Lõi Đảo/hành quân, bỏ mọi biến môi trường DRAVIO_ khỏi tiến trình Alpha; không đóng gói Realtime và không in stderr thô khi publish lỗi. Hai menu Alpha từ chối define DEBUG/DRAVIO_ lưu cố định và tài nguyên QA còn sót. Pseudo-locale +40% vẫn chỉ biên dịch trong Editor.
+- Android staging Alpha: IL2CPP ARM64, Vulkan/GLES3, ASTC, ngang; origin HTTPS công khai được xác thực, không mã mời đóng gói, giữ cùng hồ sơ khi nối lại. Chỉ staging Alpha mới có telemetry P1, xuất báo cáo cục bộ khi pause/thoát; chỉ ghi sau snapshot đảo hợp lệ. Bản trial thường vẫn chặn mạng, không telemetry.
+- `node Client/tools/summarize-playtest.mjs "<thư-mục>" --days 7`: báo cáo VI tutorial 11 bước, thời gian trung vị và cỡ mẫu, phiên/ngày ước tính, PvE 20 màn (chưa xác nhận ≠ thua, bỏ replay riêng), FPS/RAM, nhóm lỗi. Đọc schema 1, bỏ Editor, trùng nội dung, báo tệp lỗi; không upload, không in tên tệp/dữ liệu thô. Theo [hướng dẫn 7 ngày](Client/tools/ALPHA-7-DAY-TELEMETRY.md).
+- Snapshot nguồn main + patch: GameData (gồm freeze), readiness baseline, toolchain, imports, LQA, hygiene, player IO, lifetime, culture, Unity API/6, Android isolation/permissions và 6/6 test report PASS. Hai gate phụ thuộc .NET chưa chạy được cục bộ (thiếu SDK); yêu cầu CI chạy .NET/assembly gate trên PR. Không sửa UI layout, dữ liệu cân bằng hay freeze. Chưa có báo cáo từ tester, Unity build/PlayMode, APK/ADB, FPS thiết bị thật hoặc staging thật; chưa mở cổng Alpha production.
+
 ### 23/12/2026 · Màn khởi động, điều khoản và popup mạng cho Closed Testing
 
 - Từ lúc mở icon tới khi vào đảo dùng chung một khung giấy ấm: logo, việc đang làm, thanh tải. Thêm màn điều khoản lần đầu, trang đọc Điều khoản và Chính sách trong app, luồng yêu cầu xóa tài khoản ba bước (chỉ tạo nội dung để sao chép, chưa gửi vì chưa có máy chủ nhận).
