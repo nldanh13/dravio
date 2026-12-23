@@ -1,4 +1,4 @@
-# Dravio · Nhật ký phát triển
+# Wings to Light · Nhật ký phát triển
 
 ## Đang ở đâu?
 
@@ -19,6 +19,12 @@
 - Xuất được APK arm64 khoảng 33 MB bằng `Client/tools/build-android.mjs`, có preset AAB. `play-android.mjs` cài lên điện thoại và nối máy chủ qua cáp USB. GitHub Actions mở game trên máy ảo Android.
 - Sửa: nền tối không phủ vùng tai thỏ, nút Rồng và Xây lệch khỏi mép phải, tên nhiệm vụ tiếng Anh bị cắt, bàn phím ảo che ô nhập.
 - Chưa có: thử trên điện thoại thật và duyệt nghe của chủ dự án.
+
+## 23/12/2026 · Đổi tên game thành Wings to Light
+
+- Tên hiển thị đổi từ Dravio sang **Wings to Light**, dùng chung cho mọi ngôn ngữ và không dịch. Logo và biểu tượng là bản dựng tạm, chưa duyệt.
+- Giữ nguyên tên repo, thư mục, namespace, biến môi trường `DRAVIO_*`, skin `dravio_v2` và package Android `com.dravio.game`. Quần đảo trong cốt truyện vẫn tên Dravio.
+- Trên máy tính, client vẫn dùng thư mục dữ liệu cũ `app_userdata/Dravio` để không mất cài đặt và lệnh chưa gửi.
 
 ## 23/12/2026 · Đánh PvE trong client Godot
 

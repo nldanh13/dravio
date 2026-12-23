@@ -1,4 +1,4 @@
-# D19 — Shop Dravio chi tiết (GCD 1.10, ứng viên)
+# D19 — Shop Wings to Light chi tiết (GCD 1.10, ứng viên)
 
 2026-12-06. Bổ trợ D19.24–50, D08.43–44, D11.45–46/50, D12.41, D17, D18, D24.16/28/30, DIR.07. Đọc [GCD 1.9](../../GCD-1.0/CRAFT-FOOD-RESEARCH-1.9.md), [catalog Shop](../../../GameData/GCD-1.0/shop_catalog.json) và [validator](../../../GameData/GCD-1.0/validate-shop-catalog.mjs). Mọi SKU và module disabled; không sửa release_profiles, không bán tiền thật, không chọn mô hình monetization. Thiết kế này mở rộng placeholder S77 trong tương lai, không sửa màn S77 ở nhánh UX song song. Giá có nguồn ghi ở từng SKU; HQ, cap và các giá vàng mới là giả thuyết cần duyệt.
 

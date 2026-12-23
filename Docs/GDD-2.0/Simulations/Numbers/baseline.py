@@ -1,4 +1,4 @@
-"""Dravio GDD 2.0 — bảng số liệu gốc (theo D24, cân chỉnh bằng mô phỏng và playtest).
+"""Wings to Light GDD 2.0 — bảng số liệu gốc (theo D24, cân chỉnh bằng mô phỏng và playtest).
 Chạy: python3 baseline.py > ../../Appendix/NUMBERS_BASELINE.md
 """
 import math

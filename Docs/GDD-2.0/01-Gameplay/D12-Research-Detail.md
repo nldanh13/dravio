@@ -18,8 +18,8 @@
 | Nhiều mục tiêu song song | 4 nhánh, 2 slot, nhiều tiền đề chéo nhánh: một nhánh bị chặn thì vẫn còn nhánh khác ("mật độ mục tiêu") | D12.12, .16, .21 |
 
 **Bài học từ game tham khảo**
-- **Rise of Kingdoms**: cây Kinh tế/Quân sự rất dài; người chơi miễn phí "rất khó" mở hết trong nhiều tháng đến nhiều năm, nên phải dùng tài khoản phụ hoặc tăng tốc. Dravio tránh điều này bằng trần 48 giờ mỗi cấp, giảm thời gian cho thời đại cũ, và danh mục khởi điểm nhỏ (49 nút) mà mỗi thời đại xong trong vài ngày sau khi mở (§3.4); cây dài thêm qua bản cập nhật có phiên bản (D12.48).
-- **Clash of Clans**: phòng thí nghiệm chạy riêng, không chiếm thợ, điều mà D12.19 cũng chọn. Supercell nhiều lần phải cắt giảm thời gian và chi phí vì cuối game quá dài (nâng phòng thí nghiệm cấp 12 vẫn mất 11 ngày 12 giờ). Dravio đặt trần ngay từ đầu, thay vì cắt giảm về sau.
+- **Rise of Kingdoms**: cây Kinh tế/Quân sự rất dài; người chơi miễn phí "rất khó" mở hết trong nhiều tháng đến nhiều năm, nên phải dùng tài khoản phụ hoặc tăng tốc. Wings to Light tránh điều này bằng trần 48 giờ mỗi cấp, giảm thời gian cho thời đại cũ, và danh mục khởi điểm nhỏ (49 nút) mà mỗi thời đại xong trong vài ngày sau khi mở (§3.4); cây dài thêm qua bản cập nhật có phiên bản (D12.48).
+- **Clash of Clans**: phòng thí nghiệm chạy riêng, không chiếm thợ, điều mà D12.19 cũng chọn. Supercell nhiều lần phải cắt giảm thời gian và chi phí vì cuối game quá dài (nâng phòng thí nghiệm cấp 12 vẫn mất 11 ngày 12 giờ). Wings to Light đặt trần ngay từ đầu, thay vì cắt giảm về sau.
 - **Mật độ mục tiêu** (ironSource): người chơi bỏ game khi bị kẹt; nhiều mục tiêu song song giúp giữ chân. Điều này ủng hộ việc dùng 4 nhánh, 2 slot và tiền đề chéo.
 
 ---

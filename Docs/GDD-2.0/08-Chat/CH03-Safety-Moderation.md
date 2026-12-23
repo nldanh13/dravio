@@ -33,7 +33,7 @@ Bảng `ops.chat_terms` (CH04 §2), có phiên bản, sửa không cần cập n
 | `hard` | Chặn cứng | Lăng mạ chủng tộc, tôn giáo, giới; nội dung tình dục với trẻ em; kêu gọi bạo lực |
 | `soft` | Che | Chửi thề thông dụng |
 | `scam` | Chặn cứng | "bán acc", "nạp hộ", "kim cương giá rẻ", "cày thuê", tên ví điện tử đi kèm số |
-| `staff` | Chặn cứng | Mạo danh: "admin", "GM", "nhân viên Dravio", "hỗ trợ chính thức" (ToS mục 5) |
+| `staff` | Chặn cứng | Mạo danh: "admin", "GM", "nhân viên Wings to Light", "hỗ trợ chính thức" (ToS mục 5) |
 | `watch` | Cho qua, ghi điểm | Từ dễ hiểu nhầm; đủ điểm thì đẩy vào hàng đợi xem (không tự phạt) |
 
 Tên thủ lĩnh và tên liên minh dùng chung bộ lọc (SUPPORT_COMMUNITY §4).
@@ -179,7 +179,7 @@ Chủ nhóm và Quản trị: ẩn tin trong nhóm, loại thành viên (không 
 - **Phân tích:** không gửi nội dung tin vào analytics (KPI_ANALYTICS §2). Chỉ gửi sự kiện đếm ([CH05 §3](CH05-Perf-A11y-QA.md#3-analytics)).
 - **Xuất dữ liệu** (`account.export`, Luật 91/2025): gồm tin **của chính người đó** còn trong hạn, danh sách bạn bè (tên hiển thị), nhóm đang tham gia, danh sách chặn, cài đặt quyền riêng tư, lịch sử hình phạt. Không gồm tin người khác.
 - **Xóa tài khoản:** trong game, thân các tin của người đó đổi thành rỗng và tên hiển thị "Người chơi đã rời" ngay. Bản trong **lưu trữ 24 tháng vẫn giữ tới hết hạn** rồi mới xóa, vì đây là nghĩa vụ lưu trữ; tin trong báo cáo mở cũng giữ tới khi đóng. Điều này ghi rõ trong [PRIVACY_POLICY_DRAFT](../04-Business-LiveOps/PRIVACY_POLICY_DRAFT.md) §6.
-- **Q2 đã chốt (người dùng, 2026-12-06): lưu chat 24 tháng.** Căn cứ: doanh nghiệp trong nước (Dravio cần pháp nhân Việt Nam để có G1, LEGAL §1.2) thuộc diện phải lưu tại Việt Nam dữ liệu do người dùng tạo ra và dữ liệu quan hệ (nhóm, người tương tác), tối thiểu 24 tháng ([GV Lawyers](https://gvlawyers.com.vn/wp-content/uploads/2022/11/VN_Legal-alert-for-Decree-53-on-Cybersecurity.pdf), [PLO](https://plo.vn/3-loai-du-lieu-nguoi-dung-internet-phai-duoc-luu-tru-tai-viet-nam-post694901.html)).
+- **Q2 đã chốt (người dùng, 2026-12-06): lưu chat 24 tháng.** Căn cứ: doanh nghiệp trong nước (Wings to Light cần pháp nhân Việt Nam để có G1, LEGAL §1.2) thuộc diện phải lưu tại Việt Nam dữ liệu do người dùng tạo ra và dữ liệu quan hệ (nhóm, người tương tác), tối thiểu 24 tháng ([GV Lawyers](https://gvlawyers.com.vn/wp-content/uploads/2022/11/VN_Legal-alert-for-Decree-53-on-Cybersecurity.pdf), [PLO](https://plo.vn/3-loai-du-lieu-nguoi-dung-internet-phai-duoc-luu-tru-tai-viet-nam-post694901.html)).
   - **CH.23 Hai lớp.** *Lớp hiển thị* giữ như cũ: người chơi thấy 30 ngày (Thế giới 7 ngày), để danh sách nhẹ và đỡ lộ chuyện cũ. *Lớp lưu trữ* giữ **mọi** tin 24 tháng, chỉ vai trò pháp lý đọc được (CH04 §2.6).
   - **CH.24 Một luật cho mọi khu vực.** Áp 24 tháng cho cả `global` để chỉ có một đường dữ liệu và một câu trong chính sách riêng tư. Khác biệt duy nhất: lưu trữ của người chơi `vn` đặt tại Việt Nam (CH04 §9); của `global` ở Seoul.
   - Luật sư vẫn cần xác nhận câu chữ chính sách riêng tư và quy trình trả lời yêu cầu của cơ quan có thẩm quyền; thời hạn thì đã chốt.

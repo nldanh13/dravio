@@ -26,7 +26,7 @@ func _render(_state: IslandState) -> void:
 		choice.set_pressed_no_signal(locale == I18n.locale)
 		languages.add_child(choice)
 	grid.add_child(_line("ui.set.lang", languages, 240))
-	list.add_child(UiKit.label("Dravio %s" % str(ProjectSettings.get_setting("application/config/version")), "SoftLabel"))
+	list.add_child(UiKit.label("%s %s" % [ProjectSettings.get_setting("application/config/name"), ProjectSettings.get_setting("application/config/version")], "SoftLabel"))
 	body.add_child(UiKit.scroll(list))
 
 

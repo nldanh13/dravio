@@ -1,4 +1,4 @@
-# Client Dravio · Godot 4 Standard
+# Client Wings to Light · Godot 4 Standard
 
 Project Godot **4.8 Standard** viết bằng GDScript, màn hình ngang 1280×720, renderer Compatibility. Không dùng bản Godot .NET. Client chỉ gửi lệnh và vẽ dữ liệu; mọi kết quả do `Backend/IslandServer` quyết định.
 

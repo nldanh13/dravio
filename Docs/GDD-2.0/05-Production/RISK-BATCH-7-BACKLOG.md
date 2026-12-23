@@ -1,6 +1,6 @@
 # Đối chiếu rủi ro đợt 7 và backlog
 
-**Trạng thái:** backlog, không phải luật P1. Ngày 21/12/2026. Danh sách gốc viết cho server Go, Spine và UniTask. Dravio dùng Unity C# (model 3D + Playables, không Spine, không UniTask), IslandServer C#, Realm Node/Colyseus với PostgreSQL và Redis, chỉ Android, F2P không bán sức mạnh ([CURRENT](../../CURRENT.md) §2).
+**Trạng thái:** backlog, không phải luật P1. Ngày 21/12/2026. Danh sách gốc viết cho server Go, Spine và UniTask. Wings to Light dùng Unity C# (model 3D + Playables, không Spine, không UniTask), IslandServer C#, Realm Node/Colyseus với PostgreSQL và Redis, chỉ Android, F2P không bán sức mạnh ([CURRENT](../../CURRENT.md) §2).
 
 Ký hiệu: **Đã có** (repo đã xử lý), **Đã làm** (sửa trong đợt này), **Backlog** (ghi lại, chưa viết mã), **Không áp dụng**, **Đã chốt** (luật thiết kế mới Duy Anh duyệt 21/12/2026).
 

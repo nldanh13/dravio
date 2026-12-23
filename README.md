@@ -1,4 +1,6 @@
-# Dravio
+# Wings to Light
+
+> Tên cũ của game là **Dravio** (đến 23/12/2026). Repo, thư mục, namespace và mã nội bộ vẫn giữ tên cũ.
 
 **[Nhật ký phát triển và việc tiếp theo](NHAT-KY.md)** · [Mở client Godot](Client/README.md) · [Tải mã nguồn mới nhất](https://github.com/nldanh13/dravio/archive/refs/heads/main.zip)
 
@@ -19,7 +21,7 @@ Hiện chơi được trọn hướng dẫn 11 bước, xây và nâng công tr�
 
 GDD 2.0 là tài liệu nền. Bản chơi đơn hiện dùng máy chủ cục bộ. Bộ tích hợp Auth/HTTP/PostgreSQL 015 vẫn dành cho kiểm thử giao thức. Dữ liệu cá nhân chưa đồng bộ lên Internet.
 
-**Người mới: đọc [Đọc nhanh Dravio](Docs/DOC-NHANH.md) trước** (5 phút, lời thường, có giải thích viết tắt và danh sách phần đang tạm dừng).
+**Người mới: đọc [Đọc nhanh Wings to Light](Docs/DOC-NHANH.md) trước** (5 phút, lời thường, có giải thích viết tắt và danh sách phần đang tạm dừng).
 
 ## Bắt đầu triển khai
 

@@ -1,4 +1,4 @@
-# Bàn giao lập trình UI — Dravio
+# Bàn giao lập trình UI — Wings to Light
 
 **Thuộc [khung UX/UI](../README.md).** Bộ này trả lời ba câu hỏi lập trình viên cần trước khi dựng một màn: **dựng khung gì**, **mỗi ô lấy dữ liệu từ đâu**, và **các quy tắc chung** (định dạng, lỗi, mạng, analytics, kiểm thử). Không thay đổi luật chơi: mọi con số vẫn lấy từ GameData và GDD.
 

@@ -65,7 +65,7 @@ namespace Dravio.Core.Text
             add("ui.realm.mail.maintenance", "Vương quốc vừa được bảo trì. Tiến trình của bạn được giữ nguyên.", "The kingdom finished maintenance. Your progress is unchanged.");
             add("ui.realm.mail.read", "Đã đọc", "Mark read");
             add("ui.realm.config_updated", "Đã cập nhật bảng cân bằng mới, đang kết nối lại.", "Balance data updated. Reconnecting.");
-            add("ui.realm.update_required", "Cần cập nhật Dravio trước khi vào vương quốc.", "Update Dravio before entering the kingdom.");
+            add("ui.realm.update_required", "Cần cập nhật Wings to Light trước khi vào vương quốc.", "Update Wings to Light before entering the kingdom.");
             add("ui.realm.blocked_chat", "Đã chặn tin nhắn", "Muted chat");
             add("ui.realm.blocked_player", "Người chơi đã chặn", "Muted player");
             add("ui.realm.unblock", "Bỏ chặn chat", "Unmute chat");
@@ -305,8 +305,8 @@ namespace Dravio.Core.Text
             add("ui.campaign.chart", "Hoàn tất hướng dẫn và nâng Nhà chính lên cấp 3 để mở Quần đảo.", "Finish the tutorial and reach HQ 3 to open the archipelago.");
             add("error.REQUEST_CONFLICT", "Yêu cầu trùng mã nhưng khác nội dung.", "This request ID was already used with different content.");
             add("ui.campaign.damaged", "Không đọc được bản lưu. Game đã giữ nguyên các tệp để bạn có thể khôi phục.", "Could not read the save. The files have been left untouched for recovery.");
-            add("ui.campaign.locked", "Không mở được bản lưu. Hãy đóng cửa sổ Dravio khác rồi thử lại.", "Could not open the save. Close any other Dravio window, then retry.");
-            add("ui.campaign.missing", "Bản cài đặt thiếu tệp cần thiết. Hãy cài lại Dravio.", "This installation is missing a required file. Please reinstall Dravio.");
+            add("ui.campaign.locked", "Không mở được bản lưu. Hãy đóng cửa sổ Wings to Light khác rồi thử lại.", "Could not open the save. Close any other Wings to Light window, then retry.");
+            add("ui.campaign.missing", "Bản cài đặt thiếu tệp cần thiết. Hãy cài lại Wings to Light.", "This installation is missing a required file. Please reinstall Wings to Light.");
             add("ui.campaign.failed", "Chưa mở được đảo của bạn. Hãy thử lại.", "Could not open your island. Please try again.");
             add("ui.local_diag.summary", "TUT {step}/11 · Epoch {epoch} · Revision {revision} · NC {hq}", "TUT {step}/11 · Epoch {epoch} · Revision {revision} · HQ {hq}");
             add("ui.local_diag.population", "Rồng active {active} / sở hữu {owned} · trứng {eggs} · jobs {jobs}", "Active dragons {active} / owned {owned} · eggs {eggs} · jobs {jobs}");
@@ -487,7 +487,7 @@ namespace Dravio.Core.Text
             add("ui.campaign.retry", "Kết nối lại", "Reconnect");
             add("ui.campaign.local", "Tiến trình được lưu trên máy chủ cục bộ của máy này.", "Progress is saved on the local server on this device.");
             add("ui.campaign.realtime", "Đảo nhận cập nhật trực tiếp từ máy chủ.", "Your island receives live updates from the server.");
-            add("ui.campaign.realtime_failed", "Không kết nối được với Dravio. Kiểm tra mạng rồi thử lại.", "Could not reach Dravio. Check your connection, then retry.");
+            add("ui.campaign.realtime_failed", "Không kết nối được với Wings to Light. Kiểm tra mạng rồi thử lại.", "Could not reach Wings to Light. Check your connection, then retry.");
             add("ui.campaign.resume", "Chơi tiếp", "Continue playing");
             add("ui.campaign.pve", "Đã thắng {n}/{total} màn PvE", "{n}/{total} PvE stages cleared");
             add("ui.campaign.battle", "PvE · Màn {n}", "PvE · Stage {n}");
@@ -1254,26 +1254,26 @@ namespace Dravio.Core.Text
             add("ui.reward.title", "Phần thưởng", "Rewards");
             add("ui.reward.new", "Mới", "New");
             add("ui.sys.session_in_use_title", "Tài khoản đang mở ở phiên khác", "Account already open");
-            add("ui.sys.session_in_use_body", "Hãy đóng phiên chơi trước rồi thử lại. Dravio không tự chiếm phiên.", "Close the previous game session, then retry. Dravio will not take it over.");
+            add("ui.sys.session_in_use_body", "Hãy đóng phiên chơi trước rồi thử lại. Wings to Light không tự chiếm phiên.", "Close the previous game session, then retry. Wings to Light will not take it over.");
             add("ui.sys.auth_required_title", "Không xác thực được tài khoản", "Account not authenticated");
             add("ui.sys.realm_invite_reopen", "Mã mời không còn hợp lệ. Đóng rồi mở lại game để nhập mã mới của đúng vương quốc. Lệnh đang chờ đã lưu được giữ nguyên.", "The invite is no longer valid. Close and reopen the game to enter a new code for the same realm. Any saved pending command is retained.");
             add("ui.sys.auth_required_body", "Kiểm tra mã truy cập rồi thử lại. Không tạo đảo mới.", "Check your access code and retry. No new island will be created.");
             add("ui.sys.sync_blocked_title", "Chưa xác nhận được dữ liệu đảo", "Island data not verified");
-            add("ui.sys.sync_blocked_body", "Dravio không gửi thêm lệnh. Hãy đồng bộ lại trước khi tiếp tục.", "Dravio will not send new commands. Retry sync before continuing.");
+            add("ui.sys.sync_blocked_body", "Wings to Light không gửi thêm lệnh. Hãy đồng bộ lại trước khi tiếp tục.", "Wings to Light will not send new commands. Retry sync before continuing.");
             add("ui.campaign.pending_storage", "Chưa mở được lệnh đang chờ. Hãy kiểm tra quyền lưu trữ và thử lại với đúng tài khoản/máy chủ.", "Could not open the pending command. Check storage permissions and retry on the original account/server.");
             add("ui.campaign.pending_superseded", "Máy chủ đã có trạng thái khác. Bạn có thể dùng trạng thái máy chủ mà không gửi lệnh mới; kết quả lệnh cũ chưa xác định.", "The server has a different state. Use the server state without sending a new command; the old outcome is unknown.");
             add("ui.campaign.use_server", "Dùng trạng thái máy chủ", "Use server state");
             add("ui.sys.pending_storage_title", "Lệnh đang chờ chưa xác nhận", "Pending command not verified");
-            add("ui.sys.pending_storage_body", "Không gửi thêm lệnh. Hãy đóng rồi mở lại Dravio bằng đúng tài khoản/máy chủ để khôi phục.", "No new commands will be sent. Close and reopen Dravio with the original account/server to recover.");
+            add("ui.sys.pending_storage_body", "Không gửi thêm lệnh. Hãy đóng rồi mở lại Wings to Light bằng đúng tài khoản/máy chủ để khôi phục.", "No new commands will be sent. Close and reopen Wings to Light with the original account/server to recover.");
             add("ui.campaign.server_busy", "Máy chủ đang bận. Vui lòng thử lại sau.", "The server is busy. Please retry shortly.");
             add("ui.sys.offline_title", "Mất kết nối mạng", "Connection Lost");
-            add("ui.sys.offline_body", "Dravio cần kết nối internet. Đang thử kết nối lại với máy chủ...", "Dravio requires an internet connection. Reconnecting to server...");
+            add("ui.sys.offline_body", "Wings to Light cần kết nối internet. Đang thử kết nối lại với máy chủ...", "Wings to Light requires an internet connection. Reconnecting to server...");
             add("ui.sys.session_replaced_title", "Phiên đăng nhập đã thay đổi", "Session Replaced");
             add("ui.sys.session_replaced_body", "Tài khoản này vừa đăng nhập trên thiết bị khác. Hãy đăng nhập lại và xác nhận nếu cần tiếp quản phiên.", "This account signed in on another device. Sign in again and confirm a takeover if needed.");
             add("ui.sys.maintenance_title", "Máy chủ đang bảo trì", "Server Maintenance");
             add("ui.sys.maintenance_body", "Hệ thống đang bảo trì. Dự kiến mở lại lúc {eta_local}.", "Maintenance is in progress. Expected back at {eta_local}.");
             add("ui.sys.force_update_title", "Cần cập nhật phiên bản mới", "Update Required");
-            add("ui.sys.force_update_body", "Phiên bản hiện tại đã cũ. Vui lòng cập nhật Dravio từ cửa hàng chính thức để tiếp tục.", "Your app version is outdated. Update Dravio from the official store to continue.");
+            add("ui.sys.force_update_body", "Phiên bản hiện tại đã cũ. Vui lòng cập nhật Wings to Light từ cửa hàng chính thức để tiếp tục.", "Your app version is outdated. Update Wings to Light from the official store to continue.");
             add("ui.sys.btn.update", "Cập nhật", "Update");
             add("ui.sys.btn.reenter", "Vào lại trên máy này", "Continue on this device");
             add("ui.sys.eta_unknown", "(chưa rõ giờ)", "(time not announced)");
@@ -1536,7 +1536,7 @@ namespace Dravio.Core.Text
             add("ui.task.build", "Hỗ trợ xây {building} · còn {t}", "Helping build {building} · {t} left");
             add("ui.task.production", "Làm ở {building} · còn {t}", "Working at {building} · {t} left");
 
-            add("ui.exit.title", "Thoát Dravio?", "Quit Dravio?");
+            add("ui.exit.title", "Thoát Wings to Light?", "Quit Wings to Light?");
             add("ui.exit.body", "Việc đang chạy vẫn tiếp tục.", "Running jobs keep going.");
 
             add("ui.toast.not_built", "Tính năng này chưa có trong bản hiện tại", "This feature isn't in the current build yet");

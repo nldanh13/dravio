@@ -29,7 +29,7 @@ Như S60, thêm biểu tượng cảnh báo + "Không thể hoàn tác" và nút
 Lưới C-18 ô 96 dp (≤ 8 không cuộn), nhãn "Mới" cho vật phẩm lần đầu; giữ ô → tên vật phẩm. **Nhận** → số bay về HUD 400 ms. Hộp **chỉ mở khi có trứng loài Sử thi trở lên**; tài nguyên, XP, vật phẩm và trứng thường không hỏi lại: thẻ "+n tên" bật ra từ nút nhận, đứng khoảng 1 giây rồi bay vào biểu tượng túi, không chặn thao tác (giảm chuyển động: hiện yên rồi tắt). Kho đầy một phần: dòng "{n} món đã gửi vào hộp thư".
 
 ## 5. S63 `exit_confirm`
-Back ở đảo: "Thoát Dravio?" + "Việc đang chạy vẫn tiếp tục." Nút **Ở lại** (64, chính) · **Thoát** (48).
+Back ở đảo: "Thoát Wings to Light?" + "Việc đang chạy vẫn tiếp tục." Nút **Ở lại** (64, chính) · **Thoát** (48).
 
 ## 6. Trạng thái chung
 `ready` · `insufficient` · `pending` (nút chính có vòng xoay, nút Hủy khóa) · `offline` (nút "Chờ mạng") · `error` (dòng lỗi trong hộp theo UX06 §2, hộp không đóng).

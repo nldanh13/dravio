@@ -1,4 +1,4 @@
-# 06 — Khung UX/UI Dravio
+# 06 — Khung UX/UI Wings to Light
 
 **Phiên bản 1.1 | 2026-12-06.** Bộ khung sườn UX/UI đầy đủ cho bản phát hành đầu (P0 + P1 + 20 màn PvE, theo [DIR](../00-Product/DIR-2026-12-06-Direction.md)), và đặc tả các màn P2–P4 cùng module tùy chọn của GCD 1.6 (đều đang tắt). Bộ này **không thêm luật gameplay**; nó sắp xếp các quyết định đã có (D21, D01–D20, GSD) thành bản thiết kế trước khi dựng: sơ đồ, đặc tả màn, hệ thống thiết kế và wireframe. Bộ này chưa dựng gì trong Unity.
 

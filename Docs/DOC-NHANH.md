@@ -1,8 +1,8 @@
-# Đọc nhanh Dravio
+# Đọc nhanh Wings to Light
 
 Trang này kể lại dự án bằng lời thường cho người mới, khoảng 5 phút đọc. Nó chỉ là bản tóm tắt: mọi luật chính thức vẫn nằm trong [CURRENT.md](CURRENT.md) và [manifest](../GameData/implementation-profile.json). Khi trang này khác CURRENT, CURRENT đúng.
 
-## 1. Dravio là gì
+## 1. Wings to Light là gì
 
 Game nuôi rồng và xây đảo trên Android, màn hình ngang. Người chơi đánh thức trứng rồng cổ trên một hòn đảo hoang, nuôi lớn, lai tạo qua nhiều thế hệ rồi dựng lại vương quốc rồng. Mỗi con rồng là một cá thể riêng, có gen, tuổi và cây phả hệ, và rồng không bao giờ chết. Một phiên chơi dài 5 đến 10 phút, mỗi ngày 2 đến 4 phiên. Máy chủ quyết định mọi kết quả, nên game phải có mạng mới chơi được. Xem thêm [Tóm tắt một trang](GDD-2.0/00-Product/ONE_PAGER.md).
 

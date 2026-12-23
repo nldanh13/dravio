@@ -18,7 +18,7 @@ int seed = int.Parse(Option("--seed", "20261223")), commands = int.Parse(Option(
 string output = Path.GetFullPath(Option("--out", Path.Combine(Repo.Root, "Backend/QA/Playtester/out")));
 
 var report = new Report();
-report.Line("# Dravio Automated Playtester · Backend");
+report.Line("# Wings to Light Automated Playtester · Backend");
 report.Line();
 report.Line($"Chạy {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC trên Backend/IslandServer, seed {seed}.");
 var saves = Directory.CreateTempSubdirectory("Dravio-playtest-");

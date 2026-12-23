@@ -80,7 +80,7 @@ Không đổi D13/D14: thắng cướp tối đa 10% phần vượt ngưỡng b�
 - Giữ F2P ≥180 ngày, không bán sức mạnh/paid random/trứng hoặc diamond trả tiền ở đợt IAP đầu. GCD1.10 vẫn tắt; không đổi giá và phase gate. Xem [BUS 1.0](../04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md).
 
 ## DIR.SOC — Xã hội tinh gọn đến hết P2
-- P0–P2 giữ thông báo server/Hộp thư, NPC/PvE và bản đồ cá nhân khi P2 mở; P1/P2 có ngoại lệ xuất ảnh cục bộ theo SHOWCASE_V1, không giao tiếp liên UID trong Dravio; không chat tự do/tin nhanh giữa UID, bạn bè, nhóm, DM, tranh stock, PvP, liên minh, giao thương hay thăm đảo người khác. P2 node instance theo UID; cần kiểm thử trước mở.
+- P0–P2 giữ thông báo server/Hộp thư, NPC/PvE và bản đồ cá nhân khi P2 mở; P1/P2 có ngoại lệ xuất ảnh cục bộ theo SHOWCASE_V1, không giao tiếp liên UID trong Wings to Light; không chat tự do/tin nhanh giữa UID, bạn bè, nhóm, DM, tranh stock, PvP, liên minh, giao thương hay thăm đảo người khác. P2 node instance theo UID; cần kiểm thử trước mở.
 - Giữ thiết kế 08-Chat làm backlog P3+: ưu tiên tương tác cấu trúc trước, chat tự do gate riêng. Không dựng schema/log/Realtime chat trong P0–P2. Giữ yêu cầu lưu chat 24 tháng và dữ liệu vn tại Việt Nam cho phạm vi tương lai khi áp dụng; không bỏ nghĩa vụ pháp lý khác. VN launch cần xác nhận pháp lý riêng. [BUS 1.0](../04-Business-LiveOps/MONETIZATION-SOCIAL-ROADMAP.md).
 
 ## DIR.ROSTER — Tách sở hữu khỏi đàn hoạt động

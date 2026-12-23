@@ -63,16 +63,16 @@ Khi dùng AI tạo hình ảnh game (Midjourney, Flux, GPT Image, Gemini Imagen,
 
 ## 2. Kiến trúc Prompt 4 Lớp (Style Lock vs. Identity Unlock)
 
-Mọi prompt tạo concept 2D hoặc chân dung UI trong Dravio phải chia tách rõ thành **4 khối độc lập**. Chỉ giữ cố định **Khối 1** và **Khối 4**; bắt buộc viết mới hoàn toàn **Khối 2** và **Khối 3** cho từng asset.
+Mọi prompt tạo concept 2D hoặc chân dung UI trong Wings to Light phải chia tách rõ thành **4 khối độc lập**. Chỉ giữ cố định **Khối 1** và **Khối 4**; bắt buộc viết mới hoàn toàn **Khối 2** và **Khối 3** cho từng asset.
 
 | Lớp | Vai trò | Quy tắc chỉnh sửa |
 | --- | --- | --- |
-| **Lớp 1: Style Lock** | Khóa chất liệu, ánh sáng, bảng màu ấm, góc camera game | **Cố định 100%** cho mọi asset trong Dravio |
+| **Lớp 1: Style Lock** | Khóa chất liệu, ánh sáng, bảng màu ấm, góc camera game | **Cố định 100%** cho mọi asset trong Wings to Light |
 | **Lớp 2: Family Anatomy** | Khóa khung xương, tỉ lệ đầu–thân–chân, mỏ neo động vật | **Cố định theo họ** (`FAM_001`–`FAM_006`), khác hoàn toàn giữa 6 họ |
 | **Lớp 3: Species Identity** | Khóa đặc trưng nhận diện riêng (sừng, bờm, vảy, đuôi, vật thể phụ, màu sắc) + góc mặt & biểu cảm | **Độc bản 100%** cho từng loài (`DRG_001`–`DRG_030`), công trình, NPC |
 | **Lớp 4: Technical Cleanliness** | Ép nền sạch, không chữ, không viền thừa, dễ tách nền/đưa sang 3D | **Cố định 100%** |
 
-### Mẫu Khối 1 — Master Style Lock (Dùng chung toàn dự án Dravio)
+### Mẫu Khối 1 — Master Style Lock (Dùng chung toàn dự án Wings to Light)
 
 ```text
 Stylized 3D storybook game asset for a warm cozy island-building mobile game,
@@ -248,7 +248,7 @@ Trước khi gọi AI sinh một loài rồng hay công trình mới:
 2. **Ảnh 2 (`STYLE_MASTER.png`):** Chỉ định rõ *"Chỉ áp dụng chất liệu bề mặt lì hand-painted, ánh sáng nắng ấm và phong cách đồ họa của ảnh mẫu này; không sao chép hình dáng hay khuôn mặt của nhân vật trong ảnh mẫu."*
 3. **Prompt chữ:** Ghép `Lớp 1 + Lớp 2 (theo họ) + Lớp 3 (theo loài) + Lớp 4`.
 
-### Bước 4: Chuẩn hóa từ Concept 2D sang Model 3D (Giữ đúng ngân sách Dravio)
+### Bước 4: Chuẩn hóa từ Concept 2D sang Model 3D (Giữ đúng ngân sách Wings to Light)
 
 Khi dùng công cụ Image-to-3D (Meshy, Tripo3D, Rodin) từ ảnh 2D đã duyệt:
 

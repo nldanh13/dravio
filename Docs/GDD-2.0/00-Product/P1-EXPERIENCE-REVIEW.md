@@ -1,4 +1,4 @@
-# Dravio — Đề xuất cải thiện trải nghiệm P1 và chuẩn bị Alpha
+# Wings to Light — Đề xuất cải thiện trải nghiệm P1 và chuẩn bị Alpha
 
 **Trạng thái:** đề xuất để duyệt và kiểm thử. Áp dụng theo [CURRENT](../../CURRENT.md) và [DRAGON_DISCLOSURE_V1](../06-UX-UI/DRAGON-DISCLOSURE-P1.md). Các mục dưới đây cần prototype và đo trước khi trở thành yêu cầu triển khai.
 
@@ -14,7 +14,7 @@ Preview hiện hình thái, các chỉ số thật sự thay đổi, chi phí, t
 
 [Luồng D02](../01-Gameplay/D02-Tutorial.md) kết thúc phần bắt buộc sau lần cho ăn đầu. [DRAGON_DISCLOSURE_V1](../06-UX-UI/DRAGON-DISCLOSURE-P1.md) ghi PvE001 cần tutorial_done, HQ1, rồng juvenile và sức khỏe ≥40. Vì vậy thử một mục tiêu tùy chọn sau first_feed để xem cảnh PvE dàn dựng bằng rồng NPC trưởng thành. Cảnh khoảng 30–45 giây, dùng giao diện replay hiện có nếu phù hợp. Hiện rõ đây là trận mẫu, có thể bỏ qua hoặc xem lại. **Không gọi mutation trận thật**, không thưởng và không đổi tuổi, HQ, tiến độ Journey hay điều kiện PvE001. Khi đủ điều kiện, hướng tới trận PvE thật bằng CTA đang có. Có thể thử thẻ cha mẹ → trứng → con như minh họa tĩnh trong Codex; lai thật giữ điều kiện D07.
 
-**Kiểm thử:** thêm biến thể vào PT1. Đo thời gian từ bắt đầu đến lúc thấy cảnh mẫu, tỷ lệ chọn xem/bỏ qua và khả năng kể lại điểm hấp dẫn của chiến đấu hoặc lai tạo. Ghi mốc người chơi thực sự đủ điều kiện chơi PvE riêng. 10–15 phút là mục tiêu thiết kế của Dravio; dữ liệu PT1 dùng để tìm lỗi trải nghiệm.
+**Kiểm thử:** thêm biến thể vào PT1. Đo thời gian từ bắt đầu đến lúc thấy cảnh mẫu, tỷ lệ chọn xem/bỏ qua và khả năng kể lại điểm hấp dẫn của chiến đấu hoặc lai tạo. Ghi mốc người chơi thực sự đủ điều kiện chơi PvE riêng. 10–15 phút là mục tiêu thiết kế của Wings to Light; dữ liệu PT1 dùng để tìm lỗi trải nghiệm.
 
 ## 3. Quy trình biên tập tiếng Anh
 

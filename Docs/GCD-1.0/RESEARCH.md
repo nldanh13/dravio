@@ -1,10 +1,10 @@
 # Nghiên cứu và giả thuyết thiết kế — 2026-12-06
 
-| Nguồn | Kết quả có căn cứ | Áp dụng Dravio / giả thuyết cần test |
+| Nguồn | Kết quả có căn cứ | Áp dụng Wings to Light / giả thuyết cần test |
 |---|---|---|
 | Ryan, Rigby & Przybylski (2006), DOI [10.1007/s11031-006-9051-8](https://doi.org/10.1007/s11031-006-9051-8) | Bốn nghiên cứu liên hệ tự chủ, năng lực, gắn kết với hứng thú và ý định chơi tiếp. | Hai nhánh tiến hóa; nhiều vai trò; dự báo trước chi phí; không ép PvP, không phạt vắng mặt. |
 | Przybylski, Rigby & Ryan (2010), [Motivational Model](https://doi.org/10.1037/a0019440) | Mô hình động lực dựa trên nhu cầu tâm lý, không phải chỉ thời lượng. | Đo tự chủ, cảm giác tiến bộ, tình cảm với rồng bằng phỏng vấn và thang 1–5. |
-| [GameAnalytics 2026](https://www.gameanalytics.com/reports/2026-mobile-pc-gaming-benchmarks) | Dữ liệu năm 2025 từ hơn 16.000 mobile games, khác biệt địa lý và thể loại. | Không coi benchmark là dữ liệu Dravio; giữ DIR 5–10 phút 2–4 lần/ngày. Đo cohort Android VN và phân tầng người chơi. |
+| [GameAnalytics 2026](https://www.gameanalytics.com/reports/2026-mobile-pc-gaming-benchmarks) | Dữ liệu năm 2025 từ hơn 16.000 mobile games, khác biệt địa lý và thể loại. | Không coi benchmark là dữ liệu Wings to Light; giữ DIR 5–10 phút 2–4 lần/ngày. Đo cohort Android VN và phân tầng người chơi. |
 | [GameAnalytics 2025](https://www.gameanalytics.com/reports/2025-mobile-gaming-benchmarks) | D1/D7/D28, dữ liệu 11.600 game năm 2024, phân tầng thể loại. | Đặt giả thuyết D1 ≥30%, D7 ≥10%, D30 ≥3% (mục tiêu nội bộ, không dự báo); định nghĩa cohort rõ. |
 | [Challenge and Retention in Games](https://escholarship.org/uc/item/6k3357qx) | Tác động độ khó phụ thuộc phân khúc và bối cảnh. | Mục tiêu thắng lần đầu 80–95% màn 1–4, 55–80% giữa, 45–70% cuối với đội hình đề xuất; chưa đo. |
 | [Quantifying Human Engagement](https://pmc.ncbi.nlm.nih.gov/articles/PMC7058085/) | Có thể đo churn và thời gian vượt ải theo tiến trình. | Đo tỷ lệ bỏ ở từng bước, số lần thua, thời gian từ mở đến thưởng đầu. |

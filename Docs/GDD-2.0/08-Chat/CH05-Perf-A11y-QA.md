@@ -67,7 +67,7 @@ Chỉ số theo dõi trên dashboard: tỷ lệ người trong liên minh gửi 
 | T05 | Gửi số điện thoại dạng "0 9 1 2…", "không chín một hai…", "+84…" | Bị chặn `pii`, không có hàng trong `chat_messages` |
 | T06 | Gửi liên kết `bit.ly/…`, `abc . com` | Bị chặn `pii` |
 | T07 | Từ thô tục nhẹ có dấu cách, leetspeak | Bị che `***` với người bật lọc; người tắt lọc (≥ 18) thấy bản gốc |
-| T08 | Từ nhóm `staff` ("admin Dravio") | Bị chặn |
+| T08 | Từ nhóm `staff` ("admin Wings to Light") | Bị chặn |
 | T09 | Gửi 7 tin trong 30 giây | Tin 7 bị `CHAT_RATE_LIMIT`, nút Gửi đếm ngược |
 | T10 | Vượt cửa sổ ngắn 3 lần trong 10 phút | Tự cấm 10 phút, `muted_bar` hiện lý do "spam (tự động)" |
 | T11 | Báo cáo kèm chặn | Báo cáo có `context` 21 tin; tin người đó biến mất ở máy người báo |

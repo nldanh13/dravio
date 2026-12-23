@@ -1,4 +1,4 @@
-# Dravio — Đặc tả chi tiết từng sự kiện
+# Wings to Light — Đặc tả chi tiết từng sự kiện
 
 Ngày 2026-12-08. Trang này là bản chi tiết của [LIVEOPS](LIVEOPS.md). Mọi sự kiện ở đây là **ứng viên P4, cờ tắt, chưa có runtime**. Luật, cách tính điểm và lịch nằm ở LIVEOPS và [liveops-28d-v1.json](../../../GameData/design/liveops-28d-v1.json). Nếu trang này khác LIVEOPS thì làm theo LIVEOPS.
 
@@ -144,7 +144,7 @@ Chạy song song với sự kiện tuần, không đổi cách tính điểm tu�
 | HOL_MID_AUTUMN | Trung Thu | 13–17/8 âm lịch (5 ngày) | Như trên | Rồng con cầm đèn ông sao đi quanh đảo buổi tối | Huy hiệu "Trăng Rằm", khung "Chị Hằng" | Ngoại hình rồng "Rồng Đèn Cá Chép" |
 | HOL_HALLOWEEN | Đêm Hội Ma Rồng | 27/10–02/11 (7 ngày) | Như trên | Bí ngô phát sáng quanh nhà chính, rồng đeo mặt nạ khi ngủ | Huy hiệu "Bí Ngô Rồng", trang phục thủ lĩnh "Áo Choàng Phù Thủy" | VFX "Lửa Ma Trơi" |
 | HOL_CHRISTMAS | Giáng Sinh | 22–28/12 (7 ngày) | Như trên | Cây thông nhỏ cạnh nhà chính, tuyết rơi nhẹ ở đảo (phần đổi môi trường đảo chờ D18) | Huy hiệu "Đêm Thánh", trang phục "Mũ Ông Già Tuyết" | Ngoại hình rồng "Rồng Tuần Lộc" |
-| HOL_ANNIVERSARY | Sinh nhật Dravio | Ngày ra mắt ±3 (7 ngày) | Như trên | Thẻ cảm ơn của nhà phát triển, số ngày người chơi đã ở trên đảo | Huy hiệu "Sinh nhật [số năm]", khung "Bánh Kem Rồng" | Gói Đỡ Đầu của phiên bản (không giảm giá giả) |
+| HOL_ANNIVERSARY | Sinh nhật Wings to Light | Ngày ra mắt ±3 (7 ngày) | Như trên | Thẻ cảm ơn của nhà phát triển, số ngày người chơi đã ở trên đảo | Huy hiệu "Sinh nhật [số năm]", khung "Bánh Kem Rồng" | Gói Đỡ Đầu của phiên bản (không giảm giá giả) |
 
 Ngày âm lịch lấy từ bảng `lunar_table` trong dữ liệu. Không làm ngày lễ chính trị, quốc gia, và không làm Quốc tế Thiếu nhi.
 
@@ -179,7 +179,7 @@ Ngày âm lịch lấy từ bảng `lunar_table` trong dữ liệu. Không làm 
 
 ## 6. Giao diện: màn Sự kiện và lịch trình
 
-Người dùng gửi ảnh tham khảo bố cục màn sự kiện và lịch sự kiện của một game chiến thuật khác (2026-12-08). Dravio dùng **cùng kiểu bố cục** (danh sách bên trái, bảng chi tiết bên phải, lịch dạng thanh theo tuần) nhưng nội dung, tên, hình và cơ chế là của Dravio, theo luật ở §0.
+Người dùng gửi ảnh tham khảo bố cục màn sự kiện và lịch sự kiện của một game chiến thuật khác (2026-12-08). Wings to Light dùng **cùng kiểu bố cục** (danh sách bên trái, bảng chi tiết bên phải, lịch dạng thanh theo tuần) nhưng nội dung, tên, hình và cơ chế là của Wings to Light, theo luật ở §0.
 
 ### 6.1 Bố cục màn Sự kiện (thay cho 3 thẻ ở §0)
 
@@ -202,17 +202,17 @@ Ví dụ vòng 1 (Lễ hội Xuân Rồng, 2027), sinh từ [liveops-28d-v1.json
 
 ### 6.3 Đối chiếu với các kiểu sự kiện trong ảnh tham khảo
 
-| Kiểu trong ảnh | Dravio | Lý do |
+| Kiểu trong ảnh | Wings to Light | Lý do |
 |---|---|---|
 | Lịch dạng thanh theo tuần, nhiều sự kiện chồng nhau | **Dùng** (§6.2) | Người chơi thấy trước cả vòng, không bỏ lỡ |
 | Danh sách sự kiện bên trái, mục "đáng chú ý" | **Dùng**, đổi thành "Có quà chờ nhận" | Chỉ báo khi có việc thật cần làm |
 | Hiện khung UTC và thời gian còn lại | **Dùng**, chỉ để thông tin | Luật cấm đếm ngược áp cho món bán, không cho giờ sự kiện |
-| Thử thách boss tốn điểm thể lực, rương bí ẩn khi kết thúc | **Không** | Dravio không có thể lực; rương ngẫu nhiên trái luật không thưởng ngẫu nhiên. Màn PvE mới hay Tháp Thử thách đang tắt (DIR12) |
+| Thử thách boss tốn điểm thể lực, rương bí ẩn khi kết thúc | **Không** | Wings to Light không có thể lực; rương ngẫu nhiên trái luật không thưởng ngẫu nhiên. Màn PvE mới hay Tháp Thử thách đang tắt (DIR12) |
 | Tab và sự kiện liên minh, tổng động viên | **Để P3** | Liên minh đang tạm dừng |
 | Bảng xếp hạng người mạnh nhất | **Không** | Cạnh tranh giữa người chơi theo sức mạnh, trái định hướng 0 P2W và luật solo tới hết P2 |
 | Ưu đãi "bây giờ hoặc không bao giờ" | **Không** | Khan hiếm giả |
 | Rương quay thưởng theo chủ đề | **Không** | Vật phẩm ngẫu nhiên, nhất là khi trả tiền, bị cấm |
-| Sự kiện chỉ mở cho một số máy chủ | **Không** | Dravio không chia máy chủ cạnh tranh |
+| Sự kiện chỉ mở cho một số máy chủ | **Không** | Wings to Light không chia máy chủ cạnh tranh |
 | Thưởng tài nguyên, tăng tốc, vật phẩm sức mạnh | **Không** | Sự kiện chỉ thưởng mỹ phẩm |
 
 ## 7. Việc cần làm trước khi chạy

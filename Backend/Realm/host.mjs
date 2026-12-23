@@ -118,7 +118,7 @@ async function main() {
   redis.on('error', () => process.stderr.write('Realm Redis connection interrupted.\n'));
   let stopping = false, ready = false, drainFailed = false;
   const owners = new Map();
-  const waiting = standby ? () => process.stderr.write('Dravio realm standby waiting for lease.\n') : null;
+  const waiting = standby ? () => process.stderr.write('Wings to Light realm standby waiting for lease.\n') : null;
   // Graceful drains retain the lock. If the lock connection itself is lost,
   // immediately release both listeners rather than serving a stale session
   // while a replacement binds. Clients retry from their last durable receipt.
@@ -267,6 +267,6 @@ async function main() {
 }
 
 main().catch(() => {
-  process.stderr.write('Dravio realm command failed. Check startup settings, database, account capacity and ports.\n');
+  process.stderr.write('Wings to Light realm command failed. Check startup settings, database, account capacity and ports.\n');
   process.exit(1);
 });

@@ -1,4 +1,4 @@
-# Dravio — Game Design Document 2.0 (baseline 24/24 nhóm)
+# Wings to Light — Game Design Document 2.0 (baseline 24/24 nhóm)
 
 **2026-12-05:** giữ 547 quyết định có sẵn trên main; bổ sung 603 quyết định theo ủy quyền, tổng 1.150 mục. Baseline thiết kế thử nghiệm, chưa triển khai hoặc kiểm thử runtime.
 
@@ -15,7 +15,7 @@ Người dùng chốt 8 định hướng, thắng mọi đặc tả khác khi m�
 - **Vòng 2:** mỗi cấp công trình 2 bậc, thời gian gắn với nhà chính (thợ luôn có việc); giá nhà chính cuối game gắn với thu nhập (giảm tài nguyên dư); kim cương chỉ xong ngay khi còn ≤ 48 giờ; Tháp Thử thách PvE lặp có trần 5 trận thưởng/ngày.
 
 ## 1. Tầm nhìn sản phẩm
-Dravio là game chiến thuật nuôi rồng, xây dựng hòn đảo và phát triển vương quốc trên quần đảo chung. Người chơi trực tiếp điều khiển vương quốc; thủ lĩnh là hình ảnh đại diện, bắt đầu từ đảo hoang với trứng cổ; Rồng Mộc dẫn dắt vòng lặp đầu tiên. Hòn đảo mang cảm giác sinh sống, chăm sóc và phát triển lâu dài. Thế giới bên ngoài có khám phá, chiến đấu, liên minh, giao thương. Rồng là cá thể có danh tính, sinh học, gen, huyết thống, tiến hóa và vai trò, không phải quân tiêu hao.
+Wings to Light là game chiến thuật nuôi rồng, xây dựng hòn đảo và phát triển vương quốc trên quần đảo chung. Người chơi trực tiếp điều khiển vương quốc; thủ lĩnh là hình ảnh đại diện, bắt đầu từ đảo hoang với trứng cổ; Rồng Mộc dẫn dắt vòng lặp đầu tiên. Hòn đảo mang cảm giác sinh sống, chăm sóc và phát triển lâu dài. Thế giới bên ngoài có khám phá, chiến đấu, liên minh, giao thương. Rồng là cá thể có danh tính, sinh học, gen, huyết thống, tiến hóa và vai trò, không phải quân tiêu hao.
 
 ### Trụ cột đã ghi nhận
 1. Xây dựng tự do trong lưới mở dần, không tường/rào phòng thủ, cảnh quan 3D stylized gọn gàng.
