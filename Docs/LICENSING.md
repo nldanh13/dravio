@@ -22,7 +22,14 @@ Trang này giải thích danh sách trắng trong [`Backend/QA/license-policy.js
 - Font: Baloo 2 Bold, Nunito Bold, Nunito SemiBold, OFL 1.1 từ Google Fonts, `fsType` = 0 (cho nhúng). Baloo 2 có chỉnh chiều cao dòng; bản gốc không khai Reserved Font Name nên giữ tên được, giấy phép đi kèm vẫn giữ nguyên.
 - Âm thanh: không có tệp nào nên client đang im lặng.
 - Runtime Node.js đóng gói kèm `LICENSE.node.txt`.
-- **Còn treo:** bộ art `Client/assets/skins/dravio_v2` (89 ảnh) đã được duyệt hình nhưng chưa ghi người vẽ hay công cụ tạo ảnh và quyền dùng thương mại. `check-licenses.mjs --release` sẽ báo lỗi cho tới khi chủ dự án điền mục này.
+- **Còn treo:** bộ art `Client/assets/skins/dravio_v2` (89 ảnh) đã được duyệt hình. Chủ dự án xác nhận ngày 23/12/2026 là ảnh do AI vẽ, một số được AI dựng tiếp sang 3D. Còn thiếu tên công cụ, gói tài khoản lúc tạo và điều khoản dùng thương mại của từng công cụ. `check-licenses.mjs --release` sẽ báo lỗi cho tới khi điền đủ.
+
+### Lưu ý với art tạo bằng AI
+
+- Quyền dùng thương mại phụ thuộc điều khoản của từng công cụ và gói tài khoản tại thời điểm tạo ảnh (nhiều công cụ chỉ cho dùng thương mại ở gói trả phí). Lưu ảnh chụp điều khoản và hóa đơn gói ở nơi riêng, ghi đường dẫn vào `license`.
+- Ở nhiều nơi (ví dụ Mỹ), ảnh do AI tạo hoàn toàn khó được bảo hộ bản quyền, nên người khác có thể sao chép. Phần chỉnh sửa thủ công đáng kể giúp tăng khả năng bảo hộ.
+- Tránh prompt nêu tên họa sĩ, game hay nhân vật có thật, để ảnh không giống tác phẩm của người khác.
+- Kiểm tra yêu cầu khai báo nội dung AI của từng cửa hàng trước khi phát hành.
 
 ## Chạy kiểm tra
 
