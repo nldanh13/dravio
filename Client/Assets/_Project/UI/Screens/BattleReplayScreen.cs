@@ -16,13 +16,15 @@ namespace Dravio.UI.Screens
 {
     /// <summary>
     /// S42 <c>battle_replay</c> (W14, UX08 D3, H05 §3): phát lại nhật ký trận đã tính ở máy chủ, 10 bước/giây.
-    /// Trên giữa: đồng hồ trận + thanh máu địch; trên phải: 1× · 2× · 4× (48) và Bỏ qua (64); dưới: 5 thẻ rồng (máu, gục ✕).
+    /// Trên giữa: đồng hồ trận + thanh máu địch; trên phải: 1× · 2× · 4×, Tạm dừng và Bỏ qua (đều là viên kem 48); dưới: 5 thẻ rồng (máu, gục ✕).
     /// Số nổi: sát thương trắng, chí mạng vàng to + "Chí mạng", hồi máu xanh "+", khắc chế kèm chữ. Không có nút tác động trận.
     /// Back = Bỏ qua. Khi xem từ lịch sử, quay lại trận đã chọn mà không mở hộp nhận thưởng.
     /// </summary>
     public sealed class BattleReplayScreen : ViewBase
     {
-        const float CardW = 136, CardH = 88;
+        const float CardW = 136, CardH = 72;
+        /// <summary>Lề trên/dưới và khe quanh sân đấu: hẹp hơn HudMargin để sân chiếm nhiều màn nhất.</summary>
+        const float Edge = Tokens.Space2, Gap = Tokens.Space1;
 
         RectTransform _safe, _field, _cardRow;
         RectTransform _stats, _controls, _cardsArea;
@@ -133,12 +135,11 @@ namespace Dravio.UI.Screens
                         .Clicked += () => Seek(_tick + step);
                 }
             }
-            var skip = _skip = Ui.Button(speeds, _archived ? ButtonKind.Secondary : ButtonKind.Primary, Loc.Get(_archived ? "ui.btn.back" : "ui.replay.skip"), "replay.skip");
-            Ui.Place((RectTransform)skip.transform, Ui.TopRight, new Vector2(-Tokens.HudMargin, -Tokens.HudMargin), new Vector2(120, Tokens.TouchPrimary));
+            var skip = _skip = Ui.Button(speeds, ButtonKind.Secondary, Loc.Get(_archived ? "ui.btn.back" : "ui.replay.skip"), "replay.skip");
             skip.Clicked += Finish;
 
             _field = Ui.Node("Field", _safe);
-            Ui.Stretch(_field, Tokens.HudMargin, Tokens.HudMargin, 84, CardH + 2 * Tokens.HudMargin);
+            Ui.Stretch(_field); // Layout đặt lề thật theo hàng đầu và hàng thẻ.
 #if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (!_archived && _playback == null) _enemyName.text = Loc.Get("ui.arena.unavailable");
 #endif
@@ -332,8 +333,8 @@ namespace Dravio.UI.Screens
             float controlsWidth = 0;
             foreach (var button in _controls.GetComponentsInChildren<UiButton>(false))
             {
-                float width = Mathf.Max(button == _skip ? 120 : Tokens.TouchMin, button.Label.preferredWidth + 24);
-                Ui.Size(button, width, button == _skip ? Tokens.TouchPrimary : Tokens.TouchMin);
+                float width = Mathf.Max(Tokens.TouchMin, button.Label.preferredWidth + 24);
+                Ui.Size(button, width, Tokens.TouchMin);
                 controlsWidth += width + Tokens.Space1;
             }
             controlsWidth = Mathf.Min(available, Mathf.Max(0, controlsWidth - Tokens.Space1));
@@ -345,22 +346,22 @@ namespace Dravio.UI.Screens
             float timerHeight = Ui.TextHeight(_timer, statsWidth, 32);
             float nameHeight = Ui.TextHeight(_enemyName, statsWidth, 16);
             float statsHeight = timerHeight + Tokens.Space1 + nameHeight + Tokens.Space1 + 12;
-            Ui.Place(_stats, Ui.TopLeft, new Vector2(Tokens.HudMargin, -Tokens.HudMargin), new Vector2(statsWidth, statsHeight));
+            Ui.Place(_stats, Ui.TopLeft, new Vector2(Tokens.HudMargin, -Edge), new Vector2(statsWidth, statsHeight));
             Ui.Place(_timer.rectTransform, Ui.TopCenter, Vector2.zero, new Vector2(statsWidth, timerHeight));
             Ui.Place(_enemyName.rectTransform, Ui.TopCenter, new Vector2(0, -timerHeight - Tokens.Space1), new Vector2(statsWidth, nameHeight));
             Ui.Place((RectTransform)_enemyHp.transform, Ui.BottomCenter, Vector2.zero, new Vector2(statsWidth, 12));
-            Ui.Place(_controls, Ui.TopRight, new Vector2(-Tokens.HudMargin, -Tokens.HudMargin - (stack ? statsHeight + Tokens.Space2 : 0)),
-                new Vector2(controlsWidth, Tokens.TouchPrimary));
+            Ui.Place(_controls, Ui.TopRight, new Vector2(-Tokens.HudMargin, -Edge - (stack ? statsHeight + Gap : 0)),
+                new Vector2(controlsWidth, Tokens.TouchMin));
             LayoutRebuilder.ForceRebuildLayoutImmediate(_controls);
-            float controlsHeight = Mathf.Max(Tokens.TouchPrimary, LayoutUtility.GetPreferredHeight(_controls));
+            float controlsHeight = Mathf.Max(Tokens.TouchMin, LayoutUtility.GetPreferredHeight(_controls));
             _controls.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, controlsHeight);
-            float headerHeight = stack ? statsHeight + Tokens.Space2 + controlsHeight : Mathf.Max(statsHeight, controlsHeight);
+            float headerHeight = stack ? statsHeight + Gap + controlsHeight : Mathf.Max(statsHeight, controlsHeight);
             _cardsArea.gameObject.SetActive(_cards.Count > 0);
             float cardsHeight = 0;
             foreach (var card in _cards) cardsHeight = Mathf.Max(cardsHeight, LayoutUtility.GetPreferredHeight(card.rt));
-            Ui.Place(_cardsArea, Ui.BottomCenter, new Vector2(0, Tokens.HudMargin), new Vector2(available, cardsHeight));
-            Ui.Stretch(_field, Tokens.HudMargin, Tokens.HudMargin, Tokens.HudMargin + headerHeight + Tokens.Space2,
-                Tokens.HudMargin + (cardsHeight > 0 ? cardsHeight + Tokens.Space2 : 0));
+            Ui.Place(_cardsArea, Ui.BottomCenter, new Vector2(0, Edge), new Vector2(available, cardsHeight));
+            // Sân đấu chạm hai mép vùng an toàn, chỉ chừa hàng đồng hồ phía trên và hàng thẻ rồng phía dưới.
+            Ui.Stretch(_field, 0, 0, Edge + headerHeight + Gap, cardsHeight > 0 ? Edge + cardsHeight + Gap : 0);
         }
 
         void SpawnFloat(ReplayFloatVM f)

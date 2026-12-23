@@ -20,6 +20,14 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Sửa 5 lỗi bố cục thấy trên ảnh chụp Unity
+
+- Nhiệm vụ: cột thưởng rộng theo dòng dài nhất, nút Nhận còn 104 dp, icon thưởng cuối không còn nằm dưới nút.
+- Kết quả PvE: đáy hộp luôn hai cột bằng nhau (Về đảo bên trái, việc chính bên phải) và ghim cả khi chữ phóng to; "▶ Xem lại" và hành động thứ ba (Đổi đội, hoặc Đánh lại khi có Màn kế tiếp) lên hàng tiêu đề.
+- Bản đồ PvE: vạch nối chỉ chạy giữa hai mép nút, nhãn NC ở màn 6, 11, 16 lệch khỏi vạch dọc, màn khóa có nền tròn kem xám, hai nút của thẻ nằm trong chân thẻ riêng.
+- Chuẩn bị: ô trống là thẻ kem sáng viền nét đứt. Trận đấu: sân chạm hai mép vùng an toàn, Bỏ qua là viên phụ 48 dp như Tạm dừng.
+- Thêm 5 test PlayMode trong `UiPveHatchFeelTests`. Chưa chạy Unity.
+
 ### 23/12/2026 · Màn khởi động, điều khoản và popup mạng cho Closed Testing
 
 - Từ lúc mở icon tới khi vào đảo dùng chung một khung giấy ấm: logo, việc đang làm, thanh tải. Thêm màn điều khoản lần đầu, trang đọc Điều khoản và Chính sách trong app, luồng yêu cầu xóa tài khoản ba bước (chỉ tạo nội dung để sao chép, chưa gửi vì chưa có máy chủ nhận).

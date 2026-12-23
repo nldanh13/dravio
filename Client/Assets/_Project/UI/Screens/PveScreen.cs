@@ -69,16 +69,23 @@ namespace Dravio.UI.Screens
             var area = Ui.Node("List", _card);
             Ui.Stretch(area, 12, 12, 12, 8);
             Ui.Column(area, Tokens.Space1);
-            // Nút đứng yên dưới khung, chỉ phần thông tin cuộn khi quá dài.
+            // Chỉ phần thông tin và thưởng cuộn; chân thẻ là khối riêng nên hai nút luôn đứng yên ở đáy.
             var details = Ui.Node("Details", area);
             Ui.Le(details).flexibleHeight = 1;
             var cardContent = Ui.ScrollV(details, Tokens.Space2, out _);
             _cardList = Ui.Node("Values", cardContent);
             Ui.Column(_cardList, Tokens.Space2);
-            _quick = Ui.Button(area, ButtonKind.Secondary, "", "pve.quick");
+            var footer = Ui.Node("Footer", area);
+            Ui.Column(footer, 0);
+            Ui.Le(footer).flexibleHeight = 0;
+            UxId.Tag(footer.gameObject, "pve.card.footer");
+            var rule = Ui.Image(footer, "Rule", Ui.SoftStroke);
+            Ui.Size(rule, null, 1);
+            Ui.Le(rule).preferredHeight = 1;
+            _quick = Ui.Button(footer, ButtonKind.Secondary, "", "pve.quick");
             Ui.Size(_quick, null, Tokens.TouchMin);
             _quick.Clicked += Quick;
-            _prepare = Ui.Button(area, ButtonKind.Secondary, "", "pve.prepare");
+            _prepare = Ui.Button(footer, ButtonKind.Secondary, "", "pve.prepare");
             Ui.Bold(_prepare.Label, Tokens.TypeBody);
             Ui.Size(_prepare, null, Tokens.TouchMin);
             _prepare.Clicked += () => ActionBinder.Run(Ctx, _vm?.Card?.Prepare);
@@ -134,12 +141,21 @@ namespace Dravio.UI.Screens
             return new Vector2((col + 0.5f) / Cols, (row + 0.5f) / Rows);
         }
 
+        /// <summary>
+        /// Nút đầu mỗi hàng (6, 11, 16) có vạch dọc đi vào từ dưới. Trả về phía trong bản đồ (−1 trái, 1 phải) để nhãn khóa
+        /// đứng lệch khỏi vạch; 0 = nút thường, nhãn ở giữa.
+        /// </summary>
+        static int TurnSide(int index) => index == 0 || index % Cols != 0 ? 0 : index / Cols % 2 == 1 ? -1 : 1;
+
+        /// <summary>Kem ngả xám cho phần chưa mở của bản đồ; số lớn hơn thì đậm hơn.</summary>
+        static Color LockedTone(float strength) => Color.Lerp(Tokens.BgPanelOpaque, Tokens.TextTertiary, strength);
+
         void BuildMap()
         {
             Pve.Clear(_map);
             float captionHeight = 0;
             for (int i = 0; i < _vm.Nodes.Count; i++)
-                captionHeight = Mathf.Max(captionHeight, AddNode(_vm.Nodes[i], Cell(i)));
+                captionHeight = Mathf.Max(captionHeight, AddNode(_vm.Nodes[i], Cell(i), TurnSide(i)));
             // Every row holds a node plus its complete lock caption. Nodes sit above the
             // row centre by half a caption, so four rows fit a 16:9 screen; long
             // captions make the diagram scroll rather than clip.
@@ -151,12 +167,14 @@ namespace Dravio.UI.Screens
             {
                 Vector2 a = Cell(i - 1), b = Cell(i);
                 bool done = _vm.Nodes[i - 1].State == PveNodeState.Won;
-                var line = Ui.Image(_map, "Link", done ? Tokens.BrandPrimary : Tokens.BgRaised, 0);
+                var line = Ui.Image(_map, "Link", done ? Tokens.BrandPrimary : LockedTone(0.3f), 0);
                 var rt = line.rectTransform;
                 rt.anchorMin = Vector2.Min(a, b);
                 rt.anchorMax = Vector2.Max(a, b);
                 rt.pivot = new Vector2(0.5f, 0.5f);
-                rt.sizeDelta = a.y == b.y ? new Vector2(0, 4) : new Vector2(4, 0);
+                // Vạch chỉ nối từ mép nút này sang mép nút kia, không chạy dưới lòng nút.
+                const float trim = NodeSize - 2;
+                rt.sizeDelta = a.y == b.y ? new Vector2(-trim, 4) : new Vector2(4, -trim);
                 rt.anchoredPosition = new Vector2(0, lift);
                 rt.SetAsFirstSibling();
             }
@@ -188,11 +206,11 @@ namespace Dravio.UI.Screens
                 (_map.rect.height * Cell(index).y - viewportHeight / 2f) / travel);
         }
 
-        float AddNode(PveNodeVM n, Vector2 at)
+        float AddNode(PveNodeVM n, Vector2 at, int captionSide)
         {
             Color fill = n.State == PveNodeState.Won ? Tokens.SuccessBg
                 : n.State == PveNodeState.Next ? Tokens.BrandPrimary
-                : n.State == PveNodeState.Open ? Tokens.BgRaised : Tokens.BgPanelOpaque;
+                : n.State == PveNodeState.Open ? Tokens.BgRaised : LockedTone(0.16f);
             var node = Ui.Image(_map, "Node_" + n.StageId, fill, NodeSize / 2, raycast: true);
             var rt = node.rectTransform;
             rt.anchorMin = rt.anchorMax = at;
@@ -201,13 +219,15 @@ namespace Dravio.UI.Screens
             rt.anchoredPosition = Vector2.zero;
             UxId.Tag(node.gameObject, "pve.node." + n.StageId);
             if (n.Selected) Ui.Ring(rt, "Selected", Tokens.BrandPrimary, NodeSize / 2, 3);
+            else if (n.State == PveNodeState.Locked) Ui.Ring(rt, "LockedRim", LockedTone(0.3f), NodeSize / 2, 1.5f);
 
             var num = Ui.Text(rt, "Number", n.NumberText, Tokens.TypeHeading,
                 n.State == PveNodeState.Locked ? Tokens.TextDisabled : Tokens.On(fill, n.State == PveNodeState.Next ? Tokens.TextOnBrand : Tokens.TextPrimary),
                 TextAnchor.MiddleCenter, false, FontStyle.Bold);
             Ui.Stretch(num.rectTransform);
             var notes = Ui.Node("Notes", rt);
-            Ui.Place(notes, Ui.TopCenter, new Vector2(0, -(NodeSize + 4)), new Vector2(NodeSize, 0));
+            // Nhãn lệch: mép gần của nhãn cách trục vạch dọc 6 dp.
+            Ui.Place(notes, Ui.TopCenter, new Vector2(captionSide * (NodeSize / 2 + 6), -(NodeSize + 4)), new Vector2(NodeSize, 0));
             Ui.Column(notes, Tokens.Space1, TextAnchor.UpperCenter);
             notes.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             float captionHeight = 0;
@@ -216,7 +236,8 @@ namespace Dravio.UI.Screens
             if (n.Boss) Mark(rt, "Boss", "★", Tokens.DangerBg, Tokens.On(Tokens.DangerBg, Tokens.TextPrimary), Ui.TopRight);
             if (n.LockText != null)
             {
-                var text = Ui.Text(notes, "Lock", n.LockText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperCenter, true);
+                var text = Ui.Text(notes, "Lock", n.LockText, Tokens.TypeCaption, Tokens.TextSecondary,
+                    captionSide < 0 ? TextAnchor.UpperRight : captionSide > 0 ? TextAnchor.UpperLeft : TextAnchor.UpperCenter, true);
                 captionHeight += Ui.TextHeight(text, NodeSize) + Tokens.Space1;
             }
             var btn = node.gameObject.AddComponent<Button>();
@@ -579,7 +600,7 @@ namespace Dravio.UI.Screens
                 }
                 else labels.Add(Ui.Size(Ui.Node("RowSpace", col), null, rowLabelHeight));
                 var d = _vm.Slots[i];
-                var box = Ui.Image(col, "Box", Ui.CellFill(d == null), Tokens.RadiusM, raycast: true);
+                var box = Ui.Image(col, "Box", d == null ? Ui.Lifted : Ui.CellFill(false), Tokens.RadiusM, raycast: true);
                 Ui.Size(box, null, SlotH).flexibleHeight = 1;
                 _slotCards[i] = box.rectTransform;
                 var layout = Ui.Column(box.rectTransform, Tokens.Space1, TextAnchor.UpperCenter);
@@ -590,8 +611,11 @@ namespace Dravio.UI.Screens
                 if (d == null)
                 {
                     drag.Bind(slot, null, _slots, _roster);
+                    // Thẻ kem sáng viền nét đứt: đọc ra ngay là chỗ thả rồng, khác thẻ đã có rồng.
+                    layout.childAlignment = TextAnchor.MiddleCenter;
+                    DashedBorder.Attach(box.rectTransform, Ui.SoftStroke, Tokens.RadiusM);
                     Ui.Text(box.rectTransform, "Empty", Loc.Format("ui.prep.empty_slot", ("n", (i + 1).ToString())),
-                        Tokens.TypeBody, Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
+                        Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
                     continue;
                 }
                 // Nguyên tố và cấp đứng đầu thẻ: hai thứ người chơi so khi xếp đội.
@@ -940,6 +964,10 @@ namespace Dravio.UI.Screens
         {
             var vm = PvePresenter.Result(ctx.State, o, ctx.Now, Loc.Current, ctx.Rules);
             Dravio.Core.Audio.Sfx.Play(o.Win ? Dravio.Core.Audio.SfxCue.Win : Dravio.Core.Audio.SfxCue.Loss);
+            // Đáy hộp luôn hai cột: Về đảo bên trái, việc chính bên phải. Hành động còn lại lên cạnh "Xem lại".
+            var left = vm.Primary.Target == "island" ? vm.Primary : vm.Secondary.Find(a => a.Target == "island");
+            var right = left == vm.Primary ? vm.Secondary[0] : vm.Primary;
+            var extra = vm.Secondary.Find(a => a != left && a != right);
             float opened = Time.unscaledTime;
             // Đồng hồ chung cho các nhịp hiện: hộp dựng lại khi kho đổi thì tiếp tục, không phát lại.
             float Clock() => Time.unscaledTime - opened;
@@ -948,19 +976,26 @@ namespace Dravio.UI.Screens
                 Id = "pve_result",
                 Title = vm.TitleText,
                 Closable = false,
-                Width = 640,
+                Width = 720,
+                Compact = true,
+                EvenFooter = true,
+                BuildHead = (row, c) =>
+                {
+                    ReplayPill(row, c);
+                    if (extra != null) Ui.FitWidth(AddAction(row, c, extra, ButtonKind.Secondary, stay), 96);
+                },
                 BuildBody = (body, c) => ResultBody(body, c, vm, o, Clock),
                 BuildFooter = (row, c) =>
                 {
-                    foreach (var a in vm.Secondary) AddAction(row, c, a, ButtonKind.Secondary, stay);
-                    AddAction(row, c, vm.Primary, ButtonKind.Primary, stay);
+                    FooterAction(row, c, left, left == vm.Primary, stay);
+                    FooterAction(row, c, right, right == vm.Primary, stay);
                 },
             });
         }
 
         /// <summary>
         /// Trái: huy hiệu thắng, thời gian, phần thưởng, gợi ý. Phải: bảng đóng góp năm hàng để quét mắt theo cột.
-        /// Chữ phóng to thì hai phần xếp dọc. Hàng nút ghim dưới hộp.
+        /// Chữ phóng to thì hai phần xếp dọc. Xem lại nằm ở hàng tiêu đề, hàng nút ghim dưới hộp.
         /// </summary>
         static void ResultBody(RectTransform body, GameContext ctx, PveResultVM vm, BattleOutcome outcome, Func<float> clock)
         {
@@ -1017,17 +1052,6 @@ namespace Dravio.UI.Screens
             {
                 var tip = Ui.Text(left, "Tip", vm.TipText, Tokens.TypeCaption, Tokens.Info, TextAnchor.MiddleLeft, true);
                 UxId.Tag(tip.gameObject, "result.tip");
-            }
-            if (ctx.LastBattle != null && ctx.LastBattle.Log.Count > 0)
-            {
-                // UI_pve_result_replay: phát lại nhật ký đã có, không gửi lại trận.
-                var again = Ui.Button(left, ButtonKind.Secondary, Loc.Get("ui.replay.again"), "result.replay");
-                Ui.Size(again, null, Tokens.TouchMin);
-                again.Clicked += () =>
-                {
-                    ctx.Root.CloseDialog();
-                    ctx.Root.Open("battle_replay");
-                };
             }
 
             if (vm.Contributions.Count > 0) ContributionTable(right, ctx, vm, outcome, beside);
@@ -1172,16 +1196,44 @@ namespace Dravio.UI.Screens
             UxId.Tag(value.gameObject, "result.progress:" + id);
         }
 
-        static void AddAction(RectTransform row, GameContext ctx, ActionVM a, ButtonKind kind, Func<string, bool> stay)
+        /// <summary>UI_pve_result_replay: phát lại nhật ký đã có, không gửi lại trận.</summary>
+        static void ReplayPill(RectTransform row, GameContext ctx)
         {
-            var b = Ui.Button(row, kind, a.LabelText, a.UxId);
-            Ui.FitWidth(b, kind == ButtonKind.Primary ? 120 : 96);
+            if (ctx.LastBattle == null || ctx.LastBattle.Log.Count == 0) return;
+            var again = Ui.Button(row, ButtonKind.Secondary, Loc.Get("ui.replay.again"), "result.replay");
+            const float iconSize = 12, side = 14, gap = 6;
+            var icon = Ui.Image(again.Background.rectTransform, "Play", Tokens.TextPrimary);
+            icon.sprite = SpriteFactory.Play();
+            Ui.Place(icon.rectTransform, Ui.MiddleLeft, new Vector2(side, 0), new Vector2(iconSize, iconSize));
+            Ui.Stretch(again.Label.rectTransform, side + iconSize + gap, side, 0, 0);
+            Ui.Size(again, Mathf.Ceil(again.Label.preferredWidth) + iconSize + gap + 2 * side, Tokens.TouchMin);
+            again.Clicked += () =>
+            {
+                ctx.Root.CloseDialog();
+                ctx.Root.Open("battle_replay");
+            };
+        }
+
+        /// <summary>Một cột của đáy hộp: hai nút rộng và cao bằng nhau (chạm 64, nhìn 52), chỉ khác màu.</summary>
+        static void FooterAction(RectTransform row, GameContext ctx, ActionVM a, bool primary, Func<string, bool> stay)
+        {
+            var b = AddAction(row, ctx, a, primary ? ButtonKind.Primary : ButtonKind.Secondary, stay,
+                new Vector2(120, Tokens.TouchPrimary));
+            Ui.Size(b, 0, Tokens.TouchPrimary, 1);
+            if (primary) BottomCard.Slim(b, 6);
+        }
+
+        static UiButton AddAction(RectTransform row, GameContext ctx, ActionVM a, ButtonKind kind, Func<string, bool> stay,
+            Vector2? size = null)
+        {
+            var b = Ui.Button(row, kind, a.LabelText, a.UxId, size);
             b.Clicked += () =>
             {
                 ctx.Root.CloseDialog();
                 if (a.Target == "island") ctx.Root.CloseAllScreens();
                 else if (stay == null || !stay(a.Target)) ctx.Root.Open(a.Target);
             };
+            return b;
         }
     }
 }
