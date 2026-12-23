@@ -1,0 +1,291 @@
+using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Dravio.Core.Text;
+using Dravio.Domain.Fixtures;
+using Dravio.Domain.Presenters;
+using Dravio.Domain.State;
+using Dravio.IslandServer;
+
+namespace Dravio.QA.Playtester;
+
+/// <summary>Where commands go: the server class with a virtual clock, or the real server process.</summary>
+internal interface ILink : IDisposable
+{
+    IslandReply Send(IslandRequest request);
+}
+
+/// <summary>Same IslandSession and wire codec as production; only the clock is supplied by the test.</summary>
+internal sealed class ClockLink : ILink
+{
+    readonly IslandSession _session;
+    public ClockLink(string directory, Func<long> clock) =>
+        _session = new IslandSession(directory, clock, expeditions: false, survival: false);
+
+    public IslandReply Send(IslandRequest request)
+    {
+        using var wire = new MemoryStream();
+        request.Write(wire);
+        wire.Position = 0;
+        using var reply = new MemoryStream();
+        _session.Handle(IslandRequest.Read(wire)).Write(reply);
+        reply.Position = 0;
+        return IslandReply.Read(reply);
+    }
+
+    public void Dispose() => _session.Dispose();
+}
+
+/// <summary>The shipped executable over its private pipes, on the machine clock.</summary>
+internal sealed class ProcessLink : ILink
+{
+    readonly Process _process;
+
+    public ProcessLink(string directory)
+    {
+        var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
+        {
+            ArgumentList = { typeof(IslandSession).Assembly.Location, "--island", directory },
+            UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true, CreateNoWindow = true
+        };
+        start.Environment.Remove("DRAVIO_EXPEDITIONS");
+        start.Environment.Remove("DRAVIO_SURVIVAL");
+        _process = Process.Start(start);
+    }
+
+    public IslandReply Send(IslandRequest request)
+    {
+        request.Write(_process.StandardInput.BaseStream);
+        _process.StandardInput.BaseStream.Flush();
+        return Task.Run(() => IslandReply.Read(_process.StandardOutput.BaseStream))
+            .WaitAsync(TimeSpan.FromSeconds(20)).GetAwaiter().GetResult();
+    }
+
+    /// <summary>Send without waiting for the answer, then kill the process: the power cut a player can get.</summary>
+    public void SendAndKill(IslandRequest request, int delayMs)
+    {
+        request.Write(_process.StandardInput.BaseStream);
+        _process.StandardInput.BaseStream.Flush();
+        if (delayMs > 0) Thread.Sleep(delayMs);
+        Kill();
+    }
+
+    /// <summary>The connection drops in the middle of a frame.</summary>
+    public void SendHalf(IslandRequest request, Random random)
+    {
+        using var wire = new MemoryStream();
+        request.Write(wire);
+        _process.StandardInput.BaseStream.Write(wire.GetBuffer(), 0, random.Next(1, (int)wire.Length));
+        _process.StandardInput.Close();
+        if (!_process.WaitForExit(10000)) throw new TimeoutException("Server did not stop after a broken frame");
+    }
+
+    public void Kill()
+    {
+        _process.Kill();
+        _process.WaitForExit();
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            if (_process.HasExited) return;
+            _process.StandardInput.Close();
+            if (_process.WaitForExit(10000)) return;
+            _process.Kill();
+            throw new TimeoutException("Server did not stop after its pipe closed");
+        }
+        finally { _process.Dispose(); }
+    }
+}
+
+/// <summary>One virtual player. Checks the books after every reply, whatever the scenario does.</summary>
+internal sealed class Island : IDisposable
+{
+    public static readonly P1Rules Rules = P1Rules.Default;
+    static readonly HashSet<string> Catalog = LoadErrorCatalog();
+
+    readonly Report _report;
+    readonly string _name;
+    ILink _link;
+    public IslandReply Now { get; private set; }
+    public IslandState S => Now.State;
+    public long Time => Now.Now;
+    public int Sent, Accepted, Rejected;
+    public readonly SortedDictionary<string, int> Errors = new(StringComparer.Ordinal);
+    public IslandRequest Last { get; private set; }
+
+    public Island(string name, Report report, ILink link)
+    {
+        _name = name;
+        _report = report;
+        _link = link;
+        Read();
+    }
+
+    static HashSet<string> LoadErrorCatalog()
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(Repo.Root, "GameData/GCD-1.0/error_catalog.json")));
+        return doc.RootElement.GetProperty("data").EnumerateArray().Select(x => x.GetProperty("id").GetString()).ToHashSet();
+    }
+
+    /// <summary>Close the current link first: the server allows one owner per island.</summary>
+    public void Use(Func<ILink> open)
+    {
+        _link?.Dispose();
+        _link = open();
+        Read();
+    }
+
+    /// <summary>Attach to a reopened island whose last command was already checked by the caller.</summary>
+    public void Rebase(Func<ILink> open)
+    {
+        _link?.Dispose();
+        _link = open();
+        Now = null;
+        Read();
+    }
+
+    /// <summary>The link died; keep the last known state so the next link can be compared with it.</summary>
+    public void Drop() { _link?.Dispose(); _link = null; }
+
+    public IslandReply Read() => Settle(new IslandRequest(), "read");
+
+    public IslandRequest Next(string endpoint, string target = null, string payload = null) => new()
+    {
+        Sequence = Now.Sequence + 1, Id = Guid.NewGuid().ToString("N"), Uid = S.Account.Uid,
+        Endpoint = endpoint, Target = target, Payload = payload
+    };
+
+    public FakeReceipt Do(string endpoint, string target = null, string payload = null) => Send(Next(endpoint, target, payload));
+
+    public FakeReceipt Do(Dravio.Domain.ViewModels.ActionVM action) => Do(action.Endpoint, action.TargetId, action.Payload);
+
+    public FakeReceipt Send(IslandRequest request)
+    {
+        Last = request;
+        Sent++;
+        var receipt = Settle(request, request.Endpoint).Receipt;
+        if (receipt == null)
+        {
+            _report.Break("Lệnh ghi không có biên nhận", $"{_name}: {Describe(request)}", Describe(request));
+            return new FakeReceipt { ErrorCode = "NO_RECEIPT" };
+        }
+        if (receipt.Accepted) { Accepted++; return receipt; }
+        Rejected++;
+        string code = receipt.ErrorCode ?? "(null)";
+        Errors[code] = Errors.GetValueOrDefault(code) + 1;
+        if (!Catalog.Contains(code))
+            _report.Break("Mã lỗi ngoài error_catalog: " + code, $"{_name}: {Describe(request)}", Describe(request));
+        else if (PlayerError.Key(code) == PlayerError.FallbackKey)
+            _report.Note(Severity.Minor, "Mã lỗi không có câu riêng cho người chơi: " + code, Describe(request), Describe(request));
+        return receipt;
+    }
+
+    public static string Describe(IslandRequest q) => $"{q.Endpoint} target={q.Target ?? "-"} payload={q.Payload ?? "-"}";
+
+    IslandReply Settle(IslandRequest request, string what)
+    {
+        var before = Now;
+        var reply = _link.Send(request);
+        if (reply.Error != null) throw new InvalidOperationException($"{_name}: server error {reply.Error} after {what}");
+        Now = reply;
+        Audit(before, reply, request);
+        return reply;
+    }
+
+    void Audit(IslandReply before, IslandReply after, IslandRequest request)
+    {
+        string where = $"{_name}, seq {after.Sequence}, {(request.IsRead ? "đọc trạng thái" : Describe(request))}";
+        void Bad(string title, string detail) => _report.Break(title, detail + " · " + where, Describe(request));
+
+        var s = after.State;
+        foreach (var kv in s.Balances) if (kv.Value < 0) Bad("Tài nguyên âm: " + kv.Key, kv.Value.ToString());
+        foreach (var kv in s.Inventory) if (kv.Value < 0) Bad("Vật phẩm âm: " + kv.Key, kv.Value.ToString());
+        foreach (var d in s.Dragons.Concat(s.Preserved))
+            if (d.Satiety is < 0 or > 100 || d.Energy is < 0 or > 100 || d.Health is < 30 or > 100 || d.Level < 1)
+                Bad("Chỉ số rồng ngoài khoảng", $"{d.Id} no={d.Satiety} sức={d.Energy} khỏe={d.Health} cấp={d.Level}");
+        Unique("rồng", s.Dragons.Concat(s.Preserved).Select(d => d.Id));
+        Unique("trứng", s.Eggs.Select(e => e.Id).Concat(s.Jobs.Where(j => j.Kind == JobKind.Incubate).Select(j => j.EggId)));
+        Unique("việc", s.Jobs.Select(j => j.Id));
+        Unique("công trình", s.Buildings.Select(b => b.Id));
+        Unique("trang bị", s.Gear.Select(g => g.Id));
+        Unique("thư", s.Mail.Select(m => m.Id));
+        if (s.BuildJobCount > s.Account.BuildersOwned) Bad("Số việc xây vượt số thợ", $"{s.BuildJobCount}/{s.Account.BuildersOwned}");
+        if (s.OwnedCount + s.IncubatingCount > Rules.OwnedCap(s.Account.HqLevel)) Bad("Vượt sức chứa sở hữu", s.OwnedCount.ToString());
+        if (s.ActiveCap > 0 && s.Dragons.Count > s.ActiveCap) Bad("Vượt đàn hoạt động", $"{s.Dragons.Count}/{s.ActiveCap}");
+        if (before == null) return;
+        if (before.State.Account.Uid != s.Account.Uid) Bad("Đổi UID giữa phiên", before.State.Account.Uid);
+        if (after.Now < before.Now) Bad("Giờ máy chủ lùi", $"{before.Now} → {after.Now}");
+
+        // The ledger. Every change of a balance or an item must be explained by this reply's own
+        // receipt, or by a journey reward for a building the server finished in the meantime.
+        bool fresh = after.Receipt?.Accepted == true && after.Sequence > before.Sequence;
+        var gold = new Dictionary<string, long>(fresh ? after.Receipt.BalanceDelta : new Dictionary<string, long>());
+        foreach (var step in JourneyCatalog.Steps)
+        {
+            string ev = JourneyPresenter.EventOf(step);
+            if (!s.Account.TutorialFlags.Contains(ev) || before.State.Account.TutorialFlags.Contains(ev)) continue;
+            if (fresh && after.Receipt.JourneyEvents.Contains(ev)) continue;
+            foreach (var (id, qty) in step.Rewards) gold[id] = gold.GetValueOrDefault(id) + qty;
+        }
+        Compare("Sổ tài nguyên lệch (cộng trùng hoặc mất)", before.State.Balances, s.Balances, gold);
+        Compare("Sổ vật phẩm lệch (cộng trùng hoặc mất)", before.State.Inventory, s.Inventory,
+            fresh ? after.Receipt.ItemDelta : new Dictionary<string, long>());
+        int claims = s.Quests.Claimed.Count - before.State.Quests.Claimed.Count;
+        if (claims != (fresh && after.Receipt.QuestClaimKey != null ? 1 : 0)) Bad("Quyền nhận nhiệm vụ lệch", claims.ToString());
+
+        void Unique(string kind, IEnumerable<string> ids)
+        {
+            var twice = ids.GroupBy(x => x).FirstOrDefault(g => g.Count() > 1);
+            if (twice != null) Bad("Trùng mã " + kind, twice.Key);
+        }
+
+        void Compare(string title, Dictionary<string, long> old, Dictionary<string, long> now, Dictionary<string, long> delta)
+        {
+            foreach (string id in old.Keys.Union(now.Keys).Union(delta.Keys))
+            {
+                long expected = old.GetValueOrDefault(id) + delta.GetValueOrDefault(id);
+                if (now.GetValueOrDefault(id) != expected) Bad(title, $"{id}: có {now.GetValueOrDefault(id)}, đúng ra {expected}");
+            }
+        }
+    }
+
+    /// <summary>State without timers and battle archive, to prove that a refusal or a retry changed nothing.</summary>
+    public string Fingerprint()
+    {
+        var s = S;
+        string Map(IEnumerable<KeyValuePair<string, long>> m) => string.Join(",", m.Where(x => x.Value != 0).OrderBy(x => x.Key, StringComparer.Ordinal).Select(x => x.Key + "=" + x.Value));
+        return string.Join("|", Map(s.Balances), Map(s.Inventory), Map(s.Quests.Claimed),
+            string.Join(",", s.Jobs.Select(j => j.Id + "@" + j.EndAt)), string.Join(",", s.Eggs.Select(e => e.Id)),
+            string.Join(",", s.Dragons.Select(d => $"{d.Id}:{d.Level}:{d.Exp}:{string.Join("/", d.Skills.Select(k => k.Id + k.Level + "s" + k.Slot))}")),
+            string.Join(",", s.Preserved.Select(d => d.Id)), string.Join(",", s.Buildings.Select(b => $"{b.Id}:{b.Level}")),
+            string.Join(",", s.Gear.Select(g => $"{g.Id}:{g.Enhance}:{g.Fails}:{g.DragonId}")),
+            string.Join(",", s.Account.TutorialFlags.OrderBy(x => x, StringComparer.Ordinal)), s.Account.LeaderName,
+            s.Account.LeaderLevel + ":" + s.Account.LeaderExp, string.Join(",", s.Pve.FirstWins.OrderBy(x => x, StringComparer.Ordinal)), s.Pve.RepeatUsed);
+    }
+
+    public void Dispose() => _link?.Dispose();
+}
+
+internal static class Repo
+{
+    public static readonly string Root = Find();
+
+    static string Find()
+    {
+        foreach (string start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
+            for (var d = new DirectoryInfo(start); d != null; d = d.Parent)
+                if (File.Exists(Path.Combine(d.FullName, "GameData", "implementation-profile.json"))) return d.FullName;
+        throw new DirectoryNotFoundException("Hãy chạy trong thư mục dự án Dravio.");
+    }
+
+    /// <summary>The save file header written by IslandStore: magic, length, SHA-256, payload.</summary>
+    public static bool SaveIsIntact(string directory)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(directory, "island.sav"));
+        return file.Length > 40 && BitConverter.ToUInt32(file, 0) == 0x31495344 &&
+            BitConverter.ToInt32(file, 4) == file.Length - 40 && SHA256.HashData(file.AsSpan(40)).AsSpan().SequenceEqual(file.AsSpan(8, 32));
+    }
+}

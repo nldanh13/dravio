@@ -168,6 +168,7 @@ namespace Dravio.UI.World
             _dragonRoot = new GameObject("Dragons").transform;
             _dragonRoot.SetParent(transform, false);
 
+            IslandAmbience.Create(this, _organic.TreeMaterial);
             SetupCamera(center);
         }
 
@@ -337,9 +338,21 @@ namespace Dravio.UI.World
             UpdateDetailsVisibility();
         }
 
+        /// <summary>Chi tiết trang trí chỉ hiện ở mức gần–vừa và khi không đặt công trình.</summary>
+        internal bool ShowsDetail => SceneVisible && !OverviewActive && !_gridEmphasis && _ghost == null;
+
         void UpdateDetailsVisibility()
         {
-            if (_details != null) _details.gameObject.SetActive(SceneVisible && !OverviewActive && !_gridEmphasis && _ghost == null);
+            if (_details != null) _details.gameObject.SetActive(ShowsDetail);
+        }
+
+        internal void CollectAmbience(IslandAmbience view)
+        {
+            foreach (var b in _buildings.Values)
+            {
+                if (b.Chimney.HasValue) view.Chimney(b.Chimney.Value);
+                if (b.HarvestFull) view.Harvest(b.Center, b.Footprint * .46f, b.Top.y - .6f);
+            }
         }
 
         /// <summary>Thủ lĩnh trên đảo, null khi chưa có Nhà chính.</summary>
@@ -433,6 +446,23 @@ namespace Dravio.UI.World
         }
 
         public const float Fed_HappySeconds = 2.2f;
+
+        const float GreetSeconds = 1.1f, GreetGap = 1.2f;
+        float _nextGreet;
+
+        /// <summary>
+        /// Người chơi chạm vào rồng: rồng nhún vui, nghiêng đầu nhìn camera và một trái tim nhỏ bay lên. Rồng đói thì xin ăn,
+        /// rồng ngủ hoặc đang làm việc chỉ có tim. Không gửi lệnh và không đổi chỉ số.
+        /// </summary>
+        public void Greet(string dragonId)
+        {
+            if (DisplaySettings.ReducedMotion || !SceneVisible || OverviewActive || Time.unscaledTime < _nextGreet ||
+                dragonId == null || !_dragons.TryGetValue(dragonId, out var wd) || wd == null || !wd.isActiveAndEnabled) return;
+            _nextGreet = Time.unscaledTime + GreetGap;
+            var forward = Quaternion.Euler(0, IslandCamera.Yaw, 0) * Vector3.forward;
+            if (!wd.Happy) wd.Petted(wd.transform.localPosition - forward, GreetSeconds);
+            if (!wd.Hungry) Hearts.Burst(_dragonRoot, _dragonRoot.InverseTransformPoint(wd.Top), 1);
+        }
 
 #if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
         // Called only for the inline receipt animation. This is a gesture,
@@ -767,6 +797,12 @@ namespace Dravio.UI.World
         public string TypeId => _type;
         public int Footprint => _footprint;
         public bool Busy { get; private set; }
+        /// <summary>Kho đệm đã đầy và chưa có lệnh thu hoạch đang chờ.</summary>
+        public bool HarvestFull { get; private set; }
+        V3? _chimney;
+        /// <summary>Miệng ống khói trong thế giới; null khi công trình không có ống khói dựng bằng code.</summary>
+        public Vector3? Chimney => _chimney.HasValue
+            ? transform.TransformPoint(Facing * new Vector3(_chimney.Value.X, _chimney.Value.Y, _chimney.Value.Z)) : (Vector3?)null;
 
         /// <summary>Điểm đứng trước mặt tiền (phía −z, hướng camera) cách mép chân <paramref name="gap"/> m.</summary>
         public Vector3 Front(float gap) => Center + new Vector3(0, 0, -(_footprint / 2f + gap));
@@ -843,6 +879,7 @@ namespace Dravio.UI.World
             _level = level;
             if (_model != null) Destroy(_model.gameObject);
             _procModel = null;
+            _chimney = null;
             int lv = Mathf.Clamp(level, 1, 12);
             string type = _type;
             int fp = _footprint;
@@ -858,6 +895,7 @@ namespace Dravio.UI.World
                 _procModel = MeshKit.Spawn("Model", transform, "bld:" + type + ":" + fp + ":" + lv, () => BuildingShapes.Build(type, fp, lv), Tint, islandShadow: true);
                 _model = _procModel.transform;
                 _top = _procModel.GetComponent<MeshFilter>().sharedMesh.bounds.max.y;
+                if (type == BuildingCatalog.Hq) _chimney = BuildingShapes.HallChimney(fp, lv);
             }
             _model.localRotation = Facing;
             float inner = _footprint - 0.5f;
@@ -917,6 +955,7 @@ namespace Dravio.UI.World
             }
             _scaffold.SetActive(vm.Busy);
             Busy = vm.Busy;
+            HarvestFull = vm.BubbleFull && !vm.BubblePending;
             _select.SetActive(selected);
         }
 
@@ -1037,11 +1076,12 @@ namespace Dravio.UI.World
         const float EatSeconds = 0.8f, BegSeconds = 1.6f, PlaySeconds = 1.5f;
         DragonIdleStyle _style;
         float _eat, _beg, _play, _playIn;
-        float _motionPhase, _poseHop, _poseTail, _poseWing;
+        float _motionPhase, _poseHop, _poseTail, _poseWing, _poseBreath;
         float _poseDt;
         double _poseNext;
         public bool Moving => _moving;
         public bool Eating => _eat > 0;
+        internal bool Hungry => _style == DragonIdleStyle.Hungry;
         public bool Playing => _play > 0;
 #if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
         public bool Happy => (_happy > 0 || _harvestLeft > 0) && !Eating;
@@ -1333,7 +1373,7 @@ namespace Dravio.UI.World
             // Do not resume the tail of a feed celebration after a full-screen visit.
             if (!_poseable) return;
             _hold = _happy = _eat = _beg = _play = 0;
-            _poseHop = _poseWing = _poseTail = 0;
+            _poseHop = _poseWing = _poseTail = _poseBreath = 0;
             if (_head != null) _head.localRotation = Quaternion.identity;
             if (_jaw != null) _jaw.localRotation = Quaternion.identity;
         }
@@ -1483,11 +1523,16 @@ namespace Dravio.UI.World
             _poseWing = Mathf.Lerp(_poseWing, wing, blend);
 
             float awake = 1f - _sleep;
-            float breathe = reduced ? 0 : Mathf.Sin(t * 1.2f) * 0.02f;
+            // Standing still, the chest swells and settles about every three seconds.
+            // Walking, work and gestures already move the body, so breathing fades out.
+            float breath = workPose || _moving || Happy || Playing || Eating ? 0 : Mathf.Lerp(0.024f, 0.02f, _sleep);
+            _poseBreath = reduced ? 0 : Mathf.Lerp(_poseBreath, breath, blend);
+            float breathe = _poseBreath * Mathf.Sin(t * Mathf.Lerp(2.1f, 1.2f, _sleep));
             // Compress toward the feet instead of lowering the entire mesh
             // through the ground; wake-up restores the original age scale.
             _model.localPosition = Vector3.up * (_poseHop * _scale * awake);
-            _model.localScale = new Vector3(_scale, _scale * (1f - 0.25f * _sleep + breathe * _sleep), _scale);
+            float girth = _scale * (1f + 0.45f * breathe);
+            _model.localScale = new Vector3(girth, _scale * (1f - 0.25f * _sleep + breathe), girth);
             if (_tail != null) _tail.localRotation = Quaternion.Euler(0, _poseTail * awake + 40f * _sleep, 0);
             if (_wingL != null)
             {
@@ -1501,7 +1546,7 @@ namespace Dravio.UI.World
         // head and jaw around their pivots, leaving the shared meshes intact.
         void PoseHead(float t, bool reduced, float blend)
         {
-            float pitch = 0, yaw = 0, jaw = 0;
+            float pitch = 0, yaw = 0, jaw = 0, roll = 0;
 #if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             if (OnSite && !reduced)
             {
@@ -1541,8 +1586,10 @@ namespace Dravio.UI.World
                 pitch = _sleep * 22f + (Happy || Playing ? -16f :
                     _style == DragonIdleStyle.Hungry ? 16f + 7f * Mathf.Sin(4f * t) : 3f * Mathf.Sin(t));
                 if (!_moving) yaw = 13f * Mathf.Sin(t * 0.9f) * (1f - _sleep);
+                // A pleased head tilt with a slightly open mouth.
+                if (Happy) { roll = 11f * Mathf.Sin(t * 5f); jaw = 7f; }
             }
-            _head.localRotation = Quaternion.Slerp(_head.localRotation, Quaternion.Euler(pitch, yaw, 0), blend);
+            _head.localRotation = Quaternion.Slerp(_head.localRotation, Quaternion.Euler(pitch, yaw, roll), blend);
             _jaw.localRotation = Quaternion.Euler(jaw, 0, 0);
         }
     }

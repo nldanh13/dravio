@@ -27,6 +27,16 @@
 - Làm mềm normal trên tam giác đã có (ngưỡng 60°, giữ cạnh 90°, không weld/đổi đỉnh, mesh, submesh, collider); chỉ hình khối procedural đảo và các phần opaque của trận, không đụng marker/impact/bolt. Shader trận vẫn đổi vertex sRGB → Linear đúng một lần, giữ weight alpha=0 của cue không bị đổi ánh sáng, dùng key/fill/rim ấm độc lập thời gian đảo.
 - Sân đấu: 1.728 tam giác nền như cũ nhưng màu theo vị trí đỉnh trùng nhau, rìa cát→cỏ olive mềm; thay mảng thô và nón cây bằng cụm bụi/đá/hoa tròn, giữ vùng di chuyển replay. Từ 41 xuống 21 cụm viền, 76 xuống 36 cụm ngoài, bỏ 155 tam giác speck trang trí. Nền trước/sau: 1 renderer, 1 submesh, 1 material arena, 1 pass màu; mô hình đảo trước/sau cùng số renderer/submesh/material cache, cùng bóng tiếp xúc và caster tier. Đây là số cấu trúc tĩnh, **chưa phải số draw calls hoặc RAM từ GPU**.
 - Test mới: normal mềm và cạnh hộp, continuity nền, source shader/material budget; PlayMode so cache material và nền cua cát, chưa chạy Editor. GameData + freeze, asset-imports, toolchain, hygiene và static shader test PASS cục bộ; yêu cầu CI chạy .NET. Unity 6000.6.10f1 chưa render/compile shader trong môi trường này. Đo Frame Debugger/Profiler (cùng HQ, cùng góc camera, cùng replay PVE_004, 30 FPS; Windows, Vulkan và GLES3), kiểm màu LCD/OLED và shadow tier trước nghiệm thu. Không có ảnh frame nguồn `image_53e2a3` trong lượt này, chỉnh theo mô tả/source. Medium vẫn dùng hard realtime shadow nhẹ + contact shadow mềm, High soft, Low blob, chưa đo răng cưa thật.
+- CI PR #365 (commit 8ab8108b): 15/15 static gate, 976 .NET pass / 2 skip, 8 Node test pass, IslandServer/Realtime/Realm integration và closed-alpha soak 20 phiên/3 phút PASS; Unity EditMode/PlayMode bị skip do thiếu license. Đã hợp nhất nhật ký với thay đổi song song từ #363/#364, giữ toàn bộ code VFX/UI của main; chạy lại gate trên head tích hợp.
+
+### 23/12/2026 · Hiệu ứng nhẹ cho cảnh đảo và trận PvE
+
+- Đảo: rồng đứng nghỉ thở và nhún nhẹ, nghiêng đầu vui khi được chạm hoặc cho ăn; khói mảnh từ ống khói Nhà chính; vòng hạt sáng xoay chậm trên công trình đang đầy hàng; vài cánh hoa, lá bay qua.
+- PvE: tia trúng đòn theo màu nguyên tố, vòng sáng cho đòn khắc chế, dấu cộng xanh bay lên khi Nhựa sống hồi máu, mục tiêu chớp sáng, camera rung rất nhẹ khi tung kỹ năng hoặc khắc chế. Hiệu ứng chạy theo đồng hồ phát lại nên dừng, tua và 2×/4× vẫn khớp.
+- "Giảm chuyển động" tắt khói, hoa lá, nhịp thở, hiệu ứng đòn, chớp sáng và rung. Hạt sáng báo đầy hàng vẫn hiện nhưng đứng yên.
+- Dùng chung một lưới động và vật liệu sẵn có, không sửa shader. Ba màu mới đổi được theo skin: `smoke`, `harvest_glow`, `harvest_spark`.
+- Hiệu ứng khắc chế chỉ hiện khi nhật ký trận có ghi khắc chế; bản phát lại từ máy chủ (replay_v1) chưa có dấu này.
+- Đã chạy test C# ngoài Unity và các lệnh kiểm tra tĩnh. `IslandAmbienceTests` (PlayMode), phần nhìn và hiệu năng **chưa chạy trong Unity Editor hay trên máy thật**.
 
 ### 23/12/2026 · Khóa build Alpha P1 và tổng hợp Playtest 7 ngày
 

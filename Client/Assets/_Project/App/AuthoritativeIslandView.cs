@@ -267,7 +267,11 @@ namespace Dravio.App
             {
                 var models = new List<SceneBuildingVM>();
                 foreach (var row in snapshot.Buildings)
-                    if (AuthoritativeIslandProjection.TryBuilding(snapshot, row, Loc.Current, out var model)) models.Add(model);
+                    if (AuthoritativeIslandProjection.TryBuilding(snapshot, row, Loc.Current, out var model))
+                    {
+                        model.BubbleFull = LocalProductionPresentation.Build(snapshot, row)?.Full == true;
+                        models.Add(model);
+                    }
                 _world.Sync(models, _kind == "building" ? _id : null, LocalBuilderRoute.Plan(previousIsland, snapshot));
                 _visibleBuildings = models;
                 ReadRestPreferences(snapshot);
@@ -368,7 +372,7 @@ namespace Dravio.App
             if (_panelView == PanelView.Rest) { PickRest(screen); return; }
             if (_panelView == PanelView.Work) { PickWork(screen); return; }
             var dragon = _world.PickDragon(screen);
-            if (dragon != null) { Select("dragon", dragon); return; }
+            if (dragon != null) { _world.Greet(dragon); Select("dragon", dragon); return; }
             var id = _world.Pick(screen);
             if (id != null) Select("building", id); else ClearSelection();
         }

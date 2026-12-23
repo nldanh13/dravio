@@ -37,6 +37,9 @@ namespace Dravio.Core.Network
             public int Entity, Source, Target, Skill, Flags, StatusKind, StatusId;
             public long X, Y, Amount;
             public bool Shield, On, Win;
+            // Known only for an in-memory Demo projection, together with Skill on
+            // a Heal. replay_v1 carries neither, so a decoded event leaves them unset.
+            public bool Counter;
         }
 
         public string EngineVersion, ConfigVersion, BattleId, StageId;
