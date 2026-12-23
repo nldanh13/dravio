@@ -11,6 +11,7 @@ using Dravio.Domain.State;
 using Dravio.UI.Kit;
 using Dravio.UI.Media;
 using Dravio.UI.Navigation;
+using Dravio.UI.World;
 using Dravio.UI.Theme;
 using UnityEditor;
 using UnityEngine;
@@ -39,6 +40,7 @@ namespace Dravio.Tests.Playtester
         readonly bool _pseudo = EditorPseudoLocale.Enabled, _background = Application.runInBackground;
         readonly uint _width, _height;
         readonly GameObject _events;
+        readonly GameObject _ownedMainCamera;
         readonly List<string> _errors = new List<string>();
         GameObject _services;
         FixedClock _clock;
@@ -56,6 +58,10 @@ namespace Dravio.Tests.Playtester
             // Bootstrap của game không chạy trong cảnh kiểm thử, nên bot tự nạp skin để ảnh giống bản thật.
             Skin.ShowSlotNames = false;
             Skin.Init();
+            // Keep one main listener across blank baseline, repeated island
+            // construction and teardown, and offscreen battle previews.
+            var main = MainAudioListener.GetOrCreate(out bool createdCamera);
+            if (createdCamera) _ownedMainCamera = main.gameObject;
             Application.logMessageReceived += OnLog;
             if (Object.FindAnyObjectByType<EventSystem>() == null)
                 _events = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
@@ -63,7 +69,9 @@ namespace Dravio.Tests.Playtester
 
         void OnLog(string text, string stack, LogType type)
         {
-            if (type != LogType.Error && type != LogType.Exception && type != LogType.Assert) return;
+            bool listenerWarning = type == LogType.Warning &&
+                text.IndexOf("audio listener", StringComparison.OrdinalIgnoreCase) >= 0;
+            if (!listenerWarning && type != LogType.Error && type != LogType.Exception && type != LogType.Assert) return;
             string where = (stack ?? "").Split('\n').FirstOrDefault(l => l.Contains("Dravio."));
             string line = type + ": " + text.Split('\n')[0] + (where == null ? "" : " @ " + where.Trim());
             if (!_errors.Contains(line)) _errors.Add(line);
@@ -137,6 +145,7 @@ namespace Dravio.Tests.Playtester
             UiButton.ShowDisabledReason = _reason;
             Application.runInBackground = _background;
             if (_events != null) Object.Destroy(_events);
+            if (_ownedMainCamera != null) Object.Destroy(_ownedMainCamera);
             if (_width > 0 && _height > 0) PlayModeWindow.SetCustomRenderingResolution(_width, _height, "Playtest restore");
         }
 

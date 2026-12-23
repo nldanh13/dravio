@@ -16,7 +16,9 @@ test('Painted solids keep the palette cache and two existing render purposes',()
  assert.match(shader,/UNITY_DEFINE_INSTANCED_PROP\(float4, _Color\)/);
  assert.match(shader,/SHADOW_ATTENUATION/);
  assert.match(shader,/UNITY_APPLY_FOG/);
- assert.doesNotMatch(shader,/ForwardAdd|GrabPass|GammaToLinearSpace/);
+ assert.doesNotMatch(shader,/ForwardAdd|GrabPass/);
+ assert.match(shader,/#ifndef UNITY_COLORSPACE_GAMMA\s+vertexPalette = GammaToLinearSpace\(vertexPalette\);/);
+ assert.equal((shader.match(/GammaToLinearSpace\(/g)||[]).length,1);
  const graphics=read('ProjectSettings/GraphicsSettings.asset');
  for(const file of ['DravioPaintedSolid.shader','IslandBattle.shader']){
   const guid=world(file+'.meta').match(/^guid: ([a-f0-9]{32})$/m)?.[1];
@@ -43,4 +45,26 @@ test('Arena uses one background draw unit, continuous floor vertex colors and pr
  const attach=world('OrganicIslandMesh.cs');
  assert.match(attach,/case "Battle_Torso": case "Battle_Head": case "Battle_Jaw":/);
  assert.doesNotMatch(attach,/case "Battle_Impact"|case "Battle_Marker"|case "Battle_Bolt"/);
+});
+
+test('Island palette batching and main listener ownership are explicit',()=>{
+ const mesh=world('MeshKit.cs'), batch=world('IslandBuildingBatch.cs'), island=world('IslandWorld.cs');
+ assert.match(mesh,/mesh\.subMeshCount = 1/);
+ assert.match(mesh,/r\.sharedMaterial = IslandPalette/);
+ assert.match(mesh,/PaletteOwners\.TryGetValue/);
+ assert.match(batch,/_mesh\.CombineMeshes\(_pending\.ToArray\(\), true, true, false\)/);
+ assert.match(batch,/const int Side = 2/);
+ assert.match(batch,/if \(same\) return/);
+ assert.match(island,/StaticBatchModel => _pop <= 0/);
+ assert.match(island,/MainAudioListener\.GetOrCreate\(out _ownsCamera\)/);
+ const listener=world('MainAudioListener.cs');
+ assert.match(listener,/other\.enabled = false/);
+ assert.match(listener,/cam\.gameObject\.AddComponent<AudioListener>\(\)/);
+ assert.doesNotMatch(world('IslandBattleAudio.cs'),/AddComponent<AudioListener>/);
+ assert.doesNotMatch(read('Assets/_Project/UI/Navigation/AudioDirector.cs'),/AddComponent<AudioListener>/);
+ const gate=read('Assets/_Project/Tests/PlayMode/Playtester/PerfGate.cs');
+ assert.match(gate,/IslandZoomDrawTarget = 120/);
+ assert.match(gate,/islandZoom && row\.DrawMax >= IslandZoomDrawTarget/);
+ assert.match(world('GroundDetails.cs'),/OrganicIslandMesh\.ColoredMesh\(p,/);
+ assert.match(world('OrganicIslandMesh.cs'),/ColoredMesh\(NatureShapes\.Build\(items\)/);
 });

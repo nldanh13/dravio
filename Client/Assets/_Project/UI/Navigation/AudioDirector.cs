@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Dravio.Core.Audio;
+using Dravio.UI.World;
 using UnityEngine;
 
 namespace Dravio.UI.Navigation
@@ -28,8 +29,6 @@ namespace Dravio.UI.Navigation
         readonly float[] _musicFade = new float[2];
         int _musicOn;
         MusicTrack _track;
-        AudioListener _listener;
-        float _nextListenerCheck;
 
         /// <summary>Bản nhạc của màn hiện tại; đặt lại cùng giá trị thì không phát lại từ đầu.</summary>
         public static MusicTrack Track { get; set; }
@@ -130,7 +129,7 @@ namespace Dravio.UI.Navigation
             if (clip == null || clip.loadState == AudioDataLoadState.Failed) return;
             int i = _voices.Take(cue, now, clip.length);
             if (i < 0) return;
-            NeedListener();
+            if (!MainAudioListener.Ready()) return;
             var s = _sources[i];
             s.Stop();
             s.clip = clip;
@@ -152,7 +151,7 @@ namespace Dravio.UI.Navigation
                     next.Stop();
                     next.clip = clip;
                     _musicFade[_musicOn] = 0f;
-                    if (clip != null) { NeedListener(); next.Play(); }
+                    if (clip != null && MainAudioListener.Ready()) next.Play();
                 }
             }
             float step = Time.unscaledDeltaTime / CrossfadeSeconds;
@@ -168,16 +167,5 @@ namespace Dravio.UI.Navigation
             }
         }
 
-        // Cảnh Boot sinh bằng mã thường không có AudioListener; chỉ thêm khi không ai có, và nhường khi cảnh có cái khác.
-        void NeedListener()
-        {
-            if (Time.unscaledTime < _nextListenerCheck) return;
-            _nextListenerCheck = Time.unscaledTime + 1f;
-            bool other = false;
-            foreach (var l in FindObjectsByType<AudioListener>())
-                if (l != _listener && l.isActiveAndEnabled) other = true;
-            if (_listener == null && !other) _listener = gameObject.AddComponent<AudioListener>();
-            else if (_listener != null) _listener.enabled = !other;
-        }
     }
 }
