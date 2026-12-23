@@ -10,7 +10,14 @@
 # Bash cần LF khi đọc script trong checkout Windows, kể cả qua WSL.
 *.sh   text eol=lf
 
-# Future source art only; existing PNG/meta/catalog pins stay ordinary Git.
+*.gd   text eol=lf
+*.tscn text eol=lf
+*.tres text eol=lf
+*.godot text eol=lf
+*.gdshader text eol=lf
+
+# Tệp nguồn art và âm thanh nặng của client Godot; PNG và font đang có vẫn nằm trong Git thường.
+Client/**/*.glb filter=lfs diff=lfs merge=lfs -text
 Client/**/*.fbx filter=lfs diff=lfs merge=lfs -text
 Client/**/*.psd filter=lfs diff=lfs merge=lfs -text
 Client/**/*.blend filter=lfs diff=lfs merge=lfs -text

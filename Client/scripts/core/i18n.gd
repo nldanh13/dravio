@@ -1,0 +1,96 @@
+extends Node
+## Autoload `I18n`: chữ vi/en, định dạng số và thời gian. Thiếu khóa thì trả chính khóa để test bắt được.
+
+signal language_changed(locale: String)
+
+const STRINGS: String = "res://data/strings.json"
+const LOCALES: Array[String] = ["vi", "en"]
+const TRANSPORT_ERRORS: Dictionary[String, String] = {
+	"DISCONNECTED": "error.OFFLINE",
+	"SERVER_BUSY": "ui.campaign.server_busy",
+	"SERVER_ERROR": "ui.error.server",
+	"CLIENT_UPDATE_REQUIRED": "ui.sys.force_update_body",
+	"AUTH_REQUIRED": "ui.sys.auth_required_body",
+	"SESSION_IN_USE": "ui.sys.session_in_use_body",
+	"SYNC_BLOCKED": "ui.sys.sync_blocked_body",
+	"SAVE_INVALID": "ui.campaign.damaged",
+	"SAVE_UNAVAILABLE": "ui.campaign.locked",
+	"PENDING_STORAGE": "ui.campaign.pending_storage",
+	"PENDING_SUPERSEDED": "ui.campaign.pending_superseded",
+}
+
+var locale: String = "vi"
+var _table: Dictionary[String, PackedStringArray] = {}
+
+
+func _ready() -> void:
+	var source: JSON = load(STRINGS)
+	var rows: Dictionary = source.data
+	for key: String in rows:
+		var row: Array = rows[key]
+		_table[key] = PackedStringArray([str(row[0]), str(row[1])])
+
+
+func set_language(next: String) -> void:
+	if next == locale or not LOCALES.has(next):
+		return
+	locale = next
+	language_changed.emit(next)
+
+
+func has_key(key: String) -> bool:
+	return _table.has(key)
+
+
+## Lấy chữ và thay tham số dạng {tên}.
+func t(key: String, args: Dictionary[String, String] = {}) -> String:
+	if not _table.has(key):
+		return key
+	var text: String = _table[key][0 if locale == "vi" else 1]
+	for argument: String in args:
+		text = text.replace("{" + argument + "}", args[argument])
+	return text
+
+
+func name_of(value: Text2) -> String:
+	return value.for_locale(locale)
+
+
+## Mã lỗi thành câu cho người chơi. Mã lạ hoặc câu còn tham số trống thì về một câu chung.
+func error_text(code: String) -> String:
+	var key: String = TRANSPORT_ERRORS.get(code, "error." + code)
+	if not _table.has(key) or _table[key][0].contains("{"):
+		key = "ui.error.generic"
+	return t(key)
+
+
+func number(value: int) -> String:
+	var digits: String = str(absi(value))
+	var separator: String = "." if locale == "vi" else ","
+	var out: String = ""
+	while digits.length() > 3:
+		out = separator + digits.right(3) + out
+		digits = digits.left(-3)
+	return ("-" if value < 0 else "") + digits + out
+
+
+## Số trên HUD: dưới 10.000 đủ số; từ đó rút gọn K, M và làm tròn xuống một chữ số thập phân.
+func compact(value: int) -> String:
+	if absi(value) < 10000:
+		return number(value)
+	var unit: int = 1000000 if absi(value) >= 1000000 else 1000
+	var tenths: int = absi(value) / (unit / 10)
+	var out: String = number(tenths / 10)
+	if tenths % 10 != 0:
+		out += ("," if locale == "vi" else ".") + str(tenths % 10)
+	return ("-" if value < 0 else "") + out + ("M" if unit == 1000000 else "K")
+
+
+func countdown(seconds: int) -> String:
+	var left: int = maxi(0, seconds)
+	var vi: bool = locale == "vi"
+	if left >= 86400:
+		return ("%dn %dg" if vi else "%dd %dh") % [left / 86400, left % 86400 / 3600]
+	if left >= 3600:
+		return ("%dg %dp" if vi else "%dh %dm") % [left / 3600, left % 3600 / 60]
+	return "%02d:%02d" % [left / 60, left % 60]

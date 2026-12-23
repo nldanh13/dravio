@@ -1,4 +1,4 @@
-// Local development only. Run on the same machine as Docker, Node and Unity.
+// Local development only. Run on the same machine as Docker, Node and the game client.
 import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -93,7 +93,7 @@ function play() {
 function playPrompt() {
   if (!name) fail('Missing executable.');
   // No account file read, no secret in argv or environment. The operator
-  // configures these loopback addresses; the player types the invite in Unity.
+  // configures these loopback addresses; the player types the invite in the game client.
   run(resolve(name), path === undefined ? [] : [path, ...args],
     { cwd: process.cwd(), env: playEnv(null) });
 }

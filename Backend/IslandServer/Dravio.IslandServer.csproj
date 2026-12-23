@@ -8,8 +8,8 @@
     <RootNamespace>Dravio.IslandServer</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../Client/Assets/_Project/Core/**/*.cs" />
-    <Compile Include="../../Client/Assets/_Project/Domain/**/*.cs" />
+    <Compile Include="../Shared/Core/**/*.cs" />
+    <Compile Include="../Shared/Domain/**/*.cs" />
     <InternalsVisibleTo Include="Dravio.IslandServer.Tests" />
   </ItemGroup>
 </Project>

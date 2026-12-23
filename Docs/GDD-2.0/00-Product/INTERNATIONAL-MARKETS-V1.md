@@ -1,5 +1,7 @@
 # Dravio — Mở rộng thị trường quốc tế, trợ năng và thông báo (INTERNATIONAL-MARKETS-V1)
 
+> Mã client nêu dưới đây thuộc bản Unity đã lưu ở [nhánh `archive/unity-client`](https://github.com/nldanh13/dravio/tree/archive/unity-client/Client). Client Godot 4 chưa làm phần này ([ADR 0014](../../adr/0014-client-godot-4-standard.md)).
+
 **Ngày:** 2026-12-21. **Trạng thái:** đề xuất kèm nền tảng code đã có test. Không mở locale mới, phase, IAP, LiveOps hay khu vực phát hành nào. Bổ trợ [L10N 1.0](../04-Business-LiveOps/LOCALIZATION-MULTILINGUAL.md), [S55](../06-UX-UI/screens/S55-settings.md), [UX07](../06-UX-UI/UX07-Accessibility-QA.md), D11.49 và D21.29. Khi mâu thuẫn, [CURRENT](../../CURRENT.md) thắng.
 
 Tài liệu này xử lý mục 4 trong bản đặc tả vận hành của người dùng ngày 2026-12-21: trợ năng cho người mù màu, thông báo đẩy thông minh và bản địa hóa văn hóa cho các thị trường chi tiêu lớn của dòng 4X.

@@ -20,7 +20,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const GRACE_SECONDS = 15 * 60;
-export const BASELINE_VERSION = 1; // ConfigVersion the Unity client and island worker ship with.
+export const BASELINE_VERSION = 1; // ConfigVersion the game client and island worker ship with.
 const MAX_DESCRIPTOR = 4096;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const hex64 = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);

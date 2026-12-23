@@ -1,5 +1,7 @@
 # Vận hành vương quốc Dravio trên máy phát triển
 
+> **Client đã chuyển sang Godot 4 từ 23/12/2026** ([ADR 0014](../../Docs/adr/0014-client-godot-4-standard.md)). Client Godot hiện chỉ nối đảo cá nhân qua IslandServer và chưa có chế độ vương quốc, nên các bước mở game và menu **Dravio** bên dưới chỉ dùng được với bản Unity lưu trữ. Phần máy chủ vẫn đúng. Client Unity cũ nằm ở nhánh `archive/unity-client`.
+
 Gặp sự cố: mở [sổ tay xử lý sự cố](RUNBOOKS.md) trước.
 
 Vẫn dùng dự án Unity trong `Client`. Chế độ vương quốc lưu hồ sơ trong PostgreSQL và dùng Redis cho thông báo. Bản lưu đảo cá nhân trên máy được giữ riêng. Mọi cổng của cấu hình này chỉ lắng nghe trên máy hiện tại.

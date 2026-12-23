@@ -38,8 +38,8 @@ Bản gốc chưa có thiết kế cho Giọng trong sương (chương 5). Với
 
 | Loại | Thư mục | Duyệt |
 |---|---|---|
-| Chân dung UI | `Client/Assets/_Project/Resources/Skins/<skin>/` | Dòng `approve` trong `skin.txt`, xem [SKINS](../../../Client/SKINS.md) |
-| Model 3D | `Client/Assets/_Project/Art/Alpha/Dragons/` hoặc `.../Buildings/` | Phòng duyệt Art, xem [ART-BRIEF-ALPHA](../../ART-BRIEF-ALPHA.md) mục 6 |
+| Chân dung UI | `Client/assets/skins/<skin>/` | Người duyệt ghi trong PR và mục `art_packs` của [LICENSING](../../LICENSING.md) |
+| Model 3D | `Client/assets/models/dragons/` hoặc `.../buildings/` | [ART-BRIEF-ALPHA](../../ART-BRIEF-ALPHA.md) mục 6 |
 
 - Đảo nhìn từ camera nghiêng 50°. Góc 3/4 ở mục 3 dùng cho concept và chân dung; model phải nhận ra được khi nhìn từ trên xuống, nên ưu tiên lưng, sừng, mái.
 - Với mỗi ảnh, ghi tên công cụ, gói tài khoản và ngày tạo, vì [LICENSING](../../LICENSING.md) cần quyền dùng thương mại trước khi phát hành.
@@ -238,7 +238,7 @@ Nếu chỉ gõ chữ (Text-to-Image), AI vẫn có ~30% xác suất bị trôi 
 Trước khi gọi AI sinh một loài rồng hay công trình mới:
 
 * **Cách nhanh nhất (2D):** Mở Paint / Procreate / Figma, vẽ nguệch ngoạc trong 30 giây đúng khối hình học tổng thể (ví dụ: hình vuông lưng phẳng + chân trụ cho `DRG_011` Rồng Đá; hoặc hình giọt nước đứng 2 chân + đuôi xòe cho `DRG_024` Rồng Nắng). Không cần đẹp, chỉ cần **đúng tỉ lệ và góc quay**.
-* **Cách chuẩn nhất cho 3D:** Chụp màn hình chính khối **graybox / rig cơ bản** trong Blender/Unity ở góc 3/4.
+* **Cách chuẩn nhất cho 3D:** Chụp màn hình chính khối **graybox / rig cơ bản** trong Blender/Godot ở góc 3/4.
 
 ### Bước 3: Sinh Concept bằng 2 đầu vào tách vai trò
 
@@ -271,7 +271,7 @@ Không xin duyệt asset nào nếu chưa vượt qua đủ **5 bài kiểm tra 
 | **2. Kiểm tra sắc độ xám (Grayscale Value)** | Chuyển toàn bộ ảnh sang đen trắng (Desaturate 100%) | Vùng **đầu/mặt** phải sáng hoặc tương phản rõ nhất so với thân; không bị bệt thành một khối xám đều | Điều chỉnh lại độ sáng/tối giữa đầu, lưng và bụng; tăng sáng vùng mặt |
 | **3. Kiểm tra mù màu đỏ–lục** | Xem qua bộ lọc Deuteranopia / Protanopia (Photoshop/Figma) | Vẫn phân biệt được loài và nguyên tố nhờ **hình khối + hoa văn + biểu tượng hình học**, không dựa hoàn toàn vào màu xanh/đỏ | Bổ sung hoa văn tương phản sáng–tối hoặc chi tiết vật lý đặc trưng của nguyên tố |
 | **4. Kiểm tra "Đứng chung trên đảo"** | Dán thử ảnh mới lên đúng ảnh chụp màn hình hòn đảo hiện tại ở mức zoom xa và zoom gần | Không bị lạc tông (quá tối, quá bóng nhựa, quá sắc nét kiểu 2D anime giữa nền 3D đất sét ấm) | Chỉnh lại màu trong sRGB hoặc chạy lại 1 lượt Style Transfer nhẹ bằng `STYLE_MASTER.png` |
-| **5. Kiểm tra kỹ thuật Unity (`ART_BIBLE.md` §6)** | Kiểm tra `.meta` bằng `node Client/tools/check-asset-imports.mjs`; kiểm hồ sơ màu trong phần mềm xuất ảnh; ảnh skin chạy thêm `node Client/tools/check-skins.mjs` | Xuất đúng **sRGB IEC61966-2.1 (8-bit)** (không dùng Display P3); tắt **Read/Write**; đúng thư mục ở mục 0.4 | Xuất lại chuẩn sRGB và chạy lại kiểm tra tự động trước khi commit |
+| **5. Kiểm tra kỹ thuật (`ART_BIBLE.md` §6)** | Mở project Godot để nhập ảnh, xem cảnh báo nhập; kiểm hồ sơ màu trong phần mềm xuất ảnh; chạy `node Backend/QA/check-licenses.mjs` | Xuất đúng **sRGB IEC61966-2.1 (8-bit)** (không dùng Display P3); đúng thư mục ở mục 0.4 | Xuất lại chuẩn sRGB và chạy lại kiểm tra tự động trước khi commit |
 
 ---
 

@@ -1,0 +1,199 @@
+extends Node
+## Mở Main.tscn thật và chơi hướng dẫn chỉ bằng cú chạm, như người chơi. Chạy qua tools/check-live.mjs --ui [thư mục ảnh].
+
+const LIMIT_SECONDS: float = 100.0
+
+var _main: Node
+var _shots: String = ""
+var _failed: bool = false
+
+
+func _ready() -> void:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if args.size() > 1:
+		_shots = args[1]
+	get_tree().create_timer(LIMIT_SECONDS).timeout.connect(_fail.bind("Timed out"))
+	Session.command_rejected.connect(func(code: String) -> void: _fail("Rejected: " + code))
+	_main = (load("res://scenes/Main.tscn") as PackedScene).instantiate()
+	add_child(_main)
+	while Session.state == null and not _failed:
+		await get_tree().process_frame
+	await _wait(0.6)
+	await _tutorial()
+	await _screens()
+	await _build()
+	Session.stop()
+	print("ui_walk: ", "FAIL" if _failed else "OK")
+	get_tree().quit(1 if _failed else 0)
+
+
+func _tutorial() -> void:
+	while not _failed and not Session.state.account.tutorial_done:
+		var step: TutorialFlow.Step = TutorialFlow.current(Session.state)
+		await _wait(0.6)
+		await _shot(step.id)
+		match step.id:
+			"TUT_002":
+				await _press(I18n.t("ui.godot.start"))
+			"TUT_003":
+				await _press_named(I18n.t("ui.lc.model.f"))
+				var field: LineEdit = _find(func(node: Node) -> bool: return node is LineEdit and (node as LineEdit).is_visible_in_tree())
+				field.text = "Mộc Lan"
+				field.text_changed.emit(field.text)
+				await _shot("TUT_003_ready")
+				await _press(I18n.t("ui.godot.start"))
+			"TUT_011":
+				await _press(I18n.t("ui.godot.done"))
+			"TUT_006":
+				pass
+			_:
+				var marker: Node3D = _find(func(node: Node) -> bool: return node is TutorialMarker)
+				await _tap(get_viewport().get_camera_3d().unproject_position(marker.position + Vector3(0, 0.6, 0)))
+		var patience: int = Time.get_ticks_msec() + 15000
+		while not _failed and TutorialFlow.current(Session.state) == step:
+			await get_tree().process_frame
+			if Time.get_ticks_msec() > patience:
+				_fail("Tapping did not finish " + step.id)
+
+
+func _screens() -> void:
+	await _wait(2.4)
+	await _shot("island")
+	for id: String in ["quests", "dragons", "build", "pve", "settings"]:
+		Router.open(id)
+		await _wait(0.2)
+		await _shot("screen_" + id)
+		if id == "quests":
+			var claim: Button = _find(_is_button.bind(I18n.t("ui.quest.claim")))
+			if claim == null:
+				_fail("No claimable quest on screen")
+				return
+			var before: int = Session.state.quests.claimed.size()
+			await _tap(claim.get_global_rect().get_center())
+			await _wait(0.6)
+			if Session.state.quests.claimed.size() != before + 1:
+				_fail("Quest reward was not claimed")
+		Router.back()
+		await _wait(0.1)
+	await _tap_view(IslandState.HQ)
+	await _wait(0.3)
+	await _shot("card_hq")
+	var camera: IslandCamera = get_viewport().get_camera_3d()
+	var from: Vector3 = camera.position
+	await _drag(Vector2(640, 300), Vector2(420, 200))
+	if camera.position.distance_to(from) < 1.0:
+		_fail("Dragging did not move the camera")
+	await _pinch()
+	await _shot("zoomed")
+
+
+func _build() -> void:
+	Router.open("build")
+	await _wait(0.2)
+	await _press(I18n.t("ui.catalog.build"))
+	await _wait(0.8)
+	await _shot("placing")
+	var before: int = Session.state.jobs.size() + Session.state.buildings.size()
+	await _press(I18n.t("ui.catalog.build"))
+	await _wait(1.0)
+	await _shot("built")
+	if Session.state.jobs.size() + Session.state.buildings.size() <= before:
+		_fail("Nothing was built")
+
+
+func _tap_view(type_id: String) -> void:
+	var view: Node3D = _find(func(node: Node) -> bool: return node is BuildingView and (node as BuildingView).type_id == type_id)
+	await _tap(get_viewport().get_camera_3d().unproject_position(view.position + Vector3(0, 1, 0)))
+
+
+func _press(text: String) -> void:
+	var button: Button = _find(_is_button.bind(text))
+	if button == null:
+		_fail("No enabled button: " + text)
+		return
+	await _tap(button.get_global_rect().get_center())
+
+
+func _press_named(accessible: String) -> void:
+	var button: Button = _find(func(node: Node) -> bool: return node is Button and (node as Button).accessibility_name == accessible)
+	await _tap(button.get_global_rect().get_center())
+
+
+static func _is_button(node: Node, text: String) -> bool:
+	var button: Button = node as Button
+	return button != null and button.text == text and button.is_visible_in_tree() and not button.disabled
+
+
+func _find(test: Callable, root: Node = _main) -> Node:
+	if test.call(root) == true:
+		return root
+	for child: Node in root.get_children():
+		var found: Node = _find(test, child)
+		if found != null:
+			return found
+	return null
+
+
+func _tap(at: Vector2) -> void:
+	_touch(0, at, true)
+	await get_tree().process_frame
+	_touch(0, at, false)
+	await get_tree().process_frame
+
+
+func _drag(from: Vector2, to: Vector2) -> void:
+	_touch(0, from, true)
+	for i: int in 8:
+		_move(0, from.lerp(to, i / 8.0), from.lerp(to, (i + 1) / 8.0))
+		await get_tree().process_frame
+	_touch(0, to, false)
+	await get_tree().process_frame
+
+
+func _pinch() -> void:
+	var camera: IslandCamera = get_viewport().get_camera_3d()
+	var before: float = camera.distance()
+	_touch(0, Vector2(600, 330), true)
+	_touch(1, Vector2(680, 330), true)
+	for i: int in 6:
+		_move(0, Vector2(600 - i * 12, 330), Vector2(588 - i * 12, 330))
+		_move(1, Vector2(680 + i * 12, 330), Vector2(692 + i * 12, 330))
+		await get_tree().process_frame
+	_touch(0, Vector2(528, 330), false)
+	_touch(1, Vector2(752, 330), false)
+	await get_tree().process_frame
+	if camera.distance() >= before:
+		_fail("Pinching out did not zoom in")
+
+
+func _touch(index: int, at: Vector2, pressed: bool) -> void:
+	var event: InputEventScreenTouch = InputEventScreenTouch.new()
+	event.index = index
+	event.position = get_viewport().get_screen_transform() * at
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func _move(index: int, from: Vector2, to: Vector2) -> void:
+	var event: InputEventScreenDrag = InputEventScreenDrag.new()
+	event.index = index
+	event.position = get_viewport().get_screen_transform() * to
+	event.relative = to - from
+	Input.parse_input_event(event)
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func _shot(title: String) -> void:
+	if _shots.is_empty():
+		return
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_shots, title])
+
+
+func _fail(message: String) -> void:
+	if not _failed:
+		_failed = true
+		printerr("FAIL ", message)

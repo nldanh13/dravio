@@ -5,7 +5,7 @@ using Dravio.Domain.State;
 
 namespace Dravio.IslandServer.Tests;
 
-// Exercise the same projected snapshots and server clock the Unity player sees.
+// Exercise the same projected snapshots and server clock the player sees.
 internal static class SurvivalTests
 {
     static void Require(bool ok, string message)

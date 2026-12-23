@@ -1,0 +1,18 @@
+# .NET (Backend)
+bin/
+obj/
+TestResults/
+
+# Node
+node_modules/
+
+# Godot 4 (client có thêm quy tắc riêng trong Client/.gitignore)
+.godot/
+export_presets.cfg
+export_credentials.cfg
+
+# Khóa ký và bản cài: không bao giờ đưa vào repo
+*.keystore
+*.jks
+*.apk
+*.aab

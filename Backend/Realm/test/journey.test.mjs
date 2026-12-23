@@ -37,7 +37,7 @@ test('friendly battles repeat from the same snapshot and respect primary affinit
 const {DRAVIO_TEST_DATABASE_URL: database, DRAVIO_TEST_REDIS_URL: redis,
   DRAVIO_REALM_TEST_DLL: dll, DRAVIO_ISLAND_SERVER: worker} = process.env;
 
-test('Unity C# transports play two real islands, AOI, consent, alliance, chat, raid and resume',
+test('C# transports play two real islands, AOI, consent, alliance, chat, raid and resume',
   {skip: !database || !redis || !dll || !worker, timeout: 55000}, async t => {
     const cwd = resolve(import.meta.dirname, '..');
     const root = await mkdtemp(join(tmpdir(), 'realm-test-'));

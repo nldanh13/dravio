@@ -5,7 +5,7 @@ using Dravio.Domain.State;
 
 namespace Dravio.IslandServer.Tests;
 
-// Exercise the same command, snapshot and save/restart boundaries as the Unity player.
+// Exercise the same command, snapshot and save/restart boundaries as the player.
 internal static class ExpeditionTests
 {
     static void Require(bool ok, string message)

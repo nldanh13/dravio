@@ -19,7 +19,7 @@ import { addOperator, decideGrant, disableOperator, ensureAdmin, proposeGrant, v
 import { ensureAccounts, leaseRealm, provision } from '../accounts.mjs';
 
 const sha = (...p) => { const h = createHash('sha256'); for (const x of p) h.update(x); return h.digest(); };
-// Shared with Client/Assets/_Project/Tests/EditMode/SessionSealTests.cs.
+// Shared with Backend/Shared.Tests/SessionSealTests.cs.
 const sealVector = '4ce2601ad41dce1196532165135d60df.{"seq":1,"op":"refresh"}';
 const database = process.env.DRAVIO_TEST_DATABASE_URL, redisUrl = process.env.DRAVIO_TEST_REDIS_URL;
 
@@ -110,7 +110,7 @@ test('session seal rejects replay, reorder, tamper and frames from another sessi
   assert.equal(session.seq, 2);
   session.close();
   assert.equal(session.open(sealFrame(key, JSON.stringify({ op: 'refresh', seq: 3 }))), null);
-  // Fixed vector shared with Client/DotnetTests SessionSealTests.
+  // Fixed vector shared with Backend/Shared.Tests SessionSealTests.
   assert.equal(sealFrame(sealKey('00'.repeat(32), '11'.repeat(32)), '{"seq":1,"op":"refresh"}'), sealVector);
   assert.equal(sealMode(undefined), 'optional');
   assert.throws(() => sealMode('on'));

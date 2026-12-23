@@ -1,0 +1,52 @@
+// Bật Backend/Realtime + IslandServer thật trên máy này, với mã mời ngẫu nhiên chỉ sống trong tiến trình.
+import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const clientRoot = fileURLToPath(new URL('..', import.meta.url));
+const backend = resolve(clientRoot, '../Backend');
+
+export async function startServer(saveDirectory) {
+  const executable = process.env.DRAVIO_ISLAND_SERVER ||
+    join(backend, 'IslandServer/bin/Release/net8.0', process.platform === 'win32' ? 'Dravio.IslandServer.exe' : 'Dravio.IslandServer');
+  if (!existsSync(executable)) throw Error('Chưa có máy chủ đảo. Chạy: dotnet build -c Release Backend/IslandServer');
+  if (!existsSync(join(backend, 'Realtime/node_modules'))) throw Error('Thiếu thư viện. Chạy: npm ci --prefix Backend/Realtime');
+  mkdirSync(saveDirectory, { recursive: true, mode: 0o700 });
+  // Đảo gắn với mã mời, nên giữ mã cạnh tệp lưu để lần sau vào lại đúng đảo.
+  const tokenFile = join(saveDirectory, 'invite.token');
+  if (!existsSync(tokenFile)) writeFileSync(tokenFile, randomBytes(32).toString('hex'), { mode: 0o600 });
+  const token = readFileSync(tokenFile, 'utf8').trim();
+  const port = 20000 + randomBytes(2).readUInt16LE() % 20000;
+  const server = spawn(process.execPath, [join(backend, 'Realtime/server.mjs')], {
+    env: {
+      ...process.env, DRAVIO_ISLAND_SERVER: executable, DRAVIO_ISLAND_DIR: join(saveDirectory, 'island'),
+      DRAVIO_REALTIME_TOKEN: token, DRAVIO_REALTIME_P1: '1', DRAVIO_REALTIME_PORT: String(port),
+    },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  await new Promise((done, fail) => {
+    server.once('exit', code => fail(Error('Máy chủ dừng ngay khi mở, mã ' + code)));
+    server.once('error', fail);
+    server.stdout.once('data', done);
+  });
+  server.stdout.resume();
+  return {
+    env: { DRAVIO_REALTIME_URL: 'http://127.0.0.1:' + port, DRAVIO_REALTIME_TOKEN: token },
+    stop: () => new Promise(done => {
+      if (server.exitCode !== null || server.signalCode !== null) return done();
+      server.removeAllListeners('exit');
+      server.once('exit', done);
+      server.kill('SIGTERM');
+    }),
+  };
+}
+
+export function runGodot(args, env) {
+  return new Promise((done, fail) => {
+    const godot = spawn(process.env.GODOT || 'godot', ['--path', clientRoot, ...args], { env: { ...process.env, ...env }, stdio: 'inherit' });
+    godot.once('error', () => fail(Error('Không mở được Godot. Cài Godot 4 Standard và đặt GODOT=<đường dẫn> nếu lệnh godot không có trong PATH.')));
+    godot.once('exit', (code, signal) => done(code ?? (signal ? 1 : 0)));
+  });
+}

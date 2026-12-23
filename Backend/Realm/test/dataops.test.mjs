@@ -22,7 +22,7 @@ import { archiverStatus, drill } from '../dr.mjs';
 
 const { DRAVIO_TEST_DATABASE_URL: database, DRAVIO_TEST_REDIS_URL: redisUrl, DRAVIO_TEST_PG_BIN: pgBin } = process.env;
 
-// Same layout as IslandRequest.Write in Client/.../IslandChannel.cs.
+// Same layout as IslandRequest.Write in Backend/Shared (IslandChannel.cs).
 function frame({ seq = 1, id = 'a'.repeat(32), uid = 'u', endpoint = null }) {
   const parts = [Buffer.alloc(12)];
   parts[0].writeUInt32LE(0x01435244, 0);

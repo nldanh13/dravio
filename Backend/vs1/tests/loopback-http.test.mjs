@@ -1,5 +1,5 @@
 // Real Node HTTP sockets; synthetic auth/transaction dependencies only.
-// This proves transport boundaries, not real Auth, SQL, or Unity.
+// This proves transport boundaries, not real Auth, SQL, or a game client.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';

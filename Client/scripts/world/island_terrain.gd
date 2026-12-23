@@ -1,0 +1,124 @@
+class_name IslandTerrain
+extends Node3D
+## Mặt đảo, bờ cát, biển và cây quanh vùng đã mở. Dựng một lần lúc vào đảo.
+
+const HALF: float = 19.0
+const SHORE: float = 4.0
+const DEPTH: float = 1.4
+const SEGMENTS: int = 96
+const CENTER: Vector2 = Vector2(32, 32)
+const GRID_CALM: float = 0.10
+const GRID_PLACING: float = 0.55
+
+var _ground: ShaderMaterial
+var _sea: ShaderMaterial
+
+
+func _ready() -> void:
+	_ground = ShaderMaterial.new()
+	_ground.shader = preload("res://shaders/ground.gdshader")
+	var low: float = (Catalog.ISLAND_SIZE - Catalog.UNLOCKED_GRID) / 2.0
+	_ground.set_shader_parameter("unlocked", Vector4(low, low, Catalog.UNLOCKED_GRID, Catalog.UNLOCKED_GRID))
+	var land: MeshInstance3D = MeshInstance3D.new()
+	land.mesh = _land_mesh()
+	land.material_override = _ground
+	add_child(land)
+
+	_sea = ShaderMaterial.new()
+	_sea.shader = preload("res://shaders/sea.gdshader")
+	_sea.set_shader_parameter("shore_radius", HALF + SHORE * 0.62)
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = Vector2(400, 400)
+	var water: MeshInstance3D = MeshInstance3D.new()
+	water.mesh = plane
+	water.material_override = _sea
+	water.position = Vector3(CENTER.x, -DEPTH * 0.62, -CENTER.y)
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(water)
+	_scatter()
+	Settings.changed.connect(_apply_motion)
+	_apply_motion()
+
+
+func set_placing(on: bool) -> void:
+	_ground.set_shader_parameter("grid_strength", GRID_PLACING if on else GRID_CALM)
+
+
+func _apply_motion() -> void:
+	_sea.set_shader_parameter("motion", 0.0 if Settings.reduced_motion else 1.0)
+
+
+static func _reach(angle: float) -> float:
+	return 1.0 / pow(pow(absf(cos(angle)), 3.0) + pow(absf(sin(angle)), 3.0), 1.0 / 3.0)
+
+
+## Quạt tròn phẳng tới mép cỏ, rồi dốc cát xuống dưới mặt nước. UV.x là độ gần bờ.
+static func _land_mesh() -> ArrayMesh:
+	var tool: SurfaceTool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings: Array[Vector3] = [Vector3(0, 0, 0), Vector3(HALF - 2.0, 0, 0), Vector3(HALF, -0.05, 0.4), Vector3(HALF + SHORE, -DEPTH, 1.0)]
+	for ring: int in rings.size() - 1:
+		for i: int in SEGMENTS:
+			var a: float = TAU * i / SEGMENTS
+			var b: float = TAU * (i + 1) / SEGMENTS
+			var inner: Vector3 = rings[ring]
+			var outer: Vector3 = rings[ring + 1]
+			for corner: Array[Variant] in [[inner, a], [outer, a], [outer, b], [inner, a], [outer, b], [inner, b]] as Array[Array]:
+				var point: Vector3 = corner[0]
+				var angle: float = corner[1]
+				var radius: float = point.x * _reach(angle)
+				tool.set_uv(Vector2(point.z, 0))
+				tool.add_vertex(Vector3(CENTER.x + cos(angle) * radius, point.y, -CENTER.y + sin(angle) * radius))
+	tool.generate_normals()
+	return tool.commit()
+
+
+## Cây và đá chỉ nằm ngoài vùng xây, vị trí cố định theo hạt giống.
+func _scatter() -> void:
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = 20261223
+	var spots: Array[Vector3] = []
+	for i: int in 70:
+		var angle: float = random.randf() * TAU
+		var radius: float = random.randf_range(HALF - 2.0, HALF + 0.2) * _reach(angle)
+		var spot: Vector3 = Vector3(CENTER.x + cos(angle) * radius, 0, -CENTER.y + sin(angle) * radius)
+		if maxf(absf(spot.x - CENTER.x), absf(spot.z + CENTER.y)) > Catalog.UNLOCKED_GRID / 2.0 + 0.7:
+			spots.append(spot)
+	var trunk: CylinderMesh = CylinderMesh.new()
+	trunk.bottom_radius = 0.16
+	trunk.top_radius = 0.11
+	trunk.height = 0.9
+	trunk.radial_segments = 8
+	var leaf: SphereMesh = SphereMesh.new()
+	leaf.radial_segments = 12
+	leaf.rings = 6
+	var rock: SphereMesh = SphereMesh.new()
+	rock.radial_segments = 7
+	rock.rings = 3
+	var trees: Array[Transform3D] = []
+	var crowns: Array[Transform3D] = []
+	var rocks: Array[Transform3D] = []
+	for i: int in spots.size():
+		var size: float = random.randf_range(0.8, 1.35)
+		if i % 5 == 0:
+			rocks.append(Transform3D(Basis.from_euler(Vector3(0, random.randf() * TAU, 0)).scaled(Vector3(0.9, 0.6, 0.8) * size), spots[i]))
+			continue
+		trees.append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * size), spots[i] + Vector3(0, 0.42 * size, 0)))
+		crowns.append(Transform3D(Basis.IDENTITY.scaled(Vector3(1.5, 1.35, 1.5) * size), spots[i] + Vector3(0, 1.35 * size, 0)))
+		crowns.append(Transform3D(Basis.IDENTITY.scaled(Vector3(1.0, 0.95, 1.0) * size), spots[i] + Vector3(0.25, 2.0, 0.1) * size))
+	_batch(trunk, Color("8a6240"), trees)
+	_batch(leaf, Color("6f9a4a"), crowns)
+	_batch(rock, Color("a89c8a"), rocks)
+
+
+func _batch(mesh: Mesh, color: Color, places: Array[Transform3D]) -> void:
+	var many: MultiMesh = MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = mesh
+	many.instance_count = places.size()
+	for i: int in places.size():
+		many.set_instance_transform(i, places[i])
+	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	node.multimesh = many
+	node.material_override = MeshKit.material(color)
+	add_child(node)

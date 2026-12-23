@@ -13,7 +13,7 @@ Yêu cầu người dùng: camera đảo chính mặc định khoảng 70%, kéo
 
 | Giai đoạn | Nội dung | Điều kiện nghiệm thu |
 |---|---|---|
-| A — đảo P1 | Camera giới hạn theo footprint màn hình; mặc định 70%; địa hình, mô hình, lưới theo ngữ cảnh, preview công trình; cảnh tĩnh khi giảm chuyển động | Unity EditMode/PlayMode, máy ngang 16:9 và màn rộng, tutorial không bị chặn, kéo/đặt không thay quyền hoặc tọa độ server |
+| A — đảo P1 | Camera giới hạn theo footprint màn hình; mặc định 70%; địa hình, mô hình, lưới theo ngữ cảnh, preview công trình; cảnh tĩnh khi giảm chuyển động | Test Godot, máy ngang 16:9 và màn rộng, tutorial không bị chặn, kéo/đặt không thay quyền hoặc tọa độ server |
 | B — chuyển tầng dev | Zoom ra và về đảo, giữ tiêu điểm; UI map cuộn và chọn; hiển thị đảo nhà/mỏ từ catalog hiện tại | Không chuyển khi đặt, dialog, tutorial, P2 tắt; không mất tiến trình; không tự gửi đoàn |
 | C — map chunk đọc thử nghiệm | Giao diện dữ liệu chunk với version, ID ổn định, cache giới hạn, vùng thấy + đệm; chỉ tải thay đổi theo viewport, hủy kết quả cũ; dữ liệu mẫu phải có nhãn dev | Cổng riêng được duyệt trước khi bổ sung contract; kiểm thử cạnh chunk, snapshot cũ, bộ nhớ, không bật release |
 | D — thế giới chung | Backend cấp vị trí đảo và lưu UID↔đảo; server cấp quyền xem, dữ liệu công khai tối thiểu (không lộ kho/tài khoản); mỏ/POI từ catalog có version | Migration/contract được duyệt, kiểm thử cách ly UID và quyền xem, không giả danh người chơi thật |

@@ -10,14 +10,14 @@ Số liệu lấy từ GameData, [Art bible](GDD-2.0/02-World-Art-Audio/ART_BIBL
 - Màu pastel ấm trên nền cỏ `#AECB70`. Tránh nhựa bóng, xanh lạnh, viền đen, màu xanh chanh.
 - Tách khối bằng độ sáng và bóng mềm, không kẻ đường viền.
 - Camera cố định: nghiêng 50°, xoay 45°, FOV 20°. Mái và lưng rồng là phần được nhìn nhiều nhất, dồn chi tiết vào đó.
-- Vẽ màu trong sRGB. Unity chạy Linear, nên duyệt màu trong phòng duyệt chứ không duyệt trên Blender hoặc Photoshop.
+- Vẽ màu trong sRGB. Màu trong game còn chịu ánh sáng đảo, nên duyệt màu trong Godot chứ không duyệt trên Blender hoặc Photoshop.
 
 ## 2. Yêu cầu chung của tệp 3D
 
 | Mục | Yêu cầu |
 |---|---|
 | Tệp | FBX, 1 đơn vị = 1 m, +Y lên, +Z là mặt trước, đã áp transform (scale 1, không xoay) |
-| Texture | Tối đa 1024 × 1024, PNG sRGB 8 bit, để rời, không nhúng trong FBX. Unity tự nén ASTC cho Android |
+| Texture | Tối đa 1024 × 1024, PNG sRGB 8 bit, để rời, không nhúng trong FBX. Godot tự nén cho Android khi nhập |
 | Vật liệu | Tối đa 2 mỗi model. Nên dùng chung một atlas cho 6 công trình và một atlas cho 5 rồng. Không dùng chung atlas giữa nhà và rồng |
 | LOD | Đủ 3 mức, đặt tên mesh `_LOD0`, `_LOD1`, `_LOD2`, mức sau phải nhẹ hơn mức trước |
 | Không đặt trong tệp | Collider, Rigidbody, đèn, camera, script |
@@ -75,7 +75,7 @@ Bảy clip làm sau: `sleep`, `work`, `skill`, `defeat`, `hatch`, `tired`, `vict
 
 ## 5. Mười hai âm hiệu ứng
 
-WAV mono 48 kHz, 16 bit, không có khoảng lặng ở đầu. Chất liệu gỗ, lá, đá, chuông nhỏ; tránh âm điện tử. Mỗi tệp cần kèm giấy phép sử dụng. Đặt vào `Client/Assets/_Project/Audio/Sfx/`, rồi gán trong `AudioBank` theo đúng tên slot.
+WAV mono 48 kHz, 16 bit, không có khoảng lặng ở đầu. Chất liệu gỗ, lá, đá, chuông nhỏ; tránh âm điện tử. Mỗi tệp cần kèm giấy phép sử dụng. Đặt vào `Client/assets/audio/sfx/` theo đúng tên slot.
 
 | Slot | Khi nào | Độ dài gợi ý | Chất âm |
 |---|---|---|---|
@@ -96,12 +96,8 @@ Làm sau: `Primary`, `PanelClose`, `EggStart` và nhạc nền.
 
 ## 6. Giao tệp và duyệt
 
-1. Thả FBX và texture vào `Client/Assets/_Project/Art/Alpha/Buildings/` hoặc `.../Dragons/`, đúng tên ở bảng trên.
-2. Trong Unity, mở **Dravio → Kiểm thử → Mở phòng duyệt Art**, kéo model vào bảng Duyệt Art.
-3. Xem ở cả ba mức zoom, ban ngày và ban đêm. Đổi sang "Đúng như trong tệp" để kiểm pivot.
-4. Bấm **Kiểm tra**. Mục FAIL phải sửa; mục WARN do người duyệt quyết định.
-5. Khi PASS, nhập tên người duyệt và bấm **Đánh dấu đưa vào Alpha**. Dấu lưu ở `Client/tools/alpha-art.json`. Sửa model, texture hoặc cài đặt nhập thì dấu hết hiệu lực.
+1. Đặt FBX và texture vào `Client/assets/models/buildings/` hoặc `Client/assets/models/dragons/`, đúng tên ở bảng trên.
+2. Mở project `Client` bằng Godot 4 để nhập tệp, rồi kiểm tỷ lệ, pivot và số tam giác trong cửa sổ Advanced Import.
+3. Xem model trên đảo ở ba mức zoom trước khi duyệt.
 
-**Đánh dấu chưa làm model hiện trong game.** Để hiện trong game, model còn phải qua quy trình skin ở [SKINS.md](../Client/SKINS.md): chép thành `model.building.BLD_00x.fbx` hoặc `model.dragon.FAM_001.fbx` và thêm dòng `approve`. Dấu này cũng không đổi `approved_assets` trong GameData.
-
-**Giới hạn hiện tại:** game mới có một chỗ cho model của cả họ Lâm long (`model.dragon.FAM_001`), nên chưa hiện được năm hình khác nhau. Cần thêm chỗ theo từng loài trước khi giao đủ năm con.
+**Client Godot chưa có phòng duyệt Art và chưa nạp model.** Rồng và công trình đang là khối dựng bằng mã (`Client/scripts/world/`). Bước nối model vào đảo sẽ làm khi có tệp đầu tiên. Đặt tệp vào thư mục không đổi `approved_assets` trong GameData.

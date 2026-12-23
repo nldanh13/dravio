@@ -1,0 +1,145 @@
+name: VS1 tutorial E2E (local, C#)
+on:
+  pull_request:
+    paths:
+      - 'Backend/Shared/Core/Network/**'
+      - 'Backend/vs1/**'
+      - 'Backend/vs2/**'
+      - '.github/workflows/vs1-tutorial-e2e.yml'
+      - 'GameData/contracts/vertical-slice-v1/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cross-language:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 0248e89c962e054d8454487ab996561ae792c191
+          path: pinned-backend
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Select and report .NET 8 SDK
+        run: |
+          # Respect the committed global.json; never overwrite the SDK lock.
+          sdk="$(dotnet --version)"
+          echo "$sdk"
+          [[ "$sdk" == 8.0.* ]]
+          dotnet --list-runtimes
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: supabase/setup-cli@v3.2.0
+        with:
+          version: 2.122.1
+      - run: dotnet build Backend/vs1/Integration/TutorialE2E/TutorialE2E.csproj --configuration Release
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Record disposable stack versions
+        run: |
+          node --version
+          docker version --format 'client={{.Client.Version}} server={{.Server.Version}}'
+          supabase --version
+          psql --version
+      - run: bash -n Backend/vs1/Integration/TutorialE2E/run-pinned-backend.sh
+      - run: node --check Backend/vs1/Integration/TutorialE2E/orchestrate.mjs
+      - run: bash Backend/vs1/Integration/TutorialE2E/run-pinned-backend.sh pinned-backend
+      - name: Current checkout local bridge E2E
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d)"
+          export TMPDIR="$root"
+          setsid bash Backend/vs1/run-local.sh --serve >"$root/bridge.log" 2>&1 &
+          pid=$!
+          trap 'kill -TERM -- "-$pid" 2>/dev/null || true; wait "$pid" || true; rm -rf "$root"' EXIT
+          descriptor=""
+          for ((i=0;i<600;i++)); do
+            kill -0 "$pid" || { echo "Bridge exited before readiness"; exit 1; }
+            descriptor="$(find "$root" -name editor-connection.json -type f -print -quit)"
+            if [[ -n "$descriptor" && -s "$descriptor" ]] && grep -q "Keep this terminal open" "$root/bridge.log"; then break; fi
+            sleep 1
+          done
+          [[ -n "$descriptor" && -s "$descriptor" ]]
+          grep -q "Keep this terminal open" "$root/bridge.log"
+          dotnet Backend/vs1/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll --editor-bridge < "$descriptor"
+  battle-lifecycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Select and report .NET 8 SDK
+        run: |
+          # Respect the committed global.json; never overwrite the SDK lock.
+          sdk="$(dotnet --version)"
+          echo "$sdk"
+          [[ "$sdk" == 8.0.* ]]
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: supabase/setup-cli@v3.2.0
+        with:
+          version: 2.122.1
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Record disposable stack versions
+        run: |
+          git rev-parse HEAD
+          node --version
+          docker version --format 'client={{.Client.Version}} server={{.Server.Version}}'
+          supabase --version
+          psql --version
+      - run: dotnet build Backend/vs1/Integration/TutorialE2E/TutorialE2E.csproj --configuration Release
+      - run: bash -n Backend/vs1/run-local.sh
+      - run: node --check Backend/vs2/tests/battle-http-csharp-local.mjs
+      - name: Current checkout battle lifecycle C# / Node / DB
+        shell: bash
+        run: |
+          export DRAVIO_E2E_DLL="$GITHUB_WORKSPACE/Backend/vs1/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll"
+          bash Backend/vs1/run-local.sh --battle-e2e
+      - run: node GameData/check-all.mjs
+      - run: node GameData/GCD-1.0/validate-p1-freeze.mjs
+  p1-inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Select and report .NET 8 SDK
+        run: |
+          # Respect the committed global.json; never overwrite the SDK lock.
+          sdk="$(dotnet --version)"
+          echo "$sdk"
+          [[ "$sdk" == 8.0.* ]]
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: supabase/setup-cli@v3.2.0
+        with:
+          version: 2.122.1
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Record disposable stack versions
+        run: |
+          git rev-parse HEAD
+          node --version
+          docker version --format 'client={{.Client.Version}} server={{.Server.Version}}'
+          supabase --version
+          psql --version
+      - run: dotnet build Backend/vs1/Integration/TutorialE2E/TutorialE2E.csproj --configuration Release
+      - run: bash -n Backend/vs1/run-local.sh
+      - name: Check manual care fixture entrypoints
+        run: |
+          node --check Backend/vs1/Integration/TutorialE2E/care-expectations.mjs
+          node --check Backend/vs1/Integration/TutorialE2E/orchestrate-care.mjs
+      - name: Current checkout P1 inventory and manual care C# / HTTP / DB
+        env:
+          DRAVIO_E2E_DLL: ${{ github.workspace }}/Backend/vs1/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll
+        run: bash Backend/vs1/run-local.sh --p1-e2e

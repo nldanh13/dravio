@@ -1,6 +1,6 @@
 // Disposable end-to-end: real local Auth -> loopback HTTP battle.resolve ->
 // transaction A -> in-process ENGINE_V1 worker -> transaction B -> receipt and
-// replay over HTTP. Run only from run-local.sh --pve-e2e. Not Unity evidence.
+// replay over HTTP. Run only from run-local.sh --pve-e2e. Not game client evidence.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -89,7 +89,7 @@ try {
   const outcome = receipt.result.outcome;
   console.log(JSON.stringify({ status: 'PASS', route: 'battle.resolve', engine: 'ENGINE_V1', outcome, ticks: receipt.result.summary.ticks,
     replay_bytes: bytes.length, events: decoded.events.length, grants: receipt.result.grants.resources,
-    limits: 'Disposable loopback only; not Unity, Android or balance evidence' }));
+    limits: 'Disposable loopback only; not game client, Android or balance evidence' }));
   if (outcome === 'win' && server.supportsHatch) {
     phase = 'first-win egg and confirmed takeover';
     const stage = id => localPveRules.stages.find(s => s.id === id);

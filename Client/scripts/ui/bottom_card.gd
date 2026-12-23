@@ -1,0 +1,166 @@
+class_name BottomCard
+extends PanelContainer
+## Thẻ nhanh ở cạnh dưới cho công trình, rồng và lúc chọn chỗ xây.
+
+signal closed
+
+var _content: HBoxContainer
+var _tick: Timer
+var _draw_card: Callable
+
+
+func _init() -> void:
+	_content = UiKit.row(20)
+	add_child(_content)
+	_tick = Timer.new()
+	_tick.timeout.connect(redraw)
+	add_child(_tick)
+	hide()
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
+	offset_bottom = -20
+	custom_minimum_size.x = 900
+
+
+func show_building(id: String) -> void:
+	_open(_draw_building.bind(id))
+
+
+func show_dragon(id: String) -> void:
+	_open(_draw_dragon.bind(id))
+
+
+func show_placement(def: Catalog.Building, confirm: Callable) -> void:
+	_open(_draw_placement.bind(def, confirm))
+
+
+func redraw() -> void:
+	if not visible or not _draw_card.is_valid():
+		return
+	UiKit.clear(_content)
+	_tick.stop()
+	_draw_card.call()
+	reset_size()
+
+
+func close() -> void:
+	if not visible:
+		return
+	hide()
+	_tick.stop()
+	closed.emit()
+
+
+func _open(draw_card: Callable) -> void:
+	_draw_card = draw_card
+	show()
+	redraw()
+
+
+func _draw_building(id: String) -> void:
+	var state: IslandState = Session.state
+	var building: BuildingState = state.building(id)
+	var def: Catalog.Building = Catalog.p1().building(building.type_id) if building != null else null
+	if def == null:
+		close()
+		return
+	var now: int = Session.server_now()
+	_content.add_child(UiKit.image(Art.building(def.id), 130))
+	var info: VBoxContainer = _info(I18n.t("ui.bld.title", {"name": I18n.name_of(def.name), "n": str(building.level)}))
+	var job: JobState = state.construction_job(id)
+	if building.is_producer():
+		var have: int = building.buffer_at(now)
+		var line: HBoxContainer = UiKit.row()
+		line.add_child(UiKit.image(Art.resource_icon(def.produces), 36))
+		line.add_child(UiKit.bar(float(have) / building.buffer_cap, "%s / %s" % [I18n.number(have), I18n.number(building.buffer_cap)]))
+		line.add_child(UiKit.label(I18n.t("ui.bld.rate_value", {"n": I18n.number(building.rate_per_hour_milli / 1000)}), "SoftLabel"))
+		info.add_child(line)
+		_tick.start(5.0)
+	var error: String = BuildRules.upgrade_error(building, state)
+	if job != null:
+		var left: int = job.seconds_left(now)
+		var span: int = maxi(1, job.end_at - job.start_at)
+		info.add_child(UiKit.bar(1.0 - float(left) / span, I18n.t("ui.godot.time_left", {"t": I18n.countdown(left)})))
+		_tick.start(1.0)
+	elif error == "MAX_LEVEL":
+		info.add_child(UiKit.label(I18n.t("ui.reason.max_level"), "SoftLabel"))
+	else:
+		var next: Catalog.BuildingLevel = def.level(building.level + 1)
+		var costs: HBoxContainer = UiKit.amounts(next.cost, state)
+		costs.add_child(UiKit.label(I18n.t("ui.bld.time", {"t": I18n.countdown(next.seconds)}), "SoftLabel"))
+		info.add_child(costs)
+		if not error.is_empty():
+			var reason: String = I18n.t("ui.reason.hq", {"n": str(next.min_hq)}) if error == "HQ_LOCKED" else I18n.error_text(error)
+			info.add_child(UiKit.label(reason, "ErrorLabel"))
+	var actions: VBoxContainer = _actions()
+	if building.is_producer() and building.buffer_at(now) > 0:
+		actions.add_child(UiKit.button(I18n.t("ui.btn.collect"), Session.send.bind(BuildRules.COLLECT, id, "")))
+	if job == null and error != "MAX_LEVEL":
+		var upgrade: Button = UiKit.button(I18n.t("ui.btn.upgrade"), Session.send.bind(BuildRules.UPGRADE, id, ""), "PrimaryButton")
+		upgrade.disabled = not error.is_empty()
+		actions.add_child(upgrade)
+	_close_button()
+
+
+func _draw_dragon(id: String) -> void:
+	var dragon: DragonState = Session.state.dragon(id)
+	if dragon == null:
+		close()
+		return
+	_content.add_child(UiKit.image(Art.species(dragon.species_id), 130))
+	var info: VBoxContainer = _info(dragon.display_name(I18n.locale))
+	info.add_child(UiKit.label(dragon_line(dragon), "SoftLabel"))
+	info.add_child(satiety_bar(dragon))
+	var actions: VBoxContainer = _actions()
+	if dragon.satiety < 100:
+		actions.add_child(UiKit.button(I18n.t("ui.btn.feed"), Session.send.bind("UI_dragon_profile_feed", id, ""), "PrimaryButton"))
+	else:
+		actions.add_child(UiKit.label(I18n.t("ui.reason.full"), "SoftLabel"))
+	_close_button()
+
+
+func _draw_placement(def: Catalog.Building, confirm: Callable) -> void:
+	_content.add_child(UiKit.image(Art.building(def.id), 110))
+	var info: VBoxContainer = _info(I18n.name_of(def.name))
+	info.add_child(UiKit.label(I18n.t("ui.godot.place_hint", {"name": I18n.name_of(def.name)}), "SoftLabel"))
+	var actions: HBoxContainer = UiKit.row()
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	actions.add_child(UiKit.button(I18n.t("ui.btn.cancel"), close))
+	actions.add_child(UiKit.button(I18n.t("ui.catalog.build"), confirm, "PrimaryButton"))
+	_content.add_child(actions)
+
+
+static func dragon_line(dragon: DragonState) -> String:
+	return "%s · %s · %s · %s" % [I18n.t("ui.hud.level", {"n": str(dragon.level)}), I18n.t(dragon.age_key()),
+		I18n.t("element." + dragon.element), I18n.t("rarity." + dragon.rarity)]
+
+
+static func satiety_bar(dragon: DragonState) -> ProgressBar:
+	return UiKit.bar(dragon.satiety / 100.0, "%s %d%%" % [I18n.t("ui.godot.satiety"), dragon.satiety])
+
+
+func _info(title: String) -> VBoxContainer:
+	var info: VBoxContainer = UiKit.column(8)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.add_child(UiKit.label(title, "HeadingLabel"))
+	_content.add_child(info)
+	return info
+
+
+func _actions() -> VBoxContainer:
+	var actions: VBoxContainer = UiKit.column(10)
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	actions.custom_minimum_size.x = 210
+	_content.add_child(actions)
+	return actions
+
+
+func _close_button() -> void:
+	var button: Button = UiKit.symbol_button("×", "ui.btn.close", close)
+	button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_content.add_child(button)

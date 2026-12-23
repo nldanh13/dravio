@@ -1,0 +1,26 @@
+class_name Art
+extends RefCounted
+## Đường tới ảnh trong skin dravio_v2. Ảnh thiếu trả về null, nơi dùng phải tự có phương án chữ.
+
+const SKIN: String = "res://assets/skins/dravio_v2/"
+
+
+static func texture(slot: String) -> Texture2D:
+	var path: String = SKIN + slot + ".png"
+	return load(path) if ResourceLoader.exists(path) else null
+
+
+static func resource_icon(id: String) -> Texture2D:
+	return texture("icon.res." + id)
+
+
+static func hud(id: String) -> Texture2D:
+	return texture("icon.hud." + id)
+
+
+static func building(type_id: String) -> Texture2D:
+	return texture("portrait.building." + type_id)
+
+
+static func species(id: String) -> Texture2D:
+	return texture("portrait.species." + id)

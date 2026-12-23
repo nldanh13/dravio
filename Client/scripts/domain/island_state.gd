@@ -1,0 +1,95 @@
+class_name IslandState
+extends RefCounted
+## Ảnh chụp đảo do máy chủ gửi. Client thay nguyên cả đối tượng mỗi lần đồng bộ, không tự sửa số.
+
+const HQ: String = "BLD_001"
+const NEST: String = "BLD_003"
+const FARM: String = "BLD_004"
+
+var revision: int = 0
+var session_epoch: int = 1
+var active_cap: int = 0
+var hatch_slots: int = 1
+var codex_claimable: int = 0
+var next_event_at: int = 0
+var recommended_update: bool = false
+var has_tutorial_bush: bool = false
+var tutorial_bush: Vector2i = Vector2i.ZERO
+var account: AccountState = AccountState.new()
+var balances: Dictionary[String, int] = {}
+var inventory: Dictionary[String, int] = {}
+var lineage: Dictionary[String, LineageNode] = {}
+var jobs: Array[JobState] = []
+var buildings: Array[BuildingState] = []
+var eggs: Array[EggState] = []
+var dragons: Array[DragonState] = []
+var preserved: Array[DragonState] = []
+var mail: Array[MailState] = []
+var gear: Array[GearState] = []
+var codex_species: Dictionary[String, bool] = {}
+var codex_seen: Dictionary[String, bool] = {}
+var seen_items: Dictionary[String, bool] = {}
+var quests: QuestProgress = QuestProgress.new()
+var pve: PveProgress = PveProgress.new()
+## Hai cờ thử nghiệm ngoài P1. Bản này từ chối đảo có bật một trong hai.
+var world_enabled: bool = false
+var core_enabled: bool = false
+
+
+func balance(resource: String) -> int:
+	return balances.get(resource, 0)
+
+
+func building(id: String) -> BuildingState:
+	for item: BuildingState in buildings:
+		if item.id == id:
+			return item
+	return null
+
+
+func building_of_type(type_id: String) -> BuildingState:
+	for item: BuildingState in buildings:
+		if item.type_id == type_id:
+			return item
+	return null
+
+
+func count_of_type(type_id: String) -> int:
+	var count: int = 0
+	for item: BuildingState in buildings:
+		if item.type_id == type_id:
+			count += 1
+	return count
+
+
+func dragon(id: String) -> DragonState:
+	for item: DragonState in dragons:
+		if item.id == id:
+			return item
+	return null
+
+
+func construction_job(building_id: String) -> JobState:
+	for job: JobState in jobs:
+		if job.is_construction() and job.target_id == building_id:
+			return job
+	return null
+
+
+func busy_builders() -> int:
+	var count: int = 0
+	for job: JobState in jobs:
+		if job.is_construction():
+			count += 1
+	return count
+
+
+func free_builders() -> int:
+	return maxi(0, account.builders_owned - busy_builders())
+
+
+func hatch_job() -> JobState:
+	for job: JobState in jobs:
+		if job.kind == JobState.Kind.INCUBATE:
+			return job
+	return null

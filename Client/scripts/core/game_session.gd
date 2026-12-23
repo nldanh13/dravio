@@ -1,0 +1,228 @@
+extends Node
+## Autoload `Session`: phiên chơi, đồng hồ máy chủ và hàng lệnh. Nơi duy nhất nói chuyện với IslandServer.
+## Màn hình chỉ nghe signal và gọi [method send]; không màn nào tự sửa [member state].
+
+signal state_changed(state: IslandState)
+signal receipt_received(receipt: CommandReceipt)
+signal command_rejected(code: String)
+signal link_changed(link: Link, code: String)
+signal busy_changed(busy: bool)
+
+enum Link { IDLE, CONNECTING, ONLINE, RECONNECTING, BLOCKED }
+
+## Chỉ các lệnh P1 có trong hợp đồng hiện hành và client này thật sự dùng.
+const ENDPOINTS: Array[String] = [
+	"intro.complete_or_skip", "leader.create", "tutorial.find_egg", "tutorial.place_egg", "tutorial.hatch_complete",
+	"tutorial.dragon_seen", "tutorial.build_farm", "tutorial.feed", "tutorial.complete",
+	"UI_building_collect", "UI_building_build", "UI_building_upgrade", "UI_island_harvest_all",
+	"UI_dragon_profile_feed", "UI_island_feed_all", "UI_quest_claim",
+]
+const RETRY_SECONDS: Array[float] = [2.0, 4.0, 8.0]
+## Quá chừng này thì thôi tự thử và chờ người chơi bấm Thử lại.
+const GIVE_UP_SECONDS: float = 30.0
+
+var state: IslandState = null
+var link: Link = Link.IDLE
+var link_code: String = ""
+
+var _config: ServerConfig
+var _socket: IslandSocket
+var _pending_store: PendingStore = PendingStore.new()
+var _sequence: int = 0
+var _write: CommandRequest = null
+var _retry: Timer
+var _retry_count: int = 0
+var _lost_at_ms: int = -1
+var _clock_base: int = 0
+var _clock_ticks_ms: int = 0
+
+
+func _ready() -> void:
+	_retry = Timer.new()
+	_retry.one_shot = true
+	_retry.timeout.connect(_sync)
+	add_child(_retry)
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED:
+			# Không giữ socket dưới nền; lệnh đang chờ vẫn nằm trong PendingStore.
+			if _socket != null and link != Link.BLOCKED:
+				_retry.stop()
+				_socket.close()
+		NOTIFICATION_APPLICATION_RESUMED:
+			if _socket != null and link != Link.BLOCKED and link != Link.IDLE:
+				retry_now()
+
+
+func start(config: ServerConfig) -> void:
+	stop()
+	_config = config
+	_socket = IslandSocket.new(config)
+	_socket.replied.connect(_on_replied)
+	_socket.pushed.connect(_on_pushed)
+	_socket.closed.connect(_on_closed)
+	add_child(_socket)
+	_write = _pending_store.load_for(config.scope())
+	_set_link(Link.CONNECTING, "")
+	_sync()
+
+
+func stop() -> void:
+	_retry.stop()
+	if _socket != null:
+		_socket.closed.disconnect(_on_closed)
+		_socket.close()
+		_socket.queue_free()
+		_socket = null
+	state = null
+	_write = null
+	_sequence = 0
+	_retry_count = 0
+	_lost_at_ms = -1
+	_set_link(Link.IDLE, "")
+
+
+func retry_now() -> void:
+	_retry_count = 0
+	_lost_at_ms = -1
+	_set_link(Link.RECONNECTING if state != null else Link.CONNECTING, "")
+	_sync()
+
+
+## Giờ máy chủ (giây unix). Dùng để hiển thị, không bao giờ để tính thưởng.
+func server_now() -> int:
+	return _clock_base + (Time.get_ticks_msec() - _clock_ticks_ms) / 1000
+
+
+func is_busy() -> bool:
+	return _write != null
+
+
+## Gửi một lệnh. Trả false nếu đang mất mạng, đang đồng bộ hoặc còn lệnh trước chưa có biên nhận.
+func send(endpoint: String, target: String = "", payload: String = "") -> bool:
+	if not ENDPOINTS.has(endpoint):
+		push_error("Endpoint is outside the P1 contract: " + endpoint)
+		return false
+	if state == null or link != Link.ONLINE:
+		command_rejected.emit("DISCONNECTED")
+		return false
+	if _write != null or _socket.is_busy():
+		return false
+	var request: CommandRequest = CommandRequest.new()
+	request.sequence = _sequence + 1
+	request.id = _new_id()
+	request.uid = state.account.uid
+	request.endpoint = endpoint
+	request.target = target
+	request.payload = payload
+	if not _pending_store.save(_config.scope(), request):
+		_set_link(Link.BLOCKED, "PENDING_STORAGE")
+		return false
+	_write = request
+	busy_changed.emit(true)
+	_socket.exchange(request)
+	return true
+
+
+static func _new_id() -> String:
+	var bytes: PackedByteArray = Crypto.new().generate_random_bytes(16)
+	bytes[6] = (bytes[6] & 0x0f) | 0x40
+	bytes[8] = (bytes[8] & 0x3f) | 0x80
+	return bytes.hex_encode()
+
+
+func _sync() -> void:
+	if _socket != null and not _socket.is_busy():
+		_socket.exchange(CommandRequest.new())
+
+
+func _on_replied(reply: IslandReply) -> void:
+	if not reply.error.is_empty():
+		_on_lost(reply.error)
+		return
+	if not _accept(reply):
+		return
+	if reply.receipt != null:
+		_finish(reply.receipt)
+		return
+	_lost_at_ms = -1
+	_retry_count = 0
+	_set_link(Link.ONLINE, "")
+	_resume_write()
+
+
+func _on_pushed(reply: IslandReply) -> void:
+	if reply.sequence < _sequence:
+		return
+	_accept(reply)
+
+
+func _on_closed() -> void:
+	if link == Link.ONLINE:
+		_on_lost("DISCONNECTED")
+
+
+func _accept(reply: IslandReply) -> bool:
+	if reply.state.world_enabled or reply.state.core_enabled:
+		_set_link(Link.BLOCKED, "SYNC_BLOCKED")
+		_socket.close()
+		return false
+	_clock_base = reply.now
+	_clock_ticks_ms = Time.get_ticks_msec()
+	_sequence = reply.sequence
+	var previous: IslandState = state
+	state = reply.state
+	if previous != null and previous.account.uid == state.account.uid and state.pve.history_omitted:
+		state.pve.history = previous.pve.history
+	state_changed.emit(state)
+	return true
+
+
+## Sau khi đồng bộ lại: gửi đúng lệnh cũ. Nếu máy chủ đã xử lý, nó trả lại biên nhận cũ.
+func _resume_write() -> void:
+	if _write == null:
+		return
+	if _write.uid != state.account.uid or _write.sequence < _sequence or _write.sequence > _sequence + 1:
+		_write = null
+		_pending_store.clear()
+		busy_changed.emit(false)
+		command_rejected.emit("PENDING_SUPERSEDED")
+		return
+	busy_changed.emit(true)
+	_socket.exchange(_write)
+
+
+func _finish(receipt: CommandReceipt) -> void:
+	_write = null
+	_pending_store.clear()
+	busy_changed.emit(false)
+	if receipt.accepted:
+		receipt_received.emit(receipt)
+	else:
+		command_rejected.emit(receipt.error_code)
+
+
+func _on_lost(code: String) -> void:
+	if link == Link.BLOCKED:
+		return
+	var now: int = Time.get_ticks_msec()
+	if _lost_at_ms < 0:
+		_lost_at_ms = now
+	var transient: bool = code == "DISCONNECTED" or code == "SERVER_BUSY"
+	if not transient or now - _lost_at_ms > int(GIVE_UP_SECONDS * 1000.0):
+		_set_link(Link.BLOCKED, code)
+		return
+	_set_link(Link.RECONNECTING if state != null else Link.CONNECTING, code)
+	if _retry.is_stopped():
+		_retry.start(RETRY_SECONDS[mini(_retry_count, RETRY_SECONDS.size() - 1)])
+		_retry_count += 1
+
+
+func _set_link(next: Link, code: String) -> void:
+	if link == next and link_code == code:
+		return
+	link = next
+	link_code = code
+	link_changed.emit(next, code)

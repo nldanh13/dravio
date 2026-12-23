@@ -118,7 +118,7 @@ test('SDK authenticates one player, receives a pushed snapshot and leaves cleanl
   assert.ok(saved.lastVisit >= initial.now);
   assert.equal(saved.sequence, initial.sequence);
   const left = new Promise(resolve => resumed.onLeave(resolve));
-  host.child.stdin.end(); // simulate the Unity parent going away
+  host.child.stdin.end(); // simulate the parent process going away
   await left;
   assert.equal((await host.exited)[0], 0);
 });

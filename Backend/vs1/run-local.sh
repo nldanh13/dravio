@@ -91,11 +91,11 @@ elif [[ "${1:-}" == "--p1-e2e" ]]; then
   command -v psql >/dev/null || { echo 'psql is required for P1 integration tests.' >&2; exit 1; }
   command -v dotnet >/dev/null || { echo '.NET 8 is required for P1 integration tests.' >&2; exit 1; }
   node "$source_dir/tests/p1-http-csharp-local.mjs"
-  node "$source_dir/../../Client/Integration/TutorialE2E/orchestrate-care.mjs"
+  node "$source_dir/Integration/TutorialE2E/orchestrate-care.mjs"
 elif [[ "${1:-}" == "--care-e2e" ]]; then
   command -v psql >/dev/null || { echo 'psql is required for manual-care integration tests.' >&2; exit 1; }
   command -v dotnet >/dev/null || { echo '.NET 8 is required for manual-care integration tests.' >&2; exit 1; }
-  node "$source_dir/../../Client/Integration/TutorialE2E/orchestrate-care.mjs"
+  node "$source_dir/Integration/TutorialE2E/orchestrate-care.mjs"
 elif [[ "${1:-}" == "--battle-e2e" ]]; then
   # Keep VS1's exact foundation-table assertion intact. Install the extra
   # private battle fixture only AFTER baseline DB tests and lint pass.

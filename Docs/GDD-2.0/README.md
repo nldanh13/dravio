@@ -67,7 +67,7 @@ Mỗi README thư mục liệt kê tài liệu và trạng thái. Người mới
 - **Triển khai/UI/kiểm thử:** đặc tả logic, thuật toán, tên dữ liệu và mockup phục vụ triển khai; đối chiếu repo, đo và kiểm thử trước áp dụng.
 - **Cần kiểm chứng:** thông số cân bằng, nội dung chi tiết, art/audio, schema thực tế, hiệu năng và pháp lý theo khu vực.
 
-Các đặc tả mở rộng D01/D08/D09/D10 được tái dựng từ tóm tắt quyết định hội thoại và checkpoint cũ; D11 từ hội thoại/tóm tắt. Không có bản chép nguyên văn đầy đủ mọi lượt và mọi mockup gốc. Các mô phỏng lịch sử có nhãn, không phải tài sản Unity cuối. Chưa đối chiếu toàn bộ Unity/DB, chưa kiểm thử Android.
+Các đặc tả mở rộng D01/D08/D09/D10 được tái dựng từ tóm tắt quyết định hội thoại và checkpoint cũ; D11 từ hội thoại/tóm tắt. Không có bản chép nguyên văn đầy đủ mọi lượt và mọi mockup gốc. Các mô phỏng lịch sử có nhãn, không phải tài sản cuối. Chưa đối chiếu toàn bộ client/DB, chưa kiểm thử Android.
 
 ## Tiếp tục triển khai
 Đi theo [roadmap P0–P4 và release gates](01-Gameplay/D24-Balance.md) từ dưới lên: kiểm toán repo/schema hiện hành → nền dữ liệu/phiên/ledger/job → vòng đảo/rồng → công nghệ/map/PvE → phòng thủ/xã hội → tối ưu, playtest và phát hành có kiểm soát. [D23](03-Tech/D23-Server.md) chứa schema logic/API contract, kiểm thử và mục tiêu tải. Không có thay đổi code/schema/backend/APK trong lần hoàn thiện GDD. Không tự động phát sinh chi phí hoặc bật PvP/market khi chưa đạt gate.

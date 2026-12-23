@@ -940,7 +940,7 @@ internal static class Program
         Require(last.State?.Account.Uid == uid && last.State.Account.LeaderName == Leader &&
                 last.State.StoredEggs == 0 && last.State.Dragons.Count == 1 &&
                 last.State.Jobs.Count == 0 && last.Sequence == 5, "Local return lost progress");
-        Console.WriteLine("PASS Unity transport → Colyseus → C# worker, timed hatch push without polling, retries, one dragon after restart");
+        Console.WriteLine("PASS C# transport → Colyseus → C# worker, timed hatch push without polling, retries, one dragon after restart");
     }
 
     static void ServerClockAuthority(string directory)

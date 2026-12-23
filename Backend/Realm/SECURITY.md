@@ -28,9 +28,9 @@ Vượt giới hạn trả `503` và đóng socket. `/healthz` có thêm `capped
 
 ## 2. Chống bot không đồ họa và dịch ngược gói tin
 
-### Ký gói tin phiên (đã có, server và client Unity)
+### Ký gói tin phiên (đã có, server và thư viện C# dùng chung; client Godot chưa có)
 
-Socket xã hội hỗ trợ niêm phong phiên (`seal.mjs`, `Client/Assets/_Project/Core/Net/SessionSeal.cs`):
+Socket xã hội hỗ trợ niêm phong phiên (`seal.mjs`, `Backend/Shared/Core/Net/SessionSeal.cs`):
 
 - Client gửi `"seal":1` trong lệnh `auth`. Máy chủ trả `{"op":"seal","nonce":...}` trước mọi trạng thái.
 - Khóa phiên là `HMAC-SHA256(mã tài khoản, "dravio-seal-v1|" + nonce)`. Khóa không bao giờ đi trên mạng.
@@ -57,7 +57,7 @@ Quy trình xoay vòng:
 3. Tạo khóa dự phòng C. Bản client tiếp theo ghim {B, C}. Gỡ A khi hầu hết người chơi đã cập nhật.
 4. Đặt ngày hết hạn bộ pin dài hơn chu kỳ phát hành tối thiểu, ví dụ 12 tháng.
 
-Lưu ý: `ClientWebSocketOptions.RemoteCertificateValidationCallback` biên dịch với .NET Standard 2.1 nhưng chưa được kiểm chứng trên Mono của Unity, Android hay iOS. Phải thử với proxy mitmproxy trên thiết bị thật trước khi bật.
+Lưu ý: `ClientWebSocketOptions.RemoteCertificateValidationCallback` biên dịch với .NET Standard 2.1 nhưng chưa được kiểm chứng trên Android hay iOS. Phải thử với proxy mitmproxy trên thiết bị thật trước khi bật.
 
 ### Xác thực thiết bị chính chủ (có module phía server, chưa nối vào thao tác nào)
 
@@ -110,7 +110,7 @@ Khi vận hành thật:
 ```sh
 cd Backend/Realm
 DRAVIO_TEST_DATABASE_URL=... DRAVIO_TEST_REDIS_URL=... node --test test/defense.test.mjs
-cd ../../Client/DotnetTests && dotnet test --filter "FullyQualifiedName~SessionSealTests|FullyQualifiedName~CertificatePinsTests"
+cd ../Shared.Tests && dotnet test --filter "FullyQualifiedName~SessionSealTests|FullyQualifiedName~CertificatePinsTests"
 ```
 
 Kiểm thử App Attest dùng chuỗi chứng chỉ tự tạo bằng OpenSSL, không dùng dữ liệu thật của Apple. Kiểm thử Play Integrity dùng kết quả giải mã giả lập. Cả hai cần thử lại với thiết bị thật.

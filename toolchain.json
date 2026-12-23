@@ -1,7 +1,7 @@
 {
-  "_comment": "Khóa chuỗi công cụ. Đổi một giá trị ở đây thì sửa cùng PR: Client/ProjectSettings/ProjectVersion.txt, global.json, mọi workflow. Kiểm bằng node Client/tools/check-toolchain.mjs.",
-  "unity": "6000.6.10f1",
-  "unityRevision": "40e81493c67d",
+  "_comment": "Khóa chuỗi công cụ. Client dùng Godot 4 Standard (GDScript), không dùng bản .NET. .NET 8 chỉ dành cho Backend. Đổi một giá trị ở đây thì sửa cùng PR: Client/project.godot, global.json, mọi workflow. Kiểm bằng node Client/tools/check-toolchain.mjs.",
+  "godot": "4.8-stable",
+  "godotEdition": "standard",
   "node": "22",
   "dotnet": "8.0.x",
   "dotnetSdkFloor": "8.0.100"

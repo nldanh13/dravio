@@ -2,7 +2,7 @@
 
 - Trạng thái: Đang áp dụng
 - Ngày: 2026-12-21
-- Phạm vi: `Backend/Realm/version.mjs`, Unity RealmPanel
+- Phạm vi: `Backend/Realm/version.mjs`, client
 
 ## Bối cảnh
 Người chơi không cập nhật app cùng lúc. Máy chủ mới từ chối client cũ quá sớm là khóa người chơi; chấp nhận dạng dữ liệu lạ là lỗi ngầm.

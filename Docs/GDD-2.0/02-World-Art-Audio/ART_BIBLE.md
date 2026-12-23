@@ -59,14 +59,14 @@ Mã màu là điểm xuất phát; chốt lại sau khi kiểm tra tương phả
 Chia sẻ rig theo họ (6 rig), chia sẻ material, atlas texture để giảm draw call (D21 hiệu năng).
 
 ### 6.1 Không gian màu (chốt 21/12/2026)
-- Dự án dùng **Linear Color Space** (`Client/ProjectSettings/ProjectSettings.asset`, `m_ActiveColorSpace: 1`). Ánh sáng, sương, lửa và hạt hòa trộn đúng vật lý hơn. `minSdk 26` (Android 8) nên mọi máy mục tiêu có OpenGL ES 3 hoặc Vulkan; không hỗ trợ GLES 2.
-- Màu trong JSON, palette skin và màu đỉnh (vertex color) vẫn viết theo **sRGB** như trên Photoshop. Shader tự đổi sang linear một lần (`#ifndef UNITY_COLORSPACE_GAMMA … GammaToLinearSpace`). Không đổi `color.linear` trong C# cho mesh dùng shader Dravio, nếu không sẽ đổi hai lần. Mesh dùng `Sprites/Default` thì phải tự đổi trong C# (xem `CourierTrail.cs`).
+- Client Godot 4 dùng renderer Compatibility. Ánh sáng 3D tính trong không gian linear, giao diện 2D trộn trong sRGB. `minSdk 26` (Android 8) nên mọi máy mục tiêu có OpenGL ES 3 hoặc Vulkan; không hỗ trợ GLES 2.
+- Màu trong JSON, palette skin và màu đỉnh (vertex color) vẫn viết theo **sRGB** như trên Photoshop. Texture màu trong shader phải khai `source_color` để Godot đổi sang linear đúng một lần.
 - Xuất ảnh từ Photoshop/Blender: hồ sơ **sRGB IEC61966-2.1**, 8 bit mỗi kênh, nhúng profile. Không xuất Display P3 hoặc Adobe RGB; nếu vẽ trên Mac/iPad dải P3 thì bật soft-proof sRGB khi vẽ màu lửa/băng.
-- Texture màu (albedo, UI, icon) để `sRGB` bật; mask, normal map, dữ liệu noise để `sRGB` tắt.
+- Mask, normal map và dữ liệu noise không khai `source_color`.
 - Duyệt màu cuối cùng trên **máy Android thật** (ít nhất một máy LCD tầm thấp và một máy OLED), không duyệt chỉ trên màn hình thiết kế. Khi đổi không gian màu, UI bán trong suốt có thể sáng hơn một chút vì trộn alpha trong linear; kiểm lại overlay, bóng và thanh tiến trình.
 
 ### 6.2 Chuẩn nhập asset tự động
-`Client/Assets/_Project/Editor/DravioAssetImportRules.cs` ép chuẩn ngay lúc nhập, luật nằm trong `Client/tools/asset-import-rules.json`, CI kiểm lại `.meta` bằng `node Client/tools/check-asset-imports.mjs`.
+Bộ ép chuẩn tự động của bản Unity đã gỡ. Bảng dưới là trần cần đặt trong tab Import của Godot; client Godot chưa có bước kiểm tự động.
 
 | Nhóm (theo thư mục) | Trần cỡ | Mipmap | Android | Ghi chú |
 |---|---|---|---|---|

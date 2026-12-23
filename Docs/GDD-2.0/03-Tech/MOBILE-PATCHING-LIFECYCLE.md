@@ -1,5 +1,7 @@
 # Tải tài nguyên và vòng đời app mobile
 
+> Mã client nêu dưới đây thuộc bản Unity đã lưu ở [nhánh `archive/unity-client`](https://github.com/nldanh13/dravio/tree/archive/unity-client/Client). Client Godot 4 chưa làm phần này ([ADR 0014](../../adr/0014-client-godot-4-standard.md)).
+
 Trạng thái: **hợp đồng kỹ thuật và mã nền, tắt mặc định**. Không đổi phạm vi P1 trong [CURRENT](../../CURRENT.md). Chưa có CDN được duyệt, chưa có bộ Addressables từ xa trong bản build, chưa có bản iOS hay Android chạy máy chủ thật. Mã ở đây chỉ hoạt động khi có nguồn tải đã duyệt.
 
 ## 1. Mục tiêu

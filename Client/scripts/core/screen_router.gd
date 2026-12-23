@@ -1,0 +1,91 @@
+extends Node
+## Autoload `Router`: ngăn xếp màn con, tối đa hai lớp (NAV_SHALLOW_V1).
+## Màn thứ ba thay màn trên cùng; mở lại màn đang có thì quay về nó. Nút Back của Android đóng từng lớp.
+
+signal opened(screen: Control)
+signal emptied
+## Back khi đã ở đảo.
+signal exit_requested
+
+const MAX_DEPTH: int = 2
+
+var _factories: Dictionary[String, Callable] = {}
+var _ids: PackedStringArray = []
+var _screens: Array[Control] = []
+var _host: Control
+
+
+func _ready() -> void:
+	get_tree().quit_on_go_back = false
+
+
+func setup(host: Control) -> void:
+	clear()
+	_host = host
+
+
+## [param factory] trả về một Control mới mỗi lần mở.
+func register(id: String, factory: Callable) -> void:
+	_factories[id] = factory
+
+
+func depth() -> int:
+	return _ids.size()
+
+
+func current() -> String:
+	return _ids[-1] if not _ids.is_empty() else ""
+
+
+func open(id: String) -> void:
+	if not _factories.has(id) or _host == null:
+		push_error("Unknown screen: " + id)
+		return
+	var existing: int = _ids.find(id)
+	while (existing >= 0 and _ids.size() > existing) or _ids.size() >= MAX_DEPTH:
+		_pop()
+	if not _screens.is_empty():
+		_screens[-1].hide()
+	var screen: Control = _factories[id].call()
+	_ids.append(id)
+	_screens.append(screen)
+	_host.add_child(screen)
+	AudioManager.play(AudioManager.Cue.PANEL_OPEN)
+	opened.emit(screen)
+
+
+func back() -> void:
+	if _ids.is_empty():
+		exit_requested.emit()
+		return
+	_pop()
+	AudioManager.play(AudioManager.Cue.PANEL_CLOSE)
+	if _screens.is_empty():
+		emptied.emit()
+	else:
+		_screens[-1].show()
+
+
+func clear() -> void:
+	if _ids.is_empty():
+		return
+	while not _ids.is_empty():
+		_pop()
+	emptied.emit()
+
+
+func _pop() -> void:
+	_ids.remove_at(_ids.size() - 1)
+	var screen: Control = _screens.pop_back()
+	screen.queue_free()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		back()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		back()
+		get_viewport().set_input_as_handled()
