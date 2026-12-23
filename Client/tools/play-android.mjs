@@ -34,7 +34,7 @@ try {
   adb('logcat', '-c');
   shell('monkey', '-p', APP, '-c', 'android.intent.category.LAUNCHER', '1');
   if (options.new) {
-    await wait(options.shots ? 25000 : 8000);
+    await waitForKeyboard();
     await shoot('1-khoi-dong');
     // Ô địa chỉ được chọn sẵn, Tab sang ô mã mời rồi tới nút Bắt đầu.
     for (const text of [`http://127.0.0.1:${PHONE_PORT}`, server.token]) {
@@ -46,7 +46,9 @@ try {
     await key(ENTER);
   }
   if (options.shots) {
-    await wait(20000);
+    const entered = await until(90, () => existsSync(join(saves, 'island')));
+    console.log(entered ? `Vào đảo sau ${entered} giây` : 'Chưa vào đảo sau 90 giây');
+    await wait(15000);
     await shoot('3-dao');
     // Xuống nền rồi quay lại: game phải còn sống và nối lại được.
     await key('3');
@@ -56,11 +58,12 @@ try {
     await shoot('4-quay-lai');
     const log = adb('logcat', '-d').toString();
     writeFileSync(join(options.shots, 'logcat.txt'), log.replaceAll(server.token, '<mã mời>'));
+    console.log(log.split('\n').filter(line => /\bgodot\b/i.test(line)).slice(-60).join('\n').replaceAll(server.token, '<mã mời>'));
     // pidof trả mã lỗi khi game đã tắt.
     shell('pidof', APP);
     const errors = log.split('\n').filter(line => /SCRIPT ERROR|FATAL EXCEPTION|Fatal signal/.test(line));
     if (errors.length) throw Error(errors.join('\n'));
-    if (!existsSync(join(saves, 'island'))) throw Error('Game chưa vào được đảo');
+    if (!entered) throw Error('Game chưa vào được đảo');
     for (const name of ['3-dao', '4-quay-lai']) {
       // Ảnh đảo nặng cỡ MB; dưới mức này là màn đen hoặc một màu.
       const size = statSync(join(options.shots, name + '.png')).size;
@@ -74,6 +77,24 @@ try {
   }
 } finally {
   await server.stop();
+}
+
+// Trả số giây đã chờ (ít nhất 1), hoặc 0 khi hết giờ.
+async function until(seconds, ready) {
+  const start = Date.now();
+  while (Date.now() - start < seconds * 1000) {
+    if (ready()) return Math.max(1, Math.round((Date.now() - start) / 1000));
+    await wait(1000);
+  }
+  return 0;
+}
+
+// Game chọn sẵn ô địa chỉ nên bàn phím bật lên là lúc nhận được chữ. Máy ảo chậm hơn điện thoại nhiều, không chờ cố định được.
+async function waitForKeyboard() {
+  const shown = await until(90, () => shell('dumpsys', 'input_method').includes('mInputShown=true'));
+  console.log(shown ? `Bàn phím bật sau ${shown} giây` : 'Không thấy bàn phím bật; vẫn thử nhập');
+  if (!shown) console.log(shell('dumpsys window | grep -E "mCurrentFocus|mFocusedApp"'));
+  await wait(2000);
 }
 
 async function shoot(name) {

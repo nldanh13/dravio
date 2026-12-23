@@ -98,7 +98,26 @@ jobs:
             sleep 2
           done
           if [ -z "${booted:-}" ]; then tail -40 android-shots/emulator.log; echo 'Máy ảo không khởi động được'; exit 1; fi
+          # Android che game bằng lời nhắc "đang xem toàn màn hình" ở lần mở đầu tiên.
+          adb shell settings put secure immersive_mode_confirmations confirmed
+          adb shell settings put secure show_ime_with_hard_keyboard 1
           node Client/tools/play-android.mjs --new --shots android-shots
+      - name: In ảnh thu nhỏ vào nhật ký
+        # Có nơi chỉ đọc được nhật ký, không tải được tệp đính kèm. Giải mã: base64 -d.
+        if: always()
+        run: |
+          [ -d android-shots ] || exit 0
+          python3 -m pip install --quiet --break-system-packages pillow
+          python3 - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for path in sorted(glob.glob('android-shots/*.png')):
+              image = Image.open(path).convert('RGB')
+              image.thumbnail((900, 900))
+              out = io.BytesIO()
+              image.save(out, 'JPEG', quality=55)
+              print(f'ANH {path} {base64.b64encode(out.getvalue()).decode()}')
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
