@@ -433,7 +433,10 @@ namespace Dravio.Domain.Presenters
                 string label = Loc.Format("ui.result.report.slot", lang, ("n", number));
                 string name = portrait?.Name.Get(lang);
                 if (!string.IsNullOrEmpty(name)) label += " · " + name;
-                var row = new PveContributionVM { Label = label };
+                var row = new PveContributionVM
+                {
+                    Label = label, NameText = string.IsNullOrEmpty(name) ? null : name, ElementId = portrait?.Element,
+                };
                 members.Add(id, row);
                 lineup[i] = row;
             }

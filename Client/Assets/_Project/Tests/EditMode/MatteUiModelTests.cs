@@ -51,5 +51,24 @@ namespace Dravio.Tests
                 CollectionAssert.IsOrdered(cards.Select(Group).ToArray(), tab.Id);
             }
         }
+
+        [Test]
+        public void Result_rows_carry_the_name_and_element_recorded_in_the_battle()
+        {
+            var state = FakeIsland.Create(Now);
+            var dragon = state.Dragons[0];
+            var outcome = new BattleOutcome { StageId = "PVE_001", EnemyHpMax = 10 };
+            outcome.Team.Add(dragon.Id);
+            outcome.HpMax[dragon.Id] = 10;
+            outcome.Log.Add(new BattleEvent { Tick = 1, Actor = dragon.Id, Target = "enemy", Amount = 4 });
+            var row = PvePresenter.Result(state, outcome, Now, Lang.Vi, P1Rules.Default).Contributions.Single();
+            Assert.IsNull(row.NameText, "bản ghi cũ không có chân dung thì không đoán");
+            Assert.IsNull(row.ElementId);
+            outcome.Portraits = DemoReplay.Capture(state, outcome);
+            row = PvePresenter.Result(state, outcome, Now, Lang.Vi, P1Rules.Default).Contributions.Single();
+            Assert.AreEqual(DragonPresenter.DisplayName(dragon, Lang.Vi), row.NameText);
+            Assert.AreEqual(dragon.ElementPrimary, row.ElementId);
+            StringAssert.EndsWith(row.NameText, row.Label);
+        }
     }
 }

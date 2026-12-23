@@ -776,10 +776,15 @@ namespace Dravio.UI.Navigation
         {
             if (_hud == null || !_hud.isActiveAndEnabled || _world == null || _system != null || _boot != null ||
                 DisplaySettings.ReducedMotion || _world.Camera == null || _world.Camera.Cam == null) return;
+            if (amount <= 0) return;
             var top = _world.TopOf(buildingId);
-            if (!top.HasValue) return;
+            if (!top.HasValue) { _hud.PulseResource(resourceId); return; }
             var point = _world.Camera.Cam.WorldToScreenPoint(top.Value);
-            if (point.z <= 0 || point.x < 0 || point.x > Screen.width || point.y < 0 || point.y > Screen.height) return;
+            if (point.z <= 0 || point.x < 0 || point.x > Screen.width || point.y < 0 || point.y > Screen.height)
+            {
+                _hud.PulseResource(resourceId);
+                return;
+            }
             _hud.PlayHarvest(point, resourceId, amount);
         }
 

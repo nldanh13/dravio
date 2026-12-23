@@ -52,6 +52,7 @@ namespace Dravio.UI.Kit
         Image _fill;
         RectTransform _ticks;
         string _tickKey;
+        float _shown, _from, _target, _laps, _t = 1f;
 
         public void Build(Color fill)
         {
@@ -70,10 +71,54 @@ namespace Dravio.UI.Kit
 
         public void Set(float value01, Color? fill = null)
         {
+            _target = Mathf.Clamp01(value01);
+            _laps = 0;
+            _t = 1f;
+            Show(_target);
+            if (fill.HasValue) _fill.color = fill.Value;
+        }
+
+        /// <summary>Phần đang vẽ (0–1), kể cả khi thanh còn đang chạy.</summary>
+        public float Shown => _shown;
+        /// <summary>GAME_FEEL_SPECS §3: thanh chạy 350 ms tới đúng giá trị đã xác nhận.</summary>
+        public const float SmoothSeconds = 0.35f;
+
+        /// <summary>
+        /// Chạy mượt từ phần đang vẽ tới giá trị mới. Gọi lại với cùng giá trị (làm mới mỗi giây) không khởi động lại.
+        /// <paramref name="levels"/> &gt; 0: vừa lên cấp, thanh đầy rồi chạy tiếp từ 0. Giảm chuyển động thì đặt ngay.
+        /// </summary>
+        public void SetSmooth(float value01, Color? fill = null, int levels = 0)
+        {
             value01 = Mathf.Clamp01(value01);
+            if (fill.HasValue) _fill.color = fill.Value;
+            if (levels <= 0 && Mathf.Approximately(value01, _target)) return;
+            if (DisplaySettings.ReducedMotion || !isActiveAndEnabled) { Set(value01); return; }
+            _from = _shown;
+            _target = value01;
+            _laps = levels > 0 ? 1 : 0;
+            _t = 0;
+        }
+
+        void Show(float value01)
+        {
+            _shown = value01;
             _fill.rectTransform.anchorMax = new Vector2(value01, 1);
             _fill.enabled = value01 > 0.001f;
-            if (fill.HasValue) _fill.color = fill.Value;
+        }
+
+        void Update()
+        {
+            if (_t >= 1f) return;
+            _t = DisplaySettings.ReducedMotion ? 1f : Mathf.Min(1f, _t + Time.unscaledDeltaTime / SmoothSeconds);
+            if (_t >= 1f) { Show(_target); return; }
+            float eased = 1f - (1f - _t) * (1f - _t);
+            float at = Mathf.Lerp(_from, _target + _laps, eased);
+            Show(at > 1f ? at - 1f : at);
+        }
+
+        void OnDisable()
+        {
+            if (_t < 1f) { _t = 1f; Show(_target); }
         }
 
         /// <summary>Vạch ngưỡng trên thang 0–100 (no 25 và 10; năng lượng 20; sức khỏe 40).</summary>

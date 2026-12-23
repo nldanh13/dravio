@@ -889,7 +889,7 @@ namespace Dravio.Core.Text
             add("ui.prep.suggest_add", "Thêm {n} rồng vào đội", "Add {n} dragons to team");
             add("ui.prep.suggest_note", "Ưu tiên đạt cấp gợi ý và tương khắc với địch chính; chỉ bổ sung ô trống, không bảo đảm thắng.", "Prioritizes recommended level and matchup against the main enemy. Fills empty slots only; no guaranteed win.");
             add("ui.prep.suggest_changed", "Đàn rồng vừa thay đổi. Xem lại đề xuất trước khi thêm.", "Roster changed. Review the suggestion before adding.");
-            add("ui.prep.fight", "Đánh", "Fight");
+            add("ui.prep.fight", "Bắt đầu trận", "Start battle");
             add("ui.prep.need_one", "Chọn ít nhất 1 rồng", "Pick at least 1 dragon");
             add("ui.prep.fewer", "Ít hơn số rồng gợi ý ({n})", "Fewer than suggested ({n})");
             add("ui.prep.match.up", "Mạnh hơn ▲", "Stronger ▲");
@@ -931,6 +931,9 @@ namespace Dravio.Core.Text
             add("ui.result.report.title", "Đóng góp từng rồng", "Dragon contributions");
             add("ui.result.report.slot", "Ô {n}", "Slot {n}");
             add("ui.result.report.metrics", "Sát thương gây: {dealt} · Nhận: {taken} · Hồi máu: {heal}", "Damage dealt: {dealt} · Taken: {taken} · Healing done: {heal}");
+            add("ui.result.report.dealt", "Gây", "Dealt");
+            add("ui.result.report.taken", "Nhận", "Taken");
+            add("ui.result.report.heal", "Hồi máu", "Healed");
             add("ui.result.report.unavailable", "Không có nhật ký chi tiết để tính đóng góp.", "No detailed log for this battle.");
             add("ui.result.win", "Thắng", "Victory");
             add("ui.result.lose", "Thua", "Defeat");

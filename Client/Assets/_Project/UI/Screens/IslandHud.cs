@@ -431,6 +431,11 @@ namespace Dravio.UI.Screens
         }
 
         /// <summary>A confirmed collection uses the same visual feedback as the authoritative HUD.</summary>
+        public void PulseResource(string resourceId)
+        {
+            if (_shared != null) _shared.PulseResource(resourceId);
+        }
+
         public void PlayHarvest(Vector2 screenPoint, string resourceId, long amount)
         {
             if (_shared != null) _shared.PlayHarvest(screenPoint, resourceId, amount);

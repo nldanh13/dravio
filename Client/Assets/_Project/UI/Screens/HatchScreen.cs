@@ -115,6 +115,8 @@ namespace Dravio.UI.Screens
             _sort.SetLabel(_vm.SortText);
             if (BottomCard.Beside) Ui.FitWidth(_sort, 128);
             ActionBinder.Apply(_start, _vm.Start);
+            // Một nút vàng mỗi lúc: có rồng chờ nhận mà hết ô ấp thì chỉ còn "Nhận rồng".
+            _start.gameObject.SetActive(_vm.Start.Enabled || !_vm.Slots.Exists(s => s.Claim != null));
             _selected = _vm.Detail?.EggId;
 
             // Countdown, pending state and selection are bindings, not reasons to destroy the whole screen.
@@ -149,7 +151,7 @@ namespace Dravio.UI.Screens
             foreach (var e in _vm.Eggs)
                 if (_eggBindings.TryGetValue(e.EggId, out var b))
                 {
-                    b.cell.color = e.Selected ? Tokens.BgRaised : Tokens.BgPanel;
+                    b.cell.color = EggFill(e.Selected);
                     b.ring.enabled = e.Selected || DisplaySettings.HighContrast;
                     b.ring.color = e.Selected ? Tokens.BrandPrimary : Tokens.TextSecondary;
                 }
@@ -168,7 +170,7 @@ namespace Dravio.UI.Screens
             for (int i = 0; i < _vm.Slots.Count; i++)
             {
                 var vm = _vm.Slots[i];
-                var box = Ui.Image(_slots, "Slot" + i, vm.State == HatchSlotState.Empty ? Tokens.BgPanel : Tokens.BgRaised, Tokens.RadiusM);
+                var box = Ui.Image(_slots, "Slot" + i, Ui.CellFill(vm.State == HatchSlotState.Empty), Tokens.RadiusM);
                 Ui.Size(box, null, SlotH);
                 UxId.Tag(box.gameObject, "hatch.slot." + (i + 1));
                 var rt = box.rectTransform;
@@ -176,7 +178,6 @@ namespace Dravio.UI.Screens
                 layout.padding = new RectOffset(10, 10, 8, 8);
                 if (vm.State == HatchSlotState.Empty)
                 {
-                    Ui.Ring(rt, "Dashed", Tokens.TextTertiary, Tokens.RadiusM, 2);
                     Ui.Text(rt, "Empty", vm.EggText, Tokens.TypeBody, Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
                     _slotBindings.Add((null, null, null));
                     continue;
@@ -215,6 +216,8 @@ namespace Dravio.UI.Screens
                 }
             }
         }
+
+        static Color EggFill(bool selected) => selected ? Skin.Palette("color.selected", Tokens.BgRaised) : Ui.CellFill(false);
 
         /// <summary>Giữ đúng tỉ lệ 44 × 56: ảnh tròn gốc lớn hơn nên phải chốt cả chiều cao ưu tiên.</summary>
         static void EggSize(Image egg)
@@ -262,7 +265,7 @@ namespace Dravio.UI.Screens
 
         void AddEgg(RectTransform row, EggCardVM e)
         {
-            var cell = Ui.Image(row, "Egg_" + e.EggId, e.Selected ? Tokens.BgRaised : Tokens.BgPanel, Tokens.RadiusM, raycast: true);
+            var cell = Ui.Image(row, "Egg_" + e.EggId, EggFill(e.Selected), Tokens.RadiusM, raycast: true);
             Ui.Size(cell, null, EggH);
             UxId.Tag(cell.gameObject, "hatch.egg");
             var rt = cell.rectTransform;
@@ -356,31 +359,51 @@ namespace Dravio.UI.Screens
             if (r == null || !r.Accepted || r.NewDragon == null) return;
             var vm = HatchPresenter.Reveal(r.NewDragon, r.HatchPreserved, r.CodexFirst, Loc.Current, ctx.Rules);
             Dravio.Core.Haptics.Play(Dravio.Core.Haptics.ForHatch(vm.RarityId), Time.unscaledTimeAsDouble);
-#if UNITY_EDITOR || UNITY_STANDALONE
             float start = Time.unscaledTime;
+            // Thông tin hiện từng nhịp sau khi vỏ vỡ; bấm Bỏ qua thì đồng hồ nhảy tới cuối nên hiện ngay.
+            float Clock() => Time.unscaledTime - start;
+#if UNITY_EDITOR || UNITY_STANDALONE
+            const float first = 1.6f;
+#else
+            const float first = 0.25f;
 #endif
             ctx.Root.ShowDialog(new DialogSpec
             {
                 Id = "hatch_reveal",
                 Title = vm.TitleText,
-                Width = 424,
+                Width = BottomCard.Beside ? 560 : 424,
                 BuildBody = (body, c) =>
                 {
-                    var frame = Ui.Image(body, "DragonFrame", Tokens.BgRaised, Tokens.RadiusM);
+                    // Chân dung bên trái, thông tin bên phải: cả hai cùng thấy khi hàng nút đã ghim dưới hộp.
+                    var portraitHost = body;
+                    if (BottomCard.Beside)
+                    {
+                        var columns = Ui.Node("Columns", body);
+                        Ui.Row(columns, Tokens.Space4, TextAnchor.UpperLeft);
+                        portraitHost = Ui.Node("Portrait", columns);
+                        Ui.Column(portraitHost, 0);
+                        Ui.Size(portraitHost, 220, null, 0);
+                        body = Ui.Node("Info", columns);
+                        Ui.Column(body, Tokens.Space1);
+                        Ui.Size(body, 0, null, 1);
+                    }
+                    var frame = Ui.Image(portraitHost, "DragonFrame", Tokens.BgRaised, Tokens.RadiusM);
 #if UNITY_EDITOR || UNITY_STANDALONE
                     Ui.Size(frame, null, 164);
                     var art = Ui.Stretch(Ui.Node("Dragon", frame.rectTransform), 3, 3, 3, 3);
                     art.gameObject.AddComponent<HatchRevealPortrait>().Init(r.NewDragon, start,
                         () => start = Time.unscaledTime - HatchRevealPortrait.Settled);
 #else
-                    Ui.Size(frame, 88, 88);
+                    Ui.Size(frame, null, 120);
                     var art = Ui.Image(frame.rectTransform, "Dragon", Color.clear);
-                    Ui.Place(art.rectTransform, Ui.Center, Vector2.zero, new Vector2(80, 80));
+                    Ui.Place(art.rectTransform, Ui.Center, Vector2.zero, new Vector2(104, 104));
                     art.preserveAspect = true;
                     c.Portraits?.Request(new PortraitRecipe
                     {
                         SpeciesId = r.NewDragon.SpeciesId, Element = vm.ElementId, Rarity = vm.RarityId, SizePx = 160,
                     }, art, urgent: true);
+                    WarmGlow.Behind(frame.rectTransform, 116);
+                    RevealBeat.Attach(art, Clock, 0.05f);
 #endif
                     // Khoảnh khắc "con này đặc biệt": viền độ hiếm + ánh lướt cho Epic trở lên (EMOTIONAL_REWARD_V1 §5).
                     var ring = Ui.Ring(frame.rectTransform, "Rarity", Tokens.Rarity(vm.RarityId), Tokens.RadiusM, 2);
@@ -389,9 +412,11 @@ namespace Dravio.UI.Screens
                     UxId.Tag(art.gameObject, "reveal.portrait");
                     var name = Ui.Text(body, "Name", vm.NameText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
                     UxId.Tag(name.gameObject, "reveal.card");
+                    RevealBeat.Attach(name, Clock, first);
                     var chips = Ui.Node("Chips", body);
                     Ui.WrapRow(chips, Tokens.Space2);
                     Ui.Size(chips, null, 24);
+                    RevealBeat.Attach(chips, Clock, first + 0.18f);
                     RarityChip(chips, vm.RarityId, vm.RarityText);
                     Ui.ElementChip(chips, vm.ElementId, vm.ElementText);
                     foreach (string element in r.NewDragon.ElementSecondary)
@@ -413,9 +438,10 @@ namespace Dravio.UI.Screens
                         var p = Ui.Text(body, "Preserved", vm.PreservedText, Tokens.TypeCaption, Tokens.Info, TextAnchor.UpperLeft, true);
                         UxId.Tag(p.gameObject, "reveal.preserved");
                     }
-                    var actions = Ui.Node("Actions", body);
-                    Ui.WrapRow(actions, Tokens.TouchGap);
-                    Ui.Size(actions, null, Tokens.TouchPrimary);
+                },
+                BuildFooter = (actions, c) =>
+                {
+                    bool growth = false;
                     if (vm.Profile != null) AddAction(actions, c, vm.Profile, ButtonKind.Secondary);
                     if (vm.Profile != null && r.NewDragon.ParentIds?.Length == 2)
                         AddAction(actions, c, new ActionVM
@@ -424,7 +450,8 @@ namespace Dravio.UI.Screens
                             Target = DeepLink.Destination("dragon_profile", r.NewDragon.Id) + "&tab=genes",
                         }, ButtonKind.Secondary);
 #if UNITY_EDITOR || UNITY_STANDALONE
-                    if (vm.Profile != null && !r.HatchPreserved && DemoGrowth.IsTracked(r.NewDragon))
+                    growth = vm.Profile != null && !r.HatchPreserved && DemoGrowth.IsTracked(r.NewDragon);
+                    if (growth)
                         AddAction(actions, c, new ActionVM
                         {
                             UxId = "reveal.growth", LabelText = Loc.Get("ui.growth.title"),
@@ -436,7 +463,8 @@ namespace Dravio.UI.Screens
                             UxId = "reveal.again", LabelText = Loc.Get("ui.breed.again"), Target = "breed",
                         }, ButtonKind.Secondary);
 #endif
-                    AddAction(actions, c, vm.Primary, ButtonKind.Primary);
+                    // Đã có "Nuôi lớn" màu vàng thì Về đảo là nút phụ.
+                    AddAction(actions, c, vm.Primary, growth ? ButtonKind.Secondary : ButtonKind.Primary);
                 },
             });
         }

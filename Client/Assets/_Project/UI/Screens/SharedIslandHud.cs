@@ -804,7 +804,12 @@ namespace Dravio.UI.Screens
                 flight.Node.anchoredPosition = position - layer.rect.center;
                 flight.Node.localScale = Vector3.one * Mathf.Lerp(1f, 0.65f, Mathf.InverseLerp(0.65f, 1f, t));
                 flight.Group.alpha = 1f - Mathf.InverseLerp(0.72f, 1f, t);
-                if (t >= 1f) RemoveFlight(i);
+                if (t >= 1f)
+                {
+                    var chip = flight.Destination;
+                    RemoveFlight(i);
+                    PunchScale.Play(chip);
+                }
             }
         }
 
@@ -848,6 +853,10 @@ namespace Dravio.UI.Screens
             _flights.Add(new HarvestFlight { Node = node, Destination = chip.Root, Group = group, Start = start });
             return true;
         }
+
+        /// <summary>Nảy thanh tài nguyên khi biên nhận về mà công trình ngoài khung hình nên không có thẻ bay.</summary>
+        public bool PulseResource(string resourceId) => isActiveAndEnabled && !string.IsNullOrEmpty(resourceId) &&
+            _res.TryGetValue(resourceId, out var chip) && PunchScale.Play(chip.Root);
 
         void RemoveFlight(int index)
         {

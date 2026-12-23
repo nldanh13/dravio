@@ -130,7 +130,7 @@ namespace Dravio.UI.Screens
                         .Clicked += () => Seek(_tick + step);
                 }
             }
-            var skip = _skip = Ui.Button(speeds, ButtonKind.Primary, Loc.Get(_archived ? "ui.btn.back" : "ui.replay.skip"), "replay.skip");
+            var skip = _skip = Ui.Button(speeds, _archived ? ButtonKind.Secondary : ButtonKind.Primary, Loc.Get(_archived ? "ui.btn.back" : "ui.replay.skip"), "replay.skip");
             Ui.Place((RectTransform)skip.transform, Ui.TopRight, new Vector2(-Tokens.HudMargin, -Tokens.HudMargin), new Vector2(120, Tokens.TouchPrimary));
             skip.Clicked += Finish;
 

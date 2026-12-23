@@ -26,6 +26,12 @@ namespace Dravio.UI.Theme
         /// <summary>Ô vuông đặc có lỗ tròn chạm bốn cạnh: ghép vào nền mờ để vùng sáng thành hình tròn.</summary>
         public static Sprite CircleHole() => Build("hole", 64f, 0f);
 
+        /// <summary>Quầng sáng tròn mờ dần ra mép (đặt kích thước vuông, Image.Type.Simple).</summary>
+        public static Sprite Glow() => Build("glow", 32f, 0f);
+
+        /// <summary>Trái tim đặc, trắng để nơi gọi tô màu.</summary>
+        public static Sprite Heart() => Build("heart", 16f, 0f);
+
         public static Sprite CircleRing(float strokeDp) => Build("ring", 64f, strokeDp);
 
         // Temporary original line icons. Approved skin assets always take precedence.
@@ -224,6 +230,18 @@ namespace Dravio.UI.Theme
                     a *= Mathf.Clamp01(outside + stroke + 0.5f);
                 else if (kind == "hole")
                     a = 1f - a;
+                else if (kind == "glow")
+                {
+                    float fade = Mathf.Clamp01(1f - new Vector2(x + 0.5f - c, y + 0.5f - c).magnitude / half);
+                    a = fade * fade * (3f - 2f * fade);
+                }
+                else if (kind == "heart")
+                {
+                    // Đường cong trái tim (x² + y² − 1)³ = x²y³, thu vừa ô vuông.
+                    float u = (x + 0.5f - c) / half * 1.25f, v = (y + 0.5f - c) / half * 1.25f + 0.12f;
+                    float q = u * u + v * v - 1f;
+                    a = Mathf.Clamp01(0.5f - (q * q * q - u * u * v * v * v) * 12f);
+                }
                 px[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255));
             }
             tex.SetPixels32(px);

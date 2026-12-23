@@ -20,6 +20,14 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Màn PvE, kết quả, ấp/lai và phản hồi "đã tay"
+
+- Bản đồ PvE ghim nút dưới thẻ và vừa bốn hàng ở 16:9; nút vàng duy nhất của cụm này là **Bắt đầu trận** (trước ghi "Đánh"). Năm thẻ đội hình cao bằng nhau, nguyên tố và cấp đứng đầu thẻ.
+- Kết quả trận: bảng ba cột Gây · Nhận · Hồi máu, mỗi cột một thang đo, XP nằm cùng hàng với rồng; hàng nút ghim dưới hộp. Không chấm MVP. Số liệu vẫn lấy từ nhật ký trận, không đổi cách tính.
+- Ấp trứng còn một nút vàng mỗi lúc; hộp rồng nở đặt chân dung cạnh thông tin. Lai tạo ghim giá và thời gian ngay trên nút xác nhận.
+- Phản hồi chỉ chạy sau biên nhận: thanh tài nguyên nảy khi số bay tới (Game Feel §3), chân dung nhún và tim bay khi cho ăn hoặc lên cấp, thanh XP chạy 350 ms, phần thưởng và rồng nở hiện từng nhịp. Giảm chuyển động thì hiện ngay.
+- Thêm `UiPveHatchFeelTests` (PlayMode, có chế độ chữ dài +40%) và một test mô hình. Chưa chạy Unity.
+
 ### 23/12/2026 · Chuẩn hóa giao diện lì ấm cho HUD đảo và các màn con
 
 - Chỉ sửa UI của Client. Header màn con cố định 52 dp; nền tối sau popup là 55%; nút lọc, sắp xếp, đổi chế độ là pill kem lì viền nâu nhạt; ô Kỹ năng, Trang bị, Bố mẹ bỏ viền, dùng nền kem đậm hơn một tông.

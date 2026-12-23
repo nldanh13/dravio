@@ -752,6 +752,8 @@ namespace Dravio.Domain.ViewModels
     public sealed class PveContributionVM
     {
         public string Label, MetricsText;
+        /// <summary>Tên và nguyên tố lúc vào trận (theo bản ghi); null khi bản ghi cũ không có chân dung.</summary>
+        public string NameText, ElementId;
         public long DamageDealt, DamageTaken, HealingDone;
     }
 

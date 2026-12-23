@@ -121,7 +121,15 @@ namespace Dravio.UI.Screens
             _roster = Ui.Button(_chrome.PrimaryHost, ButtonKind.Secondary, "", "dprof.roster");
             _roster.Clicked += RosterMove;
             _feed = Ui.Button(_chrome.PrimaryHost, ButtonKind.Primary, "", "dprof.ov.feed");
-            _feed.Clicked += () => ActionBinder.Run(Ctx, _vm?.Feed);
+            _feed.Clicked += () =>
+            {
+                string fed = _dragonId;
+                ActionBinder.Run(Ctx, _vm?.Feed, count =>
+                {
+                    // Chỉ vui khi biên nhận xác nhận đã cho đúng con đang xem ăn.
+                    if (this != null && isActiveAndEnabled && count > 0 && fed == _dragonId) PlayJoy();
+                });
+            };
             // Nút chính của tab Gen/Kỹ năng/Trang bị: Lai tạo · Quản lý kỹ năng · Quản lý trang bị.
             _tabPrimary = Ui.Button(_chrome.PrimaryHost, ButtonKind.Primary, "", "dprof.tab.primary");
             _tabPrimary.Clicked += () => ActionBinder.Run(Ctx, _tabAction);
@@ -799,20 +807,44 @@ namespace Dravio.UI.Screens
             });
         }
 
+        string _shownDragon, _bioDragon;
+        Text _bioText;
+        int _shownLevel;
+
+        /// <summary>Chân dung nhún và tim bay: cho ăn hoặc lên cấp đã xác nhận.</summary>
+        void PlayJoy() => PortraitJoy.Play(_model, _portrait.rectTransform);
+
         void BindOverview()
         {
             if (_identity == null || _vm == null) return;
             _identity.text = _vm.IdentityText;
             _level.text = _vm.LevelText;
             _xp.text = _vm.XpText;
-            _xpBar.Set(_vm.Xp01);
-            if (_bioStatus == null) return;
+            // Cùng một con: thanh chạy mượt tới số đã xác nhận, lên cấp thì đầy rồi chạy tiếp. Đổi rồng thì đặt ngay.
+            int level = Ctx.State.AnyDragon(_dragonId)?.Level ?? 0;
+            bool same = _shownDragon == _dragonId;
+            int levels = same ? level - _shownLevel : 0;
+            if (same && levels >= 0) _xpBar.SetSmooth(_vm.Xp01, null, levels);
+            else _xpBar.Set(_vm.Xp01);
+            _shownDragon = _dragonId;
+            _shownLevel = level;
+            if (levels > 0)
+            {
+                PunchScale.Play(_level, 1.2f, 0.3f);
+                PlayJoy();
+            }
+            if (_bioStatus == null) { _bioDragon = null; return; }
+            bool sameBio = _bioDragon == _dragonId && _bioText == _bioStatus;
+            _bioDragon = _dragonId;
+            _bioText = _bioStatus;
             for (int i = 0; i < _bio.Count && i < _vm.Bio.Count; i++)
             {
                 var row = _vm.Bio[i];
                 _bio[i].label.text = row.LabelText;
                 _bio[i].value.text = row.ValueText;
-                _bio[i].bar.Set(row.Value / 100f, row.Warning ? Tokens.DangerText : Tokens.SuccessText);
+                var tint = row.Warning ? Tokens.DangerText : Tokens.SuccessText;
+                if (sameBio) _bio[i].bar.SetSmooth(row.Value / 100f, tint);
+                else _bio[i].bar.Set(row.Value / 100f, tint);
                 _bio[i].bar.SetThresholds(row.Thresholds);
             }
             _bioStatus.text = _vm.BioStatusText;
