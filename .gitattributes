@@ -7,6 +7,10 @@
 *.js   text eol=lf
 *.md   text eol=lf
 
+# Generated wire DTOs are compared byte-for-byte with LF generator output.
+GameData/contracts/vertical-slice-v1/*.ts text eol=lf
+GameData/contracts/vertical-slice-v1/*.cs text eol=lf
+
 # Bash cần LF khi đọc script trong checkout Windows, kể cả qua WSL.
 *.sh   text eol=lf
 
