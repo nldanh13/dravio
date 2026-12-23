@@ -91,6 +91,7 @@ func _refresh_buildings() -> void:
 		var def: Catalog.Building = Catalog.p1().building(building.type_id)
 		view.set_label(I18n.name_of(def.name) if def != null else "")
 		view.set_building(state.construction_job(building.id) != null)
+		view.set_egg(building.type_id == IslandState.NEST and state.hatch_job() != null)
 		var ready_at: int = building.reaches_at((building.buffer_cap + 1) / 2, now)
 		var ready: bool = state.account.tutorial_done and ready_at >= 0 and ready_at <= now
 		view.set_bubble(def.produces if def != null and ready else "")
@@ -112,6 +113,7 @@ func _sync_dragons(state: IslandState) -> void:
 		var dragon: DragonState = state.dragons[i]
 		if _dragons.has(dragon.id):
 			_dragons[dragon.id].roaming = state.account.tutorial_done
+			_dragons[dragon.id].refresh(dragon)
 			continue
 		# Đứng bên trái tổ, hai hàng, để không khuất sau Nhà chính.
 		var corner: Vector2 = Vector2(nest.x, nest.y) if nest != null else Vector2(31, 39)
@@ -289,7 +291,7 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 		return
 	for id: String in receipt.satiety_after:
 		if _dragons.has(id):
-			_dragons[id].cheer()
+			_dragons[id].eat()
 	var gains: PackedStringArray = []
 	for id: String in receipt.balance_delta:
 		if receipt.balance_delta[id] > 0:
