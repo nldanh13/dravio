@@ -300,7 +300,11 @@ namespace Dravio.UI.World
         void LateUpdate()
         {
             if (_buildingBatchDirty) RefreshBuildingBatch();
+            FollowVisit();
         }
+
+        // Implemented in DragonVisitPreview.cs; the call compiles away where that file is excluded.
+        partial void FollowVisit();
 
         bool _framedBuiltArea;
 

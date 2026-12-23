@@ -62,6 +62,11 @@
 - CI PR #365 (commit 8ab8108b): 15/15 static gate, 976 .NET pass / 2 skip, 8 Node test pass, IslandServer/Realtime/Realm integration và closed-alpha soak 20 phiên/3 phút PASS; Unity EditMode/PlayMode bị skip do thiếu license. Đã hợp nhất nhật ký với thay đổi song song từ #363/#364, giữ toàn bộ code VFX/UI của main; chạy lại gate trên head tích hợp.
 - Kiểm tra lại head tích hợp `104c3826`: [GameData và tài liệu](https://github.com/nldanh13/dravio/actions/runs/51291501721) và [Realm/closed-alpha](https://github.com/nldanh13/dravio/actions/runs/51291501727) đều PASS; Unity runner không có license. Ba gate yêu cầu và 2 test shader nguồn PASS cục bộ trên snapshot tích hợp. Giữ ghi chú QA/VFX/UI mới của main.
 
+### 23/12/2026 · Sửa lỗi biên dịch CS0111 ở IslandWorld
+
+- PR #370 thêm `LateUpdate` vào `IslandWorld.cs` trong khi `DragonVisitPreview.cs` (cùng lớp partial) đã có sẵn một hàm. Nay chỉ còn một `LateUpdate`: gộp lại cụm công trình rồi gọi `FollowVisit` để camera theo rồng đi thăm, giao hàng.
+- Biên dịch thử ngoài Unity bằng thư viện tham chiếu cũ hơn: tái hiện đúng CS0111 trước khi sửa và hết lỗi sau khi sửa. **Chưa chạy trong Unity Editor.**
+
 ### 23/12/2026 · Sửa AudioListener và giảm draw call đảo (QA island_zoom)
 
 - QA Windows báo island_zoom Low 222 draw / 100 SetPass, Medium 525 / 183; mục tiêu bắt buộc dưới 120 draw ở cả hai tier. Chỉ đổi render 3D, sở hữu listener và kiểm thử, không đổi ánh sáng, scene layout, animation, VFX, game rules hoặc freeze.

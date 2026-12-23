@@ -129,7 +129,7 @@ namespace Dravio.UI.World
             _visitTarget = null;
         }
 
-        void LateUpdate()
+        partial void FollowVisit()
         {
             if (_visitor == null) return;
             if (!TripActive || _visitTarget == null || _visitTarget.Busy || !_visitTarget.isActiveAndEnabled ||
