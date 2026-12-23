@@ -85,7 +85,6 @@ namespace Dravio.Domain.Presenters
             foreach (var (eh, grid) in rules.Expansions)
                 if (eh == n)
                     vm.Unlocks.Add(("island", Loc.Format("ui.progress.u.expansion", lang, ("n", grid.ToString()))));
-            vm.NoteText = Loc.Get("ui.progress.note", lang);
             return vm;
         }
     }

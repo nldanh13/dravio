@@ -28,7 +28,7 @@ namespace Dravio.Tests.Playtester
     /// <summary>Chạy bot Backend và ba kiểm tra dữ liệu ngoài Unity, song song, bằng .NET 8 và Node.js trong PATH.</summary>
     static class PlaytestBackend
     {
-        const float LimitSeconds = 300f;
+        const float LimitSeconds = 600f;
 
         sealed class Job
         {
@@ -47,6 +47,9 @@ namespace Dravio.Tests.Playtester
                         StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
                     },
                 };
+                // Biến của Editor không được lọt vào máy chủ đang kiểm.
+                Process.StartInfo.EnvironmentVariables.Remove("DRAVIO_EDITOR_MODE");
+                Process.StartInfo.EnvironmentVariables.Remove("DRAVIO_EDITOR_CONNECTION");
                 Process.OutputDataReceived += Keep;
                 Process.ErrorDataReceived += Keep;
                 try

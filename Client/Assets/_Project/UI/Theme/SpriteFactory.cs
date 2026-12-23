@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Dravio.Core.Procedural;
 using UnityEngine;
 
 namespace Dravio.UI.Theme
@@ -31,6 +32,47 @@ namespace Dravio.UI.Theme
 
         /// <summary>Trái tim đặc, trắng để nơi gọi tô màu.</summary>
         public static Sprite Heart() => Build("heart", 16f, 0f);
+
+        /// <summary>Tam giác phát ▶ đặc, trắng để nơi gọi tô màu (không phụ thuộc font có ký tự này).</summary>
+        public static Sprite Play() => Build("play", 16f, 0f);
+
+        /// <summary>Bóng mềm của cửa sổ: đặc ở giữa, mờ dần ra mép trong <paramref name="spreadDp"/>, cắt 9 mảnh.</summary>
+        public static Sprite Soft(float spreadDp) => Build("soft", spreadDp, 0f);
+
+        /// <summary>Viền sáng mảnh chỉ ở nửa trên của hình bo góc: cạnh đón nắng của nút và khung gỗ.</summary>
+        public static Sprite Shine(float radiusDp, float strokeDp) => Build("shine", radiusDp, strokeDp);
+
+        /// <summary>Dải đậm ở đáy, trong suốt ở đỉnh.</summary>
+        public static Sprite Fade()
+        {
+            const int height = 64;
+            var px = new byte[4 * height * 4];
+            for (int i = 0; i < 4 * height; i++)
+            {
+                px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 255;
+                px[i * 4 + 3] = (byte)(255 * (1f - i / 4 / (height - 1f)));
+            }
+            return Painted("fade", 4, height, TextureWrapMode.Clamp, () => px);
+        }
+
+        public static Sprite Paper() => Painted("paper", PaintedUi.PaperSize, PaintedUi.PaperSize, TextureWrapMode.Repeat, PaintedUi.Paper);
+        public static Sprite Wood() => Painted("wood", PaintedUi.WoodWidth, PaintedUi.WoodHeight, TextureWrapMode.Repeat, PaintedUi.Wood);
+        /// <summary>Bản đồ đảo của màn PvE; vẽ một lần khi mở lần đầu.</summary>
+        public static Sprite IslandMap() => Painted("island_map", PaintedUi.MapWidth, PaintedUi.MapHeight, TextureWrapMode.Clamp, PaintedUi.IslandMap);
+
+        static Sprite Painted(string key, int width, int height, TextureWrapMode wrap, System.Func<byte[]> paint)
+        {
+            key = "painted:" + key;
+            if (Cache.TryGetValue(key, out var cached) && cached != null) return cached;
+            var tex = new Texture2D(width, height, TextureFormat.RGBA32, false)
+                { wrapMode = wrap, filterMode = FilterMode.Bilinear, name = "dravio_" + key };
+            tex.LoadRawTextureData(paint());
+            tex.Apply(false, true);
+            var sprite = Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), ReferencePpu, 0, SpriteMeshType.FullRect);
+            sprite.name = tex.name;
+            Cache[key] = sprite;
+            return sprite;
+        }
 
         public static Sprite CircleRing(float strokeDp) => Build("ring", 64f, strokeDp);
 
@@ -228,6 +270,13 @@ namespace Dravio.UI.Theme
                 float a = Mathf.Clamp01(0.5f - outside);
                 if (kind == "ring")
                     a *= Mathf.Clamp01(outside + stroke + 0.5f);
+                else if (kind == "shine")
+                    a *= Mathf.Clamp01(outside + stroke + 0.5f) * Mathf.Clamp01((y + 0.5f - c) / half * 1.6f);
+                else if (kind == "soft")
+                {
+                    float fade = Mathf.Clamp01(-outside / r);
+                    a = fade * fade * (3f - 2f * fade);
+                }
                 else if (kind == "hole")
                     a = 1f - a;
                 else if (kind == "glow")
@@ -241,6 +290,13 @@ namespace Dravio.UI.Theme
                     float u = (x + 0.5f - c) / half * 1.25f, v = (y + 0.5f - c) / half * 1.25f + 0.12f;
                     float q = u * u + v * v - 1f;
                     a = Mathf.Clamp01(0.5f - (q * q * q - u * u * v * v * v) * 12f);
+                }
+                else if (kind == "play")
+                {
+                    // Đỉnh trái (−0,7; ±0,85), mũi phải (0,85; 0): khoảng cách tới cạnh gần nhất.
+                    float u = (x + 0.5f - c) / half, v = Mathf.Abs(y + 0.5f - c) / half;
+                    float slant = ((0.85f - u) * 0.85f - v * 1.55f) / 1.768f;
+                    a = Mathf.Clamp01(0.5f + Mathf.Min(u + 0.7f, slant) * half);
                 }
                 px[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255));
             }

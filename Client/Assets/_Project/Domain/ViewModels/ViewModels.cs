@@ -187,7 +187,6 @@ namespace Dravio.Domain.ViewModels
         public string JobText;
         public string UnlocksHeadText;
         public readonly List<(string Kind, string Text)> Unlocks = new List<(string, string)>();
-        public string NoteText;
         public ActionVM GoHq;
     }
 
@@ -657,6 +656,7 @@ namespace Dravio.Domain.ViewModels
 
     public sealed class EnemyChipVM
     {
+        public string EnemyId;
         public string NameText;
         public string ElementId;
         public string ElementText;
@@ -673,13 +673,11 @@ namespace Dravio.Domain.ViewModels
         public readonly List<EnemyChipVM> Enemies = new List<EnemyChipVM>();
         public string BossText;
         public string SuggestText;
-        public string NotRequiredText;
         public string WinText;
         public readonly List<RewardVM> FirstWin = new List<RewardVM>();
         public bool FirstWinClaimed;
         public readonly List<RewardVM> Repeat = new List<RewardVM>();
         public string RepeatLeftText;
-        public string NoLossText;
         public string LockText;
         public ActionVM Prepare;
         public ActionVM Quick;

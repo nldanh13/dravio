@@ -38,13 +38,19 @@ namespace Dravio.UI.Screens
         /// để không ăn hết chiều cao hộp. Dùng thay PrimaryLabel/SecondaryLabel khi có hơn hai nút.
         /// </summary>
         public Action<RectTransform, GameContext> BuildFooter;
+        /// <summary>Hàng nút của <see cref="BuildFooter"/> chia cột bằng nhau và luôn ghim đáy hộp, kể cả khi chữ phóng to.</summary>
+        public bool EvenFooter;
+        /// <summary>Nút phụ ở góc phải hàng tiêu đề, dùng khi hộp không có nút ×.</summary>
+        public Action<RectTransform, GameContext> BuildHead;
+        /// <summary>Lề và khe dọc hẹp hơn, chừa chiều cao cho thân nhiều số liệu.</summary>
+        public bool Compact;
     }
 
     public sealed class DialogView : MonoBehaviour
     {
         DialogSpec _spec;
         RectTransform _body;
-        RectTransform _safe, _panel, _head, _viewport, _content, _actions, _footer;
+        RectTransform _safe, _panel, _head, _viewport, _content, _actions, _footer, _tools;
         Text _title;
         UiButton _close, _primary, _secondary;
         Vector2 _layoutSize;
@@ -76,6 +82,8 @@ namespace Dravio.UI.Screens
             else
                 Ui.Place(prt, Ui.Center, Vector2.zero, new Vector2(spec.Width, 10));
             UxId.Tag(panel.gameObject, spec.Id);
+            // Viền gỗ mảnh cho hộp thoại, cùng chất liệu với cửa sổ màn con.
+            Ui.Ring(prt, "WoodRim", Tokens.FrameWood, Tokens.RadiusL, 3);
             var head = Ui.Node("Head", prt);
             view._head = head;
             var title = Ui.Text(head, "Title", spec.Title, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
@@ -86,6 +94,12 @@ namespace Dravio.UI.Screens
                 view._close = close;
                 Ui.Size(close, 48, 48);
                 close.Clicked += () => root.CloseDialog(spec);
+            }
+
+            if (spec.BuildHead != null)
+            {
+                view._tools = Ui.Node("Tools", head);
+                Ui.WrapRow(view._tools, Tokens.TouchGap).alignEnd = true;
             }
 
             view._viewport = Ui.Node("Details", prt);
@@ -123,10 +137,11 @@ namespace Dravio.UI.Screens
                     };
                 }
             }
-            if (spec.BuildFooter != null && BottomCard.Beside)
+            if (spec.BuildFooter != null && (spec.EvenFooter || BottomCard.Beside))
             {
                 view._footer = Ui.Node("Footer", prt);
-                Ui.WrapRow(view._footer, Tokens.TouchGap).alignEnd = true;
+                if (spec.EvenFooter) Ui.Row(view._footer, Tokens.TouchGap);
+                else Ui.WrapRow(view._footer, Tokens.TouchGap).alignEnd = true;
             }
             view.Refresh(ctx);
             return view;
@@ -144,6 +159,11 @@ namespace Dravio.UI.Screens
                     Ui.WrapRow(actions, Tokens.TouchGap);
                     _spec.BuildFooter(actions, ctx);
                 }
+            }
+            if (_tools != null)
+            {
+                Clear(_tools);
+                _spec.BuildHead(_tools, ctx);
             }
             if (_footer != null)
             {
@@ -196,10 +216,21 @@ namespace Dravio.UI.Screens
             float safeHeight = _safe.rect.height > 0 ? _safe.rect.height : Tokens.CanvasDp.y;
             float requestedWidth = _spec.AnchorTopRight ? Mathf.Max(256, Mathf.Min(480, 256 * DisplaySettings.TextScale)) : _spec.Width;
             float width = Mathf.Max(1, Mathf.Min(requestedWidth, safeWidth - 2 * Tokens.HudMargin));
-            float innerWidth = Mathf.Max(1, width - 32);
+            float pad = _spec.Compact ? 12 : 16, gap = _spec.Compact ? Tokens.Space1 : Tokens.Space2;
+            float innerWidth = Mathf.Max(1, width - 2 * pad);
             float closeWidth = _close != null ? Mathf.Max(Tokens.TouchMin, _close.Label.preferredWidth + 24) : 0;
             float titleWidth = Mathf.Max(1, innerWidth - (closeWidth > 0 ? closeWidth + Tokens.Space2 : 0));
-            float headerHeight = Ui.TextHeight(_title, titleWidth, Tokens.TouchMin);
+            float toolsHeight = 0;
+            if (_tools != null)
+            {
+                Ui.Place(_tools, Ui.TopRight, Vector2.zero, new Vector2(innerWidth * 0.7f, 1));
+                LayoutRebuilder.ForceRebuildLayoutImmediate(_tools);
+                float toolsWidth = Mathf.Min(innerWidth * 0.7f, LayoutUtility.GetPreferredWidth(_tools));
+                toolsHeight = LayoutUtility.GetPreferredHeight(_tools);
+                _tools.sizeDelta = new Vector2(toolsWidth, toolsHeight);
+                titleWidth = Mathf.Max(1, titleWidth - toolsWidth - Tokens.Space2);
+            }
+            float headerHeight = Mathf.Max(toolsHeight, Ui.TextHeight(_title, titleWidth, Tokens.TouchMin));
             Ui.Place(_title.rectTransform, Ui.TopLeft, Vector2.zero, new Vector2(titleWidth, headerHeight));
             if (_close != null)
             {
@@ -223,16 +254,16 @@ namespace Dravio.UI.Screens
             _panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
             if (_footer != null)
             {
-                Ui.Place(_footer, Ui.BottomLeft, new Vector2(16, 16), new Vector2(innerWidth, 1));
+                Ui.Place(_footer, Ui.BottomLeft, new Vector2(pad, pad), new Vector2(innerWidth, 1));
                 LayoutRebuilder.ForceRebuildLayoutImmediate(_footer);
                 actionsHeight = LayoutUtility.GetPreferredHeight(_footer);
                 _footer.sizeDelta = new Vector2(innerWidth, actionsHeight);
             }
             _viewport.gameObject.SetActive(true);
-            Ui.Place(_viewport, Ui.TopLeft, new Vector2(16, -16 - headerHeight - Tokens.Space2), new Vector2(innerWidth, 1));
+            Ui.Place(_viewport, Ui.TopLeft, new Vector2(pad, -pad - headerHeight - gap), new Vector2(innerWidth, 1));
             LayoutRebuilder.ForceRebuildLayoutImmediate(_content);
             float bodyHeight = LayoutUtility.GetPreferredHeight(_content);
-            float fixedHeight = 32 + headerHeight + (bodyHeight > 0 ? Tokens.Space2 : 0) + (actionsHeight > 0 ? Tokens.Space2 + actionsHeight : 0);
+            float fixedHeight = 2 * pad + headerHeight + (bodyHeight > 0 ? gap : 0) + (actionsHeight > 0 ? gap + actionsHeight : 0);
             float availableHeight = Mathf.Max(1, safeHeight - (_spec.AnchorTopRight ? 64 : Tokens.HudMargin) - Tokens.HudMargin);
             float viewportHeight = Mathf.Min(bodyHeight, Mathf.Max(0, availableHeight - fixedHeight));
             float height = fixedHeight + viewportHeight;
@@ -240,10 +271,10 @@ namespace Dravio.UI.Screens
                 Ui.Place(_panel, Ui.TopRight, new Vector2(-Tokens.HudMargin, -64), new Vector2(width, height));
             else
                 Ui.Place(_panel, Ui.Center, Vector2.zero, new Vector2(width, height));
-            Ui.Place(_head, Ui.TopLeft, new Vector2(16, -16), new Vector2(innerWidth, headerHeight));
-            Ui.Place(_viewport, Ui.TopLeft, new Vector2(16, -16 - headerHeight - Tokens.Space2), new Vector2(innerWidth, viewportHeight));
+            Ui.Place(_head, Ui.TopLeft, new Vector2(pad, -pad), new Vector2(innerWidth, headerHeight));
+            Ui.Place(_viewport, Ui.TopLeft, new Vector2(pad, -pad - headerHeight - gap), new Vector2(innerWidth, viewportHeight));
             _viewport.gameObject.SetActive(bodyHeight > 0);
-            if (_actions != null) Ui.Place(_actions, Ui.BottomLeft, new Vector2(16, 16), new Vector2(innerWidth, actionsHeight));
+            if (_actions != null) Ui.Place(_actions, Ui.BottomLeft, new Vector2(pad, pad), new Vector2(innerWidth, actionsHeight));
             if (_primary != null)
                 Ui.Place((RectTransform)_primary.transform, Ui.BottomRight, Vector2.zero, new Vector2(primaryWidth, primaryHeight));
             if (_secondary != null)
@@ -497,17 +528,16 @@ namespace Dravio.UI.Screens
                 foreach (var row in Domain.Presenters.IslandPresenter.Ledger(c.State, Loc.Current, c.Rules))
                 {
                     var r = Ui.Node("Row_" + row.ResourceId, body);
-                    Ui.Column(r, Tokens.Space1);
+                    // Một hàng ngang: icon · tên · số. Số không xuống dòng, tên nhường chỗ trước.
+                    Ui.Row(r, Tokens.Space2);
                     Ui.Size(r, null, 32);
                     UxId.Tag(r.gameObject, row.UxId);
-                    var heading = Ui.Node("Heading", r);
-                    Ui.Row(heading, Tokens.Space2);
-                    var icon = ResourceIcon.Create(heading, row.ResourceId, 24);
+                    var icon = ResourceIcon.Create(r, row.ResourceId, 24);
                     Ui.Size(icon, 24, 24);
-                    var name = Ui.Text(heading, "Name", row.NameText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
-                    Ui.Size(name, null, null, 1);
-                    var amount = Ui.Text(r, "Amount", row.AmountText, Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight, true);
-                    Ui.Size(amount, null, null, 1);
+                    var name = Ui.Text(r, "Name", row.NameText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                    Ui.Size(name, 48, null, 1);
+                    var amount = Ui.Text(r, "Amount", row.AmountText, Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight);
+                    Ui.Size(amount, Mathf.Ceil(amount.preferredWidth));
                 }
                 var hint = Ui.Text(body, "ProtectHint", Loc.Get("ui.ledger.protect_hint"), Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
                 UxId.Tag(hint.gameObject, "ledger.protect_hint");
@@ -539,6 +569,7 @@ namespace Dravio.UI.Screens
                 var art = Ui.Image(holder, "Art", Color.white);
                 Ui.Stretch(art.rectTransform);
                 Skin.Apply(art, "icon.res." + id);
+                art.preserveAspect = true;
                 return holder;
             }
             if (Skin.ShowSlotNames) SlotLabel.Attach(holder, "icon.res." + id);

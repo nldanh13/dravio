@@ -13,11 +13,11 @@ namespace Dravio.UI.Screens
     /// <summary>
     /// Danh mục xây, mẫu K3 (S24 §1, H03 §6, UX08 B6): thanh trên "Xây" + "Thợ rảnh a/b", 5 tab ngang 56 (tab không có
     /// mục thì ẩn), một hàng thẻ cuộn ngang. Thẻ mở → chế độ đặt; thẻ khóa/đủ/có sẵn → toast lý do.
-    /// Thẻ chia đều bề ngang để cả tab vừa một màn (136–240 dp), nhiều hơn mới cuộn ngang; chiều cao theo nội dung; vùng danh mục cuộn để giữ cỡ chữ đã chọn.
+    /// Thẻ chia đều bề ngang để cả tab vừa một màn (124–240 dp), nhiều hơn mới cuộn ngang; chiều cao theo nội dung; vùng danh mục cuộn để giữ cỡ chữ đã chọn.
     /// </summary>
     public sealed class BuildCatalogScreen : ViewBase
     {
-        const float MaxCardW = 240, MinCardW = 136, MaxCardH = 272, MinCardH = 208;
+        const float MaxCardW = 240, MinCardW = 124, MaxCardH = 272, MinCardH = 208;
         float CardH = MaxCardH;
         float CardW = MaxCardW;
 
@@ -215,7 +215,8 @@ namespace Dravio.UI.Screens
                 var build = Ui.Image(foot, "Build", primary ? Tokens.BrandPrimary : Ui.Lifted, Tokens.RadiusPill);
                 Ui.Stretch(build.rectTransform);
                 bool honey = primary && Skin.Apply(build, "button.primary");
-                if (!honey) Ui.SoftShadow(build);
+                Ui.Bevel(build, primary ? Tokens.ButtonEdge : Color.Lerp(Ui.Lifted, Tokens.FrameWoodDark, 0.5f));
+                if (!honey) Ui.Shine(build.rectTransform, FootH / 2);
                 if (!primary) Ui.Ring(build.rectTransform, "Outline", Ui.SoftStroke, FootH / 2, 1.5f);
                 var bt = Ui.Text(build.rectTransform, "Label", Loc.Get("ui.catalog.build"), Tokens.TypeBody,
                     honey ? Tokens.TextOnBrand : primary ? Tokens.On(Tokens.BrandPrimary, Tokens.TextOnBrand) : Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);

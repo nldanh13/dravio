@@ -21,6 +21,8 @@ namespace Dravio.UI.Screens
     public sealed class QuestScreen : ViewBase
     {
         const float RowH = 72, RewardColW = 132;
+        /// <summary>Ô thưởng trong dòng nhiệm vụ hẹp hơn ô chung (56) để ba ô vừa một cột; số dài thì ô tự nới.</summary>
+        const float RewardCellW = 44, ActionW = 104;
 
         ScreenChrome _chrome;
         UiButton _claimAll;
@@ -32,6 +34,7 @@ namespace Dravio.UI.Screens
         TodoVM _todoVm;
         string _signature;
         QuestScreenVM _vm;
+        readonly List<RectTransform> _rewardCols = new List<RectTransform>();
 
         static readonly Dictionary<string, string> KindColors = new Dictionary<string, string>
         {
@@ -164,7 +167,11 @@ namespace Dravio.UI.Screens
                 var empty = Ui.Text(_list, "Empty", _vm.EmptyText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
                 Ui.Size(empty, null, RowH);
             }
-            foreach (var r in _vm.Rows) AddRow(r);
+            _rewardCols.Clear();
+            float rewardWidth = RewardColW;
+            foreach (var r in _vm.Rows) rewardWidth = Mathf.Max(rewardWidth, AddRow(r));
+            // Cột thưởng rộng theo dòng dài nhất: mọi dòng vẫn thẳng hàng và icon cuối không chui xuống dưới nút Nhận.
+            foreach (var column in _rewardCols) Ui.Size(column, rewardWidth, null);
         }
 
         static string Signature(QuestScreenVM vm)
@@ -231,7 +238,8 @@ namespace Dravio.UI.Screens
             }
         }
 
-        void AddRow(QuestRowVM r)
+        /// <summary>Dựng một dòng; trả về bề rộng thật mà các ô thưởng của dòng cần.</summary>
+        float AddRow(QuestRowVM r)
         {
             bool dim = r.State == QuestRowState.Claimed || r.State == QuestRowState.Locked;
             var row = Ui.Image(_list, "Row_" + r.QuestId, Tokens.BgRaised, Tokens.RadiusM);
@@ -274,14 +282,17 @@ namespace Dravio.UI.Screens
 
             var foot = rt;
             var rewards = Ui.Node("Rewards", foot);
-            // Cột thưởng rộng cố định để mọi thẻ thẳng hàng (đặc tả 22/12: tên+thanh · thưởng · nút).
-            if (beside) { Ui.Row(rewards, 0, TextAnchor.MiddleCenter); Ui.Size(rewards, RewardColW, null); }
+            // Cột thưởng rộng bằng nhau ở mọi thẻ (đặc tả 22/12: tên+thanh · thưởng · nút); Refresh chốt bề rộng.
+            if (beside) { Ui.Row(rewards, 0, TextAnchor.MiddleCenter); _rewardCols.Add(rewards); }
             else Ui.WrapRow(rewards, Tokens.Space2);
-            foreach (var w in r.Rewards) AddReward(rewards, w, dim);
+            float rewardWidth = 0;
+            foreach (var w in r.Rewards) rewardWidth += AddReward(rewards, w, dim, beside ? RewardCellW : 56);
             if (r.MoreRewardsText != null)
             {
                 var more = Ui.Text(rewards, "More", r.MoreRewardsText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter);
-                Ui.Size(more, Mathf.Max(24, more.preferredWidth), 24);
+                float moreWidth = Mathf.Max(24, more.preferredWidth);
+                Ui.Size(more, moreWidth, 24);
+                rewardWidth += moreWidth;
             }
             if (r.Claim != null)
             {
@@ -289,8 +300,8 @@ namespace Dravio.UI.Screens
                 bool primary = _vm.ClaimAll == null;
                 var claim = Ui.Button(foot, primary ? ButtonKind.Primary : ButtonKind.Secondary, r.Claim.LabelText, "quest.row.claim");
                 ActionBinder.Apply(claim, r.Claim);
-                Ui.FitWidth(claim, 120);
-                Ui.Size(claim, beside ? 120 : (float?)null, primary ? Tokens.TouchPrimary : Tokens.TouchMin);
+                Ui.FitWidth(claim, ActionW);
+                Ui.Size(claim, beside ? ActionW : (float?)null, primary ? Tokens.TouchPrimary : Tokens.TouchMin);
                 BottomCard.Slim(claim, primary ? 6 : 3);
                 var action = r.Claim;
                 claim.Clicked += () => ActionBinder.Run(Ctx, action, source: claim);
@@ -298,7 +309,7 @@ namespace Dravio.UI.Screens
             else if (r.Go != null)
             {
                 var go = Ui.Button(foot, ButtonKind.Secondary, r.Go.LabelText, "quest.row.go");
-                Ui.Size(go, beside ? 120 : (float?)null, Tokens.TouchMin);
+                Ui.Size(go, beside ? ActionW : (float?)null, Tokens.TouchMin);
                 BottomCard.Slim(go, 3);
                 string target = r.Go.Target;
                 go.Clicked += () => GoTo(target);
@@ -308,8 +319,9 @@ namespace Dravio.UI.Screens
                 string label = r.State == QuestRowState.Claimed ? Loc.Get("ui.quest.claimed") : r.LockText ?? "";
                 var state = Ui.Text(rt, "State", label, Tokens.TypeCaption, Tokens.TextSecondary,
                     beside ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft, true);
-                if (beside) Ui.Size(state, 120, Tokens.TouchMin);
+                if (beside) Ui.Size(state, ActionW, Tokens.TouchMin);
             }
+            return rewardWidth;
         }
 
         /// <summary>Biểu tượng loại nhiệm vụ: dùng lại icon HUD trên ô màu nhạt của loại đó.</summary>
@@ -329,7 +341,8 @@ namespace Dravio.UI.Screens
             return box;
         }
 
-        internal static void AddReward(RectTransform parent, RewardVM w, bool dim)
+        /// <summary>Thêm một ô thưởng; trả về bề rộng ô.</summary>
+        internal static float AddReward(RectTransform parent, RewardVM w, bool dim, float minWidth = 56)
         {
             var cell = Ui.Node("Reward_" + w.Id, parent);
             var column = Ui.Column(cell, 2, TextAnchor.UpperCenter);
@@ -345,7 +358,9 @@ namespace Dravio.UI.Screens
             }
             var amount = Ui.Text(cell, "Amount", w.AmountText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, true);
             Ui.Size(amount, null, 16);
-            Ui.Size(cell, Mathf.Max(56, amount.preferredWidth + 8), 40);
+            float width = Mathf.Max(minWidth, amount.preferredWidth + 8);
+            Ui.Size(cell, width, 40);
+            return width;
         }
 
         /// <summary>UI_quest_track: chỉ điều hướng. Đích là panel đảo thì đóng các màn để về đảo trước (H01 §6).</summary>

@@ -20,6 +20,15 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Cửa sổ game nổi, nút nổi khối và hình ảnh cho PvE, Tiến trình
+
+- Màn con thu về 92% màn hình, khung gỗ viền kem, giấy có vân và bảng gỗ tiêu đề. Phía sau là đảo mờ tối 50%, chụp đúng một khung rồi tắt camera nên không vẽ 3D liên tục. Màn tạo thủ lĩnh giữ toàn màn.
+- Nút và tab có chân nổi 3 dp, viền sáng ở cạnh trên và lún 2 dp khi nhấn, kể cả khi bật "Giảm chuyển động". Nút khóa nằm phẳng.
+- PvE có nền bản đồ đảo và đường đứt nét cong; `Chuẩn bị` màu mật ong ghim đáy. Màn chuẩn bị có chân dung rồng đối đầu kẻ địch. Tiến trình có ảnh Nhà chính.
+- Rút gọn câu chữ PvE, chuẩn bị trận, Tiến trình, Lịch sử đấu. Lịch sử hiện "Quặng thô" thay cho `ITM_010`.
+- Icon, chip không còn bị kéo thành bầu dục (`UiImage` không báo cỡ ưa thích của sprite); vùng cuộn chừa lề để không cắt mép chữ; hộp Tài nguyên một hàng mỗi loại.
+- Gồm cả phần sửa bố cục PvE, Nhiệm vụ của PR 359. `UiGameWindowTests` (PlayMode) và phần nhìn **chưa chạy trong Unity Editor**.
+
 ### 23/12/2026 · Bớt cấp phát bộ nhớ khi phát lại trận PvE
 
 - Số sát thương, hồi máu và khắc chế bay lên lấy từ 24 nhãn tạo sẵn lúc mở màn, không tạo và hủy giữa trận. Chữ của cả trận (số, tên kỹ năng, đồng hồ, số địch còn lại) ghép một lần lúc mở màn.
@@ -59,6 +68,14 @@
 - Test mới: normal mềm và cạnh hộp, continuity nền, source shader/material budget; PlayMode so cache material và nền cua cát, chưa chạy Editor. GameData + freeze, asset-imports, toolchain, hygiene và static shader test PASS cục bộ; yêu cầu CI chạy .NET. Unity 6000.6.10f1 chưa render/compile shader trong môi trường này. Đo Frame Debugger/Profiler (cùng HQ, cùng góc camera, cùng replay PVE_004, 30 FPS; Windows, Vulkan và GLES3), kiểm màu LCD/OLED và shadow tier trước nghiệm thu. Không có ảnh frame nguồn `image_53e2a3` trong lượt này, chỉnh theo mô tả/source. Medium vẫn dùng hard realtime shadow nhẹ + contact shadow mềm, High soft, Low blob, chưa đo răng cưa thật.
 - CI PR #365 (commit 8ab8108b): 15/15 static gate, 976 .NET pass / 2 skip, 8 Node test pass, IslandServer/Realtime/Realm integration và closed-alpha soak 20 phiên/3 phút PASS; Unity EditMode/PlayMode bị skip do thiếu license. Đã hợp nhất nhật ký với thay đổi song song từ #363/#364, giữ toàn bộ code VFX/UI của main; chạy lại gate trên head tích hợp.
 - Kiểm tra lại head tích hợp `104c3826`: [GameData và tài liệu](https://github.com/nldanh13/dravio/actions/runs/51291501721) và [Realm/closed-alpha](https://github.com/nldanh13/dravio/actions/runs/51291501727) đều PASS; Unity runner không có license. Ba gate yêu cầu và 2 test shader nguồn PASS cục bộ trên snapshot tích hợp. Giữ ghi chú QA/VFX/UI mới của main.
+
+### 23/12/2026 · Sửa 5 lỗi bố cục thấy trên ảnh chụp Unity
+
+- Nhiệm vụ: cột thưởng rộng theo dòng dài nhất, nút Nhận còn 104 dp, icon thưởng cuối không còn nằm dưới nút.
+- Kết quả PvE: đáy hộp luôn hai cột bằng nhau (Về đảo bên trái, việc chính bên phải) và ghim cả khi chữ phóng to; "▶ Xem lại" và hành động thứ ba (Đổi đội, hoặc Đánh lại khi có Màn kế tiếp) lên hàng tiêu đề.
+- Bản đồ PvE: vạch nối chỉ chạy giữa hai mép nút, nhãn NC ở màn 6, 11, 16 lệch khỏi vạch dọc, màn khóa có nền tròn kem xám, hai nút của thẻ nằm trong chân thẻ riêng.
+- Chuẩn bị: ô trống là thẻ kem sáng viền nét đứt. Trận đấu: sân chạm hai mép vùng an toàn, Bỏ qua là viên phụ 48 dp như Tạm dừng.
+- Thêm 5 test PlayMode trong `UiPveHatchFeelTests`. Chưa chạy Unity.
 
 ### 23/12/2026 · Màn khởi động, điều khoản và popup mạng cho Closed Testing
 

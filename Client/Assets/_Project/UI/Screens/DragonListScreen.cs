@@ -131,7 +131,7 @@ namespace Dravio.UI.Screens
             scroll.content = _grid;
 
             _pager = Ui.Node("Pager", _chrome.Safe);
-            Ui.Place(_pager, Ui.BottomLeft, new Vector2(Tokens.HudMargin, Tokens.HudMargin), new Vector2(264, Tokens.TouchMin));
+            Ui.Place(_pager, Ui.BottomLeft, new Vector2(_chrome.Margin, _chrome.Margin), new Vector2(264, Tokens.TouchMin));
             var prev = _prevPage = Ui.Button(_pager, ButtonKind.Icon, "‹", "dlist.page.prev");
             Ui.Place((RectTransform)prev.transform, Ui.MiddleLeft, Vector2.zero, new Vector2(48, 48));
             prev.Clicked += () => ChangePage(-1);

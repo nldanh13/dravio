@@ -19,7 +19,7 @@ namespace Dravio.UI.Screens
     /// </summary>
     public sealed class BagScreen : ViewBase
     {
-        const float Cell = 96, MinCell = 76, SearchH = 48;
+        const float Cell = 96, MinCell = 64, SearchH = 48;
         /// <summary>Lưới đúng 4 cột ở cả 16:9 lẫn 20:9; ô giãn theo bề ngang cột giữa. Màn quá hẹp mới bớt cột.</summary>
         const int Columns = 4;
         // Ba cột cố định 18% · 47% · 35% (đặc tả 22/12): tab dọc · lưới 4 cột · chi tiết.

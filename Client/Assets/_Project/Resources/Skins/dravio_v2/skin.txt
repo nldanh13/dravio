@@ -40,6 +40,14 @@ color.item.material = #7A6A55
 color.item.other = #8A6B4A
 # Màn khởi động cùng tông giấy ấm với các màn con; ProjectSettings (splash) dùng đúng mã này.
 color.boot.bg = #F5E6C8
+# Cửa sổ game nổi: gỗ mật ong, viền kem; bảng tiêu đề sáng để chữ nâu đọc rõ.
+color.frame.wood = #B98148
+color.frame.wood_dark = #7A4E26
+color.frame.plank = #E8C692
+color.frame.lip = #FFF3D2
+color.frame.paper_warm = #EBCF98
+color.button.edge = #A5681B
+color.backdrop.sea = #7FB9BE
 color.battle.bg = #DDEBC8
 color.battle.enemy = #F0C4B4
 color.rarity.Common = #7D7063

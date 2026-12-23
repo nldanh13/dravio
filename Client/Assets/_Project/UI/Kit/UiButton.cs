@@ -34,6 +34,9 @@ namespace Dravio.UI.Kit
         /// <summary>Icon HUD từ skin (nút tròn), null khi dùng ký hiệu chữ tạm.</summary>
         public Image IconArt;
         public Image Outline;
+        /// <summary>Chân nổi và viền sáng của nút (Ui.Bevel, Ui.Shine).</summary>
+        internal Shadow Edge;
+        internal Image Gloss;
         public Text Label;
         public Text Caption;
         internal float WidthFloor = Tokens.TouchMin;
@@ -177,6 +180,16 @@ namespace Dravio.UI.Kit
                     : Kind == ButtonKind.Flat && _selected ? Skin.Palette("color.selected", Color.white) : Color.white;
             }
             if (Background != null) Background.color = bg;
+            if (Edge != null)
+            {
+                // Nút khóa nằm phẳng: nhìn là biết chưa bấm được. Nút phẳng trong suốt thì không có chân.
+                bool raised = live || _pending;
+                Edge.enabled = raised && bg.a > 0.5f;
+                Edge.effectColor = _danger ? Color.Lerp(Tokens.DangerBg, Color.black, 0.35f)
+                    : Kind == ButtonKind.Primary ? Tokens.ButtonEdge
+                    : Color.Lerp(Skinned ? Tokens.BgRaised : bg, Tokens.FrameWoodDark, 0.5f);
+                if (Gloss != null) Gloss.enabled = Edge.enabled;
+            }
             if (Label != null) Label.color = fg;
             if (IconArt != null) IconArt.color = _enabled ? Color.white : new Color(1, 1, 1, 0.5f);
             if (Outline != null)
@@ -228,7 +241,15 @@ namespace Dravio.UI.Kit
         void Press(float target)
         {
             if (!isActiveAndEnabled) return;
-            if (_pending || DisplaySettings.ReducedMotion) { ResetPress(); return; }
+            if (_pending) { ResetPress(); return; }
+            if (DisplaySettings.ReducedMotion)
+            {
+                // Vẫn thấy nút lún xuống, chỉ bỏ phần co giãn.
+                ResetPress();
+                Sink(target < 1f ? SinkDepth : 0);
+                return;
+            }
+            Sink(target < 1f ? SinkDepth : 0);
             if (_press != null) StopCoroutine(_press);
             _press = null;
             _press = StartCoroutine(PressAnim(target));
@@ -255,8 +276,24 @@ namespace Dravio.UI.Kit
             _press = null;
         }
 
+        const float SinkDepth = 2;
+        float _sunk;
+
+        /// <summary>Mặt nút và chữ hạ xuống, chân nổi ngắn lại đúng bấy nhiêu: đáy nút đứng yên như phím bấm.</summary>
+        void Sink(float depth)
+        {
+            float move = depth - _sunk;
+            if (move == 0) return;
+            _sunk = depth;
+            var shift = new Vector2(0, -move);
+            if (Background != null) Background.rectTransform.anchoredPosition += shift;
+            if (Label != null && Label.transform.parent == transform) Label.rectTransform.anchoredPosition += shift;
+            if (Edge != null) Edge.effectDistance = new Vector2(0, depth - Ui.BevelDepth);
+        }
+
         void ResetPress()
         {
+            Sink(0);
             if (_press != null) StopCoroutine(_press);
             _press = null;
             transform.localScale = Vector3.one;
