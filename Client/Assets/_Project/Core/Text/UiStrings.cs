@@ -1201,7 +1201,7 @@ namespace Dravio.Core.Text
             add("ui.replay.crit", "Chí mạng", "Critical");
             add("ui.replay.counter", "Khắc chế", "Advantage");
             add("ui.replay.skip", "Bỏ qua", "Skip");
-            add("ui.replay.again", "⟲ Xem lại", "⟲ Replay");
+            add("ui.replay.again", "Xem lại", "Replay");
             add("ui.replay.defeated", "Gục", "Down");
             add("ui.local_pve.open", "PvE thật (ENGINE_V1, backend local)", "Real PvE (ENGINE_V1, local backend)");
             add("ui.local_pve.unavailable", "Backend local này chưa bật PvE. Chạy run-local.sh --serve-pve.", "This local backend does not serve PvE. Run run-local.sh --serve-pve.");

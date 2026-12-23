@@ -71,7 +71,7 @@ namespace Dravio.UI.Navigation
 #endif
         /// <summary>Đầu phiên (giây unix), đặt ở lần HUD đầu tiên; thẻ nhắc liên kết không hiện trong 60 giây đầu.</summary>
         public long SessionStart = -1;
-        /// <summary>Kết quả trận gần nhất (biên nhận battle.resolve) cho battle_replay và "⟲ Xem lại".</summary>
+        /// <summary>Kết quả trận gần nhất (biên nhận battle.resolve) cho battle_replay và "▶ Xem lại".</summary>
         public Dravio.Domain.Presenters.BattleOutcome LastBattle;
     }
 }

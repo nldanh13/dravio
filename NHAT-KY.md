@@ -43,6 +43,14 @@
 - `node Client/tools/summarize-playtest.mjs "<thư-mục>" --days 7`: báo cáo VI tutorial 11 bước, thời gian trung vị và cỡ mẫu, phiên/ngày ước tính, PvE 20 màn (chưa xác nhận ≠ thua, bỏ replay riêng), FPS/RAM, nhóm lỗi. Đọc schema 1, bỏ Editor, trùng nội dung, báo tệp lỗi; không upload, không in tên tệp/dữ liệu thô. Theo [hướng dẫn 7 ngày](Client/tools/ALPHA-7-DAY-TELEMETRY.md).
 - Snapshot nguồn main + patch: GameData (gồm freeze), readiness baseline, toolchain, imports, LQA, hygiene, player IO, lifetime, culture, Unity API/6, Android isolation/permissions và 6/6 test report PASS. Hai gate phụ thuộc .NET chưa chạy được cục bộ (thiếu SDK); yêu cầu CI chạy .NET/assembly gate trên PR. Không sửa UI layout, dữ liệu cân bằng hay freeze. Chưa có báo cáo từ tester, Unity build/PlayMode, APK/ADB, FPS thiết bị thật hoặc staging thật; chưa mở cổng Alpha production.
 
+### 23/12/2026 · Sửa 5 lỗi bố cục thấy trên ảnh chụp Unity
+
+- Nhiệm vụ: cột thưởng rộng theo dòng dài nhất, nút Nhận còn 104 dp, icon thưởng cuối không còn nằm dưới nút.
+- Kết quả PvE: đáy hộp luôn hai cột bằng nhau (Về đảo bên trái, việc chính bên phải) và ghim cả khi chữ phóng to; "▶ Xem lại" và hành động thứ ba (Đổi đội, hoặc Đánh lại khi có Màn kế tiếp) lên hàng tiêu đề.
+- Bản đồ PvE: vạch nối chỉ chạy giữa hai mép nút, nhãn NC ở màn 6, 11, 16 lệch khỏi vạch dọc, màn khóa có nền tròn kem xám, hai nút của thẻ nằm trong chân thẻ riêng.
+- Chuẩn bị: ô trống là thẻ kem sáng viền nét đứt. Trận đấu: sân chạm hai mép vùng an toàn, Bỏ qua là viên phụ 48 dp như Tạm dừng.
+- Thêm 5 test PlayMode trong `UiPveHatchFeelTests`. Chưa chạy Unity.
+
 ### 23/12/2026 · Màn khởi động, điều khoản và popup mạng cho Closed Testing
 
 - Từ lúc mở icon tới khi vào đảo dùng chung một khung giấy ấm: logo, việc đang làm, thanh tải. Thêm màn điều khoản lần đầu, trang đọc Điều khoản và Chính sách trong app, luồng yêu cầu xóa tài khoản ba bước (chỉ tạo nội dung để sao chép, chưa gửi vì chưa có máy chủ nhận).

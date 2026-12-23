@@ -32,6 +32,9 @@ namespace Dravio.UI.Theme
         /// <summary>Trái tim đặc, trắng để nơi gọi tô màu.</summary>
         public static Sprite Heart() => Build("heart", 16f, 0f);
 
+        /// <summary>Tam giác phát ▶ đặc, trắng để nơi gọi tô màu (không phụ thuộc font có ký tự này).</summary>
+        public static Sprite Play() => Build("play", 16f, 0f);
+
         public static Sprite CircleRing(float strokeDp) => Build("ring", 64f, strokeDp);
 
         // Temporary original line icons. Approved skin assets always take precedence.
@@ -241,6 +244,13 @@ namespace Dravio.UI.Theme
                     float u = (x + 0.5f - c) / half * 1.25f, v = (y + 0.5f - c) / half * 1.25f + 0.12f;
                     float q = u * u + v * v - 1f;
                     a = Mathf.Clamp01(0.5f - (q * q * q - u * u * v * v * v) * 12f);
+                }
+                else if (kind == "play")
+                {
+                    // Đỉnh trái (−0,7; ±0,85), mũi phải (0,85; 0): khoảng cách tới cạnh gần nhất.
+                    float u = (x + 0.5f - c) / half, v = Mathf.Abs(y + 0.5f - c) / half;
+                    float slant = ((0.85f - u) * 0.85f - v * 1.55f) / 1.768f;
+                    a = Mathf.Clamp01(0.5f + Mathf.Min(u + 0.7f, slant) * half);
                 }
                 px[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255));
             }
