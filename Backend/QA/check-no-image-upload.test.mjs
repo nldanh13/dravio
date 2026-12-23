@@ -29,3 +29,25 @@ test('preset-only identity: flags picker plugins, camera/gallery permissions and
   assert.ok(issues.some(p=>p.includes('nativegallery')));
   assert.ok(issues.some(p=>p.includes('multer')));
 });
+
+test('client file upload is allowed only in sources compiled solely into Editor/Development/QA builds',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'dravio-ugc-qa-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const client=join(dir,'Client'),backend=join(dir,'Backend');
+  mkdirSync(join(client,'Assets'),{recursive:true});mkdirSync(backend,{recursive:true});
+  const write=(name,value)=>writeFileSync(join(client,'Assets',name),value);
+  const upload='new MultipartFormFileSection("f", jpg, "s.jpg", "image/jpeg");';
+  write('QaReporter.cs','#if UNITY_EDITOR || DEBUG || DRAVIO_QA\nclass Qa { void S(){ '+upload+' } }\n#endif\n');
+  assert.deepEqual(checkNoImageUpload({client,backend}),[]);
+  write('Leak.cs','#if DEBUG\nclass A {}\n#endif\nclass B { void S(){ '+upload+' } }\n');
+  write('Else.cs','#if DRAVIO_QA\nclass A {}\n#else\nclass B { void S(){ '+upload+' } }\n#endif\n');
+  write('Plain.cs','class C { void S(){ '+upload+' } }');
+  write('QaCam.cs','#if DEBUG\nclass Q { WebCamTexture t; }\n#endif\n');
+  const issues=checkNoImageUpload({client,backend});
+  assert.deepEqual(issues,[
+    'Client/Assets/Else.cs: file upload in release-compiled source',
+    'Client/Assets/Leak.cs: file upload in release-compiled source',
+    'Client/Assets/Plain.cs: file upload in release-compiled source',
+    'Client/Assets/QaCam.cs: image picker/camera/gallery marker',
+  ]);
+});

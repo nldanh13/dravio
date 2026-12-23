@@ -5,7 +5,25 @@ import { readFileSync,readdirSync,existsSync } from 'node:fs';
 import { join,relative,resolve } from 'node:path';
 import { fileURLToPath,pathToFileURL } from 'node:url';
 const pkgNames=/(?:nativegallery|nativecamera|imagepicker|image-picker|filebrowser|nativefilepicker|simplefilebrowser|multer|busboy|formidable|express-fileupload|multiparty|connect-multiparty)/i;
-const clientSource=/(?:NativeGallery|NativeCamera|ImagePicker|WebCamTexture|UserAuthorization\.WebCam|PickVisualMedia|ACTION_GET_CONTENT|ACTION_PICK|ACTION_IMAGE_CAPTURE|UIImagePickerController|PHPickerViewController|NSPhotoLibraryUsageDescription|NSPhotoLibraryAddUsageDescription|NSCameraUsageDescription|android\.permission\.CAMERA|android\.permission\.READ_MEDIA_IMAGES|android\.permission\.READ_MEDIA_VISUAL_USER_SELECTED|android\.permission\.READ_EXTERNAL_STORAGE|UnityWebRequest\.Post\s*\([^)]*(?:MultipartFormFileSection|AddBinaryData)|MultipartFormFileSection|AddBinaryData\s*\()/;
+const clientSource=/(?:NativeGallery|NativeCamera|ImagePicker|WebCamTexture|UserAuthorization\.WebCam|PickVisualMedia|ACTION_GET_CONTENT|ACTION_PICK|ACTION_IMAGE_CAPTURE|UIImagePickerController|PHPickerViewController|NSPhotoLibraryUsageDescription|NSPhotoLibraryAddUsageDescription|NSCameraUsageDescription|android\.permission\.CAMERA|android\.permission\.READ_MEDIA_IMAGES|android\.permission\.READ_MEDIA_VISUAL_USER_SELECTED|android\.permission\.READ_EXTERNAL_STORAGE)/;
+// File upload from the client. Allowed only in sources compiled solely into
+// Editor/Development/QA builds (e.g. the internal bug reporter sending its own
+// screenshot); release builds must not ship any file upload path.
+const clientUpload=/(?:MultipartFormFileSection|AddBinaryData\s*\()/;
+const devOnly=/^\uFEFF?\s*#if\s+((?:UNITY_EDITOR|DEBUG|DEVELOPMENT_BUILD|DRAVIO_QA)(?:\s*\|\|\s*(?:UNITY_EDITOR|DEBUG|DEVELOPMENT_BUILD|DRAVIO_QA))*)\s*\r?\n/;
+function releaseCompiled(text){
+  const m=devOnly.exec(text);
+  if(!m)return true;
+  // The opening #if must enclose the whole file: its matching #endif is the last directive line.
+  let depth=0;const lines=text.split(/\r?\n/);let closedAt=-1;
+  for(let i=0;i<lines.length;i++){
+    const l=lines[i].trim();
+    if(/^#if\b/.test(l))depth++;
+    else if(/^#endif\b/.test(l)&&--depth===0){closedAt=i;break;}
+    else if(depth===1&&/^#(?:else|elif)\b/.test(l))return true;
+  }
+  return closedAt<0||lines.slice(closedAt+1).some(l=>l.trim()!=='');
+}
 const serverSource=/(?:multipart\/form-data|from\s+['"](?:multer|busboy|formidable|express-fileupload)['"]|express\.raw\s*\(|bodyParser\.raw\s*\(|data:image\/)/i;
 
 function walk(root,dir,visit){
@@ -30,8 +48,11 @@ export function checkNoImageUpload({client,backend}){
   walk(client,join(client,'Assets'),(path,dir)=>{
     const name=relative(client,path);
     if(pkgNames.test(path.split(/[\\/]/).pop()))errors.push('Client/'+name);
-    if(!dir&&/(?:\.cs|\.mm|\.m|\.java|\.kt|AndroidManifest\.xml|\.gradle|\.gradle\.kts|\.plist|\.xml)$/i.test(path)&&clientSource.test(readFileSync(path,'utf8')))
-      errors.push('Client/'+name+': image picker/camera/upload marker');
+    if(!dir&&/(?:\.cs|\.mm|\.m|\.java|\.kt|AndroidManifest\.xml|\.gradle|\.gradle\.kts|\.plist|\.xml)$/i.test(path)) {
+      const text=readFileSync(path,'utf8');
+      if(clientSource.test(text))errors.push('Client/'+name+': image picker/camera/gallery marker');
+      if(clientUpload.test(text)&&releaseCompiled(text))errors.push('Client/'+name+': file upload in release-compiled source');
+    }
   });
   walk(backend,backend,(path,dir)=>{
     if(dir)return;
