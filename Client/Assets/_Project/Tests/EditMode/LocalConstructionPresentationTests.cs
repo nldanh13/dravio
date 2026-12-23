@@ -191,7 +191,9 @@ namespace Dravio.Tests
             s.Jobs = Array.Empty<SliceSnapshot.JobRow>(); s.HqLevel = 25; s.Buildings[1].Level = 25;
             command = LocalP1Command.At(s, LocalP1Action.UpgradeBuilding, "farm");
             Assert.IsFalse(LocalBuildingQuote.TryGet(s, command, out _, out block));
-            Assert.AreEqual(LocalQuoteBlock.LevelUnavailable, block);
+            Assert.AreEqual(LocalP1Block.InvalidInput, command.Check(s, true));
+            Assert.AreEqual(LocalQuoteBlock.InvalidSelection, block);
+            s.Buildings[1].Level = 24; // Valid command so the independent version guard is reached.
             s.ConfigVersion = 2; command = LocalP1Command.At(s, LocalP1Action.UpgradeBuilding, "farm");
             Assert.IsFalse(LocalBuildingQuote.TryGet(s, command, out _, out block));
             Assert.AreEqual(LocalQuoteBlock.UnsupportedVersion, block);
