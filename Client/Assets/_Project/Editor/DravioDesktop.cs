@@ -209,6 +209,9 @@ namespace Dravio.Editor
                 throw new BuildFailedException("Chọn thư mục xuất game bên ngoài dự án Unity.");
             string boot = BootSceneSetup.EnsureBootScene();
             if (boot == null) return;
+            var normalDefines = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Standalone).Split(';');
+            if (Array.IndexOf(normalDefines, "DRAVIO_ALPHA_PLAYTEST") >= 0 || Array.IndexOf(normalDefines, Alpha) >= 0)
+                throw new BuildFailedException("Alpha defines must be scoped to the Alpha build menu.");
             if (alpha)
             {
                 // Do not distribute a QA endpoint, debug define, or a stale
@@ -228,7 +231,7 @@ namespace Dravio.Editor
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     scenes = new[] { boot }, target = target, locationPathName = path, options = BuildOptions.None,
-                    extraScriptingDefines = alpha ? new[] { Alpha } : null
+                    extraScriptingDefines = alpha ? new[] { Alpha, "DRAVIO_ALPHA_PLAYTEST" } : null
                 });
                 if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException("Build Dravio thất bại.");
                 EditorUtility.RevealInFinder(path);
@@ -245,6 +248,9 @@ namespace Dravio.Editor
         {
             string rid = Runtime(report.summary.platform);
             if (rid == null) return;
+            var defines = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Standalone).Split(';');
+            if (Array.IndexOf(defines, "DRAVIO_ALPHA_PLAYTEST") >= 0 || Array.IndexOf(defines, Alpha) >= 0)
+                throw new BuildFailedException("Do not persist Alpha defines in Player Settings.");
             if (PlayerSettings.GetScriptingBackend(NamedBuildTarget.Standalone) != ScriptingImplementation.Mono2x)
                 throw new BuildFailedException("Chọn Mono trong Player Settings cho bản desktop có máy chủ cục bộ.");
             // A fresh directory keeps old runtime files and anything unrelated

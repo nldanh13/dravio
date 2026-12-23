@@ -13,9 +13,21 @@ namespace Dravio.Core
         public const float FarRateHz = 15f;
 
         /// <summary>Khoảng cách camera đảo hiện tại; IslandCamera ghi mỗi khung. 0 = chưa có camera.</summary>
-        public static float CameraDistance;
+        static float _distance;
+        static bool _far;
+        public const float NearDistance = 100f;
+        public static float CameraDistance
+        {
+            get => _distance;
+            set
+            {
+                _distance = value;
+                if (value <= NearDistance) _far = false;
+                else if (value > FarDistance) _far = true;
+            }
+        }
 
-        public static bool Far => CameraDistance > FarDistance;
+        public static bool Far => _far;
 
         /// <summary>
         /// true khi đã đến nhịp cập nhật kế tiếp. <paramref name="next"/> là mốc riêng của từng đối tượng;

@@ -153,11 +153,16 @@ namespace Dravio.UI.Screens
                 var sp = top.HasValue ? cam.WorldToScreenPoint(top.Value) : Vector3.zero;
                 // Keep the existing root/bubble visibility rule. Collision handling
                 // applies only to the decorative nameplate, never its harvest action.
-                bool visible = top.HasValue && sp.z > 0 && !Covered(sp);
+                bool visible = top.HasValue && sp.z > 0 && cam.pixelRect.Contains(new Vector2(sp.x, sp.y)) && !Covered(sp);
                 if (it.Root.gameObject.activeSelf != visible) it.Root.gameObject.SetActive(visible);
                 if (!visible) continue;
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(_rect, sp, null, out var local);
                 it.Root.anchoredPosition = local;
+                if (!names || it.Bubble.gameObject.activeSelf)
+                {
+                    if (it.Pill.gameObject.activeSelf) it.Pill.gameObject.SetActive(false);
+                    continue;
+                }
                 // Nhãn đầy đủ (tên + cấp) thử giữa, lệch phải, lệch trái rồi dưới nóc trước khi rút gọn,
                 // để hai công trình sát nhau không làm một nhãn chỉ còn mỗi con số.
                 bool full = false;
@@ -197,7 +202,8 @@ namespace Dravio.UI.Screens
                 var top = _world.DragonTop(kv.Key);
                 if (!top.HasValue) continue;
                 var sp = cam.WorldToScreenPoint(top.Value);
-                if (sp.z <= 0) continue;
+                if (sp.z <= 0 || !cam.pixelRect.Contains(new Vector2(sp.x, sp.y)))
+                { kv.Value.group.alpha = 0f; continue; }
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(_rect, sp, null, out var local);
                 kv.Value.root.anchoredPosition = local;
                 bool covered = Covered(sp);

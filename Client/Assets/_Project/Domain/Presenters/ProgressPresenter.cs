@@ -81,7 +81,7 @@ namespace Dravio.Domain.Presenters
             }
             foreach (var st in rules.Pve.Stages)
                 if (st.UnlockHq == n)
-                    vm.Unlocks.Add(("pve", Loc.Format("ui.progress.u.pve", lang, ("name", st.Number + ". " + st.Name))));
+                    vm.Unlocks.Add(("pve", Loc.Format("ui.progress.u.pve", lang, ("name", st.Number + ". " + Loc.Get("ui.arena." + st.Id, lang)))));
             foreach (var (eh, grid) in rules.Expansions)
                 if (eh == n)
                     vm.Unlocks.Add(("island", Loc.Format("ui.progress.u.expansion", lang, ("n", grid.ToString()))));

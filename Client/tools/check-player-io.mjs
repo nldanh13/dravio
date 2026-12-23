@@ -31,6 +31,7 @@ export const prefsSaveAllowed = {
 };
 export const fileWriteAllowed = {
   'UI/Media/PortraitService.cs': 'ghi trong BackgroundWriter.Enqueue',
+  'UI/Navigation/AlphaPlaytestTelemetry.cs': 'only Alpha; Atomic called on BackgroundWriter.Enqueue, numeric report only',
   'App/Patching/PatchDownloader.cs': 'vài chục byte mỗi gói tải xong, trước khi vào chơi; nguồn CDN đang tắt',
   'App/QaBugReporter.cs': 'chỉ bản QA, khi người kiểm thử bấm gửi lỗi',
 };

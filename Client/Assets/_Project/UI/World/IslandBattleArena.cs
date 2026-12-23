@@ -117,8 +117,10 @@ namespace Dravio.UI.World
         {
             float scale = Mathf.Min(_canvas != null ? _canvas.scaleFactor : 1f,
                 1536f / Mathf.Max(size.x, size.y));
-            int w = Mathf.Max(2, Mathf.RoundToInt(size.x * scale));
-            int h = Mathf.Max(2, Mathf.RoundToInt(size.y * scale));
+            // Quantize the render target: a few pixels of layout movement should
+            // not destroy/recreate the GPU texture. Camera retains exact aspect.
+            int w = Mathf.Max(16, Mathf.CeilToInt(size.x * scale / 16f) * 16);
+            int h = Mathf.Max(16, Mathf.CeilToInt(size.y * scale / 16f) * 16);
             _camera.aspect = size.x / size.y;
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
             if (_target == null || w != _target.width || h != _target.height || !_target.IsCreated())
