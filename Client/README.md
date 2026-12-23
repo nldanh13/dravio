@@ -63,9 +63,13 @@ godot --headless --path Client -s res://tools/build_models.gd -- DRG_001 BLD_001
 
 Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 
+## Sửa hiệu ứng trận
+
+Mỗi kỹ năng là một mẫu hình × màu nguyên tố. Mẫu chọn theo mục tiêu của kỹ năng trong `tools/generate-catalog.mjs`; màu, hạt và độ gai của từng nguyên tố ở `BattleEffects.style`; hình vẽ bằng công thức trong `shaders/battle_fx.gdshader`. Trần 20 hệ hạt và 300 hạt có test giữ.
+
 ## Đã có
 
-Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, bảy chuyển động), xây và nâng công trình, thu hoạch, cho rồng ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, trang bị, di truyền), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), cài đặt, tiếng Việt và tiếng Anh, nhạc ngày, đêm và trận, tiếng biển, 21 hiệu ứng âm thanh, rung, bản APK, tự nối lại và gửi lại lệnh dang dở đúng một lần.
+Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, bảy chuyển động), xây và nâng công trình, thu hoạch, cho rồng ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, trang bị, di truyền), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ với hiệu ứng theo kiểu kỹ năng và nguyên tố, cảnh báo chiêu của trùm, kết quả, lịch sử đấu), cài đặt, tiếng Việt và tiếng Anh, nhạc ngày, đêm và trận, tiếng biển, 21 hiệu ứng âm thanh, rung, bản APK, tự nối lại và gửi lại lệnh dang dở đúng một lần.
 
 ## Chưa có
 

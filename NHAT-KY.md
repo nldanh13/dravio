@@ -13,6 +13,14 @@
 
 **Giới hạn hiện tại.** Chỉ có đảo cá nhân P1. APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 23/12/2026 · Hiệu ứng kỹ năng, camera và cách đọc trận PvE
+
+- Mỗi kỹ năng có hiệu ứng theo kiểu ra đòn (phun quạt, vòng lan, nổ tại chỗ, vuốt, đạn bay, dải sáng, hào quang) và theo chín nguyên tố. Đòn gần lao tới mục tiêu. Kỹ năng trúng nhiều con giờ là một lượt, không còn lặp tên trên từng mục tiêu.
+- Camera tự lấy khung một lần theo đội hình và cỡ màn, nên trận một đấu một không còn nhỏ. Giữa trận vẫn không zoom; chỉ rung khi chí mạng và khi trùm vào pha, tắt khi giảm chuyển động.
+- Trùm có vùng cảnh báo và dòng chữ trước mỗi pha, đúng `telegraph_seconds`. Thêm thanh máu tổng của địch, vệt máu vừa mất, ba nút 1×, 2×, 4× và dấu ✕ khi rồng gục. Sát thương cùng nhịp trên một mục tiêu được cộng thành một số.
+- Kẻ địch được gộp lưới nên cảnh đông nhất đo được giảm từ 353 còn 303 lượt vẽ dù thêm hiệu ứng.
+- Không đổi luật trận, số liệu hay máy chủ. Chưa thử trên điện thoại thật; chưa có tiếng cảnh báo riêng cho trùm.
+
 ## 23/12/2026 · Âm thanh, bản Android, màn 20:9 và tiếng Anh
 
 - Game có nhạc đảo ngày và đêm, nhạc trận, tiếng biển và 21 hiệu ứng, đều tổng hợp bằng `Client/tools/build-audio.mjs` nên không vướng bản quyền. Cài đặt thêm Tắt hết âm thanh và Rung. Màn PvE có nhạc trận và tiếng đòn đánh.

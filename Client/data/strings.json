@@ -1243,6 +1243,18 @@
   "Đang xử lý trận…",
   "Resolving battle…"
  ],
+ "ui.battle.phase.self_atk_buff": [
+  "{name} đang tụ sức tấn công!",
+  "{name} is powering up its attack!"
+ ],
+ "ui.battle.phase.self_heal": [
+  "{name} đang hồi sinh lực!",
+  "{name} is recovering health!"
+ ],
+ "ui.battle.phase.self_shield": [
+  "{name} đang dựng giáp!",
+  "{name} is raising a shield!"
+ ],
  "ui.battle.reaction.REA_001": [
   "Điện giật (Thủy → Lôi)",
   "Shock (Water → Lightning)"

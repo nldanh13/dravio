@@ -35,8 +35,8 @@ func _card(state: IslandState) -> Control:
 	var info: VBoxContainer = UiKit.column(8)
 	info.add_child(UiKit.paragraph(_stage.title(), "HeadingLabel", 300))
 	info.add_child(UiKit.paragraph(I18n.t("ui.arena.desc." + _stage.id), "SoftLabel", 300))
-	if _stage.boss_phases > 0:
-		info.add_child(UiKit.label(I18n.t("ui.pve.boss", {"n": str(_stage.boss_phases)}), "ErrorLabel"))
+	if not _stage.boss_phases.is_empty():
+		info.add_child(UiKit.label(I18n.t("ui.pve.boss", {"n": str(_stage.boss_phases.size())}), "ErrorLabel"))
 	var foes: HFlowContainer = HFlowContainer.new()
 	foes.add_theme_constant_override("h_separation", 14)
 	for foe: PveCatalog.Foe in _stage.foes:

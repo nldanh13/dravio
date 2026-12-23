@@ -15,7 +15,8 @@ func test_catalog_has_every_text_and_enemy() -> void:
 		for foe: PveCatalog.Foe in stage.foes:
 			check(I18n.has_key("ui.arena." + foe.enemy.id) and Art.element(foe.enemy.element) != null, foe.enemy.id)
 			var model: EnemyModel = EnemyModel.new(foe.enemy)
-			check(model.get_child_count() > 5 and model.height > 0.5, "model of " + foe.enemy.id)
+			var body: Mesh = (model.get_node("Body") as MeshInstance3D).mesh
+			check(body.get_surface_count() <= 8 and body.get_aabb().size.y > 0.5 and model.height > 0.5, "model of " + foe.enemy.id)
 			model.free()
 	for tactic: String in PveRules.TACTICS:
 		check(I18n.has_key("ui.prep.tactic." + tactic), tactic)
@@ -85,7 +86,6 @@ func test_replay_folds_to_the_settled_result() -> void:
 	fast.advance(fast.end_tick())
 	equal(fast.hp, replay.hp, "skipping reaches the same health")
 	for event: BattleState.Event in battle.events:
-		check(not BattleReplay.caption(event).is_empty(), "caption")
 		check(replay.target_of(event) >= 0 and replay.actor_of(event) >= 0, "known units")
 	var dealt: int = 0
 	var rows: Dictionary[String, BattleReplay.Contribution] = BattleReplay.contributions(battle)
@@ -117,6 +117,97 @@ func test_replay_ignores_hits_on_the_fallen_and_clamps_heals() -> void:
 	equal(replay.advance(13).size(), 0, "nothing happens to the fallen")
 
 
+func test_moves_group_one_strike_on_many_targets() -> void:
+	var battle: BattleState = _team_battle()
+	battle.events = [
+		_event(5, "A", "enemy", 10, false, "SKL_017", 0), _event(5, "A", "enemy", 0, false, BattleReplay.DODGE, 1),
+		_event(5, "enemy", "A", 4, false, BattleReplay.REFLECT, 0), _event(5, "B", "enemy", 6, false, "", 0), _event(9, "A", "enemy", 3, false, "", 0),
+	]
+	var replay: BattleReplay = BattleReplay.new(battle)
+	equal(replay.moves.size(), 4, "sweep, reflect, bite, later bite")
+	equal(replay.moves[0].targets, PackedInt32Array([2, 3]), "a dodge stays in the sweep")
+	equal(replay.moves[0].skill_id, "SKL_017", "the dodge does not rename the skill")
+	equal(replay.moves[1].skill_id, BattleReplay.REFLECT, "a reflected hit is its own move")
+	equal(replay.moves[2].actor, 1, "each dragon has its own move")
+
+
+func test_boss_phases_match_the_stage_data() -> void:
+	var battle: BattleState = _team_battle()
+	battle.stage_id = "PVE_008"
+	battle.events = [_event(40, "enemy", "enemy", 0, false, "", 0), _event(44, "enemy", "enemy", 0, false, "SKL_027", 0), _event(90, "enemy", "enemy", 0, false, "", 0)]
+	for event: BattleState.Event in battle.events:
+		event.cast = true
+	var moves: Array[BattleReplay.Move] = BattleReplay.new(battle).moves
+	equal(moves[0].phase.action, "self_atk_buff", "first phase")
+	check(moves[1].phase == null, "a skill is not a phase")
+	equal(moves[2].phase.action, "self_shield", "second phase")
+	for stage: PveCatalog.Stage in PveCatalog.p1().stages:
+		for phase: PveCatalog.Phase in stage.boss_phases:
+			check(phase.telegraph > 0.0 and I18n.has_key("ui.battle.phase." + phase.action), stage.id + " " + phase.action)
+
+
+func test_notes_add_up_same_tick_hits() -> void:
+	var battle: BattleState = _team_battle()
+	battle.events = [
+		_event(5, "A", "enemy", 10, false, "", 0), _event(5, "B", "enemy", 7, false, "", 0), _event(5, "A", "enemy", 20, false, "", 0),
+		_event(5, "B", "enemy", 0, false, "", 0), _event(5, "B", "enemy", 0, false, "", 1), _event(5, "enemy", "A", 0, false, BattleReplay.DODGE, 0),
+	]
+	battle.events[2].crit = true
+	var replay: BattleReplay = BattleReplay.new(battle)
+	var notes: Array[BattleReplay.Note] = replay.notes(replay.advance(5))
+	equal(notes.size(), 4, "sum, critical, blocked elsewhere, dodge")
+	equal(notes[0].amount, 17, "plain hits add up")
+	equal(notes[1].tone, BattleReplay.Tone.CRIT, "a critical hit stands alone")
+	equal(notes[2].unit, 3, "blocked shows only where no health was lost")
+	for note: BattleReplay.Note in notes:
+		check(not (note.number() + note.word()).is_empty(), "a note is never blank")
+
+
+func test_camera_keeps_everyone_clear_of_the_hud() -> void:
+	var battle: BattleState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).receipt.battle
+	for id: String in ["PVE_001", "PVE_020"]:
+		battle.stage_id = id
+		battle.enemy_maxima = []
+		for foe: PveCatalog.Foe in PveCatalog.p1().stage(id).foes:
+			battle.enemy_maxima.append(100)
+		var arena: BattleArena = BattleArena.new(BattleReplay.new(battle))
+		for aspect: float in [4.0 / 3.0, 16.0 / 9.0, 20.0 / 9.0]:
+			var free: Rect2 = Rect2(0.03, 0.13, 0.94, 0.73)
+			arena.frame(aspect, free)
+			var look: Transform3D = Transform3D(arena.effects.facing, arena.camera.position).affine_inverse()
+			for actor: BattleActor in arena.actors:
+				for lift: float in [0.0, actor.height]:
+					var seen: Vector3 = look * (actor.position + Vector3(0, lift, 0))
+					var half: Vector2 = Vector2(aspect, 1.0) * tan(deg_to_rad(BattleArena.FOV / 2.0))
+					var at: Vector2 = Vector2(seen.x, -seen.y) / -seen.z / half * 0.5 + Vector2.ONE * 0.5
+					check(free.grow(0.005).has_point(at), "%s at %.2f: a unit is at %s" % [id, aspect, at])
+		arena.free()
+
+
+func test_every_skill_has_an_effect_within_budget() -> void:
+	check(BattleEffects.EMITTERS <= 20 and BattleEffects.EMITTERS * BattleEffects.BITS_EACH <= 300, "particle budget")
+	var known: PackedStringArray = ["cone", "nova", "burst", "strike", "projectile", "beam", "pulse", "aura", "proc"]
+	for id: String in (load(PveCatalog.PATH) as JSON).data["skills"]:
+		check(known.has(PveCatalog.p1().skill(id).shape), id)
+	var effects: BattleEffects = BattleEffects.new()
+	Session.add_child(effects)
+	for i: int in 60:
+		effects.splash(Vector3.ZERO, BattleEffects.style("fire"), 1.0, 1.0)
+		effects.star(Vector3.ZERO, 1.0, BattleEffects.style("ice"), 1.0)
+	equal(effects.busy_count(), BattleEffects.EMITTERS + BattleEffects.SHEETS, "the pools never grow")
+	effects.free()
+
+
+func _team_battle() -> BattleState:
+	var battle: BattleState = BattleState.new()
+	battle.stage_id = "PVE_006"
+	battle.team = ["A", "B"]
+	battle.hp_max = {"A": 100, "B": 100}
+	battle.enemy_maxima = [100, 100]
+	battle.seconds = 60
+	return battle
+
+
 func _dragon(id: String, level: int, element: String) -> DragonState:
 	var dragon: DragonState = DragonState.new()
 	dragon.id = id
@@ -127,11 +218,14 @@ func _dragon(id: String, level: int, element: String) -> DragonState:
 	return dragon
 
 
-func _event(tick: int, actor: String, target: String, amount: int, heal: bool = false) -> BattleState.Event:
+func _event(tick: int, actor: String, target: String, amount: int, heal: bool = false, skill: String = "", foe: int = 0) -> BattleState.Event:
 	var event: BattleState.Event = BattleState.Event.new()
 	event.tick = tick
 	event.actor = actor
 	event.target = target
 	event.amount = amount
 	event.heal = heal
+	event.skill_id = skill
+	event.enemy_index = foe
+	event.enemy_actor_index = 0 if actor == "enemy" else -1
 	return event

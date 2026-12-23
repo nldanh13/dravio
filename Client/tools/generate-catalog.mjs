@@ -124,19 +124,30 @@ const catalog = {
   },
   quests,
 };
+// Mẫu hiệu ứng của kỹ năng theo cách chọn mục tiêu (AN04 §4.1). Đòn một mục tiêu tầm dưới 3 ô là đánh gần.
+const SHAPES = {
+  cone_3_tiles: 'cone', enemy_cone: 'cone', enemy_circle_self: 'nova', radius_2_tiles: 'nova', enemy_circle_target: 'burst', allies_circle_self: 'pulse', self: 'aura',
+  lowest_hp_ally: 'beam', lowest_hp_other_ally: 'beam', highest_missing_hp_ally: 'beam', highest_atk_ally: 'beam', nearest_other_ally: 'beam', frontline_ally_pair: 'beam',
+};
+const shape = s => {
+  if (s.kind !== 'active') return 'proc';
+  const known = SHAPES[s.target] ?? (s.target.includes('enemy') ? s.range_tiles < 3 ? 'strike' : 'projectile' : null);
+  if (!known) throw Error('No effect shape for ' + s.id);
+  return known;
+};
 // Dữ liệu trận PvE để riêng: chỉ màn đánh PvE nạp tệp này.
 const pveStages = data('pve_stages').filter(isP1).map(s => ({
   id: s.id, unlock_hq: s.unlock_hq, previous: s.previous_stage_id ?? '', level: s.recommended_dragon_level, team: s.recommended_team_size,
   foes: s.enemy_lineup.map(e => ({ id: e.enemy_id, level: e.level })), first_win: reward(s.first_win), repeat_win: reward(s.repeat_win),
-  boss_phases: s.boss_phase_config?.length ?? 0, environment: s.battlefield.environment_id, timeout: s.timeout_seconds,
+  boss_phases: (s.boss_phase_config ?? []).map(p => ({ action: p.action, telegraph: p.telegraph_seconds })), environment: s.battlefield.environment_id, timeout: s.timeout_seconds,
 }));
 const foes = new Set(pveStages.flatMap(s => s.foes.map(f => f.id)));
 const pve = {
   _comment: catalog._comment,
   stages: pveStages,
-  enemies: data('enemies').filter(e => foes.has(e.id)).map(e => ({ id: e.id, element: e.primary_element, boss: e.boss })),
+  enemies: data('enemies').filter(e => foes.has(e.id)).map(e => ({ id: e.id, element: e.primary_element, boss: e.boss, ranged: e.basic_attack.range_tiles > 2 })),
   matchups: Object.fromEntries(data('elements').map(e => [e.id, Object.fromEntries(Object.entries(e.matchups).filter(([, v]) => v !== 1))])),
-  skills: Object.fromEntries(data('skills').filter(isP1).map(s => [s.id, text(`skills.${s.id}.name`)])),
+  skills: Object.fromEntries(data('skills').filter(isP1).map(s => [s.id, { name: text(`skills.${s.id}.name`), shape: shape(s), effect: s.effect }])),
 };
 for (const [name, content] of [['catalog', catalog], ['pve', pve]]) {
   const file = new URL(`../data/${name}.json`, import.meta.url), json = JSON.stringify(content, null, 1) + '\n';

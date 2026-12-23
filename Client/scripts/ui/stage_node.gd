@@ -15,7 +15,7 @@ func _init(stage: PveCatalog.Stage, state: IslandState, chosen: bool, action: Ca
 	_won = state.pve.first_wins.has(stage.id)
 	_locked = not PveRules.is_unlocked(stage, state)
 	_next = PveRules.next_stage(state) == stage and not _won
-	_boss = stage.boss_phases > 0
+	_boss = not stage.boss_phases.is_empty()
 	_number = str(stage.number)
 	name = "Stage" + _number
 	theme_type_variation = "GhostButton"
