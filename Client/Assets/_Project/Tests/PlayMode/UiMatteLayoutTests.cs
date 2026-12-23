@@ -253,6 +253,45 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
+        public IEnumerator Profile_shows_its_tabs_in_simple_mode_without_changing_the_saved_mode()
+        {
+            string pref = "dprof.mode." + _ctx.Uid;
+            string saved = PlayerPrefs.GetString(pref, null);
+            PlayerPrefs.DeleteKey(pref);
+            try
+            {
+                yield return Open("dragon_profile?id=DRG_A2");
+                foreach (var id in new[] { "overview", "genes", "skills", "gear" })
+                {
+                    var tab = Dp(Node("dprof.tab." + id));
+                    Assert.GreaterOrEqual(tab.width, 47.5f, id);
+                    Assert.GreaterOrEqual(tab.height, 47.5f, id);
+                }
+                Assert.IsEmpty(Live("dprof.ov.combat"), "mặc định vẫn là Đơn giản");
+                Node("dprof.tab.overview").GetComponent<UiButton>().SimulateClick();
+                yield return null;
+                Assert.IsEmpty(Live("dprof.ov.combat"), "chạm Tổng quan không tự bật Chi tiết");
+
+                foreach (var (id, content) in new[] { ("genes", "dprof.gen.parents"), ("skills", "dprof.sk.slots"), ("gear", "dprof.gear.preset") })
+                {
+                    yield return Open("dragon_profile?id=DRG_A2");
+                    Node("dprof.tab." + id).GetComponent<UiButton>().SimulateClick();
+                    yield return null;
+                    Node(content);
+                }
+                Assert.IsFalse(PlayerPrefs.HasKey(pref), "xem tab không đổi chế độ đã nhớ");
+
+                yield return Open("dragon_profile?id=DRG_P1");
+                Assert.IsEmpty(Live("dprof.tabs"), "rồng bảo tồn chỉ có Tổng quan");
+            }
+            finally
+            {
+                if (string.IsNullOrEmpty(saved)) PlayerPrefs.DeleteKey(pref);
+                else PlayerPrefs.SetString(pref, saved);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Profile_skill_cells_have_icons_and_gear_presets_stay_on_one_row()
         {
             yield return Open("dragon_profile?id=DRG_A2&tab=skills");

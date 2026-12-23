@@ -20,6 +20,12 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Bốn tab Hồ sơ rồng chạm được ngay khi mở
+
+- Bot QA báo thiếu `dprof.tab.overview / genes / skills / gear` vì chế độ Đơn giản (mặc định) ẩn cả cột tab. Tên nút vẫn đúng.
+- Sau hướng dẫn, cột tab hiện ở cả hai chế độ. Mặc định vẫn là Đơn giản theo `dragon_disclosure_policy`; "Chi tiết rồng" thêm chỉ số chiến đấu. Xem tab khác không đổi chế độ đã nhớ. Rồng bảo tồn vẫn chỉ có Tổng quan.
+- Thêm ca PlayMode trong `UiMatteLayoutTests`. Ca này và bốn màn 12–15 của bot **chưa chạy lại trong Unity Editor**.
+
 ### 23/12/2026 · Khoảnh khắc nở trứng
 
 - Nhận rồng giờ mở lớp phủ toàn màn thay cho hộp thoại: nền tối 65%, trứng lắc hai nhịp, ánh vàng ấm bung ra, chân dung rồng con hiện rồi tới thẻ tên, độ hiếm, nguyên tố và nơi rồng vào. Dài 2,5 giây, chạm bất kỳ đâu hoặc Back để tua.
