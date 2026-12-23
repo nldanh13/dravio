@@ -1,6 +1,7 @@
 #if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Dravio.Core.Network;
 using Dravio.Core.Procedural;
 using Dravio.Domain.Presenters;
@@ -22,6 +23,8 @@ namespace Dravio.UI.World
         readonly bool _demo;
         readonly Actor[] _actors;
         readonly List<Mesh> _meshes = new List<Mesh>();
+        // Impact amounts of a server replay, built once with the stage. The Demo screen draws its own numbers.
+        readonly Dictionary<long, string> _amounts = new Dictionary<long, string>();
         readonly Transform _stage;
         readonly RawImage _image;
         readonly Camera _camera;
@@ -65,10 +68,23 @@ namespace Dravio.UI.World
                 for (int i = 0; i < _actors.Length; i++)
                     _actors[i] = new Actor(this, read, i, portraits?.Get(playback.Replay.Entities[i].Ref));
                 foreach (var ev in playback.Replay.Events)
+                {
                     if (ev.Kind == BattleReplayV1.Kind.Move) _actors[ev.Entity].Moves.Add(ev);
+                    else if (!_demo && (ev.Kind == BattleReplayV1.Kind.Hit || ev.Kind == BattleReplayV1.Kind.Heal)) AmountText(ev);
+                }
                 Render(null, 0);
             }
             catch { Dispose(); throw; }
+        }
+
+        string AmountText(BattleReplayV1.Event ev)
+        {
+            if ((ev.Flags & BattleReplayV1.HitMiss) != 0) return "×";
+            bool heal = ev.Kind == BattleReplayV1.Kind.Heal, critical = (ev.Flags & BattleReplayV1.HitCrit) != 0;
+            long key = (long)ev.Amount * 4 + (heal ? 2 : 0) + (critical ? 1 : 0);
+            if (!_amounts.TryGetValue(key, out string text))
+                _amounts[key] = text = (heal ? "+" : "-") + ev.Amount.ToString(CultureInfo.InvariantCulture) + (critical ? "!" : "");
+            return text;
         }
 
         static Transform Node(string name, Transform parent)
@@ -169,7 +185,7 @@ namespace Dravio.UI.World
                         case BattleReplayV1.Kind.Heal:
                             if ((ev.Flags & (BattleReplayV1.HitDot | BattleReplayV1.HitReflect)) == 0)
                                 _actors[ev.Source].Strike(ev);
-                            _actors[ev.Entity].Impact(ev);
+                            _actors[ev.Entity].Impact(ev, _demo ? null : AmountText(ev));
                             AddCue(ev);
                             break;
                         case BattleReplayV1.Kind.Defeat:

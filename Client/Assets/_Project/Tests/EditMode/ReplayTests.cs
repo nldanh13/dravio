@@ -97,6 +97,68 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Float_label_joins_skill_amount_and_tag()
+        {
+            var o = Fight(FakeIsland.Create(Now), "label", "PVE_004", "DRG_A2", "DRG_A3");
+            var vm = ReplayPresenter.Frame(FakeIsland.Create(Now), o, -1, ReplayPresenter.EndTick(o), Lang.Vi, R);
+            Assert.IsTrue(vm.Floats.Any(f => f.Tag != null), "trận mẫu phải có chí mạng hoặc khắc chế");
+            foreach (var f in vm.Floats)
+            {
+                string line = f.Tag != null ? f.Text + " " + f.Tag : f.Text;
+                Assert.AreEqual(f.Skill == null ? line : line == "" ? f.Skill : f.Skill + "  " + line, f.Label);
+            }
+        }
+
+        [Test]
+        public void Warmed_replay_reuses_every_line_and_clock()
+        {
+            var s = FakeIsland.Create(Now);
+            var o = Fight(s, "warm", "PVE_004", "DRG_A2", "DRG_A3");
+            var vm = new ReplayFrameVM { ClockSuffix = " / " + ReplayPresenter.Clock(ReplayPresenter.EndTick(o)) };
+            ReplayPresenter.Warm(s, o, Lang.Vi, R, vm);
+            Assert.IsEmpty(vm.Floats, "mở màn không phát trước số nào");
+            int end = ReplayPresenter.EndTick(o);
+            var first = ReplayPresenter.Frame(s, o, -1, end, Lang.Vi, R, vm).Floats.ToArray();
+            string clock = vm.TimerText;
+            Assert.AreEqual(o.Log.Count, first.Length);
+            StringAssert.EndsWith(" / " + ReplayPresenter.Clock(end), clock);
+            ReplayPresenter.Frame(s, o, end, 0, Lang.Vi, R, vm);
+            var again = ReplayPresenter.Frame(s, o, -1, end, Lang.Vi, R, vm).Floats.ToArray();
+            for (int i = 0; i < first.Length; i++) Assert.AreSame(first[i], again[i]);
+            Assert.AreSame(clock, vm.TimerText);
+        }
+
+#if !UNITY_5_3_OR_NEWER // Bộ đếm theo luồng của .NET; trong Unity dùng cảnh pve_battle_4x của Playtester.
+        [Test]
+        public void Warmed_replay_allocates_nothing_while_playing()
+        {
+            var s = FakeIsland.Create(Now);
+            var warmup = Fight(s, "gc", "PVE_004", "DRG_A2", "DRG_A3");
+            Played(s, warmup); // Lượt đầu để JIT biên dịch.
+            Assert.AreEqual(0, Played(s, warmup));
+        }
+
+        static long Played(IslandState s, BattleOutcome o)
+        {
+            var vm = new ReplayFrameVM();
+            ReplayPresenter.Warm(s, o, Lang.Vi, R, vm);
+            var play = DemoReplay.Playback(o, R);
+            var events = new System.Collections.Generic.List<Dravio.Core.Network.BattleReplayV1.Event>(64);
+            int end = ReplayPresenter.EndTick(o), shown = 0;
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int t = 0; t <= end; t++)
+            {
+                events.Clear();
+                play.AdvanceTo(t, events);
+                shown += ReplayPresenter.Frame(s, o, t - 1, t, Lang.Vi, R, vm).Floats.Count;
+            }
+            long bytes = System.GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.AreEqual(o.Log.Count, shown);
+            return bytes;
+        }
+#endif
+
+        [Test]
         public void Speed_cycles()
         {
             Assert.AreEqual(2, ReplayPresenter.NextSpeed(1));

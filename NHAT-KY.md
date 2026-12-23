@@ -20,6 +20,13 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Bớt cấp phát bộ nhớ khi phát lại trận PvE
+
+- Số sát thương, hồi máu và khắc chế bay lên lấy từ 24 nhãn tạo sẵn lúc mở màn, không tạo và hủy giữa trận. Chữ của cả trận (số, tên kỹ năng, đồng hồ, số địch còn lại) ghép một lần lúc mở màn.
+- Tiếng đánh được dựng lúc mở trận thay vì ở đòn đầu tiên. Cảnh đảo đang bị che không còn tự làm mới mỗi giây; về đảo thì làm mới ngay.
+- Đo ngoài Unity với trận mẫu PVE_004: phần tính chữ và diễn biến từ 59/270 bước có cấp phát (30,9 KB) xuống 0. Công thức và kết quả trận không đổi.
+- Số đo thật của cảnh `pve_battle_4x` **chưa chạy lại**: cần mở Unity chạy Bot QA Playtest.
+
 ### 23/12/2026 · Tổng kiểm tra UI trước Alpha: tám màn P1
 
 - Hộp thư, Kỹ năng và hộp Cường hóa: nút chính ghim dưới khung, không còn nằm cuối vùng cuộn. Huy hiệu số ở tab thư và nhãn "Đã thả" trong Sách rồng không đè lên chữ hay chân dung.

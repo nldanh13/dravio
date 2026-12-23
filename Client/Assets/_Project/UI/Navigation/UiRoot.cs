@@ -509,6 +509,7 @@ namespace Dravio.UI.Navigation
             }
             // Camera 3D/HUD phía sau màn toàn phần không cần vẽ (C-06). Nhãn cảnh (L0) cũng ẩn: ngoài đảo chỉ còn màn.
             _layers[(int)Layer.Hud].gameObject.SetActive(_stack.Count == 0);
+            bool returning = _stack.Count == 0 && !_layers[(int)Layer.Scene].gameObject.activeSelf;
             _layers[(int)Layer.Scene].gameObject.SetActive(_stack.Count == 0);
             if (_world != null && _world.Camera != null)
             {
@@ -516,6 +517,7 @@ namespace Dravio.UI.Navigation
                 if (_stack.Count == 0) RestoreIslandCamera();
                 else _world.Camera.InputEnabled = false;
             }
+            if (returning && _scene != null) _scene.Refresh();
         }
 
         void OpenPanel(DeepLink link, Type type)
@@ -926,7 +928,8 @@ namespace Dravio.UI.Navigation
             TrackSystem();
             if (_banner != null) _banner.Tick();
             if (_system != null) _system.Refresh();
-            if (_scene != null) _scene.Tick();
+            // Màn toàn phần (trận đấu…) che kín đảo: khỏi dựng lại nhãn và công trình mỗi giây, lúc về đảo mới làm mới.
+            if (_scene != null && _scene.isActiveAndEnabled) _scene.Tick();
             if (_hud != null && _hud.isActiveAndEnabled) _hud.Tick();
             if (_panel != null) _panel.Tick();
             if (_stack.Top != null && _screenViews.TryGetValue(_stack.Top, out var top)) top.Tick();

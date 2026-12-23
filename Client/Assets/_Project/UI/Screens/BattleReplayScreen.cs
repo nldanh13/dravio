@@ -33,11 +33,21 @@ namespace Dravio.UI.Screens
         readonly UiButton[] _speed = new UiButton[3];
         readonly List<(RectTransform rt, ProgressBar hp, Text name, Image cross, string id)> _cards =
             new List<(RectTransform, ProgressBar, Text, Image, string)>();
-        readonly List<(RectTransform rt, float born, int target)> _floats = new List<(RectTransform, float, int)>();
+        /// <summary>Số nhãn nổi tối đa cùng lúc. Tạo đủ khi mở màn rồi dùng lại, không Instantiate/Destroy giữa trận.</summary>
+        const int MaxFloats = 24;
+        sealed class FloatLabel
+        {
+            public RectTransform Rt;
+            public Text Text;
+            public float Born;
+            public int Target;
+        }
+        // Đang bay, cũ trước mới sau; và các nhãn đang rảnh.
+        readonly List<FloatLabel> _floats = new List<FloatLabel>(MaxFloats);
+        readonly Stack<FloatLabel> _idleFloats = new Stack<FloatLabel>(MaxFloats);
         BattleOutcome _outcome;
         readonly ReplayFrameVM _frame = new ReplayFrameVM();
-        string _archiveClock;
-        string _lastTimer, _lastTimerInput;
+        int _timerLength = -1, _enemyLength = -1;
         float _tick, _floatClock, _hold;
         int _shown = -1;
         bool _done, _paused, _archived, _seeking;
@@ -46,7 +56,7 @@ namespace Dravio.UI.Screens
         IslandBattleArena _arena;
         IslandBattleAudio _audio;
         BattleReplayPlayback _playback;
-        readonly List<BattleReplayV1.Event> _events = new List<BattleReplayV1.Event>();
+        readonly List<BattleReplayV1.Event> _events = new List<BattleReplayV1.Event>(64);
 #endif
 
         protected override void Build()
@@ -160,8 +170,32 @@ namespace Dravio.UI.Screens
             _cardRow.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             scroll.viewport = viewport;
             scroll.content = _cardRow;
+            Warm();
             Highlight();
             Layout();
+        }
+
+        /// <summary>Chuẩn bị chữ và nhãn của cả trận trong lúc mở màn, để lúc phát không cấp phát.</summary>
+        void Warm()
+        {
+            if (_outcome == null) return;
+#if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
+            if (_playback == null) return;
+#endif
+            if (_archived) _frame.ClockSuffix = " / " + ReplayPresenter.Clock(ReplayPresenter.EndTick(_outcome));
+            ReplayPresenter.Warm(Ctx.State, _outcome, Loc.Current, Ctx.Rules, _frame);
+            for (int i = 0; i < MaxFloats; i++)
+            {
+                // Chữ rỗng: bộ dựng chữ của Unity cấp sẵn chỗ cho 50 ký tự.
+                var t = Ui.Text(_field, "Float", "", Tokens.TypeLabel, Tokens.TextOnScene, TextAnchor.MiddleCenter, true, FontStyle.Bold);
+                t.gameObject.AddComponent<Outline>().effectDistance = new Vector2(1.5f, -1.5f);
+                t.rectTransform.anchorMin = t.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+                _ = t.cachedTextGenerator;
+                _ = t.cachedTextGeneratorForLayout;
+                UxId.Tag(t.gameObject, "replay.float");
+                t.gameObject.SetActive(false);
+                _idleFloats.Push(new FloatLabel { Rt = t.rectTransform, Text = t });
+            }
         }
 
         public override void Tick() { } // Update tự chạy theo khung hình.
@@ -187,8 +221,7 @@ namespace Dravio.UI.Screens
             _tick = Mathf.Clamp(tick, 0, ReplayPresenter.EndTick(_outcome));
             _hold = 0;
             _seeking = true;
-            foreach (var f in _floats) Destroy(f.rt.gameObject);
-            _floats.Clear();
+            for (int i = _floats.Count - 1; i >= 0; i--) Recycle(i);
 #if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
             _audio?.Pause(true); // Stop cues from the previous position without resuming a paused replay.
             _audio?.Pause(_paused);
@@ -231,6 +264,7 @@ namespace Dravio.UI.Screens
                 _arena.Viewport.SetAsFirstSibling();
                 UxId.Tag(_arena.Viewport.gameObject, "replay.arena");
                 _audio = new IslandBattleAudio(transform);
+                _audio.Warm();
                 _audio.Pause(_paused);
             }
             _events.Clear();
@@ -257,14 +291,11 @@ namespace Dravio.UI.Screens
         {
             var vm = ReplayPresenter.Frame(Ctx.State, _outcome, _seeking ? (int)_tick : _shown, (int)_tick, Loc.Current, Ctx.Rules, _frame);
             _shown = (int)_tick;
-            if (_lastTimerInput != vm.TimerText)
-            {
-                _lastTimerInput = vm.TimerText;
-                _archiveClock ??= ReplayPresenter.Clock(ReplayPresenter.EndTick(_outcome));
-                _lastTimer = _archived ? vm.TimerText + " / " + _archiveClock : vm.TimerText;
-            }
-            bool textChanged = _timer.text != _lastTimer || _enemyName.text != vm.EnemyText;
-            _timer.text = _lastTimer;
+            // Đồng hồ nhảy mỗi giây nhưng số chữ giữ nguyên thì khung không đổi: chỉ xếp lại khi dòng dài ra hay ngắn đi.
+            bool textChanged = _timerLength != vm.TimerText.Length || _enemyLength != vm.EnemyText.Length;
+            _timerLength = vm.TimerText.Length;
+            _enemyLength = vm.EnemyText.Length;
+            _timer.text = vm.TimerText;
             _enemyName.text = vm.EnemyText;
             _enemyHp.Set(vm.EnemyHp01);
             if (_cards.Count == 0) BuildCards(vm);
@@ -367,22 +398,37 @@ namespace Dravio.UI.Screens
         {
             bool reduce = DisplaySettings.ReducedMotion;
             if (reduce && !f.Crit && f.Tag == null && f.Skill == null) return;
-            int entity = f.Target == "enemy" ? _cards.Count + f.EnemyIndex : _cards.FindIndex(c => c.id == f.Target);
+            int entity = f.Target == "enemy" ? _cards.Count + f.EnemyIndex : CardOf(f.Target);
             if (entity < 0) return;
-            string label = f.Tag != null ? f.Text + " " + f.Tag : f.Text;
-            if (f.Skill != null) label = string.IsNullOrEmpty(label) ? f.Skill : f.Skill + "  " + label;
-            var t = Ui.Text(_field, "Float", label,
-                f.Crit ? Tokens.TypeHeading : Tokens.TypeLabel,
-                f.Heal ? Tokens.SuccessText : f.Crit ? Tokens.Warning : Tokens.TextOnScene, TextAnchor.MiddleCenter, true, FontStyle.Bold);
-            t.gameObject.AddComponent<Outline>().effectDistance = new Vector2(1.5f, -1.5f);
-            t.raycastTarget = false;
-            var rt = t.rectTransform;
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            if (_idleFloats.Count == 0) Recycle(0); // Đủ số nhãn thì dòng cũ nhất nhường chỗ.
+            var label = _idleFloats.Pop();
+            var t = label.Text;
+            t.gameObject.SetActive(true);
+            // Hai cỡ chữ này cùng một font đậm nên chỉ đổi cỡ.
+            t.fontSize = DisplaySettings.Sp(f.Crit ? Tokens.TypeHeading : Tokens.TypeLabel);
+            t.color = f.Heal ? Tokens.SuccessText : f.Crit ? Tokens.Warning : Tokens.TextOnScene;
+            t.text = f.Label;
+            var rt = label.Rt;
+            rt.SetAsLastSibling(); // Dòng mới nằm trên dòng cũ.
             float width = Mathf.Min(Mathf.Max(1, _field.rect.width), Mathf.Max(36, t.preferredWidth + 8));
             rt.sizeDelta = new Vector2(width, Ui.TextHeight(t, width, 24));
-            UxId.Tag(t.gameObject, "replay.float");
-            _floats.Add((rt, _floatClock, entity));
-            if (_floats.Count > 24) { Destroy(_floats[0].rt.gameObject); _floats.RemoveAt(0); }
+            label.Born = _floatClock;
+            label.Target = entity;
+            _floats.Add(label);
+        }
+
+        int CardOf(string dragonId)
+        {
+            for (int i = 0; i < _cards.Count; i++) if (_cards[i].id == dragonId) return i;
+            return -1;
+        }
+
+        void Recycle(int index)
+        {
+            var label = _floats[index];
+            _floats.RemoveAt(index);
+            label.Rt.gameObject.SetActive(false);
+            _idleFloats.Push(label);
         }
 
         void AnimateFloats()
@@ -392,10 +438,11 @@ namespace Dravio.UI.Screens
             var field = _field.rect;
             for (int i = _floats.Count - 1; i >= 0; i--)
             {
-                var (rt, born, target) = _floats[i];
-                float age = _floatClock - born;
+                var label = _floats[i];
+                var rt = label.Rt;
+                float age = _floatClock - label.Born;
 #if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
-                Vector2 at = _arena.FloatOrigin(target);
+                Vector2 at = _arena.FloatOrigin(label.Target);
 #else
                 Vector2 at = Vector2.zero;
 #endif
@@ -406,7 +453,7 @@ namespace Dravio.UI.Screens
                 at.y = Mathf.Min(top, at.y + size.y * .5f + 9 + drift);
                 for (int j = _floats.Count - 1; j > i && at.y <= top; j--)
                 {
-                    var other = _floats[j].rt;
+                    var other = _floats[j].Rt;
                     Vector2 gap = (size + other.sizeDelta) * .5f;
                     if (Mathf.Abs(other.anchoredPosition.x - at.x) < gap.x &&
                         Mathf.Abs(other.anchoredPosition.y - at.y) < gap.y + 2)
@@ -416,7 +463,7 @@ namespace Dravio.UI.Screens
                     }
                 }
                 if (age <= .9f && at.y <= top) rt.anchoredPosition = at;
-                else { Destroy(rt.gameObject); _floats.RemoveAt(i); }
+                else Recycle(i);
             }
         }
 

@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.Collections;
+using System.Linq;
 using Dravio.Core;
 using Dravio.Core.Text;
 using Dravio.Domain.Fixtures;
@@ -488,6 +489,14 @@ namespace Dravio.Tests
             Assert.Greater(result.Progress[d.Id].xp, 0);
             long xp = d.Exp, gold = _ctx.State.Balance("gold");
             Assert.IsNotNull(Visible("replay.arena"));
+            // Damage numbers are created with the screen and reused, never spawned mid-battle.
+            UxId[] Floats() => _ctx.Root.GetComponentsInChildren<UxId>(true).Where(v => v.Value == "replay.float").ToArray();
+            var pool = Floats();
+            Assert.IsNotEmpty(pool);
+            Press("replay.speed.4");
+            for (float wait = 0; wait < 5 && !pool.Any(v => v.gameObject.activeSelf); wait += Time.unscaledDeltaTime) yield return null;
+            Assert.IsTrue(pool.Any(v => v.gameObject.activeSelf), "a number is showing");
+            CollectionAssert.AreEquivalent(pool, Floats());
             Press("replay.pause");
             Press("replay.skip");
             yield return null;
