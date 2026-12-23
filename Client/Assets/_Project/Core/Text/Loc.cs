@@ -13,6 +13,9 @@ namespace Dravio.Core.Text
     {
         static readonly Dictionary<string, string[]> Table = new Dictionary<string, string[]>(StringComparer.Ordinal);
 
+        static int _missingLookups;
+        public static int MissingLookups => System.Threading.Volatile.Read(ref _missingLookups);
+
         public static Lang Current { get; private set; } = Lang.Vi;
 
         /// <summary>Đổi ngôn ngữ. UI lắng nghe để vẽ lại toàn bộ, không trộn locale.</summary>
@@ -21,6 +24,7 @@ namespace Dravio.Core.Text
         static Loc()
         {
             UiStrings.Register(Add);
+            P1PveStrings.Register(Add);
         }
 
         public static void SetLang(Lang lang)
@@ -43,7 +47,11 @@ namespace Dravio.Core.Text
 
         public static string Get(string key, Lang lang)
         {
-            if (!Table.TryGetValue(key, out var row)) return key;
+            if (!Table.TryGetValue(key, out var row))
+            {
+                System.Threading.Interlocked.Increment(ref _missingLookups);
+                return key;
+            }
             var value = row[(int)lang];
 #if UNITY_EDITOR
             if (EditorPseudoLocale.Enabled) return EditorPseudoLocale.Expand(value);

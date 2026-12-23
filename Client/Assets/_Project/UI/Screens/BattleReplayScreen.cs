@@ -35,6 +35,9 @@ namespace Dravio.UI.Screens
             new List<(RectTransform, ProgressBar, Text, Image, string)>();
         readonly List<(RectTransform rt, float born, int target)> _floats = new List<(RectTransform, float, int)>();
         BattleOutcome _outcome;
+        readonly ReplayFrameVM _frame = new ReplayFrameVM();
+        string _archiveClock;
+        string _lastTimer, _lastTimerInput;
         float _tick, _floatClock, _hold;
         int _shown = -1;
         bool _done, _paused, _archived, _seeking;
@@ -251,11 +254,16 @@ namespace Dravio.UI.Screens
 
         void DrawFrame()
         {
-            var vm = ReplayPresenter.Frame(Ctx.State, _outcome, _seeking ? (int)_tick : _shown, (int)_tick, Loc.Current, Ctx.Rules);
+            var vm = ReplayPresenter.Frame(Ctx.State, _outcome, _seeking ? (int)_tick : _shown, (int)_tick, Loc.Current, Ctx.Rules, _frame);
             _shown = (int)_tick;
-            if (_archived) vm.TimerText += " / " + ReplayPresenter.Clock(ReplayPresenter.EndTick(_outcome));
-            bool textChanged = _timer.text != vm.TimerText || _enemyName.text != vm.EnemyText;
-            _timer.text = vm.TimerText;
+            if (_lastTimerInput != vm.TimerText)
+            {
+                _lastTimerInput = vm.TimerText;
+                _archiveClock ??= ReplayPresenter.Clock(ReplayPresenter.EndTick(_outcome));
+                _lastTimer = _archived ? vm.TimerText + " / " + _archiveClock : vm.TimerText;
+            }
+            bool textChanged = _timer.text != _lastTimer || _enemyName.text != vm.EnemyText;
+            _timer.text = _lastTimer;
             _enemyName.text = vm.EnemyText;
             _enemyHp.Set(vm.EnemyHp01);
             if (_cards.Count == 0) BuildCards(vm);
@@ -429,6 +437,8 @@ namespace Dravio.UI.Screens
         {
             if (_done) return;
             _done = true;
+            if (!_archived && _outcome != null && _tick < ReplayPresenter.EndTick(_outcome))
+                AlphaPlaytestTelemetry.ReplaySkipped(_outcome.StageId);
             var o = _outcome;
             var root = Ctx.Root;
             root.Back();

@@ -20,6 +20,14 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Hiệu năng và telemetry Alpha chơi thử 7 ngày
+
+- LOD 15 Hz: ngưỡng vào xa >110, trở gần ≤100; rig FBX ngừng evaluate ngoài viewport, giữ đồng hồ tư thế và đồng bộ pha khi trở gần. DRS policy 100/90/85/75% giữ khoảng cách đổi, loại mẫu nền, reset trạng thái khi disable và đợi nhịp khi resume; không đổi Settings UI. Bỏ collision/raycast nhãn ngoài viewport hoặc nhãn đã ẩn; PvE replay tái dùng frame/card/HP buffer và chuỗi đồng hồ, quantize render texture 16 px, không thay BATTLE_TX_V1 hay thưởng.
+- Chỉ menu Alpha P1 Windows / Editor: thêm collector cục bộ qua biên nhận terminal, mask 11 bước (TUT_001 đã được xác nhận), thời lượng foreground, đếm hành động, PvE thắng/thua/chưa xác nhận và skip replay riêng, FPS, peak Unity reserve/working set (lấy mẫu), DRS, GC, lỗi phân nhóm và missing Loc. Không lưu UID, định danh máy, nội dung lỗi, token, stack hay timestamp. Checkpoint 30 giây/pause/quit, ghi nền, F8 hoặc thoát xuất JSON tối đa 256 phiên; công cụ tổng hợp offline, không upload. Bản Windows thường không thu, Android vẫn block transport; không thay Audio/Tutorial UI/Settings UI hoặc hồ sơ trò chơi.
+- LQA: bổ sung copy VI/EN ứng viên cho 20 màn và 25 địch PvE theo catalog P1, không sửa nguồn đã freeze; static audit fail nếu literal/nhánh điều kiện thiếu khóa, kiểm 116 khóa động từ resolver và tên Sách rồng. Còn site động và native LQA chưa nghiệm thu; telemetry đếm thiếu khóa khi chơi thật. Không sửa UI của luồng khác.
+- Script tổng hợp mới `node Client/tools/check-alpha-pre-release.mjs --dotnet` (không tìm thấy script Alpha Đợt 2 trong main). Workspace GameData/check-all, readiness baseline, LQA 1673 khóa/1027 literal/116 dynamic domain/0 thiếu literal, tools static đạt; assembly boundary và dotnet run thiếu SDK; CI được cấu hình chạy lại. [Quy trình 7 ngày và 10 tiêu chí](Client/tools/ALPHA-7-DAY-TELEMETRY.md). Chưa có Unity Editor, GPU/thermal/GC profiler hay thiết bị thật, chưa chứng nhận Alpha.
+
+
 ### 23/12/2026 · Cảnh đảo 3D và đường kiểm thử Alpha P1
 
 - Cảnh 3D Linear: nắng vàng 1.15, ambient sáng dịu, lớp cỏ ô liu/lá mạ giảm độ tương phản neon, bóng tiếp xúc chung mềm dưới mô hình và rồng ở mọi tier. Đường mòn màu đất ấm nối các footprint thực, tối đa 12 đoạn không lấn công trình thứ ba, bỏ cỏ/hoa trên đường; dùng chung mesh GroundDetails, không thêm collider hay dữ liệu gameplay, ẩn khi đặt nhà/overview. Khung camera chỉ fit vùng xây lần đầu, tính cả chiều dọc và ngang, ưu tiên vùng giữa hơi trái, giữ pan/zoom thủ công.

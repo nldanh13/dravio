@@ -59,7 +59,7 @@ namespace Dravio.Domain.Presenters
                 var e = cat.Enemies[id];
                 list.Add(new EnemyChipVM
                 {
-                    NameText = e.Name, ElementId = e.Element, ElementText = Loc.Get("element." + e.Element, lang),
+                    NameText = Loc.Get("ui.arena." + e.Id, lang), ElementId = e.Element, ElementText = Loc.Get("element." + e.Element, lang),
                     LevelText = Loc.Format("ui.hud.level", lang, ("n", lv.ToString())), Boss = e.Boss,
                 });
             }
@@ -113,8 +113,8 @@ namespace Dravio.Domain.Presenters
             var vm = new PveCardVM
             {
                 StageId = st.Id,
-                TitleText = st.Number + ". " + st.Name,
-                DescText = st.Description,
+                TitleText = st.Number + ". " + Loc.Get("ui.arena." + st.Id, lang),
+                DescText = Loc.Get("ui.arena.desc." + st.Id, lang),
                 BossText = st.BossPhases > 0 ? Loc.Format("ui.pve.boss", lang, ("n", st.BossPhases.ToString())) : null,
                 SuggestText = Loc.Format("ui.pve.suggest", lang, ("lv", st.RecLevel.ToString()), ("n", st.RecTeam.ToString()),
                     ("roles", Loc.Get("ui.pve.role." + st.RecRoles[0], lang))),
@@ -210,7 +210,7 @@ namespace Dravio.Domain.Presenters
             var vm = new PrepScreenVM
             {
                 StageId = st.Id,
-                TitleText = st.Number + ". " + st.Name,
+                TitleText = st.Number + ". " + Loc.Get("ui.arena." + st.Id, lang),
                 TacticsText = Loc.Format("ui.prep.tactics", lang, ("t", Loc.Get("ui.prep.tactic." + tactics, lang))),
                 TacticsDesc = Loc.Get("ui.prep.tactic." + tactics + ".desc", lang),
             };

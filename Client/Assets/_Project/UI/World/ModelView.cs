@@ -145,8 +145,15 @@ namespace Dravio.UI.World
         void Update()
         {
             if (_manual || !_graph.IsValid() || _clip == null) return;
-            _playable.SetSpeed(DisplaySettings.ReducedMotion ? 0 : 1);
-            if (DisplaySettings.ReducedMotion) { _playable.SetTime(0); return; }
+            bool reduced = DisplaySettings.ReducedMotion;
+            _playable.SetSpeed(reduced || Dravio.Core.SimulationGate.Frozen ? 0 : 1);
+            if (Dravio.Core.SimulationGate.Frozen) return;
+            if (reduced)
+            {
+                _lodTime = 0;
+                if (_playable.GetTime() != 0) { _playable.SetTime(0); if (_lodStepping) _graph.Evaluate(0); }
+                return;
+            }
             if (_lod && StepFar()) return;
             double t = _playable.GetTime();
             if (_clip.length > 0 && t > _clip.length) _playable.SetTime(t % _clip.length);
@@ -155,18 +162,20 @@ namespace Dravio.UI.World
         /// <summary>Camera kéo xa: tự chạy graph ở 15 lần/giây thay vì mỗi khung. Trả true khi đang tự chạy.</summary>
         bool StepFar()
         {
-            bool far = Dravio.Core.AnimationLod.Far;
+            bool visible = IslandCamera.InView(transform.position, Mathf.Max(2f, Height + 1f));
+            bool far = Dravio.Core.AnimationLod.Far || !visible;
             if (far != _lodStepping)
             {
                 _lodStepping = far;
-                _lodTime = _playable.GetTime();
+                if (far) _lodTime = _playable.GetTime();
+                else _playable.SetTime(_lodTime);
                 _lodNext = 0;
                 _graph.SetTimeUpdateMode(far ? DirectorUpdateMode.Manual : DirectorUpdateMode.GameTime);
             }
             if (!far) return false;
             _lodTime += Time.deltaTime;
             if (_clip.length > 0 && _lodTime > _clip.length) _lodTime %= _clip.length;
-            if (Dravio.Core.AnimationLod.Due(ref _lodNext, Time.timeAsDouble, _lodPhase))
+            if (visible && Dravio.Core.AnimationLod.Due(ref _lodNext, Time.timeAsDouble, _lodPhase))
             {
                 _playable.SetTime(_lodTime);
                 _graph.Evaluate(0);

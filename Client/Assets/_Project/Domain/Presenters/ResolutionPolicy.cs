@@ -20,6 +20,19 @@ namespace Dravio.Domain.Presenters
         public float Scale => Steps[_step];
         public int Step => _step;
 
+        public void Suspend(double now)
+        {
+            _calmSince = double.NaN;
+            _lastChange = now;
+        }
+
+        public void Reset()
+        {
+            _step = 0;
+            _lastChange = double.NegativeInfinity;
+            _calmSince = double.NaN;
+        }
+
         /// <summary>
         /// Cập nhật mỗi giây. <paramref name="frameMs"/> là thời gian khung trung bình, <paramref name="targetMs"/> là
         /// ngân sách khung theo FPS mục tiêu, <paramref name="headroom"/> là NaN khi máy không báo nhiệt.
@@ -27,7 +40,8 @@ namespace Dravio.Domain.Presenters
         /// </summary>
         public bool Tick(double now, double frameMs, double targetMs, float headroom, bool enabled)
         {
-            if (!enabled) return Set(0, now);
+            if (!enabled) { bool changed = _step != 0; Reset(); return changed; }
+            if (double.IsNaN(frameMs) || double.IsInfinity(frameMs) || frameMs <= 0 || targetMs <= 0) return false;
             bool hot = !float.IsNaN(headroom) && headroom >= HotHeadroom;
             bool slow = frameMs > targetMs * 1.15;
             bool calm = frameMs < targetMs * 1.05 && (float.IsNaN(headroom) || headroom < CoolHeadroom);

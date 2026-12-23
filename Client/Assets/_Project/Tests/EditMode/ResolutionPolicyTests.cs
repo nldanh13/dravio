@@ -58,6 +58,23 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void SuspensionAndResetDoNotUseStaleThermalOrCalmTime()
+        {
+            var p = new ResolutionPolicy();
+            p.Tick(0, 50, Budget, float.NaN, true);
+            p.Tick(10, Budget, Budget, .5f, true);
+            p.Suspend(90);
+            Assert.IsFalse(p.Tick(91, Budget, Budget, .5f, true));
+            Assert.AreEqual(.9f, p.Scale);
+            Assert.IsFalse(p.Tick(100, Budget, Budget, .5f, true));
+            Assert.IsTrue(p.Tick(111, Budget, Budget, .5f, true));
+            p.Tick(130, 50, Budget, float.NaN, true);
+            p.Reset();
+            Assert.AreEqual(1f, p.Scale);
+            Assert.IsFalse(p.Tick(140, double.NaN, Budget, .5f, true));
+        }
+
+        [Test]
         public void DisabledReturnsToFullResolution()
         {
             var p = new ResolutionPolicy();

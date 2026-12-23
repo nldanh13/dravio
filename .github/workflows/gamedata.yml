@@ -98,6 +98,21 @@ jobs:
       - name: Compile C# and deserialize shared positive fixtures
         run: dotnet run --project GameData/contracts/vertical-slice-v1/tests/SliceDto.Tests.csproj --configuration Release -- /tmp/dravio-slice-fixtures.json
 
+  alpha-pre-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Alpha P1 pre-release (source and server, not device evidence)
+        run: node Client/tools/check-alpha-pre-release.mjs --dotnet
+
   client-core:
     runs-on: ubuntu-latest
     steps:

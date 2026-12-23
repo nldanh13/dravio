@@ -62,6 +62,9 @@ namespace Dravio.Editor
 
         public static void Validate(BuildOptions options)
         {
+            var alphaDefines = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Android).Split(';');
+            if (Array.IndexOf(alphaDefines, "DRAVIO_ALPHA_PLAYTEST") >= 0 || Array.IndexOf(alphaDefines, "DRAVIO_ALPHA_P1") >= 0)
+                throw new BuildFailedException("Alpha Android transport is not approved; do not persist Alpha defines.");
             if ((options & (BuildOptions.Development | BuildOptions.AllowDebugging | BuildOptions.ConnectWithProfiler)) != 0)
                 throw new BuildFailedException("Android trial must be a non-development player.");
             if (PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android) != ScriptingImplementation.IL2CPP ||
