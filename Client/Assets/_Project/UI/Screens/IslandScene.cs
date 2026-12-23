@@ -144,6 +144,8 @@ namespace Dravio.UI.Screens
             bool overview = _world.Camera.Overview;
             // Ở mức mở màn chỉ hiện tên; "Cấp n" chỉ thêm khi người chơi phóng gần (đỡ chật, cấp xem trong bảng công trình).
             bool showLevel = !overview && _world.Camera.Distance <= LevelDistance;
+            // Đảo đông (cuối game 15–25 công trình): lùi xa quá mức vừa thì không vẽ tên nữa, chỉ còn bong bóng.
+            bool names = !overview && _world.Camera.Distance <= NameDistance;
             _labelBounds.Clear();
             foreach (var it in _ordered)
             {
@@ -177,7 +179,8 @@ namespace Dravio.UI.Screens
                         offset = candidate;
                         break;
                     }
-                bool show = full || CanPlaceLabel(local + offset, width, it.LabelHeight);
+                // Công trình đang có bong bóng thu hoạch: bong bóng đã là tín hiệu, bỏ tên cho đỡ chồng.
+                bool show = names && !it.Bubble.gameObject.activeSelf && (full || CanPlaceLabel(local + offset, width, it.LabelHeight));
                 it.Pill.sizeDelta = new Vector2(width, it.LabelHeight);
                 it.Pill.anchoredPosition = offset;
                 // Rút gọn giữ tên (người chơi nhận công trình bằng tên), bỏ chip cấp.
@@ -205,6 +208,8 @@ namespace Dravio.UI.Screens
         const int LabelSlots = 4;
         /// <summary>Khoảng cách camera (gần hơn mức mở màn 46) bắt đầu hiện "Cấp n" trên nhãn.</summary>
         const float LevelDistance = 38f;
+        /// <summary>Xa hơn khoảng này (mức vừa 64 trừ một chút) nhãn tên tự ẩn; nhãn chồng nhau vẫn bị bỏ bớt ở mọi mức.</summary>
+        const float NameDistance = 58f;
 
         /// <summary>Vị trí thử cho nhãn so với nóc công trình: giữa · lệch phải · lệch trái · dưới nóc.</summary>
         static Vector2 LabelOffset(int slot, float width, float height)
@@ -268,21 +273,22 @@ namespace Dravio.UI.Screens
 
             // Nhãn: vạch màu theo loại · tên · "Cấp n" chữ nhạt (không nhận chạm để không che công trình).
             // Cấp không còn là số trong vòng tròn màu: dạng đó dễ đọc nhầm thành huy hiệu thông báo.
-            var bgColor = Tokens.BgPanel;
-            bgColor.a *= 0.85f;
-            var pill = Ui.Image(it.Root, "Pill", bgColor, 10);
+            // Không hộp nền: chỉ chữ nhỏ có viền nâu đậm + bóng nhẹ, cảnh đảo thoáng (Pill chỉ còn là khung bố cục).
+            var pill = Ui.Image(it.Root, "Pill", new Color(0, 0, 0, 0), 10);
             it.Pill = pill.rectTransform;
             Ui.Place(pill.rectTransform, Ui.BottomCenter, Vector2.zero, new Vector2(10, 22));
-            var accent = Ui.Image(pill.rectTransform, "TypeAccent", ColorOf(vm.TypeId), 2);
+            var accent = Ui.Image(pill.rectTransform, "TypeAccent", ColorOf(vm.TypeId), 3);
             accent.rectTransform.anchorMin = new Vector2(0, 0);
             accent.rectTransform.anchorMax = new Vector2(0, 1);
             accent.rectTransform.pivot = new Vector2(0, 0.5f);
-            accent.rectTransform.anchoredPosition = new Vector2(4, 0);
-            accent.rectTransform.sizeDelta = new Vector2(4, -8);
-            it.Name = Ui.Text(pill.rectTransform, "Name", vm.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            accent.rectTransform.anchoredPosition = new Vector2(3, 0);
+            accent.rectTransform.sizeDelta = new Vector2(3, -10);
+            it.Name = Ui.Text(pill.rectTransform, "Name", vm.NameText, Tokens.TypeCaption, Color.white, TextAnchor.MiddleLeft, false, FontStyle.Bold);
+            SceneTextEffects(it.Name);
             var chip = Ui.Node("LevelChip", pill.rectTransform);
             it.LevelChip = chip;
-            it.Level = Ui.Text(chip, "Level", LevelLabel(vm.LevelText), Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft);
+            it.Level = Ui.Text(chip, "Level", LevelLabel(vm.LevelText), Tokens.TypeCaption, new Color(1, 0.95f, 0.85f, 0.9f), TextAnchor.MiddleLeft);
+            SceneTextEffects(it.Level);
             Ui.Stretch(it.Level.rectTransform);
 
             it.JobBar = Ui.Bar(it.Root, "Job", Tokens.BrandPrimary, 5);
@@ -320,6 +326,17 @@ namespace Dravio.UI.Screens
                 ActionBinder.Run(Ctx, a);
             });
             return it;
+        }
+
+        /// <summary>Chữ trên cảnh: viền nâu đậm + bóng đổ để đọc được trên cỏ sáng lẫn mái nhà mà không cần hộp nền.</summary>
+        static void SceneTextEffects(Text text)
+        {
+            var outline = text.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.22f, 0.13f, 0.05f, 0.9f);
+            outline.effectDistance = new Vector2(1, -1);
+            var shadow = text.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0, 0, 0, 0.45f);
+            shadow.effectDistance = new Vector2(0, -2);
         }
 
         /// <summary>"3" → "Cấp 3"; chuỗi đã có chữ (hoặc rỗng) giữ nguyên.</summary>

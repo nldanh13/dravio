@@ -89,25 +89,57 @@ internal static class RealmJourney
         string origin = config["origin"], a = config["a"], b = config["b"];
         var uri = new Uri(config["social"]);
         // Unreachable primary first: the fallback origin must still seat the island.
-        using var left = new ColyseusIsland("http://127.0.0.1:1/," + origin, a);
-        using var right = new ColyseusIsland(origin, b);
+        using var left = IslandConnection.ForRealm("http://127.0.0.1:1/," + origin, a, config["social"]);
+        using var right = IslandConnection.ForRealm(origin, b, config["social"]);
+        Check(!left.TrySocial(out _, out _) && !right.TrySocial(out _, out _),
+            "no social credentials before admitted read");
         var views = await Task.WhenAll(left.Exchange(new IslandRequest()), right.Exchange(new IslandRequest()));
         foreach (var view in views)
             Check(view.Error == null && view.State.World.Enabled && view.State.World.Missions.Count == 1,
                 "C# server to Unity projection");
         Check(views[0].State.Account.Uid != views[1].State.Account.Uid, "independent profiles");
+        // Actual C# matchmaking sees an existing owner's conflict, not a
+        // generic disconnect. A served conflict never tries the dead fallback.
+        using (var duplicate = new ColyseusIsland(origin + ",http://127.0.0.1:1/", a))
+        {
+            var blocked = await duplicate.Exchange(new IslandRequest());
+            Check(blocked.Error == "SESSION_IN_USE" && blocked.State == null, "existing owner not replaced");
+        }
+        using (var invalid = new ColyseusIsland(origin, new string('e', 64)))
+        {
+            var denied = await invalid.Exchange(new IslandRequest());
+            Check(denied.Error == "AUTH_REQUIRED" && denied.State == null, "invalid credential not treated as transport loss");
+        }
+        using (var crowded = new ColyseusIsland(origin, config["c"]))
+        {
+            var denied = await crowded.Exchange(new IslandRequest());
+            Check(denied.Error == "SERVER_BUSY" && denied.State == null, "capacity rejection is retryable");
+        }
+        var stillOwner = await left.Exchange(new IslandRequest());
+        Check(stillOwner.Error == null && stillOwner.Sequence == views[0].Sequence &&
+            stillOwner.State.Account.Uid == views[0].State.Account.Uid, "rejection did not alter owner or progress");
         // A PvE battle through the realm leaves a replayable input (battle-inputs.mjs).
-        var fight = await left.Exchange(new IslandRequest
+        var fightRequest = new IslandRequest
         {
             Id = Guid.NewGuid().ToString("N"), Uid = views[0].State.Account.Uid, Sequence = views[0].Sequence + 1,
             Endpoint = Dravio.Domain.Presenters.PvePresenter.ResolveEndpoint, Target = "PVE_001",
             Payload = Dravio.Domain.Presenters.PvePresenter.Payload("PVE_001",
                 new[] { "DRG_A4", null, null, null, null }, "nearest", P1Rules.Default),
-        });
+        };
+        var fight = await left.Exchange(fightRequest);
         Check(fight.Error == null && fight.Receipt?.Battle != null, "PvE battle through the realm");
-        using var first = new RealmSocket(uri, a);
+        Check(left.RemoteRealm && right.RemoteRealm, "realm sources");
+        // The UI gets credentials from the admitted island connection, not
+        // process environment. The two clients can never borrow each other's token.
+        Check(left.TrySocial(out var leftUri, out var leftCode) && leftUri == uri && leftCode == a,
+            "left social binding");
+        Check(right.TrySocial(out var rightUri, out var rightCode) && rightUri == uri && rightCode == b,
+            "right social binding");
+        using (var noSocial = IslandConnection.ForRealm(origin, a, "ws://invalid.example/"))
+            Check(noSocial.RemoteRealm && !noSocial.TrySocial(out _, out _), "invalid social disabled");
+        using var first = new RealmSocket(leftUri, leftCode);
         var A = await Wait(first, "auth");
-        using var second = new RealmSocket(uri, b);
+        using var second = new RealmSocket(rightUri, rightCode);
         var B = await Wait(second, "auth");
         string me = A.GetProperty("me").GetString(), peer = B.GetProperty("me").GetString();
         bool Npc(JsonElement actor) => actor.TryGetProperty("npc", out var flag) && flag.GetBoolean();
@@ -181,13 +213,34 @@ internal static class RealmJourney
         Check(unmuted.GetProperty("chat").GetArrayLength()==1,"server chat unmute");
         first.Dispose();
         await Task.Delay(350);
-        using var resumed = new RealmSocket(uri, a);
+        using var resumed = new RealmSocket(leftUri, leftCode);
         var restored = await Wait(resumed, "auth");
         Check(restored.GetProperty("tickets")[0].GetProperty("id").GetString()==ticketId,"support survives reconnect");
         Check(restored.GetProperty("guildId").GetString() == guild &&
             restored.GetProperty("duel").GetProperty("id").GetString() == duel.GetProperty("id").GetString(),
             "recovered after disconnection");
         Check(restored.GetProperty("governance").GetProperty("rank").GetInt32()==5,"leadership survives reconnect");
+        // Simulate reconnect after a committed response was lost to the game.
+        // The client refuses an unresolved command on a new room until a read.
+        left.Dispose();
+        Check(!left.TrySocial(out _, out _), "closed connection cannot issue social credentials");
+        using var recovered = IslandConnection.ForRealm(origin, a, config["social"]);
+        Check((await recovered.Exchange(fightRequest)).Error == "DISCONNECTED", "no write before sync");
+        IslandReply checkpoint = null;
+        for (int i = 0; i < 15; i++)
+        {
+            await Task.Delay(200);
+            checkpoint = await recovered.Exchange(new IslandRequest());
+            if (checkpoint.Error == null) break;
+            Check(checkpoint.Error == "SESSION_IN_USE", "old reservation may still drain, never take over");
+        }
+        Check(checkpoint?.Error == null && checkpoint?.State?.Account?.Uid == fightRequest.Uid &&
+            checkpoint.Sequence == fight.Sequence, "restored exact committed checkpoint");
+        var replay = await recovered.Exchange(fightRequest);
+        Check(replay.Error == null && replay.Sequence == fight.Sequence &&
+            replay.Receipt?.RequestId == fightRequest.Id && replay.Receipt.Battle != null,
+            "same pending request returns original battle receipt");
+        Console.WriteLine("PASS invited Realm source shares only its own social credential and resumes same UID/receipt");
         Console.WriteLine("Realm journey passed");
     }
 }

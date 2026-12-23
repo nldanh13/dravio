@@ -130,6 +130,8 @@ namespace Dravio.UI.Theme
         public const int TypeLabel = 18;
         public const int TypeBody = 16;
         public const int TypeCaption = 12;
+        /// <summary>Chữ nút phụ dạng viên (C-01b).</summary>
+        public const int TypeSmall = 14;
         public const int TypeNumber = 18;
 
         // 1.6 Khoảng cách, kích thước, bo góc (dp)

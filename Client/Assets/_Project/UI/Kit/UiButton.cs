@@ -153,7 +153,9 @@ namespace Dravio.UI.Kit
                     fg = live || _pending ? (_danger ? Tokens.TextPrimary : Tokens.TextOnBrand) : Tokens.TextDisabled;
                     break;
                 case ButtonKind.Flat:
-                    bg = _selected ? Tokens.BgRaised : new Color(0, 0, 0, 0);
+                    // Tab/ô chọn: chưa chọn = nền thẻ lì, đang chọn = vàng kem; nút phẳng thường (không chọn được) trong suốt.
+                    bg = _selected ? Skin.Palette("color.selected", Tokens.BgRaised)
+                        : _selectable ? Ui.Lifted : new Color(0, 0, 0, 0);
                     fg = _enabled ? Tokens.TextPrimary : Tokens.TextDisabled;
                     break;
                 default:
@@ -177,7 +179,7 @@ namespace Dravio.UI.Kit
             if (IconArt != null) IconArt.color = _enabled ? Color.white : new Color(1, 1, 1, 0.5f);
             if (Outline != null)
             {
-                Outline.enabled = !Skinned && (Kind == ButtonKind.Secondary || _selected) || DisplaySettings.HighContrast;
+                Outline.enabled = !Skinned && (Kind == ButtonKind.Secondary || _selected && Kind != ButtonKind.Flat) || DisplaySettings.HighContrast;
                 Outline.color = _selected ? Tokens.BrandPrimary : (_enabled ? Tokens.TextSecondary : Tokens.TextDisabled);
             }
         }

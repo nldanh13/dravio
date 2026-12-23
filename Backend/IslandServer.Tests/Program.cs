@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using Dravio.Core.Text;
 using Dravio.Domain.Fixtures;
 using Dravio.Domain.Presenters;
@@ -453,6 +454,83 @@ internal static class Program
         Console.WriteLine("PASS tutorial, farm, HQ, PvE, skills, eggs, family and two-day return");
     }
 
+
+    // Test-specific authenticated protector, because Linux CI has no Windows
+    // DPAPI. The Windows workflow separately exercises the real DPAPI adapter.
+    sealed class PendingTestProtector : ICampaignPendingProtector
+    {
+        readonly byte[] _key = RandomNumberGenerator.GetBytes(32);
+        public byte[] Protect(byte[] bytes, byte[] binding)
+        {
+            using var gcm = new AesGcm(_key, 16);
+            var result = new byte[28 + bytes.Length];
+            RandomNumberGenerator.Fill(result.AsSpan(0, 12));
+            gcm.Encrypt(result.AsSpan(0, 12), bytes, result.AsSpan(28), result.AsSpan(12, 16), binding);
+            return result;
+        }
+        public byte[] Open(byte[] bytes, byte[] binding)
+        {
+            using var gcm = new AesGcm(_key, 16);
+            var plain = new byte[bytes.Length - 28];
+            gcm.Decrypt(bytes.AsSpan(0, 12), bytes.AsSpan(28), bytes.AsSpan(12, 16), plain, binding);
+            return plain;
+        }
+    }
+
+    static async Task CampaignPendingRestart(string root)
+    {
+        var directory = Path.Combine(root, "island");
+        var pending = Path.Combine(root, "pending");
+        var protector = new PendingTestProtector();
+        CampaignPending Store() => new CampaignPending(pending, "local:" + directory, protector);
+        IslandRequest intro;
+        using (var child = new ServerChild(directory))
+        {
+            intro = Next(child.Send(), "intro.complete_or_skip", payload: "mode=complete");
+            Store().Save(intro);
+            CheckWrite(child.Send(intro), intro);
+            // Simulate the client disappearing after commit, before clearing.
+        }
+        using (var child = new ServerChild(directory))
+        {
+            var read = child.Send();
+            Require(read.Sequence == intro.Sequence, "Committed sequence before client restart");
+            var recovered = await Store().Recover(read, q =>
+            {
+                Require(q.Id == intro.Id && q.Payload == intro.Payload && q.Sequence == intro.Sequence,
+                    "Recovered exact command");
+                var reply = child.Send(q);
+                CheckWrite(reply, intro);
+                return Task.FromResult(reply);
+            });
+            Require(recovered.Error == null && recovered.Receipt == null && recovered.Sequence == intro.Sequence &&
+                recovered.State.Account.TutorialFlags.Contains("intro_seen") && Store().Load(intro.Uid) == null,
+                "Clear only after exact committed result");
+            // A crash before first send must also recover the original intent.
+            var create = Next(recovered, "leader.create", payload: "template=m&name=" + Leader);
+            Store().Save(create);
+        }
+        using (var child = new ServerChild(directory))
+        {
+            var read = child.Send();
+            var original = Store().Load(intro.Uid);
+            Require(read.Sequence == intro.Sequence && original.Sequence == intro.Sequence + 1,
+                "Pending unsent sequence");
+            var recovered = await Store().Recover(read, q =>
+            {
+                Require(q.Id == original.Id && q.Sequence == original.Sequence && q.Payload == original.Payload,
+                    "Recover original unsent request");
+                var reply = child.Send(q);
+                CheckWrite(reply, original);
+                return Task.FromResult(reply);
+            });
+            Require(recovered.Error == null && recovered.Sequence == original.Sequence && recovered.State.Account.LeaderName == Leader &&
+                Store().Load(intro.Uid) == null, "Terminal receipt consumed only once");
+            Require(child.Send().Sequence == original.Sequence, "Read after restart did not mutate");
+        }
+        Console.WriteLine("PASS encrypted campaign journal: process restart before send and after commit, exact recovery");
+    }
+
     static async Task PlayerConnection(string directory)
     {
         // Use the built apphost with the same runtime that is running this test.
@@ -642,12 +720,25 @@ internal static class Program
         Console.WriteLine("PASS QA-only 7/14/30-day virtual calendar, weekly rollover, restart and no GM route");
     }
 
+    static void MatchmakingAdmission()
+    {
+        Require(ColyseusIsland.AdmissionError(426, 0, null) == "CLIENT_UPDATE_REQUIRED", "force update");
+        Require(ColyseusIsland.AdmissionError(500, 409, "Island in use") == "SESSION_IN_USE", "structured conflict");
+        Require(ColyseusIsland.AdmissionError(409, 0, null) == null, "unstructured proxy conflict");
+        Require(ColyseusIsland.AdmissionError(525, 525, "onAuth failed") == "AUTH_REQUIRED", "auth refusal");
+        Require(ColyseusIsland.AdmissionError(525, 0, null) == null, "unstructured TLS proxy error");
+        Require(ColyseusIsland.AdmissionError(503, 0, null) == "SERVER_BUSY", "maintenance or capacity");
+        Require(ColyseusIsland.AdmissionError(500, 503, "Realm busy") == "SERVER_BUSY", "structured capacity");
+        Console.WriteLine("PASS matchmaking admission classification; no takeover or fallback on account refusals");
+    }
+
     static async Task Main(string[] args)
     {
         if (args.Length == 1 && args[0] == "--realm-test") { await RealmJourney.Run(); return; }
         var root = Directory.CreateTempSubdirectory("Dravio-");
         try
         {
+            MatchmakingAdmission();
             RoomWorkerTests.Run(root.FullName);
             FeaturePauseTests.Run(root.FullName);
             ServerClockAuthority(Path.Combine(root.FullName, "clock"));
@@ -657,6 +748,7 @@ internal static class Program
             SurvivalTests.Run(root.FullName);
             BreedingDraws();
             ConfigHandoffTests.Run();
+            await CampaignPendingRestart(Path.Combine(root.FullName, "pending-restart"));
             await PlayerConnection(Path.Combine(root.FullName, "Trở về đảo"));
             string realtime = Environment.GetEnvironmentVariable("DRAVIO_TEST_REALTIME");
             if (!string.IsNullOrEmpty(realtime))

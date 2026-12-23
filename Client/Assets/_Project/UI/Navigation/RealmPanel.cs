@@ -15,15 +15,16 @@ namespace Dravio.UI.Navigation
 #if UNITY_EDITOR || UNITY_STANDALONE
         static RealmPanel _current;
         public static bool IsOpen => _current != null;
-        public static bool Available => RealmSocket.Configuration(out _, out _);
+        public static bool Available(GameContext ctx) => ctx?.Bus != null && ctx.Bus.TryRealmSocial(out _, out _);
 
-        public static void Open(RectTransform parent)
+        public static void Open(RectTransform parent, GameContext ctx)
         {
-            if (!Available || parent == null || _current != null) return;
+            if (!Available(ctx) || parent == null || _current != null) return;
             var cover = Ui.Image(parent, "Realm", Tokens.BgPanelOpaque, raycast: true);
             Ui.Stretch(cover.rectTransform);
             UxId.Tag(cover.gameObject, "realm");
             _current = cover.gameObject.AddComponent<RealmPanel>();
+            _current._ctx = ctx;
             // Opening the realm view is a scene transition: a verified config
             // bundle downloaded in the background takes effect here.
             ConfigTransition();
@@ -31,9 +32,9 @@ namespace Dravio.UI.Navigation
             _current.Connect();
         }
 
-        public static void OpenSupport(RectTransform parent)
+        public static void OpenSupport(RectTransform parent, GameContext ctx)
         {
-            Open(parent);
+            Open(parent, ctx);
             if (_current != null) _current.SelectPage(Page.Support);
         }
 
@@ -57,6 +58,7 @@ namespace Dravio.UI.Navigation
 
         enum Page { Sea, Duel, Guild, Chat, Rally, Support }
         readonly UiButton[] _tabs = new UiButton[6];
+        GameContext _ctx;
         RealmSocket _wire;
         Frame _frame;
         Page _page;
@@ -141,7 +143,7 @@ namespace Dravio.UI.Navigation
             _nextTry = 0;
             _updateRequired = false;
             _wire?.Dispose();
-            if (!RealmSocket.Configuration(out var uri, out var token)) { TryClose(); return; }
+            if (_ctx?.Bus == null || !_ctx.Bus.TryRealmSocial(out var uri, out var token)) { TryClose(); return; }
             _lastSync = Time.unscaledTime;
             _wire = new RealmSocket(uri, token);
             _status.text = T("Đang kết nối…", "Connecting…");
@@ -149,6 +151,9 @@ namespace Dravio.UI.Navigation
 
         void Update()
         {
+            // A rejected island session may no longer open/reopen its social
+            // socket. Closing the overlay also ends its subscriptions.
+            if (!Available(_ctx)) { TryClose(); return; }
             float time = Time.unscaledTime;
             if (_noticeUntil > 0 && time >= _noticeUntil) { _noticeUntil = 0; _notice.text = ""; }
             if (_wire == null)
@@ -311,9 +316,9 @@ namespace Dravio.UI.Navigation
 #else
         public static bool IsOpen => false;
         public static bool DismissInput() => false;
-        public static bool Available => false;
-        public static void Open(RectTransform parent) { }
-        public static void OpenSupport(RectTransform parent) { }
+        public static bool Available(GameContext ctx) => false;
+        public static void Open(RectTransform parent, GameContext ctx) { }
+        public static void OpenSupport(RectTransform parent, GameContext ctx) { }
         public static bool TryClose() => false;
 #endif
     }

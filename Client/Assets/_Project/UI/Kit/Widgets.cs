@@ -32,12 +32,15 @@ namespace Dravio.UI.Kit
                 _text.text = count > 9 ? "9+" : count.ToString();
                 float width = Mathf.Max(20, _text.preferredWidth + 10);
                 rt.sizeDelta = new Vector2(width, Mathf.Max(20, Ui.TextHeight(_text, width) + 4));
+                _bg.pixelsPerUnitMultiplier = 1f;
             }
             else if (dot)
             {
                 gameObject.SetActive(true);
                 _text.text = "";
                 rt.sizeDelta = new Vector2(12, 12);
+                // Chấm nhỏ hơn khung 9 mảnh (bo 10): thu góc theo cỡ chấm để vẫn tròn như huy hiệu số, không thành ô vuông.
+                _bg.pixelsPerUnitMultiplier = 20f / 12f;
             }
             else gameObject.SetActive(false);
         }

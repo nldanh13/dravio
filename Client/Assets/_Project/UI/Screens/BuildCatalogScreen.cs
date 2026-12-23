@@ -17,7 +17,8 @@ namespace Dravio.UI.Screens
     /// </summary>
     public sealed class BuildCatalogScreen : ViewBase
     {
-        const float MaxCardW = 240, MinCardW = 136, CardH = 272;
+        const float MaxCardW = 240, MinCardW = 136, MaxCardH = 272, MinCardH = 208;
+        float CardH = MaxCardH;
         float CardW = MaxCardW;
 
         ScreenChrome _chrome;
@@ -111,9 +112,9 @@ namespace Dravio.UI.Screens
         void LateUpdate()
         {
             if (_chrome == null || _chrome.Body.rect.size == _layoutSize) return;
-            float before = CardW;
+            float before = CardW, beforeH = CardH;
             FitCards(_row.childCount);
-            if (!Mathf.Approximately(before, CardW)) { _signature = null; Refresh(); }
+            if (!Mathf.Approximately(before, CardW) || !Mathf.Approximately(beforeH, CardH)) { _signature = null; Refresh(); }
             else LayoutTabs();
         }
 
@@ -123,6 +124,10 @@ namespace Dravio.UI.Screens
             float min = MinCardW * DisplaySettings.TextScale;
             count = Mathf.Max(1, count);
             CardW = Mathf.Floor(Mathf.Clamp((width - (count - 1) * Tokens.Space2) / count, min, Mathf.Max(min, MaxCardW)));
+            // Thẻ cao vừa vùng cuộn (màn ngang 16:9 thấp): không để đáy thẻ "Đã xây" bị cắt.
+            float area = _area != null && _area.rect.height > 0 ? _area.rect.height
+                : (_chrome.Body.rect.height > 0 ? _chrome.Body.rect.height : Tokens.CanvasDp.y - 120) - Tokens.TabHeight - Tokens.Space2;
+            CardH = Mathf.Floor(Mathf.Clamp(area, MinCardH, MaxCardH));
         }
 
         void LayoutTabs()
@@ -147,7 +152,7 @@ namespace Dravio.UI.Screens
         void AddCard(CatalogCardVM c)
         {
             bool dim = c.State != CatalogCardState.Open;
-            var card = Ui.Skinned(_row, "Card_" + c.TypeId, "frame.raised", Tokens.BgRaised, Tokens.RadiusM, raycast: true);
+            var card = Ui.Card(_row, "Card_" + c.TypeId, Tokens.RadiusM, raycast: true);
             card.rectTransform.sizeDelta = new Vector2(CardW, CardH);
             Ui.Size(card, CardW, CardH);
             var column = Ui.Column(card.rectTransform, Tokens.Space2);
@@ -192,6 +197,11 @@ namespace Dravio.UI.Screens
             Ui.Size(time, CardW - 24, 18);
             var count = Ui.Text(card.rectTransform, "Count", c.CountText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleRight, true);
             Ui.Size(count, CardW - 24, 18);
+
+            // Nội dung (giá nhiều dòng, nhãn khóa, chữ phóng to) dài hơn thẻ: thu ảnh lại trước, không cắt chữ dưới đáy.
+            LayoutRebuilder.ForceRebuildLayoutImmediate(card.rectTransform);
+            float over = LayoutUtility.GetPreferredHeight(card.rectTransform) - CardH;
+            if (over > 0) Ui.Size(img, CardW - 24, Mathf.Max(48, 100 - over));
 
             var btn = card.gameObject.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;

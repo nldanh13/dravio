@@ -91,7 +91,7 @@ namespace Dravio.UI.World
             }
         }
 
-        const float BuiltAreaLift = 0.12f;
+        const float BuiltAreaLift = 0.06f; // nhẹ: vùng nhà sáng hơn chút, không thành mảng xanh chanh
 
         Mesh BuildSurface(int open, out Mesh water, out Mesh rockMesh, out Mesh rockContacts)
         {
