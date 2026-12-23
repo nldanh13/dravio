@@ -85,6 +85,43 @@ internal static class Program
         }
     }
 
+    static void CheckSnapshotPublication(string directory)
+    {
+        string primary = Path.Combine(directory, "island.sav");
+        string backup = Path.Combine(directory, "island.bak");
+        string temp = Path.Combine(directory, "island.tmp");
+        using var store = new IslandStore(directory);
+        byte[] first = { 1, 2, 3 }, second = { 4, 5, 6 };
+        store.Commit(first);
+        byte[] committed = File.ReadAllBytes(primary);
+        File.WriteAllBytes(temp, new byte[] { 0 });
+        Require(store.Load().SequenceEqual(first), "Partial staging data replaced primary");
+        if (OperatingSystem.IsWindows())
+        {
+            Directory.CreateDirectory(backup);
+            bool failed = false;
+            try { store.Commit(second); }
+            catch (IOException) { failed = true; }
+            Directory.Delete(backup);
+            Require(failed && File.ReadAllBytes(primary).SequenceEqual(committed), "Backup failure moved primary");
+
+            // Deny rename after the backup is published. The primary and
+            // backup must still contain the last acknowledged state.
+            using (File.Open(primary, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                failed = false;
+                try { store.Commit(second); }
+                catch (IOException) { failed = true; }
+                Require(failed && File.ReadAllBytes(primary).SequenceEqual(committed) &&
+                    File.ReadAllBytes(backup).SequenceEqual(committed), "Interrupted publication lost a snapshot");
+            }
+        }
+        store.Commit(second);
+        Require(store.Load().SequenceEqual(second) && File.ReadAllBytes(backup).SequenceEqual(committed)
+            && !File.Exists(temp), "Bad snapshot rotation after retry");
+        Console.WriteLine("PASS interrupted snapshot publication and backup rotation");
+    }
+
     static void ProcessRestarts(string directory)
     {
         string uid;
@@ -1027,6 +1064,12 @@ internal static class Program
         var root = Directory.CreateTempSubdirectory("Dravio-");
         try
         {
+            if (args.Length == 1 && args[0] == "--snapshot-test")
+            {
+                CheckSnapshotPublication(Path.Combine(root.FullName, "publication"));
+                ProcessRestarts(Path.Combine(root.FullName, "Hồ sơ đảo"));
+                return;
+            }
             MatchmakingAdmission();
             RoomWorkerTests.Run(root.FullName);
             FuzzTests.Run();
@@ -1047,6 +1090,7 @@ internal static class Program
             string realtime = Environment.GetEnvironmentVariable("DRAVIO_TEST_REALTIME");
             if (!string.IsNullOrEmpty(realtime))
                 await RealtimePlayer(realtime, Path.Combine(root.FullName, "Đảo thời gian thực"));
+            CheckSnapshotPublication(Path.Combine(root.FullName, "publication"));
             ProcessRestarts(Path.Combine(root.FullName, "Hồ sơ đảo"));
             Environment.SetEnvironmentVariable("DRAVIO_BATTLE_CAPTURE", "1");
             PlayThrough(Path.Combine(root.FullName, "journey"));

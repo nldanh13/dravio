@@ -149,3 +149,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet vstest Client/DotnetTests/bin/Debug/net8.0/Dravio.ClientCore.Tests.dll /TestCaseFilter:"FullyQualifiedName~CampaignPendingTests"
           exit $LASTEXITCODE
+
+      - name: Windows snapshot publication and interrupted writes
+        shell: pwsh
+        run: |
+          dotnet run --project Backend/IslandServer.Tests/Dravio.IslandServer.Tests.csproj -c Release -- --snapshot-test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project Backend/QA/Playtester -c Release -- chaos --seed 20261223
+          exit $LASTEXITCODE

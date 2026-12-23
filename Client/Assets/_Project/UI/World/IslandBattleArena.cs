@@ -72,6 +72,9 @@ namespace Dravio.UI.World
                     if (ev.Kind == BattleReplayV1.Kind.Move) _actors[ev.Entity].Moves.Add(ev);
                     else if (!_demo && (ev.Kind == BattleReplayV1.Kind.Hit || ev.Kind == BattleReplayV1.Kind.Heal)) AmountText(ev);
                 }
+                _positions = null;
+                _triangles = null;
+                _colors = null;
                 Render(null, 0);
             }
             catch { Dispose(); throw; }
@@ -96,35 +99,41 @@ namespace Dravio.UI.World
 
         static Vector3 V(V3 p) => new Vector3(p.X, p.Y, p.Z);
 
+        // Unity copies these streams on upload. Reuse one scratch set for all
+        // parts during construction and drop it before the first rendered frame.
+        List<Vector3> _positions = new List<Vector3>();
+        List<int> _triangles = new List<int>();
+        List<Color32> _colors = new List<Color32>();
+
         // One draw per moving part, regardless of the number of palette keys.
         // All battle meshes belong to this stage and are released with it.
         Transform Part(Transform parent, string name, ProcMesh data, Func<string, Color> tint, V3 pivot = default)
         {
-            if (data == null || data.TriangleCount == 0) return null;
+            if (data == null) return null;
+            int count = data.TriangleCount * 3;
+            if (count == 0) return null;
             var node = Node(name, parent);
             node.localPosition = V(pivot);
-            int count = data.TriangleCount * 3;
-            var vertices = new Vector3[count];
-            var indices = new int[count];
-            var colors = new Color32[count];
-            int i = 0;
-            foreach (var key in data.Keys)
+            _positions.Clear();
+            _colors.Clear();
+            if (_positions.Capacity < count) _positions.Capacity = _colors.Capacity = _triangles.Capacity = count;
+            for (int i = _triangles.Count; i < count; i++) _triangles.Add(i);
+            for (int i = 0; i < data.Keys.Count; i++)
             {
-                var color = tint(key);
-                Color32 packed = color; // sRGB; shader converts for Linear.
+                var key = data.Keys[i];
+                Color32 packed = tint(key); // sRGB; shader converts for Linear.
                 foreach (var point in data.Parts[key])
                 {
-                    vertices[i] = V(point);
-                    indices[i] = i;
-                    colors[i++] = packed;
+                    _positions.Add(V(point));
+                    _colors.Add(packed);
                 }
             }
             var mesh = new Mesh { name = "Battle_" + name };
             _meshes.Add(mesh);
             if (count > 65535) mesh.indexFormat = IndexFormat.UInt32;
-            mesh.vertices = vertices;
-            mesh.colors32 = colors;
-            mesh.triangles = indices;
+            mesh.SetVertices(_positions);
+            mesh.SetColors(_colors);
+            mesh.SetTriangles(_triangles, 0, count, 0);
             mesh.RecalculateNormals();
             OrganicIslandMesh.Attach(node.gameObject, mesh, _material);
             return node;

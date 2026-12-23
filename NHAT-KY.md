@@ -18,6 +18,12 @@
 
 **Giới hạn hiện tại.** Bản mặc định giữ P1. Hành quân và tương tác nhiều tài khoản thuộc chế độ thử nghiệm chủ động bật. Máy chủ mẫu chỉ mở trên máy phát triển. Chưa triển khai dịch vụ Internet, Android nhiều người chơi, PvP tranh tài nguyên hay chat công cộng. Không tự nhập đảo cá nhân vào vương quốc. Hồ sơ mới v4 có dữ liệu Lõi Đảo cần máy chủ mới để mở; giữ bản sao v2/v3 trước khi thử.
 
+## 23/12/2026 · Đối chiếu Playtest 19:58 và bảo vệ bản lưu Windows
+
+- Trước sửa, Editor đạt 35/35 màn, bước 4 tìm trứng qua 6/6 cấu hình. Đảo low/medium tối đa 84/117 draw calls, PvE 60/59. Giữ nguyên camera, UI và cân bằng.
+- GC còn WARN. Đảo 335,5/255 B mỗi khung (100%), PvE 131/120,7 B (20,2/19,3%). Năm vùng đo riêng đều 0 B. Giảm tạo chuỗi, cấp phát danh sách khi dựng replay và mesh sân đấu. Bot lấy mẫu GC.Alloc riêng sau lượt chuẩn để truy nguồn trên luồng chính, giữ nguyên ngưỡng. Cần chạy lại Editor để đo hiệu quả.
+- Bot Backend bị thiếu island.sav trong hồ sơ thử ngắt ghi Windows, seed 20261223. Tách xuất bản bản sao và thay tệp chính, kiểm tra staging dở dang, tệp bị khóa và thử lại. Vẫn báo lỗi khi thiếu tệp chính. Bổ sung kiểm thử hồi quy máy chủ.
+
 ## 23/12/2026 · GC đảo và PvE, tìm trứng, lộ trình luyện đội
 
 - Mốc Windows sau #377 trong performance.csv lúc 18:43 là 84/117 draw calls, 334,4/251,6 B mỗi khung hình trên đảo (100% khung cấp phát). PvE 4× có 19,2%/19,9% khung cấp phát. Các tab hồ sơ đã đạt. Bước 4 kẹt ở 20:9 tiếng Việt kéo dài, kéo theo các bước 5–11.

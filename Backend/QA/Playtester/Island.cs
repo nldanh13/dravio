@@ -291,7 +291,9 @@ internal static class Repo
     /// <summary>The save file header written by IslandStore: magic, length, SHA-256, payload.</summary>
     public static bool SaveIsIntact(string directory)
     {
-        byte[] file = File.ReadAllBytes(Path.Combine(directory, "island.sav"));
+        byte[] file;
+        try { file = File.ReadAllBytes(Path.Combine(directory, "island.sav")); }
+        catch (FileNotFoundException) { return false; }
         return file.Length > 40 && BitConverter.ToUInt32(file, 0) == 0x31495344 &&
             BitConverter.ToInt32(file, 4) == file.Length - 40 && SHA256.HashData(file.AsSpan(40)).AsSpan().SequenceEqual(file.AsSpan(8, 32));
     }

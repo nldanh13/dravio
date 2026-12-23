@@ -567,6 +567,13 @@ namespace Dravio.Tests.Playtester
                     focused &= battle.Unfocused == 0;
                 }
             }
+            if (rows.Any(row => row.GcFramesPct > PerfGate.GcFramesPct))
+            {
+                allocations.AppendLine("\nĐo riêng sau khi chốt kết quả, không trừ nền Editor. Các mục là nhãn Profiler gần nơi cấp phát.");
+                void NoTrace(string error) => allocations.AppendLine("Không đọc được mẫu CPU của Editor.");
+                yield return PlaytestStage.Safe(MeasureIsland(null, "medium", null, allocations), NoTrace);
+                yield return PlaytestStage.Safe(MeasureBattle(null, "medium", null, allocations), NoTrace);
+            }
             problems.AddRange(_stage.TakeErrors().Select(e => "Console: " + e));
             yield return _stage.Close();
             _stage = null;
@@ -629,7 +636,73 @@ namespace Dravio.Tests.Playtester
             return s;
         }
 
-        IEnumerator MeasureIsland(Meter meter, string tier, PerfSample sample)
+        // Separate short pass: enabling the CPU profiler and inspecting samples
+        // must not contribute to FPS, allocation counters or the saved baseline.
+        static IEnumerator TraceGc(string scene, StringBuilder output, Action drive, Func<bool> stop)
+        {
+            bool previous = UnityEngine.Profiling.Profiler.enabled;
+            int first, last;
+            try
+            {
+                if (!previous) UnityEngine.Profiling.Profiler.enabled = true;
+                for (int i = 0; i < 6; i++) yield return null;
+                first = UnityEditorInternal.ProfilerDriver.lastFrameIndex + 1;
+                for (int i = 0; i < 64 && (stop == null || !stop()); i++)
+                {
+                    drive?.Invoke();
+                    yield return null;
+                }
+                last = UnityEditorInternal.ProfilerDriver.lastFrameIndex;
+            }
+            finally
+            {
+                if (!previous) UnityEngine.Profiling.Profiler.enabled = false;
+            }
+            var totals = new Dictionary<string, long>();
+            int frames = 0;
+            var parents = new Stack<(int end, int index)>();
+            for (int f = Math.Max(first, last - 63); f <= last; f++)
+            {
+                using var data = UnityEditorInternal.ProfilerDriver.GetRawFrameDataView(f, 0);
+                if (!data.valid) continue;
+                frames++;
+                int alloc = data.GetMarkerId("GC.Alloc");
+                if (alloc < 0) continue;
+                parents.Clear();
+                int count = data.sampleCount;
+                for (int i = 0; i < count; i++)
+                {
+                    while (parents.Count > 0 && parents.Peek().end <= i) parents.Pop();
+                    if (data.GetSampleMarkerId(i) == alloc && data.GetSampleMetadataCount(i) > 0)
+                    {
+                        long bytes = data.GetSampleMetadataAsLong(i, 0);
+                        // Only CPU marker names, no stacks, file paths or player data.
+                        string key = "";
+                        int depth = 0;
+                        foreach (var parent in parents)
+                        {
+                            string name = data.GetSampleName(parent.index);
+                            if (string.IsNullOrEmpty(name) || name.Length > 128 || name.IndexOfAny(UnsafeMarker) >= 0) continue;
+                            key = depth == 0 ? name : name + " > " + key;
+                            if (++depth == 3) break;
+                        }
+                        if (depth == 0) key = "(unknown)";
+                        totals.TryGetValue(key, out long current);
+                        totals[key] = current + bytes;
+                    }
+                    int children = data.GetSampleChildrenCountRecursive(i);
+                    if (children > 0) parents.Push((i + children + 1, i));
+                }
+            }
+            output.Append("\n### GC.Alloc · ").Append(scene).Append(" · ").Append(frames).AppendLine(" khung, luồng chính");
+            if (totals.Count == 0) output.AppendLine("Không có mẫu GC.Alloc đọc được. Không suy ra GC bằng 0.");
+            foreach (var pair in totals.OrderByDescending(p => p.Value).Take(10))
+                output.Append("- ").Append(pair.Key).Append(" · ").Append(pair.Value).AppendLine(" B");
+        }
+
+        static readonly char[] UnsafeMarker = { '/', '\\', '\n', '\r', '@' };
+
+        IEnumerator MeasureIsland(Meter meter, string tier, PerfSample sample, StringBuilder trace = null)
         {
             PerfSettings(tier);
             yield return _stage.Build(BusyIsland());
@@ -644,10 +717,11 @@ namespace Dravio.Tests.Playtester
                 if (camera.Distance <= 32f) zoom = 1; else if (camera.Distance >= 205f) zoom = -1;
                 camera.ZoomAt(centre, Mathf.Exp(zoom * 0.8f * Mathf.Min(0.05f, Time.unscaledDeltaTime)));
             };
-            yield return meter.Record(sample, IslandSeconds, drive);
+            if (trace != null) yield return TraceGc("island_zoom/medium", trace, drive, null);
+            else yield return meter.Record(sample, IslandSeconds, drive);
         }
 
-        IEnumerator MeasureBattle(Meter meter, string tier, PerfSample sample)
+        IEnumerator MeasureBattle(Meter meter, string tier, PerfSample sample, StringBuilder trace = null)
         {
             PerfSettings(tier);
             yield return _stage.Build(FakeIsland.Create(PlaytestStage.Start));
@@ -673,8 +747,13 @@ namespace Dravio.Tests.Playtester
                 float start = Time.realtimeSinceStartup;
                 var arena = _stage.Find("replay.arena");
                 // Dừng ngay khi trận xong để không đo nhầm popup kết quả.
-                yield return meter.Record(sample, BattleSeconds - measured, null,
-                    () => arena == null || !arena.isActiveAndEnabled || _stage.Root.CurrentDialog != null);
+                bool Stopped() => arena == null || !arena.isActiveAndEnabled || _stage.Root.CurrentDialog != null;
+                if (trace != null)
+                {
+                    yield return TraceGc("pve_battle_4x/medium", trace, null, Stopped);
+                    yield break;
+                }
+                yield return meter.Record(sample, BattleSeconds - measured, null, Stopped);
                 measured += Time.realtimeSinceStartup - start;
             }
             if (measured < 5f) throw new PlaytestException("Chỉ đo được " + PerfGate.N(measured) + " giây trận đấu");
