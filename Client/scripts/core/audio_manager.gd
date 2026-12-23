@@ -255,6 +255,21 @@ static func cues_for(receipt: CommandReceipt) -> Array[Cue]:
 	return out
 
 
+## Tiếng của một dòng trong nhật ký trận; -1 là im lặng (né đòn).
+static func battle_cue(event: BattleState.Event) -> int:
+	if event.defeat:
+		return Cue.DOWN
+	if event.heal:
+		return Cue.HEAL
+	if event.cast:
+		return Cue.SKILL
+	if event.skill_id == BattleReplay.DODGE:
+		return -1
+	if event.amount == 0:
+		return Cue.SHIELD
+	return Cue.HIT if event.skill_id.is_empty() else Cue.SKILL
+
+
 ## Công trình xong khi việc xây biến mất và nhà đã đạt cấp đích. Hủy việc thì không kêu.
 func _on_state(state: IslandState) -> void:
 	if any_finished(_building, state):

@@ -54,3 +54,17 @@ func test_build_done_only_when_the_level_was_reached() -> void:
 	check(not Audio.any_finished(before, state), "cancelled")
 	building.level = 2
 	check(Audio.any_finished(before, state), "finished")
+
+
+func test_battle_events_become_cues() -> void:
+	var event: BattleState.Event = BattleState.Event.new()
+	equal(Audio.battle_cue(event), AudioManager.Cue.SHIELD, "blocked")
+	event.amount = 12
+	equal(Audio.battle_cue(event), AudioManager.Cue.HIT, "plain hit")
+	event.skill_id = "SKL_001"
+	equal(Audio.battle_cue(event), AudioManager.Cue.SKILL, "skill")
+	event.defeat = true
+	equal(Audio.battle_cue(event), AudioManager.Cue.DOWN, "defeat")
+	event = BattleState.Event.new()
+	event.skill_id = BattleReplay.DODGE
+	equal(Audio.battle_cue(event), -1, "dodged")

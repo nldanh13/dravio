@@ -1,5 +1,5 @@
 extends Node
-## Mở Main.tscn thật và chơi hướng dẫn chỉ bằng cú chạm, như người chơi. Chạy qua tools/check-live.mjs --ui [thư mục ảnh].
+## Mở Main.tscn thật và chơi chỉ bằng cú chạm, như người chơi. Chạy qua tools/check-live.mjs --ui hoặc --pve [thư mục ảnh].
 
 const LIMIT_SECONDS: float = 100.0
 
@@ -9,7 +9,8 @@ var _failed: bool = false
 
 
 func _ready() -> void:
-	for arg: String in OS.get_cmdline_user_args():
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	for arg: String in args:
 		match arg.get_slice("=", 0):
 			"lang":
 				I18n.set_language(arg.get_slice("=", 1))
@@ -24,9 +25,12 @@ func _ready() -> void:
 	while Session.state == null and not _failed:
 		await get_tree().process_frame
 	await _wait(0.6)
-	await _tutorial()
-	await _screens()
-	await _build()
+	if args.size() > 0 and args[0] == "pve":
+		await _pve()
+	else:
+		await _tutorial()
+		await _screens()
+		await _build()
 	Session.stop()
 	print("ui_walk: ", "FAIL" if _failed else "OK")
 	get_tree().quit(1 if _failed else 0)
@@ -125,6 +129,73 @@ func _build() -> void:
 		_fail("Nothing was built")
 
 
+## Đảo đã qua hướng dẫn và rồng đã lớn: thắng ải 1 qua giao diện, rồi đánh nhanh và xem lại từ lịch sử.
+func _pve() -> void:
+	Settings.battle_speed = 1
+	Router.open("pve")
+	await _wait(0.4)
+	await _shot("pve_map")
+	await _press(I18n.t("ui.pve.prepare"))
+	await _wait(0.4)
+	await _shot("pve_prep")
+	var gold: int = Session.state.balance("gold")
+	await _press(I18n.t("ui.prep.fight"))
+	await _until(func() -> bool: return Router.current() == "battle", "The battle did not open")
+	await _wait(1.6)
+	await _shot("pve_battle")
+	await _press(I18n.t("ui.replay.skip"))
+	await _wait(0.4)
+	await _shot("pve_result")
+	if not Session.state.pve.first_wins.has("PVE_001") or Session.state.balance("gold") <= gold:
+		_fail("The first win was not recorded with its reward")
+	await _press(I18n.t("ui.result.next"))
+	await _wait(0.4)
+	await _shot("pve_next")
+	if Router.current() != "pve_prep" or Router.depth() != 2:
+		_fail("The next stage did not open")
+	Router.back()
+	await _wait(0.2)
+	await _press("1")
+	await _wait(0.3)
+	await _shot("pve_map_won")
+	await _press(I18n.t("ui.pve.quick"))
+	await _until(func() -> bool: return Router.current() == "battle", "Quick fight did not start")
+	# Lần này xem hết trận ở tốc độ nhanh nhất thay vì bỏ qua.
+	await _press_named("1×")
+	await _press_named("2×")
+	await _wait(0.3)
+	await _shot("pve_fast")
+	await _until(func() -> bool: return _find(_is_button.bind(I18n.t("ui.result.home"))) != null, "The replay did not reach its result")
+	await _wait(0.3)
+	await _shot("pve_repeat")
+	await _press(I18n.t("ui.result.home"))
+	await _wait(0.3)
+	await _shot("pve_home")
+	if Router.depth() != 0 or not get_viewport().get_camera_3d() is IslandCamera:
+		_fail("Going home did not return to the island")
+	Router.open("pve_history")
+	await _wait(0.3)
+	await _shot("pve_history")
+	if Session.state.pve.history.size() != 2:
+		_fail("History should hold two battles, got %d" % Session.state.pve.history.size())
+	var sequence: int = Session._sequence
+	await _press(I18n.t("ui.replay.again"))
+	await _wait(0.3)
+	Router.back()
+	await _wait(0.2)
+	await _press(I18n.t("ui.btn.close"))
+	if Router.current() != "pve_history" or Session._sequence != sequence:
+		_fail("Watching a saved battle must change nothing")
+
+
+func _until(done: Callable, message: String) -> void:
+	var patience: int = Time.get_ticks_msec() + 15000
+	while not _failed and not done.call():
+		await get_tree().process_frame
+		if Time.get_ticks_msec() > patience:
+			_fail(message)
+
+
 func _tap_view(type_id: String) -> void:
 	var view: Node3D = _find(func(node: Node) -> bool: return node is BuildingView and (node as BuildingView).type_id == type_id)
 	await _tap(get_viewport().get_camera_3d().unproject_position(view.position + Vector3(0, 1, 0)))
@@ -145,7 +216,7 @@ func _press_named(accessible: String) -> void:
 
 static func _is_button(node: Node, text: String) -> bool:
 	var button: Button = node as Button
-	return button != null and button.text == text and button.is_visible_in_tree() and not button.disabled
+	return button != null and (button.text == text or button is StageNode and button.name == "Stage" + text) and button.is_visible_in_tree() and not button.disabled
 
 
 func _find(test: Callable, root: Node = _main) -> Node:

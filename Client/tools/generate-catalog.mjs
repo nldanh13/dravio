@@ -1,11 +1,10 @@
-// Chiếu phần P1 của GameData sang data/catalog.json cho client Godot.
+// Chiếu phần P1 của GameData sang data/catalog.json và data/pve.json cho client Godot.
 // Chỉ đọc qua resolver (manifest + SHA), không đọc JSON theo glob và không đổi số nào.
 //   node Client/tools/generate-catalog.mjs           kiểm tệp hiện có còn khớp
 //   node Client/tools/generate-catalog.mjs --write   ghi lại tệp
 import { readFileSync, writeFileSync } from 'node:fs';
 import { loadCatalog } from '../../GameData/resolve-implementation.mjs';
 
-const output = new URL('../data/catalog.json', import.meta.url);
 const locale = file => JSON.parse(readFileSync(new URL('../../GameData/localization/' + file, import.meta.url), 'utf8')).locales;
 const packs = [locale('core-vi-en-v1.json'), locale('p1-player-facing-vi-en-v2.json')];
 const text = key => {
@@ -58,9 +57,24 @@ const catalog = {
   species: data('dragons').filter(isP1).map(d => ({ id: d.id, name: text(`dragons.${d.id}.name`), element: d.primary_element, size: d.size, colors: d.colors })),
   items: data('items').filter(isP1).map(i => ({ id: i.id, name: text(`items.${i.id}.name`) })),
   quests,
-  stages: data('pve_stages').filter(isP1).map(s => ({ id: s.id, name: text(`pve_stages.${s.id}.name`), unlock_hq: s.unlock_hq, previous: s.previous_stage_id ?? '', level: s.recommended_dragon_level })),
 };
-const json = JSON.stringify(catalog, null, 1) + '\n';
-if (process.argv.includes('--write')) writeFileSync(output, json);
-else if (readFileSync(output, 'utf8').replaceAll('\r\n', '\n') !== json) throw Error('Run node Client/tools/generate-catalog.mjs --write');
-console.log(`PASS ${buildings.length} buildings, ${catalog.species.length} species, ${quests.length} quests, ${catalog.stages.length} stages`);
+// Dữ liệu trận PvE để riêng: chỉ màn đánh PvE nạp tệp này.
+const stages = data('pve_stages').filter(isP1).map(s => ({
+  id: s.id, unlock_hq: s.unlock_hq, previous: s.previous_stage_id ?? '', level: s.recommended_dragon_level, team: s.recommended_team_size,
+  foes: s.enemy_lineup.map(e => ({ id: e.enemy_id, level: e.level })), first_win: reward(s.first_win), repeat_win: reward(s.repeat_win),
+  boss_phases: s.boss_phase_config?.length ?? 0, environment: s.battlefield.environment_id, timeout: s.timeout_seconds,
+}));
+const foes = new Set(stages.flatMap(s => s.foes.map(f => f.id)));
+const pve = {
+  _comment: catalog._comment,
+  stages,
+  enemies: data('enemies').filter(e => foes.has(e.id)).map(e => ({ id: e.id, element: e.primary_element, boss: e.boss })),
+  matchups: Object.fromEntries(data('elements').map(e => [e.id, Object.fromEntries(Object.entries(e.matchups).filter(([, v]) => v !== 1))])),
+  skills: Object.fromEntries(data('skills').filter(isP1).map(s => [s.id, text(`skills.${s.id}.name`)])),
+};
+for (const [name, content] of [['catalog', catalog], ['pve', pve]]) {
+  const file = new URL(`../data/${name}.json`, import.meta.url), json = JSON.stringify(content, null, 1) + '\n';
+  if (process.argv.includes('--write')) writeFileSync(file, json);
+  else if (readFileSync(file, 'utf8').replaceAll('\r\n', '\n') !== json) throw Error('Run node Client/tools/generate-catalog.mjs --write');
+}
+console.log(`PASS ${buildings.length} buildings, ${catalog.species.length} species, ${quests.length} quests, ${stages.length} stages`);

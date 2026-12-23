@@ -15,17 +15,25 @@
 
 ## 23/12/2026 · Âm thanh, bản Android, màn 20:9 và tiếng Anh
 
-- Game có nhạc đảo ngày và đêm, nhạc trận, tiếng biển và 21 hiệu ứng, đều tổng hợp bằng `Client/tools/build-audio.mjs` nên không vướng bản quyền. Cài đặt thêm Tắt hết âm thanh và Rung. Nhạc trận và cue đánh đã sẵn cho màn PvE.
+- Game có nhạc đảo ngày và đêm, nhạc trận, tiếng biển và 21 hiệu ứng, đều tổng hợp bằng `Client/tools/build-audio.mjs` nên không vướng bản quyền. Cài đặt thêm Tắt hết âm thanh và Rung. Màn PvE có nhạc trận và tiếng đòn đánh.
 - Xuất được APK arm64 khoảng 33 MB bằng `Client/tools/build-android.mjs`, có preset AAB. `play-android.mjs` cài lên điện thoại và nối máy chủ qua cáp USB. GitHub Actions mở game trên máy ảo Android.
 - Sửa: nền tối không phủ vùng tai thỏ, nút Rồng và Xây lệch khỏi mép phải, tên nhiệm vụ tiếng Anh bị cắt, bàn phím ảo che ô nhập.
 - Chưa có: thử trên điện thoại thật và duyệt nghe của chủ dự án.
+
+## 23/12/2026 · Đánh PvE trong client Godot
+
+- Có bản đồ 20 ải, màn chuẩn bị đội, trận 3D, kết quả và lịch sử 10 trận. Client gửi đúng một lệnh `UI_pve_resolve`, rồi phát lại nhật ký máy chủ trả về; không tự tính sát thương hay thưởng.
+- 25 loại kẻ địch và năm vùng sân đấu là hình dựng tạm bằng khối. Trận có tốc độ 1×, 2×, 4× và Bỏ qua; khi bật giảm chuyển động thì chỉ còn thanh máu và số.
+- `check-live.mjs --pve` chơi hướng dẫn trên máy chủ có đồng hồ lùi ba ngày để rồng đủ tuổi, mở lại đảo với giờ thật rồi thắng ải 1 bằng cú chạm, đánh lại và xem lại. CI chạy bước này.
+- Nút PvE trên đảo hiện từ Nhà chính cấp 3 như tài liệu UX01. Gợi ý phản ứng nguyên tố chưa hiện vì trận P1 chưa áp phản ứng.
+- Chưa chạy trên điện thoại thật.
 
 ## 23/12/2026 · Chuyển client sang Godot 4 Standard, gỡ Unity
 
 - `Client/` giờ là project Godot 4.8 Standard viết bằng GDScript. Đã chơi trọn hướng dẫn 11 bước, xây, nhận nhiệm vụ và nối lại sau khi mất mạng với `Backend/IslandServer` thật, bằng cả lệnh mạng lẫn cú chạm trên giao diện.
 - Bản Unity nằm ở nhánh `archive/unity-client`. Luật C# mà máy chủ dùng chuyển sang `Backend/Shared/`, giữ nguyên nội dung luật; test đi kèm ở `Backend/Shared.Tests/`. Bộ kiểm thử C# của VS1 ở `Backend/vs1/Integration/`.
 - GitHub Actions bỏ các job cần giấy phép Unity, thêm job Godot chạy miễn phí. Quyết định ghi ở [ADR 0014](Docs/adr/0014-client-godot-4-standard.md).
-- Chưa có trong client Godot: đánh PvE, ấp và lai ngoài hướng dẫn, trang bị, kỹ năng, túi đồ, thư, Sách rồng, chế độ vương quốc, âm thanh, model 3D chính thức và bản Android.
+- Chưa có trong client Godot lúc đó: đánh PvE, ấp và lai ngoài hướng dẫn, trang bị, kỹ năng, túi đồ, thư, Sách rồng, chế độ vương quốc, âm thanh, model 3D chính thức và bản Android.
 - Các mục nhật ký cũ hơn nói về Unity mô tả bản đã lưu trữ.
 
 ## 23/12/2026 · Đối chiếu Playtest 19:58 và bảo vệ bản lưu Windows
