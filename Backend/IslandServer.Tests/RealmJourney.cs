@@ -1,5 +1,8 @@
 using System.Text.Json;
 using Dravio.Domain.Fixtures;
+using Dravio.Core.Navigation;
+using Dravio.Core.Text;
+using Dravio.Domain.Presenters;
 using Dravio.Domain.State;
 using Dravio.UI.Navigation;
 
@@ -118,16 +121,29 @@ internal static class RealmJourney
         var stillOwner = await left.Exchange(new IslandRequest());
         Check(stillOwner.Error == null && stillOwner.Sequence == views[0].Sequence &&
             stillOwner.State.Account.Uid == views[0].State.Account.Uid, "rejection did not alter owner or progress");
+        // The shared Unity preparation flow proposes a team from the admitted snapshot.
+        // Merely previewing/applying a draft has no server write; explicitly send its normal action.
+        var beforeFight = stillOwner.State;
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var draft = new PveSquadDraft(beforeFight, DeepLink.Parse("pve_prep?stage=PVE_001&draft=1"), now, P1Rules.Default);
+        var plan = draft.SuggestedAdditions(beforeFight, now, P1Rules.Default);
+        string selected = plan.FirstOrDefault(id => id != null);
+        Check(selected != null && selected != "DRG_A2", "suggestion skips dragon on expedition");
+        Check(draft.At(0) == null && draft.ApplySuggestedAdditions(beforeFight, now, P1Rules.Default, plan),
+            "explicitly apply proposed team");
+        var action = draft.Preview(beforeFight, now, Lang.En, P1Rules.Default).Fight;
+        Check(action.Enabled && action.Endpoint == PvePresenter.ResolveEndpoint, "prepared proposal is eligible");
+        var readOnly = await left.Exchange(new IslandRequest());
+        Check(readOnly.Sequence == stillOwner.Sequence, "draft did not mutate server");
         // A PvE battle through the realm leaves a replayable input (battle-inputs.mjs).
         var fightRequest = new IslandRequest
         {
             Id = Guid.NewGuid().ToString("N"), Uid = views[0].State.Account.Uid, Sequence = views[0].Sequence + 1,
-            Endpoint = Dravio.Domain.Presenters.PvePresenter.ResolveEndpoint, Target = "PVE_001",
-            Payload = Dravio.Domain.Presenters.PvePresenter.Payload("PVE_001",
-                new[] { "DRG_A4", null, null, null, null }, "nearest", P1Rules.Default),
+            Endpoint = action.Endpoint, Target = action.TargetId, Payload = action.Payload,
         };
         var fight = await left.Exchange(fightRequest);
-        Check(fight.Error == null && fight.Receipt?.Battle != null, "PvE battle through the realm");
+        Check(fight.Error == null && fight.Receipt?.Battle != null &&
+            fight.Receipt.Battle.Team.SequenceEqual(new[] { selected }), "PvE battle through the realm using the suggested team");
         Check(left.RemoteRealm && right.RemoteRealm, "realm sources");
         // The UI gets credentials from the admitted island connection, not
         // process environment. The two clients can never borrow each other's token.
@@ -171,6 +187,16 @@ internal static class RealmJourney
         Check(first.TrySend(ticketPayload),"retry support ticket");
         Check((await Wait(first,"ticket")).GetProperty("ticketReceipt").GetString()==ticketId,"idempotent support receipt");
         Check((await Send(second,"refresh")).GetProperty("tickets").GetArrayLength()==0,"support isolation");
+        // Config hand-off rides on every state push; mail is opt-in and private.
+        var beat = A.GetProperty("config");
+        Check(beat.GetProperty("config_version").GetInt32() == 1 &&
+            beat.GetProperty("config_sha256").GetString().Length == 64, "config version heartbeat");
+        Check(A.GetProperty("mail").GetArrayLength() == 0, "empty private mailbox");
+        Check(first.TrySend("{\"op\":\"config\",\"version\":1}"), "report applied config");
+        await Wait(first, "config");
+        Check(first.TrySend("{\"op\":\"config\",\"version\":99}"), "report unknown config");
+        Check((await Wait(first, "config", "error")).GetProperty("code").GetString() == "CONFIG_UPDATE_REQUIRED",
+            "unknown config refused");
         var created = await Send(first, "create", name:"Mây Cam");
         Check(created.GetProperty("guildLog")[0].GetProperty("action").GetString()=="create","guild create event");
         var guild = created.GetProperty("guildId").GetString();

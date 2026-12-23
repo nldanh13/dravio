@@ -297,6 +297,7 @@ namespace Dravio.UI.Screens
         string _familyKey;
         float _started;
         PrepScreenVM _vm;
+        string[] _suggested;
 
         public override DeepLink RebuildLink => _draft?.RebuildLink() ?? Link;
 
@@ -376,7 +377,9 @@ namespace Dravio.UI.Screens
                 foreach (var skill in dragon.Skills)
                     if (skill.Slot > 0) sb.Append('|').Append(skill.Id).Append(':').Append(skill.Slot).Append(':').Append(skill.Level);
             }
-            sb.Append(_vm.AutoFill != null).Append(_vm.FewerText);
+            _suggested = _draft.SuggestedAdditions(Ctx.State, Ctx.Now, Ctx.Rules);
+            foreach (string id in _suggested) sb.Append('|').Append(id);
+            sb.Append(_vm.AutoFill != null).Append(_vm.FewerText).Append(_vm.Fight.Pending);
             foreach (var h in _vm.Reactions) sb.Append('|').Append(h.ReactionId).Append(h.FromSlot).Append(h.ToSlot);
             sb.Append(_vm.MoreReactionsText);
             string sig = sb.ToString();
@@ -656,6 +659,7 @@ namespace Dravio.UI.Screens
                     key == "ui.prep.record" ? Tokens.Info : Tokens.Warning, TextAnchor.UpperLeft, true, FontStyle.Bold);
                 UxId.Tag(notice.gameObject, "prep.record");
             }
+            BuildSuggestedAdditions();
             Pve.Header(_side, Loc.Get("ui.prep.enemies"), null);
             Pve.Enemies(_side, _vm.Enemies, null);
 
@@ -686,6 +690,39 @@ namespace Dravio.UI.Screens
                     Refresh();
                 };
             }
+        }
+
+        void BuildSuggestedAdditions()
+        {
+            var shown = _suggested;
+            if (shown == null || !Array.Exists(shown, id => id != null)) return;
+            var names = new List<string>();
+            for (int i = 0; i < shown.Length; i++)
+            {
+                if (shown[i] == null) continue;
+                var dragon = Ctx.State.Dragon(shown[i]);
+                var row = _vm.Roster.Find(d => d.DragonId == shown[i]);
+                if (dragon == null || row == null) return;
+                names.Add(Loc.Format("ui.prep.suggest_member", ("slot", (i + 1).ToString()),
+                    ("name", row.NameText), ("lv", row.LevelText), ("match", row.MatchText)));
+            }
+            Pve.Header(_side, Loc.Get("ui.prep.suggest_title"), null);
+            var preview = Ui.Text(_side, "Suggestion", string.Join("\n", names), Tokens.TypeCaption,
+                Tokens.TextPrimary, TextAnchor.UpperLeft, true);
+            preview.supportRichText = false;
+            UxId.Tag(preview.gameObject, "prep.suggest.preview");
+            var add = Ui.Button(_side, ButtonKind.Secondary,
+                Loc.Format("ui.prep.suggest_add", ("n", names.Count.ToString())), "prep.suggest.add");
+            Ui.Size(add, null, Tokens.TouchMin);
+            add.Clicked += () =>
+            {
+                if (!add.gameObject.activeInHierarchy || _vm.Fight.Pending) return;
+                if (!_draft.ApplySuggestedAdditions(Ctx.State, Ctx.Now, Ctx.Rules, shown))
+                    Ctx.Root.Toast(Loc.Get("ui.prep.suggest_changed"), ToastKind.Info);
+                Refresh();
+            };
+            Ui.Text(_side, "SuggestionNote", Loc.Get("ui.prep.suggest_note"), Tokens.TypeCaption,
+                Tokens.TextSecondary, TextAnchor.UpperLeft, true);
         }
 
         /// <summary>

@@ -62,6 +62,13 @@ table('DefenseGuards', 'string', skills.filter(s => s.effect === 'defense_pct').
   assert.ok(['always', 'while_hp_above_50', 'while_hp_at_or_below_50'].includes(s.activation_guard));
   return [s.id, JSON.stringify(s.activation_guard)];
 }));
+table('Triggers', 'int', skills.filter(s => s.kind === 'trigger').map(s => {
+  assert.equal(s.effect, 'reflect_damage_pct');
+  assert.equal(s.activation_guard, 'on_direct_damage_received');
+  assert.ok(s.cooldown_seconds_by_level.every(v => v === s.internal_cooldown_seconds));
+  assert.ok(Number.isInteger(s.trigger_chance_percent) && s.trigger_chance_percent > 0 && s.trigger_chance_percent <= 100);
+  return [s.id, String(s.trigger_chance_percent)];
+}));
 table('Moves', '(string target, int limit, int min, int hpGate, int duration, int windup, int cycle)',
   skills.filter(s => s.kind === 'active').map(s => {
     const guard = s.activation_guard;

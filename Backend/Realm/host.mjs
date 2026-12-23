@@ -8,6 +8,7 @@ import { isAbsolute } from 'node:path';
 import { evictStale, poolOptions } from './db.mjs';
 import { ensureAccounts, leaseRealm, provision, rotateCredential, trustedImport } from './accounts.mjs';
 import { ensureFtue, observeFtue } from './ftue.mjs';
+import { redeemer } from './invites.mjs';
 import { minimumVersion } from './version.mjs';
 import { bucket } from './area.mjs';
 import { createProviders } from './providers/index.mjs';
@@ -16,7 +17,7 @@ import { edgePolicy, limitUpgrades } from './edge.mjs';
 import { secret } from './secrets.mjs';
 import { watchSwitches } from './killswitch.mjs';
 import { createTracer } from './trace.mjs';
-import { createEvents, noEvents } from './events.mjs';
+import { createEvents, noEvents, hqProgress } from './events.mjs';
 import { createEconomy, ensureEconomy, loadRules, BUCKET_SECONDS } from './economy.mjs';
 import { createAlerts } from './alerts.mjs';
 import { migrateLegacyKeys } from './redis-keys.mjs';
@@ -65,7 +66,10 @@ async function main() {
   const args = process.argv.slice(2);
   const standby = args.length === 1 && args[0] === '--standby';
   const rotate = args.length === 2 && args[0] === '--rotate-token';
-  if (!standby && !rotate && args.length && (args[0] !== '--provision' || args.length > 2)) throw Error('Invalid command');
+  // --provision [island.sav] | --provision --invite <code> [island.sav]
+  const invited = args[0] === '--provision' && args[1] === '--invite';
+  if (!standby && !rotate && args.length && (args[0] !== '--provision' ||
+      (invited ? args.length < 3 || args.length > 4 : args.length > 2))) throw Error('Invalid command');
   const realmId = env.DRAVIO_REALM_ID ?? 'home';
   const capacity = integer('DRAVIO_REALM_CAPACITY', 5000, 5000, 10000);
   const databaseUrl = await secret('DATABASE_URL');
@@ -84,8 +88,9 @@ async function main() {
   }
   await ensureAccounts(pool, realmId, capacity);
   if (args[0] === '--provision') {
-    const snapshot = args[1] ? await trustedImport(args[1]) : null;
-    const issued = await provision(pool, realmId, snapshot);
+    const file = invited ? args[3] : args[1];
+    const snapshot = file ? await trustedImport(file) : null;
+    const issued = await provision(pool, realmId, snapshot, invited ? redeemer(realmId, args[2]) : null);
     await pool.end();
     // The only disclosure of the token. Redirect stdout to a private file.
     process.stdout.write(JSON.stringify(issued) + '\n');
@@ -141,6 +146,7 @@ async function main() {
   const events = env.DRAVIO_REALM_ANALYTICS === '1'
     ? createEvents({ redis, realmId, salt: await secret('DRAVIO_ANALYTICS_SALT'),
       maxLen: integer('DRAVIO_ANALYTICS_STREAM_MAX', 1000000, 10000, 50000000) }) : noEvents;
+  const progress = hqProgress();
   let economy = null, economyTimer = null;
   if (env.DRAVIO_REALM_ECONOMY === '1') {
     await ensureEconomy(pool);
@@ -199,6 +205,13 @@ async function main() {
     onCommand: (accountId, c) => events.emit('island.command', { player: events.player(accountId), ...c }),
     onProfile: async (accountId, raw) => {
       await social.onProfile(accountId, raw);
+      if (events !== noEvents) {
+        if (!raw) progress.forget(accountId);
+        else {
+          const step = progress.observe(accountId, JSON.parse(raw).hq);
+          if (step) events.emit('progress.hq', { player: events.player(accountId), ...step });
+        }
+      }
       if (economy) {
         if (!raw) economy.forget(accountId);
         else {

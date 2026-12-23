@@ -60,6 +60,7 @@ Luồng: liên kết → tạo/gia nhập → yêu cầu trợ giúp → thành 
 |D16.49|Ủy quyền|Kiểm thử race gia nhập/rời, quyền phó, chuyển trưởng, help retry, project cap, boss kill trùng, vùng hạn chế.|
 |D16.50|Ủy quyền|Bật alpha chỉ hồ sơ/thành viên/trợ giúp nếu đạt tải và moderation; boss/chat/market rollout riêng qua flag.|
 |D16.51|Duy Anh chốt 2026-12-21|Đồn trú tiếp viện (khi D14 mở): cả đội đồn trú trên một đảo dùng chỉ số công nghệ và trang bị của người chơi mạnh nhất đang đồn trú làm đội trưởng, không lấy chỉ số chủ đảo. Số đội tiếp viện tối đa theo cấp công trình liên minh trên đảo. Rồng vẫn thuộc chủ cũ, rút về thì trả đúng trạng thái.|
+|D16.52|Duy Anh chốt 2026-12-21|Chỉ việc có thời lượng gốc từ 5 phút trở lên mới được xin trợ giúp. Nếu sau này có phần thưởng cho người trợ giúp, trần thưởng mỗi ngày tính theo player_id, không đặt lại khi đổi liên minh (cùng D16.17–18). Chống hai tài khoản xây rồi hủy để cày ([đợt 8](../05-Production/RISK-BATCH-8-BACKLOG.md)).|
 
 ## Thử nghiệm giá trị hợp tác khi mở liên minh
 

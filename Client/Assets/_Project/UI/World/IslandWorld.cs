@@ -929,6 +929,7 @@ namespace Dravio.UI.World
 
         void Update()
         {
+            if (Dravio.Core.SimulationGate.Frozen) return;
             if (_pop > 0 && _model != null)
             {
                 _pop -= Time.deltaTime;
@@ -1400,6 +1401,7 @@ namespace Dravio.UI.World
 
         void Update()
         {
+            if (Dravio.Core.SimulationGate.Frozen) return;
             if (!_placed || _model == null) return;
             float dt = Time.deltaTime;
             bool workPose = _working;
