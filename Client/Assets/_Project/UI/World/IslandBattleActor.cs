@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Dravio.Core.Media;
 using Dravio.Core.Network;
 using Dravio.Core.Procedural;
 using Dravio.Domain.Presenters;
@@ -16,10 +17,10 @@ namespace Dravio.UI.World
 {
     public sealed partial class IslandBattleArena
     {
-        sealed class Actor
+        sealed partial class Actor
         {
             public const int Travel = 4;
-            readonly Transform _root, _body, _head, _jaw, _tail, _left, _right, _burst, _charge, _ray;
+            readonly Transform _root, _body, _part, _head, _jaw, _tail, _left, _right, _burst, _charge, _ray;
             readonly Transform _orb;
             readonly DragonVisual _visual;
             readonly RectTransform _badge, _shield;
@@ -48,10 +49,12 @@ namespace Dravio.UI.World
 
                 DragonModel rig = null;
                 Color main = Tokens.Placeholder;
+                string element = null;
                 Dictionary<string, Color> accent = null;
                 if (_enemy)
                 {
                     rig = IslandBattleFoes.Build(entry.Ref);
+                    element = IslandBattleFoes.Element(entry.Ref);
                     _scale = IslandBattleFoes.IsBoss(entry.Ref) ? .86f : .62f;
                 }
                 else
@@ -63,6 +66,7 @@ namespace Dravio.UI.World
                         family = SpeciesCatalog.P1.Get(portrait.SpeciesId)?.FamilyId;
                         age = portrait.Age == AgeStage.Adult ? 2 : portrait.Age == AgeStage.Juvenile ? 1 : 0;
                         main = Tokens.Element(portrait.Element);
+                        element = portrait.Element;
                     }
                     else
                     {
@@ -71,6 +75,7 @@ namespace Dravio.UI.World
                         age = appearance?.Size == AgeSize.Small ? 0 : appearance?.Size == AgeSize.Large ? 2 : 1;
                         family = appearance?.FamilyId;
                         if (appearance != null) main = Tokens.Element(appearance.ElementId);
+                        element = appearance?.ElementId;
                     }
                     _scale = age == 0 ? .53f : age == 1 ? .60f : .66f;
                     _visual = DragonVisual.Spawn(_body, family, main);
@@ -84,18 +89,21 @@ namespace Dravio.UI.World
                         }
                     }
                 }
+                CueTint = BattleVfx.Tint(element);
                 _height = (_visual?.Height ?? rig.HeadTop.Y) * _scale;
                 if (_visual == null)
                 {
                     Color Tint(string key) => _enemy ? IslandBattleFoes.Tint(entry.Ref, key) :
                         accent != null && accent.TryGetValue(key, out var color) ? color : MeshKit.Dragon(key, main);
-                    arena.Part(_body, "Torso", rig.Body, Tint);
+                    _part = arena.Part(_body, "Torso", rig.Body, Tint);
                     _head = arena.Part(_body, "Head", rig.Head, Tint, rig.HeadPivot);
                     _jaw = arena.Part(_head ?? _body, "Jaw", rig.Jaw, Tint, rig.JawPivot);
                     _tail = arena.Part(_body, "Tail", rig.Tail, Tint, rig.TailPivot);
                     _left = arena.Part(_body, "WingL", rig.WingL, Tint, rig.WingLPivot);
                     _right = arena.Part(_body, "WingR", rig.WingR, Tint, rig.WingRPivot);
                 }
+
+                BuildFlash(arena);
 
                 Color team = _enemy ? Tokens.DangerText : Tokens.SuccessText;
                 var mark = new ProcMesh();
@@ -120,7 +128,8 @@ namespace Dravio.UI.World
                 var ray = new ProcMesh();
                 ray.Segment("ray", V3.Zero, P(0, 0, .65f), .015f, .05f, 5);
                 ray.Segment("core", P(0, 0, .65f), P(0, 0, 1), .05f, .008f, 5);
-                var trail = arena._demo && !_enemy ? Color.Lerp(main, Color.white, .3f) : team;
+                // The marker and health bar already show the side, so projectiles show the element.
+                var trail = Color.Lerp(arena.CueColor(CueTint), Color.white, .2f);
                 _ray = arena.Part(_root, "Contact", ray, k => Unlit(k == "ray" ? trail : Color.white));
                 if (arena._demo)
                 {
@@ -156,6 +165,8 @@ namespace Dravio.UI.World
                 _wind = _strike = _hit = _impact = -100;
                 _aim = -1;
                 _contact = -100;
+                _flashTick = -100;
+                CastSkill = 0;
                 _yaw = _enemy ? -105 : 105;
                 _move = 0;
                 FallTick = -100;
@@ -266,10 +277,11 @@ namespace Dravio.UI.World
                 if (_right != null) _right.localRotation = Quaternion.Euler(0, -18 * strike, flap);
                 _charge.gameObject.SetActive(wind > 0);
                 _charge.localScale = Vector3.one * (.42f + .60f * wind);
-                _burst.gameObject.SetActive(hit > 0);
+                // Star shards mark a critical hit only; ordinary hits use the element cue.
+                _burst.gameObject.SetActive(hit > 0 && _critical);
                 _burst.localPosition = new Vector3(0, _height * .5f, _scale * .46f);
                 _burst.rotation = arena._camera.transform.rotation;
-                _burst.localScale = Vector3.one * ((1 - hit) * (_critical ? 1.6f : 1.1f) + .38f);
+                _burst.localScale = Vector3.one * ((1 - hit) * 1.3f + .38f);
                 float distance = _aim >= 0 ? (arena._actors[_aim]._root.localPosition - _root.localPosition).magnitude : 0;
                 if (_orb != null)
                 {
@@ -291,6 +303,7 @@ namespace Dravio.UI.World
                     _ray.localPosition = new Vector3(0, .49f, .48f);
                     _ray.localScale = new Vector3(strike, strike, distance - .48f);
                 }
+                PoseFlash(arena);
                 Vitals(arena, unit, i, size);
             }
 

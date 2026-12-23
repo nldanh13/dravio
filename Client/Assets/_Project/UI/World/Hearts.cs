@@ -15,7 +15,7 @@ namespace Dravio.UI.World
         float[] _delay, _sway;
         float _t;
 
-        public static Hearts Burst(Transform parent, Vector3 at)
+        public static Hearts Burst(Transform parent, Vector3 at, int count = Count)
         {
             if (parent == null || !parent.gameObject.activeInHierarchy || DisplaySettings.ReducedMotion) return null;
             int active = 0;
@@ -27,15 +27,16 @@ namespace Dravio.UI.World
             go.transform.localPosition = at;
             var h = go.AddComponent<Hearts>();
             var color = WorldKit.Pal("heart", "#F0607A");
-            h._hearts = new Transform[Count];
-            h._delay = new float[Count];
-            h._sway = new float[Count];
-            for (int i = 0; i < Count; i++)
+            count = Mathf.Clamp(count, 1, Count);
+            h._hearts = new Transform[count];
+            h._delay = new float[count];
+            h._sway = new float[count];
+            for (int i = 0; i < count; i++)
             {
                 h._hearts[i] = Shape(go.transform, color);
                 h._hearts[i].localScale = Vector3.zero;
                 h._delay[i] = i * 0.18f;
-                h._sway[i] = (i - 1) * 0.35f;
+                h._sway[i] = (i - (count - 1) * 0.5f) * 0.35f;
             }
             return h;
         }
@@ -58,9 +59,9 @@ namespace Dravio.UI.World
         {
             if (DisplaySettings.ReducedMotion) { gameObject.SetActive(false); Destroy(gameObject); return; }
             _t += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
-            if (_t >= Life + _delay[Count - 1]) { gameObject.SetActive(false); Destroy(gameObject); return; }
+            if (_t >= Life + _delay[_delay.Length - 1]) { gameObject.SetActive(false); Destroy(gameObject); return; }
             var cam = Camera.main;
-            for (int i = 0; i < Count; i++)
+            for (int i = 0; i < _hearts.Length; i++)
             {
                 float k = Mathf.Clamp01((_t - _delay[i]) / Life);
                 // Nảy ra 0 → 1,15 → 1 trong 15% đầu, giữ, rồi thu nhỏ ở 30% cuối.

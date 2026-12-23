@@ -20,6 +20,15 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Hiệu ứng nhẹ cho cảnh đảo và trận PvE
+
+- Đảo: rồng đứng nghỉ thở và nhún nhẹ, nghiêng đầu vui khi được chạm hoặc cho ăn; khói mảnh từ ống khói Nhà chính; vòng hạt sáng xoay chậm trên công trình đang đầy hàng; vài cánh hoa, lá bay qua.
+- PvE: tia trúng đòn theo màu nguyên tố, vòng sáng cho đòn khắc chế, dấu cộng xanh bay lên khi Nhựa sống hồi máu, mục tiêu chớp sáng, camera rung rất nhẹ khi tung kỹ năng hoặc khắc chế. Hiệu ứng chạy theo đồng hồ phát lại nên dừng, tua và 2×/4× vẫn khớp.
+- "Giảm chuyển động" tắt khói, hoa lá, nhịp thở, hiệu ứng đòn, chớp sáng và rung. Hạt sáng báo đầy hàng vẫn hiện nhưng đứng yên.
+- Dùng chung một lưới động và vật liệu sẵn có, không sửa shader. Ba màu mới đổi được theo skin: `smoke`, `harvest_glow`, `harvest_spark`.
+- Hiệu ứng khắc chế chỉ hiện khi nhật ký trận có ghi khắc chế; bản phát lại từ máy chủ (replay_v1) chưa có dấu này.
+- Đã chạy test C# ngoài Unity và các lệnh kiểm tra tĩnh. `IslandAmbienceTests` (PlayMode), phần nhìn và hiệu năng **chưa chạy trong Unity Editor hay trên máy thật**.
+
 ### 23/12/2026 · Khóa build Alpha P1 và tổng hợp Playtest 7 ngày
 
 - Windows Alpha: chỉ Boot, Mono x64 non-QA, thư mục xuất mới trống, worker self-contained qua pipe với `--island-p1`. Cả client và worker chặn Lõi Đảo/hành quân, bỏ mọi biến môi trường DRAVIO_ khỏi tiến trình Alpha; không đóng gói Realtime và không in stderr thô khi publish lỗi. Hai menu Alpha từ chối define DEBUG/DRAVIO_ lưu cố định và tài nguyên QA còn sót. Pseudo-locale +40% vẫn chỉ biên dịch trong Editor.
