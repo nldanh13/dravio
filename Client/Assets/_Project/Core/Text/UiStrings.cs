@@ -596,7 +596,7 @@ namespace Dravio.Core.Text
             add("ui.growth.early", "Rồng non có thể tập vỗ cánh. Đến tuổi thiếu niên, rồng có thể vào đội.", "Hatchlings can practise flapping. Juveniles can join the team.");
             add("ui.growth.young", "Có thể vào trận. Chọn kỹ năng trước khi xếp đội.", "Ready for a team. Choose skills before setting your lineup.");
             add("ui.growth.mature", "Đã trưởng thành. Có thể chiến đấu và tìm bạn cùng họ.", "Fully grown. Join a battle or find a mate in the same family.");
-            add("ui.growth.next", "Tua đến tuổi {age} (Demo)", "Skip to {age} (Demo)");
+            add("ui.growth.next", "Tua đến tuổi {age} (bản thử)", "Skip to {age} (Demo)");
             add("ui.growth.pet", "Vuốt ve", "Pet");
             add("ui.growth.practice", "Tập vỗ cánh", "Flap wings");
             add("ui.growth.training", "Huấn luyện kỹ năng", "Train skills");
@@ -767,7 +767,7 @@ namespace Dravio.Core.Text
             add("ui.set.high_contrast", "Tương phản cao", "High contrast");
             add("ui.set.reduce_motion", "Giảm chuyển động", "Reduce motion");
             add("ui.set.colorblind", "Chế độ mù màu", "Colorblind mode");
-            add("ui.set.colorblind.desc", "Thêm hoa văn vào chip nguyên tố và thanh", "Adds patterns to element chips and bars");
+            add("ui.set.colorblind.desc", "Thêm hoa văn vào nhãn nguyên tố và thanh", "Adds patterns to element chips and bars");
             add("ui.set.vibration", "Rung", "Vibration");
             add("ui.set.ui_scale", "Cỡ giao diện", "Interface size");
             add("ui.set.ui_scale.desc", "Thu nhỏ hoặc phóng to mọi nút và bảng", "Shrink or enlarge every button and panel");
@@ -1011,8 +1011,8 @@ namespace Dravio.Core.Text
             add("ui.breed.traits", "Nét đã biết của bố mẹ", "Known parent traits");
             add("ui.breed.inherited", "Nét di truyền", "Inherited traits");
             add("ui.breed.unpick", "Bỏ chọn", "Remove");
-            add("ui.breed.demo_skip", "Tua đến khi xong (Demo)", "Skip to completion (Demo)");
-            add("ui.breed.demo_rest", "Tua đến khi bố mẹ nghỉ xong (Demo)", "Skip until parents recover (Demo)");
+            add("ui.breed.demo_skip", "Tua đến khi xong (bản thử)", "Skip to completion (Demo)");
+            add("ui.breed.demo_rest", "Tua đến khi bố mẹ nghỉ xong (bản thử)", "Skip until parents recover (Demo)");
             add("ui.breed.again", "Lai tiếp", "Breed again");
             add("ui.breed.changed", "Thông tin cặp đã thay đổi. Kiểm tra lại dự báo.", "Pair details changed. Review the forecast.");
             add("ui.breed.known_genes", "{n} gen ngoại hình", "{n} appearance genes");

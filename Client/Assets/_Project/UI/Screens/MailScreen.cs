@@ -91,7 +91,12 @@ namespace Dravio.UI.Screens
                 {
                     var badge = Ui.Badge(b.transform);
                     badge.Set(t.Count, false);
-                    Ui.Place((RectTransform)badge.transform, Ui.TopRight, new Vector2(-2, -2), ((RectTransform)badge.transform).sizeDelta);
+                    var size = ((RectTransform)badge.transform).sizeDelta;
+                    Ui.Place((RectTransform)badge.transform, Ui.MiddleRight, new Vector2(-8, 0), size);
+                    // Chừa chỗ cho huy hiệu số ở cuối tab: chữ không bao giờ nằm dưới nó.
+                    float reserve = size.x + Tokens.Space2;
+                    Ui.Stretch(b.Label.rectTransform, 12, 8 + reserve, 0, 0);
+                    Ui.Le(b).preferredWidth = Mathf.Max(128, b.Label.preferredWidth + 32 + reserve);
                 }
                 string id = t.Id;
                 b.Clicked += () =>
@@ -107,8 +112,8 @@ namespace Dravio.UI.Screens
             Clear(_detail);
             if (_vm.EmptyText != null)
             {
-                var empty = Ui.Text(_detail, "Empty", _vm.EmptyText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleCenter);
-                Ui.Stretch(empty.rectTransform);
+                var empty = Ui.Text(_detail, "Empty", _vm.EmptyText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
+                Ui.Stretch(empty.rectTransform, 16, 16, 12, 12);
                 UxId.Tag(empty.gameObject, "mail.empty");
                 return;
             }
@@ -157,6 +162,11 @@ namespace Dravio.UI.Screens
             // Biểu tượng loại: quà hoặc thư; chấm chưa đọc ở góc.
             var icon = Ui.Image(rt, "Kind", dim ? Tokens.BgPanelOpaque : r.HasRewards ? Tokens.Pal("reward", "#D9A93A") : Tokens.Placeholder, 10);
             Ui.Place(icon.rectTransform, Ui.MiddleLeft, new Vector2(10, 0), new Vector2(40, 40));
+            var glyph = Ui.Image(icon.rectTransform, "Glyph", Tokens.On(icon.color, Tokens.TextPrimary));
+            glyph.sprite = SpriteFactory.HudIcon(r.HasRewards ? "bag" : "mail");
+            glyph.type = Image.Type.Simple;
+            glyph.preserveAspect = true;
+            Ui.Stretch(glyph.rectTransform, 9, 9, 9, 9);
             if (r.Unread)
             {
                 var dot = Ui.Image(rt, "Unread", Tokens.BrandPrimary, 5);
@@ -172,7 +182,7 @@ namespace Dravio.UI.Screens
             Ui.Size(title, null, 22);
             string sub = r.State == MailRowState.Claimed ? r.AgeText + " · " + Loc.Get("ui.quest.claimed")
                 : r.WaitingText ?? (r.ExpiresText != null ? r.AgeText + " · " + r.ExpiresText : r.AgeText);
-            var color = r.WaitingText != null ? Tokens.Pal("waiting", "#F2C94C") : r.ExpiresSoon ? Tokens.Warning : Tokens.TextSecondary;
+            var color = r.WaitingText != null || r.ExpiresSoon ? Tokens.Warning : Tokens.TextSecondary;
             var meta = Ui.Text(rt, "Meta", sub, Tokens.TypeCaption, color, TextAnchor.MiddleLeft, true);
             Ui.Size(meta, null, 18);
 
@@ -188,8 +198,11 @@ namespace Dravio.UI.Screens
 
         void BuildDetail(MailDetailVM d)
         {
-            var area = Ui.Node("ContentArea", _detail);
-            Ui.Stretch(area, 16, 16, 12, 12);
+            // Nội dung thư cuộn; Nhận và Tới Tổ rồng ghim dưới khung nên thư dài hay chữ to đều không đẩy nút ra ngoài mép.
+            var column = Ui.Stretch(Ui.Node("ContentArea", _detail), 16, 16, 12, 12);
+            Ui.Column(column, Tokens.Space2);
+            var area = Ui.Node("Content", column);
+            Ui.Le(area).flexibleHeight = 1;
             var col = Ui.ScrollV(area, Tokens.Space2, out _);
             var title = Ui.Text(col, "Title", d.TitleText, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             Ui.Size(title, null, 28);
@@ -207,8 +220,9 @@ namespace Dravio.UI.Screens
                 foreach (var w in d.Rewards) AddReward(rewards, w);
             }
 
-            var actions = Ui.Node("Actions", col);
-            Ui.Column(actions, Tokens.Space2);
+            if (d.GoFree == null && d.Claim == null && d.ClaimedText == null) return;
+            var actions = Ui.Node("Actions", column);
+            Ui.WrapRow(actions, Tokens.Space2).alignEnd = true;
             if (d.GoFree != null)
             {
                 var go = Ui.Button(actions, ButtonKind.Secondary, d.GoFree.LabelText, d.GoFree.UxId);
@@ -241,8 +255,8 @@ namespace Dravio.UI.Screens
             }
             else if (d.ClaimedText != null)
             {
-                var t = Ui.Text(actions, "Claimed", d.ClaimedText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleRight);
-                Ui.Size(t, 120, 48);
+                var t = Ui.Text(actions, "Claimed", d.ClaimedText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleRight, true);
+                Ui.Size(t, null, Tokens.TouchMin);
             }
         }
 
@@ -262,7 +276,8 @@ namespace Dravio.UI.Screens
             var amount = Ui.Text(cell.rectTransform, "Amount", w.IsResource || w.Id.StartsWith("ITM") ? "×" + w.AmountText : w.NameText,
                 Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);
             Ui.Size(amount, null, 24, 1);
-            Ui.Size(cell, 96, 48);
+            // Ô rộng theo tên phần thưởng, dài quá mới xuống dòng: tên không bị ép thành cột chữ hẹp.
+            Ui.Size(cell, Mathf.Clamp(Mathf.Ceil(amount.preferredWidth) + 52, 96, 220), 48);
         }
 
         /// <summary>UI_mail_claim_all: chỉ thư an toàn; tóm tắt "Đã nhận {n} thư · {m} thư cần mở" (S51 §4).</summary>

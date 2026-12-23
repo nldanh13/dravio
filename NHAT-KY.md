@@ -20,6 +20,13 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Tổng kiểm tra UI trước Alpha: tám màn P1
+
+- Hộp thư, Kỹ năng và hộp Cường hóa: nút chính ghim dưới khung, không còn nằm cuối vùng cuộn. Huy hiệu số ở tab thư và nhãn "Đã thả" trong Sách rồng không đè lên chữ hay chân dung.
+- Cài đặt: Điều khoản, Chính sách, Xóa tài khoản có viên "Mở ›" thay dấu › trơ. "Bỏ chọn" ở Lai tạo, "Tối đa" và "Tất cả cuộn" ở Túi đồ cũng thành viên phụ.
+- Màu ô tăng tốc, bóng loài chưa biết và chữ "Chờ chỗ trống" về tông giấy ấm; viền đêm chuyển nâu nhạt; bỏ chữ "(Demo)" và "chip" trong bản tiếng Việt.
+- `UiAlphaAuditTests` kiểm tám màn và các màn con ở 16:9, 20:9: chồng đè, nút ghim đáy, khung nút, từ tiếng Anh, chữ dài +40%. Bộ này **chưa chạy trong Unity Editor**.
+
 ### 23/12/2026 · Màn khởi động, điều khoản và popup mạng cho Closed Testing
 
 - Từ lúc mở icon tới khi vào đảo dùng chung một khung giấy ấm: logo, việc đang làm, thanh tải. Thêm màn điều khoản lần đầu, trang đọc Điều khoản và Chính sách trong app, luồng yêu cầu xóa tài khoản ba bước (chỉ tạo nội dung để sao chép, chưa gửi vì chưa có máy chủ nhận).

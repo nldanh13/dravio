@@ -176,7 +176,8 @@ namespace Dravio.UI.Kit
                 _stroke = stroke;
                 _ring.sprite = SpriteFactory.Ring(_radius, stroke);
             }
-            var c = DisplaySettings.HighContrast ? Tokens.TextSecondary : Tokens.NightStroke;
+            // Nâu nhạt cùng tông giấy: trên nền kem, viền xám lạnh 1 dp trông như khung dây.
+            var c = DisplaySettings.HighContrast ? Tokens.TextSecondary : Ui.SoftStroke;
             float a = DisplaySettings.HighContrast ? 1f : Tokens.NightStroke.a * Mathf.Clamp01(Level);
             c.a = a;
             _ring.color = c;

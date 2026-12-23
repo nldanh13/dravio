@@ -31,6 +31,13 @@ color.placeholder = #9CCAD9
 color.npc = #9CCAD9
 color.selected = #FFE3A3
 color.skeleton = #E6D6B8
+# Màu ô vật phẩm và thư: trước đây rơi về mặc định của skin tối (xanh dương gắt, bóng gần đen).
+color.unknown = #6B5442
+color.reward = #C98A1E
+color.waiting = #A84300
+color.item.speedup = #3D7D76
+color.item.material = #7A6A55
+color.item.other = #8A6B4A
 # Màn khởi động cùng tông giấy ấm với các màn con; ProjectSettings (splash) dùng đúng mã này.
 color.boot.bg = #F5E6C8
 color.battle.bg = #DDEBC8

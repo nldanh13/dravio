@@ -108,7 +108,8 @@ namespace Dravio.UI.Screens
             _move = Ui.Button(actions, ButtonKind.Secondary, Loc.Get("ui.skills.change_slot"), "skills.change_slot");
             Ui.Size(_move, BottomCard.Beside ? 88 : (float?)null, Tokens.TouchMin, 1);
             _move.Clicked += OpenSlots;
-            _upgradeHost = Ui.Node("Upgrade", sideContent);
+            // Nút Nâng cấp ghim dưới khung cùng Trang bị/Đổi ô, không nằm cuối vùng cuộn.
+            _upgradeHost = Ui.Node("Upgrade", column);
             Ui.Column(_upgradeHost, Tokens.Space1);
         }
 
@@ -169,6 +170,7 @@ namespace Dravio.UI.Screens
             // S34 §5: the inline preview and the 100% upgrade button are one
             // quote. Retire them together if the price changes under a pointer.
             Pve.Clear(_upgradeHost);
+            _upgradeHost.gameObject.SetActive(shown.Upgrade != null);
             if (shown.Upgrade == null) return;
             var button = Ui.Button(_upgradeHost, ButtonKind.Primary, "", "skills.upgrade");
             Ui.Size(button, null, Tokens.TouchPrimary);
