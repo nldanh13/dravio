@@ -64,6 +64,11 @@ namespace Dravio.Domain.Presenters
             };
         }
 
+        // "SKL_004" → 4, the numbering replay_v1 uses; 0 for a basic attack.
+        static int SkillNumber(string id) => id != null && id.StartsWith("SKL_", StringComparison.Ordinal) &&
+            int.TryParse(id.Substring(4), System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture, out int n) ? n : 0;
+
         // In-memory projection for the renderer only. Never encode a Demo
         // result as a verified island receipt or resimulate its damage.
         public static BattleReplayPlayback Playback(BattleOutcome o, P1Rules rules)
@@ -108,13 +113,14 @@ namespace Dravio.Domain.Presenters
                 if (hit.Cast)
                     replay.Events.Add(new BattleReplayV1.Event
                     {
-                        Kind = BattleReplayV1.Kind.Cast, Tick = hit.Tick, Entity = from, Target = to,
+                        Kind = BattleReplayV1.Kind.Cast, Tick = hit.Tick, Entity = from, Target = to, Skill = SkillNumber(hit.SkillId),
                     });
                 else
                     replay.Events.Add(new BattleReplayV1.Event
                     {
                         Kind = hit.Heal ? BattleReplayV1.Kind.Heal : BattleReplayV1.Kind.Hit,
                         Tick = hit.Tick, Source = from, Entity = to, Amount = hit.Amount,
+                        Skill = SkillNumber(hit.SkillId), Counter = hit.Counter && !hit.Heal,
                         Flags = hit.Dodged ? BattleReplayV1.HitMiss :
                             (hit.Reflected ? BattleReplayV1.HitReflect : 0) |
                             (!hit.Heal && hit.Amount == 0 ? BattleReplayV1.HitShielded :

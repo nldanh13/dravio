@@ -106,6 +106,9 @@ approve icon.res.gold = sha256:<64 hex> 64x64 by:<người duyệt> on:2026-12-0
 - `color.world.window_glow`
 - `color.world.foam`
 - `color.world.heart`
+- `color.world.smoke`
+- `color.world.harvest_glow`
+- `color.world.harvest_spark`
 - `color.world.core.basalt`
 - `color.world.core.gold`
 - `color.world.core.frost`

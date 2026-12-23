@@ -234,6 +234,7 @@ namespace Dravio.UI.Navigation
                 string dragon = _world.PickDragon(screen);
                 if (dragon != null)
                 {
+                    _world.Greet(dragon);
                     Open("dragon_panel?id=" + dragon);
                     return;
                 }

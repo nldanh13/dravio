@@ -59,6 +59,8 @@ namespace Dravio.UI.Navigation
         public static void Bind(IslandState state)
         {
             if (_active == null || _active._bound) return;
+            _active._startGc = System.GC.CollectionCount(0);
+            _active._startMissing = Dravio.Core.Text.Loc.MissingLookups;
             _active._session.Start(Mask(state));
             _active._bound = true;
         }
@@ -95,6 +97,7 @@ namespace Dravio.UI.Navigation
         }
         void OnLog(string condition, string stackTrace, LogType type)
         {
+            if (!_bound) return; // gameplay begins only after legal acceptance and first snapshot
             // Never store a message or stack trace: both may contain names, tokens, paths or request data.
             if (type == LogType.Exception)
                 _session.ExceptionCategory(condition != null && condition.StartsWith("NullReferenceException", System.StringComparison.Ordinal) ? 0 :
@@ -105,7 +108,7 @@ namespace Dravio.UI.Navigation
         }
         void Update()
         {
-            if (_closed || !_focused || _paused) return;
+            if (_closed || !_focused || _paused || !_bound) return;
             if (!_skipFrame && _bound && !Dravio.Core.SimulationGate.Frozen)
             {
                 _session.Frame(Time.unscaledDeltaTime);
@@ -137,7 +140,13 @@ namespace Dravio.UI.Navigation
         void OnApplicationPause(bool paused)
         {
             _paused = paused; _skipFrame = true;
+            // Android has no F8 and may be killed after Home. Keep a local
+            // export on pause as well as the per-session checkpoint.
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (paused) { Save(true); _writer.Flush(300); }
+#else
             if (paused) { Save(false); _writer.Flush(300); }
+#endif
         }
         void OnApplicationQuit() => Close();
         void OnDestroy()
@@ -166,7 +175,7 @@ namespace Dravio.UI.Navigation
         }
         void Save(bool export)
         {
-            if (string.IsNullOrEmpty(_folder)) return;
+            if (!_bound || string.IsNullOrEmpty(_folder)) return;
             _session.ioFailures = _writer.Failures;
             _session.gcCollections = System.Math.Max(0, System.GC.CollectionCount(0) - _startGc);
             _session.missingLocalizationLookups = System.Math.Max(0, Dravio.Core.Text.Loc.MissingLookups - _startMissing);
