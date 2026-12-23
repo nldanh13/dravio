@@ -66,7 +66,7 @@ namespace Dravio.Domain.Presenters
 
         // "SKL_004" → 4, the numbering replay_v1 uses; 0 for a basic attack.
         static int SkillNumber(string id) => id != null && id.StartsWith("SKL_", StringComparison.Ordinal) &&
-            int.TryParse(id.Substring(4), System.Globalization.NumberStyles.None,
+            int.TryParse(id.AsSpan(4), System.Globalization.NumberStyles.None,
                 System.Globalization.CultureInfo.InvariantCulture, out int n) ? n : 0;
 
         // In-memory projection for the renderer only. Never encode a Demo
@@ -80,6 +80,9 @@ namespace Dravio.Domain.Presenters
             if (stage == null || o.EnemyHpMax <= 0) return null;
             var replay = new BattleReplayV1 { StageId = o.StageId, Ticks = ReplayPresenter.EndTick(o), Win = o.Win };
             int firstEnemy = o.Team.Count;
+            replay.Entities.Capacity = firstEnemy + Math.Max(1, o.EnemyMaxima.Count);
+            // Each record has one impact or cast and at most one defeat per unit.
+            replay.Events.Capacity = o.Log.Count + replay.Entities.Capacity + 1;
             for (int i = 0; i < firstEnemy; i++)
             {
                 string id = o.Team[i];

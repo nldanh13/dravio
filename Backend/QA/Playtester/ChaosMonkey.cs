@@ -118,7 +118,9 @@ internal static class ChaosMonkey
             Count("ngắt nguồn giữa lệnh");
             kills++;
             me.Drop();
-            if (!Repo.SaveIsIntact(directory)) r.Break("island.sav hỏng sau khi ngắt đột ngột", Island.Describe(q), "Tắt tiến trình ngay sau khi gửi lệnh");
+            if (!Repo.SaveIsIntact(directory))
+                throw new InvalidDataException("island.sav thiếu hoặc hỏng sau lần ngắt " + kills +
+                    ", sequence " + sequence + ", seed " + seed);
             link = new ProcessLink(directory);
             var probe = link.Send(new IslandRequest());
             if (probe.Error != null) throw new InvalidOperationException("Không mở lại được island.sav: " + probe.Error);

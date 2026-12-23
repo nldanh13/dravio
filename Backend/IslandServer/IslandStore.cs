@@ -90,25 +90,40 @@ namespace Dravio.IslandServer
                 {
                     // Check again before replacing: never rotate a damaged
                     // primary over the last known good recovery copy.
-                    bool replace = ReadSnapshot() != null;
-                    Span<byte> header = stackalloc byte[Header];
-                    BinaryPrimitives.WriteUInt32LittleEndian(header, Magic);
-                    BinaryPrimitives.WriteInt32LittleEndian(header[4..], payload.Length);
-                    SHA256.HashData(payload, header[8..]);
-
-                    // A staging file left by a killed process was never committed.
-                    File.Delete(_staging);
-                    using (var output = new FileStream(_staging, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                    byte[] previous = ReadSnapshot();
+                    if (previous != null && OperatingSystem.IsWindows())
                     {
-                        output.Write(header);
-                        output.Write(payload);
-                        output.Flush(true);
+                        // ReplaceFile with a backup can move the old primary out of
+                        // the way before installing the new one. Publish a separate
+                        // verified backup first, then perform one same-volume rename.
+                        // An interrupted write leaves only an uncommitted island.tmp.
+                        Stage(previous);
+                        File.Move(_staging, _backup, overwrite: true);
                     }
-                    if (replace) File.Replace(_staging, _save, _backup);
-                    else File.Move(_staging, _save);
+                    Stage(payload);
+                    if (previous == null) File.Move(_staging, _save);
+                    else if (OperatingSystem.IsWindows()) File.Move(_staging, _save, overwrite: true);
+                    else File.Replace(_staging, _save, _backup);
                     MarkInitialized();
                 }
                 catch (UnauthorizedAccessException ex) { throw new IOException("Cannot write the island.", ex); }
+            }
+        }
+
+        void Stage(byte[] payload)
+        {
+            Span<byte> header = stackalloc byte[Header];
+            BinaryPrimitives.WriteUInt32LittleEndian(header, Magic);
+            BinaryPrimitives.WriteInt32LittleEndian(header[4..], payload.Length);
+            SHA256.HashData(payload, header[8..]);
+
+            // A staging file left by a killed process was never committed.
+            File.Delete(_staging);
+            using (var output = new FileStream(_staging, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                output.Write(header);
+                output.Write(payload);
+                output.Flush(true);
             }
         }
 
