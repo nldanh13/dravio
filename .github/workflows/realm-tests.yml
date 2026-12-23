@@ -70,12 +70,6 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm test
-      - name: Closed P1 Alpha soak and offline restore (20 sessions, 3 minutes)
-        working-directory: Backend/Realtime
-        env:
-          DRAVIO_ISLAND_SERVER: ${{ github.workspace }}/Backend/IslandServer/bin/Release/net8.0/Dravio.IslandServer
-        run: |
-          node test/staging-load.mjs 20 180 | tee staging-summary.json
       - name: Install locked Realm dependencies
         run: npm ci --ignore-scripts
         working-directory: Backend/Realm
@@ -93,14 +87,42 @@ jobs:
           if [ -x "$PGBIN/pg_ctl" ]; then export DRAVIO_TEST_PG_BIN="$PGBIN"; fi
           npm test
           node balance.mjs > balance-summary.json
-          node load.mjs 20 10 --drain-live --soak-seconds=180 | tee load-summary.json
+          node load.mjs 20 10 --drain-live --soak-seconds=180 > load-summary.json
+          cat load-summary.json
       - name: Upload synthetic aggregate reports (no account identifiers)
         uses: actions/upload-artifact@v4
         with:
           name: realm-endurance-summary
           path: |
-            Backend/Realtime/staging-summary.json
             Backend/Realm/balance-summary.json
             Backend/Realm/load-summary.json
             Backend/QA/production-summary.json
+          if-no-files-found: error
+
+  closed-alpha:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish disposable P1 worker
+        run: dotnet publish Backend/IslandServer -c Release -o "$RUNNER_TEMP/alpha-worker" --no-self-contained
+      - name: Closed P1 Alpha soak and offline restore (20 sessions, 3 minutes)
+        working-directory: Backend/Realtime
+        env:
+          DRAVIO_ISLAND_SERVER: ${{ runner.temp }}/alpha-worker/Dravio.IslandServer
+        run: |
+          npm ci --ignore-scripts
+          node test/staging-load.mjs 20 180 > staging-summary.json
+          cat staging-summary.json
+      - name: Retain synthetic closed-alpha metrics
+        uses: actions/upload-artifact@v4
+        with:
+          name: closed-alpha-summary
+          path: Backend/Realtime/staging-summary.json
           if-no-files-found: error
