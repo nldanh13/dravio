@@ -20,6 +20,17 @@ namespace Dravio.UI.Navigation
         readonly string _executable, _directory, _runtime, _token;
         readonly EndpointList _endpoints;
         readonly CertificatePins _pins;
+        internal string PendingScope
+        {
+            get
+            {
+                if (_endpoints == null) return "local:" + _directory;
+                var origins = new System.Collections.Generic.List<string>();
+                foreach (var origin in _endpoints.Ordered()) origins.Add(origin.AbsoluteUri);
+                origins.Sort(StringComparer.Ordinal);
+                return "realm:" + string.Join(",", origins);
+            }
+        }
 
         // These DTOs only describe Colyseus matchmaking and the private
         // local launch pipe. Player data never travels in the matchmaking POST.
@@ -78,27 +89,13 @@ namespace Dravio.UI.Navigation
         // (EndpointList). Every origin passes the same checks and pins.
         internal ColyseusIsland(string url, string token)
         {
-            if (token?.Length != 64) throw new ArgumentException("Invalid Colyseus origin or token");
-            foreach (char c in token)
-                if (!(c >= '0' && c <= '9') && !(c >= 'a' && c <= 'f')) throw new ArgumentException("Invalid token");
-            _endpoints = EndpointList.Parse(url, Origin);
+            if (!RealmInvitePolicy.ValidToken(token)) throw new ArgumentException("Invalid Realm invite");
+            _endpoints = RealmInvitePolicy.Endpoints(url);
             _token = token;
             // Misconfigured pins fail here, before any credential is sent.
             bool secure = false;
             foreach (var origin in _endpoints.Ordered()) secure |= origin.Scheme == Uri.UriSchemeHttps;
             _pins = secure ? CertificatePins.FromEnvironment() : null;
-        }
-
-        static Uri Origin(string url)
-        {
-            if (!Uri.TryCreate(url, UriKind.Absolute, out var endpoint) ||
-                (endpoint.Scheme != Uri.UriSchemeHttps &&
-                    !(endpoint.Scheme == Uri.UriSchemeHttp &&
-                      (endpoint.Host == "127.0.0.1" || endpoint.Host == "[::1]"))) ||
-                endpoint.AbsolutePath != "/" || endpoint.Query.Length != 0 || endpoint.Fragment.Length != 0 ||
-                endpoint.UserInfo.Length != 0)
-                throw new ArgumentException("Invalid Colyseus origin or token");
-            return endpoint;
         }
 
         async Task<Uri> StartHost(Channel channel, string token)

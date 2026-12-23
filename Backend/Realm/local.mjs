@@ -69,13 +69,28 @@ function provision() {
   console.log('Player ready:', name);
 }
 
+// Launch either an existing invited account or the explicit in-game prompt.
+function playEnv(token) {
+  const env = { ...process.env,
+    DRAVIO_REALTIME_URL: 'http://127.0.0.1:2567/', DRAVIO_REALM_SOCIAL_URL: 'ws://127.0.0.1:2568/' };
+  for (const key of ['DATABASE_URL', 'REDIS_URL', 'DRAVIO_LOCAL_PG', 'DRAVIO_LOCAL_REDIS',
+    'DRAVIO_REALTIME_TOKEN', 'DRAVIO_EDITOR_MODE', 'DRAVIO_EDITOR_CONNECTION']) delete env[key];
+  if (token) env.DRAVIO_REALTIME_TOKEN = token;
+  return env;
+}
+
 function play() {
   const { token, realmId } = read(account());
   if (!valid(token) || realmId !== 'home' || !path) fail('Missing player or executable.');
-  const env = { ...process.env, DRAVIO_REALTIME_TOKEN: token,
-    DRAVIO_REALTIME_URL: 'http://127.0.0.1:2567/', DRAVIO_REALM_SOCIAL_URL: 'ws://127.0.0.1:2568/' };
-  for (const key of ['DATABASE_URL', 'REDIS_URL', 'DRAVIO_LOCAL_PG', 'DRAVIO_LOCAL_REDIS']) delete env[key];
-  run(resolve(path), args, { cwd: process.cwd(), env });
+  run(resolve(path), args, { cwd: process.cwd(), env: playEnv(token) });
+}
+
+function playPrompt() {
+  if (!name) fail('Missing executable.');
+  // No account file read, no secret in argv or environment. The operator
+  // configures these loopback addresses; the player types the invite in Unity.
+  run(resolve(name), path === undefined ? [] : [path, ...args],
+    { cwd: process.cwd(), env: playEnv(null) });
 }
 
 function backup() {
@@ -144,6 +159,7 @@ async function main() {
     case 'verify': return verify();
     case 'provision': return provision();
     case 'play': return play();
+    case 'play-prompt': return playPrompt();
     case 'standby':
     case 'host': {
       const app = process.platform === 'win32' ? 'Dravio.IslandServer.exe' : 'Dravio.IslandServer';

@@ -15,9 +15,13 @@ namespace Dravio.UI.Navigation
         readonly object _gate = new object();
         readonly string _executable, _directory;
         readonly ColyseusIsland _room;
+        readonly Uri _social;
+        readonly string _realmToken;
+        public bool RemoteRealm => _realmToken != null;
         public bool Realtime => _room != null;
+        public string PendingScope => _room?.PendingScope ?? "local:" + _directory;
         Process _server;
-        bool _disposed;
+        bool _disposed, _remoteAdmitted;
         int _busy;
 
         public IslandConnection(string executable, string directory)
@@ -27,14 +31,45 @@ namespace Dravio.UI.Navigation
             if (_directory.Contains("\"")) throw new ArgumentException(nameof(directory));
         }
 
-        IslandConnection(ColyseusIsland room) => _room = room;
+        IslandConnection(ColyseusIsland room, Uri social = null, string token = null)
+        {
+            _room = room;
+            _social = social;
+            _realmToken = token;
+        }
+
+        // The social socket uses exactly the invite admitted by this island,
+        // not a mutable environment token or another account's credential.
+        internal bool TrySocial(out Uri uri, out string token)
+        {
+            lock (_gate)
+            {
+                uri = _disposed || !_remoteAdmitted ? null : _social;
+                token = uri == null ? null : _realmToken;
+                return token != null;
+            }
+        }
+
+        public static IslandConnection ForRealm(string url, string token, string socialUrl)
+        {
+            var room = new ColyseusIsland(url, token);
+            // Invalid/missing social configuration never changes the island
+            // credential; it simply leaves social/support unavailable.
+            if (!RealmSocket.Valid(socialUrl, token, out var social)) social = null;
+            return new IslandConnection(room, social, token);
+        }
 
         public static IslandConnection ForGame(string executable, string directory, string realtimeFolder)
         {
             string url = Environment.GetEnvironmentVariable("DRAVIO_REALTIME_URL");
             string token = Environment.GetEnvironmentVariable("DRAVIO_REALTIME_TOKEN");
             if (!string.IsNullOrEmpty(url) || !string.IsNullOrEmpty(token))
-                return new IslandConnection(new ColyseusIsland(url, token));
+                return ForRealm(url, token, Environment.GetEnvironmentVariable("DRAVIO_REALM_SOCIAL_URL"));
+            return ForLocal(executable, directory, realtimeFolder);
+        }
+
+        public static IslandConnection ForLocal(string executable, string directory, string realtimeFolder)
+        {
             if (File.Exists(Path.Combine(realtimeFolder, "enabled")))
                 return new IslandConnection(new ColyseusIsland(executable, directory, realtimeFolder));
             return new IslandConnection(executable, directory);
@@ -54,7 +89,22 @@ namespace Dravio.UI.Navigation
             {
                 try
                 {
-                    if (_room != null) return await _room.Exchange(request).ConfigureAwait(false);
+                    if (_room != null)
+                    {
+                        var remote = await _room.Exchange(request).ConfigureAwait(false);
+                        if (RemoteRealm)
+                        {
+                            lock (_gate)
+                            {
+                                if (remote?.Error == "AUTH_REQUIRED" || remote?.Error == "SESSION_IN_USE")
+                                    _remoteAdmitted = false;
+                                else if (!_disposed && request.IsRead && remote?.Error == null &&
+                                    remote?.Receipt == null && !string.IsNullOrEmpty(remote?.State?.Account?.Uid))
+                                    _remoteAdmitted = true;
+                            }
+                        }
+                        return remote;
+                    }
                     Process child = Server();
                     // Timeout closes only the process which owns this request.
                     using var timer = new Timer(_ => Stop(child, true), null, 15000, Timeout.Infinite);

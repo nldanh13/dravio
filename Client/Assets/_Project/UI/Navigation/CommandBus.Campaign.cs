@@ -14,6 +14,8 @@ namespace Dravio.UI.Navigation
     public sealed partial class CommandBus
     {
         IslandConnection _connection;
+        CampaignPending _pending;
+        bool _pendingStorageBlocked;
         IslandBattleAudio _harvestAudio;
         Task<IslandReply> _exchange;
         IslandRequest _write;
@@ -32,7 +34,7 @@ namespace Dravio.UI.Navigation
             if (_ctx.State.Online) SyncCampaign();
         }
 
-        public void InitCampaign(GameContext ctx, IslandConnection connection, IslandReply first)
+        public void InitCampaign(GameContext ctx, IslandConnection connection, IslandReply first, CampaignPending pending)
         {
             if (_ctx != null || connection == null || ctx == null || !ctx.Campaign || ctx.GameState != null ||
                 first?.State == null || ctx.State != first.State || first.Error != null || first.Receipt != null ||
@@ -40,13 +42,23 @@ namespace Dravio.UI.Navigation
                 throw new InvalidOperationException("Invalid island connection");
             _ctx = ctx;
             _connection = connection;
+            _pending = pending;
             ctx.CampaignRealtime = connection.Realtime;
+            ctx.CampaignRemoteRealm = connection.RemoteRealm;
             _sequence = first.Sequence;
             ctx.SavedAt = first.SavedAt;
             ctx.LastVisitAt = first.LastVisitAt;
             ctx.FinishedWhileAway = first.FinishedWhileAway;
             ctx.GrownWhileAway = first.GrownWhileAway;
             _nextCheck = Time.unscaledTime + 1f;
+        }
+
+        internal bool TryRealmSocial(out Uri uri, out string token)
+        {
+            uri = null;
+            token = null;
+            return _ctx?.CampaignRemoteRealm == true && _connection != null &&
+                _connection.TrySocial(out uri, out token);
         }
 
         // PlayMode domain reload can occur before OnDestroy. The next host
@@ -71,11 +83,19 @@ namespace Dravio.UI.Navigation
                 if (!string.IsNullOrEmpty(block)) _ctx.Root.Toast(Loc.Get(block), ToastKind.Info);
                 return false;
             }
-            _write = new IslandRequest
+            if (_pending != null && !CampaignPending.Allowed(endpoint))
+            {
+                _ctx.Root.Toast(Loc.Get("error.FEATURE_LOCKED"), ToastKind.Info);
+                return false;
+            }
+            var write = new IslandRequest
             {
                 Uid = _ctx.Uid, Sequence = checked(_sequence + 1), Id = Guid.NewGuid().ToString("N"),
                 Endpoint = endpoint, Target = target, Payload = payload,
             };
+            try { _pending?.Save(write); }
+            catch (Exception) { BlockPendingStorage(); return false; }
+            _write = write;
             Dravio.Core.Network.QaContext.PlayerId = _ctx.Uid;
             Dravio.Core.Network.QaContext.LastRequestId = _write.Id;
             _callback = new Unresolved { OnDone = done, PendingKey = key };
@@ -89,10 +109,20 @@ namespace Dravio.UI.Navigation
         void SyncCampaign()
         {
             var island = _ctx.State;
+            if (_pendingStorageBlocked) return;
             if (island.Syncing || _sent) return;
             island.Syncing = _ctx.CampaignBusy = true;
             if (_exchange == null) BeginExchange(null);
             island.NotifyPresentationChanged();
+        }
+
+        void BlockPendingStorage()
+        {
+            _pendingStorageBlocked = true;
+            _reconnect.Reset();
+            _ctx.State.Online = _ctx.State.Syncing = _ctx.CampaignBusy = false;
+            _ctx.State.NotifyPresentationChanged();
+            _ctx.Root.ShowSystem(SystemKind.PendingStorage);
         }
 
         void BeginExchange(IslandRequest command)
@@ -104,6 +134,7 @@ namespace Dravio.UI.Navigation
         void UpdateCampaign()
         {
             var island = _ctx.State;
+            if (_pendingStorageBlocked) return;
             IslandReply reply;
             if (_exchange == null)
             {
@@ -139,11 +170,16 @@ namespace Dravio.UI.Navigation
             bool command = _sent;
             _sent = false;
             if (reply?.State?.Account == null || reply.Error != null || reply.State.Account.Uid != _ctx.Uid ||
-                reply.Sequence < _sequence || (command && reply.Receipt == null))
+                reply.Sequence < _sequence || (command && !CampaignPending.Terminal(_write, reply)))
             {
                 // Retain the very same sequence and ID across a broken pipe. A
                 // full read must succeed before any outstanding write is retried.
                 island.Online = island.Syncing = _ctx.CampaignBusy = false;
+                if (command && _pending != null && reply?.Receipt?.ErrorCode == "REQUEST_CONFLICT")
+                {
+                    BlockPendingStorage();
+                    return;
+                }
                 string code = reply == null ? "DISCONNECTED" : reply.Error ?? "SYNC_BLOCKED";
                 bool transient = CampaignReconnect.Transient(code);
                 island.NotifyPresentationChanged();
@@ -159,6 +195,17 @@ namespace Dravio.UI.Navigation
                 _ctx.Root.ShowSystem(SystemPresenter.FromError(code) ??
                     (transient ? SystemKind.OfflineFull : SystemKind.SyncBlocked));
                 return;
+            }
+
+            if (!command && _write != null && !CampaignPending.CanReplay(_write, reply))
+            {
+                BlockPendingStorage();
+                return;
+            }
+            if (command && _pending != null)
+            {
+                try { _pending.Clear(_write); }
+                catch (Exception) { BlockPendingStorage(); return; }
             }
 
             bool wasOffline = !island.Online;
