@@ -14,18 +14,16 @@ using Dravio.Domain.State;
 using Dravio.UI.Kit;
 using Dravio.UI.Navigation;
 using Dravio.UI.World;
-using NUnit.Framework;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace Dravio.Tests.Playtester
 {
     /// <summary>
-    /// Bot tự chơi trong PlayMode. Chạy từ menu Dravio → Kiểm thử, không chạy cùng bộ test thường.
+    /// Bot tự chơi trong PlayMode. Chạy từ menu Dravio → Kiểm thử, không qua Test Runner.
     /// Lượt đi: tạo thủ lĩnh, 11 bước hướng dẫn, rồi mọi màn chính. Mỗi màn được đo bố cục, chụp ảnh và bấm thử,
     /// ở 16:9 và 20:9, tiếng Việt, tiếng Anh và chữ dài +40%. Cùng một lượt còn chạy bot Backend, kiểm tra dữ liệu và
     /// cổng hiệu năng. Kết quả nằm trong Client/Temp/PlaytestShots.
@@ -70,19 +68,21 @@ namespace Dravio.Tests.Playtester
         PlaytestStage _stage;
         Pass _pass;
 
-        [OneTimeTearDown]
-        public void Disarm() => PlaytestFlags.Requested = false;
-
-        static void RequireMenu()
+        /// <summary>Menu gọi khi Unity vừa vào Play. Xong thì tự thoát Play.</summary>
+        public static void Begin()
         {
-            if (!PlaytestFlags.Requested)
-                Assert.Ignore("Bot chỉ chạy từ menu Dravio → Kiểm thử, hoặc khi đặt DRAVIO_PLAYTEST=1.");
-            if (Application.isBatchMode) Assert.Ignore("Bot cần Game view thật để chụp ảnh và đo khung hình.");
+            var host = new GameObject("Playtest").AddComponent<Host>();
+            host.StartCoroutine(new PlaytestBot().Run());
+        }
+
+        IEnumerator Run()
+        {
+            yield return PlaytestStage.Safe(Everything(), e => Debug.LogError("[Playtest] Bot dừng giữa chừng: " + e));
+            UnityEditor.EditorApplication.isPlaying = false;
         }
 
         /// <summary>
-        /// Chạy bot bằng coroutine của một GameObject riêng để WaitForEndOfFrame và bước lồng nhau theo đúng luật
-        /// coroutine của game, không phụ thuộc cách Test Framework xử lý giá trị yield.
+        /// Mỗi phần chạy trong coroutine riêng, để một phần hỏng không kéo theo các phần sau.
         /// </summary>
         sealed class Host : MonoBehaviour { }
 
@@ -102,11 +102,8 @@ namespace Dravio.Tests.Playtester
 
         // ── Lượt duyệt màn hình ───────────────────────────────────────────────────
 
-        [UnityTest, Timeout(7200000)]
-        public IEnumerator Everything()
+        IEnumerator Everything()
         {
-            RequireMenu();
-            LogAssert.ignoreFailingMessages = true; // Bot tự gom lỗi Console theo từng màn.
             Directory.CreateDirectory(PlaytestFlags.Shots);
             var parts = new List<PlaytestPart>();
             // Một phần hỏng không chặn các phần sau. Hiệu năng chạy cuối, khi các tiến trình ngoài đã xong.
@@ -121,7 +118,6 @@ namespace Dravio.Tests.Playtester
             string message = "[Playtest] TỔNG KẾT " + worst.ToString().ToUpperInvariant() + " · " + file + "\n" + summary;
             if (worst == Verdict.Pass) Debug.Log(message); else Debug.LogWarning(message);
             UnityEditor.EditorUtility.RevealInFinder(file);
-            Assert.AreNotEqual(Verdict.Fail, worst, summary);
         }
 
         static IEnumerator Part(string name, List<PlaytestPart> parts, IEnumerator body)
