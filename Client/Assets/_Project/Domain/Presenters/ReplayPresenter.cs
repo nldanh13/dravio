@@ -40,6 +40,7 @@ namespace Dravio.Domain.Presenters
         internal readonly Dictionary<string, int> Hp = new Dictionary<string, int>();
         internal readonly HashSet<string> Dead = new HashSet<string>();
         internal int[] Foes = Array.Empty<int>();
+        internal int FoldedTick = -1, NextEvent;
         internal int ClockSecond = -1, Standing = -1;
         internal string EnemyKey;
         internal BattleOutcome Source;
@@ -76,7 +77,14 @@ namespace Dravio.Domain.Presenters
         public static void Warm(IslandState s, BattleOutcome o, Lang lang, P1Rules rules, ReplayFrameVM vm)
         {
             Frame(s, o, 0, 0, lang, rules, vm);
-            for (int i = 0; i < vm.Lines.Length; i++) vm.Lines[i] ??= Line(o.Log[i], lang, rules);
+            int burst = 0, peak = 0;
+            for (int i = 0; i < vm.Lines.Length; i++)
+            {
+                vm.Lines[i] ??= Line(o.Log[i], lang, rules);
+                burst = i > 0 && o.Log[i - 1].Tick == o.Log[i].Tick ? burst + 1 : 1;
+                peak = Math.Max(peak, burst);
+            }
+            if (vm.Floats.Capacity < peak) vm.Floats.Capacity = peak;
             for (int i = 0; i < vm.Clocks.Length; i++) vm.Clocks[i] ??= Clock(i * TicksPerSecond) + vm.ClockSuffix;
             for (int i = 0; i < vm.EnemyTexts.Length; i++) vm.EnemyTexts[i] ??= EnemyLine(o, vm, i, lang, rules);
             vm.Floats.Clear();
@@ -127,17 +135,28 @@ namespace Dravio.Domain.Presenters
             }
             vm.Finished = tick >= end;
             vm.Floats.Clear();
-            var hp = vm.Hp; hp.Clear();
-            foreach (var pair in o.HpMax) hp.Add(pair.Key, pair.Value);
-            var dead = vm.Dead; dead.Clear();
-            if (vm.Foes.Length != count) vm.Foes = new int[count];
-            var foes = vm.Foes;
-            if (o.EnemyMaxima.Count == 0) foes[0] = o.EnemyHpMax;
-            else o.EnemyMaxima.CopyTo(foes);
-            for (int n = 0; n < o.Log.Count; n++)
+            var hp = vm.Hp;
+            var dead = vm.Dead;
+            // A normal 4x frame only consumes the new interval. A seek, overlapping
+            // interval or different replay must reconstruct the requested state.
+            if (rebuildCards || prevTick != vm.FoldedTick || tick < vm.FoldedTick || vm.Foes.Length != count)
             {
+                hp.Clear();
+                foreach (var pair in o.HpMax) hp.Add(pair.Key, pair.Value);
+                dead.Clear();
+                if (vm.Foes.Length != count) vm.Foes = new int[count];
+                if (o.EnemyMaxima.Count == 0) vm.Foes[0] = o.EnemyHpMax;
+                else o.EnemyMaxima.CopyTo(vm.Foes);
+                vm.NextEvent = 0;
+            }
+            vm.FoldedTick = tick;
+            var foes = vm.Foes;
+            while (vm.NextEvent < o.Log.Count)
+            {
+                int n = vm.NextEvent;
                 var ev = o.Log[n];
                 if (ev.Tick > tick) break;
+                vm.NextEvent++;
                 if (ev.Target == "enemy")
                 {
                     int i = ev.EnemyIndex;

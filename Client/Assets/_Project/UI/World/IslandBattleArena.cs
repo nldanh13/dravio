@@ -154,6 +154,9 @@ namespace Dravio.UI.World
 
         public void Render(IReadOnlyList<BattleReplayV1.Event> events, float elapsedSeconds)
         {
+#if UNITY_EDITOR
+            using var allocation = new WorldAllocationSample(WorldAllocationSample.Part.BattleRender);
+#endif
             if (_disposed || _image == null || _stage == null) return;
             bool reset = _tick < 0 || _playback.Tick < _tick || _still != DisplaySettings.ReducedMotion;
             _still = DisplaySettings.ReducedMotion;

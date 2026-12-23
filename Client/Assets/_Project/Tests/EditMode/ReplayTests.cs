@@ -75,6 +75,25 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Warmed_replay_matches_full_fold_at_4x_and_after_seek()
+        {
+            var s = FakeIsland.Create(Now);
+            var o = Fight(s, "interval", "PVE_004", "DRG_A2", "DRG_A3");
+            var reuse = new ReplayFrameVM();
+            ReplayPresenter.Warm(s, o, Lang.Vi, R, reuse);
+            int end = ReplayPresenter.EndTick(o), previous = -1;
+            foreach (int tick in new[] { 0, 4, 8, 8, end, 1, 5, 9, end })
+            {
+                var actual = ReplayPresenter.Frame(s, o, previous, tick, Lang.Vi, R, reuse);
+                var expected = ReplayPresenter.Frame(s, o, previous, tick, Lang.Vi, R);
+                Assert.AreEqual(expected.EnemyHp01, actual.EnemyHp01);
+                CollectionAssert.AreEqual(expected.Cards.Select(c => c.Hp01), actual.Cards.Select(c => c.Hp01));
+                CollectionAssert.AreEqual(expected.Floats.Select(f => f.Label), actual.Floats.Select(f => f.Label));
+                previous = tick;
+            }
+        }
+
+        [Test]
         public void ReusedFrameMatchesFreshFrameAcrossSeekAndLocale()
         {
             var island = FakeIsland.Create(Now);

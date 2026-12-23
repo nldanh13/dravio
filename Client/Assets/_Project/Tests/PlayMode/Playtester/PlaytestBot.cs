@@ -177,10 +177,12 @@ namespace Dravio.Tests.Playtester
             _stage = null;
 
             int failed = _order.Count(id => Passes.Any(p => Issues(id, p)?.Count > 0));
+            string screenReport = Report();
+            File.WriteAllText(Path.Combine(PlaytestFlags.Shots, "report.md"), screenReport);
             finished(new PlaytestPart
             {
                 Name = "Màn hình và hướng dẫn", Verdict = failed == 0 ? Verdict.Pass : Verdict.Fail,
-                Note = (_order.Count - failed) + "/" + _order.Count + " màn đạt", Detail = Report(),
+                Note = (_order.Count - failed) + "/" + _order.Count + " màn đạt", Detail = screenReport,
             });
         }
 
@@ -412,9 +414,31 @@ namespace Dravio.Tests.Playtester
             yield return PlaytestStage.Until(() => Has("egg_hatched"), 5f, "egg_hatched");
         }
 
+        IEnumerator WaitForEggFocus()
+        {
+            float deadline = Time.realtimeSinceStartup + 8f;
+            var focus = new TutorialFocus();
+            var camera = _stage.Root.World.Camera;
+            bool visible = false;
+            while (Time.realtimeSinceStartup < deadline)
+            {
+                var hole = _stage.Find("tut.hole");
+                var rect = hole != null ? hole.transform as RectTransform : null;
+                var point = rect != null ? RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center)) : Vector2.zero;
+                visible = rect != null && rect.rect.width > 0 && rect.rect.height > 0 &&
+                    point.x >= 0 && point.x < Screen.width && point.y >= 0 && point.y < Screen.height;
+                if (focus.Ready(Time.realtimeSinceStartup, visible, camera.IsAnimating,
+                    point.x, point.y, camera.Focus.x, camera.Focus.z, camera.Distance)) yield break;
+                yield return null;
+            }
+            throw new PlaytestException(visible ? "Camera hoặc vùng sáng tìm trứng chưa ổn định sau 8 giây"
+                : "Không thấy tâm vùng sáng tìm trứng trong màn hình sau 8 giây");
+        }
+
         IEnumerator TapHole(string file, string title, Func<bool> done, string what)
         {
-            yield return PlaytestStage.Until(() => _stage.Shown("tut.hole") && !_stage.Root.World.Camera.IsAnimating, 8f, "vùng sáng của bước");
+            if (file == "t04_find_egg") yield return WaitForEggFocus();
+            else yield return PlaytestStage.Until(() => _stage.Shown("tut.hole") && !_stage.Root.World.Camera.IsAnimating, 8f, "vùng sáng của bước");
             yield return PlaytestStage.Wait(1.1f); // Lớp phủ không gửi dồn trong 1 giây.
             yield return Snap(file, title);
             // Rồng đi lại nên vùng sáng di chuyển: chạm hụt thì chạm lại như người chơi.
@@ -506,6 +530,7 @@ namespace Dravio.Tests.Playtester
         {
             var before = File.Exists(PlaytestFlags.PerfBaseline) ? PerfGate.Parse(File.ReadAllText(PlaytestFlags.PerfBaseline)) : new Dictionary<string, PerfRow>();
             var rows = new List<PerfRow>();
+            var allocations = new StringBuilder("\nTổng byte cấp phát trên luồng chính trong từng hàm khi đo, chưa trừ nền Editor.\n");
             var problems = new List<string>();
             bool focused = true;
             _pass = Passes[1]; // 20:9 là khung rộng nhất, thấy nhiều vật thể nhất.
@@ -525,10 +550,19 @@ namespace Dravio.Tests.Playtester
                         PerfGate.Judge(scene, tier, s, idle, before.TryGetValue(scene + "/" + tier, out var old) ? old : null);
                     var island = new PerfSample(40000);
                     yield return PlaytestStage.Safe(MeasureIsland(meter, tier, island), e => problems.Add("Đảo/" + tier + ": " + e));
+                    WorldAllocationSample.Stop();
+                    allocations.Append("- island_zoom/").Append(tier)
+                        .Append(" BuildingSync=").Append(WorldAllocationSample.Total(WorldAllocationSample.Part.BuildingSync))
+                        .Append(" DragonSync=").Append(WorldAllocationSample.Total(WorldAllocationSample.Part.DragonSync))
+                        .Append(" DragonUpdate=").Append(WorldAllocationSample.Total(WorldAllocationSample.Part.DragonUpdate))
+                        .Append(" IslandLate=").Append(WorldAllocationSample.Total(WorldAllocationSample.Part.IslandLate)).AppendLine();
                     rows.Add(Judge("island_zoom", island));
                     focused &= island.Unfocused == 0;
                     var battle = new PerfSample(40000);
                     yield return PlaytestStage.Safe(MeasureBattle(meter, tier, battle), e => problems.Add("Trận/" + tier + ": " + e));
+                    WorldAllocationSample.Stop();
+                    allocations.Append("- pve_battle_4x/").Append(tier)
+                        .Append(" BattleRender=").Append(WorldAllocationSample.Total(WorldAllocationSample.Part.BattleRender)).AppendLine();
                     rows.Add(Judge("pve_battle_4x", battle));
                     focused &= battle.Unfocused == 0;
                 }
@@ -552,14 +586,16 @@ namespace Dravio.Tests.Playtester
                 }
             }
             var worst = problems.Count > 0 ? Verdict.Fail : rows.Max(r => r.Verdict);
-            finished(new PlaytestPart
+            var perf = new PlaytestPart
             {
                 Name = "Cổng hiệu năng", Verdict = worst,
                 Note = "FPS thấp nhất (1% low) " + PerfGate.N(rows.Min(r => r.Low1Fps)) + ", draw call cao nhất " + rows.Max(r => r.DrawMax) + ". " + compared,
-                Detail = PerfGate.Table(rows) + string.Concat(problems.Select(p => "- FAIL: " + p + "\n")) +
+                Detail = PerfGate.Table(rows) + allocations.ToString() + string.Concat(problems.Select(p => "- FAIL: " + p + "\n")) +
                     "\nMáy đo: " + SystemInfo.graphicsDeviceName + ", " + SystemInfo.processorType + ". " + compared +
                     " Số đo trong Editor trên PC chỉ để chặn thụt lùi, không thay cho đo trên điện thoại.\n",
-            });
+            };
+            File.WriteAllText(Path.Combine(PlaytestFlags.Shots, "performance.md"), perf.Detail);
+            finished(perf);
         }
 
         /// <summary>Bỏ trần khung hình, nếu không mọi máy đều báo đúng 30 FPS.</summary>
@@ -659,6 +695,11 @@ namespace Dravio.Tests.Playtester
             {
                 GC.Collect();
                 yield return null; yield return null; yield return null; // Khung chứa GC.Collect không được tính.
+                if (drive != null || stop != null)
+                {
+                    if (s.Count == 0) WorldAllocationSample.Begin();
+                    else WorldAllocationSample.Resume();
+                }
                 float end = Time.realtimeSinceStartup + seconds;
                 while (Time.realtimeSinceStartup < end && !s.Full && (stop == null || !stop()))
                 {
@@ -673,10 +714,12 @@ namespace Dravio.Tests.Playtester
                     s.Triangles[i] = Read(_triangles);
                     if (!Application.isFocused) s.Unfocused++;
                 }
+                WorldAllocationSample.Stop();
             }
 
             public void Dispose()
             {
+                WorldAllocationSample.Stop();
                 _gc.Dispose(); _draw.Dispose(); _batches.Dispose(); _setPass.Dispose(); _triangles.Dispose();
             }
         }

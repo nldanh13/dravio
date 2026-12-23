@@ -195,11 +195,21 @@ namespace Dravio.Core.Network
 
         public void Reset()
         {
-            Units.Clear();
-            foreach (var e in _replay.Entities)
+            // Rewind the same actors in place, including shield and defeat state.
+            int count = _replay.Entities.Count;
+            if (Units.Count > count) Units.RemoveRange(count, Units.Count - count);
+            for (int i = 0; i < count; i++)
             {
-                long hp = Math.Max(1, e.MaxHpMilli / 1000);
-                Units.Add(new Unit { Enemy = e.Enemy, Position = e.Position, Ref = e.Ref, X = e.X, Y = e.Y, MaxHp = hp, Hp = hp });
+                var e = _replay.Entities[i];
+                if (i == Units.Count) Units.Add(new Unit());
+                var unit = Units[i];
+                unit.Enemy = e.Enemy;
+                unit.Position = e.Position;
+                unit.Ref = e.Ref;
+                unit.X = e.X; unit.Y = e.Y;
+                unit.MaxHp = unit.Hp = Math.Max(1, e.MaxHpMilli / 1000);
+                unit.Shield = 0;
+                unit.Defeated = false;
             }
             _next = 0; Tick = 0;
         }

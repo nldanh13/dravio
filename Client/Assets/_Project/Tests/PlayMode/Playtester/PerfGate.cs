@@ -6,6 +6,29 @@ using System.Linq;
 
 namespace Dravio.Tests.Playtester
 {
+    // A camera can keep its tween flag while clamped at the same target.
+    // Compare against a fixed anchor so slow drift cannot pass as settled.
+    public struct TutorialFocus
+    {
+        float _since, _x, _y, _focusX, _focusZ, _distance;
+        bool _tracking;
+        public bool Ready(float time, bool visible, bool animating, float x, float y, float focusX, float focusZ, float distance)
+        {
+            if (!visible) { _tracking = false; return false; }
+            if (!animating) return true;
+            if (!_tracking || Math.Abs(x - _x) > 1 || Math.Abs(y - _y) > 1 ||
+                Math.Abs(focusX - _focusX) > .01f || Math.Abs(focusZ - _focusZ) > .01f ||
+                Math.Abs(distance - _distance) > .01f)
+            {
+                _tracking = true;
+                _since = time;
+                _x = x; _y = y; _focusX = focusX; _focusZ = focusZ; _distance = distance;
+                return false;
+            }
+            return time - _since >= .25f;
+        }
+    }
+
     public enum Verdict { Pass, Warn, Fail }
 
     /// <summary>Số đo thô, cấp phát trước để chính bot không tạo rác trong lúc đo.</summary>

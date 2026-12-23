@@ -5,6 +5,23 @@ namespace Dravio.Tests
 {
     public sealed class PerfGateBudgetTests
     {
+        [Test]
+        public void Egg_focus_requires_visible_stable_target_even_when_camera_flag_sticks()
+        {
+            var f = new TutorialFocus();
+            bool Probe(float t, float x, float zoom, bool visible = true, bool moving = true) =>
+                f.Ready(t, visible, moving, x, 80, 20, 20, zoom);
+            Assert.IsFalse(Probe(0, 80, 40));
+            Assert.IsFalse(Probe(.15f, 80.7f, 40));
+            Assert.IsFalse(Probe(.3f, 81.4f, 40));
+            Assert.IsFalse(Probe(.6f, 81.4f, 41));
+            Assert.IsFalse(Probe(.8f, 81.4f, 41, false));
+            Assert.IsFalse(Probe(1, 81.4f, 41));
+            Assert.IsTrue(Probe(1.3f, 81.4f, 41));
+            Assert.IsFalse(Probe(2, 81, 41, false, false));
+            Assert.IsTrue(Probe(3, 81, 41, true, false));
+        }
+
         static PerfSample Sample(long draw, long setPass)
         {
             var s = new PerfSample(60) { Count = 60 };

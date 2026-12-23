@@ -18,6 +18,13 @@
 
 **Giới hạn hiện tại.** Bản mặc định giữ P1. Hành quân và tương tác nhiều tài khoản thuộc chế độ thử nghiệm chủ động bật. Máy chủ mẫu chỉ mở trên máy phát triển. Chưa triển khai dịch vụ Internet, Android nhiều người chơi, PvP tranh tài nguyên hay chat công cộng. Không tự nhập đảo cá nhân vào vương quốc. Hồ sơ mới v4 có dữ liệu Lõi Đảo cần máy chủ mới để mở; giữ bản sao v2/v3 trước khi thử.
 
+## 23/12/2026 · GC đảo và PvE, tìm trứng, lộ trình luyện đội
+
+- Mốc Windows sau #377 trong performance.csv lúc 18:43 là 84/117 draw calls, 334,4/251,6 B mỗi khung hình trên đảo (100% khung cấp phát). PvE 4× có 19,2%/19,9% khung cấp phát. Các tab hồ sơ đã đạt. Bước 4 kẹt ở 20:9 tiếng Việt kéo dài, kéo theo các bước 5–11.
+- Dùng lại bộ nhớ tìm đường và bảng màu, giữ riêng đường đi của mỗi rồng. PvE chỉ xử lý sự kiện mới khi phát liên tục, dùng lại nhân vật khi tua. Có kiểm thử chi phí cấp phát, so sánh tua với tính lại và kiểm tra camera trôi chậm.
+- Bot bước 4 chấp nhận camera còn cờ chuyển động nếu cả camera và vùng chạm ổn định 250 ms. Vẫn phải chạm trúng và nhận egg_found. Cập nhật lại report.md, performance.md mỗi lượt hoàn tất. Chạy Dravio → Kiểm thử → Chạy tất cả kiểm thử trên Windows để kiểm tra 20x9_vi_long và đọc số byte theo nhóm hàm. Chưa xác nhận GC ≤1% trên máy thật.
+- Bot Backend sao chép hồ sơ ngày 30 vào thư mục thử riêng, đánh lại màn đã qua theo XP và hạn mức máy chủ, cho ăn và thử PVE_012 mỗi ngày tối đa 45 ngày. Đọc mục “luyện đội” trong Backend/QA/Playtester/out/report.md, phân biệt với bảng cấp giả định. Không sửa cân bằng, UI hay dữ liệu P1.
+
 ## 23/12/2026 · Bóng rồng trên đảo, Bot hồ sơ và mô phỏng PVE_012
 
 - Gom bóng tiếp xúc rồng vào một mesh động dùng chung vật liệu. Giữ vị trí, kích thước và màu ngày đêm. PlayMode kiểm tra thu nhỏ và khôi phục đàn, tái sử dụng mesh, ẩn bóng khi chuyển sang toàn cảnh.
