@@ -30,6 +30,7 @@ internal static class Grinder
         {
             Moves.Tutorial(me, Wait);
             var blocked = new SortedDictionary<string, double>(StringComparer.Ordinal);
+            var probe = new Pve12Probe();
             var stages = Rules.Pve.Stages.ToDictionary(s => s.Id, _ => new StageLog());
             var dailyDone = Rules.Quests.Daily.ToDictionary(q => q.Id, _ => 0);
             var csv = new StringBuilder("day,hq,active,preserved,eggs,gold,food,wood,stone,crystal,pve_won,hq_blocker\n");
@@ -141,6 +142,7 @@ internal static class Grinder
                     .OrderByDescending(d => d.Level * (100 + PvePresenter.Match(d, enemy, Rules.Pve) * 10)).Take(5).Select(d => d.Id).ToList();
                 if (team.Count == 0) return;
                 while (team.Count < 5) team.Add(null);
+                if (!replay && stage.Id == "PVE_012") probe.Observe(me.S, team);
                 var receipt = me.Do(PvePresenter.ResolveEndpoint, stage.Id,
                     PvePresenter.Payload(stage.Id, team.ToArray(), PvePresenter.Tactics[log.Tries % 4], Rules));
                 if (!receipt.Accepted) return;
@@ -154,6 +156,7 @@ internal static class Grinder
             }
 
             Summary();
+            probe.ReportResults(r, Rules);
 
             void Summary()
             {

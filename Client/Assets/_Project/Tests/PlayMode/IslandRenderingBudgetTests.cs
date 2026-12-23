@@ -112,6 +112,26 @@ namespace Dravio.Tests
                 world.Sync(buildings, null);
                 world.SyncDragons(dragons, null);
                 yield return null;
+                var contact = world.GetComponentsInChildren<MeshRenderer>().Single(r => r.name == "DragonContactBatch");
+                var meshFilter = contact.GetComponent<MeshFilter>();
+                var contacts = meshFilter.sharedMesh;
+                Assert.Greater(dragons.Count, 1);
+                Assert.AreEqual(4 * dragons.Count, contacts.vertexCount);
+                Assert.AreEqual(1, contacts.subMeshCount);
+                Assert.AreEqual(ShadowCastingMode.Off, contact.shadowCastingMode);
+                foreach (var dragon in world.GetComponentsInChildren<WorldDragon>())
+                {
+                    var original = dragon.transform.Find("Shadow").GetComponent<MeshRenderer>();
+                    Assert.IsFalse(original.enabled);
+                    Assert.AreSame(original.sharedMaterial, contact.sharedMaterial);
+                }
+                world.SyncDragons(dragons.Skip(1).ToList(), null);
+                yield return null;
+                Assert.AreSame(contacts, meshFilter.sharedMesh);
+                Assert.AreEqual(4 * (dragons.Count - 1), contacts.vertexCount);
+                world.SyncDragons(dragons, null);
+                yield return null;
+                Assert.AreEqual(4 * dragons.Count, contacts.vertexCount);
                 var roots = world.GetComponentsInChildren<WorldBuilding>();
                 Assert.AreEqual(12, roots.Length);
                 var batches = world.GetComponentsInChildren<MeshRenderer>().Where(r => r.name.StartsWith("BuildingBatch_") && r.enabled).ToArray();
@@ -148,6 +168,8 @@ namespace Dravio.Tests
                 {
                     world.Camera.MoveTo(world.Camera.Focus, distance, true);
                     yield return null;
+                    Assert.AreEqual(!world.OverviewActive, contact.enabled);
+                    Assert.AreSame(contacts, meshFilter.sharedMesh);
                     int color = 0, shadow = 0;
                     foreach (var r in world.GetComponentsInChildren<Renderer>())
                     {

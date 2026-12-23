@@ -313,22 +313,47 @@ namespace Dravio.Domain.State
         public long Balance(string id) => Balances.TryGetValue(id, out var v) ? v : 0;
 
         /// <summary>Rồng đang hoạt động (trên đảo). Rồng bảo tồn chỉ đọc qua <see cref="AnyDragon"/>.</summary>
-        public DragonState Dragon(string id) => Dragons.Find(d => d.Id == id);
+        public DragonState Dragon(string id) => FindDragon(Dragons, id);
+
+        // These lists are mutable during sync. Scan in order without a captured
+        // predicate or a second index that could go stale on a roster transfer.
+        static DragonState FindDragon(List<DragonState> roster, string id)
+        {
+            foreach (var dragon in roster) if (dragon.Id == id) return dragon;
+            return null;
+        }
 
         /// <summary>Rồng sở hữu, hoạt động hoặc bảo tồn (hồ sơ chỉ đọc).</summary>
-        public DragonState AnyDragon(string id) => Dragon(id) ?? Preserved.Find(d => d.Id == id);
+        public DragonState AnyDragon(string id) => Dragon(id) ?? FindDragon(Preserved, id);
 
-        public bool IsPreserved(string id) => Preserved.Exists(d => d.Id == id);
+        public bool IsPreserved(string id) => FindDragon(Preserved, id) != null;
 
-        public BuildingState Building(string id) => Buildings.Find(b => b.Id == id);
+        public BuildingState Building(string id)
+        {
+            foreach (var building in Buildings) if (building.Id == id) return building;
+            return null;
+        }
 
         public MailState MailById(string id) => Mail.Find(m => m.Id == id);
 
         /// <summary>Việc xây/nâng đang chạy hoặc chờ máy chủ chốt trên công trình này.</summary>
-        public JobState BuildJobOn(string buildingId) =>
-            Jobs.Find(j => (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade) && j.TargetId == buildingId);
+        public JobState BuildJobOn(string buildingId)
+        {
+            foreach (var j in Jobs)
+                if ((j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade) && j.TargetId == buildingId) return j;
+            return null;
+        }
 
-        public int BuildJobCount => Jobs.FindAll(j => j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade).Count;
+        public int BuildJobCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (var j in Jobs)
+                    if (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade) count++;
+                return count;
+            }
+        }
 
         // Presentation changes are not server revisions. In particular, setting
         // pending must not invalidate the roster quote on its way to the server.

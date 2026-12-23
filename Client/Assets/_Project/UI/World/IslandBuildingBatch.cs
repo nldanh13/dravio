@@ -89,7 +89,7 @@ namespace Dravio.UI.World
 
         public IslandBuildingBatch(Transform root) { _root = root; }
 
-        public void Refresh(IEnumerable<WorldBuilding> buildings)
+        public void Refresh(Dictionary<string, WorldBuilding>.ValueCollection buildings)
         {
             foreach (var b in _solid) b?.Begin();
             foreach (var b in _contact) b?.Begin();
@@ -124,6 +124,78 @@ namespace Dravio.UI.World
         {
             foreach (var b in _solid) b?.Dispose();
             foreach (var b in _contact) b?.Dispose();
+        }
+    }
+
+    // Moving quads share the original texture, tint and height. Keep the source
+    // transforms so turning, scaling and visibility still follow the actor.
+    internal sealed class DragonContactBatch : IDisposable
+    {
+        readonly Mesh _mesh = new Mesh { name = "Dragon contacts" };
+        readonly MeshRenderer _renderer;
+        readonly Transform _root;
+        readonly List<Vector3> _vertices = new List<Vector3>();
+        readonly List<Vector2> _uv = new List<Vector2>();
+        readonly List<int> _indices = new List<int>();
+
+        public DragonContactBatch(Transform parent)
+        {
+            var go = new GameObject("DragonContactBatch");
+            _root = go.transform;
+            _root.SetParent(parent, false);
+            _mesh.MarkDynamic();
+            go.AddComponent<MeshFilter>().sharedMesh = _mesh;
+            _renderer = go.AddComponent<MeshRenderer>();
+            _renderer.sharedMaterial = WorldKit.ContactShadowMaterial();
+            _renderer.shadowCastingMode = ShadowCastingMode.Off;
+            _renderer.receiveShadows = false;
+            _renderer.enabled = false;
+        }
+
+        public void Refresh(Dictionary<string, WorldDragon>.ValueCollection actors, bool overview)
+        {
+            if (overview || actors.Count == 0) { _renderer.enabled = false; return; }
+            var inverse = _root.worldToLocalMatrix;
+            _vertices.Clear();
+            foreach (var actor in actors)
+            {
+                var contact = actor.Contact;
+                if (!contact.gameObject.activeInHierarchy) continue;
+                var m = inverse * contact.localToWorldMatrix;
+                _vertices.Add(m.MultiplyPoint3x4(new Vector3(-.5f, -.5f, 0)));
+                _vertices.Add(m.MultiplyPoint3x4(new Vector3(-.5f,  .5f, 0)));
+                _vertices.Add(m.MultiplyPoint3x4(new Vector3( .5f,  .5f, 0)));
+                _vertices.Add(m.MultiplyPoint3x4(new Vector3( .5f, -.5f, 0)));
+            }
+            _renderer.enabled = _vertices.Count != 0;
+            if (_vertices.Count == 0) return;
+            bool resize = _uv.Count != _vertices.Count;
+            if (resize)
+            {
+                _mesh.Clear();
+                _uv.Clear();
+                _indices.Clear();
+                for (int i = 0; i < _vertices.Count; i += 4)
+                {
+                    _uv.Add(Vector2.zero); _uv.Add(Vector2.up);
+                    _uv.Add(Vector2.one); _uv.Add(Vector2.right);
+                    _indices.Add(i); _indices.Add(i + 1); _indices.Add(i + 2);
+                    _indices.Add(i); _indices.Add(i + 2); _indices.Add(i + 3);
+                }
+            }
+            _mesh.SetVertices(_vertices);
+            if (resize)
+            {
+                _mesh.SetUVs(0, _uv);
+                _mesh.SetTriangles(_indices, 0, false);
+            }
+            _mesh.RecalculateBounds();
+        }
+
+        public void Dispose()
+        {
+            if (_mesh != null) UnityEngine.Object.Destroy(_mesh);
+            if (_root != null) UnityEngine.Object.Destroy(_root.gameObject);
         }
     }
 }

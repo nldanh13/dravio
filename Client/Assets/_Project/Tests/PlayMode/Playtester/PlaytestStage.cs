@@ -41,6 +41,10 @@ namespace Dravio.Tests.Playtester
         readonly uint _width, _height;
         readonly GameObject _events;
         readonly GameObject _ownedMainCamera;
+        const string ProfileMode = "dprof.mode.playtest";
+        readonly bool _hadMode = PlayerPrefs.HasKey(ProfileMode);
+        readonly string _oldMode = PlayerPrefs.GetString(ProfileMode);
+        readonly List<UxId> _ids = new List<UxId>();
         readonly List<string> _errors = new List<string>();
         GameObject _services;
         FixedClock _clock;
@@ -107,6 +111,7 @@ namespace Dravio.Tests.Playtester
         public IEnumerator Build(IslandState state)
         {
             yield return Clear();
+            PlayerPrefs.DeleteKey(ProfileMode);
             _now = Start;
             _clock = new FixedClock(_now);
             _services = new GameObject("PlaytestServices");
@@ -138,6 +143,8 @@ namespace Dravio.Tests.Playtester
         public IEnumerator Close()
         {
             yield return Clear();
+            if (_hadMode) PlayerPrefs.SetString(ProfileMode, _oldMode);
+            else PlayerPrefs.DeleteKey(ProfileMode);
             Application.logMessageReceived -= OnLog;
             EditorPseudoLocale.Enabled = _pseudo;
             SettingsStore.Set(_settings);
@@ -151,9 +158,12 @@ namespace Dravio.Tests.Playtester
 
         public UxId Find(string id)
         {
-            foreach (var u in Root.GetComponentsInChildren<UxId>(false))
-                if (u.Value == id) return u;
-            return null;
+            Root.GetComponentsInChildren(false, _ids);
+            UxId found = null;
+            foreach (var u in _ids)
+                if (u.Value == id) { found = u; break; }
+            _ids.Clear();
+            return found;
         }
 
         public bool Shown(string id) => Find(id) != null;
