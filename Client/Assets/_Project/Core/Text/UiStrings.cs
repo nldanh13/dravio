@@ -576,6 +576,7 @@ namespace Dravio.Core.Text
             add("age.adult", "Trưởng thành", "Adult");
             add("ui.growth.title", "Nuôi rồng", "Raise a dragon");
             add("ui.replay.blocked", "Đã đỡ đòn", "Blocked");
+            add("ui.replay.dodged", "Né", "Dodged");
             add("ui.replay.phase", "Chuyển giai đoạn", "Phase change");
             add("ui.growth.with_parent", "Ra trận cùng {name}", "Team up with {name}");
             add("ui.growth.choose", "Tự xếp đội", "Choose team");
@@ -1054,6 +1055,7 @@ namespace Dravio.Core.Text
             add("ui.skills.no_scroll", "Không có cuộn kỹ năng", "No skill scrolls");
             add("ui.skills.learn_title", "Học kỹ năng", "Learn a skill");
             add("ui.skills.learn_note", "Học ngay, chắc chắn thành công, không tự trang bị.", "Learning is instant and always succeeds. It does not auto-equip.");
+            add("ui.skills.not_applied", "Bản này chưa áp dụng hiệu ứng.", "This effect is not active in this version yet.");
             add("ui.skills.already", "Đã học", "Already learned");
             add("ui.skills.kind.active", "Chủ động", "Active");
             add("ui.skills.kind.passive", "Thụ động", "Passive");

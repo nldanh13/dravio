@@ -283,7 +283,7 @@ namespace Dravio.Domain.Presenters
             foreach (string id in SkillsPresenter.SlotIds(d))
             {
                 var def = rules.Skills.Get(id);
-                if (def == null || def.Effect == "build_bonus_pct" || def.Effect == "production_bonus_pct") continue;
+                if (def == null || SkillsPresenter.NotApplied(def)) continue;
                 var skill = d.Skills.Find(x => x.Id == id);
                 labels.Add(def.Name.Get(lang) + " " + Loc.Format("ui.hud.level", lang, ("n", skill.Level.ToString())));
             }

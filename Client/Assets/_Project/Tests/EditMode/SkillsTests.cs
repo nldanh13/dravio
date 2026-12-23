@@ -66,6 +66,23 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Skills_without_an_effect_yet_say_so_before_books_or_scrolls_are_spent()
+        {
+            const string note = "Bản này chưa áp dụng hiệu ứng.";
+            var s = FakeIsland.Create(Now);
+            StringAssert.EndsWith(note, SkillsPresenter.Screen(s, "DRG_A1", "SKL_007", Lang.Vi, R).Detail.DescText);
+            StringAssert.DoesNotContain(note, SkillsPresenter.Screen(s, "DRG_A1", "SKL_004", Lang.Vi, R).Detail.DescText);
+            s.Inventory["ITM_023"] = 1; // slow
+            s.Inventory["ITM_056"] = 1; // dodge
+            var options = SkillsPresenter.Screen(s, "DRG_A4", null, Lang.Vi, R).LearnOptions;
+            StringAssert.EndsWith(note, options.Single(o => o.ItemId == "ITM_023").DescText);
+            StringAssert.DoesNotContain(note, options.Single(o => o.ItemId == "ITM_056").DescText);
+            CollectionAssert.AreEquivalent(
+                new[] { "slow_duration", "accuracy_pct", "build_bonus_pct", "production_bonus_pct" },
+                R.Skills.All.Where(SkillsPresenter.NotApplied).Select(d => d.Effect).Distinct().ToArray());
+        }
+
+        [Test]
         public void Learn_needs_scroll_and_never_auto_equips()
         {
             var s = FakeIsland.Create(Now);
