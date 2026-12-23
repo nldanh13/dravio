@@ -82,6 +82,8 @@ Tệp chính là `island.sav`, bản trước là `island.bak`. Cả hai nằm t
 
 Trong **File → Build Profiles**, chọn Windows x64 hoặc Linux x64 làm nền tảng hiện tại và dùng Mono. Chọn **Dravio → Build → Windows x64** hoặc **Linux x64** rồi chọn đường dẫn ngoài dự án. Máy build cần có module nền tảng tương ứng và tải được gói runtime .NET khi xuất lần đầu. Công cụ tự đóng gói máy chủ kèm runtime vào `Dravio_Data/DravioServer`. Phát hành cả thư mục kết quả. Người chơi mở tệp chạy Dravio và không phải cài SDK. Trên Linux cần giữ quyền thực thi cho game và máy chủ khi chuyển tệp.
 
+**Phát hành Alpha P1:** dùng menu **Dravio → Build → Windows x64 (Alpha P1 release)**, chọn thư mục mới trống ngoài repo. Đây là bản non-QA với worker private pipe `--island-p1`, không đóng gói Realtime/Realm, không lấy origin/token từ môi trường. Không dùng menu Windows thường cho đợt Alpha. Android dùng menu staging riêng ở dưới. [Hướng dẫn 7 ngày chơi thử và công cụ tổng hợp](tools/ALPHA-7-DAY-TELEMETRY.md) · cổng tĩnh/backend: `node Client/tools/check-alpha-pre-release.mjs --dotnet`.
+
 Kiểm tra đường lưu khi phát triển bằng `dotnet run --project Backend/IslandServer.Tests/Dravio.IslandServer.Tests.csproj -c Release` từ gốc kho. Bộ này dùng thư mục tạm riêng, khởi động tiến trình thật, thử lỗi ghi và kết nối lại, rồi mô phỏng quay lại đảo sau hai ngày. Các bài Unity cần chạy riêng trong Editor.
 
 ## Công cụ kiểm thử tích hợp 015
