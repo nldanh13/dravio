@@ -62,6 +62,7 @@ func _ready() -> void:
 	Router.register("codex", CodexScreen.new)
 	Router.register("reveal", _make_reveal)
 	Router.opened.connect(_on_screen_opened)
+	Router.emptied.connect(_hud.show)
 	Session.state_changed.connect(_on_state)
 	Session.receipt_received.connect(_on_receipt)
 	Session.command_rejected.connect(_on_rejected)
@@ -295,6 +296,8 @@ func _on_card_closed() -> void:
 
 func _on_screen_opened(screen: Control) -> void:
 	_card.close()
+	# HUD lộ ra quanh mép cửa sổ làm rối mắt và không chạm được.
+	_hud.hide()
 	# Trận đấu chiếm cả màn hình, nên HUD đảo nghỉ tới khi trận đóng.
 	if screen is BattleScreen:
 		_hud_host.hide()

@@ -85,7 +85,7 @@ func _cell(species: Catalog.Species, state: IslandState) -> Control:
 		CodexRules.Status.OWNED: note = I18n.t("ui.codex.count", {"n": str(CodexRules.count_of(species.id, state))})
 		CodexRules.Status.OWNED_BEFORE: note = I18n.t("ui.codex.released")
 		CodexRules.Status.SEEN: note = I18n.t("ui.codex.state.seen")
-	content.add_child(UiKit.label(note, "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	content.add_child(UiKit.trimmed(UiKit.label(note, "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER)))
 	var node: Button = UiKit.cell(content, _pick.bind(species.id), species.id == _picked, 6)
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	node.accessibility_name = _name(species, status)
@@ -104,7 +104,7 @@ func _detail(side: VBoxContainer, state: IslandState, species: Catalog.Species) 
 		traits.add_child(UiKit.element(species.element))
 		traits.add_child(UiKit.rarity(species.rarity))
 		info.add_child(traits)
-		info.add_child(UiKit.label("%s · %s" % [I18n.t("ui.hatch.family", {"f": I18n.name_of(Catalog.p1().family(species.family).name)}), I18n.t(HatchScreen.SIZES[species.size])], "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
+		info.add_child(UiKit.trimmed(UiKit.label("%s · %s" % [I18n.t("ui.hatch.family", {"f": I18n.name_of(Catalog.p1().family(species.family).name)}), I18n.t(HatchScreen.SIZES[species.size])], "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER)))
 		info.add_child(UiKit.paragraph(I18n.t("ui.codex.niche", {"t": I18n.name_of(species.niche)})))
 		info.add_child(UiKit.paragraph(I18n.t("ui.codex.where", {"w": _source(species)}), "SoftLabel"))
 	else:

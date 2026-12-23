@@ -59,6 +59,7 @@ func _open(draw_card: Callable) -> void:
 	_draw_card = draw_card
 	show()
 	redraw()
+	Juice.slide_in(self, 60)
 
 
 func _draw_building(id: String) -> void:
@@ -133,6 +134,8 @@ func _draw_placement(def: Catalog.Building, confirm: Callable) -> void:
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	actions.add_child(UiKit.button(I18n.t("ui.btn.cancel"), close))
 	actions.add_child(UiKit.button(I18n.t("ui.catalog.build"), confirm, "PrimaryButton"))
+	for button: Control in actions.get_children():
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_content.add_child(actions)
 
 
@@ -154,8 +157,8 @@ static func dragon_line(dragon: DragonState) -> String:
 		I18n.t("element." + dragon.element), I18n.t("rarity." + dragon.rarity)]
 
 
-static func satiety_bar(dragon: DragonState) -> ProgressBar:
-	return UiKit.bar(dragon.satiety / 100.0, "%s %d%%" % [I18n.t("ui.godot.satiety"), dragon.satiety])
+static func satiety_bar(dragon: DragonState) -> HBoxContainer:
+	return UiKit.stat_bar("satiety", dragon.satiety / 100.0, "%s %d%%" % [I18n.t("ui.godot.satiety"), dragon.satiety])
 
 
 func _info(title: String) -> VBoxContainer:
@@ -176,6 +179,6 @@ func _actions() -> VBoxContainer:
 
 
 func _close_button() -> void:
-	var button: Button = UiKit.symbol_button("×", "ui.btn.close", close)
+	var button: Button = UiKit.glyph_button("close", "ui.btn.close", close)
 	button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_content.add_child(button)

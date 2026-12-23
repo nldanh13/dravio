@@ -8,7 +8,8 @@ const FOV: float = 22.0
 const DISTANCE: float = 24.5
 
 ## Nền, đường viền, vật trang trí và màu trời của năm vùng.
-const LOOKS: Dictionary[String, PackedColorArray] = {
+## Không dùng const: Godot 4.8 trả màu rỗng khi đọc trực tiếp một phần tử của mảng Packed nằm trong từ điển const.
+static var _looks: Dictionary[String, PackedColorArray] = {
 	"forest": [Color("9cbf74"), Color("7fa65c"), Color("5f8f4a"), Color("b7d8c0")],
 	"shore": [Color("d9c08a"), Color("bfa269"), Color("b08d58"), Color("8fcad0")],
 	"cave": [Color("a08d80"), Color("85746a"), Color("6b5c58"), Color("5d5260")],
@@ -24,7 +25,7 @@ var _effects: Node3D = Node3D.new()
 func _init(replay: BattleReplay) -> void:
 	position = ORIGIN
 	var place: String = replay.stage.environment if replay.stage != null else "forest"
-	var look: PackedColorArray = LOOKS[place]
+	var look: PackedColorArray = _looks[place]
 	_ground(look, place)
 	add_child(_effects)
 	for unit: int in replay.hp.size():
@@ -55,6 +56,11 @@ func _init(replay: BattleReplay) -> void:
 	camera.environment.ambient_light_color = Color(0.9, 0.9, 0.93)
 	camera.environment.ambient_light_energy = 0.42
 	add_child(camera)
+
+
+static func ground_color(place: String) -> Color:
+	var look: PackedColorArray = _looks[place]
+	return look[0]
 
 
 ## Chuẩn bị đòn: người đánh nhào tới, tia bay chạm mục tiêu sau [param seconds] giây.

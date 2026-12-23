@@ -44,11 +44,10 @@ func _render(state: IslandState) -> void:
 	if _in_scrolls:
 		middle.add_child(UiKit.button("‹ " + I18n.t("ui.bag.scroll_group"), _show_scrolls.bind(false)))
 	if items.is_empty():
-		middle.add_child(UiKit.paragraph(I18n.t("ui.bag.empty." + _tab), "SoftLabel"))
-		var quests: Button = UiKit.button(I18n.t("ui.bag.empty.go"), Router.open.bind("quests"))
-		quests.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		middle.add_child(quests)
-		middle.add_child(UiKit.spacer())
+		# Không có gì để xem chi tiết thì bỏ cả cột phải.
+		middle.size_flags_stretch_ratio = 82
+		middle.add_child(UiKit.empty(UiKit.image(Art.hud("bag"), 140), I18n.t("ui.bag.empty." + _tab), UiKit.button(I18n.t("ui.bag.empty.go"), Router.open.bind("quests"))))
+		return
 	else:
 		var grid: GridContainer = GridContainer.new()
 		grid.columns = COLUMNS

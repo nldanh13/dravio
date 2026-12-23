@@ -24,12 +24,7 @@ func _render(state: IslandState) -> void:
 		list.add_child(_row(mail, now))
 	if mails.is_empty():
 		list.free()
-		body.add_child(UiKit.spacer())
-		var icon: TextureRect = UiKit.image(Art.hud("mail"), 120)
-		icon.modulate = Color(1, 1, 1, 0.6)
-		body.add_child(icon)
-		body.add_child(UiKit.label(I18n.t("ui.mail.empty"), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
-		body.add_child(UiKit.spacer())
+		body.add_child(UiKit.empty(UiKit.image(Art.hud("mail"), 140), I18n.t("ui.mail.empty")))
 		return
 	body.add_child(keep_scroll("mail_" + _tab, list))
 	if _tab == "reward":
@@ -79,7 +74,8 @@ func _row(mail: MailState, now: int) -> Control:
 	if action != null:
 		action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		content.add_child(action)
-	var card: PanelContainer = UiKit.panel("CardPanel", content)
+	var ready: bool = action is Button
+	var card: PanelContainer = UiKit.panel("ReadyPanel" if ready else "CardPanel", content)
 	if mail.claimed_at >= 0:
 		card.modulate = Color(1, 1, 1, 0.65)
 	return card

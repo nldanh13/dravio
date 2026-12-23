@@ -19,6 +19,9 @@ const TRANSPORT_ERRORS: Dictionary[String, String] = {
 	"PENDING_SUPERSEDED": "ui.campaign.pending_superseded",
 }
 
+## Kéo dài mọi câu trong bảng chữ để kiểm tràn khi dịch, ví dụ 0.4 là dài thêm 40%. Chỉ test đặt.
+static var stretch: float = 0.0
+
 var locale: String = "vi"
 var _table: Dictionary[String, PackedStringArray] = {}
 
@@ -49,7 +52,7 @@ func t(key: String, args: Dictionary[String, String] = {}) -> String:
 	var text: String = _table[key][0 if locale == "vi" else 1]
 	for argument: String in args:
 		text = text.replace("{" + argument + "}", args[argument])
-	return text
+	return text if stretch <= 0.0 else text + "n".repeat(ceili(text.length() * stretch))
 
 
 func name_of(value: Text2) -> String:

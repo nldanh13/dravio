@@ -40,8 +40,7 @@ func _render(state: IslandState) -> void:
 		head.add_child(UiKit.button(I18n.t("ui.hatch.sort", {"s": I18n.t("ui.hatch.sort." + _sort)}), _next_sort))
 	left.add_child(head)
 	if eggs.is_empty():
-		left.add_child(UiKit.paragraph(I18n.t("ui.hatch.empty"), "SoftLabel"))
-		left.add_child(UiKit.spacer())
+		left.add_child(UiKit.empty(Glyph.new("egg", Palette.PLANK, 120), I18n.t("ui.hatch.empty")))
 	else:
 		var grid: GridContainer = GridContainer.new()
 		grid.columns = 4
