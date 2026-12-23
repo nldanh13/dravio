@@ -85,6 +85,10 @@ jobs:
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd" PATH="$ANDROID_HOME/platform-tools:$PATH"
           mkdir -p "$ANDROID_AVD_HOME" android-shots
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n phone -k "$image" -d pixel_6 --force
+          # Máy chạy còn ít chỗ: bỏ phần dựng AAB và thu nhỏ bộ nhớ máy ảo.
+          rm -rf Client/android Client/build/Dravio.aab "$HOME/.gradle"
+          sed -i '/^disk.dataPartition.size/d' "$ANDROID_AVD_HOME/phone.avd/config.ini"
+          echo 'disk.dataPartition.size=3G' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
           DRAVIO_ANDROID_ABI=x86_64 node Client/tools/build-android.mjs
           "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -memory 3072 -gpu swiftshader_indirect > android-shots/emulator.log 2>&1 &
           emulator=$!

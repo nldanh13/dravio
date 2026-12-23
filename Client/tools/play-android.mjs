@@ -4,7 +4,7 @@
 //   node Client/tools/play-android.mjs --new --shots anh/   chụp ảnh rồi thoát; lỗi nếu game không vào được đảo
 // Cần adb, đã bật Gỡ lỗi USB, và Client/build/Dravio.apk từ build-android.mjs. Điện thoại nối máy chủ qua cáp USB, không mở cổng ra mạng.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
@@ -61,6 +61,12 @@ try {
     const errors = log.split('\n').filter(line => /SCRIPT ERROR|FATAL EXCEPTION|Fatal signal/.test(line));
     if (errors.length) throw Error(errors.join('\n'));
     if (!existsSync(join(saves, 'island'))) throw Error('Game chưa vào được đảo');
+    for (const name of ['3-dao', '4-quay-lai']) {
+      // Ảnh đảo nặng cỡ MB; dưới mức này là màn đen hoặc một màu.
+      const size = statSync(join(options.shots, name + '.png')).size;
+      console.log(`${name}.png ${size} byte`);
+      if (size < 100000) throw Error(`Ảnh ${name}.png gần như trống`);
+    }
     console.log('play-android: OK');
   } else {
     console.log('Đang chơi trên điện thoại. Nhấn Ctrl+C để tắt máy chủ.');
