@@ -104,7 +104,7 @@ Không có cảnh giao phối; chỉ cụng mũi và ánh sáng, phù hợp mọ
 - Không lưu, không gửi máy chủ (D06 §1: hai máy có thể thấy hành vi khác nhau).
 
 ## 5. NPC cốt truyện
-NPC trong LORE (Cả Thợ, Thầy Ký Lục…) dùng rig `HUM`. Hội thoại hiển thị bằng chân dung 2D trong UI; mô hình 3D chỉ cần `idle`, `walk`, `talk` (lặp 2,0 s, tay ra hiệu) và `wave`. Thêm NPC mới không thêm clip.
+NPC trong LORE (Cả Đẽo, Thầy Lục…) dùng rig `HUM`. Hội thoại hiển thị bằng chân dung 2D trong UI; mô hình 3D chỉ cần `idle`, `walk`, `talk` (lặp 2,0 s, tay ra hiệu) và `wave`. Thêm NPC mới không thêm clip.
 
 ## 6. Số lượng và ngân sách
 | Hạng mục | Clip |

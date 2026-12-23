@@ -27,6 +27,11 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Hướng dẫn làm art AI không trùng khuôn
+
+- Thêm [hướng dẫn art AI](Docs/GDD-2.0/02-World-Art-Audio/AI-ART-GUIDE.md): prompt 4 lớp, bản sắc riêng cho 30 loài, 17 công trình, 4 NPC và 5 cổng duyệt.
+- Màu và giải phẫu theo hồ sơ loài, tên NPC theo `LORE.md`. Bảng điểm lệch với bản gốc nằm ở mục 0. Không đổi `ART_BIBLE.md` hay GameData, chưa có art mới.
+
 ### 23/12/2026 · Kịch bản mới cho Hành trình đảo
 
 - 25 nhiệm vụ cốt truyện có tên, lời mở và lời hoàn thành mới, xoay quanh một câu hỏi: ai dựng sẵn ngôi nhà và cái tổ? Mục tiêu, ngưỡng và phần thưởng giữ nguyên.
