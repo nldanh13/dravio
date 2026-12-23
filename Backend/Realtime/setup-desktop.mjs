@@ -24,7 +24,7 @@ function install(folder, ...options) {
 mkdirSync(library, { recursive: true });
 const stage = mkdtempSync(join(library, 'DravioRealtime-'));
 try {
-  for (const name of ['package.json', 'package-lock.json', 'server.mjs']) copyFileSync(join(root, name), join(stage, name));
+  for (const name of ['package.json', 'package-lock.json', 'server.mjs', 'staging.mjs']) copyFileSync(join(root, name), join(stage, name));
   install(stage, '--omit=optional');
   if (rid) {
     // The player must work without Node, npm, or a .NET SDK on the player's PC.

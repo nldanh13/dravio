@@ -117,8 +117,11 @@ function loopback(value, schemes) {
 let stage = 'configuration';
 async function run() {
   const n = Number(process.argv[2] ?? 8), rounds = Number(process.argv[3] ?? 20);
-  const drainLive = process.argv[4] === '--drain-live';
-  assert.ok((process.argv.length <= 4 || (process.argv.length === 5 && drainLive)) && Number.isInteger(n) && n >= 2 && n <= 64);
+  const drainLive = process.argv.includes('--drain-live');
+  const soakArg = process.argv.slice(4).find(a => /^--soak-seconds=\d+$/.test(a));
+  const soakSeconds = soakArg ? Number(soakArg.split('=')[1]) : 0;
+  assert.ok(soakSeconds >= 0 && soakSeconds <= 600);
+  assert.ok(process.argv.slice(4).every(a => a === '--drain-live' || a === soakArg) && Number.isInteger(n) && n >= 2 && n <= 64);
   assert.ok(Number.isInteger(rounds) && rounds >= 1 && rounds <= 100);
   const database = loopback(process.env.DRAVIO_TEST_DATABASE_URL, ['postgres:', 'postgresql:']);
   const redis = loopback(process.env.DRAVIO_TEST_REDIS_URL, ['redis:']);
@@ -128,7 +131,8 @@ async function run() {
   const admin = new pg.Pool({ connectionString: database.href, connectionTimeoutMillis: 5000 });
   const latencies = { open: [], write: [], read: [], resume: [], retry: [] };
   let pool, created = false;
-  const occupancy = [];
+  const occupancy = [], databaseConnections = [];
+  const connections = async () => Number((await admin.query("SELECT count(*) AS n FROM pg_stat_activity WHERE application_name = 'dravio-realm'")).rows[0].n);
   const started = performance.now();
   try {
     stage = 'test schema';
@@ -147,6 +151,7 @@ async function run() {
     }
     stage = 'account provisioning';
     await ensureAccounts(pool, realmId, 5000);
+    const baselineConnections = await connections();
     const users = await Promise.all(Array.from({ length: n }, async () => ({
       ...await provision(pool, realmId), requestId: randomUUID().replaceAll('-', ''),
     })));
@@ -192,11 +197,16 @@ async function run() {
         assert.equal(saved.rowCount, n);
         for (const row of saved.rows) assert.equal(validateSave(row.snapshot).readBigInt64LE(52), 1n);
         // Synchronized waves at <= 12.5 requests/s/player, below the room limiter.
-        if (!resume) for (let i = 0; i < rounds; i++) {
-          await wait(80);
+        const until = performance.now() + soakSeconds * 1000;
+        if (!resume) for (let i = 0; i < rounds || performance.now() < until; i++) {
+          await wait(soakSeconds ? 3000 : 80);
           await measure('read', async user => {
             assert.equal(inspect(await send(user.room), 1n), user.uid);
           });
+          if (soakSeconds) {
+            assert.equal((await health()).workers, n);
+            databaseConnections.push(await connections());
+          }
         }
         if (!resume && drainLive) {
           stage = 'graceful live drain';
@@ -208,6 +218,9 @@ async function run() {
           await deadline(Promise.all(users.map(u => u.room.leave())));
         }
       });
+      // All host-owned PostgreSQL sessions must disappear after drain/exit.
+      for (let i=0; i<30 && await connections() > baselineConnections; i++) await wait(100);
+      assert.equal(await connections(), baselineConnections);
     }
   } finally {
     try {
@@ -216,7 +229,7 @@ async function run() {
     } finally { await admin.end(); }
   }
   const ms = Object.fromEntries(Object.entries(latencies).map(([key, values]) => [key, summary(values)]));
-  process.stdout.write(JSON.stringify({ players: n, readsPerPlayer: rounds, resumed: n, drainLive, occupancy, elapsedMs:Math.round(performance.now()-started), ms }) + '\n');
+  process.stdout.write(JSON.stringify({ players: n, readsPerPlayer: rounds, resumed: n, drainLive, occupancy, soakSeconds, databaseConnections, elapsedMs:Math.round(performance.now()-started), ms }) + '\n');
 }
 
 run().catch(() => {

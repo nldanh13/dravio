@@ -63,6 +63,7 @@ function guard(http, accepting) {
 }
 
 async function main() {
+  if (env.DRAVIO_DEPLOYMENT === 'alpha-p1') throw Error('Closed P1 Alpha must use Realtime');
   const args = process.argv.slice(2);
   const standby = args.length === 1 && args[0] === '--standby';
   const rotate = args.length === 2 && args[0] === '--rotate-token';

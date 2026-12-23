@@ -20,6 +20,12 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Staging Alpha P1 kín — vận hành và checklist Play
+
+- Bổ sung mode Realtime `DRAVIO_DEPLOYMENT=alpha-p1` riêng (allowlist SHA-256, ≤50 hồ sơ, một worker/profile, không Realm, bucket chống spam, chỉ health aggregate nội bộ). Không thay UI P0, manifest, freeze hoặc cân bằng. Realm Compose vẫn dev-only.
+- Backup offline/restore đích mới với khóa chung host, kiểm toàn vẹn sav/bak và marker, không ghi đè. CI có soak 20 phiên / 180 giây, UID/receipt qua restore, drain room/socket/worker, RSS; Realm soak riêng 20 / 180 giây kiểm kết nối PostgreSQL sau drain.
+- Local: kiểm chính sách/backup synthetic 2/2 đạt; .NET/Colyseus/PostgreSQL cần runner có đủ toolchain; không tuyên bố đã dựng máy chủ thật hoặc xuất AAB. Link runbook [Staging](Docs/ALPHA-P1-STAGING.md), [Google Play](Docs/GOOGLE-PLAY-ALPHA-CHECKLIST.md). API 36, ký riêng, Data Safety, Closed track và kiểm QA/offline là gate bàn giao thủ công.
+
 ### 23/12/2026 · Android Alpha P1 — HTTPS/WSS staging candidate
 
 - Thêm build riêng cho Android P1, chung campaign/Boot/UI đảo, chỉ nhập origin HTTPS công khai lúc build và mã mời bí mật lúc chạy. Phòng `island_p1`/worker `--room-p1` duy nhất, tắt Core/Expeditions kể cả biến môi trường thử nghiệm; không Realm, không local backend, không takeover. Hai origin phải cùng một profile/instance. APK trial thường vẫn fail-closed, không đổi freeze/gate/balance, không chỉnh Look-Dev/Art Brief.
