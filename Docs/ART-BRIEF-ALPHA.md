@@ -1,6 +1,6 @@
 # Art Brief cho bản Alpha
 
-Danh sách tối thiểu để thay hình khối dựng bằng code: **6 công trình, 5 Lâm long, 12 âm hiệu ứng**. Có thể gửi nguyên trang này cho họa sĩ 3D hoặc người làm âm thanh.
+Danh sách tối thiểu để thay model tự dựng bằng code: **6 công trình, 5 Lâm long, 12 âm hiệu ứng**. Có thể gửi nguyên trang này cho họa sĩ 3D hoặc người làm âm thanh.
 
 Số liệu lấy từ GameData, [Art bible](GDD-2.0/02-World-Art-Audio/ART_BIBLE.md) và [Technical Art](GDD-2.0/02-World-Art-Audio/TECH_ART_UNITY.md). Trang này không thay các nguồn đó và chưa phải phê duyệt art.
 
@@ -100,4 +100,4 @@ Làm sau: `Primary`, `PanelClose`, `EggStart` và nhạc nền.
 2. Mở project `Client` bằng Godot 4 để nhập tệp, rồi kiểm tỷ lệ, pivot và số tam giác trong cửa sổ Advanced Import.
 3. Xem model trên đảo ở ba mức zoom trước khi duyệt.
 
-**Client Godot chưa có phòng duyệt Art và chưa nạp model.** Rồng và công trình đang là khối dựng bằng mã (`Client/scripts/world/`). Bước nối model vào đảo sẽ làm khi có tệp đầu tiên. Đặt tệp vào thư mục không đổi `approved_assets` trong GameData.
+**Client Godot chưa có phòng duyệt Art.** Đảo đang dùng model tự dựng (`Client/assets/models/buildings/BLD_00x.res`, `Client/assets/models/dragons/DRG_00x.scn`, sinh bởi `Client/tools/build_models.gd`). Khi có tệp của họa sĩ, sửa đường dẫn nạp trong `Client/scripts/world/building_view.gd` và `dragon_model.gd`. Đặt tệp vào thư mục không đổi `approved_assets` trong GameData.

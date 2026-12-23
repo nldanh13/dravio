@@ -1,0 +1,200 @@
+extends RefCounted
+## Chuyển động của sáu bộ xương, theo nhịp và biên độ trong AN07-Dragon-Keyframes.
+## Mỗi tư thế là một bảng xương -> (ngẩng, quay trái, nghiêng phải) tính bằng độ; đưa chân về trước cũng là ngẩng.
+
+const Specs := preload("dragon_specs.gd")
+const RATE: float = 15.0
+
+const LENGTHS: Dictionary[String, float] = {"idle": 3.0, "walk": 0.8, "eat": 0.8, "happy": 1.5, "attack": 1.0, "hit": 0.3, "defeat": 1.2}
+const WALK_CYCLE: PackedFloat32Array = [0.8, 1.0, 1.2, 1.2, 0.6, 1.0]
+
+var _rig: Specs.Rig
+var _pose: Dictionary[String, Vector3] = {}
+var _lift: Vector3
+var _bones: PackedStringArray
+
+
+func library(rig: Specs.Rig, bones: PackedStringArray, base: Vector3) -> AnimationLibrary:
+	_rig = rig
+	_bones = bones
+	var made: AnimationLibrary = AnimationLibrary.new()
+	for clip: String in LENGTHS:
+		made.add_animation(clip, _animation(clip, base))
+	return made
+
+
+func _animation(clip: String, base: Vector3) -> Animation:
+	var length: float = WALK_CYCLE[_rig] if clip == "walk" else LENGTHS[clip]
+	var animation: Animation = Animation.new()
+	animation.length = length
+	animation.loop_mode = Animation.LOOP_LINEAR if clip == "idle" or clip == "walk" else Animation.LOOP_NONE
+	var steps: int = maxi(roundi(length * RATE), 6)
+	var tracks: Dictionary[String, int] = {}
+	for title: String in _bones:
+		if title != "root":
+			tracks[title] = animation.add_track(Animation.TYPE_ROTATION_3D)
+			animation.track_set_path(tracks[title], "Skeleton:" + title)
+	var body: int = animation.add_track(Animation.TYPE_POSITION_3D)
+	animation.track_set_path(body, "Skeleton:" + _base())
+	for step: int in steps + 1:
+		var t: float = length * step / steps
+		_pose.clear()
+		_lift = Vector3.ZERO
+		_take(clip, t, t / length)
+		for title: String in tracks:
+			var turn: Vector3 = _pose.get(title, Vector3.ZERO)
+			animation.rotation_track_insert_key(tracks[title], t, Quaternion.from_euler(Vector3(-turn.x, turn.y, turn.z) * (PI / 180.0)))
+		animation.position_track_insert_key(body, t, base + _lift)
+	animation.optimize(0.002, 0.01, 4)
+	return animation
+
+
+func _base() -> String:
+	return "spine_04" if _rig == Specs.Rig.SERPENT else "pelvis"
+
+
+func _turn(title: String, pitch: float, yaw: float = 0.0, roll: float = 0.0) -> void:
+	_pose[title] = _pose.get(title, Vector3.ZERO) + Vector3(pitch, yaw, roll)
+
+
+## Nội suy êm qua các mốc (giây, giá trị).
+static func _key(t: float, keys: Array[Vector2]) -> float:
+	for i: int in range(1, keys.size()):
+		if t <= keys[i].x:
+			return lerpf(keys[i - 1].y, keys[i].y, smoothstep(keys[i - 1].x, keys[i].x, t))
+	return keys[-1].y
+
+
+func _wave_tail(phase: float, amount: float, vertical: float = 0.0) -> void:
+	if _rig == Specs.Rig.SERPENT:
+		for i: int in range(6, 15):
+			var swing: float = sin(TAU * (phase - (i - 5) / 12.0)) * amount
+			_turn("spine_%02d" % i, 0, swing * 0.45)
+		return
+	for i: int in range(1, 5):
+		var swing: float = sin(TAU * (phase - i * 0.11)) * amount
+		_turn("tail_%02d" % i, vertical, swing)
+
+
+func _flap(up: float) -> void:
+	for side: float in [1.0, -1.0]:
+		var tag: String = "l" if side > 0 else "r"
+		_turn("wing_%s_upper" % tag, 0, 0, side * up)
+		_turn("wing_%s_%s" % [tag, "fore" if _rig == Specs.Rig.WINGED else "lower"], 0, 0, side * up * 0.6)
+
+
+func _neck(pitch: float, yaw: float = 0.0, roll: float = 0.0) -> void:
+	if _rig == Specs.Rig.SERPENT:
+		for title: String in ["spine_01", "spine_02", "spine_03"]:
+			_turn(title, pitch / 2.4, yaw / 3, roll / 3)
+	else:
+		_turn("neck_01", pitch, yaw, roll)
+
+
+func _leg(front: bool, left: bool, upper: float, lower: float, splay: float = 0.0) -> void:
+	var tag: String = "l" if left else "r"
+	var out: float = splay if left else -splay
+	match _rig:
+		Specs.Rig.SERPENT:
+			return
+		Specs.Rig.FEATHERED:
+			if not front:
+				_turn("leg_%s_thigh" % tag, upper, 0, out)
+				_turn("leg_%s_shin" % tag, lower)
+		_:
+			var stem: String = ("fin_" if _rig == Specs.Rig.AQUATIC else "leg_") + ("f" if front else "h") + tag
+			_turn(stem + "_upper", upper, 0, out)
+			_turn(stem + "_lower", lower)
+
+
+func _take(clip: String, t: float, part: float) -> void:
+	var heavy: float = 0.6 if _rig == Specs.Rig.HEAVY else 1.0
+	var feathered: bool = _rig == Specs.Rig.FEATHERED
+	match clip:
+		"idle":
+			var breath: float = 0.5 - 0.5 * cos(TAU * part)
+			_lift.y = 0.014 * breath * heavy
+			_turn("chest", 2.5 * breath * heavy)
+			_neck(-1.5 * breath)
+			var glance: float = _key(t, [Vector2(0.5, 0), Vector2(0.62 if feathered else 1.0, 1), Vector2(1.9, 1), Vector2(2.02 if feathered else 2.4, 0)])
+			_turn("head", 2.0 * breath, 14.0 * glance * heavy, 4.0 * glance)
+			_wave_tail(part, 9.0 * heavy)
+			_flap(4.0 * breath)
+		"walk":
+			var swing: float = [25.0, 22.0, 18.0, 0.0, 35.0, 20.0][_rig]
+			var fold: float = [40.0, 35.0, 30.0, 0.0, 50.0, 20.0][_rig]
+			for left: bool in [true, false]:
+				for front: bool in [true, false]:
+					var phase: float = part + (0.0 if left else 0.5) + (0.25 if front else 0.0)
+					_leg(front, left, sin(TAU * phase) * swing, -maxf(cos(TAU * phase), 0) * fold)
+			if _rig == Specs.Rig.SERPENT:
+				_lift.x = 0.03 * sin(TAU * part)
+				_neck(0, 9.0 * sin(TAU * part))
+				_turn("head", 0, -9.0 * sin(TAU * part))
+				_wave_tail(part, 26.0)
+			else:
+				_lift.y = 0.03 * absf(sin(TAU * part)) * heavy
+				_turn("pelvis", 0, 0, 3.0 * sin(TAU * part))
+				_turn("head", 3.0 * cos(TAU * part * 2))
+				_wave_tail(part, 13.0)
+				_flap(4.0 * sin(TAU * part * 2))
+		"eat":
+			var down: float = _key(t, [Vector2(0, 0), Vector2(0.2, 1), Vector2(0.32, 1), Vector2(0.6, 0.15), Vector2(0.8, 0)])
+			var chew: float = sin(TAU * 4.0 * t) * _key(t, [Vector2(0.3, 0), Vector2(0.4, 1), Vector2(0.65, 1), Vector2(0.8, 0)])
+			_neck(-34.0 * down)
+			_turn("head", -26.0 * down + 5.0 * chew)
+			_turn("chest", -7.0 * down)
+			_flap(10.0 * down)
+			_wave_tail(part * 2, 10.0)
+		"happy":
+			var jumps: bool = _rig == Specs.Rig.FOREST or feathered or _rig == Specs.Rig.AQUATIC
+			var hop: float = _key(t, [Vector2(0, 0), Vector2(0.2, -0.05), Vector2(0.38, 0.20 if jumps else 0.05), Vector2(0.55, -0.03), Vector2(0.72, 0.12 if jumps else 0.03), Vector2(0.9, 0), Vector2(1.5, 0)])
+			_lift.y = hop
+			for left: bool in [true, false]:
+				for front: bool in [true, false]:
+					var stomp: float = 24.0 * maxf(sin(TAU * t * 2 + (0.0 if left else PI)), 0) if front and _rig == Specs.Rig.HEAVY else 0.0
+					_leg(front, left, maxf(hop, 0) * (130.0 if front else -110.0) + stomp, -maxf(hop, 0) * 120.0 - stomp)
+			var joy: float = _key(t, [Vector2(0, 0), Vector2(0.35, 1), Vector2(1.2, 1), Vector2(1.5, 0)])
+			_neck(9.0 * joy)
+			_turn("head", 6.0 * joy, 0, 11.0 * sin(TAU * t * 1.6) * joy)
+			_wave_tail(t * 3.0, 24.0 * joy)
+			_flap(26.0 * sin(TAU * t * 2.6) * joy)
+		"attack":
+			var back: float = _key(t, [Vector2(0, 0), Vector2(0.38, 1), Vector2(0.5, 0), Vector2(1, 0)])
+			var strike: float = _key(t, [Vector2(0.38, 0), Vector2(0.5, 1), Vector2(0.57, 1), Vector2(0.9, 0), Vector2(1, 0)])
+			var reach: float = [0.25, 0.35, 0.30, 0.12, 0.18, 0.20][_rig]
+			_lift = Vector3(0, -0.05 * back, -0.09 * back + reach * strike)
+			for left: bool in [true, false]:
+				_leg(false, left, 10.0 * back - 28.0 * strike, -8.0 * back)
+				_leg(true, left, -8.0 * back + (46.0 if _rig == Specs.Rig.WINGED else 18.0) * strike, -10.0 * strike)
+			_turn("chest", 7.0 * back - 6.0 * strike)
+			if _rig == Specs.Rig.HEAVY:
+				_neck(-22.0 * back + 12.0 * strike)
+				_turn("head", -20.0 * back + 14.0 * strike)
+			else:
+				_neck(18.0 * back - 22.0 * strike)
+				_turn("head", 8.0 * back - 8.0 * strike)
+			if _rig == Specs.Rig.AQUATIC or _rig == Specs.Rig.SERPENT:
+				_wave_tail(0.25, 28.0 * back - 34.0 * strike)
+				if _rig == Specs.Rig.AQUATIC:
+					_turn("pelvis", 0, -26.0 * back + 24.0 * strike)
+			_flap(38.0 * back - 22.0 * strike)
+		"hit":
+			var flinch: float = _key(t, [Vector2(0, 0), Vector2(0.07, 1), Vector2(0.3, 0)]) * (0.5 if _rig == Specs.Rig.HEAVY else 1.0)
+			_lift.z = -0.06 * flinch
+			_turn("chest", 7.0 * flinch)
+			_neck(9.0 * flinch)
+			_turn("head", 12.0 * flinch, 0, 8.0 * flinch)
+			_flap(14.0 * flinch)
+		"defeat":
+			var sway: float = _key(t, [Vector2(0, 0), Vector2(0.15, 1), Vector2(0.3, -0.8), Vector2(0.5, 0)])
+			var fall: float = _key(t, [Vector2(0.25, 0), Vector2(0.75, 1), Vector2(0.82, 0.95), Vector2(0.95, 1), Vector2(1.2, 1)])
+			var rest: float = _key(t, [Vector2(0.7, 0), Vector2(1.2, 1)])
+			_turn("pelvis", 0, 0, 9.0 * sway + 9.0 * fall)
+			_turn("head", -8.0 * rest, 11.0 * sway, 14.0 * rest)
+			_lift.y = [-0.22, -0.22, -0.18, 0.0, -0.26, -0.22][_rig] * fall
+			for left: bool in [true, false]:
+				_leg(true, left, 42.0 * fall, 26.0 * fall, 26.0 * fall)
+				_leg(false, left, 48.0 * fall if feathered else -34.0 * fall, 30.0 * fall if feathered else -20.0 * fall, 26.0 * fall)
+			_neck((-46.0 if _rig != Specs.Rig.SERPENT else -92.0) * fall)
+			_flap(-24.0 * fall)

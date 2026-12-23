@@ -34,13 +34,24 @@ node Client/tools/check-toolchain.mjs                         # đúng phiên b�
 | `scripts/core` | Kết nối, mã hóa gói tin, phiên chơi, lưu lệnh đang chờ, ngôn ngữ, cài đặt, âm thanh |
 | `scripts/domain` | Đọc danh mục và tính phần hiển thị: hướng dẫn, nhiệm vụ, ô xây, ấp, lai, kỹ năng, trang bị, túi, thư, luật ra trận, đọc nhật ký trận |
 | `scripts/world` | Đảo 3D, camera, công trình, rồng, sân đấu và kẻ địch |
+| `assets/models` | 9 công trình, 30 loài rồng và chuyển động, sinh bằng `tools/build_models.gd`, không sửa tay |
 | `scripts/ui` | Bộ khung giao diện, HUD và các màn hình |
 | `data` | `catalog.json` và `pve.json` sinh từ GameData bằng `tools/generate-catalog.mjs`, không sửa tay |
 | `theme` | `dravio_theme.tres` sinh bằng `tools/build_theme.gd` |
 
+## Sửa hình rồng và công trình
+
+Màu, sừng, đuôi của từng loài nằm ở `tools/models/dragon_specs.gd`; công trình ở `tools/models/building_sculptor.gd`; chuyển động ở `tools/models/dragon_clips.gd`. Sửa xong chạy lại, có thể kèm mã để chỉ dựng vài model:
+
+```sh
+godot --headless --path Client -s res://tools/build_models.gd -- DRG_001 BLD_001
+```
+
+Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
+
 ## Đã có
 
-Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, xây và nâng công trình, thu hoạch, cho rồng ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, trang bị, di truyền), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), cài đặt, tiếng Việt và tiếng Anh, tự nối lại và gửi lại lệnh dang dở đúng một lần.
+Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, bảy chuyển động), xây và nâng công trình, thu hoạch, cho rồng ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, trang bị, di truyền), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), cài đặt, tiếng Việt và tiếng Anh, tự nối lại và gửi lại lệnh dang dở đúng một lần.
 
 ## Chưa có
 
@@ -48,7 +59,7 @@ Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, xây và nâng công tr
 - Ảnh riêng cho vật phẩm, trang bị và trứng: đang vẽ bằng mã trong `scripts/ui/glyph.gd`.
 - Chế độ vương quốc (Realm) và ký gói tin phiên.
 - Âm thanh: khung phát đã có nhưng chưa có tệp nào có giấy phép, nên game im lặng.
-- Model 3D chính thức: rồng, kẻ địch và công trình đang là khối dựng bằng mã.
+- Model 3D của họa sĩ: rồng và công trình đang dùng model tự dựng từ `tools/models`, chưa qua duyệt mỹ thuật; kẻ địch còn là khối dựng bằng mã.
 - Bản Android: chưa có preset xuất và chưa chạy trên điện thoại.
 
 Bản Unity trước đây nằm ở nhánh `archive/unity-client`. Lý do chuyển ghi ở [ADR 0014](../Docs/adr/0014-client-godot-4-standard.md).
