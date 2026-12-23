@@ -64,7 +64,8 @@
   "art_packs": {
     "Client/Assets/_Project/Resources/Skins/dravio_v2": {
       "status": "pending",
-      "note": "Art V2 đã được duyệt hình (skin.txt) nhưng chưa ghi người vẽ, công cụ tạo ảnh và quyền sử dụng thương mại. Chủ dự án cần điền trước khi phát hành."
+      "source": "Ảnh tạo bằng AI theo yêu cầu của chủ dự án, một số hình được dựng tiếp sang 3D bằng AI (chủ dự án xác nhận ngày 2026-12-23).",
+      "note": "Còn thiếu tên công cụ AI (vẽ 2D và dựng 3D), gói tài khoản dùng lúc tạo, và điều khoản cho phép dùng thương mại của từng công cụ. Điền license khi có rồi đổi status thành cleared."
     }
   },
   "binaries": {},
