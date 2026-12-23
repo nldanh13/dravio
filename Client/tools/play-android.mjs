@@ -48,7 +48,7 @@ try {
   if (options.shots) {
     const entered = await until(90, () => existsSync(join(saves, 'island')));
     console.log(entered ? `Vào đảo sau ${entered} giây` : 'Chưa vào đảo sau 90 giây');
-    await wait(15000);
+    await wait(30000);
     await shoot('3-dao');
     // Xuống nền rồi quay lại: game phải còn sống và nối lại được.
     await key('3');
@@ -58,10 +58,10 @@ try {
     await shoot('4-quay-lai');
     const log = adb('logcat', '-d').toString();
     writeFileSync(join(options.shots, 'logcat.txt'), log.replaceAll(server.token, '<mã mời>'));
-    console.log(log.split('\n').filter(line => /\bgodot\b/i.test(line)).slice(-60).join('\n').replaceAll(server.token, '<mã mời>'));
+    console.log(log.split('\n').filter(line => /\bgodot\b/i.test(line)).slice(0, 80).join('\n').replaceAll(server.token, '<mã mời>'));
     // pidof trả mã lỗi khi game đã tắt.
     shell('pidof', APP);
-    const errors = log.split('\n').filter(line => /SCRIPT ERROR|FATAL EXCEPTION|Fatal signal/.test(line));
+    const errors = log.split('\n').filter(line => /SCRIPT ERROR|FATAL EXCEPTION|Fatal signal|Program linking failed|shader compilation failed/i.test(line));
     if (errors.length) throw Error(errors.join('\n'));
     if (!entered) throw Error('Game chưa vào được đảo');
     for (const name of ['3-dao', '4-quay-lai']) {
@@ -91,7 +91,7 @@ async function until(seconds, ready) {
 
 // Game chọn sẵn ô địa chỉ nên bàn phím bật lên là lúc nhận được chữ. Máy ảo chậm hơn điện thoại nhiều, không chờ cố định được.
 async function waitForKeyboard() {
-  const shown = await until(90, () => shell('dumpsys', 'input_method').includes('mInputShown=true'));
+  const shown = await until(options.shots ? 60 : 8, () => shell('dumpsys', 'input_method').includes('mInputShown=true'));
   console.log(shown ? `Bàn phím bật sau ${shown} giây` : 'Không thấy bàn phím bật; vẫn thử nhập');
   if (!shown) console.log(shell('dumpsys window | grep -E "mCurrentFocus|mFocusedApp"'));
   await wait(2000);
