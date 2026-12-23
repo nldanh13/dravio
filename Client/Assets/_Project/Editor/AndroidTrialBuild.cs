@@ -114,13 +114,19 @@ namespace Dravio.Editor
             if (!Path.IsPathRooted(path) || !path.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
                 throw new BuildFailedException("Absolute APK output path required.");
             string full = Path.GetFullPath(path);
+            if (staging)
+            {
+                DravioDesktop.ValidateAlphaRelease(NamedBuildTarget.Android, BuildOptions.None);
+                if (File.Exists(full))
+                    throw new BuildFailedException("Choose a new Alpha APK output, not a previous build.");
+            }
             string project = Path.GetFullPath(".").TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             if (full.StartsWith(project + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                 throw new BuildFailedException("Write trial APK outside the project.");
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
                 throw new BuildFailedException("Switch active build target to Android first (or -buildTarget Android).");
             string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
-            if (scenes.Length == 0)
+            if (staging || scenes.Length == 0)
             {
                 string boot = BootSceneSetup.EnsureBootScene();
                 if (boot == null) return; // Interactive save cancelled; no build or settings changes.
@@ -180,7 +186,7 @@ namespace Dravio.Editor
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     scenes = scenes, target = BuildTarget.Android, locationPathName = full, options = BuildOptions.None,
-                    extraScriptingDefines = staging ? new[] { "DRAVIO_ANDROID_STAGING", "DRAVIO_ALPHA_P1" } : qa ? new[] { "DRAVIO_QA" } : null,
+                    extraScriptingDefines = staging ? new[] { "DRAVIO_ANDROID_STAGING", "DRAVIO_ALPHA_P1", "DRAVIO_ALPHA_PLAYTEST" } : qa ? new[] { "DRAVIO_QA" } : null,
                 });
                 if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException("Android trial build failed.");
             }
