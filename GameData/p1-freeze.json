@@ -318,6 +318,10 @@
       "git_blob_sha": "c98a73cce4644f5fa599520446ee80c5e318dd86"
     },
     {
+      "path": "GameData/design/season-creator-ugc-v1.json",
+      "git_blob_sha": "29a1f1b7f57900ca4b25e9d4cdf762890b9f58e8"
+    },
+    {
       "path": "GameData/design/liveops-28d-v1.json",
       "git_blob_sha": "b97b87edd819b90c988f94624a4e345ff828d036"
     },

@@ -57,6 +57,7 @@ jobs:
           node Backend/QA/check-ad-free.mjs
           node Backend/QA/check-licenses.mjs
           node Backend/QA/check-vendor-boundary.mjs
+          node Backend/QA/check-no-image-upload.mjs
           node Backend/QA/production-preview.mjs > Backend/QA/production-summary.json
       - name: Build server and C# transport harness
         run: dotnet build Backend/IslandServer.Tests -c Release

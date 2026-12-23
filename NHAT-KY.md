@@ -124,6 +124,13 @@
 - Thoát để bỏ hình mẫu. Chế độ thử không tạo lệnh xây, không trừ tài nguyên và không ghi vị trí. **Chọn vị trí** vẫn mở quy trình xây có bước duyệt chi phí riêng.
 - Thêm ca PlayMode cho kéo/xoay, mép đất, ô vướng, thiếu ngân sách và thoát. Các ca cần được chạy trong Unity.
 
+### 21/12/2026 · Mùa giải Chinh phục, Mã Nhà sáng tạo và nhận diện có sẵn (thiết kế)
+
+- Thêm [đặc tả ứng viên](Docs/GDD-2.0/04-Business-LiveOps/SEASON-CREATOR-UGC-V1.md) và [cấu hình](GameData/design/season-creator-ugc-v1.json). Mùa Chinh phục 56 ngày (bằng 2 vòng 28 ngày), xoay Bão Băng, Nham Thạch, Quần Đảo Trôi; giữ nguyên đảo, rồng và tài sản, chỉ làm mới mục tiêu chung, thưởng chỉ là mỹ phẩm. Cờ P3 vẫn tắt.
+- Mã Nhà sáng tạo cho Cửa hàng và Web Shop: người mua không được gì thêm, nhà sáng tạo nhận 5%, giữ tiền 60 ngày qua hoàn tiền, máy chủ thử tách riêng có watermark. Chỉ mở sau G2 và IAP thật. 5% tính trên doanh thu thuần (CC-01, người dùng chốt).
+- Không tải ảnh ngoài: chỉ dùng Avatar, Khung và Biểu tượng bang có sẵn, máy chủ chỉ nhận ID đã sở hữu. Guard `Backend/QA/check-no-image-upload.mjs` chạy trong CI Realm, báo lỗi khi có plugin chọn ảnh, camera, quyền thư viện ảnh hay middleware upload.
+- Kiểm tra: validator mới 66 điểm, GameData/check-all và freeze (92 pin) đạt, guard và test của nó đạt trên repo hiện tại. Không đổi manifest, giá, flag hay mở phase. Chưa có runtime cho mùa giải hay Creator Code.
+
 ### 21/12/2026 · Gọn giao diện màn hình đảo
 
 - Mở màn đảo: camera vào giữa vùng đã xây, gần hơn mức vừa (khoảng cách 46, nới tới 64 khi vùng xây rộng). Bản demo tô vùng đã mở sáng hơn rừng quanh nó 12%.

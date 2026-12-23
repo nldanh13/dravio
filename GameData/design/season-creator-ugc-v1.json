@@ -1,0 +1,217 @@
+{
+  "id": "SEASON_CREATOR_UGC_V1",
+  "status": "design_candidate_not_runtime",
+  "source": "Docs/GDD-2.0/04-Business-LiveOps/SEASON-CREATOR-UGC-V1.md",
+  "enabled": false,
+  "production_allowed": false,
+  "authority": "candidate_only_CURRENT_and_manifest_win",
+  "pending_user_decisions": [],
+  "decided": {"CC-01_revenue_share_base": "net_after_store_fee_tax_refund (user 2026-12-21)"},
+  "conquest_season": {
+    "id": "CONQUEST_SEASON_V1",
+    "feature": "P3",
+    "enabled": false,
+    "days": 56,
+    "allowed_days_range": [45, 60],
+    "cadence_alignment": "two_28_day_liveops_cycles",
+    "start": "UTC Monday 00:00",
+    "interval": "half_open_start_end",
+    "phases": [
+      {"id": "scout", "days": [1, 3], "combat": false, "objective_capture": false},
+      {"id": "conquest", "days": [4, 49], "combat": true, "objective_capture": true},
+      {"id": "final", "days": [50, 53], "combat": true, "objective_capture": true},
+      {"id": "truce", "days": [54, 56], "combat": false, "objective_capture": false}
+    ],
+    "rotation": [
+      {
+        "id": "FROST_STORM",
+        "name_vi": "Mùa Bão Băng",
+        "rule": "sea_lane_freeze_windows",
+        "announce_hours_before": 24,
+        "reuses": "existing_island_core_frost_storm_visuals",
+        "player_resource_loss": false
+      },
+      {
+        "id": "MAGMA",
+        "name_vi": "Mùa Nham Thạch",
+        "rule": "scheduled_vent_eruption_closes_objective",
+        "announce_hours_before": 24,
+        "player_resource_loss": false
+      },
+      {
+        "id": "DRIFTING_ISLES",
+        "name_vi": "Mùa Quần Đảo Trôi",
+        "rule": "objectives_move_on_published_weekly_path",
+        "announce_hours_before": 168,
+        "moves_player_islands": false,
+        "player_resource_loss": false
+      }
+    ],
+    "rotation_order": "fixed_cycle_no_repeat_back_to_back",
+    "persist": [
+      "island",
+      "island_core",
+      "buildings",
+      "dragons",
+      "dragon_lord",
+      "genome_lineage",
+      "resources",
+      "items",
+      "gear",
+      "skills",
+      "xp",
+      "hq",
+      "alliance_membership",
+      "alliance_rank",
+      "cosmetics",
+      "achievements",
+      "island_position"
+    ],
+    "reset": [
+      "shared_objective_control",
+      "season_score",
+      "season_map_state"
+    ],
+    "objective_control_grants": ["season_score", "cosmetic_title_candidate"],
+    "objective_control_forbidden_grants": ["stat", "resource", "diamond", "item_consumable", "production_bonus", "speedup"],
+    "anti_snowball": {
+      "max_objectives_held_per_alliance_candidate": 3,
+      "objective_count_candidate": 9,
+      "carry_over_control": false,
+      "needs_measurement": true
+    },
+    "rewards": {
+      "kind": "cosmetic_only",
+      "entitlement_key": "season_id+account_id",
+      "economic_mint": false,
+      "absence_penalty": false
+    },
+    "settlement": {
+      "admission_closes_at_end": true,
+      "idempotent_unique_per_season": true,
+      "retry_cannot_move_to_next_season": true,
+      "player_storage_moved": false
+    },
+    "relation_to_league": "separate_mode_league_28d_unchanged",
+    "open_gates": [
+      "P3_phase_approval",
+      "territory_march_pvp_runtime",
+      "p3_battle_settlement_protocol",
+      "shared_island_tile_model",
+      "load_and_latency_test",
+      "player_tests"
+    ]
+  },
+  "creator_code": {
+    "id": "CREATOR_CODE_V1",
+    "enabled": false,
+    "earliest_phase": "soft_launch_after_G2_and_live_iap",
+    "surfaces": ["in_app_shop", "web_shop"],
+    "shared_entitlement_ledger": true,
+    "code": {
+      "pattern": "^[A-Z0-9]{4,16}$",
+      "case_insensitive": true,
+      "issued_by": "studio_only",
+      "self_registration": false,
+      "reserved_word_filter": "cleanText_banned_terms_plus_brand_terms"
+    },
+    "buyer_benefit": "none",
+    "changes_price": false,
+    "unlocks_content": false,
+    "attribution": {
+      "sticky_days": 14,
+      "player_can_change_or_remove": true,
+      "snapshot_at_purchase": true,
+      "applies_to": ["season_pass", "supporter_packs", "cosmetic_retail"]
+    },
+    "revenue_share": {
+      "percent": 5,
+      "base": "net_after_store_fee_tax_refund",
+      "base_options": ["net_after_store_fee_tax_refund", "gross_price_paid"],
+      "base_recommended": "net_after_store_fee_tax_refund",
+      "hold_days_for_refund": 60,
+      "refund_clawback": true,
+      "payout": "monthly_manual_after_threshold",
+      "payout_threshold_usd_candidate": 50
+    },
+    "fraud_guards": {
+      "creator_own_accounts_excluded": true,
+      "linked_accounts_excluded": true,
+      "min_distinct_buyers_per_payout": 5,
+      "auto_suspend_on_refund_rate_percent": 20
+    },
+    "creator_requirements": {
+      "adult": true,
+      "written_contract": true,
+      "ad_disclosure_required": true,
+      "disclosure_law_reference": "VN Luat Quang cao sua doi 75/2025/QH15 hieu luc 01/01/2026, platform branded content rules",
+      "tax_withholding_review": true
+    },
+    "dashboard": {
+      "aggregate_only": true,
+      "buyer_identity_shown": false,
+      "min_aggregate_count": 5
+    },
+    "test_server": {
+      "id": "CREATOR_SANDBOX",
+      "separate_realm_and_database": true,
+      "transfer_to_live": false,
+      "link_to_live_uid": false,
+      "iap_enabled": false,
+      "creator_code_redeemable": false,
+      "prebuilt_progress_fixtures": ["HQ5", "HQ10", "HQ18", "HQ25"],
+      "time_acceleration_allowed_only_here": true,
+      "on_screen_watermark": "Máy chủ thử nghiệm · tiến trình dựng sẵn",
+      "reveals_breeding_rng_before_hatch": false
+    },
+    "open_gates": [
+      "G2_soft_launch",
+      "live_iap_and_entitlement_ledger",
+      "web_shop_legal_and_payment",
+      "creator_contract_and_tax",
+      "store_review_3_1_1"
+    ]
+  },
+  "ugc_identity": {
+    "id": "UGC_PRESET_IDENTITY_V1",
+    "applies_from": "P0",
+    "image_upload_enabled": false,
+    "camera_or_gallery_access": false,
+    "server_accepts": "preset_id_only",
+    "server_rejects": ["bytes", "base64", "url", "data_uri", "unknown_id", "unowned_id"],
+    "slots": [
+      {"slot": "player_avatar", "id_prefix": "AVT_", "starter_free_count_candidate": 12},
+      {"slot": "avatar_frame", "id_prefix": "FRM_", "starter_free_count_candidate": 3},
+      {"slot": "alliance_emblem_symbol", "id_prefix": "EMS_", "starter_free_count_candidate": 16},
+      {"slot": "alliance_emblem_shape", "id_prefix": "EMB_", "starter_free_count_candidate": 6},
+      {"slot": "alliance_emblem_color", "id_prefix": "EMC_", "starter_free_count_candidate": 10}
+    ],
+    "alliance_emblem": {
+      "composed_from": ["alliance_emblem_shape", "alliance_emblem_symbol", "alliance_emblem_color"],
+      "editor_rank": "R5",
+      "change_cooldown_hours": 24,
+      "audit": true,
+      "unlocked_parts_owner": "alliance_entitlement_candidate_P3"
+    },
+    "reward_sources": [
+      "starter_free",
+      "season_pass_free_track",
+      "season_pass_paid_track",
+      "achievements",
+      "conquest_season_cosmetic",
+      "event_top_rank_after_P3"
+    ],
+    "text_moderation_unchanged": "alliance.cleanText",
+    "showcase_v1_compatible": "local_image_only_no_upload",
+    "static_guard": "Backend/QA/check-no-image-upload.mjs",
+    "reopen_requires": [
+      "separate_user_decision",
+      "automated_image_moderation_vendor",
+      "human_review_queue",
+      "known_csam_hash_matching",
+      "report_and_takedown_sla",
+      "store_policy_review",
+      "cost_approval"
+    ]
+  }
+}
