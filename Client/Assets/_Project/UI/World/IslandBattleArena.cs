@@ -59,6 +59,7 @@ namespace Dravio.UI.World
                 var shader = Shader.Find("Hidden/Dravio/IslandBattle");
                 _material = shader != null && shader.isSupported ? new Material(shader)
                     : OrganicIslandMesh.MaterialFor("DravioOrganicSurface");
+                BuildEffects();
                 Landscape(playback.Replay.StageId);
                 _actors = new Actor[playback.Units.Count];
                 for (int i = 0; i < _actors.Length; i++)
@@ -150,6 +151,7 @@ namespace Dravio.UI.World
             if (reset)
             {
                 _upcoming = 0;
+                ResetEffects();
                 foreach (var a in _actors) a.Reset();
             }
             if (events != null && !_still)
@@ -161,12 +163,14 @@ namespace Dravio.UI.World
                     {
                         case BattleReplayV1.Kind.Cast:
                             _actors[ev.Entity].WindUp(ev);
+                            _actors[ev.Entity].CastSkill = ev.Skill;
                             break;
                         case BattleReplayV1.Kind.Hit:
                         case BattleReplayV1.Kind.Heal:
                             if ((ev.Flags & (BattleReplayV1.HitDot | BattleReplayV1.HitReflect)) == 0)
                                 _actors[ev.Source].Strike(ev);
                             _actors[ev.Entity].Impact(ev);
+                            AddCue(ev);
                             break;
                         case BattleReplayV1.Kind.Defeat:
                             _actors[ev.Entity].FallTick = ev.Tick;
@@ -211,6 +215,7 @@ namespace Dravio.UI.World
             _camera.transform.localPosition = _focus + Vector3.up * .76f - _camera.transform.forward * 24;
             for (int i = 0; i < _actors.Length; i++)
                 _actors[i].Pose(this, _playback.Units[i], i, size);
+            DrawEffects();
         }
 
         public RectTransform Viewport => _image.rectTransform;
@@ -236,6 +241,7 @@ namespace Dravio.UI.World
             if (_stage != null) { _stage.gameObject.SetActive(false); Object.Destroy(_stage.gameObject); }
             if (_image != null) { _image.gameObject.SetActive(false); Object.Destroy(_image.gameObject); }
             foreach (var mesh in _meshes) Object.Destroy(mesh);
+            ReleaseEffects();
             if (_material != null) Object.Destroy(_material);
         }
     }

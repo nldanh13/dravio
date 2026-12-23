@@ -17,6 +17,8 @@ namespace Dravio.UI.World
 
         public static bool IsBoss(string enemyRef) => Enemy(enemyRef)?.Boss == true;
 
+        public static string Element(string enemyRef) => Enemy(enemyRef)?.Element;
+
         public static Color Tint(string enemyRef, string key)
         {
             switch (key)

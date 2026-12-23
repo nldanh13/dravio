@@ -44,7 +44,7 @@ namespace Dravio.Core.Skin
             // Ngày đêm: trăng, ánh sáng nền và trời ban đêm, cửa sổ sáng đèn.
             "moon", "ambient_night", "sky_night", "window_glow", "foam",
             // Tim bay lên khi rồng được cho ăn (Game Feel §3 Feed).
-            "heart",
+            "heart", "smoke", "harvest_glow", "harvest_spark",
             "core.basalt", "core.gold", "core.frost", "core.alert", "core.protected", "core.jade",
             // Casual lighting and environment detail palette (skin-overridable).
             "ambient_sky", "ambient_equator", "ambient_equator_night", "ambient_ground", "ambient_ground_night", "fog", "fog_night",

@@ -174,10 +174,19 @@ namespace Dravio.Core.Procedural
             }
         }
 
+        static float HallWall(int level) => 1.6f + Math.Min(level, 12) * 0.05f;
+
+        /// <summary>Miệng ống khói Nhà chính trong hệ tọa độ mô hình (chưa xoay mặt tiền), để neo làn khói.</summary>
+        public static V3 HallChimney(int footprint, int level)
+        {
+            float hs = Math.Max(0.5f, (footprint - 0.5f) / 2f);
+            return P(hs * 1.5f * 0.28f, 0.3f + HallWall(Math.Max(1, level)) + 1.35f, -hs * 1.1f * 0.15f);
+        }
+
         // Nhà chính (5 × 5): nền đá, nhà hai tầng mái hai dốc, ống khói, cửa vòm, cờ; cấp 3+ tháp canh, cấp 6+ tháp thứ hai.
         static void MainHall(ProcMesh m, float hs, int level)
         {
-            float w = hs * 1.5f, d = hs * 1.1f, wallH = 1.6f + Math.Min(level, 12) * 0.05f;
+            float w = hs * 1.5f, d = hs * 1.1f, wallH = HallWall(level);
             m.Box("stone", P(0, 0.15f, 0), P(w + 0.5f, 0.3f, d + 0.5f));
             m.Box("wall", P(0, 0.3f + wallH / 2, 0), P(w, wallH, d));
             // Dầm gỗ ngang giữa hai tầng và bốn cột góc.
