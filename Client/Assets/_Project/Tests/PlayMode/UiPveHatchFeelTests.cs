@@ -148,10 +148,10 @@ namespace Dravio.Tests
         }
 
         [UnityTest]
-        public IEnumerator Only_start_battle_is_honey_and_the_map_fits_with_pinned_buttons()
+        public IEnumerator Each_pve_screen_has_one_honey_button_and_the_map_fits_with_pinned_buttons()
         {
             yield return Open("pve?stage=PVE_004");
-            Assert.IsEmpty(Primaries(UiRoot.Layer.Screen), "bản đồ chỉ có viên kem");
+            CollectionAssert.AreEqual(new[] { "pve.prepare" }, Primaries(UiRoot.Layer.Screen));
             AssertOnScreen("pve.prepare");
             AssertOnScreen("pve.map");
             yield return Open("pve_prep?stage=PVE_004");

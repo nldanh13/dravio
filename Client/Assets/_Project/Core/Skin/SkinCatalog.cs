@@ -163,6 +163,8 @@ namespace Dravio.Core.Skin
                 // Màu phụ của hình tạm (chip, ô chọn, khung xương, cảnh trận, sắc đêm…)
                 "placeholder", "selected", "reward", "waiting", "skeleton", "unknown", "npc", "night", "down",
                 "battle.bg", "battle.enemy", "boot.bg",
+                // Cửa sổ game nổi: khung gỗ, viền kem, bảng tiêu đề, chân nút, nền thay ảnh đảo
+                "frame.wood", "frame.wood_dark", "frame.plank", "frame.lip", "frame.paper_warm", "button.edge", "backdrop.sea",
             }) yield return "color." + k;
             foreach (var k in QuestKinds) yield return "color.quest." + k;
             foreach (var k in ItemKinds) yield return "color.item." + k;

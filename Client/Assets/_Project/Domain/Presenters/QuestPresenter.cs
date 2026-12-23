@@ -236,8 +236,11 @@ namespace Dravio.Domain.Presenters
                     vm.Category = r.Id == "leader_xp" ? "leader_xp" : null;
                     break;
                 case QuestReward.Kind.Item:
-                    vm.Category = ItemCatalog.P1.Get(r.Id)?.Category;
-                    vm.NameText = cat.ItemNames.TryGetValue(r.Id, out var n) ? n.Get(lang) : r.Id;
+                    // Bảng nhiệm vụ chỉ có tên vật phẩm thưởng nhiệm vụ; thưởng PvE (Quặng thô…) lấy tên ở danh mục vật phẩm.
+                    var item = ItemCatalog.P1.Get(r.Id);
+                    vm.Category = item?.Category;
+                    vm.NameText = cat.ItemNames.TryGetValue(r.Id, out var n) ? n.Get(lang)
+                        : item != null ? item.Name.Get(lang) : Loc.Get("ui.craft.kind.item", lang);
                     vm.Initial = vm.NameText.Substring(0, 1);
                     break;
                 default:

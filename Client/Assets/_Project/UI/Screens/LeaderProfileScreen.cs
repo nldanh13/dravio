@@ -12,13 +12,13 @@ namespace Dravio.UI.Screens
 {
     /// <summary>
     /// Hồ sơ thủ lĩnh, mẫu K4 (S26, H03 §8, UX08 B8, wireframe W23). Thanh trên: ‹ · "Thủ lĩnh" · ×. Trái ảnh thủ lĩnh
-    /// 248 × 312 (giữ chỗ); giữa cột tab dọc 132 × 56 Hồ sơ · Danh hiệu · Lịch sử; phải nội dung cuộn. Hồ sơ: tên, danh
+    /// rộng 200 (giữ chỗ); giữa cột tab dọc 132 × 56 Hồ sơ · Danh hiệu · Lịch sử; phải nội dung cuộn. Hồ sơ: tên, danh
     /// hiệu đang đeo, cấp + thanh EXP, lưới 2 × 2, mã người chơi rút gọn + sao chép, chip "Xem như người khác thấy".
     /// Đổi tên, đeo/nhận danh hiệu và nút Tiến trình (S54) chưa hiện vì chưa có thao tác/màn.
     /// </summary>
     public sealed class LeaderProfileScreen : ViewBase
     {
-        const float PortraitW = 248, TabW = 132, TabH = 56, TitleW = 160, TitleH = 88;
+        const float PortraitW = 200, TabW = 132, TabH = 56, TitleW = 160, TitleH = 88;
 
         ScreenChrome _chrome;
         RectTransform _content;

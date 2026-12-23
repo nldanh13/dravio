@@ -69,7 +69,7 @@ namespace Dravio.UI.World
         }
 
         // Barycentric depth keeps trim, roofs and props in front of the right walls.
-        static void Draw(V3 a, V3 b, V3 c, Color32 paint, Color32[] pixels, float[] depths)
+        internal static void Draw(V3 a, V3 b, V3 c, Color32 paint, Color32[] pixels, float[] depths, int size = Size)
         {
             var u = b - a; var v = c - a;
             float area = u.X * v.Y - u.Y * v.X;
@@ -83,7 +83,7 @@ namespace Dravio.UI.World
                 float s = (dx * v.Y - dy * v.X) / area, t = (dy * u.X - dx * u.Y) / area;
                 if (s < 0 || t < 0 || s + t > 1) continue;
                 float z = a.Z + s * u.Z + t * v.Z;
-                int index = y * Size + x;
+                int index = y * size + x;
                 if (pixels[index].a != 0 && depths[index] >= z) continue;
                 depths[index] = z;
                 pixels[index] = paint;

@@ -20,6 +20,15 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Cửa sổ game nổi, nút nổi khối và hình ảnh cho PvE, Tiến trình
+
+- Màn con thu về 92% màn hình, khung gỗ viền kem, giấy có vân và bảng gỗ tiêu đề. Phía sau là đảo mờ tối 50%, chụp đúng một khung rồi tắt camera nên không vẽ 3D liên tục. Màn tạo thủ lĩnh giữ toàn màn.
+- Nút và tab có chân nổi 3 dp, viền sáng ở cạnh trên và lún 2 dp khi nhấn, kể cả khi bật "Giảm chuyển động". Nút khóa nằm phẳng.
+- PvE có nền bản đồ đảo và đường đứt nét cong; `Chuẩn bị` màu mật ong ghim đáy. Màn chuẩn bị có chân dung rồng đối đầu kẻ địch. Tiến trình có ảnh Nhà chính.
+- Rút gọn câu chữ PvE, chuẩn bị trận, Tiến trình, Lịch sử đấu. Lịch sử hiện "Quặng thô" thay cho `ITM_010`.
+- Icon, chip không còn bị kéo thành bầu dục (`UiImage` không báo cỡ ưa thích của sprite); vùng cuộn chừa lề để không cắt mép chữ; hộp Tài nguyên một hàng mỗi loại.
+- Gồm cả phần sửa bố cục PvE, Nhiệm vụ của PR 359. `UiGameWindowTests` (PlayMode) và phần nhìn **chưa chạy trong Unity Editor**.
+
 ### 23/12/2026 · Tổng kiểm tra UI trước Alpha: tám màn P1
 
 - Hộp thư, Kỹ năng và hộp Cường hóa: nút chính ghim dưới khung, không còn nằm cuối vùng cuộn. Huy hiệu số ở tab thư và nhãn "Đã thả" trong Sách rồng không đè lên chữ hay chân dung.

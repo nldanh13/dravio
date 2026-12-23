@@ -59,7 +59,7 @@ namespace Dravio.Domain.Presenters
                 var e = cat.Enemies[id];
                 list.Add(new EnemyChipVM
                 {
-                    NameText = Loc.Get("ui.arena." + e.Id, lang), ElementId = e.Element, ElementText = Loc.Get("element." + e.Element, lang),
+                    EnemyId = e.Id, NameText = Loc.Get("ui.arena." + e.Id, lang), ElementId = e.Element, ElementText = Loc.Get("element." + e.Element, lang),
                     LevelText = Loc.Format("ui.hud.level", lang, ("n", lv.ToString())), Boss = e.Boss,
                 });
             }
@@ -116,13 +116,10 @@ namespace Dravio.Domain.Presenters
                 TitleText = st.Number + ". " + Loc.Get("ui.arena." + st.Id, lang),
                 DescText = Loc.Get("ui.arena.desc." + st.Id, lang),
                 BossText = st.BossPhases > 0 ? Loc.Format("ui.pve.boss", lang, ("n", st.BossPhases.ToString())) : null,
-                SuggestText = Loc.Format("ui.pve.suggest", lang, ("lv", st.RecLevel.ToString()), ("n", st.RecTeam.ToString()),
-                    ("roles", Loc.Get("ui.pve.role." + st.RecRoles[0], lang))),
-                NotRequiredText = Loc.Get("ui.pve.not_required", lang),
+                SuggestText = Loc.Format("ui.pve.suggest", lang, ("lv", st.RecLevel.ToString()), ("n", st.RecTeam.ToString())),
                 WinText = Loc.Format("ui.pve.win", lang, ("t", Fmt.Duration(PveCatalog.TimeoutSeconds, lang))),
                 FirstWinClaimed = s.Pve.FirstWins.Contains(st.Id),
                 RepeatLeftText = Loc.Format("ui.pve.repeat_left", lang, ("n", s.Pve.RepeatLeft(now).ToString())),
-                NoLossText = Loc.Get("ui.pve.no_loss", lang),
                 LockText = LockReason(s, st, lang),
             };
             vm.Enemies.AddRange(EnemyChips(st, cat, lang));

@@ -82,6 +82,8 @@ namespace Dravio.UI.Screens
             else
                 Ui.Place(prt, Ui.Center, Vector2.zero, new Vector2(spec.Width, 10));
             UxId.Tag(panel.gameObject, spec.Id);
+            // Viền gỗ mảnh cho hộp thoại, cùng chất liệu với cửa sổ màn con.
+            Ui.Ring(prt, "WoodRim", Tokens.FrameWood, Tokens.RadiusL, 3);
             var head = Ui.Node("Head", prt);
             view._head = head;
             var title = Ui.Text(head, "Title", spec.Title, Tokens.TypeHeading, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
@@ -526,17 +528,16 @@ namespace Dravio.UI.Screens
                 foreach (var row in Domain.Presenters.IslandPresenter.Ledger(c.State, Loc.Current, c.Rules))
                 {
                     var r = Ui.Node("Row_" + row.ResourceId, body);
-                    Ui.Column(r, Tokens.Space1);
+                    // Một hàng ngang: icon · tên · số. Số không xuống dòng, tên nhường chỗ trước.
+                    Ui.Row(r, Tokens.Space2);
                     Ui.Size(r, null, 32);
                     UxId.Tag(r.gameObject, row.UxId);
-                    var heading = Ui.Node("Heading", r);
-                    Ui.Row(heading, Tokens.Space2);
-                    var icon = ResourceIcon.Create(heading, row.ResourceId, 24);
+                    var icon = ResourceIcon.Create(r, row.ResourceId, 24);
                     Ui.Size(icon, 24, 24);
-                    var name = Ui.Text(heading, "Name", row.NameText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
-                    Ui.Size(name, null, null, 1);
-                    var amount = Ui.Text(r, "Amount", row.AmountText, Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight, true);
-                    Ui.Size(amount, null, null, 1);
+                    var name = Ui.Text(r, "Name", row.NameText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
+                    Ui.Size(name, 48, null, 1);
+                    var amount = Ui.Text(r, "Amount", row.AmountText, Tokens.TypeNumber, Tokens.TextPrimary, TextAnchor.MiddleRight);
+                    Ui.Size(amount, Mathf.Ceil(amount.preferredWidth));
                 }
                 var hint = Ui.Text(body, "ProtectHint", Loc.Get("ui.ledger.protect_hint"), Tokens.TypeCaption, Tokens.TextTertiary, TextAnchor.MiddleLeft, true);
                 UxId.Tag(hint.gameObject, "ledger.protect_hint");
@@ -568,6 +569,7 @@ namespace Dravio.UI.Screens
                 var art = Ui.Image(holder, "Art", Color.white);
                 Ui.Stretch(art.rectTransform);
                 Skin.Apply(art, "icon.res." + id);
+                art.preserveAspect = true;
                 return holder;
             }
             if (Skin.ShowSlotNames) SlotLabel.Attach(holder, "icon.res." + id);

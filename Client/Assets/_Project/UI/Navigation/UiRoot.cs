@@ -91,6 +91,7 @@ namespace Dravio.UI.Navigation
         ViewBase _panel;
         DialogView _dialogView;
         NetworkBanner _banner;
+        ScreenBackdrop _backdrop;
         SystemOverlay _system;
         TutorialOverlay _tutorial;
         Coroutine _worldZoom;
@@ -196,6 +197,7 @@ namespace Dravio.UI.Navigation
                 _layers[i] = layer;
             }
             _sceneOverlay = SceneBackdrop.Build(_layers[(int)Layer.Scene]);
+            _backdrop = ScreenBackdrop.Create(_layers[(int)Layer.Panel]);
             _banner = NetworkBanner.Create(_layers[(int)Layer.System]);
             _banner.Tapped += ReopenNetwork;
         }
@@ -508,6 +510,10 @@ namespace Dravio.UI.Navigation
                 if (show && !wasActive) FadeIn(kv.Value.gameObject, Tokens.MotionScreen, 0.75f);
             }
             // Camera 3D/HUD phía sau màn toàn phần không cần vẽ (C-06). Nhãn cảnh (L0) cũng ẩn: ngoài đảo chỉ còn màn.
+            // Trước khi tắt cảnh thì chụp đảo một khung làm nền mờ sau cửa sổ.
+            if (_stack.Count == 0) _backdrop.Release();
+            else if (_world != null && _world.Camera != null && _world.SceneVisible) _backdrop.Capture(_world.Camera.Cam);
+            _backdrop.gameObject.SetActive(_stack.Count > 0);
             _layers[(int)Layer.Hud].gameObject.SetActive(_stack.Count == 0);
             _layers[(int)Layer.Scene].gameObject.SetActive(_stack.Count == 0);
             if (_world != null && _world.Camera != null)
