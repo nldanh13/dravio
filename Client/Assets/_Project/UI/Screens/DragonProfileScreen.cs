@@ -15,8 +15,8 @@ namespace Dravio.UI.Screens
 {
     /// <summary>
     /// Hồ sơ rồng, mẫu K4 (H01 §4, H04 §3, S32, UX08 C3) theo DRAGON_DISCLOSURE_V1:
-    /// mặc định Đơn giản (danh tính/cấp · chăm sóc/việc · một hành động chính); sau tutorial_done có lối
-    /// "Chi tiết rồng" với các tab tự xuống hàng. Lựa chọn nhớ cục bộ theo UID, không gọi máy chủ.
+    /// mặc định Đơn giản (danh tính/cấp · chăm sóc/việc · một hành động chính). Sau tutorial_done cột tab luôn hiện
+    /// ở cả hai chế độ; "Chi tiết rồng" thêm chỉ số chiến đấu. Lựa chọn nhớ cục bộ theo UID, không gọi máy chủ.
     /// </summary>
     public sealed class DragonProfileScreen : ViewBase
     {
@@ -154,17 +154,17 @@ namespace Dravio.UI.Screens
         const float ColumnGap = Tokens.Space3;
         RectTransform _model, _portraitMask;
         float _columnsWidth = -1;
-        bool _columnsAdvanced;
+        bool _columnsTabbed;
 
         /// <summary>Chia cột theo bề ngang thật của thân màn; chân dung co giãn theo cột trái, chừa hai nút ‹ ›.</summary>
-        void LayoutColumns(bool advanced)
+        void LayoutColumns(bool tabbed)
         {
             float width = _chrome.Body.rect.width > 0 ? _chrome.Body.rect.width : Tokens.CanvasDp.x - 2 * Tokens.HudMargin;
-            if (Mathf.Approximately(width, _columnsWidth) && advanced == _columnsAdvanced) return;
+            if (Mathf.Approximately(width, _columnsWidth) && tabbed == _columnsTabbed) return;
             _columnsWidth = width;
-            _columnsAdvanced = advanced;
+            _columnsTabbed = tabbed;
             float left = Mathf.Floor(width * LeftShare);
-            float tab = advanced ? Mathf.Max(Mathf.Floor(width * TabShare), Mathf.Min(MaxTabMinimum, MinTabWidth * DisplaySettings.TextScale)) : 0;
+            float tab = tabbed ? Mathf.Max(Mathf.Floor(width * TabShare), Mathf.Min(MaxTabMinimum, MinTabWidth * DisplaySettings.TextScale)) : 0;
             PlaceColumn(_left, 0, left - ColumnGap);
             PlaceColumn(_tabColumn, left, Mathf.Max(1, tab - ColumnGap));
             _right.anchorMin = Vector2.zero;
@@ -268,6 +268,8 @@ namespace Dravio.UI.Screens
         void SelectTab(string tab)
         {
             _tab = tab;
+            // Như deep link: xem tab chi tiết không đổi lựa chọn Đơn giản đã nhớ.
+            if (tab != "overview") _advanced = true;
             _focusTab = true;
             _builtFor = null;
             Refresh();
@@ -279,7 +281,7 @@ namespace Dravio.UI.Screens
             if (_vm != null && _chrome.Body.rect.width > 0 && !Mathf.Approximately(_chrome.Body.rect.width, _columnsWidth))
             {
                 // Xoay màn, gập máy hoặc khung đầu tiên: chia lại cột rồi dựng lại lưới ô theo bề ngang mới.
-                LayoutColumns(_columnsAdvanced);
+                LayoutColumns(_columnsTabbed);
                 Canvas.ForceUpdateCanvases();
                 _builtFor = null;
                 Refresh();
@@ -304,7 +306,8 @@ namespace Dravio.UI.Screens
             _vm = DragonPresenter.Profile(Ctx.State, d, Ctx.Now, lang, Ctx.Rules);
             // Rồng bảo tồn: hồ sơ chỉ đọc, chỉ tab Tổng quan (ROSTER_V1 §2).
             bool preserved = _vm.Preserved;
-            bool advanced = _advanced && Ctx.State.Account.TutorialDone && !preserved;
+            bool tabbed = Ctx.State.Account.TutorialDone && !preserved;
+            bool advanced = _advanced && tabbed;
             if (!advanced) _tab = "overview";
             _chrome.Title.text = _vm.TitleText;
             _foodBalance.text = Fmt.Number(Ctx.State.Balance("food"), NumberStyle.Hud, lang);
@@ -315,8 +318,8 @@ namespace Dravio.UI.Screens
                 Ui.FitWidth(_modeToggle, 120);
             }
 
-            _tabColumn.gameObject.SetActive(advanced);
-            LayoutColumns(advanced);
+            _tabColumn.gameObject.SetActive(tabbed);
+            LayoutColumns(tabbed);
             for (int i = 0; i < _tabIds.Count; i++) _tabButtons[i].SetSelected(_tabIds[i] == _tab);
 
             string key = _dragonId + "|" + advanced + "|" + preserved + "|" + _tab + "|" + lang + "|" + TabSignature(d);

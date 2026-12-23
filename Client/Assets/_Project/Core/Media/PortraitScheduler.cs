@@ -14,6 +14,7 @@ namespace Dravio.Core.Media
 
         readonly LinkedList<TKey> _queue = new LinkedList<TKey>();
         readonly Dictionary<TKey, LinkedListNode<TKey>> _nodes;
+        readonly List<TKey> _batch = new List<TKey>(MaxPerFrame);
         int _perFrame;
 
         public PortraitScheduler(int perFrame = MinPerFrame, IEqualityComparer<TKey> comparer = null)
@@ -52,18 +53,21 @@ namespace Dravio.Core.Media
             return true;
         }
 
-        /// <summary>Gọi mỗi frame; trả về các khóa được vẽ trong frame này (≤ PerFrame).</summary>
+        /// <summary>
+        /// Gọi mỗi frame; trả về các khóa được vẽ trong frame này (≤ PerFrame). Danh sách dùng lại để khung không có ảnh
+        /// chờ không cấp phát: chỉ đọc trước lần gọi sau.
+        /// </summary>
         public List<TKey> Tick()
         {
-            var batch = new List<TKey>(_perFrame);
-            while (batch.Count < _perFrame && _queue.First != null)
+            _batch.Clear();
+            while (_batch.Count < _perFrame && _queue.First != null)
             {
                 var key = _queue.First.Value;
                 _queue.RemoveFirst();
                 _nodes.Remove(key);
-                batch.Add(key);
+                _batch.Add(key);
             }
-            return batch;
+            return _batch;
         }
     }
 }

@@ -219,8 +219,6 @@ namespace Dravio.Tests.Playtester
             IEnumerator Tabbed(string link, string tab)
             {
                 yield return Go(link);
-                if (tab.StartsWith("dprof.tab.", StringComparison.Ordinal) && !_stage.Shown(tab))
-                    yield return Press("dprof.mode");
                 yield return Press(tab);
             }
 

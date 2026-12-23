@@ -1,6 +1,5 @@
 #if UNITY_EDITOR || UNITY_STANDALONE || (UNITY_ANDROID && DRAVIO_ANDROID_STAGING)
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using Dravio.Core.Media;
 using Dravio.Core.Network;
@@ -222,7 +221,8 @@ namespace Dravio.UI.World
                 _wind = _contact - Travel;
             }
 
-            public void Impact(BattleReplayV1.Event ev)
+            /// <param name="amount">Số hiện trên thanh máu; null khi màn phát lại tự vẽ số nổi.</param>
+            public void Impact(BattleReplayV1.Event ev, string amount)
             {
                 _impact = ev.Tick;
                 bool heal = ev.Kind == BattleReplayV1.Kind.Heal;
@@ -230,10 +230,10 @@ namespace Dravio.UI.World
                 _critical = (ev.Flags & BattleReplayV1.HitCrit) != 0;
                 bool shield = ev.Shield || (ev.Flags & BattleReplayV1.HitShielded) != 0;
                 if (!miss && !heal && !(_orb != null && shield && ev.Amount == 0)) _hit = ev.Tick;
+                if (amount == null) return;
                 _number.color = miss ? Tokens.TextOnScene : shield ? Tokens.Info :
                     heal ? Tokens.SuccessText : _critical ? Tokens.Warning : Color.white;
-                _number.text = miss ? "×" : (heal ? "+" : "-") +
-                    ev.Amount.ToString(CultureInfo.InvariantCulture) + (_critical ? "!" : "");
+                _number.text = amount;
             }
 
             public void Pose(IslandBattleArena arena, BattleReplayPlayback.Unit unit, int i, Vector2 size)

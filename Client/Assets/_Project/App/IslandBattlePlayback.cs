@@ -17,11 +17,12 @@ namespace Dravio.App
 {
     internal sealed partial class IslandBattleCanvas
     {
-        readonly List<BattleReplayV1.Event> _events = new List<BattleReplayV1.Event>();
+        readonly List<BattleReplayV1.Event> _events = new List<BattleReplayV1.Event>(64);
         BattleReplayPlayback _playback;
         IslandBattleArena _arena;
         UiButton _pause, _speedButton, _sound;
         Text _clock;
+        string[] _clocks = Array.Empty<string>();
         ProgressBar _timeline;
         float _tick, _finishHold;
         int _speed = 1, _lastSecond;
@@ -127,6 +128,11 @@ namespace Dravio.App
             Ui.Size(time, flexW: 2);
             Ui.Column(time, Tokens.Space1, TextAnchor.MiddleCenter);
             _clock = Ui.Text(time, "Elapsed", "", Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter);
+            // Every second's label is ready before the first frame plays.
+            string total = " / " + Clock(_playback.Replay.Ticks);
+            _clocks = new string[_playback.Replay.Ticks / 10 + 1];
+            for (int i = 0; i < _clocks.Length; i++) _clocks[i] = Clock(i * 10) + total;
+            _audio.Warm();
             _timeline = Ui.Bar(time, "Timeline", Tokens.BrandPrimary, Tokens.Space2);
             Ui.Size(_timeline, height: Tokens.Space2, flexW: 1);
             _sound = Button(bottom, SoundLabel(), "sound", () =>
@@ -149,7 +155,7 @@ namespace Dravio.App
             if (_lastSecond != _playback.Tick / 10)
             {
                 _lastSecond = _playback.Tick / 10;
-                _clock.text = Clock(_playback.Tick) + " / " + Clock(_playback.Replay.Ticks);
+                _clock.text = _clocks[_lastSecond];
             }
             _timeline.Set(_tick / _playback.Replay.Ticks);
             if (!_playback.Finished) return;

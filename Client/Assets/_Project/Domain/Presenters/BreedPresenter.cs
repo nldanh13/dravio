@@ -92,7 +92,12 @@ namespace Dravio.Domain.Presenters
         public static int EggCap(IslandState s) => SpeciesCatalog.EggCap(s.NestLevel);
 
         /// <summary>Trứng trong kho + việc lai đang chạy (mỗi việc giữ 1 ô).</summary>
-        public static int EggUsed(IslandState s) => s.StoredEggs + s.Jobs.FindAll(j => j.Kind == JobKind.Breed).Count;
+        public static int EggUsed(IslandState s)
+        {
+            int used = s.StoredEggs;
+            foreach (var j in s.Jobs) if (j.Kind == JobKind.Breed) used++;
+            return used;
+        }
 
         public static string PairError(IslandState s, DragonState a, DragonState b, long now, P1Rules rules)
         {

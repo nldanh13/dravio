@@ -27,6 +27,8 @@ namespace Dravio.App
         string _endpoint, _status;
         float _fps = 60, _last = -Cooldown, _statusUntil;
         bool _busy;
+        // Tạo một lần: OnGUI chạy ít nhất hai lượt mỗi khung trên mọi màn.
+        [NonSerialized] GUIStyle _button, _box;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
@@ -40,6 +42,7 @@ namespace Dravio.App
 
         void Awake()
         {
+            useGUILayout = false; // Chỉ dùng GUI.* với Rect cố định: bỏ lượt Layout và bộ đệm GUILayout mỗi khung.
             var endpoint = Resources.Load<TextAsset>("QaReportEndpoint");
             _endpoint = endpoint != null ? endpoint.text.Trim() : null;
             if (endpoint != null) Resources.UnloadAsset(endpoint);
@@ -76,14 +79,16 @@ namespace Dravio.App
             float width = size * 1.5f;
             var rect = new Rect(safe.center.x - width / 2f, Screen.height - safe.yMin - size - 8, width, size);
             GUI.depth = -1000;
-            var style = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(size * 0.32f), clipping = TextClipping.Overflow };
+            if (_button == null) _button = new GUIStyle(GUI.skin.button) { clipping = TextClipping.Overflow };
+            _button.fontSize = Mathf.RoundToInt(size * 0.32f);
             GUI.enabled = !_busy;
-            if (GUI.Button(rect, "BUG", style)) Trigger();
+            if (GUI.Button(rect, "BUG", _button)) Trigger();
             GUI.enabled = true;
             if (_status != null && Time.unscaledTime < _statusUntil)
             {
-                var label = new GUIStyle(GUI.skin.box) { fontSize = Mathf.RoundToInt(size * 0.3f), wordWrap = true };
-                GUI.Box(new Rect(safe.center.x - size * 3.5f, rect.yMin - size * 1.2f - 8, size * 7, size * 1.2f), _status, label);
+                if (_box == null) _box = new GUIStyle(GUI.skin.box) { wordWrap = true };
+                _box.fontSize = Mathf.RoundToInt(size * 0.3f);
+                GUI.Box(new Rect(safe.center.x - size * 3.5f, rect.yMin - size * 1.2f - 8, size * 7, size * 1.2f), _status, _box);
             }
         }
 
