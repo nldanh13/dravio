@@ -141,6 +141,8 @@ export function makePlan(repositoryRoot, outputRoot, {now = new Date(), nonce = 
         'Dravio.Tests.IslandBuilderMotionTests.Worker_follows_island_coordinates_and_rebinds_without_replaying_the_walk',
         'Dravio.Tests.IslandDragonMotionTests.Playful_dragon_takes_a_break_to_hop_inside_its_own_wander_radius',
         'Dravio.Tests.IslandDragonMotionTests.Rest_hunger_and_play_cannot_start_or_replay_a_feed',
+        'Dravio.Tests.UiShellTests.Island_nameplates_are_outline_only_and_status_survives_name_lod',
+        'Dravio.Tests.IslandZoomTests.Initial_island_frames_buildings_and_paths_reuse_mesh_until_footprints_change',
         'Dravio.Tests.IslandZoomTests.Overview_reduces_geometry_and_preserves_actor_identity_through_both_zoom_thresholds',
         'Dravio.Tests.IslandZoomTests.Hidden_island_reconciles_new_actors_and_finished_jobs_before_returning_to_overview',
         'Dravio.Tests.IslandZoomTests.Published_garden_shows_only_planned_trees_and_suspends_butterflies_at_distance',

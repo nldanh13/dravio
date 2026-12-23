@@ -36,7 +36,7 @@ namespace Dravio.UI.World
             a._sun.type = LightType.Directional;
             a._sun.transform.rotation = Quaternion.Euler(48f, IslandCamera.Yaw - 55f, 0);
             a._sun.renderMode = LightRenderMode.ForcePixel;
-            a._sun.shadowStrength = .65f;
+            a._sun.shadowStrength = .55f;
             a._sun.shadowBias = .05f;
             a._sun.shadowNormalBias = .30f;
             a._sun.enabled = false;
@@ -102,12 +102,12 @@ namespace Dravio.UI.World
                 // Đêm chỉ là sắc xanh dịu (tối đa NightDepth), không làm đảo u ám như trời sắp mưa:
                 // người chơi mở game lúc nửa đêm vẫn thấy đảo tươi, ấm.
                 float night = _night * NightDepth;
-                _sun.color = Color.Lerp(WorldKit.Pal("sun", "#FFF4D6"), WorldKit.Pal("moon", "#9DB8FF"), night);
-                _sun.intensity = Mathf.Lerp(1.25f, .55f, night);
+                _sun.color = Color.Lerp(WorldKit.Pal("sun", "#FFE4B8"), WorldKit.Pal("moon", "#9DB8FF"), night);
+                _sun.intensity = Mathf.Lerp(1.15f, .65f, night);
                 RenderSettings.ambientMode = AmbientMode.Trilight;
-                RenderSettings.ambientSkyColor = Color.Lerp(WorldKit.Pal("ambient_sky", "#B8E1FF"), WorldKit.Pal("ambient_night", "#4F6390"), night);
-                RenderSettings.ambientEquatorColor = Color.Lerp(WorldKit.Pal("ambient_equator", "#D5DDC3"), WorldKit.Pal("ambient_equator_night", "#526681"), night);
-                RenderSettings.ambientGroundColor = Color.Lerp(WorldKit.Pal("ambient_ground", "#5A7D4C"), WorldKit.Pal("ambient_ground_night", "#354D57"), night);
+                RenderSettings.ambientSkyColor = Color.Lerp(WorldKit.Pal("ambient_sky", "#CFE3EE"), WorldKit.Pal("ambient_night", "#4F6390"), night);
+                RenderSettings.ambientEquatorColor = Color.Lerp(WorldKit.Pal("ambient_equator", "#E3DCC0"), WorldKit.Pal("ambient_equator_night", "#526681"), night);
+                RenderSettings.ambientGroundColor = Color.Lerp(WorldKit.Pal("ambient_ground", "#73875A"), WorldKit.Pal("ambient_ground_night", "#354D57"), night);
                 RenderSettings.fog = true;
                 RenderSettings.fogMode = FogMode.Linear;
                 RenderSettings.fogColor = Color.Lerp(WorldKit.Pal("fog", "#C8E5F7"), WorldKit.Pal("fog_night", "#294762"), night);

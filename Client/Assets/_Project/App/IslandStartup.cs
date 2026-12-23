@@ -22,6 +22,19 @@ namespace Dravio.App
         string _ackScope;
         bool _superseded;
         bool _configured, _awaitInvite;
+        static bool AlphaP1
+        {
+            get
+            {
+#if DRAVIO_ALPHA_P1 && !UNITY_EDITOR
+                return true;
+#elif UNITY_EDITOR
+                return Environment.GetEnvironmentVariable("DRAVIO_ALPHA_P1") == "1";
+#else
+                return false;
+#endif
+            }
+        }
         string _realmUrl, _socialUrl, _activeToken, _typedCode = "", _realmLabel;
         Vector2 _inviteScroll;
 
@@ -37,9 +50,12 @@ namespace Dravio.App
             if (_request != null) return;
             if (!_configured)
             {
-                _realmUrl = Environment.GetEnvironmentVariable("DRAVIO_REALTIME_URL");
-                _socialUrl = Environment.GetEnvironmentVariable("DRAVIO_REALM_SOCIAL_URL");
-                _activeToken = Environment.GetEnvironmentVariable("DRAVIO_REALTIME_TOKEN");
+                if (!AlphaP1)
+                {
+                    _realmUrl = Environment.GetEnvironmentVariable("DRAVIO_REALTIME_URL");
+                    _socialUrl = Environment.GetEnvironmentVariable("DRAVIO_REALM_SOCIAL_URL");
+                    _activeToken = Environment.GetEnvironmentVariable("DRAVIO_REALTIME_TOKEN");
+                }
                 _configured = true;
             }
             var mode = RealmInvitePolicy.Select(_realmUrl, _activeToken);
@@ -81,7 +97,10 @@ namespace Dravio.App
 #else
                 string realtime = Path.Combine(folder, "Realtime");
 #endif
-                _connection = mode == RealmLaunchMode.Ready
+                _connection = AlphaP1
+                    ? new IslandConnection(Path.Combine(folder, executable),
+                        Path.Combine(Application.persistentDataPath, "AlphaP1", "Island"), p1Only: true)
+                    : mode == RealmLaunchMode.Ready
                     ? IslandConnection.ForRealm(_realmUrl, _activeToken, _socialUrl)
                     : IslandConnection.ForLocal(Path.Combine(folder, executable),
                         Path.Combine(Application.persistentDataPath, "Island"), Path.GetFullPath(realtime));

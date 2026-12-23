@@ -1804,6 +1804,31 @@ namespace Dravio.Tests
             Assert.AreEqual(distance, cam.Distance);
         }
 
+        [UnityTest, Category("Gameplay")]
+        public IEnumerator Island_nameplates_are_outline_only_and_status_survives_name_lod()
+        {
+            var world = _root.World;
+            var scene = _root.LayerRoot(UiRoot.Layer.Scene);
+            var labels = UxId.All(scene, true).Where(u => u.Value == "island.scene.building").ToArray();
+            var hq = labels.Single(u => u.name == "Bld_B_HQ").transform;
+            var farm = labels.Single(u => u.name == "Bld_B_FARM").transform;
+            var name = hq.Find("Pill/Name").GetComponent<UnityEngine.UI.Text>();
+            Assert.AreEqual(Color.white, name.color);
+            Assert.IsNotNull(name.GetComponent<UnityEngine.UI.Outline>());
+            Assert.AreEqual(0f, hq.Find("Pill").GetComponent<UnityEngine.UI.Image>().color.a);
+            Assert.IsTrue(hq.Find("Job").gameObject.activeSelf, "Busy HQ has independent status");
+            Assert.IsTrue(farm.Find("Bubble").gameObject.activeSelf, "Full farm has harvest status");
+            var camera = world.Camera;
+            var target = world.TopOf("B_HQ").Value;
+            camera.MoveTo(new Vector3(target.x, 0, target.z), Dravio.UI.World.IslandCamera.MidDistance, true);
+            yield return null;
+            yield return null;
+            foreach (var label in labels.Where(u => u.gameObject.activeInHierarchy))
+                Assert.IsFalse(label.transform.Find("Pill").gameObject.activeSelf, "Far zoom suppresses names");
+            Assert.IsTrue(hq.Find("Job").gameObject.activeSelf);
+            Assert.IsTrue(farm.Find("Bubble").gameObject.activeSelf);
+        }
+
         [UnityTest]
         public IEnumerator Island_labels_hide_under_hud_and_screens_hide_island()
         {
