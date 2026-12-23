@@ -94,11 +94,11 @@ namespace Dravio.Tests
             Assert.IsEmpty(_transport.Fights, "Picking a team is not a command");
         }
 
-        LocalTransportFrame WinBattle(string battleId = FightId, SliceSnapshot.EggRow egg = null)
+        LocalTransportFrame WinBattle(string battleId = FightId, SliceSnapshot.EggRow egg = null, long settledFood = 1100)
         {
             var next = NewRead();
             if (egg != null) next.Eggs = next.Eggs.Append(egg).ToArray();
-            next.Wallet.Single(w => w.Id == "food").Amount = 1100;
+            next.Wallet.Single(w => w.Id == "food").Amount = settledFood;
             var frame = Ready(next);
             frame.SupportsHatch = _transport.SupportsHatch;
             frame.ActionReceipt = Receipt("battle.resolve", next);
@@ -178,7 +178,10 @@ namespace Dravio.Tests
             Assert.AreEqual(1000, Amount(_ctx.GameState.Snapshot, "food"));
             Assert.IsNull(Find("auth.pve.result"));
 
-            var receipt = WinBattle();
+            // This total differs from the old balance plus the payout. The
+            // reveal must use the accepted snapshot, not animate or add the receipt.
+            const long settledFood = 1137;
+            var receipt = WinBattle(settledFood: settledFood);
             yield return RespondWithReplay();
             Assert.IsNull(Find("local.system.reward.dismiss"), "The reward popup must not cover the fight");
             Assert.IsNull(Find("auth.pve.result"));
@@ -204,12 +207,13 @@ namespace Dravio.Tests
             Assert.AreEqual(1, _transport.Fights.Count);
             yield return Tap("auth.pve.exit");
             Assert.IsTrue(_view.SceneInputEnabled);
+            Assert.AreEqual(settledFood, Amount(_ctx.GameState.Snapshot, "food"));
             Assert.IsTrue(target == null || !target.IsCreated(), "Returning to the island should release the arena target");
-            AssertWalletDisplay("food", 1100);
+            AssertWalletDisplay("food", settledFood);
             Assert.IsTrue(_ctx.GameState.Apply(receipt));
             yield return Settle();
             Assert.IsNull(Find("local.system.reward.dismiss"), "Re-reading a commit must not reissue the grant");
-            AssertWalletDisplay("food", 1100);
+            AssertWalletDisplay("food", settledFood);
             Assert.AreEqual(1, _transport.Fights.Count);
             Assert.AreEqual(1, _transport.ReplayReads);
             Assert.IsEmpty(_transport.Commands);

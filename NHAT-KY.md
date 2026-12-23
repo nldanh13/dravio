@@ -55,6 +55,11 @@
 - Chưa có OAuth/Guest, force logout, xóa tài khoản, durable pending envelope qua khi tắt app; giữ lệnh trong RAM cùng phiên Unity. Chưa chạy Editor/PlayMode/thiết bị, chưa đo Wi-Fi/4G và p95 reconnect thật. Không coi backend CI là chứng nhận Mobile Reconnect hoặc Alpha.
 
 
+### 22/12/2026 · Số dư hiện ngay khi về đảo sau PvE
+
+- Khi đảo hiện lại, HUD hiển thị ngay số dư trong bản đọc đã xác nhận thay vì chạy hiệu ứng đếm từ số dư cũ. Các thay đổi khi HUD đang hiển thị vẫn dùng hiệu ứng như trước.
+- Ca PlayMode về đảo sau replay kiểm tra số dư máy chủ cố ý khác số cũ cộng phần thưởng. Không đổi luật thưởng, dữ liệu lưu hay lệnh máy chủ.
+
 ### 22/12/2026 · Gộp Việc cần làm vào Nhiệm vụ
 
 - Thẻ góc dưới trái chỉ còn Nhiệm vụ + Hành trình: huy hiệu Nhiệm vụ cộng nhiệm vụ nhận được và dòng việc cần làm; màn Nhiệm vụ có tab đầu "Việc cần làm" (`quest?tab=todo`), mở thẳng tab này khi chỉ còn việc cần làm. Bảng `todo` cũ vẫn mở được qua deeplink.
