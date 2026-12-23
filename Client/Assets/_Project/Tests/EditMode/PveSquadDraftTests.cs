@@ -231,6 +231,83 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Training_roundtrip_preserves_manual_slots_gaps_tactics_and_focus_through_replacement()
+        {
+            var s = Family();
+            var draft = Open(s);
+            draft.CycleTactics();
+            Assert.True(draft.Swap(0, First, 4));
+            var stack = new ScreenStack();
+            stack.Open(DeepLink.Parse("pve"));
+            stack.Open(draft.RebuildLink());
+            var training = draft.TrainingLink(s, 4, First);
+            Assert.NotNull(training);
+            Assert.AreEqual(StackOp.ReplaceTop, stack.Open(training).Op);
+            Assert.AreEqual("skills", stack.Top.ScreenId);
+            Assert.AreEqual(First, stack.Top.Arg("id"));
+            var target = PveSquadDraft.TrainingReturn(DeepLink.Parse(training.ToString()), Rules);
+            Assert.AreEqual(StackOp.ReplaceTop, stack.Open(target).Op);
+            var restored = new PveSquadDraft(s, target, Now, Rules);
+            Assert.AreEqual(draft.StageId, restored.StageId);
+            Assert.AreEqual(draft.Tactics, restored.Tactics);
+            Assert.AreEqual(draft.FocusId, restored.FocusId);
+            for (int i = 0; i < PveCatalog.TeamMax; i++) Assert.AreEqual(draft.At(i), restored.At(i));
+            Assert.AreEqual(2, stack.Count);
+            Assert.IsEmpty(s.Pending);
+        }
+
+        [Test]
+        public void Training_return_rejects_non_draft_foreign_targets_and_stale_taps()
+        {
+            var s = Family();
+            var draft = Open(s);
+            Assert.IsNull(draft.TrainingLink(s, 0, Second));
+            Assert.IsNull(draft.TrainingLink(s, -1, First));
+            s.Pending.Add("battle");
+            Assert.IsNull(draft.TrainingLink(s, 0, First));
+            s.Pending.Clear();
+            var training = draft.TrainingLink(s, 0, First);
+            Assert.NotNull(training);
+            foreach (string raw in new[] { "world_map", "pve_prep?stage=PVE_001", "pve_prep?draft=1&stage=invalid",
+                "pve_prep?draft=1&stage=PVE_001&slot0=" + Second,
+                "pve_prep?draft=1&stage=PVE_001&slot0=" + First + "&slot1=" + First })
+            {
+                var invalid = new DeepLink("skills", new System.Collections.Generic.Dictionary<string, string>
+                    { { "id", First }, { "from", "pve_prep" }, { "return", raw } });
+                Assert.IsNull(PveSquadDraft.TrainingReturn(invalid, Rules));
+            }
+            var gone = s.Dragon(First);
+            s.Dragons.Remove(gone);
+            s.Preserved.Add(gone);
+            Assert.IsNull(draft.TrainingLink(s, 0, First));
+            var restored = new PveSquadDraft(s, PveSquadDraft.TrainingReturn(training, Rules), Now, Rules);
+            Assert.IsNull(restored.At(0), "only still eligible active members return");
+            Assert.AreEqual(Young, restored.At(3));
+        }
+
+        [Test]
+        public void Training_loadout_counts_only_unlocked_equipped_slots_and_distinguishes_work()
+        {
+            var s = Family();
+            var d = s.Dragon(Young);
+            d.Level = 12;
+            d.Skills.Clear();
+            d.Skills.Add(new DragonSkill { Id = "SKL_010", Slot = 1, Level = 2 });
+            d.Skills.Add(new DragonSkill { Id = "SKL_006", Slot = 2 });
+            d.Skills.Add(new DragonSkill { Id = "SKL_001", Slot = 4 });
+            d.Skills.Add(new DragonSkill { Id = "SKL_002", Slot = 0 });
+            Assert.AreEqual((1, 1, 1, 0), PveSquadDraft.Loadout(d, Rules));
+            d.Skills.Add(new DragonSkill { Id = "unknown", Slot = 3 });
+            Assert.AreEqual((1, 1, 0, 1), PveSquadDraft.Loadout(d, Rules));
+            StringAssert.Contains("Quick Pounce Lv 2", PveSquadDraft.Skills(d, Lang.En, Rules));
+            StringAssert.DoesNotContain("Diligence", PveSquadDraft.Skills(d, Lang.En, Rules));
+            d.Skills.RemoveAll(x => x.Id == "unknown");
+            d.Skills.Add(new DragonSkill { Id = "SKL_003", Slot = 3 });
+            Assert.AreEqual((1, 1, 0, 1), PveSquadDraft.Loadout(d, Rules));
+            Assert.AreEqual("Quick Pounce Lv 2", PveSquadDraft.Skills(d, Lang.En, Rules));
+        }
+
+        [Test]
         public void Combat_loadout_filters_unlearned_work_and_locked_slots_and_results_use_actual_credit()
         {
             var d = Family().Dragon(Young);

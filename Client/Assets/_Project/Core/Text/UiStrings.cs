@@ -607,6 +607,7 @@ namespace Dravio.Core.Text
             add("ui.growth.local", "Tuổi và cấp do máy chủ xác nhận. Đồng bộ để cập nhật.", "The server confirms age and level. Sync for an update.");
             add("ui.growth.full", "Đội đã đủ rồng. Chọn một ô để đổi.", "The team is full. Choose a slot to change.");
             add("ui.skills.to_growth", "Trở về nuôi rồng", "Back to growth");
+            add("ui.skills.to_prep", "Trở về đội hình", "Back to squad");
             add("ui.skills.review_changed", "Kỹ năng hoặc vật phẩm đã thay đổi. Hãy kiểm tra lại.", "Skills or inventory changed. Review again.");
             add("ui.skills.use_scroll", "Dùng 1 cuộn để học {name}", "Spend 1 scroll to learn {name}");
             add("ui.skills.confirm_slots", "Kỹ năng sau khi đổi ô", "Equipped skills after this change");
@@ -615,6 +616,10 @@ namespace Dravio.Core.Text
             add("ui.prep.field_guide", "Kéo giữa các ô để đổi vị trí. Chạm rồng trong đội để rút hoặc chọn từ đàn để thêm.", "Drag between slots to swap. Tap a teammate to remove it or a dragon in the roster to add it.");
             add("ui.prep.family", "{parent} đồng hành cùng {child}", "{parent} accompanies {child}");
             add("ui.prep.no_skills", "Chưa trang bị kỹ năng chiến đấu", "No combat skills equipped");
+            add("ui.prep.training", "Kỹ năng trong đội", "Squad skills");
+            add("ui.prep.training_slots", "Chiến đấu: {combat} · Công việc: {work} · Trống: {empty}", "Combat: {combat} · Work: {work} · Empty: {empty}");
+            add("ui.prep.training_unknown", "Có kỹ năng chưa áp dụng trong trận hoặc chưa nhận diện được.", "An equipped skill is inactive in battle or unrecognized.");
+            add("ui.prep.training_open", "Mở huấn luyện", "Open training");
             add("ui.result.grow", "Nuôi tiếp · {name}", "Raise · {name}");
             add("ui.result.level_up", "Lên cấp {before} → {after}", "Level up {before} → {after}");
 

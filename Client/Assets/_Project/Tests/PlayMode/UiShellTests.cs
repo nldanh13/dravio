@@ -2070,6 +2070,51 @@ namespace Dravio.Tests
         }
 
         [UnityTest, Category("Gameplay")]
+        public IEnumerator Pve_training_returns_to_exact_draft_after_confirmed_skill_upgrade()
+        {
+            var d = _ctx.State.Dragon("DRG_A6");
+            var skill = d.Skills[0];
+            int level = skill.Level;
+            long books = Dravio.Domain.Presenters.SkillsPresenter.Books(_ctx.State);
+            var saved = _ctx.State.Pve.LastLineup.ToArray();
+            _root.Open("pve");
+            _root.Open("pve_prep?stage=PVE_004&draft=1&tactics=strongest&slot3=DRG_A6");
+            yield return null;
+            Assert.IsTrue(Exists("prep.training.loadout.3"));
+            UxId.Find(_root.transform, "prep.training.open.3").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            Assert.AreEqual("skills", _root.Stack[_root.StackDepth - 1].ScreenId);
+            Assert.IsTrue(Exists("skills.prep"));
+            Assert.AreEqual(2, _root.StackDepth);
+            var upgrade = UxId.Find(_root.transform, "skills.upgrade").GetComponent<UiButton>();
+            Assert.IsTrue(upgrade.Interactable);
+            upgrade.SimulateClick();
+            Assert.AreEqual(level, skill.Level);
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.AreEqual(level + 1, skill.Level);
+            Assert.AreEqual(books - SkillCatalog.BooksForLevel[level + 1],
+                Dravio.Domain.Presenters.SkillsPresenter.Books(_ctx.State));
+            UxId.Find(_root.transform, "skills.prep").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            var restored = _root.Stack[_root.StackDepth - 1];
+            Assert.AreEqual("pve_prep", restored.ScreenId);
+            Assert.AreEqual("strongest", restored.Arg("tactics"));
+            Assert.AreEqual("DRG_A6", restored.Arg("slot3"));
+            Assert.IsNull(restored.Arg("slot0"));
+            Assert.IsTrue(Exists("prep.training.open.3"));
+            CollectionAssert.AreEqual(saved, _ctx.State.Pve.LastLineup);
+            Assert.IsFalse(_ctx.State.Pve.FirstWins.Contains("PVE_004"));
+            Assert.AreEqual(2, _root.StackDepth);
+            // System Back uses the same return route and cannot lose the draft.
+            UxId.Find(_root.transform, "prep.training.open.3").GetComponent<UiButton>().SimulateClick();
+            yield return null;
+            _root.Back();
+            yield return null;
+            Assert.AreEqual("pve_prep", _root.Stack[_root.StackDepth - 1].ScreenId);
+            Assert.AreEqual("DRG_A6", _root.Stack[_root.StackDepth - 1].Arg("slot3"));
+        }
+
+        [UnityTest, Category("Gameplay")]
         public IEnumerator Pve_map_prep_fight_and_result()
         {
             _root.Open("pve");
