@@ -32,7 +32,7 @@ namespace Dravio.IslandServer
 
         internal static byte[] Encode(IslandState island, long now)
         {
-            var battle = new DemoBattle(new BattleOutcome(), P1Rules.Default, "");
+            var battle = new DemoBattle(new BattleOutcome(), P1Rules.Default, 0u);
             var rules = P1Rules.Default.Pve;
             var team = island.Dragons.Where(d => PvePresenter.Ineligible(d, now) == null)
                 .Take(PveCatalog.TeamMax).Select(d =>

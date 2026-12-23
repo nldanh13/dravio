@@ -109,7 +109,13 @@ namespace Dravio.UI.Screens
             Ui.Place(_journeyReward.rectTransform, Ui.BottomLeft, new Vector2(12, 8), new Vector2(JourneyW - 12 - JourneyGoW - 16, 40));
             _journeyGo = Ui.Button(_journey, ButtonKind.Primary, "", "journey.go");
             Ui.Place((RectTransform)_journeyGo.transform, Ui.BottomRight, new Vector2(-8, 8), new Vector2(JourneyGoW, 40));
-            _journeyGo.Clicked += () => { if (_journeyVm?.Go != null) Ctx.Root.Open(_journeyVm.Go.Target); };
+            _journeyGo.Clicked += () =>
+            {
+                string action = _journeyVm?.Go?.Target;
+                if (action == JourneyPresenter.Road || action == JourneyPresenter.Tree)
+                    Ctx.Bus.Send(action, null, "journey.starter");
+                else if (action != null) Ctx.Root.Open(action);
+            };
             // Chữ "Ẩn" thay ký hiệu ˅: font thường vẽ ˅ như chữ "V" nên người chơi không hiểu nút làm gì.
             var collapse = Ui.Button(_journey, ButtonKind.Flat, Loc.Get("ui.journey.collapse"), "journey.collapse", new Vector2(JourneyCollapse, JourneyCollapse));
             _journeyCollapse = collapse;

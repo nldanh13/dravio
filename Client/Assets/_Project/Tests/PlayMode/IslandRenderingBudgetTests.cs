@@ -115,7 +115,7 @@ namespace Dravio.Tests
                 var roots = world.GetComponentsInChildren<WorldBuilding>();
                 Assert.AreEqual(12, roots.Length);
                 var batches = world.GetComponentsInChildren<MeshRenderer>().Where(r => r.name.StartsWith("BuildingBatch_") && r.enabled).ToArray();
-                Assert.That(batches.Length, Is.InRange(1,4));
+                Assert.AreEqual(1, batches.Length);
                 foreach (var batch in batches)
                 {
                     Assert.AreEqual(1, batch.GetComponent<MeshFilter>().sharedMesh.subMeshCount);
@@ -154,7 +154,7 @@ namespace Dravio.Tests
                         if (!r.enabled || r.forceRenderingOff) continue;
                         var mesh = r is SkinnedMeshRenderer skin ? skin.sharedMesh : r.GetComponent<MeshFilter>()?.sharedMesh;
                         if (mesh == null || mesh.vertexCount == 0) continue;
-                        color += mesh.subMeshCount;
+                        if (r.shadowCastingMode != ShadowCastingMode.ShadowsOnly) color += mesh.subMeshCount;
                         if (r.shadowCastingMode != ShadowCastingMode.Off) shadow += mesh.subMeshCount;
                     }
                     Assert.Less(color + shadow, 120, "Structural 3D budget at " + distance + "m; actual QA includes UI");

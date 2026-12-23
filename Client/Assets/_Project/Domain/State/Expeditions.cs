@@ -206,7 +206,7 @@ namespace Dravio.Domain.State
                 var slots = new string[PveCatalog.TeamMax];
                 mission.DragonIds.CopyTo(slots, 0);
                 var rules = P1Rules.Default;
-                if (!new DemoBattle(battle, rules, mission.Id).Run(s, rules.Pve.Get(mission.StageId),
+                if (!new DemoBattle(battle, rules, DemoBattle.NewSeed()).Run(s, rules.Pve.Get(mission.StageId),
                     slots, PvePresenter.Tactics[0])) return "TARGET_INVALID";
                 mission.Won = battle.Win;
                 mission.Battle = battle;

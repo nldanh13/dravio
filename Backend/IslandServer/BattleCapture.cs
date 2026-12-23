@@ -7,9 +7,9 @@ using Dravio.Domain.State;
 namespace Dravio.IslandServer
 {
     // Immutable input of one PvE battle: the island exactly as the engine saw
-    // it (already settled to the battle time), the request and that time. The
-    // battle seed comes from the request id and the rules are compiled into
-    // this build, so these three values replay every tick. Backend/Realm keeps
+    // it (already settled to the battle time), the request, time and server seed. The
+    // rules are compiled into
+    // this build, so these inputs replay every tick. Backend/Realm keeps
     // the file 72 hours (battle-inputs.mjs). Never sent to a client.
     internal static class BattleCapture
     {
@@ -18,19 +18,20 @@ namespace Dravio.IslandServer
         // CAPTURED_ENDPOINTS in Backend/Realm/battle-inputs.mjs.
         internal static bool Captures(string endpoint) =>
             endpoint == Dravio.Domain.Presenters.PvePresenter.ResolveEndpoint || endpoint == "battle.resolve";
-        const int Magic = 0x01494244, Format = 1;
+        const int Magic = 0x01494244, Format = 2;
 
         internal static bool Enabled => Environment.GetEnvironmentVariable("DRAVIO_BATTLE_CAPTURE") == "1";
 
         internal static byte[] Hash(FakeReceipt receipt) =>
             SHA256.HashData(IslandSnapshotCodec.EncodeReceipt(receipt));
 
-        internal static byte[] Encode(long now, byte[] island, byte[] request, byte[] receiptHash)
+        internal static byte[] Encode(long now, byte[] island, byte[] request, byte[] receiptHash, uint seed)
         {
             using var buffer = new MemoryStream();
             using var w = IslandPipe.Writer(buffer);
             w.Write(Magic);
             w.Write(Format);
+            w.Write(seed);
             w.Write(now);
             IslandPipe.PutBytes(w, island);
             IslandPipe.PutBytes(w, request);
@@ -49,6 +50,7 @@ namespace Dravio.IslandServer
 
         internal sealed class Input
         {
+            public uint? Seed;
             public long Now;
             public byte[] Island, Request, ReceiptHash;
         }
@@ -57,9 +59,12 @@ namespace Dravio.IslandServer
         {
             using var data = new MemoryStream(capture, false);
             using var r = IslandPipe.Reader(data);
-            if (r.ReadInt32() != Magic || r.ReadInt32() != Format) throw new InvalidDataException();
+            if (r.ReadInt32() != Magic) throw new InvalidDataException();
+            int format = r.ReadInt32();
+            if (format != 1 && format != Format) throw new InvalidDataException();
             var input = new Input
             {
+                Seed = format == 1 ? null : r.ReadUInt32(),
                 Now = r.ReadInt64(),
                 Island = IslandPipe.Bytes(r) ?? throw new InvalidDataException(),
                 Request = IslandPipe.Bytes(r) ?? throw new InvalidDataException(),
@@ -80,13 +85,21 @@ namespace Dravio.IslandServer
             var island = IslandSnapshotCodec.Decode(input.Island);
             using var engine = new FakeServer(island, P1Rules.Default, () => input.Now,
                 breedDraw: _ => throw new InvalidOperationException("A battle never draws breeding randomness"));
+            // Only offline captures created before format 2 used legacy FNV.
+            if (!input.Seed.HasValue)
+            {
+                uint legacy = 2166136261;
+                foreach (char ch in request.Id) legacy = unchecked((legacy ^ ch) * 16777619);
+                input.Seed = legacy;
+            }
+            engine.ReplaySeed = input.Seed;
             receipt = engine.Resolve(request.Id, request.Endpoint, request.Target, request.Payload);
             return CryptographicOperations.FixedTimeEquals(Hash(receipt), input.ReceiptHash);
         }
 
         // dotnet Dravio.IslandServer.dll --replay-battle /abs/battle-input.bin
         // Exit 0 = identical result, 3 = different result (engine or data changed).
-        internal static int Main(string file, TextWriter output)
+        internal static int RunReplay(string file, TextWriter output)
         {
             bool same = Replay(File.ReadAllBytes(file), out var receipt);
             var battle = receipt.Battle;

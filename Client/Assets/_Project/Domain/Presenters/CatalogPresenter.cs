@@ -140,6 +140,13 @@ namespace Dravio.Domain.Presenters
         {
             if (x < UnlockedMin || y < UnlockedMin || x + footprint > UnlockedMax || y + footprint > UnlockedMax)
                 return Loc.Get("ui.place.outside", lang);
+            var flags = s.Account.TutorialFlags;
+            if (flags.Contains(JourneyPresenter.Paved))
+                for (int i = x; i < x + footprint; i++)
+                for (int j = y; j < y + footprint; j++)
+                    if (flags.Contains(JourneyPresenter.Tile(i,j)) ||
+                        (!flags.Contains("fallen_tree_cleared") && flags.Contains(JourneyPresenter.TreeCell(i,j))))
+                        return Loc.Get("error.CELL_OCCUPIED", lang);
             foreach (var b in s.Buildings)
             {
                 if (b.Id == ignoreBuildingId) continue;

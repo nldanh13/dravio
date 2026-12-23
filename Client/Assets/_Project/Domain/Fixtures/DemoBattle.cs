@@ -47,15 +47,32 @@ namespace Dravio.Domain.Fixtures
         int tick;
         const int Hz = ReplayPresenter.TicksPerSecond;
 
-        public DemoBattle(BattleOutcome result, P1Rules rules, string request)
+        public DemoBattle(BattleOutcome result, P1Rules rules, uint battleSeed)
         {
             outcome = result;
             this.rules = rules;
-            seed = 2166136261;
-            foreach (char ch in request) seed = unchecked((seed ^ ch) * 16777619);
+            seed = battleSeed;
         }
 
-        // Stable across Editor sessions. Never used to seed the server or draw rewards.
+        // A fresh seed for each authorized battle. Replay injects its recorded seed.
+        internal static uint NewSeed()
+        {
+            using var rng = System.Security.Cryptography.RandomNumberGenerator.Create();
+            var bytes = new byte[4];
+            rng.GetBytes(bytes);
+            return BitConverter.ToUInt32(bytes, 0);
+        }
+
+        // Uniform sampling for offline Unity and the same shared engine on .NET.
+        internal static int Draw(int bound)
+        {
+            if (bound <= 0) throw new ArgumentOutOfRangeException(nameof(bound));
+            uint limit = uint.MaxValue - uint.MaxValue % (uint)bound;
+            uint value;
+            do value = NewSeed(); while (value >= limit);
+            return (int)(value % (uint)bound);
+        }
+
         bool Critical()
         {
             seed = unchecked(1664525 * seed + 1013904223);

@@ -72,6 +72,32 @@ namespace Dravio.UI.World
             return e;
         }
 
+        // Shadow geometry belongs to the actor. Fallback to the original
+        // casters for unsupported meshes. No combines during movement/zoom.
+        internal static void BatchShadow(Transform root, List<MeshRenderer> parts)
+        {
+            var instances = new CombineInstance[parts.Count];
+            for (int i = 0; i < parts.Count; i++)
+            {
+                var mesh = parts[i].GetComponent<MeshFilter>().sharedMesh;
+                if (mesh == null || !mesh.isReadable || mesh.subMeshCount != 1 ||
+                    parts[i].sharedMaterial != IslandPalette) return;
+                instances[i] = new CombineInstance { mesh = mesh,
+                    transform = root.worldToLocalMatrix * parts[i].transform.localToWorldMatrix };
+            }
+            var go = new GameObject("RigShadow");
+            go.transform.SetParent(root, false);
+            var proxy = new Mesh { name = "Island rig shadow", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            proxy.CombineMeshes(instances, true, true, false);
+            go.AddComponent<MeshFilter>().sharedMesh = proxy;
+            var caster = go.AddComponent<MeshRenderer>();
+            caster.sharedMaterial = IslandPalette;
+            caster.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            caster.receiveShadows = false;
+            foreach (var part in parts) part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.AddComponent<IslandShadowOwner>().Owned = proxy;
+        }
+
         // Only procedural meshes whose topology is a sequential triangle list.
         // Never mutate imported FBX or rig data; cache once per shape on island.
         internal static void SoftenTriangleNormals(Mesh mesh)

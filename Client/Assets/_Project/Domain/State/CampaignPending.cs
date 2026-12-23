@@ -67,6 +67,7 @@ namespace Dravio.Domain.State
             "tutorial.hatch_complete" or "tutorial.dragon_seen" or "tutorial.build_farm" or "tutorial.feed" or
             "tutorial.complete" or BuildingPresenter.CollectEndpoint or BuildingPresenter.UpgradeEndpoint or
             BuildingPresenter.CancelEndpoint or CatalogPresenter.BuildEndpoint or "UI_island_harvest_all" or
+            JourneyPresenter.Road or JourneyPresenter.Tree or DragonPresenter.VisitEndpoint or
             "UI_island_feed_all" or "UI_dragon_profile_feed" or DragonPresenter.RosterMoveEndpoint or
             BagPresenter.UseEndpoint or MailPresenter.ClaimEndpoint or MailPresenter.ClaimAllEndpoint or
             QuestCatalog.ClaimEndpoint or PvePresenter.ResolveEndpoint or SkillsPresenter.LearnEndpoint or

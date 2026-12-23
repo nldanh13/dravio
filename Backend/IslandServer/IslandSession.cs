@@ -80,7 +80,7 @@ namespace Dravio.IslandServer
             {
                 // Building and breeding jobs leave Jobs when settled. Incubation
                 // remains claimable, so count its deadline only on the first visit.
-                _finished = settled.FindAll(c => !c.Biology).Count +
+                _finished = settled.FindAll(c => !c.Biology && !c.JourneyChanged).Count +
                     (_island.Core.TendEndsAt > _previousVisit && _island.Core.TendEndsAt <= _now ? 1 : 0) +
                     _island.World.Missions.FindAll(m => m.HomeAt > _previousVisit && m.HomeAt <= _now).Count +
                     _island.Jobs.FindAll(j => j.Kind == JobKind.Incubate &&
@@ -135,7 +135,7 @@ namespace Dravio.IslandServer
                         try
                         {
                             BattleCapture.Write(_directory, BattleCapture.Encode(_now, before, bytes.ToArray(),
-                                BattleCapture.Hash(receipt)));
+                                BattleCapture.Hash(receipt), engine.LastBattleSeed));
                         }
                         catch (IOException) { }
                         catch (UnauthorizedAccessException) { }

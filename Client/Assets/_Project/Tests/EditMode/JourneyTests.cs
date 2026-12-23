@@ -25,6 +25,53 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Starter_path_survives_restart_and_pays_once()
+        {
+            long now = Now;
+            var s = AfterTutorial(out var server, () => now);
+            long gold = s.Balance("gold"), wood = s.Balance("wood");
+            Assert.IsFalse(server.Resolve("early", JourneyPresenter.Tree, null).Accepted);
+            var road = server.Resolve("road", JourneyPresenter.Road, null);
+            Assert.IsTrue(road.Accepted);
+            FakeServer.Apply(s, road);
+            Assert.AreEqual(5, s.Quests.Lifetime["road_placed"]);
+            Assert.IsFalse(server.Resolve("repeat", JourneyPresenter.Road, null).Accepted);
+            FakeServer.Apply(s, server.Resolve("tree", JourneyPresenter.Tree, null));
+            Assert.AreEqual(gold - 100, s.Balance("gold"));
+            s = IslandSnapshotCodec.Decode(IslandSnapshotCodec.Encode(s));
+            using var restarted = new FakeServer(s, R, () => now);
+            restarted.AdvanceTo(now + 29);
+            Assert.IsFalse(s.Account.TutorialFlags.Contains("road_and_obstacle"));
+            restarted.AdvanceTo(now + 30);
+            restarted.AdvanceTo(now + 60);
+            Assert.IsTrue(s.Account.TutorialFlags.Contains("road_and_obstacle"));
+            Assert.AreEqual(wood + 200, s.Balance("wood"));
+            Assert.AreEqual(gold + 50, s.Balance("gold"));
+        }
+
+        [Test]
+        public void Hq_release_upgrades_through_25_and_stops()
+        {
+            long now = Now;
+            var s = AfterTutorial(out var server, () => now);
+            foreach (var b in R.Buildings.All)
+                for (int i = 1; i <= 25; i++) Assert.AreEqual(i, b.Level(i).Level);
+            for (int i = 2; i <= 25; i++)
+            {
+                var next = R.Buildings.Get(BuildingCatalog.Hq).Level(i);
+                foreach (var c in next.CostEachStep) s.Balances[c.res] = c.amount;
+                var receipt = server.Resolve("upgrade" + i, BuildingPresenter.UpgradeEndpoint, "B_HQ");
+                Assert.IsTrue(receipt.Accepted, receipt.ErrorCode);
+                FakeServer.Apply(s, receipt);
+                now += next.SecondsEachStep;
+                server.AdvanceTo(now);
+                Assert.AreEqual(i, s.Account.HqLevel);
+            }
+            Assert.AreEqual("LEVEL_INVALID", server.Resolve("over", BuildingPresenter.UpgradeEndpoint, "B_HQ").ErrorCode);
+            foreach (var stage in R.Pve.Stages) Assert.LessOrEqual(stage.UnlockHq, s.Account.HqLevel);
+        }
+
+        [Test]
         public void Sample_island_has_finished_journey()
         {
             Assert.IsNull(JourneyPresenter.Card(FakeIsland.Create(Now), Lang.Vi, R.Quests));
@@ -56,7 +103,7 @@ namespace Dravio.Tests
             Assert.AreEqual(gold + 200, s.Balance("gold"));
             var vm = JourneyPresenter.Card(s, Lang.En, R.Quests);
             Assert.AreEqual(2, vm.Number);
-            Assert.IsNull(vm.Go, "chưa có thao tác lát đường/dọn chướng ngại");
+            Assert.AreEqual(JourneyPresenter.Road, vm.Go.Target);
 
             s.Buildings.Find(b => b.Id == TutorialPresenter.FarmId).LastSettledAt = Now - 3600;
             FakeServer.Apply(s, server.Resolve("c2", BuildingPresenter.CollectEndpoint, TutorialPresenter.FarmId));

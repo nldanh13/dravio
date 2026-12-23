@@ -62,6 +62,9 @@ namespace Dravio.UI.Screens
         {
             _dragonId = Link.Arg("id");
             if (Ctx.State.AnyDragon(_dragonId) == null && Ctx.State.Dragons.Count > 0) _dragonId = Ctx.State.Dragons[0].Id;
+            if (Ctx.State.Account.TutorialDone && Ctx.State.AnyDragon(_dragonId) != null &&
+                !Ctx.State.Quests.Daily.ContainsKey(DragonPresenter.VisitEndpoint))
+                Ctx.Bus.Send(DragonPresenter.VisitEndpoint, _dragonId, DragonPresenter.VisitEndpoint);
             _advanced = Ctx.State.Account.TutorialDone && PlayerPrefs.GetString(PrefKey, "simple") == "advanced";
             string tab = Link.Arg("tab");
             foreach (var t in Tabs) if (t != "evo" || Ctx.Rules.EvolutionEnabled) _tabIds.Add(t);

@@ -105,7 +105,7 @@ namespace Dravio.Domain.Fixtures
     {
         /// <summary>true: việc lai vừa xong (trứng vào kho); false: xây/nâng.</summary>
         public bool Breed;
-        public bool Biology;
+        public bool Biology, JourneyChanged;
         public string BuildingId;
         public Text2 BuildingName;
         public int Level;
@@ -123,6 +123,8 @@ namespace Dravio.Domain.Fixtures
         readonly P1Rules _rules;
         readonly Func<long> _now;
         readonly Func<int, int> _breedDraw;
+        internal uint? ReplaySeed;
+        internal uint LastBattleSeed { get; private set; }
         readonly Dictionary<string, FakeReceipt> _byRequest = new Dictionary<string, FakeReceipt>(StringComparer.Ordinal);
         /// <summary>Số lần trả pending trước khi có kết quả trận (giả lease worker); 0 = trả ngay.</summary>
         public int BattlePendingPolls;
@@ -180,6 +182,20 @@ namespace Dravio.Domain.Fixtures
             var r = new FakeReceipt { RequestId = requestId, Accepted = true };
             switch (endpoint)
             {
+                case DragonPresenter.VisitEndpoint:
+                    r.SettledAt = _now();
+                    if (!_s.Account.TutorialDone || string.IsNullOrEmpty(targetId) || _s.AnyDragon(targetId) == null)
+                    { r.Accepted = false; r.ErrorCode = "NOT_OWNED"; }
+                    else if (!_s.Quests.Daily.ContainsKey(DragonPresenter.VisitEndpoint))
+                        Progress(r, DragonPresenter.VisitEndpoint, 1);
+                    break;
+                case JourneyPresenter.Road:
+                case JourneyPresenter.Tree:
+                {
+                    string error = StarterPath(r, endpoint, targetId, payload);
+                    if (error != null) { r.Accepted = false; r.ErrorCode = error; }
+                    break;
+                }
                 case "UI_dragon_profile_feed":
                 {
                     var d = _s.Dragon(targetId);
@@ -509,6 +525,28 @@ namespace Dravio.Domain.Fixtures
         {
             var done = new List<FakeCompletion>();
             _s.Quests.Roll(now);
+            if (_s.Account.TutorialDone)
+            {
+                var flags = _s.Account.TutorialFlags;
+                // TUT_008 was built jointly with DRG_001. Backfill old saves using its committed flag.
+                if (flags.Contains("farm_1_built") && flags.Contains("dragon_1_id") &&
+                    !flags.Contains("dragon_support_assigned") && _s.Building(TutorialPresenter.FarmId)?.TypeId == TutorialPresenter.FarmType)
+                {
+                    var award = new FakeReceipt { Accepted = true, RequestId = "TUT_021", SettledAt = now };
+                    Journey("dragon_support_assigned", award);
+                    Apply(_s, award);
+                    done.Add(new FakeCompletion { JourneyChanged = true });
+                }
+                if (flags.Contains(JourneyPresenter.Paved) && !flags.Contains("road_and_obstacle") &&
+                    _s.Quests.Lifetime.TryGetValue(JourneyPresenter.Clearing, out long due) && now >= due)
+                {
+                    _s.Quests.Lifetime.Remove(JourneyPresenter.Clearing);
+                    flags.Add("fallen_tree_cleared");
+                    _s.Balances["wood"] = _s.Balance("wood") + 100; // OBS_002, in addition to TUT_018
+                    Journey("road_and_obstacle", null);
+                    done.Add(new FakeCompletion { JourneyChanged = true });
+                }
+            }
             if (DemoGrowth.Advance(_s, now)) done.Add(new FakeCompletion { Biology = true });
             for (int i = _s.Jobs.Count - 1; i >= 0; i--)
             {
@@ -615,8 +653,52 @@ namespace Dravio.Domain.Fixtures
             }
             if (r.JourneyEvents.Contains(ev)) return;
             r.JourneyEvents.Add(ev);
+            if (d.RewardEgg)
+            {
+                int roll = (_breedDraw ?? DemoBattle.Draw)(3);
+                string species = roll == 0 ? "DRG_002" : roll == 1 ? "DRG_003" : "DRG_004";
+                r.NewEggs.Add(new EggState { Id = "EGG_TUT_021", SpeciesId = species, Source = "journey",
+                    Rarity = _rules.Species.Get(species)?.BaseRarity ?? "Common", ReceivedAt = r.SettledAt });
+            }
             foreach (var (id, qty) in d.Rewards) r.BalanceDelta[id] = (r.BalanceDelta.TryGetValue(id, out var v) ? v : 0) + qty;
             if (d.BuilderUnlock > 0) r.BuildersOwnedSet = d.BuilderUnlock;
+        }
+
+        // Guided P1 placement only. The server selects a contiguous strip near HQ,
+        // records each tile and the one reserved fallen tree in the existing save.
+        string StarterPath(FakeReceipt r, string endpoint, string target, string payload)
+        {
+            if (endpoint != JourneyPresenter.StarterAction(_s) || target != null || payload != null) return "NOT_READY";
+            if (_s.Balance("gold") < 50) return "INSUFFICIENT";
+            r.SettledAt = _now();
+            if (endpoint == JourneyPresenter.Road)
+            {
+                var hq = TutorialPresenter.Hq(_s);
+                if (hq == null) return "NOT_OWNED";
+                int best = int.MaxValue, x0 = 0, y0 = 0;
+                for (int y = CatalogPresenter.UnlockedMin; y < CatalogPresenter.UnlockedMax; y++)
+                for (int x = CatalogPresenter.UnlockedMin; x + 6 <= CatalogPresenter.UnlockedMax; x++)
+                {
+                    int distance = Math.Abs(x - hq.X) + Math.Abs(y - hq.Y);
+                    if (distance >= best) continue;
+                    int i = 0;
+                    while (i < 6 && CatalogPresenter.PlaceBlock(_s, _rules.Buildings, 1, x+i, y, Dravio.Core.Text.Lang.Vi) == null) i++;
+                    if (i != 6) continue;
+                    best = distance; x0 = x; y0 = y;
+                }
+                if (best == int.MaxValue) return "CELL_OCCUPIED";
+                for (int i = 0; i < 5; i++) r.JourneyEvents.Add(JourneyPresenter.Tile(x0+i, y0));
+                r.JourneyEvents.Add(JourneyPresenter.TreeCell(x0+5, y0));
+                r.JourneyEvents.Add(JourneyPresenter.Paved);
+                Progress(r, "road_placed", 5);
+            }
+            else
+            {
+                // Absolute deadline survives logout. Never store it in daily / weekly progress.
+                r.JourneyEvents.Add(JourneyPresenter.Clearing);
+            }
+            r.BalanceDelta["gold"] = -50;
+            return null;
         }
 
         void JourneyOnBuilt(BuildingState b)
@@ -809,7 +891,8 @@ namespace Dravio.Domain.Fixtures
                 o.Team.Add(id);
             }
             if (o.Team.Count == 0) return "LINEUP_INVALID";
-            if (!new DemoBattle(o, _rules, r.RequestId).Run(_s, st, slots, tactics))
+            LastBattleSeed = ReplaySeed ?? DemoBattle.NewSeed();
+            if (!new DemoBattle(o, _rules, LastBattleSeed).Run(_s, st, slots, tactics))
                 return "DRAGON_INELIGIBLE";
             r.SettledAt = now;
             if (o.Win)
@@ -1008,10 +1091,8 @@ namespace Dravio.Domain.Fixtures
                 r.ItemDelta[GearCatalog.StoneItem] = -stones;
                 int chance = GearCatalog.Chance(target, g.Fails);
                 r.GearEnhanced = g.Id;
-                // Stable across platforms and process restarts, like battle and inheritance.
-                uint seed = 2166136261;
-                foreach (char c in r.RequestId) seed = unchecked((seed ^ c) * 16777619);
-                r.GearEnhanceOk = seed % 100 < chance;
+                // The persisted receipt owns the roll, never the caller-supplied ID.
+                r.GearEnhanceOk = (_breedDraw ?? DemoBattle.Draw)(100) < chance;
                 r.GearLevel = r.GearEnhanceOk ? target : g.Enhance;
                 r.GearFails = r.GearEnhanceOk ? 0 : g.Fails + 1;
                 return null;
@@ -1237,7 +1318,9 @@ namespace Dravio.Domain.Fixtures
             }
             s.Gear.AddRange(r.NewGear);
             if (r.TutorialEvent != null) s.Account.TutorialFlags.Add(r.TutorialEvent);
-            foreach (var ev in r.JourneyEvents) s.Account.TutorialFlags.Add(ev);
+            foreach (var ev in r.JourneyEvents)
+                if (s.Account.TutorialFlags.Add(ev) && ev == JourneyPresenter.Clearing)
+                    s.Quests.Lifetime[ev] = r.SettledAt + 30;
             if (r.BuildersOwnedSet > s.Account.BuildersOwned) s.Account.BuildersOwned = r.BuildersOwnedSet;
             if (r.TutorialCompleted) s.Account.TutorialDone = true;
             if (r.TutorialBushCleared) s.TutorialBush = null;

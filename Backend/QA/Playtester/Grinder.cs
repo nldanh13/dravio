@@ -90,6 +90,10 @@ internal static class Grinder
                 var s = me.S;
                 if (s.Buildings.Any(b => BuildingPresenter.IsProducer(b) && BuildingPresenter.BufferNow(b, now) >= Math.Min(b.BufferCap, 20)))
                     me.Do("UI_island_harvest_all");
+                if (me.S.Dragons.Count > 0 && !me.S.Quests.Daily.ContainsKey(DragonPresenter.VisitEndpoint))
+                    me.Do(DragonPresenter.VisitEndpoint, me.S.Dragons[0].Id);
+                if (JourneyPresenter.Current(me.S)?.Number == 2 && me.S.Balance("gold") >= 50 &&
+                    JourneyPresenter.StarterAction(me.S) is string action) me.Do(action);
                 claims += Moves.Claim(me);
                 foreach (var m in me.S.Mail.Where(m => MailPresenter.SafeToClaim(m, now)).ToArray()) me.Do(MailPresenter.ClaimEndpoint, m.Id);
                 foreach (var d in me.S.Dragons.Where(d => d.Satiety <= 80).ToArray())
@@ -292,6 +296,9 @@ internal static class Grinder
                 $"0/{Days} ngày có tiến độ. Máy chủ không ghi sự kiện {q.Event} ở lệnh nào.",
                 $"Mở Nhiệm vụ → Ngày, làm việc \"{Loc.Get("ui.quest.trig." + q.Event, Lang.Vi)}\". Bộ đếm vẫn 0/{q.Threshold}.");
 
+        r.Check(me.S.Account.TutorialFlags.Contains("road_and_obstacle") &&
+            me.S.Account.TutorialFlags.Contains("dragon_support_assigned"), "TUT_018 + TUT_021");
+        r.Check(dailyDone["DLY_05"] == Days, $"DLY_05 {dailyDone["DLY_05"]}/{Days}");
         var step = JourneyPresenter.Current(me.S);
         if (step != null && JourneyPresenter.Target(me.S, step) == null)
         {
@@ -331,7 +338,8 @@ internal static class Grinder
         {
             var def = Rules.Buildings.Get(row.GetProperty("building_id").GetString());
             var level = def?.Level(row.GetProperty("level").GetInt32());
-            if (level == null) continue;
+            if (def == null) continue;
+            if (level == null) { drift.Add(row.GetProperty("id").GetString() + " missing"); continue; }
             compared++;
             string id = row.GetProperty("id").GetString();
             var cost = row.GetProperty("cost_each_step").EnumerateObject().Where(c => c.Value.GetInt64() != 0).ToDictionary(c => c.Name, c => c.Value.GetInt64());

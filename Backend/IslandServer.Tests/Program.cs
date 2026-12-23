@@ -494,7 +494,7 @@ internal static class Program
         var altered = IslandSnapshotCodec.Decode(input.Island);
         altered.Dragons.Single(d => d.Id == first).Level += 20;
         Require(!BattleCapture.Replay(BattleCapture.Encode(input.Now, IslandSnapshotCodec.Encode(altered),
-                input.Request, input.ReceiptHash), out _), "Replay ignored a changed battle input");
+                input.Request, input.ReceiptHash, input.Seed.Value), out _), "Replay ignored a changed battle input");
         var replayTool = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
         {
             ArgumentList = { typeof(IslandSession).Assembly.Location, "--replay-battle",

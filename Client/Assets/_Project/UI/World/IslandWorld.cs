@@ -1242,6 +1242,9 @@ namespace Dravio.UI.World
                     wd._wingR = wd.Part("WingR", key + ":wingR", shape.WingR, shape.WingRPivot, rs);
                 }
             }
+            // Keep the animated colour pass and contact shadows. One combined
+            // rest silhouette follows the actor instead of casting per joint.
+            if (wd._islandShadow && rs.Count > 1) MeshKit.BatchShadow(wd._model, rs);
             wd._renderers = rs.ToArray();
             return wd;
         }

@@ -18,6 +18,13 @@
 
 **Giới hạn hiện tại.** Bản mặc định giữ P1. Hành quân và tương tác nhiều tài khoản thuộc chế độ thử nghiệm chủ động bật. Máy chủ mẫu chỉ mở trên máy phát triển. Chưa triển khai dịch vụ Internet, Android nhiều người chơi, PvP tranh tài nguyên hay chat công cộng. Không tự nhập đảo cá nhân vào vương quốc. Hồ sơ mới v4 có dữ liệu Lõi Đảo cần máy chủ mới để mở; giữ bản sao v2/v3 trước khi thử.
 
+## 23/12/2026 · Hồi quy Bot P1 và ngân sách đảo
+
+- Chiếu 9 loại công trình từ hai alias release, kiểm đủ 225 cấp. Giữ nguyên PVE_012 và toàn bộ GameData.
+- Hành trình dùng lối đi khởi đầu 5 ô và cây đổ 30 giây. Ghi nhận hỗ trợ xây nông trại từ TUT_008, tính cả hồ sơ cũ. Mở hồ sơ rồng ghi DLY_05 một lần mỗi ngày UTC.
+- Máy chủ quay cường hóa và seed trận. Capture v2 lưu seed nội bộ, công cụ replay vẫn đọc v1. Gate Alpha chạy thêm Bot Backend.
+- Gom phần tĩnh trên đảo và bóng rồng/thợ. Bóng dùng tư thế nghỉ theo thân. Cần đo lại trên Unity (mốc Low 95, Medium 146, yêu cầu dưới 120).
+
 ## Những lần cập nhật gần nhất
 
 ### 23/12/2026 · Khoảnh khắc nở trứng

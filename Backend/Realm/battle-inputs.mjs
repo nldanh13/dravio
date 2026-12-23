@@ -5,7 +5,7 @@
 //
 // PvE: the C# worker writes battle-input.bin (Backend/IslandServer/BattleCapture.cs)
 // with the island already settled to the battle time, the request and that
-// time; the seed is the request id and the rules ship inside the server build.
+// time and server-generated seed and the rules ship inside the server build.
 // Duel: both squads and the match id, the only inputs of battle.mjs simulate().
 import { createHash, randomUUID } from 'node:crypto';
 import { ensureSchema } from './schema.mjs';
