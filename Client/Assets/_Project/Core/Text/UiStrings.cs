@@ -978,8 +978,10 @@ namespace Dravio.Core.Text
             add("ui.hatch.source.tutorial", "Nguồn: hướng dẫn", "Source: tutorial");
             add("ui.reveal.title", "Trứng đã nở!", "Your egg hatched!");
             add("ui.reveal.new_codex", "Mới trong Sách rồng", "New in the Dragon Book");
-            add("ui.reveal.preserved", "Đàn hoạt động đầy nên rồng vào khu bảo tồn. Có thể đổi chỗ sau.", "Your active roster is full, so this dragon went to the sanctuary. You can swap later.");
-            add("ui.reveal.profile", "Xem hồ sơ", "View profile");
+            add("ui.reveal.active", "Đã vào Đàn hoạt động", "Joined your active roster");
+            add("ui.reveal.preserved", "Đàn đầy, đã vào Khu bảo tồn", "Roster full, moved to the sanctuary");
+            add("ui.reveal.profile", "Xem rồng", "View dragon");
+            add("ui.reveal.skip", "Chạm để tua nhanh", "Tap to skip ahead");
             add("ui.toast.hatch_started", "Bắt đầu ấp {species}", "Started hatching {species}");
             add("error.HATCH_SLOT_FULL", "Không còn ô ấp.", "No incubation slot is available.");
             add("error.DRAGON_CAP_FULL", "Khu bảo tồn đã đạt tổng sức chứa rồng. Trứng vẫn được giữ an toàn.", "The sanctuary has reached its total dragon capacity. Your egg is still safe.");
@@ -1005,7 +1007,6 @@ namespace Dravio.Core.Text
             add("ui.breed.unpick", "Bỏ chọn", "Remove");
             add("ui.breed.demo_skip", "Tua đến khi xong (bản thử)", "Skip to completion (Demo)");
             add("ui.breed.demo_rest", "Tua đến khi bố mẹ nghỉ xong (bản thử)", "Skip until parents recover (Demo)");
-            add("ui.breed.again", "Lai tiếp", "Breed again");
             add("ui.breed.changed", "Thông tin cặp đã thay đổi. Kiểm tra lại dự báo.", "Pair details changed. Review the forecast.");
             add("ui.breed.known_genes", "{n} gen ngoại hình", "{n} appearance genes");
             add("ui.gene.matches", "Giống nhau ở {traits}", "Shared traits · {traits}");

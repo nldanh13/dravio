@@ -20,6 +20,14 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Khoảnh khắc nở trứng
+
+- Nhận rồng giờ mở lớp phủ toàn màn thay cho hộp thoại: nền tối 65%, trứng lắc hai nhịp, ánh vàng ấm bung ra, chân dung rồng con hiện rồi tới thẻ tên, độ hiếm, nguyên tố và nơi rồng vào. Dài 2,5 giây, chạm bất kỳ đâu hoặc Back để tua.
+- Đáy chỉ còn `Về đảo` và `Xem rồng`. Rồng vào Khu bảo tồn cũng mở được hồ sơ. Lai tiếp, tab Gen và Nuôi rồng đi từ màn Ấp trứng hoặc hồ sơ.
+- Chưa có ô đặt tên: `dragon.rename` mới là đề xuất trong `ux_action_additions.json`, chưa có contract P1.
+- "Giảm chuyển động" vào thẳng kết quả. Tiếng vỏ vỡ rồi tiếng chúc mừng (dùng lại cue lên cấp), mỗi tiếng một lần.
+- Test C# ngoài Unity và các lệnh kiểm tra tĩnh đã chạy. `HatchingRevealTests` (PlayMode), phần nhìn và nhịp **chưa chạy trong Unity Editor hay trên máy thật**.
+
 ### 23/12/2026 · Cửa sổ game nổi, nút nổi khối và hình ảnh cho PvE, Tiến trình
 
 - Màn con thu về 92% màn hình, khung gỗ viền kem, giấy có vân và bảng gỗ tiêu đề. Phía sau là đảo mờ tối 50%, chụp đúng một khung rồi tắt camera nên không vẽ 3D liên tục. Màn tạo thủ lĩnh giữ toàn màn.

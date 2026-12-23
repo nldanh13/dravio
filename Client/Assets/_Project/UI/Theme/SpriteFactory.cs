@@ -60,6 +60,13 @@ namespace Dravio.UI.Theme
         /// <summary>Bản đồ đảo của màn PvE; vẽ một lần khi mở lần đầu.</summary>
         public static Sprite IslandMap() => Painted("island_map", PaintedUi.MapWidth, PaintedUi.MapHeight, TextureWrapMode.Clamp, PaintedUi.IslandMap);
 
+        /// <summary>Trứng của lớp nở: vỏ kem, đốm và vết nứt trắng để tô màu, cùng khung ảnh nên xếp chồng khớp nhau.</summary>
+        public static Sprite EggShell() => Painted("egg_shell", PaintedUi.EggWidth, PaintedUi.EggHeight, TextureWrapMode.Clamp, PaintedUi.EggShell);
+        public static Sprite EggSpots() => Painted("egg_spots", PaintedUi.EggWidth, PaintedUi.EggHeight, TextureWrapMode.Clamp, PaintedUi.EggSpots);
+        public static Sprite EggCrack() => Painted("egg_crack", PaintedUi.EggWidth, PaintedUi.EggHeight, TextureWrapMode.Clamp, PaintedUi.EggCrack);
+        /// <summary>Chùm tia sáng mềm (đặt kích thước vuông).</summary>
+        public static Sprite Rays() => Painted("rays", PaintedUi.RaysSize, PaintedUi.RaysSize, TextureWrapMode.Clamp, PaintedUi.Rays);
+
         static Sprite Painted(string key, int width, int height, TextureWrapMode wrap, System.Func<byte[]> paint)
         {
             key = "painted:" + key;

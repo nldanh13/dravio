@@ -845,8 +845,10 @@ namespace Dravio.Domain.ViewModels
         public string FamilyText;
         public bool NewCodex;
         public string NewCodexText;
-        public string PreservedText;
-        public ActionVM Primary;
+        /// <summary>Nơi máy chủ đã xếp rồng: khu bảo tồn (true) hay đàn hoạt động.</summary>
+        public bool Preserved;
+        public string DestinationText;
+        public ActionVM Home;
         public ActionVM Profile;
     }
 
