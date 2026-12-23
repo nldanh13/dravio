@@ -86,7 +86,7 @@ namespace Dravio.UI.Navigation
             public string op, ack, me, text, code, incoming, outgoing, guildId, guildName;
             public long now;
             public WatchRequest watch;
-            public int hq;
+            public int hq, unread;
             public bool freeChat, supportAvailable;
             public string ticketReceipt;
             public Ticket[] tickets;

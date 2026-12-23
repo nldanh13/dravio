@@ -116,6 +116,14 @@
 - Hồ sơ rồng theo đúng mẫu K4: cột trái cố định (chân dung, ‹ ›, danh tính, cấp), cột tab dọc ở chế độ Chi tiết, nội dung tab cuộn riêng; ô kỹ năng/trang bị/bố mẹ cùng kiểu thẻ có viền; chỉ số chiến đấu lưới hai cột; nút đổi chế độ ghi "Thu gọn" thay "Đơn giản".
 - Chưa chạy Unity: cần mở Editor kiểm biên dịch, PlayMode `UiShellTests`/`ResponsiveTextLayoutTests` và nhìn lại màn đảo và hồ sơ rồng ở 360–432 dp cao.
 
+### 21/12/2026 · Tin chưa đọc theo mốc đã đọc, fuzz máy chủ, tăng tốc không trừ oan, bỏ ghi đĩa giữa lúc chơi
+
+- Realm: chat liên minh đếm tin chưa đọc từ mốc `chat_read_at` của từng người; gửi tin không ghi vào dòng của thành viên khác. Tab hiện "Trò chuyện (n)". Sự kiện `progress.hq` và truy vấn P50/P90 thời gian đạt từng cấp Nhà chính.
+- Fuzz có hạt giống cố định: bộ giải mã khung và luật lệnh của máy chủ đảo (C#), bộ lọc chat, khung niêm phong và phiên bản client (Node).
+- Vật phẩm tăng tốc tính lại thời gian còn lại lúc xử lý: việc đã xong không trừ, còn ít thì chỉ trừ số cần.
+- Client: nhịp 30 giây không còn gọi `PlayerPrefs.Save()`; cache chân dung ghi trên luồng nền. CI `check-player-io.mjs` chặn bật rich text và ghi đĩa đồng bộ mới. Chuẩn âm thanh ADPCM/Vorbis Streaming, sprite thế giới lưới Tight.
+- Đối chiếu và backlog: [RISK-BATCH-8-BACKLOG](Docs/GDD-2.0/05-Production/RISK-BATCH-8-BACKLOG.md). Cần mở Unity để kiểm biên dịch và PlayMode.
+
 ### 21/12/2026 · Rủi ro đợt 7: index khóa ngoại, nhãn metric, canvas màn dị biệt, rung, chỉ báo mạng 2 tầng, runbook
 
 - Realm: mọi khóa ngoại có index (lint `Backend/Realm/ddl-lint.mjs` trong `npm test`, chặn cả khóa `serial` 32-bit); 7 index thêm mới dựng không khóa ghi. Nhãn span chỉ nhận tập hữu hạn, tên endpoint lạ thành `other`.

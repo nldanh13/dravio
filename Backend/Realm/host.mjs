@@ -15,7 +15,7 @@ import { edgePolicy, limitUpgrades } from './edge.mjs';
 import { secret } from './secrets.mjs';
 import { watchSwitches } from './killswitch.mjs';
 import { createTracer } from './trace.mjs';
-import { createEvents, noEvents } from './events.mjs';
+import { createEvents, noEvents, hqProgress } from './events.mjs';
 import { createEconomy, ensureEconomy, loadRules, BUCKET_SECONDS } from './economy.mjs';
 import { createAlerts } from './alerts.mjs';
 import { migrateLegacyKeys } from './redis-keys.mjs';
@@ -136,6 +136,7 @@ async function main() {
   const events = env.DRAVIO_REALM_ANALYTICS === '1'
     ? createEvents({ redis, realmId, salt: await secret('DRAVIO_ANALYTICS_SALT'),
       maxLen: integer('DRAVIO_ANALYTICS_STREAM_MAX', 1000000, 10000, 50000000) }) : noEvents;
+  const progress = hqProgress();
   let economy = null, economyTimer = null;
   if (env.DRAVIO_REALM_ECONOMY === '1') {
     await ensureEconomy(pool);
@@ -194,6 +195,13 @@ async function main() {
     onCommand: (accountId, c) => events.emit('island.command', { player: events.player(accountId), ...c }),
     onProfile: async (accountId, raw) => {
       await social.onProfile(accountId, raw);
+      if (events !== noEvents) {
+        if (!raw) progress.forget(accountId);
+        else {
+          const step = progress.observe(accountId, JSON.parse(raw).hq);
+          if (step) events.emit('progress.hq', { player: events.player(accountId), ...step });
+        }
+      }
       if (economy) {
         if (!raw) economy.forget(accountId);
         else {
