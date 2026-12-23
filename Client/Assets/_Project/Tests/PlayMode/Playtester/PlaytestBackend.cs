@@ -28,7 +28,7 @@ namespace Dravio.Tests.Playtester
     /// <summary>Chạy bot Backend và ba kiểm tra dữ liệu ngoài Unity, song song, bằng .NET 8 và Node.js trong PATH.</summary>
     static class PlaytestBackend
     {
-        const float LimitSeconds = 300f;
+        const float LimitSeconds = 600f;
 
         sealed class Job
         {

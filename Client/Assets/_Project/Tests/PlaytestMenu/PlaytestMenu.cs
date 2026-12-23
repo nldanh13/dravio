@@ -72,6 +72,8 @@ namespace Dravio.Tests.Menu
             {
                 if (!SessionState.GetBool(Key + "Entered", false))
                     Debug.LogError("[Playtest] Unity không vào được Play. Lỗi ngay phía trên dòng này trong Console là nguyên nhân.");
+                else if (!PlaytestBot.Finished)
+                    Debug.LogWarning("[Playtest] Play bị dừng trước khi bot chạy xong nên chưa có bảng tổng kết. Bấm lại menu và để bot tự thoát.");
                 Restore();
             }
         }

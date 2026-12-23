@@ -71,6 +71,7 @@ namespace Dravio.Tests.Playtester
         /// <summary>Menu gọi khi Unity vừa vào Play. Xong thì tự thoát Play.</summary>
         public static void Begin()
         {
+            Finished = false;
             var host = new GameObject("Playtest").AddComponent<Host>();
             host.StartCoroutine(new PlaytestBot().Run());
         }
@@ -85,6 +86,34 @@ namespace Dravio.Tests.Playtester
         /// Mỗi phần chạy trong coroutine riêng, để một phần hỏng không kéo theo các phần sau.
         /// </summary>
         sealed class Host : MonoBehaviour { }
+
+        /// <summary>Phần Backend không có gì để vẽ. Màn đen dễ bị tưởng là treo nên phải hiện tiến độ.</summary>
+        sealed class Banner : MonoBehaviour
+        {
+            float _start;
+            GUIStyle _style;
+
+            void Awake()
+            {
+                _start = Time.realtimeSinceStartup;
+                var view = gameObject.AddComponent<Camera>();
+                view.clearFlags = CameraClearFlags.SolidColor;
+                view.backgroundColor = new Color(0.08f, 0.13f, 0.17f);
+                view.cullingMask = 0;
+            }
+
+            void OnGUI()
+            {
+                if (_style == null) _style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
+                _style.fontSize = Mathf.Max(14, Screen.height / 24);
+                GUI.Label(new Rect(0, 0, Screen.width, Screen.height), "Bước 1/3: bot Backend đang tua 30 ngày chơi (" +
+                    PerfGate.N(Mathf.Floor(Time.realtimeSinceStartup - _start)) + " giây)\n\nLần đầu có thể mất vài phút vì phải biên dịch máy chủ.\n" +
+                    "Đừng bấm nút Play. Bot tự chuyển sang duyệt màn hình và tự thoát khi xong.", _style);
+            }
+        }
+
+        /// <summary>false khi Play bị dừng trước lúc có bảng tổng kết.</summary>
+        public static bool Finished { get; private set; }
 
         static IEnumerator Drive(IEnumerator body, Action<string> crashed)
         {
@@ -107,8 +136,13 @@ namespace Dravio.Tests.Playtester
             Directory.CreateDirectory(PlaytestFlags.Shots);
             var parts = new List<PlaytestPart>();
             // Một phần hỏng không chặn các phần sau. Hiệu năng chạy cuối, khi các tiến trình ngoài đã xong.
+            Debug.Log("[Playtest] Bước 1/3: bot Backend và kiểm tra dữ liệu.");
+            var banner = new GameObject("PlaytestBanner", typeof(Banner));
             yield return Part("Bot Backend và kiểm tra dữ liệu", parts, PlaytestBackend.Run(parts.Add));
+            Object.Destroy(banner);
+            Debug.Log("[Playtest] Bước 2/3: hướng dẫn và mọi màn hình, 6 lượt. Phần này lâu nhất.");
             yield return Part("Màn hình và hướng dẫn", parts, RunScreens(parts.Add));
+            Debug.Log("[Playtest] Bước 3/3: cổng hiệu năng, khoảng 2 phút.");
             yield return Part("Cổng hiệu năng", parts, RunPerformance(parts.Add));
 
             var worst = parts.Max(p => p.Verdict);
@@ -117,6 +151,7 @@ namespace Dravio.Tests.Playtester
             File.WriteAllText(file, summary + "\n" + string.Join("\n", parts.Select(p => "## " + p.Name + "\n\n" + p.Detail + "\n")));
             string message = "[Playtest] TỔNG KẾT " + worst.ToString().ToUpperInvariant() + " · " + file + "\n" + summary;
             if (worst == Verdict.Pass) Debug.Log(message); else Debug.LogWarning(message);
+            Finished = true;
             UnityEditor.EditorUtility.RevealInFinder(file);
         }
 
