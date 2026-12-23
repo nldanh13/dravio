@@ -567,6 +567,7 @@ namespace Dravio.UI.Screens
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 3;
             UxId.Tag(slots.gameObject, "dprof.sk.slots");
+            float cellHeight = grid.cellSize.y;
             foreach (var x in vm.Slots)
             {
                 var box = Cell(slots, "Slot" + x.Index, x.Locked);
@@ -580,8 +581,11 @@ namespace Dravio.UI.Screens
                 glyph.preserveAspect = true;
                 Ui.Size(glyph, 24, 24);
                 string text = x.Locked ? x.LockText : x.SkillId != null ? x.NameText + "\n" + x.LevelText : x.NameText;
-                Ui.Text(box.rectTransform, "Text", text, Tokens.TypeCaption, x.SkillId != null ? Tokens.TextPrimary : Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
+                var label = Ui.Text(box.rectTransform, "Text", text, Tokens.TypeCaption, x.SkillId != null ? Tokens.TextPrimary : Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
+                cellHeight = Mathf.Max(cellHeight, 24 + 2 + 12 + Ui.TextHeight(label, size - 12));
             }
+            // Tên dài hoặc chữ phóng to: cả lưới cao thêm như nhau, chữ không tràn khỏi ô.
+            grid.cellSize = new Vector2(size, cellHeight);
             var known = Ui.Text(list, "Known", vm.KnownText, Tokens.TypeBody, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
             UxId.Tag(known.gameObject, "dprof.sk.known");
         }
@@ -598,10 +602,10 @@ namespace Dravio.UI.Screens
             UxId.Tag(presets.gameObject, "dprof.gear.preset");
             foreach (var p in vm.Presets)
             {
-                var chip = Ui.Image(presets, "Preset", p.Selected ? Tokens.BrandPrimary : Tokens.BgRaised, 14);
+                var chip = Ui.Image(presets, "Preset", p.Selected ? Skin.Palette("color.selected", Tokens.BgRaised) : Ui.CellFill(true), 14);
                 Ui.Column(chip.rectTransform, 0).padding = new RectOffset(8, 8, 6, 6);
                 Ui.Size(chip, 64, 28, 1);
-                Ui.Text(chip.rectTransform, "Text", p.LabelText, Tokens.TypeCaption, p.Selected ? Tokens.On(Tokens.BrandPrimary, Tokens.TextOnBrand) : Tokens.TextSecondary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
+                Ui.Text(chip.rectTransform, "Text", p.LabelText, Tokens.TypeCaption, p.Selected ? Tokens.TextPrimary : Tokens.TextSecondary, TextAnchor.MiddleCenter, true, FontStyle.Bold);
             }
             foreach (var x in vm.Slots)
             {
