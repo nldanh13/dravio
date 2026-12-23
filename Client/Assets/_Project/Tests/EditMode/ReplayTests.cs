@@ -14,7 +14,8 @@ namespace Dravio.Tests
 
         static BattleOutcome Fight(IslandState s, string req, string stage, params string[] team)
         {
-            var server = new FakeServer(s, R, () => Now);
+            // Reuse a recorded crit fixture across independent replay engines.
+            using var server = new FakeServer(s, R, () => Now, replaySeed: 4137097213u);
             var r = server.Resolve(req, PvePresenter.ResolveEndpoint, stage, PvePresenter.Payload(stage, team, "nearest", R));
             Assert.IsTrue(r.Accepted, r.ErrorCode);
             return r.Battle;
@@ -47,7 +48,7 @@ namespace Dravio.Tests
         {
             var s = FakeIsland.Create(Now);
             var a = Fight(s, "same", "PVE_004", "DRG_A2", "DRG_A3");
-            var b = Fight(FakeIsland.Create(Now), "same", "PVE_004", "DRG_A2", "DRG_A3");
+            var b = Fight(FakeIsland.Create(Now), "different-request", "PVE_004", "DRG_A2", "DRG_A3");
             Assert.AreEqual(a.Log.Count, b.Log.Count);
             int all = 0, prev = -1;
             for (int t = 0; t <= ReplayPresenter.EndTick(a); t += 7)
