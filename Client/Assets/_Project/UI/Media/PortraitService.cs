@@ -58,6 +58,9 @@ namespace Dravio.UI.Media
         string _dir;
         bool _indexDirty;
         float _indexSaveTimer;
+        // Ghi/xóa tệp cache chạy nền theo thứ tự; luồng chính chỉ mã hóa ảnh và cập nhật LRU.
+        readonly BackgroundWriter _writer = new BackgroundWriter();
+        int _reportedFailures;
 
         public int RenderedThisSession { get; private set; }
         public int LoadedFromDisk { get; private set; }
@@ -198,15 +201,18 @@ namespace Dravio.UI.Media
             {
                 var bytes = _codec.Encode(tex);
                 string path = PathFor(key), tmp = path + ".tmp";
-                File.WriteAllBytes(tmp, bytes);
-                if (File.Exists(path)) File.Delete(path);
-                File.Move(tmp, path); // ghi atomic: file tạm rồi đổi tên
+                _writer.Enqueue(() =>
+                {
+                    File.WriteAllBytes(tmp, bytes);
+                    if (File.Exists(path)) File.Delete(path);
+                    File.Move(tmp, path); // ghi atomic: file tạm rồi đổi tên
+                });
                 foreach (var evicted in _diskLru.Put(key, bytes.Length)) DeleteFile(evicted);
                 _indexDirty = true;
             }
-            catch (IOException e)
+            catch (Exception e)
             {
-                Debug.LogWarning("[Portrait] Ghi cache lỗi: " + e.Message);
+                Debug.LogWarning("[Portrait] Mã hóa cache lỗi: " + e.Message);
             }
         }
 
@@ -215,30 +221,35 @@ namespace Dravio.UI.Media
             _indexDirty = false;
             _indexSaveTimer = 0;
             if (_dir == null) return;
-            try { File.WriteAllText(Path.Combine(_dir, "index.txt"), _diskLru.Serialize()); }
-            catch (IOException e) { Debug.LogWarning("[Portrait] Ghi chỉ mục lỗi: " + e.Message); }
+            string index = _diskLru.Serialize(), path = Path.Combine(_dir, "index.txt");
+            _writer.Enqueue(() => File.WriteAllText(path, index));
+            if (_writer.Failures != _reportedFailures)
+            {
+                _reportedFailures = _writer.Failures;
+                Debug.LogWarning("[Portrait] Ghi cache lỗi: " + _writer.LastError);
+            }
         }
 
+        // Hệ điều hành có thể dừng tiến trình khi app ở nền: chờ hàng ghi ngắn gọn rồi trả lại ngay.
         void OnApplicationPause(bool paused)
         {
-            if (paused && _indexDirty) SaveIndex();
+            if (!paused) return;
+            if (_indexDirty) SaveIndex();
+            _writer.Flush(500);
         }
 
         void OnDestroy()
         {
             if (_indexDirty) SaveIndex();
+            _writer.Flush(500);
         }
 
         string PathFor(string key) => Path.Combine(_dir, key + _codec.Extension);
 
         void DeleteFile(string key)
         {
-            try
-            {
-                var p = PathFor(key);
-                if (File.Exists(p)) File.Delete(p);
-            }
-            catch (IOException) { }
+            var p = PathFor(key);
+            _writer.Enqueue(() => { if (File.Exists(p)) File.Delete(p); });
         }
 
         /// <summary>Ảnh giữ chỗ: nền chuyển màu theo nguyên tố + vòng theo độ hiếm + bóng tròn đơn giản.</summary>

@@ -740,6 +740,7 @@ internal static class Program
         {
             MatchmakingAdmission();
             RoomWorkerTests.Run(root.FullName);
+            FuzzTests.Run();
             FeaturePauseTests.Run(root.FullName);
             ServerClockAuthority(Path.Combine(root.FullName, "clock"));
             VirtualCalendar(Path.Combine(root.FullName, "calendar"));
@@ -747,6 +748,7 @@ internal static class Program
             ExpeditionTests.Run(root.FullName);
             SurvivalTests.Run(root.FullName);
             BreedingDraws();
+            ConfigHandoffTests.Run();
             await CampaignPendingRestart(Path.Combine(root.FullName, "pending-restart"));
             await PlayerConnection(Path.Combine(root.FullName, "Trở về đảo"));
             string realtime = Environment.GetEnvironmentVariable("DRAVIO_TEST_REALTIME");

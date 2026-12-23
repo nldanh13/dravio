@@ -242,7 +242,7 @@ Ngưỡng là tham số vận hành để bắt lỗi khai thác, không phải 
 
 ### Luồng phân tích tách khỏi PostgreSQL (`events.mjs`, `analytics.mjs`)
 
-Bật bằng `DRAVIO_REALM_ANALYTICS=1` cùng `DRAVIO_ANALYTICS_SALT` (64 ký tự hex, lưu trong kho bí mật). Host ghi sự kiện `session.open`, `session.close`, `island.command` (endpoint, trace id, thời gian từng chặng, tính năng bị tắt), `economy.delta` và `social.command` vào Redis Stream `dravio:<realm>:events` (giới hạn ~1 triệu mục, `DRAVIO_ANALYTICS_STREAM_MAX`). Ghi không chờ, khi Redis chậm thì bỏ sự kiện thay vì làm chậm người chơi; `/healthz` báo số `emitted`/`dropped`. Người chơi chỉ xuất hiện dưới dạng mã giả HMAC của UID, không có tên, token, chat hay payload.
+Bật bằng `DRAVIO_REALM_ANALYTICS=1` cùng `DRAVIO_ANALYTICS_SALT` (64 ký tự hex, lưu trong kho bí mật). Host ghi sự kiện `session.open`, `session.close`, `island.command` (endpoint, trace id, thời gian từng chặng, tính năng bị tắt), `economy.delta`, `social.command` và `progress.hq` vào Redis Stream `dravio:<realm>:events` (giới hạn ~1 triệu mục, `DRAVIO_ANALYTICS_STREAM_MAX`). Ghi không chờ, khi Redis chậm thì bỏ sự kiện thay vì làm chậm người chơi; `/healthz` báo số `emitted`/`dropped`. Người chơi chỉ xuất hiện dưới dạng mã giả HMAC của UID, không có tên, token, chat hay payload.
 
 Repo hiện dùng Node + Redis, không có NATS JetStream hay server Go như đặc tả gốc; Redis Stream với consumer group làm đúng vai hàng đợi bền này. Một exporter cho mỗi realm:
 
@@ -258,6 +258,20 @@ SELECT endpoint, count(*), quantile_cont(total_ms, 0.95) AS p95_ms
 FROM read_json_auto('D:/dravio-lake/realm=home/*/*/*.ndjson.gz', hive_partitioning = true)
 WHERE type = 'island.command' GROUP BY endpoint ORDER BY p95_ms DESC;
 ```
+
+**Bức tường tiến độ.** Sự kiện `progress.hq` (`hq`, `from`) ghi lần đầu mỗi phiên thấy người chơi ở một cấp Nhà chính và mỗi lần lên cấp. Thời gian đạt từng cấp tính từ lần mở phiên đầu tiên trong kho, theo phân vị:
+
+```sql
+WITH e AS (SELECT * FROM read_json_auto('D:/dravio-lake/realm=home/*/*/*.ndjson.gz', hive_partitioning = true)),
+start AS (SELECT player, min(ts) AS t0 FROM e WHERE type = 'session.open' GROUP BY player),
+reach AS (SELECT player, hq, min(ts) AS t FROM e WHERE type = 'progress.hq' GROUP BY player, hq)
+SELECT hq, count(*) AS players,
+  quantile_cont((t - t0) / 3600000.0, 0.5) AS p50_hours,
+  quantile_cont((t - t0) / 3600000.0, 0.9) AS p90_hours
+FROM reach JOIN start USING (player) GROUP BY hq ORDER BY hq;
+```
+
+Chỉ tính người chơi có `session.open` đầu tiên nằm trong kho (người cũ hơn sẽ bị tính thiếu). Chưa đo được loại tài nguyên gây tắc: lệnh bị từ chối mới chỉ có cờ `error`, chưa có mã lỗi và tài nguyên thiếu (backlog đợt 8).
 
 Đồng bộ thư mục lên Cloudflare R2/S3 bằng công cụ object storage của bạn; ClickHouse đọc cùng layout qua hàm `s3()`. Chưa có chính sách giữ dữ liệu: phải chốt thời hạn xóa và cơ sở pháp lý trước khi đo người chơi bên ngoài.
 
@@ -320,3 +334,24 @@ Mọi realm dùng chung một PostgreSQL. Trước đây mỗi lần host khởi
 - **Lưu input trận 72 giờ.** Mỗi trận PvE (`UI_pve_resolve`, sau này `battle.resolve`) và mỗi trận giao hữu ghi một dòng vào `dravio_battle_inputs`. PvE: worker C# viết `battle-input.bin` gồm đảo đúng như engine thấy (đã quyết toán tới giờ trận), lệnh gốc và giờ trận; seed là request id, luật đóng gói trong bản server. Giao hữu: hai đội, match id, `duel-v1`. Mỗi dòng có SHA-256 của kết quả để biết tái hiện có khớp không. Tối đa 4 MiB một dòng; lỗi ghi không làm hỏng lệnh của người chơi. `DRAVIO_BATTLE_INPUT_HOURS` (mặc định 72, tối đa 168, `0` tắt). Dọn mỗi giờ theo lô 1000 dòng. Đặt `DRAVIO_BUILD` (ví dụ commit SHA) để biết input thuộc bản nào: input PvE chỉ tái hiện đúng trên đúng bản đó.
 - **Tái hiện:** `DATABASE_URL=... DRAVIO_ISLAND_SERVER=/abs/Dravio.IslandServer node replay-battle.mjs <input_id>` in `MATCH` hoặc `MISMATCH` (exit 0/3). Để debug từng nhịp: `--export /abs/in.bin` rồi chạy `Dravio.IslandServer --replay-battle /abs/in.bin` trong debugger. Dữ liệu này là dữ liệu vận hành, chỉ người có quyền DB đọc, không gửi cho client.
 - **Điểm nối dự phòng của client:** `DRAVIO_REALTIME_URL` nhận tối đa 4 origin cách nhau bằng dấu phẩy, ví dụ `https://realm.example/,https://realm-v4.example/`. Mỗi origin có 5 giây để trả lời matchmaking; chỉ lỗi trước khi có phản hồi HTTP (DNS, định tuyến, TLS, treo kết nối) mới chuyển sang origin kế, nên một đảo không bao giờ giữ hai ghế. Origin chạy được lần trước được thử trước. Cấu hình DNS: tên chính có A và AAAA, tên dự phòng **chỉ có bản ghi A** (IPv4) để né tuyến IPv6 hỏng của nhà mạng; TTL 60 giây cho cả hai. Android chưa có transport mạng (chờ provider được duyệt), khi có thì dùng cùng `EndpointList`.
+
+## Mời bạn vào đúng Vương quốc (thử nghiệm)
+
+Tắt mặc định. Bật bằng `DRAVIO_REALM_INVITES=1` trên host realm kín. Thiết kế đầy đủ ở [STOREFRONT-CPP-CSL §3](../../Docs/GDD-2.0/04-Business-LiveOps/STOREFRONT-CPP-CSL.md).
+
+- Người chơi từ Nhà chính cấp 3 gửi op `invite` (`{"op":"invite","id":"<32 hex>"}`) trên social socket. State trả `invites.active` (mã chưa dùng của chính họ, tối đa 5) và `invites.joined` (số bạn đã vào), cùng `inviteReceipt` cho lệnh vừa gửi. Giới hạn 5 mã chưa dùng, 10 mã mỗi 24 giờ, hạn 7 ngày. Gửi lại cùng `id` nhận lại cùng mã.
+- Mã có dạng `<DRAVIO_REALM_ID>.<26 ký tự base32>`. Mã của realm khác bị từ chối trước khi chạm DB.
+- Cấp tài khoản cho người được mời, ghi kết quả vào tệp riêng như `--provision` thường:
+
+  ```sh
+  node host.mjs --provision --invite s1.abcdefghijklmnopqrstuvwxyz [đường-dẫn/island.sav] > private/new-account.json
+  ```
+
+  Kết quả có thêm `inviter`. Tạo tài khoản, đánh dấu mã đã dùng và ghi `dravio_referrals` (kèm `neighbor_of`) nằm trong cùng một giao dịch. Mã sai, hết hạn, đã dùng hoặc thuộc realm khác thì lệnh thất bại và không có tài khoản nào được tạo.
+- Không có phần thưởng mời, không lộ UID người được mời cho người mời. `neighbor_of` chỉ được ghi lại, vì chưa có bản đồ đặt đảo chung (D15, P2).
+- Mã chưa dùng hết hạn quá 30 ngày được xóa theo lô mỗi giờ. Quan hệ mời giữ cùng hồ sơ.
+- Kiểm thử: `test/invites.test.mjs` (cần `DRAVIO_TEST_DATABASE_URL`) thử cấp đồng thời cùng request ID, giới hạn, đổi mã một lần, mã hết hạn, realm khác và fence cũ.
+
+## Nhà cung cấp ngoài (adapter)
+
+Máy chủ gọi dịch vụ ngoài qua `Backend/Realm/providers/` ([ADR 0012](../../Docs/adr/0012-dich-vu-ngoai-sau-adapter.md)). Mặc định không cần cấu hình: `DRAVIO_PROVIDER_IDENTITY=local`, `DRAVIO_PROVIDER_PUSH=none`, `DRAVIO_PROVIDER_TRANSLATE=none`. Khi có nhà cung cấp mới, đặt chuỗi theo thứ tự ưu tiên, ví dụ `DRAVIO_PROVIDER_PUSH=moi,none`, cho cả máy chủ chính và dự phòng rồi khởi động lại. Tên lạ làm máy chủ dừng khi khởi động. Có thể chỉnh `DRAVIO_PROVIDER_<CỔNG>_TIMEOUT_MS` (100–30000), `DRAVIO_PROVIDER_FAILURES` (mặc định 3) và `DRAVIO_PROVIDER_COOLDOWN_MS` (mặc định 30000). Log chỉ ghi tên cổng, adapter và sự kiện `open` hoặc `fallback`, không ghi nội dung lỗi.

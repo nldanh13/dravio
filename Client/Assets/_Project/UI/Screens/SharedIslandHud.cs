@@ -145,7 +145,7 @@ namespace Dravio.UI.Screens
                 if (guest != null) guest.SetParent(GoalSlot, false);
         }
 
-        public void Bind(IslandHudVM vm)
+        public void Bind(IslandHudVM vm, bool snapBalances = false)
         {
             RefreshStyle();
             _vm = vm;
@@ -171,7 +171,7 @@ namespace Dravio.UI.Screens
                     if (!_res.TryGetValue(chip.ResourceId, out var resource)) resource = ResourceChip(chip.ResourceId);
                     bool wasVisible = resource.Root.gameObject.activeInHierarchy;
                     resource.Root.gameObject.SetActive(true);
-                    BindBalance(chip, resource.Amount, wasVisible);
+                    BindBalance(chip, resource.Amount, wasVisible && !snapBalances);
                     int index = _strips.Count + _resourceOrder.Count;
                     if (resource.Root.GetSiblingIndex() != index) resource.Root.SetSiblingIndex(index);
                     _resourceOrder.Add(chip.ResourceId);

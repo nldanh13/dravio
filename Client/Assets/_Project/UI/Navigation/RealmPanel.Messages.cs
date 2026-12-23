@@ -86,10 +86,12 @@ namespace Dravio.UI.Navigation
             public string op, ack, me, text, code, incoming, outgoing, guildId, guildName;
             public long now;
             public WatchRequest watch;
-            public int hq;
+            public int hq, unread;
             public bool freeChat, supportAvailable;
             public string ticketReceipt;
             public Ticket[] tickets;
+            public ConfigBeat config;
+            public Mail[] mail;
             public GuildEvent[] guildLog;
             public Governance governance;
             public GovernanceEvent[] governanceAudit;
@@ -158,6 +160,14 @@ namespace Dravio.UI.Navigation
                     if (_pending is GovRequest) { _govDraft = null; _govKey = null; _govConfirm = null; }
                     _pending = null;
                 }
+                if (next.code == "CONFIG_UPDATE_REQUIRED")
+                {
+                    // The realm retired this balance version; switch and reconnect.
+                    ObserveConfig(next.config);
+                    ForceConfig();
+                    Notice(Loc.Get("ui.realm.config_updated"));
+                    return;
+                }
                 if (next.code == "CLIENT_UPDATE_REQUIRED")
                 {
                     _updateRequired = true;
@@ -189,6 +199,8 @@ namespace Dravio.UI.Navigation
             next.governanceAudit ??= Array.Empty<GovernanceEvent>();
             next.rallyReports ??= Array.Empty<RallyReport>();
             next.tickets ??= Array.Empty<Ticket>();
+            next.mail ??= Array.Empty<Mail>();
+            ObserveConfig(next.config);
             next.blocked ??= Array.Empty<string>();
             next.actors ??= Array.Empty<Actor>();
             next.sites ??= Array.Empty<Site>();

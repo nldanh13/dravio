@@ -37,6 +37,9 @@ export function cleanText(value, { guild = false, freeChat = false } = {}) {
   return text;
 }
 
+// The badge shows "99+" beyond this; counting stops there.
+export const UNREAD_CAP = 99;
+
 function nickname(name) {
   try { return cleanText(name, { guild: true }); }
   catch { return 'Thủ lĩnh'; }
@@ -92,6 +95,9 @@ async function initialize(pool, contest, realmId, schedule, governance) {
         FOREIGN KEY (realm_id,guild_id) REFERENCES dravio_guilds
       );
       CREATE INDEX IF NOT EXISTS dravio_members_guild ON dravio_members (realm_id,guild_id);
+      -- Unread chat = messages after the reader's own mark. A new message
+      -- writes one row; only a reader who opens chat moves their mark.
+      ALTER TABLE dravio_members ADD COLUMN IF NOT EXISTS chat_read_at timestamptz;
       CREATE TABLE IF NOT EXISTS dravio_guild_log (
         realm_id text NOT NULL REFERENCES dravio_realms, guild_id uuid NOT NULL,
         event_id uuid NOT NULL DEFAULT gen_random_uuid(), actor uuid NOT NULL,
@@ -210,7 +216,8 @@ async function prune(pool, realmId, fence, contest, governance) {
 // Guild IDs are public within a realm. Chat history starts at admission.
 const view = `
   WITH me AS (
-    SELECT guild_id, joined_at FROM dravio_members WHERE realm_id=$1 AND account_id=$2
+    SELECT guild_id, joined_at, GREATEST(joined_at, chat_read_at) AS read_at
+    FROM dravio_members WHERE realm_id=$1 AND account_id=$2
   ), mine AS (
     SELECT guild_id,name FROM dravio_guilds WHERE realm_id=$1 AND guild_id=(SELECT guild_id FROM me)
   ), recent AS (
@@ -243,6 +250,11 @@ const view = `
           AND sent_at >= (SELECT joined_at FROM me) AND sent_at > now()-interval '30 days'
           AND NOT EXISTS (SELECT 1 FROM dravio_chat_blocks b WHERE b.realm_id=$1 AND b.actor=$2 AND b.target=sender)
           AND (preset OR $3) ORDER BY sent_at DESC LIMIT 30) c),'[]') AS chat,
+    (SELECT count(*)::int FROM (SELECT 1 FROM dravio_messages
+        WHERE realm_id=$1 AND guild_id=(SELECT guild_id FROM mine) AND sender<>$2
+          AND sent_at > (SELECT read_at FROM me) AND sent_at > now()-interval '30 days'
+          AND NOT EXISTS (SELECT 1 FROM dravio_chat_blocks b WHERE b.realm_id=$1 AND b.actor=$2 AND b.target=sender)
+          AND (preset OR $3) LIMIT ${UNREAD_CAP}) u) AS unread,
     COALESCE((SELECT json_agg(report ORDER BY report.at DESC,report.id)
       FROM (SELECT r.report_id AS id,floor(extract(epoch FROM r.resolved_at)) AS at,
           r.win,r.turns,r.hp,r.teams
@@ -391,7 +403,7 @@ export async function createAllianceService({ pool, redis, realmId, notify, prof
   async function snapshot(id) {
     const p = profile(id);
     if (!p || !(p.hq >= 5))
-      return { guildId: '', guildName: '', guilds: [], members: [], chat: [], guildLog: [], blocked: [], rallyReports: [], rally: null, freeChat: false };
+      return { guildId: '', guildName: '', guilds: [], members: [], chat: [], unread: 0, guildLog: [], blocked: [], rallyReports: [], rally: null, freeChat: false };
     async function read(db){
       const result=await db.query(view,[realmId,id,freeChat,fence]);
       if(!result.rowCount)deny('Phiên máy chủ đã hết hạn.');
@@ -503,7 +515,19 @@ export async function createAllianceService({ pool, redis, realmId, notify, prof
     // Invalidate only after commit. No names, IDs or chat contents on Redis.
     await invalidate();
   }
-  return { snapshot, action, observe, governanceTick, async close() {
+  // One fenced statement, no guild lock and no broadcast: only the reader's
+  // own row moves, and only forward to a message visible to them.
+  async function markRead(id, messageId) {
+    if (typeof messageId !== 'string' || !uuid.test(messageId)) deny('Tin nhắn không hợp lệ.');
+    await pool.query(`UPDATE dravio_members a SET chat_read_at=m.sent_at
+      FROM dravio_messages m
+      WHERE a.realm_id=$1 AND a.account_id=$2 AND m.realm_id=$1 AND m.message_id=$3
+        AND m.guild_id=a.guild_id AND m.sent_at>=a.joined_at AND m.sent_at>now()-interval '30 days'
+        AND m.sent_at>COALESCE(a.chat_read_at,'-infinity')
+        AND EXISTS (SELECT 1 FROM dravio_realms WHERE realm_id=$1 AND fence=$4)`,
+      [realmId, id, messageId, fence]);
+  }
+  return { snapshot, action, markRead, observe, governanceTick, async close() {
     clearInterval(cleanup);
     await cleaning;
     if (sub.isOpen) sub.destroy();

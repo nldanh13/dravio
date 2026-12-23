@@ -312,6 +312,7 @@ namespace Dravio.UI.Navigation
 
         void SupportView()
         {
+            MailLines();
             Line(_list, Loc.Get("ui.realm.cs.title"), true);
             if (!_frame.supportAvailable)
             {

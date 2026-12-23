@@ -771,11 +771,19 @@ namespace Dravio.Domain.Fixtures
             if (d.UseAction != "job.speedup") return "TARGET_INVALID";
             long now = _now();
             var job = _s.Jobs.Find(j => j.Id == Arg(payload, "target_id") && (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade));
-            if (job == null || job.EndAt <= now) return "TARGET_INVALID";
+            if (job == null) return "TARGET_INVALID";
             if (Arg(payload, "preview_id") == null) return "PREVIEW_EXPIRED";
             r.SettledAt = now;
-            r.ItemDelta[id] = -qty;
-            r.JobEndAt[job.Id] = Math.Max(now, job.EndAt - qty * d.Seconds);
+            // Remaining time is measured when the command is processed, not when
+            // the preview was shown: an ally's help or network delay may already
+            // have shortened the job. Done already: succeed and charge nothing.
+            // Otherwise charge only the items still needed; the last one may
+            // overshoot (the preview warned about that), never an extra item.
+            long remain = job.EndAt - now;
+            if (remain <= 0) return null;
+            int needed = (int)Math.Min(qty, (remain + d.Seconds - 1) / d.Seconds);
+            r.ItemDelta[id] = -needed;
+            r.JobEndAt[job.Id] = Math.Max(now, job.EndAt - needed * d.Seconds);
             return null;
         }
 
