@@ -101,6 +101,8 @@ jobs:
           # Android che game bằng lời nhắc "đang xem toàn màn hình" ở lần mở đầu tiên.
           adb shell settings put secure immersive_mode_confirmations confirmed
           adb shell settings put secure show_ime_with_hard_keyboard 1
+          # Máy ảo chậm hay báo "System UI isn't responding"; hộp thoại đó che game và nuốt phím.
+          adb shell settings put global hide_error_dialogs 1
           node Client/tools/play-android.mjs --new --shots android-shots
       - name: In ảnh thu nhỏ vào nhật ký
         # Có nơi chỉ đọc được nhật ký, không tải được tệp đính kèm. Giải mã: base64 -d.
