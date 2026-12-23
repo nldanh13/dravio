@@ -20,6 +20,14 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Khoảnh khắc nở trứng
+
+- Nhận rồng giờ mở lớp phủ toàn màn thay cho hộp thoại: nền tối 65%, trứng lắc hai nhịp, ánh vàng ấm bung ra, chân dung rồng con hiện rồi tới thẻ tên, độ hiếm, nguyên tố và nơi rồng vào. Dài 2,5 giây, chạm bất kỳ đâu hoặc Back để tua.
+- Đáy chỉ còn `Về đảo` và `Xem rồng`. Rồng vào Khu bảo tồn cũng mở được hồ sơ. Lai tiếp, tab Gen và Nuôi rồng đi từ màn Ấp trứng hoặc hồ sơ.
+- Chưa có ô đặt tên: `dragon.rename` mới là đề xuất trong `ux_action_additions.json`, chưa có contract P1.
+- "Giảm chuyển động" vào thẳng kết quả. Tiếng vỏ vỡ rồi tiếng chúc mừng (dùng lại cue lên cấp), mỗi tiếng một lần.
+- Test C# ngoài Unity và các lệnh kiểm tra tĩnh đã chạy. `HatchingRevealTests` (PlayMode), phần nhìn và nhịp **chưa chạy trong Unity Editor hay trên máy thật**.
+
 ### 23/12/2026 · Cửa sổ game nổi, nút nổi khối và hình ảnh cho PvE, Tiến trình
 
 - Màn con thu về 92% màn hình, khung gỗ viền kem, giấy có vân và bảng gỗ tiêu đề. Phía sau là đảo mờ tối 50%, chụp đúng một khung rồi tắt camera nên không vẽ 3D liên tục. Màn tạo thủ lĩnh giữ toàn màn.
@@ -68,6 +76,20 @@
 - Test mới: normal mềm và cạnh hộp, continuity nền, source shader/material budget; PlayMode so cache material và nền cua cát, chưa chạy Editor. GameData + freeze, asset-imports, toolchain, hygiene và static shader test PASS cục bộ; yêu cầu CI chạy .NET. Unity 6000.6.10f1 chưa render/compile shader trong môi trường này. Đo Frame Debugger/Profiler (cùng HQ, cùng góc camera, cùng replay PVE_004, 30 FPS; Windows, Vulkan và GLES3), kiểm màu LCD/OLED và shadow tier trước nghiệm thu. Không có ảnh frame nguồn `image_53e2a3` trong lượt này, chỉnh theo mô tả/source. Medium vẫn dùng hard realtime shadow nhẹ + contact shadow mềm, High soft, Low blob, chưa đo răng cưa thật.
 - CI PR #365 (commit 8ab8108b): 15/15 static gate, 976 .NET pass / 2 skip, 8 Node test pass, IslandServer/Realtime/Realm integration và closed-alpha soak 20 phiên/3 phút PASS; Unity EditMode/PlayMode bị skip do thiếu license. Đã hợp nhất nhật ký với thay đổi song song từ #363/#364, giữ toàn bộ code VFX/UI của main; chạy lại gate trên head tích hợp.
 - Kiểm tra lại head tích hợp `104c3826`: [GameData và tài liệu](https://github.com/nldanh13/dravio/actions/runs/51291501721) và [Realm/closed-alpha](https://github.com/nldanh13/dravio/actions/runs/51291501727) đều PASS; Unity runner không có license. Ba gate yêu cầu và 2 test shader nguồn PASS cục bộ trên snapshot tích hợp. Giữ ghi chú QA/VFX/UI mới của main.
+
+### 23/12/2026 · Sửa lỗi biên dịch CS0111 ở IslandWorld
+
+- PR #370 thêm `LateUpdate` vào `IslandWorld.cs` trong khi `DragonVisitPreview.cs` (cùng lớp partial) đã có sẵn một hàm. Nay chỉ còn một `LateUpdate`: gộp lại cụm công trình rồi gọi `FollowVisit` để camera theo rồng đi thăm, giao hàng.
+- Biên dịch thử ngoài Unity bằng thư viện tham chiếu cũ hơn: tái hiện đúng CS0111 trước khi sửa và hết lỗi sau khi sửa. **Chưa chạy trong Unity Editor.**
+
+### 23/12/2026 · Sửa AudioListener và giảm draw call đảo (QA island_zoom)
+
+- QA Windows báo island_zoom Low 222 draw / 100 SetPass, Medium 525 / 183; mục tiêu bắt buộc dưới 120 draw ở cả hai tier. Chỉ đổi render 3D, sở hữu listener và kiểm thử, không đổi ánh sáng, scene layout, animation, VFX, game rules hoặc freeze.
+- MainAudioListener đặt đúng một listener trên Main Camera lúc Boot (cả local/Android fail-closed), đảo và QA stage. Tắt listener cũ trước khi bật mới; Camera render có thể tắt khi mở màn con nhưng listener vẫn hoạt động. AudioDirector/IslandBattleAudio không tự thêm listener; bot giữ Main Camera khi đổi đảo/trận và thu cảnh báo audio listener, không lọc bỏ lỗi.
+- MeshKit islandShadow dùng 1 submesh, 1 material palette chung cho mỗi phần procedural thay cho N submesh/màu; màu đỉnh sRGB→Linear đúng một lần, cửa sổ giữ tint/emission theo đêm qua cờ alpha. Cache mesh theo shape + palette (gồm highlight; không nhân material theo actor); shader fallback/preview giữ đường cũ. Có thêm bộ nhớ mesh biến thể, cần đo peak RAM Android.
+- Mesh.CombineMeshes gộp body công trình tĩnh và contact shadow thành tối đa 4 cụm mỗi loại; giữ collider và transform gốc, bỏ body nhập FBX hoặc đang pop nâng cấp khỏi batch, dựng lại chỉ khi mesh/transform/thành viên đổi. Giữ gradient/rim, shader caster, ánh nắng và contact shadow; không thêm renderer theo đá/cây/hoa vì GroundDetails/Nature/ShoreRocks vốn đã gộp. Vòng chọn công trình dùng chung vật liệu palette thay cho một material mỗi nhà.
+- Cổng bot: >=120 là FAIL cho island_zoom cả Low/Medium; không đọc draw counter cũng FAIL; đọc lại SetPass từ CSV baseline để cảnh báo hồi quy. Test mới: cache/màu cửa sổ, collider và batch, listener khi camera render tắt, cổng 119/120 + baseline SetPass (.NET và Unity).
+- Trên snapshot có main #367 + patch: asset-imports 89 ảnh/0 audio PASS, culture PASS, GameData 114 JSON + freeze PASS, toolchain/hygiene/Unity API/6/lifetime PASS, 3/3 test Node shader PASS. Không có Unity Editor/license hoặc thiết bị trong môi trường làm việc; chưa đo lại FPS/draw/SetPass thực, chưa xác nhận dưới 120. Chạy lại Dravio → Kiểm thử → Chạy tất cả kiểm thử trên Windows, giữ baseline cũ và so hai dòng island_zoom trong performance.csv, kiểm màu/đêm/chọn/nâng cấp/zoom và tiếp tục đo Vulkan/GLES3.
 
 ### 23/12/2026 · Sửa 5 lỗi bố cục thấy trên ảnh chụp Unity
 

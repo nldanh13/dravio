@@ -156,7 +156,7 @@ namespace Dravio.Domain.Presenters
         public static HatchRevealVM Reveal(DragonState d, bool preserved, bool newCodex, Lang lang, P1Rules rules)
         {
             var sp = rules.Species.Get(d.SpeciesId);
-            var vm = new HatchRevealVM
+            return new HatchRevealVM
             {
                 TitleText = Loc.Get("ui.reveal.title", lang),
                 NameText = d.SpeciesName.Get(lang),
@@ -167,13 +167,11 @@ namespace Dravio.Domain.Presenters
                 FamilyText = sp != null && rules.Species.Families.TryGetValue(sp.FamilyId, out var f) ? Loc.Format("ui.hatch.family", lang, ("f", f)) : null,
                 NewCodex = newCodex,
                 NewCodexText = newCodex ? Loc.Get("ui.reveal.new_codex", lang) : null,
-                PreservedText = preserved ? Loc.Get("ui.reveal.preserved", lang) : null,
-                Primary = new ActionVM { UxId = "reveal.home", LabelText = Loc.Get("ui.result.home", lang), Target = "island" },
+                Preserved = preserved,
+                DestinationText = Loc.Get(preserved ? "ui.reveal.preserved" : "ui.reveal.active", lang),
+                Profile = new ActionVM { UxId = "reveal.profile", LabelText = Loc.Get("ui.reveal.profile", lang), Target = "dragon_profile?id=" + d.Id },
+                Home = new ActionVM { UxId = "reveal.home", LabelText = Loc.Get("ui.result.home", lang), Target = "island" },
             };
-            // Rồng trong khu bảo tồn chưa có hồ sơ trên đảo (màn bảo tồn chưa dựng).
-            if (!preserved)
-                vm.Profile = new ActionVM { UxId = "reveal.profile", LabelText = Loc.Get("ui.reveal.profile", lang), Target = "dragon_profile?id=" + d.Id };
-            return vm;
         }
     }
 }

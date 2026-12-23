@@ -41,6 +41,7 @@ namespace Dravio.UI.World
                 ClearCelebrations();
             }
             _buildingRoot.gameObject.SetActive(visible);
+            if (visible) RefreshBuildingBatch();
             _dragonRoot.gameObject.SetActive(visible);
             if (Leader != null) Leader.gameObject.SetActive(visible);
             if (_waves != null) _waves.SetActive(visible);
@@ -121,6 +122,8 @@ namespace Dravio.UI.World
         readonly Dictionary<string, WorldBuilding> _buildings = new Dictionary<string, WorldBuilding>();
         readonly Dictionary<string, WorldDragon> _dragons = new Dictionary<string, WorldDragon>();
         Transform _buildingRoot;
+        IslandBuildingBatch _buildingBatch;
+        bool _buildingBatchDirty;
         Transform _dragonRoot;
         string _selected;
         bool _ownsCamera;
@@ -165,6 +168,7 @@ namespace Dravio.UI.World
             _details = GroundDetails.Create(transform, size, _authoritative ? size : open, NatureSeed + 23, _organic.LandMaterial);
             _buildingRoot = new GameObject("Buildings").transform;
             _buildingRoot.SetParent(transform, false);
+            _buildingBatch = new IslandBuildingBatch(_buildingRoot);
             _dragonRoot = new GameObject("Dragons").transform;
             _dragonRoot.SetParent(transform, false);
 
@@ -176,13 +180,8 @@ namespace Dravio.UI.World
         public DayNightLight DayNight { get; private set; }
         void SetupCamera(Vector3 center)
         {
-            var cam = UnityEngine.Camera.main;
-            if (cam == null)
-            {
-                cam = new GameObject("Main Camera").AddComponent<UnityEngine.Camera>();
-                cam.tag = "MainCamera";
-                _ownsCamera = true;
-            }
+            var cam = MainAudioListener.GetOrCreate(out _ownsCamera);
+            cam.enabled = true;
             cam.clearFlags = CameraClearFlags.SolidColor;
             Camera = cam.GetComponent<IslandCamera>();
             if (Camera == null) Camera = cam.gameObject.AddComponent<IslandCamera>();
@@ -200,6 +199,7 @@ namespace Dravio.UI.World
         {
             HideGhost();
             HideBush();
+            _buildingBatch?.Dispose();
             // OrganicIslandMesh owns the generated grid mesh/material.
             if (Camera != null)
             {
@@ -225,7 +225,7 @@ namespace Dravio.UI.World
             // Đổi skin (thanh Dev) hoặc mẫu thủ lĩnh thì dựng lại để dùng model mới.
             if (_buildingSkin != Skin.Id || _builtLeader != LeaderModel)
             {
-                foreach (var b in _buildings.Values) Destroy(b.gameObject);
+                foreach (var b in _buildings.Values) { b.gameObject.SetActive(false); Destroy(b.gameObject); }
                 _buildings.Clear();
                 _buildingSkin = Skin.Id;
                 _builtLeader = LeaderModel;
@@ -263,6 +263,7 @@ namespace Dravio.UI.World
                 _buildings.Remove(id);
             }
             _selected = selectedId;
+            RefreshBuildingBatch();
             RefreshGroundDetails();
             FrameBuiltAreaOnce();
 
@@ -288,6 +289,22 @@ namespace Dravio.UI.World
             }
             RefreshIcons();
         }
+
+        internal void InvalidateBuildingBatch() => _buildingBatchDirty = true;
+        void RefreshBuildingBatch()
+        {
+            if (!SceneVisible || _buildingBatch == null) return;
+            _buildingBatchDirty = false;
+            _buildingBatch.Refresh(_buildings.Values);
+        }
+        void LateUpdate()
+        {
+            if (_buildingBatchDirty) RefreshBuildingBatch();
+            FollowVisit();
+        }
+
+        // Implemented in DragonVisitPreview.cs; the call compiles away where that file is excluded.
+        partial void FollowVisit();
 
         bool _framedBuiltArea;
 
@@ -763,7 +780,11 @@ namespace Dravio.UI.World
         int _footprint;
         float _top = 1.5f;
         Transform _model;
-        MeshRenderer _procModel;
+        MeshRenderer _procModel, _staticContact;
+        IslandWorld _world;
+        // Pop animation remains independent until its original pose is restored.
+        internal MeshRenderer StaticBatchModel => _pop <= 0 ? _procModel : null;
+        internal MeshRenderer StaticContact => _staticContact;
         ModelView _builderModel;
         BoxCollider _hit;
         GameObject _scaffold;
@@ -812,6 +833,7 @@ namespace Dravio.UI.World
             var go = new GameObject("Bld_" + vm.BuildingId);
             go.transform.SetParent(parent, false);
             var wb = go.AddComponent<WorldBuilding>();
+            wb._world = parent.GetComponentInParent<IslandWorld>();
             wb.Id = vm.BuildingId;
             wb._type = vm.TypeId;
             wb._footprint = vm.Footprint;
@@ -823,8 +845,8 @@ namespace Dravio.UI.World
             go.transform.localPosition = wb.Center;
 
             // Bóng đĩa rộng hơn chân một chút, lệch theo hướng nắng.
-            WorldKit.ContactShadow(go.transform, new Vector2(0.30f, -0.30f), new Vector2(f * 1.35f, f * 1.2f));
-            wb._select = WorldKit.Flat("Select", go.transform, new Vector3(0, 0.03f, 0), f + 0.6f, WorldKit.Pal("select", "#F2C94C", 0.85f), WorldKit.RingTexture());
+            wb._staticContact = WorldKit.ContactShadow(go.transform, new Vector2(0.30f, -0.30f), new Vector2(f * 1.35f, f * 1.2f)).GetComponent<MeshRenderer>();
+            wb._select = WorldKit.BuildingSelection(go.transform, f + 0.6f);
 
             // Collider cả khối theo chân công trình để chạm dễ (≥ 48 dp ở zoom xa), không theo từng mảnh mô hình.
             wb._hit = go.AddComponent<BoxCollider>();
@@ -877,7 +899,7 @@ namespace Dravio.UI.World
         void Rebuild(int level)
         {
             _level = level;
-            if (_model != null) Destroy(_model.gameObject);
+            if (_model != null) { _model.gameObject.SetActive(false); Destroy(_model.gameObject); }
             _procModel = null;
             _chimney = null;
             int lv = Mathf.Clamp(level, 1, 12);
@@ -979,7 +1001,11 @@ namespace Dravio.UI.World
                 _pop -= Time.deltaTime;
                 float k = DisplaySettings.ReducedMotion ? 0 : Mathf.Sin(Mathf.Clamp01(1f - _pop / 0.6f) * Mathf.PI) * 0.12f;
                 _model.localScale = new Vector3(1f - k * 0.4f, 1f + k, 1f - k * 0.4f);
-                if (_pop <= 0) _model.localScale = Vector3.one;
+                if (_pop <= 0)
+                {
+                    _model.localScale = Vector3.one;
+                    _world?.InvalidateBuildingBatch();
+                }
             }
             if (!_scaffold.activeSelf) return;
             if (DisplaySettings.ReducedMotion) { ResetBuilderPose(); return; }
@@ -1023,7 +1049,11 @@ namespace Dravio.UI.World
         void OnDisable()
         {
             // Don't leave a partly scaled upgrade pose in the suspended scene.
-            if (_pop > 0 && _model != null) _model.localScale = Vector3.one;
+            if (_pop > 0 && _model != null)
+            {
+                _model.localScale = Vector3.one;
+                _world?.InvalidateBuildingBatch();
+            }
             _pop = 0;
             ResetBuilderPose();
         }

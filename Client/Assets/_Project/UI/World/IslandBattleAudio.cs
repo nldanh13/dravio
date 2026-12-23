@@ -105,7 +105,7 @@ namespace Dravio.UI.World
         {
             if (_disposed || _paused || _root == null || !_root.activeInHierarchy ||
                 Application.isBatchMode || !Application.isFocused || AudioListener.pause ||
-                SettingsStore.Current.MuteAll || Volume(cue) <= 0 || !Enabled) return;
+                SettingsStore.Current.MuteAll || Volume(cue) <= 0 || !Enabled || !MainAudioListener.Ready()) return;
             double now = AudioSettings.dspTime;
             if (now < _next && cue <= _last) return;
             if (_voices[0] == null) Prepare();
@@ -124,10 +124,6 @@ namespace Dravio.UI.World
 
         void Prepare()
         {
-            // A generated Boot scene often has no listener at all. Reuse a
-            // scene listener if one is active and leave it alone on disposal.
-            var listeners = Object.FindObjectsByType<AudioListener>();
-            if (!Array.Exists(listeners, l => l.isActiveAndEnabled)) _root.AddComponent<AudioListener>();
             for (int i = 0; i < _voices.Length; ++i)
             {
                 var voice = _voices[i] = _root.AddComponent<AudioSource>();

@@ -44,6 +44,13 @@ namespace Dravio.UI.Screens
         public Action<RectTransform, GameContext> BuildHead;
         /// <summary>Lề và khe dọc hẹp hơn, chừa chiều cao cho thân nhiều số liệu.</summary>
         public bool Compact;
+        /// <summary>
+        /// Cảnh toàn màn tự dựng thay cho hộp (khoảnh khắc nở trứng): vẫn xếp hàng, chặn chạm và nhận Back như mọi hộp L4,
+        /// nhưng không có khung và không dựng lại khi kho đổi.
+        /// </summary>
+        public Action<RectTransform, GameContext> BuildStage;
+        /// <summary>Back của máy: trả true nếu cảnh đã tự xử lý (tua nhanh), false thì đóng như thường.</summary>
+        public Func<bool> OnBack;
     }
 
     public sealed class DialogView : MonoBehaviour
@@ -61,6 +68,11 @@ namespace Dravio.UI.Screens
             Ui.Stretch(host);
             var view = host.gameObject.AddComponent<DialogView>();
             view._spec = spec;
+            if (spec.BuildStage != null)
+            {
+                spec.BuildStage(host, ctx);
+                return view;
+            }
 
             // Nền mờ 55% chặn chạm lớp dưới; chạm nền = đóng nếu hộp cho phép.
             var scrim = Ui.Image(host, "Scrim", Tokens.BgScrim, 0, raycast: true);
@@ -149,6 +161,7 @@ namespace Dravio.UI.Screens
 
         public void Refresh(GameContext ctx)
         {
+            if (_spec.BuildStage != null) return;
             if (_body != null && _spec.BuildBody != null)
             {
                 Clear(_body);

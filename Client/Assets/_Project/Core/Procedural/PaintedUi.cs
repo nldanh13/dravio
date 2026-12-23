@@ -77,6 +77,101 @@ namespace Dravio.Core.Procedural
             px[at + 3] = ToByte(a);
         }
 
+        public const int EggWidth = 160, EggHeight = 200, RaysSize = 256;
+
+        /// <summary>Khoảng cách gần đúng tới mép trứng (dp ảnh, dương ở trong). Đầu nhọn quay lên.</summary>
+        static float EggInside(int x, int y, out float u, out float v)
+        {
+            u = ((x + 0.5f) / EggWidth * 2 - 1) * 1.04f;
+            v = ((y + 0.5f) / EggHeight * 2 - 1) * 1.04f;
+            float w = 0.98f * (1 - 0.17f * v);
+            return (1 - MathF.Sqrt(u / w * (u / w) + v * v)) * EggWidth / 2;
+        }
+
+        /// <summary>Vỏ trứng kem ấm có khối sáng tối.</summary>
+        public static byte[] EggShell()
+        {
+            var px = new byte[EggWidth * EggHeight * 4];
+            for (int y = 0; y < EggHeight; y++)
+            for (int x = 0; x < EggWidth; x++)
+            {
+                float inside = EggInside(x, y, out float u, out float v);
+                float lit = Clamp01(0.62f - 0.34f * u + 0.3f * v);
+                float shine = Step(0.34f, 0.05f, MathF.Sqrt((u + 0.36f) * (u + 0.36f) * 1.6f + (v - 0.42f) * (v - 0.42f)));
+                float rim = Step(9, 0, inside) * 0.16f;
+                float grain = 0.02f * (Noise(x / 7f, y / 7f, 0, 0, 23) - 0.5f);
+                Put(px, (y * EggWidth + x) * 4, 0.84f + 0.16f * lit + 0.1f * shine - rim + grain,
+                    0.70f + 0.25f * lit + 0.12f * shine - rim * 1.3f + grain, 0.52f + 0.32f * lit + 0.2f * shine - rim * 1.5f + grain,
+                    Clamp01(inside + 0.5f));
+            }
+            return px;
+        }
+
+        static readonly float[] EggSpotData =
+            { -0.52f, -0.28f, 0.17f, 0.10f, -0.52f, 0.21f, 0.55f, -0.08f, 0.15f, -0.08f, 0.02f, 0.12f, -0.38f, 0.40f, 0.12f, 0.30f, 0.44f, 0.16f, -0.02f, 0.70f, 0.09f, -0.30f, -0.72f, 0.12f, 0.56f, -0.50f, 0.10f };
+
+        /// <summary>Đốm trên vỏ, trắng để nơi gọi tô theo nguyên tố.</summary>
+        public static byte[] EggSpots()
+        {
+            var px = new byte[EggWidth * EggHeight * 4];
+            for (int y = 0; y < EggHeight; y++)
+            for (int x = 0; x < EggWidth; x++)
+            {
+                float inside = EggInside(x, y, out float u, out float v), a = 0;
+                for (int i = 0; i < EggSpotData.Length; i += 3)
+                {
+                    float dx = u - EggSpotData[i], dy = (v - EggSpotData[i + 1]) * EggHeight / EggWidth;
+                    a = MathF.Max(a, Clamp01((EggSpotData[i + 2] - MathF.Sqrt(dx * dx + dy * dy)) * 40 + 0.5f));
+                }
+                Put(px, (y * EggWidth + x) * 4, 1, 1, 1, a * Clamp01(inside - 1));
+            }
+            return px;
+        }
+
+        static readonly float[] EggCrackData =
+        {
+            -0.92f, 0.10f, -0.66f, -0.06f, -0.44f, 0.16f, -0.20f, -0.08f, 0.04f, 0.18f, 0.26f, -0.04f, 0.50f, 0.17f, 0.70f, 0.00f, 0.92f, 0.12f,
+        };
+
+        /// <summary>Vết nứt chạy ngang vỏ và hai nhánh ngắn, trắng để nơi gọi tô.</summary>
+        public static byte[] EggCrack()
+        {
+            var px = new byte[EggWidth * EggHeight * 4];
+            for (int y = 0; y < EggHeight; y++)
+            for (int x = 0; x < EggWidth; x++)
+            {
+                float inside = EggInside(x, y, out float u, out float v), d = 9;
+                for (int i = 0; i + 3 < EggCrackData.Length; i += 2)
+                    d = MathF.Min(d, Segment(u, v, EggCrackData[i], EggCrackData[i + 1], EggCrackData[i + 2], EggCrackData[i + 3]));
+                d = MathF.Min(d, Segment(u, v, -0.44f, 0.16f, -0.34f, 0.38f));
+                d = MathF.Min(d, Segment(u, v, 0.26f, -0.04f, 0.20f, -0.30f));
+                Put(px, (y * EggWidth + x) * 4, 1, 1, 1, Clamp01(2.2f - d * EggWidth / 2) * Clamp01(inside));
+            }
+            return px;
+        }
+
+        static float Segment(float x, float y, float ax, float ay, float bx, float by)
+        {
+            float dx = bx - ax, dy = by - ay, t = Clamp01(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy));
+            float ex = x - ax - dx * t, ey = (y - ay - dy * t) * EggHeight / EggWidth;
+            return MathF.Sqrt(ex * ex + ey * ey);
+        }
+
+        /// <summary>Chùm tia nắng mềm tỏa từ tâm, trắng, tắt hẳn trước mép ảnh.</summary>
+        public static byte[] Rays()
+        {
+            var px = new byte[RaysSize * RaysSize * 4];
+            for (int y = 0; y < RaysSize; y++)
+            for (int x = 0; x < RaysSize; x++)
+            {
+                float u = (x + 0.5f) / RaysSize * 2 - 1, v = (y + 0.5f) / RaysSize * 2 - 1;
+                float r = MathF.Sqrt(u * u + v * v), angle = MathF.Atan2(v, u);
+                float beam = Step(-0.1f, 0.9f, MathF.Cos(angle * 12) + 0.35f * MathF.Cos(angle * 5 + 1));
+                Put(px, (y * RaysSize + x) * 4, 1, 1, 1, beam * Step(0.12f, 0.34f, r) * Step(1, 0.35f, r));
+            }
+            return px;
+        }
+
         struct Rgb
         {
             public float R, G, B;

@@ -1,12 +1,15 @@
 // Built-in pipeline, opaque procedural island pieces. No extra outline pass,
 // texture, additional lights or renderer. Material Color properties arrive in
-// the active color space through Unity (vertex colors use a different shader).
+// the active color space through Unity; island vertex palette comes in sRGB.
 Shader "Dravio/PaintedSolid"
 {
     Properties
     {
         _Color ("Palette", Color) = (1,1,1,1)
         _EmissionColor ("Window emission", Color) = (0,0,0,0)
+        _VertexPalette ("Use vertex palette", Float) = 0
+        _WindowColor ("Window palette", Color) = (1,1,1,1)
+        _WindowEmission ("Window glow", Color) = (0,0,0,0)
     }
     SubShader
     {
@@ -30,10 +33,14 @@ Shader "Dravio/PaintedSolid"
                 UNITY_DEFINE_INSTANCED_PROP(float4, _EmissionColor)
             UNITY_INSTANCING_BUFFER_END(Paint)
 
+            half _VertexPalette;
+            half4 _WindowColor, _WindowEmission;
+
             struct appdata
             {
                 float4 vertex : POSITION;
                 float3 normal : NORMAL;
+                float4 color : COLOR; // RGB = skin sRGB, A = window flag
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
             struct v2f
@@ -55,7 +62,18 @@ Shader "Dravio/PaintedSolid"
                 half h = saturate(v.vertex.y * .28 + .5);
                 half top = saturate(n.y * .5 + .5);
                 half3 paint = lerp(half3(.94,.87,.78), half3(1.05,1.03,.95), .65 * top + .35 * h);
-                half3 albedo = UNITY_ACCESS_INSTANCED_PROP(Paint, _Color).rgb * paint;
+                half3 baseColor = UNITY_ACCESS_INSTANCED_PROP(Paint, _Color).rgb;
+                half3 emission = UNITY_ACCESS_INSTANCED_PROP(Paint, _EmissionColor).rgb;
+                if (_VertexPalette > .5)
+                {
+                    half3 vertexPalette = v.color.rgb;
+                    #ifndef UNITY_COLORSPACE_GAMMA
+                    vertexPalette = GammaToLinearSpace(vertexPalette);
+                    #endif
+                    baseColor = lerp(vertexPalette, _WindowColor.rgb, v.color.a);
+                    emission = _WindowEmission.rgb * v.color.a;
+                }
+                half3 albedo = baseColor * paint;
                 half3 ambient = lerp(unity_AmbientEquator.rgb, unity_AmbientSky.rgb, saturate(n.y));
                 ambient = lerp(ambient, unity_AmbientGround.rgb, saturate(-n.y));
                 half ndl = saturate(dot(n, normalize(_WorldSpaceLightPos0.xyz)));
@@ -65,7 +83,7 @@ Shader "Dravio/PaintedSolid"
                 half rim = edge * edge * edge * (.04 + .08 * top);
                 o.ambient = albedo * max(ambient * .82, half3(.22,.22,.22));
                 o.direct = albedo * _LightColor0.rgb * (.53 * ndl + rim);
-                o.emission = UNITY_ACCESS_INSTANCED_PROP(Paint, _EmissionColor).rgb;
+                o.emission = emission;
                 TRANSFER_SHADOW(o);
                 UNITY_TRANSFER_FOG(o,o.pos);
                 return o;

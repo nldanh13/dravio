@@ -8,14 +8,36 @@ using UnityEngine.Rendering;
 namespace Dravio.UI.World
 {
     /// <summary>
-    /// Đổi <see cref="ProcMesh"/> (Core, không Unity) thành Mesh Unity: mỗi khóa màu một submesh, pháp tuyến phẳng
-    /// (mỗi tam giác đỉnh riêng) để có mặt cắt low-poly. Mesh được giữ lại theo khóa dựng (loại nhà + cỡ + cấp,
+    /// Đổi <see cref="ProcMesh"/> (Core, không Unity) thành Mesh Unity. Đảo dùng một submesh với màu đỉnh;
+    /// preview giữ submesh riêng theo khóa màu. Pháp tuyến mềm nhưng giữ cạnh gấp. Mesh được giữ lại theo khóa dựng (loại nhà + cỡ + cấp,
     /// họ rồng + tuổi…) nên nhiều công trình/rồng cùng dáng dùng chung một mesh.
     /// Màu đi qua bảng màu skin (<c>color.world.mat.*</c>, <c>color.world.hum.*</c>…), art thay màu không cần sửa mã.
     /// </summary>
     public static class MeshKit
     {
-        sealed class Entry { public Mesh Mesh; public string[] Keys; }
+        sealed class Entry
+        {
+            public Mesh Mesh;
+            public string[] Keys;
+            public int[] Counts;
+            public readonly List<PaletteVariant> Palettes = new List<PaletteVariant>();
+        }
+        sealed class PaletteVariant { public Mesh Mesh; public Color[] Colors; }
+        static readonly Dictionary<Mesh, Entry> PaletteOwners = new Dictionary<Mesh, Entry>();
+        static Material _islandPalette;
+        internal static Material IslandPalette
+        {
+            get
+            {
+                if (_islandPalette != null) return _islandPalette;
+                var shader = Shader.Find("Dravio/PaintedSolid");
+                if (shader == null || !shader.isSupported) return null;
+                _islandPalette = new Material(shader) { name = "dravio_island_vertex_palette", enableInstancing = SystemInfo.supportsInstancing };
+                _islandPalette.SetFloat("_VertexPalette", 1);
+                ApplyWindow(Mathf.Max(0, _night < 0 ? Dravio.UI.Kit.NightBorder.Level : _night));
+                return _islandPalette;
+            }
+        }
 
         static readonly Dictionary<string, Entry> Cache = new Dictionary<string, Entry>();
 
@@ -26,6 +48,7 @@ namespace Dravio.UI.World
             var mesh = new Mesh { name = cacheKey ?? "proc" };
             var verts = new List<Vector3>();
             var keys = new List<string>();
+            var counts = new List<int>();
             foreach (var k in pm.Keys)
                 foreach (var p in pm.Parts[k]) verts.Add(new Vector3(p.X, p.Y, p.Z));
             if (verts.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
@@ -39,11 +62,12 @@ namespace Dravio.UI.World
                 for (int i = 0; i < n; i++) idx[i] = start + i;
                 mesh.SetTriangles(idx, sub++, false);
                 keys.Add(k);
+                counts.Add(n);
                 start += n;
             }
             SoftenTriangleNormals(mesh);
             mesh.RecalculateBounds();
-            e = new Entry { Mesh = mesh, Keys = keys.ToArray() };
+            e = new Entry { Mesh = mesh, Keys = keys.ToArray(), Counts = counts.ToArray() };
             if (cacheKey != null) Cache[cacheKey] = e;
             return e;
         }
@@ -69,7 +93,8 @@ namespace Dravio.UI.World
             go.AddComponent<MeshFilter>().sharedMesh = e.Mesh;
             var r = go.AddComponent<MeshRenderer>();
             IslandAtmosphere.Caster(r, islandShadow);
-            Paint(r, e.Keys, color);
+            if (islandShadow && IslandPalette != null) PaintPalette(r, e, color);
+            else Paint(r, e.Keys, color);
             return r;
         }
 
@@ -77,8 +102,52 @@ namespace Dravio.UI.World
         public static void Paint(MeshRenderer r, Func<string, Color> color)
         {
             var mesh = r.GetComponent<MeshFilter>().sharedMesh;
+            if (PaletteOwners.TryGetValue(mesh, out var owner))
+            {
+                PaintPalette(r, owner, color);
+                return;
+            }
             foreach (var e in Cache.Values)
                 if (e.Mesh == mesh) { Paint(r, e.Keys, color); return; }
+        }
+
+        // One material and one submesh per rigid model/part, independent of
+        // palette count. Shared variants are immutable: selecting a dragon or
+        // building swaps the mesh, never recolors another actor or allocates a material.
+        static void PaintPalette(MeshRenderer r, Entry e, Func<string, Color> color)
+        {
+            var palette = new Color[e.Keys.Length];
+            for (int k = 0; k < palette.Length; k++)
+            {
+                var c = e.Keys[k] == "window" ? Color.white : color(e.Keys[k]);
+                c.a = e.Keys[k] == "window" ? 1f : 0f;
+                palette[k] = c;
+            }
+            Mesh mesh = null;
+            foreach (var variant in e.Palettes)
+            {
+                bool match = variant.Mesh != null;
+                for (int k = 0; match && k < palette.Length; k++) match = variant.Colors[k].Equals(palette[k]);
+                if (match) { mesh = variant.Mesh; break; }
+            }
+            if (mesh == null)
+            {
+                mesh = UnityEngine.Object.Instantiate(e.Mesh);
+                mesh.name = e.Mesh.name + " (vertex palette)";
+                var colors = new Color[mesh.vertexCount];
+                var indices = new int[mesh.vertexCount];
+                int at = 0;
+                for (int k = 0; k < palette.Length; k++)
+                    for (int end = at + e.Counts[k]; at < end; at++)
+                    { colors[at] = palette[k]; indices[at] = at; }
+                mesh.subMeshCount = 1;
+                mesh.SetTriangles(indices, 0, false);
+                mesh.colors = colors; // sRGB, converted exactly once in the shader
+                e.Palettes.Add(new PaletteVariant { Mesh = mesh, Colors = palette });
+                PaletteOwners[mesh] = e;
+            }
+            r.GetComponent<MeshFilter>().sharedMesh = mesh;
+            r.sharedMaterial = IslandPalette;
         }
 
         static void Paint(MeshRenderer r, string[] keys, Func<string, Color> color)
@@ -90,6 +159,7 @@ namespace Dravio.UI.World
 
         static Material _window;
         static float _night = -1;
+        static string _windowSkin;
 
         /// <summary>Vật liệu cửa sổ dùng chung: ban đêm sáng đèn vàng ấm (phát sáng), ban ngày là kính xanh.</summary>
         static Material Window()
@@ -106,10 +176,23 @@ namespace Dravio.UI.World
         /// <summary>Mức đêm 0 … 1 cho cửa sổ nhà (gọi từ <see cref="DayNightLight"/>).</summary>
         public static void SetNight(float level)
         {
-            if (_window == null || Mathf.Abs(level - _night) < 0.002f) return;
+            if (Mathf.Abs(level - _night) < 0.002f && _windowSkin == Skin.Id) return;
             _night = level;
+            _windowSkin = Skin.Id;
+            ApplyWindow(level);
+        }
+
+        static void ApplyWindow(float level)
+        {
             var glow = WorldKit.Pal("window_glow", "#FFD27A");
-            _window.color = Color.Lerp(WorldKit.Pal("mat.window", "#9ED4E8"), glow, level);
+            var tint = Color.Lerp(WorldKit.Pal("mat.window", "#9ED4E8"), glow, level);
+            if (_islandPalette != null)
+            {
+                _islandPalette.SetColor("_WindowColor", tint);
+                _islandPalette.SetColor("_WindowEmission", glow * (.9f * level));
+            }
+            if (_window == null) return;
+            _window.color = tint;
             if (_window.HasProperty("_EmissionColor"))
             {
                 // PaintedSolid has an always-present zero-by-default emission
