@@ -1,7 +1,7 @@
 // Closed P1 alpha: a dedicated private directory and a fixed invitation roster.
 // No client-supplied path, user-controlled metric label or shared profile.
 import { createHash } from 'node:crypto';
-import { lstatSync, realpathSync, readFileSync, existsSync, mkdirSync, rmdirSync } from 'node:fs';
+import { lstatSync, realpathSync, readFileSync, existsSync, mkdirSync, rmdirSync, readdirSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 
 export const hash = value => createHash('sha256').update(value).digest('hex');
@@ -45,7 +45,13 @@ export function validateProfiles(root, tokens) {
   const profiles = join(root, 'profiles');
   if (!existsSync(profiles)) mkdirSync(profiles, { mode: 0o700 });
   privatePath(profiles, true);
-  for (const directory of tokens.values()) {
+  const all = new Set([...readdirSync(profiles).map(id => {
+    if (!validId(id)) throw Error('Invalid profile directory');
+    return join(profiles, id);
+  }), ...tokens.values()]);
+  // Preserve profiles from revoked invites, and keep backup size bounded.
+  if (all.size > maxPlayers) throw Error('Profile capacity exceeded');
+  for (const directory of all) {
     // Dangling symlinks still cause mkdir to fail; existing links are rejected.
     if (!existsSync(directory)) mkdirSync(directory, { mode: 0o700 });
     privatePath(directory, true);

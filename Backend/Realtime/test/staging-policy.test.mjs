@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { bucket, exclusive, hash, roster, validateProfiles } from '../staging.mjs';
 import { backup, restore } from '../staging-backup.mjs';
 
-test('closed roster rejects duplicate/unknown keys, path injection and public permissions', t => {
+test('closed roster rejects duplicate/unknown keys, path injection and public permissions', { skip: process.platform === 'win32' }, t => {
   const parent = mkdtempSync(join(tmpdir(), 'alpha-policy-'));
   t.after(() => rmSync(parent, { recursive: true, force: true }));
   const root = join(parent, 'live');
@@ -29,7 +29,7 @@ test('closed roster rejects duplicate/unknown keys, path injection and public pe
   }
 });
 
-test('bounded bucket recovers on monotonic time; backup refuses live writer, corruption and overwrite', t => {
+test('bounded bucket recovers on monotonic time; backup refuses live writer, corruption and overwrite', { skip: process.platform === 'win32' }, t => {
   let time = 10;
   const take = bucket(2,1,()=>time);
   assert.ok(take()); assert.ok(take()); assert.ok(!take());
