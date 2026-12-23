@@ -5,6 +5,8 @@ extends RefCounted
 const URL_ENV: String = "DRAVIO_REALTIME_URL"
 const TOKEN_ENV: String = "DRAVIO_REALTIME_TOKEN"
 const URL_SETTING: String = "dravio/server/origins"
+## Bản Android mang sẵn địa chỉ máy chủ; tools/build-android.mjs ghi tệp này lúc xuất rồi xóa.
+const BUILT_IN: String = "res://data/server_origins.txt"
 const SAVE_PATH: String = "user://server.cfg"
 const MAX_ORIGINS: int = 4
 
@@ -17,7 +19,7 @@ static func load_config() -> ServerConfig:
 	var url: String = OS.get_environment(URL_ENV)
 	config.token = OS.get_environment(TOKEN_ENV)
 	if url.is_empty():
-		url = str(ProjectSettings.get_setting(URL_SETTING, ""))
+		url = FileAccess.get_file_as_string(BUILT_IN) if FileAccess.file_exists(BUILT_IN) else str(ProjectSettings.get_setting(URL_SETTING, ""))
 	var saved: ConfigFile = ConfigFile.new()
 	if config.token.is_empty() and saved.load(SAVE_PATH) == OK:
 		config.token = str(saved.get_value("server", "token", ""))

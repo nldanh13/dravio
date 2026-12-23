@@ -9,9 +9,14 @@ var _failed: bool = false
 
 
 func _ready() -> void:
-	var args: PackedStringArray = OS.get_cmdline_user_args()
-	if args.size() > 1:
-		_shots = args[1]
+	for arg: String in OS.get_cmdline_user_args():
+		match arg.get_slice("=", 0):
+			"lang":
+				I18n.set_language(arg.get_slice("=", 1))
+			"cutout":
+				SafeArea.simulated_left = arg.get_slice("=", 1).to_float()
+			"shots":
+				_shots = arg.get_slice("=", 1)
 	get_tree().create_timer(LIMIT_SECONDS).timeout.connect(_fail.bind("Timed out"))
 	Session.command_rejected.connect(func(code: String) -> void: _fail("Rejected: " + code))
 	_main = (load("res://scenes/Main.tscn") as PackedScene).instantiate()
@@ -41,6 +46,7 @@ func _tutorial() -> void:
 				field.text = "Mộc Lan"
 				field.text_changed.emit(field.text)
 				await _shot("TUT_003_ready")
+				await _keyboard(field)
 				await _press(I18n.t("ui.godot.start"))
 			"TUT_011":
 				await _press(I18n.t("ui.godot.done"))
@@ -56,9 +62,27 @@ func _tutorial() -> void:
 				_fail("Tapping did not finish " + step.id)
 
 
+## Bàn phím ảo che nửa dưới màn hình: ô tên phải trượt lên trên nó, rồi về chỗ cũ khi bàn phím đóng.
+func _keyboard(field: LineEdit) -> void:
+	var home: float = field.global_position.y
+	field.grab_focus()
+	KeyboardLift.simulated_height = DisplayServer.window_get_size().y / 2
+	await _wait(0.3)
+	await _shot("TUT_003_keyboard")
+	if DisplayServer.window_get_size().y > 0 and field.get_global_rect().end.y > get_viewport().get_visible_rect().size.y / 2:
+		_fail("The keyboard covers the name field")
+	KeyboardLift.simulated_height = 0
+	field.release_focus()
+	await _wait(0.3)
+	if absf(field.global_position.y - home) > 1.0:
+		_fail("The window did not come back after the keyboard closed")
+
+
 func _screens() -> void:
 	await _wait(2.4)
 	await _shot("island")
+	if AudioManager.current_track().is_empty() or not AudioManager.is_music_playing():
+		_fail("No island music")
 	for id: String in ["quests", "dragons", "build", "pve", "settings"]:
 		Router.open(id)
 		await _wait(0.2)

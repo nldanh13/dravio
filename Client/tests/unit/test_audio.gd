@@ -1,0 +1,56 @@
+extends TestCase
+
+const Audio: GDScript = preload("res://scripts/core/audio_manager.gd")
+
+
+func test_every_cue_and_track_has_a_file() -> void:
+	for cue_name: String in AudioManager.Cue:
+		check(ResourceLoader.exists("res://assets/audio/sfx/%s.ogg" % cue_name.to_lower()), "missing " + cue_name)
+	for track: String in ["island_day", "island_night", "battle", "sea"]:
+		check(ResourceLoader.exists("res://assets/audio/music/%s.ogg" % track), "missing " + track)
+
+
+func test_one_tap_makes_one_sound() -> void:
+	var last: Dictionary[AudioManager.Cue, int] = {}
+	var cue: Dictionary = AudioManager.Cue
+	equal(Audio.choose([cue.TAP, cue.PANEL_OPEN] as Array[AudioManager.Cue], last, 1000), [cue.PANEL_OPEN], "panel wins over tap")
+	equal(Audio.choose([cue.TAP, cue.HARVEST] as Array[AudioManager.Cue], last, 1000), [cue.HARVEST], "gameplay silences the interface")
+	equal(Audio.choose([cue.FEED, cue.HARVEST, cue.LEVEL_UP] as Array[AudioManager.Cue], last, 1000), [cue.LEVEL_UP, cue.HARVEST], "two at most")
+	last[AudioManager.Cue.HARVEST] = 900
+	equal(Audio.choose([cue.HARVEST] as Array[AudioManager.Cue], last, 1000), [], "too soon")
+	equal(Audio.choose([cue.HARVEST] as Array[AudioManager.Cue], last, 1100), [cue.HARVEST], "after the gap")
+
+
+func test_island_track_follows_the_clock() -> void:
+	for hour: int in [6, 12, 17]:
+		equal(Audio.island_track(hour), "island_day", str(hour))
+	for hour: int in [18, 23, 0, 5]:
+		equal(Audio.island_track(hour), "island_night", str(hour))
+
+
+func test_receipts_become_cues() -> void:
+	var receipt: CommandReceipt = CommandReceipt.new()
+	receipt.buildings_collected = 4
+	equal(Audio.cues_for(receipt), [AudioManager.Cue.HARVEST], "one cue for a whole harvest")
+	receipt.pending = true
+	equal(Audio.cues_for(receipt), [], "a pending receipt is silent")
+
+
+func test_build_done_only_when_the_level_was_reached() -> void:
+	var state: IslandState = IslandState.new()
+	var building: BuildingState = BuildingState.new()
+	building.id = "b1"
+	building.level = 1
+	state.buildings.append(building)
+	var job: JobState = JobState.new()
+	job.kind = JobState.Kind.UPGRADE
+	job.target_id = "b1"
+	job.target_level = 2
+	state.jobs.append(job)
+	var before: Dictionary[String, int] = Audio.construction_targets(state)
+	equal(before, {"b1": 2})
+	check(not Audio.any_finished(before, state), "still building")
+	state.jobs.clear()
+	check(not Audio.any_finished(before, state), "cancelled")
+	building.level = 2
+	check(Audio.any_finished(before, state), "finished")

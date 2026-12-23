@@ -1,5 +1,10 @@
+class_name SafeArea
 extends Control
 ## Co HUD vào vùng an toàn của máy có tai thỏ hoặc góc bo.
+
+
+## Lề trái giả lập cho lượt kiểm giao diện trên máy tính.
+static var simulated_left: float = 0.0
 
 
 func _ready() -> void:
@@ -9,6 +14,7 @@ func _ready() -> void:
 
 func _fit() -> void:
 	if not OS.has_feature("mobile"):
+		offset_left = simulated_left
 		return
 	var window: Vector2 = Vector2(DisplayServer.window_get_size())
 	var safe: Rect2 = Rect2(DisplayServer.get_display_safe_area())

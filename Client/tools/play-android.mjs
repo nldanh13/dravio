@@ -1,0 +1,77 @@
+// Chơi bản APK trên điện thoại cắm USB (hoặc máy ảo) với máy chủ trên máy tính này.
+//   node Client/tools/play-android.mjs --new           lần đầu: cài APK, tạo đảo mới, tự điền địa chỉ và mã mời
+//   node Client/tools/play-android.mjs                 chơi tiếp đảo cũ
+//   node Client/tools/play-android.mjs --new --shots anh/   chụp ảnh rồi thoát; lỗi nếu game không vào được đảo
+// Cần adb, đã bật Gỡ lỗi USB, và Client/build/Dravio.apk từ build-android.mjs. Điện thoại nối máy chủ qua cáp USB, không mở cổng ra mạng.
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
+import { parseArgs } from 'node:util';
+import { clientRoot, startServer } from './local-server.mjs';
+
+const { values: options } = parseArgs({ options: { new: { type: 'boolean' }, shots: { type: 'string' } } });
+const APP = 'com.dravio.game';
+const PHONE_PORT = 2567;
+const TAB = '61', ENTER = '66';
+const adb = (...args) => execFileSync('adb', args, { maxBuffer: 1 << 27 });
+const shell = (...args) => adb('shell', ...args).toString().trim();
+const key = async code => {
+  shell('input', 'keyevent', code);
+  await wait(400);
+};
+
+const apk = join(clientRoot, 'build/Dravio.apk');
+if (!existsSync(apk)) throw Error('Chưa có APK. Chạy: node Client/tools/build-android.mjs');
+const saves = join(clientRoot, '.godot/phone-island');
+if (options.new) rmSync(saves, { recursive: true, force: true });
+adb('install', '-r', apk);
+if (options.new) shell('pm', 'clear', APP);
+
+const server = await startServer(saves);
+try {
+  adb('reverse', `tcp:${PHONE_PORT}`, `tcp:${server.port}`);
+  adb('logcat', '-c');
+  shell('monkey', '-p', APP, '-c', 'android.intent.category.LAUNCHER', '1');
+  if (options.new) {
+    await wait(options.shots ? 25000 : 8000);
+    await shoot('1-khoi-dong');
+    // Ô địa chỉ được chọn sẵn, Tab sang ô mã mời rồi tới nút Bắt đầu.
+    for (const text of [`http://127.0.0.1:${PHONE_PORT}`, server.token]) {
+      shell('input', 'text', text);
+      await wait(1500);
+      await key(TAB);
+    }
+    await shoot('2-ma-moi');
+    await key(ENTER);
+  }
+  if (options.shots) {
+    await wait(20000);
+    await shoot('3-dao');
+    // Xuống nền rồi quay lại: game phải còn sống và nối lại được.
+    await key('3');
+    await wait(3000);
+    shell('monkey', '-p', APP, '-c', 'android.intent.category.LAUNCHER', '1');
+    await wait(10000);
+    await shoot('4-quay-lai');
+    const log = adb('logcat', '-d').toString();
+    writeFileSync(join(options.shots, 'logcat.txt'), log.replaceAll(server.token, '<mã mời>'));
+    // pidof trả mã lỗi khi game đã tắt.
+    shell('pidof', APP);
+    const errors = log.split('\n').filter(line => /SCRIPT ERROR|FATAL EXCEPTION|Fatal signal/.test(line));
+    if (errors.length) throw Error(errors.join('\n'));
+    if (!existsSync(join(saves, 'island'))) throw Error('Game chưa vào được đảo');
+    console.log('play-android: OK');
+  } else {
+    console.log('Đang chơi trên điện thoại. Nhấn Ctrl+C để tắt máy chủ.');
+    await new Promise(done => process.once('SIGINT', done));
+  }
+} finally {
+  await server.stop();
+}
+
+async function shoot(name) {
+  if (!options.shots) return;
+  mkdirSync(options.shots, { recursive: true });
+  writeFileSync(join(options.shots, name + '.png'), adb('exec-out', 'screencap', '-p'));
+}

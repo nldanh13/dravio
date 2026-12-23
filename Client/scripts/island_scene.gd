@@ -49,6 +49,7 @@ func _ready() -> void:
 	Session.command_rejected.connect(_on_rejected)
 	I18n.language_changed.connect(_on_language)
 	_on_state(Session.state)
+	AudioManager.play_island()
 
 
 func _exit_tree() -> void:
@@ -204,6 +205,7 @@ func _on_target(target: WorldTarget) -> void:
 			_card.show_building(target.id)
 		WorldTarget.Kind.DRAGON:
 			_hud.set_bottom_visible(false)
+			AudioManager.play(AudioManager.Cue.CHIRP)
 			_card.show_dragon(target.id)
 
 

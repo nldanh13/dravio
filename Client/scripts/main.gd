@@ -94,6 +94,8 @@ func _show_invite(error: String) -> void:
 		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_boot_body.add_child(words)
 	_boot_body.add_child(UiKit.button(I18n.t("ui.godot.start"), func() -> void: _connect_with(server.text, token.text), "PrimaryButton"))
+	# Chọn sẵn ô còn trống; play-android.mjs cũng dựa vào đây để đi tiếp bằng Tab và Enter.
+	(server if server.text.is_empty() else token).grab_focus()
 
 
 func _connect_with(server: String, token: String) -> void:

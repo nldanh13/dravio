@@ -33,6 +33,7 @@ export async function startServer(saveDirectory) {
   });
   server.stdout.resume();
   return {
+    port, token,
     env: { DRAVIO_REALTIME_URL: 'http://127.0.0.1:' + port, DRAVIO_REALTIME_TOKEN: token },
     stop: () => new Promise(done => {
       if (server.exitCode !== null || server.signalCode !== null) return done();
