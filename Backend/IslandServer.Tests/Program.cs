@@ -217,7 +217,10 @@ internal static class Program
                 Require(at >= now && at <= start + 1800, "FTUE reached a deadline beyond 30 minutes");
                 now = at; current = Project(session);
             }
-            int steps = 0;
+            // TUT_001 is the region/bootstrap prerequisite on fresh campaign
+            // creation, not a second client action. TUT_002–011 are ten actions.
+            Require(current.State.Account.TutorialFlags.Contains("region_ok"), "FTUE TUT_001 bootstrap");
+            int steps = 1;
             foreach (var step in TutorialPresenter.Steps)
             {
                 var prompt = TutorialPresenter.Current(current.State, now, 15, Lang.Vi, Rules);
