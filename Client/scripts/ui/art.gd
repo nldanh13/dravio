@@ -24,3 +24,7 @@ static func building(type_id: String) -> Texture2D:
 
 static func species(id: String) -> Texture2D:
 	return texture("portrait.species." + id)
+
+
+static func element(id: String) -> Texture2D:
+	return texture("icon.element." + id)

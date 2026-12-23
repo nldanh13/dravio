@@ -22,3 +22,8 @@ const WOOD_DARK: Color = Color("7a4e26")
 const PLANK: Color = Color("e8c692")
 const BOOT: Color = Color("f5e6c8")
 const SHADOW: Color = Color("4a2c1233")
+## Màu nguyên tố của game, dùng cho viền, tia đòn và thân kẻ địch.
+const ELEMENTS: Dictionary[String, Color] = {
+	"fire": Color("e8572a"), "wood": Color("5ba84a"), "earth": Color("a0703f"), "lightning": Color("8a5cf5"), "water": Color("2e86de"),
+	"ice": Color("9ed8f0"), "wind": Color("7fd3a6"), "light": Color("ffe08a"), "dark": Color("3b2f5c"),
+}
