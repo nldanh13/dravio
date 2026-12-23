@@ -1,8 +1,8 @@
 # Wings to Light
 
-> Tên cũ của game là **Dravio** (đến 23/12/2026). Repo, thư mục, namespace và mã nội bộ vẫn giữ tên cũ.
+> Tên cũ của game là **Dravio** (đến 23/12/2026). Repo đã đổi thành `wingstolight`; thư mục, namespace và mã nội bộ vẫn giữ tên cũ.
 
-**[Nhật ký phát triển và việc tiếp theo](NHAT-KY.md)** · [Mở client Godot](Client/README.md) · [Tải mã nguồn mới nhất](https://github.com/nldanh13/dravio/archive/refs/heads/main.zip)
+**[Nhật ký phát triển và việc tiếp theo](NHAT-KY.md)** · [Mở client Godot](Client/README.md) · [Tải mã nguồn mới nhất](https://github.com/nldanh13/wingstolight/archive/refs/heads/main.zip)
 
 Client dùng **Godot 4.8 Standard** (GDScript, không dùng bản .NET), công cụ dùng **Node.js 22**, và **.NET 8 chỉ dành cho `Backend/`**. Để chơi trên máy tính với máy chủ thật:
 
