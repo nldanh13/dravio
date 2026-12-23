@@ -159,7 +159,9 @@ namespace Dravio.UI.Kit
                     fg = _enabled ? Tokens.TextPrimary : Tokens.TextDisabled;
                     break;
                 default:
-                    bg = Kind == ButtonKind.Round ? Tokens.BgPanel : Tokens.BgRaised;
+                    // Nút phụ đang bật (tìm kiếm, công tắc cài đặt): nền vàng kem lì, không mượn màu của nút chính.
+                    bg = Kind == ButtonKind.Round ? Tokens.BgPanel
+                        : Kind == ButtonKind.Secondary && _selected ? Skin.Palette("color.selected", Tokens.BgRaised) : Tokens.BgRaised;
                     fg = _enabled ? Tokens.TextPrimary : Tokens.TextDisabled;
                     break;
             }
@@ -180,7 +182,9 @@ namespace Dravio.UI.Kit
             if (Outline != null)
             {
                 Outline.enabled = !Skinned && (Kind == ButtonKind.Secondary || _selected && Kind != ButtonKind.Flat) || DisplaySettings.HighContrast;
-                Outline.color = _selected ? Tokens.BrandPrimary : (_enabled ? Tokens.TextSecondary : Tokens.TextDisabled);
+                Outline.color = _selected ? Tokens.BrandPrimary :
+                    Kind == ButtonKind.Secondary && !DisplaySettings.HighContrast ? Ui.SoftStroke :
+                    _enabled ? Tokens.TextSecondary : Tokens.TextDisabled;
             }
         }
 
@@ -210,9 +214,11 @@ namespace Dravio.UI.Kit
             if (_pending || (e != null && e.button != PointerEventData.InputButton.Left)) return;
             if (!_enabled)
             {
+                Dravio.Core.Audio.Sfx.Play(Dravio.Core.Audio.SfxCue.Denied);
                 ShowDisabledReason?.Invoke(_reason);
                 return;
             }
+            Dravio.Core.Audio.Sfx.Play(Kind == ButtonKind.Primary ? Dravio.Core.Audio.SfxCue.Primary : Dravio.Core.Audio.SfxCue.Tap);
             Clicked?.Invoke();
         }
 

@@ -5,7 +5,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Dravio.Core",
-        "Dravio.Domain"
+        "Dravio.Domain",
+        "Dravio.ArtReview"
     ],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],

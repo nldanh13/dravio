@@ -7,7 +7,6 @@ using Dravio.Domain.Fixtures;
 using Dravio.Domain.Presenters;
 using Dravio.Domain.State;
 using UnityEngine;
-using Dravio.UI.World;
 
 namespace Dravio.UI.Navigation
 {
@@ -16,7 +15,6 @@ namespace Dravio.UI.Navigation
         IslandConnection _connection;
         CampaignPending _pending;
         bool _pendingStorageBlocked;
-        IslandBattleAudio _harvestAudio;
         Task<IslandReply> _exchange;
         IslandRequest _write;
         Unresolved _callback;
@@ -111,8 +109,6 @@ namespace Dravio.UI.Navigation
             var connection = _connection;
             _connection = null;
             connection?.Dispose();
-            _harvestAudio?.Dispose();
-            _harvestAudio = null;
         }
 
         bool SendCampaign(string endpoint, string target, string key, Action<FakeReceipt> done, string payload)
@@ -274,7 +270,10 @@ namespace Dravio.UI.Navigation
             _ctx.SavedAt = reply.SavedAt;
             island.Online = true;
             island.Syncing = false;
+            var building = refresh ? SfxEvents.Building(island) : null;
             if (refresh) IslandSnapshotCodec.CopyInto(island, reply.State);
+            // Coming back online settles everything at once: the welcome dialog reports that, no late cue.
+            if (!wasOffline && SfxEvents.AnyFinished(building, island)) Built();
             if (wasOffline) _ctx.Root.HideSystem();
 
             Unresolved callback = null;
@@ -293,19 +292,8 @@ namespace Dravio.UI.Navigation
             if (refresh) island.NotifyPresentationChanged();
             if (callback != null)
             {
-                // Only a confirmed harvest receipt; no cue for a rejected tap,
-                // background settlement, heartbeat or history replay.
+                // Complete() plays the cue for this confirmed receipt; heartbeats and history replays have none.
                 Complete(callback, reply.Receipt);
-                if (reply.Receipt.Accepted && reply.Receipt.BuildingsCollected > 0 && isActiveAndEnabled)
-                {
-                    // Presentation failure must not interrupt receipt handling.
-                    try
-                    {
-                        _harvestAudio ??= new IslandBattleAudio(transform);
-                        _harvestAudio.Harvest();
-                    }
-                    catch (UnityException) { }
-                }
             }
         }
     }

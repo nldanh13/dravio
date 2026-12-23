@@ -126,10 +126,8 @@ namespace Dravio.UI.Screens
             }
             else
             {
-                var box = Ui.Image(rt, "Art", Tokens.Placeholder, Tokens.RadiusS);
-                Ui.Place(box.rectTransform, Ui.MiddleLeft, new Vector2(12, 0), new Vector2(art, art));
-                var initial = Ui.Text(box.rectTransform, "Initial", w.Initial ?? "", Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-                Ui.Stretch(initial.rectTransform);
+                var badge = RewardBadge.Create(rt, w.Category, art, false);
+                Ui.Place(badge, Ui.MiddleLeft, new Vector2(12, 0), new Vector2(art, art));
             }
             var label = Ui.Text(rt, "Label", "+" + w.AmountText + " " + w.NameText, Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, false, FontStyle.Bold);
             float left = 12 + art + Tokens.Space2;

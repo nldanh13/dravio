@@ -64,7 +64,7 @@ namespace Dravio.UI.Screens
             var center = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, Loc.Get("ui.gtree.center"), "gtree.center", new Vector2(104, Tokens.TouchMin));
             Ui.Size(center, 104, Tokens.TouchMin);
             center.Clicked += () => FocusNode(_vm.Nodes[0]);
-            _expand = Ui.Button(_chrome.TopRight, ButtonKind.Primary, "", "gtree.expand", new Vector2(160, Tokens.TouchMin));
+            _expand = Ui.Button(_chrome.TopRight, ButtonKind.Secondary, "", "gtree.expand", new Vector2(160, Tokens.TouchMin));
             Ui.Size(_expand, 160, Tokens.TouchMin);
             _expand.Clicked += () => Expand(_vm.Nodes.Find(n => n.CanExpand));
         }

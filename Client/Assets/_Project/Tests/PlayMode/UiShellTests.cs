@@ -2630,6 +2630,9 @@ namespace Dravio.Tests
             yield return null;
             Assert.IsTrue(Exists("tut.bubble"), "bước 6 có câu chào");
             var hole = UxId.Find(_root.transform, "tut.hole");
+            // Lỗ sáng chỉ mở khi camera đã đưa rồng vào khung.
+            float framed = Time.realtimeSinceStartup + 4f;
+            while (!hole.gameObject.activeInHierarchy && Time.realtimeSinceStartup < framed) yield return null;
             Assert.IsTrue(hole.gameObject.activeInHierarchy);
             hole.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             yield return new WaitForSecondsRealtime(0.2f);

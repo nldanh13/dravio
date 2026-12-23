@@ -19,7 +19,7 @@ namespace Dravio.UI.Screens
     public sealed class CodexScreen : ViewBase
     {
         // Hai cột 62% · 38%; lưới 4 thẻ/hàng cùng kích thước cho loài đã mở lẫn chưa mở (đặc tả 22/12).
-        const float SideShare = 0.38f, MaxSideW = 320, CellH = 112;
+        const float SideShare = 0.38f, MaxSideW = 320, CellH = 116;
         const int Columns = 4;
         float SideW = 280, CellW = 96;
         static readonly string[] Families = { null, "FAM_001", "FAM_002", "FAM_003", "FAM_004", "FAM_005", "FAM_006" };
@@ -43,7 +43,8 @@ namespace Dravio.UI.Screens
             _chrome = ScreenChrome.Build((RectTransform)transform, "codex", Ctx.Root);
             _chrome.Title.text = Loc.Get("ui.codex.title");
             // "Đã mở n/30 loài" thành chip nhỏ cạnh tiêu đề, không chiếm một dòng của lưới.
-            var chip = Ui.Card(_chrome.TopRight, "ProgressChip", Tokens.RadiusPill);
+            var chip = Ui.Card(_chrome.TopBar, "ProgressChip", Tokens.RadiusPill);
+            _chrome.TitleChip = chip.rectTransform;
             _progress = Ui.Text(chip.rectTransform, "Progress", "", Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
             UxId.Tag(_progress.gameObject, "codex.progress");
             Ui.Stretch(_progress.rectTransform, 12, 12, 0, 0);
@@ -89,7 +90,7 @@ namespace Dravio.UI.Screens
         {
             _vm = CodexPresenter.Screen(Ctx.State, _selected, _family, _element, Loc.Current, Ctx.Rules);
             _progress.text = _vm.ProgressText;
-            Ui.Size(_progressChip, Mathf.Ceil(_progress.preferredWidth) + 24, 32);
+            Ui.Size(_progressChip, Mathf.Ceil(_progress.preferredWidth) + 24, Mathf.Max(28, _progress.preferredHeight + 8));
             _famBtn.SetLabel(_vm.FamilyFilterText);
             Ui.FitWidth(_famBtn, 120);
             _elemBtn.SetLabel(_vm.ElementFilterText);
@@ -161,8 +162,10 @@ namespace Dravio.UI.Screens
         void AddCell(RectTransform row, CodexCellVM c)
         {
             bool unknown = c.State == CodexState.Unknown;
-            var cell = Ui.Image(row, "Species_" + c.SpeciesId, c.Selected ? Tokens.BgRaised : Tokens.BgPanel, Tokens.RadiusM, raycast: true);
-            Ui.Size(cell, CellW, CellH);
+            var cell = Ui.Image(row, "Species_" + c.SpeciesId, Ui.CellFill(unknown), Tokens.RadiusM, raycast: true);
+            // Mọi thẻ cùng một khung cố định, đã mở hay chưa; chữ phóng to thì cả lưới cao thêm như nhau.
+            float nameHeight = Mathf.Ceil(DisplaySettings.Sp(Tokens.TypeCaption) * 1.4f) * 2;
+            Ui.Size(cell, CellW, Mathf.Max(CellH, 52 + 20 + nameHeight));
             UxId.Tag(cell.gameObject, unknown ? "codex.cell.unknown" : "codex.cell");
             var rt = cell.rectTransform;
             var column = Ui.Column(rt, Tokens.Space1, TextAnchor.UpperCenter);
@@ -185,13 +188,15 @@ namespace Dravio.UI.Screens
                 Ui.ElementGlyph(shape.rectTransform, c.ElementId, 30);
             }
             var name = Ui.Text(rt, "Name", c.NameText, Tokens.TypeCaption, unknown ? Tokens.TextTertiary : Tokens.TextPrimary, TextAnchor.UpperCenter, true);
-            Ui.Size(name, CellW - 12, 30);
+            Ui.BalanceLines(name, CellW - 12);
+            Ui.Size(name, CellW - 12, nameHeight);
             if (c.BadgeText != null)
             {
                 var badge = Ui.Text(rt, "Badge", c.BadgeText, Tokens.TypeCaption,
-                    c.State == CodexState.Owned ? Tokens.SuccessText : Tokens.TextSecondary, TextAnchor.MiddleRight, true, FontStyle.Bold);
-                Ui.Size(badge, CellW - 12, 16);
-                badge.transform.SetAsFirstSibling();
+                    c.State == CodexState.Owned ? Tokens.SuccessText : Tokens.TextSecondary, TextAnchor.UpperRight, false, FontStyle.Bold);
+                // Đè lên góc trên phải, không chiếm một dòng: thẻ có rồng không cao hơn thẻ chưa mở.
+                Ui.Le(badge).ignoreLayout = true;
+                Ui.Place(badge.rectTransform, Ui.TopRight, new Vector2(-8, -6), new Vector2(Mathf.Ceil(badge.preferredWidth), Mathf.Ceil(badge.preferredHeight)));
             }
             string id = c.SpeciesId;
             var btn = cell.gameObject.AddComponent<Button>();

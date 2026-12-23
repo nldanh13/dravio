@@ -327,9 +327,9 @@ namespace Dravio.Core.Text
             add("ui.p1_reason.LocalNavigationOnly", "Điều hướng cục bộ; không có lệnh server.", "Local navigation; no server command.");
             add("ui.p1_reason.MissingWireContract", "Chưa có DTO trong vertical-slice-v1.", "No DTO in vertical-slice-v1.");
             add("ui.p1_reason.RuntimeUnavailable", "Có DTO, chưa có provider cho lối gọi này.", "A DTO exists, but this route has no provider.");
-            add("ui.p1_reason.NeedTutorialCollect", "Lối tutorial chỉ thu hoạch ở TUT_009. Sau tân thủ, dùng thao tác trên đảo local.", "The tutorial route collects only at TUT_009. After the tutorial, use the local island actions.");
+            add("ui.p1_reason.NeedTutorialCollect", "Chưa tới bước thu hoạch. Hãy làm tiếp bước hướng dẫn hiện tại.", "It's not harvest time yet. Finish the current tutorial step first.");
             add("ui.p1_reason.NotReady", "Phiên chưa sẵn sàng hoặc còn thao tác đang chờ.", "The session is not ready or an action is pending.");
-            add("ui.p1_reason.TargetMissing", "Thiếu ID nông trại từ snapshot server.", "The server snapshot does not contain the farm ID.");
+            add("ui.p1_reason.TargetMissing", "Chưa thấy nông trại. Hãy đồng bộ lại rồi thử tiếp.", "The farm isn't showing yet. Refresh and try again.");
             add("ui.auth_island.diagnostics", "Chẩn đoán kết nối", "Connection diagnostics");
             add("ui.auth_island.return", "Về đảo 3D", "Return to 3D island");
             add("ui.auth_island.refresh", "Đồng bộ", "Refresh");
@@ -745,8 +745,8 @@ namespace Dravio.Core.Text
             add("ui.set.tab.legal", "Pháp lý", "Legal");
             add("ui.set.on", "Bật ✓", "On ✓");
             add("ui.set.off", "Tắt", "Off");
-            add("ui.set.music", "Nhạc", "Music");
-            add("ui.set.sfx", "Hiệu ứng", "Sound effects");
+            add("ui.set.music", "Nhạc nền", "Music");
+            add("ui.set.sfx", "Hiệu ứng âm thanh", "Sound effects");
             add("ui.set.voice", "Giọng rồng", "Dragon voices");
             add("ui.set.mute_all", "Tắt hết âm thanh", "Mute all");
             add("ui.set.muted", "Đang tắt hết âm thanh", "All sound is muted");
@@ -889,7 +889,7 @@ namespace Dravio.Core.Text
             add("ui.prep.suggest_add", "Thêm {n} rồng vào đội", "Add {n} dragons to team");
             add("ui.prep.suggest_note", "Ưu tiên đạt cấp gợi ý và tương khắc với địch chính; chỉ bổ sung ô trống, không bảo đảm thắng.", "Prioritizes recommended level and matchup against the main enemy. Fills empty slots only; no guaranteed win.");
             add("ui.prep.suggest_changed", "Đàn rồng vừa thay đổi. Xem lại đề xuất trước khi thêm.", "Roster changed. Review the suggestion before adding.");
-            add("ui.prep.fight", "Đánh", "Fight");
+            add("ui.prep.fight", "Bắt đầu trận", "Start battle");
             add("ui.prep.need_one", "Chọn ít nhất 1 rồng", "Pick at least 1 dragon");
             add("ui.prep.fewer", "Ít hơn số rồng gợi ý ({n})", "Fewer than suggested ({n})");
             add("ui.prep.match.up", "Mạnh hơn ▲", "Stronger ▲");
@@ -931,6 +931,9 @@ namespace Dravio.Core.Text
             add("ui.result.report.title", "Đóng góp từng rồng", "Dragon contributions");
             add("ui.result.report.slot", "Ô {n}", "Slot {n}");
             add("ui.result.report.metrics", "Sát thương gây: {dealt} · Nhận: {taken} · Hồi máu: {heal}", "Damage dealt: {dealt} · Taken: {taken} · Healing done: {heal}");
+            add("ui.result.report.dealt", "Gây", "Dealt");
+            add("ui.result.report.taken", "Nhận", "Taken");
+            add("ui.result.report.heal", "Hồi máu", "Healed");
             add("ui.result.report.unavailable", "Không có nhật ký chi tiết để tính đóng góp.", "No detailed log for this battle.");
             add("ui.result.win", "Thắng", "Victory");
             add("ui.result.lose", "Thua", "Defeat");
@@ -1231,11 +1234,11 @@ namespace Dravio.Core.Text
             add("ui.journey.egg", "1 trứng phổ thông", "1 common egg");
             add("ui.journey.builder", "Thợ xây thứ {n}", "Builder #{n}");
             add("ui.journey.done", "Hoàn thành: {goal}", "Done: {goal}");
-            add("ui.tut.hello", "Chào! Tớ ngủ lâu quá… Đảo này giờ là nhà của chúng ta!", "Hi! I slept so long… This island is our home now!");
-            add("ui.tut.build_farm", "Xây nông trại ở đây nhé, tớ phụ một tay!", "Let's build a farm here, I'll help!");
-            add("ui.tut.harvest", "Có thức ăn rồi! Nông trại sẽ tự làm thêm khi cậu đi vắng.", "Food! The farm keeps working while you're away.");
-            add("ui.tut.feed", "Ngon quá! Tớ thấy khỏe hơn hẳn!", "Yummy! I feel so much stronger!");
-            add("ui.tut.free", "Đảo còn rộng lắm. Đi khám phá thôi!", "The island is big. Let's go explore!");
+            add("ui.tut.hello", "Chào! Tớ ngủ lâu quá… Đảo này giờ là nhà của chúng ta!", "Hi! I slept for ages… This island is our home now!");
+            add("ui.tut.build_farm", "Chạm ô sáng để xây nông trại nhé, tớ phụ một tay!", "Tap the bright spot to build a farm. I'll help!");
+            add("ui.tut.harvest", "Có thức ăn rồi! Chạm nông trại để thu hoạch nhé.", "The food is ready! Tap the farm to collect it.");
+            add("ui.tut.feed", "Tớ đói rồi! Chạm vào tớ để cho ăn nhé.", "I'm hungry! Tap me and I'll have a bite.");
+            add("ui.tut.free", "Đảo còn rộng lắm. Mình đi khám phá thôi!", "There's so much more island. Let's explore!");
             add("ui.tut.skip", "Bỏ qua", "Skip");
             add("ui.tut.hatching", "Đang ấp · {s} giây", "Hatching · {s}s");
             add("ui.dev.fresh", "Đảo mới", "New island");

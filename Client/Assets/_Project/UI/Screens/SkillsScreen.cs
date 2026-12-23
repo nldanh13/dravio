@@ -197,7 +197,7 @@ namespace Dravio.UI.Screens
                     locked = Ui.Node("Locked", _slots);
                     Ui.WrapRow(locked, Tokens.Space2);
                 }
-                var box = Ui.Image(x.Locked ? locked : _slots, "Slot" + x.Index, x.Locked ? Tokens.BgPanelOpaque : x.SkillId != null ? Tokens.BgRaised : Tokens.BgPanel, Tokens.RadiusM, raycast: !x.Locked);
+                var box = Ui.Image(x.Locked ? locked : _slots, "Slot" + x.Index, Ui.CellFill(x.Locked || x.SkillId == null), Tokens.RadiusM, raycast: !x.Locked);
                 if (x.Locked) Ui.Size(box, 90, Tokens.TouchMin);
                 else Ui.Size(box, null, Tokens.TouchMin);
                 UxId.Tag(box.gameObject, "skills.slot." + x.Index);
@@ -212,7 +212,6 @@ namespace Dravio.UI.Screens
                 }
                 if (x.SkillId == null)
                 {
-                    Ui.Ring(rt, "Dashed", Tokens.TextTertiary, Tokens.RadiusM, 1);
                     Ui.Text(rt, "Empty", x.Index + "  ·  " + x.NameText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
                     continue;
                 }
@@ -241,7 +240,7 @@ namespace Dravio.UI.Screens
             Pve.Clear(_grid);
             foreach (var k in _vm.Known)
             {
-                var card = Ui.Image(_grid, "Skill_" + k.SkillId, k.Selected ? Tokens.BgRaised : Tokens.BgPanel, Tokens.RadiusM, raycast: true);
+                var card = Ui.Image(_grid, "Skill_" + k.SkillId, Ui.CellFill(false), Tokens.RadiusM, raycast: true);
                 Ui.Size(card, null, CardH);
                 UxId.Tag(card.gameObject, "skills.known.card");
                 var rt = card.rectTransform;

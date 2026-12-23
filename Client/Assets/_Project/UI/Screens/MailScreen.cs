@@ -257,10 +257,7 @@ namespace Dravio.UI.Screens
             }
             else
             {
-                var chip = Ui.Image(cell.rectTransform, "Chip", Tokens.Placeholder, 6);
-                var initial = Ui.Text(chip.rectTransform, "Initial", w.Initial ?? "", Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
-                Ui.Size(chip, Mathf.Max(28, initial.preferredWidth + 8), Mathf.Max(24, initial.preferredHeight + 4));
-                Ui.Stretch(initial.rectTransform, 4, 4, 2, 2);
+                Ui.Size(RewardBadge.Create(cell.rectTransform, w.Category, 24, false), 24, 24);
             }
             var amount = Ui.Text(cell.rectTransform, "Amount", w.IsResource || w.Id.StartsWith("ITM") ? "×" + w.AmountText : w.NameText,
                 Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.MiddleLeft, true);

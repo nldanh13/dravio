@@ -33,13 +33,18 @@ namespace Dravio.UI.Screens
         public float Width = 320;
         /// <summary>Thân tùy biến; gọi lại khi kho đổi để số luôn đúng.</summary>
         public Action<RectTransform, GameContext> BuildBody;
+        /// <summary>
+        /// Hàng nút tùy biến ghim dưới thân (thân cuộn, nút luôn thấy), dồn về bên phải. Chữ phóng to thì nằm cuối thân
+        /// để không ăn hết chiều cao hộp. Dùng thay PrimaryLabel/SecondaryLabel khi có hơn hai nút.
+        /// </summary>
+        public Action<RectTransform, GameContext> BuildFooter;
     }
 
     public sealed class DialogView : MonoBehaviour
     {
         DialogSpec _spec;
         RectTransform _body;
-        RectTransform _safe, _panel, _head, _viewport, _content, _actions;
+        RectTransform _safe, _panel, _head, _viewport, _content, _actions, _footer;
         Text _title;
         UiButton _close, _primary, _secondary;
         Vector2 _layoutSize;
@@ -51,7 +56,7 @@ namespace Dravio.UI.Screens
             var view = host.gameObject.AddComponent<DialogView>();
             view._spec = spec;
 
-            // Nền mờ 60% chặn chạm lớp dưới; chạm nền = đóng nếu hộp cho phép.
+            // Nền mờ 55% chặn chạm lớp dưới; chạm nền = đóng nếu hộp cho phép.
             var scrim = Ui.Image(host, "Scrim", Tokens.BgScrim, 0, raycast: true);
             Ui.Stretch(scrim.rectTransform);
             var scrimBtn = scrim.gameObject.AddComponent<Button>();
@@ -118,6 +123,11 @@ namespace Dravio.UI.Screens
                     };
                 }
             }
+            if (spec.BuildFooter != null && BottomCard.Beside)
+            {
+                view._footer = Ui.Node("Footer", prt);
+                Ui.WrapRow(view._footer, Tokens.TouchGap).alignEnd = true;
+            }
             view.Refresh(ctx);
             return view;
         }
@@ -126,15 +136,31 @@ namespace Dravio.UI.Screens
         {
             if (_body != null && _spec.BuildBody != null)
             {
-                for (int i = _body.childCount - 1; i >= 0; i--)
-                {
-                    var child = _body.GetChild(i).gameObject;
-                    child.SetActive(false);
-                    Destroy(child);
-                }
+                Clear(_body);
                 _spec.BuildBody(_body, ctx);
+                if (_footer == null && _spec.BuildFooter != null)
+                {
+                    var actions = Ui.Node("Actions", _body);
+                    Ui.WrapRow(actions, Tokens.TouchGap);
+                    _spec.BuildFooter(actions, ctx);
+                }
+            }
+            if (_footer != null)
+            {
+                Clear(_footer);
+                _spec.BuildFooter(_footer, ctx);
             }
             Layout();
+        }
+
+        static void Clear(RectTransform host)
+        {
+            for (int i = host.childCount - 1; i >= 0; i--)
+            {
+                var child = host.GetChild(i).gameObject;
+                child.SetActive(false);
+                Destroy(child);
+            }
         }
 
         void LateUpdate()
@@ -195,6 +221,13 @@ namespace Dravio.UI.Screens
             // Establish the real constrained width before measuring wrapped/custom
             // body content. Only the body scrolls; close and explicit actions stay visible.
             _panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            if (_footer != null)
+            {
+                Ui.Place(_footer, Ui.BottomLeft, new Vector2(16, 16), new Vector2(innerWidth, 1));
+                LayoutRebuilder.ForceRebuildLayoutImmediate(_footer);
+                actionsHeight = LayoutUtility.GetPreferredHeight(_footer);
+                _footer.sizeDelta = new Vector2(innerWidth, actionsHeight);
+            }
             _viewport.gameObject.SetActive(true);
             Ui.Place(_viewport, Ui.TopLeft, new Vector2(16, -16 - headerHeight - Tokens.Space2), new Vector2(innerWidth, 1));
             LayoutRebuilder.ForceRebuildLayoutImmediate(_content);
@@ -489,6 +522,34 @@ namespace Dravio.UI.Screens
             Ui.Place(img.rectTransform, Ui.Center, Vector2.zero, new Vector2(inner, id == "wood" ? inner * 0.6f : inner));
             img.rectTransform.localRotation = Quaternion.Euler(0, 0, s.Item3);
             return holder;
+        }
+    }
+
+    /// <summary>
+    /// Huy hiệu tròn có khối cho thưởng không phải tài nguyên (XP, sách, tăng tốc, trứng…): vành đồng nâu, mặt vàng kem,
+    /// bóng ấm và biểu tượng vẽ, cùng cỡ với đồng xu tài nguyên. Thay ô chữ "XP", "S".
+    /// </summary>
+    public static class RewardBadge
+    {
+        public static RectTransform Create(Transform parent, string category, float size, bool dim)
+        {
+            Color rimColor = dim ? Tokens.TextTertiary : Tokens.BrandPrimary;
+            var rim = Ui.Image(parent, "RewardBadge", rimColor);
+            rim.sprite = SpriteFactory.Circle();
+            rim.type = Image.Type.Simple;
+            rim.rectTransform.sizeDelta = new Vector2(size, size);
+            Ui.LiftShadow(rim);
+            var face = Ui.Image(rim.rectTransform, "Face", dim ? Tokens.BgRaised : Skin.Palette("color.selected", Tokens.BgRaised));
+            face.sprite = SpriteFactory.Circle();
+            face.type = Image.Type.Simple;
+            float edge = Mathf.Max(1.5f, size * 0.08f);
+            Ui.Stretch(face.rectTransform, edge, edge, edge, edge);
+            var glyph = Ui.Image(face.rectTransform, "Glyph", rimColor);
+            glyph.sprite = SpriteFactory.ItemIcon(category);
+            glyph.preserveAspect = true;
+            float pad = size * 0.12f;
+            Ui.Stretch(glyph.rectTransform, pad, pad, pad, pad);
+            return rim.rectTransform;
         }
     }
 }

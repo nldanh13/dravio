@@ -20,6 +20,36 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Phòng duyệt Art 3D và Art Brief cho Alpha
+
+- Menu **Dravio → Kiểm thử → Mở phòng duyệt Art**: scene tạm dùng đúng camera, đèn, sương, cỏ và bóng của đảo, có lưới ô đất 1 × 1, 2 × 2, 3 × 3, 5 × 5. Kéo prefab hoặc FBX vào để xem cỡ, pivot, LOD, ngày/đêm và bấm thử clip. Scene không có tệp nên không vào bản build.
+- Bảng PASS/FAIL cho LOD, pivot, kích thước, texture ASTC, vật liệu, socket, clip, tệp dùng chung giữa các nhóm và script tạo bản sao vật liệu. Chỉ model PASS mới đánh dấu được cho Alpha (`Client/tools/alpha-art.json`); sửa tệp sau khi duyệt thì dấu hết hiệu lực.
+- [Art Brief](Docs/ART-BRIEF-ALPHA.md): 6 công trình, 5 Lâm long, 12 âm hiệu ứng, kèm cỡ, màu, số tam giác và tên clip.
+- Chưa có tệp art nào nên `approved_assets` vẫn là 0. Game mới có một chỗ model cho cả họ Lâm long, chưa theo từng loài. Chưa chạy trong Unity.
+
+### 23/12/2026 · Móc nối âm thanh P1, Cài đặt âm và đánh bóng hướng dẫn
+
+- Một bộ phát chung (`AudioDirector`) cho chạm nút, mở/đóng bảng, thu hoạch, bắt đầu và xong xây, cho ăn, lên cấp, trứng nở, vào trận, thắng, thua. Âm gameplay chỉ phát sau biên nhận. Mỗi khung hình tối đa hai âm, cùng loại phải cách nhau một khoảng ngắn, 8 nguồn phát cố định.
+- Chưa có file âm cuối: slot trống im lặng, không lỗi. Editor và bản desktop có tiếng tổng hợp giữ chỗ; **bản Android im lặng** cho tới khi gán clip đã duyệt vào `AudioBank`. Nhạc nền có slot đảo ngày, đảo đêm, trận và chuyển mờ dần.
+- Cài đặt → Âm thanh: kéo thanh nghe ngay, thả tay mới lưu; thêm dòng Rung (bật/tắt, vì Android không cho chỉnh mức). Tiếng rồng kêu theo thanh Giọng rồng.
+- Hướng dẫn: câu nói cao theo chữ và không đè lên vùng sáng, bàn tay lật lên khi đích sát đáy, đích ngoài khung thì camera quay về, không phủ khi đang mở màn khác. Ba câu ở bước xây, thu hoạch, cho ăn nói rõ việc cần làm; D02-Tutorial-Detail §3.1 (đang khóa pin) vẫn giữ câu mẫu cũ.
+- Thêm `AudioAndCoachTests` và `UiAudioTutorialTests` (PlayMode, đi hết các bước, có chữ dài +40%). Chưa chạy Unity.
+
+### 23/12/2026 · Màn PvE, kết quả, ấp/lai và phản hồi "đã tay"
+
+- Bản đồ PvE ghim nút dưới thẻ và vừa bốn hàng ở 16:9; nút vàng duy nhất của cụm này là **Bắt đầu trận** (trước ghi "Đánh"). Năm thẻ đội hình cao bằng nhau, nguyên tố và cấp đứng đầu thẻ.
+- Kết quả trận: bảng ba cột Gây · Nhận · Hồi máu, mỗi cột một thang đo, XP nằm cùng hàng với rồng; hàng nút ghim dưới hộp. Không chấm MVP. Số liệu vẫn lấy từ nhật ký trận, không đổi cách tính.
+- Ấp trứng còn một nút vàng mỗi lúc; hộp rồng nở đặt chân dung cạnh thông tin. Lai tạo ghim giá và thời gian ngay trên nút xác nhận.
+- Phản hồi chỉ chạy sau biên nhận: thanh tài nguyên nảy khi số bay tới (Game Feel §3), chân dung nhún và tim bay khi cho ăn hoặc lên cấp, thanh XP chạy 350 ms, phần thưởng và rồng nở hiện từng nhịp. Giảm chuyển động thì hiện ngay.
+- Thêm `UiPveHatchFeelTests` (PlayMode, có chế độ chữ dài +40%) và một test mô hình. Chưa chạy Unity.
+
+### 23/12/2026 · Chuẩn hóa giao diện lì ấm cho HUD đảo và các màn con
+
+- Chỉ sửa UI của Client. Header màn con cố định 52 dp; nền tối sau popup là 55%; nút lọc, sắp xếp, đổi chế độ là pill kem lì viền nâu nhạt; ô Kỹ năng, Trang bị, Bố mẹ bỏ viền, dùng nền kem đậm hơn một tông.
+- Mỗi màn danh sách chỉ một nút vàng mật ong: Nhiệm vụ (Nhận tất cả), Xây (thẻ xây được đầu tiên), Cốt truyện (nhiệm vụ nhận được đầu tiên).
+- Phần thưởng dùng huy hiệu tròn thay ô chữ XP/S ở Nhiệm vụ, hộp thưởng, thư và hiệu ứng bay. Túi đồ tối đa 4 cột lấp đầy khung. Sách rồng có chip tiến độ cạnh tiêu đề, thẻ cùng cỡ, tên không rớt lẻ chữ. Hồ sơ rồng chia 32/16/52%, chân dung một khung, dòng danh tính ba phần, ô kỹ năng có biểu tượng.
+- Thêm `MatteUiModelTests` (EditMode) và `UiMatteLayoutTests` (PlayMode). Test .NET của Core/Domain và các bộ kiểm tra Node đạt. Chưa chạy Unity: cần chạy PlayMode và nhìn lại các màn ở 16:9 và 20:9.
+
 ### 23/12/2026 · Android Alpha P1 — HTTPS/WSS staging candidate
 
 - Thêm build riêng cho Android P1, chung campaign/Boot/UI đảo, chỉ nhập origin HTTPS công khai lúc build và mã mời bí mật lúc chạy. Phòng `island_p1`/worker `--room-p1` duy nhất, tắt Core/Expeditions kể cả biến môi trường thử nghiệm; không Realm, không local backend, không takeover. Hai origin phải cùng một profile/instance. APK trial thường vẫn fail-closed, không đổi freeze/gate/balance, không chỉnh Look-Dev/Art Brief.

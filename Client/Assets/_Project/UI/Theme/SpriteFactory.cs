@@ -26,6 +26,12 @@ namespace Dravio.UI.Theme
         /// <summary>Ô vuông đặc có lỗ tròn chạm bốn cạnh: ghép vào nền mờ để vùng sáng thành hình tròn.</summary>
         public static Sprite CircleHole() => Build("hole", 64f, 0f);
 
+        /// <summary>Quầng sáng tròn mờ dần ra mép (đặt kích thước vuông, Image.Type.Simple).</summary>
+        public static Sprite Glow() => Build("glow", 32f, 0f);
+
+        /// <summary>Trái tim đặc, trắng để nơi gọi tô màu.</summary>
+        public static Sprite Heart() => Build("heart", 16f, 0f);
+
         public static Sprite CircleRing(float strokeDp) => Build("ring", 64f, strokeDp);
 
         // Temporary original line icons. Approved skin assets always take precedence.
@@ -119,6 +125,8 @@ namespace Dravio.UI.Theme
                 case "gem": paths = new[] { new float[] {6,8,9,4,15,4,18,8,12,20,6,8}, new float[] {6,8,18,8}, new float[] {9,4,10.5f,8,12,20}, new float[] {15,4,13.5f,8,12,20} }; break;
                 case "hourglass": paths = new[] { new float[] {6,3,18,3}, new float[] {6,21,18,21}, new float[] {7,3,7,6,12,12,7,18,7,21}, new float[] {17,3,17,6,12,12,17,18,17,21}, new float[] {9,18,15,18} }; break;
                 case "sprout": paths = new[] { new float[] {12,21,12,11}, new float[] {12,14,7,12,5,7,9,8,12,12}, new float[] {12,11,15,6,19,5,18,9,12,13}, new float[] {6,21,18,21} }; break;
+                case "star": paths = new[] { new float[] {12,2.5f,14.8f,8.6f,21.5f,9.4f,16.5f,13.9f,17.9f,20.5f,12,17.1f,6.1f,20.5f,7.5f,13.9f,2.5f,9.4f,9.2f,8.6f,12,2.5f} }; break;
+                case "egg": paths = new[] { new float[] {12,2.5f,15.5f,5.5f,18,10,18.5f,14,17,18,14.5f,20.6f,12,21.3f,9.5f,20.6f,7,18,5.5f,14,6,10,8.5f,5.5f,12,2.5f}, new float[] {6.5f,12,9.5f,14,12,12,14.5f,14,17.5f,12} }; break;
                 default: paths = new[] { new float[] {4,8,12,4,20,8,20,17,12,21,4,17,4,8}, new float[] {4,8,12,12,20,8}, new float[] {12,12,12,21}, new float[] {8,6,16,10} }; break;
             }
             return LineIcon(key, paths);
@@ -127,6 +135,8 @@ namespace Dravio.UI.Theme
         static string ItemIconKind(string category)
         {
             if (string.IsNullOrEmpty(category)) return "parcel";
+            if (category == "leader_xp") return "star";
+            if (category == "egg") return "egg";
             if (category == "skill_book") return "book";
             if (category == "skill_scroll") return "scroll";
             if (category.StartsWith("evolution")) return "flame";
@@ -220,6 +230,18 @@ namespace Dravio.UI.Theme
                     a *= Mathf.Clamp01(outside + stroke + 0.5f);
                 else if (kind == "hole")
                     a = 1f - a;
+                else if (kind == "glow")
+                {
+                    float fade = Mathf.Clamp01(1f - new Vector2(x + 0.5f - c, y + 0.5f - c).magnitude / half);
+                    a = fade * fade * (3f - 2f * fade);
+                }
+                else if (kind == "heart")
+                {
+                    // Đường cong trái tim (x² + y² − 1)³ = x²y³, thu vừa ô vuông.
+                    float u = (x + 0.5f - c) / half * 1.25f, v = (y + 0.5f - c) / half * 1.25f + 0.12f;
+                    float q = u * u + v * v - 1f;
+                    a = Mathf.Clamp01(0.5f - (q * q * q - u * u * v * v * v) * 12f);
+                }
                 px[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255));
             }
             tex.SetPixels32(px);

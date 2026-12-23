@@ -81,7 +81,7 @@ namespace Dravio.UI.Screens
             var vm = CatalogPresenter.Catalog(Ctx.State, _tab, Loc.Current, Ctx.Rules.Buildings);
             _tab = vm.Tab;
             _builders.text = vm.BuildersText;
-            Ui.Size(_buildersChip, Mathf.Ceil(_builders.preferredWidth) + 24, 32);
+            Ui.Size(_buildersChip, Mathf.Ceil(_builders.preferredWidth) + 24, Mathf.Max(32, _builders.preferredHeight + 8));
 
             var sig = new StringBuilder(vm.Tab);
             foreach (var c in vm.Cards)
@@ -111,7 +111,13 @@ namespace Dravio.UI.Screens
 
             FitCards(vm.Cards.Count);
             Clear(_row);
-            foreach (var c in vm.Cards) AddCard(c);
+            // Thẻ xây được đứng đầu (CatalogPresenter đã xếp); chỉ thẻ đầu tiên mang nút vàng, các thẻ sau là viên kem.
+            bool primary = true;
+            foreach (var c in vm.Cards)
+            {
+                AddCard(c, primary);
+                if (c.State == CatalogCardState.Open && c.BlockText == null) primary = false;
+            }
             LayoutTabs();
         }
 
@@ -155,14 +161,14 @@ namespace Dravio.UI.Screens
             }
         }
 
-        void AddCard(CatalogCardVM c)
+        void AddCard(CatalogCardVM c, bool primary)
         {
             bool dim = c.State != CatalogCardState.Open;
             var card = Ui.Card(_row, "Card_" + c.TypeId, Tokens.RadiusM, raycast: true);
             card.rectTransform.sizeDelta = new Vector2(CardW, CardH);
             Ui.Size(card, CardW, CardH);
             var column = Ui.Column(card.rectTransform, Tokens.Space1);
-            column.padding = new RectOffset(10, 10, 10, 10);
+            column.padding = new RectOffset(10, 10, 8, 8);
             UxId.Tag(card.gameObject, c.UxId);
 
             // Thứ tự (đặc tả 22/12): ảnh ~34% chiều cao thẻ → tên → giá + thời gian → "Đã xây n/m" → đáy là nút Xây
@@ -206,10 +212,13 @@ namespace Dravio.UI.Screens
             string status = c.LockText ?? c.BlockText ?? (c.State == CatalogCardState.Open ? null : c.CountText);
             if (c.State == CatalogCardState.Open && c.BlockText == null)
             {
-                var build = Ui.Image(foot, "Build", Tokens.BrandPrimary, Tokens.RadiusPill);
+                var build = Ui.Image(foot, "Build", primary ? Tokens.BrandPrimary : Ui.Lifted, Tokens.RadiusPill);
                 Ui.Stretch(build.rectTransform);
-                Ui.SoftShadow(build);
-                var bt = Ui.Text(build.rectTransform, "Label", Loc.Get("ui.catalog.build"), Tokens.TypeBody, Tokens.On(Tokens.BrandPrimary, Tokens.TextOnBrand), TextAnchor.MiddleCenter, false, FontStyle.Bold);
+                bool honey = primary && Skin.Apply(build, "button.primary");
+                if (!honey) Ui.SoftShadow(build);
+                if (!primary) Ui.Ring(build.rectTransform, "Outline", Ui.SoftStroke, FootH / 2, 1.5f);
+                var bt = Ui.Text(build.rectTransform, "Label", Loc.Get("ui.catalog.build"), Tokens.TypeBody,
+                    honey ? Tokens.TextOnBrand : primary ? Tokens.On(Tokens.BrandPrimary, Tokens.TextOnBrand) : Tokens.TextPrimary, TextAnchor.MiddleCenter, false, FontStyle.Bold);
                 Ui.Stretch(bt.rectTransform);
                 UxId.Tag(build.gameObject, "catalog.card.build");
             }

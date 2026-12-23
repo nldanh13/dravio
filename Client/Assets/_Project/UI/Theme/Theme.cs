@@ -28,7 +28,7 @@ namespace Dravio.UI.Theme
         public static Color BgPanelOpaque { get { var c = BgPanel; c.a = 1f; return c; } }
         static readonly Color _bgRaised = Hex("#2B3A46");
         public static Color BgRaised => Skin.Palette("color.bg.raised", _bgRaised);
-        static readonly Color _bgScrim = Hex("#141C22", 0.6f);
+        static readonly Color _bgScrim = Hex("#141C22", 0.55f);
         public static Color BgScrim => Skin.Palette("color.bg.scrim", _bgScrim);
         static readonly Color _textPrimary = Hex("#F4F1E8");
         public static Color TextPrimary => Skin.Palette("color.text.primary", _textPrimary);

@@ -25,6 +25,7 @@ namespace Dravio.UI.Screens
         readonly List<(Text label, ProgressBar bar, Text value)> _bio = new List<(Text, ProgressBar, Text)>();
         DragonPanelVM _vm;
         string _id;
+        bool _bioShown;
 
         protected override void Build()
         {
@@ -105,9 +106,11 @@ namespace Dravio.UI.Screens
                 var r = _vm.Bio[i];
                 _bio[i].label.text = r.LabelText;
                 _bio[i].value.text = r.ValueText;
-                _bio[i].bar.Set(r.Value / 100f, r.Warning ? Tokens.DangerText : Tokens.SuccessText);
+                if (_bioShown) _bio[i].bar.SetSmooth(r.Value / 100f, r.Warning ? Tokens.DangerText : Tokens.SuccessText);
+                else _bio[i].bar.Set(r.Value / 100f, r.Warning ? Tokens.DangerText : Tokens.SuccessText);
                 _bio[i].bar.SetThresholds(r.Thresholds);
             }
+            _bioShown = true;
             _task.text = _vm.TaskText;
             _status.text = _vm.BioStatusText;
 

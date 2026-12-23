@@ -133,7 +133,7 @@ namespace Dravio.UI.Screens
             Pve.Clear(_slots);
             foreach (var x in _vm.Slots)
             {
-                var box = Ui.Image(_slots, "Slot_" + x.Slot, x.Locked ? Tokens.BgPanelOpaque : x.Selected ? Tokens.BgRaised : Tokens.BgPanel, Tokens.RadiusM, raycast: true);
+                var box = Ui.Image(_slots, "Slot_" + x.Slot, Ui.CellFill(x.Locked), Tokens.RadiusM, raycast: true);
                 Ui.Size(box, null, SlotH);
                 UxId.Tag(box.gameObject, "gear.slot." + x.Slot);
                 var rt = box.rectTransform;
@@ -188,13 +188,20 @@ namespace Dravio.UI.Screens
             }
             foreach (var g in _vm.Items)
             {
-                var card = Ui.Image(_grid, "Gear_" + g.GearId, g.Selected ? Tokens.BgRaised : Tokens.BgPanel, Tokens.RadiusM, raycast: true);
+                var card = Ui.Image(_grid, "Gear_" + g.GearId, Ui.CellFill(false), Tokens.RadiusM, raycast: true);
                 Ui.Size(card, null, SlotH);
                 UxId.Tag(card.gameObject, "gear.list.card");
                 var rt = card.rectTransform;
                 var layout = Ui.Column(rt, Tokens.Space1);
-                layout.padding = new RectOffset(8, 8, 8, 8);
-                Ui.Ring(rt, "Rarity", Tokens.Rarity(g.RarityId), Tokens.RadiusM, g.Selected ? 3 : 1);
+                layout.padding = new RectOffset(18, 8, 8, 8);
+                // Độ hiếm là vạch màu bên trái (kèm chữ độ hiếm), không kẻ viền quanh ô; viền chỉ dành cho ô đang chọn.
+                var rarity = Ui.Image(rt, "Rarity", Tokens.Rarity(g.RarityId), 2);
+                Ui.Le(rarity).ignoreLayout = true;
+                rarity.rectTransform.anchorMin = Vector2.zero;
+                rarity.rectTransform.anchorMax = new Vector2(0, 1);
+                rarity.rectTransform.offsetMin = new Vector2(8, 10);
+                rarity.rectTransform.offsetMax = new Vector2(12, -10);
+                if (g.Selected) Ui.Ring(rt, "Selected", Tokens.BrandPrimary, Tokens.RadiusM, 2);
                 Ui.Text(rt, "Name", g.NameText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
                 Ui.Text(rt, "Level", g.LevelText + " · " + g.RarityText, Tokens.TypeCaption, Tokens.Rarity(g.RarityId), TextAnchor.MiddleLeft, true);
                 Ui.Text(rt, "Stat", g.StatText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);

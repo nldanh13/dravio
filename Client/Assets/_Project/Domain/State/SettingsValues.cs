@@ -46,6 +46,14 @@ namespace Dravio.Domain.State
         public const int UiScalePct = 100;
         public const int UiScaleDefaults = 2;
 
+        /// <summary>Bản lưu hỏng hoặc sửa tay không được đẩy âm lượng ra ngoài 0–100.</summary>
+        public static void ClampAudio(SettingsValues v)
+        {
+            v.Music = Math.Max(0, Math.Min(100, v.Music));
+            v.Sfx = Math.Max(0, Math.Min(100, v.Sfx));
+            v.Voice = Math.Max(0, Math.Min(100, v.Voice));
+        }
+
         /// <summary>
         /// Bản lưu cũ chưa có <see cref="SettingsValues.UiScaleDefaults"/> và đang ở mặc định cũ 85% thì lên 100% một lần.
         /// Người đã chọn 75% giữ nguyên. Trả true nếu có đổi.

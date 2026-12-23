@@ -171,6 +171,7 @@ namespace Dravio.Domain.Presenters
                 {
                     var def = cat.Get(k.Id);
                     slot.SkillId = k.Id;
+                    slot.Work = def != null && IsWork(def);
                     slot.NameText = def?.Name.Get(lang) ?? k.Id;
                     slot.LevelText = Loc.Format("ui.hud.level", lang, ("n", k.Level.ToString()));
                     slot.Selected = k == selected;

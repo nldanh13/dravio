@@ -1,3 +1,4 @@
+using Dravio.Core;
 using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
 using Dravio.UI.Kit;
@@ -16,7 +17,9 @@ namespace Dravio.UI.Screens
     /// </summary>
     public sealed class TutorialOverlay : MonoBehaviour
     {
-        const float Hole = 112;
+        const float Hole = 112, BubbleWidth = 300, BubbleMin = 48;
+        /// <summary>Đích trôi khỏi vùng nhìn thấy: chờ chừng này rồi đưa camera về lại, không giật liên tục.</summary>
+        const float RefocusSeconds = 1.5f;
 
         GameContext _ctx;
         RectTransform _root;
@@ -31,6 +34,7 @@ namespace Dravio.UI.Screens
         UiButton _skip;
         float _introStart = -1, _shake, _sentAt = -10;
         string _focused;
+        float _focusedAt;
         TutorialStepVM _vm;
         // Nền mờ phủ kín màn mà không có đích để chạm là trạng thái "ảnh vẫn động nhưng bấm không ăn".
         readonly Dravio.Core.InputBlockWatchdog _watchdog = new Dravio.Core.InputBlockWatchdog();
@@ -71,7 +75,11 @@ namespace Dravio.UI.Screens
             ring.raycastTarget = false;
             o._hit = hit.gameObject.AddComponent<Button>();
             o._hit.transition = Selectable.Transition.None;
-            o._hit.onClick.AddListener(o.Send);
+            o._hit.onClick.AddListener(() =>
+            {
+                Dravio.Core.Audio.Sfx.Play(Dravio.Core.Audio.SfxCue.Primary);
+                o.Send();
+            });
             UxId.Tag(hit.gameObject, "tut.hole");
             // Số giây chờ nằm trong viên tròn ở đáy vòng, không đè lên đích.
             var chip = Ui.Image(hit.rectTransform, "CountChip", Tokens.BgPanelOpaque, 16);
@@ -116,6 +124,17 @@ namespace Dravio.UI.Screens
             return o;
         }
 
+        /// <summary>Dựng lại theo cỡ chữ, tương phản và ngôn ngữ mới; giữ mốc cảnh cập đảo.</summary>
+        public TutorialOverlay Recreate(RectTransform layer)
+        {
+            var next = Create(layer, _ctx);
+            next._introStart = _introStart;
+            next._sentAt = _sentAt;
+            gameObject.SetActive(false);
+            Destroy(gameObject);
+            return next;
+        }
+
         void Hide()
         {
             foreach (var s in _scrim) s.gameObject.SetActive(false);
@@ -136,6 +155,7 @@ namespace Dravio.UI.Screens
             if (_vm == null || _ctx.Root.CurrentDialog != null || _ctx.Root.SystemShown != null ||
                 (_ctx.Campaign && _ctx.Root.Booting))
             {
+                _watchdog.Observe(false, 0, null); // Hộp thoại tự nhận chạm; đếm lại từ đầu khi nó đóng.
                 Hide();
                 return;
             }
@@ -150,6 +170,13 @@ namespace Dravio.UI.Screens
             }
             _skip.gameObject.SetActive(_vm.Def.Id == "TUT_002" && introElapsed >= TutorialPresenter.IntroSkipAfterSeconds);
             if (_skip.gameObject.activeSelf && _skip.Label.text != Loc.Get("ui.tut.skip")) _skip.SetLabel(Loc.Get("ui.tut.skip"));
+            // Một màn L3 đang che đảo thì đích nằm dưới màn đó: không phủ để người chơi còn đóng được màn.
+            if (_vm.Scrim && _ctx.Root.StackDepth > 0)
+            {
+                _watchdog.Observe(false, 0, null);
+                Hide();
+                return;
+            }
             if (!_vm.Scrim)
             {
                 foreach (var s in _scrim) s.gameObject.SetActive(false);
@@ -161,6 +188,14 @@ namespace Dravio.UI.Screens
             }
 
             Vector2? hole = AnchorPoint(world);
+            var safe = SafeBox();
+            // Đích ngoài khung hoặc sát mép (tai thỏ, thanh cử chỉ) coi như chưa có; đưa camera về lại đích.
+            if (hole.HasValue && !CoachLayout.Reachable(safe, hole.Value.x, hole.Value.y))
+            {
+                hole = null;
+                // Đã nhả cảm ứng thì camera thuộc về người chơi, không kéo về nữa.
+                if (!_watchdog.Released && Time.unscaledTime - _focusedAt > RefocusSeconds) _focused = null;
+            }
             // Đích không tìm thấy (công trình chưa dựng, rồng ngoài khung, lỗi giữa chừng): nền phủ kín, không có lỗ.
             // Quá 8 giây thì nhả cảm ứng để người chơi tự đi tiếp; bước vẫn giữ trên máy chủ, đích xuất hiện lại thì lớp phủ quay lại.
             bool stranded = _vm.Anchor != TutorialAnchor.None && hole == null;
@@ -172,7 +207,16 @@ namespace Dravio.UI.Screens
                 Hide();
                 return;
             }
-            Layout(hole);
+            // Panel L2 mở sẵn sẽ nằm giữa vùng sáng và đích; đích đã sẵn sàng thì đóng panel.
+            if (hole.HasValue && _ctx.Root.OpenPanelId != null) _ctx.Root.ClosePanel();
+            Layout(hole, safe);
+        }
+
+        CoachLayout.Box SafeBox()
+        {
+            var area = Screen.safeArea;
+            Vector2 a = ToLocal(area.min), b = ToLocal(area.max);
+            return new CoachLayout.Box(a.x, a.y, b.x, b.y);
         }
 
         /// <summary>Điểm neo trong tọa độ của lớp phủ; null = không có đích (chạm đâu cũng được, như bước Tự do).</summary>
@@ -191,16 +235,22 @@ namespace Dravio.UI.Screens
                 case TutorialAnchor.Dragon:
                     if (_vm.AnchorId != null && world != null)
                     {
-                        if (_focused != focusKey) { world.FocusDragon(_vm.AnchorId); _focused = focusKey; }
+                        if (_focused != focusKey) { world.FocusDragon(_vm.AnchorId); Focused(focusKey); }
                         var ds = world.DragonScreen(_vm.AnchorId);
                         return ds.HasValue ? ToLocal(ds.Value) : (Vector2?)null;
                     }
                     break;
             }
             if (wp == null || world == null) return null;
-            if (_focused != focusKey) { world.FocusPoint(wp.Value); _focused = focusKey; }
+            if (_focused != focusKey) { world.FocusPoint(wp.Value); Focused(focusKey); }
             var sp = world.Camera.Cam.WorldToScreenPoint(wp.Value);
             return sp.z > 0 ? ToLocal(sp) : (Vector2?)null;
+        }
+
+        void Focused(string key)
+        {
+            _focused = key;
+            _focusedAt = Time.unscaledTime;
         }
 
         Vector2 ToLocal(Vector2 screen)
@@ -209,7 +259,7 @@ namespace Dravio.UI.Screens
             return local + _root.rect.size / 2f; // gốc ở góc dưới trái
         }
 
-        void Layout(Vector2? hole)
+        void Layout(Vector2? hole, CoachLayout.Box safe)
         {
             var size = _root.rect.size;
             bool free = _vm.Anchor == TutorialAnchor.None;
@@ -230,7 +280,8 @@ namespace Dravio.UI.Screens
                 hrt.sizeDelta = size;
                 _hit.gameObject.SetActive(free);
                 _hand.gameObject.SetActive(false);
-                PlaceBubble(new Vector2(size.x / 2, size.y / 2 + 40), size);
+                if (MeasureBubble(out float freeHeight))
+                    PlaceBubble(CoachLayout.Box.Around(safe.CenterX, safe.CenterY + 40, BubbleWidth, freeHeight));
                 return;
             }
             var c = hole.Value;
@@ -253,19 +304,32 @@ namespace Dravio.UI.Screens
             float bob = DisplaySettings.ReducedMotion ? 0 : Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) * 10f;
             float shake = _shake > 0 ? Mathf.Sin(Time.unscaledTime * 60f) * 8f : 0;
             _shake = Mathf.Max(0, _shake - Time.unscaledDeltaTime);
-            _hand.anchoredPosition = c + new Vector2(h * 0.6f + shake, -h - 8 - bob);
-            PlaceBubble(c.y + h + 80 < size.y ? new Vector2(c.x, c.y + h + 44) : new Vector2(c.x, c.y - h - 44), size);
+            bool words = MeasureBubble(out float height);
+            var place = CoachLayout.Place(safe, c.x, c.y, Hole, BubbleWidth, height);
+            // Đích sát đáy: bàn tay lật lên trên và chỉ xuống, không rơi ra ngoài màn.
+            float side = place.HandAbove ? 1 : -1;
+            _hand.localRotation = Quaternion.Euler(0, 0, place.HandAbove ? 180 : 0);
+            _hand.anchoredPosition = c + new Vector2(h * CoachLayout.HandShift + shake, side * (h + 8 + bob));
+            if (words) PlaceBubble(place.Bubble);
         }
 
-        void PlaceBubble(Vector2 at, Vector2 size)
+        /// <summary>Cao theo chữ thật (dài +40%, phóng 200%); false khi bước không có câu.</summary>
+        bool MeasureBubble(out float height)
         {
+            height = BubbleMin;
             bool show = !string.IsNullOrEmpty(_vm.BubbleText);
             _bubble.gameObject.SetActive(show);
-            if (!show) return;
-            _bubbleText.text = _vm.BubbleText;
-            var s = _bubble.sizeDelta;
+            if (!show) return false;
+            if (_bubbleText.text != _vm.BubbleText) _bubbleText.text = _vm.BubbleText;
+            height = Mathf.Max(BubbleMin, Ui.TextHeight(_bubbleText, BubbleWidth - 24) + 16);
+            return true;
+        }
+
+        void PlaceBubble(CoachLayout.Box box)
+        {
             _bubble.pivot = new Vector2(0.5f, 0.5f);
-            _bubble.anchoredPosition = new Vector2(Mathf.Clamp(at.x, s.x / 2 + 8, size.x - s.x / 2 - 8), Mathf.Clamp(at.y, s.y / 2 + 8, size.y - s.y / 2 - 8));
+            _bubble.sizeDelta = new Vector2(box.Width, box.Height);
+            _bubble.anchoredPosition = new Vector2(box.CenterX, box.CenterY);
         }
 
         static void SetRect(Image img, Vector2 pos, Vector2 size)

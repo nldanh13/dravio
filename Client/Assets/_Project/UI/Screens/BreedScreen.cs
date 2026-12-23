@@ -27,7 +27,7 @@ namespace Dravio.UI.Screens
 
         ScreenChrome _chrome;
         Text _storage, _filter;
-        RectTransform _parents, _list, _side, _stageHost;
+        RectTransform _parents, _list, _side, _stageHost, _summary;
         ScrollRect _forecastScroll;
         IslandPairStage _stage;
         string _stageKey, _celebrateJob;
@@ -70,10 +70,22 @@ namespace Dravio.UI.Screens
             var leftContent = Ui.ScrollV(left, Tokens.Space2, out _);
             _parents = Ui.Node("Parents", leftContent);
             Ui.Row(_parents, Tokens.Space2);
-            var match = Ui.Button(leftContent, ButtonKind.Secondary, Loc.Get("ui.breed.match"), "breed.match");
-            Ui.Size(match, null, Tokens.TouchMin);
+            // Tiêu đề danh sách và Gợi ý cặp chung một hàng để danh sách lộ ra nhiều hơn.
+            var tools = leftContent;
+            if (BottomCard.Beside)
+            {
+                tools = Ui.Node("Tools", leftContent);
+                Ui.Row(tools, Tokens.Space2);
+            }
+            var heading = Ui.Text(tools, "Candidates", Loc.Get("ui.breed.candidates"), Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
+            var match = Ui.Button(tools, ButtonKind.Secondary, Loc.Get("ui.breed.match"), "breed.match");
+            if (BottomCard.Beside)
+            {
+                Ui.Size(heading, 0, null, 1);
+                Ui.FitWidth(match, 120);
+            }
+            else Ui.Size(match, null, Tokens.TouchMin);
             match.Clicked += Suggest;
-            Ui.Text(leftContent, "Candidates", Loc.Get("ui.breed.candidates"), Tokens.TypeBody, Tokens.TextPrimary, TextAnchor.MiddleLeft, true, FontStyle.Bold);
             _filter = Ui.Text(leftContent, "Filter", "", Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleLeft, true);
             _list = Ui.Node("List", leftContent);
             Ui.Column(_list, Tokens.Space1);
@@ -92,10 +104,14 @@ namespace Dravio.UI.Screens
             Ui.Le(sideArea).flexibleHeight = 1;
             var sideContent = Ui.ScrollV(sideArea, Tokens.Space2, out _forecastScroll);
             _stageHost = Ui.Node("Pair", sideContent);
-            Ui.Size(_stageHost, null, 144);
+            Ui.Size(_stageHost, null, 120);
             UxId.Tag(_stageHost.gameObject, "breed.stage");
             _side = Ui.Node("Values", sideContent);
             Ui.Column(_side, Tokens.Space1);
+            // Giá và thời gian ghim trên nút: thấy đủ trước khi bấm mà không phải cuộn dự báo.
+            _summary = Ui.Node("Summary", column);
+            Ui.Column(_summary, 2);
+            UxId.Tag(_summary.gameObject, "breed.summary");
             _start = Ui.Button(column, ButtonKind.Primary, "", "breed.confirm");
             Ui.Size(_start, null, Tokens.TouchPrimary);
             _start.Clicked += Confirm;
@@ -181,7 +197,7 @@ namespace Dravio.UI.Screens
 
         void AddParent(BreedParentVM p, string uxId, System.Action clear)
         {
-            var card = Ui.Image(_parents, "Parent", p.DragonId == null ? Tokens.BgPanel : Tokens.BgRaised, Tokens.RadiusL, raycast: true);
+            var card = Ui.Image(_parents, "Parent", Ui.CellFill(p.DragonId == null), Tokens.RadiusM, raycast: true);
             Ui.Size(card, Tokens.TouchMin, ParentH, 1);
             UxId.Tag(card.gameObject, uxId);
             var rt = card.rectTransform;
@@ -191,7 +207,6 @@ namespace Dravio.UI.Screens
             Ui.Text(rt, "Label", label, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.MiddleCenter, true);
             if (p.DragonId == null)
             {
-                Ui.Ring(rt, "Dashed", Tokens.TextTertiary, Tokens.RadiusL, 2);
                 Ui.Text(rt, "Empty", p.EmptyText, Tokens.TypeBody, Tokens.TextTertiary, TextAnchor.MiddleCenter, true);
                 return;
             }
@@ -226,7 +241,7 @@ namespace Dravio.UI.Screens
             foreach (var c in _vm.Candidates)
             {
                 var row = Ui.Image(_list, "Cand_" + c.DragonId,
-                    c.Selected || !c.Eligible ? Tokens.BgPanelOpaque : Tokens.BgRaised, Tokens.RadiusM, raycast: true);
+                    Ui.CellFill(c.Selected || !c.Eligible), Tokens.RadiusM, raycast: true);
                 Ui.Size(row, null, RowH);
                 UxId.Tag(row.gameObject, "breed.candidate");
                 var rt = row.rectTransform;
@@ -391,6 +406,8 @@ namespace Dravio.UI.Screens
         void BuildSide()
         {
             Pve.Clear(_side);
+            Pve.Clear(_summary);
+            _summary.gameObject.SetActive(_vm.Outcomes.Count > 0);
             _runningBindings.Clear();
             _costBindings.Clear();
             foreach (var job in Ctx.State.Jobs)
@@ -446,9 +463,10 @@ namespace Dravio.UI.Screens
                 }
                 return;
             }
-            foreach (var c in _vm.Cost) _costBindings[c.ResourceId] = CostLine(_side, c);
-            Ui.Text(_side, "Time", _vm.TimeText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
-            Ui.Text(_side, "Rest", _vm.RestText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
+            foreach (var c in _vm.Cost) _costBindings[c.ResourceId] = CostLine(_summary, c);
+            var duration = Ui.Text(_summary, "Time", _vm.TimeText, Tokens.TypeCaption, Tokens.TextPrimary, TextAnchor.UpperLeft, true, FontStyle.Bold);
+            UxId.Tag(duration.gameObject, "breed.time");
+            Ui.Text(_summary, "Rest", _vm.RestText, Tokens.TypeCaption, Tokens.TextSecondary, TextAnchor.UpperLeft, true);
             Pve.Header(_side, Loc.Get("ui.breed.outcomes"), null);
             foreach (var o in _vm.Outcomes) Odds(_side, o, "breed.outcome");
             Pve.Header(_side, Loc.Get("ui.breed.rarity"), null);

@@ -13,6 +13,9 @@ namespace Dravio.UI.Kit
     {
         public Vector2 spacing = new Vector2(8, 8);
 
+        /// <summary>Dồn từng hàng về mép phải: hàng nút của hộp thoại, nút chính luôn ở góc phải.</summary>
+        public bool alignEnd;
+
         struct Line
         {
             public int Start, End;
@@ -48,6 +51,21 @@ namespace Dravio.UI.Kit
         public override void SetLayoutHorizontal()
         {
             float x = 0;
+            if (alignEnd)
+            {
+                MeasureLines();
+                foreach (var line in _lines)
+                {
+                    x = Mathf.Max(0, AvailableWidth - line.Width);
+                    for (int i = line.Start; i < line.End; i++)
+                    {
+                        float w = ChildWidth(rectChildren[i]);
+                        SetChildAlongAxis(rectChildren[i], 0, padding.left + x, w);
+                        x += w + spacing.x;
+                    }
+                }
+                return;
+            }
             foreach (var child in rectChildren)
             {
                 float width = ChildWidth(child);

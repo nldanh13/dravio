@@ -13,7 +13,7 @@ size.card_name = 17
 color.bg.panel = #FFF8E7
 # Thẻ/ô tối hơn nền màn một bậc rõ (tách lớp bằng độ sáng + bóng nâu ấm, không kẻ viền cứng).
 color.bg.raised = #F0DDB8
-color.bg.scrim = #2B1D1299
+color.bg.scrim = #2B1D128C
 color.text.primary = #3D2A1B
 color.text.secondary = #6A503A
 color.text.tertiary = #735B46

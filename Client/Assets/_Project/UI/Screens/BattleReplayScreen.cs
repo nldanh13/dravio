@@ -133,7 +133,7 @@ namespace Dravio.UI.Screens
                         .Clicked += () => Seek(_tick + step);
                 }
             }
-            var skip = _skip = Ui.Button(speeds, ButtonKind.Primary, Loc.Get(_archived ? "ui.btn.back" : "ui.replay.skip"), "replay.skip");
+            var skip = _skip = Ui.Button(speeds, _archived ? ButtonKind.Secondary : ButtonKind.Primary, Loc.Get(_archived ? "ui.btn.back" : "ui.replay.skip"), "replay.skip");
             Ui.Place((RectTransform)skip.transform, Ui.TopRight, new Vector2(-Tokens.HudMargin, -Tokens.HudMargin), new Vector2(120, Tokens.TouchPrimary));
             skip.Clicked += Finish;
 
@@ -240,8 +240,9 @@ namespace Dravio.UI.Screens
             _arena.Render(_events, advance);
             if (!_paused && !_seeking && _events.Count > 0)
             {
-                if (_playback.Finished) _audio.Result(_outcome.Win);
-                else _audio.Play(_events);
+                // Trận vừa đánh: hộp kết quả phát thắng/thua cùng nhịp hiện huy hiệu, không phát hai lần.
+                if (!_playback.Finished) _audio.Play(_events);
+                else if (_archived) _audio.Result(_outcome.Win);
             }
 #endif
             if (_shown != (int)_tick || _seeking) DrawFrame();

@@ -42,8 +42,19 @@ namespace Dravio.UI.Navigation
                 try { JsonUtility.FromJsonOverwrite(json, v); }
                 catch (System.ArgumentException) { v = new SettingsValues(); }
                 SettingsDefaults.Migrate(v, json);
+                SettingsDefaults.ClampAudio(v);
             }
             Current = v;
+        }
+
+        /// <summary>Nghe thử âm lượng khi đang kéo thanh: có hiệu lực ngay, chưa ghi đĩa. Thả tay thì gọi <see cref="Set"/>.</summary>
+        public static void PreviewAudio(SettingsValues v)
+        {
+            var n = Current.Clone();
+            n.Music = v.Music;
+            n.Sfx = v.Sfx;
+            n.Voice = v.Voice;
+            Current = n;
         }
 
         /// <summary>Áp và lưu; trả true nếu cần dựng lại UI (cỡ chữ, tương phản).</summary>

@@ -3,7 +3,7 @@
 **Thuộc [khung UX/UI](../README.md).** Phần tử: [UX08 A7](../UX08-Element-Inventory.md#a7-hộp-thoại-dùng-chung--w17-w66w69). Hình: [W17](../wireframes/W17.png), [W66](../wireframes/W66.png)–[W69](../wireframes/W69.png). Thành phần: [C-14](../UX05-Design-System.md#c-14-hộp-xác-nhận-có-giá), [C-15](../UX05-Design-System.md#c-15-hộp-xác-nhận-không-hoàn-tác), [C-18](../UX05-Design-System.md#c-18-thẻ-phần-thưởng). Luật: D21.38, [UX06 §1](../UX06-States-Feedback-Copy.md#1-vòng-đời-một-thao-tác-ghi).
 
 ## 1. Kích thước và lớp
-Hộp L4 giữa màn, rộng 520 dp (tối đa 640), cao theo nội dung ≤ 360 dp; nền mờ 60%. Mở: phóng 0,96 → 1 + mờ vào 160 ms. Chạm nền: đóng như **Hủy**, trừ S61 (không đóng bằng chạm nền).
+Hộp L4 giữa màn, rộng 520 dp (tối đa 640), cao theo nội dung ≤ 360 dp; nền mờ 55%. Mở: phóng 0,96 → 1 + mờ vào 160 ms. Chạm nền: đóng như **Hủy**, trừ S61 (không đóng bằng chạm nền).
 
 ## 2. S60 `confirm_cost`
 | Vùng | Nội dung |

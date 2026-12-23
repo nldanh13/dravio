@@ -994,6 +994,7 @@ namespace Dravio.App
             var receipt = VisibleReceipt(snapshot);
             if (receipt == null || !receipt.Committed || receipt.Endpoint != "dragon.feed" || receipt.Feed == null || receipt.Feed.ConsumedFood <= 0 ||
                 !_seenFeedReceipts.Add(receipt.RequestId)) return;
+            if (_visible) Dravio.Core.Audio.Sfx.Play(Dravio.Core.Audio.SfxCue.Feed);
             // Observe even while hidden or reduced-motion: reopening a profile
             // or reconciling the same request is not another feeding event.
             if (!_visible || DisplaySettings.ReducedMotion) return;

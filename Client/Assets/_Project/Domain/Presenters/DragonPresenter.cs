@@ -151,10 +151,11 @@ namespace Dravio.Domain.Presenters
             var vm = new DragonProfileVM
             {
                 Card = card,
-                // Tên loài trùng tên rồng (chưa đặt tên) thì không lặp lại: "Mộc · Phổ thông · Trưởng thành" vừa một dòng.
-                IdentityText = string.Join(" · ", card.SpeciesText == card.NameText
-                    ? new[] { Loc.Get("element." + d.ElementPrimary, lang), card.RarityText, card.AgeText }
-                    : new[] { Loc.Get("element." + d.ElementPrimary, lang), card.SpeciesText, card.RarityText, card.AgeText }),
+                // Luôn đúng ba mục "Mộc · Phổ thông · Trưởng thành" để vừa một dòng dưới chân dung; rồng đã đặt tên
+                // riêng thì tên loài đi cùng tiêu đề màn, không mất thông tin.
+                IdentityText = string.Join(" · ", Loc.Get("element." + d.ElementPrimary, lang), card.RarityText, card.AgeText),
+                TitleText = string.IsNullOrEmpty(card.SpeciesText) || card.SpeciesText == card.NameText
+                    ? card.NameText : card.NameText + " · " + card.SpeciesText,
                 LevelText = card.LevelText,
                 TaskText = card.TaskText,
             };
