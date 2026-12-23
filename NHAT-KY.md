@@ -18,6 +18,15 @@
 
 **Giới hạn hiện tại.** Bản mặc định giữ P1. Hành quân và tương tác nhiều tài khoản thuộc chế độ thử nghiệm chủ động bật. Máy chủ mẫu chỉ mở trên máy phát triển. Chưa triển khai dịch vụ Internet, Android nhiều người chơi, PvP tranh tài nguyên hay chat công cộng. Không tự nhập đảo cá nhân vào vương quốc. Hồ sơ mới v4 có dữ liệu Lõi Đảo cần máy chủ mới để mở; giữ bản sao v2/v3 trước khi thử.
 
+## 23/12/2026 · Bóng rồng trên đảo, Bot hồ sơ và mô phỏng PVE_012
+
+- Gom bóng tiếp xúc rồng vào một mesh động dùng chung vật liệu. Giữ vị trí, kích thước và màu ngày đêm. PlayMode kiểm tra thu nhỏ và khôi phục đàn, tái sử dụng mesh, ẩn bóng khi chuyển sang toàn cảnh.
+- Tái sử dụng bộ đệm đồng bộ công trình, rồng và tìm nút. Bỏ cấp phát do tra cứu rồng, công trình và đếm việc xây. Bot thử từng nút hồ sơ với đảo mới, ưu tiên thử cho ăn, báo lỗi nếu nút biến mất và khôi phục chế độ hồ sơ của môi trường thử.
+- Chạy `dotnet run --project Backend/QA/Playtester -c Release`. Khi gặp PVE_012, Bot lấy bản sao đội có tổng cấp cao nhất, chạy 500 seed chung × 4 chiến thuật × 5 kịch bản. Xem bảng thắng, thua, hết giờ trong `out/report.md`. Các mốc cấp giả định không chứng minh người chơi đạt được trong 30 ngày. Không ghi thưởng, sửa cân bằng hay thay UI.
+- [CI của PR #377](https://github.com/nldanh13/dravio/actions/runs/51317774467/job/158532904512) đạt 16 kiểm tra, IslandServer.Tests và Bot Backend. Bot cày 90 phiên trong 30 ngày lên HQ16, rồng cao nhất cấp 8, thử PVE_012 410 lần chưa qua. Không vi phạm bất biến máy chủ.
+- 10.000 trận riêng, mỗi chiến thuật 500 trận mỗi mốc. Đội gốc 8/8/6/7/5 và đội cấp 10 đều thắng 0/2.000. Cấp 12 chỉ đánh mục tiêu ít máu nhất thắng 412/500 (82,4%). Cấp 15 chiến thuật này thắng 500, đánh mạnh nhất thắng 4, bảo vệ đồng đội thắng 26, đánh gần nhất thắng 0. Cấp 20 thắng 2.000/2.000. Không trận nào hết giờ. Nên kiểm tra lộ trình huấn luyện trước khi đề xuất chỉnh màn.
+- Kiểm tra cục bộ đạt khóa P1 và 114 JSON. Cần chạy Bot Unity trên Windows để xác nhận hồ sơ 16:9 và 20:9, so sánh draw calls, SetPass và GC trong performance.csv. Mốc medium trước sửa là 122 draw calls, chưa có số đo mới.
+
 ## 23/12/2026 · Hồi quy Bot P1 và ngân sách đảo
 
 - Chiếu 9 loại công trình từ hai alias release, kiểm đủ 225 cấp. Giữ nguyên PVE_012 và toàn bộ GameData.

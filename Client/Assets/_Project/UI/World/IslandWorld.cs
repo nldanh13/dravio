@@ -76,15 +76,17 @@ namespace Dravio.UI.World
         void ClearCelebrations()
         {
             // Do not resume an old burst when returning to the detailed view.
-            foreach (Transform child in _buildingRoot)
+            for (int i = _buildingRoot.childCount - 1; i >= 0; --i)
             {
-                if (child.GetComponent<Confetti>() == null) continue;
+                var child = _buildingRoot.GetChild(i);
+                if (!child.TryGetComponent<Confetti>(out _)) continue;
                 child.gameObject.SetActive(false);
                 Destroy(child.gameObject);
             }
-            foreach (Transform child in _dragonRoot)
+            for (int i = _dragonRoot.childCount - 1; i >= 0; --i)
             {
-                if (child.GetComponent<Hearts>() == null) continue;
+                var child = _dragonRoot.GetChild(i);
+                if (!child.TryGetComponent<Hearts>(out _)) continue;
                 child.gameObject.SetActive(false);
                 Destroy(child.gameObject);
             }
@@ -124,6 +126,10 @@ namespace Dravio.UI.World
         readonly List<(Vector3 stand, Vector3 look, WorldDragon dragon)> _points = new List<(Vector3, Vector3, WorldDragon)>();
         Transform _buildingRoot;
         IslandBuildingBatch _buildingBatch;
+        DragonContactBatch _contacts;
+        readonly HashSet<string> _seenIds = new HashSet<string>();
+        readonly List<string> _removedIds = new List<string>();
+        readonly List<VisualClearance> _clearance = new List<VisualClearance>();
         bool _buildingBatchDirty;
         Transform _dragonRoot;
         string _selected;
@@ -201,6 +207,7 @@ namespace Dravio.UI.World
             HideGhost();
             HideBush();
             _buildingBatch?.Dispose();
+            _contacts?.Dispose();
             // OrganicIslandMesh owns the generated grid mesh/material.
             if (Camera != null)
             {
@@ -233,7 +240,8 @@ namespace Dravio.UI.World
                 if (Leader != null) Destroy(Leader.gameObject);
                 Leader = null;
             }
-            var seen = new HashSet<string>();
+            var seen = _seenIds;
+            seen.Clear();
             foreach (var vm in vms)
             {
                 seen.Add(vm.BuildingId);
@@ -255,7 +263,8 @@ namespace Dravio.UI.World
                     routes.TryGetValue(vm.BuildingId, out route);
                 wb.Bind(vm, vm.BuildingId == selectedId, route);
             }
-            var gone = new List<string>();
+            var gone = _removedIds;
+            gone.Clear();
             foreach (var kv in _buildings) if (!seen.Contains(kv.Key)) gone.Add(kv.Key);
             foreach (var id in gone)
             {
@@ -303,6 +312,7 @@ namespace Dravio.UI.World
         {
             if (_buildingBatchDirty) RefreshBuildingBatch();
             FollowVisit();
+            if (SceneVisible) _contacts?.Refresh(_dragons.Values, OverviewActive);
         }
 
         // Implemented in DragonVisitPreview.cs; the call compiles away where that file is excluded.
@@ -350,7 +360,8 @@ namespace Dravio.UI.World
         void RefreshGroundDetails()
         {
             if (_details == null) return;
-            var clearance = new List<VisualClearance>(_buildings.Count);
+            var clearance = _clearance;
+            clearance.Clear();
             foreach (var b in _buildings.Values)
                 clearance.Add(new VisualClearance(b.Center.x, b.Center.z, b.Footprint / 2f));
             _details.Refresh(clearance);
@@ -430,7 +441,8 @@ namespace Dravio.UI.World
                 _dragons.Clear();
                 _dragonSkin = Skin.Id;
             }
-            var seen = new HashSet<string>();
+            var seen = _seenIds;
+            seen.Clear();
             foreach (var vm in vms)
             {
                 seen.Add(vm.DragonId);
@@ -438,12 +450,15 @@ namespace Dravio.UI.World
                 {
                     if (wd != null) { wd.gameObject.SetActive(false); Destroy(wd.gameObject); }
                     wd = WorldDragon.Create(_dragonRoot, vm);
+                    if (_contacts == null) _contacts = new DragonContactBatch(_dragonRoot);
+                    wd.BatchContact();
                     if (OverviewActive) wd.SetOverview(true);
                     _dragons[vm.DragonId] = wd;
                 }
                 wd.Bind(vm, vm.DragonId == selectedId);
             }
-            var gone = new List<string>();
+            var gone = _removedIds;
+            gone.Clear();
             foreach (var kv in _dragons) if (!seen.Contains(kv.Key)) gone.Add(kv.Key);
             foreach (var id in gone)
             {
@@ -1164,6 +1179,12 @@ namespace Dravio.UI.World
         Transform _model, _wingL, _wingR, _tail, _head, _jaw;
         MeshRenderer[] _renderers;
         GameObject _select, _shadow;
+        internal Transform Contact { get; private set; }
+        internal void BatchContact()
+        {
+            Contact = _shadow.transform;
+            _shadow.GetComponent<MeshRenderer>().enabled = false;
+        }
         Material _selectionMaterial;
         Color _main;
         float _scale = 1f;

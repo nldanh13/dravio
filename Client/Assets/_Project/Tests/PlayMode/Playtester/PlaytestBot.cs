@@ -50,6 +50,7 @@ namespace Dravio.Tests.Playtester
             public string File, Title;
             public Func<IEnumerator> Open;
             public int Taps;
+            public bool FreshProfile;
         }
 
         static readonly Pass[] Passes =
@@ -215,7 +216,7 @@ namespace Dravio.Tests.Playtester
                 if (!open) throw new PlaytestException("Màn " + id + " không mở");
             }
             Shot Tab(string file, string title, string link, string tab) =>
-                new Shot { File = file, Title = title, Taps = MaxTaps, Open = () => Tabbed(link, tab) };
+                new Shot { File = file, Title = title, Taps = MaxTaps, FreshProfile = link.StartsWith("dragon_profile?", StringComparison.Ordinal), Open = () => Tabbed(link, tab) };
             IEnumerator Tabbed(string link, string tab)
             {
                 yield return Go(link);
@@ -288,9 +289,14 @@ namespace Dravio.Tests.Playtester
             var targets = top.GetComponentsInChildren<UiButton>(false).Where(b => b.Interactable)
                 .Select(b => b.GetComponent<UxId>()).Where(u => u != null && !Untouched.IsMatch(u.Value ?? "legal"))
                 .GroupBy(u => Regex.Replace(u.Value, @"[\[:.]?[A-Z]{1,4}_?[A-Z]?\d+\]?|\[?\d+\]?", "#"))
-                .Select(g => g.First().Value).Take(shot.Taps).ToArray();
+                .Select(g => g.First().Value)
+                .OrderByDescending(id => shot.FreshProfile && id == "dprof.ov.feed")
+                .Take(shot.Taps).ToArray();
             foreach (string id in targets)
             {
+                // A previous tap may have preserved this dragon or switched profile mode.
+                // Reopen the same active dragon for each action, including feed.
+                if (shot.FreshProfile) yield return _stage.Build(FakeIsland.Create(PlaytestStage.Start));
                 ResetSettings();
                 _stage.Root.HideSystem();
                 for (int i = 0; i < 8 && _stage.Root.CurrentDialog != null; i++) _stage.Root.CloseDialog();
@@ -300,7 +306,11 @@ namespace Dravio.Tests.Playtester
                 yield return PlaytestStage.Safe(shot.Open(), e => { ready = false; Problem(shot.File, shot.Title, "Mở lại trước khi bấm " + id + ": " + e); });
                 if (!ready) yield break;
                 var button = _stage.Find(id);
-                if (button == null) continue; // Lần bấm trước đã đổi nội dung màn.
+                if (button == null)
+                {
+                    if (shot.FreshProfile) Problem(shot.File, shot.Title, "Thiếu nút khi mở lại hồ sơ: " + id);
+                    continue;
+                }
                 PlaytestAudit.Tap(button, force: true); // Nút trong vùng cuộn vẫn bấm; che khuất đã đo ở PlaytestAudit.Run.
                 yield return PlaytestStage.Wait(0.4f);
                 Console(shot, id);
