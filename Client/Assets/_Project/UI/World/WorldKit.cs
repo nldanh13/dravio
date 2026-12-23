@@ -124,6 +124,18 @@ namespace Dravio.UI.World
             return go;
         }
 
+        static readonly Dictionary<Color, Material> BuildingSelections = new Dictionary<Color, Material>();
+        internal static GameObject BuildingSelection(Transform parent, float size)
+        {
+            var color = Pal("select", "#F2C94C", .85f);
+            if (!BuildingSelections.TryGetValue(color, out var mat) || mat == null)
+            {
+                mat = new Material(Transparent()) { name = "dravio_building_selection", color = color, mainTexture = RingTexture() };
+                BuildingSelections[color] = mat;
+            }
+            return FlatWithMaterial("Select", parent, new Vector3(0, .03f, 0), new Vector2(size, size), mat);
+        }
+
         // One shared unlit shadow material across all buildings and characters.
         // Soft contact shadows complement tier-limited realtime shadows.
         static Material _contactShadow;

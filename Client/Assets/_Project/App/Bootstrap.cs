@@ -5,6 +5,7 @@ using Dravio.Domain.Fixtures;
 using Dravio.Domain.State;
 using Dravio.UI.Media;
 using Dravio.UI.Navigation;
+using Dravio.UI.World;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -37,6 +38,10 @@ namespace Dravio.App
         internal static void Build()
         {
             ApplyLandscape();
+            // Establish audio before any loading screen or cue, even in local
+            // or blocked Android routes. A borrowed main camera is left intact.
+            var main = MainAudioListener.GetOrCreate(out bool createdCamera);
+            if (createdCamera) main.backgroundColor = Dravio.UI.Screens.BootFrame.Background;
             WorldCatalog.PreviewEnabled = false;
             Dravio.UI.Theme.Skin.ShowSlotNames = false;
 #if UNITY_ANDROID && !UNITY_EDITOR && DRAVIO_ANDROID_STAGING
@@ -63,13 +68,7 @@ namespace Dravio.App
         {
             SettingsStore.ApplyStartup(); // cài đặt cục bộ (S55) trước khi dựng UI
             Dravio.UI.Theme.Skin.Init(); // skin đã chọn (hình tạm nếu chưa có art duyệt)
-            if (Camera.main == null)
-            {
-                var cam = new GameObject("Main Camera", typeof(Camera)).GetComponent<Camera>();
-                cam.tag = "MainCamera";
-                cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = Dravio.UI.Screens.BootFrame.Background;
-            }
+            MainAudioListener.GetOrCreate();
             if (Object.FindAnyObjectByType<EventSystem>() == null)
                 new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
         }

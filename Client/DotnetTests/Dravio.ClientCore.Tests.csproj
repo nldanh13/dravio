@@ -9,6 +9,7 @@
     <Nullable>disable</Nullable>
     <IsPackable>false</IsPackable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);DRAVIO_QA_DOTNET</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Assets/_Project/Core/**/*.cs" />
@@ -27,6 +28,8 @@
     <Compile Include="BattleTransportWireTests.cs" />
     <Compile Include="BattleReplayV1Tests.cs" />
     <Compile Include="LocalPveLiveTests.cs" />
+    <Compile Include="../Assets/_Project/Tests/PlayMode/Playtester/PerfGate.cs" />
+    <Compile Include="PerfGateBudgetTests.cs" />
     <ProjectReference Include="../tools/EditorBridge/Dravio.EditorBridge.csproj" Aliases="editorbridge" />
   </ItemGroup>
   <ItemGroup>
