@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using Dravio.Core.Audio;
 using Dravio.Core.Network;
 using Dravio.Core.Text;
 using Dravio.Domain.Fixtures;
@@ -360,7 +362,7 @@ namespace Dravio.UI.Navigation
                 {
                     _ctx.Root.Toast(Loc.Format("ui.toast.upgrade_done", ("building", c.BuildingName.Get(Loc.Current)), ("n", c.Level.ToString())),
                         ToastKind.Success);
-                    Dravio.Core.Haptics.Play(Dravio.Core.HapticKind.Confirm, Time.unscaledTimeAsDouble);
+                    Built();
                 }
             }
         }
@@ -391,8 +393,30 @@ namespace Dravio.UI.Navigation
             Complete(u, receipt);
         }
 
+        readonly List<SfxCue> _cues = new List<SfxCue>();
+
+        /// <summary>Âm và rung của một biên nhận đã áp; lệnh bị từ chối thì im lặng (đã có toast nêu lý do).</summary>
+        void Feedback(FakeReceipt receipt)
+        {
+            SfxEvents.ForReceipt(receipt, _cues);
+            foreach (var cue in _cues)
+            {
+                Sfx.Play(cue);
+                if (cue == SfxCue.Harvest) Dravio.Core.Haptics.Play(Dravio.Core.HapticKind.Tick, Time.unscaledTimeAsDouble);
+                else if (cue == SfxCue.LevelUp || cue == SfxCue.BuildDone)
+                    Dravio.Core.Haptics.Play(Dravio.Core.HapticKind.Confirm, Time.unscaledTimeAsDouble);
+            }
+        }
+
+        static void Built()
+        {
+            Sfx.Play(SfxCue.BuildDone);
+            Dravio.Core.Haptics.Play(Dravio.Core.HapticKind.Confirm, Time.unscaledTimeAsDouble);
+        }
+
         void Complete(Unresolved u, FakeReceipt receipt)
         {
+            Feedback(receipt);
             if (!receipt.Accepted)
             {
                 // H06 §1: SESSION_REPLACED/MAINTENANCE mở màn hệ thống L5 thay cho toast.

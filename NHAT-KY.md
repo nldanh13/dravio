@@ -20,6 +20,14 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Móc nối âm thanh P1, Cài đặt âm và đánh bóng hướng dẫn
+
+- Một bộ phát chung (`AudioDirector`) cho chạm nút, mở/đóng bảng, thu hoạch, bắt đầu và xong xây, cho ăn, lên cấp, trứng nở, vào trận, thắng, thua. Âm gameplay chỉ phát sau biên nhận. Mỗi khung hình tối đa hai âm, cùng loại phải cách nhau một khoảng ngắn, 8 nguồn phát cố định.
+- Chưa có file âm cuối: slot trống im lặng, không lỗi. Editor và bản desktop có tiếng tổng hợp giữ chỗ; **bản Android im lặng** cho tới khi gán clip đã duyệt vào `AudioBank`. Nhạc nền có slot đảo ngày, đảo đêm, trận và chuyển mờ dần.
+- Cài đặt → Âm thanh: kéo thanh nghe ngay, thả tay mới lưu; thêm dòng Rung (bật/tắt, vì Android không cho chỉnh mức). Tiếng rồng kêu theo thanh Giọng rồng.
+- Hướng dẫn: câu nói cao theo chữ và không đè lên vùng sáng, bàn tay lật lên khi đích sát đáy, đích ngoài khung thì camera quay về, không phủ khi đang mở màn khác. Ba câu ở bước xây, thu hoạch, cho ăn nói rõ việc cần làm; D02-Tutorial-Detail §3.1 (đang khóa pin) vẫn giữ câu mẫu cũ.
+- Thêm `AudioAndCoachTests` và `UiAudioTutorialTests` (PlayMode, đi hết các bước, có chữ dài +40%). Chưa chạy Unity.
+
 ### 23/12/2026 · Màn PvE, kết quả, ấp/lai và phản hồi "đã tay"
 
 - Bản đồ PvE ghim nút dưới thẻ và vừa bốn hàng ở 16:9; nút vàng duy nhất của cụm này là **Bắt đầu trận** (trước ghi "Đánh"). Năm thẻ đội hình cao bằng nhau, nguyên tố và cấp đứng đầu thẻ.

@@ -14,6 +14,8 @@ namespace Dravio.UI.Kit
     {
         public const int Snap = 5;
         public event Action<int> Committed;
+        /// <summary>Mỗi lần giá trị đổi khi đang kéo: nghe thử ngay, chưa lưu.</summary>
+        public event Action<int> Previewed;
 
         ProgressBar _bar;
         Text _value;
@@ -54,7 +56,9 @@ namespace Dravio.UI.Kit
 
         void Show(int value)
         {
+            bool changed = _current != value;
             _current = value;
+            if (changed) Previewed?.Invoke(value);
             _bar.Set(value / 100f);
             if (_value != null) _value.text = value.ToString();
         }
@@ -77,6 +81,16 @@ namespace Dravio.UI.Kit
             if (!_active) return;
             _active = false;
             Commit();
+        }
+
+        // Màn đóng giữa lúc kéo: trả về giá trị đã lưu, không để bản nghe thử lơ lửng.
+        void OnDisable()
+        {
+            if (!_active) return;
+            _active = false;
+            if (_current == _start) return;
+            _current = _start;
+            Previewed?.Invoke(_start);
         }
 
         /// <summary>Lưu giá trị đang hiện (thả tay); bỏ qua nếu không đổi.</summary>

@@ -214,9 +214,11 @@ namespace Dravio.UI.Kit
             if (_pending || (e != null && e.button != PointerEventData.InputButton.Left)) return;
             if (!_enabled)
             {
+                Dravio.Core.Audio.Sfx.Play(Dravio.Core.Audio.SfxCue.Denied);
                 ShowDisabledReason?.Invoke(_reason);
                 return;
             }
+            Dravio.Core.Audio.Sfx.Play(Kind == ButtonKind.Primary ? Dravio.Core.Audio.SfxCue.Primary : Dravio.Core.Audio.SfxCue.Tap);
             Clicked?.Invoke();
         }
 

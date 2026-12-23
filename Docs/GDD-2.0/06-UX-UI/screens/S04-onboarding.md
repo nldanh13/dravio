@@ -25,12 +25,12 @@ Hai thẻ mẫu 240 × 320 (nam, nữ), chạm chọn (viền vàng, mẫu quay 
 | 4 | Mang về tổ | Kéo trứng vào tổ (hoặc chạm tổ) | — |
 | 5 | Ấp 7 giây | Vòng tiến độ, trứng rung ở giây 5 | — |
 | 6 | Rồng Mộc nở | Hoạt cảnh S39 rút gọn | "Chào! Tớ ngủ lâu quá… Đảo này giờ là nhà của chúng ta!" |
-| 7 | Xây nông trại | Lỗ sáng ô cố định cạnh nhà chính → xác nhận; xong ngay | "Xây nông trại ở đây nhé, tớ phụ một tay!" |
-| 8 | Thu hoạch đầu | Lỗ sáng bong bóng thức ăn | "Có thức ăn rồi! Nông trại sẽ tự làm thêm khi cậu đi vắng." |
-| 9 | Cho ăn | Kéo thức ăn vào Rồng Mộc (−50) → cấp 2 | "Ngon quá! Tớ thấy khỏe hơn hẳn!" |
-| 10 | Tự do | Gỡ phủ; thẻ Hành trình đầu tiên hiện | "Đảo còn rộng lắm. Đi khám phá thôi!" |
+| 7 | Xây nông trại | Lỗ sáng ô cố định cạnh nhà chính → xác nhận; xong ngay | "Chạm ô sáng để xây nông trại nhé, tớ phụ một tay!" |
+| 8 | Thu hoạch đầu | Lỗ sáng bong bóng thức ăn | "Có thức ăn rồi! Chạm nông trại để thu hoạch nhé." |
+| 9 | Cho ăn | Kéo thức ăn vào Rồng Mộc (−50) → cấp 2 | "Tớ đói rồi! Chạm vào tớ để cho ăn nhé." |
+| 10 | Tự do | Gỡ phủ; thẻ Hành trình đầu tiên hiện | "Đảo còn rộng lắm. Mình đi khám phá thôi!" |
 
-Quy tắc: nền mờ 60%, một lỗ sáng; chạm ngoài lỗ → bàn tay rung, không âm lỗi; không có "Bỏ qua hướng dẫn"; thoát app giữa chừng → mở lại đúng bước theo cờ server. HUD chỉ hiện dần theo bước (UX01 §5).
+Quy tắc: nền mờ 60%, một lỗ sáng; chạm ngoài lỗ → bàn tay rung, không âm lỗi; không có "Bỏ qua hướng dẫn"; thoát app giữa chừng → mở lại đúng bước theo cờ server. HUD chỉ hiện dần theo bước (UX01 §5). Câu hiện trước khi người chơi chạm nên phải nói việc cần làm, không khen trước. Câu không đè lên lỗ sáng; đích ngoài khung thì camera quay về đích, quá 8 giây vẫn không thấy thì nhả cảm ứng.
 
 ## 5. Thẻ "Hành trình đầu tiên"
 Thẻ 272 × 96 dp góc trái dưới, ngay trên thẻ mục tiêu (Nhiệm vụ · Việc cần làm · Hành trình): "Bước {n}/10 · {mục tiêu}" + thưởng + **Đi tới** (camera di tới đối tượng). Mặc định thẻ thu thành chữ "Hành trình 4/10" ở cuối thẻ mục tiêu (chạm để mở); nút "Ẩn" thu lại. Xong bước: thẻ lóe 400 ms, thưởng bay về HUD, bước kế hiện. Ẩn chuỗi: tiến độ vẫn ghi ngầm. **Chốt bước 10:** Học viện là công trình P2 (`buildings.json`), nên khi P2 tắt bước 10 đổi thành "Nâng Nhà chính lên cấp 4" với cùng phần thưởng (thợ xây thứ 3, khớp IMP §1); Học viện hiện trong danh mục xây ở trạng thái khóa "Sắp có" ([mục lục §3](README.md#3-các-điểm-đã-chốt)). Mười bước theo [D02-Detail §4](../../01-Gameplay/D02-Tutorial-Detail.md#4-hành-trình-đầu-tiên--10-bước-với-số-liệu).

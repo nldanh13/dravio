@@ -47,6 +47,7 @@ namespace Dravio.App
             var entry = reward.Entries[0];
             if (!_canvas.Hud.TryPlayHarvest(point, entry.Id, entry.Amount,
                 (RectTransform)_canvas.Hud.transform.parent)) return false;
+            Dravio.Core.Audio.Sfx.Play(Dravio.Core.Audio.SfxCue.Harvest);
             Dravio.Core.Haptics.Play(Dravio.Core.HapticKind.Tick, Time.unscaledTimeAsDouble);
             // Observe() processes the grant just before the island binds the new
             // snapshot. Wait for those actors so newly tired dragons can rest.

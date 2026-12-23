@@ -364,8 +364,11 @@ namespace Dravio.UI.Screens
             float Clock() => Time.unscaledTime - start;
 #if UNITY_EDITOR || UNITY_STANDALONE
             const float first = 1.6f;
+            // Có hoạt cảnh thì HatchRevealPortrait phát đúng lúc vỏ vỡ.
+            if (DisplaySettings.ReducedMotion) Dravio.Core.Audio.Sfx.Play(Dravio.Core.Audio.SfxCue.Hatch);
 #else
             const float first = 0.25f;
+            Dravio.Core.Audio.Sfx.Play(Dravio.Core.Audio.SfxCue.Hatch);
 #endif
             ctx.Root.ShowDialog(new DialogSpec
             {

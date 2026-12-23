@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Dravio.Core.Audio;
 using Dravio.Core.Navigation;
 using Dravio.Core.Text;
 using Dravio.Domain.Presenters;
@@ -166,6 +167,7 @@ namespace Dravio.UI.Navigation
 
         void OnDestroy()
         {
+            AudioDirector.Track = MusicTrack.None;
             if (_world != null) Destroy(_world.gameObject);
             if (_ctx != null) _ctx.State.Changed -= OnStateChanged;
             Loc.Changed -= OnLangChanged;
@@ -420,6 +422,7 @@ namespace Dravio.UI.Navigation
             foreach (var removed in change.Removed) DestroyScreen(removed);
             CreateScreen(change.Top, screenType);
             ShowOnlyTopScreen();
+            Sound(SfxCue.PanelOpen);
             FadeIn(_screenViews[change.Top].gameObject, Tokens.MotionScreen, 0.75f);
         }
 
@@ -517,6 +520,7 @@ namespace Dravio.UI.Navigation
             _panel = (ViewBase)host.gameObject.AddComponent(type);
             _panel.Init(_ctx, link);
             if (_panel == null) return; // Invalid target can close itself during Refresh.
+            Sound(SfxCue.PanelOpen);
             if (_hud != null) _hud.SetDetailFocus(link.ScreenId == "building" || link.ScreenId == "dragon_panel" || link.ScreenId == "todo");
             FadeIn(host.gameObject, Tokens.MotionPanel, 0.55f);
             if (_scene != null) _scene.Refresh(); // viền chọn công trình đang mở
@@ -530,6 +534,7 @@ namespace Dravio.UI.Navigation
             _panel.gameObject.SetActive(false);
             Destroy(_panel.gameObject);
             _panel = null;
+            Sound(SfxCue.PanelClose);
             if (_hud != null) _hud.SetDetailFocus(false);
             if (_stack.Count == 0) _layers[(int)Layer.Hud].gameObject.SetActive(true);
             if (_scene != null) _scene.Refresh();
@@ -548,6 +553,7 @@ namespace Dravio.UI.Navigation
                 var top = _screenViews.TryGetValue(_stack.Top, out var v) ? v : null;
                 if (top != null && top.OnBack()) return;
                 DestroyScreen(_stack.Pop());
+                Sound(SfxCue.PanelClose);
                 ShowOnlyTopScreen();
                 return;
             }
@@ -571,6 +577,7 @@ namespace Dravio.UI.Navigation
         public void CloseAllScreens()
         {
             CancelWorldZoom();
+            if (_stack.Count > 0) Sound(SfxCue.PanelClose);
             foreach (var l in _stack.Clear()) DestroyScreen(l);
             ShowOnlyTopScreen();
         }
@@ -757,6 +764,7 @@ namespace Dravio.UI.Navigation
         {
             if (_dialogView != null)
             {
+                Sound(SfxCue.PanelClose);
                 _dialogView.gameObject.SetActive(false);
                 Destroy(_dialogView.gameObject);
             }
@@ -767,6 +775,7 @@ namespace Dravio.UI.Navigation
 
         void PresentDialog(DialogSpec spec)
         {
+            Sound(SfxCue.PanelOpen);
             _dialogView = DialogView.Create(_layers[(int)Layer.Dialog], spec, this, _ctx);
             FadeIn(_dialogView.gameObject, Tokens.MotionPanel, 0.55f);
         }
@@ -848,6 +857,7 @@ namespace Dravio.UI.Navigation
             _tickTimer += Time.unscaledDeltaTime;
             if (_tickTimer < 1f) return;
             _tickTimer = 0f;
+            PickMusic();
             TrackSystem();
             if (_banner != null) _banner.Tick();
             if (_system != null) _system.Refresh();
@@ -876,6 +886,28 @@ namespace Dravio.UI.Navigation
         /// <summary>Dựng lại toàn bộ (đổi ngôn ngữ, phóng chữ, tương phản cao); giữ ngăn xếp màn đang mở.</summary>
         public void RebuildAll()
         {
+            _rebuilding = true;
+            try { Rebuild(); }
+            finally { _rebuilding = false; }
+        }
+
+        bool _rebuilding;
+
+        /// <summary>Dựng lại do đổi cài đặt không phải là người chơi mở hay đóng bảng nên không kêu.</summary>
+        void Sound(SfxCue cue)
+        {
+            if (!_rebuilding) Sfx.Play(cue);
+        }
+
+        void PickMusic()
+        {
+            bool battle = _stack.Top?.ScreenId == "battle_replay";
+            bool night = _world != null && _world.DayNight != null && _world.DayNight.Level > 0.5f;
+            AudioDirector.Track = battle ? MusicTrack.Battle : night ? MusicTrack.IslandNight : MusicTrack.IslandDay;
+        }
+
+        void Rebuild()
+        {
             // Cỡ giao diện có thể vừa đổi: khung canvas theo trước khi dựng lại.
             var scaler = GetComponent<CanvasScaler>();
             if (scaler != null) scaler.referenceResolution = Tokens.CanvasDp;
@@ -894,6 +926,8 @@ namespace Dravio.UI.Navigation
             }
             if (_scene != null) _scene.Rebuild();
             BuildHud();
+            // Câu hướng dẫn cũng theo cỡ chữ và ngôn ngữ mới.
+            if (_tutorial != null) _tutorial = _tutorial.Recreate(_layers[(int)Layer.Dialog]);
             if (panel != null) Open(panel);
             foreach (var l in links) Open(l);
         }

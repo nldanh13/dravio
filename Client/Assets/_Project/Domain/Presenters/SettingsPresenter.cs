@@ -40,6 +40,8 @@ namespace Dravio.Domain.Presenters
                     rows.Add(Slider("settings.audio.music", "music", "ui.set.music", v.Music, !v.MuteAll, lang));
                     rows.Add(Slider("settings.audio.sfx", "sfx", "ui.set.sfx", v.Sfx, !v.MuteAll, lang));
                     rows.Add(Slider("settings.audio.voice", "voice", "ui.set.voice", v.Voice, !v.MuteAll, lang));
+                    // Rung là bật/tắt: Android phát theo hằng số hệ thống, không có mức mạnh nhẹ để kéo.
+                    rows.Add(Toggle("settings.audio.vibration", "vibration", "ui.set.vibration", v.Vibration, lang));
                     rows.Add(Toggle("settings.audio.mute_all", "mute_all", "ui.set.mute_all", v.MuteAll, lang));
                     break;
                 case "display":

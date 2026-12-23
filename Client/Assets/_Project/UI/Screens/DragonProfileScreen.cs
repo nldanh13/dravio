@@ -831,6 +831,7 @@ namespace Dravio.UI.Screens
             if (levels > 0)
             {
                 PunchScale.Play(_level, 1.2f, 0.3f);
+                Dravio.Core.Audio.Sfx.Play(Dravio.Core.Audio.SfxCue.LevelUp);
                 PlayJoy();
             }
             if (_bioStatus == null) { _bioDragon = null; return; }

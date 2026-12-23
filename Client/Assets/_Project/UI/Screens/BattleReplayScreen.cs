@@ -237,8 +237,9 @@ namespace Dravio.UI.Screens
             _arena.Render(_events, advance);
             if (!_paused && !_seeking && _events.Count > 0)
             {
-                if (_playback.Finished) _audio.Result(_outcome.Win);
-                else _audio.Play(_events);
+                // Trận vừa đánh: hộp kết quả phát thắng/thua cùng nhịp hiện huy hiệu, không phát hai lần.
+                if (!_playback.Finished) _audio.Play(_events);
+                else if (_archived) _audio.Result(_outcome.Win);
             }
 #endif
             if (_shown != (int)_tick || _seeking) DrawFrame();

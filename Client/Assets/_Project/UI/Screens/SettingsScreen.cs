@@ -12,7 +12,7 @@ namespace Dravio.UI.Screens
     /// <summary>
     /// Cài đặt, mẫu K3 (S55, H06 §8, UX08 E6): cột 8 tab dọc 56 dp cuộn được, dòng 72 dp (nhãn trái, điều khiển phải,
     /// mô tả phụ dưới nhãn), đổi có hiệu lực ngay, không nút Lưu. Chân trang: phiên bản app + dữ liệu.
-    /// Thanh trượt âm lượng dùng −/+ 48 dp bước 10 quanh thanh giá trị (chưa kéo được thanh).
+    /// Thanh trượt âm lượng kéo được, nghe thử ngay khi kéo, thả tay mới lưu; −/+ 48 dp đổi từng bước 10.
     /// </summary>
     public sealed class SettingsScreen : ViewBase
     {
@@ -131,6 +131,9 @@ namespace Dravio.UI.Screens
             bool rebuild = SettingsStore.Set(SettingsPresenter.Apply(SettingsStore.Current, key, option, delta));
             if (rebuild) Ctx.Root.RebuildAll(); // cỡ chữ / tương phản: dựng lại, giữ màn đang mở
             else if (key != "lang") Refresh();
+            // Nghe/cảm nhận ngay mức vừa đặt.
+            if (key == "sfx") Dravio.Core.Audio.Sfx.Play(Dravio.Core.Audio.SfxCue.Primary);
+            else if (key == "vibration") Dravio.Core.Haptics.Play(Dravio.Core.HapticKind.Confirm, Time.unscaledTimeAsDouble);
         }
 
         void AddRow(SettingRowVM r)
@@ -191,6 +194,8 @@ namespace Dravio.UI.Screens
                         // Kéo/chạm thẳng lên thanh (vùng chạm cao 48 dp quanh thanh 12 dp); thả tay mới lưu.
                         var drag = SliderDrag.Attach(bar, v, r.Value, r.UxId + ".drag");
                         string key = r.Key;
+                        drag.Previewed += value => SettingsStore.PreviewAudio(
+                            SettingsPresenter.Apply(SettingsStore.Current, key, value.ToString(System.Globalization.CultureInfo.InvariantCulture)));
                         drag.Committed += value => Change(key, value.ToString());
                     }
                     var plus = Ui.Button(ctrl, ButtonKind.Secondary, "+", r.UxId + ".plus");

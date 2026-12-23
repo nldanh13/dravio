@@ -939,6 +939,7 @@ namespace Dravio.UI.Screens
         public static void ShowResult(GameContext ctx, BattleOutcome o, Func<string, bool> stay)
         {
             var vm = PvePresenter.Result(ctx.State, o, ctx.Now, Loc.Current, ctx.Rules);
+            Dravio.Core.Audio.Sfx.Play(o.Win ? Dravio.Core.Audio.SfxCue.Win : Dravio.Core.Audio.SfxCue.Loss);
             float opened = Time.unscaledTime;
             // Đồng hồ chung cho các nhịp hiện: hộp dựng lại khi kho đổi thì tiếp tục, không phát lại.
             float Clock() => Time.unscaledTime - opened;
