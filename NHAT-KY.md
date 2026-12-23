@@ -20,6 +20,13 @@
 
 ## Những lần cập nhật gần nhất
 
+### 23/12/2026 · Phòng duyệt Art 3D và Art Brief cho Alpha
+
+- Menu **Dravio → Kiểm thử → Mở phòng duyệt Art**: scene tạm dùng đúng camera, đèn, sương, cỏ và bóng của đảo, có lưới ô đất 1 × 1, 2 × 2, 3 × 3, 5 × 5. Kéo prefab hoặc FBX vào để xem cỡ, pivot, LOD, ngày/đêm và bấm thử clip. Scene không có tệp nên không vào bản build.
+- Bảng PASS/FAIL cho LOD, pivot, kích thước, texture ASTC, vật liệu, socket, clip, tệp dùng chung giữa các nhóm và script tạo bản sao vật liệu. Chỉ model PASS mới đánh dấu được cho Alpha (`Client/tools/alpha-art.json`); sửa tệp sau khi duyệt thì dấu hết hiệu lực.
+- [Art Brief](Docs/ART-BRIEF-ALPHA.md): 6 công trình, 5 Lâm long, 12 âm hiệu ứng, kèm cỡ, màu, số tam giác và tên clip.
+- Chưa có tệp art nào nên `approved_assets` vẫn là 0. Game mới có một chỗ model cho cả họ Lâm long, chưa theo từng loài. Chưa chạy trong Unity.
+
 ### 23/12/2026 · Móc nối âm thanh P1, Cài đặt âm và đánh bóng hướng dẫn
 
 - Một bộ phát chung (`AudioDirector`) cho chạm nút, mở/đóng bảng, thu hoạch, bắt đầu và xong xây, cho ăn, lên cấp, trứng nở, vào trận, thắng, thua. Âm gameplay chỉ phát sau biên nhận. Mỗi khung hình tối đa hai âm, cùng loại phải cách nhau một khoảng ngắn, 8 nguồn phát cố định.

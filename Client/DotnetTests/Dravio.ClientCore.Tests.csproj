@@ -14,6 +14,9 @@
     <Compile Include="../Assets/_Project/Core/**/*.cs" />
     <Compile Include="../Assets/_Project/Domain/**/*.cs" />
     <Compile Include="../Assets/_Project/Tests/EditMode/**/*.cs" />
+    <!-- Luật duyệt art thuần, chỉ dùng trong Editor. -->
+    <Compile Include="../Assets/_Project/Editor/ArtReview/AlphaArtSpec.cs" />
+    <Compile Include="../Assets/_Project/Editor/ArtReview/ArtGate.cs" />
     <Compile Include="EditorBridgeTests.cs" />
     <Compile Include="LocalGameStateTests.cs" />
     <Compile Include="LocalP1BridgeTests.cs" />

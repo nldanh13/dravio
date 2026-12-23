@@ -69,6 +69,9 @@ namespace Dravio.DragonAddressables.Editor
             return sb.ToString();
         }
 
+        // Called by name from the art review validator, which must not reference this optional package.
+        public static string[] DuplicatePaths() => Find(AddressableAssetSettingsDefaultObject.Settings).Keys.ToArray();
+
         [MenuItem("Dravio/Skin/Check duplicate bundle dependencies")]
         static void Check()
         {
