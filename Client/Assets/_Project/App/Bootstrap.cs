@@ -77,6 +77,7 @@ namespace Dravio.App
             Patching.PatchDownloader.Attach(services, lifecycle.Lifecycle);
             Invites.DeferredInviteIntake.Attach(services);
 
+            AlphaPlaytestTelemetry.Attach(services);
             services.AddComponent<IslandStartup>().Begin();
         }
 
@@ -92,6 +93,7 @@ namespace Dravio.App
             };
             ctx.Bus = services.AddComponent<CommandBus>();
             ctx.Bus.InitCampaign(ctx, connection, first, pending);
+            AlphaPlaytestTelemetry.Bind(first.State);
             var driver = services.GetComponent<AppLifecycleDriver>();
             if (driver != null) driver.Bind(ctx.Bus);
             ctx.Portraits = services.AddComponent<PortraitService>();

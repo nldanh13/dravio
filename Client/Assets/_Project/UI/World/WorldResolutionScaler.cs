@@ -18,7 +18,7 @@ namespace Dravio.UI.World
         const float SampleSeconds = 1f, ThermalSeconds = 10f;
         readonly ResolutionPolicy _policy = new ResolutionPolicy();
         Camera _camera;
-        bool _supported;
+        bool _supported, _suspended;
         float _frames, _elapsed, _headroom = float.NaN, _nextThermal;
 
         public float Scale => _policy.Scale;
@@ -36,6 +36,25 @@ namespace Dravio.UI.World
         void Update()
         {
             if (!_supported) return;
+            if (Dravio.Core.SimulationGate.Frozen || !Application.isFocused)
+            {
+                _frames = _elapsed = 0;
+                _suspended = true;
+                return;
+            }
+            if (_suspended)
+            {
+                _suspended = false;
+                _policy.Suspend(Time.realtimeSinceStartupAsDouble);
+                return;
+            }
+            if (!SettingsStore.Current.AutoPerformance)
+            {
+                if (_policy.Scale != 1f) Apply(1f);
+                _policy.Reset();
+                _frames = _elapsed = 0;
+                return;
+            }
             _frames++;
             _elapsed += Time.unscaledDeltaTime;
             if (_elapsed < SampleSeconds) return;
@@ -57,6 +76,10 @@ namespace Dravio.UI.World
         void OnDisable()
         {
             if (_supported) Apply(1f);
+            _policy.Reset();
+            _suspended = false;
+            _frames = _elapsed = _nextThermal = 0;
+            _headroom = float.NaN;
         }
 
         /// <summary>PowerManager.getThermalHeadroom (Android 11+); NaN nếu máy không hỗ trợ.</summary>

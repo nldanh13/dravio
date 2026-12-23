@@ -96,6 +96,7 @@ namespace Dravio.UI.Navigation
             try { _pending?.Save(write); }
             catch (Exception) { BlockPendingStorage(); return false; }
             _write = write;
+            AlphaPlaytestTelemetry.Sent(endpoint, target);
             Dravio.Core.Network.QaContext.PlayerId = _ctx.Uid;
             Dravio.Core.Network.QaContext.LastRequestId = _write.Id;
             _callback = new Unresolved { OnDone = done, PendingKey = key };
@@ -226,6 +227,7 @@ namespace Dravio.UI.Navigation
                 // The server has already applied the receipt. The client only
                 // publishes the returned state and tells the initiating view.
                 callback = _callback;
+                AlphaPlaytestTelemetry.Receipt(_write.Endpoint, reply.Receipt, island);
                 island.Pending.Remove(callback.PendingKey);
                 _write = null;
                 _callback = null;

@@ -74,6 +74,29 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void ReusedFrameMatchesFreshFrameAcrossSeekAndLocale()
+        {
+            var island = FakeIsland.Create(Now);
+            var outcome = Fight(island, "reuse", "PVE_004", "DRG_A2", "DRG_A3");
+            var buffer = new ReplayFrameVM();
+            int end = ReplayPresenter.EndTick(outcome), previous = -1;
+            foreach (int tick in new[] {0, 12, end, 7, 13, end})
+                foreach (var lang in new[] {Lang.Vi, Lang.En})
+                {
+                    var fresh = ReplayPresenter.Frame(island, outcome, previous, tick, lang, R);
+                    var reused = ReplayPresenter.Frame(island, outcome, previous, tick, lang, R, buffer);
+                    Assert.AreSame(buffer, reused);
+                    Assert.AreEqual(fresh.TimerText, reused.TimerText);
+                    Assert.AreEqual(fresh.EnemyText, reused.EnemyText);
+                    Assert.AreEqual(fresh.EnemyHp01, reused.EnemyHp01);
+                    CollectionAssert.AreEqual(fresh.Cards.Select(c => c.Hp01), reused.Cards.Select(c => c.Hp01));
+                    CollectionAssert.AreEqual(fresh.Cards.Select(c => c.NameText), reused.Cards.Select(c => c.NameText));
+                    CollectionAssert.AreEqual(fresh.Floats.Select(f => f.Text), reused.Floats.Select(f => f.Text));
+                    previous = tick;
+                }
+        }
+
+        [Test]
         public void Speed_cycles()
         {
             Assert.AreEqual(2, ReplayPresenter.NextSpeed(1));

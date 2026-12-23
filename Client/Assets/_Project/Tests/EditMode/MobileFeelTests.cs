@@ -105,6 +105,28 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void ZoomLodHysteresisDoesNotThrashAroundFarBoundary()
+        {
+            float old = AnimationLod.CameraDistance;
+            try
+            {
+                AnimationLod.CameraDistance = 64;
+                AnimationLod.CameraDistance = 108;
+                Assert.IsFalse(AnimationLod.Far);
+                AnimationLod.CameraDistance = 112;
+                Assert.IsTrue(AnimationLod.Far);
+                for (int i = 0; i < 120; i++)
+                {
+                    AnimationLod.CameraDistance = i % 2 == 0 ? 108 : 112;
+                    Assert.IsTrue(AnimationLod.Far);
+                }
+                AnimationLod.CameraDistance = 99;
+                Assert.IsFalse(AnimationLod.Far);
+            }
+            finally { AnimationLod.CameraDistance = old; }
+        }
+
+        [Test]
         public void Short_network_drops_only_show_the_corner_cue()
         {
             Assert.AreEqual(ConnectionCue.None, SystemPresenter.Cue(true, false, -1, 100));

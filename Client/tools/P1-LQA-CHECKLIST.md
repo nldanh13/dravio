@@ -1,9 +1,9 @@
 # P1 — LQA và kiểm thử lỗi (Editor / Android)
 
 ## Phạm vi và nguồn
-- `lqa-key-inventory.json`: phân loại toàn bộ 1024 khóa đăng ký trong UiStrings (bao gồm cả khóa dùng chung ngoài P1); 78 khóa trùng gói, 946 khóa chỉ có ở client. Danh sách trùng gói **không** có nghĩa đã native LQA: pack vẫn `draft_native_lqa_required`, production_allowed=false.
+- `lqa-key-inventory.json`: phân loại khóa đăng ký trong UiStrings và P1PveStrings (bao gồm khóa dùng chung ngoài P1); số lượng hiện hành in ra từ script. Danh sách trùng gói **không** có nghĩa đã native LQA: pack vẫn `draft_native_lqa_required`, production_allowed=false.
 - 21 action P1 có endpoint nhưng thiếu DTO: ID, màn và endpoint trong inventory; phân biệt với điều hướng local và runtime chưa duyệt. Không mở thêm route.
-- `node Client/tools/check-localization-lqa.mjs` kiểm copy trùng gói, inventory; dùng --report để xem candidate literal chưa đăng ký; khóa ghép động / chuỗi hard-coded cần kiểm tay. Khi nguồn thay đổi, chỉ dùng `--write` sau khi rà soát; không chỉnh GameData.
+- `node Client/tools/check-localization-lqa.mjs` kiểm copy trùng gói, inventory; fail nếu thiếu literal, gồm các nhánh điều kiện nhận dạng được; kiểm thêm các tập khóa động từ catalog đã resolve. Dùng --report cho site động chưa phân giải; chuỗi hard-coded và chất lượng ngôn ngữ vẫn cần kiểm tay. Khi nguồn thay đổi, chỉ dùng `--write` sau khi rà soát; không chỉnh GameData.
 - Copy rút gọn chỉ ở khóa draft takeover/pending; không thay copy đã pin để ép vừa khung. LocalTutorialGameView và P1ActionRouter.Reason đã dùng khóa VI/EN; ID/schema/status chẩn đoán vẫn hiển thị nguyên giá trị. Thao tác local hậu tutorial có copy draft riêng, giữ xác nhận chi phí và lý do khóa. Chưa có kết quả đo toàn bộ UI; kiểm PlayMode không thay thế kiểm trên thiết bị.
 
 ## Checklist (chưa thực thi)
