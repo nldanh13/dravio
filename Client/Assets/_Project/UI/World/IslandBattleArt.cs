@@ -47,62 +47,51 @@ namespace Dravio.UI.World
             var rock = MeshKit.Nature("rock");
             var dark = Tokens.Element("dark");
             var trim = MeshKit.Building("trim", rock, rock);
-            var sand = Color.Lerp(Tokens.Element("earth"), trim, .61f);
-            var path = zone == 0 ? Color.Lerp(sand, leaf, .4f) : zone == 1 ? sand :
-                zone == 2 ? Color.Lerp(dark, rock, .3f) : zone == 3 ? Color.Lerp(rock, Tokens.Element("ice"), .46f) : rock;
-            var grass = zone == 0 ? MeshKit.Nature("leaf2") : zone == 1 ? Tokens.Element("wind") :
-                zone == 2 ? dark : zone == 3 ? Tokens.Element("water") : MeshKit.Nature("bush");
+            // Start from the same parchment/wood/olive palette as the island.
+            // Later biomes keep a restrained elemental tint, not neon triangles.
+            var sand = Color.Lerp(WorldKit.Pal("mat.straw", "#E3C26B"), trim, .56f);
+            var meadow = Color.Lerp(MeshKit.Nature("bush"), sand, .26f);
+            var path = zone == 0 ? sand : zone == 1 ? Color.Lerp(sand, trim, .18f) :
+                zone == 2 ? Color.Lerp(sand, rock, .32f) :
+                zone == 3 ? Color.Lerp(sand, Tokens.Element("ice"), .22f) : Color.Lerp(sand, rock, .32f);
+            var grass = zone == 0 ? meadow : zone == 1 ? Color.Lerp(meadow, leaf, .25f) :
+                zone == 2 ? Color.Lerp(meadow, dark, .36f) :
+                zone == 3 ? Color.Lerp(meadow, Tokens.Element("ice"), .30f) : Color.Lerp(meadow, rock, .26f);
             var gem = zone == 2 ? Tokens.Element("fire") : zone == 3 ? Tokens.Element("ice") : Tokens.Element("light");
-            if (number == 2)
-            {
-                path = Color.Lerp(sand, Tokens.Element("wind"), .74f);
-                grass = Color.Lerp(grass, Tokens.Element("water"), .34f);
-            }
-            if (number == 3)
-            {
-                path = Color.Lerp(rock, Tokens.Element("ice"), .25f);
-                grass = Color.Lerp(leaf, Tokens.Element("dark"), .35f);
-            }
-            if (number == 4)
-            {
-                path = Color.Lerp(sand, Tokens.Element("earth"), .42f);
-                grass = Color.Lerp(Tokens.Element("fire"), Tokens.BrandPrimary, .45f);
-            }
+            if (number == 2) grass = Color.Lerp(grass, Tokens.Element("water"), .13f);
+            if (number == 3) { path = Color.Lerp(sand, rock, .18f); grass = Color.Lerp(meadow, leaf, .24f); }
+            if (number == 4) path = Color.Lerp(sand, Tokens.Element("earth"), .18f);
             Color Tint(string key)
             {
                 switch (key)
                 {
-                    case "land": return path;
-                    case "dust": return Color.Lerp(path, trim, .12f);
+                    case "ground": return path;
                     case "moss": return Color.Lerp(path, grass, .40f);
                     case "red": return Tokens.Element("fire");
                     case "white": return Color.white;
-                    case "shadow": return Color.Lerp(path, dark, .30f);
-                    case "deep": return Color.Lerp(grass, dark, .47f);
-                    case "etch": return Color.Lerp(path, trim, .30f);
+                    case "shadow": return Color.Lerp(grass, dark, .16f);
+                    case "deep": return Color.Lerp(grass, dark, .18f);
+                    case "etch": return Color.Lerp(path, trim, .18f);
                     case "edge": return Color.Lerp(grass, path, .38f);
                     case "ledge": return Color.Lerp(rock, trim, .42f);
-                    case "stone": return Color.Lerp(rock, dark, zone == 2 ? .63f : .31f);
+                    case "stone": return Color.Lerp(rock, trim, .24f);
                     case "gold": return Tokens.BrandPrimary;
                     case "gem": return gem;
                     case "crown": return zone == 1 ? leaf : grass;
-                    case "tip": return Color.Lerp(grass, gem, .37f);
+                    case "tip": return Color.Lerp(grass, gem, .19f);
+                    case "flower": return MeshKit.Nature("flower");
                     case "trunk": return MeshKit.Nature("trunk");
                     default: return trim;
                 }
             }
 
             var m = new ProcMesh();
-            // Shared edge points form a gently mottled floor without tile seams.
+            // One floor color key; the actual color is computed per vertex
+            // after Part builds the existing single submesh. Identical shared
+            // corner positions get identical colors, even across a diagonal.
             for (int z = -12; z < 12; z++)
             for (int x = -18; x < 18; x++)
-            {
-                V3 Tile(int u, int v) => P(u + .27f * Mathf.Sin(v * 5 + u), 0, v + .24f * Mathf.Cos(u + v * 7));
-                bool outside = Mathf.Abs(x + .5f) > 6f || z + .5f > rim || z + .5f < front - 1.8f;
-                var a = Tile(x, z); var b = Tile(x, z + 1); var c = Tile(x + 1, z + 1); var d = Tile(x + 1, z);
-                m.Tri(outside ? "deep" : rng.Next(4) == 0 ? "dust" : "land", a, b, c);
-                m.Tri(outside ? "edge" : rng.Next(5) == 0 ? "dust" : "land", a, c, d);
-            }
+                m.Quad("ground", P(x,0,z), P(x,0,z+1), P(x+1,0,z+1), P(x+1,0,z));
             m.Offset = P(0, 0, .5f * (front + back));
             Ring(m, "etch", 2.5f, .038f, .003f, 64);
             Ring(m, "etch", 2.39f, .056f, .003f, 32, .72f);
@@ -113,60 +102,47 @@ namespace Dravio.UI.World
                     P(0,.003f,1.67f), P(-.14f,.003f,1.85f));
             }
             m.YawDeg = 0;
-            for (int i = 0; i < 155; i++)
+            // Low warm stones and rounded shrub clumps only outside the
+            // recorded battle corridor. Fewer, smoother shapes, not scattered
+            // triangle confetti. Foreground foliage remains below the actors.
+            for (int i = -10; i <= 10; i++)
             {
-                float x = Range(-6.5f, 6.5f), z = Range(-4.5f, 4.5f);
-                float s = Range(.04f, .17f);
-                m.Offset = P(x, 0, z);
-                m.YawDeg = Range(0, 360);
-                m.Tri("moss", P(-s, .002f, 0), P(0, .002f, s * .5f), P(s, .002f, 0));
-            }
-            // A low, irregular verge casts a painted shadow along the forest,
-            // while the clear foreground silhouettes both teams at close range.
-            for (int i = -20; i <= 20; i++)
-            {
-                m.Offset = P(i * .46f, 0, rim + Range(-.18f, .14f));
-                m.YawDeg = Range(-15, 15);
-                m.Ellipsoid("shadow", P(.13f, -.015f, 0), P(.71f, .035f, .57f), 8, 4);
-                m.Ellipsoid(i % 2 == 0 ? "edge" : "deep", V3.Zero, P(.57f, .24f, .39f), 7, 4);
-                m.Ellipsoid("crown", P(-.1f,.18f,.14f), P(.47f, .18f, .3f), 7, 4);
-                bool near = i % 2 == 0;
-                m.Offset = P(i * .46f, 0, near ? front - Range(1.50f, 2.05f) : rim - Range(.23f,.55f));
-                m.Ellipsoid("moss", V3.Zero, P(.27f,.045f,.21f), 6, 3);
-                if (number == 2)
+                float x = i * .88f + Range(-.13f,.13f);
+                m.Offset = P(x, 0, rim + Range(-.10f,.20f));
+                m.YawDeg = Range(-18,18);
+                m.Ellipsoid("shadow", P(.10f,-.024f,0), P(.67f,.030f,.47f), 8, 3);
+                m.Ellipsoid(i % 2 == 0 ? "edge" : "deep", P(0,.10f,0), P(.55f,.30f,.40f), 10, 4);
+                m.Ellipsoid("crown", P(-.14f,.22f,.15f), P(.39f,.26f,.34f), 8, 4);
+                m.Ellipsoid("tip", P(.19f,.17f,.08f), P(.28f,.19f,.26f), 8, 3);
+                m.Offset = P(x, 0, i % 2 == 0 ? front - Range(1.63f,2.15f) : rim - Range(.15f,.36f));
+                m.Ellipsoid("stone", P(.03f,.035f,0), P(.24f,.105f,.17f), 8, 3);
+                if (i % 3 != 0) continue;
+                // Small two-flower groups, not an extra transparent effect.
+                for (int j = -1; j <= 1; j += 2)
                 {
-                    m.Cylinder("white", V3.Zero, .044f, .18f, 5);
-                    m.Ellipsoid("red", P(0,.19f,0), P(.16f,.093f,.16f), 7, 4);
-                    m.Ellipsoid("white", P(.04f,.255f,-.06f), P(.037f,.022f,.037f), 5, 3);
-                }
-                else
-                {
-                    for (int j = -1; j <= 1; j++)
-                    {
-                        var tip = P(.14f * j, Range(.095f, .29f), Range(-.07f,.08f));
-                        m.Cone("crown", V3.Zero, .056f, tip.Length, 4, tip);
-                        if (number != 3) m.Ellipsoid(j == 0 ? "white" : "gold", tip, P(.072f,.052f,.072f), 5, 3);
-                    }
+                    var p = P(j * .12f,.10f,Range(-.05f,.08f));
+                    m.Ellipsoid("crown", p * .6f, P(.070f,.062f,.075f), 6, 3);
+                    m.Ellipsoid(j < 0 ? "flower" : "gold", p, P(.066f,.038f,.066f), 6, 3);
                 }
             }
             // The front edge stays low so the camera never looks through a tree.
-            for (int i = 0; i < 76; i++)
+            for (int i = 0; i < 36; i++)
             {
                 int side = i % 4;
-                float x = side < 2 ? Range(-10, 10) : (side == 2 ? 1 : -1) * Range(6.6f, 8);
+                float x = side < 2 ? Range(-10, 10) : (side == 2 ? 1 : -1) * Range(7.3f, 8.6f);
                 float z = side < 2 ? (side == 0 ? rim + Range(1.02f, 1.94f) : front - Range(2, 2.8f)) : Range(-6, 6);
                 m.Offset = P(x, 0, z);
                 float s = Range(.56f, 1.22f);
                 m.YawDeg = Range(0, 360);
-                m.Ellipsoid("stone", V3.Zero, P(.64f, .36f, .54f) * s, 6, 3);
-                m.Ellipsoid("crown", P(.32f,.19f,.28f), P(.57f, .31f, .46f) * s, 6, 3);
-                if (side == 1 || z < front || i % 5 == 0) continue;
+                m.Ellipsoid("stone", P(0,.10f,0), P(.64f,.29f,.54f) * s, 8, 4);
+                m.Ellipsoid("crown", P(.32f,.19f,.28f), P(.57f,.31f,.46f) * s, 8, 4);
+                if (side != 0 || i % 8 != 0) continue;
                 if (zone <= 1 || zone == 3)
                 {
                     m.Cylinder("trunk", V3.Zero, .16f * s, 1.3f * s, 6);
-                    for (int h = 0; h < 3; h++)
-                        m.Cone(h == 2 ? "tip" : "crown", P(0, (.62f + h * .55f) * s, 0),
-                            (.91f - h * .14f) * s, 1.34f * s, 7);
+                    m.Ellipsoid("deep", P(-.21f,1.22f,0) * s, P(.76f,.72f,.64f) * s, 9, 4);
+                    m.Ellipsoid("crown", P(.27f,1.40f,.08f) * s, P(.66f,.73f,.60f) * s, 9, 4);
+                    m.Ellipsoid("tip", P(.03f,1.86f,.02f) * s, P(.58f,.48f,.55f) * s, 8, 3);
                 }
                 else if (zone == 2)
                 {
@@ -182,7 +158,18 @@ namespace Dravio.UI.World
                 }
             }
             if (zone == 0) ForestLandmark(m, number, rim);
-            Part(_stage, "Battleground", m, Tint);
+            var terrain = Part(_stage, "Battleground", m, Tint);
+            var mesh = terrain.GetComponent<MeshFilter>().sharedMesh;
+            var colors = mesh.colors32;
+            var ground = m.Parts["ground"]; // first key, same Part vertex order
+            for (int i = 0; i < ground.Count; i++)
+            {
+                var p = ground[i];
+                float edge = BattleGroundBlend.Edge(p.X, p.Z, front, back);
+                float wash = BattleGroundBlend.Wash(p.X, p.Z);
+                colors[i] = Color.Lerp(Color.Lerp(path, grass, edge), trim, wash);
+            }
+            mesh.colors32 = colors; // sRGB; same shared battle shader and material
         }
 
         static void ForestLandmark(ProcMesh m, int number, float rim)
@@ -212,10 +199,9 @@ namespace Dravio.UI.World
                 else if (number == 3)
                 {
                     float h = i % 2 == 0 ? 1.58f : .76f;
-                    m.Box("stone", P(0,h*.5f,0), P(1.54f,h,.73f));
-                    m.Box("ledge", P(0,h,0), P(1.58f,.14f,.80f));
-                    for (int j = -1; j <= 1; j++)
-                        m.Cone("gem", P(.26f * j,.09f,-.34f), .18f, j == 0 ? .75f : .5f, 5, P(j*.34f,1,-.26f));
+                    m.Ellipsoid("stone", P(0,h*.38f,0), P(.75f,h*.46f,.43f), 8, 4);
+                    m.Ellipsoid("edge", P(-.10f,h*.73f,.04f), P(.54f,h*.26f,.37f), 8, 3);
+                    m.Ellipsoid("gem", P(.24f,.20f,-.34f), P(.15f,.22f,.12f), 6, 3);
                 }
                 else
                 {
