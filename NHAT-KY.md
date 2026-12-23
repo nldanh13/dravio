@@ -2,7 +2,7 @@
 
 ## Đang ở đâu?
 
-**23/12/2026 · Vào vương quốc thử nghiệm bằng mã mời trong Unity, dùng lại tiến trình máy chủ; Pure IAP vẫn chưa mở giao dịch.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
+**23/12/2026 · Bổ sung đội hình PvE theo đề xuất từ đàn rồng hiện có; vẫn dùng chung Unity và máy chủ.** Tiếp tục từ [hướng dẫn chơi trên Windows](Client/README.md). Dùng Unity 6000.6.10f1, giữ cùng cảnh Boot và chọn **Dravio → Chơi Dravio**.
 
 | Muốn làm gì | Bắt đầu từ đâu |
 |---|---|
@@ -19,6 +19,12 @@
 **Giới hạn hiện tại.** Bản mặc định giữ P1. Hành quân và tương tác nhiều tài khoản thuộc chế độ thử nghiệm chủ động bật. Máy chủ mẫu chỉ mở trên máy phát triển. Chưa triển khai dịch vụ Internet, Android nhiều người chơi, PvP tranh tài nguyên hay chat công cộng. Không tự nhập đảo cá nhân vào vương quốc. Hồ sơ mới v4 có dữ liệu Lõi Đảo cần máy chủ mới để mở; giữ bản sao v2/v3 trước khi thử.
 
 ## Những lần cập nhật gần nhất
+
+### 23/12/2026 · Đội hình đề xuất trong chuẩn bị PvE
+
+- Cùng **Chơi Dravio → PvE → Chuẩn bị**, khi đội chưa đủ số rồng gợi ý của màn, thẻ Rồng đề xuất liệt kê tên, cấp, ô dự kiến và tương khắc với địch chính. Chỉ thêm vào ô trống khi người chơi bấm nút; giữ vị trí đã chọn và chiến thuật, có thể sửa lại trước khi Xuất trận. Không đề xuất rồng nhỏ, bận, tiến hóa, sức khỏe dưới 40 hoặc đang bảo tồn; nếu thành viên hiện tại không hợp lệ thì yêu cầu người chơi xử lý bằng thao tác sẵn có. Không thay đội hoặc gửi lệnh khi màn khóa / trận đang chờ.
+- D13.03–05/08/11 và CURRENT §3: đề xuất là hỗ trợ cục bộ, ưu tiên rồng đạt cấp gợi ý, rồi tương khắc với địch chính, cấp, sức khỏe và ID ổn định; nếu chưa đạt cấp thì cấp cao hơn trước. Không dự báo thắng, không tính trang bị/role thành mô hình sức mạnh, không tự chọn kỹ năng hay chi phí. Dữ liệu từ P1Rules và điều kiện PvE dùng chung; không thay catalog, gate, thưởng, IAP, engine hay API. Kiểm lại chính xác danh sách trước khi áp dụng; nếu đã đổi, báo xem lại. Chỉ Xuất trận mới gửi lệnh bình thường và lưu đội thật khi máy chủ chấp nhận.
+- Thêm 4 test logic đề xuất (xếp hạng, trần/ô thủ công, điều kiện rồng, snapshot thay đổi, pending/màn khóa, không ghi tài sản), PlayMode thao tác đề xuất rồi thêm mà không gửi trận, cập nhật bộ Windows validation; Realm journey qua PostgreSQL/Redis lấy đề xuất từ snapshot đã xác thực, kiểm read-only rồi xuất trận đúng đội và retry receipt. Kết quả workspace: GameData/check-all, freeze, LQA, Android isolation, Unity source/runtime/lifetime/culture guards và công cụ 66/66 đạt. PR #349 (CI commit d52e57a2d9fa): C# 891 pass/2 skip, 69/69 Realm không skip (có journey dùng đội đề xuất), Windows DPAPI 12/12 và công cụ Windows 13/13; GameData/DTO và cả 3 workflow thành công. Hai job Unity bỏ qua Editor do thiếu UNITY_LICENSE, ca PlayMode mới chưa chạy trong Editor; chưa nghiệm thu thiết bị hoặc đo hiệu năng.
 
 ### 23/12/2026 · Đăng nhập bằng mã mời trên cùng bản Unity và trạng thái tài khoản đúng nguồn
 

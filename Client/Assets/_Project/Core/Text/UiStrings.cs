@@ -873,6 +873,11 @@ namespace Dravio.Core.Text
             add("ui.prep.tactic.strongest.desc", "Nhắm kẻ có tấn công cao nhất", "Target the hardest hitter");
             add("ui.prep.tactic.protect_ally.desc", "Đánh kẻ đang nhắm đồng đội yếu nhất", "Hit whoever targets your weakest ally");
             add("ui.prep.auto_fill", "Điền đội lần trước", "Fill last team");
+            add("ui.prep.suggest_title", "Rồng đề xuất", "Suggested dragons");
+            add("ui.prep.suggest_member", "Ô {slot} · {name} · {lv} · {match}", "Slot {slot} · {name} · {lv} · {match}");
+            add("ui.prep.suggest_add", "Thêm {n} rồng vào đội", "Add {n} dragons to team");
+            add("ui.prep.suggest_note", "Ưu tiên đạt cấp gợi ý và tương khắc với địch chính; chỉ bổ sung ô trống, không bảo đảm thắng.", "Prioritizes recommended level and matchup against the main enemy. Fills empty slots only; no guaranteed win.");
+            add("ui.prep.suggest_changed", "Đàn rồng vừa thay đổi. Xem lại đề xuất trước khi thêm.", "Roster changed. Review the suggestion before adding.");
             add("ui.prep.fight", "Đánh", "Fight");
             add("ui.prep.need_one", "Chọn ít nhất 1 rồng", "Pick at least 1 dragon");
             add("ui.prep.fewer", "Ít hơn số rồng gợi ý ({n})", "Fewer than suggested ({n})");
