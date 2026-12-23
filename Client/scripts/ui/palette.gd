@@ -21,4 +21,13 @@ const WOOD: Color = Color("b98148")
 const WOOD_DARK: Color = Color("7a4e26")
 const PLANK: Color = Color("e8c692")
 const BOOT: Color = Color("f5e6c8")
+const RARITY: Dictionary[String, Color] = {
+	"Common": Color("7d7063"),
+	"Uncommon": Color("2e8b57"),
+	"Rare": Color("2c7fc0"),
+	"Epic": Color("7e4fc9"),
+	"Legendary": Color("b9740a"),
+	"Mythic": Color("c9417a"),
+	"Primordial": Color("a87400"),
+}
 const SHADOW: Color = Color("4a2c1233")

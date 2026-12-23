@@ -16,6 +16,10 @@ const ENDPOINTS: Array[String] = [
 	"tutorial.dragon_seen", "tutorial.build_farm", "tutorial.feed", "tutorial.complete",
 	"UI_building_collect", "UI_building_build", "UI_building_upgrade", "UI_island_harvest_all",
 	"UI_dragon_profile_feed", "UI_island_feed_all", "UI_quest_claim",
+	HatchRules.START, HatchRules.CLAIM, BreedRules.CONFIRM, RosterRules.MOVE, "visit_dragon_profile",
+	SkillRules.LEARN, SkillRules.EQUIP, SkillRules.UPGRADE,
+	GearRules.EQUIP, GearRules.UNEQUIP, GearRules.PRESET, GearRules.ENHANCE,
+	CraftRules.CONFIRM, BagRules.USE, MailRules.CLAIM, MailRules.CLAIM_ALL,
 ]
 const RETRY_SECONDS: Array[float] = [2.0, 4.0, 8.0]
 ## Quá chừng này thì thôi tự thử và chờ người chơi bấm Thử lại.

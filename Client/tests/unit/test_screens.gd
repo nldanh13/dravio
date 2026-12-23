@@ -1,0 +1,174 @@
+extends TestCase
+## Dựng thật từng màn bằng đảo mẫu, tiếng Việt và tiếng Anh: không thiếu chữ, không tràn bề ngang, chỉ một nút vàng.
+
+const FIXTURE: String = "res://tests/fixtures/battle_reply.bin"
+## Bề ngang nội dung cửa sổ ở khung 1280 × 720.
+const WIDTH: float = 1126.0
+
+var _host: Control
+var _known: Dictionary[String, bool] = {}
+
+
+func test_screens_in_both_languages() -> void:
+	_open_host()
+	var profile: Dictionary = {"id": "DRG_A4"}
+	for locale: String in I18n.LOCALES:
+		I18n.set_language(locale)
+		_check_screen(HatchScreen.new(), {})
+		_check_screen(BreedScreen.new(), profile)
+		_check_screen(CraftScreen.new(), {})
+		_check_screen(CraftScreen.new(), {"recipe": "REC_001"})
+		_check_screen(MailScreen.new(), {})
+		_check_screen(DragonListScreen.new(), {})
+		_check_screen(DragonListScreen.new(), {"species": "DRG_010"})
+		_check_screen(DragonScreen.new(), {"id": "DRG_P1"})
+		for dragon: DragonState in Session.state.dragons:
+			for tab: String in DragonScreen.TABS:
+				_check_screen(DragonScreen.new(), {"id": dragon.id, "tab": tab, "scroll": "ITM_030"})
+	_close_host()
+
+
+func test_every_choice_can_be_picked() -> void:
+	_open_host()
+	var bag: BagScreen = BagScreen.new()
+	_host.add_child(bag)
+	for tab: String in BagRules.TABS:
+		bag._set_tab(tab)
+		_check_window(bag, "bag " + tab)
+	bag._set_tab("all")
+	for id: String in Session.state.inventory:
+		bag._pick(id)
+		_check_window(bag, "bag " + id)
+	bag._show_scrolls(true)
+	_check_window(bag, "scrolls")
+	bag._open_speedup(Catalog.p1().item("ITM_003"))
+	_check_window(bag, "speedup")
+	check(bag.close_dialog(), "the dialog closes first")
+	check(not bag.close_dialog(), "then the screen")
+	var codex: CodexScreen = CodexScreen.new()
+	_host.add_child(codex)
+	for species: Catalog.Species in Catalog.p1().species_list:
+		codex._pick(species.id)
+		_check_window(codex, "codex " + species.id)
+	var profile: DragonScreen = DragonScreen.new()
+	profile.args = {"id": "DRG_A4", "tab": "gear"}
+	_host.add_child(profile)
+	for slot: String in GearRules.SLOTS:
+		profile._gear._pick_slot(slot)
+		for item: GearState in GearRules.items_for(Session.state, "DRG_A4", slot):
+			profile._gear._pick(item.id)
+			_check_window(profile, "gear " + item.id)
+			profile.open_dialog(profile._gear._draw_enhance.bind(item.id))
+			_check_window(profile, "enhance " + item.id)
+			profile.close_dialog()
+	var breed: BreedScreen = BreedScreen.new()
+	breed.args = {"id": "DRG_A4"}
+	_host.add_child(breed)
+	breed._pick("DRG_A6")
+	_check_window(breed, "forecast")
+	breed._ask()
+	_check_window(breed, "breed dialog")
+	_close_host()
+
+
+func test_an_unknown_species_stays_secret() -> void:
+	_open_host()
+	var codex: CodexScreen = CodexScreen.new()
+	_host.add_child(codex)
+	codex._pick("DRG_030")
+	var texts: PackedStringArray = _texts(codex)
+	for species: Catalog.Species in Catalog.p1().species_list:
+		if CodexRules.status(species.id, Session.state) == CodexRules.Status.UNKNOWN:
+			for text: String in texts:
+				check(not text.contains(species.name.vi), species.id + " leaked")
+	_close_host()
+
+
+func test_hatch_reveal_ends_with_two_buttons() -> void:
+	_open_host()
+	var receipt: CommandReceipt = CommandReceipt.new()
+	receipt.new_dragon = Session.state.dragons[0]
+	receipt.codex_first = true
+	var reveal: HatchReveal = HatchReveal.new(receipt)
+	_host.add_child(reveal)
+	reveal._settle()
+	equal(_buttons(reveal).size(), 2)
+	_close_host()
+
+
+func _open_host() -> void:
+	for key: String in (load("res://data/strings.json") as JSON).data:
+		_known[key] = true
+	var state: IslandState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).state
+	state.quests.daily[DragonScreen.VISIT] = 1
+	for species: String in ["DRG_004", ""]:
+		var egg: EggState = EggState.new()
+		egg.id = "EGG_" + species
+		egg.species_id = species
+		egg.source = "quest"
+		state.eggs.append(egg)
+	for kind: JobState.Kind in [JobState.Kind.INCUBATE, JobState.Kind.BREED, JobState.Kind.UPGRADE] as Array[JobState.Kind]:
+		var job: JobState = JobState.new()
+		job.id = "JOB_%d" % kind
+		job.kind = kind
+		job.end_at = Session.server_now() + 5000
+		state.jobs.append(job)
+	for reason: String in ["", "egg_storage_full", "other"]:
+		var mail: MailState = MailState.new()
+		mail.id = "M_" + reason
+		mail.kind = "reward"
+		mail.title = Text2.new("Quà", "Gift")
+		mail.waiting_reason = reason
+		mail.rewards.append(Reward.new())
+		mail.rewards[0].id = "gold"
+		state.mail.append(mail)
+	Session.state = state
+	_host = Control.new()
+	_host.size = Vector2(1280, 720)
+	Session.add_child(_host)
+
+
+func _close_host() -> void:
+	_host.free()
+	Session.state = null
+	I18n.set_language("vi")
+
+
+func _check_screen(screen: GameWindow, args: Dictionary) -> void:
+	screen.args = args
+	_host.add_child(screen)
+	_check_window(screen, "%s %s %s" % [(screen.get_script() as GDScript).get_global_name(), args, I18n.locale])
+	screen.free()
+
+
+func _check_window(screen: GameWindow, title: String) -> void:
+	check(screen.body.get_child_count() > 0, title + " is empty")
+	for text: String in _texts(screen):
+		check(not _known.has(text) and not text.contains("{"), "%s shows a raw key or parameter: %s" % [title, text])
+	var window: Control = screen.get_child(1)
+	check(window.get_combined_minimum_size().x <= WIDTH, "%s is %d wide" % [title, window.get_combined_minimum_size().x])
+	var primary: int = 0
+	for button: Button in _buttons(screen.body):
+		if button.theme_type_variation == "PrimaryButton":
+			primary += 1
+	check(primary <= 1, title + " has more than one primary button")
+
+
+static func _texts(root: Node) -> PackedStringArray:
+	var out: PackedStringArray = []
+	if root is Label:
+		out.append((root as Label).text)
+	elif root is Button:
+		out.append((root as Button).text)
+	for child: Node in root.get_children():
+		out.append_array(_texts(child))
+	return out
+
+
+static func _buttons(root: Node) -> Array[Button]:
+	var out: Array[Button] = []
+	if root is Button:
+		out.append(root as Button)
+	for child: Node in root.get_children():
+		out.append_array(_buttons(child))
+	return out

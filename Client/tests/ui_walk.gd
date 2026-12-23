@@ -59,7 +59,7 @@ func _tutorial() -> void:
 func _screens() -> void:
 	await _wait(2.4)
 	await _shot("island")
-	for id: String in ["quests", "dragons", "build", "pve", "settings"]:
+	for id: String in ["quests", "dragons", "build", "pve", "settings", "bag", "mail", "codex", "hatch", "breed", "craft"]:
 		Router.open(id)
 		await _wait(0.2)
 		await _shot("screen_" + id)
@@ -75,6 +75,7 @@ func _screens() -> void:
 				_fail("Quest reward was not claimed")
 		Router.back()
 		await _wait(0.1)
+	await _profile()
 	await _tap_view(IslandState.HQ)
 	await _wait(0.3)
 	await _shot("card_hq")
@@ -85,6 +86,24 @@ func _screens() -> void:
 		_fail("Dragging did not move the camera")
 	await _pinch()
 	await _shot("zoomed")
+
+
+## Mở hồ sơ bằng cú chạm vào thẻ rồng. Máy chủ phải đếm lượt xem cho nhiệm vụ ngày.
+func _profile() -> void:
+	Router.open("dragons")
+	await _wait(0.2)
+	await _press_named(Session.state.dragons[0].display_name(I18n.locale))
+	await _wait(0.6)
+	await _shot("screen_dragon")
+	if Router.current() != "dragon" or not Session.state.quests.daily.has(DragonScreen.VISIT):
+		_fail("The dragon profile did not open")
+	for tab: String in DragonScreen.TABS:
+		await _press(I18n.t("ui.dprof.tab." + tab))
+		await _wait(0.1)
+	Router.back()
+	if Router.current() != "dragons":
+		_fail("Back did not return to the dragon list")
+	Router.back()
 
 
 func _build() -> void:

@@ -31,7 +31,7 @@ node Client/tools/check-toolchain.mjs                         # đúng phiên b�
 | Thư mục | Nội dung |
 |---|---|
 | `scripts/core` | Kết nối, mã hóa gói tin, phiên chơi, lưu lệnh đang chờ, ngôn ngữ, cài đặt, âm thanh |
-| `scripts/domain` | Đọc danh mục và tính phần hiển thị: hướng dẫn, nhiệm vụ, ô xây |
+| `scripts/domain` | Đọc danh mục và tính phần hiển thị: hướng dẫn, nhiệm vụ, ô xây, ấp, lai, kỹ năng, trang bị, túi, thư |
 | `scripts/world` | Đảo 3D, camera, công trình, rồng |
 | `scripts/ui` | Bộ khung giao diện, HUD và các màn hình |
 | `data` | `catalog.json` sinh từ GameData bằng `tools/generate-catalog.mjs`, không sửa tay |
@@ -39,14 +39,13 @@ node Client/tools/check-toolchain.mjs                         # đúng phiên b�
 
 ## Đã có
 
-Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, xây và nâng công trình, thu hoạch, cho rồng ăn, danh sách rồng, nhận nhiệm vụ, danh sách ải PvE (chỉ xem), cài đặt, tiếng Việt và tiếng Anh, tự nối lại và gửi lại lệnh dang dở đúng một lần.
+Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, xây và nâng công trình, thu hoạch, cho rồng ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, trang bị, di truyền), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, danh sách ải PvE (chỉ xem), cài đặt, tiếng Việt và tiếng Anh, tự nối lại và gửi lại lệnh dang dở đúng một lần.
 
 ## Chưa có
 
 - Đánh PvE và phát lại trận.
-- Ấp trứng ngoài hướng dẫn, lai rồng.
-- Hồ sơ rồng, kỹ năng, trang bị, chế tạo.
-- Túi đồ, thư, Sách rồng, thành tựu, hồ sơ thủ lĩnh.
+- Thành tựu, hồ sơ thủ lĩnh, cây phả hệ, dùng xúc tác tăng trưởng.
+- Ảnh riêng cho vật phẩm, trang bị và trứng: đang vẽ bằng mã trong `scripts/ui/glyph.gd`.
 - Chế độ vương quốc (Realm) và ký gói tin phiên.
 - Âm thanh: khung phát đã có nhưng chưa có tệp nào có giấy phép, nên game im lặng.
 - Model 3D chính thức: rồng và công trình đang là khối dựng bằng mã.

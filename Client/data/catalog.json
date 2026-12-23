@@ -2455,7 +2455,17 @@
    "colors": [
     "#6B9E52",
     "#ABC76E"
-   ]
+   ],
+   "family": "FAM_001",
+   "rarity": "Common",
+   "hatch_seconds": 1800,
+   "niche": [
+    "Hồi phục ổn định",
+    "Steady healing"
+   ],
+   "source": "tutorial",
+   "source_hq": 0,
+   "source_previous": ""
   },
   {
    "id": "DRG_002",
@@ -2468,7 +2478,17 @@
    "colors": [
     "#4B7444",
     "#B7C990"
-   ]
+   ],
+   "family": "FAM_001",
+   "rarity": "Common",
+   "hatch_seconds": 1800,
+   "niche": [
+    "Thăm dò bền bỉ",
+    "Resilient scouting"
+   ],
+   "source": "PVE_001",
+   "source_hq": 1,
+   "source_previous": ""
   },
   {
    "id": "DRG_003",
@@ -2481,7 +2501,17 @@
    "colors": [
     "#3C8B65",
     "#9ED6AE"
-   ]
+   ],
+   "family": "FAM_001",
+   "rarity": "Common",
+   "hatch_seconds": 1800,
+   "niche": [
+    "Sản xuất nhanh nhẹn",
+    "Agile production"
+   ],
+   "source": "PVE_002",
+   "source_hq": 1,
+   "source_previous": "PVE_001"
   },
   {
    "id": "DRG_004",
@@ -2494,7 +2524,17 @@
    "colors": [
     "#856B9E",
     "#E3B6CC"
-   ]
+   ],
+   "family": "FAM_001",
+   "rarity": "Common",
+   "hatch_seconds": 1800,
+   "niche": [
+    "Đòn đơn mạnh, thân mỏng",
+    "Strong single-target strikes, fragile defense"
+   ],
+   "source": "PVE_003",
+   "source_hq": 2,
+   "source_previous": "PVE_002"
   },
   {
    "id": "DRG_005",
@@ -2507,7 +2547,17 @@
    "colors": [
     "#6D6040",
     "#7EA65C"
-   ]
+   ],
+   "family": "FAM_001",
+   "rarity": "Common",
+   "hatch_seconds": 1800,
+   "niche": [
+    "Chắn tuyến đầu",
+    "Frontline tank"
+   ],
+   "source": "PVE_004",
+   "source_hq": 2,
+   "source_previous": "PVE_003"
   },
   {
    "id": "DRG_006",
@@ -2520,7 +2570,17 @@
    "colors": [
     "#C84E38",
     "#F8B060"
-   ]
+   ],
+   "family": "FAM_002",
+   "rarity": "Common",
+   "hatch_seconds": 2700,
+   "niche": [
+    "Thăm dò thiên sát thương",
+    "Damage-focused scouting"
+   ],
+   "source": "PVE_005",
+   "source_hq": 3,
+   "source_previous": "PVE_004"
   },
   {
    "id": "DRG_007",
@@ -2533,7 +2593,17 @@
    "colors": [
     "#B6CADF",
     "#F3F0DF"
-   ]
+   ],
+   "family": "FAM_002",
+   "rarity": "Common",
+   "hatch_seconds": 2700,
+   "niche": [
+    "Lao động cơ động",
+    "Mobile worker"
+   ],
+   "source": "PVE_006",
+   "source_hq": 4,
+   "source_previous": "PVE_005"
   },
   {
    "id": "DRG_008",
@@ -2546,7 +2616,17 @@
    "colors": [
     "#4F649C",
     "#F0D04B"
-   ]
+   ],
+   "family": "FAM_002",
+   "rarity": "Common",
+   "hatch_seconds": 2700,
+   "niche": [
+    "Đòn nhanh, giáp mỏng",
+    "Fast attacks, light armor"
+   ],
+   "source": "PVE_007",
+   "source_hq": 5,
+   "source_previous": "PVE_006"
   },
   {
    "id": "DRG_009",
@@ -2559,7 +2639,17 @@
    "colors": [
     "#D8A46D",
     "#F7D6AD"
-   ]
+   ],
+   "family": "FAM_002",
+   "rarity": "Common",
+   "hatch_seconds": 2700,
+   "niche": [
+    "Hộ vệ có giáp",
+    "Armored guardian"
+   ],
+   "source": "PVE_008",
+   "source_hq": 5,
+   "source_previous": "PVE_007"
   },
   {
    "id": "DRG_010",
@@ -2572,7 +2662,17 @@
    "colors": [
     "#514668",
     "#B58CB5"
-   ]
+   ],
+   "family": "FAM_002",
+   "rarity": "Common",
+   "hatch_seconds": 2700,
+   "niche": [
+    "Hỗ trợ thiên công",
+    "Offensive support"
+   ],
+   "source": "PVE_009",
+   "source_hq": 6,
+   "source_previous": "PVE_008"
   },
   {
    "id": "DRG_011",
@@ -2585,7 +2685,17 @@
    "colors": [
     "#817C73",
     "#C8BCA4"
-   ]
+   ],
+   "family": "FAM_003",
+   "rarity": "Common",
+   "hatch_seconds": 3600,
+   "niche": [
+    "Lao động bền sức",
+    "Enduring worker"
+   ],
+   "source": "PVE_010",
+   "source_hq": 7,
+   "source_previous": "PVE_009"
   },
   {
    "id": "DRG_012",
@@ -2598,7 +2708,17 @@
    "colors": [
     "#74675A",
     "#9EBCA0"
-   ]
+   ],
+   "family": "FAM_003",
+   "rarity": "Common",
+   "hatch_seconds": 3600,
+   "niche": [
+    "Tấn công chịu đòn",
+    "Durable attacker"
+   ],
+   "source": "PVE_011",
+   "source_hq": 8,
+   "source_previous": "PVE_010"
   },
   {
    "id": "DRG_013",
@@ -2611,7 +2731,17 @@
    "colors": [
     "#453B3B",
     "#E26838"
-   ]
+   ],
+   "family": "FAM_003",
+   "rarity": "Common",
+   "hatch_seconds": 3600,
+   "niche": [
+    "Chắn tuyến nặng",
+    "Heavy frontline tank"
+   ],
+   "source": "PVE_012",
+   "source_hq": 9,
+   "source_previous": "PVE_011"
   },
   {
    "id": "DRG_014",
@@ -2624,7 +2754,17 @@
    "colors": [
     "#C8A374",
     "#E4CEAA"
-   ]
+   ],
+   "family": "FAM_003",
+   "rarity": "Common",
+   "hatch_seconds": 3600,
+   "niche": [
+    "Hỗ trợ chịu đòn",
+    "Durable support"
+   ],
+   "source": "PVE_013",
+   "source_hq": 10,
+   "source_previous": "PVE_012"
   },
   {
    "id": "DRG_015",
@@ -2637,7 +2777,17 @@
    "colors": [
     "#7EA9C4",
     "#E2EFF7"
-   ]
+   ],
+   "family": "FAM_003",
+   "rarity": "Common",
+   "hatch_seconds": 3600,
+   "niche": [
+    "Thăm dò giáp cao",
+    "Heavily armored scout"
+   ],
+   "source": "PVE_014",
+   "source_hq": 11,
+   "source_previous": "PVE_013"
   },
   {
    "id": "DRG_016",
@@ -2650,7 +2800,17 @@
    "colors": [
     "#3B91A2",
     "#A6D4CB"
-   ]
+   ],
+   "family": "FAM_004",
+   "rarity": "Common",
+   "hatch_seconds": 2700,
+   "niche": [
+    "Tấn công cơ động",
+    "Mobile attacker"
+   ],
+   "source": "PVE_015",
+   "source_hq": 12,
+   "source_previous": "PVE_014"
   },
   {
    "id": "DRG_017",
@@ -2663,7 +2823,17 @@
    "colors": [
     "#739C98",
     "#C2DEDC"
-   ]
+   ],
+   "family": "FAM_004",
+   "rarity": "Common",
+   "hatch_seconds": 2700,
+   "niche": [
+    "Hộ vệ nhanh",
+    "Swift guardian"
+   ],
+   "source": "PVE_016",
+   "source_hq": 14,
+   "source_previous": "PVE_015"
   },
   {
    "id": "DRG_018",
@@ -2676,7 +2846,17 @@
    "colors": [
     "#524F89",
     "#B4A5E2"
-   ]
+   ],
+   "family": "FAM_004",
+   "rarity": "Common",
+   "hatch_seconds": 2700,
+   "niche": [
+    "Hỗ trợ cơ động",
+    "Mobile support"
+   ],
+   "source": "PVE_017",
+   "source_hq": 16,
+   "source_previous": "PVE_016"
   },
   {
    "id": "DRG_019",
@@ -2689,7 +2869,17 @@
    "colors": [
     "#A4A9C0",
     "#F1E8D0"
-   ]
+   ],
+   "family": "FAM_004",
+   "rarity": "Common",
+   "hatch_seconds": 2700,
+   "niche": [
+    "Thăm dò linh hoạt",
+    "Versatile scout"
+   ],
+   "source": "PVE_018",
+   "source_hq": 18,
+   "source_previous": "PVE_017"
   },
   {
    "id": "DRG_020",
@@ -2702,7 +2892,17 @@
    "colors": [
     "#393444",
     "#9E688F"
-   ]
+   ],
+   "family": "FAM_004",
+   "rarity": "Common",
+   "hatch_seconds": 2700,
+   "niche": [
+    "Lao động thể lực cao",
+    "High-stamina worker"
+   ],
+   "source": "PVE_019",
+   "source_hq": 21,
+   "source_previous": "PVE_018"
   },
   {
    "id": "DRG_021",
@@ -2715,7 +2915,17 @@
    "colors": [
     "#78AF9B",
     "#D8E4C5"
-   ]
+   ],
+   "family": "FAM_005",
+   "rarity": "Common",
+   "hatch_seconds": 1800,
+   "niche": [
+    "Hộ vệ nhẹ nhanh",
+    "Light, swift guardian"
+   ],
+   "source": "QST_001",
+   "source_hq": 0,
+   "source_previous": ""
   },
   {
    "id": "DRG_022",
@@ -2728,7 +2938,17 @@
    "colors": [
     "#E3EAF0",
     "#91B4D3"
-   ]
+   ],
+   "family": "FAM_005",
+   "rarity": "Common",
+   "hatch_seconds": 1800,
+   "niche": [
+    "Hỗ trợ chống đòn",
+    "Defensive support"
+   ],
+   "source": "QST_002",
+   "source_hq": 0,
+   "source_previous": ""
   },
   {
    "id": "DRG_023",
@@ -2741,7 +2961,17 @@
    "colors": [
     "#D8BE5C",
     "#666B99"
-   ]
+   ],
+   "family": "FAM_005",
+   "rarity": "Common",
+   "hatch_seconds": 1800,
+   "niche": [
+    "Thăm dò tốc độ",
+    "High-speed scouting"
+   ],
+   "source": "QST_003",
+   "source_hq": 0,
+   "source_previous": ""
   },
   {
    "id": "DRG_024",
@@ -2754,7 +2984,17 @@
    "colors": [
     "#DBA445",
     "#F6DE8D"
-   ]
+   ],
+   "family": "FAM_005",
+   "rarity": "Common",
+   "hatch_seconds": 1800,
+   "niche": [
+    "Lao động nhanh",
+    "Fast worker"
+   ],
+   "source": "QST_004",
+   "source_hq": 0,
+   "source_previous": ""
   },
   {
    "id": "DRG_025",
@@ -2767,7 +3007,17 @@
    "colors": [
     "#A6AFBD",
     "#DCE4EA"
-   ]
+   ],
+   "family": "FAM_005",
+   "rarity": "Common",
+   "hatch_seconds": 1800,
+   "niche": [
+    "Tấn công linh hoạt",
+    "Versatile attacker"
+   ],
+   "source": "QST_005",
+   "source_hq": 0,
+   "source_previous": ""
   },
   {
    "id": "DRG_026",
@@ -2780,7 +3030,17 @@
    "colors": [
     "#4779A9",
     "#89D3E2"
-   ]
+   ],
+   "family": "FAM_006",
+   "rarity": "Common",
+   "hatch_seconds": 2700,
+   "niche": [
+    "Hỗ trợ ổn định",
+    "Reliable support"
+   ],
+   "source": "QST_006",
+   "source_hq": 0,
+   "source_previous": ""
   },
   {
    "id": "DRG_027",
@@ -2793,7 +3053,17 @@
    "colors": [
     "#CE887D",
     "#69B9AB"
-   ]
+   ],
+   "family": "FAM_006",
+   "rarity": "Common",
+   "hatch_seconds": 2700,
+   "niche": [
+    "Thăm dò bền sức",
+    "Enduring scout"
+   ],
+   "source": "QST_007",
+   "source_hq": 0,
+   "source_previous": ""
   },
   {
    "id": "DRG_028",
@@ -2806,7 +3076,17 @@
    "colors": [
     "#367E9B",
     "#D0E9E9"
-   ]
+   ],
+   "family": "FAM_006",
+   "rarity": "Common",
+   "hatch_seconds": 2700,
+   "niche": [
+    "Lao động nhanh, thân nhẹ",
+    "Fast, lightweight worker"
+   ],
+   "source": "QST_008",
+   "source_hq": 0,
+   "source_previous": ""
   },
   {
    "id": "DRG_029",
@@ -2819,7 +3099,17 @@
    "colors": [
     "#80AFC7",
     "#E3F2F4"
-   ]
+   ],
+   "family": "FAM_006",
+   "rarity": "Common",
+   "hatch_seconds": 2700,
+   "niche": [
+    "Tấn công giáp khá",
+    "Well-armored attacker"
+   ],
+   "source": "QST_009",
+   "source_hq": 0,
+   "source_previous": ""
   },
   {
    "id": "DRG_030",
@@ -2832,6 +3122,78 @@
    "colors": [
     "#37465E",
     "#77B5C3"
+   ],
+   "family": "FAM_006",
+   "rarity": "Common",
+   "hatch_seconds": 2700,
+   "niche": [
+    "Chắn tuyến chậm chắc",
+    "Slow, sturdy frontline tank"
+   ],
+   "source": "QST_010",
+   "source_hq": 0,
+   "source_previous": ""
+  }
+ ],
+ "families": [
+  {
+   "id": "FAM_001",
+   "name": [
+    "Lâm long",
+    "Lâm long"
+   ],
+   "compatible": [
+    "FAM_001"
+   ]
+  },
+  {
+   "id": "FAM_002",
+   "name": [
+    "Dực long",
+    "Dực long"
+   ],
+   "compatible": [
+    "FAM_002"
+   ]
+  },
+  {
+   "id": "FAM_003",
+   "name": [
+    "Thạch long",
+    "Thạch long"
+   ],
+   "compatible": [
+    "FAM_003"
+   ]
+  },
+  {
+   "id": "FAM_004",
+   "name": [
+    "Xà long",
+    "Xà long"
+   ],
+   "compatible": [
+    "FAM_004"
+   ]
+  },
+  {
+   "id": "FAM_005",
+   "name": [
+    "Vũ long",
+    "Vũ long"
+   ],
+   "compatible": [
+    "FAM_005"
+   ]
+  },
+  {
+   "id": "FAM_006",
+   "name": [
+    "Hải long",
+    "Hải long"
+   ],
+   "compatible": [
+    "FAM_006"
    ]
   }
  ],
@@ -2841,6 +3203,27 @@
    "name": [
     "Sách kỹ năng",
     "Skill Book"
+   ],
+   "category": "skill_book",
+   "action": "skill.upgrade",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     1
+    ],
+    [
+     "daily",
+     0
+    ],
+    [
+     "weekly",
+     0
+    ],
+    [
+     "main",
+     0
+    ]
    ]
   },
   {
@@ -2848,6 +3231,15 @@
    "name": [
     "Tăng tốc 1 phút",
     "1-Minute Speedup"
+   ],
+   "category": "speedup",
+   "action": "job.speedup",
+   "seconds": 60,
+   "sources": [
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -2855,6 +3247,15 @@
    "name": [
     "Tăng tốc 5 phút",
     "5-Minute Speedup"
+   ],
+   "category": "speedup",
+   "action": "job.speedup",
+   "seconds": 300,
+   "sources": [
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -2862,6 +3263,15 @@
    "name": [
     "Tăng tốc 15 phút",
     "15-Minute Speedup"
+   ],
+   "category": "speedup",
+   "action": "job.speedup",
+   "seconds": 900,
+   "sources": [
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -2869,6 +3279,15 @@
    "name": [
     "Tăng tốc 60 phút",
     "60-Minute Speedup"
+   ],
+   "category": "speedup",
+   "action": "job.speedup",
+   "seconds": 3600,
+   "sources": [
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -2876,6 +3295,23 @@
    "name": [
     "Mảnh Tinh hoa",
     "Essence Fragment"
+   ],
+   "category": "evolution_fragment",
+   "action": "recipe.craft",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     10
+    ],
+    [
+     "weekly",
+     0
+    ],
+    [
+     "achievement",
+     0
+    ]
    ]
   },
   {
@@ -2883,6 +3319,15 @@
    "name": [
     "Tinh hoa tiến hóa",
     "Evolution Essence"
+   ],
+   "category": "evolution_essence",
+   "action": "evolution.extend",
+   "seconds": 0,
+   "sources": [
+    [
+     "recipe",
+     0
+    ]
    ]
   },
   {
@@ -2890,6 +3335,19 @@
    "name": [
     "Vảy cổ",
     "Ancient Scale"
+   ],
+   "category": "material",
+   "action": "recipe.craft",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     15
+    ],
+    [
+     "pve_daily",
+     0
+    ]
    ]
   },
   {
@@ -2897,6 +3355,15 @@
    "name": [
     "Đá hoàn nguyên",
     "Reversion Stone"
+   ],
+   "category": "evolution_reset",
+   "action": "evolution.reset",
+   "seconds": 0,
+   "sources": [
+    [
+     "achievement",
+     0
+    ]
    ]
   },
   {
@@ -2904,6 +3371,15 @@
    "name": [
     "Quặng thô",
     "Raw Ore"
+   ],
+   "category": "material",
+   "action": "recipe.craft",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_repeat",
+     1
+    ]
    ]
   },
   {
@@ -2911,6 +3387,15 @@
    "name": [
     "Sợi bền",
     "Strong Fiber"
+   ],
+   "category": "material",
+   "action": "recipe.craft",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_repeat",
+     2
+    ]
    ]
   },
   {
@@ -2918,6 +3403,15 @@
    "name": [
     "Da mềm",
     "Soft Hide"
+   ],
+   "category": "material",
+   "action": "recipe.craft",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_repeat",
+     3
+    ]
    ]
   },
   {
@@ -2925,6 +3419,15 @@
    "name": [
     "Vảy mỏng",
     "Thin Scale"
+   ],
+   "category": "material",
+   "action": "recipe.craft",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_repeat",
+     4
+    ]
    ]
   },
   {
@@ -2932,6 +3435,19 @@
    "name": [
     "Cuộn Hơi thở rực",
     "Blazing Breath Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     1
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -2939,6 +3455,19 @@
    "name": [
     "Cuộn Vảy cứng",
     "Hardened Scales Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     2
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -2946,6 +3475,19 @@
    "name": [
     "Cuộn Tiếng gầm",
     "Dread Roar Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     3
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -2953,6 +3495,19 @@
    "name": [
     "Cuộn Nhựa sống",
     "Life Sap Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     4
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -2960,6 +3515,19 @@
    "name": [
     "Cuộn Phản đòn",
     "Retaliation Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     5
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -2967,6 +3535,19 @@
    "name": [
     "Cuộn Cần mẫn",
     "Diligence Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     6
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -2974,6 +3555,19 @@
    "name": [
     "Cuộn Tay thợ",
     "Master Builder Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     7
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -2981,6 +3575,19 @@
    "name": [
     "Cuộn Cắn chính xác",
     "Execution Bite Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     9
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -2988,6 +3595,19 @@
    "name": [
     "Cuộn Vồ nhanh",
     "Quick Pounce Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     10
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -2995,6 +3615,19 @@
    "name": [
     "Cuộn Quật đuôi",
     "Tail Lash Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     11
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3002,6 +3635,19 @@
    "name": [
     "Cuộn Móng xé",
     "Rending Claw Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     12
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3009,6 +3655,19 @@
    "name": [
     "Cuộn Đâm sừng",
     "Horn Thrust Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     13
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3016,6 +3675,19 @@
    "name": [
     "Cuộn Lao tới",
     "Lunge Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     14
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3023,6 +3695,19 @@
    "name": [
     "Cuộn Nanh xoáy",
     "Spiral Fang Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     15
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3030,6 +3715,19 @@
    "name": [
     "Cuộn Cú bổ",
     "Crushing Strike Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     16
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3037,6 +3735,19 @@
    "name": [
     "Cuộn Sóng xung kích",
     "Shockwave Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     17
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3044,6 +3755,19 @@
    "name": [
     "Cuộn Đập đất",
     "Earth Slam Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     18
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3051,6 +3775,19 @@
    "name": [
     "Cuộn Quét cánh",
     "Wing Sweep Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     19
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3058,6 +3795,19 @@
    "name": [
     "Cuộn Vòng xoáy",
     "Vortex Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     20
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3065,6 +3815,19 @@
    "name": [
     "Cuộn Hất đuôi",
     "Tail Sweep Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     1
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3072,6 +3835,19 @@
    "name": [
     "Cuộn Vũ điệu móng",
     "Claw Dance Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     2
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3079,6 +3855,19 @@
    "name": [
     "Cuộn Che chắn",
     "Emergency Ward Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     3
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3086,6 +3875,19 @@
    "name": [
     "Cuộn Giáp đồng đội",
     "Group Ward Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     4
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3093,6 +3895,19 @@
    "name": [
     "Cuộn Chắn đường",
     "Hold the Line Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     5
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3100,6 +3915,19 @@
    "name": [
     "Cuộn Bảo hộ",
     "Champion's Guard Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     6
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3107,6 +3935,19 @@
    "name": [
     "Cuộn Phòng tuyến",
     "Bulwark Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     7
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3114,6 +3955,19 @@
    "name": [
     "Cuộn Vệ sĩ",
     "Bodyguard Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     8
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3121,6 +3975,19 @@
    "name": [
     "Cuộn Chữa lành",
     "Mend Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     9
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3128,6 +3995,19 @@
    "name": [
     "Cuộn Hơi thở dịu",
     "Soothing Breath Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     10
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3135,6 +4015,19 @@
    "name": [
     "Cuộn Hồi sức",
     "Second Wind Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     11
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3142,6 +4035,19 @@
    "name": [
     "Cuộn Chia sẻ sinh lực",
     "Share Vitality Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     12
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3149,6 +4055,19 @@
    "name": [
     "Cuộn Bàn tay lành",
     "Healing Touch Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     13
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3156,6 +4075,19 @@
    "name": [
     "Cuộn Tịnh dưỡng",
     "Restoration Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     14
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3163,6 +4095,19 @@
    "name": [
     "Cuộn Bước vững",
     "Steady Stance Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     15
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3170,6 +4115,19 @@
    "name": [
     "Cuộn Bản năng né",
     "Evasive Instinct Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     16
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3177,6 +4135,19 @@
    "name": [
     "Cuộn Tập trung",
     "Focus Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     17
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3184,6 +4155,19 @@
    "name": [
     "Cuộn Móng sắc",
     "Keen Claws Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     18
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3191,6 +4175,19 @@
    "name": [
     "Cuộn Nhịp nhanh",
     "Quickened Rhythm Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     19
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3198,6 +4195,19 @@
    "name": [
     "Cuộn Kiên cường",
     "Resolve Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     20
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3205,6 +4215,19 @@
    "name": [
     "Cuộn Hộ thân",
     "Self Ward Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     1
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3212,6 +4235,19 @@
    "name": [
     "Cuộn Bền bỉ",
     "Endurance Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     2
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3219,6 +4255,19 @@
    "name": [
     "Cuộn Thợ khéo",
     "Skilled Artisan Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     7
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3226,6 +4275,19 @@
    "name": [
     "Cuộn Gầm cảnh cáo",
     "Warning Roar Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     11
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3233,6 +4295,19 @@
    "name": [
     "Cuộn Đẩy lui",
     "Repulse Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     12
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3240,6 +4315,19 @@
    "name": [
     "Cuộn Cản bước",
     "Hamstring Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     13
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3247,6 +4335,19 @@
    "name": [
     "Cuộn Gây nhiễu",
     "Disruption Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     14
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3254,6 +4355,19 @@
    "name": [
     "Cuộn Dồn ép",
     "Pressure Field Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     15
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3261,6 +4375,19 @@
    "name": [
     "Cuộn Mất nhịp",
     "Offbeat Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     16
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3268,6 +4395,19 @@
    "name": [
     "Cuộn Hỗ trợ tiến công",
     "War Cry Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     17
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3275,6 +4415,19 @@
    "name": [
     "Cuộn Thủ thế tập thể",
     "Shared Guard Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     18
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3282,6 +4435,19 @@
    "name": [
     "Cuộn Khích lệ",
     "Inspire Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     19
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3289,6 +4455,19 @@
    "name": [
     "Cuộn Hợp lực",
     "United Defense Scroll"
+   ],
+   "category": "skill_scroll",
+   "action": "skill.learn",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_first",
+     20
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3296,6 +4475,15 @@
    "name": [
     "Ấn cổ Lâm long",
     "Ancient Woodland Seal"
+   ],
+   "category": "evolution_branch_material",
+   "action": "evolution.start",
+   "seconds": 0,
+   "sources": [
+    [
+     "family",
+     0
+    ]
    ]
   },
   {
@@ -3303,6 +4491,15 @@
    "name": [
     "Ấn cổ Dực long",
     "Ancient Winged Seal"
+   ],
+   "category": "evolution_branch_material",
+   "action": "evolution.start",
+   "seconds": 0,
+   "sources": [
+    [
+     "family",
+     0
+    ]
    ]
   },
   {
@@ -3310,6 +4507,15 @@
    "name": [
     "Ấn cổ Thạch long",
     "Ancient Stone Seal"
+   ],
+   "category": "evolution_branch_material",
+   "action": "evolution.start",
+   "seconds": 0,
+   "sources": [
+    [
+     "family",
+     0
+    ]
    ]
   },
   {
@@ -3317,6 +4523,15 @@
    "name": [
     "Ấn cổ Xà long",
     "Ancient Serpent Seal"
+   ],
+   "category": "evolution_branch_material",
+   "action": "evolution.start",
+   "seconds": 0,
+   "sources": [
+    [
+     "family",
+     0
+    ]
    ]
   },
   {
@@ -3324,6 +4539,15 @@
    "name": [
     "Ấn cổ Vũ long",
     "Ancient Sky Seal"
+   ],
+   "category": "evolution_branch_material",
+   "action": "evolution.start",
+   "seconds": 0,
+   "sources": [
+    [
+     "family",
+     0
+    ]
    ]
   },
   {
@@ -3331,6 +4555,15 @@
    "name": [
     "Ấn cổ Hải long",
     "Ancient Sea Seal"
+   ],
+   "category": "evolution_branch_material",
+   "action": "evolution.start",
+   "seconds": 0,
+   "sources": [
+    [
+     "family",
+     0
+    ]
    ]
   },
   {
@@ -3338,6 +4571,15 @@
    "name": [
     "Xúc tác tăng trưởng",
     "Growth Catalyst"
+   ],
+   "category": "growth_speedup",
+   "action": "dragon.growth_speedup",
+   "seconds": 1800,
+   "sources": [
+    [
+     "weekly",
+     0
+    ]
    ]
   },
   {
@@ -3345,9 +4587,3063 @@
    "name": [
     "Đá cường hóa",
     "Enhancement Stone"
+   ],
+   "category": "enhance_material",
+   "action": "gear.enhance",
+   "seconds": 0,
+   "sources": [
+    [
+     "pve_repeat",
+     4
+    ],
+    [
+     "weekly",
+     0
+    ]
    ]
   }
  ],
+ "skills": [
+  {
+   "id": "SKL_001",
+   "name": [
+    "Hơi thở rực",
+    "Blazing Breath"
+   ],
+   "description": [
+    "Gây sát thương hình nón 3 ô, tối đa 3 mục tiêu.",
+    "Deals damage in a 3-tile cone, hitting up to 3 targets."
+   ],
+   "kind": "active",
+   "effect": "attack",
+   "values": [
+    1.5,
+    1.65,
+    1.8,
+    1.95,
+    2.15
+   ],
+   "cooldowns": [
+    12,
+    11.5,
+    11,
+    10.5,
+    10
+   ],
+   "scroll": "ITM_021"
+  },
+  {
+   "id": "SKL_002",
+   "name": [
+    "Vảy cứng",
+    "Hardened Scales"
+   ],
+   "description": [
+    "Tăng DEF bản thân trong trận.",
+    "Increases the caster's DEF during battle."
+   ],
+   "kind": "passive",
+   "effect": "defense_pct",
+   "values": [
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "cooldowns": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "scroll": "ITM_022"
+  },
+  {
+   "id": "SKL_003",
+   "name": [
+    "Tiếng gầm",
+    "Dread Roar"
+   ],
+   "description": [
+    "Giảm tốc 30% trong vùng 2 ô.",
+    "Reduces movement speed by 30% within a 2-tile area."
+   ],
+   "kind": "active",
+   "effect": "slow_duration",
+   "values": [
+    2,
+    2.25,
+    2.5,
+    2.75,
+    3
+   ],
+   "cooldowns": [
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "scroll": "ITM_023"
+  },
+  {
+   "id": "SKL_004",
+   "name": [
+    "Nhựa sống",
+    "Life Sap"
+   ],
+   "description": [
+    "Hồi HP cho đồng đội có tỷ lệ HP thấp nhất.",
+    "Restores HP to the ally with the lowest percentage of HP."
+   ],
+   "kind": "active",
+   "effect": "heal_max_hp_pct",
+   "values": [
+    12,
+    13.5,
+    15,
+    16.5,
+    18
+   ],
+   "cooldowns": [
+    20,
+    19,
+    18,
+    17,
+    16
+   ],
+   "scroll": "ITM_024"
+  },
+  {
+   "id": "SKL_005",
+   "name": [
+    "Phản đòn",
+    "Retaliation"
+   ],
+   "description": [
+    "15% cơ hội phản sát thương, hồi nội bộ 5 giây; không phản dây chuyền.",
+    "15% chance to reflect damage; 5-second internal cooldown. Cannot trigger chain reflections."
+   ],
+   "kind": "trigger",
+   "effect": "reflect_damage_pct",
+   "values": [
+    20,
+    22,
+    24,
+    27,
+    30
+   ],
+   "cooldowns": [
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "scroll": "ITM_025"
+  },
+  {
+   "id": "SKL_006",
+   "name": [
+    "Cần mẫn",
+    "Diligence"
+   ],
+   "description": [
+    "Tăng hỗ trợ sản xuất khi được gán công trình.",
+    "Increases production support when assigned to a building."
+   ],
+   "kind": "passive",
+   "effect": "production_bonus_pct",
+   "values": [
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "cooldowns": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "scroll": "ITM_026"
+  },
+  {
+   "id": "SKL_007",
+   "name": [
+    "Tay thợ",
+    "Master Builder"
+   ],
+   "description": [
+    "Tăng hỗ trợ xây khi được gán dự án.",
+    "Increases construction support when assigned to a project."
+   ],
+   "kind": "passive",
+   "effect": "build_bonus_pct",
+   "values": [
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "cooldowns": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "scroll": "ITM_027"
+  },
+  {
+   "id": "SKL_009",
+   "name": [
+    "Cắn chính xác",
+    "Execution Bite"
+   ],
+   "description": [
+    "Kết liễu mục tiêu yếu; nếu không có mục tiêu dưới 45% HP thì đánh thường.",
+    "Finishes off a weakened target; uses a basic attack if no target is below 45% HP."
+   ],
+   "kind": "active",
+   "effect": "attack",
+   "values": [
+    1.6,
+    1.76,
+    1.92,
+    2.08,
+    2.24
+   ],
+   "cooldowns": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "scroll": "ITM_029"
+  },
+  {
+   "id": "SKL_010",
+   "name": [
+    "Vồ nhanh",
+    "Quick Pounce"
+   ],
+   "description": [
+    "Đòn ngắn hồi nhanh, ưu tiên kẻ gần nhất.",
+    "A short-range attack with a fast cooldown; prioritizes the nearest enemy."
+   ],
+   "kind": "active",
+   "effect": "attack",
+   "values": [
+    1.2,
+    1.32,
+    1.44,
+    1.56,
+    1.68
+   ],
+   "cooldowns": [
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "scroll": "ITM_030"
+  },
+  {
+   "id": "SKL_011",
+   "name": [
+    "Quật đuôi",
+    "Tail Lash"
+   ],
+   "description": [
+    "Đánh kẻ có ATK cao nhất trong tầm.",
+    "Strikes the enemy with the highest ATK in range."
+   ],
+   "kind": "active",
+   "effect": "attack",
+   "values": [
+    1.8,
+    1.98,
+    2.16,
+    2.34,
+    2.52
+   ],
+   "cooldowns": [
+    13.5,
+    13.5,
+    13.5,
+    13.5,
+    13.5
+   ],
+   "scroll": "ITM_031"
+  },
+  {
+   "id": "SKL_012",
+   "name": [
+    "Móng xé",
+    "Rending Claw"
+   ],
+   "description": [
+    "Ưu tiên đối thủ có DEF thấp nhất.",
+    "Prioritizes the enemy with the lowest DEF."
+   ],
+   "kind": "active",
+   "effect": "attack",
+   "values": [
+    1.6,
+    1.76,
+    1.92,
+    2.08,
+    2.24
+   ],
+   "cooldowns": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "scroll": "ITM_032"
+  },
+  {
+   "id": "SKL_013",
+   "name": [
+    "Đâm sừng",
+    "Horn Thrust"
+   ],
+   "description": [
+    "Tấn công mục tiêu phòng thủ cao; không xuyên giáp bổ sung.",
+    "Strikes a high-defense target; grants no additional armor penetration."
+   ],
+   "kind": "active",
+   "effect": "attack",
+   "values": [
+    2,
+    2.2,
+    2.4,
+    2.6,
+    2.8
+   ],
+   "cooldowns": [
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "scroll": "ITM_033"
+  },
+  {
+   "id": "SKL_014",
+   "name": [
+    "Lao tới",
+    "Lunge"
+   ],
+   "description": [
+    "Đánh kẻ xa nhất trong tầm; không dịch chuyển tức thời.",
+    "Strikes the farthest enemy in range; does not teleport."
+   ],
+   "kind": "active",
+   "effect": "attack",
+   "values": [
+    1.8,
+    1.98,
+    2.16,
+    2.34,
+    2.52
+   ],
+   "cooldowns": [
+    13.5,
+    13.5,
+    13.5,
+    13.5,
+    13.5
+   ],
+   "scroll": "ITM_034"
+  },
+  {
+   "id": "SKL_015",
+   "name": [
+    "Nanh xoáy",
+    "Spiral Fang"
+   ],
+   "description": [
+    "Chọn kẻ địch còn tỷ lệ HP cao nhất.",
+    "Targets the enemy with the highest remaining HP percentage."
+   ],
+   "kind": "active",
+   "effect": "attack",
+   "values": [
+    1.6,
+    1.76,
+    1.92,
+    2.08,
+    2.24
+   ],
+   "cooldowns": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "scroll": "ITM_035"
+  },
+  {
+   "id": "SKL_016",
+   "name": [
+    "Cú bổ",
+    "Crushing Strike"
+   ],
+   "description": [
+    "Tập trung mục tiêu có HP tối đa lớn nhất.",
+    "Focuses on the target with the highest maximum HP."
+   ],
+   "kind": "active",
+   "effect": "attack",
+   "values": [
+    2,
+    2.2,
+    2.4,
+    2.6,
+    2.8
+   ],
+   "cooldowns": [
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "scroll": "ITM_036"
+  },
+  {
+   "id": "SKL_017",
+   "name": [
+    "Sóng xung kích",
+    "Shockwave"
+   ],
+   "description": [
+    "Sóng tròn quanh bản thân, tối đa 3 kẻ địch.",
+    "A circular shockwave around the caster that hits up to 3 enemies."
+   ],
+   "kind": "active",
+   "effect": "attack",
+   "values": [
+    1,
+    1.1,
+    1.2,
+    1.3,
+    1.4
+   ],
+   "cooldowns": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "scroll": "ITM_037"
+  },
+  {
+   "id": "SKL_018",
+   "name": [
+    "Đập đất",
+    "Earth Slam"
+   ],
+   "description": [
+    "Tầm nhỏ, tối đa 4 kẻ địch đứng sát.",
+    "A short-range slam that hits up to 4 nearby enemies."
+   ],
+   "kind": "active",
+   "effect": "attack",
+   "values": [
+    1.13,
+    1.24,
+    1.35,
+    1.46,
+    1.57
+   ],
+   "cooldowns": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "scroll": "ITM_038"
+  },
+  {
+   "id": "SKL_019",
+   "name": [
+    "Quét cánh",
+    "Wing Sweep"
+   ],
+   "description": [
+    "Quét hình quạt rộng, không yêu cầu rồng có cánh.",
+    "Sweeps a wide arc; wings are not required."
+   ],
+   "kind": "active",
+   "effect": "attack",
+   "values": [
+    1.5,
+    1.65,
+    1.8,
+    1.95,
+    2.1
+   ],
+   "cooldowns": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "scroll": "ITM_039"
+  },
+  {
+   "id": "SKL_020",
+   "name": [
+    "Vòng xoáy",
+    "Vortex"
+   ],
+   "description": [
+    "Vùng tròn tại mục tiêu ở xa.",
+    "Creates a circular area around a distant target."
+   ],
+   "kind": "active",
+   "effect": "attack",
+   "values": [
+    1.5,
+    1.65,
+    1.8,
+    1.95,
+    2.1
+   ],
+   "cooldowns": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "scroll": "ITM_040"
+  },
+  {
+   "id": "SKL_021",
+   "name": [
+    "Hất đuôi",
+    "Tail Sweep"
+   ],
+   "description": [
+    "Quét nửa vòng trước mặt, tối đa hai mục tiêu.",
+    "Sweeps a semicircle in front of the caster, hitting up to 2 targets."
+   ],
+   "kind": "active",
+   "effect": "attack",
+   "values": [
+    1.5,
+    1.65,
+    1.8,
+    1.95,
+    2.1
+   ],
+   "cooldowns": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "scroll": "ITM_041"
+  },
+  {
+   "id": "SKL_022",
+   "name": [
+    "Vũ điệu móng",
+    "Claw Dance"
+   ],
+   "description": [
+    "Đòn nhiều mục tiêu, hệ số mỗi mục tiêu thấp.",
+    "Hits multiple targets with a lower damage coefficient per target."
+   ],
+   "kind": "active",
+   "effect": "attack",
+   "values": [
+    0.9,
+    0.99,
+    1.08,
+    1.17,
+    1.26
+   ],
+   "cooldowns": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "scroll": "ITM_042"
+  },
+  {
+   "id": "SKL_023",
+   "name": [
+    "Che chắn",
+    "Emergency Ward"
+   ],
+   "description": [
+    "Khiên khẩn cấp cho đồng đội yếu.",
+    "Grants an emergency shield to a weakened ally."
+   ],
+   "kind": "active",
+   "effect": "shield_max_hp_pct",
+   "values": [
+    16,
+    17.6,
+    19.2,
+    20.8,
+    22.4
+   ],
+   "cooldowns": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "scroll": "ITM_043"
+  },
+  {
+   "id": "SKL_024",
+   "name": [
+    "Giáp đồng đội",
+    "Group Ward"
+   ],
+   "description": [
+    "Khiên nhỏ cho tối đa 3 đồng đội gần.",
+    "Grants small shields to up to 3 nearby allies."
+   ],
+   "kind": "active",
+   "effect": "shield_max_hp_pct",
+   "values": [
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
+   ],
+   "cooldowns": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "scroll": "ITM_044"
+  },
+  {
+   "id": "SKL_025",
+   "name": [
+    "Chắn đường",
+    "Hold the Line"
+   ],
+   "description": [
+    "Khiên bản thân khi đang chịu áp lực.",
+    "Shields the caster when under pressure."
+   ],
+   "kind": "active",
+   "effect": "shield_max_hp_pct",
+   "values": [
+    16,
+    17.6,
+    19.2,
+    20.8,
+    22.4
+   ],
+   "cooldowns": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "scroll": "ITM_045"
+  },
+  {
+   "id": "SKL_026",
+   "name": [
+    "Bảo hộ",
+    "Champion's Guard"
+   ],
+   "description": [
+    "Bảo vệ rồng sát thương cao nhất.",
+    "Protects the dragon with the highest damage output."
+   ],
+   "kind": "active",
+   "effect": "shield_max_hp_pct",
+   "values": [
+    16,
+    17.6,
+    19.2,
+    20.8,
+    22.4
+   ],
+   "cooldowns": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "scroll": "ITM_046"
+  },
+  {
+   "id": "SKL_027",
+   "name": [
+    "Phòng tuyến",
+    "Bulwark"
+   ],
+   "description": [
+    "Chia khiên cho hai đồng đội ở tuyến đầu.",
+    "Divides shielding between two frontline allies."
+   ],
+   "kind": "active",
+   "effect": "shield_max_hp_pct",
+   "values": [
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "cooldowns": [
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "scroll": "ITM_047"
+  },
+  {
+   "id": "SKL_028",
+   "name": [
+    "Vệ sĩ",
+    "Bodyguard"
+   ],
+   "description": [
+    "Khiên hồi nhanh cho đồng đội gần nhất, không tự chọn.",
+    "Quickly recharging shield for the nearest ally; no manual targeting."
+   ],
+   "kind": "active",
+   "effect": "shield_max_hp_pct",
+   "values": [
+    12,
+    13.2,
+    14.4,
+    15.6,
+    16.8
+   ],
+   "cooldowns": [
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "scroll": "ITM_048"
+  },
+  {
+   "id": "SKL_029",
+   "name": [
+    "Chữa lành",
+    "Mend"
+   ],
+   "description": [
+    "Hồi phục cứu nguy; không hồi sinh.",
+    "Emergency healing; cannot revive defeated allies."
+   ],
+   "kind": "active",
+   "effect": "heal_max_hp_pct",
+   "values": [
+    12,
+    13.2,
+    14.4,
+    15.6,
+    16.8
+   ],
+   "cooldowns": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "scroll": "ITM_049"
+  },
+  {
+   "id": "SKL_030",
+   "name": [
+    "Hơi thở dịu",
+    "Soothing Breath"
+   ],
+   "description": [
+    "Hồi lượng nhỏ cho nhóm đồng đội gần.",
+    "Restores a small amount of HP to nearby allies."
+   ],
+   "kind": "active",
+   "effect": "heal_max_hp_pct",
+   "values": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "cooldowns": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "scroll": "ITM_050"
+  },
+  {
+   "id": "SKL_031",
+   "name": [
+    "Hồi sức",
+    "Second Wind"
+   ],
+   "description": [
+    "Tự hồi khi máu thấp.",
+    "Heals the caster when HP is low."
+   ],
+   "kind": "active",
+   "effect": "heal_max_hp_pct",
+   "values": [
+    12,
+    13.2,
+    14.4,
+    15.6,
+    16.8
+   ],
+   "cooldowns": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "scroll": "ITM_051"
+  },
+  {
+   "id": "SKL_032",
+   "name": [
+    "Chia sẻ sinh lực",
+    "Share Vitality"
+   ],
+   "description": [
+    "Hồi nhanh một đồng đội, không tự hồi.",
+    "Quickly heals one ally; cannot heal the caster."
+   ],
+   "kind": "active",
+   "effect": "heal_max_hp_pct",
+   "values": [
+    9,
+    9.9,
+    10.8,
+    11.7,
+    12.6
+   ],
+   "cooldowns": [
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "scroll": "ITM_052"
+  },
+  {
+   "id": "SKL_033",
+   "name": [
+    "Bàn tay lành",
+    "Healing Touch"
+   ],
+   "description": [
+    "Ưu tiên lượng HP đã mất tuyệt đối cao nhất.",
+    "Prioritizes the ally missing the greatest absolute amount of HP."
+   ],
+   "kind": "active",
+   "effect": "heal_max_hp_pct",
+   "values": [
+    15,
+    16.5,
+    18,
+    19.5,
+    21
+   ],
+   "cooldowns": [
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "scroll": "ITM_053"
+  },
+  {
+   "id": "SKL_034",
+   "name": [
+    "Tịnh dưỡng",
+    "Restoration"
+   ],
+   "description": [
+    "Chia hồi phục cho hai đồng đội tuyến đầu.",
+    "Divides healing between two frontline allies."
+   ],
+   "kind": "active",
+   "effect": "heal_max_hp_pct",
+   "values": [
+    7.5,
+    8.25,
+    9,
+    9.75,
+    10.5
+   ],
+   "cooldowns": [
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "scroll": "ITM_054"
+  },
+  {
+   "id": "SKL_035",
+   "name": [
+    "Bước vững",
+    "Steady Stance"
+   ],
+   "description": [
+    "Tăng DEF khi còn trên 50% HP; tắt dưới ngưỡng.",
+    "Increases DEF above 50% HP; inactive below the threshold."
+   ],
+   "kind": "passive",
+   "effect": "defense_pct",
+   "values": [
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
+   ],
+   "cooldowns": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "scroll": "ITM_055"
+  },
+  {
+   "id": "SKL_036",
+   "name": [
+    "Bản năng né",
+    "Evasive Instinct"
+   ],
+   "description": [
+    "Thêm xác suất né đòn trực tiếp; không né DoT.",
+    "Adds a chance to evade direct hits; does not evade damage over time."
+   ],
+   "kind": "passive",
+   "effect": "dodge_pct",
+   "values": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "cooldowns": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "scroll": "ITM_056"
+  },
+  {
+   "id": "SKL_037",
+   "name": [
+    "Tập trung",
+    "Focus"
+   ],
+   "description": [
+    "Giảm xác suất đánh trượt; không vượt 100% trúng.",
+    "Reduces miss chance; hit chance cannot exceed 100%."
+   ],
+   "kind": "passive",
+   "effect": "accuracy_pct",
+   "values": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "cooldowns": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "scroll": "ITM_057"
+  },
+  {
+   "id": "SKL_038",
+   "name": [
+    "Móng sắc",
+    "Keen Claws"
+   ],
+   "description": [
+    "Tăng ATK trong trận, không tăng sản lượng.",
+    "Increases ATK during battle; does not increase production."
+   ],
+   "kind": "passive",
+   "effect": "attack_pct",
+   "values": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "cooldowns": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "scroll": "ITM_058"
+  },
+  {
+   "id": "SKL_039",
+   "name": [
+    "Nhịp nhanh",
+    "Quickened Rhythm"
+   ],
+   "description": [
+    "Giảm chu kỳ đòn thường; không giảm hồi chiêu kỹ năng.",
+    "Shortens the basic attack interval; does not reduce skill cooldowns."
+   ],
+   "kind": "passive",
+   "effect": "attack_speed_pct",
+   "values": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "cooldowns": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "scroll": "ITM_059"
+  },
+  {
+   "id": "SKL_040",
+   "name": [
+    "Kiên cường",
+    "Resolve"
+   ],
+   "description": [
+    "Tăng HP tối đa tại lúc snapshot trận.",
+    "Increases maximum HP when the battle snapshot is created."
+   ],
+   "kind": "passive",
+   "effect": "hp_pct",
+   "values": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "cooldowns": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "scroll": "ITM_060"
+  },
+  {
+   "id": "SKL_041",
+   "name": [
+    "Hộ thân",
+    "Self Ward"
+   ],
+   "description": [
+    "Tăng DEF khi HP còn 50% trở xuống.",
+    "Increases DEF at 50% HP or below."
+   ],
+   "kind": "passive",
+   "effect": "defense_pct",
+   "values": [
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
+   ],
+   "cooldowns": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "scroll": "ITM_061"
+  },
+  {
+   "id": "SKL_042",
+   "name": [
+    "Bền bỉ",
+    "Endurance"
+   ],
+   "description": [
+    "HP tối đa +4%; bổ trợ hồi HP ngoài trận +10%, không hồi sinh.",
+    "Maximum HP +4%; out-of-battle HP recovery support +10%. Cannot revive."
+   ],
+   "kind": "passive",
+   "effect": "hp_pct",
+   "values": [
+    4,
+    4.4,
+    4.8,
+    5.2,
+    5.6
+   ],
+   "cooldowns": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "scroll": "ITM_062"
+  },
+  {
+   "id": "SKL_047",
+   "name": [
+    "Thợ khéo",
+    "Skilled Artisan"
+   ],
+   "description": [
+    "Tăng hỗ trợ nâng cấp công trình, không tác dụng khi xây mới.",
+    "Increases building upgrade support; does not apply to new construction."
+   ],
+   "kind": "passive",
+   "effect": "build_bonus_pct",
+   "values": [
+    8,
+    8.8,
+    9.6,
+    10.4,
+    11.2
+   ],
+   "cooldowns": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "scroll": "ITM_067"
+  },
+  {
+   "id": "SKL_051",
+   "name": [
+    "Gầm cảnh cáo",
+    "Warning Roar"
+   ],
+   "description": [
+    "Làm chậm hai kẻ trước mặt.",
+    "Slows two enemies in front of the caster."
+   ],
+   "kind": "active",
+   "effect": "slow_duration",
+   "values": [
+    1.5,
+    1.65,
+    1.8,
+    1.95,
+    2.1
+   ],
+   "cooldowns": [
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "scroll": "ITM_071"
+  },
+  {
+   "id": "SKL_052",
+   "name": [
+    "Đẩy lui",
+    "Repulse"
+   ],
+   "description": [
+    "Cản kẻ sát bên; chỉ giảm tốc, không đẩy vị trí.",
+    "Hinders an adjacent enemy; slows movement without displacement."
+   ],
+   "kind": "active",
+   "effect": "slow_duration",
+   "values": [
+    2,
+    2.2,
+    2.4,
+    2.6,
+    2.8
+   ],
+   "cooldowns": [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "scroll": "ITM_072"
+  },
+  {
+   "id": "SKL_053",
+   "name": [
+    "Cản bước",
+    "Hamstring"
+   ],
+   "description": [
+    "Ưu tiên kẻ di chuyển nhanh nhất.",
+    "Prioritizes the fastest-moving enemy."
+   ],
+   "kind": "active",
+   "effect": "slow_duration",
+   "values": [
+    2.4,
+    2.64,
+    2.88,
+    3,
+    3
+   ],
+   "cooldowns": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "scroll": "ITM_073"
+  },
+  {
+   "id": "SKL_054",
+   "name": [
+    "Gây nhiễu",
+    "Disruption"
+   ],
+   "description": [
+    "Giảm tốc di chuyển đối thủ tấn công mạnh nhất.",
+    "Reduces the movement speed of the enemy with the highest ATK."
+   ],
+   "kind": "active",
+   "effect": "slow_duration",
+   "values": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "cooldowns": [
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "scroll": "ITM_074"
+  },
+  {
+   "id": "SKL_055",
+   "name": [
+    "Dồn ép",
+    "Pressure Field"
+   ],
+   "description": [
+    "Làm chậm vùng tại mục tiêu, không gây stun.",
+    "Slows enemies in an area around the target; does not stun."
+   ],
+   "kind": "active",
+   "effect": "slow_duration",
+   "values": [
+    1.6,
+    1.76,
+    1.92,
+    2.08,
+    2.24
+   ],
+   "cooldowns": [
+    24,
+    24,
+    24,
+    24,
+    24
+   ],
+   "scroll": "ITM_075"
+  },
+  {
+   "id": "SKL_056",
+   "name": [
+    "Mất nhịp",
+    "Offbeat"
+   ],
+   "description": [
+    "Giảm tốc ngắn, hồi nhanh, ưu tiên kẻ xa.",
+    "A brief slow with a fast cooldown; prioritizes distant enemies."
+   ],
+   "kind": "active",
+   "effect": "slow_duration",
+   "values": [
+    1.6,
+    1.76,
+    1.92,
+    2.08,
+    2.24
+   ],
+   "cooldowns": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "scroll": "ITM_076"
+  },
+  {
+   "id": "SKL_057",
+   "name": [
+    "Hỗ trợ tiến công",
+    "War Cry"
+   ],
+   "description": [
+    "Tăng ATK cho đồng đội gây sát thương chính.",
+    "Increases the ATK of the primary damage-dealing ally."
+   ],
+   "kind": "active",
+   "effect": "atk_buff_pct",
+   "values": [
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "cooldowns": [
+    18,
+    18,
+    18,
+    18,
+    18
+   ],
+   "scroll": "ITM_077"
+  },
+  {
+   "id": "SKL_058",
+   "name": [
+    "Thủ thế tập thể",
+    "Shared Guard"
+   ],
+   "description": [
+    "Tăng DEF nhóm gần.",
+    "Increases DEF for nearby allies."
+   ],
+   "kind": "active",
+   "effect": "def_buff_pct",
+   "values": [
+    6,
+    6.6,
+    7.2,
+    7.8,
+    8.4
+   ],
+   "cooldowns": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "scroll": "ITM_078"
+  },
+  {
+   "id": "SKL_059",
+   "name": [
+    "Khích lệ",
+    "Inspire"
+   ],
+   "description": [
+    "Tăng ATK hai đồng đội tuyến đầu.",
+    "Increases the ATK of two frontline allies."
+   ],
+   "kind": "active",
+   "effect": "atk_buff_pct",
+   "values": [
+    7,
+    7.7,
+    8.4,
+    9.1,
+    9.8
+   ],
+   "cooldowns": [
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "scroll": "ITM_079"
+  },
+  {
+   "id": "SKL_060",
+   "name": [
+    "Hợp lực",
+    "United Defense"
+   ],
+   "description": [
+    "Tăng DEF khi đồng đội bị đe dọa.",
+    "Increases DEF when allies are threatened."
+   ],
+   "kind": "active",
+   "effect": "def_buff_pct",
+   "values": [
+    12,
+    13.2,
+    14.4,
+    15.6,
+    16.8
+   ],
+   "cooldowns": [
+    22,
+    22,
+    22,
+    22,
+    22
+   ],
+   "scroll": "ITM_080"
+  }
+ ],
+ "gear": [
+  {
+   "id": "GEA_001",
+   "name": [
+    "Nanh Gỗ I",
+    "Wooden Fang I"
+   ],
+   "slot": "attack",
+   "rarity": "Common",
+   "min_level": 5,
+   "stat": "atk",
+   "value": 8,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ]
+  },
+  {
+   "id": "GEA_002",
+   "name": [
+    "Giáp Đá I",
+    "Stone Armor I"
+   ],
+   "slot": "defense",
+   "rarity": "Common",
+   "min_level": 15,
+   "stat": "def",
+   "value": 6,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ]
+  },
+  {
+   "id": "GEA_003",
+   "name": [
+    "Bùa Đồng I",
+    "Bronze Charm I"
+   ],
+   "slot": "support",
+   "rarity": "Common",
+   "min_level": 25,
+   "stat": "speed",
+   "value": 1,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ]
+  },
+  {
+   "id": "GEA_004",
+   "name": [
+    "Nanh Bạc I",
+    "Silver Fang I"
+   ],
+   "slot": "attack",
+   "rarity": "Common",
+   "min_level": 5,
+   "stat": "atk",
+   "value": 8,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ]
+  },
+  {
+   "id": "GEA_005",
+   "name": [
+    "Giáp Tinh thể I",
+    "Crystal Armor I"
+   ],
+   "slot": "defense",
+   "rarity": "Common",
+   "min_level": 15,
+   "stat": "hp",
+   "value": 48,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ]
+  },
+  {
+   "id": "GEA_006",
+   "name": [
+    "Bùa Cổ I",
+    "Ancient Charm I"
+   ],
+   "slot": "support",
+   "rarity": "Common",
+   "min_level": 25,
+   "stat": "production_pct",
+   "value": 3,
+   "percent": true,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ]
+  },
+  {
+   "id": "GEA_007",
+   "name": [
+    "Nanh Mây I",
+    "Cloud Fang I"
+   ],
+   "slot": "attack",
+   "rarity": "Common",
+   "min_level": 5,
+   "stat": "atk",
+   "value": 8,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ]
+  },
+  {
+   "id": "GEA_008",
+   "name": [
+    "Giáp Sóng I",
+    "Wave Armor I"
+   ],
+   "slot": "defense",
+   "rarity": "Common",
+   "min_level": 15,
+   "stat": "def",
+   "value": 6,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ]
+  },
+  {
+   "id": "GEA_009",
+   "name": [
+    "Bùa Lá I",
+    "Leaf Charm I"
+   ],
+   "slot": "support",
+   "rarity": "Common",
+   "min_level": 25,
+   "stat": "build_pct",
+   "value": 3,
+   "percent": true,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ]
+  },
+  {
+   "id": "GEA_010",
+   "name": [
+    "Nanh Sương I",
+    "Mist Fang I"
+   ],
+   "slot": "attack",
+   "rarity": "Common",
+   "min_level": 5,
+   "stat": "atk",
+   "value": 8,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_005",
+    "FAM_006"
+   ]
+  }
+ ],
+ "recipes": [
+  {
+   "id": "REC_001",
+   "station": "BLD_003",
+   "inputs": {
+    "ITM_006": 10
+   },
+   "gold": 0,
+   "item": "ITM_007",
+   "gear": "",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 1
+  },
+  {
+   "id": "REC_002",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_010": 2,
+    "ITM_011": 1
+   },
+   "gold": 100,
+   "item": "",
+   "gear": "GEA_001",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 1
+  },
+  {
+   "id": "REC_003",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_011": 2,
+    "ITM_012": 1
+   },
+   "gold": 100,
+   "item": "",
+   "gear": "GEA_002",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 1
+  },
+  {
+   "id": "REC_004",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_012": 2,
+    "ITM_013": 1
+   },
+   "gold": 100,
+   "item": "",
+   "gear": "GEA_003",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 1
+  },
+  {
+   "id": "REC_005",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_013": 2,
+    "ITM_010": 1
+   },
+   "gold": 100,
+   "item": "",
+   "gear": "GEA_004",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 1
+  },
+  {
+   "id": "REC_006",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_010": 2,
+    "ITM_012": 1
+   },
+   "gold": 100,
+   "item": "",
+   "gear": "GEA_005",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 1
+  },
+  {
+   "id": "REC_007",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_011": 2,
+    "ITM_013": 1
+   },
+   "gold": 100,
+   "item": "",
+   "gear": "GEA_006",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 1
+  },
+  {
+   "id": "REC_008",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_012": 2,
+    "ITM_010": 1
+   },
+   "gold": 100,
+   "item": "",
+   "gear": "GEA_007",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 1
+  },
+  {
+   "id": "REC_009",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_013": 2,
+    "ITM_011": 1
+   },
+   "gold": 100,
+   "item": "",
+   "gear": "GEA_008",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 1
+  },
+  {
+   "id": "REC_010",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_010": 2,
+    "ITM_013": 1
+   },
+   "gold": 100,
+   "item": "",
+   "gear": "GEA_009",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 1
+  },
+  {
+   "id": "REC_011",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_011": 2,
+    "ITM_010": 1
+   },
+   "gold": 100,
+   "item": "",
+   "gear": "GEA_010",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 1
+  }
+ ],
+ "breeding": [
+  {
+   "parents": [
+    "DRG_001",
+    "DRG_001"
+   ],
+   "children": {
+    "DRG_001": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_001",
+    "DRG_002"
+   ],
+   "children": {
+    "DRG_001": 5000,
+    "DRG_002": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_001",
+    "DRG_003"
+   ],
+   "children": {
+    "DRG_001": 5000,
+    "DRG_003": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_001",
+    "DRG_004"
+   ],
+   "children": {
+    "DRG_001": 5000,
+    "DRG_004": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_001",
+    "DRG_005"
+   ],
+   "children": {
+    "DRG_001": 5000,
+    "DRG_005": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_002",
+    "DRG_002"
+   ],
+   "children": {
+    "DRG_002": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_002",
+    "DRG_003"
+   ],
+   "children": {
+    "DRG_002": 5000,
+    "DRG_003": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_002",
+    "DRG_004"
+   ],
+   "children": {
+    "DRG_002": 5000,
+    "DRG_004": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_002",
+    "DRG_005"
+   ],
+   "children": {
+    "DRG_002": 5000,
+    "DRG_005": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_003",
+    "DRG_003"
+   ],
+   "children": {
+    "DRG_003": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_003",
+    "DRG_004"
+   ],
+   "children": {
+    "DRG_003": 5000,
+    "DRG_004": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_003",
+    "DRG_005"
+   ],
+   "children": {
+    "DRG_003": 5000,
+    "DRG_005": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_004",
+    "DRG_004"
+   ],
+   "children": {
+    "DRG_004": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_004",
+    "DRG_005"
+   ],
+   "children": {
+    "DRG_004": 5000,
+    "DRG_005": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_005",
+    "DRG_005"
+   ],
+   "children": {
+    "DRG_005": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_006",
+    "DRG_006"
+   ],
+   "children": {
+    "DRG_006": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_006",
+    "DRG_007"
+   ],
+   "children": {
+    "DRG_006": 5000,
+    "DRG_007": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_006",
+    "DRG_008"
+   ],
+   "children": {
+    "DRG_006": 5000,
+    "DRG_008": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_006",
+    "DRG_009"
+   ],
+   "children": {
+    "DRG_006": 5000,
+    "DRG_009": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_006",
+    "DRG_010"
+   ],
+   "children": {
+    "DRG_006": 5000,
+    "DRG_010": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_007",
+    "DRG_007"
+   ],
+   "children": {
+    "DRG_007": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_007",
+    "DRG_008"
+   ],
+   "children": {
+    "DRG_007": 5000,
+    "DRG_008": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_007",
+    "DRG_009"
+   ],
+   "children": {
+    "DRG_007": 5000,
+    "DRG_009": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_007",
+    "DRG_010"
+   ],
+   "children": {
+    "DRG_007": 5000,
+    "DRG_010": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_008",
+    "DRG_008"
+   ],
+   "children": {
+    "DRG_008": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_008",
+    "DRG_009"
+   ],
+   "children": {
+    "DRG_008": 5000,
+    "DRG_009": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_008",
+    "DRG_010"
+   ],
+   "children": {
+    "DRG_008": 5000,
+    "DRG_010": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_009",
+    "DRG_009"
+   ],
+   "children": {
+    "DRG_009": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_009",
+    "DRG_010"
+   ],
+   "children": {
+    "DRG_009": 5000,
+    "DRG_010": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_010",
+    "DRG_010"
+   ],
+   "children": {
+    "DRG_010": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_011",
+    "DRG_011"
+   ],
+   "children": {
+    "DRG_011": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_011",
+    "DRG_012"
+   ],
+   "children": {
+    "DRG_011": 5000,
+    "DRG_012": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_011",
+    "DRG_013"
+   ],
+   "children": {
+    "DRG_011": 5000,
+    "DRG_013": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_011",
+    "DRG_014"
+   ],
+   "children": {
+    "DRG_011": 5000,
+    "DRG_014": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_011",
+    "DRG_015"
+   ],
+   "children": {
+    "DRG_011": 5000,
+    "DRG_015": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_012",
+    "DRG_012"
+   ],
+   "children": {
+    "DRG_012": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_012",
+    "DRG_013"
+   ],
+   "children": {
+    "DRG_012": 5000,
+    "DRG_013": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_012",
+    "DRG_014"
+   ],
+   "children": {
+    "DRG_012": 5000,
+    "DRG_014": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_012",
+    "DRG_015"
+   ],
+   "children": {
+    "DRG_012": 5000,
+    "DRG_015": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_013",
+    "DRG_013"
+   ],
+   "children": {
+    "DRG_013": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_013",
+    "DRG_014"
+   ],
+   "children": {
+    "DRG_013": 5000,
+    "DRG_014": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_013",
+    "DRG_015"
+   ],
+   "children": {
+    "DRG_013": 5000,
+    "DRG_015": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_014",
+    "DRG_014"
+   ],
+   "children": {
+    "DRG_014": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_014",
+    "DRG_015"
+   ],
+   "children": {
+    "DRG_014": 5000,
+    "DRG_015": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_015",
+    "DRG_015"
+   ],
+   "children": {
+    "DRG_015": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_016",
+    "DRG_016"
+   ],
+   "children": {
+    "DRG_016": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_016",
+    "DRG_017"
+   ],
+   "children": {
+    "DRG_016": 5000,
+    "DRG_017": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_016",
+    "DRG_018"
+   ],
+   "children": {
+    "DRG_016": 5000,
+    "DRG_018": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_016",
+    "DRG_019"
+   ],
+   "children": {
+    "DRG_016": 5000,
+    "DRG_019": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_016",
+    "DRG_020"
+   ],
+   "children": {
+    "DRG_016": 5000,
+    "DRG_020": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_017",
+    "DRG_017"
+   ],
+   "children": {
+    "DRG_017": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_017",
+    "DRG_018"
+   ],
+   "children": {
+    "DRG_017": 5000,
+    "DRG_018": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_017",
+    "DRG_019"
+   ],
+   "children": {
+    "DRG_017": 5000,
+    "DRG_019": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_017",
+    "DRG_020"
+   ],
+   "children": {
+    "DRG_017": 5000,
+    "DRG_020": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_018",
+    "DRG_018"
+   ],
+   "children": {
+    "DRG_018": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_018",
+    "DRG_019"
+   ],
+   "children": {
+    "DRG_018": 5000,
+    "DRG_019": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_018",
+    "DRG_020"
+   ],
+   "children": {
+    "DRG_018": 5000,
+    "DRG_020": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_019",
+    "DRG_019"
+   ],
+   "children": {
+    "DRG_019": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_019",
+    "DRG_020"
+   ],
+   "children": {
+    "DRG_019": 5000,
+    "DRG_020": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_020",
+    "DRG_020"
+   ],
+   "children": {
+    "DRG_020": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_021",
+    "DRG_021"
+   ],
+   "children": {
+    "DRG_021": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_021",
+    "DRG_022"
+   ],
+   "children": {
+    "DRG_021": 5000,
+    "DRG_022": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_021",
+    "DRG_023"
+   ],
+   "children": {
+    "DRG_021": 5000,
+    "DRG_023": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_021",
+    "DRG_024"
+   ],
+   "children": {
+    "DRG_021": 5000,
+    "DRG_024": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_021",
+    "DRG_025"
+   ],
+   "children": {
+    "DRG_021": 5000,
+    "DRG_025": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_022",
+    "DRG_022"
+   ],
+   "children": {
+    "DRG_022": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_022",
+    "DRG_023"
+   ],
+   "children": {
+    "DRG_022": 5000,
+    "DRG_023": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_022",
+    "DRG_024"
+   ],
+   "children": {
+    "DRG_022": 5000,
+    "DRG_024": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_022",
+    "DRG_025"
+   ],
+   "children": {
+    "DRG_022": 5000,
+    "DRG_025": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_023",
+    "DRG_023"
+   ],
+   "children": {
+    "DRG_023": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_023",
+    "DRG_024"
+   ],
+   "children": {
+    "DRG_023": 5000,
+    "DRG_024": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_023",
+    "DRG_025"
+   ],
+   "children": {
+    "DRG_023": 5000,
+    "DRG_025": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_024",
+    "DRG_024"
+   ],
+   "children": {
+    "DRG_024": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_024",
+    "DRG_025"
+   ],
+   "children": {
+    "DRG_024": 5000,
+    "DRG_025": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_025",
+    "DRG_025"
+   ],
+   "children": {
+    "DRG_025": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_026",
+    "DRG_026"
+   ],
+   "children": {
+    "DRG_026": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_026",
+    "DRG_027"
+   ],
+   "children": {
+    "DRG_026": 5000,
+    "DRG_027": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_026",
+    "DRG_028"
+   ],
+   "children": {
+    "DRG_026": 5000,
+    "DRG_028": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_026",
+    "DRG_029"
+   ],
+   "children": {
+    "DRG_026": 5000,
+    "DRG_029": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_026",
+    "DRG_030"
+   ],
+   "children": {
+    "DRG_026": 5000,
+    "DRG_030": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_027",
+    "DRG_027"
+   ],
+   "children": {
+    "DRG_027": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_027",
+    "DRG_028"
+   ],
+   "children": {
+    "DRG_027": 5000,
+    "DRG_028": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_027",
+    "DRG_029"
+   ],
+   "children": {
+    "DRG_027": 5000,
+    "DRG_029": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_027",
+    "DRG_030"
+   ],
+   "children": {
+    "DRG_027": 5000,
+    "DRG_030": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_028",
+    "DRG_028"
+   ],
+   "children": {
+    "DRG_028": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_028",
+    "DRG_029"
+   ],
+   "children": {
+    "DRG_028": 5000,
+    "DRG_029": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_028",
+    "DRG_030"
+   ],
+   "children": {
+    "DRG_028": 5000,
+    "DRG_030": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_029",
+    "DRG_029"
+   ],
+   "children": {
+    "DRG_029": 10000
+   }
+  },
+  {
+   "parents": [
+    "DRG_029",
+    "DRG_030"
+   ],
+   "children": {
+    "DRG_029": 5000,
+    "DRG_030": 5000
+   }
+  },
+  {
+   "parents": [
+    "DRG_030",
+    "DRG_030"
+   ],
+   "children": {
+    "DRG_030": 10000
+   }
+  }
+ ],
+ "rules": {
+  "rarities": [
+   "Common",
+   "Uncommon",
+   "Rare",
+   "Epic",
+   "Legendary",
+   "Mythic",
+   "Primordial"
+  ],
+  "owned_cap": [
+   12,
+   12,
+   24,
+   24,
+   50,
+   50,
+   50,
+   80,
+   80,
+   120,
+   120,
+   120,
+   180,
+   180,
+   250,
+   250,
+   250,
+   400,
+   400,
+   550,
+   550,
+   550,
+   750,
+   750,
+   1000
+  ],
+  "era": [
+   1,
+   1,
+   1,
+   1,
+   2,
+   2,
+   2,
+   2,
+   2,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   3,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   5
+  ],
+  "egg_base": 6,
+  "egg_max": 26,
+  "egg_per_two_nest_levels": 1,
+  "hatch_rarity": [
+   1,
+   2,
+   4,
+   8,
+   16,
+   24,
+   32
+  ],
+  "hatch_min": 1800,
+  "hatch_max": 86400,
+  "breed": {
+   "satiety": 50,
+   "energy": 40,
+   "health": 80,
+   "food": 500,
+   "gold": 300,
+   "cost_rarity": [
+    1,
+    1.5,
+    2.2,
+    3.2,
+    4.5,
+    6,
+    8
+   ],
+   "cost_era": [
+    1,
+    2,
+    4.5,
+    17,
+    53
+   ],
+   "seconds": 1800,
+   "seconds_max": 86400,
+   "time_rarity": [
+    1,
+    1.5,
+    2,
+    3,
+    4,
+    6,
+    8
+   ],
+   "time_size": {
+    "small": 1,
+    "medium": 1,
+    "large": 1.5
+   },
+   "rest": 21600,
+   "rest_max": 86400,
+   "rest_size": {
+    "small": 1,
+    "medium": 1.5,
+    "large": 2
+   },
+   "rest_rarity": 0.25,
+   "rarity_weights": [
+    [
+     -1,
+     800
+    ],
+    [
+     0,
+     6200
+    ],
+    [
+     1,
+     2200
+    ],
+    [
+     2,
+     650
+    ],
+    [
+     3,
+     130
+    ],
+    [
+     4,
+     20
+    ]
+   ],
+   "rarity_cap": 4,
+   "primary_bp": 5000
+  },
+  "skills": {
+   "learned_max": 8,
+   "slot_unlocks": [
+    [
+     1,
+     2
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     25,
+     4
+    ],
+    [
+     40,
+     5
+    ]
+   ]
+  },
+  "gear": {
+   "slot_levels": [
+    5,
+    15,
+    25
+   ],
+   "max_enhance": 10,
+   "presets": 3,
+   "gold": [
+    200,
+    400,
+    600,
+    800,
+    1000,
+    1500,
+    2000,
+    2500,
+    3000,
+    4000
+   ],
+   "stones": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "stone": "ITM_088",
+   "success": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    90,
+    80,
+    70,
+    60,
+    50
+   ],
+   "pity": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3
+   ]
+  }
+ },
  "quests": [
   {
    "id": "QST_001",

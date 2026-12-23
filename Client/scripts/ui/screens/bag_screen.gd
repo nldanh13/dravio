@@ -1,0 +1,199 @@
+class_name BagScreen
+extends GameWindow
+## Túi đồ: tab bên trái, lưới vật phẩm ở giữa, chi tiết và nơi dùng bên phải.
+
+const COLUMNS: int = 4
+const SOURCES_SHOWN: int = 3
+
+var _tab: String = "all"
+var _picked: String = ""
+## Đang mở nhóm cuộn kỹ năng.
+var _in_scrolls: bool = false
+var _quantity: int = 1
+var _job: String = ""
+
+
+func _init() -> void:
+	super("ui.bag.title")
+
+
+func _render(state: IslandState) -> void:
+	UiKit.clear(body)
+	var items: Array[Catalog.Item] = BagRules.owned(_tab, state)
+	var scrolls: Array[Catalog.Item] = []
+	var others: Array[Catalog.Item] = []
+	for item: Catalog.Item in items:
+		if item.category == "skill_scroll":
+			scrolls.append(item)
+		else:
+			others.append(item)
+	if scrolls.is_empty():
+		_in_scrolls = false
+	var shown: Array[Catalog.Item] = scrolls if _in_scrolls else others
+	if _picked.is_empty() or state.item_count(_picked) == 0 or not items.has(Catalog.p1().item(_picked)):
+		_picked = shown[0].id if not shown.is_empty() else ""
+	var columns: HBoxContainer = UiKit.row(20)
+	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(columns)
+	var tabs: VBoxContainer = UiKit.column()
+	columns.add_child(UiKit.share(tabs, 18))
+	for tab: String in BagRules.TABS:
+		tabs.add_child(UiKit.tab(I18n.t("ui.bag.tab." + tab), tab == _tab, _set_tab.bind(tab), 0))
+	var middle: VBoxContainer = UiKit.column()
+	columns.add_child(UiKit.share(middle, 47))
+	if _in_scrolls:
+		middle.add_child(UiKit.button("‹ " + I18n.t("ui.bag.scroll_group"), _show_scrolls.bind(false)))
+	if items.is_empty():
+		middle.add_child(UiKit.paragraph(I18n.t("ui.bag.empty." + _tab), "SoftLabel"))
+		var quests: Button = UiKit.button(I18n.t("ui.bag.empty.go"), Router.open.bind("quests"))
+		quests.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		middle.add_child(quests)
+		middle.add_child(UiKit.spacer())
+	else:
+		var grid: GridContainer = GridContainer.new()
+		grid.columns = COLUMNS
+		grid.add_theme_constant_override("h_separation", 10)
+		grid.add_theme_constant_override("v_separation", 10)
+		for item: Catalog.Item in shown:
+			grid.add_child(_cell(Glyph.of_item(item, 60), I18n.name_of(item.name), state.item_count(item.id), _pick.bind(item.id), item.id == _picked))
+		if not _in_scrolls and not scrolls.is_empty():
+			var count: int = 0
+			for item: Catalog.Item in scrolls:
+				count += state.item_count(item.id)
+			grid.add_child(_cell(Glyph.of_item(scrolls[0], 60), I18n.t("ui.bag.scroll_group"), count, _show_scrolls.bind(true), false))
+		while grid.get_child_count() < COLUMNS:
+			var blank: Control = UiKit.spacer()
+			blank.size_flags_vertical = Control.SIZE_FILL
+			grid.add_child(blank)
+		middle.add_child(keep_scroll("items_%s_%s" % [_tab, _in_scrolls], grid))
+	var right: VBoxContainer = UiKit.column(10)
+	columns.add_child(UiKit.share(UiKit.panel("CardPanel", right), 35))
+	var picked: Catalog.Item = Catalog.p1().item(_picked)
+	if picked != null:
+		_detail(right, state, picked)
+
+
+func _cell(glyph: Glyph, title: String, count: int, action: Callable, chosen: bool) -> Control:
+	var content: VBoxContainer = UiKit.column(2)
+	content.add_child(glyph)
+	content.add_child(UiKit.small_caption(title))
+	content.add_child(UiKit.label("×" + I18n.compact(count), "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	var node: Button = UiKit.cell(content, action, chosen, 5)
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	node.accessibility_name = "%s ×%d" % [title, count]
+	return node
+
+
+func _detail(side: VBoxContainer, state: IslandState, item: Catalog.Item) -> void:
+	var info: VBoxContainer = UiKit.column(8)
+	info.add_child(Glyph.of_item(item, 96))
+	info.add_child(UiKit.paragraph(I18n.name_of(item.name), "HeadingLabel"))
+	info.add_child(UiKit.label("%s · %s" % [I18n.t("ui.bag.cat." + item.category), I18n.t("ui.bag.owned", {"n": I18n.number(state.item_count(item.id))})], "SoftLabel"))
+	info.add_child(UiKit.paragraph(I18n.t("ui.bag.desc." + item.category, {"t": I18n.duration(item.seconds)})))
+	var skill: Catalog.Skill = Catalog.p1().skill_of_scroll(item.id)
+	if skill != null:
+		info.add_child(UiKit.paragraph(DragonSkillsTab.effect_text(skill, 1), "NumberLabel"))
+		if SkillRules.NOT_APPLIED.has(skill.effect):
+			info.add_child(UiKit.paragraph(I18n.t("ui.skills.not_applied"), "ErrorLabel"))
+	if not item.sources.is_empty():
+		info.add_child(UiKit.label(I18n.t("ui.bag.sources"), "HeadingLabel"))
+		for i: int in mini(SOURCES_SHOWN, item.sources.size()):
+			info.add_child(UiKit.label(I18n.t("ui.bag.src." + item.sources[i].kind, {"n": str(item.sources[i].stage)}), "SoftLabel"))
+		if item.sources.size() > SOURCES_SHOWN:
+			info.add_child(UiKit.label(I18n.t("ui.bag.more_sources", {"n": str(item.sources.size() - SOURCES_SHOWN)}), "SoftLabel"))
+	side.add_child(keep_scroll("item", info))
+	match item.action:
+		"job.speedup":
+			var none: bool = BagRules.speedup_targets(state, Session.server_now()).is_empty()
+			if none:
+				side.add_child(UiKit.label(I18n.t("ui.bag.reason.no_job"), "SoftLabel"))
+			var use: Button = UiKit.button(I18n.t("ui.bag.use"), _open_speedup.bind(item), "PrimaryButton")
+			use.disabled = none
+			side.add_child(use)
+		"skill.learn", "skill.upgrade":
+			side.add_child(UiKit.button(I18n.t("ui.bag.use_on_dragon"), _choose_dragon.bind("skills", item.id), "PrimaryButton"))
+		"gear.enhance":
+			side.add_child(UiKit.button(I18n.t("ui.gear.open"), _choose_dragon.bind("gear", item.id), "PrimaryButton"))
+		"recipe.craft":
+			var recipe: Catalog.Recipe = CraftRules.using_item(item.id)
+			if recipe != null:
+				side.add_child(UiKit.button(I18n.t("ui.bag.use_craft"), Router.open.bind("craft", {"recipe": recipe.id}), "PrimaryButton"))
+		_:
+			side.add_child(UiKit.paragraph(I18n.t("ui.godot.item_later"), "SoftLabel"))
+
+
+func _choose_dragon(tab: String, item_id: String) -> void:
+	pick_dragon(I18n.t("ui.breed.pick"), Session.state.dragons, func(_dragon: DragonState) -> String: return "",
+		func(dragon: DragonState) -> bool:
+			Router.open("dragon", {"id": dragon.id, "tab": tab, "scroll": item_id})
+			return true)
+
+
+# ── Tăng tốc ────────────────────────────────────────────────────────────────
+
+func _open_speedup(item: Catalog.Item) -> void:
+	var job: JobState = BagRules.speedup_targets(Session.state, Session.server_now())[0]
+	_job = job.id
+	_quantity = BagRules.enough(item, job, Session.state, Session.server_now())
+	open_dialog(_draw_speedup.bind(item))
+
+
+func _draw_speedup(column: VBoxContainer, item: Catalog.Item) -> void:
+	var state: IslandState = Session.state
+	var now: int = Session.server_now()
+	var targets: Array[JobState] = BagRules.speedup_targets(state, now)
+	if targets.is_empty() or state.item_count(item.id) == 0:
+		close_dialog.call_deferred()
+		return
+	var job: JobState = targets[0]
+	for target: JobState in targets:
+		if target.id == _job:
+			job = target
+	var most: int = mini(999, state.item_count(item.id))
+	_quantity = clampi(_quantity, 1, most)
+	column.add_child(UiKit.label(I18n.name_of(item.name), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	for target: JobState in targets:
+		var pick: Button = UiKit.tab("", target == job, _set_job.bind(target.id))
+		count_down(target.end_at, func(left: int) -> void:
+			pick.text = "%s · %s" % [_job_name(target), I18n.t("ui.bag.left", {"t": I18n.countdown(left)})])
+		column.add_child(pick)
+	column.add_child(UiKit.stepper(_quantity, most, _set_quantity))
+	var cut: int = item.seconds * _quantity
+	var left: int = job.seconds_left(now)
+	column.add_child(UiKit.paragraph(I18n.t("ui.bag.preview", {"job": _job_name(job), "t": I18n.duration(mini(cut, left)), "left": I18n.duration(maxi(0, left - cut))}), "NumberLabel"))
+	if cut - left >= item.seconds:
+		column.add_child(UiKit.paragraph(I18n.t("ui.bag.waste", {"t": I18n.duration(cut - left)}), "ErrorLabel"))
+		column.add_child(UiKit.button(I18n.t("ui.bag.just_enough"), _set_quantity.bind(BagRules.enough(item, job, state, now))))
+	column.add_child(dialog_actions(I18n.t("ui.bag.use"), Session.send.bind(BagRules.USE, item.id, BagRules.use_payload(item, _quantity, job))))
+
+
+static func _job_name(job: JobState) -> String:
+	return I18n.t("ui.bld.title", {"name": I18n.name_of(job.building_name), "n": str(maxi(1, job.target_level))})
+
+
+func _set_job(id: String) -> void:
+	_job = id
+	render()
+
+
+func _set_quantity(value: int) -> void:
+	_quantity = value
+	render()
+
+
+func _set_tab(tab: String) -> void:
+	_tab = tab
+	_in_scrolls = false
+	_picked = ""
+	render()
+
+
+func _show_scrolls(on: bool) -> void:
+	_in_scrolls = on
+	_picked = ""
+	render()
+
+
+func _pick(id: String) -> void:
+	_picked = id
+	render()

@@ -24,6 +24,31 @@ static func paragraph(text: String, variation: String = "", width: float = 0.0) 
 	return node
 
 
+## Hai dòng chữ của một ô: tên cắt gọn khi hết chỗ, dưới là ghi chú.
+static func caption(title: String, note: Control) -> VBoxContainer:
+	var info: VBoxContainer = column(0)
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var name: Label = label(title, "NumberLabel")
+	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name.custom_minimum_size.x = 120
+	info.add_child(name)
+	info.add_child(note)
+	return info
+
+
+## Chữ nhỏ tối đa hai dòng ở giữa ô lưới; chỉ xuống dòng giữa hai từ.
+static func small_caption(text: String) -> Label:
+	var node: Label = paragraph(text, "SoftLabel", 84)
+	node.autowrap_mode = TextServer.AUTOWRAP_WORD
+	node.add_theme_font_size_override("font_size", 16)
+	node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	node.custom_minimum_size.y = 46
+	node.max_lines_visible = 2
+	node.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	return node
+
+
 static func button(text: String, action: Callable, variation: String = "") -> Button:
 	var node: Button = Button.new()
 	node.text = text
@@ -107,7 +132,112 @@ static func scroll(content: Control) -> ScrollContainer:
 	node.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	node.scroll_deadzone = 12
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_pass_drags(content)
 	node.add_child(content)
+	return node
+
+
+## Ô chạm được chứa nội dung tùy ý. [param chosen] tô vàng nhạt; nội dung không nhận chạm riêng trừ nút con.
+static func cell(content: Control, action: Callable, chosen: bool = false, margin: int = 12) -> Button:
+	var node: Button = button("", action, "CellButton")
+	node.toggle_mode = true
+	node.set_pressed_no_signal(chosen)
+	# Màn dựng lại sau lệnh; nếu không, ô phải giữ đúng trạng thái đã vẽ.
+	node.toggled.connect(func(_on: bool) -> void: node.set_pressed_no_signal(chosen))
+	var box: MarginContainer = MarginContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side: String in ["left", "top", "right", "bottom"]:
+		box.add_theme_constant_override("margin_" + side, margin)
+	box.add_child(content)
+	node.add_child(box)
+	fill(box)
+	var fit: Callable = func() -> void: node.custom_minimum_size = box.get_combined_minimum_size().max(Vector2(TOUCH, 64))
+	box.minimum_size_changed.connect(fit)
+	node.ready.connect(fit)
+	return node
+
+
+## Hàng tab hoặc bộ lọc; [param pick] nhận mã được chọn.
+static func tabs(ids: Array[String], captions: PackedStringArray, current: String, pick: Callable, width: float = 150.0) -> HBoxContainer:
+	var line: HBoxContainer = row()
+	for i: int in ids.size():
+		line.add_child(tab(captions[i], ids[i] == current, pick.bind(ids[i]), width))
+	return line
+
+
+static func tab(caption: String, chosen: bool, action: Callable, width: float = 150.0) -> Button:
+	var node: Button = button(caption, action, "TabButton")
+	node.toggle_mode = true
+	node.set_pressed_no_signal(chosen)
+	node.toggled.connect(func(_on: bool) -> void: node.set_pressed_no_signal(chosen))
+	node.custom_minimum_size.x = width
+	return node
+
+
+## Chân dung trong khung độ hiếm.
+static func portrait(species_id: String, rarity: String, size: float) -> Control:
+	return framed(image(Art.species(species_id), size * 0.84), rarity, size)
+
+
+static func framed(content: Control, rarity: String, size: float) -> Control:
+	var frame: TextureRect = image(Art.rarity_frame(rarity), size)
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	content.custom_minimum_size = Vector2.ONE * size * 0.84
+	content.size = content.custom_minimum_size
+	content.position = Vector2.ONE * size * 0.08
+	frame.add_child(content)
+	return frame
+
+
+## Ảnh nguyên tố kèm tên.
+static func element(id: String, size: float = 30.0) -> HBoxContainer:
+	var line: HBoxContainer = row(6)
+	line.add_child(image(Art.element(id), size))
+	line.add_child(label(I18n.t("element." + id), "NumberLabel"))
+	return line
+
+
+static func rarity(id: String) -> Label:
+	var node: Label = label(I18n.t("rarity." + id), "NumberLabel")
+	node.add_theme_color_override("font_color", Palette.RARITY[id])
+	return node
+
+
+## Dòng "nhãn … giá trị" trải hết bề ngang.
+static func fact(caption: String, value: String, variation: String = "NumberLabel") -> HBoxContainer:
+	var line: HBoxContainer = row()
+	var name: Label = label(caption, "SoftLabel")
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(name)
+	line.add_child(label(value, variation, HORIZONTAL_ALIGNMENT_RIGHT))
+	return line
+
+
+## Chọn số lượng: −, số, +, Tối đa. [param change] nhận số mới.
+static func stepper(value: int, most: int, change: Callable) -> HBoxContainer:
+	var line: HBoxContainer = row(10)
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	var less: Button = symbol_button("−", "ui.reason.quantity_min", change.bind(value - 1))
+	less.disabled = value <= 1
+	line.add_child(less)
+	var count: Label = label(I18n.number(value), "HeadingLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	count.custom_minimum_size.x = 90
+	line.add_child(count)
+	var more: Button = symbol_button("+", "ui.reason.quantity_max", change.bind(value + 1))
+	more.disabled = value >= most
+	line.add_child(more)
+	var all: Button = button(I18n.t("ui.bag.max"), change.bind(most))
+	all.disabled = value >= most
+	line.add_child(all)
+	return line
+
+
+## Cột có bề rộng theo tỷ lệ trong một hàng.
+static func share(node: Control, ratio: float) -> Control:
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	node.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	node.size_flags_stretch_ratio = ratio
 	return node
 
 
@@ -160,6 +290,15 @@ static func bar(ratio: float, text: String = "") -> ProgressBar:
 		caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		node.add_child(caption)
 	return node
+
+
+## Nút nằm trong vùng cuộn phải chuyển tiếp cú kéo, nếu không vuốt trên nút sẽ không cuộn.
+static func _pass_drags(node: Node) -> void:
+	var control: Control = node as Control
+	if control != null and control.mouse_filter == Control.MOUSE_FILTER_STOP:
+		control.mouse_filter = Control.MOUSE_FILTER_PASS
+	for child: Node in node.get_children():
+		_pass_drags(child)
 
 
 static func clear(node: Node) -> void:

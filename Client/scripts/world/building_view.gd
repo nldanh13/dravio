@@ -10,6 +10,8 @@ const STRAW: Color = Color("d9a94e")
 const SOIL: Color = Color("8b6242")
 const LEAF: Color = Color("7fa850")
 const RUST: Color = Color("bf6a45")
+## Bong bóng báo trứng trong tổ đã nở, thay cho mã tài nguyên.
+const EGG_READY: String = "egg"
 
 var building_id: String
 var type_id: String
@@ -74,7 +76,7 @@ func set_bubble(resource: String) -> void:
 	if resource.is_empty():
 		_bubble.hide()
 	elif not _bubble.visible:
-		_bubble.texture = Art.resource_icon(resource)
+		_bubble.texture = Art.hud("dragons") if resource == EGG_READY else Art.resource_icon(resource)
 		_bubble.show()
 	_label.visible = not _bubble.visible
 

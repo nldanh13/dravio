@@ -46,6 +46,68 @@ class Species extends RefCounted:
 	var size: String = ""
 	var color: Color = Color.WHITE
 	var accent: Color = Color.WHITE
+	var family: String = ""
+	var rarity: String = "Common"
+	## Thời gian ấp ở độ hiếm Phổ thông.
+	var hatch_seconds: int = 0
+	var niche: Text2
+	## Nguồn trứng: tutorial, PVE_00n hoặc QST_00n.
+	var source: String = ""
+	var source_hq: int = 0
+	var source_previous: String = ""
+
+class Family extends RefCounted:
+	var id: String = ""
+	var name: Text2
+	var compatible: PackedStringArray = []
+
+class ItemSource extends RefCounted:
+	var kind: String = ""
+	## Số màn PvE, 0 với nguồn khác.
+	var stage: int = 0
+
+class Item extends RefCounted:
+	var id: String = ""
+	var name: Text2
+	var category: String = ""
+	var action: String = ""
+	## Giây rút ngắn của vật phẩm tăng tốc.
+	var seconds: int = 0
+	var sources: Array[ItemSource] = []
+
+class Skill extends RefCounted:
+	var id: String = ""
+	var name: Text2
+	var description: Text2
+	var kind: String = ""
+	var effect: String = ""
+	var values: PackedFloat64Array = []
+	var cooldowns: PackedFloat64Array = []
+	var scroll: String = ""
+
+class Gear extends RefCounted:
+	var id: String = ""
+	var name: Text2
+	var slot: String = ""
+	var rarity: String = "Common"
+	var min_level: int = 1
+	var stat: String = ""
+	var value: int = 0
+	var percent: bool = false
+	var steps: PackedInt32Array = []
+	var families: PackedStringArray = []
+
+class Recipe extends RefCounted:
+	var id: String = ""
+	var station: String = ""
+	var inputs: Dictionary[String, int] = {}
+	var gold: int = 0
+	## Đầu ra là vật phẩm hoặc trang bị, trường còn lại rỗng.
+	var item: String = ""
+	var gear: String = ""
+	var qty: int = 1
+	var batch_max: int = 1
+	var min_hq: int = 1
 
 class Quest extends RefCounted:
 	var id: String = ""
@@ -68,8 +130,19 @@ static var _instance: Catalog
 var buildings: Array[Building] = []
 var quests: Array[Quest] = []
 var stages: Array[Stage] = []
+var species_list: Array[Species] = []
+var families: Array[Family] = []
+var items: Array[Item] = []
+var recipes: Array[Recipe] = []
+## Hằng số luật ấp, lai, kỹ năng, trang bị. Các lớp *Rules đọc, màn hình không đọc thẳng.
+var rules: Dictionary = {}
 var _species: Dictionary[String, Species] = {}
-var _items: Dictionary[String, Text2] = {}
+var _items: Dictionary[String, Item] = {}
+var _skills: Dictionary[String, Skill] = {}
+var _scrolls: Dictionary[String, Skill] = {}
+var _gear: Dictionary[String, Gear] = {}
+## "loài A|loài B" (theo thứ tự chữ) → loài con và phần vạn.
+var _breeding: Dictionary[String, Dictionary] = {}
 
 
 static func p1() -> Catalog:
@@ -92,9 +165,38 @@ func _init() -> void:
 		var colors: Array = row["colors"]
 		species.color = Color(str(colors[0]))
 		species.accent = Color(str(colors[1]))
+		species.family = str(row["family"])
+		species.rarity = str(row["rarity"])
+		species.hatch_seconds = _int(row["hatch_seconds"])
+		species.niche = _text(row["niche"])
+		species.source = str(row["source"])
+		species.source_hq = _int(row["source_hq"])
+		species.source_previous = str(row["source_previous"])
 		_species[species.id] = species
+		species_list.append(species)
+	for row: Dictionary in root["families"]:
+		var family: Family = Family.new()
+		family.id = str(row["id"])
+		family.name = _name(row)
+		family.compatible = _strings(row["compatible"])
+		families.append(family)
 	for row: Dictionary in root["items"]:
-		_items[str(row["id"])] = _name(row)
+		var item: Item = _read_item(row)
+		items.append(item)
+		_items[item.id] = item
+	for row: Dictionary in root["skills"]:
+		var skill: Skill = _read_skill(row)
+		_skills[skill.id] = skill
+		_scrolls[skill.scroll] = skill
+	for row: Dictionary in root["gear"]:
+		var gear_def: Gear = _read_gear(row)
+		_gear[gear_def.id] = gear_def
+	for row: Dictionary in root["recipes"]:
+		recipes.append(_read_recipe(row))
+	for row: Dictionary in root["breeding"]:
+		var parents: PackedStringArray = _strings(row["parents"])
+		_breeding[_pair(parents[0], parents[1])] = _amounts(row["children"])
+	rules = root["rules"]
 	for row: Dictionary in root["quests"]:
 		var quest: Quest = Quest.new()
 		quest.id = str(row["id"])
@@ -126,8 +228,105 @@ func species(id: String) -> Species:
 	return _species.get(id)
 
 
+func family(id: String) -> Family:
+	for item: Family in families:
+		if item.id == id:
+			return item
+	return null
+
+
+func item(id: String) -> Item:
+	return _items.get(id)
+
+
 func item_name(id: String) -> Text2:
-	return _items.get(id, Text2.new(id))
+	return _items[id].name if _items.has(id) else Text2.new(id)
+
+
+func skill(id: String) -> Skill:
+	return _skills.get(id)
+
+
+func skill_of_scroll(item_id: String) -> Skill:
+	return _scrolls.get(item_id)
+
+
+func gear(id: String) -> Gear:
+	return _gear.get(id)
+
+
+func recipe(id: String) -> Recipe:
+	for item: Recipe in recipes:
+		if item.id == id:
+			return item
+	return null
+
+
+## Loài con → phần vạn; rỗng nếu cặp loài không lai được.
+func offspring(a: String, b: String) -> Dictionary[String, int]:
+	var none: Dictionary[String, int] = {}
+	return _breeding.get(_pair(a, b), none)
+
+
+static func _pair(a: String, b: String) -> String:
+	return a + "|" + b if a <= b else b + "|" + a
+
+
+static func _read_item(row: Dictionary) -> Item:
+	var item: Item = Item.new()
+	item.id = str(row["id"])
+	item.name = _name(row)
+	item.category = str(row["category"])
+	item.action = str(row["action"])
+	item.seconds = _int(row["seconds"])
+	for entry: Array in row["sources"]:
+		var source: ItemSource = ItemSource.new()
+		source.kind = str(entry[0])
+		source.stage = _int(entry[1])
+		item.sources.append(source)
+	return item
+
+
+static func _read_skill(row: Dictionary) -> Skill:
+	var skill: Skill = Skill.new()
+	skill.id = str(row["id"])
+	skill.name = _name(row)
+	skill.description = _text(row["description"])
+	skill.kind = str(row["kind"])
+	skill.effect = str(row["effect"])
+	skill.values = PackedFloat64Array(row["values"] as Array)
+	skill.cooldowns = PackedFloat64Array(row["cooldowns"] as Array)
+	skill.scroll = str(row["scroll"])
+	return skill
+
+
+static func _read_gear(row: Dictionary) -> Gear:
+	var gear: Gear = Gear.new()
+	gear.id = str(row["id"])
+	gear.name = _name(row)
+	gear.slot = str(row["slot"])
+	gear.rarity = str(row["rarity"])
+	gear.min_level = _int(row["min_level"])
+	gear.stat = str(row["stat"])
+	gear.value = _int(row["value"])
+	gear.percent = row["percent"] == true
+	gear.steps = PackedInt32Array(row["steps"] as Array)
+	gear.families = _strings(row["families"])
+	return gear
+
+
+static func _read_recipe(row: Dictionary) -> Recipe:
+	var recipe: Recipe = Recipe.new()
+	recipe.id = str(row["id"])
+	recipe.station = str(row["station"])
+	recipe.inputs = _amounts(row["inputs"])
+	recipe.gold = _int(row["gold"])
+	recipe.item = str(row["item"])
+	recipe.gear = str(row["gear"])
+	recipe.qty = _int(row["qty"])
+	recipe.batch_max = _int(row["batch_max"])
+	recipe.min_hq = _int(row["min_hq"])
+	return recipe
 
 
 static func _read_building(row: Dictionary) -> Building:
@@ -175,8 +374,15 @@ static func _reward(kind: Reward.Kind, id: String, qty: int) -> Reward:
 
 
 static func _name(row: Dictionary) -> Text2:
-	var pair: Array = row["name"]
+	return _text(row["name"])
+
+
+static func _text(pair: Array) -> Text2:
 	return Text2.new(str(pair[0]), str(pair[1]))
+
+
+static func _strings(source: Array) -> PackedStringArray:
+	return PackedStringArray(source)
 
 
 static func _amounts(source: Dictionary) -> Dictionary[String, int]:
