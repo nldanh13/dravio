@@ -9,7 +9,7 @@ const WATER_DEPTH: float = DEPTH * 0.62
 const BEACH_START_Y: float = -0.05
 const SEGMENTS: int = 96
 const CENTER: Vector2 = Vector2(32, 32)
-const GRID_CALM: float = 0.10
+const GRID_CALM: float = 0.0
 const GRID_PLACING: float = 0.55
 
 var _ground: ShaderMaterial
@@ -21,6 +21,7 @@ func _ready() -> void:
 	_ground.shader = preload("res://shaders/ground.gdshader")
 	var low: float = (Catalog.ISLAND_SIZE - Catalog.UNLOCKED_GRID) / 2.0
 	_ground.set_shader_parameter("unlocked", Vector4(low, low, Catalog.UNLOCKED_GRID, Catalog.UNLOCKED_GRID))
+	set_placing(false)
 	var land: MeshInstance3D = MeshInstance3D.new()
 	land.mesh = _land_mesh()
 	land.material_override = _ground
@@ -111,10 +112,10 @@ func _scatter() -> void:
 			rocks.append(Transform3D(Basis.from_euler(Vector3(0, random.randf() * TAU, 0)).scaled(Vector3(0.9, 0.6, 0.8) * size), spots[i]))
 			continue
 		trees.append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * size), spots[i] + Vector3(0, 0.42 * size, 0)))
-		crowns.append(Transform3D(Basis.IDENTITY.scaled(Vector3(1.5, 1.35, 1.5) * size), spots[i] + Vector3(0, 1.35 * size, 0)))
-		crowns.append(Transform3D(Basis.IDENTITY.scaled(Vector3(1.0, 0.95, 1.0) * size), spots[i] + Vector3(0.25, 2.0, 0.1) * size))
+		crowns.append(Transform3D(Basis.IDENTITY.scaled(crown_scale(i, false) * size), spots[i] + Vector3(0, 1.35 * size, 0)))
+		crowns.append(Transform3D(Basis.IDENTITY.scaled(crown_scale(i, true) * size), spots[i] + Vector3(0.25, 2.0, 0.1) * size))
 	_batch(trunk, Color("956b48"), trees)
-	_batch(leaf, Color("779b4c"), crowns)
+	_batch(leaf, Color("779b4c"), crowns, true)
 	_batch(rock, Color("b0a28c"), rocks)
 
 
@@ -130,7 +131,23 @@ static func scatter_color(base: Color, index: int) -> Color:
 	return base
 
 
-func _batch(mesh: Mesh, color: Color, places: Array[Transform3D]) -> void:
+## Ba silhouette tán, cùng mesh và hai instance/cây; chiều ngang không vượt kích thước cũ.
+static func crown_scale(index: int, upper: bool) -> Vector3:
+	match index % 3:
+		1:
+			return Vector3(0.78, 1.15, 0.82) if upper else Vector3(1.18, 1.55, 1.22)
+		2:
+			return Vector3(0.95, 0.78, 0.90) if upper else Vector3(1.50, 1.15, 1.35)
+	return Vector3(1.0, 0.95, 1.0) if upper else Vector3(1.5, 1.35, 1.5)
+
+
+## Hai tán của một cây cùng tông; tán trên nhận sắc sáng hơn một chút.
+static func crown_color(base: Color, index: int) -> Color:
+	var tint: Color = scatter_color(base, index / 2)
+	return tint.lightened(0.06) if index % 2 == 1 else tint
+
+
+func _batch(mesh: Mesh, color: Color, places: Array[Transform3D], paired_crowns: bool = false) -> void:
 	var many: MultiMesh = MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_colors = true
@@ -138,7 +155,7 @@ func _batch(mesh: Mesh, color: Color, places: Array[Transform3D]) -> void:
 	many.instance_count = places.size()
 	for i: int in places.size():
 		many.set_instance_transform(i, places[i])
-		many.set_instance_color(i, scatter_color(color, i))
+		many.set_instance_color(i, crown_color(color, i) if paired_crowns else scatter_color(color, i))
 	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	node.multimesh = many
 	var material: StandardMaterial3D = StandardMaterial3D.new()
