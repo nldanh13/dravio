@@ -17,7 +17,7 @@
 | R11 | Lỗi kinh tế làm lạm phát tài nguyên | Kinh tế | Trung bình | Cao | Simulator D24, kiểm tra bất biến ledger, nút tắt sự kiện | Phần vượt tăng nhanh bất thường | D24, KPI |
 | R12 | Asset làm bằng script không đạt kỳ vọng chất lượng hình ảnh | Sản xuất | Trung bình | Cao | Duyệt Rồng Mộc mẫu ở tiền sản xuất; phương án dự phòng: asset có giấy phép hoặc AI 3D rồi làm sạch | Duy Anh không duyệt phong cách sau 2 vòng | [Sản xuất](PRODUCTION_PLAN.md) §3 |
 | R17 | Duyệt PR và thử máy chậm làm nghẽn tiến độ | Sản xuất | Trung bình | Cao | PR nhỏ, APK hằng tuần, kết nối máy để Claude tự thử | Hơn 5 PR chờ duyệt quá 3 ngày | Sản xuất §5 |
-| R13 | Tên "Dravio" trùng nhãn hiệu | Pháp lý | Chưa đánh giá | Cao | Tra cứu và nộp đơn sớm | Phản đối khi công bố đơn | Pháp lý §4 |
+| R13 | Tên "Wings to Light" trùng nhãn hiệu | Pháp lý | Chưa đánh giá | Cao | Tra cứu và nộp đơn sớm | Phản đối khi công bố đơn | Pháp lý §4 |
 | R14 | Target API Google Play mới không được Unity/SDK hỗ trợ kịp | Kỹ thuật | Thấp | Trung bình | Theo dõi hạn mỗi năm (API 36 từ 31/08/2026) | SDK không hỗ trợ | Pháp lý §2 |
 | R15 | Mất dữ liệu người chơi | Vận hành | Thấp | Cao | Sao lưu tự động, thử khôi phục hằng tháng | Lần thử khôi phục thất bại | [Hỗ trợ](../04-Business-LiveOps/SUPPORT_COMMUNITY.md) |
 | R16 | Không đủ người chơi thử (12 người × 14 ngày, alpha 100–300) | Phát hành | Trung bình | Trung bình | Xây Discord sớm; dùng tài khoản tổ chức | Discord dưới 200 thành viên trước alpha | [Phát hành](../04-Business-LiveOps/LAUNCH_PLAN.md) |

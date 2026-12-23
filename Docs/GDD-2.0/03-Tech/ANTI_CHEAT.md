@@ -3,7 +3,7 @@
 **Trạng thái:** đề xuất, cần duyệt. Nền tảng đã có: máy chủ có thẩm quyền, client chỉ gửi ý định (MASTER §6), trận tính trọn trên máy chủ (DIR.01), idempotency và ledger (D23), kiểm tra lệnh combat (D13.49). Tài liệu này bổ sung lớp client, phát hiện bất thường, đa tài khoản và chế tài.
 
 ## 1. Mối đe dọa
-| Mối đe dọa | Ví dụ | Mức rủi ro với Dravio | Lớp chặn |
+| Mối đe dọa | Ví dụ | Mức rủi ro với Wings to Light | Lớp chặn |
 |---|---|---|---|
 | Sửa client | Đổi số trong bộ nhớ, sửa APK | Thấp: máy chủ quyết định kết quả | Máy chủ có thẩm quyền; Play Integrity |
 | Gọi API trực tiếp | Script gửi lệnh nhanh, bot farm PvE | Trung bình | Rate limit, kiểm tra thời gian, Play Integrity |

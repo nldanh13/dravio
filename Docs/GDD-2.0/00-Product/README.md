@@ -1,6 +1,6 @@
 # 00 — Sản phẩm
 
-Định hướng cấp cao nhất của Dravio. Khi mâu thuẫn, Định hướng DIR thắng các đặc tả nhóm.
+Định hướng cấp cao nhất của Wings to Light. Khi mâu thuẫn, Định hướng DIR thắng các đặc tả nhóm.
 
 | Tài liệu | Trạng thái |
 |---|---|

@@ -104,7 +104,8 @@ approve icon.res.stone = sha256:2cc3cf84da15b12c246e048da77339ae8cbd0bc80774428f
 approve icon.res.wood = sha256:fe1aacdeccc55fc0cd4d14a34ef50e39628fa8c40bcb30aa2e3c13e047816281 96x96 by:duyanh on:2026-12-17
 approve illus.sys.maintenance = sha256:3783069267b504b55c8c8e168e3de75e779c3f490d9d0da41caaae4a6b976237 360x360 by:duyanh on:2026-12-17
 approve illus.sys.offline_full = sha256:e9ecca76a90631c19fd4f69d45760ddfff02385710b7c20fddf4c1b59dfb67c1 360x360 by:duyanh on:2026-12-17
-approve logo.dravio = sha256:f5075f8117051282aad82d242261db95827b3c5d0c9d698fa2ac48ba9dd7f734 960x480 by:duyanh on:2026-12-17
+# Logo "Wings to Light" dựng tạm ngày 2026-12-23 khi đổi tên game, CHƯA có người duyệt trong game. Tên ô logo.dravio giữ nguyên.
+approve logo.dravio = sha256:4db93bda89640aad081b1ed0c2f10c746b160ab7ce65afa79afcf3e64aedb5a4 960x480 by:thu_nghiem on:2026-12-23
 # Ảnh công trình và chân dung thủ lĩnh tạm: by:thu_nghiem nghĩa là CHƯA có người duyệt trong game.
 approve portrait.building.BLD_001 = sha256:146da3aaa2ed137466bfbbbf0b6bc7bd8b680ccf6c7816f0e079ee979cc7b1d7 336x336 by:thu_nghiem on:2026-12-17
 approve portrait.building.BLD_002 = sha256:5e9c32d0ea020b6bd4c7823889b09569305e74e9b4e0de836e231c0617587964 336x336 by:thu_nghiem on:2026-12-17

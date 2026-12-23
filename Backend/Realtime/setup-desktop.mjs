@@ -49,7 +49,7 @@ try {
     throw error;
   }
   if (existsSync(previous)) rmSync(previous, { recursive: true });
-  console.log('Dravio · Colyseus is ready for desktop builds.');
+  console.log('Wings to Light · Colyseus is ready for desktop builds.');
 } finally {
   rmSync(stage, { force: true, recursive: true });
 }

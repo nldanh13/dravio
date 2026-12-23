@@ -1,4 +1,4 @@
-# Phòng thủ nhiều lớp cho vương quốc Dravio
+# Phòng thủ nhiều lớp cho vương quốc Wings to Light
 
 Tài liệu này mô tả các lớp bảo vệ máy chủ vương quốc, cái gì đã có trong mã, cái gì là việc hạ tầng phải làm khi triển khai, và cái gì còn bị chặn. Không lớp nào thay cho lớp khác. Máy chủ vẫn là nơi có thẩm quyền và kiểm tra mọi lệnh như trước.
 

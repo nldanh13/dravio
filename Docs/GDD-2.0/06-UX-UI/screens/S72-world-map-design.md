@@ -216,7 +216,7 @@ Phần này lấy cách người đi biển thật đọc bản đồ và lập 
 
 ### 14.1 Kiến thức tham khảo và cách áp dụng
 
-| Ngoài đời | Dùng trong Dravio | Lý do |
+| Ngoài đời | Dùng trong Wings to Light | Lý do |
 |---|---|---|
 | Hải đồ tô nước theo độ sâu: nông màu nhạt, sâu màu đậm, có đường đẳng sâu (Chart No. 1 của NOAA) | Ba dải nước quanh mỗi đảo: nông (xanh ngọc), vừa, sâu (nền). Một đường chấm mờ ở mép dải vừa | Người chơi nhận ra ngay đâu là đảo, đâu là biển khơi. Chỉ là hình, không ảnh hưởng tốc độ |
 | Hải đồ ghi rạn, bãi cạn, xác tàu là chướng ngại | Rạn nhỏ rải trên mặt nước, **không nằm trên luồng**, chú giải ghi "chỉ cảnh" | Có chất biển mà không tạo nguy hiểm ngẫu nhiên (D15.37). Nguy hiểm thật chỉ là điểm có biểu tượng rõ |

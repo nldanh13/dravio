@@ -1,6 +1,6 @@
 # Đối chiếu rủi ro đợt 5 và backlog
 
-**Trạng thái:** backlog, không phải luật P1. Ngày 21/12/2026. Danh sách gốc viết cho gateway Go, `game-node` và mô hình 4X Pure IAP. Dravio dùng Unity C#, IslandServer C#, Realm Node/Colyseus với PostgreSQL và Redis, phạm vi P1 chơi một mình, F2P, không bán sức mạnh, không loot box trả tiền ([CURRENT](../../CURRENT.md) §2, [MONETIZATION_PRINCIPLES](../04-Business-LiveOps/MONETIZATION_PRINCIPLES.md) mục 2). Đợt trước: [đợt 4](RISK-BATCH-4-BACKLOG.md), [luật chặn P3/IAP](P3-IAP-GUARDRAILS-V1.md).
+**Trạng thái:** backlog, không phải luật P1. Ngày 21/12/2026. Danh sách gốc viết cho gateway Go, `game-node` và mô hình 4X Pure IAP. Wings to Light dùng Unity C#, IslandServer C#, Realm Node/Colyseus với PostgreSQL và Redis, phạm vi P1 chơi một mình, F2P, không bán sức mạnh, không loot box trả tiền ([CURRENT](../../CURRENT.md) §2, [MONETIZATION_PRINCIPLES](../04-Business-LiveOps/MONETIZATION_PRINCIPLES.md) mục 2). Đợt trước: [đợt 4](RISK-BATCH-4-BACKLOG.md), [luật chặn P3/IAP](P3-IAP-GUARDRAILS-V1.md).
 
 Ký hiệu: **Đã có** (repo đã xử lý), **Đã làm** (sửa trong đợt này), **Backlog** (ghi lại, chưa viết mã), **Chờ duyệt** (luật thiết kế mới, cần Duy Anh chốt).
 

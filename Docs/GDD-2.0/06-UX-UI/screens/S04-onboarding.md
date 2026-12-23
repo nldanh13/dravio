@@ -3,7 +3,7 @@
 **Thuộc [khung UX/UI](../README.md).** Phần tử: [UX08 A3–A6](../UX08-Element-Inventory.md#a3-region_gate--w58). Hình: [W58](../wireframes/W58.png)–[W62](../wireframes/W62.png). Luật: [D01-Detail §3](../../01-Gameplay/D01-Account-Detail.md), [D02-Tutorial-Detail](../../01-Gameplay/D02-Tutorial-Detail.md).
 
 ## 1. S04 `region_gate`
-Hộp L3 giữa màn. Tiêu đề "Chào mừng tới Dravio"; chữ nhỏ "Khu vực: Việt Nam" (lấy từ quốc gia cửa hàng, không hỏi). Năm sinh: bánh xe chọn, **mặc định trống**. Hai ô tích Điều khoản và Chính sách, **mặc định chưa tích**, mỗi ô có link "(đọc)". **Bắt đầu** khóa tới khi đủ ba mục; chạm nút khóa → rung nhẹ mục còn thiếu.
+Hộp L3 giữa màn. Tiêu đề "Chào mừng tới Wings to Light"; chữ nhỏ "Khu vực: Việt Nam" (lấy từ quốc gia cửa hàng, không hỏi). Năm sinh: bánh xe chọn, **mặc định trống**. Hai ô tích Điều khoản và Chính sách, **mặc định chưa tích**, mỗi ô có link "(đọc)". **Bắt đầu** khóa tới khi đủ ba mục; chạm nút khóa → rung nhẹ mục còn thiếu.
 
 Năm sinh cho tuổi < 13 (global) **[Đề xuất theo chính sách cửa hàng]**: "Bạn cần lớn hơn để chơi." — không cho chọn lại năm khác trong phiên này.
 

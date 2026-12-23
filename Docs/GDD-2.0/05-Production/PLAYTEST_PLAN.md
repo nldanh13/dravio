@@ -36,7 +36,7 @@
 ## 4. Ghi nhận và xử lý
 - Mỗi vòng có báo cáo 1 trang: 3 vấn đề lớn nhất, bằng chứng (clip, số liệu), đề xuất thay đổi, mã GDD bị ảnh hưởng.
 - Thay đổi luật đã chốt phải ghi vào CHANGELOG và DESIGN_DECISIONS; không âm thầm sửa số.
-- PT1 tuyển người chưa chơi Dravio và ngoài đội. PT3 ưu tiên cộng đồng sưu tầm/chiến thuật xây căn cứ phù hợp với thị trường thử. [Kế hoạch tuyển](../04-Business-LiveOps/LAUNCH_PLAN.md)
+- PT1 tuyển người chưa chơi Wings to Light và ngoài đội. PT3 ưu tiên cộng đồng sưu tầm/chiến thuật xây căn cứ phù hợp với thị trường thử. [Kế hoạch tuyển](../04-Business-LiveOps/LAUNCH_PLAN.md)
 - Đồng ý tham gia: giải thích ghi màn hình và dữ liệu thu thập; người dưới 18 tuổi cần phụ huynh đồng ý.
 
 ## PT1-PD — quá tải nhận thức

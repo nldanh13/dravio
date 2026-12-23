@@ -8,7 +8,7 @@
 
 **Vì sao 18+ cho nhóm chính:** trẻ vị thành niên vẫn chơi được, nhưng nhắm 18+ giúp tránh chính sách gia đình của Google Play và giảm gánh nặng quản lý giờ chơi. Xếp hạng nội dung vẫn nên ở mức 12+ ([pháp lý](../04-Business-LiveOps/LEGAL_COMPLIANCE.md)).
 
-| Persona | Mô tả | Họ cần gì ở Dravio | Hệ thống phục vụ |
+| Persona | Mô tả | Họ cần gì ở Wings to Light | Hệ thống phục vụ |
 |---|---|---|---|
 | Người sưu tầm | Muốn đủ bộ, thích codex, thích rồng hiếm và đẹp | Nhiều loài/hình thái, codex rõ, cảm giác "lần đầu thấy" | D05, D07, D08, D20 codex |
 | Người lai tạo | Thích tối ưu, tính toán gen, theo dõi phả hệ | Dự báo lai minh bạch, gen có ý nghĩa, nhiều thế hệ | D07, D08, D09 |
@@ -21,7 +21,7 @@
 
 Bảng dưới là nhận định chung về thể loại để định vị, không phải số liệu đo. Không sao chép tên, nhân vật, hình ảnh hay cơ chế đặc trưng của các game này.
 
-| Nhóm | Ví dụ | Điểm mạnh của nhóm | Điểm Dravio làm khác |
+| Nhóm | Ví dụ | Điểm mạnh của nhóm | Điểm Wings to Light làm khác |
 |---|---|---|---|
 | Nuôi và lai rồng casual | Dragon City, DragonVale | Nhiều loài, màu sắc, sự kiện liên tục | Rồng là cá thể có gen và phả hệ, không phải bản sao của một loài; lai có chiến lược thay vì chủ yếu gacha |
 | Chiến thuật xây căn cứ | Clash of Clans, các game 4X | Nhịp nâng cấp dài, xã hội, PvP | Không tường, không phá nhà thật; PvP chỉ cướp phần vượt ngưỡng bảo vệ |

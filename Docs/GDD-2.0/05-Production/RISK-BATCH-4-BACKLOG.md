@@ -1,6 +1,6 @@
 # Đối chiếu rủi ro đợt 4 và backlog
 
-**Trạng thái:** backlog, không phải luật P1. Ngày 21/12/2026. Danh sách gốc viết cho stack Go/NATS và mô hình 4X Pure IAP. Dravio dùng Unity C#, IslandServer C#, Realm Node/Colyseus với PostgreSQL và Redis, phạm vi P1 chơi một mình, F2P, không bán sức mạnh ([CURRENT](../../CURRENT.md) §2). Mỗi mục dưới đây ghi trạng thái thật trong repo và việc còn lại.
+**Trạng thái:** backlog, không phải luật P1. Ngày 21/12/2026. Danh sách gốc viết cho stack Go/NATS và mô hình 4X Pure IAP. Wings to Light dùng Unity C#, IslandServer C#, Realm Node/Colyseus với PostgreSQL và Redis, phạm vi P1 chơi một mình, F2P, không bán sức mạnh ([CURRENT](../../CURRENT.md) §2). Mỗi mục dưới đây ghi trạng thái thật trong repo và việc còn lại.
 
 Ký hiệu: **Đã có** (repo đã xử lý), **Đã làm** (sửa trong đợt này), **Backlog** (ghi lại, chưa viết mã), **Đã chốt** (luật thiết kế mới Duy Anh đã duyệt, ghi vào đặc tả).
 

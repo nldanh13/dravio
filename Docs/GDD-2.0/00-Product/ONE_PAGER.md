@@ -1,4 +1,4 @@
-# Dravio — Tóm tắt một trang
+# Wings to Light — Tóm tắt một trang
 
 **Trạng thái:** tóm tắt từ GDD 2.0, DIR 2026-12-06 và GCD 1.3. Khi khác nhau, tài liệu gốc thắng.
 

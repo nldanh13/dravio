@@ -1,4 +1,4 @@
-# Dravio — Mở rộng thị trường quốc tế, trợ năng và thông báo (INTERNATIONAL-MARKETS-V1)
+# Wings to Light — Mở rộng thị trường quốc tế, trợ năng và thông báo (INTERNATIONAL-MARKETS-V1)
 
 > Mã client nêu dưới đây thuộc bản Unity đã lưu ở [nhánh `archive/unity-client`](https://github.com/nldanh13/dravio/tree/archive/unity-client/Client). Client Godot 4 chưa làm phần này ([ADR 0014](../../adr/0014-client-godot-4-standard.md)).
 
@@ -22,7 +22,7 @@ Tài liệu này xử lý mục 4 trong bản đặc tả vận hành của ngư
 
 Bốn nhóm chi tiêu mạnh nhất của dòng 4X là Mỹ, Nhật Bản, Hàn Quốc và Trung Đông, thêm Đài Loan nếu làm zh-Hant. Trong L10N §2, ja-JP, ko-KR, zh-Hant ở đợt C, ar ở đợt D. **Đề xuất** đưa ja-JP, ko-KR, zh-Hant lên ngay sau đợt A, và ar chỉ sau khi renderer RTL đạt gate. Đổi thứ tự đợt là sửa L10N 1.0, tài liệu đang bị khóa trong freeze lock, nên cần một PR riêng được duyệt. PR này không đổi.
 
-Dòng 4X ở các thị trường này thường kiếm tiền hoàn toàn bằng IAP. Dravio hiện là F2P, không IAP thật, không bán sức mạnh, không vật phẩm ngẫu nhiên trả tiền (CURRENT §2). Phần doanh thu dưới đây chỉ dùng khi cổng soft launch và mô hình kiếm tiền được duyệt riêng.
+Dòng 4X ở các thị trường này thường kiếm tiền hoàn toàn bằng IAP. Wings to Light hiện là F2P, không IAP thật, không bán sức mạnh, không vật phẩm ngẫu nhiên trả tiền (CURRENT §2). Phần doanh thu dưới đây chỉ dùng khi cổng soft launch và mô hình kiếm tiền được duyệt riêng.
 
 | Thị trường | Locale | Ưu tiên văn hóa | Rủi ro và luật vùng cần duyệt riêng |
 |---|---|---|---|
