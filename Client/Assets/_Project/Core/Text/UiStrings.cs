@@ -1223,6 +1223,11 @@ namespace Dravio.Core.Text
             add("ui.journey.chip", "Hành trình {n}/{total}", "Journey {n}/{total}");
             add("ui.journey.collapse", "Ẩn", "Hide");
             add("ui.journey.hq", "Nâng Nhà chính lên cấp {n}", "Upgrade the Main Hall to level {n}");
+            add("ui.journey.road", "5 ô đường · 50 vàng", "5 tiles · 50 gold");
+            add("ui.journey.tree", "Cây đổ · 50 vàng · 30 giây", "Tree · 50 gold · 30s");
+            add("ui.journey.clearing", "Đang dọn cây đổ…", "Clearing fallen tree…");
+            add("ui.journey.pave", "Lát", "Pave");
+            add("ui.journey.clear", "Dọn", "Clear");
             add("ui.journey.egg", "1 trứng phổ thông", "1 common egg");
             add("ui.journey.builder", "Thợ xây thứ {n}", "Builder #{n}");
             add("ui.journey.done", "Hoàn thành: {goal}", "Done: {goal}");

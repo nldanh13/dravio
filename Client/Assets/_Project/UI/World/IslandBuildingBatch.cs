@@ -6,13 +6,13 @@ using UnityEngine.Rendering;
 namespace Dravio.UI.World
 {
     /// <summary>Static procedural building bodies and their soft contacts are
-    /// batched into four 32m quadrants. Keep original transforms/colliders and
+    /// batched into one shared island batch per material. Keep original transforms/colliders and
     /// cached palette meshes, exclude moving/animated/imported bodies. Only
     /// rebuild when source mesh, transform or membership really changes.</summary>
     internal sealed class IslandBuildingBatch : IDisposable
     {
-        const int Side = 2;
-        const float Cell = 32f;
+        const int Side = 1;
+        const float Cell = 64f;
         readonly Transform _root;
         readonly Bucket[] _solid = new Bucket[Side * Side];
         readonly Bucket[] _contact = new Bucket[Side * Side];

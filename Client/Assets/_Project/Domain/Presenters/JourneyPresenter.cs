@@ -23,6 +23,16 @@ namespace Dravio.Domain.Presenters
     public static class JourneyPresenter
     {
         public const int Total = 10;
+        public const string Road = "island.place_road", Tree = "island.clear_obstacle";
+        public const string Paved = "TUT_018.road5", Clearing = "TUT_018.tree_due";
+        public static string Tile(int x, int y) => System.FormattableString.Invariant($"road:{x}:{y}");
+        public static string TreeCell(int x, int y) => System.FormattableString.Invariant($"OBS_002:{x}:{y}");
+        public static string StarterAction(IslandState s)
+        {
+            if (!s.Account.TutorialDone || s.Account.TutorialFlags.Contains("road_and_obstacle")) return null;
+            if (!s.Account.TutorialFlags.Contains(Paved)) return Road;
+            return s.Quests.Lifetime.ContainsKey(Clearing) ? null : Tree;
+        }
         /// <summary>Cờ thay cho bước 10 khi P2 tắt (client tự đặt tên; chưa có trong tutorial_steps.json).</summary>
         public const string FallbackEvent = "hq4";
         public const int FallbackHq = 4;
@@ -53,7 +63,7 @@ namespace Dravio.Domain.Presenters
                     return "build_catalog";
                 case "dragon_support_assigned": return "dragon_list";
                 case "second_egg_started": return "hatch";
-                case "road_and_obstacle": return null; // chưa có thao tác lát đường, dọn chướng ngại
+                case "road_and_obstacle": return StarterAction(s);
                 default:
                     var hq = TutorialPresenter.Hq(s);
                     return hq != null ? "building?id=" + hq.Id + "&tab=up" : null;
@@ -78,7 +88,12 @@ namespace Dravio.Domain.Presenters
             if (d.BuilderUnlock > 0) parts.Add(Loc.Format("ui.journey.builder", lang, ("n", d.BuilderUnlock.ToString())));
             vm.RewardText = string.Join(" · ", parts);
             string target = Target(s, d);
-            if (target != null) vm.Go = new ActionVM { UxId = "journey.go", LabelText = Loc.Get("ui.quest.go", lang), Target = target };
+            if (d.Number == 2)
+            {
+                vm.RewardText = Loc.Get(target == Road ? "ui.journey.road" : target == Tree ? "ui.journey.tree" : "ui.journey.clearing", lang);
+                if (target != null) vm.Go = new ActionVM { UxId = "journey.go", LabelText = Loc.Get(target == Road ? "ui.journey.pave" : "ui.journey.clear", lang), Target = target };
+            }
+            else if (target != null) vm.Go = new ActionVM { UxId = "journey.go", LabelText = Loc.Get("ui.quest.go", lang), Target = target };
             return vm;
         }
     }

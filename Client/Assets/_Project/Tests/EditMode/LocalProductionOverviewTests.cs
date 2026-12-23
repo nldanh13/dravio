@@ -126,7 +126,7 @@ namespace Dravio.Tests
         {
             var snapshot = Read();
             snapshot.Buildings[0].BufferAmount = 801;
-            snapshot.Buildings[2].Level = 13;
+            snapshot.Buildings[2].Level = 26;
             snapshot.Buildings[3].BufferResource = "wood";
             Assert.AreEqual("quarry", LocalProductionOverview.Build(snapshot).Single().Row.Id);
         }

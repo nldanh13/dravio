@@ -53,7 +53,9 @@ test('Island palette batching and main listener ownership are explicit',()=>{
  assert.match(mesh,/r\.sharedMaterial = IslandPalette/);
  assert.match(mesh,/PaletteOwners\.TryGetValue/);
  assert.match(batch,/_mesh\.CombineMeshes\(_pending\.ToArray\(\), true, true, false\)/);
- assert.match(batch,/const int Side = 2/);
+ assert.match(batch,/const int Side = 1/);
+ assert.match(mesh,/ShadowCastingMode.ShadowsOnly/);
+ assert.match(island,/MeshKit.BatchShadow/);
  assert.match(batch,/if \(same\) return/);
  assert.match(island,/StaticBatchModel => _pop <= 0/);
  assert.match(island,/MainAudioListener\.GetOrCreate\(out _ownsCamera\)/);

@@ -69,7 +69,7 @@ test('building check covers the full existing subset and records resolver proven
   assert.deepEqual(report.conflicts, []);
   assert.equal(report.status, 'PASS');
   assert.equal(report.buildings, 9);
-  assert.equal(report.levels, 108);
+  assert.equal(report.levels, 225);
   assert.deepEqual(report.source_catalogs.map(row => row.key), ['buildings', 'building_levels', 'hq_levels']);
   for (const row of report.source_catalogs) assert.match(row.git_blob_sha, /^[a-f0-9]{40}$/);
 });
@@ -95,8 +95,8 @@ test('building check reports a late-level nested cost conflict with its source I
   const report = auditBuildingCatalog(clientSource.replace(lastLevelRow, edited));
   assert.equal(report.status, 'FAIL');
   assert.deepEqual(report.conflicts.map(({id, field, source}) => ({id, field, source})), [{
-    id: 'BLD_011', field: 'levels[12].CostEachStep',
-    source: {path: 'GameData/GCD-1.0/building_levels_release.json', id: 'BLD_011_12'},
+    id: 'BLD_011', field: 'levels[25].CostEachStep',
+    source: {path: 'GameData/GCD-1.0/building_levels_release.json', id: 'BLD_011_25'},
   }]);
 });
 

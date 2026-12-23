@@ -357,7 +357,7 @@ namespace Dravio.UI.Navigation
             if (_ctx.Root == null) return;
             foreach (var c in done)
             {
-                if (c.Biology) continue;
+                if (c.Biology || c.JourneyChanged) continue;
                 if (c.Breed) _ctx.Root.Toast(Loc.Get("ui.toast.breed_done"), ToastKind.Success);
                 else
                 {

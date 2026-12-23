@@ -110,7 +110,7 @@ namespace Dravio.Tests
 
             Advance(DemoGrowth.NextAt(first));
             Assert.IsTrue(Win("PVE_001", first).FirstWin);
-            var moss = island.Eggs.Single();
+            var moss = island.Eggs.Single(e => e.Source == "pve");
             Assert.AreEqual("DRG_002", moss.SpeciesId);
             var training = SkillsPresenter.Screen(island, first.Id, null, Lang.En, Rules, now);
             Press(training.LearnOptions.Single(x => x.ItemId == "ITM_021").Learn);
@@ -162,7 +162,7 @@ namespace Dravio.Tests
         {
             var first = Tutorial();
             Advance(DemoGrowth.NextAt(first));
-            for (int i = 0; i < BreedPresenter.EggCap(island); i++)
+            for (int i = 0; island.StoredEggs < BreedPresenter.EggCap(island); i++)
                 island.Eggs.Add(new EggState { Id = "full" + i, SpeciesId = "DRG_021", Rarity = "Common" });
             Win("PVE_001", first);
             var m = island.Mail.Single();
@@ -174,7 +174,7 @@ namespace Dravio.Tests
             Assert.IsTrue(MailPresenter.SafeToClaim(m, now));
             Assert.AreEqual(now + 30L * 86400, m.ExpiresAt);
             Send(MailPresenter.ClaimAllEndpoint, null, "entitlement_ids=" + m.Id + "," + m.Id);
-            Assert.AreEqual(1, island.Eggs.Count(x => x.SpeciesId == "DRG_002"));
+            Assert.AreEqual(1, island.Eggs.Count(x => x.SpeciesId == "DRG_002" && x.Source != "journey"));
             Assert.AreEqual(BreedPresenter.EggCap(island), island.StoredEggs);
             Assert.AreEqual(1, island.Mail.Count);
             Assert.IsNotNull(m.ClaimedAt);
@@ -190,7 +190,8 @@ namespace Dravio.Tests
             string payload = PvePresenter.Payload("PVE_001", new[] { d.Id, null, null, null, null }, "nearest", Rules);
             BattleOutcome Play()
             {
-                var receipt = Server().Resolve("same-seed", PvePresenter.ResolveEndpoint, null, payload);
+                using var engine = new FakeServer(island, Rules, () => now, replaySeed: 123u);
+                var receipt = engine.Resolve("same-seed", PvePresenter.ResolveEndpoint, null, payload);
                 Assert.IsTrue(receipt.Accepted, receipt.ErrorCode);
                 return receipt.Battle;
             }

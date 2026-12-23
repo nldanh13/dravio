@@ -55,7 +55,7 @@ namespace Dravio.Tests
         }
 
         [TestCase("BLD_004", "food", 0, 1)]
-        [TestCase("BLD_004", "food", 13, 1)]
+        [TestCase("BLD_004", "food", 26, 1)]
         [TestCase("BLD_004", "food", 4294967297L, 1)]
         [TestCase("BLD_004", "food", 1, -1)]
         [TestCase("BLD_004", "food", 1, 1441)]

@@ -494,7 +494,7 @@ internal static class Program
         var altered = IslandSnapshotCodec.Decode(input.Island);
         altered.Dragons.Single(d => d.Id == first).Level += 20;
         Require(!BattleCapture.Replay(BattleCapture.Encode(input.Now, IslandSnapshotCodec.Encode(altered),
-                input.Request, input.ReceiptHash), out _), "Replay ignored a changed battle input");
+                input.Request, input.ReceiptHash, input.Seed.Value), out _), "Replay ignored a changed battle input");
         var replayTool = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
         {
             ArgumentList = { typeof(IslandSession).Assembly.Location, "--replay-battle",
@@ -550,7 +550,9 @@ internal static class Program
         Choose(Skills().LearnOptions.Single(x => x.ItemId == "ITM_021").Learn);
         Choose(Skills().Equip);
         Choose(Skills().Upgrade);
-        string second = Hatch(current.State.Eggs.Single().Id);
+        var supportEgg = current.State.Eggs.Single(e => e.Source == "journey");
+        Require(supportEgg.SpeciesId is "DRG_002" or "DRG_003" or "DRG_004", "TUT_021 release species");
+        string second = Hatch(current.State.Eggs.Single(e => e.Source != "journey").Id);
         Resume(DemoGrowth.NextAt(current.State.Dragon(second)));
         Resume(DemoGrowth.NextAt(current.State.Dragon(second)));
         string[] parents = { first, second };
@@ -568,7 +570,7 @@ internal static class Program
                 "Missing private inheritance on disk");
         }
         Resume(breed.StartedJob.EndAt);
-        var egg = current.State.Eggs.Single();
+        var egg = current.State.Eggs.Single(e => e.Source == "breed");
         Require(egg.ParentIds.SequenceEqual(parents) && egg.SpeciesId == null && egg.Rarity == null &&
                 egg.Inheritance == null && HatchPresenter.HatchSeconds(egg, Rules) > 0, "Private sealed egg");
         string third = Hatch(egg.Id);
@@ -596,7 +598,7 @@ internal static class Program
         Require(island.Dragon(third).ParentIds.SequenceEqual(parents) &&
                 island.Dragon(third).KnownGenes.Count == 10 && island.Dragon(third).Age == AgeStage.Adult,
             "Family and growth after absence");
-        Require((island.Balance("gold"), island.Balance("food")) == wallet && !island.Eggs.Any(),
+        Require((island.Balance("gold"), island.Balance("food")) == wallet && island.Eggs.Single().Id == supportEgg.Id,
             "Wallet and claimed egg");
         var poll = child.Send();
         Require(poll.State.Pve.History.Count == 0, "Routine poll retransmitted the archive");

@@ -454,7 +454,10 @@ namespace Dravio.Tests
             s.Buildings.Single(b => b.Id == "actual-farm").Level = 12;
             var upgrade = LocalP1Command.At(s, LocalP1Action.UpgradeBuilding, "actual-farm");
             s.HqLevel = 25;
-            Assert.IsFalse(LocalBuildingQuote.TryGet(s, upgrade, out _), "No extrapolation beyond the copied table");
+            Assert.IsTrue(LocalBuildingQuote.TryGet(s, upgrade, out _), "Level 13 is a published release row");
+            s.Buildings.Single(b => b.Id == "actual-farm").Level = 25;
+            upgrade = LocalP1Command.At(s, LocalP1Action.UpgradeBuilding, "actual-farm");
+            Assert.IsFalse(LocalBuildingQuote.TryGet(s, upgrade, out _), "No extrapolation beyond level 25");
             s.ConfigVersion = 2;
             Assert.IsFalse(LocalBuildingQuote.TryGet(s, command, out _));
         }

@@ -9,6 +9,7 @@ namespace Dravio.Domain.Presenters
     /// <summary>Dựng view-model nhóm rồng theo H04 §1–3.</summary>
     public static class DragonPresenter
     {
+        public const string VisitEndpoint = "visit_dragon_profile";
         /// <summary>Huy hiệu ưu tiên, chỉ một (H04 §1): sức khỏe thấp &gt; đói &gt; kiệt sức &gt; xong việc &gt; tiến hóa.</summary>
         public static DragonBadge Badge(DragonState d, long now, P1Rules rules)
         {

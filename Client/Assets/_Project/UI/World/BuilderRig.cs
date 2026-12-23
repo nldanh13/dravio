@@ -12,9 +12,11 @@ namespace Dravio.UI.World
 
         public BuilderRig(Transform root)
         {
+            var parts = new System.Collections.Generic.List<MeshRenderer>(6);
             Transform Part(Transform parent, string name, string key, System.Func<ProcMesh> build, V3 at)
             {
                 var t = MeshKit.Spawn(name, parent, "hum:worker:" + key, build, Tint, islandShadow: true).transform;
+                parts.Add(t.GetComponent<MeshRenderer>());
                 t.localPosition = new Vector3(at.X, at.Y, at.Z);
                 return t;
             }
@@ -27,6 +29,7 @@ namespace Dravio.UI.World
             _armL = Part(torso, "LeftArm", "left", () => CharacterShapes.BuilderArm(false), CharacterShapes.Shoulder(false));
             _armR = Part(torso, "RightArm", "right", () => CharacterShapes.BuilderArm(true), CharacterShapes.Shoulder(true));
             _tool = Part(_armR, "Hammer", "tool", CharacterShapes.BuilderTool, CharacterShapes.Hand - CharacterShapes.Shoulder(true));
+            MeshKit.BatchShadow(root, parts);
         }
 
         public void Reset()

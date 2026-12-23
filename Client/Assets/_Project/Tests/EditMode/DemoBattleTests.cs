@@ -17,7 +17,7 @@ namespace Dravio.Tests
 
         static FakeReceipt Fight(IslandState s, string stage, string request, params string[] ids)
         {
-            var server = new FakeServer(s, Rules, () => Now);
+            using var server = new FakeServer(s, Rules, () => Now, replaySeed: 123u);
             string payload = PvePresenter.Payload(stage, ids, "nearest", Rules);
             return server.Resolve(request, PvePresenter.ResolveEndpoint, stage, payload);
         }
@@ -130,7 +130,12 @@ namespace Dravio.Tests
             d.Level = 25;
             d.Skills.Clear();
             if (skill != null) d.Skills.Add(new DragonSkill { Id = skill, Slot = 1, Level = 5 });
-            return Enumerable.Range(0, count).Select(i => Fight(s, stage, "duel-" + i, "DRG_A3").Battle).ToArray();
+            string payload = PvePresenter.Payload(stage, new[] { "DRG_A3" }, "nearest", Rules);
+            return Enumerable.Range(0, count).Select(i =>
+            {
+                using var server = new FakeServer(s, Rules, () => Now, replaySeed: unchecked(2654435761u * (uint)(i + 1)));
+                return server.Resolve("duel-" + i, PvePresenter.ResolveEndpoint, stage, payload).Battle;
+            }).ToArray();
         }
 
         [Test]
