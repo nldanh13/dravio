@@ -31,7 +31,8 @@ namespace Dravio.UI.Screens
         Text _glyph;
         bool _hasArt;
         Vector2 _layoutSize;
-        string _layoutText;
+        string _layoutTitle, _layoutBody;
+        int _layoutPrimary;
 
         /// <param name="scrim">false khi thẻ đặt trên màn khởi động đang tối sẵn hoặc cần nền giấy.</param>
         public static SystemCard Create(RectTransform host, string boxUxId = null, bool scrim = true)
@@ -86,15 +87,18 @@ namespace Dravio.UI.Screens
 
         void LateUpdate()
         {
-            if (_safe.rect.size != _layoutSize || _layoutText != Signature()) Layout();
+            if (_safe.rect.size != _layoutSize || TextChanged()) Layout();
         }
 
-        string Signature() => Title.text + "\n" + Body.text + "\n" + Primary.Label.text.Length.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        /// <summary>So từng phần, không nối chuỗi: chạy mỗi khung khi thẻ đang mở.</summary>
+        bool TextChanged() => _layoutTitle != Title.text || _layoutBody != Body.text || _layoutPrimary != Primary.Label.text.Length;
 
         public void Layout()
         {
             _layoutSize = _safe.rect.size;
-            _layoutText = Signature();
+            _layoutTitle = Title.text;
+            _layoutBody = Body.text;
+            _layoutPrimary = Primary.Label.text.Length;
             float safeWidth = _safe.rect.width > 0 ? _safe.rect.width : Tokens.CanvasDp.x;
             float safeHeight = _safe.rect.height > 0 ? _safe.rect.height : Tokens.CanvasDp.y;
             float width = Mathf.Max(1, Mathf.Min(Width, safeWidth - 2 * Tokens.HudMargin));

@@ -133,6 +133,14 @@ namespace Dravio.UI.World
             for (int i = 1; i < _clips.Length; ++i) _clips[i] = Synthesize((Cue)i);
         }
 
+        /// <summary>Dựng sẵn các tiếng khi mở trận, không để tới đòn đầu tiên. Đang tắt tiếng thì khỏi dựng.</summary>
+        public void Warm()
+        {
+            if (_disposed || _voices[0] != null || Application.isBatchMode || !Enabled ||
+                SettingsStore.Current.MuteAll || SettingsStore.Current.Sfx <= 0) return;
+            Prepare();
+        }
+
         // Linear frequency glide with a short attack and a soft release.
         static double Note(double t, double duration, double start, double end)
         {

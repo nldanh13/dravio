@@ -36,6 +36,13 @@ namespace Dravio.UI.Screens
         string _focused;
         float _focusedAt;
         TutorialStepVM _vm;
+        // Mô tả bước chỉ phụ thuộc trạng thái đảo và giây hiện tại: dựng lại khi một trong các mốc này đổi, không phải mỗi khung.
+        Dravio.Domain.State.IslandState _vmState;
+        TutorialStepDef _vmDef;
+        long _vmNow, _vmIntro;
+        Lang _vmLang;
+        string _stepKey;
+        long _shownSeconds = -1;
         // Nền mờ phủ kín màn mà không có đích để chạm là trạng thái "ảnh vẫn động nhưng bấm không ăn".
         readonly Dravio.Core.InputBlockWatchdog _watchdog = new Dravio.Core.InputBlockWatchdog();
 
@@ -151,7 +158,7 @@ namespace Dravio.UI.Screens
             var world = _ctx.Root.World;
             if (world != null) world.SetBush(_ctx.State.TutorialBush);
             long introElapsed = _introStart < 0 ? 0 : (long)(Time.unscaledTime - _introStart);
-            _vm = TutorialPresenter.Current(_ctx.State, _ctx.Now, introElapsed, Loc.Current, _ctx.Rules);
+            ReadStep(introElapsed);
             if (_vm == null || _ctx.Root.CurrentDialog != null || _ctx.Root.SystemShown != null ||
                 (_ctx.Campaign && _ctx.Root.Booting))
             {
@@ -199,7 +206,7 @@ namespace Dravio.UI.Screens
             // Đích không tìm thấy (công trình chưa dựng, rồng ngoài khung, lỗi giữa chừng): nền phủ kín, không có lỗ.
             // Quá 8 giây thì nhả cảm ứng để người chơi tự đi tiếp; bước vẫn giữ trên máy chủ, đích xuất hiện lại thì lớp phủ quay lại.
             bool stranded = _vm.Anchor != TutorialAnchor.None && hole == null;
-            if (_watchdog.Observe(stranded, Time.unscaledTime, _vm.Def.Id + "/" + _vm.AnchorId))
+            if (_watchdog.Observe(stranded, Time.unscaledTime, _stepKey))
                 Debug.LogWarning("[Dravio] input-watchdog: tutorial " + _vm.Def.Id + " had no target for " +
                     _watchdog.LimitSeconds + "s; touch released");
             if (_watchdog.Released)
@@ -210,6 +217,23 @@ namespace Dravio.UI.Screens
             // Panel L2 mở sẵn sẽ nằm giữa vùng sáng và đích; đích đã sẵn sàng thì đóng panel.
             if (hole.HasValue && _ctx.Root.OpenPanelId != null) _ctx.Root.ClosePanel();
             Layout(hole, safe);
+        }
+
+        void ReadStep(long introElapsed)
+        {
+            var state = _ctx.State;
+            var def = TutorialPresenter.CurrentDef(state);
+            long now = _ctx.Now;
+            if (state == _vmState && def == _vmDef && now == _vmNow && introElapsed == _vmIntro && Loc.Current == _vmLang) return;
+            _vmState = state;
+            _vmDef = def;
+            _vmNow = now;
+            _vmIntro = introElapsed;
+            _vmLang = Loc.Current;
+            string anchor = _vm?.AnchorId;
+            var shown = _vm?.Def;
+            _vm = TutorialPresenter.Current(state, now, introElapsed, Loc.Current, _ctx.Rules);
+            if (_vm != null && (_stepKey == null || shown != _vm.Def || anchor != _vm.AnchorId)) _stepKey = _vm.Def.Id + "/" + _vm.AnchorId;
         }
 
         CoachLayout.Box SafeBox()
@@ -223,7 +247,7 @@ namespace Dravio.UI.Screens
         Vector2? AnchorPoint(Dravio.UI.World.IslandWorld world)
         {
             Vector3? wp = null;
-            string focusKey = _vm.Def.Id + _vm.AnchorId;
+            string focusKey = _stepKey;
             switch (_vm.Anchor)
             {
                 case TutorialAnchor.Cell:
@@ -265,7 +289,11 @@ namespace Dravio.UI.Screens
             bool free = _vm.Anchor == TutorialAnchor.None;
             _hit.gameObject.SetActive(_vm.Tappable || _vm.SecondsLeft >= 0);
             _hit.interactable = _vm.Tappable;
-            _count.text = _vm.SecondsLeft >= 0 ? _vm.SecondsLeft.ToString() : "";
+            if (_vm.SecondsLeft != _shownSeconds)
+            {
+                _shownSeconds = _vm.SecondsLeft;
+                _count.text = _shownSeconds >= 0 ? _shownSeconds.ToString() : "";
+            }
             _countChip.gameObject.SetActive(_count.text.Length > 0 && !free && hole != null);
             _spot.gameObject.SetActive(!free && hole != null);
             if (free || hole == null)

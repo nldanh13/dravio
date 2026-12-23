@@ -121,6 +121,7 @@ namespace Dravio.UI.World
 
         readonly Dictionary<string, WorldBuilding> _buildings = new Dictionary<string, WorldBuilding>();
         readonly Dictionary<string, WorldDragon> _dragons = new Dictionary<string, WorldDragon>();
+        readonly List<(Vector3 stand, Vector3 look, WorldDragon dragon)> _points = new List<(Vector3, Vector3, WorldDragon)>();
         Transform _buildingRoot;
         IslandBuildingBatch _buildingBatch;
         bool _buildingBatchDirty;
@@ -377,11 +378,12 @@ namespace Dravio.UI.World
 
         /// <summary>
         /// Điểm thú vị cho thủ lĩnh dạo (AN06 §2.1): trước Nhà chính, trước công trình đang xây, cạnh rồng đang rảnh.
-        /// Mỗi điểm gồm chỗ đứng và chỗ nhìn.
+        /// Mỗi điểm gồm chỗ đứng và chỗ nhìn. Danh sách dùng lại: chỉ đọc trước lần gọi sau.
         /// </summary>
         public List<(Vector3 stand, Vector3 look, WorldDragon dragon)> PointsOfInterest()
         {
-            var list = new List<(Vector3, Vector3, WorldDragon)>();
+            var list = _points;
+            list.Clear();
             foreach (var b in _buildings.Values)
             {
                 if (b.TypeId == BuildingCatalog.Hq) list.Add((b.Front(0.6f) + new Vector3(0.8f, 0, 0), b.Center, null));
