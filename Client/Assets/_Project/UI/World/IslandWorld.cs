@@ -312,11 +312,16 @@ namespace Dravio.UI.World
             var center = new Vector3((minX + maxX) / 2f, 0, (minZ + maxZ) / 2f);
             // Lưới xoay 45°: bề ngang trên màn của khung chữ nhật ≈ (rộng + sâu) / √2.
             float extent = (maxX - minX + maxZ - minZ) * 0.7071f;
-            float visiblePerDistance = 2f * Mathf.Tan(IslandCamera.FieldOfView * 0.5f * Mathf.Deg2Rad) * Mathf.Max(1f, Camera.Cam.aspect);
-            float fit = extent / (IslandCamera.BuiltAreaScreenShare * visiblePerDistance);
+            float verticalPerDistance = 2f * Mathf.Tan(IslandCamera.FieldOfView * 0.5f * Mathf.Deg2Rad);
+            float visiblePerDistance = verticalPerDistance * Mathf.Max(.1f, Camera.Cam.aspect);
+            // Fit both axes: tall/narrow or tablet windows must not crop the
+            // cluster just because its horizontal projection fits.
+            float projectedHeight = extent * Mathf.Sin(IslandCamera.Pitch * Mathf.Deg2Rad) + 3f;
+            float fit = Mathf.Max(extent / (IslandCamera.BuiltAreaScreenShare * visiblePerDistance),
+                projectedHeight / (.68f * verticalPerDistance));
             float distance = Mathf.Clamp(fit, IslandCamera.StartDistance, IslandCamera.MidDistance);
             // Cột lối tắt và hàng nút chính nằm bên phải: lùi tâm khung sang phải một chút để cụm nhà hiện
-            // hơi lệch trái giữa màn (≈ 44% bề ngang), không dồn sát HUD phải.
+            // hơi lệch trái giữa màn (≈ 42% bề ngang), không dồn sát HUD phải.
             var right = Quaternion.Euler(0, IslandCamera.Yaw, 0) * Vector3.right;
             center += right * (IslandCamera.HudShiftShare * distance * visiblePerDistance);
             Camera.MoveTo(center, distance, instant: true);

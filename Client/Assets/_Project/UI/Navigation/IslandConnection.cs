@@ -14,6 +14,7 @@ namespace Dravio.UI.Navigation
     {
         readonly object _gate = new object();
         readonly string _executable, _directory;
+        readonly bool _p1Only;
         readonly ColyseusIsland _room;
         readonly Uri _social;
         readonly string _realmToken;
@@ -24,8 +25,9 @@ namespace Dravio.UI.Navigation
         bool _disposed, _remoteAdmitted;
         int _busy;
 
-        public IslandConnection(string executable, string directory)
+        public IslandConnection(string executable, string directory, bool p1Only = false)
         {
+            _p1Only = p1Only;
             _executable = Path.GetFullPath(executable);
             _directory = Path.GetFullPath(directory);
             if (_directory.Contains("\"")) throw new ArgumentException(nameof(directory));
@@ -144,6 +146,14 @@ namespace Dravio.UI.Navigation
                     CreateNoWindow = true, UseShellExecute = false,
                     RedirectStandardInput = true, RedirectStandardOutput = true,
                 };
+                if (_p1Only)
+                {
+                    // Alpha is a private-pipe, P1-only child even if the
+                    // parent has experimental developer variables.
+                    start.EnvironmentVariables.Remove("DRAVIO_EXPEDITIONS");
+                    start.EnvironmentVariables.Remove("DRAVIO_SURVIVAL");
+                    start.EnvironmentVariables.Remove("DRAVIO_BATTLE_CAPTURE");
+                }
                 _server = Process.Start(start) ?? throw new IOException();
                 return _server;
             }

@@ -121,7 +121,7 @@ namespace Dravio.UI.World
         public static Texture2D ContactShadowTexture() => Make("contact_shadow", 64, (u, v) =>
         {
             float d = Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f;
-            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.18f, 0.98f, d));
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.10f, 0.98f, d));
         });
 
         public static Material ContactShadowMaterial()
@@ -149,9 +149,9 @@ namespace Dravio.UI.World
             level = Mathf.Clamp01(level);
             if (_contactShadow != null)
             {
-                var color = Color.Lerp(new Color(0.14f, 0.22f, 0.10f, 0.50f),
+                var color = Color.Lerp(new Color(0.20f, 0.22f, 0.13f, 0.44f),
                     new Color(0.07f, 0.12f, 0.21f, 0.24f), level);
-                color.a *= Mathf.Lerp(1f, .60f, Mathf.Clamp01(realtime));
+                color.a *= Mathf.Lerp(1f, .75f, Mathf.Clamp01(realtime));
                 if (_contactShadow.color != color) _contactShadow.color = color;
             }
             _shadowNight = level;

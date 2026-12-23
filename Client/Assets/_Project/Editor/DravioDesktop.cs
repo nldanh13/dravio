@@ -16,6 +16,7 @@ namespace Dravio.Editor
     {
         const string Mode = "DRAVIO_EDITOR_MODE", Connection = "DRAVIO_EDITOR_CONNECTION";
         const string Session = "Dravio.Desktop.Play";
+        const string Alpha = "DRAVIO_ALPHA_P1", AlphaBuild = "Dravio.Desktop.AlphaBuild";
         const string Server = "Dravio.IslandServer";
         const string Folder = "DravioServer";
         static string Client => Directory.GetParent(Application.dataPath).FullName;
@@ -112,12 +113,15 @@ namespace Dravio.Editor
         [MenuItem("Dravio/Chơi Dravio", false, 1)]
         public static void Play() => StartIsland(false);
 
+        [MenuItem("Dravio/Chơi Alpha P1 (hồ sơ riêng)", false, 3)]
+        public static void PlayAlpha() => StartIsland(false, alpha: true);
+
         // One Boot scene and the same save. The server owns the feature
         // switch. Editor flags are restored even after a failed publish.
         [MenuItem("Dravio/Chơi Đảo sinh tồn", false, 2)]
         static void PlaySurvival() => StartIsland(true);
 
-        static void StartIsland(bool survival)
+        static void StartIsland(bool survival, bool alpha = false)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || SessionState.GetBool(Session, false)) return;
             string boot = BootSceneSetup.EnsureBootScene();
@@ -128,7 +132,9 @@ namespace Dravio.Editor
             SessionState.SetString(Session + ".path", Environment.GetEnvironmentVariable(Connection) ?? "");
             SessionState.SetString(Session + ".survival", Environment.GetEnvironmentVariable(Survival) ?? "");
             SessionState.SetString(Session + ".flights", Environment.GetEnvironmentVariable(Flights) ?? "");
+            SessionState.SetString(Session + ".alpha", Environment.GetEnvironmentVariable(Alpha) ?? "");
             SessionState.SetBool(Session, true);
+            Environment.SetEnvironmentVariable(Alpha, alpha ? "1" : null);
             if (survival && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DRAVIO_REALTIME_URL")))
             {
                 Environment.SetEnvironmentVariable(Survival, "1");
@@ -151,7 +157,7 @@ namespace Dravio.Editor
         {
             if (change == PlayModeStateChange.EnteredEditMode) Restore();
             if (change != PlayModeStateChange.ExitingEditMode || Application.isBatchMode ||
-                !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DRAVIO_REALTIME_URL")) ||
+                (Environment.GetEnvironmentVariable(Alpha) != "1" && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DRAVIO_REALTIME_URL"))) ||
                 !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(Mode)) ||
                 !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(Connection))) return;
             try
@@ -177,18 +183,22 @@ namespace Dravio.Editor
             Environment.SetEnvironmentVariable(Connection, SessionState.GetString(Session + ".path", ""));
             Environment.SetEnvironmentVariable(Survival, SessionState.GetString(Session + ".survival", ""));
             Environment.SetEnvironmentVariable(Flights, SessionState.GetString(Session + ".flights", ""));
+            Environment.SetEnvironmentVariable(Alpha, SessionState.GetString(Session + ".alpha", ""));
             SessionState.EraseBool(Session);
-            foreach (string suffix in new[] { ".mode", ".path", ".scene", ".survival", ".flights" })
+            foreach (string suffix in new[] { ".mode", ".path", ".scene", ".survival", ".flights", ".alpha" })
                 SessionState.EraseString(Session + suffix);
         }
 
         [MenuItem("Dravio/Build/Windows x64")]
         static void Windows() => Build(BuildTarget.StandaloneWindows64, "exe");
 
+        [MenuItem("Dravio/Build/Windows x64 (Alpha P1 release)")]
+        static void WindowsAlpha() => Build(BuildTarget.StandaloneWindows64, "exe", alpha: true);
+
         [MenuItem("Dravio/Build/Linux x64")]
         static void Linux() => Build(BuildTarget.StandaloneLinux64, "x86_64");
 
-        static void Build(BuildTarget target, string extension)
+        static void Build(BuildTarget target, string extension, bool alpha = false)
         {
             if (EditorUserBuildSettings.activeBuildTarget != target)
                 throw new BuildFailedException("Chọn " + target + " trong File → Build Profiles và chuyển nền tảng trước khi build.");
@@ -199,12 +209,31 @@ namespace Dravio.Editor
                 throw new BuildFailedException("Chọn thư mục xuất game bên ngoài dự án Unity.");
             string boot = BootSceneSetup.EnsureBootScene();
             if (boot == null) return;
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            if (alpha)
             {
-                scenes = new[] { boot }, target = target, locationPathName = path, options = BuildOptions.None
-            });
-            if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException("Build Dravio thất bại.");
-            EditorUtility.RevealInFinder(path);
+                // Do not distribute a QA endpoint, debug define, or a stale
+                // folder from a prior experimental/Colyseus build.
+                if (Directory.Exists(Path.Combine(Path.GetDirectoryName(path), Path.GetFileNameWithoutExtension(path) + "_Data")) || File.Exists(path))
+                    throw new BuildFailedException("Alpha P1 cần thư mục xuất mới, không ghi đè bản cũ.");
+                var defines = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Standalone).Split(';');
+                if (Array.IndexOf(defines, "DRAVIO_QA") >= 0 || Array.IndexOf(defines, "DEBUG") >= 0 ||
+                    AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Resources/QaReportEndpoint.txt") != null)
+                    throw new BuildFailedException("Tắt define DEBUG/DRAVIO_QA và bỏ endpoint QA trước khi build Alpha.");
+                if (PlayerSettings.colorSpace != ColorSpace.Linear)
+                    throw new BuildFailedException("Alpha P1 yêu cầu Linear color space.");
+            }
+            SessionState.SetBool(AlphaBuild, alpha);
+            try
+            {
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { boot }, target = target, locationPathName = path, options = BuildOptions.None,
+                    extraScriptingDefines = alpha ? new[] { Alpha } : null
+                });
+                if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException("Build Dravio thất bại.");
+                EditorUtility.RevealInFinder(path);
+            }
+            finally { SessionState.EraseBool(AlphaBuild); }
         }
 
         static string Runtime(BuildTarget target) => target == BuildTarget.StandaloneWindows64 ? "win-x64" :
@@ -222,7 +251,7 @@ namespace Dravio.Editor
             // in the Editor cache out of the distributable game.
             string id = Guid.NewGuid().ToString("N");
             Publish(rid, Folder + "-" + id);
-            if (File.Exists(Enabled))
+            if (!SessionState.GetBool(AlphaBuild, false) && File.Exists(Enabled))
                 Run("node", "setup-desktop.mjs " + rid + " " + id, Gateway);
             SessionState.SetString(Session + "." + rid, id);
         }

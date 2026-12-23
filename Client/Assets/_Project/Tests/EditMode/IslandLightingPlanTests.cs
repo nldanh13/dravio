@@ -26,6 +26,28 @@ namespace Dravio.Tests
             Assert.GreaterOrEqual(IslandLightingPlan.FogStart(distance), 140);
             Assert.GreaterOrEqual(IslandLightingPlan.FogEnd(distance) - IslandLightingPlan.FogStart(distance), 220);
         }
+        [Test]
+        public void Decorative_paths_are_stable_trimmed_and_avoid_other_footprints()
+        {
+            var a = new VisualClearance(10, 10, 2);
+            var b = new VisualClearance(22, 10, 2);
+            var middle = new VisualClearance(16, 10, 1);
+            var clear = VisualPathLayout.Create(new[] { a, b });
+            Assert.AreEqual(1, clear.Length);
+            Assert.Greater(clear[0].X1, 12);
+            Assert.Less(clear[0].X2, 20);
+            Assert.IsTrue(clear[0].Covers(new GroundDetail(GroundDetailKind.Grass, 16, 10, 1, 0)));
+            Assert.IsFalse(clear[0].Covers(new GroundDetail(GroundDetailKind.Grass, 16, 12, 1, 0)));
+            var obstructed = VisualPathLayout.Create(new[] { b, middle, a });
+            Assert.AreEqual(2, obstructed.Length);
+            Assert.IsFalse(obstructed.Any(p => p.X1 < 15 && p.X2 > 17), "No trail through third building");
+            var reordered = VisualPathLayout.Create(new[] { a, middle, b });
+            CollectionAssert.AreEqual(obstructed, reordered);
+            Assert.IsEmpty(VisualPathLayout.Create(new[] { a }));
+            Assert.LessOrEqual(VisualPathLayout.Create(Enumerable.Range(0, 30)
+                .Select(i => new VisualClearance(i % 6 * 4, i / 6 * 4, 1)).ToArray()).Length, VisualPathLayout.Limit);
+        }
+
         [TestCase(32)] [TestCase(64)]
         public void Decoration_is_deterministic_bounded_and_clears_visual_footprints(int span)
         {
