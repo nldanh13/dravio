@@ -123,7 +123,7 @@ namespace Dravio.Domain.Fixtures
         readonly P1Rules _rules;
         readonly Func<long> _now;
         readonly Func<int, int> _breedDraw;
-        internal uint? ReplaySeed;
+        internal uint? ReplaySeed { get; set; }
         internal uint LastBattleSeed { get; private set; }
         readonly Dictionary<string, FakeReceipt> _byRequest = new Dictionary<string, FakeReceipt>(StringComparer.Ordinal);
         /// <summary>Số lần trả pending trước khi có kết quả trận (giả lease worker); 0 = trả ngay.</summary>
@@ -136,12 +136,13 @@ namespace Dravio.Domain.Fixtures
 
         /// <param name="now">Giờ máy chủ (giây unix); mặc định giờ máy.</param>
         /// <param name="breedDraw">Server-side uniform draw below an exclusive bound. Null only for deterministic fixtures.</param>
-        public FakeServer(IslandState state, P1Rules rules, Func<long> now = null, Func<int, int> breedDraw = null)
+        public FakeServer(IslandState state, P1Rules rules, Func<long> now = null, Func<int, int> breedDraw = null, uint? replaySeed = null)
         {
             _s = state;
             _rules = rules;
             _now = now ?? (() => DateTimeOffset.UtcNow.ToUnixTimeSeconds());
             _breedDraw = breedDraw;
+            ReplaySeed = replaySeed;
         }
 
         /// <summary>Gửi lại cùng request_id trả cùng biên nhận, không cộng lần hai.</summary>
@@ -641,7 +642,7 @@ namespace Dravio.Domain.Fixtures
         /// </summary>
         void Journey(string ev, FakeReceipt r)
         {
-            if (!_s.Account.TutorialDone || _s.Account.TutorialFlags.Contains(ev)) return;
+            if ((!_s.Account.TutorialDone && r?.TutorialCompleted != true) || _s.Account.TutorialFlags.Contains(ev)) return;
             var d = Array.Find(JourneyCatalog.Steps, x => JourneyPresenter.EventOf(x) == ev);
             if (d == null) return;
             if (r == null)
@@ -805,6 +806,10 @@ namespace Dravio.Domain.Fixtures
                 }
                 case "tutorial.complete":
                     r.TutorialCompleted = true;
+                    // Include the retroactive first-farm reward in this same committed receipt.
+                    if (f.Contains("farm_1_built") && f.Contains("dragon_1_id") &&
+                        _s.Building(TutorialPresenter.FarmId)?.TypeId == TutorialPresenter.FarmType)
+                        Journey("dragon_support_assigned", r);
                     break;
             }
             r.TutorialEvent = def.Event;

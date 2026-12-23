@@ -10,7 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const clientPath = 'Client/Assets/_Project/Domain/State/BuildingCatalog.cs';
 export const placementPath = 'Client/Assets/_Project/Domain/Presenters/LocalBuildPlacement.cs';
 const subset = ['BLD_001', 'BLD_003', 'BLD_004', 'BLD_005', 'BLD_006', 'BLD_007', 'BLD_008', 'BLD_010', 'BLD_011'];
-const levelCount = 12;
+const levelCount = 25;
 const sourcePaths = {
   buildings: 'GameData/GCD-1.0/buildings.json',
   building_levels: 'GameData/GCD-1.0/building_levels_release.json',
@@ -188,7 +188,7 @@ export function auditBuildingCatalog(source = readFileSync(resolve(root, clientP
       SecondInstanceCost: building.second_instance?.cost ?? {},
     };
     for (const [field, value] of Object.entries(expected)) compare(id, field, actual[field], value, 'buildings', id);
-    compare(id, 'levels.length', actual.levels.length, levelCount, clientPath, 'existing levels 1-12');
+    compare(id, 'levels.length', actual.levels.length, levelCount, clientPath, 'release levels 1-25');
     for (let level = 1; level <= Math.min(levelCount, actual.levels.length); level++) {
       let fields, catalog, sourceId;
       if (id === 'BLD_001') {

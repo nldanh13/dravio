@@ -1,5 +1,5 @@
 // Aggregate static baseline validation. Not a proof of Unity/device readiness.
-import {readFileSync,existsSync} from 'node:fs';
+import {existsSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -27,7 +27,6 @@ if(process.argv.includes('--dotnet')){
  const qa=spawnSync('dotnet',bot,{cwd:root,stdio:'inherit'});
  const report=resolve(root,'Backend/QA/Playtester/out/report.md');
  if(qa.status!==0 || !existsSync(report)){fail++;console.error(qa.error?.message??'Backend playtest failed');}
- if(existsSync(report)) console.log(readFileSync(report,'utf8'));
 }
 console.log(JSON.stringify({staticChecks:commands.length,failed:fail,dotnetRequested:process.argv.includes('--dotnet'),runtimeApproval:false}));
 process.exitCode=fail?1:0;
