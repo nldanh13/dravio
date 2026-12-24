@@ -75,8 +75,8 @@ const itemSources = refs => {
   }
   return [...seen.values()];
 };
-// Chỉ các chuỗi thành tựu mà máy chủ P1 có đếm. Tiến hóa đang tắt; ba thành tựu lẻ chưa có bộ đếm.
-const ACHIEVEMENT_EVENTS = ['owned_species_discovered', 'breed_eggs', 'build_steps', 'pve_first_wins'];
+// Các chuỗi thành tựu mà máy chủ có đếm. Chuỗi tiến hóa chỉ hiện khi máy chủ mở tiến hóa; ba thành tựu lẻ chưa có bộ đếm.
+const ACHIEVEMENT_EVENTS = ['owned_species_discovered', 'breed_eggs', 'build_steps', 'pve_first_wins', 'evolve_success'];
 const catalog = {
   _comment: 'Sinh bởi tools/generate-catalog.mjs từ GameData (release_candidate). Không sửa tay.',
   buildings,
@@ -111,7 +111,9 @@ const catalog = {
     item: r.output.item_id ?? '', gear: r.output.gear_id ?? '', qty: r.output.qty, batch_max: r.batch_max, min_hq: r.required_hq,
   })),
   breeding: data('breeding').filter(isP1).map(b => ({ parents: b.parent_species_ids, children: Object.fromEntries(b.child_species_weights.map(c => [c.id, c.probability_bp])) })),
-  achievements: ACHIEVEMENT_EVENTS.map(event => ({ event, steps: data('achievements').filter(a => isP1(a) && a.progress_event_id === event).map(a => a.threshold) })),
+  achievements: ACHIEVEMENT_EVENTS.map(event => ({ event, steps: data('achievements').filter(a => isP1(a) && a.progress_event_id === event).map(a => ({
+    id: a.id, goal: a.threshold, reward: { resources: { leader_xp: a.reward.leader_xp }, items: Object.fromEntries(a.reward.items.map(i => [i.id, i.qty])), egg: '' },
+  })) })),
   rules: {
     evolution: {
       hq: evolutions[0].required_hq, level: evolutions[0].required_level, cost: { food: evolutions[0].cost.food, gold: evolutions[0].cost.gold },

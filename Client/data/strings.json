@@ -3647,6 +3647,10 @@
   "Kiến trúc sư",
   "Architect"
  ],
+ "ui.godot.ach.evolve_success": [
+  "Nhà tiến hóa",
+  "Evolver"
+ ],
  "ui.godot.ach.goal.breed_eggs": [
   "Nhận {n} trứng lai",
   "Get {n} bred eggs"
@@ -3654,6 +3658,10 @@
  "ui.godot.ach.goal.build_steps": [
   "Hoàn tất {n} cấp công trình",
   "Finish {n} building levels"
+ ],
+ "ui.godot.ach.goal.evolve_success": [
+  "Tiến hóa thành công {n} lần",
+  "Evolve dragons {n} times"
  ],
  "ui.godot.ach.goal.owned_species_discovered": [
   "Từng sở hữu {n} loài rồng",
@@ -4479,9 +4487,17 @@
   "Thủ lĩnh",
   "Leader"
  ],
+ "ui.leader.titles_empty": [
+  "Chưa có danh hiệu nào. Nhận thưởng thành tựu để có danh hiệu.",
+  "No titles yet. Claim achievements to earn them."
+ ],
  "ui.leader.titles_head": [
   "Đã có {a}/{b} danh hiệu",
   "{a}/{b} titles owned"
+ ],
+ "ui.leader.titles_note": [
+  "Chạm để đeo, chạm lần nữa để cất. Danh hiệu không làm rồng mạnh hơn.",
+  "Tap to wear, tap again to hide. Titles don't make dragons stronger."
  ],
  "ui.leader.uid": [
   "Mã người chơi: {id}",
@@ -7106,6 +7122,10 @@
  "ui.toast.wait_previous": [
   "Đang chờ kết quả thao tác trước",
   "Waiting for the previous action"
+ ],
+ "ui.todo.achievement": [
+  "Nhận thưởng {n} bậc thành tựu",
+  "Claim {n} achievement tiers"
  ],
  "ui.todo.builder": [
   "Thợ rảnh · đủ tài nguyên nâng {building}",

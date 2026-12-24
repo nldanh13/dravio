@@ -13,6 +13,14 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Nhận thưởng thành tựu, đeo danh hiệu
+
+- Màn Thủ lĩnh: bậc thành tựu đã đạt thì nhận được EXP thủ lĩnh và vật phẩm đúng số trong GameData, mỗi bậc một lần, tính cả việc làm từ trước. Một chạm nhận hết các bậc đang chờ của một chuỗi.
+- Mỗi bậc cho một danh hiệu, giữ vĩnh viễn. Tab Danh hiệu để chọn một cái đeo dưới tên hoặc cất đi. Danh hiệu không cho chỉ số.
+- Việc cần làm nhắc khi có bậc chờ nhận. Chuỗi Nhà tiến hóa hiện khi máy chủ mở tiến hóa.
+- Cờ riêng `DRAVIO_ACHIEVEMENTS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu không đổi phiên bản.
+- Chưa làm: ba thành tựu lẻ (đột biến, thắng trùm không mất rồng, đủ một họ) vì máy chủ chưa đếm; Đá hoàn nguyên nhận ở bậc 10 chưa dùng được vì chưa có hoàn nguyên tiến hóa.
+
 ## 24/12/2026 · Dự báo gen khi lai, bộ gen đầy đủ
 
 - Nghiên cứu "Dự báo gen nâng cao" có tác dụng: chọn đủ đôi thì màn Lai tạo hiện khoảng tiềm năng mà khoảng 8 trên 10 rồng con rơi vào, và tỉ lệ từng kiểu ngoại hình. Chỉ tính từ gen người chơi đã biết (D07.42); gen chưa đủ thông tin thì nói rõ là chưa đủ.
