@@ -86,8 +86,8 @@ func _cell(glyph: Glyph, title: String, count: int, action: Callable, chosen: bo
 func _detail(side: VBoxContainer, state: IslandState, item: Catalog.Item) -> void:
 	var info: VBoxContainer = UiKit.column(8)
 	info.add_child(Glyph.of_item(item, 96))
-	info.add_child(UiKit.paragraph(I18n.name_of(item.name), "HeadingLabel"))
-	info.add_child(UiKit.label("%s · %s" % [I18n.t("ui.bag.cat." + item.category), I18n.t("ui.bag.owned", {"n": I18n.number(state.item_count(item.id))})], "SoftLabel"))
+	info.add_child(UiKit.centred(I18n.name_of(item.name), "HeadingLabel"))
+	info.add_child(UiKit.centred("%s · %s" % [I18n.t("ui.bag.cat." + item.category), I18n.t("ui.bag.owned", {"n": I18n.number(state.item_count(item.id))})], "SoftLabel"))
 	info.add_child(UiKit.paragraph(I18n.t("ui.bag.desc." + item.category, {"t": I18n.duration(item.seconds)})))
 	var skill: Catalog.Skill = Catalog.p1().skill_of_scroll(item.id)
 	if skill != null:

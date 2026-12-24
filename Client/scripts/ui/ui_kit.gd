@@ -34,6 +34,13 @@ static func paragraph(text: String, variation: String = "", width: float = 0.0) 
 	return node
 
 
+## Như [method paragraph], canh giữa.
+static func centred(text: String, variation: String = "") -> Label:
+	var node: Label = paragraph(text, variation)
+	node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return node
+
+
 ## Hai dòng chữ của một ô: tên cắt gọn khi hết chỗ, dưới là ghi chú.
 static func caption(title: String, note: Control) -> VBoxContainer:
 	var info: VBoxContainer = column(0)
@@ -264,6 +271,28 @@ static func rarity(id: String) -> Label:
 	var node: Label = label(I18n.t("rarity." + id), "NumberLabel")
 	node.add_theme_color_override("font_color", Palette.RARITY[id])
 	return node
+
+
+## Nguyên tố và độ hiếm trên một dòng ở giữa thẻ.
+static func traits(element_id: String, rarity_id: String) -> HBoxContainer:
+	var line: HBoxContainer = row(16)
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	if not element_id.is_empty():
+		line.add_child(element(element_id))
+	line.add_child(rarity(rarity_id))
+	return line
+
+
+## Tiêu đề một khu: tên, con số đi kèm và chỗ cho một nút ở mép phải.
+static func section(title: String, count: String = "", action: Button = null) -> HBoxContainer:
+	var line: HBoxContainer = row(10)
+	line.add_child(label(title, "HeadingLabel"))
+	if not count.is_empty():
+		line.add_child(label(count, "SoftLabel"))
+	line.add_child(spacer())
+	if action != null:
+		line.add_child(action)
+	return line
 
 
 ## Dòng "nhãn … giá trị" trải hết bề ngang.

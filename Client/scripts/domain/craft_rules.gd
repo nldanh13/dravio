@@ -22,6 +22,29 @@ static func block(recipe: Catalog.Recipe, state: IslandState) -> String:
 	return I18n.t("ui.craft.missing") if craftable(recipe, state) < 1 else ""
 
 
+## Làm được đứng trước, rồi thiếu nguyên liệu, cuối cùng là chưa mở. Trong nhóm giữ thứ tự dữ liệu.
+static func ordered(state: IslandState) -> Array[Catalog.Recipe]:
+	var ready: Array[Catalog.Recipe] = []
+	var short: Array[Catalog.Recipe] = []
+	var locked: Array[Catalog.Recipe] = []
+	for recipe: Catalog.Recipe in Catalog.p1().recipes:
+		if block(recipe, state).is_empty():
+			ready.append(recipe)
+		elif is_open(recipe, state):
+			short.append(recipe)
+		else:
+			locked.append(recipe)
+	ready.append_array(short)
+	ready.append_array(locked)
+	return ready
+
+
+## Đã có trạm và đủ cấp Nhà chính, chưa xét nguyên liệu.
+static func is_open(recipe: Catalog.Recipe, state: IslandState) -> bool:
+	var station: BuildingState = state.building_of_type(recipe.station)
+	return station != null and station.level >= 1 and state.account.hq_level >= recipe.min_hq
+
+
 static func max_quantity(recipe: Catalog.Recipe, state: IslandState) -> int:
 	return clampi(craftable(recipe, state), 1, recipe.batch_max)
 

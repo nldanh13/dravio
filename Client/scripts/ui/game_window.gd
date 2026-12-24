@@ -12,6 +12,7 @@ var body: VBoxContainer
 var _title: Label
 var _chip: Label
 var _chip_strip: PanelContainer
+var _purse: PanelContainer
 var _close: Button
 var _window: PanelContainer
 var _revision: int = -1
@@ -55,6 +56,9 @@ func _ready() -> void:
 	_chip_strip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(_chip_strip)
 	header.add_child(UiKit.spacer())
+	_purse = UiKit.panel("ChipPanel", UiKit.row(16))
+	_purse.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(_purse)
 	_close = UiKit.glyph_button("close" if Router.depth() <= 1 else "back", "ui.btn.close" if Router.depth() <= 1 else "ui.btn.back", Router.back)
 	header.add_child(_close)
 	content.add_child(UiKit.panel("HeaderPanel", header))
@@ -83,6 +87,7 @@ func render() -> void:
 	_title.text = _title_text()
 	_chip.text = _chip_text()
 	_chip_strip.visible = not _chip.text.is_empty()
+	_draw_purse(Session.state)
 	_render(Session.state)
 	if _dialog != null:
 		_draw_dialog()
@@ -99,6 +104,22 @@ func _title_text() -> String:
 ## Con số nhỏ cạnh tiêu đề; rỗng thì ẩn.
 func _chip_text() -> String:
 	return ""
+
+
+## Tài nguyên mà màn này tiêu, hiện ở thanh tiêu đề vì cửa sổ che mất HUD. Rỗng thì ẩn.
+func _spends() -> Array[String]:
+	return []
+
+
+func _draw_purse(state: IslandState) -> void:
+	var line: HBoxContainer = _purse.get_child(0)
+	UiKit.clear(line)
+	for id: String in _spends():
+		var pair: HBoxContainer = UiKit.row(5)
+		pair.add_child(UiKit.image(Art.resource_icon(id), 30))
+		pair.add_child(UiKit.label(I18n.compact(state.balance(id)), "NumberLabel"))
+		line.add_child(pair)
+	_purse.visible = line.get_child_count() > 0
 
 
 func _render(_state: IslandState) -> void:

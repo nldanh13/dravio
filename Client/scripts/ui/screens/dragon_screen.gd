@@ -41,6 +41,13 @@ func _chip_text() -> String:
 	return I18n.t("ui.dlist.chip.preserved") if Session.state.preserved_dragon(dragon_id()) != null else ""
 
 
+func _spends() -> Array[String]:
+	match _tab:
+		"overview": return ["food"]
+		"gear": return ["gold"]
+		_: return []
+
+
 func _render(state: IslandState) -> void:
 	if _stage != null and _stage.get_parent() != null:
 		_stage.get_parent().remove_child(_stage)
@@ -95,11 +102,7 @@ func draw_portrait(side: VBoxContainer, dragon: DragonState) -> void:
 			_stage.free()
 		_stage = DragonStage.new(dragon)
 	side.add_child(_stage)
-	var line: HBoxContainer = UiKit.row(16)
-	line.alignment = BoxContainer.ALIGNMENT_CENTER
-	line.add_child(UiKit.element(dragon.element))
-	line.add_child(UiKit.rarity(dragon.rarity))
-	side.add_child(line)
+	side.add_child(UiKit.traits(dragon.element, dragon.rarity))
 	side.add_child(UiKit.trimmed(UiKit.label("%s · %s" % [I18n.t("ui.hud.level", {"n": str(dragon.level)}), I18n.t(dragon.age_key())], "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER)))
 
 
@@ -117,13 +120,17 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 		var task: Label = UiKit.label("", "SoftLabel")
 		care.add_child(task)
 		count_down(dragon.task.end_at, func(left: int) -> void: task.text = task_text(dragon.task, left))
+	# Hai thẻ chia nhau chiều cao còn lại để không hở một khoảng lớn trên hàng nút.
+	care.alignment = BoxContainer.ALIGNMENT_CENTER
 	var content: VBoxContainer = UiKit.column(14)
-	content.add_child(UiKit.panel("CardPanel", care))
+	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(_filling(care) if dragon.stats != null else UiKit.panel("CardPanel", care))
 	if dragon.stats != null:
 		var stats: GridContainer = GridContainer.new()
 		stats.columns = 2
 		stats.add_theme_constant_override("h_separation", 40)
-		stats.add_theme_constant_override("v_separation", 6)
+		stats.add_theme_constant_override("v_separation", 14)
+		stats.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var values: Dictionary[String, String] = {
 			"hp": I18n.number(dragon.stats.hp), "atk": I18n.number(dragon.stats.atk), "def": I18n.number(dragon.stats.def),
 			"spd": I18n.number(dragon.stats.spd), "crit": I18n.decimal(dragon.stats.crit) + "%", "res": I18n.decimal(dragon.stats.res) + "%",
@@ -132,7 +139,7 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 			var fact: HBoxContainer = UiKit.fact(I18n.t("ui.stat." + stat), values[stat])
 			fact.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			stats.add_child(fact)
-		content.add_child(UiKit.panel("CardPanel", stats))
+		content.add_child(_filling(stats))
 	main.add_child(keep_scroll("overview", content))
 	var actions: HBoxContainer = UiKit.row()
 	actions.alignment = BoxContainer.ALIGNMENT_END
@@ -154,6 +161,12 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 		enter.disabled = wait > 0
 		actions.add_child(enter)
 	main.add_child(actions)
+
+
+static func _filling(content: Control) -> PanelContainer:
+	var card: PanelContainer = UiKit.panel("CardPanel", content)
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	return card
 
 
 func _roster_reason(key: String, dragon: DragonState) -> Label:

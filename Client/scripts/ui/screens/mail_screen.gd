@@ -1,6 +1,9 @@
 class_name MailScreen
 extends GameWindow
 
+## Mọi thư chừa cùng một cột cho nút hoặc trạng thái, để mắt chỉ dò một đường.
+const ACTION_WIDTH: float = 190.0
+
 var _tab: String = MailRules.TABS[0]
 
 
@@ -38,16 +41,11 @@ func _row(mail: MailState, now: int) -> Control:
 	var content: HBoxContainer = UiKit.row(20)
 	var info: VBoxContainer = UiKit.column(6)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var head: HBoxContainer = UiKit.row(14)
-	var title: Label = UiKit.label(I18n.name_of(mail.title), "HeadingLabel")
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	head.add_child(title)
+	info.add_child(UiKit.trimmed(UiKit.label(I18n.name_of(mail.title), "HeadingLabel"), 200))
 	var age: String = I18n.t("ui.mail.ago", {"t": I18n.ago(now - mail.created_at)})
 	if mail.expires_at >= 0 and mail.claimed_at < 0:
 		age += " · " + I18n.t("ui.mail.expires", {"n": str(maxi(1, ceili((mail.expires_at - now) / 86400.0)))})
-	head.add_child(UiKit.label(age, "SoftLabel"))
-	info.add_child(head)
+	info.add_child(UiKit.trimmed(UiKit.label(age, "SoftLabel"), 200))
 	var text: String = I18n.name_of(mail.body)
 	if not text.is_empty():
 		info.add_child(UiKit.paragraph(text, "SoftLabel"))
@@ -58,23 +56,22 @@ func _row(mail: MailState, now: int) -> Control:
 	if mail.rewards.is_empty():
 		pass
 	elif mail.claimed_at >= 0:
-		action = UiKit.label(I18n.t("ui.quest.claimed"), "SoftLabel")
+		action = UiKit.centred(I18n.t("ui.quest.claimed"), "SoftLabel")
 	elif mail.waiting_reason == "egg_storage_full":
-		var column: VBoxContainer = UiKit.column(4)
-		column.add_child(UiKit.label(I18n.t("ui.mail.wait.egg_storage_full"), "ErrorLabel"))
-		column.add_child(UiKit.button(I18n.t("ui.mail.go_nest"), Router.open.bind("hatch")))
-		action = column
+		info.add_child(UiKit.label(I18n.t("ui.mail.wait.egg_storage_full"), "ErrorLabel"))
+		action = UiKit.flexible(UiKit.button(I18n.t("ui.mail.go_nest"), Router.open.bind("hatch")))
 	elif not mail.waiting_reason.is_empty():
-		action = UiKit.label(I18n.t("ui.mail.waiting"), "SoftLabel")
+		action = UiKit.centred(I18n.t("ui.mail.waiting"), "SoftLabel")
 	elif mail.needs_choice:
-		action = UiKit.paragraph(I18n.t("ui.godot.item_later"), "SoftLabel", 220)
-		action.size_flags_horizontal = Control.SIZE_SHRINK_END
+		action = UiKit.centred(I18n.t("ui.godot.item_later"), "SoftLabel")
 	else:
 		action = UiKit.button(I18n.t("ui.btn.claim"), Session.send.bind(MailRules.CLAIM, mail.id, ""))
 	if action != null:
+		action.custom_minimum_size.x = ACTION_WIDTH
+		action.size_flags_horizontal = Control.SIZE_SHRINK_END
 		action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		content.add_child(action)
-	var ready: bool = action is Button
+	var ready: bool = action is Button and mail.waiting_reason.is_empty()
 	var card: PanelContainer = UiKit.panel("ReadyPanel" if ready else "CardPanel", content)
 	if mail.claimed_at >= 0:
 		card.modulate = Color(1, 1, 1, 0.65)

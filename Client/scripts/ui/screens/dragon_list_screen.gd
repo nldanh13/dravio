@@ -3,7 +3,6 @@ extends GameWindow
 ## Đàn rồng: trên đảo, tất cả, Khu bảo tồn. Chạm một rồng để mở hồ sơ. Tham số tùy chọn: `species` chỉ hiện một loài.
 
 const TABS: Array[String] = ["active", "all", "preserved"]
-## Dưới mức này nút cho ăn cả đàn mới có việc để làm.
 
 var _tab: String = "active"
 
@@ -22,6 +21,10 @@ func _title_text() -> String:
 	return I18n.name_of(Catalog.p1().species(args["species"] as String).name) if args.has("species") else super()
 
 
+func _spends() -> Array[String]:
+	return ["food"]
+
+
 func _render(state: IslandState) -> void:
 	UiKit.clear(body)
 	if not args.has("species"):
@@ -33,6 +36,8 @@ func _render(state: IslandState) -> void:
 		dragons.append_array(state.preserved)
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
 	for dragon: DragonState in dragons:
 		if not args.has("species") or dragon.species_id == args["species"]:
 			grid.add_child(_card(dragon, state))
@@ -41,8 +46,9 @@ func _render(state: IslandState) -> void:
 		body.add_child(UiKit.empty(UiKit.image(Art.hud("dragons"), 130), I18n.t("ui.dlist.empty_preserved" if _tab == "preserved" else "ui.godot.empty_dragons")))
 		return
 	if _tab == "active" and not args.has("species"):
-		for i: int in state.active_cap - state.dragons.size():
-			grid.add_child(_vacant())
+		var room: int = state.active_cap - state.dragons.size()
+		if room > 0:
+			grid.add_child(_vacant(room))
 	body.add_child(keep_scroll("dragons_" + _tab, grid))
 
 
@@ -83,9 +89,8 @@ func _card(dragon: DragonState, state: IslandState) -> Control:
 	var active: bool = state.dragon(dragon.id) != null
 	info.add_child(BottomCard.satiety_bar(dragon) if active else UiKit.label(I18n.t("ui.dlist.chip.preserved"), "SoftLabel") as Control)
 	content.add_child(info)
-	if active:
-		var feed: Button = UiKit.button(I18n.t("ui.btn.feed" if dragon.satiety < 100 else "ui.reason.full"), Session.send.bind("UI_dragon_profile_feed", dragon.id, ""))
-		feed.disabled = dragon.satiety >= 100
+	if active and dragon.satiety < 100:
+		var feed: Button = UiKit.button(I18n.t("ui.btn.feed"), Session.send.bind("UI_dragon_profile_feed", dragon.id, ""))
 		feed.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		content.add_child(UiKit.flexible(feed, 128))
 		feed.size_flags_horizontal = Control.SIZE_FILL
@@ -95,17 +100,17 @@ func _card(dragon: DragonState, state: IslandState) -> Control:
 	return card
 
 
-## Chỗ còn trống trong đàn, chạm để đi ấp trứng.
-static func _vacant() -> Control:
+## Các chỗ còn trống trong đàn gộp thành một ô, chạm để đi ấp trứng.
+static func _vacant(room: int) -> Control:
 	var content: HBoxContainer = UiKit.row(16)
 	content.custom_minimum_size.y = 100
 	content.alignment = BoxContainer.ALIGNMENT_CENTER
 	content.add_child(Glyph.new("egg", Palette.PLANK, 64))
-	content.add_child(UiKit.label(I18n.t("ui.btn.hatch"), "SoftLabel"))
+	content.add_child(UiKit.label(I18n.t("ui.btn.hatch"), "NumberLabel"))
+	content.add_child(UiKit.label("×%d" % room, "SoftLabel"))
 	var card: Button = UiKit.cell(content, Router.open.bind("hatch"))
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.accessibility_name = I18n.t("ui.btn.hatch")
-	card.self_modulate.a = 0.55
 	return card
 
 

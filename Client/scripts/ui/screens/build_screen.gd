@@ -12,6 +12,10 @@ func _chip_text() -> String:
 	return I18n.t("ui.catalog.builders", {"free": str(Session.state.free_builders()), "total": str(Session.state.account.builders_owned)})
 
 
+func _spends() -> Array[String]:
+	return ["gold", "wood", "stone"]
+
+
 func _render(state: IslandState) -> void:
 	UiKit.clear(body)
 	var grid: GridContainer = GridContainer.new()

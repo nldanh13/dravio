@@ -16,6 +16,7 @@ var _balances: Dictionary[String, int] = {}
 var _cells: Dictionary[String, Control] = {}
 var _builders: Label
 var _builder_strip: Control
+var _tick: Timer
 var _goal: Button
 var _goal_icon: TextureRect
 var _goal_text: Label
@@ -38,6 +39,9 @@ func _ready() -> void:
 
 func rebuild() -> void:
 	_balances.clear()
+	_tick = Timer.new()
+	_tick.timeout.connect(_refresh_builders)
+	add_child(_tick)
 	_build_top()
 	_build_goal()
 	_nav = UiKit.row(18)
@@ -65,7 +69,7 @@ func refresh(state: IslandState) -> void:
 		_count(id, state.balance(id))
 		_cells[id].visible = id == "gold" or id == "food" if learning else id != "crystal" or account.hq_level >= CRYSTAL_HQ
 	_builder_strip.visible = not learning
-	_builders.text = "%s %d/%d" % [I18n.t("ui.hud.builders"), state.free_builders(), account.builders_owned]
+	_refresh_builders()
 	_nav.visible = not learning
 	_goal.visible = not learning
 	_pve.visible = account.hq_level >= TodoRules.PVE_HQ
@@ -76,6 +80,25 @@ func refresh(state: IslandState) -> void:
 	_mail_count.text = str(letters)
 	_mail_badge.reset_size()
 	refresh_goal(state)
+
+
+## Thợ rảnh; có việc đang xây thì kèm giờ của việc xong sớm nhất.
+func _refresh_builders() -> void:
+	var state: IslandState = Session.state
+	if state == null:
+		return
+	var now: int = Session.server_now()
+	var left: int = 0
+	for job: JobState in state.jobs:
+		if job.is_construction() and job.end_at > now:
+			left = job.seconds_left(now) if left == 0 else mini(left, job.seconds_left(now))
+	_builders.text = "%s %d/%d" % [I18n.t("ui.hud.builders"), state.free_builders(), state.account.builders_owned]
+	if left == 0:
+		_tick.stop()
+		return
+	_builders.text += " · " + I18n.countdown(left)
+	if _tick.is_stopped():
+		_tick.start(1.0)
 
 
 ## Việc đáng làm nhất ngay lúc này; hết việc thì nhiệm vụ gần xong nhất. Gọi lại khi có công trình vừa đầy.
