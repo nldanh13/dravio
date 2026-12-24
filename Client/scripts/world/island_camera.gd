@@ -47,7 +47,7 @@ var _edge_timer: Timer = Timer.new()
 ## Vận tốc kéo gần nhất, mét mỗi giây, để đảo trôi thêm một chút khi nhả tay.
 var _speed: Vector3 = Vector3.ZERO
 var _dragged_ms: int = 0
-var _tapped_ms: int = -10000
+var _tapped_ms: int = -SAME_SPOT_MS
 var _tapped_at: Vector2
 var _tapped_ground: bool = false
 ## Những vật đã chọn ở cùng một chỗ, để chạm lần nữa thì tới vật phía sau.
@@ -143,7 +143,16 @@ func _notification(what: int) -> void:
 	# Nhả ngón ngoài app thì không có sự kiện nhả.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
 		_fingers.clear()
-		_drop()
+		_cancel_gesture()
+
+
+## Hệ điều hành ngắt cử chỉ. Lần chạm sau bắt đầu lại cả chuỗi chọn vật cùng chỗ.
+func _cancel_gesture() -> void:
+	_drop()
+	_speed = Vector3.ZERO
+	_tapped_ms = -SAME_SPOT_MS
+	_tapped_ground = false
+	_passed.clear()
 
 
 func _on_touch(touch: InputEventScreenTouch) -> void:
@@ -165,11 +174,14 @@ func _on_touch(touch: InputEventScreenTouch) -> void:
 	if not _fingers.has(touch.index):
 		return
 	_fingers.erase(touch.index)
+	if touch.canceled:
+		_cancel_gesture()
+		return
 	var carried_here: bool = _carrying
 	_drop()
 	if not _fingers.is_empty():
 		return
-	if not _dragging and not touch.canceled:
+	if not _dragging:
 		_tap(touch.position)
 	elif not _pinched and not painting and not carried_here:
 		_coast()
