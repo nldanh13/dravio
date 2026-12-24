@@ -4,6 +4,8 @@ extends RefCounted
 ## Chỉ vẽ gen người chơi đã biết; gen chưa biết và gen thường giữ hình gốc của loài. Chỉ để nhìn, không đổi cỡ thân hay sức mạnh.
 
 const SHADER: Shader = preload("res://shaders/dragon_genes.gdshader")
+## Cho model của họa sĩ, có ảnh màu.
+const PAINTED: Shader = preload("res://shaders/dragon_genes_painted.gdshader")
 const PLAIN: Array[String] = ["", "standard", "palette_a"]
 const BOTH: String = "palette_a+palette_b"
 const GENES: Array[String] = ["base_color", "secondary_color", "eye_color", "pattern_a", "pattern_b", "scale_a", "scale_b", "horn", "tail", "vfx"]
@@ -28,10 +30,18 @@ static func dress(skeleton: Skeleton3D, body: MeshInstance3D, species_id: String
 		skeleton.set_bone_pose_scale(skeleton.find_bone("tip"), Vector3.ONE * (look["tail"] as float))
 	if not GENES.any(func(gene: String) -> bool: return gene != "horn" and gene != "tail" and _differs(genes, gene)):
 		return null
+	var plain: StandardMaterial3D = body.material_override
 	var skin: ShaderMaterial = ShaderMaterial.new()
 	skin.shader = SHADER
+	if plain.rim_enabled:
+		skin.shader = PAINTED
+		skin.set_shader_parameter(&"albedo_texture", plain.albedo_texture)
+		skin.set_shader_parameter(&"roughness_texture", plain.roughness_texture)
+		skin.set_shader_parameter(&"roughness", plain.roughness)
+		skin.set_shader_parameter(&"rim_light", plain.rim)
+		skin.set_shader_parameter(&"rim_tint", plain.rim_tint)
 	# Rồng đã tiến hóa ngả màu cả thân; giữ nguyên sắc ngả ấy.
-	skin.set_shader_parameter(&"tint", (body.material_override as StandardMaterial3D).albedo_color)
+	skin.set_shader_parameter(&"tint", plain.albedo_color)
 	var back: Color = body.get_meta("skin")
 	var belly: Color = body.get_meta("belly")
 	_paint(skin, &"skin", back, look["base"], genes.get("base_color", ""), look["base_share"])
