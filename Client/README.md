@@ -69,7 +69,9 @@ godot --headless --path Client -s res://tools/build_models.gd -- DRG_001 BLD_001
 
 Gen ngoại hình vẽ lên model lúc chơi: `scripts/world/gene_look.gd` và `shaders/dragon_genes.gdshader`. Model mang sẵn vùng màu ở alpha của màu đỉnh, chỗ trên thân ở UV, và hai xương `horns`, `tip` để kéo dài sừng và chót đuôi, hai xương `eyes`, `lids` để nhắm mắt; model của họa sĩ thay vào cũng cần những thứ này.
 
-Rồng đứng đâu, làm gì trên đảo: `domain/mood_rules.gd` (dáng theo trạng thái máy chủ), `world/island_paths.gd` (đường đi, chỗ làm), `world/dragon_view.gd` (hành vi).
+Rồng đứng đâu, làm gì trên đảo: `domain/mood_rules.gd` (dáng theo trạng thái máy chủ), `world/island_paths.gd` (đường đi, chỗ làm), `world/dragon_view.gd` (hành vi), `domain/kin_rules.gd` (ai là người nhà của ai), `domain/temper_rules.gd` (tính cách).
+
+Ảnh nhỏ của rồng đang nuôi chụp từ model này bằng `scripts/ui/portraits.gd`: gọi `UiKit.dragon(dragon, cỡ)` hoặc `Portraits.image(dragon, cỡ)`, không dùng `UiKit.portrait` (ảnh chung của loài).
 
 Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 

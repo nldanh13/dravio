@@ -3559,6 +3559,10 @@
   "Hoa văn B",
   "Pattern B"
  ],
+ "ui.gene.personality": [
+  "Tính cách",
+  "Personality"
+ ],
  "ui.gene.potentials": [
   "Tiềm năng",
   "Potential"
@@ -3614,6 +3618,30 @@
  "ui.gene.tail": [
   "Đuôi",
   "Tail"
+ ],
+ "ui.gene.temper.activity.0": [
+  "Điềm tĩnh",
+  "Calm"
+ ],
+ "ui.gene.temper.activity.1": [
+  "Vừa phải",
+  "Balanced"
+ ],
+ "ui.gene.temper.activity.2": [
+  "Hiếu động",
+  "Lively"
+ ],
+ "ui.gene.temper.sociability.0": [
+  "Nhút nhát",
+  "Shy"
+ ],
+ "ui.gene.temper.sociability.1": [
+  "Vừa phải",
+  "Balanced"
+ ],
+ "ui.gene.temper.sociability.2": [
+  "Thân thiện",
+  "Friendly"
  ],
  "ui.gene.tree": [
   "Xem phả hệ",
