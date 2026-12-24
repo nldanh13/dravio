@@ -20,6 +20,15 @@ const COMBAT: String = "combat"
 const GUARDS: Dictionary[String, String] = {"POI_020": "PVE_005", "POI_021": "PVE_013"}
 
 
+## Một chặng của đường bay, để người chơi thấy vì sao mất chừng ấy thời gian.
+class Leg extends RefCounted:
+	var from: String = ""
+	var to: String = ""
+	var sea: bool = true
+	var tiles: float = 0.0
+	var seconds: int = 0
+
+
 static func is_open(state: IslandState) -> bool:
 	return state.world.enabled and state.account.tutorial_done and state.account.hq_level >= HQ_MIN
 
@@ -46,8 +55,32 @@ static func needs_scan(poi: WorldCatalog.Poi, state: IslandState) -> bool:
 
 
 ## Rồng bay 30 ô mỗi giờ, nghiên cứu Tốc độ hành trình làm nhanh hơn.
+static func seconds_per_tile(state: IslandState) -> float:
+	return 120.0 * 100.0 / (100 + ResearchRules.total(SPEED, state))
+
+
 static func travel_seconds(poi: WorldCatalog.Poi, state: IslandState) -> int:
-	return ceili(WorldCatalog.p2().length(WorldCatalog.p2().path_to(poi.id)) * 120.0 * 100.0 / (100 + ResearchRules.total(SPEED, state)))
+	return ceili(WorldCatalog.p2().length(WorldCatalog.p2().path_to(poi.id)) * seconds_per_tile(state))
+
+
+## Chia [param seconds] của cả đường cho từng chặng theo số ô; cộng lại luôn đúng bằng tổng.
+static func legs(path: PackedStringArray, seconds: int) -> Array[Leg]:
+	var catalog: WorldCatalog = WorldCatalog.p2()
+	var whole: float = maxf(catalog.length(path), 0.001)
+	var out: Array[Leg] = []
+	var flown: float = 0.0
+	var spent: int = 0
+	for i: int in range(1, path.size()):
+		var leg: Leg = Leg.new()
+		leg.from = path[i - 1]
+		leg.to = path[i]
+		leg.sea = catalog.is_sea(leg.from, leg.to)
+		leg.tiles = catalog.tiles_between(leg.from, leg.to)
+		flown += leg.tiles
+		leg.seconds = roundi(seconds * flown / whole) - spent
+		spent += leg.seconds
+		out.append(leg)
+	return out
 
 
 ## Việc đoàn làm được ở điểm này, rỗng nếu không có.

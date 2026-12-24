@@ -235,6 +235,45 @@ func test_skills() -> void:
 			equal(def.values.size(), SkillRules.max_level(), def.id)
 
 
+func test_stats_after_a_gear_change() -> void:
+	var state: IslandState = _state()
+	var dragon: DragonState = state.dragon("DRG_A4")
+	var spare: GearState = GearState.new()
+	spare.id = "SPARE"
+	spare.def_id = "GEA_001"
+	spare.enhance = 5
+	state.gear.clear()
+	state.gear.append(spare)
+	dragon.stats = null
+	equal(StatRules.after(state, dragon, spare), -1, "no numbers yet")
+	dragon.stats = DragonState.Stats.new()
+	dragon.stats.atk = 100
+	dragon.stats.body = {"hp": 1, "atk": 100, "def": 1}
+	dragon.stats.gear = {"hp": 0, "atk": 0, "def": 0}
+	equal(StatRules.after(state, dragon, spare), 110, "10.4 counts as 10")
+	check(StatRules.is_exact(dragon, "atk"), "nothing in percent")
+	dragon.stats.atk = 120
+	equal(StatRules.bonus(dragon.stats, "atk"), 20)
+	equal(StatRules.after(state, dragon, spare), 132, "the 20% counts over the gear too")
+	spare.def_id = "GEA_003"
+	equal(StatRules.after(state, dragon, spare), -1, "speed is not a battle number")
+
+
+func test_stats_after_an_evolution() -> void:
+	var dragon: DragonState = _state().dragon("DRG_A4")
+	var node: Catalog.Evolution = Catalog.p1().evolutions[0]
+	dragon.form = ""
+	dragon.stats = null
+	equal(StatRules.evolved(dragon, node, "atk"), -1, "no numbers yet")
+	dragon.stats = DragonState.Stats.new()
+	dragon.stats.atk = 110
+	dragon.stats.body = {"hp": 1, "atk": 100, "def": 1}
+	dragon.stats.gear = {"hp": 0, "atk": 10, "def": 0}
+	equal(StatRules.evolved(dragon, node, "atk"), 110 + node.gains["atk"], "the form counts over the body, not the gear")
+	dragon.form = node.id
+	equal(StatRules.evolved(dragon, node, "atk"), -1, "it already has its form")
+
+
 func test_gear() -> void:
 	var state: IslandState = _state()
 	var def: Catalog.Gear = Catalog.p1().gear("GEA_001")

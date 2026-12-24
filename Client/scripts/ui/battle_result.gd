@@ -46,6 +46,9 @@ func rebuild() -> void:
 	content.add_child(UiKit.label(time if _battle.win else time + "  ·  " + PveRules.loss_left(_battle), "SoftLabel" if _battle.win else "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	var detail: VBoxContainer = UiKit.column(12)
 	_summary(detail)
+	if not _archived and MasteryRules.is_open(Session.state):
+		_learned(detail)
+	_reacted(detail)
 	detail.add_child(UiKit.panel("CardPanel", _table()))
 	var scroll: ScrollContainer = UiKit.scroll(detail)
 	content.add_child(scroll)
@@ -88,6 +91,27 @@ func _summary(content: VBoxContainer) -> void:
 	if left == 0:
 		turns += " · " + I18n.t("ui.result.renews", {"t": I18n.duration(PveProgress.renews_in(now))})
 	content.add_child(UiKit.label(turns, "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
+
+
+## Những con đã ra đòn vừa quen tay hơn với nguyên tố của mình; con đã tới trần thì không nhận thêm.
+func _learned(content: VBoxContainer) -> void:
+	for id: String in _battle.team:
+		var dragon: DragonState = Session.state.dragon(id)
+		if dragon != null and Session.state.mastery.has(id) and MasteryRules.level(dragon, Session.state) < MasteryRules.cap(dragon):
+			content.add_child(UiKit.label(I18n.t("ui.mastery.learned", {"n": str(MasteryRules.gain(_battle.win))}), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
+			return
+
+
+## Các phản ứng nguyên tố đội mình đã tạo; trận cũ chưa có thì không hiện gì.
+func _reacted(content: VBoxContainer) -> void:
+	var parts: PackedStringArray = []
+	var played: Dictionary[String, int] = StatusRules.played(_battle)
+	for id: String in played:
+		parts.append("%s ×%d" % [StatusRules.title(id), played[id]])
+	if not parts.is_empty():
+		var line: Label = UiKit.paragraph(I18n.t("ui.status.played", {"list": " · ".join(parts)}), "SoftLabel", 780)
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		content.add_child(line)
 
 
 ## Trứng là món lớn nên nói rõ nó nằm ở đâu: kho trứng, hay hộp thư khi kho đã đầy.

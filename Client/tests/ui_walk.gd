@@ -357,7 +357,7 @@ func _pve() -> void:
 	Router.open("dragon", {"id": fighter.id})
 	await _wait(0.4)
 	await _shot("pve_profile")
-	Router.close()
+	Router.clear()
 	await _wait(0.2)
 	if Router.depth() != 0 or not get_viewport().get_camera_3d() is IslandCamera:
 		_fail("Going home did not return to the island")
@@ -434,6 +434,15 @@ func _todo() -> void:
 	await _until(func() -> bool: return QuestRules.claimable("main", Session.state).is_empty(), "Claim all left rewards behind")
 	await _wait(0.2)
 	await _shot("todo_claimed")
+	var quests: QuestScreen = _find(func(node: Node) -> bool: return node is QuestScreen)
+	quests._select("daily")
+	await _wait(0.2)
+	await _press(I18n.t("ui.quest.claim"))
+	await _until(func() -> bool: return not QuestRules.claimed("daily", Session.state).is_empty(), "The daily reward was not claimed")
+	await _wait(0.2)
+	await _shot("todo_daily")
+	quests._select("main")
+	await _wait(0.2)
 	await _press(I18n.t("ui.quest.go"))
 	await _wait(0.8)
 	await _shot("todo_go")
@@ -940,6 +949,18 @@ func _research() -> void:
 	await _press(I18n.t("ui.research.tab.totals"))
 	await _wait(0.2)
 	await _shot("research_totals")
+	var stat: String = ""
+	for tech: ResearchCatalog.Tech in ResearchCatalog.p2().techs:
+		if stat.is_empty() and not tech.effects.is_empty() and ResearchRules.total(tech.effects[0].stat, Session.state) > 0 and ResearchRules.next_giving(tech.effects[0].stat, Session.state) != null:
+			stat = tech.effects[0].stat
+	if not stat.is_empty():
+		var wanted: String = ResearchRules.next_giving(stat, Session.state).id
+		await _press_named(I18n.t("ui.research.stat." + stat))
+		await _wait(0.3)
+		var academy: ResearchScreen = _find(func(node: Node) -> bool: return node is ResearchScreen)
+		if academy._picked != wanted:
+			_fail("A total did not lead to the research that raises it")
+		await _shot("research_jump")
 	await _press(I18n.t("ui.spec.finish"))
 	await _until(func() -> bool: return Session.state.research.level_of("TEC_002") == 1, "A level this short should end for free")
 	await _wait(0.3)
@@ -986,6 +1007,17 @@ func _hurry_research() -> void:
 	await _until(func() -> bool:
 		var slot: ResearchState.Slot = ResearchRules.slots(Session.state)[0]
 		return Session.state.item_count(item.id) < have and slot.end_at < job.end_at, "The speedup did not shorten the research")
+	Router.clear()
+	await _wait(0.3)
+	Router.open("hatch")
+	await _wait(0.4)
+	await _shot("hatch_locked")
+	var opener: ResearchCatalog.Tech = ResearchRules.next_giving("hatch_slots", Session.state)
+	await _press_named(I18n.t("ui.hatch.slot_locked", {"tech": ResearchRules.name_of(opener.id)}))
+	await _wait(0.4)
+	await _shot("hatch_research")
+	if Router.current() != "research":
+		_fail("A locked nest should lead to its research")
 
 
 ## Dời nông trại hai lần: bỏ giữa chừng thì về chỗ cũ, đặt xuống thì máy chủ giữ chỗ mới.
@@ -1585,7 +1617,53 @@ func _team() -> void:
 		_fail("The target was not chosen")
 	await _wait(0.2)
 	await _shot("team_ready")
+	var kin: PackedStringArray = []
+	for dragon: DragonState in Session.state.dragons:
+		if dragon.element == element and PveRules.blocked_key(dragon, Session.server_now()).is_empty() and kin.size() < 3:
+			kin.append(dragon.id)
+	screen._use(PveRules.full_lineup(kin))
+	await _wait(0.3)
+	await _shot("team_synergy")
+	if MasteryRules.synergies([Session.state.dragon(kin[0]), Session.state.dragon(kin[1])] as Array[DragonState]).is_empty():
+		_fail("Two dragons of one element gain nothing")
+	await _reactions(screen)
 	Router.clear()
+	if Session.state.mastery.is_empty():
+		_fail("The seeded dragon learned nothing about its element")
+		return
+	Router.open("dragon", {"id": Session.state.mastery.keys()[0], "tab": "genes"})
+	await _wait(0.6)
+	await _shot("team_mastery")
+	Router.clear()
+
+
+## Xếp đội có cặp phản ứng rồi mở bảng trạng thái.
+func _reactions(screen: PvePrepScreen) -> void:
+	var mixed: PackedStringArray = []
+	var elements: PackedStringArray = []
+	for dragon: DragonState in Session.state.dragons:
+		if mixed.size() < 5 and not elements.has(dragon.element) and PveRules.blocked_key(dragon, Session.server_now()).is_empty():
+			mixed.append(dragon.id)
+			elements.append(dragon.element)
+	screen._use(PveRules.full_lineup(mixed))
+	await _wait(0.3)
+	if StatusRules.reactions(screen._team()).is_empty():
+		_fail("The mixed team sets off no reaction: " + ",".join(elements))
+	await _press(screen._marks.text)
+	await _wait(0.4)
+	await _shot("team_reactions")
+	await _press_dialog(I18n.t("ui.btn.close"))
+	await _press(I18n.t("ui.prep.fight"))
+	await _until(func() -> bool: return Router.current() == "battle", "The mixed team did not start its battle")
+	# Chờ tới trạng thái đầu tiên của trận này, nếu có.
+	for event: BattleState.Event in Session.state.pve.history[0].outcome.events:
+		if StatusRules.is_mark(event):
+			await _wait(float(event.tick) / BattleReplay.TICKS_PER_SECOND / Settings.battle_speed + 0.15)
+			await _shot("team_marked")
+			break
+	await _press(I18n.t("ui.replay.skip"))
+	await _wait(0.4)
+	await _shot("team_result")
 
 
 func _slot_at(number: int) -> Vector2:
@@ -1774,6 +1852,46 @@ func _forge() -> void:
 	await _wait(0.4)
 	await _shot("forge_bag")
 	Router.clear()
+	await _plain_fang()
+
+
+## Con số "sau khi đổi" ở màn Trang bị phải đúng bằng số máy chủ trả về sau khi mặc.
+func _plain_fang() -> void:
+	var spare: GearState = null
+	for item: GearState in Session.state.gear:
+		if item.def_id == "GEA_001" and item.dragon_id.is_empty():
+			spare = item
+	if spare == null:
+		_fail("The seeded save should hold a wooden fang")
+		return
+	var id: String = Session.state.dragons[0].id
+	var def: Catalog.Gear = Catalog.p1().gear(spare.def_id)
+	await _wait(0.3)
+	Router.open("dragon", {"id": id})
+	await _wait(0.4)
+	await _press_named(I18n.t("ui.stat.source.title"))
+	await _wait(0.3)
+	await _shot("stat_sources")
+	await _press_dialog(I18n.t("ui.btn.close"))
+	await _press(I18n.t("ui.dprof.tab.gear"))
+	await _wait(0.3)
+	await _press_named("%s +%d, %s" % [I18n.name_of(def.name), spare.enhance, DragonGearTab.stat_text(def, spare.enhance)])
+	await _wait(0.3)
+	var expected: int = StatRules.after(Session.state, Session.state.dragon(id), spare)
+	await _shot("stat_preview")
+	await _press(I18n.t("ui.gear.equip"))
+	await _until(func() -> bool: return Session.state.gear_by_id(spare.id).dragon_id == id, "The fang was not worn")
+	var stats: DragonState.Stats = Session.state.dragon(id).stats
+	if absi(stats.atk - expected) > (0 if StatRules.bonus(stats, "atk") == 0 else 3):
+		_fail("The preview said %d attack, the server says %d" % [expected, stats.atk])
+	if stats.gear["atk"] <= 0:
+		_fail("The worn fang is missing from the stat sources")
+	await _press(I18n.t("ui.dprof.tab.overview"))
+	await _wait(0.2)
+	await _press_named(I18n.t("ui.stat.source.title"))
+	await _wait(0.3)
+	await _shot("stat_sources_worn")
+	Router.clear()
 
 
 func _evolve() -> void:
@@ -1867,8 +1985,15 @@ func _claim_form() -> void:
 	Router.open("dragon", {"id": id, "tab": "evo"})
 	await _wait(0.5)
 	await _shot("evolve_ready")
+	var before: DragonState = Session.state.dragon(id)
+	var node: Catalog.Evolution = Catalog.p1().evolution(EvolutionRules.running_of(before, Session.state).node)
 	await _press(I18n.t("ui.evo.claim"))
 	await _until(func() -> bool: return not Session.state.dragon(id).form.is_empty(), "The new form was not given")
+	for stat: String in StatRules.SPLIT:
+		var promised: int = StatRules.evolved(before, node, stat)
+		var given: int = StatRules.total(Session.state.dragon(id).stats, stat)
+		if absi(promised - given) > (0 if StatRules.is_exact(before, stat) else 3):
+			_fail("The screen promised %d %s, the server gave %d" % [promised, stat, given])
 	await _wait(0.6)
 	await _shot("evolve_done")
 	await _press(I18n.t("ui.dprof.tab.overview"))
@@ -2195,6 +2320,14 @@ func _expedition() -> void:
 	map.look_at_point(WorldMap.place(Vector2(27, 4)))
 	await _wait(0.2)
 	await _shot("world_farthest")
+	# Đường nhiều chặng: số trên bản đồ, và hai vòng tầm bay quanh bến.
+	map._sheet.show_state(Session.state, "POI_005")
+	map.centre_on("POI_020")
+	await _wait(0.2)
+	await _shot("world_legs")
+	map.look_at_point(WorldMap.place(Vector2(6, 8)))
+	await _wait(0.2)
+	await _shot("world_rings")
 	Router.clear()
 
 
@@ -2218,6 +2351,16 @@ func _trip(id: String, job: String) -> void:
 	await _until(func() -> bool: return Session.state.world.missions.size() == 1 and Router.current() == "world", "The team did not leave")
 	if _failed:
 		return
+	map = _find(func(node: Node) -> bool: return node is WorldMap)
+	map.set_overview(true)
+	await _wait(0.2)
+	await _press_named(I18n.t("ui.world.filter_mine"))
+	await _wait(0.2)
+	await _shot("world_mine_" + job)
+	if not is_equal_approx(map._markers[id].modulate.a, 1.0) or map._markers["POI_002"].modulate.a > 0.5:
+		_fail("Only the place my team flies to should stay bright")
+	map.set_overview(false)
+	await _wait(0.2)
 	await _wait(1.2)
 	await _shot("world_flying_" + job)
 	var flight: WorldState.Flight = Session.state.world.missions[0]

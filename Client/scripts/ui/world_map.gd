@@ -12,6 +12,10 @@ const FLIGHT_STEP: float = 0.5
 const DOT: float = 0.5
 ## Chạm trong khoảng này quanh một điểm, tính theo px của bản đồ, là chọn điểm đó.
 const REACH: float = 130.0
+## Loại lọc của nơi đang có đoàn mình.
+const MINE: String = "mine"
+## Vòng tầm bay quanh bến, tính bằng phút bay thẳng.
+const RINGS: Array[int] = [15, 30]
 ## Hai ngón chụm hoặc mở quá mức này thì đổi cách nhìn.
 const PINCH: float = 1.25
 
@@ -28,6 +32,7 @@ var _spread: float = 0.0
 ## Vừa dùng hai ngón: cú nhấc tay cuối không phải là cú chạm.
 var _pinched: bool = false
 var _mini: Mini
+var _legend: Legend
 var _markers: Dictionary[String, WorldMarker] = {}
 var _flights: Dictionary[String, FlightIcon] = {}
 var _centred: String = ""
@@ -63,6 +68,8 @@ func _init() -> void:
 		_sheet.add_child(marker)
 	_mini = Mini.new(self)
 	add_child(_mini)
+	_legend = Legend.new(_mini.custom_minimum_size.y + 24)
+	add_child(_legend)
 	var home: Button = UiKit.button(I18n.t("ui.world.home"), centre_on.bind(WorldCatalog.HOME))
 	home.name = "Home"
 	home.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -117,6 +124,7 @@ func refresh(state: IslandState, chosen: String, now: int) -> void:
 		_flights[flight.id].show_flight(flight, state)
 	_move_flights()
 	_mini.queue_redraw()
+	_legend.queue_redraw()
 
 
 ## Đưa một điểm vào giữa khung nhìn.
@@ -147,6 +155,7 @@ func set_overview(on: bool, at: Vector2 = Vector2.INF) -> void:
 	_filter = ""
 	_fit()
 	_mini.visible = not on
+	_legend.visible = not on
 	_whole.text = I18n.t("ui.world.near" if on else "ui.world.whole")
 	_apply_filter()
 	_move_flights()
@@ -192,10 +201,18 @@ func _draw_filters(state: IslandState) -> void:
 	for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
 		if ExpeditionRules.is_known(poi, state) and not poi.filter().is_empty() and not kinds.has(poi.filter()):
 			kinds.append(poi.filter())
+	if not state.world.missions.is_empty():
+		kinds.append(MINE)
+	elif _filter == MINE:
+		_filter = ""
 	for kind: String in kinds:
-		var picture: Control = Glyph.new("sword", Palette.DANGER, 40) if kind == WorldCatalog.GUARDED else UiKit.image(Art.resource_icon(kind), 40)
+		var picture: Control
+		match kind:
+			MINE: picture = UiKit.image(Art.hud("dragons"), 40)
+			WorldCatalog.GUARDED: picture = Glyph.new("sword", Palette.DANGER, 40)
+			_: picture = UiKit.image(Art.resource_icon(kind), 40)
 		var node: Button = UiKit.cell(picture, _toggle_filter.bind(kind), kind == _filter, 12)
-		node.accessibility_name = I18n.t("ui.world.filter_guarded") if kind == WorldCatalog.GUARDED else I18n.t("res." + kind)
+		node.accessibility_name = I18n.t("ui.world.filter_mine") if kind == MINE else I18n.t("ui.world.filter_guarded") if kind == WorldCatalog.GUARDED else I18n.t("res." + kind)
 		_filters.add_child(node)
 	_apply_filter()
 
@@ -210,7 +227,7 @@ func _apply_filter() -> void:
 	_filters.visible = _overview and _filters.get_child_count() > 0
 	for id: String in _markers:
 		var marker: WorldMarker = _markers[id]
-		var hit: bool = _filter.is_empty() or marker.is_known() and marker.poi.filter() == _filter
+		var hit: bool = _filter.is_empty() or (marker.is_mine() if _filter == MINE else marker.is_known() and marker.poi.filter() == _filter)
 		marker.modulate.a = 1.0 if hit else 0.3
 
 
@@ -290,6 +307,7 @@ class Sheet extends Control:
 			queue_redraw()
 	var _known: Dictionary[String, bool] = {}
 	var _path: PackedStringArray = []
+	var _seconds: float = 120.0
 
 	func _init() -> void:
 		size = WorldMap.sheet_size()
@@ -305,6 +323,7 @@ class Sheet extends Control:
 		for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
 			if ExpeditionRules.is_known(poi, state):
 				_known[poi.id] = true
+		_seconds = ExpeditionRules.seconds_per_tile(state)
 		_path = WorldCatalog.p2().path_to(chosen) if not chosen.is_empty() else PackedStringArray()
 		queue_redraw()
 
@@ -315,12 +334,36 @@ class Sheet extends Control:
 		_land(1.0, 70.0, Palette.SAND)
 		_land(0.84, 54.0, Color.TRANSPARENT)
 		_area_names()
+		if not overview:
+			_rings()
 		for route: WorldCatalog.Route in WorldCatalog.p2().routes:
 			if _known.has(route.from) and _known.has(route.to):
 				_dash(_at(route.from), _at(route.to), Palette.PANEL if route.sea else Palette.WOOD, 4.0)
 		for i: int in range(1, _path.size()):
 			_dash(_at(_path[i - 1]), _at(_path[i]), Palette.WOOD_DARK, 9.0)
 			_dash(_at(_path[i - 1]), _at(_path[i]), Palette.HONEY, 6.0)
+		if not overview and _path.size() > 2:
+			for i: int in range(1, _path.size()):
+				_number(i, (_at(_path[i - 1]) + _at(_path[i])) / 2)
+
+	## Số chặng, trùng với bảng chặng lúc chuẩn bị đoàn.
+	func _number(value: int, at: Vector2) -> void:
+		draw_circle(at, 17, Palette.WOOD_DARK, true, -1.0, true)
+		draw_circle(at, 14, Palette.HONEY, true, -1.0, true)
+		draw_string(get_theme_font("font", "NumberLabel"), at + Vector2(-15, 7), str(value), HORIZONTAL_ALIGNMENT_CENTER, 30, 20, Palette.TEXT)
+
+	## Nơi bay thẳng tới được trong 15 và 30 phút. Đường thật đi theo luồng nên có thể lâu hơn.
+	func _rings() -> void:
+		var home: Vector2 = _at(WorldCatalog.HOME)
+		var font: Font = get_theme_font("font", "SceneLabel")
+		for minutes: int in WorldMap.RINGS:
+			var reach: float = minutes * 60 / _seconds * WorldMap.TILE / sqrt(2.0)
+			for i: int in 90:
+				var from: float = TAU * i / 90
+				var to: float = from + TAU / 180
+				draw_line(home + Vector2(cos(from), sin(from) / 2) * reach, home + Vector2(cos(to), sin(to) / 2) * reach, Color(Palette.PANEL, 0.75), 2.5, true)
+			var text: String = I18n.t("ui.world.ring", {"n": str(minutes)})
+			draw_string(font, home + Vector2(cos(1.4), sin(1.4) / 2) * reach + Vector2(8, 26), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Palette.PANEL)
 
 	## Đảo là các gò quanh mỗi điểm, nối nhau dọc tuyến đất. Màu trong suốt nghĩa là cỏ theo vùng cảnh.
 	func _land(reach: float, neck: float, color: Color) -> void:
@@ -384,6 +427,33 @@ class FlightIcon extends PanelContainer:
 		scale = Vector2.ONE * shown
 		# Bay cao hơn đường một chút để không che điểm đang tới.
 		position = WorldMap.along(_flight.path, _flight.progress(now)) - Vector2(size.x / 2, size.y + 26)
+
+
+## La bàn và thước: lưới nhìn nghiêng nên hướng bắc chếch lên phải. Chỉ để đọc, chạm lọt xuống bản đồ.
+class Legend extends Control:
+	const TILES: int = 2
+
+	func _init(above: float) -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		custom_minimum_size = Vector2(Mini.WIDTH, 92)
+		set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+		position += Vector2(14, -above)
+
+	func _draw() -> void:
+		var font: Font = get_theme_font("font", "SceneLabel")
+		var middle: Vector2 = Vector2(30, 46)
+		var north: Vector2 = Vector2(2, -1).normalized()
+		var side: Vector2 = north.orthogonal() * 7
+		draw_rect(Rect2(Vector2.ZERO, size), Palette.WOOD_DARK)
+		draw_colored_polygon([middle + north * 18, middle + side, middle - side], Palette.DANGER.lightened(0.25))
+		draw_colored_polygon([middle - north * 18, middle + side, middle - side], Palette.PANEL)
+		draw_string(font, middle + north * 25 + Vector2(-8, 4), I18n.t("ui.world.north"), HORIZONTAL_ALIGNMENT_CENTER, 16, 17, Palette.TEXT_SCENE)
+		# Thước chạy theo trục đông của lưới, đúng tỉ lệ bản đồ.
+		var from: Vector2 = Vector2(57, 12)
+		var to: Vector2 = from + Vector2(WorldMap.TILE / 2, WorldMap.TILE / 4) * TILES
+		draw_line(from, to, Palette.PANEL, 4.0, true)
+		var time: String = I18n.duration(roundi(TILES * ExpeditionRules.seconds_per_tile(Session.state)))
+		draw_string(font, Vector2(98, 22), I18n.t("ui.world.scale", {"n": str(TILES), "t": time}), HORIZONTAL_ALIGNMENT_LEFT, size.x - 102, 16, Palette.TEXT_SCENE)
 
 
 ## Bản đồ nhỏ: chấm các điểm và khung đang xem. Chạm để nhảy tới.

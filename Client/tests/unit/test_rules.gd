@@ -356,7 +356,7 @@ func test_first_evolution() -> void:
 	check(not EvolutionRules.can_start(dragon, guardian, state), "level")
 	dragon.level = 15
 	state.balances["food"] = 1499
-	equal(EvolutionRules.reason(dragon, state), I18n.error_text("INSUFFICIENT"))
+	equal(EvolutionRules.reason(dragon, state), I18n.t("ui.bld.short", {"what": "1 " + I18n.t("res.food").to_lower()}))
 	state.balances["food"] = 1500
 	equal(EvolutionRules.refund(), {"food": 750, "gold": 500} as Dictionary[String, int])
 	var plain: int = EvolutionRules.level_cap(dragon)
