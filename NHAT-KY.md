@@ -28,6 +28,12 @@
 - Mới có một sự kiện nên dùng hộp nhỏ; danh sách hai cột của S76 làm khi có sự kiện thứ hai.
 - Chữ cỡ 130% trên màn hẹp: nút Cài đặt không còn bị đẩy ra ngoài và tên công trình trong hàng chờ không bị cắt.
 
+## 24/12/2026 · Đường nhập rồng 3D từ Blender
+
+- Thả `DRG_xxx.glb` vào `Client/art/dragons/` là thành model trong game, có kiểm hướng, xương, số tam giác và cỡ ảnh. Tệp lỗi không ghi đè model đang dùng.
+- Xuất được sáu khung xương mẫu để họa sĩ bắt đầu. Hướng dẫn ở [Nhập rồng 3D](Docs/NHAP-RONG-3D.md).
+- Đã thử với một Rồng Mộc thử nghiệm xuất từ Blender, trên đảo và trong trận. Model trong game chưa đổi, vì chưa có tệp của họa sĩ.
+
 ## 24/12/2026 · Trứng, vật phẩm và trang bị có hình riêng
 
 - 30 trứng theo màu và hoa văn của từng loài: chấm, vòng, sọc, vảy, trơn. Nhìn vỏ là đoán được loài sắp nở.

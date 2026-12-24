@@ -68,7 +68,9 @@ Màu, sừng, đuôi của từng loài nằm ở `tools/models/dragon_specs.gd`
 godot --headless --path Client -s res://tools/build_models.gd -- DRG_001 BLD_001
 ```
 
-Gen ngoại hình vẽ lên model lúc chơi: `scripts/world/gene_look.gd` và `shaders/dragon_genes.gdshader`. Model mang sẵn vùng màu ở alpha của màu đỉnh, chỗ trên thân ở UV, và hai xương `horns`, `tip` để kéo dài sừng và chót đuôi, hai xương `eyes`, `lids` để nhắm mắt; model của họa sĩ thay vào cũng cần những thứ này.
+Gen ngoại hình vẽ lên model lúc chơi: `scripts/world/gene_look.gd` và `shaders/dragon_genes.gdshader`. Model mang sẵn vùng màu ở alpha của màu đỉnh, chỗ trên thân ở UV, và hai xương `horns`, `tip` để kéo dài sừng và chót đuôi, hai xương `eyes`, `lids` để nhắm mắt.
+
+Model của họa sĩ: thả `DRG_xxx.glb` vào `art/dragons/`, `tools/import_dragon.gd` tự đổi thành model trong game. Quy ước ở [Nhập rồng 3D](../Docs/NHAP-RONG-3D.md).
 
 Rồng đứng đâu, làm gì trên đảo: `domain/mood_rules.gd` (dáng theo trạng thái máy chủ), `world/island_paths.gd` (đường đi, chỗ làm), `world/dragon_view.gd` (hành vi), `domain/kin_rules.gd` (ai là người nhà của ai), `domain/temper_rules.gd` (tính cách).
 
