@@ -15,6 +15,7 @@ assert.deepEqual(expression.founder_sampling.biology, [5, 5, 5]);
 assert.equal(expression.biology.growth.formula, 'base_stage_seconds * (1.15 - 0.03*p)');
 assert.equal(expression.biology.energy_recovery.formula, '15 * (0.85 + 0.03*p)');
 assert.equal(b.growth.stage_transition_requires_server_tick, true);
+assert.deepEqual([b.growth.catalyst_item_id, b.growth.no_effect_no_consume], ['ITM_087', true]);
 assert.deepEqual(b.range, [0, 100]);
 assert.equal(b.health.conservation_delta_hour, -1);
 assert.equal(b.preserved_roster.reset_last_evaluated_at_on_exit, true);
@@ -42,6 +43,9 @@ const fields = {
   // The herd eats by itself (D06-Detail §2.4).
   FeedBelow: b.auto_feed.trigger_hunger_below, FeedTo: b.auto_feed.target_hunger,
   FeedReservePercent: b.auto_feed.reserve_protected_food_fraction * 100,
+  // The Growth Catalyst ITM_087 (D06.29).
+  CatalystSeconds: b.growth.catalyst_reduce_seconds, CatalystPercent: b.growth.catalyst_max_fraction * 100,
+  SpeedupPercent: b.growth.speedup_max_fraction * 100,
 };
 assert.deepEqual([b.auto_feed.enabled, b.auto_feed.priority], [true, ['conservation', 'hungry', 'working', 'baby', 'other']]);
 assert.equal(b.age_activity.adult.production, 1);

@@ -79,7 +79,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (25 if kind == KIND_STATE else 2):
+	if version < 1 or version > (26 if kind == KIND_STATE else 2):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -254,6 +254,18 @@ static func _island(r: WireReader, version: int) -> IslandState:
 		s.scrolls_enabled = r.flag()
 	if version >= 25:
 		s.more_weekly = r.flag()
+	if version >= 26:
+		for i: int in r.count():
+			if r.failed:
+				break
+			var young: DragonState = s.any_dragon(r.text())
+			r.i32() # đã rút bao nhiêu, máy chủ tự tính phần còn dùng được
+			var grows_at: int = r.i64()
+			var cut: int = r.i32()
+			r.check(young != null)
+			if young != null:
+				young.grows_at = grows_at
+				young.catalyst_cut = cut
 	return s
 
 

@@ -317,6 +317,19 @@ func test_scrolls() -> void:
 		check(I18n.has_key("ui.skills.fx." + skill.effect), skill.effect)
 
 
+func test_growth_catalyst() -> void:
+	var state: IslandState = IslandState.new()
+	for row: Array in [["grown", 0, 0], ["late", 900, 60], ["used_up", 100, 0], ["soon", 300, 30]]:
+		var dragon: DragonState = DragonState.new()
+		dragon.id = row[0]
+		dragon.grows_at = row[1]
+		dragon.catalyst_cut = row[2]
+		state.dragons.append(dragon)
+	var ids: Array = BagRules.growing(state).map(func(dragon: DragonState) -> String: return dragon.id)
+	check(ids == ["soon", "late"], "Only dragons a catalyst still helps, the next to grow first")
+	check(BagRules.growth_payload(state.dragons[3]) == "item_id=ITM_087&quantity=1&target_id=soon", "One at a time")
+
+
 func test_more_weekly_gifts() -> void:
 	var state: IslandState = _state()
 	state.account.tutorial_done = true

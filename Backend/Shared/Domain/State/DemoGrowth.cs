@@ -21,6 +21,8 @@ namespace Dravio.Domain.State
         int _loss, _energy, _health;
         // Research in percent, copied from the island before every settlement. It is not saved with the dragon.
         int _slowerHunger, _fasterRest, _fasterGrowth;
+        // Seconds the Growth Catalyst already took off this age stage (D06.29).
+        int _catalyst;
 
         DemoGrowth(DragonState d, long now, bool preserved, (int, int, int) size)
         {
@@ -44,8 +46,8 @@ namespace Dravio.Domain.State
         {
             var g = d?.Growth;
             if (g == null || d.Age == AgeStage.Adult) return 0;
-            int duration = g.Stage(d);
-            int fedDuration = duration * (100 - Rules.WellFedPercent) / 100;
+            int duration = g.Stage(d) - g._catalyst;
+            int fedDuration = g.Stage(d) * (100 - Rules.WellFedPercent) / 100 - g._catalyst;
             return g.CanStayFed(d, Math.Max(0, fedDuration - g._elapsed)) ? fedDuration : duration;
         }
 
@@ -53,8 +55,23 @@ namespace Dravio.Domain.State
         {
             var g = d?.Growth;
             return g != null && d.Age != AgeStage.Adult &&
-                Duration(d) < g.Stage(d);
+                Duration(d) < g.Stage(d) - g._catalyst;
         }
+
+        /// <summary>Seconds one more catalyst takes off, 0 when it would do nothing (biology_rules catalyst_effect_formula).</summary>
+        public static int CatalystCut(DragonState d)
+        {
+            if (NextAt(d) == 0) return 0;
+            var g = d.Growth;
+            int whole = d.Age == AgeStage.Baby ? g._size.baby : g._size.juvenile, duration = Duration(d);
+            int cut = Math.Min(Math.Min(Rules.CatalystSeconds, g.MostCatalyst(d) - g._catalyst),
+                Math.Min(whole * Rules.SpeedupPercent / 100 - (whole - duration), duration - g._elapsed));
+            return Math.Max(0, cut);
+        }
+
+        int MostCatalyst(DragonState d) => (d.Age == AgeStage.Baby ? _size.baby : _size.juvenile) * Rules.CatalystPercent / 100;
+
+        internal static void Catalyze(DragonState d) => d.Growth._catalyst += CatalystCut(d);
 
         // Age stage length without the well-fed bonus.
         int Stage(DragonState d)
@@ -171,6 +188,7 @@ namespace Dravio.Domain.State
                 if (_elapsed < duration) continue;
                 d.Age = d.Age == AgeStage.Baby ? AgeStage.Juvenile : AgeStage.Adult;
                 _elapsed = 0;
+                _catalyst = 0;
                 _fed = d.Satiety * Hour - _loss >= WellFedMin * Hour;
             }
             return before != (d.Age, d.Satiety, d.Energy, d.Health);

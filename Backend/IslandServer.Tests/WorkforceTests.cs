@@ -92,6 +92,7 @@ internal static class WorkforceTests
         Forged(Path.Combine(root, "Trang bị bậc cao"));
         Scrolled(Path.Combine(root, "Cuộn thám hiểm"));
         MoreWeekly(Path.Combine(root, "Quà tuần thêm"));
+        Catalyst(Path.Combine(root, "Xúc tác"));
         Evolve(Path.Combine(root, "Tiến hóa"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
@@ -1274,6 +1275,58 @@ internal static class WorkforceTests
     }
 
     /// <summary>Enhancement stones for three full days and skill books for three rewarded wins, once a week each (D20-Detail §4).</summary>
+    /// <summary>ITM_087 (D06.29): half an hour a dose, a quarter of the age stage at most, never wasted.</summary>
+    static void Catalyst(string directory)
+    {
+        using var p = new Player(directory, Start);
+        Prepare(p.S, Start);
+        void Dose(string dragon, string error = null, int quantity = 1) =>
+            p.Send("UI_bag_use", "ITM_087", $"item_id=ITM_087&quantity={quantity}&target_id={dragon}", error);
+        var d = p.S.Dragon("b");
+        p.S.Inventory["ITM_087"] = 9;
+        Dose("b", "TARGET_INVALID"); // grown up
+        p.At(p.Now);
+        Require(Save(p.S)[4] == 2, "no young dragon keeps the save version");
+        string size = SpeciesCatalog.P1.Get(d.SpeciesId).Size;
+        int whole = size == "small" ? 5400 : size == "medium" ? 7200 : 10800;
+        d.Age = AgeStage.Baby;
+        d.Growth = null;
+        DemoGrowth.SetSatiety(d, 70); // no well-fed bonus
+        DemoGrowth.Begin(d, p.Now);
+        long born = p.Now;
+        p.At(p.Now + 60);
+        d = p.S.Dragon("b");
+        Require(DemoGrowth.NextAt(d) == born + whole, "the plain stage");
+        int fullness = d.Satiety; long xp = d.Exp;
+        Dose("nobody", "TARGET_INVALID"); Dose("b", "INVALID_QUANTITY", 2);
+        int left = whole / 4, doses = 0;
+        while (left > 0)
+        {
+            int cut = Math.Min(1800, left);
+            Require(DemoGrowth.CatalystCut(p.S.Dragon("b")) == cut, "what the next dose does");
+            Dose("b");
+            left -= cut; doses++;
+            Require(DemoGrowth.NextAt(p.S.Dragon("b")) == born + whole - (whole / 4 - left), "sooner by one dose");
+        }
+        d = p.S.Dragon("b");
+        Dose("b", "TARGET_INVALID");
+        Require(p.S.Inventory["ITM_087"] == 9 - doses && d.Satiety == fullness && d.Exp == xp && d.Age == AgeStage.Baby, "only the clock moves");
+        p.Reopen();
+        Require(DemoGrowth.NextAt(p.S.Dragon("b")) == born + whole * 3 / 4, "kept over a restart");
+        p.At(born + whole * 3 / 4 - 1);
+        Require(p.S.Dragon("b").Age == AgeStage.Baby, "not a second early");
+        p.At(p.Now + 1);
+        Require(p.S.Dragon("b").Age == AgeStage.Juvenile && DemoGrowth.CatalystCut(p.S.Dragon("b")) == 1800, "the next stage counts from nothing");
+        p.At(DemoGrowth.NextAt(p.S.Dragon("b")) - 100);
+        Require(DemoGrowth.CatalystCut(p.S.Dragon("b")) == 100, "no more than what is left");
+        Dose("b");
+        Require(p.S.Dragon("b").Age == AgeStage.Juvenile, "the server clock does the growing");
+        p.At(p.Now + 1);
+        Require(p.S.Dragon("b").Age == AgeStage.Adult, "grown up");
+        Dose("b", "TARGET_INVALID");
+        p.Reopen();
+    }
+
     static void MoreWeekly(string directory)
     {
         using var p = new Player(directory, Start);

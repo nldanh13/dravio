@@ -18,7 +18,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte WeeklyVersion = 25, ScrollsVersion = 24, ForgeVersion = 23, EventsVersion = 22, AchievementsVersion = 21, EvolutionQueueVersion = 20, EvolutionVersion = 19, StoryVersion = 18, GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
+        const byte GrowthVersion = 26, WeeklyVersion = 25, ScrollsVersion = 24, ForgeVersion = 23, EventsVersion = 22, AchievementsVersion = 21, EvolutionQueueVersion = 20, EvolutionVersion = 19, StoryVersion = 18, GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
         const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
@@ -60,7 +60,8 @@ namespace Dravio.Domain.State
             byte version = kind == State ? StateVersion : Original;
             if (item is IslandState island)
             {
-                if (view && island.MoreWeekly) version = WeeklyVersion;
+                if (DemoGrowth.HasClocks(island, view)) version = GrowthVersion;
+                else if (view && island.MoreWeekly) version = WeeklyVersion;
                 else if (view && island.ScrollsEnabled) version = ScrollsVersion;
                 else if (!island.Forge.IsDefault || view && island.Forge.Enabled) version = ForgeVersion;
                 else if (view && island.EventsEnabled) version = EventsVersion;
@@ -106,7 +107,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= WeeklyVersion && (view || version is not (StoryVersion or AchievementsVersion or EventsVersion or ScrollsVersion or WeeklyVersion)));
+            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= GrowthVersion && (view || version is not (StoryVersion or AchievementsVersion or EventsVersion or ScrollsVersion or WeeklyVersion)));
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -411,6 +412,7 @@ namespace Dravio.Domain.State
             }
             if (_view && _version >= ScrollsVersion) s.ScrollsEnabled = Flag(s.ScrollsEnabled);
             if (_view && _version >= WeeklyVersion) s.MoreWeekly = Flag(s.MoreWeekly);
+            if (_version >= GrowthVersion) DemoGrowth.TransferClocks(this, s, _view);
         }
 
         void Builds(IslandState s)
@@ -940,6 +942,46 @@ namespace Dravio.Domain.State
                 g._elapsed < (dragon.Age == AgeStage.Baby ? size.baby : size.juvenile) &&
                 g._loss >= 0 && g._loss < Hour && g._energy >= 0 && g._energy < Hour &&
                 g._health >= 0 && g._health < Hour);
+        }
+
+        struct Clock
+        {
+            public int Used, Cut;
+            public long At;
+        }
+
+        // A save keeps only what the catalyst took off. The player also sees when a young dragon grows up
+        // and what the next catalyst would do.
+        static bool HasClock(DragonState d, bool view) => d.Growth != null && (d.Growth._catalyst > 0 || view && NextAt(d) != 0);
+
+        internal static bool HasClocks(IslandState s, bool view)
+        {
+            foreach (var d in s.Dragons) if (HasClock(d, view)) return true;
+            foreach (var d in s.Preserved) if (HasClock(d, view)) return true;
+            return false;
+        }
+
+        internal static void TransferClocks(IslandSnapshotCodec archive, IslandState s, bool view)
+        {
+            var clocks = new Dictionary<string, Clock>();
+            if (!archive.Reading)
+                foreach (var herd in new[] { s.Dragons, s.Preserved })
+                    foreach (var d in herd)
+                        if (HasClock(d, view)) clocks[d.Id] = new Clock { Used = d.Growth._catalyst, At = NextAt(d), Cut = CatalystCut(d) };
+            archive.Map(clocks, (ref Clock clock) =>
+            {
+                archive.Field(ref clock.Used);
+                if (!view) return;
+                archive.Field(ref clock.At); archive.Field(ref clock.Cut);
+            });
+            if (!archive.Reading) return;
+            foreach (var pair in clocks)
+            {
+                var d = s.AnyDragon(pair.Key);
+                int used = pair.Value.Used;
+                IslandSnapshotCodec.Check(d?.Growth != null && d.Age != AgeStage.Adult && (view || used > 0) && used >= 0 && used <= d.Growth.MostCatalyst(d));
+                d.Growth._catalyst = used;
+            }
         }
     }
 
