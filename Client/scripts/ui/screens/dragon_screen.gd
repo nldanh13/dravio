@@ -418,8 +418,8 @@ func _potentials(content: VBoxContainer, dragon: DragonState, state: IslandState
 	grid.add_child(_wide(UiKit.label(I18n.t("ui.gene.work"), "NumberLabel")))
 	for i: int in GeneRules.COMBAT:
 		for gene: String in [genes[i], genes[i + GeneRules.COMBAT]] as Array[String]:
-			var points: int = GeneRules.value(dragon, gene)
-			grid.add_child(_gene_fact(GeneRules.name_of(gene), I18n.t("ui.gene.score", {"n": str(points)}) if points >= 0 else "?"))
+			var text: String = GeneRules.value_text(dragon, gene)
+			grid.add_child(_gene_fact(GeneRules.name_of(gene), I18n.t("ui.gene.score", {"n": text}) if GeneRules.value(dragon, gene) >= 0 else text))
 	card.add_child(grid)
 	if known < genes.size():
 		card.add_child(UiKit.paragraph(I18n.t("ui.gene.unknown_note" if dragon.age == DragonState.Age.ADULT else "ui.gene.young_note"), "SoftLabel"))

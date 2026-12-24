@@ -13,14 +13,16 @@ namespace Dravio.Domain.State
     /// <summary>
     /// The eight potentials of a dragon, 0 to 10 each (D07-Detail §2, §3.2), and what the player knows of its genes (§7).
     /// A bred egg draws its own; every other dragon has those of its species. A grown dragon shows its four combat
-    /// potentials. The rest, and the hidden allele of a look, take a study: food and time, nothing changes in the dragon.
+    /// potentials, and before that a range for each. The rest, and the hidden allele of a look, take a study: food and time, nothing changes in the dragon.
     /// </summary>
     public sealed class Genome
     {
-        public const string StudyEndpoint = "dragon.analyze_gene", Stat = "gene_analysis_level", HiddenMark = ":2";
+        public const string StudyEndpoint = "dragon.analyze_gene", Stat = "gene_analysis_level", HiddenMark = ":2", RangeMark = "~";
         /// <summary>D07-Detail §7, for the first and the second level of the research.</summary>
         internal const int Food = 200, Seconds = 600;
         const int CombatGenes = 4;
+        /// <summary>How wide the hint at hatching is ("4–8", D07-Detail §7).</summary>
+        internal const int RangeWidth = 4;
 
         /// <summary>Whether new eggs draw potentials and studies can start.</summary>
         public bool Enabled { get; internal set; }
@@ -97,6 +99,7 @@ namespace Dravio.Domain.State
             foreach (var herd in new[] { s.Dragons, s.Preserved })
                 foreach (var d in herd)
                 {
+                    changed |= Hint(d);
                     if (d.Age != AgeStage.Adult) continue;
                     // Without potentials of its own nothing about it is a secret.
                     int open = d.Inheritance?.Potential == null ? Catalog.Potentials.Length : CombatGenes;
@@ -110,9 +113,26 @@ namespace Dravio.Domain.State
             return changed;
         }
 
+        /// <summary>A range around every potential of its own the player does not know yet. Drawn once, so watching it tells nothing more.</summary>
+        static bool Hint(DragonState d)
+        {
+            if (d.Inheritance?.Potential == null) return false;
+            bool changed = false;
+            for (int i = 0; i < Catalog.Potentials.Length; i++)
+            {
+                string gene = Catalog.Potentials[i];
+                if (d.KnownGenes.ContainsKey(gene) || d.KnownGenes.ContainsKey(gene + RangeMark)) continue;
+                int low = Math.Clamp(Of(d)[i] - Fixtures.DemoBattle.Draw(RangeWidth + 1), 0, 10 - RangeWidth);
+                d.KnownGenes[gene + RangeMark] = FormattableString.Invariant($"{low}-{low + RangeWidth}");
+                changed = true;
+            }
+            return changed;
+        }
+
         static void Reveal(DragonState d, string gene)
         {
             int at = Array.IndexOf(Catalog.Potentials, gene);
+            d.KnownGenes.Remove(gene + RangeMark);
             d.KnownGenes[gene] = at >= 0 ? Of(d)[at].ToString(System.Globalization.CultureInfo.InvariantCulture)
                 : gene.EndsWith(HiddenMark, StringComparison.Ordinal) ? DemoInheritance.Hidden(d, gene.Substring(0, gene.Length - HiddenMark.Length))
                 : DemoInheritance.Look(d, gene);

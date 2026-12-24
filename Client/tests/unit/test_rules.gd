@@ -291,6 +291,11 @@ func test_first_evolution() -> void:
 	dragon.parent_ids = ["x", "y"]
 	equal(EvolutionRules.needs(dragon, assault, state)[-1].met, EvolutionRules.Met.UNKNOWN, "a bred dragon may be better")
 	check(EvolutionRules.can_start(dragon, assault, state), "the server decides")
+	dragon.known_genes["atk~"] = "4-8"
+	equal([EvolutionRules.needs(dragon, assault, state)[-1].met, GeneRules.value_text(dragon, "atk")], [EvolutionRules.Met.YES, "4–8"], "all of the range is enough")
+	dragon.known_genes["atk~"] = "1-5"
+	equal(EvolutionRules.needs(dragon, assault, state)[-1].met, EvolutionRules.Met.UNKNOWN, "it may be enough")
+	check(GeneRules.unknown(dragon).has("atk"), "a range can still be studied")
 	dragon.known_genes["atk"] = "3"
 	check(not EvolutionRules.can_start(dragon, assault, state), "now it is known")
 	dragon.level = 14

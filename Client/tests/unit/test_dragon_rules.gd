@@ -185,6 +185,15 @@ func test_gear() -> void:
 	var dragon: DragonState = state.dragon("DRG_A4")
 	equal(GearRules.worn(state, dragon.id, Catalog.p1().gear("GEA_007").slot).id, "G_2")
 	equal(GearRules.preset_payload(state, dragon, 1), "dragon_id=DRG_A4&preset_index=1&gear_ids=G_5,,", "a lost item leaves its slot empty")
+	var spare: GearState = GearState.new()
+	spare.def_id = "GEA_001"
+	spare.enhance = 5
+	var on: GearState = GearRules.worn(state, dragon.id, def.slot)
+	equal(GearRules.gain(state, dragon.id, on), 0.0, "the worn item changes nothing")
+	equal(GearRules.gain(state, "nobody", spare), 10.4, "an empty slot gains all of it")
+	on.def_id = "GEA_001"
+	on.enhance = 0
+	check(is_equal_approx(GearRules.gain(state, dragon.id, spare), 2.4), "against the worn item")
 	check(not GearRules.equip_block(state.dragon("DRG_A5"), def).is_empty(), "level 2 has no attack slot")
 	for gear: GearState in state.gear:
 		check(not DragonGearTab.stat_text(Catalog.p1().gear(gear.def_id), gear.enhance).contains("ui."), gear.def_id)

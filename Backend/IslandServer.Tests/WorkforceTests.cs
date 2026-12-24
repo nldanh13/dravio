@@ -443,6 +443,12 @@ internal static class WorkforceTests
         p.At(Start + 1);
         Require(a.KnownGenes.Count(g => int.TryParse(g.Value, out _)) == 8 && !a.KnownGenes.ContainsKey("horn"), "nothing about a grown founder's potentials is secret");
         Require(c.KnownGenes["hp"] == child.Potential[0].ToString() && !c.KnownGenes.ContainsKey("production"), "a grown child shows the four of combat");
+        string hint = c.KnownGenes["production" + Genome.RangeMark];
+        int[] ends = Array.ConvertAll(hint.Split('-'), int.Parse);
+        Require(ends[0] >= 0 && ends[1] <= 10 && ends[1] - ends[0] == Genome.RangeWidth && ends[0] <= own && own <= ends[1], $"{hint} holds {own}");
+        Require(!c.KnownGenes.ContainsKey("hp" + Genome.RangeMark) && !a.KnownGenes.Keys.Any(g => g.EndsWith(Genome.RangeMark)), "no range beside the exact number");
+        p.At(Start + 2);
+        Require(c.KnownGenes["production" + Genome.RangeMark] == hint, "drawn once");
         byte[] save = IslandSnapshotCodec.Encode(p.S);
         Require(save[4] == 17 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v17");
         var view = IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S));
@@ -471,7 +477,7 @@ internal static class WorkforceTests
         p.Now += 1;
         p.Reopen();
         (a, c) = (p.S.Dragon("a"), p.S.Dragon("c"));
-        Require(c.KnownGenes["production"] == own.ToString() && a.KnownGenes.ContainsKey("horn") && p.S.Genome.Studies.Count == 0, "a running study ends with the flag off");
+        Require(c.KnownGenes["production"] == own.ToString() && !c.KnownGenes.ContainsKey("production" + Genome.RangeMark) && a.KnownGenes.ContainsKey("horn") && p.S.Genome.Studies.Count == 0, "a running study ends with the flag off");
         Study("c", "build", "FEATURE_LOCKED");
         p.Genetics = true;
         p.Reopen();
