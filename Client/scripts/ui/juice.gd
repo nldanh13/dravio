@@ -7,13 +7,13 @@ const PRESS: float = 0.06
 const OPEN: float = 0.16
 
 
-## Nút co nhẹ khi ngón tay còn giữ, nảy lại khi thả.
 ## Rung nhẹ, chỉ khi người chơi bật rung.
 static func buzz(milliseconds: int) -> void:
 	if Settings.vibration:
 		Input.vibrate_handheld(milliseconds, 0.3)
 
 
+## Nút co nhẹ khi ngón tay còn giữ, nảy lại khi thả.
 static func pressable(node: Button, small: float) -> void:
 	node.button_down.connect(func() -> void: _scale(node, small, PRESS, Tween.TRANS_SINE))
 	node.button_up.connect(func() -> void: _scale(node, 1.0, PRESS * 3.0, Tween.TRANS_BACK))

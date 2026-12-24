@@ -147,6 +147,7 @@ func cheer() -> void:
 func eat() -> void:
 	_stand()
 	_model.play(&"eat")
+	IslandFx.heart(self, _model.head() + Vector3(0, 0.6, 0))
 
 
 ## Bạn vừa tới nơi: quay lại chào.
