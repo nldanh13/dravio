@@ -1758,6 +1758,15 @@ func _grow() -> void:
 	await _wait(0.4)
 	await _shot("grow_profile_after")
 	Router.clear()
+	# Bản lưu gieo sẵn có một con sắp tới tuổi, đã dùng hết phần xúc tác: lúc nó lớn thì đảo báo một dòng.
+	for dragon: DragonState in Session.state.dragons:
+		if dragon.grows_at == 0 or dragon.grows_at - Session.server_now() > 60:
+			continue
+		var age: DragonState.Age = dragon.age
+		await _until(func() -> bool: return Session.state.dragon(dragon.id).age > age, "The dragon did not grow up", 70)
+		var text: String = I18n.t("ui.growth.ready", {"name": dragon.display_name(I18n.locale), "age": I18n.t(Session.state.dragon(dragon.id).age_key())})
+		await _until(func() -> bool: return _find(func(node: Node) -> bool: return node is Label and (node as Label).text == text) != null, "Nobody says that the dragon grew up")
+		await _shot("grow_up")
 
 
 ## Sự kiện tuần trên bản lưu gieo sẵn có bốn ngày đã tính: nhận quà, xem lịch rồi đeo đồ mới.

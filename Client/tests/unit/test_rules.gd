@@ -676,3 +676,38 @@ func test_an_upgrade_says_what_it_brings() -> void:
 	equal(BuildRules.gains(farm, 26, state).size(), 0, "nothing after the last level")
 	state.balances["wood"] = 80
 	equal(BuildRules.missing_text({"wood": 200} as Dictionary[String, int], state), I18n.t("ui.bld.short", {"what": "120 " + I18n.t("res.wood").to_lower()}))
+
+
+func test_news_of_the_herd() -> void:
+	var before: IslandState = _state()
+	var after: IslandState = _state()
+	equal(HerdRules.news(before, after).size(), 0, "nothing happened")
+	before.dragons[0].age = DragonState.Age.JUVENILE
+	after.dragons[0].age = DragonState.Age.ADULT
+	var done: EvolutionRules.Running = EvolutionRules.Running.new()
+	done.dragon = after.dragons[0].id
+	after.evolution_ready.append(done)
+	var job: JobState = JobState.new()
+	job.id = "JOB_NEWS"
+	job.kind = JobState.Kind.BREED
+	before.jobs.append(job)
+	equal(HerdRules.news(before, after).size(), 2, "a cancelled breeding brings no egg")
+	after.eggs.append(EggState.new())
+	var news: PackedStringArray = HerdRules.news(before, after)
+	equal(news.size(), 3)
+	check(news[0].contains(after.dragons[0].display_name(I18n.locale)), news[0])
+
+
+func test_notices_take_turns() -> void:
+	var notice: Notice = Notice.new()
+	Settings.add_child(notice)
+	notice.add("one")
+	notice.add("two")
+	equal(notice._label.text, "one")
+	notice._next()
+	equal(notice._label.text, "two")
+	notice.say("now")
+	equal(notice._label.text, "now", "an answer to a tap does not wait")
+	notice._next()
+	check(not notice.visible, "all told")
+	notice.free()
