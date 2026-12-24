@@ -190,23 +190,28 @@ func _vertex(builder: RefCounted, place: Vector3) -> int:
 	var normal: Vector3 = _normal(place)
 	var color: Color = Color(0, 0, 0)
 	var total: float = 0.0
+	var under: float = 0.0
 	var pull: Dictionary[int, float] = {}
 	for part: Part in parts:
 		var d: float = maxf(_distance(part, place), 0.0)
 		var near: float = exp(-d / (blend * 0.28))
 		var skin: Color = part.color
 		if part.belly_side != Vector3.ZERO:
-			skin = skin.lerp(part.belly, smoothstep(part.belly_edge - 0.07, part.belly_edge + 0.07, normal.dot(part.belly_side)))
+			var share: float = smoothstep(part.belly_edge - 0.07, part.belly_edge + 0.07, normal.dot(part.belly_side))
+			skin = skin.lerp(part.belly, share)
+			under += share * near
 		color += skin * near
 		total += near
 		var hold: float = exp(-d / (blend * 0.75))
 		pull[part.bone] = maxf(pull.get(part.bone, 0.0), hold)
 	color /= maxf(total, 1e-9)
+	builder.zone = 1.0 - 0.5 * under / maxf(total, 1e-9)
 	for spot: Stain in stains:
 		var cover: float = 1.0 - smoothstep(0.55, 1.0, place.distance_to(spot.center) / spot.radius)
 		color = color.lerp(spot.color, cover * spot.color.a)
 	color.a = 1.0
 	var index: int = builder.add_vertex(place, normal, color)
+	builder.zone = 0.0
 	var names: Array[int] = pull.keys()
 	names.sort_custom(func(a: int, b: int) -> bool: return pull[a] > pull[b])
 	var sum: float = 0.0
