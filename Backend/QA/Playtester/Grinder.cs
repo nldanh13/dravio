@@ -93,6 +93,8 @@ internal static class Grinder
                     me.Do("UI_island_harvest_all");
                 if (me.S.Dragons.Count > 0 && !me.S.Quests.Daily.ContainsKey(DragonPresenter.VisitEndpoint))
                     me.Do(DragonPresenter.VisitEndpoint, me.S.Dragons[0].Id);
+                var idle = me.S.Wild.Items.FirstOrDefault(o => o.Value.ClearAt == 0).Key;
+                if (idle != null && me.S.Balance("gold") >= 5000) me.Do(JourneyPresenter.Tree, idle);
                 if (JourneyPresenter.Current(me.S)?.Number == 2 && me.S.Balance("gold") >= 50 &&
                     JourneyPresenter.StarterAction(me.S) is string action) me.Do(action);
                 claims += Moves.Claim(me);
@@ -303,6 +305,7 @@ internal static class Grinder
 
         r.Check(me.S.Account.TutorialFlags.Contains("road_and_obstacle") &&
             me.S.Account.TutorialFlags.Contains("dragon_support_assigned"), "TUT_018 + TUT_021");
+        r.Check(!me.S.Wild.Items.ContainsKey("OB1") && me.S.Wild.Items.Keys.Any(id => int.Parse(id[2..]) > 13), "Chướng ngại dọn được và mọc lại");
         r.Check(dailyDone["DLY_05"] == Days, $"DLY_05 {dailyDone["DLY_05"]}/{Days}");
         var step = JourneyPresenter.Current(me.S);
         if (step != null && JourneyPresenter.Target(me.S, step) == null)

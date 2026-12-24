@@ -89,6 +89,7 @@ namespace Dravio.IslandServer
                 learned += Math.Max(0, _island.Research.Advance(_island, at));
                 _island.Specs.Advance(_island, at);
                 _island.Research.Refresh(_island);
+                _island.Wild.Advance(_island, at);
                 _island.Feeding.Advance(_island); // before the helpers, so nobody works hungry with food in store
                 _island.Work.Advance(_island, at);
                 _island.Builds.Advance(_island, at); // after research, so a speed bonus finished now counts
@@ -114,6 +115,7 @@ namespace Dravio.IslandServer
             bool changed = researched || settled.Count != 0 || day != _island.Quests.DayId;
             changed |= Expeditions.Advance(_island, _now);
             changed |= _island.Core.Advance(_island, _now);
+            changed |= _island.Wild.Advance(_island, _now);
             changed |= _island.Work.Advance(_island, _now); // after dragons are home
             changed |= _island.Builds.Advance(_island, _now);
             if (changed) _island.NotifyChanged();
@@ -143,7 +145,7 @@ namespace Dravio.IslandServer
                         q.Endpoint.StartsWith("core.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal) ||
                         q.Endpoint is IslandLayout.MoveEndpoint or DragonNames.Endpoint or FreeFinish.BuildEndpoint or Specializations.Endpoint or Specializations.CancelEndpoint ||
-                        Workforce.Handles(q.Endpoint) || DragonHerd.Handles(q.Endpoint) || q.Endpoint == AutoFeed.Endpoint || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
+                        Workforce.Handles(q.Endpoint) || DragonHerd.Handles(q.Endpoint) || q.Endpoint == AutoFeed.Endpoint || q.Endpoint == JourneyPresenter.Tree && q.Target != null || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
                     {
                         var gains = new Dictionary<string, long>();
                         string error = q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal)
@@ -154,6 +156,8 @@ namespace Dravio.IslandServer
                             ? DragonNames.Rename(_island, q.Target, q.Payload)
                             : q.Endpoint == FreeFinish.BuildEndpoint
                             ? FreeFinish.Execute(_island, q.Target, _now)
+                            : q.Endpoint == JourneyPresenter.Tree
+                            ? _island.Wild.Clear(_island, q.Target, _now)
                             : q.Endpoint == AutoFeed.Endpoint
                             ? _island.Feeding.Execute(_island, q.Payload)
                             : DragonHerd.Handles(q.Endpoint)
@@ -249,7 +253,7 @@ namespace Dravio.IslandServer
         long NextStart()
         {
             long next = 0;
-            foreach (long at in new[] { _island.Research.NextEnd(), _island.Builds.NextEnd(_island), _island.Specs.NextEnd(_island), _island.Work.NextEnd(_island), _island.Feeding.NextEnd(_island) })
+            foreach (long at in new[] { _island.Research.NextEnd(), _island.Builds.NextEnd(_island), _island.Specs.NextEnd(_island), _island.Work.NextEnd(_island), _island.Feeding.NextEnd(_island), _island.Wild.NextEnd() })
                 if (at != 0 && (next == 0 || at < next)) next = at;
             return next;
         }

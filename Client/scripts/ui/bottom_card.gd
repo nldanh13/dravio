@@ -44,6 +44,10 @@ func show_dragon(id: String) -> void:
 	_open(_draw_dragon.bind(id))
 
 
+func show_obstacle(id: String) -> void:
+	_open(_draw_obstacle.bind(id))
+
+
 func show_placement(def: Catalog.Building, confirm: Callable, moving: bool = false) -> void:
 	_open(_draw_placement.bind(def, confirm, moving))
 
@@ -243,6 +247,34 @@ static func dragon_line(dragon: DragonState) -> String:
 
 static func satiety_bar(dragon: DragonState) -> HBoxContainer:
 	return UiKit.stat_bar("satiety", dragon.satiety / 100.0, "%s %d%%" % [I18n.t("ui.godot.satiety"), dragon.satiety])
+
+
+func _draw_obstacle(id: String) -> void:
+	var state: IslandState = Session.state
+	var obstacle: ObstacleState = state.wild.get(id)
+	if obstacle == null:
+		close()
+		return
+	var def: Catalog.ObstacleKind = Catalog.p1().obstacle(obstacle.type_id)
+	_content.add_child(UiKit.image(Art.resource_icon(def.resource), 100))
+	var info: VBoxContainer = _info(ObstacleRules.name_of(def.id))
+	var gains: HBoxContainer = UiKit.row()
+	gains.add_child(UiKit.label(I18n.t("ui.obs.gives"), "SoftLabel"))
+	gains.add_child(UiKit.amounts({def.resource: ObstacleRules.reward(obstacle, state)} as Dictionary[String, int]))
+	info.add_child(gains)
+	if obstacle.clear_at > 0:
+		var left: int = maxi(0, obstacle.clear_at - Session.server_now())
+		info.add_child(UiKit.bar(1.0 - float(left) / def.seconds, I18n.t("ui.godot.time_left", {"t": I18n.countdown(left)})))
+		_tick.start(1.0)
+	else:
+		var price: Dictionary[String, int] = {"gold": ObstacleRules.gold(def, state)}
+		var costs: HBoxContainer = UiKit.amounts(price, state)
+		costs.add_child(UiKit.label(I18n.t("ui.bld.time", {"t": I18n.duration(def.seconds)}), "SoftLabel"))
+		info.add_child(costs)
+		var clear: Button = UiKit.button(I18n.t("ui.journey.clear"), Session.send.bind(ObstacleRules.CLEAR, id, ""), "PrimaryButton")
+		clear.disabled = state.balance("gold") < price["gold"]
+		_actions().add_child(clear)
+	_close_button()
 
 
 func _info(title: String) -> VBoxContainer:

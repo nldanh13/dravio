@@ -147,6 +147,7 @@ namespace Dravio.Domain.Presenters
                     if (flags.Contains(JourneyPresenter.Tile(i,j)) ||
                         (!flags.Contains("fallen_tree_cleared") && flags.Contains(JourneyPresenter.TreeCell(i,j))))
                         return Loc.Get("error.CELL_OCCUPIED", lang);
+            if (s.Wild.Covers(x, y, footprint)) return Loc.Get("error.CELL_OCCUPIED", lang);
             foreach (var b in s.Buildings)
             {
                 if (b.Id == ignoreBuildingId) continue;

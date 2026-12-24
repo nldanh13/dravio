@@ -75,7 +75,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (10 if kind == KIND_STATE else 1):
+	if version < 1 or version > (11 if kind == KIND_STATE else 1):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -181,6 +181,8 @@ static func _island(r: WireReader, version: int) -> IslandState:
 		s.feed_enabled = r.flag()
 		s.feed_below = r.i32()
 		s.feed_to = r.i32()
+	if version >= 11:
+		_wild(r, s)
 	return s
 
 
@@ -536,6 +538,24 @@ static func _work(r: WireReader, s: IslandState, posts: Dictionary[String, WorkP
 		post.bonus = r.i32()
 		r.check(s.building(id) != null and (post.dragon_id.is_empty() or s.dragon(post.dragon_id) != null))
 		posts[id] = post
+
+
+static func _wild(r: WireReader, s: IslandState) -> void:
+	r.i64()
+	r.i64()
+	r.i32()
+	for i: int in r.count():
+		if r.failed:
+			return
+		var obstacle: ObstacleState = ObstacleState.new()
+		obstacle.id = r.text()
+		obstacle.type_id = r.text()
+		obstacle.cell.x = r.i32()
+		obstacle.cell.y = r.i32()
+		obstacle.clear_at = r.i64()
+		obstacle.reward = r.i64()
+		r.check(Catalog.p1().obstacle(obstacle.type_id) != null)
+		s.wild[obstacle.id] = obstacle
 
 
 static func _research(r: WireReader, s: IslandState) -> void:

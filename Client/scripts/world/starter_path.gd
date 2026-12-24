@@ -34,10 +34,7 @@ func _tile(cell: Vector2i) -> void:
 
 
 func _fallen_tree(cell: Vector2i) -> void:
-	var middle: Vector3 = _middle(cell)
-	# Gốc cây đứng một đầu, thân nằm ngang, tán đổ ở đầu kia.
-	MeshKit.cylinder(self, Color("8a6240"), 0.24, 0.2, 0.3, middle + Vector3(0.62, 0, 0))
-	MeshKit.cylinder(self, Color("d3ad78"), 0.17, 0.17, 0.03, middle + Vector3(0.62, 0.29, 0))
-	MeshKit.cylinder(self, Color("8a6240"), 0.17, 0.12, 1.1, middle + Vector3(-0.1, -0.35, 0), Vector3(0, 0, 90))
-	for spot: Vector3 in [Vector3(-0.6, 0.34, 0.12), Vector3(-0.45, 0.3, -0.3), Vector3(-0.85, 0.26, -0.12)]:
-		MeshKit.ball(self, Color("6f9a4a"), Vector3(0.72, 0.6, 0.72), middle + spot)
+	var tree: Node3D = Node3D.new()
+	tree.position = _middle(cell)
+	add_child(tree)
+	ObstacleView.draw(tree, "OBS_002")

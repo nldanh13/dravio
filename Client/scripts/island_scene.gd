@@ -28,6 +28,7 @@ var _tutorial: TutorialPanel = TutorialPanel.new()
 var _notice: Notice = Notice.new()
 var _bubble_timer: Timer = Timer.new()
 var _path: StarterPath = StarterPath.new()
+var _wild: Dictionary[String, ObstacleView] = {}
 var _placing: Catalog.Building
 ## Công trình đang dời; rỗng khi đặt công trình mới.
 var _moving: String = ""
@@ -118,6 +119,7 @@ func _exit_tree() -> void:
 func _on_state(state: IslandState) -> void:
 	_sync_buildings(state)
 	_path.refresh(state)
+	_sync_wild(state)
 	_sync_dragons(state)
 	_hud.refresh(state)
 	UiKit.when_released(self, _refresh_card)
@@ -157,9 +159,14 @@ func _tell_finished(state: IslandState) -> void:
 	var landed: bool = _previous != null and trip != null and _previous.world.mission(trip.id) != null
 	var changed: String = SpecRules.finished(_previous, state) if _previous != null else ""
 	var steps: Array[Catalog.JourneyStep] = []
+	var gathered: Dictionary[String, int] = {}
 	if _previous != null:
+		gathered = ObstacleRules.collected(_previous, state)
 		steps = JourneyRules.finished(_previous, state)
 	_previous = state
+	if not gathered.is_empty():
+		_notice.say("  ".join(gathered.keys().map(func(id: String) -> String: return "+%s %s" % [I18n.number(gathered[id]), I18n.t("res." + id)])))
+		AudioManager.play(AudioManager.Cue.HARVEST)
 	if not steps.is_empty():
 		_notice.say(I18n.t("ui.journey.done", {"goal": JourneyRules.goal(steps[-1])}))
 		AudioManager.play(AudioManager.Cue.BUILD_DONE)
@@ -192,6 +199,19 @@ func _sync_buildings(state: IslandState) -> void:
 		elif building.id != _moving:
 			_buildings[building.id].place(Vector2i(building.x, building.y))
 	_refresh_buildings()
+
+
+func _sync_wild(state: IslandState) -> void:
+	for id: String in _wild.keys():
+		if not state.wild.has(id):
+			_wild[id].queue_free()
+			_wild.erase(id)
+	for id: String in state.wild:
+		if _wild.has(id):
+			_wild[id].refresh(state.wild[id])
+		else:
+			_wild[id] = ObstacleView.new(state.wild[id])
+			_objects.add_child(_wild[id])
 
 
 ## Bong bóng thu hoạch hiện khi đệm đạt nửa sức chứa; Timer chỉ đánh thức đúng lúc kế tiếp có gì đổi.
@@ -342,6 +362,9 @@ func _on_target(target: WorldTarget) -> void:
 				Router.open("hatch")
 				return
 			_show_building(target.id)
+		WorldTarget.Kind.OBSTACLE:
+			_hud.set_bottom_visible(false)
+			_card.show_obstacle(target.id)
 		WorldTarget.Kind.DRAGON:
 			_hud.set_bottom_visible(false)
 			var dragon: DragonState = Session.state.dragon(target.id)

@@ -122,6 +122,17 @@ class Quest extends RefCounted:
 	var name: Text2
 	var rewards: Array[Reward] = []
 
+## Một loại chướng ngại trên đảo.
+class ObstacleKind extends RefCounted:
+	var id: String = ""
+	var size: int = 1
+	var gold: int = 0
+	var seconds: int = 0
+	var resource: String = ""
+	var amount: int = 0
+	## Nhân cả giá và phần nhận, theo thời đại I–V.
+	var era_factors: Array[float] = []
+
 ## Một bước của Hành trình đầu tiên.
 class JourneyStep extends RefCounted:
 	var id: String = ""
@@ -146,6 +157,7 @@ var items: Array[Item] = []
 var recipes: Array[Recipe] = []
 var achievements: Array[Achievement] = []
 var journey: Array[JourneyStep] = []
+var obstacles: Array[ObstacleKind] = []
 ## Hằng số luật ấp, lai, kỹ năng, trang bị. Các lớp *Rules đọc, màn hình không đọc thẳng.
 var rules: Dictionary = {}
 var _species: Dictionary[String, Species] = {}
@@ -235,12 +247,29 @@ func _init() -> void:
 		step.rewards = read_rewards(row["reward"])
 		step.builder = to_int(row["builder"])
 		journey.append(step)
+	for row: Dictionary in root["obstacles"]:
+		var kind: ObstacleKind = ObstacleKind.new()
+		kind.id = str(row["id"])
+		kind.size = to_int(row["size"])
+		kind.gold = to_int(row["gold"])
+		kind.seconds = to_int(row["seconds"])
+		kind.resource = str(row["resource"])
+		kind.amount = to_int(row["amount"])
+		kind.era_factors.assign(row["era_factors"] as Array)
+		obstacles.append(kind)
 
 
 func building(type_id: String) -> Building:
 	for item: Building in buildings:
 		if item.id == type_id:
 			return item
+	return null
+
+
+func obstacle(type_id: String) -> ObstacleKind:
+	for kind: ObstacleKind in obstacles:
+		if kind.id == type_id:
+			return kind
 	return null
 
 

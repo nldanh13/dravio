@@ -81,6 +81,7 @@ internal static class WorkforceTests
         Commands(Path.Combine(root, "Giao việc"));
         Shifts(Path.Combine(root, "Ca làm"));
         Meals(Path.Combine(root, "Tự ăn"));
+        Wild(Path.Combine(root, "Chướng ngại"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
         SameAwayAsWatching(root);
@@ -214,6 +215,79 @@ internal static class WorkforceTests
         p.Assign("a", F);
         p.At(p.Now + 40 * Hour);
         Require(p.S.Dragon("a").Task == null && p.S.Work.Posts[F].DragonId == null && p.Of("BLD_004").RatePerHourMilli == plain, "starving");
+    }
+
+    /// <summary>Obstacles: the numbers of D03-Detail §2, never over 3% of the land, and the same after an absence.</summary>
+    static void Wild(string directory)
+    {
+        Player Begin(string name)
+        {
+            var p = new Player(Path.Combine(directory, name), Start);
+            Prepare(p.S, Start);
+            p.S.Account.Uid = "wild"; // the same dice in every run
+            p.At(Start + 1);
+            Require(p.S.Wild.Items.Count == 0 && Save(p.S)[4] == 2, "nothing before the first journey teaches clearing");
+            p.S.Account.TutorialFlags.Add(Obstacles.OpenFlag);
+            p.At(Start + 2);
+            return p;
+        }
+        int Cells(IslandState s) => s.Wild.Items.Values.Sum(o => ObstacleCatalog.Get(o.TypeId).Size * ObstacleCatalog.Get(o.TypeId).Size);
+        void Free(IslandState s)
+        {
+            Require(Cells(s) <= 30, "3% of the land");
+            foreach (var o in s.Wild.Items.ToArray())
+            {
+                s.Wild.Items.Remove(o.Key);
+                int size = ObstacleCatalog.Get(o.Value.TypeId).Size;
+                Require(CatalogPresenter.PlaceBlock(s, BuildingCatalog.P1, size + 2, o.Value.X - 1, o.Value.Y - 1, Core.Text.Lang.Vi) == null, "a cell from everything");
+                s.Wild.Items[o.Key] = o.Value;
+            }
+        }
+
+        using (var p = Begin("Dọn"))
+        {
+            var kinds = p.S.Wild.Items.Values.GroupBy(o => o.TypeId).ToDictionary(g => g.Key, g => g.Count());
+            Require(kinds.Count == 3 && (kinds["OBS_001"], kinds["OBS_002"], kinds["OBS_004"]) == (5, 5, 3), "the first ones");
+            Free(p.S);
+            byte[] save = IslandSnapshotCodec.Encode(p.S);
+            Require(save[4] == 11 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v11");
+            var (rock, where) = p.S.Wild.Items.First(o => o.Value.TypeId == "OBS_004");
+            var (bush, _) = p.S.Wild.Items.First(o => o.Value.TypeId == "OBS_001");
+            p.Send(IslandLayout.MoveEndpoint, p.Of("BLD_004").Id, $"x={where.X}&y={where.Y}", "CELL_OCCUPIED");
+            p.Send(JourneyPresenter.Tree, "nothing", null, "NOT_OWNED");
+            p.S.Account.HqLevel = 10; // era III: 4.5 times
+            p.S.Balances["gold"] = 674;
+            p.Send(JourneyPresenter.Tree, rock, null, "INSUFFICIENT");
+            p.S.Balances["gold"] = 675 + 225;
+            p.Send(JourneyPresenter.Tree, rock);
+            p.Send(JourneyPresenter.Tree, rock, null, "BUSY");
+            p.Send(JourneyPresenter.Tree, bush); // several at once, without a builder
+            p.S.Account.HqLevel = 25;
+            long stone = p.S.Balance("stone"), food = p.S.Balance("food");
+            Require(p.S.Balance("gold") == 0 && p.S.BuildJobCount == 0, "paid in gold only");
+            p.At(p.Now + 119);
+            Require(p.S.Balance("food") == food + 360 && p.S.Balance("stone") == stone && p.S.Wild.Items.ContainsKey(rock), "the bush went first");
+            p.Reopen();
+            p.At(p.Now + 1);
+            Require(p.S.Balance("stone") == stone + 1260 && !p.S.Wild.Items.ContainsKey(rock), "the reward of the era it was started in");
+            p.S.Account.HqLevel = 15;
+            p.Send(IslandLayout.MoveEndpoint, p.Of("BLD_004").Id, $"x={where.X}&y={where.Y}");
+        }
+        string Grown(string name, long step)
+        {
+            using var p = Begin(name);
+            p.S.Wild.Items.Clear();
+            for (long end = Start + 100 * 24 * Hour; p.Now < end;)
+            {
+                p.At(Math.Min(end, p.Now + step));
+                Require(Cells(p.S) <= 30, "limit");
+            }
+            Free(p.S);
+            Require(p.S.Wild.Items.Count >= 8, "they grow back");
+            return p.S.Wild.NextSpawnAt + " " + string.Join(" ", p.S.Wild.Items.Select(o => $"{o.Key}:{o.Value.TypeId}@{o.Value.X},{o.Value.Y}"));
+        }
+        string away = Grown("Trăm ngày, đi vắng", 100 * 24 * Hour), watching = Grown("Trăm ngày, ngồi xem", 5 * Hour + 7);
+        Require(away == watching, away + " is not " + watching);
     }
 
     static byte[] Save(IslandState s)

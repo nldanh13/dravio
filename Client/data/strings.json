@@ -3975,6 +3975,30 @@
   "Chờ chỗ trống",
   "Waiting for space"
  ],
+ "ui.obs.gives": [
+  "Dọn xong nhận",
+  "Clearing gives"
+ ],
+ "ui.obs.name.OBS_001": [
+  "Bụi rậm",
+  "Bush"
+ ],
+ "ui.obs.name.OBS_002": [
+  "Cây đổ",
+  "Fallen tree"
+ ],
+ "ui.obs.name.OBS_003": [
+  "Cây cổ thụ",
+  "Ancient tree"
+ ],
+ "ui.obs.name.OBS_004": [
+  "Đá lớn",
+  "Boulder"
+ ],
+ "ui.obs.name.OBS_005": [
+  "Tảng đá khổng lồ",
+  "Giant rock"
+ ],
  "ui.pair.clear": [
   "Đổi cặp",
   "Reset pair"

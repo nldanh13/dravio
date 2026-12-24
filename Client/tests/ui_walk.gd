@@ -1,7 +1,7 @@
 extends Node
 ## Mở Main.tscn thật và chơi chỉ bằng cú chạm, như người chơi. Chạy qua tools/check-live.mjs --ui, --pve, --research, --expedition hoặc --storm [thư mục ảnh].
 
-const LIMIT_SECONDS: float = 100.0
+const LIMIT_SECONDS: float = 150.0
 ## Vùng chạm nhỏ nhất, px ở khung 1280 × 720.
 const MIN_TOUCH: float = 64.0
 ## Chữ được cắt gọn bằng dấu ba chấm vẫn phải thấy được ít nhất chừng này.
@@ -311,8 +311,38 @@ func _journey() -> void:
 	await _wait(0.3)
 	await _shot("journey_next")
 	Router.clear()
+	await _until(func() -> bool: return Session.state.wild.size() == 13, "Bushes and rocks should appear after the lesson")
 	await _wait(0.6)
 	await _shot("journey_done")
+	await _clear_obstacles()
+
+
+## Chạm một bụi rậm rồi dọn: tốn vàng, 30 giây sau có thức ăn và ô đất trống lại.
+func _clear_obstacles() -> void:
+	var camera: IslandCamera = get_viewport().get_camera_3d()
+	camera.focus_on(Vector3(32, 0, -32), 60.0)
+	await _wait(0.8)
+	await _shot("wild_island")
+	var bush: ObstacleState = Session.state.wild.values().filter(func(o: ObstacleState) -> bool: return o.type_id == "OBS_001")[0]
+	var middle: Vector3 = Vector3(bush.cell.x + 0.5, 0.2, -(bush.cell.y + 0.5))
+	camera.focus_on(middle, 26.0)
+	await _wait(0.8)
+	await _tap(camera.unproject_position(middle))
+	await _wait(0.4)
+	await _shot("wild_card")
+	var gold: int = Session.state.balance("gold")
+	await _press(I18n.t("ui.journey.clear"))
+	await _until(func() -> bool: return Session.state.wild[bush.id].clear_at > 0, "Nobody clears the bush")
+	if Session.state.balance("gold") != gold - 50:
+		_fail("Clearing a bush costs 50 gold")
+	await _wait(0.4)
+	await _shot("wild_clearing")
+	var food: int = Session.state.balance("food")
+	await _until(func() -> bool: return not Session.state.wild.has(bush.id), "The bush is still there", 40)
+	if Session.state.balance("food") != food + 80:
+		_fail("The bush should give 80 food")
+	await _wait(0.4)
+	await _shot("wild_cleared")
 
 
 ## Giả như máy này mở đảo lần cuối năm giờ trước, rồi đóng hộp chào và xem số tài nguyên.
