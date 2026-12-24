@@ -219,7 +219,7 @@ namespace Dravio.Domain.State
         public static long NextDayAt(long now) => (Day(now) + 1) * 86400;
         public static long NextWeekAt(long now) => ((Week(now) + 1) * 7 - 3) * 86400;
 
-        /// <summary>Sang kỳ mới thì bộ đếm kỳ về 0 (việc ngày chưa xong hết hạn, D20 §3).</summary>
+        /// <summary>Sang kỳ mới thì bộ đếm kỳ về 0 (việc ngày chưa xong hết hạn, D20 §3). Máy chủ gọi qua <see cref="QuestLeftovers"/>.</summary>
         public void Roll(long now)
         {
             if (Day(now) != DayId) { Daily.Clear(); DayId = Day(now); }
@@ -266,6 +266,8 @@ namespace Dravio.Domain.State
         public Forge Forge { get; internal set; } = new Forge();
         /// <summary>P2 skill scrolls. Claims live in <see cref="Quests"/> and skills on the dragons, so only the flag is new.</summary>
         public bool ScrollsEnabled { get; internal set; }
+        /// <summary>Two more weekly gifts, and forgotten quest rewards by mail (D20-Detail §4). Claims live in <see cref="Quests"/>, so only the flag is new.</summary>
+        public bool MoreWeekly { get; internal set; }
         /// <summary>The server lets this island claim story quests. Not saved.</summary>
         public bool StoryEnabled { get; internal set; }
         /// <summary>Whether achievements can be claimed and titles worn on this server.</summary>

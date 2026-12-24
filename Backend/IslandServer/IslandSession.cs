@@ -29,7 +29,7 @@ namespace Dravio.IslandServer
 
         internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null,
             bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null, bool? achievements = null,
-            bool? events = null, bool? forge = null, bool? scrolls = null)
+            bool? events = null, bool? forge = null, bool? scrolls = null, bool? weekly = null)
         {
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _store = new IslandStore(directory);
@@ -61,6 +61,7 @@ namespace Dravio.IslandServer
                 _island.AchievementsEnabled = achievements ?? (Environment.GetEnvironmentVariable("DRAVIO_ACHIEVEMENTS") == "1");
                 _island.EventsEnabled = events ?? (Environment.GetEnvironmentVariable("DRAVIO_EVENTS") == "1");
                 _island.ScrollsEnabled = scrolls ?? (Environment.GetEnvironmentVariable("DRAVIO_SCROLLS") == "1");
+                _island.MoreWeekly = weekly ?? (Environment.GetEnvironmentVariable("DRAVIO_WEEKLY") == "1");
                 _island.Forge.Enabled = forge ?? (Environment.GetEnvironmentVariable("DRAVIO_FORGE") == "1");
             }
             catch { _store.Dispose(); throw; }

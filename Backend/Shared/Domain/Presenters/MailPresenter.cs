@@ -30,7 +30,11 @@ namespace Dravio.Domain.Presenters
 
         /// <summary>Thư nhận được bằng Nhận tất cả: có thưởng, chưa nhận, không chờ chỗ, không cần chọn.</summary>
         public static bool SafeToClaim(MailState m, long now) =>
-            m.HasRewards && m.ClaimedAt == null && m.WaitingReason == null && !m.NeedsChoice && !Expired(m, now);
+            Payable(m) && !Expired(m, now);
+
+        /// <summary>Thư tự nhập kho được khi hết hạn (D11-Detail §6.1).</summary>
+        public static bool Payable(MailState m) =>
+            m.HasRewards && m.ClaimedAt == null && m.WaitingReason == null && !m.NeedsChoice;
 
         public static MailRowState RowState(MailState m)
         {

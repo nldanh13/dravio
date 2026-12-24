@@ -48,6 +48,7 @@ if (buildings.length !== P1_BUILDINGS.length) throw Error('P1 building set chang
 
 const quest = (tab, id, event, threshold, r, extra = {}) => ({ id, tab, event, threshold, previous: '', name: ['', ''], reward: reward(r), ...extra });
 const tables = Object.fromEntries(data('reward_tables').map(t => [t.id, t]));
+const MORE_WEEKLY = ['WEEKLY_ENHANCE', 'WEEKLY_PVE_BOOKS'];
 const daily = tables.DAILY, weekly = tables.WEEKLY, materials = tables.WEEKLY_MATERIALS;
 const quests = [
   ...data('quests').filter(isP1).map(q => quest('main', q.id, q.progress_event_id, q.threshold, q.reward,
@@ -56,6 +57,8 @@ const quests = [
   quest('daily', daily.claim_all_id, 'daily_claimed', daily.required_completed, daily.claim_all),
   ...weekly.milestones.map(t => quest('weekly', t.id, t.trigger, t.threshold, t.reward)),
   quest('weekly', materials.id, materials.trigger, materials.threshold, materials.reward),
+  // Còn là đề xuất trong GameData: chỉ hiện khi máy chủ mở DRAVIO_WEEKLY.
+  ...MORE_WEEKLY.map(id => quest('weekly', id, tables[id].trigger, tables[id].threshold, tables[id].reward, { extra: true })),
 ];
 const stages = data('pve_stages').filter(isP1), details = new Map(data('item_details').map(d => [d.id, d]));
 // Kiểu vẽ của từng hoa văn: 1 chấm, 2 sọc, 3 gợn, 4 mạch rẽ.
@@ -76,12 +79,13 @@ const itemSources = refs => {
     if (/^(EVT_|ALB_|TOWER|EVOLUTION|STQ_)/.test(ref)) continue;
     if (ref === 'P2_WEEKLY_CRAFT' || ref === 'P2_BLUEPRINT') { seen.set(ref, [ref === 'P2_BLUEPRINT' ? 'blueprint' : 'craft_weekly', 0]); continue; }
     const pve = /^PVE_(\d+):(?:(first|repeat)_win|ITM_\d+)$/.exec(ref);
-    const kind = pve ? 'pve_' + (pve[2] ?? 'gift') : ref === 'WEEKLY_SCROLL_CHOICE' ? 'scroll_weekly' : ref.startsWith('PVE_DAILY') ? 'pve_daily' : ref.startsWith('DAILY') ? 'daily' : ref.startsWith('WEEKLY') ? 'weekly'
+    const kind = pve ? 'pve_' + (pve[2] ?? 'gift') : ref === 'WEEKLY_SCROLL_CHOICE' ? 'scroll_weekly' : MORE_WEEKLY.includes(ref) ? 'weekly_more' : ref.startsWith('PVE_DAILY') ? 'pve_daily' : ref.startsWith('DAILY') ? 'daily' : ref.startsWith('WEEKLY') ? 'weekly'
       : ref.startsWith('QST_') ? 'main' : ref.startsWith('REC_') ? 'recipe' : ref.startsWith('ACH_') ? 'achievement' : ref.startsWith('FAMILY_RELIC') ? 'family'
       : null;
     if (!kind) throw Error('Unknown item source ' + ref);
     if (!seen.has(kind)) seen.set(kind, [kind, pve ? Number(pve[1]) : 0]);
   }
+  if (seen.has('weekly')) seen.delete('weekly_more');
   return [...seen.values()];
 };
 // Các chuỗi thành tựu mà máy chủ có đếm. Chuỗi tiến hóa chỉ hiện khi máy chủ mở tiến hóa; ba thành tựu lẻ chưa có bộ đếm.

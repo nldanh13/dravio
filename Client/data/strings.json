@@ -1219,6 +1219,10 @@
   "Nhiệm vụ tuần",
   "Weekly quests"
  ],
+ "ui.bag.src.weekly_more": [
+  "Nhiệm vụ tuần",
+  "Weekly quests"
+ ],
  "ui.bag.tab.all": [
   "Tất cả",
   "All"
@@ -5470,6 +5474,10 @@
  "ui.quest.trig.feed_food": [
   "Cho rồng ăn {n} thức ăn",
   "Feed dragons {n} food"
+ ],
+ "ui.quest.trig.rewarded_pve_wins": [
+  "Thắng {n} trận PvE có thưởng",
+  "Win {n} rewarded PvE battles"
  ],
  "ui.quest.trig.visit_dragon_profile": [
   "Xem hồ sơ một con rồng",

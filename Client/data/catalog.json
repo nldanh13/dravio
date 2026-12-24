@@ -4657,7 +4657,7 @@
      4
     ],
     [
-     "weekly",
+     "weekly_more",
      0
     ]
    ]
@@ -13484,6 +13484,44 @@
     },
     "egg": ""
    }
+  },
+  {
+   "id": "WEEKLY_ENHANCE",
+   "tab": "weekly",
+   "event": "daily_complete",
+   "threshold": 3,
+   "previous": "",
+   "name": [
+    "",
+    ""
+   ],
+   "reward": {
+    "resources": {},
+    "items": {
+     "ITM_088": 8
+    },
+    "egg": ""
+   },
+   "extra": true
+  },
+  {
+   "id": "WEEKLY_PVE_BOOKS",
+   "tab": "weekly",
+   "event": "rewarded_pve_wins",
+   "threshold": 3,
+   "previous": "",
+   "name": [
+    "",
+    ""
+   ],
+   "reward": {
+    "resources": {},
+    "items": {
+     "ITM_001": 3
+    },
+    "egg": ""
+   },
+   "extra": true
   }
  ],
  "obstacles": [

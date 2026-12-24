@@ -13,6 +13,15 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Hai quà tuần thêm
+
+- Tab Tuần có thêm hai mốc theo D20-Detail §4: đủ 3 ngày hoàn thành nhận 8 Đá cường hóa (`WEEKLY_ENHANCE`), thắng 3 trận PvE có thưởng nhận 3 Sách kỹ năng (`WEEKLY_PVE_BOOKS`).
+- Hai bảng này còn đánh dấu `proposal` trong GameData nên nằm sau cờ riêng `DRAVIO_WEEKLY`, mặc định tắt, `play-local.mjs` bật sẵn. Ảnh gửi cho client lên v25, bản lưu không đổi.
+- Thưởng ngày và tuần đã làm xong mà quên nhận được gửi vào hộp thư khi sang kỳ mới, giữ 14 ngày (`completed_unclaimed_to_inbox`, cùng cờ). Đủ việc cho rương thì rương cũng gửi kèm và ngày đó tính là hoàn thành.
+- Sửa: thư có quà quá hạn trước đây biến mất cùng quà. Giờ quà tự vào kho, thư chỉ có chữ thì xóa, và hộp thư giữ tối đa 100 thư, theo D11-Detail §6.1. Áp dụng cho cả P1, không cần cờ.
+- Sửa: túi ghi Đá cường hóa có ở "Nhiệm vụ tuần" trong khi chưa nhiệm vụ nào phát. Giờ chỉ ghi khi máy chủ có mở.
+- Chưa làm: Ấn cổ theo họ rồng, vì chỉ dùng cho tiến hóa EX còn khóa.
+
 ## 24/12/2026 · Cuộn thám hiểm
 
 - Tám kỹ năng P2 cho đoàn thám hiểm: thu thập nhanh thức ăn, tinh thể, đá, vàng; chở thêm gỗ, đá hoặc mọi loại; bay về nhanh. Số liệu và điều kiện theo `skills.json` và `skill_effect_specs.json`, cộng với nghiên cứu tối đa +30% (`tech_bonus_cap`).

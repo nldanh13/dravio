@@ -161,7 +161,7 @@ namespace Dravio.Domain.Fixtures
                 return done;
             }
             long timestamp = _now();
-            _s.Quests.Roll(timestamp);
+            QuestLeftovers.Roll(_s, _rules.Quests, timestamp);
             DemoGrowth.Advance(_s, timestamp);
             if (endpoint == PvePresenter.ResolveEndpoint)
             {
@@ -547,7 +547,7 @@ namespace Dravio.Domain.Fixtures
         public List<FakeCompletion> AdvanceTo(long now)
         {
             List<FakeCompletion> done = null;
-            _s.Quests.Roll(now);
+            QuestLeftovers.Roll(_s, _rules.Quests, now);
             if (_s.Account.TutorialDone)
             {
                 var flags = _s.Account.TutorialFlags;
@@ -619,7 +619,11 @@ namespace Dravio.Domain.Fixtures
                 }
                 (done ??= new List<FakeCompletion>()).Add(new FakeCompletion { BuildingId = b.Id, BuildingName = j.BuildingName, Level = b.Level });
             }
-            if (_s.Mail.Count != 0) RefreshEggMail(_s, now);
+            if (_s.Mail.Count != 0)
+            {
+                RefreshEggMail(_s, now);
+                if (SettleMail(now)) (done ??= new List<FakeCompletion>()).Add(new FakeCompletion { JourneyChanged = true });
+            }
             return done ?? NothingDone;
         }
 
@@ -850,8 +854,9 @@ namespace Dravio.Domain.Fixtures
             var cat = _rules.Quests;
             var q = cat.Get(questId);
             if (q == null) return "NOT_OWNED";
+            if (q.Extra && !_s.MoreWeekly) return "FEATURE_LOCKED";
             var p = _s.Quests;
-            p.Roll(_now());
+            QuestLeftovers.Roll(_s, cat, _now());
             string period = QuestPresenter.PeriodId(q, p);
             string sent = Arg(payload, "period_id") ?? "";
             if (sent != period) return "NOT_READY"; // kỳ đã qua: việc ngày chưa nhận hết hạn
@@ -1250,6 +1255,61 @@ namespace Dravio.Domain.Fixtures
         {
             r.MailClaimed.Add(m.Id);
             Grant(r, m.Rewards, "mail");
+        }
+
+        const int MailCap = 100;
+
+        /// <summary>
+        /// D11-Detail §6.1: a letter that runs out pays by itself, so nothing is lost; plain text is dropped.
+        /// Over the cap the oldest claimed letter goes first, then the oldest one with resources, after paying it.
+        /// </summary>
+        bool SettleMail(long now)
+        {
+            // Runs every second, so an idle pass must not allocate.
+            bool changed = false;
+            for (int i = _s.Mail.Count - 1; i >= 0; i--)
+            {
+                var m = _s.Mail[i];
+                if (!MailPresenter.Expired(m, now)) continue;
+                if (!m.HasRewards) _s.Mail.RemoveAt(i);
+                else if (MailPresenter.Payable(m)) PayMail(m, now);
+                else continue;
+                changed = true;
+            }
+            while (_s.Mail.Count > MailCap)
+            {
+                var old = Oldest(m => m.ClaimedAt != null);
+                if (old == null)
+                {
+                    old = Oldest(m => MailPresenter.Payable(m) && Array.Exists(m.Rewards, r => r.Type == QuestReward.Kind.Resource));
+                    if (old == null) break;
+                    PayMail(old, now);
+                }
+                _s.Mail.Remove(old);
+                changed = true;
+            }
+            return changed;
+        }
+
+        MailState Oldest(Predicate<MailState> match)
+        {
+            MailState found = null;
+            foreach (var m in _s.Mail) if (match(m) && (found == null || m.CreatedAt < found.CreatedAt)) found = m;
+            return found;
+        }
+
+        void PayMail(MailState m, long now)
+        {
+            if (Array.Exists(m.Rewards, r => r.Type == QuestReward.Kind.Egg) && BreedPresenter.EggUsed(_s) >= BreedPresenter.EggCap(_s))
+            {
+                // No room for the egg: the letter waits again, as it did before a slot opened.
+                m.WaitingReason = "egg_storage_full";
+                m.ExpiresAt = null;
+                return;
+            }
+            var award = new FakeReceipt { Accepted = true, RequestId = "MAIL_" + m.Id, SettledAt = now };
+            ClaimMail(award, m);
+            Apply(_s, award);
         }
 
         void Grant(FakeReceipt r, QuestReward[] rewards, string source)
