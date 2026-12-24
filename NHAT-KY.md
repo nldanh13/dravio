@@ -19,6 +19,7 @@
 - Trứng hiếm lọt ánh sáng ra trước khi nở. Từ Huyền thoại hiện tên bậc thật to, Thần thoại có vòng sáng và cảnh đẩy lại gần.
 - Chỉ để ngắm, không đổi sức mạnh hay cỡ thân. Máy yếu chỉ giữ viền sáng. Giảm chuyển động thì tắt đốm sáng và ánh lướt.
 - Thẻ trong màn Xây ghi thời gian xây, hoặc "Xong ngay" (S24).
+- Mức chất lượng vừa thôi vẽ bóng khi nhìn từ xa: đảo thử 40 rồng bớt từ 193 xuống 111 lượt vẽ ở tầm nhìn đó.
 
 ## 24/12/2026 · Lịch sử hoàn trả
 
