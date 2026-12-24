@@ -38,7 +38,7 @@ func _initialize() -> void:
 	var done: Dictionary[int, bool] = {}
 	for i: int in _species.size():
 		var made: DragonSculptor = _dragons[i]
-		_save(_scene(made), DRAGONS + _species[i] + ".scn", made.builder.triangles())
+		_save(_scene(made, _species[i]), DRAGONS + _species[i] + ".scn", made.builder.triangles())
 		var rig: Specs.Rig = Specs.of(_species[i]).rig
 		if not done.has(rig):
 			done[rig] = true
@@ -60,7 +60,7 @@ static func _clips_name(rig: Specs.Rig) -> String:
 	return "clips_%s.res" % (Specs.Rig.find_key(rig) as String).to_lower()
 
 
-func _scene(made: DragonSculptor) -> PackedScene:
+func _scene(made: DragonSculptor, id: String) -> PackedScene:
 	var root_node: Node3D = Node3D.new()
 	root_node.name = "Dragon"
 	var skeleton: Skeleton3D = Skeleton3D.new()
@@ -77,6 +77,9 @@ func _scene(made: DragonSculptor) -> PackedScene:
 	body.name = "Body"
 	body.mesh = made.builder.build(true)
 	body.material_override = load("res://assets/models/model.tres")
+	var spec: Specs.Spec = Specs.of(id)
+	body.set_meta("skin", spec.skin)
+	body.set_meta("belly", spec.belly)
 	skeleton.add_child(body)
 	body.owner = root_node
 	body.skin = skeleton.create_skin_from_rest_transforms()

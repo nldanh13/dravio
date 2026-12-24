@@ -264,6 +264,8 @@ namespace Dravio.Domain.State
         public Evolution Evolution { get; internal set; } = new Evolution();
         /// <summary>The server lets this island claim story quests. Not saved.</summary>
         public bool StoryEnabled { get; internal set; }
+        /// <summary>Whether achievements can be claimed and titles worn on this server.</summary>
+        public bool AchievementsEnabled { get; internal set; }
         public Decorations Decor { get; internal set; } = new Decorations();
         public Land Land { get; internal set; } = new Land();
         public AutoFeed Feeding { get; internal set; } = new AutoFeed();

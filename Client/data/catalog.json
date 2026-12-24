@@ -7475,61 +7475,676 @@
   {
    "event": "owned_species_discovered",
    "steps": [
-    3,
-    6,
-    9,
-    12,
-    15,
-    18,
-    21,
-    24,
-    27,
-    30
+    {
+     "id": "ACH_001",
+     "goal": 3,
+     "reward": {
+      "resources": {
+       "leader_xp": 100
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_002",
+     "goal": 6,
+     "reward": {
+      "resources": {
+       "leader_xp": 200
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_003",
+     "goal": 9,
+     "reward": {
+      "resources": {
+       "leader_xp": 300
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_004",
+     "goal": 12,
+     "reward": {
+      "resources": {
+       "leader_xp": 400
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_005",
+     "goal": 15,
+     "reward": {
+      "resources": {
+       "leader_xp": 500
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_006",
+     "goal": 18,
+     "reward": {
+      "resources": {
+       "leader_xp": 600
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_007",
+     "goal": 21,
+     "reward": {
+      "resources": {
+       "leader_xp": 700
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_008",
+     "goal": 24,
+     "reward": {
+      "resources": {
+       "leader_xp": 800
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_009",
+     "goal": 27,
+     "reward": {
+      "resources": {
+       "leader_xp": 900
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_010",
+     "goal": 30,
+     "reward": {
+      "resources": {
+       "leader_xp": 1000
+      },
+      "items": {
+       "ITM_009": 1
+      },
+      "egg": ""
+     }
+    }
    ]
   },
   {
    "event": "breed_eggs",
    "steps": [
-    5,
-    10,
-    15,
-    20,
-    25,
-    30,
-    35,
-    40,
-    45,
-    50
+    {
+     "id": "ACH_011",
+     "goal": 5,
+     "reward": {
+      "resources": {
+       "leader_xp": 100
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_012",
+     "goal": 10,
+     "reward": {
+      "resources": {
+       "leader_xp": 200
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_013",
+     "goal": 15,
+     "reward": {
+      "resources": {
+       "leader_xp": 300
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_014",
+     "goal": 20,
+     "reward": {
+      "resources": {
+       "leader_xp": 400
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_015",
+     "goal": 25,
+     "reward": {
+      "resources": {
+       "leader_xp": 500
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_016",
+     "goal": 30,
+     "reward": {
+      "resources": {
+       "leader_xp": 600
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_017",
+     "goal": 35,
+     "reward": {
+      "resources": {
+       "leader_xp": 700
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_018",
+     "goal": 40,
+     "reward": {
+      "resources": {
+       "leader_xp": 800
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_019",
+     "goal": 45,
+     "reward": {
+      "resources": {
+       "leader_xp": 900
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_020",
+     "goal": 50,
+     "reward": {
+      "resources": {
+       "leader_xp": 1000
+      },
+      "items": {
+       "ITM_009": 1
+      },
+      "egg": ""
+     }
+    }
    ]
   },
   {
    "event": "build_steps",
    "steps": [
-    5,
-    10,
-    15,
-    20,
-    25,
-    30,
-    35,
-    40,
-    45,
-    50
+    {
+     "id": "ACH_031",
+     "goal": 5,
+     "reward": {
+      "resources": {
+       "leader_xp": 100
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_032",
+     "goal": 10,
+     "reward": {
+      "resources": {
+       "leader_xp": 200
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_033",
+     "goal": 15,
+     "reward": {
+      "resources": {
+       "leader_xp": 300
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_034",
+     "goal": 20,
+     "reward": {
+      "resources": {
+       "leader_xp": 400
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_035",
+     "goal": 25,
+     "reward": {
+      "resources": {
+       "leader_xp": 500
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_036",
+     "goal": 30,
+     "reward": {
+      "resources": {
+       "leader_xp": 600
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_037",
+     "goal": 35,
+     "reward": {
+      "resources": {
+       "leader_xp": 700
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_038",
+     "goal": 40,
+     "reward": {
+      "resources": {
+       "leader_xp": 800
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_039",
+     "goal": 45,
+     "reward": {
+      "resources": {
+       "leader_xp": 900
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_040",
+     "goal": 50,
+     "reward": {
+      "resources": {
+       "leader_xp": 1000
+      },
+      "items": {
+       "ITM_009": 1
+      },
+      "egg": ""
+     }
+    }
    ]
   },
   {
    "event": "pve_first_wins",
    "steps": [
-    2,
-    4,
-    6,
-    8,
-    10,
-    12,
-    14,
-    16,
-    18,
-    20
+    {
+     "id": "ACH_041",
+     "goal": 2,
+     "reward": {
+      "resources": {
+       "leader_xp": 100
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_042",
+     "goal": 4,
+     "reward": {
+      "resources": {
+       "leader_xp": 200
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_043",
+     "goal": 6,
+     "reward": {
+      "resources": {
+       "leader_xp": 300
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_044",
+     "goal": 8,
+     "reward": {
+      "resources": {
+       "leader_xp": 400
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_045",
+     "goal": 10,
+     "reward": {
+      "resources": {
+       "leader_xp": 500
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_046",
+     "goal": 12,
+     "reward": {
+      "resources": {
+       "leader_xp": 600
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_047",
+     "goal": 14,
+     "reward": {
+      "resources": {
+       "leader_xp": 700
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_048",
+     "goal": 16,
+     "reward": {
+      "resources": {
+       "leader_xp": 800
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_049",
+     "goal": 18,
+     "reward": {
+      "resources": {
+       "leader_xp": 900
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_050",
+     "goal": 20,
+     "reward": {
+      "resources": {
+       "leader_xp": 1000
+      },
+      "items": {
+       "ITM_009": 1
+      },
+      "egg": ""
+     }
+    }
+   ]
+  },
+  {
+   "event": "evolve_success",
+   "steps": [
+    {
+     "id": "ACH_021",
+     "goal": 5,
+     "reward": {
+      "resources": {
+       "leader_xp": 100
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_022",
+     "goal": 10,
+     "reward": {
+      "resources": {
+       "leader_xp": 200
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_023",
+     "goal": 15,
+     "reward": {
+      "resources": {
+       "leader_xp": 300
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_024",
+     "goal": 20,
+     "reward": {
+      "resources": {
+       "leader_xp": 400
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_025",
+     "goal": 25,
+     "reward": {
+      "resources": {
+       "leader_xp": 500
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_026",
+     "goal": 30,
+     "reward": {
+      "resources": {
+       "leader_xp": 600
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_027",
+     "goal": 35,
+     "reward": {
+      "resources": {
+       "leader_xp": 700
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_028",
+     "goal": 40,
+     "reward": {
+      "resources": {
+       "leader_xp": 800
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_029",
+     "goal": 45,
+     "reward": {
+      "resources": {
+       "leader_xp": 900
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_030",
+     "goal": 50,
+     "reward": {
+      "resources": {
+       "leader_xp": 1000
+      },
+      "items": {
+       "ITM_009": 1
+      },
+      "egg": ""
+     }
+    }
    ]
   }
  ],
@@ -7776,7 +8391,17 @@
     "horn": "standard",
     "tail": "standard",
     "vfx": "standard"
-   }
+   },
+   "sigma": 1.5,
+   "budgets": [
+    40,
+    44,
+    48,
+    52,
+    56,
+    60,
+    64
+   ]
   },
   "skills": {
    "learned_max": 8,
@@ -11456,6 +12081,668 @@
    "accent": "#77B5C3"
   }
  ],
+ "phenotypes": {
+  "DRG_001": {
+   "base": [
+    "#6B9E52",
+    "#ABC76E"
+   ],
+   "second": [
+    "#ABC76E",
+    "#6B9E52"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#84B6A5",
+   "motif": 4,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#ABC76E",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#ABC76E",
+   "glow_power": 0.12
+  },
+  "DRG_002": {
+   "base": [
+    "#4B7444",
+    "#B7C990"
+   ],
+   "second": [
+    "#B7C990",
+    "#4B7444"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#CFBA72",
+   "motif": 1,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#B7C990",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#B7C990",
+   "glow_power": 0.12
+  },
+  "DRG_003": {
+   "base": [
+    "#3C8B65",
+    "#9ED6AE"
+   ],
+   "second": [
+    "#9ED6AE",
+    "#3C8B65"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#6F91A8",
+   "motif": 4,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#9ED6AE",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#9ED6AE",
+   "glow_power": 0.12
+  },
+  "DRG_004": {
+   "base": [
+    "#856B9E",
+    "#E3B6CC"
+   ],
+   "second": [
+    "#E3B6CC",
+    "#856B9E"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#E3C872",
+   "motif": 1,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#E3B6CC",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#E3B6CC",
+   "glow_power": 0.12
+  },
+  "DRG_005": {
+   "base": [
+    "#6D6040",
+    "#7EA65C"
+   ],
+   "second": [
+    "#7EA65C",
+    "#6D6040"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#B7C98B",
+   "motif": 2,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#7EA65C",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#7EA65C",
+   "glow_power": 0.12
+  },
+  "DRG_006": {
+   "base": [
+    "#C84E38",
+    "#F8B060"
+   ],
+   "second": [
+    "#F8B060",
+    "#C84E38"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#F1D183",
+   "motif": 2,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#F8B060",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#F8B060",
+   "glow_power": 0.12
+  },
+  "DRG_007": {
+   "base": [
+    "#B6CADF",
+    "#F3F0DF"
+   ],
+   "second": [
+    "#F3F0DF",
+    "#B6CADF"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#9D8BCA",
+   "motif": 2,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#F3F0DF",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#F3F0DF",
+   "glow_power": 0.12
+  },
+  "DRG_008": {
+   "base": [
+    "#4F649C",
+    "#F0D04B"
+   ],
+   "second": [
+    "#F0D04B",
+    "#4F649C"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#C0E4ED",
+   "motif": 4,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#F0D04B",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#F0D04B",
+   "glow_power": 0.12
+  },
+  "DRG_009": {
+   "base": [
+    "#D8A46D",
+    "#F7D6AD"
+   ],
+   "second": [
+    "#F7D6AD",
+    "#D8A46D"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#A6BCC8",
+   "motif": 3,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#F7D6AD",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#F7D6AD",
+   "glow_power": 0.12
+  },
+  "DRG_010": {
+   "base": [
+    "#514668",
+    "#B58CB5"
+   ],
+   "second": [
+    "#B58CB5",
+    "#514668"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#F2C16D",
+   "motif": 3,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#B58CB5",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#B58CB5",
+   "glow_power": 0.12
+  },
+  "DRG_011": {
+   "base": [
+    "#817C73",
+    "#C8BCA4"
+   ],
+   "second": [
+    "#C8BCA4",
+    "#817C73"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#B4D1B2",
+   "motif": 4,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#C8BCA4",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#C8BCA4",
+   "glow_power": 0.12
+  },
+  "DRG_012": {
+   "base": [
+    "#74675A",
+    "#9EBCA0"
+   ],
+   "second": [
+    "#9EBCA0",
+    "#74675A"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#D9BB91",
+   "motif": 4,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#9EBCA0",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#9EBCA0",
+   "glow_power": 0.12
+  },
+  "DRG_013": {
+   "base": [
+    "#453B3B",
+    "#E26838"
+   ],
+   "second": [
+    "#E26838",
+    "#453B3B"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#EAC68C",
+   "motif": 4,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#E26838",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#E26838",
+   "glow_power": 0.12
+  },
+  "DRG_014": {
+   "base": [
+    "#C8A374",
+    "#E4CEAA"
+   ],
+   "second": [
+    "#E4CEAA",
+    "#C8A374"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#89BDB5",
+   "motif": 2,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#E4CEAA",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#E4CEAA",
+   "glow_power": 0.12
+  },
+  "DRG_015": {
+   "base": [
+    "#7EA9C4",
+    "#E2EFF7"
+   ],
+   "second": [
+    "#E2EFF7",
+    "#7EA9C4"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#C6D1E8",
+   "motif": 4,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#E2EFF7",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#E2EFF7",
+   "glow_power": 0.12
+  },
+  "DRG_016": {
+   "base": [
+    "#3B91A2",
+    "#A6D4CB"
+   ],
+   "second": [
+    "#A6D4CB",
+    "#3B91A2"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#E8CF83",
+   "motif": 3,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#A6D4CB",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#A6D4CB",
+   "glow_power": 0.12
+  },
+  "DRG_017": {
+   "base": [
+    "#739C98",
+    "#C2DEDC"
+   ],
+   "second": [
+    "#C2DEDC",
+    "#739C98"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#C7A7D4",
+   "motif": 3,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#C2DEDC",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#C2DEDC",
+   "glow_power": 0.12
+  },
+  "DRG_018": {
+   "base": [
+    "#524F89",
+    "#B4A5E2"
+   ],
+   "second": [
+    "#B4A5E2",
+    "#524F89"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#F0C8A0",
+   "motif": 1,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#B4A5E2",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#B4A5E2",
+   "glow_power": 0.12
+  },
+  "DRG_019": {
+   "base": [
+    "#A4A9C0",
+    "#F1E8D0"
+   ],
+   "second": [
+    "#F1E8D0",
+    "#A4A9C0"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#9ACFC8",
+   "motif": 3,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#F1E8D0",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#F1E8D0",
+   "glow_power": 0.12
+  },
+  "DRG_020": {
+   "base": [
+    "#393444",
+    "#9E688F"
+   ],
+   "second": [
+    "#9E688F",
+    "#393444"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#C4B2E5",
+   "motif": 2,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#9E688F",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#9E688F",
+   "glow_power": 0.12
+  },
+  "DRG_021": {
+   "base": [
+    "#78AF9B",
+    "#D8E4C5"
+   ],
+   "second": [
+    "#D8E4C5",
+    "#78AF9B"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#9CAED8",
+   "motif": 2,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#D8E4C5",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#D8E4C5",
+   "glow_power": 0.12
+  },
+  "DRG_022": {
+   "base": [
+    "#E3EAF0",
+    "#91B4D3"
+   ],
+   "second": [
+    "#91B4D3",
+    "#E3EAF0"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#C7B7E2",
+   "motif": 1,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#91B4D3",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#91B4D3",
+   "glow_power": 0.12
+  },
+  "DRG_023": {
+   "base": [
+    "#D8BE5C",
+    "#666B99"
+   ],
+   "second": [
+    "#666B99",
+    "#D8BE5C"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#89B6D2",
+   "motif": 2,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#666B99",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#666B99",
+   "glow_power": 0.12
+  },
+  "DRG_024": {
+   "base": [
+    "#DBA445",
+    "#F6DE8D"
+   ],
+   "second": [
+    "#F6DE8D",
+    "#DBA445"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#B5C8C9",
+   "motif": 2,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#F6DE8D",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#F6DE8D",
+   "glow_power": 0.12
+  },
+  "DRG_025": {
+   "base": [
+    "#A6AFBD",
+    "#DCE4EA"
+   ],
+   "second": [
+    "#DCE4EA",
+    "#A6AFBD"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#E0C190",
+   "motif": 1,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#DCE4EA",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#DCE4EA",
+   "glow_power": 0.12
+  },
+  "DRG_026": {
+   "base": [
+    "#4779A9",
+    "#89D3E2"
+   ],
+   "second": [
+    "#89D3E2",
+    "#4779A9"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#C1CFA3",
+   "motif": 3,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#89D3E2",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#89D3E2",
+   "glow_power": 0.12
+  },
+  "DRG_027": {
+   "base": [
+    "#CE887D",
+    "#69B9AB"
+   ],
+   "second": [
+    "#69B9AB",
+    "#CE887D"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#D7B2E1",
+   "motif": 4,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#69B9AB",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#69B9AB",
+   "glow_power": 0.12
+  },
+  "DRG_028": {
+   "base": [
+    "#367E9B",
+    "#D0E9E9"
+   ],
+   "second": [
+    "#D0E9E9",
+    "#367E9B"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#F0CD95",
+   "motif": 1,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#D0E9E9",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#D0E9E9",
+   "glow_power": 0.12
+  },
+  "DRG_029": {
+   "base": [
+    "#80AFC7",
+    "#E3F2F4"
+   ],
+   "second": [
+    "#E3F2F4",
+    "#80AFC7"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#B5B9DB",
+   "motif": 4,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#E3F2F4",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#E3F2F4",
+   "glow_power": 0.12
+  },
+  "DRG_030": {
+   "base": [
+    "#37465E",
+    "#77B5C3"
+   ],
+   "second": [
+    "#77B5C3",
+    "#37465E"
+   ],
+   "base_share": 0.35,
+   "second_share": 0.3,
+   "eye": "#E8BF9D",
+   "motif": 1,
+   "flanks": 0.22,
+   "ends": 0.1,
+   "edge": "#77B5C3",
+   "edge_width": 0.06,
+   "horn": 1.2,
+   "tail": 1.15,
+   "glow": "#77B5C3",
+   "glow_power": 0.12
+  }
+ },
  "land": [
   {
    "grid": 32,
