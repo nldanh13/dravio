@@ -3336,8 +3336,8 @@
   "Research already running keeps its time. Returns on the first weekend of each month."
  ],
  "ui.evo.after": [
-  "Sau tiến hóa",
-  "Evolved"
+  "Hình mới",
+  "New form"
  ],
  "ui.evo.ask": [
   "Tiến hóa thành {name}?",
@@ -3390,6 +3390,10 @@
  "ui.evo.later": [
   "Bậc tiến hóa tiếp theo chưa mở.",
   "The next evolution is not open yet."
+ ],
+ "ui.evo.mastery_cap": [
+  "Trần thành thạo",
+  "Mastery cap"
  ],
  "ui.evo.name.EVO_001": [
   "Rồng Gai",

@@ -20,10 +20,12 @@ class Running extends RefCounted:
 	var end_at: int = 0
 
 class Need extends RefCounted:
+	var id: String = ""
 	var text: String = ""
 	var met: Met = Met.NO
 
-	func _init(p_text: String, p_met: Met) -> void:
+	func _init(p_id: String, p_text: String, p_met: Met) -> void:
+		id = p_id
 		text = p_text
 		met = p_met
 
@@ -91,10 +93,10 @@ static func needs(dragon: DragonState, node: Catalog.Evolution, state: IslandSta
 	var gene: Dictionary[String, String] = {"name": GeneRules.name_of(node.gene), "n": str(node.least)}
 	var fit: Met = _fits(dragon, node)
 	return [
-		Need.new(I18n.t("ui.evo.need.hq", {"n": str(hq)}), _met(state.account.hq_level >= hq)),
-		Need.new(I18n.t("ui.evo.need.level", {"n": str(level)}), _met(dragon.level >= level)),
-		Need.new(I18n.t("ui.evo.need.age"), _met(dragon.age != DragonState.Age.BABY)),
-		Need.new(I18n.t("ui.evo.need.gene_unknown" if fit == Met.UNKNOWN else "ui.evo.need.gene", gene), fit),
+		Need.new("hq", I18n.t("ui.evo.need.hq", {"n": str(hq)}), _met(state.account.hq_level >= hq)),
+		Need.new("level", I18n.t("ui.evo.need.level", {"n": str(level)}), _met(dragon.level >= level)),
+		Need.new("age", I18n.t("ui.evo.need.age"), _met(dragon.age != DragonState.Age.BABY)),
+		Need.new("gene", I18n.t("ui.evo.need.gene_unknown" if fit == Met.UNKNOWN else "ui.evo.need.gene", gene), fit),
 	]
 
 
@@ -157,7 +159,7 @@ static func reason(dragon: DragonState, state: IslandState) -> String:
 	var price: Dictionary[String, int] = cost()
 	for id: String in price:
 		if state.balance(id) < price[id]:
-			return I18n.error_text("INSUFFICIENT")
+			return BuildRules.missing_text(price, state)
 	return ""
 
 

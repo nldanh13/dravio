@@ -1934,8 +1934,15 @@ func _claim_form() -> void:
 	Router.open("dragon", {"id": id, "tab": "evo"})
 	await _wait(0.5)
 	await _shot("evolve_ready")
+	var before: DragonState = Session.state.dragon(id)
+	var node: Catalog.Evolution = Catalog.p1().evolution(EvolutionRules.running_of(before, Session.state).node)
 	await _press(I18n.t("ui.evo.claim"))
 	await _until(func() -> bool: return not Session.state.dragon(id).form.is_empty(), "The new form was not given")
+	for stat: String in StatRules.SPLIT:
+		var promised: int = StatRules.evolved(before, node, stat)
+		var given: int = StatRules.total(Session.state.dragon(id).stats, stat)
+		if absi(promised - given) > (0 if StatRules.is_exact(before, stat) else 3):
+			_fail("The screen promised %d %s, the server gave %d" % [promised, stat, given])
 	await _wait(0.6)
 	await _shot("evolve_done")
 	await _press(I18n.t("ui.dprof.tab.overview"))
