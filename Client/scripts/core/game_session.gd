@@ -61,8 +61,9 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED:
 			# Không giữ socket dưới nền; lệnh đang chờ vẫn nằm trong PendingStore.
 			if _socket != null and link != Link.BLOCKED:
-				_retry.stop()
 				_socket.close()
+				# close() phát closed ngay, nên _on_closed có thể vừa hẹn nối lại.
+				_retry.stop()
 		NOTIFICATION_APPLICATION_RESUMED:
 			if _socket != null and link != Link.BLOCKED and link != Link.IDLE:
 				retry_now()

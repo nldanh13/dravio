@@ -1,0 +1,68 @@
+extends Node
+## Mô phỏng chuyển ứng dụng sau khi gửi lệnh nhưng trước khi đọc biên nhận.
+
+var _receipts: PackedStringArray = []
+var _failed: bool = false
+
+
+func _ready() -> void:
+	get_tree().create_timer(45.0).timeout.connect(get_tree().quit.bind(1))
+	var config: ServerConfig = ServerConfig.load_config()
+	if not config.ready() or OS.get_environment("P1_RESUME_RESULT").is_empty():
+		printerr("Run with node Client/tools/check-pause-resume.mjs")
+		get_tree().quit(1)
+		return
+	Session.receipt_received.connect(func(receipt: CommandReceipt) -> void: _receipts.append(receipt.request_id))
+	Session.start(config)
+	await _exercise(config)
+	Session.stop()
+	if not _failed:
+		var result: FileAccess = FileAccess.open(OS.get_environment("P1_RESUME_RESULT"), FileAccess.WRITE)
+		result.store_string("OK")
+		result.close()
+	get_tree().quit(1 if _failed else 0)
+
+
+func _exercise(config: ServerConfig) -> void:
+	if not await _online():
+		return
+	var uid: String = Session.state.account.uid
+	var sequence: int = Session._sequence
+	var step: TutorialFlow.Step = TutorialFlow.current(Session.state)
+	if not _check(step != null and step.id == "TUT_002", "fresh island"):
+		return
+	if not _check(Session.send(step.endpoint, "", TutorialFlow.payload(step, Session.state)), "request sent"):
+		return
+	var pending: CommandRequest = PendingStore.new().load_for(config.scope())
+	if not _check(pending != null and pending.uid == uid and pending.sequence == sequence + 1, "pending request saved"):
+		return
+	Session.notification(NOTIFICATION_APPLICATION_PAUSED)
+	_check(Session._retry.is_stopped(), "no retry timer while paused")
+	# Laisser passer la première échéance de reconnexion, même si les frames continuent.
+	await get_tree().create_timer(Session.RETRY_SECONDS[0] + 0.8).timeout
+	_check(not Session._socket.is_open() and not Session._socket.is_busy(), "socket remains closed")
+	var saved: CommandRequest = PendingStore.new().load_for(config.scope())
+	_check(saved != null and saved.id == pending.id and _receipts.is_empty(), "no settlement in background")
+	Session.notification(NOTIFICATION_APPLICATION_RESUMED)
+	if not await _online():
+		return
+	_check(Session.state.account.uid == uid, "resumed the same island")
+	_check(Session._sequence == sequence + 1 and _receipts == PackedStringArray([pending.id]), "one matching receipt")
+	_check(not FileAccess.file_exists(PendingStore.PATH), "pending record cleared after receipt")
+
+
+func _online() -> bool:
+	while Session.link != Session.Link.ONLINE or Session.is_busy():
+		if Session.link == Session.Link.BLOCKED:
+			return _check(false, "blocked: " + Session.link_code)
+		await get_tree().process_frame
+	return true
+
+
+func _check(ok: bool, message: String) -> bool:
+	if ok:
+		print("ok   ", message)
+	else:
+		_failed = true
+		printerr("FAIL ", message)
+	return ok
