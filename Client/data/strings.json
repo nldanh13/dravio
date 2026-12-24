@@ -4383,6 +4383,54 @@
   "Xem hồ sơ một con rồng",
   "View a dragon's profile"
  ],
+ "ui.queue.add": [
+  "Xếp hàng",
+  "Queue"
+ ],
+ "ui.queue.all_free": [
+  "Mọi thợ đang rảnh.",
+  "Every builder is free."
+ ],
+ "ui.queue.empty": [
+  "Khi hết thợ, chọn công trình rồi bấm Xếp hàng. Thợ xong việc sẽ tự làm tiếp, kể cả lúc bạn vắng mặt.",
+  "When every builder is busy, pick a building and tap Queue. Builders carry on by themselves, even while you are away."
+ ],
+ "ui.queue.held": [
+  "Tài nguyên đã giữ sẵn. Bỏ khỏi hàng thì nhận lại đủ, kể cả các cấp sau của công trình đó.",
+  "Resources are set aside. Removing a level returns them in full, along with later levels of that building."
+ ],
+ "ui.queue.hud": [
+  "chờ {n}",
+  "{n} queued"
+ ],
+ "ui.queue.places": [
+  "Hàng chờ {a}/{b} · thợ rảnh tự làm tiếp",
+  "Queue {a}/{b} · a free builder takes it"
+ ],
+ "ui.queue.raise": [
+  "Làm sớm hơn",
+  "Do sooner"
+ ],
+ "ui.queue.remove": [
+  "Bỏ khỏi hàng chờ",
+  "Remove from the queue"
+ ],
+ "ui.queue.title": [
+  "Hàng chờ xây",
+  "Build queue"
+ ],
+ "ui.queue.to_level": [
+  "Lên cấp {n}",
+  "To level {n}"
+ ],
+ "ui.queue.waiting": [
+  "Đang chờ",
+  "Waiting"
+ ],
+ "ui.queue.working": [
+  "Thợ đang làm",
+  "Builders at work"
+ ],
  "ui.reason.busy": [
   "Đang bận",
   "Busy"
@@ -4875,6 +4923,10 @@
   "Tiếp theo: {name} · Cấp {n}",
   "Next: {name} · Lv {n}"
  ],
+ "ui.research.stat.build_queue_slots": [
+  "Chỗ trong hàng chờ xây",
+  "Build queue places"
+ ],
  "ui.research.stat.build_speed": [
   "Tốc độ xây",
   "Build speed"
@@ -4930,6 +4982,10 @@
  "ui.research.stat.production_buffer": [
   "Kho tạm của công trình",
   "Building buffer"
+ ],
+ "ui.research.stat.research_slots": [
+  "Ô nghiên cứu",
+  "Research slots"
  ],
  "ui.research.stat.stone_production": [
   "Sản lượng đá",

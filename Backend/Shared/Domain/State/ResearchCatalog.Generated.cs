@@ -25,6 +25,7 @@ namespace Dravio.Domain.State
             "growth_speed",
             "element_resistance",
             "expedition_cargo",
+            "build_queue_slots",
         };
 
         static readonly ResearchTech[] Rows =

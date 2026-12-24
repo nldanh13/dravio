@@ -85,11 +85,12 @@ Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 
 ## Đã có
 
-Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, bảy chuyển động), xây và nâng công trình, thu hoạch, cho rồng ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, trang bị, di truyền), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), Học viện, bản đồ quần đảo và đoàn thám hiểm (dò đường, khai thác, đánh tập), Lõi Đảo và bão băng, hồ sơ thủ lĩnh và tiến độ thành tựu, cây phả hệ ba đời, cài đặt, tiếng Việt và tiếng Anh, nhạc ngày, đêm và trận, tiếng biển, 21 hiệu ứng âm thanh, giọng rồng riêng theo nguyên tố, loài, cỡ và tuổi, rung, bản APK, tự nối lại và gửi lại lệnh dang dở đúng một lần.
+Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, bảy chuyển động), xây và nâng công trình, thu hoạch, cho rồng ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, trang bị, di truyền), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), Học viện, hàng chờ xây, bản đồ quần đảo và đoàn thám hiểm (dò đường, khai thác, đánh tập), Lõi Đảo và bão băng, hồ sơ thủ lĩnh và tiến độ thành tựu, cây phả hệ ba đời, cài đặt, tiếng Việt và tiếng Anh, nhạc ngày, đêm và trận, tiếng biển, 21 hiệu ứng âm thanh, giọng rồng riêng theo nguyên tố, loài, cỡ và tuổi, rung, bản APK, tự nối lại và gửi lại lệnh dang dở đúng một lần.
 
 ## Chưa có
 
 - Học viện: tăng tốc, hoàn thành miễn phí và các nghiên cứu ghi "Sắp có" (máy chủ chưa áp dụng tác dụng).
+- Hàng chờ xây: xếp công trình xây mới, kéo thả để đổi thứ tự (hiện dùng nút lên).
 - Quần đảo: phóng to thu nhỏ, bộ lọc, la bàn, mỏ bậc 4 trở lên, bãi góp sức, đảo bạn bè.
 - Nhận thưởng thành tựu, đeo danh hiệu và đổi tên thủ lĩnh: chưa có lệnh trong hợp đồng P1. Dùng xúc tác tăng trưởng.
 - Ảnh riêng cho vật phẩm, trang bị và trứng: đang vẽ bằng mã trong `scripts/ui/glyph.gd`.

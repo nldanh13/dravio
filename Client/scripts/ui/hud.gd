@@ -73,6 +73,7 @@ func refresh(state: IslandState) -> void:
 		_count(id, state.balance(id))
 		_cells[id].visible = id == "gold" or id == "food" if learning else id != "crystal" or account.hq_level >= CRYSTAL_HQ
 	_builder_strip.visible = not learning
+	_builder_strip.mouse_filter = Control.MOUSE_FILTER_STOP if BuildRules.has_queue(state) else Control.MOUSE_FILTER_IGNORE
 	_refresh_builders()
 	_nav.visible = not learning
 	_goal.visible = not learning
@@ -102,6 +103,8 @@ func _refresh_builders() -> void:
 		_tick.stop()
 		return
 	_builders.text += " · " + I18n.countdown(left)
+	if not state.build_orders.is_empty():
+		_builders.text += " · " + I18n.t("ui.queue.hud", {"n": str(state.build_orders.size())})
 	if _tick.is_stopped():
 		_tick.start(1.0)
 
@@ -183,19 +186,12 @@ func _build_top() -> void:
 	var strip: PanelContainer = _strip(cells)
 	var ledger: Button = UiKit.button("", Router.open.bind("ledger"), "GhostButton")
 	ledger.accessibility_name = I18n.t("ui.ledger.title")
-	ledger.custom_minimum_size = Vector2(0, 68)
-	ledger.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	strip.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	strip.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	strip.grow_vertical = Control.GROW_DIRECTION_BOTH
-	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var fit: Callable = func() -> void: ledger.custom_minimum_size.x = strip.get_combined_minimum_size().x
-	strip.minimum_size_changed.connect(fit)
-	ledger.ready.connect(fit)
-	ledger.add_child(strip)
+	_wrap(ledger, strip)
 	line.add_child(ledger)
 	_builders = UiKit.label("", "NumberLabel")
-	_builder_strip = _strip(_builders)
+	_builder_strip = UiKit.button("", _open_queue, "GhostButton")
+	_builder_strip.accessibility_name = I18n.t("ui.queue.title")
+	_wrap(_builder_strip, _strip(_builders))
 	line.add_child(_builder_strip)
 	line.add_child(UiKit.spacer())
 	_settings = UiKit.round_button(Art.hud("settings"), I18n.t("ui.hud.side.settings"), Router.open.bind("settings"), 80)
@@ -294,6 +290,25 @@ func _nav_button(icon: String, caption_key: String, screen: String) -> Control:
 	stack.add_child(UiKit.label(I18n.t(caption_key), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	_nav.add_child(stack)
 	return stack
+
+
+## Biến một dải thành vùng chạm cao 68 px mà dải vẫn giữ cỡ.
+static func _wrap(area: Button, strip: PanelContainer) -> void:
+	area.custom_minimum_size = Vector2(0, 68)
+	area.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	strip.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	strip.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	strip.grow_vertical = Control.GROW_DIRECTION_BOTH
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fit: Callable = func() -> void: area.custom_minimum_size.x = strip.get_combined_minimum_size().x
+	strip.minimum_size_changed.connect(fit)
+	area.ready.connect(fit)
+	area.add_child(strip)
+
+
+static func _open_queue() -> void:
+	if BuildRules.has_queue(Session.state):
+		Router.open("queue")
 
 
 static func _strip(content: Control) -> PanelContainer:

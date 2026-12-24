@@ -5,6 +5,11 @@ extends RefCounted
 const BUILD: String = "UI_building_build"
 const UPGRADE: String = "UI_building_upgrade"
 const COLLECT: String = "UI_building_collect"
+const QUEUE: String = "build.queue"
+const UNQUEUE: String = "build.unqueue"
+const RAISE: String = "build.raise"
+const QUEUE_BASE: int = 2
+const QUEUE_MAX: int = 5
 
 
 static func build_error(def: Catalog.Building, state: IslandState) -> String:
@@ -31,9 +36,48 @@ static func upgrade_error(building: BuildingState, state: IslandState) -> String
 		return "MAX_LEVEL"
 	if state.account.hq_level < next.min_hq:
 		return "HQ_LOCKED"
-	if state.construction_job(building.id) != null:
+	if state.construction_job(building.id) != null or waiting(building.id, state) > 0:
 		return "BUSY"
 	return _affordable(next.cost, state)
+
+
+## Hàng chờ xây mở cùng nghiên cứu.
+static func has_queue(state: IslandState) -> bool:
+	return state.research.enabled and state.account.tutorial_done
+
+
+static func queue_capacity(state: IslandState) -> int:
+	return mini(QUEUE_MAX, QUEUE_BASE + ResearchRules.total("build_queue_slots", state))
+
+
+## Số cấp của công trình này đang chờ thợ.
+static func waiting(building_id: String, state: IslandState) -> int:
+	var count: int = 0
+	for order: BuildOrder in state.build_orders:
+		if order.building_id == building_id:
+			count += 1
+	return count
+
+
+## Cấp sẽ xếp tiếp theo, sau việc đang làm và các cấp đã xếp.
+static func queue_level(building: BuildingState, state: IslandState) -> int:
+	return building.level + (1 if state.construction_job(building.id) != null else 0) + waiting(building.id, state) + 1
+
+
+static func queue_error(building: BuildingState, state: IslandState) -> String:
+	var def: Catalog.Building = Catalog.p1().building(building.type_id)
+	var next: Catalog.BuildingLevel = def.level(queue_level(building, state)) if def != null else null
+	if next == null:
+		return "MAX_LEVEL"
+	if state.account.hq_level < next.min_hq:
+		return "HQ_LOCKED"
+	if state.build_orders.size() >= queue_capacity(state):
+		return "QUEUE_FULL"
+	return _payable(next.cost, state)
+
+
+static func order_payload(index: int) -> String:
+	return "index=%d" % index
 
 
 static func build_payload(def: Catalog.Building, cell: Vector2i) -> String:
@@ -66,6 +110,10 @@ static func nearest_free(def: Catalog.Building, around: Vector2i, state: IslandS
 static func _affordable(cost: Dictionary[String, int], state: IslandState) -> String:
 	if state.free_builders() < 1:
 		return "NO_BUILDER"
+	return _payable(cost, state)
+
+
+static func _payable(cost: Dictionary[String, int], state: IslandState) -> String:
 	for resource: String in cost:
 		if state.balance(resource) < cost[resource]:
 			return "INSUFFICIENT"

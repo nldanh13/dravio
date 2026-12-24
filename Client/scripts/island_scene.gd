@@ -70,6 +70,7 @@ func _ready() -> void:
 	Router.register("craft", CraftScreen.new)
 	Router.register("research", ResearchScreen.new)
 	Router.register("world", WorldScreen.new)
+	Router.register("queue", BuildQueueScreen.new)
 	Router.register("core", CoreScreen.new)
 	Router.register("expedition", ExpeditionScreen.new)
 	Router.register("bag", BagScreen.new)

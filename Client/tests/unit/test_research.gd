@@ -103,3 +103,34 @@ static func _state(hq: int) -> IslandState:
 		building.level = 1
 		state.buildings.append(building)
 	return state
+
+
+func test_the_build_queue_follows_what_is_already_ordered() -> void:
+	var state: IslandState = _state(3)
+	var farm: BuildingState = BuildingState.new()
+	farm.id = "farm"
+	farm.type_id = "BLD_004"
+	farm.level = 1
+	state.buildings.append(farm)
+	state.account.builders_owned = 1
+	for id: String in ["gold", "wood", "stone", "food"] as Array[String]:
+		state.balances[id] = 100000
+	equal(BuildRules.queue_level(farm, state), 2)
+	equal(BuildRules.queue_error(farm, state), "")
+	var job: JobState = JobState.new()
+	job.kind = JobState.Kind.UPGRADE
+	job.target_id = farm.id
+	state.jobs.append(job)
+	equal(BuildRules.queue_level(farm, state), 3)
+	var order: BuildOrder = BuildOrder.new()
+	order.building_id = farm.id
+	order.level = 3
+	state.build_orders.append(order)
+	equal(BuildRules.queue_error(farm, state), "HQ_LOCKED", "level 4 needs a bigger main hall")
+	equal(BuildRules.queue_error(state.building_of_type(IslandState.HQ), state), "")
+	state.build_orders.append(order)
+	equal(BuildRules.queue_error(state.building_of_type(IslandState.HQ), state), "QUEUE_FULL")
+	state.research.levels["TEC_015"] = 1
+	equal(BuildRules.queue_capacity(state), 3)
+	state.jobs.clear()
+	equal(BuildRules.upgrade_error(farm, state), "BUSY", "its next level already waits")

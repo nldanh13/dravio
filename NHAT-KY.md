@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Hàng chờ xây
+
+- Khi thợ bận, thẻ công trình có nút Xếp hàng. Tài nguyên giữ sẵn lúc xếp, bỏ ra trước khi khởi công thì nhận lại đủ (D04.35). Thợ rảnh tự nhận việc đầu hàng làm được, kể cả lúc người chơi vắng mặt.
+- Hàng có 2 chỗ, thêm 3 chỗ từ ba nghiên cứu Hàng chờ xây. Bốn nghiên cứu mở thêm: ba nút đó và ô nghiên cứu thứ hai. Tổng cộng 20 trên 52.
+- Chạm dải Thợ trên đảo để xem việc đang làm, đổi thứ tự hoặc bỏ khỏi hàng. Các cấp của cùng công trình luôn theo thứ tự; bỏ một cấp thì các cấp sau của nó cũng được trả lại.
+- Đi cùng cờ `DRAVIO_RESEARCH`. Bản lưu lên phiên bản 6 chỉ khi hàng có việc. Mới xếp được nâng cấp, chưa xếp được công trình xây mới.
+
 ## 24/12/2026 · Thêm bảy nghiên cứu có tác dụng thật
 
 - Mua được thêm: Dinh dưỡng (rồng đói chậm hơn), Hồi năng lượng, Sức tải (đoàn khai thác chở nhiều hơn), ổ ấp thứ hai và thứ ba, Kháng chiến đấu, Hiệu quả chăm sóc (ấp và lớn nhanh hơn). Tổng cộng 16 trên 52. Mức tăng lấy nguyên từ GameData.

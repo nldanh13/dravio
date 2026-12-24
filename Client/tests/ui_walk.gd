@@ -303,6 +303,34 @@ static func _todo_item(kind: TodoRules.Kind) -> TodoRules.Item:
 	return null
 
 
+## Nâng nông trại, xếp cấp kế vào hàng chờ rồi bỏ ra và nhận lại đủ.
+func _build_queue() -> void:
+	var farm: BuildingState = Session.state.building_of_type("BLD_004")
+	var hall: BuildingState = Session.state.building_of_type(IslandState.HQ)
+	# Nông trại đang đầy: cú chạm đầu là thu hoạch, cú sau mới mở thẻ.
+	await _tap_view("BLD_004")
+	await _wait(1.0)
+	await _tap_view("BLD_004")
+	await _wait(0.3)
+	await _press(I18n.t("ui.btn.upgrade"))
+	await _until(func() -> bool: return Session.state.construction_job(farm.id) != null, "The farm upgrade did not start")
+	var before: int = Session.state.balance("gold")
+	await _wait(0.3)
+	await _shot("queue_card")
+	await _press(I18n.t("ui.queue.add"))
+	await _until(func() -> bool: return Session.state.build_orders.size() == 1, "Nothing was queued")
+	if Session.state.balance("gold") >= before:
+		_fail("A queued level should set its price aside")
+	await _press_named(I18n.t("ui.queue.title"))
+	await _wait(0.4)
+	await _shot("queue_list")
+	if Session.state.build_orders[0].building_id != farm.id or BuildRules.queue_level(hall, Session.state) != hall.level + 1:
+		_fail("The queue holds the wrong level")
+	await _press_named(I18n.t("ui.queue.remove"))
+	await _until(func() -> bool: return Session.state.build_orders.is_empty() and Session.state.balance("gold") >= before, "Removing did not pay back in full")
+	Router.clear()
+
+
 ## Đảo Nhà chính 3 đã có Học viện: nghiên cứu, đặt trước, bỏ đặt trước và hủy, tất cả bằng cú chạm.
 func _research() -> void:
 	if _find(func(node: Node) -> bool: return node is WelcomeScreen) != null:
@@ -363,6 +391,8 @@ func _research() -> void:
 	if Session.state.balance("wood") != wood + gold_mining.levels[0].cost["wood"] / 2:
 		_fail("Cancelling should give half back")
 	Router.clear()
+	await _wait(0.3)
+	await _build_queue()
 
 
 ## Một đợt bão thật từ lúc chăm lõi tới lúc chống xong. Rồng chăm lõi 15 giây, bão báo trước 15 giây.
