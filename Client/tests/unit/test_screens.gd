@@ -99,6 +99,44 @@ func _check_every_screen() -> void:
 		family.free()
 
 
+## Mọi nơi trên bản đồ ở ba tình trạng: chưa tới, đã tới, và có đoàn đang đi.
+func test_the_world_map_explains_every_place() -> void:
+	_open_host()
+	Session.state.world.enabled = true
+	Session.state.world.discovered[WorldCatalog.HOME] = true
+	I18n.stretch = 0.4
+	for locale: String in I18n.LOCALES:
+		I18n.set_language(locale)
+		for known: bool in [false, true] as Array[bool]:
+			if known:
+				for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
+					Session.state.world.discovered[poi.id] = true
+			for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
+				_check_screen(WorldScreen.new(), {"poi": poi.id})
+				if not ExpeditionRules.job_at(poi, Session.state).is_empty():
+					_check_screen(ExpeditionScreen.new(), {"poi": poi.id})
+	var now: int = Session.server_now()
+	for at: int in [0, 10, 20, 30] as Array[int]:
+		var flight: WorldState.Flight = WorldState.Flight.new()
+		flight.id = str(at)
+		flight.poi_id = "POI_001"
+		flight.resource = "food"
+		flight.cargo = 100
+		flight.rate_tenths = 36000
+		flight.dragon_ids = [Session.state.dragons[0].id]
+		flight.path = [WorldCatalog.HOME, "POI_001"]
+		flight.start_at = now - at - 5
+		flight.arrive_at = flight.start_at + 10
+		flight.return_at = flight.start_at + 20
+		flight.home_at = flight.start_at + 3000
+		Session.state.world.missions.append(flight)
+	Session.state.world.last_return = Session.state.world.missions[0]
+	_check_screen(WorldScreen.new(), {})
+	Session.state.world.missions.clear()
+	I18n.stretch = 0.0
+	_close_host()
+
+
 func test_a_reward_tile_tells_its_name() -> void:
 	_open_host()
 	var reward: Reward = Reward.new()

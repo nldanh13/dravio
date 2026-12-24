@@ -181,7 +181,7 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 		leave.disabled = not block.is_empty()
 		actions.add_child(UiKit.flexible(leave, 200))
 		var feed: Button = UiKit.button(feed_text(dragon), Session.send.bind("UI_dragon_profile_feed", dragon.id, ""), "PrimaryButton")
-		feed.disabled = dragon.satiety >= 100
+		feed.disabled = dragon.satiety >= 100 or ExpeditionRules.is_away(dragon)
 		actions.add_child(UiKit.flexible(feed, 170))
 	else:
 		var wait: int = RosterRules.wait_seconds(dragon, now)
@@ -340,7 +340,7 @@ static func feed_text(dragon: DragonState) -> String:
 static func task_text(task: DragonState.Task, left: int) -> String:
 	var time: String = I18n.countdown(left)
 	match task.kind:
-		"build", "breed":
+		"build", "breed", "expedition":
 			return I18n.t("ui.task." + task.kind, {"building": I18n.name_of(task.building_name), "t": time})
 		_:
 			return "%s · %s" % [I18n.t("ui.reason.busy"), time]

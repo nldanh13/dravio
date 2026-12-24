@@ -164,7 +164,7 @@ static func _island(r: WireReader, version: int) -> IslandState:
 			record.outcome = _battle(r)
 			s.pve.history.append(record)
 	if version >= 3:
-		_skip_world(r, s, has_history)
+		_world(r, s, has_history)
 	if version >= 4:
 		_skip_core(r, s, has_history)
 	if version >= 5:
@@ -434,19 +434,49 @@ static func _battle(r: WireReader) -> BattleState:
 
 
 ## Đảo từng chạy thử tính năng ngoài P1 vẫn mang dữ liệu cũ. Đọc qua cho đúng khung, không đưa vào model.
-static func _skip_world(r: WireReader, s: IslandState, has_history: bool) -> void:
-	s.world_enabled = r.flag()
-	r.string_set()
-	r.map_i64()
-	r.map_i64()
+static func _world(r: WireReader, s: IslandState, has_history: bool) -> void:
+	var w: WorldState = s.world
+	w.enabled = r.flag()
+	w.discovered = r.string_set()
+	w.remaining = r.map_i64()
+	w.respawn_at = r.map_i64()
+	for ids: Array in [w.discovered.keys(), w.remaining.keys(), w.respawn_at.keys()]:
+		for id: String in ids:
+			r.check(WorldCatalog.p2().poi(id) != null)
 	if r.flag():
-		_skip_flight(r, false)
+		w.preview = _flight(r, false)
 	if r.flag():
-		_skip_flight(r, has_history)
-	for i: int in r.count(7):
+		w.last_return = _flight(r, has_history)
+	for i: int in r.count(WorldState.MISSION_LIMIT):
 		if r.failed:
 			return
-		_skip_flight(r, false)
+		w.missions.append(_flight(r, false))
+
+
+static func _flight(r: WireReader, has_battle: bool) -> WorldState.Flight:
+	var f: WorldState.Flight = WorldState.Flight.new()
+	f.id = r.text()
+	f.poi_id = r.text()
+	f.resource = r.text()
+	f.stage_id = r.text()
+	f.dragon_ids = r.strings()
+	f.path = r.strings()
+	f.start_at = r.i64()
+	f.arrive_at = r.i64()
+	f.return_at = r.i64()
+	f.home_at = r.i64()
+	f.energy_cost = r.i32()
+	f.rate_tenths = r.i32()
+	f.cargo = r.i64()
+	f.arrived = r.flag()
+	f.loaded = r.flag()
+	if has_battle and r.flag():
+		f.battle = _battle(r)
+	f.won = r.flag()
+	r.check(not f.dragon_ids.is_empty() and f.path.size() > 1 and f.path[-1] == f.poi_id)
+	for id: String in f.path:
+		r.check(WorldCatalog.p2().poi(id) != null)
+	return f
 
 
 static func _research(r: WireReader, s: IslandState) -> void:
@@ -473,23 +503,6 @@ static func _known(id: String, level: int) -> bool:
 		return level == 0
 	var tech: ResearchCatalog.Tech = ResearchCatalog.p2().tech(id)
 	return tech != null and level >= 1 and level <= tech.levels.size()
-
-
-static func _skip_flight(r: WireReader, has_battle: bool) -> void:
-	for i: int in 4:
-		r.text()
-	r.strings()
-	r.strings()
-	for i: int in 4:
-		r.i64()
-	r.i32()
-	r.i32()
-	r.i64()
-	r.flag()
-	r.flag()
-	if has_battle and r.flag():
-		_battle(r)
-	r.flag()
 
 
 static func _skip_core(r: WireReader, s: IslandState, has_history: bool) -> void:

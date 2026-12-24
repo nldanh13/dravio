@@ -22,6 +22,7 @@ const ENDPOINTS: Array[String] = [
 	CraftRules.CONFIRM, BagRules.USE, MailRules.CLAIM, MailRules.CLAIM_ALL,
 	"UI_pve_resolve",
 	ResearchRules.START, ResearchRules.QUEUE, ResearchRules.CANCEL, ResearchRules.UNQUEUE,
+	ExpeditionRules.PREVIEW, ExpeditionRules.START, ExpeditionRules.RECALL,
 ]
 const RETRY_SECONDS: Array[float] = [2.0, 4.0, 8.0]
 ## Quá chừng này thì thôi tự thử và chờ người chơi bấm Thử lại.
@@ -171,7 +172,7 @@ func _on_closed() -> void:
 
 
 func _accept(reply: IslandReply) -> bool:
-	if reply.state.world_enabled or reply.state.core_enabled:
+	if reply.state.core_enabled:
 		_set_link(Link.BLOCKED, "SYNC_BLOCKED")
 		_socket.close()
 		return false
@@ -182,6 +183,9 @@ func _accept(reply: IslandReply) -> bool:
 	state = reply.state
 	if previous != null and previous.account.uid == state.account.uid and state.pve.history_omitted:
 		state.pve.history = previous.pve.history
+		var trip: WorldState.Flight = state.world.last_return
+		if trip != null and previous.world.last_return != null and previous.world.last_return.id == trip.id:
+			trip.battle = previous.world.last_return.battle
 	state_changed.emit(state)
 	return true
 

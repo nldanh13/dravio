@@ -1,0 +1,139 @@
+extends TestCase
+
+const NOW: int = 1_000_000
+
+
+func test_every_place_has_a_name_and_a_way_there() -> void:
+	var catalog: WorldCatalog = WorldCatalog.p2()
+	equal(catalog.pois.size(), 24)
+	equal(catalog.routes.size(), 26)
+	for poi: WorldCatalog.Poi in catalog.pois:
+		check(I18n.has_key("ui.world.name." + poi.id), poi.id)
+		check(I18n.has_key("ui.world.kind." + poi.type), poi.type)
+		check(I18n.has_key("ui.world.area.%d" % poi.area()), "area of " + poi.id)
+		var path: PackedStringArray = catalog.path_to(poi.id)
+		check(not path.is_empty() and path[0] == WorldCatalog.HOME and path[-1] == poi.id, "route to " + poi.id)
+		check(Rect2(Vector2.ZERO, WorldMap.sheet_size()).grow(-60).has_point(WorldMap.place(poi.cell)), poi.id + " is on the map")
+	equal(catalog.path_to("POI_005"), PackedStringArray(["POI_019", "POI_004", "POI_020", "POI_005"]))
+	equal(WorldScreen.travel_seconds(catalog.poi("POI_001")), 240, "2 tiles at 30 tiles an hour")
+	for id: String in ExpeditionRules.GUARDS:
+		check(catalog.poi(id) != null and PveCatalog.p1().stage(ExpeditionRules.GUARDS[id]) != null, id)
+
+
+func test_no_two_markers_share_a_touch_area() -> void:
+	var pois: Array[WorldCatalog.Poi] = WorldCatalog.p2().pois
+	for i: int in pois.size():
+		for j: int in range(i + 1, pois.size()):
+			var gap: Vector2 = (WorldMap.place(pois[i].cell) - WorldMap.place(pois[j].cell)).abs()
+			check(maxf(gap.x, gap.y) >= WorldMarker.SIDE, "%s and %s" % [pois[i].id, pois[j].id])
+
+
+func test_the_job_follows_what_is_known() -> void:
+	var state: IslandState = _state()
+	var berries: WorldCatalog.Poi = WorldCatalog.p2().poi("POI_001")
+	var isle: WorldCatalog.Poi = WorldCatalog.p2().poi("POI_020")
+	equal(ExpeditionRules.job_at(berries, state), ExpeditionRules.SCOUT)
+	equal(ExpeditionRules.name_of(berries, state), I18n.t("ui.world.unknown"), "an unknown place keeps its name")
+	state.world.discovered["POI_001"] = true
+	state.world.discovered["POI_020"] = true
+	equal(ExpeditionRules.job_at(berries, state), ExpeditionRules.GATHER)
+	equal(ExpeditionRules.job_at(isle, state), ExpeditionRules.COMBAT)
+	equal(ExpeditionRules.job_at(WorldCatalog.p2().poi("POI_005"), state), "", "HQ 4 is needed")
+	check(ExpeditionRules.block(WorldCatalog.p2().poi("POI_005"), state, NOW).contains("4"), "says which level")
+	equal(ExpeditionRules.suggested_place(state, NOW), "POI_001", "a known site comes before scouting")
+	state.world.enabled = false
+	check(not ExpeditionRules.is_waiting(state, NOW), "nothing is offered while the server keeps it closed")
+
+
+func test_teams_out_block_only_their_own_kind() -> void:
+	var state: IslandState = _state()
+	state.world.discovered["POI_001"] = true
+	state.world.discovered["POI_003"] = true
+	state.world.missions.append(_flight("POI_001", "food"))
+	equal(ExpeditionRules.block(WorldCatalog.p2().poi("POI_001"), state, NOW), I18n.t("ui.world.busy_here"))
+	equal(ExpeditionRules.block(WorldCatalog.p2().poi("POI_003"), state, NOW), I18n.t("ui.world.slots_full", {"n": "1", "m": "1"}))
+	equal(ExpeditionRules.block(WorldCatalog.p2().poi("POI_002"), state, NOW), "", "scouting does not use a gathering slot")
+	state.world.missions.append(_flight("POI_002", ""))
+	equal(ExpeditionRules.block(WorldCatalog.p2().poi("POI_004"), state, NOW), I18n.t("ui.world.busy_scout"))
+	state.account.hq_level = 8
+	equal(ExpeditionRules.slots(state), 2)
+
+
+func test_the_team_is_made_of_dragons_that_can_go() -> void:
+	var state: IslandState = _state()
+	equal(ExpeditionRules.suggested(ExpeditionRules.GATHER, state, NOW), PackedStringArray(["strong", "weak"]))
+	equal(ExpeditionRules.suggested(ExpeditionRules.SCOUT, state, NOW), PackedStringArray(["weak"]))
+	state.dragon("weak").energy = 39
+	check(ExpeditionRules.dragon_block(state.dragon("weak"), NOW).contains("40"), "says how much energy is needed")
+	equal(ExpeditionRules.suggested(ExpeditionRules.SCOUT, state, NOW), PackedStringArray(["strong"]))
+	var task: DragonState.Task = DragonState.Task.new()
+	task.kind = "expedition"
+	task.end_at = NOW + 60
+	state.dragon("strong").task = task
+	equal(PveRules.blocked_key(state.dragon("strong"), NOW), "ui.prep.reason.away")
+	check(ExpeditionRules.suggested(ExpeditionRules.GATHER, state, NOW).is_empty(), "nobody left")
+
+
+func test_a_flight_moves_like_the_server_says() -> void:
+	var flight: WorldState.Flight = _flight("POI_001", "food")
+	equal(flight.phase(NOW), "outbound")
+	equal(flight.progress(NOW + 120), 0.5)
+	equal(flight.phase(NOW + 240), "working")
+	equal(flight.gathered(NOW + 240 + 1800), 50)
+	equal(flight.phase(NOW + 3840), "returning")
+	equal(flight.progress(NOW + 3840 + 120), 0.5)
+	equal(flight.phase(NOW + 4080), "completed")
+	# Gọi về lúc mới đi nửa đường: quay đầu tại chỗ, không nhảy tới nơi.
+	flight.return_at = NOW + 120
+	flight.home_at = NOW + 240
+	equal(flight.progress(NOW + 120), 0.5)
+	equal(WorldMap.along(flight.path, 0.0), WorldMap.place(WorldCatalog.p2().poi(WorldCatalog.HOME).cell))
+	equal(WorldMap.along(flight.path, 1.0), WorldMap.place(WorldCatalog.p2().poi("POI_001").cell))
+
+
+func test_stock_counts_teams_and_refills() -> void:
+	var state: IslandState = _state()
+	var berries: WorldCatalog.Poi = WorldCatalog.p2().poi("POI_001")
+	equal(state.world.stock(berries, NOW), 1200)
+	state.world.missions.append(_flight("POI_001", "food"))
+	equal(state.world.stock(berries, NOW + 240 + 1800), 1150)
+	state.world.missions.clear()
+	state.world.remaining["POI_001"] = 0
+	state.world.respawn_at["POI_001"] = NOW + 100
+	equal(state.world.stock(berries, NOW), 0)
+	equal(state.world.refill_at("POI_001", NOW), NOW + 100)
+	equal(state.world.stock(berries, NOW + 100), 1200, "full again")
+
+
+## Đi 4 phút, làm 1 giờ, về 4 phút.
+static func _flight(poi_id: String, resource: String) -> WorldState.Flight:
+	var flight: WorldState.Flight = WorldState.Flight.new()
+	flight.id = "flight_" + poi_id
+	flight.poi_id = poi_id
+	flight.resource = resource
+	flight.dragon_ids = ["strong"]
+	flight.path = [WorldCatalog.HOME, poi_id]
+	flight.start_at = NOW
+	flight.arrive_at = NOW + 240
+	flight.return_at = NOW + 3840
+	flight.home_at = NOW + 4080
+	flight.rate_tenths = 1000
+	flight.cargo = 100
+	return flight
+
+
+static func _state() -> IslandState:
+	var state: IslandState = IslandState.new()
+	state.account.hq_level = 3
+	state.account.tutorial_done = true
+	state.world.enabled = true
+	state.world.discovered[WorldCatalog.HOME] = true
+	for id: String in ["weak", "strong"] as Array[String]:
+		var dragon: DragonState = DragonState.new()
+		dragon.id = id
+		dragon.level = 9 if id == "strong" else 2
+		dragon.age = DragonState.Age.ADULT
+		dragon.energy = 100
+		dragon.health = 100
+		state.dragons.append(dragon)
+	return state

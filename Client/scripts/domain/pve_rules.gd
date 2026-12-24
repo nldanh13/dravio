@@ -42,7 +42,7 @@ static func blocked_key(dragon: DragonState, now: int) -> String:
 	if dragon.evolving:
 		return "ui.prep.reason.evolving"
 	if dragon.task != null and dragon.task.end_at > now:
-		return "ui.prep.reason.busy"
+		return "ui.prep.reason.away" if ExpeditionRules.is_away(dragon) else "ui.prep.reason.busy"
 	if dragon.age == DragonState.Age.BABY:
 		return "ui.prep.reason.age"
 	if dragon.health < MIN_HEALTH:

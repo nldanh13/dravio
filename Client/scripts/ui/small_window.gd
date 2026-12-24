@@ -31,7 +31,7 @@ func _ready() -> void:
 	add_child(panel)
 	# Chữ xuống dòng chỉ biết chiều cao thật sau một lượt xếp, nên hộp co lại theo mỗi lần đổi.
 	_column.minimum_size_changed.connect(panel.reset_size, CONNECT_DEFERRED)
-	Session.state_changed.connect(func(_state: IslandState) -> void: render())
+	Session.state_changed.connect(func(_state: IslandState) -> void: UiKit.when_released(self, render))
 	I18n.language_changed.connect(func(_locale: String) -> void: render())
 	Settings.text_scaled.connect(render)
 	render()

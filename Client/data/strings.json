@@ -3931,9 +3931,17 @@
   "Chưa đủ tuổi (cần Thiếu niên)",
   "Too young (needs Juvenile)"
  ],
+ "ui.prep.reason.away": [
+  "Đang đi thám hiểm",
+  "On an expedition"
+ ],
  "ui.prep.reason.busy": [
   "Đang làm việc",
   "Working"
+ ],
+ "ui.prep.reason.energy": [
+  "Năng lượng dưới {n}",
+  "Energy below {n}"
  ],
  "ui.prep.reason.evolving": [
   "Đang tiến hóa",
@@ -5615,6 +5623,10 @@
   "Hỗ trợ xây {building} · còn {t}",
   "Helping build {building} · {t} left"
  ],
+ "ui.task.expedition": [
+  "Đi thám hiểm · về sau {t}",
+  "On an expedition · home in {t}"
+ ],
  "ui.task.production": [
   "Làm ở {building} · còn {t}",
   "Working at {building} · {t} left"
@@ -5742,6 +5754,10 @@
  "ui.todo.empty": [
   "Đảo đang ổn. Việc tiếp theo lúc {time}.",
   "All good. Next task at {time}."
+ ],
+ "ui.todo.expedition": [
+  "Gửi đoàn đi thám hiểm",
+  "Send a team exploring"
  ],
  "ui.todo.feed": [
   "{n} rồng đói",
@@ -5938,5 +5954,373 @@
  "ui.work.vitals": [
   "Độ no {satiety} · Năng lượng {energy}",
   "Fullness {satiety} · Energy {energy}"
+ ],
+ "ui.world.area.0": [
+  "Vịnh Khởi Hành",
+  "Departure Bay"
+ ],
+ "ui.world.area.1": [
+  "Bờ Đá Trắng",
+  "White Rock Coast"
+ ],
+ "ui.world.area.2": [
+  "Cổng Lam",
+  "Azure Gate"
+ ],
+ "ui.world.area.3": [
+  "Vực Sương",
+  "Misty Abyss"
+ ],
+ "ui.world.arrive": [
+  "Tới nơi sau",
+  "Arrives in"
+ ],
+ "ui.world.away": [
+  "Đi xa",
+  "Away"
+ ],
+ "ui.world.back": [
+  "Về tới bến sau",
+  "Home in"
+ ],
+ "ui.world.busy_combat": [
+  "Một đội đang đi đánh tập. Chờ đội về.",
+  "One team is already out fighting. Wait for it to land."
+ ],
+ "ui.world.busy_here": [
+  "Đã có đoàn khai thác ở đây.",
+  "A team is already gathering here."
+ ],
+ "ui.world.busy_scout": [
+  "Một rồng đang dò đường. Chờ nó về.",
+  "One dragon is already scouting. Wait for it to land."
+ ],
+ "ui.world.changed": [
+  "Số liệu vừa đổi. Xem lại rồi gửi.",
+  "The numbers just changed. Check them, then send."
+ ],
+ "ui.world.charted": [
+  "Đã tới {n}/{m}",
+  "Charted {n}/{m}"
+ ],
+ "ui.world.choose.combat": [
+  "Chọn đội đánh tập",
+  "Pick a practice team"
+ ],
+ "ui.world.choose.gather": [
+  "Chọn đoàn khai thác",
+  "Pick a gathering team"
+ ],
+ "ui.world.choose.scout": [
+  "Chọn rồng dò đường",
+  "Pick a scout"
+ ],
+ "ui.world.empty_site": [
+  "Mỏ vừa cạn. Chờ đầy lại.",
+  "This site is empty. Wait for it to refill."
+ ],
+ "ui.world.energy": [
+  "Năng lượng mỗi rồng",
+  "Energy per dragon"
+ ],
+ "ui.world.expect": [
+  "Dự kiến mang về",
+  "Expected haul"
+ ],
+ "ui.world.fixed": [
+  "Đường bay và thời gian giữ nguyên sau khi gửi.",
+  "Route and times are fixed once sent."
+ ],
+ "ui.world.flight_time": [
+  "Bay tới nơi",
+  "Flight there"
+ ],
+ "ui.world.home": [
+  "Về bến",
+  "To harbour"
+ ],
+ "ui.world.home_note": [
+  "Mọi đoàn đi và về ở đây. Chọn một nơi trên bản đồ để gửi rồng.",
+  "Every team leaves and lands here. Pick a place on the map to send dragons."
+ ],
+ "ui.world.hq_short": [
+  "Nhà chính {n}",
+  "Hall {n}"
+ ],
+ "ui.world.keep_going": [
+  "Cho đi tiếp",
+  "Let them go on"
+ ],
+ "ui.world.kind.community_resource": [
+  "Bãi góp sức · {res} · bậc {tier}",
+  "Shared {res} site · tier {tier}"
+ ],
+ "ui.world.kind.home_anchor": [
+  "Bến nhà của bạn",
+  "Your home harbour"
+ ],
+ "ui.world.kind.meeting": [
+  "Đảo hội ngộ",
+  "Meeting isle"
+ ],
+ "ui.world.kind.npc": [
+  "Đảo có quái canh giữ",
+  "Guarded isle"
+ ],
+ "ui.world.kind.resource": [
+  "Khai thác {res} · bậc {tier}",
+  "{res} site · tier {tier}"
+ ],
+ "ui.world.kind.ruin": [
+  "Di tích có quái canh giữ",
+  "Guarded ruins"
+ ],
+ "ui.world.kind.scout": [
+  "Đài quan sát",
+  "Watchtower"
+ ],
+ "ui.world.last": [
+  "Chuyến vừa về",
+  "Latest return"
+ ],
+ "ui.world.last_cargo": [
+  "Đoàn về từ {place}: +{n} {res}",
+  "Back from {place}: +{n} {res}"
+ ],
+ "ui.world.last_empty": [
+  "Không mang gì về từ {place}",
+  "Nothing brought back from {place}"
+ ],
+ "ui.world.last_loss": [
+  "Thua trận tập ở {place}",
+  "Lost the practice fight at {place}"
+ ],
+ "ui.world.last_scout": [
+  "Đã khám phá {place}",
+  "Discovered {place}"
+ ],
+ "ui.world.last_scout_early": [
+  "Rồng dò đường quay về khi chưa tới nơi",
+  "Your scout turned back before arriving"
+ ],
+ "ui.world.last_win": [
+  "Thắng trận tập ở {place}",
+  "Won the practice fight at {place}"
+ ],
+ "ui.world.later": [
+  "Nơi này chưa mở việc cho đoàn.",
+  "Nothing to do here yet."
+ ],
+ "ui.world.name.POI_001": [
+  "Bãi quả Lộc",
+  "Bounty Berry Flats"
+ ],
+ "ui.world.name.POI_002": [
+  "Rừng Cành Non",
+  "Sapling Woods"
+ ],
+ "ui.world.name.POI_003": [
+  "Mỏ đá Vân",
+  "Veined Quarry"
+ ],
+ "ui.world.name.POI_004": [
+  "Bãi vàng Cát",
+  "Golden Sands"
+ ],
+ "ui.world.name.POI_005": [
+  "Rừng Gió Nhẹ",
+  "Soft Wind Woods"
+ ],
+ "ui.world.name.POI_006": [
+  "Bờ đá Nâu",
+  "Brown Rock Shore"
+ ],
+ "ui.world.name.POI_007": [
+  "Vườn quả Mây",
+  "Cloudberry Orchard"
+ ],
+ "ui.world.name.POI_008": [
+  "Lòng suối Vàng",
+  "Golden Brook"
+ ],
+ "ui.world.name.POI_009": [
+  "Mỏ tinh thể Lam",
+  "Azure Crystal Mine"
+ ],
+ "ui.world.name.POI_010": [
+  "Rừng Cổ Vân",
+  "Old Cloud Forest"
+ ],
+ "ui.world.name.POI_011": [
+  "Cánh đồng Mộc",
+  "Timber Meadows"
+ ],
+ "ui.world.name.POI_012": [
+  "Vách đá Ngọc",
+  "Jade Cliffs"
+ ],
+ "ui.world.name.POI_013": [
+  "Mỏ vàng Bình Minh",
+  "Dawn Gold Mine"
+ ],
+ "ui.world.name.POI_014": [
+  "Mỏ tinh thể Sương",
+  "Mist Crystal Mine"
+ ],
+ "ui.world.name.POI_015": [
+  "Rừng Bóng Núi",
+  "Mountain Shade Forest"
+ ],
+ "ui.world.name.POI_016": [
+  "Vách đá Vực",
+  "Abyss Cliffs"
+ ],
+ "ui.world.name.POI_017": [
+  "Vườn quả Cổ",
+  "Ancient Orchard"
+ ],
+ "ui.world.name.POI_018": [
+  "Mỏ tinh thể Vực Sâu",
+  "Deep Abyss Crystal Mine"
+ ],
+ "ui.world.name.POI_019": [
+  "Bến Khởi Hành",
+  "Departure Harbour"
+ ],
+ "ui.world.name.POI_020": [
+  "Đảo Đá Trắng",
+  "White Rock Isle"
+ ],
+ "ui.world.name.POI_021": [
+  "Di tích Cổng Lam",
+  "Azure Gate Ruins"
+ ],
+ "ui.world.name.POI_022": [
+  "Đài Quan Sát Cổ",
+  "Ancient Watchtower"
+ ],
+ "ui.world.name.POI_023": [
+  "Bãi Góp Sức",
+  "Helping Hands Bay"
+ ],
+ "ui.world.name.POI_024": [
+  "Đảo Hội Ngộ",
+  "Gathering Isle"
+ ],
+ "ui.world.no_dragon": [
+  "Chưa có rồng nào đi được.",
+  "No dragon can go right now."
+ ],
+ "ui.world.no_teams": [
+  "Chưa có đoàn nào đang đi.",
+  "No team is out."
+ ],
+ "ui.world.overview": [
+  "Bản đồ nhỏ",
+  "Small map"
+ ],
+ "ui.world.phase.completed": [
+  "Đã về",
+  "Home"
+ ],
+ "ui.world.phase.outbound": [
+  "Đang bay tới",
+  "Flying out"
+ ],
+ "ui.world.phase.returning": [
+  "Đang bay về",
+  "Flying home"
+ ],
+ "ui.world.phase.working": [
+  "Đang khai thác",
+  "Gathering"
+ ],
+ "ui.world.pick_one": [
+  "Chọn ít nhất một rồng.",
+  "Pick at least one dragon."
+ ],
+ "ui.world.practice": [
+  "Trận tập: thắng hay thua đều không mất và không nhận gì.",
+  "Practice fight: nothing is won or lost either way."
+ ],
+ "ui.world.quoting": [
+  "Đang tính đường bay…",
+  "Planning the flight…"
+ ],
+ "ui.world.recall": [
+  "Gọi về",
+  "Recall"
+ ],
+ "ui.world.recall_keep": [
+  "Đoàn mang về phần đã khai thác:",
+  "The team brings back what it has gathered:"
+ ],
+ "ui.world.recall_none": [
+  "Đoàn chưa tới nơi nên về tay không.",
+  "The team hasn't arrived, so it returns with nothing."
+ ],
+ "ui.world.recall_title": [
+  "Gọi đoàn ở {place} về?",
+  "Recall the team at {place}?"
+ ],
+ "ui.world.recall_unknown": [
+  "Gọi rồng dò đường về?",
+  "Recall your scout?"
+ ],
+ "ui.world.refill": [
+  "Đầy lại sau",
+  "Refills in"
+ ],
+ "ui.world.route": [
+  "Đường bay",
+  "Route"
+ ],
+ "ui.world.send": [
+  "Gửi đoàn",
+  "Send team"
+ ],
+ "ui.world.slots_full": [
+  "Các đoàn khai thác đều đang đi ({n}/{m}).",
+  "All gathering teams are out ({n}/{m})."
+ ],
+ "ui.world.stock": [
+  "Trữ lượng",
+  "Stock"
+ ],
+ "ui.world.tab.place": [
+  "Điểm đến",
+  "Place"
+ ],
+ "ui.world.tab.teams": [
+  "Đoàn ({n})",
+  "Teams ({n})"
+ ],
+ "ui.world.team": [
+  "Đoàn {n}/{m}",
+  "Team {n}/{m}"
+ ],
+ "ui.world.team_full": [
+  "Đoàn đã đủ {n} rồng.",
+  "The team is full ({n} dragons)."
+ ],
+ "ui.world.tier_later": [
+  "Mỏ bậc {n} cần nghiên cứu chưa mở.",
+  "Tier {n} sites need research that isn't out yet."
+ ],
+ "ui.world.title": [
+  "Quần đảo Mầm Xanh",
+  "Sprout Archipelago"
+ ],
+ "ui.world.unknown": [
+  "Vùng chưa khám phá",
+  "Uncharted waters"
+ ],
+ "ui.world.unknown_note": [
+  "Gửi một rồng tới xem nơi này có gì. Tới nơi là vào bản đồ, rồng tự bay về.",
+  "Send one dragon to see what is here. It goes on your map on arrival, then the dragon flies home."
+ ],
+ "ui.world.work": [
+  "Khai thác",
+  "Gathering"
  ]
 }

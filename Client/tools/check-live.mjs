@@ -3,7 +3,8 @@
 //   node <client>/tools/check-live.mjs --ui [thư mục]  giao diện: chơi hướng dẫn bằng cú chạm; có thư mục thì lưu ảnh (cần màn hình hoặc xvfb-run)
 //   node <client>/tools/check-live.mjs --pve [thư mục] giao diện: đánh PvE bằng cú chạm với rồng đã lớn; cần lệnh faketime (Linux)
 //   node <client>/tools/check-live.mjs --research [thư mục] giao diện: Học viện trên đảo Nhà chính 3; cần lệnh faketime (Linux)
-// Dùng cùng --ui, --pve hoặc --research:
+//   node <client>/tools/check-live.mjs --expedition [thư mục] giao diện: bản đồ quần đảo, gửi và gọi đoàn; cần lệnh faketime (Linux)
+// Dùng cùng một trong các lựa chọn giao diện trên:
 //        --lang en        chơi bằng tiếng Anh
 //        --size 1600x720  cỡ cửa sổ, ví dụ màn 20:9
 //        --stretch 0.4    kéo dài mọi câu thêm 40% để tìm chỗ tràn chữ
@@ -18,15 +19,15 @@ import { clockScript, runGodot, startServer } from './local-server.mjs';
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    ui: { type: 'boolean' }, pve: { type: 'boolean' }, research: { type: 'boolean' },
+    ui: { type: 'boolean' }, pve: { type: 'boolean' }, research: { type: 'boolean' }, expedition: { type: 'boolean' },
     lang: { type: 'string', default: 'vi' }, size: { type: 'string', default: '1280x720' }, cutout: { type: 'string', default: '0' },
     stretch: { type: 'string', default: '0' }, text: { type: 'string', default: '1' },
   },
 });
-const modes = ['ui', 'pve', 'research'].filter(name => options[name]);
-if (modes.length > 1) throw Error('Chọn một trong --ui, --pve và --research');
+const modes = ['ui', 'pve', 'research', 'expedition'].filter(name => options[name]);
+if (modes.length > 1) throw Error('Chọn một trong --ui, --pve, --research và --expedition');
 const mode = modes[0] ?? '';
-if (!mode && process.argv.length > 2) throw Error('Các tham số chỉ dùng cùng --ui, --pve hoặc --research');
+if (!mode && process.argv.length > 2) throw Error('Các tham số chỉ dùng cùng --ui, --pve, --research hoặc --expedition');
 const [folder] = positionals;
 if (folder) mkdirSync(folder, { recursive: true });
 const saves = mkdtempSync(join(tmpdir(), 'dravio-live-'));
@@ -40,8 +41,8 @@ mkdirSync(home.XDG_DATA_HOME);
 let server;
 try {
   // Rồng ra trận phải đủ tuổi, Học viện cần Nhà chính 3. Chơi hướng dẫn trên máy chủ có đồng hồ lùi vài ngày,
-  // với --research thì mỗi ngày sau đó xây thêm một việc, rồi mở lại đảo đó với giờ thật.
-  const past = mode === 'pve' ? ['play'] : mode === 'research' ? ['play', 'grow', 'grow', 'grow', 'grow'] : [];
+  // với --research và --expedition thì mỗi ngày sau đó xây thêm một việc và cho rồng đi một chuyến, rồi mở lại đảo đó với giờ thật.
+  const past = { pve: ['play'], research: ['play', 'grow', 'grow', 'grow', 'grow'], expedition: ['play', 'grow', 'grow', 'grow', 'grow', 'grow'] }[mode] ?? [];
   for (const [i, pass] of past.entries()) {
     server = await startServer(saves, { executable: clockScript(saves, `-${past.length - i + (mode === 'pve' ? 2 : 0)}d`) });
     const code = await runGodot(['--headless', 'res://tests/live_session.tscn', '--', pass], { ...server.env, ...home });

@@ -32,8 +32,8 @@ var seen_items: Dictionary[String, bool] = {}
 var quests: QuestProgress = QuestProgress.new()
 var pve: PveProgress = PveProgress.new()
 var research: ResearchState = ResearchState.new()
-## Hai tính năng chưa có màn hình ở client. Bản này từ chối đảo có bật một trong hai.
-var world_enabled: bool = false
+var world: WorldState = WorldState.new()
+## Bão đảo chưa có màn hình ở client. Bản này từ chối đảo có bật.
 var core_enabled: bool = false
 
 

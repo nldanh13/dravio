@@ -271,14 +271,15 @@ func _on_clock() -> void:
 	var now: int = Session.server_now()
 	for item: Countdown in _countdowns:
 		if item.end_at <= now:
-			render()
+			UiKit.when_released(self, render)
 			return
 		item.update.call(item.end_at - now)
 
 
-func _on_state(state: IslandState) -> void:
-	if state.revision != _revision:
-		render()
+func _on_state(_state: IslandState) -> void:
+	UiKit.when_released(self, func() -> void:
+		if Session.state.revision != _revision:
+			render())
 
 
 func _on_language(_locale: String) -> void:
