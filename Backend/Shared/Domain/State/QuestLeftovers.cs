@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dravio.Domain.Presenters;
@@ -13,7 +12,7 @@ namespace Dravio.Domain.State
     static class QuestLeftovers
     {
         const string Prefix = "QST@";
-        const long Keep = 7 * 86400;
+        const long Keep = 14 * 86400; // D11-Detail §6.1, any letter with resources
 
         /// <summary>Starts the period of <paramref name="now"/>, after posting what the old ones still owe.</summary>
         internal static void Roll(IslandState s, QuestCatalog cat, long now)
@@ -54,13 +53,10 @@ namespace Dravio.Domain.State
                 }
             }
             if (rewards.Count == 0) return;
-            // One letter a day would pile up for ever, so finished ones make room for the new one.
-            s.Mail.RemoveAll(m => m.Id.StartsWith(Prefix, StringComparison.Ordinal) && (m.ClaimedAt != null || m.ExpiresAt <= now));
             bool daily = tab == QuestTab.Daily;
             s.Mail.Add(new MailState
             {
                 Id = Prefix + (daily ? "d" + s.Quests.DayId : "w" + s.Quests.WeekId), Kind = "reward",
-                // Counted from the return, so a week away does not cost the reward.
                 CreatedAt = now, ExpiresAt = now + Keep,
                 Title = daily ? new Text2("Thưởng ngày chưa nhận", "Unclaimed daily rewards") : new Text2("Thưởng tuần chưa nhận", "Unclaimed weekly rewards"),
                 Body = daily ? new Text2("Bạn đã làm xong nhưng quên nhận trước khi sang ngày mới.", "You finished these but did not claim them before the new day.")

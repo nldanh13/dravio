@@ -1311,7 +1311,7 @@ internal static class WorkforceTests
         p.At(QuestProgress.NextDayAt(p.Now) + 5);
         var letter = p.S.Mail.Single();
         Require(letter.Rewards.Single(r => r.Id == "gold").Qty == 120 && letter.Rewards.Single(r => r.Id == "ITM_001").Qty == 1, "one task and the chest");
-        Require(letter.ExpiresAt == letter.CreatedAt + 7 * 86400, "a week to claim it");
+        Require(letter.ExpiresAt == letter.CreatedAt + 14 * 86400, "two weeks to claim it");
         Require(p.S.Quests.Lifetime["daily_complete"] == lived + 1, "the day counts as complete");
         long gold = p.S.Balance("gold");
         p.Send(MailPresenter.ClaimEndpoint, letter.Id);
@@ -1319,13 +1319,14 @@ internal static class WorkforceTests
         p.Send(MailPresenter.ClaimEndpoint, letter.Id, null, "ALREADY_CLAIMED");
         p.At(QuestProgress.NextDayAt(p.Now) + 5);
         Require(p.S.Mail.Count == 1, "an idle day posts nothing");
+        p.S.Mail.Clear();
 
         p.S.Quests.Weekly.Clear();
         p.S.Quests.Weekly["daily_complete"] = 3;
-        p.At(QuestProgress.NextWeekAt(p.Now) + 40 * 86400); // away for weeks, still a week to claim
+        p.At(QuestProgress.NextWeekAt(p.Now) + 40 * 86400); // away for weeks
         letter = p.S.Mail.Single();
         Require(letter.Id.StartsWith("QST@w") && letter.CreatedAt == p.Now && letter.Rewards.Single(r => r.Id == "ITM_088").Qty == 8 &&
-            letter.Rewards.Single(r => r.Id == "ITM_003").Qty == 3, "milestones, materials and stones in one letter, the claimed one is gone");
+            letter.Rewards.Single(r => r.Id == "ITM_003").Qty == 3, "milestones, materials and stones in one letter");
         p.At(p.Now + 61);
         p.Reopen();
         Require(p.S.Mail.Count == 1, "posted once");
@@ -1335,6 +1336,22 @@ internal static class WorkforceTests
         p.S.Quests.Daily["collect_any"] = 3;
         p.At(QuestProgress.NextDayAt(p.Now) + 5);
         Require(p.S.Mail.Count == 1, "closed: as before");
+
+        // A letter that runs out pays by itself, once; text is dropped; at most a hundred letters stay.
+        gold = p.S.Balance("gold");
+        long left = p.S.Inventory.GetValueOrDefault("ITM_088"), due = letter.Rewards.Where(r => r.Id == "gold").Sum(r => r.Qty);
+        p.S.Mail.Add(new MailState { Id = "T_NOTE", Kind = "notice", CreatedAt = p.Now, ExpiresAt = p.Now + 60 });
+        p.At(letter.ExpiresAt.Value + 1);
+        letter = p.S.Mail.Single();
+        Require(letter.ClaimedAt == p.Now && p.S.Inventory.GetValueOrDefault("ITM_088") == left + 8 && p.S.Balance("gold") == gold + due, "paid by itself");
+        p.At(p.Now + 61);
+        Require(p.S.Inventory.GetValueOrDefault("ITM_088") == left + 8, "paid once");
+        for (int i = 0; i < 101; i++)
+            p.S.Mail.Add(new MailState { Id = "T_" + i, Kind = "reward", CreatedAt = p.Now + i, Rewards = new[] { new QuestReward { Type = QuestReward.Kind.Resource, Id = "crystal", Qty = 1 } } });
+        long crystal = p.S.Balance("crystal");
+        p.At(p.Now + 1);
+        Require(p.S.Mail.Count == 100 && p.S.Mail[0].Id == "T_1" && p.S.Balance("crystal") == crystal + 1, "the claimed one goes first, then the oldest is paid");
+        p.S.Mail.Clear();
         p.Weekly = true;
         p.Reopen();
         using var data = new MemoryStream();
