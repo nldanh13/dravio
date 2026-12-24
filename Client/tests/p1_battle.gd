@@ -1,0 +1,66 @@
+extends "res://tests/ui_walk.gd"
+## Lượt đầu đánh trên đảo mới. Lượt hai mở lại từ bản lưu của máy chủ và chỉ xem lịch sử.
+
+
+func _pve() -> void:
+	if Session.state == null:
+		_fail("Missing island")
+		return
+	await _wait(0.6)
+	Router.clear()
+	await _wait(0.3)
+	var gold: int = Session.state.balance("gold")
+	if OS.get_cmdline_user_args().has("replay"):
+		if not _one_win():
+			_fail("First battle missing after reopening the island")
+			return
+		var sequence: int = Session._sequence
+		Router.open("pve_history")
+		await _wait(0.3)
+		await _press(I18n.t("ui.replay.again"))
+		await _until(func() -> bool: return Router.current() == "battle", "Saved battle did not open")
+		Router.back()
+		await _wait(0.3)
+		await _press(I18n.t("ui.btn.close"))
+		await _wait(0.3)
+		if Router.current() != "pve_history" or Session._sequence != sequence or Session.state.balance("gold") != gold or not _one_win():
+			_fail("Replay changed the island or did not return to history")
+			return
+		_record()
+		return
+	if not Session.state.pve.history.is_empty():
+		_fail("Expected a fresh campaign")
+		return
+	Router.open("pve")
+	await _wait(0.4)
+	await _press(I18n.t("ui.pve.prepare"))
+	await _wait(0.4)
+	await _press(I18n.t("ui.prep.fight"))
+	await _until(func() -> bool: return Router.current() == "battle", "First battle did not open")
+	await _wait(1.6)
+	await _press(I18n.t("ui.replay.skip"))
+	await _wait(0.5)
+	if not _one_win() or Session.state.balance("gold") <= gold:
+		_fail("First battle did not give a single win and reward")
+		return
+	_record()
+
+
+func _record() -> void:
+	var state: IslandState = Session.state
+	var battle: BattleRecord = state.pve.history[0]
+	var file: FileAccess = FileAccess.open(OS.get_environment("P1_BATTLE_RESULT"), FileAccess.WRITE)
+	if file == null:
+		_fail("Cannot save test result")
+		return
+	file.store_string(JSON.stringify([state.account.uid, battle.sequence, battle.played_at,
+		battle.outcome.stage_id, battle.outcome.events.size(), state.balance("gold"), state.pve.repeat_used]))
+	file.close()
+
+
+func _one_win() -> bool:
+	var pve: PveProgress = Session.state.pve
+	if not pve.first_wins.has("PVE_001") or pve.history.size() != 1:
+		return false
+	var battle: BattleState = pve.history[0].outcome
+	return battle != null and battle.stage_id == "PVE_001" and battle.win and not battle.events.is_empty()
