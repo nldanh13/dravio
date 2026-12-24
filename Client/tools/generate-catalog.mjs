@@ -142,6 +142,10 @@ const catalog = {
     const [[resource, amount]] = Object.entries(o.reward);
     return { id: o.id, size: o.footprint[0], gold: o.cost.gold, seconds: o.seconds, resource, amount, era_factors: o.era_cost_reward_multipliers };
   }),
+  road_prices: data('roads').map((r, i) => {
+    if (r.era !== i + 1 || strings['ui.road.name.' + r.era]?.[0] !== r.name_vi) throw Error('Name of ' + r.id);
+    return r.cost.gold;
+  }),
   // Thẻ Hành trình đầu tiên. Bước 10 là P2 nên máy chủ đổi thành Nhà chính 4, cùng phần thưởng (S04 §5).
   journey: data('tutorial_steps').filter(s => s.section === 'first_journey').map(s => {
     const { completion_event: event, quest_reward: r } = s.structured;

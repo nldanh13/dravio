@@ -14,4 +14,10 @@ namespace Dravio.Domain.State
         public static readonly double[] EraMultiplier = { 1, 2, 4.5, 17, 53 };
         public const int CellCap = 30, RegrowMin = 43200, RegrowMax = 172800;
     }
+
+    public sealed partial class Roads
+    {
+        /// <summary>Gold for a new cell, by era.</summary>
+        public static readonly int[] Prices = { 10, 25, 60, 200, 600 };
+    }
 }

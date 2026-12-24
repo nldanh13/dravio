@@ -38,7 +38,7 @@ internal static class Grinder
             string blocker = null, longest = null;
             double run = 0, longestRun = 0;
             int midnights = 0, bred = 0, hatched = 1, battles = 0, wins = 0, claims = 0, crafted = 0;
-            int cleared = 0, regrown = 0;
+            int cleared = 0, regrown = 0, paved = 0;
 
             r.Line("| Ngày | Nhà chính | Rồng (đảo + bảo tồn) | Trứng | Vàng | Thức ăn | Gỗ | Đá | Tinh thể | PvE | Chặn nâng nhà chính |");
             r.Line("|---|---|---|---|---|---|---|---|---|---|---|");
@@ -100,6 +100,14 @@ internal static class Grinder
                     cleared++;
                     // Thirteen stand there at first; higher numbers have grown back.
                     if (int.Parse(idle[2..]) > 13) regrown++;
+                }
+                if (paved <= (now - start) / 86400 && me.S.Wild.NextSpawnAt != 0 && me.S.Balance("gold") >= 5000 &&
+                    CatalogPresenter.NearestFree(me.S, BuildingCatalog.P1, 1, 30, 30, out int rx, out int ry))
+                {
+                    // One new cell a day, lifted and laid again: the books show it is paid once.
+                    foreach (string road in new[] { Roads.PlaceEndpoint, Roads.RemoveEndpoint, Roads.PlaceEndpoint })
+                        if (!me.Do(road, null, $"{rx},{ry}").Accepted) r.Break("Lát, gỡ rồi lát lại một ô đường bị từ chối", road, Island.Describe(me.Last));
+                    paved++;
                 }
                 if (JourneyPresenter.Current(me.S)?.Number == 2 && me.S.Balance("gold") >= 50 &&
                     JourneyPresenter.StarterAction(me.S) is string action) me.Do(action);
@@ -196,6 +204,7 @@ internal static class Grinder
                 File.WriteAllText(Path.Combine(output, "grinder.csv"), csv.ToString());
                 Walls(r, stages);
                 r.Check(cleared >= 13 && regrown > 0, $"Dọn {cleared} chướng ngại, trong đó {regrown} cái mọc lại sau");
+                r.Check(paved > 0 && me.S.Roads.Tiles.Count == paved + 5, $"Lát {paved} ô đường, cộng 5 ô của Hành trình đầu tiên");
                 Gaps(r, me, dailyDone);
             }
         }

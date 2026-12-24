@@ -88,12 +88,20 @@ static func build_payload(def: Catalog.Building, cell: Vector2i) -> String:
 
 ## [param moving] là công trình đang dời nên không tự vướng chính nó.
 static func can_place(def: Catalog.Building, cell: Vector2i, state: IslandState, moving: String = "") -> bool:
+	return is_free(Rect2i(cell, Vector2i.ONE * def.footprint), state, moving)
+
+
+## Nằm trong phần đảo đã mở và không vướng công trình, đường hay chướng ngại.
+static func is_free(area: Rect2i, state: IslandState, moving: String = "") -> bool:
 	var low: int = (Catalog.ISLAND_SIZE - Catalog.UNLOCKED_GRID) / 2
-	var area: Rect2i = Rect2i(cell, Vector2i.ONE * def.footprint)
 	if not Rect2i(low, low, Catalog.UNLOCKED_GRID, Catalog.UNLOCKED_GRID).encloses(area):
 		return false
 	if ObstacleRules.covers(state, area) or area.has_point(JourneyRules.tree_cell(state)) or JourneyRules.road_cells(state).any(area.has_point):
 		return false
+	for x: int in range(area.position.x, area.end.x):
+		for y: int in range(area.position.y, area.end.y):
+			if state.roads.has(Vector2i(x, y)):
+				return false
 	for other: BuildingState in state.buildings:
 		if other.id == moving:
 			continue

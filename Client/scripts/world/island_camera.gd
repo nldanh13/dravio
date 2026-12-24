@@ -6,6 +6,8 @@ extends Camera3D
 signal target_tapped(target: WorldTarget)
 signal ground_tapped(cell: Vector2i)
 signal moved
+## Một ngón kéo trong lúc [member painting]; [param started] ở ô đầu tiên của nét.
+signal painted(cell: Vector2i, started: bool)
 
 const PITCH: float = -50.0
 const YAW: float = -45.0
@@ -17,6 +19,9 @@ const WHEEL_STEP: float = 0.88
 const REACH: float = 18.0
 const CENTER: Vector3 = Vector3(32, 0, -32)
 
+## Một ngón kéo để vẽ thay vì dời đảo; hai ngón vẫn dời và thu phóng.
+var painting: bool = false
+var _pinched: bool = false
 var _focus: Vector3 = CENTER
 var _distance: float = START_DISTANCE
 var _fingers: Dictionary[int, Vector2] = {}
@@ -88,6 +93,7 @@ func _on_touch(touch: InputEventScreenTouch) -> void:
 			_glide.kill()
 		_fingers[touch.index] = touch.position
 		_dragging = _fingers.size() > 1
+		_pinched = _dragging
 		_start = touch.position
 		return
 	if not _fingers.has(touch.index):
@@ -103,6 +109,13 @@ func _on_drag(drag: InputEventScreenDrag) -> void:
 	var before: Vector2 = _fingers[drag.index]
 	if _fingers.size() == 1:
 		if not _dragging and drag.position.distance_to(_start) < TAP_SLOP:
+			return
+		if painting and not _pinched:
+			if not _dragging:
+				painted.emit(_cell_at(_start), true)
+			painted.emit(_cell_at(drag.position), false)
+			_dragging = true
+			_fingers[drag.index] = drag.position
 			return
 		_dragging = true
 		_fingers[drag.index] = drag.position
@@ -130,12 +143,16 @@ func _zoom(factor: float, screen: Vector2) -> void:
 func _tap(screen: Vector2) -> void:
 	var from: Vector3 = project_ray_origin(screen)
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, from + project_ray_normal(screen) * far, WorldTarget.LAYER)
-	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	var hit: Dictionary = {} if painting else get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty() and hit["collider"] is WorldTarget:
 		target_tapped.emit(hit["collider"] as WorldTarget)
 		return
+	ground_tapped.emit(_cell_at(screen))
+
+
+func _cell_at(screen: Vector2) -> Vector2i:
 	var ground: Vector3 = ground_at(screen)
-	ground_tapped.emit(Vector2i(floori(ground.x), floori(-ground.z)))
+	return Vector2i(floori(ground.x), floori(-ground.z))
 
 
 func _clamp_focus(point: Vector3) -> Vector3:

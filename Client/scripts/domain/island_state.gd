@@ -43,6 +43,10 @@ var work_posts: Dictionary[String, WorkPost] = {}
 var work_projects: Dictionary[String, WorkPost] = {}
 ## Bụi cây, cây đổ và đá trên đảo, theo mã.
 var wild: Dictionary[String, ObstacleState] = {}
+## Đường người chơi tự lát: thời đại của vật liệu theo ô.
+var roads: Dictionary[Vector2i, int] = {}
+## Số ô đã gỡ, lát lại không tốn vàng.
+var roads_kept: int = 0
 ## Cài đặt tự cho ăn. Máy chủ chỉ gửi khi khác mặc định trong GameData.
 var feed_enabled: bool = true
 var feed_below: int = int(Catalog.p1().rules["auto_feed"]["below"])

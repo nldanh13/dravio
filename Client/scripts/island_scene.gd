@@ -27,7 +27,9 @@ var _card: BottomCard = BottomCard.new()
 var _tutorial: TutorialPanel = TutorialPanel.new()
 var _notice: Notice = Notice.new()
 var _bubble_timer: Timer = Timer.new()
-var _path: StarterPath = StarterPath.new()
+var _path: RoadView = RoadView.new()
+## Đang lát hoặc gỡ đường; null khi không.
+var _painter: RoadPainter
 var _wild: Dictionary[String, ObstacleView] = {}
 var _placing: Catalog.Building
 ## Công trình đang dời; rỗng khi đặt công trình mới.
@@ -62,6 +64,7 @@ func _ready() -> void:
 	_camera.target_tapped.connect(_on_target)
 	_camera.ground_tapped.connect(_on_ground)
 	_camera.moved.connect(_on_camera_moved)
+	_camera.painted.connect(func(cell: Vector2i, started: bool) -> void: _painter.stroke(cell, started))
 	_objects.add_child(_path)
 	Router.setup(_screens)
 	Router.register("build", _make_build_screen)
@@ -378,6 +381,9 @@ func _show_building(id: String) -> void:
 
 
 func _on_ground(cell: Vector2i) -> void:
+	if _painter != null:
+		_painter.tap(cell)
+		return
 	if _placing == null:
 		_card.close()
 		return
@@ -393,6 +399,7 @@ func _on_ground(cell: Vector2i) -> void:
 func _make_build_screen() -> Control:
 	var screen: BuildScreen = BuildScreen.new()
 	screen.chosen.connect(_start_placing)
+	screen.roads_wanted.connect(_start_paving)
 	return screen
 
 
@@ -445,6 +452,18 @@ func _start_moving(id: String) -> void:
 	_card.show_placement(_placing, _confirm_placing, true)
 
 
+func _start_paving() -> void:
+	Router.clear()
+	_painter = RoadPainter.new()
+	_objects.add_child(_painter)
+	_painter.changed.connect(_card.redraw)
+	_painter.refused.connect(func(code: String) -> void: _notice.say(I18n.error_text(code)))
+	_camera.painting = true
+	_terrain.set_placing(true)
+	_hud.set_bottom_visible(false)
+	_card.show_roads(_painter)
+
+
 func _begin_placing(def: Catalog.Building, cell: Vector2i) -> void:
 	_placing = def
 	_terrain.set_placing(true)
@@ -475,6 +494,11 @@ func _confirm_placing() -> void:
 
 
 func _on_card_closed() -> void:
+	if _painter != null:
+		_painter.queue_free()
+		_painter = null
+		_camera.painting = false
+		_terrain.set_placing(false)
 	if _placing != null:
 		_placing = null
 		_ghost.queue_free()
@@ -508,6 +532,8 @@ func _on_battle_closed() -> void:
 # ── Phản hồi sau biên nhận ──────────────────────────────────────────────────
 
 func _on_receipt(receipt: CommandReceipt) -> void:
+	if _painter != null:
+		_painter.reset()
 	if receipt.battle != null:
 		BattleScreen.play(receipt.battle)
 		return

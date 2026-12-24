@@ -2,6 +2,7 @@ class_name BuildScreen
 extends GameWindow
 
 signal chosen(def: Catalog.Building)
+signal roads_wanted
 
 
 func _init() -> void:
@@ -29,6 +30,8 @@ func _render(state: IslandState) -> void:
 			continue
 		var error: String = BuildRules.build_error(def, state)
 		groups[0 if error.is_empty() else 2 if error == "HQ_LOCKED" or error == "MAX_OWNED" else 1].append(_card(def, error, state))
+	if RoadRules.is_open(state):
+		groups[1].append(_road_card(state))
 	for group: Array in groups:
 		for card: Control in group:
 			grid.add_child(card)
@@ -63,6 +66,25 @@ func _card(def: Catalog.Building, error: String, state: IslandState) -> Control:
 			info.add_child(UiKit.label(I18n.t("ui.catalog.free"), "NumberLabel") if cost.is_empty() else UiKit.amounts(cost, state))
 			if error == "NO_BUILDER":
 				info.add_child(UiKit.paragraph(I18n.error_text(error), "ErrorLabel"))
+	return _finish(content, info, action)
+
+
+## Đường lát theo ô nên mở chế độ vẽ thay vì đặt một vật (S24 §1.2).
+func _road_card(state: IslandState) -> Control:
+	var era: int = ResearchRules.era(state)
+	var content: HBoxContainer = UiKit.row(12)
+	content.add_child(Glyph.new("road", Color("ad976f"), 112))
+	var info: VBoxContainer = UiKit.column(6)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.add_child(UiKit.label(RoadRules.name_of(era), "HeadingLabel"))
+	var cost: HBoxContainer = UiKit.amounts({"gold": Catalog.p1().road_prices[era - 1]}, state)
+	cost.add_child(UiKit.label(I18n.t("ui.road.each"), "SoftLabel"))
+	info.add_child(cost)
+	return _finish(content, info, UiKit.button(I18n.t("ui.road.lay"), roads_wanted.emit))
+
+
+func _finish(content: HBoxContainer, info: VBoxContainer, action: Button) -> Control:
 	info.add_child(UiKit.flexible(action))
 	content.add_child(info)
 	var card: PanelContainer = UiKit.panel("CardPanel", content)

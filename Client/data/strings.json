@@ -5339,6 +5339,70 @@
   "Phần thưởng",
   "Rewards"
  ],
+ "ui.road.clear": [
+  "Bỏ hết",
+  "Clear all"
+ ],
+ "ui.road.count": [
+  "{n} ô",
+  "Tiles: {n}"
+ ],
+ "ui.road.each": [
+  "mỗi ô",
+  "per tile"
+ ],
+ "ui.road.hint": [
+  "Kéo một ngón để vẽ đường, hai ngón để dời đảo.",
+  "Drag with one finger to draw, with two to move the island."
+ ],
+ "ui.road.kept": [
+  "Lát lại miễn phí",
+  "Free to lay again"
+ ],
+ "ui.road.lay": [
+  "Lát đường",
+  "Lay road"
+ ],
+ "ui.road.lift": [
+  "Gỡ đường",
+  "Remove road"
+ ],
+ "ui.road.lift_hint": [
+  "Kéo qua các ô đường muốn gỡ. Lát lại không tốn vàng.",
+  "Drag over the tiles to remove. Laying them again is free."
+ ],
+ "ui.road.lift_now": [
+  "Gỡ",
+  "Remove"
+ ],
+ "ui.road.name.1": [
+  "Đất nện",
+  "Packed earth"
+ ],
+ "ui.road.name.2": [
+  "Sỏi",
+  "Gravel"
+ ],
+ "ui.road.name.3": [
+  "Đá lát",
+  "Paving stone"
+ ],
+ "ui.road.name.4": [
+  "Gạch",
+  "Brick"
+ ],
+ "ui.road.name.5": [
+  "Đá cẩm thạch",
+  "Marble"
+ ],
+ "ui.road.reused": [
+  "{n} ô có sẵn, miễn phí",
+  "{n} kept, free"
+ ],
+ "ui.road.undo": [
+  "Bỏ ô cuối",
+  "Undo last"
+ ],
  "ui.roster.swap.pick": [
   "Đổi chỗ",
   "Swap"

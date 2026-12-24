@@ -75,7 +75,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (11 if kind == KIND_STATE else 1):
+	if version < 1 or version > (12 if kind == KIND_STATE else 1):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -183,6 +183,8 @@ static func _island(r: WireReader, version: int) -> IslandState:
 		s.feed_to = r.i32()
 	if version >= 11:
 		_wild(r, s)
+	if version >= 12:
+		_roads(r, s)
 	return s
 
 
@@ -556,6 +558,18 @@ static func _wild(r: WireReader, s: IslandState) -> void:
 		obstacle.reward = r.i64()
 		r.check(Catalog.p1().obstacle(obstacle.type_id) != null)
 		s.wild[obstacle.id] = obstacle
+
+
+static func _roads(r: WireReader, s: IslandState) -> void:
+	var tiles: Dictionary[String, int] = r.map_i32()
+	for key: String in tiles:
+		var parts: PackedStringArray = key.split(":")
+		r.check(parts.size() == 2 and tiles[key] >= 1 and tiles[key] <= Catalog.p1().road_prices.size())
+		if r.failed:
+			return
+		s.roads[Vector2i(parts[0].to_int(), parts[1].to_int())] = tiles[key]
+	for era: int in Catalog.p1().road_prices.size():
+		s.roads_kept += r.i32()
 
 
 static func _research(r: WireReader, s: IslandState) -> void:

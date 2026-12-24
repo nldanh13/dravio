@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Tự lát và gỡ đường
+
+- Màn Xây có thẻ Lát đường (S24 §3): kéo một ngón để vẽ, hai ngón để dời đảo, chạm lại một ô để bỏ chọn, tối đa 64 ô mỗi lần. Không cần thợ, xong ngay. Mở sau bài lát đường của Hành trình đầu tiên.
+- Giá mỗi ô theo thời đại, từ đất nện 10 vàng tới cẩm thạch 600 vàng (D03-Detail §3). Ô đã gỡ lát lại miễn phí và giữ vật liệu cũ; lát đè lên vật liệu cũ tốn nửa giá ô mới.
+- Đường chặn chỗ xây như S24 §2.4. Bản lưu lên phiên bản 12 khi người chơi tự lát.
+- Chưa làm: rồng ưu tiên đi trên đường, vì rồng hiện chỉ dạo quanh tổ; đặt công trình đè lên đường (thuộc chế độ sửa đảo P3).
+
 ## 24/12/2026 · Bụi rậm, cây đổ và đá trên đảo
 
 - Sau bài "Lát 5 ô đường, dọn cây đổ" của Hành trình đầu tiên, đảo hiện 5 bụi rậm, 5 cây đổ và 3 đá lớn (D03-Detail §2). Chạm vào để dọn: tốn vàng, 30 giây tới 5 phút, nhận thức ăn, gỗ hoặc đá. Không cần thợ, dọn nhiều cái cùng lúc được.

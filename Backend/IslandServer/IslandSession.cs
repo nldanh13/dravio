@@ -145,7 +145,8 @@ namespace Dravio.IslandServer
                         q.Endpoint.StartsWith("core.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal) ||
                         q.Endpoint is IslandLayout.MoveEndpoint or DragonNames.Endpoint or FreeFinish.BuildEndpoint or Specializations.Endpoint or Specializations.CancelEndpoint ||
-                        Workforce.Handles(q.Endpoint) || DragonHerd.Handles(q.Endpoint) || q.Endpoint == AutoFeed.Endpoint || q.Endpoint == JourneyPresenter.Tree && q.Target != null || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
+                        Workforce.Handles(q.Endpoint) || DragonHerd.Handles(q.Endpoint) || q.Endpoint == AutoFeed.Endpoint || q.Endpoint == JourneyPresenter.Tree && q.Target != null ||
+                        q.Endpoint == Roads.PlaceEndpoint && q.Payload != null || q.Endpoint == Roads.RemoveEndpoint || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
                     {
                         var gains = new Dictionary<string, long>();
                         string error = q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal)
@@ -158,6 +159,8 @@ namespace Dravio.IslandServer
                             ? FreeFinish.Execute(_island, q.Target, _now)
                             : q.Endpoint == JourneyPresenter.Tree
                             ? _island.Wild.Clear(_island, q.Target, _now)
+                            : q.Endpoint is Roads.PlaceEndpoint or Roads.RemoveEndpoint
+                            ? _island.Roads.Execute(_island, q.Endpoint, q.Payload)
                             : q.Endpoint == AutoFeed.Endpoint
                             ? _island.Feeding.Execute(_island, q.Payload)
                             : DragonHerd.Handles(q.Endpoint)
