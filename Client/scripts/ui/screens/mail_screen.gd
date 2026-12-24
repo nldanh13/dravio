@@ -8,6 +8,7 @@ var _tab: String = MailRules.TABS[0]
 ## Thư tới sau lần mở hộp thư trước trên máy này; giữ dấu cho tới khi đóng màn.
 var _fresh: Dictionary[String, bool] = {}
 var _known: PackedStringArray = []
+var _first_render: bool = true
 
 
 func _init() -> void:
@@ -20,7 +21,9 @@ func _render(state: IslandState) -> void:
 	var ids: PackedStringArray = []
 	for mail: MailState in state.mail:
 		ids.append(mail.id)
-	if ids != _known:
+	# Ghi nhận cả lần mở đầu trống để thư đến sau đó được đánh dấu mới.
+	if _first_render or ids != _known:
+		_first_render = false
 		_known = ids
 		_fresh.merge(SeenItems.first_look("mail", state, ids))
 	var captions: PackedStringArray = []
