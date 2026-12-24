@@ -33,7 +33,7 @@ namespace Dravio.Domain.Presenters
             return cd > 0 ? Loc.Format("ui.skills.cooldown", lang, ("v", Num(cd, lang))) : null;
         }
 
-        internal static bool IsWork(SkillDef d) => d.Effect == "build_bonus_pct" || d.Effect == "production_bonus_pct";
+        internal static bool IsWork(SkillDef d) => d.Effect is "build_bonus_pct" or "production_bonus_pct" or "cargo_bonus_pct" or "gather_speed_pct" or "travel_speed_pct";
 
         /// <summary>
         /// Kỹ năng P1 học được nhưng bản này chưa áp hiệu ứng: làm chậm (trận chưa có di chuyển), chính xác (chưa kẻ địch nào né). Phải nói rõ trước khi người chơi tốn cuộn hay sách.

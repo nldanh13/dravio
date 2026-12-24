@@ -95,7 +95,7 @@ func _calm(side: VBoxContainer, state: IslandState, now: int) -> void:
 	side.add_child(UiKit.paragraph(I18n.t("ui.core.calm_note"), "SoftLabel"))
 	var list: VBoxContainer = UiKit.column(8)
 	var leader: HBoxContainer = UiKit.row(12)
-	leader.add_child(UiKit.image(Art.texture("portrait.leader." + ("m" if state.account.leader_model == "m" else "f")), 60))
+	leader.add_child(Showcase.portrait(state, 60))
 	leader.add_child(UiKit.caption(state.account.leader_name, UiKit.trimmed(UiKit.label(I18n.duration(CoreRules.LEADER_SECONDS), "SoftLabel"))))
 	list.add_child(_row(leader, state.account.leader_name, "", _tender.is_empty()))
 	for dragon: DragonState in state.dragons:
@@ -134,7 +134,7 @@ func _warn(side: VBoxContainer, text: String) -> void:
 
 func _dragon_row(dragon: DragonState, reason: String, detail: String, chosen: bool) -> Control:
 	var line: HBoxContainer = UiKit.row(12)
-	line.add_child(UiKit.image(Art.species(dragon.species_id), 60))
+	line.add_child(Portraits.image(dragon, 60))
 	line.add_child(UiKit.caption(dragon.display_name(I18n.locale), UiKit.trimmed(UiKit.label(detail if reason.is_empty() else reason, "SoftLabel" if reason.is_empty() else "ErrorLabel"))))
 	var row: Button = _row(line, dragon.display_name(I18n.locale), dragon.id, chosen)
 	row.disabled = not reason.is_empty() and not chosen

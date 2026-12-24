@@ -7,6 +7,7 @@ const TRIAL: String = "pve.trial"
 const CONFIG_VERSION: String = "GCD-1.0"
 const TACTICS: Array[String] = ["nearest", "lowest_hp", "strongest", "protect_ally"]
 const MIN_HEALTH: int = 40
+const ADVANTAGE: String = "advantage"
 
 
 static func needs_hq(stage: PveCatalog.Stage, state: IslandState) -> bool:
@@ -115,6 +116,49 @@ static func suggested(stage: PveCatalog.Stage, lineup: PackedStringArray, state:
 		if out[i].is_empty():
 			out[i] = candidates.pop_front().id
 			selected += 1
+	return out
+
+
+## Hàng rồng để chọn đội (S41 §4): con ra trận được đứng trước, rồi cấp cao, rồi độ hiếm.
+## [param pick] là mã nguyên tố, [constant ADVANTAGE] để chỉ xem con khắc kẻ địch chính, hoặc rỗng để xem cả đàn.
+static func roster(stage: PveCatalog.Stage, state: IslandState, now: int, pick: String = "") -> Array[DragonState]:
+	var filter: HerdRules.Filter = HerdRules.Filter.new()
+	if not pick.is_empty() and pick != ADVANTAGE:
+		filter.elements = [pick]
+	var ready: Array[DragonState] = []
+	var resting: Array[DragonState] = []
+	for dragon: DragonState in HerdRules.view(state.dragons, filter):
+		if pick == ADVANTAGE and matchup(dragon, stage.main_enemy()) <= 0:
+			continue
+		if blocked_key(dragon, now).is_empty():
+			ready.append(dragon)
+		else:
+			resting.append(dragon)
+	return ready + resting
+
+
+## Các bộ lọc đáng bày: đàn chỉ có một nguyên tố thì không cần lọc.
+static func roster_picks(stage: PveCatalog.Stage, state: IslandState) -> Array[String]:
+	var out: Array[String] = []
+	var strong: int = 0
+	for dragon: DragonState in state.dragons:
+		if not out.has(dragon.element):
+			out.append(dragon.element)
+		if matchup(dragon, stage.main_enemy()) > 0:
+			strong += 1
+	if out.size() < 2:
+		return []
+	out.sort()
+	if strong > 0 and strong < state.dragons.size():
+		out.push_front(ADVANTAGE)
+	return out
+
+
+## Đổi chỗ hai ô; ô trống cũng đổi được.
+static func swapped(lineup: PackedStringArray, a: int, b: int) -> PackedStringArray:
+	var out: PackedStringArray = lineup.duplicate()
+	out[a] = lineup[b]
+	out[b] = lineup[a]
 	return out
 
 

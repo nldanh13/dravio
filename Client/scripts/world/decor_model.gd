@@ -36,7 +36,7 @@ static func mesh(type_id: String) -> ArrayMesh:
 		var parts: Node3D = Node3D.new()
 		var at: int = _index(type_id)
 		_build(parts, at % DecorRules.PER_SET as Shape, at / DecorRules.PER_SET)
-		_meshes[type_id] = _merge(parts)
+		_meshes[type_id] = merge(parts)
 		parts.free()
 	return _meshes[type_id]
 
@@ -108,32 +108,59 @@ static func _index(type_id: String) -> int:
 	return type_id.trim_prefix("DEC_").to_int() - 1
 
 
-static func _merge(parts: Node3D) -> ArrayMesh:
+## Gộp mọi khối bên dưới [param parts] thành một lưới có màu đỉnh, vẽ bằng [method paint].
+## Có [param bones] thì con thứ i của parts bám theo xương bones[i].
+static func merge(parts: Node3D, bones: PackedInt32Array = []) -> ArrayMesh:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
 	var spots: PackedVector3Array = []
 	var normals: PackedVector3Array = []
 	var colors: PackedColorArray = []
 	var indices: PackedInt32Array = []
-	for part: MeshInstance3D in parts.get_children():
-		var arrays: Array = part.mesh.surface_get_arrays(0)
+	var held: PackedInt32Array = []
+	var weights: PackedFloat32Array = []
+	for part: MeshInstance3D in parts.find_children("*", "MeshInstance3D", true, false):
+		var place: Transform3D = part.transform
+		var top: Node3D = part
+		while top.get_parent() != parts:
+			top = top.get_parent()
+			place = top.transform * place
+		var shape: Array = part.mesh.surface_get_arrays(0)
 		var first: int = spots.size()
-		var turn: Basis = part.basis.inverse().transposed()
+		var turn: Basis = place.basis.inverse().transposed()
 		var color: Color = (part.material_override as StandardMaterial3D).albedo_color
-		for spot: Vector3 in arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array:
-			spots.append(part.transform * spot)
+		for spot: Vector3 in shape[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+			spots.append(place * spot)
 			colors.append(color)
-		for normal: Vector3 in arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array:
+			if not bones.is_empty():
+				held.append_array([bones[top.get_index()], 0, 0, 0])
+				weights.append_array([1.0, 0.0, 0.0, 0.0])
+		for normal: Vector3 in shape[Mesh.ARRAY_NORMAL] as PackedVector3Array:
 			normals.append((turn * normal).normalized())
-		for index: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
+		for index: int in shape[Mesh.ARRAY_INDEX] as PackedInt32Array:
 			indices.append(first + index)
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = spots
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_INDEX] = indices
-	var out: ArrayMesh = ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return out
+	if not bones.is_empty():
+		arrays[Mesh.ARRAY_BONES] = held
+		arrays[Mesh.ARRAY_WEIGHTS] = weights
+	# Kèm các mức ít mặt hơn để Godot tự chọn khi nhìn từ xa.
+	var levels: ImporterMesh = ImporterMesh.new()
+	levels.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	levels.generate_lods(25, 60, [])
+	return levels.get_mesh()
+
+
+## Một lưới thay cho cả nhóm khối dựng bằng [MeshKit]; nhóm gốc được giải phóng.
+static func fused(parts: Node3D) -> MeshInstance3D:
+	var node: MeshInstance3D = MeshInstance3D.new()
+	node.mesh = merge(parts)
+	node.material_override = paint()
+	node.transform = parts.transform
+	parts.free()
+	return node
 
 
 static func _build(to: Node3D, shape: Shape, set_at: int) -> void:
@@ -336,7 +363,9 @@ static func _stone(to: Node3D, set_at: int, main: Color, accent: Color, rock: Co
 
 ## Cầu ít mặt hơn MeshKit.ball vì một đảo có thể có hàng trăm món.
 static func _round(to: Node3D, color: Color, size: Vector3, at: Vector3, turn: Vector3 = Vector3.ZERO) -> void:
-	_sphere(to, color, size, at, turn, 10, 5)
+	# Chấm nhỏ như quả, nhụy hoa chỉ vài px trên màn hình.
+	var small: bool = maxf(size.x, maxf(size.y, size.z)) < 0.2
+	_sphere(to, color, size, at, turn, 6 if small else 10, 3 if small else 5)
 
 
 static func _rock(to: Node3D, color: Color, size: Vector3, at: Vector3, turn: float) -> void:

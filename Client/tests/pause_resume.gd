@@ -38,7 +38,7 @@ func _exercise(config: ServerConfig) -> void:
 		return
 	Session.notification(NOTIFICATION_APPLICATION_PAUSED)
 	_check(Session._retry.is_stopped(), "no retry timer while paused")
-	# Laisser passer la première échéance de reconnexion, même si les frames continuent.
+	# Cho bộ đếm thử lại qua mốc đầu dù ứng dụng vẫn xử lý khung hình.
 	await get_tree().create_timer(Session.RETRY_SECONDS[0] + 0.8).timeout
 	_check(not Session._socket.is_open() and not Session._socket.is_busy(), "socket remains closed")
 	var saved: CommandRequest = PendingStore.new().load_for(config.scope())
@@ -49,6 +49,30 @@ func _exercise(config: ServerConfig) -> void:
 	_check(Session.state.account.uid == uid, "resumed the same island")
 	_check(Session._sequence == sequence + 1 and _receipts == PackedStringArray([pending.id]), "one matching receipt")
 	_check(not FileAccess.file_exists(PendingStore.PATH), "pending record cleared after receipt")
+	await _late_retry(uid)
+
+
+func _late_retry(uid: String) -> void:
+	# Mất mạng đủ lâu để Main hiện hộp mất kết nối và hẹn thử lại sau 30 giây.
+	Session._socket.close()
+	Session._retry.stop()
+	Session._set_link(Session.Link.BLOCKED, "DISCONNECTED")
+	Session.notification(NOTIFICATION_APPLICATION_PAUSED)
+	Session.retry_now() # Main._retry_quietly khi bộ đếm hết giờ trong lúc ở nền.
+	_check(not Session._socket.is_busy() and not Session._socket.is_open(), "late retry cannot open a socket in background")
+	_check(Session.link == Session.Link.BLOCKED, "keep offline state until resume")
+	Session.notification(NOTIFICATION_APPLICATION_RESUMED)
+	if not await _online():
+		return
+	_check(Session.state.account.uid == uid and _receipts.size() == 1, "deferred retry restores the same island once")
+
+	# Trạng thái cần người chơi xử lý không được tự đổi thành một lần thử mới.
+	Session._set_link(Session.Link.BLOCKED, "AUTH_REQUIRED")
+	Session.notification(NOTIFICATION_APPLICATION_PAUSED)
+	_check(not Session._socket.is_open(), "pause closes the blocked channel")
+	Session.retry_now()
+	Session.notification(NOTIFICATION_APPLICATION_RESUMED)
+	_check(Session.link == Session.Link.BLOCKED and Session.link_code == "AUTH_REQUIRED" and not Session._socket.is_busy(), "resume respects the authentication block")
 
 
 func _online() -> bool:

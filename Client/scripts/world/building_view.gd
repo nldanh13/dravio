@@ -12,6 +12,8 @@ const EGG: Color = Color("fbeed2")
 const EGG_SPOT: Color = Color("9cc77a")
 ## Bong bóng báo trứng trong tổ đã nở, thay cho mã tài nguyên.
 const EGG_READY: String = "egg"
+const BURST_TIME: float = 0.6
+const SPARKS: int = 8
 
 var building_id: String
 var type_id: String
@@ -23,6 +25,12 @@ var _label: Label3D
 var _scaffold: Node3D
 var _egg: Node3D
 var _footprint: float
+var _prop: HolidayProp
+var _holiday: String = ""
+## Dấu ✓ trên đầu công trình vừa xong mà chưa xem.
+var _done: Node3D
+## Viền dưới chân khi thẻ của công trình đang mở.
+var _halo: MeshInstance3D
 
 
 func _init(state: BuildingState) -> void:
@@ -66,6 +74,20 @@ func _ready() -> void:
 	_bubble = _sprite(2)
 
 
+## Nhà chính bày một món của ngày lễ ở góc trước; mã rỗng thì cất đi.
+func celebrate(holiday: String) -> void:
+	if holiday == _holiday:
+		return
+	_holiday = holiday
+	if _prop != null:
+		_prop.queue_free()
+		_prop = null
+	if not holiday.is_empty():
+		_prop = HolidayProp.new(holiday)
+		_prop.position = Vector3(_footprint * 0.4, 0, _footprint * 0.4)
+		add_child(_prop)
+
+
 func _sprite(priority: int) -> Sprite3D:
 	var node: Sprite3D = Sprite3D.new()
 	node.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -93,7 +115,59 @@ func set_bubble(resource: String) -> void:
 		_bubble.texture = Art.hud("dragons") if resource == EGG_READY else Art.resource_icon(resource)
 		_bubble.show()
 	_plate.visible = _bubble.visible
+	if _done != null:
+		_done.visible = not _bubble.visible
 	_label.visible = not _bubble.visible
+
+
+## Vừa xong khi người chơi đang ở đảo: tia sáng một nhịp, rồi giữ dấu ✓ tới khi được xem (S20 §8).
+func finish() -> void:
+	if _done == null:
+		_done = Node3D.new()
+		_done.position.y = height + 2.2
+		_done.rotation_degrees = Vector3(IslandCamera.PITCH, IslandCamera.YAW, 0)
+		add_child(_done)
+		MeshKit.ball(_done, Palette.PANEL, Vector3(1.5, 1.5, 0.2), Vector3.ZERO)
+		MeshKit.box(_done, Palette.MOSS, Vector3(0.18, 0.46, 0.12), Vector3(-0.27, -0.33, 0.14), Vector3(0, 0, 45))
+		MeshKit.box(_done, Palette.MOSS, Vector3(0.18, 0.86, 0.12), Vector3(0.14, -0.41, 0.14), Vector3(0, 0, -40))
+	_done.visible = not _bubble.visible
+	if Settings.reduced_motion:
+		return
+	_done.scale = Vector3.ONE * 0.2
+	create_tween().tween_property(_done, "scale", Vector3.ONE, BURST_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var burst: Node3D = Node3D.new()
+	add_child(burst)
+	var tween: Tween = burst.create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	for i: int in SPARKS:
+		var way: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, TAU * i / SPARKS)
+		var spark: MeshInstance3D = MeshKit.ball(burst, Palette.HONEY, Vector3.ONE * 0.34, way * _footprint * 0.3 + Vector3(0, height * 0.5, 0))
+		spark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		tween.tween_property(spark, "position", way * _footprint * 0.75 + Vector3(0, height + 1.0, 0), BURST_TIME)
+		tween.tween_property(spark, "scale", Vector3.ONE * 0.05, BURST_TIME).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(burst.queue_free)
+
+
+## Người chơi đã mở thẻ nên cất dấu ✓.
+func seen() -> void:
+	if _done != null:
+		_done.queue_free()
+		_done = null
+
+
+func set_selected(on: bool) -> void:
+	if on == (_halo != null):
+		return
+	if not on:
+		_halo.queue_free()
+		_halo = null
+		return
+	var ring: TorusMesh = TorusMesh.new()
+	ring.outer_radius = _footprint * 0.76
+	ring.inner_radius = ring.outer_radius - 0.16
+	ring.rings = 40
+	ring.ring_segments = 6
+	_halo = MeshKit.add(self, ring, Palette.HONEY, Vector3(0, 0.12, 0))
+	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func has_bubble() -> bool:
@@ -119,16 +193,17 @@ func set_building(on: bool) -> void:
 		_scaffold.queue_free()
 		_scaffold = null
 		return
-	_scaffold = Node3D.new()
-	add_child(_scaffold)
+	var parts: Node3D = Node3D.new()
 	var side: float = _footprint / 2 - 0.15
 	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		MeshKit.box(_scaffold, TIMBER, Vector3(0.14, height + 0.3, 0.14), Vector3(corner.x * side, 0, corner.y * side))
+		MeshKit.box(parts, TIMBER, Vector3(0.14, height + 0.3, 0.14), Vector3(corner.x * side, 0, corner.y * side))
 	for level: float in [0.45, 0.9]:
 		for turn: float in [0.0, 90.0]:
 			for sign: float in [-1.0, 1.0]:
 				var place: Vector3 = Vector3(0, height * level, sign * side) if turn == 0.0 else Vector3(sign * side, height * level, 0)
-				MeshKit.box(_scaffold, PLANK, Vector3(side * 2, 0.1, 0.12), place, Vector3(0, turn, 0))
+				MeshKit.box(parts, PLANK, Vector3(side * 2, 0.1, 0.12), place, Vector3(0, turn, 0))
+	_scaffold = DecorModel.fused(parts)
+	add_child(_scaffold)
 
 
 ## Trứng nằm trong ổ khi Tổ rồng đang ấp.
@@ -139,11 +214,12 @@ func set_egg(on: bool) -> void:
 		_egg.queue_free()
 		_egg = null
 		return
-	_egg = Node3D.new()
-	_egg.position = NEST
-	_egg.rotation_degrees = Vector3(8, 0, 10)
-	add_child(_egg)
-	MeshKit.ball(_egg, EGG, Vector3(0.62, 0.80, 0.62), Vector3.ZERO)
+	var parts: Node3D = Node3D.new()
+	parts.position = NEST
+	parts.rotation_degrees = Vector3(8, 0, 10)
+	MeshKit.ball(parts, EGG, Vector3(0.62, 0.80, 0.62), Vector3.ZERO)
 	for spot: Vector3 in [Vector3(-0.5, 0.45, 0.7), Vector3(-0.85, 0.15, 0.1), Vector3(0.35, 0.3, 0.85), Vector3(-0.15, 0.95, 0.1), Vector3(-0.75, -0.1, 0.65)]:
 		var out: Vector3 = spot.normalized()
-		MeshKit.ball(_egg, EGG_SPOT, Vector3.ONE * 0.13, Vector3(out.x * 0.27, out.y * 0.355, out.z * 0.27))
+		MeshKit.ball(parts, EGG_SPOT, Vector3.ONE * 0.13, Vector3(out.x * 0.27, out.y * 0.355, out.z * 0.27))
+	_egg = DecorModel.fused(parts)
+	add_child(_egg)

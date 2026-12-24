@@ -3,13 +3,19 @@ extends Control
 ## Cửa sổ nổi cho màn con: nền tối, khung gỗ, tiêu đề và một nút đóng.
 ## Lớp con ghi đè [method _render]; hàm này chỉ chạy lại khi đảo đổi, khi đổi ngôn ngữ hoặc khi hiện lại.
 
+## Chiều cao tối thiểu của một danh sách khi chữ lớn, để phần quanh nó không ép nó về 0.
+const LEAST_LIST: float = 220.0
+const LEAST_TITLE: float = 160.0
+
 static var _grain: ImageTexture
 
 var title_key: String = ""
 ## Tham số từ [method Router.open], có sẵn trước lần dựng đầu.
 var args: Dictionary = {}
 var body: VBoxContainer
+var _fit: FitScroll
 var _title: Label
+var _gap: Control
 var _chip: Label
 var _chip_strip: PanelContainer
 var _purse: PanelContainer
@@ -55,7 +61,8 @@ func _ready() -> void:
 	_chip_strip = UiKit.panel("ChipPanel", _chip)
 	_chip_strip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(_chip_strip)
-	header.add_child(UiKit.spacer())
+	_gap = UiKit.spacer()
+	header.add_child(_gap)
 	_purse = UiKit.panel("ChipPanel", UiKit.row(16))
 	_purse.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(_purse)
@@ -67,7 +74,8 @@ func _ready() -> void:
 	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for side: String in ["left", "top", "right", "bottom"]:
 		inner.add_theme_constant_override("margin_" + side, 16)
-	inner.add_child(body)
+	_fit = FitScroll.new(body)
+	inner.add_child(_fit)
 	content.add_child(inner)
 	_clock = Timer.new()
 	_clock.timeout.connect(_on_clock)
@@ -85,16 +93,27 @@ func render() -> void:
 	_revision = Session.state.revision
 	_countdowns.clear()
 	_title.text = _title_text()
+	_fit_title()
 	_chip.text = _chip_text()
 	_chip_strip.visible = not _chip.text.is_empty()
 	_draw_purse(Session.state)
 	_render(Session.state)
+	_fit.refresh()
 	if _dialog != null:
 		_draw_dialog()
 	if _countdowns.is_empty():
 		_clock.stop()
 	elif _clock.is_stopped():
 		_clock.start(1.0)
+
+
+## Chữ lớn thì tên dài nhường chỗ cho số dư và nút đóng.
+func _fit_title() -> void:
+	var large: bool = Settings.is_large_text()
+	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if large else TextServer.OVERRUN_NO_TRIMMING
+	_title.custom_minimum_size.x = LEAST_TITLE if large else 0.0
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL if large else Control.SIZE_FILL
+	_gap.visible = not large
 
 
 func _title_text() -> String:
@@ -143,6 +162,8 @@ func keep_scroll(id: String, content: Control) -> ScrollContainer:
 	var offset: int = _scrolls[id].scroll_vertical if _scrolls.has(id) and is_instance_valid(_scrolls[id]) else 0
 	var scroll: ScrollContainer = UiKit.scroll(content)
 	_scrolls[id] = scroll
+	if Settings.is_large_text():
+		scroll.custom_minimum_size.y = LEAST_LIST
 	if offset > 0:
 		scroll.get_v_scroll_bar().changed.connect(scroll.set_v_scroll.bind(offset), CONNECT_ONE_SHOT)
 	return scroll
@@ -195,7 +216,7 @@ func pick_dragon(title: String, dragons: Array[DragonState], block: Callable, ac
 		for dragon: DragonState in dragons:
 			var reason: String = block.call(dragon)
 			var line: HBoxContainer = UiKit.row(14)
-			line.add_child(UiKit.portrait(dragon.species_id, dragon.rarity, 72))
+			line.add_child(UiKit.dragon(dragon, 72))
 			var info: VBoxContainer = UiKit.column(0)
 			info.alignment = BoxContainer.ALIGNMENT_CENTER
 			info.add_child(UiKit.label(dragon.display_name(I18n.locale), "NumberLabel"))
@@ -208,7 +229,7 @@ func pick_dragon(title: String, dragons: Array[DragonState], block: Callable, ac
 			pick.disabled = not reason.is_empty()
 			list.add_child(pick)
 		var scroll: ScrollContainer = keep_scroll("pick_dragon", list)
-		scroll.custom_minimum_size.y = 340
+		scroll.custom_minimum_size.y = mini(340, dragons.size() * 100)
 		column.add_child(scroll)
 		var cancel: Button = UiKit.button(I18n.t("ui.btn.cancel"), close_dialog)
 		cancel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -237,12 +258,14 @@ func _draw_dialog() -> void:
 	_dialog.add_child(scrim)
 	var column: VBoxContainer = UiKit.column(16)
 	column.custom_minimum_size.x = 620
-	var panel: PanelContainer = UiKit.panel("WindowPanel", column)
+	var fit: FitScroll = FitScroll.new(column, FitScroll.DIALOG)
+	var panel: PanelContainer = UiKit.panel("WindowPanel", fit)
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_dialog.add_child(panel)
 	_build_dialog.call(column)
+	fit.refresh()
 
 
 ## Vân giấy mờ lát kín nền cửa sổ để không là một mảng màu phẳng.

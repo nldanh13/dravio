@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Dravio.Domain.Presenters;
 using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
@@ -161,7 +162,7 @@ namespace Dravio.Domain.Fixtures
                 return done;
             }
             long timestamp = _now();
-            _s.Quests.Roll(timestamp);
+            QuestLeftovers.Roll(_s, _rules.Quests, timestamp);
             DemoGrowth.Advance(_s, timestamp);
             if (endpoint == PvePresenter.ResolveEndpoint)
             {
@@ -402,6 +403,7 @@ namespace Dravio.Domain.Fixtures
                     r.SettledAt = now;
                     foreach (var (res, amount) in BuildingPresenter.Refund(_s, j, _rules.Buildings))
                         r.BalanceDelta[res] = (r.BalanceDelta.TryGetValue(res, out var v) ? v : 0) + amount;
+                    _s.History.Refund(now, j.Kind == JobKind.Build ? EconomyHistory.Build : EconomyHistory.Upgrade, _s.Building(j.TargetId).TypeId, j.TargetLevel, r.BalanceDelta.Select(d => (d.Key, d.Value)));
                     r.ClaimedJobId = j.Id;
                     if (j.Kind == JobKind.Build) r.RemovedBuilding = j.TargetId;
                     break;
@@ -547,7 +549,8 @@ namespace Dravio.Domain.Fixtures
         public List<FakeCompletion> AdvanceTo(long now)
         {
             List<FakeCompletion> done = null;
-            _s.Quests.Roll(now);
+            QuestLeftovers.Roll(_s, _rules.Quests, now);
+            Festivals.Roll(_s, now);
             if (_s.Account.TutorialDone)
             {
                 var flags = _s.Account.TutorialFlags;
@@ -619,7 +622,11 @@ namespace Dravio.Domain.Fixtures
                 }
                 (done ??= new List<FakeCompletion>()).Add(new FakeCompletion { BuildingId = b.Id, BuildingName = j.BuildingName, Level = b.Level });
             }
-            if (_s.Mail.Count != 0) RefreshEggMail(_s, now);
+            if (_s.Mail.Count != 0)
+            {
+                RefreshEggMail(_s, now);
+                if (SettleMail(now)) (done ??= new List<FakeCompletion>()).Add(new FakeCompletion { JourneyChanged = true });
+            }
             return done ?? NothingDone;
         }
 
@@ -627,6 +634,7 @@ namespace Dravio.Domain.Fixtures
         // Catching up after midnight must never transfer yesterday's progress.
         void RecordCompletion(string ev, long finishedAt)
         {
+            Festivals.Mark(_s, ev, finishedAt);
             var q = _s.Quests;
             q.Lifetime[ev] = (q.Lifetime.TryGetValue(ev, out var a) ? a : 0) + 1;
             if (QuestProgress.Day(finishedAt) == q.DayId)
@@ -850,8 +858,9 @@ namespace Dravio.Domain.Fixtures
             var cat = _rules.Quests;
             var q = cat.Get(questId);
             if (q == null) return "NOT_OWNED";
+            if (q.Extra && !_s.MoreWeekly) return "FEATURE_LOCKED";
             var p = _s.Quests;
-            p.Roll(_now());
+            QuestLeftovers.Roll(_s, cat, _now());
             string period = QuestPresenter.PeriodId(q, p);
             string sent = Arg(payload, "period_id") ?? "";
             if (sent != period) return "NOT_READY"; // kỳ đã qua: việc ngày chưa nhận hết hạn
@@ -877,11 +886,26 @@ namespace Dravio.Domain.Fixtures
             if (d == null) return "ITEM_MISSING";
             if (!int.TryParse(Arg(payload, "quantity"), out int qty) || qty < 1) return "INVALID_QUANTITY";
             if ((_s.Inventory.TryGetValue(id, out var have) ? have : 0) < qty) return "ITEM_MISSING";
-            if (d.UseAction != "job.speedup") return "TARGET_INVALID";
             long now = _now();
-            var job = _s.Jobs.Find(j => j.Id == Arg(payload, "target_id") && (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade));
-            if (job == null) return "TARGET_INVALID";
-            if (job.EndAt == Workforce.Waiting) return "NO_BUILDER"; // paused: there is no time to shorten
+            if (d.UseAction == "dragon.growth_speedup")
+            {
+                if (qty != 1) return "INVALID_QUANTITY";
+                var young = _s.Dragon(Arg(payload, "target_id"));
+                int cut = young == null ? 0 : DemoGrowth.CatalystCut(young);
+                if (cut == 0) return "TARGET_INVALID"; // nothing left to shorten, so nothing is used up
+                r.SettledAt = now;
+                r.ItemDelta[id] = -1;
+                r.JobEndAt[young.Id] = DemoGrowth.NextAt(young) - cut;
+                return null;
+            }
+            if (d.UseAction != "job.speedup") return "TARGET_INVALID";
+            string target = Arg(payload, "target_id");
+            // D12.40: the same items shorten the research level that is running.
+            var study = _s.Research.Enabled ? _s.Research.Running(target) : null;
+            var job = _s.Jobs.Find(j => j.Id == target && (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade));
+            if (job == null && study == null) return "TARGET_INVALID";
+            long endAt = job?.EndAt ?? study.EndAt;
+            if (endAt == Workforce.Waiting) return "NO_BUILDER"; // paused: there is no time to shorten
             if (Arg(payload, "preview_id") == null) return "PREVIEW_EXPIRED";
             r.SettledAt = now;
             // Remaining time is measured when the command is processed, not when
@@ -889,11 +913,11 @@ namespace Dravio.Domain.Fixtures
             // have shortened the job. Done already: succeed and charge nothing.
             // Otherwise charge only the items still needed; the last one may
             // overshoot (the preview warned about that), never an extra item.
-            long remain = job.EndAt - now;
+            long remain = endAt - now;
             if (remain <= 0) return null;
             int needed = (int)Math.Min(qty, (remain + d.Seconds - 1) / d.Seconds);
             r.ItemDelta[id] = -needed;
-            r.JobEndAt[job.Id] = Math.Max(now, job.EndAt - needed * d.Seconds);
+            r.JobEndAt[target] = Math.Max(now, endAt - needed * d.Seconds);
             return null;
         }
 
@@ -1252,6 +1276,61 @@ namespace Dravio.Domain.Fixtures
             Grant(r, m.Rewards, "mail");
         }
 
+        const int MailCap = 100;
+
+        /// <summary>
+        /// D11-Detail §6.1: a letter that runs out pays by itself, so nothing is lost; plain text is dropped.
+        /// Over the cap the oldest claimed letter goes first, then the oldest one with resources, after paying it.
+        /// </summary>
+        bool SettleMail(long now)
+        {
+            // Runs every second, so an idle pass must not allocate.
+            bool changed = false;
+            for (int i = _s.Mail.Count - 1; i >= 0; i--)
+            {
+                var m = _s.Mail[i];
+                if (!MailPresenter.Expired(m, now)) continue;
+                if (!m.HasRewards) _s.Mail.RemoveAt(i);
+                else if (MailPresenter.Payable(m)) PayMail(m, now);
+                else continue;
+                changed = true;
+            }
+            while (_s.Mail.Count > MailCap)
+            {
+                var old = Oldest(m => m.ClaimedAt != null);
+                if (old == null)
+                {
+                    old = Oldest(m => MailPresenter.Payable(m) && Array.Exists(m.Rewards, r => r.Type == QuestReward.Kind.Resource));
+                    if (old == null) break;
+                    PayMail(old, now);
+                }
+                _s.Mail.Remove(old);
+                changed = true;
+            }
+            return changed;
+        }
+
+        MailState Oldest(Predicate<MailState> match)
+        {
+            MailState found = null;
+            foreach (var m in _s.Mail) if (match(m) && (found == null || m.CreatedAt < found.CreatedAt)) found = m;
+            return found;
+        }
+
+        void PayMail(MailState m, long now)
+        {
+            if (Array.Exists(m.Rewards, r => r.Type == QuestReward.Kind.Egg) && BreedPresenter.EggUsed(_s) >= BreedPresenter.EggCap(_s))
+            {
+                // No room for the egg: the letter waits again, as it did before a slot opened.
+                m.WaitingReason = "egg_storage_full";
+                m.ExpiresAt = null;
+                return;
+            }
+            var award = new FakeReceipt { Accepted = true, RequestId = "MAIL_" + m.Id, SettledAt = now };
+            ClaimMail(award, m);
+            Apply(_s, award);
+        }
+
         void Grant(FakeReceipt r, QuestReward[] rewards, string source)
         {
             foreach (var rw in rewards)
@@ -1527,6 +1606,8 @@ namespace Dravio.Domain.Fixtures
             {
                 var j = s.Jobs.Find(x => x.Id == kv.Key);
                 if (j != null) j.EndAt = kv.Value;
+                else if (s.Research.Running(kv.Key) is { } study) study.EndAt = Math.Max(study.StartAt, kv.Value);
+                else if (s.Dragon(kv.Key) is { } young) DemoGrowth.Catalyze(young);
             }
             foreach (var id in r.MailClaimed)
             {
@@ -1565,6 +1646,7 @@ namespace Dravio.Domain.Fixtures
                     p.LastLineup[position] = o.Team[i];
                 }
                 p.Tactics = r.Tactics;
+                s.Mastery.Learn(s, o);
             }
             foreach (var kv in r.ProgressDelta)
             {

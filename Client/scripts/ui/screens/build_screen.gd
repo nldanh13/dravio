@@ -9,10 +9,18 @@ const BUILDINGS: String = "buildings"
 const DECOR: String = "decor"
 
 var _tab: String = BUILDINGS
+## Công trình vừa mở khóa từ lần xem trước.
+var _fresh: Dictionary[String, bool] = {}
 
 
 func _init() -> void:
 	super("ui.catalog.title")
+
+
+func _ready() -> void:
+	if Session.state != null:
+		_fresh = SeenItems.first_look("buildings", Session.state, BuildRules.unlocked(Session.state))
+	super()
 
 
 func _chip_text() -> String:
@@ -27,10 +35,16 @@ func _render(state: IslandState) -> void:
 	UiKit.clear(body)
 	if DecorRules.is_open(state):
 		var captions: PackedStringArray = [I18n.t("ui.catalog.tab.buildings"), I18n.t("ui.catalog.tab.decor")]
-		body.add_child(UiKit.tabs([BUILDINGS, DECOR] as Array[String], captions, _tab, _set_tab, 200))
+		var line: HBoxContainer = UiKit.tabs([BUILDINGS, DECOR] as Array[String], captions, _tab, _set_tab, 200)
+		body.add_child(line)
+		_add_layouts(line, state)
 		if _tab == DECOR:
 			body.add_child(keep_scroll(DECOR, _decorations(state)))
 			return
+	elif LayoutRules.is_open(state):
+		var line: HBoxContainer = UiKit.row()
+		body.add_child(line)
+		_add_layouts(line, state)
 	var grid: GridContainer = _grid(3)
 	# Xây được lên trước, rồi thiếu điều kiện tạm thời, cuối cùng là khóa hoặc đủ số.
 	var groups: Array[Array] = [[], [], []]
@@ -49,6 +63,16 @@ func _render(state: IslandState) -> void:
 	body.add_child(keep_scroll("buildings", grid))
 
 
+## Lối vào bố cục đảo, ở cuối hàng tab.
+func _add_layouts(line: HBoxContainer, state: IslandState) -> void:
+	if not LayoutRules.is_open(state):
+		return
+	var gap: Control = Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(gap)
+	line.add_child(UiKit.button(I18n.t("ui.layout.title"), Router.open.bind("layouts")))
+
+
 func _set_tab(id: String) -> void:
 	_tab = id
 	_render(Session.state)
@@ -56,7 +80,7 @@ func _set_tab(id: String) -> void:
 
 func _grid(columns: int) -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = columns
+	grid.columns = UiKit.columns(columns)
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	return grid
@@ -127,10 +151,30 @@ func _card(def: Catalog.Building, error: String, state: IslandState) -> Control:
 			action.text = I18n.t("ui.catalog.locked", {"n": str(need)})
 		_:
 			var cost: Dictionary[String, int] = def.build_cost(owned)
-			info.add_child(UiKit.label(I18n.t("ui.catalog.free"), "NumberLabel") if cost.is_empty() else UiKit.amounts(cost, state))
+			info.add_child(UiKit.label(I18n.t("ui.catalog.free"), "NumberLabel") if cost.is_empty() else _costs(cost, state))
+			info.add_child(UiKit.label(BuildRules.time_text(def, state), "SoftLabel"))
 			if error == "NO_BUILDER":
 				info.add_child(UiKit.paragraph(I18n.error_text(error), "ErrorLabel"))
-	return _finish(content, info, action)
+	var card: PanelContainer = _finish(content, info, action)
+	if _fresh.has(def.id) and owned == 0:
+		# Khung tự kéo con ra hết cỡ, nên nhãn đứng trong một lớp trống phủ lên thẻ.
+		var layer: Control = Control.new()
+		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(UiKit.new_mark())
+		card.add_child(layer)
+	return card
+
+
+## Giá ba thứ dài hơn ô thì xuống dòng, không đẩy cả cửa sổ rộng ra.
+static func _costs(cost: Dictionary[String, int], state: IslandState) -> HFlowContainer:
+	var flow: HFlowContainer = HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 12)
+	var line: HBoxContainer = UiKit.amounts(cost, state)
+	for pair: Node in line.get_children():
+		line.remove_child(pair)
+		flow.add_child(pair)
+	line.free()
+	return flow
 
 
 ## Đường lát theo ô nên mở chế độ vẽ thay vì đặt một vật (S24 §1.2).
@@ -148,7 +192,7 @@ func _road_card(state: IslandState) -> Control:
 	return _finish(content, info, UiKit.button(I18n.t("ui.road.lay"), roads_wanted.emit))
 
 
-func _finish(content: HBoxContainer, info: VBoxContainer, action: Button) -> Control:
+func _finish(content: HBoxContainer, info: VBoxContainer, action: Button) -> PanelContainer:
 	info.add_child(UiKit.flexible(action))
 	content.add_child(info)
 	var card: PanelContainer = UiKit.panel("CardPanel", content)

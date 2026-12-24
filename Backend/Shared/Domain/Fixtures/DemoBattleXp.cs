@@ -10,7 +10,7 @@ namespace Dravio.Domain.Fixtures
         public static (int level, long exp, long? next, int credit) Plan(DragonState dragon, int award)
         {
             int level = Math.Max(1, dragon.Level);
-            int cap = DemoCombatCatalog.Caps[SpeciesCatalog.RarityIndex(dragon.Rarity)] + (dragon.Form == null ? 0 : Evolution.CapBonus);
+            int cap = DemoCombatCatalog.Caps[SpeciesCatalog.RarityIndex(dragon.Rarity)] + Evolution.CapBonus * Evolution.Steps(dragon);
             long exp = dragon.Exp;
             int left = award;
             while (level < cap)

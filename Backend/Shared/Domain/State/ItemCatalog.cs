@@ -28,7 +28,8 @@ namespace Dravio.Domain.State
 
         public static readonly ItemCatalog P1 = Create();
 
-        public ItemDef Get(string id) => id != null && _byId.TryGetValue(id, out var d) ? d : null;
+        /// <summary>Cả nguyên liệu, ngọc và cuộn P2: chỉ máy chủ bật Forge hoặc Scrolls mới phát. <see cref="All"/> vẫn chỉ có P1.</summary>
+        public ItemDef Get(string id) => id != null && _byId.TryGetValue(id, out var d) ? d : Forge.Item(id) ?? Scrolls.Item(id);
 
         static ItemCatalog Create()
         {

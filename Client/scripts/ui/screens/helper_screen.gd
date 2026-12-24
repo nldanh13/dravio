@@ -69,7 +69,7 @@ func _place(building: BuildingState, job: JobState, post: WorkPost, picked: Drag
 	else:
 		var before: String = I18n.number(WorkRules.rate(building, post.bonus if post != null else 0, state))
 		gain.text = I18n.t("ui.bld.rate_value", {"n": before}) if picked == null else \
-			I18n.t("ui.spec.unit.hour", {"a": before, "b": I18n.number(WorkRules.rate(building, WorkRules.bonus(picked), state))})
+			I18n.t("ui.spec.unit.hour", {"a": before, "b": I18n.number(WorkRules.rate(building, WorkRules.bonus(picked, state), state))})
 	if post != null:
 		side.add_child(UiKit.centred(helper_text(post, state), "SoftLabel"))
 	side.add_child(UiKit.centred(I18n.t("ui.work.rule_build" if _is_project() else "ui.work.rule"), "SoftLabel"))
@@ -97,7 +97,7 @@ func _card(dragon: DragonState) -> Control:
 	var block: String = WorkRules.block(dragon, _is_project())
 	var gene: String = "build" if _is_project() else "production"
 	var content: HBoxContainer = UiKit.row(14)
-	content.add_child(UiKit.portrait(dragon.species_id, dragon.rarity, 84))
+	content.add_child(UiKit.dragon(dragon, 84))
 	var info: VBoxContainer = UiKit.column(6)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -106,7 +106,7 @@ func _card(dragon: DragonState) -> Control:
 	content.add_child(info)
 	var gain: VBoxContainer = UiKit.column(4)
 	gain.alignment = BoxContainer.ALIGNMENT_CENTER
-	var help: String = WorkRules.percent_text(WorkRules.build_bonus(dragon, WorkRules.is_fresh(str(args["id"]), Session.state)) if _is_project() else WorkRules.bonus(dragon))
+	var help: String = WorkRules.percent_text(WorkRules.build_bonus(dragon, Session.state, WorkRules.is_fresh(str(args["id"]), Session.state)) if _is_project() else WorkRules.bonus(dragon, Session.state))
 	gain.add_child(UiKit.label(("~" if GeneRules.is_guess(dragon, gene, Session.state) else "") + help, "HeadingLabel", HORIZONTAL_ALIGNMENT_RIGHT))
 	gain.add_child(stars(GeneRules.work_stars(dragon, gene), 24))
 	content.add_child(gain)
