@@ -18,7 +18,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1;
+        const byte RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1;
         const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
@@ -59,7 +59,8 @@ namespace Dravio.Domain.State
             byte version = kind == State ? StateVersion : Original;
             if (item is IslandState island)
             {
-                if (island.Wild.NextSpawnAt != 0) version = WildVersion;
+                if (!island.Roads.IsDefault) version = RoadsVersion;
+                else if (island.Wild.NextSpawnAt != 0) version = WildVersion;
                 else if (!island.Feeding.IsDefault) version = FeedingVersion;
                 else if (island.Work.Projects.Count != 0) version = ProjectsVersion;
                 else if (island.Work.Posts.Count != 0) version = WorkVersion;
@@ -90,7 +91,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || kind == State && version >= StateVersion && version <= WildVersion);
+            Check(version == Original || kind == State && version >= StateVersion && version <= RoadsVersion);
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -319,6 +320,12 @@ namespace Dravio.Domain.State
                 Check(s.Feeding.IsValid);
             }
             if (_version >= WildVersion) Wild(s);
+            if (_version >= RoadsVersion)
+            {
+                Map(s.Roads.Tiles, (ref int era) => Field(ref era));
+                for (int i = 0; i < s.Roads.Stored.Length; i++) Field(ref s.Roads.Stored[i]);
+                s.Roads.Check();
+            }
         }
 
         void Builds(IslandState s)
@@ -781,6 +788,7 @@ namespace Dravio.Domain.State
             d.Work = s.Work;
             d.Feeding = s.Feeding;
             d.Wild = s.Wild;
+            d.Roads = s.Roads;
             d.ActiveCap = s.ActiveCap;
             d.HatchSlots = s.HatchSlots;
             d.TutorialBush = s.TutorialBush;

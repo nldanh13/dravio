@@ -343,6 +343,56 @@ func _clear_obstacles() -> void:
 		_fail("The bush should give 80 food")
 	await _wait(0.4)
 	await _shot("wild_cleared")
+	await _roads()
+
+
+## Vẽ bốn ô đường bằng một nét kéo, lát, gỡ một ô rồi lát lại miễn phí.
+func _roads() -> void:
+	var start: Vector2i = Vector2i(-1, -1)
+	for y: int in range(24, 40):
+		for x: int in range(24, 38):
+			var row: Array[Vector2i] = [Vector2i(x, y), Vector2i(x + 1, y), Vector2i(x + 2, y), Vector2i(x + 3, y)]
+			if start.x < 0 and row.all(RoadRules.can_lay.bind(Session.state)):
+				start = row[0]
+	Router.open("build")
+	await _wait(0.4)
+	await _shot("road_card")
+	await _press(I18n.t("ui.road.lay"))
+	await _wait(0.4)
+	await _shot("road_empty")
+	var camera: IslandCamera = get_viewport().get_camera_3d()
+	camera.focus_on(RoadView.middle(start + Vector2i(2, -2)), 34.0)
+	await _wait(0.8)
+	var at: Vector2 = camera.unproject_position(RoadView.middle(start))
+	await _drag(at, camera.unproject_position(RoadView.middle(start + Vector2i(3, 0))))
+	await _wait(0.3)
+	await _shot("road_drawn")
+	var gold: int = Session.state.balance("gold")
+	await _press(I18n.t("ui.journey.pave"))
+	await _until(func() -> bool: return Session.state.roads.size() == 9, "The road was not laid")
+	if Session.state.balance("gold") != gold - 40:
+		_fail("Four new tiles cost 40 gold")
+	await _wait(0.3)
+	await _shot("road_laid")
+	await _press(I18n.t("ui.road.lift"))
+	await _wait(0.2)
+	await _tap(at)
+	await _wait(0.3)
+	await _shot("road_lift")
+	await _press(I18n.t("ui.road.lift_now"))
+	await _until(func() -> bool: return Session.state.roads_kept == 1, "The tile was not removed")
+	await _wait(0.2)
+	await _press(I18n.t("ui.road.lay"))
+	await _wait(0.2)
+	await _tap(at)
+	await _wait(0.2)
+	await _shot("road_again")
+	await _press(I18n.t("ui.journey.pave"))
+	await _until(func() -> bool: return Session.state.roads.size() == 9, "The kept tile was not laid again")
+	if Session.state.balance("gold") != gold - 40:
+		_fail("A kept tile should be free")
+	await _press_named(I18n.t("ui.btn.close"))
+	await _wait(0.4)
 
 
 ## Giả như máy này mở đảo lần cuối năm giờ trước, rồi đóng hộp chào và xem số tài nguyên.

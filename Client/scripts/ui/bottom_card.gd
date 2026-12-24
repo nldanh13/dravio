@@ -52,6 +52,10 @@ func show_placement(def: Catalog.Building, confirm: Callable, moving: bool = fal
 	_open(_draw_placement.bind(def, confirm, moving))
 
 
+func show_roads(painter: RoadPainter) -> void:
+	_open(_draw_roads.bind(painter))
+
+
 func redraw() -> void:
 	if not visible or not _draw_card.is_valid():
 		return
@@ -215,6 +219,43 @@ func _draw_placement(def: Catalog.Building, confirm: Callable, moving: bool) -> 
 	for button: Control in actions.get_children():
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_content.add_child(actions)
+
+
+func _draw_roads(painter: RoadPainter) -> void:
+	var state: IslandState = Session.state
+	var removing: bool = painter.removing
+	var count: int = painter.cells.size()
+	var quote: RoadRules.Quote = RoadRules.quote(painter.cells, state)
+	var info: VBoxContainer = _info(I18n.t("ui.road.lift") if removing else "%s · %s" % [I18n.t("ui.road.lay"), RoadRules.name_of(ResearchRules.era(state))])
+	var error: String = ""
+	if count == 0:
+		info.add_child(UiKit.paragraph(I18n.t("ui.road.lift_hint" if removing else "ui.road.hint"), "SoftLabel", 300))
+	else:
+		var line: HBoxContainer = UiKit.row()
+		line.add_child(UiKit.label(I18n.t("ui.road.count", {"n": str(count)}), "NumberLabel"))
+		if removing:
+			line.add_child(UiKit.label(I18n.t("ui.road.kept"), "SoftLabel"))
+		else:
+			line.add_child(UiKit.amounts({"gold": quote.gold}, state))
+			if quote.from_store > 0:
+				line.add_child(UiKit.label(I18n.t("ui.road.reused", {"n": str(quote.from_store)}), "SoftLabel"))
+			error = "INSUFFICIENT" if state.balance("gold") < quote.gold else ""
+		info.add_child(line)
+	if not error.is_empty():
+		info.add_child(UiKit.label(I18n.error_text(error), "ErrorLabel"))
+	var tools: HBoxContainer = UiKit.row()
+	tools.add_child(UiKit.button(I18n.t("ui.road.lay" if removing else "ui.road.lift"), painter.reset.bind(not removing)))
+	var undo: Button = UiKit.button(I18n.t("ui.road.undo"), painter.undo)
+	var clear: Button = UiKit.button(I18n.t("ui.road.clear"), painter.reset)
+	for button: Button in [undo, clear] as Array[Button]:
+		button.disabled = count == 0
+		tools.add_child(button)
+	info.add_child(tools)
+	var confirm: Button = UiKit.button(I18n.t("ui.road.lift_now" if removing else "ui.journey.pave"),
+		func() -> void: Session.send(RoadRules.LIFT if removing else RoadRules.LAY, "", RoadRules.payload(painter.cells)), "PrimaryButton")
+	confirm.disabled = count == 0 or not error.is_empty()
+	_actions().add_child(confirm)
+	_close_button()
 
 
 ## Màn mở từ công trình: Tổ rồng để ấp và lai, Nhà chính để chế tạo, Học viện để nghiên cứu.

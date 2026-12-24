@@ -158,6 +158,8 @@ var recipes: Array[Recipe] = []
 var achievements: Array[Achievement] = []
 var journey: Array[JourneyStep] = []
 var obstacles: Array[ObstacleKind] = []
+## Vàng cho một ô đường mới, theo thời đại I–V.
+var road_prices: Array[int] = []
 ## Hằng số luật ấp, lai, kỹ năng, trang bị. Các lớp *Rules đọc, màn hình không đọc thẳng.
 var rules: Dictionary = {}
 var _species: Dictionary[String, Species] = {}
@@ -257,6 +259,8 @@ func _init() -> void:
 		kind.amount = to_int(row["amount"])
 		kind.era_factors.assign(row["era_factors"] as Array)
 		obstacles.append(kind)
+	for price: float in root["road_prices"]:
+		road_prices.append(int(price))
 
 
 func building(type_id: String) -> Building:

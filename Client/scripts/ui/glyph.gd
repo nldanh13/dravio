@@ -147,6 +147,12 @@ func _draw() -> void:
 			_line([20, 52, 42, 74], tint, 15)
 			_line([42, 74, 82, 28], tint, 15)
 			_disc(42, 74, 7.5, tint)
+		"road":
+			for i: int in 4:
+				var y: float = 12 + i * 20
+				var x: float = 38 - i * 7 + (4 if i % 2 == 0 else -4)
+				_shape([x, y, 50, y, 50, y + 15, x - 5, y + 15], tint)
+				_shape([54, y, 100 - x, y, 105 - x, y + 15, 54, y + 15], tint.lightened(0.18))
 		"plus":
 			_line([50, 22, 50, 78], tint, 10)
 			_line([22, 50, 78, 50], tint, 10)

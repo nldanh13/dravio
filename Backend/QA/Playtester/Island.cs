@@ -255,6 +255,15 @@ internal sealed class Island : IDisposable
         }
         if (s.Wild.Items.Values.Sum(o => ObstacleCatalog.Get(o.TypeId).Size * ObstacleCatalog.Get(o.TypeId).Size) > ObstacleCatalog.CellCap)
             Bad("Quá nhiều chướng ngại", s.Wild.Items.Count.ToString());
+        // Roads: every cell ever bought is on the ground or kept, and only a place command may add or renew one.
+        static int Cells(IslandState i) => i.Roads.Tiles.Count + i.Roads.Stored.Sum() + i.Account.TutorialFlags.Count(f => f.StartsWith("road:"));
+        if (s.Roads.Tiles.Count + s.Roads.Stored.Sum() != 0)
+        {
+            int bought = Cells(s) - Cells(before.State), renewed = s.Roads.Tiles.Count(t => before.State.Roads.Tiles.TryGetValue(t.Key, out int old) && t.Value > old);
+            if (bought < 0 || bought + renewed != 0 && !fresh) Bad("Số ô đường sai", $"{Cells(before.State)} thành {Cells(s)}");
+            int price = Roads.Prices[ResearchState.Era(s.Account.HqLevel) - 1];
+            gold["gold"] = gold.GetValueOrDefault("gold") - (bought * 2 + renewed) * price / 2;
+        }
         // Meals the herd took by itself carry no receipt. Fullness says how much must have been eaten and how much can have been.
         long eaten = before.State.Balance("food") + gold.GetValueOrDefault("food") - s.Balance("food");
         if (eaten > 0 && before.State.Account.TutorialDone && before.State.Feeding.Enabled)

@@ -210,6 +210,33 @@ func test_obstacles() -> void:
 	equal(ObstacleRules.collected(state, after), {"stone": 280})
 
 
+func test_roads() -> void:
+	var state: IslandState = _state()
+	state.buildings.clear()
+	state.account.tutorial_done = true
+	state.account.hq_level = 4
+	state.account.tutorial_flags.erase("road_and_obstacle")
+	check(not RoadRules.is_open(state), "the first journey teaches it")
+	for flag: String in ["road_and_obstacle", "TUT_018.road5", "road:30:31"] as Array[String]:
+		state.account.tutorial_flags[flag] = true
+	check(RoadRules.is_open(state), "open")
+	state.roads[Vector2i(20, 20)] = 1
+	equal(RoadRules.tiles(state).size(), 2, "the starter road counts")
+	check(not RoadRules.can_lay(Vector2i(20, 20), state) and not RoadRules.can_lay(Vector2i(15, 20), state), "taken, outside")
+	check(not BuildRules.can_place(Catalog.p1().building(IslandState.FARM), Vector2i(18, 18), state), "nothing is built on a road")
+	var cells: Array[Vector2i] = RoadRules.line(Vector2i(20, 20), Vector2i(23, 21))
+	equal(cells.size(), 4, "every step shares a side")
+	equal(cells[-1], Vector2i(23, 21))
+	equal(RoadRules.payload(cells.slice(2)), "%d,%d;23,21" % [cells[2].x, cells[2].y])
+	state.roads_kept = 1
+	equal(RoadRules.quote(cells, state).gold, 30, "one is kept")
+	state.account.hq_level = 5
+	check(RoadRules.can_lay(Vector2i(20, 20), state), "a new era brings a new material")
+	cells.append(Vector2i(20, 20))
+	var quote: RoadRules.Quote = RoadRules.quote(cells, state)
+	equal([quote.added, quote.from_store, quote.renewed, quote.gold], [4, 1, 1, 87], "three new and one at half price")
+
+
 func test_quest_periods_end_at_utc_midnight() -> void:
 	# 2026-12-24 04:00 UTC là thứ Năm.
 	var now: int = 1_798_084_800

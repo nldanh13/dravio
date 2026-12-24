@@ -82,6 +82,7 @@ internal static class WorkforceTests
         Shifts(Path.Combine(root, "Ca làm"));
         Meals(Path.Combine(root, "Tự ăn"));
         Wild(Path.Combine(root, "Chướng ngại"));
+        Paving(Path.Combine(root, "Lát đường"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
         SameAwayAsWatching(root);
@@ -288,6 +289,52 @@ internal static class WorkforceTests
         }
         string away = Grown("Trăm ngày, đi vắng", 100 * 24 * Hour), watching = Grown("Trăm ngày, ngồi xem", 5 * Hour + 7);
         Require(away == watching, away + " is not " + watching);
+    }
+
+    /// <summary>Roads: the prices of D03-Detail §3, and a removed cell comes back for nothing.</summary>
+    static void Paving(string directory)
+    {
+        using var p = new Player(directory, Start);
+        Prepare(p.S, Start);
+        p.S.Account.HqLevel = 4;
+        p.S.Balances["gold"] = 1000;
+        void Place(string cells, string error = null) => p.Send(Roads.PlaceEndpoint, null, cells, error);
+        void Lift(string cells, string error = null) => p.Send(Roads.RemoveEndpoint, null, cells, error);
+        Place("20,20", "FEATURE_LOCKED"); // the first journey teaches it
+        var flags = p.S.Account.TutorialFlags;
+        flags.Add(Obstacles.OpenFlag);
+        flags.Add(JourneyPresenter.Paved);
+        for (int x = 18; x < 23; x++) flags.Add(JourneyPresenter.Tile(x, 18));
+        p.At(Start + 1);
+        p.S.Wild.Items.Clear();
+        p.S.Wild.NextSpawnAt = p.Now + 10000 * Hour;
+        Require(Save(p.S)[4] == 11, "no road of one's own yet");
+        foreach (string bad in new[] { "", "20", "20,20,1", "20,20;20,20", "-1,20", "+1,20", "64,20", "20,20;" }) Place(bad, "TARGET_INVALID");
+        string Row(int y, int n) => string.Join(";", Enumerable.Range(0, n).Select(i => $"{17 + i % 30},{y + i / 30}"));
+        Place(Row(19, 65), "TARGET_INVALID");
+        Place("15,20", "CELL_OCCUPIED"); // outside the land
+        Place("18,18", "CELL_OCCUPIED"); // paved by the first journey
+        var farm = p.Of("BLD_004");
+        Place($"17,19;{farm.X},{farm.Y}", "CELL_OCCUPIED");
+        Require(p.S.Balance("gold") == 1000 && p.S.Roads.Tiles.Count == 5 && !flags.Any(f => f.StartsWith("road:")), "all or nothing");
+
+        Place("17,19;18,19;19,19");
+        Require(p.S.Balance("gold") == 970 && p.S.Roads.Tiles.Count == 8, "10 gold a cell in the first era");
+        p.Send(IslandLayout.MoveEndpoint, farm.Id, "x=17&y=19", "CELL_OCCUPIED");
+        byte[] save = IslandSnapshotCodec.Encode(p.S);
+        Require(save[4] == 12 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v12");
+        Lift("17,19;30,19", "NOT_OWNED");
+        Lift("17,19;18,18");
+        p.Reopen();
+        Require(p.S.Balance("gold") == 970 && p.S.Roads.Stored[0] == 2 && p.S.Roads.Tiles.Count == 6, "kept, not refunded");
+        p.S.Account.HqLevel = 5; // era II: 25 gold
+        p.S.Balances["gold"] = 36;
+        Place("20,19;21,19;22,19;18,19", "INSUFFICIENT"); // two kept, one new, one renewed: 37
+        p.S.Balances["gold"] = 37;
+        Place("20,19;21,19;22,19;18,19");
+        Require(p.S.Balance("gold") == 0 && p.S.Roads.Stored[0] == 0, "kept cells are free, a new material is half price");
+        Require(p.S.Roads.Tiles["20:19"] == 1 && p.S.Roads.Tiles["22:19"] == 2 && p.S.Roads.Tiles["18:19"] == 2, "materials");
+        Place("18,19", "CELL_OCCUPIED");
     }
 
     static byte[] Save(IslandState s)
