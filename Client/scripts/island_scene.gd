@@ -319,19 +319,11 @@ func _sync_dragons(state: IslandState) -> void:
 			_dragons[id].queue_free()
 		_dragons.clear()
 		_nest_cell = cell
-	var newcomers: int = 0
-	for dragon: DragonState in state.dragons:
-		newcomers += int(not _dragons.has(dragon.id) and not ExpeditionRules.is_away(dragon))
-	var homes: Array[Vector3] = []
-	if newcomers > 0:
-		var taken: Array[Vector3] = []
-		for id: String in _dragons:
-			taken.append(_dragons[id].home)
-		homes = _paths.homes(Vector2i(nest.x, nest.y) if nest != null else Vector2i(31, 39), taken, newcomers)
 	# Số rồng đã có chỗ ở mỗi công trình.
 	var crews: Dictionary[String, int] = {}
 	var circles: Dictionary[String, PackedStringArray] = KinRules.circles(state)
-	for dragon: DragonState in state.dragons:
+	for i: int in state.dragons.size():
+		var dragon: DragonState = state.dragons[i]
 		# Rồng đi xa thì không còn trên đảo.
 		if ExpeditionRules.is_away(dragon):
 			continue
@@ -349,7 +341,10 @@ func _sync_dragons(state: IslandState) -> void:
 			_dragons[dragon.id].kin = circles[dragon.id]
 			_dragons[dragon.id].refresh(dragon, mood, job, post)
 			continue
-		var view: DragonView = DragonView.new(dragon, homes.pop_front() as Vector3, _paths, _dragons)
+		# Đứng bên trái tổ, hai hàng, để không khuất sau Nhà chính.
+		var corner: Vector2 = Vector2(nest.x, nest.y) if nest != null else Vector2(31, 39)
+		var home: Vector3 = Vector3(corner.x - 1.6 - (i / 2) * 2.2, 0, -(corner.y + 1.8 - (i % 2) * 2.4))
+		var view: DragonView = DragonView.new(dragon, home, _paths, _dragons)
 		view.roaming = state.account.tutorial_done
 		view.kin = circles[dragon.id]
 		view.parents = dragon.parent_ids

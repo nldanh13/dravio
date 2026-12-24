@@ -4,8 +4,6 @@ extends RefCounted
 ## Chỉ để nhìn; máy chủ không biết rồng đứng ở đâu.
 
 const ROAD_WEIGHT: float = 0.35
-## Hai con rồng ở cách nhau ít nhất chừng này.
-const HOME_ROOM: float = 2.1
 
 var _grid: AStarGrid2D = AStarGrid2D.new()
 var _land: Rect2i
@@ -101,33 +99,6 @@ func post(building_id: String, order: int) -> Vector3:
 		var db: float = front.distance_squared_to(Vector2(b))
 		return da < db if da != db else a < b)
 	return RoadView.middle(ring[mini(order * 2, ring.size() - 1)])
-
-
-## Chỗ ở cho [param count] con rồng mới quanh Tổ rồng, cách nhau và cách [param taken]. Tám chỗ đầu là hai hàng
-## bên trái tổ để không khuất sau Nhà chính; đàn đông hơn thì tỏa ra các ô trống gần tổ nhất.
-func homes(nest: Vector2i, taken: Array[Vector3], count: int) -> Array[Vector3]:
-	var out: Array[Vector3] = []
-	var spots: Array[Vector3] = []
-	for i: int in 8:
-		spots.append(Vector3(nest.x - 1.6 - (i / 2) * 2.2, 0, -(nest.y + 1.8 - (i % 2) * 2.4)))
-	var middle: Vector3 = spots[0]
-	var rest: Array[Vector3] = []
-	for x: int in range(_land.position.x, _land.end.x):
-		for y: int in range(_land.position.y, _land.end.y):
-			rest.append(RoadView.middle(Vector2i(x, y)))
-	rest.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_squared_to(middle) < b.distance_squared_to(middle))
-	spots.append_array(rest)
-	var full: Array[Vector3] = taken.duplicate()
-	for spot: Vector3 in spots:
-		if out.size() == count:
-			break
-		if is_free(cell_of(spot)) and not full.any(func(other: Vector3) -> bool: return other.distance_squared_to(spot) < HOME_ROOM * HOME_ROOM):
-			out.append(spot)
-			full.append(spot)
-	# Đảo kín chỗ thì đứng chung với con đầu tiên.
-	while out.size() < count:
-		out.append(middle)
-	return out
 
 
 ## Hướng quay mặt vào giữa công trình.

@@ -27,6 +27,8 @@ static func dress(skeleton: Skeleton3D, body: MeshInstance3D, node: Catalog.Evol
 	worn.mesh = _extras[node.id]
 	worn.material_override = DecorModel.paint()
 	worn.skin = body.skin
+	# Bóng của thân đã đủ; bóng riêng của mào không thấy rõ mà tốn thêm một lượt vẽ mỗi con.
+	worn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	skeleton.add_child(worn)
 	worn.skeleton = NodePath("..")
 

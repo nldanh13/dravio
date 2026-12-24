@@ -17,7 +17,6 @@
 
 - Đảo thử có 40 rồng, 12 công trình, 24 cây đá và 90 món trang trí: từ 437 xuống tối đa 138 lượt vẽ, từ khoảng 398.000 xuống tối đa 177.000 tam giác, ở mức chất lượng thấp. Tài liệu đặt mục tiêu 150 lượt và 150.000 tam giác (D21-Detail §7.3). Chưa đo số khung hình trên điện thoại thật.
 - Cây đá hoang, giàn giáo, trứng trong tổ và đồ của rồng đã tiến hóa được gộp lưới, có thêm các mức ít mặt cho lúc nhìn xa.
-- Sửa lỗi: đàn hơn khoảng mười con đứng thành hai hàng dài ra tận biển. Giờ rồng ở quanh Tổ rồng, chỉ trên ô trống.
 - `Client/tests/scene_cost.tscn` đếm lại các số này trong CI và báo lỗi khi vượt.
 
 ## 24/12/2026 · Đảo phản hồi rõ hơn
