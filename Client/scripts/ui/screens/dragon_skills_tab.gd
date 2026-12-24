@@ -43,6 +43,8 @@ func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: 
 		slots.add_child(_slot(dragon, slot, known))
 	main.add_child(slots)
 	var list: VBoxContainer = UiKit.column()
+	# Chữ lớn thì hai bộ cuộn theo danh sách, để danh sách còn đủ chỗ.
+	SkillSetsRow.draw(list if Settings.is_large_text() else main, _window, dragon, state)
 	list.add_child(UiKit.label(I18n.t("ui.skills.known", {"n": str(dragon.skills.size())}), "HeadingLabel"))
 	var learned: GridContainer = _grid()
 	for skill: DragonState.Skill in dragon.skills:

@@ -226,6 +226,13 @@ func test_skills() -> void:
 	equal(SkillRules.slots_after(dragon, "SKL_003", 1), PackedStringArray(["SKL_003", "SKL_002", ""]), "swaps")
 	equal(SkillRules.slots_after(dragon, "SKL_002", 0), PackedStringArray(["", "SKL_003", ""]), "removes")
 	equal(SkillRules.equip_payload(dragon, SkillRules.slots_after(dragon, "SKL_002", 0)), "dragon_id=D&skill_ids=,SKL_003,")
+	equal(SkillSetRules.current(dragon), PackedStringArray(["SKL_002", "SKL_003", ""]))
+	equal(SkillSetRules.save_payload(dragon, "work"), "template=work&skill_ids=SKL_002,SKL_003,")
+	check(not SkillSetRules.in_use(dragon, "work", state), "not saved yet")
+	state.skill_sets["work/D"] = PackedStringArray(["SKL_002", "SKL_003"])
+	check(SkillSetRules.in_use(dragon, "work", state), "a slot opened later is empty in both")
+	state.skill_sets["work/D"] = PackedStringArray(["SKL_003", "SKL_002"])
+	check(not SkillSetRules.in_use(dragon, "work", state), "the order of the slots counts")
 	check(SkillRules.busy(state.dragon("DRG_A1"), 0, true), "a working dragon can't learn")
 	check(not SkillRules.busy(state.dragon("DRG_A1"), 0, false), "but it can change slots")
 	for item: Catalog.Item in Catalog.p1().items:

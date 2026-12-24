@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting, Deeper, Studying, Remembering;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting, Deeper, Studying, Remembering, Packing;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: Studying, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting, secondForms: Deeper, history: Remembering);
+            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: Studying, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting, secondForms: Deeper, history: Remembering, skillSets: Packing);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -101,6 +101,7 @@ internal static class WorkforceTests
         Evolve(Path.Combine(root, "Tiến hóa"));
         EvolveAgain(Path.Combine(root, "Tiến hóa bậc 2"));
         Remembered(Path.Combine(root, "Lịch sử"));
+        Packed(Path.Combine(root, "Bộ kỹ năng"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
         Crews(Path.Combine(root, "Nhiều thợ"));
@@ -555,6 +556,67 @@ internal static class WorkforceTests
         p.S.History.Refund(p.Now, EconomyHistory.Build, "BLD_004", 1, new[] { ("gold", 0L) });
         Require(p.S.History.Items.Count == EconomyHistory.Max, "a refund of nothing is no event");
         Console.WriteLine("PASS refund history");
+    }
+
+    /// <summary>Two saved loadouts per dragon: saving changes nothing in use, applying swaps every slot at once.</summary>
+    static void Packed(string directory)
+    {
+        using var p = new Player(directory, Start);
+        p.Reopen();
+        Prepare(p.S, Start);
+        var a = p.S.Dragon("a");
+        a.Level = 10;
+        a.Skills.Clear();
+        foreach (string id in new[] { "SKL_001", "SKL_002", "SKL_003" }) a.Skills.Add(new DragonSkill { Id = id, Level = 1, Slot = a.Skills.Count + 1 });
+        string Slots() => string.Join(",", Enumerable.Range(1, 5).Select(n => p.S.Dragon("a").Skills.Find(k => k.Slot == n)?.Id ?? "-"));
+        void Store(string payload, string error = null) => p.Send(SkillTemplates.SaveEndpoint, "a", payload, error);
+        void Wear(string payload, string error = null) => p.Send(SkillTemplates.ApplyEndpoint, "a", payload, error);
+        Store("template=combat&skill_ids=SKL_001,SKL_002,", "FEATURE_LOCKED");
+        Require(Save(p.S)[4] < 39, "nothing is written while switched off");
+
+        p.Send(DragonHerd.FavoriteEndpoint, "b", "on=1"); // an accepted command writes the island down
+
+        p.Packing = true;
+        p.Reopen();
+        Require(IslandSnapshotCodec.EncodeView(p.S)[4] == 39 && Save(p.S)[4] < 39, "only the view tells it is open");
+        Wear("template=combat", "TARGET_INVALID"); // never saved
+        Store("template=other&skill_ids=SKL_001,,", "TARGET_INVALID");
+        Store("template=combat", "TARGET_INVALID");
+        Store("template=combat&skill_ids=,,", "TARGET_INVALID");
+        Store("template=combat&skill_ids=SKL_001,,,", "SLOT_CAP");
+        Store("template=combat&skill_ids=SKL_009,,", "SKILL_NOT_LEARNED");
+        Store("template=combat&skill_ids=SKL_001,SKL_001,", "DUPLICATE_SKILL");
+        p.Send(SkillTemplates.SaveEndpoint, "nobody", "template=combat&skill_ids=SKL_001", "NOT_OWNED");
+        Store("template=combat&skill_ids=SKL_003,,SKL_001");
+        Store("template=work&skill_ids=SKL_002,,");
+        Require(Slots() == "SKL_001,SKL_002,SKL_003,-,-", "saving leaves the slots in use alone");
+        p.Reopen();
+        byte[] save = Save(p.S);
+        Require(save[4] == 39 && save.SequenceEqual(Save(IslandSnapshotCodec.Decode(save))), "save v39");
+        Require(IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S)).SkillSets.Items.Count == 2, "sent to the player");
+
+        Wear("template=combat&x=1", "TARGET_INVALID");
+        Wear("template=combat");
+        Require(Slots() == "SKL_003,-,SKL_001,-,-", "every slot at once");
+        p.S.Dragon("a").Level = 25; // a slot opened since
+        Wear("template=work");
+        Require(Slots() == "SKL_002,-,-,-,-", "new slots stay empty");
+        p.S.Dragon("a").Task = new DragonTask { Kind = "expedition", EndAt = p.Now + 60 };
+        Wear("template=combat", "DRAGON_BUSY");
+        Require(Slots() == "SKL_002,-,-,-,-", "a refusal changes nothing");
+        p.S.Dragon("a").Task = null;
+
+        p.S.Dragon("c").Skills.Add(new DragonSkill { Id = "SKL_001", Level = 1 });
+        p.Send(SkillTemplates.SaveEndpoint, "c", "template=work&skill_ids=SKL_001");
+        Require(p.S.SkillSets.Items.Count == 3, "each dragon has its own");
+        p.S.Account.RepresentativeDragonId = "a";
+        p.Send(DragonHerd.ReleaseEndpoint, "c");
+        Require(p.S.SkillSets.Items.Count == 2, "a released dragon takes its sets along");
+        p.Packing = false;
+        p.Reopen();
+        Wear("template=combat", "FEATURE_LOCKED");
+        Require(p.S.SkillSets.Items.Count == 2, "kept while switched off");
+        Console.WriteLine("PASS skill sets");
     }
 
     /// <summary>Elemental statuses and reactions: only when switched on, and each one does what its data says.</summary>

@@ -1623,6 +1623,18 @@
   "Liên kết tài khoản để giữ đảo khi đổi máy.",
   "Link your account to keep your island on a new phone."
  ],
+ "ui.boot.tip.7": [
+  "Giữ vào một công trình trên đảo để nhấc lên và dời chỗ.",
+  "Hold a building on your island to lift and move it."
+ ],
+ "ui.boot.tip.8": [
+  "Rồng yếu không ra trận được. Cho ăn đều để rồng luôn khỏe.",
+  "Weak dragons can't fight. Feed them regularly to keep them healthy."
+ ],
+ "ui.boot.tip.9": [
+  "Cùng một cặp rồng có thể cho ra những rồng con rất khác nhau.",
+  "The same pair of dragons can have very different hatchlings."
+ ],
  "ui.boot.version": [
   "Bản {v} · {id}",
   "v{v} · {id}"
@@ -4631,6 +4643,10 @@
   "Giá",
   "Cost"
  ],
+ "ui.gear.enh_lost": [
+  "Chưa thành công, vẫn giữ +{n}",
+  "Not this time. Still +{n}"
+ ],
  "ui.gear.enh_max": [
   "Đã tối đa +10",
   "Maxed at +10"
@@ -4654,6 +4670,10 @@
  "ui.gear.enh_title": [
   "Cường hóa {name} +{a} → +{b}",
   "Enhance {name} +{a} → +{b}"
+ ],
+ "ui.gear.enh_won": [
+  "Thành công! Lên +{n}",
+  "Success! Now +{n}"
  ],
  "ui.gear.enhance": [
   "Cường hóa",
@@ -8255,6 +8275,82 @@
   "Giọng rồng",
   "Dragon voices"
  ],
+ "ui.short.build": [
+  "Xây {name} để tự làm ra",
+  "Build a {name} to make your own"
+ ],
+ "ui.short.collect": [
+  "Trong công trình có sẵn {n}, thu hoạch là đủ.",
+  "{n} is waiting in your buildings. Collect it and you have enough."
+ ],
+ "ui.short.enough": [
+  "Đã đủ rồi.",
+  "You have enough now."
+ ],
+ "ui.short.open": [
+  "Kiếm thêm ở đâu?",
+  "Where to get more"
+ ],
+ "ui.short.pve": [
+  "Thắng màn {stage}",
+  "Win stage {stage}"
+ ],
+ "ui.short.quest": [
+  "Có thưởng nhiệm vụ chưa nhận",
+  "A quest reward is waiting"
+ ],
+ "ui.short.site": [
+  "Gửi đoàn khai thác ở {place}",
+  "Send a team to {place}"
+ ],
+ "ui.short.title": [
+  "Còn thiếu",
+  "Still needed"
+ ],
+ "ui.short.wait": [
+  "Đảo làm đủ sau khoảng {t}.",
+  "Your island makes enough in about {t}."
+ ],
+ "ui.short.wait_after": [
+  "Có sẵn {n} để thu hoạch, phần còn lại làm đủ sau khoảng {t}.",
+  "{n} ready to collect. The rest takes about {t}."
+ ],
+ "ui.skill_set.empty": [
+  "Chưa lưu",
+  "Not saved"
+ ],
+ "ui.skill_set.no_skill": [
+  "Chưa có kỹ năng nào trong ô.",
+  "No skill in any slot."
+ ],
+ "ui.skill_set.note": [
+  "Đổi bộ miễn phí khi rồng ở trên đảo. Trận hoặc chuyến đã bắt đầu vẫn giữ bộ cũ.",
+  "Changing sets is free while the dragon is on the island. A battle or trip already under way keeps its old set."
+ ],
+ "ui.skill_set.old": [
+  "Thay cho: {list}",
+  "Replaces: {list}"
+ ],
+ "ui.skill_set.save": [
+  "Lưu bộ",
+  "Save set"
+ ],
+ "ui.skill_set.save_title": [
+  "Lưu các ô đang dùng",
+  "Save the slots in use"
+ ],
+ "ui.skill_set.save_to": [
+  "Lưu vào bộ {name}",
+  "Save to {name} set"
+ ],
+ "ui.skill_set.use": [
+  "Chạm để dùng",
+  "Tap to use"
+ ],
+ "ui.skill_set.used": [
+  "Đang dùng",
+  "In use"
+ ],
  "ui.skills.already": [
   "Đã học",
   "Already learned"
@@ -9450,6 +9546,10 @@
  "ui.world.hq_short": [
   "Nhà chính {n}",
   "Hall {n}"
+ ],
+ "ui.world.instead": [
+  "Tới {place}",
+  "Go to {place}"
  ],
  "ui.world.keep_going": [
   "Cho đi tiếp",
