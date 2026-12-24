@@ -145,7 +145,7 @@ func _series(series: Catalog.Achievement, state: IslandState) -> Control:
 static func _leader(state: IslandState, side: float) -> Control:
 	if FestivalRules.is_open(state) and state.festival.worn.values().any(func(id: String) -> bool: return not id.is_empty()):
 		return Showcase.leader(state, side)
-	var portrait: TextureRect = UiKit.image(Art.texture("portrait.leader." + ("m" if state.account.leader_model == "m" else "f")), side)
+	var portrait: TextureRect = Showcase.portrait(state, side)
 	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	return portrait
 

@@ -15,10 +15,10 @@
 
 ## 24/12/2026 · Ngày lễ và tuần mừng bạn trở lại
 
-- Sáu dịp lễ chạy song song với sự kiện tuần: Năm Mới, Tết, Rồng Đôi (14/2), Trung Thu, Đêm Hội Ma Rồng, Giáng Sinh. Chơi đủ một nửa số ngày của dịp lễ thì nhận một huy hiệu và một khung ảnh. Trong dịp lễ, Nhà chính bày một món trang trí ở góc trước.
+- Sáu dịp lễ chạy song song với sự kiện tuần: Năm Mới, Tết, Rồng Đôi (14/2), Trung Thu, Đêm Hội Ma Rồng, Giáng Sinh. Chơi đủ một nửa số ngày của dịp lễ thì nhận một huy hiệu cùng một khung ảnh hoặc trang phục. Trong dịp lễ, Nhà chính bày một món trang trí ở góc trước.
 - Vắng từ 30 ngày trở lên rồi quay lại thì có tuần Mừng bạn trở lại: mốc 1, 3 và 5 ngày cho một huy hiệu và hai món theo mùa đã lỡ. Cách nhau ít nhất 90 ngày. Không bù tài nguyên, không mời mua, không thông báo kéo về.
-- Cùng cờ `DRAVIO_FESTIVALS`. Bản lưu lên v28.
-- Tài liệu ghi trang phục thủ lĩnh cho Tết, Halloween và Giáng Sinh; game chưa có trang phục nên tạm thay bằng khung ảnh.
+- Cùng cờ `DRAVIO_FESTIVALS`. Bản lưu lên v29.
+- Thủ lĩnh có trang phục: Áo Dài Tết, Áo Choàng Phù Thủy (Halloween), Mũ Ông Già Tuyết (Giáng Sinh), Khăn Xuân và Khăn Len ở Hội Chợ của mùa Xuân Rồng và Đông Cực Quang. Mặc vào thì ảnh thủ lĩnh ở mọi màn đều đổi. Lớp vẽ sinh từ `generate-icons.mjs`.
 - Bảng âm lịch trong GameData mới có Tết 2027–2028 và Trung Thu 2027–2029; năm khác thì hai dịp này không mở cho tới khi thêm ngày. Sinh nhật game chờ ngày ra mắt.
 
 ## 24/12/2026 · Sự kiện tuần và bộ trưng bày

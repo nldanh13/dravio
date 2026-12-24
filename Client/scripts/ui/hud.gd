@@ -74,7 +74,7 @@ func refresh(state: IslandState) -> void:
 	_leader.visible = not learning
 	_name.visible = not account.leader_name.is_empty()
 	_level.text = I18n.t("ui.hud.level", {"n": str(account.leader_level)})
-	_portrait.texture = Art.texture("portrait.leader." + ("m" if account.leader_model == "m" else "f"))
+	Showcase.dress(_portrait, state)
 	for id: String in RESOURCES:
 		_count(id, state.balance(id))
 		_cells[id].visible = id == "gold" or id == "food" if learning else id != "crystal" or account.hq_level >= CRYSTAL_HQ

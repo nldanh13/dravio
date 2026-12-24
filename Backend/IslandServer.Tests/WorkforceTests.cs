@@ -1286,7 +1286,7 @@ internal static class WorkforceTests
         Require(string.Join(",", Enumerable.Range(0, 5).Select(w => Festivals.EventAt(Monday(w) + 5))) ==
             "EVT_BUILD_FESTIVAL,EVT_NURTURE_SEASON,EVT_FAMILY_TRIAL,EVT_SEASON_FAIR,EVT_BUILD_FESTIVAL" &&
             Festivals.EventAt(Monday(0) - 1) == "EVT_SEASON_FAIR" && Festivals.EventAt(Monday(1) - 1) == "EVT_BUILD_FESTIVAL", "they take turns, before the first year too");
-        Require(Festivals.Rewards(Festivals.FirstWeek - 5).SequenceEqual(new[] { "badge.guest", "badge.festival.4", "card.season.12" }), "the aurora closes the twelfth cycle");
+        Require(Festivals.Rewards(Festivals.FirstWeek - 5).SequenceEqual(new[] { "badge.guest", "badge.festival.4", "outfit.season.12" }), "the aurora closes the twelfth cycle");
         Require(Festivals.Rewards(Festivals.FirstWeek + 4 * 13).SequenceEqual(Festivals.Rewards(Festivals.FirstWeek)), "it returns every year");
         Require(string.Join(",", Enumerable.Range(0, 4).SelectMany(c => Festivals.FamiliesOf(Festivals.FirstWeek + 4 * c + 2))) ==
             "FAM_001,FAM_002,FAM_003,FAM_004,FAM_005,FAM_006,FAM_001,FAM_002", "families take turns");
@@ -1320,7 +1320,7 @@ internal static class WorkforceTests
         p.Send(Festivals.WearEndpoint, "badge.brick");
         Harvest(Monday(0) + 3 * Day); Harvest(Monday(0) + 6 * Day);
         p.Reopen();
-        Require(Save(p.S)[4] == 28 && p.S.Festival.Worn[0] == "badge.brick", "kept");
+        Require(Save(p.S)[4] == 29 && p.S.Festival.Worn[0] == "badge.brick", "kept");
 
         // Nobody claims the frame. The next login hands it over once, with a note.
         p.S.Mail.Clear();
@@ -1393,8 +1393,8 @@ internal static class WorkforceTests
         p.Send(Festivals.ClaimEndpoint, "holiday", "holiday=christmas.2025", "NOT_READY");
         p.Send(Festivals.ClaimEndpoint, "holiday", "holiday=christmas.2026");
         p.Send(Festivals.ClaimEndpoint, "holiday", "holiday=christmas.2026", "ALREADY_CLAIMED");
-        Require(p.S.Festival.Owned.Contains("badge.holiday.christmas") && p.S.Festival.Owned.Contains("frame.holiday.christmas"), "four of seven days");
-        p.Send(Festivals.WearEndpoint, "frame.holiday.christmas");
+        Require(p.S.Festival.Owned.Contains("badge.holiday.christmas") && p.S.Festival.Owned.Contains("outfit.holiday.christmas"), "four of seven days");
+        p.Send(Festivals.WearEndpoint, "outfit.holiday.christmas");
         Harvest(At("2026-12-31")); Harvest(At("2027-01-01"));
         p.S.Mail.Clear();
         p.At(At("2027-01-04"));
@@ -1406,7 +1406,7 @@ internal static class WorkforceTests
         Harvest(p.Now);
         var book = p.S.Festival;
         Require(book.ReturnDay == At("2027-03-01") / Day && book.ReturnMarks == 1 &&
-            book.ReturnRewards.SequenceEqual(new[] { "badge.return", "card.season.1", "frame.season.1" }), "the newest missed pieces: " + string.Join(",", book.ReturnRewards));
+            book.ReturnRewards.SequenceEqual(new[] { "badge.return", "outfit.season.1", "frame.season.1" }), "the newest missed pieces: " + string.Join(",", book.ReturnRewards));
         string back = "return=" + book.ReturnDay;
         p.Send(Festivals.ClaimEndpoint, "3", back, "NOT_READY");
         p.Send(Festivals.ClaimEndpoint, "1", back);
@@ -1415,7 +1415,7 @@ internal static class WorkforceTests
         p.Reopen();
         Require(p.S.Festival.ReturnMarks == 7 && p.S.Festival.ReturnRewards.Length == 3, "kept");
         p.At(At("2027-03-08"));
-        Require(p.S.Festival.Owned.Contains("card.season.1") && !p.S.Festival.Owned.Contains("frame.season.1"), "three days, two rewards");
+        Require(p.S.Festival.Owned.Contains("outfit.season.1") && !p.S.Festival.Owned.Contains("frame.season.1"), "three days, two rewards");
         Harvest(At("2027-04-20"));
         Require(p.S.Festival.ReturnDay == At("2027-03-01") / Day, "once in ninety days");
         Harvest(At("2027-06-20"));

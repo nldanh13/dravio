@@ -5,7 +5,7 @@ extends RefCounted
 
 const CLAIM: String = "event.claim"
 const WEAR: String = "cosmetic.wear"
-const SLOTS: Array[String] = ["badge", "frame", "card"]
+const SLOTS: Array[String] = ["badge", "frame", "card", "outfit"]
 const DAY: int = 86400
 const FAMILY: String = "EVT_FAMILY_TRIAL"
 const FAIR: String = "EVT_SEASON_FAIR"
@@ -256,10 +256,12 @@ static func cosmetic_name(id: String) -> String:
 	if kind == "holiday":
 		var feast: String = id.get_slice(".", 2)
 		var which: String = id.get_slice(".", 3) if id.get_slice_count(".") > 3 else ""
-		return I18n.t(("ui.cos.holiday." if slot_of(id) == "badge" else "ui.cos.holiday_frame.") + feast,
+		return I18n.t(("ui.cos.holiday." if slot_of(id) == "badge" else "ui.cos.holiday_%s." % slot_of(id)) + feast,
 			{"n": I18n.t("ui.fest.zodiac." + which) if feast == "tet" else which})
 	if kind == "festival":
 		return I18n.t("ui.cos." + id.trim_prefix("badge."))
+	if slot_of(id) == "outfit":
+		return I18n.t("ui.cos." + id)
 	var season: Dictionary[String, String] = {"season": season_name(season_in(id)) if season_in(id) > 0 else ""}
 	return I18n.t("ui.cos." + (slot_of(id) if kind == "season" else kind), season)
 

@@ -69,6 +69,11 @@ static func cosmetic(id: String) -> Texture2D:
 	return _icon("cosmetic." + id)
 
 
+## Lớp vẽ chồng lên ảnh thủ lĩnh, cùng khung với ảnh.
+static func outfit(id: String) -> Texture2D:
+	return _icon(id)
+
+
 static func holiday(id: String) -> Texture2D:
 	return _icon("holiday." + id)
 
