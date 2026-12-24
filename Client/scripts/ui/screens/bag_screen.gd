@@ -54,12 +54,12 @@ func _render(state: IslandState) -> void:
 		grid.add_theme_constant_override("h_separation", 10)
 		grid.add_theme_constant_override("v_separation", 10)
 		for item: Catalog.Item in shown:
-			grid.add_child(_cell(Glyph.of_item(item, 60), I18n.name_of(item.name), state.item_count(item.id), _pick.bind(item.id), item.id == _picked))
+			grid.add_child(_cell(UiKit.item(item, 60), I18n.name_of(item.name), state.item_count(item.id), _pick.bind(item.id), item.id == _picked))
 		if not _in_scrolls and not scrolls.is_empty():
 			var count: int = 0
 			for item: Catalog.Item in scrolls:
 				count += state.item_count(item.id)
-			grid.add_child(_cell(Glyph.of_item(scrolls[0], 60), I18n.t("ui.bag.scroll_group"), count, _show_scrolls.bind(true), false))
+			grid.add_child(_cell(UiKit.item(scrolls[0], 60), I18n.t("ui.bag.scroll_group"), count, _show_scrolls.bind(true), false))
 		while grid.get_child_count() < COLUMNS:
 			var blank: Control = UiKit.spacer()
 			blank.size_flags_vertical = Control.SIZE_FILL
@@ -72,9 +72,9 @@ func _render(state: IslandState) -> void:
 		_detail(right, state, picked)
 
 
-func _cell(glyph: Glyph, title: String, count: int, action: Callable, chosen: bool) -> Control:
+func _cell(picture: Control, title: String, count: int, action: Callable, chosen: bool) -> Control:
 	var content: VBoxContainer = UiKit.column(2)
-	content.add_child(glyph)
+	content.add_child(picture)
 	content.add_child(UiKit.small_caption(title))
 	content.add_child(UiKit.label("×" + I18n.compact(count), "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	var node: Button = UiKit.cell(content, action, chosen, 5)
@@ -85,7 +85,7 @@ func _cell(glyph: Glyph, title: String, count: int, action: Callable, chosen: bo
 
 func _detail(side: VBoxContainer, state: IslandState, item: Catalog.Item) -> void:
 	var info: VBoxContainer = UiKit.column(8)
-	info.add_child(Glyph.of_item(item, 96))
+	info.add_child(UiKit.item(item, 96))
 	info.add_child(UiKit.centred(I18n.name_of(item.name), "HeadingLabel"))
 	info.add_child(UiKit.centred("%s · %s" % [I18n.t("ui.bag.cat." + item.category), I18n.t("ui.bag.owned", {"n": I18n.number(state.item_count(item.id))})], "SoftLabel"))
 	info.add_child(UiKit.paragraph(I18n.t("ui.bag.desc." + item.category, {"t": I18n.duration(item.seconds)})))

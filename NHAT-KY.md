@@ -13,6 +13,37 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Trứng, vật phẩm và trang bị có hình riêng
+
+- 30 trứng theo màu và hoa văn của từng loài: chấm, vòng, sọc, vảy, trơn. Nhìn vỏ là đoán được loài sắp nở.
+- Mỗi vật phẩm một hình. Đồng hồ tăng tốc tô phần mặt theo thời gian rút ngắn; cuộn kỹ năng có dấu tấn công, phòng thủ, hồi phục, khống chế hoặc việc đảo.
+- 10 món trang bị khác nhau theo chất liệu thay vì chung ba hình.
+- Sinh bằng `node Client/tools/generate-icons.mjs --write`; thêm vật phẩm mới mà chưa vẽ thì công cụ báo lỗi.
+
+## 24/12/2026 · Rồng có cử chỉ riêng
+
+- Người nhà gặp nhau thì bước sát lại cụng mũi. Bạn chưa thân hoặc cao thấp quá chênh thì cúi chào. Con nhút nhát quay mặt đi.
+- Rượt nhau xong thì con đuổi rình rồi vồ, con chạy nhảy né sang bên, rồi cả hai cùng mừng.
+- Ngủ cạnh nhau thì tựa vào nhau. Ngáp trước khi ngủ, vươn vai khi dậy. Con kiệt sức lê bước chậm.
+- Con lười hay nằm ườn và đêm đến thì ngắm trời, con hiếu động đứng không yên. Đang đói mà chạm vào trong hồ sơ thì nó đòi ăn. Tiến hóa xong thì khoe hình mới.
+- Số liệu cử chỉ đọc thẳng từ `animation_keyframes.json` (AN11, AN12). Bộ rồng này chưa có xương hàm nên ngáp vẫn ngậm miệng.
+- Dáng ngủ nằm sát đất, và hết quầng đen quanh mắt lúc rồng nhắm mắt.
+
+## 24/12/2026 · 30 loài rồng, mỗi loài một dáng
+
+- Nặn lại cả 30 loài theo hồ sơ tạo hình: màu đúng `dragon_profiles.json`, mắt có màu riêng, miệng ngậm cười, không còn thè lưỡi.
+- Mỗi loài có nét riêng ở đầu, lưng và đuôi: bờm rêu, mũ nấm trùm trán, gạc gỗ và râu rễ, cánh mây, sừng tia chớp, miệng núi lửa, tầng sa thạch, râu rồng sông, vành trăng, mang bạnh, vòng lông mặt trời, sừng san hô, bờm sóng, đôi ngà, cần đèn.
+- Trong mỗi họ không còn hai loài chung kiểu đầu hoặc đuôi; có bài kiểm tra giữ điều này.
+- Sửa ảnh nhỏ của con rồng đầu tiên bị trống ngay sau khi vào đảo.
+
+## 24/12/2026 · Gia đình rồng quấn quýt nhau
+
+- Rồng con đi theo sau bố mẹ khi cả hai đang rảnh, cả nhà đi theo bước con nhỏ nhất. Con ở xa thì tự chạy về bên bố mẹ.
+- Bố mẹ, con, anh chị em và bạn đời nằm ngủ cạnh nhau.
+- Hai con cùng lứa đang rảnh thỉnh thoảng rượt đuổi rồi cùng nhảy mừng. Khi sang chào, rồng chọn phía còn trống nên bớt chồng lên nhau.
+- Mỗi con có tính cách riêng, nhận từ bố mẹ: điềm tĩnh, vừa phải hoặc hiếu động; nhút nhát, vừa phải hoặc thân thiện. Con hiếu động đi nhanh, ít nằm; con nhút nhát ít sang chào và lảng đi khi gặp bạn lạ. Xem ở hồ sơ rồng, thẻ Gen.
+- Chỉ để nhìn, không đổi chỉ số hay công việc.
+
 ## 24/12/2026 · Ảnh nhỏ đúng hình từng con rồng
 
 - Danh sách rồng, lai tạo, giúp việc, đội hình PvE, thám hiểm, cây gia đình và lúc nở dùng ảnh chụp từ chính con rồng ấy: đúng tuổi, hình tiến hóa và gen đã biết. Hai con cùng loài khác gen giờ phân biệt được bằng mắt.

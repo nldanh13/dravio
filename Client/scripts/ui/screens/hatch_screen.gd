@@ -92,7 +92,7 @@ func _nest(job: JobState, first: bool, icon: float) -> Control:
 			UiKit.trimmed(empty).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(empty)
 	else:
-		line.add_child(Glyph.of_egg(job.species_id, icon))
+		line.add_child(UiKit.egg(job.species_id, icon))
 		var info: VBoxContainer = UiKit.column(6)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -117,7 +117,7 @@ func _nest(job: JobState, first: bool, icon: float) -> Control:
 
 func _egg(egg: EggState) -> Control:
 	var content: VBoxContainer = UiKit.column(2)
-	content.add_child(Glyph.of_egg(egg.species_id, 72))
+	content.add_child(UiKit.egg(egg.species_id, 72))
 	content.add_child(UiKit.small_caption(egg_name(egg.species_id)))
 	var rarity: Label = UiKit.rarity(egg.rarity)
 	rarity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -130,7 +130,7 @@ func _egg(egg: EggState) -> Control:
 
 func _detail(side: VBoxContainer, state: IslandState, egg: EggState, primary: bool) -> void:
 	var info: VBoxContainer = UiKit.column(6)
-	info.add_child(Glyph.of_egg(egg.species_id, 130))
+	info.add_child(UiKit.egg(egg.species_id, 130))
 	info.add_child(UiKit.centred(egg_name(egg.species_id), "HeadingLabel"))
 	var species: Catalog.Species = Catalog.p1().species(egg.species_id)
 	info.add_child(UiKit.traits(species.element if species != null else "", egg.rarity))

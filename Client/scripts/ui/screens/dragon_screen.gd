@@ -91,7 +91,7 @@ func _render(state: IslandState) -> void:
 			_evolve.draw(side, main, dragon, state)
 			if _awaiting_form and not dragon.form.is_empty():
 				_awaiting_form = false
-				_stage.cheer.call_deferred()
+				_stage.pose.call_deferred()
 				AudioManager.play(AudioManager.Cue.LEVEL_UP)
 		"genes":
 			draw_portrait(side, dragon)
@@ -128,6 +128,7 @@ func draw_portrait(side: VBoxContainer, dragon: DragonState, form: String = drag
 		if _stage != null:
 			_stage.free()
 		_stage = DragonStage.new(dragon, form)
+	_stage.hungry = dragon.satiety < MoodRules.HUNGRY
 	var frame: MarginContainer = MarginContainer.new()
 	frame.add_child(_stage)
 	frame.add_child(_step_buttons(dragon))
@@ -352,6 +353,14 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 	content.add_child(UiKit.panel("CardPanel", elements))
 
 	_potentials(content, dragon, state)
+	if TemperRules.is_known(dragon):
+		var temper: VBoxContainer = UiKit.column(8)
+		temper.add_child(UiKit.label(I18n.t("ui.gene.personality"), "HeadingLabel"))
+		var traits: VBoxContainer = UiKit.column(4)
+		for gene: String in TemperRules.GENES:
+			traits.add_child(_gene_fact(GeneRules.name_of(gene), TemperRules.text(dragon, gene)))
+		temper.add_child(traits)
+		content.add_child(UiKit.panel("CardPanel", temper))
 	var looks: PackedStringArray = GeneRules.known_looks(dragon)
 	if not looks.is_empty():
 		var look: VBoxContainer = UiKit.column(8)

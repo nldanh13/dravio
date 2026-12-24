@@ -307,6 +307,7 @@ func _sync_dragons(state: IslandState) -> void:
 		_nest_cell = cell
 	# Số rồng đã có chỗ ở mỗi công trình.
 	var crews: Dictionary[String, int] = {}
+	var circles: Dictionary[String, PackedStringArray] = KinRules.circles(state)
 	for i: int in state.dragons.size():
 		var dragon: DragonState = state.dragons[i]
 		# Rồng đi xa thì không còn trên đảo.
@@ -323,6 +324,7 @@ func _sync_dragons(state: IslandState) -> void:
 			post = Vector3.ZERO
 		if _dragons.has(dragon.id):
 			_dragons[dragon.id].roaming = state.account.tutorial_done
+			_dragons[dragon.id].kin = circles[dragon.id]
 			_dragons[dragon.id].refresh(dragon, mood, job, post)
 			continue
 		# Đứng bên trái tổ, hai hàng, để không khuất sau Nhà chính.
@@ -330,6 +332,8 @@ func _sync_dragons(state: IslandState) -> void:
 		var home: Vector3 = Vector3(corner.x - 1.6 - (i / 2) * 2.2, 0, -(corner.y + 1.8 - (i % 2) * 2.4))
 		var view: DragonView = DragonView.new(dragon, home, _paths, _dragons)
 		view.roaming = state.account.tutorial_done
+		view.kin = circles[dragon.id]
+		view.parents = dragon.parent_ids
 		view.refresh(dragon, mood, job, post)
 		_dragons[dragon.id] = view
 		_objects.add_child(view)
