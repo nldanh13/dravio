@@ -37,8 +37,9 @@ const profile = options.p1 ? { features: [] } : {};
 const [folder] = positionals;
 if (folder) mkdirSync(folder, { recursive: true });
 const saves = mkdtempSync(join(tmpdir(), 'dravio-live-'));
+const walk = options.p1 && mode === 'ui' ? 'res://tests/p1_walk.tscn' : 'res://tests/ui_walk.tscn';
 const runs = mode
-  ? [[...(folder ? ['--rendering-driver', 'opengl3'] : ['--headless']), '--resolution', options.size, 'res://tests/ui_walk.tscn', '--', mode,
+  ? [[...(folder ? ['--rendering-driver', 'opengl3'] : ['--headless']), '--resolution', options.size, walk, '--', mode,
     'lang=' + options.lang, 'cutout=' + options.cutout, 'stretch=' + options.stretch, 'text=' + options.text, ...(folder ? ['shots=' + resolve(folder)] : [])]]
   : ['play', 'return'].map(pass => ['--headless', 'res://tests/live_session.tscn', '--', pass, ...(options.p1 ? ['p1'] : [])]);
 // Thư mục user:// riêng cho mỗi lần chạy: chạy song song không giẫm lên lệnh chờ của nhau, cũng không đụng dữ liệu chơi thật.
