@@ -16,6 +16,7 @@
 ## 25/12/2026 · Thiếu gì thì chỉ chỗ kiếm
 
 - Khi thiếu tài nguyên để nâng, xếp hàng, mở rộng đảo, nghiên cứu hoặc cường hóa, nút khóa đổi thành **Kiếm thêm ở đâu?** (C-16). Thẻ ghi còn thiếu bao nhiêu, thu hoạch hay chờ bao lâu thì đủ, và nút tới công trình cần xây, nhiệm vụ có thưởng hoặc màn PvE trả thứ đó. Không có chỗ nào mời mua.
+- Màn Xây cũng vậy: công trình và món trang trí chưa đủ tiền thì chạm vào là thấy chỗ kiếm.
 - Hộp cường hóa báo ngay lần thử vừa rồi được hay trượt, và số vàng, đá còn lại nếu thử tiếp (S35 §5).
 
 ## 24/12/2026 · Màn khởi động và lúc mất mạng

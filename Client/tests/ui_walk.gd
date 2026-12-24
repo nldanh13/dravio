@@ -240,6 +240,15 @@ func _broke() -> void:
 	if Router.current() != "shortage":
 		_fail("The building card did not open the shortage card")
 	Router.clear()
+	Router.open("build")
+	await _wait(0.3)
+	await _shot("broke_build")
+	await _press(I18n.t("ui.short.open"))
+	await _wait(0.3)
+	await _shot("broke_build_short")
+	if Router.current() != "shortage" or Router.depth() != 2:
+		_fail("The Build screen did not open the shortage card")
+	Router.clear()
 	Session.state.balances = purse
 	await _wait(0.2)
 
