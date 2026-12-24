@@ -131,6 +131,18 @@ static func refund(job: JobState) -> Dictionary[String, int]:
 	return back
 
 
+## Khi hủy cấp đang nâng, các cấp sau của cùng công trình không thể tiếp tục.
+## Tách số đã giữ khỏi khoản hoàn một nửa của việc đang chạy.
+static func released_orders(job: JobState, state: IslandState) -> Dictionary[String, int]:
+	var held: Dictionary[String, int] = {}
+	for order: BuildOrder in state.build_orders:
+		if order.building_id != job.target_id:
+			continue
+		for resource: String in order.cost:
+			held[resource] = held.get(resource, 0) + order.cost[resource]
+	return held
+
+
 static func move_payload(cell: Vector2i) -> String:
 	return "x=%d&y=%d" % [cell.x, cell.y]
 
