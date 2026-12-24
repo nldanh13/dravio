@@ -71,6 +71,7 @@ func _ready() -> void:
 	Router.register("research", ResearchScreen.new)
 	Router.register("world", WorldScreen.new)
 	Router.register("queue", BuildQueueScreen.new)
+	Router.register("specialize", SpecScreen.new)
 	Router.register("core", CoreScreen.new)
 	Router.register("expedition", ExpeditionScreen.new)
 	Router.register("bag", BagScreen.new)
@@ -142,10 +143,14 @@ func _tell_finished(state: IslandState) -> void:
 	var done: PackedStringArray = ResearchRules.finished(_previous, state) if _previous != null else PackedStringArray()
 	var trip: WorldState.Flight = state.world.last_return
 	var landed: bool = _previous != null and trip != null and _previous.world.mission(trip.id) != null
+	var changed: String = SpecRules.finished(_previous, state) if _previous != null else ""
 	_previous = state
 	if landed:
 		_notice.say(ExpeditionRules.result_text(trip, state))
 		AudioManager.play(AudioManager.Cue.HARVEST if trip.cargo > 0 else AudioManager.Cue.BUILD_DONE)
+	if not changed.is_empty():
+		_notice.say(I18n.t("ui.spec.done", {"name": SpecRules.name_of(changed)}))
+		AudioManager.play(AudioManager.Cue.BUILD_DONE)
 	if not done.is_empty():
 		_notice.say(I18n.t("ui.research.finished", {"name": ResearchRules.name_of(done[-1])}))
 		AudioManager.play(AudioManager.Cue.BUILD_DONE)

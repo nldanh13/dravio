@@ -26,6 +26,7 @@ namespace Dravio.Domain.State
             "element_resistance",
             "expedition_cargo",
             "build_queue_slots",
+            "building_specialization",
         };
 
         static readonly ResearchTech[] Rows =
@@ -224,5 +225,34 @@ namespace Dravio.Domain.State
         };
 
         const int AcademyFootprint = 3, AcademyHq = 3;
+    }
+
+    public sealed partial class Specializations
+    {
+        public const int SecondTierEra = 4, CostPercent = 20;
+        public static readonly int[] ChangeSeconds = { 7200, 7200, 7200, 21600, 21600 };
+
+        public static readonly SpecializationDef[] Rows =
+        {
+            new SpecializationDef { Id = "BLD_004_output", TypeId = "BLD_004", Effect = "production_pct", Values = new[] { 15, 25 } },
+            new SpecializationDef { Id = "BLD_004_buffer", TypeId = "BLD_004", Effect = "buffer_hours", Values = new[] { 4, 8 } },
+            new SpecializationDef { Id = "BLD_005_output", TypeId = "BLD_005", Effect = "production_pct", Values = new[] { 15, 25 } },
+            new SpecializationDef { Id = "BLD_005_buffer", TypeId = "BLD_005", Effect = "buffer_hours", Values = new[] { 4, 8 } },
+            new SpecializationDef { Id = "BLD_006_output", TypeId = "BLD_006", Effect = "production_pct", Values = new[] { 15, 25 } },
+            new SpecializationDef { Id = "BLD_006_buffer", TypeId = "BLD_006", Effect = "buffer_hours", Values = new[] { 4, 8 } },
+            new SpecializationDef { Id = "BLD_007_output", TypeId = "BLD_007", Effect = "production_pct", Values = new[] { 15, 25 } },
+            new SpecializationDef { Id = "BLD_007_buffer", TypeId = "BLD_007", Effect = "buffer_hours", Values = new[] { 4, 8 } },
+            new SpecializationDef { Id = "BLD_010_output", TypeId = "BLD_010", Effect = "production_pct", Values = new[] { 15, 25 } },
+            new SpecializationDef { Id = "BLD_010_buffer", TypeId = "BLD_010", Effect = "buffer_hours", Values = new[] { 4, 8 } },
+            new SpecializationDef { Id = "BLD_003_hatch", TypeId = "BLD_003", Effect = "hatch_speed_pct", Values = new[] { 10, 20 } },
+            new SpecializationDef { Id = "BLD_003_egg_storage", TypeId = "BLD_003", Effect = "egg_storage_add", Values = new[] { 4, 8 } },
+            new SpecializationDef { Id = "BLD_009_speed", TypeId = "BLD_009", Effect = "research_duration_reduction_pct", Values = new[] { 5, 10 } },
+            new SpecializationDef { Id = "BLD_009_free_finish", TypeId = "BLD_009", Effect = "research_free_finish_minutes", Values = new[] { 5, 10 } },
+        };
+    }
+
+    public static partial class FreeFinish
+    {
+        static readonly int[] ByEra = { 300, 600, 900, 1200, 1800 };
     }
 }

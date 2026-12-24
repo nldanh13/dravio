@@ -21,10 +21,11 @@ const ENDPOINTS: Array[String] = [
 	GearRules.EQUIP, GearRules.UNEQUIP, GearRules.PRESET, GearRules.ENHANCE,
 	CraftRules.CONFIRM, BagRules.USE, MailRules.CLAIM, MailRules.CLAIM_ALL,
 	"UI_pve_resolve",
-	ResearchRules.START, ResearchRules.QUEUE, ResearchRules.CANCEL, ResearchRules.UNQUEUE,
+	ResearchRules.START, ResearchRules.QUEUE, ResearchRules.CANCEL, ResearchRules.UNQUEUE, ResearchRules.FINISH,
 	ExpeditionRules.PREVIEW, ExpeditionRules.START, ExpeditionRules.RECALL,
 	CoreRules.TEND, CoreRules.SHELTER, CoreRules.DEFEND,
 	BuildRules.QUEUE, BuildRules.UNQUEUE, BuildRules.RAISE,
+	SpecRules.CHOOSE, SpecRules.CANCEL, SpecRules.FINISH,
 ]
 const RETRY_SECONDS: Array[float] = [2.0, 4.0, 8.0]
 ## Quá chừng này thì thôi tự thử và chờ người chơi bấm Thử lại.

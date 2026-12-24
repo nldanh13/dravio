@@ -81,7 +81,7 @@ func _slots(state: IslandState) -> Control:
 	return line
 
 
-func _slot(slot: ResearchState.Slot, index: int, _state: IslandState) -> Control:
+func _slot(slot: ResearchState.Slot, index: int, state: IslandState) -> Control:
 	var content: HBoxContainer = UiKit.row(14)
 	content.custom_minimum_size.y = 64
 	if slot.is_idle():
@@ -105,14 +105,20 @@ func _slot(slot: ResearchState.Slot, index: int, _state: IslandState) -> Control
 		running.add_child(title)
 		running.add_child(bar)
 		content.add_child(running)
+	var free_at: int = slot.end_at - SpecRules.free_research_seconds(state)
+	var finish: bool = not slot.tech_id.is_empty() and free_at <= Session.server_now()
+	if not slot.tech_id.is_empty() and not finish:
+		count_down(free_at, func(_left: int) -> void: pass) # tới lúc đó màn dựng lại và có nút Xong
 	if not slot.queued_id.is_empty():
 		var key: String = "ui.research.slot_next" if not slot.tech_id.is_empty() else "ui.research.slot_blocked"
 		var next: Label = UiKit.trimmed(UiKit.label(I18n.t(key, {"name": ResearchRules.name_of(slot.queued_id), "n": str(slot.queued_level)}), "SoftLabel"), 100)
 		next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		content.add_child(next)
 		content.add_child(_small(I18n.t("ui.research.unqueue"), Session.send.bind(ResearchRules.UNQUEUE, "", "slot=%d" % index)))
-	else:
+	elif not finish:
 		content.add_child(_small(I18n.t("ui.btn.cancel"), _ask_cancel.bind(index)))
+	if finish:
+		content.add_child(_small(I18n.t("ui.spec.finish"), Session.send.bind(ResearchRules.FINISH, "", "slot=%d" % index)))
 	return UiKit.panel("ChipPanel", content)
 
 

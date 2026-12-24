@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Chuyên môn công trình và xong miễn phí
+
+- Nghiên cứu "Chuyên môn công trình" (Nhà chính 5) mua được và có tác dụng: nông trại, xưởng gỗ, mỏ đá, mỏ vàng và mỏ pha lê chọn thêm sản lượng hoặc chứa nhiều hơn; Tổ rồng chọn ấp nhanh hoặc thêm chỗ trứng; Học viện chọn nghiên cứu nhanh hoặc xong miễn phí sớm hơn. Từ Nhà chính 18 mức tăng lớn hơn.
+- Lần chọn đầu miễn phí và có tác dụng ngay. Đổi về sau tốn 20% giá nâng cấp và 2 giờ (6 giờ từ Nhà chính 18), không cần thợ; chuyên môn cũ chạy tới lúc đổi xong. Hủy đổi hoàn 50%.
+- Nút "Xong ngay" hiện khi việc xây hoặc nghiên cứu còn 5 phút trở xuống (10, 15, 20, 30 phút theo cấp Nhà chính), không tốn gì. Ở đầu game hầu hết cấp nâng ngắn hơn 5 phút nên xong được ngay. Phần xây thuộc P1 nên luôn có; các phần khác đi cùng cờ `DRAVIO_RESEARCH`.
+- Mọi số lấy nguyên từ GameData. Tổng mức tăng sản lượng không quá 100% (D24.15). Kho chưa có chuyên môn vì chưa có gì lấy được tài nguyên của đảo. Bản lưu lên phiên bản 7 khi có công trình đã chọn.
+
 ## 24/12/2026 · Hàng chờ xây
 
 - Khi thợ bận, thẻ công trình có nút Xếp hàng. Tài nguyên giữ sẵn lúc xếp, bỏ ra trước khi khởi công thì nhận lại đủ (D04.35). Thợ rảnh tự nhận việc đầu hàng làm được, kể cả lúc người chơi vắng mặt.

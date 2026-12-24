@@ -35,6 +35,8 @@ var research: ResearchState = ResearchState.new()
 var world: WorldState = WorldState.new()
 var core: CoreState = CoreState.new()
 var build_orders: Array[BuildOrder] = []
+## Theo mã công trình; công trình chưa chọn thì không có.
+var specs: Dictionary[String, BuildingSpec] = {}
 
 
 func balance(resource: String) -> int:

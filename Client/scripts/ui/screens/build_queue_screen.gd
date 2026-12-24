@@ -43,7 +43,13 @@ func _working(job: JobState, state: IslandState) -> Control:
 	count_down(job.end_at, func(left: int) -> void:
 		bar.value = 1.0 - float(left) / span
 		caption.text = I18n.t("ui.godot.time_left", {"t": I18n.countdown(left)}))
-	return _card(_line(state.building(job.target_id), job.target_level, bar))
+	var line: HBoxContainer = _line(state.building(job.target_id), job.target_level, bar)
+	var free_at: int = job.end_at - SpecRules.free_seconds(state)
+	if free_at <= Session.server_now():
+		line.add_child(UiKit.button(I18n.t("ui.spec.finish"), Session.send.bind(SpecRules.FINISH, job.target_id, "")))
+	else:
+		count_down(free_at, func(_left: int) -> void: pass) # tới lúc đó màn dựng lại và có nút
+	return _card(line)
 
 
 func _waiting(index: int, state: IslandState) -> Control:

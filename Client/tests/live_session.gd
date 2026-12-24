@@ -20,6 +20,8 @@ func _ready() -> void:
 		await _until_online()
 		if OS.get_cmdline_user_args().has("return"):
 			_check_return()
+		elif OS.get_cmdline_user_args().has("settle"):
+			await _settle_down()
 		elif OS.get_cmdline_user_args().has("grow"):
 			await _grow()
 		else:
@@ -101,6 +103,57 @@ func _grow() -> void:
 		if Session.state.count_of_type(id) == 0:
 			await _command(BuildRules.BUILD, "", BuildRules.build_payload(def, BuildRules.nearest_free(def, Vector2i(hq.x, hq.y), Session.state)))
 			return
+
+
+## Một ngày xây tới Nhà chính 5 và nghiên cứu "Chuyên môn công trình": làm lần lượt, thiếu gì thì để hôm sau.
+func _settle_down() -> void:
+	await _command(TodoRules.HARVEST_ALL, "", "")
+	for quest: Catalog.Quest in QuestRules.claimable("main", Session.state):
+		await _command(QuestRules.CLAIM, quest.id, QuestRules.payload(quest, Session.state.quests))
+	var hall: BuildingState = Session.state.building_of_type(IslandState.HQ)
+	for type_id: String in ["BLD_005", "BLD_006", "BLD_007", ResearchCatalog.ACADEMY] as Array[String]:
+		var def: Catalog.Building = Catalog.p1().building(type_id)
+		while hall.level < def.unlock_hq:
+			if not await _raise_hall():
+				return
+			hall = Session.state.building_of_type(IslandState.HQ)
+		if Session.state.count_of_type(type_id) == 0:
+			if not BuildRules.build_error(def, Session.state).is_empty():
+				return
+			await _command(BuildRules.BUILD, "", BuildRules.build_payload(def, BuildRules.nearest_free(def, Vector2i(hall.x, hall.y), Session.state)))
+			await _finish(Session.state.jobs[-1].target_id)
+	for id: String in ["TEC_001", "TEC_003", "TEC_009", "TEC_014"] as Array[String]:
+		var tech: ResearchCatalog.Tech = ResearchCatalog.p2().tech(id)
+		while Session.state.account.hq_level < tech.unlock_hq:
+			if not await _raise_hall():
+				return
+		if Session.state.research.level_of(id) > 0:
+			continue
+		var plan: ResearchRules.Plan = ResearchRules.plan_for(tech, Session.state)
+		if not plan.block.is_empty() or plan.queue or not ResearchRules.can_pay(tech, plan.level, Session.state):
+			return
+		await _command(ResearchRules.START, "", ResearchRules.payload(tech, plan))
+		if id == "TEC_003" or id == "TEC_009":
+			await _command(ResearchRules.FINISH, "", "slot=0")
+			_check(Session.state.research.level_of(id) == 1, "Research finished for free")
+
+
+## Nâng Nhà chính một cấp. Trả false nếu hôm nay chưa đủ tài nguyên hoặc phải chờ.
+func _raise_hall() -> bool:
+	var hall: BuildingState = Session.state.building_of_type(IslandState.HQ)
+	if not BuildRules.upgrade_error(hall, Session.state).is_empty():
+		return false
+	await _command(BuildRules.UPGRADE, hall.id, "")
+	return await _finish(hall.id)
+
+
+func _finish(building_id: String) -> bool:
+	var job: JobState = Session.state.construction_job(building_id)
+	if job.seconds_left(Session.server_now()) > SpecRules.free_seconds(Session.state):
+		return false
+	await _command(SpecRules.FINISH, building_id, "")
+	_check(Session.state.construction_job(building_id) == null and Session.state.building(building_id).level > 0, "Finished for free")
+	return true
 
 
 ## Dò Bãi quả Lộc, rồi dò Đảo Đá Trắng, rồi đánh tập ở đó. Hôm sau mở lại thì chuyến hôm trước đã xong.

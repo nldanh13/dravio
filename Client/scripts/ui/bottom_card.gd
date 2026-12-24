@@ -82,6 +82,8 @@ func _draw_building(id: String) -> void:
 	var now: int = Session.server_now()
 	_content.add_child(UiKit.image(Art.building(def.id), 130))
 	var info: VBoxContainer = _info(I18n.t("ui.bld.title", {"name": I18n.name_of(def.name), "n": str(building.level)}))
+	if SpecRules.is_open(building, state):
+		info.add_child(_spec_button(building, state))
 	var job: JobState = state.construction_job(id)
 	if building.is_producer():
 		var have: int = building.buffer_at(now)
@@ -92,12 +94,14 @@ func _draw_building(id: String) -> void:
 		info.add_child(line)
 		_tick.start(5.0)
 	var error: String = BuildRules.upgrade_error(building, state)
+	var free_end: bool = job != null and state.account.tutorial_done and job.seconds_left(now) <= SpecRules.free_seconds(state)
 	if job != null:
 		var left: int = job.seconds_left(now)
 		var span: int = maxi(1, job.end_at - job.start_at)
 		info.add_child(UiKit.bar(1.0 - float(left) / span, I18n.t("ui.godot.time_left", {"t": I18n.countdown(left)})))
 		_tick.start(1.0)
-	var line_up: bool = BuildRules.has_queue(state) and (error == "BUSY" or error == "NO_BUILDER")
+	# Sắp xong thì nút chính là Xong; xong rồi nâng tiếp nên chưa cần xếp hàng.
+	var line_up: bool = BuildRules.has_queue(state) and not free_end and (error == "BUSY" or error == "NO_BUILDER")
 	if line_up:
 		_queue_info(info, building, def, state)
 	elif job != null:
@@ -116,7 +120,9 @@ func _draw_building(id: String) -> void:
 	_links(actions, def.id, state)
 	if building.is_producer() and building.buffer_at(now) > 0:
 		actions.add_child(UiKit.button(I18n.t("ui.btn.collect"), Session.send.bind(BuildRules.COLLECT, id, "")))
-	if line_up:
+	if free_end:
+		actions.add_child(UiKit.button(I18n.t("ui.spec.finish"), Session.send.bind(SpecRules.FINISH, id, ""), "PrimaryButton"))
+	elif line_up:
 		var queue: Button = UiKit.button(I18n.t("ui.queue.add"), Session.send.bind(BuildRules.QUEUE, id, ""), "PrimaryButton")
 		queue.disabled = not BuildRules.queue_error(building, state).is_empty()
 		actions.add_child(queue)
@@ -125,6 +131,14 @@ func _draw_building(id: String) -> void:
 		upgrade.disabled = not error.is_empty()
 		actions.add_child(upgrade)
 	_close_button()
+
+
+func _spec_button(building: BuildingState, state: IslandState) -> Button:
+	var current: String = SpecRules.current(building.id, state)
+	var text: String = I18n.t("ui.spec.pick") if current.is_empty() else SpecRules.name_of(current)
+	var node: Button = UiKit.button(text, Router.open.bind("specialize", {"id": building.id}))
+	node.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	return node
 
 
 ## Thợ đang bận: giá và giờ của cấp xếp tiếp theo.

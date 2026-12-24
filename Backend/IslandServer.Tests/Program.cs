@@ -1081,6 +1081,7 @@ internal static class Program
             SurvivalTests.Run(root.FullName);
             ResearchTests.Run(root.FullName);
             ResearchTests.Queue(root.FullName);
+            ResearchTests.Specialize(root.FullName);
             BreedingDraws();
             ConfigHandoffTests.Run();
             await CampaignPendingRestart(Path.Combine(root.FullName, "pending-restart"));

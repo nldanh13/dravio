@@ -791,11 +791,19 @@
    "branch": "economy",
    "era": 2,
    "unlock_hq": 5,
-   "playable": false,
+   "playable": true,
    "prerequisites": {
     "TEC_003": 1
    },
-   "effects": [],
+   "effects": [
+    {
+     "stat": "building_specialization",
+     "values": [
+      true
+     ],
+     "cap": 0
+    }
+   ],
    "levels": [
     {
      "cost": {
@@ -1977,5 +1985,151 @@
     }
    ]
   }
+ ],
+ "specializations": [
+  {
+   "id": "BLD_004_output",
+   "type": "BLD_004",
+   "effect": "production_pct",
+   "values": [
+    15,
+    25
+   ]
+  },
+  {
+   "id": "BLD_004_buffer",
+   "type": "BLD_004",
+   "effect": "buffer_hours",
+   "values": [
+    4,
+    8
+   ]
+  },
+  {
+   "id": "BLD_005_output",
+   "type": "BLD_005",
+   "effect": "production_pct",
+   "values": [
+    15,
+    25
+   ]
+  },
+  {
+   "id": "BLD_005_buffer",
+   "type": "BLD_005",
+   "effect": "buffer_hours",
+   "values": [
+    4,
+    8
+   ]
+  },
+  {
+   "id": "BLD_006_output",
+   "type": "BLD_006",
+   "effect": "production_pct",
+   "values": [
+    15,
+    25
+   ]
+  },
+  {
+   "id": "BLD_006_buffer",
+   "type": "BLD_006",
+   "effect": "buffer_hours",
+   "values": [
+    4,
+    8
+   ]
+  },
+  {
+   "id": "BLD_007_output",
+   "type": "BLD_007",
+   "effect": "production_pct",
+   "values": [
+    15,
+    25
+   ]
+  },
+  {
+   "id": "BLD_007_buffer",
+   "type": "BLD_007",
+   "effect": "buffer_hours",
+   "values": [
+    4,
+    8
+   ]
+  },
+  {
+   "id": "BLD_010_output",
+   "type": "BLD_010",
+   "effect": "production_pct",
+   "values": [
+    15,
+    25
+   ]
+  },
+  {
+   "id": "BLD_010_buffer",
+   "type": "BLD_010",
+   "effect": "buffer_hours",
+   "values": [
+    4,
+    8
+   ]
+  },
+  {
+   "id": "BLD_003_hatch",
+   "type": "BLD_003",
+   "effect": "hatch_speed_pct",
+   "values": [
+    10,
+    20
+   ]
+  },
+  {
+   "id": "BLD_003_egg_storage",
+   "type": "BLD_003",
+   "effect": "egg_storage_add",
+   "values": [
+    4,
+    8
+   ]
+  },
+  {
+   "id": "BLD_009_speed",
+   "type": "BLD_009",
+   "effect": "research_duration_reduction_pct",
+   "values": [
+    5,
+    10
+   ]
+  },
+  {
+   "id": "BLD_009_free_finish",
+   "type": "BLD_009",
+   "effect": "research_free_finish_minutes",
+   "values": [
+    5,
+    10
+   ]
+  }
+ ],
+ "specialization_change": {
+  "second_tier_era": 4,
+  "cost_percent": 20,
+  "seconds": [
+   7200,
+   7200,
+   7200,
+   21600,
+   21600
+  ]
+ },
+ "free_finish": [
+  300,
+  600,
+  900,
+  1200,
+  1800
  ]
 }

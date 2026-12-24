@@ -21,7 +21,7 @@ namespace Dravio.Domain.State
     public sealed class ResearchState
     {
         public const string Prefix = "research.", StartEndpoint = "research.start", QueueEndpoint = "research.queue",
-            CancelEndpoint = "research.cancel", UnqueueEndpoint = "research.unqueue";
+            CancelEndpoint = "research.cancel", UnqueueEndpoint = "research.unqueue", FinishEndpoint = "research.finish";
         public const int SlotLimit = 2;
         static readonly int[] EraHq = { 1, 5, 10, 18, 25 };
 
@@ -59,9 +59,9 @@ namespace Dravio.Domain.State
         }
 
         /// <summary>Eggs already in a nest keep the time they started with.</summary>
-        public long HatchSeconds(long seconds)
+        public long HatchSeconds(long seconds, int nestSpeed = 0)
         {
-            int speed = Total("hatch_speed");
+            int speed = Total("hatch_speed") + nestSpeed;
             return speed == 0 ? seconds : (seconds * 100 + 99 + speed) / (100 + speed);
         }
 
@@ -72,15 +72,19 @@ namespace Dravio.Domain.State
             return era;
         }
 
-        /// <summary>D12-Detail §3.2: 2% per academy level above 1 (at most 30), 50 for an older era, at most 70 together.</summary>
-        public static int TimeCut(ResearchTech tech, int academy, int hq) =>
-            Math.Min(70, Math.Min(30, 2 * Math.Max(0, academy - 1)) + (tech.Era < Era(hq) ? 50 : 0));
+        /// <summary>D12-Detail §3.2: 2% per academy level above 1 (at most 30), 50 for an older era, the academy's own specialization, at most 70 together.</summary>
+        public static int TimeCut(ResearchTech tech, int academy, int hq, int special = 0) =>
+            Math.Min(70, Math.Min(30, 2 * Math.Max(0, academy - 1)) + (tech.Era < Era(hq) ? 50 : 0) + special);
 
-        public static long Seconds(ResearchTech tech, int level, int academy, int hq)
+        public static long Seconds(ResearchTech tech, int level, int academy, int hq, int special = 0)
         {
-            long scaled = (long)tech.Levels[level - 1].seconds * (100 - TimeCut(tech, academy, hq));
+            long scaled = (long)tech.Levels[level - 1].seconds * (100 - TimeCut(tech, academy, hq, special));
             return (scaled + 5999) / 6000 * 60; // rounded up to a whole minute
         }
+
+        /// <summary>A level with this much time left, or less, may be finished for free.</summary>
+        public static int FreeSeconds(IslandState s) => FreeFinish.Seconds(s.Account.HqLevel) +
+            60 * s.Specs.ValueOf(s, ResearchCatalog.AcademyType, "research_free_finish_minutes");
 
         static int Academy(IslandState s) => s.Buildings.Find(b => b.TypeId == ResearchCatalog.AcademyType)?.Level ?? 0;
 
@@ -105,6 +109,12 @@ namespace Dravio.Domain.State
                     // The reserved node may have been waiting for the level just cancelled.
                     foreach (var other in Slots)
                         if (other.QueuedId != null && Missing(s, other.QueuedId, other.QueuedLevel, other) != null) Unqueue(other);
+                    Advance(s, now);
+                    return null;
+                case FinishEndpoint:
+                    if (slot.TechId == null) return "JOB_FINISHED";
+                    if (slot.EndAt - now > FreeSeconds(s)) return "NOT_READY";
+                    slot.EndAt = Math.Max(slot.StartAt, Math.Min(slot.EndAt, now));
                     Advance(s, now);
                     return null;
                 case UnqueueEndpoint:
@@ -167,7 +177,8 @@ namespace Dravio.Domain.State
             slot.TechId = id;
             slot.Level = level;
             slot.StartAt = at;
-            slot.EndAt = at + Seconds(Catalog.Get(id), level, Academy(s), s.Account.HqLevel);
+            slot.EndAt = at + Seconds(Catalog.Get(id), level, Academy(s), s.Account.HqLevel,
+                s.Specs.ValueOf(s, ResearchCatalog.AcademyType, "research_duration_reduction_pct"));
         }
 
         static void Clear(ResearchSlot slot)
@@ -226,14 +237,14 @@ namespace Dravio.Domain.State
             return finished > 0 ? finished : started ? -1 : 0;
         }
 
-        static void Settle(BuildingState b, long at)
+        internal static void Settle(BuildingState b, long at)
         {
             if (b.RatePerHourMilli <= 0 || at <= b.LastSettledAt) return;
             b.CarryMilli = Math.Min(BuildingPresenter.AccruedMilli(b, at), b.BufferCap * 1000);
             b.LastSettledAt = at;
         }
 
-        /// <summary>Rewrites nests, rate and buffer from the building level plus research. Safe to repeat; building level-ups write the plain values.</summary>
+        /// <summary>Rewrites nests, rate and buffer from the building level plus research and specialization. Safe to repeat; building level-ups write the plain values.</summary>
         internal void Refresh(IslandState s)
         {
             if (Levels.Count == 0) return;
@@ -245,8 +256,11 @@ namespace Dravio.Domain.State
                 var level = def?.Level(b.Level);
                 if (def?.Produces == null || level == null || level.RatePerHour <= 0) continue;
                 long rate = (long)Math.Round(level.RatePerHour * 1000);
-                b.RatePerHourMilli = rate * (100 + Total(def.Produces + "_production")) / 100;
-                long longer = level.Capacity + (long)(level.RatePerHour * hours / 3600);
+                // D24.15: every source together adds at most as much again.
+                int bonus = Math.Min(100, Total(def.Produces + "_production") + s.Specs.Value(s, b.Id, "production_pct"));
+                b.RatePerHourMilli = rate * (100 + bonus) / 100;
+                long longer = level.Capacity +
+                    (long)(level.RatePerHour * (hours + 3600 * s.Specs.Value(s, b.Id, "buffer_hours")) / 3600);
                 b.BufferCap = Math.Max(level.Capacity, Math.Min(longer, (long)level.RatePerHour * ResearchCatalog.MaxBufferHours));
             }
         }
