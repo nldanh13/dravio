@@ -166,7 +166,7 @@ static func _island(r: WireReader, version: int) -> IslandState:
 	if version >= 3:
 		_world(r, s, has_history)
 	if version >= 4:
-		_skip_core(r, s, has_history)
+		_core(r, s, has_history)
 	if version >= 5:
 		_research(r, s)
 	return s
@@ -505,20 +505,26 @@ static func _known(id: String, level: int) -> bool:
 	return tech != null and level >= 1 and level <= tech.levels.size()
 
 
-static func _skip_core(r: WireReader, s: IslandState, has_history: bool) -> void:
-	s.core_enabled = r.flag()
-	for i: int in 4:
-		r.i32()
-	for i: int in 4:
-		r.i64()
-	r.text()
-	r.text()
-	r.flag()
-	r.text()
-	r.i64()
-	r.text()
+static func _core(r: WireReader, s: IslandState, has_history: bool) -> void:
+	var c: CoreState = s.core
+	c.enabled = r.flag()
+	c.tended = r.i32()
+	c.defended = r.i32()
+	c.sheltered = r.i32()
+	c.missed = r.i32()
+	c.tend_ends_at = r.i64()
+	c.storm_at = r.i64()
+	c.ends_at = r.i64()
+	c.next_at = r.i64()
+	c.tender_id = r.text()
+	c.stage_id = r.text()
+	r.flag() # StormLive, client tự suy ra từ giờ
+	c.last_id = r.text()
+	r.i64() # LastAt
+	c.last_result = r.text()
+	r.check(c.last_result in ["", "won", "lost", "sheltered", "missed"])
 	if has_history and r.flag():
-		_battle(r)
+		c.last_battle = _battle(r)
 
 
 static func _receipt(r: WireReader) -> CommandReceipt:

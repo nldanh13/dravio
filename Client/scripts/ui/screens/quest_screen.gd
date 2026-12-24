@@ -15,7 +15,7 @@ const ICONS: Dictionary[String, String] = {
 	"hatch_eggs": "icon.hud.dragons", "breed_eggs": "icon.hud.dragons", "visit_dragon_profile": "icon.hud.dragons",
 }
 const TODO_ICONS: Dictionary[TodoRules.Kind, String] = {
-	TodoRules.Kind.HARVEST: "icon.res.gold", TodoRules.Kind.FEED: "icon.res.food", TodoRules.Kind.HATCH_READY: "icon.hud.dragons",
+	TodoRules.Kind.STORM: "icon.element.ice", TodoRules.Kind.HARVEST: "icon.res.gold", TodoRules.Kind.FEED: "icon.res.food", TodoRules.Kind.HATCH_READY: "icon.hud.dragons",
 	TodoRules.Kind.QUEST: "icon.hud.quest", TodoRules.Kind.BUILDER: "icon.hud.build", TodoRules.Kind.RESEARCH: "portrait.building.BLD_009", TodoRules.Kind.HATCH: "icon.hud.dragons",
 	TodoRules.Kind.PVE: "icon.hud.pve", TodoRules.Kind.EXPEDITION: "icon.hud.world", TodoRules.Kind.MAIL: "icon.hud.mail",
 }
@@ -105,6 +105,7 @@ static func _todo_verb(kind: TodoRules.Kind) -> String:
 
 func _do(item: TodoRules.Item) -> void:
 	match item.kind:
+		TodoRules.Kind.STORM: Router.open("core")
 		TodoRules.Kind.HARVEST: Session.send(TodoRules.HARVEST_ALL)
 		TodoRules.Kind.FEED: Session.send(TodoRules.FEED_ALL)
 		TodoRules.Kind.HATCH_READY, TodoRules.Kind.HATCH: Router.open("hatch")

@@ -64,3 +64,5 @@ jobs:
         run: node Client/tools/check-live.mjs --research
       - name: Gửi và gọi đoàn thám hiểm bằng cú chạm
         run: node Client/tools/check-live.mjs --expedition
+      - name: Chăm Lõi Đảo và chống một đợt bão bằng cú chạm
+        run: node Client/tools/check-live.mjs --storm

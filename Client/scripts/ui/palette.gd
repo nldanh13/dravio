@@ -38,6 +38,7 @@ const GRASS: Color = Color("b5d487")
 const GRASS_DARK: Color = Color("8fbb68")
 ## Cỏ của bốn vùng cảnh trên quần đảo, từ bến ra khơi.
 const AREAS: Array[Color] = [Color("b5d487"), Color("cfdfa0"), Color("93c7a8"), Color("9db3b8")]
+const STORM: Color = Color("5f8fc4")
 const FOG: Color = Color("eef3f1")
 const BOOT: Color = Color("f5e6c8")
 const RARITY: Dictionary[String, Color] = {

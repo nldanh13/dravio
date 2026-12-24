@@ -8,9 +8,11 @@ const LEAD: int = 5
 
 static var _requested: BattleState
 static var _requested_archive: bool
+static var _requested_title: String = ""
 
 var _battle: BattleState
 var _archived: bool
+var _title: String = ""
 var _replay: BattleReplay
 var _arena: BattleArena
 var _time: float = 0.0
@@ -28,9 +30,10 @@ var _controls: Control
 var _result: BattleResult
 
 
-## [param archived] là trận xem lại từ lịch sử.
-static func play(battle: BattleState, archived: bool = false) -> void:
+## [param archived] là trận xem lại từ lịch sử. [param title] thay tên ải khi trận không phải một ải, như bão đảo.
+static func play(battle: BattleState, archived: bool = false, title: String = "") -> void:
 	_requested = battle
+	_requested_title = title
 	_requested_archive = archived
 	Router.open("battle")
 
@@ -42,6 +45,7 @@ static func clock(seconds: int) -> String:
 func _init() -> void:
 	_battle = _requested
 	_archived = _requested_archive
+	_title = _requested_title
 
 
 func _ready() -> void:
@@ -58,6 +62,12 @@ func on_back() -> bool:
 		return false
 	_finish()
 	return true
+
+
+func _stage_title() -> String:
+	if not _title.is_empty():
+		return _title
+	return _replay.stage.title() if _replay.stage != null else ""
 
 
 func _start() -> void:
@@ -173,7 +183,7 @@ func _build_top() -> void:
 	line.offset_left = 20
 	line.offset_right = -20
 	line.offset_top = 14
-	line.add_child(UiKit.panel("StripPanel", UiKit.label(_replay.stage.title() if _replay.stage != null else "", "NumberLabel")))
+	line.add_child(UiKit.panel("StripPanel", UiKit.label(_stage_title(), "NumberLabel")))
 	line.add_child(UiKit.spacer())
 	var state: HBoxContainer = UiKit.row(16)
 	_timer = UiKit.label("", "NumberLabel")

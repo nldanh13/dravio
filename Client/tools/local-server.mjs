@@ -30,7 +30,7 @@ function freePort() {
 }
 
 // Tính năng sau P1 đã có màn hình trong client. features: [] cho đúng bản P1.
-export const FEATURES = ['research', 'expeditions'];
+export const FEATURES = ['research', 'expeditions', 'survival'];
 
 export async function startServer(saveDirectory, { executable = islandServer, features = FEATURES } = {}) {
   if (!existsSync(executable)) throw Error('Chưa có máy chủ đảo. Chạy: dotnet build -c Release Backend/IslandServer');

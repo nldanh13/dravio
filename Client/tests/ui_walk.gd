@@ -1,5 +1,5 @@
 extends Node
-## Mở Main.tscn thật và chơi chỉ bằng cú chạm, như người chơi. Chạy qua tools/check-live.mjs --ui, --pve, --research hoặc --expedition [thư mục ảnh].
+## Mở Main.tscn thật và chơi chỉ bằng cú chạm, như người chơi. Chạy qua tools/check-live.mjs --ui, --pve, --research, --expedition hoặc --storm [thư mục ảnh].
 
 const LIMIT_SECONDS: float = 100.0
 ## Vùng chạm nhỏ nhất, px ở khung 1280 × 720.
@@ -41,6 +41,8 @@ func _ready() -> void:
 		await _research()
 	elif args.size() > 0 and args[0] == "expedition":
 		await _expedition()
+	elif args.size() > 0 and args[0] == "storm":
+		await _storm()
 	else:
 		await _tutorial()
 		await _screens()
@@ -363,6 +365,54 @@ func _research() -> void:
 	Router.clear()
 
 
+## Một đợt bão thật từ lúc chăm lõi tới lúc chống xong. Rồng chăm lõi 15 giây, bão báo trước 15 giây.
+func _storm() -> void:
+	await _wait(1.0)
+	Router.clear()
+	await _wait(0.3)
+	await _tap_view(IslandState.HQ)
+	await _wait(0.3)
+	await _shot("storm_card")
+	await _press(I18n.t("ui.core.title"))
+	await _wait(0.3)
+	await _shot("storm_calm")
+	await _press(I18n.t("ui.core.tend"))
+	await _until(func() -> bool: return _core_phase() == CoreRules.Phase.TENDING, "Tending did not start")
+	await _wait(0.4)
+	await _shot("storm_tending")
+	if Session.state.core.tender_id.is_empty() or Session.state.dragon(Session.state.core.tender_id).task == null:
+		_fail("The picked dragon should be tending")
+	await _until(func() -> bool: return _core_phase() == CoreRules.Phase.WARNING, "No warning came", 25)
+	await _wait(1.4)
+	await _shot("storm_warning")
+	Router.clear()
+	await _until(func() -> bool: return _core_phase() == CoreRules.Phase.STORM, "No storm came", 25)
+	await _wait(2.0)
+	await _shot("storm_island")
+	if _todo_item(TodoRules.Kind.STORM) == null:
+		_fail("The storm should be the first thing to do")
+	Router.open("core")
+	await _wait(0.3)
+	await _shot("storm_team")
+	var gold: int = Session.state.balance("gold")
+	await _press(I18n.t("ui.core.defend"))
+	await _until(func() -> bool: return Router.current() == "battle", "The storm battle did not open")
+	await _wait(1.5)
+	await _shot("storm_battle")
+	Router.back()
+	await _wait(0.3)
+	await _press(I18n.t("ui.btn.close"))
+	await _wait(0.3)
+	await _shot("storm_recovery")
+	if _core_phase() != CoreRules.Phase.RECOVERY or not Session.state.core.last_result in ["won", "lost"] or Session.state.balance("gold") != gold:
+		_fail("The storm should be over with no reward")
+	Router.clear()
+
+
+static func _core_phase() -> CoreRules.Phase:
+	return CoreRules.phase(Session.state, Session.server_now())
+
+
 func _expedition() -> void:
 	await _wait(1.0)
 	Router.clear()
@@ -450,8 +500,8 @@ func _trip(id: String, job: String) -> void:
 	await _wait(0.3)
 
 
-func _until(done: Callable, message: String) -> void:
-	var patience: int = Time.get_ticks_msec() + 15000
+func _until(done: Callable, message: String, seconds: int = 15) -> void:
+	var patience: int = Time.get_ticks_msec() + seconds * 1000
 	while not _failed and not done.call():
 		await get_tree().process_frame
 		if Time.get_ticks_msec() > patience:

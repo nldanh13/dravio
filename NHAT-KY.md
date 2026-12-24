@@ -11,7 +11,14 @@
 | Vận hành vương quốc kín | [Hướng dẫn máy chủ Realm](Backend/Realm/OPERATIONS.md). Client Godot chưa có chế độ này. |
 | Tiếp tục phát triển | Chuyển các màn còn thiếu trong [Client/README](Client/README.md), rồi thử APK trên máy thật |
 
-**Giới hạn hiện tại.** Đảo cá nhân P1, Học viện và thám hiểm quần đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
+**Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
+
+## 24/12/2026 · Lõi Đảo và bão băng
+
+- Chạm Nhà chính, chọn Lõi Đảo rồi chăm lõi bằng một con rồng hoặc thủ lĩnh. Sau đó bão băng kéo tới: đưa tối đa năm rồng ra chống, hoặc trú. Chỉ khi người chơi chăm lõi mới có bão; thua hay lỡ không mất gì, thắng chưa có thưởng.
+- Khi bão tới, đảo phủ màn xanh và tuyết (tắt tuyết khi bật Giảm chuyển động), có tiếng báo, và việc chống bão lên đầu danh sách việc cần làm. Đánh xong xem trận ngay và xem lại được.
+- Trận bão dùng tạm kẻ địch của các ải đầu, máy chủ chưa có quái riêng. Không đổi số trong GameData.
+- `play-local.mjs` bật sẵn, máy chủ vẫn tắt mặc định (`DRAVIO_SURVIVAL`). Chưa thử trên điện thoại thật.
 
 ## 24/12/2026 · Bản đồ quần đảo và thám hiểm (P2)
 
