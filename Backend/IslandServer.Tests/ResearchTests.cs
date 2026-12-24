@@ -308,6 +308,33 @@ internal static class ResearchTests
             reply = session.Handle(new IslandRequest());
             Require(reply.State.Builds.Orders.Count == 0 && reply.State.BuildJobCount == 0 && Total() == before - full + half,
                 "a step that cannot follow is paid back");
+
+            // A new building holds its ground while it waits, comes back in full, and is built once a builder is free.
+            s = reply.State;
+            Send(BuildQueue.QueueEndpoint, F);
+            before = Total();
+            int standing = s.Buildings.Count;
+            string kind = BuildingCatalog.P1.All.First(d => !d.Prebuilt && d.TypeId != ResearchCatalog.AcademyType && d.UnlockHq <= 10 &&
+                d.Footprint <= 3 && CatalogPresenter.Count(s, d.TypeId) < BuildingCatalog.MaxAt(d, 10) && CatalogPresenter.NextCost(s, d).Count > 0).TypeId;
+            string site = $"type={kind}&{FreeCell(s)}";
+            Send(BuildQueue.QueueEndpoint, null, $"type={kind}&x={farm.X}&y={farm.Y}", "CELL_OCCUPIED");
+            Send(BuildQueue.QueueEndpoint, null, $"type={BuildingCatalog.Hq}&{FreeCell(s)}", "FEATURE_LOCKED");
+            Send(BuildQueue.QueueEndpoint, null, site);
+            string fresh = s.Builds.Orders.Single().BuildingId;
+            Require(s.Building(fresh).Level == 0 && s.BuildJobOn(fresh) == null && Total() < before, "waits on its ground");
+            Send(IslandLayout.MoveEndpoint, F, $"x={s.Building(fresh).X}&y={s.Building(fresh).Y}", "CELL_OCCUPIED");
+            Send(BuildingPresenter.UpgradeEndpoint, fresh, error: "BUSY");
+            Send(BuildQueue.QueueEndpoint, fresh);
+            Send(BuildQueue.UnqueueEndpoint, fresh, "index=0");
+            Require(s.Building(fresh) == null && s.Buildings.Count == standing && s.Builds.Orders.Count == 0 && Total() == before, "taken out in full");
+            Send(BuildQueue.QueueEndpoint, null, site);
+            fresh = s.Builds.Orders.Single().BuildingId;
+            now = s.BuildJobOn(F).EndAt;
+            Reopen(false);
+            Require(reply.State.BuildJobOn(fresh)?.Kind == JobKind.Build, "a free builder starts it");
+            now = reply.State.BuildJobOn(fresh).EndAt;
+            reply = session.Handle(new IslandRequest());
+            Require(reply.State.Building(fresh).Level == 1, "built");
         }
         finally { session?.Dispose(); }
         Console.WriteLine("PASS build queue");

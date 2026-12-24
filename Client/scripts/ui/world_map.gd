@@ -8,9 +8,25 @@ signal picked(poi_id: String)
 const TILE: float = 144.0
 const PADDING: Vector2 = Vector2(260, 190)
 const FLIGHT_STEP: float = 0.5
+## Cỡ điểm khi nhìn toàn vùng, so với cỡ thường: đủ rõ hình mà không đè nhau.
+const DOT: float = 0.5
+## Chạm trong khoảng này quanh một điểm, tính theo px của bản đồ, là chọn điểm đó.
+const REACH: float = 130.0
+## Hai ngón chụm hoặc mở quá mức này thì đổi cách nhìn.
+const PINCH: float = 1.25
 
 var _scroll: ScrollContainer
+var _frame: Control
 var _sheet: Sheet
+var _zoom: float = 1.0
+var _overview: bool = false
+var _filter: String = ""
+var _filters: HBoxContainer
+var _whole: Button
+var _fingers: Dictionary[int, Vector2] = {}
+var _spread: float = 0.0
+## Vừa dùng hai ngón: cú nhấc tay cuối không phải là cú chạm.
+var _pinched: bool = false
 var _mini: Mini
 var _markers: Dictionary[String, WorldMarker] = {}
 var _flights: Dictionary[String, FlightIcon] = {}
@@ -21,14 +37,25 @@ func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	clip_contents = true
+	# Bản đồ dài hơn khung, nên khi nhìn toàn vùng biển phủ nốt phần thừa.
+	var sea: ColorRect = ColorRect.new()
+	sea.color = Palette.SEA
+	sea.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UiKit.fill(sea)
+	add_child(sea)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	_scroll.scroll_deadzone = 12
 	UiKit.fill(_scroll)
 	add_child(_scroll)
+	_frame = Control.new()
+	_frame.mouse_filter = Control.MOUSE_FILTER_PASS
+	_scroll.add_child(_frame)
 	_sheet = Sheet.new()
-	_scroll.add_child(_sheet)
+	_sheet.tapped.connect(_on_sheet_tapped)
+	_frame.add_child(_sheet)
+	_frame.custom_minimum_size = sheet_size()
 	for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
 		var marker: WorldMarker = WorldMarker.new(poi, _is_crowded_below(poi), picked.emit)
 		marker.position = place(poi.cell) - Vector2.ONE * WorldMarker.SIDE / 2
@@ -43,12 +70,25 @@ func _init() -> void:
 	home.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	home.position -= Vector2(14, 14)
 	add_child(home)
+	_whole = UiKit.button("", func() -> void: set_overview(not _overview))
+	_whole.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_whole.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_whole.position += Vector2(-14, 14)
+	add_child(_whole)
+	_filters = UiKit.row(8)
+	_filters.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_filters.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_filters.position += Vector2(14, -14)
+	_filters.hide()
+	add_child(_filters)
 	# Bến đang ở trong khung thì nút không có việc gì, chỉ che bản đồ.
 	var follow: Callable = func(_value: float) -> void: home.visible = not view().has_point(place(WorldCatalog.p2().poi(WorldCatalog.HOME).cell))
 	_scroll.get_h_scroll_bar().value_changed.connect(follow)
 	_scroll.get_v_scroll_bar().value_changed.connect(follow)
 	home.hide()
-	resized.connect(func() -> void: centre_on.call_deferred(_centred))
+	resized.connect(func() -> void:
+		_fit()
+		centre_on.call_deferred(_centred))
 
 
 func _ready() -> void:
@@ -63,6 +103,8 @@ func refresh(state: IslandState, chosen: String, now: int) -> void:
 	for id: String in _markers:
 		_markers[id].refresh(state, id == chosen, now)
 	(get_node("Home") as Button).text = I18n.t("ui.world.home")
+	_whole.text = I18n.t("ui.world.near" if _overview else "ui.world.whole")
+	_draw_filters(state)
 	_sheet.show_state(state, chosen)
 	for id: String in _flights.keys():
 		if state.world.mission(id) == null:
@@ -85,14 +127,122 @@ func centre_on(poi_id: String) -> void:
 
 
 func look_at_point(at: Vector2) -> void:
-	_scroll.scroll_horizontal = roundi(at.x - size.x / 2)
-	_scroll.scroll_vertical = roundi(at.y - size.y / 2)
+	_scroll.scroll_horizontal = roundi(at.x * _zoom - size.x / 2)
+	_scroll.scroll_vertical = roundi(at.y * _zoom - size.y / 2)
 	_mini.queue_redraw()
 
 
 ## Phần bản đồ đang thấy.
 func view() -> Rect2:
-	return Rect2(_scroll.scroll_horizontal, _scroll.scroll_vertical, _scroll.size.x, _scroll.size.y)
+	var corner: Vector2 = Vector2(_scroll.scroll_horizontal, _scroll.scroll_vertical) - _sheet.position
+	return Rect2(corner / _zoom, _scroll.size / _zoom)
+
+
+## Thu cả quần đảo vào khung để tìm chỗ, hoặc trở lại cỡ thường để chọn. Nhìn toàn vùng thì chạm đâu phóng tới đó.
+func set_overview(on: bool, at: Vector2 = Vector2.INF) -> void:
+	if on == _overview:
+		return
+	var middle: Vector2 = view().get_center() if at == Vector2.INF else at
+	_overview = on
+	_filter = ""
+	_fit()
+	_mini.visible = not on
+	_whole.text = I18n.t("ui.world.near" if on else "ui.world.whole")
+	_apply_filter()
+	_move_flights()
+	if not on:
+		_centred = ""
+		look_at_point.call_deferred(middle)
+
+
+func is_overview() -> bool:
+	return _overview
+
+
+func _fit() -> void:
+	var whole: Vector2 = sheet_size()
+	_zoom = minf(size.x / whole.x, size.y / whole.y) if _overview else 1.0
+	_frame.custom_minimum_size = Vector2.ZERO if _overview else whole
+	_sheet.scale = Vector2.ONE * _zoom
+	_sheet.position = (size - whole * _zoom) / 2 if _overview else Vector2.ZERO
+	_sheet.overview = _overview
+	for id: String in _markers:
+		_markers[id].set_far(_overview, DOT / _zoom)
+
+
+func _on_sheet_tapped(at: Vector2) -> void:
+	if not _overview or _pinched:
+		return
+	var best: String = ""
+	var least: float = REACH
+	for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
+		var away: float = place(poi.cell).distance_to(at)
+		if away < least:
+			least = away
+			best = poi.id
+	set_overview(false, at if best.is_empty() else place(WorldCatalog.p2().poi(best).cell))
+	if not best.is_empty():
+		picked.emit(best)
+
+
+## Mỗi loại đã tới ít nhất một nơi có một nút, để không lộ trước những gì chưa khám phá.
+func _draw_filters(state: IslandState) -> void:
+	UiKit.clear(_filters)
+	var kinds: Array[String] = []
+	for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
+		if ExpeditionRules.is_known(poi, state) and not poi.filter().is_empty() and not kinds.has(poi.filter()):
+			kinds.append(poi.filter())
+	for kind: String in kinds:
+		var picture: Control = Glyph.new("sword", Palette.DANGER, 40) if kind == WorldCatalog.GUARDED else UiKit.image(Art.resource_icon(kind), 40)
+		var node: Button = UiKit.cell(picture, _toggle_filter.bind(kind), kind == _filter, 12)
+		node.accessibility_name = I18n.t("ui.world.filter_guarded") if kind == WorldCatalog.GUARDED else I18n.t("res." + kind)
+		_filters.add_child(node)
+	_apply_filter()
+
+
+func _toggle_filter(kind: String) -> void:
+	_filter = "" if kind == _filter else kind
+	_draw_filters(Session.state)
+
+
+## Lọc chỉ làm mờ điểm khác, đường đi vẫn thấy.
+func _apply_filter() -> void:
+	_filters.visible = _overview and _filters.get_child_count() > 0
+	for id: String in _markers:
+		var marker: WorldMarker = _markers[id]
+		var hit: bool = _filter.is_empty() or marker.is_known() and marker.poi.filter() == _filter
+		marker.modulate.a = 1.0 if hit else 0.3
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		var touch: InputEventScreenTouch = event
+		if touch.pressed:
+			_pinched = not _fingers.is_empty()
+		if touch.pressed and get_global_rect().has_point(touch.position):
+			_fingers[touch.index] = touch.position
+		else:
+			_fingers.erase(touch.index)
+		_spread = _finger_gap()
+	elif event is InputEventScreenDrag and _fingers.has((event as InputEventScreenDrag).index):
+		_fingers[(event as InputEventScreenDrag).index] = (event as InputEventScreenDrag).position
+		if _spread > 0.0:
+			_pinch(_finger_gap() / _spread)
+			get_viewport().set_input_as_handled()
+	elif event is InputEventMagnifyGesture and get_global_rect().has_point((event as InputEventMagnifyGesture).position):
+		_pinch(pow((event as InputEventMagnifyGesture).factor, 4.0))
+
+
+func _finger_gap() -> float:
+	var at: Array[Vector2] = _fingers.values()
+	return at[0].distance_to(at[1]) if at.size() == 2 else 0.0
+
+
+func _pinch(ratio: float) -> void:
+	if ratio > PINCH:
+		set_overview(false)
+	elif ratio < 1.0 / PINCH:
+		set_overview(true)
 
 
 static func place(cell: Vector2) -> Vector2:
@@ -127,17 +277,28 @@ static func _is_crowded_below(poi: WorldCatalog.Poi) -> bool:
 
 func _move_flights() -> void:
 	for id: String in _flights:
-		_flights[id].move(Session.server_now())
+		_flights[id].move(Session.server_now(), DOT / _zoom if _overview else 1.0)
 
 
 ## Biển, đảo, tuyến đường và đường tới nơi đang chọn.
 class Sheet extends Control:
+	signal tapped(at: Vector2)
+
+	var overview: bool = false:
+		set(value):
+			overview = value
+			queue_redraw()
 	var _known: Dictionary[String, bool] = {}
 	var _path: PackedStringArray = []
 
 	func _init() -> void:
-		custom_minimum_size = WorldMap.sheet_size()
+		size = WorldMap.sheet_size()
 		mouse_filter = Control.MOUSE_FILTER_PASS
+
+	func _gui_input(event: InputEvent) -> void:
+		var click: InputEventMouseButton = event as InputEventMouseButton
+		if overview and click != null and click.button_index == MOUSE_BUTTON_LEFT and not click.pressed:
+			tapped.emit(click.position)
 
 	func show_state(state: IslandState, chosen: String) -> void:
 		_known.clear()
@@ -184,7 +345,13 @@ class Sheet extends Control:
 	func _area_names() -> void:
 		for area: int in Palette.AREAS.size():
 			var at: Vector2 = WorldMap.place(Vector2(area * WorldCatalog.AREA_WIDTH + 4.0, 0.6))
-			draw_string(get_theme_font("font", "HeadingLabel"), at, I18n.t("ui.world.area.%d" % area).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(Palette.PANEL, 0.9))
+			var font: Font = get_theme_font("font", "HeadingLabel")
+			var text: String = I18n.t("ui.world.area.%d" % area).to_upper()
+			var height: int = 76 if overview else 30
+			if overview:
+				at.y -= 80 # chữ lớn hơn nên nhích lên khỏi đảo bên dưới
+			at.x = minf(at.x, size.x - 20 - font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, height).x)
+			draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, height, Color(Palette.PANEL, 0.9))
 
 	func _dash(from: Vector2, to: Vector2, color: Color, width: float) -> void:
 		draw_dashed_line(from, to, color, width, 16.0, true, true)
@@ -211,8 +378,10 @@ class FlightIcon extends PanelContainer:
 		var lead: DragonState = state.any_dragon(flight.dragon_ids[0])
 		_picture.texture = Art.species(lead.species_id) if lead != null else Art.hud("dragons")
 
-	func move(now: int) -> void:
+	func move(now: int, shown: float) -> void:
 		reset_size()
+		pivot_offset = Vector2(size.x / 2, size.y + 26)
+		scale = Vector2.ONE * shown
 		# Bay cao hơn đường một chút để không che điểm đang tới.
 		position = WorldMap.along(_flight.path, _flight.progress(now)) - Vector2(size.x / 2, size.y + 26)
 

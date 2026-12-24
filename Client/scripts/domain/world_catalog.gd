@@ -7,6 +7,8 @@ const HOME: String = "POI_019"
 ## Ô của lưới; mỗi vùng cảnh rộng tám ô.
 const WIDTH: int = 32
 const AREA_WIDTH: int = 8
+## Loại lọc của nơi có quái canh; các mỏ lọc theo mã tài nguyên.
+const GUARDED: String = "guarded"
 
 class Poi extends RefCounted:
 	var id: String = ""
@@ -20,6 +22,9 @@ class Poi extends RefCounted:
 
 	func area() -> int:
 		return cell.x / AREA_WIDTH
+
+	func filter() -> String:
+		return resource if not resource.is_empty() else GUARDED if type == "npc" or type == "ruin" else ""
 
 class Route extends RefCounted:
 	var from: String = ""

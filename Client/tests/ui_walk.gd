@@ -559,6 +559,7 @@ func _build_queue() -> void:
 		_fail("The queue holds the wrong level")
 	await _press_named(I18n.t("ui.queue.remove"))
 	await _until(func() -> bool: return Session.state.build_orders.is_empty() and Session.state.balance("gold") >= before, "Removing did not pay back in full")
+	await _queue_new_building()
 	Session.send(BuildRules.QUEUE, last.id, "")
 	await _until(func() -> bool: return Session.state.build_orders.size() == 1, "Nothing was queued again")
 	await _wait(0.2)
@@ -567,6 +568,29 @@ func _build_queue() -> void:
 	await _wait(0.3)
 	await _shot("queue_taken")
 	Router.clear()
+
+
+## Hết thợ vẫn chọn được chỗ cho công trình mới; bỏ khỏi hàng thì đất trống lại.
+func _queue_new_building() -> void:
+	var before: int = Session.state.buildings.size()
+	Router.clear()
+	await _wait(0.3)
+	Router.open("build")
+	await _wait(0.4)
+	await _shot("queue_new_catalog")
+	await _press(I18n.t("ui.queue.add"))
+	await _wait(0.4)
+	await _press(I18n.t("ui.catalog.build"))
+	await _until(func() -> bool: return Session.state.build_orders.size() == 1, "No new building was queued")
+	await _wait(0.5)
+	await _shot("queue_new_waits")
+	if Session.state.buildings.size() != before + 1 or not BuildRules.is_waiting_new(Session.state.buildings[-1], Session.state):
+		_fail("A queued building should hold its ground")
+	await _press_named(I18n.t("ui.queue.title"))
+	await _wait(0.4)
+	await _shot("queue_new_list")
+	await _press_named(I18n.t("ui.queue.remove"))
+	await _until(func() -> bool: return Session.state.buildings.size() == before, "The ground is still taken")
 
 
 ## Đảo Nhà chính 5 đã nghiên cứu xong: chọn, đổi rồi hủy đổi chuyên môn của nông trại bằng cú chạm.
@@ -1274,6 +1298,31 @@ func _expedition() -> void:
 	if map.view().position.distance_to(home) < 60.0:
 		_fail("Dragging did not move the map")
 	await _shot("world_dragged")
+	await _press(I18n.t("ui.world.whole"))
+	await _wait(0.4)
+	await _shot("world_whole")
+	await _press_named(I18n.t("res.food"))
+	await _wait(0.2)
+	await _shot("world_filter")
+	var sheet: Control = (_find(func(node: Node) -> bool: return node is WorldMarker) as Control).get_parent()
+	await _tap(sheet.get_global_transform() * WorldMap.place(WorldCatalog.p2().poi("POI_003").cell))
+	await _wait(0.4)
+	if map.is_overview() or not map.view().has_point(WorldMap.place(WorldCatalog.p2().poi("POI_003").cell)):
+		_fail("Tapping the overview should zoom in there")
+	for wide: bool in [true, false]:
+		var from: float = 200.0 if wide else 60.0
+		var to: float = 60.0 if wide else 200.0
+		for finger: int in 2:
+			_touch(finger, middle + Vector2(from * (finger * 2 - 1), 0), true)
+		await _wait(0.1)
+		for finger: int in 2:
+			_move(finger, middle + Vector2(from * (finger * 2 - 1), 0), middle + Vector2(to * (finger * 2 - 1), 0))
+			await _wait(0.1)
+		for finger: int in 2:
+			_touch(finger, middle + Vector2(to * (finger * 2 - 1), 0), false)
+		await _wait(0.3)
+		if map.is_overview() != wide:
+			_fail("Pinching should switch between the overview and the map")
 	await _trip("POI_001", ExpeditionRules.GATHER)
 	await _trip("POI_003", ExpeditionRules.SCOUT)
 	map = _find(func(node: Node) -> bool: return node is WorldMap)
@@ -1448,7 +1497,8 @@ func _audit(title: String) -> void:
 	var fixed: Array[Button] = []
 	for node: Node in _main.find_children("*", "Button", true, false):
 		var button: Button = node as Button
-		if not button.is_visible_in_tree():
+		# Nhìn toàn vùng thì điểm chỉ là hình, cú chạm do cả tấm bản đồ nhận.
+		if not button.is_visible_in_tree() or button is WorldMarker and (button as WorldMarker).is_far():
 			continue
 		var place: Rect2 = button.get_global_rect()
 		var name_of: String = "%s: button '%s'" % [title, button.text if not button.text.is_empty() else button.accessibility_name]

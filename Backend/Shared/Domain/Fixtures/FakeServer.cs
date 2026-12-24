@@ -477,9 +477,11 @@ namespace Dravio.Domain.Fixtures
             return null;
         }
 
-        /// <summary>Kiểm theo server_preconditions của UI_building_build; trả mã lỗi hoặc null.</summary>
-        string Build(FakeReceipt r, string payload)
+        /// <summary>Loại, cấp Nhà chính, số lượng và chỗ đất của một công trình mới; dùng chung cho xây ngay và xếp hàng.</summary>
+        internal static string CheckSite(IslandState s, BuildingCatalog cat, string payload, out BuildingDef d, out int x, out int y, out int rot)
         {
+            d = null;
+            x = y = rot = 0;
             var args = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var pair in (payload ?? "").Split('&'))
             {
@@ -487,19 +489,26 @@ namespace Dravio.Domain.Fixtures
                 if (eq > 0) args[pair.Substring(0, eq)] = pair.Substring(eq + 1);
             }
             if (!args.TryGetValue("type", out var type)) return "LEVEL_INVALID";
-            var d = _rules.Buildings.Get(type);
-            if (d == null || d.Prebuilt || type == ResearchCatalog.AcademyType && !_s.Research.Enabled) return "FEATURE_LOCKED";
-            if (!args.TryGetValue("x", out var xs) || !int.TryParse(xs, out int x) ||
-                !args.TryGetValue("y", out var ys) || !int.TryParse(ys, out int y) ||
-                x > _s.Land.Max - d.Footprint || y > _s.Land.Max - d.Footprint)
+            d = cat.Get(type);
+            if (d == null || d.Prebuilt || type == ResearchCatalog.AcademyType && !s.Research.Enabled) return "FEATURE_LOCKED";
+            if (!args.TryGetValue("x", out var xs) || !int.TryParse(xs, out x) ||
+                !args.TryGetValue("y", out var ys) || !int.TryParse(ys, out y) ||
+                x > s.Land.Max - d.Footprint || y > s.Land.Max - d.Footprint)
                 return "CELL_OCCUPIED";
-            if (!int.TryParse(args.TryGetValue("rot", out var rs) ? rs : "0", out int rot) ||
+            if (!int.TryParse(args.TryGetValue("rot", out var rs) ? rs : "0", out rot) ||
                 rot < 0 || rot > 270 || rot % 90 != 0) return "TARGET_INVALID";
-            int hq = _s.Account.HqLevel;
+            int hq = s.Account.HqLevel;
             if (hq < d.UnlockHq) return "HQ_LOCKED";
-            if (CatalogPresenter.Count(_s, type) >= BuildingCatalog.MaxAt(d, hq))
+            if (CatalogPresenter.Count(s, type) >= BuildingCatalog.MaxAt(d, hq))
                 return d.SecondInstanceHq > hq ? "HQ_LOCKED" : "FEATURE_LOCKED";
-            if (CatalogPresenter.PlaceBlock(_s, _rules.Buildings, d.Footprint, x, y, Dravio.Core.Text.Lang.Vi) != null) return "CELL_OCCUPIED";
+            return CatalogPresenter.PlaceBlock(s, cat, d.Footprint, x, y, Dravio.Core.Text.Lang.Vi) != null ? "CELL_OCCUPIED" : null;
+        }
+
+        /// <summary>Kiểm theo server_preconditions của UI_building_build; trả mã lỗi hoặc null.</summary>
+        string Build(FakeReceipt r, string payload)
+        {
+            string error = CheckSite(_s, _rules.Buildings, payload, out var d, out int x, out int y, out int rot);
+            if (error != null) return error;
             if (BuildingPresenter.FreeBuilders(_s) < 1) return "NO_BUILDER";
             var cost = CatalogPresenter.NextCost(_s, d);
             foreach (var (res, amount) in cost)
@@ -512,7 +521,7 @@ namespace Dravio.Domain.Fixtures
             string id = "B_NEW" + r.RequestId;
             r.NewBuilding = new BuildingState
             {
-                Id = id, TypeId = type, Level = 0, X = x, Y = y, Rotation = rot, LastSettledAt = now,
+                Id = id, TypeId = d.TypeId, Level = 0, X = x, Y = y, Rotation = rot, LastSettledAt = now,
             };
             r.StartedJob = new JobState
             {
