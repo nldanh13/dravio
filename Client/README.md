@@ -55,6 +55,7 @@ node Client/tools/check-toolchain.mjs                         # đúng phiên b�
 | `scripts/world` | Đảo 3D, camera, công trình, rồng, sân đấu và kẻ địch |
 | `assets/models` | 9 công trình, 30 loài rồng và chuyển động, sinh bằng `tools/build_models.gd`, không sửa tay |
 | `scripts/ui` | Bộ khung giao diện, HUD và các màn hình |
+| `assets/icons` | Hình trứng, vật phẩm, trang bị, sinh bằng `tools/generate-icons.mjs`, không sửa tay |
 | `data` | `catalog.json`, `pve.json`, `research.json` và `world.json` sinh từ GameData bằng `tools/generate-catalog.mjs`, không sửa tay |
 | `assets/audio` | Nhạc và hiệu ứng, sinh bằng `tools/build-audio.mjs`, không sửa tay |
 | `theme` | `dravio_theme.tres` sinh bằng `tools/build_theme.gd` |

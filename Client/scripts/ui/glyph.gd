@@ -1,6 +1,6 @@
 class_name Glyph
 extends Control
-## Hình nhỏ vẽ bằng nét cho thứ skin chưa có ảnh: vật phẩm, trang bị, trứng, ô khóa.
+## Hình nhỏ vẽ bằng nét: dấu hiệu, chỉ số, ô trống và ô khóa. Vật phẩm, trang bị, trứng dùng ảnh trong Art.
 ## Tọa độ trong khung 100 × 100, co theo cạnh của ô.
 
 var kind: String = ""
@@ -27,29 +27,9 @@ static func of_stat(id: String, side: float) -> Glyph:
 		_: return Glyph.new("xp", Palette.XP, side)
 
 
-static func of_item(item: Catalog.Item, side: float) -> Glyph:
-	match item.category:
-		"speedup", "growth_speedup":
-			return Glyph.new("clock", Palette.MOSS if item.category == "growth_speedup" else Color("4f8fb8"), side)
-		"skill_book":
-			return Glyph.new("book", Color("8a5a9e"), side)
-		"skill_scroll":
-			return Glyph.new("scroll", Color("c98a3a"), side)
-		"enhance_material":
-			return Glyph.new("gem", Color("3f8f98"), side)
-		"material":
-			return Glyph.new("ore", Color("a9714a"), side)
-		_:
-			return Glyph.new("star", Color("b9740a"), side)
-
-
-static func of_gear(slot: String, rarity: String, side: float) -> Glyph:
-	return Glyph.new({"attack": "sword", "defense": "shield"}.get(slot, "charm") as String, Palette.RARITY[rarity], side)
-
-
-static func of_egg(species_id: String, side: float) -> Glyph:
-	var species: Catalog.Species = Catalog.p1().species(species_id)
-	return Glyph.new("egg", species.color if species != null else Palette.PLANK, side)
+## Bóng của một ô trang bị còn trống.
+static func of_slot(slot: String, side: float) -> Glyph:
+	return Glyph.new({"attack": "sword", "defense": "shield"}.get(slot, "charm") as String, Palette.PLANK, side)
 
 
 func _draw() -> void:
@@ -68,20 +48,10 @@ func _draw() -> void:
 			_shape([26, 16, 74, 16, 74, 72, 26, 72], tint)
 			_shape([26, 76, 78, 76, 78, 80, 28, 80], light)
 			_shape([50, 28, 56, 40, 68, 44, 56, 48, 50, 60, 44, 48, 32, 44, 44, 40], light)
-		"scroll":
-			_shape([24, 20, 76, 20, 76, 80, 24, 80], light)
-			_shape([16, 12, 84, 12, 84, 26, 16, 26], tint)
-			_shape([16, 74, 84, 74, 84, 88, 16, 88], tint)
-			for y: int in [38, 50, 62]:
-				_line([34, y, 66, y], dark, 5)
 		"gem":
 			_shape([28, 20, 72, 20, 90, 44, 50, 88, 10, 44], dark)
 			_shape([31, 26, 69, 26, 81, 44, 50, 79, 19, 44], tint)
 			_shape([38, 26, 62, 26, 66, 44, 34, 44], light)
-		"ore":
-			_shape([14, 70, 26, 36, 52, 20, 78, 34, 88, 68, 70, 84, 28, 84], dark)
-			_shape([22, 68, 32, 41, 52, 28, 72, 39, 80, 66, 66, 77, 32, 77], tint)
-			_shape([34, 44, 52, 32, 62, 42, 44, 56], light)
 		"star":
 			_shape(_star(44), dark)
 			_shape(_star(34), tint)
