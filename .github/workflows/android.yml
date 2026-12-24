@@ -85,6 +85,9 @@ jobs:
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd" PATH="$ANDROID_HOME/platform-tools:$PATH"
           mkdir -p "$ANDROID_AVD_HOME" android-shots
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n phone -k "$image" -d pixel_6 --force
+          # Gradle còn chạy nền sau khi dựng AAB và vẫn ghi vào ~/.gradle; phải tắt hẳn rồi mới xóa được.
+          pkill -f 'GradleDaemon|KotlinCompileDaemon' || true
+          timeout 60 bash -c 'while pgrep -f "[G]radleDaemon|[K]otlinCompileDaemon" > /dev/null; do sleep 1; done'
           # Máy chạy còn ít chỗ: bỏ phần dựng AAB và thu nhỏ bộ nhớ máy ảo.
           rm -rf Client/android Client/build/Dravio.aab "$HOME/.gradle"
           sed -i '/^disk.dataPartition.size/d' "$ANDROID_AVD_HOME/phone.avd/config.ini"
