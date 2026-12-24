@@ -374,7 +374,8 @@ internal static class Program
         string executable = Path.Combine(AppContext.BaseDirectory,
             OperatingSystem.IsWindows() ? "Dravio.IslandServer.exe" : "Dravio.IslandServer");
         string[] flags = { "DRAVIO_SURVIVAL", "DRAVIO_EXPEDITIONS", "DRAVIO_RESEARCH",
-            "DRAVIO_DECORATIONS", "DRAVIO_GENETICS", "DRAVIO_STORY", "DRAVIO_EVOLUTION", "DRAVIO_ACHIEVEMENTS" };
+            "DRAVIO_DECORATIONS", "DRAVIO_GENETICS", "DRAVIO_STORY", "DRAVIO_EVOLUTION", "DRAVIO_ACHIEVEMENTS",
+            "DRAVIO_EVENTS", "DRAVIO_FORGE", "DRAVIO_SCROLLS", "DRAVIO_WEEKLY", "DRAVIO_FESTIVALS" };
         var previous = flags.ToDictionary(name => name, name => Environment.GetEnvironmentVariable(name));
         try
         {
@@ -383,6 +384,19 @@ internal static class Program
             var view = await child.Exchange(new IslandRequest());
             Require(view.Error == null && IslandConnection.IsP1(view) && !child.Realtime,
                 "Alpha client leaked inherited experimental flags");
+            // Alter only the in-memory reply. A single leaked flag must invalidate P1.
+            void RejectLeak(string flag, Action<bool> set)
+            {
+                set(true);
+                Require(!IslandConnection.IsP1(view), $"P1 reply accepted {flag}");
+                set(false);
+            }
+            RejectLeak("events", value => view.State.EventsEnabled = value);
+            RejectLeak("forge", value => view.State.Forge.Enabled = value);
+            RejectLeak("scrolls", value => view.State.ScrollsEnabled = value);
+            RejectLeak("weekly", value => view.State.MoreWeekly = value);
+            RejectLeak("festivals", value => view.State.Festival.Enabled = value);
+
             // Bypass the client's environment cleanup. Reopen the same two saves.
             string directUid = null, roomUid = null;
             for (int pass = 0; pass < 2; pass++)

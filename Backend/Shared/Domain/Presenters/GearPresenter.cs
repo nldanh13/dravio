@@ -8,7 +8,7 @@ namespace Dravio.Domain.Presenters
 {
     /// <summary>
     /// Trang bị của một rồng (S35, H04 §6, D05-Detail §9). Ba ô mở theo cấp; một món chỉ ở một rồng; 3 bộ mỗi rồng.
-    /// Cường hóa +0 → +10, trượt không mất cấp, bảo hộ tuyến tính tới 100%. Khảm ngọc, nâng độ hiếm (P2) và phân rã
+    /// Cường hóa +0 → +10, trượt không mất cấp, bảo hộ tuyến tính tới 100%. Khảm ngọc và nâng độ hiếm (P2) nằm ở <see cref="Forge"/>; phân rã
     /// (thiếu <c>UI_gear_salvage</c>) không hiện.
     /// </summary>
     public static class GearPresenter

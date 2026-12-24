@@ -106,6 +106,15 @@ test('quest preview check catches changed targets, grants and unreviewed tasks',
   assert.throws(() => checkQuestCatalog(questSource.replace('AddWeekly("WEEKLY_MATERIALS"', 'AddWeekly("WKL_06"')));
 });
 
+test('the two flagged weekly gifts match reward_tables', () => {
+  const tables = loadCatalog('reward_tables').data;
+  for (const id of ['WEEKLY_ENHANCE', 'WEEKLY_PVE_BOOKS']) {
+    const {trigger, threshold, reward} = tables.find(t => t.id === id);
+    const grants = reward.items.map(i => `I("${i.id}", ${i.qty})`).join(', ');
+    assert.ok(questSource.includes(`AddExtra("${id}", "${trigger}", ${threshold}, new[] { ${grants} });`), id);
+  }
+});
+
 test('work preview uses the release thresholds for new tasks and stopping work', () => {
   const rules = readFileSync(join(root, 'Backend/Shared/Domain/State/P1Rules.cs'), 'utf8');
   const biology = loadCatalog('biology_rules').data;

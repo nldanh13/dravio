@@ -60,7 +60,9 @@ namespace Dravio.UI.Navigation
         public static bool IsP1(IslandReply reply) => reply?.State != null &&
             !reply.State.World.Enabled && !reply.State.Core.Enabled && !reply.State.Research.Enabled &&
             !reply.State.Decor.Enabled && !reply.State.Genome.Enabled && !reply.State.StoryEnabled &&
-            !reply.State.Evolution.Enabled && !reply.State.AchievementsEnabled;
+            !reply.State.Evolution.Enabled && !reply.State.AchievementsEnabled &&
+            !reply.State.EventsEnabled && !reply.State.Forge.Enabled && !reply.State.ScrollsEnabled &&
+            !reply.State.MoreWeekly && !reply.State.Festival.Enabled;
 
         public static IslandConnection ForRealm(string url, string token, string socialUrl)
         {

@@ -95,7 +95,7 @@ func _calm(side: VBoxContainer, state: IslandState, now: int) -> void:
 	side.add_child(UiKit.paragraph(I18n.t("ui.core.calm_note"), "SoftLabel"))
 	var list: VBoxContainer = UiKit.column(8)
 	var leader: HBoxContainer = UiKit.row(12)
-	leader.add_child(UiKit.image(Art.texture("portrait.leader." + ("m" if state.account.leader_model == "m" else "f")), 60))
+	leader.add_child(Showcase.portrait(state, 60))
 	leader.add_child(UiKit.caption(state.account.leader_name, UiKit.trimmed(UiKit.label(I18n.duration(CoreRules.LEADER_SECONDS), "SoftLabel"))))
 	list.add_child(_row(leader, state.account.leader_name, "", _tender.is_empty()))
 	for dragon: DragonState in state.dragons:

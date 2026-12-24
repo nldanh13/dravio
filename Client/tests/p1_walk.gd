@@ -2,6 +2,23 @@ extends "res://tests/ui_walk.gd"
 ## Trên đảo P1 mới, hồ sơ rồng phải dùng được cả khi tab tiến hóa bị ẩn.
 
 
+func _ready() -> void:
+	# Godot headless có thể bỏ qua --resolution. Đo cửa sổ trước khi Main tạo giao diện.
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("size="):
+			var parts: PackedStringArray = arg.trim_prefix("size=").split("x")
+			var target := Vector2i(parts[0].to_int(), parts[1].to_int())
+			get_window().size = target
+			await get_tree().process_frame
+			var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+			print("P1 window ", get_window().size, " viewport ", viewport_size)
+			if get_window().size != target or not is_equal_approx(viewport_size.aspect(), Vector2(target).aspect()):
+				printerr("P1 viewport does not match ", target)
+				get_tree().quit(1)
+				return
+	await super()
+
+
 func _profile() -> void:
 	Router.open("dragons")
 	await _wait(0.2)

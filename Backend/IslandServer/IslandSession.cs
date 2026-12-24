@@ -28,10 +28,10 @@ namespace Dravio.IslandServer
         readonly string _directory;
 
         internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null,
-            bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null,
-            bool? achievements = null, bool p1Only = false)
+            bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null, bool? achievements = null,
+            bool? events = null, bool? forge = null, bool? scrolls = null, bool? weekly = null, bool? festivals = null, bool p1Only = false)
         {
-            // Both worker entry points must ignore inherited feature flags in a P1 session.
+            // P1 isolation takes precedence over inherited options in both worker entry points.
             bool Enabled(bool? option, string name) =>
                 !p1Only && (option ?? (Environment.GetEnvironmentVariable(name) == "1"));
 
@@ -63,6 +63,11 @@ namespace Dravio.IslandServer
                 _island.StoryEnabled = Enabled(story, "DRAVIO_STORY");
                 _island.Evolution.Enabled = Enabled(evolution, "DRAVIO_EVOLUTION");
                 _island.AchievementsEnabled = Enabled(achievements, "DRAVIO_ACHIEVEMENTS");
+                _island.EventsEnabled = Enabled(events, "DRAVIO_EVENTS");
+                _island.ScrollsEnabled = Enabled(scrolls, "DRAVIO_SCROLLS");
+                _island.MoreWeekly = Enabled(weekly, "DRAVIO_WEEKLY");
+                _island.Festival.Enabled = Enabled(festivals, "DRAVIO_FESTIVALS");
+                _island.Forge.Enabled = Enabled(forge, "DRAVIO_FORGE");
             }
             catch { _store.Dispose(); throw; }
         }
@@ -157,12 +162,19 @@ namespace Dravio.IslandServer
                 else
                 {
                     if (!Allowed(q) || _pause.Blocks(q.Endpoint)) receipt = Reject(q, "FEATURE_LOCKED");
+                    else if (Forge.Handles(q.Endpoint, q.Payload) || Scrolls.Handles(q.Endpoint))
+                    {
+                        receipt = new FakeReceipt { RequestId = q.Id, Accepted = true, SettledAt = _now };
+                        string error = Scrolls.Handles(q.Endpoint) ? Scrolls.Execute(_island, q.Endpoint, q.Target, receipt, _now)
+                            : _island.Forge.Execute(_island, q.Endpoint, q.Target, q.Payload, _now, receipt, RandomNumberGenerator.GetInt32);
+                        if (error != null) receipt = Reject(q, error);
+                    }
                     else if (q.Endpoint.StartsWith("mission.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith("core.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal) ||
                         q.Endpoint is IslandLayout.MoveEndpoint or DragonNames.Endpoint or FreeFinish.BuildEndpoint or Specializations.Endpoint or Specializations.CancelEndpoint ||
                         Workforce.Handles(q.Endpoint) || DragonHerd.Handles(q.Endpoint) || q.Endpoint == AutoFeed.Endpoint || q.Endpoint == JourneyPresenter.Tree && q.Target != null ||
-                        q.Endpoint == Roads.PlaceEndpoint && q.Payload != null || q.Endpoint == Roads.RemoveEndpoint || q.Endpoint == Land.Endpoint || Decorations.Handles(q.Endpoint) || q.Endpoint == Genome.StudyEndpoint || Evolution.Handles(q.Endpoint) || Achievements.Handles(q.Endpoint) || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
+                        q.Endpoint == Roads.PlaceEndpoint && q.Payload != null || q.Endpoint == Roads.RemoveEndpoint || q.Endpoint == Land.Endpoint || Decorations.Handles(q.Endpoint) || q.Endpoint == Genome.StudyEndpoint || Evolution.Handles(q.Endpoint) || Achievements.Handles(q.Endpoint) || Festivals.Handles(q.Endpoint) || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
                     {
                         var gains = new Dictionary<string, long>();
                         var prizes = new List<QuestReward>();
@@ -184,6 +196,8 @@ namespace Dravio.IslandServer
                             ? _island.Evolution.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
                             : Achievements.Handles(q.Endpoint)
                             ? Achievements.Execute(_island, q.Endpoint, q.Target, prizes)
+                            : Festivals.Handles(q.Endpoint)
+                            ? Festivals.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
                             : Decorations.Handles(q.Endpoint)
                             ? _island.Decor.Execute(_island, q.Endpoint, q.Target, q.Payload)
                             : q.Endpoint is Roads.PlaceEndpoint or Roads.RemoveEndpoint
@@ -235,6 +249,7 @@ namespace Dravio.IslandServer
                     if (receipt.Accepted)
                     {
                         FakeServer.Apply(_island, receipt);
+                        Festivals.Mark(_island, receipt, _now);
                         _island.Work.Advance(_island, _now); // a meal, a harvest or a new level changes what helpers do
                         _island.AppliedDemoRequests.Add(q.Id);
                         _island.NotifyChanged();

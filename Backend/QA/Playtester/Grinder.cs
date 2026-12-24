@@ -127,6 +127,9 @@ internal static class Grinder
                 foreach (var d in me.S.Dragons.Where(d => d.Satiety <= 80).ToArray())
                     if (me.S.Balance("food") >= DragonPresenter.FoodToFull(d, Rules))
                         me.Do("UI_dragon_profile_feed", d.Id, DemoGrowth.IsTracked(d) ? DragonPresenter.GrowthFeedQuote(d, Rules) : null);
+                foreach (var d in me.S.Dragons.Where(d => DemoGrowth.CatalystCut(d) > 0).ToArray())
+                    if (me.S.Inventory.GetValueOrDefault("ITM_087") > 0 && !me.Do("UI_bag_use", "ITM_087", "item_id=ITM_087&quantity=1&target_id=" + d.Id).Accepted)
+                        r.Break("Xúc tác tăng trưởng bị từ chối", d.Id, Island.Describe(me.Last));
                 Hatch();
                 Construct(me);
                 if (me.S.Land.EndAt == 0 && me.S.Land.Next is { } land && me.S.Account.HqLevel >= land.Hq && BuildingPresenter.FreeBuilders(me.S) > 0 &&

@@ -23,6 +23,8 @@ var _label: Label3D
 var _scaffold: Node3D
 var _egg: Node3D
 var _footprint: float
+var _prop: HolidayProp
+var _holiday: String = ""
 
 
 func _init(state: BuildingState) -> void:
@@ -64,6 +66,20 @@ func _ready() -> void:
 	_plate = _sprite(1)
 	_plate.texture = Art.texture("button.round")
 	_bubble = _sprite(2)
+
+
+## Nhà chính bày một món của ngày lễ ở góc trước; mã rỗng thì cất đi.
+func celebrate(holiday: String) -> void:
+	if holiday == _holiday:
+		return
+	_holiday = holiday
+	if _prop != null:
+		_prop.queue_free()
+		_prop = null
+	if not holiday.is_empty():
+		_prop = HolidayProp.new(holiday)
+		_prop.position = Vector3(_footprint * 0.4, 0, _footprint * 0.4)
+		add_child(_prop)
 
 
 func _sprite(priority: int) -> Sprite3D:

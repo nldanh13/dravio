@@ -391,13 +391,35 @@ static func reward_tile(reward: Reward) -> Button:
 	return node
 
 
+static func item(def: Catalog.Item, side: float) -> Control:
+	return _picture(Art.item(def), "star", side)
+
+
+static func gear(def: Catalog.Gear, side: float) -> Control:
+	return _picture(Art.gear(def.id), "shield", side)
+
+
+static func egg(species_id: String, side: float) -> Control:
+	return _picture(Art.egg(species_id), "egg", side)
+
+
+## Hình ở giữa ô; chưa có hình thì vẽ nét thay.
+static func _picture(texture: Texture2D, spare: String, side: float) -> Control:
+	if texture == null:
+		return Glyph.new(spare, Palette.PLANK, side)
+	var node: TextureRect = image(texture, side)
+	node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	node.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return node
+
+
 static func reward_icon(reward: Reward, side: float) -> Control:
 	match reward.kind:
 		Reward.Kind.ITEM:
-			var item: Catalog.Item = Catalog.p1().item(reward.id)
-			return Glyph.of_item(item, side) if item != null else Glyph.new("star", Palette.WOOD, side)
+			var def: Catalog.Item = Catalog.p1().item(reward.id)
+			return item(def, side) if def != null else Glyph.new("star", Palette.WOOD, side)
 		Reward.Kind.EGG:
-			return Glyph.of_egg(reward.id, side)
+			return egg(reward.id, side)
 	var icon: Texture2D = Art.resource_icon(reward.id)
 	return image(icon, side) if icon != null else Glyph.new("xp", Palette.XP, side) as Control
 
