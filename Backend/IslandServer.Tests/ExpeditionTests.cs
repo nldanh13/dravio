@@ -188,6 +188,7 @@ internal static class ExpeditionTests
             s.Dragon(a).Level = level;
             Preview(first, "gather", a + "," + b);
             var gather = Launch();
+            s.Feeding.Enabled = false; // only the cargo may move the balance
             long food = s.Balance("food");
             Require(gather.Cargo > 0 && gather.Cargo <= 1200 && gather.EnergyCost <= 100, "bounded quote");
             Preview(first, "gather", c, "BUSY");

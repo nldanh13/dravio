@@ -39,7 +39,11 @@ const fields = {
   HungryPercent: b.hunger_bands.find(row => row.work_efficiency === 0.5).work_efficiency * 100,
   TiredBelow: b.energy_stop_below, RotateMin: b.auto_rotation_min_energy,
   BabyPercent: b.age_activity.baby.production * 100, JuvenilePercent: b.age_activity.juvenile.production * 100,
+  // The herd eats by itself (D06-Detail §2.4).
+  FeedBelow: b.auto_feed.trigger_hunger_below, FeedTo: b.auto_feed.target_hunger,
+  FeedReservePercent: b.auto_feed.reserve_protected_food_fraction * 100,
 };
+assert.deepEqual([b.auto_feed.enabled, b.auto_feed.priority], [true, ['conservation', 'hungry', 'working', 'baby', 'other']]);
 assert.equal(b.age_activity.adult.production, 1);
 assert.deepEqual([b.age_activity.baby.build, b.age_activity.juvenile.build, b.age_activity.adult.build], [0, b.age_activity.juvenile.production, 1]);
 const starTable = (work, name, summary) => {

@@ -18,7 +18,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1;
+        const byte FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1;
         const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
@@ -59,7 +59,8 @@ namespace Dravio.Domain.State
             byte version = kind == State ? StateVersion : Original;
             if (item is IslandState island)
             {
-                if (island.Work.Projects.Count != 0) version = ProjectsVersion;
+                if (!island.Feeding.IsDefault) version = FeedingVersion;
+                else if (island.Work.Projects.Count != 0) version = ProjectsVersion;
                 else if (island.Work.Posts.Count != 0) version = WorkVersion;
                 else if (island.Specs.Items.Count != 0) version = SpecsVersion;
                 else if (island.Builds.Orders.Count != 0) version = BuildsVersion;
@@ -88,7 +89,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || kind == State && version >= StateVersion && version <= ProjectsVersion);
+            Check(version == Original || kind == State && version >= StateVersion && version <= FeedingVersion);
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -311,6 +312,11 @@ namespace Dravio.Domain.State
             if (_version >= BuildsVersion) Builds(s);
             if (_version >= SpecsVersion) Specs(s);
             if (_version >= WorkVersion) Work(s);
+            if (_version >= FeedingVersion)
+            {
+                Field(ref s.Feeding.Enabled); Field(ref s.Feeding.Below); Field(ref s.Feeding.To);
+                Check(s.Feeding.IsValid);
+            }
         }
 
         void Builds(IslandState s)
@@ -759,6 +765,7 @@ namespace Dravio.Domain.State
             d.Builds = s.Builds;
             d.Specs = s.Specs;
             d.Work = s.Work;
+            d.Feeding = s.Feeding;
             d.ActiveCap = s.ActiveCap;
             d.HatchSlots = s.HatchSlots;
             d.TutorialBush = s.TutorialBush;

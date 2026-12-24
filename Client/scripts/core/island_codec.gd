@@ -75,7 +75,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (9 if kind == KIND_STATE else 1):
+	if version < 1 or version > (10 if kind == KIND_STATE else 1):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -177,6 +177,10 @@ static func _island(r: WireReader, version: int) -> IslandState:
 		_work(r, s, s.work_posts)
 	if version >= 9:
 		_work(r, s, s.work_projects)
+	if version >= 10:
+		s.feed_enabled = r.flag()
+		s.feed_below = r.i32()
+		s.feed_to = r.i32()
 	return s
 
 

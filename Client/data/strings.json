@@ -2571,6 +2571,42 @@
   "Thoát Wings to Light?",
   "Quit Wings to Light?"
  ],
+ "ui.feed.below": [
+  "Ăn khi độ no dưới {n}",
+  "Eat when fullness is below {n}"
+ ],
+ "ui.feed.enabled": [
+  "Đàn rồng tự ăn khi đói",
+  "The herd eats when hungry"
+ ],
+ "ui.feed.off_hint": [
+  "Tắt thì bạn tự cho rồng ăn. Rồng đói làm việc kém đi một nửa.",
+  "When off, you feed the dragons yourself. Hungry dragons work at half strength."
+ ],
+ "ui.feed.open_off": [
+  "Tự cho ăn: Tắt",
+  "Auto-feed: Off"
+ ],
+ "ui.feed.open_on": [
+  "Tự cho ăn: Bật",
+  "Auto-feed: On"
+ ],
+ "ui.feed.reserve": [
+  "Luôn chừa lại {n} thức ăn trong kho.",
+  "Always leaves {n} food in store."
+ ],
+ "ui.feed.save": [
+  "Lưu",
+  "Save"
+ ],
+ "ui.feed.title": [
+  "Tự cho ăn",
+  "Automatic feeding"
+ ],
+ "ui.feed.to": [
+  "Ăn tới {n}",
+  "Eat up to {n}"
+ ],
  "ui.gate.birth": [
   "Năm sinh",
   "Year of birth"

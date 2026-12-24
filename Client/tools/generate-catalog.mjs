@@ -56,6 +56,7 @@ const quests = [
 ];
 const stages = data('pve_stages').filter(isP1), details = new Map(data('item_details').map(d => [d.id, d]));
 const gear = data('equipment_rules'), genetics = data('genetics_rules'), eggs = data('egg_storage_rules');
+const feeding = data('biology_rules').auto_feed;
 const progression = data('progression_rules'), learning = data('skill_learning_rules');
 // Mỗi loại nguồn một dòng, giữ màn thấp nhất. Nguồn chưa mở ở P1 (sự kiện, liên minh, tháp, tiến hóa, cốt truyện) không ghi.
 const itemSources = refs => {
@@ -112,6 +113,11 @@ const catalog = {
     rarities: gear.rarity_order,
     owned_cap: progression.dragon_roster_policy.ownership_cap_by_hq.map(row => row.owned_cap),
     era: hq.map(row => row.era),
+    auto_feed: {
+      below: feeding.trigger_hunger_below, to: feeding.target_hunger, reserve_percent: Math.round(feeding.reserve_protected_food_fraction * 100),
+      protection_base: data('resources').find(r => r.id === 'food').protection_base, protection_building: 'BLD_008',
+      protection_by_level: levels.filter(l => l.building_id === 'BLD_008').sort((x, y) => x.level - y.level).map(l => l.protection_each_resource),
+    },
     egg_base: eggs.base_slots, egg_max: eggs.max_slots, egg_per_two_nest_levels: eggs.slots_per_two_nest_levels,
     hatch_rarity: genetics.hatch.rarity_multipliers, hatch_min: genetics.hatch.base_seconds_by_size.small, hatch_max: genetics.hatch.max_seconds,
     breed: {
