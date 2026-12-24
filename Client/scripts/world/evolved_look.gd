@@ -12,14 +12,30 @@ const MANE: Array[float] = [-78.0, -40.0, 0.0, 40.0, 78.0]
 
 ## Theo màu, độ ngả nằm ở kênh alpha.
 static var _skins: Dictionary[Color, StandardMaterial3D] = {}
+## Đồ gắn thêm của mỗi hình, gộp một lưới bám nhiều xương để mỗi con rồng chỉ thêm một lượt vẽ.
+static var _extras: Dictionary[String, ArrayMesh] = {}
 
 
 static func dress(skeleton: Skeleton3D, body: MeshInstance3D, node: Catalog.Evolution) -> void:
 	if node == null:
 		return
 	body.material_override = _skin(body.material_override as StandardMaterial3D, node.accent, TINTS[node.tier - 1])
+	if not _extras.has(node.id):
+		_extras[node.id] = _extra(skeleton, node)
+	var worn: MeshInstance3D = MeshInstance3D.new()
+	worn.name = "Evolved"
+	worn.mesh = _extras[node.id]
+	worn.material_override = DecorModel.paint()
+	worn.skin = body.skin
+	skeleton.add_child(worn)
+	worn.skeleton = NodePath("..")
+
+
+static func _extra(skeleton: Skeleton3D, node: Catalog.Evolution) -> ArrayMesh:
+	var parts: Node3D = Node3D.new()
+	var bones: PackedInt32Array = []
 	var sharp: bool = node.branch == "assault"
-	var head: BoneAttachment3D = _on_bone(skeleton, "head")
+	var head: Node3D = _on_bone(parts, bones, skeleton, "head")
 	var grown: float = 1.0 + 0.3 * (node.tier - 1)
 	var second: Color = node.accent.lightened(0.45)
 	var crest: int = CRESTS[node.tier - 1]
@@ -35,13 +51,16 @@ static func dress(skeleton: Skeleton3D, body: MeshInstance3D, node: Catalog.Evol
 			MeshKit.cylinder(spoke, color, 0.1, 0.0, 0.46 * grown, Vector3(0, reach - 0.1 + 0.23 * (grown - 1.0), 0))
 		else:
 			MeshKit.ball(spoke, color, Vector3(0.27, 0.36 * grown, 0.1), Vector3(0, reach + 0.08 + 0.18 * (grown - 1.0), 0))
-	var tip: Node3D = _on_bone(skeleton, _last_tail(skeleton))
+	var tip: Node3D = _on_bone(parts, bones, skeleton, _last_tail(skeleton))
 	if sharp:
 		MeshKit.cylinder(tip, node.accent, 0.1 * grown, 0.0, 0.36 * grown, Vector3(0, 0.05, 0), Vector3(-35, 0, 0))
 	else:
 		MeshKit.ball(tip, node.accent, Vector3.ONE * 0.26 * grown, Vector3(0, 0.08, 0))
 	if node.tier > 1:
-		_mane(_on_bone(skeleton, _nape(skeleton)), node.accent, second, sharp)
+		_mane(_on_bone(parts, bones, skeleton, _nape(skeleton)), node.accent, second, sharp)
+	var made: ArrayMesh = DecorModel.merge(parts, bones)
+	parts.free()
+	return made
 
 
 static func _mane(nape: Node3D, main: Color, second: Color, sharp: bool) -> void:
@@ -71,10 +90,13 @@ static func _last_tail(skeleton: Skeleton3D) -> String:
 	return last
 
 
-static func _on_bone(skeleton: Skeleton3D, title: String) -> BoneAttachment3D:
-	var node: BoneAttachment3D = BoneAttachment3D.new()
-	node.bone_name = title
-	skeleton.add_child(node)
+## Chỗ gắn ở tư thế gốc của xương.
+static func _on_bone(parts: Node3D, bones: PackedInt32Array, skeleton: Skeleton3D, title: String) -> Node3D:
+	var bone: int = skeleton.find_bone(title)
+	var node: Node3D = Node3D.new()
+	node.transform = skeleton.get_bone_global_rest(bone)
+	parts.add_child(node)
+	bones.append(bone)
 	return node
 
 

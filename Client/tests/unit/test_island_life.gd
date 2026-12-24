@@ -182,3 +182,18 @@ func test_dragons_act_together() -> void:
 
 func _clip(view: DragonView) -> String:
 	return view._model._player.current_animation
+
+
+func test_a_big_herd_stays_on_dry_land() -> void:
+	var state: IslandState = _island()
+	var paths: IslandPaths = IslandPaths.new()
+	paths.refresh(state)
+	var nest: BuildingState = state.building_of_type(IslandState.NEST)
+	var first: Array[Vector3] = paths.homes(Vector2i(nest.x, nest.y), [], 3)
+	var all: Array[Vector3] = first.duplicate()
+	all.append_array(paths.homes(Vector2i(nest.x, nest.y), first, 37))
+	equal(all.size(), 40)
+	for i: int in all.size():
+		check(paths.is_free(IslandPaths.cell_of(all[i])), "home %d is taken or in the sea" % i)
+		for k: int in i:
+			check(all[i].distance_to(all[k]) >= IslandPaths.HOME_ROOM - 0.001, "homes %d and %d overlap" % [k, i])

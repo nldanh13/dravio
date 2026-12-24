@@ -34,6 +34,7 @@ Không muốn cài Android SDK thì tải `Dravio-apk-thu` trong lượt chạy 
 godot --headless --path Client --import                       # một lần sau khi tải mã
 godot --headless --path Client --quit                         # nạp project
 godot --headless --path Client res://tests/run_tests.tscn     # test GDScript
+xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path Client res://tests/scene_cost.tscn   # lượt vẽ và tam giác của đảo 40 rồng
 node Client/tools/check-live.mjs                              # hướng dẫn, xây, mất mạng, mở lại, với máy chủ thật
 node Client/tools/check-live.mjs --ui anh/                    # chơi bằng cú chạm và chụp ảnh
 node Client/tools/check-live.mjs --ui anh/ --lang en --size 1600x720 --cutout 90   # tiếng Anh, màn 20:9 có tai thỏ
