@@ -38,13 +38,16 @@ func _render(state: IslandState) -> void:
 		nests.add_child(_nest(job, claimable, 76.0 if count == 1 else 52.0))
 		if job != null and job.end_at <= Session.server_now():
 			claimable = false
+	var next: ResearchCatalog.Tech = ResearchRules.next_giving("hatch_slots", state)
+	if next != null:
+		nests.add_child(_locked_nest(next, state))
 	left.add_child(nests)
 	var sort: Button = null
 	if eggs.size() > 1:
 		sort = UiKit.tab(I18n.t("ui.hatch.sort", {"s": I18n.t("ui.hatch.sort." + _sort)}), false, _next_sort)
 	left.add_child(UiKit.section(I18n.t("ui.hatch.storage", {"c": str(HatchRules.egg_used(state)), "d": str(HatchRules.egg_cap(state))}), "", sort))
 	if eggs.is_empty():
-		left.add_child(UiKit.empty(Glyph.new("egg", Palette.PLANK, 120), I18n.t("ui.hatch.empty")))
+		left.add_child(UiKit.empty(Glyph.new("egg", Palette.PLANK, 120), I18n.t("ui.hatch.empty"), UiKit.button(I18n.t("ui.gear.go_pve"), Router.open.bind("pve")) if state.account.hq_level >= TodoRules.PVE_HQ else null))
 	else:
 		var grid: GridContainer = GridContainer.new()
 		grid.columns = 4
@@ -129,6 +132,20 @@ func _nest(job: JobState, first: bool, icon: float) -> Control:
 	var card: PanelContainer = UiKit.panel("CardPanel", line)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return card
+
+
+## Ô ấp kế tiếp còn khóa: nói rõ nghiên cứu nào mở nó và dẫn tới đó (S36 §3).
+static func _locked_nest(tech: ResearchCatalog.Tech, state: IslandState) -> Control:
+	var words: String = I18n.t("ui.hatch.slot_locked", {"tech": ResearchRules.name_of(tech.id)})
+	var line: HBoxContainer = UiKit.row(8)
+	line.add_child(Glyph.new("lock", Palette.PLANK, 36))
+	line.add_child(UiKit.paragraph(words, "SoftLabel", 90))
+	var ready: bool = state.building_of_type(ResearchCatalog.ACADEMY) != null
+	var node: Button = UiKit.cell(line, Router.open.bind("research", {"tech": tech.id}) if ready else Router.open.bind("build"), false, 8)
+	node.accessibility_name = words
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	node.size_flags_stretch_ratio = 0.6
+	return node
 
 
 func _egg(egg: EggState) -> Control:

@@ -18,6 +18,7 @@
 - Chạm thẻ chỉ số trong hồ sơ rồng để xem phần nào từ rồng, từ trang bị, từ phần cộng theo phần trăm (S32 §2.2).
 - Chọn một món trang bị thì thấy "Tấn công 84 → 94 ▲" trước khi mặc (S35 §3). Có phần cộng theo phần trăm thì ghi "≈" vì làm tròn; món có chỉ số phụ hoặc ngọc thì chưa xem trước được.
 - Máy chủ gửi thêm các phần này trong ảnh chụp đảo phiên bản 34, không ghi vào bản lưu.
+- Màn Ấp trứng: ô ấp còn khóa ghi rõ nghiên cứu nào mở nó và dẫn tới đó; kho trống có nút Tới PvE (S36 §3, §6).
 
 ## 24/12/2026 · Chỉ số chiến đấu thật, giọng rồng, câu hỏi thường gặp
 

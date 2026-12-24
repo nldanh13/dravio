@@ -224,3 +224,13 @@ static func _missing(tech: ResearchCatalog.Tech, before: ResearchState.Slot, sta
 		if not knows(id, tech.prerequisites[id], before, state):
 			return I18n.t("ui.research.needs", {"name": name_of(id), "n": str(tech.prerequisites[id])})
 	return ""
+
+
+## Nút đầu tiên còn cho thêm [param stat] mà chưa nghiên cứu hết; null nếu không còn hoặc nghiên cứu đang tắt.
+static func next_giving(stat: String, state: IslandState) -> ResearchCatalog.Tech:
+	if not state.research.enabled:
+		return null
+	for tech: ResearchCatalog.Tech in ResearchCatalog.p2().techs:
+		if tech.playable and state.research.level_of(tech.id) < tech.levels.size() and tech.effects.any(func(effect: ResearchCatalog.Effect) -> bool: return effect.stat == stat):
+			return tech
+	return null

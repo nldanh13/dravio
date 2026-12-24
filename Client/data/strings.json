@@ -5151,6 +5151,10 @@
   "+ Ô trống",
   "+ Empty nest"
  ],
+ "ui.hatch.slot_locked": [
+  "Mở bằng nghiên cứu {tech}",
+  "Opens with {tech} research"
+ ],
  "ui.hatch.slots": [
   "Ô ấp",
   "Nests"

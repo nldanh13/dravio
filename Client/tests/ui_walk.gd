@@ -986,6 +986,17 @@ func _hurry_research() -> void:
 	await _until(func() -> bool:
 		var slot: ResearchState.Slot = ResearchRules.slots(Session.state)[0]
 		return Session.state.item_count(item.id) < have and slot.end_at < job.end_at, "The speedup did not shorten the research")
+	Router.clear()
+	await _wait(0.3)
+	Router.open("hatch")
+	await _wait(0.4)
+	await _shot("hatch_locked")
+	var opener: ResearchCatalog.Tech = ResearchRules.next_giving("hatch_slots", Session.state)
+	await _press_named(I18n.t("ui.hatch.slot_locked", {"tech": ResearchRules.name_of(opener.id)}))
+	await _wait(0.4)
+	await _shot("hatch_research")
+	if Router.current() != "research":
+		_fail("A locked nest should lead to its research")
 
 
 ## Dời nông trại hai lần: bỏ giữa chừng thì về chỗ cũ, đặt xuống thì máy chủ giữ chỗ mới.
