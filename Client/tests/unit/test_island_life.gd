@@ -170,6 +170,39 @@ func test_homes_stay_on_land_when_the_nest_is_at_the_edge() -> void:
 		view.free()
 
 
+func test_large_herd_leaves_room_between_original_and_relocated_homes() -> void:
+	var state := _island()
+	state.land_step = Catalog.p1().land_steps.size() - 1
+	var nest := state.building_of_type(IslandState.NEST)
+	var paths := IslandPaths.new()
+	paths.refresh(state)
+	var inside := LandRules.area(state).grow(-1)
+	var herd: Dictionary[String, DragonView] = {}
+	var closest: float = INF
+	for i: int in 40:
+		var wanted := Vector3(nest.x - 1.6 - (i / 2) * 2.2, 0, -(nest.y + 1.8 - (i % 2) * 2.4))
+		var id := str(i)
+		var view := DragonView.new(_dragon(id), wanted, paths, herd)
+		var cell := IslandPaths.cell_of(view.home)
+		check(paths.is_free(cell) and inside.has_point(cell), "clear of obstacles and shoreline " + id)
+		for other: DragonView in herd.values():
+			closest = minf(closest, view.home.distance_to(other.home))
+		herd[id] = view
+	check(closest >= 2.0, "room for the closest pair, got %f" % closest)
+	for view: DragonView in herd.values():
+		view.free()
+
+
+func test_free_cell_next_to_a_relocated_home_can_still_be_too_close() -> void:
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var occupied: Array[Vector3] = [Vector3(25.5, 0, -39.5)]
+	var wanted := Vector3(25.0, 0, -38.4)
+	check(paths.is_free(IslandPaths.cell_of(wanted)), "the second row is free")
+	equal(paths.home_near(wanted, []), wanted, "keep the row when there is room")
+	check(paths.home_near(wanted, occupied).distance_to(occupied[0]) >= 2.0, "do not crowd the first dragon")
+
+
 func test_home_uses_the_last_free_cell_even_next_to_another_dragon() -> void:
 	var paths := IslandPaths.new()
 	var state := IslandState.new()
@@ -179,8 +212,7 @@ func test_home_uses_the_last_free_cell_even_next_to_another_dragon() -> void:
 	var corner := land.end - Vector2i.ONE
 	paths._solid.erase(corner)
 	paths._solid.erase(corner + Vector2i.LEFT)
-	var occupied: Dictionary[Vector2i, bool] = {}
-	occupied[corner + Vector2i.LEFT] = true
+	var occupied: Array[Vector3] = [RoadView.middle(corner + Vector2i.LEFT)]
 	var home := paths.home_near(RoadView.middle(land.position), occupied)
 	equal(home, RoadView.middle(corner), "only free spot is on the far edge")
 
@@ -260,7 +292,10 @@ func test_child_needs_a_clear_path_and_stops_short_on_a_short_walk() -> void:
 	var corner: Vector2i = LandRules.area(state).position
 	var herd: Dictionary[String, DragonView] = {}
 	var child: DragonView = DragonView.new(_dragon("child"), RoadView.middle(corner), paths, herd)
+	# Đặt đúng vào góc để thử đường đi bị chặn, dù chỗ nghỉ tự chọn tránh mép đảo.
+	child.home = RoadView.middle(corner)
 	var mum: DragonView = DragonView.new(_dragon("mum"), child.home + Vector3.RIGHT * 2, paths, herd)
+	mum.home = child.home + Vector3.RIGHT * 2
 	herd["child"] = child
 	herd["mum"] = mum
 	child.roaming = true

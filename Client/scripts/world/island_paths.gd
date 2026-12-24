@@ -4,6 +4,7 @@ extends RefCounted
 ## Chỉ để nhìn; máy chủ không biết rồng đứng ở đâu.
 
 const ROAD_WEIGHT: float = 0.35
+const HOME_ROOM: float = 2.0
 
 var _grid: AStarGrid2D = AStarGrid2D.new()
 var _land: Rect2i
@@ -64,19 +65,32 @@ func is_free(cell: Vector2i) -> bool:
 	return _land.has_point(cell) and not _solid.has(cell)
 
 
-## Tổ ở sát mép đảo hoặc có nhà mới chắn chỗ cũ. Ưu tiên chừa một ô giữa hai rồng.
-func home_near(wanted: Vector3, occupied: Dictionary[Vector2i, bool]) -> Vector3:
-	var origin := cell_of(wanted)
-	if is_free(origin) and not occupied.has(origin):
-		return wanted
-	var near: Dictionary[Vector2i, bool] = {}
-	for cell: Vector2i in occupied:
-		_fill(near, Rect2i(cell - Vector2i.ONE, Vector2i(3, 3)))
+## Hai hàng cạnh tổ không nằm đúng tâm ô như chỗ dự phòng. Đo từ vị trí thật của cả hai.
+func _home_rank(spot: Vector3, occupied: Array[Vector3], inside: Rect2i) -> int:
+	var cell := cell_of(spot)
+	var close := false
+	for other: Vector3 in occupied:
+		if spot.distance_squared_to(other) < HOME_ROOM * HOME_ROOM:
+			if cell == cell_of(other):
+				return 3
+			close = true
+	if close:
+		return 2
 	# Tránh hàng cây ven bờ và mái nhà che mặt rồng khi vẫn còn đất rộng.
-	var inside := _land.grow(-1)
-	var fringe: Dictionary[Vector2i, bool] = {}
+	if not inside.has_point(cell):
+		return 1
 	for area: Rect2i in _footprints.values():
-		_fill(fringe, area.grow(1))
+		if area.grow(1).has_point(cell):
+			return 1
+	return 0
+
+
+## Tổ ở sát mép đảo hoặc có nhà mới chắn chỗ cũ. Ưu tiên chừa một ô giữa hai rồng.
+func home_near(wanted: Vector3, occupied: Array[Vector3]) -> Vector3:
+	var origin := cell_of(wanted)
+	var inside := _land.grow(-1)
+	if is_free(origin) and _home_rank(wanted, occupied, inside) == 0:
+		return wanted
 	var center := origin.clamp(inside.position, inside.end - Vector2i.ONE)
 	var best := wanted
 	var best_rank: int = 4
@@ -90,12 +104,8 @@ func home_near(wanted: Vector3, occupied: Dictionary[Vector2i, bool]) -> Vector3
 				var cell := center + Vector2i(dx, dy)
 				if not is_free(cell):
 					continue
-				var rank: int = 0 if inside.has_point(cell) and not fringe.has(cell) else 1
-				if occupied.has(cell):
-					rank = 3
-				elif near.has(cell):
-					rank = 2
 				var spot := RoadView.middle(cell)
+				var rank := _home_rank(spot, occupied, inside)
 				var distance := spot.distance_squared_to(wanted)
 				if rank < best_rank or (rank == best_rank and distance < nearest):
 					best = spot

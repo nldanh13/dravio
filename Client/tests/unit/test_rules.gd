@@ -107,6 +107,66 @@ func test_welcome_tells_only_what_happened() -> void:
 		check(line.kind != WelcomeRules.Kind.DONE, "a job still running is not told")
 
 
+func test_welcome_names_an_event_once() -> void:
+	var state: IslandState = _state()
+	state.account.tutorial_done = true
+	state.festival.enabled = true
+	state.festival.week = 1
+	var monday: int = FestivalRules.start_of(FestivalRules.week_at(1782000000))
+	var visit: VisitLog = VisitLog.new()
+	visit.at = monday - 3600
+	var event: WelcomeRules.Line = WelcomeRules._new_event(state, visit, monday + 86400)
+	equal(event.text, I18n.t("ui.wb.event", {"name": FestivalRules.name_of(FestivalRules.week_at(monday))}))
+	check(Art.cosmetic(event.topic) != null, "the event has a picture")
+	visit.at = monday + 60
+	equal(WelcomeRules._new_event(state, visit, monday + 86400), null, "told once")
+	state.festival.enabled = false
+	visit.at = monday - 3600
+	equal(WelcomeRules._new_event(state, visit, monday + 86400), null, "nothing when the server has no events")
+
+
+func test_finished_and_drained_buildings() -> void:
+	var before: IslandState = IslandState.new()
+	var farm: BuildingState = BuildingState.new()
+	farm.id = "farm"
+	farm.type_id = "BLD_004"
+	farm.level = 1
+	farm.rate_per_hour_milli = 60000
+	farm.buffer_cap = 100
+	before.buildings.append(farm)
+	var job: JobState = JobState.new()
+	job.kind = JobState.Kind.BUILD
+	job.target_id = "farm"
+	job.target_level = 2
+	before.jobs.append(job)
+	var after: IslandState = IslandState.new()
+	var same: BuildingState = BuildingState.new()
+	same.id = "farm"
+	same.type_id = "BLD_004"
+	same.level = 1
+	same.rate_per_hour_milli = 60000
+	same.buffer_cap = 100
+	same.last_settled_at = 3600
+	after.buildings.append(same)
+	equal(BuildRules.finished(before, after).size(), 0, "a cancelled upgrade is not finished")
+	equal(BuildRules.drained(before, after, 3600), PackedStringArray(["farm"]))
+	equal(BuildRules.drained(after, after, 7200).size(), 0)
+	same.level = 2
+	equal(BuildRules.finished(before, after), PackedStringArray(["farm"]))
+
+
+func test_bag_search_and_order() -> void:
+	var state: IslandState = _state()
+	var items: Array[Catalog.Item] = BagRules.owned("all", state)
+	check(items.size() > 3, "the bag has something to look through")
+	var plain: String = HerdRules.fold(I18n.name_of(items[-1].name)).to_upper()
+	check(BagRules.view(items, plain, "type", {}, state).has(items[-1]), "found without accents")
+	equal(BagRules.view(items, "zzz", "type", {}, state).size(), 0)
+	var most: Array[Catalog.Item] = BagRules.view(items, "", "qty", {}, state)
+	check(state.item_count(most[0].id) >= state.item_count(most[-1].id), "the largest stack first")
+	equal(BagRules.view(items, "", "new", {items[-1].id: true} as Dictionary[String, bool], state)[0], items[-1], "new things first")
+
+
 func test_production_buffer() -> void:
 	var farm: BuildingState = BuildingState.new()
 	farm.rate_per_hour_milli = 600000
@@ -324,7 +384,7 @@ func test_offspring_forecast() -> void:
 
 
 func test_first_evolution() -> void:
-	equal(Catalog.p1().evolutions.size(), 60)
+	equal(Catalog.p1().evolutions.size(), 120)
 	for i: int in range(1, 31):
 		equal(EvolutionRules.branches("DRG_%03d" % i).size(), 2)
 	var state: IslandState = IslandState.new()
@@ -356,9 +416,9 @@ func test_first_evolution() -> void:
 	check(not EvolutionRules.can_start(dragon, guardian, state), "level")
 	dragon.level = 15
 	state.balances["food"] = 1499
-	equal(EvolutionRules.reason(dragon, state), I18n.t("ui.bld.short", {"what": "1 " + I18n.t("res.food").to_lower()}))
+	equal(EvolutionRules.reason(dragon, guardian, state), I18n.t("ui.bld.short", {"what": "1 " + I18n.t("res.food").to_lower()}))
 	state.balances["food"] = 1500
-	equal(EvolutionRules.refund(), {"food": 750, "gold": 500} as Dictionary[String, int])
+	equal(EvolutionRules.refund(guardian), {"food": 750, "gold": 500} as Dictionary[String, int])
 	var plain: int = EvolutionRules.level_cap(dragon)
 	state.evolution = EvolutionRules.Running.new()
 	state.evolution.dragon = "a"
@@ -380,6 +440,47 @@ func test_first_evolution() -> void:
 	equal(dragon.display_name("en"), "Bông", "a given name stays")
 	state.evolution_enabled = false
 	check(EvolutionRules.is_shown(dragon, state), "a form stays visible with the flag off")
+
+
+func test_second_evolution() -> void:
+	var state: IslandState = IslandState.new()
+	state.account.hq_level = 10
+	state.balances = {"food": 12000, "gold": 6000, "crystal": 200}
+	var first: Catalog.Evolution = EvolutionRules.branches("DRG_001")[0]
+	var second: Catalog.Evolution = EvolutionRules.following(first.id)
+	equal([second.id, second.tier, second.branch, EvolutionRules.following(second.id)], ["EVO_002", 2, first.branch, null], "the branch goes on")
+	var dragon: DragonState = DragonState.new()
+	dragon.id = "a"
+	dragon.species_id = "DRG_001"
+	dragon.level = 30
+	dragon.age = DragonState.Age.ADULT
+	var skill: DragonState.Skill = DragonState.Skill.new()
+	skill.id = "SKL_001"
+	skill.level = 3
+	dragon.skills.append(skill)
+	state.dragons.append(dragon)
+	state.evolution_enabled = true
+	state.second_forms_enabled = true
+	equal([EvolutionRules.choices(dragon).size(), EvolutionRules.can_start(dragon, second, state)], [2, false], "the first form comes first")
+	dragon.form = first.id
+	equal(EvolutionRules.choices(dragon), [second] as Array[Catalog.Evolution])
+	check(EvolutionRules.can_start(dragon, second, state), "ready")
+	state.second_forms_enabled = false
+	check(not EvolutionRules.can_start(dragon, second, state), "its own switch")
+	equal(CodexRules.shown_forms(state).size(), 60, "the book waits too")
+	state.second_forms_enabled = true
+	equal(CodexRules.shown_forms(state).size(), 120)
+	skill.level = 2
+	equal([EvolutionRules.needs(dragon, second, state)[-1].id, EvolutionRules.can_start(dragon, second, state)], ["skill", false])
+	skill.level = 3
+	dragon.age = DragonState.Age.JUVENILE
+	check(not EvolutionRules.can_start(dragon, second, state), "adults only")
+	dragon.age = DragonState.Age.ADULT
+	state.balances["crystal"] = 199
+	check(not EvolutionRules.can_start(dragon, second, state), "crystal is part of the price")
+	equal([EvolutionRules.refund(second)["crystal"], EvolutionRules.seconds(second)], [100, 43200])
+	dragon.form = second.id
+	equal([EvolutionRules.steps(dragon), EvolutionRules.attempts_left(dragon), EvolutionRules.gained(second.id, "atk"), EvolutionRules.choices(dragon).size()], [2, 1, 32, 0], "bonuses add up")
 
 
 func test_decorations() -> void:

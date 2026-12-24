@@ -50,7 +50,7 @@ func _render(state: IslandState) -> void:
 		left.add_child(UiKit.empty(Glyph.new("egg", Palette.PLANK, 120), I18n.t("ui.hatch.empty"), UiKit.button(I18n.t("ui.gear.go_pve"), Router.open.bind("pve")) if state.account.hq_level >= TodoRules.PVE_HQ else null))
 	else:
 		var grid: GridContainer = GridContainer.new()
-		grid.columns = 4
+		grid.columns = UiKit.columns(4)
 		grid.add_theme_constant_override("h_separation", 10)
 		grid.add_theme_constant_override("v_separation", 10)
 		for egg: EggState in eggs:

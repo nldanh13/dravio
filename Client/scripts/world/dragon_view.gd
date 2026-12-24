@@ -160,10 +160,10 @@ func is_idle() -> bool:
 
 
 func _pick_home(wanted: Vector3) -> Vector3:
-	var occupied: Dictionary[Vector2i, bool] = {}
+	var occupied: Array[Vector3] = []
 	for other: DragonView in _herd.values():
 		if other != self:
-			occupied[IslandPaths.cell_of(other.home)] = true
+			occupied.append(other.home)
 	return _paths.home_near(wanted, occupied)
 
 
