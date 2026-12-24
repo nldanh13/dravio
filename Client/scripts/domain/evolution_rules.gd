@@ -79,13 +79,13 @@ static func level_cap(dragon: DragonState) -> int:
 static func needs(dragon: DragonState, node: Catalog.Evolution, state: IslandState) -> Array[Need]:
 	var hq: int = int(_rules()["hq"])
 	var level: int = int(_rules()["level"])
-	var points: int = potential(dragon, node)
 	var gene: Dictionary[String, String] = {"name": GeneRules.name_of(node.gene), "n": str(node.least)}
+	var fit: Met = _fits(dragon, node)
 	return [
 		Need.new(I18n.t("ui.evo.need.hq", {"n": str(hq)}), _met(state.account.hq_level >= hq)),
 		Need.new(I18n.t("ui.evo.need.level", {"n": str(level)}), _met(dragon.level >= level)),
 		Need.new(I18n.t("ui.evo.need.age"), _met(dragon.age != DragonState.Age.BABY)),
-		Need.new(I18n.t("ui.evo.need.gene" if points >= 0 else "ui.evo.need.gene_unknown", gene), _met(points >= node.least) if points >= 0 else Met.UNKNOWN),
+		Need.new(I18n.t("ui.evo.need.gene_unknown" if fit == Met.UNKNOWN else "ui.evo.need.gene", gene), fit),
 	]
 
 
@@ -93,6 +93,17 @@ static func needs(dragon: DragonState, node: Catalog.Evolution, state: IslandSta
 static func potential(dragon: DragonState, node: Catalog.Evolution) -> int:
 	var known: int = GeneRules.value(dragon, node.gene)
 	return known if known >= 0 or not dragon.parent_ids.is_empty() else node.base
+
+
+## Khoảng ước lượng nằm hẳn một bên mức cần thì cũng đủ để trả lời.
+static func _fits(dragon: DragonState, node: Catalog.Evolution) -> Met:
+	var points: int = potential(dragon, node)
+	if points >= 0:
+		return _met(points >= node.least)
+	var ends: PackedInt32Array = GeneRules.hint(dragon, node.gene)
+	if ends.is_empty() or ends[0] < node.least and ends[1] >= node.least:
+		return Met.UNKNOWN
+	return _met(ends[0] >= node.least)
 
 
 ## Lý do chưa bắt đầu được, rỗng nếu được. Yêu cầu chưa đạt đã nằm trong danh sách nên chỉ khóa nút, không nhắc lại.

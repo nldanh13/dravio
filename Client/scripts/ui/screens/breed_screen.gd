@@ -186,8 +186,7 @@ func _potentials(info: VBoxContainer, a: DragonState, b: DragonState) -> void:
 	for gene: String in GeneRules.potentials():
 		var values: PackedStringArray = []
 		for dragon: DragonState in [a, b] as Array[DragonState]:
-			var points: int = GeneRules.value(dragon, gene)
-			values.append(str(points) if points >= 0 else "?")
+			values.append(GeneRules.value_text(dragon, gene))
 		info.add_child(UiKit.fact(GeneRules.name_of(gene), " · ".join(values)))
 	info.add_child(UiKit.paragraph(I18n.t("ui.gene.inherit_note"), "SoftLabel"))
 

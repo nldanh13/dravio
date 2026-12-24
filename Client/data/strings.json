@@ -3580,8 +3580,8 @@
   "View family tree"
  ],
  "ui.gene.unknown_note": [
-  "Dấu ? là gen chưa biết. Phân tích gen để xem.",
-  "? marks an unknown gene. Study it to see the value."
+  "Khoảng số hoặc dấu ? là gen chưa biết rõ. Phân tích gen để xem đúng số.",
+  "A range or ? marks a gene that is not fully known. Study it to see the exact value."
  ],
  "ui.gene.vfx": [
   "Hiệu ứng",
@@ -3596,8 +3596,8 @@
   "Work"
  ],
  "ui.gene.young_note": [
-  "Rồng trưởng thành sẽ lộ tiềm năng chiến đấu. Muốn biết sớm thì phân tích gen.",
-  "A dragon shows its combat potential once grown. Study its genes to know sooner."
+  "Rồng trưởng thành sẽ lộ đúng số tiềm năng chiến đấu. Muốn biết sớm thì phân tích gen.",
+  "A dragon shows its exact combat potential once grown. Study its genes to know sooner."
  ],
  "ui.godot.ach.breed_eggs": [
   "Nhà gây giống",
