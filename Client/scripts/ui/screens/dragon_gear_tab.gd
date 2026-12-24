@@ -39,10 +39,7 @@ func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: 
 			go = UiKit.button(I18n.t("ui.gear.go_pve"), Router.open.bind("pve"))
 		main.add_child(UiKit.empty(Glyph.of_gear(_slot, "Common", 96), I18n.t("ui.gear.empty") if state.gear.is_empty() else I18n.t("ui.gear.empty_list"), go))
 		return
-	var list: GridContainer = GridContainer.new()
-	list.columns = 2
-	list.add_theme_constant_override("h_separation", 10)
-	list.add_theme_constant_override("v_separation", 10)
+	var list: VBoxContainer = UiKit.column(8)
 	for item: GearState in items:
 		list.add_child(_card(dragon, state, item, item == picked))
 	main.add_child(_window.keep_scroll("gear_" + _slot, list))
@@ -77,13 +74,16 @@ func _slot_cell(dragon: DragonState, state: IslandState, slot: String) -> Contro
 func _card(dragon: DragonState, state: IslandState, item: GearState, chosen: bool) -> Control:
 	var def: Catalog.Gear = Catalog.p1().gear(item.def_id)
 	var line: HBoxContainer = UiKit.row(10)
-	line.add_child(Glyph.of_gear(def.slot, def.rarity, 52))
+	line.add_child(Glyph.of_gear(def.slot, def.rarity, 44))
+	var title: Label = UiKit.trimmed(UiKit.label("%s +%d" % [I18n.name_of(def.name), item.enhance], "NumberLabel"), 120)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(title)
 	var note: String = stat_text(def, item.enhance)
 	if item.dragon_id == dragon.id:
 		note = I18n.t("ui.gear.worn_here")
 	elif not item.dragon_id.is_empty():
 		note = Lineage.name_of(state, item.dragon_id)
-	line.add_child(UiKit.caption(I18n.name_of(def.name), UiKit.trimmed(UiKit.label("+%d · %s" % [item.enhance, note], "SoftLabel"))))
+	line.add_child(UiKit.label(note, "SoftLabel"))
 	var node: Button = UiKit.cell(line, _pick.bind(item.id), chosen, 10)
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return node

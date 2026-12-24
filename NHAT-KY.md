@@ -19,7 +19,7 @@
 
 ## 24/12/2026 · Chọn trang bị dễ hơn
 
-- Chọn một món trong tab Trang bị thì thấy ngay hơn hay kém món đang mặc bao nhiêu. Ô chưa có món nào thì có nút "Tới PvE" để đi kiếm.
+- Chọn một món trong tab Trang bị thì thấy ngay hơn hay kém món đang mặc bao nhiêu. Danh sách trong túi xếp một cột nên đọc được đủ tên và chỉ số. Ô chưa có món nào thì có nút "Tới PvE" để đi kiếm.
 
 ## 24/12/2026 · Tiến hóa bậc một
 
