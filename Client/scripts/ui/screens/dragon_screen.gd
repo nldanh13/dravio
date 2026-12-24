@@ -352,6 +352,14 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 	content.add_child(UiKit.panel("CardPanel", elements))
 
 	_potentials(content, dragon, state)
+	if TemperRules.is_known(dragon):
+		var temper: VBoxContainer = UiKit.column(8)
+		temper.add_child(UiKit.label(I18n.t("ui.gene.personality"), "HeadingLabel"))
+		var traits: VBoxContainer = UiKit.column(4)
+		for gene: String in TemperRules.GENES:
+			traits.add_child(_gene_fact(GeneRules.name_of(gene), TemperRules.text(dragon, gene)))
+		temper.add_child(traits)
+		content.add_child(UiKit.panel("CardPanel", temper))
 	var looks: PackedStringArray = GeneRules.known_looks(dragon)
 	if not looks.is_empty():
 		var look: VBoxContainer = UiKit.column(8)

@@ -61,7 +61,7 @@ node Client/tools/check-toolchain.mjs                         # đúng phiên b�
 
 ## Sửa hình rồng và công trình
 
-Màu, sừng, đuôi của từng loài nằm ở `tools/models/dragon_specs.gd`; công trình ở `tools/models/building_sculptor.gd`; chuyển động ở `tools/models/dragon_clips.gd`. Sửa xong chạy lại, có thể kèm mã để chỉ dựng vài model:
+Màu, sừng, đuôi của từng loài nằm ở `tools/models/dragon_specs.gd`, nét riêng (bờm, mang, cần đèn...) vẽ ở `tools/models/dragon_features.gd`; công trình ở `tools/models/building_sculptor.gd`; chuyển động ở `tools/models/dragon_clips.gd`. Sửa xong chạy lại, có thể kèm mã để chỉ dựng vài model:
 
 ```sh
 godot --headless --path Client -s res://tools/build_models.gd -- DRG_001 BLD_001
@@ -69,7 +69,7 @@ godot --headless --path Client -s res://tools/build_models.gd -- DRG_001 BLD_001
 
 Gen ngoại hình vẽ lên model lúc chơi: `scripts/world/gene_look.gd` và `shaders/dragon_genes.gdshader`. Model mang sẵn vùng màu ở alpha của màu đỉnh, chỗ trên thân ở UV, và hai xương `horns`, `tip` để kéo dài sừng và chót đuôi, hai xương `eyes`, `lids` để nhắm mắt; model của họa sĩ thay vào cũng cần những thứ này.
 
-Rồng đứng đâu, làm gì trên đảo: `domain/mood_rules.gd` (dáng theo trạng thái máy chủ), `world/island_paths.gd` (đường đi, chỗ làm), `world/dragon_view.gd` (hành vi).
+Rồng đứng đâu, làm gì trên đảo: `domain/mood_rules.gd` (dáng theo trạng thái máy chủ), `world/island_paths.gd` (đường đi, chỗ làm), `world/dragon_view.gd` (hành vi), `domain/kin_rules.gd` (ai là người nhà của ai), `domain/temper_rules.gd` (tính cách).
 
 Ảnh nhỏ của rồng đang nuôi chụp từ model này bằng `scripts/ui/portraits.gd`: gọi `UiKit.dragon(dragon, cỡ)` hoặc `Portraits.image(dragon, cỡ)`, không dùng `UiKit.portrait` (ảnh chung của loài).
 
