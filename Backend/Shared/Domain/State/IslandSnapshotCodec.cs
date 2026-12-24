@@ -18,7 +18,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1;
+        const byte ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1;
         const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
@@ -59,7 +59,8 @@ namespace Dravio.Domain.State
             byte version = kind == State ? StateVersion : Original;
             if (item is IslandState island)
             {
-                if (island.Work.Posts.Count != 0) version = WorkVersion;
+                if (island.Work.Projects.Count != 0) version = ProjectsVersion;
+                else if (island.Work.Posts.Count != 0) version = WorkVersion;
                 else if (island.Specs.Items.Count != 0) version = SpecsVersion;
                 else if (island.Builds.Orders.Count != 0) version = BuildsVersion;
                 else if (island.Research.HasData || view && island.Research.Enabled) version = ResearchVersion;
@@ -87,7 +88,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || kind == State && version >= StateVersion && version <= WorkVersion);
+            Check(version == Original || kind == State && version >= StateVersion && version <= ProjectsVersion);
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -334,11 +335,13 @@ namespace Dravio.Domain.State
 
         void Work(IslandState s)
         {
-            Map(s.Work.Posts, (ref WorkPost post) =>
+            Slot<WorkPost> slot = (ref WorkPost post) =>
             {
                 if (Reading) post = new WorkPost();
                 Field(ref post.DragonId); Field(ref post.Bonus);
-            });
+            };
+            Map(s.Work.Posts, slot);
+            if (_version >= ProjectsVersion) Map(s.Work.Projects, slot);
             s.Work.Check(s);
         }
 

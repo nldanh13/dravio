@@ -57,6 +57,8 @@ class Species extends RefCounted:
 	var source_previous: String = ""
 	## Sao hỗ trợ sản xuất, 1–5.
 	var work: int = 0
+	## Sao hỗ trợ xây, 1–5.
+	var build: int = 0
 
 class Family extends RefCounted:
 	var id: String = ""
@@ -174,6 +176,7 @@ func _init() -> void:
 		species.source_hq = to_int(row["source_hq"])
 		species.source_previous = str(row["source_previous"])
 		species.work = to_int(row["work"])
+		species.build = to_int(row["build"])
 		_species[species.id] = species
 		species_list.append(species)
 	for row: Dictionary in root["families"]:

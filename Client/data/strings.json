@@ -6299,6 +6299,10 @@
   "{name} đang nghỉ vì kho đầy",
   "{name} is resting: the store is full"
  ],
+ "ui.work.help_build": [
+  "Rồng giúp xây",
+  "Dragon helper"
+ ],
  "ui.work.helping": [
   "{name} đang giúp {p}",
   "{name} is helping {p}"
@@ -6351,6 +6355,10 @@
   "Rồng mệt thì con khỏe khác vào thay. Kho đầy thì rồng nghỉ, không tốn năng lượng.",
   "When it tires, a rested dragon takes over. A full store lets it rest for free."
  ],
+ "ui.work.rule_build": [
+  "Rồng mệt thì con khỏe khác vào thay, hoặc thợ tự làm tiếp. Xây xong rồng tự về.",
+  "When it tires, a rested dragon takes over or the builders go on alone. It comes home when the work is done."
+ ],
  "ui.work.scope": [
   "Minh họa theo loài và tuổi. Thử việc không tăng sản lượng, tốn năng lượng hay lưu phân công.",
   "Based on species and age. The preview uses no energy, adds no output and saves no assignment."
@@ -6358,6 +6366,10 @@
  "ui.work.sites": [
   "Chọn nơi làm việc",
   "Choose a workplace"
+ ],
+ "ui.work.sooner": [
+  "Còn {a} → {b}",
+  "{a} → {b} left"
  ],
  "ui.work.start": [
   "Cho vào làm",
@@ -6386,6 +6398,10 @@
  "ui.work.vitals": [
   "Độ no {satiety} · Năng lượng {energy}",
   "Fullness {satiety} · Energy {energy}"
+ ],
+ "ui.work.young": [
+  "Còn nhỏ, chưa giúp xây được",
+  "Too young to build"
  ],
  "ui.world.area.0": [
   "Vịnh Khởi Hành",

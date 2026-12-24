@@ -79,7 +79,9 @@ internal static class WorkforceTests
     {
         Commands(Path.Combine(root, "Giao việc"));
         Shifts(Path.Combine(root, "Ca làm"));
+        Builders(Path.Combine(root, "Giúp thợ"));
         SameAwayAsWatching(root);
+        LongBuildAway(root);
     }
 
     static void Commands(string directory)
@@ -209,6 +211,107 @@ internal static class WorkforceTests
         p.Assign("a", F);
         p.At(p.Now + 40 * Hour);
         Require(p.S.Dragon("a").Task == null && p.S.Work.Posts[F].DragonId == null && p.Of("BLD_004").RatePerHourMilli == plain, "starving");
+    }
+
+    static void Builders(string directory)
+    {
+        using var p = new Player(directory, Start);
+        Prepare(p.S, Start);
+        var S = p.S;
+        string H = p.Of(BuildingCatalog.Hq).Id, F = p.Of("BLD_004").Id;
+        foreach (string res in new[] { "gold", "food", "wood", "stone", "crystal" }) S.Balances[res] = 100000000;
+        void Help(string dragon, string building, string error = null) => p.Send(Workforce.BuildEndpoint, building, "dragon=" + dragon, error);
+        JobState Job() => p.S.BuildJobOn(H);
+
+        Help("a", H, "JOB_FINISHED");
+        p.Send(BuildingPresenter.UpgradeEndpoint, H);
+        long alone = Job().EndAt - p.Now;
+        Require(alone > 24 * Hour, "a long step");
+        Help("nobody", H, "NOT_OWNED");
+        Help("a", "nowhere", "NOT_OWNED");
+        p.S.Dragon("a").Age = AgeStage.Baby;
+        Help("a", H, "BIOLOGY_LOW");
+        p.S.Dragon("a").Age = AgeStage.Juvenile;
+        Require(Workforce.BuildBonusOf(p.S.Dragon("a")) == 1500, "young");
+        p.S.Dragon("a").Age = AgeStage.Adult;
+
+        // Three stars: 20% faster until tired after 13 h 20 min, then the builders alone (D04.22).
+        Help("a", H);
+        const long shift = 80 * Hour / 6;
+        Require(p.S.Dragon("a").Task.EndAt == p.Now + shift && Job().EndAt == p.Now + alone - shift / 5, "20% for one shift");
+        p.Assign("a", F, "DRAGON_BUSY");
+        byte[] save = IslandSnapshotCodec.Encode(p.S);
+        Require(save[4] == 9 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v9");
+        p.Reopen();
+
+        // Called home at half: half the gain stays.
+        p.At(p.Now + shift / 2);
+        p.Send(Workforce.RestEndpoint, "a");
+        Require(p.S.Work.Projects.Count == 0 && p.S.Dragon("a").Task == null && Math.Abs(Job().EndAt - (Start + alone - shift / 10)) <= 1, "gain kept");
+
+        // The strongest rested dragon follows a tired one: b (four stars, 25%).
+        long end = Job().EndAt;
+        Help("c", H); // two stars, 15%
+        long tired = p.S.Dragon("c").Task.EndAt, plan = Job().EndAt;
+        Require(Math.Abs(end - plan - (tired - p.Now) * 15 / 100) <= 1, "two stars");
+        DemoGrowth.SetSatiety(p.S.Dragon("b"), 100);
+        p.At(tired);
+        Require(p.S.Work.Projects[H].DragonId == "b" && p.S.Dragon("c").Task == null && Job().EndAt < plan, "next shift");
+
+        // A cancelled step sends the dragon home.
+        p.Send("UI_building_cancel", null, $"job_id={Job().Id}&preview_id=local");
+        Require(p.S.Work.Projects.Count == 0 && p.S.Dragon("b").Task == null, "cancelled");
+
+        // A short step: done 20% sooner, and the dragon is free that second.
+        p.Of("BLD_004").Level = 5;
+        p.Send(BuildingPresenter.UpgradeEndpoint, F);
+        alone = p.S.BuildJobOn(F).EndAt - p.Now;
+        p.S.Dragon("b").Energy = 100;
+        DemoGrowth.SetSatiety(p.S.Dragon("b"), 100);
+        Help("b", F);
+        end = p.S.BuildJobOn(F).EndAt;
+        Require(end - p.Now == (alone * 100 + 124) / 125, "25% faster");
+        p.At(end - 1);
+        Require(p.S.Dragon("b").Task != null, "still at it");
+        p.At(end);
+        Require(p.Of("BLD_004").Level == 6 && p.S.Dragon("b").Task == null && p.S.Work.Projects.Count == 0, "done together");
+    }
+
+    /// <summary>A long step helped by changing dragons ends at the same second whether the player watches or not.</summary>
+    static void LongBuildAway(string root)
+    {
+        Player Begin(string name)
+        {
+            var p = new Player(Path.Combine(root, name), Start);
+            Prepare(p.S, Start);
+            foreach (string res in new[] { "gold", "food", "wood", "stone", "crystal" }) p.S.Balances[res] = 100000000;
+            p.Of(BuildingCatalog.Hq).Level = p.S.Account.HqLevel = 17;
+            p.S.Dragon("c").Age = AgeStage.Baby;
+            p.Send(BuildingPresenter.UpgradeEndpoint, p.Of(BuildingCatalog.Hq).Id);
+            p.Send(Workforce.BuildEndpoint, p.Of(BuildingCatalog.Hq).Id, "dragon=a");
+            return p;
+        }
+        using var watching = Begin("Xây lúc ngồi xem");
+        JobState Job() => watching.S.BuildJobOn(watching.Of(BuildingCatalog.Hq).Id);
+        long end = 0, helpers = 0;
+        string last = null;
+        while (Job() != null)
+        {
+            end = Job().EndAt;
+            string now = watching.S.Work.Projects.Values.Single().DragonId;
+            if (now != null && now != last) helpers++;
+            last = now;
+            watching.At(Math.Min(end, watching.Now + 1201));
+        }
+        Require(helpers >= 3, "several shifts");
+        using var away = Begin("Xây lúc đi vắng");
+        away.At(end - 2);
+        Require(away.S.Account.HqLevel == 17, "not earlier");
+        away.At(end + 2);
+        watching.At(end + 2);
+        Require(away.S.Account.HqLevel == 18 && away.S.Work.Projects.Count == 0, "not later");
+        string Herd(Player p) => string.Join(" ", p.S.Dragons.Select(d => $"{d.Id}:{d.Age}/{d.Satiety}/{d.Energy}/{d.Task?.Kind}"));
+        Require(Herd(away) == Herd(watching), $"{Herd(away)} is not {Herd(watching)}");
     }
 
     /// <summary>One jump over four days gives the same island as looking in every few minutes.</summary>

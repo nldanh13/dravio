@@ -5,23 +5,24 @@ using Rules = Dravio.Domain.State.DemoGrowthCatalog;
 
 namespace Dravio.Domain.State
 {
-    /// <summary>One building the player wants a dragon to help at. It stays until the player ends it.</summary>
+    /// <summary>One place the player wants a dragon to help at. In production it stays until the player ends it, in construction until the step is done.</summary>
     public sealed class WorkPost
     {
         /// <summary>Null while every dragon that could step in is busy, hungry or resting.</summary>
         public string DragonId;
-        /// <summary>What the dragon adds to production now, in hundredths of a percent.</summary>
+        /// <summary>What the dragon adds to production or building speed now, in hundredths of a percent.</summary>
         public int Bonus;
     }
 
     /// <summary>
-    /// Dragons helping production (D11.19–24, D05-Detail §5, D06-Detail §2–3). A dragon works until it is tired,
+    /// Dragons helping production (D11.19–24) and builders (D04.20–23), with D05-Detail §5 and D06-Detail §2–3. A dragon works until it is tired,
     /// then a rested one takes over (D11.22). A full buffer costs no energy (D24.09). Waking a tired dragon at
     /// 75% strength (D06-Detail §3) is not offered: the player can send dragons from 40 energy.
     /// </summary>
     public sealed class Workforce
     {
-        public const string AssignEndpoint = "dragon.assign_task", RestEndpoint = "dragon.rest", Kind = "production";
+        public const string AssignEndpoint = "dragon.assign_task", RestEndpoint = "dragon.rest",
+            BuildEndpoint = "building.assign_dragon", Kind = "production", BuildKind = "build";
         /// <summary><see cref="DragonTask.EndAt"/> while the buffer is full: the shift stands still.</summary>
         public const long Waiting = long.MaxValue;
         public const int AssignEnergy = 40;
@@ -30,24 +31,45 @@ namespace Dravio.Domain.State
         /// <summary>By building id.</summary>
         public readonly Dictionary<string, WorkPost> Posts = new Dictionary<string, WorkPost>();
 
-        internal static bool Handles(string endpoint) => endpoint is AssignEndpoint or RestEndpoint;
+        /// <summary>Building steps with a helping dragon, by building id.</summary>
+        public readonly Dictionary<string, WorkPost> Projects = new Dictionary<string, WorkPost>();
+
+        internal static bool Handles(string endpoint) => endpoint is AssignEndpoint or RestEndpoint or BuildEndpoint;
 
         internal int Bonus(string building) => Posts.TryGetValue(building, out var post) ? post.Bonus : 0;
 
         /// <summary>Hundredths of a percent: 10% a star, less while young or hungry.</summary>
         public static int BonusOf(DragonState d) =>
-            1000 * Rules.ProductionStars(d.SpeciesId) *
-            (d.Age == AgeStage.Baby ? Rules.BabyPercent : d.Age == AgeStage.Juvenile ? Rules.JuvenilePercent : 100) / 100 *
-            (d.Satiety < Rules.ConservationBelow ? 0 : d.Satiety < Rules.HungryBelow ? Rules.HungryPercent : 100) / 100;
+            Fed(d, 1000 * Rules.ProductionStars(d.SpeciesId) *
+                (d.Age == AgeStage.Baby ? Rules.BabyPercent : d.Age == AgeStage.Juvenile ? Rules.JuvenilePercent : 100) / 100);
+
+        /// <summary>Hundredths of a percent: 10% to 30% faster (D24.07). Babies cannot build.</summary>
+        public static int BuildBonusOf(DragonState d)
+        {
+            int stars = Rules.BuildStars(d.SpeciesId);
+            return stars == 0 || d.Age == AgeStage.Baby ? 0
+                : Fed(d, (500 + 500 * stars) * (d.Age == AgeStage.Juvenile ? Rules.JuvenilePercent : 100) / 100);
+        }
+
+        static int Fed(DragonState d, int bonus) =>
+            bonus * (d.Satiety < Rules.ConservationBelow ? 0 : d.Satiety < Rules.HungryBelow ? Rules.HungryPercent : 100) / 100;
 
         internal string Execute(IslandState s, string endpoint, string target, string payload, long now)
         {
             if (!s.Account.TutorialDone) return "FEATURE_LOCKED";
-            const string key = "building=";
-            string building = payload?.StartsWith(key, StringComparison.Ordinal) == true ? payload.Substring(key.Length) : null;
+            if (endpoint == BuildEndpoint) return Help(s, target, Value(payload, "dragon="), now);
+            string building = Value(payload, "building=");
             var d = string.IsNullOrEmpty(target) ? null : s.Dragon(target);
             if (endpoint == RestEndpoint)
             {
+                string project = d?.Task?.Kind == BuildKind ? d.Task.BuildingId : string.IsNullOrEmpty(target) ? Value(payload, "project=") : null;
+                if (project != null)
+                {
+                    if (!Projects.ContainsKey(project)) return "TARGET_INVALID";
+                    Staff(s, project, null, now);
+                    Projects.Remove(project);
+                    return null;
+                }
                 // Without a dragon the building itself is named: its post may be empty right now.
                 if (!string.IsNullOrEmpty(target))
                 {
@@ -73,6 +95,85 @@ namespace Dravio.Domain.State
             return null;
         }
 
+        static string Value(string payload, string key) =>
+            payload?.StartsWith(key, StringComparison.Ordinal) == true ? payload.Substring(key.Length) : null;
+
+        string Help(IslandState s, string building, string dragon, long now)
+        {
+            var b = string.IsNullOrEmpty(building) ? null : s.Building(building);
+            var d = string.IsNullOrEmpty(dragon) ? null : s.Dragon(dragon);
+            if (b == null || d == null) return "NOT_OWNED";
+            if (s.BuildJobOn(b.Id) == null) return "JOB_FINISHED";
+            if (d.Task != null || d.Evolving) return "DRAGON_BUSY";
+            if (d.Growth == null || d.Energy < AssignEnergy || d.Satiety < Rules.HungryBelow || BuildBonusOf(d) == 0) return "BIOLOGY_LOW";
+            if (!Projects.ContainsKey(b.Id)) Projects[b.Id] = new WorkPost();
+            Staff(s, b.Id, d, now);
+            return null;
+        }
+
+        /// <summary>
+        /// Puts a dragon on a building step, or nobody, and moves the end of the step. The end always assumes that the
+        /// helper stops when tired and that nobody follows, so it only ever gets closer when someone does.
+        /// </summary>
+        void Staff(IslandState s, string building, DragonState d, long at)
+        {
+            var post = Projects[building];
+            var job = s.BuildJobOn(building);
+            var old = s.Dragon(post.DragonId);
+            // Time the builders would still need alone. Read from the end, so speed-up items used meanwhile count.
+            long tired = old == null ? at : Math.Max(at, old.Task.EndAt);
+            long left = Math.Max(0, job.EndAt - at);
+            if (old != null) left = With(s, post.Bonus, Math.Min(left, tired - at)) + Math.Max(0, job.EndAt - tired);
+            if (d != old)
+            {
+                Home(s, post);
+                if (d != null)
+                {
+                    post.DragonId = d.Id;
+                    d.Task = new DragonTask
+                    {
+                        Kind = BuildKind, BuildingId = building, BuildingName = job.BuildingName, EndAt = at + DemoGrowth.ShiftSeconds(d, true)
+                    };
+                }
+            }
+            post.Bonus = d == null ? 0 : BuildBonusOf(d);
+            if (d == null) { job.EndAt = at + left; return; }
+            long shift = d.Task.EndAt - at, done = With(s, post.Bonus, shift);
+            long basis = 10000 + 100 * s.Research.Total("build_speed");
+            job.EndAt = at + (done >= left ? (left * basis + basis + post.Bonus - 1) / (basis + post.Bonus) : shift + left - done);
+        }
+
+        /// <summary>What builders alone would need for the work done in this time: helper and research add up (D04-Detail §2.3).</summary>
+        static long With(IslandState s, int bonus, long seconds)
+        {
+            long basis = 10000 + 100 * s.Research.Total("build_speed");
+            return seconds * (basis + bonus) / basis;
+        }
+
+        bool AdvanceProjects(IslandState s, long at)
+        {
+            if (Projects.Count == 0) return false;
+            bool changed = false;
+            foreach (string id in new List<string>(Projects.Keys))
+            {
+                var post = Projects[id];
+                if (s.BuildJobOn(id) == null)
+                {
+                    Home(s, post);
+                    Projects.Remove(id);
+                    changed = true;
+                    continue;
+                }
+                var d = s.Dragon(post.DragonId);
+                if (d != null && (d.Satiety < Rules.ConservationBelow || d.Task.EndAt <= at)) d = null;
+                d ??= Pick(s, true);
+                if (d?.Id == post.DragonId && (d == null || BuildBonusOf(d) == post.Bonus)) continue;
+                Staff(s, id, d, at);
+                changed = true;
+            }
+            return changed;
+        }
+
         /// <summary>
         /// The next moment a helper changes what a building makes, or 0. Always later than the time the dragons
         /// were last settled to, so the caller can step through a long absence.
@@ -81,19 +182,31 @@ namespace Dravio.Domain.State
         {
             long next = 0;
             bool vacant = false;
+            int hunger = s.Research.Total("hunger_decay");
             void Add(long at, long after) { if (at > after && at != long.MaxValue && (next == 0 || at < next)) next = at; }
+            void Changes(DragonState d, long last)
+            {
+                Add(d.Task.EndAt, last);
+                Add(DemoGrowth.NextAt(d), last);
+                foreach (int band in new[] { Rules.HungryBelow, Rules.ConservationBelow })
+                    if (d.Satiety >= band) Add(last + DemoGrowth.SecondsUntilSatiety(d, band - 1, hunger), last);
+            }
+            foreach (var pair in Projects)
+            {
+                var d = s.Dragon(pair.Value.DragonId);
+                var job = s.BuildJobOn(pair.Key);
+                if (job != null) Add(job.EndAt, d == null ? 0 : DemoGrowth.SettledAt(d));
+                if (d == null) vacant = true;
+                else Changes(d, DemoGrowth.SettledAt(d));
+            }
             foreach (var pair in Posts)
             {
                 var b = s.Building(pair.Key);
                 var d = s.Dragon(pair.Value.DragonId);
                 if (d == null) { vacant = true; continue; }
                 long last = DemoGrowth.SettledAt(d);
-                int hunger = s.Research.Total("hunger_decay");
-                Add(d.Task.EndAt, last);
-                Add(DemoGrowth.NextAt(d), last);
+                Changes(d, last);
                 if (d.Task.EndAt != Waiting) Add(BuildingPresenter.FullAt(b, last), last);
-                foreach (int band in new[] { Rules.HungryBelow, Rules.ConservationBelow })
-                    if (d.Satiety >= band) Add(last + DemoGrowth.SecondsUntilSatiety(d, band - 1, hunger), last);
                 // The new level writes its plain rate, so the bonus goes back on at that second.
                 var job = s.BuildJobOn(b.Id);
                 if (job != null) Add(job.EndAt, last);
@@ -108,7 +221,7 @@ namespace Dravio.Domain.State
         /// <summary>Ends shifts, sends rested dragons in and rewrites the rates. The dragons must already be settled to <paramref name="at"/>.</summary>
         internal bool Advance(IslandState s, long at)
         {
-            bool changed = false;
+            bool changed = AdvanceProjects(s, at);
             foreach (var pair in Posts)
             {
                 var b = s.Building(pair.Key);
@@ -125,7 +238,7 @@ namespace Dravio.Domain.State
                 }
                 if (post.DragonId == null && !full)
                 {
-                    var next = Pick(s);
+                    var next = Pick(s, false);
                     if (next != null) { Start(s, b, post, next, at); changed = true; }
                 }
                 d = s.Dragon(post.DragonId);
@@ -140,12 +253,16 @@ namespace Dravio.Domain.State
         static bool Free(DragonState d) => d.Task == null && !d.Evolving && d.Growth != null && d.Satiety >= Rules.HungryBelow;
 
         /// <summary>The strongest rested dragon, then the one with most energy.</summary>
-        static DragonState Pick(IslandState s)
+        static DragonState Pick(IslandState s, bool build)
         {
             DragonState best = null;
+            int most = 0;
             foreach (var d in s.Dragons)
-                if (Free(d) && d.Energy >= Rules.RotateMin &&
-                    (best == null || (BonusOf(d), d.Energy).CompareTo((BonusOf(best), best.Energy)) > 0)) best = d;
+            {
+                if (!Free(d) || d.Energy < Rules.RotateMin) continue;
+                int bonus = build ? BuildBonusOf(d) : BonusOf(d);
+                if (bonus > most || best != null && bonus == most && d.Energy > best.Energy) (best, most) = (d, bonus);
+            }
             return best;
         }
 
@@ -163,7 +280,7 @@ namespace Dravio.Domain.State
         static void Home(IslandState s, WorkPost post)
         {
             var d = s.Dragon(post.DragonId);
-            if (d?.Task?.Kind == Kind) d.Task = null;
+            if (d?.Task?.Kind is Kind or BuildKind) d.Task = null;
             post.DragonId = null;
         }
 
@@ -177,6 +294,13 @@ namespace Dravio.Domain.State
 
         internal void Check(IslandState s)
         {
+            foreach (var pair in Projects)
+            {
+                IslandSnapshotCodec.Check(s.BuildJobOn(pair.Key) != null && pair.Value != null && pair.Value.Bonus >= 0 && pair.Value.Bonus <= MaxBonus);
+                if (pair.Value.DragonId == null) { IslandSnapshotCodec.Check(pair.Value.Bonus == 0); continue; }
+                var d = s.Dragon(pair.Value.DragonId);
+                IslandSnapshotCodec.Check(d?.Growth != null && d.Task?.Kind == BuildKind && d.Task.BuildingId == pair.Key && d.Task.EndAt > 0 && d.Task.EndAt != Waiting);
+            }
             foreach (var pair in Posts)
             {
                 var b = s.Building(pair.Key);

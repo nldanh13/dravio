@@ -13,12 +13,18 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Rồng giúp xây
+
+- Việc đang xây hoặc nâng có nút "Rồng giúp xây" (D04.20–23): nhanh thêm 10% tới 30% theo sao, cộng với nghiên cứu. Rồng non chưa giúp được, thiếu niên ba phần tư, rồng đói một nửa.
+- Rồng tốn 6 năng lượng mỗi giờ. Mệt thì con khỏe khác vào thay, không có con nào thì thợ làm tiếp. Xây xong hoặc hủy việc thì rồng tự về; gọi về giữa chừng vẫn giữ phần đã nhanh hơn.
+- Thanh trên cùng tự thu gọn khi màn hẹp và chữ lớn, để nút Cài đặt không bị đẩy ra ngoài lúc đang xây. Bản lưu lên phiên bản 9 khi có rồng giúp xây.
+
 ## 24/12/2026 · Rồng giúp việc và đặt tên rồng
 
 - Thẻ công trình sản xuất có nút "Giao rồng" (D11.19–24). Mỗi sao làm việc của loài thêm 10% sản lượng; rồng non giúp một nửa, thiếu niên ba phần tư, rồng đói một nửa (D05-Detail §5, D06-Detail). Cộng với nghiên cứu và chuyên môn, vẫn không quá 100%.
 - Rồng làm tới khi còn 20 năng lượng (đầy thì được 16 giờ), rồi con khỏe nhất đang rảnh tự vào thay. Không còn con nào đủ khỏe thì chỗ làm đợi con hồi tới 60. Kho công trình đầy thì rồng nghỉ, không tốn năng lượng. Đi vắng nhiều ngày cũng tính đúng từng ca.
 - Hồ sơ rồng có nút "Gọi về" và "Đổi tên". Đổi tên miễn phí, cùng luật với tên thủ lĩnh, để trống thì về tên loài; Duy Anh duyệt ngày 24/12. Chưa có bộ lọc từ cấm: phải thêm trước khi người chơi khác thấy tên này.
-- Chưa làm: rồng giúp xây (D04.20), bắt rồng mệt làm với 75% sức. Bản lưu lên phiên bản 8 khi có rồng được giao việc.
+- Chưa làm: bắt rồng mệt làm với 75% sức. Bản lưu lên phiên bản 8 khi có rồng được giao việc.
 
 ## 24/12/2026 · Dời công trình, hủy xây, tốc độ khai thác
 

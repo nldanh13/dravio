@@ -48,6 +48,19 @@ func test_helpers() -> void:
 	var plain: float = Catalog.p1().building("BLD_004").level(farm.level).rate
 	equal(WorkRules.rate(farm, 3000, state), int(plain * 1.3), "rate with a helper")
 	equal(WorkRules.rate(farm, 90000, state), int(plain * 2), "never more than double")
+	var builder: int = 500 + 500 * Catalog.p1().species(dragon.species_id).build
+	dragon.satiety = 100
+	equal(WorkRules.build_bonus(dragon), builder * 3 / 4, "young builder")
+	dragon.age = DragonState.Age.ADULT
+	equal(WorkRules.build_bonus(dragon), builder, "builder")
+	var job: JobState = _job("JOB_1", JobState.Kind.UPGRADE, NOW + 1000)
+	dragon.energy = 100
+	equal(WorkRules.end_with(job, dragon, NOW, state), NOW + ceili(1000 * 10000.0 / (10000 + builder)), "short work")
+	dragon.energy = 26
+	job.end_at = NOW + 100000
+	equal(WorkRules.end_with(job, dragon, NOW, state), NOW + 100000 - 3600 * builder / 10000, "one hour of help")
+	dragon.age = DragonState.Age.BABY
+	equal(WorkRules.block(dragon, true), "ui.work.young")
 	check(WorkRules.candidates(farm.id, state).size() == state.dragons.size(), "everyone on the island is listed")
 
 

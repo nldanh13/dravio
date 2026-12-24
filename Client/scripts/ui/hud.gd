@@ -16,6 +16,8 @@ var _counts: Dictionary[String, Label] = {}
 var _balances: Dictionary[String, int] = {}
 var _cells: Dictionary[String, Control] = {}
 var _builders: Label
+var _top: HBoxContainer
+var _resources: HBoxContainer
 var _builder_strip: Control
 var _tick: Timer
 var _goal: Button
@@ -101,12 +103,33 @@ func _refresh_builders() -> void:
 	_builders.text = "%s %d/%d" % [I18n.t("ui.hud.builders"), state.free_builders(), state.account.builders_owned]
 	if left == 0:
 		_tick.stop()
+	else:
+		_builders.text += " · " + I18n.countdown(left)
+		if not state.build_orders.is_empty():
+			_builders.text += " · " + I18n.t("ui.queue.hud", {"n": str(state.build_orders.size())})
+		if _tick.is_stopped():
+			_tick.start(1.0)
+	_fit_top()
+
+
+## Màn hẹp hoặc chữ lớn: các tài nguyên đứng sát lại, còn thiếu chỗ nữa thì bớt chữ "Thợ" để nút Cài đặt không ra ngoài màn.
+func _fit_top() -> void:
+	_resources.add_theme_constant_override("separation", 20)
+	if _top_fits():
 		return
-	_builders.text += " · " + I18n.countdown(left)
-	if not state.build_orders.is_empty():
-		_builders.text += " · " + I18n.t("ui.queue.hud", {"n": str(state.build_orders.size())})
-	if _tick.is_stopped():
-		_tick.start(1.0)
+	_resources.add_theme_constant_override("separation", 8)
+	if not _top_fits():
+		_builders.text = _builders.text.trim_prefix(I18n.t("ui.hud.builders") + " ")
+
+
+## Đo thẳng từng phần vì hai dải nằm trong nút, nút chỉ biết bề rộng mới sau một lượt xếp.
+func _top_fits() -> bool:
+	var width: float = 0.0
+	for part: Control in _top.get_children():
+		var inner: Control = part.get_child(0) if part.get_child_count() > 0 and part.get_child(0) is PanelContainer else part
+		width += inner.get_combined_minimum_size().x
+	width += _top.get_theme_constant("separation") * (_top.get_child_count() - 1)
+	return width <= _top.size.x or _top.size.x <= 0.0
 
 
 ## Việc đáng làm nhất ngay lúc này; hết việc thì nhiệm vụ gần xong nhất. Gọi lại khi có công trình vừa đầy.
@@ -154,6 +177,7 @@ func _build_top() -> void:
 	line.offset_left = 16
 	line.offset_right = -16
 	line.offset_top = 12
+	_top = line
 	var leader: HBoxContainer = UiKit.row(10)
 	_portrait = UiKit.image(null, 60)
 	leader.add_child(_ringed(_portrait))
@@ -183,6 +207,7 @@ func _build_top() -> void:
 		cell.tooltip_text = I18n.t("res." + id)
 		_cells[id] = cell
 		cells.add_child(cell)
+	_resources = cells
 	var strip: PanelContainer = _strip(cells)
 	var ledger: Button = UiKit.button("", Router.open.bind("ledger"), "GhostButton")
 	ledger.accessibility_name = I18n.t("ui.ledger.title")

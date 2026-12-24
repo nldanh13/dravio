@@ -88,7 +88,7 @@ func _draw_building(id: String) -> void:
 		if SpecRules.is_open(building, state):
 			extras.add_child(_spec_button(building, state))
 		if WorkRules.is_open(building, state):
-			extras.add_child(_helper_button(building, state))
+			extras.add_child(_helper_button(building, state.work_posts.get(building.id) as WorkPost, false, state))
 		extras.add_child(UiKit.button(I18n.t("ui.godot.move"), move_wanted.emit.bind(id)))
 		info.add_child(extras)
 	var job: JobState = state.construction_job(id)
@@ -108,6 +108,10 @@ func _draw_building(id: String) -> void:
 		var progress: HBoxContainer = UiKit.row()
 		progress.add_child(UiKit.bar(1.0 - float(left) / span, I18n.t("ui.godot.time_left", {"t": I18n.countdown(left)})))
 		if not free_end and state.account.tutorial_done:
+			(progress.get_child(0) as Control).custom_minimum_size.x = 200
+			var helper: Button = _helper_button(building, state.work_projects.get(id) as WorkPost, true, state)
+			helper.size_flags_horizontal = Control.SIZE_FILL
+			progress.add_child(helper)
 			progress.add_child(UiKit.button(I18n.t("ui.bld.cancel"), Router.open.bind("cancel_build", {"id": id})))
 		info.add_child(progress)
 		_tick.start(1.0)
@@ -152,14 +156,13 @@ func _spec_button(building: BuildingState, state: IslandState) -> Button:
 
 
 ## Tên rồng đang giúp và phần thêm, hoặc lời mời giao việc.
-func _helper_button(building: BuildingState, state: IslandState) -> Button:
-	var text: String = I18n.t("ui.work.assign")
-	if state.work_posts.has(building.id):
-		var post: WorkPost = state.work_posts[building.id]
+func _helper_button(building: BuildingState, post: WorkPost, project: bool, state: IslandState) -> Button:
+	var text: String = I18n.t("ui.work.help_build" if project else "ui.work.assign")
+	if post != null:
 		var dragon: DragonState = state.dragon(post.dragon_id)
 		text = I18n.t("ui.work.resting") if dragon == null else "%s %s" % [dragon.display_name(I18n.locale), WorkRules.percent_text(post.bonus)]
 	# Tên người chơi đặt có thể dài, nên nút này co chữ thay vì đẩy thẻ ra ngoài màn.
-	return UiKit.flexible(UiKit.button(text, Router.open.bind("helper", {"id": building.id})), 210)
+	return UiKit.flexible(UiKit.button(text, Router.open.bind("helper", {"id": building.id, "project": project})), 210)
 
 
 ## Thợ đang bận: giá và giờ của cấp xếp tiếp theo.
