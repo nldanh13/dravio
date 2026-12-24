@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Đảo báo tin của đàn
+
+- Khi đang chơi mà rồng lớn lên, trứng nở, trứng lai xong hoặc tiến hóa xong thì đảo báo một dòng. Trước đây chỉ có bong bóng hoặc không có gì.
+- Rồng lớn sang tuổi mới thì vươn cỡ trong 0,6 giây (S32 §5). Giảm chuyển động thì đổi cỡ ngay.
+- Nhiều việc xong cùng lúc thì các dòng báo hiện lần lượt, không đè mất nhau.
+
 ## 24/12/2026 · Đảo đông chạy nhẹ hơn
 
 - Đảo thử có 40 rồng, 12 công trình, 24 cây đá và 90 món trang trí: từ 437 xuống tối đa 138 lượt vẽ, từ khoảng 398.000 xuống tối đa 177.000 tam giác, ở mức chất lượng thấp. Tài liệu đặt mục tiêu 150 lượt và 150.000 tam giác (D21-Detail §7.3). Chưa đo số khung hình trên điện thoại thật.

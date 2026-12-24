@@ -3943,6 +3943,10 @@
   "Đã sẵn sàng",
   "Ready"
  ],
+ "ui.evo.ready_for": [
+  "{name} tiến hóa xong, đang chờ bạn",
+  "{name} has finished evolving and is waiting for you"
+ ],
  "ui.evo.running": [
   "Đang thành {name}",
   "Becoming {name}"
@@ -5474,6 +5478,10 @@
  "ui.hatch.unknown": [
   "Trứng lai chưa rõ loài",
   "Bred egg, species unknown"
+ ],
+ "ui.hatch.waiting": [
+  "Trứng đã nở, rồng non chờ bạn ở Tổ rồng",
+  "An egg has hatched, a baby dragon waits in the nest"
  ],
  "ui.history.capped": [
   "Hết lượt thưởng lặp",

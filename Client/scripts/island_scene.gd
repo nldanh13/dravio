@@ -45,6 +45,8 @@ var _ghost: Node3D
 var _mats: Dictionary[bool, MeshInstance3D] = {}
 var _ghost_cell: Vector2i
 var _hatched: CommandReceipt
+## Số trứng đã nở ở lần xem trước, âm khi vừa mở đảo.
+var _hatched_before: int = -1
 ## Đọc trước khi lần mở này ghi đè.
 var _last_visit: VisitLog
 var _previous: IslandState
@@ -215,6 +217,7 @@ func _tell_finished(state: IslandState) -> void:
 	if _previous != null:
 		gathered = ObstacleRules.collected(_previous, state)
 		steps = JourneyRules.finished(_previous, state)
+	var news: PackedStringArray = HerdRules.news(_previous, state) if _previous != null and state.account.tutorial_done else PackedStringArray()
 	var grown: bool = _previous != null and state.land_step > _previous.land_step
 	var built: PackedStringArray = BuildRules.finished(_previous, state) if _previous != null else PackedStringArray()
 	_drained = BuildRules.drained(_previous, state, Session.server_now()) if _previous != null else PackedStringArray()
@@ -223,25 +226,29 @@ func _tell_finished(state: IslandState) -> void:
 		for id: String in built:
 			_buildings[id].finish()
 		var last: BuildingState = state.building(built[-1])
-		_notice.say(I18n.t("ui.wb.job_done", {"job": I18n.t("ui.wb.job.upgrade", {"building": I18n.name_of(Catalog.p1().building(last.type_id).name), "n": str(last.level)})})
+		_notice.add(I18n.t("ui.wb.job_done", {"job": I18n.t("ui.wb.job.upgrade", {"building": I18n.name_of(Catalog.p1().building(last.type_id).name), "n": str(last.level)})})
 				if built.size() == 1 else I18n.t("ui.wb.jobs_done", {"n": str(built.size())}))
+	for line: String in news:
+		_notice.add(line)
+	if not news.is_empty():
+		AudioManager.play(AudioManager.Cue.CHIRP)
 	if grown:
-		_notice.say(I18n.t("ui.land.done", {"n": str(LandRules.grid(state))}))
+		_notice.add(I18n.t("ui.land.done", {"n": str(LandRules.grid(state))}))
 		AudioManager.play(AudioManager.Cue.BUILD_DONE)
 	if not gathered.is_empty():
-		_notice.say("  ".join(gathered.keys().map(func(id: String) -> String: return "+%s %s" % [I18n.number(gathered[id]), I18n.t("res." + id)])))
+		_notice.add("  ".join(gathered.keys().map(func(id: String) -> String: return "+%s %s" % [I18n.number(gathered[id]), I18n.t("res." + id)])))
 		AudioManager.play(AudioManager.Cue.HARVEST)
 	if not steps.is_empty():
-		_notice.say(I18n.t("ui.journey.done", {"goal": JourneyRules.goal(steps[-1])}))
+		_notice.add(I18n.t("ui.journey.done", {"goal": JourneyRules.goal(steps[-1])}))
 		AudioManager.play(AudioManager.Cue.BUILD_DONE)
 	if landed:
-		_notice.say(ExpeditionRules.result_text(trip, state))
+		_notice.add(ExpeditionRules.result_text(trip, state))
 		AudioManager.play(AudioManager.Cue.HARVEST if trip.cargo > 0 else AudioManager.Cue.BUILD_DONE)
 	if not changed.is_empty():
-		_notice.say(I18n.t("ui.spec.done", {"name": SpecRules.name_of(changed)}))
+		_notice.add(I18n.t("ui.spec.done", {"name": SpecRules.name_of(changed)}))
 		AudioManager.play(AudioManager.Cue.BUILD_DONE)
 	if not done.is_empty():
-		_notice.say(I18n.t("ui.research.finished", {"name": ResearchRules.name_of(done[-1])}))
+		_notice.add(I18n.t("ui.research.finished", {"name": ResearchRules.name_of(done[-1])}))
 		AudioManager.play(AudioManager.Cue.BUILD_DONE)
 
 
@@ -286,7 +293,12 @@ func _refresh_buildings() -> void:
 		var ready: bool = state.account.tutorial_done and ready_at >= 0 and ready_at <= now
 		view.set_bubble(def.produces if def != null and ready else "")
 		if building.type_id == IslandState.NEST and state.account.tutorial_done:
-			view.set_bubble(BuildingView.EGG_READY if HatchRules.ready_count(state, now) > 0 else "")
+			var hatched: int = HatchRules.ready_count(state, now)
+			view.set_bubble(BuildingView.EGG_READY if hatched > 0 else "")
+			if _hatched_before >= 0 and hatched > _hatched_before:
+				_notice.add(I18n.t("ui.hatch.waiting"))
+				AudioManager.play(AudioManager.Cue.CHIRP)
+			_hatched_before = hatched
 			for job: JobState in state.jobs_of(JobState.Kind.INCUBATE):
 				if job.end_at > now and (next == 0 or job.end_at < next):
 					next = job.end_at
