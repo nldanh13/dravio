@@ -245,7 +245,7 @@ func _draw_dragon(id: String) -> void:
 	_close_button()
 
 
-## Thẻ nhanh và danh sách dùng chung điều kiện để tránh gửi lệnh chắc chắn bị từ chối.
+## Thẻ nhanh, hồ sơ và danh sách dùng chung điều kiện để tránh gửi lệnh chắc chắn bị từ chối.
 static func feed_button(state: IslandState, dragon: DragonState, compact: bool = false) -> Button:
 	var reason: String = FeedRules.manual_block(state, dragon)
 	var caption: String = I18n.t("ui.btn.feed" if reason.is_empty() else reason)

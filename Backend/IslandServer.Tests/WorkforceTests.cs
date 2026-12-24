@@ -164,9 +164,16 @@ internal static class WorkforceTests
         p.S.Dragon("a").Age = AgeStage.Adult;
         DemoGrowth.SetSatiety(p.S.Dragon("a"), 25);
         p.Assign("a", F);
+        string shown = DragonPresenter.GrowthFeedQuote(p.S.Dragon("a"), P1Rules.Default);
         p.At(p.Now + Hour);
         Require(p.S.Dragon("a").Satiety < 25 && p.Of("BLD_004").RatePerHourMilli == plain * 115 / 100, "hungry works at half");
-        p.Send("UI_dragon_profile_feed", "a");
+        long stock = p.S.Balance("food");
+        p.Send("UI_dragon_profile_feed", "a", shown, "PREVIEW_EXPIRED");
+        Require(p.S.Balance("food") == stock && p.S.Dragon("a").Satiety < 25, "stale feed quote changes nothing");
+        long cost = DragonPresenter.FoodToFull(p.S.Dragon("a"), P1Rules.Default);
+        p.Send("UI_dragon_profile_feed", "a", DragonPresenter.GrowthFeedQuote(p.S.Dragon("a"), P1Rules.Default));
+        p.Reopen();
+        Require(p.S.Balance("food") == stock - cost && p.S.Dragon("a").Satiety == 100, "quoted meal survives reopening");
         Require(p.Of("BLD_004").RatePerHourMilli == plain * 130 / 100, "fed again");
 
         // A new level keeps the helper.
