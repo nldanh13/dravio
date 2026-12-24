@@ -225,6 +225,30 @@ func _shortage() -> void:
 		_fail("Go did not open a screen above the shortage card")
 	Router.clear()
 	await _wait(0.2)
+	await _broke()
+
+
+## Nút chính của thẻ công trình chỉ chỗ kiếm khi đảo hết sạch tài nguyên.
+func _broke() -> void:
+	var purse: Dictionary[String, int] = _empty_purse()
+	await _tap_view(IslandState.HQ)
+	await _wait(0.3)
+	await _shot("broke_card")
+	await _press(I18n.t("ui.short.open"))
+	await _wait(0.3)
+	await _shot("broke_card_short")
+	if Router.current() != "shortage":
+		_fail("The building card did not open the shortage card")
+	Router.clear()
+	Session.state.balances = purse
+	await _wait(0.2)
+
+
+## Chỉ trong ảnh chụp của client, máy chủ không đổi. Trả về số cũ để đặt lại.
+func _empty_purse() -> Dictionary[String, int]:
+	var purse: Dictionary[String, int] = Session.state.balances
+	Session.state.balances = {}
+	return purse
 
 
 ## Mất mạng quá lâu: hộp báo đóng được, dải ở mép trên mở lại nó, và Thử lại đưa người chơi về đảo.
@@ -982,17 +1006,14 @@ func _research() -> void:
 	await _wait(0.3)
 	if Router.depth() != 1:
 		_fail("The event window should lead back to the Academy")
-	for tech: ResearchCatalog.Tech in ResearchCatalog.p2().techs:
-		var plan: ResearchRules.Plan = ResearchRules.plan_for(tech, Session.state)
-		if plan.level > 0 and plan.block.is_empty() and not plan.queue and ResearchRules.is_open(tech, Session.state) and not ResearchRules.can_pay(tech, plan.level, Session.state):
-			Router.open("research", {"tech": tech.id})
-			await _wait(0.2)
-			await _press(I18n.t("ui.short.open"))
-			await _wait(0.2)
-			await _shot("research_short")
-			await _press_dialog(I18n.t("ui.btn.close"))
-			await _wait(0.2)
-			break
+	var purse: Dictionary[String, int] = _empty_purse()
+	await _press_named(ResearchRules.name_of("TEC_002"))
+	await _wait(0.2)
+	await _press(I18n.t("ui.short.open"))
+	await _wait(0.2)
+	await _shot("research_short")
+	await _press_dialog(I18n.t("ui.btn.close"))
+	Session.state.balances = purse
 	await _press_named(ResearchRules.name_of("TEC_002"))
 	await _wait(0.2)
 	await _shot("research_node")
