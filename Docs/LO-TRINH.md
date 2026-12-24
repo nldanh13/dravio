@@ -4,10 +4,10 @@
 
 ## Hai bên làm gì
 
-- **[Claude](tien-do/Claude.md)** phát triển tính năng mới, từ luật máy chủ đến giao diện Godot, kèm kiểm thử cho tính năng đó.
+- **[Claude](tien-do/Claude.md)** phát triển tính năng mới, từ luật máy chủ đến giao diện Godot, kèm kiểm thử cho tính năng đó và nâng cấp giao diện.
 - **[Codex](tien-do/Codex.md)** phụ trách cả hai cột của 5 mốc dưới đây, viết kiểm thử hồi quy và sửa lỗi ở cả client lẫn máy chủ. Cải thiện cảnh đảo trong PR riêng để dễ kiểm tra ảnh trước và sau.
 
-Từng bên có thể sửa cả `Client/` và `Backend/`. Trước khi nhận việc, đọc [quy tắc phối hợp](https://github.com/nldanh13/wingstolight/pull/422) và kiểm tra [các PR đang mở](https://github.com/nldanh13/wingstolight/pulls). Dùng `PHOI-HOP.md` ở thư mục gốc khi đã có trên main. PR nháp ghi mã việc, tệp dự định sửa và phần cần bên kia hỗ trợ. Nếu tệp đã có người nhận, làm phần độc lập trước. Theo dõi tiến độ bằng PR để hai bên không phải cùng sửa một bảng.
+Xem [PHOI-HOP.md](../PHOI-HOP.md) để biết cách nhận việc và xử lý tệp trùng. [Các PR đang mở](https://github.com/nldanh13/wingstolight/pulls) cho biết ai đang sửa tệp nào. [Danh sách PR theo mốc](tien-do/Codex.md) dẫn tới kết quả thử và các việc còn lại.
 
 ## Năm mốc của Codex
 

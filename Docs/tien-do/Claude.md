@@ -1,8 +1,8 @@
 # Claude · Bàn giao tính năng mới
 
-[Lộ trình chung](../LO-TRINH.md) · [Các PR tính năng đang mở](https://github.com/nldanh13/wingstolight/pulls?q=is%3Apr+is%3Aopen+head%3Aclaude%2F) · [Việc của Codex](Codex.md)
+[Lộ trình chung](../LO-TRINH.md) · [Phối hợp](../../PHOI-HOP.md) · [Việc của Codex](Codex.md)
 
-Claude có thể làm trọn một tính năng từ máy chủ đến giao diện. Mở PR nháp ghi cả tệp dự kiến sửa lẫn tệp sinh tự động. Đối chiếu [các PR đang mở](https://github.com/nldanh13/wingstolight/pulls) trước khi mở rộng phạm vi.
+Claude phụ trách tính năng mới và nâng cấp giao diện. Khi một tính năng có tệp sinh tự động, ghi cả đường dẫn tới tệp nguồn và tệp sinh để bên kiểm thử biết phần nào sẽ thay đổi.
 
 ## Khi nào Codex có thể thử
 

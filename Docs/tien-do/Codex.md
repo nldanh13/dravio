@@ -4,10 +4,19 @@
 
 Codex phụ trách CL-01 đến CL-05 và CX-01 đến CX-05. Ghi kết quả tại PR của từng mốc. Bắt đầu bằng ca tái hiện lỗi, giữ ca đó làm kiểm thử hồi quy sau khi sửa.
 
-## Mốc 1 · Điểm cần kiểm tra ở `3cf3b757`
+## PR theo mốc
 
-- **CL-01** — [play-local.mjs](../../Client/tools/play-local.mjs) truyền `features: []` khi chọn P1. [check-live.mjs](../../Client/tools/check-live.mjs) và [play-android.mjs](../../Client/tools/play-android.mjs) đang dùng [cấu hình mở rộng mặc định](../../Client/tools/local-server.mjs). Cần thử riêng P1 ở lượt đầu và lượt mở lại. Đường chạy Android thuộc mốc 5.
-- **CX-01** — [ADR 0015](../adr/0015-pham-vi-sau-p1.md) yêu cầu hai chế độ P1 tắt mọi cờ mở rộng. [RoomWorker](../../Backend/IslandServer/RoomWorker.cs) truyền đủ sáu giá trị tắt. [Program](../../Backend/IslandServer/Program.cs) chỉ truyền ba nên [IslandSession](../../Backend/IslandServer/IslandSession.cs) có thể đọc cờ trang trí, di truyền và cốt truyện từ môi trường cha. Kiểm tra cả hai đường, kể cả sau khi mở lại đảo.
+Các lệnh dưới đây dùng mã của PR tương ứng. Xem [ADR 0015](../adr/0015-pham-vi-sau-p1.md) khi có tính năng mới để cập nhật những cờ phải tắt trong P1.
+
+| Mốc | Nhánh kiểm thử | Cách kiểm tra |
+|---|---|---|
+| 1 | [#426 · Tách P1](https://github.com/nldanh13/wingstolight/pull/426) | Chạy `node Client/tools/check-live.mjs --p1` rồi thêm `--ui` để thử thao tác chạm. Kiểm cả `--room-p1` và `--island-p1` trong IslandServer.Tests. |
+| 2 | [#432 · Xây và nối lại](https://github.com/nldanh13/wingstolight/pull/432) | Xem ca hủy công trình trong `FeaturePauseTests` và phần xem trước khoản hoàn trong `test_research.gd`. |
+| 3 | [#428 · Nhận rồng](https://github.com/nldanh13/wingstolight/pull/428) | Xem ca mở lại đảo trong `OfflineCatchUpTests` và giới hạn sở hữu trong `test_dragon_rules.gd`. |
+| 4 | [#430 · PvE](https://github.com/nldanh13/wingstolight/pull/430) | Chạy `node Client/tools/check-p1-battle.mjs` để đánh và xem lại sau khi khởi động lại. |
+| 5 | [#431 · Android](https://github.com/nldanh13/wingstolight/pull/431) | Chạy `node --test Client/tools/tests/android-trial.test.mjs`, sau đó thử trên máy thật theo [hướng dẫn](../../Client/tools/ANDROID-TRIAL-LQA.md). |
+
+Hai bộ kiểm thử chung dùng `dotnet run --project Backend/IslandServer.Tests -c Release` và `godot --headless --path Client res://tests/run_tests.tscn`. Chuẩn bị máy chủ và client theo [hướng dẫn Godot](../../Client/README.md).
 
 ## Bằng chứng cần ghi trong PR
 
