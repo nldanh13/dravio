@@ -2,6 +2,31 @@ extends "res://tests/ui_walk.gd"
 ## Lượt đầu đánh trên đảo mới. Lượt hai mở lại từ bản lưu của máy chủ và chỉ xem lịch sử.
 
 
+func _ready() -> void:
+	# Godot headless có thể mở khung vuông ngay cả khi dự án dùng 1280 × 720.
+	var size := Vector2i(1280, 720)
+	get_window().size = size
+	await get_tree().process_frame
+	if get_viewport().get_visible_rect().size != Vector2(size):
+		printerr("Unexpected P1 battle viewport: ", get_viewport().get_visible_rect().size)
+		get_tree().quit(1)
+		return
+	await super()
+
+
+func _shot(title: String) -> void:
+	if title == "boot":
+		# Chờ MarginContainer xếp nút mã người chơi trước khi kiểm tra toàn bộ bố cục.
+		await get_tree().process_frame
+		if OS.get_cmdline_user_args().has("replay"):
+			var version: Control = _main.get_node("%Version")
+			var copy: HoldButton = _find(func(node: Node) -> bool: return node is HoldButton, version) as HoldButton
+			if copy == null or not copy.is_visible_in_tree() or not version.get_global_rect().encloses(copy.get_global_rect()):
+				_fail("Missing or misplaced player ID button after restart")
+				return
+	await super(title)
+
+
 func _pve() -> void:
 	if Session.state == null:
 		_fail("Missing island")

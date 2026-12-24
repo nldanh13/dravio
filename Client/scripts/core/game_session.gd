@@ -7,6 +7,8 @@ signal receipt_received(receipt: CommandReceipt)
 signal command_rejected(code: String)
 signal link_changed(link: Link, code: String)
 signal busy_changed(busy: bool)
+## Bước mở kênh vừa xong, cho thanh tải của màn khởi động.
+signal advanced(phase: IslandSocket.Phase)
 
 enum Link { IDLE, CONNECTING, ONLINE, RECONNECTING, BLOCKED }
 
@@ -76,6 +78,7 @@ func start(config: ServerConfig) -> void:
 	_socket.replied.connect(_on_replied)
 	_socket.pushed.connect(_on_pushed)
 	_socket.closed.connect(_on_closed)
+	_socket.advanced.connect(advanced.emit)
 	add_child(_socket)
 	_write = _pending_store.load_for(config.scope())
 	_set_link(Link.CONNECTING, "")
