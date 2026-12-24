@@ -133,6 +133,7 @@ func _dress(state: DragonState) -> void:
 	_model = DragonModel.new(state.species_id, state.age, state.form, state.known_genes)
 	_model.rest = pose
 	_model.calm = TemperRules.IDLE[_activity]
+	RarityGlow.dress(_model, state)
 	add_child(_model)
 	_target = WorldTarget.new(WorldTarget.Kind.DRAGON, dragon_id, Vector3(1.3, _model.height * 0.9, 1.3))
 	add_child(_target)

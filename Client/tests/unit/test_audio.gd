@@ -6,7 +6,7 @@ const Audio: GDScript = preload("res://scripts/core/audio_manager.gd")
 func test_every_cue_and_track_has_a_file() -> void:
 	for cue_name: String in AudioManager.Cue:
 		check(ResourceLoader.exists("res://assets/audio/sfx/%s.ogg" % cue_name.to_lower()), "missing " + cue_name)
-	for track: String in ["island_day", "island_night", "battle", "sea"]:
+	for track: String in ["island_day", "island_night", "explore", "battle", "sea", "storm"]:
 		check(ResourceLoader.exists("res://assets/audio/music/%s.ogg" % track), "missing " + track)
 
 
@@ -104,9 +104,26 @@ func test_scene_changes_while_paused_only_start_music_on_resume() -> void:
 	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	check(AudioManager._clock.paused, "clock cannot override a pending scene")
 	check(AudioManager._sea.stream_paused, "existing waves paused")
+	AudioManager.set_storm(true)
+	check(AudioManager._sea.stream_paused, "a storm cannot start in the background")
 	AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 	check(not AudioManager._clock.paused and AudioManager._sea.playing, "island continues")
+	check(AudioManager._sea.stream.resource_path.ends_with("/storm.ogg"), "storm arrived during pause")
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	AudioManager.set_storm(false)
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	check(AudioManager._sea.stream.resource_path.ends_with("/sea.ogg"), "storm ended during pause")
 
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	AudioManager.play_battle()
+	AudioManager.follow_screens()
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	equal(AudioManager.current_track(), "battle", "a screen change cannot cancel a queued battle")
+	check(not AudioManager._sea.playing, "ambience stays off in battle")
+	_stop_test_music()
+
+
+func _stop_test_music() -> void:
 	AudioManager._clock.stop()
 	AudioManager._sea.stop()
 	AudioManager._fade.kill()
@@ -162,3 +179,12 @@ func test_battle_events_become_cues() -> void:
 	event = BattleState.Event.new()
 	event.skill_id = BattleReplay.DODGE
 	equal(Audio.battle_cue(event), -1, "dodged")
+
+
+func test_map_screens_have_their_own_music() -> void:
+	AudioManager.play_battle()
+	AudioManager.follow_screens()
+	equal(AudioManager.current_track(), "battle", "a battle keeps its music while screens change")
+	AudioManager.play_island()
+	check(AudioManager.current_track().begins_with("island_"), "no map is open")
+	_stop_test_music()

@@ -152,6 +152,7 @@ func _card(def: Catalog.Building, error: String, state: IslandState) -> Control:
 		_:
 			var cost: Dictionary[String, int] = def.build_cost(owned)
 			info.add_child(UiKit.label(I18n.t("ui.catalog.free"), "NumberLabel") if cost.is_empty() else _costs(cost, state))
+			info.add_child(UiKit.label(BuildRules.time_text(def, state), "SoftLabel"))
 			if error == "NO_BUILDER":
 				info.add_child(UiKit.paragraph(I18n.error_text(error), "ErrorLabel"))
 	var card: PanelContainer = _finish(content, info, action)

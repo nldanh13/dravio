@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Dravio.Domain.Presenters;
 using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
@@ -402,6 +403,7 @@ namespace Dravio.Domain.Fixtures
                     r.SettledAt = now;
                     foreach (var (res, amount) in BuildingPresenter.Refund(_s, j, _rules.Buildings))
                         r.BalanceDelta[res] = (r.BalanceDelta.TryGetValue(res, out var v) ? v : 0) + amount;
+                    _s.History.Refund(now, j.Kind == JobKind.Build ? EconomyHistory.Build : EconomyHistory.Upgrade, _s.Building(j.TargetId).TypeId, j.TargetLevel, r.BalanceDelta.Select(d => (d.Key, d.Value)));
                     r.ClaimedJobId = j.Id;
                     if (j.Kind == JobKind.Build) r.RemovedBuilding = j.TargetId;
                     break;
