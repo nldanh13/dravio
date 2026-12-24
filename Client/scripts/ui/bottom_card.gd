@@ -125,10 +125,17 @@ func _draw_building(id: String) -> void:
 		var have: int = building.buffer_at(now)
 		var line: HBoxContainer = UiKit.row()
 		line.add_child(UiKit.image(Art.resource_icon(def.produces), 36))
-		line.add_child(UiKit.bar(float(have) / building.buffer_cap, "%s / %s" % [I18n.number(have), I18n.number(building.buffer_cap)]))
+		var amount: Dictionary[String, String] = {"have": I18n.number(have), "cap": I18n.number(building.buffer_cap)}
+		var full_at: int = building.reaches_at(building.buffer_cap, now)
+		if full_at > now:
+			amount["time"] = I18n.clock(full_at)
+		line.add_child(UiKit.bar(float(have) / building.buffer_cap, I18n.t("ui.bld.buffer" if full_at > now else "ui.bld.buffer_full", amount)))
 		line.add_child(UiKit.label(I18n.t("ui.bld.rate_value", {"n": I18n.number(building.rate_per_hour_milli / 1000)}), "SoftLabel"))
 		info.add_child(line)
 		_tick.start(5.0)
+	elif def.id == IslandState.NEST and state.account.tutorial_done:
+		info.add_child(UiKit.label("%s · %s" % [I18n.t("ui.bld.herd", {"n": str(state.dragons.size()), "cap": str(state.active_cap)}),
+			I18n.t("ui.hatch.storage", {"c": str(HatchRules.egg_used(state)), "d": str(HatchRules.egg_cap(state))})], "SoftLabel"))
 	var error: String = BuildRules.upgrade_error(building, state)
 	var free_end: bool = job != null and state.account.tutorial_done and job.seconds_left(now) <= SpecRules.free_seconds(state)
 	if pause != null and job != null:

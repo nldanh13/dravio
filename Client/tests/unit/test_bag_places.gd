@@ -35,6 +35,36 @@ func test_best_speedup_wastes_the_least() -> void:
 	equal(BagRules.best_speedup(job, state, 0).id, "ITM_003")
 
 
+## Cấp nghiên cứu đang chạy dùng chung vật phẩm tăng tốc với việc xây (D12.40).
+func test_running_research_can_be_sped_up() -> void:
+	var state: IslandState = _island(3)
+	var slot: ResearchState.Slot = ResearchState.Slot.new()
+	slot.tech_id = "TEC_002"
+	slot.level = 2
+	slot.end_at = 500
+	state.research.used_slots = [slot, ResearchState.Slot.new()]
+	equal(BagRules.speedup_targets(state, 0).size(), 0, "no academy on this server")
+	state.research.enabled = true
+	var targets: Array[JobState] = BagRules.speedup_targets(state, 0)
+	equal(targets.size(), 1, "an idle slot is not a target")
+	equal(targets[0].id, "research.TEC_002")
+	equal(targets[0].building_name.for_locale("vi"), ResearchRules.name_of("TEC_002"))
+	equal(BagRules.speedup_targets(state, 500).size(), 0, "already done")
+
+
+func test_new_buildings_are_marked_once() -> void:
+	SeenItems._path = "user://seen_items_test.cfg"
+	DirAccess.remove_absolute(SeenItems._path)
+	var state: IslandState = _island(3)
+	state.account.uid = "u1"
+	equal(SeenItems.first_look("buildings", state, ["BLD_004", "BLD_005"]).size(), 0, "the first visit marks nothing")
+	equal(",".join(SeenItems.first_look("buildings", state, ["BLD_004", "BLD_005", "BLD_006"]).keys()), "BLD_006")
+	equal(SeenItems.first_look("buildings", state, ["BLD_004", "BLD_005", "BLD_006"]).size(), 0, "seen")
+	check(BuildRules.unlocked(state).size() > 0, "something is open at Main Hall 3")
+	DirAccess.remove_absolute(SeenItems._path)
+	SeenItems._path = SeenItems.PATH
+
+
 static func _place(item_id: String, state: IslandState) -> String:
 	var item: Catalog.Item = Catalog.p1().item(item_id)
 	var place: BagRules.Place = BagRules.place(item.sources[0], item, state)

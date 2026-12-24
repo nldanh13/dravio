@@ -122,6 +122,15 @@ static func is_free(area: Rect2i, state: IslandState, moving: String = "") -> bo
 	return true
 
 
+## Các loại công trình xây được ở cấp Nhà chính hiện tại, không kể thứ có sẵn từ đầu.
+static func unlocked(state: IslandState) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for def: Catalog.Building in Catalog.p1().buildings:
+		if not def.prebuilt and is_open(def, state) and state.account.hq_level >= def.unlock_hq:
+			out.append(def.id)
+	return out
+
+
 ## Lên [param level] thì được gì, mỗi ý một mẩu ngắn. Sản lượng và sức chứa tính cả phần thêm đang có.
 static func gains(building: BuildingState, level: int, state: IslandState) -> PackedStringArray:
 	var def: Catalog.Building = Catalog.p1().building(building.type_id)

@@ -1052,8 +1052,8 @@
   "Set it in gear with a socket to strengthen the wearer. Taking it out is free."
  ],
  "ui.bag.desc.speedup": [
-  "Rút ngắn {t} một việc xây đang chạy.",
-  "Cuts {t} off a running construction."
+  "Rút ngắn {t} một việc xây hoặc nghiên cứu đang chạy.",
+  "Cuts {t} off a running construction or research."
  ],
  "ui.bag.empty.all": [
   "Túi trống. Làm nhiệm vụ để nhận đồ.",
@@ -1128,8 +1128,8 @@
   "Quantity"
  ],
  "ui.bag.reason.no_job": [
-  "Không có việc xây đang chạy",
-  "No construction is running"
+  "Không có việc xây hay nghiên cứu đang chạy",
+  "Nothing is being built or researched"
  ],
  "ui.bag.reason.no_screen": [
   "Chế tạo và trang bị chưa có trong bản này",
@@ -1471,6 +1471,10 @@
   "{a} → {b}/giờ",
   "{a} → {b}/h"
  ],
+ "ui.bld.herd": [
+  "Đàn {n}/{cap}",
+  "Dragons {n}/{cap}"
+ ],
  "ui.bld.hq_unlocks": [
   "Nâng Nhà chính để mở công trình, cấp và thợ mới",
   "Upgrade the Main Hall to unlock buildings, levels and builders"
@@ -1670,6 +1674,14 @@
  "ui.breed.element": [
   "Nguyên tố con",
   "Offspring element"
+ ],
+ "ui.breed.family": [
+  "Họ rồng",
+  "Families"
+ ],
+ "ui.breed.filter": [
+  "Lọc",
+  "Filter"
  ],
  "ui.breed.in_progress": [
   "Đang lai · {t}",

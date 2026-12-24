@@ -897,9 +897,13 @@ namespace Dravio.Domain.Fixtures
                 return null;
             }
             if (d.UseAction != "job.speedup") return "TARGET_INVALID";
-            var job = _s.Jobs.Find(j => j.Id == Arg(payload, "target_id") && (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade));
-            if (job == null) return "TARGET_INVALID";
-            if (job.EndAt == Workforce.Waiting) return "NO_BUILDER"; // paused: there is no time to shorten
+            string target = Arg(payload, "target_id");
+            // D12.40: the same items shorten the research level that is running.
+            var study = _s.Research.Enabled ? _s.Research.Running(target) : null;
+            var job = _s.Jobs.Find(j => j.Id == target && (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade));
+            if (job == null && study == null) return "TARGET_INVALID";
+            long endAt = job?.EndAt ?? study.EndAt;
+            if (endAt == Workforce.Waiting) return "NO_BUILDER"; // paused: there is no time to shorten
             if (Arg(payload, "preview_id") == null) return "PREVIEW_EXPIRED";
             r.SettledAt = now;
             // Remaining time is measured when the command is processed, not when
@@ -907,11 +911,11 @@ namespace Dravio.Domain.Fixtures
             // have shortened the job. Done already: succeed and charge nothing.
             // Otherwise charge only the items still needed; the last one may
             // overshoot (the preview warned about that), never an extra item.
-            long remain = job.EndAt - now;
+            long remain = endAt - now;
             if (remain <= 0) return null;
             int needed = (int)Math.Min(qty, (remain + d.Seconds - 1) / d.Seconds);
             r.ItemDelta[id] = -needed;
-            r.JobEndAt[job.Id] = Math.Max(now, job.EndAt - needed * d.Seconds);
+            r.JobEndAt[target] = Math.Max(now, endAt - needed * d.Seconds);
             return null;
         }
 
@@ -1600,6 +1604,7 @@ namespace Dravio.Domain.Fixtures
             {
                 var j = s.Jobs.Find(x => x.Id == kv.Key);
                 if (j != null) j.EndAt = kv.Value;
+                else if (s.Research.Running(kv.Key) is { } study) study.EndAt = Math.Max(study.StartAt, kv.Value);
                 else if (s.Dragon(kv.Key) is { } young) DemoGrowth.Catalyze(young);
             }
             foreach (var id in r.MailClaimed)
