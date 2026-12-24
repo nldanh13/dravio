@@ -123,10 +123,7 @@ func _detail(side: VBoxContainer, state: IslandState, recipe: Catalog.Recipe) ->
 	info.add_child(_picture(recipe, 76))
 	info.add_child(UiKit.label("%s ×%d" % [CraftRules.output_name(recipe), recipe.qty * _quantity], "HeadingLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	if not recipe.gear.is_empty():
-		var stat: String = Catalog.p1().gear(recipe.gear).stat
 		info.add_child(UiKit.label(DragonGearTab.stat_text(Catalog.p1().gear(recipe.gear), 0), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
-		if I18n.has_key("ui.gear.about." + stat):
-			info.add_child(UiKit.centred(I18n.t("ui.gear.about." + stat), "SoftLabel"))
 	for id: String in recipe.inputs:
 		var need: int = recipe.inputs[id] * _quantity
 		var have: int = state.item_count(id)
@@ -144,6 +141,9 @@ func _detail(side: VBoxContainer, state: IslandState, recipe: Catalog.Recipe) ->
 	var where: Control = _where(recipe, state) if CraftRules.is_open(recipe, state) else null
 	if where != null:
 		info.add_child(where)
+	var about: String = "ui.gear.about." + (Catalog.p1().gear(recipe.gear).stat if not recipe.gear.is_empty() else "")
+	if I18n.has_key(about):
+		info.add_child(UiKit.centred(I18n.t(about), "SoftLabel"))
 	side.add_child(keep_scroll("recipe", info))
 	var block: String = CraftRules.block(recipe, state)
 	if block.is_empty():
