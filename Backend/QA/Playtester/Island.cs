@@ -20,7 +20,7 @@ internal sealed class ClockLink : ILink
 {
     readonly IslandSession _session;
     public ClockLink(string directory, Func<long> clock) =>
-        _session = new IslandSession(directory, clock, expeditions: false, survival: false, decorations: true);
+        _session = new IslandSession(directory, clock, expeditions: false, survival: false, decorations: true, genetics: true);
 
     public IslandReply Send(IslandRequest request)
     {
@@ -51,6 +51,7 @@ internal sealed class ProcessLink : ILink
         start.Environment.Remove("DRAVIO_EXPEDITIONS");
         start.Environment.Remove("DRAVIO_SURVIVAL");
         start.Environment["DRAVIO_DECORATIONS"] = "1";
+        start.Environment["DRAVIO_GENETICS"] = "1";
         _process = Process.Start(start);
     }
 
@@ -280,6 +281,13 @@ internal sealed class Island : IDisposable
             int bought = Pieces(s) - Pieces(before.State);
             if (bought != 0 && (bought != 1 || !fresh)) Bad("Số món trang trí sai", $"{def.Id}: {Pieces(before.State)} thành {Pieces(s)}");
             if (bought != 0) gold["gold"] = gold.GetValueOrDefault("gold") - def.Gold;
+        }
+        // Gene studies are paid in food when they start.
+        foreach (var (id, study) in s.Genome.Studies)
+        {
+            if (before.State.Genome.Studies.TryGetValue(id, out var old) && old.Gene == study.Gene && old.EndAt == study.EndAt) continue;
+            if (!fresh) Bad("Phân tích gen tự chạy", id);
+            gold["food"] = gold.GetValueOrDefault("food") - Genome.Price(study.Gene.EndsWith(Genome.HiddenMark) ? 2 : 1, s.Account.HqLevel);
         }
         // Meals the herd took by itself carry no receipt. Fullness says how much must have been eaten and how much can have been.
         long eaten = before.State.Balance("food") + gold.GetValueOrDefault("food") - s.Balance("food");

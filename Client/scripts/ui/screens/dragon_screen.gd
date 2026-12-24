@@ -10,6 +10,8 @@ const VISIT: String = "visit_dragon_profile"
 var _tab: String = "overview"
 var _skills: DragonSkillsTab
 var _gear: DragonGearTab
+## Gen đang chọn trong hộp phân tích.
+var _gene: String = ""
 ## Khung 3D giữ qua các lần dựng lại màn, vì mỗi lệnh đều dựng lại mà nạp model thì tốn.
 var _stage: DragonStage
 
@@ -330,19 +332,16 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 		elements.add_child(line)
 	content.add_child(UiKit.panel("CardPanel", elements))
 
-	var scores: GridContainer = GridContainer.new()
-	scores.columns = 2
-	scores.add_theme_constant_override("h_separation", 40)
-	scores.add_theme_constant_override("v_separation", 6)
-	for gene: String in dragon.known_genes:
-		if dragon.known_genes[gene].is_valid_int() and I18n.has_key("ui.gene." + gene):
-			var fact: HBoxContainer = UiKit.fact(I18n.t("ui.gene." + gene), I18n.t("ui.gene.score", {"n": dragon.known_genes[gene]}))
-			fact.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			scores.add_child(fact)
-	if scores.get_child_count() > 0:
-		content.add_child(UiKit.panel("CardPanel", scores))
-	else:
-		scores.free()
+	_potentials(content, dragon, state)
+	var looks: PackedStringArray = GeneRules.known_looks(dragon)
+	if not looks.is_empty():
+		var look: VBoxContainer = UiKit.column(8)
+		look.add_child(UiKit.label(I18n.t("ui.gene.looks"), "HeadingLabel"))
+		var grid: GridContainer = _pairs()
+		for gene: String in looks:
+			grid.add_child(_gene_fact(GeneRules.name_of(gene), GeneRules.look_text(dragon, gene)))
+		look.add_child(grid)
+		content.add_child(UiKit.panel("CardPanel", look))
 
 	var family: VBoxContainer = UiKit.column(8)
 	var head: HBoxContainer = UiKit.row()
@@ -366,8 +365,11 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 	content.add_child(UiKit.panel("CardPanel", family))
 	main.add_child(keep_scroll("genes", content))
 	if active:
+		_study_line(main, dragon, state)
 		var line: HBoxContainer = UiKit.row()
 		line.alignment = BoxContainer.ALIGNMENT_END
+		if state.genome_enabled and not state.gene_studies.has(dragon.id) and not GeneRules.unknown(dragon).is_empty():
+			line.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.gene.study"), _open_study), 120))
 		var reason: String = BreedRules.reason(dragon, Session.server_now())
 		if not reason.is_empty():
 			line.add_child(BreedScreen.reason_label(self, reason, dragon))
@@ -375,6 +377,132 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 		breed.disabled = not reason.is_empty()
 		line.add_child(breed)
 		main.add_child(line)
+
+
+## Tiềm năng chia hai nhóm: chiến đấu và công việc. Gen chưa biết hiện dấu hỏi.
+func _potentials(content: VBoxContainer, dragon: DragonState, state: IslandState) -> void:
+	var genes: PackedStringArray = GeneRules.potentials()
+	var known: int = 0
+	var best: int = 0
+	for gene: String in genes:
+		var points: int = GeneRules.value(dragon, gene)
+		known += 1 if points >= 0 else 0
+		best += 1 if points >= 0 and GeneRules.stars(points) == 5 else 0
+	if known == 0 and not state.genome_enabled:
+		return
+	var card: VBoxContainer = UiKit.column(8)
+	card.add_child(UiKit.section(I18n.t("ui.gene.potentials"), "%d/%d" % [known, genes.size()]))
+	if best >= 2:
+		card.add_child(UiKit.label(I18n.t("ui.gene.outstanding"), "NumberLabel"))
+	var grid: GridContainer = _pairs()
+	grid.add_child(_wide(UiKit.label(I18n.t("ui.gene.combat"), "NumberLabel")))
+	grid.add_child(_wide(UiKit.label(I18n.t("ui.gene.work"), "NumberLabel")))
+	for i: int in GeneRules.COMBAT:
+		for gene: String in [genes[i], genes[i + GeneRules.COMBAT]] as Array[String]:
+			var points: int = GeneRules.value(dragon, gene)
+			grid.add_child(_gene_fact(GeneRules.name_of(gene), I18n.t("ui.gene.score", {"n": str(points)}) if points >= 0 else "?"))
+	card.add_child(grid)
+	if known < genes.size():
+		card.add_child(UiKit.paragraph(I18n.t("ui.gene.unknown_note" if dragon.age == DragonState.Age.ADULT else "ui.gene.young_note"), "SoftLabel"))
+	content.add_child(UiKit.panel("CardPanel", card))
+
+
+static func _pairs() -> GridContainer:
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 40)
+	grid.add_theme_constant_override("v_separation", 6)
+	return grid
+
+
+static func _gene_fact(name: String, value: String) -> Control:
+	var line: HBoxContainer = UiKit.fact(name, value)
+	UiKit.trimmed(line.get_child(0) as Label, 100)
+	return _wide(line)
+
+
+static func _wide(node: Control) -> Control:
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return node
+
+
+func _study_line(main: VBoxContainer, dragon: DragonState, state: IslandState) -> void:
+	if not state.gene_studies.has(dragon.id):
+		return
+	var study: GeneRules.Study = state.gene_studies[dragon.id]
+	var label: Label = UiKit.centred("", "NumberLabel")
+	main.add_child(label)
+	count_down(study.end_at, func(left: int) -> void: label.text = I18n.t("ui.gene.studying", {"name": GeneRules.name_of(study.gene), "t": I18n.countdown(left)}))
+
+
+func _open_study() -> void:
+	_gene = ""
+	open_dialog(_draw_study)
+
+
+## Chọn một gen chưa biết rồi trả thức ăn để phân tích.
+func _draw_study(column: VBoxContainer) -> void:
+	var state: IslandState = Session.state
+	var dragon: DragonState = state.dragon(dragon_id())
+	if dragon == null or state.gene_studies.has(dragon.id):
+		close_dialog()
+		return
+	column.add_child(UiKit.label(I18n.t("ui.gene.study"), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	var level: int = ResearchRules.total(GeneRules.LEVEL, state)
+	if level == 0:
+		column.add_child(UiKit.centred(I18n.t("ui.research.needs", {"name": ResearchRules.name_of(GeneRules.TECHS[0]), "n": "1"}), "NumberLabel"))
+		if ResearchRules.academy_level(state) > 0:
+			column.add_child(dialog_actions(I18n.t("ui.research.open"), Router.open.bind("research")))
+		else:
+			column.add_child(UiKit.centred(I18n.t("ui.research.needs_academy"), "SoftLabel"))
+			_close_button(column)
+		return
+	var genes: PackedStringArray = GeneRules.unknown(dragon)
+	if not genes.has(_gene):
+		_gene = ""
+	var grid: GridContainer = _pairs()
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 10)
+	var locked: bool = false
+	for gene: String in genes:
+		if GeneRules.level_of(gene) > level:
+			locked = true
+			continue
+		if _gene.is_empty():
+			_gene = gene
+		var cell: Button = UiKit.cell(UiKit.trimmed(UiKit.label(GeneRules.name_of(gene), "NumberLabel")), _pick_gene.bind(gene), gene == _gene)
+		cell.accessibility_name = GeneRules.name_of(gene)
+		grid.add_child(_wide(cell))
+	if grid.get_child_count() > 0:
+		var scroll: ScrollContainer = keep_scroll("study", grid)
+		scroll.custom_minimum_size.y = 300
+		column.add_child(scroll)
+	else:
+		grid.free()
+	if locked:
+		column.add_child(UiKit.centred(I18n.t("ui.gene.hidden_needs", {"name": ResearchRules.name_of(GeneRules.TECHS[1])}), "SoftLabel"))
+	if _gene.is_empty():
+		_close_button(column)
+		return
+	var cost: HBoxContainer = UiKit.amounts(GeneRules.cost(_gene, state), state)
+	cost.alignment = BoxContainer.ALIGNMENT_CENTER
+	cost.add_child(UiKit.label(I18n.duration(GeneRules.seconds(_gene)), "NumberLabel"))
+	column.add_child(cost)
+	var problem: String = GeneRules.error(dragon, _gene, state)
+	if not problem.is_empty():
+		column.add_child(UiKit.centred(I18n.error_text(problem), "ErrorLabel"))
+	column.add_child(dialog_actions(I18n.t("ui.gene.study_ok"), Session.send.bind(GeneRules.STUDY, dragon.id, "gene=" + _gene), not problem.is_empty()))
+
+
+func _close_button(column: VBoxContainer) -> void:
+	var close: Button = UiKit.button(I18n.t("ui.btn.close"), close_dialog)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(close)
+
+
+func _pick_gene(gene: String) -> void:
+	_gene = gene
+	render()
 
 
 ## Người thân còn trong đàn thì chạm được để mở hồ sơ.

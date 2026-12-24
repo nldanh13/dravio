@@ -76,14 +76,6 @@ namespace Dravio.Domain.State
         public static string Encounter(string poiId) =>
             poiId == "POI_020" ? "PVE_005" : poiId == "POI_021" ? "PVE_013" : null;
 
-        // dragon_profiles.strengths.work_stars, projected for the 30 release species.
-        static (int cargo, int gather) Stars(string id) => id switch
-        {
-            "DRG_002" or "DRG_006" or "DRG_015" or "DRG_019" or "DRG_023" or "DRG_027" => (4, 4),
-            "DRG_005" or "DRG_009" or "DRG_013" or "DRG_017" or "DRG_021" or "DRG_030" => (3, 2),
-            _ => (3, 3),
-        };
-
         static int Cost(long seconds) => (int)((seconds * EnergyPerHour + 3599) / 3600);
 
         static string Plan(IslandState s, long now, string poiId, string[] team, string mode, out Expedition flight)
@@ -118,9 +110,8 @@ namespace Dravio.Domain.State
                 if (!Eligible(d, now)) return "BUSY";
                 energy = Math.Min(energy, d.Energy);
                 if (!gather) continue;
-                var stars = Stars(d.SpeciesId);
-                capacity += d.Level * (20 + 20 * stars.cargo);
-                rate += d.Level * (100 + 15 * (stars.gather - 1));
+                capacity += d.Level * (20 + 20 * Genome.Stars(d, "cargo"));
+                rate += d.Level * (100 + 15 * (Genome.Stars(d, "gather") - 1));
             }
             rate = rate * (100 + s.Research.Total("gather_speed")) / 100;
             capacity = capacity * (100 + s.Research.Total("expedition_cargo")) / 100;

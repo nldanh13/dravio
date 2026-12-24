@@ -22,6 +22,15 @@ assert.equal(rules.diploid_parent_draw_probability, 0.5);
 assert.equal(rules.element.primary_parent_probability, 0.5);
 assert.equal(rules.element.keep_highest_affinity, true);
 assert.equal(rules.element.tie_break, 'element_id');
+assert.equal(rules.polygenic_mean, '(parentA+parentB)/2');
+assert.equal(rules.stat_multiplier, '0.90+0.02*p');
+assert.deepEqual([rules.locus_min, rules.locus_max, rules.star_thresholds.length], [0, 10, 5]);
+assert.equal(rules.star_thresholds[4], rules.locus_max);
+const stars = p => 1 + rules.star_thresholds.findIndex(most => p <= most);
+for (const d of dragons) {
+  assert.deepEqual(d.founder_genome_loci, rules.potential_loci, d.id);
+  for (const [work, n] of Object.entries(d.work_stars)) assert.equal(stars(d.genome_baseline[rules.potential_loci.indexOf(work)]), n, d.id + ' ' + work);
+}
 assert.equal(traits.length, 10);
 assert.equal(new Set(traits.map(t => t.id)).size, traits.length);
 assert.equal(new Set(dragons.map(d => d.id)).size, 30);
@@ -39,6 +48,13 @@ const rows = [
   '        internal const int SecondaryBp = ' + bp(rules.element.secondary_probability_per_distinct_parent_allele) + ';',
   '        internal const int MaxSecondary = ' + rules.element.max_secondary + ';',
   '        internal const int AlleleBp = ' + bp(rules.diploid_parent_draw_probability) + ';',
+  '        /// <summary>Spread of an inherited potential around the average of the parents, in tenths.</summary>',
+  '        internal const int SigmaTenths = ' + rules.polygenic_sigma * 10 + ';',
+  '        internal static readonly string[] Potentials = { ' + rules.potential_loci.map(x => JSON.stringify(x)).join(', ') + ' };',
+  '        /// <summary>Most of all potentials together, by rarity.</summary>',
+  '        internal static readonly int[] Budgets = { ' + rules.potential_budgets.join(', ') + ' };',
+  '        /// <summary>Highest potential with 1, 2, 3, 4 and 5 stars.</summary>',
+  '        internal static readonly int[] StarSteps = { ' + rules.star_thresholds.join(', ') + ' };',
   '        internal static readonly (int delta, int bp)[] Rarity =',
   '        {',
   ...rules.rarity_delta_weights.map(r => '            (' + r.delta + ', ' + bp(r.p) + '),'),
@@ -55,6 +71,11 @@ const rows = [
     const values = [t.id, ...t.alleles, co, second].map(x => JSON.stringify(x));
     return '            (' + values.join(', ') + '),';
   }),
+  '        };',
+  '        /// <summary>Potentials of the species, in the order of Potentials.</summary>',
+  '        internal static readonly Dictionary<string, int[]> Baseline = new Dictionary<string, int[]>',
+  '        {',
+  ...dragons.map(d => '            { ' + JSON.stringify(d.id) + ', new[] { ' + d.genome_baseline.join(', ') + ' } },'),
   '        };',
   '        internal static readonly Dictionary<string, string> Innate = new Dictionary<string, string>',
   '        {',

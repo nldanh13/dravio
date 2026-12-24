@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations;
+        internal bool Decorations, Genetics;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: false, survival: false, research: false, decorations: Decorations);
+            _session = new IslandSession(_directory, () => Now, expeditions: false, survival: false, research: false, decorations: Decorations, genetics: Genetics);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -86,6 +86,7 @@ internal static class WorkforceTests
         Wild(Path.Combine(root, "Chướng ngại"));
         Paving(Path.Combine(root, "Lát đường"));
         Decorating(Path.Combine(root, "Trang trí"));
+        Potentials(Path.Combine(root, "Tiềm năng"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
         Crews(Path.Combine(root, "Nhiều thợ"));
@@ -400,6 +401,89 @@ internal static class WorkforceTests
         p.S.Balances["gold"] = 50;
         Place("DEC_004", 21, 17);
         Require(p.S.Balance("gold") == 0 && p.S.Decor.Items.ContainsKey("DC4"), "ids are never used twice");
+    }
+
+    /// <summary>Bred dragons take after their parents within the budget of their rarity, and the player learns the rest by studying.</summary>
+    static void Potentials(string directory)
+    {
+        using var p = new Player(directory, Start) { Genetics = true };
+        p.Reopen();
+        Prepare(p.S, Start);
+        var (a, b, c) = (p.S.Dragon("a"), p.S.Dragon("b"), p.S.Dragon("c"));
+        foreach (var d in p.S.Dragons) d.KnownGenes.Clear();
+        Require(Genome.Stars(a, "production") == 3 && Genome.Stars(b, "build") == 4 && Genome.Stars(c, "cargo") == 4, "a founder has those of its species");
+
+        var rules = P1Rules.Default;
+        var dice = new Random(7);
+        var sums = new double[8];
+        const int Eggs = 20000;
+        for (int i = 0; i < Eggs; i++)
+        {
+            var egg = new DemoInheritance(dice.Next, a, b, rules.Breed, true);
+            Require(egg.Potential.All(v => v is >= 0 and <= 10) &&
+                egg.Potential.Sum() <= DemoInheritanceCatalog.Budgets[SpeciesCatalog.RarityIndex(egg.Rarity)], "within the budget");
+            for (int j = 0; j < 8; j++) sums[j] += egg.Potential[j];
+        }
+        // Parents average 5 for health and 3.5 for attack. The budget only trims, and from the highest first.
+        Require(Math.Abs(sums[0] / Eggs - 5) < 0.35 && Math.Abs(sums[1] / Eggs - 3.5) < 0.15 && sums[4] > sums[0], "around the average of the parents");
+        Require(new DemoInheritance(dice.Next, a, b, rules.Breed).Potential == null, "none without the server flag");
+
+        var child = new DemoInheritance(dice.Next, a, b, rules.Breed, true);
+        child.Reveal(c);
+        c.Skills.Clear();
+        int own = child.Potential[5];
+        Require(Workforce.BonusOf(c) == Math.Min(5000, 1000 * (1 + new[] { 2, 4, 6, 8 }.Count(most => own > most))), "it works with its own stars");
+        var battle = new DemoBattle(new BattleOutcome(), rules, 1);
+        int health = battle.FormationStats(p.S, c).hp;
+        child.Potential[0] = child.Potential[0] > 5 ? 0 : 10;
+        Require(battle.FormationStats(p.S, c).hp != health, "it fights with its own health");
+
+        p.At(Start + 1);
+        Require(a.KnownGenes.Count(g => int.TryParse(g.Value, out _)) == 8 && !a.KnownGenes.ContainsKey("horn"), "nothing about a grown founder's potentials is secret");
+        Require(c.KnownGenes["hp"] == child.Potential[0].ToString() && !c.KnownGenes.ContainsKey("production"), "a grown child shows the four of combat");
+        byte[] save = IslandSnapshotCodec.Encode(p.S);
+        Require(save[4] == 17 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v17");
+        var view = IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S));
+        Require(view.Genome.Enabled && view.Dragon("c").Inheritance == null && !view.Dragon("c").KnownGenes.ContainsKey("production"), "the client is not told");
+
+        void Study(string id, string gene, string error = null) => p.Send(Genome.StudyEndpoint, id, "gene=" + gene, error);
+        p.S.Balances["food"] = 100000;
+        Study("c", "production", "FEATURE_LOCKED"); // the academy comes first
+        p.S.Research.Levels["TEC_006"] = 1;
+        Study("c", "hp", "TARGET_INVALID"); // known
+        Study("c", "tail:3", "TARGET_INVALID");
+        Study("c", "base_color:2", "TARGET_INVALID"); // both of its alleles show
+        Study("x", "production", "NOT_OWNED");
+        long food = p.S.Balance("food"), price = Genome.Price(1, 15);
+        Require(Genome.Price(1, 1) == 200 && price > 200 && Genome.Price(2, 1) == 400, "prices");
+        p.S.Balances["food"] = price - 1;
+        Study("c", "production", "INSUFFICIENT");
+        p.S.Balances["food"] = food;
+        Study("c", "production");
+        Require(p.S.Balance("food") == food - price, "paid once");
+        Study("c", "build", "BUSY");
+        Study("a", "horn"); // each dragon has its own study
+        p.At(p.Now + 599);
+        Require(!c.KnownGenes.ContainsKey("production"), "not yet");
+        p.Genetics = false;
+        p.Now += 1;
+        p.Reopen();
+        (a, c) = (p.S.Dragon("a"), p.S.Dragon("c"));
+        Require(c.KnownGenes["production"] == own.ToString() && a.KnownGenes.ContainsKey("horn") && p.S.Genome.Studies.Count == 0, "a running study ends with the flag off");
+        Study("c", "build", "FEATURE_LOCKED");
+        p.Genetics = true;
+        p.Reopen();
+        (a, c) = (p.S.Dragon("a"), p.S.Dragon("c"));
+
+        string look = DemoInheritanceCatalog.Appearance.First(g => !g.codominant && c.KnownGenes[g.id] == g.first).id;
+        Study("c", look + Genome.HiddenMark, "FEATURE_LOCKED");
+        p.S.Research.Levels["TEC_017"] = 1;
+        food = p.S.Balance("food");
+        Study("c", look + Genome.HiddenMark);
+        Require(food - p.S.Balance("food") == 2 * price, "the second level costs twice as much");
+        p.At(p.Now + 1200);
+        Require(c.KnownGenes[look + Genome.HiddenMark] is "standard" or "variant", "the allele it hides");
+        Study("c", look + Genome.HiddenMark, "TARGET_INVALID");
     }
 
     static byte[] Save(IslandState s)

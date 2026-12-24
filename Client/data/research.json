@@ -511,9 +511,17 @@
    "branch": "dragon",
    "era": 1,
    "unlock_hq": 3,
-   "playable": false,
+   "playable": true,
    "prerequisites": {},
-   "effects": [],
+   "effects": [
+    {
+     "stat": "gene_analysis_level",
+     "values": [
+      1
+     ],
+     "cap": 0
+    }
+   ],
    "levels": [
     {
      "cost": {
@@ -875,11 +883,19 @@
    "branch": "dragon",
    "era": 2,
    "unlock_hq": 5,
-   "playable": false,
+   "playable": true,
    "prerequisites": {
     "TEC_006": 1
    },
-   "effects": [],
+   "effects": [
+    {
+     "stat": "gene_analysis_level",
+     "values": [
+      2
+     ],
+     "cap": 0
+    }
+   ],
    "levels": [
     {
      "cost": {

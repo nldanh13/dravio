@@ -30,7 +30,7 @@ static func is_waiting(task: DragonState.Task) -> bool:
 
 ## Phần thêm nếu con rồng này làm ngay bây giờ: 10% mỗi sao, rồng nhỏ và rồng đói giúp ít hơn, kỹ năng lao động giúp thêm.
 static func bonus(dragon: DragonState) -> int:
-	var full: int = 1000 * Catalog.p1().species(dragon.species_id).work
+	var full: int = 1000 * GeneRules.work_stars(dragon, "production")
 	match dragon.age:
 		DragonState.Age.BABY: full = full * 50 / 100
 		DragonState.Age.JUVENILE: full = full * 75 / 100
@@ -44,7 +44,7 @@ static func bonus(dragon: DragonState) -> int:
 static func build_bonus(dragon: DragonState, fresh: bool = false) -> int:
 	if dragon.age == DragonState.Age.BABY or dragon.satiety < 10:
 		return 0
-	var full: int = 500 + 500 * Catalog.p1().species(dragon.species_id).build
+	var full: int = 500 + 500 * GeneRules.work_stars(dragon, "build")
 	if dragon.age == DragonState.Age.JUVENILE:
 		full = full * 75 / 100
 	full = mini(MAX_BUILD_HELP, full + SkillRules.work_bonus(dragon, "build_bonus_pct", fresh))

@@ -163,6 +163,8 @@ func _forecast(side: VBoxContainer, state: IslandState, a: DragonState, b: Drago
 			line.add_child(UiKit.spacer())
 			line.add_child(UiKit.label(_percent(elements[id]), "NumberLabel"))
 			info.add_child(line)
+		if state.genome_enabled:
+			_potentials(info, a, b)
 		side.add_child(keep_scroll("forecast", info))
 		side.add_child(UiKit.centred(I18n.t("ui.breed.time", {"t": I18n.duration(BreedRules.seconds(a, b))}), "NumberLabel"))
 		var cost: HBoxContainer = UiKit.amounts(BreedRules.cost(a, b, state.account.hq_level), state)
@@ -176,6 +178,18 @@ func _forecast(side: VBoxContainer, state: IslandState, a: DragonState, b: Drago
 	var start: Button = UiKit.button(I18n.t("ui.breed.start"), _ask, "PrimaryButton")
 	start.disabled = not BreedRules.pair_block(state, a, b, Session.server_now()).is_empty()
 	side.add_child(start)
+
+
+## Tiềm năng đã biết của bố và mẹ. Con quanh mức trung bình, nên không hứa một con số.
+func _potentials(info: VBoxContainer, a: DragonState, b: DragonState) -> void:
+	info.add_child(UiKit.label(I18n.t("ui.gene.potentials"), "HeadingLabel"))
+	for gene: String in GeneRules.potentials():
+		var values: PackedStringArray = []
+		for dragon: DragonState in [a, b] as Array[DragonState]:
+			var points: int = GeneRules.value(dragon, gene)
+			values.append(str(points) if points >= 0 else "?")
+		info.add_child(UiKit.fact(GeneRules.name_of(gene), " · ".join(values)))
+	info.add_child(UiKit.paragraph(I18n.t("ui.gene.inherit_note"), "SoftLabel"))
 
 
 ## Loài chưa có trong Sách rồng chỉ hiện "???".

@@ -258,6 +258,7 @@ namespace Dravio.Domain.State
         public Workforce Work { get; internal set; } = new Workforce();
         public Obstacles Wild { get; internal set; } = new Obstacles();
         public Roads Roads { get; internal set; } = new Roads();
+        public Genome Genome { get; internal set; } = new Genome();
         public Decorations Decor { get; internal set; } = new Decorations();
         public Land Land { get; internal set; } = new Land();
         public AutoFeed Feeding { get; internal set; } = new AutoFeed();

@@ -95,7 +95,7 @@ static func helper_text(post: WorkPost, state: IslandState) -> String:
 
 func _card(dragon: DragonState) -> Control:
 	var block: String = WorkRules.block(dragon, _is_project())
-	var species: Catalog.Species = Catalog.p1().species(dragon.species_id)
+	var gene: String = "build" if _is_project() else "production"
 	var content: HBoxContainer = UiKit.row(14)
 	content.add_child(UiKit.portrait(dragon.species_id, dragon.rarity, 84))
 	var info: VBoxContainer = UiKit.column(6)
@@ -106,8 +106,9 @@ func _card(dragon: DragonState) -> Control:
 	content.add_child(info)
 	var gain: VBoxContainer = UiKit.column(4)
 	gain.alignment = BoxContainer.ALIGNMENT_CENTER
-	gain.add_child(UiKit.label(WorkRules.percent_text(WorkRules.build_bonus(dragon, WorkRules.is_fresh(str(args["id"]), Session.state)) if _is_project() else WorkRules.bonus(dragon)), "HeadingLabel", HORIZONTAL_ALIGNMENT_RIGHT))
-	gain.add_child(stars(species.build if _is_project() else species.work, 24))
+	var help: String = WorkRules.percent_text(WorkRules.build_bonus(dragon, WorkRules.is_fresh(str(args["id"]), Session.state)) if _is_project() else WorkRules.bonus(dragon))
+	gain.add_child(UiKit.label(("~" if GeneRules.is_guess(dragon, gene, Session.state) else "") + help, "HeadingLabel", HORIZONTAL_ALIGNMENT_RIGHT))
+	gain.add_child(stars(GeneRules.work_stars(dragon, gene), 24))
 	content.add_child(gain)
 	var cell: Button = UiKit.cell(content, _pick.bind(dragon.id), dragon.id == _picked)
 	cell.disabled = not block.is_empty()

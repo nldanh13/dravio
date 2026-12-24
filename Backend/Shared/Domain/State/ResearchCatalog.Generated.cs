@@ -28,6 +28,7 @@ namespace Dravio.Domain.State
             "build_queue_slots",
             "building_specialization",
             "gather_speed",
+            "gene_analysis_level",
         };
 
         static readonly ResearchTech[] Rows =

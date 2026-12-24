@@ -131,6 +131,12 @@ const catalog = {
       rarity_weights: genetics.rarity_delta_weights.map(w => [w.delta, Math.round(w.p * 10000)]), rarity_cap: genetics.rarity_cap_index,
       primary_bp: Math.round(genetics.element.primary_parent_probability * 10000),
     },
+    genes: {
+      potentials: genetics.potential_loci, stars: genetics.star_thresholds,
+      // Gen ngoại hình và kiểu trội che kiểu lặn; rỗng khi cả hai cùng hiện.
+      looks: Object.fromEntries(data('genetics').slice(0, data('genome_expression_rules').appearance_diploid_count)
+        .map(g => [g.id, g.expression === 'codominant' ? '' : g.alleles[0]])),
+    },
     skills: { learned_max: learning.learned_max, slot_unlocks: learning.slot_unlocks, teaching: {
       level: learning.teaching.teacher_min_skill_level, gold: learning.teaching.gold_base, eras: learning.teaching.era_multipliers,
     } },

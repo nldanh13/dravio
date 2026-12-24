@@ -104,10 +104,12 @@ namespace Dravio.Domain.Fixtures
             int age = d?.Age == AgeStage.Juvenile ? Catalog.Juvenile : 100;
             long scale = (100L + (level - 1) * Catalog.BaseGrowth) * rarity * age;
             int Stat(int basis, int gene) => (int)Math.Max(1, (basis * scale * gene + 50000000) / 100000000);
+            // A bred dragon fights with its own potentials (D07-Detail §2), any other with those of its species.
+            int Gene(string id, int common) => d == null ? common : 90 + 2 * Genome.Of(d, id);
             var u = new Unit
             {
                 Id = d?.Id ?? "enemy", Element = element, Slot = slot, Priority = priority,
-                Max = Stat(row.hp, row.hpGene), Power = Stat(row.atk, row.atkGene), Armor = Stat(row.def, row.defGene),
+                Max = Stat(row.hp, Gene("hp", row.hpGene)), Power = Stat(row.atk, Gene("atk", row.atkGene)), Armor = Stat(row.def, Gene("def", row.defGene)),
                 Windup = row.windup, Interval = row.interval,
             };
             void Equip(string id, int rank)

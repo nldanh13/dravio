@@ -10,6 +10,13 @@ namespace Dravio.Domain.State
         internal const int SecondaryBp = 3500;
         internal const int MaxSecondary = 2;
         internal const int AlleleBp = 5000;
+        /// <summary>Spread of an inherited potential around the average of the parents, in tenths.</summary>
+        internal const int SigmaTenths = 15;
+        internal static readonly string[] Potentials = { "hp", "atk", "def", "speed", "build", "production", "cargo", "gather" };
+        /// <summary>Most of all potentials together, by rarity.</summary>
+        internal static readonly int[] Budgets = { 40, 44, 48, 52, 56, 60, 64 };
+        /// <summary>Highest potential with 1, 2, 3, 4 and 5 stars.</summary>
+        internal static readonly int[] StarSteps = { 2, 4, 6, 8, 10 };
         internal static readonly (int delta, int bp)[] Rarity =
         {
             (-1, 800),
@@ -31,6 +38,40 @@ namespace Dravio.Domain.State
             ("horn", "standard", "variant", false, 2500),
             ("tail", "standard", "variant", false, 2500),
             ("vfx", "standard", "variant", false, 2500),
+        };
+        /// <summary>Potentials of the species, in the order of Potentials.</summary>
+        internal static readonly Dictionary<string, int[]> Baseline = new Dictionary<string, int[]>
+        {
+            { "DRG_001", new[] { 6, 4, 5, 5, 5, 5, 5, 5 } },
+            { "DRG_002", new[] { 4, 5, 3, 8, 3, 3, 7, 7 } },
+            { "DRG_003", new[] { 4, 3, 4, 3, 8, 8, 5, 5 } },
+            { "DRG_004", new[] { 5, 8, 4, 5, 4, 3, 5, 6 } },
+            { "DRG_005", new[] { 8, 4, 8, 3, 4, 4, 5, 4 } },
+            { "DRG_006", new[] { 4, 5, 3, 8, 3, 3, 7, 7 } },
+            { "DRG_007", new[] { 4, 3, 4, 3, 8, 8, 5, 5 } },
+            { "DRG_008", new[] { 5, 8, 4, 5, 4, 3, 5, 6 } },
+            { "DRG_009", new[] { 8, 4, 8, 3, 4, 4, 5, 4 } },
+            { "DRG_010", new[] { 6, 4, 5, 5, 5, 5, 5, 5 } },
+            { "DRG_011", new[] { 4, 3, 4, 3, 8, 8, 5, 5 } },
+            { "DRG_012", new[] { 5, 8, 4, 5, 4, 3, 5, 6 } },
+            { "DRG_013", new[] { 8, 4, 8, 3, 4, 4, 5, 4 } },
+            { "DRG_014", new[] { 6, 4, 5, 5, 5, 5, 5, 5 } },
+            { "DRG_015", new[] { 4, 5, 3, 8, 3, 3, 7, 7 } },
+            { "DRG_016", new[] { 5, 8, 4, 5, 4, 3, 5, 6 } },
+            { "DRG_017", new[] { 8, 4, 8, 3, 4, 4, 5, 4 } },
+            { "DRG_018", new[] { 6, 4, 5, 5, 5, 5, 5, 5 } },
+            { "DRG_019", new[] { 4, 5, 3, 8, 3, 3, 7, 7 } },
+            { "DRG_020", new[] { 4, 3, 4, 3, 8, 8, 5, 5 } },
+            { "DRG_021", new[] { 8, 4, 8, 3, 4, 4, 5, 4 } },
+            { "DRG_022", new[] { 6, 4, 5, 5, 5, 5, 5, 5 } },
+            { "DRG_023", new[] { 4, 5, 3, 8, 3, 3, 7, 7 } },
+            { "DRG_024", new[] { 4, 3, 4, 3, 8, 8, 5, 5 } },
+            { "DRG_025", new[] { 5, 8, 4, 5, 4, 3, 5, 6 } },
+            { "DRG_026", new[] { 6, 4, 5, 5, 5, 5, 5, 5 } },
+            { "DRG_027", new[] { 4, 5, 3, 8, 3, 3, 7, 7 } },
+            { "DRG_028", new[] { 4, 3, 4, 3, 8, 8, 5, 5 } },
+            { "DRG_029", new[] { 5, 8, 4, 5, 4, 3, 5, 6 } },
+            { "DRG_030", new[] { 8, 4, 8, 3, 4, 4, 5, 4 } },
         };
         internal static readonly Dictionary<string, string> Innate = new Dictionary<string, string>
         {
