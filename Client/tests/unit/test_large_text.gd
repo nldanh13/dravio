@@ -112,19 +112,34 @@ func test_island_shortage_keeps_the_close_button_on_screen() -> void:
 		I18n.set_language(lang)
 		for extra: float in [0.0, 0.4]:
 			I18n.stretch = extra
-			var card := BottomCard.new()
-			host.add_child(card)
-			card.show_building(hq.id)
-			var width := card.get_combined_minimum_size().x
-			check(width <= host.size.x, "%s +%s HQ needs %d px" % [lang, extra, width])
-			var prompt := I18n.t("ui.short.open")
-			check(card.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == prompt and not b.disabled), "keep the shortage action")
-			card.free()
+			for level: int in [4, 24]:
+				hq.level = level
+				state.account.hq_level = level
+				_check_upgrade_card(host, hq)
 	host.free()
 	Session.state = previous
 	Settings.set_text_scale(scale)
 	I18n.stretch = stretch
 	I18n.set_language(locale)
+
+
+func _check_upgrade_card(host: Control, hq: BuildingState) -> void:
+	var card := BottomCard.new()
+	host.add_child(card)
+	card.show_building(hq.id)
+	var width := card.get_combined_minimum_size().x
+	check(width <= host.size.x, "%s +%s HQ%d needs %d px" % [I18n.locale, I18n.stretch, hq.level, width])
+	var prompt := I18n.t("ui.short.open")
+	check(card.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == prompt and not b.disabled), "keep the shortage action")
+	var next := Catalog.p1().building(hq.type_id).level(hq.level + 1)
+	var shown: PackedStringArray = []
+	for label: Label in card.find_children("*", "Label", true, false):
+		shown.append(label.text)
+	for id: String in next.cost:
+		check(shown.has(I18n.number(next.cost[id])), "keep full price for " + id)
+	var duration := ResearchRules.build_seconds(next.seconds, Session.state)
+	check(shown.has(I18n.t("ui.bld.time", {"t": I18n.countdown(duration)})), "keep upgrade time")
+	card.free()
 
 
 func test_four_resource_shortage_can_scroll_at_normal_text_size() -> void:

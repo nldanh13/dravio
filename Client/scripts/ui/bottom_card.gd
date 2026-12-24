@@ -166,7 +166,7 @@ func _draw_building(id: String) -> void:
 	else:
 		var next: Catalog.BuildingLevel = def.level(building.level + 1)
 		_gains(info, building, building.level + 1, state)
-		var costs: HBoxContainer = UiKit.amounts(next.cost, state)
+		var costs := UiKit.amount_flow(next.cost, state)
 		costs.add_child(UiKit.label(I18n.t("ui.bld.time", {"t": I18n.countdown(ResearchRules.build_seconds(next.seconds, state))}), "SoftLabel"))
 		info.add_child(costs)
 		if not error.is_empty():
@@ -209,14 +209,16 @@ static func _upgrade_reason(error: String, level: Catalog.BuildingLevel, state: 
 			reason = BuildRules.missing_text(level.cost, state)
 		_:
 			reason = I18n.error_text(error)
-	return UiKit.paragraph(reason, "ErrorLabel", 400 * Settings.text_scale)
+	# Khi giá có cả tinh thể, dành thêm chỗ cho danh sách thiếu để nút đóng vẫn nằm trên màn.
+	var width := 460 if level.cost.size() >= 4 else 400
+	return UiKit.paragraph(reason, "ErrorLabel", width * Settings.text_scale)
 
 
 ## Tên nút dài không được đẩy nút đóng và các hành động khác ra khỏi thẻ.
 static func _shortage_button(cost: Dictionary[String, int]) -> Button:
 	var button := ShortageView.button(cost)
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.custom_minimum_size.x = 200 * Settings.text_scale
+	button.custom_minimum_size.x = (180 if cost.size() >= 4 else 200) * Settings.text_scale
 	return button
 
 
@@ -269,7 +271,7 @@ func _queue_info(info: VBoxContainer, building: BuildingState, def: Catalog.Buil
 	var next: Catalog.BuildingLevel = def.level(level)
 	if next != null:
 		_gains(info, building, level, state)
-		var costs: HBoxContainer = UiKit.amounts(next.cost, state)
+		var costs := UiKit.amount_flow(next.cost, state)
 		costs.add_child(UiKit.label("%s · %s" % [I18n.t("ui.queue.to_level", {"n": str(level)}), I18n.countdown(ResearchRules.build_seconds(next.seconds, state))], "SoftLabel"))
 		info.add_child(costs)
 	var error: String = BuildRules.queue_error(building, state)

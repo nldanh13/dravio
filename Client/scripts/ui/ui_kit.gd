@@ -372,13 +372,27 @@ static func share(node: Control, ratio: float) -> Control:
 ## Dòng tài nguyên: ảnh và số. Khi có [param state], số thiếu hiện đỏ.
 static func amounts(values: Dictionary[String, int], state: IslandState = null) -> HBoxContainer:
 	var line: HBoxContainer = row(14)
+	_add_amounts(line, values, state)
+	return line
+
+
+## Giá nhiều loại tài nguyên: cho xuống dòng giữa các cặp hình và số.
+static func amount_flow(values: Dictionary[String, int], state: IslandState = null) -> HFlowContainer:
+	var flow := HFlowContainer.new()
+	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flow.add_theme_constant_override("h_separation", 14)
+	flow.add_theme_constant_override("v_separation", 4)
+	_add_amounts(flow, values, state)
+	return flow
+
+
+static func _add_amounts(line: Container, values: Dictionary[String, int], state: IslandState) -> void:
 	for id: String in values:
 		var pair: HBoxContainer = row(5)
 		pair.add_child(image(Art.resource_icon(id), 32))
 		var missing: bool = state != null and state.balance(id) < values[id]
 		pair.add_child(label(I18n.number(values[id]), "ErrorLabel" if missing else "NumberLabel"))
 		line.add_child(pair)
-	return line
 
 
 ## Phần thưởng nối tiếp, tự xuống dòng. Từ năm món trở lên thì vật phẩm chỉ còn hình và số.
