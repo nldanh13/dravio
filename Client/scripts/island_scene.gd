@@ -76,6 +76,7 @@ func _ready() -> void:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
 	_screens.get_parent().add_child(_notice)
+	_screens.get_parent().add_child(ConceptTip.new())
 	_bubble_timer.one_shot = true
 	_bubble_timer.timeout.connect(_on_bubble_due)
 	add_child(_bubble_timer)

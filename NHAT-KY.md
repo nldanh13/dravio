@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Giải thích khái niệm đúng lúc
+
+- Bảy khái niệm về rồng (cấp, tuổi, nguyên tố, kỹ năng, độ hiếm, tiềm năng, tiến hóa) được giải thích bằng một thẻ ngắn khi người chơi mở màn có khái niệm đó lần đầu, sau hướng dẫn mở đầu.
+- Mỗi khái niệm chỉ nói một lần trên máy đó, nhiều nhất hai lần nói mỗi lần mở game. Chạm ra ngoài, đổi tab hoặc bấm **Đã hiểu** là đóng. Không hiện khi mất mạng, khi đang chờ lệnh hay khi có hộp thoại.
+- Còn thiếu: chế độ hồ sơ đơn giản/nâng cao trong cùng tài liệu (DRAGON_DISCLOSURE_V1).
+
 ## 25/12/2026 · Lần mở đầu tiên theo máy
 
 - Lần đầu mở game, ngôn ngữ, giảm chuyển động và tương phản cao theo cài đặt của máy (S55). Máy không dùng tiếng Việt thì game nói tiếng Anh; hộp tạo thủ lĩnh có nút đổi thứ tiếng ngay. Ai đã chơi rồi thì giữ lựa chọn cũ.

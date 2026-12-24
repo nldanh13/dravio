@@ -31,6 +31,8 @@ func _ready() -> void:
 					_fail("The settings have no text size " + arg.get_slice("=", 1))
 			"shots":
 				_shots = arg.get_slice("=", 1)
+	# Lời giải thích khái niệm chỉ hiện trong đoạn thử của nó, để không che thứ đang đo ở các màn khác.
+	ConceptTip.left = 0
 	get_tree().create_timer(LIMIT_SECONDS).timeout.connect(_fail.bind("Timed out"))
 	Session.command_rejected.connect(func(code: String) -> void: _fail("Rejected: " + code))
 	_main = (load("res://scenes/Main.tscn") as PackedScene).instantiate()
@@ -107,6 +109,7 @@ func _ready() -> void:
 	else:
 		await _tutorial()
 		await _screens()
+		await _concepts()
 		await _shortage()
 		await _last_seconds()
 		await _offline()
@@ -395,6 +398,42 @@ func _profile() -> void:
 	if Router.current() != "dragons":
 		_fail("Back did not return to the dragon list")
 	Router.back()
+
+
+## Mở hồ sơ rồng lần đầu thì nghe về cấp, một lần duy nhất, và chạm ra ngoài là đóng.
+func _concepts() -> void:
+	ConceptTip.left = ConceptTip.PER_SESSION
+	var tip: ConceptTip = _find(func(node: Node) -> bool: return node is ConceptTip)
+	var id: String = Session.state.dragons[0].id
+	Router.open("dragon", {"id": id})
+	await _until(func() -> bool: return tip.visible, "Nobody explains the level", 5)
+	await _wait(0.4)
+	await _shot("concept_level")
+	# Khoảng trống dưới chân dung: không có nút nào ở đó.
+	await _tap(Vector2(130, tip.get_viewport_rect().size.y - 60))
+	if tip.visible or Router.current() != "dragon":
+		_fail("Tapping elsewhere did not just close the explanation")
+	await _press(I18n.t("ui.dprof.tab.skills"))
+	await _until(func() -> bool: return tip.visible and tip._context.ends_with("skills"), "Nobody explains skills", 5)
+	await _wait(0.4)
+	await _shot("concept_skill")
+	await _press(I18n.t("ui.concept.close"))
+	if tip.visible:
+		_fail("The explanation stayed after closing it")
+	Router.clear()
+	Router.open("pve_prep")
+	await _wait(1.2)
+	if tip.visible or ConceptTip.left != 0:
+		_fail("Two explanations are enough for one session")
+	ConceptTip.left = 1
+	Router.clear()
+	Router.open("dragon", {"id": id, "tab": "skills"})
+	await _wait(1.2)
+	if tip.visible:
+		_fail("The same thing was explained twice")
+	ConceptTip.left = 0
+	Router.clear()
+	await _wait(0.3)
 
 
 func _build() -> void:

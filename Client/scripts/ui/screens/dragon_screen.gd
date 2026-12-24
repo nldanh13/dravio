@@ -33,6 +33,10 @@ func _ready() -> void:
 		Session.send(VISIT, dragon_id())
 
 
+func current_tab() -> String:
+	return _tab
+
+
 func dragon_id() -> String:
 	return args["id"]
 
