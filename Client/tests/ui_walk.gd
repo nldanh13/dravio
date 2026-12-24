@@ -167,6 +167,7 @@ func _screens() -> void:
 			await _wait(0.6)
 			if Session.state.quests.claimed.size() != before + 1:
 				_fail("Quest reward was not claimed")
+			await _progress()
 		Router.back()
 		await _wait(0.1)
 	await _profile()
@@ -309,6 +310,24 @@ func _leader() -> void:
 
 
 ## Đảo vắng chủ ba ngày: kho đầy và rồng đói phải xử lý xong ngay trong danh sách, mỗi việc một chạm.
+## Từ nhiệm vụ chính sang mốc Nhà chính kế tiếp, rồi tới đúng Nhà chính trên đảo.
+func _progress() -> void:
+	await _press(I18n.t("ui.progress.open"))
+	await _wait(0.2)
+	await _shot("screen_progress")
+	if Router.current() != "progress":
+		_fail("The next milestone did not open")
+		return
+	await _press(I18n.t("ui.progress.go_hq"))
+	await _wait(0.6)
+	await _shot("progress_hq")
+	if not Router.current().is_empty():
+		_fail("Going to the Main Hall left a window open")
+	(_find(func(node: Node) -> bool: return node is BottomCard) as BottomCard).close()
+	Router.open("quests")
+	await _wait(0.1)
+
+
 func _todo() -> void:
 	await _shot("todo_island")
 	await _welcome()

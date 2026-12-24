@@ -63,7 +63,10 @@ static func job_at(poi: WorldCatalog.Poi, state: IslandState) -> String:
 
 ## Số đoàn khai thác đi cùng lúc. Dò đường và đánh tập không chiếm chỗ này.
 static func slots(state: IslandState) -> int:
-	var hq: int = state.account.hq_level
+	return slots_at(state.account.hq_level)
+
+
+static func slots_at(hq: int) -> int:
 	return 0 if hq < HQ_MIN else mini(5, 1 + (hq - HQ_MIN) / 5)
 
 
