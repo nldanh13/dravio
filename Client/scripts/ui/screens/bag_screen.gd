@@ -155,7 +155,7 @@ func _detail(side: VBoxContainer, state: IslandState, item: Catalog.Item) -> voi
 		"gear.enhance", "gear.socket":
 			side.add_child(UiKit.button(I18n.t("ui.gear.open"), _choose_dragon.bind("gear", item.id), "PrimaryButton"))
 		"recipe.craft":
-			var recipe: Catalog.Recipe = CraftRules.using_item(item.id)
+			var recipe: Catalog.Recipe = CraftRules.using_item(item.id, state)
 			if recipe != null:
 				side.add_child(UiKit.button(I18n.t("ui.bag.use_craft"), Router.open.bind("craft", {"recipe": recipe.id}), "PrimaryButton"))
 		"blueprint.unlock":

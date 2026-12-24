@@ -14,7 +14,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_picked = args.get("recipe", CraftRules.ordered(Session.state)[0].id if Session.state != null else "")
+	_picked = args.get("recipe", "")
 	super()
 
 
@@ -39,11 +39,20 @@ func _render(state: IslandState) -> void:
 	var gift: ForgeRules.Gift = ForgeRules.shown_gift(state)
 	if gift != null:
 		left.add_child(_gift(gift))
+	# Khi máy chủ tắt Lò rèn, liên kết cũ và hộp xác nhận cũng phải theo danh sách mới.
+	var recipes: Array[Catalog.Recipe] = CraftRules.ordered(state)
+	if not recipes.has(Catalog.p1().recipe(_picked)):
+		close_dialog()
+		_quantity = 1
+		if recipes.is_empty():
+			left.add_child(UiKit.label(I18n.t("ui.craft.empty"), "SoftLabel"))
+			return
+		_picked = recipes[0].id
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
-	for recipe: Catalog.Recipe in CraftRules.ordered(state):
+	for recipe: Catalog.Recipe in recipes:
 		if _shown(recipe, state):
 			grid.add_child(_card(recipe, state))
 	if grid.get_child_count() == 0:
