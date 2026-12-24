@@ -32,9 +32,14 @@ namespace Dravio.Domain.Fixtures
             public int Affinity; // D09 mastery and synergy, percent on the elemental share
             public int Resist; // D12 research, against every element
             public Unit Target;
+            // D09-Detail §6. Each status until its last tick, and when the unit may cause or suffer the next one.
+            public readonly Dictionary<string, int> Marks = new Dictionary<string, int>(StringComparer.Ordinal);
+            public Unit Burner;
+            public int BurnAt, FrozenEnd, NextMark, NextReaction, ControlEnd, Controlled;
+            public bool Has(string status, int t) => Marks.TryGetValue(status, out int end) && t < end;
             public readonly List<Move> Moves = new List<Move>();
             public bool Enemy => Id == "enemy";
-            public int Attack(int t) => checked((int)((long)Power * (10000 + (t < AttackEnd ? AttackPct : 0)) / 10000));
+            public int Attack(int t) => checked((int)((long)Power * (10000 + (t < AttackEnd ? AttackPct : 0) - (Has(Weak, t) ? 100 * SizeOf(Weak) : 0)) / 10000));
             public int Defense(int t)
             {
                 int passive = (long)Health * 2 > Max ? DefenseHigh : DefenseLow;
@@ -50,6 +55,11 @@ namespace Dravio.Domain.Fixtures
         int tick;
         const int Hz = ReplayPresenter.TicksPerSecond;
         const int MaxResist = 60; // D24.34
+        const string Burn = "STS_001", Stun = "STS_004", Chill = "STS_006", Blind = "STS_008", Weak = "STS_009";
+        const int MarkRest = 3 * Hz, ReactionRest = 2 * Hz, ControlWindow = 10 * Hz; // D09-Detail §6
+        bool statuses;
+
+        static int SizeOf(string status) => Catalog.Statuses.Values.First(s => s.id == status).value;
 
         public DemoBattle(BattleOutcome result, P1Rules rules, uint battleSeed)
         {
@@ -224,6 +234,7 @@ namespace Dravio.Domain.Fixtures
 
         public bool Run(IslandState state, PveStageDef stage, string[] slots, string tactics)
         {
+            statuses = state.StatusesEnabled;
             outcome.Portraits = DemoReplay.Capture(state, outcome, slots);
             foreach (string id in outcome.Team)
             {
@@ -251,6 +262,7 @@ namespace Dravio.Domain.Fixtures
             const int limit = PveCatalog.TimeoutSeconds * Hz;
             for (tick = 1; tick <= limit; tick++)
             {
+                if (statuses) Burning();
                 foreach (var u in friends) Act(u, friends, foes);
                 if (!foes.Exists(x => x.Health > 0)) { outcome.Win = true; break; }
                 foreach (var u in foes) Act(u, foes, friends);
@@ -286,6 +298,21 @@ namespace Dravio.Domain.Fixtures
             return targets.FirstOrDefault();
         }
 
+        /// <summary>Whom this move would reach now, its main target first. Null when it has no use yet.</summary>
+        List<Unit> Aim(Unit u, Move move, List<Unit> allies, List<Unit> opponents)
+        {
+            var shape = Catalog.Moves[move.Def.Id];
+            bool other = shape.target.Contains("other_ally");
+            var available = (move.Def.Effect == "attack" ? opponents : allies).Where(x => x.Health > 0 && (!other || x != u)).ToList();
+            if (available.Count < shape.min) return null;
+            var lead = Pick(u, available, shape.target, allies);
+            if (lead == null || lead.Fraction > shape.hpGate * 100) return null;
+            if (move.Def.Effect == "heal_max_hp_pct" && available.Count(x => x.Health < x.Max) < shape.min) return null;
+            available.Remove(lead);
+            available.Insert(0, lead);
+            return available;
+        }
+
         void Act(Unit u, List<Unit> allies, List<Unit> opponents)
         {
             if (u.Health <= 0 || !opponents.Exists(x => x.Health > 0)) return;
@@ -294,27 +321,21 @@ namespace Dravio.Domain.Fixtures
                 Phase(u);
                 if (u.PhaseAt != 0) return;
             }
-            if (tick < u.Next) return;
+            if (tick < u.Next || tick < u.FrozenEnd) return;
             foreach (var move in u.Moves)
             {
                 if (tick - u.Windup < move.Ready) continue;
+                var targets = Aim(u, move, allies, opponents);
+                if (targets == null) continue;
                 bool attack = move.Def.Effect == "attack";
                 var shape = Catalog.Moves[move.Def.Id];
-                bool other = shape.target.Contains("other_ally");
-                var available = (attack ? opponents : allies).Where(x => x.Health > 0 && (!other || x != u)).ToList();
-                if (available.Count < shape.min) continue;
-                var lead = Pick(u, available, shape.target, allies);
-                if (lead == null || lead.Fraction > shape.hpGate * 100) continue;
-                if (move.Def.Effect == "heal_max_hp_pct" && available.Count(x => x.Health < x.Max) < shape.min) continue;
                 // Resolve the prepared move at its commit tick. The next action
                 // starts only after recovery and never bypasses skill cooldown.
                 if (tick < u.Next + shape.windup - u.Windup) return;
                 int end = tick + shape.cycle - shape.windup;
                 move.Ready = end + (int)Math.Round(move.Def.Cooldowns[move.Rank] * Hz);
                 u.Next = end + u.Windup;
-                available.Remove(lead);
-                available.Insert(0, lead);
-                foreach (var target in available.Take(shape.limit))
+                foreach (var target in targets.Take(shape.limit))
                 {
                     if (u.Health <= 0) break; // defeated by a reflected hit
                     if (attack) Hit(u, target, move);
@@ -323,7 +344,7 @@ namespace Dravio.Domain.Fixtures
                 return;
             }
             Hit(u, Pick(u, opponents.Where(x => x.Health > 0), u.Priority, allies), null);
-            u.Next = tick + u.Interval;
+            u.Next = tick + (u.Has(Chill, tick) ? (u.Interval * 100 + 99 - SizeOf(Chill)) / (100 - SizeOf(Chill)) : u.Interval);
         }
 
         void Phase(Unit u)
@@ -358,10 +379,18 @@ namespace Dravio.Domain.Fixtures
                 Record(u, target, target.DodgeSkill);
                 return;
             }
+            if (u.Has(Blind, tick) && Chance(100 * SizeOf(Blind)))
+            {
+                Record(u, target, Blind); // missed
+                return;
+            }
+            var reaction = Reaction(u, target);
             var hit = Record(u, target, skill?.Def.Id);
             int multiplier = rules.Pve.FactorPercent(u.Element, target.Element);
             int resistance = Math.Min(MaxResist, (u.Element == target.Element ? Catalog.PrimaryResist : 0) + target.Resist);
             int elemental = (100 - Catalog.ElementShare) * 10000 + Catalog.ElementShare * multiplier * (100 - resistance) * (100 + u.Affinity) / 100;
+            if (reaction.effect == "element_component_multiplier")
+                elemental += Catalog.ElementShare * multiplier * (100 - resistance) * (100 + u.Affinity) / 100 * (reaction.value - 100) / 100;
             hit.Counter = multiplier > 100;
             hit.Crit = Critical(u);
             // Round the D13 base hit first, then the neutral + primary split and crit.
@@ -370,12 +399,88 @@ namespace Dravio.Domain.Fixtures
             long scaled = checked(basis * elemental * (hit.Crit ? 3 : 2));
             long damage = Math.Max(1, checked(scaled + 1000000) / 2000000);
             Damage(hit, target, damage);
+            if (reaction.id != null) React(u, target, reaction);
+            if (statuses && target.Health > 0) Mark(u, target);
             // Direct hits only: a reflected hit never dodges, crits or reflects again.
             var reflect = target.Reflect;
             if (reflect == null || target.Health == 0 || tick < reflect.Ready || !Chance(Catalog.Triggers[reflect.Def.Id] * 100)) return;
             reflect.Ready = tick + (int)Math.Round(reflect.Def.Cooldowns[reflect.Rank] * Hz);
             Damage(Record(target, u, reflect.Def.Id), u, Math.Max(1, damage * reflect.Value / 10000));
         }
+
+        /// <summary>D13-Detail §5: burning comes before anyone acts, and can defeat.</summary>
+        void Burning()
+        {
+            foreach (var u in friends.Concat(foes))
+            {
+                if (u.Health == 0 || u.Burner == null || tick < u.BurnAt) continue;
+                if (u.BurnAt > u.Marks[Burn]) { u.Burner = null; continue; }
+                Damage(Record(u.Burner, u, Burn), u, Math.Max(1, (long)u.Max * SizeOf(Burn) / 100));
+                u.BurnAt += Hz;
+            }
+        }
+
+        /// <summary>The reaction this hit sets off: the lowest number that fits, one on a target every two seconds.</summary>
+        (string id, string element, string status, string effect, int value, bool consume) Reaction(Unit u, Unit target) =>
+            statuses && tick >= target.NextReaction
+                ? Array.Find(Catalog.Reactions, r => r.element == u.Element && target.Has(r.status, tick) &&
+                    (r.effect != "freeze" || Holdable(target) > 0)) : default;
+
+        /// <summary>How long the target can still be held in its current ten seconds.</summary>
+        int Holdable(Unit target) => tick >= target.ControlEnd ? Catalog.HardControl : Catalog.HardControl - target.Controlled;
+
+        void React(Unit u, Unit target, (string id, string element, string status, string effect, int value, bool consume) reaction)
+        {
+            target.NextReaction = tick + ReactionRest;
+            Tell(u, target, reaction.id);
+            if (reaction.effect == "spread_burn")
+            {
+                var near = (target.Enemy ? foes : friends).Where(x => x != target && x.Health > 0 && !x.Has(Burn, tick)).Take(reaction.value);
+                foreach (var next in near) Ignite(u, next, target.Marks[Burn]);
+            }
+            else if (reaction.effect == "freeze" && target.Health > 0)
+            {
+                if (tick >= target.ControlEnd) { target.ControlEnd = tick + ControlWindow; target.Controlled = 0; }
+                int held = Math.Min(reaction.value, Holdable(target));
+                target.Controlled += held;
+                target.FrozenEnd = tick + held;
+            }
+            if (reaction.consume) target.Marks.Remove(reaction.status);
+        }
+
+        /// <summary>An elemental hit may leave the mark of its element, one from each attacker every three seconds. Again only renews the time.</summary>
+        void Mark(Unit u, Unit target)
+        {
+            if (tick < u.NextMark || !Catalog.Statuses.TryGetValue(u.Element, out var mark) || !Chance(100 * mark.chance)) return;
+            if (mark.id == Stun)
+            {
+                // D10-Detail: the skill being cast stops and half its cooldown counts.
+                var (own, others) = target.Enemy ? (foes, friends) : (friends, foes);
+                int began = target.Next - target.Windup;
+                var cast = tick < began ? null : target.Moves.Find(m => m.Ready <= Math.Max(began, tick - target.Windup) && Aim(target, m, own, others) != null);
+                if (cast == null) return;
+                cast.Ready = tick + (int)Math.Round(cast.Def.Cooldowns[cast.Rank] * Hz / 2);
+                target.Next = tick + target.Windup;
+                Tell(u, target, mark.id);
+            }
+            else if (mark.id == Burn) Ignite(u, target, tick + mark.ticks);
+            else
+            {
+                target.Marks[mark.id] = tick + mark.ticks;
+                Tell(u, target, mark.id);
+            }
+            u.NextMark = tick + MarkRest;
+        }
+
+        void Ignite(Unit u, Unit target, int end)
+        {
+            if (target.Burner == null) target.BurnAt = tick + Hz;
+            target.Burner = u;
+            target.Marks[Burn] = end;
+            Tell(u, target, Burn);
+        }
+
+        void Tell(Unit u, Unit target, string id) => Record(u, target, id).Cast = true;
 
         static void Damage(BattleEvent hit, Unit target, long damage)
         {

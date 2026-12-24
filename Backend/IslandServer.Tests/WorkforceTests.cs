@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning);
+            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -88,6 +88,7 @@ internal static class WorkforceTests
         Decorating(Path.Combine(root, "Trang trí"));
         Arranged(Path.Combine(root, "Bố cục"));
         Learned(Path.Combine(root, "Thành thạo"));
+        Reacted(Path.Combine(root, "Phản ứng"));
         Potentials(Path.Combine(root, "Tiềm năng"));
         Story(Path.Combine(root, "Cốt truyện"));
         Titles(Path.Combine(root, "Danh hiệu"));
@@ -487,6 +488,77 @@ internal static class WorkforceTests
         p.Send(DragonHerd.ReleaseEndpoint, "b", null);
         Require(!p.S.Mastery.Exp.ContainsKey("b") && IslandSnapshotCodec.Decode(Save(p.S)).Dragon("b") == null, "a released dragon leaves nothing behind");
         Console.WriteLine("PASS element mastery and team synergy");
+    }
+
+    /// <summary>Elemental statuses and reactions: only when switched on, and each one does what its data says.</summary>
+    static void Reacted(string directory)
+    {
+        using var p = new Player(directory, Start);
+        p.Reopen();
+        Prepare(p.S, Start);
+        string[] ids = { "a", "b", "c" };
+        foreach (var d in p.S.Dragons) { d.Level = 40; d.Form = null; }
+        BattleOutcome Fight(uint seed, string stage, params string[] elements)
+        {
+            for (int i = 0; i < 3; i++) p.S.Dragon(ids[i]).ElementPrimary = elements[i];
+            var fight = new BattleOutcome { StageId = stage };
+            fight.Team.AddRange(ids);
+            Require(new DemoBattle(fight, P1Rules.Default, seed).Run(p.S, P1Rules.Default.Pve.Get(stage), ids.Concat(new string[2]).ToArray(), PvePresenter.Tactics[0]), "runs");
+            return fight;
+        }
+        static bool Marked(BattleEvent e) => e.SkillId != null && (e.SkillId.StartsWith("STS_") || e.SkillId.StartsWith("REA_"));
+        static string Text(BattleOutcome o) => string.Join("\n", o.Log.Select(e => $"{e.Tick} {e.Actor} {e.EnemyActorIndex} {e.Target} {e.EnemyIndex} {e.SkillId} {e.Amount} {e.Crit} {e.Cast} {e.Defeat}"));
+        Require(!Fight(1u, "PVE_020", "fire", "water", "ice").Log.Exists(Marked) && !p.S.StatusesEnabled, "nothing while switched off");
+
+        p.Reacting = true;
+        p.Reopen();
+        Prepare(p.S, Start);
+        foreach (var d in p.S.Dragons) { d.Level = 40; d.Form = null; }
+        using var view = new MemoryStream();
+        p.Reply.Write(view);
+        view.Position = 0;
+        Require(p.S.StatusesEnabled && IslandReply.Read(view).State.StatusesEnabled && Save(p.S)[4] < 36, "told to the player, never saved");
+
+        var seen = new HashSet<string>();
+        string[][] teams = { new[] { "water", "lightning", "ice" }, new[] { "fire", "wind", "wood" }, new[] { "light", "dark", "earth" } };
+        for (uint seed = 1; seed <= 40; seed++)
+            foreach (string stage in new[] { "PVE_012", "PVE_020" })
+                foreach (var team in teams)
+                {
+                    var fight = Fight(seed, stage, team);
+                    if (seed == 1) Require(Text(fight) == Text(Fight(seed, stage, team)), "the same seed plays the same battle");
+                    var wet = new Dictionary<string, int>();
+                    var last = new Dictionary<string, int>();
+                    var frozen = new Dictionary<string, int>();
+                    string Unit(string id, int slot) => id == "enemy" ? "enemy" + slot : id;
+                    foreach (var e in fight.Log)
+                    {
+                        string from = Unit(e.Actor, e.EnemyActorIndex), to = Unit(e.Target, e.EnemyIndex);
+                        if (e.SkillId == "STS_001" && !e.Cast)
+                        {
+                            long max = e.Target == "enemy" ? fight.EnemyMaxima[e.EnemyIndex] : fight.HpMax[e.Target];
+                            Require(e.Amount <= Math.Max(1, max / 50), "burning takes two in a hundred");
+                            seen.Add("burnt");
+                            continue;
+                        }
+                        if (e.SkillId == "STS_008" && !e.Cast) { Require(e.Amount == 0, "a miss does nothing"); seen.Add("missed"); }
+                        if (!Marked(e)) { Require(!frozen.TryGetValue(from, out int until) || e.Tick >= until || e.SkillId == "SKL_005" || e.SkillId == null && e.Cast, "a frozen one does not act"); continue; }
+                        if (!e.Cast) continue;
+                        seen.Add(e.SkillId);
+                        if (e.SkillId == "STS_005") wet[to] = e.Tick;
+                        if (!e.SkillId.StartsWith("REA_")) continue;
+                        Require(!last.TryGetValue(to, out int before) || e.Tick - before >= 20, "one reaction on a target every two seconds");
+                        last[to] = e.Tick;
+                        if (e.SkillId is "REA_001" or "REA_002") Require(wet.TryGetValue(to, out int at) && e.Tick - at < 40, "only on a wet target");
+                        if (e.SkillId == "REA_002") { frozen[to] = e.Tick + 10; wet.Remove(to); }
+                    }
+                }
+        Require(seen.SetEquals(new[] { "STS_001", "STS_004", "STS_005", "STS_006", "STS_008", "STS_009", "REA_001", "REA_002", "REA_003", "REA_005", "REA_006", "burnt", "missed" }),
+            "all of them happen: " + string.Join(" ", seen.OrderBy(x => x)));
+
+        p.Reacting = false;
+        p.Reopen();
+        Console.WriteLine("PASS elemental statuses and reactions");
     }
 
     /// <summary>Layouts: the same buildings, roads and decorations stand elsewhere, nothing is lost or copied, one switch a day.</summary>

@@ -15,6 +15,8 @@ var _error: String = ""
 ## Kết quả đánh thử của đúng đội và chiến thuật đang chọn.
 var _trial: String = ""
 var _tried: String = ""
+## Mở bảng trạng thái và phản ứng của đội đang xếp.
+var _marks: Button
 
 
 static func open_for(stage_id: String) -> void:
@@ -40,6 +42,10 @@ func _ready() -> void:
 	Session.receipt_received.connect(_on_receipt)
 	Session.command_rejected.connect(_on_rejected)
 	super()
+	if StatusRules.is_open(state):
+		_marks = UiKit.button("", open_dialog.bind(_draw_marks))
+		_purse.add_sibling(_marks)
+		_name_marks()
 
 
 func _title_text() -> String:
@@ -60,6 +66,61 @@ func _render(state: IslandState) -> void:
 	split.add_child(_roster(state, now))
 	body.add_child(split)
 	body.add_child(_footer(state, now))
+	_name_marks()
+
+
+func _team() -> Array[DragonState]:
+	var team: Array[DragonState] = []
+	for id: String in _lineup:
+		if not id.is_empty():
+			team.append(Session.state.dragon(id))
+	return team
+
+
+func _name_marks() -> void:
+	if _marks != null:
+		_marks.text = I18n.t("ui.status.button", {"n": str(StatusRules.reactions(_team()).size())})
+		_marks.accessibility_name = _marks.text
+
+
+## Đội này gây được trạng thái gì và cặp nguyên tố nào phản ứng với nhau.
+func _draw_marks(column: VBoxContainer) -> void:
+	column.add_child(UiKit.label(I18n.t("ui.status.title"), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	var list: VBoxContainer = UiKit.column(12)
+	for row: Dictionary in StatusRules.statuses(_team()):
+		var about: String = I18n.t("ui.status.chance", {"n": str(int(row["chance"])), "element": I18n.t("element." + str(row["element"]))})
+		list.add_child(_mark_line([str(row["element"])], StatusRules.title(str(row["id"])), StatusRules.status_text(row), about))
+	if list.get_child_count() == 0:
+		list.add_child(UiKit.paragraph(I18n.t("ui.status.none"), "", 640))
+	list.add_child(UiKit.label(I18n.t("ui.status.reactions"), "NumberLabel"))
+	var reactions: Array[Dictionary] = StatusRules.reactions(_team())
+	for row: Dictionary in reactions:
+		var pair: Array[String] = [StatusRules.source(str(row["status"])), str(row["element"])]
+		list.add_child(_mark_line(pair, StatusRules.title(str(row["id"])), StatusRules.reaction_text(row), StatusRules.condition_text(row)))
+	if reactions.is_empty():
+		list.add_child(UiKit.paragraph(I18n.t("ui.status.no_reaction"), "SoftLabel", 640))
+	var scroll: ScrollContainer = keep_scroll("marks", list)
+	scroll.custom_minimum_size = Vector2(700, minf(400, list.get_combined_minimum_size().y))
+	column.add_child(scroll)
+	var close: Button = UiKit.button(I18n.t("ui.btn.close"), close_dialog)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(close)
+
+
+static func _mark_line(elements: Array[String], title: String, effect: String, about: String) -> Control:
+	var line: HBoxContainer = UiKit.row(12)
+	var icons: HBoxContainer = UiKit.row(2)
+	icons.custom_minimum_size.x = 82
+	icons.alignment = BoxContainer.ALIGNMENT_CENTER
+	for element: String in elements:
+		icons.add_child(UiKit.image(Art.element(element), 40))
+	line.add_child(icons)
+	var info: VBoxContainer = UiKit.column(0)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_child(UiKit.paragraph("%s: %s" % [title, effect], "", 540))
+	info.add_child(UiKit.paragraph(about, "SoftLabel", 540))
+	line.add_child(info)
+	return line
 
 
 # ── Sân: đội mình bên trái, kẻ địch bên phải ────────────────────────────────
