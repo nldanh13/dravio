@@ -112,6 +112,34 @@ func test_wood_paint_and_head_fit_each_age() -> void:
 		model.free()
 
 
+func test_dragon_reimport_keeps_ids_only_for_the_same_nodes() -> void:
+	var original := _packed_dragon("Body", 1.0)
+	var updated := _packed_dragon("Body", 2.0)
+	var changed := _packed_dragon("Wing", 3.0)
+	var changed_ids: PackedInt32Array = changed._bundled.node_ids
+	DragonImport._keep_node_ids(updated, original)
+	DragonImport._keep_node_ids(changed, original)
+	equal(updated._bundled.node_ids, original._bundled.node_ids, "reimport keeps node IDs")
+	equal(changed._bundled.node_ids, changed_ids, "renamed nodes keep their own IDs")
+	var instance := updated.instantiate()
+	equal((instance.get_node("Body") as Node3D).position.y, 2.0, "updated model is saved")
+	instance.free()
+
+
+static func _packed_dragon(part: String, height: float) -> PackedScene:
+	var root := Node3D.new()
+	root.name = "Dragon"
+	var child := Node3D.new()
+	child.name = part
+	root.add_child(child)
+	child.owner = root
+	child.position.y = height
+	var packed := PackedScene.new()
+	packed.pack(root)
+	root.free()
+	return packed
+
+
 func test_dragon_import_repairs_vram_settings_once() -> void:
 	var settings := ConfigFile.new()
 	settings.set_value("params", "compress/mode", 2)

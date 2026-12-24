@@ -194,6 +194,57 @@ func test_the_loss_panel_fits() -> void:
 	Session.state = null
 
 
+## Thanh XP và thưởng chạy dần, nhưng chạm một cái là hiện đủ.
+func test_a_tap_finishes_the_result_animations() -> void:
+	var battle: BattleState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).receipt.battle
+	Session.state = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).state
+	var id: String = battle.team[0]
+	battle.win = true
+	battle.xp = 40
+	battle.progress[id] = BattleState.DragonProgress.new()
+	battle.progress[id].xp = 40
+	var dragon: DragonState = Session.state.dragon(id)
+	dragon.xp = 50
+	dragon.next_xp = 100
+	var egg: Reward = Reward.new()
+	egg.kind = Reward.Kind.EGG
+	egg.id = "DRG_001"
+	egg.qty = 1
+	battle.rewards = [egg]
+	var result: BattleResult = BattleResult.new(battle, false)
+	Session.add_child(result)
+	var bar: ProgressBar = result.find_children("*", "ProgressBar", true, false)[0]
+	check(is_equal_approx(bar.value, 0.1), "the bar starts where the dragon was, not at %s" % bar.value)
+	var tap: InputEventMouseButton = InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	result._input(tap)
+	check(is_equal_approx(bar.value, 0.5), "a tap fills the bar at once, not %s" % bar.value)
+	result.free()
+	Session.state = null
+
+
+func test_an_egg_that_did_not_fit_is_said_to_be_in_the_mail() -> void:
+	var state: IslandState = IslandState.new()
+	check(not MailRules.egg_waits(state, "DRG_001"), "nothing waits")
+	var mail: MailState = MailState.new()
+	mail.waiting_reason = "egg_storage_full"
+	mail.created_at = 100
+	var reward: Reward = Reward.new()
+	reward.kind = Reward.Kind.EGG
+	reward.id = "DRG_001"
+	mail.rewards = [reward]
+	state.mail = [mail]
+	check(MailRules.egg_waits(state, "DRG_001"), "the egg is in the mail")
+	check(not MailRules.egg_waits(state, "DRG_002"), "another species is not")
+	var egg: EggState = EggState.new()
+	egg.species_id = "DRG_001"
+	egg.received_at = 200
+	state.eggs = [egg]
+	check(not MailRules.egg_waits(state, "DRG_001"), "the newest egg went to storage")
+	equal(PveProgress.renews_in(86400 * 3 + 86000), 400, "seconds to the next UTC day")
+
+
 func _dragon(id: String, level: int, element: String) -> DragonState:
 	var dragon: DragonState = DragonState.new()
 	dragon.id = id

@@ -42,7 +42,11 @@ func _post_import(scene: Node) -> Object:
 	if folder == RAW:
 		_painted(made.root, scene)
 	var packed: PackedScene = PackedScene.new()
-	if packed.pack(made.root) != OK or not _save(packed, DRAGONS + id + ".scn"):
+	var path := DRAGONS + id + ".scn"
+	var ready := packed.pack(made.root) == OK
+	if ready and FileAccess.file_exists(path):
+		_keep_node_ids(packed, ResourceLoader.load(path, "PackedScene", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene)
+	if not ready or not _save(packed, path):
 		push_error("%s: không xuất được cảnh" % id)
 		made.root.free()
 		return scene
@@ -74,6 +78,25 @@ func _painted(model: Node, scene: Node) -> void:
 			if material != null and material.emission_enabled and material.emission_texture != null:
 				paint.set_shader_parameter(&"emission_tex", material.emission_texture)
 	body.set_meta("hand_painted", paint)
+
+
+## Godot 4.8 cấp ID ngẫu nhiên mỗi lần pack, khiến mở dự án sạch cũng đổi tệp .scn.
+## Chỉ chép dãy ID theo thứ tự khi cây mới khớp từng nút. Giữ toàn bộ dữ liệu mới.
+static func _keep_node_ids(scene: PackedScene, previous: PackedScene) -> void:
+	if previous == null:
+		return
+	var before := previous.get_state()
+	var after := scene.get_state()
+	if before.get_node_count() != after.get_node_count():
+		return
+	for i: int in after.get_node_count():
+		if before.get_node_name(i) != after.get_node_name(i) or before.get_node_type(i) != after.get_node_type(i) or before.get_node_path(i) != after.get_node_path(i):
+			return
+	var ids: PackedInt32Array = previous._bundled.get("node_ids", PackedInt32Array())
+	var data := scene._bundled
+	if ids.size() == after.get_node_count() and data.has("node_ids"):
+		data.node_ids = ids
+		scene._bundled = data
 
 
 func _save(resource: Resource, path: String) -> bool:

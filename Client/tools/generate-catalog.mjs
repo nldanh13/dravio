@@ -44,6 +44,8 @@ const festivals = {
 
 // BLD_002 (Nhà thợ xây) không có trong tập công trình client P1 mà máy chủ nhận xây.
 const P1_BUILDINGS = ['BLD_001', 'BLD_003', 'BLD_004', 'BLD_005', 'BLD_006', 'BLD_007', 'BLD_008', 'BLD_010', 'BLD_011'];
+// Máy chủ chỉ tính phần bảo vệ của Kho cơ bản; Kho tinh thể chưa có tác dụng này.
+const WAREHOUSE = 'BLD_008';
 const hq = data('hq_levels'), levels = data('building_levels');
 const buildings = data('buildings').filter(b => P1_BUILDINGS.includes(b.id)).map(b => {
   if (!isP1(b)) throw Error(b.id + ' is not P1');
@@ -51,7 +53,7 @@ const buildings = data('buildings').filter(b => P1_BUILDINGS.includes(b.id)).map
   const rows = b.id === 'BLD_001'
     ? hq.map((row, i) => ({ min_hq: Math.max(1, i), cost: cost(i ? hq[i - 1].next_upgrade.cost : {}), seconds: i ? hq[i - 1].next_upgrade.seconds : 0, rate: 0, capacity: 0 }))
     : levels.filter(l => l.building_id === b.id).sort((x, y) => x.level - y.level)
-      .map(l => ({ min_hq: l.min_hq, cost: cost(l.cost_each_step), seconds: l.seconds_each_step, rate: l.rate_per_hour, capacity: l.capacity }));
+      .map(l => ({ min_hq: l.min_hq, cost: cost(l.cost_each_step), seconds: l.seconds_each_step, rate: l.rate_per_hour, capacity: l.capacity, ...(b.id === WAREHOUSE && { protection: l.protection_each_resource }) }));
   if (rows.length !== b.max_level) throw Error(b.id + ' levels');
   return {
     id: b.id, name: text(`buildings.${b.id}.name`), footprint: b.footprint[0], unlock_hq: b.unlock_hq,

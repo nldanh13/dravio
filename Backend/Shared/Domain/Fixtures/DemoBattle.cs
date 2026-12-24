@@ -28,6 +28,7 @@ namespace Dravio.Domain.Fixtures
             public string DodgeSkill;
             public Move Reflect;
             public bool Boss;
+            public (int hp, int atk, int def) Body, Geared; // where a dragon's numbers come from, shown in its profile
             public int Resist; // D12 research, against every element
             public Unit Target;
             public readonly List<Move> Moves = new List<Move>();
@@ -97,6 +98,31 @@ namespace Dravio.Domain.Fixtures
             return (unit.Max, unit.Attack(0), unit.Defense(0));
         }
 
+        /// <summary>
+        /// Writes what each grown dragon would bring to a battle right now, read by the same
+        /// code that fights it. Babies do not fight, so they have no numbers.
+        /// </summary>
+        internal static void Describe(IslandState island, P1Rules rules)
+        {
+            var battle = new DemoBattle(new BattleOutcome(), rules, 0u);
+            foreach (var d in island.Dragons) d.Stats = battle.Describe(island, d);
+            foreach (var d in island.Preserved) d.Stats = battle.Describe(island, d);
+        }
+
+        CombatStats Describe(IslandState island, DragonState d)
+        {
+            if (d.Age == AgeStage.Baby || !Catalog.Stats.ContainsKey(d.SpeciesId)) return null;
+            var unit = Create(island, d.SpeciesId, d.Level, d.ElementPrimary, 0, null, d);
+            return new CombatStats
+            {
+                Hp = unit.Max, Atk = unit.Attack(0), Def = unit.Defense(0),
+                Spd = (60 * Hz + unit.Interval / 2) / unit.Interval,
+                Crit = unit.Critical, Res = unit.Resist,
+                HpBody = unit.Body.hp, AtkBody = unit.Body.atk, DefBody = unit.Body.def,
+                HpGear = unit.Geared.hp, AtkGear = unit.Geared.atk, DefGear = unit.Geared.def,
+            };
+        }
+
         Unit Create(IslandState island, string species, int level, string element, int slot, string priority, DragonState d = null)
         {
             var row = Catalog.Stats[species];
@@ -153,6 +179,7 @@ namespace Dravio.Domain.Fixtures
                 // D13 §5. Add a worn item's flat bonus once, after age and before
                 // skill multipliers. Stored presets, tools and movement speed do
                 // not modify a unit's attack rate or its combat stats here.
+                u.Body = (u.Max, u.Power, u.Armor);
                 foreach (string gearSlot in GearCatalog.Slots)
                 {
                     var item = GearPresenter.Worn(island, d.Id, gearSlot, rules.Gear);
@@ -167,6 +194,7 @@ namespace Dravio.Domain.Fixtures
                         case "hp": u.Max += amount; break;
                     }
                 }
+                u.Geared = (u.Max - u.Body.hp, u.Power - u.Body.atk, u.Armor - u.Body.def);
                 // P2 lines and gems add up, then count once over body and flat gear.
                 var forge = island.Forge;
                 u.Max += u.Max * forge.Total(island, d, "hp_pct") / 100;

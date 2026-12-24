@@ -556,3 +556,22 @@ func test_a_double_tap_steps_closer_then_back_out() -> void:
 	equal(IslandCamera.next_stop(110, 110), IslandCamera.START_DISTANCE)
 	equal(IslandCamera.next_stop(IslandCamera.START_DISTANCE, 110), IslandCamera.NEAR_DISTANCE)
 	equal(IslandCamera.next_stop(IslandCamera.NEAR_DISTANCE, 110), 110.0)
+
+
+func test_an_upgrade_says_what_it_brings() -> void:
+	var state: IslandState = _state()
+	var farm: BuildingState = BuildingState.new()
+	farm.type_id = "BLD_004"
+	farm.level = 1
+	var def: Catalog.Building = Catalog.p1().building("BLD_004")
+	farm.rate_per_hour_milli = def.level(1).rate * 1500
+	farm.buffer_cap = def.level(1).capacity
+	var gains: PackedStringArray = BuildRules.gains(farm, 2, state)
+	equal(gains[0], I18n.t("ui.bld.gain.rate", {"a": I18n.number(def.level(1).rate * 3 / 2), "b": I18n.number(def.level(2).rate * 3 / 2)}), "bonuses carry over")
+	equal(gains[1], I18n.t("ui.bld.gain.capacity", {"a": I18n.number(def.level(1).capacity), "b": I18n.number(def.level(2).capacity)}))
+	farm.type_id = "BLD_008"
+	check(BuildRules.gains(farm, 2, state)[0].contains(I18n.number(1350)), "the warehouse protects more")
+	farm.level = 25
+	equal(BuildRules.gains(farm, 26, state).size(), 0, "nothing after the last level")
+	state.balances["wood"] = 80
+	equal(BuildRules.missing_text({"wood": 200} as Dictionary[String, int], state), I18n.t("ui.bld.short", {"what": "120 " + I18n.t("res.wood").to_lower()}))

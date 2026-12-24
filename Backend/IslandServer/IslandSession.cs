@@ -279,6 +279,7 @@ namespace Dravio.IslandServer
                 }
             }
             if (write) Persist();
+            DemoBattle.Describe(_island, P1Rules.Default); // for the reply only: rebuilt every time
             return new IslandReply
             {
                 State = _island, Receipt = receipt, Now = _now, Sequence = _sequence,
