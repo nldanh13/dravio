@@ -204,5 +204,6 @@ func _pick(id: String) -> void:
 ## Chạm thẻ đoàn thì đưa nơi đoàn tới vào giữa bản đồ, vẫn ở tab Đoàn.
 func _show(id: String) -> void:
 	_picked = id
-	_map.centre_on(id)
+	_map.set_overview(false)
+	_map.centre_on.call_deferred(id)
 	render()

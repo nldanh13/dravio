@@ -7419,6 +7419,10 @@
   "Dự kiến mang về",
   "Expected haul"
  ],
+ "ui.world.filter_guarded": [
+  "Nơi có quái canh",
+  "Guarded places"
+ ],
  "ui.world.fixed": [
   "Đường bay và thời gian giữ nguyên sau khi gửi.",
   "Route and times are fixed once sent."
@@ -7599,6 +7603,10 @@
   "Đảo Hội Ngộ",
   "Gathering Isle"
  ],
+ "ui.world.near": [
+  "Phóng to",
+  "Zoom in"
+ ],
  "ui.world.needs_scan": [
   "Mỏ bậc {n} cần nghiên cứu {name}.",
   "Tier {n} sites need the {name} research."
@@ -7714,6 +7722,10 @@
  "ui.world.unknown_note": [
   "Gửi một rồng tới xem nơi này có gì. Tới nơi là vào bản đồ, rồng tự bay về.",
   "Send one dragon to see what is here. It goes on your map on arrival, then the dragon flies home."
+ ],
+ "ui.world.whole": [
+  "Toàn vùng",
+  "Whole map"
  ],
  "ui.world.work": [
   "Khai thác",

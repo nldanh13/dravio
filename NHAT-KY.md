@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Nhìn cả quần đảo
+
+- Bản đồ quần đảo có nút "Toàn vùng" (hoặc chụm hai ngón) để thấy cả 24 điểm trong một khung; chạm chỗ nào thì phóng tới chỗ đó và chọn luôn điểm gần nhất.
+- Khi nhìn toàn vùng có nút lọc theo tài nguyên và nơi có quái canh; điểm khác mờ đi. Chỉ có nút cho những loại đã khám phá, để không lộ trước.
+
 ## 24/12/2026 · Xếp hàng công trình mới
 
 - Hết thợ vẫn chọn được công trình mới và chỗ đặt: nút trong danh sách đổi thành "Xếp hàng". Chỗ đất và tài nguyên được giữ sẵn, trên đảo hiện khung giàn giáo ghi "Đang chờ". Thợ rảnh thì tự xây, kể cả lúc vắng mặt. Bỏ khỏi hàng thì trả lại đất và đủ tài nguyên.

@@ -1298,6 +1298,31 @@ func _expedition() -> void:
 	if map.view().position.distance_to(home) < 60.0:
 		_fail("Dragging did not move the map")
 	await _shot("world_dragged")
+	await _press(I18n.t("ui.world.whole"))
+	await _wait(0.4)
+	await _shot("world_whole")
+	await _press_named(I18n.t("res.food"))
+	await _wait(0.2)
+	await _shot("world_filter")
+	var sheet: Control = (_find(func(node: Node) -> bool: return node is WorldMarker) as Control).get_parent()
+	await _tap(sheet.get_global_transform() * WorldMap.place(WorldCatalog.p2().poi("POI_003").cell))
+	await _wait(0.4)
+	if map.is_overview() or not map.view().has_point(WorldMap.place(WorldCatalog.p2().poi("POI_003").cell)):
+		_fail("Tapping the overview should zoom in there")
+	for wide: bool in [true, false]:
+		var from: float = 200.0 if wide else 60.0
+		var to: float = 60.0 if wide else 200.0
+		for finger: int in 2:
+			_touch(finger, middle + Vector2(from * (finger * 2 - 1), 0), true)
+		await _wait(0.1)
+		for finger: int in 2:
+			_move(finger, middle + Vector2(from * (finger * 2 - 1), 0), middle + Vector2(to * (finger * 2 - 1), 0))
+			await _wait(0.1)
+		for finger: int in 2:
+			_touch(finger, middle + Vector2(to * (finger * 2 - 1), 0), false)
+		await _wait(0.3)
+		if map.is_overview() != wide:
+			_fail("Pinching should switch between the overview and the map")
 	await _trip("POI_001", ExpeditionRules.GATHER)
 	await _trip("POI_003", ExpeditionRules.SCOUT)
 	map = _find(func(node: Node) -> bool: return node is WorldMap)
@@ -1472,7 +1497,8 @@ func _audit(title: String) -> void:
 	var fixed: Array[Button] = []
 	for node: Node in _main.find_children("*", "Button", true, false):
 		var button: Button = node as Button
-		if not button.is_visible_in_tree():
+		# Nhìn toàn vùng thì điểm chỉ là hình, cú chạm do cả tấm bản đồ nhận.
+		if not button.is_visible_in_tree() or button is WorldMarker and (button as WorldMarker).is_far():
 			continue
 		var place: Rect2 = button.get_global_rect()
 		var name_of: String = "%s: button '%s'" % [title, button.text if not button.text.is_empty() else button.accessibility_name]
