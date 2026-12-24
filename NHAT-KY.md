@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Nguồn chỉ số và xem trước khi đổi trang bị
+
+- Chạm thẻ chỉ số trong hồ sơ rồng để xem phần nào từ rồng, từ trang bị, từ phần cộng theo phần trăm (S32 §2.2).
+- Chọn một món trang bị thì thấy "Tấn công 84 → 94 ▲" trước khi mặc (S35 §3). Có phần cộng theo phần trăm thì ghi "≈" vì làm tròn; món có chỉ số phụ hoặc ngọc thì chưa xem trước được.
+- Máy chủ gửi thêm các phần này trong ảnh chụp đảo phiên bản 34, không ghi vào bản lưu.
+
 ## 24/12/2026 · Chỉ số chiến đấu thật, giọng rồng, câu hỏi thường gặp
 
 - Hồ sơ rồng nay hiện máu, tấn công, phòng thủ, nhịp đánh, chí mạng và kháng (S32 §2.2). Trước đây máy chủ chưa từng gửi các số này cho rồng thật. Số do chính bộ tính trận đưa ra, nên khớp với lúc bắt đầu trận. Rồng non chưa ra trận nên không có số.

@@ -136,6 +136,8 @@ namespace Dravio.Domain.State
         public long Spd;
         /// <summary>Phần trăm, đã do máy chủ tính.</summary>
         public double Crit, Res;
+        /// <summary>Phần của chính con rồng và phần cộng thẳng từ trang bị; phần còn lại là cộng theo phần trăm.</summary>
+        public long HpBody, AtkBody, DefBody, HpGear, AtkGear, DefGear;
     }
 
     public sealed class DragonState

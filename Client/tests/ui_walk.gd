@@ -1774,6 +1774,46 @@ func _forge() -> void:
 	await _wait(0.4)
 	await _shot("forge_bag")
 	Router.clear()
+	await _plain_fang()
+
+
+## Con số "sau khi đổi" ở màn Trang bị phải đúng bằng số máy chủ trả về sau khi mặc.
+func _plain_fang() -> void:
+	var spare: GearState = null
+	for item: GearState in Session.state.gear:
+		if item.def_id == "GEA_001" and item.dragon_id.is_empty():
+			spare = item
+	if spare == null:
+		_fail("The seeded save should hold a wooden fang")
+		return
+	var id: String = Session.state.dragons[0].id
+	var def: Catalog.Gear = Catalog.p1().gear(spare.def_id)
+	await _wait(0.3)
+	Router.open("dragon", {"id": id})
+	await _wait(0.4)
+	await _press_named(I18n.t("ui.stat.source.title"))
+	await _wait(0.3)
+	await _shot("stat_sources")
+	await _press_dialog(I18n.t("ui.btn.close"))
+	await _press(I18n.t("ui.dprof.tab.gear"))
+	await _wait(0.3)
+	await _press_named("%s +%d, %s" % [I18n.name_of(def.name), spare.enhance, DragonGearTab.stat_text(def, spare.enhance)])
+	await _wait(0.3)
+	var expected: int = StatRules.after(Session.state, Session.state.dragon(id), spare)
+	await _shot("stat_preview")
+	await _press(I18n.t("ui.gear.equip"))
+	await _until(func() -> bool: return Session.state.gear_by_id(spare.id).dragon_id == id, "The fang was not worn")
+	var stats: DragonState.Stats = Session.state.dragon(id).stats
+	if absi(stats.atk - expected) > (0 if StatRules.bonus(stats, "atk") == 0 else 3):
+		_fail("The preview said %d attack, the server says %d" % [expected, stats.atk])
+	if stats.gear["atk"] <= 0:
+		_fail("The worn fang is missing from the stat sources")
+	await _press(I18n.t("ui.dprof.tab.overview"))
+	await _wait(0.2)
+	await _press_named(I18n.t("ui.stat.source.title"))
+	await _wait(0.3)
+	await _shot("stat_sources_worn")
+	Router.clear()
 
 
 func _evolve() -> void:
