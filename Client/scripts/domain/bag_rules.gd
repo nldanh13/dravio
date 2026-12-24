@@ -35,7 +35,7 @@ static func owned(tab: String, state: IslandState) -> Array[Catalog.Item]:
 static func speedup_targets(state: IslandState, now: int) -> Array[JobState]:
 	var out: Array[JobState] = []
 	for job: JobState in state.jobs:
-		if job.is_construction() and job.end_at > now:
+		if job.is_construction() and job.end_at > now and not job.is_paused():
 			out.append(job)
 	out.sort_custom(func(a: JobState, b: JobState) -> bool: return a.end_at < b.end_at)
 	return out

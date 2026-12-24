@@ -67,6 +67,11 @@ static func can_join(building_id: String, state: IslandState) -> bool:
 	return state.free_builders() > 0 and state.work_crews.get(building_id, 1) < speeds.size()
 
 
+## Lệnh gọi một thợ rảnh trở lại việc đang tạm dừng.
+static func resume(building_id: String) -> Callable:
+	return Session.send.bind(CREW, building_id, "count=1")
+
+
 static func percent_text(value: int) -> String:
 	return "+%s%%" % (str(value / 100) if value % 100 == 0 else I18n.decimal(value / 100.0))
 

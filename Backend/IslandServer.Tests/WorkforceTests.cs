@@ -86,6 +86,7 @@ internal static class WorkforceTests
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
         Crews(Path.Combine(root, "Nhiều thợ"));
+        Pause(Path.Combine(root, "Tạm dừng"));
         Expansion(Path.Combine(root, "Mở rộng"));
         SameAwayAsWatching(root);
         LongBuildAway(root);
@@ -629,7 +630,7 @@ internal static class WorkforceTests
         Crew(H, 2, "JOB_FINISHED");
         p.Send(BuildingPresenter.UpgradeEndpoint, H);
         long alone = Left();
-        foreach (int bad in new[] { 0, 1, 6, 22, -1 }) Crew(H, bad, "TARGET_INVALID");
+        foreach (int bad in new[] { 1, 6, 22, -1 }) Crew(H, bad, "TARGET_INVALID");
         Crew(H, 4, "NO_BUILDER");
         Crew(H, 2);
         Require(Left() == (alone * 100 + 164) / 165 && BuildingPresenter.FreeBuilders(p.S) == 1, "two builders");
@@ -675,6 +676,82 @@ internal static class WorkforceTests
         p.Send(FreeFinish.BuildEndpoint, F);
         Require(p.S.BuildJobOn(F).TargetLevel == level + 2 && p.S.Work.CrewOn(p.S, F) == 1 &&
             p.S.BuildJobOn(F).EndAt == p.Now + next.SecondsEachStep, "a new step starts alone");
+    }
+
+    /// <summary>D04.19: without a builder a step stands still and keeps its progress, however long the player is away.</summary>
+    static void Pause(string directory)
+    {
+        using var p = new Player(directory, Start);
+        Prepare(p.S, Start);
+        string H = p.Of(BuildingCatalog.Hq).Id, F = p.Of("BLD_004").Id;
+        foreach (string res in new[] { "gold", "food", "wood", "stone", "crystal" }) p.S.Balances[res] = 100000000;
+        p.Of(BuildingCatalog.Hq).Level = p.S.Account.HqLevel = 17;
+        p.S.Account.BuildersOwned = 2;
+        p.S.Inventory["ITM_003"] = 5;
+        void Crew(string building, int count, string error = null) => p.Send(Workforce.CrewEndpoint, building, "count=" + count, error);
+        JobState Job() => p.S.BuildJobOn(H);
+        long Left() => Job().EndAt - p.Now;
+        void Paused(long left) => Require(Job().EndAt == Workforce.Waiting && Math.Abs(p.S.Work.Pauses[H].Left - left) <= 2 &&
+            p.S.Work.CrewOn(p.S, H) == 0 && p.S.Work.Projects.Count == 0, $"paused with {p.S.Work.Pauses[H].Left}, not {left}");
+
+        p.Send(BuildingPresenter.UpgradeEndpoint, H);
+        long alone = Left(), started = p.Now;
+        p.At(p.Now + Hour);
+        Crew(H, 0);
+        Paused(alone - Hour);
+        Require(BuildingPresenter.FreeBuilders(p.S) == 2, "the builder is free");
+        byte[] save = Save(p.S);
+        Require(save[4] == 15 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v15");
+
+        // Nothing ends, shortens or helps a step nobody works on.
+        Crew(H, 0, "TARGET_INVALID");
+        Crew(H, 3, "NO_BUILDER");
+        p.Send(FreeFinish.BuildEndpoint, H, null, "NOT_READY");
+        p.Send(Workforce.BuildEndpoint, H, "dragon=a", "NO_BUILDER");
+        string speed = $"item_id=ITM_003&quantity=1&target_id={Job().Id}&preview_id=local";
+        p.Send(BagPresenter.UseEndpoint, null, speed, "NO_BUILDER");
+        p.At(p.Now + 10 * 24 * Hour);
+        p.Reopen();
+        p.At(p.Now + Hour);
+        Paused(alone - Hour);
+
+        // It goes on where it stopped, also for two builders at once.
+        Crew(H, 1);
+        Require(Left() == alone - Hour && p.Now - Job().StartAt == Hour && p.S.Work.Pauses.Count == 0, "one builder is back");
+        Crew(H, 0);
+        Crew(H, 2);
+        Require(Left() == ((alone - Hour) * 100 + 164) / 165, "two builders are back");
+        for (int i = 0; i < 20; i++) Crew(H, i % 2 * 2);
+        Require(Left() >= ((alone - Hour) * 100 + 164) / 165, "pausing never saves time");
+        p.At(p.Now + Hour);
+
+        // The helper goes home rested as it is, and what it added stays.
+        Crew(H, 1);
+        long before = Left();
+        p.S.Dragon("a").Energy = p.S.Dragon("a").Satiety = 100; // nobody fed it for ten days
+        p.Send(Workforce.BuildEndpoint, H, "dragon=a");
+        p.At(p.Now + Hour);
+        Crew(H, 0);
+        Paused(before - Hour * 12 / 10);
+        Require(p.S.Dragon("a").Task == null, "the helper is free");
+
+        // The builder who left takes what waits, so the paused step has to wait for the next one.
+        p.S.Account.BuildersOwned = 1;
+        Crew(H, 1);
+        var next = BuildingCatalog.P1.Get("BLD_004").Level(p.Of("BLD_004").Level + 1);
+        p.S.Builds.Orders.Add(new BuildOrder { BuildingId = F, Level = next.Level, Step = 0, Cost = next.CostEachStep.ToArray() });
+        Crew(H, 0);
+        Require(p.S.BuildJobOn(F) != null && p.S.Builds.Orders.Count == 0, "the queue goes on");
+        Crew(H, 1, "NO_BUILDER");
+        p.At(p.S.BuildJobOn(F).EndAt);
+        Crew(H, 1);
+        p.At(Job().EndAt);
+        Require(p.S.Account.HqLevel == 18 && p.S.Work.Pauses.Count == 0, "done in the end");
+
+        p.Send(BuildingPresenter.UpgradeEndpoint, F);
+        Crew(F, 0);
+        p.Send("UI_building_cancel", null, $"job_id={p.S.BuildJobOn(F).Id}&preview_id=local");
+        Require(p.S.BuildJobOn(F) == null && p.S.Work.Pauses.Count == 0 && p.S.BusyBuilders == 0, "cancelled while paused");
     }
 
     /// <summary>A long step helped by changing dragons ends at the same second whether the player watches or not.</summary>

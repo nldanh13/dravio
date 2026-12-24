@@ -14,6 +14,13 @@ namespace Dravio.Domain.State
         public int Bonus;
     }
 
+    /// <summary>A building step nobody works on (D04.19). Its job has no end until a builder comes back.</summary>
+    public struct WorkPause
+    {
+        /// <summary>When the last builder left, and the seconds one builder alone still needs.</summary>
+        public long At, Left;
+    }
+
     /// <summary>
     /// Dragons helping production (D11.19–24) and builders (D04.20–23), with D05-Detail §5 and D06-Detail §2–3. A dragon works until it is tired,
     /// then a rested one takes over (D11.22). A full buffer costs no energy (D24.09). Waking a tired dragon at
@@ -37,11 +44,14 @@ namespace Dravio.Domain.State
         /// <summary>Builders on steps that have more than one, by building id (D04.17).</summary>
         public readonly Dictionary<string, int> Crews = new Dictionary<string, int>();
 
+        /// <summary>Steps without a builder, by building id. <see cref="JobState.EndAt"/> is <see cref="Waiting"/> meanwhile.</summary>
+        public readonly Dictionary<string, WorkPause> Pauses = new Dictionary<string, WorkPause>();
+
         internal static bool Handles(string endpoint) => endpoint is AssignEndpoint or RestEndpoint or BuildEndpoint or CrewEndpoint;
 
-        /// <summary>Builders on this building's running step, 0 without one.</summary>
+        /// <summary>Builders on this building's step, 0 without one or while it is paused.</summary>
         public int CrewOn(IslandState s, string building) =>
-            s.BuildJobOn(building) == null ? 0 : Crews.TryGetValue(building, out int n) ? n : 1;
+            s.BuildJobOn(building) == null || Pauses.ContainsKey(building) ? 0 : Crews.TryGetValue(building, out int n) ? n : 1;
 
         internal int Bonus(string building) => Posts.TryGetValue(building, out var post) ? post.Bonus : 0;
 
@@ -112,6 +122,7 @@ namespace Dravio.Domain.State
             var d = string.IsNullOrEmpty(dragon) ? null : s.Dragon(dragon);
             if (b == null || d == null) return "NOT_OWNED";
             if (s.BuildJobOn(b.Id) == null) return "JOB_FINISHED";
+            if (Pauses.ContainsKey(b.Id)) return "NO_BUILDER";
             if (d.Task != null || d.Evolving) return "DRAGON_BUSY";
             if (d.Growth == null || d.Energy < AssignEnergy || d.Satiety < Rules.HungryBelow || BuildBonusOf(d) == 0) return "BIOLOGY_LOW";
             if (!Projects.ContainsKey(b.Id)) Projects[b.Id] = new WorkPost();
@@ -120,23 +131,51 @@ namespace Dravio.Domain.State
         }
 
         /// <summary>
-        /// Sets how many builders work on a running step. What is done so far stays done (D04-Detail §2.2).
-        /// Taking the last one away to pause the step (D04.19) is not offered yet.
+        /// Sets how many builders work on a step. What is done so far stays done (D04-Detail §2.2).
+        /// Without any it is paused until the player sends one again (D04.19).
         /// </summary>
         string Gather(IslandState s, string building, string number, long now)
         {
             var b = string.IsNullOrEmpty(building) ? null : s.Building(building);
             if (b == null) return "NOT_OWNED";
+            var job = s.BuildJobOn(b.Id);
+            if (job == null) return "JOB_FINISHED";
             int crew = CrewOn(s, b.Id);
-            if (crew == 0) return "JOB_FINISHED";
-            if (number?.Length != 1 || number[0] < '1' || number[0] - '0' > CrewSpeed.Length || number[0] - '0' == crew) return "TARGET_INVALID";
+            if (number?.Length != 1 || number[0] < '0' || number[0] - '0' > CrewSpeed.Length || number[0] - '0' == crew) return "TARGET_INVALID";
             int wanted = number[0] - '0';
             if (wanted - crew > BuildingPresenter.FreeBuilders(s)) return "NO_BUILDER";
-            Staff(s, b.Id, s.Dragon(Projects.TryGetValue(b.Id, out var post) ? post.DragonId : null), now, wanted);
-            if (wanted == 1) Crews.Remove(b.Id);
+            Projects.TryGetValue(b.Id, out var post);
+            if (wanted == 0)
+            {
+                Pauses[b.Id] = new WorkPause { At = now, Left = Alone(s, job, post, crew, now) };
+                job.EndAt = Waiting;
+                // A dragon does not tire where nobody builds.
+                if (post != null) Home(s, post);
+                Projects.Remove(b.Id);
+            }
+            else if (crew == 0)
+            {
+                var pause = Pauses[b.Id];
+                Pauses.Remove(b.Id);
+                job.StartAt += now - pause.At; // the progress bar goes on where it stopped
+                job.EndAt = now + Up(pause.Left * 100, CrewSpeed[wanted - 1]);
+            }
+            else Staff(s, b.Id, s.Dragon(post?.DragonId), now, wanted);
+            if (wanted <= 1) Crews.Remove(b.Id);
             else Crews[b.Id] = wanted;
             s.Builds.Advance(s, now); // a builder who left may start what waits
             return null;
+        }
+
+        /// <summary>Seconds one builder would still need alone. Read from the end, so speed-up items used meanwhile count.</summary>
+        static long Alone(IslandState s, JobState job, WorkPost post, int builders, long at)
+        {
+            var d = s.Dragon(post?.DragonId);
+            int crew = CrewSpeed[builders - 1];
+            long left = Math.Max(0, job.EndAt - at);
+            if (d == null) return left * crew / 100;
+            long tired = Math.Max(at, d.Task.EndAt);
+            return With(s, post.Bonus, crew, Math.Min(left, tired - at)) + Math.Max(0, job.EndAt - tired) * crew / 100;
         }
 
         /// <summary>
@@ -148,13 +187,8 @@ namespace Dravio.Domain.State
             Projects.TryGetValue(building, out var post);
             var job = s.BuildJobOn(building);
             var old = s.Dragon(post?.DragonId);
-            int crew = CrewSpeed[CrewOn(s, building) - 1];
-            // Time one builder would still need alone. Read from the end, so speed-up items used meanwhile count.
-            long tired = old == null ? at : Math.Max(at, old.Task.EndAt);
-            long left = Math.Max(0, job.EndAt - at);
-            left = old == null ? left * crew / 100
-                : With(s, post.Bonus, crew, Math.Min(left, tired - at)) + Math.Max(0, job.EndAt - tired) * crew / 100;
-            if (builders != 0) crew = CrewSpeed[builders - 1];
+            int now = CrewOn(s, building), crew = CrewSpeed[(builders == 0 ? now : builders) - 1];
+            long left = Alone(s, job, post, now, at);
             if (d != old)
             {
                 Home(s, post);
@@ -189,6 +223,9 @@ namespace Dravio.Domain.State
             if (Crews.Count != 0)
                 foreach (string id in new List<string>(Crews.Keys))
                     if (s.BuildJobOn(id) == null) changed |= Crews.Remove(id);
+            if (Pauses.Count != 0)
+                foreach (string id in new List<string>(Pauses.Keys))
+                    if (s.BuildJobOn(id) == null) changed |= Pauses.Remove(id);
             foreach (string id in new List<string>(Projects.Keys))
             {
                 var post = Projects[id];
@@ -330,6 +367,9 @@ namespace Dravio.Domain.State
         internal void Check(IslandState s)
         {
             foreach (var pair in Crews) IslandSnapshotCodec.Check(s.BuildJobOn(pair.Key) != null && pair.Value > 1 && pair.Value <= CrewSpeed.Length);
+            foreach (var pair in Pauses)
+                IslandSnapshotCodec.Check(s.BuildJobOn(pair.Key)?.EndAt == Waiting && pair.Value.At > 0 && pair.Value.Left >= 0 &&
+                    !Crews.ContainsKey(pair.Key) && !Projects.ContainsKey(pair.Key));
             foreach (var pair in Projects)
             {
                 IslandSnapshotCodec.Check(s.BuildJobOn(pair.Key) != null && pair.Value != null && pair.Value.Bonus >= 0 && pair.Value.Bonus <= MaxBonus);

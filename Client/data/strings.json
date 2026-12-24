@@ -2351,6 +2351,18 @@
   "Thêm một thợ",
   "One more builder"
  ],
+ "ui.crew.pause": [
+  "Tạm dừng",
+  "Paused"
+ ],
+ "ui.crew.paused": [
+  "Tạm dừng · còn {t}",
+  "Paused · {t} left"
+ ],
+ "ui.crew.resume": [
+  "Làm tiếp",
+  "Resume"
+ ],
  "ui.del.1.a": [
   "Đảo và mọi công trình",
   "Your island and all buildings"

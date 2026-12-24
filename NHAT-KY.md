@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Tạm dừng công trình
+
+- Bấm − khi chỉ còn một thợ thì công trình tạm dừng và giữ nguyên tiến độ (D04.19). Thợ rảnh làm việc khác, hoặc tự nhận cấp đang xếp hàng. Bấm **Làm tiếp** ở thẻ công trình hay ở Hàng chờ xây để đi tiếp từ chỗ dừng.
+- Trong lúc tạm dừng, rồng giúp xây về nghỉ, không dùng được vật phẩm tăng tốc và xong miễn phí. Vẫn hủy được như thường.
+- Bản lưu lên phiên bản 15 khi có việc đang tạm dừng.
+- Danh sách rồng: tên dài được cả bề ngang của ô.
+
 ## 24/12/2026 · Mở rộng đảo
 
 - Khi Nhà chính đạt cấp 5, 10, 18 và 25, biển báo hiện ở bãi biển để mở đảo từ 32 lên 40, 48, 56 và 64 ô mỗi chiều (D03-Detail §1, S20 §5.2). Cần tài nguyên và một thợ rảnh, từ 30 phút tới 24 giờ, kể cả lúc đi vắng. Công trình, đường giữ nguyên chỗ.

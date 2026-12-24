@@ -27,8 +27,8 @@ func _render(state: IslandState) -> void:
 	UiKit.clear(body)
 	var building: BuildingState = _building()
 	var job: JobState = state.construction_job(building.id) if building != null else null
-	if _is_project() and (job == null or job.seconds_left(Session.server_now()) <= 0):
-		Router.back.call_deferred() # việc vừa xong hoặc bị hủy
+	if _is_project() and (job == null or job.is_paused() or job.seconds_left(Session.server_now()) <= 0):
+		Router.back.call_deferred() # việc vừa xong, bị hủy hoặc tạm dừng
 		return
 	if building == null or not _is_project() and not WorkRules.is_open(building, state):
 		body.add_child(UiKit.empty(Glyph.new("clock", Palette.PLANK, 110), I18n.t("error.FEATURE_LOCKED")))

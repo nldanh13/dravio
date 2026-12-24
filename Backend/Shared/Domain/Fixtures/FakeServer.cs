@@ -863,6 +863,7 @@ namespace Dravio.Domain.Fixtures
             long now = _now();
             var job = _s.Jobs.Find(j => j.Id == Arg(payload, "target_id") && (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade));
             if (job == null) return "TARGET_INVALID";
+            if (job.EndAt == Workforce.Waiting) return "NO_BUILDER"; // paused: there is no time to shorten
             if (Arg(payload, "preview_id") == null) return "PREVIEW_EXPIRED";
             r.SettledAt = now;
             // Remaining time is measured when the command is processed, not when

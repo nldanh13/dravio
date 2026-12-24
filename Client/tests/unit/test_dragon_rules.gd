@@ -65,6 +65,14 @@ func test_helpers() -> void:
 	state.work_crews[job.target_id] = 2
 	equal([state.busy_builders(), state.free_builders(), WorkRules.crew_speed(2)], [2, 0, 165])
 	check(not WorkRules.can_join(job.target_id, state), "nobody is free")
+	state.work_crews.clear()
+	var pause: WorkPause = WorkPause.new()
+	pause.at = job.start_at + 300
+	pause.left = 900
+	state.work_pauses[job.target_id] = pause
+	job.end_at = JobState.PAUSED
+	equal([state.busy_builders(), pause.done(job), BagRules.speedup_targets(state, NOW).size(), TodoRules.next_at(state, NOW) < JobState.PAUSED], [0, 0.25, 0, true], "paused")
+	state.work_pauses.clear()
 	state.jobs.clear()
 	dragon.age = DragonState.Age.BABY
 	equal(WorkRules.block(dragon, true), "ui.work.young")

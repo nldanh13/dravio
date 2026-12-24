@@ -18,7 +18,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1;
+        const byte PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1;
         const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
@@ -59,7 +59,8 @@ namespace Dravio.Domain.State
             byte version = kind == State ? StateVersion : Original;
             if (item is IslandState island)
             {
-                if (!island.Land.IsDefault) version = LandVersion;
+                if (island.Work.Pauses.Count != 0) version = PausesVersion;
+                else if (!island.Land.IsDefault) version = LandVersion;
                 else if (island.Work.Crews.Count != 0) version = CrewsVersion;
                 else if (!island.Roads.IsDefault) version = RoadsVersion;
                 else if (island.Wild.NextSpawnAt != 0) version = WildVersion;
@@ -93,7 +94,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || kind == State && version >= StateVersion && version <= LandVersion);
+            Check(version == Original || kind == State && version >= StateVersion && version <= PausesVersion);
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -337,6 +338,11 @@ namespace Dravio.Domain.State
             {
                 Field(ref s.Land.Step); Field(ref s.Land.EndAt);
                 s.Land.Check();
+            }
+            if (_version >= PausesVersion)
+            {
+                Map(s.Work.Pauses, (ref WorkPause pause) => { Field(ref pause.At); Field(ref pause.Left); });
+                s.Work.Check(s);
             }
         }
 
