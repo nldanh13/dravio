@@ -4,6 +4,16 @@
 
 Codex phụ trách CL-01 đến CL-05 và CX-01 đến CX-05. Ghi kết quả tại PR của từng mốc. Bắt đầu bằng ca tái hiện lỗi, giữ ca đó làm kiểm thử hồi quy sau khi sửa.
 
+## Một vòng phát triển
+
+1. **Đọc thay đổi vừa vào main.** Đối chiếu với các PR của Codex và tệp Claude đang sửa theo [PHOI-HOP.md](../../PHOI-HOP.md). Nếu thư mục chung đang bận, chỉ rà soát trên GitHub.
+2. **Chọn một việc.** Ưu tiên lỗi mất tài sản hoặc tiến trình, lỗi khiến người chơi không vào được game, rồi đến PR có xung đột hoặc test lỗi. Khi các luồng chơi ổn định, tiếp tục kiểm thử trên máy thật hoặc cải thiện cảnh đảo.
+3. **Thiết kế ca thử.** Ghi trạng thái ban đầu, thao tác, kết quả mong đợi và cách đo. Với cờ mới, thử cả hai lối vào P1 khi tiến trình cha có cờ đó, sau đó mở lại cùng đảo. Với cảnh đảo, giữ cùng camera và độ phân giải cho ảnh so sánh.
+4. **Sửa và xác minh.** Ghi lại lỗi trước sửa, thay đổi tối thiểu rồi chạy lại đúng ca đó. Chạy bộ kiểm thử liên quan và hai lệnh kiểm dữ liệu trong [lộ trình](../LO-TRINH.md). Giữ mã lỗi, nguồn và tác động nếu cần chờ quyết định.
+5. **Bàn giao.** Cập nhật PR bằng mã commit, kết quả thực tế, giới hạn kiểm thử và bước tiếp theo. Dùng mục **Nhắn bên kia** khi cần Claude phối hợp. Một PR đang chờ CI hoặc thiết bị vẫn còn việc cần xác minh.
+
+Khi lặp lại một ca, đối chiếu mã commit và kết quả gần nhất trong PR. Chạy lại khi mã, dữ liệu hoặc điều kiện thử thay đổi, hay khi cần xác minh lỗi chập chờn. Nếu chưa có việc độc lập, giữ nguyên repo. Vòng tiếp theo bắt đầu từ bằng chứng mới, tránh mở PR trùng hoặc lặp lại báo cáo cũ.
+
 ## PR theo mốc
 
 Các lệnh dưới đây dùng mã của PR tương ứng. Xem [ADR 0015](../adr/0015-pham-vi-sau-p1.md) khi có tính năng mới để cập nhật những cờ phải tắt trong P1.
