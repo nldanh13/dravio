@@ -548,6 +548,7 @@ func _specialize() -> void:
 	await _help_farm(farm)
 	await _help_builders()
 	await _say_goodbye()
+	await _teach()
 	await _auto_feed()
 	await _expand()
 	Session.send(ResearchRules.START, "", "slot=0&tech=TEC_018&level=1")
@@ -775,6 +776,41 @@ func _say_goodbye() -> void:
 	if _find(_is_button.bind(I18n.t("ui.represent.set"))) != null:
 		_fail("The representative can change only once a day")
 	Router.clear()
+
+
+## Một con học kỹ năng từ rồng cùng họ, trả vàng.
+func _teach() -> void:
+	var teacher: DragonState = Session.state.dragons[0]
+	var id: String = teacher.skills[0].id
+	for level: int in [2, 3]:
+		Session.send(SkillRules.UPGRADE, teacher.id, SkillRules.upgrade_payload(Session.state.dragon(teacher.id), SkillRules.find(Session.state.dragon(teacher.id), id)))
+		await _until(func() -> bool: return SkillRules.find(Session.state.dragon(teacher.id), id).level == level, "The skill did not reach level %d" % level)
+	var pupil: DragonState = null
+	for dragon: DragonState in Session.state.dragons:
+		if not SkillRules.teachers(dragon, id, Session.state, Session.server_now()).is_empty():
+			pupil = dragon
+	if pupil == null:
+		_fail("Nobody can learn from %s" % teacher.id)
+		return
+	var gold: int = Session.state.balance("gold")
+	var price: int = SkillRules.teach_price(Session.state)
+	Router.open("dragon", {"id": pupil.id, "tab": "skills"})
+	await _wait(0.5)
+	await _shot("teach_list")
+	await _press_named(I18n.name_of(Catalog.p1().skill(id).name))
+	await _wait(0.3)
+	await _shot("teach_pick")
+	await _press(I18n.t("ui.skills.teach", {"name": teacher.display_name(I18n.locale)}))
+	await _wait(0.3)
+	await _shot("teach_ask")
+	await _press_dialog(I18n.t("ui.skills.learn"))
+	await _until(func() -> bool: return SkillRules.find(Session.state.dragon(pupil.id), id) != null, "The dragon did not learn")
+	if Session.state.balance("gold") > gold - price or SkillRules.find(Session.state.dragon(teacher.id), id).level != 3:
+		_fail("Teaching costs %d gold and the teacher keeps the skill" % price)
+	await _wait(0.4)
+	await _shot("teach_done")
+	Router.clear()
+	await _wait(0.3)
 
 
 ## Đàn rồng tự ăn: chỉnh hai mức rồi lưu, tắt rồi bật lại.

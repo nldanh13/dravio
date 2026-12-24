@@ -106,7 +106,7 @@ func _card(dragon: DragonState) -> Control:
 	content.add_child(info)
 	var gain: VBoxContainer = UiKit.column(4)
 	gain.alignment = BoxContainer.ALIGNMENT_CENTER
-	gain.add_child(UiKit.label(WorkRules.percent_text(WorkRules.build_bonus(dragon) if _is_project() else WorkRules.bonus(dragon)), "HeadingLabel", HORIZONTAL_ALIGNMENT_RIGHT))
+	gain.add_child(UiKit.label(WorkRules.percent_text(WorkRules.build_bonus(dragon, WorkRules.is_fresh(str(args["id"]), Session.state)) if _is_project() else WorkRules.bonus(dragon)), "HeadingLabel", HORIZONTAL_ALIGNMENT_RIGHT))
 	gain.add_child(stars(species.build if _is_project() else species.work, 24))
 	content.add_child(gain)
 	var cell: Button = UiKit.cell(content, _pick.bind(dragon.id), dragon.id == _picked)

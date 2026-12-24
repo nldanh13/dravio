@@ -14,6 +14,7 @@ namespace Dravio.Domain.Presenters
     public static class SkillsPresenter
     {
         public const string LearnEndpoint = "UI_skills_learn";
+        public const string TeachEndpoint = "UI_skills_teach";
         public const string EquipEndpoint = "UI_skills_equip";
         public const string UpgradeEndpoint = "UI_skills_upgrade";
 
@@ -35,10 +36,12 @@ namespace Dravio.Domain.Presenters
         internal static bool IsWork(SkillDef d) => d.Effect == "build_bonus_pct" || d.Effect == "production_bonus_pct";
 
         /// <summary>
-        /// Kỹ năng P1 học được nhưng bản này chưa áp hiệu ứng: làm chậm (trận chưa có di chuyển), chính xác (chưa kẻ địch nào né),
-        /// tốc độ xây và sản lượng (chưa có lệnh giao việc). Phải nói rõ trước khi người chơi tốn cuộn hay sách.
+        /// Kỹ năng P1 học được nhưng bản này chưa áp hiệu ứng: làm chậm (trận chưa có di chuyển), chính xác (chưa kẻ địch nào né). Phải nói rõ trước khi người chơi tốn cuộn hay sách.
         /// </summary>
-        public static bool NotApplied(SkillDef d) => IsWork(d) || d.Effect == "slow_duration" || d.Effect == "accuracy_pct";
+        public static bool NotApplied(SkillDef d) => d.Effect == "slow_duration" || d.Effect == "accuracy_pct";
+
+        /// <summary>Không có tác dụng trong trận: chưa áp dụng, hoặc là kỹ năng công việc.</summary>
+        internal static bool NoCombat(SkillDef d) => IsWork(d) || NotApplied(d);
 
         static string Describe(SkillDef d, Lang lang) => NotApplied(d)
             ? d.Description.Get(lang) + " " + Loc.Get("ui.skills.not_applied", lang)

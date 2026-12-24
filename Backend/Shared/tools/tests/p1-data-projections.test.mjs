@@ -117,3 +117,12 @@ test('work preview uses the release thresholds for new tasks and stopping work',
   }
   assert.equal(stop, biology.energy_stop_below);
 });
+
+test('teaching uses the level, price and era factors of skill_learning_rules', () => {
+  const rules = JSON.parse(readFileSync(join(root, 'GameData/GCD-1.0/skill_learning_rules.json'), 'utf8')).data.teaching;
+  const read = name => readFileSync(join(root, 'Backend/Shared/Domain/State', name), 'utf8');
+  const [, level, gold] = read('SkillTeaching.cs').match(/TeacherLevel = (\d+), GoldBase = (\d+);/);
+  const [, eras] = read('GearCatalog.cs').match(/EraMultiplier = \{([^}]+)\}/);
+  assert.deepEqual([+level, +gold, eras.split(',').map(Number)], [rules.teacher_min_skill_level, rules.gold_base, rules.era_multipliers]);
+  assert.ok(rules.same_family && rules.both_owned_idle && rules.teacher_retains_skill_and_level && rules.learner_starts_level === 1);
+});

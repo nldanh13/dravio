@@ -321,6 +321,7 @@ namespace Dravio.Domain.Fixtures
                     break;
                 }
                 case SkillsPresenter.LearnEndpoint:
+                case SkillsPresenter.TeachEndpoint:
                 case SkillsPresenter.EquipEndpoint:
                 case SkillsPresenter.UpgradeEndpoint:
                 {
@@ -1035,7 +1036,7 @@ namespace Dravio.Domain.Fixtures
             var d = _s.Dragon(targetId);
             if (d == null) return "NOT_OWNED";
             long now = _now();
-            if (_s.Syncing || SkillsPresenter.Busy(d, now, endpoint == SkillsPresenter.LearnEndpoint)) return "BUSY";
+            if (_s.Syncing || SkillsPresenter.Busy(d, now, endpoint is SkillsPresenter.LearnEndpoint or SkillsPresenter.TeachEndpoint)) return "BUSY";
             r.SettledAt = now;
             r.SkillDragonId = d.Id;
             var cat = _rules.Skills;
@@ -1050,6 +1051,24 @@ namespace Dravio.Domain.Fixtures
                 if (d.Skills.Count >= SkillCatalog.LearnedMax) return "SKILL_CAP";
                 r.ItemDelta[scroll] = -1;
                 r.SkillLearned = def.Id;
+                return null;
+            }
+            if (endpoint == SkillsPresenter.TeachEndpoint)
+            {
+                // D10-Detail §2: a dragon of the same family that has the skill at level 3 or more, and keeps it.
+                var teacher = _s.Dragon(Arg(payload, "teacher_id"));
+                if (teacher == null) return "NOT_OWNED";
+                string id = Arg(payload, "skill_id");
+                if (teacher == d || cat.Get(id) == null || !teacher.Skills.Exists(k => k.Id == id && k.Level >= SkillTeaching.TeacherLevel) ||
+                    _rules.Species.Get(teacher.SpeciesId)?.FamilyId != _rules.Species.Get(d.SpeciesId)?.FamilyId ||
+                    payload != $"dragon_id={d.Id}&skill_id={id}&teacher_id={teacher.Id}") return "TARGET_INVALID";
+                if (SkillsPresenter.Busy(teacher, now, true)) return "DRAGON_BUSY";
+                if (d.Skills.Exists(k => k.Id == id)) return "ALREADY_LEARNED";
+                if (d.Skills.Count >= SkillCatalog.LearnedMax) return "SKILL_CAP";
+                long price = SkillTeaching.Price(_s.Account.HqLevel);
+                if (_s.Balance("gold") < price) return "INSUFFICIENT";
+                r.BalanceDelta["gold"] = -price;
+                r.SkillLearned = id;
                 return null;
             }
             if (endpoint == SkillsPresenter.EquipEndpoint)

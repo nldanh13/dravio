@@ -130,7 +130,9 @@ const catalog = {
       rarity_weights: genetics.rarity_delta_weights.map(w => [w.delta, Math.round(w.p * 10000)]), rarity_cap: genetics.rarity_cap_index,
       primary_bp: Math.round(genetics.element.primary_parent_probability * 10000),
     },
-    skills: { learned_max: learning.learned_max, slot_unlocks: learning.slot_unlocks },
+    skills: { learned_max: learning.learned_max, slot_unlocks: learning.slot_unlocks, teaching: {
+      level: learning.teaching.teacher_min_skill_level, gold: learning.teaching.gold_base, eras: learning.teaching.era_multipliers,
+    } },
     gear: {
       slot_levels: ['attack', 'defense', 'support'].map(slot => gear.slot_unlock_level[slot]), max_enhance: gear.max_enhance, presets: gear.presets_per_dragon,
       gold: gear.enhance_gold_base.map(gold => gold * gear.era_multiplier[0]), stones: gear.enhance_stones, stone: gear.enhance_stone_id,

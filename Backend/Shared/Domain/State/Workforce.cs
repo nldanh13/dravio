@@ -33,7 +33,7 @@ namespace Dravio.Domain.State
         /// <summary><see cref="DragonTask.EndAt"/> while the buffer is full: the shift stands still.</summary>
         public const long Waiting = long.MaxValue;
         public const int AssignEnergy = 40;
-        const int MaxBonus = 5000;
+        const int MaxBonus = 5000, MaxBuildBonus = 3000;
 
         /// <summary>By building id.</summary>
         public readonly Dictionary<string, WorkPost> Posts = new Dictionary<string, WorkPost>();
@@ -55,17 +55,18 @@ namespace Dravio.Domain.State
 
         internal int Bonus(string building) => Posts.TryGetValue(building, out var post) ? post.Bonus : 0;
 
-        /// <summary>Hundredths of a percent: 10% a star, less while young or hungry.</summary>
+        /// <summary>Hundredths of a percent: 10% a star, less while young, and its work skills, up to 50%; less while hungry.</summary>
         public static int BonusOf(DragonState d) =>
-            Fed(d, 1000 * Rules.ProductionStars(d.SpeciesId) *
-                (d.Age == AgeStage.Baby ? Rules.BabyPercent : d.Age == AgeStage.Juvenile ? Rules.JuvenilePercent : 100) / 100);
+            Fed(d, Math.Min(MaxBonus, SkillTeaching.Work(d, "production_bonus_pct") + 1000 * Rules.ProductionStars(d.SpeciesId) *
+                (d.Age == AgeStage.Baby ? Rules.BabyPercent : d.Age == AgeStage.Juvenile ? Rules.JuvenilePercent : 100) / 100));
 
-        /// <summary>Hundredths of a percent: 10% to 30% faster (D24.07). Babies cannot build.</summary>
-        public static int BuildBonusOf(DragonState d)
+        /// <summary>Hundredths of a percent: 10% to 30% faster with its work skills (D24.07). Babies cannot build. <paramref name="fresh"/> is a new building.</summary>
+        public static int BuildBonusOf(DragonState d, bool fresh = false)
         {
             int stars = Rules.BuildStars(d.SpeciesId);
             return stars == 0 || d.Age == AgeStage.Baby ? 0
-                : Fed(d, (500 + 500 * stars) * (d.Age == AgeStage.Juvenile ? Rules.JuvenilePercent : 100) / 100);
+                : Fed(d, Math.Min(MaxBuildBonus, SkillTeaching.Work(d, "build_bonus_pct", fresh) +
+                    (500 + 500 * stars) * (d.Age == AgeStage.Juvenile ? Rules.JuvenilePercent : 100) / 100));
         }
 
         static int Fed(DragonState d, int bonus) =>
@@ -201,7 +202,7 @@ namespace Dravio.Domain.State
                     };
                 }
             }
-            if (post != null) post.Bonus = d == null ? 0 : BuildBonusOf(d);
+            if (post != null) post.Bonus = d == null ? 0 : BuildBonusOf(d, job.Kind == JobKind.Build);
             if (d == null) { job.EndAt = at + Up(left * 100, crew); return; }
             long shift = d.Task.EndAt - at, done = With(s, post.Bonus, crew, shift);
             long basis = 10000 + 100 * s.Research.Total("build_speed");
@@ -239,7 +240,7 @@ namespace Dravio.Domain.State
                 var d = s.Dragon(post.DragonId);
                 if (d != null && (d.Satiety < Rules.ConservationBelow || d.Task.EndAt <= at)) d = null;
                 d ??= Pick(s, true);
-                if (d?.Id == post.DragonId && (d == null || BuildBonusOf(d) == post.Bonus)) continue;
+                if (d?.Id == post.DragonId && (d == null || BuildBonusOf(d, s.BuildJobOn(id).Kind == JobKind.Build) == post.Bonus)) continue;
                 Staff(s, id, d, at);
                 changed = true;
             }

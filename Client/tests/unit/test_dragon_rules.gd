@@ -79,6 +79,33 @@ func test_helpers() -> void:
 	check(WorkRules.candidates(farm.id, state).size() == state.dragons.size(), "everyone on the island is listed")
 
 
+func test_teaching_and_work_skills() -> void:
+	var state: IslandState = _state()
+	var teacher: DragonState = state.dragon("DRG_A4")
+	var pupil: DragonState = state.dragon("DRG_A6")
+	for dragon: DragonState in state.dragons:
+		dragon.skills.clear()
+		dragon.task = null
+	pupil.species_id = teacher.species_id
+	state.inventory.clear()
+	var skill: DragonState.Skill = DragonState.Skill.new()
+	skill.id = "SKL_006"
+	skill.level = 2
+	teacher.skills.append(skill)
+	equal(SkillRules.lessons(pupil, state, NOW).size(), 0, "level 2 cannot teach")
+	skill.level = 3
+	equal(SkillRules.lessons(pupil, state, NOW).map(func(def: Catalog.Skill) -> String: return def.id), ["SKL_006"])
+	equal(SkillRules.lessons(teacher, state, NOW).size(), 0, "nobody teaches itself")
+	equal(SkillRules.teachers(pupil, "SKL_006", state, NOW), [teacher] as Array[DragonState])
+	state.account.hq_level = 10
+	equal(SkillRules.teach_price(state), 1350)
+	var plain: int = WorkRules.bonus(teacher)
+	skill.slot = 1
+	equal(WorkRules.bonus(teacher), mini(WorkRules.MAX_HELP, plain + 700), "an equipped work skill")
+	skill.id = SkillRules.UPGRADES_ONLY
+	check(WorkRules.build_bonus(teacher) > WorkRules.build_bonus(teacher, true), "only for upgrades")
+
+
 func test_breeding() -> void:
 	var state: IslandState = _state()
 	var a: DragonState = state.dragon("DRG_A4")

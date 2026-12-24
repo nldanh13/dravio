@@ -5884,8 +5884,8 @@
   "Lv {n}"
  ],
  "ui.skills.no_scroll": [
-  "Không có cuộn kỹ năng",
-  "No skill scrolls"
+  "Chưa có cuộn, và chưa có rồng cùng họ nào biết kỹ năng từ cấp 3.",
+  "No scrolls, and no dragon of this family knows a skill at Lv 3 yet."
  ],
  "ui.skills.not_applied": [
   "Bản này chưa áp dụng hiệu ứng.",
@@ -5938,6 +5938,22 @@
  "ui.skills.src.scroll": [
   "Học từ cuộn",
   "Learned from scroll"
+ ],
+ "ui.skills.teach": [
+  "Nhờ {name} dạy",
+  "Ask {name} to teach"
+ ],
+ "ui.skills.teach_ask": [
+  "{name} dạy {skill}. Rồng dạy không mất gì.",
+  "{name} teaches {skill} and keeps the skill."
+ ],
+ "ui.skills.teacher": [
+  "Từ {name}",
+  "From {name}"
+ ],
+ "ui.skills.teacher_busy": [
+  "{name} đang bận.",
+  "{name} is busy."
  ],
  "ui.skills.title": [
   "Kỹ năng · {name}",

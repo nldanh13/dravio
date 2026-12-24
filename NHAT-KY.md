@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Rồng dạy kỹ năng, kỹ năng lao động có tác dụng
+
+- Rồng biết một kỹ năng từ cấp 3 dạy được cho rồng cùng họ, giá 300 vàng nhân hệ số thời đại (D10-Detail §2). Rồng dạy không mất gì, rồng học bắt đầu từ cấp 1 và chưa trang bị. Cả hai phải đang rảnh. Tab Kỹ năng liệt kê luôn những gì học được từ rồng khác, cạnh các cuộn trong túi.
+- Cần mẫn, Tay thợ và Thợ khéo giờ có tác dụng khi đang trang bị: cộng vào phần rồng giúp sản xuất (trần +50%) và giúp xây (trần +30%). Thợ khéo không giúp xây mới.
+
 ## 24/12/2026 · Tạm dừng công trình
 
 - Bấm − khi chỉ còn một thợ thì công trình tạm dừng và giữ nguyên tiến độ (D04.19). Thợ rảnh làm việc khác, hoặc tự nhận cấp đang xếp hàng. Bấm **Làm tiếp** ở thẻ công trình hay ở Hàng chờ xây để đi tiếp từ chỗ dừng.

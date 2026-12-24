@@ -62,6 +62,7 @@ internal static class WorkforceTests
             grown.Dragons.RemoveAt(0);
             d.Id = id; d.SpeciesId = species; d.Task = null; d.Evolving = false; d.Growth = null;
             d.Age = AgeStage.Adult; d.Energy = d.Satiety = d.Health = 100;
+            d.Skills.Clear(); // work skills would change every number below
             DemoGrowth.Begin(d, now);
             s.Dragons.Add(d);
         }
@@ -87,6 +88,7 @@ internal static class WorkforceTests
         Builders(Path.Combine(root, "Giúp thợ"));
         Crews(Path.Combine(root, "Nhiều thợ"));
         Pause(Path.Combine(root, "Tạm dừng"));
+        WorkSkills(Path.Combine(root, "Kỹ năng lao động"));
         Expansion(Path.Combine(root, "Mở rộng"));
         SameAwayAsWatching(root);
         LongBuildAway(root);
@@ -676,6 +678,34 @@ internal static class WorkforceTests
         p.Send(FreeFinish.BuildEndpoint, F);
         Require(p.S.BuildJobOn(F).TargetLevel == level + 2 && p.S.Work.CrewOn(p.S, F) == 1 &&
             p.S.BuildJobOn(F).EndAt == p.Now + next.SecondsEachStep, "a new step starts alone");
+    }
+
+    /// <summary>D10-Detail §4: equipped work skills add to what a dragon gives, up to the caps of D24.07 and D24.15.</summary>
+    static void WorkSkills(string directory)
+    {
+        using var p = new Player(directory, Start);
+        Prepare(p.S, Start);
+        var a = p.S.Dragon("a");
+        a.Skills.Clear();
+        int make = Workforce.BonusOf(a), build = Workforce.BuildBonusOf(a);
+        void Has(string skill, int level, int slot) => a.Skills.Add(new DragonSkill { Id = skill, Level = level, Slot = slot });
+        Has("SKL_006", 5, 0);
+        Has("SKL_007", 1, 0);
+        Require(Workforce.BonusOf(a) == make && Workforce.BuildBonusOf(a) == build, "only equipped skills count");
+        foreach (var skill in a.Skills) skill.Slot = 1;
+        Require(Workforce.BonusOf(a) == make + 1000 && Workforce.BuildBonusOf(a) == build + 500, "work skills");
+        Has("SKL_047", 1, 2);
+        Require(Workforce.BuildBonusOf(a) == Math.Min(3000, build + 1300) && Workforce.BuildBonusOf(a, true) == build + 500, "new buildings and the cap");
+        Has("SKL_006", 5, 3); Has("SKL_006", 5, 4); // more than a real dragon can have
+        Require(Workforce.BonusOf(a) == 5000, "never above half");
+
+        // Taking the skill off while the dragon works changes the farm at once.
+        a.Skills.RemoveRange(1, a.Skills.Count - 1);
+        string F = p.Of("BLD_004").Id;
+        p.Assign("a", F);
+        long with = p.Of("BLD_004").RatePerHourMilli;
+        p.Send(SkillsPresenter.EquipEndpoint, "a", SkillsPresenter.EquipPayload(a, new string[SkillCatalog.SlotsAt(a.Level)]));
+        Require(p.Of("BLD_004").RatePerHourMilli < with && p.S.Work.Posts[F].Bonus == make, "unequipped");
     }
 
     /// <summary>D04.19: without a builder a step stands still and keeps its progress, however long the player is away.</summary>
