@@ -5,7 +5,13 @@ extends RefCounted
 const Specs := preload("dragon_specs.gd")
 const RATE: float = 15.0
 
-const LENGTHS: Dictionary[String, float] = {"idle": 3.0, "walk": 0.8, "eat": 0.8, "happy": 1.5, "attack": 1.0, "hit": 0.3, "defeat": 1.2}
+const LENGTHS: Dictionary[String, float] = {"idle": 3.0, "walk": 0.8, "eat": 0.8, "happy": 1.5, "attack": 1.0, "hit": 0.3, "defeat": 1.2, "sleep": 4.0, "work": 2.0}
+const LOOPS: PackedStringArray = ["idle", "walk", "sleep", "work"]
+## Xương chỉ để kéo giãn theo gen, không chuyển động.
+const STILL: PackedStringArray = ["root", "horns", "tip", "eyes", "lids"]
+## Mắt nhắm: cặp mắt ép dẹt lùi vào trong đầu, vệt mi cong hiện ra. Mắt mở thì ngược lại.
+const SHUT: Vector3 = Vector3(0.9, 0.05, 0.75)
+const NO_LIDS: Vector3 = Vector3(0.6, 0.6, 0.6)
 const WALK_CYCLE: PackedFloat32Array = [0.8, 1.0, 1.2, 1.2, 0.6, 1.0]
 
 var _rig: Specs.Rig
@@ -27,15 +33,22 @@ func _animation(clip: String, base: Vector3) -> Animation:
 	var length: float = WALK_CYCLE[_rig] if clip == "walk" else LENGTHS[clip]
 	var animation: Animation = Animation.new()
 	animation.length = length
-	animation.loop_mode = Animation.LOOP_LINEAR if clip == "idle" or clip == "walk" else Animation.LOOP_NONE
+	animation.loop_mode = Animation.LOOP_LINEAR if LOOPS.has(clip) else Animation.LOOP_NONE
 	var steps: int = maxi(roundi(length * RATE), 6)
 	var tracks: Dictionary[String, int] = {}
 	for title: String in _bones:
-		if title != "root":
+		if not STILL.has(title):
 			tracks[title] = animation.add_track(Animation.TYPE_ROTATION_3D)
 			animation.track_set_path(tracks[title], "Skeleton:" + title)
 	var body: int = animation.add_track(Animation.TYPE_POSITION_3D)
 	animation.track_set_path(body, "Skeleton:" + _base())
+	var eyes: int = animation.add_track(Animation.TYPE_SCALE_3D)
+	animation.track_set_path(eyes, "Skeleton:eyes")
+	var lids: int = animation.add_track(Animation.TYPE_SCALE_3D)
+	animation.track_set_path(lids, "Skeleton:lids")
+	for key: Vector2 in _eyes(clip):
+		animation.scale_track_insert_key(eyes, key.x, SHUT.lerp(Vector3.ONE, key.y))
+		animation.scale_track_insert_key(lids, key.x, Vector3.ONE.lerp(NO_LIDS, key.y))
 	for step: int in steps + 1:
 		var t: float = length * step / steps
 		_pose.clear()
@@ -47,6 +60,15 @@ func _animation(clip: String, base: Vector3) -> Animation:
 		animation.position_track_insert_key(body, t, base + _lift)
 	animation.optimize(0.002, 0.01, 4)
 	return animation
+
+
+## Các mốc (giây, độ mở mắt): rồng chớp mắt lúc đứng yên, nhắm khi ngủ hoặc gục.
+static func _eyes(clip: String) -> PackedVector2Array:
+	match clip:
+		"idle": return [Vector2(0, 1), Vector2(2.5, 1), Vector2(2.57, 0), Vector2(2.65, 0), Vector2(2.72, 1), Vector2(3, 1)]
+		"sleep": return [Vector2(0, 0)]
+		"defeat": return [Vector2(0, 1), Vector2(0.6, 1), Vector2(0.8, 0)]
+		_: return [Vector2(0, 1)]
 
 
 func _base() -> String:
@@ -198,3 +220,41 @@ func _take(clip: String, t: float, part: float) -> void:
 				_leg(false, left, 48.0 * fall if feathered else -34.0 * fall, 30.0 * fall if feathered else -20.0 * fall, 26.0 * fall)
 			_neck((-46.0 if _rig != Specs.Rig.SERPENT else -92.0) * fall)
 			_flap(-24.0 * fall)
+		"sleep":
+			var breath: float = 0.5 - 0.5 * cos(TAU * part)
+			var stir: float = _key(t, [Vector2(2.2, 0), Vector2(2.7, 1), Vector2(3.2, 0)])
+			_turn("spine_07" if _rig == Specs.Rig.SERPENT else "chest", 3.0 * breath * heavy)
+			_lift.y = [-0.24, -0.24, -0.20, 0.0, -0.26, -0.24][_rig] + 0.012 * breath
+			for left: bool in [true, false]:
+				_leg(true, left, 48.0, 24.0, 34.0 if _rig == Specs.Rig.HEAVY or _rig == Specs.Rig.AQUATIC else 20.0)
+				_leg(false, left, 52.0 if feathered else -38.0, 34.0 if feathered else -20.0, 28.0)
+			if _rig == Specs.Rig.SERPENT:
+				_neck(-94.0, 40.0)
+				_turn("head", 84.0, 3.0 * stir)
+			elif feathered:
+				_neck(-20.0, 30.0)
+				_turn("head", -14.0, 24.0 + 3.0 * stir, 8.0)
+			else:
+				_neck(-46.0, 22.0)
+				_turn("head", 14.0, 16.0 + 3.0 * stir, 8.0)
+			if _rig != Specs.Rig.SERPENT and _rig != Specs.Rig.AQUATIC:
+				for i: int in range(1, 5):
+					_turn("tail_%02d" % i, 0, -18.0 - 3.0 * breath)
+			_flap(-22.0 + 3.0 * breath)
+		"work":
+			# Hai nhịp dồn sức mỗi vòng, chạm ở 0,6 s và 1,6 s.
+			var beat: float = fmod(t, 1.0)
+			var back: float = _key(beat, [Vector2(0, 0), Vector2(0.45, 1), Vector2(0.6, 0), Vector2(1, 0)])
+			var push: float = _key(beat, [Vector2(0.45, 0), Vector2(0.6, 1), Vector2(0.7, 0.9), Vector2(1, 0)])
+			_lift = Vector3(0, -0.03 * push * (1.0 if _rig == Specs.Rig.HEAVY else 0.5), -0.05 * back + 0.08 * push)
+			_turn("chest", 8.0 * back - 4.0 * push)
+			_neck(6.0 * back - (24.0 if _rig == Specs.Rig.HEAVY or feathered else 14.0) * push)
+			_turn("head", 10.0 * back - (22.0 if _rig == Specs.Rig.HEAVY else 8.0) * push)
+			match _rig:
+				Specs.Rig.FOREST, Specs.Rig.HEAVY:
+					for left: bool in [true, false]:
+						_leg(true, left, 30.0 * back - 10.0 * push, -34.0 * back)
+				Specs.Rig.FEATHERED:
+					_leg(false, t < 1.0, 40.0 * back, -30.0 * back)
+			_flap((44.0 * back - 20.0 * push) if _rig == Specs.Rig.WINGED else 10.0 * back)
+			_wave_tail(0.25, (25.0 * back - 25.0 * push) if _rig == Specs.Rig.AQUATIC or _rig == Specs.Rig.SERPENT else 7.0 * back)
