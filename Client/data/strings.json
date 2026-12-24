@@ -5535,6 +5535,10 @@
   "Đã có",
   "Owned"
  ],
+ "ui.leader.public_note": [
+  "Người khác không thấy tài nguyên, rồng, nghiên cứu hay mã người chơi của bạn.",
+  "Others cannot see your resources, dragons, research or player ID."
+ ],
  "ui.leader.ready": [
   "Đã đạt",
   "Achieved"

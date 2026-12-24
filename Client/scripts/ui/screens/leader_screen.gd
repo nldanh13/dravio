@@ -62,6 +62,9 @@ func _profile(state: IslandState) -> void:
 	if state.achievements_enabled:
 		var worn: String = AchievementRules.title_of(account.equipped_title)
 		side.add_child(UiKit.trimmed(UiKit.label(worn if not worn.is_empty() else I18n.t("ui.leader.no_title"), "NumberLabel" if not worn.is_empty() else "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER)))
+	var public: Button = UiKit.button(I18n.t("ui.leader.view_public"), open_dialog.bind(_public))
+	public.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	side.add_child(public)
 
 	var main: VBoxContainer = UiKit.column(14)
 	var level: VBoxContainer = UiKit.column(8)
@@ -93,6 +96,14 @@ func _profile(state: IslandState) -> void:
 	id_line.add_child(copy)
 	main.add_child(id_line)
 	columns.add_child(UiKit.share(keep_scroll("profile", main), 64))
+
+
+func _public(column: VBoxContainer) -> void:
+	column.add_child(PlayerCard.draw(Session.state))
+	column.add_child(UiKit.centred(I18n.t("ui.leader.public_note"), "SoftLabel"))
+	var close: Button = UiKit.button(I18n.t("ui.leader.view_self"), close_dialog)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(close)
 
 
 static func short_uid(uid: String) -> String:

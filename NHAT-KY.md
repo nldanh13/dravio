@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Xem hồ sơ như người khác thấy
+
+- Hồ sơ thủ lĩnh có nút xem thẻ công khai (S26): ảnh với mỹ phẩm, tên, cấp, danh hiệu, thời đại và Nhà chính. Không có tài nguyên, rồng, nghiên cứu hay mã người chơi.
+- `ui/player_card.gd` để dùng lại cho thẻ người chơi khác (S84) khi có mạng nhiều người.
+
 ## 24/12/2026 · Vẽ đường, đặt trang trí trong bản vẽ
 
 - Màn sửa bố cục có ba tab: Công trình, Đường, Trang trí. Vuốt trên đất để lát, vuốt bắt đầu trên đường để xóa; chọn một món rồi chạm đất để đặt, chạm món đã đặt để gỡ.

@@ -357,6 +357,11 @@ func _leader() -> void:
 	await _wait(0.3)
 	if Router.current() != "leader":
 		_fail("Tapping the portrait did not open the leader profile")
+	await _shot("screen_leader_profile")
+	await _press(I18n.t("ui.leader.view_public"))
+	await _wait(0.3)
+	await _shot("leader_public")
+	await _press(I18n.t("ui.leader.view_self"))
 	await _press(I18n.t("ui.bag.src.achievement"))
 	await _wait(0.2)
 	await _shot("achievements")
