@@ -549,6 +549,7 @@ func _specialize() -> void:
 	await _help_builders()
 	await _say_goodbye()
 	await _auto_feed()
+	await _expand()
 	Session.send(ResearchRules.START, "", "slot=0&tech=TEC_018&level=1")
 	await _until(func() -> bool: return not ResearchRules.slots(Session.state)[0].is_idle(), "Research did not start")
 	before = Session.state.balance("gold")
@@ -813,6 +814,42 @@ func _open_more(id: String) -> void:
 	await _wait(0.6)
 	await _press(I18n.t("ui.dprof.more"))
 	await _wait(0.3)
+
+
+## Chạm biển ở bãi biển rồi mở rộng đảo. Việc này dài 30 phút nên đảo lớn chỉ được dựng thử để chụp.
+func _expand() -> void:
+	Router.clear()
+	var card: BottomCard = _find(func(node: Node) -> bool: return node is BottomCard)
+	card.close()
+	var camera: IslandCamera = get_viewport().get_camera_3d()
+	var edge: Vector3 = Vector3(32, 0, -(16 - LandEdge.OUT))
+	camera.focus_on(edge, 50.0)
+	await _wait(0.8)
+	await _shot("land_sign")
+	await _tap(camera.unproject_position(edge + Vector3(0, 1.2, 0)))
+	await _wait(0.4)
+	await _shot("land_ask")
+	var gold: int = Session.state.balance("gold")
+	await _press(I18n.t("ui.land.expand"))
+	await _until(func() -> bool: return Session.state.land_ends_at > 0, "The island does not grow")
+	if Session.state.balance("gold") != gold - LandRules.next(Session.state).cost["gold"]:
+		_fail("Growing the island has its price")
+	await _wait(0.3)
+	await _shot("land_working")
+	Router.clear()
+	camera.focus_on(IslandCamera.CENTER, IslandCamera.FAR_DISTANCE)
+	await _wait(0.8)
+	await _shot("land_frame")
+	var island: IslandScene = _find(func(node: Node) -> bool: return node is IslandScene)
+	var step: int = Session.state.land_step
+	for size: int in [1, 4] as Array[int]:
+		Session.state.land_step = size
+		island._on_state(Session.state)
+		camera.focus_on(IslandCamera.CENTER, IslandCamera.FAR_DISTANCE * 2)
+		await _wait(0.8)
+		await _shot("land_%d" % LandRules.grid(Session.state))
+	Session.state.land_step = step
+	island._on_state(Session.state)
 
 
 ## Rồng giúp thợ nâng Nhà chính: giờ xong đúng như màn đã hứa, gọi về thì thợ làm tiếp.

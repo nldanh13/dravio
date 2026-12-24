@@ -45,6 +45,9 @@ var work_projects: Dictionary[String, WorkPost] = {}
 var work_crews: Dictionary[String, int] = {}
 ## Bụi cây, cây đổ và đá trên đảo, theo mã.
 var wild: Dictionary[String, ObstacleState] = {}
+## Số lần đảo đã mở rộng, và lúc lần đang làm xong (0 khi không).
+var land_step: int = 0
+var land_ends_at: int = 0
 ## Đường người chơi tự lát: thời đại của vật liệu theo ô.
 var roads: Dictionary[Vector2i, int] = {}
 ## Số ô đã gỡ, lát lại không tốn vàng.
@@ -144,7 +147,7 @@ func construction_job(building_id: String) -> JobState:
 
 
 func busy_builders() -> int:
-	var count: int = 0
+	var count: int = 1 if land_ends_at > 0 else 0
 	for job: JobState in jobs:
 		if job.is_construction():
 			count += work_crews.get(job.target_id, 1)

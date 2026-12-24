@@ -482,7 +482,7 @@ namespace Dravio.Domain.Fixtures
             if (d == null || d.Prebuilt || type == ResearchCatalog.AcademyType && !_s.Research.Enabled) return "FEATURE_LOCKED";
             if (!args.TryGetValue("x", out var xs) || !int.TryParse(xs, out int x) ||
                 !args.TryGetValue("y", out var ys) || !int.TryParse(ys, out int y) ||
-                x > CatalogPresenter.UnlockedMax - d.Footprint || y > CatalogPresenter.UnlockedMax - d.Footprint)
+                x > _s.Land.Max - d.Footprint || y > _s.Land.Max - d.Footprint)
                 return "CELL_OCCUPIED";
             if (!int.TryParse(args.TryGetValue("rot", out var rs) ? rs : "0", out int rot) ||
                 rot < 0 || rot > 270 || rot % 90 != 0) return "TARGET_INVALID";
@@ -681,8 +681,8 @@ namespace Dravio.Domain.Fixtures
                 var hq = TutorialPresenter.Hq(_s);
                 if (hq == null) return "NOT_OWNED";
                 int best = int.MaxValue, x0 = 0, y0 = 0;
-                for (int y = CatalogPresenter.UnlockedMin; y < CatalogPresenter.UnlockedMax; y++)
-                for (int x = CatalogPresenter.UnlockedMin; x + 6 <= CatalogPresenter.UnlockedMax; x++)
+                for (int y = _s.Land.Min; y < _s.Land.Max; y++)
+                for (int x = _s.Land.Min; x + 6 <= _s.Land.Max; x++)
                 {
                     int distance = Math.Abs(x - hq.X) + Math.Abs(y - hq.Y);
                     if (distance >= best) continue;

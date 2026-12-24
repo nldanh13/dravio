@@ -19,6 +19,8 @@ const WHEEL_STEP: float = 0.88
 const REACH: float = 18.0
 const CENTER: Vector3 = Vector3(32, 0, -32)
 
+var _reach: float = REACH
+var _widest: float = FAR_DISTANCE
 ## Một ngón kéo để vẽ thay vì dời đảo; hai ngón vẫn dời và thu phóng.
 var painting: bool = false
 var _pinched: bool = false
@@ -38,6 +40,12 @@ func _ready() -> void:
 	_apply()
 
 
+## Đảo rộng hơn thì tâm nhìn đi được xa hơn và thu nhỏ được tới lúc thấy cả đảo.
+func fit(grid: int) -> void:
+	_reach = REACH + (grid - Catalog.UNLOCKED_GRID) / 2.0
+	_widest = FAR_DISTANCE * grid / Catalog.UNLOCKED_GRID
+
+
 func distance() -> float:
 	return _distance
 
@@ -46,7 +54,7 @@ func focus_on(point: Vector3, new_distance: float = -1.0) -> void:
 	if _glide != null:
 		_glide.kill()
 	var goal: Vector3 = _clamp_focus(point)
-	var goal_distance: float = clampf(new_distance, NEAR_DISTANCE, FAR_DISTANCE) if new_distance > 0 else _distance
+	var goal_distance: float = clampf(new_distance, NEAR_DISTANCE, _widest) if new_distance > 0 else _distance
 	if Settings.reduced_motion:
 		_set_view(goal, goal_distance)
 		return
@@ -156,12 +164,12 @@ func _cell_at(screen: Vector2) -> Vector2i:
 
 
 func _clamp_focus(point: Vector3) -> Vector3:
-	return Vector3(clampf(point.x, CENTER.x - REACH, CENTER.x + REACH), 0, clampf(point.z, CENTER.z - REACH, CENTER.z + REACH))
+	return Vector3(clampf(point.x, CENTER.x - _reach, CENTER.x + _reach), 0, clampf(point.z, CENTER.z - _reach, CENTER.z + _reach))
 
 
 func _set_view(focus: Vector3, new_distance: float) -> void:
 	_focus = _clamp_focus(focus)
-	_distance = clampf(new_distance, NEAR_DISTANCE, FAR_DISTANCE)
+	_distance = clampf(new_distance, NEAR_DISTANCE, _widest)
 	_apply()
 	moved.emit()
 

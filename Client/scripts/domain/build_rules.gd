@@ -93,8 +93,7 @@ static func can_place(def: Catalog.Building, cell: Vector2i, state: IslandState,
 
 ## Nằm trong phần đảo đã mở và không vướng công trình, đường hay chướng ngại.
 static func is_free(area: Rect2i, state: IslandState, moving: String = "") -> bool:
-	var low: int = (Catalog.ISLAND_SIZE - Catalog.UNLOCKED_GRID) / 2
-	if not Rect2i(low, low, Catalog.UNLOCKED_GRID, Catalog.UNLOCKED_GRID).encloses(area):
+	if not LandRules.area(state).encloses(area):
 		return false
 	if ObstacleRules.covers(state, area) or area.has_point(JourneyRules.tree_cell(state)) or JourneyRules.road_cells(state).any(area.has_point):
 		return false
@@ -127,7 +126,7 @@ static func move_payload(cell: Vector2i) -> String:
 
 ## Ô trống gần [param around] nhất, tìm theo vòng vuông nở dần; (-1, -1) nếu hết chỗ.
 static func nearest_free(def: Catalog.Building, around: Vector2i, state: IslandState) -> Vector2i:
-	for radius: int in Catalog.UNLOCKED_GRID:
+	for radius: int in LandRules.grid(state):
 		for dy: int in range(-radius, radius + 1):
 			for dx: int in range(-radius, radius + 1):
 				if maxi(absi(dx), absi(dy)) == radius and can_place(def, around + Vector2i(dx, dy), state):

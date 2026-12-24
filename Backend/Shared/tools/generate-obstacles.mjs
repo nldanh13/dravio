@@ -1,10 +1,10 @@
-// Mirror obstacles.json and roads.json in C# (D03-Detail §2, §3). Run with --write after the source changes.
+// Mirror obstacles.json, roads.json and island_expansions.json in C# (D03-Detail §1–3). Run with --write after the source changes.
 import assert from 'node:assert/strict';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {loadCatalog} from '../../../GameData/resolve-implementation.mjs';
 
 const rows = loadCatalog('obstacles').data;
-const base = loadCatalog('island_expansions').data[0];
+const land = loadCatalog('island_expansions').data;
 const [low, high] = rows[0].respawn_window_seconds;
 const lines = rows.map(o => {
   assert.equal(o.footprint[0], o.footprint[1], o.id);
@@ -16,7 +16,11 @@ const lines = rows.map(o => {
   const [[resource, amount]] = Object.entries(o.reward);
   return `            new ObstacleDef("${o.id}", ${o.footprint[0]}, ${o.cost.gold}, ${o.seconds}, "${resource}", ${amount}, ${o.initial_count}),`;
 });
-assert.equal(base.grid[0], 32);
+assert.deepEqual([land[0].grid, land[0].cost, land[0].seconds], [[32, 32], {}, 0]);
+land.forEach((e, i) => {
+  assert.deepEqual([e.grid[1], e.previous_expansion_id ?? undefined, e.builders], [e.grid[0], land[i - 1]?.id, i ? 1 : 0], e.id);
+});
+const step = e => [e.grid[0], e.unlock_hq, e.seconds, e.obstacle_cell_cap, ...Object.entries(e.cost).map(([res, amount]) => `("${res}", ${amount})`)].join(', ');
 const roads = loadCatalog('roads').data;
 roads.forEach((r, i) => {
   assert.equal(r.era, i + 1, r.id);
@@ -33,7 +37,7 @@ const expected = [
   ...lines,
   '        };',
   `        public static readonly double[] EraMultiplier = { ${rows[0].era_cost_reward_multipliers.join(', ')} };`,
-  `        public const int CellCap = ${base.obstacle_cell_cap}, RegrowMin = ${low}, RegrowMax = ${high};`,
+  `        public const int RegrowMin = ${low}, RegrowMax = ${high};`,
   '    }',
   '',
   '    public sealed partial class Roads',
@@ -41,10 +45,18 @@ const expected = [
   '        /// <summary>Gold for a new cell, by era.</summary>',
   `        public static readonly int[] Prices = { ${roads.map(r => r.cost.gold).join(', ')} };`,
   '    }',
+  '',
+  '    public sealed partial class Land',
+  '    {',
+  '        public static readonly LandStep[] Steps =',
+  '        {',
+  ...land.map(e => `            new LandStep(${step(e)}),`),
+  '        };',
+  '    }',
   '}',
   '',
 ].join('\n');
 const target = new URL('../Domain/State/ObstacleCatalog.Generated.cs', import.meta.url);
 if (process.argv.includes('--write')) writeFileSync(target, expected);
 else assert.equal(readFileSync(target, 'utf8').replaceAll('\r\n', '\n'), expected);
-console.log(`PASS ${rows.length} obstacles, ${roads.length} roads`);
+console.log(`PASS ${rows.length} obstacles, ${roads.length} roads, ${land.length} island sizes`);

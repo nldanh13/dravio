@@ -253,8 +253,16 @@ internal sealed class Island : IDisposable
             if (o.ClearAt == 0 || o.ClearAt > after.Now) Bad("Chướng ngại biến mất khi chưa dọn xong", id);
             gold[def.Resource] = gold.GetValueOrDefault(def.Resource) + o.Reward;
         }
-        if (s.Wild.Items.Values.Sum(o => ObstacleCatalog.Get(o.TypeId).Size * ObstacleCatalog.Get(o.TypeId).Size) > ObstacleCatalog.CellCap)
+        if (s.Wild.Items.Values.Sum(o => ObstacleCatalog.Get(o.TypeId).Size * ObstacleCatalog.Get(o.TypeId).Size) > Land.Steps[s.Land.Step].ObstacleCells)
             Bad("Quá nhiều chướng ngại", s.Wild.Items.Count.ToString());
+        // Growing the island: paid when it starts, one step at a time, when its time is up.
+        var (land, grown) = (before.State.Land, s.Land);
+        if (land.EndAt == 0 && grown.EndAt != 0)
+        {
+            if (!fresh || grown.EndAt != after.Now + grown.Next.Seconds) Bad("Mở rộng đảo sai giờ", grown.EndAt.ToString());
+            foreach (var (res, amount) in grown.Next.Cost) gold[res] = gold.GetValueOrDefault(res) - amount;
+        }
+        if (grown.Step != land.Step && (grown.Step != land.Step + 1 || land.EndAt == 0 || land.EndAt > after.Now)) Bad("Đảo rộng ra khi chưa tới giờ", grown.Step.ToString());
         // Roads: every cell ever bought is on the ground or kept, and only a place command may add or renew one.
         static int Cells(IslandState i) => i.Roads.Tiles.Count + i.Roads.Stored.Sum() + i.Account.TutorialFlags.Count(f => f.StartsWith("road:"));
         if (s.Roads.Tiles.Count + s.Roads.Stored.Sum() != 0)

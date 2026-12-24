@@ -3659,6 +3659,30 @@
   "Cây đổ · 50 vàng · 30 giây",
   "Tree · 50 gold · 30s"
  ],
+ "ui.land.builder": [
+  "Cần một thợ rảnh. Mọi thứ trên đảo giữ nguyên chỗ.",
+  "Needs one free builder. Everything keeps its place."
+ ],
+ "ui.land.done": [
+  "Đảo đã rộng {n} × {n} ô",
+  "The island is now {n} × {n} tiles"
+ ],
+ "ui.land.expand": [
+  "Mở rộng",
+  "Expand"
+ ],
+ "ui.land.gain": [
+  "Thêm {n} ô đất để xây và lát đường.",
+  "{n} more tiles to build on and pave."
+ ],
+ "ui.land.title": [
+  "Mở rộng đảo",
+  "Expand the island"
+ ],
+ "ui.land.working": [
+  "Đất mới mở ra khi xong, kể cả lúc bạn đi vắng.",
+  "The new land opens when the time is up, even while you are away."
+ ],
  "ui.launch.closed_body": [
   "Bản cài này chưa được mở kết nối. Hãy dùng đường dẫn thử nghiệm mới nhất mà bạn nhận được.",
   "This build isn't connected yet. Use the latest test link you received."
