@@ -24,6 +24,8 @@ static func write(state: IslandState, now: int) -> void:
 	for job: JobState in state.jobs:
 		var building: BuildingState = state.building(job.target_id)
 		lines.append("%d|%s|%d|%d" % [job.kind, building.type_id if building != null else "", job.target_level, job.end_at])
+	if state.evolution != null:
+		lines.append("%d||0|%d" % [JobState.Kind.EVOLVE, state.evolution.end_at])
 	file.set_value("visit", "work", lines)
 	file.save(PATH)
 

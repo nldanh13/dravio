@@ -90,7 +90,7 @@ func _card(dragon: DragonState, state: IslandState) -> Control:
 	below.add_child(facts)
 	var traits: HBoxContainer = UiKit.row(8)
 	traits.add_child(UiKit.image(Art.element(dragon.element), 28))
-	var stage: Label = UiKit.label("%s · %s" % [I18n.t("ui.hud.level", {"n": str(dragon.level)}), I18n.t("ui.world.away" if ExpeditionRules.is_away(dragon) else dragon.age_key())], "SoftLabel")
+	var stage: Label = UiKit.label("%s · %s" % [I18n.t("ui.hud.level", {"n": str(dragon.level)}), I18n.t("ui.world.away" if ExpeditionRules.is_away(dragon) else "ui.badge.evolving" if dragon.evolving else dragon.age_key())], "SoftLabel")
 	UiKit.sized(stage, 20)
 	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stage.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

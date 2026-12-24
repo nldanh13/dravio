@@ -10,6 +10,7 @@ var home: Vector3
 ## Đứng yên trong lúc hướng dẫn để ngón tay chỉ đúng chỗ.
 var roaming: bool = false
 var _age: DragonState.Age
+var _form: String = ""
 var _model: DragonModel
 var _target: WorldTarget
 var _walk: Tween
@@ -37,7 +38,7 @@ func _ready() -> void:
 
 ## Rồng lớn lên thì đổi hình theo tuổi mới.
 func refresh(state: DragonState) -> void:
-	if state.age == _age:
+	if state.age == _age and state.form == _form:
 		return
 	_model.queue_free()
 	_target.queue_free()
@@ -46,7 +47,8 @@ func refresh(state: DragonState) -> void:
 
 func _dress(state: DragonState) -> void:
 	_age = state.age
-	_model = DragonModel.new(state.species_id, state.age)
+	_form = state.form
+	_model = DragonModel.new(state.species_id, state.age, state.form)
 	add_child(_model)
 	_target = WorldTarget.new(WorldTarget.Kind.DRAGON, dragon_id, Vector3(1.3, _model.height * 0.9, 1.3))
 	add_child(_target)

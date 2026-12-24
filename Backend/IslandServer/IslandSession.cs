@@ -28,7 +28,7 @@ namespace Dravio.IslandServer
         readonly string _directory;
 
         internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null,
-            bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null)
+            bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null)
         {
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _store = new IslandStore(directory);
@@ -56,6 +56,7 @@ namespace Dravio.IslandServer
                 _island.Decor.Enabled = decorations ?? (Environment.GetEnvironmentVariable("DRAVIO_DECORATIONS") == "1");
                 _island.Genome.Enabled = genetics ?? (Environment.GetEnvironmentVariable("DRAVIO_GENETICS") == "1");
                 _island.StoryEnabled = story ?? (Environment.GetEnvironmentVariable("DRAVIO_STORY") == "1");
+                _island.Evolution.Enabled = evolution ?? (Environment.GetEnvironmentVariable("DRAVIO_EVOLUTION") == "1");
             }
             catch { _store.Dispose(); throw; }
         }
@@ -108,6 +109,7 @@ namespace Dravio.IslandServer
                 // remains claimable, so count its deadline only on the first visit.
                 _finished = learned + settled.FindAll(c => !c.Biology && !c.JourneyChanged).Count +
                     (_island.Core.TendEndsAt > _previousVisit && _island.Core.TendEndsAt <= _now ? 1 : 0) +
+                    (_island.Evolution.EndAt > _previousVisit && _island.Evolution.EndAt <= _now ? 1 : 0) +
                     _island.World.Missions.FindAll(m => m.HomeAt > _previousVisit && m.HomeAt <= _now).Count +
                     _island.Jobs.FindAll(j => j.Kind == JobKind.Incubate &&
                         j.EndAt > _previousVisit && j.EndAt <= _now).Count;
@@ -152,7 +154,7 @@ namespace Dravio.IslandServer
                         q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal) ||
                         q.Endpoint is IslandLayout.MoveEndpoint or DragonNames.Endpoint or FreeFinish.BuildEndpoint or Specializations.Endpoint or Specializations.CancelEndpoint ||
                         Workforce.Handles(q.Endpoint) || DragonHerd.Handles(q.Endpoint) || q.Endpoint == AutoFeed.Endpoint || q.Endpoint == JourneyPresenter.Tree && q.Target != null ||
-                        q.Endpoint == Roads.PlaceEndpoint && q.Payload != null || q.Endpoint == Roads.RemoveEndpoint || q.Endpoint == Land.Endpoint || Decorations.Handles(q.Endpoint) || q.Endpoint == Genome.StudyEndpoint || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
+                        q.Endpoint == Roads.PlaceEndpoint && q.Payload != null || q.Endpoint == Roads.RemoveEndpoint || q.Endpoint == Land.Endpoint || Decorations.Handles(q.Endpoint) || q.Endpoint == Genome.StudyEndpoint || Evolution.Handles(q.Endpoint) || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
                     {
                         var gains = new Dictionary<string, long>();
                         string error = q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal)
@@ -169,6 +171,8 @@ namespace Dravio.IslandServer
                             ? _island.Land.Expand(_island, _now)
                             : q.Endpoint == Genome.StudyEndpoint
                             ? _island.Genome.Study(_island, q.Target, q.Payload, _now)
+                            : Evolution.Handles(q.Endpoint)
+                            ? _island.Evolution.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
                             : Decorations.Handles(q.Endpoint)
                             ? _island.Decor.Execute(_island, q.Endpoint, q.Target, q.Payload)
                             : q.Endpoint is Roads.PlaceEndpoint or Roads.RemoveEndpoint

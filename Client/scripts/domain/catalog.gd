@@ -140,6 +140,21 @@ class DecorKind extends RefCounted:
 	var gold: int = 0
 	var hq: int = 1
 
+## Một nhánh tiến hóa bậc đầu của một loài.
+class Evolution extends RefCounted:
+	var id: String = ""
+	var name: Text2
+	var species_id: String = ""
+	var branch: String = ""
+	## Tiềm năng cần có và mức tối thiểu; [member base] là mức sẵn có của loài.
+	var gene: String = ""
+	var least: int = 0
+	var base: int = 0
+	## Phần trăm cộng vào từng chỉ số.
+	var gains: Dictionary[String, int] = {}
+	var tint: Color
+	var accent: Color
+
 ## Một cỡ của đảo và giá để mở tới đó.
 class LandStep extends RefCounted:
 	var grid: int = 0
@@ -177,6 +192,8 @@ var land_steps: Array[LandStep] = []
 ## Vàng cho một ô đường mới, theo thời đại I–V.
 var road_prices: Array[int] = []
 var decorations: Array[DecorKind] = []
+var evolutions: Array[Evolution] = []
+var _evolutions: Dictionary[String, Evolution] = {}
 ## Hằng số luật ấp, lai, kỹ năng, trang bị. Các lớp *Rules đọc, màn hình không đọc thẳng.
 var rules: Dictionary = {}
 var _species: Dictionary[String, Species] = {}
@@ -294,6 +311,22 @@ func _init() -> void:
 		piece.gold = to_int(row["gold"])
 		piece.hq = to_int(row["hq"])
 		decorations.append(piece)
+	for row: Dictionary in root["evolutions"]:
+		var node: Evolution = Evolution.new()
+		node.id = str(row["id"])
+		node.name = Text2.new(str(row["name"][0]), str(row["name"][1]))
+		node.species_id = str(row["species"])
+		node.branch = str(row["branch"])
+		node.gene = str(row["gene"])
+		node.least = to_int(row["least"])
+		node.base = to_int(row["base"])
+		var gains: Dictionary = row["gains"]
+		for stat: String in gains:
+			node.gains[stat] = to_int(gains[stat])
+		node.tint = Color(str(row["tint"]))
+		node.accent = Color(str(row["accent"]))
+		evolutions.append(node)
+		_evolutions[node.id] = node
 
 
 func building(type_id: String) -> Building:
@@ -315,6 +348,11 @@ func decoration(type_id: String) -> DecorKind:
 		if kind.id == type_id:
 			return kind
 	return null
+
+
+## Nhánh tiến hóa theo mã; null với hình gốc.
+func evolution(id: String) -> Evolution:
+	return _evolutions.get(id)
 
 
 func species(id: String) -> Species:

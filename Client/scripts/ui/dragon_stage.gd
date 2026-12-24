@@ -9,11 +9,13 @@ const TAP_SLOP: float = 12.0
 
 var _species: String
 var _age: DragonState.Age
+var _form: String
 var _model: DragonModel
 var _travel: float = 0.0
 
 
-func _init(dragon: DragonState) -> void:
+func _init(dragon: DragonState, form: String) -> void:
+	_form = form
 	_species = dragon.species_id
 	_age = dragon.age
 	var glow: Color = Palette.ELEMENTS.get(dragon.element, Palette.PLANK)
@@ -38,7 +40,7 @@ func _init(dragon: DragonState) -> void:
 	view.transparent_bg = true
 	view.msaa_3d = Viewport.MSAA_DISABLED if Gpu.is_software() else Viewport.MSAA_4X
 	host.add_child(view)
-	_model = DragonModel.new(_species, _age)
+	_model = DragonModel.new(_species, _age, _form)
 	_model.rotation_degrees.y = 28
 	view.add_child(_model)
 	var reach: float = maxf(_model.height, 1.4)
@@ -60,8 +62,13 @@ func _init(dragon: DragonState) -> void:
 	view.add_child(camera)
 
 
-func shows(dragon: DragonState) -> bool:
-	return dragon.species_id == _species and dragon.age == _age
+func shows(dragon: DragonState, form: String) -> bool:
+	return dragon.species_id == _species and dragon.age == _age and form == _form
+
+
+func cheer() -> void:
+	_model.play(&"happy")
+	AudioManager.play_dragon(_species, _age)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -73,5 +80,4 @@ func _gui_input(event: InputEvent) -> void:
 		if event.is_pressed():
 			_travel = 0.0
 		elif _travel < TAP_SLOP:
-			_model.play(&"happy")
-			AudioManager.play_dragon(_species, _age)
+			cheer()
