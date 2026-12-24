@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive);
+            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -86,6 +86,7 @@ internal static class WorkforceTests
         Wild(Path.Combine(root, "Chướng ngại"));
         Paving(Path.Combine(root, "Lát đường"));
         Decorating(Path.Combine(root, "Trang trí"));
+        Arranged(Path.Combine(root, "Bố cục"));
         Potentials(Path.Combine(root, "Tiềm năng"));
         Story(Path.Combine(root, "Cốt truyện"));
         Titles(Path.Combine(root, "Danh hiệu"));
@@ -410,6 +411,88 @@ internal static class WorkforceTests
         p.S.Balances["gold"] = 50;
         Place("DEC_004", 21, 17);
         Require(p.S.Balance("gold") == 0 && p.S.Decor.Items.ContainsKey("DC4"), "ids are never used twice");
+    }
+
+    /// <summary>Layouts: the same buildings, roads and decorations stand elsewhere, nothing is lost or copied, one switch a day.</summary>
+    static void Arranged(string directory)
+    {
+        using var p = new Player(directory, Start) { Arranging = true, Decorations = true };
+        p.Reopen();
+        Prepare(p.S, Start);
+        void Save(string slot, string error = null) => p.Send(Layouts.SaveEndpoint, slot, null, error);
+        void Use(string slot, string error = null) => p.Send(Layouts.ActivateEndpoint, slot, null, error);
+        Save("2", "FEATURE_LOCKED"); // the first journey comes first
+        p.S.Account.TutorialFlags.Add(Obstacles.OpenFlag);
+        p.S.Account.TutorialFlags.Add(JourneyPresenter.Paved);
+        p.At(Start + 1);
+        p.S.Wild.Items.Clear();
+        p.S.Wild.NextSpawnAt = p.Now + 100000 * Hour;
+        p.S.Balances["gold"] = 100000;
+        p.S.Account.HqLevel = 15;
+        foreach (string bad in new[] { null, "", "0", "1", "6", "22" }) { Save(bad, "TARGET_INVALID"); Use(bad, "TARGET_INVALID"); }
+        Save("4", "HQ_LOCKED");
+        Use("2", "TARGET_INVALID"); // empty
+
+        bool Free(int size, int x, int y) => CatalogPresenter.PlaceBlock(p.S, BuildingCatalog.P1, size, x, y, Dravio.Core.Text.Lang.Vi) == null;
+        (int X, int Y) Spot(int size)
+        {
+            for (int x = p.S.Land.Min; x < p.S.Land.Max; x++)
+                for (int y = p.S.Land.Min; y < p.S.Land.Max; y++)
+                    if (Free(size, x, y)) return (x, y);
+            throw new InvalidOperationException("no room");
+        }
+        string Look() => string.Join(" ", p.S.Buildings.Select(b => $"{b.Id}@{b.X},{b.Y}").Concat(p.S.Roads.Tiles.Select(t => $"{t.Key}={t.Value}").Order())
+            .Concat(p.S.Decor.Items.Values.Select(d => $"{d.TypeId}@{d.X},{d.Y}").Order()));
+        int Pieces() => p.S.Decor.Items.Count + p.S.Decor.Stored.Values.Sum();
+        int Cells() => p.S.Roads.Tiles.Count + p.S.Roads.Stored.Sum();
+
+        var at = Spot(1);
+        p.Send(Roads.PlaceEndpoint, null, $"{at.X},{at.Y}");
+        at = Spot(2);
+        p.Send(Decorations.PlaceEndpoint, "DEC_004", $"x={at.X}&y={at.Y}");
+        long gold = p.S.Balance("gold");
+        string first = Look();
+        Save("2");
+        Require(p.S.Layouts.Plans.ContainsKey("2") && Look() == first, "saving moves nothing");
+
+        // Rearrange the island in use: it is layout 1, the drawing in 2 stays.
+        var farm = p.Of("BLD_004");
+        at = Spot(3);
+        p.Send(IslandLayout.MoveEndpoint, farm.Id, $"x={at.X}&y={at.Y}");
+        at = Spot(1);
+        p.Send(Roads.PlaceEndpoint, null, $"{at.X},{at.Y}");
+        gold = p.S.Balance("gold");
+        string second = Look();
+        int cells = Cells(), pieces = Pieces(), buildings = p.S.Buildings.Count;
+        Use("2");
+        Require(Look() == first && Cells() == cells && Pieces() == pieces && p.S.Roads.Stored.Sum() == 1, "back to the first arrangement, the extra road is kept");
+        Require(p.S.Layouts.Active == 2 && p.S.Layouts.Plans.Keys.Single() == "1" && p.S.Balance("gold") == gold, "one in use, for free");
+        Use("1", "LAYOUT_COOLDOWN");
+        p.Reopen();
+        Require(Look() == first && p.S.Layouts.Active == 2, "survives a restart");
+        p.At(p.S.Layouts.SwitchedAt + Layouts.Cooldown - 1);
+        Use("1", "LAYOUT_COOLDOWN");
+
+        // A rock where the farm stood, and a building the drawing has never heard of.
+        var known = p.S.Layouts.Plans["1"];
+        int home = known.Buildings[farm.Id], mill = known.Buildings[p.Of("BLD_005").Id];
+        known.Buildings.Remove(p.Of("BLD_005").Id);
+        p.S.Wild.Items["rock"] = new Obstacle { TypeId = ObstacleCatalog.All[0].Id, X = home / 64, Y = home % 64 };
+        p.At(p.S.Layouts.SwitchedAt + Layouts.Cooldown);
+        Use("1");
+        farm = p.Of("BLD_004");
+        Require((farm.X, farm.Y) != (home / 64, home % 64) && Math.Abs(farm.X - home / 64) <= 4 && Math.Abs(farm.Y - home % 64) <= 4, "the farm stands beside the rock");
+        foreach (var b in p.S.Buildings)
+            Require(CatalogPresenter.PlaceBlock(p.S, BuildingCatalog.P1, BuildingCatalog.P1.Get(b.TypeId).Footprint, b.X, b.Y, Dravio.Core.Text.Lang.Vi, b.Id) == null, b.Id + " stands on free ground");
+        Require(p.S.Buildings.Count == buildings && Cells() == cells && Pieces() == pieces && p.S.Balance("gold") == gold, "nothing lost, copied or paid");
+
+        p.Arranging = false;
+        p.Reopen();
+        p.At(p.Now + Layouts.Cooldown);
+        Use("2", "FEATURE_LOCKED");
+        Save("3", "FEATURE_LOCKED");
+        Require(p.S.Layouts.Plans.ContainsKey("2"), "drawings are kept while the feature is off");
+        Console.WriteLine("PASS island layouts");
     }
 
     /// <summary>Bred dragons take after their parents within the budget of their rarity, and the player learns the rest by studying.</summary>
@@ -1286,7 +1369,7 @@ internal static class WorkforceTests
         Require(string.Join(",", Enumerable.Range(0, 5).Select(w => Festivals.EventAt(Monday(w) + 5))) ==
             "EVT_BUILD_FESTIVAL,EVT_NURTURE_SEASON,EVT_FAMILY_TRIAL,EVT_SEASON_FAIR,EVT_BUILD_FESTIVAL" &&
             Festivals.EventAt(Monday(0) - 1) == "EVT_SEASON_FAIR" && Festivals.EventAt(Monday(1) - 1) == "EVT_BUILD_FESTIVAL", "they take turns, before the first year too");
-        Require(Festivals.Rewards(Festivals.FirstWeek - 5).SequenceEqual(new[] { "badge.guest", "badge.festival.4", "card.season.12" }), "the aurora closes the twelfth cycle");
+        Require(Festivals.Rewards(Festivals.FirstWeek - 5).SequenceEqual(new[] { "badge.guest", "badge.festival.4", "outfit.season.12" }), "the aurora closes the twelfth cycle");
         Require(Festivals.Rewards(Festivals.FirstWeek + 4 * 13).SequenceEqual(Festivals.Rewards(Festivals.FirstWeek)), "it returns every year");
         Require(string.Join(",", Enumerable.Range(0, 4).SelectMany(c => Festivals.FamiliesOf(Festivals.FirstWeek + 4 * c + 2))) ==
             "FAM_001,FAM_002,FAM_003,FAM_004,FAM_005,FAM_006,FAM_001,FAM_002", "families take turns");
@@ -1320,7 +1403,7 @@ internal static class WorkforceTests
         p.Send(Festivals.WearEndpoint, "badge.brick");
         Harvest(Monday(0) + 3 * Day); Harvest(Monday(0) + 6 * Day);
         p.Reopen();
-        Require(Save(p.S)[4] == 28 && p.S.Festival.Worn[0] == "badge.brick", "kept");
+        Require(Save(p.S)[4] == 29 && p.S.Festival.Worn[0] == "badge.brick", "kept");
 
         // Nobody claims the frame. The next login hands it over once, with a note.
         p.S.Mail.Clear();
@@ -1393,8 +1476,8 @@ internal static class WorkforceTests
         p.Send(Festivals.ClaimEndpoint, "holiday", "holiday=christmas.2025", "NOT_READY");
         p.Send(Festivals.ClaimEndpoint, "holiday", "holiday=christmas.2026");
         p.Send(Festivals.ClaimEndpoint, "holiday", "holiday=christmas.2026", "ALREADY_CLAIMED");
-        Require(p.S.Festival.Owned.Contains("badge.holiday.christmas") && p.S.Festival.Owned.Contains("frame.holiday.christmas"), "four of seven days");
-        p.Send(Festivals.WearEndpoint, "frame.holiday.christmas");
+        Require(p.S.Festival.Owned.Contains("badge.holiday.christmas") && p.S.Festival.Owned.Contains("outfit.holiday.christmas"), "four of seven days");
+        p.Send(Festivals.WearEndpoint, "outfit.holiday.christmas");
         Harvest(At("2026-12-31")); Harvest(At("2027-01-01"));
         p.S.Mail.Clear();
         p.At(At("2027-01-04"));
@@ -1406,7 +1489,7 @@ internal static class WorkforceTests
         Harvest(p.Now);
         var book = p.S.Festival;
         Require(book.ReturnDay == At("2027-03-01") / Day && book.ReturnMarks == 1 &&
-            book.ReturnRewards.SequenceEqual(new[] { "badge.return", "card.season.1", "frame.season.1" }), "the newest missed pieces: " + string.Join(",", book.ReturnRewards));
+            book.ReturnRewards.SequenceEqual(new[] { "badge.return", "outfit.season.1", "frame.season.1" }), "the newest missed pieces: " + string.Join(",", book.ReturnRewards));
         string back = "return=" + book.ReturnDay;
         p.Send(Festivals.ClaimEndpoint, "3", back, "NOT_READY");
         p.Send(Festivals.ClaimEndpoint, "1", back);
@@ -1415,7 +1498,7 @@ internal static class WorkforceTests
         p.Reopen();
         Require(p.S.Festival.ReturnMarks == 7 && p.S.Festival.ReturnRewards.Length == 3, "kept");
         p.At(At("2027-03-08"));
-        Require(p.S.Festival.Owned.Contains("card.season.1") && !p.S.Festival.Owned.Contains("frame.season.1"), "three days, two rewards");
+        Require(p.S.Festival.Owned.Contains("outfit.season.1") && !p.S.Festival.Owned.Contains("frame.season.1"), "three days, two rewards");
         Harvest(At("2027-04-20"));
         Require(p.S.Festival.ReturnDay == At("2027-03-01") / Day, "once in ninety days");
         Harvest(At("2027-06-20"));

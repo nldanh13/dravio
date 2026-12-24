@@ -277,6 +277,7 @@ namespace Dravio.Domain.State
         /// <summary>Whether timed events run on this server. Not saved.</summary>
         public bool EventsEnabled { get; internal set; }
         public Decorations Decor { get; internal set; } = new Decorations();
+        public Layouts Layouts { get; internal set; } = new Layouts();
         public Land Land { get; internal set; } = new Land();
         public AutoFeed Feeding { get; internal set; } = new AutoFeed();
         public BuildQueue Builds { get; internal set; } = new BuildQueue();

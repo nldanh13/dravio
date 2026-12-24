@@ -60,6 +60,11 @@ var decor_enabled: bool = false
 var decor: Dictionary[String, Decoration] = {}
 ## Số món đã cất, theo loại.
 var decor_kept: Dictionary[String, int] = {}
+## Bố cục đảo: ô đang dùng, lần đổi gần nhất, và bản vẽ của các ô khác.
+var layouts_enabled: bool = false
+var layout_active: int = 1
+var layout_switched_at: int = 0
+var layout_plans: Dictionary[int, LayoutRules.Plan] = {}
 ## Máy chủ có đang cho phân tích gen không.
 var genome_enabled: bool = false
 ## Máy chủ có nhận thưởng cốt truyện hay không.

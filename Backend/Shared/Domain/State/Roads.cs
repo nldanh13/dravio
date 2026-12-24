@@ -30,7 +30,7 @@ namespace Dravio.Domain.State
             }
         }
 
-        static string Key(int x, int y) => FormattableString.Invariant($"{x}:{y}");
+        internal static string Key(int x, int y) => FormattableString.Invariant($"{x}:{y}");
 
         public bool Covers(int x, int y) => Tiles.Count != 0 && Tiles.ContainsKey(Key(x, y));
 
@@ -88,7 +88,7 @@ namespace Dravio.Domain.State
         }
 
         /// <summary>The five cells of the first journey were saved as flags. From here on they are like any other.</summary>
-        void AdoptStarterPath(IslandState s)
+        internal void AdoptStarterPath(IslandState s)
         {
             var flags = new List<string>();
             foreach (string flag in s.Account.TutorialFlags)

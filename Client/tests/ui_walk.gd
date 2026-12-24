@@ -68,6 +68,16 @@ func _ready() -> void:
 		Router.clear()
 		await _wait(0.3)
 		await _festival()
+	elif args.size() > 0 and args[0] == "layout":
+		await _wait(1.0)
+		Router.clear()
+		await _wait(0.3)
+		await _layouts()
+	elif args.size() > 0 and args[0] == "ruin":
+		await _wait(1.0)
+		Router.clear()
+		await _wait(0.3)
+		await _ruin()
 	elif args.size() > 0 and args[0] == "storm":
 		await _storm()
 	else:
@@ -136,6 +146,8 @@ func _screens() -> void:
 		Router.open(id)
 		await _wait(0.2)
 		await _shot("screen_" + id)
+		if id == "settings":
+			await _settings()
 		if id == "quests":
 			# Tab đầu là Việc cần làm; dòng nhiệm vụ có thưởng phải dẫn tới đúng tab.
 			await _press(I18n.t("ui.quest.go"))
@@ -163,6 +175,24 @@ func _screens() -> void:
 		_fail("Dragging did not move the camera")
 	await _pinch()
 	await _shot("zoomed")
+
+
+## Đổi mức hình bằng cú chạm phải tới được cảnh 3D ngay.
+func _settings() -> void:
+	for tab: String in SettingsScreen.TABS:
+		await _press(I18n.t("ui.set.tab." + tab))
+		await _wait(0.1)
+		await _shot("screen_settings_" + tab)
+		if tab == "display":
+			await _press(I18n.t("ui.set.quality.low"))
+			if not is_equal_approx(get_viewport().scaling_3d_scale, PaceKeeper.STEPS[-1]):
+				_fail("Low quality did not reach the island view")
+			await _press(I18n.t("ui.set.quality.auto"))
+	await _press(I18n.t("ui.btn.view"))
+	await _wait(0.2)
+	await _shot("screen_licenses")
+	Router.back()
+	await _wait(0.1)
 
 
 ## Mở hồ sơ bằng cú chạm vào thẻ rồng. Máy chủ phải đếm lượt xem cho nhiệm vụ ngày.
@@ -1067,6 +1097,69 @@ func _scrolls() -> void:
 	Router.clear()
 
 
+## Bố cục đảo trên bản lưu gieo sẵn (ô 2 đã lưu một cách xếp khác): lưu ô 3, lưu đè, đổi sang ô 2 rồi chờ một ngày.
+func _layouts() -> void:
+	await _shot("layout_before")
+	Router.open("build")
+	await _wait(0.4)
+	await _shot("layout_entry")
+	await _press(I18n.t("ui.layout.title"))
+	await _wait(0.5)
+	await _shot("layout_list")
+	var third: String = I18n.t("ui.layout.name", {"n": "3"})
+	await _press_far("%s: %s" % [I18n.t("ui.layout.save"), third])
+	await _until(func() -> bool: return Session.state.layout_plans.has(3), "The island was not saved in slot 3")
+	await _wait(0.3)
+	await _press_far("%s: %s" % [I18n.t("ui.layout.replace"), third])
+	await _wait(0.3)
+	await _shot("layout_replace")
+	await _press_dialog(I18n.t("ui.layout.replace"))
+	await _wait(0.5)
+	var wanted: Dictionary[String, Vector2i] = LayoutRules.plan(2, Session.state).buildings
+	await _press_far("%s: %s" % [I18n.t("ui.layout.use"), I18n.t("ui.layout.name", {"n": "2"})])
+	await _wait(0.3)
+	await _shot("layout_switch")
+	await _press_dialog(I18n.t("ui.layout.use"))
+	await _until(func() -> bool: return Session.state.layout_active == 2, "The island was not rearranged")
+	for id: String in wanted:
+		if Vector2i(Session.state.building(id).x, Session.state.building(id).y) != wanted[id]:
+			_fail("%s is not where the layout says" % id)
+	await _wait(0.8)
+	await _shot("layout_after")
+	Router.open("layouts")
+	await _wait(0.5)
+	await _shot("layout_wait")
+	Router.clear()
+
+
+## Di tích trên bản lưu gieo sẵn: đã mở cấp II và III, đã thắng cấp II. Xem cấp còn khóa rồi gửi đội vào cấp III.
+func _ruin() -> void:
+	Router.open("world", {"poi": "POI_021"})
+	await _wait(0.6)
+	await _shot("ruin_next")
+	await _press("II")
+	await _wait(0.3)
+	await _shot("ruin_done")
+	await _press("IV")
+	await _wait(0.3)
+	await _shot("ruin_locked")
+	await _press("III")
+	await _wait(0.3)
+	await _press(I18n.t("ui.world.choose.ruin"))
+	await _until(func() -> bool: return Session.state.world.preview != null and Session.state.world.preview.stage_id == "PVE_017" and not Session.is_busy(), "No quote for tier III")
+	await _wait(0.6)
+	await _shot("ruin_team")
+	await _press(I18n.t("ui.world.send"))
+	await _until(func() -> bool: return Session.state.world.missions.size() == 1, "The team did not leave")
+	await _wait(0.5)
+	await _shot("ruin_flying")
+	Router.clear()
+	Router.open("research")
+	await _wait(0.5)
+	await _shot("ruin_research")
+	Router.clear()
+
+
 ## Xúc tác tăng trưởng trên bản lưu gieo sẵn: dùng một cái từ túi, một cái từ hồ sơ rồng.
 func _grow() -> void:
 	var young: DragonState = BagRules.growing(Session.state)[0]
@@ -1127,7 +1220,7 @@ func _festival() -> void:
 	Router.open("leader", {"tab": "showcase"})
 	await _wait(0.4)
 	await _shot("festival_showcase")
-	for id: String in ["frame.season.12", "card.season.1", book.rewards[1]]:
+	for id: String in ["frame.season.12", "card.season.1", book.rewards[1], "outfit.holiday.christmas"]:
 		await _press_far(FestivalRules.cosmetic_name(id))
 		await _until(func() -> bool: return Session.state.festival.worn[FestivalRules.slot_of(id)] == id, "The piece was not put on")
 		await _wait(0.3)
@@ -1139,6 +1232,8 @@ func _festival() -> void:
 	await _wait(0.3)
 	await _shot("festival_profile")
 	Router.clear()
+	await _wait(0.3)
+	await _shot("festival_dressed")
 
 
 ## Cuộn tới nút rồi mới chạm.

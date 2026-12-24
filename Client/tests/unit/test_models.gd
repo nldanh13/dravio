@@ -163,6 +163,35 @@ func test_defeated_dragon_lies_down_even_with_reduced_motion() -> void:
 	Settings.reduced_motion = before
 
 
+func test_android_keeps_dragon_textures_and_font_licenses_without_source_glb() -> void:
+	var config := ConfigFile.new()
+	var err := config.load("res://export_presets.cfg")
+	equal(err, OK, "Cannot read export presets")
+	if err != OK:
+		return
+	var formats: PackedStringArray = []
+	for section: String in config.get_sections():
+		if config.get_value(section, "platform", "") != "Android":
+			continue
+		var output: String = config.get_value(section, "export_path", "")
+		formats.append(output.get_extension())
+		var include: String = config.get_value(section, "include_filter", "")
+		var exclude: String = config.get_value(section, "exclude_filter", "")
+		for path: String in ["assets/fonts/OFL-Baloo2.txt", "assets/fonts/OFL-Nunito.txt"]:
+			check(_matches_filter(path, include) and not _matches_filter(path, exclude), output + " needs " + path)
+		check(_matches_filter("assets/models/raw/DRG_001.glb", exclude), output + " should skip source GLB")
+		for path: String in ["assets/models/dragons/DRG_001.scn", "assets/models/raw/DRG_001_Wood_Albedo.png", "assets/models/raw/DRG_001_Wood_ORM.png"]:
+			check(not _matches_filter(path, exclude), output + " needs " + path)
+	check(formats.has("apk") and formats.has("aab"), "Expected both APK and AAB")
+
+
+static func _matches_filter(path: String, filters: String) -> bool:
+	for pattern: String in filters.split(",", false):
+		if path.matchn(pattern.strip_edges()):
+			return true
+	return false
+
+
 static func _triangles(mesh: ArrayMesh) -> int:
 	var total: int = 0
 	for surface: int in mesh.get_surface_count():

@@ -26,8 +26,7 @@ func _init(side: float, frame: String, card: String) -> void:
 static func leader(state: IslandState, side: float) -> Control:
 	var worn: Dictionary[String, String] = state.festival.worn
 	var node: Showcase = Showcase.new(side, worn.get("frame", ""), worn.get("card", ""))
-	var portrait: Control = UiKit.image(Art.texture("portrait.leader." + ("m" if state.account.leader_model == "m" else "f")), side)
-	node.add_child(portrait)
+	node.add_child(portrait(state, side))
 	var badge: String = worn.get("badge", "")
 	if not badge.is_empty():
 		var medal: Control = _badge(badge, side * BADGE_RATIO)
@@ -36,12 +35,45 @@ static func leader(state: IslandState, side: float) -> Control:
 	return node
 
 
+## Ảnh thủ lĩnh kèm trang phục đang mặc. Mọi màn vẽ thủ lĩnh dùng hàm này.
+static func portrait(state: IslandState, side: float) -> TextureRect:
+	var node: TextureRect = UiKit.image(null, side)
+	dress(node, state)
+	return node
+
+
+## Cập nhật ảnh có sẵn cho khớp với thủ lĩnh và trang phục.
+static func dress(node: TextureRect, state: IslandState) -> void:
+	node.texture = _face(state.account.leader_model)
+	var id: String = state.festival.worn.get("outfit", "") if FestivalRules.is_open(state) else ""
+	if node.get_child_count() == 0:
+		if id.is_empty():
+			return
+		node.add_child(UiKit.image(null, node.custom_minimum_size.x))
+		UiKit.fill(node.get_child(0))
+	(node.get_child(0) as TextureRect).texture = Art.outfit(id) if not id.is_empty() else null
+
+
+static func _face(model: String) -> Texture2D:
+	return Art.texture("portrait.leader." + ("m" if model == "m" else "f"))
+
+
 ## Hình nhỏ của một món, để chọn và để xem trước quà.
 static func picture(id: String, side: float) -> Control:
 	match FestivalRules.slot_of(id):
 		"frame": return Showcase.new(side, id, "")
 		"card": return Showcase.new(side, "", id)
+		"outfit": return _outfit(id, side)
 	return _badge(id, side)
+
+
+## Trang phục cho xem ngay trên người thủ lĩnh của người chơi.
+static func _outfit(id: String, side: float) -> Control:
+	var node: TextureRect = UiKit.image(_face(Session.state.account.leader_model if Session.state != null else ""), side)
+	node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	node.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	node.add_child(UiKit.image(Art.outfit(id), side))
+	return node
 
 
 static func _badge(id: String, side: float) -> Control:

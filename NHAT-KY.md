@@ -13,12 +13,36 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Cài đặt hiệu năng và giấy phép
+
+- Cài đặt chia thành năm tab: Âm thanh, Hiển thị, Trợ năng, Ngôn ngữ, Hỗ trợ (S55).
+- Tab Hiển thị có thêm chất lượng hình (Tự động, Thấp, Trung, Cao), 30 hoặc 60 khung mỗi giây, Tiết kiệm pin và Tự điều chỉnh hiệu năng. "Tự động" chọn theo bộ nhớ máy. Điện thoại mặc định 30 khung, máy tính 60.
+- Khi cảnh 3D vẽ chậm, game hạ độ phân giải của cảnh từng bậc 100, 90, 85, 75%, mỗi bậc cách nhau ít nhất 10 giây, và thử nét lại khi máy đã ổn. Chữ và nút luôn nét. Godot không đọc được nhiệt độ máy nên game dựa vào số khung thật.
+- Tab Hỗ trợ có mã người chơi để sao chép và trang giấy phép của Godot, thư viện đi kèm và hai phông chữ. Bản Android giờ mang theo giấy phép phông chữ.
+- Chưa có: thông báo đẩy, tương phản cao, chế độ mù màu, gửi báo lỗi. Điều khoản và quyền riêng tư chưa đưa vào vì bản nháp còn nhắc tới nút xóa tài khoản mà game chưa có.
+
+## 24/12/2026 · Bố cục đảo
+
+- Lưu tới năm cách xếp cho cùng một hòn đảo rồi đổi qua lại, miễn phí, mỗi ngày đổi một lần (D03.21–26). Ô 1 và 2 có sẵn, ô 3, 4, 5 mở ở Nhà chính 10, 18 và 25. Vào từ nút "Bố cục đảo" ở màn Xây.
+- Bố cục đang dùng chính là hòn đảo: di chuyển công trình là sửa bố cục đó. Đổi sang ô khác thì cách xếp cũ được giữ lại. Việc đang xây vẫn chạy, không mất hay thêm món nào.
+- Công trình xây sau khi lưu, hoặc vướng đá và cây mới mọc, tự đứng vào chỗ trống gần nhất. Tài liệu ghi là không cho áp dụng khi thiếu công trình; làm vậy thì bố cục cũ thành vô dụng sau mỗi lần xây, nên máy chủ tự xếp. Đường và trang trí vướng chỗ thì về kho.
+- Chưa có chế độ sửa bản nháp của ô không dùng: muốn sửa thì đổi sang ô đó, hoặc xếp đảo rồi lưu đè.
+- Cờ `DRAVIO_LAYOUTS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu lên v31.
+- Màn Xây không còn tràn ra ngoài khi có công trình cần ba loại tài nguyên.
+
+## 24/12/2026 · Di tích bốn cấp và quà khám phá
+
+- Di tích Cổng Lam có thêm cấp II, III và IV, mở bằng ba nghiên cứu "Tiếp cận di tích II", "Di tích III", "Di tích IV" (37/52 nút giờ dùng được). Đội địch lấy từ ải 15, 17 và 19. Thắng mỗi cấp lần đầu được 1.400, 1.900 và 2.700 vàng, trả một lần lúc trận xong; sau đó là trận tập. Thua không mất gì.
+- Mức vàng do Duy Anh chọn, ghi ở `Backend/Shared/tools/ruin-tiers.json` vì thư mục GameData đang đóng băng cho P1.
+- Rồng tới một nơi đặc biệt lần đầu thì đảo nhận quà ngay lúc tới: Đảo Đá Trắng 200 vàng, Di tích Cổng Lam 1.000 vàng, Đài Quan Sát Cổ 5 kim cương. Số này có sẵn trong `world_pois.json`, trước đây máy chủ chưa trả. Nơi đã tới từ trước không được trả bù.
+- Vẫn sau cờ `DRAVIO_EXPEDITIONS` và `DRAVIO_RESEARCH`. Bản lưu lên v30.
+
 ## 24/12/2026 · Ngày lễ và tuần mừng bạn trở lại
 
-- Sáu dịp lễ chạy song song với sự kiện tuần: Năm Mới, Tết, Rồng Đôi (14/2), Trung Thu, Đêm Hội Ma Rồng, Giáng Sinh. Chơi đủ một nửa số ngày của dịp lễ thì nhận một huy hiệu và một khung ảnh. Trong dịp lễ, Nhà chính bày một món trang trí ở góc trước.
+- Sáu dịp lễ chạy song song với sự kiện tuần: Năm Mới, Tết, Rồng Đôi (14/2), Trung Thu, Đêm Hội Ma Rồng, Giáng Sinh. Chơi đủ một nửa số ngày của dịp lễ thì nhận một huy hiệu cùng một khung ảnh hoặc trang phục. Trong dịp lễ, Nhà chính bày một món trang trí ở góc trước.
 - Vắng từ 30 ngày trở lên rồi quay lại thì có tuần Mừng bạn trở lại: mốc 1, 3 và 5 ngày cho một huy hiệu và hai món theo mùa đã lỡ. Cách nhau ít nhất 90 ngày. Không bù tài nguyên, không mời mua, không thông báo kéo về.
-- Cùng cờ `DRAVIO_FESTIVALS`. Bản lưu lên v28.
-- Tài liệu ghi trang phục thủ lĩnh cho Tết, Halloween và Giáng Sinh; game chưa có trang phục nên tạm thay bằng khung ảnh.
+- Cùng cờ `DRAVIO_FESTIVALS`. Bản lưu lên v29.
+- Thủ lĩnh có trang phục: Áo Dài Tết, Áo Choàng Phù Thủy (Halloween), Mũ Ông Già Tuyết (Giáng Sinh), Khăn Xuân và Khăn Len ở Hội Chợ của mùa Xuân Rồng và Đông Cực Quang. Mặc vào thì ảnh thủ lĩnh ở mọi màn đều đổi. Lớp vẽ sinh từ `generate-icons.mjs`.
 - Bảng âm lịch trong GameData mới có Tết 2027–2028 và Trung Thu 2027–2029; năm khác thì hai dịp này không mở cho tới khi thêm ngày. Sinh nhật game chờ ngày ra mắt.
 
 ## 24/12/2026 · Sự kiện tuần và bộ trưng bày

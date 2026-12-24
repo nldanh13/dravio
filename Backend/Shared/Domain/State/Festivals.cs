@@ -15,7 +15,7 @@ namespace Dravio.Domain.State
         /// <summary>One bit a day from Monday, and one bit a milestone.</summary>
         internal int Days, Claimed;
         internal readonly HashSet<string> Owned = new HashSet<string>(StringComparer.Ordinal);
-        /// <summary>Worn badge, frame and card, in the order of <see cref="Festivals.Slots"/>.</summary>
+        /// <summary>Worn badge, frame, card and outfit, in the order of <see cref="Festivals.Slots"/>.</summary>
         internal readonly string[] Worn = new string[Festivals.Slots.Length];
 
 
@@ -52,7 +52,7 @@ namespace Dravio.Domain.State
     {
         public const string ClaimEndpoint = "event.claim", WearEndpoint = "cosmetic.wear";
         public const string FamilyWin = "rewarded_pve_wins_with_family";
-        internal static readonly string[] Slots = { "badge", "frame", "card" };
+        internal static readonly string[] Slots = { "badge", "frame", "card", "outfit" };
 
         internal static bool Handles(string endpoint) => endpoint is ClaimEndpoint or WearEndpoint;
 
@@ -98,14 +98,14 @@ namespace Dravio.Domain.State
             return (Holidays[at], int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture));
         }
 
-        /// <summary>A badge and a frame. New Year has a badge for each year, Tet one for each animal of the zodiac.</summary>
+        /// <summary>A badge, and a frame or an outfit. New Year has a badge for each year, Tet one for each animal of the zodiac.</summary>
         internal static string[] HolidayRewards(string id)
         {
             var (h, year) = Parse(id);
             string badge = "badge.holiday." + h.Key;
             if (h.Key == "new_year") badge += "." + Number(year);
             else if (h.Key == "tet") badge += "." + Number((year - 4) % 12);
-            return new[] { badge, "frame.holiday." + h.Key };
+            return new[] { badge, (h.Key is "tet" or "halloween" or "christmas" ? "outfit.holiday." : "frame.holiday.") + h.Key };
         }
 
         /// <summary>
@@ -116,7 +116,7 @@ namespace Dravio.Domain.State
             var found = new List<string> { "badge.return" };
             for (long week = QuestProgress.Week(today * 86400) - 1; week > QuestProgress.Week(book.LastDay * 86400) && found.Count < ReturnMilestones.Length; week--)
             {
-                string piece = Template(week) == 1 ? "frame.season." + Cycle(week) : Template(week) == 3 ? "card.season." + Cycle(week) : null;
+                string piece = Template(week) is 1 or 3 ? Rewards(week)[2] : null;
                 if (piece != null && !book.Owned.Contains(piece) && !found.Contains(piece)) found.Add(piece);
             }
             while (found.Count < ReturnMilestones.Length) found.Add("badge.old_friend");
@@ -146,7 +146,7 @@ namespace Dravio.Domain.State
                 case 0: return new[] { "badge.brick", "frame.scaffold." + cycle, "badge.builder" };
                 case 1: return new[] { "badge.warm", "badge.nest." + cycle, "frame.season." + cycle };
                 case 2: return FamiliesOf(week).Select(f => "badge.family." + f).Append("badge.knower." + cycle).ToArray();
-                default: return new[] { "badge.guest", festival > 0 ? "badge.festival." + festival : "badge.stall", "card.season." + cycle };
+                default: return new[] { "badge.guest", festival > 0 ? "badge.festival." + festival : "badge.stall", (festival is 1 or 4 ? "outfit.season." : "card.season.") + cycle };
             }
         }
 

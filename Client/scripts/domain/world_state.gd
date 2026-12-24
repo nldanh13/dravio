@@ -26,6 +26,9 @@ class Flight extends RefCounted:
 	## Chỉ có ở chuyến vừa về, khi máy chủ gửi kèm lịch sử trận.
 	var battle: BattleState = null
 	var won: bool = false
+	## Quà đã nhận ở chuyến này, ngoài hàng chở về: lần đầu tới nơi hoặc lần đầu thắng một cấp di tích.
+	var gift_id: String = ""
+	var gift: int = 0
 
 	func phase(now: int) -> String:
 		if now >= home_at:
@@ -44,6 +47,8 @@ class Flight extends RefCounted:
 
 var enabled: bool = false
 var discovered: Dictionary[String, bool] = {}
+## Ải của các cấp di tích đã thắng và nhận thưởng.
+var cleared: Dictionary[String, bool] = {}
 ## Mỏ đã khai thác còn lại bao nhiêu; mỏ chưa đụng tới không có ở đây.
 var remaining: Dictionary[String, int] = {}
 var respawn_at: Dictionary[String, int] = {}
