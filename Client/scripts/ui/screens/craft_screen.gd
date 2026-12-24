@@ -7,6 +7,7 @@ const FILTERS: Array[String] = ["all", "gear", "item", "can"]
 var _picked: String = ""
 var _filter: String = "all"
 var _quantity: int = 1
+var _dialog_valid: Callable
 
 
 func _init() -> void:
@@ -45,6 +46,9 @@ func _render(state: IslandState) -> void:
 		close_dialog()
 		_quantity = 1
 		_picked = recipes[0].id if not recipes.is_empty() else ""
+	elif _dialog != null and _dialog_valid.is_valid() and not _dialog_valid.call():
+		# Công thức vẫn hiện nhưng số lượng đã hỏi hoặc món định mặc có thể đã hết.
+		close_dialog()
 	if recipes.is_empty():
 		left.add_child(UiKit.label(I18n.t("ui.craft.empty"), "SoftLabel"))
 		left.add_child(UiKit.spacer())
@@ -189,13 +193,27 @@ func _detail(side: VBoxContainer, state: IslandState, recipe: Catalog.Recipe) ->
 
 ## Món vừa làm mặc được ngay, không phải tìm lại trong hồ sơ rồng.
 func _dress(gear_id: String, def: Catalog.Gear) -> void:
+	_dialog_valid = _is_spare.bind(gear_id, def)
 	pick_dragon(I18n.t("ui.craft.wear_title", {"item": I18n.name_of(def.name)}), GearRules.wearers(Session.state, def),
 		func(dragon: DragonState) -> String: return GearRules.equip_block(dragon, def),
-		func(dragon: DragonState) -> bool: return Session.send(GearRules.EQUIP, "", GearRules.equip_payload(dragon, Session.state.gear_by_id(gear_id), def)))
+		_equip.bind(gear_id, def))
+
+
+func _is_spare(gear_id: String, def: Catalog.Gear) -> bool:
+	var gear: GearState = Session.state.gear_by_id(gear_id)
+	return gear != null and gear.def_id == def.id and gear.dragon_id.is_empty()
+
+
+func _equip(chosen: DragonState, gear_id: String, def: Catalog.Gear) -> bool:
+	var dragon: DragonState = Session.state.dragon(chosen.id)
+	if not _is_spare(gear_id, def) or dragon == null or not GearRules.equip_block(dragon, def).is_empty():
+		return true # Đóng mà không gửi nếu đảo đổi trong lúc nhấn.
+	return Session.send(GearRules.EQUIP, "", GearRules.equip_payload(dragon, Session.state.gear_by_id(gear_id), def))
 
 
 func _ask(recipe: Catalog.Recipe) -> void:
 	var quantity: int = _quantity
+	_dialog_valid = _can_confirm.bind(recipe, quantity)
 	confirm(I18n.t("ui.craft.confirm_title"), func(column: VBoxContainer) -> void:
 		var spend: PackedStringArray = []
 		for id: String in recipe.inputs:
@@ -203,7 +221,17 @@ func _ask(recipe: Catalog.Recipe) -> void:
 		if recipe.gold > 0:
 			spend.append("%s %s" % [I18n.number(recipe.gold * quantity), I18n.t("res.gold")])
 		column.add_child(UiKit.paragraph(I18n.t("ui.craft.confirm_body", {"spend": ", ".join(spend), "out": "%s ×%d" % [CraftRules.output_name(recipe), recipe.qty * quantity]}), "NumberLabel")),
-		I18n.t("ui.craft.confirm"), Session.send.bind(CraftRules.CONFIRM, "", CraftRules.payload(recipe, quantity)))
+		I18n.t("ui.craft.confirm"), _make.bind(recipe, quantity))
+
+
+func _can_confirm(recipe: Catalog.Recipe, quantity: int) -> bool:
+	return _picked == recipe.id and _quantity == quantity and CraftRules.block(recipe, Session.state).is_empty() and quantity <= CraftRules.max_quantity(recipe, Session.state)
+
+
+func _make(recipe: Catalog.Recipe, quantity: int) -> bool:
+	if not _can_confirm(recipe, quantity):
+		return true
+	return Session.send(CraftRules.CONFIRM, "", CraftRules.payload(recipe, quantity))
 
 
 func _set_quantity(value: int) -> void:

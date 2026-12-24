@@ -41,18 +41,23 @@ func test_bag_does_not_offer_a_hidden_forge_recipe() -> void:
 	Session.state = previous
 
 
-func test_recipe_detail_and_actions_stay_in_the_active_filter() -> void:
-	var previous: IslandState = Session.state
+static func _with_materials(fang: Catalog.Recipe) -> IslandState:
 	var state: IslandState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
-	Session.state = state
 	state.account.hq_level = 5
 	state.account.tutorial_done = true
 	state.forge_enabled = false
 	state.inventory.clear()
 	state.balances["gold"] = 10000
-	var fang: Catalog.Recipe = Catalog.p1().recipe("REC_002")
 	for id: String in fang.inputs:
 		state.inventory[id] = fang.inputs[id] * 3
+	return state
+
+
+func test_recipe_detail_and_actions_stay_in_the_active_filter() -> void:
+	var previous: IslandState = Session.state
+	var fang: Catalog.Recipe = Catalog.p1().recipe("REC_002")
+	var state: IslandState = _with_materials(fang)
+	Session.state = state
 	var spare := GearState.new()
 	spare.id = "spare"
 	spare.def_id = fang.gear
@@ -81,6 +86,53 @@ func test_recipe_detail_and_actions_stay_in_the_active_filter() -> void:
 	check(not _has_action(craft, "ui.craft.confirm"), "no recipe action in empty results")
 	craft._set_filter("gear")
 	check(not craft._picked.is_empty() and not Catalog.p1().recipe(craft._picked).gear.is_empty(), "select gear again")
+	craft.free()
+	Session.state = previous
+
+
+func test_craft_dialog_rechecks_the_requested_batch_and_spare_after_sync() -> void:
+	var previous: IslandState = Session.state
+	var fang: Catalog.Recipe = Catalog.p1().recipe("REC_002")
+	var state: IslandState = _with_materials(fang)
+	Session.state = state
+	var craft := CraftScreen.new()
+	craft.args = {"recipe": fang.id}
+	Session.add_child(craft)
+	craft._set_filter("gear")
+	craft._set_quantity(2)
+	craft._ask(fang)
+	craft.render()
+	equal(craft._quantity, 2, "batch of two available")
+	check(craft._dialog != null, "redraw keeps a valid confirmation")
+	for id: String in fang.inputs:
+		state.inventory[id] = fang.inputs[id]
+	check(craft._make(fang, 2), "release after sync closes without sending an invalid batch")
+	craft.render()
+	equal(craft._picked, fang.id, "gear recipe still visible")
+	equal(craft._quantity, 1, "only one fang affordable after sync")
+	check(craft._dialog == null, "do not confirm a batch of two after the limit drops")
+	craft._ask(fang)
+	state.inventory.clear()
+	craft.render()
+	check(craft._dialog == null, "do not confirm one fang when materials run out")
+
+	var spare := GearState.new()
+	spare.id = "spare"
+	spare.def_id = fang.gear
+	state.gear.append(spare)
+	var def: Catalog.Gear = Catalog.p1().gear(fang.gear)
+	craft._dress(spare.id, def)
+	craft.render()
+	check(craft._dialog != null, "wearing a spare needs no materials")
+	spare.dragon_id = state.dragons[0].id
+	craft.render()
+	check(craft._dialog == null, "cannot wear gear already equipped after sync")
+	spare.dragon_id = ""
+	craft._dress(spare.id, def)
+	state.gear.erase(spare)
+	check(craft._equip(state.dragons[0], spare.id, def), "release before redraw handles a missing spare")
+	craft.render()
+	check(craft._dialog == null, "cannot wear gear removed during sync")
 	craft.free()
 	Session.state = previous
 
