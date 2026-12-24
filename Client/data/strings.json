@@ -8315,6 +8315,42 @@
   "Có sẵn {n} để thu hoạch, phần còn lại làm đủ sau khoảng {t}.",
   "{n} ready to collect. The rest takes about {t}."
  ],
+ "ui.skill_set.empty": [
+  "Chưa lưu",
+  "Not saved"
+ ],
+ "ui.skill_set.no_skill": [
+  "Chưa có kỹ năng nào trong ô.",
+  "No skill in any slot."
+ ],
+ "ui.skill_set.note": [
+  "Đổi bộ miễn phí khi rồng ở trên đảo. Trận hoặc chuyến đã bắt đầu vẫn giữ bộ cũ.",
+  "Changing sets is free while the dragon is on the island. A battle or trip already under way keeps its old set."
+ ],
+ "ui.skill_set.old": [
+  "Thay cho: {list}",
+  "Replaces: {list}"
+ ],
+ "ui.skill_set.save": [
+  "Lưu bộ",
+  "Save set"
+ ],
+ "ui.skill_set.save_title": [
+  "Lưu các ô đang dùng",
+  "Save the slots in use"
+ ],
+ "ui.skill_set.save_to": [
+  "Lưu vào bộ {name}",
+  "Save to {name} set"
+ ],
+ "ui.skill_set.use": [
+  "Chạm để dùng",
+  "Tap to use"
+ ],
+ "ui.skill_set.used": [
+  "Đang dùng",
+  "In use"
+ ],
  "ui.skills.already": [
   "Đã học",
   "Already learned"

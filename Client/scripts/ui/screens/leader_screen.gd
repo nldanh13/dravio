@@ -100,9 +100,8 @@ func _profile(state: IslandState) -> void:
 		facts.add_child(UiKit.fact(I18n.t("ui.leader.stat.days"), I18n.t("ui.leader.days", {"n": I18n.number(days)})))
 	main.add_child(UiKit.panel("CardPanel", facts))
 	var id_line: HBoxContainer = UiKit.row()
-	var id_text: Label = UiKit.trimmed(UiKit.label(I18n.t("ui.leader.uid", {"id": short_uid(account.uid)}), "SoftLabel"))
-	id_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	id_line.add_child(id_text)
+	# Mã đã rút gọn ở giữa, cần giữ cả bốn ký tự cuối để người chơi đối chiếu.
+	id_line.add_child(UiKit.paragraph(I18n.t("ui.leader.uid", {"id": short_uid(account.uid)}), "SoftLabel"))
 	var copy: Button = UiKit.button(I18n.t("ui.leader.copy"), func() -> void: DisplayServer.clipboard_set(account.uid))
 	copy.pressed.connect(func() -> void: Hint.above(copy, I18n.t("ui.leader.copied")))
 	id_line.add_child(copy)

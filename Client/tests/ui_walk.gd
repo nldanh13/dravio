@@ -1345,8 +1345,8 @@ func _say_goodbye() -> void:
 ## Giữ một kỹ năng khác để so sánh, rồi kéo kỹ năng từ ô một sang ô hai và kéo ra ngoài để tháo.
 func _compare_skills(picked: String, pupil: DragonState) -> void:
 	var own: String = pupil.skills[0].id
-	var card: Button = _find(func(node: Node) -> bool: return node is Button and (node as Button).accessibility_name == I18n.name_of(Catalog.p1().skill(own).name))
-	var at: Vector2 = card.get_global_rect().get_center()
+	var test: Callable = func(node: Node) -> bool: return node is Button and (node as Button).accessibility_name == I18n.name_of(Catalog.p1().skill(own).name)
+	var at: Vector2 = await _reach(_find(test), test)
 	_touch(0, at, true)
 	await _wait(DragonSkillsTab.HOLD + 0.3)
 	_touch(0, at, false)
@@ -1364,13 +1364,26 @@ func _compare_skills(picked: String, pupil: DragonState) -> void:
 		await _drag((row.get_child(from - 1) as Control).get_global_rect().get_center(), (row.get_child(to - 1) as Control).get_global_rect().get_center())
 		await _until(func() -> bool: return SkillRules.find(Session.state.dragon(pupil.id), own).slot == to, "Dragging a skill did not move it")
 		await _wait(0.4)
+		await _press(I18n.t("ui.skill_set.save"))
+		await _wait(0.4)
+		await _shot("skill_set_save")
+		var combat: String = I18n.t("ui.skills.ctx.combat")
+		await _press_named(I18n.t("ui.skill_set.save_to", {"name": combat}))
+		await _until(func() -> bool: return SkillSetRules.in_use(Session.state.dragon(pupil.id), "combat", Session.state), "The skill set was not saved")
+		await _wait(0.4)
+		if (_find(func(node: Node) -> bool: return node is DragonScreen) as DragonScreen)._dialog != null:
+			_fail("The dialog stayed after saving the set")
 		row = _find(func(node: Node) -> bool: return node is HBoxContainer and node.get_child_count() == SkillRules.slot_max() and node.get_child(0) is Button)
 		var slot: Rect2 = (row.get_child(to - 1) as Control).get_global_rect()
 		await _drag(slot.get_center(), slot.get_center() + Vector2(0, 230))
 		await _until(func() -> bool: return SkillRules.find(Session.state.dragon(pupil.id), own).slot == 0, "Dragging a skill out did not remove it")
 		await _wait(0.4)
 		await _shot("skill_out")
-	await _press_named(I18n.name_of(Catalog.p1().skill(picked).name))
+		await _press_named("%s, %s" % [combat, I18n.t("ui.skill_set.use")])
+		await _until(func() -> bool: return SkillRules.find(Session.state.dragon(pupil.id), own).slot == to, "The saved set did not come back")
+		await _wait(0.4)
+		await _shot("skill_set_used")
+	await _press_far(I18n.name_of(Catalog.p1().skill(picked).name))
 	await _wait(0.3)
 
 
@@ -1393,7 +1406,7 @@ func _teach() -> void:
 	Router.open("dragon", {"id": pupil.id, "tab": "skills"})
 	await _wait(0.5)
 	await _shot("teach_list")
-	await _press_named(I18n.name_of(Catalog.p1().skill(id).name))
+	await _press_far(I18n.name_of(Catalog.p1().skill(id).name))
 	await _wait(0.3)
 	await _shot("teach_pick")
 	await _compare_skills(id, pupil)

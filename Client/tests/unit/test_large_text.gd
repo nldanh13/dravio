@@ -205,6 +205,7 @@ func test_leader_profile_keeps_close_button_on_screen() -> void:
 	var stretch: float = I18n.stretch
 	var scale: float = Settings.text_scale
 	Session.state = IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	Session.state.account.uid = "0123456789abcdef".repeat(2)
 	var friend := Session.state.dragon(RosterRules.representative(Session.state))
 	var host := Control.new()
 	host.size = Vector2(1280, 720)
@@ -221,6 +222,16 @@ func test_leader_profile_keeps_close_button_on_screen() -> void:
 				host.add_child(screen)
 				var width := screen._window.get_combined_minimum_size().x
 				check(width <= host.size.x * 0.88, "%s x%s nickname=%s needs %d px" % [lang, size, long_name, width])
+				var expected := I18n.t("ui.leader.uid", {"id": "01234567…cdef"})
+				var readable := false
+				for label: Label in screen.find_children("*", "Label", true, false):
+					if label.text == expected:
+						# Còn 420 px cạnh nút sao chép khi chừa 90 px cho tai thỏ.
+						label.size.x = 420
+						var font := label.get_theme_font("font")
+						var natural := font.get_string_size(expected, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size"))
+						readable = natural.x <= 420 or label.get_line_count() > 1
+				check(readable, "%s x%s keeps the end of the player ID" % [lang, size])
 				screen.free()
 	host.free()
 	Session.state = previous
