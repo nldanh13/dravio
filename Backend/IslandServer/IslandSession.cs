@@ -198,7 +198,7 @@ namespace Dravio.IslandServer
                             : Festivals.Handles(q.Endpoint)
                             ? Festivals.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
                             : Layouts.Handles(q.Endpoint)
-                            ? _island.Layouts.Execute(_island, q.Endpoint, q.Target, _now)
+                            ? _island.Layouts.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
                             : Decorations.Handles(q.Endpoint)
                             ? _island.Decor.Execute(_island, q.Endpoint, q.Target, q.Payload)
                             : q.Endpoint is Roads.PlaceEndpoint or Roads.RemoveEndpoint

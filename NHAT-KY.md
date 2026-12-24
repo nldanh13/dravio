@@ -13,6 +13,42 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Thẻ công trình nói rõ nâng cấp được gì
+
+- Trên giá có dòng "Cấp n: ..." cho biết sản lượng, sức chứa, kho trứng, phần Kho bảo vệ hoặc thứ Nhà chính mở ra ở cấp kế. Sản lượng tính cả phần thêm đang có (S23 §6).
+- Thiếu tài nguyên thì thẻ ghi thiếu bao nhiêu, thay cho câu chung chung.
+- Màn Chế tạo có nút "Mặc cho rồng" khi còn món cùng loại chưa ai mặc; rồng mặc được đứng đầu danh sách (S28 §4).
+- Kho tinh thể chưa hiện tác dụng vì máy chủ chưa tính phần bảo vệ của nó.
+
+## 24/12/2026 · Thao tác trên đảo
+
+- Giữ công trình hoặc trang trí nửa giây để nhấc lên rồi kéo ngay. Vật đi theo ngón tay và đứng cao hơn ngón tay để không bị che; kéo tới mép màn thì đảo tự trôi theo (S24 §2.3).
+- Chỗ không đặt được có khung đỏ và lý do bằng chữ, nút Đặt khóa lại.
+- Chạm đúp vào đất để phóng to theo mức, kéo rồi nhả thì đảo trôi thêm một chút, hai vật chồng nhau thì chạm lần nữa để chọn vật phía sau (S20 §6).
+- Mở lại game thì đảo ở đúng góc nhìn lúc rời đi, lưu trên máy.
+
+## 24/12/2026 · Xem hồ sơ như người khác thấy
+
+- Hồ sơ thủ lĩnh có nút xem thẻ công khai (S26): ảnh với mỹ phẩm, tên, cấp, danh hiệu, thời đại và Nhà chính. Không có tài nguyên, rồng, nghiên cứu hay mã người chơi.
+- `ui/player_card.gd` để dùng lại cho thẻ người chơi khác (S84) khi có mạng nhiều người.
+
+## 24/12/2026 · Vẽ đường, đặt trang trí trong bản vẽ
+
+- Màn sửa bố cục có ba tab: Công trình, Đường, Trang trí. Vuốt trên đất để lát, vuốt bắt đầu trên đường để xóa; chọn một món rồi chạm đất để đặt, chạm món đã đặt để gỡ.
+- Bản vẽ chỉ dùng được số ô đường và món trang trí người chơi đang có, tính cả phần đang bày trên đảo. Màn hình ghi số còn lại, máy chủ kiểm lại.
+- Vẫn là lệnh `layout.edit` dưới cờ `DRAVIO_LAYOUTS`; phiên bản bản lưu không đổi.
+
+## 24/12/2026 · Sửa bố cục đang cất
+
+- Bố cục đảo chưa dùng tới nay sửa được: chạm công trình rồi chạm chỗ mới, hoặc nhích từng ô. Lưu ngay, miễn phí, không giới hạn; hòn đảo đang chơi không đổi cho tới khi bấm Dùng (D03-Detail §3).
+- Công trình xây sau khi lưu bản vẽ hiện thành danh sách để xếp chỗ.
+- Lệnh mới `layout.edit`, dưới cờ `DRAVIO_LAYOUTS`. Đường và trang trí bị đè rời khỏi bản vẽ, khi đổi sang thì nằm trong kho.
+
+## 24/12/2026 · Sách rồng có chuyện kể
+
+- Mỗi loài từng sở hữu hiện một dòng kể về nơi sống hay nết riêng, lấy từ `dragon_profiles.json`; bản tiếng Anh do ta dịch, chưa duyệt.
+- Thêm bộ lọc độ hiếm (S53 §2). Loài chưa gặp không khớp bộ lọc nào, để không lộ.
+
 ## 24/12/2026 · Rồng yêu thích, hộp thư gọn, túi có chấm "Mới"
 
 - Hồ sơ rồng có nút ngôi sao. Rồng yêu thích có tab riêng trong đàn và không thả nhầm được: phải bỏ ngôi sao trước (D05). Máy chủ ghi nhớ, bản lưu v33 chỉ khi có ít nhất một ngôi sao.

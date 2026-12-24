@@ -196,6 +196,7 @@ func _screens() -> void:
 		_fail("Dragging did not move the camera")
 	await _pinch()
 	await _shot("zoomed")
+	await _double_tap()
 
 
 ## Đổi mức hình bằng cú chạm phải tới được cảnh 3D ngay.
@@ -357,6 +358,11 @@ func _leader() -> void:
 	await _wait(0.3)
 	if Router.current() != "leader":
 		_fail("Tapping the portrait did not open the leader profile")
+	await _shot("screen_leader_profile")
+	await _press(I18n.t("ui.leader.view_public"))
+	await _wait(0.3)
+	await _shot("leader_public")
+	await _press(I18n.t("ui.leader.view_self"))
 	await _press(I18n.t("ui.bag.src.achievement"))
 	await _wait(0.2)
 	await _shot("achievements")
@@ -810,6 +816,7 @@ func _specialize() -> void:
 	await _tap_view(IslandState.HQ)
 	await _wait(0.4)
 	before = Session.state.balance("wood")
+	await _shot("hall_card")
 	await _press(I18n.t("ui.btn.upgrade"))
 	var hall: BuildingState = Session.state.building_of_type(IslandState.HQ)
 	await _until(func() -> bool: return Session.state.construction_job(hall.id) != null, "The main hall upgrade did not start")
@@ -926,14 +933,17 @@ func _move_farm(farm: BuildingState) -> void:
 	for keep: bool in [false, true] as Array[bool]:
 		Router.clear()
 		await _wait(0.3)
-		await _tap_view("BLD_004")
-		await _wait(0.4)
-		if _find(_is_button.bind(I18n.t("ui.godot.move"))) == null:
+		var middle: Vector3 = Vector3(goal.x + def.footprint / 2.0, 0, -(goal.y + def.footprint / 2.0))
+		if not keep:
+			await _carry_farm(farm, middle)
+		else:
 			await _tap_view("BLD_004")
 			await _wait(0.4)
-		await _press(I18n.t("ui.godot.move"))
-		await _wait(0.6)
-		var middle: Vector3 = Vector3(goal.x + def.footprint / 2.0, 0, -(goal.y + def.footprint / 2.0))
+			if _find(_is_button.bind(I18n.t("ui.godot.move"))) == null:
+				await _tap_view("BLD_004")
+				await _wait(0.4)
+			await _press(I18n.t("ui.godot.move"))
+			await _wait(0.6)
 		await _tap(get_viewport().get_camera_3d().unproject_position(middle))
 		await _wait(0.3)
 		await _shot("move_farm")
@@ -946,6 +956,32 @@ func _move_farm(farm: BuildingState) -> void:
 		if view.position.distance_to(Vector3(now.x + def.footprint / 2.0, 0, -(now.y + def.footprint / 2.0))) > 0.01:
 			_fail("The farm is drawn where it does not stand")
 	await _shot("moved_farm")
+
+
+## Giữ nông trại nửa giây rồi kéo: ngang qua Nhà chính thì báo lý do, tới chỗ trống thì đặt được.
+func _carry_farm(farm: BuildingState, goal: Vector3) -> void:
+	var camera: IslandCamera = get_viewport().get_camera_3d()
+	var hall: BuildingState = Session.state.building_of_type(IslandState.HQ)
+	camera.focus_on(DecorView.middle(Vector2i(farm.x, farm.y), 3), 70.0)
+	await _wait(0.8)
+	var from: Vector2 = camera.unproject_position(DecorView.middle(Vector2i(farm.x, farm.y), 3) + Vector3(0, 0.5, 0))
+	_touch(0, from, true)
+	await _wait(0.7)
+	var card: BottomCard = _find(func(node: Node) -> bool: return node is BottomCard)
+	if not camera.placing:
+		_fail("Holding the farm did not lift it")
+	for stop: Vector3 in [DecorView.middle(Vector2i(hall.x, hall.y), 4), goal] as Array[Vector3]:
+		var to: Vector2 = camera.unproject_position(stop) - IslandCamera.LIFT
+		for i: int in 8:
+			_move(0, from.lerp(to, i / 8.0), from.lerp(to, (i + 1) / 8.0))
+			await get_tree().process_frame
+		from = to
+		await _wait(0.3)
+		await _shot("carry_blocked" if stop != goal else "carry_free")
+		if card.blocked.is_empty() != (stop == goal):
+			_fail("Wrong reason under the farm: " + card.blocked)
+	_touch(0, from, false)
+	await _wait(0.2)
 
 
 ## Giao rồng giúp nông trại, xem trong hồ sơ, đặt tên cho nó rồi gọi về.
@@ -1194,6 +1230,11 @@ func _layouts() -> void:
 	await _shot("layout_replace")
 	await _press_dialog(I18n.t("ui.layout.replace"))
 	await _wait(0.5)
+	await _press_far("%s: %s" % [I18n.t("ui.layout.edit"), I18n.t("ui.layout.name", {"n": "2"})])
+	await _wait(0.5)
+	await _edit_layout()
+	Router.back()
+	await _wait(0.4)
 	var wanted: Dictionary[String, Vector2i] = LayoutRules.plan(2, Session.state).buildings
 	await _press_far("%s: %s" % [I18n.t("ui.layout.use"), I18n.t("ui.layout.name", {"n": "2"})])
 	await _wait(0.3)
@@ -1209,6 +1250,60 @@ func _layouts() -> void:
 	await _wait(0.5)
 	await _shot("layout_wait")
 	Router.clear()
+
+
+## Chạm chọn một công trình trên bản vẽ, chạm chỗ trống để dời, rồi nhích một ô. Hòn đảo không đổi.
+func _edit_layout() -> void:
+	var state: IslandState = Session.state
+	var plan: LayoutRules.Plan = LayoutRules.plan(2, state)
+	var farm: BuildingState = state.building_of_type("BLD_004")
+	var before: Vector2i = Vector2i(farm.x, farm.y)
+	var map: LayoutMap = _edit_map()
+	await _tap(map.global_position + map.spot_of(farm.id))
+	await _wait(0.3)
+	await _shot("layout_edit_pick")
+	var goal: Vector2i = Vector2i(-1, -1)
+	var land: Rect2i = LandRules.area(state)
+	for x: int in range(land.end.x - 6, land.position.x, -1):
+		for y: int in range(land.end.y - 6, land.position.y, -1):
+			if goal.x < 0 and LayoutRules.can_put(plan, farm, Vector2i(x, y), state) and LayoutRules.can_put(plan, farm, Vector2i(x - 1, y), state):
+				goal = Vector2i(x, y)
+	map = _edit_map()
+	await _tap(map.global_position + map._place(LayoutRules.area(farm, goal)).get_center())
+	await _until(func() -> bool: return LayoutRules.plan(2, Session.state).buildings[farm.id] == goal, "The building did not move in the drawing")
+	await _wait(0.3)
+	await _press_named(I18n.t("ui.layout.step.back"))
+	await _until(func() -> bool: return LayoutRules.plan(2, Session.state).buildings[farm.id] == goal + Vector2i.LEFT, "The nudge was not saved")
+	await _wait(0.3)
+	await _shot("layout_edit_moved")
+	await _press(I18n.t("ui.layout.tab.roads"))
+	await _wait(0.3)
+	map = _edit_map()
+	var from: Vector2i = land.position + Vector2i.ONE * 3
+	await _drag(map.global_position + map._place(Rect2i(from, Vector2i.ONE)).get_center(), map.global_position + map._place(Rect2i(from + Vector2i(6, 0), Vector2i.ONE)).get_center())
+	await _until(func() -> bool: return LayoutRules.plan(2, Session.state).roads.size() >= 5, "The road was not drawn")
+	await _wait(0.3)
+	await _shot("layout_edit_road")
+	await _press(I18n.t("ui.layout.tab.decor"))
+	await _wait(0.4)
+	var kind: String = LayoutEditScreen._owned_decor(LayoutRules.plan(2, Session.state), Session.state)[0]
+	await _press_named("%s ×%d" % [DecorRules.name_of(kind), LayoutRules.decor_left(LayoutRules.plan(2, Session.state), kind, Session.state)])
+	await _wait(0.3)
+	map = _edit_map()
+	var garden: Vector2i = from + Vector2i(0, 3)
+	while not LayoutRules.can_decorate(LayoutRules.plan(2, Session.state), kind, garden, Session.state):
+		garden.x += 1
+	await _tap(map.global_position + map._place(Rect2i(garden, Vector2i.ONE)).get_center())
+	await _until(func() -> bool: return LayoutRules.plan(2, Session.state).decor.get(garden, "") == kind, "The decoration was not placed")
+	await _wait(0.3)
+	await _shot("layout_edit_decor")
+	farm = Session.state.building(farm.id)
+	if Vector2i(farm.x, farm.y) != before:
+		_fail("Editing a drawing moved the real building")
+
+
+func _edit_map() -> LayoutMap:
+	return _find(func(node: Node) -> bool: return node is LayoutMap and node.is_visible_in_tree() and (node as LayoutMap).mouse_filter == Control.MOUSE_FILTER_STOP)
 
 
 ## Di tích trên bản lưu gieo sẵn: đã mở cấp II và III, đã thắng cấp II. Xem cấp còn khóa rồi gửi đội vào cấp III.
@@ -1322,6 +1417,16 @@ func _keepsakes() -> void:
 	if SeenItems.fresh(Session.state).is_empty():
 		_fail("The new item has no mark")
 	await _shot("keep_bag")
+	Router.clear()
+	Router.open("codex")
+	await _wait(0.5)
+	await _shot("keep_codex")
+	await _press(I18n.t("ui.codex.filter.rarity", {"r": I18n.t("ui.codex.filter.all")}))
+	await _wait(0.3)
+	var codex: CodexScreen = _find(func(node: Node) -> bool: return node is CodexScreen)
+	if codex._rarity.is_empty():
+		_fail("The rarity filter was not applied")
+	await _shot("keep_codex_rarity")
 	Router.clear()
 
 
@@ -1513,6 +1618,12 @@ func _forge() -> void:
 		await _until(func() -> bool: return Session.state.gear.size() == before + i + 1, "The fang was not made")
 		await _wait(0.4)
 	var made: GearState = Session.state.gear[before]
+	await _shot("forge_spare")
+	await _press(I18n.t("ui.craft.wear"))
+	await _wait(0.4)
+	await _shot("forge_wear")
+	await _press_dialog(I18n.t("ui.btn.cancel"))
+	await _wait(0.2)
 	Router.clear()
 	await _wait(0.3)
 	Router.open("dragon", {"id": Session.state.dragons[0].id, "tab": "gear"})
@@ -1772,6 +1883,9 @@ func _expand() -> void:
 ## Rồng giúp thợ nâng Nhà chính: giờ xong đúng như màn đã hứa, gọi về thì thợ làm tiếp.
 func _help_builders() -> void:
 	var hall: BuildingState = Session.state.building_of_type(IslandState.HQ)
+	# Thẻ nông trại còn mở có thể che Nhà chính khi chữ dài.
+	await _press_named(I18n.t("ui.btn.close"))
+	await _wait(0.3)
 	await _tap_view(IslandState.HQ)
 	await _wait(0.4)
 	await _press(I18n.t("ui.btn.upgrade"))
@@ -2080,6 +2194,27 @@ func _drag(from: Vector2, to: Vector2) -> void:
 		await get_tree().process_frame
 	_touch(0, to, false)
 	await get_tree().process_frame
+
+
+## Chạm đúp vào đất trống đổi mức thu phóng; góc nhìn được giữ cho lần mở sau.
+func _double_tap() -> void:
+	var camera: IslandCamera = get_viewport().get_camera_3d()
+	camera.focus_on(IslandCamera.CENTER, IslandCamera.START_DISTANCE)
+	await _wait(0.8)
+	var spot: Vector2 = Vector2.ZERO
+	for x: int in range(200, 1000, 40):
+		if camera._target_at(Vector2(x, 300)) == null:
+			spot = Vector2(x, 300)
+			break
+	var before: float = camera.distance()
+	# Bốn sự kiện đi cùng một khung, vì khung hình phần mềm có thể chậm hơn nhịp chạm đúp.
+	for pressed: bool in [true, false, true, false] as Array[bool]:
+		_touch(0, spot, pressed)
+	await _wait(0.8)
+	if camera.distance() >= before:
+		_fail("A double tap did not zoom in")
+	camera.focus_on(IslandCamera.CENTER, IslandCamera.START_DISTANCE)
+	await _wait(0.8)
 
 
 func _pinch() -> void:

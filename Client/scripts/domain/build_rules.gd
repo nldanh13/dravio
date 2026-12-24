@@ -122,6 +122,66 @@ static func is_free(area: Rect2i, state: IslandState, moving: String = "") -> bo
 	return true
 
 
+## Lên [param level] thì được gì, mỗi ý một mẩu ngắn. Sản lượng và sức chứa tính cả phần thêm đang có.
+static func gains(building: BuildingState, level: int, state: IslandState) -> PackedStringArray:
+	var def: Catalog.Building = Catalog.p1().building(building.type_id)
+	var before: Catalog.BuildingLevel = def.level(level - 1)
+	var after: Catalog.BuildingLevel = def.level(level)
+	var out: PackedStringArray = []
+	if before == null or after == null:
+		return out
+	if building.type_id == IslandState.HQ:
+		# Thẻ chỉ kể thứ lớn nhất, đủ danh sách thì ở màn Tiến trình.
+		out.append(ProgressRules.unlocks(level, state)[0].text)
+	elif building.type_id == IslandState.NEST:
+		var eggs: int = HatchRules.egg_base_at(level - 1)
+		if HatchRules.egg_base_at(level) > eggs:
+			out.append(_gain("ui.bld.gain.eggs", eggs, HatchRules.egg_base_at(level)))
+	elif after.rate > 0:
+		var now: Catalog.BuildingLevel = def.level(building.level)
+		var scale: float = building.rate_per_hour_milli / 1000.0 / now.rate if now != null and now.rate > 0 else 1.0
+		var extra: float = float(building.buffer_cap - now.capacity) / now.rate if now != null and now.rate > 0 else 0.0
+		out.append(_gain("ui.bld.gain.rate", int(before.rate * scale), int(after.rate * scale)))
+		out.append(_gain("ui.bld.gain.capacity", int(before.capacity + before.rate * extra), int(after.capacity + after.rate * extra)))
+	elif after.protection > 0:
+		out.append(_gain("ui.bld.gain.protection", before.protection, after.protection))
+	return out
+
+
+static func _gain(key: String, before: int, after: int) -> String:
+	return I18n.t(key, {"a": I18n.number(before), "b": I18n.number(after)})
+
+
+## "Thiếu 120 gỗ, 30 đá", rỗng khi đủ.
+static func missing_text(cost: Dictionary[String, int], state: IslandState) -> String:
+	var parts: PackedStringArray = []
+	for id: String in cost:
+		if state.balance(id) < cost[id]:
+			parts.append("%s %s" % [I18n.number(cost[id] - state.balance(id)), I18n.t("res." + id).to_lower()])
+	return I18n.t("ui.bld.short", {"what": ", ".join(parts)}) if not parts.is_empty() else ""
+
+
+## Vì sao không đặt được ở đây, nói bằng chữ (S24 §2.4); rỗng nếu đặt được.
+static func blocked_text(area: Rect2i, state: IslandState, moving: String = "") -> String:
+	if is_free(area, state, moving):
+		return ""
+	if not LandRules.area(state).encloses(area):
+		return I18n.t("ui.place.outside")
+	for other: BuildingState in state.buildings:
+		var def: Catalog.Building = Catalog.p1().building(other.type_id)
+		if other.id != moving and def != null and area.intersects(Rect2i(other.x, other.y, def.footprint, def.footprint)):
+			return I18n.t("ui.place.overlap_building", {"name": I18n.name_of(def.name)})
+	for obstacle: ObstacleState in state.wild.values():
+		if area.intersects(ObstacleRules.footprint(obstacle)):
+			return I18n.t("ui.place.obstacle", {"name": ObstacleRules.name_of(obstacle.type_id)})
+	for item: Decoration in state.decor.values():
+		if item.id != moving and area.intersects(DecorRules.area(item)):
+			return I18n.t("ui.place.overlap_building", {"name": DecorRules.name_of(item.type_id)})
+	if state.roads.keys().any(area.has_point):
+		return I18n.t("ui.place.overlap_road")
+	return I18n.error_text("CELL_OCCUPIED")
+
+
 ## Hủy hoàn một nửa, làm tròn xuống.
 static func refund(job: JobState) -> Dictionary[String, int]:
 	var back: Dictionary[String, int] = {}

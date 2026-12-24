@@ -39,28 +39,23 @@ func _render(state: IslandState) -> void:
 	var gift: ForgeRules.Gift = ForgeRules.shown_gift(state)
 	if gift != null:
 		left.add_child(_gift(gift))
-	# Khi máy chủ tắt Lò rèn, liên kết cũ và hộp xác nhận cũng phải theo danh sách mới.
-	var recipes: Array[Catalog.Recipe] = CraftRules.ordered(state)
+	# Lưới, thẻ chi tiết và hộp xác nhận cùng dùng danh sách sau khi lọc.
+	var recipes: Array[Catalog.Recipe] = CraftRules.ordered(state).filter(_shown.bind(state))
 	if not recipes.has(Catalog.p1().recipe(_picked)):
 		close_dialog()
 		_quantity = 1
-		if recipes.is_empty():
-			left.add_child(UiKit.label(I18n.t("ui.craft.empty"), "SoftLabel"))
-			return
-		_picked = recipes[0].id
+		_picked = recipes[0].id if not recipes.is_empty() else ""
+	if recipes.is_empty():
+		left.add_child(UiKit.label(I18n.t("ui.craft.empty"), "SoftLabel"))
+		left.add_child(UiKit.spacer())
+		return
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
 	for recipe: Catalog.Recipe in recipes:
-		if _shown(recipe, state):
-			grid.add_child(_card(recipe, state))
-	if grid.get_child_count() == 0:
-		grid.free()
-		left.add_child(UiKit.label(I18n.t("ui.craft.empty"), "SoftLabel"))
-		left.add_child(UiKit.spacer())
-	else:
-		left.add_child(keep_scroll("recipes_" + _filter, grid))
+		grid.add_child(_card(recipe, state))
+	left.add_child(keep_scroll("recipes_" + _filter, grid))
 	var right: VBoxContainer = UiKit.column(10)
 	columns.add_child(UiKit.share(UiKit.panel("CardPanel", right), 40))
 	_detail(right, state, Catalog.p1().recipe(_picked))
@@ -182,7 +177,21 @@ func _detail(side: VBoxContainer, state: IslandState, recipe: Catalog.Recipe) ->
 		side.add_child(UiKit.centred(block, "ErrorLabel"))
 	var craft: Button = UiKit.button(I18n.t("ui.craft.confirm"), _ask.bind(recipe), "PrimaryButton")
 	craft.disabled = not block.is_empty()
-	side.add_child(craft)
+	var spare: GearState = GearRules.spare(state, recipe.gear) if made != null else null
+	if spare == null:
+		side.add_child(craft)
+		return
+	var actions: HBoxContainer = UiKit.row(8)
+	actions.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.craft.wear"), _dress.bind(spare.id, made)), 120))
+	actions.add_child(UiKit.flexible(craft, 120))
+	side.add_child(actions)
+
+
+## Món vừa làm mặc được ngay, không phải tìm lại trong hồ sơ rồng.
+func _dress(gear_id: String, def: Catalog.Gear) -> void:
+	pick_dragon(I18n.t("ui.craft.wear_title", {"item": I18n.name_of(def.name)}), GearRules.wearers(Session.state, def),
+		func(dragon: DragonState) -> String: return GearRules.equip_block(dragon, def),
+		func(dragon: DragonState) -> bool: return Session.send(GearRules.EQUIP, "", GearRules.equip_payload(dragon, Session.state.gear_by_id(gear_id), def)))
 
 
 func _ask(recipe: Catalog.Recipe) -> void:

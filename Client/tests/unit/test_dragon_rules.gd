@@ -207,6 +207,14 @@ func test_gear() -> void:
 	on.enhance = 0
 	check(is_equal_approx(GearRules.gain(state, dragon.id, spare), 2.4), "against the worn item")
 	check(not GearRules.equip_block(state.dragon("DRG_A5"), def).is_empty(), "level 2 has no attack slot")
+	equal(GearRules.spare(state, "GEA_001"), null, "the only one is worn")
+	spare.id = "G_NEW"
+	state.gear.append(spare)
+	equal(GearRules.spare(state, "GEA_001"), spare)
+	var asked: Array[DragonState] = GearRules.wearers(state, def)
+	equal(asked.size(), state.dragons.size())
+	check(GearRules.equip_block(asked[0], def).is_empty() and not GearRules.equip_block(asked[-1], def).is_empty(), "those who can wear it come first")
+	state.gear.erase(spare)
 	for gear: GearState in state.gear:
 		check(not DragonGearTab.stat_text(Catalog.p1().gear(gear.def_id), gear.enhance).contains("ui."), gear.def_id)
 
@@ -379,6 +387,26 @@ func test_mail() -> void:
 	equal(order, PackedStringArray(["M_NEW", "M_OLD", "M_WAIT", "M_DONE"]))
 	equal(MailRules.claim_all_payload(safe), "entitlement_ids=M_NEW,M_OLD")
 	equal(MailRules.unclaimed_count(state, NOW), 3)
+
+
+func test_every_species_has_a_line_of_lore() -> void:
+	for species: Catalog.Species in Catalog.p1().species_list:
+		check(I18n.has_key("ui.codex.lore." + species.id), species.id)
+
+
+func test_codex_filters_never_reveal_unknown_species() -> void:
+	var state: IslandState = _state()
+	var screen: CodexScreen = CodexScreen.new()
+	var unknown: Catalog.Species = Catalog.p1().species("DRG_030")
+	check(screen._matches(unknown, state), "a shadow is shown without a filter")
+	screen._rarity = unknown.rarity
+	check(not screen._matches(unknown, state), "but never matches a rarity")
+	var met: Catalog.Species = Catalog.p1().species("DRG_010")
+	screen._rarity = met.rarity
+	check(screen._matches(met, state), "a known one does")
+	screen._element = "none"
+	check(not screen._matches(met, state), "both filters must match")
+	screen.free()
 
 
 func test_codex() -> void:
