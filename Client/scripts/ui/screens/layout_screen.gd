@@ -23,7 +23,7 @@ func _render(state: IslandState) -> void:
 		count_down(wait, func(left: int) -> void:
 			note.text = I18n.t("ui.layout.wait", {"t": I18n.countdown(left)}))
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = COLUMNS
+	grid.columns = UiKit.columns(COLUMNS)
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	for slot: int in range(1, LayoutRules.count() + 1):

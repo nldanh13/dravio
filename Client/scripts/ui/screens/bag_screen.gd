@@ -68,7 +68,7 @@ func _render(state: IslandState) -> void:
 		return
 	else:
 		var grid: GridContainer = GridContainer.new()
-		grid.columns = COLUMNS
+		grid.columns = UiKit.columns(COLUMNS)
 		grid.add_theme_constant_override("h_separation", 10)
 		grid.add_theme_constant_override("v_separation", 10)
 		for item: Catalog.Item in shown:

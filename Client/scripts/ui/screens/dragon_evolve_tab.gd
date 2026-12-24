@@ -99,7 +99,8 @@ func _offer(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution, s
 		main.add_child(UiKit.paragraph(reason, "ErrorLabel"))
 	var line: HBoxContainer = UiKit.row(10)
 	line.alignment = BoxContainer.ALIGNMENT_END
-	line.add_child(UiKit.amounts(EvolutionRules.cost(), state))
+	var price: HBoxContainer = UiKit.amounts(EvolutionRules.cost(), state)
+	(main if Settings.is_large_text() else line as Container).add_child(price)
 	line.add_child(UiKit.label(I18n.duration(EvolutionRules.seconds()), "NumberLabel"))
 	var waits: bool = EvolutionRules.must_wait(state)
 	if waits and reason.is_empty():
@@ -160,7 +161,7 @@ static func gains(node: Catalog.Evolution, dragon: DragonState = null) -> Contro
 
 static func _pairs() -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 24)
 	grid.add_theme_constant_override("v_separation", 4)
 	return grid

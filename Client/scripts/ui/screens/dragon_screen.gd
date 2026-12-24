@@ -187,7 +187,7 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 	content.add_child(_filling(care) if dragon.stats != null else UiKit.panel("CardPanel", care))
 	if dragon.stats != null:
 		var stats: GridContainer = GridContainer.new()
-		stats.columns = 2
+		stats.columns = UiKit.columns(2)
 		stats.add_theme_constant_override("h_separation", 40)
 		stats.add_theme_constant_override("v_separation", 14)
 		stats.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -533,7 +533,7 @@ func _potentials(content: VBoxContainer, dragon: DragonState, state: IslandState
 
 static func _pairs() -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 40)
 	grid.add_theme_constant_override("v_separation", 6)
 	return grid

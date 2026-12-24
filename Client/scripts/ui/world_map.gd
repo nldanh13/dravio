@@ -468,6 +468,7 @@ class Mini extends Control:
 		set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 		position += Vector2(14, -14)
 		accessibility_name = I18n.t("ui.world.overview")
+		add_to_group(UiKit.KEEPS_DRAGS)
 
 	func _ready() -> void:
 		_map._scroll.get_h_scroll_bar().value_changed.connect(func(_value: float) -> void: queue_redraw())

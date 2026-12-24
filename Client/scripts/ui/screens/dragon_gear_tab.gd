@@ -280,7 +280,7 @@ func _draw_merge(column: VBoxContainer, gear_id: String, def_id: String) -> void
 
 static func _grid(count: int, build: Callable) -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	for i: int in count:

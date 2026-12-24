@@ -75,7 +75,7 @@ func _list(left: VBoxContainer, state: IslandState, a: DragonState, b: DragonSta
 	if (a == null) != (b == null):
 		single = a if a != null else b
 	var list: GridContainer = GridContainer.new()
-	list.columns = 2
+	list.columns = UiKit.columns(2)
 	list.add_theme_constant_override("h_separation", 10)
 	list.add_theme_constant_override("v_separation", 10)
 	for dragon: DragonState in _candidates(state, single):
@@ -276,7 +276,7 @@ func _potentials(info: VBoxContainer, a: DragonState, b: DragonState) -> void:
 	forecast = forecast and not _ranges.is_empty()
 	info.add_child(UiKit.label(I18n.t("ui.breed.child_potentials" if forecast else "ui.breed.parent_potentials"), "HeadingLabel"))
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 24)
 	for gene: String in GeneRules.potentials():
 		var text: String = "%d–%d" % [_ranges[gene][0], _ranges[gene][1]] if forecast \
