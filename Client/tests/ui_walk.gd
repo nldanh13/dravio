@@ -1791,6 +1791,10 @@ func _reactions(screen: PvePrepScreen) -> void:
 	await _wait(0.3)
 	if StatusRules.reactions(screen._team()).is_empty():
 		_fail("The mixed team sets off no reaction: " + ",".join(elements))
+	if _find(func(node: Node) -> bool: return node is ReactionLinks and not (node as ReactionLinks).links.is_empty()) == null:
+		_fail("No band joins the two dragons that react")
+	await _wait(0.2)
+	await _shot("team_links")
 	await _press(screen._marks.text)
 	await _wait(0.4)
 	await _shot("team_reactions")
@@ -1806,6 +1810,17 @@ func _reactions(screen: PvePrepScreen) -> void:
 	await _press(I18n.t("ui.replay.skip"))
 	await _wait(0.4)
 	await _shot("team_result")
+	# Trận ngắn có thể chưa kịp nổ phản ứng nào: thêm vào bản sao trên máy để thấy thẻ.
+	var result: BattleResult = _find(func(node: Node) -> bool: return node is BattleResult)
+	for id: String in ["REA_001", "REA_002", "REA_001"]:
+		var event: BattleState.Event = BattleState.Event.new()
+		event.skill_id = id
+		event.cast = true
+		event.actor = result._battle.team[-1] if id == "REA_002" else result._battle.team[0]
+		result._battle.events.append(event)
+	result.rebuild()
+	await _wait(0.8)
+	await _shot("team_reacted")
 
 
 func _slot_at(number: int) -> Vector2:

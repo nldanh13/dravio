@@ -59,6 +59,15 @@ static func glow(node: Control) -> void:
 		tween.tween_property(node, "self_modulate", Color.WHITE, 0.7).set_trans(Tween.TRANS_SINE))
 
 
+## Sáng bừng một nhịp rồi về màu thật, cho thứ vừa hiện ra đáng để ý.
+static func flash(node: Control) -> void:
+	if Settings.reduced_motion:
+		return
+	node.modulate = Color(1.5, 1.45, 1.25)
+	node.ready.connect(func() -> void:
+		node.create_tween().tween_property(node, "modulate", Color.WHITE, 0.2).set_delay(OPEN))
+
+
 ## Lắc hai nhịp nhỏ, như trứng sắp nở.
 static func wobble(node: Control) -> void:
 	if Settings.reduced_motion or not node.is_inside_tree():

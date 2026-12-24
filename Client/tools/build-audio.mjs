@@ -362,6 +362,7 @@ const SFX = {
     add(0.86, 0.6, drum(150, 55, 0.25), { gain: 0.7 });
   }, 0.86)],
   research_start: [0.4, sfx(1.1, add => { for (const at of [0, 0.09]) add(at, 0.12, hiss(1200, 5200, t => Math.sin(Math.PI * Math.min(1, t / 0.12))), { gain: 0.8, pan: at * 4 - 0.2 }); chime(add, ['A4', 'E5'], 0.16, 0.42); }, 0.8)],
+  reaction: [0.4, sfx(0.9, add => { add(0, 0.05, hiss(2400, 900, t => 1 - t / 0.05), { gain: 0.7 }); chime(add, ['E5', 'B5'], 0.07, 0.42); }, 0.8)],
   research_done: [0.5, sfx(1.7, add => { chime(add, ['A4', 'C#5', 'E5', 'A5'], 0.1, 0.4); add(0.4, 1.1, musicBox(hz('E6')), { gain: 0.26, send: 0.5 }); }, 0.84)],
   loss: [0.46, sfx(2.2, add => { ['B4', 'G4', 'E4'].forEach((n, i) => add(i * 0.24, 1.2, kalimba(hz(n)), { gain: 0.45, send: 0.4 })); for (const n of ['E3', 'G3', 'B3']) add(0.48, 1.5, pad(hz(n), 1.5), { gain: 0.16, send: 0.4 }); }, 0.82)],
   win: [0.62, sfx(2.8, add => {
