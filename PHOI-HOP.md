@@ -1,8 +1,20 @@
 # Phối hợp giữa Claude và ChatGPT
 
-Hai AI cùng làm game này. Không ai có vùng riêng: việc nào cũng có thể nhận, miễn là báo trước và không sửa cùng một tệp cùng lúc. Luật nội dung vẫn ở [AGENTS.md](AGENTS.md) và [Docs/CURRENT.md](Docs/CURRENT.md); tệp này chỉ nói cách làm chung.
+Hai AI cùng làm game này, chia theo loại việc (chủ dự án chốt ngày 24/12/2026). Luật nội dung vẫn ở [AGENTS.md](AGENTS.md) và [Docs/CURRENT.md](Docs/CURRENT.md); tệp này chỉ nói cách làm chung.
 
 **GitHub là nơi hai bên nhìn thấy nhau.** Claude thường làm trên máy chủ riêng, nên thay đổi chỉ nằm trong thư mục `B:\wingstolight` thì Claude chưa biết.
+
+## Ai làm việc gì
+
+| Bên | Việc |
+|---|---|
+| Claude | Làm tính năng mới, trọn cả `Client/` lẫn `Backend/`, kèm kiểm thử của tính năng đó. Nâng cấp giao diện. |
+| ChatGPT | Đi hết 5 mốc kiểm chứng vòng chơi P1, cả phía client lẫn máy chủ: tách bản thử P1, xây đảo và nối lại, nuôi rồng, trận PvE đầu tiên, thử trên Android. Viết kiểm thử và sửa lỗi tìm được trên đường đi. Làm đẹp cảnh đảo. |
+
+- Chia theo việc, không theo thư mục: bên nào cũng được sửa `Client/` và `Backend/` khi việc của mình cần, theo cách nhận tệp bên dưới.
+- ChatGPT tìm thấy lỗi trong tính năng Claude đang làm dở (PR còn mở) thì nhắn trong mô tả PR của mình, không tự sửa. Lỗi trên `main` thì ChatGPT sửa luôn.
+- Lộ trình chi tiết của 5 mốc do ChatGPT giữ. Cách làm chung chỉ ghi ở tệp này; chỗ nào khác nhau thì theo tệp này.
+- Phạm vi sau P1 theo [ADR 0015](Docs/adr/0015-pham-vi-sau-p1.md). Danh sách cờ phải tắt trong bản P1 cũng lấy từ đó, vì mỗi tính năng mới có thể thêm một cờ.
 
 ## Trước khi làm
 
