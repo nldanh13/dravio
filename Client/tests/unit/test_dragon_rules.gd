@@ -207,6 +207,14 @@ func test_gear() -> void:
 	on.enhance = 0
 	check(is_equal_approx(GearRules.gain(state, dragon.id, spare), 2.4), "against the worn item")
 	check(not GearRules.equip_block(state.dragon("DRG_A5"), def).is_empty(), "level 2 has no attack slot")
+	equal(GearRules.spare(state, "GEA_001"), null, "the only one is worn")
+	spare.id = "G_NEW"
+	state.gear.append(spare)
+	equal(GearRules.spare(state, "GEA_001"), spare)
+	var asked: Array[DragonState] = GearRules.wearers(state, def)
+	equal(asked.size(), state.dragons.size())
+	check(GearRules.equip_block(asked[0], def).is_empty() and not GearRules.equip_block(asked[-1], def).is_empty(), "those who can wear it come first")
+	state.gear.erase(spare)
 	for gear: GearState in state.gear:
 		check(not DragonGearTab.stat_text(Catalog.p1().gear(gear.def_id), gear.enhance).contains("ui."), gear.def_id)
 

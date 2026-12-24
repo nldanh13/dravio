@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Thẻ công trình nói rõ nâng cấp được gì
+
+- Trên giá có dòng "Cấp n: ..." cho biết sản lượng, sức chứa, kho trứng, phần Kho bảo vệ hoặc thứ Nhà chính mở ra ở cấp kế. Sản lượng tính cả phần thêm đang có (S23 §6).
+- Thiếu tài nguyên thì thẻ ghi thiếu bao nhiêu, thay cho câu chung chung.
+- Màn Chế tạo có nút "Mặc cho rồng" khi còn món cùng loại chưa ai mặc; rồng mặc được đứng đầu danh sách (S28 §4).
+- Kho tinh thể chưa hiện tác dụng vì máy chủ chưa tính phần bảo vệ của nó.
+
 ## 24/12/2026 · Thao tác trên đảo
 
 - Giữ công trình hoặc trang trí nửa giây để nhấc lên rồi kéo ngay. Vật đi theo ngón tay và đứng cao hơn ngón tay để không bị che; kéo tới mép màn thì đảo tự trôi theo (S24 §2.3).

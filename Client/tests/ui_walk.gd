@@ -816,6 +816,7 @@ func _specialize() -> void:
 	await _tap_view(IslandState.HQ)
 	await _wait(0.4)
 	before = Session.state.balance("wood")
+	await _shot("hall_card")
 	await _press(I18n.t("ui.btn.upgrade"))
 	var hall: BuildingState = Session.state.building_of_type(IslandState.HQ)
 	await _until(func() -> bool: return Session.state.construction_job(hall.id) != null, "The main hall upgrade did not start")
@@ -1617,6 +1618,12 @@ func _forge() -> void:
 		await _until(func() -> bool: return Session.state.gear.size() == before + i + 1, "The fang was not made")
 		await _wait(0.4)
 	var made: GearState = Session.state.gear[before]
+	await _shot("forge_spare")
+	await _press(I18n.t("ui.craft.wear"))
+	await _wait(0.4)
+	await _shot("forge_wear")
+	await _press_dialog(I18n.t("ui.btn.cancel"))
+	await _wait(0.2)
 	Router.clear()
 	await _wait(0.3)
 	Router.open("dragon", {"id": Session.state.dragons[0].id, "tab": "gear"})
@@ -1876,6 +1883,9 @@ func _expand() -> void:
 ## Rồng giúp thợ nâng Nhà chính: giờ xong đúng như màn đã hứa, gọi về thì thợ làm tiếp.
 func _help_builders() -> void:
 	var hall: BuildingState = Session.state.building_of_type(IslandState.HQ)
+	# Thẻ nông trại còn mở có thể che Nhà chính khi chữ dài.
+	await _press_named(I18n.t("ui.btn.close"))
+	await _wait(0.3)
 	await _tap_view(IslandState.HQ)
 	await _wait(0.4)
 	await _press(I18n.t("ui.btn.upgrade"))

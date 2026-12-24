@@ -173,7 +173,21 @@ func _detail(side: VBoxContainer, state: IslandState, recipe: Catalog.Recipe) ->
 		side.add_child(UiKit.centred(block, "ErrorLabel"))
 	var craft: Button = UiKit.button(I18n.t("ui.craft.confirm"), _ask.bind(recipe), "PrimaryButton")
 	craft.disabled = not block.is_empty()
-	side.add_child(craft)
+	var spare: GearState = GearRules.spare(state, recipe.gear) if made != null else null
+	if spare == null:
+		side.add_child(craft)
+		return
+	var actions: HBoxContainer = UiKit.row(8)
+	actions.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.craft.wear"), _dress.bind(spare.id, made)), 120))
+	actions.add_child(UiKit.flexible(craft, 120))
+	side.add_child(actions)
+
+
+## Món vừa làm mặc được ngay, không phải tìm lại trong hồ sơ rồng.
+func _dress(gear_id: String, def: Catalog.Gear) -> void:
+	pick_dragon(I18n.t("ui.craft.wear_title", {"item": I18n.name_of(def.name)}), GearRules.wearers(Session.state, def),
+		func(dragon: DragonState) -> String: return GearRules.equip_block(dragon, def),
+		func(dragon: DragonState) -> bool: return Session.send(GearRules.EQUIP, "", GearRules.equip_payload(dragon, Session.state.gear_by_id(gear_id), def)))
 
 
 func _ask(recipe: Catalog.Recipe) -> void:

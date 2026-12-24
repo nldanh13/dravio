@@ -21,6 +21,8 @@ var _draw_card: Callable
 func _init() -> void:
 	_content = UiKit.row(20)
 	add_child(_content)
+	# Chữ xuống dòng chỉ biết chiều cao thật sau một lượt xếp, nên thẻ co lại theo.
+	_content.minimum_size_changed.connect(reset_size, CONNECT_DEFERRED)
 	# Nút đóng gắn vào góc trên, nhô ra ngoài thẻ, để không nằm sát nút chính.
 	var corner: Control = Control.new()
 	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -156,11 +158,12 @@ func _draw_building(id: String) -> void:
 		info.add_child(UiKit.label(I18n.t("ui.reason.max_level"), "SoftLabel"))
 	else:
 		var next: Catalog.BuildingLevel = def.level(building.level + 1)
+		_gains(info, building, building.level + 1, state)
 		var costs: HBoxContainer = UiKit.amounts(next.cost, state)
 		costs.add_child(UiKit.label(I18n.t("ui.bld.time", {"t": I18n.countdown(ResearchRules.build_seconds(next.seconds, state))}), "SoftLabel"))
 		info.add_child(costs)
 		if not error.is_empty():
-			var reason: String = I18n.t("ui.reason.hq", {"n": str(next.min_hq)}) if error == "HQ_LOCKED" else I18n.error_text(error)
+			var reason: String = I18n.t("ui.reason.hq", {"n": str(next.min_hq)}) if error == "HQ_LOCKED" else BuildRules.missing_text(next.cost, state) if error == "INSUFFICIENT" else I18n.error_text(error)
 			info.add_child(UiKit.label(reason, "ErrorLabel"))
 	var actions: VBoxContainer = _actions()
 	_links(actions, def.id, state)
@@ -184,6 +187,13 @@ func _draw_building(id: String) -> void:
 		upgrade.disabled = not error.is_empty()
 		actions.add_child(upgrade)
 	_close_button()
+
+
+## Cấp kế được gì, đứng ngay trên giá để người chơi cân nhắc.
+static func _gains(info: VBoxContainer, building: BuildingState, level: int, state: IslandState) -> void:
+	var gains: PackedStringArray = BuildRules.gains(building, level, state)
+	if not gains.is_empty():
+		info.add_child(UiKit.paragraph(I18n.t("ui.bld.gain", {"n": str(level), "what": " · ".join(gains)}), "NumberLabel", 300))
 
 
 ## Số thợ cùng làm việc này, đặt ngang tên công trình (S23): thêm thợ rảnh cho nhanh, bớt để làm việc khác.
@@ -227,6 +237,7 @@ func _queue_info(info: VBoxContainer, building: BuildingState, def: Catalog.Buil
 	var level: int = BuildRules.queue_level(building, state)
 	var next: Catalog.BuildingLevel = def.level(level)
 	if next != null:
+		_gains(info, building, level, state)
 		var costs: HBoxContainer = UiKit.amounts(next.cost, state)
 		costs.add_child(UiKit.label("%s · %s" % [I18n.t("ui.queue.to_level", {"n": str(level)}), I18n.countdown(ResearchRules.build_seconds(next.seconds, state))], "SoftLabel"))
 		info.add_child(costs)
@@ -234,7 +245,7 @@ func _queue_info(info: VBoxContainer, building: BuildingState, def: Catalog.Buil
 	if error == "MAX_LEVEL":
 		info.add_child(UiKit.label(I18n.t("ui.reason.max_level"), "SoftLabel"))
 	elif not error.is_empty():
-		info.add_child(UiKit.label(I18n.t("ui.reason.hq", {"n": str(next.min_hq)}) if error == "HQ_LOCKED" else I18n.error_text(error), "ErrorLabel"))
+		info.add_child(UiKit.label(I18n.t("ui.reason.hq", {"n": str(next.min_hq)}) if error == "HQ_LOCKED" else BuildRules.missing_text(next.cost, state) if error == "INSUFFICIENT" else I18n.error_text(error), "ErrorLabel"))
 	else:
 		info.add_child(UiKit.label(I18n.t("ui.queue.places", {"a": str(state.build_orders.size()), "b": str(BuildRules.queue_capacity(state))}), "SoftLabel"))
 
