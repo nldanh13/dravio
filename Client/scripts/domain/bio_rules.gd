@@ -15,12 +15,12 @@ static func note(id: String, dragon: DragonState) -> String:
 	match id:
 		"satiety":
 			if dragon.satiety < STARVING:
-				return I18n.t("ui.bio.starving")
-			return I18n.t("ui.bio.hungry", {"p": "%d%%" % HUNGRY_PERCENT}) if dragon.satiety < HUNGRY else ""
+				return I18n.t("ui.bio.note.starving")
+			return I18n.t("ui.bio.note.hungry", {"p": str(HUNGRY_PERCENT)}) if dragon.satiety < HUNGRY else ""
 		"energy":
-			return I18n.t("ui.bio.tired") if dragon.energy < TIRED else ""
+			return I18n.t("ui.bio.note.tired") if dragon.energy < TIRED else ""
 		"health":
-			return I18n.t("ui.bio.sick") if dragon.health < PveRules.MIN_HEALTH else ""
+			return I18n.t("ui.bio.note.sick") if dragon.health < PveRules.MIN_HEALTH else ""
 	return ""
 
 

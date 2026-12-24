@@ -1363,6 +1363,22 @@
   "Bình thường",
   "Normal"
  ],
+ "ui.bio.note.hungry": [
+  "làm việc {p}%",
+  "works at {p}%"
+ ],
+ "ui.bio.note.sick": [
+  "nghỉ trận",
+  "can't battle"
+ ],
+ "ui.bio.note.starving": [
+  "ngừng làm",
+  "stops work"
+ ],
+ "ui.bio.note.tired": [
+  "đang nghỉ",
+  "resting"
+ ],
  "ui.bio.satiety": [
   "No",
   "Fullness"

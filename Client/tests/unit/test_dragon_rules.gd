@@ -11,9 +11,39 @@ func test_low_bars_say_what_they_cost() -> void:
 	dragon.satiety = 24
 	check(BioRules.note("satiety", dragon).contains("50%"), "a hungry dragon works at half speed")
 	dragon.satiety = 9
-	equal(BioRules.note("satiety", dragon), I18n.t("ui.bio.starving"), "a starving dragon stops")
+	equal(BioRules.note("satiety", dragon), I18n.t("ui.bio.note.starving"), "a starving dragon stops")
 	dragon.energy = 19
-	equal(BioRules.note("energy", dragon), I18n.t("ui.bio.tired"), "tired")
+	equal(BioRules.note("energy", dragon), I18n.t("ui.bio.note.tired"), "tired")
+	dragon.health = PveRules.MIN_HEALTH - 1
+	for locale: String in I18n.LOCALES:
+		I18n.set_language(locale)
+		Settings.set_text_scale(1.3)
+		for id: String in BioRules.MARKS:
+			var bar: ProgressBar = UiKit.bar(0.1, BioRules.text(id, dragon))
+			Session.add_child(bar)
+			var wide: float = (bar.get_child(0) as Label).get_combined_minimum_size().x
+			check(wide <= 350, "%s %s is %d wide" % [locale, id, wide])
+			bar.free()
+	Settings.set_text_scale(1.0)
+	I18n.set_language("vi")
+
+
+## Bạn rời đảo đúng lúc con này đang đi tới chào: không được lỗi, con này chỉ đứng lại.
+func test_a_friend_who_left_is_not_greeted() -> void:
+	var state: IslandState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	var paths: IslandPaths = IslandPaths.new()
+	paths.refresh(state)
+	var herd: Dictionary[String, DragonView] = {}
+	var one: DragonView = DragonView.new(state.dragons[0], Vector3.ZERO, paths, herd)
+	var two: DragonView = DragonView.new(state.dragons[0], Vector3.ONE, paths, herd)
+	Session.add_child(one)
+	var called: Array[bool] = []
+	var greet: Callable = func(_friend: DragonView) -> void: called.append(true)
+	var bound: Callable = greet.bind(two)
+	two.free()
+	one._finish(bound)
+	check(called.is_empty(), "nobody is there to greet")
+	one.free()
 
 
 ## Luật ấp, lai, kỹ năng, trang bị, chế tạo, túi, thư và Sách rồng, đối chiếu với số của máy chủ.
