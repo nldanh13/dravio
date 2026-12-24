@@ -99,6 +99,12 @@ func test_wood_paint_and_head_fit_each_age() -> void:
 		check(is_zero_approx(body.mesh.get_aabb().position.y), "Rest pose should touch the ground")
 		var head: int = skeleton.find_bone("head")
 		check(head >= 0 and skeleton.get_bone_pose_scale(head).is_equal_approx(Vector3.ONE * DragonModel.AGE_HEAD[age]), "Head scale at age %d" % age)
+		var mouth: Marker3D = skeleton.get_node("sk_mouth/sk_mouth")
+		var tip := skeleton.get_bone_global_pose(head) * mouth.position
+		var scale_z := (skeleton.get_parent() as Node3D).scale.z
+		check(model.reach >= tip.z * scale_z, "Room for the scaled snout at age %d" % age)
+		if age == DragonState.Age.ADULT:
+			check(is_equal_approx(model.reach, body.mesh.get_aabb().end.z * scale_z), "Keep adult reach")
 		check(paint != null and paint.shader == preload("res://assets/shaders/dragon_hand_painted.gdshader"), "Missing hand-painted shader")
 		if paint != null:
 			var texture := paint.get_shader_parameter(&"albedo_tex") as Texture2D

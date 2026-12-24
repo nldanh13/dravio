@@ -42,10 +42,14 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	model.scale = Vector3.ONE * AGE_SIZE[age] * FAMILY_SIZE[family]
 	add_child(model)
 	var skeleton: Skeleton3D = model.get_node("Skeleton")
-	skeleton.set_bone_pose_scale(skeleton.find_bone("head"), Vector3.ONE * AGE_HEAD[age])
+	var head_bone := skeleton.find_bone("head")
+	skeleton.set_bone_pose_scale(head_bone, Vector3.ONE * AGE_HEAD[age])
 	var body: MeshInstance3D = skeleton.get_node("Body")
 	height = body.mesh.get_aabb().end.y * model.scale.y
-	reach = body.mesh.get_aabb().end.z * model.scale.z
+	# AABB là dáng nghỉ. Đầu rồng nhỏ phóng quanh khớp head, chỉ phần từ khớp tới mũi dài thêm.
+	var front := body.mesh.get_aabb().end.z
+	var snout := maxf(0.0, front - skeleton.get_bone_global_rest(head_bone).origin.z)
+	reach = (front + snout * (AGE_HEAD[age] - 1.0)) * model.scale.z
 	EvolvedLook.dress(skeleton, body, Catalog.p1().evolution(form))
 	_look = GeneLook.dress(skeleton, body, id, genes)
 	if _look == null and form.is_empty() and body.has_meta("hand_painted"):
