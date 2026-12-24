@@ -40,7 +40,7 @@ func _render(state: IslandState) -> void:
 	if gift != null:
 		left.add_child(_gift(gift))
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
 	for recipe: Catalog.Recipe in CraftRules.ordered(state):

@@ -29,7 +29,7 @@ namespace Dravio.IslandServer
 
         internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null,
             bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null, bool? achievements = null,
-            bool? events = null, bool? forge = null, bool? scrolls = null, bool? weekly = null, bool? festivals = null, bool? layouts = null)
+            bool? events = null, bool? forge = null, bool? scrolls = null, bool? weekly = null, bool? festivals = null, bool? layouts = null, bool? mastery = null, bool? statuses = null, bool? secondForms = null)
         {
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _store = new IslandStore(directory);
@@ -56,9 +56,12 @@ namespace Dravio.IslandServer
                 _island.Research.Enabled = research ?? (Environment.GetEnvironmentVariable("DRAVIO_RESEARCH") == "1");
                 _island.Decor.Enabled = decorations ?? (Environment.GetEnvironmentVariable("DRAVIO_DECORATIONS") == "1");
                 _island.Layouts.Enabled = layouts ?? (Environment.GetEnvironmentVariable("DRAVIO_LAYOUTS") == "1");
+                _island.Mastery.Enabled = mastery ?? (Environment.GetEnvironmentVariable("DRAVIO_MASTERY") == "1");
+                _island.StatusesEnabled = statuses ?? (Environment.GetEnvironmentVariable("DRAVIO_STATUSES") == "1");
                 _island.Genome.Enabled = genetics ?? (Environment.GetEnvironmentVariable("DRAVIO_GENETICS") == "1");
                 _island.StoryEnabled = story ?? (Environment.GetEnvironmentVariable("DRAVIO_STORY") == "1");
                 _island.Evolution.Enabled = evolution ?? (Environment.GetEnvironmentVariable("DRAVIO_EVOLUTION") == "1");
+                _island.Evolution.SecondEnabled = _island.Evolution.Enabled && (secondForms ?? (Environment.GetEnvironmentVariable("DRAVIO_EVOLUTION_E2") == "1"));
                 _island.AchievementsEnabled = achievements ?? (Environment.GetEnvironmentVariable("DRAVIO_ACHIEVEMENTS") == "1");
                 _island.EventsEnabled = events ?? (Environment.GetEnvironmentVariable("DRAVIO_EVENTS") == "1");
                 _island.ScrollsEnabled = scrolls ?? (Environment.GetEnvironmentVariable("DRAVIO_SCROLLS") == "1");

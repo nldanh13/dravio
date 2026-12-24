@@ -13,6 +13,49 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Tìm trong túi và những lời nhắc nhỏ
+
+- Túi đồ có từ tám loại trở lên thì có nút tìm theo tên (gõ không dấu vẫn ra) và xếp theo loại, số lượng hay mới (S52 §1).
+- Tab Kỹ năng ghi rõ kỹ năng bẩm sinh; thiếu sách thì chỉ chỗ kiếm và dẫn tới đó (S34 §4, §6).
+- Kết quả trận báo khi rồng lên cấp mở thêm ô kỹ năng. Hộp "Khi bạn vắng mặt" nói tên sự kiện vừa mở, mỗi sự kiện một lần (S76 §2).
+
+## 24/12/2026 · Tiến hóa bậc 2
+
+- Rồng đã có hình bậc 1 đi tiếp được lên bậc 2 của đúng nhánh đó, đủ 60 dạng (D08-Detail). Cần Nhà chính 10, rồng trưởng thành cấp 30 và một kỹ năng cấp 3; giá 12.000 thức ăn, 6.000 vàng, 200 pha lê, 12 giờ. Số lấy nguyên từ GameData, chỉ số cộng thêm vào phần của bậc 1.
+- Hình bậc 2 là hình tạm vẽ bằng mã: mào lớn hai màu, bờm gáy, chót đuôi lớn hơn. Tên tiếng Anh của 60 dạng là bản dịch của mình, chưa ai duyệt.
+- Cờ riêng `DRAVIO_EVOLUTION_E2`, mặc định tắt, cần cả `DRAVIO_EVOLUTION`. Bậc 3, EX và Primordial vẫn khóa.
+- Ở chữ 150%, thanh tài nguyên tự rút gọn số khi đủ sáu loại để nút Cài đặt không ra ngoài màn.
+
+## 24/12/2026 · Cỡ chữ 150%
+
+- Cài đặt có thêm cỡ chữ 150%. Ở cỡ này màn và hộp thoại nào cao hơn khung thì cuộn được, lưới bớt cột để tên không bị cắt.
+- Nút Cài đặt trên đảo không còn bị đẩy ra ngoài khi số dư dài.
+- Chưa có 200% như UX07 muốn: màn Đội hình và thẻ công trình còn vỡ ở cỡ đó.
+
+## 24/12/2026 · Hải đồ dễ đọc hơn
+
+- Bản đồ quần đảo có vòng 15 và 30 phút bay quanh bến, la bàn, thước, số từng chặng trên đường đang xem, vòng trữ lượng quanh mỏ và bộ lọc "Đoàn của tôi" (S72 §4, §9, §14).
+- Màn chuẩn bị đoàn có bảng chặng: tới đâu, qua biển hay đất, bao nhiêu ô, mất bao lâu; giờ tới và giờ về theo đồng hồ của người chơi.
+
+## 24/12/2026 · Trạng thái và phản ứng nguyên tố trong trận
+
+- Đòn trúng có thể để lại trạng thái theo nguyên tố: Bỏng, Tê, Ướt, Lạnh, Chói, Suy yếu; năm phản ứng như Điện giật và Đóng băng (D09-Detail §6). Cả hai phe đều theo cùng luật, số lấy nguyên từ GameData.
+- Trói, Nặng nề, Đẩy lùi và Bùn lầy chưa có, vì trong trận chưa ai di chuyển nên chúng sẽ không có tác dụng.
+- Màn Đội hình có nút Phản ứng nguyên tố; trận hiện chữ khi dính trạng thái; kết quả trận đếm phản ứng đã tạo. Cờ máy chủ `DRAVIO_STATUSES`, mặc định tắt; bản lưu không đổi.
+
+## 24/12/2026 · Tiến hóa, Học viện và Nhiệm vụ nói rõ hơn
+
+- Tab Tiến hóa ghi chỉ số trước → sau, trần cấp và trần thành thạo mới; rồng còn thấp cấp hoặc đang bận thì nút chính dẫn tới PvE hoặc gọi rồng về (S38 §4, §7).
+- Học viện ghi đúng số tài nguyên còn thiếu, từng khoản bớt thời gian; chạm một dòng Tổng hợp để tới nghiên cứu còn nâng được nó (S70 §4, §5).
+- Nhiệm vụ: mỗi tab ghi số quà đang chờ, việc đã nhận trong ngày hoặc tuần nằm cuối danh sách (S50 §2, §3).
+- `check-live` báo hỏng khi có lỗi kịch bản. Trước đó bài `--pve` dừng giữa chừng ở bước lịch sử trận mà vẫn báo OK.
+
+## 24/12/2026 · Thành thạo nguyên tố và đội cùng hệ
+
+- Rồng ra đòn trong trận thì quen tay hơn với nguyên tố của mình: thắng +10, thua +4. Mỗi bậc cộng 2% phần sát thương nguyên tố, tối đa bậc 6, tiến hóa mở thêm một bậc (D09-Detail §4). Bão đảo và phế tích cũng tính; đánh thử đội hình thì không.
+- Đội có 2, 3 hoặc từ 4 rồng cùng nguyên tố được +3%, +5%, +6% phần sát thương nguyên tố (§7). Màn Đội hình ghi rõ khi xếp đội.
+- Tab Di truyền có thanh bậc thành thạo. Cờ máy chủ `DRAVIO_MASTERY`, mặc định tắt; bản lưu v35 chỉ khi có rồng đã học.
+
 ## 24/12/2026 · Nguồn chỉ số và xem trước khi đổi trang bị
 
 - Chạm thẻ chỉ số trong hồ sơ rồng để xem phần nào từ rồng, từ trang bị, từ phần cộng theo phần trăm (S32 §2.2).

@@ -285,10 +285,12 @@ static func cues_for(receipt: CommandReceipt) -> Array[Cue]:
 	return out
 
 
-## Tiếng của một dòng trong nhật ký trận; -1 là im lặng (né đòn).
+## Tiếng của một dòng trong nhật ký trận; -1 là im lặng (né đòn, trạng thái).
 static func battle_cue(event: BattleState.Event) -> int:
 	if event.defeat:
 		return Cue.DOWN
+	if StatusRules.is_mark(event):
+		return -1
 	if event.heal:
 		return Cue.HEAL
 	if event.cast:

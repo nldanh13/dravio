@@ -259,6 +259,25 @@ func test_stats_after_a_gear_change() -> void:
 	equal(StatRules.after(state, dragon, spare), -1, "speed is not a battle number")
 
 
+func test_stats_after_an_evolution() -> void:
+	var dragon: DragonState = _state().dragon("DRG_A4")
+	var node: Catalog.Evolution = Catalog.p1().evolutions[0]
+	dragon.form = ""
+	dragon.stats = null
+	equal(StatRules.evolved(dragon, node, "atk"), -1, "no numbers yet")
+	dragon.stats = DragonState.Stats.new()
+	dragon.stats.atk = 110
+	dragon.stats.body = {"hp": 1, "atk": 100, "def": 1}
+	dragon.stats.gear = {"hp": 0, "atk": 10, "def": 0}
+	equal(StatRules.evolved(dragon, node, "atk"), 110 + node.gains["atk"], "the form counts over the body, not the gear")
+	dragon.form = node.id
+	equal(StatRules.evolved(dragon, node, "atk"), -1, "it already has its form")
+	dragon.stats.body["atk"] = 100 + node.gains["atk"]
+	dragon.stats.atk = 110 + node.gains["atk"]
+	var next: Catalog.Evolution = EvolutionRules.following(node.id)
+	equal(StatRules.evolved(dragon, next, "atk"), 110 + node.gains["atk"] + next.gains["atk"], "the second form counts over the first body")
+
+
 func test_gear() -> void:
 	var state: IslandState = _state()
 	var def: Catalog.Gear = Catalog.p1().gear("GEA_001")
