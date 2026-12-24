@@ -71,7 +71,8 @@ static func _photograph(size: Vector2i) -> void:
 	for kind: Catalog.DecorKind in Catalog.p1().decorations:
 		var node: MeshInstance3D = instance(kind.id)
 		var bounds: AABB = node.mesh.get_aabb()
-		var fit: float = 1.9 / maxf(bounds.size.y + 0.3, bounds.size.x * 1.25)
+		# Máy ảnh nhìn chếch 24 độ nên bề sâu của món cũng chiếm chiều cao của ô.
+		var fit: float = 1.85 / maxf(bounds.size.y * 0.92 + bounds.size.z * 0.45, bounds.size.x * 1.2)
 		var at: int = _index(kind.id)
 		node.basis = (Basis(Vector3.RIGHT, deg_to_rad(24)) * Basis(Vector3.UP, deg_to_rad(-30))).scaled(Vector3.ONE * fit)
 		node.position = Vector3(at % DecorRules.PER_SET * 2, -(at / DecorRules.PER_SET) * 2, 0) - node.basis * bounds.get_center()
