@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Nhiều thợ cùng làm một công trình
+
+- Thẻ công trình đang xây có nút thêm, bớt thợ (S23): 2, 3, 4, 5 thợ nhanh gấp 1,65, 2,1, 2,4 và 2,6 lần một thợ (D04-Detail §2.2), nhân với phần rồng giúp và nghiên cứu. Đổi giữa chừng không mất tiến độ. Thợ được bớt ra tự nhận việc trong hàng chờ.
+- Bản lưu lên phiên bản 13 khi có việc hơn một thợ. Sửa luôn: xong miễn phí một cấp rồi hàng chờ xây tiếp cùng công trình thì rồng giúp việc cũ về nhà trước, giờ xong của việc mới không còn bị tính lẫn.
+- Chưa làm: rút hết thợ để tạm dừng (D04.19), thợ thứ tư và thứ năm (mở bằng kim cương).
+
 ## 24/12/2026 · Tự lát và gỡ đường
 
 - Màn Xây có thẻ Lát đường (S24 §3): kéo một ngón để vẽ, hai ngón để dời đảo, chạm lại một ô để bỏ chọn, tối đa 64 ô mỗi lần. Không cần thợ, xong ngay. Mở sau bài lát đường của Hành trình đầu tiên.

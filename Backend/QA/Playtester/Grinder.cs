@@ -38,7 +38,7 @@ internal static class Grinder
             string blocker = null, longest = null;
             double run = 0, longestRun = 0;
             int midnights = 0, bred = 0, hatched = 1, battles = 0, wins = 0, claims = 0, crafted = 0;
-            int cleared = 0, regrown = 0, paved = 0;
+            int cleared = 0, regrown = 0, paved = 0, joined = 0;
 
             r.Line("| Ngày | Nhà chính | Rồng (đảo + bảo tồn) | Trứng | Vàng | Thức ăn | Gỗ | Đá | Tinh thể | PvE | Chặn nâng nhà chính |");
             r.Line("|---|---|---|---|---|---|---|---|---|---|---|");
@@ -118,6 +118,10 @@ internal static class Grinder
                         me.Do("UI_dragon_profile_feed", d.Id, DemoGrowth.IsTracked(d) ? DragonPresenter.GrowthFeedQuote(d, Rules) : null);
                 Hatch();
                 Construct(me);
+                // Nobody idles: a builder with nothing to start joins the longest step.
+                var longestJob = me.S.Jobs.Where(j => j.Kind is JobKind.Build or JobKind.Upgrade).OrderByDescending(j => j.EndAt).FirstOrDefault();
+                if (longestJob != null && BuildingPresenter.FreeBuilders(me.S) > 0 && me.S.Work.CrewOn(me.S, longestJob.TargetId) < 5 &&
+                    me.Do(Workforce.CrewEndpoint, longestJob.TargetId, "count=" + (me.S.Work.CrewOn(me.S, longestJob.TargetId) + 1)).Accepted) joined++;
                 Breed();
                 Train(me, ref crafted);
                 Fight();
@@ -205,6 +209,7 @@ internal static class Grinder
                 Walls(r, stages);
                 r.Check(cleared >= 13 && regrown > 0, $"Dọn {cleared} chướng ngại, trong đó {regrown} cái mọc lại sau");
                 r.Check(paved > 0 && me.S.Roads.Tiles.Count == paved + 5, $"Lát {paved} ô đường, cộng 5 ô của Hành trình đầu tiên");
+                r.Check(joined > 0, $"Thợ rảnh vào giúp việc đang xây {joined} lần");
                 Gaps(r, me, dailyDone);
             }
         }

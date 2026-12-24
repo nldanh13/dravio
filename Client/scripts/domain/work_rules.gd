@@ -4,6 +4,7 @@ extends RefCounted
 
 const ASSIGN: String = "dragon.assign_task"
 const HELP: String = "building.assign_dragon"
+const CREW: String = "building.assign_builder"
 const REST: String = "dragon.rest"
 const RENAME: String = "dragon.rename"
 const KIND: String = "production"
@@ -53,6 +54,17 @@ static func end_with(job: JobState, dragon: DragonState, now: int, state: Island
 	var shift: int = (dragon.energy - TIRED) * 3600 / 6
 	var done: int = shift * (basis + gain) / basis
 	return now + ((left * basis + basis + gain - 1) / (basis + gain) if done >= left else shift + left - done)
+
+
+## Tốc độ của chừng này thợ trên một việc so với một thợ, phần trăm (D04-Detail §2.2).
+static func crew_speed(builders: int) -> int:
+	var speeds: Array = Catalog.p1().rules["crew_speed"]
+	return int(speeds[builders - 1])
+
+
+static func can_join(building_id: String, state: IslandState) -> bool:
+	var speeds: Array = Catalog.p1().rules["crew_speed"]
+	return state.free_builders() > 0 and state.work_crews.get(building_id, 1) < speeds.size()
 
 
 static func percent_text(value: int) -> String:

@@ -362,6 +362,18 @@ namespace Dravio.Domain.State
             }
         }
 
+        /// <summary>Builders at work: one a step, and those added to it.</summary>
+        public int BusyBuilders
+        {
+            get
+            {
+                int count = 0;
+                foreach (var j in Jobs)
+                    if (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade) count += Work.CrewOn(this, j.TargetId);
+                return count;
+            }
+        }
+
         // Presentation changes are not server revisions. In particular, setting
         // pending must not invalidate the roster quote on its way to the server.
         public void NotifyPresentationChanged() => Changed?.Invoke();

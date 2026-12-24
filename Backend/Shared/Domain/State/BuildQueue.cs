@@ -129,7 +129,7 @@ namespace Dravio.Domain.State
                     continue;
                 }
                 // The island core needs the main hall while it is tended.
-                if (s.BuildJobCount >= s.Account.BuildersOwned ||
+                if (s.BusyBuilders >= s.Account.BuildersOwned ||
                     b.TypeId == BuildingCatalog.Hq && s.Core.TendEndsAt != 0) { i++; continue; }
                 var def = BuildingCatalog.P1.Get(b.TypeId);
                 s.Jobs.Add(new JobState

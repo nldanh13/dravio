@@ -59,7 +59,9 @@ for (const s of specs) {
     [2, first.unlock_era[1], first.switch_cost_fraction, first.switch_seconds_by_era], s.id);
   assert.ok(s.old_effect_until_finish && s.values.length === 2, s.id);
 }
-const free = read('builder_rules.json').free_finish_thresholds_seconds;
+const builders = read('builder_rules.json'), free = builders.free_finish_thresholds_seconds;
+assert.equal(builders.combined_speeds[0], 1);
+const crew = builders.combined_speeds.map(speed => integer(Math.round(speed * 100)));
 assert.deepEqual(free.map(f => f.hq_min), ERA_HQ);
 const changeSeconds = ERA_HQ.map((_, i) => first.switch_seconds_by_era[Math.max(2, i + 1)]);
 
@@ -103,6 +105,12 @@ ${specs.map(s => `            new SpecializationDef { Id = ${string(s.id)}, Type
     public static partial class FreeFinish
     {
         static readonly int[] ByEra = { ${free.map(f => integer(f.seconds)).join(', ')} };
+    }
+
+    public sealed partial class Workforce
+    {
+        /// <summary>Speed of 1 to 5 builders on one step, in percent of one builder.</summary>
+        public static readonly int[] CrewSpeed = { ${crew.join(', ')} };
     }
 }
 `;

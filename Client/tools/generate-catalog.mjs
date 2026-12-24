@@ -114,6 +114,7 @@ const catalog = {
     rarities: gear.rarity_order,
     owned_cap: progression.dragon_roster_policy.ownership_cap_by_hq.map(row => row.owned_cap),
     era: hq.map(row => row.era),
+    crew_speed: data('builder_rules').combined_speeds.map(speed => Math.round(speed * 100)),
     auto_feed: {
       below: feeding.trigger_hunger_below, to: feeding.target_hunger, reserve_percent: Math.round(feeding.reserve_protected_food_fraction * 100),
       protection_base: data('resources').find(r => r.id === 'food').protection_base, protection_building: 'BLD_008',
