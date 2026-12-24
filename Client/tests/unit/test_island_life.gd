@@ -230,3 +230,50 @@ func test_personality_only_shapes_behaviour() -> void:
 			naps[activity] += 1 if TemperRules.act(activity, i / 100.0) == TemperRules.Act.REST else 0
 	check(naps[0] > naps[1] and naps[1] > naps[2], "calm ones rest more")
 	check(TemperRules.social(0) < TemperRules.social(2), "friendly ones visit more")
+	equal([TemperRules.stance(0, 0.5), TemperRules.stance(1, 0.5), TemperRules.stance(2, 0.5)], [&"idle_lazy", &"idle", &"idle_restless"], "each stands its own way")
+
+
+## Cụng mũi, tựa nhau ngủ và vồ nhau: hai con luôn diễn cùng một cảnh.
+func test_dragons_act_together() -> void:
+	var before: bool = Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths: IslandPaths = IslandPaths.new()
+	var state: IslandState = _island()
+	state.buildings.clear()
+	paths.refresh(state)
+	var spot: Vector3 = RoadView.middle(Vector2i(32, 32))
+	var herd: Dictionary[String, DragonView] = {}
+	for id: String in ["one", "two"]:
+		herd[id] = DragonView.new(_dragon(id), spot if id == "one" else spot + Vector3(2, 0, 0), paths, herd)
+		herd[id].roaming = true
+		Settings.add_child(herd[id])
+	var one: DragonView = herd["one"]
+	var two: DragonView = herd["two"]
+	one._meet(two)
+	equal([_clip(one), _clip(two)], ["greet_bow", "greet_bow"], "strangers bow")
+	one.kin = ["two"]
+	two.kin = ["one"]
+	one._nuzzle(two)
+	equal([_clip(one), _clip(two)], ["nose_touch", "nose_touch"], "family touches noses")
+	two._chased = true
+	one._rejoice(two)
+	equal(_clip(one), "play_pounce", "the chaser pounces")
+	one._walk.custom_step(0.5)
+	equal(_clip(two), "play_dodge", "the other jumps aside")
+	two._walk.custom_step(2.0)
+	one._walk.custom_step(2.0)
+	equal([_clip(one), _clip(two)], ["happy", "happy"], "both laugh")
+	check(one.position.distance_to(two.position) > 0.8, "nobody lands on the other")
+	two.position = one.position + Vector3(1.2, 0, 0)
+	for view: DragonView in [one, two]:
+		view.mood = MoodRules.Mood.ASLEEP
+		view._bed = view.position
+		view._lie_down()
+	equal([one._model.rest, two._model.rest], [&"sleep_left", &"sleep_right"], "they lean on each other")
+	for id: String in herd:
+		herd[id].free()
+	Settings.reduced_motion = before
+
+
+func _clip(view: DragonView) -> String:
+	return view._model._player.current_animation

@@ -311,10 +311,12 @@ func membrane(color: Color, rim_color: Color, hub: Vector3, rim: PackedVector3Ar
 
 
 ## Tối dần ở khe và sát đất, để khối đọc được khi nhìn từ xa mà không cần thêm đèn.
-func shade_corners(reach: float, strength: float = 1.0, ground: float = 0.0) -> void:
+## Phần gắn vào xương [param hidden] không đổ bóng: mắt mở sẽ để lại quầng đen trên da lúc rồng nhắm mắt.
+func shade_corners(reach: float, strength: float = 1.0, ground: float = 0.0, hidden: int = -1) -> void:
 	var soup: PackedVector3Array = []
 	for index: int in indices:
-		soup.append(points[index])
+		if hidden < 0 or bones[index * 4] != hidden:
+			soup.append(points[index])
 	var solid: TriangleMesh = TriangleMesh.new()
 	solid.create_from_faces(soup)
 	var rays: PackedVector3Array = []
