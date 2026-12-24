@@ -276,6 +276,47 @@ func test_forge() -> void:
 			check(I18n.has_key("ui.forge.line." + stat), stat)
 
 
+func test_scrolls() -> void:
+	var state: IslandState = _state()
+	var forage: Catalog.Skill = Catalog.p1().skill("SKL_043")
+	state.account.tutorial_done = true
+	state.pve.first_wins.clear()
+	state.quests.weekly["rewarded_pve_wins"] = 5
+	equal(ScrollRules.waiting_count(state), 0, "closed on this server")
+	check(BagRules.sources(Catalog.p1().item("ITM_063"), state).is_empty(), "no promise the server does not keep")
+	state.scrolls_enabled = true
+	equal(ScrollRules.waiting_count(state), 1, "the weekly choice")
+	equal([ScrollRules.stage_of(forage), ScrollRules.status(forage, state)], [3, ScrollRules.Status.LOCKED])
+	state.pve.first_wins["PVE_003"] = true
+	equal([ScrollRules.status(forage, state), ScrollRules.waiting_count(state)], [ScrollRules.Status.GIFT, 2])
+	equal(ScrollRules.ordered("all", state)[0], forage, "gifts come first")
+	equal(ScrollRules.ordered("explore", state).size(), 8)
+	equal(ScrollRules.ordered("all", state).size(), 60)
+	state.quests.claimed[ScrollRules.gift_id(forage)] = 1
+	equal(ScrollRules.status(forage, state), ScrollRules.Status.OPEN)
+	state.quests.claimed["WEEKLY_SCROLL_CHOICE@%d" % state.quests.week_id] = 1
+	equal(ScrollRules.waiting_count(state), 0, "once a week")
+
+	var team: PackedStringArray = []
+	for dragon: DragonState in state.dragons.slice(0, 2):
+		dragon.skills.clear()
+		for id: String in ["SKL_050", "SKL_043"]:
+			var known: DragonState.Skill = DragonState.Skill.new()
+			known.id = id
+			known.level = team.size() + 1
+			known.slot = dragon.skills.size() + 1
+			dragon.skills.append(known)
+		team.append(dragon.id)
+	equal(ScrollRules.team_lines(team, "food", state).size(), 3, "both gather faster, one leads home")
+	var home: PackedStringArray = ScrollRules.team_lines(team, "wood", state)
+	equal(home.size(), 1, "nothing for wood")
+	check(home[0].contains(I18n.decimal(8.8)), "the best guide: " + home[0])
+	equal(SkillRules.work_bonus(state.dragons[0], "gather_speed_pct", false, "food"), 800)
+	equal(SkillRules.work_bonus(state.dragons[0], "gather_speed_pct"), 0)
+	for skill: Catalog.Skill in ScrollRules.ordered("all", state):
+		check(I18n.has_key("ui.skills.fx." + skill.effect), skill.effect)
+
+
 func test_bag() -> void:
 	var state: IslandState = _state()
 	var all: Array[Catalog.Item] = BagRules.owned("all", state)

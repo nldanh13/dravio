@@ -149,7 +149,7 @@ func refresh_goal(state: IslandState) -> void:
 	# Một việc thì dòng chữ đã nói đủ; huy hiệu chỉ báo còn việc khác nữa.
 	_badge.visible = urgent > 1
 	_badge_text.text = str(urgent)
-	_goal_icon.texture = Art.texture(QuestScreen.TODO_ICONS[todo[0].kind]) if urgent > 0 else Art.hud("quest")
+	_goal_icon.texture = QuestScreen.todo_icon(todo[0].kind) if urgent > 0 else Art.hud("quest")
 	_goal_text.text = TodoRules.title(todo[0], state) if urgent > 0 else _goal_line(state)
 
 

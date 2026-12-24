@@ -68,6 +68,8 @@ var story_enabled: bool = false
 var achievements_enabled: bool = false
 ## Máy chủ có chạy sự kiện theo lịch hay không.
 var events_enabled: bool = false
+## Máy chủ có phát cuộn thám hiểm và cuộn chọn mỗi tuần hay không.
+var scrolls_enabled: bool = false
 ## Máy chủ có mở trang bị bậc cao không, và chỉ số phụ cùng ngọc của từng món theo mã trang bị.
 var forge_enabled: bool = false
 var gear_makes: Dictionary[String, ForgeRules.Make] = {}

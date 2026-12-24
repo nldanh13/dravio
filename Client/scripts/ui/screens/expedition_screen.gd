@@ -95,6 +95,8 @@ func _plan(side: VBoxContainer, state: IslandState) -> void:
 			info.add_child(UiKit.fact(I18n.t("ui.world.work"), I18n.duration(quote.return_at - quote.arrive_at)))
 		info.add_child(UiKit.fact(I18n.t("ui.world.back"), I18n.duration(quote.home_at - quote.start_at)))
 		info.add_child(UiKit.fact(I18n.t("ui.world.energy"), "−%d" % quote.energy_cost))
+		for line: String in ScrollRules.team_lines(_team, quote.resource, state):
+			info.add_child(UiKit.paragraph(line, "NumberLabel"))
 		var stops: PackedStringArray = []
 		for id: String in quote.path:
 			stops.append(ExpeditionRules.name_of(WorldCatalog.p2().poi(id), state))
