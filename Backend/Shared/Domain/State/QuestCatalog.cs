@@ -25,12 +25,15 @@ namespace Dravio.Domain.State
         /// <summary>Tên/mô tả từ localization; null với Ngày/Tuần (câu chữ dựng theo trigger).</summary>
         public Text2? Name, Description;
         public QuestReward[] Rewards;
+        /// <summary>Chỉ mở khi máy chủ bật quà tuần thêm (<see cref="IslandState.MoreWeekly"/>).</summary>
+        public bool Extra;
     }
 
     /// <summary>
     /// Nhiệm vụ P1 sinh từ GameData: <c>quests.json</c> (100 nhiệm vụ chính, 10 chuỗi), <c>reward_tables.json</c>
     /// DAILY (5 việc + rương DAILY_COMPLETE_3), WEEKLY (5 mốc) và WEEKLY_MATERIALS. Bảng tuần đánh dấu
-    /// <c>proposal</c> (WEEKLY_ENHANCE, WEEKLY_PVE_BOOKS, WEEKLY_SCROLL_CHOICE) và di vật họ (cần màn 15) chưa đưa vào.
+    /// <c>proposal</c> (WEEKLY_ENHANCE, WEEKLY_PVE_BOOKS) nằm ngoài <see cref="Weekly"/> và chờ cờ máy chủ; WEEKLY_SCROLL_CHOICE ở
+    /// <see cref="Scrolls"/>. Di vật họ chưa đưa vào vì chưa có chỗ dùng.
     /// </summary>
     public sealed class QuestCatalog
     {
@@ -76,6 +79,9 @@ namespace Dravio.Domain.State
             DailyChestDef = new QuestDef { Id = id, Tab = QuestTab.Daily, Event = "daily_claimed", Threshold = required, Rewards = rewards };
             Add(null, DailyChestDef);
         }
+
+        void AddExtra(string id, string trigger, long threshold, QuestReward[] rewards) =>
+            Add(null, new QuestDef { Id = id, Tab = QuestTab.Weekly, Event = trigger, Threshold = threshold, Rewards = rewards, Extra = true });
 
         void AddWeekly(string id, string trigger, long threshold, QuestReward[] rewards) =>
             Add(Weekly, new QuestDef { Id = id, Tab = QuestTab.Weekly, Event = trigger, Threshold = threshold, Rewards = rewards });
@@ -195,6 +201,8 @@ namespace Dravio.Domain.State
             AddWeekly("WKL_04", "build_steps_or_pve_win", 5, new[] { R("diamond", 10) });
             AddWeekly("WKL_05", "daily_complete", 5, new[] { I("ITM_001", 5) });
             AddWeekly("WEEKLY_MATERIALS", "daily_complete", 3, new[] { I("ITM_002", 3), I("ITM_003", 2), I("ITM_004", 1), I("ITM_005", 1), I("ITM_006", 2), I("ITM_087", 2) });
+            AddExtra("WEEKLY_ENHANCE", "daily_complete", 3, new[] { I("ITM_088", 8) });
+            AddExtra("WEEKLY_PVE_BOOKS", "rewarded_pve_wins", 3, new[] { I("ITM_001", 3) });
             // Tên vật phẩm, loài trứng trong phần thưởng (localization core-vi-en-v1).
             ItemNames["ITM_001"] = new Text2("Sách kỹ năng", "Skill Book");
             ItemNames["ITM_002"] = new Text2("Tăng tốc 1 phút", "1-Minute Speedup");

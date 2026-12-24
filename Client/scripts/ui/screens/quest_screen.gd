@@ -238,7 +238,7 @@ static func lead_to(event: String, building: Signal) -> void:
 	var state: IslandState = Session.state
 	if PLACES.has(event):
 		Router.open(PLACES[event])
-	elif event == "pve_first_wins" and state.account.hq_level >= TodoRules.PVE_HQ:
+	elif event in ["pve_first_wins", "rewarded_pve_wins"] and state.account.hq_level >= TodoRules.PVE_HQ:
 		Router.open("pve")
 	elif event.begins_with("collect_"):
 		var maker: BuildingState = QuestRules.producer(event.trim_prefix("collect_"), state)

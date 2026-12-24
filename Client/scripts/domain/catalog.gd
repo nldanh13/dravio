@@ -132,6 +132,8 @@ class Quest extends RefCounted:
 	var tab: String = "main"
 	var event: String = ""
 	var threshold: int = 1
+	## Chỉ có khi máy chủ mở quà tuần thêm.
+	var extra: bool = false
 	var previous: String = ""
 	var name: Text2
 	var rewards: Array[Reward] = []
@@ -307,6 +309,7 @@ func _init() -> void:
 		quest.event = str(row["event"])
 		quest.threshold = to_int(row["threshold"])
 		quest.previous = str(row["previous"])
+		quest.extra = row.get("extra", false) == true
 		quest.name = _name(row)
 		quest.rewards = read_rewards(row["reward"])
 		quests.append(quest)

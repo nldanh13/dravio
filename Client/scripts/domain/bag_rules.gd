@@ -34,7 +34,10 @@ static func owned(tab: String, state: IslandState) -> Array[Catalog.Item]:
 ## Nơi kiếm được vật phẩm trên máy chủ này.
 static func sources(item: Catalog.Item, state: IslandState) -> Array[Catalog.ItemSource]:
 	return item.sources.filter(func(source: Catalog.ItemSource) -> bool:
-		return state.scrolls_enabled or source.kind not in ["scroll_weekly", "pve_gift"])
+		match source.kind:
+			"scroll_weekly", "pve_gift": return state.scrolls_enabled
+			"weekly_more": return state.more_weekly
+		return true)
 
 
 ## Việc xây đang chạy, xong sớm trước.

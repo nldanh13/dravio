@@ -266,6 +266,8 @@ namespace Dravio.Domain.State
         public Forge Forge { get; internal set; } = new Forge();
         /// <summary>P2 skill scrolls. Claims live in <see cref="Quests"/> and skills on the dragons, so only the flag is new.</summary>
         public bool ScrollsEnabled { get; internal set; }
+        /// <summary>Two more weekly gifts (D20-Detail §4). Claims live in <see cref="Quests"/>, so only the flag is new.</summary>
+        public bool MoreWeekly { get; internal set; }
         /// <summary>The server lets this island claim story quests. Not saved.</summary>
         public bool StoryEnabled { get; internal set; }
         /// <summary>Whether achievements can be claimed and titles worn on this server.</summary>

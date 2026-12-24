@@ -317,6 +317,19 @@ func test_scrolls() -> void:
 		check(I18n.has_key("ui.skills.fx." + skill.effect), skill.effect)
 
 
+func test_more_weekly_gifts() -> void:
+	var state: IslandState = _state()
+	state.account.tutorial_done = true
+	state.quests.claimed.clear()
+	state.quests.weekly["daily_complete"] = 3
+	state.quests.weekly["rewarded_pve_wins"] = 3
+	var before: int = QuestRules.claimable("weekly", state).size()
+	check(BagRules.sources(Catalog.p1().item("ITM_088"), state).all(func(source: Catalog.ItemSource) -> bool: return source.kind != "weekly_more"), "not promised while closed")
+	state.more_weekly = true
+	equal(QuestRules.claimable("weekly", state).size(), before + 2, "enhancement stones and books")
+	check(BagRules.sources(Catalog.p1().item("ITM_088"), state).any(func(source: Catalog.ItemSource) -> bool: return source.kind == "weekly_more"), "named once open")
+
+
 func test_bag() -> void:
 	var state: IslandState = _state()
 	var all: Array[Catalog.Item] = BagRules.owned("all", state)

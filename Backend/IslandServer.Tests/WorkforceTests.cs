@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling);
+            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -91,6 +91,7 @@ internal static class WorkforceTests
         Titles(Path.Combine(root, "Danh hiệu"));
         Forged(Path.Combine(root, "Trang bị bậc cao"));
         Scrolled(Path.Combine(root, "Cuộn thám hiểm"));
+        MoreWeekly(Path.Combine(root, "Quà tuần thêm"));
         Evolve(Path.Combine(root, "Tiến hóa"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
@@ -1270,6 +1271,34 @@ internal static class WorkforceTests
         Gift("PVE_004:ITM_064", "FEATURE_LOCKED");
         p.Send(SkillsPresenter.LearnEndpoint, "b", "dragon_id=b&skill_id=SKL_008&scroll_id=ITM_028");
         Require(p.S.Dragon("a").Skills[0].Id == "SKL_050", "nothing is lost");
+    }
+
+    /// <summary>Enhancement stones for three full days and skill books for three rewarded wins, once a week each (D20-Detail §4).</summary>
+    static void MoreWeekly(string directory)
+    {
+        using var p = new Player(directory, Start);
+        Prepare(p.S, Start);
+        p.At(p.Now + 1);
+        void Claim(string id, string error = null) => p.Send(QuestCatalog.ClaimEndpoint, id, "period_id=w" + p.S.Quests.WeekId, error);
+        p.S.Quests.Weekly["daily_complete"] = 3;
+        p.S.Quests.Weekly["rewarded_pve_wins"] = 2;
+        Claim("WEEKLY_ENHANCE", "FEATURE_LOCKED");
+        p.At(p.Now + 61);
+        p.Weekly = true;
+        p.Reopen();
+        long stones = p.S.Inventory.GetValueOrDefault("ITM_088"), books = p.S.Inventory.GetValueOrDefault("ITM_001");
+        Claim("WEEKLY_ENHANCE");
+        Claim("WEEKLY_ENHANCE", "ALREADY_CLAIMED");
+        Claim("WEEKLY_PVE_BOOKS", "NOT_READY");
+        p.S.Quests.Weekly["rewarded_pve_wins"]++;
+        Claim("WEEKLY_PVE_BOOKS");
+        Require(p.S.Inventory["ITM_088"] == stones + 8 && p.S.Inventory["ITM_001"] == books + 3, "8 stones and 3 books");
+        p.At(p.Now + 7 * 86400);
+        Claim("WEEKLY_ENHANCE", "NOT_READY"); // a new week counts from nothing
+        using var data = new MemoryStream();
+        p.Reply.Write(data);
+        data.Position = 0;
+        Require(IslandReply.Read(data).State.MoreWeekly, "reaches the player");
     }
 
     /// <summary>A milestone pays once, with the ones before it, and its title can be worn or hidden (D20-Detail §5).</summary>

@@ -850,6 +850,7 @@ namespace Dravio.Domain.Fixtures
             var cat = _rules.Quests;
             var q = cat.Get(questId);
             if (q == null) return "NOT_OWNED";
+            if (q.Extra && !_s.MoreWeekly) return "FEATURE_LOCKED";
             var p = _s.Quests;
             p.Roll(_now());
             string period = QuestPresenter.PeriodId(q, p);
