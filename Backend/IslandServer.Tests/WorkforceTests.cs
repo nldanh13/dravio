@@ -448,8 +448,20 @@ internal static class WorkforceTests
         int[] ends = Array.ConvertAll(hint.Split('-'), int.Parse);
         Require(ends[0] >= 0 && ends[1] <= 10 && ends[1] - ends[0] == Genome.RangeWidth && ends[0] <= own && own <= ends[1], $"{hint} holds {own}");
         Require(!c.KnownGenes.ContainsKey("hp" + Genome.RangeMark) && !a.KnownGenes.Keys.Any(g => g.EndsWith(Genome.RangeMark)), "no range beside the exact number");
+        string[] tempers = { Genome.Calm, Genome.Mixed, Genome.Active };
+        Require(new[] { a, b, c }.All(d => DemoInheritanceCatalog.Tempers.All(g => tempers.Contains(d.KnownGenes[g]))), "each has a personality");
+        var born = (c.ParentIds, activity: c.KnownGenes["activity"], a: a.KnownGenes["activity"], b: b.KnownGenes["activity"]);
+        c.ParentIds = new[] { a.Id, b.Id };
+        foreach (var (left, right, only) in new[] { (Genome.Calm, Genome.Calm, Genome.Calm), (Genome.Active, Genome.Active, Genome.Active), (Genome.Active, Genome.Calm, Genome.Mixed) })
+        {
+            (a.KnownGenes["activity"], b.KnownGenes["activity"]) = (left, right);
+            c.KnownGenes.Remove("activity");
+            p.At(Start + 1);
+            Require(c.KnownGenes["activity"] == only, $"{left} and {right} have {only} children");
+        }
+        (c.ParentIds, c.KnownGenes["activity"], a.KnownGenes["activity"], b.KnownGenes["activity"]) = born;
         p.At(Start + 2);
-        Require(c.KnownGenes["production" + Genome.RangeMark] == hint, "drawn once");
+        Require(c.KnownGenes["production" + Genome.RangeMark] == hint && c.KnownGenes["activity"] == born.activity, "drawn once");
         byte[] save = IslandSnapshotCodec.Encode(p.S);
         Require(save[4] == 17 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v17");
         var view = IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S));

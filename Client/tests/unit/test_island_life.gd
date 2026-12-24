@@ -118,3 +118,20 @@ func test_child_walks_behind_and_family_sleeps_together() -> void:
 	check(herd["child"]._place().distance_to(herd["mum"].home) < DragonView.TALK_DISTANCE, "the child lies beside her")
 	for id: String in herd:
 		herd[id].free()
+
+
+func test_personality_only_shapes_behaviour() -> void:
+	var dragon: DragonState = _dragon("one")
+	equal(TemperRules.level(dragon, "activity"), TemperRules.MIDDLE, "unknown is the middle")
+	check(not TemperRules.is_known(dragon), "nothing to show")
+	dragon.known_genes = {"activity": "active_active", "sociability": "calm_calm"}
+	check(TemperRules.is_known(dragon), "known")
+	equal([TemperRules.level(dragon, "activity"), TemperRules.level(dragon, "sociability")], [2, 0], "lively and shy")
+	equal(TemperRules.act(0, 0.0), TemperRules.Act.WALK, "first act")
+	equal(TemperRules.act(2, 0.999), TemperRules.Act.SIGNATURE, "last act")
+	var naps: Array[int] = [0, 0, 0]
+	for activity: int in 3:
+		for i: int in 100:
+			naps[activity] += 1 if TemperRules.act(activity, i / 100.0) == TemperRules.Act.REST else 0
+	check(naps[0] > naps[1] and naps[1] > naps[2], "calm ones rest more")
+	check(TemperRules.social(0) < TemperRules.social(2), "friendly ones visit more")

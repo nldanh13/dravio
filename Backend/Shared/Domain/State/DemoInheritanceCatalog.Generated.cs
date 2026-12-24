@@ -39,6 +39,10 @@ namespace Dravio.Domain.State
             ("tail", "standard", "variant", false, 2500),
             ("vfx", "standard", "variant", false, 2500),
         };
+        /// <summary>The two genes of personality, both alleles show. They only change how a dragon behaves on screen.</summary>
+        internal static readonly string[] Tempers = { "activity", "sociability" };
+        /// <summary>Chance of the active allele in a founder.</summary>
+        internal const int ActiveBp = 5000;
         /// <summary>Potentials of the species, in the order of Potentials.</summary>
         internal static readonly Dictionary<string, int[]> Baseline = new Dictionary<string, int[]>
         {

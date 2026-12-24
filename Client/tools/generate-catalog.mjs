@@ -65,6 +65,7 @@ const MOTIFS = Object.fromEntries([
   ['gợn nước', 'gợn sóng', 'vòng gió', 'quầng bình minh', 'lưỡi trăng', 'viền hoàng hôn'],
   ['gân lá', 'nhánh dương xỉ', 'tia sét', 'vết nứt đá', 'mạch quặng', 'rãnh nham', 'vân băng', 'vân băng biển', 'nhánh san hô'],
 ].flatMap((names, i) => names.map(name => [name, i + 1])));
+const temper = data('genome_expression_rules').personality, tempers = ['calm_calm', 'calm_active', 'active_active'];
 const gear = data('equipment_rules'), genetics = data('genetics_rules'), eggs = data('egg_storage_rules');
 const feeding = data('biology_rules').auto_feed;
 const progression = data('progression_rules'), learning = data('skill_learning_rules');
@@ -153,6 +154,11 @@ const catalog = {
         .map(g => [g.id, g.expression === 'codominant' ? '' : g.alleles[0]])),
       // Dự báo lúc lai: độ lệch quanh trung bình bố mẹ và tổng tiềm năng tối đa theo độ hiếm.
       sigma: genetics.polygenic_sigma, budgets: genetics.potential_budgets,
+    },
+    // Tính cách chỉ đổi cách rồng cư xử trên đảo, theo thứ tự calm_calm, calm_active, active_active.
+    personality: {
+      idle: tempers.map(t => { const a = temper.activity[t]; return [a.walk, a.rest, a.observe, a.signature]; }),
+      social: tempers.map(t => temper.sociability[t].social_attempt_probability),
     },
     skills: { learned_max: learning.learned_max, slot_unlocks: learning.slot_unlocks, teaching: {
       level: learning.teaching.teacher_min_skill_level, gold: learning.teaching.gold_base, eras: learning.teaching.era_multipliers,

@@ -18,6 +18,7 @@
 - Rồng con đi theo sau bố mẹ khi cả hai đang rảnh, cả nhà đi theo bước con nhỏ nhất. Con ở xa thì tự chạy về bên bố mẹ.
 - Bố mẹ, con, anh chị em và bạn đời nằm ngủ cạnh nhau.
 - Hai con cùng lứa đang rảnh thỉnh thoảng rượt đuổi rồi cùng nhảy mừng. Khi sang chào, rồng chọn phía còn trống nên bớt chồng lên nhau.
+- Mỗi con có tính cách riêng, nhận từ bố mẹ: điềm tĩnh, vừa phải hoặc hiếu động; nhút nhát, vừa phải hoặc thân thiện. Con hiếu động đi nhanh, ít nằm; con nhút nhát ít sang chào và lảng đi khi gặp bạn lạ. Xem ở hồ sơ rồng, thẻ Gen.
 - Chỉ để nhìn, không đổi chỉ số hay công việc.
 
 ## 24/12/2026 · Ảnh nhỏ đúng hình từng con rồng
