@@ -40,16 +40,19 @@ func test_dragons_grow_with_age() -> void:
 	adult.free()
 
 
-## Hình tạm của bậc một: rồng nào cũng có đủ hai nhánh, đủ xương để gắn, thân không đổi cỡ.
-func test_every_first_evolution_has_a_look() -> void:
+## Hình tạm của hai bậc đầu: rồng nào cũng có đủ hai nhánh, đủ xương để gắn, thân không đổi cỡ.
+func test_every_evolution_has_a_look() -> void:
 	for node: Catalog.Evolution in Catalog.p1().evolutions:
 		var plain: DragonModel = DragonModel.new(node.species_id)
 		var evolved: DragonModel = DragonModel.new(node.species_id, DragonState.Age.ADULT, node.id)
-		# Model nhập từ .glb có sẵn sáu điểm gắn sk_*.
-		var pieces: Array[Node] = evolved.find_children("*", "BoneAttachment3D", true, false).filter(func(piece: Node) -> bool: return not piece.name.begins_with("sk_"))
-		equal(pieces.size(), 2, node.id)
-		for piece: BoneAttachment3D in pieces:
-			check((evolved.find_child("Skeleton", true, false) as Skeleton3D).find_bone(piece.bone_name) >= 0, "%s hangs on a missing bone %s" % [node.id, piece.bone_name])
+		var skeleton: Skeleton3D = evolved.find_child("Skeleton", true, false)
+		var worn: MeshInstance3D = skeleton.get_node("Evolved")
+		var held: Dictionary[int, bool] = {}
+		for bone: int in worn.mesh.surface_get_arrays(0)[Mesh.ARRAY_BONES] as PackedInt32Array:
+			held[bone] = true
+		check(held.has(skeleton.find_bone("head")), node.id + " wears nothing on its head")
+		held.erase(0)
+		equal(held.size(), 1 + node.tier, node.id)
 		equal(evolved.height, plain.height, "size stays")
 		plain.free()
 		evolved.free()

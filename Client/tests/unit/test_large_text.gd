@@ -42,6 +42,35 @@ func test_long_english_with_large_text_and_a_cutout() -> void:
 	I18n.set_language(locale)
 
 
+func test_hatch_notice_wraps_within_safe_area_and_shrinks_for_next_message() -> void:
+	var locale := I18n.locale
+	var stretch := I18n.stretch
+	var scale := Settings.text_scale
+	I18n.set_language("en")
+	I18n.stretch = 0.4
+	Settings.set_text_scale(1.5)
+	var host := Control.new()
+	host.size = Vector2(1190, 720)
+	Session.add_child(host)
+	var notice := Notice.new()
+	host.add_child(notice)
+	var hatch := I18n.t("ui.hatch.waiting")
+	notice.say(hatch)
+	notice.add("+50")
+	for width: float in [1190.0, 1050.0]:
+		host.size.x = width
+		check(notice.size.x <= width, "hatch notice fits %d" % width)
+		check(notice._label.autowrap_mode != TextServer.AUTOWRAP_OFF, "wrap instead of cutting off text")
+		equal(notice._label.text, hatch, "keep the first line until timeout")
+	notice._next()
+	equal(notice._label.text, "+50", "deliver the next notice")
+	check(notice.size.x < 300.0, "short notice uses its own width")
+	host.free()
+	Settings.set_text_scale(scale)
+	I18n.stretch = stretch
+	I18n.set_language(locale)
+
+
 func test_leader_profile_keeps_close_button_on_screen() -> void:
 	var previous: IslandState = Session.state
 	var locale: String = I18n.locale

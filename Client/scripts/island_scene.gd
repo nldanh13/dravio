@@ -35,7 +35,7 @@ var _edge: LandEdge = LandEdge.new()
 ## Đang lát hoặc gỡ đường; null khi không.
 var _painter: RoadPainter
 var _decor: DecorView = DecorView.new()
-var _wild: Dictionary[String, ObstacleView] = {}
+var _wild: ObstacleView = ObstacleView.new()
 ## Đang chọn chỗ cho một vật; null khi không.
 var _placing: Site
 ## Ô của Tổ rồng lúc xếp chỗ cho đàn.
@@ -45,9 +45,13 @@ var _ghost: Node3D
 var _mats: Dictionary[bool, MeshInstance3D] = {}
 var _ghost_cell: Vector2i
 var _hatched: CommandReceipt
+## Số trứng đã nở ở lần xem trước, âm khi vừa mở đảo.
+var _hatched_before: int = -1
 ## Đọc trước khi lần mở này ghi đè.
 var _last_visit: VisitLog
 var _previous: IslandState
+## Công trình vừa vơi hàng ở bản đảo mới nhất, chờ biên nhận xác nhận là do thu hoạch.
+var _drained: PackedStringArray = []
 
 
 ## Vật đang chọn chỗ.
@@ -71,7 +75,11 @@ func _ready() -> void:
 	for part: Control in [_veil, _hud, _card, _tutorial] as Array[Control]:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
-	_screens.get_parent().add_child(_notice)
+	var alerts := SafeArea.new()
+	UiKit.fill(alerts)
+	alerts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_screens.get_parent().add_child(alerts)
+	alerts.add_child(_notice)
 	_bubble_timer.one_shot = true
 	_bubble_timer.timeout.connect(_on_bubble_due)
 	add_child(_bubble_timer)
@@ -93,6 +101,7 @@ func _ready() -> void:
 	_objects.add_child(_path)
 	_objects.add_child(_edge)
 	_objects.add_child(_decor)
+	_objects.add_child(_wild)
 	Router.setup(_screens)
 	Router.register("build", _make_build_screen)
 	Router.register("dragons", DragonListScreen.new)
@@ -165,7 +174,7 @@ func _on_state(state: IslandState) -> void:
 	_edge.refresh(state)
 	_sync_buildings(state)
 	_path.refresh(state)
-	_sync_wild(state)
+	_wild.refresh(state)
 	_decor.refresh(state)
 	_find_next_site()
 	_check_site()
@@ -212,25 +221,38 @@ func _tell_finished(state: IslandState) -> void:
 	if _previous != null:
 		gathered = ObstacleRules.collected(_previous, state)
 		steps = JourneyRules.finished(_previous, state)
+	var news: PackedStringArray = HerdRules.news(_previous, state) if _previous != null and state.account.tutorial_done else PackedStringArray()
 	var grown: bool = _previous != null and state.land_step > _previous.land_step
+	var built: PackedStringArray = BuildRules.finished(_previous, state) if _previous != null else PackedStringArray()
+	_drained = BuildRules.drained(_previous, state, Session.server_now()) if _previous != null else PackedStringArray()
 	_previous = state
+	if not built.is_empty() and state.account.tutorial_done:
+		for id: String in built:
+			_buildings[id].finish()
+		var last: BuildingState = state.building(built[-1])
+		_notice.add(I18n.t("ui.wb.job_done", {"job": I18n.t("ui.wb.job.upgrade", {"building": I18n.name_of(Catalog.p1().building(last.type_id).name), "n": str(last.level)})})
+				if built.size() == 1 else I18n.t("ui.wb.jobs_done", {"n": str(built.size())}))
+	for line: String in news:
+		_notice.add(line)
+	if not news.is_empty():
+		AudioManager.play(AudioManager.Cue.CHIRP)
 	if grown:
-		_notice.say(I18n.t("ui.land.done", {"n": str(LandRules.grid(state))}))
+		_notice.add(I18n.t("ui.land.done", {"n": str(LandRules.grid(state))}))
 		AudioManager.play(AudioManager.Cue.BUILD_DONE)
 	if not gathered.is_empty():
-		_notice.say("  ".join(gathered.keys().map(func(id: String) -> String: return "+%s %s" % [I18n.number(gathered[id]), I18n.t("res." + id)])))
+		_notice.add("  ".join(gathered.keys().map(func(id: String) -> String: return "+%s %s" % [I18n.number(gathered[id]), I18n.t("res." + id)])))
 		AudioManager.play(AudioManager.Cue.HARVEST)
 	if not steps.is_empty():
-		_notice.say(I18n.t("ui.journey.done", {"goal": JourneyRules.goal(steps[-1])}))
+		_notice.add(I18n.t("ui.journey.done", {"goal": JourneyRules.goal(steps[-1])}))
 		AudioManager.play(AudioManager.Cue.BUILD_DONE)
 	if landed:
-		_notice.say(ExpeditionRules.result_text(trip, state))
+		_notice.add(ExpeditionRules.result_text(trip, state))
 		AudioManager.play(AudioManager.Cue.HARVEST if trip.cargo > 0 else AudioManager.Cue.BUILD_DONE)
 	if not changed.is_empty():
-		_notice.say(I18n.t("ui.spec.done", {"name": SpecRules.name_of(changed)}))
+		_notice.add(I18n.t("ui.spec.done", {"name": SpecRules.name_of(changed)}))
 		AudioManager.play(AudioManager.Cue.BUILD_DONE)
 	if not done.is_empty():
-		_notice.say(I18n.t("ui.research.finished", {"name": ResearchRules.name_of(done[-1])}))
+		_notice.add(I18n.t("ui.research.finished", {"name": ResearchRules.name_of(done[-1])}))
 		AudioManager.play(AudioManager.Cue.BUILD_DONE)
 
 
@@ -256,19 +278,6 @@ func _sync_buildings(state: IslandState) -> void:
 	_refresh_buildings()
 
 
-func _sync_wild(state: IslandState) -> void:
-	for id: String in _wild.keys():
-		if not state.wild.has(id):
-			_wild[id].queue_free()
-			_wild.erase(id)
-	for id: String in state.wild:
-		if _wild.has(id):
-			_wild[id].refresh(state.wild[id])
-		else:
-			_wild[id] = ObstacleView.new(state.wild[id])
-			_objects.add_child(_wild[id])
-
-
 ## Bong bóng thu hoạch hiện khi đệm đạt nửa sức chứa; Timer chỉ đánh thức đúng lúc kế tiếp có gì đổi.
 func _refresh_buildings() -> void:
 	var state: IslandState = Session.state
@@ -288,7 +297,12 @@ func _refresh_buildings() -> void:
 		var ready: bool = state.account.tutorial_done and ready_at >= 0 and ready_at <= now
 		view.set_bubble(def.produces if def != null and ready else "")
 		if building.type_id == IslandState.NEST and state.account.tutorial_done:
-			view.set_bubble(BuildingView.EGG_READY if HatchRules.ready_count(state, now) > 0 else "")
+			var hatched: int = HatchRules.ready_count(state, now)
+			view.set_bubble(BuildingView.EGG_READY if hatched > 0 else "")
+			if _hatched_before >= 0 and hatched > _hatched_before:
+				_notice.add(I18n.t("ui.hatch.waiting"))
+				AudioManager.play(AudioManager.Cue.CHIRP)
+			_hatched_before = hatched
 			for job: JobState in state.jobs_of(JobState.Kind.INCUBATE):
 				if job.end_at > now and (next == 0 or job.end_at < next):
 					next = job.end_at
@@ -450,6 +464,7 @@ func _on_target(target: WorldTarget) -> void:
 		if target.id == wanted and _step.id != "TUT_006":
 			_send_step("")
 		return
+	_select("")
 	match target.kind:
 		WorldTarget.Kind.BUILDING:
 			var building: BuildingState = Session.state.building(target.id)
@@ -478,6 +493,14 @@ func _on_target(target: WorldTarget) -> void:
 func _show_building(id: String) -> void:
 	_hud.set_bottom_visible(false)
 	_card.show_building(id)
+	_buildings[id].seen()
+	_select(id)
+
+
+## Viền vàng dưới chân công trình đang mở thẻ; mã rỗng thì bỏ viền.
+func _select(id: String) -> void:
+	for other: String in _buildings:
+		_buildings[other].set_selected(other == id)
 
 
 func _on_ground(cell: Vector2i) -> void:
@@ -706,6 +729,7 @@ func _confirm_placing() -> void:
 
 
 func _on_card_closed() -> void:
+	_select("")
 	if _painter != null:
 		_painter.queue_free()
 		_painter = null
@@ -755,6 +779,10 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 	for id: String in receipt.satiety_after:
 		if _dragons.has(id):
 			_dragons[id].eat()
+	if receipt.buildings_collected > 0 and Router.depth() == 0:
+		for i: int in _drained.size():
+			var view: BuildingView = _buildings[_drained[i]]
+			_hud.fly(Catalog.p1().building(view.type_id).produces, _camera.unproject_position(view.bubble_anchor()), i)
 	var text: String = ReceiptText.of(receipt, Session.state)
 	if not text.is_empty():
 		_notice.say(text)

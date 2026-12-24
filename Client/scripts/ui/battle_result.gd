@@ -48,6 +48,8 @@ func rebuild() -> void:
 	_summary(detail)
 	if not _archived and MasteryRules.is_open(Session.state):
 		_learned(detail)
+	if not _archived:
+		_opened(detail)
 	_reacted(detail)
 	detail.add_child(UiKit.panel("CardPanel", _table()))
 	var scroll: ScrollContainer = UiKit.scroll(detail)
@@ -100,6 +102,18 @@ func _learned(content: VBoxContainer) -> void:
 		if dragon != null and Session.state.mastery.has(id) and MasteryRules.level(dragon, Session.state) < MasteryRules.cap(dragon):
 			content.add_child(UiKit.label(I18n.t("ui.mastery.learned", {"n": str(MasteryRules.gain(_battle.win))}), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
 			return
+
+
+## Lên cấp mà mở thêm ô kỹ năng thì nói ngay, vì ô trống không tự lộ ra ngoài hồ sơ rồng.
+func _opened(content: VBoxContainer) -> void:
+	for id: String in _battle.team:
+		var progress: BattleState.DragonProgress = _battle.progress.get(id)
+		var dragon: DragonState = Session.state.dragon(id)
+		if progress == null or dragon == null:
+			continue
+		var slots: int = SkillRules.slots_at(progress.level_after)
+		if slots > SkillRules.slots_at(progress.level_before):
+			content.add_child(UiKit.centred(I18n.t("ui.result.slot_open", {"name": dragon.display_name(I18n.locale), "n": str(slots)}), "NumberLabel"))
 
 
 ## Các phản ứng nguyên tố đội mình đã tạo; trận cũ chưa có thì không hiện gì.

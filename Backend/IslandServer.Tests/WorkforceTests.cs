@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting, Deeper, Studying, Remembering;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting);
+            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: Studying, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting, secondForms: Deeper, history: Remembering);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -99,6 +99,8 @@ internal static class WorkforceTests
         WeeklyEvents(Path.Combine(root, "Sự kiện tuần"));
         HolidaysAndReturns(Path.Combine(root, "Ngày lễ"));
         Evolve(Path.Combine(root, "Tiến hóa"));
+        EvolveAgain(Path.Combine(root, "Tiến hóa bậc 2"));
+        Remembered(Path.Combine(root, "Lịch sử"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
         Crews(Path.Combine(root, "Nhiều thợ"));
@@ -488,6 +490,71 @@ internal static class WorkforceTests
         p.Send(DragonHerd.ReleaseEndpoint, "b", null);
         Require(!p.S.Mastery.Exp.ContainsKey("b") && IslandSnapshotCodec.Decode(Save(p.S)).Dragon("b") == null, "a released dragon leaves nothing behind");
         Console.WriteLine("PASS element mastery and team synergy");
+    }
+
+    /// <summary>The refund history of D11.48: exact amounts, thirty days, fifty lines, and nothing at all while switched off.</summary>
+    static void Remembered(string directory)
+    {
+        using var p = new Player(directory, Start) { Evolving = true, Studying = true };
+        p.Reopen();
+        Prepare(p.S, Start);
+        p.S.Evolution.Enabled = true;
+        void Fill() { foreach (string id in new[] { "food", "wood", "stone", "gold", "crystal" }) p.S.Balances[id] = 1000000; }
+        void CallOff()
+        {
+            Fill();
+            p.Send(BuildingPresenter.UpgradeEndpoint, p.Of("BLD_004").Id);
+            Fill();
+            p.Send(BuildingPresenter.CancelEndpoint, null, $"job_id={p.S.BuildJobOn(p.Of("BLD_004").Id).Id}&preview_id=1");
+        }
+        long Gained(RefundRecord item, string id) => p.S.Balance(id) - 1000000 - item.Amounts.GetValueOrDefault(id);
+        void Paid(string kind, string subject, int level)
+        {
+            var item = p.S.History.Items[^1];
+            Require(item.Kind == kind && item.Subject == subject && item.Level == level && item.At == p.Now && item.Amounts.Count > 0, $"{kind}: {item.Kind} {item.Subject} {item.Level}");
+            Require(new[] { "food", "wood", "stone", "gold", "crystal" }.All(id => Gained(item, id) == 0), kind + " tells exactly what came back");
+        }
+        CallOff();
+        Require(p.S.History.Items.Count == 0 && Save(p.S)[4] < 38, "nothing is written while switched off");
+
+        p.Remembering = true;
+        p.Reopen();
+        byte[] view = IslandSnapshotCodec.EncodeView(p.S);
+        Require(view[4] == 38 && IslandSnapshotCodec.DecodeView(view).History.Enabled && Save(p.S)[4] < 38, "an empty history is not saved");
+        CallOff();
+        Paid(EconomyHistory.Upgrade, "BLD_004", p.Of("BLD_004").Level + 1);
+
+        p.S.Research.Levels["TEC_014"] = 1;
+        p.Send(Specializations.Endpoint, p.Of("BLD_004").Id, "spec=BLD_004_output");
+        p.Send(Specializations.Endpoint, p.Of("BLD_004").Id, "spec=BLD_004_buffer");
+        Fill();
+        p.Send(Specializations.CancelEndpoint, p.Of("BLD_004").Id);
+        Paid(EconomyHistory.Specialize, "BLD_004_buffer", 0);
+
+        var a = p.S.Dragon("a");
+        (a.Level, a.Age) = (20, AgeStage.Adult);
+        var form = Evolution.Nodes[0];
+        Fill();
+        p.Send(Evolution.StartEndpoint, "a", "node=" + form.Id);
+        Fill();
+        p.Send(Evolution.CancelEndpoint, "a");
+        Paid(EconomyHistory.Evolve, form.Id, 0);
+
+        byte[] save = Save(p.S);
+        Require(save[4] == 38 && save.SequenceEqual(Save(IslandSnapshotCodec.Decode(save))), "save v38");
+        long first = p.Now;
+        p.At(first + EconomyHistory.Keep - 1);
+        Require(p.S.History.Items.Count == 3, "kept for thirty days");
+        p.Remembering = false;
+        p.Reopen();
+        p.At(first + EconomyHistory.Keep);
+        Require(p.S.History.Items.Count == 0 && Save(p.S)[4] < 38, "then forgotten, also while switched off");
+        p.S.History.Enabled = true;
+        for (int i = 0; i < EconomyHistory.Max + 5; i++) p.S.History.Refund(p.Now + i, EconomyHistory.Build, "BLD_004", 1, new[] { ("gold", 1L) });
+        Require(p.S.History.Items.Count == EconomyHistory.Max && p.S.History.Items[0].At == p.Now + 5, "the oldest makes room");
+        p.S.History.Refund(p.Now, EconomyHistory.Build, "BLD_004", 1, new[] { ("gold", 0L) });
+        Require(p.S.History.Items.Count == EconomyHistory.Max, "a refund of nothing is no event");
+        Console.WriteLine("PASS refund history");
     }
 
     /// <summary>Elemental statuses and reactions: only when switched on, and each one does what its data says.</summary>
@@ -1982,10 +2049,10 @@ internal static class WorkforceTests
         Queue(z, "QUEUE_FULL");
         p.Send(Evolution.StartEndpoint, z, For(z), "BUSY");
         long gold = p.S.Balance("gold");
-        Require(gold == 50000 - 2 * Evolution.Gold && !p.S.Dragon(y).Evolving, "paid in full, lives as usual");
+        Require(gold == 50000 - 2 * Evolution.Tiers[0].Gold && !p.S.Dragon(y).Evolving, "paid in full, lives as usual");
         p.Send(Evolution.UnqueueEndpoint, z, null, "TARGET_INVALID");
         p.Send(Evolution.UnqueueEndpoint, y);
-        Require(p.S.Balance("gold") == gold + Evolution.Gold, "all of it comes back");
+        Require(p.S.Balance("gold") == gold + Evolution.Tiers[0].Gold, "all of it comes back");
         p.S.Research.Levels["TEC_027"] = 1;
         Queue(y);
         Queue(y, "BUSY");
@@ -1997,7 +2064,7 @@ internal static class WorkforceTests
         p.Evolving = false;
         p.Now = end + 60;
         p.Reopen();
-        Require(p.S.Evolution.DragonId == z && p.S.Evolution.EndAt == end + Evolution.Seconds && p.S.Evolution.Ready.ContainsKey(x) && p.S.Dragon(x).Evolving, "no gap while away");
+        Require(p.S.Evolution.DragonId == z && p.S.Evolution.EndAt == end + Evolution.Tiers[0].Seconds && p.S.Evolution.Ready.ContainsKey(x) && p.S.Dragon(x).Evolving, "no gap while away");
         p.Send(Evolution.CancelEndpoint, x, null, "JOB_FINISHED");
         p.Send(Evolution.ClaimEndpoint, x);
         Require(p.S.Dragon(x).Form != null && p.S.Evolution.DragonId == z && !p.S.Dragon(x).Evolving, "claimed from the side");
@@ -2019,7 +2086,7 @@ internal static class WorkforceTests
         Prepare(p.S, Start);
         var a = p.S.Dragon("a");
         a.Level = 14; a.Exp = 7;
-        Require(node.SpeciesId == a.SpeciesId && node.Branch == "assault" && Evolution.Nodes.Length == 60, "the catalog");
+        Require(node.SpeciesId == a.SpeciesId && node.Branch == "assault" && Evolution.Nodes.Length == 120, "the catalog");
         Go("x", null, "NOT_OWNED");
         Go("a", "EVO_002", "TARGET_INVALID"); // the second tier is not open
         Go("b", null, "TARGET_INVALID"); // of another species
@@ -2036,7 +2103,7 @@ internal static class WorkforceTests
         a.Task = new DragonTask { Kind = "work", EndAt = Start + 100 };
         Go("a", null, "DRAGON_BUSY");
         a.Task = null;
-        p.S.Balances["food"] = Evolution.Food - 1;
+        p.S.Balances["food"] = Evolution.Tiers[0].Food - 1;
         Go("a", null, "INSUFFICIENT");
         p.S.Balances["food"] = 50000;
         Require(Save(p.S)[4] < 18, "an island without one keeps its save version");
@@ -2046,7 +2113,7 @@ internal static class WorkforceTests
         string body = $"{a.Satiety}/{a.Energy}/{a.Health}";
         long gold = p.S.Balance("gold");
         Go("a");
-        Require(p.S.Balance("food") == 50000 - Evolution.Food && p.S.Balance("gold") == gold - Evolution.Gold && a.Evolving, "paid when it starts");
+        Require(p.S.Balance("food") == 50000 - Evolution.Tiers[0].Food && p.S.Balance("gold") == gold - Evolution.Tiers[0].Gold && a.Evolving, "paid when it starts");
         Go("a", null, "BUSY");
         p.S.Dragon("c").Level = 20;
         Go("c", Evolution.Nodes.First(n => n.SpeciesId == "DRG_002" && n.Branch == "assault").Id, "BUSY"); // one on an island
@@ -2056,14 +2123,14 @@ internal static class WorkforceTests
         p.At(p.Now + 3600);
         long food = p.S.Balance("food");
         p.Send(Evolution.CancelEndpoint, "a");
-        Require(p.S.Balance("food") == food + Evolution.Food / 2 && p.S.Balance("gold") == gold - Evolution.Gold / 2 && !a.Evolving && a.Form == null, "half comes back");
+        Require(p.S.Balance("food") == food + Evolution.Tiers[0].Food / 2 && p.S.Balance("gold") == gold - Evolution.Tiers[0].Gold / 2 && !a.Evolving && a.Form == null, "half comes back");
         p.Send(Evolution.CancelEndpoint, "a", null, "TARGET_INVALID");
 
         Go("a");
         byte[] save = Save(p.S);
         Require(save[4] == 19 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v19");
         p.Evolving = false; // one that runs ends with the flag off
-        p.Now += Evolution.Seconds - 1;
+        p.Now += Evolution.Tiers[0].Seconds - 1;
         p.Reopen();
         p.Send(Evolution.ClaimEndpoint, "a", null, "NOT_READY");
         p.At(p.Now + 1);
@@ -2090,6 +2157,96 @@ internal static class WorkforceTests
         view = IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S));
         Require(view.Evolution.Reached.Single() == node.Id, "the book remembers");
         Line(p);
+    }
+
+    /// <summary>The second form: only when switched on, only along the branch, and its bonus adds to the first.</summary>
+    static void EvolveAgain(string directory)
+    {
+        using var p = new Player(directory, Start) { Evolving = true };
+        p.Reopen();
+        Prepare(p.S, Start);
+        var first = Evolution.Nodes[0];
+        var second = Evolution.Nodes.First(n => n.From == first.Id);
+        var other = Evolution.Nodes.First(n => n.Tier == 2 && n.SpeciesId == first.SpeciesId && n.Id != second.Id);
+        var tier = Evolution.Tiers[1];
+        void Go(string error = null, string form = null) => p.Send(Evolution.StartEndpoint, "a", "node=" + (form ?? second.Id), error);
+        DragonState A() => p.S.Dragon("a");
+        void Purse()
+        {
+            (p.S.Balances["food"], p.S.Balances["gold"], p.S.Balances["crystal"]) = (tier.Food, tier.Gold, tier.Crystal);
+        }
+        string Left() => $"{p.S.Balance("food")}/{p.S.Balance("gold")}/{p.S.Balance("crystal")}";
+        p.S.Feeding.Enabled = false;
+        (A().Level, A().Age) = (40, AgeStage.Adult);
+        A().Skills.Clear();
+        p.S.Account.HqLevel = 15;
+        Purse();
+        Go("TARGET_INVALID"); // the first form comes first
+        var battle = new DemoBattle(new BattleOutcome(), P1Rules.Default, 1);
+        var plain = battle.FormationStats(p.S, A());
+        A().Form = first.Id;
+        p.S.Evolution.Reached.Add(first.Id);
+        Go("FEATURE_LOCKED"); // its own switch
+        p.Deeper = true;
+        p.Evolving = false;
+        p.Reopen();
+        Require(!p.S.Evolution.SecondEnabled, "nothing opens without the first tier");
+        p.Evolving = true;
+        p.Reopen();
+        byte[] view = IslandSnapshotCodec.EncodeView(p.S);
+        Require(view[4] == 37 && IslandSnapshotCodec.DecodeView(view).Evolution.SecondEnabled && Save(p.S)[4] < 36, "told to the player, never saved");
+        p.S.Feeding.Enabled = false;
+        Go("TARGET_INVALID", other.Id); // a branch is kept
+        Go("NOT_READY"); // no skill yet
+        var skill = new DragonSkill { Id = "SKL_001", Level = tier.Skill - 1 };
+        A().Skills.Add(skill);
+        Go("NOT_READY");
+        skill.Level = tier.Skill;
+        A().Level = tier.Level - 1;
+        Go("NOT_READY");
+        A().Level = 40;
+        A().Age = AgeStage.Juvenile;
+        Go("NOT_READY");
+        A().Age = AgeStage.Adult;
+        p.S.Account.HqLevel = tier.Hq - 1;
+        Go("HQ_LOCKED");
+        p.S.Account.HqLevel = 15;
+        p.S.Balances["crystal"] = tier.Crystal - 1;
+        Go("INSUFFICIENT");
+        Purse();
+        Go();
+        Require(Left() == "0/0/0" && p.S.Evolution.EndAt == p.Now + 43200 && A().Evolving && A().Form == first.Id, "paid, twelve hours: " + Left());
+        byte[] save = Save(p.S);
+        Require(save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "saved while it runs");
+        p.Send(Evolution.CancelEndpoint, "a");
+        Require(Left() == "6000/3000/100" && A().Form == first.Id && !A().Evolving, "half comes back, the first form stays: " + Left());
+
+        // In line behind another one, then out again with all of it.
+        var c = p.S.Dragon("c");
+        (c.Level, c.Age, c.Form) = (20, AgeStage.Adult, null);
+        var way = Evolution.Nodes.First(n => n.SpeciesId == c.SpeciesId && n.Tier == 1 && Genome.Of(c, n.Locus) >= n.Least);
+        p.S.Balances["food"] = p.S.Balances["gold"] = 50000;
+        p.Send(Evolution.StartEndpoint, "c", "node=" + way.Id);
+        Purse();
+        p.Send(Evolution.QueueEndpoint, "a", "node=" + second.Id);
+        Require(Left() == "0/0/0" && !A().Evolving, "waits, paid");
+        p.Send(Evolution.UnqueueEndpoint, "a");
+        Require(Left() == "12000/6000/200", "all of it comes back: " + Left());
+        p.Send(Evolution.QueueEndpoint, "a", "node=" + second.Id);
+        p.Deeper = false; // paid ones still go on
+        p.At(p.S.Evolution.EndAt);
+        Require(p.S.Evolution.DragonId == "a" && p.S.Evolution.Ready.ContainsKey("c"), "its turn");
+        p.Now = p.S.Evolution.EndAt;
+        p.Reopen();
+        p.Send(Evolution.ClaimEndpoint, "a");
+        Require(A().Form == second.Id && A().Level == 40 && A().Skills.Count == 1, "a new form, the same dragon");
+        Require(DemoBattleXp.Plan(A(), int.MaxValue).level == 44 && Mastery.Cap(A()) == 8, "two more levels and one more mastery each time");
+        var strong = battle.FormationStats(p.S, A());
+        Require(strong == (plain.hp + plain.hp * 12 / 100, plain.atk + plain.atk * 32 / 100, plain.def + plain.def * 8 / 100), $"{plain} became {strong}");
+        Go("TARGET_INVALID", first.Id);
+        p.Reopen();
+        Require(A().Form == second.Id && p.S.Evolution.Reached.Contains(first.Id) && p.S.Evolution.Reached.Contains(second.Id), "both pages of the book stay");
+        Console.WriteLine("PASS second evolutions");
     }
 
     /// <summary>One jump over four days gives the same island as looking in every few minutes.</summary>
