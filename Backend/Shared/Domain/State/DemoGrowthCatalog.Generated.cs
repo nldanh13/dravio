@@ -22,6 +22,9 @@ namespace Dravio.Domain.State
         internal const int RotateMin = 60;
         internal const int BabyPercent = 50;
         internal const int JuvenilePercent = 75;
+        internal const int FeedBelow = 25;
+        internal const int FeedTo = 75;
+        internal const int FeedReservePercent = 20;
 
         internal static (int baby, int juvenile, int workingLoss) Size(string size) => size switch
         {

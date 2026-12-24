@@ -53,6 +53,7 @@ internal static class WorkforceTests
         s.Jobs.Clear();
         s.Account.TutorialDone = true;
         s.Account.BuildersOwned = 3;
+        s.Feeding.Enabled = false; // these tests set hunger themselves
         s.Buildings.First(b => b.TypeId == BuildingCatalog.Hq).Level = s.Account.HqLevel = 15;
         s.Dragons.Clear();
         foreach (var (id, species) in new[] { ("a", "DRG_001"), ("b", "DRG_003"), ("c", "DRG_002") })
@@ -79,6 +80,7 @@ internal static class WorkforceTests
     {
         Commands(Path.Combine(root, "Giao việc"));
         Shifts(Path.Combine(root, "Ca làm"));
+        Meals(Path.Combine(root, "Tự ăn"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
         SameAwayAsWatching(root);
@@ -93,7 +95,7 @@ internal static class WorkforceTests
         var farm = p.Of("BLD_004");
         string F = farm.Id, G = p.Of("BLD_005").Id;
         long plain = farm.RatePerHourMilli;
-        Require(IslandSnapshotCodec.Encode(p.S)[4] == 2, "an island without helpers keeps its save version");
+        Require(Save(p.S)[4] == 2, "an island without helpers keeps its save version");
         p.Assign("nobody", F, "NOT_OWNED");
         p.Assign("a", "nowhere", "TARGET_INVALID");
         p.Assign("a", p.Of(BuildingCatalog.Hq).Id, "TARGET_INVALID");
@@ -117,7 +119,7 @@ internal static class WorkforceTests
         p.Assign("b", F); // replaces a
         Require(p.S.Dragon("a").Task == null && p.S.Dragon("b").Task.BuildingId == F &&
             p.Of("BLD_004").RatePerHourMilli == plain * 140 / 100, "one dragon a building");
-        byte[] save = IslandSnapshotCodec.Encode(p.S);
+        byte[] save = Save(p.S);
         Require(save[4] == 8 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v8");
         using (var data = new MemoryStream())
         {
@@ -214,6 +216,94 @@ internal static class WorkforceTests
         Require(p.S.Dragon("a").Task == null && p.S.Work.Posts[F].DragonId == null && p.Of("BLD_004").RatePerHourMilli == plain, "starving");
     }
 
+    static byte[] Save(IslandState s)
+    {
+        bool feeding = s.Feeding.Enabled;
+        s.Feeding.Enabled = true;
+        byte[] save = IslandSnapshotCodec.Encode(s);
+        s.Feeding.Enabled = feeding;
+        return save;
+    }
+
+    /// <summary>The herd eats by itself: at the same second whether or not anyone watches, and never from the reserve.</summary>
+    static void Meals(string directory)
+    {
+        Player Begin(string name)
+        {
+            var p = new Player(Path.Combine(directory, name), Start);
+            Prepare(p.S, Start);
+            p.S.Feeding.Enabled = true;
+            return p;
+        }
+        void Set(Player p, string payload, string error = null) => p.Send(AutoFeed.Endpoint, null, payload, error);
+        string Herd(Player p) => p.S.Balance("food") + " " + string.Join(" ", p.S.Dragons.Select(d => $"{d.Id}:{d.Satiety}/{d.Energy}/{d.Health}"));
+
+        // An idle dragon loses a point an hour: hungry at 24 after 76 hours, then eats 51 points of 3 food.
+        using (var p = Begin("Một lần"))
+        {
+            p.S.Buildings.RemoveAll(b => b.TypeId == BuildingCatalog.Warehouse);
+            long reserve = AutoFeed.Reserve(p.S);
+            Require(reserve == P1Rules.Default.ProtectionBase["food"] / 5, "a fifth of the protected food");
+            p.S.Balances["food"] = 10000 + reserve;
+            p.At(Start + 75 * Hour);
+            Require(p.S.Dragons.All(d => d.Satiety == 25) && p.S.Balance("food") == 10000 + reserve, "not hungry yet: " + Herd(p));
+            p.At(Start + 76 * Hour);
+            Require(p.S.Dragons.All(d => d.Satiety == 75) && p.S.Balance("food") == 10000 + reserve - 3 * 51 * 3, "fed: " + Herd(p));
+            Require(IslandSnapshotCodec.Encode(p.S)[4] == 2, "the usual settings keep the save version");
+
+            // Short of food: the starving one first, then the working one, and the reserve stays.
+            p.S.Balances["food"] = reserve + 200;
+            DemoGrowth.SetSatiety(p.S.Dragon("a"), 20);
+            DemoGrowth.SetSatiety(p.S.Dragon("b"), 9);
+            DemoGrowth.SetSatiety(p.S.Dragon("c"), 100);
+            p.At(p.Now + 1);
+            Require(p.S.Dragon("b").Satiety == 75 && p.S.Dragon("a").Satiety == 20 && p.S.Balance("food") == reserve + 2, "starving first: " + Herd(p));
+            p.At(p.Now + 30 * Hour);
+            Require(p.S.Dragon("a").Satiety == 0 && p.S.Balance("food") == reserve + 2, "never the reserve: " + Herd(p));
+            p.S.Balances["food"] += 1000;
+            p.At(p.Now + 1);
+            Require(p.S.Dragon("a").Satiety == 75, "eats as soon as there is food");
+            p.S.Dragon("a").Growth = null;
+            DemoGrowth.SetSatiety(p.S.Dragon("a"), 5);
+            p.At(p.Now + 1); // a dragon outside the growth clock never gets hungry by itself
+            Require(p.S.Dragon("a").Satiety == 5, "untracked");
+        }
+
+        using (var p = Begin("Cài đặt"))
+        {
+            foreach (string bad in new[] { null, "", "enabled=1", "enabled=2&below=25&to=75", "enabled=1&below=9&to=75", "enabled=1&below=51&to=75",
+                "enabled=1&below=25&to=49", "enabled=1&below=25&to=101", "enabled=1&below=50&to=50", "enabled=1&below=-25&to=75", "below=25&enabled=1&to=75" })
+                Set(p, bad, "INVALID_QUANTITY");
+            Set(p, "enabled=1&below=50&to=100");
+            p.Reopen();
+            Require((p.S.Feeding.Enabled, p.S.Feeding.Below, p.S.Feeding.To) == (true, 50, 100), "kept");
+            byte[] save = IslandSnapshotCodec.Encode(p.S);
+            Require(save[4] == 10 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v10");
+            p.At(Start + 51 * Hour);
+            Require(p.S.Dragons.All(d => d.Satiety == 100), "own numbers: " + Herd(p));
+            Set(p, "enabled=0&below=25&to=75");
+            p.At(p.Now + 90 * Hour);
+            Require(p.S.Dragons.All(d => d.Satiety == 10), "switched off: " + Herd(p));
+        }
+
+        // Ten working days: many visits and one visit end the same, and nobody ever works hungry.
+        string Ten(string name, long step)
+        {
+            using var p = Begin(name);
+            foreach (string type in new[] { "BLD_004", "BLD_005" }) p.Of(type).BufferCap = 1_000_000;
+            p.Assign("a", p.Of("BLD_004").Id);
+            p.Assign("b", p.Of("BLD_005").Id);
+            for (long end = Start + 240 * Hour; p.Now < end;)
+            {
+                p.At(Math.Min(end, p.Now + step));
+                Require(p.S.Dragons.All(d => d.Satiety >= 25), "hungry with food in store: " + Herd(p));
+            }
+            return Herd(p) + " " + string.Join(" ", p.S.Work.Posts.Values.Select(x => x.DragonId + x.Bonus)) + " " + BuildingPresenter.BufferNow(p.Of("BLD_004"), p.Now);
+        }
+        string away = Ten("Mười ngày, đi vắng", 240 * Hour), watching = Ten("Mười ngày, ngồi xem", 1201);
+        Require(away == watching, away + " is not " + watching);
+    }
+
     static void Herd(string directory)
     {
         using var p = new Player(directory, Start);
@@ -304,7 +394,7 @@ internal static class WorkforceTests
         const long shift = 80 * Hour / 6;
         Require(p.S.Dragon("a").Task.EndAt == p.Now + shift && Job().EndAt == p.Now + alone - shift / 5, "20% for one shift");
         p.Assign("a", F, "DRAGON_BUSY");
-        byte[] save = IslandSnapshotCodec.Encode(p.S);
+        byte[] save = Save(p.S);
         Require(save[4] == 9 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v9");
         p.Reopen();
 

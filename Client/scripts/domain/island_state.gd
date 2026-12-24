@@ -41,6 +41,10 @@ var specs: Dictionary[String, BuildingSpec] = {}
 var work_posts: Dictionary[String, WorkPost] = {}
 ## Việc xây đang có rồng giúp, theo mã công trình.
 var work_projects: Dictionary[String, WorkPost] = {}
+## Cài đặt tự cho ăn. Máy chủ chỉ gửi khi khác mặc định trong GameData.
+var feed_enabled: bool = true
+var feed_below: int = int(Catalog.p1().rules["auto_feed"]["below"])
+var feed_to: int = int(Catalog.p1().rules["auto_feed"]["to"])
 
 
 func balance(resource: String) -> int:

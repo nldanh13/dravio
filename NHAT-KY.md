@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Đàn rồng tự ăn
+
+- Rồng trên đảo tự ăn khi độ no dưới 25, ăn tới 75, đúng giờ cả lúc đi vắng (D06-Detail §2.4). Bật sẵn cho mọi đảo. Mỗi điểm no tốn 1, 2 hoặc 3 thức ăn theo tuổi, như cho ăn tay.
+- Luôn chừa lại 20% ngưỡng bảo vệ thức ăn. Thiếu thức ăn thì rồng kiệt sức ăn trước, rồi rồng đói, rồng đang làm việc, rồng non, còn lại.
+- Danh sách rồng có nút "Tự cho ăn" để chỉnh hai mức hoặc tắt (S32 §2.7). Rồng trong Khu bảo tồn không ăn. Tự ăn không cho kinh nghiệm và không tính vào nhiệm vụ cho ăn.
+- Bản lưu lên phiên bản 10 khi cài đặt khác mặc định.
+
 ## 24/12/2026 · Hành trình đầu tiên
 
 - Sau hướng dẫn, đảo luôn chỉ một mục tiêu kế tiếp trong mười mục tiêu (D02-Tutorial-Detail §4, S04 §5): dòng chữ góc trái dưới khi không có việc gấp, và một dòng có phần thưởng, nút Đi tới trong "Việc cần làm". Máy chủ đã có luật này từ trước, nay client Godot mới hiện ra.

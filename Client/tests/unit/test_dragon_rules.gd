@@ -238,6 +238,20 @@ func test_release() -> void:
 	equal(RosterRules.represent_wait(state, NOW), RosterRules.REPRESENT_WAIT - 60)
 
 
+func test_auto_feed() -> void:
+	var state: IslandState = _state()
+	equal([state.feed_enabled, state.feed_below, state.feed_to], [true, 25, 75])
+	state.buildings.clear()
+	equal(FeedRules.reserve(state), 200)
+	var store: BuildingState = BuildingState.new()
+	store.type_id = "BLD_008"
+	store.level = 2
+	state.buildings.append(store)
+	equal(FeedRules.reserve(state), 470)
+	equal([FeedRules.least_to(25), FeedRules.least_to(50)], [50, 55])
+	equal(FeedRules.payload(false, 30, 80), "enabled=0&below=30&to=80")
+
+
 func test_number_text() -> void:
 	equal([I18n.duration(45), I18n.duration(300), I18n.duration(330), I18n.duration(7200)], ["45s", "5p", "5p 30s", "2g 0p"])
 	equal([I18n.decimal(1.5), I18n.decimal(10.0), I18n.decimal(1.65)], ["1,5", "10", "1,65"])

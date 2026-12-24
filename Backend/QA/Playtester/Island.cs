@@ -237,6 +237,24 @@ internal sealed class Island : IDisposable
                 Bad("OBS_002 completed before deadline", after.Now.ToString());
             gold["wood"] = gold.GetValueOrDefault("wood") + 100;
         }
+        // Meals the herd took by itself carry no receipt. Fullness says how much must have been eaten and how much can have been.
+        long eaten = before.State.Balance("food") + gold.GetValueOrDefault("food") - s.Balance("food");
+        if (eaten > 0 && before.State.Account.TutorialDone && before.State.Feeding.Enabled)
+        {
+            long least = 0, most = 0, hours = (after.Now - before.Now) / 3600 + 1;
+            foreach (var old in before.State.Dragons.Where(DemoGrowth.IsTracked))
+            {
+                var d = s.AnyDragon(old.Id);
+                bool fedByHand = fresh && after.Receipt.SatietyAfter.ContainsKey(old.Id);
+                int rise = d == null || fedByHand ? 0 : d.Satiety - old.Satiety;
+                least += Math.Max(0, rise) * Rules.FoodPerPoint(old.Age);
+                // A dragon loses at most four points an hour, and a visit can start with a hungry one.
+                most += Math.Max(0, (fedByHand || d == null ? 100 : rise) + 4 * hours) * Rules.FoodPerPoint(d?.Age ?? old.Age);
+            }
+            if (eaten < least || eaten > most || s.Balance("food") < AutoFeed.Reserve(before.State) && gold.GetValueOrDefault("food") >= 0)
+                Bad("Rồng tự ăn sai phần", $"đã trừ {eaten}, phải từ {least} tới {most}, còn {s.Balance("food")}");
+            gold["food"] = gold.GetValueOrDefault("food") - eaten;
+        }
         Compare("Sổ tài nguyên lệch (cộng trùng hoặc mất)", before.State.Balances, s.Balances, gold);
         Compare("Sổ vật phẩm lệch (cộng trùng hoặc mất)", before.State.Inventory, s.Inventory,
             fresh ? after.Receipt.ItemDelta : new Dictionary<string, long>());

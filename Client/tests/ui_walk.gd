@@ -468,6 +468,7 @@ func _specialize() -> void:
 	await _help_farm(farm)
 	await _help_builders()
 	await _say_goodbye()
+	await _auto_feed()
 	Session.send(ResearchRules.START, "", "slot=0&tech=TEC_018&level=1")
 	await _until(func() -> bool: return not ResearchRules.slots(Session.state)[0].is_idle(), "Research did not start")
 	before = Session.state.balance("gold")
@@ -692,6 +693,37 @@ func _say_goodbye() -> void:
 	await _shot("represent_wait")
 	if _find(_is_button.bind(I18n.t("ui.represent.set"))) != null:
 		_fail("The representative can change only once a day")
+	Router.clear()
+
+
+## Đàn rồng tự ăn: chỉnh hai mức rồi lưu, tắt rồi bật lại.
+func _auto_feed() -> void:
+	for dragon: DragonState in Session.state.dragons:
+		if dragon.satiety < Session.state.feed_below:
+			_fail("%s is hungry with food in store" % dragon.id)
+	Router.open("dragons")
+	await _wait(0.4)
+	await _shot("feed_list")
+	await _press(I18n.t("ui.feed.open_on"))
+	await _wait(0.4)
+	await _shot("feed")
+	var slider: HSlider = _find(func(node: Node) -> bool: return node is HSlider)
+	await _tap(slider.get_global_rect().get_center() + Vector2(slider.size.x * 0.47, 0))
+	await _wait(0.2)
+	await _shot("feed_changed")
+	await _press(I18n.t("ui.feed.save"))
+	await _until(func() -> bool: return Session.state.feed_below == 50 and Session.state.feed_to == 75, "The feeding levels were not saved")
+	await _wait(0.4)
+	await _press(I18n.t("ui.feed.open_on"))
+	await _wait(0.4)
+	var toggle: ToggleSwitch = _find(func(node: Node) -> bool: return node is ToggleSwitch)
+	await _tap(toggle.get_global_rect().get_center())
+	await _wait(0.3)
+	await _shot("feed_off")
+	await _press(I18n.t("ui.feed.save"))
+	await _until(func() -> bool: return not Session.state.feed_enabled, "Automatic feeding was not switched off")
+	await _wait(0.4)
+	await _shot("feed_list_off")
 	Router.clear()
 
 

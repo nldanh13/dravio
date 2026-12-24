@@ -66,6 +66,9 @@ func _head(state: IslandState) -> Control:
 			food += dragon.feed_cost()
 	if food > 0 and _tab != "preserved":
 		line.add_child(UiKit.button(I18n.t("ui.dlist.feed_all", {"food": I18n.number(food)}), Session.send.bind(TodoRules.FEED_ALL, "", "")))
+	elif _tab != "preserved":
+		var auto: Button = UiKit.button(I18n.t("ui.feed.open_on" if state.feed_enabled else "ui.feed.open_off"), Router.open.bind("auto_feed"))
+		line.add_child(UiKit.flexible(auto, 200))
 	return line
 
 
