@@ -19,6 +19,8 @@ func test_screens_in_both_languages() -> void:
 		_check_screen(CraftScreen.new(), {})
 		_check_screen(CraftScreen.new(), {"recipe": "REC_001"})
 		_check_screen(MailScreen.new(), {})
+		_check_screen(FaqScreen.new(), {})
+		_check_screen(SettingsScreen.new(), {})
 		_check_screen(DragonListScreen.new(), {})
 		_check_screen(DragonListScreen.new(), {"species": "DRG_010"})
 		_check_screen(DragonScreen.new(), {"id": "DRG_P1"})
@@ -144,6 +146,21 @@ func _check_evolution() -> void:
 	state.evolution_enabled = false
 
 
+## Hộp tìm và lọc, rồi danh sách khi không con nào khớp.
+func _check_filter() -> void:
+	var list: DragonListScreen = DragonListScreen.new()
+	_host.add_child(list)
+	list.open_dialog(list._draw_filter)
+	_check_window(list, "herd filter")
+	check(list._dialog.get_child(1).get_combined_minimum_size().x <= 1240.0, "the filter box is too wide")
+	DragonListScreen._filter.query = "zzz"
+	list.close_dialog()
+	_check_window(list, "herd without a match")
+	list._clear_filter()
+	equal(DragonListScreen._filter.count(), 0)
+	list.free()
+
+
 func _check_every_screen() -> void:
 	for locale: String in I18n.LOCALES:
 		I18n.set_language(locale)
@@ -151,6 +168,7 @@ func _check_every_screen() -> void:
 				BagScreen.new(), CodexScreen.new(), HatchScreen.new(), BreedScreen.new(), CraftScreen.new(), MailScreen.new(), DragonListScreen.new(), LeaderScreen.new()] as Array[GameWindow]:
 			_check_screen(screen, {})
 		_check_evolution()
+		_check_filter()
 		for tab: String in QuestScreen.TABS:
 			var quests: QuestScreen = QuestScreen.new()
 			quests._tab = tab
@@ -246,6 +264,14 @@ func test_every_choice_can_be_picked() -> void:
 	for species: Catalog.Species in Catalog.p1().species_list:
 		codex._pick(species.id)
 		_check_window(codex, "codex " + species.id)
+	Session.state.evolution_enabled = true
+	Session.state.codex_forms["EVO_001"] = true
+	codex._set_tab("forms")
+	for node: Catalog.Evolution in Catalog.p1().evolutions.slice(0, 6):
+		codex._pick_form(node.id)
+		_check_window(codex, "codex form " + node.id)
+	Session.state.codex_forms.clear()
+	Session.state.evolution_enabled = false
 	var profile: DragonScreen = DragonScreen.new()
 	profile.args = {"id": "DRG_A4", "tab": "gear"}
 	_host.add_child(profile)
@@ -321,6 +347,10 @@ func test_an_unknown_species_stays_secret() -> void:
 	_host.add_child(codex)
 	codex._pick("DRG_030")
 	var texts: PackedStringArray = _texts(codex)
+	Session.state.evolution_enabled = true
+	codex._set_tab("forms")
+	texts.append_array(_texts(codex))
+	Session.state.evolution_enabled = false
 	for species: Catalog.Species in Catalog.p1().species_list:
 		if CodexRules.status(species.id, Session.state) == CodexRules.Status.UNKNOWN:
 			for text: String in texts:

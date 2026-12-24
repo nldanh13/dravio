@@ -111,6 +111,25 @@ static func equip_block(dragon: DragonState, def: Catalog.Gear) -> String:
 	return I18n.error_text("BUSY") if dragon.evolving else ""
 
 
+## Món mới nhất thuộc loại này chưa ai mặc, null nếu không có.
+static func spare(state: IslandState, def_id: String) -> GearState:
+	for i: int in range(state.gear.size() - 1, -1, -1):
+		if state.gear[i].def_id == def_id and state.gear[i].dragon_id.is_empty():
+			return state.gear[i]
+	return null
+
+
+## Rồng mặc được món này đứng trước, chưa có gì ở ô đó thì trước nữa.
+static func wearers(state: IslandState, def: Catalog.Gear) -> Array[DragonState]:
+	var out: Array[DragonState] = state.dragons.duplicate()
+	var rank: Dictionary[String, int] = {}
+	for i: int in out.size():
+		var order: int = 2 if not equip_block(out[i], def).is_empty() else 1 if worn(state, out[i].id, def.slot) != null else 0
+		rank[out[i].id] = order * out.size() + i
+	out.sort_custom(func(a: DragonState, b: DragonState) -> bool: return rank[a.id] < rank[b.id])
+	return out
+
+
 static func equip_payload(dragon: DragonState, gear: GearState, def: Catalog.Gear) -> String:
 	return "dragon_id=%s&gear_id=%s&slot=%s" % [dragon.id, gear.id, def.slot]
 

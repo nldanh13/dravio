@@ -62,7 +62,7 @@ namespace Dravio.UI.Navigation
             !reply.State.Decor.Enabled && !reply.State.Genome.Enabled && !reply.State.StoryEnabled &&
             !reply.State.Evolution.Enabled && !reply.State.AchievementsEnabled &&
             !reply.State.EventsEnabled && !reply.State.Forge.Enabled && !reply.State.ScrollsEnabled &&
-            !reply.State.MoreWeekly && !reply.State.Festival.Enabled && !reply.State.Layouts.Enabled;
+            !reply.State.MoreWeekly && !reply.State.Festival.Enabled && !reply.State.Layouts.Enabled && !reply.State.Mastery.Enabled;
 
         public static IslandConnection ForRealm(string url, string token, string socialUrl)
         {

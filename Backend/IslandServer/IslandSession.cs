@@ -29,7 +29,8 @@ namespace Dravio.IslandServer
 
         internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null,
             bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null, bool? achievements = null,
-            bool? events = null, bool? forge = null, bool? scrolls = null, bool? weekly = null, bool? festivals = null, bool? layouts = null, bool p1Only = false)
+            bool? events = null, bool? forge = null, bool? scrolls = null, bool? weekly = null, bool? festivals = null,
+            bool? layouts = null, bool? mastery = null, bool p1Only = false)
         {
             // P1 isolation takes precedence over inherited options in both worker entry points.
             bool Enabled(bool? option, string name) =>
@@ -60,6 +61,7 @@ namespace Dravio.IslandServer
                 _island.Research.Enabled = Enabled(research, "DRAVIO_RESEARCH");
                 _island.Decor.Enabled = Enabled(decorations, "DRAVIO_DECORATIONS");
                 _island.Layouts.Enabled = Enabled(layouts, "DRAVIO_LAYOUTS");
+                _island.Mastery.Enabled = Enabled(mastery, "DRAVIO_MASTERY");
                 _island.Genome.Enabled = Enabled(genetics, "DRAVIO_GENETICS");
                 _island.StoryEnabled = Enabled(story, "DRAVIO_STORY");
                 _island.Evolution.Enabled = Enabled(evolution, "DRAVIO_EVOLUTION");
@@ -173,7 +175,7 @@ namespace Dravio.IslandServer
                     else if (q.Endpoint.StartsWith("mission.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith("core.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal) ||
-                        q.Endpoint is IslandLayout.MoveEndpoint or DragonNames.Endpoint or FreeFinish.BuildEndpoint or Specializations.Endpoint or Specializations.CancelEndpoint ||
+                        q.Endpoint is IslandLayout.MoveEndpoint or DragonNames.Endpoint or FreeFinish.BuildEndpoint or Specializations.Endpoint or Specializations.CancelEndpoint or Letters.TidyEndpoint ||
                         Workforce.Handles(q.Endpoint) || DragonHerd.Handles(q.Endpoint) || q.Endpoint == AutoFeed.Endpoint || q.Endpoint == JourneyPresenter.Tree && q.Target != null ||
                         q.Endpoint == Roads.PlaceEndpoint && q.Payload != null || q.Endpoint == Roads.RemoveEndpoint || q.Endpoint == Land.Endpoint || Decorations.Handles(q.Endpoint) || Layouts.Handles(q.Endpoint) || q.Endpoint == Genome.StudyEndpoint || Evolution.Handles(q.Endpoint) || Achievements.Handles(q.Endpoint) || Festivals.Handles(q.Endpoint) || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
                     {
@@ -185,6 +187,8 @@ namespace Dravio.IslandServer
                             ? IslandLayout.Move(_island, q.Target, q.Payload)
                             : q.Endpoint == DragonNames.Endpoint
                             ? DragonNames.Rename(_island, q.Target, q.Payload)
+                            : q.Endpoint == Letters.TidyEndpoint
+                            ? Letters.Tidy(_island)
                             : q.Endpoint == FreeFinish.BuildEndpoint
                             ? FreeFinish.Execute(_island, q.Target, _now)
                             : q.Endpoint == JourneyPresenter.Tree
@@ -200,7 +204,7 @@ namespace Dravio.IslandServer
                             : Festivals.Handles(q.Endpoint)
                             ? Festivals.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
                             : Layouts.Handles(q.Endpoint)
-                            ? _island.Layouts.Execute(_island, q.Endpoint, q.Target, _now)
+                            ? _island.Layouts.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
                             : Decorations.Handles(q.Endpoint)
                             ? _island.Decor.Execute(_island, q.Endpoint, q.Target, q.Payload)
                             : q.Endpoint is Roads.PlaceEndpoint or Roads.RemoveEndpoint
@@ -208,7 +212,7 @@ namespace Dravio.IslandServer
                             : q.Endpoint == AutoFeed.Endpoint
                             ? _island.Feeding.Execute(_island, q.Payload)
                             : DragonHerd.Handles(q.Endpoint)
-                            ? DragonHerd.Execute(_island, q.Endpoint, q.Target, _now, gains)
+                            ? DragonHerd.Execute(_island, q.Endpoint, q.Target, q.Payload, _now, gains)
                             : Workforce.Handles(q.Endpoint)
                             ? _island.Work.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
                             : q.Endpoint is Specializations.Endpoint or Specializations.CancelEndpoint
@@ -281,6 +285,7 @@ namespace Dravio.IslandServer
                 }
             }
             if (write) Persist();
+            DemoBattle.Describe(_island, P1Rules.Default); // for the reply only: rebuilt every time
             return new IslandReply
             {
                 State = _island, Receipt = receipt, Now = _now, Sequence = _sequence,

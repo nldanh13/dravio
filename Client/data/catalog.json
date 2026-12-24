@@ -1616,7 +1616,8 @@
      },
      "seconds": 180,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 1000
     },
     {
      "min_hq": 2,
@@ -1626,7 +1627,8 @@
      },
      "seconds": 225,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 1350
     },
     {
      "min_hq": 3,
@@ -1636,7 +1638,8 @@
      },
      "seconds": 282,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 1822
     },
     {
      "min_hq": 4,
@@ -1646,7 +1649,8 @@
      },
      "seconds": 352,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 2460
     },
     {
      "min_hq": 5,
@@ -1656,7 +1660,8 @@
      },
      "seconds": 440,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 3321
     },
     {
      "min_hq": 6,
@@ -1666,7 +1671,8 @@
      },
      "seconds": 550,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 4484
     },
     {
      "min_hq": 7,
@@ -1676,7 +1682,8 @@
      },
      "seconds": 687,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 6053
     },
     {
      "min_hq": 8,
@@ -1686,7 +1693,8 @@
      },
      "seconds": 859,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 8172
     },
     {
      "min_hq": 9,
@@ -1696,7 +1704,8 @@
      },
      "seconds": 1073,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 11032
     },
     {
      "min_hq": 10,
@@ -1706,7 +1715,8 @@
      },
      "seconds": 1342,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 14893
     },
     {
      "min_hq": 11,
@@ -1716,7 +1726,8 @@
      },
      "seconds": 1677,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 20106
     },
     {
      "min_hq": 12,
@@ -1726,7 +1737,8 @@
      },
      "seconds": 2096,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 27143
     },
     {
      "min_hq": 13,
@@ -1736,7 +1748,8 @@
      },
      "seconds": 2620,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 36644
     },
     {
      "min_hq": 14,
@@ -1746,7 +1759,8 @@
      },
      "seconds": 3275,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 49469
     },
     {
      "min_hq": 15,
@@ -1756,7 +1770,8 @@
      },
      "seconds": 4093,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 66784
     },
     {
      "min_hq": 16,
@@ -1766,7 +1781,8 @@
      },
      "seconds": 5116,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 90158
     },
     {
      "min_hq": 17,
@@ -1776,7 +1792,8 @@
      },
      "seconds": 6395,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 121713
     },
     {
      "min_hq": 18,
@@ -1786,7 +1803,8 @@
      },
      "seconds": 7994,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 164313
     },
     {
      "min_hq": 19,
@@ -1796,7 +1814,8 @@
      },
      "seconds": 9993,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 221823
     },
     {
      "min_hq": 20,
@@ -1806,7 +1825,8 @@
      },
      "seconds": 12491,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 299461
     },
     {
      "min_hq": 21,
@@ -1816,7 +1836,8 @@
      },
      "seconds": 15613,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 404273
     },
     {
      "min_hq": 22,
@@ -1826,7 +1847,8 @@
      },
      "seconds": 19516,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 545769
     },
     {
      "min_hq": 23,
@@ -1836,7 +1858,8 @@
      },
      "seconds": 24395,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 736788
     },
     {
      "min_hq": 24,
@@ -1846,7 +1869,8 @@
      },
      "seconds": 30494,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 994664
     },
     {
      "min_hq": 25,
@@ -1856,7 +1880,8 @@
      },
      "seconds": 38117,
      "rate": 0,
-     "capacity": 0
+     "capacity": 0,
+     "protection": 1342797
     }
    ]
   },
@@ -13608,6 +13633,45 @@
   200,
   600
  ],
+ "mastery": {
+  "exp": [
+   100,
+   400,
+   900,
+   1600,
+   2500,
+   3600,
+   4900,
+   6400,
+   8100,
+   10000
+  ],
+  "bonus": [
+   0,
+   2,
+   4,
+   6,
+   8,
+   10,
+   12,
+   14,
+   16,
+   18,
+   20
+  ],
+  "base": 6,
+  "max": 10,
+  "win": 10,
+  "loss": 4,
+  "synergy": [
+   0,
+   0,
+   3,
+   5,
+   6,
+   6
+  ]
+ },
  "layouts": {
   "hq": [
    1,

@@ -28,6 +28,8 @@ namespace Dravio.Domain.Fixtures
             public string DodgeSkill;
             public Move Reflect;
             public bool Boss;
+            public (int hp, int atk, int def) Body, Geared; // where a dragon's numbers come from, shown in its profile
+            public int Affinity; // D09 mastery and synergy, percent on the elemental share
             public int Resist; // D12 research, against every element
             public Unit Target;
             public readonly List<Move> Moves = new List<Move>();
@@ -97,6 +99,31 @@ namespace Dravio.Domain.Fixtures
             return (unit.Max, unit.Attack(0), unit.Defense(0));
         }
 
+        /// <summary>
+        /// Writes what each grown dragon would bring to a battle right now, read by the same
+        /// code that fights it. Babies do not fight, so they have no numbers.
+        /// </summary>
+        internal static void Describe(IslandState island, P1Rules rules)
+        {
+            var battle = new DemoBattle(new BattleOutcome(), rules, 0u);
+            foreach (var d in island.Dragons) d.Stats = battle.Describe(island, d);
+            foreach (var d in island.Preserved) d.Stats = battle.Describe(island, d);
+        }
+
+        CombatStats Describe(IslandState island, DragonState d)
+        {
+            if (d.Age == AgeStage.Baby || !Catalog.Stats.ContainsKey(d.SpeciesId)) return null;
+            var unit = Create(island, d.SpeciesId, d.Level, d.ElementPrimary, 0, null, d);
+            return new CombatStats
+            {
+                Hp = unit.Max, Atk = unit.Attack(0), Def = unit.Defense(0),
+                Spd = (60 * Hz + unit.Interval / 2) / unit.Interval,
+                Crit = unit.Critical, Res = unit.Resist,
+                HpBody = unit.Body.hp, AtkBody = unit.Body.atk, DefBody = unit.Body.def,
+                HpGear = unit.Geared.hp, AtkGear = unit.Geared.atk, DefGear = unit.Geared.def,
+            };
+        }
+
         Unit Create(IslandState island, string species, int level, string element, int slot, string priority, DragonState d = null)
         {
             var row = Catalog.Stats[species];
@@ -153,6 +180,7 @@ namespace Dravio.Domain.Fixtures
                 // D13 §5. Add a worn item's flat bonus once, after age and before
                 // skill multipliers. Stored presets, tools and movement speed do
                 // not modify a unit's attack rate or its combat stats here.
+                u.Body = (u.Max, u.Power, u.Armor);
                 foreach (string gearSlot in GearCatalog.Slots)
                 {
                     var item = GearPresenter.Worn(island, d.Id, gearSlot, rules.Gear);
@@ -167,6 +195,7 @@ namespace Dravio.Domain.Fixtures
                         case "hp": u.Max += amount; break;
                     }
                 }
+                u.Geared = (u.Max - u.Body.hp, u.Power - u.Body.atk, u.Armor - u.Body.def);
                 // P2 lines and gems add up, then count once over body and flat gear.
                 var forge = island.Forge;
                 u.Max += u.Max * forge.Total(island, d, "hp_pct") / 100;
@@ -203,6 +232,11 @@ namespace Dravio.Domain.Fixtures
                 var unit = Create(state, d.SpeciesId, d.Level, d.ElementPrimary, Array.IndexOf(slots, id), tactics, d);
                 friends.Add(unit);
                 outcome.HpMax.Add(id, unit.Max);
+            }
+            foreach (string id in outcome.Team)
+            {
+                var unit = friends.Find(u => u.Id == id);
+                unit.Affinity = state.Mastery.Bonus(state.Dragon(id)) + state.Mastery.Synergy(friends.FindAll(u => u.Element == unit.Element).Count);
             }
             foreach (var (id, level) in stage.Enemies)
             {
@@ -327,7 +361,7 @@ namespace Dravio.Domain.Fixtures
             var hit = Record(u, target, skill?.Def.Id);
             int multiplier = rules.Pve.FactorPercent(u.Element, target.Element);
             int resistance = Math.Min(MaxResist, (u.Element == target.Element ? Catalog.PrimaryResist : 0) + target.Resist);
-            int elemental = (100 - Catalog.ElementShare) * 10000 + Catalog.ElementShare * multiplier * (100 - resistance);
+            int elemental = (100 - Catalog.ElementShare) * 10000 + Catalog.ElementShare * multiplier * (100 - resistance) * (100 + u.Affinity) / 100;
             hit.Counter = multiplier > 100;
             hit.Crit = Critical(u);
             // Round the D13 base hit first, then the neutral + primary split and crit.

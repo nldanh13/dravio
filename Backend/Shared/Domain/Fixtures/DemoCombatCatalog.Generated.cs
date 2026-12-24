@@ -10,6 +10,11 @@ namespace Dravio.Domain.Fixtures
         internal const int BaseGrowth = 4;
         internal const int PrimaryResist = 15;
         internal const int ElementShare = 40;
+        internal const int MasteryBase = 6, MasteryMax = 10, MasteryWin = 10, MasteryLoss = 4;
+        internal static readonly int[] MasteryExp = { 100, 400, 900, 1600, 2500, 3600, 4900, 6400, 8100, 10000 };
+        internal static readonly int[] MasteryBonus = { 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20 };
+        /// <summary>By the number of dragons in a team that share their main element.</summary>
+        internal static readonly int[] Synergy = { 0, 0, 3, 5, 6, 6 };
         internal static readonly int[] Rarity = { 100, 104, 108, 112, 116, 120, 125 };
         internal static readonly int[] Caps = { 40, 42, 44, 46, 48, 50, 50 };
         internal static readonly Dictionary<string, (int hp, int atk, int def, int hpGene, int atkGene, int defGene, int windup, int interval)> Stats = new Dictionary<string, (int hp, int atk, int def, int hpGene, int atkGene, int defGene, int windup, int interval)>

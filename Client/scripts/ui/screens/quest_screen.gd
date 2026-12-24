@@ -38,6 +38,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	_tab = args.get("tab", TODO)
 	super()
 	Session.receipt_received.connect(func(_receipt: CommandReceipt) -> void: _claim_next())
 	Session.command_rejected.connect(_on_rejected)
@@ -52,7 +53,7 @@ func _render(state: IslandState) -> void:
 	if state.story_enabled:
 		var story: String = I18n.t("ui.quest.tab.story")
 		var waiting: int = StoryRules.claimable_count(state)
-		head.add_child(UiKit.flexible(UiKit.tab(story if waiting == 0 else "%s (%d)" % [story, waiting], false, Router.open.bind("story")), 160))
+		head.add_child(UiKit.flexible(UiKit.tab(story if waiting == 0 else "%s (%d)" % [story, waiting], false, Router.open.bind("story")), 190))
 	body.add_child(head)
 	if _tab == TODO:
 		_render_todo(state)
@@ -180,7 +181,7 @@ func _render_quests(state: IslandState, head: HBoxContainer) -> void:
 	var ready: Array[Catalog.Quest] = QuestRules.claimable(_tab, state)
 	if ready.size() > 1:
 		var all: Button = UiKit.button(I18n.t("ui.quest.claim_all", {"n": str(ready.size())}), _claim_all)
-		head.add_child(UiKit.flexible(all, 200))
+		head.add_child(UiKit.flexible(all, 180))
 	elif _tab != "main":
 		var reset: Label = UiKit.label("", "SoftLabel", HORIZONTAL_ALIGNMENT_RIGHT)
 		reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -188,13 +189,35 @@ func _render_quests(state: IslandState, head: HBoxContainer) -> void:
 		count_down(QuestRules.resets_at(_tab, Session.server_now()), func(left: int) -> void:
 			reset.text = I18n.t("ui.quest.reset_in", {"t": I18n.countdown(left)}))
 	var quests: Array[Catalog.Quest] = QuestRules.visible(_tab, state)
-	if quests.is_empty():
+	var milestone: bool = _tab == "main" and state.account.tutorial_done and ProgressRules.next_level(state) > 0
+	if quests.is_empty() and not milestone:
 		body.add_child(UiKit.empty(UiKit.image(Art.hud("quest"), 130), I18n.t("ui.quest.empty")))
 		return
 	var list: VBoxContainer = UiKit.column()
 	for i: int in quests.size():
 		list.add_child(_row(quests[i], state, i == 0))
+	if milestone:
+		list.add_child(_milestone_row(state))
+		list.move_child(list.get_child(-1), ready.size())
 	body.add_child(keep_scroll("quests_" + _tab, list))
+
+
+## Mốc Nhà chính kế tiếp, đứng ngay sau các nhiệm vụ nhận được.
+static func _milestone_row(state: IslandState) -> Control:
+	var level: int = ProgressRules.next_level(state)
+	var content: HBoxContainer = UiKit.row(18)
+	content.add_child(UiKit.image(Art.building(IslandState.HQ), 64))
+	var info: VBoxContainer = UiKit.column(2)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.progress.next", {"n": str(level)}), "HeadingLabel")))
+	info.add_child(UiKit.trimmed(UiKit.label("%s: %s" % [I18n.t("ui.progress.unlocks", {"n": str(level)}), ProgressRules.unlocks(level, state)[0].text], "SoftLabel")))
+	content.add_child(info)
+	var open: Button = UiKit.flexible(UiKit.button(I18n.t("ui.progress.open"), Router.open.bind("progress")), 180)
+	open.size_flags_horizontal = Control.SIZE_FILL
+	open.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	content.add_child(open)
+	return UiKit.panel("CardPanel", content)
 
 
 ## Việc nhận được nằm trên cùng; chỉ cái đầu tiên có nút vàng.

@@ -37,6 +37,18 @@ namespace Dravio.Domain.State
         /// <summary>Done but not yet claimed, node by dragon id: these made room for the next in line.</summary>
         public readonly Dictionary<string, string> Ready = new Dictionary<string, string>();
 
+        /// <summary>Every form this island ever had (D20-Detail §6): releasing a dragon does not close its page of the book.</summary>
+        public readonly HashSet<string> Reached = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>Whether the book knows more than the living dragons can tell.</summary>
+        internal bool HasMemories(IslandState s)
+        {
+            if (Reached.Count == 0) return false;
+            var forms = Forms(s);
+            foreach (string id in Reached) if (!forms.ContainsValue(id)) return true;
+            return false;
+        }
+
         public static int Capacity(IslandState s) => Math.Min(QueueLimit, BaseQueue + s.Research.Total(QueueStat));
         internal bool HasQueue => Orders.Count != 0 || Ready.Count != 0;
 
@@ -98,6 +110,7 @@ namespace Dravio.Domain.State
         static void Give(IslandState s, DragonState d, string node)
         {
             d.Form = node;
+            s.Evolution.Reached.Add(node);
             d.Evolving = false;
             d.NextXp = DemoBattleXp.Plan(d, 0).next; // a dragon at its cap can learn again
             s.Quests.Lifetime.TryGetValue(Succeeded, out long before);
@@ -195,6 +208,7 @@ namespace Dravio.Domain.State
                 var d = s.AnyDragon(id);
                 IslandSnapshotCodec.Check(d != null && Of(form)?.SpeciesId == d.SpeciesId);
                 d.Form = form;
+                Reached.Add(form);
             }
             var busy = DragonId == null ? null : s.Dragon(DragonId);
             IslandSnapshotCodec.Check(DragonId == null ? NodeId == null && EndAt == 0

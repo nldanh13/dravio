@@ -209,6 +209,18 @@ static func cell(content: Control, action: Callable, chosen: bool = false, margi
 	return node
 
 
+## Nhãn "Mới" ở góc trên phải của một ô.
+static func new_mark() -> PanelContainer:
+	var text: Label = sized(label(I18n.t("ui.bag.new"), "SceneLabel"), 16)
+	text.add_theme_constant_override("outline_size", 0)
+	var mark: PanelContainer = panel("BadgePanel", text)
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.anchor_left = 1.0
+	mark.anchor_right = 1.0
+	mark.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	return mark
+
+
 ## Màn hoặc tab chưa có gì: hình lớn, một câu và nhiều nhất một nút dẫn đi tiếp, ở chính giữa phần còn trống.
 static func empty(art: Control, text: String, action: Button = null) -> VBoxContainer:
 	var node: VBoxContainer = column(14)
@@ -274,7 +286,7 @@ static func element(id: String, size: float = 30.0) -> HBoxContainer:
 
 static func rarity(id: String) -> Label:
 	var node: Label = label(I18n.t("rarity." + id), "NumberLabel")
-	node.add_theme_color_override("font_color", Palette.RARITY[id])
+	node.add_theme_color_override("font_color", Contrast.ink(Palette.RARITY[id]))
 	return node
 
 
@@ -447,12 +459,19 @@ static func _reward(reward: Reward, named: bool) -> HBoxContainer:
 
 
 ## Thanh chỉ số có ký hiệu và màu riêng, để phân biệt được mà không phải đọc chữ.
-static func stat_bar(id: String, ratio: float, text: String) -> HBoxContainer:
+## [param marks] là các ngưỡng phần trăm cần vạch trên thanh.
+static func stat_bar(id: String, ratio: float, text: String, marks: Array = []) -> HBoxContainer:
 	var tints: Dictionary[String, Color] = {"satiety": Palette.HUNGER, "energy": Palette.ENERGY, "health": Palette.HEALTH}
 	var line: HBoxContainer = row(8)
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(Glyph.of_stat(id, 30))
-	line.add_child(bar(ratio, text, tints.get(id, Palette.XP) as Color))
+	var gauge: ProgressBar = bar(ratio, text, tints.get(id, Palette.XP) as Color)
+	if not marks.is_empty():
+		gauge.draw.connect(func() -> void:
+			for mark: int in marks:
+				var x: float = gauge.size.x * mark / 100.0
+				gauge.draw_line(Vector2(x, 6), Vector2(x, gauge.size.y - 6), Color(Palette.TEXT, 0.45), 2))
+	line.add_child(gauge)
 	return line
 
 
@@ -468,11 +487,27 @@ static func bar(ratio: float, text: String = "", tint: Color = Palette.MOSS) -> 
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if tint != Palette.MOSS:
 		node.add_theme_stylebox_override("fill", _fill(tint))
+		if Settings.colorblind:
+			node.draw.connect(_pattern.bind(node, tint))
 	if not text.is_empty():
 		var caption: Label = label(text, "BarLabel", HORIZONTAL_ALIGNMENT_CENTER)
 		caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		node.add_child(caption)
 	return node
+
+
+## Hoa văn riêng của từng thanh ở chế độ mù màu: đói gạch chéo, năng lượng chấm tròn, sức khỏe kẻ dọc.
+static func _pattern(node: ProgressBar, tint: Color) -> void:
+	var wide: float = node.size.x * node.ratio - 14
+	var tall: float = node.size.y - 14
+	var dark: Color = Color(tint.darkened(0.55), 0.75)
+	var x: float = 14
+	while x < wide:
+		match tint:
+			Palette.HUNGER: node.draw_line(Vector2(x, 7 + tall), Vector2(minf(x + tall * 0.6, wide), 7), dark, 3, true)
+			Palette.ENERGY: node.draw_circle(Vector2(x, node.size.y / 2 + (tall / 5 if int(x / 11) % 2 == 0 else -tall / 5)), 2.6, dark, true, -1, true)
+			Palette.HEALTH: node.draw_line(Vector2(x, 7), Vector2(x, 7 + tall), dark, 3, true)
+		x += 11
 
 
 ## Ruột thanh theo màu, mỗi màu dựng một lần.

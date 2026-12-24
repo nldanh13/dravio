@@ -123,6 +123,9 @@ func _slot(slot: ResearchState.Slot, index: int, state: IslandState) -> Control:
 	var finish: bool = not slot.tech_id.is_empty() and free_at <= Session.server_now()
 	if not slot.tech_id.is_empty() and not finish:
 		count_down(free_at, func(_left: int) -> void: pass) # tới lúc đó màn dựng lại và có nút Xong
+		var job: JobState = BagRules.research_job(slot)
+		if BagRules.best_speedup(job, state, Session.server_now()) != null:
+			content.add_child(UiKit.glyph_button("bolt", "ui.bag.tab.speedup", Router.open.bind("bag", {"job": job.id})))
 	if not slot.queued_id.is_empty():
 		var key: String = "ui.research.slot_next" if not slot.tech_id.is_empty() else "ui.research.slot_blocked"
 		var next: Label = UiKit.trimmed(UiKit.label(I18n.t(key, {"name": ResearchRules.name_of(slot.queued_id), "n": str(slot.queued_level)}), "SoftLabel"), 100)
@@ -186,7 +189,7 @@ func _cell(tech: ResearchCatalog.Tech, state: IslandState) -> Control:
 	var level: String = I18n.t("ui.research.level", {"a": str(state.research.level_of(tech.id)), "b": str(tech.levels.size())})
 	var note: Label = UiKit.label(I18n.t(STATES[status]) if status == ResearchRules.Status.LATER else "%s · %s" % [level, I18n.t(STATES[status])] if STATES.has(status) else level, "SoftLabel")
 	if status == ResearchRules.Status.READY:
-		note.add_theme_color_override("font_color", Palette.SUCCESS_TEXT)
+		note.add_theme_color_override("font_color", Contrast.ink(Palette.SUCCESS_TEXT))
 	var line: HBoxContainer = UiKit.row(8)
 	line.add_child(_mark(status))
 	line.add_child(UiKit.caption(ResearchRules.name_of(tech.id), UiKit.trimmed(note)))
@@ -231,7 +234,8 @@ func _detail(side: VBoxContainer, state: IslandState, tech: ResearchCatalog.Tech
 		info.add_child(_prerequisite(id, tech.prerequisites[id], state))
 	side.add_child(keep_scroll("detail_" + tech.id, info))
 	if plan.level == 0:
-		side.add_child(UiKit.centred(I18n.t("ui.research.done"), "NumberLabel"))
+		# Cấp cuối đang chạy thì chưa phải là xong.
+		side.add_child(UiKit.centred(I18n.t("ui.research.running" if ResearchRules.status(tech, state) == ResearchRules.Status.RUNNING else "ui.research.done"), "NumberLabel"))
 		return
 	if not ResearchRules.is_open(tech, state):
 		side.add_child(UiKit.centred(plan.block, "SoftLabel"))

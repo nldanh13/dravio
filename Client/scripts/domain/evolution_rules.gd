@@ -81,8 +81,12 @@ static func level_cap(dragon: DragonState) -> int:
 	return int(caps[Rarity.index(dragon.rarity)]) + (0 if dragon.form.is_empty() else cap_bonus())
 
 
+static func min_hq() -> int:
+	return int(_rules()["hq"])
+
+
 static func needs(dragon: DragonState, node: Catalog.Evolution, state: IslandState) -> Array[Need]:
-	var hq: int = int(_rules()["hq"])
+	var hq: int = min_hq()
 	var level: int = int(_rules()["level"])
 	var gene: Dictionary[String, String] = {"name": GeneRules.name_of(node.gene), "n": str(node.least)}
 	var fit: Met = _fits(dragon, node)

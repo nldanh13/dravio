@@ -18,7 +18,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte LayoutsVersion = 31, RuinsVersion = 30, OutfitVersion = 29, HolidayVersion = 28, FestivalVersion = 27, GrowthVersion = 26, WeeklyVersion = 25, ScrollsVersion = 24, ForgeVersion = 23, EventsVersion = 22, AchievementsVersion = 21, EvolutionQueueVersion = 20, EvolutionVersion = 19, StoryVersion = 18, GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
+        const byte MasteryVersion = 35, StatsVersion = 34, FavoritesVersion = 33, FormsVersion = 32, LayoutsVersion = 31, RuinsVersion = 30, OutfitVersion = 29, HolidayVersion = 28, FestivalVersion = 27, GrowthVersion = 26, WeeklyVersion = 25, ScrollsVersion = 24, ForgeVersion = 23, EventsVersion = 22, AchievementsVersion = 21, EvolutionQueueVersion = 20, EvolutionVersion = 19, StoryVersion = 18, GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
         const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
@@ -60,7 +60,11 @@ namespace Dravio.Domain.State
             byte version = kind == State ? StateVersion : Original;
             if (item is IslandState island)
             {
-                if (!island.Layouts.IsDefault || view && island.Layouts.Enabled) version = LayoutsVersion;
+                if (island.Mastery.Exp.Count != 0 || view && island.Mastery.Enabled) version = MasteryVersion;
+                else if (view && island.Dragons.Exists(d => d.Stats?.HpBody > 0)) version = StatsVersion;
+                else if (island.Favorites.Count != 0) version = FavoritesVersion;
+                else if (island.Evolution.HasMemories(island)) version = FormsVersion;
+                else if (!island.Layouts.IsDefault || view && island.Layouts.Enabled) version = LayoutsVersion;
                 else if (island.World.HasGifts || view && island.World.Enabled) version = RuinsVersion;
                 else if (!island.Festival.IsDefault || view && island.Festival.Enabled) version = OutfitVersion;
                 else if (DemoGrowth.HasClocks(island, view)) version = GrowthVersion;
@@ -110,7 +114,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= LayoutsVersion && (view || version is not (StoryVersion or AchievementsVersion or EventsVersion or ScrollsVersion or WeeklyVersion)));
+            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= MasteryVersion && (view || version is not (StatsVersion or StoryVersion or AchievementsVersion or EventsVersion or ScrollsVersion or WeeklyVersion)));
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -429,6 +433,23 @@ namespace Dravio.Domain.State
                     Map(plan.Decor, (ref string type) => Field(ref type));
                 });
                 s.Layouts.Check();
+            }
+            if (_version >= FormsVersion)
+            {
+                if (Reading) s.Evolution.Reached.Clear(); // the living ones were added above and are in this list too
+                Set(s.Evolution.Reached);
+                foreach (string id in s.Evolution.Reached) Check(Evolution.Of(id) != null);
+            }
+            if (_version >= FavoritesVersion)
+            {
+                Set(s.Favorites);
+                foreach (string id in s.Favorites) Check(s.AnyDragon(id) != null);
+            }
+            if (_version >= MasteryVersion)
+            {
+                if (_view) s.Mastery.Enabled = Flag(s.Mastery.Enabled);
+                Map(s.Mastery.Exp, (ref int exp) => Field(ref exp));
+                s.Mastery.Check(s);
             }
         }
 
@@ -776,6 +797,9 @@ namespace Dravio.Domain.State
         {
             Field(ref s.Hp); Field(ref s.Atk); Field(ref s.Def); Field(ref s.Spd);
             Field(ref s.Crit); Field(ref s.Res);
+            if (_version < StatsVersion) return;
+            Field(ref s.HpBody); Field(ref s.AtkBody); Field(ref s.DefBody);
+            Field(ref s.HpGear); Field(ref s.AtkGear); Field(ref s.DefGear);
         }
 
         void Skill(DragonSkill s)
@@ -931,6 +955,7 @@ namespace Dravio.Domain.State
             d.Roads = s.Roads;
             d.Decor = s.Decor;
             d.Layouts = s.Layouts;
+            d.Mastery = s.Mastery;
             d.Genome = s.Genome;
             d.Evolution = s.Evolution;
             d.Forge = s.Forge;
@@ -952,7 +977,7 @@ namespace Dravio.Domain.State
             Replace(d.Jobs, s.Jobs); Replace(d.Buildings, s.Buildings); Replace(d.Eggs, s.Eggs);
             Replace(d.Dragons, s.Dragons); Replace(d.Preserved, s.Preserved);
             Replace(d.Mail, s.Mail); Replace(d.Gear, s.Gear);
-            Replace(d.CodexSpecies, s.CodexSpecies); Replace(d.CodexSeen, s.CodexSeen);
+            Replace(d.Favorites, s.Favorites); Replace(d.CodexSpecies, s.CodexSpecies); Replace(d.CodexSeen, s.CodexSeen);
             d.SeenItems.UnionWith(s.SeenItems);
             Replace(d.Quests.Lifetime, s.Quests.Lifetime); Replace(d.Quests.Claimed, s.Quests.Claimed);
             Replace(d.Quests.Daily, s.Quests.Daily); Replace(d.Quests.Weekly, s.Quests.Weekly);
