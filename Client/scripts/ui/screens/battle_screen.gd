@@ -112,7 +112,7 @@ func _anticipate() -> void:
 		var event: BattleState.Event = _battle.events[_ahead]
 		_ahead += 1
 		var actor: int = _replay.actor_of(event)
-		if event.cast or actor < 0 or _replay.hp[actor] == 0 or event.skill_id == BattleReplay.REFLECT or event.skill_id == BattleReplay.DODGE:
+		if event.cast or StatusRules.is_mark(event) or actor < 0 or _replay.hp[actor] == 0 or event.skill_id == BattleReplay.REFLECT or event.skill_id == BattleReplay.DODGE:
 			continue
 		_arena.wind_up(actor, _replay.target_of(event), event.heal, seconds)
 

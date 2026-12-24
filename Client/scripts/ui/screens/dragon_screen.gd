@@ -406,6 +406,25 @@ static func _swap_block(other: DragonState) -> String:
 
 # ── Di truyền ───────────────────────────────────────────────────────────────
 
+## Bậc thành thạo nguyên tố chủ đạo, thưởng đang có và cách lên bậc.
+func _mastery(column: VBoxContainer, dragon: DragonState, state: IslandState) -> void:
+	var level: int = MasteryRules.level(dragon, state)
+	var most: int = MasteryRules.cap(dragon)
+	var head: HBoxContainer = UiKit.row(12)
+	head.add_child(UiKit.label(I18n.t("ui.mastery.level", {"n": str(level), "max": str(most)}), "NumberLabel"))
+	var points: int = MasteryRules.experience(dragon, state)
+	if level < most:
+		var next: int = MasteryRules.needed(level + 1)
+		head.add_child(UiKit.bar(float(points) / next, "%s / %s" % [I18n.number(points), I18n.number(next)]))
+	column.add_child(head)
+	if level > 0:
+		column.add_child(UiKit.paragraph(I18n.t("ui.mastery.bonus", {"n": str(MasteryRules.bonus(level)), "element": I18n.t("element." + dragon.element)}), "", 300))
+	var next_step: String = I18n.t("ui.mastery.how", {"win": str(MasteryRules.gain(true)), "loss": str(MasteryRules.gain(false))})
+	if level == most:
+		next_step = I18n.t("ui.mastery.cap_evolve" if dragon.form.is_empty() and state.evolution_enabled else "ui.mastery.cap")
+	column.add_child(UiKit.paragraph(next_step, "SoftLabel", 300))
+
+
 func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active: bool) -> void:
 	var content: VBoxContainer = UiKit.column(14)
 	var elements: VBoxContainer = UiKit.column(6)
@@ -418,10 +437,15 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 		var line: HBoxContainer = UiKit.element(id)
 		for stat: DragonState.ElementStat in dragon.element_stats:
 			if stat.element == id:
-				var values: Label = UiKit.trimmed(UiKit.label("%s %d · %s %d" % [I18n.t("ui.gene.col.affinity"), stat.affinity, I18n.t("ui.gene.col.mastery"), stat.mastery], "SoftLabel", HORIZONTAL_ALIGNMENT_RIGHT))
+				var text: String = "%s %d" % [I18n.t("ui.gene.col.affinity"), stat.affinity]
+				if id != dragon.element or not MasteryRules.is_open(state):
+					text += " · %s %d" % [I18n.t("ui.gene.col.mastery"), stat.mastery]
+				var values: Label = UiKit.trimmed(UiKit.label(text, "SoftLabel", HORIZONTAL_ALIGNMENT_RIGHT))
 				values.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				line.add_child(values)
 		elements.add_child(line)
+		if id == dragon.element and MasteryRules.is_open(state):
+			_mastery(elements, dragon, state)
 	content.add_child(UiKit.panel("CardPanel", elements))
 
 	_potentials(content, dragon, state)
@@ -590,7 +614,7 @@ func _draw_study(column: VBoxContainer) -> void:
 	column.add_child(cost)
 	var problem: String = GeneRules.error(dragon, _gene, state)
 	if not problem.is_empty():
-		column.add_child(UiKit.centred(I18n.error_text(problem), "ErrorLabel"))
+		column.add_child(UiKit.centred(BuildRules.missing_text(GeneRules.cost(_gene, state), state) if problem == "INSUFFICIENT" else I18n.error_text(problem), "ErrorLabel"))
 	column.add_child(dialog_actions(I18n.t("ui.gene.study_ok"), Session.send.bind(GeneRules.STUDY, dragon.id, "gene=" + _gene), not problem.is_empty()))
 
 

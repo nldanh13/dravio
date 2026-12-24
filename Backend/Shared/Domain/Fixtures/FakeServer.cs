@@ -1644,6 +1644,7 @@ namespace Dravio.Domain.Fixtures
                     p.LastLineup[position] = o.Team[i];
                 }
                 p.Tactics = r.Tactics;
+                s.Mastery.Learn(s, o);
             }
             foreach (var kv in r.ProgressDelta)
             {

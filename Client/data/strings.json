@@ -3336,8 +3336,8 @@
   "Research already running keeps its time. Returns on the first weekend of each month."
  ],
  "ui.evo.after": [
-  "Sau tiến hóa",
-  "Evolved"
+  "Hình mới",
+  "New form"
  ],
  "ui.evo.ask": [
   "Tiến hóa thành {name}?",
@@ -3390,6 +3390,10 @@
  "ui.evo.later": [
   "Bậc tiến hóa tiếp theo chưa mở.",
   "The next evolution is not open yet."
+ ],
+ "ui.evo.mastery_cap": [
+  "Trần thành thạo",
+  "Mastery cap"
  ],
  "ui.evo.name.EVO_001": [
   "Rồng Gai",
@@ -5943,6 +5947,38 @@
   "Chờ chỗ trống",
   "Waiting for space"
  ],
+ "ui.mastery.bonus": [
+  "Đang có +{n}% phần sát thương hệ {element} của mỗi đòn",
+  "+{n}% to the {element} part of every hit"
+ ],
+ "ui.mastery.cap": [
+  "Đã tới bậc cao nhất của rồng này",
+  "This dragon has reached its highest rank"
+ ],
+ "ui.mastery.cap_evolve": [
+  "Đã tới trần. Tiến hóa để mở thêm một bậc",
+  "At its limit. Evolve to open one more rank"
+ ],
+ "ui.mastery.how": [
+  "Ra đòn trong trận để lên bậc: thắng +{win}, thua +{loss}",
+  "Strike in battles to learn: win +{win}, loss +{loss}"
+ ],
+ "ui.mastery.learned": [
+  "Rồng đã ra đòn nhận +{n} thành thạo nguyên tố",
+  "Dragons that struck gained +{n} element mastery"
+ ],
+ "ui.mastery.level": [
+  "Thành thạo bậc {n}/{max}",
+  "Mastery {n}/{max}"
+ ],
+ "ui.mastery.synergy": [
+  "{count} rồng cùng hệ: +{n}% sát thương hệ",
+  "{count} of one element: +{n}% element damage"
+ ],
+ "ui.mastery.synergy_short": [
+  "{count} cùng hệ: +{n}%",
+  "{count} alike: +{n}%"
+ ],
  "ui.obs.gives": [
   "Dọn xong nhận",
   "Clearing gives"
@@ -6830,6 +6866,22 @@
  "ui.research.confirm_title": [
   "Nghiên cứu {name}?",
   "Research {name}?"
+ ],
+ "ui.research.cut.academy": [
+  "Cấp Học viện",
+  "Academy level"
+ ],
+ "ui.research.cut.era": [
+  "Thời đại cũ",
+  "Earlier era"
+ ],
+ "ui.research.cut.event": [
+  "Cuối tuần nghiên cứu",
+  "Research weekend"
+ ],
+ "ui.research.cut.spec": [
+  "Chuyên môn",
+  "Specialty"
  ],
  "ui.research.done": [
   "Đã xong",
@@ -8339,6 +8391,62 @@
   "Tốc độ",
   "Speed"
  ],
+ "ui.status.button": [
+  "Phản ứng nguyên tố: {n}",
+  "Element reactions: {n}"
+ ],
+ "ui.status.chance": [
+  "{n}% mỗi đòn trúng của rồng hệ {element}",
+  "{n}% on each hit by a {element} dragon"
+ ],
+ "ui.status.effect.STS_001": [
+  "mất {n}% máu mỗi giây trong {s} giây",
+  "loses {n}% HP a second for {s}s"
+ ],
+ "ui.status.effect.STS_004": [
+  "ngắt kỹ năng đang vận, hồi chiêu còn một nửa",
+  "stops the skill being cast, half its cooldown remains"
+ ],
+ "ui.status.effect.STS_005": [
+  "mở đường cho phản ứng trong {s} giây",
+  "open to reactions for {s}s"
+ ],
+ "ui.status.effect.STS_006": [
+  "đánh thường chậm đi {n}% trong {s} giây",
+  "basic attacks {n}% slower for {s}s"
+ ],
+ "ui.status.effect.STS_008": [
+  "thêm {n}% đánh trượt trong {s} giây",
+  "{n}% more likely to miss for {s}s"
+ ],
+ "ui.status.effect.STS_009": [
+  "tấn công giảm {n}% trong {s} giây",
+  "attack down {n}% for {s}s"
+ ],
+ "ui.status.missed": [
+  "Trượt",
+  "Missed"
+ ],
+ "ui.status.no_reaction": [
+  "Chưa có cặp nào. Xếp thêm rồng khác nguyên tố để tạo phản ứng.",
+  "None yet. Add dragons of other elements to set one off."
+ ],
+ "ui.status.none": [
+  "Nguyên tố của đội này không gây trạng thái trong trận.",
+  "This team's elements leave no status in battle."
+ ],
+ "ui.status.played": [
+  "Phản ứng đã tạo: {list}",
+  "Reactions set off: {list}"
+ ],
+ "ui.status.reactions": [
+  "Phản ứng đội này tạo được",
+  "Reactions this team can set off"
+ ],
+ "ui.status.title": [
+  "Trạng thái và phản ứng",
+  "Statuses and reactions"
+ ],
  "ui.story.after": [
   "Sau: {name}",
   "After: {name}"
@@ -8991,6 +9099,10 @@
   "Nơi có quái canh",
   "Guarded places"
  ],
+ "ui.world.filter_mine": [
+  "Đoàn của tôi",
+  "My teams"
+ ],
  "ui.world.fixed": [
   "Đường bay và thời gian giữ nguyên sau khi gửi.",
   "Route and times are fixed once sent."
@@ -9086,6 +9198,14 @@
  "ui.world.later": [
   "Nơi này chưa mở việc cho đoàn.",
   "Nothing to do here yet."
+ ],
+ "ui.world.leg.land": [
+  "Qua đất · {n} ô · {t}",
+  "Over land · {n} tiles · {t}"
+ ],
+ "ui.world.leg.sea": [
+  "Qua biển · {n} ô · {t}",
+  "Over sea · {n} tiles · {t}"
  ],
  "ui.world.name.POI_001": [
   "Bãi quả Lộc",
@@ -9199,6 +9319,10 @@
   "Chưa có đoàn nào đang đi.",
   "No team is out."
  ],
+ "ui.world.north": [
+  "B",
+  "N"
+ ],
  "ui.world.overview": [
   "Bản đồ nhỏ",
   "Small map"
@@ -9255,6 +9379,10 @@
   "Đầy lại sau",
   "Refills in"
  ],
+ "ui.world.ring": [
+  "{n} phút bay",
+  "{n} min away"
+ ],
  "ui.world.route": [
   "Đường bay",
   "Route"
@@ -9278,6 +9406,10 @@
  "ui.world.ruin_prize": [
   "Thắng lần đầu",
   "First win"
+ ],
+ "ui.world.scale": [
+  "{n} ô · bay {t}",
+  "{n} tiles · {t}"
  ],
  "ui.world.scan_note": [
   "Rồng tới nơi còn thấy các mỏ trong vòng {n} ô quanh đó.",
@@ -9310,6 +9442,10 @@
  "ui.world.team_full": [
   "Đoàn đã đủ {n} rồng.",
   "The team is full ({n} dragons)."
+ ],
+ "ui.world.tiles": [
+  "{n} ô",
+  "{n} tiles"
  ],
  "ui.world.title": [
   "Quần đảo Mầm Xanh",

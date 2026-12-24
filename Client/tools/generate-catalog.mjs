@@ -6,6 +6,7 @@
 //   node Client/tools/generate-catalog.mjs --write   ghi lại tệp
 import { readFileSync, writeFileSync } from 'node:fs';
 import { loadCatalog } from '../../GameData/resolve-implementation.mjs';
+import { battleReactions, battleStatuses } from '../../Backend/Shared/tools/battle-statuses.mjs';
 import { APPLIED_SPECIALIZATIONS, playable } from '../../Backend/Shared/tools/research-applied.mjs';
 
 const locale = file => JSON.parse(readFileSync(new URL('../../GameData/localization/' + file, import.meta.url), 'utf8')).locales;
@@ -241,6 +242,12 @@ const catalog = {
     if (r.era !== i + 1 || strings['ui.road.name.' + r.era]?.[0] !== r.name_vi) throw Error('Name of ' + r.id);
     return r.cost.gold;
   }),
+  mastery: (rules => ({
+    exp: rules.mastery_exp_to_level, bonus: rules.mastery_bonus_percent, base: rules.mastery_individual_cap.base, max: rules.mastery_individual_cap.max,
+    win: rules.mastery_xp_per_battle.win, loss: rules.mastery_xp_per_battle.loss, synergy: [0, 0, 2, 3, 4, 5].map(n => n && rules.team_synergy_pct[n]),
+  }))(data('element_rules')),
+  battle_statuses: battleStatuses(data('elements'), data('statuses')),
+  battle_reactions: battleReactions(data('element_rules')),
   layouts: { hq: source('island_rules.json').layout_slots_unlock_hq, cooldown: source('island_rules.json').layout_switch_cooldown_seconds },
   // Chờ mở trong manifest nên đọc thẳng tệp nguồn; máy chủ chỉ bán khi có cờ.
   decorations: source('decorations.json').map(d => {

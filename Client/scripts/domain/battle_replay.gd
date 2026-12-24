@@ -133,6 +133,8 @@ static func contributions(source: BattleState) -> Dictionary[String, Contributio
 
 ## Chữ nổi của một sự kiện: tên kỹ năng, số và nhãn chí mạng hoặc khắc chế.
 static func caption(event: BattleState.Event) -> String:
+	if StatusRules.is_mark(event):
+		return StatusRules.caption(event)
 	var skill: Text2 = PveCatalog.p1().skill_name(event.skill_id)
 	var parts: PackedStringArray = []
 	if skill != null and event.skill_id != DODGE:

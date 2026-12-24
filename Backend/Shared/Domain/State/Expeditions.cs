@@ -291,6 +291,7 @@ namespace Dravio.Domain.State
                         Give(s, m, place.GiftId, place.Gift);
                     if (m.Won && Array.Find(Ruins, r => r.StageId == m.StageId) is { Gold: > 0 } ruin && w.Cleared.Add(ruin.StageId))
                         Give(s, m, "gold", ruin.Gold);
+                    s.Mastery.Learn(s, m.Battle);
                     Look(s, place);
                     m.Arrived = true;
                     changed = true;

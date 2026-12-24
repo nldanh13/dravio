@@ -253,3 +253,15 @@ func test_a_moving_building_does_not_block_itself() -> void:
 	var job: JobState = JobState.new()
 	job.cost = {"gold": 5, "wood": 1}
 	equal(BuildRules.refund(job), {"gold": 2} as Dictionary[String, int])
+
+
+func test_every_time_cut_is_named() -> void:
+	var state: IslandState = IslandState.new()
+	state.account = AccountState.new()
+	state.account.hq_level = 12
+	var tech: ResearchCatalog.Tech = ResearchCatalog.p2().techs[0]
+	var cuts: Dictionary[String, int] = ResearchRules.cuts(tech, state, 0)
+	equal(cuts, {"ui.research.cut.era": 50} as Dictionary[String, int], "only what applies")
+	equal(ResearchRules.time_cut(tech, state, 0), 50)
+	for key: String in ["academy", "era", "spec", "event"]:
+		check(I18n.has_key("ui.research.cut." + key), key)

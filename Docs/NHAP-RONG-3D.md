@@ -76,7 +76,19 @@ godot --headless --path Client -s res://tools/build_models.gd -- --clips-only DR
 godot --headless --path Client res://tests/run_tests.tscn
 ```
 
-## 5. Đưa vào repo
+## 5. So sánh ánh sáng viền trên sân đấu
+
+Chạy trên máy có GPU sau khi nhập model. Giữ nguyên kích thước cửa sổ trong lúc chụp.
+
+```sh
+godot --path Client --windowed --resolution 1280x720 res://tests/dragon_arena.tscn
+```
+
+Godot in đường dẫn tới thư mục `Client/.godot/dragon-arena-…` chứa bốn cặp ảnh của Rồng Mộc trưởng thành trên sân PVE_001. Mở từng cặp `idle`, `attack` (0,5 giây), `hit` và `defeat` (khung cuối). Ảnh có đuôi `-off.png` tắt sáng viền. Bài thử dùng đèn của đảo và camera sân đấu với dữ liệu giả trong bộ nhớ.
+
+Ở nửa sân bên trái, `brighter` đếm điểm ảnh sáng thêm ít nhất 2 mức trên một kênh RGB 8 bit. `max` là mức tăng lớn nhất. `noise` đếm điểm khác nhau giữa hai lần tắt viền liên tiếp. Bài thử báo lỗi nếu không thấy sáng thêm hoặc có nhiễu. Vẫn cần xem hình để duyệt độ nổi trên nền cỏ và kiểm tra riêng trên Android.
+
+## 6. Đưa vào repo
 
 - Commit `.glb`, các ảnh và tệp `.import` sinh ra cạnh nó trong thư mục nguồn, cùng `DRG_xxx.scn` và `clips_*.res` vừa đổi. `.glb` nằm trong Git LFS và không vào bản cài.
 - Ghi nguồn và quyền dùng ảnh theo [LICENSING](LICENSING.md); nhập được model không có nghĩa là model đã được duyệt mỹ thuật.
