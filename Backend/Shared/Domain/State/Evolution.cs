@@ -127,6 +127,8 @@ namespace Dravio.Domain.State
                     if (DragonId != d.Id) return "TARGET_INVALID";
                     if (EndAt <= now) return "JOB_FINISHED";
                     Move(s, NodeId, 1);
+                    var paid = TierOf(NodeId);
+                    s.History.Refund(now, EconomyHistory.Evolve, NodeId, 0, new[] { ("food", paid.Food / 2L), ("gold", paid.Gold / 2L), ("crystal", paid.Crystal / 2L) });
                     d.Evolving = false;
                     break;
             }

@@ -909,6 +909,7 @@ func _specialize() -> void:
 	if Session.state.balance("gold") != before + ResearchCatalog.p2().tech("TEC_018").levels[0].cost["gold"] / 2:
 		_fail("Cancelling should give half back")
 	Router.clear()
+	await _refunds()
 
 
 ## Đảo Nhà chính 3 đã có Học viện: nghiên cứu, đặt trước, bỏ đặt trước và hủy, tất cả bằng cú chạm.
@@ -2665,3 +2666,17 @@ func _fail(message: String) -> void:
 	if not _failed:
 		_failed = true
 		printerr("FAIL ", message)
+
+
+## Ba lần hủy trong lượt này phải nằm trong lịch sử, mới nhất đứng đầu.
+func _refunds() -> void:
+	var history: Array[RefundRecord] = HistoryRules.shown(Session.state)
+	if history.size() < 3 or history[0].kind != "research":
+		_fail("The history should hold the refunds of this walk, newest first")
+	Router.open("leader", {"tab": "history"})
+	await _wait(0.4)
+	await _shot("leader_history")
+	await _press(I18n.t("ui.history.group.building"))
+	await _wait(0.2)
+	await _shot("leader_history_filter")
+	Router.clear()
