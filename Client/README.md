@@ -11,7 +11,7 @@ dotnet build -c Release Backend/IslandServer
 npm ci --prefix Backend/Realtime
 node Client/tools/play-local.mjs          # chơi tiếp đảo đang có
 node Client/tools/play-local.mjs --new    # tạo đảo mới
-node Client/tools/play-local.mjs --p1     # tắt các tính năng sau P1 (Học viện)
+node Client/tools/play-local.mjs --p1     # tắt các tính năng sau P1 (Học viện, thám hiểm)
 ```
 
 Để sửa cảnh, mở `Client/project.godot` bằng Godot Editor. Bấm Play trong Editor sẽ hiện màn nhập địa chỉ và mã mời, vì máy chủ chỉ tự mở khi chạy qua `play-local.mjs`.
@@ -41,6 +41,7 @@ node Client/tools/check-live.mjs --ui --lang en --size 1600x720 --cutout 90 --st
 node Client/tools/check-live.mjs --ui --size 1024x768 --text 1.3   # màn 4:3 với cỡ chữ lớn nhất trong Cài đặt
 node Client/tools/check-live.mjs --pve anh/                   # đánh PvE bằng cú chạm; cần lệnh faketime (Linux)
 node Client/tools/check-live.mjs --research anh/              # Học viện bằng cú chạm; cần lệnh faketime (Linux)
+node Client/tools/check-live.mjs --expedition anh/            # bản đồ quần đảo và đoàn thám hiểm; cần lệnh faketime (Linux)
 node Client/tools/check-toolchain.mjs                         # đúng phiên bản, không lẫn C# hay tệp Unity
 ```
 
@@ -53,7 +54,7 @@ node Client/tools/check-toolchain.mjs                         # đúng phiên b�
 | `scripts/world` | Đảo 3D, camera, công trình, rồng, sân đấu và kẻ địch |
 | `assets/models` | 9 công trình, 30 loài rồng và chuyển động, sinh bằng `tools/build_models.gd`, không sửa tay |
 | `scripts/ui` | Bộ khung giao diện, HUD và các màn hình |
-| `data` | `catalog.json` và `pve.json` sinh từ GameData bằng `tools/generate-catalog.mjs`, không sửa tay |
+| `data` | `catalog.json`, `pve.json`, `research.json` và `world.json` sinh từ GameData bằng `tools/generate-catalog.mjs`, không sửa tay |
 | `assets/audio` | Nhạc và hiệu ứng, sinh bằng `tools/build-audio.mjs`, không sửa tay |
 | `theme` | `dravio_theme.tres` sinh bằng `tools/build_theme.gd` |
 
@@ -78,15 +79,17 @@ Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 - Bố trí chung của cửa sổ: tài nguyên màn đó tiêu ở góc phải tiêu đề (`_spends`), con số nằm cạnh khu nó nói tới (`UiKit.section`), còn giá, thời gian và lý do bị khóa đứng ngay trên nút chính ở đáy cột phải. Nút phụ nằm trên hoặc bên trái nút chính.
 - Hộp nhỏ vài dòng kế thừa `SmallWindow`, màn đầy đủ kế thừa `GameWindow`. `VisitLog` ghi lần mở đảo gần nhất trên máy để hộp "Khi bạn vắng mặt" (S13) kể đúng việc đã xong; nó không chứa số dùng cho luật chơi.
 - `TodoRules` sinh danh sách Việc cần làm cho cả HUD và màn Nhiệm vụ. Việc mới thêm vào `Kind` theo đúng thứ tự ưu tiên của S21.
+- Dữ liệu đảo có thể đổi khi ngón tay còn đang nhấn. Màn tự dựng lại theo dữ liệu máy chủ thì gọi qua `UiKit.when_released`, nếu không nút đang nhấn bị thay và cú chạm mất.
 - Loại nhiệm vụ mới cần một chỗ đến trong `QuestScreen._go`; test báo lỗi nếu Đi tới không dẫn đi đâu.
 
 ## Đã có
 
-Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, bảy chuyển động), xây và nâng công trình, thu hoạch, cho rồng ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, trang bị, di truyền), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), hồ sơ thủ lĩnh và tiến độ thành tựu, cây phả hệ ba đời, cài đặt, tiếng Việt và tiếng Anh, nhạc ngày, đêm và trận, tiếng biển, 21 hiệu ứng âm thanh, giọng rồng riêng theo nguyên tố, loài, cỡ và tuổi, rung, bản APK, tự nối lại và gửi lại lệnh dang dở đúng một lần.
+Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, bảy chuyển động), xây và nâng công trình, thu hoạch, cho rồng ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, trang bị, di truyền), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), Học viện, bản đồ quần đảo và đoàn thám hiểm (dò đường, khai thác, đánh tập), hồ sơ thủ lĩnh và tiến độ thành tựu, cây phả hệ ba đời, cài đặt, tiếng Việt và tiếng Anh, nhạc ngày, đêm và trận, tiếng biển, 21 hiệu ứng âm thanh, giọng rồng riêng theo nguyên tố, loài, cỡ và tuổi, rung, bản APK, tự nối lại và gửi lại lệnh dang dở đúng một lần.
 
 ## Chưa có
 
 - Học viện: tăng tốc, hoàn thành miễn phí và các nghiên cứu ghi "Sắp có" (máy chủ chưa áp dụng tác dụng).
+- Quần đảo: phóng to thu nhỏ, bộ lọc, la bàn, mỏ bậc 4 trở lên, bãi góp sức, đảo bạn bè.
 - Nhận thưởng thành tựu, đeo danh hiệu và đổi tên thủ lĩnh: chưa có lệnh trong hợp đồng P1. Dùng xúc tác tăng trưởng.
 - Ảnh riêng cho vật phẩm, trang bị và trứng: đang vẽ bằng mã trong `scripts/ui/glyph.gd`.
 - Chế độ vương quốc (Realm) và ký gói tin phiên.

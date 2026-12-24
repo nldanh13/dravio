@@ -466,6 +466,17 @@ static func _pass_drags(node: Node) -> void:
 		_pass_drags(child)
 
 
+## Chạy [param action] ngay, hoặc khi ngón tay nhấc lên nếu đang chạm. Đảo có thể đổi giữa lúc nhấn và lúc nhấc;
+## dựng lại màn đúng lúc đó sẽ thay mất nút đang nhấn và cú chạm bị mất.
+static func when_released(owner: Node, action: Callable) -> void:
+	while Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		if not is_instance_valid(owner) or not owner.is_inside_tree():
+			return
+		await owner.get_tree().process_frame
+	if is_instance_valid(owner):
+		action.call()
+
+
 static func clear(node: Node) -> void:
 	for child: Node in node.get_children():
 		node.remove_child(child)

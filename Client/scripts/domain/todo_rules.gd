@@ -2,7 +2,7 @@ class_name TodoRules
 extends RefCounted
 ## Việc làm được ngay trên đảo, theo thứ tự đáng làm (S21). Sinh từ ảnh chụp đảo, không hỏi máy chủ.
 
-enum Kind { HARVEST, FEED, HATCH_READY, QUEST, BUILDER, RESEARCH, HATCH, PVE, MAIL }
+enum Kind { HARVEST, FEED, HATCH_READY, QUEST, BUILDER, RESEARCH, HATCH, PVE, EXPEDITION, MAIL }
 
 const HARVEST_ALL: String = "UI_island_harvest_all"
 const FEED_ALL: String = "UI_island_feed_all"
@@ -41,7 +41,7 @@ static func items(state: IslandState, now: int) -> Array[Item]:
 	_add(out, Kind.HARVEST, full.size(), "", _list(full))
 	var hungry: PackedStringArray = []
 	for dragon: DragonState in state.dragons:
-		if dragon.satiety < HUNGRY:
+		if dragon.satiety < HUNGRY and not ExpeditionRules.is_away(dragon):
 			hungry.append(dragon.display_name(I18n.locale))
 	_add(out, Kind.FEED, hungry.size(), "", _list(hungry))
 	_add(out, Kind.HATCH_READY, HatchRules.ready_count(state, now))
@@ -56,6 +56,8 @@ static func items(state: IslandState, now: int) -> Array[Item]:
 	var stage: PveCatalog.Stage = open_stage(state, now)
 	if stage != null:
 		_add(out, Kind.PVE, stage.number, stage.id, I18n.t("ui.arena." + stage.id))
+	if ExpeditionRules.is_waiting(state, now):
+		_add(out, Kind.EXPEDITION, 1, ExpeditionRules.suggested_place(state, now))
 	_add(out, Kind.MAIL, MailRules.unclaimed_count(state, now))
 	return out
 
@@ -113,6 +115,9 @@ static func next_at(state: IslandState, now: int) -> int:
 	for slot: ResearchState.Slot in state.research.used_slots:
 		if slot.end_at > now and (next == 0 or slot.end_at < next):
 			next = slot.end_at
+	for flight: WorldState.Flight in state.world.missions:
+		if flight.home_at > now and (next == 0 or flight.home_at < next):
+			next = flight.home_at
 	return next
 
 
@@ -126,6 +131,7 @@ static func title(item: Item, state: IslandState) -> String:
 		Kind.BUILDER: return I18n.t("ui.todo.builder", {"building": _name(state.building(item.target))})
 		Kind.RESEARCH: return I18n.t("ui.todo.research")
 		Kind.HATCH: return I18n.t("ui.todo.hatch", {"n": n})
+		Kind.EXPEDITION: return I18n.t("ui.todo.expedition")
 		Kind.PVE: return I18n.t("ui.campaign.battle", {"n": n})
 	return I18n.t("ui.todo.mail", {"n": n})
 

@@ -11,7 +11,15 @@
 | Vận hành vương quốc kín | [Hướng dẫn máy chủ Realm](Backend/Realm/OPERATIONS.md). Client Godot chưa có chế độ này. |
 | Tiếp tục phát triển | Chuyển các màn còn thiếu trong [Client/README](Client/README.md), rồi thử APK trên máy thật |
 
-**Giới hạn hiện tại.** Đảo cá nhân P1 và Học viện (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
+**Giới hạn hiện tại.** Đảo cá nhân P1, Học viện và thám hiểm quần đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
+
+## 24/12/2026 · Bản đồ quần đảo và thám hiểm (P2)
+
+- Từ Nhà chính 3 có nút Quần đảo. Bản đồ 24 nơi, nơi chưa tới chỉ hiện dấu hỏi. Gửi rồng dò đường, khai thác mỏ bậc 1–3 hoặc đánh tập, và gọi về giữa chừng.
+- Giờ tới, giờ về, năng lượng và hàng mang về hiện trước khi gửi, do máy chủ tính cho đúng đoàn đang chọn. Rồng đi xa không còn đứng trên đảo và không ra trận được.
+- Sửa lỗi có từ trước ở mọi cửa sổ: đảo cập nhật đúng lúc ngón tay đang nhấn thì nút bị thay và cú chạm mất.
+- Khác thiết kế S72: chưa có phóng to thu nhỏ, bộ lọc và la bàn; tên tiếng Anh của 24 nơi tự đặt vì GameData chỉ có tiếng Việt. Không đổi số trong GameData.
+- `play-local.mjs` bật sẵn, máy chủ vẫn tắt mặc định (`DRAVIO_EXPEDITIONS`). Chưa thử trên điện thoại thật.
 
 ## 24/12/2026 · Học viện và nghiên cứu (P2)
 

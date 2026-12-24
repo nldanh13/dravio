@@ -25,6 +25,7 @@ var _badge: PanelContainer
 var _badge_text: Label
 var _nav: HBoxContainer
 var _pve: Control
+var _world: Control
 var _settings: Button
 var _side: VBoxContainer
 var _codex: Control
@@ -49,6 +50,7 @@ func rebuild() -> void:
 	# Nút PvE ẩn lúc đầu; canh phải để không hở một khoảng ở mép.
 	_nav.alignment = BoxContainer.ALIGNMENT_END
 	_pve = _nav_button("pve", "ui.hud.main.pve", "pve")
+	_world = _nav_button("world", "ui.hud.main.world", "world")
 	_nav_button("dragons", "ui.hud.main.dragons", "dragons")
 	_nav_button("build", "ui.hud.main.build", "build")
 	_nav.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -75,6 +77,7 @@ func refresh(state: IslandState) -> void:
 	_nav.visible = not learning
 	_goal.visible = not learning
 	_pve.visible = account.hq_level >= TodoRules.PVE_HQ
+	_world.visible = ExpeditionRules.is_open(state)
 	_side.visible = not learning and account.hq_level >= BAG_HQ
 	_codex.visible = account.hq_level >= CODEX_HQ
 	var letters: int = MailRules.unclaimed_count(state, Session.server_now())

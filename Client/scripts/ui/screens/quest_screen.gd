@@ -17,7 +17,7 @@ const ICONS: Dictionary[String, String] = {
 const TODO_ICONS: Dictionary[TodoRules.Kind, String] = {
 	TodoRules.Kind.HARVEST: "icon.res.gold", TodoRules.Kind.FEED: "icon.res.food", TodoRules.Kind.HATCH_READY: "icon.hud.dragons",
 	TodoRules.Kind.QUEST: "icon.hud.quest", TodoRules.Kind.BUILDER: "icon.hud.build", TodoRules.Kind.RESEARCH: "portrait.building.BLD_009", TodoRules.Kind.HATCH: "icon.hud.dragons",
-	TodoRules.Kind.PVE: "icon.hud.pve", TodoRules.Kind.MAIL: "icon.hud.mail",
+	TodoRules.Kind.PVE: "icon.hud.pve", TodoRules.Kind.EXPEDITION: "icon.hud.world", TodoRules.Kind.MAIL: "icon.hud.mail",
 }
 ## Màn có việc của nhiệm vụ. Việc xây, nâng và thu hoạch dẫn tới công trình, xem [method _go].
 const PLACES: Dictionary[String, String] = {
@@ -112,6 +112,7 @@ func _do(item: TodoRules.Item) -> void:
 		TodoRules.Kind.BUILDER: building_wanted.emit(item.target)
 		TodoRules.Kind.RESEARCH: Router.open("research")
 		TodoRules.Kind.PVE: Router.open("pve")
+		TodoRules.Kind.EXPEDITION: Router.open("world", {"poi": item.target})
 		TodoRules.Kind.MAIL: Router.open("mail")
 
 

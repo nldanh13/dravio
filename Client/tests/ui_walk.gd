@@ -1,5 +1,5 @@
 extends Node
-## Mở Main.tscn thật và chơi chỉ bằng cú chạm, như người chơi. Chạy qua tools/check-live.mjs --ui, --pve hoặc --research [thư mục ảnh].
+## Mở Main.tscn thật và chơi chỉ bằng cú chạm, như người chơi. Chạy qua tools/check-live.mjs --ui, --pve, --research hoặc --expedition [thư mục ảnh].
 
 const LIMIT_SECONDS: float = 100.0
 ## Vùng chạm nhỏ nhất, px ở khung 1280 × 720.
@@ -39,6 +39,8 @@ func _ready() -> void:
 		await _pve()
 	elif args.size() > 0 and args[0] == "research":
 		await _research()
+	elif args.size() > 0 and args[0] == "expedition":
+		await _expedition()
 	else:
 		await _tutorial()
 		await _screens()
@@ -361,6 +363,93 @@ func _research() -> void:
 	Router.clear()
 
 
+func _expedition() -> void:
+	await _wait(1.0)
+	Router.clear()
+	await _wait(0.3)
+	await _shot("world_island")
+	if _todo_item(TodoRules.Kind.EXPEDITION) == null:
+		_fail("An idle dragon and a known site should be on the to-do list")
+	await _press_named(I18n.t("ui.hud.main.world"))
+	await _wait(0.4)
+	await _shot("world_map")
+	var trip: WorldState.Flight = Session.state.world.last_return
+	if trip == null or trip.stage_id != ExpeditionRules.GUARDS["POI_020"] or trip.battle == null:
+		_fail("Yesterday's practice fight should be the latest return, with its replay")
+		return
+	await _press(I18n.t("ui.world.tab.teams", {"n": "0"}))
+	await _wait(0.2)
+	await _shot("world_last_return")
+	await _press(I18n.t("ui.replay.again"))
+	await _until(func() -> bool: return Router.current() == "battle", "The practice fight could not be watched")
+	await _wait(1.0)
+	await _shot("world_battle")
+	Router.back()
+	await _wait(0.2)
+	await _press(I18n.t("ui.btn.close"))
+	await _wait(0.2)
+	await _press(I18n.t("ui.world.tab.place"))
+	# Bản đồ kéo được, và nút Về bến đưa về chỗ cũ.
+	var map: WorldMap = _find(func(node: Node) -> bool: return node is WorldMap)
+	var middle: Vector2 = map.get_global_rect().get_center()
+	await _press(I18n.t("ui.world.home"))
+	await _wait(0.2)
+	var home: Vector2 = map.view().position
+	await _drag(middle + Vector2(150, 60), middle - Vector2(150, 60))
+	await _wait(0.5)
+	if map.view().position.distance_to(home) < 60.0:
+		_fail("Dragging did not move the map")
+	await _shot("world_dragged")
+	await _trip("POI_001", ExpeditionRules.GATHER)
+	await _trip("POI_003", ExpeditionRules.SCOUT)
+	map = _find(func(node: Node) -> bool: return node is WorldMap)
+	map.look_at_point(WorldMap.place(Vector2(16, 4)))
+	await _wait(0.2)
+	await _shot("world_far")
+	map.look_at_point(WorldMap.place(Vector2(27, 4)))
+	await _wait(0.2)
+	await _shot("world_farthest")
+	Router.clear()
+
+
+## Gửi một chuyến bằng cú chạm, xem đoàn đang bay rồi gọi về. Tới bến là rồng rảnh lại.
+func _trip(id: String, job: String) -> void:
+	var map: WorldMap = _find(func(node: Node) -> bool: return node is WorldMap)
+	map.centre_on(id)
+	await _wait(0.2)
+	var marker: WorldMarker = _find(func(node: Node) -> bool: return node is WorldMarker and (node as WorldMarker).poi.id == id)
+	await _tap(marker.get_global_rect().get_center())
+	await _wait(0.2)
+	await _shot("world_pick_" + job)
+	await _press(I18n.t("ui.world.choose." + job))
+	await _until(func() -> bool: return _find(_is_button.bind(I18n.t("ui.world.send"))) != null, "The server gave no quote")
+	await _wait(0.2)
+	await _shot("world_team_" + job)
+	var quote: WorldState.Flight = Session.state.world.preview
+	if quote.poi_id != id or (quote.cargo > 0) != (job == ExpeditionRules.GATHER):
+		_fail("The quote is not for " + id)
+	await _press_through_update(I18n.t("ui.world.send"))
+	await _until(func() -> bool: return Session.state.world.missions.size() == 1 and Router.current() == "world", "The team did not leave")
+	if _failed:
+		return
+	await _wait(1.2)
+	await _shot("world_flying_" + job)
+	var flight: WorldState.Flight = Session.state.world.missions[0]
+	var dragon: DragonState = Session.state.dragon(flight.dragon_ids[0])
+	if flight.cargo != quote.cargo or flight.home_at - flight.start_at != quote.home_at - quote.start_at:
+		_fail("The server sent another flight than the one shown")
+	if PveRules.blocked_key(dragon, Session.server_now()) != "ui.prep.reason.away" or _find(func(node: Node) -> bool: return node is DragonView) != null:
+		_fail("A dragon on an expedition must not be on the island or free to fight")
+	await _press(I18n.t("ui.world.recall"))
+	await _wait(0.3)
+	await _shot("world_recall_" + job)
+	await _press_dialog(I18n.t("ui.world.recall"))
+	await _until(func() -> bool: return Session.state.world.missions.is_empty(), "The recalled team did not land")
+	if ExpeditionRules.is_away(Session.state.dragon(dragon.id)) or Session.state.world.last_return.id != flight.id:
+		_fail("The dragon should be free again")
+	await _wait(0.3)
+
+
 func _until(done: Callable, message: String) -> void:
 	var patience: int = Time.get_ticks_msec() + 15000
 	while not _failed and not done.call():
@@ -380,6 +469,20 @@ func _press(text: String) -> void:
 		_fail("No enabled button: " + text)
 		return
 	await _tap(button.get_global_rect().get_center())
+
+
+## Máy chủ gửi đảo mới đúng lúc ngón tay đang nhấn: màn không được dựng lại dưới ngón tay làm mất cú chạm.
+func _press_through_update(text: String) -> void:
+	var at: Vector2 = (_find(_is_button.bind(text)) as Button).get_global_rect().get_center()
+	_touch(0, at, true)
+	await get_tree().process_frame
+	# Lùi số bản thay vì tăng, để bản thật kế tiếp của máy chủ vẫn là bản mới.
+	Session.state.revision -= 1
+	Session.state_changed.emit(Session.state)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_touch(0, at, false)
+	await get_tree().process_frame
 
 
 ## Nút trong hộp thoại đang mở, khi màn bên dưới có nút trùng chữ.
@@ -481,6 +584,9 @@ func _audit(title: String) -> void:
 			_flaw(name_of + " cuts its content")
 		var scroll: ScrollContainer = _scroll_of(button)
 		if scroll != null:
+			# Bản đồ kéo được cả chiều ngang nên điểm ở ngoài khung là bình thường.
+			if scroll.horizontal_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:
+				continue
 			if place.position.x < scroll.get_global_rect().position.x - 1.0 or place.end.x > scroll.get_global_rect().end.x + 1.0:
 				_flaw(name_of + " leaves its list")
 			continue

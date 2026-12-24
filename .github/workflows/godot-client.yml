@@ -62,3 +62,5 @@ jobs:
           node Client/tools/check-live.mjs --pve
       - name: Nghiên cứu ở Học viện bằng cú chạm
         run: node Client/tools/check-live.mjs --research
+      - name: Gửi và gọi đoàn thám hiểm bằng cú chạm
+        run: node Client/tools/check-live.mjs --expedition

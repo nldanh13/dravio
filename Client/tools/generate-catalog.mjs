@@ -1,6 +1,6 @@
 // Chiếu phần P1 của GameData sang data/catalog.json và data/pve.json cho client Godot,
-// và cây nghiên cứu P2 cùng Học viện sang data/research.json.
-// P1 chỉ đọc qua resolver (manifest + SHA). Nghiên cứu còn khóa trong manifest nên đọc thẳng tệp nguồn,
+// cây nghiên cứu P2 cùng Học viện sang data/research.json, và quần đảo P2 sang data/world.json.
+// P1 chỉ đọc qua resolver (manifest + SHA). Phần P2 còn khóa trong manifest nên đọc thẳng tệp nguồn,
 // như Backend/Shared/tools/generate-research.mjs. Không đổi số nào.
 //   node Client/tools/generate-catalog.mjs           kiểm tệp hiện có còn khớp
 //   node Client/tools/generate-catalog.mjs --write   ghi lại tệp
@@ -169,7 +169,16 @@ const research = {
     };
   }),
 };
-for (const [name, content] of [['catalog', catalog], ['pve', pve], ['research', research]]) {
+// Bản đồ quần đảo: điểm và tuyến. Tên cũng nằm ở data/strings.json.
+const world = {
+  _comment: catalog._comment,
+  pois: source('world_pois.json').map(p => {
+    if (strings['ui.world.name.' + p.id]?.[0] !== p.name_vi) throw Error('Name of ' + p.id);
+    return { id: p.id, type: p.type, resource: p.resource ?? '', tier: p.tier ?? 0, x: p.position[0], y: p.position[1], min_hq: p.min_hq, stock: p.stock ?? 0 };
+  }),
+  routes: source('world_routes.json').map(r => ({ from: r.from_id, to: r.to_id, tiles: r.distance_tiles, sea: r.terrain === 'sea' })),
+};
+for (const [name, content] of [['catalog', catalog], ['pve', pve], ['research', research], ['world', world]]) {
   const file = new URL(`../data/${name}.json`, import.meta.url), json = JSON.stringify(content, null, 1) + '\n';
   if (process.argv.includes('--write')) writeFileSync(file, json);
   else if (readFileSync(file, 'utf8').replaceAll('\r\n', '\n') !== json) throw Error('Run node Client/tools/generate-catalog.mjs --write');

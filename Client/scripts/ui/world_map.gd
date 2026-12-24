@@ -1,0 +1,247 @@
+class_name WorldMap
+extends Control
+## Hải đồ quần đảo (S72): lưới hình thoi 2:1 trên nền biển, kéo hai chiều. Bản đồ chỉ vẽ lại khi đảo đổi; đoàn đang bay tự nhích mỗi nửa giây.
+
+signal picked(poi_id: String)
+
+## Bề ngang một ô, px. Đủ rộng để hai điểm sát nhau nhất không đè vùng chạm.
+const TILE: float = 144.0
+const PADDING: Vector2 = Vector2(260, 190)
+const FLIGHT_STEP: float = 0.5
+
+var _scroll: ScrollContainer
+var _sheet: Sheet
+var _mini: Mini
+var _markers: Dictionary[String, WorldMarker] = {}
+var _flights: Dictionary[String, FlightIcon] = {}
+var _centred: String = ""
+
+
+func _init() -> void:
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
+	clip_contents = true
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_scroll.scroll_deadzone = 12
+	UiKit.fill(_scroll)
+	add_child(_scroll)
+	_sheet = Sheet.new()
+	_scroll.add_child(_sheet)
+	for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
+		var marker: WorldMarker = WorldMarker.new(poi, _is_crowded_below(poi), picked.emit)
+		marker.position = place(poi.cell) - Vector2.ONE * WorldMarker.SIDE / 2
+		_markers[poi.id] = marker
+		_sheet.add_child(marker)
+	_mini = Mini.new(self)
+	add_child(_mini)
+	var home: Button = UiKit.button(I18n.t("ui.world.home"), centre_on.bind(WorldCatalog.HOME))
+	home.name = "Home"
+	home.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	home.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	home.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	home.position -= Vector2(14, 14)
+	add_child(home)
+	resized.connect(func() -> void: centre_on.call_deferred(_centred))
+
+
+func _ready() -> void:
+	var timer: Timer = Timer.new()
+	timer.timeout.connect(_move_flights)
+	timer.autostart = true
+	timer.wait_time = FLIGHT_STEP
+	add_child(timer)
+
+
+func refresh(state: IslandState, chosen: String, now: int) -> void:
+	for id: String in _markers:
+		_markers[id].refresh(state, id == chosen, now)
+	(get_node("Home") as Button).text = I18n.t("ui.world.home")
+	_sheet.show_state(state, chosen)
+	for id: String in _flights.keys():
+		if state.world.mission(id) == null:
+			_flights[id].queue_free()
+			_flights.erase(id)
+	for flight: WorldState.Flight in state.world.missions:
+		if not _flights.has(flight.id):
+			_flights[flight.id] = FlightIcon.new()
+			_sheet.add_child(_flights[flight.id])
+		_flights[flight.id].show_flight(flight, state)
+	_move_flights()
+	_mini.queue_redraw()
+
+
+## Đưa một điểm vào giữa khung nhìn.
+func centre_on(poi_id: String) -> void:
+	_centred = poi_id
+	if not poi_id.is_empty():
+		look_at_point(place(WorldCatalog.p2().poi(poi_id).cell))
+
+
+func look_at_point(at: Vector2) -> void:
+	_scroll.scroll_horizontal = roundi(at.x - size.x / 2)
+	_scroll.scroll_vertical = roundi(at.y - size.y / 2)
+	_mini.queue_redraw()
+
+
+## Phần bản đồ đang thấy.
+func view() -> Rect2:
+	return Rect2(_scroll.scroll_horizontal, _scroll.scroll_vertical, _scroll.size.x, _scroll.size.y)
+
+
+static func place(cell: Vector2) -> Vector2:
+	# Điểm ở góc trên trái của dữ liệu là (1, 4) theo x − y và x + y.
+	return PADDING + Vector2((cell.x - cell.y + 3) * TILE / 2, (cell.x + cell.y - 5) * TILE / 4)
+
+
+static func sheet_size() -> Vector2:
+	return place(Vector2(30, 4)) + PADDING
+
+
+## Vị trí trên đường gấp khúc qua các điểm, [param ratio] tính theo số ô chứ không theo px.
+static func along(path: PackedStringArray, ratio: float) -> Vector2:
+	var catalog: WorldCatalog = WorldCatalog.p2()
+	var left: float = catalog.length(path) * ratio
+	for i: int in range(1, path.size()):
+		var leg: float = catalog.tiles_between(path[i - 1], path[i])
+		if left <= leg or i == path.size() - 1:
+			return place(catalog.poi(path[i - 1]).cell).lerp(place(catalog.poi(path[i]).cell), clampf(left / maxf(leg, 0.001), 0.0, 1.0))
+		left -= leg
+	return place(catalog.poi(path[0]).cell)
+
+
+## Có điểm khác ngay phía dưới thì tên phải đưa lên trên.
+static func _is_crowded_below(poi: WorldCatalog.Poi) -> bool:
+	for other: WorldCatalog.Poi in WorldCatalog.p2().pois:
+		var gap: Vector2 = place(other.cell) - place(poi.cell)
+		if gap.y > 0 and gap.y < WorldMarker.SIDE + 30 and absf(gap.x) < TILE:
+			return true
+	return false
+
+
+func _move_flights() -> void:
+	for id: String in _flights:
+		_flights[id].move(Session.server_now())
+
+
+## Biển, đảo, tuyến đường và đường tới nơi đang chọn.
+class Sheet extends Control:
+	var _known: Dictionary[String, bool] = {}
+	var _path: PackedStringArray = []
+
+	func _init() -> void:
+		custom_minimum_size = WorldMap.sheet_size()
+		mouse_filter = Control.MOUSE_FILTER_PASS
+
+	func show_state(state: IslandState, chosen: String) -> void:
+		_known.clear()
+		for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
+			if ExpeditionRules.is_known(poi, state):
+				_known[poi.id] = true
+		_path = WorldCatalog.p2().path_to(chosen) if not chosen.is_empty() else PackedStringArray()
+		queue_redraw()
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Palette.SEA)
+		_waves()
+		_land(1.24, 96.0, Palette.SEA_FOAM)
+		_land(1.0, 70.0, Palette.SAND)
+		_land(0.84, 54.0, Color.TRANSPARENT)
+		_area_names()
+		for route: WorldCatalog.Route in WorldCatalog.p2().routes:
+			if _known.has(route.from) and _known.has(route.to):
+				_dash(_at(route.from), _at(route.to), Palette.PANEL if route.sea else Palette.WOOD, 4.0)
+		for i: int in range(1, _path.size()):
+			_dash(_at(_path[i - 1]), _at(_path[i]), Palette.WOOD_DARK, 9.0)
+			_dash(_at(_path[i - 1]), _at(_path[i]), Palette.HONEY, 6.0)
+
+	## Đảo là các gò quanh mỗi điểm, nối nhau dọc tuyến đất. Màu trong suốt nghĩa là cỏ theo vùng cảnh.
+	func _land(reach: float, neck: float, color: Color) -> void:
+		var catalog: WorldCatalog = WorldCatalog.p2()
+		for route: WorldCatalog.Route in catalog.routes:
+			if not route.sea:
+				var grass: Color = Palette.AREAS[catalog.poi(route.from).area()]
+				draw_line(_at(route.from), _at(route.to), color if color.a > 0 else grass, neck, true)
+		for i: int in catalog.pois.size():
+			var shore: PackedVector2Array = []
+			for step: int in 40:
+				var angle: float = TAU * step / 40
+				var wave: float = 1.0 + 0.07 * sin(angle * 3.0 + i) + 0.04 * sin(angle * 5.0 + i * 2.1)
+				shore.append(_at(catalog.pois[i].id) + Vector2(cos(angle) * 88, sin(angle) * 58) * wave * reach)
+			draw_colored_polygon(shore, color if color.a > 0 else Palette.AREAS[catalog.pois[i].area()])
+
+	func _waves() -> void:
+		for i: int in 150:
+			var at: Vector2 = Vector2(fmod(i * 397.0, size.x), fmod(i * 251.0 + i * i * 13.0, size.y))
+			draw_arc(at, 11, PI * 1.15, PI * 1.85, 8, Color(Palette.SEA_FOAM, 0.75), 2.5, true)
+
+	func _area_names() -> void:
+		for area: int in Palette.AREAS.size():
+			var at: Vector2 = WorldMap.place(Vector2(area * WorldCatalog.AREA_WIDTH + 4.0, 0.6))
+			draw_string(get_theme_font("font", "HeadingLabel"), at, I18n.t("ui.world.area.%d" % area).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(Palette.PANEL, 0.9))
+
+	func _dash(from: Vector2, to: Vector2, color: Color, width: float) -> void:
+		draw_dashed_line(from, to, color, width, 16.0, true, true)
+
+	static func _at(id: String) -> Vector2:
+		return WorldMap.place(WorldCatalog.p2().poi(id).cell)
+
+
+## Rồng dẫn đầu của một đoàn, bay dọc đường đi.
+class FlightIcon extends PanelContainer:
+	const SIDE: float = 52.0
+	var _flight: WorldState.Flight
+	var _picture: TextureRect
+
+	func _init() -> void:
+		theme_type_variation = "ReadyPanel"
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		z_index = 1
+		_picture = UiKit.image(null, SIDE)
+		add_child(_picture)
+
+	func show_flight(flight: WorldState.Flight, state: IslandState) -> void:
+		_flight = flight
+		var lead: DragonState = state.any_dragon(flight.dragon_ids[0])
+		_picture.texture = Art.species(lead.species_id) if lead != null else Art.hud("dragons")
+
+	func move(now: int) -> void:
+		reset_size()
+		# Bay cao hơn đường một chút để không che điểm đang tới.
+		position = WorldMap.along(_flight.path, _flight.progress(now)) - Vector2(size.x / 2, size.y + 26)
+
+
+## Bản đồ nhỏ: chấm các điểm và khung đang xem. Chạm để nhảy tới.
+class Mini extends Control:
+	const WIDTH: float = 210.0
+	var _map: WorldMap
+
+	func _init(map: WorldMap) -> void:
+		_map = map
+		var whole: Vector2 = WorldMap.sheet_size()
+		custom_minimum_size = Vector2(WIDTH, WIDTH * whole.y / whole.x)
+		set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+		position += Vector2(14, -14)
+		accessibility_name = I18n.t("ui.world.overview")
+
+	func _ready() -> void:
+		_map._scroll.get_h_scroll_bar().value_changed.connect(func(_value: float) -> void: queue_redraw())
+		_map._scroll.get_v_scroll_bar().value_changed.connect(func(_value: float) -> void: queue_redraw())
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed or event is InputEventMouseMotion and (event as InputEventMouseMotion).button_mask != 0:
+			_map.look_at_point((event as InputEventMouse).position / _scale())
+			accept_event()
+
+	func _draw() -> void:
+		var scale_by: float = _scale()
+		draw_rect(Rect2(Vector2.ZERO, size), Palette.WOOD_DARK)
+		draw_rect(Rect2(Vector2.ZERO, size).grow(-3), Palette.SEA.darkened(0.12))
+		for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
+			var known: bool = _map._sheet._known.has(poi.id)
+			draw_circle(WorldMap.place(poi.cell) * scale_by, 4.5 if known else 3.5, Palette.HONEY if known else Palette.FOG, true, -1.0, true)
+		draw_rect(Rect2(_map.view().position * scale_by, _map.view().size * scale_by), Palette.TEXT_SCENE, false, 2.5)
+
+	func _scale() -> float:
+		return size.x / WorldMap.sheet_size().x

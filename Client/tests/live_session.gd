@@ -1,6 +1,6 @@
 extends Node
 ## Chạy qua tools/check-live.mjs. Lượt `play` chơi hết hướng dẫn bằng đúng các lệnh client dùng; lượt `return` mở lại đảo đã lưu,
-## lượt `grow` thu hoạch rồi nâng dần tới khi có Học viện.
+## lượt `grow` thu hoạch, nâng dần tới khi có Học viện và cho rồng đi dò đường.
 
 const LIMIT_SECONDS: float = 90.0
 
@@ -84,9 +84,12 @@ func _lost_reply() -> void:
 	_check(not FileAccess.file_exists(PendingStore.PATH), "Nothing is left pending")
 
 
-## Mỗi lượt cách nhau một ngày trên đồng hồ máy chủ: nhận hết, rồi làm một việc xây kế tiếp.
+## Mỗi lượt cách nhau một ngày trên đồng hồ máy chủ: nhận hết, cho rồng đi một chuyến, rồi làm một việc xây kế tiếp.
 func _grow() -> void:
 	await _command(TodoRules.HARVEST_ALL, "", "")
+	if Session.state.dragons[0].satiety < 100:
+		await _command(TodoRules.FEED_ALL, "", "")
+	await _explore()
 	for quest: Catalog.Quest in QuestRules.claimable("main", Session.state):
 		await _command(QuestRules.CLAIM, quest.id, QuestRules.payload(quest, Session.state.quests))
 	var hq: BuildingState = Session.state.building_of_type(IslandState.HQ)
@@ -98,6 +101,29 @@ func _grow() -> void:
 		if Session.state.count_of_type(id) == 0:
 			await _command(BuildRules.BUILD, "", BuildRules.build_payload(def, BuildRules.nearest_free(def, Vector2i(hq.x, hq.y), Session.state)))
 			return
+
+
+## Dò Bãi quả Lộc, rồi dò Đảo Đá Trắng, rồi đánh tập ở đó. Hôm sau mở lại thì chuyến hôm trước đã xong.
+func _explore() -> void:
+	if not ExpeditionRules.is_open(Session.state):
+		return
+	for id: String in ["POI_001", "POI_020"] as Array[String]:
+		var poi: WorldCatalog.Poi = WorldCatalog.p2().poi(id)
+		var job: String = ExpeditionRules.job_at(poi, Session.state)
+		if job == ExpeditionRules.GATHER:
+			continue
+		var now: int = Session.server_now()
+		var team: PackedStringArray = ExpeditionRules.suggested(job, Session.state, now)
+		if team.is_empty():
+			print("     no dragon can go: ", ExpeditionRules.dragon_block(Session.state.dragons[0], now))
+			return
+		await _command(ExpeditionRules.PREVIEW, "", ExpeditionRules.preview_payload(poi, team, job))
+		var quote: WorldState.Flight = Session.state.world.preview
+		_check(quote.path == WorldCatalog.p2().path_to(id), "The client draws the same route as the server")
+		_check(quote.arrive_at - quote.start_at == WorldScreen.travel_seconds(poi), "The client promises the same flight time")
+		await _command(ExpeditionRules.START, "", "preview_id=" + quote.id)
+		_check(Session.state.world.missions.size() == 1 and ExpeditionRules.is_away(Session.state.dragon(team[0])), "%s: %s" % [id, job])
+		return
 
 
 func _check_return() -> void:

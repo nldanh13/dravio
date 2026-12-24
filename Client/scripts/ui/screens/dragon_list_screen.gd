@@ -62,7 +62,7 @@ func _head(state: IslandState) -> Control:
 	line.add_child(UiKit.spacer())
 	var food: int = 0
 	for dragon: DragonState in state.dragons:
-		if dragon.satiety < TodoRules.HUNGRY:
+		if dragon.satiety < TodoRules.HUNGRY and not ExpeditionRules.is_away(dragon):
 			food += dragon.feed_cost()
 	if food > 0 and _tab != "preserved":
 		line.add_child(UiKit.button(I18n.t("ui.dlist.feed_all", {"food": I18n.number(food)}), Session.send.bind(TodoRules.FEED_ALL, "", "")))
@@ -80,7 +80,7 @@ func _card(dragon: DragonState, state: IslandState) -> Control:
 	info.add_child(title)
 	var traits: HBoxContainer = UiKit.row(8)
 	traits.add_child(UiKit.image(Art.element(dragon.element), 28))
-	var stage: Label = UiKit.label("%s · %s" % [I18n.t("ui.hud.level", {"n": str(dragon.level)}), I18n.t(dragon.age_key())], "SoftLabel")
+	var stage: Label = UiKit.label("%s · %s" % [I18n.t("ui.hud.level", {"n": str(dragon.level)}), I18n.t("ui.world.away" if ExpeditionRules.is_away(dragon) else dragon.age_key())], "SoftLabel")
 	UiKit.sized(stage, 20)
 	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stage.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -89,7 +89,7 @@ func _card(dragon: DragonState, state: IslandState) -> Control:
 	var active: bool = state.dragon(dragon.id) != null
 	info.add_child(BottomCard.satiety_bar(dragon) if active else UiKit.label(I18n.t("ui.dlist.chip.preserved"), "SoftLabel") as Control)
 	content.add_child(info)
-	if active and dragon.satiety < 100:
+	if active and dragon.satiety < 100 and not ExpeditionRules.is_away(dragon):
 		var feed: Button = UiKit.button(I18n.t("ui.btn.feed"), Session.send.bind("UI_dragon_profile_feed", dragon.id, ""))
 		feed.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		content.add_child(UiKit.flexible(feed, 128))

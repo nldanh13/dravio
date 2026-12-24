@@ -63,6 +63,8 @@ func _ready() -> void:
 	Router.register("breed", BreedScreen.new)
 	Router.register("craft", CraftScreen.new)
 	Router.register("research", ResearchScreen.new)
+	Router.register("world", WorldScreen.new)
+	Router.register("expedition", ExpeditionScreen.new)
 	Router.register("bag", BagScreen.new)
 	Router.register("mail", MailScreen.new)
 	Router.register("codex", CodexScreen.new)
@@ -97,18 +99,27 @@ func _on_state(state: IslandState) -> void:
 	_sync_buildings(state)
 	_sync_dragons(state)
 	_hud.refresh(state)
-	if _card.visible:
-		_card.redraw()
-		_hud.set_bottom_visible(not _card.visible)
+	UiKit.when_released(self, _refresh_card)
 	_sync_tutorial(state)
-	_tell_research(state)
+	_tell_finished(state)
 	_note_visit()
 
 
-## Nghiên cứu xong khi đang chơi thì báo một dòng; xong lúc vắng mặt thì màn Học viện đã hiện sẵn.
-func _tell_research(state: IslandState) -> void:
+func _refresh_card() -> void:
+	if _card.visible:
+		_card.redraw()
+		_hud.set_bottom_visible(not _card.visible)
+
+
+## Việc xong khi đang chơi thì báo một dòng; xong lúc vắng mặt thì màn của nó đã hiện sẵn.
+func _tell_finished(state: IslandState) -> void:
 	var done: PackedStringArray = ResearchRules.finished(_previous, state) if _previous != null else PackedStringArray()
+	var trip: WorldState.Flight = state.world.last_return
+	var landed: bool = _previous != null and trip != null and _previous.world.mission(trip.id) != null
 	_previous = state
+	if landed:
+		_notice.say(ExpeditionRules.result_text(trip, state))
+		AudioManager.play(AudioManager.Cue.HARVEST if trip.cargo > 0 else AudioManager.Cue.BUILD_DONE)
 	if not done.is_empty():
 		_notice.say(I18n.t("ui.research.finished", {"name": ResearchRules.name_of(done[-1])}))
 		AudioManager.play(AudioManager.Cue.BUILD_DONE)
@@ -166,12 +177,15 @@ func _on_bubble_due() -> void:
 
 func _sync_dragons(state: IslandState) -> void:
 	for id: String in _dragons.keys():
-		if state.dragon(id) == null:
+		if state.dragon(id) == null or ExpeditionRules.is_away(state.dragon(id)):
 			_dragons[id].queue_free()
 			_dragons.erase(id)
 	var nest: BuildingState = state.building_of_type(IslandState.NEST)
 	for i: int in state.dragons.size():
 		var dragon: DragonState = state.dragons[i]
+		# Rồng đi xa thì không còn trên đảo.
+		if ExpeditionRules.is_away(dragon):
+			continue
 		if _dragons.has(dragon.id):
 			_dragons[dragon.id].roaming = state.account.tutorial_done
 			_dragons[dragon.id].refresh(dragon)
