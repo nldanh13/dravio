@@ -434,6 +434,8 @@ func test_mail() -> void:
 	equal(order, PackedStringArray(["M_NEW", "M_OLD", "M_WAIT", "M_DONE"]))
 	equal(MailRules.claim_all_payload(safe), "entitlement_ids=M_NEW,M_OLD")
 	equal(MailRules.unclaimed_count(state, NOW), 3)
+	equal(MailRules.tab_count("reward", state, NOW, {}), 3, "gifts still waiting")
+	equal(MailRules.tab_count("notice", state, NOW, {}), 0, "nothing new to read")
 
 
 func test_every_species_has_a_line_of_lore() -> void:

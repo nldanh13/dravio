@@ -105,6 +105,7 @@ func _ready() -> void:
 	Router.register("battle", BattleScreen.new)
 	Router.register("settings", SettingsScreen.new)
 	Router.register("licenses", LicenseScreen.new)
+	Router.register("faq", FaqScreen.new)
 	Router.register("dragon", DragonScreen.new)
 	Router.register("hatch", HatchScreen.new)
 	Router.register("breed", BreedScreen.new)

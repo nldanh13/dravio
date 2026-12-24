@@ -37,8 +37,16 @@ func select_tab(tab: String) -> void:
 
 func _audio(list: VBoxContainer) -> void:
 	list.add_child(_volume("ui.set.music", Settings.music_volume, func(value: float) -> void: Settings.music_volume = value))
-	list.add_child(_volume("ui.set.sfx", Settings.sfx_volume, func(value: float) -> void: Settings.sfx_volume = value))
+	list.add_child(_volume("ui.set.sfx", Settings.sfx_volume, func(value: float) -> void: Settings.sfx_volume = value, AudioManager.play.bind(AudioManager.Cue.HARVEST)))
+	list.add_child(_volume("ui.set.voice", Settings.voice_volume, func(value: float) -> void: Settings.voice_volume = value, _dragon_call))
 	list.add_child(_switch("ui.set.mute_all", Settings.mute_all, func() -> void: Settings.mute_all = not Settings.mute_all))
+
+
+## Con rồng đại diện kêu thử một tiếng.
+func _dragon_call() -> void:
+	var dragon: DragonState = Session.state.dragon(RosterRules.representative(Session.state))
+	if dragon != null:
+		AudioManager.play_dragon(dragon.species_id, dragon.age)
 
 
 func _display(list: VBoxContainer) -> void:
@@ -76,6 +84,7 @@ func _support(list: VBoxContainer, state: IslandState) -> void:
 		DisplayServer.clipboard_set(state.account.uid)
 		copy.text = I18n.t("ui.set.copied.short"))
 	list.add_child(_line("ui.set.player_id", copy, state.account.uid))
+	list.add_child(_line("ui.set.faq", UiKit.button(I18n.t("ui.btn.open"), Router.open.bind("faq")), I18n.t("ui.faq.note")))
 	list.add_child(_line("ui.set.licenses", UiKit.button(I18n.t("ui.btn.view"), Router.open.bind("licenses"))))
 	list.add_child(UiKit.label("%s %s" % [ProjectSettings.get_setting("application/config/name"), ProjectSettings.get_setting("application/config/version")], "SoftLabel", HORIZONTAL_ALIGNMENT_RIGHT))
 
@@ -113,21 +122,44 @@ func _choice(key: String, ids: Array[String], current: String, name_of: Callable
 	return UiKit.panel("CardPanel", column)
 
 
-func _volume(key: String, value: float, assign: Callable) -> Control:
+## Thanh kéo với nút − và + ở hai đầu. [param sample] kêu thử một tiếng ở mức mới.
+func _volume(key: String, value: float, assign: Callable, sample: Callable = Callable()) -> Control:
 	var column: VBoxContainer = UiKit.column(0)
-	column.add_child(UiKit.label(I18n.t(key), "NumberLabel"))
+	var head: HBoxContainer = UiKit.row()
+	head.add_child(UiKit.label(I18n.t(key), "NumberLabel"))
+	var number: Label = UiKit.label("%d%%" % roundi(value * 100), "SoftLabel", HORIZONTAL_ALIGNMENT_RIGHT)
+	number.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(number)
+	column.add_child(head)
 	var slider: HSlider = HSlider.new()
 	slider.max_value = 1.0
 	slider.step = 0.05
 	slider.value = value
+	slider.accessibility_name = I18n.t(key)
 	slider.custom_minimum_size = Vector2(200, 64)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.value_changed.connect(func(next: float) -> void:
+		number.text = "%d%%" % roundi(next * 100)
 		assign.call(next)
 		Settings.changed.emit())
-	slider.drag_ended.connect(func(_moved: bool) -> void: Settings.save())
-	column.add_child(slider)
-	return UiKit.panel("CardPanel", column)
+	var keep: Callable = func(_moved: bool) -> void:
+		Settings.save()
+		if sample.is_valid():
+			sample.call()
+	slider.drag_ended.connect(keep)
+	var line: HBoxContainer = UiKit.row(12)
+	for step: float in [-0.1, 0.1] as Array[float]:
+		var button: Button = UiKit.symbol_button("−" if step < 0 else "+", "ui.set.quieter" if step < 0 else "ui.set.louder", func() -> void:
+			slider.value += step
+			keep.call(true))
+		line.add_child(button)
+	line.add_child(slider)
+	line.move_child(slider, 1)
+	column.add_child(line)
+	var card: PanelContainer = UiKit.panel("CardPanel", column)
+	if Settings.mute_all:
+		card.modulate = Color(1, 1, 1, 0.55)
+	return card
 
 
 func _switch(key: String, on: bool, flip: Callable, note_key: String = "") -> Control:

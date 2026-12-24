@@ -50,7 +50,7 @@ var _building: Dictionary[String, int] = {}
 
 
 func _ready() -> void:
-	for bus: String in ["Music", "SFX"]:
+	for bus: String in ["Music", "SFX", "Voice"]:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
 	for i: int in VOICES:
@@ -152,6 +152,7 @@ func _emit(cue: Cue, now: int) -> void:
 	_voice_started[index] = now
 	var dragon: bool = cue == Cue.CHIRP and _chirp != null
 	_voices[index].stream = _chirp if dragon else _streams[cue]
+	_voices[index].bus = "Voice" if dragon else "SFX"
 	_voices[index].pitch_scale = _chirp_pitch if dragon else 1.0
 	_voices[index].play()
 
@@ -254,6 +255,7 @@ func _apply_volume() -> void:
 	AudioServer.set_bus_mute(0, Settings.mute_all)
 	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index("Music"), Settings.music_volume)
 	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index("SFX"), Settings.sfx_volume)
+	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index("Voice"), Settings.voice_volume)
 
 
 # ── Sự kiện từ máy chủ ──────────────────────────────────────────────────────

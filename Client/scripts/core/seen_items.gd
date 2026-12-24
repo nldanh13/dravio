@@ -28,10 +28,8 @@ static func first_look(topic: String, state: IslandState, ids: PackedStringArray
 		for id: String in ids:
 			if not seen.has(id):
 				out[id] = true
-	for id: String in ids:
-		if not seen.has(id):
-			seen.append(id)
-	file.set_value(topic, state.account.uid, ",".join(seen))
+	# Chỉ nhớ những gì còn trong danh sách, để thư đã xóa không nằm lại mãi.
+	file.set_value(topic, state.account.uid, ",".join(ids))
 	file.save(_path)
 	return out
 

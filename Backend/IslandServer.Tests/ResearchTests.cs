@@ -164,6 +164,17 @@ internal static class ResearchTests
             At(Math.Max(reply.State.Research.Slots[0].EndAt, reply.Receipt.StartedJob.EndAt));
             var strong = battle.FormationStats(reply.State, dragon);
             Require(strong.atk == weak.atk + weak.atk * 5 / 100 && strong.hp == weak.hp && strong.def == weak.def, "attack");
+            // The profile shows the numbers the battle uses; babies do not fight.
+            var age = dragon.Age;
+            dragon.Age = AgeStage.Baby;
+            At(now + 1);
+            Require(dragon.Stats == null, "a baby has no battle numbers");
+            dragon.Age = AgeStage.Adult;
+            At(now + 1);
+            var grown = battle.FormationStats(reply.State, dragon);
+            Require((dragon.Stats.Hp, dragon.Stats.Atk, dragon.Stats.Def) == (grown.hp, grown.atk, grown.def) &&
+                dragon.Stats.Spd == 30 && dragon.Stats.Crit == 5, "the profile matches the battle");
+            dragon.Age = age;
             Require(Farm().RatePerHourMilli == (long)Math.Round(BuildingCatalog.P1.Get("BLD_004").Level(Farm().Level).RatePerHour * 1000) * 105 / 100,
                 "a level-up keeps the bonus");
 
