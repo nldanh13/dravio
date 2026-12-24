@@ -13,6 +13,15 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Cuối tuần nghiên cứu
+
+- Thứ Bảy và Chủ nhật đầu mỗi tháng (giờ UTC), nghiên cứu bắt đầu lúc này xong nhanh hơn 20%. Số lấy từ `event_catalog.json`, cộng cùng các khoản giảm khác và vẫn chặn ở 70% (D12.38, D20.35).
+- Việc đang chạy giữ nguyên giờ. Việc đặt trước mà tới lượt trong cuối tuần thì cũng được giảm, kể cả khi người chơi đang vắng.
+- Nút Sự kiện chỉ hiện trên đảo khi đang diễn ra. Lần đầu mở đảo trong cuối tuần có lời báo, chỉ một lần. Học viện có nhãn thời gian còn lại.
+- Cờ riêng `DRAVIO_EVENTS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu không đổi phiên bản.
+- Mới có một sự kiện nên dùng hộp nhỏ; danh sách hai cột của S76 làm khi có sự kiện thứ hai.
+- Chữ cỡ 130% trên màn hẹp: nút Cài đặt không còn bị đẩy ra ngoài và tên công trình trong hàng chờ không bị cắt.
+
 ## 24/12/2026 · Trứng, vật phẩm và trang bị có hình riêng
 
 - 30 trứng theo màu và hoa văn của từng loài: chấm, vòng, sọc, vảy, trơn. Nhìn vỏ là đoán được loài sắp nở.

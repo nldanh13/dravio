@@ -89,14 +89,14 @@ static func era(state: IslandState) -> int:
 	return out
 
 
-## Phần trăm thời gian được giảm nhờ cấp và chuyên môn của Học viện, và nhờ nút thuộc thời đại cũ hơn.
-static func time_cut(tech: ResearchCatalog.Tech, state: IslandState) -> int:
+## Phần trăm thời gian được giảm nhờ cấp và chuyên môn của Học viện, nút thuộc thời đại cũ hơn, và sự kiện lúc bắt đầu [param at].
+static func time_cut(tech: ResearchCatalog.Tech, state: IslandState, at: int) -> int:
 	return mini(70, mini(30, 2 * maxi(0, academy_level(state) - 1)) + (50 if tech.era < era(state) else 0) +
-		SpecRules.value_of(ResearchCatalog.ACADEMY, "research_duration_reduction_pct", state))
+		SpecRules.value_of(ResearchCatalog.ACADEMY, "research_duration_reduction_pct", state) + EventRules.cut(state, at))
 
 
-static func seconds(tech: ResearchCatalog.Tech, level: int, state: IslandState) -> int:
-	return (tech.levels[level - 1].seconds * (100 - time_cut(tech, state)) + 5999) / 6000 * 60
+static func seconds(tech: ResearchCatalog.Tech, level: int, state: IslandState, at: int) -> int:
+	return (tech.levels[level - 1].seconds * (100 - time_cut(tech, state, at)) + 5999) / 6000 * 60
 
 
 static func status(tech: ResearchCatalog.Tech, state: IslandState) -> Status:
@@ -151,6 +151,11 @@ static func plan_for(tech: ResearchCatalog.Tech, state: IslandState) -> Plan:
 ## Điều kiện tiên quyết đã đủ chưa, tính cả cấp sẽ xong ngay trước nút này trong cùng ô.
 static func knows(id: String, level: int, before: ResearchState.Slot, state: IslandState) -> bool:
 	return state.research.level_of(id) >= level or before != null and before.tech_id == id and before.level >= level
+
+
+## Lúc cấp này bắt đầu: ngay bây giờ, hoặc khi việc đứng trước trong ô xong.
+static func starts_at(plan: Plan, state: IslandState, now: int) -> int:
+	return maxi(now, slots(state)[plan.slot].end_at) if plan.queue else now
 
 
 static func can_pay(tech: ResearchCatalog.Tech, level: int, state: IslandState) -> bool:

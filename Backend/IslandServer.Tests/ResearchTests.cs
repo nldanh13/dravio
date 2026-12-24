@@ -23,6 +23,7 @@ internal static class ResearchTests
     internal static void Run(string root)
     {
         Catalog();
+        Weekend(Path.Combine(root, "Cuối tuần nghiên cứu"));
         long now = 1800000000;
         string directory = Path.Combine(root, "Học viện");
         IslandSession session = null;
@@ -483,6 +484,95 @@ internal static class ResearchTests
         }
         finally { session?.Dispose(); }
         Console.WriteLine("PASS specialization and free finish");
+    }
+
+    // D20.35: 20% less time for a level that starts on the first weekend of the month, UTC.
+    static void Weekend(string directory)
+    {
+        static long Utc(int year, int month, int day) => new DateTimeOffset(year, month, day, 0, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds();
+        long start = Utc(2027, 1, 2), end = Utc(2027, 1, 4);
+        Require(ResearchWeekend.Percent == 20, "the number in GameData");
+        Require(ResearchWeekend.At(Utc(2026, 12, 24)) == (start, end) && ResearchWeekend.At(start - 1) == (start, end) &&
+            ResearchWeekend.At(end - 1) == (start, end) && ResearchWeekend.At(end) == (Utc(2027, 2, 6), Utc(2027, 2, 8)) &&
+            ResearchWeekend.At(Utc(2028, 1, 1)).start == Utc(2028, 1, 1), "the schedule");
+
+        var wood = ResearchCatalog.P2.Get("TEC_013");
+        long full = ResearchState.Seconds(wood, 3, 1, 5), less = ResearchState.Seconds(wood, 3, 1, 5, 20);
+        Require(less < full, "the test node is long enough to tell them apart");
+        long now = start - 60;
+        IslandSession session = null;
+        IslandReply reply = null;
+        void Reopen(bool events)
+        {
+            session?.Dispose();
+            session = new IslandSession(directory, () => now, expeditions: false, survival: false, research: true, events: events);
+            reply = session.Handle(new IslandRequest());
+        }
+        void Send(string endpoint, string payload)
+        {
+            reply = session.Handle(new IslandRequest
+            {
+                Id = Guid.NewGuid().ToString("N"), Uid = reply.State.Account.Uid, Sequence = reply.Sequence + 1,
+                Endpoint = endpoint, Payload = payload
+            });
+            Require(reply.Receipt.Accepted, $"{endpoint} {payload}: {reply.Receipt.ErrorCode}");
+        }
+        ResearchSlot Start()
+        {
+            if (reply.State.Research.Slots.Count > 0 && reply.State.Research.Slots[0].TechId != null) Send(ResearchState.CancelEndpoint, "slot=0");
+            Send(ResearchState.StartEndpoint, "slot=0&tech=TEC_013&level=3");
+            return reply.State.Research.Slots[0];
+        }
+        try
+        {
+            Reopen(true);
+            Grow(reply.State);
+            var s = reply.State;
+            s.Buildings.Add(new BuildingState { Id = "academy", TypeId = ResearchCatalog.AcademyType, Level = 1, X = 0, Y = 0 });
+            s.Research.Levels["TEC_001"] = 1;
+            foreach (var (id, level) in wood.Prerequisites) s.Research.Levels[id] = level;
+            s.Research.Levels["TEC_013"] = 2;
+            s.Buildings.Single(b => b.TypeId == BuildingCatalog.Hq).Level = s.Account.HqLevel = 5;
+            foreach (string res in new[] { "gold", "wood", "stone", "crystal" }) s.Balances[res] = 10000000;
+            Require(View(reply).EventsEnabled && IslandSnapshotCodec.EncodeView(s)[4] == 22 && IslandSnapshotCodec.Encode(s)[4] < 21, "the player is told, the save is not");
+
+            var slot = Start();
+            Require(slot.EndAt - slot.StartAt == full, "nothing changes a minute before");
+            Send(ResearchState.CancelEndpoint, "slot=0");
+            Send(ResearchState.StartEndpoint, "slot=0&tech=TEC_003&level=1");
+            Send(ResearchState.QueueEndpoint, "slot=0&tech=TEC_013&level=3");
+            Require(reply.State.Research.Slots[0].EndAt == start, "the first level ends on the very second the weekend starts");
+            session.Dispose(); session = null;
+            now = start + 1; // the reserved node started while the player was away
+            Reopen(true);
+            slot = reply.State.Research.Slots[0];
+            Require(slot.TechId == "TEC_013" && slot.StartAt == start && slot.EndAt - start == less, "a reserved node starts at the event's speed");
+
+            now = end - 1;
+            reply = session.Handle(new IslandRequest());
+            reply.State.Research.Levels["TEC_013"] = 2;
+            slot = Start();
+            Require(slot.EndAt - slot.StartAt == less, "a fifth faster until the last second");
+            long promised = slot.EndAt;
+            now = end;
+            Reopen(true);
+            Require(reply.State.Research.Slots[0].EndAt == promised, "a running level keeps its time after the weekend");
+            slot = Start();
+            Require(slot.EndAt - slot.StartAt == full, "over");
+
+            now = Utc(2027, 2, 6);
+            reply = session.Handle(new IslandRequest());
+            reply.State.Research.Levels["TEC_013"] = 2;
+            slot = Start();
+            promised = slot.EndAt;
+            Require(slot.EndAt - slot.StartAt == less, "again next month");
+            Reopen(false);
+            Require(!View(reply).EventsEnabled && reply.State.Research.Slots[0].EndAt == promised, "closing the event keeps what runs");
+            slot = Start();
+            Require(slot.EndAt - slot.StartAt == full, "no event on this server");
+        }
+        finally { session?.Dispose(); }
+        Console.WriteLine("PASS research weekend");
     }
 
     static void Catalog()

@@ -739,12 +739,20 @@ func _research() -> void:
 	# Canh tác cấp 1 miễn phí và xong ngay.
 	await _press(I18n.t("ui.research.open"))
 	await _until(func() -> bool: return Session.state.research.level_of("TEC_001") == 1, "The free first level did not finish")
+	# check-live.mjs đặt đồng hồ máy chủ vào Cuối tuần nghiên cứu.
+	await _press_named(I18n.t("ui.event.weekend.name"))
+	await _wait(0.3)
+	await _shot("event_weekend")
+	await _press(I18n.t("ui.event.weekend.go"))
+	await _wait(0.3)
+	if Router.depth() != 1:
+		_fail("The event window should lead back to the Academy")
 	await _press_named(ResearchRules.name_of("TEC_002"))
 	await _wait(0.2)
 	await _shot("research_node")
 	var gold_mining: ResearchCatalog.Tech = ResearchCatalog.p2().tech("TEC_002")
 	var wood: int = Session.state.balance("wood")
-	var seconds: int = ResearchRules.seconds(gold_mining, 1, Session.state)
+	var seconds: int = ResearchRules.seconds(gold_mining, 1, Session.state, Session.server_now())
 	await _press(I18n.t("ui.research.open"))
 	await _wait(0.3)
 	await _shot("research_confirm")

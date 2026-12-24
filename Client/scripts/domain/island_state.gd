@@ -66,6 +66,8 @@ var genome_enabled: bool = false
 var story_enabled: bool = false
 ## Máy chủ cho nhận thưởng thành tựu và đeo danh hiệu.
 var achievements_enabled: bool = false
+## Máy chủ có chạy sự kiện theo lịch hay không.
+var events_enabled: bool = false
 ## Máy chủ có nhận bắt đầu tiến hóa hay không, và rồng đang đổi hình (null khi không có).
 var evolution_enabled: bool = false
 var evolution: EvolutionRules.Running = null
