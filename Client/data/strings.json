@@ -1091,9 +1091,17 @@
   "còn {t}",
   "{t} left"
  ],
+ "ui.bag.made": [
+  "Dùng để làm",
+  "Used to make"
+ ],
  "ui.bag.max": [
   "Tối đa",
   "Max"
+ ],
+ "ui.bag.more_made": [
+  "{n} món khác",
+  "{n} more"
  ],
  "ui.bag.more_sources": [
   "và {n} nguồn khác",

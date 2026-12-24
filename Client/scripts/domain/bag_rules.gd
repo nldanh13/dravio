@@ -41,6 +41,56 @@ static func sources(item: Catalog.Item, state: IslandState) -> Array[Catalog.Ite
 		return true)
 
 
+## Màn dẫn tới một nguồn.
+class Place extends RefCounted:
+	var screen: String
+	var args: Dictionary
+
+	func _init(id: String, with: Dictionary = {}) -> void:
+		screen = id
+		args = with
+
+
+## Nơi mở ra để kiếm [param item] từ [param source], null khi chưa tới được.
+static func place(source: Catalog.ItemSource, item: Catalog.Item, state: IslandState) -> Place:
+	match source.kind:
+		"main", "daily", "weekly": return Place.new("quests", {"tab": source.kind})
+		"weekly_more": return Place.new("quests", {"tab": "weekly"})
+		"achievement": return Place.new("leader", {"tab": "achievements"}) if state.achievements_enabled else null
+		"scroll_weekly": return Place.new("scroll")
+		"craft_weekly", "blueprint": return Place.new("craft") if state.forge_enabled else null
+		"recipe":
+			for recipe: Catalog.Recipe in Catalog.p1().recipes:
+				if recipe.item == item.id:
+					return Place.new("craft", {"recipe": recipe.id})
+	if source.kind.begins_with("pve") and state.account.hq_level >= TodoRules.PVE_HQ:
+		return Place.new("pve", {"stage": source.stage})
+	return null
+
+
+## Tên các món làm ra được từ vật phẩm này, chỉ kể công thức người chơi đang thấy.
+static func made_from(item_id: String, state: IslandState) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for recipe: Catalog.Recipe in Catalog.p1().recipes:
+		var name: String = CraftRules.output_name(recipe)
+		if recipe.inputs.has(item_id) and (state.forge_enabled or not recipe.forge) and not out.has(name):
+			out.append(name)
+	return out
+
+
+## Món tăng tốc hợp nhất cho một việc: lớn nhất mà không phí, không có thì món nhỏ nhất. Null khi túi không có.
+static func best_speedup(job: JobState, state: IslandState, now: int) -> Catalog.Item:
+	var left: int = job.seconds_left(now)
+	var best: Catalog.Item = null
+	for item: Catalog.Item in Catalog.p1().items:
+		if item.category != "speedup" or state.item_count(item.id) == 0:
+			continue
+		var wastes: bool = best != null and best.seconds > left
+		if best == null or (item.seconds <= left and (wastes or item.seconds > best.seconds)) or (wastes and item.seconds < best.seconds):
+			best = item
+	return best
+
+
 ## Việc xây đang chạy, xong sớm trước.
 static func speedup_targets(state: IslandState, now: int) -> Array[JobState]:
 	var out: Array[JobState] = []

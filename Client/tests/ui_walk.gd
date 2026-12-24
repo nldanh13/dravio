@@ -68,6 +68,11 @@ func _ready() -> void:
 		Router.clear()
 		await _wait(0.3)
 		await _grow()
+	elif args.size() > 0 and args[0] == "hurry":
+		await _wait(1.0)
+		Router.clear()
+		await _wait(0.3)
+		await _hurry()
 	elif args.size() > 0 and args[0] == "festival":
 		await _wait(1.0)
 		Router.clear()
@@ -1256,6 +1261,34 @@ func _herd() -> void:
 	await _wait(0.2)
 	await _press(I18n.t("ui.dlist.clear"))
 	filter.sort = "level"
+	Router.clear()
+
+
+## Túi gieo sẵn tăng tốc và nguyên liệu: tăng tốc thẳng từ thẻ công trình, rồi lần theo nguồn kiếm.
+func _hurry() -> void:
+	var hall: String = Session.state.building_of_type(IslandState.HQ).id
+	Session.send(BuildRules.UPGRADE, hall, "")
+	await _until(func() -> bool: return Session.state.construction_job(hall) != null, "The Main Hall did not start")
+	await _tap_view(IslandState.HQ)
+	await _wait(0.4)
+	await _shot("hurry_card")
+	var end: int = Session.state.construction_job(hall).end_at
+	await _press(I18n.t("ui.bag.tab.speedup"))
+	await _wait(0.4)
+	await _shot("hurry_dialog")
+	await _press_dialog(I18n.t("ui.bag.use"))
+	await _until(func() -> bool: return Session.state.construction_job(hall) == null or Session.state.construction_job(hall).end_at < end, "The speedup did nothing")
+	Router.clear()
+	Router.open("bag")
+	await _wait(0.3)
+	await _press_named("%s ×7" % I18n.name_of(Catalog.p1().item_name("ITM_010")))
+	await _wait(0.3)
+	await _shot("hurry_bag")
+	await _press(I18n.t("ui.quest.go"))
+	await _wait(0.4)
+	await _shot("hurry_pve")
+	if Router.current() != "pve":
+		_fail("The source did not lead to PvE")
 	Router.clear()
 
 

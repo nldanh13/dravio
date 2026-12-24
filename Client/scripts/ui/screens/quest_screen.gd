@@ -38,6 +38,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	_tab = args.get("tab", TODO)
 	super()
 	Session.receipt_received.connect(func(_receipt: CommandReceipt) -> void: _claim_next())
 	Session.command_rejected.connect(_on_rejected)
