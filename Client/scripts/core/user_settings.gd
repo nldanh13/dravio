@@ -14,6 +14,10 @@ var sfx_volume: float = 0.8
 var mute_all: bool = false
 var vibration: bool = true
 var reduced_motion: bool = false
+## [Contrast] đổi theme theo tùy chọn này.
+var high_contrast: bool = false
+## Thêm hoa văn cho thanh chỉ số và tránh cặp đỏ với xanh lá.
+var colorblind: bool = false
 ## Tốc độ phát lại trận: 1, 2 hoặc 4.
 var battle_speed: int = 1
 ## Cỡ chữ của cả giao diện, một trong [constant TEXT_SCALES].
@@ -37,6 +41,8 @@ func _ready() -> void:
 		mute_all = str(file.get_value("audio", "mute_all", false)) == "true"
 		vibration = str(file.get_value("audio", "vibration", true)) == "true"
 		reduced_motion = str(file.get_value("display", "reduced_motion", false)) == "true"
+		set_high_contrast(str(file.get_value("display", "high_contrast", false)) == "true")
+		colorblind = str(file.get_value("display", "colorblind", false)) == "true"
 		var saved: String = str(file.get_value("display", "quality", quality))
 		quality = saved if QUALITIES.has(saved) else quality
 		fps = 30 if int(str(file.get_value("display", "fps", fps))) == 30 else 60
@@ -66,6 +72,11 @@ func set_text_scale(next: float) -> void:
 	text_scaled.emit()
 
 
+func set_high_contrast(on: bool) -> void:
+	high_contrast = on
+	Contrast.apply(on)
+
+
 func scaled(font_size: int) -> int:
 	return roundi(font_size * text_scale)
 
@@ -77,6 +88,8 @@ func save() -> void:
 	file.set_value("audio", "mute_all", mute_all)
 	file.set_value("audio", "vibration", vibration)
 	file.set_value("display", "reduced_motion", reduced_motion)
+	file.set_value("display", "high_contrast", high_contrast)
+	file.set_value("display", "colorblind", colorblind)
 	file.set_value("display", "text_scale", text_scale)
 	file.set_value("display", "language", I18n.locale)
 	file.set_value("display", "quality", quality)

@@ -93,6 +93,7 @@ func _ready() -> void:
 	Router.register("dragons", DragonListScreen.new)
 	Router.register("quests", _make_quest_screen)
 	Router.register("story", _make_story_screen)
+	Router.register("progress", _make_progress_screen)
 	Router.register("pve", PveScreen.new)
 	Router.register("pve_prep", PvePrepScreen.new)
 	Router.register("pve_history", PveHistoryScreen.new)
@@ -119,6 +120,7 @@ func _ready() -> void:
 	Router.register("codex", CodexScreen.new)
 	Router.register("reveal", _make_reveal)
 	Router.register("layouts", LayoutScreen.new)
+	Router.register("layout_edit", LayoutEditScreen.new)
 	Router.register("leader", LeaderScreen.new)
 	Router.register("ledger", _make_ledger)
 	Router.register("welcome", _make_welcome)
@@ -500,6 +502,12 @@ func _make_quest_screen() -> Control:
 
 func _make_story_screen() -> Control:
 	var screen: StoryScreen = StoryScreen.new()
+	screen.building_wanted.connect(_go_to_building)
+	return screen
+
+
+func _make_progress_screen() -> Control:
+	var screen: ProgressScreen = ProgressScreen.new()
 	screen.building_wanted.connect(_go_to_building)
 	return screen
 

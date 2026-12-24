@@ -9,6 +9,13 @@ const RAW: String = "res://assets/models/raw/"
 const DRAGONS: String = "res://assets/models/dragons/"
 const CLIPS: PackedStringArray = ["clips_forest.res", "clips_winged.res", "clips_heavy.res", "clips_serpent.res", "clips_feathered.res", "clips_aquatic.res"]
 const ASTC_6X6: int = 2
+const TEXTURE_SETTINGS: Dictionary = {
+	"compress/mode": 2,
+	"compress/high_quality": true,
+	"compress/high_quality_mode": ASTC_6X6,
+	"mipmaps/generate": true,
+	"detect_3d/compress_to": 0,
+}
 
 
 func _post_import(scene: Node) -> Object:
@@ -76,11 +83,16 @@ func _save(resource: Resource, path: String) -> bool:
 	return error == OK
 
 
-func _pictures(model: Node) -> Array[Texture2D]:
-	var skin: StandardMaterial3D = (model.get_node("Skeleton/Body") as MeshInstance3D).material_override
+static func _pictures(model: Node) -> Array[Texture2D]:
+	var body: MeshInstance3D = model.get_node("Skeleton/Body")
+	var skin: StandardMaterial3D = body.material_override
+	var emission: Texture2D
+	if body.has_meta("hand_painted"):
+		var paint: ShaderMaterial = body.get_meta("hand_painted")
+		emission = paint.get_shader_parameter(&"emission_tex") as Texture2D
 	var found: Array[Texture2D] = []
-	for picture: Texture2D in [skin.albedo_texture, skin.roughness_texture]:
-		if picture != null:
+	for picture: Texture2D in [skin.albedo_texture, skin.roughness_texture, emission]:
+		if picture != null and not found.has(picture):
 			found.append(picture)
 	return found
 
@@ -88,12 +100,21 @@ func _pictures(model: Node) -> Array[Texture2D]:
 ## Ảnh tách từ .glb mặc định không nén. Đổi sang nén cho GPU (ASTC 6×6 trên Android).
 func _shrink(path: String) -> void:
 	var settings: ConfigFile = ConfigFile.new()
-	if settings.load(path + ".import") != OK or settings.get_value("params", "compress/mode", 0) == 2:
+	if settings.load(path + ".import") != OK or not _set_compression(settings):
 		return
-	settings.set_value("params", "compress/mode", 2)
-	settings.set_value("params", "compress/high_quality", true)
-	settings.set_value("params", "compress/high_quality_mode", ASTC_6X6)
-	settings.set_value("params", "mipmaps/generate", true)
-	settings.set_value("params", "detect_3d/compress_to", 0)
-	settings.save(path + ".import")
+	var error := settings.save(path + ".import")
+	if error != OK:
+		push_error("Không lưu được thiết lập nén %s: %s" % [path, error_string(error)])
+		return
 	EditorInterface.get_resource_filesystem().reimport_files.call_deferred(PackedStringArray([path]))
+
+
+## VRAM Compressed vẫn có thể là ETC2. Chỉ nhập lại khi có thiết lập cần sửa.
+static func _set_compression(settings: ConfigFile) -> bool:
+	var changed := false
+	for key: String in TEXTURE_SETTINGS:
+		if settings.has_section_key("params", key) and settings.get_value("params", key) == TEXTURE_SETTINGS[key]:
+			continue
+		settings.set_value("params", key, TEXTURE_SETTINGS[key])
+		changed = true
+	return changed

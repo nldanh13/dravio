@@ -2,7 +2,7 @@ class_name DragonScreen
 extends GameWindow
 ## Hồ sơ một con rồng: chân dung, bốn tab, nội dung tab.
 ## Ở tab Kỹ năng và Trang bị, cột trái đổi thành chi tiết của món đang chọn để không phải mở thêm lớp.
-## Tham số: `id`; tùy chọn `tab` và `scroll` (cuộn kỹ năng cần chọn sẵn).
+## Tham số: `id`; tùy chọn `herd` (thứ tự của nút ‹ ›), `tab` và `scroll` (cuộn kỹ năng cần chọn sẵn).
 
 const TABS: Array[String] = ["overview", "skills", "gear", "genes", "evo"]
 const VISIT: String = "visit_dragon_profile"
@@ -99,9 +99,11 @@ func _render(state: IslandState) -> void:
 		_:
 			draw_portrait(side, dragon)
 			if state.account.tutorial_done:
-				var more: Button = UiKit.button(I18n.t("ui.dprof.more"), open_dialog.bind(_draw_more))
-				more.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-				side.add_child(more)
+				var line: HBoxContainer = UiKit.row(10)
+				line.alignment = BoxContainer.ALIGNMENT_CENTER
+				line.add_child(_star_button(dragon, state.favorites.has(dragon.id)))
+				line.add_child(UiKit.button(I18n.t("ui.dprof.more"), open_dialog.bind(_draw_more)))
+				side.add_child(line)
 			_overview(main, dragon, state, active)
 
 
@@ -142,6 +144,13 @@ func _step_buttons(dragon: DragonState) -> HBoxContainer:
 	var line: HBoxContainer = UiKit.row(0)
 	var state: IslandState = Session.state
 	var herd: Array[DragonState] = state.dragons if state.dragon(dragon.id) != null else state.preserved
+	var order: PackedStringArray = args.get("herd", PackedStringArray())
+	if order.has(dragon.id):
+		herd = []
+		for id: String in order:
+			var other: DragonState = state.any_dragon(id)
+			if other != null:
+				herd.append(other)
 	if herd.size() > 1:
 		var place: int = herd.find(dragon)
 		line.add_child(_step_button("back", herd[posmod(place - 1, herd.size())]))
@@ -219,6 +228,13 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 		enter.disabled = wait > 0
 		actions.add_child(enter)
 	main.add_child(actions)
+
+
+## Ngôi sao vàng là yêu thích: dễ tìm lại, và không thả nhầm được.
+static func _star_button(dragon: DragonState, on: bool) -> Button:
+	var node: Button = UiKit.glyph_button("star", "ui.favorite.remove" if on else "ui.favorite.add", Session.send.bind(RosterRules.FAVORITE, dragon.id, RosterRules.favorite_payload(not on)))
+	(node.get_child(0) as Glyph).tint = Palette.HONEY if on else Palette.PLANK
+	return node
 
 
 ## Các việc ít dùng của một con rồng: đổi tên, làm đại diện, thả về tự nhiên. Việc chưa làm được thì nói lý do ngay dưới nút.
@@ -577,7 +593,7 @@ func _draw_tree(column: VBoxContainer) -> void:
 
 func _show_other(id: String, tab: String = "genes") -> void:
 	close_dialog()
-	args = {"id": id}
+	args = {"id": id, "herd": args.get("herd", PackedStringArray())}
 	_tab = tab
 	_skills = DragonSkillsTab.new(self, "")
 	_gear = DragonGearTab.new(self)

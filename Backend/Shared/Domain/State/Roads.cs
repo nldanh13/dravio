@@ -101,7 +101,7 @@ namespace Dravio.Domain.State
         }
 
         /// <summary>"x,y;x,y": 1 to 64 different cells, or null.</summary>
-        static List<(int X, int Y)> Parse(string payload)
+        internal static List<(int X, int Y)> Parse(string payload)
         {
             string[] parts = (payload ?? "").Split(';');
             if (parts.Length > MaxCells) return null;

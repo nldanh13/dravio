@@ -2,6 +2,7 @@ extends TestCase
 
 const BUILDING_TRIANGLES: int = 3000
 const DRAGON_TRIANGLES: int = 4500
+const DragonImport := preload("res://tools/import_dragon.gd")
 
 
 func test_every_building_has_a_model_within_budget() -> void:
@@ -103,6 +104,39 @@ func test_wood_paint_and_head_fit_each_age() -> void:
 			var texture := paint.get_shader_parameter(&"albedo_tex") as Texture2D
 			check(texture != null and texture.get_size() == Vector2(1024, 1024), "Wood albedo atlas")
 		model.free()
+
+
+func test_dragon_import_repairs_vram_settings_once() -> void:
+	var settings := ConfigFile.new()
+	settings.set_value("params", "compress/mode", 2)
+	settings.set_value("params", "compress/high_quality", false)
+	settings.set_value("params", "compress/high_quality_mode", 0)
+	settings.set_value("params", "mipmaps/generate", false)
+	settings.set_value("remap", "uid", "keep")
+	check(DragonImport._set_compression(settings), "VRAM alone does not guarantee ASTC 6x6")
+	equal(settings.get_value("params", "compress/mode"), 2, "VRAM")
+	equal(settings.get_value("params", "compress/high_quality"), true, "ASTC")
+	equal(settings.get_value("params", "compress/high_quality_mode"), 2, "6x6")
+	equal(settings.get_value("params", "mipmaps/generate"), true, "mipmaps")
+	equal(settings.get_value("params", "detect_3d/compress_to", -1), 0, "no automatic override")
+	equal(settings.get_value("remap", "uid"), "keep", "retain texture identity")
+	check(not DragonImport._set_compression(settings), "avoid reimport loop")
+
+
+func test_dragon_import_compresses_emission_once() -> void:
+	var scene: Node = (load(DragonModel.FOLDER + "DRG_001.scn") as PackedScene).instantiate()
+	var body: MeshInstance3D = scene.get_node("Skeleton/Body")
+	var skin: StandardMaterial3D = body.material_override
+	var paint: ShaderMaterial = body.get_meta("hand_painted").duplicate()
+	body.set_meta("hand_painted", paint)
+	var mask := GradientTexture2D.new()
+	paint.set_shader_parameter(&"emission_tex", mask)
+	var pictures := DragonImport._pictures(scene)
+	check(pictures.has(skin.albedo_texture) and pictures.has(skin.roughness_texture), "albedo and ORM")
+	check(pictures.has(mask), "emission mask")
+	paint.set_shader_parameter(&"emission_tex", skin.albedo_texture)
+	equal(DragonImport._pictures(scene).size(), 2, "shared texture only once")
+	scene.free()
 
 
 func test_wood_sockets_and_attack() -> void:

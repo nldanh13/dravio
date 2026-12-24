@@ -92,7 +92,7 @@ func _card(recipe: Catalog.Recipe, state: IslandState) -> Control:
 	var note: Control
 	if block.is_empty():
 		var ready: Label = UiKit.label(I18n.t("ui.craft.can_make", {"n": I18n.number(CraftRules.craftable(recipe, state))}), "NumberLabel")
-		ready.add_theme_color_override("font_color", Palette.SUCCESS_TEXT)
+		ready.add_theme_color_override("font_color", Contrast.ink(Palette.SUCCESS_TEXT))
 		note = UiKit.trimmed(ready)
 	elif CraftRules.is_open(recipe, state):
 		note = _needs(recipe, state)
@@ -121,14 +121,10 @@ static func _where(recipe: Catalog.Recipe, state: IslandState) -> Control:
 	for id: String in recipe.inputs:
 		if state.item_count(id) >= recipe.inputs[id]:
 			continue
-		for source: Catalog.ItemSource in Catalog.p1().item(id).sources:
-			var pve: bool = source.kind.begins_with("pve")
-			if pve and state.account.hq_level < TodoRules.PVE_HQ or not pve and not source.kind in ["daily", "weekly", "main"]:
-				continue
-			var line: HBoxContainer = UiKit.row(10)
-			line.add_child(UiKit.paragraph(I18n.t("ui.bag.src." + source.kind, {"n": str(source.stage)}), "SoftLabel", 100))
-			line.add_child(UiKit.button(I18n.t("ui.quest.go"), Router.open.bind("pve" if pve else "quests")))
-			return line
+		for source: Catalog.ItemSource in BagRules.sources(Catalog.p1().item(id), state):
+			var place: BagRules.Place = BagRules.place(source, Catalog.p1().item(id), state)
+			if place != null and place.screen != "craft":
+				return BagScreen.source_row(source, Catalog.p1().item(id), state)
 	return null
 
 

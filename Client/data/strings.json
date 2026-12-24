@@ -1091,13 +1091,25 @@
   "còn {t}",
   "{t} left"
  ],
+ "ui.bag.made": [
+  "Dùng để làm",
+  "Used to make"
+ ],
  "ui.bag.max": [
   "Tối đa",
   "Max"
  ],
+ "ui.bag.more_made": [
+  "{n} món khác",
+  "{n} more"
+ ],
  "ui.bag.more_sources": [
   "và {n} nguồn khác",
   "and {n} more"
+ ],
+ "ui.bag.new": [
+  "Mới",
+  "New"
  ],
  "ui.bag.owned": [
   "Đang có {n}",
@@ -2115,9 +2127,149 @@
   "Họ: {f}",
   "Family: {f}"
  ],
+ "ui.codex.filter.rarity": [
+  "Độ hiếm: {r}",
+  "Rarity: {r}"
+ ],
+ "ui.codex.forms.before": [
+  "Từng có trên đảo",
+  "Once lived on your island"
+ ],
+ "ui.codex.forms.how": [
+  "Cho {name} tiến hóa theo nhánh này trong hồ sơ của nó",
+  "Evolve a {name} along this branch in its profile"
+ ],
+ "ui.codex.forms.locked": [
+  "Chưa đạt",
+  "Not reached yet"
+ ],
+ "ui.codex.forms.unmet": [
+  "Còn {n} loài bạn chưa gặp",
+  "{n} species you have not met yet"
+ ],
  "ui.codex.hint": [
   "Gợi ý: {w}",
   "Hint: {w}"
+ ],
+ "ui.codex.lore.DRG_001": [
+  "Mầm cây sống trên đất ẩm",
+  "A living sapling on damp soil"
+ ],
+ "ui.codex.lore.DRG_002": [
+  "Ẩn trong thảm rêu ven đá",
+  "Hides in the moss beside the rocks"
+ ],
+ "ui.codex.lore.DRG_003": [
+  "Sống bên tán dương xỉ",
+  "Lives beneath the fern fronds"
+ ],
+ "ui.codex.lore.DRG_004": [
+  "Nấp dưới tán nấm lớn",
+  "Crouches under great mushrooms"
+ ],
+ "ui.codex.lore.DRG_005": [
+  "Canh giữ thân cây cổ",
+  "Guards the ancient trunk"
+ ],
+ "ui.codex.lore.DRG_006": [
+  "Sinh ra tại vùng đá ấm",
+  "Born where the rocks are warm"
+ ],
+ "ui.codex.lore.DRG_007": [
+  "Lượn gần mây thấp",
+  "Glides close to the low clouds"
+ ],
+ "ui.codex.lore.DRG_008": [
+  "Thích vùng gió mạnh",
+  "Loves places with a strong wind"
+ ],
+ "ui.codex.lore.DRG_009": [
+  "Xuất hiện lúc bình minh",
+  "Appears at the break of dawn"
+ ],
+ "ui.codex.lore.DRG_010": [
+  "Ẩn trong bóng chiều",
+  "Hides in the evening shade"
+ ],
+ "ui.codex.lore.DRG_011": [
+  "Nằm giữa phiến đá",
+  "Rests between the stone slabs"
+ ],
+ "ui.codex.lore.DRG_012": [
+  "Tìm vệt quặng sáng",
+  "Seeks out glinting veins of ore"
+ ],
+ "ui.codex.lore.DRG_013": [
+  "Quen vùng đá núi lửa",
+  "At home among volcanic rock"
+ ],
+ "ui.codex.lore.DRG_014": [
+  "Thích vùng nền cát",
+  "Fond of sandy ground"
+ ],
+ "ui.codex.lore.DRG_015": [
+  "Có giáp như băng đá",
+  "Wears armour like sheets of ice"
+ ],
+ "ui.codex.lore.DRG_016": [
+  "Lượn gần dòng nước",
+  "Glides beside running water"
+ ],
+ "ui.codex.lore.DRG_017": [
+  "Uốn lượn qua luồng gió",
+  "Winds its way through the breeze"
+ ],
+ "ui.codex.lore.DRG_018": [
+  "Vảy gợi bầu trời sao",
+  "Scales like a starry sky"
+ ],
+ "ui.codex.lore.DRG_019": [
+  "Thích ánh trăng",
+  "Fond of moonlight"
+ ],
+ "ui.codex.lore.DRG_020": [
+  "Ẩn trong khe đá tối",
+  "Hides in dark rock crevices"
+ ],
+ "ui.codex.lore.DRG_021": [
+  "Nhảy trên bãi cỏ",
+  "Leaps across the meadow"
+ ],
+ "ui.codex.lore.DRG_022": [
+  "Lông giống tuyết",
+  "Fur as soft as snow"
+ ],
+ "ui.codex.lore.DRG_023": [
+  "Nhanh nhẹn trên nền trống",
+  "Quick on open ground"
+ ],
+ "ui.codex.lore.DRG_024": [
+  "Thích nắng ấm",
+  "Loves the warm sun"
+ ],
+ "ui.codex.lore.DRG_025": [
+  "Ẩn giữa làn sương",
+  "Hides within the mist"
+ ],
+ "ui.codex.lore.DRG_026": [
+  "Bơi dọc bờ đảo",
+  "Swims along the island's shore"
+ ],
+ "ui.codex.lore.DRG_027": [
+  "Quen vùng san hô",
+  "At home in the coral"
+ ],
+ "ui.codex.lore.DRG_028": [
+  "Lượn dọc sóng",
+  "Rides along the waves"
+ ],
+ "ui.codex.lore.DRG_029": [
+  "Có vây như băng",
+  "Fins like ice"
+ ],
+ "ui.codex.lore.DRG_030": [
+  "Vảy gợi vùng biển sâu",
+  "Scales like the deep sea"
  ],
  "ui.codex.niche": [
   "Sở trường: {t}",
@@ -2154,6 +2306,14 @@
  "ui.codex.state.seen": [
   "Đã thấy",
   "Seen"
+ ],
+ "ui.codex.tab.forms": [
+  "Tiến hóa",
+  "Evolution"
+ ],
+ "ui.codex.tab.species": [
+  "Loài",
+  "Species"
  ],
  "ui.codex.title": [
   "Sách rồng",
@@ -2887,9 +3047,17 @@
   "Không thể hoàn tác",
   "This can't be undone"
  ],
+ "ui.dlist.age": [
+  "Tuổi",
+  "Age"
+ ],
  "ui.dlist.chip.preserved": [
   "Bảo tồn",
   "Sanctuary"
+ ],
+ "ui.dlist.clear": [
+  "Xóa lọc",
+  "Clear filters"
  ],
  "ui.dlist.empty": [
   "Chưa có rồng",
@@ -2903,9 +3071,25 @@
   "Cho ăn tất cả · {food}",
   "Feed all · {food}"
  ],
+ "ui.dlist.find": [
+  "Tìm & lọc",
+  "Find & filter"
+ ],
  "ui.dlist.full": [
   "Đầy",
   "Full"
+ ],
+ "ui.dlist.matched": [
+  "Khớp {n}/{all} rồng",
+  "{n} of {all} dragons match"
+ ],
+ "ui.dlist.more": [
+  "Xem thêm {n} rồng",
+  "Show {n} more dragons"
+ ],
+ "ui.dlist.none": [
+  "Không có rồng nào khớp",
+  "No dragons match"
  ],
  "ui.dlist.search.hint": [
   "Tên rồng, loài, nguyên tố…",
@@ -2914,6 +3098,54 @@
  "ui.dlist.search.none": [
   "Không có rồng nào khớp “{q}”",
   "No dragons match “{q}”"
+ ],
+ "ui.dlist.show": [
+  "Xem {n} rồng",
+  "Show {n} dragons"
+ ],
+ "ui.dlist.sort": [
+  "Sắp xếp",
+  "Sort by"
+ ],
+ "ui.dlist.sort.care": [
+  "Cần chăm trước",
+  "Needs care first"
+ ],
+ "ui.dlist.sort.level": [
+  "Cấp cao",
+  "Level"
+ ],
+ "ui.dlist.sort.newest": [
+  "Mới nhất",
+  "Newest"
+ ],
+ "ui.dlist.sort.rarity": [
+  "Độ hiếm",
+  "Rarity"
+ ],
+ "ui.dlist.state": [
+  "Trạng thái",
+  "State"
+ ],
+ "ui.dlist.state.busy": [
+  "Bận",
+  "Busy"
+ ],
+ "ui.dlist.state.evolving": [
+  "Đang tiến hóa",
+  "Evolving"
+ ],
+ "ui.dlist.state.hungry": [
+  "Đói",
+  "Hungry"
+ ],
+ "ui.dlist.state.idle": [
+  "Rảnh",
+  "Free"
+ ],
+ "ui.dlist.state.tired": [
+  "Kiệt sức",
+  "Exhausted"
  ],
  "ui.dlist.tab.active": [
   "Hoạt động · {n}/{cap}",
@@ -3414,6 +3646,22 @@
  "ui.exit.title": [
   "Thoát Wings to Light?",
   "Quit Wings to Light?"
+ ],
+ "ui.favorite.add": [
+  "Đánh dấu yêu thích",
+  "Add to favourites"
+ ],
+ "ui.favorite.name": [
+  "Yêu thích",
+  "Favourite"
+ ],
+ "ui.favorite.remove": [
+  "Bỏ yêu thích",
+  "Remove from favourites"
+ ],
+ "ui.favorite.tab": [
+  "Yêu thích, {n} rồng",
+  "Favourites, {n} dragons"
  ],
  "ui.feed.below": [
   "Ăn khi độ no dưới {n}",
@@ -5079,6 +5327,42 @@
   "Đang dùng. Di chuyển công trình là sửa bố cục này.",
   "In use. Moving a building edits this one."
  ],
+ "ui.layout.edit": [
+  "Sửa",
+  "Edit"
+ ],
+ "ui.layout.edit_decor": [
+  "Chọn một món rồi chạm đất để đặt. Chạm món đã đặt để gỡ.",
+  "Pick a piece, then tap the ground. Tap a placed one to remove it."
+ ],
+ "ui.layout.edit_missing": [
+  "Chưa có chỗ trong bản vẽ này:",
+  "No place in this drawing yet:"
+ ],
+ "ui.layout.edit_no_road": [
+  "Hết ô đường đã có. Lát thêm trên đảo để có thêm.",
+  "No owned road tiles left. Lay more on your island first."
+ ],
+ "ui.layout.edit_note": [
+  "Lưu ngay sau mỗi lần sửa. Đảo đang chơi chưa đổi. Đường và trang trí bị đè sẽ về kho khi dùng.",
+  "Every change is saved. Your island does not change yet. Roads and decorations underneath go to the store when you switch."
+ ],
+ "ui.layout.edit_pick": [
+  "Chạm một công trình để chọn.",
+  "Tap a building to pick it."
+ ],
+ "ui.layout.edit_put": [
+  "Chạm chỗ mới để dời, hoặc nhích từng ô.",
+  "Tap a new spot to move it, or nudge it one cell."
+ ],
+ "ui.layout.edit_road": [
+  "Vuốt trên đất để lát, vuốt trên đường để xóa. Còn {n} ô đường đã có.",
+  "Swipe on the ground to pave, on a road to erase. {n} owned tiles left."
+ ],
+ "ui.layout.edit_title": [
+  "Sửa {name}",
+  "Edit {name}"
+ ],
  "ui.layout.empty": [
   "Còn trống",
   "Empty"
@@ -5106,6 +5390,34 @@
  "ui.layout.save": [
   "Lưu đảo hiện tại",
   "Save this island"
+ ],
+ "ui.layout.step.back": [
+  "Nhích trái",
+  "Nudge left"
+ ],
+ "ui.layout.step.down": [
+  "Nhích xuống",
+  "Nudge down"
+ ],
+ "ui.layout.step.next": [
+  "Nhích phải",
+  "Nudge right"
+ ],
+ "ui.layout.step.up": [
+  "Nhích lên",
+  "Nudge up"
+ ],
+ "ui.layout.tab.buildings": [
+  "Công trình",
+  "Buildings"
+ ],
+ "ui.layout.tab.decor": [
+  "Trang trí",
+  "Decorations"
+ ],
+ "ui.layout.tab.roads": [
+  "Đường",
+  "Roads"
  ],
  "ui.layout.title": [
   "Bố cục đảo",
@@ -5222,6 +5534,10 @@
  "ui.leader.owned": [
   "Đã có",
   "Owned"
+ ],
+ "ui.leader.public_note": [
+  "Người khác không thấy tài nguyên, rồng, nghiên cứu hay mã người chơi của bạn.",
+  "Others cannot see your resources, dragons, research or player ID."
  ],
  "ui.leader.ready": [
   "Đã đạt",
@@ -5442,6 +5758,22 @@
  "ui.mail.tab.reward": [
   "Phần thưởng",
   "Rewards"
+ ],
+ "ui.mail.tidy": [
+  "Dọn thư đã nhận ({n})",
+  "Clear claimed ({n})"
+ ],
+ "ui.mail.tidy_note": [
+  "Thư còn quà vẫn được giữ lại.",
+  "Letters with gifts still waiting are kept."
+ ],
+ "ui.mail.tidy_ok": [
+  "Dọn",
+  "Clear"
+ ],
+ "ui.mail.tidy_title": [
+  "Dọn thư đã nhận?",
+  "Clear claimed letters?"
  ],
  "ui.mail.title": [
   "Hộp thư",
@@ -5731,6 +6063,10 @@
   "Mục tiêu: {t}",
   "Target: {t}"
  ],
+ "ui.prep.tactics_title": [
+  "Rồng nhắm vào ai?",
+  "Who should they target?"
+ ],
  "ui.prep.training": [
   "Kỹ năng trong đội",
   "Squad skills"
@@ -5799,9 +6135,25 @@
   "Công trình mới: {name}",
   "New building: {name}"
  ],
+ "ui.progress.u.decor": [
+  "{n} món trang trí mới",
+  "{n} new decorations"
+ ],
+ "ui.progress.u.door": [
+  "Nút {name} trên đảo",
+  "{name} button on the island"
+ ],
+ "ui.progress.u.evolution": [
+  "Rồng có thể tiến hóa",
+  "Dragons can evolve"
+ ],
  "ui.progress.u.expansion": [
   "Mở rộng đảo {n} × {n}",
   "Island expansion {n} × {n}"
+ ],
+ "ui.progress.u.layout": [
+  "Thêm một ô bố cục đảo",
+  "One more island layout"
  ],
  "ui.progress.u.level_cap": [
   "Công trình khác lên tối đa cấp {n}",
@@ -5811,13 +6163,29 @@
   "Sức chứa sở hữu {a} → {b}",
   "Dragon capacity {a} → {b}"
  ],
+ "ui.progress.u.places": [
+  "{n} nơi mới trên quần đảo",
+  "{n} new places in the archipelago"
+ ],
  "ui.progress.u.pve": [
   "Màn PvE {name}",
   "PvE stage {name}"
  ],
+ "ui.progress.u.recipes": [
+  "{n} công thức chế tạo mới",
+  "{n} new crafting recipes"
+ ],
+ "ui.progress.u.research": [
+  "{n} nghiên cứu mới",
+  "{n} new research topics"
+ ],
  "ui.progress.u.second": [
   "Thêm 1 {name}",
   "One more {name}"
+ ],
+ "ui.progress.u.slots": [
+  "Đoàn khai thác cùng lúc {a} → {b}",
+  "Gathering trips at once {a} → {b}"
  ],
  "ui.progress.unlocks": [
   "Mở khóa ở cấp {n}",
@@ -6130,6 +6498,10 @@
  "ui.receipt.quest": [
   "Đã nhận thưởng nhiệm vụ",
   "Quest rewards received"
+ ],
+ "ui.release.favorite": [
+  "Rồng yêu thích. Bỏ ngôi sao trước đã.",
+  "A favourite. Remove the star first."
  ],
  "ui.release.final": [
   "Thả rồi không gọi về được.",
@@ -7060,8 +7432,8 @@
   "Colorblind mode"
  ],
  "ui.set.colorblind.desc": [
-  "Thêm hoa văn vào nhãn nguyên tố và thanh",
-  "Adds patterns to element chips and bars"
+  "Thêm hoa văn cho thanh no, năng lượng và sức khỏe",
+  "Adds patterns to the fullness, energy and health bars"
  ],
  "ui.set.community": [
   "Cộng đồng",
@@ -7098,6 +7470,10 @@
  "ui.set.high_contrast": [
   "Tương phản cao",
   "High contrast"
+ ],
+ "ui.set.high_contrast.desc": [
+  "Chữ đậm hơn, nút và thẻ có viền rõ",
+  "Darker text, clear outlines on buttons and cards"
  ],
  "ui.set.lang": [
   "Ngôn ngữ",

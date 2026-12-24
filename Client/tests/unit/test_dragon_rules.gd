@@ -381,6 +381,26 @@ func test_mail() -> void:
 	equal(MailRules.unclaimed_count(state, NOW), 3)
 
 
+func test_every_species_has_a_line_of_lore() -> void:
+	for species: Catalog.Species in Catalog.p1().species_list:
+		check(I18n.has_key("ui.codex.lore." + species.id), species.id)
+
+
+func test_codex_filters_never_reveal_unknown_species() -> void:
+	var state: IslandState = _state()
+	var screen: CodexScreen = CodexScreen.new()
+	var unknown: Catalog.Species = Catalog.p1().species("DRG_030")
+	check(screen._matches(unknown, state), "a shadow is shown without a filter")
+	screen._rarity = unknown.rarity
+	check(not screen._matches(unknown, state), "but never matches a rarity")
+	var met: Catalog.Species = Catalog.p1().species("DRG_010")
+	screen._rarity = met.rarity
+	check(screen._matches(met, state), "a known one does")
+	screen._element = "none"
+	check(not screen._matches(met, state), "both filters must match")
+	screen.free()
+
+
 func test_codex() -> void:
 	var state: IslandState = _state()
 	equal(CodexRules.status("DRG_010", state), CodexRules.Status.OWNED)
@@ -388,6 +408,12 @@ func test_codex() -> void:
 	equal(CodexRules.status("DRG_002", state), CodexRules.Status.OWNED_BEFORE)
 	equal(CodexRules.status("DRG_011", state), CodexRules.Status.SEEN)
 	equal(CodexRules.status("DRG_030", state), CodexRules.Status.UNKNOWN)
+	check(not CodexRules.has_forms(state), "no page without evolution")
+	state.codex_forms["EVO_001"] = true
+	state.dragons[0].form = "EVO_004"
+	equal(CodexRules.forms_count(state), 2, "one released, one alive")
+	check(CodexRules.is_reached("EVO_001", state) and CodexRules.bearers("EVO_001", state).is_empty(), "releasing does not close the page")
+	state.dragons[0].form = ""
 	check(CodexRules.source_open(Catalog.p1().species("DRG_004"), state), "the stage before it was won")
 	check(not CodexRules.source_open(Catalog.p1().species("DRG_020"), state), "a far stage stays secret")
 
