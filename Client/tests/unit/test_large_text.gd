@@ -71,6 +71,28 @@ func test_hatch_notice_wraps_within_safe_area_and_shrinks_for_next_message() -> 
 	I18n.set_language(locale)
 
 
+func test_stage_map_keeps_all_touch_targets_inside_when_text_takes_more_room() -> void:
+	var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	var map := StageMap.new(state, PveRules.next_stage(state))
+	Session.add_child(map)
+	# 375 × 526 khi thẻ ải dùng chữ 150% với bản dịch dài hơn 40%.
+	for room: Vector2 in [Vector2(574, 526), Vector2(375, 526), Vector2(320, 400), Vector2(400, 320)]:
+		# Số hàng và chiều cao tối thiểu phụ thuộc vào chiều ngang do cửa sổ cấp.
+		map.size.x = room.x
+		map.size.y = room.y
+		equal(map.size, room, "fits the allotted space")
+		var bounds := Rect2(Vector2.ZERO, room)
+		var taken: Array[Rect2] = []
+		for stage: StageNode in map.get_children():
+			var button := stage.get_rect()
+			check(bounds.encloses(button), stage.name + " clipped at " + str(room))
+			check(button.size.x >= UiKit.TOUCH and button.size.y >= UiKit.TOUCH, "keep the touch area")
+			check(not taken.any(func(other: Rect2) -> bool: return button.intersects(other)), stage.name + " overlaps at " + str(room))
+			taken.append(button)
+		equal(taken.size(), PveCatalog.p1().stages.size(), "every stage stays on the map")
+	map.free()
+
+
 func test_leader_profile_keeps_close_button_on_screen() -> void:
 	var previous: IslandState = Session.state
 	var locale: String = I18n.locale
