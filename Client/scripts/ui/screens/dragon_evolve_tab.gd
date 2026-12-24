@@ -16,10 +16,13 @@ func _init(window: DragonScreen) -> void:
 func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: IslandState) -> void:
 	var branches: Array[Catalog.Evolution] = EvolutionRules.branches(dragon.species_id)
 	var reached: Catalog.Evolution = Catalog.p1().evolution(dragon.form)
-	var running: EvolutionRules.Running = state.evolution if state.evolution != null and state.evolution.dragon == dragon.id else null
+	var running: EvolutionRules.Running = EvolutionRules.running_of(dragon, state)
+	var place: int = EvolutionRules.place_of(dragon, state)
 	var node: Catalog.Evolution = reached
 	if running != null:
 		node = Catalog.p1().evolution(running.node)
+	elif place >= 0:
+		node = Catalog.p1().evolution(state.evolution_queue[place].node)
 	elif node == null:
 		node = Catalog.p1().evolution(_picked)
 		if node == null or not branches.has(node):
@@ -27,10 +30,12 @@ func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: 
 	_preview(side, dragon, node, reached != null)
 	var cards: HBoxContainer = UiKit.row(10)
 	for branch: Catalog.Evolution in branches:
-		cards.add_child(_branch_cell(branch, branch == node, branch == reached, running != null or reached != null))
+		cards.add_child(_branch_cell(branch, branch == node, branch == reached, running != null or reached != null or place >= 0))
 	main.add_child(cards)
 	if running != null:
 		_running(main, dragon, node, running)
+	elif place >= 0:
+		_waiting(main, dragon, node, place)
 	elif reached != null:
 		var done: VBoxContainer = UiKit.column(14)
 		done.add_child(_gains(node))
@@ -96,7 +101,10 @@ func _offer(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution, s
 	line.alignment = BoxContainer.ALIGNMENT_END
 	line.add_child(UiKit.amounts(EvolutionRules.cost(), state))
 	line.add_child(UiKit.label(I18n.duration(EvolutionRules.seconds()), "NumberLabel"))
-	var start: Button = UiKit.button(I18n.t("ui.evo.start"), _ask.bind(dragon, node), "PrimaryButton")
+	var waits: bool = EvolutionRules.must_wait(state)
+	if waits and reason.is_empty():
+		main.add_child(UiKit.paragraph(I18n.t("ui.evo.queue_places", {"a": str(state.evolution_queue.size()), "b": str(EvolutionRules.queue_capacity(state))}), "SoftLabel"))
+	var start: Button = UiKit.button(I18n.t("ui.queue.add" if waits else "ui.evo.start"), _ask.bind(dragon, node), "PrimaryButton")
 	start.disabled = not EvolutionRules.can_start(dragon, node, state)
 	line.add_child(UiKit.flexible(start, 120))
 	main.add_child(line)
@@ -148,21 +156,36 @@ func _ask(dragon: DragonState, node: Catalog.Evolution) -> void:
 		price.add_child(UiKit.label(I18n.duration(EvolutionRules.seconds()), "NumberLabel"))
 		column.add_child(price)
 		column.add_child(UiKit.centred(I18n.t("ui.evo.keep")))
-		column.add_child(UiKit.centred(I18n.t("ui.evo.no_speedup"), "SoftLabel")),
-		I18n.t("ui.evo.start"), _begin.bind(dragon.id, node.id))
+		column.add_child(UiKit.centred(I18n.t("ui.evo.queue_note" if EvolutionRules.must_wait(Session.state) else "ui.evo.no_speedup"), "SoftLabel")),
+		I18n.t("ui.queue.add" if EvolutionRules.must_wait(Session.state) else "ui.evo.start"), _begin.bind(dragon.id, node.id))
 
 
 static func _begin(dragon_id: String, node_id: String) -> bool:
-	if not Session.send(EvolutionRules.START, dragon_id, "node=" + node_id):
+	if not Session.send(EvolutionRules.QUEUE if EvolutionRules.must_wait(Session.state) else EvolutionRules.START, dragon_id, "node=" + node_id):
 		return false
 	AudioManager.play(AudioManager.Cue.EGG_START)
 	return true
 
 
+## Đã trả giá và giữ chỗ: vẫn sống như thường, tới lượt thì tự bắt đầu.
+func _waiting(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution, place: int) -> void:
+	var info: VBoxContainer = UiKit.column(10)
+	info.add_child(UiKit.label(I18n.t("ui.evo.waiting", {"n": str(place + 1)}), "HeadingLabel"))
+	info.add_child(UiKit.paragraph(I18n.t("ui.evo.queue_note"), "SoftLabel"))
+	var content: VBoxContainer = UiKit.column(12)
+	content.add_child(UiKit.panel("CardPanel", info))
+	content.add_child(_gains(node))
+	main.add_child(_window.keep_scroll("evolve", content))
+	var line: HBoxContainer = UiKit.row()
+	line.alignment = BoxContainer.ALIGNMENT_END
+	line.add_child(UiKit.button(I18n.t("ui.queue.remove"), Session.send.bind(EvolutionRules.UNQUEUE, dragon.id, "")))
+	main.add_child(line)
+
+
 # ── Đang đổi hình ───────────────────────────────────────────────────────────
 
 func _running(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution, running: EvolutionRules.Running) -> void:
-	var ready: bool = EvolutionRules.is_ready(Session.state, Session.server_now())
+	var ready: bool = running.end_at <= Session.server_now()
 	var info: VBoxContainer = UiKit.column(10)
 	info.add_child(UiKit.label(I18n.t("ui.evo.ready") if ready else I18n.t("ui.evo.running", {"name": EvolutionRules.name_of(node.id)}), "HeadingLabel"))
 	if not ready:

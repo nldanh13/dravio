@@ -954,7 +954,7 @@ func _try_team() -> void:
 
 ## Phân tích một gen: chưa nghiên cứu thì bị nhắc, nghiên cứu xong thì trả thức ăn và chờ.
 func _evolve() -> void:
-	if EvolutionRules.is_ready(Session.state, Session.server_now()):
+	if not EvolutionRules.finished(Session.state, Session.server_now()).is_empty():
 		await _claim_form()
 		return
 	var dragon: DragonState = Session.state.dragons[0]
@@ -994,8 +994,37 @@ func _evolve() -> void:
 		_fail("Cancelling should give half back")
 	await _wait(0.3)
 	await _start_evolving(dragon.id)
+	for other: DragonState in Session.state.dragons:
+		var fit: Array[Catalog.Evolution] = EvolutionRules.branches(other.species_id).filter(func(way: Catalog.Evolution) -> bool: return EvolutionRules.can_start(other, way, Session.state))
+		if other.id != dragon.id and not fit.is_empty():
+			await _wait_in_line(other, fit[0])
+			break
 	Router.clear()
 	await _wait(0.3)
+
+
+## Rồng thứ hai xếp hàng, bỏ ra nhận lại đủ, rồi xếp lại.
+func _wait_in_line(dragon: DragonState, node: Catalog.Evolution) -> void:
+	Router.clear()
+	await _wait(0.3)
+	Router.open("dragon", {"id": dragon.id, "tab": "evo"})
+	await _wait(0.5)
+	await _press_named(EvolutionRules.name_of(node.id))
+	await _wait(0.3)
+	await _shot("evolve_line")
+	var gold: int = Session.state.balance("gold")
+	for again: bool in [false, true]:
+		await _press(I18n.t("ui.queue.add"))
+		await _wait(0.3)
+		await _press_dialog(I18n.t("ui.queue.add"))
+		await _until(func() -> bool: return EvolutionRules.place_of(dragon, Session.state) == 0, "The dragon is not in line")
+		await _wait(0.3)
+		if again:
+			break
+		await _shot("evolve_waiting")
+		await _press(I18n.t("ui.queue.remove"))
+		await _until(func() -> bool: return Session.state.evolution_queue.is_empty() and Session.state.balance("gold") == gold, "Leaving the line did not pay back in full")
+		await _wait(0.3)
 
 
 func _start_evolving(id: String) -> void:
@@ -1009,14 +1038,14 @@ func _start_evolving(id: String) -> void:
 
 ## Hình mới nhận từ danh sách việc cần làm, rồi thấy ngay trên đảo.
 func _claim_form() -> void:
-	var id: String = Session.state.evolution.dragon
+	var id: String = EvolutionRules.finished(Session.state, Session.server_now())[0].dragon
 	if _todo_item(TodoRules.Kind.EVOLVED) == null:
 		_fail("A finished evolution should be on the to-do list")
 	Router.open("dragon", {"id": id, "tab": "evo"})
 	await _wait(0.5)
 	await _shot("evolve_ready")
 	await _press(I18n.t("ui.evo.claim"))
-	await _until(func() -> bool: return Session.state.evolution == null and not Session.state.dragon(id).form.is_empty(), "The new form was not given")
+	await _until(func() -> bool: return not Session.state.dragon(id).form.is_empty(), "The new form was not given")
 	await _wait(0.6)
 	await _shot("evolve_done")
 	await _press(I18n.t("ui.dprof.tab.overview"))

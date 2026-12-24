@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Hàng chờ tiến hóa, phân tích tiềm năng
+
+- Một rồng đang tiến hóa thì rồng khác xếp hàng được: trả đủ giá lúc xếp, tới lượt tự bắt đầu kể cả lúc vắng mặt, bỏ khỏi hàng nhận lại đủ (D08-Detail §7). Hàng có 1 chỗ, hai nghiên cứu Hàng chờ tiến hóa thêm mỗi cái 1 chỗ. Rồng đang bận thì nhường lượt cho rồng sau. Rồng xong mà chưa nhận hình thì đứng riêng, không chặn hàng.
+- Nghiên cứu "Phân tích tiềm năng" có tác dụng: rồng trưởng thành lộ hết tám tiềm năng, không cần phân tích từng gen. Tổng cộng 32 trên 52 nghiên cứu.
+- Bản lưu lên phiên bản 20 khi hàng có rồng. "Xuyên kháng" vẫn khóa vì nghiên cứu đứng trước nó chưa có thiết kế tác dụng.
+
 ## 24/12/2026 · Nhìn cả quần đảo
 
 - Bản đồ quần đảo có nút "Toàn vùng" (hoặc chụm hai ngón) để thấy cả 24 điểm trong một khung; chạm chỗ nào thì phóng tới chỗ đó và chọn luôn điểm gần nhất.
@@ -36,7 +42,7 @@
 - Hồ sơ rồng có thêm tab **Tiến hóa** (S38): hai nhánh Chiến đấu và Hộ vệ cho mỗi loài, xem trước hình, điều kiện đạt hay chưa, chỉ số và trần cấp tăng thêm. Bậc này cần Nhà chính 5, rồng cấp 15 từ tuổi thiếu niên và tiềm năng đủ mức; giá 1.500 thức ăn và 1.000 vàng, bốn giờ, theo đúng GameData.
 - Mỗi lần một rồng, không tăng tốc được. Trong lúc đổi hình rồng nghỉ tại chỗ và không đói thêm. Dừng giữa chừng nhận lại một nửa và không mất lượt. Cấp, EXP, kỹ năng và kích thước giữ nguyên.
 - Chủ dự án đã duyệt làm bậc một với **hình tạm**: rồng ngả màu theo bảng màu của nhánh, thêm mào và chót đuôi, viết gọn trong `Client/scripts/world/evolved_look.gd` để thay khi có model thật. Ảnh chân dung nhỏ trong danh sách vẫn là hình loài gốc.
-- Chưa làm: bậc 2 trở lên, hàng chờ, đổi nhánh, hoàn nguyên, thêm lượt, thành tựu tiến hóa. Tốc độ tăng theo nhánh chưa tính vì trận đánh chưa dùng tốc độ, nên màn hình cũng không hứa.
+- Chưa làm: bậc 2 trở lên, đổi nhánh, hoàn nguyên, thêm lượt, thành tựu tiến hóa. Tốc độ tăng theo nhánh chưa tính vì trận đánh chưa dùng tốc độ, nên màn hình cũng không hứa.
 - Cờ riêng `DRAVIO_EVOLUTION`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Tắt cờ thì rồng đang đổi hình vẫn xong và hình đã có vẫn giữ. Bản lưu lên phiên bản 19 khi có rồng đã hoặc đang tiến hóa.
 
 ## 24/12/2026 · Hành trình đảo, tách các nút biểu tượng
