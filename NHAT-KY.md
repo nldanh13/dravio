@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Tìm trong túi và những lời nhắc nhỏ
+
+- Túi đồ có từ tám loại trở lên thì có nút tìm theo tên (gõ không dấu vẫn ra) và xếp theo loại, số lượng hay mới (S52 §1).
+- Tab Kỹ năng ghi rõ kỹ năng bẩm sinh; thiếu sách thì chỉ chỗ kiếm và dẫn tới đó (S34 §4, §6).
+- Kết quả trận báo khi rồng lên cấp mở thêm ô kỹ năng. Hộp "Khi bạn vắng mặt" nói tên sự kiện vừa mở, mỗi sự kiện một lần (S76 §2).
+
 ## 24/12/2026 · Tiến hóa bậc 2
 
 - Rồng đã có hình bậc 1 đi tiếp được lên bậc 2 của đúng nhánh đó, đủ 60 dạng (D08-Detail). Cần Nhà chính 10, rồng trưởng thành cấp 30 và một kỹ năng cấp 3; giá 12.000 thức ăn, 6.000 vàng, 200 pha lê, 12 giờ. Số lấy nguyên từ GameData, chỉ số cộng thêm vào phần của bậc 1.

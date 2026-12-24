@@ -5,6 +5,7 @@ extends RefCounted
 const USE: String = "UI_bag_use"
 const CATALYST: String = "ITM_087"
 const TABS: Array[String] = ["all", "skill", "material", "speedup", "evolution"]
+const SORTS: Array[String] = ["type", "qty", "new"]
 const ORDER: Array[String] = [
 	"speedup", "growth_speedup", "skill_book", "skill_scroll", "material", "enhance_material", "socket_atk", "socket_def", "socket_hp", "blueprint",
 	"evolution_fragment", "evolution_essence", "evolution_branch_material", "evolution_reset",
@@ -29,6 +30,24 @@ static func owned(tab: String, state: IslandState) -> Array[Catalog.Item]:
 		var first: int = ORDER.find(a.category)
 		var second: int = ORDER.find(b.category)
 		return first < second if first != second else a.id < b.id)
+	return out
+
+
+## [param items] còn lại sau khi tìm theo tên hoặc loại, rồi xếp lại. Cùng hạng thì giữ thứ tự theo loại.
+static func view(items: Array[Catalog.Item], query: String, sort: String, fresh: Dictionary[String, bool], state: IslandState) -> Array[Catalog.Item]:
+	var words: PackedStringArray = HerdRules.fold(query).split(" ", false)
+	var out: Array[Catalog.Item] = items.filter(func(item: Catalog.Item) -> bool:
+		var about: String = HerdRules.fold("%s %s" % [I18n.name_of(item.name), I18n.t("ui.bag.cat." + item.category)])
+		return Array(words).all(func(word: String) -> bool: return about.contains(word)))
+	if sort == "type":
+		return out
+	var rank: Dictionary[String, int] = {}
+	for i: int in out.size():
+		rank[out[i].id] = i
+	out.sort_custom(func(a: Catalog.Item, b: Catalog.Item) -> bool:
+		var first: int = state.item_count(a.id) if sort == "qty" else int(fresh.has(a.id))
+		var second: int = state.item_count(b.id) if sort == "qty" else int(fresh.has(b.id))
+		return first > second if first != second else rank[a.id] < rank[b.id])
 	return out
 
 
