@@ -1,16 +1,17 @@
 // Chơi bản APK trên điện thoại cắm USB (hoặc máy ảo) với máy chủ trên máy tính này.
 //   node Client/tools/play-android.mjs --new           lần đầu: cài APK, tạo đảo mới, tự điền địa chỉ và mã mời
 //   node Client/tools/play-android.mjs                 chơi tiếp đảo cũ
+//   node Client/tools/play-android.mjs --p1            dùng đảo thử P1 riêng, không mở tính năng mở rộng
 //   node Client/tools/play-android.mjs --new --shots anh/   chụp ảnh rồi thoát; lỗi nếu game không vào được đảo
 // Cần adb, đã bật Gỡ lỗi USB, và Client/build/Dravio.apk từ build-android.mjs. Điện thoại nối máy chủ qua cáp USB, không mở cổng ra mạng.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
-import { parseArgs } from 'node:util';
+import { androidTrial, checkResume, stopCount } from './android-trial.mjs';
 import { clientRoot, startServer } from './local-server.mjs';
 
-const { values: options } = parseArgs({ options: { new: { type: 'boolean' }, shots: { type: 'string' } } });
+const options = androidTrial(clientRoot, process.argv.slice(2));
 const APP = 'com.dravio.game';
 const PHONE_PORT = 2567;
 const TAB = '61', ENTER = '66';
@@ -23,12 +24,12 @@ const key = async code => {
 
 const apk = join(clientRoot, 'build/Dravio.apk');
 if (!existsSync(apk)) throw Error('Chưa có APK. Chạy: node Client/tools/build-android.mjs');
-const saves = join(clientRoot, '.godot/phone-island');
+const { saves } = options;
 if (options.new) rmSync(saves, { recursive: true, force: true });
 adb('install', '-r', apk);
 if (options.new) shell('pm', 'clear', APP);
 
-const server = await startServer(saves);
+const server = await startServer(saves, options.serverOptions);
 try {
   adb('reverse', `tcp:${PHONE_PORT}`, `tcp:${server.port}`);
   if (options.shots) await waitForSettledPhone();
@@ -53,9 +54,12 @@ try {
     await shoot('3-dao');
     const flat = flatShare();
     // Xuống nền rồi quay lại: game phải còn sống và nối lại được.
+    const before = shell('pidof', APP);
+    const stops = () => stopCount(adb('logcat', '-d', '--pid=' + before).toString());
+    const previousStops = stops();
     await key('3');
     // Mở lại khi hệ thống còn đang cất cửa sổ thì vùng vẽ mới bị hủy theo cửa sổ cũ và màn đen. Máy ảo mất 5–8 giây cho bước này.
-    const stopped = await until(30, () => adb('logcat', '-d').toString().includes('OnStop: GodotFragment'));
+    const stopped = await until(30, () => stops() > previousStops);
     console.log(stopped ? `Game xuống nền sau ${stopped} giây` : 'Game chưa xuống nền hẳn sau 30 giây');
     shell('monkey', '-p', APP, '-c', 'android.intent.category.LAUNCHER', '1');
     await wait(10000);
@@ -64,7 +68,7 @@ try {
     writeFileSync(join(options.shots, 'logcat.txt'), log.replaceAll(server.token, '<mã mời>'));
     console.log(log.split('\n').filter(line => /\bgodot\b/i.test(line)).slice(0, 80).join('\n').replaceAll(server.token, '<mã mời>'));
     // pidof trả mã lỗi khi game đã tắt.
-    shell('pidof', APP);
+    checkResume(before, shell('pidof', APP), stopped);
     const errors = gameLines(log).filter(line => /SCRIPT ERROR|FATAL EXCEPTION|Fatal signal|Program linking failed|shader compilation failed/i.test(line));
     const others = log.split('\n').filter(line => /FATAL EXCEPTION|AndroidRuntime: Process:/.test(line) && !errors.includes(line));
     if (others.length) console.log('Ứng dụng khác trên máy bị hỏng:\n' + others.join('\n'));
