@@ -97,7 +97,7 @@ func _card(dragon: DragonState) -> Control:
 	var block: String = WorkRules.block(dragon, _is_project())
 	var gene: String = "build" if _is_project() else "production"
 	var content: HBoxContainer = UiKit.row(14)
-	content.add_child(UiKit.portrait(dragon.species_id, dragon.rarity, 84))
+	content.add_child(UiKit.dragon(dragon, 84))
 	var info: VBoxContainer = UiKit.column(6)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.alignment = BoxContainer.ALIGNMENT_CENTER

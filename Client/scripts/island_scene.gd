@@ -17,6 +17,7 @@ const WELCOME_DELAY: float = 0.8
 
 var _buildings: Dictionary[String, BuildingView] = {}
 var _dragons: Dictionary[String, DragonView] = {}
+var _paths: IslandPaths = IslandPaths.new()
 var _tutorial_spot: Node3D
 var _step: TutorialFlow.Step
 var _veil: StormVeil = StormVeil.new()
@@ -132,6 +133,7 @@ func _ready() -> void:
 	_on_state(Session.state)
 	AudioManager.play_island()
 	get_tree().create_timer(WELCOME_DELAY).timeout.connect(_welcome)
+	get_tree().create_timer(2.0).timeout.connect(func() -> void: Portraits.prepare(Session.state.dragons))
 
 
 func _notification(what: int) -> void:
@@ -260,8 +262,11 @@ func _refresh_buildings() -> void:
 		var view: BuildingView = _buildings[building.id]
 		var def: Catalog.Building = Catalog.p1().building(building.type_id)
 		var label: String = I18n.name_of(def.name) if def != null else ""
-		view.set_label("%s · %s" % [label, I18n.t("ui.crew.pause")] if state.work_pauses.has(building.id) else label)
-		view.set_building(state.construction_job(building.id) != null)
+		var waits: bool = BuildRules.is_waiting_new(building, state)
+		if waits or state.work_pauses.has(building.id):
+			label = "%s · %s" % [label, I18n.t("ui.queue.waiting" if waits else "ui.crew.pause")]
+		view.set_label(label)
+		view.set_building(waits or state.construction_job(building.id) != null)
 		view.set_egg(building.type_id == IslandState.NEST and state.hatch_job() != null)
 		var ready_at: int = building.reaches_at((building.buffer_cap + 1) / 2, now)
 		var ready: bool = state.account.tutorial_done and ready_at >= 0 and ready_at <= now
@@ -285,6 +290,9 @@ func _on_bubble_due() -> void:
 
 
 func _sync_dragons(state: IslandState) -> void:
+	if _paths.refresh(state):
+		for id: String in _dragons:
+			_dragons[id].reroute()
 	for id: String in _dragons.keys():
 		if state.dragon(id) == null or ExpeditionRules.is_away(state.dragon(id)):
 			_dragons[id].queue_free()
@@ -297,20 +305,32 @@ func _sync_dragons(state: IslandState) -> void:
 			_dragons[id].queue_free()
 		_dragons.clear()
 		_nest_cell = cell
+	# Số rồng đã có chỗ ở mỗi công trình.
+	var crews: Dictionary[String, int] = {}
 	for i: int in state.dragons.size():
 		var dragon: DragonState = state.dragons[i]
 		# Rồng đi xa thì không còn trên đảo.
 		if ExpeditionRules.is_away(dragon):
 			continue
+		var mood: MoodRules.Mood = MoodRules.of(dragon, Session.server_now()) if state.account.tutorial_done else MoodRules.Mood.FREE
+		var job: String = dragon.task.building_id if state.account.tutorial_done and MoodRules.is_posted(dragon) else ""
+		var post: Vector3 = Vector3.INF
+		if not job.is_empty():
+			post = _paths.post(job, crews.get(job, 0))
+			crews[job] = crews.get(job, 0) + 1
+		if post == Vector3.INF:
+			job = ""
+			post = Vector3.ZERO
 		if _dragons.has(dragon.id):
 			_dragons[dragon.id].roaming = state.account.tutorial_done
-			_dragons[dragon.id].refresh(dragon)
+			_dragons[dragon.id].refresh(dragon, mood, job, post)
 			continue
 		# Đứng bên trái tổ, hai hàng, để không khuất sau Nhà chính.
 		var corner: Vector2 = Vector2(nest.x, nest.y) if nest != null else Vector2(31, 39)
 		var home: Vector3 = Vector3(corner.x - 1.6 - (i / 2) * 2.2, 0, -(corner.y + 1.8 - (i % 2) * 2.4))
-		var view: DragonView = DragonView.new(dragon, home)
+		var view: DragonView = DragonView.new(dragon, home, _paths, _dragons)
 		view.roaming = state.account.tutorial_done
+		view.refresh(dragon, mood, job, post)
 		_dragons[dragon.id] = view
 		_objects.add_child(view)
 
@@ -507,7 +527,10 @@ func _start_placing(def: Catalog.Building) -> void:
 	if cell.x < 0:
 		_notice.say(I18n.t("ui.godot.no_room"))
 		return
-	_begin_placing(Site.new(def.footprint, func(at: Vector2i) -> bool: return Session.send(BuildRules.BUILD, "", BuildRules.build_payload(def, at))), cell)
+	# Thợ có thể rảnh hoặc bận trong lúc chọn chỗ, nên chọn lệnh lúc bấm.
+	_begin_placing(Site.new(def.footprint, func(at: Vector2i) -> bool:
+		var endpoint: String = BuildRules.QUEUE if BuildRules.can_queue_new(def, Session.state) else BuildRules.BUILD
+		return Session.send(endpoint, "", BuildRules.build_payload(def, at))), cell)
 	_card.show_placement(Art.building(def.id), I18n.name_of(def.name), _confirm_placing)
 
 

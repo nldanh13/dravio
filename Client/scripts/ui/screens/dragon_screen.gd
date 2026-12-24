@@ -535,7 +535,7 @@ func _relatives(ids: PackedStringArray, state: IslandState) -> Control:
 			flow.add_child(UiKit.panel("ChipPanel", UiKit.label("%s · %s" % [Lineage.name_of(state, id), I18n.t("ui.gene.released")], "SoftLabel")))
 			continue
 		var line: HBoxContainer = UiKit.row(8)
-		line.add_child(UiKit.portrait(owned.species_id, owned.rarity, 52))
+		line.add_child(UiKit.dragon(owned, 52))
 		line.add_child(UiKit.label(owned.display_name(I18n.locale), "NumberLabel"))
 		flow.add_child(UiKit.cell(line, _show_other.bind(id), false, 8))
 	return flow

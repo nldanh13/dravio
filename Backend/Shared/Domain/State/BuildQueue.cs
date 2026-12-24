@@ -2,16 +2,19 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Dravio.Domain.Presenters;
 
 namespace Dravio.Domain.State
 {
-    /// <summary>One upgrade step waiting for a builder. Its price has already left the balance.</summary>
+    /// <summary>One step waiting for a builder: an upgrade, or the first step of a building that already holds its ground. Its price has already left the balance.</summary>
     public sealed class BuildOrder
     {
         public string BuildingId;
         /// <summary>Level this step leads to, and the steps of that level finished before it starts.</summary>
         public int Level, Step;
         public (string res, long amount)[] Cost;
+
+        internal bool IsNew => Level == 1 && Step == 0;
     }
 
     /// <summary>
@@ -53,6 +56,7 @@ namespace Dravio.Domain.State
             {
                 // The queue belongs to the research feature. Without it, only what is already waiting goes on.
                 if (!s.Research.Enabled) return "FEATURE_LOCKED";
+                if (string.IsNullOrEmpty(target)) return Found(s, payload, now);
                 var b = s.Building(target);
                 if (b == null) return "NOT_OWNED";
                 if (Orders.Count >= Capacity(s)) return "QUEUE_FULL";
@@ -60,13 +64,11 @@ namespace Dravio.Domain.State
                 if (next == null) return "LEVEL_INVALID";
                 var (level, step) = next.Value;
                 if (s.Account.HqLevel < level.MinHq) return "HQ_LOCKED";
-                var cost = level.CostEachStep.ToArray();
-                if (!Array.TrueForAll(cost, c => s.Balance(c.res) >= c.amount)) return "INSUFFICIENT";
-                foreach (var (res, amount) in cost) s.Balances[res] = s.Balance(res) - amount;
-                Orders.Add(new BuildOrder
+                var order = new BuildOrder
                 {
-                    BuildingId = b.Id, Level = level.Level, Step = step, Cost = cost,
-                });
+                    BuildingId = b.Id, Level = level.Level, Step = step, Cost = level.CostEachStep.ToArray(),
+                };
+                if (!Reserve(s, order)) return "INSUFFICIENT";
                 Advance(s, now);
                 return null;
             }
@@ -92,10 +94,35 @@ namespace Dravio.Domain.State
             }
         }
 
+        /// <summary>A new building takes its place on the island at once, so nothing else lands there while it waits.</summary>
+        string Found(IslandState s, string payload, long now)
+        {
+            if (Orders.Count >= Capacity(s)) return "QUEUE_FULL";
+            string error = Fixtures.FakeServer.CheckSite(s, BuildingCatalog.P1, payload, out var def, out int x, out int y, out int rot);
+            if (error != null) return error;
+            string id = "B_Q" + Guid.NewGuid().ToString("N");
+            var order = new BuildOrder { BuildingId = id, Level = 1, Step = 0, Cost = CatalogPresenter.NextCost(s, def).ToArray() };
+            if (!Reserve(s, order)) return "INSUFFICIENT";
+            s.Buildings.Add(new BuildingState { Id = id, TypeId = def.TypeId, Level = 0, X = x, Y = y, Rotation = rot, LastSettledAt = now });
+            Advance(s, now);
+            return null;
+        }
+
+        bool Reserve(IslandState s, BuildOrder order)
+        {
+            if (!Array.TrueForAll(order.Cost, c => s.Balance(c.res) >= c.amount)) return false;
+            foreach (var (res, amount) in order.Cost) s.Balances[res] = s.Balance(res) - amount;
+            Orders.Add(order);
+            return true;
+        }
+
         void Drop(IslandState s, int index)
         {
-            foreach (var (res, amount) in Orders[index].Cost) s.Balances[res] = s.Balance(res) + amount;
+            var o = Orders[index];
+            foreach (var (res, amount) in o.Cost) s.Balances[res] = s.Balance(res) + amount;
             Orders.RemoveAt(index);
+            // Nothing was built yet, so the ground is free again.
+            if (o.IsNew && s.BuildJobOn(o.BuildingId) == null) s.Buildings.RemoveAll(b => b.Id == o.BuildingId && b.Level == 0 && b.Step == 0);
         }
 
         /// <summary>When the next builder may become free, or 0 when nothing waits for one.</summary>
@@ -134,7 +161,7 @@ namespace Dravio.Domain.State
                 var def = BuildingCatalog.P1.Get(b.TypeId);
                 s.Jobs.Add(new JobState
                 {
-                    Id = "JOB_Q" + Guid.NewGuid().ToString("N"), Kind = JobKind.Upgrade, TargetId = b.Id,
+                    Id = "JOB_Q" + Guid.NewGuid().ToString("N"), Kind = o.IsNew ? JobKind.Build : JobKind.Upgrade, TargetId = b.Id,
                     BuildingName = def.Name, TargetLevel = o.Level, StartAt = at,
                     EndAt = at + s.Research.BuildSeconds(def.Level(o.Level).SecondsEachStep), Cost = o.Cost,
                 });

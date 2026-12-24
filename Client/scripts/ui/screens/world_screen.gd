@@ -140,7 +140,7 @@ func _flight_card(flight: WorldState.Flight, state: IslandState) -> Control:
 	for id: String in flight.dragon_ids.slice(0, 3):
 		var dragon: DragonState = state.any_dragon(id)
 		if dragon != null:
-			head.add_child(UiKit.image(Art.species(dragon.species_id), 52))
+			head.add_child(Portraits.image(dragon, 52))
 	head.add_child(UiKit.caption(ExpeditionRules.name_of(WorldCatalog.p2().poi(flight.poi_id), state), UiKit.trimmed(UiKit.label(I18n.t("ui.world.phase." + phase), "SoftLabel"))))
 	column.add_child(head)
 	var from: int = flight.start_at
@@ -204,5 +204,6 @@ func _pick(id: String) -> void:
 ## Chạm thẻ đoàn thì đưa nơi đoàn tới vào giữa bản đồ, vẫn ở tab Đoàn.
 func _show(id: String) -> void:
 	_picked = id
-	_map.centre_on(id)
+	_map.set_overview(false)
+	_map.centre_on.call_deferred(id)
 	render()

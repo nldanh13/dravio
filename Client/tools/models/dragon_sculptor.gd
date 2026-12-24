@@ -40,6 +40,7 @@ func sculpt(id: String) -> void:
 	_head_skin()
 	_skin_marks()
 	_skin.mesh_into(builder, CELLS[_spec.rig])
+	_guide()
 	_face()
 	_horns()
 	_ears()
@@ -50,6 +51,30 @@ func sculpt(id: String) -> void:
 		Specs.Rig.FEATHERED: _bird_wings()
 	_marks()
 	builder.shade_corners(0.45, 0.75)
+
+
+## Ghi cho mỗi đỉnh da nó nằm đâu dọc sống lưng, để hoa văn theo gen chạy đúng dọc thân kể cả khi thân uốn cong.
+func _guide() -> void:
+	var lengths: PackedFloat32Array = [0.0]
+	for i: int in range(1, _spine.size()):
+		lengths.append(lengths[-1] + _spine[i].distance_to(_spine[i - 1]))
+	var skull: int = bone("head")
+	for i: int in builder.points.size():
+		if builder.zones[i] < 0.5:
+			continue
+		var best: float = INF
+		var along: float = 0.0
+		for k: int in _spine.size() - 1:
+			var step: Vector3 = _spine[k + 1] - _spine[k]
+			var t: float = clampf((builder.points[i] - _spine[k]).dot(step) / step.length_squared(), 0, 1)
+			var gap: float = builder.points[i].distance_squared_to(_spine[k] + step * t)
+			if gap < best:
+				best = gap
+				along = lerpf(lengths[k], lengths[k + 1], t) / lengths[-1]
+		for j: int in 4:
+			if builder.bones[i * 4 + j] == skull:
+				along -= builder.weights[i * 4 + j]
+		builder.guides[i] = Vector2(along, acos(clampf(builder.normals[i].y, -1, 1)) / PI)
 
 
 # ── Xương và thân ───────────────────────────────────────────────────────────
@@ -206,17 +231,29 @@ func _head_skin() -> void:
 
 
 func _face() -> void:
-	builder.bone = bone("head")
+	var eyes: int = _bone("eyes", "head", _on_head(0, 0.09, 0.0))
+	var lids: int = _bone("lids", "head", _on_head(0, 0.09, 0.0))
 	var size: float = _head.basis.x.length()
 	for side: float in [-1.0, 1.0]:
 		var out: Vector3 = (_head.basis * Vector3(side * 0.34, 0.24, 1)).normalized()
 		var spot: Vector3 = _skin.surface(_on_head(side * 0.185, 0.085, 0.0) + out * 0.7, out)
 		var look: Basis = _facing(out)
+		builder.bone = lids
+		var lash: PackedVector3Array = []
+		for i: int in 4:
+			var bow: float = i / 1.5 - 1.0
+			var at: Vector3 = spot + (look.x * bow * 0.095 + look.y * (bow * bow * 0.045 - 0.05)) * size
+			lash.append(_skin.surface(at + out * 0.3, out) + out * 0.012)
+		builder.tube(lash, [0.004, 0.016, 0.016, 0.004], PUPIL, PUPIL, 3)
+		builder.bone = eyes
 		builder.dome(WHITE, spot - out * 0.03 * size, Vector3(0.125, 0.150, 0.062) * size, look, 14, 3)
+		builder.zone = 0.25
 		builder.dome(_spec.horn_color.lerp(Color("6b3f22"), 0.72), spot + out * 0.010 * size - look.x * side * 0.014, Vector3(0.096, 0.122, 0.036) * size, look, 12)
+		builder.zone = 0.0
 		builder.dome(PUPIL, spot + out * 0.018 * size - look.x * side * 0.016, Vector3(0.072, 0.096, 0.036) * size, look, 12)
 		builder.dome(Color.WHITE, spot + out * 0.046 * size - look.x * 0.028 + look.y * 0.045, Vector3(0.034, 0.038, 0.014) * size, look, 7, 1)
 		builder.dome(Color.WHITE, spot + out * 0.046 * size + look.x * 0.022 - look.y * 0.034, Vector3(0.016, 0.018, 0.010) * size, look, 6, 1)
+	builder.bone = bone("head")
 	if _spec.beak:
 		var beak: Color = _spec.horn_color.lerp(Color("f0a43c"), 0.5)
 		builder.tube([_on_head(0, -0.04, 0.27), _on_head(0, -0.055, 0.40), _on_head(0, -0.13, 0.50)], [0.115 * size, 0.085 * size, 0.0], beak, beak.darkened(0.08), 8, 0.8)
@@ -238,17 +275,17 @@ static func _facing(out: Vector3) -> Basis:
 
 
 func _horns() -> void:
-	builder.bone = bone("head")
+	builder.bone = _bone("horns", "head", _on_head(0, 0.27, -0.05))
 	var size: float = _head.basis.x.length()
 	var color: Color = _spec.horn_color
 	var tip: Color = color.lightened(0.22)
 	if _spec.horn == Specs.Horn.MUSHROOM:
-		builder.ellipsoid(Color("f7e6da"), _on_head(0, 0.31, -0.10), Vector3(0.36, 0.07, 0.34) * size, _head.basis.orthonormalized(), 12, 3)
-		builder.ellipsoid(color, _on_head(0, 0.36, -0.12), Vector3(0.45, 0.24, 0.41) * size, _head.basis.orthonormalized(), 14, 5)
+		builder.ellipsoid(Color("f7e6da"), _on_head(0, 0.31, -0.10), Vector3(0.36, 0.07, 0.34) * size, _head.basis.orthonormalized(), 8, 3)
+		builder.ellipsoid(color, _on_head(0, 0.36, -0.12), Vector3(0.45, 0.24, 0.41) * size, _head.basis.orthonormalized(), 13, 5)
 		for dot: Vector3 in [Vector3(0, 0.33, 0.95), Vector3(0.62, 0.55, 0.55), Vector3(-0.62, 0.6, 0.5), Vector3(0.1, 1, 0.12), Vector3(-0.85, 0.35, -0.2), Vector3(0.8, 0.4, -0.35), Vector3(-0.25, 0.8, -0.55), Vector3(0.35, 0.5, -0.85)]:
 			var out: Vector3 = dot.normalized()
 			var place: Vector3 = _on_head(out.x * 0.445, 0.36 + out.y * 0.235, -0.12 + out.z * 0.405)
-			builder.dome(Color("fff1e4"), place, Vector3(0.085, 0.085, 0.018) * size, _facing((_head.basis * Vector3(out.x / 0.45, out.y / 0.24, out.z / 0.41)).normalized()), 8)
+			builder.dome(Color("fff1e4"), place, Vector3(0.085, 0.085, 0.018) * size, _facing((_head.basis * Vector3(out.x / 0.45, out.y / 0.24, out.z / 0.41)).normalized()), 7)
 		return
 	if _spec.horn == Specs.Horn.NONE:
 		for i: int in 7:
@@ -299,9 +336,13 @@ func _ears() -> void:
 			continue
 		if _spec.beak or _spec.horn == Specs.Horn.NONE:
 			for i: int in 3:
+				builder.zone = 1.0
 				builder.blade(_spec.skin.lightened(0.05), _spec.skin.lightened(0.2), _on_head(side * 0.33, -0.08 + i * 0.1, 0.0), _head.basis * Vector3(side, 0.35 - i * 0.05, -0.3), face, 0.16 * size, 0.06 * size)
+			builder.zone = 0.0
 			continue
+		builder.zone = 1.0
 		builder.blade(_spec.skin, _spec.skin.darkened(0.06), root, _head.basis * Vector3(side, 0.40, -0.18), face, 0.34 * size, 0.115 * size)
+		builder.zone = 0.0
 		builder.blade(_spec.wing.lerp(Color("f3b9a4"), 0.4), _spec.wing, root + face.normalized() * 0.018 + _head.basis * Vector3(side * 0.04, 0.012, 0), _head.basis * Vector3(side, 0.40, -0.18), face, 0.24 * size, 0.07 * size)
 		for i: int in 3:
 			builder.blade(_spec.skin.darkened(0.03), _spec.accent, _on_head(side * (0.335 - i * 0.02), -0.05 - i * 0.075, 0.03 + i * 0.02), _head.basis * Vector3(side, -0.12 - i * 0.18, -0.15), face, (0.125 - i * 0.015) * size, 0.048 * size, [Vector2(0, 1.0), Vector2(0.5, 0.65), Vector2(1, 0)], 0.35)
@@ -370,7 +411,7 @@ func _tail() -> void:
 	var face: Vector3 = Vector3(-0.35, 0.45, 0.82)
 	face = (face - along * face.dot(along)).normalized()
 	var side: Vector3 = along.cross(face)
-	builder.bone = _spine_bones[-1]
+	builder.bone = _bone("tip", bone_names[_spine_bones[-1]], end)
 	var a: Color = _spec.accent
 	match _spec.tail:
 		Specs.Tail.LEAF:
@@ -484,19 +525,26 @@ func _bat_wings() -> void:
 		var face: Vector3 = Vector3(-side * 0.25, 0.35, 1)
 		var arm: Color = _spec.skin.darkened(0.06)
 		builder.bone = upper
+		builder.zone = 1.0
 		builder.tube([root, elbow], [0.062, 0.048], arm, arm, 7)
+		builder.zone = 0.0
 		var tips: PackedVector3Array = [Vector3(side * 1.18, 0.92, -0.40), Vector3(side * 0.86, 0.70, -0.46), Vector3(side * 0.52, 0.62, -0.42)]
 		var inner: Vector3 = Vector3(side * 0.20, 0.60, -0.28)
 		builder.membrane(_spec.wing, _spec.wing.darkened(0.05), elbow, [root, inner, (inner + tips[2]) / 2 + Vector3(0, 0.07, 0.02), tips[2]], face)
 		builder.bone = fore
+		builder.zone = 1.0
 		builder.tube([elbow, wrist], [0.050, 0.036], arm, arm, 7)
+		builder.zone = 0.0
 		builder.tube([wrist, wrist + Vector3(side * 0.03, 0.12, 0.03)], [0.030, 0.0], CLAW, CLAW, 5)
 		builder.membrane(_spec.wing, _spec.wing.lightened(0.10), wrist, [tips[0], (tips[0] + tips[1]) / 2 + Vector3(0, 0.10, 0), tips[1], (tips[1] + tips[2]) / 2 + Vector3(0, 0.09, 0), tips[2], elbow], face)
 		for tip: Vector3 in tips:
+			builder.zone = 1.0
 			builder.tube([wrist if tip != tips[2] else elbow, tip], [0.026, 0.008], arm, arm, 5)
+			builder.zone = 0.0
 
 
 func _bird_wings() -> void:
+	var first: int = builder.points.size()
 	for side: float in [1.0, -1.0]:
 		var tag: String = "l" if side > 0 else "r"
 		var root: Vector3 = Vector3(side * 0.27 * _spec.girth, 0.86, -0.02)
@@ -513,12 +561,20 @@ func _bird_wings() -> void:
 				builder.bone = upper if t < 0.5 else lower
 				var fall: Vector3 = Vector3(side * lerpf(0.15, 1.1, t * t), -1.0 + 0.55 * t * t, -0.25)
 				var tone: Color = _spec.wing if row == 0 else _spec.skin
+				builder.zone = float(row)
 				builder.blade(tone.lerp(_spec.skin, 0.35 if row == 0 else 0.0), tone, place - Vector3(0, 0.02, 0.02 * (1 - row)) + face * 0.022 * row, fall, face, (0.46 if row == 0 else 0.25) * lerpf(0.8, 1.05, t), 0.082 if row == 0 else 0.075,
 					[Vector2(0, 0.5), Vector2(0.5, 1.0), Vector2(0.85, 0.8), Vector2(1, 0.15)])
 		builder.bone = upper
+		builder.zone = 1.0
 		builder.tube([root, elbow], [0.085, 0.066], _spec.skin, _spec.skin, 7)
 		builder.bone = lower
 		builder.tube([elbow, wrist], [0.066, 0.040], _spec.skin, _spec.skin.lightened(0.05), 7)
+		builder.zone = 0.0
+	# Cánh che gần hết sườn nên hoa văn sườn của loài chim nằm trên lông cánh.
+	for i: int in range(first, builder.points.size()):
+		if builder.zones[i] > 0:
+			var spot: Vector3 = builder.points[i]
+			builder.guides[i] = Vector2(clampf(remap(spot.y, 1.1, 0.5, 0.1, 0.55), 0.1, 0.55), clampf(remap(absf(spot.x), 0.25, 0.9, 0.28, 0.58), 0.28, 0.58))
 
 
 # ── Hoa văn ─────────────────────────────────────────────────────────────────
