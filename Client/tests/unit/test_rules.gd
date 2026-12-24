@@ -24,6 +24,19 @@ func test_tutorial_steps_form_one_chain() -> void:
 	equal(TutorialFlow.current(state), null, "finished")
 
 
+func test_achievements_count_reached_steps() -> void:
+	var state: IslandState = _state()
+	equal(Catalog.p1().achievements.size(), 4)
+	for series: Catalog.Achievement in Catalog.p1().achievements:
+		equal(series.steps.size(), 10, series.event)
+		for key: String in ["ui.godot.ach.", "ui.godot.ach.goal."]:
+			check(I18n.has_key(key + series.event), key + series.event)
+		check(LeaderScreen.ICONS.has(series.event), "icon of " + series.event)
+		if series.event == "build_steps":
+			state.quests.lifetime["build_steps"] = 14
+			equal(AchievementRules.reached(series, state), 2, "5 and 10 of 14")
+
+
 func test_leader_names() -> void:
 	for good: String in ["Mộc Lan", "An1", "Đại Vương 16 chữ"]:
 		equal(TutorialFlow.leader_name_error(good), "", good)

@@ -10,6 +10,19 @@ func test_every_cue_and_track_has_a_file() -> void:
 		check(ResourceLoader.exists("res://assets/audio/music/%s.ogg" % track), "missing " + track)
 
 
+func test_every_dragon_has_its_own_voice() -> void:
+	var heard: Dictionary[String, String] = {}
+	for species: Catalog.Species in Catalog.p1().species_list:
+		check(ResourceLoader.exists("res://assets/audio/sfx/voice_%s.ogg" % species.element), "no voice for " + species.element)
+		var baby: float = Audio.dragon_pitch(species, DragonState.Age.BABY)
+		var young: float = Audio.dragon_pitch(species, DragonState.Age.JUVENILE)
+		var adult: float = Audio.dragon_pitch(species, DragonState.Age.ADULT)
+		check(baby > young and young > adult and adult > 0.5 and baby < 1.6, species.id + " pitch by age")
+		var voice: String = "%s %.3f" % [species.element, young]
+		check(not heard.has(voice), "%s sounds like %s" % [species.id, heard.get(voice, "")])
+		heard[voice] = species.id
+
+
 func test_one_tap_makes_one_sound() -> void:
 	var last: Dictionary[AudioManager.Cue, int] = {}
 	var cue: Dictionary = AudioManager.Cue

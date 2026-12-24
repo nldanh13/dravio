@@ -309,6 +309,23 @@ const SFX = {
   }, 0.82)],
 };
 
+/**
+ * Giọng rồng theo nguyên tố, cao độ của rồng thiếu niên cỡ vừa. Tuổi, cỡ và loài chỉ đổi cao độ lúc phát,
+ * xem AudioManager.dragon_pitch.
+ */
+const VOICES = {
+  fire: add => { add(0, 0.16, glide(430, 640, 0.16, { bright: 0.75, wobble: 60, speed: 42 })); add(0.12, 0.22, hiss(500, 3200, t => strike(t, 0.07)), { gain: 0.8 }); add(0.17, 0.24, glide(600, 380, 0.24, { bright: 0.7, wobble: 55, speed: 38 }), { gain: 0.8 }); },
+  water: add => { for (const [at, f] of [[0, 480], [0.1, 620], [0.2, 800]]) add(at, 0.11, glide(f, f * 1.5, 0.11, { bright: 0.1 }), { gain: 0.9, send: 0.3 }); },
+  wood: add => { add(0, 0.12, glide(560, 760, 0.12, { bright: 0.3, wobble: 25, speed: 26 })); add(0.13, 0.2, glide(720, 540, 0.2, { bright: 0.3, wobble: 30, speed: 22 }), { gain: 0.9 }); add(0.02, 0.2, marimba(380), { gain: 0.4 }); },
+  wind: add => { add(0, 0.42, flute(740, 0.42), { gain: 0.8, send: 0.4 }); add(0.14, 0.26, glide(780, 1120, 0.26, { bright: 0.1, wobble: 20, speed: 12 }), { gain: 0.5, send: 0.4 }); },
+  earth: add => { add(0, 0.2, glide(260, 330, 0.2, { bright: 0.6, wobble: 28, speed: 24 })); add(0.18, 0.28, glide(320, 210, 0.28, { bright: 0.55, wobble: 26, speed: 20 }), { gain: 0.9 }); add(0, 0.2, drum(180, 90, 0.08), { gain: 0.5 }); },
+  ice: add => { add(0, 0.15, glide(880, 1180, 0.15, { bright: 0.15, wobble: 18, speed: 40 }), { gain: 0.8 }); add(0.08, 0.6, musicBox(1760), { gain: 0.3, send: 0.5 }); add(0.16, 0.2, glide(1150, 960, 0.2, { bright: 0.15, wobble: 18, speed: 40 }), { gain: 0.6 }); },
+  lightning: add => { for (const at of [0, 0.08, 0.16]) add(at, 0.07, glide(620 + at * 1500, 1000 + at * 1500, 0.07, { bright: 0.8, wobble: 80, speed: 60 })); add(0.02, 0.1, hiss(2500, 9000, t => strike(t, 0.015)), { gain: 0.8 }); },
+  light: add => { add(0, 0.2, glide(660, 880, 0.2, { bright: 0.15, wobble: 12, speed: 18 }), { gain: 0.8 }); add(0.1, 0.6, kalimba(hz('A5')), { gain: 0.35, send: 0.5 }); add(0.2, 0.24, glide(880, 990, 0.24, { bright: 0.15, wobble: 12, speed: 18 }), { gain: 0.6 }); },
+  dark: add => { add(0, 0.42, glide(360, 270, 0.42, { bright: 0.45, wobble: 45, speed: 14 }), { send: 0.4 }); add(0.05, 0.36, glide(545, 400, 0.36, { bright: 0.2, wobble: 30, speed: 11 }), { gain: 0.45, send: 0.4 }); },
+};
+for (const [element, build] of Object.entries(VOICES)) SFX['voice_' + element] = [0.36, sfx(0.7, build)];
+
 const MUSIC = { island_day: [0.42, islandDay], island_night: [0.36, islandNight], battle: [0.44, battle], sea: [0.14, sea] };
 
 function write(file, mix, quality) {

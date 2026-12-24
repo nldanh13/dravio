@@ -262,15 +262,17 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 		scores.free()
 
 	var family: VBoxContainer = UiKit.column(8)
-	family.add_child(UiKit.label(I18n.t("ui.gene.parents"), "HeadingLabel"))
-	var parents: PackedStringArray = []
-	for id: String in dragon.parent_ids:
-		if not id.is_empty():
-			parents.append(id)
+	var head: HBoxContainer = UiKit.row()
+	var caption: Label = UiKit.label(I18n.t("ui.gene.parents"), "HeadingLabel")
+	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(caption)
+	family.add_child(head)
+	var parents: PackedStringArray = Lineage.known_parents(state, dragon.id)
 	if parents.is_empty():
 		family.add_child(UiKit.label(I18n.t("ui.godot.no_parents"), "SoftLabel"))
 	else:
 		family.add_child(_relatives(parents, state))
+		head.add_child(UiKit.button(I18n.t("ui.gene.tree"), open_dialog.bind(_draw_tree)))
 	var children: Array[DragonState] = Lineage.children_of(state, dragon.id)
 	if not children.is_empty():
 		family.add_child(UiKit.label(I18n.t("ui.gene.children", {"n": str(children.size())}), "HeadingLabel"))
@@ -309,7 +311,17 @@ func _relatives(ids: PackedStringArray, state: IslandState) -> Control:
 	return flow
 
 
+func _draw_tree(column: VBoxContainer) -> void:
+	var state: IslandState = Session.state
+	column.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.gtree.title", {"name": Lineage.name_of(state, dragon_id())}), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)))
+	column.add_child(FamilyTree.new(state, dragon_id(), _show_other))
+	var close: Button = UiKit.button(I18n.t("ui.btn.close"), close_dialog)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(close)
+
+
 func _show_other(id: String, tab: String = "genes") -> void:
+	close_dialog()
 	args = {"id": id}
 	_tab = tab
 	_skills = DragonSkillsTab.new(self, "")

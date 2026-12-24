@@ -26,6 +26,10 @@ const VIBRATIONS: Dictionary[Cue, Vector2] = {
 	Cue.HATCH: Vector2(40, 0.7),
 }
 
+## Rồng càng lớn tuổi và to thì giọng càng trầm.
+const AGE_PITCH: Dictionary[DragonState.Age, float] = {DragonState.Age.BABY: 1.28, DragonState.Age.JUVENILE: 1.0, DragonState.Age.ADULT: 0.8}
+const SIZE_PITCH: Dictionary[String, float] = {"small": 1.1, "medium": 1.0, "large": 0.86}
+
 var _voices: Array[AudioStreamPlayer] = []
 var _voice_cues: Array[Cue] = []
 var _voice_started: PackedInt64Array = []
@@ -35,6 +39,10 @@ var _sea: AudioStreamPlayer
 var _streams: Dictionary[Cue, AudioStream] = {}
 var _last_ms: Dictionary[Cue, int] = {}
 var _wanted: Array[Cue] = []
+var _dragon_voices: Dictionary[String, AudioStream] = {}
+## Con rồng sẽ kêu ở cue CHIRP kế tiếp.
+var _chirp: AudioStream
+var _chirp_pitch: float = 1.0
 var _track: String = ""
 var _fade: Tween
 var _clock: Timer = Timer.new()
@@ -56,6 +64,10 @@ func _ready() -> void:
 		var path: String = "res://assets/audio/sfx/%s.ogg" % cue_name.to_lower()
 		if ResourceLoader.exists(path):
 			_streams[Cue[cue_name] as Cue] = load(path)
+	for element: String in Palette.ELEMENTS:
+		var voice: String = "res://assets/audio/sfx/voice_%s.ogg" % element
+		if ResourceLoader.exists(voice):
+			_dragon_voices[element] = load(voice)
 	_clock.wait_time = 60.0
 	_clock.timeout.connect(play_island)
 	add_child(_clock)
@@ -87,6 +99,20 @@ func play(cue: Cue) -> void:
 		_flush.call_deferred()
 	if not _wanted.has(cue):
 		_wanted.append(cue)
+
+
+## Tiếng của một con rồng: chất giọng theo nguyên tố của loài, cao độ theo tuổi, cỡ và loài.
+func play_dragon(species_id: String, age: DragonState.Age) -> void:
+	var species: Catalog.Species = Catalog.p1().species(species_id)
+	_chirp = _dragon_voices.get(species.element) if species != null else null
+	_chirp_pitch = dragon_pitch(species, age) if _chirp != null else 1.0
+	play(Cue.CHIRP)
+
+
+## Các loài cùng nguyên tố lệch nhau vài phần trăm để không kêu y hệt.
+static func dragon_pitch(species: Catalog.Species, age: DragonState.Age) -> float:
+	var shift: float = (species.id.trim_prefix("DRG_").to_int() % 7 - 3) * 0.02
+	return AGE_PITCH[age] * (SIZE_PITCH.get(species.size, 1.0) as float) * (1.0 + shift)
 
 
 func _flush() -> void:
@@ -124,7 +150,9 @@ func _emit(cue: Cue, now: int) -> void:
 		return
 	_voice_cues[index] = cue
 	_voice_started[index] = now
-	_voices[index].stream = _streams[cue]
+	var dragon: bool = cue == Cue.CHIRP and _chirp != null
+	_voices[index].stream = _chirp if dragon else _streams[cue]
+	_voices[index].pitch_scale = _chirp_pitch if dragon else 1.0
 	_voices[index].play()
 
 

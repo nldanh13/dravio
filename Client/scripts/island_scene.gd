@@ -65,6 +65,7 @@ func _ready() -> void:
 	Router.register("mail", MailScreen.new)
 	Router.register("codex", CodexScreen.new)
 	Router.register("reveal", _make_reveal)
+	Router.register("leader", LeaderScreen.new)
 	Router.register("ledger", _make_ledger)
 	Router.register("welcome", _make_welcome)
 	Router.opened.connect(_on_screen_opened)
@@ -259,7 +260,8 @@ func _on_target(target: WorldTarget) -> void:
 			_show_building(target.id)
 		WorldTarget.Kind.DRAGON:
 			_hud.set_bottom_visible(false)
-			AudioManager.play(AudioManager.Cue.CHIRP)
+			var dragon: DragonState = Session.state.dragon(target.id)
+			AudioManager.play_dragon(dragon.species_id, dragon.age)
 			_card.show_dragon(target.id)
 
 

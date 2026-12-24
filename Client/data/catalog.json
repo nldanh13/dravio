@@ -7411,6 +7411,68 @@
    }
   }
  ],
+ "achievements": [
+  {
+   "event": "owned_species_discovered",
+   "steps": [
+    3,
+    6,
+    9,
+    12,
+    15,
+    18,
+    21,
+    24,
+    27,
+    30
+   ]
+  },
+  {
+   "event": "breed_eggs",
+   "steps": [
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    35,
+    40,
+    45,
+    50
+   ]
+  },
+  {
+   "event": "build_steps",
+   "steps": [
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    35,
+    40,
+    45,
+    50
+   ]
+  },
+  {
+   "event": "pve_first_wins",
+   "steps": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20
+   ]
+  }
+ ],
  "rules": {
   "rarities": [
    "Common",

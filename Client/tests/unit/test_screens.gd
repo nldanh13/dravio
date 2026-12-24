@@ -77,7 +77,7 @@ func _check_every_screen() -> void:
 	for locale: String in I18n.LOCALES:
 		I18n.set_language(locale)
 		for screen: GameWindow in [BuildScreen.new(), PveScreen.new(), PvePrepScreen.new(), PveHistoryScreen.new(), SettingsScreen.new(),
-				BagScreen.new(), CodexScreen.new(), HatchScreen.new(), BreedScreen.new(), CraftScreen.new(), MailScreen.new(), DragonListScreen.new()] as Array[GameWindow]:
+				BagScreen.new(), CodexScreen.new(), HatchScreen.new(), BreedScreen.new(), CraftScreen.new(), MailScreen.new(), DragonListScreen.new(), LeaderScreen.new()] as Array[GameWindow]:
 			_check_screen(screen, {})
 		for tab: String in QuestScreen.TABS:
 			var quests: QuestScreen = QuestScreen.new()
@@ -85,6 +85,18 @@ func _check_every_screen() -> void:
 			_check_screen(quests, {})
 		for tab: String in DragonScreen.TABS:
 			_check_screen(DragonScreen.new(), {"id": "DRG_A4", "tab": tab, "scroll": "ITM_030"})
+		var leader: LeaderScreen = LeaderScreen.new()
+		leader._tab = "achievements"
+		_check_screen(leader, {})
+		var family: DragonScreen = DragonScreen.new()
+		family.args = {"id": "DRG_A5", "tab": "genes"}
+		_host.add_child(family)
+		family.open_dialog(family._draw_tree)
+		_check_window(family, "family tree")
+		for text: String in _texts(family._dialog):
+			check(not _known.has(text) and not text.contains("{"), "family tree shows a raw key: " + text)
+		check(family._dialog.get_child(1).get_combined_minimum_size().x <= 1240.0, "the family tree is too wide")
+		family.free()
 
 
 func test_a_reward_tile_tells_its_name() -> void:
@@ -172,6 +184,25 @@ func test_an_unknown_species_stays_secret() -> void:
 		if CodexRules.status(species.id, Session.state) == CodexRules.Status.UNKNOWN:
 			for text: String in texts:
 				check(not text.contains(species.name.vi), species.id + " leaked")
+	_close_host()
+
+
+func test_family_tree_opens_relatives_still_owned() -> void:
+	_open_host()
+	var picked: PackedStringArray = []
+	var tree: FamilyTree = FamilyTree.new(Session.state, "DRG_A5", func(id: String) -> void: picked.append(id))
+	_host.add_child(tree)
+	var parents: PackedStringArray = Lineage.known_parents(Session.state, "DRG_A5")
+	equal(parents.size(), 2)
+	check(tree._links.size() >= 2, "every parent is linked to the child")
+	var owned: PackedStringArray = []
+	for id: String in parents:
+		for relative: String in [id] + Array(Lineage.known_parents(Session.state, id)):
+			if Session.state.any_dragon(relative) != null:
+				owned.append(relative)
+	for button: Button in _buttons(tree):
+		button.pressed.emit()
+	equal(picked.size(), owned.size(), "only owned relatives can be opened")
 	_close_host()
 
 
