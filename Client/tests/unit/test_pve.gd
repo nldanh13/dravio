@@ -41,6 +41,27 @@ func test_stage_locks_and_next_stage() -> void:
 	equal(PveRules.next_stage(state), stages[19], "last open stage when all are won")
 
 
+func test_roster_puts_ready_dragons_first() -> void:
+	var state: IslandState = IslandState.new()
+	var stage: PveCatalog.Stage = PveCatalog.p1().stages[0]
+	state.dragons = [_dragon("low", 2, "fire"), _dragon("ill", 9, "fire"), _dragon("high", 6, "wood")]
+	state.dragons[1].health = 10
+	equal(_ids(PveRules.roster(stage, state, NOW)), "high,low,ill", "the one who cannot fight is last")
+	equal(_ids(PveRules.roster(stage, state, NOW, "fire")), "low,ill", "one element")
+	for dragon: DragonState in PveRules.roster(stage, state, NOW, PveRules.ADVANTAGE):
+		check(PveRules.matchup(dragon, stage.main_enemy()) > 0, dragon.id)
+	var picks: Array[String] = PveRules.roster_picks(stage, state)
+	check(picks.has("fire") and picks.has("wood"), "both elements can be picked")
+	state.dragons.pop_back()
+	equal(PveRules.roster_picks(stage, state).size(), 0, "one element needs no filter")
+
+
+func test_swapping_slots() -> void:
+	equal(",".join(PveRules.swapped(["a", "", "b"], 0, 1)), ",a,b", "into an empty slot")
+	equal(",".join(PveRules.swapped(["a", "", "b"], 0, 2)), "b,,a")
+	equal(",".join(PveRules.swapped(["a", "", "b"], 2, 2)), "a,,b", "onto itself")
+
+
 func test_one_reason_blocks_a_dragon() -> void:
 	var dragon: DragonState = _dragon("A", 5, "fire")
 	equal(PveRules.blocked_key(dragon, NOW), "", "ready")
@@ -191,3 +212,10 @@ func _event(tick: int, actor: String, target: String, amount: int, heal: bool = 
 	event.amount = amount
 	event.heal = heal
 	return event
+
+
+static func _ids(dragons: Array[DragonState]) -> String:
+	var out: PackedStringArray = []
+	for dragon: DragonState in dragons:
+		out.append(dragon.id)
+	return ",".join(out)

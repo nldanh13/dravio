@@ -354,13 +354,19 @@ func _idle_friend(reach: float, same_age: bool = false) -> DragonView:
 	return best
 
 
+## AN12: chừa chỗ cho cả hai đầu ngay khi chọn đích, trước khi kiểm tra vật cản.
+func _nose_gap(friend: DragonView) -> float:
+	return _model.reach + friend._model.reach + 0.1
+
+
 ## Sang đứng bên phía còn trống của bạn; false khi quanh bạn đã đông.
 func _visit(friend: DragonView) -> bool:
 	var side: Vector3 = (position - friend.position).normalized()
 	if side == Vector3.ZERO:
 		side = Vector3.RIGHT
+	var distance := maxf(TALK_DISTANCE, _nose_gap(friend))
 	for turn: float in [0.0, PI / 2, -PI / 2]:
-		var spot: Vector3 = friend.position + side.rotated(Vector3.UP, turn) * TALK_DISTANCE
+		var spot: Vector3 = friend.position + side.rotated(Vector3.UP, turn) * distance
 		if _paths.clear_segment(spot, friend.position) and not _is_crowded(spot, friend):
 			_travel(spot, _meet.bind(friend))
 			return true
@@ -492,19 +498,22 @@ func _speed() -> float:
 ## Tới bên bạn: thân thì bước sát lại cụng mũi, chưa thân hoặc cao thấp quá chênh thì cúi chào.
 func _meet(friend: DragonView) -> void:
 	_wait()
-	if not is_instance_valid(friend) or not friend.is_idle() or position.distance_to(friend.position) > TALK_DISTANCE * 1.6:
+	if not is_instance_valid(friend) or not friend.is_idle():
 		return
-	if not _paths.clear_segment(position, friend.position):
+	var away: Vector3 = position - friend.position
+	var gap := _nose_gap(friend)
+	if away.length() > maxf(TALK_DISTANCE * 1.6, gap + 0.05) or not _paths.clear_segment(position, friend.position):
 		return
 	_face(friend.position)
 	if not _is_close_to(friend) or not friend._is_close_to(self):
 		_model.play(&"greet_bow")
 		friend.greet(self)
 		return
+	# Bạn có thể đã bước lại gần trong lúc đi. Không cụng mũi khi hai đầu chồng lên nhau.
+	if away.length() < gap - 0.05:
+		return
 	friend._face(position)
 	friend._wait()
-	var away: Vector3 = position - friend.position
-	var gap: float = _model.reach + friend._model.reach + 0.1
 	if away.length() > gap + 0.05:
 		_go(PackedVector3Array([friend.position + away.normalized() * gap]), _speed(), _nuzzle.bind(friend))
 	else:

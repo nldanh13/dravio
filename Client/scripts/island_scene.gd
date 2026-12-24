@@ -65,9 +65,7 @@ class Site extends RefCounted:
 
 
 func _ready() -> void:
-	if Gpu.is_software():
-		_sun.shadow_enabled = false
-		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+	add_child(PaceKeeper.new(_sun))
 	for part: Control in [_veil, _hud, _card, _tutorial] as Array[Control]:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
@@ -95,11 +93,13 @@ func _ready() -> void:
 	Router.register("dragons", DragonListScreen.new)
 	Router.register("quests", _make_quest_screen)
 	Router.register("story", _make_story_screen)
+	Router.register("progress", _make_progress_screen)
 	Router.register("pve", PveScreen.new)
 	Router.register("pve_prep", PvePrepScreen.new)
 	Router.register("pve_history", PveHistoryScreen.new)
 	Router.register("battle", BattleScreen.new)
 	Router.register("settings", SettingsScreen.new)
+	Router.register("licenses", LicenseScreen.new)
 	Router.register("dragon", DragonScreen.new)
 	Router.register("hatch", HatchScreen.new)
 	Router.register("breed", BreedScreen.new)
@@ -119,9 +119,13 @@ func _ready() -> void:
 	Router.register("mail", MailScreen.new)
 	Router.register("codex", CodexScreen.new)
 	Router.register("reveal", _make_reveal)
+	Router.register("layouts", LayoutScreen.new)
+	Router.register("layout_edit", LayoutEditScreen.new)
 	Router.register("leader", LeaderScreen.new)
 	Router.register("ledger", _make_ledger)
 	Router.register("welcome", _make_welcome)
+	Router.register("event", _make_event)
+	Router.register("scroll", ScrollScreen.new)
 	Router.opened.connect(_on_screen_opened)
 	Router.emptied.connect(_hud.show)
 	Session.state_changed.connect(_on_state)
@@ -237,6 +241,8 @@ func _sync_buildings(state: IslandState) -> void:
 			_objects.add_child(view)
 		elif _placing == null or building.id != _placing.moving:
 			_buildings[building.id].place(Vector2i(building.x, building.y))
+		if building.type_id == IslandState.HQ:
+			_buildings[building.id].celebrate(state.festival.holiday.get_slice(".", 0) if FestivalRules.is_open(state) else "")
 	_refresh_buildings()
 
 
@@ -500,6 +506,12 @@ func _make_story_screen() -> Control:
 	return screen
 
 
+func _make_progress_screen() -> Control:
+	var screen: ProgressScreen = ProgressScreen.new()
+	screen.building_wanted.connect(_go_to_building)
+	return screen
+
+
 func _make_ledger() -> Control:
 	var screen: LedgerScreen = LedgerScreen.new()
 	screen.storage_wanted.connect(_go_to_building)
@@ -518,6 +530,13 @@ func _welcome() -> void:
 		return
 	if not WelcomeRules.lines(Session.state, _last_visit, Session.server_now()).is_empty():
 		Router.open("welcome")
+	elif WelcomeRules.is_new_event(Session.state, _last_visit, Session.server_now()):
+		Router.open("event", {"pick": FestivalScreen.WEEKEND})
+
+
+## Máy chủ mở sự kiện tuần thì có cả danh sách và lịch, không thì chỉ có cuối tuần nghiên cứu.
+func _make_event() -> Control:
+	return FestivalScreen.new() if FestivalRules.is_open(Session.state) else EventScreen.new() as Control
 
 
 func _make_welcome() -> Control:

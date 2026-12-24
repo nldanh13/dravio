@@ -32,11 +32,11 @@ func test_helpers() -> void:
 	dragon.energy = 100
 	var full: int = 1000 * Catalog.p1().species(dragon.species_id).work
 	check(full >= 1000 and full <= 5000, "one to five stars")
-	equal(WorkRules.bonus(dragon), full)
+	equal(WorkRules.bonus(dragon, state), full)
 	dragon.age = DragonState.Age.JUVENILE
-	equal(WorkRules.bonus(dragon), full * 3 / 4, "young")
+	equal(WorkRules.bonus(dragon, state), full * 3 / 4, "young")
 	dragon.satiety = 24
-	equal(WorkRules.bonus(dragon), full * 3 / 4 / 2, "young and hungry")
+	equal(WorkRules.bonus(dragon, state), full * 3 / 4 / 2, "young and hungry")
 	equal(WorkRules.block(dragon), "ui.work.hungry")
 	dragon.satiety = 25
 	dragon.energy = 39
@@ -50,9 +50,21 @@ func test_helpers() -> void:
 	equal(WorkRules.rate(farm, 90000, state), int(plain * 2), "never more than double")
 	var builder: int = 500 + 500 * Catalog.p1().species(dragon.species_id).build
 	dragon.satiety = 100
-	equal(WorkRules.build_bonus(dragon), builder * 3 / 4, "young builder")
+	equal(WorkRules.build_bonus(dragon, state), builder * 3 / 4, "young builder")
 	dragon.age = DragonState.Age.ADULT
-	equal(WorkRules.build_bonus(dragon), builder, "builder")
+	equal(WorkRules.build_bonus(dragon, state), builder, "builder")
+	var charm: GearState = GearState.new()
+	charm.id = "charm"
+	charm.def_id = "GEA_009"
+	charm.enhance = 5
+	state.gear.append(charm)
+	equal(WorkRules.build_bonus(dragon, state), builder, "a charm in the bag does nothing")
+	charm.dragon_id = dragon.id
+	equal(WorkRules.build_bonus(dragon, state), mini(WorkRules.MAX_BUILD_HELP, builder + 390), "3% and 30% of that")
+	equal(WorkRules.bonus(dragon, state), full, "not in production")
+	charm.def_id = "GEA_006"
+	equal(WorkRules.bonus(dragon, state), mini(WorkRules.MAX_HELP, full + 390), "the other charm")
+	state.gear.erase(charm)
 	var job: JobState = _job("JOB_1", JobState.Kind.UPGRADE, NOW + 1000)
 	dragon.energy = 100
 	equal(WorkRules.end_with(job, dragon, NOW, state), NOW + ceili(1000 * 10000.0 / (10000 + builder)), "short work")
@@ -99,11 +111,11 @@ func test_teaching_and_work_skills() -> void:
 	equal(SkillRules.teachers(pupil, "SKL_006", state, NOW), [teacher] as Array[DragonState])
 	state.account.hq_level = 10
 	equal(SkillRules.teach_price(state), 1350)
-	var plain: int = WorkRules.bonus(teacher)
+	var plain: int = WorkRules.bonus(teacher, state)
 	skill.slot = 1
-	equal(WorkRules.bonus(teacher), mini(WorkRules.MAX_HELP, plain + 700), "an equipped work skill")
+	equal(WorkRules.bonus(teacher, state), mini(WorkRules.MAX_HELP, plain + 700), "an equipped work skill")
 	skill.id = SkillRules.UPGRADES_ONLY
-	check(WorkRules.build_bonus(teacher) > WorkRules.build_bonus(teacher, true), "only for upgrades")
+	check(WorkRules.build_bonus(teacher, state) > WorkRules.build_bonus(teacher, state, true), "only for upgrades")
 
 
 func test_breeding() -> void:
@@ -211,6 +223,126 @@ func test_crafting() -> void:
 		check(not CraftRules.output_name(other).is_empty(), other.id)
 
 
+func test_forge() -> void:
+	var state: IslandState = _state()
+	check(ForgeRules.gifts(state).is_empty(), "closed on this server")
+	state.forge_enabled = true
+	state.quests.weekly["daily_complete"] = 2
+	equal(ForgeRules.gifts(state)[0].endpoint, "", "two days are not enough")
+	state.quests.weekly["daily_complete"] = 4
+	equal([ForgeRules.gifts(state)[0].endpoint, ForgeRules.gifts(state)[0].target], [ForgeRules.CLAIM, "P2_WEEKLY_CRAFT"])
+	state.quests.claimed["P2_WEEKLY_CRAFT@%d" % state.quests.week_id] = 1
+	equal(ForgeRules.gifts(state)[0].endpoint, "", "once a week")
+	state.account.hq_level = 9
+	state.inventory["ITM_017"] = 1
+	equal(ForgeRules.gifts(state)[1].endpoint, "", "the blueprint waits for main hall 10")
+	state.account.hq_level = 10
+	equal(ForgeRules.gifts(state)[1].endpoint, ForgeRules.UNLOCK)
+	var rare: Catalog.Recipe = Catalog.p1().recipe("REC_023")
+	equal(CraftRules.block(rare, state), I18n.t("ui.craft.locked_blueprint"))
+	state.quests.claimed["CRAFT_ADVANCED"] = 1
+	equal(CraftRules.block(rare, state), I18n.t("ui.craft.missing"))
+	equal(ForgeRules.gifts(state).size(), 1, "a used blueprint is not offered again")
+
+	var dragon: DragonState = state.dragon("DRG_A4")
+	dragon.level = 45
+	dragon.rarity = "Common"
+	state.gear.clear()
+	for i: int in 4:
+		var item: GearState = GearState.new()
+		item.id = "M%d" % i
+		item.def_id = "GEA_046"
+		item.enhance = 3 - i
+		state.gear.append(item)
+	var make: ForgeRules.Make = ForgeRules.Make.new()
+	make.lines["production_pct"] = 4
+	make.gems = ["ITM_014", "ITM_014"]
+	state.gear_makes["M0"] = make
+	equal(ForgeRules.total(state, dragon, "atk_pct"), 0, "not worn")
+	state.gear[0].dragon_id = dragon.id
+	equal(ForgeRules.total(state, dragon, "atk_pct"), 3, "a common dragon uses one socket")
+	dragon.rarity = "Rare"
+	equal(ForgeRules.total(state, dragon, "atk_pct"), 6)
+	equal(GearRules.work_bonus(dragon, "production_pct", state), 400)
+	state.gear[1].dragon_id = "other"
+	var spare: Array[GearState] = ForgeRules.spare(state, state.gear[0])
+	equal([spare.size(), spare[0].id], [2, "M3"], "worn pieces are safe, the weakest comes first")
+	equal(ForgeRules.upgrade_payload("M0", ["M3", "M2"], "GEA_049"), "gear_id=M0&with=M3,M2&output=GEA_049")
+	for def_id: String in ["GEA_001", "GEA_022", "GEA_049"]:
+		var def: Catalog.Gear = Catalog.p1().gear(def_id)
+		for next: String in def.upgrades:
+			equal(Rarity.index(Catalog.p1().gear(next).rarity), Rarity.index(def.rarity) + 1, next)
+		for stat: String in def.options:
+			check(I18n.has_key("ui.forge.line." + stat), stat)
+
+
+func test_scrolls() -> void:
+	var state: IslandState = _state()
+	var forage: Catalog.Skill = Catalog.p1().skill("SKL_043")
+	state.account.tutorial_done = true
+	state.pve.first_wins.clear()
+	state.quests.weekly["rewarded_pve_wins"] = 5
+	equal(ScrollRules.waiting_count(state), 0, "closed on this server")
+	check(BagRules.sources(Catalog.p1().item("ITM_063"), state).is_empty(), "no promise the server does not keep")
+	state.scrolls_enabled = true
+	equal(ScrollRules.waiting_count(state), 1, "the weekly choice")
+	equal([ScrollRules.stage_of(forage), ScrollRules.status(forage, state)], [3, ScrollRules.Status.LOCKED])
+	state.pve.first_wins["PVE_003"] = true
+	equal([ScrollRules.status(forage, state), ScrollRules.waiting_count(state)], [ScrollRules.Status.GIFT, 2])
+	equal(ScrollRules.ordered("all", state)[0], forage, "gifts come first")
+	equal(ScrollRules.ordered("explore", state).size(), 8)
+	equal(ScrollRules.ordered("all", state).size(), 60)
+	state.quests.claimed[ScrollRules.gift_id(forage)] = 1
+	equal(ScrollRules.status(forage, state), ScrollRules.Status.OPEN)
+	state.quests.claimed["WEEKLY_SCROLL_CHOICE@%d" % state.quests.week_id] = 1
+	equal(ScrollRules.waiting_count(state), 0, "once a week")
+
+	var team: PackedStringArray = []
+	for dragon: DragonState in state.dragons.slice(0, 2):
+		dragon.skills.clear()
+		for id: String in ["SKL_050", "SKL_043"]:
+			var known: DragonState.Skill = DragonState.Skill.new()
+			known.id = id
+			known.level = team.size() + 1
+			known.slot = dragon.skills.size() + 1
+			dragon.skills.append(known)
+		team.append(dragon.id)
+	equal(ScrollRules.team_lines(team, "food", state).size(), 3, "both gather faster, one leads home")
+	var home: PackedStringArray = ScrollRules.team_lines(team, "wood", state)
+	equal(home.size(), 1, "nothing for wood")
+	check(home[0].contains(I18n.decimal(8.8)), "the best guide: " + home[0])
+	equal(SkillRules.work_bonus(state.dragons[0], "gather_speed_pct", false, "food"), 800)
+	equal(SkillRules.work_bonus(state.dragons[0], "gather_speed_pct"), 0)
+	for skill: Catalog.Skill in ScrollRules.ordered("all", state):
+		check(I18n.has_key("ui.skills.fx." + skill.effect), skill.effect)
+
+
+func test_growth_catalyst() -> void:
+	var state: IslandState = IslandState.new()
+	for row: Array in [["grown", 0, 0], ["late", 900, 60], ["used_up", 100, 0], ["soon", 300, 30]]:
+		var dragon: DragonState = DragonState.new()
+		dragon.id = row[0]
+		dragon.grows_at = row[1]
+		dragon.catalyst_cut = row[2]
+		state.dragons.append(dragon)
+	var ids: Array = BagRules.growing(state).map(func(dragon: DragonState) -> String: return dragon.id)
+	check(ids == ["soon", "late"], "Only dragons a catalyst still helps, the next to grow first")
+	check(BagRules.growth_payload(state.dragons[3]) == "item_id=ITM_087&quantity=1&target_id=soon", "One at a time")
+
+
+func test_more_weekly_gifts() -> void:
+	var state: IslandState = _state()
+	state.account.tutorial_done = true
+	state.quests.claimed.clear()
+	state.quests.weekly["daily_complete"] = 3
+	state.quests.weekly["rewarded_pve_wins"] = 3
+	var before: int = QuestRules.claimable("weekly", state).size()
+	check(BagRules.sources(Catalog.p1().item("ITM_088"), state).all(func(source: Catalog.ItemSource) -> bool: return source.kind != "weekly_more"), "not promised while closed")
+	state.more_weekly = true
+	equal(QuestRules.claimable("weekly", state).size(), before + 2, "enhancement stones and books")
+	check(BagRules.sources(Catalog.p1().item("ITM_088"), state).any(func(source: Catalog.ItemSource) -> bool: return source.kind == "weekly_more"), "named once open")
+
+
 func test_bag() -> void:
 	var state: IslandState = _state()
 	var all: Array[Catalog.Item] = BagRules.owned("all", state)
@@ -249,6 +381,26 @@ func test_mail() -> void:
 	equal(MailRules.unclaimed_count(state, NOW), 3)
 
 
+func test_every_species_has_a_line_of_lore() -> void:
+	for species: Catalog.Species in Catalog.p1().species_list:
+		check(I18n.has_key("ui.codex.lore." + species.id), species.id)
+
+
+func test_codex_filters_never_reveal_unknown_species() -> void:
+	var state: IslandState = _state()
+	var screen: CodexScreen = CodexScreen.new()
+	var unknown: Catalog.Species = Catalog.p1().species("DRG_030")
+	check(screen._matches(unknown, state), "a shadow is shown without a filter")
+	screen._rarity = unknown.rarity
+	check(not screen._matches(unknown, state), "but never matches a rarity")
+	var met: Catalog.Species = Catalog.p1().species("DRG_010")
+	screen._rarity = met.rarity
+	check(screen._matches(met, state), "a known one does")
+	screen._element = "none"
+	check(not screen._matches(met, state), "both filters must match")
+	screen.free()
+
+
 func test_codex() -> void:
 	var state: IslandState = _state()
 	equal(CodexRules.status("DRG_010", state), CodexRules.Status.OWNED)
@@ -256,6 +408,12 @@ func test_codex() -> void:
 	equal(CodexRules.status("DRG_002", state), CodexRules.Status.OWNED_BEFORE)
 	equal(CodexRules.status("DRG_011", state), CodexRules.Status.SEEN)
 	equal(CodexRules.status("DRG_030", state), CodexRules.Status.UNKNOWN)
+	check(not CodexRules.has_forms(state), "no page without evolution")
+	state.codex_forms["EVO_001"] = true
+	state.dragons[0].form = "EVO_004"
+	equal(CodexRules.forms_count(state), 2, "one released, one alive")
+	check(CodexRules.is_reached("EVO_001", state) and CodexRules.bearers("EVO_001", state).is_empty(), "releasing does not close the page")
+	state.dragons[0].form = ""
 	check(CodexRules.source_open(Catalog.p1().species("DRG_004"), state), "the stage before it was won")
 	check(not CodexRules.source_open(Catalog.p1().species("DRG_020"), state), "a far stage stays secret")
 

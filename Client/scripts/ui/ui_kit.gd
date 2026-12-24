@@ -274,7 +274,7 @@ static func element(id: String, size: float = 30.0) -> HBoxContainer:
 
 static func rarity(id: String) -> Label:
 	var node: Label = label(I18n.t("rarity." + id), "NumberLabel")
-	node.add_theme_color_override("font_color", Palette.RARITY[id])
+	node.add_theme_color_override("font_color", Contrast.ink(Palette.RARITY[id]))
 	return node
 
 
@@ -391,13 +391,35 @@ static func reward_tile(reward: Reward) -> Button:
 	return node
 
 
+static func item(def: Catalog.Item, side: float) -> Control:
+	return _picture(Art.item(def), "star", side)
+
+
+static func gear(def: Catalog.Gear, side: float) -> Control:
+	return _picture(Art.gear(def.id), "shield", side)
+
+
+static func egg(species_id: String, side: float) -> Control:
+	return _picture(Art.egg(species_id), "egg", side)
+
+
+## Hình ở giữa ô; chưa có hình thì vẽ nét thay.
+static func _picture(texture: Texture2D, spare: String, side: float) -> Control:
+	if texture == null:
+		return Glyph.new(spare, Palette.PLANK, side)
+	var node: TextureRect = image(texture, side)
+	node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	node.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return node
+
+
 static func reward_icon(reward: Reward, side: float) -> Control:
 	match reward.kind:
 		Reward.Kind.ITEM:
-			var item: Catalog.Item = Catalog.p1().item(reward.id)
-			return Glyph.of_item(item, side) if item != null else Glyph.new("star", Palette.WOOD, side)
+			var def: Catalog.Item = Catalog.p1().item(reward.id)
+			return item(def, side) if def != null else Glyph.new("star", Palette.WOOD, side)
 		Reward.Kind.EGG:
-			return Glyph.of_egg(reward.id, side)
+			return egg(reward.id, side)
 	var icon: Texture2D = Art.resource_icon(reward.id)
 	return image(icon, side) if icon != null else Glyph.new("xp", Palette.XP, side) as Control
 
@@ -446,11 +468,27 @@ static func bar(ratio: float, text: String = "", tint: Color = Palette.MOSS) -> 
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if tint != Palette.MOSS:
 		node.add_theme_stylebox_override("fill", _fill(tint))
+		if Settings.colorblind:
+			node.draw.connect(_pattern.bind(node, tint))
 	if not text.is_empty():
 		var caption: Label = label(text, "BarLabel", HORIZONTAL_ALIGNMENT_CENTER)
 		caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		node.add_child(caption)
 	return node
+
+
+## Hoa văn riêng của từng thanh ở chế độ mù màu: đói gạch chéo, năng lượng chấm tròn, sức khỏe kẻ dọc.
+static func _pattern(node: ProgressBar, tint: Color) -> void:
+	var wide: float = node.size.x * node.ratio - 14
+	var tall: float = node.size.y - 14
+	var dark: Color = Color(tint.darkened(0.55), 0.75)
+	var x: float = 14
+	while x < wide:
+		match tint:
+			Palette.HUNGER: node.draw_line(Vector2(x, 7 + tall), Vector2(minf(x + tall * 0.6, wide), 7), dark, 3, true)
+			Palette.ENERGY: node.draw_circle(Vector2(x, node.size.y / 2 + (tall / 5 if int(x / 11) % 2 == 0 else -tall / 5)), 2.6, dark, true, -1, true)
+			Palette.HEALTH: node.draw_line(Vector2(x, 7), Vector2(x, 7 + tall), dark, 3, true)
+		x += 11
 
 
 ## Ruột thanh theo màu, mỗi màu dựng một lần.

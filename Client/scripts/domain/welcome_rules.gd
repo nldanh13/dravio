@@ -4,7 +4,9 @@ extends RefCounted
 
 const AWAY_SECONDS: int = 4 * 3600
 
-enum Kind { FULL, DONE, HUNGRY }
+enum Kind { FULL, DONE, HUNGRY, EVENT }
+
+const MOST: int = 3
 
 class Line extends RefCounted:
 	var kind: Kind
@@ -35,7 +37,15 @@ static func lines(state: IslandState, visit: VisitLog, now: int) -> Array[Line]:
 	for item: TodoRules.Item in todo:
 		if item.kind == TodoRules.Kind.FEED:
 			out.append(Line.new(Kind.HUNGRY, I18n.t("ui.wb.hungry", {"n": str(item.count)})))
+	if not out.is_empty() and is_new_event(state, visit, now):
+		out.push_front(Line.new(Kind.EVENT, I18n.t("ui.event.weekend.effect", {"n": str(ResearchCatalog.p2().weekend_cut)})))
+		out.resize(mini(out.size(), MOST))
 	return out
+
+
+## Lần đầu mở đảo kể từ khi sự kiện bắt đầu, để chỉ báo một lần.
+static func is_new_event(state: IslandState, visit: VisitLog, now: int) -> bool:
+	return visit != null and visit.at < EventRules.weekend_start(now) and EventRules.is_running(state, now)
 
 
 ## Hàng đang chờ thu ở mọi công trình, theo tài nguyên.

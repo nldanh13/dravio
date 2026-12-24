@@ -157,6 +157,8 @@ func _draw_building(id: String) -> void:
 			info.add_child(UiKit.label(reason, "ErrorLabel"))
 	var actions: VBoxContainer = _actions()
 	_links(actions, def.id, state)
+	if job != null and pause == null and not free_end and state.account.tutorial_done and BagRules.best_speedup(job, state, now) != null:
+		actions.add_child(UiKit.button(I18n.t("ui.bag.tab.speedup"), Router.open.bind("bag", {"job": job.id})))
 	if building.is_producer() and building.buffer_at(now) > 0:
 		actions.add_child(UiKit.button(I18n.t("ui.btn.collect"), Session.send.bind(BuildRules.COLLECT, id, "")))
 	if pause != null and job != null:

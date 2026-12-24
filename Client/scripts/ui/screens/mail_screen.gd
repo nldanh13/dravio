@@ -31,10 +31,19 @@ func _render(state: IslandState) -> void:
 		return
 	body.add_child(keep_scroll("mail_" + _tab, list))
 	if _tab == "reward":
+		var actions: HBoxContainer = UiKit.row(16)
+		actions.alignment = BoxContainer.ALIGNMENT_END
+		var taken: int = MailRules.claimed_count(state)
+		if taken > 0:
+			actions.add_child(UiKit.button(I18n.t("ui.mail.tidy", {"n": str(taken)}), confirm.bind(I18n.t("ui.mail.tidy_title"), _tidy_note, I18n.t("ui.mail.tidy_ok"), Session.send.bind(MailRules.TIDY, "", ""))))
 		var all: Button = UiKit.button(I18n.t("ui.mail.claim_all"), Session.send.bind(MailRules.CLAIM_ALL, "", MailRules.claim_all_payload(safe)), "PrimaryButton")
 		all.disabled = safe.is_empty()
-		all.size_flags_horizontal = Control.SIZE_SHRINK_END
-		body.add_child(all)
+		actions.add_child(all)
+		body.add_child(actions)
+
+
+func _tidy_note(column: VBoxContainer) -> void:
+	column.add_child(UiKit.centred(I18n.t("ui.mail.tidy_note"), "SoftLabel"))
 
 
 func _row(mail: MailState, now: int) -> Control:

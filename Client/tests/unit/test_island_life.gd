@@ -283,6 +283,41 @@ func test_short_gestures_do_not_cross_an_obstacle_between_dragons() -> void:
 	two.free()
 
 
+func test_visiting_dragons_stop_at_their_combined_reach() -> void:
+	var before: bool = Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var spot := RoadView.middle(Vector2i(32, 32))
+	for species: String in ["DRG_001", "DRG_006", "DRG_011", "DRG_016", "DRG_021", "DRG_026"]:
+		var herd: Dictionary[String, DragonView] = {}
+		for id: String in ["one", "two"]:
+			var dragon := _dragon(id)
+			dragon.species_id = species
+			dragon.age = DragonState.Age.ADULT
+			var start := spot if id == "one" else spot + Vector3.RIGHT * 5
+			herd[id] = DragonView.new(dragon, start, paths, herd)
+			herd[id].roaming = true
+			Settings.add_child(herd[id])
+		var one: DragonView = herd["one"]
+		var two: DragonView = herd["two"]
+		one.kin = ["two"]
+		two.kin = ["one"]
+		var gap := one._model.reach + two._model.reach + 0.1
+		one.position = two.position - Vector3.RIGHT * (gap - 0.2)
+		one._meet(two)
+		check(_clip(two) != "nose_touch", species + " too close after the friend moved")
+		one.position = one.home
+		check(one._visit(two), species + " has room for a visit")
+		if one._is_walking():
+			one._walk.custom_step(10.0)
+		check(absf(one.position.distance_to(two.position) - gap) <= 0.05, species + " keeps room for both heads")
+		equal([_clip(one), _clip(two)], ["nose_touch", "nose_touch"], species + " touches noses")
+		one.free()
+		two.free()
+	Settings.reduced_motion = before
+
+
 func test_dragons_act_together() -> void:
 	var before: bool = Settings.reduced_motion
 	Settings.reduced_motion = false

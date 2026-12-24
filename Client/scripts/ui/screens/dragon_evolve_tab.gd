@@ -38,7 +38,7 @@ func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: 
 		_waiting(main, dragon, node, place)
 	elif reached != null:
 		var done: VBoxContainer = UiKit.column(14)
-		done.add_child(_gains(node))
+		done.add_child(gains(node))
 		done.add_child(UiKit.paragraph(I18n.t("ui.evo.later"), "SoftLabel"))
 		main.add_child(_window.keep_scroll("evolve", done))
 	else:
@@ -92,7 +92,7 @@ func _offer(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution, s
 		list.add_child(_need_line(need))
 	needs.add_child(list)
 	content.add_child(UiKit.panel("CardPanel", needs))
-	content.add_child(_gains(node))
+	content.add_child(gains(node))
 	main.add_child(_window.keep_scroll("evolve", content))
 	var reason: String = EvolutionRules.reason(dragon, state)
 	if not reason.is_empty():
@@ -124,7 +124,7 @@ static func _need_line(need: EvolutionRules.Need) -> Control:
 
 
 ## Thứ tăng thêm, rồi dòng cố định về thứ giữ nguyên (S38 §4: luôn thấy trước khi xác nhận).
-static func _gains(node: Catalog.Evolution) -> Control:
+static func gains(node: Catalog.Evolution) -> Control:
 	var column: VBoxContainer = UiKit.column(6)
 	column.add_child(UiKit.label(I18n.t("ui.evo.gains"), "HeadingLabel"))
 	var grid: GridContainer = _pairs()
@@ -174,7 +174,7 @@ func _waiting(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution,
 	info.add_child(UiKit.paragraph(I18n.t("ui.evo.queue_note"), "SoftLabel"))
 	var content: VBoxContainer = UiKit.column(12)
 	content.add_child(UiKit.panel("CardPanel", info))
-	content.add_child(_gains(node))
+	content.add_child(gains(node))
 	main.add_child(_window.keep_scroll("evolve", content))
 	var line: HBoxContainer = UiKit.row()
 	line.alignment = BoxContainer.ALIGNMENT_END
@@ -198,7 +198,7 @@ func _running(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution,
 		info.add_child(UiKit.paragraph(I18n.t("ui.evo.frozen"), "SoftLabel"))
 	var content: VBoxContainer = UiKit.column(12)
 	content.add_child(UiKit.panel("ReadyPanel" if ready else "CardPanel", info))
-	content.add_child(_gains(node))
+	content.add_child(gains(node))
 	main.add_child(_window.keep_scroll("evolve", content))
 	var line: HBoxContainer = UiKit.row()
 	line.alignment = BoxContainer.ALIGNMENT_END
