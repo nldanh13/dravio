@@ -26,6 +26,11 @@ var _placing: Catalog.Building
 var _ghost: Node3D
 var _ghost_cell: Vector2i
 var _hatched: CommandReceipt
+var _absence: AbsenceLog = AbsenceLog.new()
+## Vừa mở app hoặc vừa quay lại từ nền: lần đồng bộ tới sẽ xét lời chào.
+var _returning: bool = true
+var _greeted: bool = false
+var _report: AbsenceReport
 
 
 func _ready() -> void:
@@ -61,6 +66,8 @@ func _ready() -> void:
 	Router.register("mail", MailScreen.new)
 	Router.register("codex", CodexScreen.new)
 	Router.register("reveal", _make_reveal)
+	Router.register("leader", LeaderScreen.new)
+	Router.register("welcome", _make_welcome)
 	Router.opened.connect(_on_screen_opened)
 	Router.emptied.connect(_hud.show)
 	Session.state_changed.connect(_on_state)
@@ -72,7 +79,16 @@ func _ready() -> void:
 	AudioManager.play_island()
 
 
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED:
+			_note_seen()
+		NOTIFICATION_APPLICATION_RESUMED:
+			_returning = true
+
+
 func _exit_tree() -> void:
+	_note_seen()
 	Router.clear()
 
 
@@ -84,6 +100,30 @@ func _on_state(state: IslandState) -> void:
 		_card.redraw()
 		_hud.set_bottom_visible(not _card.visible)
 	_sync_tutorial(state)
+	if _returning:
+		_returning = false
+		_welcome(state)
+	_note_seen()
+
+
+func _note_seen() -> void:
+	# Chưa đồng bộ lại thì giờ rời đảo cũ vẫn đúng hơn.
+	if Session.state != null and not _returning:
+		_absence.save(Session.state, Session.server_now())
+
+
+## Nhiều nhất một lần mỗi lần mở app, và không chen vào màn đang mở (S13).
+func _welcome(state: IslandState) -> void:
+	if _greeted or Router.depth() > 0 or _placing != null:
+		return
+	_report = AbsenceReport.make(_absence.load_for(state.account.uid), state, Session.server_now())
+	if _report != null:
+		_greeted = true
+		Router.open("welcome")
+
+
+func _make_welcome() -> Control:
+	return WelcomeBack.new(_report)
 
 
 func _sync_buildings(state: IslandState) -> void:

@@ -118,6 +118,11 @@ class Quest extends RefCounted:
 	var name: Text2
 	var rewards: Array[Reward] = []
 
+## Một chuỗi thành tựu cùng loại; mỗi mốc là một bậc.
+class Achievement extends RefCounted:
+	var event: String = ""
+	var steps: PackedInt32Array = []
+
 static var _instance: Catalog
 
 var buildings: Array[Building] = []
@@ -126,6 +131,7 @@ var species_list: Array[Species] = []
 var families: Array[Family] = []
 var items: Array[Item] = []
 var recipes: Array[Recipe] = []
+var achievements: Array[Achievement] = []
 ## Hằng số luật ấp, lai, kỹ năng, trang bị. Các lớp *Rules đọc, màn hình không đọc thẳng.
 var rules: Dictionary = {}
 var _species: Dictionary[String, Species] = {}
@@ -188,6 +194,11 @@ func _init() -> void:
 	for row: Dictionary in root["breeding"]:
 		var parents: PackedStringArray = _strings(row["parents"])
 		_breeding[_pair(parents[0], parents[1])] = _amounts(row["children"])
+	for row: Dictionary in root["achievements"]:
+		var series: Achievement = Achievement.new()
+		series.event = str(row["event"])
+		series.steps = PackedInt32Array(row["steps"] as Array)
+		achievements.append(series)
 	rules = root["rules"]
 	for row: Dictionary in root["quests"]:
 		var quest: Quest = Quest.new()

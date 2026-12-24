@@ -11,6 +11,7 @@ const CRYSTAL_HQ: int = 10
 var _name: Label
 var _level: Label
 var _portrait: TextureRect
+var _leader: Button
 var _counts: Dictionary[String, Label] = {}
 var _balances: Dictionary[String, int] = {}
 var _cells: Dictionary[String, Control] = {}
@@ -58,6 +59,7 @@ func refresh(state: IslandState) -> void:
 	var account: AccountState = state.account
 	var learning: bool = not account.tutorial_done
 	_name.text = account.leader_name
+	_leader.visible = not learning
 	_name.visible = not account.leader_name.is_empty()
 	_level.text = I18n.t("ui.hud.level", {"n": str(account.leader_level)})
 	_portrait.texture = Art.texture("portrait.leader." + ("m" if account.leader_model == "m" else "f"))
@@ -134,7 +136,14 @@ func _build_top() -> void:
 	names.add_child(_level)
 	names.alignment = BoxContainer.ALIGNMENT_CENTER
 	leader.add_child(names)
-	line.add_child(leader)
+	# Cả cụm ảnh và tên là một vùng chạm mở hồ sơ thủ lĩnh.
+	var corner: MarginContainer = MarginContainer.new()
+	corner.add_child(leader)
+	_leader = UiKit.button("", Router.open.bind("leader"), "GhostButton")
+	_leader.custom_minimum_size = Vector2(68, 68)
+	_leader.accessibility_name = I18n.t("ui.leader.title")
+	corner.add_child(_leader)
+	line.add_child(corner)
 	line.add_child(UiKit.spacer())
 	var cells: HBoxContainer = UiKit.row(20)
 	for id: String in RESOURCES:

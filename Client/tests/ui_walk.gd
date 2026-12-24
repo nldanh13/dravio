@@ -99,7 +99,7 @@ func _screens() -> void:
 	await _shot("island")
 	if AudioManager.current_track().is_empty() or not AudioManager.is_music_playing():
 		_fail("No island music")
-	for id: String in ["quests", "dragons", "build", "pve", "settings", "bag", "mail", "codex", "hatch", "breed", "craft"]:
+	for id: String in ["quests", "dragons", "build", "pve", "settings", "bag", "mail", "codex", "hatch", "breed", "craft", "leader"]:
 		Router.open(id)
 		await _wait(0.2)
 		await _shot("screen_" + id)
@@ -167,6 +167,7 @@ func _build() -> void:
 ## Đảo đã qua hướng dẫn và rồng đã lớn: thắng ải 1 qua giao diện, rồi đánh nhanh và xem lại từ lịch sử.
 func _pve() -> void:
 	Settings.battle_speed = 1
+	await _welcome_back()
 	await _todo()
 	Router.open("pve")
 	await _wait(0.4)
@@ -222,6 +223,33 @@ func _pve() -> void:
 	await _press(I18n.t("ui.btn.close"))
 	if Router.current() != "pve_history" or Session._sequence != sequence:
 		_fail("Watching a saved battle must change nothing")
+
+
+## Giả như lần cuối mở app là ba ngày trước: lời chào hiện một lần, đóng được bằng một chạm.
+func _welcome_back() -> void:
+	var island: IslandScene = _find(func(node: Node) -> bool: return node is IslandScene)
+	AbsenceLog.new().save(Session.state, Session.server_now() - 3 * 86400)
+	island._returning = true
+	island._on_state(Session.state)
+	await _wait(0.4)
+	await _shot("welcome_back")
+	if Router.current() != "welcome":
+		_fail("Coming back after three days showed nothing")
+	await _press(I18n.t("ui.wb.home"))
+	await _wait(0.2)
+	island._returning = true
+	island._on_state(Session.state)
+	if Router.depth() != 0:
+		_fail("The welcome must show once per launch")
+	await _press_named(I18n.t("ui.leader.title"))
+	await _wait(0.3)
+	if Router.current() != "leader":
+		_fail("Tapping the portrait did not open the leader profile")
+	await _press(I18n.t("ui.bag.src.achievement"))
+	await _wait(0.2)
+	await _shot("achievements")
+	Router.back()
+	await _wait(0.2)
 
 
 ## Đảo vắng chủ ba ngày: kho đầy và rồng đói phải xử lý xong ngay trong danh sách, mỗi việc một chạm.

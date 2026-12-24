@@ -24,6 +24,61 @@ func test_tutorial_steps_form_one_chain() -> void:
 	equal(TutorialFlow.current(state), null, "finished")
 
 
+func test_absence_report_needs_four_hours_and_something_to_say() -> void:
+	var state: IslandState = _state()
+	state.account.tutorial_done = true
+	var now: int = 1800000000
+	for building: BuildingState in state.buildings:
+		building.last_settled_at = now
+		building.carry_milli = 0
+	for dragon: DragonState in state.dragons:
+		dragon.satiety = 100
+	state.jobs.clear()
+	for offset: int in [-20000, -100, 100]:
+		var job: JobState = JobState.new()
+		job.kind = JobState.Kind.UPGRADE
+		job.building_name = Text2.new("Xưởng gỗ", "Lumber mill")
+		job.target_level = 3
+		job.end_at = now + offset
+		state.jobs.append(job)
+	var path: String = "user://test_last_seen.json"
+	var log: AbsenceLog = AbsenceLog.new(path)
+	log.save(state, now - AbsenceReport.AWAY_SECONDS)
+	equal(AbsenceReport.make(log.load_for(state.account.uid), state, now), null, "exactly four hours is too soon")
+	log.save(state, now - AbsenceReport.AWAY_SECONDS - 1)
+	var entry: AbsenceLog.Entry = log.load_for(state.account.uid)
+	equal(log.load_for("someone-else"), null, "another island")
+	var report: AbsenceReport = AbsenceReport.make(entry, state, now)
+	equal(report.finished.size(), 1, "only the job that ended while away")
+	equal(report.finished[0], I18n.t("ui.wb.job.upgrade", {"building": "Xưởng gỗ", "n": "3"}))
+	equal(report.full, 0)
+	entry.jobs.clear()
+	equal(AbsenceReport.make(entry, state, now), null, "nothing worth saying")
+	state.dragons[0].satiety = 0
+	equal(AbsenceReport.make(entry, state, now).hungry.size(), 1)
+	state.account.tutorial_done = false
+	equal(AbsenceReport.make(entry, state, now), null, "still in the tutorial")
+	for broken: String in ["", "[]", "{\"uid\":3}", "{\"uid\":\"%s\",\"jobs\":[1,{\"end_at\":\"x\"}]}" % state.account.uid]:
+		var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+		file.store_string(broken)
+		file.close()
+		log.load_for(state.account.uid)
+	DirAccess.remove_absolute(path)
+
+
+func test_achievements_count_reached_steps() -> void:
+	var state: IslandState = _state()
+	equal(Catalog.p1().achievements.size(), 4)
+	for series: Catalog.Achievement in Catalog.p1().achievements:
+		equal(series.steps.size(), 10, series.event)
+		for key: String in ["ui.godot.ach.", "ui.godot.ach.goal."]:
+			check(I18n.has_key(key + series.event), key + series.event)
+		check(LeaderScreen.ICONS.has(series.event), "icon of " + series.event)
+		if series.event == "build_steps":
+			state.quests.lifetime["build_steps"] = 14
+			equal(AchievementRules.reached(series, state), 2, "5 and 10 of 14")
+
+
 func test_leader_names() -> void:
 	for good: String in ["Mộc Lan", "An1", "Đại Vương 16 chữ"]:
 		equal(TutorialFlow.leader_name_error(good), "", good)

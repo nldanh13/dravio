@@ -2819,6 +2819,46 @@
   "Hoang dã",
   "Wild"
  ],
+ "ui.godot.ach.breed_eggs": [
+  "Nhà gây giống",
+  "Breeder"
+ ],
+ "ui.godot.ach.build_steps": [
+  "Kiến trúc sư",
+  "Architect"
+ ],
+ "ui.godot.ach.goal.breed_eggs": [
+  "Nhận {n} trứng lai",
+  "Get {n} bred eggs"
+ ],
+ "ui.godot.ach.goal.build_steps": [
+  "Hoàn tất {n} cấp công trình",
+  "Finish {n} building levels"
+ ],
+ "ui.godot.ach.goal.owned_species_discovered": [
+  "Từng sở hữu {n} loài rồng",
+  "Own {n} dragon species"
+ ],
+ "ui.godot.ach.goal.pve_first_wins": [
+  "Thắng lần đầu {n} ải PvE",
+  "Clear {n} PvE stages"
+ ],
+ "ui.godot.ach.note": [
+  "Bản này ghi lại tiến độ, chưa nhận thưởng được.",
+  "This version tracks progress. Rewards can't be claimed yet."
+ ],
+ "ui.godot.ach.owned_species_discovered": [
+  "Nhà sưu tầm",
+  "Collector"
+ ],
+ "ui.godot.ach.pve_first_wins": [
+  "Người bảo vệ đảo",
+  "Island guardian"
+ ],
+ "ui.godot.ach.step": [
+  "Bậc {a}/{b}",
+  "Tier {a}/{b}"
+ ],
  "ui.godot.back_to_island": [
   "Về đảo",
   "Back to island"

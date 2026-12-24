@@ -10,6 +10,16 @@ static func parents_of(state: IslandState, id: String) -> PackedStringArray:
 	return state.lineage[id].parent_ids if state.lineage.has(id) else PackedStringArray()
 
 
+
+## Như [method parents_of], bỏ bố hoặc mẹ không rõ.
+static func known_parents(state: IslandState, id: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for parent: String in parents_of(state, id):
+		if not parent.is_empty():
+			out.append(parent)
+	return out
+
+
 ## Tên hiển thị: tên riêng hoặc tên loài; loài chưa gặp thì giữ "???".
 static func name_of(state: IslandState, id: String) -> String:
 	var owned: DragonState = state.any_dragon(id)

@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Chỉ có đảo cá nhân P1. APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Khi bạn vắng mặt, hồ sơ thủ lĩnh, cây phả hệ
+
+- Mở lại sau hơn bốn giờ thì hiện hộp Khi bạn vắng mặt: hàng đang chờ, việc đã xong, rồng đói, và nút Thu hoạch tất cả. Mỗi lần mở app hiện nhiều nhất một lần.
+- Chạm ảnh thủ lĩnh trên đảo để mở hồ sơ: cấp, số rồng, Sách rồng, ngày chơi, mã người chơi và tiến độ bốn chuỗi thành tựu.
+- Tab Di truyền có nút Xem phả hệ, vẽ ông bà, bố mẹ và con.
+- Chưa nhận được thưởng thành tựu hay đeo danh hiệu vì hợp đồng P1 chưa có lệnh. Không đổi luật chơi, API hay GameData. Chưa xem trên điện thoại thật.
+
 ## 24/12/2026 · Việc cần làm và cỡ chữ lớn
 
 - Màn Nhiệm vụ có tab đầu Việc cần làm: thu hoạch tất cả, cho ăn tất cả, nhận trứng nở, nhận thưởng, thợ rảnh, ô ấp trống, ải mới, thư. Thẻ góc trái trên đảo hiện việc đáng làm nhất.
