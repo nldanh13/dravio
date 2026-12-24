@@ -26,7 +26,7 @@ func test_tutorial_steps_form_one_chain() -> void:
 
 func test_achievements_count_reached_steps() -> void:
 	var state: IslandState = _state()
-	equal(Catalog.p1().achievements.size(), 4)
+	equal(Catalog.p1().achievements.size(), 5)
 	for series: Catalog.Achievement in Catalog.p1().achievements:
 		equal(series.steps.size(), 10, series.event)
 		for key: String in ["ui.godot.ach.", "ui.godot.ach.goal."]:
@@ -267,6 +267,25 @@ func test_genes() -> void:
 	equal(GeneRules.error(dragon, "horn:2", state), "FEATURE_LOCKED", "second level")
 	state.gene_studies["a"] = GeneRules.Study.new()
 	equal(GeneRules.error(dragon, "hp", state), "BUSY", "one at a time")
+
+
+func test_achievements() -> void:
+	var state: IslandState = IslandState.new()
+	state.account.tutorial_done = true
+	state.quests.lifetime["build_steps"] = 17
+	var build: Catalog.Achievement = Catalog.p1().achievements[Catalog.p1().achievements.find_custom(func(series: Catalog.Achievement) -> bool: return series.event == "build_steps")]
+	equal([AchievementRules.reached(build, state), AchievementRules.waiting_count(state)], [3, 0], "nothing to claim on a server that keeps it closed")
+	state.achievements_enabled = true
+	equal(AchievementRules.waiting_count(state), 3, "all that was reached before")
+	check(TodoRules.items(state, 0).any(func(item: TodoRules.Item) -> bool: return item.kind == TodoRules.Kind.ACHIEVEMENT and item.is_urgent()), "a reminder")
+	equal(AchievementRules.total(AchievementRules.waiting(build, state)).map(func(reward: Reward) -> int: return reward.qty), [600, 3], "rewards add up")
+	state.account.titles_owned = {"ACH_031": true, "ACH_032": true}
+	equal(AchievementRules.waiting(build, state)[-1].id, "ACH_033", "the rest")
+	equal(AchievementRules.titles(state), PackedStringArray(["ACH_032", "ACH_031"]), "best first")
+	equal(AchievementRules.title_of("ACH_032"), I18n.t("ui.godot.ach.build_steps") + " 2", "a title has a name")
+	equal(AchievementRules.shown(state).size(), 4, "evolution is closed")
+	state.evolution_enabled = true
+	equal(AchievementRules.shown(state).size(), 5, "evolution counts")
 
 
 func test_offspring_forecast() -> void:

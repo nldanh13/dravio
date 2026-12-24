@@ -160,6 +160,7 @@ func _check_every_screen() -> void:
 		var leader: LeaderScreen = LeaderScreen.new()
 		leader._tab = "achievements"
 		_check_screen(leader, {})
+		_check_titles()
 		var family: DragonScreen = DragonScreen.new()
 		family.args = {"id": "DRG_A5", "tab": "genes"}
 		_host.add_child(family)
@@ -273,6 +274,23 @@ func test_every_choice_can_be_picked() -> void:
 	breed._ask()
 	_check_window(breed, "breed dialog")
 	_close_host()
+
+
+func _check_titles() -> void:
+	var state: IslandState = Session.state
+	state.achievements_enabled = true
+	state.account.titles_owned.clear()
+	state.quests.lifetime["build_steps"] = 17
+	for tab: String in ["profile", "achievements", "titles"]:
+		var leader: LeaderScreen = LeaderScreen.new()
+		_check_screen(leader, {"tab": tab})
+	for id: String in ["ACH_031", "ACH_032"]:
+		state.account.titles_owned[id] = true
+	state.account.equipped_title = "ACH_032"
+	_check_screen(LeaderScreen.new(), {"tab": "titles"})
+	state.account.titles_owned.clear()
+	state.account.equipped_title = ""
+	state.achievements_enabled = false
 
 
 func test_layout_puts_the_useful_first() -> void:

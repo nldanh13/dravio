@@ -32,6 +32,7 @@ jobs:
           node Backend/Shared/tools/generate-research.mjs
           node Backend/Shared/tools/generate-obstacles.mjs
           node Backend/Shared/tools/generate-evolutions.mjs
+          node Backend/Shared/tools/generate-achievements.mjs
           node Backend/Shared/tools/check-culture.mjs
           node --test Backend/Shared/tools/tests/*.test.mjs
       - name: Hồi quy 180 trận PvE và sáu kịch bản kinh tế 365 ngày

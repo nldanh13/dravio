@@ -18,7 +18,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte EvolutionQueueVersion = 20, EvolutionVersion = 19, StoryVersion = 18, GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
+        const byte AchievementsVersion = 21, EvolutionQueueVersion = 20, EvolutionVersion = 19, StoryVersion = 18, GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
         const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
@@ -60,7 +60,8 @@ namespace Dravio.Domain.State
             byte version = kind == State ? StateVersion : Original;
             if (item is IslandState island)
             {
-                if (island.Evolution.HasQueue) version = EvolutionQueueVersion;
+                if (view && island.AchievementsEnabled) version = AchievementsVersion;
+                else if (island.Evolution.HasQueue) version = EvolutionQueueVersion;
                 else if (!island.Evolution.IsDefault(island) || view && island.Evolution.Enabled) version = EvolutionVersion;
                 else if (view && island.StoryEnabled) version = StoryVersion;
                 else if (!island.Genome.IsDefault(island) || view && island.Genome.Enabled) version = GenomeVersion;
@@ -101,7 +102,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= EvolutionQueueVersion && (view || version != StoryVersion));
+            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= AchievementsVersion && (view || version != StoryVersion && version != AchievementsVersion));
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -390,6 +391,8 @@ namespace Dravio.Domain.State
                 Map(s.Evolution.Ready, (ref string node) => Field(ref node));
                 s.Evolution.CheckQueue(s);
             }
+            // Like the story: claimed titles are part of the account, only the flag is new.
+            if (_view && _version >= AchievementsVersion) s.AchievementsEnabled = Flag(s.AchievementsEnabled);
         }
 
         void Builds(IslandState s)
