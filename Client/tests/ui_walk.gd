@@ -1,6 +1,7 @@
 extends Node
 ## Mở Main.tscn thật và chơi chỉ bằng cú chạm, như người chơi. Chạy qua tools/check-live.mjs --ui, --pve, --research, --expedition hoặc --storm [thư mục ảnh].
 
+const LONG_NAME: String = "WWWWWWWWWWWWWWWW"
 const LIMIT_SECONDS: float = 150.0
 ## Vùng chạm nhỏ nhất, px ở khung 1280 × 720.
 const MIN_TOUCH: float = 64.0
@@ -26,6 +27,8 @@ func _ready() -> void:
 				I18n.stretch = arg.get_slice("=", 1).to_float()
 			"text":
 				Settings.set_text_scale(arg.get_slice("=", 1).to_float())
+				if not is_equal_approx(Settings.text_scale, arg.get_slice("=", 1).to_float()):
+					_fail("The settings have no text size " + arg.get_slice("=", 1))
 			"shots":
 				_shots = arg.get_slice("=", 1)
 	get_tree().create_timer(LIMIT_SECONDS).timeout.connect(_fail.bind("Timed out"))
@@ -578,7 +581,12 @@ func _decorate() -> void:
 	await _press(I18n.t("ui.godot.move"))
 	await _wait(0.6)
 	var old: Vector2i = item.cell
-	var goal: Vector2i = BuildRules.nearest_free(2, old + Vector2i(-3, 0), Session.state)
+	# Chữ lớn thì thẻ dưới cao hơn, nên chọn phía còn thấy được trên màn.
+	var goal: Vector2i = old
+	for way: Vector2i in [Vector2i(-3, 0), Vector2i(0, -3), Vector2i(3, 0), Vector2i(0, 3)]:
+		goal = BuildRules.nearest_free(2, old + way, Session.state)
+		if goal != old and camera.unproject_position(DecorView.middle(goal, 2)).y < get_viewport().get_visible_rect().size.y * 0.5:
+			break
 	await _tap(camera.unproject_position(DecorView.middle(goal, 2) + Vector3(0.1, 0, -0.1)))
 	await _wait(0.3)
 	await _shot("decor_move")
@@ -1057,7 +1065,9 @@ func _move_farm(farm: BuildingState) -> void:
 func _carry_farm(farm: BuildingState, goal: Vector3) -> void:
 	var camera: IslandCamera = get_viewport().get_camera_3d()
 	var hall: BuildingState = Session.state.building_of_type(IslandState.HQ)
-	camera.focus_on(DecorView.middle(Vector2i(farm.x, farm.y), 3), 70.0)
+	# Thẻ dưới cao hơn khi chữ lớn, nên để công trình lên phía trên màn.
+	var lower: Vector3 = Vector3(5, 0, 5) if Settings.is_large_text() else Vector3.ZERO
+	camera.focus_on(DecorView.middle(Vector2i(farm.x, farm.y), 3) + lower, 70.0)
 	await _wait(0.8)
 	var from: Vector2 = camera.unproject_position(DecorView.middle(Vector2i(farm.x, farm.y), 3) + Vector3(0, 0.5, 0))
 	_touch(0, from, true)
@@ -1138,7 +1148,7 @@ func _help_farm(farm: BuildingState) -> void:
 	await _wait(0.3)
 	await _shot("work_home")
 	Router.clear()
-	Session.send(WorkRules.RENAME, dragon.id, "name=" + "W".repeat(16))
+	Session.send(WorkRules.RENAME, dragon.id, "name=" + LONG_NAME)
 	await _until(func() -> bool: return Session.state.dragon(dragon.id).nickname.length() == 16, "The long name was not saved")
 	Session.send(WorkRules.ASSIGN, dragon.id, WorkRules.payload(farm.id))
 	await _until(func() -> bool: return Session.state.work_posts.has(farm.id), "The renamed dragon did not start")
@@ -2397,7 +2407,7 @@ func _press(text: String) -> void:
 	if button == null:
 		_fail("No enabled button: " + text)
 		return
-	await _tap(button.get_global_rect().get_center())
+	await _tap(await _reach(button, _is_button.bind(text)))
 
 
 ## Máy chủ gửi đảo mới đúng lúc ngón tay đang nhấn: màn không được dựng lại dưới ngón tay làm mất cú chạm.
@@ -2421,12 +2431,29 @@ func _press_dialog(text: String) -> void:
 	if button == null:
 		_fail("No dialog button: " + text)
 		return
-	await _tap(button.get_global_rect().get_center())
+	await _tap(await _reach(button, _is_button.bind(text), screen._dialog))
 
 
 func _press_named(accessible: String) -> void:
-	var button: Button = _find(func(node: Node) -> bool: return node is Button and (node as Button).accessibility_name == accessible)
-	await _tap(button.get_global_rect().get_center())
+	var test: Callable = func(node: Node) -> bool: return node is Button and (node as Button).accessibility_name == accessible
+	await _tap(await _reach(_find(test), test))
+
+
+## Ở cỡ chữ lớn nút có thể đang nằm dưới mép: cuộn tới nó, rồi tìm lại vì màn có thể vừa dựng lại.
+func _reach(button: Button, test: Callable, root: Node = _main) -> Vector2:
+	if Settings.is_large_text():
+		var target: Control = button
+		var scroll: ScrollContainer = _scroll_of(target)
+		while scroll != null:
+			scroll.ensure_control_visible(target)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			if not is_instance_valid(scroll):
+				break
+			target = scroll
+			scroll = _scroll_of(target)
+		button = _find(test, root)
+	return button.get_global_rect().get_center()
 
 
 static func _is_button(node: Node, text: String) -> bool:
@@ -2549,6 +2576,9 @@ func _audit(title: String) -> void:
 		fixed.append(button)
 	for node: Node in _main.find_children("*", "Label", true, false):
 		var label: Label = node as Label
+		# Tên toàn chữ W dài gấp đôi mọi tên thật; ở cỡ lớn nhất nó được phép cụt.
+		if Settings.is_large_text() and label.text == LONG_NAME:
+			continue
 		if not label.is_visible_in_tree() or label.text.is_empty() or label.autowrap_mode != TextServer.AUTOWRAP_OFF:
 			continue
 		var wide: float = label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x

@@ -38,7 +38,7 @@ node Client/tools/check-live.mjs                              # hướng dẫn, 
 node Client/tools/check-live.mjs --ui anh/                    # chơi bằng cú chạm và chụp ảnh
 node Client/tools/check-live.mjs --ui anh/ --lang en --size 1600x720 --cutout 90   # tiếng Anh, màn 20:9 có tai thỏ
 node Client/tools/check-live.mjs --ui --lang en --size 1600x720 --cutout 90 --stretch 0.4   # chữ dài thêm 40%, tìm nút tràn, đè hoặc quá nhỏ
-node Client/tools/check-live.mjs --ui --size 1024x768 --text 1.3   # màn 4:3 với cỡ chữ lớn nhất trong Cài đặt
+node Client/tools/check-live.mjs --ui --size 1024x768 --text 1.5   # màn 4:3 với cỡ chữ lớn nhất trong Cài đặt
 node Client/tools/check-live.mjs --pve anh/                   # đánh PvE bằng cú chạm; cần lệnh faketime (Linux)
 node Client/tools/check-live.mjs --research anh/              # Học viện bằng cú chạm; cần lệnh faketime (Linux)
 node Client/tools/check-live.mjs --expedition anh/            # bản đồ quần đảo và đoàn thám hiểm; cần lệnh faketime (Linux)
@@ -85,7 +85,7 @@ Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 - Chuyển động phản hồi đi qua `scripts/ui/juice.gd`, tự tắt khi bật Giảm chuyển động. Màn trống dùng `UiKit.empty`, phần thưởng dùng `UiKit.reward_flow`.
 - Lượt chơi `--ui` và `--pve` đo bố cục ở mỗi điểm chụp và báo dòng `LAYOUT` khi nút ra khỏi màn hình, đè nhau, quá nhỏ hoặc chữ bị cắt mất.
 
-- Cỡ chữ theo Cài đặt (100, 115, 130%) nhân vào theme. Nhãn cần cỡ riêng thì gọi `UiKit.sized`, không gán thẳng `font_size`.
+- Cỡ chữ theo Cài đặt (100, 115, 130, 150%) nhân vào theme. Trên 140%, `GameWindow`, `SmallWindow` và hộp thoại cuộn được (`FitScroll`), lưới bớt cột (`UiKit.columns`); hình tự nhận cú kéo thì vào nhóm `UiKit.KEEPS_DRAGS`. Nhãn cần cỡ riêng thì gọi `UiKit.sized`, không gán thẳng `font_size`.
 - Bố trí chung của cửa sổ: tài nguyên màn đó tiêu ở góc phải tiêu đề (`_spends`), con số nằm cạnh khu nó nói tới (`UiKit.section`), còn giá, thời gian và lý do bị khóa đứng ngay trên nút chính ở đáy cột phải. Nút phụ nằm trên hoặc bên trái nút chính.
 - Hộp nhỏ vài dòng kế thừa `SmallWindow`, màn đầy đủ kế thừa `GameWindow`. `VisitLog` ghi lần mở đảo gần nhất trên máy để hộp "Khi bạn vắng mặt" (S13) kể đúng việc đã xong; nó không chứa số dùng cho luật chơi.
 - `TodoRules` sinh danh sách Việc cần làm cho cả HUD và màn Nhiệm vụ. Việc mới thêm vào `Kind` theo đúng thứ tự ưu tiên của S21.

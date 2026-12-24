@@ -52,7 +52,7 @@ func _render(state: IslandState) -> void:
 		if not _family.is_empty() and family.id != _family:
 			continue
 		var grid: GridContainer = GridContainer.new()
-		grid.columns = COLUMNS
+		grid.columns = UiKit.columns(COLUMNS)
 		var met: int = 0
 		var total: int = 0
 		grid.add_theme_constant_override("h_separation", 10)

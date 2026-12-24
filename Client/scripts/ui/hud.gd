@@ -80,19 +80,19 @@ func refresh(state: IslandState) -> void:
 		_cells[id].visible = id == "gold" or id == "food" if learning else id != "crystal" or account.hq_level >= CRYSTAL_HQ
 	_builder_strip.visible = not learning
 	_builder_strip.mouse_filter = Control.MOUSE_FILTER_STOP if BuildRules.has_queue(state) else Control.MOUSE_FILTER_IGNORE
-	_refresh_builders()
 	_nav.visible = not learning
 	_goal.visible = not learning
 	_pve.visible = account.hq_level >= TodoRules.PVE_HQ
 	_world.visible = ExpeditionRules.is_open(state)
 	_side.visible = not learning and account.hq_level >= BAG_HQ
 	_codex.visible = account.hq_level >= CODEX_HQ
+	_settings_slot.custom_minimum_size.x = _side.get_combined_minimum_size().x if _side.visible else 0.0
+	_refresh_builders() # đo chỗ của thanh trên, nên cần bề rộng cột phải trước
 	_event.visible = not learning and (FestivalRules.is_open(state) or EventRules.is_running(state, Session.server_now()))
 	var gifts: int = FestivalRules.waiting_count(state, Session.server_now())
 	_event_badge.visible = gifts > 0
 	_event_count.text = str(gifts)
 	_event_badge.reset_size()
-	_settings_slot.custom_minimum_size.x = _side.get_combined_minimum_size().x if _side.visible else 0.0
 	var letters: int = MailRules.unclaimed_count(state, Session.server_now())
 	_mail_badge.visible = letters > 0
 	_mail_count.text = str(letters)
@@ -127,6 +127,7 @@ func _refresh_builders() -> void:
 ## Màn hẹp hoặc chữ lớn: các tài nguyên đứng sát lại, còn thiếu chỗ nữa thì bớt chữ "Thợ" rồi số việc đang chờ để nút Cài đặt không ra ngoài màn.
 func _fit_top() -> void:
 	_resources.add_theme_constant_override("separation", 20)
+	_top.add_theme_constant_override("separation", 14)
 	if _top_fits():
 		return
 	_resources.add_theme_constant_override("separation", 8)
@@ -136,6 +137,8 @@ func _fit_top() -> void:
 	var parts: PackedStringArray = _builders.text.split(" · ")
 	if parts.size() > 2 and not _top_fits():
 		_builders.text = " · ".join(parts.slice(0, 2))
+	if not _top_fits():
+		_top.add_theme_constant_override("separation", 4)
 
 
 ## Đo thẳng từng phần vì hai dải nằm trong nút, nút chỉ biết bề rộng mới sau một lượt xếp.
@@ -145,7 +148,9 @@ func _top_fits() -> bool:
 		var inner: Control = part.get_child(0) if part.get_child_count() > 0 and part.get_child(0) is PanelContainer else part
 		width += inner.get_combined_minimum_size().x
 	width += _top.get_theme_constant("separation") * (_top.get_child_count() - 1)
-	return width <= _top.size.x or _top.size.x <= 0.0
+	# Thanh đã tràn thì tự rộng ra theo nội dung, nên phải so với chỗ của khung chứa.
+	var room: float = size.x - _top.offset_left + _top.offset_right
+	return width <= room or size.x <= 0.0
 
 
 ## Việc đáng làm nhất ngay lúc này; hết việc thì nhiệm vụ gần xong nhất. Gọi lại khi có công trình vừa đầy.

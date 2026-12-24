@@ -50,7 +50,7 @@ func _render(state: IslandState) -> void:
 	for dragon: DragonState in dragons:
 		ids.append(dragon.id)
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	for dragon: DragonState in dragons.slice(0, _shown):
