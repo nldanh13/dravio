@@ -99,9 +99,7 @@ func _detail(side: VBoxContainer, skill: Catalog.Skill, state: IslandState) -> v
 			side.add_child(UiKit.centred(I18n.t("ui.scroll.locked", stage), "ErrorLabel"))
 		ScrollRules.Status.GIFT:
 			side.add_child(UiKit.centred(I18n.t("ui.scroll.gift_waiting", stage), "SoftLabel"))
-			var claim: Button = UiKit.button(I18n.t("ui.scroll.claim"), Session.send.bind(ScrollRules.GIFT, ScrollRules.gift_id(skill)), "PrimaryButton")
-			claim.disabled = Session.is_busy()
-			side.add_child(claim)
+			side.add_child(UiKit.button(I18n.t("ui.scroll.claim"), Session.send.bind(ScrollRules.GIFT, ScrollRules.gift_id(skill)), "PrimaryButton"))
 		ScrollRules.Status.OPEN:
 			var choose: Button = UiKit.button(I18n.t("ui.scroll.choose"), _ask.bind(skill), "PrimaryButton")
 			choose.disabled = not ScrollRules.can_choose(state)

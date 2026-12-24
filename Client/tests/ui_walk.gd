@@ -63,6 +63,11 @@ func _ready() -> void:
 		Router.clear()
 		await _wait(0.3)
 		await _grow()
+	elif args.size() > 0 and args[0] == "festival":
+		await _wait(1.0)
+		Router.clear()
+		await _wait(0.3)
+		await _festival()
 	elif args.size() > 0 and args[0] == "storm":
 		await _storm()
 	else:
@@ -1089,6 +1094,49 @@ func _grow() -> void:
 	await _wait(0.4)
 	await _shot("grow_profile_after")
 	Router.clear()
+
+
+## Sự kiện tuần trên bản lưu gieo sẵn có bốn ngày đã tính: nhận quà, xem lịch rồi đeo đồ mới.
+func _festival() -> void:
+	await _shot("festival_island")
+	await _press_named(I18n.t("ui.hud.side.event"))
+	await _wait(0.4)
+	await _shot("festival_week")
+	var book: FestivalRules.Book = Session.state.festival
+	for step: int in 2:
+		var name: String = FestivalRules.cosmetic_name(book.rewards[step])
+		await _press_far("%s: %s" % [I18n.t("ui.quest.claim"), name])
+		await _until(func() -> bool: return Session.state.festival.owned.has(book.rewards[step]), "The reward did not arrive")
+		await _wait(0.3)
+	await _shot("festival_claimed")
+	await _press_named(I18n.t("ui.fest.calendar"))
+	await _wait(0.3)
+	await _shot("festival_calendar")
+	Router.clear()
+	await _wait(0.3)
+	Router.open("leader", {"tab": "showcase"})
+	await _wait(0.4)
+	await _shot("festival_showcase")
+	for id: String in ["frame.season.12", "card.season.1", book.rewards[1]]:
+		await _press_far(FestivalRules.cosmetic_name(id))
+		await _until(func() -> bool: return Session.state.festival.worn[FestivalRules.slot_of(id)] == id, "The piece was not put on")
+		await _wait(0.3)
+	await _shot("festival_worn")
+	await _press_far(I18n.t("ui.cos.frame", {"season": FestivalRules.season_name(12)}))
+	await _until(func() -> bool: return Session.state.festival.worn["frame"].is_empty(), "The frame was not taken off")
+	await _wait(0.3)
+	await _press(I18n.t("ui.leader.tab.profile"))
+	await _wait(0.3)
+	await _shot("festival_profile")
+	Router.clear()
+
+
+## Cuộn tới nút rồi mới chạm.
+func _press_far(accessible: String) -> void:
+	var button: Button = _find(func(node: Node) -> bool: return node is Button and (node as Button).accessibility_name == accessible)
+	_scroll_of(button).ensure_control_visible(button)
+	await _wait(0.1)
+	await _press_named(accessible)
 
 
 ## Trang bị bậc cao trên bản lưu gieo sẵn: nhận quà, dùng bản vẽ, làm ba nanh Hiếm, khảm, nâng độ hiếm rồi đeo.

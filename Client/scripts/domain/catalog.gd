@@ -213,6 +213,8 @@ var land_steps: Array[LandStep] = []
 ## Vàng cho một ô đường mới, theo thời đại I–V.
 var road_prices: Array[int] = []
 var decorations: Array[DecorKind] = []
+## Lịch bốn sự kiện tuần; xem FestivalRules.
+var festivals: Dictionary = {}
 var evolutions: Array[Evolution] = []
 var _evolutions: Dictionary[String, Evolution] = {}
 ## Hình của từng kiểu gen ngoại hình theo loài, [GeneLook] đọc.
@@ -299,6 +301,7 @@ func _init() -> void:
 			series.steps.append(step)
 		achievements.append(series)
 	forge = root["forge"]
+	festivals = root["festivals"]
 	scrolls = root["scrolls"]
 	rules = root["rules"]
 	phenotypes = root["phenotypes"]

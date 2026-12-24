@@ -79,7 +79,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (26 if kind == KIND_STATE else 2):
+	if version < 1 or version > (27 if kind == KIND_STATE else 2):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -266,7 +266,20 @@ static func _island(r: WireReader, version: int) -> IslandState:
 			if young != null:
 				young.grows_at = grows_at
 				young.catalyst_cut = cut
+	if version >= 27:
+		_festival(r, s.festival)
 	return s
+
+
+static func _festival(r: WireReader, f: FestivalRules.Book) -> void:
+	f.enabled = r.flag()
+	f.week = r.i64()
+	f.days = r.i32()
+	f.claimed = r.i32()
+	f.owned = r.string_list()
+	for slot: String in FestivalRules.SLOTS:
+		f.worn[slot] = r.text()
+	f.rewards = r.strings()
 
 
 static func _evolving(r: WireReader) -> EvolutionRules.Running:

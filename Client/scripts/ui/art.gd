@@ -64,6 +64,16 @@ static func event(id: String) -> Texture2D:
 	return _icon("event." + id)
 
 
+## Hình của một huy hiệu, theo mã không kèm mùa.
+static func cosmetic(id: String) -> Texture2D:
+	return _icon("cosmetic." + id)
+
+
+## Dấu của một trong mười ba mùa.
+static func season(number: int) -> Texture2D:
+	return _icon("season.%d" % number)
+
+
 static func _icon(id: String) -> Texture2D:
 	var path: String = ICONS + id + ".svg"
 	return load(path) if ResourceLoader.exists(path) else null

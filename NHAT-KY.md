@@ -13,6 +13,15 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Sự kiện tuần và bộ trưng bày
+
+- Bốn sự kiện nối nhau, mỗi cái một tuần từ thứ Hai (giờ UTC): Lễ hội Kiến Thiết, Mùa Sinh Sôi, Thử Thách Họ Rồng, Hội Chợ Mùa. Mỗi năm có 13 mùa; bốn mùa có lễ hội quay lại thì Hội Chợ đổi tên và huy hiệu, ví dụ Hội Đông.
+- Mỗi ngày có làm một việc hợp lệ là ngày đó được tính, làm nhiều không thêm. Đủ 2, 4 và 5 ngày nhận một món. Quà chỉ là huy hiệu, khung ảnh và nền hồ sơ; không có tài nguyên, không làm rồng mạnh hơn. Quà đạt mà chưa nhận tự vào bộ trưng bày khi sang tuần.
+- Màn Sự kiện có danh sách, bảy ngày trong tuần, ba mốc quà và lịch 4 tuần. Hồ sơ thủ lĩnh có tab Trưng bày để đeo và cất.
+- `LIVEOPS_28D_V1` còn là đề xuất nên nằm sau cờ `DRAVIO_FESTIVALS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu lên v27 chỉ khi đã có sự kiện chạy.
+- "Mảnh bộ miễn phí" trong tài liệu chưa có tên hay hình, nên tạm làm thành khung và nền theo mùa.
+- Sửa: nút nhận quà cuộn có thể bị mờ khi còn món khác để nhận.
+
 ## 24/12/2026 · Xúc tác tăng trưởng dùng được
 
 - Xúc tác tăng trưởng (`ITM_087`) nhận mỗi tuần từ trước nhưng máy chủ chưa có chỗ dùng. Giờ mỗi cái rút tối đa 30 phút, cả giai đoạn tuổi rút tối đa 25%, tổng mọi cách tối đa 50% (D06.29, `biology_rules.growth`). Dùng vô ích thì máy chủ từ chối, không trừ vật phẩm.

@@ -38,6 +38,11 @@ const GRASS: Color = Color("b5d487")
 const GRASS_DARK: Color = Color("8fbb68")
 ## Cỏ của bốn vùng cảnh trên quần đảo, từ bến ra khơi.
 const AREAS: Array[Color] = [Color("b5d487"), Color("cfdfa0"), Color("93c7a8"), Color("9db3b8")]
+## Mười ba mùa của lịch sự kiện, theo thứ tự trong năm.
+const SEASONS: Array[Color] = [
+	Color("8fc06a"), Color("f0a3bd"), Color("5c9fb8"), Color("f0987e"), Color("6fc4b8"), Color("f2a84e"), Color("5f7d5a"),
+	Color("dca640"), Color("5a679c"), Color("d9743c"), Color("8c9db5"), Color("4d6fa8"), Color("9cc9de"),
+]
 const STORM: Color = Color("5f8fc4")
 const FOG: Color = Color("eef3f1")
 const BOOT: Color = Color("f5e6c8")
