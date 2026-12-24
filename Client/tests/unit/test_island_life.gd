@@ -164,6 +164,7 @@ func test_homes_stay_on_land_when_the_nest_is_at_the_edge() -> void:
 		Settings.add_child(view)
 		check(paths.is_free(IslandPaths.cell_of(view.position)), "on land outside the nest " + id)
 		check(LandRules.area(state).grow(-1).has_point(IslandPaths.cell_of(view.home)), "clear of shoreline trees " + id)
+		check(not paths._footprints[nest.id].grow(1).has_point(IslandPaths.cell_of(view.home)), "clear of nest roof " + id)
 		check(not paths.route(view.position, paths.post(nest.id, 0)).is_empty(), "can leave home " + id)
 	for view: DragonView in herd.values():
 		view.free()

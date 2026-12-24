@@ -72,8 +72,11 @@ func home_near(wanted: Vector3, occupied: Dictionary[Vector2i, bool]) -> Vector3
 	var near: Dictionary[Vector2i, bool] = {}
 	for cell: Vector2i in occupied:
 		_fill(near, Rect2i(cell - Vector2i.ONE, Vector2i(3, 3)))
-	# Tránh hàng ngoài cùng sát cây ven bờ khi phần trong đảo vẫn còn rộng.
+	# Tránh hàng cây ven bờ và mái nhà che mặt rồng khi vẫn còn đất rộng.
 	var inside := _land.grow(-1)
+	var fringe: Dictionary[Vector2i, bool] = {}
+	for area: Rect2i in _footprints.values():
+		_fill(fringe, area.grow(1))
 	var center := origin.clamp(inside.position, inside.end - Vector2i.ONE)
 	var best := wanted
 	var best_rank: int = 4
@@ -87,7 +90,7 @@ func home_near(wanted: Vector3, occupied: Dictionary[Vector2i, bool]) -> Vector3
 				var cell := center + Vector2i(dx, dy)
 				if not is_free(cell):
 					continue
-				var rank: int = 0 if inside.has_point(cell) else 1
+				var rank: int = 0 if inside.has_point(cell) and not fringe.has(cell) else 1
 				if occupied.has(cell):
 					rank = 3
 				elif near.has(cell):
