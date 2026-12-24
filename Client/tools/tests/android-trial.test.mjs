@@ -1,7 +1,48 @@
 import assert from 'node:assert/strict';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { androidTrial, checkResume, stopCount } from '../android-trial.mjs';
+import { androidTrial, checkResume, installTrial, stopCount } from '../android-trial.mjs';
+
+function trialSaves(t) {
+  const root = mkdtempSync(join(tmpdir(), 'android-trial-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const p1 = androidTrial(root, ['--new', '--p1']);
+  const normal = androidTrial(root, []);
+  for (const { saves } of [p1, normal]) {
+    mkdirSync(saves, { recursive: true });
+    writeFileSync(join(saves, 'progress'), 'before');
+  }
+  return { normal, p1 };
+}
+
+test('lỗi cài APK hoặc lỗi đặt lại điện thoại giữ nguyên đảo thử', t => {
+  const { p1 } = trialSaves(t);
+  const progress = () => readFileSync(join(p1.saves, 'progress'), 'utf8');
+  assert.throws(() => installTrial(p1, 'test.apk', () => { throw Error('no device'); }), /no device/);
+  assert.equal(progress(), 'before');
+  assert.throws(() => installTrial(p1, 'test.apk', command => command === 'install' ? 'Success' : 'Failed'),
+    /Chưa đặt lại/);
+  assert.equal(progress(), 'before');
+});
+
+test('chơi tiếp giữ cả hai đảo, tạo mới chỉ đặt lại đảo đã chọn sau khi điện thoại xác nhận', t => {
+  const { normal, p1 } = trialSaves(t);
+  const calls = [];
+  const adb = (...args) => {
+    assert.ok(existsSync(p1.saves));
+    calls.push(args);
+    return Buffer.from('Success\r\n');
+  };
+  installTrial(normal, 'test.apk', adb);
+  assert.deepEqual(calls, [['install', '-r', 'test.apk']]);
+  assert.ok(existsSync(normal.saves));
+  installTrial(p1, 'test.apk', adb);
+  assert.deepEqual(calls.slice(1), [['install', '-r', 'test.apk'], ['shell', 'pm', 'clear', 'com.dravio.game']]);
+  assert.equal(existsSync(p1.saves), false);
+  assert.equal(readFileSync(join(normal.saves, 'progress'), 'utf8'), 'before');
+});
 
 test('P1 mới và chơi tiếp dùng cùng đảo riêng, không thừa hưởng tùy chọn mở rộng', () => {
   const first = androidTrial('Client', ['--p1', '--new', '--shots', 'anh']);

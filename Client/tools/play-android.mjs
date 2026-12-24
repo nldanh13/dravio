@@ -5,14 +5,13 @@
 //   node Client/tools/play-android.mjs --new --shots anh/   chụp ảnh rồi thoát; lỗi nếu game không vào được đảo
 // Cần adb, đã bật Gỡ lỗi USB, và Client/build/Dravio.apk từ build-android.mjs. Điện thoại nối máy chủ qua cáp USB, không mở cổng ra mạng.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
-import { androidTrial, checkResume, stopCount } from './android-trial.mjs';
+import { APP, androidTrial, checkResume, installTrial, stopCount } from './android-trial.mjs';
 import { clientRoot, startServer } from './local-server.mjs';
 
 const options = androidTrial(clientRoot, process.argv.slice(2));
-const APP = 'com.dravio.game';
 const PHONE_PORT = 2567;
 const TAB = '61', ENTER = '66';
 const adb = (...args) => execFileSync('adb', args, { maxBuffer: 1 << 27 });
@@ -25,9 +24,7 @@ const key = async code => {
 const apk = join(clientRoot, 'build/Dravio.apk');
 if (!existsSync(apk)) throw Error('Chưa có APK. Chạy: node Client/tools/build-android.mjs');
 const { saves } = options;
-if (options.new) rmSync(saves, { recursive: true, force: true });
-adb('install', '-r', apk);
-if (options.new) shell('pm', 'clear', APP);
+installTrial(options, apk, adb);
 
 const server = await startServer(saves, options.serverOptions);
 try {

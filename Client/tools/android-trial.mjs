@@ -1,5 +1,8 @@
+import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+
+export const APP = 'com.dravio.game';
 
 export function androidTrial(clientRoot, args) {
   const { values } = parseArgs({ args, options: {
@@ -10,6 +13,15 @@ export function androidTrial(clientRoot, args) {
     saves: join(clientRoot, '.godot', values.p1 ? 'phone-island-p1' : 'phone-island'),
     serverOptions: values.p1 ? { features: [] } : {},
   };
+}
+
+// Giữ đảo trên máy tính nếu điện thoại vắng mặt, sai khóa ký hoặc không đặt lại được ứng dụng.
+export function installTrial(options, apk, adb) {
+  adb('install', '-r', apk);
+  if (!options.new) return;
+  const cleared = adb('shell', 'pm', 'clear', APP).toString().trim();
+  if (cleared !== 'Success') throw Error('Chưa đặt lại được ứng dụng trên điện thoại. Đảo trên máy tính vẫn còn.');
+  rmSync(options.saves, { recursive: true, force: true });
 }
 
 export function stopCount(log) {
