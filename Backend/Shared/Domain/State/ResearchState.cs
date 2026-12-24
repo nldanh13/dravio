@@ -109,6 +109,7 @@ namespace Dravio.Domain.State
                 case CancelEndpoint:
                     if (slot.TechId == null) return "NOT_READY";
                     foreach (var (res, amount) in Cost(slot.TechId, slot.Level)) s.Balances[res] = s.Balance(res) + amount / 2;
+                    s.History.Refund(now, EconomyHistory.Research, slot.TechId, slot.Level, System.Linq.Enumerable.Select(Cost(slot.TechId, slot.Level), c => (c.res, (long)c.amount / 2)));
                     Clear(slot);
                     // The reserved node may have been waiting for the level just cancelled.
                     foreach (var other in Slots)

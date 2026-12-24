@@ -92,7 +92,7 @@ func _render(state: IslandState) -> void:
 			if not _awaiting_form.is_empty() and dragon.form == _awaiting_form:
 				_awaiting_form = ""
 				_stage.pose.call_deferred()
-				AudioManager.play(AudioManager.Cue.LEVEL_UP)
+				AudioManager.play(AudioManager.Cue.EVOLVE)
 		"genes":
 			draw_portrait(side, dragon)
 			_genes(main, dragon, state, active)

@@ -1623,6 +1623,18 @@
   "Liên kết tài khoản để giữ đảo khi đổi máy.",
   "Link your account to keep your island on a new phone."
  ],
+ "ui.boot.tip.7": [
+  "Giữ vào một công trình trên đảo để nhấc lên và dời chỗ.",
+  "Hold a building on your island to lift and move it."
+ ],
+ "ui.boot.tip.8": [
+  "Rồng yếu không ra trận được. Cho ăn đều để rồng luôn khỏe.",
+  "Weak dragons can't fight. Feed them regularly to keep them healthy."
+ ],
+ "ui.boot.tip.9": [
+  "Cùng một cặp rồng có thể cho ra những rồng con rất khác nhau.",
+  "The same pair of dragons can have very different hatchlings."
+ ],
  "ui.boot.version": [
   "Bản {v} · {id}",
   "v{v} · {id}"
@@ -5483,6 +5495,18 @@
   "Trứng đã nở, rồng non chờ bạn ở Tổ rồng",
   "An egg has hatched, a baby dragon waits in the nest"
  ],
+ "ui.history.ago": [
+  "Hoàn lại {t} trước",
+  "Refunded {t} ago"
+ ],
+ "ui.history.all": [
+  "Tất cả",
+  "All"
+ ],
+ "ui.history.build": [
+  "Hủy xây {name}",
+  "Cancelled building {name}"
+ ],
  "ui.history.capped": [
   "Hết lượt thưởng lặp",
   "No repeat rewards left"
@@ -5494,6 +5518,10 @@
  "ui.history.empty": [
   "Đánh trận PvE đầu tiên để có lịch sử.",
   "Fight your first PvE battle to start a history."
+ ],
+ "ui.history.evolve": [
+  "Hủy tiến hóa {name}",
+  "Cancelled evolution {name}"
  ],
  "ui.history.faster": [
   "Nhanh hơn {t} so với lần trước",
@@ -5507,6 +5535,18 @@
   "HP địch còn lại  ·  {n}%",
   "Enemy HP remaining  ·  {n}%"
  ],
+ "ui.history.group.building": [
+  "Công trình",
+  "Buildings"
+ ],
+ "ui.history.group.evolution": [
+  "Tiến hóa",
+  "Evolution"
+ ],
+ "ui.history.group.research": [
+  "Nghiên cứu",
+  "Research"
+ ],
  "ui.history.hp": [
   "Cuối trận  ·  {n}% HP",
   "At finish  ·  {n}% HP"
@@ -5515,6 +5555,10 @@
   "{n} trận gần nhất",
   "Last {n} battles"
  ],
+ "ui.history.note": [
+  "Chỉ giữ các khoản hoàn trả trong 30 ngày, tối đa 50 dòng. Thu hoạch và chi tiêu hằng ngày không ghi ở đây.",
+  "Refunds from the last 30 days, 50 at most. Daily harvests and spending are not listed."
+ ],
  "ui.history.play": [
   "Xem lại 3D",
   "Watch in 3D"
@@ -5522,6 +5566,10 @@
  "ui.history.prepare": [
   "Dùng lại đội hình",
   "Reuse lineup"
+ ],
+ "ui.history.research": [
+  "Hủy nghiên cứu {name} cấp {n}",
+  "Cancelled research {name} level {n}"
  ],
  "ui.history.roster": [
   "Đội hình khi ra trận",
@@ -5539,6 +5587,10 @@
   "Chậm hơn {t} so với lần trước",
   "{t} slower than last win"
  ],
+ "ui.history.specialize": [
+  "Hủy đổi chuyên môn {name}",
+  "Cancelled specialty {name}"
+ ],
  "ui.history.summary": [
   "Trận này chỉ còn tóm tắt",
   "Summary only"
@@ -5546,6 +5598,10 @@
  "ui.history.timeout": [
   "Hết giờ",
   "Time ran out"
+ ],
+ "ui.history.upgrade": [
+  "Hủy nâng {name} lên cấp {n}",
+  "Cancelled {name} to level {n}"
  ],
  "ui.hud.badge.new": [
   "Mới",

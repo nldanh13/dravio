@@ -35,6 +35,7 @@ func _ready() -> void:
 	Session.command_rejected.connect(func(code: String) -> void: _fail("Rejected: " + code))
 	_main = (load("res://scenes/Main.tscn") as PackedScene).instantiate()
 	add_child(_main)
+	await _shot("boot")
 	while Session.state == null and not _failed:
 		await get_tree().process_frame
 	await _wait(0.6)
@@ -106,6 +107,7 @@ func _ready() -> void:
 	else:
 		await _tutorial()
 		await _screens()
+		await _offline()
 		await _build()
 	Session.stop()
 	if _flaws > 0:
@@ -200,6 +202,24 @@ func _screens() -> void:
 	await _pinch()
 	await _shot("zoomed")
 	await _double_tap()
+
+
+## Mất mạng quá lâu: hộp báo đóng được, dải ở mép trên mở lại nó, và Thử lại đưa người chơi về đảo.
+func _offline() -> void:
+	Session._set_link(Session.Link.BLOCKED, "DISCONNECTED")
+	await _wait(0.2)
+	await _shot("offline")
+	await _press(I18n.t("ui.btn.close"))
+	await _wait(0.2)
+	await _shot("offline_closed")
+	await _press(I18n.t("ui.sys.offline_title"))
+	await _wait(0.2)
+	await _press(I18n.t("ui.btn.retry"))
+	await _until(func() -> bool: return Session.link == Session.Link.ONLINE, "Retry did not reconnect")
+	await _wait(0.2)
+	await _shot("back_online")
+	if _find(_is_button.bind(I18n.t("ui.btn.retry"))) != null:
+		_fail("The offline box stayed open after reconnecting")
 
 
 ## Đổi mức hình bằng cú chạm phải tới được cảnh 3D ngay.
@@ -909,6 +929,7 @@ func _specialize() -> void:
 	if Session.state.balance("gold") != before + ResearchCatalog.p2().tech("TEC_018").levels[0].cost["gold"] / 2:
 		_fail("Cancelling should give half back")
 	Router.clear()
+	await _refunds()
 
 
 ## Đảo Nhà chính 3 đã có Học viện: nghiên cứu, đặt trước, bỏ đặt trước và hủy, tất cả bằng cú chạm.
@@ -2280,6 +2301,8 @@ func _storm() -> void:
 	await _until(func() -> bool: return _core_phase() == CoreRules.Phase.STORM, "No storm came", 25)
 	await _wait(2.0)
 	await _shot("storm_island")
+	if AudioManager._sea.stream != AudioManager._music_stream("storm"):
+		_fail("The wind should be heard while the storm rages")
 	if _todo_item(TodoRules.Kind.STORM) == null:
 		_fail("The storm should be the first thing to do")
 	Router.open("core")
@@ -2314,6 +2337,8 @@ func _expedition() -> void:
 	await _press_named(I18n.t("ui.hud.main.world"))
 	await _wait(0.4)
 	await _shot("world_map")
+	if AudioManager.current_track() != "explore":
+		_fail("The map should have its own music")
 	var trip: WorldState.Flight = Session.state.world.last_return
 	if trip == null or trip.stage_id != ExpeditionRules.GUARDS["POI_020"] or trip.battle == null:
 		_fail("Yesterday's practice fight should be the latest return, with its replay")
@@ -2329,6 +2354,8 @@ func _expedition() -> void:
 	await _wait(0.2)
 	await _press(I18n.t("ui.btn.close"))
 	await _wait(0.2)
+	if AudioManager.current_track() != "explore":
+		_fail("The map should have its own music again after a battle")
 	await _press(I18n.t("ui.world.tab.place"))
 	# Bản đồ kéo được, và nút Về bến đưa về chỗ cũ.
 	var map: WorldMap = _find(func(node: Node) -> bool: return node is WorldMap)
@@ -2665,3 +2692,17 @@ func _fail(message: String) -> void:
 	if not _failed:
 		_failed = true
 		printerr("FAIL ", message)
+
+
+## Ba lần hủy trong lượt này phải nằm trong lịch sử, mới nhất đứng đầu.
+func _refunds() -> void:
+	var history: Array[RefundRecord] = HistoryRules.shown(Session.state)
+	if history.size() < 3 or history[0].kind != "research":
+		_fail("The history should hold the refunds of this walk, newest first")
+	Router.open("leader", {"tab": "history"})
+	await _wait(0.4)
+	await _shot("leader_history")
+	await _press(I18n.t("ui.history.group.building"))
+	await _wait(0.2)
+	await _shot("leader_history_filter")
+	Router.clear()

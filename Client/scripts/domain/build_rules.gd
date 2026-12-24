@@ -249,3 +249,9 @@ static func drained(before: IslandState, after: IslandState, now: int) -> Packed
 		if old != null and building.is_producer() and old.buffer_at(now) > building.buffer_at(now):
 			out.append(building.id)
 	return out
+
+
+## Thời gian xây mới, hoặc "Xong ngay" khi ngắn tới mức được xong miễn phí (S24 §1.3).
+static func time_text(def: Catalog.Building, state: IslandState) -> String:
+	var seconds: int = ResearchRules.build_seconds(def.level(1).seconds, state)
+	return I18n.t("ui.research.instant") if seconds <= SpecRules.free_seconds(state) else I18n.t("ui.bld.time", {"t": I18n.countdown(seconds)})

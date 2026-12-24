@@ -140,6 +140,34 @@ func _dragon(id: String, parents: PackedStringArray = []) -> DragonState:
 	return dragon
 
 
+func test_only_island_ornaments_use_coarser_lods_on_low_quality() -> void:
+	var before: String = Settings.quality
+	Settings.quality = PaceKeeper.LOW
+	var form: Catalog.Evolution = Catalog.p1().evolutions[0]
+	var dragon := _dragon("grown")
+	dragon.age = DragonState.Age.ADULT
+	dragon.species_id = form.species_id
+	dragon.form = form.id
+	var paths := IslandPaths.new()
+	paths.refresh(_island())
+	var herd: Dictionary[String, DragonView] = {}
+	var view := DragonView.new(dragon, Vector3(30.5, 0, -30.5), paths, herd)
+	Settings.add_child(view)
+	var crest: MeshInstance3D = view._model.find_child("Evolved", true, false)
+	var body: MeshInstance3D = view._model.find_child("Body", true, false)
+	check(crest.lod_bias < 1.0, "switch small ornaments to a simpler mesh earlier")
+	equal(body.lod_bias, 1.0, "preserve the eyes")
+	Settings.quality = PaceKeeper.MEDIUM
+	Settings.changed.emit()
+	equal(crest.lod_bias, 1.0, "restore full detail without reopening the island")
+	Settings.quality = PaceKeeper.LOW
+	Settings.changed.emit()
+	check(crest.lod_bias < 1.0, "apply low quality to existing dragons")
+	view.free()
+	Settings.quality = before
+	Settings.changed.emit()
+
+
 func test_homes_stay_on_land_when_the_nest_is_at_the_edge() -> void:
 	var state := IslandState.new()
 	var nest := BuildingState.new()
