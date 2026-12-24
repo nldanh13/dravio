@@ -108,6 +108,7 @@ func _ready() -> void:
 		await _tutorial()
 		await _screens()
 		await _shortage()
+		await _last_seconds()
 		await _offline()
 		await _build()
 	Session.stop()
@@ -240,8 +241,35 @@ func _broke() -> void:
 	if Router.current() != "shortage":
 		_fail("The building card did not open the shortage card")
 	Router.clear()
+	Router.open("build")
+	await _wait(0.3)
+	await _shot("broke_build")
+	await _press(I18n.t("ui.short.open"))
+	await _wait(0.3)
+	await _shot("broke_build_short")
+	if Router.current() != "shortage" or Router.depth() != 2:
+		_fail("The Build screen did not open the shortage card")
+	Router.clear()
 	Session.state.balances = purse
 	await _wait(0.2)
+
+
+## Trứng rung trong mấy giây cuối rồi sáng lên chờ nhận.
+func _last_seconds() -> void:
+	var job: JobState = JobState.new()
+	job.id = "walk"
+	job.kind = JobState.Kind.INCUBATE
+	job.species_id = Session.state.dragons[0].species_id
+	job.start_at = Session.server_now() - 60
+	job.end_at = Session.server_now() + 3
+	Session.state.jobs.append(job)
+	Router.open("hatch")
+	await _wait(1.2)
+	await _shot("hatch_last_seconds")
+	await _wait(3.0)
+	await _shot("hatch_ready")
+	Session.state.jobs.erase(job)
+	Router.clear()
 
 
 ## Chỉ trong ảnh chụp của client, máy chủ không đổi. Trả về số cũ để đặt lại.
@@ -2525,6 +2553,8 @@ func _trip(id: String, job: String) -> void:
 		_fail("The server sent another flight than the one shown")
 	if PveRules.blocked_key(dragon, Session.server_now()) != "ui.prep.reason.away" or _find(func(node: Node) -> bool: return node is DragonView) != null:
 		_fail("A dragon on an expedition must not be on the island or free to fight")
+	if job == ExpeditionRules.GATHER:
+		await _other_site(id)
 	await _press(I18n.t("ui.world.recall"))
 	await _wait(0.3)
 	await _shot("world_recall_" + job)
@@ -2533,6 +2563,31 @@ func _trip(id: String, job: String) -> void:
 	if ExpeditionRules.is_away(Session.state.dragon(dragon.id)) or Session.state.world.last_return.id != flight.id:
 		_fail("The dragon should be free again")
 	await _wait(0.3)
+
+
+## Mỏ đã có đoàn thì màn chỉ sang mỏ cùng loại. Đảo thử chỉ biết một mỏ nên tạm mở thêm trong ảnh chụp của client.
+func _other_site(id: String) -> void:
+	var state: IslandState = Session.state
+	var level: int = state.account.hq_level
+	var known: Dictionary = state.world.discovered.duplicate()
+	state.account.hq_level = 13
+	for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
+		state.world.discovered[poi.id] = true
+	var other: WorldCatalog.Poi = ExpeditionRules.site_for(state.world.missions[0].resource, state, Session.server_now(), id)
+	var screen: WorldScreen = _find(func(node: Node) -> bool: return node is WorldScreen)
+	screen._pick(id)
+	await _wait(0.2)
+	await _shot("world_instead")
+	await _press(I18n.t("ui.world.instead", {"place": ExpeditionRules.name_of(other, state)}))
+	await _wait(0.2)
+	await _shot("world_instead_gone")
+	if screen._picked != other.id:
+		_fail("The button did not lead to the other site")
+	state.account.hq_level = level
+	state.world.discovered.assign(known)
+	screen._pick(id)
+	screen._set_tab(WorldScreen.TEAMS)
+	await _wait(0.2)
 
 
 func _until(done: Callable, message: String, seconds: int = 15) -> void:

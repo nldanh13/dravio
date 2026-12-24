@@ -53,6 +53,9 @@ static func _resource(gap: ShortageRules.Gap, state: IslandState) -> Control:
 	var stage: PveCatalog.Stage = ShortageRules.stage(gap.id, state, Session.server_now())
 	if stage != null:
 		_source(card, I18n.t("ui.short.pve", {"stage": stage.title()}), "pve", {"stage": stage.number})
+	var site: WorldCatalog.Poi = ExpeditionRules.site_for(gap.id, state, Session.server_now())
+	if site != null and not ExpeditionRules.ready_dragons(state, Session.server_now()).is_empty():
+		_source(card, I18n.t("ui.short.site", {"place": ExpeditionRules.name_of(site, state)}), "world", {"poi": site.id})
 	return UiKit.panel("CardPanel", card)
 
 

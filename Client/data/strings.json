@@ -8299,6 +8299,10 @@
   "Có thưởng nhiệm vụ chưa nhận",
   "A quest reward is waiting"
  ],
+ "ui.short.site": [
+  "Gửi đoàn khai thác ở {place}",
+  "Send a team to {place}"
+ ],
  "ui.short.title": [
   "Còn thiếu",
   "Still needed"
@@ -9506,6 +9510,10 @@
  "ui.world.hq_short": [
   "Nhà chính {n}",
   "Hall {n}"
+ ],
+ "ui.world.instead": [
+  "Tới {place}",
+  "Go to {place}"
  ],
  "ui.world.keep_going": [
   "Cho đi tiếp",
