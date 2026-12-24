@@ -174,7 +174,12 @@ class JourneyStep extends RefCounted:
 ## Một chuỗi thành tựu cùng loại; mỗi mốc là một bậc.
 class Achievement extends RefCounted:
 	var event: String = ""
-	var steps: PackedInt32Array = []
+	var steps: Array[Milestone] = []
+
+class Milestone extends RefCounted:
+	var id: String = ""
+	var goal: int = 0
+	var rewards: Array[Reward] = []
 
 static var _instance: Catalog
 
@@ -264,7 +269,12 @@ func _init() -> void:
 	for row: Dictionary in root["achievements"]:
 		var series: Achievement = Achievement.new()
 		series.event = str(row["event"])
-		series.steps = PackedInt32Array(row["steps"] as Array)
+		for item: Dictionary in row["steps"]:
+			var step: Milestone = Milestone.new()
+			step.id = str(item["id"])
+			step.goal = to_int(item["goal"])
+			step.rewards = read_rewards(item["reward"])
+			series.steps.append(step)
 		achievements.append(series)
 	rules = root["rules"]
 	for row: Dictionary in root["quests"]:

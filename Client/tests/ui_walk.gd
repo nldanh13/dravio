@@ -594,6 +594,39 @@ func _queue_new_building() -> void:
 
 
 ## Đảo Nhà chính 5 đã nghiên cứu xong: chọn, đổi rồi hủy đổi chuyên môn của nông trại bằng cú chạm.
+## Đảo đã xây nhiều năm chưa ai nhận thưởng: Việc cần làm dẫn tới thành tựu, nhận một chạm rồi đeo và cất danh hiệu.
+func _claim_titles() -> void:
+	var item: TodoRules.Item = _todo_item(TodoRules.Kind.ACHIEVEMENT)
+	if item == null:
+		_fail("No achievement is waiting on an old island")
+		return
+	Router.open("leader", {"tab": "achievements"})
+	await _wait(0.3)
+	await _shot("titles_ready")
+	while AchievementRules.waiting_count(Session.state) > 0 and not _failed:
+		var before: int = Session.state.account.titles_owned.size()
+		await _press(I18n.t("ui.quest.claim"))
+		await _until(func() -> bool: return Session.state.account.titles_owned.size() > before, "A milestone was not claimed")
+		await _wait(0.3)
+	await _shot("titles_claimed")
+	await _press(I18n.t("ui.leader.tab.titles"))
+	await _wait(0.3)
+	var best: String = AchievementRules.titles(Session.state)[0]
+	await _press_named(AchievementRules.title_of(best))
+	await _until(func() -> bool: return Session.state.account.equipped_title == best, "The title was not worn")
+	await _wait(0.3)
+	await _shot("titles_worn")
+	await _press(I18n.t("ui.leader.tab.profile"))
+	await _wait(0.3)
+	await _shot("titles_profile")
+	await _press(I18n.t("ui.leader.tab.titles"))
+	await _wait(0.3)
+	await _press_named(AchievementRules.title_of(best))
+	await _until(func() -> bool: return Session.state.account.equipped_title.is_empty(), "The title was not hidden")
+	Router.clear()
+	await _wait(0.4)
+
+
 func _specialize() -> void:
 	await _wait(1.0)
 	Router.clear()
@@ -601,6 +634,7 @@ func _specialize() -> void:
 	if Session.state.research.level_of("TEC_014") == 0:
 		_fail("The island is not ready: hall %d, %s" % [Session.state.account.hq_level, Session.state.balances])
 		return
+	await _claim_titles()
 	var farm: BuildingState = Session.state.building_of_type("BLD_004")
 	var rate: int = farm.rate_per_hour_milli
 	await _tap_view("BLD_004")

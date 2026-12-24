@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: false, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving);
+            _session = new IslandSession(_directory, () => Now, expeditions: false, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -88,6 +88,7 @@ internal static class WorkforceTests
         Decorating(Path.Combine(root, "Trang trí"));
         Potentials(Path.Combine(root, "Tiềm năng"));
         Story(Path.Combine(root, "Cốt truyện"));
+        Titles(Path.Combine(root, "Danh hiệu"));
         Evolve(Path.Combine(root, "Tiến hóa"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
@@ -984,6 +985,51 @@ internal static class WorkforceTests
         Require(away.S.Account.HqLevel == 18 && away.S.Work.Projects.Count == 0, "not later");
         string Herd(Player p) => string.Join(" ", p.S.Dragons.Select(d => $"{d.Id}:{d.Age}/{d.Satiety}/{d.Energy}/{d.Task?.Kind}"));
         Require(Herd(away) == Herd(watching), $"{Herd(away)} is not {Herd(watching)}");
+    }
+
+    /// <summary>A milestone pays once, with the ones before it, and its title can be worn or hidden (D20-Detail §5).</summary>
+    static void Titles(string directory)
+    {
+        using var p = new Player(directory, Start) { Achieving = true };
+        p.Reopen();
+        void Claim(string id, string error = null) => p.Send(Achievements.ClaimEndpoint, id, null, error);
+        void Wear(string id, string error = null) => p.Send(Achievements.DisplayEndpoint, id, null, error);
+        Claim("ACH_031", "FEATURE_LOCKED"); // tutorial first
+        Prepare(p.S, Start);
+        p.S.Quests.Lifetime.Clear();
+        p.S.Quests.Lifetime["build_steps"] = 4;
+        Claim("ACH_031", "NOT_READY");
+        Claim("ACH_999", "TARGET_INVALID");
+        Wear("ACH_031", "NOT_OWNED");
+        p.S.Quests.Lifetime["build_steps"] = 17; // done before the player ever looked
+        Claim("ACH_034", "NOT_READY");
+        long stones = p.S.Inventory.GetValueOrDefault("ITM_006"), food = p.S.Balance("food");
+        (p.S.Account.LeaderLevel, p.S.Account.LeaderExp) = (1, 0);
+        Claim("ACH_033");
+        Require(p.S.Inventory["ITM_006"] == stones + 3 && p.Reply.Receipt.LeaderXp == 600 && p.S.Balance("food") == food, "three milestones at once");
+        Require(p.S.Account.LeaderLevel == 2 && p.S.Account.LeaderExp == 400, "the leader learns");
+        Require(p.S.Account.TitlesOwned.SetEquals(new[] { "ACH_031", "ACH_032", "ACH_033" }), "three titles");
+        Claim("ACH_032", "ALREADY_CLAIMED");
+        p.S.Quests.Lifetime["build_steps"] = 50;
+        Claim("ACH_040");
+        Require(p.S.Inventory["ITM_006"] == stones + 9 && p.S.Inventory["ITM_009"] == 1, "the last one pays another item");
+        Wear("ACH_032");
+        using (var data = new MemoryStream())
+        {
+            p.Reply.Write(data);
+            data.Position = 0;
+            var view = IslandReply.Read(data).State;
+            Require(view.AchievementsEnabled && view.Account.EquippedTitle == "ACH_032", "reaches the player");
+        }
+        Require(Save(p.S)[4] < 21, "the flag is not part of a save");
+        p.Achieving = false;
+        p.Reopen();
+        Require(!p.S.AchievementsEnabled && p.S.Account.EquippedTitle == "ACH_032" && p.S.Account.TitlesOwned.Count == 10, "titles stay for good");
+        Wear("", "FEATURE_LOCKED");
+        p.Achieving = true;
+        p.Reopen();
+        Wear("");
+        Require(p.S.Account.EquippedTitle == null, "hidden again");
     }
 
     /// <summary>Story quests count what was done before, open one after another and pay once (S27).</summary>
