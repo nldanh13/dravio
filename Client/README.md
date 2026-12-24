@@ -37,6 +37,7 @@ node Client/tools/check-live.mjs                              # hướng dẫn, 
 node Client/tools/check-live.mjs --ui anh/                    # chơi bằng cú chạm và chụp ảnh
 node Client/tools/check-live.mjs --ui anh/ --lang en --size 1600x720 --cutout 90   # tiếng Anh, màn 20:9 có tai thỏ
 node Client/tools/check-live.mjs --ui --lang en --size 1600x720 --cutout 90 --stretch 0.4   # chữ dài thêm 40%, tìm nút tràn, đè hoặc quá nhỏ
+node Client/tools/check-live.mjs --ui --size 1024x768 --text 1.3   # màn 4:3 với cỡ chữ lớn nhất trong Cài đặt
 node Client/tools/check-live.mjs --pve anh/                   # đánh PvE bằng cú chạm; cần lệnh faketime (Linux)
 node Client/tools/check-toolchain.mjs                         # đúng phiên bản, không lẫn C# hay tệp Unity
 ```
@@ -70,6 +71,10 @@ Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 - Mỗi màn nhiều nhất một nút vàng (`PrimaryButton`). Vùng chạm tối thiểu 64 × 64 px ở khung 1280 × 720.
 - Chuyển động phản hồi đi qua `scripts/ui/juice.gd`, tự tắt khi bật Giảm chuyển động. Màn trống dùng `UiKit.empty`, phần thưởng dùng `UiKit.reward_flow`.
 - Lượt chơi `--ui` và `--pve` đo bố cục ở mỗi điểm chụp và báo dòng `LAYOUT` khi nút ra khỏi màn hình, đè nhau, quá nhỏ hoặc chữ bị cắt mất.
+
+- Cỡ chữ theo Cài đặt (100, 115, 130%) nhân vào theme. Nhãn cần cỡ riêng thì gọi `UiKit.sized`, không gán thẳng `font_size`.
+- `TodoRules` sinh danh sách Việc cần làm cho cả HUD và màn Nhiệm vụ. Việc mới thêm vào `Kind` theo đúng thứ tự ưu tiên của S21.
+- Loại nhiệm vụ mới cần một chỗ đến trong `QuestScreen._go`; test báo lỗi nếu Đi tới không dẫn đi đâu.
 
 ## Đã có
 

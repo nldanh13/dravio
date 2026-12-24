@@ -6,6 +6,7 @@
 //        --lang en        chơi bằng tiếng Anh
 //        --size 1600x720  cỡ cửa sổ, ví dụ màn 20:9
 //        --stretch 0.4    kéo dài mọi câu thêm 40% để tìm chỗ tràn chữ
+//        --text 1.3       cỡ chữ trong Cài đặt: 1, 1.15 hoặc 1.3
 //        --cutout 90      giả lập tai thỏ rộng 90 px ở cạnh trái
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,7 +19,7 @@ const { values: options, positionals } = parseArgs({
   options: {
     ui: { type: 'boolean' }, pve: { type: 'boolean' },
     lang: { type: 'string', default: 'vi' }, size: { type: 'string', default: '1280x720' }, cutout: { type: 'string', default: '0' },
-    stretch: { type: 'string', default: '0' },
+    stretch: { type: 'string', default: '0' }, text: { type: 'string', default: '1' },
   },
 });
 const mode = options.pve ? 'pve' : options.ui ? 'ui' : '';
@@ -29,7 +30,7 @@ if (folder) mkdirSync(folder, { recursive: true });
 const saves = mkdtempSync(join(tmpdir(), 'dravio-live-'));
 const runs = mode
   ? [[...(folder ? ['--rendering-driver', 'opengl3'] : ['--headless']), '--resolution', options.size, 'res://tests/ui_walk.tscn', '--', mode,
-    'lang=' + options.lang, 'cutout=' + options.cutout, 'stretch=' + options.stretch, ...(folder ? ['shots=' + resolve(folder)] : [])]]
+    'lang=' + options.lang, 'cutout=' + options.cutout, 'stretch=' + options.stretch, 'text=' + options.text, ...(folder ? ['shots=' + resolve(folder)] : [])]]
   : ['play', 'return'].map(pass => ['--headless', 'res://tests/live_session.tscn', '--', pass]);
 let server;
 try {

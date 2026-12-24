@@ -4,7 +4,6 @@ extends Control
 ## Dựng khung một lần; mỗi lần đảo đổi chỉ gán lại chữ, không chạy theo khung hình.
 
 const RESOURCES: Array[String] = ["gold", "food", "wood", "stone", "crystal", "diamond"]
-const PVE_HQ: int = 3
 const BAG_HQ: int = 2
 const CODEX_HQ: int = 3
 const CRYSTAL_HQ: int = 10
@@ -18,6 +17,7 @@ var _cells: Dictionary[String, Control] = {}
 var _builders: Label
 var _builder_strip: Control
 var _goal: Button
+var _goal_icon: TextureRect
 var _goal_text: Label
 var _badge: PanelContainer
 var _badge_text: Label
@@ -68,17 +68,25 @@ func refresh(state: IslandState) -> void:
 	_builders.text = "%s %d/%d" % [I18n.t("ui.hud.builders"), state.free_builders(), account.builders_owned]
 	_nav.visible = not learning
 	_goal.visible = not learning
-	_pve.visible = account.hq_level >= PVE_HQ
+	_pve.visible = account.hq_level >= TodoRules.PVE_HQ
 	_side.visible = not learning and account.hq_level >= BAG_HQ
 	_codex.visible = account.hq_level >= CODEX_HQ
 	var letters: int = MailRules.unclaimed_count(state, Session.server_now())
 	_mail_badge.visible = letters > 0
 	_mail_count.text = str(letters)
 	_mail_badge.reset_size()
-	var claimable: int = QuestRules.claimable_count(state)
-	_badge.visible = claimable > 0
-	_badge_text.text = str(claimable)
-	_goal_text.text = _goal_line(state)
+	refresh_goal(state)
+
+
+## Việc đáng làm nhất ngay lúc này; hết việc thì nhiệm vụ gần xong nhất. Gọi lại khi có công trình vừa đầy.
+func refresh_goal(state: IslandState) -> void:
+	var todo: Array[TodoRules.Item] = TodoRules.items(state, Session.server_now())
+	var urgent: int = TodoRules.urgent_count(todo)
+	# Một việc thì dòng chữ đã nói đủ; huy hiệu chỉ báo còn việc khác nữa.
+	_badge.visible = urgent > 1
+	_badge_text.text = str(urgent)
+	_goal_icon.texture = Art.texture(QuestScreen.TODO_ICONS[todo[0].kind]) if urgent > 0 else Art.hud("quest")
+	_goal_text.text = TodoRules.title(todo[0], state) if urgent > 0 else _goal_line(state)
 
 
 ## Số tăng thì nảy một nhịp; lần đầu và khi giảm chỉ gán chữ.
@@ -121,7 +129,7 @@ func _build_top() -> void:
 	var names: VBoxContainer = UiKit.column(-6)
 	_name = UiKit.label("", "SceneLabel")
 	_level = UiKit.label("", "SceneLabel")
-	_level.add_theme_font_size_override("font_size", 19)
+	UiKit.sized(_level, 19)
 	names.add_child(_name)
 	names.add_child(_level)
 	names.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -149,18 +157,19 @@ func _build_top() -> void:
 
 func _build_goal() -> void:
 	_goal = UiKit.button("", Router.open.bind("quests"), "TabButton")
-	_goal.custom_minimum_size = Vector2(460, 70)
+	_goal.custom_minimum_size = Vector2(460 * Settings.text_scale, 70)
 	_goal.accessibility_name = I18n.t("ui.hud.side.quest")
 	var line: HBoxContainer = UiKit.row(12)
 	UiKit.fill(line)
 	line.offset_left = 16
 	line.offset_right = -16
 	line.offset_bottom = -5
-	line.add_child(UiKit.image(Art.hud("quest"), 50))
+	_goal_icon = UiKit.image(Art.hud("quest"), 50)
+	line.add_child(_goal_icon)
 	_goal_text = UiKit.label("", "NumberLabel")
 	_goal_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_goal_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_goal_text.add_theme_font_size_override("font_size", 22)
+	UiKit.sized(_goal_text, 22)
 	line.add_child(_goal_text)
 	_badge_text = _badge_label()
 	_badge = _badge_panel(_badge_text)
@@ -193,7 +202,7 @@ func _side_button(id: String) -> Control:
 	var stack: VBoxContainer = UiKit.column(-6)
 	stack.add_child(UiKit.round_button(Art.hud(id), caption, Router.open.bind(id), 80))
 	var text: Label = UiKit.label(caption, "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER)
-	text.add_theme_font_size_override("font_size", 19)
+	UiKit.sized(text, 19)
 	stack.add_child(text)
 	_side.add_child(stack)
 	return stack

@@ -19,6 +19,12 @@ static func label(text: String, variation: String = "", align: HorizontalAlignme
 	return node
 
 
+## Cỡ chữ riêng ngoài theme, vẫn theo cài đặt cỡ chữ.
+static func sized(node: Label, font_size: int) -> Label:
+	node.add_theme_font_size_override("font_size", Settings.scaled(font_size))
+	return node
+
+
 ## Chữ xuống dòng; cần bề rộng tối thiểu để container tính đúng chiều cao.
 static func paragraph(text: String, variation: String = "", width: float = 0.0) -> Label:
 	var node: Label = label(text, variation)
@@ -45,9 +51,9 @@ static func caption(title: String, note: Control) -> VBoxContainer:
 static func small_caption(text: String) -> Label:
 	var node: Label = paragraph(text, "SoftLabel", 84)
 	node.autowrap_mode = TextServer.AUTOWRAP_WORD
-	node.add_theme_font_size_override("font_size", 16)
+	sized(node, 16)
 	node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	node.custom_minimum_size.y = 46
+	node.custom_minimum_size.y = 46 * Settings.text_scale
 	node.max_lines_visible = 2
 	node.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	return node
@@ -309,10 +315,15 @@ static func amounts(values: Dictionary[String, int], state: IslandState = null) 
 	return line
 
 
-static func rewards(list: Array[Reward]) -> HBoxContainer:
-	var line: HBoxContainer = row(14)
+## Phần thưởng nối tiếp, tự xuống dòng. Từ năm món trở lên thì vật phẩm chỉ còn hình và số.
+static func rewards(list: Array[Reward]) -> HFlowContainer:
+	var line: HFlowContainer = HFlowContainer.new()
+	line.add_theme_constant_override("h_separation", 14)
+	line.add_theme_constant_override("v_separation", 4)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for reward: Reward in list:
-		line.add_child(_reward(reward))
+		line.add_child(_reward(reward, list.size() < 5))
 	return line
 
 
@@ -367,13 +378,13 @@ static func reward_name(reward: Reward) -> String:
 	return I18n.t("res." + reward.id)
 
 
-static func _reward(reward: Reward) -> HBoxContainer:
+static func _reward(reward: Reward, named: bool) -> HBoxContainer:
 	var pair: HBoxContainer = row(5)
 	pair.add_child(reward_icon(reward, 32))
 	var text: String = I18n.number(reward.qty)
 	if reward.kind == Reward.Kind.EGG:
 		text = reward_name(reward)
-	elif reward.kind == Reward.Kind.ITEM:
+	elif reward.kind == Reward.Kind.ITEM and named:
 		text = "%s ×%d" % [reward_name(reward), reward.qty]
 	pair.add_child(label(text, "NumberLabel"))
 	return pair

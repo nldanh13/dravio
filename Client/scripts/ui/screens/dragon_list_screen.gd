@@ -4,7 +4,6 @@ extends GameWindow
 
 const TABS: Array[String] = ["active", "all", "preserved"]
 ## Dưới mức này nút cho ăn cả đàn mới có việc để làm.
-const HUNGRY: int = 25
 
 var _tab: String = "active"
 
@@ -57,10 +56,10 @@ func _head(state: IslandState) -> Control:
 	line.add_child(UiKit.spacer())
 	var food: int = 0
 	for dragon: DragonState in state.dragons:
-		if dragon.satiety < HUNGRY:
+		if dragon.satiety < TodoRules.HUNGRY:
 			food += dragon.feed_cost()
 	if food > 0 and _tab != "preserved":
-		line.add_child(UiKit.button(I18n.t("ui.dlist.feed_all", {"food": I18n.number(food)}), Session.send.bind("UI_island_feed_all", "", "")))
+		line.add_child(UiKit.button(I18n.t("ui.dlist.feed_all", {"food": I18n.number(food)}), Session.send.bind(TodoRules.FEED_ALL, "", "")))
 	return line
 
 
@@ -76,7 +75,7 @@ func _card(dragon: DragonState, state: IslandState) -> Control:
 	var traits: HBoxContainer = UiKit.row(8)
 	traits.add_child(UiKit.image(Art.element(dragon.element), 28))
 	var stage: Label = UiKit.label("%s · %s" % [I18n.t("ui.hud.level", {"n": str(dragon.level)}), I18n.t(dragon.age_key())], "SoftLabel")
-	stage.add_theme_font_size_override("font_size", 20)
+	UiKit.sized(stage, 20)
 	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stage.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	traits.add_child(stage)

@@ -73,5 +73,81 @@ func test_production_buffer() -> void:
 	equal(farm.reaches_at(101, 1000), -1, "never above the cap")
 
 
+func test_todo_lists_what_can_be_done_now() -> void:
+	var state: IslandState = _state()
+	state.account.tutorial_done = true
+	state.jobs.clear()
+	state.eggs.clear()
+	state.mail.clear()
+	var now: int = 1_800_000_000
+	var farm: BuildingState = state.building_of_type(IslandState.FARM)
+	if farm == null:
+		farm = BuildingState.new()
+		farm.id = "FARM"
+		farm.type_id = IslandState.FARM
+		farm.level = 1
+		state.buildings.append(farm)
+	for building: BuildingState in state.buildings:
+		building.last_settled_at = now
+		building.carry_milli = 0
+	farm.rate_per_hour_milli = 100_000
+	farm.buffer_cap = 200
+	for dragon: DragonState in state.dragons:
+		dragon.satiety = 100
+	check(_todo(state, now, TodoRules.Kind.HARVEST) == null, "nothing to harvest yet")
+	check(_todo(state, now, TodoRules.Kind.FEED) == null, "nobody is hungry")
+	equal(farm.reaches_at(100, now), now + 3600)
+	check(TodoRules.next_at(state, now) > now, "the next thing has a time")
+	state.dragons[0].satiety = TodoRules.HUNGRY - 1
+	var later: int = now + 3600
+	equal(_todo(state, later, TodoRules.Kind.HARVEST).count, 1)
+	equal(_todo(state, later, TodoRules.Kind.FEED).count, 1)
+	var items: Array[TodoRules.Item] = TodoRules.items(state, later)
+	for i: int in range(1, items.size()):
+		check(items[i].kind > items[i - 1].kind, "one row per kind, most useful first")
+	for item: TodoRules.Item in items:
+		check(not TodoRules.title(item, state).contains("{"), "title of row %d" % item.kind)
+	state.account.tutorial_done = false
+	equal(TodoRules.items(state, later).size(), 0, "the tutorial leads on its own")
+
+
+func test_quest_periods_end_at_utc_midnight() -> void:
+	# 2026-12-24 04:00 UTC là thứ Năm.
+	var now: int = 1_798_084_800
+	equal(Time.get_datetime_string_from_unix_time(QuestRules.resets_at("daily", now)), "2026-12-25T00:00:00")
+	equal(Time.get_datetime_string_from_unix_time(QuestRules.resets_at("weekly", now)), "2026-12-28T00:00:00")
+	equal(Time.get_datetime_string_from_unix_time(QuestRules.resets_at("weekly", QuestRules.resets_at("weekly", now))), "2027-01-04T00:00:00")
+
+
+## Tỷ lệ tương phản WCAG: 4,5 cho chữ thường, 3 cho chữ lớn và chữ trên nút khóa.
+func test_text_stands_out_from_its_background() -> void:
+	for ground: Color in [Palette.PANEL, Palette.RAISED, Palette.SELECTED] as Array[Color]:
+		for ink: Color in [Palette.TEXT, Palette.TEXT_SOFT, Palette.DANGER_TEXT, Palette.SUCCESS_TEXT] as Array[Color]:
+			_contrast(ink, ground, 4.5)
+		for rarity: String in Palette.RARITY:
+			_contrast(Palette.RARITY[rarity], ground, 3.0)
+	for ground: Color in [Palette.BUTTON, Palette.HONEY, Palette.PANEL.darkened(0.03)] as Array[Color]:
+		_contrast(Palette.TEXT, ground, 4.5)
+	_contrast(Palette.TEXT_SOFT, Palette.SHUT, 3.0)
+	_contrast(Palette.TEXT_WOOD, Color(Palette.TOAST, 1.0), 4.5)
+	_contrast(Palette.TEXT_SCENE, Palette.DANGER, 4.5)
+	_contrast(Palette.TEXT_FAINT, Color.WHITE, 4.5)
+	_contrast(Palette.TEXT_WOOD, Palette.WOOD_DARK, 4.5)
+
+
+func _contrast(ink: Color, ground: Color, least: float) -> void:
+	var a: float = ink.srgb_to_linear().get_luminance()
+	var b: float = ground.srgb_to_linear().get_luminance()
+	var ratio: float = (maxf(a, b) + 0.05) / (minf(a, b) + 0.05)
+	check(ratio >= least, "%s on %s is %.2f, needs %.1f" % [ink.to_html(false), ground.to_html(false), ratio, least])
+
+
+static func _todo(state: IslandState, now: int, kind: TodoRules.Kind) -> TodoRules.Item:
+	for item: TodoRules.Item in TodoRules.items(state, now):
+		if item.kind == kind:
+			return item
+	return null
+
+
 func _state() -> IslandState:
 	return IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).state

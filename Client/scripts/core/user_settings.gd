@@ -2,7 +2,10 @@ extends Node
 ## Autoload `Settings`: tùy chọn trên máy này. Không có dữ liệu chơi ở đây.
 
 signal changed
+## Cỡ chữ đổi: thứ đang hiện phải dựng lại vì chữ chiếm chỗ khác.
+signal text_scaled
 
+const TEXT_SCALES: Array[float] = [1.0, 1.15, 1.3]
 const PATH: String = "user://settings.cfg"
 
 var music_volume: float = 0.7
@@ -12,6 +15,10 @@ var vibration: bool = true
 var reduced_motion: bool = false
 ## Tốc độ phát lại trận: 1, 2 hoặc 4.
 var battle_speed: int = 1
+## Cỡ chữ của cả giao diện, một trong [constant TEXT_SCALES].
+var text_scale: float = 1.0
+
+var _font_sizes: Dictionary[String, int] = {}
 
 
 func _ready() -> void:
@@ -23,7 +30,31 @@ func _ready() -> void:
 		vibration = str(file.get_value("audio", "vibration", true)) == "true"
 		reduced_motion = str(file.get_value("display", "reduced_motion", false)) == "true"
 		battle_speed = clampi(int(str(file.get_value("battle", "speed", 1))), 1, 4)
+		set_text_scale(float(str(file.get_value("display", "text_scale", 1.0))))
 		I18n.set_language(str(file.get_value("display", "language", "vi")))
+
+
+## Nhân mọi cỡ chữ của theme, nên màn nào dùng theme cũng đổi theo.
+func set_text_scale(next: float) -> void:
+	next = TEXT_SCALES[maxi(0, TEXT_SCALES.find(next))]
+	if is_equal_approx(next, text_scale):
+		return
+	var theme: Theme = ThemeDB.get_project_theme()
+	if _font_sizes.is_empty():
+		for type: String in theme.get_font_size_type_list():
+			_font_sizes[type] = theme.get_font_size("font_size", type)
+		_font_sizes[""] = theme.default_font_size
+	text_scale = next
+	for type: String in _font_sizes:
+		if type.is_empty():
+			theme.default_font_size = scaled(_font_sizes[type])
+		else:
+			theme.set_font_size("font_size", type, scaled(_font_sizes[type]))
+	text_scaled.emit()
+
+
+func scaled(font_size: int) -> int:
+	return roundi(font_size * text_scale)
 
 
 func save() -> void:
@@ -33,6 +64,7 @@ func save() -> void:
 	file.set_value("audio", "mute_all", mute_all)
 	file.set_value("audio", "vibration", vibration)
 	file.set_value("display", "reduced_motion", reduced_motion)
+	file.set_value("display", "text_scale", text_scale)
 	file.set_value("display", "language", I18n.locale)
 	file.set_value("battle", "speed", battle_speed)
 	file.save(PATH)

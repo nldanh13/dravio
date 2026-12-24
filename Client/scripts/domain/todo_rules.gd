@@ -1,0 +1,139 @@
+class_name TodoRules
+extends RefCounted
+## Việc làm được ngay trên đảo, theo thứ tự đáng làm (S21). Sinh từ ảnh chụp đảo, không hỏi máy chủ.
+
+enum Kind { HARVEST, FEED, HATCH_READY, QUEST, BUILDER, HATCH, PVE, MAIL }
+
+const HARVEST_ALL: String = "UI_island_harvest_all"
+const FEED_ALL: String = "UI_island_feed_all"
+## Rồng dưới mức no này thì làm việc kém, nên được nhắc.
+const HUNGRY: int = 25
+const PVE_HQ: int = 3
+
+## Một dòng việc. Mỗi loại nhiều nhất một dòng.
+class Item extends RefCounted:
+	var kind: Kind
+	var count: int = 0
+	## Mã công trình đáng nâng của dòng thợ rảnh, hoặc mã ải của dòng PvE.
+	var target: String = ""
+	## Tên những thứ dòng này nói tới, rỗng nếu tên việc đã đủ rõ.
+	var detail: String = ""
+
+	func _init(p_kind: Kind, p_count: int, p_target: String = "", p_detail: String = "") -> void:
+		kind = p_kind
+		count = p_count
+		target = p_target
+		detail = p_detail
+
+	## Việc có thứ đang chờ lấy hoặc rồng đang đói. Chỉ những việc này lên huy hiệu.
+	func is_urgent() -> bool:
+		return kind <= Kind.QUEST
+
+
+static func items(state: IslandState, now: int) -> Array[Item]:
+	var out: Array[Item] = []
+	if not state.account.tutorial_done:
+		return out
+	var full: PackedStringArray = []
+	for building: BuildingState in state.buildings:
+		if is_full(building, now):
+			full.append(_name(building))
+	_add(out, Kind.HARVEST, full.size(), "", _list(full))
+	var hungry: PackedStringArray = []
+	for dragon: DragonState in state.dragons:
+		if dragon.satiety < HUNGRY:
+			hungry.append(dragon.display_name(I18n.locale))
+	_add(out, Kind.FEED, hungry.size(), "", _list(hungry))
+	_add(out, Kind.HATCH_READY, HatchRules.ready_count(state, now))
+	_add(out, Kind.QUEST, QuestRules.claimable_count(state))
+	var upgrade: BuildingState = cheapest_upgrade(state)
+	if upgrade != null:
+		_add(out, Kind.BUILDER, 1, upgrade.id)
+	if HatchRules.start_block(state).is_empty():
+		_add(out, Kind.HATCH, state.eggs.size())
+	var stage: PveCatalog.Stage = open_stage(state, now)
+	if stage != null:
+		_add(out, Kind.PVE, stage.number, stage.id, I18n.t("ui.arena." + stage.id))
+	_add(out, Kind.MAIL, MailRules.unclaimed_count(state, now))
+	return out
+
+
+static func urgent_count(list: Array[Item]) -> int:
+	var count: int = 0
+	for item: Item in list:
+		if item.is_urgent():
+			count += 1
+	return count
+
+
+## Đệm đạt nửa sức chứa trở lên, cùng mốc với bong bóng thu hoạch trên đảo.
+static func is_full(building: BuildingState, now: int) -> bool:
+	return building.is_producer() and building.buffer_at(now) * 2 >= building.buffer_cap
+
+
+## Công trình nâng được ngay, rẻ nhất tính theo vàng.
+static func cheapest_upgrade(state: IslandState) -> BuildingState:
+	var best: BuildingState = null
+	var least: int = 0
+	for building: BuildingState in state.buildings:
+		if not BuildRules.upgrade_error(building, state).is_empty():
+			continue
+		var gold: int = Catalog.p1().building(building.type_id).level(building.level + 1).cost.get("gold", 0)
+		if best == null or gold < least:
+			best = building
+			least = gold
+	return best
+
+
+## Ải mới chưa thắng, khi có ít nhất một rồng ra trận được.
+static func open_stage(state: IslandState, now: int) -> PveCatalog.Stage:
+	if state.account.hq_level < PVE_HQ:
+		return null
+	var stage: PveCatalog.Stage = PveRules.next_stage(state)
+	if state.pve.first_wins.has(stage.id):
+		return null
+	for dragon: DragonState in state.dragons:
+		if PveRules.blocked_key(dragon, now).is_empty():
+			return stage
+	return null
+
+
+## Lúc gần nhất có việc mới: đệm đầy một nửa hoặc một việc chạy xong. 0 nếu không có gì đang chạy.
+static func next_at(state: IslandState, now: int) -> int:
+	var next: int = 0
+	for building: BuildingState in state.buildings:
+		var at: int = building.reaches_at((building.buffer_cap + 1) / 2, now)
+		if at > now and (next == 0 or at < next):
+			next = at
+	for job: JobState in state.jobs:
+		if job.end_at > now and (next == 0 or job.end_at < next):
+			next = job.end_at
+	return next
+
+
+static func title(item: Item, state: IslandState) -> String:
+	var n: String = str(item.count)
+	match item.kind:
+		Kind.HARVEST: return I18n.t("ui.todo.harvest", {"n": n})
+		Kind.FEED: return I18n.t("ui.todo.feed", {"n": n})
+		Kind.HATCH_READY: return I18n.t("ui.todo.claim.incubate")
+		Kind.QUEST: return I18n.t("ui.campaign.quests", {"n": n})
+		Kind.BUILDER: return I18n.t("ui.todo.builder", {"building": _name(state.building(item.target))})
+		Kind.HATCH: return I18n.t("ui.todo.hatch", {"n": n})
+		Kind.PVE: return I18n.t("ui.campaign.battle", {"n": n})
+	return I18n.t("ui.todo.mail", {"n": n})
+
+
+static func _add(out: Array[Item], kind: Kind, count: int, target: String = "", detail: String = "") -> void:
+	if count > 0:
+		out.append(Item.new(kind, count, target, detail))
+
+
+static func _name(building: BuildingState) -> String:
+	var def: Catalog.Building = Catalog.p1().building(building.type_id)
+	return I18n.name_of(def.name) if def != null else ""
+
+
+## Ba tên đầu; phần còn lại đã nằm trong con số của dòng.
+static func _list(names: PackedStringArray) -> String:
+	return ", ".join(names.slice(0, 3)) + ("…" if names.size() > 3 else "")

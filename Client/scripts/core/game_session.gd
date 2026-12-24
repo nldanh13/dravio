@@ -14,8 +14,8 @@ enum Link { IDLE, CONNECTING, ONLINE, RECONNECTING, BLOCKED }
 const ENDPOINTS: Array[String] = [
 	"intro.complete_or_skip", "leader.create", "tutorial.find_egg", "tutorial.place_egg", "tutorial.hatch_complete",
 	"tutorial.dragon_seen", "tutorial.build_farm", "tutorial.feed", "tutorial.complete",
-	"UI_building_collect", "UI_building_build", "UI_building_upgrade", "UI_island_harvest_all",
-	"UI_dragon_profile_feed", "UI_island_feed_all", "UI_quest_claim",
+	"UI_building_collect", "UI_building_build", "UI_building_upgrade", TodoRules.HARVEST_ALL,
+	"UI_dragon_profile_feed", TodoRules.FEED_ALL, "UI_quest_claim",
 	HatchRules.START, HatchRules.CLAIM, BreedRules.CONFIRM, RosterRules.MOVE, "visit_dragon_profile",
 	SkillRules.LEARN, SkillRules.EQUIP, SkillRules.UPGRADE,
 	GearRules.EQUIP, GearRules.UNEQUIP, GearRules.PRESET, GearRules.ENHANCE,

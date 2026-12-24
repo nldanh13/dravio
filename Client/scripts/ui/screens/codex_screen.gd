@@ -76,7 +76,7 @@ func _cell(species: Catalog.Species, state: IslandState) -> Control:
 			art.modulate = Color(0.6, 0.55, 0.5, 0.75)
 		content.add_child(art)
 	var title: Label = UiKit.label(_name(species, status), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER)
-	title.add_theme_font_size_override("font_size", 17)
+	UiKit.sized(title, 17)
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.custom_minimum_size.x = 96
 	content.add_child(title)

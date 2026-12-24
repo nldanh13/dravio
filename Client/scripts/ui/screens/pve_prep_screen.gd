@@ -118,7 +118,7 @@ func _slot(slot: int, dragon: DragonState, now: int) -> Control:
 	level.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	level.offset_top = -30
 	level.offset_bottom = -4
-	level.add_theme_font_size_override("font_size", 20)
+	UiKit.sized(level, 20)
 	button.add_child(level)
 	return button
 
@@ -175,7 +175,7 @@ func _roster_row(dragon: DragonState, now: int) -> Control:
 		var why: Label = UiKit.paragraph(I18n.t(reason), "ErrorLabel", 150)
 		why.size_flags_horizontal = Control.SIZE_SHRINK_END
 		why.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		why.add_theme_font_size_override("font_size", 19)
+		UiKit.sized(why, 19)
 		line.add_child(why)
 	else:
 		var against: int = PveRules.matchup(dragon, _stage.main_enemy())
