@@ -20,12 +20,14 @@ Các lệnh dưới đây dùng mã của PR tương ứng. Xem [ADR 0015](../ad
 
 | Mốc | Nhánh kiểm thử | Cách kiểm tra |
 |---|---|---|
-| 1 | [#426 · Tách P1](https://github.com/nldanh13/wingstolight/pull/426) | Chạy `node Client/tools/check-live.mjs --p1` rồi thêm `--ui` để thử thao tác chạm. Kiểm cả `--room-p1` và `--island-p1` trong IslandServer.Tests. |
+| 1 | [#426 · Tách P1](https://github.com/nldanh13/wingstolight/pull/426) | Chạy `node Client/tools/check-live.mjs --p1` rồi thêm `--ui` để thử thao tác chạm. Kiểm tra hồ sơ có nguyên tố, ẩn tính cách và tiến hóa trên đảo P1 mới. Thử cả `--room-p1` và `--island-p1` trong IslandServer.Tests. |
 | 2 | [#432 · Xây và nối lại](https://github.com/nldanh13/wingstolight/pull/432) | Xem ca hủy công trình trong `FeaturePauseTests` và phần xem trước khoản hoàn trong `test_research.gd`. |
 | 2 | [#441 · Giờ thu hoạch](https://github.com/nldanh13/wingstolight/pull/441) | Mở lại bảng giữa kỳ sản xuất. Kiểm tra giây đầu tiên đạt nửa đệm và đầy đệm trong `test_rules.gd` và `BuildingTests`. |
 | 3 | [#428 · Kho trứng và nhận rồng](https://github.com/nldanh13/wingstolight/pull/428) | Đối chiếu ba thứ tự trứng trong `HatchTests` và `test_dragon_rules.gd`. Xem ca giữ chỗ và nhận lại cùng ID sau khi mở đảo trong `OfflineCatchUpTests`. |
+| 3 | [#445 · Cho ăn thủ công](https://github.com/nldanh13/wingstolight/pull/445) | Trong `test_manual_feed.gd`, thử khi thiếu một đơn vị và khi vừa đủ ở cả ba độ tuổi. Trong `DemoGrowthTests`, kiểm tra báo giá cũ bị từ chối nếu rồng đói thêm hoặc lớn lên trước khi lệnh tới nơi. |
 | 4 | [#430 · PvE](https://github.com/nldanh13/wingstolight/pull/430) | Chạy `node Client/tools/check-p1-battle.mjs` để đánh và xem lại sau khi khởi động lại. |
 | 5 | [#437 · Chuyển ứng dụng](https://github.com/nldanh13/wingstolight/pull/437) | Chạy `node Client/tools/check-pause-resume.mjs` để mô phỏng tạm dừng khi lệnh chưa có biên nhận. Kiểm tra cùng UID và một biên nhận sau khi quay lại. |
+| 5 | [#442 · Âm hiệu và rung](https://github.com/nldanh13/wingstolight/pull/442) | Dùng `test_audio.gd` để mô phỏng biên nhận đến muộn sau khi tạm dừng. Trên điện thoại, nghe và kiểm tra rung khi bấm Home, quay lại và thực hiện thao tác mới. |
 | 5 | [#431 · Android](https://github.com/nldanh13/wingstolight/pull/431) | Chạy `node --test Client/tools/tests/android-trial.test.mjs`, sau đó thử P1 trên máy thật theo [hướng dẫn](../../Client/tools/ANDROID-TRIAL-LQA.md) ở nhánh đó. Cần kiểm tra cả hai ảnh và phản hồi đầu tiên của phiên mới. |
 
 Chuẩn bị máy chủ và client theo [hướng dẫn Godot](../../Client/README.md). Chạy các bộ kiểm thử liên quan trên nhánh của từng PR.
@@ -38,8 +40,10 @@ Chuẩn bị máy chủ và client theo [hướng dẫn Godot](../../Client/READ
 
 Ghi điều kiện đầu vào, thao tác, kết quả mong đợi và thực tế, ca thử trước và sau sửa. Với lỗi gửi lại lệnh, đối chiếu ID, số thứ tự, biên nhận, trạng thái đảo và tài sản. Với ca cần thiết bị hay công cụ chưa có, ghi phần còn thiếu và kiểm tra phần độc lập.
 
+**Thử mất phản hồi ở mốc 2.** Lệnh bị từ chối cũng có thể tăng số thứ tự và xóa tệp chờ. Trong #426, `live_session.gd` giữ lại phản hồi đầu tiên sau khi máy chủ chấp nhận lệnh nhận thưởng rồi ngắt mạng. Sau khi kết nối lại, kiểm tra cùng UID, cùng mã yêu cầu, cùng thời điểm quyết toán, một biên nhận cuối và số vàng tăng đúng một lần theo phần thưởng trong catalog.
+
 ## Cảnh đảo
 
-[PR #439](https://github.com/nldanh13/wingstolight/pull/439) kiểm tra chỗ đứng và lối đi trong `test_island_life.gd`. Lấp dần các ô quanh công trình để phát hiện hai rồng đứng trùng nhau. Thử cùng điểm đầu và đích trước khi lát, sau khi lát và sau khi gỡ đường.
+[PR #439](https://github.com/nldanh13/wingstolight/pull/439) kiểm tra chỗ đứng và lối đi trong `test_island_life.gd`. Lấp dần các ô quanh công trình để phát hiện hai rồng đứng trùng nhau. Thử cùng điểm đầu và đích trước khi lát, sau khi lát và sau khi gỡ đường. Chặn hai lối ra ở góc đảo rồi mở lại để kiểm tra rồng con không đi xuyên vật cản và giữ khoảng cách khi theo mẹ.
 
 Xem [PR cảnh đảo #392](https://github.com/nldanh13/wingstolight/pull/392) trước khi nhận việc. Kiểm tra độ rõ của lưới khi đặt công trình, mặt đất, biển và cây ở cùng góc máy, mức zoom và kích thước khung hình. Đăng ảnh so sánh trong PR riêng khi có thể chụp. Giữ nguyên vị trí ô xây và vùng chạm.
