@@ -182,6 +182,39 @@ func test_child_walks_behind_and_family_sleeps_together() -> void:
 		herd[id].free()
 
 
+func test_child_needs_a_clear_path_and_stops_short_on_a_short_walk() -> void:
+	var state: IslandState = IslandState.new()
+	var paths: IslandPaths = IslandPaths.new()
+	paths.refresh(state)
+	var corner: Vector2i = LandRules.area(state).position
+	var herd: Dictionary[String, DragonView] = {}
+	var child: DragonView = DragonView.new(_dragon("child"), RoadView.middle(corner), paths, herd)
+	var mum: DragonView = DragonView.new(_dragon("mum"), child.home + Vector3.RIGHT * 2, paths, herd)
+	Settings.add_child(child)
+	Settings.add_child(mum)
+	var way: PackedVector3Array = paths.route(mum.position, mum.position + Vector3.RIGHT)
+	equal(way.size(), 1, "one step for the leader")
+	# Chặn hai lối ra ở góc đảo. Rồng mẹ vẫn đi được, con không thể tới chỗ mẹ.
+	for offset: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+		paths._grid.set_point_solid(corner + offset)
+		paths._solid[corner + offset] = true
+	check(paths.route(child.position, mum.position).is_empty(), "no path out of the corner")
+	check(not child._follow(mum, way, 1.0, DragonView.BEHIND, child._pause), "cannot start a chase through a wall")
+	if child._is_walking():
+		child._walk.custom_step(60.0)
+	equal(child.position, child.home, "stays on its side of the wall")
+	# Mở lại lối ra. Mẹ đi một ô nên con phải dừng trước cả chỗ mẹ vừa đứng.
+	paths.refresh(state)
+	child.position = child.home
+	check(not child._follow(mum, way, 1.0, 3.0, child._pause), "stays put if the whole route fits in the gap")
+	check(child._follow(mum, way, 1.0, DragonView.BEHIND, child._pause), "joins after the path opens")
+	if child._is_walking():
+		child._walk.custom_step(60.0)
+	equal(child.position, way[-1] - Vector3.RIGHT * DragonView.BEHIND, "keeps the gap on the first segment")
+	child.free()
+	mum.free()
+
+
 func test_personality_only_shapes_behaviour() -> void:
 	var dragon: DragonState = _dragon("one")
 	equal(TemperRules.level(dragon, "activity"), TemperRules.MIDDLE, "unknown is the middle")

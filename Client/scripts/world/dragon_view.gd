@@ -322,7 +322,8 @@ func _play_chase() -> bool:
 	if way.is_empty():
 		return false
 	var pace: float = minf(_speed(), friend._speed()) * CHASE
-	friend._follow(self, way, pace, BEHIND, friend._rejoice.bind(self))
+	if not friend._follow(self, way, pace, BEHIND, friend._rejoice.bind(self)):
+		return false
 	_go(way, pace, _rejoice.bind(friend))
 	return true
 
@@ -334,19 +335,28 @@ func _rejoice(friend: DragonView) -> void:
 	_wait()
 
 
-## Đi đúng đường của [param leader], dừng lại phía sau một quãng [param gap].
-func _follow(leader: DragonView, way: PackedVector3Array, pace: float, gap: float, then: Callable) -> void:
+## Đi theo [param leader], dừng cách [param gap]. Không khởi hành nếu bị chặn hoặc đã đủ gần.
+func _follow(leader: DragonView, way: PackedVector3Array, pace: float, gap: float, then: Callable) -> bool:
 	var trail: PackedVector3Array = _paths.route(position, leader.position)
+	if trail.is_empty():
+		return false
 	trail.append_array(way)
 	var spare: float = gap
-	while trail.size() > 1 and trail[-1].distance_to(trail[-2]) <= spare:
-		spare -= trail[-1].distance_to(trail[-2])
+	# route() bỏ điểm xuất phát. Tính cả đoạn đầu từ chỗ đang đứng.
+	while not trail.is_empty():
+		var previous: Vector3 = trail[-2] if trail.size() > 1 else position
+		var length: float = trail[-1].distance_to(previous)
+		if length > spare:
+			trail[-1] = trail[-1].move_toward(previous, spare)
+			break
+		spare -= length
 		trail.remove_at(trail.size() - 1)
-	if trail.size() > 1:
-		trail[-1] = trail[-1].move_toward(trail[-2], spare)
+	if trail.is_empty():
+		return false
 	_halt()
 	_model.rest = &"idle"
 	_go(trail, pace, then, maxf(0.0, gap - position.distance_to(leader.position)) / pace)
+	return true
 
 
 ## Có bạn đứng ngay đó thì chọn chỗ khác, khỏi chồng lên nhau.
