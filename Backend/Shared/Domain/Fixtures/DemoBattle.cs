@@ -28,6 +28,7 @@ namespace Dravio.Domain.Fixtures
             public string DodgeSkill;
             public Move Reflect;
             public bool Boss;
+            public int Resist; // D12 research, against every element
             public Unit Target;
             public readonly List<Move> Moves = new List<Move>();
             public bool Enemy => Id == "enemy";
@@ -46,6 +47,7 @@ namespace Dravio.Domain.Fixtures
         uint seed;
         int tick;
         const int Hz = ReplayPresenter.TicksPerSecond;
+        const int MaxResist = 60; // D24.34
 
         public DemoBattle(BattleOutcome result, P1Rules rules, uint battleSeed)
         {
@@ -158,6 +160,7 @@ namespace Dravio.Domain.Fixtures
                 // D12 combat research, before skill multipliers.
                 u.Power += (int)((long)u.Power * island.Research.Total("dragon_attack") / 100);
                 u.Armor += (int)((long)u.Armor * island.Research.Total("dragon_defense") / 100);
+                u.Resist = island.Research.Total("element_resistance");
                 for (int i = 1; i <= SkillCatalog.SlotsAt(level); i++)
                 {
                     var sk = d.Skills.Find(k => k.Slot == i);
@@ -305,7 +308,7 @@ namespace Dravio.Domain.Fixtures
             }
             var hit = Record(u, target, skill?.Def.Id);
             int multiplier = rules.Pve.FactorPercent(u.Element, target.Element);
-            int resistance = u.Element == target.Element ? Catalog.PrimaryResist : 0;
+            int resistance = Math.Min(MaxResist, (u.Element == target.Element ? Catalog.PrimaryResist : 0) + target.Resist);
             int elemental = (100 - Catalog.ElementShare) * 10000 + Catalog.ElementShare * multiplier * (100 - resistance);
             hit.Counter = multiplier > 100;
             hit.Crit = Critical();

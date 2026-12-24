@@ -76,7 +76,8 @@ internal static class ResearchTests
             Send(ResearchState.StartEndpoint, Node("TEC_001", 1), "LEVEL_INVALID");
             Send(ResearchState.StartEndpoint, Node("TEC_001", 3), "LEVEL_INVALID");
             Send(ResearchState.StartEndpoint, Node("TEC_013", 1), "HQ_LOCKED");
-            Send(ResearchState.StartEndpoint, Node("TEC_012", 1), "FEATURE_LOCKED"); // no effect in the game yet
+            Send(ResearchState.StartEndpoint, Node("TEC_012", 1), "FEATURE_LOCKED"); // cargo, while expeditions are off
+            Send(ResearchState.StartEndpoint, Node("TEC_011", 1), "FEATURE_LOCKED"); // no effect in the game yet
             Send(ResearchState.StartEndpoint, Node("TEC_999", 1), "TARGET_INVALID");
             Send(ResearchState.StartEndpoint, Node("TEC_002", 1, 1), "TARGET_INVALID"); // second slot is a node, never for sale
             Send(ResearchState.QueueEndpoint, Node("TEC_002", 1), "NOT_READY");
@@ -142,6 +143,38 @@ internal static class ResearchTests
             Require(Farm().RatePerHourMilli == (long)Math.Round(BuildingCatalog.P1.Get("BLD_004").Level(Farm().Level).RatePerHour * 1000) * 105 / 100,
                 "a level-up keeps the bonus");
 
+            // Nests: one more per node, and eggs started from now on hatch faster.
+            Require(reply.State.HatchSlots == 1, "one nest to begin with");
+            reply.State.Research.Levels["TEC_005"] = 3;
+            reply.State.Research.Levels["TEC_016"] = 1;
+            reply.State.Research.Levels["TEC_028"] = 2;
+            At(now + 1);
+            Require(reply.State.HatchSlots == 2 && View(reply).HatchSlots == 2, "second nest");
+            reply.State.Eggs.Clear();
+            reply.State.Jobs.RemoveAll(j => j.Kind == JobKind.Incubate);
+            foreach (string id in new[] { "one", "two" })
+                reply.State.Eggs.Add(new EggState { Id = id, SpeciesId = "DRG_001", Rarity = "common", ReceivedAt = now });
+            long hatch = HatchPresenter.HatchSeconds(reply.State.Eggs[0], P1Rules.Default);
+            foreach (string id in new[] { "one", "two" })
+            {
+                Send(HatchPresenter.StartEndpoint, $"egg_id={id}&slot_id=1&preview_id=pv_{id}");
+                Require(reply.Receipt.StartedJob.EndAt - now == (hatch * 100 + 109) / 110, "hatch speed");
+            }
+            Require(reply.State.FreeNests == 0, "both nests busy");
+
+            // Resistance: the same fight, seed and team lasts longer on our side.
+            int Damage()
+            {
+                var fight = new BattleOutcome { StageId = "PVE_005" };
+                fight.Team.Add(dragon.Id);
+                Require(new DemoBattle(fight, P1Rules.Default, 7u).Run(reply.State, P1Rules.Default.Pve.Get("PVE_005"),
+                    new[] { dragon.Id, null, null, null, null }, PvePresenter.Tactics[0]), "battle runs");
+                return fight.Log.Where(e => e.Target == dragon.Id && !e.Heal).Take(5).Sum(e => (int)e.Amount);
+            }
+            int bare = Damage();
+            reply.State.Research.Levels["TEC_018"] = 3;
+            Require(Damage() < bare, "element resistance");
+
             // Switching the feature off stops new research, never takes earned effects away.
             long earned = Farm().RatePerHourMilli;
             Reopen(false);
@@ -159,7 +192,8 @@ internal static class ResearchTests
         var all = ResearchCatalog.P2.All;
         Require(all.Count == 52 && all.All(t => t.Levels.Length is 1 or 3), "52 nodes");
         var playable = all.Where(t => t.Playable).Select(t => t.Id).ToHashSet();
-        Require(playable.SetEquals(new[] { "TEC_001", "TEC_002", "TEC_003", "TEC_004", "TEC_008", "TEC_009", "TEC_013", "TEC_022", "TEC_050" }),
+        Require(playable.SetEquals(new[] { "TEC_001", "TEC_002", "TEC_003", "TEC_004", "TEC_008", "TEC_009", "TEC_013", "TEC_022", "TEC_050",
+            "TEC_005", "TEC_007", "TEC_012", "TEC_016", "TEC_018", "TEC_028", "TEC_037" }),
             "nodes that change the game: " + string.Join(", ", playable));
         Require(!BuildingCatalog.P1.All.Any(d => d.TypeId == ResearchCatalog.AcademyType), "P1 building list is unchanged");
         // D12-Detail §3.2 example: 76.8 minutes, academy 9, older era = 66% off.

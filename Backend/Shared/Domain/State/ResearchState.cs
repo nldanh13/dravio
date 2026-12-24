@@ -58,6 +58,13 @@ namespace Dravio.Domain.State
             return speed == 0 ? seconds : (seconds * 100 + 99 + speed) / (100 + speed);
         }
 
+        /// <summary>Eggs already in a nest keep the time they started with.</summary>
+        public long HatchSeconds(long seconds)
+        {
+            int speed = Total("hatch_speed");
+            return speed == 0 ? seconds : (seconds * 100 + 99 + speed) / (100 + speed);
+        }
+
         public static int Era(int hq)
         {
             int era = 1;
@@ -114,6 +121,9 @@ namespace Dravio.Domain.State
             var tech = Catalog.Get(id);
             if (tech == null) return "TARGET_INVALID";
             if (!tech.Playable) return "FEATURE_LOCKED";
+            // Expedition research is worth nothing on a server where nobody can fly out.
+            if (!s.World.Enabled && Array.Exists(tech.Effects, e => e.Stat.StartsWith("expedition_", StringComparison.Ordinal)))
+                return "FEATURE_LOCKED";
             if (!Number(args, "level", out int level)) return "LEVEL_INVALID";
             bool queue = endpoint == QueueEndpoint;
             if (queue ? slot.QueuedId != null : !slot.Idle) return queue ? "QUEUE_FULL" : "SLOT_BUSY";
@@ -223,10 +233,11 @@ namespace Dravio.Domain.State
             b.LastSettledAt = at;
         }
 
-        /// <summary>Rewrites rate and buffer from the building level plus research. Safe to repeat; building level-ups write the plain values.</summary>
+        /// <summary>Rewrites nests, rate and buffer from the building level plus research. Safe to repeat; building level-ups write the plain values.</summary>
         internal void Refresh(IslandState s)
         {
             if (Levels.Count == 0) return;
+            s.HatchSlots = SpeciesCatalog.HatchSlotsP1 + Total("hatch_slots");
             int hours = Total("production_buffer");
             foreach (var b in s.Buildings)
             {

@@ -23,6 +23,40 @@ namespace Dravio.Tests
             return s;
         }
 
+        [Test]
+        public void Research_slows_hunger_and_speeds_rest_without_losing_short_ticks()
+        {
+            var ticking = Island(out var a, energy: 0);
+            var jumping = Island(out var b, energy: 0);
+            foreach (var s in new[] { ticking, jumping })
+            {
+                s.Research.Levels["TEC_005"] = 3; // hunger -15%
+                s.Research.Levels["TEC_007"] = 3; // rest +15%
+            }
+            for (int i = 1; i <= 4 * Hour; i++) DemoGrowth.Advance(ticking, Now + i);
+            DemoGrowth.Advance(jumping, Now + 4 * Hour);
+            Assert.AreEqual((b.Satiety, b.Energy, b.Age), (a.Satiety, a.Energy, a.Age));
+            Assert.AreEqual(69, a.Energy, "15 points an hour plus 15%");
+            for (int i = 1; i <= 16; i++) DemoGrowth.Advance(ticking, Now + (4 + i) * Hour);
+            Assert.AreEqual(83, a.Satiety, "17 points in 20 hours instead of 20");
+        }
+
+        [Test]
+        public void Growth_research_shortens_the_stage_already_running()
+        {
+            var s = Island(out var d);
+            DemoGrowth.Advance(s, Now + 4300);
+            s.Research.Levels["TEC_028"] = 3; // 5400 s / 1.15, minus the well-fed 10% = 4226 s
+            DemoGrowth.Advance(s, Now + 4301);
+            Assert.AreEqual(AgeStage.Juvenile, d.Age);
+            long next = DemoGrowth.NextAt(d);
+            Assert.That(next - Now - 4300, Is.InRange(25356, 25358), "32400 s / 1.15, minus 10%");
+            DemoGrowth.Advance(s, next - 1);
+            Assert.AreEqual(AgeStage.Juvenile, d.Age);
+            DemoGrowth.Advance(s, next);
+            Assert.AreEqual(AgeStage.Adult, d.Age);
+        }
+
         [TestCase("DRG_001", 4860, 29160)]
         [TestCase("DRG_006", 6480, 38880)]
         [TestCase("DRG_011", 9720, 58320)]
