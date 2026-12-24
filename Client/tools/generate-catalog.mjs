@@ -239,6 +239,7 @@ const catalog = {
     if (r.era !== i + 1 || strings['ui.road.name.' + r.era]?.[0] !== r.name_vi) throw Error('Name of ' + r.id);
     return r.cost.gold;
   }),
+  layouts: { hq: source('island_rules.json').layout_slots_unlock_hq, cooldown: source('island_rules.json').layout_switch_cooldown_seconds },
   // Chờ mở trong manifest nên đọc thẳng tệp nguồn; máy chủ chỉ bán khi có cờ.
   decorations: source('decorations.json').map(d => {
     if (strings['ui.decor.name.' + d.id]?.[0] !== d.name_vi) throw Error('Name of ' + d.id);

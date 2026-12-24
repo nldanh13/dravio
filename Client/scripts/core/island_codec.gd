@@ -79,7 +79,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (30 if kind == KIND_STATE else 2):
+	if version < 1 or version > (31 if kind == KIND_STATE else 2):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -268,7 +268,37 @@ static func _island(r: WireReader, version: int) -> IslandState:
 				young.catalyst_cut = cut
 	if version >= 27:
 		_festival(r, s.festival, version)
+	if version >= 31:
+		_layouts(r, s)
 	return s
+
+
+static func _layouts(r: WireReader, s: IslandState) -> void:
+	s.layouts_enabled = r.flag()
+	s.layout_active = r.i32()
+	s.layout_switched_at = r.i64()
+	for i: int in r.count():
+		if r.failed:
+			return
+		var slot: int = r.text().to_int()
+		var plan: LayoutRules.Plan = LayoutRules.Plan.new()
+		var cells: Dictionary[String, int] = r.map_i32()
+		for id: String in cells:
+			plan.buildings[id] = Vector2i(cells[id] / Catalog.ISLAND_SIZE, cells[id] % Catalog.ISLAND_SIZE)
+		var road: PackedByteArray = Marshalls.base64_to_raw(r.text())
+		r.check(slot >= 1 and slot <= LayoutRules.count() and slot != s.layout_active and road.size() % 3 == 0)
+		if r.failed:
+			return
+		for at: int in range(0, road.size(), 3):
+			plan.roads[Vector2i(road[at], road[at + 1])] = road[at + 2]
+		for j: int in r.count():
+			var corner: PackedStringArray = r.text().split(":")
+			var type_id: String = r.text()
+			r.check(corner.size() == 2 and Catalog.p1().decoration(type_id) != null)
+			if r.failed:
+				return
+			plan.decor[Vector2i(corner[0].to_int(), corner[1].to_int())] = type_id
+		s.layout_plans[slot] = plan
 
 
 static func _festival(r: WireReader, f: FestivalRules.Book, version: int) -> void:
