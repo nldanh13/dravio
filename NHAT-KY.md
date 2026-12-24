@@ -24,6 +24,12 @@
 - Tab Di truyền có nút Xem phả hệ, vẽ ông bà, bố mẹ và con.
 - Chưa nhận được thưởng thành tựu hay đeo danh hiệu vì hợp đồng P1 chưa có lệnh. Không đổi luật chơi, API hay GameData. Chưa xem trên điện thoại thật.
 
+## 24/12/2026 · Quay lại đảo và xem nhanh
+
+- Vắng hơn bốn giờ, đảo mở ra với hộp "Khi bạn vắng mặt": công trình đầy hàng, việc đã xong, rồng đói, và nút Thu hoạch tất cả.
+- Chạm thanh tài nguyên để xem số chính xác và đường tới Kho. Hồ sơ rồng có nút sang con trước, con sau; rồng non có lời giải thích cách lớn nhanh.
+- Máy ghi lần mở đảo gần nhất trong `user://visit.cfg`, chỉ để kể lại. Không đổi luật chơi, API hay GameData. Chưa xem trên điện thoại thật.
+
 ## 24/12/2026 · Bố trí lại nút và thông tin
 
 - Màn Xây, Rồng, Lai tạo, Chế tạo và hồ sơ rồng hiện tài nguyên đang có ở thanh tiêu đề. Đang xây thì ô Thợ trên đảo kèm giờ xong sớm nhất.
