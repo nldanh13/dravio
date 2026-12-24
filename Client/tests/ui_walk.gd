@@ -196,6 +196,7 @@ func _screens() -> void:
 		_fail("Dragging did not move the camera")
 	await _pinch()
 	await _shot("zoomed")
+	await _double_tap()
 
 
 ## Đổi mức hình bằng cú chạm phải tới được cảnh 3D ngay.
@@ -931,14 +932,17 @@ func _move_farm(farm: BuildingState) -> void:
 	for keep: bool in [false, true] as Array[bool]:
 		Router.clear()
 		await _wait(0.3)
-		await _tap_view("BLD_004")
-		await _wait(0.4)
-		if _find(_is_button.bind(I18n.t("ui.godot.move"))) == null:
+		var middle: Vector3 = Vector3(goal.x + def.footprint / 2.0, 0, -(goal.y + def.footprint / 2.0))
+		if not keep:
+			await _carry_farm(farm, middle)
+		else:
 			await _tap_view("BLD_004")
 			await _wait(0.4)
-		await _press(I18n.t("ui.godot.move"))
-		await _wait(0.6)
-		var middle: Vector3 = Vector3(goal.x + def.footprint / 2.0, 0, -(goal.y + def.footprint / 2.0))
+			if _find(_is_button.bind(I18n.t("ui.godot.move"))) == null:
+				await _tap_view("BLD_004")
+				await _wait(0.4)
+			await _press(I18n.t("ui.godot.move"))
+			await _wait(0.6)
 		await _tap(get_viewport().get_camera_3d().unproject_position(middle))
 		await _wait(0.3)
 		await _shot("move_farm")
@@ -951,6 +955,32 @@ func _move_farm(farm: BuildingState) -> void:
 		if view.position.distance_to(Vector3(now.x + def.footprint / 2.0, 0, -(now.y + def.footprint / 2.0))) > 0.01:
 			_fail("The farm is drawn where it does not stand")
 	await _shot("moved_farm")
+
+
+## Giữ nông trại nửa giây rồi kéo: ngang qua Nhà chính thì báo lý do, tới chỗ trống thì đặt được.
+func _carry_farm(farm: BuildingState, goal: Vector3) -> void:
+	var camera: IslandCamera = get_viewport().get_camera_3d()
+	var hall: BuildingState = Session.state.building_of_type(IslandState.HQ)
+	camera.focus_on(DecorView.middle(Vector2i(farm.x, farm.y), 3), 70.0)
+	await _wait(0.8)
+	var from: Vector2 = camera.unproject_position(DecorView.middle(Vector2i(farm.x, farm.y), 3) + Vector3(0, 0.5, 0))
+	_touch(0, from, true)
+	await _wait(0.7)
+	var card: BottomCard = _find(func(node: Node) -> bool: return node is BottomCard)
+	if not camera.placing:
+		_fail("Holding the farm did not lift it")
+	for stop: Vector3 in [DecorView.middle(Vector2i(hall.x, hall.y), 4), goal] as Array[Vector3]:
+		var to: Vector2 = camera.unproject_position(stop) - IslandCamera.LIFT
+		for i: int in 8:
+			_move(0, from.lerp(to, i / 8.0), from.lerp(to, (i + 1) / 8.0))
+			await get_tree().process_frame
+		from = to
+		await _wait(0.3)
+		await _shot("carry_blocked" if stop != goal else "carry_free")
+		if card.blocked.is_empty() != (stop == goal):
+			_fail("Wrong reason under the farm: " + card.blocked)
+	_touch(0, from, false)
+	await _wait(0.2)
 
 
 ## Giao rồng giúp nông trại, xem trong hồ sơ, đặt tên cho nó rồi gọi về.
@@ -2154,6 +2184,27 @@ func _drag(from: Vector2, to: Vector2) -> void:
 		await get_tree().process_frame
 	_touch(0, to, false)
 	await get_tree().process_frame
+
+
+## Chạm đúp vào đất trống đổi mức thu phóng; góc nhìn được giữ cho lần mở sau.
+func _double_tap() -> void:
+	var camera: IslandCamera = get_viewport().get_camera_3d()
+	camera.focus_on(IslandCamera.CENTER, IslandCamera.START_DISTANCE)
+	await _wait(0.8)
+	var spot: Vector2 = Vector2.ZERO
+	for x: int in range(200, 1000, 40):
+		if camera._target_at(Vector2(x, 300)) == null:
+			spot = Vector2(x, 300)
+			break
+	var before: float = camera.distance()
+	# Bốn sự kiện đi cùng một khung, vì khung hình phần mềm có thể chậm hơn nhịp chạm đúp.
+	for pressed: bool in [true, false, true, false] as Array[bool]:
+		_touch(0, spot, pressed)
+	await _wait(0.8)
+	if camera.distance() >= before:
+		_fail("A double tap did not zoom in")
+	camera.focus_on(IslandCamera.CENTER, IslandCamera.START_DISTANCE)
+	await _wait(0.8)
 
 
 func _pinch() -> void:
