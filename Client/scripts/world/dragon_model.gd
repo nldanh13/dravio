@@ -13,12 +13,22 @@ const FAMILY_SIZE: PackedFloat32Array = [1.0, 1.1, 1.25, 1.12, 1.02, 1.12]
 
 ## Chiều cao tới đỉnh đầu, tính cả cỡ theo tuổi.
 var height: float
-## Dáng trở về sau mỗi chuyển động: idle, sleep hoặc work.
+## Từ gốc tới chỗ nhô ra trước nhất, để hai con cụng mũi mà không chồng lên nhau.
+var reach: float
+## Dáng trở về sau mỗi chuyển động: idle và hai kiểu đứng theo tính cách, sleep, sleep_left, sleep_right hoặc work.
 var rest: StringName = &"idle":
 	set(value):
 		rest = value
-		if is_node_ready():
+		if not is_node_ready():
+			return
+		if _is_acting():
+			# Đang chào hay nhảy mừng dở thì làm nốt đã.
+			_player.clear_queue()
+			_player.queue(rest)
+		else:
 			_apply_motion()
+## Nhịp thở lúc đứng yên, theo tính cách.
+var calm: float = 1.0
 ## Đứng im hẳn để chụp ảnh.
 var still: bool = false
 var _player: AnimationPlayer
@@ -35,6 +45,7 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	skeleton.set_bone_pose_scale(skeleton.find_bone("head"), Vector3.ONE * AGE_HEAD[age])
 	var body: MeshInstance3D = skeleton.get_node("Body")
 	height = body.mesh.get_aabb().end.y * model.scale.y
+	reach = body.mesh.get_aabb().end.z * model.scale.z
 	EvolvedLook.dress(skeleton, body, Catalog.p1().evolution(form))
 	_look = GeneLook.dress(skeleton, body, id, genes)
 	_player = model.get_node("Clips")
@@ -56,7 +67,17 @@ func _ready() -> void:
 	_apply_motion()
 
 
-## Clip: idle, walk, sleep, work, eat, happy, attack (chạm đòn ở 0,5 s), hit, defeat. Clip không lặp tự về [member rest], trừ defeat.
+func duration(clip: StringName) -> float:
+	return _player.get_animation(clip).length
+
+
+## Đang diễn một clip không lặp.
+func _is_acting() -> bool:
+	return not Settings.reduced_motion and _player.is_playing() and _player.current_animation != "defeat" \
+			and _player.get_animation(_player.current_animation).loop_mode == Animation.LOOP_NONE
+
+
+## Clip: tên trong tools/models/dragon_clips.gd; attack chạm đòn ở 0,5 s. Clip không lặp tự về [member rest], trừ defeat.
 ## [param rate] là tốc độ phát. Khi giảm chuyển động chỉ còn đổi sang tư thế gục, hoặc tư thế của [member rest].
 func play(clip: StringName, rate: float = 1.0) -> void:
 	if Settings.reduced_motion and clip != &"defeat":
@@ -73,8 +94,10 @@ func play(clip: StringName, rate: float = 1.0) -> void:
 
 ## Gen hiệu ứng chỉ sáng lúc rồng thong thả (species_phenotypes: idle_signature_only).
 func _on_clip(clip: String) -> void:
+	var idle: bool = clip.begins_with("idle") or clip.is_empty()
+	_player.speed_scale = calm if idle else 1.0
 	if _look != null:
-		_look.set_shader_parameter(&"glowing", clip == "idle" or clip.is_empty())
+		_look.set_shader_parameter(&"glowing", idle)
 
 
 func _apply_motion() -> void:

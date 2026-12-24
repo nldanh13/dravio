@@ -61,7 +61,7 @@ node Client/tools/check-toolchain.mjs                         # đúng phiên b�
 
 ## Sửa hình rồng và công trình
 
-Màu, sừng, đuôi của từng loài nằm ở `tools/models/dragon_specs.gd`, nét riêng (bờm, mang, cần đèn...) vẽ ở `tools/models/dragon_features.gd`; công trình ở `tools/models/building_sculptor.gd`; chuyển động ở `tools/models/dragon_clips.gd`. Sửa xong chạy lại, có thể kèm mã để chỉ dựng vài model:
+Màu, sừng, đuôi của từng loài nằm ở `tools/models/dragon_specs.gd`, nét riêng (bờm, mang, cần đèn...) vẽ ở `tools/models/dragon_features.gd`; công trình ở `tools/models/building_sculptor.gd`; chuyển động ở `tools/models/dragon_clips.gd`, riêng cử chỉ đời sống đọc từ `GameData/GCD-1.0/animation_keyframes.json`. Sửa xong chạy lại, có thể kèm mã để chỉ dựng vài model:
 
 ```sh
 godot --headless --path Client -s res://tools/build_models.gd -- DRG_001 BLD_001

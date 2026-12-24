@@ -13,6 +13,15 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Rồng có cử chỉ riêng
+
+- Người nhà gặp nhau thì bước sát lại cụng mũi. Bạn chưa thân hoặc cao thấp quá chênh thì cúi chào. Con nhút nhát quay mặt đi.
+- Rượt nhau xong thì con đuổi rình rồi vồ, con chạy nhảy né sang bên, rồi cả hai cùng mừng.
+- Ngủ cạnh nhau thì tựa vào nhau. Ngáp trước khi ngủ, vươn vai khi dậy. Con kiệt sức lê bước chậm.
+- Con lười hay nằm ườn và đêm đến thì ngắm trời, con hiếu động đứng không yên. Đang đói mà chạm vào trong hồ sơ thì nó đòi ăn. Tiến hóa xong thì khoe hình mới.
+- Số liệu cử chỉ đọc thẳng từ `animation_keyframes.json` (AN11, AN12). Bộ rồng này chưa có xương hàm nên ngáp vẫn ngậm miệng.
+- Dáng ngủ nằm sát đất, và hết quầng đen quanh mắt lúc rồng nhắm mắt.
+
 ## 24/12/2026 · 30 loài rồng, mỗi loài một dáng
 
 - Nặn lại cả 30 loài theo hồ sơ tạo hình: màu đúng `dragon_profiles.json`, mắt có màu riêng, miệng ngậm cười, không còn thè lưỡi.

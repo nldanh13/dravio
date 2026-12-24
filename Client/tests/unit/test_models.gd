@@ -24,7 +24,7 @@ func test_every_species_has_its_own_moving_model() -> void:
 		var player: AnimationPlayer = model.find_child("Clips", true, false)
 		check(_triangles(body.mesh as ArrayMesh) <= DRAGON_TRIANGLES, "%s has %d triangles" % [id, _triangles(body.mesh as ArrayMesh)])
 		check(skeleton.get_bone_count() <= 25, id + " has too many bones")
-		for clip: String in ["idle", "walk", "sleep", "work", "eat", "happy", "attack", "hit", "defeat"]:
+		for clip: String in ["idle", "walk", "sleep", "work", "eat", "happy", "attack", "hit", "defeat", "nose_touch", "greet_bow", "parent_greet", "play_pounce", "play_dodge", "shy_turn", "beg_food", "yawn", "stretch", "look_sky", "evolve_pose", "idle_restless", "idle_lazy", "walk_young", "walk_tired", "sleep_left", "sleep_right"]:
 			check(player.has_animation(clip), "%s cannot %s" % [id, clip])
 			for track: int in player.get_animation(clip).get_track_count():
 				var bone: String = player.get_animation(clip).track_get_path(track).get_subname(0)
