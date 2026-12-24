@@ -103,6 +103,29 @@ internal static class ResearchTests
             Require(reply.State.Balance(paid.res) == before + paid.amount / 2 &&
                 reply.State.Research.Slots[0].TechId == null && reply.State.Research.Slots[0].QueuedId == null, "cancel");
 
+            // D12.40: speedups shorten the running level, charge only what is needed, and never touch another node.
+            string Speed(string item, int quantity, string target) => $"item_id={item}&quantity={quantity}&target_id={target}&preview_id=local";
+            reply.State.Inventory["ITM_002"] = 3;
+            reply.State.Inventory["ITM_005"] = 9;
+            Send("UI_bag_use", Speed("ITM_002", 1, "research.TEC_002"), "TARGET_INVALID", "ITM_002");
+            Send(ResearchState.StartEndpoint, Node("TEC_002", 1));
+            long due = reply.State.Research.Slots[0].EndAt += 7200; // the first levels are too short to shorten
+            Send("UI_bag_use", Speed("ITM_002", 1, "research.TEC_003"), "TARGET_INVALID", "ITM_002");
+            var hurry = Send("UI_bag_use", Speed("ITM_002", 1, "research.TEC_002"), null, "ITM_002");
+            reply = session.Handle(hurry);
+            Require(reply.State.Research.Slots[0].EndAt == due - 60 && reply.State.Inventory["ITM_002"] == 2, "one minute, charged once");
+            Reopen();
+            Require(reply.State.Research.Slots[0].EndAt == due - 60, "the shorter time is saved");
+            long hours = (due - 60 - now + 3599) / 3600;
+            Send("UI_bag_use", Speed("ITM_005", 9, "research.TEC_002"), null, "ITM_005");
+            Require(reply.State.Inventory.GetValueOrDefault("ITM_005") == 9 - hours, "never more items than needed");
+            At(now + 1);
+            Require(reply.State.Research.LevelOf("TEC_002") == 1 && reply.State.Research.Slots[0].TechId == null, "the level ends");
+            Reopen(false);
+            Send("UI_bag_use", Speed("ITM_002", 1, "research.TEC_002"), "TARGET_INVALID", "ITM_002");
+            Reopen();
+            reply.State.Research.Levels.Remove("TEC_002"); // the rest of the test starts from here
+
             // Offline: the level ends, the reserved one starts at that very second, both end while away.
             Send(ResearchState.StartEndpoint, Node("TEC_002", 1));
             Send(ResearchState.QueueEndpoint, Node("TEC_004", 1));

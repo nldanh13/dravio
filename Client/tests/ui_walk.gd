@@ -925,6 +925,45 @@ func _research() -> void:
 	await _build_queue()
 
 
+## Tăng tốc một cấp nghiên cứu ngay từ Học viện, bằng cùng hộp với việc xây.
+func _hurry_research() -> void:
+	# Cấp ngắn thì được Xong miễn phí nên không cần tăng tốc; chọn cấp lâu nhất làm được.
+	var pick: ResearchCatalog.Tech = null
+	var longest: int = SpecRules.free_research_seconds(Session.state)
+	for tech: ResearchCatalog.Tech in ResearchCatalog.p2().techs:
+		var level: int = Session.state.research.level_of(tech.id) + 1
+		if ResearchRules.status(tech, Session.state) == ResearchRules.Status.READY and ResearchRules.can_pay(tech, level, Session.state):
+			var seconds: int = ResearchRules.seconds(tech, level, Session.state, Session.server_now())
+			if seconds > longest:
+				longest = seconds
+				pick = tech
+	if pick == null:
+		_fail("The walk needs a research level longer than the free finish")
+		return
+	Router.open("research", {"tech": pick.id})
+	await _wait(0.4)
+	await _wait(0.2)
+	await _press(I18n.t("ui.research.open"))
+	await _wait(0.3)
+	await _press_dialog(I18n.t("ui.research.open"))
+	await _until(func() -> bool: return ResearchRules.slots(Session.state)[0].tech_id == pick.id, "The next level did not start")
+	var job: JobState = BagRules.research_job(ResearchRules.slots(Session.state)[0])
+	var item: Catalog.Item = BagRules.best_speedup(job, Session.state, Session.server_now())
+	if item == null:
+		_fail("The walk needs a speedup in the bag")
+		return
+	var have: int = Session.state.item_count(item.id)
+	await _wait(0.3)
+	await _shot("research_hurry")
+	await _press_named(I18n.t("ui.bag.tab.speedup"))
+	await _wait(0.4)
+	await _shot("research_hurry_ask")
+	await _press_dialog(I18n.t("ui.bag.use"))
+	await _until(func() -> bool:
+		var slot: ResearchState.Slot = ResearchRules.slots(Session.state)[0]
+		return Session.state.item_count(item.id) < have and slot.end_at < job.end_at, "The speedup did not shorten the research")
+
+
 ## Dời nông trại hai lần: bỏ giữa chừng thì về chỗ cũ, đặt xuống thì máy chủ giữ chỗ mới.
 func _move_farm(farm: BuildingState) -> void:
 	var def: Catalog.Building = Catalog.p1().building(farm.type_id)
@@ -1400,6 +1439,22 @@ func _herd() -> void:
 	await _press(I18n.t("ui.dlist.clear"))
 	filter.sort = "level"
 	Router.clear()
+	await _wait(0.2)
+	Router.open("breed")
+	await _wait(0.4)
+	await _press(I18n.t("ui.breed.filter"))
+	await _wait(0.3)
+	var element: String = Session.state.dragons[0].element
+	await _press_dialog(I18n.t("element." + element))
+	await _wait(0.3)
+	await _shot("breed_filter")
+	var left: int = Session.state.dragons.filter(func(dragon: DragonState) -> bool: return dragon.element == element).size()
+	await _press(I18n.t("ui.dlist.show", {"n": str(left)}))
+	await _wait(0.3)
+	await _shot("breed_filtered")
+	if _find(_is_button.bind(I18n.t("ui.breed.filter") + " · 1")) == null:
+		_fail("The breeding filter does not show that it is on")
+	Router.clear()
 
 
 ## Đánh dấu một rồng yêu thích, thấy nó không thả được, rồi dọn hộp thư và xem chấm "Mới" trong túi.
@@ -1539,6 +1594,15 @@ func _hurry() -> void:
 	await _shot("hurry_pve")
 	if Router.current() != "pve":
 		_fail("The source did not lead to PvE")
+	Router.clear()
+	await _wait(0.2)
+	await _hurry_research()
+	Router.clear()
+	# Coi như lần xem trước chỉ mới có nông trại, nên các công trình khác mang nhãn "Mới".
+	SeenItems.first_look("buildings", Session.state, ["BLD_004"])
+	Router.open("build")
+	await _wait(0.4)
+	await _shot("hurry_catalog")
 	Router.clear()
 
 

@@ -209,6 +209,18 @@ static func cell(content: Control, action: Callable, chosen: bool = false, margi
 	return node
 
 
+## Nhãn "Mới" ở góc trên phải của một ô.
+static func new_mark() -> PanelContainer:
+	var text: Label = sized(label(I18n.t("ui.bag.new"), "SceneLabel"), 16)
+	text.add_theme_constant_override("outline_size", 0)
+	var mark: PanelContainer = panel("BadgePanel", text)
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.anchor_left = 1.0
+	mark.anchor_right = 1.0
+	mark.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	return mark
+
+
 ## Màn hoặc tab chưa có gì: hình lớn, một câu và nhiều nhất một nút dẫn đi tiếp, ở chính giữa phần còn trống.
 static func empty(art: Control, text: String, action: Button = null) -> VBoxContainer:
 	var node: VBoxContainer = column(14)

@@ -99,14 +99,7 @@ func _cell(picture: Control, title: String, count: int, action: Callable, chosen
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	node.accessibility_name = "%s ×%d" % [title, count]
 	if fresh:
-		var text: Label = UiKit.sized(UiKit.label(I18n.t("ui.bag.new"), "SceneLabel"), 16)
-		text.add_theme_constant_override("outline_size", 0)
-		var mark: PanelContainer = UiKit.panel("BadgePanel", text)
-		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		mark.anchor_left = 1.0
-		mark.anchor_right = 1.0
-		mark.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		node.add_child(mark)
+		node.add_child(UiKit.new_mark())
 		node.accessibility_name += ", " + I18n.t("ui.bag.new")
 	return node
 
