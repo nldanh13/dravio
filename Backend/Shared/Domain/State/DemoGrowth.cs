@@ -19,6 +19,8 @@ namespace Dravio.Domain.State
         // 1/3600 of a point. The integer HUD need not consume an entire
         // hunger point, energy point or health point on each short tick.
         int _loss, _energy, _health;
+        // Research in percent, copied from the island before every settlement. It is not saved with the dragon.
+        int _slowerHunger, _fasterRest, _fasterGrowth;
 
         DemoGrowth(DragonState d, long now, bool preserved, (int, int, int) size)
         {
@@ -42,24 +44,38 @@ namespace Dravio.Domain.State
         {
             var g = d?.Growth;
             if (g == null || d.Age == AgeStage.Adult) return 0;
-            int duration = d.Age == AgeStage.Baby ? g._size.baby : g._size.juvenile;
+            int duration = g.Stage(d);
             int fedDuration = duration * (100 - Rules.WellFedPercent) / 100;
-            return g.CanStayFed(d, fedDuration - g._elapsed) ? fedDuration : duration;
+            return g.CanStayFed(d, Math.Max(0, fedDuration - g._elapsed)) ? fedDuration : duration;
         }
 
         public static bool WellFed(DragonState d)
         {
             var g = d?.Growth;
             return g != null && d.Age != AgeStage.Adult &&
-                Duration(d) < (d.Age == AgeStage.Baby ? g._size.baby : g._size.juvenile);
+                Duration(d) < g.Stage(d);
         }
+
+        // Age stage length without the well-fed bonus.
+        int Stage(DragonState d)
+        {
+            int seconds = d.Age == AgeStage.Baby ? _size.baby : _size.juvenile;
+            return _fasterGrowth == 0 ? seconds : (seconds * 100 + 99 + _fasterGrowth) / (100 + _fasterGrowth);
+        }
+
+        // Whole units a percent rate yields between two moments. Counted from the clock instead of the step,
+        // so a thousand short ticks add up to the same amount as one long one.
+        static int Yield(long from, int span, int percentRate) =>
+            (int)((from + span) * percentRate / 100 - from * percentRate / 100);
 
         public static long NextAt(DragonState d)
         {
             var g = d?.Growth;
             if (g == null || g._preserved || d.Evolving || d.Age == AgeStage.Adult) return 0;
             int left = Duration(d) - g._elapsed;
-            return left > 0 && g._last <= long.MaxValue - left ? g._last + left : 0;
+            // Faster growth can already have passed the end of the stage: due at once.
+            left = Math.Max(0, left);
+            return g._last <= long.MaxValue - left ? g._last + left : 0;
         }
 
         static bool Works(DragonState d, long at) =>
@@ -72,6 +88,8 @@ namespace Dravio.Domain.State
             if (!_fed || seconds < 0) return false;
             long work = Works(d, _last) ? Math.Min(seconds, d.Task.EndAt - _last) : 0;
             long required = work * _size.workingLoss + (seconds - work) * Rules.IdleLoss;
+            // One unit per assignment for rounding, so the forecast never promises more than happens.
+            if (_slowerHunger > 0) required = required * (100 - _slowerHunger) / 100 + 2;
             return (d.Satiety - WellFedMin) * Hour - _loss >= required;
         }
 
@@ -99,7 +117,14 @@ namespace Dravio.Domain.State
         {
             bool changed = false;
             foreach (var d in state.Dragons)
-                if (d.Growth != null) changed |= d.Growth.Tick(d, now);
+            {
+                var g = d.Growth;
+                if (g == null) continue;
+                g._slowerHunger = state.Research.Total("hunger_decay");
+                g._fasterRest = state.Research.Total("energy_recovery");
+                g._fasterGrowth = state.Research.Total("growth_speed");
+                changed |= g.Tick(d, now);
+            }
             return changed;
         }
 
@@ -114,7 +139,7 @@ namespace Dravio.Domain.State
                 long step = now - _last;
                 if (d.Task != null && d.Task.EndAt > _last) step = Math.Min(step, d.Task.EndAt - _last);
                 int duration = Duration(d);
-                if (duration > 0) step = Math.Min(step, duration - _elapsed);
+                if (duration > 0) step = Math.Min(step, Math.Max(0, duration - _elapsed));
                 SettleVitals(d, step);
                 _last += step;
                 if (duration == 0) continue;
@@ -133,7 +158,8 @@ namespace Dravio.Domain.State
             // meters have reached their limiting values, even at 1 point/h.
             int span = (int)Math.Min(seconds, 2 * Rules.Full * Hour);
             bool resting = d.Task == null || d.Task.EndAt <= _last || d.Task.Kind == "core";
-            int loss = Works(d, _last) ? _size.workingLoss : Rules.IdleLoss;
+            // Points per hour in percent, so research can take a few percent off.
+            int loss = (Works(d, _last) ? _size.workingLoss : Rules.IdleLoss) * (100 - _slowerHunger);
             int energyRate = resting ? Rules.Rest : d.Task.Kind switch
             {
                 "production" => Rules.Production,
@@ -144,19 +170,19 @@ namespace Dravio.Domain.State
                 _ => 0,
             };
             int start = d.Satiety * Hour - _loss;
-            int end = Math.Max(0, start - span * loss);
+            int end = Math.Max(0, start - Yield(_last, span, loss));
             d.Satiety = (end + Hour - 1) / Hour;
             _loss = d.Satiety * Hour - end;
             _fed &= end >= WellFedMin * Hour;
 
-            int energy = Math.Max(0, Math.Min(Rules.Full * Hour, d.Energy * Hour + _energy + span * energyRate));
+            int energy = Math.Max(0, Math.Min(Rules.Full * Hour, d.Energy * Hour + _energy + (resting ? Yield(_last, span, energyRate * (100 + _fasterRest)) : span * energyRate)));
             d.Energy = energy / Hour;
             _energy = energy % Hour;
 
             // A long jump can include both recovery and starvation. Apply
             // the cap between the two rather than netting their deltas.
-            int healing = resting ? Math.Min(span, Math.Max(0, start - Rules.RecoverMin * Hour) / loss) : 0;
-            int beforeLow = (Math.Max(0, start - Rules.ConservationBelow * Hour) + loss - 1) / loss;
+            int healing = resting ? Math.Min(span, Math.Max(0, start - Rules.RecoverMin * Hour) * 100 / loss) : 0;
+            int beforeLow = (Math.Max(0, start - Rules.ConservationBelow * Hour) * 100 + loss - 1) / loss;
             int low = Math.Max(0, span - beforeLow);
             int health = Math.Min(Rules.Full * Hour, d.Health * Hour + _health + Rules.Recovery * healing);
             health = Math.Max(Rules.HealthFloor * Hour, health + Rules.Conservation * low);

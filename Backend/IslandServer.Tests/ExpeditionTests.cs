@@ -173,6 +173,15 @@ internal static class ExpeditionTests
             s = reply.State;
             Preview(first, "gather", a + "," + a, "TARGET_INVALID");
             Preview(first, "gather", a + "," + b + "," + c, "TARGET_INVALID");
+            int level = s.Dragon(a).Level;
+            s.Dragon(a).Level = 5; // small enough for the load, not the site, to be the limit
+            Preview(first, "gather", a);
+            long plain = reply.State.World.Preview.Cargo;
+            s.Research.Levels["TEC_012"] = 3; // cargo +15%
+            Preview(first, "gather", a);
+            Require(plain > 0 && reply.State.World.Preview.Cargo == plain * 115 / 100, "cargo research");
+            s.Research.Levels.Clear();
+            s.Dragon(a).Level = level;
             Preview(first, "gather", a + "," + b);
             var gather = Launch();
             long food = s.Balance("food");

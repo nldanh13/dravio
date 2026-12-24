@@ -4831,6 +4831,10 @@
   "Cần xây Học viện trước",
   "Build the Academy first"
  ],
+ "ui.research.needs_map": [
+  "Máy chủ này chưa mở bản đồ quần đảo.",
+  "This server has no archipelago map yet."
+ ],
  "ui.research.open": [
   "Nghiên cứu",
   "Research"
@@ -4887,6 +4891,18 @@
   "Phòng thủ của rồng",
   "Dragon defense"
  ],
+ "ui.research.stat.element_resistance": [
+  "Kháng mọi nguyên tố",
+  "Resistance to every element"
+ ],
+ "ui.research.stat.energy_recovery": [
+  "Tốc độ hồi năng lượng khi nghỉ",
+  "Energy recovery at rest"
+ ],
+ "ui.research.stat.expedition_cargo": [
+  "Hàng đoàn khai thác chở được",
+  "Gathering team cargo"
+ ],
  "ui.research.stat.food_production": [
   "Sản lượng thức ăn",
   "Food output"
@@ -4894,6 +4910,22 @@
  "ui.research.stat.gold_production": [
   "Sản lượng vàng",
   "Gold output"
+ ],
+ "ui.research.stat.growth_speed": [
+  "Tốc độ lớn của rồng",
+  "Dragon growth speed"
+ ],
+ "ui.research.stat.hatch_slots": [
+  "Ổ ấp thêm",
+  "Extra nests"
+ ],
+ "ui.research.stat.hatch_speed": [
+  "Tốc độ ấp trứng",
+  "Hatching speed"
+ ],
+ "ui.research.stat.hunger_decay": [
+  "Tốc độ đói của rồng",
+  "Dragon hunger rate"
  ],
  "ui.research.stat.production_buffer": [
   "Kho tạm của công trình",

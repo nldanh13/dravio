@@ -946,7 +946,7 @@ namespace Dravio.Domain.Fixtures
             r.StartedJob = new JobState
             {
                 Id = "JOB_H" + r.RequestId, Kind = JobKind.Incubate, BuildingName = new Text2("Ổ ấp", "Nest"),
-                StartAt = now, EndAt = now + HatchPresenter.HatchSeconds(e, _rules),
+                StartAt = now, EndAt = now + _s.Research.HatchSeconds(HatchPresenter.HatchSeconds(e, _rules)),
                 EggId = e.Id, SpeciesId = e.SpeciesId, Rarity = e.Rarity,
                 ParentIds = (string[])e.ParentIds?.Clone(), Inheritance = e.Inheritance,
             };

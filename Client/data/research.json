@@ -469,9 +469,19 @@
    "branch": "dragon",
    "era": 1,
    "unlock_hq": 3,
-   "playable": false,
+   "playable": true,
    "prerequisites": {},
-   "effects": [],
+   "effects": [
+    {
+     "stat": "hunger_decay",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 0
+    }
+   ],
    "levels": [
     {
      "cost": {
@@ -519,9 +529,19 @@
    "branch": "dragon",
    "era": 1,
    "unlock_hq": 3,
-   "playable": false,
+   "playable": true,
    "prerequisites": {},
-   "effects": [],
+   "effects": [
+    {
+     "stat": "energy_recovery",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 0
+    }
+   ],
    "levels": [
     {
      "cost": {
@@ -685,9 +705,19 @@
    "branch": "exploration",
    "era": 1,
    "unlock_hq": 3,
-   "playable": false,
+   "playable": true,
    "prerequisites": {},
-   "effects": [],
+   "effects": [
+    {
+     "stat": "expedition_cargo",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    }
+   ],
    "levels": [
     {
      "cost": {
@@ -801,11 +831,19 @@
    "branch": "dragon",
    "era": 2,
    "unlock_hq": 5,
-   "playable": false,
+   "playable": true,
    "prerequisites": {
     "TEC_005": 1
    },
-   "effects": [],
+   "effects": [
+    {
+     "stat": "hatch_slots",
+     "values": [
+      1
+     ],
+     "cap": 2
+    }
+   ],
    "levels": [
     {
      "cost": {
@@ -841,11 +879,21 @@
    "branch": "combat",
    "era": 2,
    "unlock_hq": 5,
-   "playable": false,
+   "playable": true,
    "prerequisites": {
     "TEC_009": 1
    },
-   "effects": [],
+   "effects": [
+    {
+     "stat": "element_resistance",
+     "values": [
+      3,
+      6,
+      9
+     ],
+     "cap": 60
+    }
+   ],
    "levels": [
     {
      "cost": {
@@ -1134,11 +1182,30 @@
    "branch": "dragon",
    "era": 3,
    "unlock_hq": 10,
-   "playable": false,
+   "playable": true,
    "prerequisites": {
     "TEC_005": 3
    },
-   "effects": [],
+   "effects": [
+    {
+     "stat": "hatch_speed",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 0
+    },
+    {
+     "stat": "growth_speed",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 0
+    }
+   ],
    "levels": [
     {
      "cost": {
@@ -1420,11 +1487,19 @@
    "branch": "dragon",
    "era": 4,
    "unlock_hq": 18,
-   "playable": false,
+   "playable": true,
    "prerequisites": {
     "TEC_016": 1
    },
-   "effects": [],
+   "effects": [
+    {
+     "stat": "hatch_slots",
+     "values": [
+      1
+     ],
+     "cap": 2
+    }
+   ],
    "levels": [
     {
      "cost": {

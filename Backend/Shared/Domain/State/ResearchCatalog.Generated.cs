@@ -18,6 +18,13 @@ namespace Dravio.Domain.State
             "dragon_attack",
             "dragon_defense",
             "research_slots",
+            "hunger_decay",
+            "energy_recovery",
+            "hatch_slots",
+            "hatch_speed",
+            "growth_speed",
+            "element_resistance",
+            "expedition_cargo",
         };
 
         static readonly ResearchTech[] Rows =

@@ -211,7 +211,7 @@ func _detail(side: VBoxContainer, state: IslandState, tech: ResearchCatalog.Tech
 	if plan.level == 0:
 		side.add_child(UiKit.centred(I18n.t("ui.research.done"), "NumberLabel"))
 		return
-	if not tech.playable:
+	if not ResearchRules.is_open(tech, state):
 		side.add_child(UiKit.centred(plan.block, "SoftLabel"))
 		return
 	var level: ResearchCatalog.Level = tech.levels[plan.level - 1]
@@ -288,7 +288,12 @@ func _totals(state: IslandState) -> void:
 func _set_tab(tab: String) -> void:
 	_tab = tab
 	if tab != TOTALS and ResearchCatalog.p2().tech(_picked).branch != tab:
-		_picked = ResearchCatalog.p2().of(tab, 1)[0].id
+		var first: Array[ResearchCatalog.Tech] = ResearchCatalog.p2().of(tab, 1)
+		_picked = first[0].id
+		for tech: ResearchCatalog.Tech in first:
+			if ResearchRules.is_open(tech, Session.state):
+				_picked = tech.id
+				break
 	render()
 
 

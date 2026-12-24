@@ -53,6 +53,22 @@ static func build_seconds(seconds: int, state: IslandState) -> int:
 	return seconds if speed == 0 else (seconds * 100 + 99 + speed) / (100 + speed)
 
 
+## Trứng đã vào ổ giữ nguyên giờ nở lúc bắt đầu.
+static func hatch_seconds(seconds: int, state: IslandState) -> int:
+	var speed: int = total("hatch_speed", state)
+	return seconds if speed == 0 else (seconds * 100 + 99 + speed) / (100 + speed)
+
+
+## Nút có tác dụng trên máy chủ này. Nghiên cứu thám hiểm vô ích khi bản đồ còn đóng.
+static func is_open(tech: ResearchCatalog.Tech, state: IslandState) -> bool:
+	if not tech.playable:
+		return false
+	for effect: ResearchCatalog.Effect in tech.effects:
+		if effect.stat.begins_with("expedition_") and not state.world.enabled:
+			return false
+	return true
+
+
 static func slots(state: IslandState) -> Array[ResearchState.Slot]:
 	var out: Array[ResearchState.Slot] = state.research.used_slots.duplicate()
 	while out.size() < mini(SLOT_LIMIT, 1 + total("research_slots", state)):
@@ -78,7 +94,7 @@ static func status(tech: ResearchCatalog.Tech, state: IslandState) -> Status:
 			return Status.RUNNING
 		if slot.queued_id == tech.id:
 			return Status.QUEUED
-	if not tech.playable:
+	if not is_open(tech, state):
 		return Status.LATER
 	var plan: Plan = plan_for(tech, state)
 	if plan.level == 0:
@@ -90,8 +106,8 @@ static func status(tech: ResearchCatalog.Tech, state: IslandState) -> Status:
 static func plan_for(tech: ResearchCatalog.Tech, state: IslandState) -> Plan:
 	var plan: Plan = Plan.new()
 	plan.level = state.research.level_of(tech.id) + 1
-	if not tech.playable:
-		plan.block = I18n.t("ui.research.later_note")
+	if not is_open(tech, state):
+		plan.block = I18n.t("ui.research.needs_map" if tech.playable else "ui.research.later_note")
 		return plan
 	var list: Array[ResearchState.Slot] = slots(state)
 	var chosen: int = -1
@@ -152,7 +168,7 @@ static func is_waiting(state: IslandState) -> bool:
 	if not state.research.enabled or academy_level(state) < 1:
 		return false
 	for tech: ResearchCatalog.Tech in ResearchCatalog.p2().techs:
-		if not tech.playable:
+		if not is_open(tech, state):
 			continue
 		var plan: Plan = plan_for(tech, state)
 		if plan.level > 0 and plan.block.is_empty() and not plan.queue and can_pay(tech, plan.level, state):
@@ -172,6 +188,8 @@ static func finished(before: IslandState, after: IslandState) -> PackedStringArr
 static func effect_text(stat: String, value: int) -> String:
 	match stat:
 		"production_buffer": return I18n.t("ui.research.hours", {"n": str(value / 3600)})
+		"hatch_slots": return "+%d" % value
+		"hunger_decay": return "−%d%%" % value if value > 0 else "0%"
 		_: return "+%d%%" % value
 
 

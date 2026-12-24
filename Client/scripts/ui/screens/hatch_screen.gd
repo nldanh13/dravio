@@ -31,8 +31,13 @@ func _render(state: IslandState) -> void:
 	left.add_child(UiKit.section(I18n.t("ui.hatch.slots"), "%d/%d" % [state.jobs_of(JobState.Kind.INCUBATE).size(), state.hatch_slots]))
 	var nests: HBoxContainer = UiKit.row()
 	var jobs: Array[JobState] = state.jobs_of(JobState.Kind.INCUBATE)
-	for i: int in maxi(state.hatch_slots, jobs.size()):
-		nests.add_child(_nest(jobs[i] if i < jobs.size() else null, i == 0))
+	var count: int = maxi(state.hatch_slots, jobs.size())
+	var claimable: bool = true
+	for i: int in count:
+		var job: JobState = jobs[i] if i < jobs.size() else null
+		nests.add_child(_nest(job, claimable, 76.0 if count == 1 else 52.0))
+		if job != null and job.end_at <= Session.server_now():
+			claimable = false
 	left.add_child(nests)
 	var sort: Button = null
 	if eggs.size() > 1:
@@ -90,25 +95,28 @@ func _next_sort() -> void:
 
 
 ## Ổ đang ấp, đã nở hoặc trống. Chỉ ổ nở đầu tiên có nút vàng.
-func _nest(job: JobState, first: bool) -> Control:
+func _nest(job: JobState, first: bool, icon: float) -> Control:
 	var line: HBoxContainer = UiKit.row(10)
 	line.custom_minimum_size.y = 96
 	if job == null:
 		line.alignment = BoxContainer.ALIGNMENT_CENTER
-		var ghost: Glyph = Glyph.new("egg", Palette.PLANK, 64)
+		var ghost: Glyph = Glyph.new("egg", Palette.PLANK, icon - 12.0)
 		ghost.modulate.a = 0.6
 		line.add_child(ghost)
-		line.add_child(UiKit.label(I18n.t("ui.hatch.slot_empty"), "SoftLabel"))
+		var empty: Label = UiKit.label(I18n.t("ui.hatch.slot_empty"), "SoftLabel")
+		if icon < 76.0:
+			UiKit.trimmed(empty).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(empty)
 	else:
-		line.add_child(Glyph.of_egg(job.species_id, 76))
+		line.add_child(Glyph.of_egg(job.species_id, icon))
 		var info: VBoxContainer = UiKit.column(6)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.alignment = BoxContainer.ALIGNMENT_CENTER
 		line.add_child(info)
 		if job.end_at <= Session.server_now():
 			info.add_child(UiKit.label(I18n.t("ui.hatch.ready"), "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
-			var claim: Button = UiKit.button(I18n.t("ui.hatch.claim"), Session.send.bind(HatchRules.CLAIM, job.id, "job_id=" + job.id), "PrimaryButton" if first else "")
-			info.add_child(claim)
+			var claim: Button = UiKit.button(I18n.t("ui.hatch.claim" if icon >= 76.0 else "ui.btn.claim"), Session.send.bind(HatchRules.CLAIM, job.id, "job_id=" + job.id), "PrimaryButton" if first else "")
+			info.add_child(UiKit.flexible(claim, 100.0))
 		else:
 			var text: Label = UiKit.label("", "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER)
 			var bar: ProgressBar = UiKit.bar(0.0)
@@ -130,7 +138,7 @@ func _egg(egg: EggState) -> Control:
 	var rarity: Label = UiKit.rarity(egg.rarity)
 	rarity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(rarity)
-	content.add_child(UiKit.label(I18n.duration(HatchRules.seconds(egg)), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	content.add_child(UiKit.label(I18n.duration(ResearchRules.hatch_seconds(HatchRules.seconds(egg), Session.state)), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	var node: Button = UiKit.cell(content, _pick.bind(egg.id), egg.id == _picked, 8)
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return node
@@ -149,7 +157,7 @@ func _detail(side: VBoxContainer, state: IslandState, egg: EggState, primary: bo
 		info.add_child(UiKit.centred(I18n.t(source), "SoftLabel"))
 	side.add_child(keep_scroll("egg", info))
 	# Thời gian đứng ngay trên nút, nơi người chơi quyết định.
-	side.add_child(UiKit.centred(I18n.t("ui.hatch.time", {"t": I18n.duration(HatchRules.seconds(egg))}), "NumberLabel"))
+	side.add_child(UiKit.centred(I18n.t("ui.hatch.time", {"t": I18n.duration(ResearchRules.hatch_seconds(HatchRules.seconds(egg), Session.state))}), "NumberLabel"))
 	var block: String = HatchRules.start_block(state)
 	if not block.is_empty():
 		side.add_child(UiKit.centred(I18n.t(block), "ErrorLabel"))

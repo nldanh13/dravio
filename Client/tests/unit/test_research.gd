@@ -27,7 +27,15 @@ func test_plan_explains_what_is_missing() -> void:
 	equal(ResearchRules.plan_for(farming, state).block, "")
 	equal(ResearchRules.status(gold, state), ResearchRules.Status.LOCKED)
 	check(ResearchRules.plan_for(gold, state).block.contains(ResearchRules.name_of("TEC_001")), "names the missing node")
-	equal(ResearchRules.status(ResearchCatalog.p2().tech("TEC_005"), state), ResearchRules.Status.LATER)
+	equal(ResearchRules.status(ResearchCatalog.p2().tech("TEC_006"), state), ResearchRules.Status.LATER)
+	var cargo: ResearchCatalog.Tech = ResearchCatalog.p2().tech("TEC_012")
+	equal(ResearchRules.plan_for(cargo, state).block, I18n.t("ui.research.needs_map"), "useless without the map")
+	state.world.enabled = true
+	equal(ResearchRules.plan_for(cargo, state).block, "")
+	equal(ResearchRules.hatch_seconds(7200, state), 7200)
+	state.research.levels["TEC_028"] = 2
+	equal(ResearchRules.hatch_seconds(7200, state), 6546, "same rounding as the server")
+	equal(ResearchRules.effect_text("hunger_decay", 10), "−10%")
 	state.research.levels["TEC_001"] = 3
 	equal(ResearchRules.status(farming, state), ResearchRules.Status.DONE)
 	equal(ResearchRules.status(gold, state), ResearchRules.Status.READY)

@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Thêm bảy nghiên cứu có tác dụng thật
+
+- Mua được thêm: Dinh dưỡng (rồng đói chậm hơn), Hồi năng lượng, Sức tải (đoàn khai thác chở nhiều hơn), ổ ấp thứ hai và thứ ba, Kháng chiến đấu, Hiệu quả chăm sóc (ấp và lớn nhanh hơn). Tổng cộng 16 trên 52. Mức tăng lấy nguyên từ GameData.
+- Đói và hồi năng lượng tính theo đồng hồ máy chủ, nên mở game liên tục hay vắng mặt lâu đều ra cùng kết quả. Trứng đã vào ổ giữ giờ nở cũ; rồng đang lớn được rút ngắn ngay.
+- Kháng chiến đấu cộng cho mọi nguyên tố, tổng kháng tối đa 60% (D24.34). Sức tải chỉ mở khi máy chủ bật thám hiểm.
+- Hàng chờ xây chưa mở vì game chưa có hàng chờ, chỉ có số thợ. Slot nghiên cứu thứ hai đứng sau nút đó nên cũng chưa mở.
+
 ## 24/12/2026 · Lõi Đảo và bão băng
 
 - Chạm Nhà chính, chọn Lõi Đảo rồi chăm lõi bằng một con rồng hoặc thủ lĩnh. Sau đó bão băng kéo tới: đưa tối đa năm rồng ra chống, hoặc trú. Chỉ khi người chơi chăm lõi mới có bão; thua hay lỡ không mất gì, thắng chưa có thưởng.
