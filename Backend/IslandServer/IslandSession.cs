@@ -28,7 +28,8 @@ namespace Dravio.IslandServer
         readonly string _directory;
 
         internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null,
-            bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null, bool? achievements = null)
+            bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null, bool? achievements = null,
+            bool? events = null, bool? forge = null, bool? scrolls = null, bool? weekly = null, bool? festivals = null, bool? layouts = null, bool? mastery = null, bool? statuses = null)
         {
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _store = new IslandStore(directory);
@@ -54,10 +55,18 @@ namespace Dravio.IslandServer
                 _island.Core.Enabled = survival ?? (Environment.GetEnvironmentVariable("DRAVIO_SURVIVAL") == "1");
                 _island.Research.Enabled = research ?? (Environment.GetEnvironmentVariable("DRAVIO_RESEARCH") == "1");
                 _island.Decor.Enabled = decorations ?? (Environment.GetEnvironmentVariable("DRAVIO_DECORATIONS") == "1");
+                _island.Layouts.Enabled = layouts ?? (Environment.GetEnvironmentVariable("DRAVIO_LAYOUTS") == "1");
+                _island.Mastery.Enabled = mastery ?? (Environment.GetEnvironmentVariable("DRAVIO_MASTERY") == "1");
+                _island.StatusesEnabled = statuses ?? (Environment.GetEnvironmentVariable("DRAVIO_STATUSES") == "1");
                 _island.Genome.Enabled = genetics ?? (Environment.GetEnvironmentVariable("DRAVIO_GENETICS") == "1");
                 _island.StoryEnabled = story ?? (Environment.GetEnvironmentVariable("DRAVIO_STORY") == "1");
                 _island.Evolution.Enabled = evolution ?? (Environment.GetEnvironmentVariable("DRAVIO_EVOLUTION") == "1");
                 _island.AchievementsEnabled = achievements ?? (Environment.GetEnvironmentVariable("DRAVIO_ACHIEVEMENTS") == "1");
+                _island.EventsEnabled = events ?? (Environment.GetEnvironmentVariable("DRAVIO_EVENTS") == "1");
+                _island.ScrollsEnabled = scrolls ?? (Environment.GetEnvironmentVariable("DRAVIO_SCROLLS") == "1");
+                _island.MoreWeekly = weekly ?? (Environment.GetEnvironmentVariable("DRAVIO_WEEKLY") == "1");
+                _island.Festival.Enabled = festivals ?? (Environment.GetEnvironmentVariable("DRAVIO_FESTIVALS") == "1");
+                _island.Forge.Enabled = forge ?? (Environment.GetEnvironmentVariable("DRAVIO_FORGE") == "1");
             }
             catch { _store.Dispose(); throw; }
         }
@@ -152,12 +161,19 @@ namespace Dravio.IslandServer
                 else
                 {
                     if (!Allowed(q) || _pause.Blocks(q.Endpoint)) receipt = Reject(q, "FEATURE_LOCKED");
+                    else if (Forge.Handles(q.Endpoint, q.Payload) || Scrolls.Handles(q.Endpoint))
+                    {
+                        receipt = new FakeReceipt { RequestId = q.Id, Accepted = true, SettledAt = _now };
+                        string error = Scrolls.Handles(q.Endpoint) ? Scrolls.Execute(_island, q.Endpoint, q.Target, receipt, _now)
+                            : _island.Forge.Execute(_island, q.Endpoint, q.Target, q.Payload, _now, receipt, RandomNumberGenerator.GetInt32);
+                        if (error != null) receipt = Reject(q, error);
+                    }
                     else if (q.Endpoint.StartsWith("mission.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith("core.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal) ||
-                        q.Endpoint is IslandLayout.MoveEndpoint or DragonNames.Endpoint or FreeFinish.BuildEndpoint or Specializations.Endpoint or Specializations.CancelEndpoint ||
+                        q.Endpoint is IslandLayout.MoveEndpoint or DragonNames.Endpoint or FreeFinish.BuildEndpoint or Specializations.Endpoint or Specializations.CancelEndpoint or Letters.TidyEndpoint ||
                         Workforce.Handles(q.Endpoint) || DragonHerd.Handles(q.Endpoint) || q.Endpoint == AutoFeed.Endpoint || q.Endpoint == JourneyPresenter.Tree && q.Target != null ||
-                        q.Endpoint == Roads.PlaceEndpoint && q.Payload != null || q.Endpoint == Roads.RemoveEndpoint || q.Endpoint == Land.Endpoint || Decorations.Handles(q.Endpoint) || q.Endpoint == Genome.StudyEndpoint || Evolution.Handles(q.Endpoint) || Achievements.Handles(q.Endpoint) || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
+                        q.Endpoint == Roads.PlaceEndpoint && q.Payload != null || q.Endpoint == Roads.RemoveEndpoint || q.Endpoint == Land.Endpoint || Decorations.Handles(q.Endpoint) || Layouts.Handles(q.Endpoint) || q.Endpoint == Genome.StudyEndpoint || Evolution.Handles(q.Endpoint) || Achievements.Handles(q.Endpoint) || Festivals.Handles(q.Endpoint) || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
                     {
                         var gains = new Dictionary<string, long>();
                         var prizes = new List<QuestReward>();
@@ -167,6 +183,8 @@ namespace Dravio.IslandServer
                             ? IslandLayout.Move(_island, q.Target, q.Payload)
                             : q.Endpoint == DragonNames.Endpoint
                             ? DragonNames.Rename(_island, q.Target, q.Payload)
+                            : q.Endpoint == Letters.TidyEndpoint
+                            ? Letters.Tidy(_island)
                             : q.Endpoint == FreeFinish.BuildEndpoint
                             ? FreeFinish.Execute(_island, q.Target, _now)
                             : q.Endpoint == JourneyPresenter.Tree
@@ -179,6 +197,10 @@ namespace Dravio.IslandServer
                             ? _island.Evolution.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
                             : Achievements.Handles(q.Endpoint)
                             ? Achievements.Execute(_island, q.Endpoint, q.Target, prizes)
+                            : Festivals.Handles(q.Endpoint)
+                            ? Festivals.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
+                            : Layouts.Handles(q.Endpoint)
+                            ? _island.Layouts.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
                             : Decorations.Handles(q.Endpoint)
                             ? _island.Decor.Execute(_island, q.Endpoint, q.Target, q.Payload)
                             : q.Endpoint is Roads.PlaceEndpoint or Roads.RemoveEndpoint
@@ -186,7 +208,7 @@ namespace Dravio.IslandServer
                             : q.Endpoint == AutoFeed.Endpoint
                             ? _island.Feeding.Execute(_island, q.Payload)
                             : DragonHerd.Handles(q.Endpoint)
-                            ? DragonHerd.Execute(_island, q.Endpoint, q.Target, _now, gains)
+                            ? DragonHerd.Execute(_island, q.Endpoint, q.Target, q.Payload, _now, gains)
                             : Workforce.Handles(q.Endpoint)
                             ? _island.Work.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
                             : q.Endpoint is Specializations.Endpoint or Specializations.CancelEndpoint
@@ -230,6 +252,7 @@ namespace Dravio.IslandServer
                     if (receipt.Accepted)
                     {
                         FakeServer.Apply(_island, receipt);
+                        Festivals.Mark(_island, receipt, _now);
                         _island.Work.Advance(_island, _now); // a meal, a harvest or a new level changes what helpers do
                         _island.AppliedDemoRequests.Add(q.Id);
                         _island.NotifyChanged();
@@ -258,6 +281,7 @@ namespace Dravio.IslandServer
                 }
             }
             if (write) Persist();
+            DemoBattle.Describe(_island, P1Rules.Default); // for the reply only: rebuilt every time
             return new IslandReply
             {
                 State = _island, Receipt = receipt, Now = _now, Sequence = _sequence,

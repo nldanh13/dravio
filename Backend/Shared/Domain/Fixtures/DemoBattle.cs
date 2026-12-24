@@ -24,15 +24,22 @@ namespace Dravio.Domain.Fixtures
             public int Slot, Health, Max, Power, Armor, Windup, Interval;
             public int Shield, ShieldEnd, AttackPct, AttackEnd, DefensePct, DefenseEnd;
             public int Next, Phase, PhaseAt;
-            public int DefenseHigh, DefenseLow, DodgePct, HastePct;
+            public int DefenseHigh, DefenseLow, DodgePct, HastePct, Accuracy, Critical = 5; // ENGINE_V1 §5
             public string DodgeSkill;
             public Move Reflect;
             public bool Boss;
+            public (int hp, int atk, int def) Body, Geared; // where a dragon's numbers come from, shown in its profile
+            public int Affinity; // D09 mastery and synergy, percent on the elemental share
             public int Resist; // D12 research, against every element
             public Unit Target;
+            // D09-Detail §6. Each status until its last tick, and when the unit may cause or suffer the next one.
+            public readonly Dictionary<string, int> Marks = new Dictionary<string, int>(StringComparer.Ordinal);
+            public Unit Burner;
+            public int BurnAt, FrozenEnd, NextMark, NextReaction, ControlEnd, Controlled;
+            public bool Has(string status, int t) => Marks.TryGetValue(status, out int end) && t < end;
             public readonly List<Move> Moves = new List<Move>();
             public bool Enemy => Id == "enemy";
-            public int Attack(int t) => checked((int)((long)Power * (10000 + (t < AttackEnd ? AttackPct : 0)) / 10000));
+            public int Attack(int t) => checked((int)((long)Power * (10000 + (t < AttackEnd ? AttackPct : 0) - (Has(Weak, t) ? 100 * SizeOf(Weak) : 0)) / 10000));
             public int Defense(int t)
             {
                 int passive = (long)Health * 2 > Max ? DefenseHigh : DefenseLow;
@@ -48,6 +55,11 @@ namespace Dravio.Domain.Fixtures
         int tick;
         const int Hz = ReplayPresenter.TicksPerSecond;
         const int MaxResist = 60; // D24.34
+        const string Burn = "STS_001", Stun = "STS_004", Chill = "STS_006", Blind = "STS_008", Weak = "STS_009";
+        const int MarkRest = 3 * Hz, ReactionRest = 2 * Hz, ControlWindow = 10 * Hz; // D09-Detail §6
+        bool statuses;
+
+        static int SizeOf(string status) => Catalog.Statuses.Values.First(s => s.id == status).value;
 
         public DemoBattle(BattleOutcome result, P1Rules rules, uint battleSeed)
         {
@@ -75,10 +87,10 @@ namespace Dravio.Domain.Fixtures
             return (int)(value % (uint)bound);
         }
 
-        bool Critical()
+        bool Critical(Unit u)
         {
             seed = unchecked(1664525 * seed + 1013904223);
-            return seed % 100 < 5; // ENGINE_V1 §5
+            return seed % 100 < u.Critical;
         }
 
         // Drawn only by a dragon that has the skill, so every other battle keeps
@@ -95,6 +107,31 @@ namespace Dravio.Domain.Fixtures
         {
             var unit = Create(island, d.SpeciesId, d.Level, d.ElementPrimary, 0, null, d);
             return (unit.Max, unit.Attack(0), unit.Defense(0));
+        }
+
+        /// <summary>
+        /// Writes what each grown dragon would bring to a battle right now, read by the same
+        /// code that fights it. Babies do not fight, so they have no numbers.
+        /// </summary>
+        internal static void Describe(IslandState island, P1Rules rules)
+        {
+            var battle = new DemoBattle(new BattleOutcome(), rules, 0u);
+            foreach (var d in island.Dragons) d.Stats = battle.Describe(island, d);
+            foreach (var d in island.Preserved) d.Stats = battle.Describe(island, d);
+        }
+
+        CombatStats Describe(IslandState island, DragonState d)
+        {
+            if (d.Age == AgeStage.Baby || !Catalog.Stats.ContainsKey(d.SpeciesId)) return null;
+            var unit = Create(island, d.SpeciesId, d.Level, d.ElementPrimary, 0, null, d);
+            return new CombatStats
+            {
+                Hp = unit.Max, Atk = unit.Attack(0), Def = unit.Defense(0),
+                Spd = (60 * Hz + unit.Interval / 2) / unit.Interval,
+                Crit = unit.Critical, Res = unit.Resist,
+                HpBody = unit.Body.hp, AtkBody = unit.Body.atk, DefBody = unit.Body.def,
+                HpGear = unit.Geared.hp, AtkGear = unit.Geared.atk, DefGear = unit.Geared.def,
+            };
         }
 
         Unit Create(IslandState island, string species, int level, string element, int slot, string priority, DragonState d = null)
@@ -153,6 +190,7 @@ namespace Dravio.Domain.Fixtures
                 // D13 §5. Add a worn item's flat bonus once, after age and before
                 // skill multipliers. Stored presets, tools and movement speed do
                 // not modify a unit's attack rate or its combat stats here.
+                u.Body = (u.Max, u.Power, u.Armor);
                 foreach (string gearSlot in GearCatalog.Slots)
                 {
                     var item = GearPresenter.Worn(island, d.Id, gearSlot, rules.Gear);
@@ -167,10 +205,19 @@ namespace Dravio.Domain.Fixtures
                         case "hp": u.Max += amount; break;
                     }
                 }
+                u.Geared = (u.Max - u.Body.hp, u.Power - u.Body.atk, u.Armor - u.Body.def);
+                // P2 lines and gems add up, then count once over body and flat gear.
+                var forge = island.Forge;
+                u.Max += u.Max * forge.Total(island, d, "hp_pct") / 100;
+                u.Power += u.Power * forge.Total(island, d, "atk_pct") / 100;
+                u.Armor += u.Armor * forge.Total(island, d, "def_pct") / 100;
+                u.Critical = Math.Min(Forge.MaxCritical, u.Critical + forge.Total(island, d, "crit_chance_pct"));
+                u.Accuracy = 100 * forge.Total(island, d, "accuracy_pct");
+                u.HastePct += 100 * forge.Total(island, d, "attack_speed_pct");
                 // D12 combat research, before skill multipliers.
                 u.Power += (int)((long)u.Power * island.Research.Total("dragon_attack") / 100);
                 u.Armor += (int)((long)u.Armor * island.Research.Total("dragon_defense") / 100);
-                u.Resist = island.Research.Total("element_resistance");
+                u.Resist = island.Research.Total("element_resistance") + forge.Total(island, d, "resist_all_pct");
                 for (int i = 1; i <= SkillCatalog.SlotsAt(level); i++)
                 {
                     var sk = d.Skills.Find(k => k.Slot == i);
@@ -187,6 +234,7 @@ namespace Dravio.Domain.Fixtures
 
         public bool Run(IslandState state, PveStageDef stage, string[] slots, string tactics)
         {
+            statuses = state.StatusesEnabled;
             outcome.Portraits = DemoReplay.Capture(state, outcome, slots);
             foreach (string id in outcome.Team)
             {
@@ -195,6 +243,11 @@ namespace Dravio.Domain.Fixtures
                 var unit = Create(state, d.SpeciesId, d.Level, d.ElementPrimary, Array.IndexOf(slots, id), tactics, d);
                 friends.Add(unit);
                 outcome.HpMax.Add(id, unit.Max);
+            }
+            foreach (string id in outcome.Team)
+            {
+                var unit = friends.Find(u => u.Id == id);
+                unit.Affinity = state.Mastery.Bonus(state.Dragon(id)) + state.Mastery.Synergy(friends.FindAll(u => u.Element == unit.Element).Count);
             }
             foreach (var (id, level) in stage.Enemies)
             {
@@ -209,6 +262,7 @@ namespace Dravio.Domain.Fixtures
             const int limit = PveCatalog.TimeoutSeconds * Hz;
             for (tick = 1; tick <= limit; tick++)
             {
+                if (statuses) Burning();
                 foreach (var u in friends) Act(u, friends, foes);
                 if (!foes.Exists(x => x.Health > 0)) { outcome.Win = true; break; }
                 foreach (var u in foes) Act(u, foes, friends);
@@ -244,6 +298,21 @@ namespace Dravio.Domain.Fixtures
             return targets.FirstOrDefault();
         }
 
+        /// <summary>Whom this move would reach now, its main target first. Null when it has no use yet.</summary>
+        List<Unit> Aim(Unit u, Move move, List<Unit> allies, List<Unit> opponents)
+        {
+            var shape = Catalog.Moves[move.Def.Id];
+            bool other = shape.target.Contains("other_ally");
+            var available = (move.Def.Effect == "attack" ? opponents : allies).Where(x => x.Health > 0 && (!other || x != u)).ToList();
+            if (available.Count < shape.min) return null;
+            var lead = Pick(u, available, shape.target, allies);
+            if (lead == null || lead.Fraction > shape.hpGate * 100) return null;
+            if (move.Def.Effect == "heal_max_hp_pct" && available.Count(x => x.Health < x.Max) < shape.min) return null;
+            available.Remove(lead);
+            available.Insert(0, lead);
+            return available;
+        }
+
         void Act(Unit u, List<Unit> allies, List<Unit> opponents)
         {
             if (u.Health <= 0 || !opponents.Exists(x => x.Health > 0)) return;
@@ -252,27 +321,21 @@ namespace Dravio.Domain.Fixtures
                 Phase(u);
                 if (u.PhaseAt != 0) return;
             }
-            if (tick < u.Next) return;
+            if (tick < u.Next || tick < u.FrozenEnd) return;
             foreach (var move in u.Moves)
             {
                 if (tick - u.Windup < move.Ready) continue;
+                var targets = Aim(u, move, allies, opponents);
+                if (targets == null) continue;
                 bool attack = move.Def.Effect == "attack";
                 var shape = Catalog.Moves[move.Def.Id];
-                bool other = shape.target.Contains("other_ally");
-                var available = (attack ? opponents : allies).Where(x => x.Health > 0 && (!other || x != u)).ToList();
-                if (available.Count < shape.min) continue;
-                var lead = Pick(u, available, shape.target, allies);
-                if (lead == null || lead.Fraction > shape.hpGate * 100) continue;
-                if (move.Def.Effect == "heal_max_hp_pct" && available.Count(x => x.Health < x.Max) < shape.min) continue;
                 // Resolve the prepared move at its commit tick. The next action
                 // starts only after recovery and never bypasses skill cooldown.
                 if (tick < u.Next + shape.windup - u.Windup) return;
                 int end = tick + shape.cycle - shape.windup;
                 move.Ready = end + (int)Math.Round(move.Def.Cooldowns[move.Rank] * Hz);
                 u.Next = end + u.Windup;
-                available.Remove(lead);
-                available.Insert(0, lead);
-                foreach (var target in available.Take(shape.limit))
+                foreach (var target in targets.Take(shape.limit))
                 {
                     if (u.Health <= 0) break; // defeated by a reflected hit
                     if (attack) Hit(u, target, move);
@@ -281,7 +344,7 @@ namespace Dravio.Domain.Fixtures
                 return;
             }
             Hit(u, Pick(u, opponents.Where(x => x.Health > 0), u.Priority, allies), null);
-            u.Next = tick + u.Interval;
+            u.Next = tick + (u.Has(Chill, tick) ? (u.Interval * 100 + 99 - SizeOf(Chill)) / (100 - SizeOf(Chill)) : u.Interval);
         }
 
         void Phase(Unit u)
@@ -310,30 +373,114 @@ namespace Dravio.Domain.Fixtures
         void Hit(Unit u, Unit target, Move skill)
         {
             u.Target = target;
-            if (target.DodgePct > 0 && Chance(target.DodgePct))
+            if (target.DodgePct > u.Accuracy && Chance(target.DodgePct - u.Accuracy))
             {
                 // No damage, crit or reflect. The dodge skill names the event.
                 Record(u, target, target.DodgeSkill);
                 return;
             }
+            if (u.Has(Blind, tick) && Chance(100 * SizeOf(Blind)))
+            {
+                Record(u, target, Blind); // missed
+                return;
+            }
+            var reaction = Reaction(u, target);
             var hit = Record(u, target, skill?.Def.Id);
             int multiplier = rules.Pve.FactorPercent(u.Element, target.Element);
             int resistance = Math.Min(MaxResist, (u.Element == target.Element ? Catalog.PrimaryResist : 0) + target.Resist);
-            int elemental = (100 - Catalog.ElementShare) * 10000 + Catalog.ElementShare * multiplier * (100 - resistance);
+            int elemental = (100 - Catalog.ElementShare) * 10000 + Catalog.ElementShare * multiplier * (100 - resistance) * (100 + u.Affinity) / 100;
+            if (reaction.effect == "element_component_multiplier")
+                elemental += Catalog.ElementShare * multiplier * (100 - resistance) * (100 + u.Affinity) / 100 * (reaction.value - 100) / 100;
             hit.Counter = multiplier > 100;
-            hit.Crit = Critical();
+            hit.Crit = Critical(u);
             // Round the D13 base hit first, then the neutral + primary split and crit.
             long denom = 100L + target.Defense(tick);
             long basis = Math.Max(1, ((long)u.Attack(tick) * (skill?.Value ?? 100) + denom / 2) / denom);
             long scaled = checked(basis * elemental * (hit.Crit ? 3 : 2));
             long damage = Math.Max(1, checked(scaled + 1000000) / 2000000);
             Damage(hit, target, damage);
+            if (reaction.id != null) React(u, target, reaction);
+            if (statuses && target.Health > 0) Mark(u, target);
             // Direct hits only: a reflected hit never dodges, crits or reflects again.
             var reflect = target.Reflect;
             if (reflect == null || target.Health == 0 || tick < reflect.Ready || !Chance(Catalog.Triggers[reflect.Def.Id] * 100)) return;
             reflect.Ready = tick + (int)Math.Round(reflect.Def.Cooldowns[reflect.Rank] * Hz);
             Damage(Record(target, u, reflect.Def.Id), u, Math.Max(1, damage * reflect.Value / 10000));
         }
+
+        /// <summary>D13-Detail §5: burning comes before anyone acts, and can defeat.</summary>
+        void Burning()
+        {
+            foreach (var u in friends.Concat(foes))
+            {
+                if (u.Health == 0 || u.Burner == null || tick < u.BurnAt) continue;
+                if (u.BurnAt > u.Marks[Burn]) { u.Burner = null; continue; }
+                Damage(Record(u.Burner, u, Burn), u, Math.Max(1, (long)u.Max * SizeOf(Burn) / 100));
+                u.BurnAt += Hz;
+            }
+        }
+
+        /// <summary>The reaction this hit sets off: the lowest number that fits, one on a target every two seconds.</summary>
+        (string id, string element, string status, string effect, int value, bool consume) Reaction(Unit u, Unit target) =>
+            statuses && tick >= target.NextReaction
+                ? Array.Find(Catalog.Reactions, r => r.element == u.Element && target.Has(r.status, tick) &&
+                    (r.effect != "freeze" || Holdable(target) > 0)) : default;
+
+        /// <summary>How long the target can still be held in its current ten seconds.</summary>
+        int Holdable(Unit target) => tick >= target.ControlEnd ? Catalog.HardControl : Catalog.HardControl - target.Controlled;
+
+        void React(Unit u, Unit target, (string id, string element, string status, string effect, int value, bool consume) reaction)
+        {
+            target.NextReaction = tick + ReactionRest;
+            Tell(u, target, reaction.id);
+            if (reaction.effect == "spread_burn")
+            {
+                var near = (target.Enemy ? foes : friends).Where(x => x != target && x.Health > 0 && !x.Has(Burn, tick)).Take(reaction.value);
+                foreach (var next in near) Ignite(u, next, target.Marks[Burn]);
+            }
+            else if (reaction.effect == "freeze" && target.Health > 0)
+            {
+                if (tick >= target.ControlEnd) { target.ControlEnd = tick + ControlWindow; target.Controlled = 0; }
+                int held = Math.Min(reaction.value, Holdable(target));
+                target.Controlled += held;
+                target.FrozenEnd = tick + held;
+            }
+            if (reaction.consume) target.Marks.Remove(reaction.status);
+        }
+
+        /// <summary>An elemental hit may leave the mark of its element, one from each attacker every three seconds. Again only renews the time.</summary>
+        void Mark(Unit u, Unit target)
+        {
+            if (tick < u.NextMark || !Catalog.Statuses.TryGetValue(u.Element, out var mark) || !Chance(100 * mark.chance)) return;
+            if (mark.id == Stun)
+            {
+                // D10-Detail: the skill being cast stops and half its cooldown counts.
+                var (own, others) = target.Enemy ? (foes, friends) : (friends, foes);
+                int began = target.Next - target.Windup;
+                var cast = tick < began ? null : target.Moves.Find(m => m.Ready <= Math.Max(began, tick - target.Windup) && Aim(target, m, own, others) != null);
+                if (cast == null) return;
+                cast.Ready = tick + (int)Math.Round(cast.Def.Cooldowns[cast.Rank] * Hz / 2);
+                target.Next = tick + target.Windup;
+                Tell(u, target, mark.id);
+            }
+            else if (mark.id == Burn) Ignite(u, target, tick + mark.ticks);
+            else
+            {
+                target.Marks[mark.id] = tick + mark.ticks;
+                Tell(u, target, mark.id);
+            }
+            u.NextMark = tick + MarkRest;
+        }
+
+        void Ignite(Unit u, Unit target, int end)
+        {
+            if (target.Burner == null) target.BurnAt = tick + Hz;
+            target.Burner = u;
+            target.Marks[Burn] = end;
+            Tell(u, target, Burn);
+        }
+
+        void Tell(Unit u, Unit target, string id) => Record(u, target, id).Cast = true;
 
         static void Damage(BattleEvent hit, Unit target, long damage)
         {

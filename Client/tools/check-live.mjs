@@ -10,7 +10,7 @@
 //        --lang en        chơi bằng tiếng Anh
 //        --size 1600x720  cỡ cửa sổ, ví dụ màn 20:9
 //        --stretch 0.4    kéo dài mọi câu thêm 40% để tìm chỗ tràn chữ
-//        --text 1.3       cỡ chữ trong Cài đặt: 1, 1.15 hoặc 1.3
+//        --text 1.3       cỡ chữ trong Cài đặt: 1, 1.15, 1.3 hoặc 1.5
 //        --cutout 90      giả lập tai thỏ rộng 90 px ở cạnh trái
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -37,6 +37,15 @@ const runs = mode
   ? [[...(folder ? ['--rendering-driver', 'opengl3'] : ['--headless']), '--resolution', options.size, 'res://tests/ui_walk.tscn', '--', mode,
     'lang=' + options.lang, 'cutout=' + options.cutout, 'stretch=' + options.stretch, 'text=' + options.text, ...(folder ? ['shots=' + resolve(folder)] : [])]]
   : ['play', 'return'].map(pass => ['--headless', 'res://tests/live_session.tscn', '--', pass]);
+function weekendNoon() {
+  const now = new Date();
+  for (let month = now.getUTCMonth(); ; month--) {
+    const first = new Date(Date.UTC(now.getUTCFullYear(), month, 1, 12));
+    first.setUTCDate(7 - first.getUTCDay());
+    if (first <= now) return first / 1000;
+  }
+}
+
 // Thư mục user:// riêng cho mỗi lần chạy: chạy song song không giẫm lên lệnh chờ của nhau, cũng không đụng dữ liệu chơi thật.
 const home = { XDG_DATA_HOME: join(saves, 'user'), APPDATA: join(saves, 'user') };
 mkdirSync(home.XDG_DATA_HOME);
@@ -45,13 +54,16 @@ try {
   // Rồng ra trận phải đủ tuổi, Học viện cần Nhà chính 3. Chơi hướng dẫn trên máy chủ có đồng hồ lùi vài ngày,
   // với --research và --expedition thì mỗi ngày sau đó xây thêm một việc và cho rồng đi một chuyến, rồi mở lại đảo đó với giờ thật.
   const past = { pve: ['play'], storm: ['play'], research: ['play', 'grow', 'grow', 'grow', 'grow'], expedition: ['play', 'grow', 'grow', 'grow', 'grow', 'grow'], specialize: ['play', ...Array(9).fill('settle')] }[mode] ?? [];
+  // --research chơi vào trưa thứ Bảy đầu tháng gần nhất, để Cuối tuần nghiên cứu luôn đang diễn ra dù chạy ngày nào.
+  const shift = mode === 'research' ? weekendNoon() - Math.floor(Date.now() / 1000) : 0;
+  const daysAgo = days => clockScript(saves, String(shift - days * 86400));
   for (const [i, pass] of past.entries()) {
-    server = await startServer(saves, { executable: clockScript(saves, `-${past.length - i + (mode === 'pve' || mode === 'storm' ? 2 : 0)}d`) });
+    server = await startServer(saves, { executable: daysAgo(past.length - i + (mode === 'pve' || mode === 'storm' ? 2 : 0)) });
     const code = await runGodot(['--headless', 'res://tests/live_session.tscn', '--', pass], { ...server.env, ...home });
     if (code !== 0) throw Error('Không chuẩn bị được đảo cho --' + mode);
     await server.stop();
   }
-  server = await startServer(saves);
+  server = await startServer(saves, shift ? { executable: daysAgo(0) } : {});
   for (const run of runs) {
     const code = await runGodot(run, { ...server.env, ...home });
     if (code !== 0) throw Error('Không đạt: ' + run.join(' '));

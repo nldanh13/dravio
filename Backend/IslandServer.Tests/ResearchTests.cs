@@ -23,6 +23,7 @@ internal static class ResearchTests
     internal static void Run(string root)
     {
         Catalog();
+        Weekend(Path.Combine(root, "Cuối tuần nghiên cứu"));
         long now = 1800000000;
         string directory = Path.Combine(root, "Học viện");
         IslandSession session = null;
@@ -102,6 +103,29 @@ internal static class ResearchTests
             Require(reply.State.Balance(paid.res) == before + paid.amount / 2 &&
                 reply.State.Research.Slots[0].TechId == null && reply.State.Research.Slots[0].QueuedId == null, "cancel");
 
+            // D12.40: speedups shorten the running level, charge only what is needed, and never touch another node.
+            string Speed(string item, int quantity, string target) => $"item_id={item}&quantity={quantity}&target_id={target}&preview_id=local";
+            reply.State.Inventory["ITM_002"] = 3;
+            reply.State.Inventory["ITM_005"] = 9;
+            Send("UI_bag_use", Speed("ITM_002", 1, "research.TEC_002"), "TARGET_INVALID", "ITM_002");
+            Send(ResearchState.StartEndpoint, Node("TEC_002", 1));
+            long due = reply.State.Research.Slots[0].EndAt += 7200; // the first levels are too short to shorten
+            Send("UI_bag_use", Speed("ITM_002", 1, "research.TEC_003"), "TARGET_INVALID", "ITM_002");
+            var hurry = Send("UI_bag_use", Speed("ITM_002", 1, "research.TEC_002"), null, "ITM_002");
+            reply = session.Handle(hurry);
+            Require(reply.State.Research.Slots[0].EndAt == due - 60 && reply.State.Inventory["ITM_002"] == 2, "one minute, charged once");
+            Reopen();
+            Require(reply.State.Research.Slots[0].EndAt == due - 60, "the shorter time is saved");
+            long hours = (due - 60 - now + 3599) / 3600;
+            Send("UI_bag_use", Speed("ITM_005", 9, "research.TEC_002"), null, "ITM_005");
+            Require(reply.State.Inventory.GetValueOrDefault("ITM_005") == 9 - hours, "never more items than needed");
+            At(now + 1);
+            Require(reply.State.Research.LevelOf("TEC_002") == 1 && reply.State.Research.Slots[0].TechId == null, "the level ends");
+            Reopen(false);
+            Send("UI_bag_use", Speed("ITM_002", 1, "research.TEC_002"), "TARGET_INVALID", "ITM_002");
+            Reopen();
+            reply.State.Research.Levels.Remove("TEC_002"); // the rest of the test starts from here
+
             // Offline: the level ends, the reserved one starts at that very second, both end while away.
             Send(ResearchState.StartEndpoint, Node("TEC_002", 1));
             Send(ResearchState.QueueEndpoint, Node("TEC_004", 1));
@@ -140,6 +164,20 @@ internal static class ResearchTests
             At(Math.Max(reply.State.Research.Slots[0].EndAt, reply.Receipt.StartedJob.EndAt));
             var strong = battle.FormationStats(reply.State, dragon);
             Require(strong.atk == weak.atk + weak.atk * 5 / 100 && strong.hp == weak.hp && strong.def == weak.def, "attack");
+            // The profile shows the numbers the battle uses; babies do not fight.
+            var age = dragon.Age;
+            dragon.Age = AgeStage.Baby;
+            At(now + 1);
+            Require(dragon.Stats == null, "a baby has no battle numbers");
+            dragon.Age = AgeStage.Adult;
+            At(now + 1);
+            var grown = battle.FormationStats(reply.State, dragon);
+            Require((dragon.Stats.Hp, dragon.Stats.Atk, dragon.Stats.Def) == (grown.hp, grown.atk, grown.def) &&
+                dragon.Stats.Spd == 30 && dragon.Stats.Crit == 5, "the profile matches the battle");
+            Require(dragon.Stats.AtkBody + dragon.Stats.AtkGear <= dragon.Stats.Atk && dragon.Stats.AtkBody > 0 && dragon.Stats.HpBody + dragon.Stats.HpGear <= dragon.Stats.Hp, "the parts add up");
+            var shown = IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(reply.State)).Dragon(dragon.Id).Stats;
+            Require(shown.AtkBody == dragon.Stats.AtkBody && shown.DefGear == dragon.Stats.DefGear && IslandSnapshotCodec.Encode(reply.State)[4] < 34, "sent, never saved");
+            dragon.Age = age;
             Require(Farm().RatePerHourMilli == (long)Math.Round(BuildingCatalog.P1.Get("BLD_004").Level(Farm().Level).RatePerHour * 1000) * 105 / 100,
                 "a level-up keeps the bonus");
 
@@ -485,13 +523,102 @@ internal static class ResearchTests
         Console.WriteLine("PASS specialization and free finish");
     }
 
+    // D20.35: 20% less time for a level that starts on the first weekend of the month, UTC.
+    static void Weekend(string directory)
+    {
+        static long Utc(int year, int month, int day) => new DateTimeOffset(year, month, day, 0, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds();
+        long start = Utc(2027, 1, 2), end = Utc(2027, 1, 4);
+        Require(ResearchWeekend.Percent == 20, "the number in GameData");
+        Require(ResearchWeekend.At(Utc(2026, 12, 24)) == (start, end) && ResearchWeekend.At(start - 1) == (start, end) &&
+            ResearchWeekend.At(end - 1) == (start, end) && ResearchWeekend.At(end) == (Utc(2027, 2, 6), Utc(2027, 2, 8)) &&
+            ResearchWeekend.At(Utc(2028, 1, 1)).start == Utc(2028, 1, 1), "the schedule");
+
+        var wood = ResearchCatalog.P2.Get("TEC_013");
+        long full = ResearchState.Seconds(wood, 3, 1, 5), less = ResearchState.Seconds(wood, 3, 1, 5, 20);
+        Require(less < full, "the test node is long enough to tell them apart");
+        long now = start - 60;
+        IslandSession session = null;
+        IslandReply reply = null;
+        void Reopen(bool events)
+        {
+            session?.Dispose();
+            session = new IslandSession(directory, () => now, expeditions: false, survival: false, research: true, events: events);
+            reply = session.Handle(new IslandRequest());
+        }
+        void Send(string endpoint, string payload)
+        {
+            reply = session.Handle(new IslandRequest
+            {
+                Id = Guid.NewGuid().ToString("N"), Uid = reply.State.Account.Uid, Sequence = reply.Sequence + 1,
+                Endpoint = endpoint, Payload = payload
+            });
+            Require(reply.Receipt.Accepted, $"{endpoint} {payload}: {reply.Receipt.ErrorCode}");
+        }
+        ResearchSlot Start()
+        {
+            if (reply.State.Research.Slots.Count > 0 && reply.State.Research.Slots[0].TechId != null) Send(ResearchState.CancelEndpoint, "slot=0");
+            Send(ResearchState.StartEndpoint, "slot=0&tech=TEC_013&level=3");
+            return reply.State.Research.Slots[0];
+        }
+        try
+        {
+            Reopen(true);
+            Grow(reply.State);
+            var s = reply.State;
+            s.Buildings.Add(new BuildingState { Id = "academy", TypeId = ResearchCatalog.AcademyType, Level = 1, X = 0, Y = 0 });
+            s.Research.Levels["TEC_001"] = 1;
+            foreach (var (id, level) in wood.Prerequisites) s.Research.Levels[id] = level;
+            s.Research.Levels["TEC_013"] = 2;
+            s.Buildings.Single(b => b.TypeId == BuildingCatalog.Hq).Level = s.Account.HqLevel = 5;
+            foreach (string res in new[] { "gold", "wood", "stone", "crystal" }) s.Balances[res] = 10000000;
+            Require(View(reply).EventsEnabled && IslandSnapshotCodec.EncodeView(s)[4] == 22 && IslandSnapshotCodec.Encode(s)[4] < 21, "the player is told, the save is not");
+
+            var slot = Start();
+            Require(slot.EndAt - slot.StartAt == full, "nothing changes a minute before");
+            Send(ResearchState.CancelEndpoint, "slot=0");
+            Send(ResearchState.StartEndpoint, "slot=0&tech=TEC_003&level=1");
+            Send(ResearchState.QueueEndpoint, "slot=0&tech=TEC_013&level=3");
+            Require(reply.State.Research.Slots[0].EndAt == start, "the first level ends on the very second the weekend starts");
+            session.Dispose(); session = null;
+            now = start + 1; // the reserved node started while the player was away
+            Reopen(true);
+            slot = reply.State.Research.Slots[0];
+            Require(slot.TechId == "TEC_013" && slot.StartAt == start && slot.EndAt - start == less, "a reserved node starts at the event's speed");
+
+            now = end - 1;
+            reply = session.Handle(new IslandRequest());
+            reply.State.Research.Levels["TEC_013"] = 2;
+            slot = Start();
+            Require(slot.EndAt - slot.StartAt == less, "a fifth faster until the last second");
+            long promised = slot.EndAt;
+            now = end;
+            Reopen(true);
+            Require(reply.State.Research.Slots[0].EndAt == promised, "a running level keeps its time after the weekend");
+            slot = Start();
+            Require(slot.EndAt - slot.StartAt == full, "over");
+
+            now = Utc(2027, 2, 6);
+            reply = session.Handle(new IslandRequest());
+            reply.State.Research.Levels["TEC_013"] = 2;
+            slot = Start();
+            promised = slot.EndAt;
+            Require(slot.EndAt - slot.StartAt == less, "again next month");
+            Reopen(false);
+            Require(!View(reply).EventsEnabled && reply.State.Research.Slots[0].EndAt == promised, "closing the event keeps what runs");
+            slot = Start();
+            Require(slot.EndAt - slot.StartAt == full, "no event on this server");
+        }
+        finally { session?.Dispose(); }
+        Console.WriteLine("PASS research weekend");
+    }
+
     static void Catalog()
     {
         var all = ResearchCatalog.P2.All;
         Require(all.Count == 52 && all.All(t => t.Levels.Length is 1 or 3), "52 nodes");
         var playable = all.Where(t => t.Playable).Select(t => t.Id).ToHashSet();
         Require(playable.SetEquals(new[] { "TEC_001", "TEC_002", "TEC_003", "TEC_004", "TEC_008", "TEC_009", "TEC_010", "TEC_013", "TEC_022", "TEC_050",
-            "TEC_005", "TEC_006", "TEC_007", "TEC_011", "TEC_012", "TEC_020", "TEC_016", "TEC_017", "TEC_018", "TEC_028", "TEC_037",
+            "TEC_005", "TEC_006", "TEC_007", "TEC_011", "TEC_012", "TEC_020", "TEC_021", "TEC_016", "TEC_017", "TEC_018", "TEC_028", "TEC_033", "TEC_037", "TEC_041",
             "TEC_015", "TEC_023", "TEC_051", "TEC_052", "TEC_014", "TEC_024", "TEC_034", "TEC_042", "TEC_026", "TEC_027", "TEC_045", "TEC_036", "TEC_044" }),
             "nodes that change the game: " + string.Join(", ", playable));
         Require(!BuildingCatalog.P1.All.Any(d => d.TypeId == ResearchCatalog.AcademyType), "P1 building list is unchanged");

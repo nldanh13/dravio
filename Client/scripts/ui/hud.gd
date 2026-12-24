@@ -32,6 +32,9 @@ var _settings: Button
 var _settings_slot: CenterContainer
 var _side: VBoxContainer
 var _codex: Control
+var _event: Control
+var _event_badge: PanelContainer
+var _event_count: Label
 var _mail_badge: PanelContainer
 var _mail_count: Label
 
@@ -71,13 +74,12 @@ func refresh(state: IslandState) -> void:
 	_leader.visible = not learning
 	_name.visible = not account.leader_name.is_empty()
 	_level.text = I18n.t("ui.hud.level", {"n": str(account.leader_level)})
-	_portrait.texture = Art.texture("portrait.leader." + ("m" if account.leader_model == "m" else "f"))
+	Showcase.dress(_portrait, state)
 	for id: String in RESOURCES:
 		_count(id, state.balance(id))
 		_cells[id].visible = id == "gold" or id == "food" if learning else id != "crystal" or account.hq_level >= CRYSTAL_HQ
 	_builder_strip.visible = not learning
 	_builder_strip.mouse_filter = Control.MOUSE_FILTER_STOP if BuildRules.has_queue(state) else Control.MOUSE_FILTER_IGNORE
-	_refresh_builders()
 	_nav.visible = not learning
 	_goal.visible = not learning
 	_pve.visible = account.hq_level >= TodoRules.PVE_HQ
@@ -85,6 +87,12 @@ func refresh(state: IslandState) -> void:
 	_side.visible = not learning and account.hq_level >= BAG_HQ
 	_codex.visible = account.hq_level >= CODEX_HQ
 	_settings_slot.custom_minimum_size.x = _side.get_combined_minimum_size().x if _side.visible else 0.0
+	_refresh_builders() # đo chỗ của thanh trên, nên cần bề rộng cột phải trước
+	_event.visible = not learning and (FestivalRules.is_open(state) or EventRules.is_running(state, Session.server_now()))
+	var gifts: int = FestivalRules.waiting_count(state, Session.server_now())
+	_event_badge.visible = gifts > 0
+	_event_count.text = str(gifts)
+	_event_badge.reset_size()
 	var letters: int = MailRules.unclaimed_count(state, Session.server_now())
 	_mail_badge.visible = letters > 0
 	_mail_count.text = str(letters)
@@ -116,14 +124,21 @@ func _refresh_builders() -> void:
 	_fit_top()
 
 
-## Màn hẹp hoặc chữ lớn: các tài nguyên đứng sát lại, còn thiếu chỗ nữa thì bớt chữ "Thợ" để nút Cài đặt không ra ngoài màn.
+## Màn hẹp hoặc chữ lớn: các tài nguyên đứng sát lại, còn thiếu chỗ nữa thì bớt chữ "Thợ" rồi số việc đang chờ để nút Cài đặt không ra ngoài màn.
 func _fit_top() -> void:
 	_resources.add_theme_constant_override("separation", 20)
+	_top.add_theme_constant_override("separation", 14)
 	if _top_fits():
 		return
 	_resources.add_theme_constant_override("separation", 8)
 	if not _top_fits():
 		_builders.text = _builders.text.trim_prefix(I18n.t("ui.hud.builders") + " ")
+	# Số việc đang chờ vẫn xem được khi chạm vào dải này.
+	var parts: PackedStringArray = _builders.text.split(" · ")
+	if parts.size() > 2 and not _top_fits():
+		_builders.text = " · ".join(parts.slice(0, 2))
+	if not _top_fits():
+		_top.add_theme_constant_override("separation", 4)
 
 
 ## Đo thẳng từng phần vì hai dải nằm trong nút, nút chỉ biết bề rộng mới sau một lượt xếp.
@@ -133,7 +148,9 @@ func _top_fits() -> bool:
 		var inner: Control = part.get_child(0) if part.get_child_count() > 0 and part.get_child(0) is PanelContainer else part
 		width += inner.get_combined_minimum_size().x
 	width += _top.get_theme_constant("separation") * (_top.get_child_count() - 1)
-	return width <= _top.size.x or _top.size.x <= 0.0
+	# Thanh đã tràn thì tự rộng ra theo nội dung, nên phải so với chỗ của khung chứa.
+	var room: float = size.x - _top.offset_left + _top.offset_right
+	return width <= room or size.x <= 0.0
 
 
 ## Việc đáng làm nhất ngay lúc này; hết việc thì nhiệm vụ gần xong nhất. Gọi lại khi có công trình vừa đầy.
@@ -143,7 +160,7 @@ func refresh_goal(state: IslandState) -> void:
 	# Một việc thì dòng chữ đã nói đủ; huy hiệu chỉ báo còn việc khác nữa.
 	_badge.visible = urgent > 1
 	_badge_text.text = str(urgent)
-	_goal_icon.texture = Art.texture(QuestScreen.TODO_ICONS[todo[0].kind]) if urgent > 0 else Art.hud("quest")
+	_goal_icon.texture = QuestScreen.todo_icon(todo[0].kind) if urgent > 0 else Art.hud("quest")
 	_goal_text.text = TodoRules.title(todo[0], state) if urgent > 0 else _goal_line(state)
 
 
@@ -271,6 +288,15 @@ func _build_side() -> void:
 	_mail_badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	mail.get_child(0).add_child(_mail_badge)
 	_codex = _side_button("codex")
+	# Dưới ảnh thủ lĩnh, vì cột phải đã đầy tới nút Xây.
+	_event = _round("event", Art.event("weekend"))
+	_event.position = Vector2(16, 104)
+	_event_count = _badge_label()
+	_event_badge = _badge_panel(_event_count)
+	_event_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_event_badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_event.get_child(0).add_child(_event_badge)
+	add_child(_event)
 	_side.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_side.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	# Cùng trục với nút Xây ở góc dưới.
@@ -282,13 +308,18 @@ func _build_side() -> void:
 
 
 func _side_button(id: String) -> Control:
+	var stack: Control = _round(id, Art.hud(id))
+	_side.add_child(stack)
+	return stack
+
+
+static func _round(id: String, icon: Texture2D) -> Control:
 	var caption: String = I18n.t("ui.hud.side." + id)
 	var stack: VBoxContainer = UiKit.column(-1)
-	stack.add_child(UiKit.round_button(Art.hud(id), caption, Router.open.bind(id), 80))
+	stack.add_child(UiKit.round_button(icon, caption, Router.open.bind(id), 80))
 	var text: Label = UiKit.label(caption, "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	UiKit.sized(text, 19)
 	stack.add_child(text)
-	_side.add_child(stack)
 	return stack
 
 

@@ -38,7 +38,7 @@ node Client/tools/check-live.mjs                              # hướng dẫn, 
 node Client/tools/check-live.mjs --ui anh/                    # chơi bằng cú chạm và chụp ảnh
 node Client/tools/check-live.mjs --ui anh/ --lang en --size 1600x720 --cutout 90   # tiếng Anh, màn 20:9 có tai thỏ
 node Client/tools/check-live.mjs --ui --lang en --size 1600x720 --cutout 90 --stretch 0.4   # chữ dài thêm 40%, tìm nút tràn, đè hoặc quá nhỏ
-node Client/tools/check-live.mjs --ui --size 1024x768 --text 1.3   # màn 4:3 với cỡ chữ lớn nhất trong Cài đặt
+node Client/tools/check-live.mjs --ui --size 1024x768 --text 1.5   # màn 4:3 với cỡ chữ lớn nhất trong Cài đặt
 node Client/tools/check-live.mjs --pve anh/                   # đánh PvE bằng cú chạm; cần lệnh faketime (Linux)
 node Client/tools/check-live.mjs --research anh/              # Học viện bằng cú chạm; cần lệnh faketime (Linux)
 node Client/tools/check-live.mjs --expedition anh/            # bản đồ quần đảo và đoàn thám hiểm; cần lệnh faketime (Linux)
@@ -55,7 +55,7 @@ node Client/tools/check-toolchain.mjs                         # đúng phiên b�
 | `scripts/world` | Đảo 3D, camera, công trình, rồng, sân đấu và kẻ địch |
 | `assets/models` | 9 công trình, 30 loài rồng và chuyển động, sinh bằng `tools/build_models.gd`, không sửa tay |
 | `scripts/ui` | Bộ khung giao diện, HUD và các màn hình |
-| `assets/icons` | Hình trứng, vật phẩm, trang bị, sinh bằng `tools/generate-icons.mjs`, không sửa tay |
+| `assets/icons` | Hình trứng, vật phẩm, trang bị, huy hiệu, dấu mùa, sinh bằng `tools/generate-icons.mjs`, không sửa tay |
 | `data` | `catalog.json`, `pve.json`, `research.json` và `world.json` sinh từ GameData bằng `tools/generate-catalog.mjs`, không sửa tay |
 | `assets/audio` | Nhạc và hiệu ứng, sinh bằng `tools/build-audio.mjs`, không sửa tay |
 | `theme` | `dravio_theme.tres` sinh bằng `tools/build_theme.gd` |
@@ -68,7 +68,9 @@ Màu, sừng, đuôi của từng loài nằm ở `tools/models/dragon_specs.gd`
 godot --headless --path Client -s res://tools/build_models.gd -- DRG_001 BLD_001
 ```
 
-Gen ngoại hình vẽ lên model lúc chơi: `scripts/world/gene_look.gd` và `shaders/dragon_genes.gdshader`. Model mang sẵn vùng màu ở alpha của màu đỉnh, chỗ trên thân ở UV, và hai xương `horns`, `tip` để kéo dài sừng và chót đuôi, hai xương `eyes`, `lids` để nhắm mắt; model của họa sĩ thay vào cũng cần những thứ này.
+Gen ngoại hình vẽ lên model lúc chơi: `scripts/world/gene_look.gd` và `shaders/dragon_genes.gdshader`. Model mang sẵn vùng màu ở alpha của màu đỉnh, chỗ trên thân ở UV, và hai xương `horns`, `tip` để kéo dài sừng và chót đuôi, hai xương `eyes`, `lids` để nhắm mắt.
+
+Model của họa sĩ: thả `DRG_xxx.glb` vào `art/dragons/`, `tools/import_dragon.gd` tự đổi thành model trong game. Quy ước ở [Nhập rồng 3D](../Docs/NHAP-RONG-3D.md).
 
 Rồng đứng đâu, làm gì trên đảo: `domain/mood_rules.gd` (dáng theo trạng thái máy chủ), `world/island_paths.gd` (đường đi, chỗ làm), `world/dragon_view.gd` (hành vi), `domain/kin_rules.gd` (ai là người nhà của ai), `domain/temper_rules.gd` (tính cách).
 
@@ -83,7 +85,7 @@ Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 - Chuyển động phản hồi đi qua `scripts/ui/juice.gd`, tự tắt khi bật Giảm chuyển động. Màn trống dùng `UiKit.empty`, phần thưởng dùng `UiKit.reward_flow`.
 - Lượt chơi `--ui` và `--pve` đo bố cục ở mỗi điểm chụp và báo dòng `LAYOUT` khi nút ra khỏi màn hình, đè nhau, quá nhỏ hoặc chữ bị cắt mất.
 
-- Cỡ chữ theo Cài đặt (100, 115, 130%) nhân vào theme. Nhãn cần cỡ riêng thì gọi `UiKit.sized`, không gán thẳng `font_size`.
+- Cỡ chữ theo Cài đặt (100, 115, 130, 150%) nhân vào theme. Trên 140%, `GameWindow`, `SmallWindow` và hộp thoại cuộn được (`FitScroll`), lưới bớt cột (`UiKit.columns`); hình tự nhận cú kéo thì vào nhóm `UiKit.KEEPS_DRAGS`. Nhãn cần cỡ riêng thì gọi `UiKit.sized`, không gán thẳng `font_size`.
 - Bố trí chung của cửa sổ: tài nguyên màn đó tiêu ở góc phải tiêu đề (`_spends`), con số nằm cạnh khu nó nói tới (`UiKit.section`), còn giá, thời gian và lý do bị khóa đứng ngay trên nút chính ở đáy cột phải. Nút phụ nằm trên hoặc bên trái nút chính.
 - Hộp nhỏ vài dòng kế thừa `SmallWindow`, màn đầy đủ kế thừa `GameWindow`. `VisitLog` ghi lần mở đảo gần nhất trên máy để hộp "Khi bạn vắng mặt" (S13) kể đúng việc đã xong; nó không chứa số dùng cho luật chơi.
 - `TodoRules` sinh danh sách Việc cần làm cho cả HUD và màn Nhiệm vụ. Việc mới thêm vào `Kind` theo đúng thứ tự ưu tiên của S21.
@@ -92,16 +94,16 @@ Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 
 ## Đã có
 
-Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, chín chuyển động), xây, nâng, dời công trình và hủy việc đang xây, cho nhiều thợ cùng làm một việc, tạm dừng rồi làm tiếp, tự lát và gỡ đường, trang trí đảo (30 món), mở rộng đảo, giao rồng giúp sản xuất và giúp xây, đặt tên, chọn rồng đại diện và thả rồng về tự nhiên, thu hoạch, cho rồng ăn và cài đặt tự cho ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, dạy kỹ năng cho rồng cùng họ, trang bị, di truyền: tám tiềm năng, phân tích gen, tiến hóa bậc một với hình tạm), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, cốt truyện (5 chương, 25 nhiệm vụ có lời thoại), Hành trình đầu tiên (mười mục tiêu, lát đường, dọn cây đổ), bụi rậm, cây và đá mọc lại để dọn lấy tài nguyên, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), Học viện, chuyên môn công trình, hàng chờ xây, xong miễn phí khi việc xây hoặc nghiên cứu gần hết giờ, bản đồ quần đảo và đoàn thám hiểm (dò đường, khai thác, đánh tập), Lõi Đảo và bão băng, hồ sơ thủ lĩnh và tiến độ thành tựu, cây phả hệ ba đời, cài đặt, tiếng Việt và tiếng Anh, nhạc ngày, đêm và trận, tiếng biển, 21 hiệu ứng âm thanh, giọng rồng riêng theo nguyên tố, loài, cỡ và tuổi, rung, bản APK, tự nối lại và gửi lại lệnh dang dở đúng một lần.
+Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, chín chuyển động), xây, nâng, dời công trình và hủy việc đang xây, cho nhiều thợ cùng làm một việc, tạm dừng rồi làm tiếp, tự lát và gỡ đường, trang trí đảo (30 món), mở rộng đảo, giao rồng giúp sản xuất và giúp xây, đặt tên, chọn rồng đại diện và thả rồng về tự nhiên, thu hoạch, cho rồng ăn và cài đặt tự cho ăn, xem rồng còn bao lâu thì lớn và dùng Xúc tác tăng trưởng, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, dạy kỹ năng cho rồng cùng họ, trang bị, di truyền: tám tiềm năng, phân tích gen, tiến hóa bậc một với hình tạm), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, cốt truyện (5 chương, 25 nhiệm vụ có lời thoại), Hành trình đầu tiên (mười mục tiêu, lát đường, dọn cây đổ), bụi rậm, cây và đá mọc lại để dọn lấy tài nguyên, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), Học viện, chuyên môn công trình, hàng chờ xây, xong miễn phí khi việc xây hoặc nghiên cứu gần hết giờ, bản đồ quần đảo và đoàn thám hiểm (dò đường, khai thác, đánh tập), Lõi Đảo và bão băng, hồ sơ thủ lĩnh và tiến độ thành tựu, sự kiện tuần, ngày lễ và bộ trưng bày, cây phả hệ ba đời, cài đặt, tiếng Việt và tiếng Anh, nhạc ngày, đêm và trận, tiếng biển, 21 hiệu ứng âm thanh, giọng rồng riêng theo nguyên tố, loài, cỡ và tuổi, rung, bản APK, tự nối lại và gửi lại lệnh dang dở đúng một lần.
 
 ## Chưa có
 
-- Học viện: tăng tốc, hoàn thành miễn phí và các nghiên cứu ghi "Sắp có" (máy chủ chưa áp dụng tác dụng).
+- Học viện: các nghiên cứu ghi "Sắp có" (máy chủ chưa áp dụng tác dụng).
 - Chuyên môn của Kho: có trong GameData nhưng chưa mở, vì chưa có gì lấy được tài nguyên của đảo nên phần bảo vệ thêm vô ích.
 - Hàng chờ xây: kéo thả để đổi thứ tự (hiện dùng nút lên).
-- Quần đảo: la bàn, mỏ bậc 4 trở lên, bãi góp sức, đảo bạn bè.
-- Đổi tên thủ lĩnh: chưa có lệnh trong hợp đồng P1. Dùng xúc tác tăng trưởng.
-- Ảnh riêng cho vật phẩm, trang bị và trứng: đang vẽ bằng mã trong `scripts/ui/glyph.gd`.
+- Quần đảo: bãi góp sức, đảo bạn bè.
+- Đổi tên thủ lĩnh: chưa có lệnh trong hợp đồng P1.
+- Trạng thái Trói, Nặng nề, Đẩy lùi và phản ứng Bùn lầy: cần di chuyển trong trận.
 - Chế độ vương quốc (Realm) và ký gói tin phiên.
 - Model 3D của họa sĩ: rồng và công trình đang dùng model tự dựng từ `tools/models`, chưa qua duyệt mỹ thuật; kẻ địch còn là khối dựng bằng mã.
 - Chưa thử trên điện thoại Android thật.

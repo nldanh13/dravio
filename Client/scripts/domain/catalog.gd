@@ -13,6 +13,8 @@ class BuildingLevel extends RefCounted:
 	var seconds: int = 0
 	var rate: int = 0
 	var capacity: int = 0
+	## Phần mỗi tài nguyên cơ bản được Kho giữ an toàn.
+	var protection: int = 0
 
 class Building extends RefCounted:
 	var id: String = ""
@@ -77,6 +79,9 @@ class Item extends RefCounted:
 	var action: String = ""
 	## Giây rút ngắn của vật phẩm tăng tốc.
 	var seconds: int = 0
+	## Ngọc: chỉ số và phần trăm cộng cho rồng đang mặc.
+	var stat: String = ""
+	var percent: int = 0
 	var sources: Array[ItemSource] = []
 
 class Skill extends RefCounted:
@@ -88,6 +93,8 @@ class Skill extends RefCounted:
 	var values: PackedFloat64Array = []
 	var cooldowns: PackedFloat64Array = []
 	var scroll: String = ""
+	## Chỉ có tác dụng với tài nguyên này, rỗng là mọi loại.
+	var only: String = ""
 
 class Gear extends RefCounted:
 	var id: String = ""
@@ -100,6 +107,12 @@ class Gear extends RefCounted:
 	var percent: bool = false
 	var steps: PackedInt32Array = []
 	var families: PackedStringArray = []
+	## Món bậc trên mà ba món cùng loại ghép thành được.
+	var upgrades: PackedStringArray = []
+	## Ô ngọc, số chỉ số phụ và các chỉ số có thể ra; món P1 không có.
+	var sockets: int = 0
+	var lines: int = 0
+	var options: PackedStringArray = []
 
 class Recipe extends RefCounted:
 	var id: String = ""
@@ -112,12 +125,17 @@ class Recipe extends RefCounted:
 	var qty: int = 1
 	var batch_max: int = 1
 	var min_hq: int = 1
+	## Chỉ hiện khi máy chủ mở trang bị bậc cao; [member blueprint] cần thêm bản vẽ.
+	var forge: bool = false
+	var blueprint: bool = false
 
 class Quest extends RefCounted:
 	var id: String = ""
 	var tab: String = "main"
 	var event: String = ""
 	var threshold: int = 1
+	## Chỉ có khi máy chủ mở quà tuần thêm.
+	var extra: bool = false
 	var previous: String = ""
 	var name: Text2
 	var rewards: Array[Reward] = []
@@ -194,15 +212,29 @@ var journey: Array[JourneyStep] = []
 var obstacles: Array[ObstacleKind] = []
 ## Các cỡ đảo từ nhỏ tới lớn, cỡ đầu có sẵn.
 var land_steps: Array[LandStep] = []
+## Cấp Nhà chính mở từng ô bố cục đảo, và giờ chờ giữa hai lần đổi.
+var layout_hq: Array[int] = []
+var layout_cooldown: int = 0
+## Bảng thành thạo và hiệp đồng nguyên tố; xem MasteryRules.
+var mastery: Dictionary = {}
+## Trạng thái và phản ứng nguyên tố mà trận đấu áp dụng, đọc bằng [StatusRules].
+var battle_statuses: Array = []
+var battle_reactions: Array = []
 ## Vàng cho một ô đường mới, theo thời đại I–V.
 var road_prices: Array[int] = []
 var decorations: Array[DecorKind] = []
+## Lịch bốn sự kiện tuần; xem FestivalRules.
+var festivals: Dictionary = {}
 var evolutions: Array[Evolution] = []
 var _evolutions: Dictionary[String, Evolution] = {}
 ## Hình của từng kiểu gen ngoại hình theo loài, [GeneLook] đọc.
 var phenotypes: Dictionary = {}
 ## Hằng số luật ấp, lai, kỹ năng, trang bị. Các lớp *Rules đọc, màn hình không đọc thẳng.
 var rules: Dictionary = {}
+## Quà tuần và bản vẽ của trang bị bậc cao.
+var forge: Dictionary = {}
+## Cuộn tặng theo màn và cuộn chọn mỗi tuần, [ScrollRules] đọc.
+var scrolls: Dictionary = {}
 var _species: Dictionary[String, Species] = {}
 var _items: Dictionary[String, Item] = {}
 var skills: Array[Skill] = []
@@ -278,6 +310,9 @@ func _init() -> void:
 			step.rewards = read_rewards(item["reward"])
 			series.steps.append(step)
 		achievements.append(series)
+	forge = root["forge"]
+	festivals = root["festivals"]
+	scrolls = root["scrolls"]
 	rules = root["rules"]
 	phenotypes = root["phenotypes"]
 	for row: Dictionary in root["quests"]:
@@ -287,6 +322,7 @@ func _init() -> void:
 		quest.event = str(row["event"])
 		quest.threshold = to_int(row["threshold"])
 		quest.previous = str(row["previous"])
+		quest.extra = row.get("extra", false) == true
 		quest.name = _name(row)
 		quest.rewards = read_rewards(row["reward"])
 		quests.append(quest)
@@ -315,6 +351,12 @@ func _init() -> void:
 		step.seconds = to_int(row["seconds"])
 		step.cost = amounts(row["cost"])
 		land_steps.append(step)
+	for level: float in root["layouts"]["hq"]:
+		layout_hq.append(int(level))
+	layout_cooldown = to_int(root["layouts"]["cooldown"])
+	mastery = root["mastery"]
+	battle_statuses = root["battle_statuses"]
+	battle_reactions = root["battle_reactions"]
 	for price: float in root["road_prices"]:
 		road_prices.append(int(price))
 	for row: Dictionary in root["decorations"]:
@@ -423,6 +465,8 @@ static func _read_item(row: Dictionary) -> Item:
 	item.category = str(row["category"])
 	item.action = str(row["action"])
 	item.seconds = to_int(row["seconds"])
+	item.stat = str(row.get("stat", ""))
+	item.percent = to_int(row.get("percent", 0))
 	for entry: Array in row["sources"]:
 		var source: ItemSource = ItemSource.new()
 		source.kind = str(entry[0])
@@ -441,6 +485,7 @@ static func _read_skill(row: Dictionary) -> Skill:
 	skill.values = PackedFloat64Array(row["values"] as Array)
 	skill.cooldowns = PackedFloat64Array(row["cooldowns"] as Array)
 	skill.scroll = str(row["scroll"])
+	skill.only = str(row.get("only", ""))
 	return skill
 
 
@@ -456,6 +501,10 @@ static func _read_gear(row: Dictionary) -> Gear:
 	gear.percent = row["percent"] == true
 	gear.steps = PackedInt32Array(row["steps"] as Array)
 	gear.families = _strings(row["families"])
+	gear.upgrades = _strings(row["upgrades"])
+	gear.sockets = to_int(row.get("sockets", 0))
+	gear.lines = to_int(row.get("lines", 0))
+	gear.options = _strings(row.get("options", []))
 	return gear
 
 
@@ -470,6 +519,8 @@ static func _read_recipe(row: Dictionary) -> Recipe:
 	recipe.qty = to_int(row["qty"])
 	recipe.batch_max = to_int(row["batch_max"])
 	recipe.min_hq = to_int(row["min_hq"])
+	recipe.forge = row.get("forge", false) == true
+	recipe.blueprint = row.get("blueprint", false) == true
 	return recipe
 
 
@@ -492,6 +543,7 @@ static func _read_building(row: Dictionary) -> Building:
 		level.seconds = to_int(entry["seconds"])
 		level.rate = to_int(entry["rate"])
 		level.capacity = to_int(entry["capacity"])
+		level.protection = to_int(entry.get("protection", 0))
 		b.levels.append(level)
 	return b
 

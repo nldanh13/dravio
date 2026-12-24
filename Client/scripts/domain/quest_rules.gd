@@ -38,7 +38,7 @@ static func status(quest: Catalog.Quest, state: IslandState) -> Status:
 	var claimed: Dictionary[String, int] = state.quests.claimed
 	if claimed.has(claim_key(quest, state.quests)):
 		return Status.CLAIMED
-	if not state.account.tutorial_done or (not quest.previous.is_empty() and not claimed.has(quest.previous)):
+	if not state.account.tutorial_done or (quest.extra and not state.more_weekly) or (not quest.previous.is_empty() and not claimed.has(quest.previous)):
 		return Status.LOCKED
 	return Status.CLAIMABLE if progress_of(quest, state) >= quest.threshold else Status.ACTIVE
 
@@ -60,6 +60,11 @@ static func visible(tab: String, state: IslandState) -> Array[Catalog.Quest]:
 		return left > right if not is_equal_approx(left, right) else a.id < b.id)
 	ready.append_array(active)
 	return ready
+
+
+## Đã nhận trong kỳ này, để tab Ngày và Tuần cho thấy đã làm được bao nhiêu (S50 §3).
+static func claimed(tab: String, state: IslandState) -> Array[Catalog.Quest]:
+	return Catalog.p1().quests.filter(func(quest: Catalog.Quest) -> bool: return quest.tab == tab and status(quest, state) == Status.CLAIMED)
 
 
 static func claimable(tab: String, state: IslandState) -> Array[Catalog.Quest]:

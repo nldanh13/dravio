@@ -47,12 +47,40 @@ static func item(def: Catalog.Item) -> Texture2D:
 	return _icon("item." + ("scroll." + SkillRules.group(skill) if skill != null else def.id))
 
 
+## Hình cuộn theo nhóm kỹ năng.
+static func scroll(group: String) -> Texture2D:
+	return _icon("item.scroll." + group)
+
+
 static func gear(id: String) -> Texture2D:
 	return _icon("gear." + id)
 
 
 static func egg(species_id: String) -> Texture2D:
 	return _icon("egg." + species_id)
+
+
+static func event(id: String) -> Texture2D:
+	return _icon("event." + id)
+
+
+## Hình của một huy hiệu, theo mã không kèm mùa.
+static func cosmetic(id: String) -> Texture2D:
+	return _icon("cosmetic." + id)
+
+
+## Lớp vẽ chồng lên ảnh thủ lĩnh, cùng khung với ảnh.
+static func outfit(id: String) -> Texture2D:
+	return _icon(id)
+
+
+static func holiday(id: String) -> Texture2D:
+	return _icon("holiday." + id)
+
+
+## Dấu của một trong mười ba mùa.
+static func season(number: int) -> Texture2D:
+	return _icon("season.%d" % number)
 
 
 static func _icon(id: String) -> Texture2D:

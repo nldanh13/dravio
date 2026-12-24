@@ -6,6 +6,7 @@ const MOVE: String = "UI_dragon_profile_roster_move"
 const COOLDOWN: int = 300
 const RELEASE: String = "dragon.release"
 const REPRESENT: String = "dragon.represent"
+const FAVORITE: String = "dragon.favorite"
 const REPRESENT_WAIT: int = 86400
 const REWARDED_PER_DAY: int = 20
 const STARTER: String = "DRG_001"
@@ -42,6 +43,14 @@ static func payload(state: IslandState, dragon: DragonState, destination: String
 	return out if swap_id.is_empty() else out + "&swap_dragon_id=" + swap_id
 
 
+static func favorites(state: IslandState) -> Array[DragonState]:
+	return (state.dragons + state.preserved).filter(func(dragon: DragonState) -> bool: return state.favorites.has(dragon.id))
+
+
+static func favorite_payload(on: bool) -> String:
+	return "on=1" if on else "on=0"
+
+
 ## Còn bao lâu mới đổi được rồng đại diện.
 static func represent_wait(state: IslandState, now: int) -> int:
 	return maxi(0, state.quests.lifetime.get("representative_changed_at", -REPRESENT_WAIT) + REPRESENT_WAIT - now)
@@ -51,6 +60,8 @@ static func represent_wait(state: IslandState, now: int) -> int:
 static func release_block(state: IslandState, dragon: DragonState) -> String:
 	if dragon.task != null or dragon.evolving:
 		return "ui.reason.roster_busy"
+	if state.favorites.has(dragon.id):
+		return "ui.release.favorite"
 	if representative(state) == dragon.id:
 		return "ui.release.rep"
 	if dragon.species_id == STARTER and "".join(dragon.parent_ids).is_empty():

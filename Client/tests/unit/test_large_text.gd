@@ -40,3 +40,66 @@ func test_long_english_with_large_text_and_a_cutout() -> void:
 	Settings.set_text_scale(scale)
 	I18n.stretch = stretch
 	I18n.set_language(locale)
+
+
+func test_leader_profile_keeps_close_button_on_screen() -> void:
+	var previous: IslandState = Session.state
+	var locale: String = I18n.locale
+	var stretch: float = I18n.stretch
+	var scale: float = Settings.text_scale
+	Session.state = IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	var friend := Session.state.dragon(RosterRules.representative(Session.state))
+	var host := Control.new()
+	host.size = Vector2(1280, 720)
+	Session.add_child(host)
+	for lang: String in ["vi", "en"]:
+		I18n.set_language(lang)
+		for size: float in [1.3, 1.5]:
+			Settings.set_text_scale(size)
+			for long_name: bool in [true, false]:
+				# Tách riêng tên rộng nhất và bản dịch dài để bắt cả hai nguyên nhân.
+				friend.nickname = "W".repeat(16) if long_name else ""
+				I18n.stretch = 0.0 if long_name else 0.4
+				var screen := LeaderScreen.new()
+				host.add_child(screen)
+				var width := screen._window.get_combined_minimum_size().x
+				check(width <= host.size.x * 0.88, "%s x%s nickname=%s needs %d px" % [lang, size, long_name, width])
+				screen.free()
+	host.free()
+	Session.state = previous
+	Settings.set_text_scale(scale)
+	I18n.stretch = stretch
+	I18n.set_language(locale)
+
+
+func test_journey_goal_wraps_in_todo_list() -> void:
+	var locale: String = I18n.locale
+	var stretch: float = I18n.stretch
+	var scale: float = Settings.text_scale
+	var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	state.account.tutorial_done = true
+	state.account.tutorial_flags.clear()
+	# Bước 5 có mục tiêu dài ngay cả khi không kéo giãn bản dịch.
+	for step: Catalog.JourneyStep in Catalog.p1().journey:
+		if step.number == 5:
+			break
+		state.account.tutorial_flags[step.event] = true
+	var screen := QuestScreen.new()
+	var item := TodoRules.Item.new(TodoRules.Kind.JOURNEY, 1)
+	Settings.set_text_scale(1.5)
+	I18n.stretch = 0.0
+	for lang: String in ["vi", "en"]:
+		I18n.set_language(lang)
+		var row := screen._todo_row(item, state, true)
+		Session.add_child(row)
+		var wrapped := false
+		for label: Label in row.find_children("*", "Label", true, false):
+			if label.text == JourneyRules.title(JourneyRules.current(state)):
+				label.size.x = 652
+				wrapped = label.get_line_count() > 1
+		check(wrapped, "%s cuts off the journey goal" % lang)
+		row.free()
+	screen.free()
+	Settings.set_text_scale(scale)
+	I18n.stretch = stretch
+	I18n.set_language(locale)

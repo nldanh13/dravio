@@ -24,37 +24,42 @@ static func is_open(building: BuildingState, state: IslandState) -> bool:
 	return state.account.tutorial_done and building.is_producer() and not Catalog.p1().building(building.type_id).produces.is_empty()
 
 
+## Đang giúp ở một công trình trên đảo thì gọi về được ngay.
+static func can_recall(dragon: DragonState) -> bool:
+	return dragon.task != null and (dragon.task.kind == KIND or dragon.task.kind == BUILD_KIND)
+
+
 static func is_waiting(task: DragonState.Task) -> bool:
 	return task.kind == KIND and task.end_at == WAITING
 
 
-## Phần thêm nếu con rồng này làm ngay bây giờ: 10% mỗi sao, rồng nhỏ và rồng đói giúp ít hơn, kỹ năng lao động giúp thêm.
-static func bonus(dragon: DragonState) -> int:
+## Phần thêm nếu con rồng này làm ngay bây giờ: 10% mỗi sao, rồng nhỏ và rồng đói giúp ít hơn, kỹ năng lao động và bùa giúp thêm.
+static func bonus(dragon: DragonState, state: IslandState) -> int:
 	var full: int = 1000 * GeneRules.work_stars(dragon, "production")
 	match dragon.age:
 		DragonState.Age.BABY: full = full * 50 / 100
 		DragonState.Age.JUVENILE: full = full * 75 / 100
-	full = mini(MAX_HELP, full + SkillRules.work_bonus(dragon, "production_bonus_pct"))
+	full = mini(MAX_HELP, full + SkillRules.work_bonus(dragon, "production_bonus_pct") + GearRules.work_bonus(dragon, "production_pct", state))
 	if dragon.satiety < 10:
 		return 0
 	return full * 50 / 100 if dragon.satiety < MIN_SATIETY else full
 
 
 ## Phần tốc độ xây thêm: 10% tới 30% theo sao, rồng nhỏ chưa giúp được. [param fresh] là việc xây mới.
-static func build_bonus(dragon: DragonState, fresh: bool = false) -> int:
+static func build_bonus(dragon: DragonState, state: IslandState, fresh: bool = false) -> int:
 	if dragon.age == DragonState.Age.BABY or dragon.satiety < 10:
 		return 0
 	var full: int = 500 + 500 * GeneRules.work_stars(dragon, "build")
 	if dragon.age == DragonState.Age.JUVENILE:
 		full = full * 75 / 100
-	full = mini(MAX_BUILD_HELP, full + SkillRules.work_bonus(dragon, "build_bonus_pct", fresh))
+	full = mini(MAX_BUILD_HELP, full + SkillRules.work_bonus(dragon, "build_bonus_pct", fresh) + GearRules.work_bonus(dragon, "build_pct", state))
 	return full * 50 / 100 if dragon.satiety < MIN_SATIETY else full
 
 
 ## Giờ xong mới nếu con rồng này giúp từ bây giờ; nó mệt giữa chừng thì phần còn lại thợ tự làm.
 static func end_with(job: JobState, dragon: DragonState, now: int, state: IslandState) -> int:
 	var basis: int = 10000 + 100 * ResearchRules.total("build_speed", state)
-	var gain: int = build_bonus(dragon, job.kind == JobState.Kind.BUILD)
+	var gain: int = build_bonus(dragon, state, job.kind == JobState.Kind.BUILD)
 	var left: int = maxi(0, job.end_at - now)
 	var shift: int = (dragon.energy - TIRED) * 3600 / 6
 	var done: int = shift * (basis + gain) / basis
@@ -107,8 +112,8 @@ static func candidates(building_id: String, state: IslandState, project: bool = 
 		var free_a: bool = block(a, project).is_empty()
 		if free_a != block(b, project).is_empty():
 			return free_a
-		var gain_a: int = build_bonus(a, fresh) if project else bonus(a)
-		var gain_b: int = build_bonus(b, fresh) if project else bonus(b)
+		var gain_a: int = build_bonus(a, state, fresh) if project else bonus(a, state)
+		var gain_b: int = build_bonus(b, state, fresh) if project else bonus(b, state)
 		if gain_a != gain_b:
 			return gain_a > gain_b
 		return a.energy > b.energy if a.energy != b.energy else a.id < b.id)

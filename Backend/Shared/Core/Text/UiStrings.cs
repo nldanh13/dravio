@@ -1089,6 +1089,9 @@ namespace Dravio.Core.Text
             add("ui.skills.fx.defense_pct", "+{v}% phòng thủ", "+{v}% defense");
             add("ui.skills.fx.build_bonus_pct", "+{v}% tốc độ xây", "+{v}% build speed");
             add("ui.skills.fx.production_bonus_pct", "+{v}% sản lượng", "+{v}% production");
+            add("ui.skills.fx.cargo_bonus_pct", "+{v}% sức chở", "+{v}% cargo");
+            add("ui.skills.fx.gather_speed_pct", "+{v}% tốc độ thu thập", "+{v}% gathering speed");
+            add("ui.skills.fx.travel_speed_pct", "+{v}% tốc độ bay về", "+{v}% speed on the way home");
             add("ui.skills.fx.hp_pct", "+{v}% HP", "+{v}% HP");
             add("ui.skills.fx.atk_buff_pct", "Đồng đội +{v}% tấn công", "Ally +{v}% attack");
             add("ui.skills.fx.def_buff_pct", "Đồng đội +{v}% phòng thủ", "Ally +{v}% defense");

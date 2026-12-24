@@ -46,6 +46,9 @@ var change_cost_percent: int = 0
 ## Theo thời đại I–V.
 var change_seconds: PackedInt32Array = []
 var free_finish: PackedInt32Array = []
+## Cuối tuần nghiên cứu: phần trăm thời gian được bớt và độ dài, giây.
+var weekend_cut: int = 0
+var weekend_seconds: int = 0
 var _by_id: Dictionary[String, Tech] = {}
 
 
@@ -89,6 +92,9 @@ func _init() -> void:
 	change_cost_percent = Catalog.to_int(change["cost_percent"])
 	change_seconds = PackedInt32Array(change["seconds"] as Array)
 	free_finish = PackedInt32Array(_source()["free_finish"] as Array)
+	var weekend: Dictionary = _source()["weekend"]
+	weekend_cut = Catalog.to_int(weekend["cut"])
+	weekend_seconds = Catalog.to_int(weekend["seconds"])
 
 
 func specialization(id: String) -> Specialization:

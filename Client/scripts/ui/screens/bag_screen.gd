@@ -4,21 +4,37 @@ extends GameWindow
 
 const COLUMNS: int = 4
 const SOURCES_SHOWN: int = 3
+const MADE_SHOWN: int = 4
 
 var _tab: String = "all"
+## Vật phẩm chưa xem lần nào; xem rồi thì mất chấm.
+var _fresh: Dictionary[String, bool] = {}
 var _picked: String = ""
 ## Đang mở nhóm cuộn kỹ năng.
 var _in_scrolls: bool = false
 var _quantity: int = 1
 var _job: String = ""
+var _young: String = ""
 
 
 func _init() -> void:
 	super("ui.bag.title")
 
 
+## Mở từ thẻ công trình đang xây thì vào thẳng hộp tăng tốc cho đúng việc đó.
+func _ready() -> void:
+	super()
+	for job: JobState in BagRules.speedup_targets(Session.state, Session.server_now()):
+		var item: Catalog.Item = BagRules.best_speedup(job, Session.state, Session.server_now())
+		if job.id == args.get("job", "") and item != null:
+			_picked = item.id
+			render()
+			_open_speedup(item, job)
+
+
 func _render(state: IslandState) -> void:
 	UiKit.clear(body)
+	_fresh = SeenItems.fresh(state)
 	var items: Array[Catalog.Item] = BagRules.owned(_tab, state)
 	var scrolls: Array[Catalog.Item] = []
 	var others: Array[Catalog.Item] = []
@@ -32,6 +48,8 @@ func _render(state: IslandState) -> void:
 	var shown: Array[Catalog.Item] = scrolls if _in_scrolls else others
 	if _picked.is_empty() or state.item_count(_picked) == 0 or not items.has(Catalog.p1().item(_picked)):
 		_picked = shown[0].id if not shown.is_empty() else ""
+	if _fresh.erase(_picked):
+		SeenItems.mark(state, _picked)
 	var columns: HBoxContainer = UiKit.row(20)
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(columns)
@@ -50,16 +68,16 @@ func _render(state: IslandState) -> void:
 		return
 	else:
 		var grid: GridContainer = GridContainer.new()
-		grid.columns = COLUMNS
+		grid.columns = UiKit.columns(COLUMNS)
 		grid.add_theme_constant_override("h_separation", 10)
 		grid.add_theme_constant_override("v_separation", 10)
 		for item: Catalog.Item in shown:
-			grid.add_child(_cell(UiKit.item(item, 60), I18n.name_of(item.name), state.item_count(item.id), _pick.bind(item.id), item.id == _picked))
+			grid.add_child(_cell(UiKit.item(item, 60), I18n.name_of(item.name), state.item_count(item.id), _pick.bind(item.id), item.id == _picked, _fresh.has(item.id)))
 		if not _in_scrolls and not scrolls.is_empty():
 			var count: int = 0
 			for item: Catalog.Item in scrolls:
 				count += state.item_count(item.id)
-			grid.add_child(_cell(UiKit.item(scrolls[0], 60), I18n.t("ui.bag.scroll_group"), count, _show_scrolls.bind(true), false))
+			grid.add_child(_cell(UiKit.item(scrolls[0], 60), I18n.t("ui.bag.scroll_group"), count, _show_scrolls.bind(true), false, scrolls.any(func(item: Catalog.Item) -> bool: return _fresh.has(item.id))))
 		while grid.get_child_count() < COLUMNS:
 			var blank: Control = UiKit.spacer()
 			blank.size_flags_vertical = Control.SIZE_FILL
@@ -72,7 +90,7 @@ func _render(state: IslandState) -> void:
 		_detail(right, state, picked)
 
 
-func _cell(picture: Control, title: String, count: int, action: Callable, chosen: bool) -> Control:
+func _cell(picture: Control, title: String, count: int, action: Callable, chosen: bool, fresh: bool = false) -> Control:
 	var content: VBoxContainer = UiKit.column(2)
 	content.add_child(picture)
 	content.add_child(UiKit.small_caption(title))
@@ -80,6 +98,9 @@ func _cell(picture: Control, title: String, count: int, action: Callable, chosen
 	var node: Button = UiKit.cell(content, action, chosen, 5)
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	node.accessibility_name = "%s ×%d" % [title, count]
+	if fresh:
+		node.add_child(UiKit.new_mark())
+		node.accessibility_name += ", " + I18n.t("ui.bag.new")
 	return node
 
 
@@ -94,12 +115,18 @@ func _detail(side: VBoxContainer, state: IslandState, item: Catalog.Item) -> voi
 		info.add_child(UiKit.paragraph(DragonSkillsTab.effect_text(skill, 1), "NumberLabel"))
 		if SkillRules.NOT_APPLIED.has(skill.effect):
 			info.add_child(UiKit.paragraph(I18n.t("ui.skills.not_applied"), "ErrorLabel"))
-	if not item.sources.is_empty():
+	var sources: Array[Catalog.ItemSource] = BagRules.sources(item, state)
+	if not sources.is_empty():
 		info.add_child(UiKit.label(I18n.t("ui.bag.sources"), "HeadingLabel"))
-		for i: int in mini(SOURCES_SHOWN, item.sources.size()):
-			info.add_child(UiKit.label(I18n.t("ui.bag.src." + item.sources[i].kind, {"n": str(item.sources[i].stage)}), "SoftLabel"))
-		if item.sources.size() > SOURCES_SHOWN:
-			info.add_child(UiKit.label(I18n.t("ui.bag.more_sources", {"n": str(item.sources.size() - SOURCES_SHOWN)}), "SoftLabel"))
+		for i: int in mini(SOURCES_SHOWN, sources.size()):
+			info.add_child(source_row(sources[i], item, state))
+		if sources.size() > SOURCES_SHOWN:
+			info.add_child(UiKit.label(I18n.t("ui.bag.more_sources", {"n": str(sources.size() - SOURCES_SHOWN)}), "SoftLabel"))
+	var made: PackedStringArray = BagRules.made_from(item.id, state)
+	if not made.is_empty():
+		info.add_child(UiKit.label(I18n.t("ui.bag.made"), "HeadingLabel"))
+		var names: String = " · ".join(made.slice(0, MADE_SHOWN))
+		info.add_child(UiKit.paragraph(names if made.size() <= MADE_SHOWN else "%s · %s" % [names, I18n.t("ui.bag.more_made", {"n": str(made.size() - MADE_SHOWN)})], "SoftLabel"))
 	side.add_child(keep_scroll("item", info))
 	match item.action:
 		"job.speedup":
@@ -109,16 +136,35 @@ func _detail(side: VBoxContainer, state: IslandState, item: Catalog.Item) -> voi
 			var use: Button = UiKit.button(I18n.t("ui.bag.use"), _open_speedup.bind(item), "PrimaryButton")
 			use.disabled = none
 			side.add_child(use)
+		"dragon.growth_speedup":
+			var nobody: bool = BagRules.growing(state).is_empty()
+			if nobody:
+				side.add_child(UiKit.paragraph(I18n.t("ui.bag.reason.no_young"), "SoftLabel"))
+			var grow: Button = UiKit.button(I18n.t("ui.bag.use_on_dragon"), open_dialog.bind(_draw_catalyst.bind(item)), "PrimaryButton")
+			grow.disabled = nobody
+			side.add_child(grow)
 		"skill.learn", "skill.upgrade":
 			side.add_child(UiKit.button(I18n.t("ui.bag.use_on_dragon"), _choose_dragon.bind("skills", item.id), "PrimaryButton"))
-		"gear.enhance":
+		"gear.enhance", "gear.socket":
 			side.add_child(UiKit.button(I18n.t("ui.gear.open"), _choose_dragon.bind("gear", item.id), "PrimaryButton"))
 		"recipe.craft":
 			var recipe: Catalog.Recipe = CraftRules.using_item(item.id)
 			if recipe != null:
 				side.add_child(UiKit.button(I18n.t("ui.bag.use_craft"), Router.open.bind("craft", {"recipe": recipe.id}), "PrimaryButton"))
+		"blueprint.unlock":
+			side.add_child(UiKit.button(I18n.t("ui.bag.use_craft"), Router.open.bind("craft"), "PrimaryButton"))
 		_:
 			side.add_child(UiKit.paragraph(I18n.t("ui.godot.item_later"), "SoftLabel"))
+
+
+## Một nguồn kiếm và nút dẫn tới đó.
+static func source_row(source: Catalog.ItemSource, item: Catalog.Item, state: IslandState) -> Control:
+	var line: HBoxContainer = UiKit.row(10)
+	line.add_child(UiKit.paragraph(I18n.t("ui.bag.src." + source.kind, {"n": str(source.stage)}), "SoftLabel", 100))
+	var place: BagRules.Place = BagRules.place(source, item, state)
+	if place != null:
+		line.add_child(UiKit.button(I18n.t("ui.quest.go"), Router.open.bind(place.screen, place.args)))
+	return line
 
 
 func _choose_dragon(tab: String, item_id: String) -> void:
@@ -130,8 +176,9 @@ func _choose_dragon(tab: String, item_id: String) -> void:
 
 # ── Tăng tốc ────────────────────────────────────────────────────────────────
 
-func _open_speedup(item: Catalog.Item) -> void:
-	var job: JobState = BagRules.speedup_targets(Session.state, Session.server_now())[0]
+func _open_speedup(item: Catalog.Item, job: JobState = null) -> void:
+	if job == null:
+		job = BagRules.speedup_targets(Session.state, Session.server_now())[0]
 	_job = job.id
 	_quantity = BagRules.enough(item, job, Session.state, Session.server_now())
 	open_dialog(_draw_speedup.bind(item))
@@ -164,6 +211,41 @@ func _draw_speedup(column: VBoxContainer, item: Catalog.Item) -> void:
 		column.add_child(UiKit.paragraph(I18n.t("ui.bag.waste", {"t": I18n.duration(cut - left)}), "ErrorLabel"))
 		column.add_child(UiKit.button(I18n.t("ui.bag.just_enough"), _set_quantity.bind(BagRules.enough(item, job, state, now))))
 	column.add_child(dialog_actions(I18n.t("ui.bag.use"), Session.send.bind(BagRules.USE, item.id, BagRules.use_payload(item, _quantity, job))))
+
+
+## Xúc tác tăng trưởng dùng mỗi lần một cái cho một rồng đang lớn.
+func _draw_catalyst(column: VBoxContainer, item: Catalog.Item) -> void:
+	var herd: Array[DragonState] = BagRules.growing(Session.state)
+	if herd.is_empty() or Session.state.item_count(item.id) == 0:
+		close_dialog.call_deferred()
+		return
+	var young: DragonState = herd[0]
+	for dragon: DragonState in herd:
+		if dragon.id == _young:
+			young = dragon
+	column.add_child(UiKit.label(I18n.name_of(item.name), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	var list: VBoxContainer = UiKit.column(10)
+	for dragon: DragonState in herd:
+		var pick: Button = UiKit.tab("", dragon == young, _set_young.bind(dragon.id))
+		count_down(dragon.grows_at, func(left: int) -> void:
+			pick.text = "%s · %s" % [dragon.display_name(I18n.locale), I18n.t("ui.bag.left", {"t": I18n.countdown(left)})])
+		list.add_child(pick)
+	if herd.size() > 3:
+		var scroll: ScrollContainer = keep_scroll("growing", list)
+		scroll.custom_minimum_size.y = 260
+		column.add_child(scroll)
+	else:
+		column.add_child(list)
+	var preview: Label = UiKit.paragraph("", "NumberLabel")
+	column.add_child(preview)
+	count_down(young.grows_at, func(left: int) -> void:
+		preview.text = I18n.t("ui.bag.preview_growth", {"name": young.display_name(I18n.locale), "t": I18n.duration(young.catalyst_cut), "left": I18n.duration(maxi(0, left - young.catalyst_cut))}))
+	column.add_child(dialog_actions(I18n.t("ui.bag.use"), Session.send.bind(BagRules.USE, item.id, BagRules.growth_payload(young))))
+
+
+func _set_young(id: String) -> void:
+	_young = id
+	render()
 
 
 static func _job_name(job: JobState) -> String:

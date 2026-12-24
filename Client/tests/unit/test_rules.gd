@@ -84,7 +84,7 @@ func test_welcome_tells_only_what_happened() -> void:
 	job.end_at = 2000
 	state.jobs.append(job)
 	var before: PackedByteArray = FileAccess.get_file_as_bytes(VisitLog.PATH) if FileAccess.file_exists(VisitLog.PATH) else PackedByteArray()
-	VisitLog.write(state, 1000)
+	VisitLog.write(state, 1000, Vector3(30, -28, 60))
 	var visit: VisitLog = VisitLog.read("TEST_VISIT")
 	equal(VisitLog.read("SOMEONE_ELSE"), null, "another island on this device")
 	if before.is_empty():
@@ -92,6 +92,7 @@ func test_welcome_tells_only_what_happened() -> void:
 	else:
 		FileAccess.open(VisitLog.PATH, FileAccess.WRITE).store_buffer(before)
 	equal(visit.at, 1000)
+	equal(visit.view, Vector3(30, -28, 60), "the island reopens where it was left")
 	equal(visit.work.size(), 1)
 	state.jobs.clear()
 	equal(WelcomeRules.lines(state, null, 999999).size(), 0, "first time on this device")
@@ -252,7 +253,7 @@ func test_genes() -> void:
 	check(GeneRules.is_guess(dragon, "production", state), "a guess")
 	dragon.known_genes = {"production": "10", "horn": "standard", "tail": "variant", "base_color": "palette_a"}
 	check(not GeneRules.is_guess(dragon, "production", state), "known")
-	equal(WorkRules.bonus(dragon), 5000, "works with its own stars")
+	equal(WorkRules.bonus(dragon, state), 5000, "works with its own stars")
 	var unknown: PackedStringArray = GeneRules.unknown(dragon)
 	check(unknown.has("hp") and unknown.has("horn:2"), "to find")
 	check(not unknown.has("production") and not unknown.has("tail:2") and not unknown.has("base_color:2"), "nothing to find")
@@ -355,7 +356,7 @@ func test_first_evolution() -> void:
 	check(not EvolutionRules.can_start(dragon, guardian, state), "level")
 	dragon.level = 15
 	state.balances["food"] = 1499
-	equal(EvolutionRules.reason(dragon, state), I18n.error_text("INSUFFICIENT"))
+	equal(EvolutionRules.reason(dragon, state), I18n.t("ui.bld.short", {"what": "1 " + I18n.t("res.food").to_lower()}))
 	state.balances["food"] = 1500
 	equal(EvolutionRules.refund(), {"food": 750, "gold": 500} as Dictionary[String, int])
 	var plain: int = EvolutionRules.level_cap(dragon)
@@ -536,3 +537,41 @@ static func _todo(state: IslandState, now: int, kind: TodoRules.Kind) -> TodoRul
 
 func _state() -> IslandState:
 	return IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).state
+
+
+func test_a_blocked_spot_says_why() -> void:
+	var state: IslandState = _state()
+	var hq: BuildingState = state.building_of_type(IslandState.HQ)
+	var one: Vector2i = Vector2i.ONE
+	var name: String = I18n.name_of(Catalog.p1().building(IslandState.HQ).name)
+	equal(BuildRules.blocked_text(Rect2i(Vector2i(hq.x, hq.y), one), state), I18n.t("ui.place.overlap_building", {"name": name}))
+	equal(BuildRules.blocked_text(Rect2i(Vector2i(-9, -9), one), state), I18n.t("ui.place.outside"))
+	var free: Vector2i = BuildRules.nearest_free(1, Vector2i(hq.x, hq.y), state)
+	equal(BuildRules.blocked_text(Rect2i(free, one), state), "")
+	state.roads[free] = 1
+	equal(BuildRules.blocked_text(Rect2i(free, one), state), I18n.t("ui.place.overlap_road"))
+
+
+func test_a_double_tap_steps_closer_then_back_out() -> void:
+	equal(IslandCamera.next_stop(110, 110), IslandCamera.START_DISTANCE)
+	equal(IslandCamera.next_stop(IslandCamera.START_DISTANCE, 110), IslandCamera.NEAR_DISTANCE)
+	equal(IslandCamera.next_stop(IslandCamera.NEAR_DISTANCE, 110), 110.0)
+
+
+func test_an_upgrade_says_what_it_brings() -> void:
+	var state: IslandState = _state()
+	var farm: BuildingState = BuildingState.new()
+	farm.type_id = "BLD_004"
+	farm.level = 1
+	var def: Catalog.Building = Catalog.p1().building("BLD_004")
+	farm.rate_per_hour_milli = def.level(1).rate * 1500
+	farm.buffer_cap = def.level(1).capacity
+	var gains: PackedStringArray = BuildRules.gains(farm, 2, state)
+	equal(gains[0], I18n.t("ui.bld.gain.rate", {"a": I18n.number(def.level(1).rate * 3 / 2), "b": I18n.number(def.level(2).rate * 3 / 2)}), "bonuses carry over")
+	equal(gains[1], I18n.t("ui.bld.gain.capacity", {"a": I18n.number(def.level(1).capacity), "b": I18n.number(def.level(2).capacity)}))
+	farm.type_id = "BLD_008"
+	check(BuildRules.gains(farm, 2, state)[0].contains(I18n.number(1350)), "the warehouse protects more")
+	farm.level = 25
+	equal(BuildRules.gains(farm, 26, state).size(), 0, "nothing after the last level")
+	state.balances["wood"] = 80
+	equal(BuildRules.missing_text({"wood": 200} as Dictionary[String, int], state), I18n.t("ui.bld.short", {"what": "120 " + I18n.t("res.wood").to_lower()}))

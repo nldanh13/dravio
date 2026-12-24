@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<defs><linearGradient id="g0" x1="0.2" y1="0" x2="0.75" y2="1"><stop offset="0" stop-color="#fcf5de"/><stop offset="0.5" stop-color="#fbf1d8"/><stop offset="1" stop-color="#cdc2b5"/></linearGradient><linearGradient id="g1" x1="0.2" y1="0" x2="0.75" y2="1"><stop offset="0" stop-color="#e69081"/><stop offset="0.5" stop-color="#d9574a"/><stop offset="1" stop-color="#b34a46"/></linearGradient><linearGradient id="g2" x1="0.2" y1="0" x2="0.75" y2="1"><stop offset="0" stop-color="#8abca8"/><stop offset="0.5" stop-color="#4b9a86"/><stop offset="1" stop-color="#447e75"/></linearGradient><linearGradient id="g3" x1="0.2" y1="0" x2="0.75" y2="1"><stop offset="0" stop-color="#fffef7"/><stop offset="0.5" stop-color="#ffffff"/><stop offset="1" stop-color="#d0cdd4"/></linearGradient></defs>
+<path d="M18 26Q18 18 26 18H102Q110 18 110 26V104Q110 112 102 112H26Q18 112 18 104Z" fill="url(#g0)" stroke="#5b3a21" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M18 26Q18 18 26 18H102Q110 18 110 26V44H18Z" fill="url(#g1)" stroke="#5b3a21" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M42 10V28M86 10V28" fill="none" stroke="#5b3a21" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M42 11V27M86 11V27" fill="none" stroke="#e6b84c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64 62Q46 50 26 56V98Q46 92 64 104Q82 92 102 98V56Q82 50 64 62Z" fill="url(#g2)" stroke="#5b3a21" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64 64Q48 54 32 59V92Q48 88 64 98Q80 88 96 92V59Q80 54 64 64Z" fill="url(#g3)" stroke="#5b3a21" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64 66V96" fill="none" stroke="#5b3a21" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 68L54 70M40 78L54 80M74 70L88 68M74 80L88 78" fill="none" stroke="#b5945a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M100 40Q100 52 112 52Q100 52 100 64Q100 52 88 52Q100 52 100 40Z" fill="#f7c948" opacity="1"/>
+</svg>

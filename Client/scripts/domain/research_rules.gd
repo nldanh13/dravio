@@ -89,14 +89,30 @@ static func era(state: IslandState) -> int:
 	return out
 
 
-## Phần trăm thời gian được giảm nhờ cấp và chuyên môn của Học viện, và nhờ nút thuộc thời đại cũ hơn.
-static func time_cut(tech: ResearchCatalog.Tech, state: IslandState) -> int:
-	return mini(70, mini(30, 2 * maxi(0, academy_level(state) - 1)) + (50 if tech.era < era(state) else 0) +
-		SpecRules.value_of(ResearchCatalog.ACADEMY, "research_duration_reduction_pct", state))
+## Từng khoản bớt thời gian, chưa tính trần chung 70% (S70 §4): khóa câu chữ và phần trăm.
+static func cuts(tech: ResearchCatalog.Tech, state: IslandState, at: int) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = {
+		"ui.research.cut.academy": mini(30, 2 * maxi(0, academy_level(state) - 1)),
+		"ui.research.cut.era": 50 if tech.era < era(state) else 0,
+		"ui.research.cut.spec": SpecRules.value_of(ResearchCatalog.ACADEMY, "research_duration_reduction_pct", state),
+		"ui.research.cut.event": EventRules.cut(state, at),
+	}
+	for key: String in out.keys():
+		if out[key] == 0:
+			out.erase(key)
+	return out
 
 
-static func seconds(tech: ResearchCatalog.Tech, level: int, state: IslandState) -> int:
-	return (tech.levels[level - 1].seconds * (100 - time_cut(tech, state)) + 5999) / 6000 * 60
+## Phần trăm thời gian được giảm nhờ cấp và chuyên môn của Học viện, nút thuộc thời đại cũ hơn, và sự kiện lúc bắt đầu [param at].
+static func time_cut(tech: ResearchCatalog.Tech, state: IslandState, at: int) -> int:
+	var sum: int = 0
+	for part: int in cuts(tech, state, at).values():
+		sum += part
+	return mini(70, sum)
+
+
+static func seconds(tech: ResearchCatalog.Tech, level: int, state: IslandState, at: int) -> int:
+	return (tech.levels[level - 1].seconds * (100 - time_cut(tech, state, at)) + 5999) / 6000 * 60
 
 
 static func status(tech: ResearchCatalog.Tech, state: IslandState) -> Status:
@@ -153,6 +169,11 @@ static func knows(id: String, level: int, before: ResearchState.Slot, state: Isl
 	return state.research.level_of(id) >= level or before != null and before.tech_id == id and before.level >= level
 
 
+## Lúc cấp này bắt đầu: ngay bây giờ, hoặc khi việc đứng trước trong ô xong.
+static func starts_at(plan: Plan, state: IslandState, now: int) -> int:
+	return maxi(now, slots(state)[plan.slot].end_at) if plan.queue else now
+
+
 static func can_pay(tech: ResearchCatalog.Tech, level: int, state: IslandState) -> bool:
 	var cost: Dictionary[String, int] = tech.levels[level - 1].cost
 	for id: String in cost:
@@ -201,7 +222,7 @@ static func effect_text(stat: String, value: int) -> String:
 		"production_buffer": return I18n.t("ui.research.hours", {"n": str(value / 3600)})
 		"hatch_slots", "build_queue_slots", "research_slots", GeneRules.LEVEL, EvolutionRules.QUEUE_SLOTS: return "+%d" % value
 		ExpeditionRules.SCAN: return I18n.t("ui.research.tiles", {"n": str(value)})
-		"building_specialization", "formation_practice", GeneRules.ALL, GeneRules.FORECAST, GeneRules.FULL: return I18n.t("ui.research.unlocks" if value > 0 else "ui.research.locked")
+		"building_specialization", "formation_practice", "ruins_tier_2", "ruins_tier_3", "ruins_tier_4", GeneRules.ALL, GeneRules.FORECAST, GeneRules.FULL: return I18n.t("ui.research.unlocks" if value > 0 else "ui.research.locked")
 		"hunger_decay": return "−%d%%" % value if value > 0 else "0%"
 		_: return "+%d%%" % value
 
@@ -219,3 +240,13 @@ static func _missing(tech: ResearchCatalog.Tech, before: ResearchState.Slot, sta
 		if not knows(id, tech.prerequisites[id], before, state):
 			return I18n.t("ui.research.needs", {"name": name_of(id), "n": str(tech.prerequisites[id])})
 	return ""
+
+
+## Nút đầu tiên còn cho thêm [param stat] mà chưa nghiên cứu hết; null nếu không còn hoặc nghiên cứu đang tắt.
+static func next_giving(stat: String, state: IslandState) -> ResearchCatalog.Tech:
+	if not state.research.enabled:
+		return null
+	for tech: ResearchCatalog.Tech in ResearchCatalog.p2().techs:
+		if tech.playable and state.research.level_of(tech.id) < tech.levels.size() and tech.effects.any(func(effect: ResearchCatalog.Effect) -> bool: return effect.stat == stat):
+			return tech
+	return null
