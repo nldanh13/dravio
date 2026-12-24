@@ -6867,6 +6867,22 @@
   "Nghiên cứu {name}?",
   "Research {name}?"
  ],
+ "ui.research.cut.academy": [
+  "Cấp Học viện",
+  "Academy level"
+ ],
+ "ui.research.cut.era": [
+  "Thời đại cũ",
+  "Earlier era"
+ ],
+ "ui.research.cut.event": [
+  "Cuối tuần nghiên cứu",
+  "Research weekend"
+ ],
+ "ui.research.cut.spec": [
+  "Chuyên môn",
+  "Specialty"
+ ],
  "ui.research.done": [
   "Đã xong",
   "Done"

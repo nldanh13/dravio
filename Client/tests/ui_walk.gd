@@ -357,7 +357,7 @@ func _pve() -> void:
 	Router.open("dragon", {"id": fighter.id})
 	await _wait(0.4)
 	await _shot("pve_profile")
-	Router.close()
+	Router.clear()
 	await _wait(0.2)
 	if Router.depth() != 0 or not get_viewport().get_camera_3d() is IslandCamera:
 		_fail("Going home did not return to the island")
@@ -434,6 +434,15 @@ func _todo() -> void:
 	await _until(func() -> bool: return QuestRules.claimable("main", Session.state).is_empty(), "Claim all left rewards behind")
 	await _wait(0.2)
 	await _shot("todo_claimed")
+	var quests: QuestScreen = _find(func(node: Node) -> bool: return node is QuestScreen)
+	quests._select("daily")
+	await _wait(0.2)
+	await _press(I18n.t("ui.quest.claim"))
+	await _until(func() -> bool: return not QuestRules.claimed("daily", Session.state).is_empty(), "The daily reward was not claimed")
+	await _wait(0.2)
+	await _shot("todo_daily")
+	quests._select("main")
+	await _wait(0.2)
 	await _press(I18n.t("ui.quest.go"))
 	await _wait(0.8)
 	await _shot("todo_go")
@@ -940,6 +949,18 @@ func _research() -> void:
 	await _press(I18n.t("ui.research.tab.totals"))
 	await _wait(0.2)
 	await _shot("research_totals")
+	var stat: String = ""
+	for tech: ResearchCatalog.Tech in ResearchCatalog.p2().techs:
+		if stat.is_empty() and not tech.effects.is_empty() and ResearchRules.total(tech.effects[0].stat, Session.state) > 0 and ResearchRules.next_giving(tech.effects[0].stat, Session.state) != null:
+			stat = tech.effects[0].stat
+	if not stat.is_empty():
+		var wanted: String = ResearchRules.next_giving(stat, Session.state).id
+		await _press_named(I18n.t("ui.research.stat." + stat))
+		await _wait(0.3)
+		var academy: ResearchScreen = _find(func(node: Node) -> bool: return node is ResearchScreen)
+		if academy._picked != wanted:
+			_fail("A total did not lead to the research that raises it")
+		await _shot("research_jump")
 	await _press(I18n.t("ui.spec.finish"))
 	await _until(func() -> bool: return Session.state.research.level_of("TEC_002") == 1, "A level this short should end for free")
 	await _wait(0.3)
