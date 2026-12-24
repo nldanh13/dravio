@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Đảo đông chạy nhẹ hơn
+
+- Đảo thử có 40 rồng, 12 công trình, 24 cây đá và 90 món trang trí: từ 437 xuống tối đa 138 lượt vẽ, từ khoảng 398.000 xuống tối đa 177.000 tam giác, ở mức chất lượng thấp. Tài liệu đặt mục tiêu 150 lượt và 150.000 tam giác (D21-Detail §7.3). Chưa đo số khung hình trên điện thoại thật.
+- Cây đá hoang, giàn giáo, trứng trong tổ và đồ của rồng đã tiến hóa được gộp lưới, có thêm các mức ít mặt cho lúc nhìn xa.
+- `Client/tests/scene_cost.tscn` đếm lại các số này trong CI và báo lỗi khi vượt.
+
 ## 24/12/2026 · Đảo phản hồi rõ hơn
 
 - Thu hoạch thì biểu tượng bay từ công trình về đúng ô tài nguyên. Xây xong khi đang ở đảo thì có tia sáng, dòng báo và dấu ✓ trên mái tới khi mở thẻ (S20 §8).

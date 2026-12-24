@@ -35,7 +35,7 @@ var _edge: LandEdge = LandEdge.new()
 ## Đang lát hoặc gỡ đường; null khi không.
 var _painter: RoadPainter
 var _decor: DecorView = DecorView.new()
-var _wild: Dictionary[String, ObstacleView] = {}
+var _wild: ObstacleView = ObstacleView.new()
 ## Đang chọn chỗ cho một vật; null khi không.
 var _placing: Site
 ## Ô của Tổ rồng lúc xếp chỗ cho đàn.
@@ -95,6 +95,7 @@ func _ready() -> void:
 	_objects.add_child(_path)
 	_objects.add_child(_edge)
 	_objects.add_child(_decor)
+	_objects.add_child(_wild)
 	Router.setup(_screens)
 	Router.register("build", _make_build_screen)
 	Router.register("dragons", DragonListScreen.new)
@@ -167,7 +168,7 @@ func _on_state(state: IslandState) -> void:
 	_edge.refresh(state)
 	_sync_buildings(state)
 	_path.refresh(state)
-	_sync_wild(state)
+	_wild.refresh(state)
 	_decor.refresh(state)
 	_find_next_site()
 	_check_site()
@@ -264,19 +265,6 @@ func _sync_buildings(state: IslandState) -> void:
 		if building.type_id == IslandState.HQ:
 			_buildings[building.id].celebrate(state.festival.holiday.get_slice(".", 0) if FestivalRules.is_open(state) else "")
 	_refresh_buildings()
-
-
-func _sync_wild(state: IslandState) -> void:
-	for id: String in _wild.keys():
-		if not state.wild.has(id):
-			_wild[id].queue_free()
-			_wild.erase(id)
-	for id: String in state.wild:
-		if _wild.has(id):
-			_wild[id].refresh(state.wild[id])
-		else:
-			_wild[id] = ObstacleView.new(state.wild[id])
-			_objects.add_child(_wild[id])
 
 
 ## Bong bóng thu hoạch hiện khi đệm đạt nửa sức chứa; Timer chỉ đánh thức đúng lúc kế tiếp có gì đổi.
