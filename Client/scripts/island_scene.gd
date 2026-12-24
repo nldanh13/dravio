@@ -4,6 +4,8 @@ extends Node3D
 ## Không có _process: mọi thay đổi đến từ signal của Session, camera hoặc một Timer.
 
 const LABEL_DISTANCE: float = 58.0
+## Để người chơi thấy đảo trước khi hộp chào hiện lên.
+const WELCOME_DELAY: float = 0.8
 
 @onready var _camera: IslandCamera = %Camera
 @onready var _terrain: IslandTerrain = %Terrain
@@ -26,6 +28,8 @@ var _placing: Catalog.Building
 var _ghost: Node3D
 var _ghost_cell: Vector2i
 var _hatched: CommandReceipt
+## Đọc trước khi lần mở này ghi đè.
+var _last_visit: VisitLog
 
 
 func _ready() -> void:
@@ -61,6 +65,8 @@ func _ready() -> void:
 	Router.register("mail", MailScreen.new)
 	Router.register("codex", CodexScreen.new)
 	Router.register("reveal", _make_reveal)
+	Router.register("ledger", _make_ledger)
+	Router.register("welcome", _make_welcome)
 	Router.opened.connect(_on_screen_opened)
 	Router.emptied.connect(_hud.show)
 	Session.state_changed.connect(_on_state)
@@ -68,11 +74,19 @@ func _ready() -> void:
 	Session.command_rejected.connect(_on_rejected)
 	I18n.language_changed.connect(_on_language)
 	Settings.text_scaled.connect(_on_language.bind(""))
+	_last_visit = VisitLog.read(Session.state.account.uid)
 	_on_state(Session.state)
 	AudioManager.play_island()
+	get_tree().create_timer(WELCOME_DELAY).timeout.connect(_welcome)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		_note_visit()
 
 
 func _exit_tree() -> void:
+	_note_visit()
 	Router.clear()
 
 
@@ -84,6 +98,12 @@ func _on_state(state: IslandState) -> void:
 		_card.redraw()
 		_hud.set_bottom_visible(not _card.visible)
 	_sync_tutorial(state)
+	_note_visit()
+
+
+func _note_visit() -> void:
+	if Session.state != null:
+		VisitLog.write(Session.state, Session.server_now())
 
 
 func _sync_buildings(state: IslandState) -> void:
@@ -269,11 +289,32 @@ func _make_build_screen() -> Control:
 
 func _make_quest_screen() -> Control:
 	var screen: QuestScreen = QuestScreen.new()
-	screen.building_wanted.connect(func(id: String) -> void:
-		Router.clear()
-		_camera.focus_on(_buildings[id].position)
-		_show_building(id))
+	screen.building_wanted.connect(_go_to_building)
 	return screen
+
+
+func _make_ledger() -> Control:
+	var screen: LedgerScreen = LedgerScreen.new()
+	screen.storage_wanted.connect(_go_to_building)
+	return screen
+
+
+func _go_to_building(id: String) -> void:
+	Router.clear()
+	_camera.focus_on(_buildings[id].position)
+	_show_building(id)
+
+
+## Một lần cho mỗi lần mở đảo, và nhường nếu người chơi đã mở thứ khác.
+func _welcome() -> void:
+	if Session.state == null or Router.depth() > 0 or _card.visible:
+		return
+	if not WelcomeRules.lines(Session.state, _last_visit, Session.server_now()).is_empty():
+		Router.open("welcome")
+
+
+func _make_welcome() -> Control:
+	return WelcomeScreen.new(WelcomeRules.lines(Session.state, _last_visit, Session.server_now()))
 
 
 func _start_placing(def: Catalog.Building) -> void:

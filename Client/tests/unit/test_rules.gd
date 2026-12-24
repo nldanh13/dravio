@@ -61,6 +61,38 @@ func test_quest_state_follows_progress_and_claims() -> void:
 	equal(QuestRules.status(quest, state), QuestRules.Status.CLAIMABLE, "yesterday's claim does not count")
 
 
+func test_welcome_tells_only_what_happened() -> void:
+	var state: IslandState = _state()
+	state.account.tutorial_done = true
+	state.account.uid = "TEST_VISIT"
+	state.jobs.clear()
+	var job: JobState = JobState.new()
+	job.kind = JobState.Kind.INCUBATE
+	job.end_at = 2000
+	state.jobs.append(job)
+	var before: PackedByteArray = FileAccess.get_file_as_bytes(VisitLog.PATH) if FileAccess.file_exists(VisitLog.PATH) else PackedByteArray()
+	VisitLog.write(state, 1000)
+	var visit: VisitLog = VisitLog.read("TEST_VISIT")
+	equal(VisitLog.read("SOMEONE_ELSE"), null, "another island on this device")
+	if before.is_empty():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(VisitLog.PATH))
+	else:
+		FileAccess.open(VisitLog.PATH, FileAccess.WRITE).store_buffer(before)
+	equal(visit.at, 1000)
+	equal(visit.work.size(), 1)
+	state.jobs.clear()
+	equal(WelcomeRules.lines(state, null, 999999).size(), 0, "first time on this device")
+	equal(WelcomeRules.lines(state, visit, 1000 + WelcomeRules.AWAY_SECONDS).size(), 0, "four hours is not long enough")
+	var texts: PackedStringArray = []
+	for line: WelcomeRules.Line in WelcomeRules.lines(state, visit, 1001 + WelcomeRules.AWAY_SECONDS):
+		texts.append(line.text)
+	check(texts.has(I18n.t("ui.wb.job_done", {"job": I18n.t("ui.wb.job.incubate")})), "the finished job is told")
+	check(texts.size() <= 3, "three lines at most")
+	visit.work[0].end_at = 99999
+	for line: WelcomeRules.Line in WelcomeRules.lines(state, visit, 1001 + WelcomeRules.AWAY_SECONDS):
+		check(line.kind != WelcomeRules.Kind.DONE, "a job still running is not told")
+
+
 func test_production_buffer() -> void:
 	var farm: BuildingState = BuildingState.new()
 	farm.rate_per_hour_milli = 600000

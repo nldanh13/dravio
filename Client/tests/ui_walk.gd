@@ -227,6 +227,7 @@ func _pve() -> void:
 ## Đảo vắng chủ ba ngày: kho đầy và rồng đói phải xử lý xong ngay trong danh sách, mỗi việc một chạm.
 func _todo() -> void:
 	await _shot("todo_island")
+	await _welcome()
 	Router.open("quests")
 	await _wait(0.3)
 	await _shot("todo")
@@ -251,6 +252,27 @@ func _todo() -> void:
 	Router.clear()
 	var card: BottomCard = _find(func(node: Node) -> bool: return node is BottomCard)
 	card.close()
+	await _wait(0.2)
+
+
+## Giả như máy này mở đảo lần cuối năm giờ trước, rồi đóng hộp chào và xem số tài nguyên.
+func _welcome() -> void:
+	var island: IslandScene = _find(func(node: Node) -> bool: return node is IslandScene)
+	VisitLog.write(Session.state, Session.server_now() - 5 * 3600)
+	island._last_visit = VisitLog.read(Session.state.account.uid)
+	island._welcome()
+	await _wait(0.4)
+	await _shot("welcome")
+	if Router.current() != "welcome" or _find(_is_button.bind(I18n.t("ui.todo.harvest_all"))) == null:
+		_fail("Coming back after five hours should offer to harvest")
+	await _press_named(I18n.t("ui.btn.close"))
+	await _wait(0.2)
+	await _press_named(I18n.t("ui.ledger.title"))
+	await _wait(0.4)
+	await _shot("ledger")
+	if Router.current() != "ledger":
+		_fail("Tapping the resources did not open them")
+	Router.clear()
 	await _wait(0.2)
 
 
