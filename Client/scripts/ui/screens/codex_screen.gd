@@ -8,9 +8,10 @@ const COLUMNS: int = 5
 var _tab: String = "species"
 var _picked: String = ""
 var _form: String = ""
-## Rỗng là mọi họ, mọi nguyên tố.
+## Rỗng là mọi họ, mọi nguyên tố, mọi độ hiếm.
 var _family: String = ""
 var _element: String = ""
+var _rarity: String = ""
 
 
 func _init() -> void:
@@ -19,7 +20,7 @@ func _init() -> void:
 
 func _chip_text() -> String:
 	if _tab == "forms":
-		return "%d/%d" % [CodexRules.forms_count(Session.state), Catalog.p1().evolutions.size()]
+		return "%d/%d" % [CodexRules.forms_count(Session.state), CodexRules.shown_forms(Session.state).size()]
 	return "%d/%d" % [CodexRules.opened_count(Session.state), Catalog.p1().species_list.size()]
 
 
@@ -42,13 +43,16 @@ func _render(state: IslandState) -> void:
 	# Bộ lọc mang dáng tab, sáng lên khi đang lọc, để không lẫn với nút hành động.
 	filters.add_child(UiKit.tab(I18n.t("ui.codex.filter.family", {"f": every if _family.is_empty() else I18n.name_of(Catalog.p1().family(_family).name)}), not _family.is_empty(), _next_family))
 	filters.add_child(UiKit.tab(I18n.t("ui.codex.filter.element", {"e": every if _element.is_empty() else I18n.t("element." + _element)}), not _element.is_empty(), _next_element))
+	filters.add_child(UiKit.tab(I18n.t("ui.codex.filter.rarity", {"r": every if _rarity.is_empty() else I18n.t("rarity." + _rarity)}), not _rarity.is_empty(), _next_rarity))
+	for filter: Button in filters.get_children():
+		UiKit.flexible(filter, 120)
 	left.add_child(filters)
 	var list: VBoxContainer = UiKit.column()
 	for family: Catalog.Family in Catalog.p1().families:
 		if not _family.is_empty() and family.id != _family:
 			continue
 		var grid: GridContainer = GridContainer.new()
-		grid.columns = COLUMNS
+		grid.columns = UiKit.columns(COLUMNS)
 		var met: int = 0
 		var total: int = 0
 		grid.add_theme_constant_override("h_separation", 10)
@@ -80,9 +84,11 @@ func _render(state: IslandState) -> void:
 	_detail(right, state, Catalog.p1().species(_picked))
 
 
-## Loài chưa gặp không khớp bộ lọc nguyên tố nào, để bộ lọc không làm lộ nó.
+## Loài chưa gặp không khớp bộ lọc nguyên tố hay độ hiếm nào, để bộ lọc không làm lộ nó.
 func _matches(species: Catalog.Species, state: IslandState) -> bool:
-	return _element.is_empty() or (species.element == _element and CodexRules.status(species.id, state) != CodexRules.Status.UNKNOWN)
+	if _element.is_empty() and _rarity.is_empty():
+		return true
+	return CodexRules.status(species.id, state) != CodexRules.Status.UNKNOWN and _element in ["", species.element] and _rarity in ["", species.rarity]
 
 
 func _cell(species: Catalog.Species, state: IslandState) -> Control:
@@ -126,11 +132,13 @@ func _detail(side: VBoxContainer, state: IslandState, species: Catalog.Species) 
 	var status: CodexRules.Status = CodexRules.status(species.id, state)
 	var info: VBoxContainer = UiKit.column(8)
 	var known: bool = status != CodexRules.Status.UNKNOWN
-	info.add_child(UiKit.portrait(species.id, species.rarity, 170) if known else Glyph.new("egg", Palette.PLANK, 150) as Control)
+	info.add_child(UiKit.portrait(species.id, species.rarity, 128) if known else Glyph.new("egg", Palette.PLANK, 128) as Control)
 	info.add_child(UiKit.label(_name(species, status), "HeadingLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	if known:
 		info.add_child(UiKit.traits(species.element, species.rarity))
 		info.add_child(UiKit.trimmed(UiKit.label("%s · %s" % [I18n.t("ui.hatch.family", {"f": I18n.name_of(Catalog.p1().family(species.family).name)}), I18n.t(HatchScreen.SIZES[species.size])], "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER)))
+		if status != CodexRules.Status.SEEN:
+			info.add_child(UiKit.centred(I18n.t("ui.codex.lore." + species.id), "NumberLabel"))
 		info.add_child(UiKit.centred(I18n.t("ui.codex.niche", {"t": I18n.name_of(species.niche)})))
 		info.add_child(UiKit.centred(I18n.t("ui.codex.where", {"w": _source(species)}), "SoftLabel"))
 	else:
@@ -169,6 +177,16 @@ func _next_element() -> void:
 	render()
 
 
+func _next_rarity() -> void:
+	var ids: PackedStringArray = [""]
+	for tier: String in Rarity.order():
+		for species: Catalog.Species in Catalog.p1().species_list:
+			if species.rarity == tier and CodexRules.status(species.id, Session.state) != CodexRules.Status.UNKNOWN and not ids.has(tier):
+				ids.append(tier)
+	_rarity = ids[(ids.find(_rarity) + 1) % ids.size()]
+	render()
+
+
 func _pick(id: String) -> void:
 	_picked = id
 	render()
@@ -187,17 +205,25 @@ func _render_forms(state: IslandState) -> void:
 	body.add_child(columns)
 	var list: VBoxContainer = UiKit.column()
 	var unmet: int = 0
+	var shown: Array[Catalog.Evolution] = CodexRules.shown_forms(state)
 	for species: Catalog.Species in Catalog.p1().species_list:
 		if CodexRules.status(species.id, state) == CodexRules.Status.UNKNOWN:
 			unmet += 1
 			continue
-		var branches: Array[Catalog.Evolution] = EvolutionRules.branches(species.id)
+		var branches: Array[Catalog.Evolution] = shown.filter(func(node: Catalog.Evolution) -> bool: return node.species_id == species.id)
 		if _form.is_empty():
 			_form = branches[0].id
 		var line: HBoxContainer = UiKit.row(10)
 		line.add_child(UiKit.portrait(species.id, species.rarity, 72))
+		# Mỗi nhánh một cột, bậc sau nằm dưới bậc trước.
+		var grid: GridContainer = GridContainer.new()
+		grid.columns = 2
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_theme_constant_override("h_separation", 10)
+		grid.add_theme_constant_override("v_separation", 8)
 		for node: Catalog.Evolution in branches:
-			line.add_child(_form_cell(node, state))
+			grid.add_child(_form_cell(node, state))
+		line.add_child(grid)
 		list.add_child(UiKit.section(I18n.name_of(species.name), "%d/%d" % [branches.filter(func(node: Catalog.Evolution) -> bool: return CodexRules.is_reached(node.id, state)).size(), branches.size()]))
 		list.add_child(line)
 	if unmet > 0:
@@ -251,7 +277,7 @@ func _form_detail(side: VBoxContainer, node: Catalog.Evolution, state: IslandSta
 	var note: String = I18n.t("ui.codex.count", {"n": str(bearers.size())}) if not bearers.is_empty() else I18n.t("ui.codex.forms.before" if reached else "ui.codex.forms.locked")
 	info.add_child(UiKit.centred(note, "NumberLabel"))
 	if not reached:
-		info.add_child(UiKit.centred(I18n.t("ui.codex.forms.how", {"name": I18n.name_of(Catalog.p1().species(node.species_id).name)}), "SoftLabel"))
+		info.add_child(UiKit.centred(I18n.t("ui.codex.forms.how", {"name": EvolutionRules.before(node)}), "SoftLabel"))
 	info.add_child(DragonEvolveTab.gains(node))
 	side.add_child(keep_scroll("form", info))
 	if not bearers.is_empty():

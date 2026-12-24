@@ -25,6 +25,8 @@ func test_plan_explains_what_is_missing() -> void:
 	var farming: ResearchCatalog.Tech = ResearchCatalog.p2().tech("TEC_001")
 	var gold: ResearchCatalog.Tech = ResearchCatalog.p2().tech("TEC_002")
 	equal(ResearchRules.plan_for(farming, state).block, "")
+	equal(ResearchRules.next_giving("hatch_slots", state).id, "TEC_016", "the second nest")
+	check(ResearchRules.next_giving("nothing", state) == null, "no such effect")
 	equal(ResearchRules.status(gold, state), ResearchRules.Status.LOCKED)
 	check(ResearchRules.plan_for(gold, state).block.contains(ResearchRules.name_of("TEC_001")), "names the missing node")
 	equal(ResearchRules.status(ResearchCatalog.p2().tech("TEC_006"), state), ResearchRules.Status.LATER)
@@ -251,3 +253,15 @@ func test_a_moving_building_does_not_block_itself() -> void:
 	var job: JobState = JobState.new()
 	job.cost = {"gold": 5, "wood": 1}
 	equal(BuildRules.refund(job), {"gold": 2} as Dictionary[String, int])
+
+
+func test_every_time_cut_is_named() -> void:
+	var state: IslandState = IslandState.new()
+	state.account = AccountState.new()
+	state.account.hq_level = 12
+	var tech: ResearchCatalog.Tech = ResearchCatalog.p2().techs[0]
+	var cuts: Dictionary[String, int] = ResearchRules.cuts(tech, state, 0)
+	equal(cuts, {"ui.research.cut.era": 50} as Dictionary[String, int], "only what applies")
+	equal(ResearchRules.time_cut(tech, state, 0), 50)
+	for key: String in ["academy", "era", "spec", "event"]:
+		check(I18n.has_key("ui.research.cut." + key), key)

@@ -9,6 +9,8 @@ var poi: WorldCatalog.Poi
 var _known: bool = false
 var _locked: bool = false
 var _mine: bool = false
+## Phần trữ lượng còn lại, vẽ thành vòng quanh mỏ; âm là nơi không khai thác.
+var _left: float = -1.0
 var _chosen: bool = false
 var _icon: Control
 var _name: Label
@@ -44,6 +46,7 @@ func refresh(state: IslandState, chosen: bool, now: int) -> void:
 		_mine = _mine or flight.poi_id == poi.id
 	_name.text = ExpeditionRules.name_of(poi, state) if _known else I18n.t("ui.world.hq_short", {"n": str(poi.min_hq)}) if _locked else ""
 	accessibility_name = ExpeditionRules.name_of(poi, state)
+	_left = float(state.world.stock(poi, now)) / maxi(1, poi.stock) if _known and ExpeditionRules.gathers(poi) else -1.0
 	if _icon != null:
 		_icon.queue_free()
 	_icon = _picture(state)
@@ -57,6 +60,11 @@ func is_known() -> bool:
 	return _known
 
 
+## Có đoàn của mình đang tới hoặc đang làm ở đây.
+func is_mine() -> bool:
+	return _mine
+
+
 func is_far() -> bool:
 	return mouse_filter == Control.MOUSE_FILTER_IGNORE
 
@@ -66,6 +74,7 @@ func set_far(far: bool, ratio: float) -> void:
 	pivot_offset = size / 2
 	scale = Vector2.ONE * (ratio if far else 1.0)
 	_name.visible = not far
+	queue_redraw()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if far else Control.MOUSE_FILTER_PASS
 
 
@@ -95,6 +104,10 @@ func _draw() -> void:
 	_fill(shape, middle, 1.0 - RIM * 2 / SIDE, Palette.PANEL if _known else Palette.FOG)
 	if poi.type == "community_resource" and _known:
 		draw_arc(middle, SIDE * 0.38, 0, TAU, 40, Palette.WOOD, 2.5, true)
+	if _left >= 0.0 and not is_far():
+		draw_arc(middle, SIDE * 0.41, 0, TAU, 48, Color(Palette.PLANK, 0.35), 5.0, true)
+		if _left > 0.0:
+			draw_arc(middle, SIDE * 0.41, -PI / 2, -PI / 2 + TAU * _left, 48, Palette.MOSS, 5.0, true)
 	if _known and poi.tier > 0:
 		var spot: Vector2 = Vector2(size.x - 12, 12)
 		draw_circle(spot, 14, Palette.WOOD_DARK, true, -1.0, true)

@@ -62,6 +62,11 @@ static func visible(tab: String, state: IslandState) -> Array[Catalog.Quest]:
 	return ready
 
 
+## Đã nhận trong kỳ này, để tab Ngày và Tuần cho thấy đã làm được bao nhiêu (S50 §3).
+static func claimed(tab: String, state: IslandState) -> Array[Catalog.Quest]:
+	return Catalog.p1().quests.filter(func(quest: Catalog.Quest) -> bool: return quest.tab == tab and status(quest, state) == Status.CLAIMED)
+
+
 static func claimable(tab: String, state: IslandState) -> Array[Catalog.Quest]:
 	return visible(tab, state).filter(func(quest: Catalog.Quest) -> bool: return status(quest, state) == Status.CLAIMABLE)
 

@@ -42,7 +42,7 @@ var _wanted: Array[Cue] = []
 var _paused: bool = false
 var _pending_music: Callable
 var _dragon_voices: Dictionary[String, AudioStream] = {}
-## Con rồng sẽ kêu ở cue CHIRP kế tiếp.
+## Giọng rồng chỉ dành cho CHIRP trong nhóm yêu cầu đang chờ.
 var _chirp: AudioStream
 var _chirp_pitch: float = 1.0
 var _track: String = ""
@@ -52,7 +52,7 @@ var _building: Dictionary[String, int] = {}
 
 
 func _ready() -> void:
-	for bus: String in ["Music", "SFX"]:
+	for bus: String in ["Music", "SFX", "Voice"]:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
 	for i: int in VOICES:
@@ -100,9 +100,15 @@ func _notification(what: int) -> void:
 
 ## Bỏ cả yêu cầu chờ cuối khung hình để không phát tiếng hoặc rung sau khi đã dừng.
 func stop_effects() -> void:
-	_wanted.clear()
+	_clear_wanted()
 	for voice: AudioStreamPlayer in _voices:
 		voice.stop()
+
+
+func _clear_wanted() -> void:
+	_wanted.clear()
+	_chirp = null
+	_chirp_pitch = 1.0
 
 
 ## Gom mọi cue trong một khung hình rồi mới chọn, để một cú chạm mở bảng không kêu hai tiếng.
@@ -117,6 +123,8 @@ func play(cue: Cue) -> void:
 
 ## Tiếng của một con rồng: chất giọng theo nguyên tố của loài, cao độ theo tuổi, cỡ và loài.
 func play_dragon(species_id: String, age: DragonState.Age) -> void:
+	if _paused:
+		return
 	var species: Catalog.Species = Catalog.p1().species(species_id)
 	_chirp = _dragon_voices.get(species.element) if species != null else null
 	_chirp_pitch = dragon_pitch(species, age) if _chirp != null else 1.0
@@ -134,7 +142,7 @@ func _flush() -> void:
 	for cue: Cue in choose(_wanted, _last_ms, now):
 		_last_ms[cue] = now
 		_emit(cue, now)
-	_wanted.clear()
+	_clear_wanted()
 
 
 ## Có âm gameplay thì bỏ tiếng giao diện; mỗi khung tối đa hai âm gameplay hoặc một tiếng giao diện.
@@ -166,6 +174,7 @@ func _emit(cue: Cue, now: int) -> void:
 	_voice_started[index] = now
 	var dragon: bool = cue == Cue.CHIRP and _chirp != null
 	_voices[index].stream = _chirp if dragon else _streams[cue]
+	_voices[index].bus = "Voice" if dragon else "SFX"
 	_voices[index].pitch_scale = _chirp_pitch if dragon else 1.0
 	_voices[index].play()
 
@@ -275,6 +284,7 @@ func _apply_volume() -> void:
 	AudioServer.set_bus_mute(0, Settings.mute_all)
 	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index("Music"), Settings.music_volume)
 	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index("SFX"), Settings.sfx_volume)
+	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index("Voice"), Settings.voice_volume)
 
 
 # ── Sự kiện từ máy chủ ──────────────────────────────────────────────────────
@@ -304,10 +314,12 @@ static func cues_for(receipt: CommandReceipt) -> Array[Cue]:
 	return out
 
 
-## Tiếng của một dòng trong nhật ký trận; -1 là im lặng (né đòn).
+## Tiếng của một dòng trong nhật ký trận; -1 là im lặng (né đòn, trạng thái).
 static func battle_cue(event: BattleState.Event) -> int:
 	if event.defeat:
 		return Cue.DOWN
+	if StatusRules.is_mark(event):
+		return -1
 	if event.heal:
 		return Cue.HEAL
 	if event.cast:

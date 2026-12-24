@@ -40,7 +40,7 @@ func _render(state: IslandState) -> void:
 	if gift != null:
 		left.add_child(_gift(gift))
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
 	for recipe: Catalog.Recipe in CraftRules.ordered(state):
@@ -92,7 +92,7 @@ func _card(recipe: Catalog.Recipe, state: IslandState) -> Control:
 	var note: Control
 	if block.is_empty():
 		var ready: Label = UiKit.label(I18n.t("ui.craft.can_make", {"n": I18n.number(CraftRules.craftable(recipe, state))}), "NumberLabel")
-		ready.add_theme_color_override("font_color", Palette.SUCCESS_TEXT)
+		ready.add_theme_color_override("font_color", Contrast.ink(Palette.SUCCESS_TEXT))
 		note = UiKit.trimmed(ready)
 	elif CraftRules.is_open(recipe, state):
 		note = _needs(recipe, state)
@@ -121,14 +121,10 @@ static func _where(recipe: Catalog.Recipe, state: IslandState) -> Control:
 	for id: String in recipe.inputs:
 		if state.item_count(id) >= recipe.inputs[id]:
 			continue
-		for source: Catalog.ItemSource in Catalog.p1().item(id).sources:
-			var pve: bool = source.kind.begins_with("pve")
-			if pve and state.account.hq_level < TodoRules.PVE_HQ or not pve and not source.kind in ["daily", "weekly", "main"]:
-				continue
-			var line: HBoxContainer = UiKit.row(10)
-			line.add_child(UiKit.paragraph(I18n.t("ui.bag.src." + source.kind, {"n": str(source.stage)}), "SoftLabel", 100))
-			line.add_child(UiKit.button(I18n.t("ui.quest.go"), Router.open.bind("pve" if pve else "quests")))
-			return line
+		for source: Catalog.ItemSource in BagRules.sources(Catalog.p1().item(id), state):
+			var place: BagRules.Place = BagRules.place(source, Catalog.p1().item(id), state)
+			if place != null and place.screen != "craft":
+				return BagScreen.source_row(source, Catalog.p1().item(id), state)
 	return null
 
 
@@ -177,7 +173,21 @@ func _detail(side: VBoxContainer, state: IslandState, recipe: Catalog.Recipe) ->
 		side.add_child(UiKit.centred(block, "ErrorLabel"))
 	var craft: Button = UiKit.button(I18n.t("ui.craft.confirm"), _ask.bind(recipe), "PrimaryButton")
 	craft.disabled = not block.is_empty()
-	side.add_child(craft)
+	var spare: GearState = GearRules.spare(state, recipe.gear) if made != null else null
+	if spare == null:
+		side.add_child(craft)
+		return
+	var actions: HBoxContainer = UiKit.row(8)
+	actions.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.craft.wear"), _dress.bind(spare.id, made)), 120))
+	actions.add_child(UiKit.flexible(craft, 120))
+	side.add_child(actions)
+
+
+## Món vừa làm mặc được ngay, không phải tìm lại trong hồ sơ rồng.
+func _dress(gear_id: String, def: Catalog.Gear) -> void:
+	pick_dragon(I18n.t("ui.craft.wear_title", {"item": I18n.name_of(def.name)}), GearRules.wearers(Session.state, def),
+		func(dragon: DragonState) -> String: return GearRules.equip_block(dragon, def),
+		func(dragon: DragonState) -> bool: return Session.send(GearRules.EQUIP, "", GearRules.equip_payload(dragon, Session.state.gear_by_id(gear_id), def)))
 
 
 func _ask(recipe: Catalog.Recipe) -> void:

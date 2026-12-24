@@ -55,6 +55,33 @@ func test_pause_discards_pending_and_late_effects_until_resume() -> void:
 	AudioManager.stop_effects()
 
 
+func test_dragon_voice_only_applies_to_its_own_chirp() -> void:
+	var cue := AudioManager.Cue.CHIRP
+	var before := AudioManager._last_ms.duplicate()
+	AudioManager.stop_effects()
+	AudioManager._last_ms.erase(cue)
+	AudioManager.play_dragon("DRG_001", DragonState.Age.BABY)
+	AudioManager._flush()
+	check(AudioManager._voices.any(func(v: AudioStreamPlayer) -> bool: return v.playing and v.bus == "Voice" and v.pitch_scale > 1.0), "baby voice")
+	# Sau thời gian chờ, lời báo trứng nở phải dùng tiếng mặc định.
+	AudioManager._last_ms.erase(cue)
+	AudioManager.play(cue)
+	AudioManager._flush()
+	check(AudioManager._voices.any(func(v: AudioStreamPlayer) -> bool:
+		return v.playing and v.bus == "SFX" and v.stream == AudioManager._streams[cue] and v.pitch_scale == 1.0), "plain chirp after a dragon")
+	AudioManager._last_ms[cue] = Time.get_ticks_msec()
+	AudioManager.play_dragon("DRG_001", DragonState.Age.BABY)
+	AudioManager._flush()
+	check(AudioManager._chirp == null, "a throttled voice is discarded")
+	AudioManager.play_dragon("DRG_001", DragonState.Age.BABY)
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	check(AudioManager._chirp == null, "pause drops a queued voice")
+	AudioManager.play_dragon("DRG_001", DragonState.Age.BABY)
+	check(AudioManager._chirp == null, "a background tap cannot change the next voice")
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	AudioManager._last_ms.assign(before)
+
+
 func test_scene_changes_while_paused_only_start_music_on_resume() -> void:
 	# Dữ liệu đảo hoặc kết quả trận có thể đến ngay sau lúc app xuống nền.
 	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)

@@ -97,6 +97,10 @@ func tiles_between(from: String, to: String) -> float:
 	return 0.0
 
 
+func is_sea(from: String, to: String) -> bool:
+	return routes.any(func(route: Route) -> bool: return route.sea and ((route.from == from and route.to == to) or (route.from == to and route.to == from)))
+
+
 func length(path: PackedStringArray) -> float:
 	var sum: float = 0.0
 	for i: int in range(1, path.size()):

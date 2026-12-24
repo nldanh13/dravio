@@ -32,6 +32,42 @@ func test_the_layout_in_use_is_the_island_itself() -> void:
 	equal(LayoutRules.plan(1, state).buildings.size(), 2)
 
 
+func test_editing_a_drawing() -> void:
+	var state: IslandState = _state(5)
+	state.buildings.append(_building("b", Vector2i(30, 30)))
+	var plan: LayoutRules.Plan = LayoutRules.plan(1, state)
+	plan.roads[Vector2i(26, 26)] = 1
+	var farm: BuildingState = state.buildings[0]
+	var size: int = LayoutRules.area(farm, Vector2i.ZERO).size.x
+	check(LayoutRules.can_put(plan, farm, Vector2i(26, 26), state), "a road gives way")
+	check(LayoutRules.can_put(plan, farm, Vector2i(21, 21), state), "it is not in its own way")
+	check(not LayoutRules.can_put(plan, farm, Vector2i(30 - size + 1, 30), state), "another building is")
+	check(LayoutRules.can_put(plan, farm, Vector2i(30 - size, 30), state), "side by side")
+	check(not LayoutRules.can_put(plan, farm, LandRules.area(state).position - Vector2i.ONE, state), "outside the land")
+	plan.buildings.erase("b")
+	check(LayoutRules.can_put(plan, farm, Vector2i(30, 30), state), "a building without a place blocks nothing")
+	equal(LayoutRules.building_at(plan, Vector2i(20, 21), state), farm)
+	equal(LayoutRules.building_at(plan, Vector2i(19, 21), state), farm, "one cell off still counts")
+	check(LayoutRules.building_at(plan, Vector2i(10, 10), state) == null, "empty ground")
+
+
+func test_drawing_roads_and_decorations() -> void:
+	var state: IslandState = _state(5)
+	state.roads_kept = 2
+	state.decor_kept["DEC_004"] = 1
+	var plan: LayoutRules.Plan = LayoutRules.plan(1, state)
+	var stroke: Array[Vector2i] = [Vector2i(30, 30), Vector2i(31, 30), Vector2i(32, 30)]
+	equal(LayoutRules.road_cells(plan, stroke, state).size(), 2, "no more than the player owns")
+	plan.roads[Vector2i(31, 30)] = 1
+	equal(LayoutRules.road_cells(plan, [Vector2i(31, 30), Vector2i(32, 30)], state), [Vector2i(31, 30)] as Array[Vector2i], "starting on a road erases")
+	equal(LayoutRules.road_cells(plan, [Vector2i(20, 21)], state).size(), 0, "a building is in the way")
+	check(LayoutRules.can_decorate(plan, "DEC_004", Vector2i(33, 33), state), "free ground")
+	check(not LayoutRules.can_decorate(plan, "DEC_004", Vector2i(31, 30), state), "on the road")
+	plan.decor[Vector2i(33, 33)] = "DEC_004"
+	equal(LayoutRules.decor_at(plan, Vector2i(33, 33)), Vector2i(33, 33))
+	check(not LayoutRules.can_decorate(plan, "DEC_004", Vector2i(26, 33), state), "the only one is used")
+
+
 static func _state(hq: int) -> IslandState:
 	var state: IslandState = IslandState.new()
 	state.account.hq_level = hq

@@ -55,8 +55,10 @@ static func ball(parent: Node3D, color: Color, size: Vector3, position: Vector3,
 	var mesh: SphereMesh = SphereMesh.new()
 	mesh.radius = 0.5
 	mesh.height = 1.0
-	mesh.radial_segments = 20
-	mesh.rings = 10
+	# Khối nhỏ ít mặt hơn: nhìn vẫn tròn mà đỡ tốn tam giác.
+	var side: float = maxf(size.x, maxf(size.y, size.z))
+	mesh.radial_segments = 20 if side > 0.8 else 14 if side > 0.3 else 8
+	mesh.rings = mesh.radial_segments / 2
 	var node: MeshInstance3D = add(parent, mesh, color, position, rotation)
 	node.scale = size
 	return node

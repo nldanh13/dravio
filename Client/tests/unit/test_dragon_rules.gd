@@ -1,4 +1,51 @@
 extends TestCase
+
+
+func test_low_bars_say_what_they_cost() -> void:
+	var dragon: DragonState = DragonState.new()
+	dragon.satiety = 25
+	dragon.energy = 20
+	dragon.health = PveRules.MIN_HEALTH
+	for id: String in BioRules.MARKS:
+		equal(BioRules.note(id, dragon), "", id + " is still fine at the mark")
+	dragon.satiety = 24
+	check(BioRules.note("satiety", dragon).contains("50%"), "a hungry dragon works at half speed")
+	dragon.satiety = 9
+	equal(BioRules.note("satiety", dragon), I18n.t("ui.bio.note.starving"), "a starving dragon stops")
+	dragon.energy = 19
+	equal(BioRules.note("energy", dragon), I18n.t("ui.bio.note.tired"), "tired")
+	dragon.health = PveRules.MIN_HEALTH - 1
+	for locale: String in I18n.LOCALES:
+		I18n.set_language(locale)
+		Settings.set_text_scale(1.3)
+		for id: String in BioRules.MARKS:
+			var bar: ProgressBar = UiKit.bar(0.1, BioRules.text(id, dragon))
+			Session.add_child(bar)
+			var wide: float = (bar.get_child(0) as Label).get_combined_minimum_size().x
+			check(wide <= 350, "%s %s is %d wide" % [locale, id, wide])
+			bar.free()
+	Settings.set_text_scale(1.0)
+	I18n.set_language("vi")
+
+
+## Bạn rời đảo đúng lúc con này đang đi tới chào: không được lỗi, con này chỉ đứng lại.
+func test_a_friend_who_left_is_not_greeted() -> void:
+	var state: IslandState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	var paths: IslandPaths = IslandPaths.new()
+	paths.refresh(state)
+	var herd: Dictionary[String, DragonView] = {}
+	var one: DragonView = DragonView.new(state.dragons[0], Vector3.ZERO, paths, herd)
+	var two: DragonView = DragonView.new(state.dragons[0], Vector3.ONE, paths, herd)
+	Session.add_child(one)
+	var called: Array[bool] = []
+	var greet: Callable = func(_friend: DragonView) -> void: called.append(true)
+	var bound: Callable = greet.bind(two)
+	two.free()
+	one._finish(bound)
+	check(called.is_empty(), "nobody is there to greet")
+	one.free()
+
+
 ## Luật ấp, lai, kỹ năng, trang bị, chế tạo, túi, thư và Sách rồng, đối chiếu với số của máy chủ.
 
 const FIXTURE: String = "res://tests/fixtures/battle_reply.bin"
@@ -188,6 +235,49 @@ func test_skills() -> void:
 			equal(def.values.size(), SkillRules.max_level(), def.id)
 
 
+func test_stats_after_a_gear_change() -> void:
+	var state: IslandState = _state()
+	var dragon: DragonState = state.dragon("DRG_A4")
+	var spare: GearState = GearState.new()
+	spare.id = "SPARE"
+	spare.def_id = "GEA_001"
+	spare.enhance = 5
+	state.gear.clear()
+	state.gear.append(spare)
+	dragon.stats = null
+	equal(StatRules.after(state, dragon, spare), -1, "no numbers yet")
+	dragon.stats = DragonState.Stats.new()
+	dragon.stats.atk = 100
+	dragon.stats.body = {"hp": 1, "atk": 100, "def": 1}
+	dragon.stats.gear = {"hp": 0, "atk": 0, "def": 0}
+	equal(StatRules.after(state, dragon, spare), 110, "10.4 counts as 10")
+	check(StatRules.is_exact(dragon, "atk"), "nothing in percent")
+	dragon.stats.atk = 120
+	equal(StatRules.bonus(dragon.stats, "atk"), 20)
+	equal(StatRules.after(state, dragon, spare), 132, "the 20% counts over the gear too")
+	spare.def_id = "GEA_003"
+	equal(StatRules.after(state, dragon, spare), -1, "speed is not a battle number")
+
+
+func test_stats_after_an_evolution() -> void:
+	var dragon: DragonState = _state().dragon("DRG_A4")
+	var node: Catalog.Evolution = Catalog.p1().evolutions[0]
+	dragon.form = ""
+	dragon.stats = null
+	equal(StatRules.evolved(dragon, node, "atk"), -1, "no numbers yet")
+	dragon.stats = DragonState.Stats.new()
+	dragon.stats.atk = 110
+	dragon.stats.body = {"hp": 1, "atk": 100, "def": 1}
+	dragon.stats.gear = {"hp": 0, "atk": 10, "def": 0}
+	equal(StatRules.evolved(dragon, node, "atk"), 110 + node.gains["atk"], "the form counts over the body, not the gear")
+	dragon.form = node.id
+	equal(StatRules.evolved(dragon, node, "atk"), -1, "it already has its form")
+	dragon.stats.body["atk"] = 100 + node.gains["atk"]
+	dragon.stats.atk = 110 + node.gains["atk"]
+	var next: Catalog.Evolution = EvolutionRules.following(node.id)
+	equal(StatRules.evolved(dragon, next, "atk"), 110 + node.gains["atk"] + next.gains["atk"], "the second form counts over the first body")
+
+
 func test_gear() -> void:
 	var state: IslandState = _state()
 	var def: Catalog.Gear = Catalog.p1().gear("GEA_001")
@@ -207,6 +297,14 @@ func test_gear() -> void:
 	on.enhance = 0
 	check(is_equal_approx(GearRules.gain(state, dragon.id, spare), 2.4), "against the worn item")
 	check(not GearRules.equip_block(state.dragon("DRG_A5"), def).is_empty(), "level 2 has no attack slot")
+	equal(GearRules.spare(state, "GEA_001"), null, "the only one is worn")
+	spare.id = "G_NEW"
+	state.gear.append(spare)
+	equal(GearRules.spare(state, "GEA_001"), spare)
+	var asked: Array[DragonState] = GearRules.wearers(state, def)
+	equal(asked.size(), state.dragons.size())
+	check(GearRules.equip_block(asked[0], def).is_empty() and not GearRules.equip_block(asked[-1], def).is_empty(), "those who can wear it come first")
+	state.gear.erase(spare)
 	for gear: GearState in state.gear:
 		check(not DragonGearTab.stat_text(Catalog.p1().gear(gear.def_id), gear.enhance).contains("ui."), gear.def_id)
 
@@ -379,6 +477,28 @@ func test_mail() -> void:
 	equal(order, PackedStringArray(["M_NEW", "M_OLD", "M_WAIT", "M_DONE"]))
 	equal(MailRules.claim_all_payload(safe), "entitlement_ids=M_NEW,M_OLD")
 	equal(MailRules.unclaimed_count(state, NOW), 3)
+	equal(MailRules.tab_count("reward", state, NOW, {}), 3, "gifts still waiting")
+	equal(MailRules.tab_count("notice", state, NOW, {}), 0, "nothing new to read")
+
+
+func test_every_species_has_a_line_of_lore() -> void:
+	for species: Catalog.Species in Catalog.p1().species_list:
+		check(I18n.has_key("ui.codex.lore." + species.id), species.id)
+
+
+func test_codex_filters_never_reveal_unknown_species() -> void:
+	var state: IslandState = _state()
+	var screen: CodexScreen = CodexScreen.new()
+	var unknown: Catalog.Species = Catalog.p1().species("DRG_030")
+	check(screen._matches(unknown, state), "a shadow is shown without a filter")
+	screen._rarity = unknown.rarity
+	check(not screen._matches(unknown, state), "but never matches a rarity")
+	var met: Catalog.Species = Catalog.p1().species("DRG_010")
+	screen._rarity = met.rarity
+	check(screen._matches(met, state), "a known one does")
+	screen._element = "none"
+	check(not screen._matches(met, state), "both filters must match")
+	screen.free()
 
 
 func test_codex() -> void:

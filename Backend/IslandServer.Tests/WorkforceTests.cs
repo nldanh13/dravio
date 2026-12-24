@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting, Deeper;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging);
+            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting, secondForms: Deeper);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -87,6 +87,8 @@ internal static class WorkforceTests
         Paving(Path.Combine(root, "Lát đường"));
         Decorating(Path.Combine(root, "Trang trí"));
         Arranged(Path.Combine(root, "Bố cục"));
+        Learned(Path.Combine(root, "Thành thạo"));
+        Reacted(Path.Combine(root, "Phản ứng"));
         Potentials(Path.Combine(root, "Tiềm năng"));
         Story(Path.Combine(root, "Cốt truyện"));
         Titles(Path.Combine(root, "Danh hiệu"));
@@ -97,6 +99,7 @@ internal static class WorkforceTests
         WeeklyEvents(Path.Combine(root, "Sự kiện tuần"));
         HolidaysAndReturns(Path.Combine(root, "Ngày lễ"));
         Evolve(Path.Combine(root, "Tiến hóa"));
+        EvolveAgain(Path.Combine(root, "Tiến hóa bậc 2"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
         Crews(Path.Combine(root, "Nhiều thợ"));
@@ -413,6 +416,152 @@ internal static class WorkforceTests
         Require(p.S.Balance("gold") == 0 && p.S.Decor.Items.ContainsKey("DC4"), "ids are never used twice");
     }
 
+    /// <summary>Dragons learn their element by fighting, and dragons of one element help each other. Both add only to the elemental share.</summary>
+    static void Learned(string directory)
+    {
+        using var p = new Player(directory, Start);
+        p.Reopen();
+        Prepare(p.S, Start);
+        foreach (var d in p.S.Dragons) { d.Level = 40; d.Form = null; }
+        void Fight(params string[] ids)
+        {
+            foreach (string id in ids) { var d = p.S.Dragon(id); d.Health = d.Energy = d.Satiety = 100; }
+            p.Send(PvePresenter.ResolveEndpoint, "PVE_001", PvePresenter.Payload("PVE_001", ids.Concat(new string[5 - ids.Length]).ToArray(), PvePresenter.Tactics[0], P1Rules.Default));
+        }
+        long Dealt(params string[] ids)
+        {
+            var fight = new BattleOutcome { StageId = "PVE_020" };
+            fight.Team.AddRange(ids);
+            Require(new DemoBattle(fight, P1Rules.Default, 7u).Run(p.S, P1Rules.Default.Pve.Get("PVE_020"), ids.Concat(new string[5 - ids.Length]).ToArray(), PvePresenter.Tactics[0]), "runs");
+            return fight.Log.First(e => e.Actor == ids[0] && !e.Heal && !e.Cast).Amount;
+        }
+        Fight("a");
+        Require(p.S.Mastery.Exp.Count == 0 && Save(p.S)[4] < 35, "nothing is learned while switched off");
+        long plain = Dealt("a");
+        p.S.Mastery.Exp["a"] = 3600;
+        Require(Dealt("a") == plain, "and nothing is added");
+        p.S.Mastery.Exp.Clear();
+
+        p.Learning = true;
+        p.Reopen();
+        Fight("a", "b");
+        Require(p.Reply.Receipt.Battle.Win && p.S.Mastery.Exp["a"] == 10 && !p.S.Mastery.Exp.ContainsKey("c"), "ten for a win, only for those who fought");
+        var hits = p.Reply.Receipt.Battle.Log;
+        Require(p.S.Mastery.Exp.ContainsKey("b") == hits.Exists(e => e.Actor == "b" && e.EnemyIndex >= 0 && e.Amount > 0 && !e.Heal && !e.Cast), "and struck");
+        byte[] save = Save(p.S);
+        Require(save[4] == 35 && save.SequenceEqual(Save(IslandSnapshotCodec.Decode(save))), "save v35");
+        p.Reopen();
+        Require(p.S.Mastery.Exp["a"] == 10 && p.S.Mastery.Enabled, "kept");
+
+        var lost = new BattleOutcome { StageId = "PVE_001" };
+        lost.Team.Add("a");
+        p.S.Mastery.Learn(p.S, lost);
+        Require(p.S.Mastery.Exp["a"] == 10, "a dragon that never struck learns nothing");
+        lost.Log.Add(new BattleEvent { Actor = "a", Target = "enemy", EnemyIndex = 0, EnemyActorIndex = -1, Amount = 3 });
+        p.S.Mastery.Learn(p.S, lost);
+        Require(p.S.Mastery.Exp["a"] == 14, "four for a loss");
+
+        Require(Mastery.Level(99) == 0 && Mastery.Level(100) == 1 && Mastery.Level(3599) == 5 && Mastery.Level(10000) == 10, "levels");
+        var a = p.S.Dragon("a");
+        p.S.Mastery.Exp["a"] = 3595;
+        Fight("a");
+        Require(p.S.Mastery.Exp["a"] == 3600 && Mastery.Cap(a) == 6 && p.S.Mastery.Bonus(a) == 12, "stops at the cap of its body");
+        Fight("a");
+        Require(p.S.Mastery.Exp["a"] == 3600, "nothing is banked");
+        long skilled = Dealt("a");
+        Require(skilled > plain && skilled * 100 < plain * 112, "only the elemental share grows");
+        a.Form = Evolution.Nodes.First(n => n.SpeciesId == a.SpeciesId).Id;
+        Require(Mastery.Cap(a) == 7, "an evolution opens one more");
+        Fight("a");
+        Require(p.S.Mastery.Exp["a"] == 3610, "and it learns on");
+        a.Form = null;
+
+        // Three of one element, against the same three when one of them turned to another.
+        p.S.Mastery.Exp.Clear();
+        long alone = Dealt("a", "b", "c");
+        string own = p.S.Dragon("b").ElementPrimary;
+        p.S.Dragon("b").ElementPrimary = p.S.Dragon("c").ElementPrimary = a.ElementPrimary;
+        Require(Dealt("a", "b", "c") >= alone && p.S.Mastery.Synergy(1) == 0 && p.S.Mastery.Synergy(2) == 3 && p.S.Mastery.Synergy(3) == 5 && p.S.Mastery.Synergy(5) == 6, "synergy");
+        p.S.Dragon("b").ElementPrimary = own;
+
+        p.S.Mastery.Exp["b"] = 20;
+        p.S.Dragon("b").Task = null;
+        p.Send(DragonHerd.ReleaseEndpoint, "b", null);
+        Require(!p.S.Mastery.Exp.ContainsKey("b") && IslandSnapshotCodec.Decode(Save(p.S)).Dragon("b") == null, "a released dragon leaves nothing behind");
+        Console.WriteLine("PASS element mastery and team synergy");
+    }
+
+    /// <summary>Elemental statuses and reactions: only when switched on, and each one does what its data says.</summary>
+    static void Reacted(string directory)
+    {
+        using var p = new Player(directory, Start);
+        p.Reopen();
+        Prepare(p.S, Start);
+        string[] ids = { "a", "b", "c" };
+        foreach (var d in p.S.Dragons) { d.Level = 40; d.Form = null; }
+        BattleOutcome Fight(uint seed, string stage, params string[] elements)
+        {
+            for (int i = 0; i < 3; i++) p.S.Dragon(ids[i]).ElementPrimary = elements[i];
+            var fight = new BattleOutcome { StageId = stage };
+            fight.Team.AddRange(ids);
+            Require(new DemoBattle(fight, P1Rules.Default, seed).Run(p.S, P1Rules.Default.Pve.Get(stage), ids.Concat(new string[2]).ToArray(), PvePresenter.Tactics[0]), "runs");
+            return fight;
+        }
+        static bool Marked(BattleEvent e) => e.SkillId != null && (e.SkillId.StartsWith("STS_") || e.SkillId.StartsWith("REA_"));
+        static string Text(BattleOutcome o) => string.Join("\n", o.Log.Select(e => $"{e.Tick} {e.Actor} {e.EnemyActorIndex} {e.Target} {e.EnemyIndex} {e.SkillId} {e.Amount} {e.Crit} {e.Cast} {e.Defeat}"));
+        Require(!Fight(1u, "PVE_020", "fire", "water", "ice").Log.Exists(Marked) && !p.S.StatusesEnabled, "nothing while switched off");
+
+        p.Reacting = true;
+        p.Reopen();
+        Prepare(p.S, Start);
+        foreach (var d in p.S.Dragons) { d.Level = 40; d.Form = null; }
+        using var view = new MemoryStream();
+        p.Reply.Write(view);
+        view.Position = 0;
+        Require(p.S.StatusesEnabled && IslandReply.Read(view).State.StatusesEnabled && Save(p.S)[4] < 36, "told to the player, never saved");
+
+        var seen = new HashSet<string>();
+        string[][] teams = { new[] { "water", "lightning", "ice" }, new[] { "fire", "wind", "wood" }, new[] { "light", "dark", "earth" } };
+        for (uint seed = 1; seed <= 40; seed++)
+            foreach (string stage in new[] { "PVE_012", "PVE_020" })
+                foreach (var team in teams)
+                {
+                    var fight = Fight(seed, stage, team);
+                    if (seed == 1) Require(Text(fight) == Text(Fight(seed, stage, team)), "the same seed plays the same battle");
+                    var wet = new Dictionary<string, int>();
+                    var last = new Dictionary<string, int>();
+                    var frozen = new Dictionary<string, int>();
+                    string Unit(string id, int slot) => id == "enemy" ? "enemy" + slot : id;
+                    foreach (var e in fight.Log)
+                    {
+                        string from = Unit(e.Actor, e.EnemyActorIndex), to = Unit(e.Target, e.EnemyIndex);
+                        if (e.SkillId == "STS_001" && !e.Cast)
+                        {
+                            long max = e.Target == "enemy" ? fight.EnemyMaxima[e.EnemyIndex] : fight.HpMax[e.Target];
+                            Require(e.Amount <= Math.Max(1, max / 50), "burning takes two in a hundred");
+                            seen.Add("burnt");
+                            continue;
+                        }
+                        if (e.SkillId == "STS_008" && !e.Cast) { Require(e.Amount == 0, "a miss does nothing"); seen.Add("missed"); }
+                        if (!Marked(e)) { Require(!frozen.TryGetValue(from, out int until) || e.Tick >= until || e.SkillId == "SKL_005" || e.SkillId == null && e.Cast, "a frozen one does not act"); continue; }
+                        if (!e.Cast) continue;
+                        seen.Add(e.SkillId);
+                        if (e.SkillId == "STS_005") wet[to] = e.Tick;
+                        if (!e.SkillId.StartsWith("REA_")) continue;
+                        Require(!last.TryGetValue(to, out int before) || e.Tick - before >= 20, "one reaction on a target every two seconds");
+                        last[to] = e.Tick;
+                        if (e.SkillId is "REA_001" or "REA_002") Require(wet.TryGetValue(to, out int at) && e.Tick - at < 40, "only on a wet target");
+                        if (e.SkillId == "REA_002") { frozen[to] = e.Tick + 10; wet.Remove(to); }
+                    }
+                }
+        Require(seen.SetEquals(new[] { "STS_001", "STS_004", "STS_005", "STS_006", "STS_008", "STS_009", "REA_001", "REA_002", "REA_003", "REA_005", "REA_006", "burnt", "missed" }),
+            "all of them happen: " + string.Join(" ", seen.OrderBy(x => x)));
+
+        p.Reacting = false;
+        p.Reopen();
+        Console.WriteLine("PASS elemental statuses and reactions");
+    }
+
     /// <summary>Layouts: the same buildings, roads and decorations stand elsewhere, nothing is lost or copied, one switch a day.</summary>
     static void Arranged(string directory)
     {
@@ -486,12 +635,71 @@ internal static class WorkforceTests
             Require(CatalogPresenter.PlaceBlock(p.S, BuildingCatalog.P1, BuildingCatalog.P1.Get(b.TypeId).Footprint, b.X, b.Y, Dravio.Core.Text.Lang.Vi, b.Id) == null, b.Id + " stands on free ground");
         Require(p.S.Buildings.Count == buildings && Cells() == cells && Pieces() == pieces && p.S.Balance("gold") == gold, "nothing lost, copied or paid");
 
+        // Editing a drawing: the island stays, buildings and rocks block, a road underneath leaves the drawing.
+        void Edit(string slot, string id, int x, int y, string error = null) => p.Send(Layouts.EditEndpoint, slot, $"building={id}&x={x}&y={y}", error);
+        string now = Look();
+        var drawing = p.S.Layouts.Plans["2"];
+        string mine = p.Of("BLD_005").Id;
+        int other = drawing.Buildings[farm.Id];
+        Edit("1", farm.Id, 20, 20, "TARGET_INVALID"); // in use
+        Edit("3", farm.Id, 20, 20, "TARGET_INVALID"); // empty
+        Edit("2", "nobody", 20, 20, "NOT_OWNED");
+        Edit("2", farm.Id, 0, 0, "CELL_OCCUPIED"); // outside the open land
+        Edit("2", farm.Id, 64, 20, "TARGET_INVALID");
+        Edit("2", mine, other / 64, other % 64, "CELL_OCCUPIED");
+        Edit("2", farm.Id, home / 64, home % 64, "CELL_OCCUPIED"); // the rock
+        foreach (string bad in new[] { null, "", "building=" + farm.Id, $"building={farm.Id}&x=-1&y=3", $"x=1&y=2&building={farm.Id}" })
+            p.Send(Layouts.EditEndpoint, "2", bad, "TARGET_INVALID");
+        int roads = Convert.FromBase64String(drawing.Roads).Length / 3;
+        Require(roads > 0, "the drawing has a road");
+        byte[] tile = Convert.FromBase64String(drawing.Roads);
+        foreach (var b in p.S.Buildings.Where(b => b.Id != farm.Id)) // clear the way, only in the drawing
+            if (drawing.Buildings.TryGetValue(b.Id, out int c) && Math.Abs(c / 64 - tile[0]) < 8 && Math.Abs(c % 64 - tile[1]) < 8) drawing.Buildings.Remove(b.Id);
+        Edit("2", farm.Id, tile[0], tile[1]);
+        Require(drawing.Buildings[farm.Id] == tile[0] * 64 + tile[1] && Convert.FromBase64String(drawing.Roads).Length / 3 < roads, "drawn there, over the road");
+        void Change(string payload, string error = null) => p.Send(Layouts.EditEndpoint, "2", payload, error);
+        int Drawn() => Convert.FromBase64String(drawing.Roads).Length / 3;
+        string At(int dx, int dy) => $"{p.S.Land.Min + 20 + dx},{p.S.Land.Min + 20 + dy}";
+        string Piece(string type, int dx, int dy) => $"decor={type}&x={p.S.Land.Min + 20 + dx}&y={p.S.Land.Min + 20 + dy}";
+        p.S.Wild.Items.Clear();
+        drawing.Buildings.Clear();
+        drawing.Decor.Clear();
+        drawing.Roads = "";
+        Change($"building={farm.Id}&x={tile[0]}&y={tile[1]}");
+        Require(cells == 2 && pieces == 1, "two roads and one decoration are owned");
+        Change($"road={At(1, 1)}&on=1");
+        Change($"road={At(1, 1)}&on=1", "CELL_OCCUPIED");
+        Change($"road={At(1, 2)};{At(1, 3)}&on=1", "INSUFFICIENT");
+        Require(Drawn() == 1, "all or nothing");
+        Change($"road={At(1, 2)}&on=0", "NOT_OWNED");
+        Change($"road={At(1, 2)}&on=1");
+        Change($"road={At(1, 2)}&on=0");
+        foreach (string bad in new[] { "road=&on=1", $"road={At(1, 2)}&on=2", $"road={At(1, 2)}", "decor=DEC_999&x=20&y=20", "decor=DEC_004&x=20" }) Change(bad, "TARGET_INVALID");
+        Change($"road={tile[0]},{tile[1]}&on=1", "CELL_OCCUPIED"); // the farm
+        Change(Piece("DEC_004", 0, 1), "CELL_OCCUPIED"); // the road
+        Change(Piece("DEC_004", 4, 4));
+        Change(Piece("DEC_004", 8, 8), "INSUFFICIENT");
+        Change(Piece("DEC_005", 8, 8), "INSUFFICIENT"); // never bought
+        Change($"road={At(4, 4)}&on=1", "CELL_OCCUPIED");
+        Change(Piece("", 4, 4));
+        Change(Piece("", 4, 4), "NOT_OWNED");
+        Change(Piece("DEC_004", 8, 8));
+        Require(Look() == now && Cells() == cells && Pieces() == pieces, "the island itself did not move");
+        p.Reopen();
+        farm = p.Of("BLD_004");
+        p.At(p.S.Layouts.SwitchedAt + Layouts.Cooldown);
+        Use("2");
+        farm = p.Of("BLD_004");
+        Require((farm.X, farm.Y) == (tile[0], tile[1]) && p.S.Buildings.Count == buildings && Cells() == cells && Pieces() == pieces, "used as edited, nothing lost");
+        Require(p.S.Roads.Covers(p.S.Land.Min + 21, p.S.Land.Min + 21) && p.S.Roads.Tiles.Count == 1 && p.S.Decor.Items.Values.Single().X == p.S.Land.Min + 28, "roads and decorations as drawn");
+        Use("1", "LAYOUT_COOLDOWN");
+
         p.Arranging = false;
         p.Reopen();
         p.At(p.Now + Layouts.Cooldown);
-        Use("2", "FEATURE_LOCKED");
+        Use("1", "FEATURE_LOCKED");
         Save("3", "FEATURE_LOCKED");
-        Require(p.S.Layouts.Plans.ContainsKey("2"), "drawings are kept while the feature is off");
+        Require(p.S.Layouts.Plans.ContainsKey("1"), "drawings are kept while the feature is off");
         Console.WriteLine("PASS island layouts");
     }
 
@@ -742,6 +950,37 @@ internal static class WorkforceTests
         var node = p.S.Lineage["b"];
         Require(node.Released && node.Name == "Gió" && node.ParentIds.SequenceEqual(new[] { "a", "c" }), "family tree remembers");
         Release("b", "NOT_OWNED");
+
+        // A star guards a dragon, and is written only while there is one.
+        void Star(string dragon, string on, string error = null) => p.Send(DragonHerd.FavoriteEndpoint, dragon, on, error);
+        Star("nobody", "on=1", "NOT_OWNED");
+        Star("c", "on=0", "TARGET_INVALID");
+        Star("c", null, "TARGET_INVALID");
+        Require(IslandSnapshotCodec.Encode(p.S)[4] < 33, "no star, old format");
+        Star("c", "on=1");
+        Star("c", "on=1", "TARGET_INVALID");
+        p.Reopen();
+        Require(p.S.Favorites.Single() == "c" && IslandSnapshotCodec.Encode(p.S)[4] == 33, "remembered");
+        Require(IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S)).Favorites.Contains("c"), "sent to the player");
+        p.S.Account.RepresentativeDragonId = "a";
+        Release("c", "ROSTER_MOVE_BLOCKED");
+        Star("c", "on=0");
+        Require(p.S.Favorites.Count == 0, "cleared");
+        p.S.Account.RepresentativeDragonId = "c";
+
+        // Tidying the mailbox never touches a gift still waiting.
+        p.S.Mail.Clear();
+        p.Send(Letters.TidyEndpoint, null, null, "NOT_READY");
+        MailState Letter(string id, long? claimed) => new MailState
+        {
+            Id = id, Kind = "reward", CreatedAt = Start, ClaimedAt = claimed,
+            Rewards = new[] { new QuestReward { Type = QuestReward.Kind.Resource, Id = "gold", Qty = 5 } }
+        };
+        p.S.Mail.Add(Letter("taken", Start));
+        p.S.Mail.Add(Letter("waiting", null));
+        p.Send(Letters.TidyEndpoint, null);
+        Require(p.S.Mail.Single().Id == "waiting", "the gift stays");
+        p.S.Mail.Clear();
 
         // From the 21st a day on, nothing is paid.
         DragonState New(string id)
@@ -1744,10 +1983,10 @@ internal static class WorkforceTests
         Queue(z, "QUEUE_FULL");
         p.Send(Evolution.StartEndpoint, z, For(z), "BUSY");
         long gold = p.S.Balance("gold");
-        Require(gold == 50000 - 2 * Evolution.Gold && !p.S.Dragon(y).Evolving, "paid in full, lives as usual");
+        Require(gold == 50000 - 2 * Evolution.Tiers[0].Gold && !p.S.Dragon(y).Evolving, "paid in full, lives as usual");
         p.Send(Evolution.UnqueueEndpoint, z, null, "TARGET_INVALID");
         p.Send(Evolution.UnqueueEndpoint, y);
-        Require(p.S.Balance("gold") == gold + Evolution.Gold, "all of it comes back");
+        Require(p.S.Balance("gold") == gold + Evolution.Tiers[0].Gold, "all of it comes back");
         p.S.Research.Levels["TEC_027"] = 1;
         Queue(y);
         Queue(y, "BUSY");
@@ -1759,7 +1998,7 @@ internal static class WorkforceTests
         p.Evolving = false;
         p.Now = end + 60;
         p.Reopen();
-        Require(p.S.Evolution.DragonId == z && p.S.Evolution.EndAt == end + Evolution.Seconds && p.S.Evolution.Ready.ContainsKey(x) && p.S.Dragon(x).Evolving, "no gap while away");
+        Require(p.S.Evolution.DragonId == z && p.S.Evolution.EndAt == end + Evolution.Tiers[0].Seconds && p.S.Evolution.Ready.ContainsKey(x) && p.S.Dragon(x).Evolving, "no gap while away");
         p.Send(Evolution.CancelEndpoint, x, null, "JOB_FINISHED");
         p.Send(Evolution.ClaimEndpoint, x);
         Require(p.S.Dragon(x).Form != null && p.S.Evolution.DragonId == z && !p.S.Dragon(x).Evolving, "claimed from the side");
@@ -1781,7 +2020,7 @@ internal static class WorkforceTests
         Prepare(p.S, Start);
         var a = p.S.Dragon("a");
         a.Level = 14; a.Exp = 7;
-        Require(node.SpeciesId == a.SpeciesId && node.Branch == "assault" && Evolution.Nodes.Length == 60, "the catalog");
+        Require(node.SpeciesId == a.SpeciesId && node.Branch == "assault" && Evolution.Nodes.Length == 120, "the catalog");
         Go("x", null, "NOT_OWNED");
         Go("a", "EVO_002", "TARGET_INVALID"); // the second tier is not open
         Go("b", null, "TARGET_INVALID"); // of another species
@@ -1798,7 +2037,7 @@ internal static class WorkforceTests
         a.Task = new DragonTask { Kind = "work", EndAt = Start + 100 };
         Go("a", null, "DRAGON_BUSY");
         a.Task = null;
-        p.S.Balances["food"] = Evolution.Food - 1;
+        p.S.Balances["food"] = Evolution.Tiers[0].Food - 1;
         Go("a", null, "INSUFFICIENT");
         p.S.Balances["food"] = 50000;
         Require(Save(p.S)[4] < 18, "an island without one keeps its save version");
@@ -1808,7 +2047,7 @@ internal static class WorkforceTests
         string body = $"{a.Satiety}/{a.Energy}/{a.Health}";
         long gold = p.S.Balance("gold");
         Go("a");
-        Require(p.S.Balance("food") == 50000 - Evolution.Food && p.S.Balance("gold") == gold - Evolution.Gold && a.Evolving, "paid when it starts");
+        Require(p.S.Balance("food") == 50000 - Evolution.Tiers[0].Food && p.S.Balance("gold") == gold - Evolution.Tiers[0].Gold && a.Evolving, "paid when it starts");
         Go("a", null, "BUSY");
         p.S.Dragon("c").Level = 20;
         Go("c", Evolution.Nodes.First(n => n.SpeciesId == "DRG_002" && n.Branch == "assault").Id, "BUSY"); // one on an island
@@ -1818,14 +2057,14 @@ internal static class WorkforceTests
         p.At(p.Now + 3600);
         long food = p.S.Balance("food");
         p.Send(Evolution.CancelEndpoint, "a");
-        Require(p.S.Balance("food") == food + Evolution.Food / 2 && p.S.Balance("gold") == gold - Evolution.Gold / 2 && !a.Evolving && a.Form == null, "half comes back");
+        Require(p.S.Balance("food") == food + Evolution.Tiers[0].Food / 2 && p.S.Balance("gold") == gold - Evolution.Tiers[0].Gold / 2 && !a.Evolving && a.Form == null, "half comes back");
         p.Send(Evolution.CancelEndpoint, "a", null, "TARGET_INVALID");
 
         Go("a");
         byte[] save = Save(p.S);
         Require(save[4] == 19 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v19");
         p.Evolving = false; // one that runs ends with the flag off
-        p.Now += Evolution.Seconds - 1;
+        p.Now += Evolution.Tiers[0].Seconds - 1;
         p.Reopen();
         p.Send(Evolution.ClaimEndpoint, "a", null, "NOT_READY");
         p.At(p.Now + 1);
@@ -1852,6 +2091,96 @@ internal static class WorkforceTests
         view = IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S));
         Require(view.Evolution.Reached.Single() == node.Id, "the book remembers");
         Line(p);
+    }
+
+    /// <summary>The second form: only when switched on, only along the branch, and its bonus adds to the first.</summary>
+    static void EvolveAgain(string directory)
+    {
+        using var p = new Player(directory, Start) { Evolving = true };
+        p.Reopen();
+        Prepare(p.S, Start);
+        var first = Evolution.Nodes[0];
+        var second = Evolution.Nodes.First(n => n.From == first.Id);
+        var other = Evolution.Nodes.First(n => n.Tier == 2 && n.SpeciesId == first.SpeciesId && n.Id != second.Id);
+        var tier = Evolution.Tiers[1];
+        void Go(string error = null, string form = null) => p.Send(Evolution.StartEndpoint, "a", "node=" + (form ?? second.Id), error);
+        DragonState A() => p.S.Dragon("a");
+        void Purse()
+        {
+            (p.S.Balances["food"], p.S.Balances["gold"], p.S.Balances["crystal"]) = (tier.Food, tier.Gold, tier.Crystal);
+        }
+        string Left() => $"{p.S.Balance("food")}/{p.S.Balance("gold")}/{p.S.Balance("crystal")}";
+        p.S.Feeding.Enabled = false;
+        (A().Level, A().Age) = (40, AgeStage.Adult);
+        A().Skills.Clear();
+        p.S.Account.HqLevel = 15;
+        Purse();
+        Go("TARGET_INVALID"); // the first form comes first
+        var battle = new DemoBattle(new BattleOutcome(), P1Rules.Default, 1);
+        var plain = battle.FormationStats(p.S, A());
+        A().Form = first.Id;
+        p.S.Evolution.Reached.Add(first.Id);
+        Go("FEATURE_LOCKED"); // its own switch
+        p.Deeper = true;
+        p.Evolving = false;
+        p.Reopen();
+        Require(!p.S.Evolution.SecondEnabled, "nothing opens without the first tier");
+        p.Evolving = true;
+        p.Reopen();
+        byte[] view = IslandSnapshotCodec.EncodeView(p.S);
+        Require(view[4] == 37 && IslandSnapshotCodec.DecodeView(view).Evolution.SecondEnabled && Save(p.S)[4] < 36, "told to the player, never saved");
+        p.S.Feeding.Enabled = false;
+        Go("TARGET_INVALID", other.Id); // a branch is kept
+        Go("NOT_READY"); // no skill yet
+        var skill = new DragonSkill { Id = "SKL_001", Level = tier.Skill - 1 };
+        A().Skills.Add(skill);
+        Go("NOT_READY");
+        skill.Level = tier.Skill;
+        A().Level = tier.Level - 1;
+        Go("NOT_READY");
+        A().Level = 40;
+        A().Age = AgeStage.Juvenile;
+        Go("NOT_READY");
+        A().Age = AgeStage.Adult;
+        p.S.Account.HqLevel = tier.Hq - 1;
+        Go("HQ_LOCKED");
+        p.S.Account.HqLevel = 15;
+        p.S.Balances["crystal"] = tier.Crystal - 1;
+        Go("INSUFFICIENT");
+        Purse();
+        Go();
+        Require(Left() == "0/0/0" && p.S.Evolution.EndAt == p.Now + 43200 && A().Evolving && A().Form == first.Id, "paid, twelve hours: " + Left());
+        byte[] save = Save(p.S);
+        Require(save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "saved while it runs");
+        p.Send(Evolution.CancelEndpoint, "a");
+        Require(Left() == "6000/3000/100" && A().Form == first.Id && !A().Evolving, "half comes back, the first form stays: " + Left());
+
+        // In line behind another one, then out again with all of it.
+        var c = p.S.Dragon("c");
+        (c.Level, c.Age, c.Form) = (20, AgeStage.Adult, null);
+        var way = Evolution.Nodes.First(n => n.SpeciesId == c.SpeciesId && n.Tier == 1 && Genome.Of(c, n.Locus) >= n.Least);
+        p.S.Balances["food"] = p.S.Balances["gold"] = 50000;
+        p.Send(Evolution.StartEndpoint, "c", "node=" + way.Id);
+        Purse();
+        p.Send(Evolution.QueueEndpoint, "a", "node=" + second.Id);
+        Require(Left() == "0/0/0" && !A().Evolving, "waits, paid");
+        p.Send(Evolution.UnqueueEndpoint, "a");
+        Require(Left() == "12000/6000/200", "all of it comes back: " + Left());
+        p.Send(Evolution.QueueEndpoint, "a", "node=" + second.Id);
+        p.Deeper = false; // paid ones still go on
+        p.At(p.S.Evolution.EndAt);
+        Require(p.S.Evolution.DragonId == "a" && p.S.Evolution.Ready.ContainsKey("c"), "its turn");
+        p.Now = p.S.Evolution.EndAt;
+        p.Reopen();
+        p.Send(Evolution.ClaimEndpoint, "a");
+        Require(A().Form == second.Id && A().Level == 40 && A().Skills.Count == 1, "a new form, the same dragon");
+        Require(DemoBattleXp.Plan(A(), int.MaxValue).level == 44 && Mastery.Cap(A()) == 8, "two more levels and one more mastery each time");
+        var strong = battle.FormationStats(p.S, A());
+        Require(strong == (plain.hp + plain.hp * 12 / 100, plain.atk + plain.atk * 32 / 100, plain.def + plain.def * 8 / 100), $"{plain} became {strong}");
+        Go("TARGET_INVALID", first.Id);
+        p.Reopen();
+        Require(A().Form == second.Id && p.S.Evolution.Reached.Contains(first.Id) && p.S.Evolution.Reached.Contains(second.Id), "both pages of the book stay");
+        Console.WriteLine("PASS second evolutions");
     }
 
     /// <summary>One jump over four days gives the same island as looking in every few minutes.</summary>
