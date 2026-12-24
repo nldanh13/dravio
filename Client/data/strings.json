@@ -5327,6 +5327,30 @@
   "Đang dùng. Di chuyển công trình là sửa bố cục này.",
   "In use. Moving a building edits this one."
  ],
+ "ui.layout.edit": [
+  "Sửa",
+  "Edit"
+ ],
+ "ui.layout.edit_missing": [
+  "Chưa có chỗ trong bản vẽ này:",
+  "No place in this drawing yet:"
+ ],
+ "ui.layout.edit_note": [
+  "Lưu ngay sau mỗi lần dời. Đảo đang chơi chưa đổi. Đường và trang trí bị đè sẽ về kho khi dùng.",
+  "Every move is saved. Your island does not change yet. Roads and decorations underneath go to the store when you switch."
+ ],
+ "ui.layout.edit_pick": [
+  "Chạm một công trình để chọn.",
+  "Tap a building to pick it."
+ ],
+ "ui.layout.edit_put": [
+  "Chạm chỗ mới để dời, hoặc nhích từng ô.",
+  "Tap a new spot to move it, or nudge it one cell."
+ ],
+ "ui.layout.edit_title": [
+  "Sửa {name}",
+  "Edit {name}"
+ ],
  "ui.layout.empty": [
   "Còn trống",
   "Empty"
@@ -5354,6 +5378,22 @@
  "ui.layout.save": [
   "Lưu đảo hiện tại",
   "Save this island"
+ ],
+ "ui.layout.step.back": [
+  "Nhích trái",
+  "Nudge left"
+ ],
+ "ui.layout.step.down": [
+  "Nhích xuống",
+  "Nudge down"
+ ],
+ "ui.layout.step.next": [
+  "Nhích phải",
+  "Nudge right"
+ ],
+ "ui.layout.step.up": [
+  "Nhích lên",
+  "Nudge up"
  ],
  "ui.layout.title": [
   "Bố cục đảo",

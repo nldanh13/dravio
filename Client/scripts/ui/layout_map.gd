@@ -6,7 +6,13 @@ extends Control
 const LEAST: int = 18
 const MARGIN: int = 2
 
+## Chạm vào một ô, chỉ khi bản đồ đang dùng để sửa.
+signal tapped(cell: Vector2i)
+
 var _plan: LayoutRules.Plan
+## Công trình đang chọn và các chướng ngại, chỉ khi đang sửa.
+var _chosen: String = ""
+var _rocks: Array[Rect2i] = []
 var _area: Rect2i
 ## Giữ hình ở đây, vì lệnh vẽ không tự giữ.
 var _pictures: Dictionary[String, Texture2D] = {}
@@ -29,6 +35,31 @@ func _init(plan: LayoutRules.Plan, state: IslandState, side: float) -> void:
 			_pictures[id] = Art.building(building.type_id)
 			_spots[id] = Rect2i(plan.buildings[id], Vector2i.ONE * Catalog.p1().building(building.type_id).footprint)
 	_area = _frame()
+
+
+## Bản đồ để sửa: hiện cả phần đất đã mở, đá và cây, và nhận chạm.
+func editable(state: IslandState, chosen: String) -> LayoutMap:
+	_area = LandRules.area(state)
+	_chosen = chosen
+	for obstacle: ObstacleState in state.wild.values():
+		_rocks.append(ObstacleRules.footprint(obstacle))
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	return self
+
+
+func _gui_input(event: InputEvent) -> void:
+	var press: InputEventMouseButton = event as InputEventMouseButton
+	if press != null and press.button_index == MOUSE_BUTTON_LEFT and not press.pressed and Rect2(Vector2.ZERO, size).has_point(press.position):
+		tapped.emit(cell_at(press.position))
+
+
+func cell_at(at: Vector2) -> Vector2i:
+	return _area.position + Vector2i(((at - Vector2.ONE * _edge()) / _unit()).floor())
+
+
+## Giữa hình của một công trình, tính theo tọa độ của bản đồ.
+func spot_of(id: String) -> Vector2:
+	return _place(_spots[id]).get_center()
 
 
 ## Hình vuông nhỏ nhất chứa mọi công trình và trang trí, chừa lề.
@@ -59,6 +90,11 @@ func _draw() -> void:
 	for cell: Vector2i in _plan.decor:
 		var spot: Rect2 = _place(Rect2i(cell, Vector2i.ONE * Catalog.p1().decoration(_plan.decor[cell]).size))
 		draw_circle(spot.get_center(), maxf(2.0, spot.size.x * 0.45), Palette.MOSS, true, -1.0, true)
+	for rock: Rect2i in _rocks:
+		var spot: Rect2 = _place(rock)
+		draw_circle(spot.get_center(), spot.size.x * 0.45, Palette.TEXT_FAINT.lightened(0.35), true, -1.0, true)
+	if _spots.has(_chosen):
+		draw_rect(_place(_spots[_chosen]).grow(3.0), Palette.HONEY)
 	var ids: Array = _spots.keys()
 	ids.sort_custom(func(a: String, b: String) -> bool: return _spots[a].end.y < _spots[b].end.y)
 	for id: String in ids:
@@ -70,6 +106,13 @@ func _draw() -> void:
 
 
 func _place(cells: Rect2i) -> Rect2:
-	var edge: float = size.x * 0.05
-	var unit: float = (size.x - edge * 2.0) / _area.size.x
-	return Rect2(Vector2(cells.position - _area.position) * unit + Vector2.ONE * edge, Vector2(cells.size) * unit)
+	return Rect2(Vector2(cells.position - _area.position) * _unit() + Vector2.ONE * _edge(), Vector2(cells.size) * _unit())
+
+
+func _edge() -> float:
+	return size.x * 0.05
+
+
+## Bề rộng một ô trên màn hình.
+func _unit() -> float:
+	return (size.x - _edge() * 2.0) / _area.size.x

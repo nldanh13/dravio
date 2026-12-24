@@ -5,6 +5,7 @@ extends RefCounted
 
 const SAVE: String = "layout.save"
 const ACTIVATE: String = "layout.activate"
+const EDIT: String = "layout.edit"
 
 
 ## Vị trí mọi thứ lúc bố cục được lưu.
@@ -48,6 +49,35 @@ static func plan(slot: int, state: IslandState) -> Plan:
 	for item: Decoration in state.decor.values():
 		out.decor[item.cell] = item.type_id
 	return out
+
+
+## Phần đất một công trình chiếm trong bản vẽ khi góc của nó ở [param cell].
+static func area(building: BuildingState, cell: Vector2i) -> Rect2i:
+	return Rect2i(cell, Vector2i.ONE * Catalog.p1().building(building.type_id).footprint)
+
+
+## Dời được tới đó trong bản vẽ không. Chỉ công trình, đá, cây và mép đất cản; đường và trang trí thì nhường chỗ.
+static func can_put(known: Plan, building: BuildingState, cell: Vector2i, state: IslandState) -> bool:
+	var wanted: Rect2i = area(building, cell)
+	if not LandRules.area(state).encloses(wanted) or ObstacleRules.covers(state, wanted):
+		return false
+	for other: BuildingState in state.buildings:
+		if other.id != building.id and known.buildings.has(other.id) and wanted.intersects(area(other, known.buildings[other.id])):
+			return false
+	return true
+
+
+## Công trình đứng ở [param cell] trong bản vẽ; chạm trượt một ô vẫn tính. Null nếu không có.
+static func building_at(known: Plan, cell: Vector2i, state: IslandState) -> BuildingState:
+	for slack: int in [0, 1] as Array[int]:
+		for building: BuildingState in state.buildings:
+			if known.buildings.has(building.id) and area(building, known.buildings[building.id]).grow(slack).has_point(cell):
+				return building
+	return null
+
+
+static func edit_payload(building_id: String, cell: Vector2i) -> String:
+	return "building=%s&x=%d&y=%d" % [building_id, cell.x, cell.y]
 
 
 ## Công trình xây sau khi lưu bố cục này; đổi sang thì chúng tự đứng vào chỗ trống.

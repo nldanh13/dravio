@@ -120,6 +120,7 @@ func _ready() -> void:
 	Router.register("codex", CodexScreen.new)
 	Router.register("reveal", _make_reveal)
 	Router.register("layouts", LayoutScreen.new)
+	Router.register("layout_edit", LayoutEditScreen.new)
 	Router.register("leader", LeaderScreen.new)
 	Router.register("ledger", _make_ledger)
 	Router.register("welcome", _make_welcome)

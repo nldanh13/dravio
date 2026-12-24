@@ -1194,6 +1194,11 @@ func _layouts() -> void:
 	await _shot("layout_replace")
 	await _press_dialog(I18n.t("ui.layout.replace"))
 	await _wait(0.5)
+	await _press_far("%s: %s" % [I18n.t("ui.layout.edit"), I18n.t("ui.layout.name", {"n": "2"})])
+	await _wait(0.5)
+	await _edit_layout()
+	Router.back()
+	await _wait(0.4)
 	var wanted: Dictionary[String, Vector2i] = LayoutRules.plan(2, Session.state).buildings
 	await _press_far("%s: %s" % [I18n.t("ui.layout.use"), I18n.t("ui.layout.name", {"n": "2"})])
 	await _wait(0.3)
@@ -1209,6 +1214,35 @@ func _layouts() -> void:
 	await _wait(0.5)
 	await _shot("layout_wait")
 	Router.clear()
+
+
+## Chạm chọn một công trình trên bản vẽ, chạm chỗ trống để dời, rồi nhích một ô. Hòn đảo không đổi.
+func _edit_layout() -> void:
+	var state: IslandState = Session.state
+	var plan: LayoutRules.Plan = LayoutRules.plan(2, state)
+	var farm: BuildingState = state.building_of_type("BLD_004")
+	var before: Vector2i = Vector2i(farm.x, farm.y)
+	var map: LayoutMap = _find(func(node: Node) -> bool: return node is LayoutMap and node.is_visible_in_tree() and (node as LayoutMap).mouse_filter == Control.MOUSE_FILTER_STOP)
+	await _tap(map.global_position + map.spot_of(farm.id))
+	await _wait(0.3)
+	await _shot("layout_edit_pick")
+	var goal: Vector2i = Vector2i(-1, -1)
+	var land: Rect2i = LandRules.area(state)
+	for x: int in range(land.end.x - 6, land.position.x, -1):
+		for y: int in range(land.end.y - 6, land.position.y, -1):
+			if goal.x < 0 and LayoutRules.can_put(plan, farm, Vector2i(x, y), state) and LayoutRules.can_put(plan, farm, Vector2i(x - 1, y), state):
+				goal = Vector2i(x, y)
+	map = _find(func(node: Node) -> bool: return node is LayoutMap and node.is_visible_in_tree() and (node as LayoutMap).mouse_filter == Control.MOUSE_FILTER_STOP)
+	await _tap(map.global_position + map._place(LayoutRules.area(farm, goal)).get_center())
+	await _until(func() -> bool: return LayoutRules.plan(2, Session.state).buildings[farm.id] == goal, "The building did not move in the drawing")
+	await _wait(0.3)
+	await _press_named(I18n.t("ui.layout.step.back"))
+	await _until(func() -> bool: return LayoutRules.plan(2, Session.state).buildings[farm.id] == goal + Vector2i.LEFT, "The nudge was not saved")
+	await _wait(0.3)
+	await _shot("layout_edit_moved")
+	farm = Session.state.building(farm.id)
+	if Vector2i(farm.x, farm.y) != before:
+		_fail("Editing a drawing moved the real building")
 
 
 ## Di tích trên bản lưu gieo sẵn: đã mở cấp II và III, đã thắng cấp II. Xem cấp còn khóa rồi gửi đội vào cấp III.
