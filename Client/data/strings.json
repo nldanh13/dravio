@@ -5172,8 +5172,8 @@
   "Every builder is free."
  ],
  "ui.queue.empty": [
-  "Khi hết thợ, chọn công trình rồi bấm Xếp hàng. Thợ xong việc sẽ tự làm tiếp, kể cả lúc bạn vắng mặt.",
-  "When every builder is busy, pick a building and tap Queue. Builders carry on by themselves, even while you are away."
+  "Khi hết thợ, chọn công trình để nâng hoặc xây mới rồi bấm Xếp hàng. Thợ xong việc sẽ tự làm tiếp, kể cả lúc bạn vắng mặt.",
+  "When every builder is busy, pick an upgrade or a new building and tap Queue. Builders carry on by themselves, even while you are away."
  ],
  "ui.queue.held": [
   "Tài nguyên đã giữ sẵn. Bỏ khỏi hàng thì nhận lại đủ, kể cả các cấp sau của công trình đó.",

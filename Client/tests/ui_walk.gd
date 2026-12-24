@@ -559,6 +559,7 @@ func _build_queue() -> void:
 		_fail("The queue holds the wrong level")
 	await _press_named(I18n.t("ui.queue.remove"))
 	await _until(func() -> bool: return Session.state.build_orders.is_empty() and Session.state.balance("gold") >= before, "Removing did not pay back in full")
+	await _queue_new_building()
 	Session.send(BuildRules.QUEUE, last.id, "")
 	await _until(func() -> bool: return Session.state.build_orders.size() == 1, "Nothing was queued again")
 	await _wait(0.2)
@@ -567,6 +568,29 @@ func _build_queue() -> void:
 	await _wait(0.3)
 	await _shot("queue_taken")
 	Router.clear()
+
+
+## Hết thợ vẫn chọn được chỗ cho công trình mới; bỏ khỏi hàng thì đất trống lại.
+func _queue_new_building() -> void:
+	var before: int = Session.state.buildings.size()
+	Router.clear()
+	await _wait(0.3)
+	Router.open("build")
+	await _wait(0.4)
+	await _shot("queue_new_catalog")
+	await _press(I18n.t("ui.queue.add"))
+	await _wait(0.4)
+	await _press(I18n.t("ui.catalog.build"))
+	await _until(func() -> bool: return Session.state.build_orders.size() == 1, "No new building was queued")
+	await _wait(0.5)
+	await _shot("queue_new_waits")
+	if Session.state.buildings.size() != before + 1 or not BuildRules.is_waiting_new(Session.state.buildings[-1], Session.state):
+		_fail("A queued building should hold its ground")
+	await _press_named(I18n.t("ui.queue.title"))
+	await _wait(0.4)
+	await _shot("queue_new_list")
+	await _press_named(I18n.t("ui.queue.remove"))
+	await _until(func() -> bool: return Session.state.buildings.size() == before, "The ground is still taken")
 
 
 ## Đảo Nhà chính 5 đã nghiên cứu xong: chọn, đổi rồi hủy đổi chuyên môn của nông trại bằng cú chạm.

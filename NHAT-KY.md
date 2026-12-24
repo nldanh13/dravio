@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Xếp hàng công trình mới
+
+- Hết thợ vẫn chọn được công trình mới và chỗ đặt: nút trong danh sách đổi thành "Xếp hàng". Chỗ đất và tài nguyên được giữ sẵn, trên đảo hiện khung giàn giáo ghi "Đang chờ". Thợ rảnh thì tự xây, kể cả lúc vắng mặt. Bỏ khỏi hàng thì trả lại đất và đủ tài nguyên.
+- Dùng chung số chỗ và cờ `DRAVIO_RESEARCH` với hàng chờ nâng cấp. Bản lưu không đổi phiên bản.
+
 ## 24/12/2026 · Khoảng tiềm năng từ lúc nở
 
 - Rồng lai vừa nở đã cho thấy khoảng của từng tiềm năng, ví dụ "Tấn công: 4–8" (D07-Detail §7), thay cho dấu ?. Lớn lên hoặc phân tích gen thì hiện đúng số. Máy chủ rút khoảng một lần rồi giữ nguyên, nên xem nhiều lần cũng không đoán thêm được. Màn lai tạo và điều kiện tiến hóa cũng dùng khoảng này.
@@ -147,7 +152,7 @@
 - Khi thợ bận, thẻ công trình có nút Xếp hàng. Tài nguyên giữ sẵn lúc xếp, bỏ ra trước khi khởi công thì nhận lại đủ (D04.35). Thợ rảnh tự nhận việc đầu hàng làm được, kể cả lúc người chơi vắng mặt.
 - Hàng có 2 chỗ, thêm 3 chỗ từ ba nghiên cứu Hàng chờ xây. Bốn nghiên cứu mở thêm: ba nút đó và ô nghiên cứu thứ hai. Tổng cộng 20 trên 52.
 - Chạm dải Thợ trên đảo để xem việc đang làm, đổi thứ tự hoặc bỏ khỏi hàng. Các cấp của cùng công trình luôn theo thứ tự; bỏ một cấp thì các cấp sau của nó cũng được trả lại.
-- Đi cùng cờ `DRAVIO_RESEARCH`. Bản lưu lên phiên bản 6 chỉ khi hàng có việc. Mới xếp được nâng cấp, chưa xếp được công trình xây mới.
+- Đi cùng cờ `DRAVIO_RESEARCH`. Bản lưu lên phiên bản 6 chỉ khi hàng có việc.
 
 ## 24/12/2026 · Thêm bảy nghiên cứu có tác dụng thật
 
