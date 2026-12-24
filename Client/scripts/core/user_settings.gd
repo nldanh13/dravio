@@ -5,7 +5,7 @@ signal changed
 ## Cỡ chữ đổi: thứ đang hiện phải dựng lại vì chữ chiếm chỗ khác.
 signal text_scaled
 
-const TEXT_SCALES: Array[float] = [1.0, 1.15, 1.3]
+const TEXT_SCALES: Array[float] = [1.0, 1.15, 1.3, 1.5]
 const QUALITIES: Array[String] = ["auto", "low", "medium", "high"]
 const PATH: String = "user://settings.cfg"
 
@@ -77,6 +77,11 @@ func set_text_scale(next: float) -> void:
 func set_high_contrast(on: bool) -> void:
 	high_contrast = on
 	Contrast.apply(on)
+
+
+## Cỡ chữ mà màn hình không còn đủ cao để bày hết một lượt, xem [FitScroll].
+func is_large_text() -> bool:
+	return text_scale > 1.4
 
 
 func scaled(font_size: int) -> int:

@@ -11,7 +11,7 @@
 //        --lang en        chơi bằng tiếng Anh
 //        --size 1600x720  cỡ cửa sổ, ví dụ màn 20:9
 //        --stretch 0.4    kéo dài mọi câu thêm 40% để tìm chỗ tràn chữ
-//        --text 1.3       cỡ chữ trong Cài đặt: 1, 1.15 hoặc 1.3
+//        --text 1.3       cỡ chữ trong Cài đặt: 1, 1.15, 1.3 hoặc 1.5
 //        --cutout 90      giả lập tai thỏ rộng 90 px ở cạnh trái
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

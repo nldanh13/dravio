@@ -53,6 +53,7 @@ func editable(state: IslandState, chosen: String) -> LayoutMap:
 	for type_id: String in _plan.decor.values():
 		_icons[type_id] = DecorModel.icon(type_id)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	add_to_group(UiKit.KEEPS_DRAGS)
 	return self
 
 

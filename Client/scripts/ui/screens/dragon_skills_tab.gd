@@ -115,7 +115,7 @@ func _detail(side: VBoxContainer, dragon: DragonState, state: IslandState, def: 
 	var names: VBoxContainer = UiKit.column(0)
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	names.add_child(UiKit.paragraph(I18n.name_of(def.name), "HeadingLabel"))
-	names.add_child(UiKit.label(_kind(def), "SoftLabel"))
+	names.add_child(UiKit.paragraph(_kind(def), "SoftLabel"))
 	head.add_child(names)
 	info.add_child(head)
 	info.add_child(UiKit.paragraph(I18n.name_of(def.description), "SoftLabel"))
@@ -348,7 +348,7 @@ static func _glyph(def: Catalog.Skill, side: float) -> Glyph:
 
 static func _grid() -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
 	return grid

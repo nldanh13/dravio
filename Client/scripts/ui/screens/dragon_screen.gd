@@ -15,7 +15,7 @@ var _evolve: DragonEvolveTab
 var _gene: String = ""
 ## Khung 3D giữ qua các lần dựng lại màn, vì mỗi lệnh đều dựng lại mà nạp model thì tốn.
 var _stage: DragonStage
-var _awaiting_form: bool = false
+var _awaiting_form: String = ""
 
 
 func _init() -> void:
@@ -89,8 +89,8 @@ func _render(state: IslandState) -> void:
 			_gear.draw(side, main, dragon, state)
 		"evo":
 			_evolve.draw(side, main, dragon, state)
-			if _awaiting_form and not dragon.form.is_empty():
-				_awaiting_form = false
+			if not _awaiting_form.is_empty() and dragon.form == _awaiting_form:
+				_awaiting_form = ""
 				_stage.pose.call_deferred()
 				AudioManager.play(AudioManager.Cue.LEVEL_UP)
 		"genes":
@@ -114,8 +114,8 @@ func _notification(what: int) -> void:
 
 
 ## Đã gửi lệnh nhận hình mới: khi rồng thật sự đổi hình thì nó mừng một lần.
-func celebrate_form() -> void:
-	_awaiting_form = true
+func celebrate_form(form: String) -> void:
+	_awaiting_form = form
 
 
 func select_tab(tab: String) -> void:
@@ -187,7 +187,7 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 	content.add_child(_filling(care) if dragon.stats != null else UiKit.panel("CardPanel", care))
 	if dragon.stats != null:
 		var stats: GridContainer = GridContainer.new()
-		stats.columns = 2
+		stats.columns = UiKit.columns(2)
 		stats.add_theme_constant_override("h_separation", 40)
 		stats.add_theme_constant_override("v_separation", 14)
 		stats.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -421,7 +421,7 @@ func _mastery(column: VBoxContainer, dragon: DragonState, state: IslandState) ->
 		column.add_child(UiKit.paragraph(I18n.t("ui.mastery.bonus", {"n": str(MasteryRules.bonus(level)), "element": I18n.t("element." + dragon.element)}), "", 300))
 	var next_step: String = I18n.t("ui.mastery.how", {"win": str(MasteryRules.gain(true)), "loss": str(MasteryRules.gain(false))})
 	if level == most:
-		next_step = I18n.t("ui.mastery.cap_evolve" if dragon.form.is_empty() and state.evolution_enabled else "ui.mastery.cap")
+		next_step = I18n.t("ui.mastery.cap_evolve" if EvolutionRules.choices(dragon).any(EvolutionRules.is_open.bind(state)) else "ui.mastery.cap")
 	column.add_child(UiKit.paragraph(next_step, "SoftLabel", 300))
 
 
@@ -533,7 +533,7 @@ func _potentials(content: VBoxContainer, dragon: DragonState, state: IslandState
 
 static func _pairs() -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 40)
 	grid.add_theme_constant_override("v_separation", 6)
 	return grid

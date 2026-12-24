@@ -184,7 +184,7 @@ func _showcase(state: IslandState) -> void:
 			continue
 		list.add_child(UiKit.section(I18n.t("ui.cos.slot." + slot), str(owned.size())))
 		var grid: GridContainer = GridContainer.new()
-		grid.columns = 4
+		grid.columns = UiKit.columns(4)
 		grid.add_theme_constant_override("h_separation", 10)
 		grid.add_theme_constant_override("v_separation", 10)
 		for id: String in owned:
@@ -218,7 +218,7 @@ func _titles(state: IslandState) -> void:
 		return
 	body.add_child(UiKit.paragraph(I18n.t("ui.leader.titles_note"), "SoftLabel"))
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	for id: String in owned:
