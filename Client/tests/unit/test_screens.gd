@@ -144,6 +144,21 @@ func _check_evolution() -> void:
 	state.evolution_enabled = false
 
 
+## Hộp tìm và lọc, rồi danh sách khi không con nào khớp.
+func _check_filter() -> void:
+	var list: DragonListScreen = DragonListScreen.new()
+	_host.add_child(list)
+	list.open_dialog(list._draw_filter)
+	_check_window(list, "herd filter")
+	check(list._dialog.get_child(1).get_combined_minimum_size().x <= 1240.0, "the filter box is too wide")
+	DragonListScreen._filter.query = "zzz"
+	list.close_dialog()
+	_check_window(list, "herd without a match")
+	list._clear_filter()
+	equal(DragonListScreen._filter.count(), 0)
+	list.free()
+
+
 func _check_every_screen() -> void:
 	for locale: String in I18n.LOCALES:
 		I18n.set_language(locale)
@@ -151,6 +166,7 @@ func _check_every_screen() -> void:
 				BagScreen.new(), CodexScreen.new(), HatchScreen.new(), BreedScreen.new(), CraftScreen.new(), MailScreen.new(), DragonListScreen.new(), LeaderScreen.new()] as Array[GameWindow]:
 			_check_screen(screen, {})
 		_check_evolution()
+		_check_filter()
 		for tab: String in QuestScreen.TABS:
 			var quests: QuestScreen = QuestScreen.new()
 			quests._tab = tab
@@ -299,7 +315,11 @@ func test_layout_puts_the_useful_first() -> void:
 	var ready: Array[bool] = []
 	for recipe: Catalog.Recipe in CraftRules.ordered(state):
 		ready.append(CraftRules.block(recipe, state).is_empty())
-	check(ready.size() == Catalog.p1().recipes.size(), "every recipe is listed once")
+	var open: Array[Catalog.Recipe] = Catalog.p1().recipes.filter(func(recipe: Catalog.Recipe) -> bool: return not recipe.forge)
+	check(ready.size() == open.size(), "every recipe is listed once")
+	state.forge_enabled = true
+	check(CraftRules.ordered(state).size() == Catalog.p1().recipes.size(), "P2 recipes only when the server opens them")
+	state.forge_enabled = false
 	check(ready.has(true) and ready.has(false) and ready.rfind(true) < ready.find(false), "craftable recipes come first")
 	var craft: CraftScreen = CraftScreen.new()
 	_host.add_child(craft)

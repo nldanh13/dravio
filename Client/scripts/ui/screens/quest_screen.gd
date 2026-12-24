@@ -79,10 +79,14 @@ func _render_todo(state: IslandState) -> void:
 	body.add_child(keep_scroll(TODO, list))
 
 
+static func todo_icon(kind: TodoRules.Kind) -> Texture2D:
+	return Art.scroll("explore") if kind == TodoRules.Kind.SCROLL else Art.texture(TODO_ICONS[kind])
+
+
 func _todo_row(item: TodoRules.Item, state: IslandState, first: bool) -> Control:
 	var content: HBoxContainer = UiKit.row(18)
 	var egg: bool = item.kind == TodoRules.Kind.HATCH_READY or item.kind == TodoRules.Kind.HATCH
-	content.add_child(Glyph.new("egg", Palette.PLANK, 64) if egg else UiKit.image(Art.texture(TODO_ICONS[item.kind]), 64) as Control)
+	content.add_child(Glyph.new("egg", Palette.PLANK, 64) if egg else UiKit.image(todo_icon(item.kind), 64) as Control)
 	var info: VBoxContainer = UiKit.column(2)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -141,7 +145,7 @@ static func _todo_verb(kind: TodoRules.Kind) -> String:
 		TodoRules.Kind.HARVEST: return "ui.todo.harvest_all"
 		TodoRules.Kind.FEED: return "ui.todo.feed_all"
 		TodoRules.Kind.HATCH_READY: return "ui.hatch.claim"
-		TodoRules.Kind.EVOLVED, TodoRules.Kind.ACHIEVEMENT: return "ui.btn.open"
+		TodoRules.Kind.EVOLVED, TodoRules.Kind.ACHIEVEMENT, TodoRules.Kind.SCROLL: return "ui.btn.open"
 		TodoRules.Kind.HATCH: return "ui.hatch.start"
 		TodoRules.Kind.MAIL: return "ui.btn.open"
 	return "ui.quest.go"
@@ -156,6 +160,7 @@ func _do(item: TodoRules.Item) -> void:
 		TodoRules.Kind.EVOLVED: Router.open("dragon", {"id": item.target, "tab": "evo"})
 		TodoRules.Kind.QUEST: _select(_ready_tab())
 		TodoRules.Kind.STORY: Router.open("story")
+		TodoRules.Kind.SCROLL: Router.open("scroll")
 		TodoRules.Kind.ACHIEVEMENT: Router.open("leader", {"tab": "achievements"})
 		TodoRules.Kind.BUILDER: building_wanted.emit(item.target)
 		TodoRules.Kind.RESEARCH: Router.open("research")
@@ -236,7 +241,7 @@ static func lead_to(event: String, building: Signal) -> void:
 	var state: IslandState = Session.state
 	if PLACES.has(event):
 		Router.open(PLACES[event])
-	elif event == "pve_first_wins" and state.account.hq_level >= TodoRules.PVE_HQ:
+	elif event in ["pve_first_wins", "rewarded_pve_wins"] and state.account.hq_level >= TodoRules.PVE_HQ:
 		Router.open("pve")
 	elif event.begins_with("collect_"):
 		var maker: BuildingState = QuestRules.producer(event.trim_prefix("collect_"), state)

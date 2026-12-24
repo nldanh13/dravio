@@ -81,4 +81,9 @@ static func _line(building: BuildingState, level: int, detail: Control) -> HBoxC
 	var line: HBoxContainer = UiKit.row(12)
 	line.add_child(UiKit.image(Art.building(building.type_id), 64))
 	line.add_child(UiKit.caption(I18n.t("ui.bld.title", {"name": I18n.name_of(Catalog.p1().building(building.type_id).name), "n": str(level)}), detail))
+	if Settings.text_scale > 1.2:
+		# Cỡ chữ lớn nhất: tên xuống dòng thay vì bị cắt.
+		var title: Label = line.get_child(1).get_child(0)
+		title.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return line

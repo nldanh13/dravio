@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<defs><linearGradient id="g0" x1="0.2" y1="0" x2="0.75" y2="1"><stop offset="0" stop-color="#acc988"/><stop offset="0.5" stop-color="#7fae55"/><stop offset="1" stop-color="#6d8d4f"/></linearGradient><linearGradient id="g1" x1="0.2" y1="0" x2="0.75" y2="1"><stop offset="0" stop-color="#d2e0b3"/><stop offset="0.5" stop-color="#b9d197"/><stop offset="1" stop-color="#9aa983"/></linearGradient><linearGradient id="g2" x1="0.2" y1="0" x2="0.75" y2="1"><stop offset="0" stop-color="#8db57e"/><stop offset="0.5" stop-color="#4f8f45"/><stop offset="1" stop-color="#477543"/></linearGradient></defs>
+<path d="M44 34Q64 -4 84 34" fill="none" stroke="#5b3a21" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M44 34Q64 -4 84 34" fill="none" stroke="#d9574a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="64" cy="72" r="42" fill="url(#g0)" stroke="#5b3a21" stroke-width="4.5"/>
+<circle cx="64" cy="72" r="31" fill="url(#g1)" stroke="#5b3a21" stroke-width="3"/>
+<path d="M32 58Q38 44 52 38" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64 46Q82 56 77 80Q57 84 50 69Q50 54 64 46Z" fill="url(#g2)" stroke="#5b3a21" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M56 80Q64 68 70 58" fill="none" stroke="#d8efb0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(37.0 115)" d="M0 -9L2.6 -3.2L9 -2.6L4.2 1.6L5.6 8L0 4.6L-5.6 8L-4.2 1.6L-9 -2.6L-2.6 -3.2Z" fill="#ffd34f" stroke="#5b3a21" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke"/>
+<path transform="translate(55.0 115)" d="M0 -9L2.6 -3.2L9 -2.6L4.2 1.6L5.6 8L0 4.6L-5.6 8L-4.2 1.6L-9 -2.6L-2.6 -3.2Z" fill="#ffd34f" stroke="#5b3a21" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke"/>
+<path transform="translate(73.0 115)" d="M0 -9L2.6 -3.2L9 -2.6L4.2 1.6L5.6 8L0 4.6L-5.6 8L-4.2 1.6L-9 -2.6L-2.6 -3.2Z" fill="#ffd34f" stroke="#5b3a21" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke"/>
+<path transform="translate(91.0 115)" d="M0 -9L2.6 -3.2L9 -2.6L4.2 1.6L5.6 8L0 4.6L-5.6 8L-4.2 1.6L-9 -2.6L-2.6 -3.2Z" fill="#ffd34f" stroke="#5b3a21" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke"/>
+</svg>

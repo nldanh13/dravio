@@ -45,7 +45,8 @@ func test_every_first_evolution_has_a_look() -> void:
 	for node: Catalog.Evolution in Catalog.p1().evolutions:
 		var plain: DragonModel = DragonModel.new(node.species_id)
 		var evolved: DragonModel = DragonModel.new(node.species_id, DragonState.Age.ADULT, node.id)
-		var pieces: Array[Node] = evolved.find_children("*", "BoneAttachment3D", true, false)
+		# Model nhập từ .glb có sẵn sáu điểm gắn sk_*.
+		var pieces: Array[Node] = evolved.find_children("*", "BoneAttachment3D", true, false).filter(func(piece: Node) -> bool: return not piece.name.begins_with("sk_"))
 		equal(pieces.size(), 2, node.id)
 		for piece: BoneAttachment3D in pieces:
 			check((evolved.find_child("Skeleton", true, false) as Skeleton3D).find_bone(piece.bone_name) >= 0, "%s hangs on a missing bone %s" % [node.id, piece.bone_name])

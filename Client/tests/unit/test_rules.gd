@@ -252,7 +252,7 @@ func test_genes() -> void:
 	check(GeneRules.is_guess(dragon, "production", state), "a guess")
 	dragon.known_genes = {"production": "10", "horn": "standard", "tail": "variant", "base_color": "palette_a"}
 	check(not GeneRules.is_guess(dragon, "production", state), "known")
-	equal(WorkRules.bonus(dragon), 5000, "works with its own stars")
+	equal(WorkRules.bonus(dragon, state), 5000, "works with its own stars")
 	var unknown: PackedStringArray = GeneRules.unknown(dragon)
 	check(unknown.has("hp") and unknown.has("horn:2"), "to find")
 	check(not unknown.has("production") and not unknown.has("tail:2") and not unknown.has("base_color:2"), "nothing to find")

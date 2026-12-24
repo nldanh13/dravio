@@ -79,7 +79,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (21 if kind == KIND_STATE else 2):
+	if version < 1 or version > (31 if kind == KIND_STATE else 2):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -168,7 +168,7 @@ static func _island(r: WireReader, version: int) -> IslandState:
 			record.outcome = _battle(r)
 			s.pve.history.append(record)
 	if version >= 3:
-		_world(r, s, has_history)
+		_world(r, s, has_history, version)
 	if version >= 4:
 		_core(r, s, has_history)
 	if version >= 5:
@@ -233,7 +233,94 @@ static func _island(r: WireReader, version: int) -> IslandState:
 			s.evolution_ready.append(done)
 	if version >= 21:
 		s.achievements_enabled = r.flag()
+	if version >= 22:
+		s.events_enabled = r.flag()
+	if version >= 23:
+		s.forge_enabled = r.flag()
+		for i: int in r.count():
+			if r.failed:
+				break
+			var gear: String = r.text()
+			var make: ForgeRules.Make = ForgeRules.Make.new()
+			for line: int in r.count():
+				if r.failed:
+					break
+				var stat: String = r.text()
+				make.lines[stat] = r.i32()
+			make.gems = r.strings()
+			r.check(s.gear_by_id(gear) != null)
+			s.gear_makes[gear] = make
+	if version >= 24:
+		s.scrolls_enabled = r.flag()
+	if version >= 25:
+		s.more_weekly = r.flag()
+	if version >= 26:
+		for i: int in r.count():
+			if r.failed:
+				break
+			var young: DragonState = s.any_dragon(r.text())
+			r.i32() # đã rút bao nhiêu, máy chủ tự tính phần còn dùng được
+			var grows_at: int = r.i64()
+			var cut: int = r.i32()
+			r.check(young != null)
+			if young != null:
+				young.grows_at = grows_at
+				young.catalyst_cut = cut
+	if version >= 27:
+		_festival(r, s.festival, version)
+	if version >= 31:
+		_layouts(r, s)
 	return s
+
+
+static func _layouts(r: WireReader, s: IslandState) -> void:
+	s.layouts_enabled = r.flag()
+	s.layout_active = r.i32()
+	s.layout_switched_at = r.i64()
+	for i: int in r.count():
+		if r.failed:
+			return
+		var slot: int = r.text().to_int()
+		var plan: LayoutRules.Plan = LayoutRules.Plan.new()
+		var cells: Dictionary[String, int] = r.map_i32()
+		for id: String in cells:
+			plan.buildings[id] = Vector2i(cells[id] / Catalog.ISLAND_SIZE, cells[id] % Catalog.ISLAND_SIZE)
+		var road: PackedByteArray = Marshalls.base64_to_raw(r.text())
+		r.check(slot >= 1 and slot <= LayoutRules.count() and slot != s.layout_active and road.size() % 3 == 0)
+		if r.failed:
+			return
+		for at: int in range(0, road.size(), 3):
+			plan.roads[Vector2i(road[at], road[at + 1])] = road[at + 2]
+		for j: int in r.count():
+			var corner: PackedStringArray = r.text().split(":")
+			var type_id: String = r.text()
+			r.check(corner.size() == 2 and Catalog.p1().decoration(type_id) != null)
+			if r.failed:
+				return
+			plan.decor[Vector2i(corner[0].to_int(), corner[1].to_int())] = type_id
+		s.layout_plans[slot] = plan
+
+
+static func _festival(r: WireReader, f: FestivalRules.Book, version: int) -> void:
+	f.enabled = r.flag()
+	f.week = r.i64()
+	f.days = r.i32()
+	f.claimed = r.i32()
+	f.owned = r.string_list()
+	for slot: String in FestivalRules.SLOTS:
+		f.worn[slot] = r.text() if slot != "outfit" or version >= 29 else ""
+	if version >= 28:
+		f.holiday = r.text()
+		f.holiday_days = r.i32()
+		f.holiday_claimed = r.flag()
+		r.i64() # ngày chơi gần nhất, chỉ máy chủ cần
+		f.return_day = r.i64()
+		f.return_days = r.i32()
+		f.return_claimed = r.i32()
+		f.return_rewards = r.strings()
+	f.rewards = r.strings()
+	if version >= 28:
+		f.holiday_rewards = r.strings()
 
 
 static func _evolving(r: WireReader) -> EvolutionRules.Running:
@@ -525,7 +612,7 @@ static func _battle(r: WireReader) -> BattleState:
 
 
 ## Đảo từng chạy thử tính năng ngoài P1 vẫn mang dữ liệu cũ. Đọc qua cho đúng khung, không đưa vào model.
-static func _world(r: WireReader, s: IslandState, has_history: bool) -> void:
+static func _world(r: WireReader, s: IslandState, has_history: bool, version: int) -> void:
 	var w: WorldState = s.world
 	w.enabled = r.flag()
 	w.discovered = r.string_set()
@@ -534,17 +621,19 @@ static func _world(r: WireReader, s: IslandState, has_history: bool) -> void:
 	for ids: Array in [w.discovered.keys(), w.remaining.keys(), w.respawn_at.keys()]:
 		for id: String in ids:
 			r.check(WorldCatalog.p2().poi(id) != null)
+	if version >= 30:
+		w.cleared = r.string_set()
 	if r.flag():
-		w.preview = _flight(r, false)
+		w.preview = _flight(r, false, version)
 	if r.flag():
-		w.last_return = _flight(r, has_history)
+		w.last_return = _flight(r, has_history, version)
 	for i: int in r.count(WorldState.MISSION_LIMIT):
 		if r.failed:
 			return
-		w.missions.append(_flight(r, false))
+		w.missions.append(_flight(r, false, version))
 
 
-static func _flight(r: WireReader, has_battle: bool) -> WorldState.Flight:
+static func _flight(r: WireReader, has_battle: bool, version: int) -> WorldState.Flight:
 	var f: WorldState.Flight = WorldState.Flight.new()
 	f.id = r.text()
 	f.poi_id = r.text()
@@ -563,6 +652,9 @@ static func _flight(r: WireReader, has_battle: bool) -> WorldState.Flight:
 	f.loaded = r.flag()
 	if has_battle and r.flag():
 		f.battle = _battle(r)
+	if version >= 30:
+		f.gift_id = r.text()
+		f.gift = r.i32()
 	f.won = r.flag()
 	r.check(not f.dragon_ids.is_empty() and f.path.size() > 1 and f.path[-1] == f.poi_id)
 	for id: String in f.path:

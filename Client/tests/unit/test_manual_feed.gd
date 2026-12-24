@@ -25,6 +25,7 @@ func test_feed_one_checks_food_in_profile_list_and_island_card() -> void:
 	dragon.task = null
 	dragon.age = DragonState.Age.ADULT
 	dragon.satiety = 98
+	dragon.nickname = "Đốm Mộc"
 	state.quests.daily[DragonScreen.VISIT] = 1
 	var profile: DragonScreen = DragonScreen.new()
 	profile.args = {"id": dragon.id}
@@ -32,18 +33,29 @@ func test_feed_one_checks_food_in_profile_list_and_island_card() -> void:
 	var quick: BottomCard = BottomCard.new()
 	Session.add_child(quick)
 	quick.show_dragon(dragon.id)
+	# Dựng danh sách thật để kiểm tra đúng thẻ sau khi lọc đàn.
+	var previous_filter: HerdRules.Filter = DragonListScreen._filter
+	DragonListScreen._filter = HerdRules.Filter.new()
+	DragonListScreen._filter.query = "dom moc"
 	var herd: DragonListScreen = DragonListScreen.new()
+	Session.add_child(herd)
 	for food: int in [5, 6]:
 		state.balances["food"] = food
 		profile.render()
 		quick.redraw()
-		var card: Control = herd._card(dragon, state)
+		herd.render()
 		var short_text: String = I18n.t("ui.reason.no_food" if food < 6 else "ui.btn.feed")
 		var price: String = short_text + ("\n5/6" if food < 6 else " · 6")
 		_button(profile, price, food < 6, "profile")
 		_button(quick, price, food < 6, "island")
-		_button(card, short_text, food < 6, "herd")
-		card.free()
+		_button(herd.body, short_text, food < 6, "filtered herd")
+	DragonListScreen._filter.query = "zzz"
+	herd.render()
+	_button(herd.body, I18n.t("ui.dlist.clear"), false, "empty results")
+	for button: Button in herd.body.find_children("*", "Button", true, false):
+		check(button.text != I18n.t("ui.btn.feed"), "hidden dragon still has a feed button")
+	herd.free()
+	DragonListScreen._filter = previous_filter
 	dragon.task = DragonState.Task.new()
 	for kind: String in ["core", "expedition", "production"]:
 		dragon.task.kind = kind
@@ -58,7 +70,6 @@ func test_feed_one_checks_food_in_profile_list_and_island_card() -> void:
 	quick.redraw()
 	_button(quick, I18n.t("ui.reason.full"), true, "full")
 	_button(profile, I18n.t("ui.reason.full"), true, "profile full")
-	herd.free()
 	quick.free()
 	profile.free()
 	Session.state = previous

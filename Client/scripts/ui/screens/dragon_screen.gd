@@ -2,7 +2,7 @@ class_name DragonScreen
 extends GameWindow
 ## Hồ sơ một con rồng: chân dung, bốn tab, nội dung tab.
 ## Ở tab Kỹ năng và Trang bị, cột trái đổi thành chi tiết của món đang chọn để không phải mở thêm lớp.
-## Tham số: `id`; tùy chọn `tab` và `scroll` (cuộn kỹ năng cần chọn sẵn).
+## Tham số: `id`; tùy chọn `herd` (thứ tự của nút ‹ ›), `tab` và `scroll` (cuộn kỹ năng cần chọn sẵn).
 
 const TABS: Array[String] = ["overview", "skills", "gear", "genes", "evo"]
 const VISIT: String = "visit_dragon_profile"
@@ -142,6 +142,13 @@ func _step_buttons(dragon: DragonState) -> HBoxContainer:
 	var line: HBoxContainer = UiKit.row(0)
 	var state: IslandState = Session.state
 	var herd: Array[DragonState] = state.dragons if state.dragon(dragon.id) != null else state.preserved
+	var order: PackedStringArray = args.get("herd", PackedStringArray())
+	if order.has(dragon.id):
+		herd = []
+		for id: String in order:
+			var other: DragonState = state.any_dragon(id)
+			if other != null:
+				herd.append(other)
 	if herd.size() > 1:
 		var place: int = herd.find(dragon)
 		line.add_child(_step_button("back", herd[posmod(place - 1, herd.size())]))
@@ -170,6 +177,8 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 	care.add_child(UiKit.stat_bar("xp", float(dragon.xp) / dragon.next_xp if dragon.next_xp > 0 else 1.0, xp))
 	if dragon.task != null and dragon.task.end_at > now:
 		_task_line(care, dragon)
+	if active and dragon.grows_at > now:
+		_growth_line(care, state, dragon)
 	# Hai thẻ chia nhau chiều cao còn lại để không hở một khoảng lớn trên hàng nút.
 	care.alignment = BoxContainer.ALIGNMENT_CENTER
 	var content: VBoxContainer = UiKit.column(14)
@@ -294,6 +303,20 @@ func _task_line(care: VBoxContainer, dragon: DragonState) -> void:
 		task.text = I18n.t("ui.task.waiting", {"building": I18n.name_of(dragon.task.building_name)})
 	else:
 		count_down(dragon.task.end_at, func(left: int) -> void: task.text = task_text(dragon.task, left))
+
+
+## Còn bao lâu thì lớn, và nút rút ngắn khi trong túi có Xúc tác tăng trưởng.
+func _growth_line(care: VBoxContainer, state: IslandState, dragon: DragonState) -> void:
+	var line: HBoxContainer = UiKit.row()
+	var until: Label = UiKit.paragraph("", "SoftLabel", 200)
+	until.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	until.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(until)
+	if dragon.catalyst_cut > 0 and state.item_count(BagRules.CATALYST) > 0:
+		line.add_child(UiKit.button(I18n.t("ui.growth.catalyst", {"t": I18n.duration(dragon.catalyst_cut)}), Session.send.bind(BagRules.USE, BagRules.CATALYST, BagRules.growth_payload(dragon))))
+	care.add_child(line)
+	count_down(dragon.grows_at, func(left: int) -> void:
+		until.text = I18n.t("ui.growth.until", {"age": I18n.t(dragon.next_age_key()), "t": I18n.countdown(left)}))
 
 
 static func _filling(content: Control) -> PanelContainer:
@@ -559,7 +582,7 @@ func _draw_tree(column: VBoxContainer) -> void:
 
 func _show_other(id: String, tab: String = "genes") -> void:
 	close_dialog()
-	args = {"id": id}
+	args = {"id": id, "herd": args.get("herd", PackedStringArray())}
 	_tab = tab
 	_skills = DragonSkillsTab.new(self, "")
 	_gear = DragonGearTab.new(self)

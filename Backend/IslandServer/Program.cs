@@ -21,7 +21,9 @@ namespace Dravio.IslandServer
                 catch (EndOfStreamException) { return 0; }
                 bool p1Only = args[0] == "--island-p1";
                 using var session = new IslandSession(args[1], () => DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                    p1Only ? false : (bool?)null, p1Only ? false : (bool?)null, p1Only ? false : (bool?)null);
+                    expeditions: p1Only ? false : null, survival: p1Only ? false : null, research: p1Only ? false : null,
+                    decorations: p1Only ? false : null, genetics: p1Only ? false : null, story: p1Only ? false : null, evolution: p1Only ? false : null,
+                    achievements: p1Only ? false : null, events: p1Only ? false : null, forge: p1Only ? false : null, scrolls: p1Only ? false : null, weekly: p1Only ? false : null, festivals: p1Only ? false : null, layouts: p1Only ? false : null);
                 while (true)
                 {
                     session.Handle(request).Write(output);
