@@ -50,7 +50,7 @@ try {
     console.log(entered ? `Vào đảo sau ${entered} giây` : 'Chưa vào đảo sau 90 giây');
     await wait(30000);
     await shoot('3-dao');
-    const covered = bootShare();
+    const flat = flatShare();
     // Xuống nền rồi quay lại: game phải còn sống và nối lại được.
     await key('3');
     await wait(3000);
@@ -71,9 +71,9 @@ try {
       console.log(`${name}.png ${size} byte`);
       if (size < 100000) throw Error(`Ảnh ${name}.png gần như trống`);
     }
-    // Cảnh 3D không vẽ được thì màu nền màn khởi động còn nguyên phía sau HUD.
-    console.log(`Màu nền màn khởi động chiếm ${Math.round(covered * 100)}% ảnh đảo`);
-    if (covered > 0.3) throw Error('Đảo 3D không hiện: màn hình vẫn là nền màn khởi động');
+    // Cảnh 3D không vẽ được thì sau HUD chỉ còn một màu: nền màn khởi động hoặc màu đen.
+    console.log(`Một màu chiếm nhiều nhất ${Math.round(flat * 100)}% ảnh đảo`);
+    if (flat > 0.3) throw Error('Đảo 3D không hiện: phần lớn màn hình chỉ có một màu');
     console.log('play-android: OK');
   } else {
     console.log('Đang chơi trên điện thoại. Nhấn Ctrl+C để tắt máy chủ.');
@@ -101,17 +101,18 @@ async function waitForKeyboard() {
   await wait(2000);
 }
 
-// Phần màn hình còn đúng màu nền màn khởi động (Palette.BOOT, #f5e6c8). screencap không có -p trả 16 byte đầu rồi tới RGBA thô.
-function bootShare() {
+// Phần màn hình thuộc về màu gặp nhiều nhất. screencap không có -p trả 16 byte đầu rồi tới RGBA thô.
+function flatShare() {
   const raw = adb('exec-out', 'screencap');
   const pixels = raw.readUInt32LE(0) * raw.readUInt32LE(4);
   const start = raw.length - pixels * 4;
-  let same = 0, seen = 0;
+  const counts = new Map();
+  let seen = 0;
   for (let pixel = 0; pixel < pixels; pixel += 97, seen++) {
-    const at = start + pixel * 4;
-    if ([0xf5, 0xe6, 0xc8].every((value, channel) => Math.abs(raw[at + channel] - value) <= 3)) same++;
+    const color = raw.readUIntLE(start + pixel * 4, 3);
+    counts.set(color, (counts.get(color) ?? 0) + 1);
   }
-  return same / seen;
+  return Math.max(...counts.values()) / seen;
 }
 
 async function shoot(name) {
