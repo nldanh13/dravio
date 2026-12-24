@@ -375,7 +375,7 @@ internal static class Program
             OperatingSystem.IsWindows() ? "Dravio.IslandServer.exe" : "Dravio.IslandServer");
         string[] flags = { "DRAVIO_SURVIVAL", "DRAVIO_EXPEDITIONS", "DRAVIO_RESEARCH",
             "DRAVIO_DECORATIONS", "DRAVIO_GENETICS", "DRAVIO_STORY", "DRAVIO_EVOLUTION", "DRAVIO_ACHIEVEMENTS",
-            "DRAVIO_EVENTS", "DRAVIO_FORGE", "DRAVIO_SCROLLS", "DRAVIO_WEEKLY", "DRAVIO_FESTIVALS" };
+            "DRAVIO_EVENTS", "DRAVIO_FORGE", "DRAVIO_SCROLLS", "DRAVIO_WEEKLY", "DRAVIO_FESTIVALS", "DRAVIO_LAYOUTS" };
         var previous = flags.ToDictionary(name => name, name => Environment.GetEnvironmentVariable(name));
         try
         {
@@ -396,6 +396,7 @@ internal static class Program
             RejectLeak("scrolls", value => view.State.ScrollsEnabled = value);
             RejectLeak("weekly", value => view.State.MoreWeekly = value);
             RejectLeak("festivals", value => view.State.Festival.Enabled = value);
+            RejectLeak("layouts", value => view.State.Layouts.Enabled = value);
 
             // Bypass the client's environment cleanup. Reopen the same two saves.
             string directUid = null, roomUid = null;

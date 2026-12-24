@@ -171,6 +171,10 @@
   "Cặp này có quan hệ huyết thống gần.",
   "These dragons are closely related."
  ],
+ "error.LAYOUT_COOLDOWN": [
+  "Mỗi ngày chỉ đổi bố cục một lần.",
+  "You can switch layouts once a day."
+ ],
  "error.LEVEL_INVALID": [
   "Cấp đích không hợp lệ.",
   "Invalid target level."
@@ -5071,6 +5075,70 @@
   "Dán mã mời vào đây",
   "Paste your invite code here"
  ],
+ "ui.layout.active": [
+  "Đang dùng. Di chuyển công trình là sửa bố cục này.",
+  "In use. Moving a building edits this one."
+ ],
+ "ui.layout.empty": [
+  "Còn trống",
+  "Empty"
+ ],
+ "ui.layout.name": [
+  "Bố cục {n}",
+  "Layout {n}"
+ ],
+ "ui.layout.note": [
+  "Lưu nhiều cách xếp cho cùng một hòn đảo rồi đổi qua lại. Miễn phí, mỗi ngày đổi một lần.",
+  "Keep several arrangements of the same island and switch between them. Free, once a day."
+ ],
+ "ui.layout.replace": [
+  "Lưu đè",
+  "Overwrite"
+ ],
+ "ui.layout.replace_note": [
+  "Cách xếp cũ của ô này sẽ mất, thay bằng đảo hiện tại.",
+  "The old arrangement in this slot is lost and replaced by the current island."
+ ],
+ "ui.layout.replace_title": [
+  "Lưu đè {name}?",
+  "Overwrite {name}?"
+ ],
+ "ui.layout.save": [
+  "Lưu đảo hiện tại",
+  "Save this island"
+ ],
+ "ui.layout.title": [
+  "Bố cục đảo",
+  "Island layouts"
+ ],
+ "ui.layout.use": [
+  "Dùng",
+  "Use"
+ ],
+ "ui.layout.use_blocked": [
+  "Công trình vướng đá hay cây sẽ đứng cạnh đó. Đường và trang trí vướng chỗ thì về kho.",
+  "A building blocked by rocks or trees moves beside them. Blocked roads and decorations go to the store."
+ ],
+ "ui.layout.use_keep": [
+  "Cách xếp hiện tại được giữ ở {name}. Lần đổi sau cách một ngày.",
+  "The current arrangement is kept in {name}. The next switch is a day later."
+ ],
+ "ui.layout.use_newer": [
+  "{n} công trình mới xây sẽ đứng ở chỗ trống gần nhất.",
+  "{n} newer buildings go to the nearest free spot."
+ ],
+ "ui.layout.use_title": [
+  "Đổi sang {name}?",
+  "Switch to {name}?"
+ ],
+ "ui.layout.using": [
+  "Đang dùng: {n}",
+  "In use: {n}"
+ ],
+ "ui.layout.wait": [
+  "Đổi tiếp được sau {t}. Vẫn lưu và di chuyển công trình như thường.",
+  "You can switch again in {t}. Saving and moving buildings still work."
+ ],
  "ui.layout_preview.exit": [
   "Thoát bố trí thử",
   "Exit layout preview"
@@ -6650,6 +6718,18 @@
  "ui.research.stat.resource_scan_range_tiles": [
   "Tầm nhìn quanh nơi đoàn tới",
   "Sight around a landing"
+ ],
+ "ui.research.stat.ruins_tier_2": [
+  "Di tích cấp II",
+  "Ruins tier II"
+ ],
+ "ui.research.stat.ruins_tier_3": [
+  "Di tích cấp III",
+  "Ruins tier III"
+ ],
+ "ui.research.stat.ruins_tier_4": [
+  "Di tích cấp IV",
+  "Ruins tier IV"
  ],
  "ui.research.stat.stone_production": [
   "Sản lượng đá",
@@ -8271,6 +8351,10 @@
   "Chọn đoàn khai thác",
   "Pick a gathering team"
  ],
+ "ui.world.choose.ruin": [
+  "Chọn đội vào di tích",
+  "Pick a team for the ruins"
+ ],
  "ui.world.choose.scout": [
   "Chọn rồng dò đường",
   "Pick a scout"
@@ -8298,6 +8382,10 @@
  "ui.world.flight_time": [
   "Bay tới nơi",
   "Flight there"
+ ],
+ "ui.world.gift": [
+  "Quà nhận được",
+  "Gift received"
  ],
  "ui.world.home": [
   "Về bến",
@@ -8359,6 +8447,10 @@
   "Thua trận tập ở {place}",
   "Lost the practice fight at {place}"
  ],
+ "ui.world.last_ruin": [
+  "Thắng {place}: +{n} {res}",
+  "Won at {place}: +{n} {res}"
+ ],
  "ui.world.last_scout": [
   "Đã khám phá {place}",
   "Discovered {place}"
@@ -8366,6 +8458,10 @@
  "ui.world.last_scout_early": [
   "Rồng dò đường quay về khi chưa tới nơi",
   "Your scout turned back before arriving"
+ ],
+ "ui.world.last_scout_gift": [
+  "Đã khám phá {place}: +{n} {res}",
+  "Discovered {place}: +{n} {res}"
  ],
  "ui.world.last_win": [
   "Thắng trận tập ở {place}",
@@ -8547,6 +8643,26 @@
   "Đường bay",
   "Route"
  ],
+ "ui.world.ruin": [
+  "{place} cấp {tier}",
+  "{place} tier {tier}"
+ ],
+ "ui.world.ruin_done": [
+  "Đã thắng và nhận thưởng cấp này. Đánh lại là trận tập.",
+  "You already won this tier and its reward. Another fight is practice."
+ ],
+ "ui.world.ruin_needs": [
+  "Cần nghiên cứu {name}",
+  "Needs the research {name}"
+ ],
+ "ui.world.ruin_note": [
+  "Thắng lần đầu nhận {n} vàng ngay khi trận xong. Thua không mất gì.",
+  "Your first win earns {n} gold as soon as the fight ends. A loss costs nothing."
+ ],
+ "ui.world.ruin_prize": [
+  "Thắng lần đầu",
+  "First win"
+ ],
  "ui.world.scan_note": [
   "Rồng tới nơi còn thấy các mỏ trong vòng {n} ô quanh đó.",
   "On arrival the dragon also spots sites within {n} tiles."
@@ -8588,8 +8704,8 @@
   "Uncharted waters"
  ],
  "ui.world.unknown_note": [
-  "Gửi một rồng tới xem nơi này có gì. Tới nơi là vào bản đồ, rồng tự bay về.",
-  "Send one dragon to see what is here. It goes on your map on arrival, then the dragon flies home."
+  "Gửi một rồng tới xem nơi này có gì. Tới nơi là vào bản đồ, rồng tự bay về. Vài nơi đặc biệt có quà cho lần tới đầu tiên.",
+  "Send one dragon to see what is here. It goes on your map on arrival, then the dragon flies home. A few special places hold a gift for the first visit."
  ],
  "ui.world.whole": [
   "Toàn vùng",

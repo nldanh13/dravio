@@ -14,6 +14,9 @@ namespace Dravio.Domain.State
         public int X, Y;
         public int MinHq;
         public long Stock;
+        /// <summary>Quà khi rồng tới đây lần đầu (first_discovery_reward), null nếu không có.</summary>
+        public string GiftId;
+        public int Gift;
     }
 
     public sealed class WorldRoute
@@ -52,9 +55,9 @@ namespace Dravio.Domain.State
             return c;
         }
 
-        void Poi(string id, string name, string type, string resource, int tier, int x, int y, int minHq, long stock)
+        void Poi(string id, string name, string type, string resource, int tier, int x, int y, int minHq, long stock, string giftId = null, int gift = 0)
         {
-            var p = new WorldPoi { Id = id, NameVi = name, Type = type, Resource = resource, Tier = tier, X = x, Y = y, MinHq = minHq, Stock = stock };
+            var p = new WorldPoi { Id = id, NameVi = name, Type = type, Resource = resource, Tier = tier, X = x, Y = y, MinHq = minHq, Stock = stock, GiftId = giftId, Gift = gift };
             Pois.Add(p);
             _byId[id] = p;
         }
@@ -84,9 +87,9 @@ namespace Dravio.Domain.State
             Poi("POI_017", "Vườn quả Cổ", "resource", "food", 8, 28, 2, 22, 64000);
             Poi("POI_018", "Mỏ tinh thể Vực Sâu", "resource", "crystal", 8, 28, 6, 22, 3200);
             Poi("POI_019", "Bến Khởi Hành", "home_anchor", null, 0, 1, 4, 3, 0);
-            Poi("POI_020", "Đảo Đá Trắng", "npc", null, 0, 8, 4, 3, 0);
-            Poi("POI_021", "Di tích Cổng Lam", "ruin", null, 0, 16, 4, 10, 0);
-            Poi("POI_022", "Đài Quan Sát Cổ", "scout", null, 0, 24, 4, 18, 0);
+            Poi("POI_020", "Đảo Đá Trắng", "npc", null, 0, 8, 4, 3, 0, "gold", 200);
+            Poi("POI_021", "Di tích Cổng Lam", "ruin", null, 0, 16, 4, 10, 0, "gold", 1000);
+            Poi("POI_022", "Đài Quan Sát Cổ", "scout", null, 0, 24, 4, 18, 0, "diamond", 5);
             Poi("POI_023", "Bãi Góp Sức", "community_resource", "wood", 5, 20, 4, 13, 14000);
             Poi("POI_024", "Đảo Hội Ngộ", "meeting", null, 0, 30, 4, 22, 0);
             Route("RTE_001", "POI_019", "POI_001", 2, true);

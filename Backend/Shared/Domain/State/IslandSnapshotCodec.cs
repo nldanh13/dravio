@@ -18,7 +18,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte OutfitVersion = 29, HolidayVersion = 28, FestivalVersion = 27, GrowthVersion = 26, WeeklyVersion = 25, ScrollsVersion = 24, ForgeVersion = 23, EventsVersion = 22, AchievementsVersion = 21, EvolutionQueueVersion = 20, EvolutionVersion = 19, StoryVersion = 18, GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
+        const byte LayoutsVersion = 31, RuinsVersion = 30, OutfitVersion = 29, HolidayVersion = 28, FestivalVersion = 27, GrowthVersion = 26, WeeklyVersion = 25, ScrollsVersion = 24, ForgeVersion = 23, EventsVersion = 22, AchievementsVersion = 21, EvolutionQueueVersion = 20, EvolutionVersion = 19, StoryVersion = 18, GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
         const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
@@ -60,7 +60,9 @@ namespace Dravio.Domain.State
             byte version = kind == State ? StateVersion : Original;
             if (item is IslandState island)
             {
-                if (!island.Festival.IsDefault || view && island.Festival.Enabled) version = OutfitVersion;
+                if (!island.Layouts.IsDefault || view && island.Layouts.Enabled) version = LayoutsVersion;
+                else if (island.World.HasGifts || view && island.World.Enabled) version = RuinsVersion;
+                else if (!island.Festival.IsDefault || view && island.Festival.Enabled) version = OutfitVersion;
                 else if (DemoGrowth.HasClocks(island, view)) version = GrowthVersion;
                 else if (view && island.MoreWeekly) version = WeeklyVersion;
                 else if (view && island.ScrollsEnabled) version = ScrollsVersion;
@@ -108,7 +110,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= OutfitVersion && (view || version is not (StoryVersion or AchievementsVersion or EventsVersion or ScrollsVersion or WeeklyVersion)));
+            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= LayoutsVersion && (view || version is not (StoryVersion or AchievementsVersion or EventsVersion or ScrollsVersion or WeeklyVersion)));
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -415,6 +417,19 @@ namespace Dravio.Domain.State
             if (_view && _version >= WeeklyVersion) s.MoreWeekly = Flag(s.MoreWeekly);
             if (_version >= GrowthVersion) DemoGrowth.TransferClocks(this, s, _view);
             if (_version >= FestivalVersion) Festival(s.Festival);
+            if (_version >= LayoutsVersion)
+            {
+                if (_view) s.Layouts.Enabled = Flag(s.Layouts.Enabled);
+                Field(ref s.Layouts.Active); Field(ref s.Layouts.SwitchedAt);
+                Map(s.Layouts.Plans, (ref LayoutPlan plan) =>
+                {
+                    if (Reading) plan = new LayoutPlan();
+                    Map(plan.Buildings, (ref int cell) => Field(ref cell));
+                    Field(ref plan.Roads);
+                    Map(plan.Decor, (ref string type) => Field(ref type));
+                });
+                s.Layouts.Check();
+            }
         }
 
         void Festival(FestivalBook book)
@@ -544,6 +559,12 @@ namespace Dravio.Domain.State
             }
             foreach (var item in w.RespawnAt)
                 Check(item.Value > 0 && w.Remaining.TryGetValue(item.Key, out long left) && left == 0);
+            if (_version >= RuinsVersion)
+            {
+                if (Reading) w.Cleared.Clear();
+                Set(w.Cleared);
+                foreach (string id in w.Cleared) Check(Array.Exists(Expeditions.Ruins, r => r.StageId == id));
+            }
             Optional(ref w.Preview, Flight);
             Optional(ref w.LastReturn, m => Flight(m, includeHistory));
             Items(w.Missions, Flight);
@@ -580,6 +601,11 @@ namespace Dravio.Domain.State
                     (Reading ? _in.BaseStream : _out.BaseStream).Position));
                 Check(m.Battle == null || m.StageId == m.Battle.StageId);
             }
+            if (_version >= RuinsVersion)
+            {
+                Field(ref m.GiftId); Field(ref m.Gift);
+                Check(m.Gift >= 0 && (m.Gift > 0) == (m.GiftId is "gold" or "diamond") && (m.Gift == 0 || m.Arrived));
+            }
             bool won = m.Won && (!_view || m.Arrived);
             Field(ref won);
             if (Reading) m.Won = won;
@@ -590,7 +616,7 @@ namespace Dravio.Domain.State
                 m.EnergyCost >= 0 && m.EnergyCost <= 100 && m.RateTenths >= 0 && m.Cargo >= 0);
             var map = WorldCatalog.P2Preview;
             var poi = map.Get(m.PoiId);
-            Check(poi != null && (m.StageId == null || m.StageId == Expeditions.Encounter(m.PoiId)) &&
+            Check(poi != null && (m.StageId == null || Expeditions.Holds(m.PoiId, m.StageId)) &&
                 (m.Resource == null ? m.Cargo == 0 : Expeditions.CanGather(poi) &&
                     m.Resource == poi.Resource && m.Cargo <= poi.Stock));
             for (int i = 1; i < m.Path.Length; i++)
@@ -904,6 +930,7 @@ namespace Dravio.Domain.State
             d.Wild = s.Wild;
             d.Roads = s.Roads;
             d.Decor = s.Decor;
+            d.Layouts = s.Layouts;
             d.Genome = s.Genome;
             d.Evolution = s.Evolution;
             d.Forge = s.Forge;

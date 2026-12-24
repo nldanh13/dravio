@@ -239,6 +239,7 @@ const catalog = {
     if (r.era !== i + 1 || strings['ui.road.name.' + r.era]?.[0] !== r.name_vi) throw Error('Name of ' + r.id);
     return r.cost.gold;
   }),
+  layouts: { hq: source('island_rules.json').layout_slots_unlock_hq, cooldown: source('island_rules.json').layout_switch_cooldown_seconds },
   // Chờ mở trong manifest nên đọc thẳng tệp nguồn; máy chủ chỉ bán khi có cờ.
   decorations: source('decorations.json').map(d => {
     if (strings['ui.decor.name.' + d.id]?.[0] !== d.name_vi) throw Error('Name of ' + d.id);
@@ -328,12 +329,14 @@ const research = {
   free_finish: source('builder_rules.json').free_finish_thresholds_seconds.map(f => f.seconds),
 };
 // Bản đồ quần đảo: điểm và tuyến. Tên cũng nằm ở data/strings.json.
+const ruins = JSON.parse(readFileSync(new URL('../../Backend/Shared/tools/ruin-tiers.json', import.meta.url), 'utf8'));
 const world = {
   _comment: catalog._comment,
   pois: source('world_pois.json').map(p => {
     if (strings['ui.world.name.' + p.id]?.[0] !== p.name_vi) throw Error('Name of ' + p.id);
     return { id: p.id, type: p.type, resource: p.resource ?? '', tier: p.tier ?? 0, x: p.position[0], y: p.position[1], min_hq: p.min_hq, stock: p.stock ?? 0 };
   }),
+  ruins: { poi: ruins.poi_id, tiers: ruins.tiers.map(t => ({ tier: t.tier, tech: t.tech_id, stat: t.stat_key, stage: t.encounter_stage_id, gold: t.first_win_reward.gold })) },
   routes: source('world_routes.json').map(r => ({ from: r.from_id, to: r.to_id, tiles: r.distance_tiles, sea: r.terrain === 'sea' })),
 };
 // Hành trình đảo: 5 chương, 25 nhiệm vụ. Lời thoại có gói chữ riêng, còn chờ người bản ngữ duyệt tiếng Anh.

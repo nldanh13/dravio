@@ -68,6 +68,16 @@ func _ready() -> void:
 		Router.clear()
 		await _wait(0.3)
 		await _festival()
+	elif args.size() > 0 and args[0] == "layout":
+		await _wait(1.0)
+		Router.clear()
+		await _wait(0.3)
+		await _layouts()
+	elif args.size() > 0 and args[0] == "ruin":
+		await _wait(1.0)
+		Router.clear()
+		await _wait(0.3)
+		await _ruin()
 	elif args.size() > 0 and args[0] == "storm":
 		await _storm()
 	else:
@@ -1064,6 +1074,69 @@ func _scrolls() -> void:
 		_fail("The skill should help this trip")
 	await _press(I18n.t("ui.world.send"))
 	await _until(func() -> bool: return Session.state.world.missions.size() == 1, "The team did not leave")
+	Router.clear()
+
+
+## Bố cục đảo trên bản lưu gieo sẵn (ô 2 đã lưu một cách xếp khác): lưu ô 3, lưu đè, đổi sang ô 2 rồi chờ một ngày.
+func _layouts() -> void:
+	await _shot("layout_before")
+	Router.open("build")
+	await _wait(0.4)
+	await _shot("layout_entry")
+	await _press(I18n.t("ui.layout.title"))
+	await _wait(0.5)
+	await _shot("layout_list")
+	var third: String = I18n.t("ui.layout.name", {"n": "3"})
+	await _press_far("%s: %s" % [I18n.t("ui.layout.save"), third])
+	await _until(func() -> bool: return Session.state.layout_plans.has(3), "The island was not saved in slot 3")
+	await _wait(0.3)
+	await _press_far("%s: %s" % [I18n.t("ui.layout.replace"), third])
+	await _wait(0.3)
+	await _shot("layout_replace")
+	await _press_dialog(I18n.t("ui.layout.replace"))
+	await _wait(0.5)
+	var wanted: Dictionary[String, Vector2i] = LayoutRules.plan(2, Session.state).buildings
+	await _press_far("%s: %s" % [I18n.t("ui.layout.use"), I18n.t("ui.layout.name", {"n": "2"})])
+	await _wait(0.3)
+	await _shot("layout_switch")
+	await _press_dialog(I18n.t("ui.layout.use"))
+	await _until(func() -> bool: return Session.state.layout_active == 2, "The island was not rearranged")
+	for id: String in wanted:
+		if Vector2i(Session.state.building(id).x, Session.state.building(id).y) != wanted[id]:
+			_fail("%s is not where the layout says" % id)
+	await _wait(0.8)
+	await _shot("layout_after")
+	Router.open("layouts")
+	await _wait(0.5)
+	await _shot("layout_wait")
+	Router.clear()
+
+
+## Di tích trên bản lưu gieo sẵn: đã mở cấp II và III, đã thắng cấp II. Xem cấp còn khóa rồi gửi đội vào cấp III.
+func _ruin() -> void:
+	Router.open("world", {"poi": "POI_021"})
+	await _wait(0.6)
+	await _shot("ruin_next")
+	await _press("II")
+	await _wait(0.3)
+	await _shot("ruin_done")
+	await _press("IV")
+	await _wait(0.3)
+	await _shot("ruin_locked")
+	await _press("III")
+	await _wait(0.3)
+	await _press(I18n.t("ui.world.choose.ruin"))
+	await _until(func() -> bool: return Session.state.world.preview != null and Session.state.world.preview.stage_id == "PVE_017" and not Session.is_busy(), "No quote for tier III")
+	await _wait(0.6)
+	await _shot("ruin_team")
+	await _press(I18n.t("ui.world.send"))
+	await _until(func() -> bool: return Session.state.world.missions.size() == 1, "The team did not leave")
+	await _wait(0.5)
+	await _shot("ruin_flying")
+	Router.clear()
+	Router.open("research")
+	await _wait(0.5)
+	await _shot("ruin_research")
 	Router.clear()
 
 
