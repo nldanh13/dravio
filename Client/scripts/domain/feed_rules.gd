@@ -1,6 +1,6 @@
 class_name FeedRules
 extends RefCounted
-## Đàn rồng tự ăn khi đói (D06-Detail §2.4). Máy chủ cho ăn; ở đây chỉ hiện và gửi cài đặt.
+## Điều kiện cho ăn và cài đặt tự ăn (D06-Detail §2.4). Máy chủ quyết toán.
 
 const SETTINGS: String = "dragon.autofeed_settings"
 const MIN_BELOW: int = 10
@@ -8,6 +8,20 @@ const MAX_BELOW: int = 50
 const MIN_TO: int = 50
 const MAX_TO: int = 100
 const STEP: int = 5
+
+
+## Cùng điều kiện với DragonPresenter.Reserved. Rồng đang sản xuất vẫn được ăn.
+static func reserved(dragon: DragonState) -> bool:
+	return dragon.task != null and dragon.task.kind in ["expedition", "core"]
+
+
+## Cho ăn riêng cần đủ thức ăn cho cả phần còn thiếu (H04, dpanel.feed).
+static func manual_block(state: IslandState, dragon: DragonState) -> String:
+	if reserved(dragon):
+		return "ui.reason.busy"
+	if dragon.satiety >= 100:
+		return "ui.reason.full"
+	return "ui.reason.no_food" if state.balance("food") < dragon.feed_cost() else ""
 
 
 static func payload(enabled: bool, below: int, to: int) -> String:

@@ -241,11 +241,21 @@ func _draw_dragon(id: String) -> void:
 	info.add_child(satiety_bar(dragon))
 	var actions: VBoxContainer = _actions()
 	actions.add_child(UiKit.button(I18n.t("ui.dpanel.profile"), Router.open.bind("dragon", {"id": id})))
-	if dragon.satiety < 100:
-		actions.add_child(UiKit.button(I18n.t("ui.btn.feed"), Session.send.bind("UI_dragon_profile_feed", id, ""), "PrimaryButton"))
-	else:
-		actions.add_child(UiKit.label(I18n.t("ui.reason.full"), "SoftLabel"))
+	actions.add_child(UiKit.flexible(feed_button(Session.state, dragon), 230))
 	_close_button()
+
+
+## Thẻ nhanh và danh sách dùng chung điều kiện để tránh gửi lệnh chắc chắn bị từ chối.
+static func feed_button(state: IslandState, dragon: DragonState, compact: bool = false) -> Button:
+	var reason: String = FeedRules.manual_block(state, dragon)
+	var caption: String = I18n.t("ui.btn.feed" if reason.is_empty() else reason)
+	if not compact and reason.is_empty():
+		caption += " · " + I18n.number(dragon.feed_cost())
+	elif not compact and reason == "ui.reason.no_food":
+		caption += "\n%s/%s" % [I18n.number(state.balance("food")), I18n.number(dragon.feed_cost())]
+	var feed: Button = UiKit.button(caption, Session.send.bind("UI_dragon_profile_feed", dragon.id, ""), "" if compact else "PrimaryButton")
+	feed.disabled = not reason.is_empty()
+	return feed
 
 
 func _draw_decoration(id: String) -> void:

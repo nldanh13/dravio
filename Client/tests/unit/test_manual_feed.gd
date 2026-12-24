@@ -1,0 +1,104 @@
+extends TestCase
+
+
+func _state() -> IslandState:
+	return IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+
+
+func _button(root: Node, caption: String, disabled: bool, where: String) -> void:
+	var found: bool = false
+	for node: Node in root.find_children("*", "Button", true, false):
+		var button: Button = node as Button
+		if button.text == caption:
+			found = true
+			equal(button.disabled, disabled, where + " " + caption)
+		elif disabled and button.text.begins_with(I18n.t("ui.btn.feed")):
+			check(button.disabled, where + " still offers " + button.text)
+	check(found, where + " missing " + caption)
+
+
+func test_feed_one_checks_food_in_list_and_island_card() -> void:
+	var previous: IslandState = Session.state
+	var state: IslandState = _state()
+	Session.state = state
+	var dragon: DragonState = state.dragons[0]
+	dragon.task = null
+	dragon.age = DragonState.Age.ADULT
+	dragon.satiety = 98
+	var quick: BottomCard = BottomCard.new()
+	Session.add_child(quick)
+	quick.show_dragon(dragon.id)
+	var herd: DragonListScreen = DragonListScreen.new()
+	for food: int in [5, 6]:
+		state.balances["food"] = food
+		quick.redraw()
+		var card: Control = herd._card(dragon, state)
+		var short_text: String = I18n.t("ui.reason.no_food" if food < 6 else "ui.btn.feed")
+		var price: String = short_text + ("\n5/6" if food < 6 else " · 6")
+		_button(quick, price, food < 6, "island")
+		_button(card, short_text, food < 6, "herd")
+		card.free()
+	dragon.task = DragonState.Task.new()
+	for kind: String in ["core", "expedition", "production"]:
+		dragon.task.kind = kind
+		quick.redraw()
+		var busy: bool = kind != "production"
+		var caption: String = I18n.t("ui.reason.busy") if busy else I18n.t("ui.btn.feed") + " · " + I18n.number(6)
+		_button(quick, caption, busy, "island " + kind)
+	dragon.satiety = 100
+	quick.redraw()
+	_button(quick, I18n.t("ui.reason.full"), true, "full")
+	herd.free()
+	quick.free()
+	Session.state = previous
+
+
+func test_manual_feed_cost_by_age() -> void:
+	var state: IslandState = _state()
+	var dragon: DragonState = state.dragons[0]
+	dragon.task = null
+	dragon.satiety = 75
+	for age: DragonState.Age in [DragonState.Age.BABY, DragonState.Age.JUVENILE, DragonState.Age.ADULT]:
+		dragon.age = age
+		var need: int = [25, 50, 75][age]
+		state.balances["food"] = need - 1
+		equal(FeedRules.manual_block(state, dragon), "ui.reason.no_food", dragon.age_key())
+		state.balances["food"] = need
+		equal(FeedRules.manual_block(state, dragon), "", dragon.age_key())
+
+
+func test_feed_all_is_blocked_with_an_empty_pantry() -> void:
+	var state: IslandState = _state()
+	for dragon: DragonState in state.dragons:
+		dragon.satiety = 100
+	var hungry: DragonState = state.dragons[0]
+	hungry.task = null
+	hungry.satiety = 20
+	var herd: DragonListScreen = DragonListScreen.new()
+	var quests: QuestScreen = QuestScreen.new()
+	var item: TodoRules.Item = TodoRules.Item.new(TodoRules.Kind.FEED, 1)
+	for food: int in [0, hungry.feed_cost()]:
+		state.balances["food"] = food
+		var head: Control = herd._head(state)
+		var todo: Control = quests._todo_row(item, state, false)
+		var reason: String = I18n.t("ui.reason.no_food")
+		var cost: String = I18n.t("ui.dlist.feed_all", {"food": I18n.number(hungry.feed_cost())})
+		_button(head, reason if food == 0 else cost, food == 0, "herd header")
+		_button(todo, reason if food == 0 else I18n.t("ui.todo.feed_all"), food == 0, "to-do")
+		head.free()
+		todo.free()
+	state.account.tutorial_done = true
+	hungry.task = DragonState.Task.new()
+	for kind: String in ["core", "expedition", "production"]:
+		hungry.task.kind = kind
+		var can_feed: bool = kind == "production"
+		var items: Array[TodoRules.Item] = TodoRules.items(state, Session.server_now())
+		equal(items.any(func(row: TodoRules.Item) -> bool: return row.kind == TodoRules.Kind.FEED), can_feed, kind)
+		var head: Control = herd._head(state)
+		var caption: String = I18n.t("ui.dlist.feed_all", {"food": I18n.number(hungry.feed_cost())})
+		if not can_feed:
+			caption = I18n.t("ui.feed.open_on" if state.feed_enabled else "ui.feed.open_off")
+		_button(head, caption, false, "herd " + kind)
+		head.free()
+	quests.free()
+	herd.free()

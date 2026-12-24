@@ -93,6 +93,9 @@ func _todo_row(item: TodoRules.Item, state: IslandState, first: bool) -> Control
 	if item.kind == TodoRules.Kind.JOURNEY:
 		return _journey_row(content, info, state, first)
 	var action: Button = UiKit.button(I18n.t(_todo_verb(item.kind)), _do.bind(item), "PrimaryButton" if first else "")
+	if item.kind == TodoRules.Kind.FEED and state.balance("food") < 1:
+		action.disabled = true
+		action.text = I18n.t("ui.reason.no_food")
 	content.add_child(UiKit.flexible(action, 260 if first else 220))
 	action.size_flags_horizontal = Control.SIZE_FILL
 	action.size_flags_vertical = Control.SIZE_SHRINK_CENTER

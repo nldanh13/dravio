@@ -43,7 +43,7 @@ static func items(state: IslandState, now: int) -> Array[Item]:
 	_add(out, Kind.HARVEST, full.size(), "", _list(full))
 	var hungry: PackedStringArray = []
 	for dragon: DragonState in state.dragons:
-		if dragon.satiety < HUNGRY and not ExpeditionRules.is_away(dragon):
+		if dragon.satiety < HUNGRY and not FeedRules.reserved(dragon):
 			hungry.append(dragon.display_name(I18n.locale))
 	_add(out, Kind.FEED, hungry.size(), "", _list(hungry))
 	_add(out, Kind.HATCH_READY, HatchRules.ready_count(state, now))

@@ -62,10 +62,14 @@ func _head(state: IslandState) -> Control:
 	line.add_child(UiKit.spacer())
 	var food: int = 0
 	for dragon: DragonState in state.dragons:
-		if dragon.satiety < TodoRules.HUNGRY and not ExpeditionRules.is_away(dragon):
+		if dragon.satiety < TodoRules.HUNGRY and not FeedRules.reserved(dragon):
 			food += dragon.feed_cost()
 	if food > 0 and _tab != "preserved":
-		line.add_child(UiKit.button(I18n.t("ui.dlist.feed_all", {"food": I18n.number(food)}), Session.send.bind(TodoRules.FEED_ALL, "", "")))
+		var empty: bool = state.balance("food") < 1
+		var caption: String = I18n.t("ui.reason.no_food") if empty else I18n.t("ui.dlist.feed_all", {"food": I18n.number(food)})
+		var feed: Button = UiKit.button(caption, Session.send.bind(TodoRules.FEED_ALL, "", ""))
+		feed.disabled = empty
+		line.add_child(feed)
 	elif _tab != "preserved":
 		var auto: Button = UiKit.button(I18n.t("ui.feed.open_on" if state.feed_enabled else "ui.feed.open_off"), Router.open.bind("auto_feed"))
 		line.add_child(UiKit.flexible(auto, 200))
@@ -99,10 +103,10 @@ func _card(dragon: DragonState, state: IslandState) -> Control:
 	var active: bool = state.dragon(dragon.id) != null
 	facts.add_child(BottomCard.satiety_bar(dragon) if active else UiKit.label(I18n.t("ui.dlist.chip.preserved"), "SoftLabel") as Control)
 	content.add_child(info)
-	if active and dragon.satiety < 100 and not ExpeditionRules.is_away(dragon):
-		var feed: Button = UiKit.button(I18n.t("ui.btn.feed"), Session.send.bind("UI_dragon_profile_feed", dragon.id, ""))
+	if active and dragon.satiety < 100 and not FeedRules.reserved(dragon):
+		var feed: Button = BottomCard.feed_button(state, dragon, true)
 		feed.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		below.add_child(UiKit.flexible(feed, 128))
+		below.add_child(UiKit.flexible(feed, 166 if feed.disabled else 128))
 		feed.size_flags_horizontal = Control.SIZE_FILL
 	var card: Button = UiKit.cell(content, Router.open.bind("dragon", {"id": dragon.id}))
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
