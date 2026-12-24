@@ -21,7 +21,7 @@ const ENDPOINTS: Array[String] = [
 	SkillRules.LEARN, SkillRules.TEACH, SkillRules.EQUIP, SkillRules.UPGRADE,
 	GearRules.EQUIP, GearRules.UNEQUIP, GearRules.PRESET, GearRules.ENHANCE,
 	CraftRules.CONFIRM, BagRules.USE, MailRules.CLAIM, MailRules.CLAIM_ALL,
-	"UI_pve_resolve",
+	"UI_pve_resolve", PveRules.TRIAL,
 	ResearchRules.START, ResearchRules.QUEUE, ResearchRules.CANCEL, ResearchRules.UNQUEUE, ResearchRules.FINISH,
 	ExpeditionRules.PREVIEW, ExpeditionRules.START, ExpeditionRules.RECALL,
 	CoreRules.TEND, CoreRules.SHELTER, CoreRules.DEFEND,

@@ -20,7 +20,7 @@ namespace Dravio.Domain.Presenters
         {
             if (!Available(state) || poi == null || poi.MinHq > state.Account.HqLevel || poi.Id == HomeId) return null;
             if (Unknown(state, poi)) return "scout";
-            if (Expeditions.CanGather(poi)) return "gather";
+            if (Expeditions.CanGather(poi)) return Expeditions.IsOpen(state, poi) ? "gather" : null;
             return Expeditions.Encounter(poi.Id) != null ? "combat" : null;
         }
 

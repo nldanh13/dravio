@@ -106,6 +106,52 @@ internal static class ExpeditionTests
             return request;
         }
 
+        // Prospecting opens the far deposits and shows what lies around a landing; the other node shortens the flight.
+        void Research()
+        {
+            var s = reply.State;
+            var w = s.World;
+            const string d = "DRG_A2";
+            void Rest() { s.Dragon(d).Task = null; s.Dragon(d).Energy = 100; w.Missions.Clear(); }
+            Rest();
+            s.Account.HqLevel = 10;
+            w.Discovered.Add("POI_009");
+            w.Discovered.Add("POI_010");
+            Preview("POI_010", "gather", d, "FEATURE_LOCKED");
+            s.Research.Levels["TEC_011"] = 1;
+            Preview("POI_010", "gather", d);
+            long rate = w.Preview.RateTenths, travel = w.Preview.ArriveAt - w.Preview.StartAt;
+            Preview("POI_009", "gather", d);
+            Require(w.Preview.Resource == "crystal" && w.Preview.RateTenths == rate / 24 && w.Preview.Cargo > 0, "crystal is slow to gather");
+            s.Research.Levels["TEC_020"] = 3;
+            Preview("POI_010", "gather", d);
+            Require(Math.Abs((w.Preview.ArriveAt - w.Preview.StartAt) * 115 - travel * 100) <= 115, "15% faster");
+            s.Research.Levels.Remove("TEC_020");
+            Require(new[] { 1, 2, 3, 4, 5, 6, 7, 8 }.Select(Expeditions.RespawnSeconds).SequenceEqual(new[] { 1800, 1800, 2700, 2700, 3600, 3600, 7200, 7200 }), "respawn");
+            foreach (var (level, seen) in new[] { (0, "POI_008"), (1, "POI_008"), (2, "POI_006 POI_008 POI_009 POI_010"), (3, "POI_005 POI_006 POI_007 POI_008 POI_009 POI_010") })
+            {
+                Rest();
+                w.Remaining.Clear();
+                w.RespawnAt.Clear();
+                w.Discovered.Clear();
+                w.Discovered.Add(WorldMapPresenter.HomeId);
+                s.Research.Levels.Remove("TEC_011");
+                if (level > 0) s.Research.Levels["TEC_011"] = level;
+                Preview("POI_008", "scout", d);
+                var flight = Launch();
+                now = flight.ArriveAt;
+                reply = session.Handle(read);
+                s = reply.State;
+                w = s.World;
+                Require(string.Join(" ", w.Discovered.Where(p => p != WorldMapPresenter.HomeId).Order()) == seen, "in sight at level " + level + ": " + string.Join(" ", w.Discovered));
+                now = flight.HomeAt;
+                reply = session.Handle(read);
+                s = reply.State;
+                w = s.World;
+            }
+            Reopen(true);
+        }
+
         void Preview(string poi, string mode, string dragons, string error = null) =>
             Command("mission.preview", $"poi_id={poi}&dragon_ids={dragons}&mission_type={mode}", error);
 
@@ -256,6 +302,7 @@ internal static class ExpeditionTests
             Require(s.World.LastReturn.Battle?.Log.Count == battle.Log.Count, "replay on reconnect");
             Require(s.World.LastReturn.StageId == "PVE_005" && s.Balance("gold") == gold &&
                 s.Pve.FirstWins.Count == wins, "practice pays no second campaign reward");
+            Research();
             Console.WriteLine("PASS world: gated travel, fog, busy dragons, practice, recall, cargo, restart and resupply");
         }
         finally { session?.Dispose(); }

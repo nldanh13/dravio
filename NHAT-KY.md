@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Khám phá xa hơn
+
+- Hai nút nhánh Khám phá có tác dụng. **Thăm dò địa hình** mở khai thác các mỏ từ bậc 4 (Nhà chính 10 trở lên, theo `requires_tech` của GameData), gồm mỏ tinh thể với tốc độ khai thác bằng 1/24 (D11-Detail §4.3). **Tốc độ hành trình** giúp đoàn bay nhanh hơn 5/10/15%.
+- Thiết kế chỉ ghi "tầm quét +1/2/3 ô". Cách làm: đoàn tới nơi thì các mỏ quanh đó trong vòng 2/3/4 ô cũng vào bản đồ, không phải cử rồng dò từng mỏ. Mỏ còn khóa theo Nhà chính thì chưa hiện.
+- **Thao luyện đội hình** thêm nút **Đánh thử** ở màn chuẩn bị đội: máy chủ đánh 20 trận với đúng đội và chiến thuật đang chọn rồi báo thắng mấy trận. Không thưởng, không tính lượt, không mất gì.
+
 ## 24/12/2026 · Tiềm năng di truyền và phân tích gen
 
 - Rồng con lai ra có tám tiềm năng riêng từ 0 tới 10, quanh mức trung bình của bố mẹ và không vượt ngân sách của độ hiếm (D07-Detail §2, §3.2). Sinh lực, tấn công, phòng thủ đổi chỉ số khi đánh; xây, sản xuất, khai thác, sức tải đổi số sao khi làm việc và thám hiểm. Tốc độ đã di truyền nhưng trận đánh chưa dùng tới. Rồng không phải rồng lai, và mọi rồng có từ trước, vẫn theo số của loài.

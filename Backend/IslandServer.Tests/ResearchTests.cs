@@ -77,7 +77,7 @@ internal static class ResearchTests
             Send(ResearchState.StartEndpoint, Node("TEC_001", 3), "LEVEL_INVALID");
             Send(ResearchState.StartEndpoint, Node("TEC_013", 1), "HQ_LOCKED");
             Send(ResearchState.StartEndpoint, Node("TEC_012", 1), "FEATURE_LOCKED"); // cargo, while expeditions are off
-            Send(ResearchState.StartEndpoint, Node("TEC_011", 1), "FEATURE_LOCKED"); // no effect in the game yet
+            Send(ResearchState.StartEndpoint, Node("TEC_019", 1), "FEATURE_LOCKED"); // no effect in the game yet
             Send(ResearchState.StartEndpoint, Node("TEC_999", 1), "TARGET_INVALID");
             Send(ResearchState.StartEndpoint, Node("TEC_002", 1, 1), "TARGET_INVALID"); // second slot is a node, never for sale
             Send(ResearchState.QueueEndpoint, Node("TEC_002", 1), "NOT_READY");
@@ -174,6 +174,24 @@ internal static class ResearchTests
             int bare = Damage();
             reply.State.Research.Levels["TEC_018"] = 3;
             Require(Damage() < bare, "element resistance");
+
+            // A formation trial counts wins and changes nothing else.
+            string Lineup(string ids) => $"stage_id=PVE_001&lineup={ids}&tactics={PvePresenter.Tactics[0]}&config_version={P1Rules.Default.DataVersion}";
+            Send(PvePresenter.TrialEndpoint, Lineup(dragon.Id + ",,,,"), "FEATURE_LOCKED");
+            reply.State.Research.Levels["TEC_010"] = 1;
+            var (xp, level1, wins, dragonGold) = (dragon.Exp, dragon.Level, reply.State.Pve.FirstWins.Count, reply.State.Balance("gold"));
+            int left = reply.State.Pve.RepeatLeft(now);
+            var trial = Send(PvePresenter.TrialEndpoint, Lineup(dragon.Id + ",,,,"));
+            int won = reply.Receipt.TrialWins;
+            Require(reply.Receipt.TrialRuns == 20 && won is >= 0 and <= 20 && reply.Receipt.Battle == null, "twenty fights");
+            reply = session.Handle(trial);
+            Require(reply.Receipt.TrialWins == won, "asking again gives the same answer");
+            var seen = IslandSnapshotCodec.DecodeViewReceipt(IslandSnapshotCodec.EncodeViewReceipt(reply.Receipt));
+            Require(seen.TrialRuns == 20 && seen.TrialWins == won, "receipt v2");
+            dragon = reply.State.Dragon(dragon.Id);
+            Require((dragon.Exp, dragon.Level, reply.State.Pve.FirstWins.Count, reply.State.Balance("gold"), reply.State.Pve.RepeatLeft(now)) ==
+                (xp, level1, wins, dragonGold, left), "nothing is won or spent");
+            Send(PvePresenter.TrialEndpoint, Lineup(",,,,"), "LINEUP_INVALID");
 
             // Switching the feature off stops new research, never takes earned effects away.
             long earned = Farm().RatePerHourMilli;
@@ -445,8 +463,8 @@ internal static class ResearchTests
         var all = ResearchCatalog.P2.All;
         Require(all.Count == 52 && all.All(t => t.Levels.Length is 1 or 3), "52 nodes");
         var playable = all.Where(t => t.Playable).Select(t => t.Id).ToHashSet();
-        Require(playable.SetEquals(new[] { "TEC_001", "TEC_002", "TEC_003", "TEC_004", "TEC_008", "TEC_009", "TEC_013", "TEC_022", "TEC_050",
-            "TEC_005", "TEC_006", "TEC_007", "TEC_012", "TEC_016", "TEC_017", "TEC_018", "TEC_028", "TEC_037",
+        Require(playable.SetEquals(new[] { "TEC_001", "TEC_002", "TEC_003", "TEC_004", "TEC_008", "TEC_009", "TEC_010", "TEC_013", "TEC_022", "TEC_050",
+            "TEC_005", "TEC_006", "TEC_007", "TEC_011", "TEC_012", "TEC_020", "TEC_016", "TEC_017", "TEC_018", "TEC_028", "TEC_037",
             "TEC_015", "TEC_023", "TEC_051", "TEC_052", "TEC_014", "TEC_024", "TEC_034", "TEC_042" }),
             "nodes that change the game: " + string.Join(", ", playable));
         Require(!BuildingCatalog.P1.All.Any(d => d.TypeId == ResearchCatalog.AcademyType), "P1 building list is unchanged");

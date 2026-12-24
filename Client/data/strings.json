@@ -4563,6 +4563,14 @@
   "Có kỹ năng chưa dùng được trong trận",
   "A skill is inactive in battle"
  ],
+ "ui.prep.tried": [
+  "Đánh thử: thắng {a}/{b} trận",
+  "Trial: won {a} of {b}"
+ ],
+ "ui.prep.try": [
+  "Đánh thử",
+  "Try out"
+ ],
  "ui.progress.cond.builder": [
   "Thợ rảnh: {n}",
   "Free builders: {n}"
@@ -5371,6 +5379,14 @@
   "Máy chủ này chưa mở bản đồ quần đảo.",
   "This server has no archipelago map yet."
  ],
+ "ui.research.note.TEC_010": [
+  "Thêm nút Đánh thử ở màn chuẩn bị đội: máy chủ đánh thử 20 trận và báo số trận thắng, không tốn gì.",
+  "Adds a Try out button when you prepare a team: the server plays 20 fights and tells how many you win, at no cost."
+ ],
+ "ui.research.note.TEC_011": [
+  "Cấp 1 mở khai thác các mỏ từ bậc 4, gồm mỏ tinh thể.",
+  "Level 1 opens sites of tier 4 and up, crystal included."
+ ],
  "ui.research.open": [
   "Nghiên cứu",
   "Research"
@@ -5447,9 +5463,17 @@
   "Hàng đoàn khai thác chở được",
   "Gathering team cargo"
  ],
+ "ui.research.stat.expedition_travel_speed": [
+  "Tốc độ bay của đoàn",
+  "Team flight speed"
+ ],
  "ui.research.stat.food_production": [
   "Sản lượng thức ăn",
   "Food output"
+ ],
+ "ui.research.stat.formation_practice": [
+  "Đánh thử đội hình",
+  "Formation trial"
  ],
  "ui.research.stat.gather_speed": [
   "Tốc độ khai thác",
@@ -5487,6 +5511,10 @@
   "Ô nghiên cứu",
   "Research slots"
  ],
+ "ui.research.stat.resource_scan_range_tiles": [
+  "Tầm nhìn quanh nơi đoàn tới",
+  "Sight around a landing"
+ ],
  "ui.research.stat.stone_production": [
   "Sản lượng đá",
   "Stone output"
@@ -5498,6 +5526,10 @@
  "ui.research.tab.totals": [
   "Tổng hợp",
   "Totals"
+ ],
+ "ui.research.tiles": [
+  "+{n} ô",
+  "+{n} tiles"
  ],
  "ui.research.title": [
   "Học viện",
@@ -7195,6 +7227,10 @@
   "Đảo Hội Ngộ",
   "Gathering Isle"
  ],
+ "ui.world.needs_scan": [
+  "Mỏ bậc {n} cần nghiên cứu {name}.",
+  "Tier {n} sites need the {name} research."
+ ],
  "ui.world.no_dragon": [
   "Chưa có rồng nào đi được.",
   "No dragon can go right now."
@@ -7263,6 +7299,10 @@
   "Đường bay",
   "Route"
  ],
+ "ui.world.scan_note": [
+  "Rồng tới nơi còn thấy các mỏ trong vòng {n} ô quanh đó.",
+  "On arrival the dragon also spots sites within {n} tiles."
+ ],
  "ui.world.send": [
   "Gửi đoàn",
   "Send team"
@@ -7290,10 +7330,6 @@
  "ui.world.team_full": [
   "Đoàn đã đủ {n} rồng.",
   "The team is full ({n} dragons)."
- ],
- "ui.world.tier_later": [
-  "Mỏ bậc {n} cần nghiên cứu chưa mở.",
-  "Tier {n} sites need research that isn't out yet."
  ],
  "ui.world.title": [
   "Quần đảo Mầm Xanh",

@@ -7,7 +7,12 @@ const START: String = "mission.start"
 const RECALL: String = "mission.recall"
 const HQ_MIN: int = 3
 const MIN_ENERGY: int = 40
-const TIER_MAX: int = 3
+const TIER_MAX: int = 8
+## Mỏ từ bậc này cần nghiên cứu Thăm dò địa hình.
+const FAR_TIER: int = 4
+const SCAN: String = "resource_scan_range_tiles"
+const SPEED: String = "expedition_travel_speed"
+const SCAN_TECH: String = "TEC_011"
 const SCOUT: String = "scout"
 const GATHER: String = "gather"
 const COMBAT: String = "combat"
@@ -36,6 +41,15 @@ static func gathers(poi: WorldCatalog.Poi) -> bool:
 	return poi.type == "resource" and poi.tier >= 1 and poi.tier <= TIER_MAX
 
 
+static func needs_scan(poi: WorldCatalog.Poi, state: IslandState) -> bool:
+	return poi.type == "resource" and poi.tier >= FAR_TIER and ResearchRules.total(SCAN, state) == 0
+
+
+## Rồng bay 30 ô mỗi giờ, nghiên cứu Tốc độ hành trình làm nhanh hơn.
+static func travel_seconds(poi: WorldCatalog.Poi, state: IslandState) -> int:
+	return ceili(WorldCatalog.p2().length(WorldCatalog.p2().path_to(poi.id)) * 120.0 * 100.0 / (100 + ResearchRules.total(SPEED, state)))
+
+
 ## Việc đoàn làm được ở điểm này, rỗng nếu không có.
 static func job_at(poi: WorldCatalog.Poi, state: IslandState) -> String:
 	if poi.id == WorldCatalog.HOME or is_locked(poi, state):
@@ -43,7 +57,7 @@ static func job_at(poi: WorldCatalog.Poi, state: IslandState) -> String:
 	if not is_known(poi, state):
 		return SCOUT
 	if gathers(poi):
-		return GATHER
+		return "" if needs_scan(poi, state) else GATHER
 	return COMBAT if GUARDS.has(poi.id) else ""
 
 
@@ -74,7 +88,7 @@ static func block(poi: WorldCatalog.Poi, state: IslandState, now: int) -> String
 		return I18n.t("ui.reason.hq", {"n": str(poi.min_hq)})
 	var job: String = job_at(poi, state)
 	if job.is_empty():
-		return I18n.t("ui.world.tier_later", {"n": str(poi.tier)}) if poi.type == "resource" else I18n.t("ui.world.later")
+		return I18n.t("ui.world.needs_scan", {"n": str(poi.tier), "name": ResearchRules.name_of(SCAN_TECH)}) if poi.type == "resource" else I18n.t("ui.world.later")
 	for flight: WorldState.Flight in state.world.missions:
 		if job == GATHER and flight.poi_id == poi.id and now < flight.return_at:
 			return I18n.t("ui.world.busy_here")

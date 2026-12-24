@@ -183,7 +183,7 @@ func _explore() -> void:
 		await _command(ExpeditionRules.PREVIEW, "", ExpeditionRules.preview_payload(poi, team, job))
 		var quote: WorldState.Flight = Session.state.world.preview
 		_check(quote.path == WorldCatalog.p2().path_to(id), "The client draws the same route as the server")
-		_check(quote.arrive_at - quote.start_at == WorldScreen.travel_seconds(poi), "The client promises the same flight time")
+		_check(quote.arrive_at - quote.start_at == ExpeditionRules.travel_seconds(poi, Session.state), "The client promises the same flight time")
 		await _command(ExpeditionRules.START, "", "preview_id=" + quote.id)
 		_check(Session.state.world.missions.size() == 1 and ExpeditionRules.is_away(Session.state.dragon(team[0])), "%s: %s" % [id, job])
 		return

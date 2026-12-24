@@ -67,6 +67,10 @@ static func decode_receipt(data: PackedByteArray) -> CommandReceipt:
 	if r == null:
 		return null
 	var receipt: CommandReceipt = _receipt(r)
+	if data.decode_u8(4) == 2:
+		receipt.trial_runs = r.i32()
+		receipt.trial_wins = r.i32()
+		r.check(receipt.trial_runs > 0 and receipt.trial_wins >= 0 and receipt.trial_wins <= receipt.trial_runs)
 	return receipt if r.finished() else null
 
 
@@ -75,7 +79,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (17 if kind == KIND_STATE else 1):
+	if version < 1 or version > (17 if kind == KIND_STATE else 2):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
