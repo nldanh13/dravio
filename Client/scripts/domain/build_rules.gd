@@ -91,11 +91,11 @@ static func can_place(def: Catalog.Building, cell: Vector2i, state: IslandState,
 	return is_free(Rect2i(cell, Vector2i.ONE * def.footprint), state, moving)
 
 
-## Nằm trong phần đảo đã mở và không vướng công trình, đường hay chướng ngại.
+## Nằm trong phần đảo đã mở và không vướng công trình, đường, chướng ngại hay trang trí.
 static func is_free(area: Rect2i, state: IslandState, moving: String = "") -> bool:
 	if not LandRules.area(state).encloses(area):
 		return false
-	if ObstacleRules.covers(state, area) or area.has_point(JourneyRules.tree_cell(state)) or JourneyRules.road_cells(state).any(area.has_point):
+	if ObstacleRules.covers(state, area) or DecorRules.covers(state, area, moving) or area.has_point(JourneyRules.tree_cell(state)) or JourneyRules.road_cells(state).any(area.has_point):
 		return false
 	for x: int in range(area.position.x, area.end.x):
 		for y: int in range(area.position.y, area.end.y):
@@ -124,12 +124,12 @@ static func move_payload(cell: Vector2i) -> String:
 	return "x=%d&y=%d" % [cell.x, cell.y]
 
 
-## Ô trống gần [param around] nhất, tìm theo vòng vuông nở dần; (-1, -1) nếu hết chỗ.
-static func nearest_free(def: Catalog.Building, around: Vector2i, state: IslandState) -> Vector2i:
+## Chỗ trống [param size] ô mỗi cạnh gần [param around] nhất, tìm theo vòng vuông nở dần; (-1, -1) nếu hết chỗ.
+static func nearest_free(size: int, around: Vector2i, state: IslandState) -> Vector2i:
 	for radius: int in LandRules.grid(state):
 		for dy: int in range(-radius, radius + 1):
 			for dx: int in range(-radius, radius + 1):
-				if maxi(absi(dx), absi(dy)) == radius and can_place(def, around + Vector2i(dx, dy), state):
+				if maxi(absi(dx), absi(dy)) == radius and is_free(Rect2i(around + Vector2i(dx, dy), Vector2i.ONE * size), state):
 					return around + Vector2i(dx, dy)
 	return Vector2i(-1, -1)
 

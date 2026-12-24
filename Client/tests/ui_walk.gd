@@ -344,6 +344,68 @@ func _clear_obstacles() -> void:
 	await _wait(0.4)
 	await _shot("wild_cleared")
 	await _roads()
+	await _decorate()
+
+
+## Mua hai món liền nhau, dời một món, cất rồi đặt lại miễn phí.
+func _decorate() -> void:
+	Router.open("build")
+	await _wait(0.4)
+	await _press(I18n.t("ui.catalog.tab.decor"))
+	await _wait(0.6)
+	await _shot("decor_shop")
+	var gold: int = Session.state.balance("gold")
+	await _press_named(DecorRules.name_of("DEC_004"))
+	await _wait(0.6)
+	await _shot("decor_place")
+	await _press(I18n.t("ui.decor.buy"))
+	await _until(func() -> bool: return Session.state.decor.size() == 1, "The statue was not placed")
+	await _wait(0.3)
+	await _press(I18n.t("ui.decor.buy"))
+	await _until(func() -> bool: return Session.state.decor.size() == 2, "The second statue was not placed")
+	if Session.state.balance("gold") != gold - 100:
+		_fail("Two statues cost 100 gold")
+	await _wait(0.4)
+	await _shot("decor_again")
+	await _press_named(I18n.t("ui.btn.close"))
+	await _wait(0.4)
+	var item: Decoration = Session.state.decor.values()[0]
+	var camera: IslandCamera = get_viewport().get_camera_3d()
+	camera.focus_on(DecorView.middle(item.cell, 2), 34.0)
+	await _wait(0.8)
+	await _tap(camera.unproject_position(DecorView.middle(item.cell, 2) + Vector3(0, 0.5, 0)))
+	await _wait(0.4)
+	await _shot("decor_card")
+	await _press(I18n.t("ui.godot.move"))
+	await _wait(0.6)
+	var old: Vector2i = item.cell
+	var goal: Vector2i = BuildRules.nearest_free(2, old + Vector2i(-3, 0), Session.state)
+	await _tap(camera.unproject_position(DecorView.middle(goal, 2) + Vector3(0.1, 0, -0.1)))
+	await _wait(0.3)
+	await _shot("decor_move")
+	await _press(I18n.t("ui.place.confirm"))
+	await _until(func() -> bool: return Session.state.decor[item.id].cell != old, "The statue did not move")
+	await _wait(0.4)
+	camera.focus_on(DecorView.middle(Session.state.decor[item.id].cell, 2), 34.0)
+	await _wait(0.8)
+	await _tap(camera.unproject_position(DecorView.middle(Session.state.decor[item.id].cell, 2) + Vector3(0, 0.5, 0)))
+	await _wait(0.4)
+	await _press(I18n.t("ui.decor.store"))
+	await _until(func() -> bool: return Session.state.decor.size() == 1, "The statue was not put away")
+	await _wait(0.4)
+	Router.open("build")
+	await _wait(0.4)
+	await _press(I18n.t("ui.catalog.tab.decor"))
+	await _wait(0.4)
+	await _press_named(DecorRules.name_of("DEC_004"))
+	await _wait(0.4)
+	await _shot("decor_kept")
+	await _press(I18n.t("ui.decor.place"))
+	await _until(func() -> bool: return Session.state.decor.size() == 2, "The kept statue was not placed")
+	if Session.state.balance("gold") != gold - 100:
+		_fail("A kept statue should be free")
+	await _press_named(I18n.t("ui.btn.close"))
+	await _wait(0.4)
 
 
 ## Vẽ bốn ô đường bằng một nét kéo, lát, gỡ một ô rồi lát lại miễn phí.
@@ -631,7 +693,7 @@ func _research() -> void:
 func _move_farm(farm: BuildingState) -> void:
 	var def: Catalog.Building = Catalog.p1().building(farm.type_id)
 	var old: Vector2i = Vector2i(farm.x, farm.y)
-	var goal: Vector2i = BuildRules.nearest_free(def, old + Vector2i(5, 3), Session.state)
+	var goal: Vector2i = BuildRules.nearest_free(def.footprint, old + Vector2i(5, 3), Session.state)
 	for keep: bool in [false, true] as Array[bool]:
 		Router.clear()
 		await _wait(0.3)

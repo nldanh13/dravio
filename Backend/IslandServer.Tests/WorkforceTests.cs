@@ -21,12 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
+        internal bool Decorations;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: false, survival: false, research: false);
+            _session = new IslandSession(_directory, () => Now, expeditions: false, survival: false, research: false, decorations: Decorations);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -84,6 +85,7 @@ internal static class WorkforceTests
         Meals(Path.Combine(root, "Tự ăn"));
         Wild(Path.Combine(root, "Chướng ngại"));
         Paving(Path.Combine(root, "Lát đường"));
+        Decorating(Path.Combine(root, "Trang trí"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
         Crews(Path.Combine(root, "Nhiều thợ"));
@@ -340,6 +342,64 @@ internal static class WorkforceTests
         Require(p.S.Balance("gold") == 0 && p.S.Roads.Stored[0] == 0, "kept cells are free, a new material is half price");
         Require(p.S.Roads.Tiles["20:19"] == 1 && p.S.Roads.Tiles["22:19"] == 2 && p.S.Roads.Tiles["18:19"] == 2, "materials");
         Place("18,19", "CELL_OCCUPIED");
+    }
+
+    /// <summary>Decorations: paid once, put away and placed again for nothing, and only bought while the server flag is on.</summary>
+    static void Decorating(string directory)
+    {
+        using var p = new Player(directory, Start) { Decorations = true };
+        p.Reopen();
+        Prepare(p.S, Start);
+        p.S.Account.HqLevel = 2;
+        p.S.Balances["gold"] = 1000;
+        void Place(string type, int x, int y, string error = null) => p.Send(Decorations.PlaceEndpoint, type, $"x={x}&y={y}", error);
+        void Move(string id, int x, int y, string error = null) => p.Send(Decorations.MoveEndpoint, id, $"x={x}&y={y}", error);
+        void Store(string id, string error = null) => p.Send(Decorations.StoreEndpoint, id, null, error);
+        Place("DEC_001", 17, 17, "FEATURE_LOCKED"); // the first journey comes first
+        p.S.Account.TutorialFlags.Add(Obstacles.OpenFlag);
+        p.S.Account.TutorialFlags.Add(JourneyPresenter.Paved);
+        p.At(Start + 1);
+        p.S.Wild.Items.Clear();
+        p.S.Wild.NextSpawnAt = p.Now + 10000 * Hour;
+        Require(Save(p.S)[4] == 11, "an island without any keeps its version");
+
+        foreach (string bad in new[] { null, "", "x=17", "x=17&y=17&rot=1", "y=17&x=17", "x=-1&y=17", "x=64&y=17", "x= 17&y=17" })
+            p.Send(Decorations.PlaceEndpoint, "DEC_001", bad, "TARGET_INVALID");
+        Place("DEC_031", 17, 17, "TARGET_INVALID");
+        Place("DEC_013", 17, 17, "HQ_LOCKED");
+        Place("DEC_001", 15, 17, "CELL_OCCUPIED"); // outside the land
+        var farm = p.Of("BLD_004");
+        Place("DEC_001", farm.X, farm.Y, "CELL_OCCUPIED");
+        Require(p.S.Balance("gold") == 1000 && p.S.Decor.Items.Count == 0, "nothing happened yet");
+
+        Place("DEC_004", 17, 17); // a statue of 2 by 2 cells for 50
+        Place("DEC_007", 19, 17); // a flower for 100
+        Require(p.S.Balance("gold") == 850 && p.S.Decor.Items.Count == 2, "paid once each");
+        Place("DEC_001", 18, 18, "CELL_OCCUPIED");
+        p.Send(Roads.PlaceEndpoint, null, "18,18", "CELL_OCCUPIED");
+        p.Send(IslandLayout.MoveEndpoint, farm.Id, "x=17&y=18", "CELL_OCCUPIED");
+        Move("DC1", 18, 17, "CELL_OCCUPIED"); // the flower
+        Move("DC1", 17, 18); // over its own old cells
+        Move("DC9", 20, 20, "NOT_OWNED");
+        Store("DC9", "NOT_OWNED");
+        byte[] save = IslandSnapshotCodec.Encode(p.S);
+        Require(save[4] == 16 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v16");
+
+        Store("DC1");
+        Store("DC1", "NOT_OWNED");
+        p.Decorations = false;
+        p.Reopen();
+        Require(p.S.Decor.Stored["DEC_004"] == 1 && p.S.Balance("gold") == 850, "put away, not refunded");
+        Place("DEC_001", 17, 17, "FEATURE_LOCKED");
+        p.S.Balances["gold"] = 0;
+        Place("DEC_004", 17, 17);
+        Require(p.S.Decor.Stored.Count == 0 && p.S.Decor.Items.Count == 2, "an owned piece is free, also with the flag off");
+        p.Decorations = true;
+        p.Reopen();
+        Place("DEC_004", 21, 17, "INSUFFICIENT");
+        p.S.Balances["gold"] = 50;
+        Place("DEC_004", 21, 17);
+        Require(p.S.Balance("gold") == 0 && p.S.Decor.Items.ContainsKey("DC4"), "ids are never used twice");
     }
 
     static byte[] Save(IslandState s)

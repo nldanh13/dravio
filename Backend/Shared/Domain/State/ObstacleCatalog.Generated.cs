@@ -32,4 +32,41 @@ namespace Dravio.Domain.State
             new LandStep(64, 25, 86400, 122, ("gold", 313000), ("wood", 250000), ("stone", 188000), ("crystal", 6260)),
         };
     }
+
+    public sealed partial class Decorations
+    {
+        public static readonly DecorDef[] All =
+        {
+            new DecorDef("DEC_001", 1, 50, 1),
+            new DecorDef("DEC_002", 1, 50, 1),
+            new DecorDef("DEC_003", 1, 50, 1),
+            new DecorDef("DEC_004", 2, 50, 1),
+            new DecorDef("DEC_005", 1, 50, 1),
+            new DecorDef("DEC_006", 1, 50, 1),
+            new DecorDef("DEC_007", 1, 100, 2),
+            new DecorDef("DEC_008", 1, 100, 2),
+            new DecorDef("DEC_009", 1, 100, 2),
+            new DecorDef("DEC_010", 2, 100, 2),
+            new DecorDef("DEC_011", 1, 100, 2),
+            new DecorDef("DEC_012", 1, 100, 2),
+            new DecorDef("DEC_013", 1, 150, 3),
+            new DecorDef("DEC_014", 1, 150, 3),
+            new DecorDef("DEC_015", 1, 150, 3),
+            new DecorDef("DEC_016", 2, 150, 3),
+            new DecorDef("DEC_017", 1, 150, 3),
+            new DecorDef("DEC_018", 1, 150, 3),
+            new DecorDef("DEC_019", 1, 200, 4),
+            new DecorDef("DEC_020", 1, 200, 4),
+            new DecorDef("DEC_021", 1, 200, 4),
+            new DecorDef("DEC_022", 2, 200, 4),
+            new DecorDef("DEC_023", 1, 200, 4),
+            new DecorDef("DEC_024", 1, 200, 4),
+            new DecorDef("DEC_025", 1, 250, 5),
+            new DecorDef("DEC_026", 1, 250, 5),
+            new DecorDef("DEC_027", 1, 250, 5),
+            new DecorDef("DEC_028", 2, 250, 5),
+            new DecorDef("DEC_029", 1, 250, 5),
+            new DecorDef("DEC_030", 1, 250, 5),
+        };
+    }
 }

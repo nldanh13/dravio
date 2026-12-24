@@ -20,7 +20,7 @@ internal sealed class ClockLink : ILink
 {
     readonly IslandSession _session;
     public ClockLink(string directory, Func<long> clock) =>
-        _session = new IslandSession(directory, clock, expeditions: false, survival: false);
+        _session = new IslandSession(directory, clock, expeditions: false, survival: false, decorations: true);
 
     public IslandReply Send(IslandRequest request)
     {
@@ -50,6 +50,7 @@ internal sealed class ProcessLink : ILink
         };
         start.Environment.Remove("DRAVIO_EXPEDITIONS");
         start.Environment.Remove("DRAVIO_SURVIVAL");
+        start.Environment["DRAVIO_DECORATIONS"] = "1";
         _process = Process.Start(start);
     }
 
@@ -271,6 +272,14 @@ internal sealed class Island : IDisposable
             if (bought < 0 || bought + renewed != 0 && !fresh) Bad("Số ô đường sai", $"{Cells(before.State)} thành {Cells(s)}");
             int price = Roads.Prices[ResearchState.Era(s.Account.HqLevel) - 1];
             gold["gold"] = gold.GetValueOrDefault("gold") - (bought * 2 + renewed) * price / 2;
+        }
+        // Decorations: a piece that is neither on the ground nor put away before has just been bought.
+        foreach (var def in Decorations.All)
+        {
+            int Pieces(IslandState i) => i.Decor.Items.Values.Count(d => d.TypeId == def.Id) + i.Decor.Stored.GetValueOrDefault(def.Id);
+            int bought = Pieces(s) - Pieces(before.State);
+            if (bought != 0 && (bought != 1 || !fresh)) Bad("Số món trang trí sai", $"{def.Id}: {Pieces(before.State)} thành {Pieces(s)}");
+            if (bought != 0) gold["gold"] = gold.GetValueOrDefault("gold") - def.Gold;
         }
         // Meals the herd took by itself carry no receipt. Fullness says how much must have been eaten and how much can have been.
         long eaten = before.State.Balance("food") + gold.GetValueOrDefault("food") - s.Balance("food");

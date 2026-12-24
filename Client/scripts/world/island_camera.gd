@@ -23,6 +23,8 @@ var _reach: float = REACH
 var _widest: float = FAR_DISTANCE
 ## Một ngón kéo để vẽ thay vì dời đảo; hai ngón vẫn dời và thu phóng.
 var painting: bool = false
+## Đang chọn chỗ đặt thì cú chạm nhắm vào ô đất, không vào vật đứng gần đó.
+var placing: bool = false
 var _pinched: bool = false
 var _focus: Vector3 = CENTER
 var _distance: float = START_DISTANCE
@@ -151,7 +153,7 @@ func _zoom(factor: float, screen: Vector2) -> void:
 func _tap(screen: Vector2) -> void:
 	var from: Vector3 = project_ray_origin(screen)
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, from + project_ray_normal(screen) * far, WorldTarget.LAYER)
-	var hit: Dictionary = {} if painting else get_world_3d().direct_space_state.intersect_ray(query)
+	var hit: Dictionary = {} if painting or placing else get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty() and hit["collider"] is WorldTarget:
 		target_tapped.emit(hit["collider"] as WorldTarget)
 		return

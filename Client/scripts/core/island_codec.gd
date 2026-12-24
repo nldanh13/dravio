@@ -75,7 +75,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (15 if kind == KIND_STATE else 1):
+	if version < 1 or version > (16 if kind == KIND_STATE else 1):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -200,6 +200,8 @@ static func _island(r: WireReader, version: int) -> IslandState:
 			pause.at = r.i64()
 			pause.left = r.i64()
 			s.work_pauses[building] = pause
+	if version >= 16:
+		_decor(r, s)
 	return s
 
 
@@ -585,6 +587,22 @@ static func _roads(r: WireReader, s: IslandState) -> void:
 		s.roads[Vector2i(parts[0].to_int(), parts[1].to_int())] = tiles[key]
 	for era: int in Catalog.p1().road_prices.size():
 		s.roads_kept += r.i32()
+
+
+static func _decor(r: WireReader, s: IslandState) -> void:
+	s.decor_enabled = r.flag()
+	r.i32()
+	for i: int in r.count():
+		if r.failed:
+			return
+		var item: Decoration = Decoration.new()
+		item.id = r.text()
+		item.type_id = r.text()
+		item.cell.x = r.i32()
+		item.cell.y = r.i32()
+		r.check(Catalog.p1().decoration(item.type_id) != null)
+		s.decor[item.id] = item
+	s.decor_kept = r.map_i32()
 
 
 static func _research(r: WireReader, s: IslandState) -> void:

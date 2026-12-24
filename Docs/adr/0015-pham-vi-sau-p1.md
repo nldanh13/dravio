@@ -9,7 +9,7 @@
 
 ## Quyết định
 - Được viết và merge tính năng P2, sau đó P3 và P4, theo thiết kế trong GDD và số liệu trong `GameData/`.
-- Mỗi tính năng có một cờ máy chủ riêng, mặc định tắt: `DRAVIO_EXPEDITIONS`, `DRAVIO_SURVIVAL`, `DRAVIO_RESEARCH`. Hàng chờ xây (D04.34) đi cùng `DRAVIO_RESEARCH` vì ba nghiên cứu mở rộng nó. Chuyên môn công trình (D04.31) cũng đi cùng cờ này vì nghiên cứu mở nó. Xong miễn phí dưới ngưỡng (D04.28) thuộc P1 nên việc xây luôn có, không cần cờ. Phiên P1 kín (`--island-p1`, `--room-p1`) luôn tắt cả ba.
+- Mỗi tính năng có một cờ máy chủ riêng, mặc định tắt: `DRAVIO_EXPEDITIONS`, `DRAVIO_SURVIVAL`, `DRAVIO_RESEARCH`, `DRAVIO_DECORATIONS`. Hàng chờ xây (D04.34) đi cùng `DRAVIO_RESEARCH` vì ba nghiên cứu mở rộng nó. Chuyên môn công trình (D04.31) cũng đi cùng cờ này vì nghiên cứu mở nó. Xong miễn phí dưới ngưỡng (D04.28) thuộc P1 nên việc xây luôn có, không cần cờ. Phiên P1 kín (`--island-p1`, `--room-p1`) luôn tắt cả bốn.
 - Tắt cờ chỉ chặn lệnh mới. Việc đang chạy vẫn kết thúc và người chơi giữ những gì đã có.
 - Không bán hoặc trừ tài nguyên cho thứ máy chủ chưa áp dụng. Nút nghiên cứu chưa có hiệu ứng trong game thì chưa nghiên cứu được.
 - `CURRENT.md` và các tệp ghim trong `GameData/p1-freeze.json` giữ nguyên từng byte: chúng vẫn mô tả đúng hồ sơ P1. ADR này chỉ thay câu "đang tắt P2, P3, P4" đối với việc viết mã.
@@ -21,7 +21,7 @@ Chưa được duyệt và phải hỏi riêng: đổi số cân bằng, tiền 
 - Bật mặc định khi merge: bản P1 kín sẽ đổi luật giữa chừng.
 
 ## Hệ quả
-- Snapshot đảo có phiên bản 5 khi đảo có nghiên cứu. Đảo chưa nghiên cứu vẫn ghi phiên bản cũ. Phiên bản 6 khi hàng chờ xây có việc. Phiên bản 7 khi có công trình đã chọn chuyên môn. Bản máy chủ cũ không mở được các tệp này.
+- Snapshot đảo có phiên bản 5 khi đảo có nghiên cứu. Đảo chưa nghiên cứu vẫn ghi phiên bản cũ. Phiên bản 6 khi hàng chờ xây có việc. Phiên bản 7 khi có công trình đã chọn chuyên môn. Phiên bản 16 khi đảo đã có món trang trí. Bản máy chủ cũ không mở được các tệp này.
 - Mỗi tính năng cần test chạy cả khi cờ bật và khi tắt giữa chừng.
 
 ## Đừng gỡ nếu chưa

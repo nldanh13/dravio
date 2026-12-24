@@ -17,6 +17,7 @@ const text = key => {
 };
 const data = id => loadCatalog(id).data;
 const strings = JSON.parse(readFileSync(new URL('../data/strings.json', import.meta.url), 'utf8'));
+const source = name => JSON.parse(readFileSync(new URL('../../GameData/GCD-1.0/' + name, import.meta.url), 'utf8')).data;
 const isP1 = row => row.feature === 'P1';
 const cost = o => Object.fromEntries(Object.entries(o ?? {}).filter(([, v]) => v > 0));
 const reward = r => ({
@@ -149,6 +150,11 @@ const catalog = {
     if (r.era !== i + 1 || strings['ui.road.name.' + r.era]?.[0] !== r.name_vi) throw Error('Name of ' + r.id);
     return r.cost.gold;
   }),
+  // Chờ mở trong manifest nên đọc thẳng tệp nguồn; máy chủ chỉ bán khi có cờ.
+  decorations: source('decorations.json').map(d => {
+    if (strings['ui.decor.name.' + d.id]?.[0] !== d.name_vi) throw Error('Name of ' + d.id);
+    return { id: d.id, size: d.footprint[0], gold: d.cost.gold, hq: d.unlock_hq };
+  }),
   land: data('island_expansions').map(e => ({ grid: e.grid[0], hq: e.unlock_hq, seconds: e.seconds, cost: e.cost })),
   // Thẻ Hành trình đầu tiên. Bước 10 là P2 nên máy chủ đổi thành Nhà chính 4, cùng phần thưởng (S04 §5).
   journey: data('tutorial_steps').filter(s => s.section === 'first_journey').map(s => {
@@ -171,7 +177,6 @@ const pve = {
   skills: Object.fromEntries(data('skills').filter(isP1).map(s => [s.id, text(`skills.${s.id}.name`)])),
 };
 // Học viện và 52 nút nghiên cứu. Tên nằm ở data/strings.json vì GameData chỉ có tiếng Việt; ở đây chỉ kiểm cho khớp.
-const source = name => JSON.parse(readFileSync(new URL('../../GameData/GCD-1.0/' + name, import.meta.url), 'utf8')).data;
 const techs = source('research.json'), open = playable(techs);
 const specs = source('specializations.json').filter(s => APPLIED_SPECIALIZATIONS.includes(s.effect));
 const academy = source('buildings.json').find(b => b.id === 'BLD_009');

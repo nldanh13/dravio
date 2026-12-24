@@ -3,6 +3,12 @@ extends GameWindow
 
 signal chosen(def: Catalog.Building)
 signal roads_wanted
+signal decoration_chosen(kind: Catalog.DecorKind)
+
+const BUILDINGS: String = "buildings"
+const DECOR: String = "decor"
+
+var _tab: String = BUILDINGS
 
 
 func _init() -> void:
@@ -19,10 +25,13 @@ func _spends() -> Array[String]:
 
 func _render(state: IslandState) -> void:
 	UiKit.clear(body)
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 12)
+	if DecorRules.is_open(state):
+		var captions: PackedStringArray = [I18n.t("ui.catalog.tab.buildings"), I18n.t("ui.catalog.tab.decor")]
+		body.add_child(UiKit.tabs([BUILDINGS, DECOR] as Array[String], captions, _tab, _set_tab, 200))
+		if _tab == DECOR:
+			body.add_child(keep_scroll(DECOR, _decorations(state)))
+			return
+	var grid: GridContainer = _grid(3)
 	# Xây được lên trước, rồi thiếu điều kiện tạm thời, cuối cùng là khóa hoặc đủ số.
 	var groups: Array[Array] = [[], [], []]
 	for def: Catalog.Building in Catalog.p1().buildings:
@@ -36,6 +45,57 @@ func _render(state: IslandState) -> void:
 		for card: Control in group:
 			grid.add_child(card)
 	body.add_child(keep_scroll("buildings", grid))
+
+
+func _set_tab(id: String) -> void:
+	_tab = id
+	_render(Session.state)
+
+
+func _grid(columns: int) -> GridContainer:
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = columns
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	return grid
+
+
+## Mỗi bộ sáu món trên một hàng; cả ô là nút. Tên bộ đã ở đầu hàng nên ô chỉ ghi loại.
+func _decorations(state: IslandState) -> Control:
+	var list: VBoxContainer = UiKit.column()
+	var all: Array[Catalog.DecorKind] = Catalog.p1().decorations
+	for at: int in DecorRules.SETS.size():
+		list.add_child(UiKit.section(I18n.t("ui.decor.set." + DecorRules.SETS[at])))
+		var grid: GridContainer = _grid(DecorRules.PER_SET)
+		for kind: Catalog.DecorKind in all.slice(at * DecorRules.PER_SET, (at + 1) * DecorRules.PER_SET):
+			grid.add_child(_piece(kind, state))
+		list.add_child(grid)
+	return list
+
+
+func _piece(kind: Catalog.DecorKind, state: IslandState) -> Control:
+	var error: String = DecorRules.error(kind, state)
+	var locked: bool = error == "HQ_LOCKED" or error == "FEATURE_LOCKED"
+	var content: VBoxContainer = UiKit.column(4)
+	var picture: TextureRect = UiKit.image(DecorModel.icon(kind.id), 112)
+	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	picture.modulate = Color(0.75, 0.72, 0.68, 0.8) if locked else Color.WHITE
+	content.add_child(picture)
+	var title: Label = UiKit.trimmed(UiKit.label(DecorRules.kind_name(kind.id), "", HORIZONTAL_ALIGNMENT_CENTER))
+	content.add_child(title)
+	if state.decor_kept.has(kind.id):
+		content.add_child(UiKit.label(I18n.t("ui.decor.kept", {"n": str(state.decor_kept[kind.id])}), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	elif error == "HQ_LOCKED":
+		content.add_child(UiKit.label(I18n.t("ui.catalog.locked", {"n": str(kind.hq)}), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	else:
+		var cost: HBoxContainer = UiKit.amounts({"gold": kind.gold}, state)
+		cost.alignment = BoxContainer.ALIGNMENT_CENTER
+		content.add_child(cost)
+	var node: Button = UiKit.cell(content, decoration_chosen.emit.bind(kind))
+	node.disabled = not error.is_empty()
+	node.accessibility_name = DecorRules.name_of(kind.id)
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return node
 
 
 func _card(def: Catalog.Building, error: String, state: IslandState) -> Control:
