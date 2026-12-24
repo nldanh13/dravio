@@ -81,6 +81,7 @@ namespace Dravio.Domain.State
             LastBattle = battle;
             LastId = match;
             LastAt = now;
+            s.Mastery.Learn(s, battle);
             if (battle.Win) Defended++;
             Resolve(battle.Win ? "won" : "lost", now);
             return null;

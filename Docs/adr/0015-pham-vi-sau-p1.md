@@ -9,7 +9,7 @@
 
 ## Quyết định
 - Được viết và merge tính năng P2, sau đó P3 và P4, theo thiết kế trong GDD và số liệu trong `GameData/`.
-- Mỗi tính năng có một cờ máy chủ riêng, mặc định tắt: `DRAVIO_EXPEDITIONS`, `DRAVIO_SURVIVAL`, `DRAVIO_RESEARCH`, `DRAVIO_DECORATIONS`, `DRAVIO_GENETICS`, `DRAVIO_STORY`, `DRAVIO_EVOLUTION`, `DRAVIO_ACHIEVEMENTS`, `DRAVIO_EVENTS`, `DRAVIO_FORGE`, `DRAVIO_SCROLLS`, `DRAVIO_WEEKLY`, `DRAVIO_FESTIVALS`, `DRAVIO_LAYOUTS`. Hàng chờ xây (D04.34) đi cùng `DRAVIO_RESEARCH` vì ba nghiên cứu mở rộng nó. Chuyên môn công trình (D04.31) cũng đi cùng cờ này vì nghiên cứu mở nó. Xong miễn phí dưới ngưỡng (D04.28) thuộc P1 nên việc xây luôn có, không cần cờ. Phiên P1 kín (`--island-p1`, `--room-p1`) luôn tắt tất cả.
+- Mỗi tính năng có một cờ máy chủ riêng, mặc định tắt: `DRAVIO_EXPEDITIONS`, `DRAVIO_SURVIVAL`, `DRAVIO_RESEARCH`, `DRAVIO_DECORATIONS`, `DRAVIO_GENETICS`, `DRAVIO_STORY`, `DRAVIO_EVOLUTION`, `DRAVIO_ACHIEVEMENTS`, `DRAVIO_EVENTS`, `DRAVIO_FORGE`, `DRAVIO_SCROLLS`, `DRAVIO_WEEKLY`, `DRAVIO_FESTIVALS`, `DRAVIO_LAYOUTS`, `DRAVIO_MASTERY`. Hàng chờ xây (D04.34) đi cùng `DRAVIO_RESEARCH` vì ba nghiên cứu mở rộng nó. Chuyên môn công trình (D04.31) cũng đi cùng cờ này vì nghiên cứu mở nó. Xong miễn phí dưới ngưỡng (D04.28) thuộc P1 nên việc xây luôn có, không cần cờ. Phiên P1 kín (`--island-p1`, `--room-p1`) luôn tắt tất cả.
 - Tắt cờ chỉ chặn lệnh mới. Việc đang chạy vẫn kết thúc và người chơi giữ những gì đã có.
 - Không bán hoặc trừ tài nguyên cho thứ máy chủ chưa áp dụng. Nút nghiên cứu chưa có hiệu ứng trong game thì chưa nghiên cứu được.
 - `CURRENT.md` và các tệp ghim trong `GameData/p1-freeze.json` giữ nguyên từng byte: chúng vẫn mô tả đúng hồ sơ P1. ADR này chỉ thay câu "đang tắt P2, P3, P4" đối với việc viết mã.

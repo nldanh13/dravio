@@ -79,7 +79,12 @@ func _field(state: IslandState, now: int) -> Control:
 		grid.add_child(PveScreen.foe_chip(foe, 150 if _stage.foes.size() == 1 else 96, "SceneLabel"))
 	foes.add_child(grid)
 	line.add_child(foes)
-	var panel: PanelContainer = UiKit.panel("CardPanel", line)
+	var layout: VBoxContainer = UiKit.column(8)
+	line.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_child(line)
+	if MasteryRules.is_open(state):
+		_synergies(layout, state)
+	var panel: PanelContainer = UiKit.panel("CardPanel", layout)
 	# Nền cùng màu đất của vùng sắp đánh.
 	var soil: Color = BattleArena.ground_color(_stage.environment)
 	var ground: StyleBoxFlat = StyleBoxFlat.new()
@@ -92,6 +97,26 @@ func _field(state: IslandState, now: int) -> Control:
 	panel.add_theme_stylebox_override("panel", ground)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return panel
+
+
+## Đội có nhiều rồng cùng nguyên tố được cộng gì, ngay dưới sân để thấy khi đổi đội.
+func _synergies(column: VBoxContainer, state: IslandState) -> void:
+	var team: Array[DragonState] = []
+	for id: String in _lineup:
+		if not id.is_empty():
+			team.append(state.dragon(id))
+	var groups: Array[MasteryRules.Synergy] = MasteryRules.synergies(team)
+	if groups.is_empty():
+		return
+	# Một hàng duy nhất: hai nhóm thì nói ngắn, để ba ô hàng trước vẫn đủ chỗ.
+	var line: HBoxContainer = UiKit.row(8)
+	for group: MasteryRules.Synergy in groups:
+		line.add_child(UiKit.image(Art.element(group.element), 28))
+		var key: String = "ui.mastery.synergy" if groups.size() == 1 else "ui.mastery.synergy_short"
+		var text: Label = UiKit.trimmed(UiKit.label(I18n.t(key, {"count": str(group.count), "n": str(group.percent)}), "SceneLabel"))
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(text)
+	column.add_child(line)
 
 
 func _rank(title: String, slots: Array[int], state: IslandState, now: int) -> Control:

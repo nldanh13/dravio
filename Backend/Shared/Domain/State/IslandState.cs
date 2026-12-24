@@ -282,6 +282,7 @@ namespace Dravio.Domain.State
         public bool EventsEnabled { get; internal set; }
         public Decorations Decor { get; internal set; } = new Decorations();
         public Layouts Layouts { get; internal set; } = new Layouts();
+        public Mastery Mastery { get; internal set; } = new Mastery();
         public Land Land { get; internal set; } = new Land();
         public AutoFeed Feeding { get; internal set; } = new AutoFeed();
         public BuildQueue Builds { get; internal set; } = new BuildQueue();
