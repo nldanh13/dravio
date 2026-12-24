@@ -107,6 +107,7 @@ func _ready() -> void:
 	else:
 		await _tutorial()
 		await _screens()
+		await _shortage()
 		await _offline()
 		await _build()
 	Session.stop()
@@ -202,6 +203,28 @@ func _screens() -> void:
 	await _pinch()
 	await _shot("zoomed")
 	await _double_tap()
+
+
+## Thẻ Còn thiếu: thu hoạch ngay trong thẻ thì số thiếu giảm theo, và Đi tới mở đúng màn.
+func _shortage() -> void:
+	Router.clear()
+	var cost: Dictionary[String, int] = {"food": Session.state.balance("food") + 5000, "stone": Session.state.balance("stone") + 40}
+	Router.open("shortage", {"cost": cost})
+	await _wait(0.3)
+	await _shot("shortage")
+	var collect: Button = _find(_is_button.bind(I18n.t("ui.todo.harvest_all")))
+	if collect != null:
+		var food: int = Session.state.balance("food")
+		await _press(I18n.t("ui.todo.harvest_all"))
+		await _until(func() -> bool: return Session.state.balance("food") > food, "Collecting from the shortage card did nothing")
+		await _wait(0.4)
+		await _shot("shortage_collected")
+	await _press(I18n.t("ui.quest.go"))
+	await _wait(0.3)
+	if Router.depth() != 2:
+		_fail("Go did not open a screen above the shortage card")
+	Router.clear()
+	await _wait(0.2)
 
 
 ## Mất mạng quá lâu: hộp báo đóng được, dải ở mép trên mở lại nó, và Thử lại đưa người chơi về đảo.
@@ -959,6 +982,17 @@ func _research() -> void:
 	await _wait(0.3)
 	if Router.depth() != 1:
 		_fail("The event window should lead back to the Academy")
+	for tech: ResearchCatalog.Tech in ResearchCatalog.p2().techs:
+		var plan: ResearchRules.Plan = ResearchRules.plan_for(tech, Session.state)
+		if plan.level > 0 and plan.block.is_empty() and not plan.queue and ResearchRules.is_open(tech, Session.state) and not ResearchRules.can_pay(tech, plan.level, Session.state):
+			Router.open("research", {"tech": tech.id})
+			await _wait(0.2)
+			await _press(I18n.t("ui.short.open"))
+			await _wait(0.2)
+			await _shot("research_short")
+			await _press_dialog(I18n.t("ui.btn.close"))
+			await _wait(0.2)
+			break
 	await _press_named(ResearchRules.name_of("TEC_002"))
 	await _wait(0.2)
 	await _shot("research_node")
@@ -1891,6 +1925,21 @@ func _forge() -> void:
 	await _until(func() -> bool: return Session.state.item_count("ITM_014") == 0, "The gem was not set")
 	await _wait(0.4)
 	await _shot("forge_gem_set")
+	await _press(I18n.t("ui.gear.enhance"))
+	await _wait(0.3)
+	await _shot("forge_enhance")
+	if _find(_is_button.bind(I18n.t("ui.short.open"))) != null:
+		await _press(I18n.t("ui.short.open"))
+		await _wait(0.3)
+		await _shot("forge_enhance_short")
+		await _press_dialog(I18n.t("ui.btn.close"))
+	else:
+		await _press_dialog(I18n.t("ui.gear.enhance"))
+		await _until(func() -> bool: return Session.state.gear.any(func(item: GearState) -> bool: return item.enhance > 0), "The first level always succeeds")
+		await _wait(0.4)
+		await _shot("forge_enhanced")
+		await _press_dialog(I18n.t("ui.btn.cancel"))
+	await _wait(0.3)
 	await _press(I18n.t("ui.forge.merge.open"))
 	await _wait(0.3)
 	await _shot("forge_merge")
