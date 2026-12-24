@@ -91,7 +91,7 @@ func _render(state: IslandState) -> void:
 			_evolve.draw(side, main, dragon, state)
 			if _awaiting_form and not dragon.form.is_empty():
 				_awaiting_form = false
-				_stage.cheer.call_deferred()
+				_stage.pose.call_deferred()
 				AudioManager.play(AudioManager.Cue.LEVEL_UP)
 		"genes":
 			draw_portrait(side, dragon)
@@ -128,6 +128,7 @@ func draw_portrait(side: VBoxContainer, dragon: DragonState, form: String = drag
 		if _stage != null:
 			_stage.free()
 		_stage = DragonStage.new(dragon, form)
+	_stage.hungry = dragon.satiety < MoodRules.HUNGRY
 	var frame: MarginContainer = MarginContainer.new()
 	frame.add_child(_stage)
 	frame.add_child(_step_buttons(dragon))

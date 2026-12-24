@@ -19,6 +19,13 @@ const FOLLOW_FROM: float = 6.0
 const CHASE: float = 1.25
 ## Chỗ mỗi con cần khi nằm ngủ cạnh nhau, theo tuổi.
 const CUDDLE: PackedFloat32Array = [0.65, 0.85, 1.1]
+## Đầu chênh nhau quá chừng này thì cúi chào thay vì cụng mũi (AN12 §1).
+const SAME_HEIGHT: float = 1.3
+## Rượt tới gần chừng này thì vồ; vồ tới và né sang bao xa ở cỡ trưởng thành.
+const POUNCE_FROM: float = 2.6
+const POUNCE: float = 1.0
+const DODGE: float = 0.8
+const TIRED_PACE: float = 0.75
 
 var dragon_id: String
 var home: Vector3
@@ -45,6 +52,11 @@ var _job: String = ""
 var _post: Vector3
 ## Chỗ ngủ cạnh người nhà; INF khi ngủ ở chỗ mình.
 var _bed: Vector3 = Vector3.INF
+## Đang được rủ chạy trước cho bạn đuổi.
+var _chased: bool = false
+var _tired: bool = false
+## Dáng đi của chặng này.
+var _gait: StringName = &"walk"
 
 
 func _init(state: DragonState, p_home: Vector3, paths: IslandPaths, herd: Dictionary[String, DragonView]) -> void:
@@ -73,18 +85,35 @@ func _ready() -> void:
 func refresh(state: DragonState, p_mood: MoodRules.Mood, job: String = "", post: Vector3 = Vector3.ZERO) -> void:
 	_activity = TemperRules.level(state, "activity")
 	_sociability = TemperRules.level(state, "sociability")
+	_tired = state.energy < MoodRules.TIRED
+	_model.calm = TemperRules.IDLE[_activity]
+	var evolved: bool = state.form != _form and not state.form.is_empty()
 	if state.age != _age or state.form != _form or GeneLook.key(state.known_genes) != _look:
 		_model.queue_free()
 		_target.queue_free()
 		_dress(state)
+		if evolved and is_node_ready():
+			_model.play(&"evolve_pose")
 	if p_mood == mood and job == _job and post == _post:
 		return
+	var before: MoodRules.Mood = mood
 	mood = p_mood
 	_job = job
 	_post = post
 	_bed = _beside_kin() if mood == MoodRules.Mood.ASLEEP and job.is_empty() else Vector3.INF
-	if is_node_ready():
-		_halt()
+	if not is_node_ready():
+		return
+	_halt()
+	if before == MoodRules.Mood.ASLEEP and mood == MoodRules.Mood.FREE:
+		# Vươn vai xong mới đi đâu thì đi.
+		_model.rest = &"idle"
+		_model.play(&"stretch")
+		_rest.start(3.5)
+	elif before == MoodRules.Mood.FREE and mood == MoodRules.Mood.ASLEEP and not Settings.reduced_motion:
+		_model.rest = &"idle"
+		_model.play(&"yawn")
+		_rest.start(_model.duration(&"yawn"))
+	else:
 		_next()
 
 
@@ -95,6 +124,7 @@ func _dress(state: DragonState) -> void:
 	var pose: StringName = _model.rest if _model != null else &"idle"
 	_model = DragonModel.new(state.species_id, state.age, state.form, state.known_genes)
 	_model.rest = pose
+	_model.calm = TemperRules.IDLE[_activity]
 	add_child(_model)
 	_target = WorldTarget.new(WorldTarget.Kind.DRAGON, dragon_id, Vector3(1.3, _model.height * 0.9, 1.3))
 	add_child(_target)
@@ -110,23 +140,23 @@ func eat() -> void:
 	_model.play(&"eat")
 
 
-## Bạn vừa tới nơi: quay lại nhìn và mừng.
+## Bạn vừa tới nơi: quay lại chào.
 func greet(friend: DragonView) -> void:
 	if not is_idle():
 		return
+	_face(friend.position)
 	if _sociability == 0 and not kin.has(friend.dragon_id):
 		# Nhút nhát gặp bạn lạ thì quay mặt đi rồi lảng ra chỗ khác.
-		_turn_to(atan2(friend.position.x - position.x, friend.position.z - position.z) + PI * 0.6)
+		_model.play(&"shy_turn")
 		_rest.start(1.5)
 		return
-	_face(friend.position)
-	cheer()
+	_model.play(&"greet_bow")
 	_wait()
 
 
 ## Đang rảnh và đứng yên, có thể chào.
 func is_idle() -> bool:
-	return mood == MoodRules.Mood.FREE and roaming and _model.rest == &"idle" and not _is_walking()
+	return mood == MoodRules.Mood.FREE and roaming and _model.rest.begins_with("idle") and not _is_walking()
 
 
 ## Công trình hoặc cây cối vừa đổi chỗ: đường cũ có thể đã bị chắn.
@@ -197,13 +227,40 @@ func _next() -> void:
 func _arrive() -> void:
 	match mood:
 		MoodRules.Mood.WORKING: _model.rest = &"work"
-		MoodRules.Mood.ASLEEP: _model.rest = &"sleep"
+		MoodRules.Mood.ASLEEP: _lie_down()
+		MoodRules.Mood.FREE: _model.rest = _stance()
 		_: _model.rest = &"idle"
 	if not _job.is_empty():
 		# Quay nửa về công trình, nửa về camera để còn thấy mặt.
 		_turn_to(lerp_angle(_paths.facing(_job, _post), deg_to_rad(REST_YAW), 0.45))
 	if mood == MoodRules.Mood.FREE and not Settings.reduced_motion:
 		_wait()
+
+
+## Rồng lười hay nằm ườn, rồng hiếu động đứng không yên.
+func _stance() -> StringName:
+	return TemperRules.stance(_activity, _random.randf()) if roaming else &"idle"
+
+
+## Nằm cạnh người nhà thì hai bên tựa vào nhau.
+func _lie_down() -> void:
+	_model.rest = &"sleep"
+	if _job.is_empty():
+		_turn_to(deg_to_rad(REST_YAW))
+	if _bed == Vector3.INF:
+		return
+	for id: String in kin:
+		var other: DragonView = _herd.get(id)
+		if other != null and other._model.rest.begins_with("sleep") and other._job.is_empty() and other.position.distance_to(position) < (CUDDLE[_age] + CUDDLE[other._age]) * 1.1:
+			_lean(other)
+			if other._model.rest == &"sleep":
+				other._lean(self)
+			return
+
+
+func _lean(other: DragonView) -> void:
+	var toward: Vector3 = (other.position - position).rotated(Vector3.UP, -deg_to_rad(REST_YAW))
+	_model.rest = &"sleep_left" if toward.x > 0.0 else &"sleep_right"
 
 
 func _wait() -> void:
@@ -231,6 +288,8 @@ func _amble() -> void:
 				return
 		TemperRules.Act.OBSERVE:
 			_turn_to(deg_to_rad(REST_YAW + _random.randf_range(-70.0, 70.0)))
+			if _activity == 0 and MoodRules.is_night(Session.server_now()):
+				_model.play(&"look_sky")
 			_wait()
 			return
 		TemperRules.Act.SIGNATURE:
@@ -252,6 +311,7 @@ func _amble() -> void:
 		pace = minf(pace, child._speed())
 	for i: int in young.size():
 		young[i]._follow(self, way, pace, BEHIND * (i + 1), young[i]._pause)
+		young[i]._gait = &"walk_young"
 	_go(way, pace, _pause)
 
 
@@ -321,15 +381,66 @@ func _play_chase() -> bool:
 				from = way[-1]
 	if way.is_empty():
 		return false
+	_chased = true
+	friend._chased = false
 	var pace: float = minf(_speed(), friend._speed()) * CHASE
 	friend._follow(self, way, pace, BEHIND, friend._rejoice.bind(self))
 	_go(way, pace, _rejoice.bind(friend))
 	return true
 
 
+## Ai tới trước thì đợi. Khi cả hai đã đứng lại gần nhau, con đuổi vồ một cái, con chạy né sang bên.
 func _rejoice(friend: DragonView) -> void:
-	if is_instance_valid(friend):
-		_face(friend.position)
+	if not is_instance_valid(friend):
+		_pause()
+		return
+	_face(friend.position)
+	_wait()
+	if not friend.is_idle() or position.distance_to(friend.position) > POUNCE_FROM:
+		return
+	if _chased:
+		friend._pounce(self)
+	else:
+		_pounce(friend)
+
+
+func _pounce(friend: DragonView) -> void:
+	_halt()
+	_face(friend.position)
+	_model.play(&"play_pounce")
+	var whole: float = _model.duration(&"play_pounce")
+	var toward: Vector3 = friend.position - position
+	var leap: float = clampf(toward.length() - _model.reach - friend._model.reach * 0.5, 0.0, POUNCE * _model.height / 1.9)
+	_walk = create_tween()
+	_walk.tween_interval(whole * 0.4)
+	_walk.tween_callback(friend._dodge.bind(toward.normalized()))
+	_walk.tween_property(self, "position", position + toward.normalized() * leap, whole * 0.27).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	_walk.tween_interval(whole * 0.33 + 0.2)
+	_walk.tween_callback(_laugh)
+
+
+## Nhảy sang bên còn trống; kẹt cả hai bên thì nhảy tại chỗ.
+func _dodge(from: Vector3) -> void:
+	if not is_idle():
+		return
+	_halt()
+	_model.play(&"play_dodge")
+	var whole: float = _model.duration(&"play_dodge")
+	var spot: Vector3 = position
+	for side: float in [1.0, -1.0]:
+		var aside: Vector3 = position + from.rotated(Vector3.UP, side * PI / 2) * DODGE * _model.height / 1.9
+		if _paths.is_free(IslandPaths.cell_of(aside)):
+			spot = aside
+			break
+	_walk = create_tween()
+	_walk.tween_interval(whole * 0.25)
+	_walk.tween_property(self, "position", spot, whole * 0.33).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	_walk.tween_interval(whole * 0.42)
+	_walk.tween_callback(_laugh)
+
+
+func _laugh() -> void:
+	_walk = null
 	_model.play(&"happy")
 	_wait()
 
@@ -363,15 +474,40 @@ func _pause() -> void:
 
 
 func _speed() -> float:
-	return SPEED[_age] * TemperRules.WALK[_activity]
+	return SPEED[_age] * TemperRules.WALK[_activity] * (TIRED_PACE if _tired else 1.0)
 
 
+## Tới bên bạn: thân thì bước sát lại cụng mũi, chưa thân hoặc cao thấp quá chênh thì cúi chào.
 func _meet(friend: DragonView) -> void:
-	if is_instance_valid(friend) and friend.is_idle() and position.distance_to(friend.position) < TALK_DISTANCE * 1.6:
-		_face(friend.position)
-		_model.play(&"happy")
-		friend.greet(self)
 	_wait()
+	if not is_instance_valid(friend) or not friend.is_idle() or position.distance_to(friend.position) > TALK_DISTANCE * 1.6:
+		return
+	_face(friend.position)
+	if not _is_close_to(friend) or not friend._is_close_to(self):
+		_model.play(&"greet_bow")
+		friend.greet(self)
+		return
+	friend._face(position)
+	friend._wait()
+	var away: Vector3 = position - friend.position
+	var gap: float = _model.reach + friend._model.reach + 0.1
+	if away.length() > gap + 0.05:
+		_go(PackedVector3Array([friend.position + away.normalized() * gap]), _speed(), _nuzzle.bind(friend))
+	else:
+		_nuzzle(friend)
+
+
+## Người nhà, hoặc rồng thân thiện với mọi bạn; và đầu phải cao gần bằng nhau.
+func _is_close_to(friend: DragonView) -> bool:
+	return (kin.has(friend.dragon_id) or _sociability == 2) and _model.height < friend._model.height * SAME_HEIGHT
+
+
+func _nuzzle(friend: DragonView) -> void:
+	_wait()
+	if is_instance_valid(friend) and friend.is_idle():
+		_model.play(&"nose_touch")
+		friend._model.play(&"nose_touch")
+		friend._wait()
 
 
 ## Đi theo đường vòng qua nhà cửa rồi gọi [param then]. Khi giảm chuyển động thì hiện thẳng ở nơi đến.
@@ -394,6 +530,7 @@ func _travel(goal: Vector3, then: Callable) -> void:
 
 func _go(way: PackedVector3Array, pace: float, then: Callable, delay: float = 0.0) -> void:
 	_halt()
+	_gait = &"walk_tired" if _tired else &"walk"
 	_walk = create_tween()
 	if delay > 0.0:
 		_walk.tween_interval(delay)
@@ -415,7 +552,7 @@ func _go(way: PackedVector3Array, pace: float, then: Callable, delay: float = 0.
 
 ## Gọi qua đây vì model có thể đã thay lúc rồng lớn lên.
 func _step_out(pace: float) -> void:
-	_model.play(&"walk", pace)
+	_model.play(_gait, pace)
 
 
 func _finish(then: Callable) -> void:
