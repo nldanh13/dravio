@@ -21,13 +21,19 @@ func _init() -> void:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	Router.opened.connect(func(_screen: Control) -> void: _place())
+	Router.emptied.connect(_place)
 
 
 func say(text: String, seconds: float = 2.0) -> void:
 	_label.text = text
 	reset_size()
-	# Trên đảo thì nằm dưới dải tài nguyên; đang mở màn con thì nằm trong thanh tiêu đề để không che nội dung.
-	position.y = 84.0 if Router.depth() == 0 else 38.0
+	_place()
 	show()
 	Juice.slide_in(self, -24)
 	_timer.start(seconds)
+
+
+## Trên đảo thì nằm dưới dải tài nguyên; đang mở màn con thì nằm trong thanh tiêu đề để không che nội dung.
+func _place() -> void:
+	position.y = 84.0 if Router.depth() == 0 else 38.0

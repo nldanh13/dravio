@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Đảo phản hồi rõ hơn
+
+- Thu hoạch thì biểu tượng bay từ công trình về đúng ô tài nguyên. Xây xong khi đang ở đảo thì có tia sáng, dòng báo và dấu ✓ trên mái tới khi mở thẻ (S20 §8).
+- Công trình đang mở thẻ có viền vàng dưới chân (S20 §5). Giảm chuyển động thì không có biểu tượng bay và tia sáng.
+- Dòng báo hiện lúc đang mở màn con không còn che thanh tài nguyên khi màn đó đóng.
+
 ## 24/12/2026 · Tìm trong túi và những lời nhắc nhỏ
 
 - Túi đồ có từ tám loại trở lên thì có nút tìm theo tên (gõ không dấu vẫn ra) và xếp theo loại, số lượng hay mới (S52 §1).

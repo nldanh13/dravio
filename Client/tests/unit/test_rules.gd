@@ -125,6 +125,36 @@ func test_welcome_names_an_event_once() -> void:
 	equal(WelcomeRules._new_event(state, visit, monday + 86400), null, "nothing when the server has no events")
 
 
+func test_finished_and_drained_buildings() -> void:
+	var before: IslandState = IslandState.new()
+	var farm: BuildingState = BuildingState.new()
+	farm.id = "farm"
+	farm.type_id = "BLD_004"
+	farm.level = 1
+	farm.rate_per_hour_milli = 60000
+	farm.buffer_cap = 100
+	before.buildings.append(farm)
+	var job: JobState = JobState.new()
+	job.kind = JobState.Kind.BUILD
+	job.target_id = "farm"
+	job.target_level = 2
+	before.jobs.append(job)
+	var after: IslandState = IslandState.new()
+	var same: BuildingState = BuildingState.new()
+	same.id = "farm"
+	same.type_id = "BLD_004"
+	same.level = 1
+	same.rate_per_hour_milli = 60000
+	same.buffer_cap = 100
+	same.last_settled_at = 3600
+	after.buildings.append(same)
+	equal(BuildRules.finished(before, after).size(), 0, "a cancelled upgrade is not finished")
+	equal(BuildRules.drained(before, after, 3600), PackedStringArray(["farm"]))
+	equal(BuildRules.drained(after, after, 7200).size(), 0)
+	same.level = 2
+	equal(BuildRules.finished(before, after), PackedStringArray(["farm"]))
+
+
 func test_bag_search_and_order() -> void:
 	var state: IslandState = _state()
 	var items: Array[Catalog.Item] = BagRules.owned("all", state)
