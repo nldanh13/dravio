@@ -10942,13 +10942,31 @@
  },
  "rules": {
   "evolution": {
-   "hq": 5,
-   "level": 15,
-   "cost": {
-    "food": 1500,
-    "gold": 1000
-   },
-   "seconds": 14400,
+   "tiers": [
+    {
+     "hq": 5,
+     "level": 15,
+     "age": 1,
+     "skill": 0,
+     "cost": {
+      "food": 1500,
+      "gold": 1000
+     },
+     "seconds": 14400
+    },
+    {
+     "hq": 10,
+     "level": 30,
+     "age": 2,
+     "skill": 3,
+     "cost": {
+      "food": 12000,
+      "gold": 6000,
+      "crystal": 200
+     },
+     "seconds": 43200
+    }
+   ],
    "cap": 2,
    "attempts": 3,
    "caps": [
@@ -13672,6 +13690,92 @@
    6
   ]
  },
+ "battle_statuses": [
+  {
+   "id": "STS_001",
+   "element": "fire",
+   "chance": 15,
+   "seconds": 3,
+   "value": 2
+  },
+  {
+   "id": "STS_004",
+   "element": "lightning",
+   "chance": 10,
+   "seconds": 0,
+   "value": 1
+  },
+  {
+   "id": "STS_005",
+   "element": "water",
+   "chance": 20,
+   "seconds": 4,
+   "value": 10
+  },
+  {
+   "id": "STS_006",
+   "element": "ice",
+   "chance": 15,
+   "seconds": 3,
+   "value": 25
+  },
+  {
+   "id": "STS_008",
+   "element": "light",
+   "chance": 12,
+   "seconds": 3,
+   "value": 15
+  },
+  {
+   "id": "STS_009",
+   "element": "dark",
+   "chance": 12,
+   "seconds": 4,
+   "value": 10
+  }
+ ],
+ "battle_reactions": [
+  {
+   "id": "REA_001",
+   "element": "lightning",
+   "status": "STS_005",
+   "effect": "element_component_multiplier",
+   "value": 1.3,
+   "consume": false
+  },
+  {
+   "id": "REA_002",
+   "element": "ice",
+   "status": "STS_005",
+   "effect": "freeze",
+   "value": 1,
+   "consume": true
+  },
+  {
+   "id": "REA_003",
+   "element": "wind",
+   "status": "STS_001",
+   "effect": "spread_burn",
+   "value": 1,
+   "consume": false
+  },
+  {
+   "id": "REA_005",
+   "element": "light",
+   "status": "STS_009",
+   "effect": "element_component_multiplier",
+   "value": 1.2,
+   "consume": true
+  },
+  {
+   "id": "REA_006",
+   "element": "dark",
+   "status": "STS_008",
+   "effect": "element_component_multiplier",
+   "value": 1.2,
+   "consume": true
+  }
+ ],
  "layouts": {
   "hq": [
    1,
@@ -13872,6 +13976,8 @@
     "Thorn Dragon"
    ],
    "species": "DRG_001",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -13891,6 +13997,8 @@
     "Blossom Dragon"
    ],
    "species": "DRG_001",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -13910,6 +14018,8 @@
     "Thornmoss Dragon"
    ],
    "species": "DRG_002",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -13929,6 +14039,8 @@
     "Soft Moss Dragon"
    ],
    "species": "DRG_002",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -13948,6 +14060,8 @@
     "Thornfern Dragon"
    ],
    "species": "DRG_003",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -13967,6 +14081,8 @@
     "Curled Fern Dragon"
    ],
    "species": "DRG_003",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -13986,6 +14102,8 @@
     "Thorncap Dragon"
    ],
    "species": "DRG_004",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14005,6 +14123,8 @@
     "Puffcap Dragon"
    ],
    "species": "DRG_004",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14024,6 +14144,8 @@
     "Oakspike Dragon"
    ],
    "species": "DRG_005",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14043,6 +14165,8 @@
     "Rootguard Dragon"
    ],
    "species": "DRG_005",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14062,6 +14186,8 @@
     "Fire Fang Dragon"
    ],
    "species": "DRG_006",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14081,6 +14207,8 @@
     "Fire Scale Dragon"
    ],
    "species": "DRG_006",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14100,6 +14228,8 @@
     "Cloud Arrow Dragon"
    ],
    "species": "DRG_007",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14119,6 +14249,8 @@
     "Cloud Down Dragon"
    ],
    "species": "DRG_007",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14138,6 +14270,8 @@
     "Thunder Fang Dragon"
    ],
    "species": "DRG_008",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14157,6 +14291,8 @@
     "Thunder Armor Dragon"
    ],
    "species": "DRG_008",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14176,6 +14312,8 @@
     "Dawn Arrow Dragon"
    ],
    "species": "DRG_009",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14195,6 +14333,8 @@
     "Dawn Halo Dragon"
    ],
    "species": "DRG_009",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14214,6 +14354,8 @@
     "Dusk Fang Dragon"
    ],
    "species": "DRG_010",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14233,6 +14375,8 @@
     "Dusk Cloud Dragon"
    ],
    "species": "DRG_010",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14252,6 +14396,8 @@
     "Stone Fang Dragon"
    ],
    "species": "DRG_011",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14271,6 +14417,8 @@
     "Stone Shield Dragon"
    ],
    "species": "DRG_011",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14290,6 +14438,8 @@
     "Ore Arrow Dragon"
    ],
    "species": "DRG_012",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14309,6 +14459,8 @@
     "Ore Shield Dragon"
    ],
    "species": "DRG_012",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14328,6 +14480,8 @@
     "Magma Fang Dragon"
    ],
    "species": "DRG_013",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14347,6 +14501,8 @@
     "Magma Shield Dragon"
    ],
    "species": "DRG_013",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14366,6 +14522,8 @@
     "Sand Fang Dragon"
    ],
    "species": "DRG_014",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14385,6 +14543,8 @@
     "Desert Guard Dragon"
    ],
    "species": "DRG_014",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14404,6 +14564,8 @@
     "Ice Fang Dragon"
    ],
    "species": "DRG_015",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14423,6 +14585,8 @@
     "Ice Shield Dragon"
    ],
    "species": "DRG_015",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14442,6 +14606,8 @@
     "River Fang Dragon"
    ],
    "species": "DRG_016",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14461,6 +14627,8 @@
     "River Cloud Dragon"
    ],
    "species": "DRG_016",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14480,6 +14648,8 @@
     "Gale Fang Dragon"
    ],
    "species": "DRG_017",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14499,6 +14669,8 @@
     "Gale Cloud Dragon"
    ],
    "species": "DRG_017",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14518,6 +14690,8 @@
     "Star Fang Dragon"
    ],
    "species": "DRG_018",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14537,6 +14711,8 @@
     "Star Halo Dragon"
    ],
    "species": "DRG_018",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14556,6 +14732,8 @@
     "Moon Fang Dragon"
    ],
    "species": "DRG_019",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14575,6 +14753,8 @@
     "Moon Halo Dragon"
    ],
    "species": "DRG_019",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14594,6 +14774,8 @@
     "Night Fang Dragon"
    ],
    "species": "DRG_020",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14613,6 +14795,8 @@
     "Night Cloud Dragon"
    ],
    "species": "DRG_020",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14632,6 +14816,8 @@
     "Wind Plume Dragon"
    ],
    "species": "DRG_021",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14651,6 +14837,8 @@
     "Wind Down Dragon"
    ],
    "species": "DRG_021",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14670,6 +14858,8 @@
     "Snow Arrow Dragon"
    ],
    "species": "DRG_022",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14689,6 +14879,8 @@
     "Snow Puff Dragon"
    ],
    "species": "DRG_022",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14708,6 +14900,8 @@
     "Bolt Plume Dragon"
    ],
    "species": "DRG_023",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14727,6 +14921,8 @@
     "Bolt Halo Dragon"
    ],
    "species": "DRG_023",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14746,6 +14942,8 @@
     "Sun Plume Dragon"
    ],
    "species": "DRG_024",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14765,6 +14963,8 @@
     "Sun Halo Dragon"
    ],
    "species": "DRG_024",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14784,6 +14984,8 @@
     "Mist Arrow Dragon"
    ],
    "species": "DRG_025",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14803,6 +15005,8 @@
     "Mist Puff Dragon"
    ],
    "species": "DRG_025",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14822,6 +15026,8 @@
     "Water Fang Dragon"
    ],
    "species": "DRG_026",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14841,6 +15047,8 @@
     "Water Cloud Dragon"
    ],
    "species": "DRG_026",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14860,6 +15068,8 @@
     "Coral Fang Dragon"
    ],
    "species": "DRG_027",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14879,6 +15089,8 @@
     "Coral Guard Dragon"
    ],
    "species": "DRG_027",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14898,6 +15110,8 @@
     "Tide Fang Dragon"
    ],
    "species": "DRG_028",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14917,6 +15131,8 @@
     "Tide Cloud Dragon"
    ],
    "species": "DRG_028",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14936,6 +15152,8 @@
     "Frostsea Fang Dragon"
    ],
    "species": "DRG_029",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14955,6 +15173,8 @@
     "Frostsea Guard Dragon"
    ],
    "species": "DRG_029",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
@@ -14974,6 +15194,8 @@
     "Abyss Fang Dragon"
    ],
    "species": "DRG_030",
+   "tier": 1,
+   "from": "",
    "branch": "assault",
    "gene": "atk",
    "least": 4,
@@ -14993,10 +15215,1092 @@
     "Abyss Armor Dragon"
    ],
    "species": "DRG_030",
+   "tier": 1,
+   "from": "",
    "branch": "guardian",
    "gene": "hp",
    "least": 4,
    "base": 8,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#37465E",
+   "accent": "#77B5C3"
+  },
+  {
+   "id": "EVO_002",
+   "name": [
+    "Rồng Kinh Cức",
+    "Briar Dragon"
+   ],
+   "species": "DRG_001",
+   "tier": 2,
+   "from": "EVO_001",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#6B9E52",
+   "accent": "#ABC76E"
+  },
+  {
+   "id": "EVO_005",
+   "name": [
+    "Rồng Linh Mộc",
+    "Spirit Grove Dragon"
+   ],
+   "species": "DRG_001",
+   "tier": 2,
+   "from": "EVO_004",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#6B9E52",
+   "accent": "#ABC76E"
+  },
+  {
+   "id": "EVO_008",
+   "name": [
+    "Rồng Thạch Rêu",
+    "Mossrock Dragon"
+   ],
+   "species": "DRG_002",
+   "tier": 2,
+   "from": "EVO_007",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#4B7444",
+   "accent": "#B7C990"
+  },
+  {
+   "id": "EVO_011",
+   "name": [
+    "Rồng Rêu Linh",
+    "Spirit Moss Dragon"
+   ],
+   "species": "DRG_002",
+   "tier": 2,
+   "from": "EVO_010",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#4B7444",
+   "accent": "#B7C990"
+  },
+  {
+   "id": "EVO_014",
+   "name": [
+    "Rồng Xỉ Lưỡi",
+    "Bladefern Dragon"
+   ],
+   "species": "DRG_003",
+   "tier": 2,
+   "from": "EVO_013",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#3C8B65",
+   "accent": "#9ED6AE"
+  },
+  {
+   "id": "EVO_017",
+   "name": [
+    "Rồng Xỉ Tán",
+    "Fern Canopy Dragon"
+   ],
+   "species": "DRG_003",
+   "tier": 2,
+   "from": "EVO_016",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#3C8B65",
+   "accent": "#9ED6AE"
+  },
+  {
+   "id": "EVO_020",
+   "name": [
+    "Rồng Nấm Bào Tử",
+    "Sporecap Dragon"
+   ],
+   "species": "DRG_004",
+   "tier": 2,
+   "from": "EVO_019",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#856B9E",
+   "accent": "#E3B6CC"
+  },
+  {
+   "id": "EVO_023",
+   "name": [
+    "Rồng Nấm Ngọc",
+    "Jadecap Dragon"
+   ],
+   "species": "DRG_004",
+   "tier": 2,
+   "from": "EVO_022",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#856B9E",
+   "accent": "#E3B6CC"
+  },
+  {
+   "id": "EVO_026",
+   "name": [
+    "Rồng Mộc Giáp",
+    "Oakplate Dragon"
+   ],
+   "species": "DRG_005",
+   "tier": 2,
+   "from": "EVO_025",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#6D6040",
+   "accent": "#7EA65C"
+  },
+  {
+   "id": "EVO_029",
+   "name": [
+    "Rồng Tán Linh",
+    "Spirit Canopy Dragon"
+   ],
+   "species": "DRG_005",
+   "tier": 2,
+   "from": "EVO_028",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#6D6040",
+   "accent": "#7EA65C"
+  },
+  {
+   "id": "EVO_032",
+   "name": [
+    "Rồng Hỏa Vũ",
+    "Flame Dance Dragon"
+   ],
+   "species": "DRG_006",
+   "tier": 2,
+   "from": "EVO_031",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#C84E38",
+   "accent": "#F8B060"
+  },
+  {
+   "id": "EVO_035",
+   "name": [
+    "Rồng Hỏa Hộ",
+    "Fire Guard Dragon"
+   ],
+   "species": "DRG_006",
+   "tier": 2,
+   "from": "EVO_034",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#C84E38",
+   "accent": "#F8B060"
+  },
+  {
+   "id": "EVO_038",
+   "name": [
+    "Rồng Vân Phong",
+    "Cloud Gale Dragon"
+   ],
+   "species": "DRG_007",
+   "tier": 2,
+   "from": "EVO_037",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#B6CADF",
+   "accent": "#F3F0DF"
+  },
+  {
+   "id": "EVO_041",
+   "name": [
+    "Rồng Vân Hộ",
+    "Cloud Guard Dragon"
+   ],
+   "species": "DRG_007",
+   "tier": 2,
+   "from": "EVO_040",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#B6CADF",
+   "accent": "#F3F0DF"
+  },
+  {
+   "id": "EVO_044",
+   "name": [
+    "Rồng Lôi Chạc",
+    "Forked Thunder Dragon"
+   ],
+   "species": "DRG_008",
+   "tier": 2,
+   "from": "EVO_043",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#4F649C",
+   "accent": "#F0D04B"
+  },
+  {
+   "id": "EVO_047",
+   "name": [
+    "Rồng Lôi Hộ",
+    "Thunder Guard Dragon"
+   ],
+   "species": "DRG_008",
+   "tier": 2,
+   "from": "EVO_046",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#4F649C",
+   "accent": "#F0D04B"
+  },
+  {
+   "id": "EVO_050",
+   "name": [
+    "Rồng Minh Dực",
+    "Dawn Wing Dragon"
+   ],
+   "species": "DRG_009",
+   "tier": 2,
+   "from": "EVO_049",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#D8A46D",
+   "accent": "#F7D6AD"
+  },
+  {
+   "id": "EVO_053",
+   "name": [
+    "Rồng Minh Hộ",
+    "Dawn Guard Dragon"
+   ],
+   "species": "DRG_009",
+   "tier": 2,
+   "from": "EVO_052",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#D8A46D",
+   "accent": "#F7D6AD"
+  },
+  {
+   "id": "EVO_056",
+   "name": [
+    "Rồng Tịch Vũ",
+    "Dusk Dance Dragon"
+   ],
+   "species": "DRG_010",
+   "tier": 2,
+   "from": "EVO_055",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#514668",
+   "accent": "#B58CB5"
+  },
+  {
+   "id": "EVO_059",
+   "name": [
+    "Rồng Tịch Hộ",
+    "Dusk Guard Dragon"
+   ],
+   "species": "DRG_010",
+   "tier": 2,
+   "from": "EVO_058",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#514668",
+   "accent": "#B58CB5"
+  },
+  {
+   "id": "EVO_062",
+   "name": [
+    "Rồng Thạch Chùy",
+    "Stone Mace Dragon"
+   ],
+   "species": "DRG_011",
+   "tier": 2,
+   "from": "EVO_061",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#817C73",
+   "accent": "#C8BCA4"
+  },
+  {
+   "id": "EVO_065",
+   "name": [
+    "Rồng Thạch Hộ",
+    "Stone Guard Dragon"
+   ],
+   "species": "DRG_011",
+   "tier": 2,
+   "from": "EVO_064",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#817C73",
+   "accent": "#C8BCA4"
+  },
+  {
+   "id": "EVO_068",
+   "name": [
+    "Rồng Quặng Trụ",
+    "Ore Pillar Dragon"
+   ],
+   "species": "DRG_012",
+   "tier": 2,
+   "from": "EVO_067",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#74675A",
+   "accent": "#9EBCA0"
+  },
+  {
+   "id": "EVO_071",
+   "name": [
+    "Rồng Quặng Hộ",
+    "Ore Guard Dragon"
+   ],
+   "species": "DRG_012",
+   "tier": 2,
+   "from": "EVO_070",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#74675A",
+   "accent": "#9EBCA0"
+  },
+  {
+   "id": "EVO_074",
+   "name": [
+    "Rồng Nham Liệt",
+    "Magma Rift Dragon"
+   ],
+   "species": "DRG_013",
+   "tier": 2,
+   "from": "EVO_073",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#453B3B",
+   "accent": "#E26838"
+  },
+  {
+   "id": "EVO_077",
+   "name": [
+    "Rồng Nham Hộ",
+    "Magma Guard Dragon"
+   ],
+   "species": "DRG_013",
+   "tier": 2,
+   "from": "EVO_076",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#453B3B",
+   "accent": "#E26838"
+  },
+  {
+   "id": "EVO_080",
+   "name": [
+    "Rồng Sa Trụ",
+    "Sand Pillar Dragon"
+   ],
+   "species": "DRG_014",
+   "tier": 2,
+   "from": "EVO_079",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#C8A374",
+   "accent": "#E4CEAA"
+  },
+  {
+   "id": "EVO_083",
+   "name": [
+    "Rồng Sa Vân",
+    "Sand Cloud Dragon"
+   ],
+   "species": "DRG_014",
+   "tier": 2,
+   "from": "EVO_082",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#C8A374",
+   "accent": "#E4CEAA"
+  },
+  {
+   "id": "EVO_086",
+   "name": [
+    "Rồng Băng Trụ",
+    "Ice Pillar Dragon"
+   ],
+   "species": "DRG_015",
+   "tier": 2,
+   "from": "EVO_085",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#7EA9C4",
+   "accent": "#E2EFF7"
+  },
+  {
+   "id": "EVO_089",
+   "name": [
+    "Rồng Băng Hộ",
+    "Ice Guard Dragon"
+   ],
+   "species": "DRG_015",
+   "tier": 2,
+   "from": "EVO_088",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#7EA9C4",
+   "accent": "#E2EFF7"
+  },
+  {
+   "id": "EVO_092",
+   "name": [
+    "Rồng Hà Triều",
+    "River Tide Dragon"
+   ],
+   "species": "DRG_016",
+   "tier": 2,
+   "from": "EVO_091",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#3B91A2",
+   "accent": "#A6D4CB"
+  },
+  {
+   "id": "EVO_095",
+   "name": [
+    "Rồng Hà Hộ",
+    "River Guard Dragon"
+   ],
+   "species": "DRG_016",
+   "tier": 2,
+   "from": "EVO_094",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#3B91A2",
+   "accent": "#A6D4CB"
+  },
+  {
+   "id": "EVO_098",
+   "name": [
+    "Rồng Lốc Tiễn",
+    "Gale Arrow Dragon"
+   ],
+   "species": "DRG_017",
+   "tier": 2,
+   "from": "EVO_097",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#739C98",
+   "accent": "#C2DEDC"
+  },
+  {
+   "id": "EVO_101",
+   "name": [
+    "Rồng Lốc Hộ",
+    "Gale Guard Dragon"
+   ],
+   "species": "DRG_017",
+   "tier": 2,
+   "from": "EVO_100",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#739C98",
+   "accent": "#C2DEDC"
+  },
+  {
+   "id": "EVO_104",
+   "name": [
+    "Rồng Tinh Tiễn",
+    "Star Arrow Dragon"
+   ],
+   "species": "DRG_018",
+   "tier": 2,
+   "from": "EVO_103",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#524F89",
+   "accent": "#B4A5E2"
+  },
+  {
+   "id": "EVO_107",
+   "name": [
+    "Rồng Tinh Hộ",
+    "Star Guard Dragon"
+   ],
+   "species": "DRG_018",
+   "tier": 2,
+   "from": "EVO_106",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#524F89",
+   "accent": "#B4A5E2"
+  },
+  {
+   "id": "EVO_110",
+   "name": [
+    "Rồng Nguyệt Tiễn",
+    "Moon Arrow Dragon"
+   ],
+   "species": "DRG_019",
+   "tier": 2,
+   "from": "EVO_109",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#A4A9C0",
+   "accent": "#F1E8D0"
+  },
+  {
+   "id": "EVO_113",
+   "name": [
+    "Rồng Nguyệt Hộ",
+    "Moon Guard Dragon"
+   ],
+   "species": "DRG_019",
+   "tier": 2,
+   "from": "EVO_112",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#A4A9C0",
+   "accent": "#F1E8D0"
+  },
+  {
+   "id": "EVO_116",
+   "name": [
+    "Rồng Hắc Tiễn",
+    "Night Arrow Dragon"
+   ],
+   "species": "DRG_020",
+   "tier": 2,
+   "from": "EVO_115",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#393444",
+   "accent": "#9E688F"
+  },
+  {
+   "id": "EVO_119",
+   "name": [
+    "Rồng Hắc Hộ",
+    "Night Guard Dragon"
+   ],
+   "species": "DRG_020",
+   "tier": 2,
+   "from": "EVO_118",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#393444",
+   "accent": "#9E688F"
+  },
+  {
+   "id": "EVO_122",
+   "name": [
+    "Rồng Phong Tiễn",
+    "Wind Arrow Dragon"
+   ],
+   "species": "DRG_021",
+   "tier": 2,
+   "from": "EVO_121",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#78AF9B",
+   "accent": "#D8E4C5"
+  },
+  {
+   "id": "EVO_125",
+   "name": [
+    "Rồng Phong Hộ",
+    "Wind Guard Dragon"
+   ],
+   "species": "DRG_021",
+   "tier": 2,
+   "from": "EVO_124",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#78AF9B",
+   "accent": "#D8E4C5"
+  },
+  {
+   "id": "EVO_128",
+   "name": [
+    "Rồng Tuyết Vũ",
+    "Snow Dance Dragon"
+   ],
+   "species": "DRG_022",
+   "tier": 2,
+   "from": "EVO_127",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#E3EAF0",
+   "accent": "#91B4D3"
+  },
+  {
+   "id": "EVO_131",
+   "name": [
+    "Rồng Tuyết Hộ",
+    "Snow Guard Dragon"
+   ],
+   "species": "DRG_022",
+   "tier": 2,
+   "from": "EVO_130",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#E3EAF0",
+   "accent": "#91B4D3"
+  },
+  {
+   "id": "EVO_134",
+   "name": [
+    "Rồng Chớp Tiễn",
+    "Bolt Arrow Dragon"
+   ],
+   "species": "DRG_023",
+   "tier": 2,
+   "from": "EVO_133",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#D8BE5C",
+   "accent": "#666B99"
+  },
+  {
+   "id": "EVO_137",
+   "name": [
+    "Rồng Chớp Hộ",
+    "Bolt Guard Dragon"
+   ],
+   "species": "DRG_023",
+   "tier": 2,
+   "from": "EVO_136",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#D8BE5C",
+   "accent": "#666B99"
+  },
+  {
+   "id": "EVO_140",
+   "name": [
+    "Rồng Nhật Tiễn",
+    "Sun Arrow Dragon"
+   ],
+   "species": "DRG_024",
+   "tier": 2,
+   "from": "EVO_139",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#DBA445",
+   "accent": "#F6DE8D"
+  },
+  {
+   "id": "EVO_143",
+   "name": [
+    "Rồng Nhật Hộ",
+    "Sun Guard Dragon"
+   ],
+   "species": "DRG_024",
+   "tier": 2,
+   "from": "EVO_142",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#DBA445",
+   "accent": "#F6DE8D"
+  },
+  {
+   "id": "EVO_146",
+   "name": [
+    "Rồng Sương Vũ",
+    "Mist Dance Dragon"
+   ],
+   "species": "DRG_025",
+   "tier": 2,
+   "from": "EVO_145",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#A6AFBD",
+   "accent": "#DCE4EA"
+  },
+  {
+   "id": "EVO_149",
+   "name": [
+    "Rồng Sương Hộ",
+    "Mist Guard Dragon"
+   ],
+   "species": "DRG_025",
+   "tier": 2,
+   "from": "EVO_148",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#A6AFBD",
+   "accent": "#DCE4EA"
+  },
+  {
+   "id": "EVO_152",
+   "name": [
+    "Rồng Thủy Tiễn",
+    "Water Arrow Dragon"
+   ],
+   "species": "DRG_026",
+   "tier": 2,
+   "from": "EVO_151",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#4779A9",
+   "accent": "#89D3E2"
+  },
+  {
+   "id": "EVO_155",
+   "name": [
+    "Rồng Thủy Hộ",
+    "Water Guard Dragon"
+   ],
+   "species": "DRG_026",
+   "tier": 2,
+   "from": "EVO_154",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#4779A9",
+   "accent": "#89D3E2"
+  },
+  {
+   "id": "EVO_158",
+   "name": [
+    "Rồng San Tiễn",
+    "Coral Arrow Dragon"
+   ],
+   "species": "DRG_027",
+   "tier": 2,
+   "from": "EVO_157",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#CE887D",
+   "accent": "#69B9AB"
+  },
+  {
+   "id": "EVO_161",
+   "name": [
+    "Rồng San Ngọc",
+    "Coral Pearl Dragon"
+   ],
+   "species": "DRG_027",
+   "tier": 2,
+   "from": "EVO_160",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#CE887D",
+   "accent": "#69B9AB"
+  },
+  {
+   "id": "EVO_164",
+   "name": [
+    "Rồng Triều Tiễn",
+    "Tide Arrow Dragon"
+   ],
+   "species": "DRG_028",
+   "tier": 2,
+   "from": "EVO_163",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#367E9B",
+   "accent": "#D0E9E9"
+  },
+  {
+   "id": "EVO_167",
+   "name": [
+    "Rồng Triều Hộ",
+    "Tide Guard Dragon"
+   ],
+   "species": "DRG_028",
+   "tier": 2,
+   "from": "EVO_166",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#367E9B",
+   "accent": "#D0E9E9"
+  },
+  {
+   "id": "EVO_170",
+   "name": [
+    "Rồng Hàn Tiễn",
+    "Frostsea Arrow Dragon"
+   ],
+   "species": "DRG_029",
+   "tier": 2,
+   "from": "EVO_169",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#80AFC7",
+   "accent": "#E3F2F4"
+  },
+  {
+   "id": "EVO_173",
+   "name": [
+    "Rồng Hàn Ngọc",
+    "Frostsea Pearl Dragon"
+   ],
+   "species": "DRG_029",
+   "tier": 2,
+   "from": "EVO_172",
+   "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#80AFC7",
+   "accent": "#E3F2F4"
+  },
+  {
+   "id": "EVO_176",
+   "name": [
+    "Rồng Vực Tiễn",
+    "Abyss Arrow Dragon"
+   ],
+   "species": "DRG_030",
+   "tier": 2,
+   "from": "EVO_175",
+   "branch": "assault",
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#37465E",
+   "accent": "#77B5C3"
+  },
+  {
+   "id": "EVO_179",
+   "name": [
+    "Rồng Vực Hộ",
+    "Abyss Guard Dragon"
+   ],
+   "species": "DRG_030",
+   "tier": 2,
+   "from": "EVO_178",
+   "branch": "guardian",
    "gains": {
     "hp": 10,
     "atk": 6,

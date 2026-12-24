@@ -285,7 +285,7 @@ func _prerequisite(id: String, level: int, state: IslandState) -> Control:
 	var met: bool = state.research.level_of(id) >= level
 	var line: HBoxContainer = UiKit.row(8)
 	line.add_child(Glyph.new("check" if met else "lock", Palette.MOSS if met else Palette.PLANK, 28))
-	var words: Label = UiKit.trimmed(UiKit.label(I18n.t("ui.research.needs", {"name": ResearchRules.name_of(id), "n": str(level)}), "SoftLabel" if met else "ErrorLabel"))
+	var words: Label = UiKit.paragraph(I18n.t("ui.research.needs", {"name": ResearchRules.name_of(id), "n": str(level)}), "SoftLabel" if met else "ErrorLabel")
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(words)
 	return UiKit.cell(line, _pick.bind(id), false, 8)

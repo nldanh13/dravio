@@ -20,6 +20,15 @@ func test_offer_only_creates_the_button_it_shows() -> void:
 	_check_action(tab, dragon, state, "ui.evo.start", true)
 	state.evolution = EvolutionRules.Running.new()
 	_check_action(tab, dragon, state, "ui.queue.add", true)
+	# Bậc hai có lối tắt thứ ba khi đủ cấp rồng nhưng còn thiếu cấp kỹ năng.
+	state.evolution = null
+	dragon.form = EvolutionRules.branches(dragon.species_id)[0].id
+	dragon.level = 30
+	_check_action(tab, dragon, state, "ui.dprof.tab.skills", false)
+	var skill := DragonState.Skill.new()
+	skill.level = 3
+	dragon.skills.append(skill)
+	_check_action(tab, dragon, state, "ui.evo.start", true)
 	window.free()
 	Session.state = previous
 
@@ -27,7 +36,7 @@ func test_offer_only_creates_the_button_it_shows() -> void:
 func _check_action(tab: DragonEvolveTab, dragon: DragonState, state: IslandState, key: String, disabled: bool) -> void:
 	var before: int = Node.get_orphan_node_ids().size()
 	var main := VBoxContainer.new()
-	tab._offer(main, dragon, EvolutionRules.branches(dragon.species_id)[0], state)
+	tab._offer(main, dragon, EvolutionRules.choices(dragon)[0], state)
 	var actions: Array[Node] = main.find_children("*", "Button", true, false)
 	equal(actions.size(), 1, key + " visible actions")
 	if actions.size() == 1:

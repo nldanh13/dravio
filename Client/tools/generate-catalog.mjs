@@ -6,6 +6,7 @@
 //   node Client/tools/generate-catalog.mjs --write   ghi lại tệp
 import { readFileSync, writeFileSync } from 'node:fs';
 import { loadCatalog } from '../../GameData/resolve-implementation.mjs';
+import { battleReactions, battleStatuses } from '../../Backend/Shared/tools/battle-statuses.mjs';
 import { APPLIED_SPECIALIZATIONS, playable } from '../../Backend/Shared/tools/research-applied.mjs';
 
 const locale = file => JSON.parse(readFileSync(new URL('../../GameData/localization/' + file, import.meta.url), 'utf8')).locales;
@@ -18,7 +19,9 @@ const text = key => {
 const data = id => loadCatalog(id).data;
 const strings = JSON.parse(readFileSync(new URL('../data/strings.json', import.meta.url), 'utf8'));
 const source = name => JSON.parse(readFileSync(new URL('../../GameData/GCD-1.0/' + name, import.meta.url), 'utf8')).data;
-const evolutions = source('evolutions.json').filter(e => e.tier === 'E1'), dragons = data('dragons');
+// Hai bậc đầu đã được duyệt với hình tạm; các bậc sau chờ duyệt.
+const EVOLUTION_TIERS = ['E1', 'E2'];
+const evolutions = source('evolutions.json').filter(e => EVOLUTION_TIERS.includes(e.tier)).sort((a, b) => EVOLUTION_TIERS.indexOf(a.tier) - EVOLUTION_TIERS.indexOf(b.tier)), dragons = data('dragons');
 const isP1 = row => row.feature === 'P1';
 const cost = o => Object.fromEntries(Object.entries(o ?? {}).filter(([, v]) => v > 0));
 const reward = r => ({
@@ -185,8 +188,12 @@ const catalog = {
   },
   rules: {
     evolution: {
-      hq: evolutions[0].required_hq, level: evolutions[0].required_level, cost: { food: evolutions[0].cost.food, gold: evolutions[0].cost.gold },
-      seconds: evolutions[0].seconds, cap: evolutions[0].level_cap_bonus, attempts: source('evolution_rules.json').base_attempts,
+      tiers: EVOLUTION_TIERS.map(tier => {
+        const e = evolutions.find(e => e.tier === tier);
+        return { hq: e.required_hq, level: e.required_level, age: ['juvenile', 'adult'].indexOf(e.required_age) + 1, skill: e.required_skill_level,
+          cost: Object.fromEntries(Object.entries(e.cost).filter(([, amount]) => amount > 0)), seconds: e.seconds };
+      }),
+      cap: evolutions[0].level_cap_bonus, attempts: source('evolution_rules.json').base_attempts,
       caps: progression.rarity_level_cap,
     },
     rarities: gear.rarity_order,
@@ -245,20 +252,23 @@ const catalog = {
     exp: rules.mastery_exp_to_level, bonus: rules.mastery_bonus_percent, base: rules.mastery_individual_cap.base, max: rules.mastery_individual_cap.max,
     win: rules.mastery_xp_per_battle.win, loss: rules.mastery_xp_per_battle.loss, synergy: [0, 0, 2, 3, 4, 5].map(n => n && rules.team_synergy_pct[n]),
   }))(data('element_rules')),
+  battle_statuses: battleStatuses(data('elements'), data('statuses')),
+  battle_reactions: battleReactions(data('element_rules')),
   layouts: { hq: source('island_rules.json').layout_slots_unlock_hq, cooldown: source('island_rules.json').layout_switch_cooldown_seconds },
   // Chờ mở trong manifest nên đọc thẳng tệp nguồn; máy chủ chỉ bán khi có cờ.
   decorations: source('decorations.json').map(d => {
     if (strings['ui.decor.name.' + d.id]?.[0] !== d.name_vi) throw Error('Name of ' + d.id);
     return { id: d.id, size: d.footprint[0], gold: d.cost.gold, hq: d.unlock_hq };
   }),
-  // Bậc đầu của tiến hóa; các bậc sau chờ duyệt. Tốc độ chưa dùng trong trận nên không kể, để không hứa điều chưa có.
+  // Tốc độ chưa dùng trong trận nên không kể, để không hứa điều chưa có.
   evolutions: evolutions.map(e => {
-    const look = source('evolution_visuals.json').find(v => v.id === e.id), locus = genetics.potential_loci.indexOf(e.required_gene.locus);
+    const look = source('evolution_visuals.json').find(v => v.id === e.id), tier = EVOLUTION_TIERS.indexOf(e.tier) + 1;
     if (strings['ui.evo.name.' + e.id]?.[0] !== e.name_vi) throw Error('Name of ' + e.id);
     return {
-      id: e.id, name: strings['ui.evo.name.' + e.id], species: e.species_id, branch: e.branch, gene: e.required_gene.locus, least: e.required_gene.min,
-      // Tiềm năng của loài, cho rồng không có bố mẹ.
-      base: dragons.find(d => d.id === e.species_id).genome_baseline[locus],
+      id: e.id, name: strings['ui.evo.name.' + e.id], species: e.species_id, tier, from: tier === 1 ? '' : e.from_id, branch: e.branch,
+      // Chỉ bậc đầu đòi tiềm năng. base là tiềm năng của loài, cho rồng không có bố mẹ.
+      ...(e.required_gene && { gene: e.required_gene.locus, least: e.required_gene.min,
+        base: dragons.find(d => d.id === e.species_id).genome_baseline[genetics.potential_loci.indexOf(e.required_gene.locus)] }),
       gains: { hp: e.stat_bonus_pct.hp, atk: e.stat_bonus_pct.atk, def: e.stat_bonus_pct.def }, tint: look.palette.base, accent: look.palette.accent,
     };
   }),

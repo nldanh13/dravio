@@ -80,7 +80,7 @@ func _set_tab(id: String) -> void:
 
 func _grid(columns: int) -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = columns
+	grid.columns = UiKit.columns(columns)
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	return grid

@@ -80,13 +80,14 @@ func number(value: int) -> String:
 
 
 ## Số trên HUD: dưới 10.000 đủ số; từ đó rút gọn K, M và làm tròn xuống một chữ số thập phân.
-func compact(value: int) -> String:
-	if absi(value) < 10000:
+## Chỗ hẹp thì hạ [param from] để rút gọn sớm hơn, và tắt [param decimal] để bỏ phần lẻ.
+func compact(value: int, from: int = 10000, decimal: bool = true) -> String:
+	if absi(value) < from:
 		return number(value)
 	var unit: int = 1000000 if absi(value) >= 1000000 else 1000
 	var tenths: int = absi(value) / (unit / 10)
 	var out: String = number(tenths / 10)
-	if tenths % 10 != 0:
+	if decimal and tenths % 10 != 0:
 		out += ("," if locale == "vi" else ".") + str(tenths % 10)
 	return ("-" if value < 0 else "") + out + ("M" if unit == 1000000 else "K")
 

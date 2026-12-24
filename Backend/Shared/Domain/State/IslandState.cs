@@ -282,6 +282,8 @@ namespace Dravio.Domain.State
         public bool EventsEnabled { get; internal set; }
         public Decorations Decor { get; internal set; } = new Decorations();
         public Layouts Layouts { get; internal set; } = new Layouts();
+        /// <summary>Whether elemental hits leave statuses and set off reactions on this server. Not saved.</summary>
+        public bool StatusesEnabled { get; internal set; }
         public Mastery Mastery { get; internal set; } = new Mastery();
         public Land Land { get; internal set; } = new Land();
         public AutoFeed Feeding { get; internal set; } = new AutoFeed();

@@ -272,6 +272,10 @@ func test_stats_after_an_evolution() -> void:
 	equal(StatRules.evolved(dragon, node, "atk"), 110 + node.gains["atk"], "the form counts over the body, not the gear")
 	dragon.form = node.id
 	equal(StatRules.evolved(dragon, node, "atk"), -1, "it already has its form")
+	dragon.stats.body["atk"] = 100 + node.gains["atk"]
+	dragon.stats.atk = 110 + node.gains["atk"]
+	var next: Catalog.Evolution = EvolutionRules.following(node.id)
+	equal(StatRules.evolved(dragon, next, "atk"), 110 + node.gains["atk"] + next.gains["atk"], "the second form counts over the first body")
 
 
 func test_gear() -> void:
