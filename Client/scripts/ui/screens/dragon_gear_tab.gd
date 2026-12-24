@@ -99,6 +99,8 @@ func _detail(side: VBoxContainer, dragon: DragonState, state: IslandState, item:
 	info.add_child(rarity)
 	var worn: GearState = GearRules.worn(state, dragon.id, def.slot)
 	info.add_child(UiKit.label(stat_text(def, item.enhance), "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	if I18n.has_key("ui.gear.about." + def.stat):
+		info.add_child(UiKit.centred(I18n.t("ui.gear.about." + def.stat), "SoftLabel"))
 	var gain: float = GearRules.gain(state, dragon.id, item)
 	if gain != 0.0 and worn != null:
 		var key: String = "ui.gear.stronger" if gain > 0.0 else "ui.gear.weaker"

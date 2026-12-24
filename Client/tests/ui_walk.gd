@@ -838,7 +838,7 @@ func _help_farm(farm: BuildingState) -> void:
 	await _wait(0.4)
 	await _shot("work_pick")
 	dragon = WorkRules.candidates(farm.id, Session.state)[0]
-	var promised: int = WorkRules.rate(farm, WorkRules.bonus(dragon), Session.state)
+	var promised: int = WorkRules.rate(farm, WorkRules.bonus(dragon, Session.state), Session.state)
 	await _press(I18n.t("ui.work.start"))
 	await _until(func() -> bool: return Session.state.work_posts.has(farm.id), "The dragon did not start")
 	var made: int = Session.state.building(farm.id).rate_per_hour_milli

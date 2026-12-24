@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Bùa có tác dụng thật
+
+- Sửa lỗi: bùa Sản lượng và bùa Tốc độ xây chế tạo được nhưng không làm gì. Giờ rồng đeo bùa giúp công trình hoặc giúp thợ thì được cộng đúng chỉ số của bùa, vẫn trong trần +50% sản xuất và +30% xây (D24.07, D24.15).
+- Đeo hoặc tháo lúc rồng đang làm thì sản lượng đổi ngay.
+- Hồ sơ rồng và màn Chế tạo nói bùa dùng để làm gì. Bùa Tốc độ ghi rõ hiện chưa có tác dụng, vì trận đấu chưa mô phỏng di chuyển.
+
 ## 24/12/2026 · Cuối tuần nghiên cứu
 
 - Thứ Bảy và Chủ nhật đầu mỗi tháng (giờ UTC), nghiên cứu bắt đầu lúc này xong nhanh hơn 20%. Số lấy từ `event_catalog.json`, cộng cùng các khoản giảm khác và vẫn chặn ở 70% (D12.38, D20.35).

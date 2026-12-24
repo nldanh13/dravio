@@ -55,18 +55,26 @@ namespace Dravio.Domain.State
 
         internal int Bonus(string building) => Posts.TryGetValue(building, out var post) ? post.Bonus : 0;
 
-        /// <summary>Hundredths of a percent: 10% a star, less while young, and its work skills, up to 50%; less while hungry.</summary>
-        public static int BonusOf(DragonState d) =>
-            Fed(d, Math.Min(MaxBonus, SkillTeaching.Work(d, "production_bonus_pct") + 1000 * Genome.Stars(d, "production") *
+        /// <summary>Hundredths of a percent: 10% a star, less while young, its work skills and its charm, up to 50%; less while hungry.</summary>
+        public static int BonusOf(IslandState s, DragonState d) =>
+            Fed(d, Math.Min(MaxBonus, SkillTeaching.Work(d, "production_bonus_pct") + Charm(s, d, "production_pct") + 1000 * Genome.Stars(d, "production") *
                 (d.Age == AgeStage.Baby ? Rules.BabyPercent : d.Age == AgeStage.Juvenile ? Rules.JuvenilePercent : 100) / 100));
 
-        /// <summary>Hundredths of a percent: 10% to 30% faster with its work skills (D24.07). Babies cannot build. <paramref name="fresh"/> is a new building.</summary>
-        public static int BuildBonusOf(DragonState d, bool fresh = false)
+        /// <summary>Hundredths of a percent: 10% to 30% faster with its work skills and its charm (D24.07). Babies cannot build. <paramref name="fresh"/> is a new building.</summary>
+        public static int BuildBonusOf(IslandState s, DragonState d, bool fresh = false)
         {
             int stars = Genome.Stars(d, "build");
             return d.Age == AgeStage.Baby ? 0
-                : Fed(d, Math.Min(MaxBuildBonus, SkillTeaching.Work(d, "build_bonus_pct", fresh) +
+                : Fed(d, Math.Min(MaxBuildBonus, SkillTeaching.Work(d, "build_bonus_pct", fresh) + Charm(s, d, "build_pct") +
                     (500 + 500 * stars) * (d.Age == AgeStage.Juvenile ? Rules.JuvenilePercent : 100) / 100));
+        }
+
+        /// <summary>Hundredths of a percent from the worn support gear (D05-Detail §9.1).</summary>
+        static int Charm(IslandState s, DragonState d, string stat)
+        {
+            var item = GearPresenter.Worn(s, d.Id, "support", GearCatalog.P1);
+            var def = GearCatalog.P1.Get(item?.DefId);
+            return def?.Stat == stat ? (int)Math.Round(100 * GearCatalog.Value(def, item.Enhance)) : 0;
         }
 
         static int Fed(DragonState d, int bonus) =>
@@ -125,7 +133,7 @@ namespace Dravio.Domain.State
             if (s.BuildJobOn(b.Id) == null) return "JOB_FINISHED";
             if (Pauses.ContainsKey(b.Id)) return "NO_BUILDER";
             if (d.Task != null || d.Evolving) return "DRAGON_BUSY";
-            if (d.Growth == null || d.Energy < AssignEnergy || d.Satiety < Rules.HungryBelow || BuildBonusOf(d) == 0) return "BIOLOGY_LOW";
+            if (d.Growth == null || d.Energy < AssignEnergy || d.Satiety < Rules.HungryBelow || BuildBonusOf(s, d) == 0) return "BIOLOGY_LOW";
             if (!Projects.ContainsKey(b.Id)) Projects[b.Id] = new WorkPost();
             Staff(s, b.Id, d, now);
             return null;
@@ -202,7 +210,7 @@ namespace Dravio.Domain.State
                     };
                 }
             }
-            if (post != null) post.Bonus = d == null ? 0 : BuildBonusOf(d, job.Kind == JobKind.Build);
+            if (post != null) post.Bonus = d == null ? 0 : BuildBonusOf(s, d, job.Kind == JobKind.Build);
             if (d == null) { job.EndAt = at + Up(left * 100, crew); return; }
             long shift = d.Task.EndAt - at, done = With(s, post.Bonus, crew, shift);
             long basis = 10000 + 100 * s.Research.Total("build_speed");
@@ -240,7 +248,7 @@ namespace Dravio.Domain.State
                 var d = s.Dragon(post.DragonId);
                 if (d != null && (d.Satiety < Rules.ConservationBelow || d.Task.EndAt <= at)) d = null;
                 d ??= Pick(s, true);
-                if (d?.Id == post.DragonId && (d == null || BuildBonusOf(d, s.BuildJobOn(id).Kind == JobKind.Build) == post.Bonus)) continue;
+                if (d?.Id == post.DragonId && (d == null || BuildBonusOf(s, d, s.BuildJobOn(id).Kind == JobKind.Build) == post.Bonus)) continue;
                 Staff(s, id, d, at);
                 changed = true;
             }
@@ -315,7 +323,7 @@ namespace Dravio.Domain.State
                     if (next != null) { Start(s, b, post, next, at); changed = true; }
                 }
                 d = s.Dragon(post.DragonId);
-                int bonus = d == null ? 0 : BonusOf(d);
+                int bonus = d == null ? 0 : BonusOf(s, d);
                 changed |= bonus != post.Bonus;
                 post.Bonus = bonus;
                 Retune(s, b, at);
@@ -333,7 +341,7 @@ namespace Dravio.Domain.State
             foreach (var d in s.Dragons)
             {
                 if (!Free(d) || d.Energy < Rules.RotateMin) continue;
-                int bonus = build ? BuildBonusOf(d) : BonusOf(d);
+                int bonus = build ? BuildBonusOf(s, d) : BonusOf(s, d);
                 if (bonus > most || best != null && bonus == most && d.Energy > best.Energy) (best, most) = (d, bonus);
             }
             return best;

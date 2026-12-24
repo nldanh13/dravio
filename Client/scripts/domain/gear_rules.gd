@@ -62,6 +62,15 @@ static func worn(state: IslandState, dragon_id: String, slot: String) -> GearSta
 	return null
 
 
+## Phần bùa đang mặc giúp việc trên đảo, phần trăm × 100.
+static func work_bonus(dragon: DragonState, stat: String, state: IslandState) -> int:
+	var item: GearState = worn(state, dragon.id, "support")
+	if item == null:
+		return 0
+	var def: Catalog.Gear = Catalog.p1().gear(item.def_id)
+	return roundi(value(def, item.enhance) * 100) if def.stat == stat else 0
+
+
 ## Chỉ số thêm hoặc bớt nếu đổi từ món đang mặc sang món này. Hai món cộng hai chỉ số khác nhau thì không so được: 0.
 static func gain(state: IslandState, dragon_id: String, item: GearState) -> float:
 	var def: Catalog.Gear = Catalog.p1().gear(item.def_id)

@@ -158,9 +158,9 @@ internal static class WorkforceTests
         p.Send(Workforce.RestEndpoint, "b");
         Require(p.S.Dragon("b").Task == null && p.Of("BLD_004").RatePerHourMilli == plain && p.S.Work.Posts.Count == 0, "called home");
         p.S.Dragon("a").Age = AgeStage.Juvenile;
-        Require(Workforce.BonusOf(p.S.Dragon("a")) == 2250, "three quarters");
+        Require(Workforce.BonusOf(p.S, p.S.Dragon("a")) == 2250, "three quarters");
         p.S.Dragon("a").Age = AgeStage.Baby;
-        Require(Workforce.BonusOf(p.S.Dragon("a")) == 1500, "half");
+        Require(Workforce.BonusOf(p.S, p.S.Dragon("a")) == 1500, "half");
         p.S.Dragon("a").Age = AgeStage.Adult;
         DemoGrowth.SetSatiety(p.S.Dragon("a"), 25);
         p.Assign("a", F);
@@ -435,7 +435,7 @@ internal static class WorkforceTests
         child.Reveal(c);
         c.Skills.Clear();
         int own = child.Potential[5];
-        Require(Workforce.BonusOf(c) == Math.Min(5000, 1000 * (1 + new[] { 2, 4, 6, 8 }.Count(most => own > most))), "it works with its own stars");
+        Require(Workforce.BonusOf(p.S, c) == Math.Min(5000, 1000 * (1 + new[] { 2, 4, 6, 8 }.Count(most => own > most))), "it works with its own stars");
         var battle = new DemoBattle(new BattleOutcome(), rules, 1);
         int health = battle.FormationStats(p.S, c).hp;
         child.Potential[0] = child.Potential[0] > 5 ? 0 : 10;
@@ -690,7 +690,7 @@ internal static class WorkforceTests
         p.S.Dragon("a").Age = AgeStage.Baby;
         Help("a", H, "BIOLOGY_LOW");
         p.S.Dragon("a").Age = AgeStage.Juvenile;
-        Require(Workforce.BuildBonusOf(p.S.Dragon("a")) == 1500, "young");
+        Require(Workforce.BuildBonusOf(p.S, p.S.Dragon("a")) == 1500, "young");
         p.S.Dragon("a").Age = AgeStage.Adult;
 
         // Three stars: 20% faster until tired after 13 h 20 min, then the builders alone (D04.22).
@@ -865,17 +865,36 @@ internal static class WorkforceTests
         Prepare(p.S, Start);
         var a = p.S.Dragon("a");
         a.Skills.Clear();
-        int make = Workforce.BonusOf(a), build = Workforce.BuildBonusOf(a);
+        int make = Workforce.BonusOf(p.S, a), build = Workforce.BuildBonusOf(p.S, a);
         void Has(string skill, int level, int slot) => a.Skills.Add(new DragonSkill { Id = skill, Level = level, Slot = slot });
         Has("SKL_006", 5, 0);
         Has("SKL_007", 1, 0);
-        Require(Workforce.BonusOf(a) == make && Workforce.BuildBonusOf(a) == build, "only equipped skills count");
+        Require(Workforce.BonusOf(p.S, a) == make && Workforce.BuildBonusOf(p.S, a) == build, "only equipped skills count");
         foreach (var skill in a.Skills) skill.Slot = 1;
-        Require(Workforce.BonusOf(a) == make + 1000 && Workforce.BuildBonusOf(a) == build + 500, "work skills");
+        Require(Workforce.BonusOf(p.S, a) == make + 1000 && Workforce.BuildBonusOf(p.S, a) == build + 500, "work skills");
         Has("SKL_047", 1, 2);
-        Require(Workforce.BuildBonusOf(a) == Math.Min(3000, build + 1300) && Workforce.BuildBonusOf(a, true) == build + 500, "new buildings and the cap");
+        Require(Workforce.BuildBonusOf(p.S, a) == Math.Min(3000, build + 1300) && Workforce.BuildBonusOf(p.S, a, true) == build + 500, "new buildings and the cap");
         Has("SKL_006", 5, 3); Has("SKL_006", 5, 4); // more than a real dragon can have
-        Require(Workforce.BonusOf(a) == 5000, "never above half");
+        Require(Workforce.BonusOf(p.S, a) == 5000, "never above half");
+
+        a.Skills.Clear();
+        a.Level = 30;
+        foreach (string charm in new[] { "GEA_006", "GEA_009" }) p.S.Gear.Add(new GearState { Id = charm, DefId = charm, Enhance = 5 });
+        void Wear(string charm) => p.Send(GearPresenter.EquipEndpoint, null, $"dragon_id=a&gear_id={charm}&slot=support");
+        Require(Workforce.BonusOf(p.S, a) == make, "a charm in the bag does nothing");
+        p.Assign("a", p.Of("BLD_004").Id);
+        long rate = p.Of("BLD_004").RatePerHourMilli;
+        Wear("GEA_006");
+        a = p.S.Dragon("a");
+        Require(Workforce.BonusOf(p.S, a) == make + 390 && Workforce.BuildBonusOf(p.S, a) == build, "3% and 30% of that");
+        Require(p.Of("BLD_004").RatePerHourMilli > rate, "the farm notices at once");
+        Wear("GEA_009");
+        a = p.S.Dragon("a");
+        Require(Workforce.BonusOf(p.S, a) == make && Workforce.BuildBonusOf(p.S, a) == build + 390 && p.Of("BLD_004").RatePerHourMilli == rate, "the other charm helps builders");
+        p.Send(GearPresenter.UnequipEndpoint, null, "dragon_id=a&slot=support");
+        p.Send(Workforce.RestEndpoint, "a");
+        a = p.S.Dragon("a");
+        Has("SKL_006", 5, 1);
 
         // Taking the skill off while the dragon works changes the farm at once.
         a.Skills.RemoveRange(1, a.Skills.Count - 1);

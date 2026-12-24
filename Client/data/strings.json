@@ -3283,6 +3283,18 @@
   "Chưa thể chơi",
   "Can't play yet"
  ],
+ "ui.gear.about.build_pct": [
+  "Giúp thợ xây nhanh hơn khi rồng phụ việc",
+  "Builders work faster while this dragon helps"
+ ],
+ "ui.gear.about.production_pct": [
+  "Thêm sản lượng khi rồng giúp công trình",
+  "More output while this dragon helps a building"
+ ],
+ "ui.gear.about.speed": [
+  "Hiện chưa có tác dụng",
+  "No effect yet"
+ ],
  "ui.gear.col.chosen": [
   "Món chọn",
   "Selected"
