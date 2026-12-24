@@ -13,6 +13,14 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Rồng có việc để làm trên đảo
+
+- Rồng đang giúp sản xuất, giúp xây hay chăm Tâm đảo thì đi tới công trình ấy và làm việc ở đó. Kho đầy thì đứng chờ. Gọi về thì đi bộ về quanh tổ.
+- Rồng rảnh đi dạo xa hơn, vòng qua nhà cửa, cây cối, trang trí và thích đi trên đường đã lát. Thỉnh thoảng nằm nghỉ, nhảy chơi, hoặc sang chào một con đang rảnh.
+- Rồng mệt, đói lả hoặc đang tiến hóa thì nằm ngủ. Ban đêm theo giờ máy chủ, con còn dưới 60 năng lượng cũng ngủ.
+- Thêm hai chuyển động ngủ và làm việc cho cả sáu bộ xương; rồng biết chớp mắt và nhắm mắt.
+- Chỉ để nhìn (AN03): máy chủ, chỉ số và tốc độ hồi không đổi. Giảm chuyển động thì rồng hiện thẳng ở đúng chỗ, không đi. Trời trên đảo chưa tối đi vào ban đêm.
+
 ## 24/12/2026 · Gen ngoại hình hiện trên thân rồng
 
 - Mười gen ngoại hình trước đây chỉ là chữ, nay vẽ thẳng lên rồng ở đảo, hồ sơ và trận đấu: màu da, màu bụng, màu mắt, hoa văn sườn, hoa văn cổ và đuôi, vảy nổi, vảy viền màu, sừng dài hơn, chót đuôi to hơn, ánh sáng nhẹ lúc thong thả. Hai bảng màu cùng hiện thì rồng có yên màu dọc lưng và khoang ngang bụng.

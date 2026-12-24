@@ -17,6 +17,7 @@ const WELCOME_DELAY: float = 0.8
 
 var _buildings: Dictionary[String, BuildingView] = {}
 var _dragons: Dictionary[String, DragonView] = {}
+var _paths: IslandPaths = IslandPaths.new()
 var _tutorial_spot: Node3D
 var _step: TutorialFlow.Step
 var _veil: StormVeil = StormVeil.new()
@@ -288,6 +289,9 @@ func _on_bubble_due() -> void:
 
 
 func _sync_dragons(state: IslandState) -> void:
+	if _paths.refresh(state):
+		for id: String in _dragons:
+			_dragons[id].reroute()
 	for id: String in _dragons.keys():
 		if state.dragon(id) == null or ExpeditionRules.is_away(state.dragon(id)):
 			_dragons[id].queue_free()
@@ -300,20 +304,32 @@ func _sync_dragons(state: IslandState) -> void:
 			_dragons[id].queue_free()
 		_dragons.clear()
 		_nest_cell = cell
+	# Số rồng đã có chỗ ở mỗi công trình.
+	var crews: Dictionary[String, int] = {}
 	for i: int in state.dragons.size():
 		var dragon: DragonState = state.dragons[i]
 		# Rồng đi xa thì không còn trên đảo.
 		if ExpeditionRules.is_away(dragon):
 			continue
+		var mood: MoodRules.Mood = MoodRules.of(dragon, Session.server_now()) if state.account.tutorial_done else MoodRules.Mood.FREE
+		var job: String = dragon.task.building_id if state.account.tutorial_done and MoodRules.is_posted(dragon) else ""
+		var post: Vector3 = Vector3.INF
+		if not job.is_empty():
+			post = _paths.post(job, crews.get(job, 0))
+			crews[job] = crews.get(job, 0) + 1
+		if post == Vector3.INF:
+			job = ""
+			post = Vector3.ZERO
 		if _dragons.has(dragon.id):
 			_dragons[dragon.id].roaming = state.account.tutorial_done
-			_dragons[dragon.id].refresh(dragon)
+			_dragons[dragon.id].refresh(dragon, mood, job, post)
 			continue
 		# Đứng bên trái tổ, hai hàng, để không khuất sau Nhà chính.
 		var corner: Vector2 = Vector2(nest.x, nest.y) if nest != null else Vector2(31, 39)
 		var home: Vector3 = Vector3(corner.x - 1.6 - (i / 2) * 2.2, 0, -(corner.y + 1.8 - (i % 2) * 2.4))
-		var view: DragonView = DragonView.new(dragon, home)
+		var view: DragonView = DragonView.new(dragon, home, _paths, _dragons)
 		view.roaming = state.account.tutorial_done
+		view.refresh(dragon, mood, job, post)
 		_dragons[dragon.id] = view
 		_objects.add_child(view)
 

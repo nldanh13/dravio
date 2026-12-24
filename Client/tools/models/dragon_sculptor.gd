@@ -231,12 +231,21 @@ func _head_skin() -> void:
 
 
 func _face() -> void:
-	builder.bone = bone("head")
+	var eyes: int = _bone("eyes", "head", _on_head(0, 0.09, 0.0))
+	var lids: int = _bone("lids", "head", _on_head(0, 0.09, 0.0))
 	var size: float = _head.basis.x.length()
 	for side: float in [-1.0, 1.0]:
 		var out: Vector3 = (_head.basis * Vector3(side * 0.34, 0.24, 1)).normalized()
 		var spot: Vector3 = _skin.surface(_on_head(side * 0.185, 0.085, 0.0) + out * 0.7, out)
 		var look: Basis = _facing(out)
+		builder.bone = lids
+		var lash: PackedVector3Array = []
+		for i: int in 4:
+			var bow: float = i / 1.5 - 1.0
+			var at: Vector3 = spot + (look.x * bow * 0.095 + look.y * (bow * bow * 0.045 - 0.05)) * size
+			lash.append(_skin.surface(at + out * 0.3, out) + out * 0.012)
+		builder.tube(lash, [0.004, 0.016, 0.016, 0.004], PUPIL, PUPIL, 3)
+		builder.bone = eyes
 		builder.dome(WHITE, spot - out * 0.03 * size, Vector3(0.125, 0.150, 0.062) * size, look, 14, 3)
 		builder.zone = 0.25
 		builder.dome(_spec.horn_color.lerp(Color("6b3f22"), 0.72), spot + out * 0.010 * size - look.x * side * 0.014, Vector3(0.096, 0.122, 0.036) * size, look, 12)
@@ -244,6 +253,7 @@ func _face() -> void:
 		builder.dome(PUPIL, spot + out * 0.018 * size - look.x * side * 0.016, Vector3(0.072, 0.096, 0.036) * size, look, 12)
 		builder.dome(Color.WHITE, spot + out * 0.046 * size - look.x * 0.028 + look.y * 0.045, Vector3(0.034, 0.038, 0.014) * size, look, 7, 1)
 		builder.dome(Color.WHITE, spot + out * 0.046 * size + look.x * 0.022 - look.y * 0.034, Vector3(0.016, 0.018, 0.010) * size, look, 6, 1)
+	builder.bone = bone("head")
 	if _spec.beak:
 		var beak: Color = _spec.horn_color.lerp(Color("f0a43c"), 0.5)
 		builder.tube([_on_head(0, -0.04, 0.27), _on_head(0, -0.055, 0.40), _on_head(0, -0.13, 0.50)], [0.115 * size, 0.085 * size, 0.0], beak, beak.darkened(0.08), 8, 0.8)
@@ -270,12 +280,12 @@ func _horns() -> void:
 	var color: Color = _spec.horn_color
 	var tip: Color = color.lightened(0.22)
 	if _spec.horn == Specs.Horn.MUSHROOM:
-		builder.ellipsoid(Color("f7e6da"), _on_head(0, 0.31, -0.10), Vector3(0.36, 0.07, 0.34) * size, _head.basis.orthonormalized(), 12, 3)
-		builder.ellipsoid(color, _on_head(0, 0.36, -0.12), Vector3(0.45, 0.24, 0.41) * size, _head.basis.orthonormalized(), 14, 5)
+		builder.ellipsoid(Color("f7e6da"), _on_head(0, 0.31, -0.10), Vector3(0.36, 0.07, 0.34) * size, _head.basis.orthonormalized(), 8, 3)
+		builder.ellipsoid(color, _on_head(0, 0.36, -0.12), Vector3(0.45, 0.24, 0.41) * size, _head.basis.orthonormalized(), 13, 5)
 		for dot: Vector3 in [Vector3(0, 0.33, 0.95), Vector3(0.62, 0.55, 0.55), Vector3(-0.62, 0.6, 0.5), Vector3(0.1, 1, 0.12), Vector3(-0.85, 0.35, -0.2), Vector3(0.8, 0.4, -0.35), Vector3(-0.25, 0.8, -0.55), Vector3(0.35, 0.5, -0.85)]:
 			var out: Vector3 = dot.normalized()
 			var place: Vector3 = _on_head(out.x * 0.445, 0.36 + out.y * 0.235, -0.12 + out.z * 0.405)
-			builder.dome(Color("fff1e4"), place, Vector3(0.085, 0.085, 0.018) * size, _facing((_head.basis * Vector3(out.x / 0.45, out.y / 0.24, out.z / 0.41)).normalized()), 8)
+			builder.dome(Color("fff1e4"), place, Vector3(0.085, 0.085, 0.018) * size, _facing((_head.basis * Vector3(out.x / 0.45, out.y / 0.24, out.z / 0.41)).normalized()), 7)
 		return
 	if _spec.horn == Specs.Horn.NONE:
 		for i: int in 7:
