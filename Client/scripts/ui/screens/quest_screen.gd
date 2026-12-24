@@ -16,7 +16,7 @@ const ICONS: Dictionary[String, String] = {
 }
 const TODO_ICONS: Dictionary[TodoRules.Kind, String] = {
 	TodoRules.Kind.STORM: "icon.element.ice", TodoRules.Kind.HARVEST: "icon.res.gold", TodoRules.Kind.FEED: "icon.res.food", TodoRules.Kind.HATCH_READY: "icon.hud.dragons",
-	TodoRules.Kind.QUEST: "icon.hud.quest", TodoRules.Kind.BUILDER: "icon.hud.build", TodoRules.Kind.RESEARCH: "portrait.building.BLD_009", TodoRules.Kind.HATCH: "icon.hud.dragons",
+	TodoRules.Kind.QUEST: "icon.hud.quest", TodoRules.Kind.JOURNEY: "icon.hud.quest", TodoRules.Kind.BUILDER: "icon.hud.build", TodoRules.Kind.RESEARCH: "portrait.building.BLD_009", TodoRules.Kind.HATCH: "icon.hud.dragons",
 	TodoRules.Kind.PVE: "icon.hud.pve", TodoRules.Kind.EXPEDITION: "icon.hud.world", TodoRules.Kind.MAIL: "icon.hud.mail",
 }
 ## Màn có việc của nhiệm vụ. Việc xây, nâng và thu hoạch dẫn tới công trình, xem [method _go].
@@ -86,11 +86,47 @@ func _todo_row(item: TodoRules.Item, state: IslandState, first: bool) -> Control
 	if not item.detail.is_empty():
 		info.add_child(UiKit.trimmed(UiKit.label(item.detail, "SoftLabel")))
 	content.add_child(info)
+	if item.kind == TodoRules.Kind.JOURNEY:
+		return _journey_row(content, info, state, first)
 	var action: Button = UiKit.button(I18n.t(_todo_verb(item.kind)), _do.bind(item), "PrimaryButton" if first else "")
 	content.add_child(UiKit.flexible(action, 260 if first else 220))
 	action.size_flags_horizontal = Control.SIZE_FILL
 	action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return UiKit.panel("ReadyPanel" if item.is_urgent() else "CardPanel", content)
+
+
+## Bước hành trình có thêm phần thưởng; đang dọn cây thì chỉ còn chờ.
+func _journey_row(content: HBoxContainer, info: VBoxContainer, state: IslandState, first: bool) -> Control:
+	var step: Catalog.JourneyStep = JourneyRules.current(state)
+	if step.builder > 0:
+		info.add_child(UiKit.label(I18n.t("ui.journey.builder", {"n": str(step.builder)}), "NumberLabel"))
+	elif step.rewards.is_empty():
+		info.add_child(UiKit.label(I18n.t("ui.journey.egg"), "NumberLabel"))
+	else:
+		info.add_child(UiKit.rewards(step.rewards))
+	if step.event != JourneyRules.STARTER_PATH or JourneyRules.clearing_until(state) == 0:
+		var command: String = JourneyRules.starter_action(step, state)
+		var verb: String = "ui.quest.go" if command.is_empty() else "ui.journey.pave" if command == JourneyRules.ROAD else "ui.journey.clear"
+		var action: Button = UiKit.button(I18n.t(verb), _follow.bind(step), "PrimaryButton" if first else "")
+		action.disabled = not command.is_empty() and state.balance("gold") < JourneyRules.PRICE
+		content.add_child(UiKit.flexible(action, 260 if first else 220))
+		action.size_flags_horizontal = Control.SIZE_FILL
+		action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return UiKit.panel("CardPanel", content)
+
+
+func _follow(step: Catalog.JourneyStep) -> void:
+	var command: String = JourneyRules.starter_action(step, Session.state)
+	if not command.is_empty():
+		Session.send(command)
+	elif step.event == JourneyRules.SECOND_EGG:
+		Router.open("hatch")
+	else:
+		var building: BuildingState = Session.state.building_of_type(JourneyRules.BUILDINGS.get(step.event, IslandState.HQ))
+		if building != null:
+			building_wanted.emit(building.id)
+		else:
+			Router.open("build")
 
 
 static func _todo_verb(kind: TodoRules.Kind) -> String:

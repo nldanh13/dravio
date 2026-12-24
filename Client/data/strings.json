@@ -3555,6 +3555,46 @@
   "1 trứng phổ thông",
   "1 common egg"
  ],
+ "ui.journey.goal.TUT_017": [
+  "Thu hoạch nông trại lần 2",
+  "Harvest the Farm again"
+ ],
+ "ui.journey.goal.TUT_018": [
+  "Lát 5 ô đường, dọn cây đổ",
+  "Pave 5 tiles, clear a fallen tree"
+ ],
+ "ui.journey.goal.TUT_019": [
+  "Xây Xưởng gỗ",
+  "Build a Lumber Mill"
+ ],
+ "ui.journey.goal.TUT_020": [
+  "Xây Mỏ đá",
+  "Build a Stone Quarry"
+ ],
+ "ui.journey.goal.TUT_021": [
+  "Để Rồng Mộc giúp một việc xây",
+  "Let your Woodland Dragon help a build"
+ ],
+ "ui.journey.goal.TUT_022": [
+  "Ấp quả trứng thứ hai",
+  "Hatch your second egg"
+ ],
+ "ui.journey.goal.TUT_023": [
+  "Nâng Nhà chính lên cấp 2",
+  "Upgrade the Main Hall to level 2"
+ ],
+ "ui.journey.goal.TUT_024": [
+  "Xây Kho cơ bản",
+  "Build a Warehouse"
+ ],
+ "ui.journey.goal.TUT_025": [
+  "Nâng Nhà chính lên cấp 3",
+  "Upgrade the Main Hall to level 3"
+ ],
+ "ui.journey.goal.TUT_026": [
+  "Nâng Nhà chính lên cấp 4",
+  "Upgrade the Main Hall to level 4"
+ ],
  "ui.journey.hq": [
   "Nâng Nhà chính lên cấp {n}",
   "Upgrade the Main Hall to level {n}"

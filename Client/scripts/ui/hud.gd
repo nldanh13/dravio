@@ -159,6 +159,9 @@ func set_bottom_visible(on: bool) -> void:
 
 
 func _goal_line(state: IslandState) -> String:
+	var step: Catalog.JourneyStep = JourneyRules.current(state)
+	if step != null:
+		return JourneyRules.title(step)
 	for tab: String in ["main", "daily"]:
 		var list: Array[Catalog.Quest] = QuestRules.visible(tab, state)
 		if not list.is_empty():

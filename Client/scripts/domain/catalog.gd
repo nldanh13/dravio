@@ -122,6 +122,15 @@ class Quest extends RefCounted:
 	var name: Text2
 	var rewards: Array[Reward] = []
 
+## Một bước của Hành trình đầu tiên.
+class JourneyStep extends RefCounted:
+	var id: String = ""
+	var number: int = 0
+	var event: String = ""
+	var rewards: Array[Reward] = []
+	## Thợ xây thứ mấy được mở, 0 nếu không.
+	var builder: int = 0
+
 ## Một chuỗi thành tựu cùng loại; mỗi mốc là một bậc.
 class Achievement extends RefCounted:
 	var event: String = ""
@@ -136,6 +145,7 @@ var families: Array[Family] = []
 var items: Array[Item] = []
 var recipes: Array[Recipe] = []
 var achievements: Array[Achievement] = []
+var journey: Array[JourneyStep] = []
 ## Hằng số luật ấp, lai, kỹ năng, trang bị. Các lớp *Rules đọc, màn hình không đọc thẳng.
 var rules: Dictionary = {}
 var _species: Dictionary[String, Species] = {}
@@ -217,6 +227,14 @@ func _init() -> void:
 		quest.name = _name(row)
 		quest.rewards = read_rewards(row["reward"])
 		quests.append(quest)
+	for row: Dictionary in root["journey"]:
+		var step: JourneyStep = JourneyStep.new()
+		step.id = str(row["id"])
+		step.number = journey.size() + 1
+		step.event = str(row["event"])
+		step.rewards = read_rewards(row["reward"])
+		step.builder = to_int(row["builder"])
+		journey.append(step)
 
 
 func building(type_id: String) -> Building:

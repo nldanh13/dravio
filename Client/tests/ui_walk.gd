@@ -177,6 +177,7 @@ func _pve() -> void:
 	Settings.battle_speed = 1
 	await _leader()
 	await _todo()
+	await _journey()
 	Router.open("pve")
 	await _wait(0.4)
 	await _shot("pve_map")
@@ -275,6 +276,43 @@ func _todo() -> void:
 	var card: BottomCard = _find(func(node: Node) -> bool: return node is BottomCard)
 	card.close()
 	await _wait(0.2)
+
+
+## Hành trình đầu tiên: thu hoạch đã xong bước một; lát đường rồi dọn cây đổ, thưởng về sau 30 giây.
+func _journey() -> void:
+	var step: Catalog.JourneyStep = JourneyRules.current(Session.state)
+	if step.event != JourneyRules.STARTER_PATH:
+		_fail("The journey should be at its second goal, not " + step.event)
+		return
+	Router.open("quests")
+	await _wait(0.3)
+	await _shot("journey_road")
+	await _press(I18n.t("ui.journey.pave"))
+	await _until(func() -> bool: return JourneyRules.road_cells(Session.state).size() == 5, "The road was not paved")
+	var tree: Vector2i = JourneyRules.tree_cell(Session.state)
+	var farm: Catalog.Building = Catalog.p1().building(IslandState.FARM)
+	if BuildRules.can_place(farm, tree, Session.state) or BuildRules.can_place(farm, JourneyRules.road_cells(Session.state)[0], Session.state):
+		_fail("Nothing can be built on the road or the fallen tree")
+	Router.clear()
+	get_viewport().get_camera_3d().call("focus_on", Vector3(tree.x - 2, 0, -tree.y), 26.0)
+	await _wait(1.0)
+	await _shot("journey_tree")
+	Router.open("quests")
+	await _wait(0.3)
+	var wood: int = Session.state.balance("wood")
+	await _press(I18n.t("ui.journey.clear"))
+	await _until(func() -> bool: return JourneyRules.clearing_until(Session.state) > 0, "Nobody is clearing the tree")
+	await _wait(0.3)
+	await _shot("journey_clearing")
+	await _wait(31.0)
+	await _until(func() -> bool: return Session.state.account.tutorial_flags.has(JourneyRules.STARTER_PATH), "The tree is still there")
+	if Session.state.balance("wood") != wood + 200:
+		_fail("The tree and the goal should give 200 wood")
+	await _wait(0.3)
+	await _shot("journey_next")
+	Router.clear()
+	await _wait(0.6)
+	await _shot("journey_done")
 
 
 ## Giả như máy này mở đảo lần cuối năm giờ trước, rồi đóng hộp chào và xem số tài nguyên.

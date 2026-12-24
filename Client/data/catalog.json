@@ -9944,5 +9944,126 @@
     "egg": ""
    }
   }
+ ],
+ "journey": [
+  {
+   "id": "TUT_017",
+   "event": "farm_second_collect",
+   "reward": {
+    "resources": {
+     "gold": 200
+    },
+    "items": {},
+    "egg": ""
+   },
+   "builder": 0
+  },
+  {
+   "id": "TUT_018",
+   "event": "road_and_obstacle",
+   "reward": {
+    "resources": {
+     "wood": 100,
+     "gold": 150
+    },
+    "items": {},
+    "egg": ""
+   },
+   "builder": 0
+  },
+  {
+   "id": "TUT_019",
+   "event": "woodshop_built",
+   "reward": {
+    "resources": {
+     "stone": 200
+    },
+    "items": {},
+    "egg": ""
+   },
+   "builder": 0
+  },
+  {
+   "id": "TUT_020",
+   "event": "stone_mine_built",
+   "reward": {
+    "resources": {
+     "gold": 300
+    },
+    "items": {},
+    "egg": ""
+   },
+   "builder": 0
+  },
+  {
+   "id": "TUT_021",
+   "event": "dragon_support_assigned",
+   "reward": {
+    "resources": {},
+    "items": {},
+    "egg": ""
+   },
+   "builder": 0
+  },
+  {
+   "id": "TUT_022",
+   "event": "second_egg_started",
+   "reward": {
+    "resources": {
+     "food": 300
+    },
+    "items": {},
+    "egg": ""
+   },
+   "builder": 0
+  },
+  {
+   "id": "TUT_023",
+   "event": "hq2",
+   "reward": {
+    "resources": {
+     "gold": 300,
+     "wood": 200
+    },
+    "items": {},
+    "egg": ""
+   },
+   "builder": 0
+  },
+  {
+   "id": "TUT_024",
+   "event": "warehouse_built",
+   "reward": {
+    "resources": {
+     "diamond": 20
+    },
+    "items": {},
+    "egg": ""
+   },
+   "builder": 0
+  },
+  {
+   "id": "TUT_025",
+   "event": "hq3",
+   "reward": {
+    "resources": {
+     "gold": 400,
+     "wood": 300
+    },
+    "items": {},
+    "egg": ""
+   },
+   "builder": 0
+  },
+  {
+   "id": "TUT_026",
+   "event": "hq4",
+   "reward": {
+    "resources": {},
+    "items": {},
+    "egg": ""
+   },
+   "builder": 3
+  }
  ]
 }

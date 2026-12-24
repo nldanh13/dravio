@@ -156,6 +156,42 @@ func test_todo_lists_what_can_be_done_now() -> void:
 	equal(TodoRules.items(state, later).size(), 0, "the tutorial leads on its own")
 
 
+func test_first_journey() -> void:
+	var state: IslandState = _state()
+	var flags: Dictionary[String, bool] = state.account.tutorial_flags
+	state.account.tutorial_done = true
+	for step: Catalog.JourneyStep in Catalog.p1().journey:
+		flags.erase(step.event)
+		check(not JourneyRules.title(step).contains("ui."), "name of " + step.id)
+		check(not step.rewards.is_empty() or step.builder == 3 or step.id == "TUT_021", "reward of " + step.id)
+	equal(JourneyRules.current(state).event, "farm_second_collect")
+	var before: IslandState = _state()
+	before.account.tutorial_done = true
+	before.account.tutorial_flags.erase("farm_second_collect")
+	flags["farm_second_collect"] = true
+	equal(JourneyRules.finished(before, state).map(func(step: Catalog.JourneyStep) -> int: return step.number), [1])
+	var path: Catalog.JourneyStep = JourneyRules.current(state)
+	equal(JourneyRules.starter_action(path, state), JourneyRules.ROAD)
+	equal(JourneyRules.tree_cell(state), Vector2i(-1, -1))
+	for flag: String in ["TUT_018.road5", "road:30:31", "road:31:31", "OBS_002:32:31"] as Array[String]:
+		flags[flag] = true
+	equal(JourneyRules.starter_action(path, state), JourneyRules.TREE)
+	equal(JourneyRules.road_cells(state), [Vector2i(30, 31), Vector2i(31, 31)])
+	state.buildings.clear()
+	var farm: Catalog.Building = Catalog.p1().building(IslandState.FARM)
+	check(not BuildRules.can_place(farm, Vector2i(32, 31), state), "the tree is in the way")
+	flags["fallen_tree_cleared"] = true
+	check(BuildRules.can_place(farm, Vector2i(32, 31), state), "the cleared cell is free")
+	check(not BuildRules.can_place(farm, Vector2i(29, 30), state), "the road stays")
+	state.quests.lifetime["TUT_018.tree_due"] = 1_800_000_000
+	equal(JourneyRules.starter_action(path, state), "")
+	flags["road_and_obstacle"] = true
+	equal(JourneyRules.current(state).event, "woodshop_built")
+	for step: Catalog.JourneyStep in Catalog.p1().journey:
+		flags[step.event] = true
+	check(JourneyRules.current(state) == null, "the journey ends")
+
+
 func test_quest_periods_end_at_utc_midnight() -> void:
 	# 2026-12-24 04:00 UTC là thứ Năm.
 	var now: int = 1_798_084_800
