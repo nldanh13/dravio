@@ -88,6 +88,9 @@ func wind_up(actor: int, target: int, heal: bool, seconds: float) -> void:
 func impact(actor: int, target: int, event: BattleState.Event, seconds: float) -> void:
 	var unit: BattleActor = actors[target]
 	if event.cast:
+		if StatusRules.is_mark(event):
+			_ring(unit, Palette.ELEMENTS[actors[actor].element] if actor >= 0 else Palette.HONEY, seconds)
+			return
 		_ring(unit, Palette.HONEY, seconds)
 		unit.rise(seconds)
 		return

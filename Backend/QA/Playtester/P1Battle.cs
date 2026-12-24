@@ -8,21 +8,35 @@ namespace Dravio.QA.Playtester;
 // Exercise the normal tutorial on a new QA island. Only this test process has a virtual clock.
 internal static class P1Battle
 {
-    internal static void Prepare(string directory)
+    internal static void Prepare(string directory, string[] features)
     {
         if (!Path.IsPathFullyQualified(directory) || Path.Exists(directory))
             throw new IOException("The QA profile must be a new absolute path.");
         long now = DateTimeOffset.UtcNow.AddDays(-3).ToUnixTimeSeconds();
         using var session = new IslandSession(directory, () => now, expeditions: false, survival: false,
             research: false, decorations: false, genetics: false, story: false, evolution: false, achievements: false,
-            events: false, forge: false, scrolls: false, weekly: false, festivals: false, layouts: false, mastery: false);
+            events: false, forge: false, scrolls: false, weekly: false, festivals: false, layouts: false,
+            mastery: false, statuses: false);
         var current = session.Handle(new IslandRequest());
         var state = current.State;
-        if (state.World.Enabled || state.Core.Enabled || state.Research.Enabled || state.Decor.Enabled ||
-            state.Genome.Enabled || state.StoryEnabled || state.Evolution.Enabled || state.AchievementsEnabled ||
-            state.EventsEnabled || state.Forge.Enabled || state.ScrollsEnabled || state.MoreWeekly ||
-            state.Festival.Enabled || state.Layouts.Enabled || state.Mastery.Enabled)
-            throw new InvalidOperationException("P1 battle setup inherited an optional feature.");
+        // Every feature simulated by the launcher needs a check, even when it defaults to off.
+        var enabled = new Dictionary<string, bool>
+        {
+            ["expeditions"] = state.World.Enabled, ["survival"] = state.Core.Enabled,
+            ["research"] = state.Research.Enabled, ["decorations"] = state.Decor.Enabled,
+            ["genetics"] = state.Genome.Enabled, ["story"] = state.StoryEnabled,
+            ["evolution"] = state.Evolution.Enabled, ["achievements"] = state.AchievementsEnabled,
+            ["events"] = state.EventsEnabled, ["forge"] = state.Forge.Enabled,
+            ["scrolls"] = state.ScrollsEnabled, ["weekly"] = state.MoreWeekly,
+            ["festivals"] = state.Festival.Enabled, ["layouts"] = state.Layouts.Enabled,
+            ["mastery"] = state.Mastery.Enabled, ["statuses"] = state.StatusesEnabled
+        };
+        foreach (string name in features)
+            if (!enabled.ContainsKey(name))
+                throw new InvalidOperationException($"Missing P1 battle check for {name}.");
+        foreach (var (name, active) in enabled)
+            if (active)
+                throw new InvalidOperationException($"P1 battle setup inherited {name}.");
         foreach (var step in TutorialPresenter.Steps)
         {
             var prompt = TutorialPresenter.Current(current.State, now, 15, Lang.Vi, P1Rules.Default);

@@ -13,7 +13,7 @@ try {
   // Bước chuẩn bị P1 phải từ chối mọi cờ kế thừa trước cả lệnh hướng dẫn đầu tiên.
   const inherited = Object.fromEntries(FEATURES.map(name => ['DRAVIO_' + name.toUpperCase(), '1']));
   execFileSync('dotnet', ['run', '--project', resolve(clientRoot, '../Backend/QA/Playtester'),
-    '-c', 'Release', '--', 'prepare-p1-battle', join(saves, 'island')],
+    '-c', 'Release', '--', 'prepare-p1-battle', join(saves, 'island'), ...FEATURES],
     { stdio: 'inherit', env: { ...process.env, ...inherited } });
   for (const pass of ['fight', 'replay']) {
     const server = await startServer(saves, { features: [] });
