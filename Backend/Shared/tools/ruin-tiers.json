@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "status": "approved_reward_gated_feature",
+  "runtime_enabled": false,
+  "note_vi": "Ba cấp khó hơn của Di tích Cổng Lam (D12 ii-kp-di-tich-2, III, IV). Mỗi cấp thưởng một lần khi thắng lần đầu, sau đó là trận tập. Mức vàng do Duy Anh chọn ngày 24/12/2026, theo tỷ lệ thưởng khám phá Cổng Lam so với thưởng thắng lần đầu của ải cùng đội địch.",
+  "poi_id": "POI_021",
+  "tiers": [
+    { "tier": 2, "tech_id": "TEC_021", "stat_key": "ruins_tier_2", "encounter_stage_id": "PVE_015", "first_win_reward": { "gold": 1400 } },
+    { "tier": 3, "tech_id": "TEC_033", "stat_key": "ruins_tier_3", "encounter_stage_id": "PVE_017", "first_win_reward": { "gold": 1900 } },
+    { "tier": 4, "tech_id": "TEC_041", "stat_key": "ruins_tier_4", "encounter_stage_id": "PVE_019", "first_win_reward": { "gold": 2700 } }
+  ]
+}

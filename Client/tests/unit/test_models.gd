@@ -24,7 +24,7 @@ func test_every_species_has_its_own_moving_model() -> void:
 		var player: AnimationPlayer = model.find_child("Clips", true, false)
 		check(_triangles(body.mesh as ArrayMesh) <= DRAGON_TRIANGLES, "%s has %d triangles" % [id, _triangles(body.mesh as ArrayMesh)])
 		check(skeleton.get_bone_count() <= 25, id + " has too many bones")
-		for clip: String in ["idle", "walk", "sleep", "work", "eat", "happy", "attack", "hit", "defeat"]:
+		for clip: String in ["idle", "walk", "sleep", "work", "eat", "happy", "attack", "hit", "defeat", "nose_touch", "greet_bow", "parent_greet", "play_pounce", "play_dodge", "shy_turn", "beg_food", "yawn", "stretch", "look_sky", "evolve_pose", "idle_restless", "idle_lazy", "walk_young", "walk_tired", "sleep_left", "sleep_right"]:
 			check(player.has_animation(clip), "%s cannot %s" % [id, clip])
 			for track: int in player.get_animation(clip).get_track_count():
 				var bone: String = player.get_animation(clip).track_get_path(track).get_subname(0)
@@ -45,7 +45,8 @@ func test_every_first_evolution_has_a_look() -> void:
 	for node: Catalog.Evolution in Catalog.p1().evolutions:
 		var plain: DragonModel = DragonModel.new(node.species_id)
 		var evolved: DragonModel = DragonModel.new(node.species_id, DragonState.Age.ADULT, node.id)
-		var pieces: Array[Node] = evolved.find_children("*", "BoneAttachment3D", true, false)
+		# Model nhập từ .glb có sẵn sáu điểm gắn sk_*.
+		var pieces: Array[Node] = evolved.find_children("*", "BoneAttachment3D", true, false).filter(func(piece: Node) -> bool: return not piece.name.begins_with("sk_"))
 		equal(pieces.size(), 2, node.id)
 		for piece: BoneAttachment3D in pieces:
 			check((evolved.find_child("Skeleton", true, false) as Skeleton3D).find_bone(piece.bone_name) >= 0, "%s hangs on a missing bone %s" % [node.id, piece.bone_name])

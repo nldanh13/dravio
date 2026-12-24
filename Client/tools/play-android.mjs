@@ -5,16 +5,17 @@
 //   node Client/tools/play-android.mjs --new --shots anh/   chụp ảnh rồi thoát; lỗi nếu game không vào được đảo
 // Cần adb, đã bật Gỡ lỗi USB, và Client/build/Dravio.apk từ build-android.mjs. Điện thoại nối máy chủ qua cáp USB, không mở cổng ra mạng.
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
-import { APP, androidTrial, checkIslandFrames, checkResume, flatShare, installTrial, stopCount } from './android-trial.mjs';
+import { APP, androidTrial, checkIslandFrames, checkResume, flatShare, installTrial, stopCount, trialLog, typeTrialField } from './android-trial.mjs';
 import { clientRoot, startServer } from './local-server.mjs';
 
 const options = androidTrial(clientRoot, process.argv.slice(2));
 const PHONE_PORT = 2567;
 const TAB = '61', ENTER = '66';
-const adb = (...args) => execFileSync('adb', args, { maxBuffer: 1 << 27 });
+const adb = (...args) => execFileSync('adb', args, { maxBuffer: 1 << 27, stdio: 'pipe' });
 const shell = (...args) => adb('shell', ...args).toString().trim();
 const key = async code => {
   shell('input', 'keyevent', code);
@@ -29,15 +30,18 @@ installTrial(options, apk, adb);
 const server = await startServer(saves, { ...options.serverOptions, observeSessions: Boolean(options.shots) });
 try {
   adb('reverse', `tcp:${PHONE_PORT}`, `tcp:${server.port}`);
-  if (options.shots) await waitForSettledPhone();
-  adb('logcat', '-c');
+  const marker = randomUUID();
+  if (options.shots) {
+    await waitForSettledPhone();
+    shell('log', '-t', 'DravioTrial', marker);
+  }
   shell('monkey', '-p', APP, '-c', 'android.intent.category.LAUNCHER', '1');
   if (options.new) {
     await waitForKeyboard();
     await shoot('1-khoi-dong');
     // Ô địa chỉ được chọn sẵn, Tab sang ô mã mời rồi tới nút Bắt đầu.
     for (const text of [`http://127.0.0.1:${PHONE_PORT}`, server.token]) {
-      shell('input', 'text', text);
+      typeTrialField(adb, text);
       await wait(1500);
       await key(TAB);
     }
@@ -64,14 +68,12 @@ try {
     await wait(10000);
     await shoot('4-quay-lai');
     const resumeShare = flatShare(adb('exec-out', 'screencap'));
-    const log = adb('logcat', '-d').toString();
-    writeFileSync(join(options.shots, 'logcat.txt'), log.replaceAll(server.token, '<mã mời>'));
-    console.log(log.split('\n').filter(line => /\bgodot\b/i.test(line)).slice(0, 80).join('\n').replaceAll(server.token, '<mã mời>'));
+    const lines = trialLog(adb('logcat', '-d', '-v', 'threadtime').toString(), marker, server.token, before);
+    writeFileSync(join(options.shots, 'logcat.txt'), lines.join('\n'));
+    console.log(lines.filter(line => /\bgodot\b/i.test(line)).slice(0, 80).join('\n'));
     // pidof trả mã lỗi khi game đã tắt.
     checkResume(before, shell('pidof', APP), stopped);
-    const errors = gameLines(log).filter(line => /SCRIPT ERROR|FATAL EXCEPTION|Fatal signal|Program linking failed|shader compilation failed/i.test(line));
-    const others = log.split('\n').filter(line => /FATAL EXCEPTION|AndroidRuntime: Process:/.test(line) && !errors.includes(line));
-    if (others.length) console.log('Ứng dụng khác trên máy bị hỏng:\n' + others.join('\n'));
+    const errors = lines.filter(line => /SCRIPT ERROR|FATAL EXCEPTION|Fatal signal|Program linking failed|shader compilation failed/i.test(line));
     if (errors.length) throw Error(errors.join('\n'));
     if (!entered) throw Error('Game chưa vào được đảo');
     if (!resumed) throw Error('Máy chủ chưa đồng bộ lại đảo với phiên mới sau khi trở về từ nền');
@@ -91,13 +93,6 @@ try {
   }
 } finally {
   await server.stop();
-}
-
-// Chỉ các dòng do tiến trình của game ghi. Ứng dụng có sẵn trên máy ảo đôi khi tự hỏng, không phải lỗi của game.
-function gameLines(log) {
-  const pids = new Set([...log.matchAll(/Start proc (\d+):(\S+?)\//g)].filter(match => match[2] === APP).map(match => match[1]));
-  if (!pids.size) throw Error('Nhật ký không có dòng khởi động của game');
-  return log.split('\n').filter(line => pids.has(line.trim().split(/\s+/)[2]));
 }
 
 // Trả số giây đã chờ (ít nhất 1), hoặc 0 khi hết giờ.
@@ -128,7 +123,6 @@ async function waitForSettledPhone() {
 async function waitForKeyboard() {
   const shown = await until(options.shots ? 60 : 8, () => shell('dumpsys', 'input_method').includes('mInputShown=true'));
   console.log(shown ? `Bàn phím bật sau ${shown} giây` : 'Không thấy bàn phím bật; vẫn thử nhập');
-  if (!shown) console.log(shell('dumpsys window | grep -E "mCurrentFocus|mFocusedApp"'));
   await wait(2000);
 }
 

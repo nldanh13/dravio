@@ -28,6 +28,41 @@ export function stopCount(log) {
   return log.split('OnStop: GodotFragment').length - 1;
 }
 
+// Lỗi của execFileSync chứa cả lệnh đã chạy, gồm nội dung ô mã mời.
+export function typeTrialField(adb, value) {
+  try {
+    adb('shell', 'input', 'text', value);
+  } catch {
+    throw Error('Không nhập được thông tin kết nối qua adb. Kiểm tra điện thoại và cáp USB.');
+  }
+}
+
+// Logcat threadtime. Giữ lỗi của game trước khi khởi động lại, bỏ dòng của ứng dụng dùng lại PID.
+export function trialLog(log, marker, token, pid) {
+  const game = new Set();
+  const lines = [];
+  let started = false;
+  for (const line of log.split(/\r?\n/)) {
+    const entry = line.match(/^\s*\S+\s+\S+\s+(\d+)\s+\d+\s+\S\s+(.*)$/);
+    if (!entry) continue;
+    const [, source, text] = entry;
+    if (!started) {
+      started = text.match(/^DravioTrial\s*:\s*(\S+)\s*$/)?.[1] === marker;
+      continue;
+    }
+    const start = text.match(/^ActivityManager\s*:\s*Start proc (\d+):(\S+?)\//);
+    if (start) {
+      if (start[2] === APP) game.add(start[1]);
+      else game.delete(start[1]);
+    } else if (game.has(source)) {
+      lines.push(line.replaceAll(token, '<mã mời>'));
+    }
+  }
+  if (!started) throw Error('Nhật ký không có mốc bắt đầu lượt thử');
+  if (!game.has(pid)) throw Error('Nhật ký không có dòng khởi động của game với PID đang kiểm tra');
+  return lines;
+}
+
 // Chỉ kết luận ứng dụng đã trở lại khi chính tiến trình đó đã xuống nền.
 export function checkResume(before, after, stopped) {
   if (!stopped) throw Error('Chưa xác nhận game xuống nền');

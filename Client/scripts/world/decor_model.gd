@@ -36,7 +36,7 @@ static func mesh(type_id: String) -> ArrayMesh:
 		var parts: Node3D = Node3D.new()
 		var at: int = _index(type_id)
 		_build(parts, at % DecorRules.PER_SET as Shape, at / DecorRules.PER_SET)
-		_meshes[type_id] = _merge(parts)
+		_meshes[type_id] = merge(parts)
 		parts.free()
 	return _meshes[type_id]
 
@@ -108,7 +108,8 @@ static func _index(type_id: String) -> int:
 	return type_id.trim_prefix("DEC_").to_int() - 1
 
 
-static func _merge(parts: Node3D) -> ArrayMesh:
+## Gộp nhiều khối thành một lưới có màu đỉnh, vẽ bằng [method paint].
+static func merge(parts: Node3D) -> ArrayMesh:
 	var spots: PackedVector3Array = []
 	var normals: PackedVector3Array = []
 	var colors: PackedColorArray = []

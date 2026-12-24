@@ -1,13 +1,14 @@
 class_name ExpeditionScreen
 extends GameWindow
 ## Chuẩn bị đoàn (S72): chọn rồng bên trái, bên phải là đường bay, giờ về và hàng dự kiến do máy chủ tính.
-## Đổi rồng là hỏi máy chủ tính lại; chỉ gửi được khi con số đang hiện đúng là của đoàn đang chọn. Tham số bắt buộc: `poi`.
+## Đổi rồng là hỏi máy chủ tính lại; chỉ gửi được khi con số đang hiện đúng là của đoàn đang chọn. Tham số bắt buộc: `poi`; tùy chọn: `tier` cấp di tích.
 
 ## Đợi tay dừng rồi mới hỏi, để chọn ba rồng liền không thành ba lần hỏi.
 const ASK_DELAY: float = 0.35
 
 var _poi: WorldCatalog.Poi
 var _job: String = ""
+var _tier: int = 1
 var _team: PackedStringArray = []
 var _note: String = ""
 var _ask_timer: Timer
@@ -25,6 +26,7 @@ func _ready() -> void:
 	var state: IslandState = Session.state
 	_poi = WorldCatalog.p2().poi(args["poi"] as String)
 	_job = ExpeditionRules.job_at(_poi, state)
+	_tier = args.get("tier", 1) as int if _job == ExpeditionRules.COMBAT else 1
 	_team = ExpeditionRules.suggested(_job, state, Session.server_now())
 	_ask_timer = Timer.new()
 	_ask_timer.one_shot = true
@@ -38,7 +40,8 @@ func _ready() -> void:
 
 
 func _title_text() -> String:
-	return ExpeditionRules.name_of(_poi, Session.state)
+	var place: String = ExpeditionRules.name_of(_poi, Session.state)
+	return place if _tier == 1 else I18n.t("ui.world.ruin", {"place": place, "tier": ExpeditionRules.roman(_tier)})
 
 
 func _chip_text() -> String:
@@ -69,7 +72,7 @@ func _render(state: IslandState) -> void:
 func _row(dragon: DragonState, now: int) -> Control:
 	var reason: String = ExpeditionRules.dragon_block(dragon, now)
 	var line: HBoxContainer = UiKit.row(12)
-	line.add_child(UiKit.image(Art.species(dragon.species_id), 68))
+	line.add_child(Portraits.image(dragon, 68))
 	var note: Label = UiKit.label("%s · %s %d%%" % [I18n.t("ui.hud.level", {"n": str(dragon.level)}), I18n.t("ui.bio.energy"), dragon.energy] if reason.is_empty() else reason, "SoftLabel" if reason.is_empty() else "ErrorLabel")
 	line.add_child(UiKit.caption(dragon.display_name(I18n.locale), UiKit.trimmed(note)))
 	if _team.has(dragon.id):
@@ -95,11 +98,13 @@ func _plan(side: VBoxContainer, state: IslandState) -> void:
 			info.add_child(UiKit.fact(I18n.t("ui.world.work"), I18n.duration(quote.return_at - quote.arrive_at)))
 		info.add_child(UiKit.fact(I18n.t("ui.world.back"), I18n.duration(quote.home_at - quote.start_at)))
 		info.add_child(UiKit.fact(I18n.t("ui.world.energy"), "−%d" % quote.energy_cost))
+		for line: String in ScrollRules.team_lines(_team, quote.resource, state):
+			info.add_child(UiKit.paragraph(line, "NumberLabel"))
 		var stops: PackedStringArray = []
 		for id: String in quote.path:
 			stops.append(ExpeditionRules.name_of(WorldCatalog.p2().poi(id), state))
 		info.add_child(UiKit.paragraph("%s: %s" % [I18n.t("ui.world.route"), " → ".join(stops)], "SoftLabel"))
-		info.add_child(UiKit.paragraph(I18n.t("ui.world.practice" if _job == ExpeditionRules.COMBAT else "ui.world.fixed"), "SoftLabel"))
+		info.add_child(UiKit.paragraph(_note_text(state), "SoftLabel"))
 	else:
 		info.add_child(UiKit.paragraph(I18n.t("ui.world.pick_one" if _team.is_empty() else "ui.world.quoting"), "SoftLabel"))
 	side.add_child(keep_scroll("plan", info))
@@ -110,10 +115,19 @@ func _plan(side: VBoxContainer, state: IslandState) -> void:
 	side.add_child(send)
 
 
+func _note_text(state: IslandState) -> String:
+	if _job != ExpeditionRules.COMBAT:
+		return I18n.t("ui.world.fixed")
+	var ruin: WorldCatalog.Ruin = ExpeditionRules.ruin_at(_poi, _tier)
+	if ruin == null:
+		return I18n.t("ui.world.practice")
+	return I18n.t("ui.world.ruin_done") if state.world.cleared.has(ruin.stage_id) else I18n.t("ui.world.ruin_note", {"n": I18n.number(ruin.gold)})
+
+
 ## Lời báo của máy chủ cho đúng đoàn đang chọn; null nếu chưa có.
 func _quote(state: IslandState) -> WorldState.Flight:
 	var quote: WorldState.Flight = state.world.preview
-	return quote if quote != null and _quoted == _team and not _team.is_empty() and quote.poi_id == _poi.id and quote.dragon_ids == _team else null
+	return quote if quote != null and _quoted == _team and not _team.is_empty() and quote.poi_id == _poi.id and (_job != ExpeditionRules.COMBAT or quote.stage_id == ExpeditionRules.stage_at(_poi, _tier)) and quote.dragon_ids == _team else null
 
 
 func _toggle(id: String) -> void:
@@ -141,7 +155,7 @@ func _ask() -> void:
 		return
 	_asked = _team.duplicate()
 	_sending = false
-	Session.send(ExpeditionRules.PREVIEW, "", ExpeditionRules.preview_payload(_poi, _team, _job))
+	Session.send(ExpeditionRules.PREVIEW, "", ExpeditionRules.preview_payload(_poi, _team, _job, _tier))
 
 
 func _send() -> void:

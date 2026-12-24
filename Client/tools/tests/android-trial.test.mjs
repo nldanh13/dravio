@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { androidTrial, checkIslandFrames, checkResume, flatShare, installTrial, stopCount } from '../android-trial.mjs';
+import { androidTrial, checkIslandFrames, checkResume, flatShare, installTrial, stopCount, trialLog, typeTrialField } from '../android-trial.mjs';
 
 function trialSaves(t) {
   const root = mkdtempSync(join(tmpdir(), 'android-trial-'));
@@ -70,6 +70,38 @@ test('không báo nối lại thành công nếu thiếu OnStop hoặc game kh�
   assert.throws(() => checkResume('71', '71', 0), /xuống nền/);
   assert.throws(() => checkResume('71', '82', 1), /khởi động lại/);
   assert.doesNotThrow(() => checkResume('71', '71', 2));
+});
+
+test('lỗi nhập liệu không in lại lệnh adb chứa mã mời', () => {
+  const sent = [];
+  typeTrialField((...args) => sent.push(args), 'invite-123');
+  assert.deepEqual(sent, [['shell', 'input', 'text', 'invite-123']]);
+  const failed = (...args) => { throw Error('adb ' + args.join(' ')); };
+  assert.throws(() => typeTrialField(failed, 'invite-123'), err =>
+    err.message.includes('Không nhập được') && !err.stack.includes('invite-123'));
+});
+
+test('báo cáo chỉ giữ nhật ký game trong lượt thử và che mã mời cả ở dòng lỗi', () => {
+  const line = (pid, text) => `12-24 20:13:02.112  ${pid}  307 I ${text}`;
+  const log = [
+    line(71, 'ActivityManager: Start proc 333:com.dravio.game/u0a1'),
+    line(333, 'Godot: SCRIPT ERROR cũ'),
+    line(33, 'DravioTrial: run-1'),
+    line(222, 'godot: ứng dụng khác'),
+    line(71, 'ActivityManager: Start proc 333:com.dravio.game/u0a1 for activity'),
+    line(333, 'godot: SCRIPT ERROR invite-123'),
+    line(71, 'ActivityManager: Start proc 333:com.example.other/u0a2'),
+    line(333, 'AndroidRuntime: FATAL EXCEPTION của ứng dụng khác dùng lại PID'),
+    line(71, 'ActivityManager: Start proc 444:com.dravio.game/u0a1 for activity'),
+    line(444, 'Godot: OnStop: GodotFragment'),
+  ].join('\r\n');
+  assert.deepEqual(trialLog(log, 'run-1', 'invite-123', '444'), [
+    line(333, 'godot: SCRIPT ERROR <mã mời>'),
+    line(444, 'Godot: OnStop: GodotFragment'),
+  ]);
+  assert.throws(() => trialLog(log, 'missing', 'invite-123', '444'), /mốc/);
+  assert.throws(() => trialLog(log, 'run-1', 'invite-123', '222'), /khởi động/);
+  assert.throws(() => trialLog(log, 'run-1', 'invite-123', '333'), /khởi động/);
 });
 
 test('kiểm tra vùng đảo cả khi vào và khi quay lại dù hai tệp ảnh đều đủ lớn', () => {

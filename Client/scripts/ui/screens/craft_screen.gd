@@ -36,6 +36,9 @@ func _render(state: IslandState) -> void:
 	for button: Button in filters.get_children():
 		UiKit.flexible(button, 110)
 	left.add_child(filters)
+	var gift: ForgeRules.Gift = ForgeRules.shown_gift(state)
+	if gift != null:
+		left.add_child(_gift(gift))
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 10)
@@ -54,6 +57,19 @@ func _render(state: IslandState) -> void:
 	_detail(right, state, Catalog.p1().recipe(_picked))
 
 
+## Quà chế tạo: hình, việc cần làm và nút khi đã đủ.
+static func _gift(gift: ForgeRules.Gift) -> Control:
+	var line: HBoxContainer = UiKit.row(10)
+	line.add_child(UiKit.item(Catalog.p1().item(gift.item), 44))
+	line.add_child(UiKit.caption(gift.title, UiKit.paragraph(gift.note, "SoftLabel", 60)))
+	if not gift.endpoint.is_empty():
+		var button: Button = UiKit.button(I18n.t("ui.forge.use" if gift.endpoint == ForgeRules.UNLOCK else "ui.forge.claim"), Session.send.bind(gift.endpoint, gift.target))
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(button)
+	var card: PanelContainer = UiKit.panel("CardPanel", line)
+	return card
+
+
 func _shown(recipe: Catalog.Recipe, state: IslandState) -> bool:
 	match _filter:
 		"gear": return not recipe.gear.is_empty()
@@ -62,21 +78,21 @@ func _shown(recipe: Catalog.Recipe, state: IslandState) -> bool:
 		_: return true
 
 
-static func _glyph(recipe: Catalog.Recipe, side: float) -> Glyph:
+static func _picture(recipe: Catalog.Recipe, side: float) -> Control:
 	if recipe.gear.is_empty():
-		return Glyph.of_item(Catalog.p1().item(recipe.item), side)
+		return UiKit.item(Catalog.p1().item(recipe.item), side)
 	var def: Catalog.Gear = Catalog.p1().gear(recipe.gear)
-	return Glyph.of_gear(def.slot, def.rarity, side)
+	return UiKit.gear(def, side)
 
 
 func _card(recipe: Catalog.Recipe, state: IslandState) -> Control:
 	var line: HBoxContainer = UiKit.row(10)
-	line.add_child(_glyph(recipe, 56))
+	line.add_child(_picture(recipe, 56))
 	var block: String = CraftRules.block(recipe, state)
 	var note: Control
 	if block.is_empty():
 		var ready: Label = UiKit.label(I18n.t("ui.craft.can_make", {"n": I18n.number(CraftRules.craftable(recipe, state))}), "NumberLabel")
-		ready.add_theme_color_override("font_color", Palette.SUCCESS_TEXT)
+		ready.add_theme_color_override("font_color", Contrast.ink(Palette.SUCCESS_TEXT))
 		note = UiKit.trimmed(ready)
 	elif CraftRules.is_open(recipe, state):
 		note = _needs(recipe, state)
@@ -93,7 +109,7 @@ static func _needs(recipe: Catalog.Recipe, state: IslandState) -> HBoxContainer:
 	var line: HBoxContainer = UiKit.row(12)
 	for id: String in recipe.inputs:
 		var pair: HBoxContainer = UiKit.row(4)
-		pair.add_child(Glyph.of_item(Catalog.p1().item(id), 24))
+		pair.add_child(UiKit.item(Catalog.p1().item(id), 24))
 		var have: int = state.item_count(id)
 		pair.add_child(UiKit.label("%s/%d" % [I18n.compact(have), recipe.inputs[id]], "SoftLabel" if have >= recipe.inputs[id] else "ErrorLabel"))
 		line.add_child(pair)
@@ -105,14 +121,10 @@ static func _where(recipe: Catalog.Recipe, state: IslandState) -> Control:
 	for id: String in recipe.inputs:
 		if state.item_count(id) >= recipe.inputs[id]:
 			continue
-		for source: Catalog.ItemSource in Catalog.p1().item(id).sources:
-			var pve: bool = source.kind.begins_with("pve")
-			if pve and state.account.hq_level < TodoRules.PVE_HQ or not pve and not source.kind in ["daily", "weekly", "main"]:
-				continue
-			var line: HBoxContainer = UiKit.row(10)
-			line.add_child(UiKit.paragraph(I18n.t("ui.bag.src." + source.kind, {"n": str(source.stage)}), "SoftLabel", 100))
-			line.add_child(UiKit.button(I18n.t("ui.quest.go"), Router.open.bind("pve" if pve else "quests")))
-			return line
+		for source: Catalog.ItemSource in BagRules.sources(Catalog.p1().item(id), state):
+			var place: BagRules.Place = BagRules.place(source, Catalog.p1().item(id), state)
+			if place != null and place.screen != "craft":
+				return BagScreen.source_row(source, Catalog.p1().item(id), state)
 	return null
 
 
@@ -120,15 +132,21 @@ func _detail(side: VBoxContainer, state: IslandState, recipe: Catalog.Recipe) ->
 	var most: int = CraftRules.max_quantity(recipe, state)
 	_quantity = clampi(_quantity, 1, most)
 	var info: VBoxContainer = UiKit.column(6)
-	info.add_child(_glyph(recipe, 76))
+	info.add_child(_picture(recipe, 76))
 	info.add_child(UiKit.label("%s ×%d" % [CraftRules.output_name(recipe), recipe.qty * _quantity], "HeadingLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	if not recipe.gear.is_empty():
 		info.add_child(UiKit.label(DragonGearTab.stat_text(Catalog.p1().gear(recipe.gear), 0), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	var made: Catalog.Gear = Catalog.p1().gear(recipe.gear)
+	if made != null and made.lines > 0:
+		var extras: PackedStringArray = [I18n.t("ui.forge.lines", {"n": str(made.lines)})]
+		if made.sockets > 0:
+			extras.append(I18n.t("ui.forge.sockets", {"n": str(made.sockets)}))
+		info.add_child(UiKit.centred(" · ".join(extras), "NumberLabel"))
 	for id: String in recipe.inputs:
 		var need: int = recipe.inputs[id] * _quantity
 		var have: int = state.item_count(id)
 		var line: HBoxContainer = UiKit.row(8)
-		line.add_child(Glyph.of_item(Catalog.p1().item(id), 34))
+		line.add_child(UiKit.item(Catalog.p1().item(id), 34))
 		var name: Label = UiKit.paragraph(I18n.name_of(Catalog.p1().item_name(id)), "SoftLabel")
 		line.add_child(name)
 		line.add_child(UiKit.label("%s / %s" % [I18n.number(have), I18n.number(need)], "NumberLabel" if have >= need else "ErrorLabel"))
@@ -141,6 +159,12 @@ func _detail(side: VBoxContainer, state: IslandState, recipe: Catalog.Recipe) ->
 	var where: Control = _where(recipe, state) if CraftRules.is_open(recipe, state) else null
 	if where != null:
 		info.add_child(where)
+	var about: String = "ui.gear.about." + (Catalog.p1().gear(recipe.gear).stat if not recipe.gear.is_empty() else "")
+	if I18n.has_key(about):
+		info.add_child(UiKit.centred(I18n.t(about), "SoftLabel"))
+	if made != null and made.lines > 0:
+		info.add_child(UiKit.centred(ForgeRules.pool_text(made), "SoftLabel"))
+		info.add_child(UiKit.centred(ForgeRules.odds_text(), "SoftLabel"))
 	side.add_child(keep_scroll("recipe", info))
 	var block: String = CraftRules.block(recipe, state)
 	if block.is_empty():
@@ -149,7 +173,21 @@ func _detail(side: VBoxContainer, state: IslandState, recipe: Catalog.Recipe) ->
 		side.add_child(UiKit.centred(block, "ErrorLabel"))
 	var craft: Button = UiKit.button(I18n.t("ui.craft.confirm"), _ask.bind(recipe), "PrimaryButton")
 	craft.disabled = not block.is_empty()
-	side.add_child(craft)
+	var spare: GearState = GearRules.spare(state, recipe.gear) if made != null else null
+	if spare == null:
+		side.add_child(craft)
+		return
+	var actions: HBoxContainer = UiKit.row(8)
+	actions.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.craft.wear"), _dress.bind(spare.id, made)), 120))
+	actions.add_child(UiKit.flexible(craft, 120))
+	side.add_child(actions)
+
+
+## Món vừa làm mặc được ngay, không phải tìm lại trong hồ sơ rồng.
+func _dress(gear_id: String, def: Catalog.Gear) -> void:
+	pick_dragon(I18n.t("ui.craft.wear_title", {"item": I18n.name_of(def.name)}), GearRules.wearers(Session.state, def),
+		func(dragon: DragonState) -> String: return GearRules.equip_block(dragon, def),
+		func(dragon: DragonState) -> bool: return Session.send(GearRules.EQUIP, "", GearRules.equip_payload(dragon, Session.state.gear_by_id(gear_id), def)))
 
 
 func _ask(recipe: Catalog.Recipe) -> void:

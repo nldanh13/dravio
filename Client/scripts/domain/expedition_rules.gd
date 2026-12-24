@@ -63,7 +63,10 @@ static func job_at(poi: WorldCatalog.Poi, state: IslandState) -> String:
 
 ## Số đoàn khai thác đi cùng lúc. Dò đường và đánh tập không chiếm chỗ này.
 static func slots(state: IslandState) -> int:
-	var hq: int = state.account.hq_level
+	return slots_at(state.account.hq_level)
+
+
+static func slots_at(hq: int) -> int:
 	return 0 if hq < HQ_MIN else mini(5, 1 + (hq - HQ_MIN) / 5)
 
 
@@ -135,8 +138,49 @@ static func suggested(job: String, state: IslandState, now: int) -> PackedString
 	return out
 
 
-static func preview_payload(poi: WorldCatalog.Poi, team: PackedStringArray, job: String) -> String:
-	return "poi_id=%s&dragon_ids=%s&mission_type=%s" % [poi.id, ",".join(team), job]
+static func preview_payload(poi: WorldCatalog.Poi, team: PackedStringArray, job: String, tier: int = 1) -> String:
+	return "poi_id=%s&dragon_ids=%s&mission_type=%s" % [poi.id, ",".join(team), job] + ("&tier=%d" % tier if tier > 1 else "")
+
+
+## Các cấp khó hơn của di tích ở đây; rỗng với nơi khác.
+static func ruins_at(poi: WorldCatalog.Poi) -> Array[WorldCatalog.Ruin]:
+	return WorldCatalog.p2().ruins if poi.id == WorldCatalog.p2().ruin_poi else [] as Array[WorldCatalog.Ruin]
+
+
+## Cấp di tích đánh ải này; null nếu là trận tập thường.
+static func ruin_of(stage_id: String) -> WorldCatalog.Ruin:
+	for ruin: WorldCatalog.Ruin in WorldCatalog.p2().ruins:
+		if ruin.stage_id == stage_id:
+			return ruin
+	return null
+
+
+static func ruin_at(poi: WorldCatalog.Poi, tier: int) -> WorldCatalog.Ruin:
+	for ruin: WorldCatalog.Ruin in ruins_at(poi):
+		if ruin.tier == tier:
+			return ruin
+	return null
+
+
+static func stage_at(poi: WorldCatalog.Poi, tier: int) -> String:
+	var ruin: WorldCatalog.Ruin = ruin_at(poi, tier)
+	return GUARDS[poi.id] if ruin == null else ruin.stage_id
+
+
+static func is_ruin_open(ruin: WorldCatalog.Ruin, state: IslandState) -> bool:
+	return ResearchRules.total(ruin.stat, state) > 0
+
+
+## Cấp thấp nhất đã mở mà chưa thắng, để chọn sẵn khi mở màn. Không còn thì về cấp 1.
+static func next_tier(poi: WorldCatalog.Poi, state: IslandState) -> int:
+	for ruin: WorldCatalog.Ruin in ruins_at(poi):
+		if is_ruin_open(ruin, state) and not state.world.cleared.has(ruin.stage_id):
+			return ruin.tier
+	return 1
+
+
+static func roman(tier: int) -> String:
+	return ["I", "II", "III", "IV"][tier - 1]
 
 
 ## Có mỏ để khai thác hoặc nơi để dò, còn chỗ cho đoàn và có rồng đi được. Đánh tập không có gì nhận nên không nhắc.
@@ -174,5 +218,12 @@ static func result_text(flight: WorldState.Flight, state: IslandState) -> String
 	if not flight.arrived:
 		return I18n.t("ui.world.last_scout_early")
 	if not flight.stage_id.is_empty():
+		var ruin: WorldCatalog.Ruin = ruin_of(flight.stage_id)
+		if ruin != null:
+			place = I18n.t("ui.world.ruin", {"place": place, "tier": roman(ruin.tier)})
+		if flight.gift > 0:
+			return I18n.t("ui.world.last_ruin", {"place": place, "n": I18n.number(flight.gift), "res": I18n.t("res." + flight.gift_id)})
 		return I18n.t("ui.world.last_win" if flight.won else "ui.world.last_loss", {"place": place})
+	if flight.gift > 0:
+		return I18n.t("ui.world.last_scout_gift", {"place": place, "n": I18n.number(flight.gift), "res": I18n.t("res." + flight.gift_id)})
 	return I18n.t("ui.world.last_scout", {"place": place})

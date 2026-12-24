@@ -31,10 +31,19 @@ func _render(state: IslandState) -> void:
 		return
 	body.add_child(keep_scroll("mail_" + _tab, list))
 	if _tab == "reward":
+		var actions: HBoxContainer = UiKit.row(16)
+		actions.alignment = BoxContainer.ALIGNMENT_END
+		var taken: int = MailRules.claimed_count(state)
+		if taken > 0:
+			actions.add_child(UiKit.button(I18n.t("ui.mail.tidy", {"n": str(taken)}), confirm.bind(I18n.t("ui.mail.tidy_title"), _tidy_note, I18n.t("ui.mail.tidy_ok"), Session.send.bind(MailRules.TIDY, "", ""))))
 		var all: Button = UiKit.button(I18n.t("ui.mail.claim_all"), Session.send.bind(MailRules.CLAIM_ALL, "", MailRules.claim_all_payload(safe)), "PrimaryButton")
 		all.disabled = safe.is_empty()
-		all.size_flags_horizontal = Control.SIZE_SHRINK_END
-		body.add_child(all)
+		actions.add_child(all)
+		body.add_child(actions)
+
+
+func _tidy_note(column: VBoxContainer) -> void:
+	column.add_child(UiKit.centred(I18n.t("ui.mail.tidy_note"), "SoftLabel"))
 
 
 func _row(mail: MailState, now: int) -> Control:
@@ -43,9 +52,18 @@ func _row(mail: MailState, now: int) -> Control:
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_child(UiKit.trimmed(UiKit.label(I18n.name_of(mail.title), "HeadingLabel"), 200))
 	var age: String = I18n.t("ui.mail.ago", {"t": I18n.ago(now - mail.created_at)})
+	var soon: bool = false
 	if mail.expires_at >= 0 and mail.claimed_at < 0:
-		age += " · " + I18n.t("ui.mail.expires", {"n": str(maxi(1, ceili((mail.expires_at - now) / 86400.0)))})
-	info.add_child(UiKit.trimmed(UiKit.label(age, "SoftLabel"), 200))
+		var days: int = MailRules.days_left(mail, now)
+		soon = days <= MailRules.SOON_DAYS
+		age += " · " + I18n.t("ui.mail.expires", {"n": str(days)})
+	var when: HBoxContainer = UiKit.row(8)
+	if soon:
+		when.add_child(Glyph.new("clock", Palette.HUNGER, 26))
+	var note: Label = UiKit.trimmed(UiKit.label(age, "NumberLabel" if soon else "SoftLabel"), 200)
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	when.add_child(note)
+	info.add_child(when)
 	var text: String = I18n.name_of(mail.body)
 	if not text.is_empty():
 		info.add_child(UiKit.paragraph(text, "SoftLabel"))

@@ -34,6 +34,7 @@ func _draw_body(body: VBoxContainer, state: IslandState) -> void:
 static func _icon(kind: WelcomeRules.Kind, waiting: Dictionary[String, int]) -> Texture2D:
 	match kind:
 		WelcomeRules.Kind.FULL: return Art.resource_icon(waiting.keys()[0] if not waiting.is_empty() else "gold")
+		WelcomeRules.Kind.EVENT: return Art.event("weekend")
 		WelcomeRules.Kind.DONE: return Art.hud("build")
 		_: return Art.resource_icon("food")
 

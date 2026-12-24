@@ -19,6 +19,8 @@ static func block(recipe: Catalog.Recipe, state: IslandState) -> String:
 		return I18n.t("ui.craft.no_station")
 	if state.account.hq_level < recipe.min_hq:
 		return I18n.t("ui.craft.locked_hq", {"n": str(recipe.min_hq)})
+	if recipe.blueprint and not ForgeRules.has_blueprint(state):
+		return I18n.t("ui.craft.locked_blueprint")
 	return I18n.t("ui.craft.missing") if craftable(recipe, state) < 1 else ""
 
 
@@ -28,6 +30,8 @@ static func ordered(state: IslandState) -> Array[Catalog.Recipe]:
 	var short: Array[Catalog.Recipe] = []
 	var locked: Array[Catalog.Recipe] = []
 	for recipe: Catalog.Recipe in Catalog.p1().recipes:
+		if recipe.forge and not state.forge_enabled:
+			continue
 		if block(recipe, state).is_empty():
 			ready.append(recipe)
 		elif is_open(recipe, state):
@@ -39,10 +43,10 @@ static func ordered(state: IslandState) -> Array[Catalog.Recipe]:
 	return ready
 
 
-## Đã có trạm và đủ cấp Nhà chính, chưa xét nguyên liệu.
+## Đã có trạm, đủ cấp Nhà chính và bản vẽ, chưa xét nguyên liệu.
 static func is_open(recipe: Catalog.Recipe, state: IslandState) -> bool:
 	var station: BuildingState = state.building_of_type(recipe.station)
-	return station != null and station.level >= 1 and state.account.hq_level >= recipe.min_hq
+	return station != null and station.level >= 1 and state.account.hq_level >= recipe.min_hq and (not recipe.blueprint or ForgeRules.has_blueprint(state))
 
 
 static func max_quantity(recipe: Catalog.Recipe, state: IslandState) -> int:

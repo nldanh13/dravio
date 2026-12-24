@@ -68,3 +68,117 @@ func test_working_dragon_stands_at_its_post_without_motion() -> void:
 	equal(view._model.rest, &"sleep", "asleep")
 	view.free()
 	Settings.reduced_motion = before
+
+
+func _dragon(id: String, parents: PackedStringArray = []) -> DragonState:
+	var dragon: DragonState = DragonState.new()
+	dragon.id = id
+	dragon.species_id = "DRG_001"
+	dragon.parent_ids = parents
+	return dragon
+
+
+func test_family_circles() -> void:
+	var state: IslandState = IslandState.new()
+	state.dragons = [_dragon("child", ["mum", "dad"]), _dragon("mum"), _dragon("dad"), _dragon("half", ["mum", "gone"]), _dragon("stranger")]
+	var circles: Dictionary[String, PackedStringArray] = KinRules.circles(state)
+	for pair: PackedStringArray in [PackedStringArray(["child", "mum"]), PackedStringArray(["child", "dad"]), PackedStringArray(["mum", "dad"]), PackedStringArray(["child", "half"])]:
+		check(circles[pair[0]].has(pair[1]) and circles[pair[1]].has(pair[0]), " ".join(pair))
+	check(not circles["half"].has("dad"), "a half sibling is not dad's")
+	check(circles["stranger"].is_empty(), "no family")
+	equal(circles.size(), 5, "nobody who left the island")
+
+
+func test_child_walks_behind_and_family_sleeps_together() -> void:
+	var state: IslandState = _island()
+	var paths: IslandPaths = IslandPaths.new()
+	paths.refresh(state)
+	var spots: Array[Vector3] = []
+	for x: int in range(10, 54):
+		for y: int in range(10, 54):
+			if spots.size() < 1 and range(-3, 8).all(func(dx: int) -> bool: return range(-3, 4).all(func(dy: int) -> bool: return paths.is_free(Vector2i(x + dx, y + dy)))):
+				spots.append(RoadView.middle(Vector2i(x, y)))
+	var mum: Vector3 = spots[0]
+	var herd: Dictionary[String, DragonView] = {}
+	for id: String in ["mum", "child"]:
+		herd[id] = DragonView.new(_dragon(id), mum if id == "mum" else mum + Vector3(3, 0, 0), paths, herd)
+		herd[id].roaming = true
+		Settings.add_child(herd[id])
+	herd["child"].kin = ["mum"]
+	herd["child"].parents = ["mum"]
+	herd["mum"].kin = ["child"]
+	equal(herd["mum"]._children_near(), [herd["child"]] as Array[DragonView], "the child is near")
+	var way: PackedVector3Array = paths.route(mum, mum + Vector3(6, 0, 0))
+	herd["child"]._follow(herd["mum"], way, 1.0, DragonView.BEHIND, herd["child"]._pause)
+	herd["child"]._walk.custom_step(60.0)
+	check(absf(herd["child"].position.distance_to(way[-1]) - DragonView.BEHIND) < 0.05, "stops a step behind")
+	for id: String in ["mum", "child"]:
+		herd[id].refresh(_dragon(id), MoodRules.Mood.ASLEEP)
+	equal(herd["mum"]._place(), herd["mum"].home, "the first to sleep stays home")
+	check(herd["child"]._place().distance_to(herd["mum"].home) < DragonView.TALK_DISTANCE, "the child lies beside her")
+	for id: String in herd:
+		herd[id].free()
+
+
+func test_personality_only_shapes_behaviour() -> void:
+	var dragon: DragonState = _dragon("one")
+	equal(TemperRules.level(dragon, "activity"), TemperRules.MIDDLE, "unknown is the middle")
+	check(not TemperRules.is_known(dragon), "nothing to show")
+	dragon.known_genes = {"activity": "active_active", "sociability": "calm_calm"}
+	check(TemperRules.is_known(dragon), "known")
+	equal([TemperRules.level(dragon, "activity"), TemperRules.level(dragon, "sociability")], [2, 0], "lively and shy")
+	equal(TemperRules.act(0, 0.0), TemperRules.Act.WALK, "first act")
+	equal(TemperRules.act(2, 0.999), TemperRules.Act.SIGNATURE, "last act")
+	var naps: Array[int] = [0, 0, 0]
+	for activity: int in 3:
+		for i: int in 100:
+			naps[activity] += 1 if TemperRules.act(activity, i / 100.0) == TemperRules.Act.REST else 0
+	check(naps[0] > naps[1] and naps[1] > naps[2], "calm ones rest more")
+	check(TemperRules.social(0) < TemperRules.social(2), "friendly ones visit more")
+	equal([TemperRules.stance(0, 0.5), TemperRules.stance(1, 0.5), TemperRules.stance(2, 0.5)], [&"idle_lazy", &"idle", &"idle_restless"], "each stands its own way")
+
+
+## Cụng mũi, tựa nhau ngủ và vồ nhau: hai con luôn diễn cùng một cảnh.
+func test_dragons_act_together() -> void:
+	var before: bool = Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths: IslandPaths = IslandPaths.new()
+	var state: IslandState = _island()
+	state.buildings.clear()
+	paths.refresh(state)
+	var spot: Vector3 = RoadView.middle(Vector2i(32, 32))
+	var herd: Dictionary[String, DragonView] = {}
+	for id: String in ["one", "two"]:
+		herd[id] = DragonView.new(_dragon(id), spot if id == "one" else spot + Vector3(2, 0, 0), paths, herd)
+		herd[id].roaming = true
+		Settings.add_child(herd[id])
+	var one: DragonView = herd["one"]
+	var two: DragonView = herd["two"]
+	one._meet(two)
+	equal([_clip(one), _clip(two)], ["greet_bow", "greet_bow"], "strangers bow")
+	one.kin = ["two"]
+	two.kin = ["one"]
+	one._nuzzle(two)
+	equal([_clip(one), _clip(two)], ["nose_touch", "nose_touch"], "family touches noses")
+	two._chased = true
+	one._rejoice(two)
+	equal(_clip(one), "play_pounce", "the chaser pounces")
+	one._walk.custom_step(0.5)
+	equal(_clip(two), "play_dodge", "the other jumps aside")
+	two._walk.custom_step(2.0)
+	one._walk.custom_step(2.0)
+	equal([_clip(one), _clip(two)], ["happy", "happy"], "both laugh")
+	check(one.position.distance_to(two.position) > 0.8, "nobody lands on the other")
+	two.position = one.position + Vector3(1.2, 0, 0)
+	for view: DragonView in [one, two]:
+		view.mood = MoodRules.Mood.ASLEEP
+		view._bed = view.position
+		view._lie_down()
+	equal([one._model.rest, two._model.rest], [&"sleep_left", &"sleep_right"], "they lean on each other")
+	for id: String in herd:
+		herd[id].free()
+	Settings.reduced_motion = before
+
+
+func _clip(view: DragonView) -> String:
+	return view._model._player.current_animation

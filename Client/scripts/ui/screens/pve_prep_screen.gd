@@ -8,6 +8,9 @@ var _stage: PveCatalog.Stage
 var _lineup: PackedStringArray = []
 var _tactics: String = PveRules.TACTICS[0]
 var _held: int = -1
+## Đang chỉ xem một nguyên tố hoặc những con khắc kẻ địch; rỗng là cả đàn.
+var _pick: String = ""
+var _pick_offset: int = 0
 var _error: String = ""
 ## Kết quả đánh thử của đúng đội và chiến thuật đang chọn.
 var _trial: String = ""
@@ -109,15 +112,29 @@ func _slot(slot: int, dragon: DragonState, now: int) -> Control:
 	button.toggle_mode = true
 	button.set_pressed_no_signal(slot == _held)
 	button.accessibility_name = I18n.t("ui.result.report.slot", {"n": str(slot + 1)})
+	button.set_drag_forwarding(_lift.bind(slot, dragon), _can_land, _land_on.bind(slot))
 	if dragon == null:
 		return button
 	button.accessibility_name += " " + dragon.display_name(I18n.locale)
-	var art: TextureRect = UiKit.image(Art.species(dragon.species_id), 70)
+	var art: TextureRect = Portraits.image(dragon, 70)
 	art.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	art.position.y -= 14
 	button.add_child(art)
 	var blocked: bool = not PveRules.blocked_key(dragon, now).is_empty()
 	art.modulate.a = 0.45 if blocked else 1.0
+	var against: int = PveRules.matchup(dragon, _stage.main_enemy())
+	if against != 0:
+		var mark: Label = _match_mark(against, "▲" if against > 0 else "▼")
+		mark.position = Vector2(8, 2)
+		UiKit.sized(mark, 22)
+		button.add_child(mark)
+		button.accessibility_name += ", " + I18n.t("ui.prep.match.up" if against > 0 else "ui.prep.match.down")
+	if dragon.health < 100:
+		var health: Label = UiKit.label("%d%%" % dragon.health, "ErrorLabel" if dragon.health < PveRules.MIN_HEALTH else "NumberLabel", HORIZONTAL_ALIGNMENT_RIGHT)
+		health.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		health.offset_right = -8
+		UiKit.sized(health, 18)
+		button.add_child(health)
 	var level: Label = UiKit.label(I18n.t("ui.arena.level", {"n": str(dragon.level)}), "ErrorLabel" if blocked else "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	level.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	level.offset_top = -30
@@ -127,14 +144,48 @@ func _slot(slot: int, dragon: DragonState, now: int) -> Control:
 	return button
 
 
+## Mũi tên khắc chế, xanh khi rồng mạnh hơn kẻ địch chính.
+static func _match_mark(against: int, text: String) -> Label:
+	var mark: Label = UiKit.label(text, "NumberLabel" if against > 0 else "ErrorLabel")
+	if against > 0:
+		mark.add_theme_color_override("font_color", Contrast.ink(Palette.SUCCESS_TEXT))
+	return mark
+
+
+# Kéo ô sang ô khác để đổi chỗ, kéo ra hàng rồng để cho nghỉ (S41 §3).
+
+func _lift(_at: Vector2, slot: int, dragon: DragonState) -> Variant:
+	if dragon == null:
+		return null
+	var ghost: Control = Control.new()
+	var art: TextureRect = Portraits.image(dragon, 96)
+	art.position = Vector2(-48, -48)
+	ghost.add_child(art)
+	set_drag_preview(ghost)
+	return {"slot": slot, "dragon": dragon.id}
+
+
+## Đội có thể đổi giữa lúc kéo; chỉ nhận khi con rồng vẫn ở ô vừa nhấc lên.
+func _can_land(_at: Vector2, data: Variant) -> bool:
+	return data is Dictionary and data.has("slot") and _lineup[data["slot"]] == data["dragon"]
+
+
+func _land_on(_at: Vector2, data: Variant, slot: int) -> void:
+	_use(PveRules.swapped(_lineup, data["slot"], slot))
+
+
+func _send_home(_at: Vector2, data: Variant) -> void:
+	var left: PackedStringArray = _lineup.duplicate()
+	left[data["slot"]] = ""
+	_use(left)
+
+
 ## Chạm một ô rồi chạm ô khác để đổi chỗ.
 func _tap_slot(slot: int) -> void:
 	if _held < 0:
 		_held = slot
 	else:
-		var moved: String = _lineup[_held]
-		_lineup[_held] = _lineup[slot]
-		_lineup[slot] = moved
+		_lineup = PveRules.swapped(_lineup, _held, slot)
 		_held = -1
 	render()
 
@@ -142,28 +193,68 @@ func _tap_slot(slot: int) -> void:
 # ── Đàn rồng ────────────────────────────────────────────────────────────────
 
 func _roster(state: IslandState, now: int) -> Control:
+	var side: VBoxContainer = UiKit.column(10)
+	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var picks: Array[String] = PveRules.roster_picks(_stage, state)
+	if not picks.has(_pick):
+		_pick = ""
+	if not picks.is_empty():
+		side.add_child(_pick_line(picks))
 	var list: VBoxContainer = UiKit.column(8)
-	var dragons: Array[DragonState] = state.dragons.duplicate()
-	dragons.sort_custom(func(a: DragonState, b: DragonState) -> bool: return a.level > b.level if a.level != b.level else a.id < b.id)
-	for dragon: DragonState in dragons:
+	for dragon: DragonState in PveRules.roster(_stage, state, now, _pick):
 		list.add_child(_roster_row(dragon, now))
-	return UiKit.scroll(list)
+	var scroll: ScrollContainer = keep_scroll("roster", list)
+	scroll.set_drag_forwarding(Callable(), _can_land, _send_home)
+	side.add_child(scroll)
+	return side
+
+
+## Chạm lại bộ lọc đang bật để xem cả đàn.
+func _pick_line(picks: Array[String]) -> Control:
+	var line: HBoxContainer = UiKit.row(8)
+	for id: String in picks:
+		var strong: bool = id == PveRules.ADVANTAGE
+		var tab: Button = UiKit.tab("▲" if strong else "", id == _pick, _filter_by.bind(id), 68)
+		tab.custom_minimum_size.y = 64
+		tab.accessibility_name = I18n.t("ui.prep.match.up" if strong else "element." + id)
+		if not strong:
+			var icon: TextureRect = UiKit.image(Art.element(id), 36)
+			icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+			tab.add_child(icon)
+		line.add_child(tab)
+	# Một hàng vuốt ngang, để danh sách rồng bên dưới còn đủ chỗ.
+	var strip: ScrollContainer = UiKit.scroll(line)
+	strip.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	strip.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	strip.size_flags_vertical = Control.SIZE_FILL
+	strip.get_h_scroll_bar().changed.connect(func() -> void: strip.scroll_horizontal = _pick_offset, CONNECT_ONE_SHOT)
+	strip.get_h_scroll_bar().value_changed.connect(func(value: float) -> void: _pick_offset = roundi(value))
+	return strip
+
+
+func _filter_by(id: String) -> void:
+	_pick = "" if _pick == id else id
+	_scrolls.erase("roster")
+	render()
 
 
 func _roster_row(dragon: DragonState, now: int) -> Control:
 	var in_team: bool = _lineup.has(dragon.id)
 	var reason: String = PveRules.blocked_key(dragon, now)
-	var button: Button = UiKit.button("", _tap_dragon.bind(dragon.id), "TabButton")
+	var usable: bool = reason.is_empty() or in_team
+	var button: Button = UiKit.button("", _tap_dragon.bind(dragon.id) if usable else open_dialog.bind(_draw_reason.bind(dragon.id)), "TabButton")
 	button.custom_minimum_size = Vector2(0, 92)
 	button.toggle_mode = true
 	button.set_pressed_no_signal(in_team)
-	button.disabled = not reason.is_empty() and not in_team
-	button.accessibility_name = dragon.display_name(I18n.locale)
+	button.toggled.connect(func(_on: bool) -> void: button.set_pressed_no_signal(in_team))
+	button.accessibility_name = dragon.display_name(I18n.locale) if reason.is_empty() else "%s, %s" % [dragon.display_name(I18n.locale), I18n.t(reason)]
 	var line: HBoxContainer = UiKit.row(10)
 	UiKit.fill(line)
 	line.offset_left = 12
 	line.offset_right = -14
-	line.add_child(UiKit.image(Art.species(dragon.species_id), 76))
+	var art: TextureRect = Portraits.image(dragon, 76)
+	art.modulate.a = 1.0 if reason.is_empty() else 0.45
+	line.add_child(art)
 	var names: VBoxContainer = UiKit.column(-4)
 	names.alignment = BoxContainer.ALIGNMENT_CENTER
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -184,14 +275,31 @@ func _roster_row(dragon: DragonState, now: int) -> Control:
 	else:
 		var against: int = PveRules.matchup(dragon, _stage.main_enemy())
 		if against != 0:
-			var mark: Label = UiKit.label(I18n.t("ui.prep.match.up" if against > 0 else "ui.prep.match.down"), "NumberLabel" if against > 0 else "ErrorLabel")
-			if against > 0:
-				mark.add_theme_color_override("font_color", Palette.SUCCESS_TEXT)
 			# Cùng hàng với cấp để tên rồng được trọn bề ngang.
 			detail.add_child(UiKit.spacer())
-			detail.add_child(mark)
+			detail.add_child(_match_mark(against, I18n.t("ui.prep.match.up" if against > 0 else "ui.prep.match.down")))
 	button.add_child(line)
 	return button
+
+
+## Vì sao con này chưa ra trận được, và cách gỡ: gọi về nếu nó đang giúp việc trên đảo.
+func _draw_reason(column: VBoxContainer, id: String) -> void:
+	var dragon: DragonState = Session.state.dragon(id)
+	var reason: String = "" if dragon == null else PveRules.blocked_key(dragon, Session.server_now())
+	if reason.is_empty():
+		close_dialog()
+		return
+	column.add_child(UiKit.label(dragon.display_name(I18n.locale), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	var art: TextureRect = Portraits.image(dragon, 140)
+	art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(art)
+	column.add_child(UiKit.centred(I18n.t(reason), "NumberLabel"))
+	var line: HBoxContainer = UiKit.row(20)
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	line.add_child(UiKit.button(I18n.t("ui.btn.close"), close_dialog))
+	if WorkRules.can_recall(dragon):
+		line.add_child(UiKit.button(I18n.t("ui.work.recall"), Session.send.bind(WorkRules.REST, id, ""), "PrimaryButton"))
+	column.add_child(line)
 
 
 func _tap_dragon(id: String) -> void:
@@ -213,7 +321,7 @@ func _tap_dragon(id: String) -> void:
 
 func _footer(state: IslandState, now: int) -> Control:
 	var line: HBoxContainer = UiKit.row()
-	line.add_child(UiKit.button(I18n.t("ui.prep.tactics", {"t": I18n.t("ui.prep.tactic." + _tactics)}), _cycle_tactics))
+	line.add_child(UiKit.button(I18n.t("ui.prep.tactics", {"t": I18n.t("ui.prep.tactic." + _tactics)}), open_dialog.bind(_draw_tactics)))
 	var better: PackedStringArray = PveRules.suggested(_stage, _lineup, state, now)
 	if better != _lineup:
 		line.add_child(UiKit.button(I18n.t("ui.prep.suggest_add", {"n": str(_count(better) - _count(_lineup))}), _use.bind(better)))
@@ -264,8 +372,22 @@ func _use(lineup: PackedStringArray) -> void:
 	render()
 
 
-func _cycle_tactics() -> void:
-	_tactics = PveRules.TACTICS[(PveRules.TACTICS.find(_tactics) + 1) % PveRules.TACTICS.size()]
+## Bốn cách chọn mục tiêu, mỗi cách một câu giải thích (S41 §6).
+func _draw_tactics(column: VBoxContainer) -> void:
+	column.custom_minimum_size.x = 620
+	column.add_child(UiKit.label(I18n.t("ui.prep.tactics_title"), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	for id: String in PveRules.TACTICS:
+		var about: VBoxContainer = UiKit.column(0)
+		about.add_child(UiKit.label(I18n.t("ui.prep.tactic." + id), "NumberLabel"))
+		about.add_child(UiKit.paragraph(I18n.t("ui.prep.tactic.%s.desc" % id), "SoftLabel", 300))
+		var choice: Button = UiKit.cell(about, _set_tactics.bind(id), id == _tactics)
+		choice.accessibility_name = I18n.t("ui.prep.tactic." + id)
+		column.add_child(choice)
+
+
+func _set_tactics(id: String) -> void:
+	_tactics = id
+	close_dialog()
 	render()
 
 
