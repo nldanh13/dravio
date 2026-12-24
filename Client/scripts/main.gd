@@ -9,22 +9,38 @@ const BLOCKED_TITLES: Dictionary[String, String] = {
 	"SYNC_BLOCKED": "ui.sys.sync_blocked_title",
 	"DISCONNECTED": "ui.sys.offline_title",
 }
+const FADE_SECONDS: float = 0.3
+## Mất mạng lâu vẫn tự thử lại trong nền theo nhịp này.
+const RETRY_SECONDS: float = 30.0
+const BACK_SECONDS: float = 2.0
 
 @onready var _boot: Control = %Boot
 @onready var _boot_body: VBoxContainer = %BootBody
+@onready var _version: MarginContainer = %Version
 @onready var _overlay: Control = %Overlay
 @onready var _link_strip: PanelContainer = %LinkStrip
 
 var _config: ServerConfig
 var _island: IslandScene
+var _progress: BootProgress
+var _building: bool = false
+var _retry: Timer
+## Người chơi đã đóng hộp báo mất mạng: hộp không tự bật lại cho tới khi có mạng.
+var _dismissed: bool = false
+var _was_lost: bool = false
 
 
 func _ready() -> void:
 	Session.link_changed.connect(_on_link)
 	Session.state_changed.connect(_on_state)
+	Session.advanced.connect(_on_advanced)
 	Router.exit_requested.connect(_ask_exit)
 	I18n.language_changed.connect(func(_locale: String) -> void: _draw_link_strip())
-	_draw_link_strip()
+	_retry = Timer.new()
+	_retry.wait_time = RETRY_SECONDS
+	_retry.timeout.connect(_retry_quietly)
+	add_child(_retry)
+	_draw_version()
 	_config = ServerConfig.load_config()
 	if _config.ready():
 		Session.start(_config)
@@ -33,19 +49,50 @@ func _ready() -> void:
 
 
 func _on_state(_state: IslandState) -> void:
-	if _island != null or Session.link == Session.Link.BLOCKED:
+	if _island != null or _building or Session.link == Session.Link.BLOCKED:
 		return
-	_boot.hide()
+	_building = true
+	_boot_progress().reach(0.8, "island")
+	# Dựng đảo giữ khung hình một lúc, nên để dòng chữ mới kịp hiện ra trước.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_building = false
+	if Session.state == null or Session.link == Session.Link.BLOCKED:
+		return
 	_island = ISLAND.instantiate()
 	add_child(_island)
 	move_child(_island, 0)
+	_boot_progress().reach(1.0, "island")
+	_boot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if Settings.reduced_motion:
+		_close_boot()
+		return
+	var fade: Tween = create_tween()
+	fade.tween_property(_boot, "modulate:a", 0.0, FADE_SECONDS)
+	fade.tween_callback(_close_boot)
+
+
+func _close_boot() -> void:
+	_boot.hide()
+	UiKit.clear(_boot_body)
+	_progress = null
+
+
+func _on_advanced(phase: IslandSocket.Phase) -> void:
+	if _island == null:
+		if phase == IslandSocket.Phase.OPEN:
+			_boot_progress().reach(0.6, "data")
+		else:
+			_boot_progress().reach(0.4, "connect")
 
 
 func _on_link(link: Session.Link, code: String) -> void:
-	_link_strip.visible = link == Session.Link.RECONNECTING
+	_draw_link_strip()
 	match link:
 		Session.Link.CONNECTING:
-			_draw_boot(I18n.t("ui.godot.connecting"), "")
+			_boot_progress()
+			if not code.is_empty():
+				_progress.say_slow()
 		Session.Link.BLOCKED:
 			if _island == null:
 				_draw_boot(I18n.t("ui.launch.error_title"), I18n.error_text(code))
@@ -55,19 +102,81 @@ func _on_link(link: Session.Link, code: String) -> void:
 				actions.add_child(UiKit.button(I18n.t("ui.btn.retry"), Session.retry_now, "PrimaryButton"))
 				_boot_body.add_child(actions)
 			else:
-				_dialog(I18n.t(BLOCKED_TITLES.get(code, "ui.launch.error_title")), I18n.error_text(code), I18n.t("ui.btn.retry"), _retry, "", Callable())
+				_was_lost = true
+				if _is_offline():
+					_retry.start()
+				if not (_is_offline() and _dismissed):
+					_show_blocked()
+		Session.Link.RECONNECTING:
+			_was_lost = true
 		Session.Link.ONLINE:
+			_retry.stop()
+			_dismissed = false
 			_close_dialog()
+			if _was_lost:
+				_was_lost = false
+				_say_back()
 
 
-func _retry() -> void:
+## Chỉ là mất mạng: dữ liệu cũ vẫn xem được nên hộp báo đóng được. Các lỗi khác phải xử lý xong mới chơi tiếp.
+func _is_offline() -> bool:
+	return Session.link == Session.Link.BLOCKED and Session.link_code in ["DISCONNECTED", "SERVER_BUSY"]
+
+
+func _show_blocked() -> void:
+	var title: String = I18n.t(BLOCKED_TITLES.get(Session.link_code, "ui.launch.error_title"))
+	var close: String = I18n.t("ui.btn.close") if _is_offline() else ""
+	_dialog(title, I18n.error_text(Session.link_code), I18n.t("ui.btn.retry"), _try_again, close, _dismiss)
+
+
+func _dismiss() -> void:
+	_dismissed = true
+	_close_dialog()
+	_draw_link_strip()
+
+
+func _retry_quietly() -> void:
+	if _is_offline():
+		Session.retry_now()
+
+
+func _try_again() -> void:
 	_close_dialog()
 	Session.retry_now()
+
+
+## Thanh tải đang hiện; dựng mới nếu màn khởi động đang hiện thứ khác.
+func _boot_progress() -> BootProgress:
+	if _progress == null:
+		_boot.show()
+		UiKit.clear(_boot_body)
+		_progress = BootProgress.new()
+		_boot_body.add_child(_progress)
+	return _progress
+
+
+## Góc dưới phải (S01): phiên bản và mã người chơi rút gọn, giữ hai giây để sao chép khi cần hỗ trợ mà chưa vào được đảo.
+func _draw_version() -> void:
+	var uid: String = VisitLog.last_uid()
+	var version: String = str(ProjectSettings.get_setting("application/config/version"))
+	if uid.is_empty():
+		_version.add_child(UiKit.label(I18n.t("ui.boot.version_only", {"v": version}), "SoftLabel"))
+		return
+	var copy: HoldButton = HoldButton.new(I18n.t("ui.boot.version", {"v": version, "id": LeaderScreen.short_uid(uid)}), _copy_id.bind(uid))
+	copy.theme_type_variation = "GhostButton"
+	_version.add_child(copy)
+
+
+func _copy_id(uid: String) -> void:
+	DisplayServer.clipboard_set(uid)
+	UiKit.clear(_version)
+	_version.add_child(UiKit.label(I18n.t("ui.boot.copied"), "SoftLabel"))
 
 
 func _draw_boot(title: String, text: String) -> void:
 	_boot.show()
 	UiKit.clear(_boot_body)
+	_progress = null
 	_boot_body.add_child(UiKit.label(title, "HeadingLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	if not text.is_empty():
 		var words: Label = UiKit.paragraph(text, "SoftLabel", 640)
@@ -146,6 +255,21 @@ func _close_dialog() -> void:
 	UiKit.clear(_overlay)
 
 
+## Dải mảnh ở mép trên: đang nối lại, hoặc đã mất mạng và hộp báo đã đóng (chạm để mở lại hộp).
 func _draw_link_strip() -> void:
 	UiKit.clear(_link_strip)
-	_link_strip.add_child(UiKit.label(I18n.t("ui.sys.reconnecting_title") + "…", "NumberLabel"))
+	var closed: bool = _is_offline() and _dismissed
+	_link_strip.visible = closed or Session.link == Session.Link.RECONNECTING
+	if closed:
+		_link_strip.add_child(UiKit.button(I18n.t("ui.sys.offline_title"), _show_blocked))
+	else:
+		_link_strip.add_child(UiKit.label(I18n.t("ui.sys.reconnecting_title") + "…", "NumberLabel"))
+
+
+func _say_back() -> void:
+	UiKit.clear(_link_strip)
+	_link_strip.add_child(UiKit.label(I18n.t("ui.banner.online"), "NumberLabel"))
+	_link_strip.show()
+	await get_tree().create_timer(BACK_SECONDS).timeout
+	if Session.link == Session.Link.ONLINE:
+		_link_strip.hide()

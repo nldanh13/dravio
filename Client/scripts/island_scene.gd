@@ -138,6 +138,7 @@ func _ready() -> void:
 	Router.register("layout_edit", LayoutEditScreen.new)
 	Router.register("leader", LeaderScreen.new)
 	Router.register("ledger", _make_ledger)
+	Router.register("shortage", ShortageScreen.new)
 	Router.register("welcome", _make_welcome)
 	Router.register("event", _make_event)
 	Router.register("scroll", ScrollScreen.new)
@@ -192,6 +193,7 @@ func _follow_storm() -> void:
 	var now: int = Session.server_now()
 	var phase: CoreRules.Phase = CoreRules.phase(Session.state, now)
 	_veil.show_phase(phase)
+	AudioManager.set_storm(phase == CoreRules.Phase.STORM)
 	if phase == CoreRules.Phase.STORM and _core_phase == CoreRules.Phase.WARNING:
 		_notice.say(I18n.t("ui.core.arrived"))
 		AudioManager.play(AudioManager.Cue.BATTLE_START)
@@ -253,7 +255,7 @@ func _tell_finished(state: IslandState) -> void:
 		AudioManager.play(AudioManager.Cue.BUILD_DONE)
 	if not done.is_empty():
 		_notice.add(I18n.t("ui.research.finished", {"name": ResearchRules.name_of(done[-1])}))
-		AudioManager.play(AudioManager.Cue.BUILD_DONE)
+		AudioManager.play(AudioManager.Cue.RESEARCH_DONE)
 
 
 func _note_visit() -> void:

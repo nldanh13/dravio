@@ -143,9 +143,7 @@ func _settle() -> void:
 	if _ring != null:
 		_ring.scale = Vector2.ONE
 		_ring.modulate.a = 1.0
-	AudioManager.play(AudioManager.Cue.HATCH)
-	if _tier >= 2:
-		AudioManager.play(AudioManager.Cue.LEVEL_UP)
+	AudioManager.play(AudioManager.Cue.HATCH_RARE if _tier >= 2 else AudioManager.Cue.HATCH)
 
 
 func _show_profile() -> void:

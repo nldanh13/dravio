@@ -13,6 +13,23 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Thiếu gì thì chỉ chỗ kiếm
+
+- Khi thiếu tài nguyên để nâng, xếp hàng, mở rộng đảo, nghiên cứu hoặc cường hóa, nút khóa đổi thành **Kiếm thêm ở đâu?** (C-16). Thẻ ghi còn thiếu bao nhiêu, thu hoạch hay chờ bao lâu thì đủ, và nút tới công trình cần xây, nhiệm vụ có thưởng hoặc màn PvE trả thứ đó. Không có chỗ nào mời mua.
+- Hộp cường hóa báo ngay lần thử vừa rồi được hay trượt, và số vàng, đá còn lại nếu thử tiếp (S35 §5).
+
+## 24/12/2026 · Màn khởi động và lúc mất mạng
+
+- Màn khởi động có thanh tải theo bước thật (nối, tải đảo, dựng đảo), không bao giờ quay lùi, kèm mẹo chơi đổi mỗi 6 giây và câu báo khi mạng chậm (S01).
+- Góc dưới phải ghi phiên bản và mã người chơi rút gọn. Giữ hai giây để sao chép khi cần hỗ trợ mà chưa vào được đảo.
+- Mất mạng quá 30 giây: hộp báo đóng được để xem tiếp đảo, dải ở mép trên mở lại hộp, game tự thử lại mỗi 30 giây và báo "Đã kết nối" khi có mạng (S10, S11).
+
+## 24/12/2026 · Thêm nhạc và tiếng
+
+- Bản đồ quần đảo và màn đoàn viễn chinh có nhạc ra khơi riêng (D22.04). Bão tới thì tiếng sóng đổi thành gió rít.
+- Nở rồng Huyền thoại trở lên, tiến hóa xong, bắt đầu và xong nghiên cứu có tiếng riêng (D22.09, D22.15).
+- Tất cả tự tổng hợp bằng `Client/tools/build-audio.mjs`. Chưa có người nghe duyệt.
+
 ## 24/12/2026 · Rồng hiếm nhìn khác ngay
 
 - Rồng Sử thi trở lên có viền sáng quanh thân, Huyền thoại thêm vệt sáng dưới chân, Thần thoại thêm đốm sáng quanh ngực. Khung chân dung có ánh sáng lướt qua mỗi vài giây.

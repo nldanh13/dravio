@@ -93,6 +93,62 @@ func test_stage_map_keeps_all_touch_targets_inside_when_text_takes_more_room() -
 	map.free()
 
 
+func test_island_shortage_keeps_the_close_button_on_screen() -> void:
+	var previous := Session.state
+	var locale := I18n.locale
+	var stretch := I18n.stretch
+	var scale := Settings.text_scale
+	var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	state.account.tutorial_done = true
+	state.balances = {}
+	Session.state = state
+	var hq := state.building_of_type(IslandState.HQ)
+	equal(BuildRules.upgrade_error(hq, state), "INSUFFICIENT")
+	var host := Control.new()
+	host.size = Vector2(1190, 720)
+	Session.add_child(host)
+	Settings.set_text_scale(1.5)
+	for lang: String in ["vi", "en"]:
+		I18n.set_language(lang)
+		for extra: float in [0.0, 0.4]:
+			I18n.stretch = extra
+			var card := BottomCard.new()
+			host.add_child(card)
+			card.show_building(hq.id)
+			var width := card.get_combined_minimum_size().x
+			check(width <= host.size.x, "%s +%s HQ needs %d px" % [lang, extra, width])
+			var prompt := I18n.t("ui.short.open")
+			check(card.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == prompt and not b.disabled), "keep the shortage action")
+			card.free()
+	host.free()
+	Session.state = previous
+	Settings.set_text_scale(scale)
+	I18n.stretch = stretch
+	I18n.set_language(locale)
+
+
+func test_four_resource_shortage_can_scroll_at_normal_text_size() -> void:
+	var previous := Session.state
+	var scale := Settings.text_scale
+	var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	state.balances = {}
+	state.land_step = 1
+	var step := LandRules.next(state)
+	state.account.hq_level = step.hq
+	Session.state = state
+	Settings.set_text_scale(1.0)
+	var screen := ShortageScreen.new()
+	screen.args = {"cost": step.cost}
+	Session.add_child(screen)
+	equal(ShortageRules.gaps(step.cost, state, Session.server_now()).size(), 4, "keep all four resources")
+	equal(screen._fit.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_AUTO, "allow scrolling when the last source falls below the screen")
+	check(screen._fit.clip_contents, "keep the sources inside the panel")
+	check(screen._fit.custom_minimum_size.y <= screen.get_viewport_rect().size.y * FitScroll.DIALOG + 1, "limit panel height")
+	screen.free()
+	Session.state = previous
+	Settings.set_text_scale(scale)
+
+
 func test_leader_profile_keeps_close_button_on_screen() -> void:
 	var previous: IslandState = Session.state
 	var locale: String = I18n.locale

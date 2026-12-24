@@ -35,6 +35,7 @@ func _ready() -> void:
 	Session.command_rejected.connect(func(code: String) -> void: _fail("Rejected: " + code))
 	_main = (load("res://scenes/Main.tscn") as PackedScene).instantiate()
 	add_child(_main)
+	await _shot("boot")
 	while Session.state == null and not _failed:
 		await get_tree().process_frame
 	await _wait(0.6)
@@ -106,6 +107,8 @@ func _ready() -> void:
 	else:
 		await _tutorial()
 		await _screens()
+		await _shortage()
+		await _offline()
 		await _build()
 	Session.stop()
 	if _flaws > 0:
@@ -200,6 +203,70 @@ func _screens() -> void:
 	await _pinch()
 	await _shot("zoomed")
 	await _double_tap()
+
+
+## Thẻ Còn thiếu: thu hoạch ngay trong thẻ thì số thiếu giảm theo, và Đi tới mở đúng màn.
+func _shortage() -> void:
+	Router.clear()
+	var cost: Dictionary[String, int] = {"food": Session.state.balance("food") + 5000, "stone": Session.state.balance("stone") + 40}
+	Router.open("shortage", {"cost": cost})
+	await _wait(0.3)
+	await _shot("shortage")
+	var collect: Button = _find(_is_button.bind(I18n.t("ui.todo.harvest_all")))
+	if collect != null:
+		var food: int = Session.state.balance("food")
+		await _press(I18n.t("ui.todo.harvest_all"))
+		await _until(func() -> bool: return Session.state.balance("food") > food, "Collecting from the shortage card did nothing")
+		await _wait(0.4)
+		await _shot("shortage_collected")
+	await _press(I18n.t("ui.quest.go"))
+	await _wait(0.3)
+	if Router.depth() != 2:
+		_fail("Go did not open a screen above the shortage card")
+	Router.clear()
+	await _wait(0.2)
+	await _broke()
+
+
+## Nút chính của thẻ công trình chỉ chỗ kiếm khi đảo hết sạch tài nguyên.
+func _broke() -> void:
+	var purse: Dictionary[String, int] = _empty_purse()
+	await _tap_view(IslandState.HQ)
+	await _wait(0.3)
+	await _shot("broke_card")
+	await _press(I18n.t("ui.short.open"))
+	await _wait(0.3)
+	await _shot("broke_card_short")
+	if Router.current() != "shortage":
+		_fail("The building card did not open the shortage card")
+	Router.clear()
+	Session.state.balances = purse
+	await _wait(0.2)
+
+
+## Chỉ trong ảnh chụp của client, máy chủ không đổi. Trả về số cũ để đặt lại.
+func _empty_purse() -> Dictionary[String, int]:
+	var purse: Dictionary[String, int] = Session.state.balances
+	Session.state.balances = {}
+	return purse
+
+
+## Mất mạng quá lâu: hộp báo đóng được, dải ở mép trên mở lại nó, và Thử lại đưa người chơi về đảo.
+func _offline() -> void:
+	Session._set_link(Session.Link.BLOCKED, "DISCONNECTED")
+	await _wait(0.2)
+	await _shot("offline")
+	await _press(I18n.t("ui.btn.close"))
+	await _wait(0.2)
+	await _shot("offline_closed")
+	await _press(I18n.t("ui.sys.offline_title"))
+	await _wait(0.2)
+	await _press(I18n.t("ui.btn.retry"))
+	await _until(func() -> bool: return Session.link == Session.Link.ONLINE, "Retry did not reconnect")
+	await _wait(0.2)
+	await _shot("back_online")
+	if _find(_is_button.bind(I18n.t("ui.btn.retry"))) != null:
+		_fail("The offline box stayed open after reconnecting")
 
 
 ## Đổi mức hình bằng cú chạm phải tới được cảnh 3D ngay.
@@ -939,6 +1006,14 @@ func _research() -> void:
 	await _wait(0.3)
 	if Router.depth() != 1:
 		_fail("The event window should lead back to the Academy")
+	var purse: Dictionary[String, int] = _empty_purse()
+	await _press_named(ResearchRules.name_of("TEC_002"))
+	await _wait(0.2)
+	await _press(I18n.t("ui.short.open"))
+	await _wait(0.2)
+	await _shot("research_short")
+	await _press_dialog(I18n.t("ui.btn.close"))
+	Session.state.balances = purse
 	await _press_named(ResearchRules.name_of("TEC_002"))
 	await _wait(0.2)
 	await _shot("research_node")
@@ -1871,6 +1946,21 @@ func _forge() -> void:
 	await _until(func() -> bool: return Session.state.item_count("ITM_014") == 0, "The gem was not set")
 	await _wait(0.4)
 	await _shot("forge_gem_set")
+	await _press(I18n.t("ui.gear.enhance"))
+	await _wait(0.3)
+	await _shot("forge_enhance")
+	if _find(_is_button.bind(I18n.t("ui.short.open"))) != null:
+		await _press(I18n.t("ui.short.open"))
+		await _wait(0.3)
+		await _shot("forge_enhance_short")
+		await _press_dialog(I18n.t("ui.btn.close"))
+	else:
+		await _press_dialog(I18n.t("ui.gear.enhance"))
+		await _until(func() -> bool: return Session.state.gear.any(func(item: GearState) -> bool: return item.enhance > 0), "The first level always succeeds")
+		await _wait(0.4)
+		await _shot("forge_enhanced")
+		await _press_dialog(I18n.t("ui.btn.cancel"))
+	await _wait(0.3)
 	await _press(I18n.t("ui.forge.merge.open"))
 	await _wait(0.3)
 	await _shot("forge_merge")
@@ -2281,6 +2371,8 @@ func _storm() -> void:
 	await _until(func() -> bool: return _core_phase() == CoreRules.Phase.STORM, "No storm came", 25)
 	await _wait(2.0)
 	await _shot("storm_island")
+	if AudioManager._sea.stream != AudioManager._music_stream("storm"):
+		_fail("The wind should be heard while the storm rages")
 	if _todo_item(TodoRules.Kind.STORM) == null:
 		_fail("The storm should be the first thing to do")
 	Router.open("core")
@@ -2315,6 +2407,8 @@ func _expedition() -> void:
 	await _press_named(I18n.t("ui.hud.main.world"))
 	await _wait(0.4)
 	await _shot("world_map")
+	if AudioManager.current_track() != "explore":
+		_fail("The map should have its own music")
 	var trip: WorldState.Flight = Session.state.world.last_return
 	if trip == null or trip.stage_id != ExpeditionRules.GUARDS["POI_020"] or trip.battle == null:
 		_fail("Yesterday's practice fight should be the latest return, with its replay")
@@ -2330,6 +2424,8 @@ func _expedition() -> void:
 	await _wait(0.2)
 	await _press(I18n.t("ui.btn.close"))
 	await _wait(0.2)
+	if AudioManager.current_track() != "explore":
+		_fail("The map should have its own music again after a battle")
 	await _press(I18n.t("ui.world.tab.place"))
 	# Bản đồ kéo được, và nút Về bến đưa về chỗ cũ.
 	var map: WorldMap = _find(func(node: Node) -> bool: return node is WorldMap)

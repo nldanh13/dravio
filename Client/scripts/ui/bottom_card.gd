@@ -170,8 +170,7 @@ func _draw_building(id: String) -> void:
 		costs.add_child(UiKit.label(I18n.t("ui.bld.time", {"t": I18n.countdown(ResearchRules.build_seconds(next.seconds, state))}), "SoftLabel"))
 		info.add_child(costs)
 		if not error.is_empty():
-			var reason: String = I18n.t("ui.reason.hq", {"n": str(next.min_hq)}) if error == "HQ_LOCKED" else BuildRules.missing_text(next.cost, state) if error == "INSUFFICIENT" else I18n.error_text(error)
-			info.add_child(UiKit.label(reason, "ErrorLabel"))
+			info.add_child(_upgrade_reason(error, next, state))
 	var actions: VBoxContainer = _actions()
 	_links(actions, def.id, state)
 	if job != null and pause == null and not free_end and state.account.tutorial_done and BagRules.best_speedup(job, state, now) != null:
@@ -185,15 +184,40 @@ func _draw_building(id: String) -> void:
 		actions.add_child(resume)
 	elif free_end:
 		actions.add_child(UiKit.button(I18n.t("ui.spec.finish"), Session.send.bind(SpecRules.FINISH, id, ""), "PrimaryButton"))
+	elif line_up and BuildRules.queue_error(building, state) == "INSUFFICIENT":
+		actions.add_child(_shortage_button(def.level(BuildRules.queue_level(building, state)).cost))
 	elif line_up:
 		var queue: Button = UiKit.button(I18n.t("ui.queue.add"), Session.send.bind(BuildRules.QUEUE, id, ""), "PrimaryButton")
 		queue.disabled = not BuildRules.queue_error(building, state).is_empty()
 		actions.add_child(queue)
+	elif job == null and error == "INSUFFICIENT":
+		actions.add_child(_shortage_button(def.level(building.level + 1).cost))
 	elif job == null and error != "MAX_LEVEL":
 		var upgrade: Button = UiKit.button(I18n.t("ui.btn.upgrade"), Session.send.bind(BuildRules.UPGRADE, id, ""), "PrimaryButton")
 		upgrade.disabled = not error.is_empty()
 		actions.add_child(upgrade)
 	_close_button()
+
+
+## Giá và lý do chưa thể nâng cấp dùng chung cho cả hàng đợi và nâng ngay.
+static func _upgrade_reason(error: String, level: Catalog.BuildingLevel, state: IslandState) -> Label:
+	var reason: String
+	match error:
+		"HQ_LOCKED":
+			reason = I18n.t("ui.reason.hq", {"n": str(level.min_hq)})
+		"INSUFFICIENT":
+			reason = BuildRules.missing_text(level.cost, state)
+		_:
+			reason = I18n.error_text(error)
+	return UiKit.paragraph(reason, "ErrorLabel", 400 * Settings.text_scale)
+
+
+## Tên nút dài không được đẩy nút đóng và các hành động khác ra khỏi thẻ.
+static func _shortage_button(cost: Dictionary[String, int]) -> Button:
+	var button := ShortageView.button(cost)
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.custom_minimum_size.x = 200 * Settings.text_scale
+	return button
 
 
 ## Cấp kế được gì, đứng ngay trên giá để người chơi cân nhắc.
@@ -252,7 +276,7 @@ func _queue_info(info: VBoxContainer, building: BuildingState, def: Catalog.Buil
 	if error == "MAX_LEVEL":
 		info.add_child(UiKit.label(I18n.t("ui.reason.max_level"), "SoftLabel"))
 	elif not error.is_empty():
-		info.add_child(UiKit.label(I18n.t("ui.reason.hq", {"n": str(next.min_hq)}) if error == "HQ_LOCKED" else BuildRules.missing_text(next.cost, state) if error == "INSUFFICIENT" else I18n.error_text(error), "ErrorLabel"))
+		info.add_child(_upgrade_reason(error, next, state))
 	else:
 		info.add_child(UiKit.label(I18n.t("ui.queue.places", {"a": str(state.build_orders.size()), "b": str(BuildRules.queue_capacity(state))}), "SoftLabel"))
 
