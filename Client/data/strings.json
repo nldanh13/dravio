@@ -2799,6 +2799,30 @@
   "Máy chủ đang gặp sự cố. Hãy thử lại sau ít phút.",
   "The server is having a problem. Please try again in a few minutes."
  ],
+ "ui.event.chip": [
+  "−{n}% · {t}",
+  "−{n}% · {t}"
+ ],
+ "ui.event.weekend.build": [
+  "Xây Học viện",
+  "Build an Academy"
+ ],
+ "ui.event.weekend.effect": [
+  "Nghiên cứu bắt đầu lúc này xong nhanh hơn {n}%",
+  "Research started now takes {n}% less time"
+ ],
+ "ui.event.weekend.go": [
+  "Tới Học viện",
+  "Go to the Academy"
+ ],
+ "ui.event.weekend.name": [
+  "Cuối tuần nghiên cứu",
+  "Research Weekend"
+ ],
+ "ui.event.weekend.rule": [
+  "Việc đang chạy giữ nguyên giờ. Có vào cuối tuần đầu mỗi tháng.",
+  "Research already running keeps its time. Returns on the first weekend of each month."
+ ],
  "ui.evo.after": [
   "Sau tiến hóa",
   "Evolved"
@@ -3258,6 +3282,18 @@
  "ui.gate.too_young_title": [
   "Chưa thể chơi",
   "Can't play yet"
+ ],
+ "ui.gear.about.build_pct": [
+  "Giúp thợ xây nhanh hơn khi rồng phụ việc",
+  "Builders work faster while this dragon helps"
+ ],
+ "ui.gear.about.production_pct": [
+  "Thêm sản lượng khi rồng giúp công trình",
+  "More output while this dragon helps a building"
+ ],
+ "ui.gear.about.speed": [
+  "Hiện chưa có tác dụng",
+  "No effect yet"
  ],
  "ui.gear.col.chosen": [
   "Món chọn",
@@ -4238,6 +4274,10 @@
  "ui.hud.side.codex": [
   "Sách rồng",
   "Dragon Book"
+ ],
+ "ui.hud.side.event": [
+  "Sự kiện",
+  "Event"
  ],
  "ui.hud.side.mail": [
   "Hộp thư",

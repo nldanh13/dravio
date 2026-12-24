@@ -55,6 +55,10 @@ static func egg(species_id: String) -> Texture2D:
 	return _icon("egg." + species_id)
 
 
+static func event(id: String) -> Texture2D:
+	return _icon("event." + id)
+
+
 static func _icon(id: String) -> Texture2D:
 	var path: String = ICONS + id + ".svg"
 	return load(path) if ResourceLoader.exists(path) else null

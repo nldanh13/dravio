@@ -230,6 +230,8 @@ const pve = {
 // Học viện và 52 nút nghiên cứu. Tên nằm ở data/strings.json vì GameData chỉ có tiếng Việt; ở đây chỉ kiểm cho khớp.
 const techs = source('research.json'), open = playable(techs);
 const specs = source('specializations.json').filter(s => APPLIED_SPECIALIZATIONS.includes(s.effect));
+const weekend = source('event_catalog.json').find(e => e.id === 'EVT_RESEARCH_WEEKEND');
+if (strings['ui.event.weekend.name']?.[0] !== weekend.name_vi) throw Error('Name of ' + weekend.id);
 const academy = source('buildings.json').find(b => b.id === 'BLD_009');
 const research = {
   _comment: catalog._comment,
@@ -259,6 +261,8 @@ const research = {
     second_tier_era: specs[0].unlock_era[1], cost_percent: Math.round(specs[0].switch_cost_fraction * 100),
     seconds: [1, 2, 3, 4, 5].map(era => specs[0].switch_seconds_by_era[Math.max(2, era)]),
   },
+  // Cuối tuần đầu mỗi tháng (D20.35). Lịch viết trong event_rules.gd, khớp ResearchWeekend.cs.
+  weekend: { cut: weekend.effect.research_duration_reduction_pct, seconds: weekend.duration_seconds },
   free_finish: source('builder_rules.json').free_finish_thresholds_seconds.map(f => f.seconds),
 };
 // Bản đồ quần đảo: điểm và tuyến. Tên cũng nằm ở data/strings.json.

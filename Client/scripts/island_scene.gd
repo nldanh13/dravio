@@ -122,6 +122,7 @@ func _ready() -> void:
 	Router.register("leader", LeaderScreen.new)
 	Router.register("ledger", _make_ledger)
 	Router.register("welcome", _make_welcome)
+	Router.register("event", EventScreen.new)
 	Router.opened.connect(_on_screen_opened)
 	Router.emptied.connect(_hud.show)
 	Session.state_changed.connect(_on_state)
@@ -518,6 +519,8 @@ func _welcome() -> void:
 		return
 	if not WelcomeRules.lines(Session.state, _last_visit, Session.server_now()).is_empty():
 		Router.open("welcome")
+	elif WelcomeRules.is_new_event(Session.state, _last_visit, Session.server_now()):
+		Router.open("event")
 
 
 func _make_welcome() -> Control:

@@ -72,7 +72,7 @@ namespace Dravio.Domain.State
             return era;
         }
 
-        /// <summary>D12-Detail §3.2: 2% per academy level above 1 (at most 30), 50 for an older era, the academy's own specialization, at most 70 together.</summary>
+        /// <summary>D12-Detail §3.2: 2% per academy level above 1 (at most 30), 50 for an older era, special for the academy's own specialization and an event, at most 70 together.</summary>
         public static int TimeCut(ResearchTech tech, int academy, int hq, int special = 0) =>
             Math.Min(70, Math.Min(30, 2 * Math.Max(0, academy - 1)) + (tech.Era < Era(hq) ? 50 : 0) + special);
 
@@ -180,7 +180,7 @@ namespace Dravio.Domain.State
             slot.Level = level;
             slot.StartAt = at;
             slot.EndAt = at + Seconds(Catalog.Get(id), level, Academy(s), s.Account.HqLevel,
-                s.Specs.ValueOf(s, ResearchCatalog.AcademyType, "research_duration_reduction_pct"));
+                s.Specs.ValueOf(s, ResearchCatalog.AcademyType, "research_duration_reduction_pct") + ResearchWeekend.Cut(s, at));
         }
 
         static void Clear(ResearchSlot slot)

@@ -141,6 +141,9 @@ func _detail(side: VBoxContainer, state: IslandState, recipe: Catalog.Recipe) ->
 	var where: Control = _where(recipe, state) if CraftRules.is_open(recipe, state) else null
 	if where != null:
 		info.add_child(where)
+	var about: String = "ui.gear.about." + (Catalog.p1().gear(recipe.gear).stat if not recipe.gear.is_empty() else "")
+	if I18n.has_key(about):
+		info.add_child(UiKit.centred(I18n.t(about), "SoftLabel"))
 	side.add_child(keep_scroll("recipe", info))
 	var block: String = CraftRules.block(recipe, state)
 	if block.is_empty():

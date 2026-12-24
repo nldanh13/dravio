@@ -32,11 +32,11 @@ func test_helpers() -> void:
 	dragon.energy = 100
 	var full: int = 1000 * Catalog.p1().species(dragon.species_id).work
 	check(full >= 1000 and full <= 5000, "one to five stars")
-	equal(WorkRules.bonus(dragon), full)
+	equal(WorkRules.bonus(dragon, state), full)
 	dragon.age = DragonState.Age.JUVENILE
-	equal(WorkRules.bonus(dragon), full * 3 / 4, "young")
+	equal(WorkRules.bonus(dragon, state), full * 3 / 4, "young")
 	dragon.satiety = 24
-	equal(WorkRules.bonus(dragon), full * 3 / 4 / 2, "young and hungry")
+	equal(WorkRules.bonus(dragon, state), full * 3 / 4 / 2, "young and hungry")
 	equal(WorkRules.block(dragon), "ui.work.hungry")
 	dragon.satiety = 25
 	dragon.energy = 39
@@ -50,9 +50,21 @@ func test_helpers() -> void:
 	equal(WorkRules.rate(farm, 90000, state), int(plain * 2), "never more than double")
 	var builder: int = 500 + 500 * Catalog.p1().species(dragon.species_id).build
 	dragon.satiety = 100
-	equal(WorkRules.build_bonus(dragon), builder * 3 / 4, "young builder")
+	equal(WorkRules.build_bonus(dragon, state), builder * 3 / 4, "young builder")
 	dragon.age = DragonState.Age.ADULT
-	equal(WorkRules.build_bonus(dragon), builder, "builder")
+	equal(WorkRules.build_bonus(dragon, state), builder, "builder")
+	var charm: GearState = GearState.new()
+	charm.id = "charm"
+	charm.def_id = "GEA_009"
+	charm.enhance = 5
+	state.gear.append(charm)
+	equal(WorkRules.build_bonus(dragon, state), builder, "a charm in the bag does nothing")
+	charm.dragon_id = dragon.id
+	equal(WorkRules.build_bonus(dragon, state), mini(WorkRules.MAX_BUILD_HELP, builder + 390), "3% and 30% of that")
+	equal(WorkRules.bonus(dragon, state), full, "not in production")
+	charm.def_id = "GEA_006"
+	equal(WorkRules.bonus(dragon, state), mini(WorkRules.MAX_HELP, full + 390), "the other charm")
+	state.gear.erase(charm)
 	var job: JobState = _job("JOB_1", JobState.Kind.UPGRADE, NOW + 1000)
 	dragon.energy = 100
 	equal(WorkRules.end_with(job, dragon, NOW, state), NOW + ceili(1000 * 10000.0 / (10000 + builder)), "short work")
@@ -99,11 +111,11 @@ func test_teaching_and_work_skills() -> void:
 	equal(SkillRules.teachers(pupil, "SKL_006", state, NOW), [teacher] as Array[DragonState])
 	state.account.hq_level = 10
 	equal(SkillRules.teach_price(state), 1350)
-	var plain: int = WorkRules.bonus(teacher)
+	var plain: int = WorkRules.bonus(teacher, state)
 	skill.slot = 1
-	equal(WorkRules.bonus(teacher), mini(WorkRules.MAX_HELP, plain + 700), "an equipped work skill")
+	equal(WorkRules.bonus(teacher, state), mini(WorkRules.MAX_HELP, plain + 700), "an equipped work skill")
 	skill.id = SkillRules.UPGRADES_ONLY
-	check(WorkRules.build_bonus(teacher) > WorkRules.build_bonus(teacher, true), "only for upgrades")
+	check(WorkRules.build_bonus(teacher, state) > WorkRules.build_bonus(teacher, state, true), "only for upgrades")
 
 
 func test_breeding() -> void:

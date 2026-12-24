@@ -1,4 +1,4 @@
-// Vẽ hình trứng, vật phẩm và trang bị thành SVG trong Client/assets/icons.
+// Vẽ hình trứng, vật phẩm, trang bị và sự kiện thành SVG trong Client/assets/icons.
 // Chạy: node Client/tools/generate-icons.mjs --write (không có --write thì chỉ kiểm tệp còn khớp).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -169,7 +169,14 @@ const GEAR = {
   GEA_010: () => fang('#a9c3d6', i => i.line('M66 50V82M54 58L78 74M78 58L54 74', '#ffffff', 4)),
 };
 
+/** Quyển sách mở trên tờ lịch cuối tuần. */
+const EVENTS = {
+  weekend: () => new Icon().shape('M18 26Q18 18 26 18H102Q110 18 110 26V104Q110 112 102 112H26Q18 112 18 104Z', '#fbf1d8').shape('M18 26Q18 18 26 18H102Q110 18 110 26V44H18Z', '#d9574a').line('M42 10V28M86 10V28', INK, 9).line('M42 11V27M86 11V27', '#e6b84c', 4)
+    .shape('M64 62Q46 50 26 56V98Q46 92 64 104Q82 92 102 98V56Q82 50 64 62Z', '#4b9a86').shape('M64 64Q48 54 32 59V92Q48 88 64 98Q80 88 96 92V59Q80 54 64 64Z', '#ffffff', 3).line('M64 66V96', INK, 3).line('M40 68L54 70M40 78L54 80M74 70L88 68M74 80L88 78', '#b5945a', 3.5).spark(100, 52, 12),
+};
+
 const files = {};
+for (const id in EVENTS) files[`event.${id}.svg`] = EVENTS[id]();
 const patterns = Object.fromEntries(read('GameData/GCD-1.0/dragons.json').data.map(row => [row.id, row.egg_pattern]));
 const catalog = read('Client/data/catalog.json');
 for (const species of catalog.species) files[`egg.${species.id}.svg`] = egg(species.colors, patterns[species.id]);

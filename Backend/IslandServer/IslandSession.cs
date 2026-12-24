@@ -28,7 +28,8 @@ namespace Dravio.IslandServer
         readonly string _directory;
 
         internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null,
-            bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null, bool? achievements = null)
+            bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null, bool? achievements = null,
+            bool? events = null)
         {
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _store = new IslandStore(directory);
@@ -58,6 +59,7 @@ namespace Dravio.IslandServer
                 _island.StoryEnabled = story ?? (Environment.GetEnvironmentVariable("DRAVIO_STORY") == "1");
                 _island.Evolution.Enabled = evolution ?? (Environment.GetEnvironmentVariable("DRAVIO_EVOLUTION") == "1");
                 _island.AchievementsEnabled = achievements ?? (Environment.GetEnvironmentVariable("DRAVIO_ACHIEVEMENTS") == "1");
+                _island.EventsEnabled = events ?? (Environment.GetEnvironmentVariable("DRAVIO_EVENTS") == "1");
             }
             catch { _store.Dispose(); throw; }
         }

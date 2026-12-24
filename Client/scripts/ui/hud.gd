@@ -32,6 +32,7 @@ var _settings: Button
 var _settings_slot: CenterContainer
 var _side: VBoxContainer
 var _codex: Control
+var _event: Control
 var _mail_badge: PanelContainer
 var _mail_count: Label
 
@@ -84,6 +85,7 @@ func refresh(state: IslandState) -> void:
 	_world.visible = ExpeditionRules.is_open(state)
 	_side.visible = not learning and account.hq_level >= BAG_HQ
 	_codex.visible = account.hq_level >= CODEX_HQ
+	_event.visible = EventRules.is_running(state, Session.server_now())
 	_settings_slot.custom_minimum_size.x = _side.get_combined_minimum_size().x if _side.visible else 0.0
 	var letters: int = MailRules.unclaimed_count(state, Session.server_now())
 	_mail_badge.visible = letters > 0
@@ -116,7 +118,7 @@ func _refresh_builders() -> void:
 	_fit_top()
 
 
-## Màn hẹp hoặc chữ lớn: các tài nguyên đứng sát lại, còn thiếu chỗ nữa thì bớt chữ "Thợ" để nút Cài đặt không ra ngoài màn.
+## Màn hẹp hoặc chữ lớn: các tài nguyên đứng sát lại, còn thiếu chỗ nữa thì bớt chữ "Thợ" rồi số việc đang chờ để nút Cài đặt không ra ngoài màn.
 func _fit_top() -> void:
 	_resources.add_theme_constant_override("separation", 20)
 	if _top_fits():
@@ -124,6 +126,10 @@ func _fit_top() -> void:
 	_resources.add_theme_constant_override("separation", 8)
 	if not _top_fits():
 		_builders.text = _builders.text.trim_prefix(I18n.t("ui.hud.builders") + " ")
+	# Số việc đang chờ vẫn xem được khi chạm vào dải này.
+	var parts: PackedStringArray = _builders.text.split(" · ")
+	if parts.size() > 2 and not _top_fits():
+		_builders.text = " · ".join(parts.slice(0, 2))
 
 
 ## Đo thẳng từng phần vì hai dải nằm trong nút, nút chỉ biết bề rộng mới sau một lượt xếp.
@@ -271,6 +277,10 @@ func _build_side() -> void:
 	_mail_badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	mail.get_child(0).add_child(_mail_badge)
 	_codex = _side_button("codex")
+	# Dưới ảnh thủ lĩnh, vì cột phải đã đầy tới nút Xây.
+	_event = _round("event", Art.event("weekend"))
+	_event.position = Vector2(16, 104)
+	add_child(_event)
 	_side.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_side.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	# Cùng trục với nút Xây ở góc dưới.
@@ -282,13 +292,18 @@ func _build_side() -> void:
 
 
 func _side_button(id: String) -> Control:
+	var stack: Control = _round(id, Art.hud(id))
+	_side.add_child(stack)
+	return stack
+
+
+static func _round(id: String, icon: Texture2D) -> Control:
 	var caption: String = I18n.t("ui.hud.side." + id)
 	var stack: VBoxContainer = UiKit.column(-1)
-	stack.add_child(UiKit.round_button(Art.hud(id), caption, Router.open.bind(id), 80))
+	stack.add_child(UiKit.round_button(icon, caption, Router.open.bind(id), 80))
 	var text: Label = UiKit.label(caption, "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	UiKit.sized(text, 19)
 	stack.add_child(text)
-	_side.add_child(stack)
 	return stack
 
 

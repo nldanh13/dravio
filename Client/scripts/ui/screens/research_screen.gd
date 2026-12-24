@@ -78,7 +78,21 @@ func _slots(state: IslandState) -> Control:
 		var card: Control = _slot(list[i], i, state)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(card)
+	if EventRules.is_running(state, Session.server_now()):
+		line.add_child(_event())
+	elif state.events_enabled:
+		count_down(EventRules.weekend_start(Session.server_now()), func(_left: int) -> void: pass) # tới lúc đó màn dựng lại và có nhãn
 	return line
+
+
+## Nhãn sự kiện đang bớt thời gian; chạm để xem luật.
+func _event() -> Button:
+	var node: Button = _small("", Router.open.bind("event"))
+	node.custom_minimum_size.x *= Settings.text_scale
+	node.accessibility_name = I18n.t("ui.event.weekend.name")
+	count_down(EventRules.weekend_end(Session.server_now()), func(left: int) -> void:
+		node.text = I18n.t("ui.event.chip", {"n": str(ResearchCatalog.p2().weekend_cut), "t": I18n.countdown(left)}))
+	return node
 
 
 func _slot(slot: ResearchState.Slot, index: int, state: IslandState) -> Control:
@@ -227,7 +241,7 @@ func _detail(side: VBoxContainer, state: IslandState, tech: ResearchCatalog.Tech
 		var cost: HBoxContainer = UiKit.amounts(level.cost, state)
 		cost.alignment = BoxContainer.ALIGNMENT_CENTER
 		side.add_child(cost)
-	side.add_child(UiKit.centred(_time_text(tech, plan.level, state), "SoftLabel"))
+	side.add_child(UiKit.centred(_time_text(tech, plan, state), "SoftLabel"))
 	var payable: bool = plan.queue or ResearchRules.can_pay(tech, plan.level, state)
 	if not plan.block.is_empty() or not payable:
 		side.add_child(UiKit.centred(plan.block if not plan.block.is_empty() else I18n.error_text("INSUFFICIENT"), "ErrorLabel"))
@@ -238,13 +252,15 @@ func _detail(side: VBoxContainer, state: IslandState, tech: ResearchCatalog.Tech
 	side.add_child(act)
 
 
-static func _time_text(tech: ResearchCatalog.Tech, level: int, state: IslandState) -> String:
-	var seconds: int = ResearchRules.seconds(tech, level, state)
+static func _time_text(tech: ResearchCatalog.Tech, plan: ResearchRules.Plan, state: IslandState) -> String:
+	var at: int = ResearchRules.starts_at(plan, state, Session.server_now())
+	var seconds: int = ResearchRules.seconds(tech, plan.level, state, at)
 	if seconds == 0:
 		return I18n.t("ui.research.instant")
 	var text: String = I18n.t("ui.bld.time", {"t": I18n.countdown(seconds)})
-	var cut: int = ResearchRules.time_cut(tech, state)
-	return text if cut == 0 else "%s (−%d%%)" % [text, cut]
+	var cut: int = ResearchRules.time_cut(tech, state, at)
+	# Thời gian tròn lên phút, nên một cấp quá ngắn có thể không nhanh hơn chút nào.
+	return text if cut == 0 or seconds >= tech.levels[plan.level - 1].seconds else "%s (−%d%%)" % [text, cut]
 
 
 ## Một nút tiên quyết; chạm để nhảy tới nút đó.
@@ -270,7 +286,7 @@ func _go(tech: ResearchCatalog.Tech) -> void:
 		var spend: HBoxContainer = UiKit.amounts(cost, Session.state)
 		spend.alignment = BoxContainer.ALIGNMENT_CENTER
 		column.add_child(spend)
-		column.add_child(UiKit.centred(_time_text(tech, plan.level, Session.state), "SoftLabel")),
+		column.add_child(UiKit.centred(_time_text(tech, plan, Session.state), "SoftLabel")),
 		I18n.t("ui.research.open"), send)
 
 
