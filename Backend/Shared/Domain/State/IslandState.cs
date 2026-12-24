@@ -302,6 +302,8 @@ namespace Dravio.Domain.State
         public int PreservedCount => Preserved.Count;
         public int OwnedCount => Dragons.Count + PreservedCount;
         /// <summary>Loài đã từng sở hữu (Codex) cho chip "Mới trong Codex" khi nở.</summary>
+        /// <summary>Dragons the player starred, on the island or in the sanctuary (D05).</summary>
+        public readonly HashSet<string> Favorites = new HashSet<string>(StringComparer.Ordinal);
         public readonly HashSet<string> CodexSpecies = new HashSet<string>(StringComparer.Ordinal);
         /// <summary>Loài đã thấy nhưng chưa sở hữu (trứng biết loài, thưởng đã xem) — codex_entries.state = seen.</summary>
         public readonly HashSet<string> CodexSeen = new HashSet<string>(StringComparer.Ordinal);
