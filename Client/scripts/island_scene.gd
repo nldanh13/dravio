@@ -123,6 +123,7 @@ func _ready() -> void:
 	Router.register("ledger", _make_ledger)
 	Router.register("welcome", _make_welcome)
 	Router.register("event", EventScreen.new)
+	Router.register("scroll", ScrollScreen.new)
 	Router.opened.connect(_on_screen_opened)
 	Router.emptied.connect(_hud.show)
 	Session.state_changed.connect(_on_state)

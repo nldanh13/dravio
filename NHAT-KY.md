@@ -13,6 +13,15 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Cuộn thám hiểm
+
+- Tám kỹ năng P2 cho đoàn thám hiểm: thu thập nhanh thức ăn, tinh thể, đá, vàng; chở thêm gỗ, đá hoặc mọi loại; bay về nhanh. Số liệu và điều kiện theo `skills.json` và `skill_effect_specs.json`, cộng với nghiên cứu tối đa +30% (`tech_bonus_cap`).
+- Mỗi kỹ năng chỉ tính cho phần của con rồng có nó. Bay về nhanh lấy con giỏi nhất đoàn, không cộng dồn. Đoàn bị gọi về giữa đường cũng được bay về nhanh.
+- Màn mới "Cuộn kỹ năng": nhận quà một lần của màn đã thắng, và mỗi tuần chọn 1 cuộn sau 5 trận PvE có thưởng (`WEEKLY_SCROLL_CHOICE`). Mở từ Việc cần làm và tab Kỹ năng của rồng.
+- Màn gửi đoàn ghi kỹ năng nào đang giúp chuyến đi.
+- Sửa: chi tiết cuộn trong túi ghi nguồn "Nhiệm vụ tuần" dù không nhiệm vụ nào phát cuộn. Giờ chỉ hiện nguồn máy chủ có thật.
+- Cờ riêng `DRAVIO_SCROLLS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu không đổi; ảnh gửi cho client lên v24.
+
 ## 24/12/2026 · Trang bị bậc cao
 
 - 30 công thức mới từ Ít gặp tới Sử thi, giá và điều kiện theo `recipes.json`. Mỗi món có 1–3 chỉ số phụ do máy chủ tung một lần; màn Chế tạo ghi rõ các chỉ số có thể ra và tỷ lệ từng mức.

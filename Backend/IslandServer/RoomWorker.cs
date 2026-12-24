@@ -31,7 +31,7 @@ namespace Dravio.IslandServer
                 using var session = new IslandSession(directory, () => DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
                     expeditions: p1Only ? false : null, survival: p1Only ? false : null,
                     research: p1Only ? false : null, decorations: p1Only ? false : null, genetics: p1Only ? false : null,
-                        story: p1Only ? false : null, evolution: p1Only ? false : null, achievements: p1Only ? false : null, events: p1Only ? false : null, forge: p1Only ? false : null);
+                        story: p1Only ? false : null, evolution: p1Only ? false : null, achievements: p1Only ? false : null, events: p1Only ? false : null, forge: p1Only ? false : null, scrolls: p1Only ? false : null);
                 var projection = p1Only ? null : RealmProjection.ForWorker(directory);
                 var tick = new IslandRequest();
                 var idle = new Stopwatch();

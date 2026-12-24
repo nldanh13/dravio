@@ -29,7 +29,7 @@ namespace Dravio.IslandServer
 
         internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null,
             bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null, bool? achievements = null,
-            bool? events = null, bool? forge = null)
+            bool? events = null, bool? forge = null, bool? scrolls = null)
         {
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _store = new IslandStore(directory);
@@ -60,6 +60,7 @@ namespace Dravio.IslandServer
                 _island.Evolution.Enabled = evolution ?? (Environment.GetEnvironmentVariable("DRAVIO_EVOLUTION") == "1");
                 _island.AchievementsEnabled = achievements ?? (Environment.GetEnvironmentVariable("DRAVIO_ACHIEVEMENTS") == "1");
                 _island.EventsEnabled = events ?? (Environment.GetEnvironmentVariable("DRAVIO_EVENTS") == "1");
+                _island.ScrollsEnabled = scrolls ?? (Environment.GetEnvironmentVariable("DRAVIO_SCROLLS") == "1");
                 _island.Forge.Enabled = forge ?? (Environment.GetEnvironmentVariable("DRAVIO_FORGE") == "1");
             }
             catch { _store.Dispose(); throw; }
@@ -155,10 +156,11 @@ namespace Dravio.IslandServer
                 else
                 {
                     if (!Allowed(q) || _pause.Blocks(q.Endpoint)) receipt = Reject(q, "FEATURE_LOCKED");
-                    else if (Forge.Handles(q.Endpoint, q.Payload))
+                    else if (Forge.Handles(q.Endpoint, q.Payload) || Scrolls.Handles(q.Endpoint))
                     {
                         receipt = new FakeReceipt { RequestId = q.Id, Accepted = true, SettledAt = _now };
-                        string error = _island.Forge.Execute(_island, q.Endpoint, q.Target, q.Payload, _now, receipt, RandomNumberGenerator.GetInt32);
+                        string error = Scrolls.Handles(q.Endpoint) ? Scrolls.Execute(_island, q.Endpoint, q.Target, receipt, _now)
+                            : _island.Forge.Execute(_island, q.Endpoint, q.Target, q.Payload, _now, receipt, RandomNumberGenerator.GetInt32);
                         if (error != null) receipt = Reject(q, error);
                     }
                     else if (q.Endpoint.StartsWith("mission.", StringComparison.Ordinal) ||

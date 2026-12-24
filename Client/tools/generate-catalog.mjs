@@ -75,8 +75,8 @@ const itemSources = refs => {
   for (const ref of refs) {
     if (/^(EVT_|ALB_|TOWER|EVOLUTION|STQ_)/.test(ref)) continue;
     if (ref === 'P2_WEEKLY_CRAFT' || ref === 'P2_BLUEPRINT') { seen.set(ref, [ref === 'P2_BLUEPRINT' ? 'blueprint' : 'craft_weekly', 0]); continue; }
-    const pve = /^PVE_(\d+):(first|repeat)_win$/.exec(ref);
-    const kind = pve ? 'pve_' + pve[2] : ref.startsWith('PVE_DAILY') ? 'pve_daily' : ref.startsWith('DAILY') ? 'daily' : ref.startsWith('WEEKLY') ? 'weekly'
+    const pve = /^PVE_(\d+):(?:(first|repeat)_win|ITM_\d+)$/.exec(ref);
+    const kind = pve ? 'pve_' + (pve[2] ?? 'gift') : ref === 'WEEKLY_SCROLL_CHOICE' ? 'scroll_weekly' : ref.startsWith('PVE_DAILY') ? 'pve_daily' : ref.startsWith('DAILY') ? 'daily' : ref.startsWith('WEEKLY') ? 'weekly'
       : ref.startsWith('QST_') ? 'main' : ref.startsWith('REC_') ? 'recipe' : ref.startsWith('ACH_') ? 'achievement' : ref.startsWith('FAMILY_RELIC') ? 'family'
       : null;
     if (!kind) throw Error('Unknown item source ' + ref);
@@ -97,6 +97,14 @@ const gearName = vi => {
 };
 const isForge = row => row.feature === 'P2', upgrades = new Map(source('gear_upgrade_paths.json').map(p => [p.source_definition_id, p.eligible_output_ids]));
 const forgeGifts = ['P2_WEEKLY_CRAFT', 'P2_BLUEPRINT'].map(id => source('reward_tables.json').find(t => t.id === id));
+// Kỹ năng thám hiểm (P2) và cuộn của chúng, cũng còn khóa: chỉ có khi máy chủ mở DRAVIO_SCROLLS.
+const weeklyScroll = source('reward_tables.json').find(t => t.id === 'WEEKLY_SCROLL_CHOICE'), fieldSkills = source('skills.json').filter(s => s.feature === 'P2');
+const skillOnly = new Map(source('skill_effect_specs.json').map(s => [s.id, /^(?:cargo_kind|gather_node_type)_(\w+)$/.exec(s.activation_guard)?.[1]]));
+const skillGifts = source('pve_stages.json').flatMap(s => s.first_win.extra_claims ?? []);
+const skillRow = s => ({
+  id: s.id, name: text(`skills.${s.id}.name`), description: text(`skills.${s.id}.description`), kind: s.kind, effect: s.effect,
+  values: s.values_by_level, cooldowns: s.cooldown_seconds_by_level, scroll: s.learn_scroll_id, ...(skillOnly.get(s.id) && { only: skillOnly.get(s.id) }),
+});
 const [advanced] = source('equipment_rules.json').blueprint_unlocks, dragonSockets = [1, 1, 2, 2, 3, 3, 3]; // D05-Detail §2
 const itemRow = (i, extra = {}) => {
   const detail = details.get(i.id);
@@ -131,11 +139,13 @@ const catalog = {
   items: [
     ...data('items').filter(isP1).map(i => itemRow(i)),
     ...source('items.json').filter(i => forgeGifts.some(t => t.id === i.sources[0])).map(i => itemRow(i, i.effect ? { stat: i.effect.stat + '_pct', percent: i.effect.percent } : {})),
+    ...fieldSkills.map(s => itemRow(source('items.json').find(i => i.id === s.learn_scroll_id))),
   ],
-  skills: data('skills').filter(isP1).map(s => ({
-    id: s.id, name: text(`skills.${s.id}.name`), description: text(`skills.${s.id}.description`), kind: s.kind, effect: s.effect,
-    values: s.values_by_level, cooldowns: s.cooldown_seconds_by_level, scroll: s.learn_scroll_id,
-  })),
+  skills: [...data('skills').filter(isP1), ...fieldSkills].map(skillRow),
+  scrolls: {
+    weekly: { id: weeklyScroll.id, event: weeklyScroll.trigger, wins: weeklyScroll.threshold },
+    gifts: Object.fromEntries(skillGifts.map(c => [c.items[0].id, c.claim_id])),
+  },
   gear: [
     ...data('equipment').filter(isP1).map(g => gearRow(g, text(`equipment.${g.id}.name`))),
     ...source('equipment.json').filter(isForge).map(g => gearRow(g, gearName(g.name_vi), { sockets: g.socket_count, lines: g.substat_count, options: g.substat_options })),

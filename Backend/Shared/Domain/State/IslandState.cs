@@ -264,6 +264,8 @@ namespace Dravio.Domain.State
         public Evolution Evolution { get; internal set; } = new Evolution();
         /// <summary>P2 gear: random lines, gems and rarity upgrades (D05-Detail §9).</summary>
         public Forge Forge { get; internal set; } = new Forge();
+        /// <summary>P2 skill scrolls. Claims live in <see cref="Quests"/> and skills on the dragons, so only the flag is new.</summary>
+        public bool ScrollsEnabled { get; internal set; }
         /// <summary>The server lets this island claim story quests. Not saved.</summary>
         public bool StoryEnabled { get; internal set; }
         /// <summary>Whether achievements can be claimed and titles worn on this server.</summary>

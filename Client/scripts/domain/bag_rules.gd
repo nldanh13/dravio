@@ -31,6 +31,12 @@ static func owned(tab: String, state: IslandState) -> Array[Catalog.Item]:
 	return out
 
 
+## Nơi kiếm được vật phẩm trên máy chủ này.
+static func sources(item: Catalog.Item, state: IslandState) -> Array[Catalog.ItemSource]:
+	return item.sources.filter(func(source: Catalog.ItemSource) -> bool:
+		return state.scrolls_enabled or source.kind not in ["scroll_weekly", "pve_gift"])
+
+
 ## Việc xây đang chạy, xong sớm trước.
 static func speedup_targets(state: IslandState, now: int) -> Array[JobState]:
 	var out: Array[JobState] = []

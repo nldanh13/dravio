@@ -24,8 +24,8 @@ namespace Dravio.Domain.State
         public long Gathered(long now) => now >= ReturnAt ? Cargo :
             Math.Min(Cargo, Math.Max(0, now - ArriveAt) * RateTenths / 36000);
 
-        // ArriveAt stays pinned even when recalled en route, so the icon turns
-        // around where it was and takes exactly the elapsed outward time home.
+        // ArriveAt stays pinned even when recalled en route, so the icon turns around where it was.
+        // A skill can make the way home shorter than the way out, never longer.
         public float Progress(long now)
         {
             long elapsed = now < ReturnAt ? now - StartAt : HomeAt - now;
@@ -126,15 +126,19 @@ namespace Dravio.Domain.State
                 if (!Eligible(d, now)) return "BUSY";
                 energy = Math.Min(energy, d.Energy);
                 if (!gather) continue;
-                capacity += d.Level * (20 + 20 * Genome.Stars(d, "cargo"));
-                rate += d.Level * (100 + 15 * (Genome.Stars(d, "gather") - 1));
+                capacity += d.Level * (20 + 20 * Genome.Stars(d, "cargo")) *
+                    (10000 + Scrolls.Bonus(d, "cargo_bonus_pct", s.Research.Total("expedition_cargo"), poi.Resource)) / 100;
+                rate += d.Level * (100 + 15 * (Genome.Stars(d, "gather") - 1)) *
+                    (10000 + Scrolls.Bonus(d, "gather_speed_pct", s.Research.Total("gather_speed"), poi.Resource)) / 100;
             }
-            rate = rate * (100 + s.Research.Total("gather_speed")) / 100;
+            rate /= 100; // summed in hundredths, so a research bonus rounds once for the whole team
+            capacity /= 100;
             if (poi.Resource == "crystal") rate /= CrystalSlowdown;
-            capacity = capacity * (100 + s.Research.Total("expedition_cargo")) / 100;
             var path = WorldMapPresenter.Route(map, poiId, out double tiles);
-            long travel = (long)Math.Ceiling(tiles * 3600 / 30 * 100 / (100 + s.Research.Total(SpeedStat)));
-            long reserve = energy * 3600 / EnergyPerHour - 2 * travel;
+            int speed = s.Research.Total(SpeedStat);
+            long travel = (long)Math.Ceiling(tiles * 3600 / 30 * 100 / (100 + speed));
+            long back = (long)Math.Ceiling(tiles * 3600 / 30 * 10000 / (10000 + Scrolls.ReturnBonus(s, team, speed)));
+            long reserve = energy * 3600 / EnergyPerHour - travel - back;
             if (path == null || travel <= 0 || reserve < 0) return "TARGET_INVALID";
             long work = 0, cargo = 0;
             if (gather)
@@ -150,7 +154,7 @@ namespace Dravio.Domain.State
                 PoiId = poiId, Path = path, DragonIds = team, Resource = gather ? poi.Resource : null,
                 StageId = combat ? Encounter(poiId) : null, RateTenths = rate, Cargo = cargo,
                 StartAt = now, ArriveAt = now + travel, ReturnAt = now + travel + work,
-                HomeAt = now + 2 * travel + work, EnergyCost = Cost(2 * travel + work)
+                HomeAt = now + travel + work + back, EnergyCost = Cost(travel + work + back)
             };
             return null;
         }
@@ -187,8 +191,9 @@ namespace Dravio.Domain.State
                 var m = w.Missions.Find(x => q.Payload == "mission_id=" + x.Id);
                 if (m == null || now >= m.ReturnAt) return "TARGET_INVALID";
                 m.Cargo = m.Gathered(now);
+                long whole = m.ArriveAt - m.StartAt, flown = Math.Min(now - m.StartAt, whole), home = m.HomeAt - m.ReturnAt;
                 m.ReturnAt = now;
-                m.HomeAt = now + Math.Min(now - m.StartAt, m.ArriveAt - m.StartAt);
+                m.HomeAt = now + (flown * home + whole - 1) / whole;
                 m.EnergyCost = Cost(m.HomeAt - m.StartAt);
                 foreach (string id in m.DragonIds) s.Dragon(id).Task.EndAt = m.HomeAt;
                 Advance(s, now);

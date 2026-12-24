@@ -101,6 +101,7 @@ const EMBLEMS = {
   heal: ['#5f9f58', icon => icon.shape('M57 46H71V58H83V72H71V84H57V72H45V58H57Z', '#bfe08a', 3)],
   slow: ['#8a62b4', icon => icon.line('M64 64Q70 60 70 66Q68 74 60 72Q50 66 56 56Q66 46 78 56Q86 70 74 82', '#8a62b4', 6)],
   work: ['#c98a3a', icon => icon.shape('M66 56L74 64L52 88L43 80Z', '#a5713f', 3).shape('M54 46L68 38L92 60L84 72L74 64L66 56Z', '#c9ced4', 3)],
+  explore: ['#3b91a2', icon => icon.disc(64, 64, 24, '#d6eef2', 3.5).shape('M64 44L71 64H57Z', '#d9574a', 2.5).shape('M64 84L57 64H71Z', '#ffffff', 2.5)],
 };
 
 /** Cuộn giấy buộc nơ, dấu giữa trang cho biết loại kỹ năng. */

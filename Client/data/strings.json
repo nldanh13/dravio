@@ -1199,6 +1199,10 @@
   "Màn PvE {n} · thắng lần đầu",
   "PvE stage {n} · first win"
  ],
+ "ui.bag.src.pve_gift": [
+  "Màn PvE {n} · quà cuộn kỹ năng",
+  "PvE stage {n} · skill scroll gift"
+ ],
  "ui.bag.src.pve_repeat": [
   "Màn PvE {n} · thắng lại",
   "PvE stage {n} · repeat win"
@@ -1206,6 +1210,10 @@
  "ui.bag.src.recipe": [
   "Chế tạo",
   "Crafting"
+ ],
+ "ui.bag.src.scroll_weekly": [
+  "Cuộn chọn mỗi tuần",
+  "Weekly scroll choice"
  ],
  "ui.bag.src.weekly": [
   "Nhiệm vụ tuần",
@@ -6423,6 +6431,78 @@
   "Đổi chỗ với rồng nào?",
   "Swap with which dragon?"
  ],
+ "ui.scroll.choose": [
+  "Chọn cuộn này",
+  "Choose this one"
+ ],
+ "ui.scroll.choose_ask": [
+  "Chọn {name}? Tuần này chỉ được một cuộn.",
+  "Choose {name}? You get one scroll this week."
+ ],
+ "ui.scroll.claim": [
+  "Nhận",
+  "Claim"
+ ],
+ "ui.scroll.filter.all": [
+  "Tất cả",
+  "All"
+ ],
+ "ui.scroll.filter.explore": [
+  "Thám hiểm",
+  "Exploring"
+ ],
+ "ui.scroll.filter.fight": [
+  "Chiến đấu",
+  "Combat"
+ ],
+ "ui.scroll.filter.work": [
+  "Công việc",
+  "Work"
+ ],
+ "ui.scroll.gift": [
+  "Quà",
+  "Gift"
+ ],
+ "ui.scroll.gift_waiting": [
+  "Quà của màn {n}, nhận một lần",
+  "Gift from stage {n}, once only"
+ ],
+ "ui.scroll.locked": [
+  "Thắng màn {n} để mở cuộn này",
+  "Win stage {n} to open this scroll"
+ ],
+ "ui.scroll.open": [
+  "Nhận cuộn kỹ năng",
+  "Get skill scrolls"
+ ],
+ "ui.scroll.stage": [
+  "Màn {n}",
+  "Stage {n}"
+ ],
+ "ui.scroll.team": [
+  "{dragon} · {skill}: {fx}",
+  "{dragon} · {skill}: {fx}"
+ ],
+ "ui.scroll.title": [
+  "Cuộn kỹ năng",
+  "Skill scrolls"
+ ],
+ "ui.scroll.weekly": [
+  "Mỗi tuần chọn 1 cuộn",
+  "Choose 1 scroll a week"
+ ],
+ "ui.scroll.weekly_done": [
+  "Đã chọn, tuần sau có tiếp",
+  "Chosen, back next week"
+ ],
+ "ui.scroll.weekly_progress": [
+  "Thắng {n}/{m} trận có thưởng",
+  "Won {n}/{m} rewarded battles"
+ ],
+ "ui.scroll.weekly_ready": [
+  "Đủ {m} trận, chọn được rồi",
+  "{m} wins done, choose one"
+ ],
  "ui.set.account": [
   "Tài khoản",
   "Account"
@@ -6771,6 +6851,10 @@
   "+{v}% tốc độ xây",
   "+{v}% build speed"
  ],
+ "ui.skills.fx.cargo_bonus_pct": [
+  "+{v}% sức chở",
+  "+{v}% cargo"
+ ],
  "ui.skills.fx.def_buff_pct": [
   "Đồng đội +{v}% phòng thủ",
   "Ally +{v}% defense"
@@ -6782,6 +6866,10 @@
  "ui.skills.fx.dodge_pct": [
   "+{v}% né",
   "+{v}% dodge"
+ ],
+ "ui.skills.fx.gather_speed_pct": [
+  "+{v}% tốc độ thu thập",
+  "+{v}% gathering speed"
  ],
  "ui.skills.fx.heal_max_hp_pct": [
   "Hồi {v}% HP tối đa",
@@ -6806,6 +6894,10 @@
  "ui.skills.fx.slow_duration": [
   "Làm chậm {v} giây",
   "Slow for {v}s"
+ ],
+ "ui.skills.fx.travel_speed_pct": [
+  "+{v}% tốc độ bay về",
+  "+{v}% speed on the way home"
  ],
  "ui.skills.kind.active": [
   "Chủ động",
@@ -7430,6 +7522,10 @@
  "ui.todo.research": [
   "Học viện đang rảnh",
   "The Academy is idle"
+ ],
+ "ui.todo.scroll": [
+  "Nhận {n} cuộn kỹ năng",
+  "Get {n} skill scrolls"
  ],
  "ui.todo.storm": [
   "Chống bão băng",

@@ -53,6 +53,11 @@ func _ready() -> void:
 		Router.clear()
 		await _wait(0.3)
 		await _forge()
+	elif args.size() > 0 and args[0] == "scroll":
+		await _wait(1.0)
+		Router.clear()
+		await _wait(0.3)
+		await _scrolls()
 	elif args.size() > 0 and args[0] == "storm":
 		await _storm()
 	else:
@@ -1000,6 +1005,58 @@ func _try_team() -> void:
 
 
 ## Phân tích một gen: chưa nghiên cứu thì bị nhắc, nghiên cứu xong thì trả thức ăn và chờ.
+## Cuộn kỹ năng trên bản lưu gieo sẵn: nhận quà màn 3, chọn cuộn tuần, học rồi gửi đoàn và thấy kỹ năng giúp gì.
+func _scrolls() -> void:
+	Router.open("quests")
+	await _wait(0.5)
+	await _shot("scroll_todo")
+	Router.clear()
+	await _wait(0.3)
+	Router.open("scroll")
+	await _wait(0.5)
+	await _shot("scroll_gifts")
+	await _press(I18n.t("ui.scroll.claim"))
+	await _until(func() -> bool: return Session.state.item_count("ITM_063") == 1, "The gift did not arrive")
+	await _wait(0.4)
+	await _press(I18n.t("ui.scroll.choose"))
+	await _wait(0.3)
+	await _shot("scroll_choose")
+	await _press_dialog(I18n.t("ui.scroll.choose"))
+	await _until(func() -> bool: return Session.state.item_count("ITM_063") == 2, "The weekly scroll did not arrive")
+	await _wait(0.4)
+	await _press(I18n.t("ui.scroll.filter.explore"))
+	await _wait(0.3)
+	await _shot("scroll_explore")
+	Router.clear()
+	await _wait(0.3)
+	var dragon: String = Session.state.dragons[0].id
+	Router.open("dragon", {"id": dragon, "tab": "skills", "scroll": "ITM_063"})
+	await _wait(0.5)
+	await _shot("scroll_learn")
+	await _press(I18n.t("ui.skills.learn"))
+	await _wait(0.3)
+	await _press_dialog(I18n.t("ui.skills.learn"))
+	await _until(func() -> bool: return SkillRules.find(Session.state.dragon(dragon), "SKL_043") != null, "The skill was not learned")
+	await _wait(0.4)
+	await _press(I18n.t("ui.skills.equip"))
+	await _until(func() -> bool: return SkillRules.find(Session.state.dragon(dragon), "SKL_043").slot > 0, "The skill was not equipped")
+	Router.clear()
+	await _wait(0.3)
+	var place: String = ""
+	for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
+		if poi.resource == "food" and Session.state.world.discovered.has(poi.id):
+			place = poi.id
+	Router.open("expedition", {"poi": place})
+	await _until(func() -> bool: return Session.state.world.preview != null and not Session.is_busy(), "No quote for the food site")
+	await _wait(0.6)
+	await _shot("scroll_team")
+	if ScrollRules.team_lines(Session.state.world.preview.dragon_ids, "food", Session.state).is_empty():
+		_fail("The skill should help this trip")
+	await _press(I18n.t("ui.world.send"))
+	await _until(func() -> bool: return Session.state.world.missions.size() == 1, "The team did not leave")
+	Router.clear()
+
+
 ## Trang bị bậc cao trên bản lưu gieo sẵn: nhận quà, dùng bản vẽ, làm ba nanh Hiếm, khảm, nâng độ hiếm rồi đeo.
 func _forge() -> void:
 	Router.open("craft")

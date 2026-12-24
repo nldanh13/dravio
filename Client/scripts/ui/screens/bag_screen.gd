@@ -94,12 +94,13 @@ func _detail(side: VBoxContainer, state: IslandState, item: Catalog.Item) -> voi
 		info.add_child(UiKit.paragraph(DragonSkillsTab.effect_text(skill, 1), "NumberLabel"))
 		if SkillRules.NOT_APPLIED.has(skill.effect):
 			info.add_child(UiKit.paragraph(I18n.t("ui.skills.not_applied"), "ErrorLabel"))
-	if not item.sources.is_empty():
+	var sources: Array[Catalog.ItemSource] = BagRules.sources(item, state)
+	if not sources.is_empty():
 		info.add_child(UiKit.label(I18n.t("ui.bag.sources"), "HeadingLabel"))
-		for i: int in mini(SOURCES_SHOWN, item.sources.size()):
-			info.add_child(UiKit.label(I18n.t("ui.bag.src." + item.sources[i].kind, {"n": str(item.sources[i].stage)}), "SoftLabel"))
-		if item.sources.size() > SOURCES_SHOWN:
-			info.add_child(UiKit.label(I18n.t("ui.bag.more_sources", {"n": str(item.sources.size() - SOURCES_SHOWN)}), "SoftLabel"))
+		for i: int in mini(SOURCES_SHOWN, sources.size()):
+			info.add_child(UiKit.label(I18n.t("ui.bag.src." + sources[i].kind, {"n": str(sources[i].stage)}), "SoftLabel"))
+		if sources.size() > SOURCES_SHOWN:
+			info.add_child(UiKit.label(I18n.t("ui.bag.more_sources", {"n": str(sources.size() - SOURCES_SHOWN)}), "SoftLabel"))
 	side.add_child(keep_scroll("item", info))
 	match item.action:
 		"job.speedup":

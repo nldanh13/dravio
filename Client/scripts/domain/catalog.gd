@@ -91,6 +91,8 @@ class Skill extends RefCounted:
 	var values: PackedFloat64Array = []
 	var cooldowns: PackedFloat64Array = []
 	var scroll: String = ""
+	## Chỉ có tác dụng với tài nguyên này, rỗng là mọi loại.
+	var only: String = ""
 
 class Gear extends RefCounted:
 	var id: String = ""
@@ -217,6 +219,8 @@ var phenotypes: Dictionary = {}
 var rules: Dictionary = {}
 ## Quà tuần và bản vẽ của trang bị bậc cao.
 var forge: Dictionary = {}
+## Cuộn tặng theo màn và cuộn chọn mỗi tuần, [ScrollRules] đọc.
+var scrolls: Dictionary = {}
 var _species: Dictionary[String, Species] = {}
 var _items: Dictionary[String, Item] = {}
 var skills: Array[Skill] = []
@@ -293,6 +297,7 @@ func _init() -> void:
 			series.steps.append(step)
 		achievements.append(series)
 	forge = root["forge"]
+	scrolls = root["scrolls"]
 	rules = root["rules"]
 	phenotypes = root["phenotypes"]
 	for row: Dictionary in root["quests"]:
@@ -458,6 +463,7 @@ static func _read_skill(row: Dictionary) -> Skill:
 	skill.values = PackedFloat64Array(row["values"] as Array)
 	skill.cooldowns = PackedFloat64Array(row["cooldowns"] as Array)
 	skill.scroll = str(row["scroll"])
+	skill.only = str(row.get("only", ""))
 	return skill
 
 

@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: false, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging);
+            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -90,6 +90,7 @@ internal static class WorkforceTests
         Story(Path.Combine(root, "Cốt truyện"));
         Titles(Path.Combine(root, "Danh hiệu"));
         Forged(Path.Combine(root, "Trang bị bậc cao"));
+        Scrolled(Path.Combine(root, "Cuộn thám hiểm"));
         Evolve(Path.Combine(root, "Tiến hóa"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
@@ -1169,6 +1170,106 @@ internal static class WorkforceTests
         Insert("charm", 1, "ITM_015", "FEATURE_LOCKED");
         Remove("charm", 0);
         Require(Has("ITM_016") == 2 && p.S.Forge.Total(p.S, p.S.Dragon("b"), "production_pct") == 4, "nothing is lost");
+    }
+
+    /// <summary>P2 skill scrolls: a gift per won stage, one choice a week, and expedition skills that change the quote they promise.</summary>
+    static void Scrolled(string directory)
+    {
+        using var p = new Player(directory, Start) { Scrolling = true };
+        p.Reopen();
+        void Gift(string id, string error = null) => p.Send(Scrolls.GiftEndpoint, id, null, error);
+        void Choose(string item, string error = null) => p.Send(Scrolls.ChooseEndpoint, item, null, error);
+        long Has(string id) => p.S.Inventory.GetValueOrDefault(id);
+        Gift("PVE_003:ITM_063", "FEATURE_LOCKED"); // tutorial first
+        Prepare(p.S, Start);
+
+        Gift("PVE_003:ITM_063", "NOT_READY");
+        for (int i = 1; i <= 10; i++) if (i != 9) p.S.Pve.FirstWins.Add($"PVE_{i:000}");
+        Gift("PVE_003:ITM_043", "TARGET_INVALID");
+        Gift("PVE_009:ITM_069", "NOT_READY");
+        foreach (string id in new[] { "PVE_003:ITM_063", "PVE_005:ITM_065", "PVE_008:ITM_028", "PVE_008:ITM_068", "PVE_010:ITM_070" }) Gift(id);
+        Gift("PVE_003:ITM_063", "ALREADY_CLAIMED");
+        Require(Has("ITM_063") == 1 && Has("ITM_028") == 1 && Has("ITM_068") == 1, "one scroll each");
+
+        p.S.Quests.Weekly[Scrolls.WeeklyEvent] = Scrolls.WeeklyWins - 1;
+        Choose("ITM_063", "NOT_READY");
+        p.S.Quests.Weekly[Scrolls.WeeklyEvent]++;
+        Choose("ITM_069", "NOT_READY"); // stage 9 is not won
+        Choose("ITM_001", "TARGET_INVALID");
+        long before = Has("ITM_021");
+        Choose("ITM_021");
+        Choose("ITM_063", "ALREADY_CLAIMED");
+        Require(Has("ITM_021") == before + 1, "a P1 scroll can be chosen too");
+        p.At(p.Now + 7 * 86400);
+        Choose("ITM_063", "NOT_READY"); // a new week counts from nothing
+        p.S.Quests.Weekly[Scrolls.WeeklyEvent] = Scrolls.WeeklyWins;
+        Choose("ITM_063");
+        Require(Has("ITM_063") == 2, "the gift and the choice");
+
+        foreach (string id in new[] { "a", "b" })
+        {
+            var d = p.S.Dragon(id);
+            (d.Age, d.Level, d.Energy, d.Satiety, d.Health, d.Task) = (AgeStage.Adult, 20, 100, 100, 100, null);
+        }
+        var map = WorldCatalog.P2Preview;
+        WorldPoi Site(string resource) => map.Pois.Where(x => x.Resource == resource && x.Tier is > 0 and < 4 && x.MinHq <= p.S.Account.HqLevel).OrderBy(x => x.Tier).First();
+        foreach (string resource in new[] { "food", "wood" }) p.S.World.Discovered.Add(Site(resource).Id);
+        Expedition Quote(string resource, string team)
+        {
+            p.Send("mission.preview", "", $"poi_id={Site(resource).Id}&dragon_ids={team}&mission_type=gather");
+            return p.S.World.Preview;
+        }
+        long Way(Expedition e) => e.ArriveAt - e.StartAt;
+        long Home(Expedition e) => e.HomeAt - e.ReturnAt;
+        void Know(string dragon, string skill, int level = 1)
+        {
+            var d = p.S.Dragon(dragon);
+            d.Skills.Clear();
+            if (skill != null) d.Skills.Add(new DragonSkill { Id = skill, Level = level, Slot = 1 });
+        }
+        Know("a", null); Know("b", null);
+        var food = Quote("food", "a,b");
+        var wood = Quote("wood", "a");
+        Require(Way(food) == Home(food), "the same way back without the skill");
+
+        // Learned from the scroll and put in a slot like any other skill.
+        p.Send(SkillsPresenter.LearnEndpoint, "a", "dragon_id=a&skill_id=SKL_043&scroll_id=ITM_063");
+        Require(Quote("food", "a").RateTenths == food.RateTenths / 2, "only equipped skills count");
+        Know("a", "SKL_043");
+        var faster = Quote("food", "a,b");
+        int half = food.RateTenths / 2;
+        Require(faster.RateTenths == half + half * 108 / 100, "8% of what this dragon gathers, not of the whole team");
+        Require(Quote("wood", "a").RateTenths == wood.RateTenths, "food only");
+        Know("a", "SKL_045", 5);
+        Require(Scrolls.Bonus(p.S.Dragon("a"), "cargo_bonus_pct", 0, "wood") == 1120 && Scrolls.Bonus(p.S.Dragon("a"), "cargo_bonus_pct", 0, "stone") == 0 &&
+            Scrolls.Bonus(p.S.Dragon("a"), "cargo_bonus_pct", 25, "wood") == 3000, "one resource, and never above 30% with research");
+        Require(Quote("wood", "a").Cargo >= wood.Cargo, "carries no less");
+
+        Know("a", "SKL_050", 5); Know("b", "SKL_050");
+        var home = Quote("food", "a,b");
+        Require(Way(home) == Way(food) && Home(home) == (long)Math.Ceiling(Way(food) / 1.112), $"the best guide leads, only on the way back: {Way(food)} and {Home(home)}");
+        p.Send("mission.start", "", "preview_id=" + home.Id);
+        Require(p.S.Dragon("a").Task.EndAt == p.S.World.Missions.Single().HomeAt, "back when it says");
+        long left = Way(home) / 2;
+        p.At(p.Now + left);
+        p.Send("mission.recall", "", "mission_id=" + p.S.World.Missions.Single().Id);
+        long turned = Home(p.S.World.Missions.Single());
+        Require(turned < left && turned >= left * 100 / 112, $"half way out is half of the quick way home: {turned} of {left}");
+        p.At(p.Now + turned);
+        Require(p.S.World.Missions.Count == 0 && p.S.Dragon("a").Task == null, "home again");
+
+        using (var data = new MemoryStream())
+        {
+            p.Reply.Write(data);
+            data.Position = 0;
+            Require(IslandReply.Read(data).State.ScrollsEnabled, "reaches the player");
+        }
+        p.Scrolling = false;
+        p.Reopen();
+        Choose("ITM_063", "FEATURE_LOCKED");
+        Gift("PVE_004:ITM_064", "FEATURE_LOCKED");
+        p.Send(SkillsPresenter.LearnEndpoint, "b", "dragon_id=b&skill_id=SKL_008&scroll_id=ITM_028");
+        Require(p.S.Dragon("a").Skills[0].Id == "SKL_050", "nothing is lost");
     }
 
     /// <summary>A milestone pays once, with the ones before it, and its title can be worn or hidden (D20-Detail §5).</summary>

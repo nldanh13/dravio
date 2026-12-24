@@ -47,6 +47,11 @@ static func item(def: Catalog.Item) -> Texture2D:
 	return _icon("item." + ("scroll." + SkillRules.group(skill) if skill != null else def.id))
 
 
+## Hình cuộn theo nhóm kỹ năng.
+static func scroll(group: String) -> Texture2D:
+	return _icon("item.scroll." + group)
+
+
 static func gear(id: String) -> Texture2D:
 	return _icon("gear." + id)
 
