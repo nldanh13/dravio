@@ -13,6 +13,14 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Ngày lễ và tuần mừng bạn trở lại
+
+- Sáu dịp lễ chạy song song với sự kiện tuần: Năm Mới, Tết, Rồng Đôi (14/2), Trung Thu, Đêm Hội Ma Rồng, Giáng Sinh. Chơi đủ một nửa số ngày của dịp lễ thì nhận một huy hiệu và một khung ảnh. Trong dịp lễ, Nhà chính bày một món trang trí ở góc trước.
+- Vắng từ 30 ngày trở lên rồi quay lại thì có tuần Mừng bạn trở lại: mốc 1, 3 và 5 ngày cho một huy hiệu và hai món theo mùa đã lỡ. Cách nhau ít nhất 90 ngày. Không bù tài nguyên, không mời mua, không thông báo kéo về.
+- Cùng cờ `DRAVIO_FESTIVALS`. Bản lưu lên v28.
+- Tài liệu ghi trang phục thủ lĩnh cho Tết, Halloween và Giáng Sinh; game chưa có trang phục nên tạm thay bằng khung ảnh.
+- Bảng âm lịch trong GameData mới có Tết 2027–2028 và Trung Thu 2027–2029; năm khác thì hai dịp này không mở cho tới khi thêm ngày. Sinh nhật game chờ ngày ra mắt.
+
 ## 24/12/2026 · Sự kiện tuần và bộ trưng bày
 
 - Bốn sự kiện nối nhau, mỗi cái một tuần từ thứ Hai (giờ UTC): Lễ hội Kiến Thiết, Mùa Sinh Sôi, Thử Thách Họ Rồng, Hội Chợ Mùa. Mỗi năm có 13 mùa; bốn mùa có lễ hội quay lại thì Hội Chợ đổi tên và huy hiệu, ví dụ Hội Đông.

@@ -94,6 +94,7 @@ internal static class WorkforceTests
         MoreWeekly(Path.Combine(root, "Quà tuần thêm"));
         Catalyst(Path.Combine(root, "Xúc tác"));
         WeeklyEvents(Path.Combine(root, "Sự kiện tuần"));
+        HolidaysAndReturns(Path.Combine(root, "Ngày lễ"));
         Evolve(Path.Combine(root, "Tiến hóa"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
@@ -1319,7 +1320,7 @@ internal static class WorkforceTests
         p.Send(Festivals.WearEndpoint, "badge.brick");
         Harvest(Monday(0) + 3 * Day); Harvest(Monday(0) + 6 * Day);
         p.Reopen();
-        Require(Save(p.S)[4] == 27 && p.S.Festival.Worn[0] == "badge.brick", "kept");
+        Require(Save(p.S)[4] == 28 && p.S.Festival.Worn[0] == "badge.brick", "kept");
 
         // Nobody claims the frame. The next login hands it over once, with a note.
         p.S.Mail.Clear();
@@ -1355,6 +1356,70 @@ internal static class WorkforceTests
         p.Reopen();
         Claim(2, "FEATURE_LOCKED");
         Require(p.S.Festival.Owned.Count == 2, "closing keeps what was earned");
+    }
+
+    /// <summary>HOLIDAY_OVERLAYS_V1 and WELCOME_BACK_V1: beside the weekly event, cosmetics only, once.</summary>
+    static void HolidaysAndReturns(string directory)
+    {
+        const int Day = 86400;
+        long At(string date) => DateTimeOffset.Parse(date + "T00:00:00Z", System.Globalization.CultureInfo.InvariantCulture).ToUnixTimeSeconds();
+        string On(string date) => Festivals.HolidayAt(At(date) / Day);
+        foreach (var (id, first, last) in new[] {
+            ("christmas.2026", "2026-12-21", "2026-12-29"), ("new_year.2027", "2026-12-30", "2027-01-03"), ("tet.2027", "2027-02-03", "2027-02-10"),
+            ("valentine.2027", "2027-02-12", "2027-02-16"), ("mid_autumn.2027", "2027-09-12", "2027-09-18"), ("halloween.2027", "2027-10-26", "2027-11-03") })
+        {
+            Require(On(first) == id && On(last) == id, id);
+            Require(Festivals.HolidayAt(At(first) / Day - 1) != id && Festivals.HolidayAt(At(last) / Day + 1) != id, id + " is not longer");
+        }
+        Require(On("2026-12-20") == null && On("2030-02-03") == null, "ordinary days, and years the lunar table does not know");
+        Require(Festivals.HolidayRewards("tet.2027")[0] == "badge.holiday.tet.7" && Festivals.HolidayRewards("new_year.2027")[0] == "badge.holiday.new_year.2027", "the goat, and the year");
+
+        using var p = new Player(directory, At("2026-12-20") + 3600) { Festive = true };
+        void Harvest(long at)
+        {
+            p.At(at);
+            var farm = p.Of("BLD_004");
+            farm.CarryMilli = 5000000;
+            p.Send(BuildingPresenter.CollectEndpoint, farm.Id);
+        }
+        p.Reopen();
+        Prepare(p.S, p.Now);
+        Harvest(p.Now);
+        Require(p.S.Festival.Holiday == null && p.S.Festival.ReturnDay == 0, "nothing yet");
+        for (int i = 0; i < 3; i++) Harvest(At("2026-12-22") + i * Day);
+        Require(p.S.Festival.Holiday == "christmas.2026" && p.S.Festival.HolidayDays == 14 && p.S.Festival.Days == 14, "both count the same day");
+        p.Send(Festivals.ClaimEndpoint, "holiday", "holiday=christmas.2026", "NOT_READY");
+        Harvest(At("2026-12-28"));
+        p.Send(Festivals.ClaimEndpoint, "holiday", "holiday=christmas.2025", "NOT_READY");
+        p.Send(Festivals.ClaimEndpoint, "holiday", "holiday=christmas.2026");
+        p.Send(Festivals.ClaimEndpoint, "holiday", "holiday=christmas.2026", "ALREADY_CLAIMED");
+        Require(p.S.Festival.Owned.Contains("badge.holiday.christmas") && p.S.Festival.Owned.Contains("frame.holiday.christmas"), "four of seven days");
+        p.Send(Festivals.WearEndpoint, "frame.holiday.christmas");
+        Harvest(At("2026-12-31")); Harvest(At("2027-01-01"));
+        p.S.Mail.Clear();
+        p.At(At("2027-01-04"));
+        Require(p.S.Festival.Holiday == null && p.S.Festival.Owned.Contains("badge.holiday.new_year.2027") && p.S.Mail.Any(m => m.Id == "HOL@new_year.2027"), "handed over");
+
+        // Away from 01/01 to 01/03. An open connection alone starts nothing.
+        p.At(At("2027-03-01"));
+        Require(p.S.Festival.ReturnDay == 0, "still away");
+        Harvest(p.Now);
+        var book = p.S.Festival;
+        Require(book.ReturnDay == At("2027-03-01") / Day && book.ReturnMarks == 1 &&
+            book.ReturnRewards.SequenceEqual(new[] { "badge.return", "card.season.1", "frame.season.1" }), "the newest missed pieces: " + string.Join(",", book.ReturnRewards));
+        string back = "return=" + book.ReturnDay;
+        p.Send(Festivals.ClaimEndpoint, "3", back, "NOT_READY");
+        p.Send(Festivals.ClaimEndpoint, "1", back);
+        p.Send(Festivals.ClaimEndpoint, "1", back, "ALREADY_CLAIMED");
+        Harvest(p.Now + Day); Harvest(p.Now + Day);
+        p.Reopen();
+        Require(p.S.Festival.ReturnMarks == 7 && p.S.Festival.ReturnRewards.Length == 3, "kept");
+        p.At(At("2027-03-08"));
+        Require(p.S.Festival.Owned.Contains("card.season.1") && !p.S.Festival.Owned.Contains("frame.season.1"), "three days, two rewards");
+        Harvest(At("2027-04-20"));
+        Require(p.S.Festival.ReturnDay == At("2027-03-01") / Day, "once in ninety days");
+        Harvest(At("2027-06-20"));
+        Require(p.S.Festival.ReturnDay == At("2027-06-20") / Day && p.S.Festival.ReturnMarks == 1, "then again");
     }
 
     /// <summary>ITM_087 (D06.29): half an hour a dose, a quarter of the age stage at most, never wasted.</summary>

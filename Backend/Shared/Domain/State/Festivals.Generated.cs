@@ -20,5 +20,19 @@ namespace Dravio.Domain.State
 
         /// <summary>The returning festival of each cycle, 0 for an ordinary one.</summary>
         static readonly int[] Returning = { 1, 0, 0, 0, 0, 2, 0, 0, 3, 0, 0, 4, 0 };
+
+        /// <summary>Lunar dates are days since 1970, one for each year the table knows.</summary>
+        static readonly Holiday[] Holidays =
+        {
+            new Holiday { Key = "new_year", Month = 1, Date = 1, Before = 1, After = 1, Lunar = new long[] {  } },
+            new Holiday { Key = "tet", Month = 0, Date = 0, Before = 2, After = 3, Lunar = new long[] { 20855, 21209 } },
+            new Holiday { Key = "valentine", Month = 2, Date = 14, Before = 1, After = 1, Lunar = new long[] {  } },
+            new Holiday { Key = "mid_autumn", Month = 0, Date = 0, Before = 2, After = 2, Lunar = new long[] { 21076, 21460, 21814 } },
+            new Holiday { Key = "halloween", Month = 10, Date = 31, Before = 4, After = 2, Lunar = new long[] {  } },
+            new Holiday { Key = "christmas", Month = 12, Date = 25, Before = 3, After = 3, Lunar = new long[] {  } },
+        };
+
+        const int AwayDays = 30, ReturnEveryDays = 90, ReturnDays = 7;
+        internal static readonly int[] ReturnMilestones = { 1, 3, 5 };
     }
 }

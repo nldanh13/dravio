@@ -33,6 +33,12 @@ liveops.year_schedule.cycles.forEach((c, i) => { if (strings['ui.fest.season.' +
 const festivals = {
   first_week: (Date.parse(liveops.year_schedule.example_epoch_utc + 'T00:00:00Z') / 86400000 + 3) / 7,
   milestones: liveops.scoring.milestones_days, weeks: liveops.templates.map(t => t.id),
+  // Ngày lễ âm lịch chỉ có ở những năm GameData đã ghi; ngày sinh nhật game chờ ngày ra mắt.
+  holidays: liveops.holidays.list.filter(h => h.calendar !== 'launch_date').map(h => {
+    const id = h.id.slice(4).toLowerCase();
+    if (!h.name_vi.startsWith(strings['ui.fest.holiday.' + id]?.[0])) throw Error('Name of ' + h.id);
+    return { id, date: h.calendar === 'solar' ? h.anchor : '', lunar: Object.values(liveops.holidays.lunar_table[h.anchor] ?? {}), before: h.days_before, after: h.days_after };
+  }),
   returning: liveops.year_schedule.cycles.map(c => liveops.returning_festivals.festivals.findIndex(f => f.id === c.festival_id) + 1),
 };
 

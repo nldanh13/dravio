@@ -16,19 +16,46 @@ func test_the_calendar_matches_the_server() -> void:
 
 
 func test_days_reach_the_milestones_once() -> void:
+	var now: int = 1800835200 + 6 * DAY
 	var state: IslandState = IslandState.new()
 	var book: FestivalRules.Book = state.festival
-	book.week = FestivalRules.week_at(1800835200)
+	book.week = FestivalRules.week_at(now)
 	book.enabled = true
 	book.days = 0b1010101
-	equal(FestivalRules.waiting_count(state), 0, "after the tutorial")
+	book.rewards = ["badge.brick", "frame.scaffold.1", "badge.builder"]
+	equal(FestivalRules.waiting_count(state, now), 0, "after the tutorial")
 	state.account.tutorial_done = true
-	equal(FestivalRules.marked_count(book), 4, "four days")
-	equal(FestivalRules.waiting_count(state), 2, "two rewards")
+	var track: FestivalRules.Track = FestivalRules.tracks(state, now)[0]
+	equal(track.marked(), 4, "four days")
+	equal(FestivalRules.waiting_count(state, now), 2, "two rewards")
 	book.claimed = 1
-	check(not FestivalRules.can_claim(book, 0) and FestivalRules.can_claim(book, 1) and not FestivalRules.can_claim(book, 2), "each once")
+	track = FestivalRules.tracks(state, now)[0]
+	check(not track.can_claim(0) and track.can_claim(1) and not track.can_claim(2), "each once")
 	book.enabled = false
-	equal(FestivalRules.waiting_count(state), 0, "the server closed it")
+	equal(FestivalRules.waiting_count(state, now), 0, "the server closed it")
+
+
+func test_holidays_match_the_server() -> void:
+	var day: Callable = func(date: String) -> int: return Time.get_unix_time_from_datetime_string(date) / DAY
+	for row: Array in [["christmas.2026", "2026-12-21", 9, 4], ["new_year.2027", "2026-12-30", 5, 2], ["tet.2027", "2027-02-03", 8, 3], ["valentine.2027", "2027-02-12", 5, 2],
+			["mid_autumn.2027", "2027-09-12", 7, 3], ["halloween.2027", "2027-10-26", 9, 4]] as Array[Array]:
+		var first: int = day.call(row[1])
+		var found: Array[FestivalRules.Holiday] = FestivalRules.holidays_between(first, first + 1)
+		equal([found[0].id, found[0].first, found[0].length, found[0].need], [row[0], first, row[2], row[3]], row[0])
+	equal(FestivalRules.holidays_between(day.call("2026-12-20"), day.call("2026-12-21")).size(), 0, "an ordinary day")
+	var state: IslandState = IslandState.new()
+	state.account.tutorial_done = true
+	state.festival.enabled = true
+	state.festival.week = FestivalRules.week_at(day.call("2026-12-25") * DAY)
+	state.festival.holiday = "christmas.2026"
+	state.festival.holiday_days = 0b11110
+	state.festival.return_day = day.call("2026-12-20")
+	state.festival.return_days = 0b1
+	state.festival.return_rewards = ["badge.return", "card.season.11", "frame.season.11"]
+	var now: int = day.call("2026-12-25") * DAY
+	equal(FestivalRules.tracks(state, now).map(func(track: FestivalRules.Track) -> String: return track.id), ["week", "holiday", "return"], "side by side")
+	equal(FestivalRules.waiting_count(state, now), 2, "the holiday and the first day back")
+	equal(FestivalRules.tracks(state, now + 2 * DAY).size(), 2, "the week after coming back is over")
 
 
 func test_every_cosmetic_has_a_name_and_a_picture() -> void:
@@ -41,6 +68,14 @@ func test_every_cosmetic_has_a_name_and_a_picture() -> void:
 		all.append("badge.festival.%d" % festival)
 	for family: Catalog.Family in Catalog.p1().families:
 		all.append("badge.family." + family.id)
+	for feast: Dictionary in Catalog.p1().festivals["holidays"]:
+		check(Art.holiday(feast["id"]) != null and Palette.HOLIDAYS.has(feast["id"]), "holiday " + str(feast["id"]))
+		all.append("frame.holiday." + str(feast["id"]))
+		if feast["id"] not in ["new_year", "tet"]:
+			all.append("badge.holiday." + str(feast["id"]))
+	all.append_array(["badge.holiday.new_year.2027", "badge.holiday.new_year.2028", "badge.return", "badge.old_friend"])
+	for animal: int in 12:
+		all.append("badge.holiday.tet.%d" % animal)
 	var names: Dictionary[String, bool] = {}
 	for id: String in all:
 		var name: String = FestivalRules.cosmetic_name(id)

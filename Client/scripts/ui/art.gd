@@ -69,6 +69,10 @@ static func cosmetic(id: String) -> Texture2D:
 	return _icon("cosmetic." + id)
 
 
+static func holiday(id: String) -> Texture2D:
+	return _icon("holiday." + id)
+
+
 ## Dấu của một trong mười ba mùa.
 static func season(number: int) -> Texture2D:
 	return _icon("season.%d" % number)
