@@ -19,6 +19,8 @@ var rest: StringName = &"idle":
 		rest = value
 		if is_node_ready():
 			_apply_motion()
+## Đứng im hẳn để chụp ảnh.
+var still: bool = false
 var _player: AnimationPlayer
 var _look: ShaderMaterial
 
@@ -41,6 +43,12 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	_player.set_blend_time(&"idle", &"sleep", 0.5)
 	_player.set_blend_time(&"sleep", &"idle", 0.5)
 	_player.current_animation_changed.connect(_on_clip)
+
+
+## Giữa đầu, trong không gian của model này khi đứng yên.
+func head() -> Vector3:
+	var skeleton: Skeleton3D = find_child("Skeleton", true, false)
+	return transform * ((skeleton.get_parent() as Node3D).transform * skeleton.get_bone_global_rest(skeleton.find_bone("eyes")).origin)
 
 
 func _ready() -> void:
@@ -74,7 +82,7 @@ func _apply_motion() -> void:
 		_look.set_shader_parameter(&"pulse", 0.0 if Settings.reduced_motion else 1.0)
 	if _player.assigned_animation == &"defeat":
 		return
-	if Settings.reduced_motion:
+	if Settings.reduced_motion or still:
 		_player.play(rest)
 		_player.seek(0.0, true)
 		_player.stop(true)
