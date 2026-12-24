@@ -242,6 +242,32 @@
    "stock": 0
   }
  ],
+ "ruins": {
+  "poi": "POI_021",
+  "tiers": [
+   {
+    "tier": 2,
+    "tech": "TEC_021",
+    "stat": "ruins_tier_2",
+    "stage": "PVE_015",
+    "gold": 1400
+   },
+   {
+    "tier": 3,
+    "tech": "TEC_033",
+    "stat": "ruins_tier_3",
+    "stage": "PVE_017",
+    "gold": 1900
+   },
+   {
+    "tier": 4,
+    "tech": "TEC_041",
+    "stat": "ruins_tier_4",
+    "stage": "PVE_019",
+    "gold": 2700
+   }
+  ]
+ },
  "routes": [
   {
    "from": "POI_019",
