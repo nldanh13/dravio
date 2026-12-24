@@ -38,7 +38,7 @@ func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: 
 		_waiting(main, dragon, node, place)
 	elif reached != null:
 		var done: VBoxContainer = UiKit.column(14)
-		done.add_child(gains(node))
+		done.add_child(gains(node, dragon))
 		done.add_child(UiKit.paragraph(I18n.t("ui.evo.later"), "SoftLabel"))
 		main.add_child(_window.keep_scroll("evolve", done))
 	else:
@@ -92,22 +92,34 @@ func _offer(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution, s
 		list.add_child(_need_line(need))
 	needs.add_child(list)
 	content.add_child(UiKit.panel("CardPanel", needs))
-	content.add_child(gains(node))
+	content.add_child(gains(node, dragon))
 	main.add_child(_window.keep_scroll("evolve", content))
 	var reason: String = EvolutionRules.reason(dragon, state)
 	if not reason.is_empty():
 		main.add_child(UiKit.paragraph(reason, "ErrorLabel"))
 	var line: HBoxContainer = UiKit.row(10)
 	line.alignment = BoxContainer.ALIGNMENT_END
-	line.add_child(UiKit.amounts(EvolutionRules.cost(), state))
+	var price: HBoxContainer = UiKit.amounts(EvolutionRules.cost(), state)
+	(main if Settings.is_large_text() else line as Container).add_child(price)
 	line.add_child(UiKit.label(I18n.duration(EvolutionRules.seconds()), "NumberLabel"))
 	var waits: bool = EvolutionRules.must_wait(state)
 	if waits and reason.is_empty():
 		main.add_child(UiKit.paragraph(I18n.t("ui.evo.queue_places", {"a": str(state.evolution_queue.size()), "b": str(EvolutionRules.queue_capacity(state))}), "SoftLabel"))
 	var start: Button = UiKit.button(I18n.t("ui.queue.add" if waits else "ui.evo.start"), _ask.bind(dragon, node), "PrimaryButton")
+	var step: Button = _step(dragon, node, state)
 	start.disabled = not EvolutionRules.can_start(dragon, node, state)
-	line.add_child(UiKit.flexible(start, 120))
+	line.add_child(UiKit.flexible(start if step == null else step, 120))
 	main.add_child(line)
+
+
+## Việc phải làm trước khi tiến hóa được, đứng vào chỗ nút bắt đầu đang khóa. Null nếu không có lối nào.
+func _step(dragon: DragonState, node: Catalog.Evolution, state: IslandState) -> Button:
+	if not EvolutionRules.must_wait(state) and WorkRules.can_recall(dragon):
+		return UiKit.button(I18n.t("ui.work.recall"), Session.send.bind(WorkRules.REST, dragon.id, ""), "PrimaryButton")
+	for need: EvolutionRules.Need in EvolutionRules.needs(dragon, node, state):
+		if need.met == EvolutionRules.Met.NO and need.id == "level":
+			return UiKit.button(I18n.t("ui.hatch.go_pve"), Router.open.bind("pve"), "PrimaryButton")
+	return null
 
 
 static func _need_line(need: EvolutionRules.Need) -> Control:
@@ -123,15 +135,21 @@ static func _need_line(need: EvolutionRules.Need) -> Control:
 	return line
 
 
-## Thứ tăng thêm, rồi dòng cố định về thứ giữ nguyên (S38 §4: luôn thấy trước khi xác nhận).
-static func gains(node: Catalog.Evolution) -> Control:
+## Thứ tăng thêm, trước và sau nếu biết con rồng nào sắp tiến hóa, rồi dòng cố định về thứ giữ nguyên (S38 §4: luôn thấy trước khi xác nhận).
+static func gains(node: Catalog.Evolution, dragon: DragonState = null) -> Control:
 	var column: VBoxContainer = UiKit.column(6)
 	column.add_child(UiKit.label(I18n.t("ui.evo.gains"), "HeadingLabel"))
 	var grid: GridContainer = _pairs()
 	var facts: Dictionary[String, String] = {}
 	for stat: String in node.gains:
-		facts[I18n.t("ui.stat." + stat)] = "+%d%%" % node.gains[stat]
-	facts[I18n.t("ui.evo.cap")] = "+%d" % EvolutionRules.cap_bonus()
+		var after: int = -1 if dragon == null else StatRules.evolved(dragon, node, stat)
+		facts[I18n.t("ui.stat." + stat)] = "+%d%%" % node.gains[stat] if after < 0 else "%s → %s%s" % [
+				I18n.number(StatRules.total(dragon.stats, stat)), "" if StatRules.is_exact(dragon, stat) else "≈ ", I18n.number(after)]
+	var next: bool = dragon != null and dragon.form.is_empty()
+	var cap: int = EvolutionRules.level_cap(dragon) if next else 0
+	facts[I18n.t("ui.evo.cap")] = "%d → %d" % [cap, cap + EvolutionRules.cap_bonus()] if next else "+%d" % EvolutionRules.cap_bonus()
+	if next and MasteryRules.is_open(Session.state):
+		facts[I18n.t("ui.evo.mastery_cap")] = "%d → %d" % [MasteryRules.cap(dragon), MasteryRules.cap(dragon) + 1]
 	for title: String in facts:
 		var fact: HBoxContainer = UiKit.fact(title, facts[title])
 		fact.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -143,7 +161,7 @@ static func gains(node: Catalog.Evolution) -> Control:
 
 static func _pairs() -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 24)
 	grid.add_theme_constant_override("v_separation", 4)
 	return grid
@@ -174,7 +192,7 @@ func _waiting(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution,
 	info.add_child(UiKit.paragraph(I18n.t("ui.evo.queue_note"), "SoftLabel"))
 	var content: VBoxContainer = UiKit.column(12)
 	content.add_child(UiKit.panel("CardPanel", info))
-	content.add_child(gains(node))
+	content.add_child(gains(node, dragon))
 	main.add_child(_window.keep_scroll("evolve", content))
 	var line: HBoxContainer = UiKit.row()
 	line.alignment = BoxContainer.ALIGNMENT_END
@@ -198,7 +216,7 @@ func _running(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution,
 		info.add_child(UiKit.paragraph(I18n.t("ui.evo.frozen"), "SoftLabel"))
 	var content: VBoxContainer = UiKit.column(12)
 	content.add_child(UiKit.panel("ReadyPanel" if ready else "CardPanel", info))
-	content.add_child(gains(node))
+	content.add_child(gains(node, dragon))
 	main.add_child(_window.keep_scroll("evolve", content))
 	var line: HBoxContainer = UiKit.row()
 	line.alignment = BoxContainer.ALIGNMENT_END

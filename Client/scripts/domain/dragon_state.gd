@@ -16,6 +16,9 @@ class Stats extends RefCounted:
 	var spd: int = 0
 	var crit: float = 0.0
 	var res: float = 0.0
+	## Phần của chính con rồng và phần cộng thẳng từ trang bị, theo từng chỉ số trong [constant StatRules.SPLIT].
+	var body: Dictionary[String, int] = {}
+	var gear: Dictionary[String, int] = {}
 
 class Skill extends RefCounted:
 	var id: String = ""

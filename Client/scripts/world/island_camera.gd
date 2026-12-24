@@ -150,6 +150,11 @@ func _notification(what: int) -> void:
 func _cancel_gesture() -> void:
 	_drop()
 	_speed = Vector3.ZERO
+	_forget_taps()
+
+
+## Cử chỉ khác xen giữa thì hai lần chạm cùng điểm không còn là chạm đúp.
+func _forget_taps() -> void:
 	_tapped_ms = -SAME_SPOT_MS
 	_tapped_ground = false
 	_passed.clear()
@@ -181,6 +186,8 @@ func _on_touch(touch: InputEventScreenTouch) -> void:
 	_drop()
 	if not _fingers.is_empty():
 		return
+	if _dragging or painting or placing:
+		_forget_taps()
 	if not _dragging:
 		_tap(touch.position)
 	elif not _pinched and not painting and not carried_here:
@@ -277,6 +284,7 @@ func _on_drag(drag: InputEventScreenDrag) -> void:
 
 
 func _zoom(factor: float, screen: Vector2) -> void:
+	_forget_taps()
 	var before: Vector3 = ground_at(screen)
 	_set_view(_focus, _distance * factor)
 	_set_view(_focus + before - ground_at(screen), _distance)

@@ -5,12 +5,13 @@ signal changed
 ## Cỡ chữ đổi: thứ đang hiện phải dựng lại vì chữ chiếm chỗ khác.
 signal text_scaled
 
-const TEXT_SCALES: Array[float] = [1.0, 1.15, 1.3]
+const TEXT_SCALES: Array[float] = [1.0, 1.15, 1.3, 1.5]
 const QUALITIES: Array[String] = ["auto", "low", "medium", "high"]
 const PATH: String = "user://settings.cfg"
 
 var music_volume: float = 0.7
 var sfx_volume: float = 0.8
+var voice_volume: float = 0.8
 var mute_all: bool = false
 var vibration: bool = true
 var reduced_motion: bool = false
@@ -38,6 +39,7 @@ func _ready() -> void:
 	if file.load(PATH) == OK:
 		music_volume = clampf(float(str(file.get_value("audio", "music", music_volume))), 0.0, 1.0)
 		sfx_volume = clampf(float(str(file.get_value("audio", "sfx", sfx_volume))), 0.0, 1.0)
+		voice_volume = clampf(float(str(file.get_value("audio", "voice", voice_volume))), 0.0, 1.0)
 		mute_all = str(file.get_value("audio", "mute_all", false)) == "true"
 		vibration = str(file.get_value("audio", "vibration", true)) == "true"
 		reduced_motion = str(file.get_value("display", "reduced_motion", false)) == "true"
@@ -77,6 +79,11 @@ func set_high_contrast(on: bool) -> void:
 	Contrast.apply(on)
 
 
+## Cỡ chữ mà màn hình không còn đủ cao để bày hết một lượt, xem [FitScroll].
+func is_large_text() -> bool:
+	return text_scale > 1.4
+
+
 func scaled(font_size: int) -> int:
 	return roundi(font_size * text_scale)
 
@@ -85,6 +92,7 @@ func save() -> void:
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value("audio", "music", music_volume)
 	file.set_value("audio", "sfx", sfx_volume)
+	file.set_value("audio", "voice", voice_volume)
 	file.set_value("audio", "mute_all", mute_all)
 	file.set_value("audio", "vibration", vibration)
 	file.set_value("display", "reduced_motion", reduced_motion)

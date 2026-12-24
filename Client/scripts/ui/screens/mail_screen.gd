@@ -5,6 +5,9 @@ extends GameWindow
 const ACTION_WIDTH: float = 190.0
 
 var _tab: String = MailRules.TABS[0]
+## Thư tới sau lần mở hộp thư trước trên máy này; giữ dấu cho tới khi đóng màn.
+var _fresh: Dictionary[String, bool] = {}
+var _known: PackedStringArray = []
 
 
 func _init() -> void:
@@ -14,9 +17,16 @@ func _init() -> void:
 func _render(state: IslandState) -> void:
 	UiKit.clear(body)
 	var now: int = Session.server_now()
+	var ids: PackedStringArray = []
+	for mail: MailState in state.mail:
+		ids.append(mail.id)
+	if ids != _known:
+		_known = ids
+		_fresh.merge(SeenItems.first_look("mail", state, ids))
 	var captions: PackedStringArray = []
 	for tab: String in MailRules.TABS:
-		captions.append(I18n.t("ui.mail.tab." + tab))
+		var count: int = MailRules.tab_count(tab, state, now, _fresh)
+		captions.append(I18n.t("ui.mail.tab." + tab) + (" (%d)" % count if count > 0 else ""))
 	body.add_child(UiKit.tabs(MailRules.TABS, captions, _tab, _set_tab, 190))
 	var mails: Array[MailState] = MailRules.visible(_tab, state, now)
 	var safe: Array[MailState] = []
@@ -50,11 +60,28 @@ func _row(mail: MailState, now: int) -> Control:
 	var content: HBoxContainer = UiKit.row(20)
 	var info: VBoxContainer = UiKit.column(6)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.add_child(UiKit.trimmed(UiKit.label(I18n.name_of(mail.title), "HeadingLabel"), 200))
+	var title: Label = UiKit.trimmed(UiKit.label(I18n.name_of(mail.title), "HeadingLabel"), 200)
+	if _fresh.has(mail.id) and mail.claimed_at < 0:
+		var line: HBoxContainer = UiKit.row(10)
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(UiKit.new_mark())
+		line.add_child(title)
+		info.add_child(line)
+	else:
+		info.add_child(title)
 	var age: String = I18n.t("ui.mail.ago", {"t": I18n.ago(now - mail.created_at)})
+	var soon: bool = false
 	if mail.expires_at >= 0 and mail.claimed_at < 0:
-		age += " · " + I18n.t("ui.mail.expires", {"n": str(maxi(1, ceili((mail.expires_at - now) / 86400.0)))})
-	info.add_child(UiKit.trimmed(UiKit.label(age, "SoftLabel"), 200))
+		var days: int = MailRules.days_left(mail, now)
+		soon = days <= MailRules.SOON_DAYS
+		age += " · " + I18n.t("ui.mail.expires", {"n": str(days)})
+	var when: HBoxContainer = UiKit.row(8)
+	if soon:
+		when.add_child(Glyph.new("clock", Palette.HUNGER, 26))
+	var note: Label = UiKit.trimmed(UiKit.label(age, "NumberLabel" if soon else "SoftLabel"), 200)
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	when.add_child(note)
+	info.add_child(when)
 	var text: String = I18n.name_of(mail.body)
 	if not text.is_empty():
 		info.add_child(UiKit.paragraph(text, "SoftLabel"))

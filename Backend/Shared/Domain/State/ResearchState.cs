@@ -86,6 +86,10 @@ namespace Dravio.Domain.State
         public static int FreeSeconds(IslandState s) => FreeFinish.Seconds(s.Account.HqLevel) +
             60 * s.Specs.ValueOf(s, ResearchCatalog.AcademyType, "research_free_finish_minutes");
 
+        /// <summary>The running slot a speedup names as "research.TEC_002", so it can never hit the node that follows.</summary>
+        internal ResearchSlot Running(string target) => target != null && target.StartsWith(Prefix, StringComparison.Ordinal)
+            ? Slots.Find(slot => slot.TechId != null && slot.TechId == target.Substring(Prefix.Length)) : null;
+
         static int Academy(IslandState s) => s.Buildings.Find(b => b.TypeId == ResearchCatalog.AcademyType)?.Level ?? 0;
 
         internal string Execute(IslandState s, string endpoint, string payload, long now)

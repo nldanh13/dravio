@@ -79,7 +79,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (33 if kind == KIND_STATE else 2):
+	if version < 1 or version > (36 if kind == KIND_STATE else 2):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -124,11 +124,11 @@ static func _island(r: WireReader, version: int) -> IslandState:
 	for i: int in r.count():
 		if r.failed:
 			return s
-		s.dragons.append(_dragon(r))
+		s.dragons.append(_dragon(r, version))
 	for i: int in r.count():
 		if r.failed:
 			return s
-		s.preserved.append(_dragon(r))
+		s.preserved.append(_dragon(r, version))
 	for i: int in r.count():
 		if r.failed:
 			return s
@@ -274,6 +274,16 @@ static func _island(r: WireReader, version: int) -> IslandState:
 		s.codex_forms = r.string_set()
 	if version >= 33:
 		s.favorites = r.string_set()
+	if version >= 35:
+		s.mastery_enabled = r.flag()
+		for i: int in r.count():
+			if r.failed:
+				break
+			var id: String = r.text()
+			s.mastery[id] = r.i32()
+			r.check(s.any_dragon(id) != null)
+	if version >= 36:
+		s.statuses_enabled = r.flag()
 	return s
 
 
@@ -437,7 +447,7 @@ static func _egg(r: WireReader) -> EggState:
 	return e
 
 
-static func _dragon(r: WireReader) -> DragonState:
+static func _dragon(r: WireReader, version: int = 1) -> DragonState:
 	var d: DragonState = DragonState.new()
 	d.id = r.text()
 	d.species_id = r.text()
@@ -468,6 +478,10 @@ static func _dragon(r: WireReader) -> DragonState:
 		d.stats.spd = r.i64()
 		d.stats.crit = r.f64()
 		d.stats.res = r.f64()
+		if version >= 34:
+			for part: Dictionary[String, int] in [d.stats.body, d.stats.gear] as Array[Dictionary]:
+				for stat: String in StatRules.SPLIT:
+					part[stat] = r.i64()
 	d.born_at = r.i64()
 	d.parent_ids = r.strings()
 	d.breed_ready_at = r.i64()

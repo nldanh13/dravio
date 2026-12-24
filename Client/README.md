@@ -38,7 +38,7 @@ node Client/tools/check-live.mjs                              # hướng dẫn, 
 node Client/tools/check-live.mjs --ui anh/                    # chơi bằng cú chạm và chụp ảnh
 node Client/tools/check-live.mjs --ui anh/ --lang en --size 1600x720 --cutout 90   # tiếng Anh, màn 20:9 có tai thỏ
 node Client/tools/check-live.mjs --ui --lang en --size 1600x720 --cutout 90 --stretch 0.4   # chữ dài thêm 40%, tìm nút tràn, đè hoặc quá nhỏ
-node Client/tools/check-live.mjs --ui --size 1024x768 --text 1.3   # màn 4:3 với cỡ chữ lớn nhất trong Cài đặt
+node Client/tools/check-live.mjs --ui --size 1024x768 --text 1.5   # màn 4:3 với cỡ chữ lớn nhất trong Cài đặt
 node Client/tools/check-live.mjs --pve anh/                   # đánh PvE bằng cú chạm; cần lệnh faketime (Linux)
 node Client/tools/check-live.mjs --research anh/              # Học viện bằng cú chạm; cần lệnh faketime (Linux)
 node Client/tools/check-live.mjs --expedition anh/            # bản đồ quần đảo và đoàn thám hiểm; cần lệnh faketime (Linux)
@@ -85,7 +85,7 @@ Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 - Chuyển động phản hồi đi qua `scripts/ui/juice.gd`, tự tắt khi bật Giảm chuyển động. Màn trống dùng `UiKit.empty`, phần thưởng dùng `UiKit.reward_flow`.
 - Lượt chơi `--ui` và `--pve` đo bố cục ở mỗi điểm chụp và báo dòng `LAYOUT` khi nút ra khỏi màn hình, đè nhau, quá nhỏ hoặc chữ bị cắt mất.
 
-- Cỡ chữ theo Cài đặt (100, 115, 130%) nhân vào theme. Nhãn cần cỡ riêng thì gọi `UiKit.sized`, không gán thẳng `font_size`.
+- Cỡ chữ theo Cài đặt (100, 115, 130, 150%) nhân vào theme. Trên 140%, `GameWindow`, `SmallWindow` và hộp thoại cuộn được (`FitScroll`), lưới bớt cột (`UiKit.columns`); hình tự nhận cú kéo thì vào nhóm `UiKit.KEEPS_DRAGS`. Nhãn cần cỡ riêng thì gọi `UiKit.sized`, không gán thẳng `font_size`.
 - Bố trí chung của cửa sổ: tài nguyên màn đó tiêu ở góc phải tiêu đề (`_spends`), con số nằm cạnh khu nó nói tới (`UiKit.section`), còn giá, thời gian và lý do bị khóa đứng ngay trên nút chính ở đáy cột phải. Nút phụ nằm trên hoặc bên trái nút chính.
 - Hộp nhỏ vài dòng kế thừa `SmallWindow`, màn đầy đủ kế thừa `GameWindow`. `VisitLog` ghi lần mở đảo gần nhất trên máy để hộp "Khi bạn vắng mặt" (S13) kể đúng việc đã xong; nó không chứa số dùng cho luật chơi.
 - `TodoRules` sinh danh sách Việc cần làm cho cả HUD và màn Nhiệm vụ. Việc mới thêm vào `Kind` theo đúng thứ tự ưu tiên của S21.
@@ -98,12 +98,12 @@ Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng
 
 ## Chưa có
 
-- Học viện: tăng tốc, hoàn thành miễn phí và các nghiên cứu ghi "Sắp có" (máy chủ chưa áp dụng tác dụng).
+- Học viện: các nghiên cứu ghi "Sắp có" (máy chủ chưa áp dụng tác dụng).
 - Chuyên môn của Kho: có trong GameData nhưng chưa mở, vì chưa có gì lấy được tài nguyên của đảo nên phần bảo vệ thêm vô ích.
 - Hàng chờ xây: kéo thả để đổi thứ tự (hiện dùng nút lên).
-- Quần đảo: la bàn, mỏ bậc 4 trở lên, bãi góp sức, đảo bạn bè.
+- Quần đảo: bãi góp sức, đảo bạn bè.
 - Đổi tên thủ lĩnh: chưa có lệnh trong hợp đồng P1.
-- Ảnh riêng cho vật phẩm, trang bị và trứng: đang vẽ bằng mã trong `scripts/ui/glyph.gd`.
+- Trạng thái Trói, Nặng nề, Đẩy lùi và phản ứng Bùn lầy: cần di chuyển trong trận.
 - Chế độ vương quốc (Realm) và ký gói tin phiên.
 - Model 3D của họa sĩ: rồng và công trình đang dùng model tự dựng từ `tools/models`, chưa qua duyệt mỹ thuật; kẻ địch còn là khối dựng bằng mã.
 - Chưa thử trên điện thoại Android thật.

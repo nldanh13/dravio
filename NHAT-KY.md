@@ -13,6 +13,76 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Cỡ chữ 150%
+
+- Cài đặt có thêm cỡ chữ 150%. Ở cỡ này màn và hộp thoại nào cao hơn khung thì cuộn được, lưới bớt cột để tên không bị cắt.
+- Nút Cài đặt trên đảo không còn bị đẩy ra ngoài khi số dư dài.
+- Chưa có 200% như UX07 muốn: màn Đội hình và thẻ công trình còn vỡ ở cỡ đó.
+
+## 24/12/2026 · Hải đồ dễ đọc hơn
+
+- Bản đồ quần đảo có vòng 15 và 30 phút bay quanh bến, la bàn, thước, số từng chặng trên đường đang xem, vòng trữ lượng quanh mỏ và bộ lọc "Đoàn của tôi" (S72 §4, §9, §14).
+- Màn chuẩn bị đoàn có bảng chặng: tới đâu, qua biển hay đất, bao nhiêu ô, mất bao lâu; giờ tới và giờ về theo đồng hồ của người chơi.
+
+## 24/12/2026 · Trạng thái và phản ứng nguyên tố trong trận
+
+- Đòn trúng có thể để lại trạng thái theo nguyên tố: Bỏng, Tê, Ướt, Lạnh, Chói, Suy yếu; năm phản ứng như Điện giật và Đóng băng (D09-Detail §6). Cả hai phe đều theo cùng luật, số lấy nguyên từ GameData.
+- Trói, Nặng nề, Đẩy lùi và Bùn lầy chưa có, vì trong trận chưa ai di chuyển nên chúng sẽ không có tác dụng.
+- Màn Đội hình có nút Phản ứng nguyên tố; trận hiện chữ khi dính trạng thái; kết quả trận đếm phản ứng đã tạo. Cờ máy chủ `DRAVIO_STATUSES`, mặc định tắt; bản lưu không đổi.
+
+## 24/12/2026 · Tiến hóa, Học viện và Nhiệm vụ nói rõ hơn
+
+- Tab Tiến hóa ghi chỉ số trước → sau, trần cấp và trần thành thạo mới; rồng còn thấp cấp hoặc đang bận thì nút chính dẫn tới PvE hoặc gọi rồng về (S38 §4, §7).
+- Học viện ghi đúng số tài nguyên còn thiếu, từng khoản bớt thời gian; chạm một dòng Tổng hợp để tới nghiên cứu còn nâng được nó (S70 §4, §5).
+- Nhiệm vụ: mỗi tab ghi số quà đang chờ, việc đã nhận trong ngày hoặc tuần nằm cuối danh sách (S50 §2, §3).
+- `check-live` báo hỏng khi có lỗi kịch bản. Trước đó bài `--pve` dừng giữa chừng ở bước lịch sử trận mà vẫn báo OK.
+
+## 24/12/2026 · Thành thạo nguyên tố và đội cùng hệ
+
+- Rồng ra đòn trong trận thì quen tay hơn với nguyên tố của mình: thắng +10, thua +4. Mỗi bậc cộng 2% phần sát thương nguyên tố, tối đa bậc 6, tiến hóa mở thêm một bậc (D09-Detail §4). Bão đảo và phế tích cũng tính; đánh thử đội hình thì không.
+- Đội có 2, 3 hoặc từ 4 rồng cùng nguyên tố được +3%, +5%, +6% phần sát thương nguyên tố (§7). Màn Đội hình ghi rõ khi xếp đội.
+- Tab Di truyền có thanh bậc thành thạo. Cờ máy chủ `DRAVIO_MASTERY`, mặc định tắt; bản lưu v35 chỉ khi có rồng đã học.
+
+## 24/12/2026 · Nguồn chỉ số và xem trước khi đổi trang bị
+
+- Chạm thẻ chỉ số trong hồ sơ rồng để xem phần nào từ rồng, từ trang bị, từ phần cộng theo phần trăm (S32 §2.2).
+- Chọn một món trang bị thì thấy "Tấn công 84 → 94 ▲" trước khi mặc (S35 §3). Có phần cộng theo phần trăm thì ghi "≈" vì làm tròn; món có chỉ số phụ hoặc ngọc thì chưa xem trước được.
+- Máy chủ gửi thêm các phần này trong ảnh chụp đảo phiên bản 34, không ghi vào bản lưu.
+- Màn Ấp trứng: ô ấp còn khóa ghi rõ nghiên cứu nào mở nó và dẫn tới đó; kho trống có nút Tới PvE (S36 §3, §6).
+
+## 24/12/2026 · Chỉ số chiến đấu thật, giọng rồng, câu hỏi thường gặp
+
+- Hồ sơ rồng nay hiện máu, tấn công, phòng thủ, nhịp đánh, chí mạng và kháng (S32 §2.2). Trước đây máy chủ chưa từng gửi các số này cho rồng thật. Số do chính bộ tính trận đưa ra, nên khớp với lúc bắt đầu trận. Rồng non chưa ra trận nên không có số.
+- Cài đặt có thanh Giọng rồng riêng, nút − và + cho mỗi thanh âm lượng, thả tay là nghe thử (S55).
+- Hộp thư ghi số thư trên tab và nhãn "Mới" ở thư tới sau lần mở trước, ghi trên máy (S51 §3).
+- Mục Câu hỏi thường gặp trong Cài đặt, 11 câu, đọc được khi mất mạng (S55).
+- Chưa làm gửi báo lỗi: cần chỗ lưu trên máy chủ và quyết định giữ dữ liệu bao lâu.
+
+## 24/12/2026 · Tăng tốc nghiên cứu, lọc rồng khi lai
+
+- Vật phẩm tăng tốc 1, 5, 15, 60 phút dùng được cho cả nghiên cứu (D12.40, D19.28). Nút tia chớp nằm trong Học viện, dùng chung hộp với việc xây. Máy chủ chỉ trừ số vật phẩm còn cần; cấp đủ ngắn để Xong miễn phí thì không mời tăng tốc.
+- Màn Lai có nút Lọc theo hệ và họ rồng (S37 §2).
+- Thẻ công trình sản xuất ghi giờ đầy kho, thẻ Tổ rồng ghi số rồng và số trứng (S23 §4).
+- Công trình vừa mở khóa có nhãn "Mới" trong lần đầu mở cửa hàng, ghi trên máy (S24).
+- Sửa chữ: cấp nghiên cứu cuối đang chạy không còn ghi là "Đã xong".
+- Trứng đang ấp vẫn không tăng tốc được, vì tài liệu vật phẩm chỉ cho xây và nghiên cứu.
+
+## 24/12/2026 · Kết quả trận và hồ sơ rồng dễ đọc hơn
+
+- Kết quả trận có thanh ngang dưới số gây, nhận và hồi máu, cùng một thang đo; thanh XP chạy tới mức hiện tại. Phần thưởng hiện lần lượt, chạm một cái là hiện hết (S43 §3).
+- Thắng được trứng thì ghi trứng đã vào kho hay vào hộp thư vì kho đầy. Hết lượt thưởng lặp thì ghi bao lâu nữa làm mới.
+- Tab Kỹ năng: giữ một kỹ năng để so sánh với kỹ năng đang chọn, kéo ô sang ô để đổi chỗ, kéo ra danh sách để tháo; mỗi kỹ năng ghi rõ Chiến đấu hay Công việc (S34 §4–5). Game không gợi ý nên dùng cái nào.
+- Ba thanh sinh học trong hồ sơ có vạch ngưỡng và nói rõ hậu quả khi thấp (S32 §2.2).
+- Thư còn từ 3 ngày trở xuống có biểu tượng đồng hồ (S51 §3).
+- Sửa lỗi: rồng đang đi tới chào một bạn vừa rời đảo thì đứng lại, không còn báo lỗi.
+
+## 24/12/2026 · Thẻ công trình nói rõ nâng cấp được gì
+
+- Trên giá có dòng "Cấp n: ..." cho biết sản lượng, sức chứa, kho trứng, phần Kho bảo vệ hoặc thứ Nhà chính mở ra ở cấp kế. Sản lượng tính cả phần thêm đang có (S23 §6).
+- Thiếu tài nguyên thì thẻ ghi thiếu bao nhiêu, thay cho câu chung chung.
+- Màn Chế tạo có nút "Mặc cho rồng" khi còn món cùng loại chưa ai mặc; rồng mặc được đứng đầu danh sách (S28 §4).
+- Kho tinh thể chưa hiện tác dụng vì máy chủ chưa tính phần bảo vệ của nó.
+
 ## 24/12/2026 · Thao tác trên đảo
 
 - Giữ công trình hoặc trang trí nửa giây để nhấc lên rồi kéo ngay. Vật đi theo ngón tay và đứng cao hơn ngón tay để không bị che; kéo tới mép màn thì đảo tự trôi theo (S24 §2.3).

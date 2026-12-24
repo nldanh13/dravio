@@ -1,6 +1,6 @@
 class_name SeenItems
 extends RefCounted
-## Những vật phẩm người chơi đã xem trong túi (S50, `L:seen_items`), ghi trên máy này theo từng tài khoản.
+## Những thứ người chơi đã xem trong túi và cửa hàng (S50, `L:seen_items`), ghi trên máy này theo từng tài khoản.
 ## Lần đầu trên một máy thì coi như đã xem hết, để túi cũ không sáng đầy chấm.
 
 const PATH: String = "user://seen_items.cfg"
@@ -15,6 +15,22 @@ static func fresh(state: IslandState) -> Dictionary[String, bool]:
 	for id: String in _held(state):
 		if not seen.has(id):
 			out[id] = true
+	return out
+
+
+## Những mã trong [param ids] mới thấy lần đầu, và coi như đã xem ngay sau đó. [param topic] tách từng danh sách, ví dụ cửa hàng công trình.
+static func first_look(topic: String, state: IslandState, ids: PackedStringArray) -> Dictionary[String, bool]:
+	var file: ConfigFile = ConfigFile.new()
+	file.load(_path)
+	var out: Dictionary[String, bool] = {}
+	var seen: PackedStringArray = str(file.get_value(topic, state.account.uid, "")).split(",", false)
+	if file.has_section_key(topic, state.account.uid):
+		for id: String in ids:
+			if not seen.has(id):
+				out[id] = true
+	# Chỉ nhớ những gì còn trong danh sách, để thư đã xóa không nằm lại mãi.
+	file.set_value(topic, state.account.uid, ",".join(ids))
+	file.save(_path)
 	return out
 
 

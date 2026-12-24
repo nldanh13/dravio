@@ -6,6 +6,7 @@
 //   node Client/tools/generate-catalog.mjs --write   ghi lại tệp
 import { readFileSync, writeFileSync } from 'node:fs';
 import { loadCatalog } from '../../GameData/resolve-implementation.mjs';
+import { battleReactions, battleStatuses } from '../../Backend/Shared/tools/battle-statuses.mjs';
 import { APPLIED_SPECIALIZATIONS, playable } from '../../Backend/Shared/tools/research-applied.mjs';
 
 const locale = file => JSON.parse(readFileSync(new URL('../../GameData/localization/' + file, import.meta.url), 'utf8')).locales;
@@ -44,6 +45,8 @@ const festivals = {
 
 // BLD_002 (Nhà thợ xây) không có trong tập công trình client P1 mà máy chủ nhận xây.
 const P1_BUILDINGS = ['BLD_001', 'BLD_003', 'BLD_004', 'BLD_005', 'BLD_006', 'BLD_007', 'BLD_008', 'BLD_010', 'BLD_011'];
+// Máy chủ chỉ tính phần bảo vệ của Kho cơ bản; Kho tinh thể chưa có tác dụng này.
+const WAREHOUSE = 'BLD_008';
 const hq = data('hq_levels'), levels = data('building_levels');
 const buildings = data('buildings').filter(b => P1_BUILDINGS.includes(b.id)).map(b => {
   if (!isP1(b)) throw Error(b.id + ' is not P1');
@@ -51,7 +54,7 @@ const buildings = data('buildings').filter(b => P1_BUILDINGS.includes(b.id)).map
   const rows = b.id === 'BLD_001'
     ? hq.map((row, i) => ({ min_hq: Math.max(1, i), cost: cost(i ? hq[i - 1].next_upgrade.cost : {}), seconds: i ? hq[i - 1].next_upgrade.seconds : 0, rate: 0, capacity: 0 }))
     : levels.filter(l => l.building_id === b.id).sort((x, y) => x.level - y.level)
-      .map(l => ({ min_hq: l.min_hq, cost: cost(l.cost_each_step), seconds: l.seconds_each_step, rate: l.rate_per_hour, capacity: l.capacity }));
+      .map(l => ({ min_hq: l.min_hq, cost: cost(l.cost_each_step), seconds: l.seconds_each_step, rate: l.rate_per_hour, capacity: l.capacity, ...(b.id === WAREHOUSE && { protection: l.protection_each_resource }) }));
   if (rows.length !== b.max_level) throw Error(b.id + ' levels');
   return {
     id: b.id, name: text(`buildings.${b.id}.name`), footprint: b.footprint[0], unlock_hq: b.unlock_hq,
@@ -239,6 +242,12 @@ const catalog = {
     if (r.era !== i + 1 || strings['ui.road.name.' + r.era]?.[0] !== r.name_vi) throw Error('Name of ' + r.id);
     return r.cost.gold;
   }),
+  mastery: (rules => ({
+    exp: rules.mastery_exp_to_level, bonus: rules.mastery_bonus_percent, base: rules.mastery_individual_cap.base, max: rules.mastery_individual_cap.max,
+    win: rules.mastery_xp_per_battle.win, loss: rules.mastery_xp_per_battle.loss, synergy: [0, 0, 2, 3, 4, 5].map(n => n && rules.team_synergy_pct[n]),
+  }))(data('element_rules')),
+  battle_statuses: battleStatuses(data('elements'), data('statuses')),
+  battle_reactions: battleReactions(data('element_rules')),
   layouts: { hq: source('island_rules.json').layout_slots_unlock_hq, cooldown: source('island_rules.json').layout_switch_cooldown_seconds },
   // Chờ mở trong manifest nên đọc thẳng tệp nguồn; máy chủ chỉ bán khi có cờ.
   decorations: source('decorations.json').map(d => {

@@ -38,7 +38,7 @@ func _render(state: IslandState) -> void:
 	left.add_child(filters)
 	left.add_child(_weekly(state))
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = COLUMNS
+	grid.columns = UiKit.columns(COLUMNS)
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
 	for skill: Catalog.Skill in shown:

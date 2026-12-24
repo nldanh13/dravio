@@ -120,7 +120,13 @@ func _detail(side: VBoxContainer, dragon: DragonState, state: IslandState, item:
 		info.add_child(UiKit.centred(I18n.t("ui.gear.about." + def.stat), "SoftLabel"))
 	_draw_make(info, dragon, state, item)
 	var gain: float = GearRules.gain(state, dragon.id, item)
-	if gain != 0.0 and worn != null:
+	var after: int = StatRules.after(state, dragon, item)
+	if item != worn and after >= 0:
+		var before: int = StatRules.total(dragon.stats, def.stat)
+		var sign: String = " ▲" if after > before else " ▼" if after < before else ""
+		info.add_child(UiKit.label("%s %s → %s%s%s" % [I18n.t("ui.stat." + def.stat), I18n.number(before), "" if StatRules.is_exact(dragon, def.stat) else "≈ ", I18n.number(after), sign],
+			"ErrorLabel" if after < before else "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	elif gain != 0.0 and worn != null:
 		var key: String = "ui.gear.stronger" if gain > 0.0 else "ui.gear.weaker"
 		info.add_child(UiKit.label(I18n.t(key, {"n": I18n.decimal(absf(gain)) + ("%" if def.percent else "")}), "NumberLabel" if gain > 0.0 else "ErrorLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	if worn != null and worn != item:
@@ -274,7 +280,7 @@ func _draw_merge(column: VBoxContainer, gear_id: String, def_id: String) -> void
 
 static func _grid(count: int, build: Callable) -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	for i: int in count:

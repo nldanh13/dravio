@@ -1,8 +1,9 @@
 extends TestCase
 
 
-func _touch(camera: IslandCamera, point: Vector2, down: bool, canceled: bool = false) -> void:
+func _touch(camera: IslandCamera, point: Vector2, down: bool, canceled: bool = false, finger: int = 0) -> void:
 	var event := InputEventScreenTouch.new()
+	event.index = finger
 	event.position = point
 	event.pressed = down
 	event.canceled = canceled
@@ -21,6 +22,53 @@ func _drag(camera: IslandCamera, canceled: bool) -> void:
 func _finish_glide(camera: IslandCamera) -> void:
 	if camera._glide != null and camera._glide.is_running():
 		camera._glide.custom_step(1.0)
+
+
+func _tap(camera: IslandCamera, point: Vector2) -> void:
+	_touch(camera, point, true)
+	_touch(camera, point, false)
+
+
+func test_only_consecutive_ground_taps_zoom() -> void:
+	var point := Vector2(640, 360)
+	for action: String in ["pan", "pinch", "wheel", "place", "paint"]:
+		var camera := IslandCamera.new()
+		Session.add_child(camera)
+		_tap(camera, point)
+		match action:
+			"pan":
+				_drag(camera, false)
+			"pinch":
+				_touch(camera, point, true)
+				_touch(camera, point + Vector2(100, 0), true, false, 1)
+				var drag := InputEventScreenDrag.new()
+				drag.index = 1
+				drag.position = point + Vector2(125, 0)
+				camera._unhandled_input(drag)
+				_touch(camera, drag.position, false, false, 1)
+				_touch(camera, point, false)
+			"wheel":
+				var wheel := InputEventMouseButton.new()
+				wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+				wheel.position = point
+				wheel.pressed = true
+				camera._unhandled_input(wheel)
+			"place", "paint":
+				camera.placing = action == "place"
+				camera.painting = action == "paint"
+				_tap(camera, point)
+				camera.placing = false
+				camera.painting = false
+		var distance := camera.distance()
+		if action in ["pinch", "wheel"]:
+			check(distance < IslandCamera.START_DISTANCE, action + " zoomed in")
+		_tap(camera, point)
+		_finish_glide(camera)
+		equal(camera.distance(), distance, "single tap after " + action)
+		_tap(camera, point)
+		_finish_glide(camera)
+		equal(camera.distance(), IslandCamera.NEAR_DISTANCE, "new double tap after " + action)
+		camera.free()
 
 
 func test_canceled_drag_stops_without_momentum() -> void:

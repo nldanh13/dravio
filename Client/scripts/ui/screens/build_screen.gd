@@ -9,10 +9,18 @@ const BUILDINGS: String = "buildings"
 const DECOR: String = "decor"
 
 var _tab: String = BUILDINGS
+## Công trình vừa mở khóa từ lần xem trước.
+var _fresh: Dictionary[String, bool] = {}
 
 
 func _init() -> void:
 	super("ui.catalog.title")
+
+
+func _ready() -> void:
+	if Session.state != null:
+		_fresh = SeenItems.first_look("buildings", Session.state, BuildRules.unlocked(Session.state))
+	super()
 
 
 func _chip_text() -> String:
@@ -72,7 +80,7 @@ func _set_tab(id: String) -> void:
 
 func _grid(columns: int) -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = columns
+	grid.columns = UiKit.columns(columns)
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	return grid
@@ -146,7 +154,14 @@ func _card(def: Catalog.Building, error: String, state: IslandState) -> Control:
 			info.add_child(UiKit.label(I18n.t("ui.catalog.free"), "NumberLabel") if cost.is_empty() else _costs(cost, state))
 			if error == "NO_BUILDER":
 				info.add_child(UiKit.paragraph(I18n.error_text(error), "ErrorLabel"))
-	return _finish(content, info, action)
+	var card: PanelContainer = _finish(content, info, action)
+	if _fresh.has(def.id) and owned == 0:
+		# Khung tự kéo con ra hết cỡ, nên nhãn đứng trong một lớp trống phủ lên thẻ.
+		var layer: Control = Control.new()
+		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(UiKit.new_mark())
+		card.add_child(layer)
+	return card
 
 
 ## Giá ba thứ dài hơn ô thì xuống dòng, không đẩy cả cửa sổ rộng ra.
@@ -176,7 +191,7 @@ func _road_card(state: IslandState) -> Control:
 	return _finish(content, info, UiKit.button(I18n.t("ui.road.lay"), roads_wanted.emit))
 
 
-func _finish(content: HBoxContainer, info: VBoxContainer, action: Button) -> Control:
+func _finish(content: HBoxContainer, info: VBoxContainer, action: Button) -> PanelContainer:
 	info.add_child(UiKit.flexible(action))
 	content.add_child(info)
 	var card: PanelContainer = UiKit.panel("CardPanel", content)
