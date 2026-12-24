@@ -17,8 +17,12 @@ static func egg_cap(state: IslandState) -> int:
 
 ## Sức chứa theo cấp Tổ rồng, chưa kể chuyên môn.
 static func egg_base(state: IslandState) -> int:
+	return egg_base_at(state.nest_level())
+
+
+static func egg_base_at(nest: int) -> int:
 	var rules: Dictionary = Catalog.p1().rules
-	return mini(int(rules["egg_max"]), int(rules["egg_base"]) + state.nest_level() / 2 * int(rules["egg_per_two_nest_levels"]))
+	return mini(int(rules["egg_max"]), int(rules["egg_base"]) + nest / 2 * int(rules["egg_per_two_nest_levels"]))
 
 
 ## Trứng trong kho và việc lai đang chạy, mỗi việc giữ một ô.

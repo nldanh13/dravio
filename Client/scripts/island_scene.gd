@@ -41,6 +41,8 @@ var _placing: Site
 ## Ô của Tổ rồng lúc xếp chỗ cho đàn.
 var _nest_cell: Vector2i = Vector2i(-1, -1)
 var _ghost: Node3D
+## Tấm lót dưới vật đang xếp chỗ: đặt được và không đặt được.
+var _mats: Dictionary[bool, MeshInstance3D] = {}
 var _ghost_cell: Vector2i
 var _hatched: CommandReceipt
 ## Đọc trước khi lần mở này ghi đè.
@@ -83,6 +85,9 @@ func _ready() -> void:
 	_camera.ground_tapped.connect(_on_ground)
 	_camera.moved.connect(_on_camera_moved)
 	_camera.floating = _bubble_at
+	_camera.hold = _on_hold
+	_camera.grab = _is_on_ghost
+	_camera.carried.connect(_on_carried)
 	get_viewport().size_changed.connect(_on_camera_moved)
 	_camera.painted.connect(func(cell: Vector2i, started: bool) -> void: _painter.stroke(cell, started))
 	_objects.add_child(_path)
@@ -100,6 +105,7 @@ func _ready() -> void:
 	Router.register("battle", BattleScreen.new)
 	Router.register("settings", SettingsScreen.new)
 	Router.register("licenses", LicenseScreen.new)
+	Router.register("faq", FaqScreen.new)
 	Router.register("dragon", DragonScreen.new)
 	Router.register("hatch", HatchScreen.new)
 	Router.register("breed", BreedScreen.new)
@@ -134,7 +140,10 @@ func _ready() -> void:
 	I18n.language_changed.connect(_on_language)
 	Settings.text_scaled.connect(_on_language.bind(""))
 	_last_visit = VisitLog.read(Session.state.account.uid)
+	var seen: Vector3 = _last_visit.view if _last_visit != null else Vector3.ZERO
 	_on_state(Session.state)
+	if seen.z > 0 and Session.state.account.tutorial_done:
+		_camera.restore(seen)
 	AudioManager.play_island()
 	get_tree().create_timer(WELCOME_DELAY).timeout.connect(_welcome)
 	get_tree().create_timer(2.0).timeout.connect(func() -> void: Portraits.prepare(Session.state.dragons))
@@ -159,6 +168,7 @@ func _on_state(state: IslandState) -> void:
 	_sync_wild(state)
 	_decor.refresh(state)
 	_find_next_site()
+	_check_site()
 	_sync_dragons(state)
 	_hud.refresh(state)
 	UiKit.when_released(self, _refresh_card)
@@ -226,7 +236,7 @@ func _tell_finished(state: IslandState) -> void:
 
 func _note_visit() -> void:
 	if Session.state != null:
-		VisitLog.write(Session.state, Session.server_now())
+		VisitLog.write(Session.state, Session.server_now(), _camera.view())
 
 
 func _sync_buildings(state: IslandState) -> void:
@@ -478,10 +488,30 @@ func _on_ground(cell: Vector2i) -> void:
 		_card.close()
 		return
 	var origin: Vector2i = cell - Vector2i.ONE * (_placing.size / 2)
-	if _fits(origin):
+	_move_ghost(origin)
+
+
+## Giữ công trình hoặc trang trí nửa giây thì nhấc nó lên, ngón tay kéo tiếp được ngay.
+func _on_hold(target: WorldTarget) -> bool:
+	if not Session.state.account.tutorial_done or target.kind != WorldTarget.Kind.BUILDING and target.kind != WorldTarget.Kind.DECOR:
+		return false
+	Juice.buzz(20)
+	_start_moving(target.id, false)
+	return true
+
+
+func _is_on_ghost(screen: Vector2) -> bool:
+	if _ghost == null:
+		return false
+	var spot: Vector3 = _camera.ground_at(screen)
+	return Rect2i(_ghost_cell, Vector2i.ONE * _placing.size).grow(1).has_point(Vector2i(floori(spot.x), floori(-spot.z)))
+
+
+func _on_carried(cell: Vector2i) -> void:
+	var origin: Vector2i = cell - Vector2i.ONE * (_placing.size / 2) if _placing != null else _ghost_cell
+	if _placing != null and origin != _ghost_cell:
+		Juice.buzz(10)
 		_move_ghost(origin)
-	else:
-		_notice.say(I18n.error_text("CELL_OCCUPIED"))
 
 
 # ── Xây ─────────────────────────────────────────────────────────────────────
@@ -570,21 +600,22 @@ func _start_decorating(kind: Catalog.DecorKind) -> void:
 	_card.show_decorating(kind, _confirm_placing)
 
 
-func _start_moving(id: String) -> void:
+## [param look] false khi ngón tay còn giữ trên vật, để cảnh không trôi khỏi tay.
+func _start_moving(id: String, look: bool = true) -> void:
 	_card.close()
 	var piece: Decoration = Session.state.decor.get(id)
 	if piece != null:
 		var site: Site = Site.new(Catalog.p1().decoration(piece.type_id).size, func(at: Vector2i) -> bool: return Session.send(DecorRules.MOVE, id, BuildRules.move_payload(at)))
 		site.moving = id
 		_decor.lifted = id
-		_begin_placing(site, piece.cell, DecorModel.instance(piece.type_id))
+		_begin_placing(site, piece.cell, DecorModel.instance(piece.type_id), look)
 		_card.show_placement(DecorModel.icon(piece.type_id), DecorRules.name_of(piece.type_id), _confirm_placing, true)
 		return
 	var building: BuildingState = Session.state.building(id)
 	var def: Catalog.Building = Catalog.p1().building(building.type_id)
 	var spot: Site = Site.new(def.footprint, func(at: Vector2i) -> bool: return Session.send(BuildRules.MOVE, id, BuildRules.move_payload(at)))
 	spot.moving = id
-	_begin_placing(spot, Vector2i(building.x, building.y))
+	_begin_placing(spot, Vector2i(building.x, building.y), null, look)
 	_card.show_placement(Art.building(def.id), I18n.name_of(def.name), _confirm_placing, true)
 
 
@@ -601,18 +632,35 @@ func _start_paving() -> void:
 
 
 ## [param shape] đứng trên khung chọn chỗ; công trình đang dời thì chính nó đi theo khung.
-func _begin_placing(site: Site, cell: Vector2i, shape: Node3D = null) -> void:
+func _begin_placing(site: Site, cell: Vector2i, shape: Node3D = null, look: bool = true) -> void:
 	_placing = site
 	_camera.placing = true
 	_terrain.set_placing(true)
 	_ghost = Node3D.new()
-	MeshKit.box(_ghost, Color(Palette.HONEY, 0.5), Vector3(site.size, 0.1, site.size), Vector3.ZERO)
+	_mats[true] = _mat(Palette.HONEY, 0.5)
+	_mats[false] = _mat(Palette.DANGER, 0.6)
+	# Chỗ vướng thường nằm sau hoặc trong một ngôi nhà, nên khung đỏ hiện xuyên qua nó.
+	(_mats[false].material_override as StandardMaterial3D).no_depth_test = true
 	if shape != null:
 		_ghost.add_child(shape)
 	_objects.add_child(_ghost)
 	_move_ghost(cell)
-	_camera.focus_on(_ghost.position)
+	if look:
+		_camera.focus_on(_ghost.position)
 	_hud.set_bottom_visible(false)
+
+
+## Tấm lót rộng hơn chân công trình một chút để còn thấy quanh nó.
+func _mat(color: Color, strength: float) -> MeshInstance3D:
+	var side: float = _placing.size + 0.5
+	var mat: MeshInstance3D = MeshKit.box(_ghost, color, Vector3(side, 0.1, side), Vector3.ZERO)
+	var paint: StandardMaterial3D = StandardMaterial3D.new()
+	paint.albedo_color = Color(color, strength)
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.material_override = paint
+	mat.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mat
 
 
 func _move_ghost(cell: Vector2i) -> void:
@@ -620,6 +668,17 @@ func _move_ghost(cell: Vector2i) -> void:
 	_ghost.position = DecorView.middle(cell, _placing.size) + Vector3(0, 0.05, 0)
 	if _buildings.has(_placing.moving):
 		_buildings[_placing.moving].place(cell)
+	_check_site()
+
+
+## Khung đỏ và lý do bằng chữ khi chỗ đang chọn không đặt được.
+func _check_site() -> void:
+	if _placing == null:
+		return
+	var reason: String = BuildRules.blocked_text(Rect2i(_ghost_cell, Vector2i.ONE * _placing.size), Session.state, _placing.moving)
+	for free: bool in _mats:
+		_mats[free].visible = free == reason.is_empty()
+	_card.blocked = reason
 
 
 func _fits(cell: Vector2i) -> bool:
@@ -628,7 +687,7 @@ func _fits(cell: Vector2i) -> bool:
 
 ## Món vừa đặt đã đứng ở ô đang chọn thì khung chuyển sang ô trống kế bên để đặt tiếp.
 func _find_next_site() -> void:
-	if _placing == null or not _placing.again or _fits(_ghost_cell):
+	if _placing == null or not _placing.again or not _card.blocked.is_empty() or _fits(_ghost_cell):
 		return
 	AudioManager.play(AudioManager.Cue.TAP)
 	var cell: Vector2i = BuildRules.nearest_free(_placing.size, _ghost_cell, Session.state)
@@ -657,6 +716,8 @@ func _on_card_closed() -> void:
 		if building != null:
 			_buildings[building.id].place(Vector2i(building.x, building.y))
 		_placing = null
+		_mats.clear()
+		_card.blocked = ""
 		_decor.lifted = ""
 		_camera.placing = false
 		_ghost.queue_free()

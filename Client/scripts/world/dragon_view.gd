@@ -61,10 +61,10 @@ var _gait: StringName = &"walk"
 
 func _init(state: DragonState, p_home: Vector3, paths: IslandPaths, herd: Dictionary[String, DragonView]) -> void:
 	dragon_id = state.id
-	home = p_home
-	position = p_home
 	_paths = paths
 	_herd = herd
+	home = _pick_home(p_home)
+	position = home
 	_random.seed = state.id.hash()
 	_dress(state)
 
@@ -159,9 +159,25 @@ func is_idle() -> bool:
 	return mood == MoodRules.Mood.FREE and roaming and _model.rest.begins_with("idle") and not _is_walking()
 
 
-## Công trình hoặc cây cối vừa đổi chỗ: đường cũ có thể đã bị chắn.
+func _pick_home(wanted: Vector3) -> Vector3:
+	var occupied: Dictionary[Vector2i, bool] = {}
+	for other: DragonView in _herd.values():
+		if other != self:
+			occupied[IslandPaths.cell_of(other.home)] = true
+	return _paths.home_near(wanted, occupied)
+
+
+## Công trình hoặc cây cối vừa đổi chỗ có thể chắn đường hoặc chiếm chỗ ngủ.
 func reroute() -> void:
-	if _is_walking():
+	if not _paths.is_free(IslandPaths.cell_of(home)):
+		home = _pick_home(home)
+	if _bed != Vector3.INF and not _paths.is_free(IslandPaths.cell_of(_bed)):
+		_bed = Vector3.INF
+	if _job.is_empty() and not _paths.is_free(IslandPaths.cell_of(position)):
+		_halt()
+		position = _place()
+		_arrive()
+	elif _is_walking():
 		_halt()
 		_next()
 
@@ -581,6 +597,11 @@ func _step_out(pace: float) -> void:
 func _finish(then: Callable) -> void:
 	_walk = null
 	_model.play(&"idle")
+	# Người bạn đang tìm tới có thể đã rời đảo giữa đường.
+	for bound: Variant in then.get_bound_arguments():
+		if not is_instance_valid(bound):
+			_wait()
+			return
 	then.call()
 
 

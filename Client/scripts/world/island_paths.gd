@@ -64,6 +64,45 @@ func is_free(cell: Vector2i) -> bool:
 	return _land.has_point(cell) and not _solid.has(cell)
 
 
+## Tổ ở sát mép đảo hoặc có nhà mới chắn chỗ cũ. Ưu tiên chừa một ô giữa hai rồng.
+func home_near(wanted: Vector3, occupied: Dictionary[Vector2i, bool]) -> Vector3:
+	var origin := cell_of(wanted)
+	if is_free(origin) and not occupied.has(origin):
+		return wanted
+	var near: Dictionary[Vector2i, bool] = {}
+	for cell: Vector2i in occupied:
+		_fill(near, Rect2i(cell - Vector2i.ONE, Vector2i(3, 3)))
+	# Tránh hàng ngoài cùng sát cây ven bờ khi phần trong đảo vẫn còn rộng.
+	var inside := _land.grow(-1)
+	var center := origin.clamp(inside.position, inside.end - Vector2i.ONE)
+	var best := wanted
+	var best_rank: int = 4
+	var nearest: float = INF
+	# Mở dần từng vòng quanh điểm dự kiến, dừng ở vòng đầu đủ chỗ.
+	for radius: int in maxi(_land.size.x, _land.size.y):
+		for dx: int in range(-radius, radius + 1):
+			# Hai cạnh bên lấy cả cột, những cột giữa chỉ lấy đầu và cuối.
+			var step: int = 1 if absi(dx) == radius else radius * 2
+			for dy: int in range(-radius, radius + 1, step):
+				var cell := center + Vector2i(dx, dy)
+				if not is_free(cell):
+					continue
+				var rank: int = 0 if inside.has_point(cell) else 1
+				if occupied.has(cell):
+					rank = 3
+				elif near.has(cell):
+					rank = 2
+				var spot := RoadView.middle(cell)
+				var distance := spot.distance_squared_to(wanted)
+				if rank < best_rank or (rank == best_rank and distance < nearest):
+					best = spot
+					best_rank = rank
+					nearest = distance
+		if best_rank == 0:
+			break
+	return best
+
+
 ## Cử chỉ ngắn đi theo đoạn thẳng, không đi vòng như route(). Chỉ xét các ô giữa hai đầu.
 func clear_segment(from: Vector3, to: Vector3) -> bool:
 	var start: Vector2i = cell_of(from)

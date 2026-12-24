@@ -91,14 +91,28 @@ static func best_speedup(job: JobState, state: IslandState, now: int) -> Catalog
 	return best
 
 
-## Việc xây đang chạy, xong sớm trước.
+## Việc xây và nghiên cứu đang chạy, xong sớm trước (D12.40, D19.28).
 static func speedup_targets(state: IslandState, now: int) -> Array[JobState]:
 	var out: Array[JobState] = []
 	for job: JobState in state.jobs:
 		if job.is_construction() and job.end_at > now and not job.is_paused():
 			out.append(job)
+	for slot: ResearchState.Slot in state.research.used_slots:
+		if state.research.enabled and not slot.tech_id.is_empty() and slot.end_at > now:
+			out.append(research_job(slot))
 	out.sort_custom(func(a: JobState, b: JobState) -> bool: return a.end_at < b.end_at)
 	return out
+
+
+## Cấp nghiên cứu đang chạy dưới dạng một việc, để dùng chung hộp tăng tốc với việc xây.
+static func research_job(slot: ResearchState.Slot) -> JobState:
+	var job: JobState = JobState.new()
+	job.id = "research." + slot.tech_id
+	job.building_name = Text2.new(ResearchRules.name_of(slot.tech_id))
+	job.target_level = slot.level
+	job.start_at = slot.start_at
+	job.end_at = slot.end_at
+	return job
 
 
 ## Rồng còn rút ngắn được thời gian lớn, sắp lớn trước.

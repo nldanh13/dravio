@@ -13,6 +13,8 @@ class BuildingLevel extends RefCounted:
 	var seconds: int = 0
 	var rate: int = 0
 	var capacity: int = 0
+	## Phần mỗi tài nguyên cơ bản được Kho giữ an toàn.
+	var protection: int = 0
 
 class Building extends RefCounted:
 	var id: String = ""
@@ -213,6 +215,11 @@ var land_steps: Array[LandStep] = []
 ## Cấp Nhà chính mở từng ô bố cục đảo, và giờ chờ giữa hai lần đổi.
 var layout_hq: Array[int] = []
 var layout_cooldown: int = 0
+## Bảng thành thạo và hiệp đồng nguyên tố; xem MasteryRules.
+var mastery: Dictionary = {}
+## Trạng thái và phản ứng nguyên tố mà trận đấu áp dụng, đọc bằng [StatusRules].
+var battle_statuses: Array = []
+var battle_reactions: Array = []
 ## Vàng cho một ô đường mới, theo thời đại I–V.
 var road_prices: Array[int] = []
 var decorations: Array[DecorKind] = []
@@ -347,6 +354,9 @@ func _init() -> void:
 	for level: float in root["layouts"]["hq"]:
 		layout_hq.append(int(level))
 	layout_cooldown = to_int(root["layouts"]["cooldown"])
+	mastery = root["mastery"]
+	battle_statuses = root["battle_statuses"]
+	battle_reactions = root["battle_reactions"]
 	for price: float in root["road_prices"]:
 		road_prices.append(int(price))
 	for row: Dictionary in root["decorations"]:
@@ -533,6 +543,7 @@ static func _read_building(row: Dictionary) -> Building:
 		level.seconds = to_int(entry["seconds"])
 		level.rate = to_int(entry["rate"])
 		level.capacity = to_int(entry["capacity"])
+		level.protection = to_int(entry.get("protection", 0))
 		b.levels.append(level)
 	return b
 

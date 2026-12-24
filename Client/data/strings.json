@@ -1052,8 +1052,8 @@
   "Set it in gear with a socket to strengthen the wearer. Taking it out is free."
  ],
  "ui.bag.desc.speedup": [
-  "Rút ngắn {t} một việc xây đang chạy.",
-  "Cuts {t} off a running construction."
+  "Rút ngắn {t} một việc xây hoặc nghiên cứu đang chạy.",
+  "Cuts {t} off a running construction or research."
  ],
  "ui.bag.empty.all": [
   "Túi trống. Làm nhiệm vụ để nhận đồ.",
@@ -1128,8 +1128,8 @@
   "Quantity"
  ],
  "ui.bag.reason.no_job": [
-  "Không có việc xây đang chạy",
-  "No construction is running"
+  "Không có việc xây hay nghiên cứu đang chạy",
+  "Nothing is being built or researched"
  ],
  "ui.bag.reason.no_screen": [
   "Chế tạo và trang bị chưa có trong bản này",
@@ -1363,6 +1363,22 @@
   "Bình thường",
   "Normal"
  ],
+ "ui.bio.note.hungry": [
+  "làm việc {p}%",
+  "works at {p}%"
+ ],
+ "ui.bio.note.sick": [
+  "nghỉ trận",
+  "can't battle"
+ ],
+ "ui.bio.note.starving": [
+  "ngừng làm",
+  "stops work"
+ ],
+ "ui.bio.note.tired": [
+  "đang nghỉ",
+  "resting"
+ ],
  "ui.bio.satiety": [
   "No",
   "Fullness"
@@ -1435,6 +1451,30 @@
   "{label}: {now} (tối đa)",
   "{label}: {now} (max)"
  ],
+ "ui.bld.gain": [
+  "Cấp {n}: {what}",
+  "Lv {n}: {what}"
+ ],
+ "ui.bld.gain.capacity": [
+  "Chứa {a} → {b}",
+  "Holds {a} → {b}"
+ ],
+ "ui.bld.gain.eggs": [
+  "Kho trứng {a} → {b}",
+  "Egg storage {a} → {b}"
+ ],
+ "ui.bld.gain.protection": [
+  "Bảo vệ mỗi loại {a} → {b}",
+  "Protects {a} → {b} each"
+ ],
+ "ui.bld.gain.rate": [
+  "{a} → {b}/giờ",
+  "{a} → {b}/h"
+ ],
+ "ui.bld.herd": [
+  "Đàn {n}/{cap}",
+  "Dragons {n}/{cap}"
+ ],
  "ui.bld.hq_unlocks": [
   "Nâng Nhà chính để mở công trình, cấp và thợ mới",
   "Upgrade the Main Hall to unlock buildings, levels and builders"
@@ -1478,6 +1518,10 @@
  "ui.bld.req_hq": [
   "Nhà chính {n}",
   "Main Hall {n}"
+ ],
+ "ui.bld.short": [
+  "Thiếu {what}",
+  "Need {what} more"
  ],
  "ui.bld.steps": [
   "Bậc {k}/{n}",
@@ -1630,6 +1674,14 @@
  "ui.breed.element": [
   "Nguyên tố con",
   "Offspring element"
+ ],
+ "ui.breed.family": [
+  "Họ rồng",
+  "Families"
+ ],
+ "ui.breed.filter": [
+  "Lọc",
+  "Filter"
  ],
  "ui.breed.in_progress": [
   "Đang lai · {t}",
@@ -2751,6 +2803,14 @@
   "Chế tạo",
   "Craft"
  ],
+ "ui.craft.wear": [
+  "Mặc cho rồng",
+  "Equip a dragon"
+ ],
+ "ui.craft.wear_title": [
+  "Ai mặc {item}?",
+  "Who wears {item}?"
+ ],
  "ui.crew.less": [
   "Bớt một thợ",
   "One builder fewer"
@@ -2928,8 +2988,8 @@
   "Place"
  ],
  "ui.decor.place_hint": [
-  "Chạm vào ô để chọn chỗ. Đặt xong có thể đặt tiếp.",
-  "Tap a tile to pick a spot. You can keep placing more."
+  "Kéo hoặc chạm ô để chọn chỗ. Đặt xong có thể đặt tiếp.",
+  "Drag or tap a tile to pick a spot. You can keep placing more."
  ],
  "ui.decor.set.grove": [
   "Bộ Mộc",
@@ -3276,8 +3336,8 @@
   "Research already running keeps its time. Returns on the first weekend of each month."
  ],
  "ui.evo.after": [
-  "Sau tiến hóa",
-  "Evolved"
+  "Hình mới",
+  "New form"
  ],
  "ui.evo.ask": [
   "Tiến hóa thành {name}?",
@@ -3330,6 +3390,10 @@
  "ui.evo.later": [
   "Bậc tiến hóa tiếp theo chưa mở.",
   "The next evolution is not open yet."
+ ],
+ "ui.evo.mastery_cap": [
+  "Trần thành thạo",
+  "Mastery cap"
  ],
  "ui.evo.name.EVO_001": [
   "Rồng Gai",
@@ -3646,6 +3710,98 @@
  "ui.exit.title": [
   "Thoát Wings to Light?",
   "Quit Wings to Light?"
+ ],
+ "ui.faq.a.battle": [
+  "Không. Thua không mất rồng hay tài nguyên. Xem gợi ý ở màn kết quả, cho rồng ăn, lên cấp hoặc đổi đội rồi đánh lại.",
+  "No. Losing costs no dragons or resources. Read the tips on the result screen, feed or level up your dragons or change the team, then try again."
+ ],
+ "ui.faq.a.breed": [
+  "Hai con phải trưởng thành, đang rảnh, đủ no và khỏe, đã nghỉ xong lần trước, thuộc họ hợp nhau và không cùng huyết thống gần. Màn Lai ghi rõ lý do dưới mỗi con.",
+  "Both must be adults, free, fed and healthy, rested since last time, from compatible families and not closely related. The Breed screen shows the reason under each dragon."
+ ],
+ "ui.faq.a.daily": [
+  "Lúc {time} theo giờ máy của bạn. Bỏ lỡ một ngày không làm mất gì đã có.",
+  "At {time} on your device's clock. Missing a day takes nothing away from you."
+ ],
+ "ui.faq.a.full": [
+  "Công trình đầy thì dừng làm cho tới khi bạn thu hoạch, hàng đã có vẫn giữ nguyên. Nâng cấp công trình để chứa được nhiều hơn.",
+  "A full building pauses until you collect. What it holds stays safe. Upgrade the building to hold more."
+ ],
+ "ui.faq.a.grow": [
+  "Rồng tự lớn theo thời gian, kể cả khi bạn không vào game. Giữ độ no từ 75 trở lên thì rồng lớn sớm hơn 10%. Rồng non chưa ra trận được, từ tuổi thiếu niên thì được.",
+  "Dragons grow on their own, even while you are away. Keep fullness at 75 or above and they grow 10% sooner. Hatchlings can't battle yet. Juveniles can."
+ ],
+ "ui.faq.a.hungry": [
+  "Độ no dưới 25 thì rồng làm việc chậm hơn, dưới 10 thì ngừng làm để giữ sức. Rồng đói không bỏ đi và không mất. Cho ăn là rồng làm việc lại.",
+  "Below 25 fullness a dragon works more slowly, and below 10 it stops to save its strength. A hungry dragon never leaves and is never lost. Feed it and it goes back to work."
+ ],
+ "ui.faq.a.mail": [
+  "Trứng thưởng chờ trong Hộp thư cho tới khi kho có chỗ. Ấp bớt trứng hoặc nâng Tổ rồng rồi vào thư để nhận.",
+  "Reward eggs wait in your mailbox until there is room. Hatch some eggs or upgrade the Dragon Nest, then claim them from the mail."
+ ],
+ "ui.faq.a.offline": [
+  "Tiến trình được giữ trên máy chủ. Có mạng lại thì game tự nối và bạn chơi tiếp, việc đang xây hay đang ấp vẫn chạy.",
+  "Your progress is kept on the server. The game reconnects by itself, and building and hatching keep running meanwhile."
+ ],
+ "ui.faq.a.release": [
+  "Không. Hãy gắn ngôi sao yêu thích cho rồng quý, rồng có sao thì không thả được. Sách rồng và phả hệ vẫn nhớ con đã thả.",
+  "No. Star the dragons you treasure, because a starred dragon can't be released. The Dragon Book and family tree still remember released dragons."
+ ],
+ "ui.faq.a.repeat": [
+  "Mỗi ngày có 3 lượt nhận thưởng khi thắng lại, tính chung cho mọi màn. Hết lượt bạn vẫn đánh được. Lượt mới có lúc {time}.",
+  "You get 3 rewarded replay wins a day, shared by all stages. You can keep playing after that. New ones arrive at {time}."
+ ],
+ "ui.faq.a.stats": [
+  "Loài, độ hiếm, cấp, tuổi, tiềm năng, trang bị đang mặc, kỹ năng bị động đang dùng và những phần cộng thêm bạn đã mở khóa. Số trong hồ sơ rồng đúng là số lúc bắt đầu trận.",
+  "Species, rarity, level, age, potential, worn gear, active passive skills and any bonuses you have unlocked. The numbers in the dragon profile are the ones a battle starts with."
+ ],
+ "ui.faq.note": [
+  "Trả lời ngắn cho những điều hay hỏi",
+  "Short answers to common questions"
+ ],
+ "ui.faq.q.battle": [
+  "Thua trận có mất gì không?",
+  "Do I lose anything when I lose a battle?"
+ ],
+ "ui.faq.q.breed": [
+  "Vì sao hai con rồng chưa lai được?",
+  "Why can't these two dragons breed?"
+ ],
+ "ui.faq.q.daily": [
+  "Khi nào có nhiệm vụ ngày mới?",
+  "When do daily quests renew?"
+ ],
+ "ui.faq.q.full": [
+  "Công trình đầy hàng thì sao?",
+  "What if a building is full?"
+ ],
+ "ui.faq.q.grow": [
+  "Làm sao để rồng mau lớn?",
+  "How do I help a dragon grow faster?"
+ ],
+ "ui.faq.q.hungry": [
+  "Rồng đói thì sao?",
+  "What happens when a dragon is hungry?"
+ ],
+ "ui.faq.q.mail": [
+  "Kho trứng đầy thì trứng mới đi đâu?",
+  "Where do new eggs go when storage is full?"
+ ],
+ "ui.faq.q.offline": [
+  "Mất mạng giữa chừng có sao không?",
+  "What if I lose my connection?"
+ ],
+ "ui.faq.q.release": [
+  "Thả rồng rồi có gọi về được không?",
+  "Can I call back a released dragon?"
+ ],
+ "ui.faq.q.repeat": [
+  "Đánh lại màn đã thắng được gì?",
+  "What do I get for replaying a stage?"
+ ],
+ "ui.faq.q.stats": [
+  "Chỉ số chiến đấu gồm những gì?",
+  "What makes up a dragon's battle stats?"
  ],
  "ui.favorite.add": [
   "Đánh dấu yêu thích",
@@ -4704,8 +4860,8 @@
   "Move"
  ],
  "ui.godot.move_hint": [
-  "Chạm ô trống để dời {name}, miễn phí",
-  "Tap a free spot to move {name} at no cost"
+  "Kéo {name} hoặc chạm ô trống để dời, miễn phí",
+  "Drag {name} or tap a free spot to move it at no cost"
  ],
  "ui.godot.no_parents": [
   "Rồng đời đầu, không có bố mẹ",
@@ -4728,8 +4884,8 @@
   "Tap the Dragon Nest to place the egg."
  ],
  "ui.godot.place_hint": [
-  "Chạm ô trống để đổi chỗ xây {name}",
-  "Tap an empty spot to move {name}"
+  "Kéo {name} hoặc chạm ô trống để đổi chỗ xây",
+  "Drag {name} or tap an empty spot to choose where to build"
  ],
  "ui.godot.satiety": [
   "Độ no",
@@ -4998,6 +5154,10 @@
  "ui.hatch.slot_empty": [
   "+ Ô trống",
   "+ Empty nest"
+ ],
+ "ui.hatch.slot_locked": [
+  "Mở bằng nghiên cứu {tech}",
+  "Opens with {tech} research"
  ],
  "ui.hatch.slots": [
   "Ô ấp",
@@ -5787,6 +5947,38 @@
   "Chờ chỗ trống",
   "Waiting for space"
  ],
+ "ui.mastery.bonus": [
+  "Đang có +{n}% phần sát thương hệ {element} của mỗi đòn",
+  "+{n}% to the {element} part of every hit"
+ ],
+ "ui.mastery.cap": [
+  "Đã tới bậc cao nhất của rồng này",
+  "This dragon has reached its highest rank"
+ ],
+ "ui.mastery.cap_evolve": [
+  "Đã tới trần. Tiến hóa để mở thêm một bậc",
+  "At its limit. Evolve to open one more rank"
+ ],
+ "ui.mastery.how": [
+  "Ra đòn trong trận để lên bậc: thắng +{win}, thua +{loss}",
+  "Strike in battles to learn: win +{win}, loss +{loss}"
+ ],
+ "ui.mastery.learned": [
+  "Rồng đã ra đòn nhận +{n} thành thạo nguyên tố",
+  "Dragons that struck gained +{n} element mastery"
+ ],
+ "ui.mastery.level": [
+  "Thành thạo bậc {n}/{max}",
+  "Mastery {n}/{max}"
+ ],
+ "ui.mastery.synergy": [
+  "{count} rồng cùng hệ: +{n}% sát thương hệ",
+  "{count} of one element: +{n}% element damage"
+ ],
+ "ui.mastery.synergy_short": [
+  "{count} cùng hệ: +{n}%",
+  "{count} alike: +{n}%"
+ ],
  "ui.obs.gives": [
   "Dọn xong nhận",
   "Clearing gives"
@@ -5863,6 +6055,10 @@
   "Kéo để di chuyển",
   "Drag to move"
  ],
+ "ui.place.obstacle": [
+  "Có {name}, hãy dọn trước",
+  "{name} is in the way, clear it first"
+ ],
  "ui.place.outside": [
   "Ngoài đảo",
   "Outside the island"
@@ -5870,6 +6066,10 @@
  "ui.place.overlap_building": [
   "Chồng lên {name}",
   "Overlaps {name}"
+ ],
+ "ui.place.overlap_road": [
+  "Chồng lên đường",
+  "Overlaps a road"
  ],
  "ui.place.rotate": [
   "Xoay",
@@ -6667,6 +6867,22 @@
   "Nghiên cứu {name}?",
   "Research {name}?"
  ],
+ "ui.research.cut.academy": [
+  "Cấp Học viện",
+  "Academy level"
+ ],
+ "ui.research.cut.era": [
+  "Thời đại cũ",
+  "Earlier era"
+ ],
+ "ui.research.cut.event": [
+  "Cuối tuần nghiên cứu",
+  "Research weekend"
+ ],
+ "ui.research.cut.spec": [
+  "Chuyên môn",
+  "Specialty"
+ ],
  "ui.research.done": [
   "Đã xong",
   "Done"
@@ -7147,6 +7363,10 @@
   "Trứng {species} · đã vào kho trứng",
   "{species} egg · added to egg storage"
  ],
+ "ui.result.egg_mail": [
+  "Trứng {species} · kho trứng đầy, đã gửi vào hộp thư",
+  "{species} egg · egg storage is full, sent to your mail"
+ ],
  "ui.result.grow": [
   "Nuôi tiếp · {name}",
   "Raise · {name}"
@@ -7178,6 +7398,10 @@
  "ui.result.no_reward": [
   "Không có thưởng khi thua",
   "No rewards on defeat"
+ ],
+ "ui.result.renews": [
+  "làm mới sau {t}",
+  "renews in {t}"
  ],
  "ui.result.report.dealt": [
   "Gây",
@@ -7491,6 +7715,10 @@
   "Giấy phép mã nguồn mở",
   "Open-source licenses"
  ],
+ "ui.set.louder": [
+  "To hơn",
+  "Louder"
+ ],
  "ui.set.music": [
   "Nhạc nền",
   "Music"
@@ -7598,6 +7826,10 @@
  "ui.set.quality.warn": [
   "Có thể giật",
   "May stutter"
+ ],
+ "ui.set.quieter": [
+  "Nhỏ hơn",
+  "Quieter"
  ],
  "ui.set.reduce_motion": [
   "Giảm chuyển động",
@@ -7711,6 +7943,10 @@
   "Đã học",
   "Already learned"
  ],
+ "ui.skills.always": [
+  "Không có hồi chiêu",
+  "No cooldown"
+ ],
  "ui.skills.books": [
   "Sách: {n}",
   "Books: {n}"
@@ -7718,6 +7954,14 @@
  "ui.skills.change_slot": [
   "Chọn ô trang bị",
   "Choose slot"
+ ],
+ "ui.skills.compare": [
+  "So sánh",
+  "Compare"
+ ],
+ "ui.skills.compare_close": [
+  "Thôi so sánh",
+  "Stop comparing"
  ],
  "ui.skills.confirm_slots": [
   "Kỹ năng sau khi đổi ô",
@@ -7810,6 +8054,10 @@
  "ui.skills.fx.travel_speed_pct": [
   "+{v}% tốc độ bay về",
   "+{v}% speed on the way home"
+ ],
+ "ui.skills.hold_hint": [
+  "Giữ một kỹ năng khác để so sánh với kỹ năng đang chọn.",
+  "Hold another skill to compare it with the selected one."
  ],
  "ui.skills.kind.active": [
   "Chủ động",
@@ -8099,13 +8347,105 @@
   "HP",
   "HP"
  ],
+ "ui.stat.pace": [
+  "Nhịp đánh",
+  "Attack pace"
+ ],
+ "ui.stat.pace.value": [
+  "{n}/phút",
+  "{n}/min"
+ ],
  "ui.stat.res": [
   "Kháng",
   "Resist"
  ],
+ "ui.stat.source.body": [
+  "Rồng",
+  "Dragon"
+ ],
+ "ui.stat.source.bonus": [
+  "Cộng thêm",
+  "Bonus"
+ ],
+ "ui.stat.source.gear": [
+  "Trang bị",
+  "Gear"
+ ],
+ "ui.stat.source.hint": [
+  "Chạm để xem nguồn",
+  "Tap for sources"
+ ],
+ "ui.stat.source.note": [
+  "Rồng: loài, độ hiếm, cấp, tuổi, tiềm năng và hình tiến hóa. Cộng thêm: các phần tính theo phần trăm như kỹ năng bị động và nghiên cứu.",
+  "Dragon: species, rarity, level, age, potential and evolved form. Bonus: percentage gains such as passive skills and research."
+ ],
+ "ui.stat.source.title": [
+  "Chỉ số từ đâu mà có",
+  "Where the stats come from"
+ ],
+ "ui.stat.source.total": [
+  "Tổng",
+  "Total"
+ ],
  "ui.stat.spd": [
   "Tốc độ",
   "Speed"
+ ],
+ "ui.status.button": [
+  "Phản ứng nguyên tố: {n}",
+  "Element reactions: {n}"
+ ],
+ "ui.status.chance": [
+  "{n}% mỗi đòn trúng của rồng hệ {element}",
+  "{n}% on each hit by a {element} dragon"
+ ],
+ "ui.status.effect.STS_001": [
+  "mất {n}% máu mỗi giây trong {s} giây",
+  "loses {n}% HP a second for {s}s"
+ ],
+ "ui.status.effect.STS_004": [
+  "ngắt kỹ năng đang vận, hồi chiêu còn một nửa",
+  "stops the skill being cast, half its cooldown remains"
+ ],
+ "ui.status.effect.STS_005": [
+  "mở đường cho phản ứng trong {s} giây",
+  "open to reactions for {s}s"
+ ],
+ "ui.status.effect.STS_006": [
+  "đánh thường chậm đi {n}% trong {s} giây",
+  "basic attacks {n}% slower for {s}s"
+ ],
+ "ui.status.effect.STS_008": [
+  "thêm {n}% đánh trượt trong {s} giây",
+  "{n}% more likely to miss for {s}s"
+ ],
+ "ui.status.effect.STS_009": [
+  "tấn công giảm {n}% trong {s} giây",
+  "attack down {n}% for {s}s"
+ ],
+ "ui.status.missed": [
+  "Trượt",
+  "Missed"
+ ],
+ "ui.status.no_reaction": [
+  "Chưa có cặp nào. Xếp thêm rồng khác nguyên tố để tạo phản ứng.",
+  "None yet. Add dragons of other elements to set one off."
+ ],
+ "ui.status.none": [
+  "Nguyên tố của đội này không gây trạng thái trong trận.",
+  "This team's elements leave no status in battle."
+ ],
+ "ui.status.played": [
+  "Phản ứng đã tạo: {list}",
+  "Reactions set off: {list}"
+ ],
+ "ui.status.reactions": [
+  "Phản ứng đội này tạo được",
+  "Reactions this team can set off"
+ ],
+ "ui.status.title": [
+  "Trạng thái và phản ứng",
+  "Statuses and reactions"
  ],
  "ui.story.after": [
   "Sau: {name}",
@@ -8759,6 +9099,10 @@
   "Nơi có quái canh",
   "Guarded places"
  ],
+ "ui.world.filter_mine": [
+  "Đoàn của tôi",
+  "My teams"
+ ],
  "ui.world.fixed": [
   "Đường bay và thời gian giữ nguyên sau khi gửi.",
   "Route and times are fixed once sent."
@@ -8854,6 +9198,14 @@
  "ui.world.later": [
   "Nơi này chưa mở việc cho đoàn.",
   "Nothing to do here yet."
+ ],
+ "ui.world.leg.land": [
+  "Qua đất · {n} ô · {t}",
+  "Over land · {n} tiles · {t}"
+ ],
+ "ui.world.leg.sea": [
+  "Qua biển · {n} ô · {t}",
+  "Over sea · {n} tiles · {t}"
  ],
  "ui.world.name.POI_001": [
   "Bãi quả Lộc",
@@ -8967,6 +9319,10 @@
   "Chưa có đoàn nào đang đi.",
   "No team is out."
  ],
+ "ui.world.north": [
+  "B",
+  "N"
+ ],
  "ui.world.overview": [
   "Bản đồ nhỏ",
   "Small map"
@@ -9023,6 +9379,10 @@
   "Đầy lại sau",
   "Refills in"
  ],
+ "ui.world.ring": [
+  "{n} phút bay",
+  "{n} min away"
+ ],
  "ui.world.route": [
   "Đường bay",
   "Route"
@@ -9046,6 +9406,10 @@
  "ui.world.ruin_prize": [
   "Thắng lần đầu",
   "First win"
+ ],
+ "ui.world.scale": [
+  "{n} ô · bay {t}",
+  "{n} tiles · {t}"
  ],
  "ui.world.scan_note": [
   "Rồng tới nơi còn thấy các mỏ trong vòng {n} ô quanh đó.",
@@ -9078,6 +9442,10 @@
  "ui.world.team_full": [
   "Đoàn đã đủ {n} rồng.",
   "The team is full ({n} dragons)."
+ ],
+ "ui.world.tiles": [
+  "{n} ô",
+  "{n} tiles"
  ],
  "ui.world.title": [
   "Quần đảo Mầm Xanh",

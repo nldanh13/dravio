@@ -140,6 +140,76 @@ func _dragon(id: String, parents: PackedStringArray = []) -> DragonState:
 	return dragon
 
 
+func test_homes_stay_on_land_when_the_nest_is_at_the_edge() -> void:
+	var state := IslandState.new()
+	var nest := BuildingState.new()
+	nest.type_id = IslandState.NEST
+	nest.id = "nest"
+	var edge: Vector2i = LandRules.area(state).position + Vector2i(0, 3)
+	check(BuildRules.can_place(Catalog.p1().building(nest.type_id), edge, state), "valid nest site")
+	nest.x = edge.x
+	nest.y = edge.y
+	state.buildings.append(nest)
+	var paths := IslandPaths.new()
+	paths.refresh(state)
+	var herd: Dictionary[String, DragonView] = {}
+	# Hai hàng bên trái Tổ rồng đều rơi ra ngoài phần đất đã mở.
+	for i: int in 4:
+		var wanted := Vector3(edge.x - 1.6 - (i / 2) * 2.2, 0, -(edge.y + 1.8 - (i % 2) * 2.4))
+		var id := str(i)
+		var view := DragonView.new(_dragon(id), wanted, paths, herd)
+		for other: DragonView in herd.values():
+			check(view.home.distance_to(other.home) >= 2.0, "room for both dragons")
+		herd[id] = view
+		Settings.add_child(view)
+		check(paths.is_free(IslandPaths.cell_of(view.position)), "on land outside the nest " + id)
+		check(LandRules.area(state).grow(-1).has_point(IslandPaths.cell_of(view.home)), "clear of shoreline trees " + id)
+		check(not paths.route(view.position, paths.post(nest.id, 0)).is_empty(), "can leave home " + id)
+	for view: DragonView in herd.values():
+		view.free()
+
+
+func test_home_uses_the_last_free_cell_even_next_to_another_dragon() -> void:
+	var paths := IslandPaths.new()
+	var state := IslandState.new()
+	paths.refresh(state)
+	var land := LandRules.area(state)
+	IslandPaths._fill(paths._solid, land)
+	var corner := land.end - Vector2i.ONE
+	paths._solid.erase(corner)
+	paths._solid.erase(corner + Vector2i.LEFT)
+	var occupied: Dictionary[Vector2i, bool] = {}
+	occupied[corner + Vector2i.LEFT] = true
+	var home := paths.home_near(RoadView.middle(land.position), occupied)
+	equal(home, RoadView.middle(corner), "only free spot is on the far edge")
+
+
+func test_building_over_a_sleeping_dragon_moves_its_home() -> void:
+	var state := IslandState.new()
+	var paths := IslandPaths.new()
+	paths.refresh(state)
+	var spot := RoadView.middle(LandRules.area(state).get_center())
+	var herd: Dictionary[String, DragonView] = {}
+	var dragon := _dragon("sleeper")
+	var view := DragonView.new(dragon, spot, paths, herd)
+	herd[dragon.id] = view
+	view.refresh(dragon, MoodRules.Mood.ASLEEP)
+	Settings.add_child(view)
+	equal(view.position, spot, "keep an available home")
+	var building := BuildingState.new()
+	building.id = "site"
+	building.type_id = "BLD_008"
+	building.x = IslandPaths.cell_of(spot).x
+	building.y = IslandPaths.cell_of(spot).y
+	state.buildings.append(building)
+	check(paths.refresh(state), "new building")
+	view.reroute()
+	check(paths.is_free(IslandPaths.cell_of(view.home)), "home outside the building")
+	equal(view.position, view.home, "sleeper moved with home")
+	equal(view._model.rest, &"sleep", "still asleep")
+	view.free()
+
+
 func test_family_circles() -> void:
 	var state: IslandState = IslandState.new()
 	state.dragons = [_dragon("child", ["mum", "dad"]), _dragon("mum"), _dragon("dad"), _dragon("half", ["mum", "gone"]), _dragon("stranger")]
