@@ -23,6 +23,7 @@ var _step: TutorialFlow.Step
 var _veil: StormVeil = StormVeil.new()
 var _storm_timer: Timer = Timer.new()
 var _core_phase: CoreRules.Phase = CoreRules.Phase.CLOSED
+var _light: DayLight
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
 var _tutorial: TutorialPanel = TutorialPanel.new()
@@ -72,6 +73,8 @@ class Site extends RefCounted:
 
 func _ready() -> void:
 	add_child(PaceKeeper.new(_sun))
+	_light = DayLight.new(_sun, ($Environment as WorldEnvironment).environment, _terrain.sea())
+	add_child(_light)
 	for part: Control in [_veil, _hud, _card, _tutorial] as Array[Control]:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
@@ -174,6 +177,7 @@ func _on_state(state: IslandState) -> void:
 	_path.refresh(state)
 	_wild.refresh(state)
 	_decor.refresh(state)
+	_light.light(state)
 	_find_next_site()
 	_check_site()
 	_sync_dragons(state)

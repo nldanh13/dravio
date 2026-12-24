@@ -33,6 +33,8 @@ func _ready() -> void:
 				_shots = arg.get_slice("=", 1)
 	# Lời giải thích khái niệm chỉ hiện trong đoạn thử của nó, để không che thứ đang đo ở các màn khác.
 	ConceptTip.left = 0
+	# Ảnh chụp luôn dưới trời sáng, chạy lúc nào cũng như nhau.
+	DayLight.fixed = 0
 	get_tree().create_timer(LIMIT_SECONDS).timeout.connect(_fail.bind("Timed out"))
 	Session.command_rejected.connect(func(code: String) -> void: _fail("Rejected: " + code))
 	_main = (load("res://scenes/Main.tscn") as PackedScene).instantiate()
@@ -434,6 +436,15 @@ func _concepts() -> void:
 	ConceptTip.left = 0
 	Router.clear()
 	await _wait(0.3)
+	DayLight.fixed = 95 * 60
+	var sky: DayLight = _find(func(node: Node) -> bool: return node is DayLight)
+	sky.refresh()
+	await _wait(0.3)
+	await _shot("night")
+	if not sky._pools.visible or sky._sun.light_color.get_luminance() > 0.7:
+		_fail("The island stays bright at night")
+	DayLight.fixed = 0
+	sky.refresh()
 
 
 func _build() -> void:
@@ -475,6 +486,12 @@ func _pve() -> void:
 	var gold: int = Session.state.balance("gold")
 	await _press(I18n.t("ui.prep.fight"))
 	await _until(func() -> bool: return Router.current() == "battle", "The battle did not open")
+	DayLight.fixed = 95 * 60
+	var sky: DayLight = _find(func(node: Node) -> bool: return node is DayLight)
+	sky.refresh()
+	if sky._pools.visible or sky._sun.light_color.get_luminance() < 0.8:
+		_fail("Battles should be fought by daylight")
+	DayLight.fixed = 0
 	await _wait(1.6)
 	await _shot("pve_battle")
 	await _press(I18n.t("ui.replay.skip"))
