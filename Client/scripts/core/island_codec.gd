@@ -75,7 +75,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (4 if kind == KIND_STATE else 1):
+	if version < 1 or version > (5 if kind == KIND_STATE else 1):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -167,6 +167,8 @@ static func _island(r: WireReader, version: int) -> IslandState:
 		_skip_world(r, s, has_history)
 	if version >= 4:
 		_skip_core(r, s, has_history)
+	if version >= 5:
+		_research(r, s)
 	return s
 
 
@@ -445,6 +447,32 @@ static func _skip_world(r: WireReader, s: IslandState, has_history: bool) -> voi
 		if r.failed:
 			return
 		_skip_flight(r, false)
+
+
+static func _research(r: WireReader, s: IslandState) -> void:
+	s.research.enabled = r.flag()
+	s.research.levels = r.map_i32()
+	for i: int in r.count(ResearchRules.SLOT_LIMIT):
+		if r.failed:
+			return
+		var slot: ResearchState.Slot = ResearchState.Slot.new()
+		slot.tech_id = r.text()
+		slot.level = r.i32()
+		slot.start_at = r.i64()
+		slot.end_at = r.i64()
+		slot.queued_id = r.text()
+		slot.queued_level = r.i32()
+		r.check(_known(slot.tech_id, slot.level) and _known(slot.queued_id, slot.queued_level))
+		s.research.used_slots.append(slot)
+	for id: String in s.research.levels:
+		r.check(not id.is_empty() and _known(id, s.research.levels[id]))
+
+
+static func _known(id: String, level: int) -> bool:
+	if id.is_empty():
+		return level == 0
+	var tech: ResearchCatalog.Tech = ResearchCatalog.p2().tech(id)
+	return tech != null and level >= 1 and level <= tech.levels.size()
 
 
 static func _skip_flight(r: WireReader, has_battle: bool) -> void:

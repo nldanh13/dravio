@@ -21,6 +21,7 @@ export const FEATURES = Object.freeze({
   pve:         { island: ['UI_pve_resolve', 'battle.resolve'] },
   expeditions: { island: ['mission.'] },
   survival:    { island: ['core.'] },
+  research:    { island: ['research.'] },
   rally:       { social: ['rally', 'support', 'resolve'] },
   beacon:      { social: ['beacon'] },
   duel:        { social: ['challenge', 'accept', 'decline'] },

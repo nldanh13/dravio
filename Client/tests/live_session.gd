@@ -1,5 +1,6 @@
 extends Node
-## Chạy qua tools/check-live.mjs. Lượt `play` chơi hết hướng dẫn bằng đúng các lệnh client dùng; lượt `return` mở lại đảo đã lưu.
+## Chạy qua tools/check-live.mjs. Lượt `play` chơi hết hướng dẫn bằng đúng các lệnh client dùng; lượt `return` mở lại đảo đã lưu,
+## lượt `grow` thu hoạch rồi nâng dần tới khi có Học viện.
 
 const LIMIT_SECONDS: float = 90.0
 
@@ -19,6 +20,8 @@ func _ready() -> void:
 		await _until_online()
 		if OS.get_cmdline_user_args().has("return"):
 			_check_return()
+		elif OS.get_cmdline_user_args().has("grow"):
+			await _grow()
 		else:
 			await _play()
 	Session.stop()
@@ -79,6 +82,22 @@ func _lost_reply() -> void:
 		await get_tree().process_frame
 	_check(Session._sequence == sequence + 1, "The interrupted command ran exactly once")
 	_check(not FileAccess.file_exists(PendingStore.PATH), "Nothing is left pending")
+
+
+## Mỗi lượt cách nhau một ngày trên đồng hồ máy chủ: nhận hết, rồi làm một việc xây kế tiếp.
+func _grow() -> void:
+	await _command(TodoRules.HARVEST_ALL, "", "")
+	for quest: Catalog.Quest in QuestRules.claimable("main", Session.state):
+		await _command(QuestRules.CLAIM, quest.id, QuestRules.payload(quest, Session.state.quests))
+	var hq: BuildingState = Session.state.building_of_type(IslandState.HQ)
+	if hq.level < Catalog.p1().building(ResearchCatalog.ACADEMY).unlock_hq:
+		await _command(BuildRules.UPGRADE, hq.id, "")
+		return
+	for id: String in [ResearchCatalog.ACADEMY, "BLD_006"] as Array[String]:
+		var def: Catalog.Building = Catalog.p1().building(id)
+		if Session.state.count_of_type(id) == 0:
+			await _command(BuildRules.BUILD, "", BuildRules.build_payload(def, BuildRules.nearest_free(def, Vector2i(hq.x, hq.y), Session.state)))
+			return
 
 
 func _check_return() -> void:

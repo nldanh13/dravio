@@ -1,0 +1,97 @@
+extends TestCase
+
+
+func test_every_node_has_text_and_a_reachable_place() -> void:
+	var catalog: ResearchCatalog = ResearchCatalog.p2()
+	equal(catalog.techs.size(), 52)
+	var shown: int = 0
+	for branch: String in ResearchCatalog.BRANCHES:
+		check(I18n.has_key("ui.research.branch." + branch), branch)
+		for era: int in range(1, ResearchCatalog.ERAS + 1):
+			check(not catalog.of(branch, era).is_empty(), "%s era %d" % [branch, era])
+			shown += catalog.of(branch, era).size()
+	equal(shown, 52, "every node sits in one branch and era")
+	for tech: ResearchCatalog.Tech in catalog.techs:
+		check(I18n.has_key("ui.research.name." + tech.id), tech.id)
+		for id: String in tech.prerequisites:
+			equal(catalog.tech(id).branch, tech.branch, tech.id + " points into another tab")
+			check(not tech.playable or catalog.tech(id).playable, tech.id + " can never be reached")
+		for effect: ResearchCatalog.Effect in tech.effects:
+			check(I18n.has_key("ui.research.stat." + effect.stat), effect.stat)
+
+
+func test_plan_explains_what_is_missing() -> void:
+	var state: IslandState = _state(3)
+	var farming: ResearchCatalog.Tech = ResearchCatalog.p2().tech("TEC_001")
+	var gold: ResearchCatalog.Tech = ResearchCatalog.p2().tech("TEC_002")
+	equal(ResearchRules.plan_for(farming, state).block, "")
+	equal(ResearchRules.status(gold, state), ResearchRules.Status.LOCKED)
+	check(ResearchRules.plan_for(gold, state).block.contains(ResearchRules.name_of("TEC_001")), "names the missing node")
+	equal(ResearchRules.status(ResearchCatalog.p2().tech("TEC_005"), state), ResearchRules.Status.LATER)
+	state.research.levels["TEC_001"] = 3
+	equal(ResearchRules.status(farming, state), ResearchRules.Status.DONE)
+	equal(ResearchRules.status(gold, state), ResearchRules.Status.READY)
+	equal(ResearchRules.payload(gold, ResearchRules.plan_for(gold, state)), "slot=0&tech=TEC_002&level=1")
+	state.buildings.pop_back()
+	equal(ResearchRules.plan_for(gold, state).block, I18n.t("ui.research.needs_academy"))
+
+
+func test_a_busy_slot_takes_one_reservation() -> void:
+	var state: IslandState = _state(3)
+	var farming: ResearchCatalog.Tech = ResearchCatalog.p2().tech("TEC_001")
+	var gold: ResearchCatalog.Tech = ResearchCatalog.p2().tech("TEC_002")
+	var slot: ResearchState.Slot = ResearchState.Slot.new()
+	slot.tech_id = "TEC_001"
+	slot.level = 1
+	state.research.used_slots.append(slot)
+	var next: ResearchRules.Plan = ResearchRules.plan_for(farming, state)
+	check(next.queue and next.level == 2 and next.block.is_empty(), "the next level of the running node")
+	check(ResearchRules.plan_for(gold, state).block.is_empty(), "the running level counts as finished for what follows it")
+	check(not ResearchRules.is_waiting(state), "a busy Academy is not idle")
+	slot.queued_id = "TEC_002"
+	slot.queued_level = 1
+	equal(ResearchRules.status(gold, state), ResearchRules.Status.QUEUED)
+	equal(ResearchRules.plan_for(ResearchCatalog.p2().tech("TEC_008"), state).block, I18n.t("ui.research.slot_full"))
+	# Một ô chờ tài nguyên vẫn là ô bận.
+	slot.tech_id = ""
+	slot.level = 0
+	equal(ResearchRules.plan_for(ResearchCatalog.p2().tech("TEC_008"), state).block, I18n.t("ui.research.slot_full"))
+
+
+func test_time_and_bonus_follow_the_server_formula() -> void:
+	var state: IslandState = _state(3)
+	var gold: ResearchCatalog.Tech = ResearchCatalog.p2().tech("TEC_002")
+	equal(ResearchRules.seconds(gold, 2, state), 120, "96 s rounds up to two minutes")
+	state.building_of_type(ResearchCatalog.ACADEMY).level = 25
+	equal(ResearchRules.time_cut(gold, state), 30, "the Academy gives at most 30%")
+	state.account.hq_level = 5
+	equal(ResearchRules.time_cut(gold, state), 70, "older eras are faster, at most 70% together")
+	equal(ResearchRules.build_seconds(600, state), 600)
+	state.research.levels["TEC_003"] = 2
+	equal(ResearchRules.build_seconds(600, state), 546, "10% faster")
+
+
+func test_the_academy_is_offered_only_when_the_server_opens_it() -> void:
+	var def: Catalog.Building = Catalog.p1().building(ResearchCatalog.ACADEMY)
+	var state: IslandState = _state(3)
+	state.buildings.pop_back()
+	state.account.builders_owned = 1
+	for id: String in def.build_cost(0):
+		state.balances[id] = def.build_cost(0)[id]
+	equal(BuildRules.build_error(def, state), "")
+	state.research.enabled = false
+	equal(BuildRules.build_error(def, state), "FEATURE_LOCKED")
+
+
+static func _state(hq: int) -> IslandState:
+	var state: IslandState = IslandState.new()
+	state.account.hq_level = hq
+	state.account.tutorial_done = true
+	state.research.enabled = true
+	for type_id: String in [IslandState.HQ, ResearchCatalog.ACADEMY] as Array[String]:
+		var building: BuildingState = BuildingState.new()
+		building.id = type_id
+		building.type_id = type_id
+		building.level = 1
+		state.buildings.append(building)
+	return state

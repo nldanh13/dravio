@@ -8,6 +8,8 @@ const COLLECT: String = "UI_building_collect"
 
 
 static func build_error(def: Catalog.Building, state: IslandState) -> String:
+	if not is_open(def, state):
+		return "FEATURE_LOCKED"
 	var hq: int = state.account.hq_level
 	var owned: int = state.count_of_type(def.id)
 	if hq < def.unlock_hq or (owned >= def.max_at(hq) and owned < def.max_instances):
@@ -15,6 +17,11 @@ static func build_error(def: Catalog.Building, state: IslandState) -> String:
 	if def.prebuilt or owned >= def.max_instances:
 		return "MAX_OWNED"
 	return _affordable(def.build_cost(owned), state)
+
+
+## Học viện chỉ xây được khi máy chủ mở nghiên cứu.
+static func is_open(def: Catalog.Building, state: IslandState) -> bool:
+	return def.id != ResearchCatalog.ACADEMY or state.research.enabled
 
 
 static func upgrade_error(building: BuildingState, state: IslandState) -> String:

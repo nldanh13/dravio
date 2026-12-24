@@ -1,9 +1,12 @@
-// Chiếu phần P1 của GameData sang data/catalog.json và data/pve.json cho client Godot.
-// Chỉ đọc qua resolver (manifest + SHA), không đọc JSON theo glob và không đổi số nào.
+// Chiếu phần P1 của GameData sang data/catalog.json và data/pve.json cho client Godot,
+// và cây nghiên cứu P2 cùng Học viện sang data/research.json.
+// P1 chỉ đọc qua resolver (manifest + SHA). Nghiên cứu còn khóa trong manifest nên đọc thẳng tệp nguồn,
+// như Backend/Shared/tools/generate-research.mjs. Không đổi số nào.
 //   node Client/tools/generate-catalog.mjs           kiểm tệp hiện có còn khớp
 //   node Client/tools/generate-catalog.mjs --write   ghi lại tệp
 import { readFileSync, writeFileSync } from 'node:fs';
 import { loadCatalog } from '../../GameData/resolve-implementation.mjs';
+import { playable } from '../../Backend/Shared/tools/research-applied.mjs';
 
 const locale = file => JSON.parse(readFileSync(new URL('../../GameData/localization/' + file, import.meta.url), 'utf8')).locales;
 const packs = [locale('core-vi-en-v1.json'), locale('p1-player-facing-vi-en-v2.json')];
@@ -141,7 +144,32 @@ const pve = {
   matchups: Object.fromEntries(data('elements').map(e => [e.id, Object.fromEntries(Object.entries(e.matchups).filter(([, v]) => v !== 1))])),
   skills: Object.fromEntries(data('skills').filter(isP1).map(s => [s.id, text(`skills.${s.id}.name`)])),
 };
-for (const [name, content] of [['catalog', catalog], ['pve', pve]]) {
+// Học viện và 52 nút nghiên cứu. Tên nằm ở data/strings.json vì GameData chỉ có tiếng Việt; ở đây chỉ kiểm cho khớp.
+const source = name => JSON.parse(readFileSync(new URL('../../GameData/GCD-1.0/' + name, import.meta.url), 'utf8')).data;
+const strings = JSON.parse(readFileSync(new URL('../data/strings.json', import.meta.url), 'utf8'));
+const techs = source('research.json'), open = playable(techs);
+const academy = source('buildings.json').find(b => b.id === 'BLD_009');
+const research = {
+  _comment: catalog._comment,
+  academy: {
+    id: academy.id, name: strings['ui.research.title'], footprint: academy.footprint[0], unlock_hq: academy.unlock_hq,
+    produces: '', prebuilt: false, first_build_free: false, max_instances: 1, second_hq: 0, second_cost: {},
+    levels: source('building_levels_release.json').filter(l => l.building_id === academy.id).sort((x, y) => x.level - y.level)
+      .map(l => ({ min_hq: l.min_hq, cost: cost(l.cost_each_step), seconds: l.seconds_each_step, rate: 0, capacity: 0 })),
+  },
+  nodes: techs.map(t => {
+    const id = t.canonical_id;
+    if (strings['ui.research.name.' + id]?.[0] !== t.name_vi) throw Error('Name of ' + id);
+    return {
+      id, branch: t.branch_key, era: t.era, unlock_hq: t.unlock_hq, playable: open.has(id),
+      prerequisites: Object.fromEntries(t.canonical_prerequisites.map(p => [p.id, p.level])),
+      // Nút chưa có tác dụng trên máy chủ thì chưa kể tác dụng, để không hứa điều chưa có.
+      effects: open.has(id) ? t.effects.map(e => ({ stat: e.stat_key, values: e.values_by_level, cap: e.research_cap ?? 0 })) : [],
+      levels: t.levels.map(l => ({ cost: cost(l.cost), seconds: l.seconds })),
+    };
+  }),
+};
+for (const [name, content] of [['catalog', catalog], ['pve', pve], ['research', research]]) {
   const file = new URL(`../data/${name}.json`, import.meta.url), json = JSON.stringify(content, null, 1) + '\n';
   if (process.argv.includes('--write')) writeFileSync(file, json);
   else if (readFileSync(file, 'utf8').replaceAll('\r\n', '\n') !== json) throw Error('Run node Client/tools/generate-catalog.mjs --write');

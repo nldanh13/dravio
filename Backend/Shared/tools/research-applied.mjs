@@ -1,0 +1,14 @@
+// Research stats the server already turns into a real change. A node must never take resources for an
+// effect nobody applies, so the server refuses the others and the client marks them as coming later.
+export const APPLIED = [
+  'food_production', 'gold_production', 'wood_production', 'stone_production', 'crystal_production',
+  'build_speed', 'production_buffer', 'dragon_attack', 'dragon_defense', 'research_slots',
+];
+
+// Same rule as ResearchCatalog.Ready: every effect of the node and of all nodes before it is applied.
+export function playable(techs) {
+  const byId = new Map(techs.map(t => [t.canonical_id, t]));
+  const ready = t => (t.effects ?? []).length > 0 && t.effects.every(e => APPLIED.includes(e.stat_key)) &&
+    t.canonical_prerequisites.every(p => ready(byId.get(p.id)));
+  return new Set(techs.filter(ready).map(t => t.canonical_id));
+}

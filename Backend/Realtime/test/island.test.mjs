@@ -21,7 +21,7 @@ before(() => {
 });
 after(() => rmSync(root, { recursive: true, force: true, maxRetries: 4 }));
 
-async function start(t, name, p1Only = false) {
+async function start(t, name, p1Only = false, features = undefined) {
   const directory = join(root, name);
   const token = randomBytes(32).toString('hex');
   const child = spawn(process.execPath, ['server.mjs', '--managed'], {
@@ -40,7 +40,7 @@ async function start(t, name, p1Only = false) {
     assert.match(stdout, /^\d+\n$/);
     assert.ok(!errors.includes(token) && !errors.includes(directory));
   });
-  const config = JSON.stringify({ executable, token, directory, p1Only }) + '\r\n';
+  const config = JSON.stringify({ executable, token, directory, p1Only, features }) + '\r\n';
   // The managed startup handshake need not arrive in a single pipe read.
   child.stdin.write(config.slice(0, 17));
   await wait(20);
@@ -165,4 +165,16 @@ test('P1 staging has separate admission and resumes the same save after carrier-
   assert.equal(second.sequence, first.sequence);
   assert.ok(second.lastVisit >= first.now);
   await resumed.leave();
+});
+
+test('a solo P1 room opens a later feature only when its host names it', { timeout: 20000 }, async t => {
+  const version = async (name, features) => {
+    const room = await (await start(t, name, true, features)).connect();
+    const bytes = await send(room);
+    snapshot(bytes);
+    await room.leave();
+    return bytes[56];
+  };
+  assert.ok(await version('plain P1') < 5);
+  assert.equal(await version('with research', ['research']), 5); // state v5 carries research
 });

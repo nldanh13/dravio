@@ -1,5 +1,5 @@
 extends RefCounted
-## Chín công trình P1 dựng theo ảnh chân dung trong assets/skins. Cạnh lớn nhất vừa ô đất, mặt trước nhìn về +Z.
+## Chín công trình P1 và Học viện, dựng theo ảnh chân dung trong assets/skins. Cạnh lớn nhất vừa ô đất, mặt trước nhìn về +Z.
 ## Camera đảo nhìn từ phía -X, +Z nên chi tiết dồn vào mặt trước, sườn trái và mái.
 
 const Builder := preload("model_builder.gd")
@@ -37,6 +37,7 @@ func build(id: String) -> Builder:
 		"BLD_006": _quarry()
 		"BLD_007": _gold_mine()
 		"BLD_008": _warehouse()
+		"BLD_009": _academy()
 		"BLD_010": _crystal_mine()
 		"BLD_011": _crystal_vault()
 	_m.shade_corners(0.9)
@@ -249,6 +250,55 @@ func _warehouse() -> void:
 	for bag: Vector3 in [Vector3(0.88, 0.16, 0.85), Vector3(1.12, 0.14, 0.62)]:
 		_m.ellipsoid(Color("dcc391"), bag, Vector3(0.2, 0.2, 0.17), Basis.IDENTITY, 8, 5)
 		_m.ellipsoid(Color("c4a26a"), bag + Vector3(0, 0.2, 0), Vector3(0.07, 0.07, 0.07), Basis.IDENTITY, 6, 4)
+
+
+## Học viện: nhà giảng mái xanh thẫm bên phải, tháp quan sát tròn có vòm và kính thiên văn bên trái.
+func _academy() -> void:
+	_plot(1.45)
+	var slate: Color = Color("5b6fa8")
+	var hall: Vector3 = Vector3(0.38, 0, -0.3)
+	_house(hall, Vector3(1.5, 0.95, 1.45), 0.85, slate, TIMBER, 4, 4)
+	_gable_timber(hall + Vector3(0, 1.25, 0.72), 1.5, 0.85)
+	_door(hall + Vector3(0.14, 0.24, 0.74), 0.5, 0.82, TIMBER_DARK, HONEY.darkened(0.15))
+	_m.log_piece(HONEY, HONEY, hall + Vector3(0, 1.52, 0.76), hall + Vector3(0, 1.52, 0.83), 0.16, 12)
+	_m.log_piece(GLASS, GLASS, hall + Vector3(0, 1.52, 0.78), hall + Vector3(0, 1.52, 0.86), 0.11, 12)
+	_lantern(hall + Vector3(0.58, 0.85, 0.76))
+	# Tháp quan sát.
+	var tower: Vector3 = Vector3(-0.72, 0, -0.38)
+	_m.log_piece(STONE, STONE, tower, tower + Vector3(0, 0.3, 0), 0.58, 14)
+	_m.least_light = 0.86
+	_m.log_piece(PLASTER, PLASTER, tower + Vector3(0, 0.28, 0), tower + Vector3(0, 1.72, 0), 0.5, 14, 0.47)
+	_m.least_light = 0.0
+	for i: int in 6:
+		var angle: float = TAU * (i + 0.5) / 6
+		var out: Vector3 = Vector3(cos(angle), 0, sin(angle))
+		_m.log_piece(TIMBER, TIMBER, tower + out * 0.5 + Vector3(0, 0.28, 0), tower + out * 0.48 + Vector3(0, 1.72, 0), 0.045, 6)
+	_m.log_piece(TIMBER, TIMBER, tower + Vector3(0, 1.68, 0), tower + Vector3(0, 1.82, 0), 0.62, 14, 0.62)
+	_m.ellipsoid(slate, tower + Vector3(0, 1.8, 0), Vector3(0.57, 0.54, 0.57), Basis.IDENTITY, 14, 8)
+	for i: int in 6:
+		var angle: float = TAU * i / 6
+		var rib: Vector3 = Vector3(cos(angle), 0, sin(angle))
+		_m.tube([tower + rib * 0.56 + Vector3(0, 1.8, 0), tower + rib * 0.48 + Vector3(0, 2.07, 0), tower + rib * 0.27 + Vector3(0, 2.27, 0), tower + Vector3(0, 2.34, 0)], [0.03, 0.03, 0.03, 0.03], HONEY.darkened(0.12), Color.TRANSPARENT, 5)
+	# Kính thiên văn thò khỏi vòm, hướng về phía camera.
+	var eye: Vector3 = tower + Vector3(-0.16, 2.06, 0.26)
+	var aim: Vector3 = Vector3(-0.42, 0.5, 0.62).normalized()
+	_m.log_piece(HONEY.darkened(0.2), HONEY.darkened(0.2), eye, eye + aim * 0.42, 0.12, 10)
+	_m.log_piece(HONEY, GLASS, eye + aim * 0.36, eye + aim * 0.78, 0.155, 10, 0.175)
+	for turn: float in [-60.0, 5.0]:
+		var side: Vector3 = Vector3(sin(deg_to_rad(turn)), 0, cos(deg_to_rad(turn)))
+		_window(tower + side * 0.47 + Vector3(0, 1.0, 0), 0.32, 0.42, false, turn)
+	# Bàn sách ngoài sân: chồng sách, sách mở và quả địa cầu.
+	var desk: Vector3 = Vector3(-0.62, 0, 0.82)
+	_m.box(TIMBER, Vector3(0.92, 0.07, 0.5), desk + Vector3(0, 0.36, 0), Vector3.ZERO, 0.02)
+	for x: float in [-0.38, 0.38]:
+		_m.box(TIMBER_DARK, Vector3(0.09, 0.36, 0.4), desk + Vector3(x, 0, 0), Vector3.ZERO, 0)
+	for i: int in 4:
+		_m.box([Color("c2412d"), TEAL, HONEY, Color("8a6bd1")][i] as Color, Vector3(0.27, 0.075, 0.2), desk + Vector3(-0.28, 0.43 + i * 0.078, 0), Vector3(0, [8, -14, 5, 20][i] as float, 0), 0.012)
+	for side: float in [-1.0, 1.0]:
+		_m.box(Color("fbf3e0"), Vector3(0.16, 0.03, 0.24), desk + Vector3(0.06 + side * 0.078, 0.45, 0.06), Vector3(0, 0, side * 12), 0)
+	_m.log_piece(TIMBER_DARK, TIMBER_DARK, desk + Vector3(0.34, 0.43, -0.04), desk + Vector3(0.34, 0.52, -0.04), 0.05, 7)
+	_m.ellipsoid(TEAL_LIGHT, desk + Vector3(0.34, 0.63, -0.04), Vector3.ONE * 0.13, Basis.IDENTITY, 10, 6)
+	_bush(Vector3(1.12, 0, 0.92), 0.24, true)
 
 
 func _crystal_mine() -> void:

@@ -2,7 +2,8 @@
 //   node <client>/tools/check-live.mjs                 lệnh mạng: 11 bước hướng dẫn, mất mạng giữa chừng, mở lại app
 //   node <client>/tools/check-live.mjs --ui [thư mục]  giao diện: chơi hướng dẫn bằng cú chạm; có thư mục thì lưu ảnh (cần màn hình hoặc xvfb-run)
 //   node <client>/tools/check-live.mjs --pve [thư mục] giao diện: đánh PvE bằng cú chạm với rồng đã lớn; cần lệnh faketime (Linux)
-// Dùng cùng --ui hoặc --pve:
+//   node <client>/tools/check-live.mjs --research [thư mục] giao diện: Học viện trên đảo Nhà chính 3; cần lệnh faketime (Linux)
+// Dùng cùng --ui, --pve hoặc --research:
 //        --lang en        chơi bằng tiếng Anh
 //        --size 1600x720  cỡ cửa sổ, ví dụ màn 20:9
 //        --stretch 0.4    kéo dài mọi câu thêm 40% để tìm chỗ tràn chữ
@@ -17,14 +18,15 @@ import { clockScript, runGodot, startServer } from './local-server.mjs';
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    ui: { type: 'boolean' }, pve: { type: 'boolean' },
+    ui: { type: 'boolean' }, pve: { type: 'boolean' }, research: { type: 'boolean' },
     lang: { type: 'string', default: 'vi' }, size: { type: 'string', default: '1280x720' }, cutout: { type: 'string', default: '0' },
     stretch: { type: 'string', default: '0' }, text: { type: 'string', default: '1' },
   },
 });
-const mode = options.pve ? 'pve' : options.ui ? 'ui' : '';
-if (options.pve && options.ui) throw Error('Chọn một trong --ui và --pve');
-if (!mode && process.argv.length > 2) throw Error('Các tham số chỉ dùng cùng --ui hoặc --pve');
+const modes = ['ui', 'pve', 'research'].filter(name => options[name]);
+if (modes.length > 1) throw Error('Chọn một trong --ui, --pve và --research');
+const mode = modes[0] ?? '';
+if (!mode && process.argv.length > 2) throw Error('Các tham số chỉ dùng cùng --ui, --pve hoặc --research');
 const [folder] = positionals;
 if (folder) mkdirSync(folder, { recursive: true });
 const saves = mkdtempSync(join(tmpdir(), 'dravio-live-'));
@@ -37,11 +39,13 @@ const home = { XDG_DATA_HOME: join(saves, 'user'), APPDATA: join(saves, 'user') 
 mkdirSync(home.XDG_DATA_HOME);
 let server;
 try {
-  if (mode === 'pve') {
-    // Rồng ra trận phải đủ tuổi. Chơi hướng dẫn trên máy chủ có đồng hồ lùi ba ngày, rồi mở lại đảo đó với giờ thật.
-    server = await startServer(saves, clockScript(saves, '-3d'));
-    const code = await runGodot(['--headless', 'res://tests/live_session.tscn', '--', 'play'], { ...server.env, ...home });
-    if (code !== 0) throw Error('Không chuẩn bị được đảo ba ngày tuổi');
+  // Rồng ra trận phải đủ tuổi, Học viện cần Nhà chính 3. Chơi hướng dẫn trên máy chủ có đồng hồ lùi vài ngày,
+  // với --research thì mỗi ngày sau đó xây thêm một việc, rồi mở lại đảo đó với giờ thật.
+  const past = mode === 'pve' ? ['play'] : mode === 'research' ? ['play', 'grow', 'grow', 'grow', 'grow'] : [];
+  for (const [i, pass] of past.entries()) {
+    server = await startServer(saves, { executable: clockScript(saves, `-${past.length - i + (mode === 'pve' ? 2 : 0)}d`) });
+    const code = await runGodot(['--headless', 'res://tests/live_session.tscn', '--', pass], { ...server.env, ...home });
+    if (code !== 0) throw Error('Không chuẩn bị được đảo cho --' + mode);
     await server.stop();
   }
   server = await startServer(saves);

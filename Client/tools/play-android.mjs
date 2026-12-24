@@ -53,7 +53,9 @@ try {
     const flat = flatShare();
     // Xuống nền rồi quay lại: game phải còn sống và nối lại được.
     await key('3');
-    await wait(3000);
+    // Mở lại khi hệ thống còn đang cất cửa sổ thì vùng vẽ mới bị hủy theo cửa sổ cũ và màn đen. Máy ảo mất 5–8 giây cho bước này.
+    const stopped = await until(30, () => adb('logcat', '-d').toString().includes('OnStop: GodotFragment'));
+    console.log(stopped ? `Game xuống nền sau ${stopped} giây` : 'Game chưa xuống nền hẳn sau 30 giây');
     shell('monkey', '-p', APP, '-c', 'android.intent.category.LAUNCHER', '1');
     await wait(10000);
     await shoot('4-quay-lai');

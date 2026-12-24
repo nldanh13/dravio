@@ -11,7 +11,15 @@
 | Vận hành vương quốc kín | [Hướng dẫn máy chủ Realm](Backend/Realm/OPERATIONS.md). Client Godot chưa có chế độ này. |
 | Tiếp tục phát triển | Chuyển các màn còn thiếu trong [Client/README](Client/README.md), rồi thử APK trên máy thật |
 
-**Giới hạn hiện tại.** Chỉ có đảo cá nhân P1. APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
+**Giới hạn hiện tại.** Đảo cá nhân P1 và Học viện (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
+
+## 24/12/2026 · Học viện và nghiên cứu (P2)
+
+- Từ Nhà chính 3 xây được Học viện. Màn nghiên cứu có bốn nhánh, năm thời đại, 52 nghiên cứu; một ô chạy và một việc đặt trước. Đặt trước chưa trừ tài nguyên, hủy cấp đang chạy hoàn 50%.
+- Chín nghiên cứu có tác dụng thật: sản lượng thức ăn, vàng, gỗ, đá, tinh thể; tốc độ xây; kho tạm của công trình; tấn công và phòng thủ của rồng. Số còn lại ghi "Sắp có" và không cho mua, vì máy chủ chưa áp dụng tác dụng.
+- Khác thiết kế S70: nhánh là tab, thời đại xếp từ trên xuống, để chuỗi nghiên cứu tiên quyết nằm trọn trên một màn cuộn.
+- `play-local.mjs` bật sẵn Học viện, thêm `--p1` để chơi đúng bản P1. Máy chủ vẫn tắt mặc định (`DRAVIO_RESEARCH`), bản P1 kín không đổi. Phạm vi mới ghi ở [ADR 0015](Docs/adr/0015-pham-vi-sau-p1.md). Không đổi số trong GameData.
+- Chưa có tăng tốc và hoàn thành miễn phí. Ảnh chân dung Học viện chụp từ model 3D, chưa có bản vẽ. Chưa thử trên điện thoại thật.
 
 ## 24/12/2026 · Thua trận thì biết vì sao
 

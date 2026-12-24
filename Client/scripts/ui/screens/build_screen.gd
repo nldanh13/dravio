@@ -25,7 +25,7 @@ func _render(state: IslandState) -> void:
 	# Xây được lên trước, rồi thiếu điều kiện tạm thời, cuối cùng là khóa hoặc đủ số.
 	var groups: Array[Array] = [[], [], []]
 	for def: Catalog.Building in Catalog.p1().buildings:
-		if def.prebuilt:
+		if def.prebuilt or not BuildRules.is_open(def, state):
 			continue
 		var error: String = BuildRules.build_error(def, state)
 		groups[0 if error.is_empty() else 2 if error == "HQ_LOCKED" or error == "MAX_OWNED" else 1].append(_card(def, error, state))

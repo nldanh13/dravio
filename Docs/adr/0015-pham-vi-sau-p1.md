@@ -1,0 +1,31 @@
+# 0015. Làm tiếp các giai đoạn sau P1, bật bằng cờ máy chủ
+
+- Trạng thái: Đang áp dụng
+- Ngày: 2026-12-24
+- Phạm vi: `Backend/IslandServer/`, `Backend/Shared/`, `Client/`
+
+## Bối cảnh
+[CURRENT](../CURRENT.md) §2 tắt P2, P3 và P4 cho tới khi người dùng duyệt mở. Ngày 24/12/2026 chủ dự án quyết định: "phạm vi toàn bộ dự án, chứ không phải mỗi P1".
+
+## Quyết định
+- Được viết và merge tính năng P2, sau đó P3 và P4, theo thiết kế trong GDD và số liệu trong `GameData/`.
+- Mỗi tính năng có một cờ máy chủ riêng, mặc định tắt: `DRAVIO_EXPEDITIONS`, `DRAVIO_SURVIVAL`, `DRAVIO_RESEARCH`. Phiên P1 kín (`--island-p1`, `--room-p1`) luôn tắt cả ba.
+- Tắt cờ chỉ chặn lệnh mới. Việc đang chạy vẫn kết thúc và người chơi giữ những gì đã có.
+- Không bán hoặc trừ tài nguyên cho thứ máy chủ chưa áp dụng. Nút nghiên cứu chưa có hiệu ứng trong game thì chưa nghiên cứu được.
+- `CURRENT.md` và các tệp ghim trong `GameData/p1-freeze.json` giữ nguyên từng byte: chúng vẫn mô tả đúng hồ sơ P1. ADR này chỉ thay câu "đang tắt P2, P3, P4" đối với việc viết mã.
+
+Chưa được duyệt và phải hỏi riêng: đổi số cân bằng, tiền thật, triển khai hoặc phát hành.
+
+## Phương án đã loại
+- Sửa thẳng `CURRENT.md` và ghim lại: làm hồ sơ P1 đang dùng để nghiệm thu mất mốc so sánh.
+- Bật mặc định khi merge: bản P1 kín sẽ đổi luật giữa chừng.
+
+## Hệ quả
+- Snapshot đảo có phiên bản 5 khi đảo có nghiên cứu. Đảo chưa nghiên cứu vẫn ghi phiên bản cũ. Bản máy chủ cũ không mở được tệp phiên bản 5.
+- Mỗi tính năng cần test chạy cả khi cờ bật và khi tắt giữa chừng.
+
+## Đừng gỡ nếu chưa
+Chủ dự án thu hẹp phạm vi.
+
+## Nguồn
+[D12](../GDD-2.0/01-Gameplay/D12-Research-Detail.md), `Backend/Shared/Domain/State/ResearchState.cs`, `Backend/IslandServer.Tests/ResearchTests.cs`.

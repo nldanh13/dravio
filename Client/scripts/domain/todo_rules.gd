@@ -2,7 +2,7 @@ class_name TodoRules
 extends RefCounted
 ## Việc làm được ngay trên đảo, theo thứ tự đáng làm (S21). Sinh từ ảnh chụp đảo, không hỏi máy chủ.
 
-enum Kind { HARVEST, FEED, HATCH_READY, QUEST, BUILDER, HATCH, PVE, MAIL }
+enum Kind { HARVEST, FEED, HATCH_READY, QUEST, BUILDER, RESEARCH, HATCH, PVE, MAIL }
 
 const HARVEST_ALL: String = "UI_island_harvest_all"
 const FEED_ALL: String = "UI_island_feed_all"
@@ -49,6 +49,8 @@ static func items(state: IslandState, now: int) -> Array[Item]:
 	var upgrade: BuildingState = cheapest_upgrade(state)
 	if upgrade != null:
 		_add(out, Kind.BUILDER, 1, upgrade.id)
+	if ResearchRules.is_waiting(state):
+		_add(out, Kind.RESEARCH, 1)
 	if HatchRules.start_block(state).is_empty():
 		_add(out, Kind.HATCH, state.eggs.size())
 	var stage: PveCatalog.Stage = open_stage(state, now)
@@ -108,6 +110,9 @@ static func next_at(state: IslandState, now: int) -> int:
 	for job: JobState in state.jobs:
 		if job.end_at > now and (next == 0 or job.end_at < next):
 			next = job.end_at
+	for slot: ResearchState.Slot in state.research.used_slots:
+		if slot.end_at > now and (next == 0 or slot.end_at < next):
+			next = slot.end_at
 	return next
 
 
@@ -119,6 +124,7 @@ static func title(item: Item, state: IslandState) -> String:
 		Kind.HATCH_READY: return I18n.t("ui.todo.claim.incubate")
 		Kind.QUEST: return I18n.t("ui.campaign.quests", {"n": n})
 		Kind.BUILDER: return I18n.t("ui.todo.builder", {"building": _name(state.building(item.target))})
+		Kind.RESEARCH: return I18n.t("ui.todo.research")
 		Kind.HATCH: return I18n.t("ui.todo.hatch", {"n": n})
 		Kind.PVE: return I18n.t("ui.campaign.battle", {"n": n})
 	return I18n.t("ui.todo.mail", {"n": n})

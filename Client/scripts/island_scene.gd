@@ -30,6 +30,7 @@ var _ghost_cell: Vector2i
 var _hatched: CommandReceipt
 ## Đọc trước khi lần mở này ghi đè.
 var _last_visit: VisitLog
+var _previous: IslandState
 
 
 func _ready() -> void:
@@ -61,6 +62,7 @@ func _ready() -> void:
 	Router.register("hatch", HatchScreen.new)
 	Router.register("breed", BreedScreen.new)
 	Router.register("craft", CraftScreen.new)
+	Router.register("research", ResearchScreen.new)
 	Router.register("bag", BagScreen.new)
 	Router.register("mail", MailScreen.new)
 	Router.register("codex", CodexScreen.new)
@@ -99,7 +101,17 @@ func _on_state(state: IslandState) -> void:
 		_card.redraw()
 		_hud.set_bottom_visible(not _card.visible)
 	_sync_tutorial(state)
+	_tell_research(state)
 	_note_visit()
+
+
+## Nghiên cứu xong khi đang chơi thì báo một dòng; xong lúc vắng mặt thì màn Học viện đã hiện sẵn.
+func _tell_research(state: IslandState) -> void:
+	var done: PackedStringArray = ResearchRules.finished(_previous, state) if _previous != null else PackedStringArray()
+	_previous = state
+	if not done.is_empty():
+		_notice.say(I18n.t("ui.research.finished", {"name": ResearchRules.name_of(done[-1])}))
+		AudioManager.play(AudioManager.Cue.BUILD_DONE)
 
 
 func _note_visit() -> void:

@@ -68,7 +68,11 @@ namespace Dravio.Domain.State
 
         public BuildingDef Get(string typeId) => _byType.TryGetValue(typeId, out var d) ? d : null;
 
-        public IEnumerable<BuildingDef> All => _byType.Values;
+        /// <summary>P1 types only. The academy opens with research (P2) and is reached through Get.</summary>
+        public IEnumerable<BuildingDef> All
+        {
+            get { foreach (var d in _byType.Values) if (d.TypeId != ResearchCatalog.AcademyType) yield return d; }
+        }
 
         /// <summary>Số tối đa được xây ở cấp Nhà chính này (max_instances, cái thứ hai theo second_instance.hq).</summary>
         public static int MaxAt(BuildingDef d, int hq) =>
@@ -91,6 +95,7 @@ namespace Dravio.Domain.State
         {
             var c = new BuildingCatalog();
             c.Fill();
+            c.Add(ResearchCatalog.Academy());
             return c;
         }
 

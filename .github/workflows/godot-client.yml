@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+      - name: Âm thanh, phông chữ và ảnh trong client có khai nguồn và giấy phép
+        run: node Backend/QA/check-licenses.mjs
       - name: Cài Godot Standard và kiểm SHA-512
         run: |
           set -euo pipefail
@@ -58,3 +60,5 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq faketime
           node Client/tools/check-live.mjs --pve
+      - name: Nghiên cứu ở Học viện bằng cú chạm
+        run: node Client/tools/check-live.mjs --research
