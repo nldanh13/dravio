@@ -614,6 +614,7 @@ func _specialize() -> void:
 	await _auto_feed()
 	await _expand()
 	await _study()
+	await _try_team()
 	Session.send(ResearchRules.START, "", "slot=0&tech=TEC_018&level=1")
 	await _until(func() -> bool: return not ResearchRules.slots(Session.state)[0].is_idle(), "Research did not start")
 	before = Session.state.balance("gold")
@@ -872,6 +873,25 @@ func _teach() -> void:
 		_fail("Teaching costs %d gold and the teacher keeps the skill" % price)
 	await _wait(0.4)
 	await _shot("teach_done")
+	Router.clear()
+	await _wait(0.3)
+
+
+## Đánh thử đội hình: báo số trận thắng, không đổi gì khác.
+func _try_team() -> void:
+	Session.send(ResearchRules.START, "", "slot=0&tech=TEC_010&level=1")
+	await _until(func() -> bool: return not ResearchRules.slots(Session.state)[0].is_idle(), "Research did not start")
+	Session.send(ResearchRules.FINISH, "", "slot=0")
+	await _until(func() -> bool: return PveRules.can_try(Session.state), "Formation research did not finish")
+	PvePrepScreen.open_for("PVE_001")
+	await _wait(0.4)
+	var before: Array = [Session.state.pve.first_wins.size(), Session.state.pve.repeat_left(Session.server_now())]
+	await _press(I18n.t("ui.prep.try"))
+	var told: Callable = func(node: Node) -> bool: return node is Label and (node as Label).text.contains("/20")
+	await _until(func() -> bool: return _find(told) != null, "The trial told nothing")
+	await _shot("trial")
+	if before != [Session.state.pve.first_wins.size(), Session.state.pve.repeat_left(Session.server_now())]:
+		_fail("A trial must not count as a fight")
 	Router.clear()
 	await _wait(0.3)
 

@@ -98,6 +98,8 @@ namespace Dravio.Domain.Fixtures
         public readonly List<string> JourneyEvents = new List<string>();
         public int BuildersOwnedSet;
         public int LevelUpTo;
+        /// <summary>Set by a formation trial only.</summary>
+        public int TrialRuns, TrialWins;
     }
 
     /// <summary>Việc xây/nâng máy chủ vừa chốt xong (delta), để UI báo toast.</summary>
@@ -317,6 +319,12 @@ namespace Dravio.Domain.Fixtures
                 case PvePresenter.ResolveEndpoint:
                 {
                     string err = ResolveBattle(r, payload);
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
+                case PvePresenter.TrialEndpoint:
+                {
+                    string err = TryFormation(r, payload);
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
                     break;
                 }
@@ -881,18 +889,35 @@ namespace Dravio.Domain.Fixtures
         }
 
         /// <summary>Demo only. Resolve combat and record hits together before awarding any loot.</summary>
-        string ResolveBattle(FakeReceipt r, string payload)
+        string TryFormation(FakeReceipt r, string payload)
         {
-            var cat = _rules.Pve;
+            if (_s.Research.Total(PvePresenter.TrialStat) == 0) return "FEATURE_LOCKED";
+            for (int i = 0; i < PvePresenter.TrialRuns; i++)
+            {
+                string error = Prepare(payload, out var st, out var slots, out string tactics, out var fight);
+                if (error != null) return error;
+                if (!new DemoBattle(fight, _rules, DemoBattle.NewSeed()).Run(_s, st, slots, tactics)) return "DRAGON_INELIGIBLE";
+                if (fight.Win) r.TrialWins++;
+            }
+            r.TrialRuns = PvePresenter.TrialRuns;
+            r.SettledAt = _now();
+            return null;
+        }
+
+        /// <summary>Checks a battle request and builds the empty outcome with its team.</summary>
+        string Prepare(string payload, out PveStageDef st, out string[] slots, out string tactics, out BattleOutcome o)
+        {
+            slots = null;
+            o = null;
+            tactics = Arg(payload, "tactics");
+            st = _rules.Pve.Get(Arg(payload, "stage_id"));
             if (Arg(payload, "config_version") != _rules.DataVersion) return "VERSION_MISMATCH";
-            var st = cat.Get(Arg(payload, "stage_id"));
             if (st == null || PvePresenter.LockReason(_s, st, Core.Text.Lang.Vi) != null) return "STAGE_LOCKED";
-            string tactics = Arg(payload, "tactics");
             if (Array.IndexOf(PvePresenter.Tactics, tactics) < 0) return "TACTICS_INVALID";
-            var slots = (Arg(payload, "lineup") ?? "").Split(',');
+            slots = (Arg(payload, "lineup") ?? "").Split(',');
             if (slots.Length != PveCatalog.TeamMax) return "LINEUP_INVALID";
             long now = _now();
-            var o = new BattleOutcome { StageId = st.Id };
+            o = new BattleOutcome { StageId = st.Id };
             foreach (var id in slots)
             {
                 if (id.Length == 0) continue;
@@ -901,7 +926,14 @@ namespace Dravio.Domain.Fixtures
                 if (PvePresenter.Ineligible(d, now) != null) return "DRAGON_INELIGIBLE";
                 o.Team.Add(id);
             }
-            if (o.Team.Count == 0) return "LINEUP_INVALID";
+            return o.Team.Count == 0 ? "LINEUP_INVALID" : null;
+        }
+
+        string ResolveBattle(FakeReceipt r, string payload)
+        {
+            string error = Prepare(payload, out var st, out var slots, out string tactics, out var o);
+            if (error != null) return error;
+            long now = _now();
             LastBattleSeed = ReplaySeed ?? DemoBattle.NewSeed();
             if (!new DemoBattle(o, _rules, LastBattleSeed).Run(_s, st, slots, tactics))
                 return "DRAGON_INELIGIBLE";

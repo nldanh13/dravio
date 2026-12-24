@@ -9,6 +9,9 @@ var _lineup: PackedStringArray = []
 var _tactics: String = PveRules.TACTICS[0]
 var _held: int = -1
 var _error: String = ""
+## Kết quả đánh thử của đúng đội và chiến thuật đang chọn.
+var _trial: String = ""
+var _tried: String = ""
 
 
 static func open_for(stage_id: String) -> void:
@@ -31,6 +34,7 @@ func _ready() -> void:
 	if PveRules.TACTICS.has(state.pve.tactics):
 		_tactics = state.pve.tactics
 	Session.busy_changed.connect(_on_busy)
+	Session.receipt_received.connect(_on_receipt)
 	Session.command_rejected.connect(_on_rejected)
 	super()
 
@@ -183,7 +187,9 @@ func _roster_row(dragon: DragonState, now: int) -> Control:
 			var mark: Label = UiKit.label(I18n.t("ui.prep.match.up" if against > 0 else "ui.prep.match.down"), "NumberLabel" if against > 0 else "ErrorLabel")
 			if against > 0:
 				mark.add_theme_color_override("font_color", Palette.SUCCESS_TEXT)
-			line.add_child(mark)
+			# Cùng hàng với cấp để tên rồng được trọn bề ngang.
+			detail.add_child(UiKit.spacer())
+			detail.add_child(mark)
 	button.add_child(line)
 	return button
 
@@ -216,6 +222,10 @@ func _footer(state: IslandState, now: int) -> Control:
 		if last != _lineup and _count(last) > 0:
 			line.add_child(UiKit.button(I18n.t("ui.prep.auto_fill"), _use.bind(last)))
 	var problem: String = _problem(state, now)
+	if PveRules.can_try(state):
+		var trial: Button = UiKit.button(I18n.t("ui.prep.try"), _try)
+		trial.disabled = not problem.is_empty() or Session.is_busy()
+		line.add_child(trial)
 	var note: Label = UiKit.paragraph(problem if not problem.is_empty() else _error if not _error.is_empty() else _hint(), "ErrorLabel" if not problem.is_empty() or not _error.is_empty() else "SoftLabel", 120)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	line.add_child(note)
@@ -227,6 +237,8 @@ func _footer(state: IslandState, now: int) -> Control:
 
 
 func _hint() -> String:
+	if not _trial.is_empty() and _tried == PveRules.payload(_stage, _lineup, _tactics):
+		return _trial
 	return I18n.t("ui.prep.fewer", {"n": str(_stage.team)}) if _count(_lineup) < _stage.team else I18n.t("ui.prep.tactic.%s.desc" % _tactics)
 
 
@@ -255,6 +267,19 @@ func _use(lineup: PackedStringArray) -> void:
 func _cycle_tactics() -> void:
 	_tactics = PveRules.TACTICS[(PveRules.TACTICS.find(_tactics) + 1) % PveRules.TACTICS.size()]
 	render()
+
+
+func _try() -> void:
+	_error = ""
+	_trial = ""
+	_tried = PveRules.payload(_stage, _lineup, _tactics)
+	Session.send(PveRules.TRIAL, _stage.id, _tried)
+
+
+func _on_receipt(receipt: CommandReceipt) -> void:
+	if receipt.trial_runs > 0 and _tried == PveRules.payload(_stage, _lineup, _tactics):
+		_trial = I18n.t("ui.prep.tried", {"a": str(receipt.trial_wins), "b": str(receipt.trial_runs)})
+		render()
 
 
 func _fight() -> void:

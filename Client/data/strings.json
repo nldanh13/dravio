@@ -4563,6 +4563,14 @@
   "Có kỹ năng chưa dùng được trong trận",
   "A skill is inactive in battle"
  ],
+ "ui.prep.tried": [
+  "Đánh thử: thắng {a}/{b} trận",
+  "Trial: won {a} of {b}"
+ ],
+ "ui.prep.try": [
+  "Đánh thử",
+  "Try out"
+ ],
  "ui.progress.cond.builder": [
   "Thợ rảnh: {n}",
   "Free builders: {n}"
@@ -5371,6 +5379,10 @@
   "Máy chủ này chưa mở bản đồ quần đảo.",
   "This server has no archipelago map yet."
  ],
+ "ui.research.note.TEC_010": [
+  "Thêm nút Đánh thử ở màn chuẩn bị đội: máy chủ đánh thử 20 trận và báo số trận thắng, không tốn gì.",
+  "Adds a Try out button when you prepare a team: the server plays 20 fights and tells how many you win, at no cost."
+ ],
  "ui.research.note.TEC_011": [
   "Cấp 1 mở khai thác các mỏ từ bậc 4, gồm mỏ tinh thể.",
   "Level 1 opens sites of tier 4 and up, crystal included."
@@ -5458,6 +5470,10 @@
  "ui.research.stat.food_production": [
   "Sản lượng thức ăn",
   "Food output"
+ ],
+ "ui.research.stat.formation_practice": [
+  "Đánh thử đội hình",
+  "Formation trial"
  ],
  "ui.research.stat.gather_speed": [
   "Tốc độ khai thác",

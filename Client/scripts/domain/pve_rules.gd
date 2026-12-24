@@ -3,6 +3,7 @@ extends RefCounted
 ## Điều kiện ra trận để hiển thị và gói lệnh. Theo PvePresenter và PveSquadDraft của Backend/Shared; máy chủ kiểm lại.
 
 const RESOLVE: String = "UI_pve_resolve"
+const TRIAL: String = "pve.trial"
 const CONFIG_VERSION: String = "GCD-1.0"
 const TACTICS: Array[String] = ["nearest", "lowest_hp", "strongest", "protect_ally"]
 const MIN_HEALTH: int = 40
@@ -53,6 +54,11 @@ static func blocked_key(dragon: DragonState, now: int) -> String:
 ## 1 mạnh hơn, -1 yếu hơn, 0 ngang.
 static func matchup(dragon: DragonState, enemy: PveCatalog.Enemy) -> int:
 	return signi(roundi((PveCatalog.p1().factor(dragon.element, enemy.element) - 1.0) * 100.0))
+
+
+## Máy chủ đánh thử đội này nhiều trận rồi báo số trận thắng, không thưởng và không mất gì.
+static func can_try(state: IslandState) -> bool:
+	return ResearchRules.total("formation_practice", state) > 0
 
 
 static func payload(stage: PveCatalog.Stage, lineup: PackedStringArray, tactics: String) -> String:

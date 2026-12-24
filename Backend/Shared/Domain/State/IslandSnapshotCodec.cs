@@ -18,7 +18,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1;
+        const byte GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
         const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
@@ -76,6 +76,7 @@ namespace Dravio.Domain.State
                 else if (island.Core.HasData || view && island.Core.Enabled) version = CoreVersion;
                 else if (island.World.HasData || view && island.World.Enabled) version = WorldVersion;
             }
+            else if (item is FakeReceipt receipt && receipt.TrialRuns != 0) version = TrialVersion;
             writer.Write(version);
             writer.Write((byte)(view ? kind | Projection : kind));
             fields(new IslandSnapshotCodec(null, writer, view, version), item);
@@ -97,7 +98,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || kind == State && version >= StateVersion && version <= GenomeVersion);
+            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= GenomeVersion);
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -751,6 +752,9 @@ namespace Dravio.Domain.State
             Field(ref r.TutorialEvent); Field(ref r.TutorialCompleted); Field(ref r.TutorialBushCleared);
             Field(ref r.LevelUpDragon); Strings(r.JourneyEvents);
             Field(ref r.BuildersOwnedSet); Field(ref r.LevelUpTo);
+            if (_version < TrialVersion) return;
+            Field(ref r.TrialRuns); Field(ref r.TrialWins);
+            Check(r.TrialRuns > 0 && r.TrialWins >= 0 && r.TrialWins <= r.TrialRuns);
         }
 
         void Battle(BattleOutcome b) => Battle(b, false);

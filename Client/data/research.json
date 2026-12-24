@@ -663,9 +663,17 @@
    "branch": "combat",
    "era": 1,
    "unlock_hq": 3,
-   "playable": false,
+   "playable": true,
    "prerequisites": {},
-   "effects": [],
+   "effects": [
+    {
+     "stat": "formation_practice",
+     "values": [
+      true
+     ],
+     "cap": 0
+    }
+   ],
    "levels": [
     {
      "cost": {

@@ -199,7 +199,7 @@ static func effect_text(stat: String, value: int) -> String:
 		"production_buffer": return I18n.t("ui.research.hours", {"n": str(value / 3600)})
 		"hatch_slots", "build_queue_slots", "research_slots", GeneRules.LEVEL: return "+%d" % value
 		ExpeditionRules.SCAN: return I18n.t("ui.research.tiles", {"n": str(value)})
-		"building_specialization": return I18n.t("ui.research.unlocks" if value > 0 else "ui.research.locked")
+		"building_specialization", "formation_practice": return I18n.t("ui.research.unlocks" if value > 0 else "ui.research.locked")
 		"hunger_decay": return "−%d%%" % value if value > 0 else "0%"
 		_: return "+%d%%" % value
 
