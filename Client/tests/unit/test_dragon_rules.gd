@@ -24,6 +24,29 @@ func test_hatching() -> void:
 	equal(HatchRules.egg_used(state), 2, "a running pair holds one egg slot")
 
 
+func test_ready_egg_keeps_the_last_owned_place_when_the_active_roster_is_full() -> void:
+	var state: IslandState = IslandState.new()
+	state.account.hq_level = 1
+	state.hatch_slots = 2
+	state.active_cap = 1
+	state.dragons.append(DragonState.new())
+	var cap: int = HatchRules.owned_cap(state.account.hq_level)
+	while state.owned_count() < cap - 1:
+		state.preserved.append(DragonState.new())
+	check(RosterRules.active_full(state), "new dragon will be preserved")
+	equal(HatchRules.start_block(state), "", "one place left in the collection")
+	state.jobs.append(_job("H", JobState.Kind.INCUBATE, NOW))
+	equal(HatchRules.ready_count(state, NOW), 1)
+	equal(HatchRules.start_block(state), "error.DRAGON_CAP_FULL", "a spare nest is not an ownership slot")
+	state.jobs.clear()
+	var baby: DragonState = DragonState.new()
+	baby.id = "baby"
+	state.preserved.append(baby)
+	equal(state.owned_count(), cap)
+	equal(state.preserved_dragon(baby.id), baby)
+	equal(HatchRules.start_block(state), "error.DRAGON_CAP_FULL")
+
+
 func test_helpers() -> void:
 	var state: IslandState = _state()
 	var dragon: DragonState = state.dragon("DRG_A4")
