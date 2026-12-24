@@ -13,6 +13,14 @@
 
 **Giới hạn hiện tại.** Chỉ có đảo cá nhân P1. APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Bố trí lại nút và thông tin
+
+- Màn Xây, Rồng, Lai tạo, Chế tạo và hồ sơ rồng hiện tài nguyên đang có ở thanh tiêu đề. Đang xây thì ô Thợ trên đảo kèm giờ xong sớm nhất.
+- Giá, thời gian và lý do bị khóa đứng ngay trên nút chính. Nút đóng của thẻ công trình tách khỏi nút Nâng cấp.
+- Chế tạo xếp món làm được lên đầu, món thiếu ghi số đang có trên số cần và có nút dẫn tới nơi kiếm. Lai tạo tô ô sẽ nhận rồng tiếp theo. Cài đặt chia hai cột Âm thanh và Hiển thị.
+- Bỏ các dòng lặp: "Thiếu nguyên liệu" ở từng món, "???" ở từng loài, nút "Đã no", nhiều ô "Ấp trứng".
+- Không đổi luật chơi, API hay GameData. Chưa xem trên điện thoại thật.
+
 ## 24/12/2026 · Việc cần làm và cỡ chữ lớn
 
 - Màn Nhiệm vụ có tab đầu Việc cần làm: thu hoạch tất cả, cho ăn tất cả, nhận trứng nở, nhận thưởng, thợ rảnh, ô ấp trống, ải mới, thư. Thẻ góc trái trên đảo hiện việc đáng làm nhất.

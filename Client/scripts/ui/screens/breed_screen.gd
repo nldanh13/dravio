@@ -18,6 +18,10 @@ func _chip_text() -> String:
 	return I18n.t("ui.breed.storage", {"c": str(HatchRules.egg_used(Session.state)), "d": str(HatchRules.egg_cap(Session.state))})
 
 
+func _spends() -> Array[String]:
+	return ["food", "gold"]
+
+
 func _render(state: IslandState) -> void:
 	UiKit.clear(body)
 	for i: int in 2:
@@ -31,13 +35,21 @@ func _render(state: IslandState) -> void:
 	var left: VBoxContainer = UiKit.column()
 	columns.add_child(UiKit.share(left, 58))
 	var pair: HBoxContainer = UiKit.row()
-	pair.add_child(_parent(a, 0))
-	pair.add_child(_parent(b, 1))
+	# Ô viền vàng là ô mà rồng chạm tiếp theo sẽ vào.
+	pair.add_child(_parent(a, 0, a == null))
+	pair.add_child(Glyph.new("heart", Palette.HEALTH if a != null and b != null else Palette.PLANK, 32))
+	pair.add_child(_parent(b, 1, a != null and b == null))
 	left.add_child(pair)
 	for job: JobState in state.jobs_of(JobState.Kind.BREED):
-		var running: Label = UiKit.label("", "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER)
-		count_down(job.end_at, func(seconds: int) -> void: running.text = I18n.t("ui.breed.in_progress", {"t": I18n.countdown(seconds)}))
+		var span: float = maxf(1.0, job.end_at - job.start_at)
+		var running: ProgressBar = UiKit.bar(0.0, " ")
+		var caption: Label = running.get_child(0)
+		count_down(job.end_at, func(seconds: int) -> void:
+			caption.text = I18n.t("ui.breed.in_progress", {"t": I18n.countdown(seconds)})
+			running.value = 1.0 - seconds / span)
 		left.add_child(running)
+	if a == null or b == null:
+		left.add_child(UiKit.section(I18n.t("ui.breed.candidates")))
 	var single: DragonState = null
 	if (a == null) != (b == null):
 		single = a if a != null else b
@@ -81,23 +93,28 @@ func _candidates(state: IslandState, single: DragonState) -> Array[DragonState]:
 	return ready
 
 
-func _parent(dragon: DragonState, index: int) -> Control:
-	var line: HBoxContainer = UiKit.row(10)
-	line.custom_minimum_size.y = 92
+func _parent(dragon: DragonState, index: int, next: bool) -> Control:
+	var line: HBoxContainer = UiKit.row(8)
+	line.custom_minimum_size.y = 80
 	var info: VBoxContainer = UiKit.column(0)
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
 	info.add_child(UiKit.label(I18n.t("ui.breed.parent_a" if index == 0 else "ui.breed.parent_b"), "SoftLabel"))
 	if dragon == null:
-		line.add_child(Glyph.new("plus", Palette.WOOD, 76))
-		info.add_child(UiKit.label(I18n.t("ui.breed.pick"), "NumberLabel"))
+		line.add_child(Glyph.new("plus", Palette.WOOD, 60))
+		info.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.breed.pick"), "NumberLabel"), 110))
 	else:
-		line.add_child(UiKit.portrait(dragon.species_id, dragon.rarity, 88))
-		info.add_child(UiKit.label(dragon.display_name(I18n.locale), "NumberLabel"))
-		info.add_child(UiKit.label(I18n.t("ui.breed.unpick"), "SoftLabel"))
+		line.add_child(UiKit.portrait(dragon.species_id, dragon.rarity, 76))
+		info.add_child(UiKit.trimmed(UiKit.label(dragon.display_name(I18n.locale), "NumberLabel"), 110))
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(info)
-	var node: Button = UiKit.cell(line, _unpick.bind(index), dragon != null, 10)
+	if dragon == null:
+		var slot: PanelContainer = UiKit.panel("ReadyPanel" if next else "CardPanel", line)
+		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		return slot
+	line.add_child(Glyph.new("close", Palette.WOOD_DARK, 22))
+	var node: Button = UiKit.cell(line, _unpick.bind(index), true, 10)
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	node.disabled = dragon == null
+	node.accessibility_name = "%s · %s" % [I18n.t("ui.breed.unpick"), dragon.display_name(I18n.locale)]
 	return node
 
 
@@ -147,16 +164,17 @@ func _forecast(side: VBoxContainer, state: IslandState, a: DragonState, b: Drago
 			line.add_child(UiKit.label(_percent(elements[id]), "NumberLabel"))
 			info.add_child(line)
 		side.add_child(keep_scroll("forecast", info))
-		side.add_child(UiKit.label(I18n.t("ui.breed.time", {"t": I18n.duration(BreedRules.seconds(a, b))}), "NumberLabel"))
-		side.add_child(UiKit.amounts(BreedRules.cost(a, b, state.account.hq_level), state))
+		side.add_child(UiKit.centred(I18n.t("ui.breed.time", {"t": I18n.duration(BreedRules.seconds(a, b))}), "NumberLabel"))
+		var cost: HBoxContainer = UiKit.amounts(BreedRules.cost(a, b, state.account.hq_level), state)
+		cost.alignment = BoxContainer.ALIGNMENT_CENTER
+		side.add_child(cost)
 	else:
-		side.add_child(UiKit.spacer())
-		side.add_child(Glyph.new("egg", Palette.PLANK, 150))
-		side.add_child(UiKit.spacer())
+		side.add_child(UiKit.empty(Glyph.new("egg", Palette.PLANK, 150), I18n.t(block)))
+		block = "" if block == "ui.breed.need_pair" else block
 	if not block.is_empty():
-		side.add_child(UiKit.paragraph(I18n.t(block), "SoftLabel" if block == "ui.breed.need_pair" else "ErrorLabel"))
+		side.add_child(UiKit.centred(I18n.t(block), "ErrorLabel"))
 	var start: Button = UiKit.button(I18n.t("ui.breed.start"), _ask, "PrimaryButton")
-	start.disabled = not block.is_empty()
+	start.disabled = not BreedRules.pair_block(state, a, b, Session.server_now()).is_empty()
 	side.add_child(start)
 
 

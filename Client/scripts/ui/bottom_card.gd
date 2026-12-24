@@ -6,12 +6,21 @@ signal closed
 
 var _content: HBoxContainer
 var _tick: Timer
+var _close: Button
 var _draw_card: Callable
 
 
 func _init() -> void:
 	_content = UiKit.row(20)
 	add_child(_content)
+	# Nút đóng gắn vào góc trên, nhô ra ngoài thẻ, để không nằm sát nút chính.
+	var corner: Control = Control.new()
+	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(corner)
+	_close = UiKit.glyph_button("close", "ui.btn.close", close)
+	_close.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_close.position = Vector2(-64, -80)
+	corner.add_child(_close)
 	_tick = Timer.new()
 	_tick.timeout.connect(redraw)
 	add_child(_tick)
@@ -42,6 +51,7 @@ func redraw() -> void:
 	if not visible or not _draw_card.is_valid():
 		return
 	UiKit.clear(_content)
+	_close.hide()
 	_tick.stop()
 	_draw_card.call()
 	reset_size()
@@ -97,8 +107,8 @@ func _draw_building(id: String) -> void:
 		if not error.is_empty():
 			var reason: String = I18n.t("ui.reason.hq", {"n": str(next.min_hq)}) if error == "HQ_LOCKED" else I18n.error_text(error)
 			info.add_child(UiKit.label(reason, "ErrorLabel"))
-	_links(info, def.id, state)
 	var actions: VBoxContainer = _actions()
+	_links(actions, def.id, state)
 	if building.is_producer() and building.buffer_at(now) > 0:
 		actions.add_child(UiKit.button(I18n.t("ui.btn.collect"), Session.send.bind(BuildRules.COLLECT, id, "")))
 	if job == null and error != "MAX_LEVEL":
@@ -140,7 +150,7 @@ func _draw_placement(def: Catalog.Building, confirm: Callable) -> void:
 
 
 ## Màn mở từ công trình: Tổ rồng để ấp và lai, Nhà chính để chế tạo.
-func _links(info: VBoxContainer, type_id: String, state: IslandState) -> void:
+func _links(actions: VBoxContainer, type_id: String, state: IslandState) -> void:
 	if not state.account.tutorial_done or (type_id != IslandState.NEST and type_id != IslandState.HQ):
 		return
 	var line: HBoxContainer = UiKit.row()
@@ -149,7 +159,9 @@ func _links(info: VBoxContainer, type_id: String, state: IslandState) -> void:
 	else:
 		line.add_child(UiKit.button(I18n.t("ui.hatch.title"), Router.open.bind("hatch")))
 		line.add_child(UiKit.button(I18n.t("ui.breed.title"), Router.open.bind("breed")))
-	info.add_child(line)
+	for link: Button in line.get_children():
+		UiKit.flexible(link)
+	actions.add_child(line)
 
 
 static func dragon_line(dragon: DragonState) -> String:
@@ -173,12 +185,10 @@ func _info(title: String) -> VBoxContainer:
 func _actions() -> VBoxContainer:
 	var actions: VBoxContainer = UiKit.column(10)
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
-	actions.custom_minimum_size.x = 210
+	actions.custom_minimum_size.x = 230
 	_content.add_child(actions)
 	return actions
 
 
 func _close_button() -> void:
-	var button: Button = UiKit.glyph_button("close", "ui.btn.close", close)
-	button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_content.add_child(button)
+	_close.show()
