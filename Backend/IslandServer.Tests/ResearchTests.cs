@@ -581,7 +581,7 @@ internal static class ResearchTests
         Require(all.Count == 52 && all.All(t => t.Levels.Length is 1 or 3), "52 nodes");
         var playable = all.Where(t => t.Playable).Select(t => t.Id).ToHashSet();
         Require(playable.SetEquals(new[] { "TEC_001", "TEC_002", "TEC_003", "TEC_004", "TEC_008", "TEC_009", "TEC_010", "TEC_013", "TEC_022", "TEC_050",
-            "TEC_005", "TEC_006", "TEC_007", "TEC_011", "TEC_012", "TEC_020", "TEC_016", "TEC_017", "TEC_018", "TEC_028", "TEC_037",
+            "TEC_005", "TEC_006", "TEC_007", "TEC_011", "TEC_012", "TEC_020", "TEC_021", "TEC_016", "TEC_017", "TEC_018", "TEC_028", "TEC_033", "TEC_037", "TEC_041",
             "TEC_015", "TEC_023", "TEC_051", "TEC_052", "TEC_014", "TEC_024", "TEC_034", "TEC_042", "TEC_026", "TEC_027", "TEC_045", "TEC_036", "TEC_044" }),
             "nodes that change the game: " + string.Join(", ", playable));
         Require(!BuildingCatalog.P1.All.Any(d => d.TypeId == ResearchCatalog.AcademyType), "P1 building list is unchanged");

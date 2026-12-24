@@ -79,7 +79,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (29 if kind == KIND_STATE else 2):
+	if version < 1 or version > (30 if kind == KIND_STATE else 2):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -168,7 +168,7 @@ static func _island(r: WireReader, version: int) -> IslandState:
 			record.outcome = _battle(r)
 			s.pve.history.append(record)
 	if version >= 3:
-		_world(r, s, has_history)
+		_world(r, s, has_history, version)
 	if version >= 4:
 		_core(r, s, has_history)
 	if version >= 5:
@@ -582,7 +582,7 @@ static func _battle(r: WireReader) -> BattleState:
 
 
 ## Đảo từng chạy thử tính năng ngoài P1 vẫn mang dữ liệu cũ. Đọc qua cho đúng khung, không đưa vào model.
-static func _world(r: WireReader, s: IslandState, has_history: bool) -> void:
+static func _world(r: WireReader, s: IslandState, has_history: bool, version: int) -> void:
 	var w: WorldState = s.world
 	w.enabled = r.flag()
 	w.discovered = r.string_set()
@@ -591,17 +591,19 @@ static func _world(r: WireReader, s: IslandState, has_history: bool) -> void:
 	for ids: Array in [w.discovered.keys(), w.remaining.keys(), w.respawn_at.keys()]:
 		for id: String in ids:
 			r.check(WorldCatalog.p2().poi(id) != null)
+	if version >= 30:
+		w.cleared = r.string_set()
 	if r.flag():
-		w.preview = _flight(r, false)
+		w.preview = _flight(r, false, version)
 	if r.flag():
-		w.last_return = _flight(r, has_history)
+		w.last_return = _flight(r, has_history, version)
 	for i: int in r.count(WorldState.MISSION_LIMIT):
 		if r.failed:
 			return
-		w.missions.append(_flight(r, false))
+		w.missions.append(_flight(r, false, version))
 
 
-static func _flight(r: WireReader, has_battle: bool) -> WorldState.Flight:
+static func _flight(r: WireReader, has_battle: bool, version: int) -> WorldState.Flight:
 	var f: WorldState.Flight = WorldState.Flight.new()
 	f.id = r.text()
 	f.poi_id = r.text()
@@ -620,6 +622,9 @@ static func _flight(r: WireReader, has_battle: bool) -> WorldState.Flight:
 	f.loaded = r.flag()
 	if has_battle and r.flag():
 		f.battle = _battle(r)
+	if version >= 30:
+		f.gift_id = r.text()
+		f.gift = r.i32()
 	f.won = r.flag()
 	r.check(not f.dragon_ids.is_empty() and f.path.size() > 1 and f.path[-1] == f.poi_id)
 	for id: String in f.path:
