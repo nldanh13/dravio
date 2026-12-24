@@ -13,6 +13,14 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Chỉ số chiến đấu thật, giọng rồng, câu hỏi thường gặp
+
+- Hồ sơ rồng nay hiện máu, tấn công, phòng thủ, nhịp đánh, chí mạng và kháng (S32 §2.2). Trước đây máy chủ chưa từng gửi các số này cho rồng thật. Số do chính bộ tính trận đưa ra, nên khớp với lúc bắt đầu trận. Rồng non chưa ra trận nên không có số.
+- Cài đặt có thanh Giọng rồng riêng, nút − và + cho mỗi thanh âm lượng, thả tay là nghe thử (S55).
+- Hộp thư ghi số thư trên tab và nhãn "Mới" ở thư tới sau lần mở trước, ghi trên máy (S51 §3).
+- Mục Câu hỏi thường gặp trong Cài đặt, 11 câu, đọc được khi mất mạng (S55).
+- Chưa làm gửi báo lỗi: cần chỗ lưu trên máy chủ và quyết định giữ dữ liệu bao lâu.
+
 ## 24/12/2026 · Tăng tốc nghiên cứu, lọc rồng khi lai
 
 - Vật phẩm tăng tốc 1, 5, 15, 60 phút dùng được cho cả nghiên cứu (D12.40, D19.28). Nút tia chớp nằm trong Học viện, dùng chung hộp với việc xây. Máy chủ chỉ trừ số vật phẩm còn cần; cấp đủ ngắn để Xong miễn phí thì không mời tăng tốc.

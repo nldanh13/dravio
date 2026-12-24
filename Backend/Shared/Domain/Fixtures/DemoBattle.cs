@@ -97,6 +97,29 @@ namespace Dravio.Domain.Fixtures
             return (unit.Max, unit.Attack(0), unit.Defense(0));
         }
 
+        /// <summary>
+        /// Writes what each grown dragon would bring to a battle right now, read by the same
+        /// code that fights it. Babies do not fight, so they have no numbers.
+        /// </summary>
+        internal static void Describe(IslandState island, P1Rules rules)
+        {
+            var battle = new DemoBattle(new BattleOutcome(), rules, 0u);
+            foreach (var d in island.Dragons) d.Stats = battle.Describe(island, d);
+            foreach (var d in island.Preserved) d.Stats = battle.Describe(island, d);
+        }
+
+        CombatStats Describe(IslandState island, DragonState d)
+        {
+            if (d.Age == AgeStage.Baby || !Catalog.Stats.ContainsKey(d.SpeciesId)) return null;
+            var unit = Create(island, d.SpeciesId, d.Level, d.ElementPrimary, 0, null, d);
+            return new CombatStats
+            {
+                Hp = unit.Max, Atk = unit.Attack(0), Def = unit.Defense(0),
+                Spd = (60 * Hz + unit.Interval / 2) / unit.Interval,
+                Crit = unit.Critical, Res = unit.Resist,
+            };
+        }
+
         Unit Create(IslandState island, string species, int level, string element, int slot, string priority, DragonState d = null)
         {
             var row = Catalog.Stats[species];

@@ -212,6 +212,20 @@ func _settings() -> void:
 			await _press(I18n.t("ui.set.quality.auto"))
 		if tab == "access":
 			await _aids()
+		if tab == "audio":
+			var before: float = Settings.voice_volume
+			var softer: Array[Node] = get_tree().root.find_children("*", "Button", true, false).filter(func(node: Button) -> bool: return node.is_visible_in_tree() and node.accessibility_name == I18n.t("ui.set.quieter"))
+			await _tap((softer[-1] as Button).get_global_rect().get_center())
+			await _wait(0.2)
+			if not is_equal_approx(Settings.voice_volume, before - 0.1):
+				_fail("The dragon voice slider did not move")
+	await _press(I18n.t("ui.btn.open"))
+	await _wait(0.2)
+	await _press_named(I18n.t("ui.faq.q.repeat"))
+	await _wait(0.2)
+	await _shot("screen_faq")
+	Router.back()
+	await _wait(0.2)
 	await _press(I18n.t("ui.btn.view"))
 	await _wait(0.2)
 	await _shot("screen_licenses")
@@ -335,6 +349,16 @@ func _pve() -> void:
 	await _press(I18n.t("ui.result.home"))
 	await _wait(0.3)
 	await _shot("pve_home")
+	# Hồ sơ ghi đúng máu tối đa mà con rồng vừa mang vào trận.
+	var fighter: DragonState = Session.state.dragon(Session.state.pve.last_lineup[0])
+	if fighter.stats == null or fighter.stats.hp <= 0:
+		_fail("A fighting dragon shows no battle stats")
+		return
+	Router.open("dragon", {"id": fighter.id})
+	await _wait(0.4)
+	await _shot("pve_profile")
+	Router.close()
+	await _wait(0.2)
 	if Router.depth() != 0 or not get_viewport().get_camera_3d() is IslandCamera:
 		_fail("Going home did not return to the island")
 	Router.open("pve_history")

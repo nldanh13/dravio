@@ -41,6 +41,13 @@ static func unclaimed_count(state: IslandState, now: int) -> int:
 	return count
 
 
+## Con số trên tab: thư còn quà ở tab Phần thưởng, thư mới tới ở tab khác.
+static func tab_count(tab: String, state: IslandState, now: int, fresh: Dictionary[String, bool]) -> int:
+	if tab == "reward":
+		return unclaimed_count(state, now)
+	return visible(tab, state, now).filter(func(mail: MailState) -> bool: return fresh.has(mail.id)).size()
+
+
 ## Quả trứng mới nhất của loài này đang chờ trong thư vì kho đã đầy.
 static func egg_waits(state: IslandState, species: String) -> bool:
 	var mailed: int = -1

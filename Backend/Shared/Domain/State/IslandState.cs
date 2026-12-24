@@ -131,7 +131,9 @@ namespace Dravio.Domain.State
 
     public sealed class CombatStats
     {
-        public long Hp, Atk, Def, Spd;
+        public long Hp, Atk, Def;
+        /// <summary>Số đòn thường trong một phút.</summary>
+        public long Spd;
         /// <summary>Phần trăm, đã do máy chủ tính.</summary>
         public double Crit, Res;
     }

@@ -193,14 +193,14 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 		stats.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var values: Dictionary[String, String] = {
 			"hp": I18n.number(dragon.stats.hp), "atk": I18n.number(dragon.stats.atk), "def": I18n.number(dragon.stats.def),
-			"spd": I18n.number(dragon.stats.spd), "crit": I18n.decimal(dragon.stats.crit) + "%", "res": I18n.decimal(dragon.stats.res) + "%",
+			"pace": I18n.t("ui.stat.pace.value", {"n": str(dragon.stats.spd)}), "crit": I18n.decimal(dragon.stats.crit) + "%", "res": I18n.decimal(dragon.stats.res) + "%",
 		}
 		for stat: String in values:
 			var fact: HBoxContainer = UiKit.fact(I18n.t("ui.stat." + stat), values[stat])
 			fact.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			stats.add_child(fact)
 		content.add_child(_filling(stats))
-	if dragon.age != DragonState.Age.ADULT and dragon.stats == null and active:
+	if dragon.age != DragonState.Age.ADULT and active:
 		var growth: VBoxContainer = UiKit.column(6)
 		if dragon.age == DragonState.Age.BABY:
 			growth.add_child(UiKit.paragraph(I18n.t("ui.growth.early"), "SoftLabel"))
