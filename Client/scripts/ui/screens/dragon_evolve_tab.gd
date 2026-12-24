@@ -57,10 +57,10 @@ func _show_after(after: bool) -> void:
 
 func _branch_cell(node: Catalog.Evolution, chosen: bool, reached: bool, settled: bool) -> Control:
 	var info: VBoxContainer = UiKit.column(0)
-	info.add_child(UiKit.trimmed(UiKit.label(EvolutionRules.name_of(node.id), "NumberLabel")))
+	info.add_child(UiKit.paragraph(EvolutionRules.name_of(node.id), "NumberLabel"))
 	info.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.evo.reached") if reached else I18n.t("ui.evo.branch." + node.branch), "SoftLabel")))
 	var line: HBoxContainer = UiKit.row(10)
-	line.add_child(Glyph.new("sword" if node.branch == "assault" else "shield", node.accent.darkened(0.2), 44))
+	line.add_child(Glyph.new("sword" if node.branch == "assault" else "shield", node.accent.darkened(0.2), 36))
 	line.add_child(info)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var cell: Button = UiKit.cell(line, _pick.bind(node.id), chosen, 10)
@@ -82,21 +82,23 @@ func _offer(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution, s
 	var content: VBoxContainer = UiKit.column(12)
 	var needs: VBoxContainer = UiKit.column(4)
 	needs.add_child(UiKit.label(I18n.t("ui.evo.needs"), "HeadingLabel"))
+	var list: GridContainer = _pairs()
 	for need: EvolutionRules.Need in EvolutionRules.needs(dragon, node, state):
-		needs.add_child(_need_line(need))
+		list.add_child(_need_line(need))
+	needs.add_child(list)
 	content.add_child(UiKit.panel("CardPanel", needs))
 	content.add_child(_gains(node))
 	main.add_child(_window.keep_scroll("evolve", content))
 	var reason: String = EvolutionRules.reason(dragon, state)
 	if not reason.is_empty():
 		main.add_child(UiKit.paragraph(reason, "ErrorLabel"))
-	var line: HBoxContainer = UiKit.row(14)
+	var line: HBoxContainer = UiKit.row(10)
 	line.alignment = BoxContainer.ALIGNMENT_END
 	line.add_child(UiKit.amounts(EvolutionRules.cost(), state))
 	line.add_child(UiKit.label(I18n.duration(EvolutionRules.seconds()), "NumberLabel"))
 	var start: Button = UiKit.button(I18n.t("ui.evo.start"), _ask.bind(dragon, node), "PrimaryButton")
 	start.disabled = not EvolutionRules.can_start(dragon, node, state)
-	line.add_child(UiKit.flexible(start, 170))
+	line.add_child(UiKit.flexible(start, 120))
 	main.add_child(line)
 
 
@@ -108,6 +110,7 @@ static func _need_line(need: EvolutionRules.Need) -> Control:
 		_: line.add_child(UiKit.label("?", "NumberLabel"))
 	var text: Label = UiKit.paragraph(need.text, "SoftLabel" if need.met == EvolutionRules.Met.YES else "NumberLabel")
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(text)
 	return line
 
@@ -116,10 +119,7 @@ static func _need_line(need: EvolutionRules.Need) -> Control:
 static func _gains(node: Catalog.Evolution) -> Control:
 	var column: VBoxContainer = UiKit.column(6)
 	column.add_child(UiKit.label(I18n.t("ui.evo.gains"), "HeadingLabel"))
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 40)
-	grid.add_theme_constant_override("v_separation", 4)
+	var grid: GridContainer = _pairs()
 	var facts: Dictionary[String, String] = {}
 	for stat: String in node.gains:
 		facts[I18n.t("ui.stat." + stat)] = "+%d%%" % node.gains[stat]
@@ -131,6 +131,14 @@ static func _gains(node: Catalog.Evolution) -> Control:
 	column.add_child(grid)
 	column.add_child(UiKit.paragraph(I18n.t("ui.evo.keep"), "SoftLabel"))
 	return UiKit.panel("CardPanel", column)
+
+
+static func _pairs() -> GridContainer:
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 4)
+	return grid
 
 
 func _ask(dragon: DragonState, node: Catalog.Evolution) -> void:

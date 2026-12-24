@@ -2789,7 +2789,7 @@
  ],
  "ui.evo.attempts": [
   "Lượt còn {n}/{max}",
-  "Attempts left {n}/{max}"
+  "Tries {n}/{max}"
  ],
  "ui.evo.branch.assault": [
   "Chiến đấu",
@@ -2800,12 +2800,12 @@
   "Guardian"
  ],
  "ui.evo.cancel": [
-  "Hủy tiến hóa",
-  "Cancel evolution"
+  "Dừng tiến hóa",
+  "Stop evolving"
  ],
  "ui.evo.cancel.ask": [
-  "Hủy tiến hóa của {name}?",
-  "Cancel the evolution of {name}?"
+  "Dừng tiến hóa của {name}?",
+  "Stop evolving {name}?"
  ],
  "ui.evo.cancel.back": [
   "Nhận lại một nửa tài nguyên, không mất lượt.",
@@ -3124,8 +3124,8 @@
   "Becoming {name}"
  ],
  "ui.evo.start": [
-  "Tiến hóa",
-  "Evolve"
+  "Bắt đầu",
+  "Start"
  ],
  "ui.evo.time": [
   "Còn {t}",

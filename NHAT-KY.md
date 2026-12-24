@@ -13,6 +13,14 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Tiến hóa bậc một
+
+- Hồ sơ rồng có thêm tab **Tiến hóa** (S38): hai nhánh Chiến đấu và Hộ vệ cho mỗi loài, xem trước hình, điều kiện đạt hay chưa, chỉ số và trần cấp tăng thêm. Bậc này cần Nhà chính 5, rồng cấp 15 từ tuổi thiếu niên và tiềm năng đủ mức; giá 1.500 thức ăn và 1.000 vàng, bốn giờ, theo đúng GameData.
+- Mỗi lần một rồng, không tăng tốc được. Trong lúc đổi hình rồng nghỉ tại chỗ và không đói thêm. Dừng giữa chừng nhận lại một nửa và không mất lượt. Cấp, EXP, kỹ năng và kích thước giữ nguyên.
+- Chủ dự án đã duyệt làm bậc một với **hình tạm**: rồng ngả màu theo bảng màu của nhánh, thêm mào và chót đuôi, viết gọn trong `Client/scripts/world/evolved_look.gd` để thay khi có model thật. Ảnh chân dung nhỏ trong danh sách vẫn là hình loài gốc.
+- Chưa làm: bậc 2 trở lên, hàng chờ, đổi nhánh, hoàn nguyên, thêm lượt, thành tựu tiến hóa. Tốc độ tăng theo nhánh chưa tính vì trận đánh chưa dùng tốc độ, nên màn hình cũng không hứa.
+- Cờ riêng `DRAVIO_EVOLUTION`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Tắt cờ thì rồng đang đổi hình vẫn xong và hình đã có vẫn giữ. Bản lưu lên phiên bản 19 khi có rồng đã hoặc đang tiến hóa.
+
 ## 24/12/2026 · Hành trình đảo, tách các nút biểu tượng
 
 - Cốt truyện của đảo vào game: 5 chương, 25 nhiệm vụ và lời thoại đã viết sẵn trong GameData (S27). Mở từ tab **Hành trình** của màn Nhiệm vụ. Việc làm trước khi nhận nhiệm vụ vẫn được tính, chương chưa tới chỉ gợi ý cấp Nhà chính chứ không khóa, và cốt truyện không phải điều kiện nâng Nhà chính.
