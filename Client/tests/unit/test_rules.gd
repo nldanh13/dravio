@@ -26,7 +26,7 @@ func test_tutorial_steps_form_one_chain() -> void:
 
 func test_achievements_count_reached_steps() -> void:
 	var state: IslandState = _state()
-	equal(Catalog.p1().achievements.size(), 4)
+	equal(Catalog.p1().achievements.size(), 5)
 	for series: Catalog.Achievement in Catalog.p1().achievements:
 		equal(series.steps.size(), 10, series.event)
 		for key: String in ["ui.godot.ach.", "ui.godot.ach.goal."]:
@@ -267,6 +267,59 @@ func test_genes() -> void:
 	equal(GeneRules.error(dragon, "horn:2", state), "FEATURE_LOCKED", "second level")
 	state.gene_studies["a"] = GeneRules.Study.new()
 	equal(GeneRules.error(dragon, "hp", state), "BUSY", "one at a time")
+
+
+func test_achievements() -> void:
+	var state: IslandState = IslandState.new()
+	state.account.tutorial_done = true
+	state.quests.lifetime["build_steps"] = 17
+	var build: Catalog.Achievement = Catalog.p1().achievements[Catalog.p1().achievements.find_custom(func(series: Catalog.Achievement) -> bool: return series.event == "build_steps")]
+	equal([AchievementRules.reached(build, state), AchievementRules.waiting_count(state)], [3, 0], "nothing to claim on a server that keeps it closed")
+	state.achievements_enabled = true
+	equal(AchievementRules.waiting_count(state), 3, "all that was reached before")
+	check(TodoRules.items(state, 0).any(func(item: TodoRules.Item) -> bool: return item.kind == TodoRules.Kind.ACHIEVEMENT and item.is_urgent()), "a reminder")
+	equal(AchievementRules.total(AchievementRules.waiting(build, state)).map(func(reward: Reward) -> int: return reward.qty), [600, 3], "rewards add up")
+	state.account.titles_owned = {"ACH_031": true, "ACH_032": true}
+	equal(AchievementRules.waiting(build, state)[-1].id, "ACH_033", "the rest")
+	equal(AchievementRules.titles(state), PackedStringArray(["ACH_032", "ACH_031"]), "best first")
+	equal(AchievementRules.title_of("ACH_032"), I18n.t("ui.godot.ach.build_steps") + " 2", "a title has a name")
+	equal(AchievementRules.shown(state).size(), 4, "evolution is closed")
+	state.evolution_enabled = true
+	equal(AchievementRules.shown(state).size(), 5, "evolution counts")
+
+
+func test_offspring_forecast() -> void:
+	var pair: Array[DragonState] = []
+	for id: String in ["a", "b"]:
+		var dragon: DragonState = DragonState.new()
+		dragon.id = id
+		dragon.species_id = "DRG_001"
+		dragon.rarity = "Common"
+		for gene: String in GeneRules.potentials():
+			dragon.known_genes[gene] = "4"
+		pair.append(dragon)
+	var a: DragonState = pair[0]
+	var b: DragonState = pair[1]
+	var ranges: Dictionary[String, PackedInt32Array] = GeneRules.child_ranges(a, b)
+	equal(ranges["hp"], PackedInt32Array([2, 6]), "around the average of both")
+	equal(GeneRules.child_ranges(a, b), ranges, "the same pair, the same answer")
+	a.known_genes["hp"] = "10"
+	b.known_genes["hp"] = "10"
+	ranges = GeneRules.child_ranges(a, b)
+	check(ranges["hp"][0] >= 6 and ranges["hp"][1] <= 10, "strong parents")
+	b.known_genes.erase("hp")
+	equal(GeneRules.child_ranges(a, b), {} as Dictionary[String, PackedInt32Array], "nothing is made up")
+	b.known_genes["hp~"] = "2-6"
+	check(GeneRules.child_ranges(a, b)["hp"][1] - GeneRules.child_ranges(a, b)["hp"][0] >= 4, "a range is enough")
+
+	a.known_genes["horn"] = "standard"
+	b.known_genes["horn"] = "variant"
+	check(GeneRules.look_odds(a, b, "horn").is_empty(), "the hidden allele is a secret")
+	a.known_genes["horn:2"] = "variant"
+	equal(GeneRules.look_odds(a, b, "horn"), {"standard": 5000, "variant": 5000} as Dictionary[String, int], "a carrier")
+	a.known_genes["base_color"] = "palette_a+palette_b"
+	b.known_genes["base_color"] = "palette_a+palette_b"
+	equal(GeneRules.look_odds(a, b, "base_color"), {"palette_a": 2500, "palette_a+palette_b": 5000, "palette_b": 2500} as Dictionary[String, int], "both colours show")
 
 
 func test_first_evolution() -> void:

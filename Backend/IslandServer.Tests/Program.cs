@@ -374,7 +374,7 @@ internal static class Program
         string executable = Path.Combine(AppContext.BaseDirectory,
             OperatingSystem.IsWindows() ? "Dravio.IslandServer.exe" : "Dravio.IslandServer");
         string[] flags = { "DRAVIO_SURVIVAL", "DRAVIO_EXPEDITIONS", "DRAVIO_RESEARCH",
-            "DRAVIO_DECORATIONS", "DRAVIO_GENETICS", "DRAVIO_STORY", "DRAVIO_EVOLUTION" };
+            "DRAVIO_DECORATIONS", "DRAVIO_GENETICS", "DRAVIO_STORY", "DRAVIO_EVOLUTION", "DRAVIO_ACHIEVEMENTS" };
         var previous = flags.ToDictionary(name => name, name => Environment.GetEnvironmentVariable(name));
         try
         {

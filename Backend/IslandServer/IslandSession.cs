@@ -29,7 +29,7 @@ namespace Dravio.IslandServer
 
         internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null,
             bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null,
-            bool p1Only = false)
+            bool? achievements = null, bool p1Only = false)
         {
             // Both worker entry points must ignore inherited feature flags in a P1 session.
             bool Enabled(bool? option, string name) =>
@@ -62,6 +62,7 @@ namespace Dravio.IslandServer
                 _island.Genome.Enabled = Enabled(genetics, "DRAVIO_GENETICS");
                 _island.StoryEnabled = Enabled(story, "DRAVIO_STORY");
                 _island.Evolution.Enabled = Enabled(evolution, "DRAVIO_EVOLUTION");
+                _island.AchievementsEnabled = Enabled(achievements, "DRAVIO_ACHIEVEMENTS");
             }
             catch { _store.Dispose(); throw; }
         }
@@ -161,9 +162,10 @@ namespace Dravio.IslandServer
                         q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal) ||
                         q.Endpoint is IslandLayout.MoveEndpoint or DragonNames.Endpoint or FreeFinish.BuildEndpoint or Specializations.Endpoint or Specializations.CancelEndpoint ||
                         Workforce.Handles(q.Endpoint) || DragonHerd.Handles(q.Endpoint) || q.Endpoint == AutoFeed.Endpoint || q.Endpoint == JourneyPresenter.Tree && q.Target != null ||
-                        q.Endpoint == Roads.PlaceEndpoint && q.Payload != null || q.Endpoint == Roads.RemoveEndpoint || q.Endpoint == Land.Endpoint || Decorations.Handles(q.Endpoint) || q.Endpoint == Genome.StudyEndpoint || Evolution.Handles(q.Endpoint) || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
+                        q.Endpoint == Roads.PlaceEndpoint && q.Payload != null || q.Endpoint == Roads.RemoveEndpoint || q.Endpoint == Land.Endpoint || Decorations.Handles(q.Endpoint) || q.Endpoint == Genome.StudyEndpoint || Evolution.Handles(q.Endpoint) || Achievements.Handles(q.Endpoint) || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
                     {
                         var gains = new Dictionary<string, long>();
+                        var prizes = new List<QuestReward>();
                         string error = q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal)
                             ? _island.Research.Execute(_island, q.Endpoint, q.Payload, _now)
                             : q.Endpoint == IslandLayout.MoveEndpoint
@@ -180,6 +182,8 @@ namespace Dravio.IslandServer
                             ? _island.Genome.Study(_island, q.Target, q.Payload, _now)
                             : Evolution.Handles(q.Endpoint)
                             ? _island.Evolution.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
+                            : Achievements.Handles(q.Endpoint)
+                            ? Achievements.Execute(_island, q.Endpoint, q.Target, prizes)
                             : Decorations.Handles(q.Endpoint)
                             ? _island.Decor.Execute(_island, q.Endpoint, q.Target, q.Payload)
                             : q.Endpoint is Roads.PlaceEndpoint or Roads.RemoveEndpoint
@@ -201,6 +205,9 @@ namespace Dravio.IslandServer
                             ? new FakeReceipt { RequestId = q.Id, Accepted = true, SettledAt = _now }
                             : Reject(q, error);
                         foreach (var (res, amount) in gains) receipt.BalanceDelta[res] = amount;
+                        foreach (var prize in prizes)
+                            if (prize.Type == QuestReward.Kind.Item) receipt.ItemDelta[prize.Id] = receipt.ItemDelta.GetValueOrDefault(prize.Id) + prize.Qty;
+                            else receipt.LeaderXp += prize.Qty; // an achievement pays nothing else
                         if (error == null && q.Endpoint == FreeFinish.BuildEndpoint)
                         {
                             Settle(engine, _now, settled);

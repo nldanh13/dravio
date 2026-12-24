@@ -17,7 +17,8 @@ namespace Dravio.Domain.State
     /// </summary>
     public sealed class Genome
     {
-        public const string StudyEndpoint = "dragon.analyze_gene", Stat = "gene_analysis_level", AllStat = "potential_analysis", HiddenMark = ":2", RangeMark = "~";
+        public const string StudyEndpoint = "dragon.analyze_gene", Stat = "gene_analysis_level", AllStat = "potential_analysis",
+            ForecastStat = "advanced_gene_prediction", FullStat = "complete_genome_analysis", HiddenMark = ":2", RangeMark = "~";
         /// <summary>D07-Detail §7, for the first and the second level of the research.</summary>
         internal const int Food = 200, Seconds = 600;
         const int CombatGenes = 4;
@@ -96,7 +97,7 @@ namespace Dravio.Domain.State
                 changed = true;
             }
             if (!Enabled) return changed;
-            bool all = s.Research.Total(AllStat) > 0; // D12: a grown dragon hides no potential any more
+            bool all = s.Research.Total(AllStat) > 0, full = s.Research.Total(FullStat) > 0; // D12: a grown dragon hides no potential, then nothing at all
             foreach (var herd in new[] { s.Dragons, s.Preserved })
                 foreach (var d in herd)
                 {
@@ -110,6 +111,14 @@ namespace Dravio.Domain.State
                             Reveal(d, Catalog.Potentials[i]);
                             changed = true;
                         }
+                    if (!full) continue;
+                    foreach (var look in Catalog.Appearance)
+                        foreach (string gene in new[] { look.id, look.id + HiddenMark }) // the look first: it tells whether another allele can hide
+                            if (Level(d, gene) != 0)
+                            {
+                                Reveal(d, gene);
+                                changed = true;
+                            }
                 }
             return changed;
         }

@@ -133,7 +133,7 @@ namespace Dravio.Domain.State
             if (!tech.Playable) return "FEATURE_LOCKED";
             // Expedition research is worth nothing on a server where nobody can fly out.
             if (!s.World.Enabled && Array.Exists(tech.Effects, e => e.Stat == "gather_speed" || e.Stat == Expeditions.ScanStat || e.Stat.StartsWith("expedition_", StringComparison.Ordinal)) ||
-                !s.Genome.Enabled && Array.Exists(tech.Effects, e => e.Stat is Genome.Stat or Genome.AllStat) ||
+                !s.Genome.Enabled && Array.Exists(tech.Effects, e => e.Stat is Genome.Stat or Genome.AllStat or Genome.ForecastStat or Genome.FullStat) ||
                 !s.Evolution.Enabled && Array.Exists(tech.Effects, e => e.Stat == Evolution.QueueStat))
                 return "FEATURE_LOCKED";
             if (!Number(args, "level", out int level)) return "LEVEL_INVALID";
