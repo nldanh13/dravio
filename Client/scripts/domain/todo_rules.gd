@@ -2,7 +2,7 @@ class_name TodoRules
 extends RefCounted
 ## Việc làm được ngay trên đảo, theo thứ tự đáng làm (S21). Sinh từ ảnh chụp đảo, không hỏi máy chủ.
 
-enum Kind { STORM, HARVEST, FEED, HATCH_READY, QUEST, STORY, JOURNEY, BUILDER, RESEARCH, HATCH, PVE, EXPEDITION, MAIL }
+enum Kind { STORM, HARVEST, FEED, HATCH_READY, EVOLVED, QUEST, STORY, JOURNEY, BUILDER, RESEARCH, HATCH, PVE, EXPEDITION, MAIL }
 
 const HARVEST_ALL: String = "UI_island_harvest_all"
 const FEED_ALL: String = "UI_island_feed_all"
@@ -47,6 +47,8 @@ static func items(state: IslandState, now: int) -> Array[Item]:
 			hungry.append(dragon.display_name(I18n.locale))
 	_add(out, Kind.FEED, hungry.size(), "", _list(hungry))
 	_add(out, Kind.HATCH_READY, HatchRules.ready_count(state, now))
+	if EvolutionRules.is_ready(state, now):
+		_add(out, Kind.EVOLVED, 1, state.evolution.dragon, state.dragon(state.evolution.dragon).display_name(I18n.locale))
 	_add(out, Kind.QUEST, QuestRules.claimable_count(state))
 	# Bước hành trình đã nói cùng một việc thì không nhắc lại ở dòng riêng.
 	var step: Catalog.JourneyStep = JourneyRules.current(state)
@@ -125,6 +127,8 @@ static func next_at(state: IslandState, now: int) -> int:
 	for slot: ResearchState.Slot in state.research.used_slots:
 		if slot.end_at > now and (next == 0 or slot.end_at < next):
 			next = slot.end_at
+	if state.evolution != null and state.evolution.end_at > now and (next == 0 or state.evolution.end_at < next):
+		next = state.evolution.end_at
 	for flight: WorldState.Flight in state.world.missions:
 		if flight.home_at > now and (next == 0 or flight.home_at < next):
 			next = flight.home_at
@@ -138,6 +142,7 @@ static func title(item: Item, state: IslandState) -> String:
 		Kind.HARVEST: return I18n.t("ui.todo.harvest", {"n": n})
 		Kind.FEED: return I18n.t("ui.todo.feed", {"n": n})
 		Kind.HATCH_READY: return I18n.t("ui.todo.claim.incubate")
+		Kind.EVOLVED: return I18n.t("ui.todo.evolve")
 		Kind.QUEST: return I18n.t("ui.campaign.quests", {"n": n})
 		Kind.STORY: return I18n.t("ui.todo.story")
 		Kind.JOURNEY: return JourneyRules.title(JourneyRules.current(state))

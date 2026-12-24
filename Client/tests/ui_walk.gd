@@ -43,6 +43,11 @@ func _ready() -> void:
 		await _expedition()
 	elif args.size() > 0 and args[0] == "specialize":
 		await _specialize()
+	elif args.size() > 0 and args[0] == "evolve":
+		await _wait(1.0)
+		Router.clear()
+		await _wait(0.3)
+		await _evolve()
 	elif args.size() > 0 and args[0] == "storm":
 		await _storm()
 	else:
@@ -640,6 +645,7 @@ func _specialize() -> void:
 	await _auto_feed()
 	await _expand()
 	await _study()
+	await _evolve()
 	await _try_team()
 	Session.send(ResearchRules.START, "", "slot=0&tech=TEC_018&level=1")
 	await _until(func() -> bool: return not ResearchRules.slots(Session.state)[0].is_idle(), "Research did not start")
@@ -923,6 +929,80 @@ func _try_team() -> void:
 
 
 ## Phân tích một gen: chưa nghiên cứu thì bị nhắc, nghiên cứu xong thì trả thức ăn và chờ.
+func _evolve() -> void:
+	if EvolutionRules.is_ready(Session.state, Session.server_now()):
+		await _claim_form()
+		return
+	var dragon: DragonState = Session.state.dragons[0]
+	for other: DragonState in Session.state.dragons:
+		if other.level > dragon.level and other.task == null:
+			dragon = other
+	Router.open("dragon", {"id": dragon.id, "tab": "evo"})
+	await _wait(0.5)
+	await _shot("evolve_first")
+	var node: Catalog.Evolution = EvolutionRules.branches(dragon.species_id)[0]
+	if not EvolutionRules.can_start(dragon, node, Session.state):
+		if _find(_is_button.bind(I18n.t("ui.evo.start"))) != null and (_find(_is_button.bind(I18n.t("ui.evo.start"))) as Button).theme_type_variation == "PrimaryButton":
+			_fail("A dragon that is not ready must not be able to start")
+		Router.clear()
+		await _wait(0.3)
+		return
+	await _press_named(EvolutionRules.name_of(EvolutionRules.branches(dragon.species_id)[1].id))
+	await _wait(0.3)
+	await _shot("evolve_other")
+	await _press(I18n.t("ui.evo.now"))
+	await _wait(0.3)
+	await _press_named(EvolutionRules.name_of(node.id))
+	await _wait(0.3)
+	var gold: int = Session.state.balance("gold")
+	var price: int = EvolutionRules.cost()["gold"]
+	await _start_evolving(dragon.id)
+	if gold - price != Session.state.balance("gold") or absi(Session.state.evolution.end_at - Session.server_now() - EvolutionRules.seconds()) > 5:
+		_fail("The screen promised another price or time than the server took")
+	await _wait(0.3)
+	await _shot("evolve_running")
+	await _press(I18n.t("ui.evo.cancel"))
+	await _wait(0.3)
+	await _shot("evolve_cancel")
+	await _press_dialog(I18n.t("ui.evo.cancel"))
+	await _until(func() -> bool: return Session.state.evolution == null, "The evolution was not cancelled")
+	if gold - price / 2 != Session.state.balance("gold"):
+		_fail("Cancelling should give half back")
+	await _wait(0.3)
+	await _start_evolving(dragon.id)
+	Router.clear()
+	await _wait(0.3)
+
+
+func _start_evolving(id: String) -> void:
+	await _press(I18n.t("ui.evo.start"))
+	await _wait(0.3)
+	await _shot("evolve_ask")
+	await _press_dialog(I18n.t("ui.evo.start"))
+	await _until(func() -> bool: return Session.state.evolution != null and Session.state.evolution.dragon == id, "The evolution did not start")
+	await _wait(0.3)
+
+
+## Hình mới nhận từ danh sách việc cần làm, rồi thấy ngay trên đảo.
+func _claim_form() -> void:
+	var id: String = Session.state.evolution.dragon
+	if _todo_item(TodoRules.Kind.EVOLVED) == null:
+		_fail("A finished evolution should be on the to-do list")
+	Router.open("dragon", {"id": id, "tab": "evo"})
+	await _wait(0.5)
+	await _shot("evolve_ready")
+	await _press(I18n.t("ui.evo.claim"))
+	await _until(func() -> bool: return Session.state.evolution == null and not Session.state.dragon(id).form.is_empty(), "The new form was not given")
+	await _wait(0.6)
+	await _shot("evolve_done")
+	await _press(I18n.t("ui.dprof.tab.overview"))
+	await _wait(0.3)
+	await _shot("evolve_profile")
+	Router.clear()
+	await _wait(0.5)
+	await _shot("evolve_island")
+
+
 func _study() -> void:
 	var dragon: DragonState = Session.state.dragons[0]
 	Router.open("dragon", {"id": dragon.id, "tab": "genes"})

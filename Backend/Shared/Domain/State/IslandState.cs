@@ -154,6 +154,8 @@ namespace Dravio.Domain.State
         public int Health;
         public DragonTask Task;
         public bool Evolving;
+        /// <summary>The evolution it has gone through, or null for the form it hatched with.</summary>
+        public string Form;
         /// <summary>Chỉ số chiến đấu do máy chủ trả (dragon.get.stats); null khi chưa tải.</summary>
         public CombatStats Stats;
         public long BornAt;
@@ -259,6 +261,7 @@ namespace Dravio.Domain.State
         public Obstacles Wild { get; internal set; } = new Obstacles();
         public Roads Roads { get; internal set; } = new Roads();
         public Genome Genome { get; internal set; } = new Genome();
+        public Evolution Evolution { get; internal set; } = new Evolution();
         /// <summary>The server lets this island claim story quests. Not saved.</summary>
         public bool StoryEnabled { get; internal set; }
         public Decorations Decor { get; internal set; } = new Decorations();

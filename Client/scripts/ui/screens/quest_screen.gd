@@ -16,7 +16,7 @@ const ICONS: Dictionary[String, String] = {
 }
 const TODO_ICONS: Dictionary[TodoRules.Kind, String] = {
 	TodoRules.Kind.STORM: "icon.element.ice", TodoRules.Kind.HARVEST: "icon.res.gold", TodoRules.Kind.FEED: "icon.res.food", TodoRules.Kind.HATCH_READY: "icon.hud.dragons",
-	TodoRules.Kind.QUEST: "icon.hud.quest", TodoRules.Kind.STORY: "icon.hud.quest", TodoRules.Kind.JOURNEY: "icon.hud.quest", TodoRules.Kind.BUILDER: "icon.hud.build", TodoRules.Kind.RESEARCH: "portrait.building.BLD_009", TodoRules.Kind.HATCH: "icon.hud.dragons",
+	TodoRules.Kind.EVOLVED: "icon.hud.dragons", TodoRules.Kind.QUEST: "icon.hud.quest", TodoRules.Kind.STORY: "icon.hud.quest", TodoRules.Kind.JOURNEY: "icon.hud.quest", TodoRules.Kind.BUILDER: "icon.hud.build", TodoRules.Kind.RESEARCH: "portrait.building.BLD_009", TodoRules.Kind.HATCH: "icon.hud.dragons",
 	TodoRules.Kind.PVE: "icon.hud.pve", TodoRules.Kind.EXPEDITION: "icon.hud.world", TodoRules.Kind.MAIL: "icon.hud.mail",
 }
 ## Màn có việc của nhiệm vụ. Việc xây, nâng và thu hoạch dẫn tới công trình, xem [method _go].
@@ -138,6 +138,7 @@ static func _todo_verb(kind: TodoRules.Kind) -> String:
 		TodoRules.Kind.HARVEST: return "ui.todo.harvest_all"
 		TodoRules.Kind.FEED: return "ui.todo.feed_all"
 		TodoRules.Kind.HATCH_READY: return "ui.hatch.claim"
+		TodoRules.Kind.EVOLVED: return "ui.btn.open"
 		TodoRules.Kind.HATCH: return "ui.hatch.start"
 		TodoRules.Kind.MAIL: return "ui.btn.open"
 	return "ui.quest.go"
@@ -149,6 +150,7 @@ func _do(item: TodoRules.Item) -> void:
 		TodoRules.Kind.HARVEST: Session.send(TodoRules.HARVEST_ALL)
 		TodoRules.Kind.FEED: Session.send(TodoRules.FEED_ALL)
 		TodoRules.Kind.HATCH_READY, TodoRules.Kind.HATCH: Router.open("hatch")
+		TodoRules.Kind.EVOLVED: Router.open("dragon", {"id": item.target, "tab": "evo"})
 		TodoRules.Kind.QUEST: _select(_ready_tab())
 		TodoRules.Kind.STORY: Router.open("story")
 		TodoRules.Kind.BUILDER: building_wanted.emit(item.target)

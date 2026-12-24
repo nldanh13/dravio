@@ -18,6 +18,7 @@ const text = key => {
 const data = id => loadCatalog(id).data;
 const strings = JSON.parse(readFileSync(new URL('../data/strings.json', import.meta.url), 'utf8'));
 const source = name => JSON.parse(readFileSync(new URL('../../GameData/GCD-1.0/' + name, import.meta.url), 'utf8')).data;
+const evolutions = source('evolutions.json').filter(e => e.tier === 'E1'), dragons = data('dragons');
 const isP1 = row => row.feature === 'P1';
 const cost = o => Object.fromEntries(Object.entries(o ?? {}).filter(([, v]) => v > 0));
 const reward = r => ({
@@ -112,6 +113,11 @@ const catalog = {
   breeding: data('breeding').filter(isP1).map(b => ({ parents: b.parent_species_ids, children: Object.fromEntries(b.child_species_weights.map(c => [c.id, c.probability_bp])) })),
   achievements: ACHIEVEMENT_EVENTS.map(event => ({ event, steps: data('achievements').filter(a => isP1(a) && a.progress_event_id === event).map(a => a.threshold) })),
   rules: {
+    evolution: {
+      hq: evolutions[0].required_hq, level: evolutions[0].required_level, cost: { food: evolutions[0].cost.food, gold: evolutions[0].cost.gold },
+      seconds: evolutions[0].seconds, cap: evolutions[0].level_cap_bonus, attempts: source('evolution_rules.json').base_attempts,
+      caps: progression.rarity_level_cap,
+    },
     rarities: gear.rarity_order,
     owned_cap: progression.dragon_roster_policy.ownership_cap_by_hq.map(row => row.owned_cap),
     era: hq.map(row => row.era),
@@ -160,6 +166,17 @@ const catalog = {
   decorations: source('decorations.json').map(d => {
     if (strings['ui.decor.name.' + d.id]?.[0] !== d.name_vi) throw Error('Name of ' + d.id);
     return { id: d.id, size: d.footprint[0], gold: d.cost.gold, hq: d.unlock_hq };
+  }),
+  // Bậc đầu của tiến hóa; các bậc sau chờ duyệt. Tốc độ chưa dùng trong trận nên không kể, để không hứa điều chưa có.
+  evolutions: evolutions.map(e => {
+    const look = source('evolution_visuals.json').find(v => v.id === e.id), locus = genetics.potential_loci.indexOf(e.required_gene.locus);
+    if (strings['ui.evo.name.' + e.id]?.[0] !== e.name_vi) throw Error('Name of ' + e.id);
+    return {
+      id: e.id, name: strings['ui.evo.name.' + e.id], species: e.species_id, branch: e.branch, gene: e.required_gene.locus, least: e.required_gene.min,
+      // Tiềm năng của loài, cho rồng không có bố mẹ.
+      base: dragons.find(d => d.id === e.species_id).genome_baseline[locus],
+      gains: { hp: e.stat_bonus_pct.hp, atk: e.stat_bonus_pct.atk, def: e.stat_bonus_pct.def }, tint: look.palette.base, accent: look.palette.accent,
+    };
   }),
   land: data('island_expansions').map(e => ({ grid: e.grid[0], hq: e.unlock_hq, seconds: e.seconds, cost: e.cost })),
   // Thẻ Hành trình đầu tiên. Bước 10 là P2 nên máy chủ đổi thành Nhà chính 4, cùng phần thưởng (S04 §5).

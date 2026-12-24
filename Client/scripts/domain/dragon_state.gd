@@ -44,6 +44,8 @@ var energy: int = 0
 var health: int = 0
 var task: Task = null
 var evolving: bool = false
+## Mã hình đã tiến hóa, rỗng với hình lúc nở.
+var form: String = ""
 var stats: Stats = null
 var born_at: int = 0
 var parent_ids: PackedStringArray = []
@@ -58,7 +60,10 @@ var last_roster_move_at: int = 0
 
 
 func display_name(locale: String) -> String:
-	return nickname if not nickname.is_empty() else species_name.for_locale(locale)
+	if not nickname.is_empty():
+		return nickname
+	var evolved: Catalog.Evolution = Catalog.p1().evolution(form)
+	return (evolved.name if evolved != null else species_name).for_locale(locale)
 
 
 func age_key() -> String:

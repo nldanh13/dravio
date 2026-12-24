@@ -269,6 +269,53 @@ func test_genes() -> void:
 	equal(GeneRules.error(dragon, "hp", state), "BUSY", "one at a time")
 
 
+func test_first_evolution() -> void:
+	equal(Catalog.p1().evolutions.size(), 60)
+	for i: int in range(1, 31):
+		equal(EvolutionRules.branches("DRG_%03d" % i).size(), 2)
+	var state: IslandState = IslandState.new()
+	state.account.hq_level = 5
+	var dragon: DragonState = DragonState.new()
+	dragon.id = "a"
+	dragon.species_id = "DRG_003"
+	dragon.level = 15
+	dragon.age = DragonState.Age.JUVENILE
+	state.dragons.append(dragon)
+	state.balances = {"food": 1500, "gold": 1000}
+	var assault: Catalog.Evolution = EvolutionRules.branches("DRG_003")[0]
+	var guardian: Catalog.Evolution = EvolutionRules.branches("DRG_003")[1]
+	check(not EvolutionRules.is_shown(dragon, state) and not EvolutionRules.can_start(dragon, guardian, state), "the server keeps it closed")
+	state.evolution_enabled = true
+	check(EvolutionRules.is_shown(dragon, state) and EvolutionRules.can_start(dragon, guardian, state), "ready")
+	check(not EvolutionRules.can_start(dragon, assault, state), "this species has too little attack")
+	dragon.parent_ids = ["x", "y"]
+	equal(EvolutionRules.needs(dragon, assault, state)[-1].met, EvolutionRules.Met.UNKNOWN, "a bred dragon may be better")
+	check(EvolutionRules.can_start(dragon, assault, state), "the server decides")
+	dragon.known_genes["atk"] = "3"
+	check(not EvolutionRules.can_start(dragon, assault, state), "now it is known")
+	dragon.level = 14
+	check(not EvolutionRules.can_start(dragon, guardian, state), "level")
+	dragon.level = 15
+	state.balances["food"] = 1499
+	equal(EvolutionRules.reason(dragon, state), I18n.error_text("INSUFFICIENT"))
+	state.balances["food"] = 1500
+	equal(EvolutionRules.refund(), {"food": 750, "gold": 500} as Dictionary[String, int])
+	var plain: int = EvolutionRules.level_cap(dragon)
+	state.evolution = EvolutionRules.Running.new()
+	state.evolution.dragon = "a"
+	state.evolution.end_at = 100
+	check(not EvolutionRules.is_ready(state, 99) and EvolutionRules.is_ready(state, 100), "ready on time")
+	equal([TodoRules.next_at(state, 50), EvolutionRules.can_start(dragon, guardian, state)], [100, false], "one at a time")
+	state.evolution = null
+	dragon.form = guardian.id
+	equal([EvolutionRules.level_cap(dragon) - plain, EvolutionRules.attempts_left(dragon)], [2, 2])
+	equal(dragon.display_name("en"), guardian.name.en)
+	dragon.nickname = "Bông"
+	equal(dragon.display_name("en"), "Bông", "a given name stays")
+	state.evolution_enabled = false
+	check(EvolutionRules.is_shown(dragon, state), "a form stays visible with the flag off")
+
+
 func test_decorations() -> void:
 	var state: IslandState = _state()
 	state.buildings.clear()

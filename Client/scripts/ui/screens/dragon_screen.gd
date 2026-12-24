@@ -4,16 +4,18 @@ extends GameWindow
 ## Ở tab Kỹ năng và Trang bị, cột trái đổi thành chi tiết của món đang chọn để không phải mở thêm lớp.
 ## Tham số: `id`; tùy chọn `tab` và `scroll` (cuộn kỹ năng cần chọn sẵn).
 
-const TABS: Array[String] = ["overview", "skills", "gear", "genes"]
+const TABS: Array[String] = ["overview", "skills", "gear", "genes", "evo"]
 const VISIT: String = "visit_dragon_profile"
 
 var _tab: String = "overview"
 var _skills: DragonSkillsTab
 var _gear: DragonGearTab
+var _evolve: DragonEvolveTab
 ## Gen đang chọn trong hộp phân tích.
 var _gene: String = ""
 ## Khung 3D giữ qua các lần dựng lại màn, vì mỗi lệnh đều dựng lại mà nạp model thì tốn.
 var _stage: DragonStage
+var _awaiting_form: bool = false
 
 
 func _init() -> void:
@@ -24,6 +26,7 @@ func _ready() -> void:
 	_tab = args.get("tab", _tab)
 	_skills = DragonSkillsTab.new(self, args.get("scroll", "") as String)
 	_gear = DragonGearTab.new(self)
+	_evolve = DragonEvolveTab.new(self)
 	super()
 	var state: IslandState = Session.state
 	if state.dragon(dragon_id()) != null and not state.quests.daily.has(VISIT):
@@ -40,6 +43,9 @@ func _title_text() -> String:
 
 
 func _chip_text() -> String:
+	if _tab == "evo":
+		var dragon: DragonState = Session.state.dragon(dragon_id())
+		return I18n.t("ui.evo.attempts", {"n": str(EvolutionRules.attempts_left(dragon)), "max": str(EvolutionRules.attempts())}) if dragon != null else ""
 	if RosterRules.representative(Session.state) == dragon_id():
 		return I18n.t("ui.represent.chip")
 	return I18n.t("ui.dlist.chip.preserved") if Session.state.preserved_dragon(dragon_id()) != null else ""
@@ -49,6 +55,7 @@ func _spends() -> Array[String]:
 	match _tab:
 		"overview": return ["food"]
 		"gear": return ["gold"]
+		"evo": return ["food", "gold"]
 		_: return []
 
 
@@ -61,7 +68,7 @@ func _render(state: IslandState) -> void:
 		Router.back.call_deferred()
 		return
 	var active: bool = state.dragon(dragon.id) != null
-	if not active and _tab != "genes":
+	if not active and _tab != "genes" or _tab == "evo" and not EvolutionRules.is_shown(dragon, state):
 		_tab = "overview"
 	var columns: HBoxContainer = UiKit.row(20)
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -71,7 +78,7 @@ func _render(state: IslandState) -> void:
 	var tabs: VBoxContainer = UiKit.column()
 	columns.add_child(UiKit.share(tabs, 16))
 	for tab: String in TABS:
-		if active or tab == "overview" or tab == "genes":
+		if EvolutionRules.is_shown(dragon, state) if tab == "evo" else active or tab == "overview" or tab == "genes":
 			tabs.add_child(UiKit.flexible(UiKit.tab(I18n.t("ui.dprof.tab." + tab), tab == _tab, select_tab.bind(tab), 0)))
 	var main: VBoxContainer = UiKit.column()
 	columns.add_child(UiKit.share(main, 52))
@@ -80,6 +87,12 @@ func _render(state: IslandState) -> void:
 			_skills.draw(side, main, dragon, state)
 		"gear":
 			_gear.draw(side, main, dragon, state)
+		"evo":
+			_evolve.draw(side, main, dragon, state)
+			if _awaiting_form and not dragon.form.is_empty():
+				_awaiting_form = false
+				_stage.cheer.call_deferred()
+				AudioManager.play(AudioManager.Cue.LEVEL_UP)
 		"genes":
 			draw_portrait(side, dragon)
 			_genes(main, dragon, state, active)
@@ -98,17 +111,23 @@ func _notification(what: int) -> void:
 		_stage.free()
 
 
+## Đã gửi lệnh nhận hình mới: khi rồng thật sự đổi hình thì nó mừng một lần.
+func celebrate_form() -> void:
+	_awaiting_form = true
+
+
 func select_tab(tab: String) -> void:
 	_tab = tab
 	render()
 
 
-func draw_portrait(side: VBoxContainer, dragon: DragonState) -> void:
+## [param form] là hình cho xem trước; mặc định là hình đang có.
+func draw_portrait(side: VBoxContainer, dragon: DragonState, form: String = dragon.form) -> void:
 	side.alignment = BoxContainer.ALIGNMENT_CENTER
-	if _stage == null or not _stage.shows(dragon):
+	if _stage == null or not _stage.shows(dragon, form):
 		if _stage != null:
 			_stage.free()
-		_stage = DragonStage.new(dragon)
+		_stage = DragonStage.new(dragon, form)
 	var frame: MarginContainer = MarginContainer.new()
 	frame.add_child(_stage)
 	frame.add_child(_step_buttons(dragon))
