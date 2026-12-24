@@ -58,11 +58,14 @@ static func area(building: BuildingState, cell: Vector2i) -> Rect2i:
 
 ## Dời được tới đó trong bản vẽ không. Chỉ công trình, đá, cây và mép đất cản; đường và trang trí thì nhường chỗ.
 static func can_put(known: Plan, building: BuildingState, cell: Vector2i, state: IslandState) -> bool:
-	var wanted: Rect2i = area(building, cell)
+	return _is_clear(known, area(building, cell), state, building.id)
+
+
+static func _is_clear(known: Plan, wanted: Rect2i, state: IslandState, moving: String = "") -> bool:
 	if not LandRules.area(state).encloses(wanted) or ObstacleRules.covers(state, wanted):
 		return false
 	for other: BuildingState in state.buildings:
-		if other.id != building.id and known.buildings.has(other.id) and wanted.intersects(area(other, known.buildings[other.id])):
+		if other.id != moving and known.buildings.has(other.id) and wanted.intersects(area(other, known.buildings[other.id])):
 			return false
 	return true
 
@@ -74,6 +77,59 @@ static func building_at(known: Plan, cell: Vector2i, state: IslandState) -> Buil
 			if known.buildings.has(building.id) and area(building, known.buildings[building.id]).grow(slack).has_point(cell):
 				return building
 	return null
+
+
+## Ô góc của món trang trí phủ lên [param cell], hoặc (-1, -1).
+static func decor_at(known: Plan, cell: Vector2i) -> Vector2i:
+	for at: Vector2i in known.decor:
+		if _decor_area(known.decor[at], at).has_point(cell):
+			return at
+	return Vector2i(-1, -1)
+
+
+static func _decor_area(type_id: String, cell: Vector2i) -> Rect2i:
+	return Rect2i(cell, Vector2i.ONE * Catalog.p1().decoration(type_id).size)
+
+
+static func can_decorate(known: Plan, type_id: String, cell: Vector2i, state: IslandState) -> bool:
+	var wanted: Rect2i = _decor_area(type_id, cell)
+	if decor_left(known, type_id, state) <= 0 or not _is_clear(known, wanted, state) or known.roads.keys().any(wanted.has_point):
+		return false
+	return not known.decor.keys().any(func(at: Vector2i) -> bool: return wanted.intersects(_decor_area(known.decor[at], at)))
+
+
+## Số món cùng loại người chơi có mà bản vẽ chưa dùng.
+static func decor_left(known: Plan, type_id: String, state: IslandState) -> int:
+	var owned: int = state.decor_kept.get(type_id, 0)
+	for item: Decoration in state.decor.values():
+		if item.type_id == type_id:
+			owned += 1
+	return owned - known.decor.values().count(type_id)
+
+
+static func roads_left(known: Plan, state: IslandState) -> int:
+	return RoadRules.tiles(state).size() + state.roads_kept - known.roads.size()
+
+
+## Những ô của một nét vẽ thật sự đổi được: bắt đầu trên đường thì xóa, bắt đầu trên đất thì lát tới khi hết đường.
+static func road_cells(known: Plan, stroke: Array[Vector2i], state: IslandState) -> Array[Vector2i]:
+	var lifting: bool = known.roads.has(stroke[0])
+	var out: Array[Vector2i] = []
+	for cell: Vector2i in stroke:
+		var fits: bool = known.roads.has(cell) if lifting else out.size() < roads_left(known, state) and not known.roads.has(cell) and \
+			_is_clear(known, Rect2i(cell, Vector2i.ONE), state) and decor_at(known, cell).x < 0
+		if fits and out.size() < RoadRules.MAX_CELLS:
+			out.append(cell)
+	return out
+
+
+static func road_payload(cells: Array[Vector2i], on: bool) -> String:
+	return "road=%s&on=%d" % [RoadRules.payload(cells), 1 if on else 0]
+
+
+## [param type_id] rỗng là gỡ món đang ở ô góc đó.
+static func decor_payload(type_id: String, cell: Vector2i) -> String:
+	return "decor=%s&x=%d&y=%d" % [type_id, cell.x, cell.y]
 
 
 static func edit_payload(building_id: String, cell: Vector2i) -> String:

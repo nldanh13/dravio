@@ -5331,13 +5331,21 @@
   "Sửa",
   "Edit"
  ],
+ "ui.layout.edit_decor": [
+  "Chọn một món rồi chạm đất để đặt. Chạm món đã đặt để gỡ.",
+  "Pick a piece, then tap the ground. Tap a placed one to remove it."
+ ],
  "ui.layout.edit_missing": [
   "Chưa có chỗ trong bản vẽ này:",
   "No place in this drawing yet:"
  ],
+ "ui.layout.edit_no_road": [
+  "Hết ô đường đã có. Lát thêm trên đảo để có thêm.",
+  "No owned road tiles left. Lay more on your island first."
+ ],
  "ui.layout.edit_note": [
-  "Lưu ngay sau mỗi lần dời. Đảo đang chơi chưa đổi. Đường và trang trí bị đè sẽ về kho khi dùng.",
-  "Every move is saved. Your island does not change yet. Roads and decorations underneath go to the store when you switch."
+  "Lưu ngay sau mỗi lần sửa. Đảo đang chơi chưa đổi. Đường và trang trí bị đè sẽ về kho khi dùng.",
+  "Every change is saved. Your island does not change yet. Roads and decorations underneath go to the store when you switch."
  ],
  "ui.layout.edit_pick": [
   "Chạm một công trình để chọn.",
@@ -5346,6 +5354,10 @@
  "ui.layout.edit_put": [
   "Chạm chỗ mới để dời, hoặc nhích từng ô.",
   "Tap a new spot to move it, or nudge it one cell."
+ ],
+ "ui.layout.edit_road": [
+  "Vuốt trên đất để lát, vuốt trên đường để xóa. Còn {n} ô đường đã có.",
+  "Swipe on the ground to pave, on a road to erase. {n} owned tiles left."
  ],
  "ui.layout.edit_title": [
   "Sửa {name}",
@@ -5394,6 +5406,18 @@
  "ui.layout.step.up": [
   "Nhích lên",
   "Nudge up"
+ ],
+ "ui.layout.tab.buildings": [
+  "Công trình",
+  "Buildings"
+ ],
+ "ui.layout.tab.decor": [
+  "Trang trí",
+  "Decorations"
+ ],
+ "ui.layout.tab.roads": [
+  "Đường",
+  "Roads"
  ],
  "ui.layout.title": [
   "Bố cục đảo",

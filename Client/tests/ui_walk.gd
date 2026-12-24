@@ -1222,7 +1222,7 @@ func _edit_layout() -> void:
 	var plan: LayoutRules.Plan = LayoutRules.plan(2, state)
 	var farm: BuildingState = state.building_of_type("BLD_004")
 	var before: Vector2i = Vector2i(farm.x, farm.y)
-	var map: LayoutMap = _find(func(node: Node) -> bool: return node is LayoutMap and node.is_visible_in_tree() and (node as LayoutMap).mouse_filter == Control.MOUSE_FILTER_STOP)
+	var map: LayoutMap = _edit_map()
 	await _tap(map.global_position + map.spot_of(farm.id))
 	await _wait(0.3)
 	await _shot("layout_edit_pick")
@@ -1232,7 +1232,7 @@ func _edit_layout() -> void:
 		for y: int in range(land.end.y - 6, land.position.y, -1):
 			if goal.x < 0 and LayoutRules.can_put(plan, farm, Vector2i(x, y), state) and LayoutRules.can_put(plan, farm, Vector2i(x - 1, y), state):
 				goal = Vector2i(x, y)
-	map = _find(func(node: Node) -> bool: return node is LayoutMap and node.is_visible_in_tree() and (node as LayoutMap).mouse_filter == Control.MOUSE_FILTER_STOP)
+	map = _edit_map()
 	await _tap(map.global_position + map._place(LayoutRules.area(farm, goal)).get_center())
 	await _until(func() -> bool: return LayoutRules.plan(2, Session.state).buildings[farm.id] == goal, "The building did not move in the drawing")
 	await _wait(0.3)
@@ -1240,9 +1240,34 @@ func _edit_layout() -> void:
 	await _until(func() -> bool: return LayoutRules.plan(2, Session.state).buildings[farm.id] == goal + Vector2i.LEFT, "The nudge was not saved")
 	await _wait(0.3)
 	await _shot("layout_edit_moved")
+	await _press(I18n.t("ui.layout.tab.roads"))
+	await _wait(0.3)
+	map = _edit_map()
+	var from: Vector2i = land.position + Vector2i.ONE * 3
+	await _drag(map.global_position + map._place(Rect2i(from, Vector2i.ONE)).get_center(), map.global_position + map._place(Rect2i(from + Vector2i(6, 0), Vector2i.ONE)).get_center())
+	await _until(func() -> bool: return LayoutRules.plan(2, Session.state).roads.size() >= 5, "The road was not drawn")
+	await _wait(0.3)
+	await _shot("layout_edit_road")
+	await _press(I18n.t("ui.layout.tab.decor"))
+	await _wait(0.4)
+	var kind: String = LayoutEditScreen._owned_decor(LayoutRules.plan(2, Session.state), Session.state)[0]
+	await _press_named("%s ×%d" % [DecorRules.name_of(kind), LayoutRules.decor_left(LayoutRules.plan(2, Session.state), kind, Session.state)])
+	await _wait(0.3)
+	map = _edit_map()
+	var garden: Vector2i = from + Vector2i(0, 3)
+	while not LayoutRules.can_decorate(LayoutRules.plan(2, Session.state), kind, garden, Session.state):
+		garden.x += 1
+	await _tap(map.global_position + map._place(Rect2i(garden, Vector2i.ONE)).get_center())
+	await _until(func() -> bool: return LayoutRules.plan(2, Session.state).decor.get(garden, "") == kind, "The decoration was not placed")
+	await _wait(0.3)
+	await _shot("layout_edit_decor")
 	farm = Session.state.building(farm.id)
 	if Vector2i(farm.x, farm.y) != before:
 		_fail("Editing a drawing moved the real building")
+
+
+func _edit_map() -> LayoutMap:
+	return _find(func(node: Node) -> bool: return node is LayoutMap and node.is_visible_in_tree() and (node as LayoutMap).mouse_filter == Control.MOUSE_FILTER_STOP)
 
 
 ## Di tích trên bản lưu gieo sẵn: đã mở cấp II và III, đã thắng cấp II. Xem cấp còn khóa rồi gửi đội vào cấp III.
