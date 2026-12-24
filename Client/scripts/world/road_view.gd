@@ -15,7 +15,7 @@ static var _tones: Array[PackedColorArray] = [
 var _shown: Dictionary[Vector2i, int] = {}
 var _shown_tree: Vector2i = Vector2i(-1, -1)
 var _slabs: MultiMesh = MultiMesh.new()
-var _tree: Node3D
+var _tree: MeshInstance3D
 
 
 func _init() -> void:
@@ -48,10 +48,11 @@ func refresh(state: IslandState) -> void:
 		_tree.queue_free()
 		_tree = null
 	if tree.x >= 0:
-		_tree = Node3D.new()
+		_tree = MeshInstance3D.new()
+		_tree.mesh = ObstacleView.mesh("OBS_002")
+		_tree.material_override = DecorModel.paint()
 		_tree.position = middle(tree)
 		add_child(_tree)
-		ObstacleView.draw(_tree, "OBS_002")
 
 
 static func middle(cell: Vector2i) -> Vector3:

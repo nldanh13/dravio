@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting, Deeper;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting, Deeper, Studying, Remembering;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting, secondForms: Deeper);
+            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: Studying, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting, secondForms: Deeper, history: Remembering);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -100,6 +100,7 @@ internal static class WorkforceTests
         HolidaysAndReturns(Path.Combine(root, "Ngày lễ"));
         Evolve(Path.Combine(root, "Tiến hóa"));
         EvolveAgain(Path.Combine(root, "Tiến hóa bậc 2"));
+        Remembered(Path.Combine(root, "Lịch sử"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
         Crews(Path.Combine(root, "Nhiều thợ"));
@@ -489,6 +490,71 @@ internal static class WorkforceTests
         p.Send(DragonHerd.ReleaseEndpoint, "b", null);
         Require(!p.S.Mastery.Exp.ContainsKey("b") && IslandSnapshotCodec.Decode(Save(p.S)).Dragon("b") == null, "a released dragon leaves nothing behind");
         Console.WriteLine("PASS element mastery and team synergy");
+    }
+
+    /// <summary>The refund history of D11.48: exact amounts, thirty days, fifty lines, and nothing at all while switched off.</summary>
+    static void Remembered(string directory)
+    {
+        using var p = new Player(directory, Start) { Evolving = true, Studying = true };
+        p.Reopen();
+        Prepare(p.S, Start);
+        p.S.Evolution.Enabled = true;
+        void Fill() { foreach (string id in new[] { "food", "wood", "stone", "gold", "crystal" }) p.S.Balances[id] = 1000000; }
+        void CallOff()
+        {
+            Fill();
+            p.Send(BuildingPresenter.UpgradeEndpoint, p.Of("BLD_004").Id);
+            Fill();
+            p.Send(BuildingPresenter.CancelEndpoint, null, $"job_id={p.S.BuildJobOn(p.Of("BLD_004").Id).Id}&preview_id=1");
+        }
+        long Gained(RefundRecord item, string id) => p.S.Balance(id) - 1000000 - item.Amounts.GetValueOrDefault(id);
+        void Paid(string kind, string subject, int level)
+        {
+            var item = p.S.History.Items[^1];
+            Require(item.Kind == kind && item.Subject == subject && item.Level == level && item.At == p.Now && item.Amounts.Count > 0, $"{kind}: {item.Kind} {item.Subject} {item.Level}");
+            Require(new[] { "food", "wood", "stone", "gold", "crystal" }.All(id => Gained(item, id) == 0), kind + " tells exactly what came back");
+        }
+        CallOff();
+        Require(p.S.History.Items.Count == 0 && Save(p.S)[4] < 38, "nothing is written while switched off");
+
+        p.Remembering = true;
+        p.Reopen();
+        byte[] view = IslandSnapshotCodec.EncodeView(p.S);
+        Require(view[4] == 38 && IslandSnapshotCodec.DecodeView(view).History.Enabled && Save(p.S)[4] < 38, "an empty history is not saved");
+        CallOff();
+        Paid(EconomyHistory.Upgrade, "BLD_004", p.Of("BLD_004").Level + 1);
+
+        p.S.Research.Levels["TEC_014"] = 1;
+        p.Send(Specializations.Endpoint, p.Of("BLD_004").Id, "spec=BLD_004_output");
+        p.Send(Specializations.Endpoint, p.Of("BLD_004").Id, "spec=BLD_004_buffer");
+        Fill();
+        p.Send(Specializations.CancelEndpoint, p.Of("BLD_004").Id);
+        Paid(EconomyHistory.Specialize, "BLD_004_buffer", 0);
+
+        var a = p.S.Dragon("a");
+        (a.Level, a.Age) = (20, AgeStage.Adult);
+        var form = Evolution.Nodes[0];
+        Fill();
+        p.Send(Evolution.StartEndpoint, "a", "node=" + form.Id);
+        Fill();
+        p.Send(Evolution.CancelEndpoint, "a");
+        Paid(EconomyHistory.Evolve, form.Id, 0);
+
+        byte[] save = Save(p.S);
+        Require(save[4] == 38 && save.SequenceEqual(Save(IslandSnapshotCodec.Decode(save))), "save v38");
+        long first = p.Now;
+        p.At(first + EconomyHistory.Keep - 1);
+        Require(p.S.History.Items.Count == 3, "kept for thirty days");
+        p.Remembering = false;
+        p.Reopen();
+        p.At(first + EconomyHistory.Keep);
+        Require(p.S.History.Items.Count == 0 && Save(p.S)[4] < 38, "then forgotten, also while switched off");
+        p.S.History.Enabled = true;
+        for (int i = 0; i < EconomyHistory.Max + 5; i++) p.S.History.Refund(p.Now + i, EconomyHistory.Build, "BLD_004", 1, new[] { ("gold", 1L) });
+        Require(p.S.History.Items.Count == EconomyHistory.Max && p.S.History.Items[0].At == p.Now + 5, "the oldest makes room");
+        p.S.History.Refund(p.Now, EconomyHistory.Build, "BLD_004", 1, new[] { ("gold", 0L) });
+        Require(p.S.History.Items.Count == EconomyHistory.Max, "a refund of nothing is no event");
+        Console.WriteLine("PASS refund history");
     }
 
     /// <summary>Elemental statuses and reactions: only when switched on, and each one does what its data says.</summary>

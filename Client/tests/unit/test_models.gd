@@ -46,11 +46,14 @@ func test_every_evolution_has_a_look() -> void:
 	for node: Catalog.Evolution in Catalog.p1().evolutions:
 		var plain: DragonModel = DragonModel.new(node.species_id)
 		var evolved: DragonModel = DragonModel.new(node.species_id, DragonState.Age.ADULT, node.id)
-		# Model nhập từ .glb có sẵn sáu điểm gắn sk_*.
-		var pieces: Array[Node] = evolved.find_children("*", "BoneAttachment3D", true, false).filter(func(piece: Node) -> bool: return not piece.name.begins_with("sk_"))
-		equal(pieces.size(), 1 + node.tier, node.id)
-		for piece: BoneAttachment3D in pieces:
-			check((evolved.find_child("Skeleton", true, false) as Skeleton3D).find_bone(piece.bone_name) >= 0, "%s hangs on a missing bone %s" % [node.id, piece.bone_name])
+		var skeleton: Skeleton3D = evolved.find_child("Skeleton", true, false)
+		var worn: MeshInstance3D = skeleton.get_node("Evolved")
+		var held: Dictionary[int, bool] = {}
+		for bone: int in worn.mesh.surface_get_arrays(0)[Mesh.ARRAY_BONES] as PackedInt32Array:
+			held[bone] = true
+		check(held.has(skeleton.find_bone("head")), node.id + " wears nothing on its head")
+		held.erase(0)
+		equal(held.size(), 1 + node.tier, node.id)
 		equal(evolved.height, plain.height, "size stays")
 		plain.free()
 		evolved.free()
@@ -308,3 +311,41 @@ static func _triangles(mesh: ArrayMesh) -> int:
 	for surface: int in mesh.get_surface_count():
 		total += mesh.surface_get_array_index_len(surface) / 3
 	return total
+
+
+func test_rare_dragons_shine() -> void:
+	equal(RarityGlow.extras("Rare", PaceKeeper.HIGH, false).size(), 0)
+	equal(RarityGlow.extras("Epic", PaceKeeper.HIGH, false).size(), 0, "only the rim")
+	equal(RarityGlow.extras("Mythic", PaceKeeper.LOW, false).size(), 0, "a weak phone draws nothing more")
+	equal(RarityGlow.extras("Legendary", PaceKeeper.MEDIUM, false), ["halo"] as Array[String])
+	equal(RarityGlow.extras("Mythic", PaceKeeper.MEDIUM, false), ["halo", "sparks"] as Array[String])
+	equal(RarityGlow.extras("Mythic", PaceKeeper.HIGH, true), ["halo"] as Array[String], "no sparks when motion is reduced")
+	# Rồng Mộc có sẵn shader vẽ tay kể cả khi chưa gắn viền. Thử cả da thường.
+	for id: String in ["DRG_001", "DRG_006"]:
+		var plain := DragonModel.new(id)
+		var original := (plain.find_child("Body", true, false) as MeshInstance3D).material_override
+		for rarity: String in ["Rare", "Epic", "Legendary", "Mythic"]:
+			var dragon := DragonState.new()
+			dragon.species_id = id
+			dragon.rarity = rarity
+			dragon.element = Catalog.p1().species(id).element
+			var model := DragonModel.new(id)
+			var body := model.find_child("Body", true, false) as MeshInstance3D
+			var before := body.material_override
+			RarityGlow.dress(model, dragon)
+			equal(model.height, plain.height, "the light never changes the size")
+			if rarity == "Rare":
+				equal(body.material_override, before, "no extra rim on Rare")
+			else:
+				var skin := body.material_override as ShaderMaterial
+				check(skin != null and skin != original, id + " keeps the other dragon's skin intact")
+				if skin != null:
+					var uniforms := skin.shader.get_shader_uniform_list()
+					for key: StringName in [&"rarity_light", &"rarity_rim"]:
+						check(uniforms.any(func(u: Dictionary) -> bool: return u.name == key), id + " shader reads " + str(key))
+					equal(skin.get_shader_parameter("rarity_light"), RarityGlow.LIGHT[rarity], rarity)
+					equal(skin.get_shader_parameter("rarity_rim"), RarityGlow.RIM, rarity)
+					if before is ShaderMaterial:
+						equal(skin.get_shader_parameter("albedo_tex"), before.get_shader_parameter("albedo_tex"), "keep painted texture")
+			model.free()
+		plain.free()

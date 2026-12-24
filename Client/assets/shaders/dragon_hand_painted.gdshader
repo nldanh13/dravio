@@ -25,6 +25,9 @@ uniform float rim_strength : hint_range(0.0, 1.5) = 0.35;
 uniform float rim_power : hint_range(1.0, 8.0) = 3.2;
 // 1.0 = chỉ sáng viền phía có đèn; 0.0 = sáng viền đều 360 độ.
 uniform float rim_light_mask : hint_range(0.0, 1.0) = 0.65;
+// Cùng tham số với dragon_genes.gdshaderinc để giữ viền theo bậc hiếm khi dùng da vẽ tay.
+uniform vec4 rarity_light : source_color = vec4(1.0);
+uniform float rarity_rim = 0.0;
 
 group_uniforms VFX_And_Emission;
 // Dùng cho rồng có chi tiết phát sáng (DRG_008 Sấm, DRG_013 Núi Lửa, DRG_030 Vực Sâu).
@@ -40,6 +43,9 @@ void fragment() {
 
 	vec3 glow = texture(emission_tex, UV).rgb * emission_strength;
 	EMISSION = glow + (col * ambient_boost) + vec3(hit_flash * 0.42);
+	if (rarity_rim > 0.0) {
+		EMISSION += rarity_light.rgb * rarity_rim * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
+	}
 }
 
 void light() {

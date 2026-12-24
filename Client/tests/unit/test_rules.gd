@@ -125,6 +125,36 @@ func test_welcome_names_an_event_once() -> void:
 	equal(WelcomeRules._new_event(state, visit, monday + 86400), null, "nothing when the server has no events")
 
 
+func test_finished_and_drained_buildings() -> void:
+	var before: IslandState = IslandState.new()
+	var farm: BuildingState = BuildingState.new()
+	farm.id = "farm"
+	farm.type_id = "BLD_004"
+	farm.level = 1
+	farm.rate_per_hour_milli = 60000
+	farm.buffer_cap = 100
+	before.buildings.append(farm)
+	var job: JobState = JobState.new()
+	job.kind = JobState.Kind.BUILD
+	job.target_id = "farm"
+	job.target_level = 2
+	before.jobs.append(job)
+	var after: IslandState = IslandState.new()
+	var same: BuildingState = BuildingState.new()
+	same.id = "farm"
+	same.type_id = "BLD_004"
+	same.level = 1
+	same.rate_per_hour_milli = 60000
+	same.buffer_cap = 100
+	same.last_settled_at = 3600
+	after.buildings.append(same)
+	equal(BuildRules.finished(before, after).size(), 0, "a cancelled upgrade is not finished")
+	equal(BuildRules.drained(before, after, 3600), PackedStringArray(["farm"]))
+	equal(BuildRules.drained(after, after, 7200).size(), 0)
+	same.level = 2
+	equal(BuildRules.finished(before, after), PackedStringArray(["farm"]))
+
+
 func test_bag_search_and_order() -> void:
 	var state: IslandState = _state()
 	var items: Array[Catalog.Item] = BagRules.owned("all", state)
@@ -646,3 +676,66 @@ func test_an_upgrade_says_what_it_brings() -> void:
 	equal(BuildRules.gains(farm, 26, state).size(), 0, "nothing after the last level")
 	state.balances["wood"] = 80
 	equal(BuildRules.missing_text({"wood": 200} as Dictionary[String, int], state), I18n.t("ui.bld.short", {"what": "120 " + I18n.t("res.wood").to_lower()}))
+
+
+func test_news_of_the_herd() -> void:
+	var before: IslandState = _state()
+	var after: IslandState = _state()
+	equal(HerdRules.news(before, after).size(), 0, "nothing happened")
+	before.dragons[0].age = DragonState.Age.JUVENILE
+	after.dragons[0].age = DragonState.Age.ADULT
+	var done: EvolutionRules.Running = EvolutionRules.Running.new()
+	done.dragon = after.dragons[0].id
+	after.evolution_ready.append(done)
+	var job: JobState = JobState.new()
+	job.id = "JOB_NEWS"
+	job.kind = JobState.Kind.BREED
+	before.jobs.append(job)
+	equal(HerdRules.news(before, after).size(), 2, "a cancelled breeding brings no egg")
+	after.eggs.append(EggState.new())
+	var news: PackedStringArray = HerdRules.news(before, after)
+	equal(news.size(), 3)
+	check(news[0].contains(after.dragons[0].display_name(I18n.locale)), news[0])
+
+
+func test_notices_take_turns() -> void:
+	var notice: Notice = Notice.new()
+	Settings.add_child(notice)
+	notice.add("one")
+	notice.add("two")
+	equal(notice._label.text, "one")
+	notice._next()
+	equal(notice._label.text, "two")
+	notice.say("now")
+	equal(notice._label.text, "now", "an answer to a tap does not wait")
+	notice._next()
+	check(not notice.visible, "all told")
+	notice.free()
+
+
+func test_history_names_and_filters_refunds() -> void:
+	var state: IslandState = IslandState.new()
+	equal(HistoryRules.shown(state).size(), 0)
+	for row: Array in [["upgrade", "BLD_004", 5], ["research", "TEC_018", 2], ["evolve", Catalog.p1().evolutions[0].id, 0], ["specialize", "BLD_004_buffer", 0], ["build", "BLD_005", 1]]:
+		var item: RefundRecord = RefundRecord.new()
+		item.kind = row[0]
+		item.subject = row[1]
+		item.level = row[2]
+		state.history.append(item)
+	equal(HistoryRules.shown(state)[0].kind, "build", "newest first")
+	equal(HistoryRules.shown(state, "building").size(), 3)
+	equal(HistoryRules.groups(state), ["building", "research", "evolution"] as Array[String])
+	for item: RefundRecord in state.history:
+		var text: String = HistoryRules.title(item)
+		check(not text.contains("ui.") and not text.contains(item.subject) and not text.contains("{"), text)
+	check(HistoryRules.title(state.history[0]).contains("5"), "the level is told")
+
+
+func test_build_card_tells_the_time() -> void:
+	var state: IslandState = IslandState.new()
+	var def: Catalog.Building = Catalog.Building.new()
+	def.levels.append(Catalog.BuildingLevel.new())
+	def.levels[0].seconds = SpecRules.free_seconds(state)
+	equal(BuildRules.time_text(def, state), I18n.t("ui.research.instant"))
+	def.levels[0].seconds += 1
+	check(BuildRules.time_text(def, state) != I18n.t("ui.research.instant"), "longer than the free limit tells the time")
