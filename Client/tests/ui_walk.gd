@@ -699,7 +699,9 @@ func _build_queue() -> void:
 	var last: BuildingState = Session.state.building_of_type("BLD_005")
 	# Nông trại đang đầy: cú chạm đầu là thu hoạch, cú sau mới mở thẻ.
 	await _tap_view("BLD_004")
-	await _wait(1.0)
+	await _wait(0.3)
+	await _shot("harvest_flight")
+	await _wait(0.7)
 	await _tap_view("BLD_004")
 	await _wait(0.3)
 	await _press(I18n.t("ui.btn.upgrade"))
@@ -743,6 +745,18 @@ func _build_queue() -> void:
 	await _until(func() -> bool: return Session.state.construction_job(last.id) != null and Session.state.build_orders.is_empty(), "The freed builder did not take the queued level")
 	await _wait(0.3)
 	await _shot("queue_taken")
+	Router.clear()
+	await _press_named(I18n.t("ui.btn.close"))
+	await _wait(0.4)
+	await _shot("built_mark")
+	var view: BuildingView = _find(func(node: Node) -> bool: return node is BuildingView and (node as BuildingView).building_id == farm.id)
+	if view._done == null:
+		_fail("A building that just finished should carry its mark")
+	(_find(func(node: Node) -> bool: return node is IslandScene) as IslandScene)._go_to_building(farm.id)
+	await _wait(0.6)
+	await _shot("built_seen")
+	if view._done != null:
+		_fail("The mark should go once the card was opened")
 	Router.clear()
 
 

@@ -48,6 +48,8 @@ var _hatched: CommandReceipt
 ## Đọc trước khi lần mở này ghi đè.
 var _last_visit: VisitLog
 var _previous: IslandState
+## Công trình vừa vơi hàng ở bản đảo mới nhất, chờ biên nhận xác nhận là do thu hoạch.
+var _drained: PackedStringArray = []
 
 
 ## Vật đang chọn chỗ.
@@ -213,7 +215,15 @@ func _tell_finished(state: IslandState) -> void:
 		gathered = ObstacleRules.collected(_previous, state)
 		steps = JourneyRules.finished(_previous, state)
 	var grown: bool = _previous != null and state.land_step > _previous.land_step
+	var built: PackedStringArray = BuildRules.finished(_previous, state) if _previous != null else PackedStringArray()
+	_drained = BuildRules.drained(_previous, state, Session.server_now()) if _previous != null else PackedStringArray()
 	_previous = state
+	if not built.is_empty() and state.account.tutorial_done:
+		for id: String in built:
+			_buildings[id].finish()
+		var last: BuildingState = state.building(built[-1])
+		_notice.say(I18n.t("ui.wb.job_done", {"job": I18n.t("ui.wb.job.upgrade", {"building": I18n.name_of(Catalog.p1().building(last.type_id).name), "n": str(last.level)})})
+				if built.size() == 1 else I18n.t("ui.wb.jobs_done", {"n": str(built.size())}))
 	if grown:
 		_notice.say(I18n.t("ui.land.done", {"n": str(LandRules.grid(state))}))
 		AudioManager.play(AudioManager.Cue.BUILD_DONE)
@@ -450,6 +460,7 @@ func _on_target(target: WorldTarget) -> void:
 		if target.id == wanted and _step.id != "TUT_006":
 			_send_step("")
 		return
+	_select("")
 	match target.kind:
 		WorldTarget.Kind.BUILDING:
 			var building: BuildingState = Session.state.building(target.id)
@@ -478,6 +489,14 @@ func _on_target(target: WorldTarget) -> void:
 func _show_building(id: String) -> void:
 	_hud.set_bottom_visible(false)
 	_card.show_building(id)
+	_buildings[id].seen()
+	_select(id)
+
+
+## Viền vàng dưới chân công trình đang mở thẻ; mã rỗng thì bỏ viền.
+func _select(id: String) -> void:
+	for other: String in _buildings:
+		_buildings[other].set_selected(other == id)
 
 
 func _on_ground(cell: Vector2i) -> void:
@@ -706,6 +725,7 @@ func _confirm_placing() -> void:
 
 
 func _on_card_closed() -> void:
+	_select("")
 	if _painter != null:
 		_painter.queue_free()
 		_painter = null
@@ -755,6 +775,10 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 	for id: String in receipt.satiety_after:
 		if _dragons.has(id):
 			_dragons[id].eat()
+	if receipt.buildings_collected > 0 and Router.depth() == 0:
+		for i: int in _drained.size():
+			var view: BuildingView = _buildings[_drained[i]]
+			_hud.fly(Catalog.p1().building(view.type_id).produces, _camera.unproject_position(view.bubble_anchor()), i)
 	var text: String = ReceiptText.of(receipt, Session.state)
 	if not text.is_empty():
 		_notice.say(text)
