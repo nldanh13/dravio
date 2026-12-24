@@ -1105,6 +1105,38 @@ func _say_goodbye() -> void:
 	Router.clear()
 
 
+## Giữ một kỹ năng khác để so sánh, rồi kéo kỹ năng từ ô một sang ô hai và kéo ra ngoài để tháo.
+func _compare_skills(picked: String, pupil: DragonState) -> void:
+	var own: String = pupil.skills[0].id
+	var card: Button = _find(func(node: Node) -> bool: return node is Button and (node as Button).accessibility_name == I18n.name_of(Catalog.p1().skill(own).name))
+	var at: Vector2 = card.get_global_rect().get_center()
+	_touch(0, at, true)
+	await _wait(DragonSkillsTab.HOLD + 0.3)
+	_touch(0, at, false)
+	await _wait(0.2)
+	await _shot("skill_compare")
+	if _find(_is_button.bind(I18n.t("ui.skills.compare_close"))) == null:
+		_fail("Holding a skill did not open the comparison")
+		return
+	await _press(I18n.t("ui.skills.compare_close"))
+	await _wait(0.2)
+	if SkillRules.slots_at(pupil.level) >= 2:
+		var row: HBoxContainer = _find(func(node: Node) -> bool: return node is HBoxContainer and node.get_child_count() == SkillRules.slot_max() and node.get_child(0) is Button)
+		var from: int = SkillRules.find(pupil, own).slot
+		var to: int = 2 if from == 1 else 1
+		await _drag((row.get_child(from - 1) as Control).get_global_rect().get_center(), (row.get_child(to - 1) as Control).get_global_rect().get_center())
+		await _until(func() -> bool: return SkillRules.find(Session.state.dragon(pupil.id), own).slot == to, "Dragging a skill did not move it")
+		await _wait(0.4)
+		row = _find(func(node: Node) -> bool: return node is HBoxContainer and node.get_child_count() == SkillRules.slot_max() and node.get_child(0) is Button)
+		var slot: Rect2 = (row.get_child(to - 1) as Control).get_global_rect()
+		await _drag(slot.get_center(), slot.get_center() + Vector2(0, 230))
+		await _until(func() -> bool: return SkillRules.find(Session.state.dragon(pupil.id), own).slot == 0, "Dragging a skill out did not remove it")
+		await _wait(0.4)
+		await _shot("skill_out")
+	await _press_named(I18n.name_of(Catalog.p1().skill(picked).name))
+	await _wait(0.3)
+
+
 ## Một con học kỹ năng từ rồng cùng họ, trả vàng.
 func _teach() -> void:
 	var teacher: DragonState = Session.state.dragons[0]
@@ -1127,6 +1159,7 @@ func _teach() -> void:
 	await _press_named(I18n.name_of(Catalog.p1().skill(id).name))
 	await _wait(0.3)
 	await _shot("teach_pick")
+	await _compare_skills(id, pupil)
 	await _press(I18n.t("ui.skills.teach", {"name": teacher.display_name(I18n.locale)}))
 	await _wait(0.3)
 	await _shot("teach_ask")

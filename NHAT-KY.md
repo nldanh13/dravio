@@ -13,6 +13,15 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Kết quả trận và hồ sơ rồng dễ đọc hơn
+
+- Kết quả trận có thanh ngang dưới số gây, nhận và hồi máu, cùng một thang đo; thanh XP chạy tới mức hiện tại. Phần thưởng hiện lần lượt, chạm một cái là hiện hết (S43 §3).
+- Thắng được trứng thì ghi trứng đã vào kho hay vào hộp thư vì kho đầy. Hết lượt thưởng lặp thì ghi bao lâu nữa làm mới.
+- Tab Kỹ năng: giữ một kỹ năng để so sánh với kỹ năng đang chọn, kéo ô sang ô để đổi chỗ, kéo ra danh sách để tháo; mỗi kỹ năng ghi rõ Chiến đấu hay Công việc (S34 §4–5). Game không gợi ý nên dùng cái nào.
+- Ba thanh sinh học trong hồ sơ có vạch ngưỡng và nói rõ hậu quả khi thấp (S32 §2.2).
+- Thư còn từ 3 ngày trở xuống có biểu tượng đồng hồ (S51 §3).
+- Sửa lỗi: rồng đang đi tới chào một bạn vừa rời đảo thì đứng lại, không còn báo lỗi.
+
 ## 24/12/2026 · Thẻ công trình nói rõ nâng cấp được gì
 
 - Trên giá có dòng "Cấp n: ..." cho biết sản lượng, sức chứa, kho trứng, phần Kho bảo vệ hoặc thứ Nhà chính mở ra ở cấp kế. Sản lượng tính cả phần thêm đang có (S23 §6).
