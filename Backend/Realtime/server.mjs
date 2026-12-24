@@ -47,7 +47,7 @@ async function readWorker(stream, deliver) {
 const FEATURES = { research: 'DRAVIO_RESEARCH', expeditions: 'DRAVIO_EXPEDITIONS', survival: 'DRAVIO_SURVIVAL', decorations: 'DRAVIO_DECORATIONS',
   genetics: 'DRAVIO_GENETICS', story: 'DRAVIO_STORY', evolution: 'DRAVIO_EVOLUTION', achievements: 'DRAVIO_ACHIEVEMENTS' };
 
-function islandRoom({ token, executable, directory, p1Only, features = [], invitations, stats }) {
+function islandRoom({ token, executable, directory, p1Only, features = [], invitations, stats }, firstReply) {
   // A private, one-seat room alone does not prevent a second create(). Keep
   // the host lease until the previous worker has released the island lock.
   let owner;
@@ -123,6 +123,7 @@ function islandRoom({ token, executable, directory, p1Only, features = [], invit
             client.ref.bufferedAmount > REPLY_LIMIT) return this.fail(client);
         if (tag === REPLY) {
           this.pending = false;
+          if (!this.ready) firstReply?.(bytes);
           this.ready = true;
         }
         // The worker pushes a heartbeat at least every twenty seconds. An
@@ -243,7 +244,13 @@ async function main() {
     },
   });
   matchMaker.controller.exposedMethods = ['create'];
-  game.define(config.p1Only ? 'island_p1' : 'island', islandRoom(config));
+  // Local Android QA can count fresh sessions over its private IPC pipe. The
+  // worker requires a read first. Only count a reply with no error string.
+  const firstReply = !managed && !closedAlpha && process.connected ? bytes => {
+    if (process.connected && bytes.length >= 8 && bytes.readInt32LE(0) === 0x01535244 && bytes.readInt32LE(4) === -1)
+      process.send('island-ready');
+  } : undefined;
+  game.define(config.p1Only ? 'island_p1' : 'island', islandRoom(config, firstReply));
   await game.listen(port, '127.0.0.1');
   let sockets = 0;
   let stopping = false;

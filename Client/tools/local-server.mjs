@@ -32,7 +32,7 @@ function freePort() {
 // Tính năng sau P1 đã có màn hình trong client. features: [] cho đúng bản P1.
 export const FEATURES = ['research', 'expeditions', 'survival', 'decorations', 'genetics', 'story', 'evolution', 'achievements'];
 
-export async function startServer(saveDirectory, { executable = islandServer, features = FEATURES } = {}) {
+export async function startServer(saveDirectory, { executable = islandServer, features = FEATURES, observeSessions = false } = {}) {
   if (!existsSync(executable)) throw Error('Chưa có máy chủ đảo. Chạy: dotnet build -c Release Backend/IslandServer');
   if (!existsSync(join(backend, 'Realtime/node_modules'))) throw Error('Thiếu thư viện. Chạy: npm ci --prefix Backend/Realtime');
   mkdirSync(saveDirectory, { recursive: true, mode: 0o700 });
@@ -46,7 +46,11 @@ export async function startServer(saveDirectory, { executable = islandServer, fe
       ...process.env, DRAVIO_ISLAND_SERVER: executable, DRAVIO_ISLAND_DIR: join(saveDirectory, 'island'),
       DRAVIO_REALTIME_TOKEN: token, DRAVIO_REALTIME_P1: '1', DRAVIO_REALTIME_FEATURES: features.join(','), DRAVIO_REALTIME_PORT: String(port),
     },
-    stdio: ['ignore', 'pipe', 'inherit'],
+    stdio: observeSessions ? ['ignore', 'pipe', 'inherit', 'ipc'] : ['ignore', 'pipe', 'inherit'],
+  });
+  let initialReplies = 0;
+  if (observeSessions) server.on('message', message => {
+    if (message === 'island-ready') initialReplies++;
   });
   await new Promise((done, fail) => {
     server.once('exit', code => fail(Error('Máy chủ dừng ngay khi mở, mã ' + code)));
@@ -56,6 +60,7 @@ export async function startServer(saveDirectory, { executable = islandServer, fe
   server.stdout.resume();
   return {
     port, token,
+    get initialReplies() { return initialReplies; },
     env: { DRAVIO_REALTIME_URL: 'http://127.0.0.1:' + port, DRAVIO_REALTIME_TOKEN: token },
     stop: () => new Promise(done => {
       if (server.exitCode !== null || server.signalCode !== null) return done();

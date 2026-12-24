@@ -26,7 +26,7 @@ if (!existsSync(apk)) throw Error('Chưa có APK. Chạy: node Client/tools/buil
 const { saves } = options;
 installTrial(options, apk, adb);
 
-const server = await startServer(saves, options.serverOptions);
+const server = await startServer(saves, { ...options.serverOptions, observeSessions: Boolean(options.shots) });
 try {
   adb('reverse', `tcp:${PHONE_PORT}`, `tcp:${server.port}`);
   if (options.shots) await waitForSettledPhone();
@@ -45,7 +45,7 @@ try {
     await key(ENTER);
   }
   if (options.shots) {
-    const entered = await until(90, () => existsSync(join(saves, 'island')));
+    const entered = await until(90, () => server.initialReplies > 0);
     console.log(entered ? `Vào đảo sau ${entered} giây` : 'Chưa vào đảo sau 90 giây');
     await wait(30000);
     await shoot('3-dao');
@@ -58,7 +58,9 @@ try {
     // Mở lại khi hệ thống còn đang cất cửa sổ thì vùng vẽ mới bị hủy theo cửa sổ cũ và màn đen. Máy ảo mất 5–8 giây cho bước này.
     const stopped = await until(30, () => stops() > previousStops);
     console.log(stopped ? `Game xuống nền sau ${stopped} giây` : 'Game chưa xuống nền hẳn sau 30 giây');
+    const previousReplies = server.initialReplies;
     shell('monkey', '-p', APP, '-c', 'android.intent.category.LAUNCHER', '1');
+    const resumed = await until(30, () => server.initialReplies > previousReplies);
     await wait(10000);
     await shoot('4-quay-lai');
     const resumeShare = flatShare(adb('exec-out', 'screencap'));
@@ -72,6 +74,8 @@ try {
     if (others.length) console.log('Ứng dụng khác trên máy bị hỏng:\n' + others.join('\n'));
     if (errors.length) throw Error(errors.join('\n'));
     if (!entered) throw Error('Game chưa vào được đảo');
+    if (!resumed) throw Error('Máy chủ chưa đồng bộ lại đảo với phiên mới sau khi trở về từ nền');
+    console.log(`Máy chủ trả trạng thái đầu tiên cho phiên mới sau ${resumed} giây`);
     for (const name of ['3-dao', '4-quay-lai']) {
       // Ảnh đảo nặng cỡ MB; dưới mức này là màn đen hoặc một màu.
       const size = statSync(join(options.shots, name + '.png')).size;
