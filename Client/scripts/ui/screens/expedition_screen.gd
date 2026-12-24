@@ -93,17 +93,14 @@ func _plan(side: VBoxContainer, state: IslandState) -> void:
 			haul.add_child(UiKit.paragraph(I18n.t("ui.world.expect"), "SoftLabel"))
 			haul.add_child(UiKit.amounts({quote.resource: quote.cargo}))
 			info.add_child(haul)
-		info.add_child(UiKit.fact(I18n.t("ui.world.arrive"), I18n.duration(quote.arrive_at - quote.start_at)))
+		info.add_child(UiKit.fact(I18n.t("ui.world.arrive"), _when(quote.arrive_at - quote.start_at)))
 		if quote.return_at > quote.arrive_at:
 			info.add_child(UiKit.fact(I18n.t("ui.world.work"), I18n.duration(quote.return_at - quote.arrive_at)))
-		info.add_child(UiKit.fact(I18n.t("ui.world.back"), I18n.duration(quote.home_at - quote.start_at)))
+		info.add_child(UiKit.fact(I18n.t("ui.world.back"), _when(quote.home_at - quote.start_at)))
 		info.add_child(UiKit.fact(I18n.t("ui.world.energy"), "−%d" % quote.energy_cost))
 		for line: String in ScrollRules.team_lines(_team, quote.resource, state):
 			info.add_child(UiKit.paragraph(line, "NumberLabel"))
-		var stops: PackedStringArray = []
-		for id: String in quote.path:
-			stops.append(ExpeditionRules.name_of(WorldCatalog.p2().poi(id), state))
-		info.add_child(UiKit.paragraph("%s: %s" % [I18n.t("ui.world.route"), " → ".join(stops)], "SoftLabel"))
+		_route(info, quote, state)
 		info.add_child(UiKit.paragraph(_note_text(state), "SoftLabel"))
 	else:
 		info.add_child(UiKit.paragraph(I18n.t("ui.world.pick_one" if _team.is_empty() else "ui.world.quoting"), "SoftLabel"))
@@ -113,6 +110,25 @@ func _plan(side: VBoxContainer, state: IslandState) -> void:
 	var send: Button = UiKit.button(I18n.t("ui.world.send"), _send, "PrimaryButton")
 	send.disabled = quote == null or Session.is_busy()
 	side.add_child(send)
+
+
+## Còn bao lâu, kèm giờ trên đồng hồ của người chơi nếu gửi ngay.
+static func _when(seconds: int) -> String:
+	return "%s · %s" % [I18n.duration(seconds), I18n.clock(Session.server_now() + seconds)]
+
+
+## Bảng chặng: số trùng với số trên bản đồ.
+static func _route(info: VBoxContainer, quote: WorldState.Flight, state: IslandState) -> void:
+	var tiles: String = I18n.decimal(snappedf(WorldCatalog.p2().length(quote.path), 0.1))
+	info.add_child(UiKit.fact(I18n.t("ui.world.route"), I18n.t("ui.world.tiles", {"n": tiles})))
+	var number: int = 0
+	for leg: ExpeditionRules.Leg in ExpeditionRules.legs(quote.path, quote.arrive_at - quote.start_at):
+		number += 1
+		var line: HBoxContainer = UiKit.row(10)
+		line.add_child(UiKit.label(str(number), "NumberLabel"))
+		var way: String = I18n.t("ui.world.leg.sea" if leg.sea else "ui.world.leg.land", {"n": I18n.decimal(snappedf(leg.tiles, 0.1)), "t": I18n.duration(leg.seconds)})
+		line.add_child(UiKit.caption(ExpeditionRules.name_of(WorldCatalog.p2().poi(leg.to), state), UiKit.trimmed(UiKit.label(way, "SoftLabel"))))
+		info.add_child(line)
 
 
 func _note_text(state: IslandState) -> String:
