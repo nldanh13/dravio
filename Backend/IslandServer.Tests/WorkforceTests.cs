@@ -492,6 +492,11 @@ internal static class WorkforceTests
         p.At(p.Now + 1200);
         Require(c.KnownGenes[look + Genome.HiddenMark] is "standard" or "variant", "the allele it hides");
         Study("c", look + Genome.HiddenMark, "TARGET_INVALID");
+
+        Require(!c.KnownGenes.ContainsKey("build"), "still a secret");
+        p.S.Research.Levels["TEC_026"] = 1;
+        p.At(p.Now + 1);
+        Require(DemoInheritanceCatalog.Potentials.All(c.KnownGenes.ContainsKey), "potential analysis opens all eight");
     }
 
     static byte[] Save(IslandState s)
@@ -1012,6 +1017,49 @@ internal static class WorkforceTests
     }
 
     /// <summary>The first evolution: what it asks for, what it costs, what stays and what grows (D08-Detail).</summary>
+    /// <summary>Three dragons, one place in line, two more from research.</summary>
+    static void Line(Player p)
+    {
+        string For(string id) => "node=" + Evolution.Nodes.First(n => n.SpeciesId == p.S.Dragon(id).SpeciesId && Genome.Of(p.S.Dragon(id), n.Locus) >= n.Least).Id;
+        void Queue(string id, string error = null) => p.Send(Evolution.QueueEndpoint, id, For(id), error);
+        foreach (string id in new[] { "a", "b" }) p.S.Dragon(id).Form = null;
+        foreach (var d in p.S.Dragons.Where(d => d.Form == null)) (d.Level, d.Age) = (20, AgeStage.Adult);
+        var three = p.S.Dragons.Where(d => d.Form == null && d.Growth != null).Take(3).Select(d => d.Id).ToArray();
+        var (x, y, z) = (three[0], three[1], three[2]);
+        p.S.Balances["food"] = p.S.Balances["gold"] = 50000;
+        p.Send(Evolution.StartEndpoint, x, For(x));
+        Queue(x, "DRAGON_BUSY");
+        Queue(y);
+        Queue(z, "QUEUE_FULL");
+        p.Send(Evolution.StartEndpoint, z, For(z), "BUSY");
+        long gold = p.S.Balance("gold");
+        Require(gold == 50000 - 2 * Evolution.Gold && !p.S.Dragon(y).Evolving, "paid in full, lives as usual");
+        p.Send(Evolution.UnqueueEndpoint, z, null, "TARGET_INVALID");
+        p.Send(Evolution.UnqueueEndpoint, y);
+        Require(p.S.Balance("gold") == gold + Evolution.Gold, "all of it comes back");
+        p.S.Research.Levels["TEC_027"] = 1;
+        Queue(y);
+        Queue(y, "BUSY");
+        p.S.Dragon(y).Task = new DragonTask { Kind = "breed", EndAt = Start + 1000 * 86400 }; // busy: the next one passes
+        Queue(z);
+        byte[] save = Save(p.S);
+        Require(save[4] == 20 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v20");
+        long end = p.S.Evolution.EndAt;
+        p.Evolving = false;
+        p.Now = end + 60;
+        p.Reopen();
+        Require(p.S.Evolution.DragonId == z && p.S.Evolution.EndAt == end + Evolution.Seconds && p.S.Evolution.Ready.ContainsKey(x) && p.S.Dragon(x).Evolving, "no gap while away");
+        p.Send(Evolution.CancelEndpoint, x, null, "JOB_FINISHED");
+        p.Send(Evolution.ClaimEndpoint, x);
+        Require(p.S.Dragon(x).Form != null && p.S.Evolution.DragonId == z && !p.S.Dragon(x).Evolving, "claimed from the side");
+        p.S.Dragon(y).Task = null;
+        p.Send(Evolution.CancelEndpoint, z);
+        Require(p.S.Evolution.DragonId == y && !p.S.Evolution.HasQueue, "calling one off lets the next begin");
+        p.At(p.S.Evolution.EndAt);
+        p.Send(Evolution.ClaimEndpoint, y);
+        Require(p.S.Evolution.IsDefault(p.S) == false && p.S.Evolution.DragonId == null, "empty again");
+    }
+
     static void Evolve(string directory)
     {
         using var p = new Player(directory, Start) { Evolving = true };
@@ -1085,6 +1133,7 @@ internal static class WorkforceTests
         Require(p.S.Dragon("a").Form == node.Id, "saved");
         var view = IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S));
         Require(view.Evolution.Enabled && !view.StoryEnabled && view.Dragon("a").Form == node.Id, "reaches the player");
+        Line(p);
     }
 
     /// <summary>One jump over four days gives the same island as looking in every few minutes.</summary>

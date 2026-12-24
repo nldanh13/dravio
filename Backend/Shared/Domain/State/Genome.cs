@@ -17,7 +17,7 @@ namespace Dravio.Domain.State
     /// </summary>
     public sealed class Genome
     {
-        public const string StudyEndpoint = "dragon.analyze_gene", Stat = "gene_analysis_level", HiddenMark = ":2", RangeMark = "~";
+        public const string StudyEndpoint = "dragon.analyze_gene", Stat = "gene_analysis_level", AllStat = "potential_analysis", HiddenMark = ":2", RangeMark = "~";
         /// <summary>D07-Detail §7, for the first and the second level of the research.</summary>
         internal const int Food = 200, Seconds = 600;
         const int CombatGenes = 4;
@@ -96,13 +96,14 @@ namespace Dravio.Domain.State
                 changed = true;
             }
             if (!Enabled) return changed;
+            bool all = s.Research.Total(AllStat) > 0; // D12: a grown dragon hides no potential any more
             foreach (var herd in new[] { s.Dragons, s.Preserved })
                 foreach (var d in herd)
                 {
                     changed |= Hint(d);
                     if (d.Age != AgeStage.Adult) continue;
                     // Without potentials of its own nothing about it is a secret.
-                    int open = d.Inheritance?.Potential == null ? Catalog.Potentials.Length : CombatGenes;
+                    int open = d.Inheritance?.Potential == null || all ? Catalog.Potentials.Length : CombatGenes;
                     for (int i = 0; i < open; i++)
                         if (!d.KnownGenes.ContainsKey(Catalog.Potentials[i]))
                         {

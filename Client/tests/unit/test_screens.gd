@@ -128,6 +128,15 @@ func _check_evolution() -> void:
 	for left: int in [3600, 0]:
 		state.evolution.end_at = Session.server_now() + left
 		_check_screen(DragonScreen.new(), args)
+	# Rồng khác đang tiến hóa: xếp hàng được, rồi đang chờ lượt.
+	state.evolution.dragon = "DRG_A5"
+	_check_screen(DragonScreen.new(), args)
+	var order: EvolutionRules.Running = EvolutionRules.Running.new()
+	order.dragon = dragon.id
+	order.node = node.id
+	state.evolution_queue.append(order)
+	_check_screen(DragonScreen.new(), args)
+	state.evolution_queue.clear()
 	state.evolution = null
 	dragon.form = node.id
 	_check_screen(DragonScreen.new(), args)

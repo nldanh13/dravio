@@ -79,7 +79,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (19 if kind == KIND_STATE else 2):
+	if version < 1 or version > (20 if kind == KIND_STATE else 2):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -220,7 +220,26 @@ static func _island(r: WireReader, version: int) -> IslandState:
 		s.story_enabled = r.flag()
 	if version >= 19:
 		_evolution(r, s)
+	if version >= 20:
+		for i: int in r.count():
+			if r.failed:
+				break
+			s.evolution_queue.append(_evolving(r))
+		for i: int in r.count():
+			if r.failed:
+				break
+			var done: EvolutionRules.Running = _evolving(r)
+			r.check(s.dragon(done.dragon) != null)
+			s.evolution_ready.append(done)
 	return s
+
+
+static func _evolving(r: WireReader) -> EvolutionRules.Running:
+	var item: EvolutionRules.Running = EvolutionRules.Running.new()
+	item.dragon = r.text()
+	item.node = r.text()
+	r.check(Catalog.p1().evolution(item.node) != null)
+	return item
 
 
 static func _evolution(r: WireReader, s: IslandState) -> void:

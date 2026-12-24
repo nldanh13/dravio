@@ -6,6 +6,11 @@ extends RefCounted
 const START: String = "UI_evolve_confirm"
 const CANCEL: String = "UI_evolve_cancel"
 const CLAIM: String = "UI_evolve_claim"
+const QUEUE: String = "evolve.queue"
+const UNQUEUE: String = "evolve.unqueue"
+const QUEUE_SLOTS: String = "evolution_queue_slots"
+const QUEUE_BASE: int = 1
+const QUEUE_MAX: int = 3
 
 enum Met { NO, YES, UNKNOWN }
 
@@ -106,12 +111,44 @@ static func _fits(dragon: DragonState, node: Catalog.Evolution) -> Met:
 	return _met(ends[0] >= node.least)
 
 
+## Rồng đang đổi hình hoặc đã xong mà chưa nhận; null nếu không.
+static func running_of(dragon: DragonState, state: IslandState) -> Running:
+	if state.evolution != null and state.evolution.dragon == dragon.id:
+		return state.evolution
+	for item: Running in state.evolution_ready:
+		if item.dragon == dragon.id:
+			return item
+	return null
+
+
+## Chỗ trong hàng chờ tiến hóa, từ 0; -1 nếu không xếp hàng.
+static func place_of(dragon: DragonState, state: IslandState) -> int:
+	return state.evolution_queue.find_custom(func(item: Running) -> bool: return item.dragon == dragon.id)
+
+
+static func queue_capacity(state: IslandState) -> int:
+	return mini(QUEUE_MAX, QUEUE_BASE + ResearchRules.total(QUEUE_SLOTS, state))
+
+
+## Đang có rồng khác tiến hóa hoặc chờ trước, nên phải xếp hàng.
+static func must_wait(state: IslandState) -> bool:
+	return state.evolution != null or not state.evolution_queue.is_empty()
+
+
+## Mọi rồng đã tới giờ nhận hình mới.
+static func finished(state: IslandState, now: int) -> Array[Running]:
+	var out: Array[Running] = state.evolution_ready.duplicate()
+	if state.evolution != null and state.evolution.end_at <= now:
+		out.append(state.evolution)
+	return out
+
+
 ## Lý do chưa bắt đầu được, rỗng nếu được. Yêu cầu chưa đạt đã nằm trong danh sách nên chỉ khóa nút, không nhắc lại.
 static func reason(dragon: DragonState, state: IslandState) -> String:
-	if state.evolution != null:
-		var other: DragonState = state.dragon(state.evolution.dragon)
-		return I18n.t("ui.evo.other", {"name": other.display_name(I18n.locale) if other != null else ""})
-	if dragon.task != null:
+	if must_wait(state):
+		if state.evolution_queue.size() >= queue_capacity(state):
+			return I18n.t("ui.evo.queue_full", {"n": str(queue_capacity(state))})
+	elif dragon.task != null:
 		return I18n.error_text("DRAGON_BUSY")
 	var price: Dictionary[String, int] = cost()
 	for id: String in price:
@@ -123,10 +160,6 @@ static func reason(dragon: DragonState, state: IslandState) -> String:
 static func can_start(dragon: DragonState, node: Catalog.Evolution, state: IslandState) -> bool:
 	return state.evolution_enabled and dragon.form.is_empty() and reason(dragon, state).is_empty() and \
 			needs(dragon, node, state).all(func(need: Need) -> bool: return need.met != Met.NO)
-
-
-static func is_ready(state: IslandState, now: int) -> bool:
-	return state.evolution != null and state.evolution.end_at <= now
 
 
 static func _met(value: bool) -> Met:

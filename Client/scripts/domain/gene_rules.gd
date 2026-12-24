@@ -5,6 +5,8 @@ extends RefCounted
 
 const STUDY: String = "dragon.analyze_gene"
 const LEVEL: String = "gene_analysis_level"
+## Nghiên cứu cho rồng trưởng thành lộ hết tám tiềm năng.
+const ALL: String = "potential_analysis"
 ## Đứng sau mã gen ngoại hình: gen lặn mà nó che.
 const HIDDEN: String = ":2"
 ## Đứng sau mã tiềm năng: khoảng ước lượng thấy từ lúc nở.
