@@ -153,7 +153,7 @@ namespace Dravio.Domain.State
 
         internal void Check()
         {
-            IslandSnapshotCodec.Check(NextSpawnAt > 0 && Count >= Items.Count);
+            IslandSnapshotCodec.Check(NextSpawnAt > 0 ? Count >= Items.Count : NextSpawnAt == 0 && Count == 0 && Items.Count == 0);
             foreach (var o in Items.Values)
                 IslandSnapshotCodec.Check(o != null && ObstacleCatalog.Get(o.TypeId) is { } def && o.Reward >= 0 && o.ClearAt >= 0 &&
                     o.X >= 0 && o.Y >= 0 && o.X + def.Size <= BuildingCatalog.IslandSize && o.Y + def.Size <= BuildingCatalog.IslandSize);

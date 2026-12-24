@@ -256,4 +256,10 @@ namespace Dravio.Domain.State
     {
         static readonly int[] ByEra = { 300, 600, 900, 1200, 1800 };
     }
+
+    public sealed partial class Workforce
+    {
+        /// <summary>Speed of 1 to 5 builders on one step, in percent of one builder.</summary>
+        public static readonly int[] CrewSpeed = { 100, 165, 210, 240, 260 };
+    }
 }

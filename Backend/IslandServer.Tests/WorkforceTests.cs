@@ -85,6 +85,7 @@ internal static class WorkforceTests
         Paving(Path.Combine(root, "Lát đường"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
+        Crews(Path.Combine(root, "Nhiều thợ"));
         SameAwayAsWatching(root);
         LongBuildAway(root);
     }
@@ -550,6 +551,70 @@ internal static class WorkforceTests
         Require(p.S.Dragon("b").Task != null, "still at it");
         p.At(end);
         Require(p.Of("BLD_004").Level == 6 && p.S.Dragon("b").Task == null && p.S.Work.Projects.Count == 0, "done together");
+    }
+
+    /// <summary>Several builders on one step: the speeds of D04-Detail §2.2, together with a helping dragon.</summary>
+    static void Crews(string directory)
+    {
+        using var p = new Player(directory, Start);
+        Prepare(p.S, Start);
+        string H = p.Of(BuildingCatalog.Hq).Id, F = p.Of("BLD_004").Id;
+        foreach (string res in new[] { "gold", "food", "wood", "stone", "crystal" }) p.S.Balances[res] = 100000000;
+        p.Of(BuildingCatalog.Hq).Level = p.S.Account.HqLevel = 17;
+        p.S.Account.BuildersOwned = 3;
+        void Crew(string building, int count, string error = null) => p.Send(Workforce.CrewEndpoint, building, "count=" + count, error);
+        long Left() => p.S.BuildJobOn(H).EndAt - p.Now;
+
+        Crew("nowhere", 2, "NOT_OWNED");
+        Crew(H, 2, "JOB_FINISHED");
+        p.Send(BuildingPresenter.UpgradeEndpoint, H);
+        long alone = Left();
+        foreach (int bad in new[] { 0, 1, 6, 22, -1 }) Crew(H, bad, "TARGET_INVALID");
+        Crew(H, 4, "NO_BUILDER");
+        Crew(H, 2);
+        Require(Left() == (alone * 100 + 164) / 165 && BuildingPresenter.FreeBuilders(p.S) == 1, "two builders");
+        byte[] save = Save(p.S);
+        Require(save[4] == 13 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v13");
+        Crew(H, 3);
+        Require(Math.Abs(Left() - alone * 100 / 210) <= 2 && BuildingPresenter.FreeBuilders(p.S) == 0, $"three builders: {Left()} of {alone}");
+        p.Send(BuildingPresenter.UpgradeEndpoint, F, null, "NO_BUILDER");
+        for (int i = 0; i < 20; i++) Crew(H, i % 2 + 1);
+        Crew(H, 1, p.S.Work.CrewOn(p.S, H) == 1 ? "TARGET_INVALID" : null);
+        Require(Left() >= alone && Left() <= alone + 40, "changing back and forth never saves time: " + (Left() - alone));
+
+        // An hour of three builders is worth 2.1 hours, and a helper of 20% multiplies it.
+        long before = Left();
+        Crew(H, 3);
+        p.At(p.Now + Hour);
+        p.Reopen();
+        Crew(H, 1);
+        Require(Math.Abs(before - Left() - Hour * 21 / 10) <= 2, "progress is kept");
+        before = Left();
+        p.Send(Workforce.BuildEndpoint, H, "dragon=a");
+        Crew(H, 2);
+        p.At(p.Now + Hour);
+        p.Send(Workforce.RestEndpoint, "a");
+        Crew(H, 1);
+        Require(Math.Abs(before - Left() - Hour * 165 * 120 / 10000) <= 3, "builders times helper");
+
+        // Everybody is free again at the end, and with the step cancelled.
+        Crew(H, 3);
+        p.At(p.Now + Left());
+        Require(p.S.Account.HqLevel == 18 && p.S.Work.Crews.Count == 0 && BuildingPresenter.FreeBuilders(p.S) == 3, "done");
+        p.Send(BuildingPresenter.UpgradeEndpoint, F);
+        Crew(F, 2);
+        p.Send("UI_building_cancel", null, $"job_id={p.S.BuildJobOn(F).Id}&preview_id=local");
+        Require(p.S.Work.Crews.Count == 0 && BuildingPresenter.FreeBuilders(p.S) == 3, "cancelled");
+
+        // Finished for free: the waiting step of the same building starts with one builder and its own time.
+        p.Send(BuildingPresenter.UpgradeEndpoint, F);
+        Crew(F, 2);
+        int level = p.Of("BLD_004").Level;
+        var next = BuildingCatalog.P1.Get("BLD_004").Level(level + 2);
+        p.S.Builds.Orders.Add(new BuildOrder { BuildingId = F, Level = level + 2, Step = 0, Cost = next.CostEachStep.ToArray() });
+        p.Send(FreeFinish.BuildEndpoint, F);
+        Require(p.S.BuildJobOn(F).TargetLevel == level + 2 && p.S.Work.CrewOn(p.S, F) == 1 &&
+            p.S.BuildJobOn(F).EndAt == p.Now + next.SecondsEachStep, "a new step starts alone");
     }
 
     /// <summary>A long step helped by changing dragons ends at the same second whether the player watches or not.</summary>

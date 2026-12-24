@@ -97,7 +97,7 @@ namespace Dravio.Domain.Presenters
             return best;
         }
 
-        public static int FreeBuilders(IslandState s) => Math.Max(0, s.Account.BuildersOwned - s.BuildJobCount);
+        public static int FreeBuilders(IslandState s) => Math.Max(0, s.Account.BuildersOwned - s.BusyBuilders);
 
         // ── Luật nâng cấp (chỉ để hiển thị; máy chủ kiểm lại) ──────────────────────
 

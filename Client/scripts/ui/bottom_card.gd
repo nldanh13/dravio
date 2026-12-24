@@ -91,6 +91,9 @@ func _draw_building(id: String) -> void:
 	var now: int = Session.server_now()
 	_content.add_child(UiKit.image(Art.building(def.id), 130))
 	var info: VBoxContainer = _info(I18n.t("ui.bld.title", {"name": I18n.name_of(def.name), "n": str(building.level)}))
+	var running: JobState = state.construction_job(id)
+	if running != null and state.account.tutorial_done and state.account.builders_owned > 1 and running.seconds_left(now) > SpecRules.free_seconds(state):
+		_crew(info, id, state)
 	if state.account.tutorial_done:
 		var extras: HBoxContainer = UiKit.row()
 		if SpecRules.is_open(building, state):
@@ -154,6 +157,27 @@ func _draw_building(id: String) -> void:
 		upgrade.disabled = not error.is_empty()
 		actions.add_child(upgrade)
 	_close_button()
+
+
+## Số thợ cùng làm việc này, đặt ngang tên công trình (S23): thêm thợ rảnh cho nhanh, bớt để làm việc khác.
+func _crew(info: VBoxContainer, id: String, state: IslandState) -> void:
+	var title: Label = info.get_child(0)
+	var line: HBoxContainer = UiKit.row()
+	title.reparent(line)
+	UiKit.trimmed(title)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var count: int = state.work_crews.get(id, 1)
+	line.add_child(UiKit.image(Art.hud("build"), 40))
+	var less: Button = UiKit.symbol_button("−", "ui.crew.less", Session.send.bind(WorkRules.CREW, id, "count=%d" % (count - 1)))
+	less.disabled = count <= 1
+	line.add_child(less)
+	line.add_child(UiKit.label(str(count), "HeadingLabel"))
+	var more: Button = UiKit.symbol_button("+", "ui.crew.more", Session.send.bind(WorkRules.CREW, id, "count=%d" % (count + 1)))
+	more.disabled = not WorkRules.can_join(id, state)
+	line.add_child(more)
+	line.add_child(UiKit.label("×" + I18n.decimal(WorkRules.crew_speed(count) / 100.0), "NumberLabel"))
+	info.add_child(line)
+	info.move_child(line, 0)
 
 
 func _spec_button(building: BuildingState, state: IslandState) -> Button:

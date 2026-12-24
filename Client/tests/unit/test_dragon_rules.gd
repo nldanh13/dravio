@@ -59,6 +59,13 @@ func test_helpers() -> void:
 	dragon.energy = 26
 	job.end_at = NOW + 100000
 	equal(WorkRules.end_with(job, dragon, NOW, state), NOW + 100000 - 3600 * builder / 10000, "one hour of help")
+	state.jobs.assign([job])
+	state.account.builders_owned = 2
+	check(WorkRules.can_join(job.target_id, state), "a free builder can join")
+	state.work_crews[job.target_id] = 2
+	equal([state.busy_builders(), state.free_builders(), WorkRules.crew_speed(2)], [2, 0, 165])
+	check(not WorkRules.can_join(job.target_id, state), "nobody is free")
+	state.jobs.clear()
 	dragon.age = DragonState.Age.BABY
 	equal(WorkRules.block(dragon, true), "ui.work.young")
 	check(WorkRules.candidates(farm.id, state).size() == state.dragons.size(), "everyone on the island is listed")

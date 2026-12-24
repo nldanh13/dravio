@@ -212,7 +212,7 @@ internal sealed class Island : IDisposable
         Unique("công trình", s.Buildings.Select(b => b.Id));
         Unique("trang bị", s.Gear.Select(g => g.Id));
         Unique("thư", s.Mail.Select(m => m.Id));
-        if (s.BuildJobCount > s.Account.BuildersOwned) Bad("Số việc xây vượt số thợ", $"{s.BuildJobCount}/{s.Account.BuildersOwned}");
+        if (s.BusyBuilders > s.Account.BuildersOwned) Bad("Số việc xây vượt số thợ", $"{s.BusyBuilders}/{s.Account.BuildersOwned}");
         if (s.OwnedCount + s.IncubatingCount > Rules.OwnedCap(s.Account.HqLevel)) Bad("Vượt sức chứa sở hữu", s.OwnedCount.ToString());
         if (s.ActiveCap > 0 && s.Dragons.Count > s.ActiveCap) Bad("Vượt đàn hoạt động", $"{s.Dragons.Count}/{s.ActiveCap}");
         if (before == null) return;

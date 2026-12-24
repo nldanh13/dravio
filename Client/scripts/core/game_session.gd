@@ -25,7 +25,7 @@ const ENDPOINTS: Array[String] = [
 	ExpeditionRules.PREVIEW, ExpeditionRules.START, ExpeditionRules.RECALL,
 	CoreRules.TEND, CoreRules.SHELTER, CoreRules.DEFEND,
 	BuildRules.CANCEL, BuildRules.MOVE, BuildRules.QUEUE, BuildRules.UNQUEUE, BuildRules.RAISE,
-	WorkRules.ASSIGN, WorkRules.HELP, WorkRules.REST, WorkRules.RENAME,
+	WorkRules.ASSIGN, WorkRules.HELP, WorkRules.CREW, WorkRules.REST, WorkRules.RENAME,
 	SpecRules.CHOOSE, SpecRules.CANCEL, SpecRules.FINISH,
 ]
 const RETRY_SECONDS: Array[float] = [2.0, 4.0, 8.0]

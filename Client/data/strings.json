@@ -2343,6 +2343,14 @@
   "Chế tạo",
   "Craft"
  ],
+ "ui.crew.less": [
+  "Bớt một thợ",
+  "One builder fewer"
+ ],
+ "ui.crew.more": [
+  "Thêm một thợ",
+  "One more builder"
+ ],
  "ui.del.1.a": [
   "Đảo và mọi công trình",
   "Your island and all buildings"

@@ -182,6 +182,7 @@ namespace Dravio.IslandServer
                         {
                             Settle(engine, _now, settled);
                             _island.Research.Refresh(_island);
+                            _island.Work.Advance(_island, _now); // helpers of the finished step leave before the next one starts
                             _island.Builds.Advance(_island, _now);
                         }
                     }

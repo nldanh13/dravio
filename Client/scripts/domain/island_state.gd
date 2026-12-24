@@ -41,6 +41,8 @@ var specs: Dictionary[String, BuildingSpec] = {}
 var work_posts: Dictionary[String, WorkPost] = {}
 ## Việc xây đang có rồng giúp, theo mã công trình.
 var work_projects: Dictionary[String, WorkPost] = {}
+## Số thợ ở việc xây có hơn một thợ, theo mã công trình.
+var work_crews: Dictionary[String, int] = {}
 ## Bụi cây, cây đổ và đá trên đảo, theo mã.
 var wild: Dictionary[String, ObstacleState] = {}
 ## Đường người chơi tự lát: thời đại của vật liệu theo ô.
@@ -145,7 +147,7 @@ func busy_builders() -> int:
 	var count: int = 0
 	for job: JobState in jobs:
 		if job.is_construction():
-			count += 1
+			count += work_crews.get(job.target_id, 1)
 	return count
 
 
