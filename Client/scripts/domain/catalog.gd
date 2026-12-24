@@ -199,6 +199,8 @@ var road_prices: Array[int] = []
 var decorations: Array[DecorKind] = []
 var evolutions: Array[Evolution] = []
 var _evolutions: Dictionary[String, Evolution] = {}
+## Hình của từng kiểu gen ngoại hình theo loài, [GeneLook] đọc.
+var phenotypes: Dictionary = {}
 ## Hằng số luật ấp, lai, kỹ năng, trang bị. Các lớp *Rules đọc, màn hình không đọc thẳng.
 var rules: Dictionary = {}
 var _species: Dictionary[String, Species] = {}
@@ -277,6 +279,7 @@ func _init() -> void:
 			series.steps.append(step)
 		achievements.append(series)
 	rules = root["rules"]
+	phenotypes = root["phenotypes"]
 	for row: Dictionary in root["quests"]:
 		var quest: Quest = Quest.new()
 		quest.id = str(row["id"])

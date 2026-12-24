@@ -58,6 +58,14 @@ const quests = [
   quest('weekly', materials.id, materials.trigger, materials.threshold, materials.reward),
 ];
 const stages = data('pve_stages').filter(isP1), details = new Map(data('item_details').map(d => [d.id, d]));
+// Kiểu vẽ của từng hoa văn: 1 chấm, 2 sọc, 3 gợn, 4 mạch rẽ.
+const MOTIFS = Object.fromEntries([
+  ['đốm rêu', 'chấm nấm', 'đốm sao', 'bông tuyết', 'sương đốm', 'bọt sóng', 'đốm vực sâu'],
+  ['vệt than', 'sọc cát', 'vằn tối', 'vệt lông', 'dải mây', 'vân gỗ', 'tia sáng', 'tia nắng'],
+  ['gợn nước', 'gợn sóng', 'vòng gió', 'quầng bình minh', 'lưỡi trăng', 'viền hoàng hôn'],
+  ['gân lá', 'nhánh dương xỉ', 'tia sét', 'vết nứt đá', 'mạch quặng', 'rãnh nham', 'vân băng', 'vân băng biển', 'nhánh san hô'],
+].flatMap((names, i) => names.map(name => [name, i + 1])));
+const temper = data('genome_expression_rules').personality, tempers = ['calm_calm', 'calm_active', 'active_active'];
 const gear = data('equipment_rules'), genetics = data('genetics_rules'), eggs = data('egg_storage_rules');
 const feeding = data('biology_rules').auto_feed;
 const progression = data('progression_rules'), learning = data('skill_learning_rules');
@@ -147,6 +155,11 @@ const catalog = {
       // Dự báo lúc lai: độ lệch quanh trung bình bố mẹ và tổng tiềm năng tối đa theo độ hiếm.
       sigma: genetics.polygenic_sigma, budgets: genetics.potential_budgets,
     },
+    // Tính cách chỉ đổi cách rồng cư xử trên đảo, theo thứ tự calm_calm, calm_active, active_active.
+    personality: {
+      idle: tempers.map(t => { const a = temper.activity[t]; return [a.walk, a.rest, a.observe, a.signature]; }),
+      social: tempers.map(t => temper.sociability[t].social_attempt_probability),
+    },
     skills: { learned_max: learning.learned_max, slot_unlocks: learning.slot_unlocks, teaching: {
       level: learning.teaching.teacher_min_skill_level, gold: learning.teaching.gold_base, eras: learning.teaching.era_multipliers,
     } },
@@ -182,6 +195,17 @@ const catalog = {
       gains: { hp: e.stat_bonus_pct.hp, atk: e.stat_bonus_pct.atk, def: e.stat_bonus_pct.def }, tint: look.palette.base, accent: look.palette.accent,
     };
   }),
+  // Gen ngoại hình vẽ lên thân rồng: độ lệch màu của bảng B so với bảng A, vì model tô theo chân dung chứ không theo mã màu này.
+  phenotypes: Object.fromEntries(source('species_phenotypes.json').map(({ id, loci: l }) => {
+    if (!MOTIFS[l.pattern_a.variant.motif] || l.pattern_b.variant.motif !== l.pattern_a.variant.motif) throw Error('Motif of ' + id);
+    return [id, {
+      base: [l.base_color.palette_a.hex, l.base_color.palette_b.hex], second: [l.secondary_color.palette_a.hex, l.secondary_color.palette_b.hex],
+      base_share: l.base_color.heterozygous.coverage[1], second_share: l.secondary_color.heterozygous.coverage[1],
+      eye: l.eye_color.variant.hex, motif: MOTIFS[l.pattern_a.variant.motif], flanks: l.pattern_a.variant.coverage, ends: l.pattern_b.variant.coverage,
+      edge: l.scale_b.variant.accent_color, edge_width: l.scale_b.variant.edge_width_ratio,
+      horn: l.horn.variant.length_multiplier, tail: l.tail.variant.tip_scale, glow: l.vfx.variant.color, glow_power: l.vfx.variant.emission,
+    }];
+  })),
   land: data('island_expansions').map(e => ({ grid: e.grid[0], hq: e.unlock_hq, seconds: e.seconds, cost: e.cost })),
   // Thẻ Hành trình đầu tiên. Bước 10 là P2 nên máy chủ đổi thành Nhà chính 4, cùng phần thưởng (S04 §5).
   journey: data('tutorial_steps').filter(s => s.section === 'first_journey').map(s => {
