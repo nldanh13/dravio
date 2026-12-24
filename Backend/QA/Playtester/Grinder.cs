@@ -38,6 +38,7 @@ internal static class Grinder
             string blocker = null, longest = null;
             double run = 0, longestRun = 0;
             int midnights = 0, bred = 0, hatched = 1, battles = 0, wins = 0, claims = 0, crafted = 0;
+            int cleared = 0, regrown = 0;
 
             r.Line("| Ngày | Nhà chính | Rồng (đảo + bảo tồn) | Trứng | Vàng | Thức ăn | Gỗ | Đá | Tinh thể | PvE | Chặn nâng nhà chính |");
             r.Line("|---|---|---|---|---|---|---|---|---|---|---|");
@@ -93,6 +94,13 @@ internal static class Grinder
                     me.Do("UI_island_harvest_all");
                 if (me.S.Dragons.Count > 0 && !me.S.Quests.Daily.ContainsKey(DragonPresenter.VisitEndpoint))
                     me.Do(DragonPresenter.VisitEndpoint, me.S.Dragons[0].Id);
+                var idle = me.S.Wild.Items.FirstOrDefault(o => o.Value.ClearAt == 0).Key;
+                if (idle != null && me.S.Balance("gold") >= 5000 && me.Do(JourneyPresenter.Tree, idle).Accepted)
+                {
+                    cleared++;
+                    // Thirteen stand there at first; higher numbers have grown back.
+                    if (int.Parse(idle[2..]) > 13) regrown++;
+                }
                 if (JourneyPresenter.Current(me.S)?.Number == 2 && me.S.Balance("gold") >= 50 &&
                     JourneyPresenter.StarterAction(me.S) is string action) me.Do(action);
                 claims += Moves.Claim(me);
@@ -187,6 +195,7 @@ internal static class Grinder
                 Directory.CreateDirectory(output);
                 File.WriteAllText(Path.Combine(output, "grinder.csv"), csv.ToString());
                 Walls(r, stages);
+                r.Check(cleared >= 13 && regrown > 0, $"Dọn {cleared} chướng ngại, trong đó {regrown} cái mọc lại sau");
                 Gaps(r, me, dailyDone);
             }
         }

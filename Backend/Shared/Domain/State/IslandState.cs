@@ -256,6 +256,7 @@ namespace Dravio.Domain.State
         public ResearchState Research { get; internal set; } = new ResearchState();
         public Specializations Specs { get; internal set; } = new Specializations();
         public Workforce Work { get; internal set; } = new Workforce();
+        public Obstacles Wild { get; internal set; } = new Obstacles();
         public AutoFeed Feeding { get; internal set; } = new AutoFeed();
         public BuildQueue Builds { get; internal set; } = new BuildQueue();
         public readonly Dictionary<string, long> Balances = new Dictionary<string, long>(StringComparer.Ordinal);

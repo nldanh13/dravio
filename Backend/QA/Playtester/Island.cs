@@ -237,6 +237,24 @@ internal sealed class Island : IDisposable
                 Bad("OBS_002 completed before deadline", after.Now.ToString());
             gold["wood"] = gold.GetValueOrDefault("wood") + 100;
         }
+        // Obstacles: gold when the clearing starts, the promised resource once its time is up.
+        foreach (var (id, o) in before.State.Wild.Items)
+        {
+            var def = ObstacleCatalog.Get(o.TypeId);
+            bool there = s.Wild.Items.TryGetValue(id, out var later);
+            if (there && o.ClearAt == 0 && later.ClearAt != 0)
+            {
+                if (!fresh || later.ClearAt != after.Now + def.Seconds) Bad("Dọn chướng ngại sai giờ", id);
+                double era = ObstacleCatalog.EraMultiplier[ResearchState.Era(s.Account.HqLevel) - 1];
+                if (later.Reward != (long)(def.Amount * era)) Bad("Dọn chướng ngại sai thưởng", $"{id}: {later.Reward}");
+                gold["gold"] = gold.GetValueOrDefault("gold") - (long)(def.Gold * era);
+            }
+            if (there) continue;
+            if (o.ClearAt == 0 || o.ClearAt > after.Now) Bad("Chướng ngại biến mất khi chưa dọn xong", id);
+            gold[def.Resource] = gold.GetValueOrDefault(def.Resource) + o.Reward;
+        }
+        if (s.Wild.Items.Values.Sum(o => ObstacleCatalog.Get(o.TypeId).Size * ObstacleCatalog.Get(o.TypeId).Size) > ObstacleCatalog.CellCap)
+            Bad("Quá nhiều chướng ngại", s.Wild.Items.Count.ToString());
         // Meals the herd took by itself carry no receipt. Fullness says how much must have been eaten and how much can have been.
         long eaten = before.State.Balance("food") + gold.GetValueOrDefault("food") - s.Balance("food");
         if (eaten > 0 && before.State.Account.TutorialDone && before.State.Feeding.Enabled)

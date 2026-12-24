@@ -9979,6 +9979,83 @@
    }
   }
  ],
+ "obstacles": [
+  {
+   "id": "OBS_001",
+   "size": 1,
+   "gold": 50,
+   "seconds": 30,
+   "resource": "food",
+   "amount": 80,
+   "era_factors": [
+    1,
+    2,
+    4.5,
+    17,
+    53
+   ]
+  },
+  {
+   "id": "OBS_002",
+   "size": 1,
+   "gold": 50,
+   "seconds": 30,
+   "resource": "wood",
+   "amount": 100,
+   "era_factors": [
+    1,
+    2,
+    4.5,
+    17,
+    53
+   ]
+  },
+  {
+   "id": "OBS_003",
+   "size": 2,
+   "gold": 150,
+   "seconds": 120,
+   "resource": "wood",
+   "amount": 350,
+   "era_factors": [
+    1,
+    2,
+    4.5,
+    17,
+    53
+   ]
+  },
+  {
+   "id": "OBS_004",
+   "size": 2,
+   "gold": 150,
+   "seconds": 120,
+   "resource": "stone",
+   "amount": 280,
+   "era_factors": [
+    1,
+    2,
+    4.5,
+    17,
+    53
+   ]
+  },
+  {
+   "id": "OBS_005",
+   "size": 3,
+   "gold": 400,
+   "seconds": 300,
+   "resource": "stone",
+   "amount": 800,
+   "era_factors": [
+    1,
+    2,
+    4.5,
+    17,
+    53
+   ]
+  }
+ ],
  "journey": [
   {
    "id": "TUT_017",

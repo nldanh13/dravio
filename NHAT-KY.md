@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Bụi rậm, cây đổ và đá trên đảo
+
+- Sau bài "Lát 5 ô đường, dọn cây đổ" của Hành trình đầu tiên, đảo hiện 5 bụi rậm, 5 cây đổ và 3 đá lớn (D03-Detail §2). Chạm vào để dọn: tốn vàng, 30 giây tới 5 phút, nhận thức ăn, gỗ hoặc đá. Không cần thợ, dọn nhiều cái cùng lúc được.
+- Cứ 12 tới 48 giờ mọc lại một thứ ở ô trống cách công trình và đường ít nhất một ô, không bao giờ quá 30 ô. Giá và phần nhận nhân theo thời đại; phần nhận chốt lúc bắt đầu dọn.
+- Mọi số sinh từ GameData bằng `Backend/Shared/tools/generate-obstacles.mjs`; riêng tỉ lệ từng loại khi mọc lại lấy từ D03-Detail §2.2. Bản lưu lên phiên bản 11 khi có chướng ngại.
+- Chưa làm: mở rộng đảo, tự lát đường ở chỗ mình chọn.
+
 ## 24/12/2026 · Đàn rồng tự ăn
 
 - Rồng trên đảo tự ăn khi độ no dưới 25, ăn tới 75, đúng giờ cả lúc đi vắng (D06-Detail §2.4). Bật sẵn cho mọi đảo. Mỗi điểm no tốn 1, 2 hoặc 3 thức ăn theo tuổi, như cho ăn tay.

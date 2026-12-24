@@ -192,6 +192,24 @@ func test_first_journey() -> void:
 	check(JourneyRules.current(state) == null, "the journey ends")
 
 
+func test_obstacles() -> void:
+	var state: IslandState = _state()
+	state.account.hq_level = 10
+	var rock: ObstacleState = ObstacleState.new()
+	rock.id = "OB1"
+	rock.type_id = "OBS_004"
+	rock.cell = Vector2i(20, 20)
+	state.wild[rock.id] = rock
+	equal([ObstacleRules.gold(Catalog.p1().obstacle(rock.type_id), state), ObstacleRules.reward(rock, state)], [675, 1260])
+	check(ObstacleRules.covers(state, Rect2i(21, 21, 3, 3)) and not ObstacleRules.covers(state, Rect2i(22, 20, 3, 3)), "two cells wide")
+	var after: IslandState = _state()
+	equal(ObstacleRules.collected(state, after).size(), 0, "nobody was clearing it")
+	rock.clear_at = 5
+	rock.reward = 280
+	equal(ObstacleRules.reward(rock, state), 280, "fixed when the clearing starts")
+	equal(ObstacleRules.collected(state, after), {"stone": 280})
+
+
 func test_quest_periods_end_at_utc_midnight() -> void:
 	# 2026-12-24 04:00 UTC là thứ Năm.
 	var now: int = 1_798_084_800
