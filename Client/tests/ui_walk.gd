@@ -2281,6 +2281,8 @@ func _storm() -> void:
 	await _until(func() -> bool: return _core_phase() == CoreRules.Phase.STORM, "No storm came", 25)
 	await _wait(2.0)
 	await _shot("storm_island")
+	if AudioManager._sea.stream != AudioManager._music_stream("storm"):
+		_fail("The wind should be heard while the storm rages")
 	if _todo_item(TodoRules.Kind.STORM) == null:
 		_fail("The storm should be the first thing to do")
 	Router.open("core")
@@ -2315,6 +2317,8 @@ func _expedition() -> void:
 	await _press_named(I18n.t("ui.hud.main.world"))
 	await _wait(0.4)
 	await _shot("world_map")
+	if AudioManager.current_track() != "explore":
+		_fail("The map should have its own music")
 	var trip: WorldState.Flight = Session.state.world.last_return
 	if trip == null or trip.stage_id != ExpeditionRules.GUARDS["POI_020"] or trip.battle == null:
 		_fail("Yesterday's practice fight should be the latest return, with its replay")
@@ -2330,6 +2334,8 @@ func _expedition() -> void:
 	await _wait(0.2)
 	await _press(I18n.t("ui.btn.close"))
 	await _wait(0.2)
+	if AudioManager.current_track() != "explore":
+		_fail("The map should have its own music again after a battle")
 	await _press(I18n.t("ui.world.tab.place"))
 	# Bản đồ kéo được, và nút Về bến đưa về chỗ cũ.
 	var map: WorldMap = _find(func(node: Node) -> bool: return node is WorldMap)
