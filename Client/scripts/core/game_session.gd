@@ -24,7 +24,7 @@ const ENDPOINTS: Array[String] = [
 	ResearchRules.START, ResearchRules.QUEUE, ResearchRules.CANCEL, ResearchRules.UNQUEUE, ResearchRules.FINISH,
 	ExpeditionRules.PREVIEW, ExpeditionRules.START, ExpeditionRules.RECALL,
 	CoreRules.TEND, CoreRules.SHELTER, CoreRules.DEFEND,
-	BuildRules.QUEUE, BuildRules.UNQUEUE, BuildRules.RAISE,
+	BuildRules.CANCEL, BuildRules.MOVE, BuildRules.QUEUE, BuildRules.UNQUEUE, BuildRules.RAISE,
 	SpecRules.CHOOSE, SpecRules.CANCEL, SpecRules.FINISH,
 ]
 const RETRY_SECONDS: Array[float] = [2.0, 4.0, 8.0]

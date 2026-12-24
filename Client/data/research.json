@@ -1090,11 +1090,21 @@
    "branch": "economy",
    "era": 3,
    "unlock_hq": 10,
-   "playable": false,
+   "playable": true,
    "prerequisites": {
     "TEC_014": 1
    },
-   "effects": [],
+   "effects": [
+    {
+     "stat": "gather_speed",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    }
+   ],
    "levels": [
     {
      "cost": {
@@ -1416,11 +1426,21 @@
    "branch": "economy",
    "era": 4,
    "unlock_hq": 18,
-   "playable": false,
+   "playable": true,
    "prerequisites": {
     "TEC_024": 2
    },
-   "effects": [],
+   "effects": [
+    {
+     "stat": "build_speed",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    }
+   ],
    "levels": [
     {
      "cost": {
@@ -1656,11 +1676,57 @@
    "branch": "economy",
    "era": 5,
    "unlock_hq": 25,
-   "playable": false,
+   "playable": true,
    "prerequisites": {
     "TEC_034": 2
    },
-   "effects": [],
+   "effects": [
+    {
+     "stat": "gold_production",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    },
+    {
+     "stat": "food_production",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    },
+    {
+     "stat": "wood_production",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    },
+    {
+     "stat": "stone_production",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    },
+    {
+     "stat": "crystal_production",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    }
+   ],
    "levels": [
     {
      "cost": {

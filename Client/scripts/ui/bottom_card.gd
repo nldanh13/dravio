@@ -3,6 +3,7 @@ extends PanelContainer
 ## Thẻ nhanh ở cạnh dưới cho công trình, rồng và lúc chọn chỗ xây.
 
 signal closed
+signal move_wanted(id: String)
 
 var _content: HBoxContainer
 var _tick: Timer
@@ -43,8 +44,8 @@ func show_dragon(id: String) -> void:
 	_open(_draw_dragon.bind(id))
 
 
-func show_placement(def: Catalog.Building, confirm: Callable) -> void:
-	_open(_draw_placement.bind(def, confirm))
+func show_placement(def: Catalog.Building, confirm: Callable, moving: bool = false) -> void:
+	_open(_draw_placement.bind(def, confirm, moving))
 
 
 func redraw() -> void:
@@ -82,8 +83,12 @@ func _draw_building(id: String) -> void:
 	var now: int = Session.server_now()
 	_content.add_child(UiKit.image(Art.building(def.id), 130))
 	var info: VBoxContainer = _info(I18n.t("ui.bld.title", {"name": I18n.name_of(def.name), "n": str(building.level)}))
-	if SpecRules.is_open(building, state):
-		info.add_child(_spec_button(building, state))
+	if state.account.tutorial_done:
+		var extras: HBoxContainer = UiKit.row()
+		if SpecRules.is_open(building, state):
+			extras.add_child(_spec_button(building, state))
+		extras.add_child(UiKit.button(I18n.t("ui.godot.move"), move_wanted.emit.bind(id)))
+		info.add_child(extras)
 	var job: JobState = state.construction_job(id)
 	if building.is_producer():
 		var have: int = building.buffer_at(now)
@@ -98,7 +103,11 @@ func _draw_building(id: String) -> void:
 	if job != null:
 		var left: int = job.seconds_left(now)
 		var span: int = maxi(1, job.end_at - job.start_at)
-		info.add_child(UiKit.bar(1.0 - float(left) / span, I18n.t("ui.godot.time_left", {"t": I18n.countdown(left)})))
+		var progress: HBoxContainer = UiKit.row()
+		progress.add_child(UiKit.bar(1.0 - float(left) / span, I18n.t("ui.godot.time_left", {"t": I18n.countdown(left)})))
+		if not free_end and state.account.tutorial_done:
+			progress.add_child(UiKit.button(I18n.t("ui.bld.cancel"), Router.open.bind("cancel_build", {"id": id})))
+		info.add_child(progress)
 		_tick.start(1.0)
 	# Sắp xong thì nút chính là Xong; xong rồi nâng tiếp nên chưa cần xếp hàng.
 	var line_up: bool = BuildRules.has_queue(state) and not free_end and (error == "BUSY" or error == "NO_BUILDER")
@@ -137,7 +146,6 @@ func _spec_button(building: BuildingState, state: IslandState) -> Button:
 	var current: String = SpecRules.current(building.id, state)
 	var text: String = I18n.t("ui.spec.pick") if current.is_empty() else SpecRules.name_of(current)
 	var node: Button = UiKit.button(text, Router.open.bind("specialize", {"id": building.id}))
-	node.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	return node
 
 
@@ -176,14 +184,14 @@ func _draw_dragon(id: String) -> void:
 	_close_button()
 
 
-func _draw_placement(def: Catalog.Building, confirm: Callable) -> void:
+func _draw_placement(def: Catalog.Building, confirm: Callable, moving: bool) -> void:
 	_content.add_child(UiKit.image(Art.building(def.id), 110))
 	var info: VBoxContainer = _info(I18n.name_of(def.name))
-	info.add_child(UiKit.label(I18n.t("ui.godot.place_hint", {"name": I18n.name_of(def.name)}), "SoftLabel"))
+	info.add_child(UiKit.paragraph(I18n.t("ui.godot.move_hint" if moving else "ui.godot.place_hint", {"name": I18n.name_of(def.name)}), "SoftLabel", 300))
 	var actions: HBoxContainer = UiKit.row()
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	actions.add_child(UiKit.button(I18n.t("ui.btn.cancel"), close))
-	actions.add_child(UiKit.button(I18n.t("ui.catalog.build"), confirm, "PrimaryButton"))
+	actions.add_child(UiKit.button(I18n.t("ui.place.confirm" if moving else "ui.catalog.build"), confirm, "PrimaryButton"))
 	for button: Control in actions.get_children():
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_content.add_child(actions)

@@ -177,6 +177,10 @@ internal static class ExpeditionTests
             s.Dragon(a).Level = 5; // small enough for the load, not the site, to be the limit
             Preview(first, "gather", a);
             long plain = reply.State.World.Preview.Cargo;
+            long slow = reply.State.World.Preview.RateTenths;
+            s.Research.Levels["TEC_024"] = 3; // gathering +15%
+            Preview(first, "gather", a);
+            Require(reply.State.World.Preview.RateTenths == slow * 115 / 100 && reply.State.World.Preview.Cargo == plain, "gathering research");
             s.Research.Levels["TEC_012"] = 3; // cargo +15%
             Preview(first, "gather", a);
             Require(plain > 0 && reply.State.World.Preview.Cargo == plain * 115 / 100, "cargo research");

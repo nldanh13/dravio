@@ -4,7 +4,7 @@ export const APPLIED = [
   'food_production', 'gold_production', 'wood_production', 'stone_production', 'crystal_production',
   'build_speed', 'production_buffer', 'dragon_attack', 'dragon_defense', 'research_slots',
   'hunger_decay', 'energy_recovery', 'hatch_slots', 'hatch_speed', 'growth_speed', 'element_resistance', 'expedition_cargo', 'build_queue_slots',
-  'building_specialization',
+  'building_specialization', 'gather_speed',
 ];
 
 // Same rule for specializations. Nobody can take resources from an island yet, so storage protection

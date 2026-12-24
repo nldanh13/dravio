@@ -28,6 +28,10 @@ var _tutorial: TutorialPanel = TutorialPanel.new()
 var _notice: Notice = Notice.new()
 var _bubble_timer: Timer = Timer.new()
 var _placing: Catalog.Building
+## Công trình đang dời; rỗng khi đặt công trình mới.
+var _moving: String = ""
+## Ô của Tổ rồng lúc xếp chỗ cho đàn.
+var _nest_cell: Vector2i = Vector2i(-1, -1)
 var _ghost: Node3D
 var _ghost_cell: Vector2i
 var _hatched: CommandReceipt
@@ -52,6 +56,7 @@ func _ready() -> void:
 	add_child(_storm_timer)
 	_tutorial.act.connect(_send_step)
 	_card.closed.connect(_on_card_closed)
+	_card.move_wanted.connect(_start_moving)
 	_camera.target_tapped.connect(_on_target)
 	_camera.ground_tapped.connect(_on_ground)
 	_camera.moved.connect(_on_camera_moved)
@@ -72,6 +77,7 @@ func _ready() -> void:
 	Router.register("world", WorldScreen.new)
 	Router.register("queue", BuildQueueScreen.new)
 	Router.register("specialize", SpecScreen.new)
+	Router.register("cancel_build", CancelBuildScreen.new)
 	Router.register("core", CoreScreen.new)
 	Router.register("expedition", ExpeditionScreen.new)
 	Router.register("bag", BagScreen.new)
@@ -171,6 +177,8 @@ func _sync_buildings(state: IslandState) -> void:
 			var view: BuildingView = BuildingView.new(building)
 			_buildings[building.id] = view
 			_objects.add_child(view)
+		elif building.id != _moving:
+			_buildings[building.id].place(Vector2i(building.x, building.y))
 	_refresh_buildings()
 
 
@@ -212,6 +220,13 @@ func _sync_dragons(state: IslandState) -> void:
 			_dragons[id].queue_free()
 			_dragons.erase(id)
 	var nest: BuildingState = state.building_of_type(IslandState.NEST)
+	var cell: Vector2i = Vector2i(nest.x, nest.y) if nest != null else _nest_cell
+	if cell != _nest_cell:
+		# Tổ dời chỗ thì cả đàn về quanh tổ mới.
+		for id: String in _dragons:
+			_dragons[id].queue_free()
+		_dragons.clear()
+		_nest_cell = cell
 	for i: int in state.dragons.size():
 		var dragon: DragonState = state.dragons[i]
 		# Rồng đi xa thì không còn trên đảo.
@@ -332,7 +347,7 @@ func _on_ground(cell: Vector2i) -> void:
 		_card.close()
 		return
 	var origin: Vector2i = cell - Vector2i.ONE * (_placing.footprint / 2)
-	if BuildRules.can_place(_placing, origin, Session.state):
+	if BuildRules.can_place(_placing, origin, Session.state, _moving):
 		_move_ghost(origin)
 	else:
 		_notice.say(I18n.error_text("CELL_OCCUPIED"))
@@ -383,6 +398,19 @@ func _start_placing(def: Catalog.Building) -> void:
 	if cell.x < 0:
 		_notice.say(I18n.t("ui.godot.no_room"))
 		return
+	_begin_placing(def, cell)
+	_card.show_placement(def, _confirm_placing)
+
+
+func _start_moving(id: String) -> void:
+	var building: BuildingState = Session.state.building(id)
+	_card.close()
+	_moving = id
+	_begin_placing(Catalog.p1().building(building.type_id), Vector2i(building.x, building.y))
+	_card.show_placement(_placing, _confirm_placing, true)
+
+
+func _begin_placing(def: Catalog.Building, cell: Vector2i) -> void:
 	_placing = def
 	_terrain.set_placing(true)
 	_ghost = Node3D.new()
@@ -391,15 +419,22 @@ func _start_placing(def: Catalog.Building) -> void:
 	_move_ghost(cell)
 	_camera.focus_on(_ghost.position)
 	_hud.set_bottom_visible(false)
-	_card.show_placement(def, _confirm_placing)
 
 
 func _move_ghost(cell: Vector2i) -> void:
 	_ghost_cell = cell
 	_ghost.position = Vector3(cell.x + _placing.footprint / 2.0, 0.05, -(cell.y + _placing.footprint / 2.0))
+	if not _moving.is_empty():
+		_buildings[_moving].place(cell)
 
 
 func _confirm_placing() -> void:
+	if not _moving.is_empty():
+		if Session.send(BuildRules.MOVE, _moving, BuildRules.move_payload(_ghost_cell)):
+			# Giữ hình ở chỗ mới trong lúc chờ; bản đảo kế tiếp của máy chủ quyết định.
+			_moving = ""
+			_card.close()
+		return
 	if Session.send(BuildRules.BUILD, "", BuildRules.build_payload(_placing, _ghost_cell)):
 		_card.close()
 
@@ -410,6 +445,10 @@ func _on_card_closed() -> void:
 		_ghost.queue_free()
 		_ghost = null
 		_terrain.set_placing(false)
+		if not _moving.is_empty():
+			var building: BuildingState = Session.state.building(_moving)
+			_buildings[_moving].place(Vector2i(building.x, building.y))
+			_moving = ""
 	_hud.set_bottom_visible(true)
 
 
@@ -457,6 +496,7 @@ func _make_reveal() -> Control:
 
 
 func _on_rejected(code: String) -> void:
+	_sync_buildings(Session.state)
 	_notice.say(I18n.error_text(code), 3.0)
 
 

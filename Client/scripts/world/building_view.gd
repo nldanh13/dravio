@@ -28,7 +28,11 @@ func _init(state: BuildingState) -> void:
 	type_id = state.type_id
 	var def: Catalog.Building = Catalog.p1().building(type_id)
 	_footprint = float(def.footprint if def != null else 3)
-	position = Vector3(state.x + _footprint / 2, 0, -(state.y + _footprint / 2))
+	place(Vector2i(state.x, state.y))
+
+
+func place(cell: Vector2i) -> void:
+	position = Vector3(cell.x + _footprint / 2, 0, -(cell.y + _footprint / 2))
 
 
 func _ready() -> void:

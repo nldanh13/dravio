@@ -5,6 +5,8 @@ extends RefCounted
 const BUILD: String = "UI_building_build"
 const UPGRADE: String = "UI_building_upgrade"
 const COLLECT: String = "UI_building_collect"
+const CANCEL: String = "UI_building_cancel"
+const MOVE: String = "building.move"
 const QUEUE: String = "build.queue"
 const UNQUEUE: String = "build.unqueue"
 const RAISE: String = "build.raise"
@@ -84,17 +86,33 @@ static func build_payload(def: Catalog.Building, cell: Vector2i) -> String:
 	return "type=%s&x=%d&y=%d&rot=0" % [def.id, cell.x, cell.y]
 
 
-static func can_place(def: Catalog.Building, cell: Vector2i, state: IslandState) -> bool:
+## [param moving] là công trình đang dời nên không tự vướng chính nó.
+static func can_place(def: Catalog.Building, cell: Vector2i, state: IslandState, moving: String = "") -> bool:
 	var low: int = (Catalog.ISLAND_SIZE - Catalog.UNLOCKED_GRID) / 2
 	var area: Rect2i = Rect2i(cell, Vector2i.ONE * def.footprint)
 	if not Rect2i(low, low, Catalog.UNLOCKED_GRID, Catalog.UNLOCKED_GRID).encloses(area):
 		return false
 	for other: BuildingState in state.buildings:
+		if other.id == moving:
+			continue
 		var other_def: Catalog.Building = Catalog.p1().building(other.type_id)
 		var size: int = other_def.footprint if other_def != null else 3
 		if area.intersects(Rect2i(other.x, other.y, size, size)):
 			return false
 	return true
+
+
+## Hủy hoàn một nửa, làm tròn xuống.
+static func refund(job: JobState) -> Dictionary[String, int]:
+	var back: Dictionary[String, int] = {}
+	for resource: String in job.cost:
+		if job.cost[resource] > 1:
+			back[resource] = job.cost[resource] / 2
+	return back
+
+
+static func move_payload(cell: Vector2i) -> String:
+	return "x=%d&y=%d" % [cell.x, cell.y]
 
 
 ## Ô trống gần [param around] nhất, tìm theo vòng vuông nở dần; (-1, -1) nếu hết chỗ.

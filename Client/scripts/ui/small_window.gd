@@ -5,6 +5,8 @@ extends Control
 
 const WIDTH: float = 640.0
 
+## Tham số từ [method Router.open], có sẵn trước lần dựng đầu.
+var args: Dictionary = {}
 var _title_key: String
 var _column: VBoxContainer
 
