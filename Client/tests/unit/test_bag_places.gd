@@ -46,3 +46,23 @@ static func _island(hq: int) -> IslandState:
 	state.account.hq_level = hq
 	state.account.tutorial_done = true
 	return state
+
+
+func test_new_items_are_marked_once() -> void:
+	SeenItems._path = "user://seen_items_test.cfg"
+	DirAccess.remove_absolute(SeenItems._path)
+	var state: IslandState = IslandState.new()
+	state.account.uid = "one"
+	state.inventory["ITM_001"] = 2
+	equal(SeenItems.fresh(state).size(), 0, "an old bag starts without marks")
+	state.inventory["ITM_003"] = 1
+	equal(",".join(SeenItems.fresh(state).keys()), "ITM_003")
+	SeenItems.mark(state, "ITM_003")
+	equal(SeenItems.fresh(state).size(), 0, "seen")
+	state.account.uid = "two"
+	state.inventory.clear()
+	equal(SeenItems.fresh(state).size(), 0)
+	state.inventory["ITM_001"] = 1
+	equal(SeenItems.fresh(state).size(), 1, "each account has its own list")
+	DirAccess.remove_absolute(SeenItems._path)
+	SeenItems._path = SeenItems.PATH

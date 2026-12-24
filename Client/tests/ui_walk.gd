@@ -68,6 +68,11 @@ func _ready() -> void:
 		Router.clear()
 		await _wait(0.3)
 		await _team()
+	elif args.size() > 0 and args[0] == "keep":
+		await _wait(1.0)
+		Router.clear()
+		await _wait(0.3)
+		await _keepsakes()
 	elif args.size() > 0 and args[0] == "grow":
 		await _wait(1.0)
 		Router.clear()
@@ -1266,6 +1271,57 @@ func _herd() -> void:
 	await _wait(0.2)
 	await _press(I18n.t("ui.dlist.clear"))
 	filter.sort = "level"
+	Router.clear()
+
+
+## Đánh dấu một rồng yêu thích, thấy nó không thả được, rồi dọn hộp thư và xem chấm "Mới" trong túi.
+func _keepsakes() -> void:
+	var dragon: DragonState = Session.state.dragons[1]
+	Router.open("dragon", {"id": dragon.id})
+	await _wait(0.6)
+	await _press_named(I18n.t("ui.favorite.add"))
+	await _until(func() -> bool: return Session.state.favorites.has(dragon.id), "The star was not saved")
+	await _wait(0.3)
+	await _shot("keep_star")
+	await _press(I18n.t("ui.dprof.more"))
+	await _wait(0.3)
+	await _shot("keep_guard")
+	Router.clear()
+	await _wait(0.2)
+	Router.open("dragons")
+	await _wait(0.5)
+	await _shot("keep_list")
+	await _press_named(I18n.t("ui.favorite.tab", {"n": "1"}))
+	await _wait(0.3)
+	await _shot("keep_tab")
+	Router.clear()
+	Router.open("mail")
+	await _wait(0.5)
+	await _shot("keep_mail")
+	var waiting: int = Session.state.mail.size() - MailRules.claimed_count(Session.state)
+	await _press(I18n.t("ui.mail.tidy", {"n": str(MailRules.claimed_count(Session.state))}))
+	await _wait(0.3)
+	await _shot("keep_mail_ask")
+	await _press_dialog(I18n.t("ui.mail.tidy_ok"))
+	await _until(func() -> bool: return MailRules.claimed_count(Session.state) == 0, "The claimed letters stayed")
+	if Session.state.mail.size() != waiting:
+		_fail("A waiting letter was removed")
+	Router.clear()
+	Router.open("bag")
+	await _wait(0.4)
+	Router.clear()
+	# Quà trong thư là vật phẩm chưa từng có trong túi.
+	Router.open("mail")
+	await _wait(0.4)
+	await _press(I18n.t("ui.mail.claim_all"))
+	await _until(func() -> bool: return MailRules.unclaimed_count(Session.state, Session.server_now()) == 0, "The gift was not claimed")
+	await _wait(0.3)
+	Router.clear()
+	Router.open("bag")
+	await _wait(0.5)
+	if SeenItems.fresh(Session.state).is_empty():
+		_fail("The new item has no mark")
+	await _shot("keep_bag")
 	Router.clear()
 
 

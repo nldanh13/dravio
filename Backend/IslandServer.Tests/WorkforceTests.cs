@@ -743,6 +743,37 @@ internal static class WorkforceTests
         Require(node.Released && node.Name == "Gió" && node.ParentIds.SequenceEqual(new[] { "a", "c" }), "family tree remembers");
         Release("b", "NOT_OWNED");
 
+        // A star guards a dragon, and is written only while there is one.
+        void Star(string dragon, string on, string error = null) => p.Send(DragonHerd.FavoriteEndpoint, dragon, on, error);
+        Star("nobody", "on=1", "NOT_OWNED");
+        Star("c", "on=0", "TARGET_INVALID");
+        Star("c", null, "TARGET_INVALID");
+        Require(IslandSnapshotCodec.Encode(p.S)[4] < 33, "no star, old format");
+        Star("c", "on=1");
+        Star("c", "on=1", "TARGET_INVALID");
+        p.Reopen();
+        Require(p.S.Favorites.Single() == "c" && IslandSnapshotCodec.Encode(p.S)[4] == 33, "remembered");
+        Require(IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S)).Favorites.Contains("c"), "sent to the player");
+        p.S.Account.RepresentativeDragonId = "a";
+        Release("c", "ROSTER_MOVE_BLOCKED");
+        Star("c", "on=0");
+        Require(p.S.Favorites.Count == 0, "cleared");
+        p.S.Account.RepresentativeDragonId = "c";
+
+        // Tidying the mailbox never touches a gift still waiting.
+        p.S.Mail.Clear();
+        p.Send(Letters.TidyEndpoint, null, null, "NOT_READY");
+        MailState Letter(string id, long? claimed) => new MailState
+        {
+            Id = id, Kind = "reward", CreatedAt = Start, ClaimedAt = claimed,
+            Rewards = new[] { new QuestReward { Type = QuestReward.Kind.Resource, Id = "gold", Qty = 5 } }
+        };
+        p.S.Mail.Add(Letter("taken", Start));
+        p.S.Mail.Add(Letter("waiting", null));
+        p.Send(Letters.TidyEndpoint, null);
+        Require(p.S.Mail.Single().Id == "waiting", "the gift stays");
+        p.S.Mail.Clear();
+
         // From the 21st a day on, nothing is paid.
         DragonState New(string id)
         {

@@ -3,6 +3,8 @@ extends RefCounted
 
 const CLAIM: String = "UI_mail_claim"
 const CLAIM_ALL: String = "UI_mail_claim_all"
+## Xóa các thư đã nhận quà; thư còn quà không bao giờ bị xóa.
+const TIDY: String = "mail.delete_read"
 const TABS: Array[String] = ["reward", "notice"]
 
 
@@ -35,6 +37,10 @@ static func unclaimed_count(state: IslandState, now: int) -> int:
 		if not mail.rewards.is_empty() and mail.claimed_at < 0 and not expired(mail, now):
 			count += 1
 	return count
+
+
+static func claimed_count(state: IslandState) -> int:
+	return state.mail.filter(func(mail: MailState) -> bool: return mail.claimed_at >= 0).size()
 
 
 static func claim_all_payload(mails: Array[MailState]) -> String:

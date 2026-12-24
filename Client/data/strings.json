@@ -1107,6 +1107,10 @@
   "và {n} nguồn khác",
   "and {n} more"
  ],
+ "ui.bag.new": [
+  "Mới",
+  "New"
+ ],
  "ui.bag.owned": [
   "Đang có {n}",
   "You have {n}"
@@ -3519,6 +3523,22 @@
   "Thoát Wings to Light?",
   "Quit Wings to Light?"
  ],
+ "ui.favorite.add": [
+  "Đánh dấu yêu thích",
+  "Add to favourites"
+ ],
+ "ui.favorite.name": [
+  "Yêu thích",
+  "Favourite"
+ ],
+ "ui.favorite.remove": [
+  "Bỏ yêu thích",
+  "Remove from favourites"
+ ],
+ "ui.favorite.tab": [
+  "Yêu thích, {n} rồng",
+  "Favourites, {n} dragons"
+ ],
  "ui.feed.below": [
   "Ăn khi độ no dưới {n}",
   "Eat when fullness is below {n}"
@@ -5547,6 +5567,22 @@
   "Phần thưởng",
   "Rewards"
  ],
+ "ui.mail.tidy": [
+  "Dọn thư đã nhận ({n})",
+  "Clear claimed ({n})"
+ ],
+ "ui.mail.tidy_note": [
+  "Thư còn quà vẫn được giữ lại.",
+  "Letters with gifts still waiting are kept."
+ ],
+ "ui.mail.tidy_ok": [
+  "Dọn",
+  "Clear"
+ ],
+ "ui.mail.tidy_title": [
+  "Dọn thư đã nhận?",
+  "Clear claimed letters?"
+ ],
  "ui.mail.title": [
   "Hộp thư",
   "Mail"
@@ -6270,6 +6306,10 @@
  "ui.receipt.quest": [
   "Đã nhận thưởng nhiệm vụ",
   "Quest rewards received"
+ ],
+ "ui.release.favorite": [
+  "Rồng yêu thích. Bỏ ngôi sao trước đã.",
+  "A favourite. Remove the star first."
  ],
  "ui.release.final": [
   "Thả rồi không gọi về được.",
