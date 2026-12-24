@@ -7188,8 +7188,8 @@
   "Colorblind mode"
  ],
  "ui.set.colorblind.desc": [
-  "Thêm hoa văn vào nhãn nguyên tố và thanh",
-  "Adds patterns to element chips and bars"
+  "Thêm hoa văn cho thanh no, năng lượng và sức khỏe",
+  "Adds patterns to the fullness, energy and health bars"
  ],
  "ui.set.community": [
   "Cộng đồng",
@@ -7226,6 +7226,10 @@
  "ui.set.high_contrast": [
   "Tương phản cao",
   "High contrast"
+ ],
+ "ui.set.high_contrast.desc": [
+  "Chữ đậm hơn, nút và thẻ có viền rõ",
+  "Darker text, clear outlines on buttons and cards"
  ],
  "ui.set.lang": [
   "Ngôn ngữ",

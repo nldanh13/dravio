@@ -92,7 +92,7 @@ func _card(recipe: Catalog.Recipe, state: IslandState) -> Control:
 	var note: Control
 	if block.is_empty():
 		var ready: Label = UiKit.label(I18n.t("ui.craft.can_make", {"n": I18n.number(CraftRules.craftable(recipe, state))}), "NumberLabel")
-		ready.add_theme_color_override("font_color", Palette.SUCCESS_TEXT)
+		ready.add_theme_color_override("font_color", Contrast.ink(Palette.SUCCESS_TEXT))
 		note = UiKit.trimmed(ready)
 	elif CraftRules.is_open(recipe, state):
 		note = _needs(recipe, state)

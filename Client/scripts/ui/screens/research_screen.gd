@@ -186,7 +186,7 @@ func _cell(tech: ResearchCatalog.Tech, state: IslandState) -> Control:
 	var level: String = I18n.t("ui.research.level", {"a": str(state.research.level_of(tech.id)), "b": str(tech.levels.size())})
 	var note: Label = UiKit.label(I18n.t(STATES[status]) if status == ResearchRules.Status.LATER else "%s · %s" % [level, I18n.t(STATES[status])] if STATES.has(status) else level, "SoftLabel")
 	if status == ResearchRules.Status.READY:
-		note.add_theme_color_override("font_color", Palette.SUCCESS_TEXT)
+		note.add_theme_color_override("font_color", Contrast.ink(Palette.SUCCESS_TEXT))
 	var line: HBoxContainer = UiKit.row(8)
 	line.add_child(_mark(status))
 	line.add_child(UiKit.caption(ResearchRules.name_of(tech.id), UiKit.trimmed(note)))

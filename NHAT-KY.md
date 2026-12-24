@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Tương phản cao và chế độ mù màu
+
+- Cài đặt, tab Trợ năng có thêm hai công tắc (S55, UX07 §2). Tương phản cao: chữ phụ đậm như chữ chính, chữ trên thẻ đạt ít nhất 7:1, mọi nút, thẻ và công tắc có viền sẫm.
+- Chế độ mù màu: thanh no gạch chéo, năng lượng chấm tròn, sức khỏe kẻ dọc; ô đường sắp lát đổi từ xanh lá sang xanh dương để khác hẳn ô sắp gỡ màu đỏ.
+- Chưa có: hoa văn trong màn trận đấu.
+
 ## 24/12/2026 · Màn Tiến trình
 
 - Tab nhiệm vụ Chính có thẻ mốc Nhà chính kế tiếp. Bấm vào thấy cấp đó cần bao nhiêu tài nguyên, bao lâu, còn thiếu gì, và mở ra những gì: công trình, đất, màn PvE, nghiên cứu, công thức, sức chứa đàn (S54). Hồ sơ thủ lĩnh cũng có lối vào.

@@ -37,3 +37,20 @@ func test_every_notice_has_its_text() -> void:
 	for name: String in notices:
 		check(notices[name].length() > 80, "no text for " + name)
 	check(notices["Nunito"].contains("SIL OPEN FONT LICENSE"), "the font licence is the real one")
+
+
+func test_high_contrast_reaches_seven_and_goes_back() -> void:
+	var theme: Theme = ThemeDB.get_project_theme()
+	var soft: Color = theme.get_color("font_color", "SoftLabel")
+	var card: StyleBox = theme.get_stylebox("panel", "CardPanel")
+	Settings.set_high_contrast(true)
+	for type: String in ["SoftLabel", "ErrorLabel", "Label"]:
+		var ink: Color = theme.get_color("font_color", type)
+		check(Contrast.ratio(ink, Palette.RAISED) >= 7.0, "%s on a card is %.1f" % [type, Contrast.ratio(ink, Palette.RAISED)])
+	for rarity: String in Palette.RARITY:
+		check(Contrast.ratio(Contrast.ink(Palette.RARITY[rarity]), Palette.RAISED) >= 7.0, "%s is %.1f" % [rarity, Contrast.ratio(Contrast.ink(Palette.RARITY[rarity]), Palette.RAISED)])
+	check(theme.get_stylebox("normal", "PrimaryButton") is StyleBoxFlat, "the main button gets an outline")
+	Settings.set_high_contrast(false)
+	equal(theme.get_color("font_color", "SoftLabel"), soft)
+	check(theme.get_stylebox("panel", "CardPanel") == card, "the same card comes back")
+	check(theme.get_stylebox("normal", "PrimaryButton") is StyleBoxTexture, "so does the main button")

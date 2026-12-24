@@ -22,7 +22,7 @@ func _render(state: IslandState) -> void:
 func _row(battle: BattleState) -> Control:
 	var line: HBoxContainer = UiKit.row(14)
 	var outcome: Label = UiKit.label(I18n.t("ui.result.win" if battle.win else "ui.result.lose"), "HeadingLabel")
-	outcome.add_theme_color_override("font_color", Palette.SUCCESS_TEXT if battle.win else Palette.DANGER_TEXT)
+	outcome.add_theme_color_override("font_color", Contrast.ink(Palette.SUCCESS_TEXT if battle.win else Palette.DANGER_TEXT))
 	outcome.custom_minimum_size.x = 100
 	line.add_child(outcome)
 	var stage: PveCatalog.Stage = PveCatalog.p1().stage(battle.stage_id)
