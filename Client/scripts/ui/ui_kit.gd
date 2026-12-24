@@ -5,6 +5,7 @@ extends RefCounted
 const TOUCH: float = 80.0
 ## Cỡ chữ nhỏ nhất trên nút khi phải co.
 const SMALLEST: int = 18
+const KEEPS_DRAGS: StringName = &"keeps_drags"
 
 static var _fills: Dictionary[Color, StyleBox] = {}
 
@@ -184,7 +185,7 @@ static func scroll(content: Control) -> ScrollContainer:
 	node.scroll_deadzone = 12
 	node.scroll_hint_mode = ScrollContainer.SCROLL_HINT_MODE_ALL
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_pass_drags(content)
+	pass_drags(content)
 	node.add_child(content)
 	return node
 
@@ -520,12 +521,21 @@ static func _fill(tint: Color) -> StyleBox:
 
 
 ## Nút nằm trong vùng cuộn phải chuyển tiếp cú kéo, nếu không vuốt trên nút sẽ không cuộn.
-static func _pass_drags(node: Node) -> void:
+## Số cột của một lưới: [param most] ở cỡ chữ thường, ít hơn khi chữ lớn để tên còn đọc được.
+static func columns(most: int) -> int:
+	return maxi(1, floori(most * 1.3 / Settings.text_scale)) if Settings.is_large_text() else most
+
+
+## Để cú kéo bắt đầu trên nút vẫn tới được vùng cuộn bên ngoài.
+## Hình tự nhận cú kéo, như bản vẽ đảo, nằm trong nhóm [constant KEEPS_DRAGS] và được chừa ra.
+static func pass_drags(node: Node) -> void:
+	if node.is_in_group(KEEPS_DRAGS):
+		return
 	var control: Control = node as Control
 	if control != null and control.mouse_filter == Control.MOUSE_FILTER_STOP:
 		control.mouse_filter = Control.MOUSE_FILTER_PASS
 	for child: Node in node.get_children():
-		_pass_drags(child)
+		pass_drags(child)
 
 
 ## Chạy [param action] ngay, hoặc khi ngón tay nhấc lên nếu đang chạm. Đảo có thể đổi giữa lúc nhấn và lúc nhấc;

@@ -43,9 +43,10 @@ func test_long_text_fits_the_window() -> void:
 func test_large_text_fits_the_window() -> void:
 	_open_host()
 	var normal: int = ThemeDB.get_project_theme().default_font_size
-	Settings.set_text_scale(1.3)
-	equal(ThemeDB.get_project_theme().default_font_size, roundi(normal * 1.3))
-	_check_every_screen()
+	for text: float in [1.3, 1.5] as Array[float]:
+		Settings.set_text_scale(text)
+		equal(ThemeDB.get_project_theme().default_font_size, roundi(normal * text))
+		_check_every_screen()
 	Settings.set_text_scale(1.0)
 	equal(ThemeDB.get_project_theme().default_font_size, normal)
 	_close_host()
@@ -142,6 +143,12 @@ func _check_evolution() -> void:
 	state.evolution = null
 	dragon.form = node.id
 	_check_screen(DragonScreen.new(), args)
+	# Bậc hai: chọn được, rồi đã xong.
+	state.second_forms_enabled = true
+	_check_screen(DragonScreen.new(), args)
+	dragon.form = EvolutionRules.following(node.id).id
+	_check_screen(DragonScreen.new(), args)
+	state.second_forms_enabled = false
 	dragon.form = ""
 	state.evolution_enabled = false
 
@@ -465,3 +472,26 @@ static func _buttons(root: Node) -> Array[Button]:
 	for child: Node in root.get_children():
 		out.append_array(_buttons(child))
 	return out
+
+
+## Cỡ chữ lớn: màn cuộn được khi nội dung cao hơn khung; ở cỡ thường thì không, để chỗ tràn vẫn lộ ra khi kiểm.
+func test_large_text_scrolls() -> void:
+	var tall: VBoxContainer = UiKit.column()
+	var row: Button = UiKit.button("x", func() -> void: pass)
+	tall.add_child(row)
+	var map: Control = Control.new()
+	map.add_to_group(UiKit.KEEPS_DRAGS)
+	tall.add_child(map)
+	var fit: FitScroll = FitScroll.new(tall)
+	fit.refresh()
+	equal(fit.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED, "normal text keeps the layout")
+	equal(UiKit.columns(4), 4, "normal text keeps the columns")
+	Settings.set_text_scale(1.5)
+	fit.refresh()
+	equal(fit.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_AUTO, "large text can scroll")
+	equal(row.mouse_filter, Control.MOUSE_FILTER_PASS, "a drag that starts on a button scrolls")
+	equal(map.mouse_filter, Control.MOUSE_FILTER_STOP, "a drawing keeps its own drags")
+	equal(UiKit.columns(4), 3, "large text has fewer columns")
+	equal(UiKit.columns(2), 1, "two columns become one")
+	Settings.set_text_scale(1.0)
+	fit.free()

@@ -167,6 +167,20 @@ static func _flight(poi_id: String, resource: String) -> WorldState.Flight:
 	return flight
 
 
+func test_legs_add_up_to_the_whole_flight() -> void:
+	var path: PackedStringArray = WorldCatalog.p2().path_to("POI_005")
+	var legs: Array[ExpeditionRules.Leg] = ExpeditionRules.legs(path, 1104)
+	equal(legs.size(), path.size() - 1)
+	equal(legs[0].from, WorldCatalog.HOME)
+	equal(legs[-1].to, "POI_005")
+	var sum: int = 0
+	for leg: ExpeditionRules.Leg in legs:
+		sum += leg.seconds
+		check(leg.tiles > 0.0 and leg.sea, "three flights over the sea (S72 §14.5)")
+	equal(sum, 1104, "no second is lost to rounding")
+	check(not WorldCatalog.p2().is_sea("POI_005", "POI_007"), "one long island")
+
+
 static func _state() -> IslandState:
 	var state: IslandState = IslandState.new()
 	state.account.hq_level = 3
