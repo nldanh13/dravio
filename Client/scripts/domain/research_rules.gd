@@ -65,7 +65,7 @@ static func is_open(tech: ResearchCatalog.Tech, state: IslandState) -> bool:
 	if not tech.playable:
 		return false
 	for effect: ResearchCatalog.Effect in tech.effects:
-		if (effect.stat == "gather_speed" or effect.stat.begins_with("expedition_")) and not state.world.enabled:
+		if (effect.stat == "gather_speed" or effect.stat == ExpeditionRules.SCAN or effect.stat.begins_with("expedition_")) and not state.world.enabled:
 			return false
 		if effect.stat == GeneRules.LEVEL and not state.genome_enabled:
 			return false
@@ -198,6 +198,7 @@ static func effect_text(stat: String, value: int) -> String:
 	match stat:
 		"production_buffer": return I18n.t("ui.research.hours", {"n": str(value / 3600)})
 		"hatch_slots", "build_queue_slots", "research_slots", GeneRules.LEVEL: return "+%d" % value
+		ExpeditionRules.SCAN: return I18n.t("ui.research.tiles", {"n": str(value)})
 		"building_specialization": return I18n.t("ui.research.unlocks" if value > 0 else "ui.research.locked")
 		"hunger_decay": return "−%d%%" % value if value > 0 else "0%"
 		_: return "+%d%%" % value

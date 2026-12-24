@@ -5447,6 +5447,10 @@
   "Hàng đoàn khai thác chở được",
   "Gathering team cargo"
  ],
+ "ui.research.stat.expedition_travel_speed": [
+  "Tốc độ bay của đoàn",
+  "Team flight speed"
+ ],
  "ui.research.stat.food_production": [
   "Sản lượng thức ăn",
   "Food output"
@@ -5487,6 +5491,10 @@
   "Ô nghiên cứu",
   "Research slots"
  ],
+ "ui.research.stat.resource_scan_range_tiles": [
+  "Tầm nhìn quanh nơi đoàn tới",
+  "Sight around a landing"
+ ],
  "ui.research.stat.stone_production": [
   "Sản lượng đá",
   "Stone output"
@@ -5498,6 +5506,10 @@
  "ui.research.tab.totals": [
   "Tổng hợp",
   "Totals"
+ ],
+ "ui.research.tiles": [
+  "+{n} ô",
+  "+{n} tiles"
  ],
  "ui.research.title": [
   "Học viện",
@@ -7195,6 +7207,10 @@
   "Đảo Hội Ngộ",
   "Gathering Isle"
  ],
+ "ui.world.needs_scan": [
+  "Mỏ bậc {n} cần nghiên cứu {name}.",
+  "Tier {n} sites need the {name} research."
+ ],
  "ui.world.no_dragon": [
   "Chưa có rồng nào đi được.",
   "No dragon can go right now."
@@ -7263,6 +7279,10 @@
   "Đường bay",
   "Route"
  ],
+ "ui.world.scan_note": [
+  "Rồng tới nơi còn thấy các mỏ trong vòng {n} ô quanh đó.",
+  "On arrival the dragon also spots sites within {n} tiles."
+ ],
  "ui.world.send": [
   "Gửi đoàn",
   "Send team"
@@ -7290,10 +7310,6 @@
  "ui.world.team_full": [
   "Đoàn đã đủ {n} rồng.",
   "The team is full ({n} dragons)."
- ],
- "ui.world.tier_later": [
-  "Mỏ bậc {n} cần nghiên cứu chưa mở.",
-  "Tier {n} sites need research that isn't out yet."
  ],
  "ui.world.title": [
   "Quần đảo Mầm Xanh",

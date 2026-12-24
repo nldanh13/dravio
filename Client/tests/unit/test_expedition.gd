@@ -15,7 +15,7 @@ func test_every_place_has_a_name_and_a_way_there() -> void:
 		check(not path.is_empty() and path[0] == WorldCatalog.HOME and path[-1] == poi.id, "route to " + poi.id)
 		check(Rect2(Vector2.ZERO, WorldMap.sheet_size()).grow(-60).has_point(WorldMap.place(poi.cell)), poi.id + " is on the map")
 	equal(catalog.path_to("POI_005"), PackedStringArray(["POI_019", "POI_004", "POI_020", "POI_005"]))
-	equal(WorldScreen.travel_seconds(catalog.poi("POI_001")), 240, "2 tiles at 30 tiles an hour")
+	equal(ExpeditionRules.travel_seconds(catalog.poi("POI_001"), IslandState.new()), 240, "2 tiles at 30 tiles an hour")
 	for id: String in ExpeditionRules.GUARDS:
 		check(catalog.poi(id) != null and PveCatalog.p1().stage(ExpeditionRules.GUARDS[id]) != null, id)
 
@@ -43,6 +43,23 @@ func test_the_job_follows_what_is_known() -> void:
 	equal(ExpeditionRules.suggested_place(state, NOW), "POI_001", "a known site comes before scouting")
 	state.world.enabled = false
 	check(not ExpeditionRules.is_waiting(state, NOW), "nothing is offered while the server keeps it closed")
+
+
+func test_far_sites_need_prospecting() -> void:
+	var state: IslandState = _state()
+	state.account.hq_level = 10
+	var crystal: WorldCatalog.Poi = WorldCatalog.p2().poi("POI_009")
+	equal(ExpeditionRules.job_at(crystal, state), ExpeditionRules.SCOUT, "anyone may look")
+	state.world.discovered["POI_009"] = true
+	equal(ExpeditionRules.job_at(crystal, state), "")
+	check(ExpeditionRules.block(crystal, state, NOW).contains(ResearchRules.name_of("TEC_011")), "says which research")
+	state.research.levels["TEC_011"] = 1
+	equal([ExpeditionRules.job_at(crystal, state), ExpeditionRules.block(crystal, state, NOW)], [ExpeditionRules.GATHER, ""])
+	var slow: int = ExpeditionRules.travel_seconds(crystal, state)
+	state.research.levels["TEC_020"] = 3
+	equal(ExpeditionRules.travel_seconds(crystal, state), ceili(WorldCatalog.p2().length(WorldCatalog.p2().path_to("POI_009")) * 12000.0 / 115), "15% faster")
+	check(ExpeditionRules.travel_seconds(crystal, state) < slow, "faster")
+	equal(ResearchRules.effect_text(ExpeditionRules.SCAN, 2), I18n.t("ui.research.tiles", {"n": "2"}))
 
 
 func test_teams_out_block_only_their_own_kind() -> void:

@@ -79,7 +79,7 @@ func _place(side: VBoxContainer, state: IslandState, poi: WorldCatalog.Poi) -> v
 		info.add_child(UiKit.paragraph(I18n.t("ui.world.home_note"), "SoftLabel"))
 		side.add_child(keep_scroll(poi.id, info))
 		return
-	info.add_child(UiKit.fact(I18n.t("ui.world.flight_time"), I18n.duration(travel_seconds(poi))))
+	info.add_child(UiKit.fact(I18n.t("ui.world.flight_time"), I18n.duration(ExpeditionRules.travel_seconds(poi, state))))
 	if known and ExpeditionRules.gathers(poi):
 		info.add_child(UiKit.fact(I18n.t("ui.world.stock"), "%s / %s" % [I18n.number(state.world.stock(poi, now)), I18n.number(poi.stock)]))
 		var refill: int = state.world.refill_at(poi.id, now)
@@ -90,6 +90,8 @@ func _place(side: VBoxContainer, state: IslandState, poi: WorldCatalog.Poi) -> v
 			count_down(refill, func(left: int) -> void: clock.text = I18n.countdown(left))
 	if job == ExpeditionRules.SCOUT:
 		info.add_child(UiKit.paragraph(I18n.t("ui.world.unknown_note"), "SoftLabel"))
+		if ResearchRules.total(ExpeditionRules.SCAN, state) > 0:
+			info.add_child(UiKit.paragraph(I18n.t("ui.world.scan_note", {"n": str(1 + ResearchRules.total(ExpeditionRules.SCAN, state))}), "SoftLabel"))
 	elif job == ExpeditionRules.COMBAT:
 		info.add_child(UiKit.paragraph(PveCatalog.p1().stage(ExpeditionRules.GUARDS[poi.id]).title(), "NumberLabel"))
 		info.add_child(UiKit.paragraph(I18n.t("ui.world.practice"), "SoftLabel"))
@@ -108,11 +110,6 @@ func _place(side: VBoxContainer, state: IslandState, poi: WorldCatalog.Poi) -> v
 
 static func kind_text(poi: WorldCatalog.Poi) -> String:
 	return I18n.t("ui.world.kind." + poi.type, {"res": I18n.t("res." + poi.resource) if not poi.resource.is_empty() else "", "tier": str(poi.tier)})
-
-
-## Mọi rồng bay 30 ô mỗi giờ.
-static func travel_seconds(poi: WorldCatalog.Poi) -> int:
-	return ceili(WorldCatalog.p2().length(WorldCatalog.p2().path_to(poi.id)) * 120.0)
 
 
 # ── Các đoàn ────────────────────────────────────────────────────────────────

@@ -64,6 +64,7 @@ namespace Dravio.Domain.State
 
     public static class Expeditions
     {
+        internal const string ScanStat = "resource_scan_range_tiles", SpeedStat = "expedition_travel_speed";
         const int EnergyPerHour = 8;
         const int MaxWork = 8 * 3600;
         public static int TeamLimit(int hq) => hq >= 10 ? 3 : 2;
@@ -71,8 +72,22 @@ namespace Dravio.Domain.State
         public static bool Eligible(DragonState d, long now) =>
             d != null && PvePresenter.Ineligible(d, now) == null && d.Energy >= 40;
 
-        // Tiers 4+ require i-kp-tham-do. Do not bypass the research gate.
-        public static bool CanGather(WorldPoi p) => p?.Type == "resource" && p.Tier >= 1 && p.Tier <= 3;
+        public static bool CanGather(WorldPoi p) => p?.Type == "resource" && p.Tier >= 1 && p.Tier <= 8;
+        /// <summary>Tiers 4+ require i-kp-tham-do (world_pois.requires_tech). Do not bypass the research gate.</summary>
+        internal static bool IsOpen(IslandState s, WorldPoi p) => p.Tier < 4 || s.Research.Total(ScanStat) > 0;
+        // Depleted sites by tier (D11-Detail §4.3); crystal is gathered at 1/24 of the usual speed.
+        internal static int RespawnSeconds(int tier) => tier <= 2 ? 1800 : tier <= 4 ? 2700 : tier <= 6 ? 3600 : 7200;
+        const int CrystalSlowdown = 24;
+
+        /// <summary>A flight sees one tile around where it lands, the research adds more: deposits in sight need no scout of their own.</summary>
+        static void Look(IslandState s, WorldPoi at)
+        {
+            int more = s.Research.Total(ScanStat);
+            if (more == 0) return;
+            foreach (var p in WorldCatalog.P2Preview.Pois)
+                if (p.Type == "resource" && p.MinHq <= s.Account.HqLevel && Math.Max(Math.Abs(p.X - at.X), Math.Abs(p.Y - at.Y)) <= 1 + more)
+                    s.World.Discovered.Add(p.Id);
+        }
         public static string Encounter(string poiId) =>
             poiId == "POI_020" ? "PVE_005" : poiId == "POI_021" ? "PVE_013" : null;
 
@@ -87,6 +102,7 @@ namespace Dravio.Domain.State
             int hq = s.Account.HqLevel;
             if (poi == null || poiId == WorldMapPresenter.HomeId) return "TARGET_INVALID";
             if (hq < poi.MinHq) return "FEATURE_LOCKED";
+            if (mode == "gather" && !IsOpen(s, poi)) return "FEATURE_LOCKED";
             if (mode != WorldMapPresenter.MissionType(s, poi)) return "TARGET_INVALID";
             bool gather = mode == "gather", combat = mode == "combat";
             if (team.Length == 0 || team.Length > (gather ? TeamLimit(hq) : combat ? PveCatalog.TeamMax : 1) ||
@@ -114,9 +130,10 @@ namespace Dravio.Domain.State
                 rate += d.Level * (100 + 15 * (Genome.Stars(d, "gather") - 1));
             }
             rate = rate * (100 + s.Research.Total("gather_speed")) / 100;
+            if (poi.Resource == "crystal") rate /= CrystalSlowdown;
             capacity = capacity * (100 + s.Research.Total("expedition_cargo")) / 100;
             var path = WorldMapPresenter.Route(map, poiId, out double tiles);
-            long travel = (long)Math.Ceiling(tiles * 3600 / 30);
+            long travel = (long)Math.Ceiling(tiles * 3600 / 30 * 100 / (100 + s.Research.Total(SpeedStat)));
             long reserve = energy * 3600 / EnergyPerHour - 2 * travel;
             if (path == null || travel <= 0 || reserve < 0) return "TARGET_INVALID";
             long work = 0, cargo = 0;
@@ -231,6 +248,7 @@ namespace Dravio.Domain.State
                 if (!m.Arrived && now >= m.ArriveAt && m.ArriveAt <= m.ReturnAt)
                 {
                     w.Discovered.Add(m.PoiId);
+                    Look(s, WorldCatalog.P2Preview.Get(m.PoiId));
                     m.Arrived = true;
                     changed = true;
                 }
@@ -243,7 +261,7 @@ namespace Dravio.Domain.State
                         w.Remaining[m.PoiId] = stock - m.Cargo;
                         w.RespawnAt.Remove(m.PoiId);
                         if (stock == m.Cargo)
-                            w.RespawnAt[m.PoiId] = m.ReturnAt + (WorldCatalog.P2Preview.Get(m.PoiId).Tier <= 2 ? 1800 : 2700);
+                            w.RespawnAt[m.PoiId] = m.ReturnAt + RespawnSeconds(WorldCatalog.P2Preview.Get(m.PoiId).Tier);
                     }
                     m.Loaded = true;
                     changed = true;

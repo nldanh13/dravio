@@ -681,9 +681,19 @@
    "branch": "exploration",
    "era": 1,
    "unlock_hq": 3,
-   "playable": false,
+   "playable": true,
    "prerequisites": {},
-   "effects": [],
+   "effects": [
+    {
+     "stat": "resource_scan_range_tiles",
+     "values": [
+      1,
+      2,
+      3
+     ],
+     "cap": 0
+    }
+   ],
    "levels": [
     {
      "cost": {
@@ -975,11 +985,21 @@
    "branch": "exploration",
    "era": 2,
    "unlock_hq": 5,
-   "playable": false,
+   "playable": true,
    "prerequisites": {
     "TEC_011": 1
    },
-   "effects": [],
+   "effects": [
+    {
+     "stat": "expedition_travel_speed",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 0
+    }
+   ],
    "levels": [
     {
      "cost": {

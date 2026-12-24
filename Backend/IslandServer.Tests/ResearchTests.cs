@@ -77,7 +77,7 @@ internal static class ResearchTests
             Send(ResearchState.StartEndpoint, Node("TEC_001", 3), "LEVEL_INVALID");
             Send(ResearchState.StartEndpoint, Node("TEC_013", 1), "HQ_LOCKED");
             Send(ResearchState.StartEndpoint, Node("TEC_012", 1), "FEATURE_LOCKED"); // cargo, while expeditions are off
-            Send(ResearchState.StartEndpoint, Node("TEC_011", 1), "FEATURE_LOCKED"); // no effect in the game yet
+            Send(ResearchState.StartEndpoint, Node("TEC_010", 1), "FEATURE_LOCKED"); // no effect in the game yet
             Send(ResearchState.StartEndpoint, Node("TEC_999", 1), "TARGET_INVALID");
             Send(ResearchState.StartEndpoint, Node("TEC_002", 1, 1), "TARGET_INVALID"); // second slot is a node, never for sale
             Send(ResearchState.QueueEndpoint, Node("TEC_002", 1), "NOT_READY");
@@ -446,7 +446,7 @@ internal static class ResearchTests
         Require(all.Count == 52 && all.All(t => t.Levels.Length is 1 or 3), "52 nodes");
         var playable = all.Where(t => t.Playable).Select(t => t.Id).ToHashSet();
         Require(playable.SetEquals(new[] { "TEC_001", "TEC_002", "TEC_003", "TEC_004", "TEC_008", "TEC_009", "TEC_013", "TEC_022", "TEC_050",
-            "TEC_005", "TEC_006", "TEC_007", "TEC_012", "TEC_016", "TEC_017", "TEC_018", "TEC_028", "TEC_037",
+            "TEC_005", "TEC_006", "TEC_007", "TEC_011", "TEC_012", "TEC_020", "TEC_016", "TEC_017", "TEC_018", "TEC_028", "TEC_037",
             "TEC_015", "TEC_023", "TEC_051", "TEC_052", "TEC_014", "TEC_024", "TEC_034", "TEC_042" }),
             "nodes that change the game: " + string.Join(", ", playable));
         Require(!BuildingCatalog.P1.All.Any(d => d.TypeId == ResearchCatalog.AcademyType), "P1 building list is unchanged");
