@@ -1080,6 +1080,7 @@ internal static class Program
             ExpeditionTests.Run(root.FullName);
             SurvivalTests.Run(root.FullName);
             ResearchTests.Run(root.FullName);
+            ResearchTests.Queue(root.FullName);
             BreedingDraws();
             ConfigHandoffTests.Run();
             await CampaignPendingRestart(Path.Combine(root.FullName, "pending-restart"));

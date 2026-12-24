@@ -122,6 +122,10 @@ func _draw() -> void:
 			_line([38, 20, 68, 50], tint, 13)
 			_line([68, 50, 38, 80], tint, 13)
 			_disc(68, 50, 6.5, tint)
+		"up":
+			_line([20, 62, 50, 32], tint, 13)
+			_line([50, 32, 80, 62], tint, 13)
+			_disc(50, 32, 6.5, tint)
 		"food":
 			_disc(50, 60, 32, dark)
 			_disc(50, 60, 25, tint)

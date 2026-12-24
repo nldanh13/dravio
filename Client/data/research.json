@@ -811,11 +811,19 @@
    "branch": "economy",
    "era": 2,
    "unlock_hq": 5,
-   "playable": false,
+   "playable": true,
    "prerequisites": {
     "TEC_003": 2
    },
-   "effects": [],
+   "effects": [
+    {
+     "stat": "build_queue_slots",
+     "values": [
+      1
+     ],
+     "cap": 3
+    }
+   ],
    "levels": [
     {
      "cost": {
@@ -1045,11 +1053,19 @@
    "branch": "economy",
    "era": 3,
    "unlock_hq": 10,
-   "playable": false,
+   "playable": true,
    "prerequisites": {
     "TEC_015": 1
    },
-   "effects": [],
+   "effects": [
+    {
+     "stat": "research_slots",
+     "values": [
+      1
+     ],
+     "cap": 1
+    }
+   ],
    "levels": [
     {
      "cost": {
@@ -1908,11 +1924,19 @@
    "branch": "economy",
    "era": 4,
    "unlock_hq": 18,
-   "playable": false,
+   "playable": true,
    "prerequisites": {
     "TEC_015": 1
    },
-   "effects": [],
+   "effects": [
+    {
+     "stat": "build_queue_slots",
+     "values": [
+      1
+     ],
+     "cap": 3
+    }
+   ],
    "levels": [
     {
      "cost": {
@@ -1929,11 +1953,19 @@
    "branch": "economy",
    "era": 5,
    "unlock_hq": 25,
-   "playable": false,
+   "playable": true,
    "prerequisites": {
     "TEC_051": 1
    },
-   "effects": [],
+   "effects": [
+    {
+     "stat": "build_queue_slots",
+     "values": [
+      1
+     ],
+     "cap": 3
+    }
+   ],
    "levels": [
     {
      "cost": {

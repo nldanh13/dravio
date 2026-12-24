@@ -34,6 +34,7 @@ var pve: PveProgress = PveProgress.new()
 var research: ResearchState = ResearchState.new()
 var world: WorldState = WorldState.new()
 var core: CoreState = CoreState.new()
+var build_orders: Array[BuildOrder] = []
 
 
 func balance(resource: String) -> int:

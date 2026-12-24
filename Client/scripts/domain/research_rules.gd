@@ -188,7 +188,7 @@ static func finished(before: IslandState, after: IslandState) -> PackedStringArr
 static func effect_text(stat: String, value: int) -> String:
 	match stat:
 		"production_buffer": return I18n.t("ui.research.hours", {"n": str(value / 3600)})
-		"hatch_slots": return "+%d" % value
+		"hatch_slots", "build_queue_slots", "research_slots": return "+%d" % value
 		"hunger_decay": return "−%d%%" % value if value > 0 else "0%"
 		_: return "+%d%%" % value
 

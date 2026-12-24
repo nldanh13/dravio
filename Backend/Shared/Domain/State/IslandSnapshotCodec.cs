@@ -10,7 +10,7 @@ using Dravio.Domain.Presenters;
 namespace Dravio.Domain.State
 {
     /// <summary>
-    /// State v2 appends history to v1, v3 appends expeditions, v4 appends the island core, v5 appends research. Receipts remain v1.
+    /// State v2 appends history to v1, v3 appends expeditions, v4 appends the island core, v5 appends research, v6 appends the build queue. Receipts remain v1.
     /// Changing the field order needs a new version and a reader for existing islands.
     /// No type names, CLR metadata, event handlers or pending UI operations are stored.
     /// The checksum detects file damage. It is not an authentication credential.
@@ -18,7 +18,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1;
+        const byte BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1;
         const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
@@ -59,7 +59,8 @@ namespace Dravio.Domain.State
             byte version = kind == State ? StateVersion : Original;
             if (item is IslandState island)
             {
-                if (island.Research.HasData || view && island.Research.Enabled) version = ResearchVersion;
+                if (island.Builds.Orders.Count != 0) version = BuildsVersion;
+                else if (island.Research.HasData || view && island.Research.Enabled) version = ResearchVersion;
                 else if (island.Core.HasData || view && island.Core.Enabled) version = CoreVersion;
                 else if (island.World.HasData || view && island.World.Enabled) version = WorldVersion;
             }
@@ -84,7 +85,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || kind == State && version >= StateVersion && version <= ResearchVersion);
+            Check(version == Original || kind == State && version >= StateVersion && version <= BuildsVersion);
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -304,6 +305,16 @@ namespace Dravio.Domain.State
             if (_version >= WorldVersion) World(s, includeHistory && !p.HistoryOmitted);
             if (_version >= CoreVersion) Core(s, includeHistory && !p.HistoryOmitted);
             if (_version >= ResearchVersion) s.Research.Transfer(this, s, _view);
+            if (_version >= BuildsVersion) Builds(s);
+        }
+
+        void Builds(IslandState s)
+        {
+            Items(s.Builds.Orders, o =>
+            {
+                Field(ref o.BuildingId); Field(ref o.Level); Field(ref o.Step); Vector(ref o.Cost, Price);
+            });
+            s.Builds.Check(s);
         }
 
         void Core(IslandState s, bool includeHistory)
@@ -717,6 +728,7 @@ namespace Dravio.Domain.State
             d.World = s.World;
             d.Core = s.Core;
             d.Research = s.Research;
+            d.Builds = s.Builds;
             d.ActiveCap = s.ActiveCap;
             d.HatchSlots = s.HatchSlots;
             d.TutorialBush = s.TutorialBush;

@@ -187,13 +187,107 @@ internal static class ResearchTests
         Console.WriteLine("PASS research");
     }
 
+    internal static void Queue(string root)
+    {
+        long now = 1800000000;
+        string directory = Path.Combine(root, "Hàng chờ");
+        IslandSession session = null;
+        IslandReply reply = null;
+        void Reopen(bool enabled = true)
+        {
+            session?.Dispose();
+            session = new IslandSession(directory, () => now, expeditions: false, survival: false, research: enabled);
+            reply = session.Handle(new IslandRequest());
+        }
+        void Send(string endpoint, string target, string payload = null, string error = null)
+        {
+            reply = session.Handle(new IslandRequest
+            {
+                Id = Guid.NewGuid().ToString("N"), Uid = reply.State.Account.Uid, Sequence = reply.Sequence + 1,
+                Endpoint = endpoint, Target = target, Payload = payload
+            });
+            Require(reply.Receipt.ErrorCode == error, $"{endpoint} {target} {payload}: expected {error ?? "success"}, got {reply.Receipt.ErrorCode}; {reply.State.Builds.Orders.Count} waiting of {BuildQueue.Capacity(reply.State)}, {reply.State.BuildJobCount} running");
+        }
+        long Total() => reply.State.Balances.Values.Sum();
+
+        try
+        {
+            Reopen();
+            Grow(reply.State);
+            var s = reply.State;
+            s.Account.BuildersOwned = 1;
+            s.Account.HqLevel = 10;
+            s.Buildings.Single(b => b.TypeId == BuildingCatalog.Hq).Level = 10;
+            var farm = s.Buildings.First(b => b.TypeId == "BLD_004");
+            var mine = s.Buildings.First(b => b.Id != farm.Id && b.TypeId != BuildingCatalog.Hq &&
+                BuildingCatalog.P1.Get(b.TypeId).Produces != null && b.Level >= 1);
+            string F = farm.Id, M = mine.Id;
+            int mineLevel = mine.Level;
+            Send(BuildQueue.QueueEndpoint, "nowhere", error: "NOT_OWNED");
+            Send(BuildQueue.QueueEndpoint, F); // builder free: starts at once
+            Require(s.BuildJobOn(F) != null && s.Builds.Orders.Count == 0, "starts at once");
+            long firstEnd = s.BuildJobOn(F).EndAt;
+            long before = Total();
+            Send(BuildQueue.QueueEndpoint, F);
+            Send(BuildQueue.QueueEndpoint, M);
+            long held = s.Builds.Orders.Sum(o => o.Cost.Sum(c => c.amount));
+            Require(held > 0 && Total() == before - held, "reserved in full");
+            Require(s.Builds.Orders[0].Level == 3 && View(reply).Builds.Orders.Count == 2, "levels follow each other");
+            Send(BuildQueue.QueueEndpoint, F, error: "QUEUE_FULL");
+            Send(BuildingPresenter.UpgradeEndpoint, M, error: "BUSY");
+            Send(BuildQueue.UnqueueEndpoint, F, "index=1", "TARGET_INVALID"); // that place holds the mine
+            Send(BuildQueue.RaiseEndpoint, F, "index=0", "TARGET_INVALID");
+            Send(BuildQueue.RaiseEndpoint, M, "index=1");
+            Require(s.Builds.Orders[0].BuildingId == M, "raised");
+            Send(BuildQueue.UnqueueEndpoint, M, "index=0");
+            Send(BuildQueue.UnqueueEndpoint, F, "index=0");
+            Require(Total() == before && s.Builds.Orders.Count == 0, "full refund before the start");
+
+            // Three nodes, never more than five places; a skipped level is impossible.
+            foreach (string id in new[] { "TEC_015", "TEC_051", "TEC_052" }) s.Research.Levels[id] = 1;
+            for (int i = 0; i < 5; i++) Send(BuildQueue.QueueEndpoint, i % 2 == 0 ? F : M);
+            Send(BuildQueue.QueueEndpoint, M, error: "QUEUE_FULL");
+            Require(s.Builds.Orders.Where(o => o.BuildingId == F).Select(o => o.Level).SequenceEqual(new[] { 3, 4, 5 }), "one level each");
+            byte[] save = IslandSnapshotCodec.Encode(s);
+            Require(save[4] == 6 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v6");
+
+            // Away for days, feature switched off meanwhile: paid work still runs, one after another without a gap.
+            long expected = firstEnd;
+            foreach (var o in s.Builds.Orders)
+                expected += BuildingCatalog.P1.Get(s.Building(o.BuildingId).TypeId).Level(o.Level).SecondsEachStep;
+            now = expected - 1;
+            Reopen(false);
+            Require(reply.State.Builds.Orders.Count == 0 && reply.State.BuildJobCount == 1 &&
+                reply.State.Jobs.Single(j => j.Kind == JobKind.Upgrade).EndAt == expected, "no gap while away");
+            now = expected;
+            reply = session.Handle(new IslandRequest());
+            Require(reply.State.Building(F).Level == 5 && reply.State.Building(M).Level == mineLevel + 2, "all levels done");
+            Send(BuildQueue.QueueEndpoint, F, error: "FEATURE_LOCKED");
+
+            // Cancelling the running step returns the next ones that needed it.
+            Reopen();
+            before = Total();
+            Send(BuildQueue.QueueEndpoint, F);
+            Send(BuildQueue.QueueEndpoint, F);
+            var job = reply.State.BuildJobOn(F);
+            long half = job.Cost.Sum(c => c.amount / 2), full = job.Cost.Sum(c => c.amount);
+            Send(BuildingPresenter.CancelEndpoint, null, $"job_id={job.Id}&preview_id=1");
+            reply = session.Handle(new IslandRequest());
+            Require(reply.State.Builds.Orders.Count == 0 && reply.State.BuildJobCount == 0 && Total() == before - full + half,
+                "a step that cannot follow is paid back");
+        }
+        finally { session?.Dispose(); }
+        Console.WriteLine("PASS build queue");
+    }
+
     static void Catalog()
     {
         var all = ResearchCatalog.P2.All;
         Require(all.Count == 52 && all.All(t => t.Levels.Length is 1 or 3), "52 nodes");
         var playable = all.Where(t => t.Playable).Select(t => t.Id).ToHashSet();
         Require(playable.SetEquals(new[] { "TEC_001", "TEC_002", "TEC_003", "TEC_004", "TEC_008", "TEC_009", "TEC_013", "TEC_022", "TEC_050",
-            "TEC_005", "TEC_007", "TEC_012", "TEC_016", "TEC_018", "TEC_028", "TEC_037" }),
+            "TEC_005", "TEC_007", "TEC_012", "TEC_016", "TEC_018", "TEC_028", "TEC_037",
+            "TEC_015", "TEC_023", "TEC_051", "TEC_052" }),
             "nodes that change the game: " + string.Join(", ", playable));
         Require(!BuildingCatalog.P1.All.Any(d => d.TypeId == ResearchCatalog.AcademyType), "P1 building list is unchanged");
         // D12-Detail §3.2 example: 76.8 minutes, academy 9, older era = 66% off.

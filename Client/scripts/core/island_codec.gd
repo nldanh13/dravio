@@ -75,7 +75,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (5 if kind == KIND_STATE else 1):
+	if version < 1 or version > (6 if kind == KIND_STATE else 1):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -169,6 +169,8 @@ static func _island(r: WireReader, version: int) -> IslandState:
 		_core(r, s, has_history)
 	if version >= 5:
 		_research(r, s)
+	if version >= 6:
+		_builds(r, s)
 	return s
 
 
@@ -477,6 +479,22 @@ static func _flight(r: WireReader, has_battle: bool) -> WorldState.Flight:
 	for id: String in f.path:
 		r.check(WorldCatalog.p2().poi(id) != null)
 	return f
+
+
+static func _builds(r: WireReader, s: IslandState) -> void:
+	for i: int in r.count(BuildRules.QUEUE_MAX):
+		if r.failed:
+			return
+		var order: BuildOrder = BuildOrder.new()
+		order.building_id = r.text()
+		order.level = r.i32()
+		r.i32() # Step: mọi cấp trong GameData đều có một bậc
+		if r.flag():
+			for j: int in r.count():
+				var resource: String = r.text()
+				order.cost[resource] = r.i64()
+		r.check(s.building(order.building_id) != null)
+		s.build_orders.append(order)
 
 
 static func _research(r: WireReader, s: IslandState) -> void:

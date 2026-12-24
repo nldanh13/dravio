@@ -446,6 +446,7 @@ namespace Dravio.Domain.Fixtures
             if (b.TypeId == BuildingCatalog.Hq && _s.Core.TendEndsAt != 0) return "BUSY";
             var next = BuildingPresenter.NextLevel(b, _rules.Buildings);
             if (next == null || _s.BuildJobOn(b.Id) != null) return "LEVEL_INVALID";
+            if (_s.Builds.Has(b.Id)) return "BUSY"; // its next step is already paid for and waiting
             if (_s.Account.HqLevel < next.MinHq) return "HQ_LOCKED";
             if (BuildingPresenter.FreeBuilders(_s) < 1) return "NO_BUILDER";
             foreach (var (res, amount) in next.CostEachStep)

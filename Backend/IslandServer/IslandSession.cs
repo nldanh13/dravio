@@ -83,10 +83,12 @@ namespace Dravio.IslandServer
             var settled = new List<FakeCompletion>();
             int learned = 0;
             bool researched = false;
-            for (long at = _island.Research.NextEnd(); at > 0 && at <= _now; at = _island.Research.NextEnd())
+            for (long at = NextStart(); at > 0 && at <= _now; at = NextStart())
             {
                 settled.AddRange(engine.AdvanceTo(at));
                 learned += Math.Max(0, _island.Research.Advance(_island, at));
+                _island.Research.Refresh(_island);
+                _island.Builds.Advance(_island, at); // after research, so a speed bonus finished now counts
                 researched = true;
             }
             settled.AddRange(engine.AdvanceTo(_now));
@@ -109,6 +111,7 @@ namespace Dravio.IslandServer
             bool changed = researched || settled.Count != 0 || day != _island.Quests.DayId;
             changed |= Expeditions.Advance(_island, _now);
             changed |= _island.Core.Advance(_island, _now);
+            changed |= _island.Builds.Advance(_island, _now);
             if (changed) _island.NotifyChanged();
             bool write = _first || changed || _now - _saved >= 60;
             _first = false;
@@ -134,10 +137,13 @@ namespace Dravio.IslandServer
                     if (!Allowed(q) || _pause.Blocks(q.Endpoint)) receipt = Reject(q, "FEATURE_LOCKED");
                     else if (q.Endpoint.StartsWith("mission.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith("core.", StringComparison.Ordinal) ||
+                        q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
                     {
                         string error = q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal)
                             ? _island.Research.Execute(_island, q.Endpoint, q.Payload, _now)
+                            : q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal)
+                            ? _island.Builds.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
                             : q.Endpoint.StartsWith("core.", StringComparison.Ordinal)
                             ? _island.Core.Execute(_island, q, _now)
                             : Expeditions.Execute(_island, q, _now);
@@ -200,6 +206,13 @@ namespace Dravio.IslandServer
                 SavedAt = _saved, LastVisitAt = _previousVisit,
                 FinishedWhileAway = _finished, GrownWhileAway = _grown,
             };
+        }
+
+        /// <summary>The next moment that starts new work by itself: a research level or a builder with a queue.</summary>
+        long NextStart()
+        {
+            long research = _island.Research.NextEnd(), build = _island.Builds.NextEnd(_island);
+            return research == 0 ? build : build == 0 ? research : Math.Min(research, build);
         }
 
         bool Allowed(IslandRequest q)

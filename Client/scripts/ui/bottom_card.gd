@@ -97,6 +97,11 @@ func _draw_building(id: String) -> void:
 		var span: int = maxi(1, job.end_at - job.start_at)
 		info.add_child(UiKit.bar(1.0 - float(left) / span, I18n.t("ui.godot.time_left", {"t": I18n.countdown(left)})))
 		_tick.start(1.0)
+	var line_up: bool = BuildRules.has_queue(state) and (error == "BUSY" or error == "NO_BUILDER")
+	if line_up:
+		_queue_info(info, building, def, state)
+	elif job != null:
+		pass
 	elif error == "MAX_LEVEL":
 		info.add_child(UiKit.label(I18n.t("ui.reason.max_level"), "SoftLabel"))
 	else:
@@ -111,11 +116,32 @@ func _draw_building(id: String) -> void:
 	_links(actions, def.id, state)
 	if building.is_producer() and building.buffer_at(now) > 0:
 		actions.add_child(UiKit.button(I18n.t("ui.btn.collect"), Session.send.bind(BuildRules.COLLECT, id, "")))
-	if job == null and error != "MAX_LEVEL":
+	if line_up:
+		var queue: Button = UiKit.button(I18n.t("ui.queue.add"), Session.send.bind(BuildRules.QUEUE, id, ""), "PrimaryButton")
+		queue.disabled = not BuildRules.queue_error(building, state).is_empty()
+		actions.add_child(queue)
+	elif job == null and error != "MAX_LEVEL":
 		var upgrade: Button = UiKit.button(I18n.t("ui.btn.upgrade"), Session.send.bind(BuildRules.UPGRADE, id, ""), "PrimaryButton")
 		upgrade.disabled = not error.is_empty()
 		actions.add_child(upgrade)
 	_close_button()
+
+
+## Thợ đang bận: giá và giờ của cấp xếp tiếp theo.
+func _queue_info(info: VBoxContainer, building: BuildingState, def: Catalog.Building, state: IslandState) -> void:
+	var level: int = BuildRules.queue_level(building, state)
+	var next: Catalog.BuildingLevel = def.level(level)
+	if next != null:
+		var costs: HBoxContainer = UiKit.amounts(next.cost, state)
+		costs.add_child(UiKit.label("%s · %s" % [I18n.t("ui.queue.to_level", {"n": str(level)}), I18n.countdown(ResearchRules.build_seconds(next.seconds, state))], "SoftLabel"))
+		info.add_child(costs)
+	var error: String = BuildRules.queue_error(building, state)
+	if error == "MAX_LEVEL":
+		info.add_child(UiKit.label(I18n.t("ui.reason.max_level"), "SoftLabel"))
+	elif not error.is_empty():
+		info.add_child(UiKit.label(I18n.t("ui.reason.hq", {"n": str(next.min_hq)}) if error == "HQ_LOCKED" else I18n.error_text(error), "ErrorLabel"))
+	else:
+		info.add_child(UiKit.label(I18n.t("ui.queue.places", {"a": str(state.build_orders.size()), "b": str(BuildRules.queue_capacity(state))}), "SoftLabel"))
 
 
 func _draw_dragon(id: String) -> void:
