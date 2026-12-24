@@ -243,6 +243,21 @@ internal static class ResearchTests
             Send(BuildQueue.UnqueueEndpoint, F, "index=0");
             Require(Total() == before && s.Builds.Orders.Count == 0, "full refund before the start");
 
+            // Moving is free, keeps a running upgrade and never lands on another building.
+            Send(BuildQueue.QueueEndpoint, F);
+            before = Total();
+            var (jobEnd, oldX, oldY) = (s.BuildJobOn(F).EndAt, farm.X, farm.Y);
+            string free = FreeCell(s).Replace("&rot=0", "");
+            Send(IslandLayout.MoveEndpoint, F, free);
+            Require($"x={farm.X}&y={farm.Y}" == free && s.BuildJobOn(F).EndAt == jobEnd && Total() == before, "moved");
+            Send(IslandLayout.MoveEndpoint, F, $"x={mine.X}&y={mine.Y}", "CELL_OCCUPIED");
+            Send(IslandLayout.MoveEndpoint, F, "x=0&y=0", "CELL_OCCUPIED");
+            Send(IslandLayout.MoveEndpoint, F, "x=-1&y=0", "TARGET_INVALID");
+            Send(IslandLayout.MoveEndpoint, "nowhere", free, "NOT_OWNED");
+            Send(IslandLayout.MoveEndpoint, F, $"x={farm.X + 1}&y={farm.Y}"); // may overlap where it stands now
+            Send(IslandLayout.MoveEndpoint, F, $"x={oldX}&y={oldY}");
+            foreach (var o in s.Builds.Orders.ToArray()) Send(BuildQueue.UnqueueEndpoint, o.BuildingId, "index=0");
+
             // Three nodes, never more than five places; a skipped level is impossible.
             foreach (string id in new[] { "TEC_015", "TEC_051", "TEC_052" }) s.Research.Levels[id] = 1;
             for (int i = 0; i < 5; i++) Send(BuildQueue.QueueEndpoint, i % 2 == 0 ? F : M);
@@ -432,7 +447,7 @@ internal static class ResearchTests
         var playable = all.Where(t => t.Playable).Select(t => t.Id).ToHashSet();
         Require(playable.SetEquals(new[] { "TEC_001", "TEC_002", "TEC_003", "TEC_004", "TEC_008", "TEC_009", "TEC_013", "TEC_022", "TEC_050",
             "TEC_005", "TEC_007", "TEC_012", "TEC_016", "TEC_018", "TEC_028", "TEC_037",
-            "TEC_015", "TEC_023", "TEC_051", "TEC_052", "TEC_014" }),
+            "TEC_015", "TEC_023", "TEC_051", "TEC_052", "TEC_014", "TEC_024", "TEC_034", "TEC_042" }),
             "nodes that change the game: " + string.Join(", ", playable));
         Require(!BuildingCatalog.P1.All.Any(d => d.TypeId == ResearchCatalog.AcademyType), "P1 building list is unchanged");
         // D12-Detail §3.2 example: 76.8 minutes, academy 9, older era = 66% off.

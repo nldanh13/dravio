@@ -406,6 +406,24 @@ func _specialize() -> void:
 	await _tap_view("BLD_003")
 	await _wait(0.4)
 	await _shot("spec_nest")
+	await _tap_view(IslandState.HQ)
+	await _wait(0.4)
+	before = Session.state.balance("wood")
+	await _press(I18n.t("ui.btn.upgrade"))
+	var hall: BuildingState = Session.state.building_of_type(IslandState.HQ)
+	await _until(func() -> bool: return Session.state.construction_job(hall.id) != null, "The main hall upgrade did not start")
+	var spent: int = before - Session.state.balance("wood")
+	await _wait(0.3)
+	await _shot("cancel_card")
+	await _press(I18n.t("ui.bld.cancel"))
+	await _wait(0.4)
+	await _shot("cancel_ask")
+	await _press(I18n.t("ui.bld.cancel.confirm"))
+	await _until(func() -> bool: return Session.state.construction_job(hall.id) == null, "The upgrade was not cancelled")
+	if spent <= 0 or Session.state.balance("wood") != before - spent + spent / 2:
+		_fail("Cancelling an upgrade should give half back")
+	await _wait(0.3)
+	await _move_farm(farm)
 	Session.send(ResearchRules.START, "", "slot=0&tech=TEC_018&level=1")
 	await _until(func() -> bool: return not ResearchRules.slots(Session.state)[0].is_idle(), "Research did not start")
 	before = Session.state.balance("gold")
@@ -480,6 +498,36 @@ func _research() -> void:
 	Router.clear()
 	await _wait(0.3)
 	await _build_queue()
+
+
+## Dời nông trại hai lần: bỏ giữa chừng thì về chỗ cũ, đặt xuống thì máy chủ giữ chỗ mới.
+func _move_farm(farm: BuildingState) -> void:
+	var def: Catalog.Building = Catalog.p1().building(farm.type_id)
+	var old: Vector2i = Vector2i(farm.x, farm.y)
+	var goal: Vector2i = BuildRules.nearest_free(def, old + Vector2i(5, 3), Session.state)
+	for keep: bool in [false, true] as Array[bool]:
+		Router.clear()
+		await _wait(0.3)
+		await _tap_view("BLD_004")
+		await _wait(0.4)
+		if _find(_is_button.bind(I18n.t("ui.godot.move"))) == null:
+			await _tap_view("BLD_004")
+			await _wait(0.4)
+		await _press(I18n.t("ui.godot.move"))
+		await _wait(0.6)
+		var middle: Vector3 = Vector3(goal.x + def.footprint / 2.0, 0, -(goal.y + def.footprint / 2.0))
+		await _tap(get_viewport().get_camera_3d().unproject_position(middle))
+		await _wait(0.3)
+		await _shot("move_farm")
+		await _press(I18n.t("ui.place.confirm" if keep else "ui.btn.cancel"))
+		await _wait(0.6)
+		var view: BuildingView = _find(func(node: Node) -> bool: return node is BuildingView and (node as BuildingView).type_id == "BLD_004")
+		var now: BuildingState = Session.state.building(farm.id)
+		if Vector2i(now.x, now.y) == old if keep else Vector2i(now.x, now.y) != old:
+			_fail("The farm is at %d, %d" % [now.x, now.y])
+		if view.position.distance_to(Vector3(now.x + def.footprint / 2.0, 0, -(now.y + def.footprint / 2.0))) > 0.01:
+			_fail("The farm is drawn where it does not stand")
+	await _shot("moved_farm")
 
 
 ## Một đợt bão thật từ lúc chăm lõi tới lúc chống xong. Rồng chăm lõi 15 giây, bão báo trước 15 giây.

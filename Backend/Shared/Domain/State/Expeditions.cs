@@ -122,6 +122,7 @@ namespace Dravio.Domain.State
                 capacity += d.Level * (20 + 20 * stars.cargo);
                 rate += d.Level * (100 + 15 * (stars.gather - 1));
             }
+            rate = rate * (100 + s.Research.Total("gather_speed")) / 100;
             capacity = capacity * (100 + s.Research.Total("expedition_cargo")) / 100;
             var path = WorldMapPresenter.Route(map, poiId, out double tiles);
             long travel = (long)Math.Ceiling(tiles * 3600 / 30);

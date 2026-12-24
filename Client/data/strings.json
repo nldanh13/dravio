@@ -1311,6 +1311,10 @@
   "Hủy",
   "Cancel"
  ],
+ "ui.bld.cancel.ask": [
+  "Hủy việc đang làm?",
+  "Cancel this work?"
+ ],
  "ui.bld.cancel.body": [
   "Hoàn 50% tài nguyên, làm tròn xuống.",
   "Refunds 50% of resources, rounded down."
@@ -3034,6 +3038,14 @@
  "ui.godot.loss.train": [
   "Luyện ở màn đã thắng, còn {n}/3 lượt thưởng",
   "Train on stages you have won, {n}/3 rewards left"
+ ],
+ "ui.godot.move": [
+  "Dời chỗ",
+  "Move"
+ ],
+ "ui.godot.move_hint": [
+  "Chạm ô trống để dời {name}, miễn phí",
+  "Tap a free spot to move {name} at no cost"
  ],
  "ui.godot.no_parents": [
   "Rồng đời đầu, không có bố mẹ",
@@ -4966,6 +4978,10 @@
  "ui.research.stat.food_production": [
   "Sản lượng thức ăn",
   "Food output"
+ ],
+ "ui.research.stat.gather_speed": [
+  "Tốc độ khai thác",
+  "Gathering speed"
  ],
  "ui.research.stat.gold_production": [
   "Sản lượng vàng",

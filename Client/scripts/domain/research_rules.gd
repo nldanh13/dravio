@@ -65,7 +65,7 @@ static func is_open(tech: ResearchCatalog.Tech, state: IslandState) -> bool:
 	if not tech.playable:
 		return false
 	for effect: ResearchCatalog.Effect in tech.effects:
-		if effect.stat.begins_with("expedition_") and not state.world.enabled:
+		if (effect.stat == "gather_speed" or effect.stat.begins_with("expedition_")) and not state.world.enabled:
 			return false
 	return true
 

@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Dời công trình, hủy xây, tốc độ khai thác
+
+- Thẻ công trình có nút "Dời chỗ": chạm ô trống rồi bấm Đặt. Miễn phí, việc đang nâng vẫn chạy; bỏ giữa chừng thì công trình về chỗ cũ. Dời Tổ rồng thì đàn đi theo.
+- Hủy được việc đang xây hoặc nâng, nhận lại 50% (D04.27). Máy chủ đã có lệnh từ trước, nay client mới dùng tới. Việc sắp xong thì hiện "Xong ngay" thay cho nút Hủy.
+- Nghiên cứu "Tốc độ khai thác" có tác dụng với đoàn thám hiểm và mở lối tới "Hiệu suất công trình", "Tối ưu sản xuất". Tổng cộng 24 trên 52.
+
 ## 24/12/2026 · Chuyên môn công trình và xong miễn phí
 
 - Nghiên cứu "Chuyên môn công trình" (Nhà chính 5) mua được và có tác dụng: nông trại, xưởng gỗ, mỏ đá, mỏ vàng và mỏ pha lê chọn thêm sản lượng hoặc chứa nhiều hơn; Tổ rồng chọn ấp nhanh hoặc thêm chỗ trứng; Học viện chọn nghiên cứu nhanh hoặc xong miễn phí sớm hơn. Từ Nhà chính 18 mức tăng lớn hơn.

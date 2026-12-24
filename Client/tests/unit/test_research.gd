@@ -173,3 +173,19 @@ func test_specializations_have_text_and_follow_the_era() -> void:
 	equal(SpecRules.free_research_seconds(state), 1200 + 600)
 	early.id = "BLD_009_speed"
 	equal(ResearchRules.time_cut(ResearchCatalog.p2().tech("TEC_041"), state), 10)
+
+
+func test_a_moving_building_does_not_block_itself() -> void:
+	var state: IslandState = _state(3)
+	var farm: BuildingState = BuildingState.new()
+	farm.id = "farm"
+	farm.type_id = "BLD_004"
+	farm.x = 30
+	farm.y = 20
+	state.buildings.append(farm)
+	var def: Catalog.Building = Catalog.p1().building("BLD_004")
+	check(not BuildRules.can_place(def, Vector2i(31, 20), state), "another farm would overlap")
+	check(BuildRules.can_place(def, Vector2i(31, 20), state, "farm"), "the farm itself may shift by one")
+	var job: JobState = JobState.new()
+	job.cost = {"gold": 5, "wood": 1}
+	equal(BuildRules.refund(job), {"gold": 2} as Dictionary[String, int])

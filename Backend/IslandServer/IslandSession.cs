@@ -139,11 +139,13 @@ namespace Dravio.IslandServer
                     else if (q.Endpoint.StartsWith("mission.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith("core.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal) ||
-                        q.Endpoint is FreeFinish.BuildEndpoint or Specializations.Endpoint or Specializations.CancelEndpoint ||
+                        q.Endpoint is IslandLayout.MoveEndpoint or FreeFinish.BuildEndpoint or Specializations.Endpoint or Specializations.CancelEndpoint ||
                         q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
                     {
                         string error = q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal)
                             ? _island.Research.Execute(_island, q.Endpoint, q.Payload, _now)
+                            : q.Endpoint == IslandLayout.MoveEndpoint
+                            ? IslandLayout.Move(_island, q.Target, q.Payload)
                             : q.Endpoint == FreeFinish.BuildEndpoint
                             ? FreeFinish.Execute(_island, q.Target, _now)
                             : q.Endpoint is Specializations.Endpoint or Specializations.CancelEndpoint
