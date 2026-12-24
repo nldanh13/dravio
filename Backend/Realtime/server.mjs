@@ -45,7 +45,7 @@ async function readWorker(stream, deliver) {
 
 // Finished post-P1 features a solo loopback server may open. The closed alpha never gets them.
 const FEATURES = { research: 'DRAVIO_RESEARCH', expeditions: 'DRAVIO_EXPEDITIONS', survival: 'DRAVIO_SURVIVAL', decorations: 'DRAVIO_DECORATIONS',
-  genetics: 'DRAVIO_GENETICS', story: 'DRAVIO_STORY', evolution: 'DRAVIO_EVOLUTION', achievements: 'DRAVIO_ACHIEVEMENTS', events: 'DRAVIO_EVENTS', forge: 'DRAVIO_FORGE', scrolls: 'DRAVIO_SCROLLS', weekly: 'DRAVIO_WEEKLY', festivals: 'DRAVIO_FESTIVALS', layouts: 'DRAVIO_LAYOUTS', mastery: 'DRAVIO_MASTERY' };
+  genetics: 'DRAVIO_GENETICS', story: 'DRAVIO_STORY', evolution: 'DRAVIO_EVOLUTION', achievements: 'DRAVIO_ACHIEVEMENTS', events: 'DRAVIO_EVENTS', forge: 'DRAVIO_FORGE', scrolls: 'DRAVIO_SCROLLS', weekly: 'DRAVIO_WEEKLY', festivals: 'DRAVIO_FESTIVALS', layouts: 'DRAVIO_LAYOUTS', mastery: 'DRAVIO_MASTERY', statuses: 'DRAVIO_STATUSES' };
 
 function islandRoom({ token, executable, directory, p1Only, features = [], invitations, stats }) {
   // A private, one-seat room alone does not prevent a second create(). Keep

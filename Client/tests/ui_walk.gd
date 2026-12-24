@@ -1626,6 +1626,7 @@ func _team() -> void:
 	await _shot("team_synergy")
 	if MasteryRules.synergies([Session.state.dragon(kin[0]), Session.state.dragon(kin[1])] as Array[DragonState]).is_empty():
 		_fail("Two dragons of one element gain nothing")
+	await _reactions(screen)
 	Router.clear()
 	if Session.state.mastery.is_empty():
 		_fail("The seeded dragon learned nothing about its element")
@@ -1634,6 +1635,35 @@ func _team() -> void:
 	await _wait(0.6)
 	await _shot("team_mastery")
 	Router.clear()
+
+
+## Xếp đội có cặp phản ứng rồi mở bảng trạng thái.
+func _reactions(screen: PvePrepScreen) -> void:
+	var mixed: PackedStringArray = []
+	var elements: PackedStringArray = []
+	for dragon: DragonState in Session.state.dragons:
+		if mixed.size() < 5 and not elements.has(dragon.element) and PveRules.blocked_key(dragon, Session.server_now()).is_empty():
+			mixed.append(dragon.id)
+			elements.append(dragon.element)
+	screen._use(PveRules.full_lineup(mixed))
+	await _wait(0.3)
+	if StatusRules.reactions(screen._team()).is_empty():
+		_fail("The mixed team sets off no reaction: " + ",".join(elements))
+	await _press(screen._marks.text)
+	await _wait(0.4)
+	await _shot("team_reactions")
+	await _press_dialog(I18n.t("ui.btn.close"))
+	await _press(I18n.t("ui.prep.fight"))
+	await _until(func() -> bool: return Router.current() == "battle", "The mixed team did not start its battle")
+	# Chờ tới trạng thái đầu tiên của trận này, nếu có.
+	for event: BattleState.Event in Session.state.pve.history[0].outcome.events:
+		if StatusRules.is_mark(event):
+			await _wait(float(event.tick) / BattleReplay.TICKS_PER_SECOND / Settings.battle_speed + 0.15)
+			await _shot("team_marked")
+			break
+	await _press(I18n.t("ui.replay.skip"))
+	await _wait(0.4)
+	await _shot("team_result")
 
 
 func _slot_at(number: int) -> Vector2:

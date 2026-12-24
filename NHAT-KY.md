@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Trạng thái và phản ứng nguyên tố trong trận
+
+- Đòn trúng có thể để lại trạng thái theo nguyên tố: Bỏng, Tê, Ướt, Lạnh, Chói, Suy yếu; năm phản ứng như Điện giật và Đóng băng (D09-Detail §6). Cả hai phe đều theo cùng luật, số lấy nguyên từ GameData.
+- Trói, Nặng nề, Đẩy lùi và Bùn lầy chưa có, vì trong trận chưa ai di chuyển nên chúng sẽ không có tác dụng.
+- Màn Đội hình có nút Phản ứng nguyên tố; trận hiện chữ khi dính trạng thái; kết quả trận đếm phản ứng đã tạo. Cờ máy chủ `DRAVIO_STATUSES`, mặc định tắt; bản lưu không đổi.
+
 ## 24/12/2026 · Tiến hóa, Học viện và Nhiệm vụ nói rõ hơn
 
 - Tab Tiến hóa ghi chỉ số trước → sau, trần cấp và trần thành thạo mới; rồng còn thấp cấp hoặc đang bận thì nút chính dẫn tới PvE hoặc gọi rồng về (S38 §4, §7).

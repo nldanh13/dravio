@@ -18,7 +18,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte MasteryVersion = 35, StatsVersion = 34, FavoritesVersion = 33, FormsVersion = 32, LayoutsVersion = 31, RuinsVersion = 30, OutfitVersion = 29, HolidayVersion = 28, FestivalVersion = 27, GrowthVersion = 26, WeeklyVersion = 25, ScrollsVersion = 24, ForgeVersion = 23, EventsVersion = 22, AchievementsVersion = 21, EvolutionQueueVersion = 20, EvolutionVersion = 19, StoryVersion = 18, GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
+        const byte StatusesVersion = 36, MasteryVersion = 35, StatsVersion = 34, FavoritesVersion = 33, FormsVersion = 32, LayoutsVersion = 31, RuinsVersion = 30, OutfitVersion = 29, HolidayVersion = 28, FestivalVersion = 27, GrowthVersion = 26, WeeklyVersion = 25, ScrollsVersion = 24, ForgeVersion = 23, EventsVersion = 22, AchievementsVersion = 21, EvolutionQueueVersion = 20, EvolutionVersion = 19, StoryVersion = 18, GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
         const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
@@ -60,7 +60,8 @@ namespace Dravio.Domain.State
             byte version = kind == State ? StateVersion : Original;
             if (item is IslandState island)
             {
-                if (island.Mastery.Exp.Count != 0 || view && island.Mastery.Enabled) version = MasteryVersion;
+                if (view && island.StatusesEnabled) version = StatusesVersion;
+                else if (island.Mastery.Exp.Count != 0 || view && island.Mastery.Enabled) version = MasteryVersion;
                 else if (view && island.Dragons.Exists(d => d.Stats?.HpBody > 0)) version = StatsVersion;
                 else if (island.Favorites.Count != 0) version = FavoritesVersion;
                 else if (island.Evolution.HasMemories(island)) version = FormsVersion;
@@ -114,7 +115,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= MasteryVersion && (view || version is not (StatsVersion or StoryVersion or AchievementsVersion or EventsVersion or ScrollsVersion or WeeklyVersion)));
+            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= StatusesVersion && (view || version is not (StatusesVersion or StatsVersion or StoryVersion or AchievementsVersion or EventsVersion or ScrollsVersion or WeeklyVersion)));
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -451,6 +452,7 @@ namespace Dravio.Domain.State
                 Map(s.Mastery.Exp, (ref int exp) => Field(ref exp));
                 s.Mastery.Check(s);
             }
+            if (_view && _version >= StatusesVersion) s.StatusesEnabled = Flag(s.StatusesEnabled);
         }
 
         void Festival(FestivalBook book)
@@ -956,6 +958,7 @@ namespace Dravio.Domain.State
             d.Decor = s.Decor;
             d.Layouts = s.Layouts;
             d.Mastery = s.Mastery;
+            d.StatusesEnabled = s.StatusesEnabled;
             d.Genome = s.Genome;
             d.Evolution = s.Evolution;
             d.Forge = s.Forge;

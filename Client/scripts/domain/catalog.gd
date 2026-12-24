@@ -217,6 +217,9 @@ var layout_hq: Array[int] = []
 var layout_cooldown: int = 0
 ## Bảng thành thạo và hiệp đồng nguyên tố; xem MasteryRules.
 var mastery: Dictionary = {}
+## Trạng thái và phản ứng nguyên tố mà trận đấu áp dụng, đọc bằng [StatusRules].
+var battle_statuses: Array = []
+var battle_reactions: Array = []
 ## Vàng cho một ô đường mới, theo thời đại I–V.
 var road_prices: Array[int] = []
 var decorations: Array[DecorKind] = []
@@ -352,6 +355,8 @@ func _init() -> void:
 		layout_hq.append(int(level))
 	layout_cooldown = to_int(root["layouts"]["cooldown"])
 	mastery = root["mastery"]
+	battle_statuses = root["battle_statuses"]
+	battle_reactions = root["battle_reactions"]
 	for price: float in root["road_prices"]:
 		road_prices.append(int(price))
 	for row: Dictionary in root["decorations"]:
