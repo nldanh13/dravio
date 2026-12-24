@@ -19,6 +19,8 @@ func test_screens_in_both_languages() -> void:
 		_check_screen(CraftScreen.new(), {})
 		_check_screen(CraftScreen.new(), {"recipe": "REC_001"})
 		_check_screen(MailScreen.new(), {})
+		_check_screen(FaqScreen.new(), {})
+		_check_screen(SettingsScreen.new(), {})
 		_check_screen(DragonListScreen.new(), {})
 		_check_screen(DragonListScreen.new(), {"species": "DRG_010"})
 		_check_screen(DragonScreen.new(), {"id": "DRG_P1"})

@@ -209,6 +209,18 @@ static func cell(content: Control, action: Callable, chosen: bool = false, margi
 	return node
 
 
+## Nhãn "Mới" ở góc trên phải của một ô.
+static func new_mark() -> PanelContainer:
+	var text: Label = sized(label(I18n.t("ui.bag.new"), "SceneLabel"), 16)
+	text.add_theme_constant_override("outline_size", 0)
+	var mark: PanelContainer = panel("BadgePanel", text)
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.anchor_left = 1.0
+	mark.anchor_right = 1.0
+	mark.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	return mark
+
+
 ## Màn hoặc tab chưa có gì: hình lớn, một câu và nhiều nhất một nút dẫn đi tiếp, ở chính giữa phần còn trống.
 static func empty(art: Control, text: String, action: Button = null) -> VBoxContainer:
 	var node: VBoxContainer = column(14)
@@ -447,12 +459,19 @@ static func _reward(reward: Reward, named: bool) -> HBoxContainer:
 
 
 ## Thanh chỉ số có ký hiệu và màu riêng, để phân biệt được mà không phải đọc chữ.
-static func stat_bar(id: String, ratio: float, text: String) -> HBoxContainer:
+## [param marks] là các ngưỡng phần trăm cần vạch trên thanh.
+static func stat_bar(id: String, ratio: float, text: String, marks: Array = []) -> HBoxContainer:
 	var tints: Dictionary[String, Color] = {"satiety": Palette.HUNGER, "energy": Palette.ENERGY, "health": Palette.HEALTH}
 	var line: HBoxContainer = row(8)
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(Glyph.of_stat(id, 30))
-	line.add_child(bar(ratio, text, tints.get(id, Palette.XP) as Color))
+	var gauge: ProgressBar = bar(ratio, text, tints.get(id, Palette.XP) as Color)
+	if not marks.is_empty():
+		gauge.draw.connect(func() -> void:
+			for mark: int in marks:
+				var x: float = gauge.size.x * mark / 100.0
+				gauge.draw_line(Vector2(x, 6), Vector2(x, gauge.size.y - 6), Color(Palette.TEXT, 0.45), 2))
+	line.add_child(gauge)
 	return line
 
 
