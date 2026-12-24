@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics;
+        internal bool Decorations, Genetics, Story;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: false, survival: false, research: false, decorations: Decorations, genetics: Genetics);
+            _session = new IslandSession(_directory, () => Now, expeditions: false, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -87,6 +87,7 @@ internal static class WorkforceTests
         Paving(Path.Combine(root, "Lát đường"));
         Decorating(Path.Combine(root, "Trang trí"));
         Potentials(Path.Combine(root, "Tiềm năng"));
+        Story(Path.Combine(root, "Cốt truyện"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
         Crews(Path.Combine(root, "Nhiều thợ"));
@@ -963,6 +964,44 @@ internal static class WorkforceTests
         Require(away.S.Account.HqLevel == 18 && away.S.Work.Projects.Count == 0, "not later");
         string Herd(Player p) => string.Join(" ", p.S.Dragons.Select(d => $"{d.Id}:{d.Age}/{d.Satiety}/{d.Energy}/{d.Task?.Kind}"));
         Require(Herd(away) == Herd(watching), $"{Herd(away)} is not {Herd(watching)}");
+    }
+
+    /// <summary>Story quests count what was done before, open one after another and pay once (S27).</summary>
+    static void Story(string directory)
+    {
+        using var p = new Player(directory, Start) { Story = true };
+        p.Reopen();
+        void Claim(string id, string error = null) => p.Send(StoryCatalog.ClaimEndpoint, id, "story_quest_id=" + id, error);
+        Claim("STQ_001", "FEATURE_LOCKED"); // tutorial first
+        Prepare(p.S, Start);
+        p.S.Quests.Lifetime.Clear();
+        Require(!p.S.Quests.Claimed.ContainsKey("STQ_001"), "nothing claimed yet");
+        p.S.Quests.Lifetime["collect_food"] = 199;
+        Claim("STQ_001", "NOT_READY");
+        p.S.Quests.Lifetime["collect_food"] = 200;
+        p.S.Quests.Lifetime["build_steps"] = 4;
+        Claim("STQ_002", "NOT_READY"); // the one before is not claimed
+        Claim("STQ_999", "NOT_OWNED");
+        long gold = p.S.Balance("gold"), exp = p.S.Account.LeaderExp;
+        Claim("STQ_001");
+        Require(p.S.Balance("gold") == gold + 100 && p.S.Account.LeaderExp == exp + 75, "the reward of the catalog");
+        Claim("STQ_001", "ALREADY_CLAIMED");
+        Claim("STQ_002");
+        Claim("STQ_003"); // the hall was raised long ago
+        Claim("STQ_004", "NOT_READY");
+        using (var data = new MemoryStream())
+        {
+            p.Reply.Write(data);
+            data.Position = 0;
+            var view = IslandReply.Read(data).State;
+            Require(view.StoryEnabled && view.Quests.Claimed.ContainsKey("STQ_003"), "reaches the player");
+        }
+        Require(Save(p.S)[4] < 18, "the flag is not part of a save");
+        p.S.Quests.Lifetime["pve_first_wins"] = 2;
+        p.Story = false;
+        p.Reopen();
+        Claim("STQ_004", "FEATURE_LOCKED");
+        Require(!p.S.StoryEnabled && p.S.Quests.Claimed.ContainsKey("STQ_003"), "what was claimed stays claimed");
     }
 
     /// <summary>One jump over four days gives the same island as looking in every few minutes.</summary>

@@ -2,7 +2,7 @@ class_name TodoRules
 extends RefCounted
 ## Việc làm được ngay trên đảo, theo thứ tự đáng làm (S21). Sinh từ ảnh chụp đảo, không hỏi máy chủ.
 
-enum Kind { STORM, HARVEST, FEED, HATCH_READY, QUEST, JOURNEY, BUILDER, RESEARCH, HATCH, PVE, EXPEDITION, MAIL }
+enum Kind { STORM, HARVEST, FEED, HATCH_READY, QUEST, STORY, JOURNEY, BUILDER, RESEARCH, HATCH, PVE, EXPEDITION, MAIL }
 
 const HARVEST_ALL: String = "UI_island_harvest_all"
 const FEED_ALL: String = "UI_island_feed_all"
@@ -27,7 +27,7 @@ class Item extends RefCounted:
 
 	## Việc có thứ đang chờ lấy hoặc rồng đang đói. Chỉ những việc này lên huy hiệu.
 	func is_urgent() -> bool:
-		return kind <= Kind.QUEST
+		return kind <= Kind.STORY
 
 
 static func items(state: IslandState, now: int) -> Array[Item]:
@@ -139,6 +139,7 @@ static func title(item: Item, state: IslandState) -> String:
 		Kind.FEED: return I18n.t("ui.todo.feed", {"n": n})
 		Kind.HATCH_READY: return I18n.t("ui.todo.claim.incubate")
 		Kind.QUEST: return I18n.t("ui.campaign.quests", {"n": n})
+		Kind.STORY: return I18n.t("ui.todo.story")
 		Kind.JOURNEY: return JourneyRules.title(JourneyRules.current(state))
 		Kind.BUILDER: return I18n.t("ui.todo.builder", {"building": _name(state.building(item.target))})
 		Kind.RESEARCH: return I18n.t("ui.todo.research")

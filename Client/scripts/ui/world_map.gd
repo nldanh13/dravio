@@ -43,6 +43,11 @@ func _init() -> void:
 	home.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	home.position -= Vector2(14, 14)
 	add_child(home)
+	# Bến đang ở trong khung thì nút không có việc gì, chỉ che bản đồ.
+	var follow: Callable = func(_value: float) -> void: home.visible = not view().has_point(place(WorldCatalog.p2().poi(WorldCatalog.HOME).cell))
+	_scroll.get_h_scroll_bar().value_changed.connect(follow)
+	_scroll.get_v_scroll_bar().value_changed.connect(follow)
+	home.hide()
 	resized.connect(func() -> void: centre_on.call_deferred(_centred))
 
 

@@ -28,6 +28,10 @@ static func rarity_frame(id: String) -> Texture2D:
 	return frame if frame != null else texture("frame.rarity.Common")
 
 
+static func npc(chapter_id: String) -> Texture2D:
+	return load("res://assets/npc/%s.svg" % chapter_id)
+
+
 static func building(type_id: String) -> Texture2D:
 	return texture("portrait.building." + type_id)
 

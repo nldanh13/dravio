@@ -11,7 +11,7 @@ dotnet build -c Release Backend/IslandServer
 npm ci --prefix Backend/Realtime
 node Client/tools/play-local.mjs          # chơi tiếp đảo đang có
 node Client/tools/play-local.mjs --new    # tạo đảo mới
-node Client/tools/play-local.mjs --p1     # tắt các tính năng sau P1 (Học viện, thám hiểm, bão đảo, trang trí, di truyền tiềm năng)
+node Client/tools/play-local.mjs --p1     # tắt các tính năng sau P1 (Học viện, thám hiểm, bão đảo, trang trí, di truyền tiềm năng, cốt truyện)
 ```
 
 Để sửa cảnh, mở `Client/project.godot` bằng Godot Editor. Bấm Play trong Editor sẽ hiện màn nhập địa chỉ và mã mời, vì máy chủ chỉ tự mở khi chạy qua `play-local.mjs`.
@@ -81,11 +81,11 @@ Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 - Hộp nhỏ vài dòng kế thừa `SmallWindow`, màn đầy đủ kế thừa `GameWindow`. `VisitLog` ghi lần mở đảo gần nhất trên máy để hộp "Khi bạn vắng mặt" (S13) kể đúng việc đã xong; nó không chứa số dùng cho luật chơi.
 - `TodoRules` sinh danh sách Việc cần làm cho cả HUD và màn Nhiệm vụ. Việc mới thêm vào `Kind` theo đúng thứ tự ưu tiên của S21.
 - Dữ liệu đảo có thể đổi khi ngón tay còn đang nhấn. Màn tự dựng lại theo dữ liệu máy chủ thì gọi qua `UiKit.when_released`, nếu không nút đang nhấn bị thay và cú chạm mất.
-- Loại nhiệm vụ mới cần một chỗ đến trong `QuestScreen._go`; test báo lỗi nếu Đi tới không dẫn đi đâu.
+- Loại nhiệm vụ mới cần một chỗ đến trong `QuestScreen.lead_to`; test báo lỗi nếu Đi tới không dẫn đi đâu.
 
 ## Đã có
 
-Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, bảy chuyển động), xây, nâng, dời công trình và hủy việc đang xây, cho nhiều thợ cùng làm một việc, tạm dừng rồi làm tiếp, tự lát và gỡ đường, trang trí đảo (30 món), mở rộng đảo, giao rồng giúp sản xuất và giúp xây, đặt tên, chọn rồng đại diện và thả rồng về tự nhiên, thu hoạch, cho rồng ăn và cài đặt tự cho ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, dạy kỹ năng cho rồng cùng họ, trang bị, di truyền: tám tiềm năng, phân tích gen), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, Hành trình đầu tiên (mười mục tiêu, lát đường, dọn cây đổ), bụi rậm, cây và đá mọc lại để dọn lấy tài nguyên, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), Học viện, chuyên môn công trình, hàng chờ xây, xong miễn phí khi việc xây hoặc nghiên cứu gần hết giờ, bản đồ quần đảo và đoàn thám hiểm (dò đường, khai thác, đánh tập), Lõi Đảo và bão băng, hồ sơ thủ lĩnh và tiến độ thành tựu, cây phả hệ ba đời, cài đặt, tiếng Việt và tiếng Anh, nhạc ngày, đêm và trận, tiếng biển, 21 hiệu ứng âm thanh, giọng rồng riêng theo nguyên tố, loài, cỡ và tuổi, rung, bản APK, tự nối lại và gửi lại lệnh dang dở đúng một lần.
+Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, bảy chuyển động), xây, nâng, dời công trình và hủy việc đang xây, cho nhiều thợ cùng làm một việc, tạm dừng rồi làm tiếp, tự lát và gỡ đường, trang trí đảo (30 món), mở rộng đảo, giao rồng giúp sản xuất và giúp xây, đặt tên, chọn rồng đại diện và thả rồng về tự nhiên, thu hoạch, cho rồng ăn và cài đặt tự cho ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, dạy kỹ năng cho rồng cùng họ, trang bị, di truyền: tám tiềm năng, phân tích gen), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, cốt truyện (5 chương, 25 nhiệm vụ có lời thoại), Hành trình đầu tiên (mười mục tiêu, lát đường, dọn cây đổ), bụi rậm, cây và đá mọc lại để dọn lấy tài nguyên, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), Học viện, chuyên môn công trình, hàng chờ xây, xong miễn phí khi việc xây hoặc nghiên cứu gần hết giờ, bản đồ quần đảo và đoàn thám hiểm (dò đường, khai thác, đánh tập), Lõi Đảo và bão băng, hồ sơ thủ lĩnh và tiến độ thành tựu, cây phả hệ ba đời, cài đặt, tiếng Việt và tiếng Anh, nhạc ngày, đêm và trận, tiếng biển, 21 hiệu ứng âm thanh, giọng rồng riêng theo nguyên tố, loài, cỡ và tuổi, rung, bản APK, tự nối lại và gửi lại lệnh dang dở đúng một lần.
 
 ## Chưa có
 

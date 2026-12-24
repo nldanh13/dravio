@@ -25,6 +25,8 @@ var _widest: float = FAR_DISTANCE
 var painting: bool = false
 ## Đang chọn chỗ đặt thì cú chạm nhắm vào ô đất, không vào vật đứng gần đó.
 var placing: bool = false
+## Nhận điểm chạm trên màn hình, trả về vật có biểu tượng nổi ở đó hoặc null. Hỏi trước khi bắn tia.
+var floating: Callable
 var _pinched: bool = false
 var _focus: Vector3 = CENTER
 var _distance: float = START_DISTANCE
@@ -50,6 +52,11 @@ func fit(grid: int) -> void:
 
 func distance() -> float:
 	return _distance
+
+
+## Cạnh một px màn hình, đo ở khoảng cách 1 trước camera.
+func pixel_unit() -> float:
+	return 2.0 * tan(deg_to_rad(fov) / 2) / get_viewport().get_visible_rect().size.y
 
 
 func focus_on(point: Vector3, new_distance: float = -1.0) -> void:
@@ -151,6 +158,10 @@ func _zoom(factor: float, screen: Vector2) -> void:
 
 
 func _tap(screen: Vector2) -> void:
+	var icon: WorldTarget = null if painting or placing or not floating.is_valid() else floating.call(screen)
+	if icon != null:
+		target_tapped.emit(icon)
+		return
 	var from: Vector3 = project_ray_origin(screen)
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, from + project_ray_normal(screen) * far, WorldTarget.LAYER)
 	var hit: Dictionary = {} if painting or placing else get_world_3d().direct_space_state.intersect_ray(query)

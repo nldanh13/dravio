@@ -73,6 +73,46 @@ func test_every_quest_leads_somewhere() -> void:
 	_close_host()
 
 
+## Từ lúc nhận: lời kết của nhân vật, lời Rồng Mộc, rồi mới sang nhiệm vụ sau, kể cả khi nó ở chương mới.
+func test_the_story_is_heard_to_the_end() -> void:
+	_open_host()
+	var state: IslandState = Session.state
+	state.story_enabled = true
+	state.account.tutorial_done = true
+	for id: String in state.quests.claimed.keys():
+		if id.begins_with("STQ_"):
+			state.quests.claimed.erase(id)
+	for i: int in range(1, 5):
+		state.quests.claimed["STQ_00%d" % i] = 1
+	state.quests.lifetime["hatch_eggs"] = 2
+	var tale: StoryCatalog = StoryCatalog.load_once()
+	var last: StoryCatalog.Quest = tale.quest("STQ_005")
+	var screen: StoryScreen = StoryScreen.new()
+	_host.add_child(screen)
+	equal(screen._lines[0].text, StoryRules.bubbles(last.start.vi)[0], "the open quest speaks first")
+	screen._chapter = "CHP_001"
+	screen._quest = last.id
+	state.quests.claimed[last.id] = 1
+	screen.render()
+	var heard: PackedStringArray = []
+	var dragon: PackedStringArray = []
+	while screen._quest == last.id:
+		var line: StoryScreen.Line = screen._lines[screen._at]
+		(dragon if line.by_dragon else heard).append(line.text)
+		screen._next()
+	equal(" ".join(heard), last.complete.vi)
+	equal(" ".join(dragon), last.companion.vi)
+	equal(screen._lines[0].text, StoryRules.bubbles(tale.quest("STQ_006").start.vi)[0], "chapter two begins")
+	screen.free()
+	for locale: String in I18n.LOCALES:
+		I18n.set_language(locale)
+		for chapter: StoryCatalog.Chapter in tale.chapters:
+			var other: StoryScreen = StoryScreen.new()
+			other._chapter = chapter.id
+			_check_screen(other, {})
+	_close_host()
+
+
 func _check_every_screen() -> void:
 	for locale: String in I18n.LOCALES:
 		I18n.set_language(locale)

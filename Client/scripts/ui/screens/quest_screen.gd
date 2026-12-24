@@ -16,7 +16,7 @@ const ICONS: Dictionary[String, String] = {
 }
 const TODO_ICONS: Dictionary[TodoRules.Kind, String] = {
 	TodoRules.Kind.STORM: "icon.element.ice", TodoRules.Kind.HARVEST: "icon.res.gold", TodoRules.Kind.FEED: "icon.res.food", TodoRules.Kind.HATCH_READY: "icon.hud.dragons",
-	TodoRules.Kind.QUEST: "icon.hud.quest", TodoRules.Kind.JOURNEY: "icon.hud.quest", TodoRules.Kind.BUILDER: "icon.hud.build", TodoRules.Kind.RESEARCH: "portrait.building.BLD_009", TodoRules.Kind.HATCH: "icon.hud.dragons",
+	TodoRules.Kind.QUEST: "icon.hud.quest", TodoRules.Kind.STORY: "icon.hud.quest", TodoRules.Kind.JOURNEY: "icon.hud.quest", TodoRules.Kind.BUILDER: "icon.hud.build", TodoRules.Kind.RESEARCH: "portrait.building.BLD_009", TodoRules.Kind.HATCH: "icon.hud.dragons",
 	TodoRules.Kind.PVE: "icon.hud.pve", TodoRules.Kind.EXPEDITION: "icon.hud.world", TodoRules.Kind.MAIL: "icon.hud.mail",
 }
 ## Màn có việc của nhiệm vụ. Việc xây, nâng và thu hoạch dẫn tới công trình, xem [method _go].
@@ -49,6 +49,10 @@ func _render(state: IslandState) -> void:
 	for tab: String in TABS:
 		var caption: String = I18n.t("ui.hud.main.todo" if tab == TODO else "ui.quest.tab." + tab)
 		head.add_child(UiKit.flexible(UiKit.tab(caption, tab == _tab, _select.bind(tab)), 210 if tab == TODO else 130))
+	if state.story_enabled:
+		var story: String = I18n.t("ui.quest.tab.story")
+		var waiting: int = StoryRules.claimable_count(state)
+		head.add_child(UiKit.flexible(UiKit.tab(story if waiting == 0 else "%s (%d)" % [story, waiting], false, Router.open.bind("story")), 160))
 	body.add_child(head)
 	if _tab == TODO:
 		_render_todo(state)
@@ -146,6 +150,7 @@ func _do(item: TodoRules.Item) -> void:
 		TodoRules.Kind.FEED: Session.send(TodoRules.FEED_ALL)
 		TodoRules.Kind.HATCH_READY, TodoRules.Kind.HATCH: Router.open("hatch")
 		TodoRules.Kind.QUEST: _select(_ready_tab())
+		TodoRules.Kind.STORY: Router.open("story")
 		TodoRules.Kind.BUILDER: building_wanted.emit(item.target)
 		TodoRules.Kind.RESEARCH: Router.open("research")
 		TodoRules.Kind.PVE: Router.open("pve")
@@ -214,21 +219,27 @@ func _row(quest: Catalog.Quest, state: IslandState, first: bool) -> Control:
 
 ## Đưa người chơi tới đúng chỗ làm nhiệm vụ.
 func _go(quest: Catalog.Quest) -> void:
-	var state: IslandState = Session.state
-	if PLACES.has(quest.event):
-		Router.open(PLACES[quest.event])
-	elif quest.event == "pve_first_wins" and state.account.hq_level >= TodoRules.PVE_HQ:
-		Router.open("pve")
-	elif quest.event.begins_with("collect_"):
-		var maker: BuildingState = QuestRules.producer(quest.event.trim_prefix("collect_"), state)
-		if maker != null:
-			building_wanted.emit(maker.id)
-		else:
-			Router.open("build")
-	elif quest.event.begins_with("daily_"):
+	if quest.event.begins_with("daily_"):
 		_select("daily")
 	else:
-		building_wanted.emit(state.building_of_type(IslandState.HQ).id)
+		lead_to(quest.event, building_wanted)
+
+
+## Mở chỗ làm việc [param event]; việc của một công trình thì báo mã nó qua [param building].
+static func lead_to(event: String, building: Signal) -> void:
+	var state: IslandState = Session.state
+	if PLACES.has(event):
+		Router.open(PLACES[event])
+	elif event == "pve_first_wins" and state.account.hq_level >= TodoRules.PVE_HQ:
+		Router.open("pve")
+	elif event.begins_with("collect_"):
+		var maker: BuildingState = QuestRules.producer(event.trim_prefix("collect_"), state)
+		if maker != null:
+			building.emit(maker.id)
+		else:
+			Router.open("build")
+	else:
+		building.emit(state.building_of_type(IslandState.HQ).id)
 
 
 func _claim(quest: Catalog.Quest) -> bool:

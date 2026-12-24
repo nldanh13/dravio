@@ -129,7 +129,7 @@ static func round_button(icon: Texture2D, caption: String, action: Callable, siz
 	node.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	node.tooltip_text = caption
 	node.accessibility_name = caption
-	var art: TextureRect = image(icon, size * 0.62)
+	var art: TextureRect = image(icon, size * 0.56)
 	art.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	art.position -= Vector2(0, size * 0.03)
 	node.add_child(art)

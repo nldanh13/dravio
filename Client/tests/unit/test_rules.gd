@@ -328,6 +328,62 @@ func test_roads() -> void:
 	equal([quote.added, quote.from_store, quote.renewed, quote.gold], [4, 1, 1, 87], "three new and one at half price")
 
 
+func test_story_is_one_chain_that_counts_past_work() -> void:
+	var tale: StoryCatalog = StoryCatalog.load_once()
+	equal(tale.chapters.size(), 5)
+	var before: String = ""
+	for chapter: StoryCatalog.Chapter in tale.chapters:
+		equal(chapter.quests.size(), 5, chapter.id)
+		check(Art.npc(chapter.id) != null, chapter.id + " has a portrait")
+		for quest: StoryCatalog.Quest in chapter.quests:
+			equal(quest.previous, before, quest.id + " follows the one before")
+			before = quest.id
+	var state: IslandState = IslandState.new()
+	equal(StoryRules.current(state), null, "the tutorial comes first")
+	state.account.tutorial_done = true
+	state.quests.lifetime["collect_food"] = 199
+	equal(StoryRules.current(state).id, "STQ_001")
+	equal(StoryRules.claimable_count(state), 0)
+	state.quests.lifetime["collect_food"] = 200
+	equal(StoryRules.claimable_count(state), 0, "the server keeps the story closed")
+	state.story_enabled = true
+	equal(StoryRules.claimable_count(state), 1)
+	equal(StoryRules.status(tale.quest("STQ_002"), state), QuestRules.Status.LOCKED)
+	for i: int in range(1, 6):
+		state.quests.claimed["STQ_00%d" % i] = 1
+	check(StoryRules.is_done(tale.chapters[0], state), "chapter one is told")
+	equal(StoryRules.current_chapter(state).id, "CHP_002")
+	for i: int in range(6, 26):
+		state.quests.claimed["STQ_%03d" % i] = 1
+	equal(StoryRules.current(state), null, "the story is over")
+	equal(StoryRules.current_chapter(state).id, "CHP_005")
+
+
+func test_harvest_bubbles_never_cover_each_other() -> void:
+	var alone: PackedVector2Array = [Vector2(100, 100), Vector2(400, 100)]
+	equal(BubbleLayout.spread(alone, 60), alone, "bubbles with room stay put")
+	var crowd: PackedVector2Array = []
+	for i: int in 9:
+		crowd.append(Vector2(300 + (i % 3) * 12, 300 + (i / 3) * 9))
+	crowd.append(crowd[0])
+	var placed: PackedVector2Array = BubbleLayout.spread(crowd, 54)
+	for i: int in placed.size():
+		for j: int in range(i + 1, placed.size()):
+			check(placed[i].distance_to(placed[j]) >= 50.0, "bubbles %d and %d touch: %s" % [i, j, placed[i].distance_to(placed[j])])
+	check(BubbleLayout.diameter(200) < BubbleLayout.diameter(40), "smaller from afar")
+
+
+func test_speech_is_cut_between_sentences() -> void:
+	equal(StoryRules.bubbles("Đủ thức ăn rồi. Mầm sống cần được chăm từng ngày. Hãy tiếp tục giữ đảo xanh tươi nhé."),
+		PackedStringArray(["Đủ thức ăn rồi. Mầm sống cần được chăm từng ngày.", "Hãy tiếp tục giữ đảo xanh tươi nhé."]))
+	equal(StoryRules.bubbles("Không có dấu chấm"), PackedStringArray(["Không có dấu chấm"]))
+	for chapter: StoryCatalog.Chapter in StoryCatalog.load_once().chapters:
+		for quest: StoryCatalog.Quest in chapter.quests:
+			for text: Text2 in [quest.start, quest.complete, quest.companion] as Array[Text2]:
+				equal(" ".join(StoryRules.bubbles(text.vi)), text.vi, quest.id)
+				equal(" ".join(StoryRules.bubbles(text.en)), text.en, quest.id)
+
+
 func test_quest_periods_end_at_utc_midnight() -> void:
 	# 2026-12-24 04:00 UTC là thứ Năm.
 	var now: int = 1_798_084_800

@@ -6439,6 +6439,10 @@
   "Chương {n}",
   "Chapter {n}"
  ],
+ "ui.story.next": [
+  "Nghe tiếp",
+  "Continue"
+ ],
  "ui.story.suggest_hq": [
   "Gợi ý Nhà chính {n}",
   "Suggested Main Hall {n}"
@@ -6742,6 +6746,10 @@
  "ui.todo.storm": [
   "Chống bão băng",
   "Face the ice storm"
+ ],
+ "ui.todo.story": [
+  "Hành trình đảo có thưởng",
+  "Island Journey reward ready"
  ],
  "ui.todo.title": [
   "Việc cần làm",

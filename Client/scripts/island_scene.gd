@@ -27,6 +27,8 @@ var _card: BottomCard = BottomCard.new()
 var _tutorial: TutorialPanel = TutorialPanel.new()
 var _notice: Notice = Notice.new()
 var _bubble_timer: Timer = Timer.new()
+## Chỗ trên màn hình của từng bong bóng thu hoạch, sau khi đã tách khỏi nhau.
+var _bubbles: Dictionary[String, Vector2] = {}
 var _path: RoadView = RoadView.new()
 var _edge: LandEdge = LandEdge.new()
 ## Đang lát hoặc gỡ đường; null khi không.
@@ -81,6 +83,8 @@ func _ready() -> void:
 	_camera.target_tapped.connect(_on_target)
 	_camera.ground_tapped.connect(_on_ground)
 	_camera.moved.connect(_on_camera_moved)
+	_camera.floating = _bubble_at
+	get_viewport().size_changed.connect(_on_camera_moved)
 	_camera.painted.connect(func(cell: Vector2i, started: bool) -> void: _painter.stroke(cell, started))
 	_objects.add_child(_path)
 	_objects.add_child(_edge)
@@ -89,6 +93,7 @@ func _ready() -> void:
 	Router.register("build", _make_build_screen)
 	Router.register("dragons", DragonListScreen.new)
 	Router.register("quests", _make_quest_screen)
+	Router.register("story", _make_story_screen)
 	Router.register("pve", PveScreen.new)
 	Router.register("pve_prep", PvePrepScreen.new)
 	Router.register("pve_history", PveHistoryScreen.new)
@@ -314,6 +319,28 @@ func _on_camera_moved() -> void:
 	var near: bool = _camera.distance() <= LABEL_DISTANCE
 	for id: String in _buildings:
 		_buildings[id].set_label_visible(near)
+	_bubbles.clear()
+	var points: PackedVector2Array = []
+	for id: String in _buildings:
+		if _buildings[id].has_bubble():
+			_bubbles[id] = _camera.unproject_position(_buildings[id].bubble_anchor())
+			points.append(_bubbles[id])
+	var side: float = BubbleLayout.diameter(_camera.distance())
+	var places: PackedVector2Array = BubbleLayout.spread(points, side + BubbleLayout.GAP)
+	var unit: float = _camera.pixel_unit()
+	for i: int in places.size():
+		var id: String = _bubbles.keys()[i]
+		_buildings[id].fit_bubble(side, places[i] - points[i], unit)
+		_bubbles[id] = places[i]
+
+
+## Công trình có bong bóng dưới ngón tay, null nếu không có.
+func _bubble_at(screen: Vector2) -> WorldTarget:
+	var reach: float = BubbleLayout.diameter(_camera.distance()) / 2
+	for id: String in _bubbles:
+		if _bubbles[id].distance_to(screen) <= reach:
+			return _buildings[id].target
+	return null
 
 
 # ── Hướng dẫn ───────────────────────────────────────────────────────────────
@@ -439,6 +466,12 @@ func _make_build_screen() -> Control:
 
 func _make_quest_screen() -> Control:
 	var screen: QuestScreen = QuestScreen.new()
+	screen.building_wanted.connect(_go_to_building)
+	return screen
+
+
+func _make_story_screen() -> Control:
+	var screen: StoryScreen = StoryScreen.new()
 	screen.building_wanted.connect(_go_to_building)
 	return screen
 
