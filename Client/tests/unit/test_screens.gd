@@ -206,30 +206,6 @@ func test_family_tree_opens_relatives_still_owned() -> void:
 	_close_host()
 
 
-func test_welcome_back_offers_one_harvest() -> void:
-	_open_host()
-	for locale: String in I18n.LOCALES:
-		I18n.set_language(locale)
-		var report: AbsenceReport = AbsenceReport.new()
-		report.full = 2
-		report.waiting = {"gold": 1200, "food": 300}
-		report.finished = ["A", "B", "C", "D"]
-		report.hungry = ["E"]
-		var box: WelcomeBack = WelcomeBack.new(report)
-		_host.add_child(box)
-		for text: String in _texts(box):
-			check(not _known.has(text) and not text.contains("{"), "welcome shows a raw key: " + text)
-		check(_texts(box).has(I18n.t("ui.todo.harvest_all")), "harvest button")
-		equal(_buttons(box).size(), 2)
-		box.free()
-		report.full = 0
-		box = WelcomeBack.new(report)
-		_host.add_child(box)
-		equal(_buttons(box).size(), 1, "nothing to harvest leaves one button")
-		box.free()
-	_close_host()
-
-
 func test_hatch_reveal_ends_with_two_buttons() -> void:
 	_open_host()
 	var receipt: CommandReceipt = CommandReceipt.new()

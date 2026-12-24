@@ -18,9 +18,8 @@
 - Chạm một con rồng trên đảo hoặc trong hồ sơ thì nghe giọng của nó. Chín nguyên tố có chín chất giọng; rồng non kêu cao, rồng lớn và to kêu trầm, các loài cùng nguyên tố lệch cao độ.
 - Vẫn tổng hợp bằng `Client/tools/build-audio.mjs`, thêm khoảng 85 KB. Chưa có duyệt nghe của chủ dự án.
 
-## 24/12/2026 · Khi bạn vắng mặt, hồ sơ thủ lĩnh, cây phả hệ
+## 24/12/2026 · Hồ sơ thủ lĩnh, cây phả hệ
 
-- Mở lại sau hơn bốn giờ thì hiện hộp Khi bạn vắng mặt: hàng đang chờ, việc đã xong, rồng đói, và nút Thu hoạch tất cả. Mỗi lần mở app hiện nhiều nhất một lần.
 - Chạm ảnh thủ lĩnh trên đảo để mở hồ sơ: cấp, số rồng, Sách rồng, ngày chơi, mã người chơi và tiến độ bốn chuỗi thành tựu.
 - Tab Di truyền có nút Xem phả hệ, vẽ ông bà, bố mẹ và con.
 - Chưa nhận được thưởng thành tựu hay đeo danh hiệu vì hợp đồng P1 chưa có lệnh. Không đổi luật chơi, API hay GameData. Chưa xem trên điện thoại thật.

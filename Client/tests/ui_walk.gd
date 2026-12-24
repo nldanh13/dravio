@@ -167,7 +167,7 @@ func _build() -> void:
 ## Đảo đã qua hướng dẫn và rồng đã lớn: thắng ải 1 qua giao diện, rồi đánh nhanh và xem lại từ lịch sử.
 func _pve() -> void:
 	Settings.battle_speed = 1
-	await _welcome_back()
+	await _leader()
 	await _todo()
 	Router.open("pve")
 	await _wait(0.4)
@@ -225,22 +225,8 @@ func _pve() -> void:
 		_fail("Watching a saved battle must change nothing")
 
 
-## Giả như lần cuối mở app là ba ngày trước: lời chào hiện một lần, đóng được bằng một chạm.
-func _welcome_back() -> void:
-	var island: IslandScene = _find(func(node: Node) -> bool: return node is IslandScene)
-	AbsenceLog.new().save(Session.state, Session.server_now() - 3 * 86400)
-	island._returning = true
-	island._on_state(Session.state)
-	await _wait(0.4)
-	await _shot("welcome_back")
-	if Router.current() != "welcome":
-		_fail("Coming back after three days showed nothing")
-	await _press(I18n.t("ui.wb.home"))
-	await _wait(0.2)
-	island._returning = true
-	island._on_state(Session.state)
-	if Router.depth() != 0:
-		_fail("The welcome must show once per launch")
+## Chạm ảnh thủ lĩnh trên đảo phải mở hồ sơ và tiến độ thành tựu.
+func _leader() -> void:
 	await _press_named(I18n.t("ui.leader.title"))
 	await _wait(0.3)
 	if Router.current() != "leader":
