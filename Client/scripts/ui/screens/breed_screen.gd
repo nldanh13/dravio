@@ -49,8 +49,7 @@ func _render(state: IslandState) -> void:
 		list.add_child(_candidate(state, dragon, single))
 	if list.get_child_count() == 0:
 		list.free()
-		left.add_child(UiKit.paragraph(I18n.t("ui.breed.no_match" if single != null else "ui.dlist.empty"), "SoftLabel"))
-		left.add_child(UiKit.spacer())
+		left.add_child(UiKit.empty(UiKit.image(Art.hud("dragons"), 110), I18n.t("ui.breed.no_match" if single != null else "ui.dlist.empty")))
 	else:
 		left.add_child(keep_scroll("candidates", list))
 	var right: VBoxContainer = UiKit.column(10)
@@ -115,7 +114,7 @@ func _candidate(state: IslandState, dragon: DragonState, single: DragonState) ->
 		traits.add_child(UiKit.rarity(dragon.rarity))
 		note = traits
 	else:
-		note = reason_label(self, reason, dragon)
+		note = UiKit.trimmed(reason_label(self, reason, dragon), 130)
 	line.add_child(UiKit.caption(dragon.display_name(I18n.locale), note))
 	var node: Button = UiKit.cell(line, _pick.bind(dragon.id), false, 8)
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL

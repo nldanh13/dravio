@@ -133,7 +133,7 @@ func _learn_actions(side: VBoxContainer, dragon: DragonState, def: Catalog.Skill
 				column.add_child(UiKit.paragraph(I18n.t("ui.skills.not_applied"), "ErrorLabel")),
 			I18n.t("ui.skills.learn"), Session.send.bind(SkillRules.LEARN, dragon.id, SkillRules.learn_payload(dragon, def))), "PrimaryButton")
 	learn.disabled = not block.is_empty()
-	side.add_child(learn)
+	side.add_child(UiKit.flexible(learn))
 
 
 func _known_actions(side: VBoxContainer, dragon: DragonState, state: IslandState, known: DragonState.Skill) -> void:
@@ -144,23 +144,23 @@ func _known_actions(side: VBoxContainer, dragon: DragonState, state: IslandState
 		var need: int = SkillRules.books_for(known.level + 1)
 		var short: int = need - state.item_count(SkillRules.BOOK)
 		if short > 0:
-			side.add_child(UiKit.label(I18n.t("ui.skills.short", {"n": str(short)}), "SoftLabel"))
+			side.add_child(UiKit.paragraph(I18n.t("ui.skills.short", {"n": str(short)}), "SoftLabel"))
 		var upgrade: Button = UiKit.button(I18n.t("ui.skills.upgrade", {"n": str(need)}),
 			Session.send.bind(SkillRules.UPGRADE, dragon.id, SkillRules.upgrade_payload(dragon, known)), "PrimaryButton")
 		upgrade.disabled = busy or short > 0
-		side.add_child(upgrade)
+		side.add_child(UiKit.flexible(upgrade))
 	else:
 		side.add_child(UiKit.label(I18n.t("ui.skills.max"), "SoftLabel"))
 	var line: HBoxContainer = UiKit.row()
 	var choose: Button = UiKit.button(I18n.t("ui.skills.equip" if known.slot == 0 else "ui.godot.change_slot"), _choose_slot.bind(dragon.id))
 	choose.disabled = busy
 	choose.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.add_child(choose)
+	line.add_child(UiKit.flexible(choose, 100))
 	if known.slot > 0:
 		var remove: Button = UiKit.button(I18n.t("ui.skills.unequip"), _equip.bind(dragon.id, 0))
 		remove.disabled = busy
 		remove.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		line.add_child(remove)
+		line.add_child(UiKit.flexible(remove, 100))
 	side.add_child(line)
 
 

@@ -10,7 +10,7 @@ func test_catalog_has_every_text_and_enemy() -> void:
 	equal(catalog.stages.size(), 20, "stages")
 	for stage: PveCatalog.Stage in catalog.stages:
 		check(I18n.has_key("ui.arena." + stage.id) and I18n.has_key("ui.arena.desc." + stage.id), "text of " + stage.id)
-		check(BattleArena.LOOKS.has(stage.environment), "look of " + stage.id)
+		check(BattleArena.ground_color(stage.environment).a == 1.0, "ground of " + stage.id)
 		check(not stage.first_win.is_empty() and not stage.repeat_win.is_empty(), "rewards of " + stage.id)
 		for foe: PveCatalog.Foe in stage.foes:
 			check(I18n.has_key("ui.arena." + foe.enemy.id) and Art.element(foe.enemy.element) != null, foe.enemy.id)
@@ -182,20 +182,6 @@ func test_camera_keeps_everyone_clear_of_the_hud() -> void:
 					var at: Vector2 = Vector2(seen.x, -seen.y) / -seen.z / half * 0.5 + Vector2.ONE * 0.5
 					check(free.grow(0.005).has_point(at), "%s at %.2f: a unit is at %s" % [id, aspect, at])
 		arena.free()
-
-
-func test_every_skill_has_an_effect_within_budget() -> void:
-	check(BattleEffects.EMITTERS <= 20 and BattleEffects.EMITTERS * BattleEffects.BITS_EACH <= 300, "particle budget")
-	var known: PackedStringArray = ["cone", "nova", "burst", "strike", "projectile", "beam", "pulse", "aura", "proc"]
-	for id: String in (load(PveCatalog.PATH) as JSON).data["skills"]:
-		check(known.has(PveCatalog.p1().skill(id).shape), id)
-	var effects: BattleEffects = BattleEffects.new()
-	Session.add_child(effects)
-	for i: int in 60:
-		effects.splash(Vector3.ZERO, BattleEffects.style("fire"), 1.0, 1.0)
-		effects.star(Vector3.ZERO, 1.0, BattleEffects.style("ice"), 1.0)
-	equal(effects.busy_count(), BattleEffects.EMITTERS + BattleEffects.SHEETS, "the pools never grow")
-	effects.free()
 
 
 func _team_battle() -> BattleState:

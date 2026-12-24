@@ -13,6 +13,7 @@ var _name: Label
 var _level: Label
 var _portrait: TextureRect
 var _counts: Dictionary[String, Label] = {}
+var _balances: Dictionary[String, int] = {}
 var _cells: Dictionary[String, Control] = {}
 var _builders: Label
 var _builder_strip: Control
@@ -36,6 +37,7 @@ func _ready() -> void:
 
 
 func rebuild() -> void:
+	_balances.clear()
 	_build_top()
 	_build_goal()
 	_nav = UiKit.row(18)
@@ -60,7 +62,7 @@ func refresh(state: IslandState) -> void:
 	_level.text = I18n.t("ui.hud.level", {"n": str(account.leader_level)})
 	_portrait.texture = Art.texture("portrait.leader." + ("m" if account.leader_model == "m" else "f"))
 	for id: String in RESOURCES:
-		_counts[id].text = I18n.compact(state.balance(id))
+		_count(id, state.balance(id))
 		_cells[id].visible = id == "gold" or id == "food" if learning else id != "crystal" or account.hq_level >= CRYSTAL_HQ
 	_builder_strip.visible = not learning
 	_builders.text = "%s %d/%d" % [I18n.t("ui.hud.builders"), state.free_builders(), account.builders_owned]
@@ -77,6 +79,14 @@ func refresh(state: IslandState) -> void:
 	_badge.visible = claimable > 0
 	_badge_text.text = str(claimable)
 	_goal_text.text = _goal_line(state)
+
+
+## Số tăng thì nảy một nhịp; lần đầu và khi giảm chỉ gán chữ.
+func _count(id: String, amount: int) -> void:
+	_counts[id].text = I18n.compact(amount)
+	if amount > _balances.get(id, amount):
+		Juice.bump(_cells[id])
+	_balances[id] = amount
 
 
 ## Ẩn mục tiêu và điều hướng khi thẻ dưới đang mở.
@@ -107,7 +117,7 @@ func _build_top() -> void:
 	line.offset_top = 12
 	var leader: HBoxContainer = UiKit.row(10)
 	_portrait = UiKit.image(null, 60)
-	leader.add_child(_portrait)
+	leader.add_child(_ringed(_portrait))
 	var names: VBoxContainer = UiKit.column(-6)
 	_name = UiKit.label("", "SceneLabel")
 	_level = UiKit.label("", "SceneLabel")
@@ -138,14 +148,15 @@ func _build_top() -> void:
 
 
 func _build_goal() -> void:
-	_goal = UiKit.button("", Router.open.bind("quests"))
-	_goal.custom_minimum_size = Vector2(540, 84)
+	_goal = UiKit.button("", Router.open.bind("quests"), "TabButton")
+	_goal.custom_minimum_size = Vector2(460, 70)
 	_goal.accessibility_name = I18n.t("ui.hud.side.quest")
 	var line: HBoxContainer = UiKit.row(12)
 	UiKit.fill(line)
 	line.offset_left = 16
 	line.offset_right = -16
-	line.add_child(UiKit.image(Art.hud("quest"), 56))
+	line.offset_bottom = -5
+	line.add_child(UiKit.image(Art.hud("quest"), 50))
 	_goal_text = UiKit.label("", "NumberLabel")
 	_goal_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_goal_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -186,6 +197,24 @@ func _side_button(id: String) -> Control:
 	stack.add_child(text)
 	_side.add_child(stack)
 	return stack
+
+
+## Vòng gỗ quanh ảnh thủ lĩnh.
+static func _ringed(portrait: TextureRect) -> Control:
+	var ring: PanelContainer = PanelContainer.new()
+	var frame: StyleBoxFlat = StyleBoxFlat.new()
+	frame.bg_color = Palette.PANEL
+	frame.border_color = Palette.WOOD
+	frame.set_border_width_all(4)
+	frame.border_width_bottom = 6
+	frame.set_corner_radius_all(36)
+	frame.set_content_margin_all(4)
+	frame.content_margin_bottom = 6
+	ring.add_theme_stylebox_override("panel", frame)
+	ring.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.add_child(portrait)
+	return ring
 
 
 static func _badge_label() -> Label:

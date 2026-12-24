@@ -3,6 +3,8 @@ extends Control
 ## Cửa sổ nổi cho màn con: nền tối, khung gỗ, tiêu đề và một nút đóng.
 ## Lớp con ghi đè [method _render]; hàm này chỉ chạy lại khi đảo đổi, khi đổi ngôn ngữ hoặc khi hiện lại.
 
+static var _grain: ImageTexture
+
 var title_key: String = ""
 ## Tham số từ [method Router.open], có sẵn trước lần dựng đầu.
 var args: Dictionary = {}
@@ -11,6 +13,7 @@ var _title: Label
 var _chip: Label
 var _chip_strip: PanelContainer
 var _close: Button
+var _window: PanelContainer
 var _revision: int = -1
 var _dialog: Control
 var _build_dialog: Callable
@@ -36,33 +39,39 @@ func _ready() -> void:
 	UiKit.fill(scrim)
 	scrim.gui_input.connect(_on_scrim_input)
 	add_child(scrim)
-	var content: VBoxContainer = UiKit.column(14)
-	var window: PanelContainer = UiKit.panel("WindowPanel", content)
-	window.anchor_left = 0.06
-	window.anchor_right = 0.94
-	window.anchor_top = 0.05
-	window.anchor_bottom = 0.95
-	add_child(window)
+	var content: VBoxContainer = UiKit.column(0)
+	_window = UiKit.panel("ScreenPanel", _paper())
+	_window.anchor_left = 0.06
+	_window.anchor_right = 0.94
+	_window.anchor_top = 0.04
+	_window.anchor_bottom = 0.96
+	_window.add_child(content)
+	add_child(_window)
 	var header: HBoxContainer = UiKit.row()
-	_title = UiKit.label("", "TitleLabel")
+	_title = UiKit.label("", "WoodLabel")
 	header.add_child(_title)
 	_chip = UiKit.label("", "NumberLabel")
 	_chip_strip = UiKit.panel("ChipPanel", _chip)
 	_chip_strip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(_chip_strip)
 	header.add_child(UiKit.spacer())
-	_close = UiKit.symbol_button("×", "ui.btn.close", Router.back)
+	_close = UiKit.glyph_button("close" if Router.depth() <= 1 else "back", "ui.btn.close" if Router.depth() <= 1 else "ui.btn.back", Router.back)
 	header.add_child(_close)
-	content.add_child(header)
+	content.add_child(UiKit.panel("HeaderPanel", header))
 	body = UiKit.column()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content.add_child(body)
+	var inner: MarginContainer = MarginContainer.new()
+	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	for side: String in ["left", "top", "right", "bottom"]:
+		inner.add_theme_constant_override("margin_" + side, 16)
+	inner.add_child(body)
+	content.add_child(inner)
 	_clock = Timer.new()
 	_clock.timeout.connect(_on_clock)
 	add_child(_clock)
 	Session.state_changed.connect(_on_state)
 	I18n.language_changed.connect(_on_language)
 	render()
+	Juice.pop_in(_window)
 
 
 func render() -> void:
@@ -73,8 +82,6 @@ func render() -> void:
 	_title.text = _title_text()
 	_chip.text = _chip_text()
 	_chip_strip.visible = not _chip.text.is_empty()
-	_close.text = "×" if Router.depth() <= 1 else "‹"
-	_close.accessibility_name = I18n.t("ui.btn.close" if Router.depth() <= 1 else "ui.btn.back")
 	_render(Session.state)
 	if _dialog != null:
 		_draw_dialog()
@@ -130,6 +137,7 @@ func open_dialog(build: Callable) -> void:
 	UiKit.fill(_dialog)
 	add_child(_dialog)
 	_draw_dialog()
+	Juice.pop_in(_dialog)
 	AudioManager.play(AudioManager.Cue.PANEL_OPEN)
 
 
@@ -213,6 +221,26 @@ func _draw_dialog() -> void:
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_dialog.add_child(panel)
 	_build_dialog.call(column)
+
+
+## Vân giấy mờ lát kín nền cửa sổ để không là một mảng màu phẳng.
+static func _paper() -> TextureRect:
+	if _grain == null:
+		var noise: FastNoiseLite = FastNoiseLite.new()
+		noise.frequency = 0.16
+		noise.fractal_octaves = 4
+		var ramp: Image = noise.get_seamless_image(256, 256)
+		var picture: Image = Image.create_empty(256, 256, false, Image.FORMAT_RGBA8)
+		for y: int in 256:
+			for x: int in 256:
+				picture.set_pixel(x, y, Color(Palette.WOOD, ramp.get_pixel(x, y).r * 0.09))
+		_grain = ImageTexture.create_from_image(picture)
+	var sheet: TextureRect = TextureRect.new()
+	sheet.texture = _grain
+	sheet.stretch_mode = TextureRect.STRETCH_TILE
+	sheet.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return sheet
 
 
 func _on_clock() -> void:

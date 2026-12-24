@@ -150,7 +150,7 @@ func _anticipate() -> void:
 		_ahead += 1
 		if _replay.hp[move.actor] == 0:
 			continue
-		_arena.prepare(move, maxf(0.05, (move.tick - _tick) * _tick_seconds()), _is_crit(move))
+		_arena.prepare(move, maxf(0.05, (move.tick - _tick) * _tick_seconds()), _is_crit(move), _crowd(_ahead - 1))
 		var skill: PveCatalog.Skill = PveCatalog.p1().skill(move.skill_id)
 		if skill != null:
 			_tag(move.actor, I18n.name_of(skill.name), TAG_SECONDS)
@@ -163,12 +163,24 @@ func _is_crit(move: BattleReplay.Move) -> bool:
 	return false
 
 
+## Bao nhiêu kỹ năng ra cùng nhịp với lượt thứ [param index].
+func _crowd(index: int) -> int:
+	var tick: int = _replay.moves[index].tick
+	var count: int = 0
+	for step: int in [-1, 1] as Array[int]:
+		var i: int = index if step < 0 else index + 1
+		while i >= 0 and i < _replay.moves.size() and _replay.moves[i].tick == tick:
+			count += 0 if _replay.moves[i].skill_id.is_empty() else 1
+			i += step
+	return count
+
+
 func _land(events: Array[BattleState.Event]) -> void:
 	var seconds: float = 4 * _tick_seconds()
 	while _landed < _replay.moves.size() and _replay.moves[_landed].tick <= _tick:
 		var move: BattleReplay.Move = _replay.moves[_landed]
 		_landed += 1
-		_arena.land(move, maxf(0.18, seconds))
+		_arena.land(move, maxf(0.18, seconds), _crowd(_landed - 1))
 	for event: BattleState.Event in events:
 		_arena.react(_replay.actor_of(event), _replay.target_of(event), event, seconds)
 		var cue: int = AudioManager.battle_cue(event)
@@ -373,6 +385,7 @@ func _tag(unit: int, text: String, seconds: float) -> void:
 	_overlay.add_child(label)
 	label.reset_size()
 	_tags[unit] = label
+	_follow()
 	var fade: Tween = label.create_tween()
 	fade.tween_property(label, "modulate:a", 0.0, 0.2).set_delay(seconds)
 	fade.tween_callback(func() -> void:

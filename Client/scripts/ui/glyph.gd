@@ -18,6 +18,15 @@ func _init(p_kind: String, p_tint: Color, side: float) -> void:
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
+## Ký hiệu của một chỉ số, dùng cạnh thanh phần trăm.
+static func of_stat(id: String, side: float) -> Glyph:
+	match id:
+		"satiety": return Glyph.new("food", Palette.HUNGER, side)
+		"energy": return Glyph.new("bolt", Palette.ENERGY, side)
+		"health": return Glyph.new("heart", Palette.HEALTH, side)
+		_: return Glyph.new("xp", Palette.XP, side)
+
+
 static func of_item(item: Catalog.Item, side: float) -> Glyph:
 	match item.category:
 		"speedup", "growth_speedup":
@@ -102,6 +111,34 @@ func _draw() -> void:
 			draw_arc(Vector2(50, 44) * _unit, 18 * _unit, PI, TAU, 20, dark, 9 * _unit, true)
 			_shape([22, 44, 78, 44, 78, 84, 22, 84], tint)
 			_disc(50, 62, 7, dark)
+		"close":
+			_line([28, 28, 72, 72], tint, 13)
+			_line([72, 28, 28, 72], tint, 13)
+		"back":
+			_line([62, 20, 32, 50], tint, 13)
+			_line([32, 50, 62, 80], tint, 13)
+			_disc(32, 50, 6.5, tint)
+		"food":
+			_disc(50, 60, 32, dark)
+			_disc(50, 60, 25, tint)
+			_disc(40, 51, 8, light)
+			_line([50, 32, 58, 12], dark, 8)
+			_shape([56, 22, 84, 10, 78, 32, 62, 32], Palette.MOSS)
+		"bolt":
+			_shape([58, 6, 20, 56, 46, 56, 38, 94, 80, 40, 54, 40], dark)
+			_shape([53, 23, 31, 50, 54, 50, 49, 73, 68, 46, 46, 46], light)
+		"heart":
+			_shape(_heart(42), dark)
+			_shape(_heart(33), tint)
+			_disc(35, 38, 7, light)
+		"xp":
+			_disc(50, 50, 44, dark)
+			_disc(50, 50, 36, tint)
+			_shape(_star(27), light)
+		"check":
+			_line([20, 52, 42, 74], tint, 15)
+			_line([42, 74, 82, 28], tint, 15)
+			_disc(42, 74, 7.5, tint)
 		"plus":
 			_line([50, 22, 50, 78], tint, 10)
 			_line([22, 50, 78, 50], tint, 10)
@@ -131,6 +168,15 @@ static func _star(radius: float) -> PackedFloat32Array:
 		var reach: float = radius if i % 2 == 0 else radius * 0.52
 		out.append(50 + sin(i * PI / 5) * reach)
 		out.append(52 - cos(i * PI / 5) * reach)
+	return out
+
+
+static func _heart(radius: float) -> PackedFloat32Array:
+	var out: PackedFloat32Array = []
+	for i: int in 32:
+		var angle: float = TAU * i / 32
+		out.append(50 + pow(sin(angle), 3) * radius)
+		out.append(48 - (13 * cos(angle) - 5 * cos(2 * angle) - 2 * cos(3 * angle) - cos(4 * angle)) / 16.0 * radius)
 	return out
 
 

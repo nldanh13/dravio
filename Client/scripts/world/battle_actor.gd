@@ -24,6 +24,7 @@ var _turn: Tween
 var _skins: Array[Node] = []
 var _flashed_ms: int = -FLASH_GAP_MS
 var _down: bool = false
+var _striking: bool = false
 
 
 static func dragon(portrait: BattleState.Portrait) -> BattleActor:
@@ -78,35 +79,49 @@ func mouth() -> Vector3:
 
 
 ## Lao tới trước [param reach] mét, chạm sau [param seconds] giây rồi về chỗ. [param hold] là khoảng khựng lúc chạm.
+## Thân thu lại khi lấy đà, vươn dài khi lao. Đòn mới nối tiếp từ dáng đang có, không giật về chỗ cũ.
 func strike(seconds: float, reach: float, hold: float = 0.0) -> void:
 	if not _can_move():
 		return
+	_striking = true
 	_play(&"attack", 0.5 / seconds)
 	_motion = create_tween()
-	_motion.tween_property(_rig, "position:z", -0.22, seconds * 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	_motion.tween_property(_rig, "position:z", reach, seconds * 0.6).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+	_ease(Vector3(0, 0, -0.26), Vector3(1.05, 0.92, 0.95), seconds * 0.45, Tween.EASE_OUT, Tween.TRANS_CUBIC)
+	_ease(Vector3(0, 0, reach), Vector3(0.96, 1.0, 1.1), seconds * 0.55, Tween.EASE_IN, Tween.TRANS_CUBIC)
 	if reach > 1.5:
-		_motion.parallel().tween_method(_hop, 0.0, 1.0, seconds * 0.6)
+		_motion.parallel().tween_method(_hop, 0.0, 1.0, seconds * 0.55)
 	if hold > 0.0:
 		_motion.tween_interval(hold)
-	_motion.tween_property(_rig, "position:z", 0.0, seconds * 0.8).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUAD)
+	_ease(Vector3(0, 0, reach * 0.92), Vector3(1.05, 0.95, 0.96), seconds * 0.15, Tween.EASE_OUT, Tween.TRANS_QUAD)
+	_ease(Vector3.ZERO, Vector3.ONE, seconds * 0.85, Tween.EASE_IN_OUT, Tween.TRANS_SINE)
+	_motion.tween_callback(func() -> void: _striking = false)
+
+
+## Một chặng chuyển động: cùng lúc đổi chỗ và dáng của thân.
+func _ease(to: Vector3, form: Vector3, seconds: float, easing: Tween.EaseType, curve: Tween.TransitionType) -> void:
+	_motion.tween_property(_rig, "position", to, seconds).set_ease(easing).set_trans(curve)
+	_motion.parallel().tween_property(_rig, "scale", form, seconds).set_ease(easing).set_trans(curve)
 
 
 func _hop(t: float) -> void:
-	_rig.position.y = sin(t * PI) * 0.45
+	_model().position.y = sin(t * PI) * 0.45
+
+
+func _model() -> Node3D:
+	return _dragon if _dragon != null else _enemy
 
 
 func flinch(seconds: float, strength: float = 1.0) -> void:
 	flash()
 	# Đang ra đòn thì không bị kéo về giữa chừng.
-	if _motion != null and _motion.is_running() and _rig.position.z > 0.3:
+	if _striking:
 		return
 	if not _can_move():
 		return
 	_play(&"hit", 0.3 / seconds)
 	_motion = create_tween()
-	_motion.tween_property(_rig, "position:z", -0.28 * strength, seconds * 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	_motion.tween_property(_rig, "position:z", 0.0, seconds * 0.65)
+	_ease(Vector3(0, 0, -0.3 * strength), Vector3(1.05, 0.94, 0.95), seconds * 0.3, Tween.EASE_OUT, Tween.TRANS_CUBIC)
+	_ease(Vector3.ZERO, Vector3.ONE, seconds * 0.9, Tween.EASE_OUT, Tween.TRANS_BACK)
 
 
 ## Né sang bên.
@@ -114,8 +129,8 @@ func dodge(seconds: float) -> void:
 	if not _can_move():
 		return
 	_motion = create_tween()
-	_motion.tween_property(_rig, "position:x", 0.7, seconds * 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	_motion.tween_property(_rig, "position:x", 0.0, seconds * 0.65).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUAD)
+	_ease(Vector3(0.75, 0, -0.15), Vector3(0.95, 1.05, 1.0), seconds * 0.4, Tween.EASE_OUT, Tween.TRANS_CUBIC)
+	_ease(Vector3.ZERO, Vector3.ONE, seconds * 0.9, Tween.EASE_IN_OUT, Tween.TRANS_SINE)
 
 
 ## Phủ trắng nửa trong suốt trong chốc lát.
@@ -154,8 +169,8 @@ func rise(seconds: float) -> void:
 	if not _can_move():
 		return
 	_motion = create_tween()
-	_motion.tween_property(_rig, "position:y", 0.35, seconds * 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	_motion.tween_property(_rig, "position:y", 0.0, seconds * 0.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	_ease(Vector3(0, 0.38, 0), Vector3(0.95, 1.08, 0.95), seconds * 0.5, Tween.EASE_OUT, Tween.TRANS_CUBIC)
+	_ease(Vector3.ZERO, Vector3.ONE, seconds * 0.5, Tween.EASE_IN, Tween.TRANS_QUAD)
 
 
 func fall() -> void:
@@ -163,8 +178,12 @@ func fall() -> void:
 		return
 	_down = true
 	if _motion != null:
-		_motion.kill()
-	_rig.position = Vector3.ZERO
+		_stop()
+	if Settings.reduced_motion:
+		_rig.transform = Transform3D.IDENTITY
+	else:
+		_motion = create_tween()
+		_ease(Vector3.ZERO, Vector3.ONE, 0.25, Tween.EASE_OUT, Tween.TRANS_QUAD)
 	_play(&"defeat")
 
 
@@ -172,9 +191,16 @@ func _can_move() -> bool:
 	if _down or Settings.reduced_motion:
 		return false
 	if _motion != null:
-		_motion.kill()
-		_rig.position = Vector3.ZERO
+		_stop()
 	return true
+
+
+## Ngắt chuyển động đang chạy mà giữ nguyên chỗ đang đứng, kể cả độ cao khi đang nhảy.
+func _stop() -> void:
+	_motion.kill()
+	_striking = false
+	_rig.position.y += _model().position.y
+	_model().position.y = 0.0
 
 
 ## [param rate] khớp lúc chạm đòn của clip rồng với nhịp phát lại.

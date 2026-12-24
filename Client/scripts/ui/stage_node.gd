@@ -42,3 +42,12 @@ func _draw() -> void:
 	var font: Font = get_theme_font("font")
 	var ink: Color = Palette.TEXT_FAINT if _locked else Palette.TEXT_SCENE if _won else Palette.TEXT
 	draw_string(font, Vector2(0, middle.y + 11), _number, HORIZONTAL_ALIGNMENT_CENTER, size.x, 30, ink)
+	# Dấu ở góc để phân biệt đã thắng và chưa mở mà không cần nhìn màu.
+	if _won or _locked:
+		var spot: Vector2 = middle + Vector2(radius * 0.72, radius * 0.72)
+		draw_circle(spot, 13, Palette.PANEL, true, -1.0, true)
+		if _won:
+			draw_polyline(PackedVector2Array([spot + Vector2(-6, 0), spot + Vector2(-1, 5), spot + Vector2(7, -5)]), Palette.SUCCESS_TEXT, 4.0, true)
+		else:
+			draw_arc(spot + Vector2(0, -2), 4.0, PI, TAU, 12, Palette.TEXT_FAINT, 2.5, true)
+			draw_rect(Rect2(spot + Vector2(-6, -2), Vector2(12, 9)), Palette.TEXT_FAINT)

@@ -15,7 +15,8 @@ const SHAKE_SECONDS: float = 0.15
 const MELEE_GAP: float = 1.5
 
 ## Nền, đường viền, vật trang trí và màu trời của năm vùng.
-const LOOKS: Dictionary[String, PackedColorArray] = {
+## Không dùng const: Godot 4.8 trả màu rỗng khi đọc trực tiếp một phần tử của mảng Packed nằm trong từ điển const.
+static var _looks: Dictionary[String, PackedColorArray] = {
 	"forest": [Color("9cbf74"), Color("7fa65c"), Color("5f8f4a"), Color("b7d8c0")],
 	"shore": [Color("d9c08a"), Color("bfa269"), Color("b08d58"), Color("8fcad0")],
 	"cave": [Color("a08d80"), Color("85746a"), Color("6b5c58"), Color("5d5260")],
@@ -25,7 +26,8 @@ const LOOKS: Dictionary[String, PackedColorArray] = {
 
 var actors: Array[BattleActor] = []
 var camera: Camera3D = Camera3D.new()
-var effects: BattleEffects = BattleEffects.new()
+var effects: FxPool = FxPool.new()
+var director: FxDirector = FxDirector.new(effects, actors)
 var _home: Vector3
 var _opening: Tween
 var _shake: Tween
@@ -34,7 +36,7 @@ var _shake: Tween
 func _init(replay: BattleReplay) -> void:
 	position = ORIGIN
 	var place: String = replay.stage.environment if replay.stage != null else "forest"
-	var look: PackedColorArray = LOOKS[place]
+	var look: PackedColorArray = _looks[place]
 	_ground(look, place)
 	add_child(effects)
 	for unit: int in replay.hp.size():
@@ -66,6 +68,11 @@ func _init(replay: BattleReplay) -> void:
 	camera.environment.ambient_light_color = Color(0.9, 0.9, 0.93)
 	camera.environment.ambient_light_energy = 0.42
 	add_child(camera)
+
+
+static func ground_color(place: String) -> Color:
+	var look: PackedColorArray = _looks[place]
+	return look[0]
 
 
 # ── Camera ──────────────────────────────────────────────────────────────────
@@ -104,6 +111,7 @@ func frame(aspect: float, free: Rect2) -> void:
 ## Mở màn: camera hạ từ xa vào khung. Chỉ chạy trước nhịp đầu, giữa trận không zoom (AN04 §5).
 func open(seconds: float) -> void:
 	camera.position = _home + effects.facing.z * 5.0
+	effects.warm_up(Vector3(0, 1, 0))
 	_opening = create_tween()
 	_opening.tween_property(camera, "position", _home, seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 
@@ -123,103 +131,34 @@ func shake(strength: float) -> void:
 
 # ── Lượt ra đòn ─────────────────────────────────────────────────────────────
 
-## Mẫu hiệu ứng của lượt [param move].
-func shape_of(move: BattleReplay.Move) -> String:
-	if move.phase != null:
-		return "aura"
-	var skill: PveCatalog.Skill = PveCatalog.p1().skill(move.skill_id)
-	if skill != null:
-		return skill.shape
-	return "projectile" if actors[move.actor].ranged else "strike"
-
-
-func style_of(move: BattleReplay.Move) -> BattleEffects.Style:
-	var skill: PveCatalog.Skill = PveCatalog.p1().skill(move.skill_id)
-	var effect: String = move.phase.action if move.phase != null else skill.effect if skill != null else ""
-	if effect.contains("heal"):
-		return BattleEffects.style("heal")
-	if effect.contains("shield"):
-		return BattleEffects.style("shield")
-	if effect.contains("atk_buff"):
-		return BattleEffects.style("power")
-	if effect.contains("def_buff"):
-		return BattleEffects.style("guard")
-	return BattleEffects.style(actors[move.actor].element)
-
-
-## Chuẩn bị đòn: quay mặt, tụ lực, lao tới hoặc bắn, sao cho chạm sau [param seconds] giây.
-func prepare(move: BattleReplay.Move, seconds: float, crit: bool) -> void:
+## Chuẩn bị đòn: quay mặt, lấy đà, lao tới hoặc bắn, sao cho chạm sau [param seconds] giây.
+## [param crowd] là số lượt ra đòn cùng nhịp này.
+func prepare(move: BattleReplay.Move, seconds: float, crit: bool, crowd: int) -> void:
+	if move.phase != null or move.skill_id == BattleReplay.REFLECT:
+		return
 	var from: BattleActor = actors[move.actor]
 	var to: BattleActor = actors[move.targets[0]]
-	var shape: String = shape_of(move)
-	if shape == "proc" or move.phase != null:
-		return
 	if from != to:
 		from.face(to.position)
-	var reach: float = 0.45
-	if shape == "strike":
-		reach = maxf(0.6, from.position.distance_to(to.position) - MELEE_GAP)
-	from.strike(seconds, reach, 0.04 if crit else 0.0)
-	if Settings.reduced_motion:
-		return
-	var kind: BattleEffects.Style = style_of(move)
-	if not move.skill_id.is_empty():
-		effects.glow(from.position, from.height * 0.8, kind, seconds)
-	if shape == "projectile":
-		effects.bolt(from.mouth(), to.center(), kind, seconds * 0.4, seconds * 0.6)
-	elif shape == "cone":
-		# Luồng phóng chạm tới hàng địch đúng lúc trúng.
-		var blow: Tween = create_tween()
-		blow.tween_interval(seconds * 0.6)
-		blow.tween_callback(func() -> void: effects.cone(from.mouth(), _furthest(move), kind, seconds * 0.9))
+	var skill: PveCatalog.Skill = PveCatalog.p1().skill(move.skill_id)
+	var close: bool = skill.shape == "strike" if skill != null else not from.ranged
+	from.strike(seconds, maxf(0.6, from.position.distance_to(to.position) - MELEE_GAP) if close else 0.45, 0.04 if crit else 0.0)
+	if not Settings.reduced_motion:
+		director.charge(move, seconds, crowd)
 
 
 ## Trùm báo trước chiêu trong [param seconds] giây. Vùng cảnh báo vẫn hiện khi giảm chuyển động.
 func warn(move: BattleReplay.Move, seconds: float) -> void:
-	var boss: BattleActor = actors[move.actor]
-	effects.warning(boss.position, boss.height * 0.95, seconds)
+	director.warn(actors[move.actor], seconds)
 
 
 ## Đòn tới đích.
-func land(move: BattleReplay.Move, seconds: float) -> void:
-	var from: BattleActor = actors[move.actor]
+func land(move: BattleReplay.Move, seconds: float, crowd: int) -> void:
 	if move.phase != null:
-		from.rise(seconds)
+		actors[move.actor].rise(seconds)
 		shake(1.0)
-	if Settings.reduced_motion:
-		return
-	var kind: BattleEffects.Style = style_of(move)
-	var shape: String = shape_of(move)
-	match shape:
-		"strike":
-			if not move.skill_id.is_empty():
-				effects.claw(actors[move.targets[0]].center(), 1.25, kind, seconds)
-		"nova":
-			effects.ring(from.ground(), from.position.distance_to(_furthest(move)) + 0.8, kind, seconds * 1.4)
-			effects.dust(from.ground(), 1.1, kind, seconds * 1.4)
-		"burst":
-			var middle: Vector3 = Vector3.ZERO
-			for target: int in move.targets:
-				middle += actors[target].position / move.targets.size()
-			effects.ring(middle, 2.0 + 0.45 * move.targets.size(), kind, seconds * 1.3)
-			effects.dust(middle, 1.3, kind, seconds * 1.4)
-		"pulse":
-			effects.ring(from.ground(), 2.7, kind, seconds * 1.5)
-		"beam", "proc":
-			for target: int in move.targets:
-				effects.beam(from.center(), actors[target].center(), kind, seconds * 1.2)
-	if move.support:
-		for target: int in move.targets:
-			_bless(actors[target], kind, seconds)
-	if move.phase != null:
-		effects.ring(from.ground(), from.height * 1.5, kind, seconds * 1.6)
-
-
-func _bless(unit: BattleActor, kind: BattleEffects.Style, seconds: float) -> void:
-	if kind == BattleEffects.style("shield"):
-		effects.shield(unit.center(), unit.height * 0.58, maxf(0.35, seconds * 2.0))
-	else:
-		effects.rise(unit.ground() + Vector3(0, unit.height * 0.35, 0), kind, maxf(0.3, seconds * 1.8))
+	if not Settings.reduced_motion:
+		director.hit(move, seconds, crowd)
 
 
 ## Phản ứng của một đơn vị với từng sự kiện.
@@ -232,14 +171,11 @@ func react(actor: int, target: int, event: BattleState.Event, seconds: float) ->
 	if event.skill_id == BattleReplay.DODGE:
 		unit.dodge(seconds)
 		return
-	var kind: BattleEffects.Style = BattleEffects.style(actors[actor].element if actor >= 0 else "light")
 	if not Settings.reduced_motion:
 		if event.amount == 0:
-			effects.shield(unit.center(), unit.height * 0.55, maxf(0.25, seconds))
+			director.block(unit, seconds)
 		else:
-			var strong: bool = event.crit or not event.skill_id.is_empty()
-			effects.star(unit.center(), 1.35 if event.crit else 1.0 if strong else 0.7, kind, maxf(0.18, seconds * 0.6))
-			effects.splash(unit.center(), kind, 1.35 if event.crit else 1.0 if strong else 0.7, maxf(0.25, seconds))
+			director.impact(unit, actors[actor].element if actor >= 0 else "light", 1.4 if event.crit else 0.9 if not event.skill_id.is_empty() else 0.75, seconds)
 	if event.amount > 0:
 		unit.flinch(seconds, 1.6 if event.crit else 1.0)
 	if event.crit and event.amount > 0:
@@ -247,17 +183,7 @@ func react(actor: int, target: int, event: BattleState.Event, seconds: float) ->
 	if event.defeat:
 		unit.fall()
 		if not Settings.reduced_motion:
-			effects.dust(unit.position, 0.7, BattleEffects.style("earth"), 0.6)
-
-
-## Chỗ của mục tiêu xa nhất, để vòng lan và luồng phun phủ hết những con thật sự trúng.
-func _furthest(move: BattleReplay.Move) -> Vector3:
-	var from: Vector3 = actors[move.actor].position
-	var best: Vector3 = actors[move.targets[0]].position
-	for target: int in move.targets:
-		if from.distance_to(actors[target].position) > from.distance_to(best):
-			best = actors[target].position
-	return best
+			director.collapse(unit)
 
 
 # ── Sân ─────────────────────────────────────────────────────────────────────
