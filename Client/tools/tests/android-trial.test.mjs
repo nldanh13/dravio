@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { androidTrial, checkResume, installTrial, stopCount } from '../android-trial.mjs';
+import { androidTrial, checkIslandFrames, checkResume, flatShare, installTrial, stopCount } from '../android-trial.mjs';
 
 function trialSaves(t) {
   const root = mkdtempSync(join(tmpdir(), 'android-trial-'));
@@ -70,4 +70,29 @@ test('không báo nối lại thành công nếu thiếu OnStop hoặc game kh�
   assert.throws(() => checkResume('71', '71', 0), /xuống nền/);
   assert.throws(() => checkResume('71', '82', 1), /khởi động lại/);
   assert.doesNotThrow(() => checkResume('71', '71', 2));
+});
+
+test('kiểm tra vùng đảo cả khi vào và khi quay lại dù hai tệp ảnh đều đủ lớn', () => {
+  const raw = Buffer.alloc(16 + 970 * 4);
+  raw.writeUInt32LE(97);
+  raw.writeUInt32LE(10, 4);
+  for (let i = 0; i < 970; i++) raw.writeUInt32LE(i, 16 + i * 4);
+  const normal = flatShare(raw);
+  assert.equal(normal, 0.1);
+  raw.fill(0, 16, 16 + 485 * 4);
+  const dark = flatShare(raw);
+  assert.equal(dark, 0.5);
+  assert.throws(() => checkIslandFrames(normal, dark), /4-quay-lai/);
+  assert.throws(() => checkIslandFrames(dark, normal), /3-dao/);
+  assert.throws(() => checkIslandFrames(normal, NaN), /4-quay-lai/);
+  assert.doesNotThrow(() => checkIslandFrames(0.3, normal));
+});
+
+test('ảnh rỗng hoặc bị cắt không được tính là ảnh đảo hợp lệ', () => {
+  assert.throws(() => flatShare(Buffer.alloc(0)), /screencap/);
+  const raw = Buffer.alloc(16);
+  assert.throws(() => flatShare(raw), /screencap/);
+  raw.writeUInt32LE(640);
+  raw.writeUInt32LE(360, 4);
+  assert.throws(() => flatShare(raw), /screencap/);
 });

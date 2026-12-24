@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
-import { APP, androidTrial, checkResume, installTrial, stopCount } from './android-trial.mjs';
+import { APP, androidTrial, checkIslandFrames, checkResume, flatShare, installTrial, stopCount } from './android-trial.mjs';
 import { clientRoot, startServer } from './local-server.mjs';
 
 const options = androidTrial(clientRoot, process.argv.slice(2));
@@ -49,7 +49,7 @@ try {
     console.log(entered ? `Vào đảo sau ${entered} giây` : 'Chưa vào đảo sau 90 giây');
     await wait(30000);
     await shoot('3-dao');
-    const flat = flatShare();
+    const entryShare = flatShare(adb('exec-out', 'screencap'));
     // Xuống nền rồi quay lại: game phải còn sống và nối lại được.
     const before = shell('pidof', APP);
     const stops = () => stopCount(adb('logcat', '-d', '--pid=' + before).toString());
@@ -61,6 +61,7 @@ try {
     shell('monkey', '-p', APP, '-c', 'android.intent.category.LAUNCHER', '1');
     await wait(10000);
     await shoot('4-quay-lai');
+    const resumeShare = flatShare(adb('exec-out', 'screencap'));
     const log = adb('logcat', '-d').toString();
     writeFileSync(join(options.shots, 'logcat.txt'), log.replaceAll(server.token, '<mã mời>'));
     console.log(log.split('\n').filter(line => /\bgodot\b/i.test(line)).slice(0, 80).join('\n').replaceAll(server.token, '<mã mời>'));
@@ -77,9 +78,8 @@ try {
       console.log(`${name}.png ${size} byte`);
       if (size < 100000) throw Error(`Ảnh ${name}.png gần như trống`);
     }
-    // Cảnh 3D không vẽ được thì sau HUD chỉ còn một màu: nền màn khởi động hoặc màu đen.
-    console.log(`Một màu chiếm nhiều nhất ${Math.round(flat * 100)}% ảnh đảo`);
-    if (flat > 0.3) throw Error('Đảo 3D không hiện: phần lớn màn hình chỉ có một màu');
+    console.log(`Màu phổ biến nhất khi vào đảo ${Math.round(entryShare * 100)}%, khi quay lại ${Math.round(resumeShare * 100)}%`);
+    checkIslandFrames(entryShare, resumeShare);
     console.log('play-android: OK');
   } else {
     console.log('Đang chơi trên điện thoại. Nhấn Ctrl+C để tắt máy chủ.');
@@ -126,20 +126,6 @@ async function waitForKeyboard() {
   console.log(shown ? `Bàn phím bật sau ${shown} giây` : 'Không thấy bàn phím bật; vẫn thử nhập');
   if (!shown) console.log(shell('dumpsys window | grep -E "mCurrentFocus|mFocusedApp"'));
   await wait(2000);
-}
-
-// Phần màn hình thuộc về màu gặp nhiều nhất. screencap không có -p trả 16 byte đầu rồi tới RGBA thô.
-function flatShare() {
-  const raw = adb('exec-out', 'screencap');
-  const pixels = raw.readUInt32LE(0) * raw.readUInt32LE(4);
-  const start = raw.length - pixels * 4;
-  const counts = new Map();
-  let seen = 0;
-  for (let pixel = 0; pixel < pixels; pixel += 97, seen++) {
-    const color = raw.readUIntLE(start + pixel * 4, 3);
-    counts.set(color, (counts.get(color) ?? 0) + 1);
-  }
-  return Math.max(...counts.values()) / seen;
 }
 
 async function shoot(name) {

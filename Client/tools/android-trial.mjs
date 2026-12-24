@@ -33,3 +33,28 @@ export function checkResume(before, after, stopped) {
   if (!stopped) throw Error('Chưa xác nhận game xuống nền');
   if (!before || before !== after) throw Error('Game đã khởi động lại khi trở về từ nền');
 }
+
+// Lấy mẫu RGB trên ảnh screencap thô, bỏ qua kênh alpha.
+export function flatShare(raw) {
+  if (raw.length < 12) throw Error('Thiếu tiêu đề screencap');
+  const pixels = raw.readUInt32LE(0) * raw.readUInt32LE(4);
+  const start = raw.length - pixels * 4;
+  if (!pixels || start < 12) throw Error('Kích thước screencap không hợp lệ');
+  const counts = new Map();
+  let seen = 0, most = 0;
+  for (let pixel = 0; pixel < pixels; pixel += 97, seen++) {
+    const color = raw.readUIntLE(start + pixel * 4, 3);
+    const count = (counts.get(color) ?? 0) + 1;
+    counts.set(color, count);
+    most = Math.max(most, count);
+  }
+  return most / seen;
+}
+
+// HUD có thể khiến tệp PNG đủ lớn ngay cả khi vùng đảo 3D phía sau bị đen.
+export function checkIslandFrames(entered, resumed) {
+  for (const [name, share] of [['3-dao', entered], ['4-quay-lai', resumed]]) {
+    if (!Number.isFinite(share)) throw Error(name + ': thiếu mẫu ảnh đảo');
+    if (share > 0.3) throw Error(name + ': một màu chiếm ' + Math.round(share * 100) + '% ảnh đảo');
+  }
+}
