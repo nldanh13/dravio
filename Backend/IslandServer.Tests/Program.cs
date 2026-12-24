@@ -373,27 +373,35 @@ internal static class Program
     {
         string executable = Path.Combine(AppContext.BaseDirectory,
             OperatingSystem.IsWindows() ? "Dravio.IslandServer.exe" : "Dravio.IslandServer");
-        var survival = Environment.GetEnvironmentVariable("DRAVIO_SURVIVAL");
-        var flights = Environment.GetEnvironmentVariable("DRAVIO_EXPEDITIONS");
+        string[] flags = { "DRAVIO_SURVIVAL", "DRAVIO_EXPEDITIONS", "DRAVIO_RESEARCH",
+            "DRAVIO_DECORATIONS", "DRAVIO_GENETICS", "DRAVIO_STORY", "DRAVIO_EVOLUTION" };
+        var previous = flags.ToDictionary(name => name, name => Environment.GetEnvironmentVariable(name));
         try
         {
-            Environment.SetEnvironmentVariable("DRAVIO_SURVIVAL", "1");
-            Environment.SetEnvironmentVariable("DRAVIO_EXPEDITIONS", "1");
+            foreach (var name in flags) Environment.SetEnvironmentVariable(name, "1");
             using var child = new IslandConnection(executable, directory, p1Only: true);
             var view = await child.Exchange(new IslandRequest());
-            Require(view.Error == null && !view.State.Core.Enabled && !view.State.World.Enabled && !child.Realtime,
+            Require(view.Error == null && IslandConnection.IsP1(view) && !child.Realtime,
                 "Alpha client leaked inherited experimental flags");
-            // Independent server-mode check: deliberately do not strip the
-            // parent's flags, as the real Alpha client does.
-            using var direct = new ServerChild(directory + "-direct", p1Only: true);
-            var serverView = direct.Send();
-            Require(serverView.Error == null && IslandConnection.IsP1(serverView),
-                "Explicit P1 server mode accepted inherited feature flags");
+            // Bypass the client's environment cleanup. Reopen the same two saves.
+            string directUid = null, roomUid = null;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                using var direct = new ServerChild(directory + "-direct", p1Only: true);
+                var serverView = direct.Send();
+                var room = RoomWorkerTests.ReadP1(directory + "-room");
+                Require(serverView.Error == null && IslandConnection.IsP1(serverView),
+                    "Explicit P1 server mode accepted inherited feature flags");
+                Require(room.Error == null && IslandConnection.IsP1(room), "P1 room inherited trial features");
+                directUid ??= serverView.State.Account.Uid;
+                roomUid ??= room.State.Account.Uid;
+                Require(serverView.State.Account.Uid == directUid && room.State.Account.Uid == roomUid,
+                    "P1 mode did not reopen the same save");
+            }
         }
         finally
         {
-            Environment.SetEnvironmentVariable("DRAVIO_SURVIVAL", survival);
-            Environment.SetEnvironmentVariable("DRAVIO_EXPEDITIONS", flights);
+            foreach (var pair in previous) Environment.SetEnvironmentVariable(pair.Key, pair.Value);
         }
         Console.WriteLine("PASS Alpha P1 private child ignores inherited feature flags");
     }

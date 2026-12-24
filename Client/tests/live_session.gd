@@ -18,6 +18,15 @@ func _ready() -> void:
 		PendingStore.new().clear()
 		Session.start(config)
 		await _until_online()
+		if _failed:
+			Session.stop()
+			get_tree().quit(1)
+			return
+		if OS.get_cmdline_user_args().has("p1"):
+			var state: IslandState = Session.state
+			_check(not (state.research.enabled or state.world.enabled or state.core.enabled
+				or state.decor_enabled or state.genome_enabled or state.story_enabled
+				or state.evolution_enabled), "P1 has no optional features")
 		if OS.get_cmdline_user_args().has("return"):
 			_check_return()
 		elif OS.get_cmdline_user_args().has("settle"):

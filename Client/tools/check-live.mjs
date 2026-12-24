@@ -1,5 +1,6 @@
 // Client thật nói chuyện với IslandServer thật.
 //   node <client>/tools/check-live.mjs                 lệnh mạng: 11 bước hướng dẫn, mất mạng giữa chừng, mở lại app
+//   Thêm --p1 để tắt các tính năng mở rộng khi kiểm tra mạng, --ui hoặc --pve.
 //   node <client>/tools/check-live.mjs --ui [thư mục]  giao diện: chơi hướng dẫn bằng cú chạm; có thư mục thì lưu ảnh (cần màn hình hoặc xvfb-run)
 //   node <client>/tools/check-live.mjs --pve [thư mục] giao diện: đánh PvE bằng cú chạm với rồng đã lớn; cần lệnh faketime (Linux)
 //   node <client>/tools/check-live.mjs --research [thư mục] giao diện: Học viện trên đảo Nhà chính 3; cần lệnh faketime (Linux)
@@ -21,6 +22,7 @@ import { clockScript, runGodot, startServer } from './local-server.mjs';
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
   options: {
+    p1: { type: 'boolean' },
     ui: { type: 'boolean' }, pve: { type: 'boolean' }, research: { type: 'boolean' }, expedition: { type: 'boolean' }, storm: { type: 'boolean' }, specialize: { type: 'boolean' },
     lang: { type: 'string', default: 'vi' }, size: { type: 'string', default: '1280x720' }, cutout: { type: 'string', default: '0' },
     stretch: { type: 'string', default: '0' }, text: { type: 'string', default: '1' },
@@ -29,14 +31,16 @@ const { values: options, positionals } = parseArgs({
 const modes = ['ui', 'pve', 'research', 'expedition', 'storm', 'specialize'].filter(name => options[name]);
 if (modes.length > 1) throw Error('Chọn một trong --ui, --pve, --research, --expedition, --storm và --specialize');
 const mode = modes[0] ?? '';
-if (!mode && process.argv.length > 2) throw Error('Các tham số chỉ dùng cùng --ui, --pve, --research, --expedition, --storm hoặc --specialize');
+if (options.p1 && mode && !['ui', 'pve'].includes(mode)) throw Error('--p1 không hỗ trợ --' + mode);
+if (!mode && process.argv.slice(2).some(arg => arg !== '--p1')) throw Error('Các tham số giao diện cần một chế độ kiểm thử');
+const profile = options.p1 ? { features: [] } : {};
 const [folder] = positionals;
 if (folder) mkdirSync(folder, { recursive: true });
 const saves = mkdtempSync(join(tmpdir(), 'dravio-live-'));
 const runs = mode
   ? [[...(folder ? ['--rendering-driver', 'opengl3'] : ['--headless']), '--resolution', options.size, 'res://tests/ui_walk.tscn', '--', mode,
     'lang=' + options.lang, 'cutout=' + options.cutout, 'stretch=' + options.stretch, 'text=' + options.text, ...(folder ? ['shots=' + resolve(folder)] : [])]]
-  : ['play', 'return'].map(pass => ['--headless', 'res://tests/live_session.tscn', '--', pass]);
+  : ['play', 'return'].map(pass => ['--headless', 'res://tests/live_session.tscn', '--', pass, ...(options.p1 ? ['p1'] : [])]);
 // Thư mục user:// riêng cho mỗi lần chạy: chạy song song không giẫm lên lệnh chờ của nhau, cũng không đụng dữ liệu chơi thật.
 const home = { XDG_DATA_HOME: join(saves, 'user'), APPDATA: join(saves, 'user') };
 mkdirSync(home.XDG_DATA_HOME);
@@ -46,12 +50,12 @@ try {
   // với --research và --expedition thì mỗi ngày sau đó xây thêm một việc và cho rồng đi một chuyến, rồi mở lại đảo đó với giờ thật.
   const past = { pve: ['play'], storm: ['play'], research: ['play', 'grow', 'grow', 'grow', 'grow'], expedition: ['play', 'grow', 'grow', 'grow', 'grow', 'grow'], specialize: ['play', ...Array(9).fill('settle')] }[mode] ?? [];
   for (const [i, pass] of past.entries()) {
-    server = await startServer(saves, { executable: clockScript(saves, `-${past.length - i + (mode === 'pve' || mode === 'storm' ? 2 : 0)}d`) });
+    server = await startServer(saves, { ...profile, executable: clockScript(saves, `-${past.length - i + (mode === 'pve' || mode === 'storm' ? 2 : 0)}d`) });
     const code = await runGodot(['--headless', 'res://tests/live_session.tscn', '--', pass], { ...server.env, ...home });
     if (code !== 0) throw Error('Không chuẩn bị được đảo cho --' + mode);
     await server.stop();
   }
-  server = await startServer(saves);
+  server = await startServer(saves, profile);
   for (const run of runs) {
     const code = await runGodot(run, { ...server.env, ...home });
     if (code !== 0) throw Error('Không đạt: ' + run.join(' '));

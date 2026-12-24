@@ -28,8 +28,13 @@ namespace Dravio.IslandServer
         readonly string _directory;
 
         internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null,
-            bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null)
+            bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null,
+            bool p1Only = false)
         {
+            // Both worker entry points must ignore inherited feature flags in a P1 session.
+            bool Enabled(bool? option, string name) =>
+                !p1Only && (option ?? (Environment.GetEnvironmentVariable(name) == "1"));
+
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _store = new IslandStore(directory);
             _directory = directory;
@@ -50,13 +55,13 @@ namespace Dravio.IslandServer
                     _previousVisit = _saved;
                     _now = Math.Max(_now, _saved);
                 }
-                _island.World.Enabled = expeditions ?? (Environment.GetEnvironmentVariable("DRAVIO_EXPEDITIONS") == "1");
-                _island.Core.Enabled = survival ?? (Environment.GetEnvironmentVariable("DRAVIO_SURVIVAL") == "1");
-                _island.Research.Enabled = research ?? (Environment.GetEnvironmentVariable("DRAVIO_RESEARCH") == "1");
-                _island.Decor.Enabled = decorations ?? (Environment.GetEnvironmentVariable("DRAVIO_DECORATIONS") == "1");
-                _island.Genome.Enabled = genetics ?? (Environment.GetEnvironmentVariable("DRAVIO_GENETICS") == "1");
-                _island.StoryEnabled = story ?? (Environment.GetEnvironmentVariable("DRAVIO_STORY") == "1");
-                _island.Evolution.Enabled = evolution ?? (Environment.GetEnvironmentVariable("DRAVIO_EVOLUTION") == "1");
+                _island.World.Enabled = Enabled(expeditions, "DRAVIO_EXPEDITIONS");
+                _island.Core.Enabled = Enabled(survival, "DRAVIO_SURVIVAL");
+                _island.Research.Enabled = Enabled(research, "DRAVIO_RESEARCH");
+                _island.Decor.Enabled = Enabled(decorations, "DRAVIO_DECORATIONS");
+                _island.Genome.Enabled = Enabled(genetics, "DRAVIO_GENETICS");
+                _island.StoryEnabled = Enabled(story, "DRAVIO_STORY");
+                _island.Evolution.Enabled = Enabled(evolution, "DRAVIO_EVOLUTION");
             }
             catch { _store.Dispose(); throw; }
         }
