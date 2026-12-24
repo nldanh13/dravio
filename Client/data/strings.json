@@ -1623,6 +1623,18 @@
   "Liên kết tài khoản để giữ đảo khi đổi máy.",
   "Link your account to keep your island on a new phone."
  ],
+ "ui.boot.tip.7": [
+  "Giữ vào một công trình trên đảo để nhấc lên và dời chỗ.",
+  "Hold a building on your island to lift and move it."
+ ],
+ "ui.boot.tip.8": [
+  "Rồng yếu không ra trận được. Cho ăn đều để rồng luôn khỏe.",
+  "Weak dragons can't fight. Feed them regularly to keep them healthy."
+ ],
+ "ui.boot.tip.9": [
+  "Cùng một cặp rồng có thể cho ra những rồng con rất khác nhau.",
+  "The same pair of dragons can have very different hatchlings."
+ ],
  "ui.boot.version": [
   "Bản {v} · {id}",
   "v{v} · {id}"

@@ -35,6 +35,7 @@ func _ready() -> void:
 	Session.command_rejected.connect(func(code: String) -> void: _fail("Rejected: " + code))
 	_main = (load("res://scenes/Main.tscn") as PackedScene).instantiate()
 	add_child(_main)
+	await _shot("boot")
 	while Session.state == null and not _failed:
 		await get_tree().process_frame
 	await _wait(0.6)
@@ -106,6 +107,7 @@ func _ready() -> void:
 	else:
 		await _tutorial()
 		await _screens()
+		await _offline()
 		await _build()
 	Session.stop()
 	if _flaws > 0:
@@ -200,6 +202,24 @@ func _screens() -> void:
 	await _pinch()
 	await _shot("zoomed")
 	await _double_tap()
+
+
+## Mất mạng quá lâu: hộp báo đóng được, dải ở mép trên mở lại nó, và Thử lại đưa người chơi về đảo.
+func _offline() -> void:
+	Session._set_link(Session.Link.BLOCKED, "DISCONNECTED")
+	await _wait(0.2)
+	await _shot("offline")
+	await _press(I18n.t("ui.btn.close"))
+	await _wait(0.2)
+	await _shot("offline_closed")
+	await _press(I18n.t("ui.sys.offline_title"))
+	await _wait(0.2)
+	await _press(I18n.t("ui.btn.retry"))
+	await _until(func() -> bool: return Session.link == Session.Link.ONLINE, "Retry did not reconnect")
+	await _wait(0.2)
+	await _shot("back_online")
+	if _find(_is_button.bind(I18n.t("ui.btn.retry"))) != null:
+		_fail("The offline box stayed open after reconnecting")
 
 
 ## Đổi mức hình bằng cú chạm phải tới được cảnh 3D ngay.
