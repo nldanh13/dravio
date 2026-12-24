@@ -70,10 +70,10 @@ func test_every_cosmetic_has_a_name_and_a_picture() -> void:
 		all.append("badge.family." + family.id)
 	for feast: Dictionary in Catalog.p1().festivals["holidays"]:
 		check(Art.holiday(feast["id"]) != null and Palette.HOLIDAYS.has(feast["id"]), "holiday " + str(feast["id"]))
-		all.append("frame.holiday." + str(feast["id"]))
+		all.append(("outfit.holiday." if feast["id"] in ["tet", "halloween", "christmas"] else "frame.holiday.") + str(feast["id"]))
 		if feast["id"] not in ["new_year", "tet"]:
 			all.append("badge.holiday." + str(feast["id"]))
-	all.append_array(["badge.holiday.new_year.2027", "badge.holiday.new_year.2028", "badge.return", "badge.old_friend"])
+	all.append_array(["badge.holiday.new_year.2027", "badge.holiday.new_year.2028", "badge.return", "badge.old_friend", "outfit.season.1", "outfit.season.12"])
 	for animal: int in 12:
 		all.append("badge.holiday.tet.%d" % animal)
 	var names: Dictionary[String, bool] = {}
@@ -83,6 +83,7 @@ func test_every_cosmetic_has_a_name_and_a_picture() -> void:
 		names[name] = true
 		var picture: Control = Showcase.picture(id, 90)
 		check(picture is Showcase or (picture as TextureRect).texture != null, "a picture of " + id)
+		check(FestivalRules.slot_of(id) != "outfit" or (picture.get_child(0) as TextureRect).texture != null, "an outfit for " + id)
 		picture.free()
 	equal(names.size(), all.size(), "no two share a name")
 	equal(Palette.SEASONS.size(), 13, "a colour each")

@@ -264,7 +264,21 @@ const SEASONS = [
   i => i.line('M64 14V114M21 39L107 89M107 39L21 89M50 22L64 34L78 22M50 106L64 94L78 106M22 56L40 50L36 32M106 72L88 78L92 96M106 56L88 50L92 32M22 72L40 78L36 96', INK, 13).line('M64 14V114M21 39L107 89M107 39L21 89M50 22L64 34L78 22M50 106L64 94L78 106M22 56L40 50L36 32M106 72L88 78L92 96M106 56L88 50L92 32M22 72L40 78L36 96', '#d6f1fb', 6),
 ];
 
+/** Trang phục thủ lĩnh: lớp vẽ chồng khớp lên hai ảnh portrait.leader, khung 400 x 503. Lớp trên thân được cắt theo vòng tròn của ảnh. */
+const LINE = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const outfit = (tones, body, clipped = true) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 503" width="400" height="503">\n<defs><clipPath id="c"><circle cx="198" cy="251" r="190"/></clipPath>${tones.map(([from, to], i) => `<linearGradient id="t${i}" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>`).join('')}</defs>\n<g${clipped ? ' clip-path="url(#c)"' : ''}>${body}</g>\n</svg>\n`;
+const blossom = (x, y, scale) => `<g transform="translate(${x} ${y}) scale(${scale})">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-9" rx="6.5" ry="9" transform="rotate(${a})" fill="#ffd34f" stroke="${INK}" stroke-width="1.7"/>`).join('')}<circle r="4" fill="#c9621a"/></g>`;
+const scarf = (from, to, stripe, extra = '') => outfit([[from, to]], `<path d="M232 366Q262 372 262 400L268 466H222L220 392Z" fill="url(#t0)" ${LINE}/><path d="M222 418H264M223 437H266" stroke="${stripe}" stroke-width="8"/><path d="M136 324Q198 368 260 324Q282 344 270 372Q198 412 126 372Q114 344 136 324Z" fill="url(#t0)" ${LINE}/><path d="M150 341L142 378M176 353L172 389M222 353L226 389M246 341L254 378" stroke="${stripe}" stroke-width="8" stroke-linecap="round"/>${extra}`);
+const OUTFITS = {
+  'holiday.christmas': outfit([['#e8574a', '#b52d27'], ['#ffffff', '#e6e0d4']], `<path d="M62 200Q62 74 176 56Q292 38 352 128Q376 166 366 200Q352 190 338 150Q340 194 332 210Q200 164 62 200Z" fill="url(#t0)" ${LINE}/><path d="M250 82Q312 92 338 150" fill="none" stroke="#a82a22" stroke-width="6" stroke-linecap="round"/><path d="M36 222Q82 166 198 161Q314 166 360 222" fill="none" stroke="${INK}" stroke-width="68" stroke-linecap="round"/><path d="M36 222Q82 166 198 161Q314 166 360 222" fill="none" stroke="#efeae0" stroke-width="60" stroke-linecap="round"/><path d="M40 210Q84 156 198 151Q312 156 356 210" fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round"/><circle cx="364" cy="166" r="27" fill="url(#t1)" ${LINE}/>`, false),
+  'holiday.tet': outfit([['#e8503f', '#c02a24']], `<path d="M150 340Q198 374 246 340Q292 348 312 420L322 466H74L84 420Q104 348 150 340Z" fill="url(#t0)" ${LINE}/><path d="M160 328Q198 352 236 328L240 352Q198 378 156 352Z" fill="#c22d25" ${LINE}/><path d="M198 366Q236 380 262 424" fill="none" stroke="#ffd34f" stroke-width="5" stroke-linecap="round"/>${[[204, 370], [230, 384], [250, 404]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#ffd34f" stroke="${INK}" stroke-width="2"/>`).join('')}${blossom(132, 394, 1.1)}${blossom(170, 420, 0.9)}${blossom(280, 414, 0.8)}`),
+  'holiday.halloween': outfit([['#6b579f', '#3f3169'], ['#8a74c4', '#5a4690']], `<path d="M150 342Q96 352 70 420L56 470H340L326 420Q300 352 246 342Z" fill="url(#t0)" ${LINE}/><path d="M198 376Q150 368 122 312Q118 360 146 390Q172 406 198 404Q224 406 250 390Q278 360 274 312Q246 368 198 376Z" fill="url(#t1)" ${LINE}/><circle cx="198" cy="392" r="16" fill="#f0a13a" ${LINE}/><path d="M190 389h5M201 389h5M189 397q9 7 18 0" stroke="#4a2a12" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M104 402l6 12 12 2-9 8 3 12-12-6-11 6 2-12-9-8 12-2ZM290 402l5 10 10 2-8 7 2 10-9-5-10 5 2-10-8-7 11-2Z" fill="#ffd34f"/>`),
+  'season.1': scarf('#f07a6a', '#cf4636', '#ffe9a8', blossom(244, 372, 1.5)),
+  'season.12': scarf('#5f8fd0', '#3a5f9e', '#d6f1fb'),
+};
+
 const files = {};
+for (const id in OUTFITS) files[`outfit.${id}.svg`] = OUTFITS[id];
 for (const id in COSMETICS) files[`cosmetic.${id}.svg`] = COSMETICS[id]();
 for (const id in FEASTS) files[`holiday.${id}.svg`] = FEASTS[id][1](new Icon());
 SEASONS.forEach((draw, i) => { files[`season.${i + 1}.svg`] = draw(new Icon()); });

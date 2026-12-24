@@ -1127,7 +1127,7 @@ func _festival() -> void:
 	Router.open("leader", {"tab": "showcase"})
 	await _wait(0.4)
 	await _shot("festival_showcase")
-	for id: String in ["frame.season.12", "card.season.1", book.rewards[1]]:
+	for id: String in ["frame.season.12", "card.season.1", book.rewards[1], "outfit.holiday.christmas"]:
 		await _press_far(FestivalRules.cosmetic_name(id))
 		await _until(func() -> bool: return Session.state.festival.worn[FestivalRules.slot_of(id)] == id, "The piece was not put on")
 		await _wait(0.3)
@@ -1139,6 +1139,8 @@ func _festival() -> void:
 	await _wait(0.3)
 	await _shot("festival_profile")
 	Router.clear()
+	await _wait(0.3)
+	await _shot("festival_dressed")
 
 
 ## Cuộn tới nút rồi mới chạm.

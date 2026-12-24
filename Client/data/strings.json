@@ -2300,8 +2300,8 @@
   "{season} Backdrop"
  ],
  "ui.cos.empty": [
-  "Chưa có món nào. Tham gia sự kiện tuần để nhận huy hiệu, khung và nền.",
-  "Nothing here yet. Join weekly events to earn badges, frames and backdrops."
+  "Chưa có món nào. Tham gia sự kiện để nhận huy hiệu, khung, nền và trang phục.",
+  "Nothing here yet. Join events to earn badges, frames, backdrops and outfits."
  ],
  "ui.cos.family": [
   "Bạn Của {name}",
@@ -2355,14 +2355,6 @@
   "Rồng Đôi",
   "Dragon Pair"
  ],
- "ui.cos.holiday_frame.christmas": [
-  "Khung Vòng Thông",
-  "Pine Wreath Frame"
- ],
- "ui.cos.holiday_frame.halloween": [
-  "Khung Phù Thủy",
-  "Witch Frame"
- ],
  "ui.cos.holiday_frame.mid_autumn": [
   "Khung Chị Hằng",
   "Moon Lady Frame"
@@ -2371,13 +2363,21 @@
   "Khung Đêm Giao Thừa",
   "New Year's Eve Frame"
  ],
- "ui.cos.holiday_frame.tet": [
-  "Khung Hoa Mai",
-  "Apricot Blossom Frame"
- ],
  "ui.cos.holiday_frame.valentine": [
   "Khung Trái Tim Vảy",
   "Scale Heart Frame"
+ ],
+ "ui.cos.holiday_outfit.christmas": [
+  "Mũ Ông Già Tuyết",
+  "Snow Grandpa Hat"
+ ],
+ "ui.cos.holiday_outfit.halloween": [
+  "Áo Choàng Phù Thủy",
+  "Witch Cape"
+ ],
+ "ui.cos.holiday_outfit.tet": [
+  "Áo Dài Tết",
+  "Lunar New Year Tunic"
  ],
  "ui.cos.knower": [
   "Người Hiểu Rồng {season}",
@@ -2394,6 +2394,14 @@
  "ui.cos.old_friend": [
   "Bạn Cũ Của Đảo",
   "Old Friend of the Island"
+ ],
+ "ui.cos.outfit.season.1": [
+  "Khăn Xuân",
+  "Spring Scarf"
+ ],
+ "ui.cos.outfit.season.12": [
+  "Khăn Len",
+  "Woolly Scarf"
  ],
  "ui.cos.return": [
   "Trở Về Đảo",
@@ -2414,6 +2422,10 @@
  "ui.cos.slot.frame": [
   "Khung ảnh",
   "Frames"
+ ],
+ "ui.cos.slot.outfit": [
+  "Trang phục",
+  "Outfits"
  ],
  "ui.cos.stall": [
   "Chủ Sạp",
