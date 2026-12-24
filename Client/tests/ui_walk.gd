@@ -2320,6 +2320,14 @@ func _expedition() -> void:
 	map.look_at_point(WorldMap.place(Vector2(27, 4)))
 	await _wait(0.2)
 	await _shot("world_farthest")
+	# Đường nhiều chặng: số trên bản đồ, và hai vòng tầm bay quanh bến.
+	map._sheet.show_state(Session.state, "POI_005")
+	map.centre_on("POI_020")
+	await _wait(0.2)
+	await _shot("world_legs")
+	map.look_at_point(WorldMap.place(Vector2(6, 8)))
+	await _wait(0.2)
+	await _shot("world_rings")
 	Router.clear()
 
 
@@ -2343,6 +2351,16 @@ func _trip(id: String, job: String) -> void:
 	await _until(func() -> bool: return Session.state.world.missions.size() == 1 and Router.current() == "world", "The team did not leave")
 	if _failed:
 		return
+	map = _find(func(node: Node) -> bool: return node is WorldMap)
+	map.set_overview(true)
+	await _wait(0.2)
+	await _press_named(I18n.t("ui.world.filter_mine"))
+	await _wait(0.2)
+	await _shot("world_mine_" + job)
+	if not is_equal_approx(map._markers[id].modulate.a, 1.0) or map._markers["POI_002"].modulate.a > 0.5:
+		_fail("Only the place my team flies to should stay bright")
+	map.set_overview(false)
+	await _wait(0.2)
 	await _wait(1.2)
 	await _shot("world_flying_" + job)
 	var flight: WorldState.Flight = Session.state.world.missions[0]

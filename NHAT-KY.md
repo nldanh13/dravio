@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Hải đồ dễ đọc hơn
+
+- Bản đồ quần đảo có vòng 15 và 30 phút bay quanh bến, la bàn, thước, số từng chặng trên đường đang xem, vòng trữ lượng quanh mỏ và bộ lọc "Đoàn của tôi" (S72 §4, §9, §14).
+- Màn chuẩn bị đoàn có bảng chặng: tới đâu, qua biển hay đất, bao nhiêu ô, mất bao lâu; giờ tới và giờ về theo đồng hồ của người chơi.
+
 ## 24/12/2026 · Trạng thái và phản ứng nguyên tố trong trận
 
 - Đòn trúng có thể để lại trạng thái theo nguyên tố: Bỏng, Tê, Ướt, Lạnh, Chói, Suy yếu; năm phản ứng như Điện giật và Đóng băng (D09-Detail §6). Cả hai phe đều theo cùng luật, số lấy nguyên từ GameData.

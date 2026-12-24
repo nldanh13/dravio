@@ -9099,6 +9099,10 @@
   "Nơi có quái canh",
   "Guarded places"
  ],
+ "ui.world.filter_mine": [
+  "Đoàn của tôi",
+  "My teams"
+ ],
  "ui.world.fixed": [
   "Đường bay và thời gian giữ nguyên sau khi gửi.",
   "Route and times are fixed once sent."
@@ -9194,6 +9198,14 @@
  "ui.world.later": [
   "Nơi này chưa mở việc cho đoàn.",
   "Nothing to do here yet."
+ ],
+ "ui.world.leg.land": [
+  "Qua đất · {n} ô · {t}",
+  "Over land · {n} tiles · {t}"
+ ],
+ "ui.world.leg.sea": [
+  "Qua biển · {n} ô · {t}",
+  "Over sea · {n} tiles · {t}"
  ],
  "ui.world.name.POI_001": [
   "Bãi quả Lộc",
@@ -9307,6 +9319,10 @@
   "Chưa có đoàn nào đang đi.",
   "No team is out."
  ],
+ "ui.world.north": [
+  "B",
+  "N"
+ ],
  "ui.world.overview": [
   "Bản đồ nhỏ",
   "Small map"
@@ -9363,6 +9379,10 @@
   "Đầy lại sau",
   "Refills in"
  ],
+ "ui.world.ring": [
+  "{n} phút bay",
+  "{n} min away"
+ ],
  "ui.world.route": [
   "Đường bay",
   "Route"
@@ -9386,6 +9406,10 @@
  "ui.world.ruin_prize": [
   "Thắng lần đầu",
   "First win"
+ ],
+ "ui.world.scale": [
+  "{n} ô · bay {t}",
+  "{n} tiles · {t}"
  ],
  "ui.world.scan_note": [
   "Rồng tới nơi còn thấy các mỏ trong vòng {n} ô quanh đó.",
@@ -9418,6 +9442,10 @@
  "ui.world.team_full": [
   "Đoàn đã đủ {n} rồng.",
   "The team is full ({n} dragons)."
+ ],
+ "ui.world.tiles": [
+  "{n} ô",
+  "{n} tiles"
  ],
  "ui.world.title": [
   "Quần đảo Mầm Xanh",
