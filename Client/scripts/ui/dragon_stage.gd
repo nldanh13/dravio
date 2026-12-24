@@ -45,6 +45,7 @@ func _init(dragon: DragonState, form: String) -> void:
 	view.msaa_3d = Viewport.MSAA_DISABLED if Gpu.is_software() else Viewport.MSAA_4X
 	host.add_child(view)
 	_model = DragonModel.new(_species, _age, _form, dragon.known_genes)
+	RarityGlow.dress(_model, dragon)
 	_model.rotation_degrees.y = 28
 	view.add_child(_model)
 	var reach: float = maxf(_model.height, 1.4)
