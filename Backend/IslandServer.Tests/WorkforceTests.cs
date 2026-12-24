@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving, Achieving;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: false, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving);
+            _session = new IslandSession(_directory, () => Now, expeditions: false, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -89,6 +89,7 @@ internal static class WorkforceTests
         Potentials(Path.Combine(root, "Tiềm năng"));
         Story(Path.Combine(root, "Cốt truyện"));
         Titles(Path.Combine(root, "Danh hiệu"));
+        Forged(Path.Combine(root, "Trang bị bậc cao"));
         Evolve(Path.Combine(root, "Tiến hóa"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
@@ -1016,6 +1017,158 @@ internal static class WorkforceTests
         Require(away.S.Account.HqLevel == 18 && away.S.Work.Projects.Count == 0, "not later");
         string Herd(Player p) => string.Join(" ", p.S.Dragons.Select(d => $"{d.Id}:{d.Age}/{d.Satiety}/{d.Energy}/{d.Task?.Kind}"));
         Require(Herd(away) == Herd(watching), $"{Herd(away)} is not {Herd(watching)}");
+    }
+
+    /// <summary>P2 gear (D05-Detail §9): rolled once, gems come back, and three pieces become one of the next rarity.</summary>
+    static void Forged(string directory)
+    {
+        using var p = new Player(directory, Start) { Forging = true };
+        p.Reopen();
+        void Craft(string recipe, int count = 1, string error = null) =>
+            p.Send(CraftPresenter.ConfirmEndpoint, "", $"recipe_id={recipe}&quantity={count}&preview_id={CraftPresenter.LocalPreviewId}", error);
+        void Claim(string id, string error = null) => p.Send(Forge.ClaimEndpoint, id, null, error);
+        void Insert(string gear, int at, string gem, string error = null) =>
+            p.Send(Forge.SocketEndpoint, gear, $"gear_id={gear}&socket={at}&gem={gem}", error);
+        void Remove(string gear, int at, string error = null) =>
+            p.Send(Forge.UnsocketEndpoint, gear, $"gear_id={gear}&socket={at}", error);
+        void Merge(GearState kept, GearState one, GearState two, string output, string error = null) =>
+            p.Send(Forge.UpgradeEndpoint, kept.Id, $"gear_id={kept.Id}&with={one.Id},{two.Id}&output={output}", error);
+        long Has(string id) => p.S.Inventory.GetValueOrDefault(id);
+        Claim(Forge.WeeklyId, "FEATURE_LOCKED"); // tutorial first
+        Prepare(p.S, Start);
+        p.At(Start);
+        p.S.Gear.Clear();
+        foreach (string id in new[] { "ITM_014", "ITM_015", "ITM_016", "ITM_017", "ITM_018", "ITM_019" }) p.S.Inventory.Remove(id);
+        foreach (string id in new[] { "ITM_010", "ITM_011", "ITM_012", "ITM_013" }) p.S.Inventory[id] = 1000;
+        p.S.Balances["gold"] = 1000000;
+
+        // Sources: once a week after three full days, and one blueprint in a lifetime.
+        p.S.Quests.Weekly["daily_complete"] = 2;
+        Claim(Forge.WeeklyId, "NOT_READY");
+        Claim("DLY_01", "TARGET_INVALID");
+        p.S.Quests.Weekly["daily_complete"] = 3;
+        Claim(Forge.WeeklyId);
+        Claim(Forge.WeeklyId, "ALREADY_CLAIMED");
+        Require((Has("ITM_014"), Has("ITM_015"), Has("ITM_016"), Has("ITM_018"), Has("ITM_019")) == (1, 1, 1, 1, 3), "the weekly parcel");
+        p.At(QuestProgress.NextWeekAt(p.Now) + 1);
+        Claim(Forge.WeeklyId, "NOT_READY"); // a new week counts from nothing
+        p.S.Pve.FirstWins.Clear();
+        Claim(Forge.BlueprintId, "NOT_READY");
+        for (int i = 1; i <= Forge.BlueprintWins; i++) p.S.Pve.FirstWins.Add($"PVE_{i:000}");
+        p.Send(Forge.UnlockEndpoint, "", null, "ITEM_MISSING");
+        Claim(Forge.BlueprintId);
+        Claim(Forge.BlueprintId, "ALREADY_CLAIMED");
+        p.S.Inventory["ITM_018"] = p.S.Inventory["ITM_019"] = 100;
+        Craft("REC_023", 1, "FEATURE_LOCKED"); // Rare waits for the blueprint
+        p.S.Account.HqLevel = 9;
+        p.Send(Forge.UnlockEndpoint, "", null, "FEATURE_LOCKED");
+        p.S.Account.HqLevel = 15;
+        p.Send(Forge.UnlockEndpoint, "");
+        p.Send(Forge.UnlockEndpoint, "", null, "ALREADY_CLAIMED");
+        Require(Has(Forge.BlueprintItem) == 0, "the blueprint is used once");
+
+        // Making.
+        Craft("REC_032", 1, "FEATURE_LOCKED"); // main hall 18
+        Craft("REC_014", 0, "INVALID_QUANTITY");
+        Craft("REC_014", 11, "INVALID_QUANTITY");
+        long gold = p.S.Balance("gold"), ore = Has("ITM_010");
+        Craft("REC_014", 10);
+        Require(p.S.Gear.Count == 10 && p.S.Balance("gold") == gold - 3500 && Has("ITM_010") == ore - 40 && Has("ITM_019") == 90, "ten fangs at the listed price");
+        Craft("REC_023", 7);
+        foreach (var g in p.S.Gear)
+        {
+            var make = p.S.Forge.Makes[g.Id];
+            Require(make.Substats.Count == 1 && make.Substats.Single() is { Key: "accuracy_pct" or "crit_chance_pct", Value: >= 2 and <= 4 } &&
+                make.Gems.Length == (g.DefId == "GEA_022" ? 1 : 0), "one line, and a socket from Rare on");
+        }
+        p.S.Inventory["ITM_019"] = 0;
+        Craft("REC_014", 1, "INSUFFICIENT");
+        Require(Save(p.S)[4] == 23, "saved with its lines");
+        var lines = p.S.Forge.Makes.ToDictionary(m => m.Key, m => string.Join(",", m.Value.Substats));
+        p.Reopen();
+        Require(p.S.Forge.Makes.Count == 17 && p.S.Forge.Makes.All(m => lines[m.Key] == string.Join(",", m.Value.Substats)), "the same lines after a restart");
+
+        // Gems.
+        List<GearState> Of(string def) => p.S.Gear.FindAll(g => g.DefId == def);
+        var rare = Of("GEA_022");
+        var fang = rare[0];
+        Insert(Of("GEA_013")[0].Id, 0, "ITM_014", "SOCKET_CAP");
+        Insert(fang.Id, 1, "ITM_014", "SOCKET_CAP");
+        Insert(fang.Id, 0, "ITM_088", "ITEM_MISSING");
+        Insert("nobody", 0, "ITM_014", "NOT_OWNED");
+        Remove(fang.Id, 0, "SOCKET_EMPTY");
+        Insert(fang.Id, 0, "ITM_014");
+        Insert(fang.Id, 0, "ITM_015", "SOCKET_OCCUPIED");
+        Insert(rare[1].Id, 0, "ITM_014", "ITEM_MISSING");
+        Require(Has("ITM_014") == 0, "the gem sits in the fang");
+
+        // Effects in a battle.
+        var a = p.S.Dragon("b");
+        a.SpeciesId = SpeciesCatalog.P1.All.First(x => x.FamilyId == "FAM_002").Id; // the first family cannot wear stone fangs
+        a.Level = 40;
+        a.Age = AgeStage.Adult;
+        fang.Enhance = 0;
+        fang.DragonId = "b";
+        var steady = p.S.Forge.Makes[fang.Id];
+        (int hp, int atk, int def) Stats() => new DemoBattle(new BattleOutcome(), P1Rules.Default, 1).FormationStats(p.S, a);
+        var with = Stats();
+        steady.Gems[0] = null;
+        var without = Stats();
+        steady.Gems[0] = "ITM_014";
+        Require(with.atk == without.atk + without.atk * 3 / 100 && with.hp == without.hp && with.def == without.def, "a gem adds 3% attack");
+        steady.Substats.Clear();
+        steady.Substats["crit_chance_pct"] = 4;
+        Require(p.S.Forge.Total(p.S, a, "crit_chance_pct") == 4 && p.S.Forge.Total(p.S, p.S.Dragon("a"), "crit_chance_pct") == 0, "lines work for the wearer only");
+        a.Level = 1;
+        Require(p.S.Forge.Total(p.S, a, "crit_chance_pct") == 0, "a piece above the dragon's level is asleep");
+        a.Level = 40;
+
+        // Three into one: identity and best enhancement kept, gems back, new room for lines.
+        Merge(fang, rare[1], rare[2], "GEA_031", "GEAR_ALREADY_EQUIPPED");
+        fang.DragonId = null;
+        Merge(fang, rare[1], rare[1], "GEA_031", "GEAR_RECIPE_INVALID");
+        Merge(fang, rare[1], Of("GEA_013")[0], "GEA_031", "GEAR_RECIPE_INVALID");
+        Merge(fang, rare[1], rare[2], "GEA_041", "GEAR_RECIPE_INVALID");
+        Merge(fang, rare[1], rare[2], "GEA_032", "GEAR_RECIPE_INVALID");
+        (rare[1].Enhance, rare[1].Fails) = (7, 1);
+        int count = p.S.Gear.Count;
+        Merge(fang, rare[1], rare[2], "GEA_031");
+        var epic = p.S.GearById(fang.Id);
+        Require(p.S.Gear.Count == count - 2 && (epic.DefId, epic.Enhance, epic.Fails) == ("GEA_031", 7, 1), "the kept piece grew");
+        Require(p.S.Forge.Makes[epic.Id].Substats.Count == 2 && p.S.Forge.Makes[epic.Id].Substats["crit_chance_pct"] == 4 &&
+            p.S.Forge.Makes[epic.Id].Gems.SequenceEqual(new string[] { null }) && Has("ITM_014") == 1, "its line stays and the gem is back in the bag");
+        Require(!p.S.Forge.Makes.ContainsKey(rare[1].Id) && !p.S.Forge.Makes.ContainsKey(rare[2].Id), "the others are gone");
+        for (int i = 0; i < 3; i++) p.S.Gear.Add(new GearState { Id = "common" + i, DefId = i == 1 ? "GEA_004" : "GEA_001" });
+        Merge(p.S.GearById("common0"), p.S.GearById("common1"), p.S.GearById("common2"), "GEA_016");
+        Require(p.S.GearById("common0").DefId == "GEA_016" && p.S.Forge.Makes["common0"].Substats.Count == 1, "ordinary P1 pieces start the ladder");
+
+        // The charm of a helper and of a tired dragon.
+        p.S.Gear.Add(new GearState { Id = "charm", DefId = "GEA_046", DragonId = "b" });
+        var charm = p.S.Forge.Makes["charm"] = new GearMake { Gems = new string[2] };
+        a.Level = 50;
+        int plain = Workforce.BonusOf(p.S, a), rest = DemoGrowth.FasterRest(p.S, a);
+        charm.Substats["production_pct"] = 4;
+        charm.Substats["energy_recovery_pct"] = 3;
+        charm.Substats["speed_pct"] = 2;
+        Require(Workforce.BonusOf(p.S, a) == plain + 400 && DemoGrowth.FasterRest(p.S, a) == rest + 3, "work and rest");
+
+        using (var data = new MemoryStream())
+        {
+            p.Reply.Write(data);
+            data.Position = 0;
+            var view = IslandReply.Read(data).State;
+            Require(view.Forge.Enabled && view.Forge.Makes["charm"].Substats["energy_recovery_pct"] == 3, "reaches the player");
+        }
+
+        // Closed again: nothing new, but what is owned keeps working and gems can be taken out.
+        charm.Gems[0] = "ITM_016";
+        p.At(p.Now + 61);
+        p.Forging = false;
+        p.Reopen();
+        Craft("REC_014", 1, "FEATURE_LOCKED");
+        Insert("charm", 1, "ITM_015", "FEATURE_LOCKED");
+        Remove("charm", 0);
+        Require(Has("ITM_016") == 2 && p.S.Forge.Total(p.S, p.S.Dragon("b"), "production_pct") == 4, "nothing is lost");
     }
 
     /// <summary>A milestone pays once, with the ones before it, and its title can be worn or hidden (D20-Detail §5).</summary>

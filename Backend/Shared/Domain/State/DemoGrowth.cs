@@ -132,6 +132,9 @@ namespace Dravio.Domain.State
             g._preserved = preserved;
         }
 
+        /// <summary>Percent from research and from the worn P2 charm.</summary>
+        internal static int FasterRest(IslandState s, DragonState d) => s.Research.Total("energy_recovery") + s.Forge.Total(s, d, "energy_recovery_pct");
+
         // Called by FakeServer only. A UI countdown reaching zero is never
         // authority to change age, spend inventory or grant rewards.
         public static bool Advance(IslandState state, long now)
@@ -142,7 +145,7 @@ namespace Dravio.Domain.State
                 var g = d.Growth;
                 if (g == null) continue;
                 g._slowerHunger = state.Research.Total("hunger_decay");
-                g._fasterRest = state.Research.Total("energy_recovery");
+                g._fasterRest = FasterRest(state, d);
                 g._fasterGrowth = state.Research.Total("growth_speed");
                 changed |= g.Tick(d, now);
             }

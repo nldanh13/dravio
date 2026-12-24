@@ -74,7 +74,7 @@ namespace Dravio.Domain.State
         {
             var item = GearPresenter.Worn(s, d.Id, "support", GearCatalog.P1);
             var def = GearCatalog.P1.Get(item?.DefId);
-            return def?.Stat == stat ? (int)Math.Round(100 * GearCatalog.Value(def, item.Enhance)) : 0;
+            return (def?.Stat == stat ? (int)Math.Round(100 * GearCatalog.Value(def, item.Enhance)) : 0) + 100 * s.Forge.Total(s, d, stat);
         }
 
         static int Fed(DragonState d, int bonus) =>
@@ -295,7 +295,7 @@ namespace Dravio.Domain.State
             if (!vacant) return next;
             foreach (var d in s.Dragons)
                 if (Free(d) && d.Energy < Rules.RotateMin)
-                    Add(DemoGrowth.SettledAt(d) + DemoGrowth.SecondsUntilRested(d, Rules.RotateMin, s.Research.Total("energy_recovery")), DemoGrowth.SettledAt(d));
+                    Add(DemoGrowth.SettledAt(d) + DemoGrowth.SecondsUntilRested(d, Rules.RotateMin, DemoGrowth.FasterRest(s, d)), DemoGrowth.SettledAt(d));
             return next;
         }
 

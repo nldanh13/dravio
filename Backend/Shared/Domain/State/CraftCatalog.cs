@@ -18,6 +18,8 @@ namespace Dravio.Domain.State
         public int BatchMax;
         public int RequiredHq;
         public bool RandomSubstats;
+        /// <summary>P2: cần bản vẽ chế tạo nâng cao (CRAFT_ADVANCED).</summary>
+        public bool NeedsBlueprint;
     }
 
     /// <summary>Công thức chế tạo P1: tức thời, xem trước bắt buộc, gộp tối đa batch_max lần (S28 §1).</summary>
