@@ -2,7 +2,7 @@ class_name DragonScreen
 extends GameWindow
 ## Hồ sơ một con rồng: chân dung, bốn tab, nội dung tab.
 ## Ở tab Kỹ năng và Trang bị, cột trái đổi thành chi tiết của món đang chọn để không phải mở thêm lớp.
-## Tham số: `id`; tùy chọn `tab` và `scroll` (cuộn kỹ năng cần chọn sẵn).
+## Tham số: `id`; tùy chọn `herd` (thứ tự của nút ‹ ›), `tab` và `scroll` (cuộn kỹ năng cần chọn sẵn).
 
 const TABS: Array[String] = ["overview", "skills", "gear", "genes", "evo"]
 const VISIT: String = "visit_dragon_profile"
@@ -142,6 +142,13 @@ func _step_buttons(dragon: DragonState) -> HBoxContainer:
 	var line: HBoxContainer = UiKit.row(0)
 	var state: IslandState = Session.state
 	var herd: Array[DragonState] = state.dragons if state.dragon(dragon.id) != null else state.preserved
+	var order: PackedStringArray = args.get("herd", PackedStringArray())
+	if order.has(dragon.id):
+		herd = []
+		for id: String in order:
+			var other: DragonState = state.any_dragon(id)
+			if other != null:
+				herd.append(other)
 	if herd.size() > 1:
 		var place: int = herd.find(dragon)
 		line.add_child(_step_button("back", herd[posmod(place - 1, herd.size())]))
@@ -577,7 +584,7 @@ func _draw_tree(column: VBoxContainer) -> void:
 
 func _show_other(id: String, tab: String = "genes") -> void:
 	close_dialog()
-	args = {"id": id}
+	args = {"id": id, "herd": args.get("herd", PackedStringArray())}
 	_tab = tab
 	_skills = DragonSkillsTab.new(self, "")
 	_gear = DragonGearTab.new(self)

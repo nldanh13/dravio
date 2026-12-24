@@ -2887,9 +2887,17 @@
   "Không thể hoàn tác",
   "This can't be undone"
  ],
+ "ui.dlist.age": [
+  "Tuổi",
+  "Age"
+ ],
  "ui.dlist.chip.preserved": [
   "Bảo tồn",
   "Sanctuary"
+ ],
+ "ui.dlist.clear": [
+  "Xóa lọc",
+  "Clear filters"
  ],
  "ui.dlist.empty": [
   "Chưa có rồng",
@@ -2903,9 +2911,25 @@
   "Cho ăn tất cả · {food}",
   "Feed all · {food}"
  ],
+ "ui.dlist.find": [
+  "Tìm & lọc",
+  "Find & filter"
+ ],
  "ui.dlist.full": [
   "Đầy",
   "Full"
+ ],
+ "ui.dlist.matched": [
+  "Khớp {n}/{all} rồng",
+  "{n} of {all} dragons match"
+ ],
+ "ui.dlist.more": [
+  "Xem thêm {n} rồng",
+  "Show {n} more dragons"
+ ],
+ "ui.dlist.none": [
+  "Không có rồng nào khớp",
+  "No dragons match"
  ],
  "ui.dlist.search.hint": [
   "Tên rồng, loài, nguyên tố…",
@@ -2914,6 +2938,54 @@
  "ui.dlist.search.none": [
   "Không có rồng nào khớp “{q}”",
   "No dragons match “{q}”"
+ ],
+ "ui.dlist.show": [
+  "Xem {n} rồng",
+  "Show {n} dragons"
+ ],
+ "ui.dlist.sort": [
+  "Sắp xếp",
+  "Sort by"
+ ],
+ "ui.dlist.sort.care": [
+  "Cần chăm trước",
+  "Needs care first"
+ ],
+ "ui.dlist.sort.level": [
+  "Cấp cao",
+  "Level"
+ ],
+ "ui.dlist.sort.newest": [
+  "Mới nhất",
+  "Newest"
+ ],
+ "ui.dlist.sort.rarity": [
+  "Độ hiếm",
+  "Rarity"
+ ],
+ "ui.dlist.state": [
+  "Trạng thái",
+  "State"
+ ],
+ "ui.dlist.state.busy": [
+  "Bận",
+  "Busy"
+ ],
+ "ui.dlist.state.evolving": [
+  "Đang tiến hóa",
+  "Evolving"
+ ],
+ "ui.dlist.state.hungry": [
+  "Đói",
+  "Hungry"
+ ],
+ "ui.dlist.state.idle": [
+  "Rảnh",
+  "Free"
+ ],
+ "ui.dlist.state.tired": [
+  "Kiệt sức",
+  "Exhausted"
  ],
  "ui.dlist.tab.active": [
   "Hoạt động · {n}/{cap}",

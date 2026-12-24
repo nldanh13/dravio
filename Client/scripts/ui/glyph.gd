@@ -126,6 +126,10 @@ func _draw() -> void:
 		"plus":
 			_line([50, 22, 50, 78], tint, 10)
 			_line([22, 50, 78, 50], tint, 10)
+		"search":
+			_line([62, 62, 86, 86], tint, 13)
+			_disc(42, 42, 32, tint)
+			_disc(42, 42, 21, light)
 
 
 func _shape(points: PackedFloat32Array, color: Color) -> void:
