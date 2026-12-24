@@ -29,6 +29,7 @@ namespace Dravio.Domain.Fixtures
             public Move Reflect;
             public bool Boss;
             public (int hp, int atk, int def) Body, Geared; // where a dragon's numbers come from, shown in its profile
+            public int Affinity; // D09 mastery and synergy, percent on the elemental share
             public int Resist; // D12 research, against every element
             public Unit Target;
             public readonly List<Move> Moves = new List<Move>();
@@ -232,6 +233,11 @@ namespace Dravio.Domain.Fixtures
                 friends.Add(unit);
                 outcome.HpMax.Add(id, unit.Max);
             }
+            foreach (string id in outcome.Team)
+            {
+                var unit = friends.Find(u => u.Id == id);
+                unit.Affinity = state.Mastery.Bonus(state.Dragon(id)) + state.Mastery.Synergy(friends.FindAll(u => u.Element == unit.Element).Count);
+            }
             foreach (var (id, level) in stage.Enemies)
             {
                 var en = rules.Pve.Enemies[id];
@@ -355,7 +361,7 @@ namespace Dravio.Domain.Fixtures
             var hit = Record(u, target, skill?.Def.Id);
             int multiplier = rules.Pve.FactorPercent(u.Element, target.Element);
             int resistance = Math.Min(MaxResist, (u.Element == target.Element ? Catalog.PrimaryResist : 0) + target.Resist);
-            int elemental = (100 - Catalog.ElementShare) * 10000 + Catalog.ElementShare * multiplier * (100 - resistance);
+            int elemental = (100 - Catalog.ElementShare) * 10000 + Catalog.ElementShare * multiplier * (100 - resistance) * (100 + u.Affinity) / 100;
             hit.Counter = multiplier > 100;
             hit.Crit = Critical(u);
             // Round the D13 base hit first, then the neutral + primary split and crit.

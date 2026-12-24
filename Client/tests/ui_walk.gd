@@ -1596,6 +1596,22 @@ func _team() -> void:
 		_fail("The target was not chosen")
 	await _wait(0.2)
 	await _shot("team_ready")
+	var kin: PackedStringArray = []
+	for dragon: DragonState in Session.state.dragons:
+		if dragon.element == element and PveRules.blocked_key(dragon, Session.server_now()).is_empty() and kin.size() < 3:
+			kin.append(dragon.id)
+	screen._use(PveRules.full_lineup(kin))
+	await _wait(0.3)
+	await _shot("team_synergy")
+	if MasteryRules.synergies([Session.state.dragon(kin[0]), Session.state.dragon(kin[1])] as Array[DragonState]).is_empty():
+		_fail("Two dragons of one element gain nothing")
+	Router.clear()
+	if Session.state.mastery.is_empty():
+		_fail("The seeded dragon learned nothing about its element")
+		return
+	Router.open("dragon", {"id": Session.state.mastery.keys()[0], "tab": "genes"})
+	await _wait(0.6)
+	await _shot("team_mastery")
 	Router.clear()
 
 

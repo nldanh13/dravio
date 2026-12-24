@@ -5943,6 +5943,38 @@
   "Chờ chỗ trống",
   "Waiting for space"
  ],
+ "ui.mastery.bonus": [
+  "Đang có +{n}% phần sát thương hệ {element} của mỗi đòn",
+  "+{n}% to the {element} part of every hit"
+ ],
+ "ui.mastery.cap": [
+  "Đã tới bậc cao nhất của rồng này",
+  "This dragon has reached its highest rank"
+ ],
+ "ui.mastery.cap_evolve": [
+  "Đã tới trần. Tiến hóa để mở thêm một bậc",
+  "At its limit. Evolve to open one more rank"
+ ],
+ "ui.mastery.how": [
+  "Ra đòn trong trận để lên bậc: thắng +{win}, thua +{loss}",
+  "Strike in battles to learn: win +{win}, loss +{loss}"
+ ],
+ "ui.mastery.learned": [
+  "Rồng đã ra đòn nhận +{n} thành thạo nguyên tố",
+  "Dragons that struck gained +{n} element mastery"
+ ],
+ "ui.mastery.level": [
+  "Thành thạo bậc {n}/{max}",
+  "Mastery {n}/{max}"
+ ],
+ "ui.mastery.synergy": [
+  "{count} rồng cùng hệ: +{n}% sát thương hệ",
+  "{count} of one element: +{n}% element damage"
+ ],
+ "ui.mastery.synergy_short": [
+  "{count} cùng hệ: +{n}%",
+  "{count} alike: +{n}%"
+ ],
  "ui.obs.gives": [
   "Dọn xong nhận",
   "Clearing gives"

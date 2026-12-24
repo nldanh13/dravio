@@ -215,6 +215,8 @@ var land_steps: Array[LandStep] = []
 ## Cấp Nhà chính mở từng ô bố cục đảo, và giờ chờ giữa hai lần đổi.
 var layout_hq: Array[int] = []
 var layout_cooldown: int = 0
+## Bảng thành thạo và hiệp đồng nguyên tố; xem MasteryRules.
+var mastery: Dictionary = {}
 ## Vàng cho một ô đường mới, theo thời đại I–V.
 var road_prices: Array[int] = []
 var decorations: Array[DecorKind] = []
@@ -349,6 +351,7 @@ func _init() -> void:
 	for level: float in root["layouts"]["hq"]:
 		layout_hq.append(int(level))
 	layout_cooldown = to_int(root["layouts"]["cooldown"])
+	mastery = root["mastery"]
 	for price: float in root["road_prices"]:
 		road_prices.append(int(price))
 	for row: Dictionary in root["decorations"]:
