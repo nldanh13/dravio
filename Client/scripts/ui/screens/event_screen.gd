@@ -19,8 +19,13 @@ func _draw_body(body: VBoxContainer, state: IslandState) -> void:
 	info.add_child(UiKit.label(I18n.t("ui.godot.time_left", {"t": I18n.countdown(EventRules.weekend_end(Session.server_now()) - Session.server_now())}), "NumberLabel"))
 	head.add_child(info)
 	body.add_child(UiKit.panel("CardPanel", head))
+	body.add_child(go_button(state))
+
+
+## Tới Học viện, hoặc tới chỗ xây nếu đảo chưa có.
+static func go_button(state: IslandState) -> Button:
 	var ready: bool = ResearchRules.academy_level(state) > 0
-	body.add_child(UiKit.button(I18n.t("ui.event.weekend.go" if ready else "ui.event.weekend.build"), _go.bind("research" if ready else "build"), "PrimaryButton"))
+	return UiKit.button(I18n.t("ui.event.weekend.go" if ready else "ui.event.weekend.build"), _go.bind("research" if ready else "build"), "PrimaryButton")
 
 
 ## Mở từ chính Học viện thì chỉ cần quay lại.

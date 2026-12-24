@@ -27,6 +27,15 @@ const reward = r => ({
   egg: r.egg_species_id ?? '',
 });
 
+const liveops = JSON.parse(readFileSync(new URL('../../GameData/design/liveops-28d-v1.json', import.meta.url), 'utf8'));
+for (const t of liveops.templates) if (strings['ui.fest.name.' + t.id]?.[0] !== t.name_vi) throw Error('Name of ' + t.id);
+liveops.year_schedule.cycles.forEach((c, i) => { if (strings['ui.fest.season.' + (i + 1)]?.[0] !== c.theme_vi) throw Error('Name of season ' + (i + 1)); });
+const festivals = {
+  first_week: (Date.parse(liveops.year_schedule.example_epoch_utc + 'T00:00:00Z') / 86400000 + 3) / 7,
+  milestones: liveops.scoring.milestones_days, weeks: liveops.templates.map(t => t.id),
+  returning: liveops.year_schedule.cycles.map(c => liveops.returning_festivals.festivals.findIndex(f => f.id === c.festival_id) + 1),
+};
+
 // BLD_002 (Nhà thợ xây) không có trong tập công trình client P1 mà máy chủ nhận xây.
 const P1_BUILDINGS = ['BLD_001', 'BLD_003', 'BLD_004', 'BLD_005', 'BLD_006', 'BLD_007', 'BLD_008', 'BLD_010', 'BLD_011'];
 const hq = data('hq_levels'), levels = data('building_levels');
@@ -251,6 +260,8 @@ const catalog = {
       horn: l.horn.variant.length_multiplier, tail: l.tail.variant.tip_scale, glow: l.vfx.variant.color, glow_power: l.vfx.variant.emission,
     }];
   })),
+  // Bốn sự kiện tuần (LIVEOPS_28D_V1). Tuần đếm từ thứ Hai, giờ UTC, như Festivals.cs.
+  festivals,
   land: data('island_expansions').map(e => ({ grid: e.grid[0], hq: e.unlock_hq, seconds: e.seconds, cost: e.cost })),
   // Thẻ Hành trình đầu tiên. Bước 10 là P2 nên máy chủ đổi thành Nhà chính 4, cùng phần thưởng (S04 §5).
   journey: data('tutorial_steps').filter(s => s.section === 'first_journey').map(s => {

@@ -214,7 +214,45 @@ const EVENTS = {
     .shape('M64 62Q46 50 26 56V98Q46 92 64 104Q82 92 102 98V56Q82 50 64 62Z', '#4b9a86').shape('M64 64Q48 54 32 59V92Q48 88 64 98Q80 88 96 92V59Q80 54 64 64Z', '#ffffff', 3).line('M64 66V96', INK, 3).line('M40 68L54 70M40 78L54 80M74 70L88 68M74 80L88 78', '#b5945a', 3.5).spark(100, 52, 12),
 };
 
+/** Huy hiệu sự kiện: vòng vàng quanh mặt màu, dấu ở giữa. */
+const medal = (color, rim = '#e6b84c') => new Icon().disc(64, 64, 56, rim).disc(64, 64, 45, color, 3).add('<path d="M31 46Q42 27 64 27" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.5"/>');
+const lantern = (i, x, y) => i.line(`M${x} ${y - 24}V${y + 26}`, INK, 3).shape(`M${x - 15} ${y}Q${x - 15} ${y - 16} ${x} ${y - 16}Q${x + 15} ${y - 16} ${x + 15} ${y}Q${x + 15} ${y + 16} ${x} ${y + 16}Q${x - 15} ${y + 16} ${x - 15} ${y}Z`, '#e0503c', 3).line(`M${x - 6} ${y - 14}Q${x - 10} ${y} ${x - 6} ${y + 14}M${x + 6} ${y - 14}Q${x + 10} ${y} ${x + 6} ${y + 14}`, '#ffd36a', 2.5);
+const COSMETICS = {
+  brick: () => medal('#8fb9c9').shape('M34 68H62V86H34Z', '#d9764a', 3.5).shape('M66 68H94V86H66Z', '#c8623a', 3.5).shape('M50 46H78V64H50Z', '#e58a5a', 3.5),
+  builder: () => medal('#5f8f6a').add('<g transform="rotate(38 64 64)">').shape('M59 48H69V96H59Z', '#c08a4e', 3.5).shape('M42 32H82Q90 32 90 42V50H42Z', '#b9c4cc', 3.5).add('</g>').spark(92, 88, 11, '#ffe89a'),
+  warm: () => medal('#e79a6b').shape('M64 90Q34 70 34 53Q34 38 48 38Q58 38 64 49Q70 38 80 38Q94 38 94 53Q94 70 64 90Z', '#d9483f', 3.5).flat('M44 50Q46 44 52 44', '#ffffff', 0.6).spark(64, 63, 11, '#ffe89a'),
+  nest: () => medal('#8fc2a0').shape('M64 34Q80 48 80 63Q80 78 64 78Q48 78 48 63Q48 48 64 34Z', '#fbf1d8', 3.5).dot(58, 58, 4, '#e0a04a').dot(70, 66, 5, '#e0a04a').shape('M32 68Q64 86 96 68Q94 96 64 96Q34 96 32 68Z', '#a8733c', 3.5).line('M42 80L56 90M58 82L74 92M74 82L86 88', '#e0b070', 3),
+  family: () => medal('#fbf1d8', '#8a6bd1'),
+  knower: () => medal('#6d5fb0').shape('M64 48Q50 40 34 44V82Q50 78 64 87Q78 78 94 82V44Q78 40 64 48Z', '#fffdf2', 3.5).line('M64 49V85', INK, 3).shape('M49 54L60 60L55 72L43 66Z', '#5fae7c', 2.5).spark(79, 63, 11, '#e6a02c'),
+  guest: () => medal('#d98aa0').add('<g transform="rotate(-14 64 64)">').shape('M34 48H94V58Q87 64 94 70V80H34V70Q41 64 34 58Z', '#fff3cf', 3.5).line('M76 52V76', '#b5945a', 3).spark(56, 64, 12, '#e0503c').add('</g>'),
+  stall: () => medal('#7fb3d3').shape('M42 60H86V90H42Z', '#c08a4e', 3.5).shape('M34 60L42 38H86L94 60Q88 68 79 61Q71 68 64 61Q57 68 49 61Q40 68 34 60Z', '#fff3cf', 3.5).flat('M44 40H54L49 60Q43 65 37 59ZM68 40H78L79 60Q72 65 65 60Z', '#e0503c').shape('M54 74H74V90H54Z', '#7a4e26', 3),
+  'festival.1': () => medal('#a8d08a').line('M36 90Q56 80 66 62Q76 46 92 40', '#7a4e26', 7).add([[52, 60], [80, 66], [72, 38]].map(([x, y]) => [0, 72, 144, 216, 288].map(a => `<ellipse cx="${x}" cy="${y - 8}" rx="6" ry="8" transform="rotate(${a} ${x} ${y})" fill="#f58fb0" stroke="${INK}" stroke-width="1.5"/>`).join('') + `<circle cx="${x}" cy="${y}" r="4" fill="#ffd34f"/>`).join('')),
+  'festival.2': () => medal('#4fa9c9').line('M50 92V66M50 78L36 64V52M50 74L62 60V44M50 66V48', '#ef6f5a', 9).disc(82, 68, 13, '#fffdf2', 3).dot(78, 63, 4, '#ffffff').dot(76, 42, 4, '#d8f2f6').dot(88, 48, 3, '#d8f2f6'),
+  'festival.3': () => lantern(medal('#33406e').dot(48, 50, 17, '#ffe89a').dot(56, 46, 15, '#465488'), 76, 66),
+  'festival.4': () => medal('#22345e').flat('M26 62Q44 36 62 52Q82 68 102 46V60Q82 84 62 68Q44 54 28 78Z', '#6fe0b0', 0.9).flat('M30 76Q48 58 64 72Q84 86 98 70V78Q82 96 64 84Q48 74 34 88Z', '#a58cf0', 0.85).spark(48, 40, 8, '#ffffff').spark(84, 40, 6, '#ffffff'),
+};
+const petals = (n, color, heart) => i => i.add(Array.from({ length: n }, (_, k) => `<ellipse cx="64" cy="38" rx="17" ry="24" transform="rotate(${360 / n * k} 64 64)" fill="${color}" stroke="${INK}" stroke-width="4"/>`).join('')).disc(64, 64, 12, heart, 3);
+const shell = i => i.shape('M64 104L20 62Q22 24 64 22Q106 24 108 62Z', '#f7a58c').line('M64 98V34M58 96L38 40M70 96L90 40M52 90L26 58M76 90L102 58', '#c9614a', 4);
+/** Dấu của mười ba mùa, theo đúng thứ tự trong năm. */
+const SEASONS = [
+  petals(5, '#f7c948', '#d9574a'),
+  petals(5, '#f8b4cb', '#e0708f'),
+  i => i.shape('M64 14Q98 56 98 80Q98 112 64 112Q30 112 30 80Q30 56 64 14Z', '#5aa9d6').flat('M46 78Q46 96 60 100Q42 100 40 80Z', '#ffffff', 0.7),
+  shell,
+  i => i.line('M18 50H78Q94 50 94 36Q94 24 82 24Q72 24 72 34M18 70H98Q112 70 112 84Q112 98 98 98Q88 98 88 88M18 90H62', INK, 14).line('M18 50H78Q94 50 94 36Q94 24 82 24Q72 24 72 34M18 70H98Q112 70 112 84Q112 98 98 98Q88 98 88 88M18 90H62', '#8fdcd0', 7),
+  i => i.disc(64, 64, 25, '#ffb93a').add(Array.from({ length: 8 }, (_, k) => `<path d="M58 28L64 10L70 28Z" transform="rotate(${45 * k} 64 64)" fill="#ff8a4a" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`).join('')),
+  i => i.dot(64, 88, 26, '#ffe86a', 0.45).shape('M52 66Q24 40 26 26Q48 24 62 58Z', '#dff2e4', 3.5).shape('M76 66Q104 40 102 26Q80 24 66 58Z', '#dff2e4', 3.5).shape('M64 44Q78 48 78 74Q78 104 64 106Q50 104 50 74Q50 48 64 44Z', '#5a6b52').flat('M53 80H75Q74 100 64 102Q54 100 53 80Z', '#ffe23a'),
+  i => i.line('M64 114V40', INK, 9).line('M64 113V40', '#c9942e', 4).add([[64, 26, 0], [48, 44, -28], [80, 44, 28], [48, 66, -28], [80, 66, 28], [48, 88, -28], [80, 88, 28]].map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="15" transform="rotate(${a} ${x} ${y})" fill="#f2c04a" stroke="${INK}" stroke-width="3.5"/>`).join('')),
+  i => i.shape('M78 14A50 50 0 1 0 110 86A44 44 0 0 1 78 14Z', '#ffe08a').spark(92, 46, 12, '#ffffff'),
+  i => i.line('M64 116V80', INK, 7).shape('M64 12L74 34L90 28L86 48L112 48L98 64L106 74L82 78L86 92L64 84L42 92L46 78L22 74L30 64L16 48L42 48L38 28L54 34Z', '#e0692e').line('M64 80V36M64 72L44 58M64 72L84 58', '#a8431c', 3.5),
+  i => i.shape('M8 104L46 34L66 68L82 46L120 104Z', '#8a9bb4').flat('M46 34L56 52L46 58L36 52Z', '#ffffff').add('<path d="M12 90Q32 78 50 90T88 90T118 88" fill="none" stroke="#eef3f7" stroke-width="10" stroke-linecap="round" opacity="0.95"/>'),
+  i => i.shape('M14 82Q34 16 56 40Q78 66 114 20V62Q78 108 56 80Q36 56 14 108Z', '#5fd6aa').flat('M22 82Q38 34 56 54Q78 82 108 42V54Q78 94 56 68Q38 48 22 92Z', '#b49cf5', 0.8),
+  i => i.line('M64 14V114M21 39L107 89M107 39L21 89M50 22L64 34L78 22M50 106L64 94L78 106M22 56L40 50L36 32M106 72L88 78L92 96M106 56L88 50L92 32M22 72L40 78L36 96', INK, 13).line('M64 14V114M21 39L107 89M107 39L21 89M50 22L64 34L78 22M50 106L64 94L78 106M22 56L40 50L36 32M106 72L88 78L92 96M106 56L88 50L92 32M22 72L40 78L36 96', '#d6f1fb', 6),
+];
+
 const files = {};
+for (const id in COSMETICS) files[`cosmetic.${id}.svg`] = COSMETICS[id]();
+SEASONS.forEach((draw, i) => { files[`season.${i + 1}.svg`] = draw(new Icon()); });
 for (const id in EVENTS) files[`event.${id}.svg`] = EVENTS[id]();
 const patterns = Object.fromEntries(read('GameData/GCD-1.0/dragons.json').data.map(row => [row.id, row.egg_pattern]));
 const catalog = read('Client/data/catalog.json');

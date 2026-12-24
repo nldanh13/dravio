@@ -28,6 +28,9 @@ func _render(state: IslandState) -> void:
 	if state.achievements_enabled:
 		tabs.append("titles")
 		captions.append(I18n.t("ui.leader.tab.titles"))
+	if FestivalRules.is_open(state):
+		tabs.append("showcase")
+		captions.append(I18n.t("ui.leader.tab.showcase"))
 	var head: HBoxContainer = UiKit.tabs(tabs, captions, _tab, _select, 200)
 	body.add_child(head)
 	if _tab == "achievements" and not state.achievements_enabled:
@@ -37,6 +40,7 @@ func _render(state: IslandState) -> void:
 	match _tab:
 		"achievements": _achievements(state)
 		"titles": _titles(state)
+		"showcase": _showcase(state)
 		_: _profile(state)
 
 
@@ -53,9 +57,7 @@ func _profile(state: IslandState) -> void:
 	var side: VBoxContainer = UiKit.column(6)
 	side.alignment = BoxContainer.ALIGNMENT_CENTER
 	columns.add_child(UiKit.share(side, 36))
-	var portrait: TextureRect = UiKit.image(Art.texture("portrait.leader." + ("m" if account.leader_model == "m" else "f")), 300)
-	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	side.add_child(portrait)
+	side.add_child(_leader(state, 300))
 	side.add_child(UiKit.trimmed(UiKit.label(account.leader_name, "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)))
 	if state.achievements_enabled:
 		var worn: String = AchievementRules.title_of(account.equipped_title)
@@ -137,6 +139,61 @@ func _series(series: Catalog.Achievement, state: IslandState) -> Control:
 		side.add_child(UiKit.button(I18n.t("ui.quest.claim"), Session.send.bind(AchievementRules.CLAIM, waiting[-1].id, "")))
 	content.add_child(side)
 	return UiKit.panel("CardPanel" if waiting.is_empty() else "ReadyPanel", content)
+
+
+## Đang đeo gì thì ảnh mang đúng món đó.
+static func _leader(state: IslandState, side: float) -> Control:
+	if FestivalRules.is_open(state) and state.festival.worn.values().any(func(id: String) -> bool: return not id.is_empty()):
+		return Showcase.leader(state, side)
+	var portrait: TextureRect = UiKit.image(Art.texture("portrait.leader." + ("m" if state.account.leader_model == "m" else "f")), side)
+	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	return portrait
+
+
+## Đồ từ sự kiện tuần: chạm để đeo, chạm lần nữa để cất.
+func _showcase(state: IslandState) -> void:
+	if state.festival.owned.is_empty():
+		body.add_child(UiKit.empty(UiKit.image(Art.cosmetic("guest"), 140), I18n.t("ui.cos.empty"), UiKit.button(I18n.t("ui.cos.to_events"), Router.open.bind("event"), "PrimaryButton")))
+		return
+	var columns: HBoxContainer = UiKit.row(20)
+	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(columns)
+	var preview: VBoxContainer = UiKit.column(12)
+	preview.alignment = BoxContainer.ALIGNMENT_CENTER
+	preview.add_child(_leader(state, 260))
+	preview.add_child(UiKit.centred(I18n.t("ui.cos.note"), "SoftLabel"))
+	columns.add_child(UiKit.share(preview, 34))
+	var list: VBoxContainer = UiKit.column(12)
+	for slot: String in FestivalRules.SLOTS:
+		var owned: PackedStringArray = FestivalRules.owned(state, slot)
+		if owned.is_empty():
+			continue
+		list.add_child(UiKit.section(I18n.t("ui.cos.slot." + slot), str(owned.size())))
+		var grid: GridContainer = GridContainer.new()
+		grid.columns = 4
+		grid.add_theme_constant_override("h_separation", 10)
+		grid.add_theme_constant_override("v_separation", 10)
+		for id: String in owned:
+			grid.add_child(_piece(id, slot, state.festival.worn.get(slot, "") == id))
+		# Ít món thì ô vẫn giữ bề rộng một phần tư.
+		for _blank: int in maxi(0, grid.columns - owned.size()):
+			var blank: Control = Control.new()
+			blank.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			grid.add_child(blank)
+		list.add_child(grid)
+	columns.add_child(UiKit.share(keep_scroll("showcase", list), 66))
+
+
+static func _piece(id: String, slot: String, worn: bool) -> Button:
+	var content: VBoxContainer = UiKit.column(4)
+	content.add_child(Showcase.picture(id, 84))
+	content.add_child(UiKit.small_caption(FestivalRules.cosmetic_name(id)))
+	if worn:
+		content.add_child(UiKit.label(I18n.t("ui.leader.equipped"), "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	var cell: Button = UiKit.cell(content, Session.send.bind(FestivalRules.WEAR, slot if worn else id, ""), worn, 6)
+	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cell.accessibility_name = FestivalRules.cosmetic_name(id)
+	return cell
 
 
 ## Chạm một danh hiệu để đeo, chạm lần nữa để cất.

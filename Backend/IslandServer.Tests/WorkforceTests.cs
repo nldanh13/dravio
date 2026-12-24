@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly);
+            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -93,6 +93,7 @@ internal static class WorkforceTests
         Scrolled(Path.Combine(root, "Cuộn thám hiểm"));
         MoreWeekly(Path.Combine(root, "Quà tuần thêm"));
         Catalyst(Path.Combine(root, "Xúc tác"));
+        WeeklyEvents(Path.Combine(root, "Sự kiện tuần"));
         Evolve(Path.Combine(root, "Tiến hóa"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
@@ -1275,6 +1276,87 @@ internal static class WorkforceTests
     }
 
     /// <summary>Enhancement stones for three full days and skill books for three rewarded wins, once a week each (D20-Detail §4).</summary>
+    /// <summary>LIVEOPS_28D_V1: days with something done count, rewards are cosmetics, nothing earned is lost.</summary>
+    static void WeeklyEvents(string directory)
+    {
+        const int Day = 86400;
+        long Monday(int week) => ((Festivals.FirstWeek + week) * 7 - 3) * Day;
+        Require(DateTimeOffset.FromUnixTimeSeconds(Monday(0)).ToString("yyyy-MM-dd ddd", System.Globalization.CultureInfo.InvariantCulture) == "2027-01-25 Mon", "the first cycle");
+        Require(string.Join(",", Enumerable.Range(0, 5).Select(w => Festivals.EventAt(Monday(w) + 5))) ==
+            "EVT_BUILD_FESTIVAL,EVT_NURTURE_SEASON,EVT_FAMILY_TRIAL,EVT_SEASON_FAIR,EVT_BUILD_FESTIVAL" &&
+            Festivals.EventAt(Monday(0) - 1) == "EVT_SEASON_FAIR" && Festivals.EventAt(Monday(1) - 1) == "EVT_BUILD_FESTIVAL", "they take turns, before the first year too");
+        Require(Festivals.Rewards(Festivals.FirstWeek - 5).SequenceEqual(new[] { "badge.guest", "badge.festival.4", "card.season.12" }), "the aurora closes the twelfth cycle");
+        Require(Festivals.Rewards(Festivals.FirstWeek + 4 * 13).SequenceEqual(Festivals.Rewards(Festivals.FirstWeek)), "it returns every year");
+        Require(string.Join(",", Enumerable.Range(0, 4).SelectMany(c => Festivals.FamiliesOf(Festivals.FirstWeek + 4 * c + 2))) ==
+            "FAM_001,FAM_002,FAM_003,FAM_004,FAM_005,FAM_006,FAM_001,FAM_002", "families take turns");
+
+        using var p = new Player(directory, Monday(0) + 3600);
+        void Claim(int days, string error = null) => p.Send(Festivals.ClaimEndpoint, days.ToString(), "week=" + QuestProgress.Week(p.Now), error);
+        void Harvest(long at)
+        {
+            p.At(at);
+            var farm = p.Of("BLD_004");
+            farm.CarryMilli = 5000000;
+            p.Send(BuildingPresenter.CollectEndpoint, farm.Id);
+        }
+        Prepare(p.S, p.Now);
+        Claim(2, "FEATURE_LOCKED");
+        Require(Save(p.S)[4] < 27, "a closed event leaves no trace");
+        p.Festive = true;
+        p.Reopen();
+        Claim(2, "NOT_READY"); Claim(3, "TARGET_INVALID");
+        Harvest(p.Now); Harvest(p.Now + 60);
+        Require(p.S.Festival.Days == 1, "one day, however much");
+        Claim(2, "NOT_READY");
+        Harvest(Monday(0) + 2 * Day);
+        Require(p.S.Festival.Days == 5, "Monday and Wednesday");
+        p.Send(Festivals.ClaimEndpoint, "2", "week=1", "NOT_READY");
+        var balances = new Dictionary<string, long>(p.S.Balances);
+        Claim(2); Claim(2, "ALREADY_CLAIMED");
+        Require(balances.Count == p.S.Balances.Count && balances.All(b => p.S.Balance(b.Key) == b.Value), "cosmetics only");
+        p.Send(Festivals.WearEndpoint, "badge.builder", error: "NOT_OWNED");
+        p.Send(Festivals.WearEndpoint, "gold", error: "TARGET_INVALID");
+        p.Send(Festivals.WearEndpoint, "badge.brick");
+        Harvest(Monday(0) + 3 * Day); Harvest(Monday(0) + 6 * Day);
+        p.Reopen();
+        Require(Save(p.S)[4] == 27 && p.S.Festival.Worn[0] == "badge.brick", "kept");
+
+        // Nobody claims the frame. The next login hands it over once, with a note.
+        p.S.Mail.Clear();
+        p.At(Monday(1) + 100);
+        Require(p.S.Festival.Owned.SetEquals(new[] { "badge.brick", "frame.scaffold.1" }) && p.S.Mail.Single().Kind == "notice" && p.S.Festival.Days == 0, "handed over");
+        Harvest(p.Now);
+        Require(p.S.Festival.Days == 0, "a harvest is not care");
+        DemoGrowth.SetSatiety(p.S.Dragon("a"), 60);
+        p.Send("UI_dragon_profile_feed", "a", DragonPresenter.GrowthFeedQuote(p.S.Dragon("a"), P1Rules.Default));
+        Require(p.S.Festival.Days == 1, "a meal is");
+        p.Send(Festivals.WearEndpoint, "frame.scaffold.1");
+        p.Send(Festivals.WearEndpoint, "badge");
+        Require(p.S.Festival.Worn[0] == null && p.S.Festival.Worn[1] == "frame.scaffold.1", "taken off");
+
+        // Only a win with an honoured family counts in the third week.
+        p.At(Monday(2) + 50);
+        var win = new FakeReceipt { Accepted = true, Battle = new BattleOutcome() };
+        win.ProgressDelta["rewarded_pve_wins"] = 1;
+        p.S.Dragon("a").SpeciesId = SpeciesCatalog.P1.All.First(x => x.FamilyId == "FAM_003").Id;
+        win.Battle.Team.Add("a");
+        Festivals.Mark(p.S, win, p.Now);
+        Require(p.S.Festival.Days == 0, "another family");
+        p.S.Dragon("b").SpeciesId = SpeciesCatalog.P1.All.First(x => x.FamilyId == "FAM_002").Id;
+        win.Battle.Team.Add("b");
+        Festivals.Mark(p.S, win, p.Now);
+        Require(p.S.Festival.Days == 1, "honoured");
+        Festivals.Mark(p.S, win, p.Now - 7 * Day);
+        Require(p.S.Festival.Days == 1, "nothing from before");
+
+        p.At(Monday(40));
+        Require(p.S.Mail.Count == 0 && p.S.Festival.Week == QuestProgress.Week(p.Now), "one day earned nothing, the old note is gone");
+        p.Festive = false;
+        p.Reopen();
+        Claim(2, "FEATURE_LOCKED");
+        Require(p.S.Festival.Owned.Count == 2, "closing keeps what was earned");
+    }
+
     /// <summary>ITM_087 (D06.29): half an hour a dose, a quarter of the age stage at most, never wasted.</summary>
     static void Catalyst(string directory)
     {

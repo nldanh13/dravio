@@ -15594,6 +15594,35 @@
    "glow_power": 0.12
   }
  },
+ "festivals": {
+  "first_week": 2978,
+  "milestones": [
+   2,
+   4,
+   5
+  ],
+  "weeks": [
+   "EVT_BUILD_FESTIVAL",
+   "EVT_NURTURE_SEASON",
+   "EVT_FAMILY_TRIAL",
+   "EVT_SEASON_FAIR"
+  ],
+  "returning": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   3,
+   0,
+   0,
+   4,
+   0
+  ]
+ },
  "land": [
   {
    "grid": 32,

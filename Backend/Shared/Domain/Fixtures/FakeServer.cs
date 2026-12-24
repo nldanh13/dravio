@@ -548,6 +548,7 @@ namespace Dravio.Domain.Fixtures
         {
             List<FakeCompletion> done = null;
             QuestLeftovers.Roll(_s, _rules.Quests, now);
+            Festivals.Roll(_s, now);
             if (_s.Account.TutorialDone)
             {
                 var flags = _s.Account.TutorialFlags;
@@ -631,6 +632,7 @@ namespace Dravio.Domain.Fixtures
         // Catching up after midnight must never transfer yesterday's progress.
         void RecordCompletion(string ev, long finishedAt)
         {
+            Festivals.Mark(_s, ev, finishedAt);
             var q = _s.Quests;
             q.Lifetime[ev] = (q.Lifetime.TryGetValue(ev, out var a) ? a : 0) + 1;
             if (QuestProgress.Day(finishedAt) == q.DayId)

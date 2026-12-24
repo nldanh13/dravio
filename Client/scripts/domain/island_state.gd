@@ -72,6 +72,8 @@ var events_enabled: bool = false
 var scrolls_enabled: bool = false
 ## Máy chủ có phát hai quà tuần thêm hay không.
 var more_weekly: bool = false
+## Sự kiện tuần này và đồ trưng bày đã có.
+var festival: FestivalRules.Book = FestivalRules.Book.new()
 ## Máy chủ có mở trang bị bậc cao không, và chỉ số phụ cùng ngọc của từng món theo mã trang bị.
 var forge_enabled: bool = false
 var gear_makes: Dictionary[String, ForgeRules.Make] = {}

@@ -268,6 +268,8 @@ namespace Dravio.Domain.State
         public bool ScrollsEnabled { get; internal set; }
         /// <summary>Two more weekly gifts, and forgotten quest rewards by mail (D20-Detail §4). Claims live in <see cref="Quests"/>, so only the flag is new.</summary>
         public bool MoreWeekly { get; internal set; }
+        /// <summary>Weekly events and the cosmetics they gave (LIVEOPS_28D_V1).</summary>
+        public FestivalBook Festival { get; internal set; } = new FestivalBook();
         /// <summary>The server lets this island claim story quests. Not saved.</summary>
         public bool StoryEnabled { get; internal set; }
         /// <summary>Whether achievements can be claimed and titles worn on this server.</summary>

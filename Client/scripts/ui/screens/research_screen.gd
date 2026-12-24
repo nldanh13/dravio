@@ -87,7 +87,7 @@ func _slots(state: IslandState) -> Control:
 
 ## Nhãn sự kiện đang bớt thời gian; chạm để xem luật.
 func _event() -> Button:
-	var node: Button = _small("", Router.open.bind("event"))
+	var node: Button = _small("", Router.open.bind("event", {"pick": FestivalScreen.WEEKEND}))
 	node.custom_minimum_size.x *= Settings.text_scale
 	node.accessibility_name = I18n.t("ui.event.weekend.name")
 	count_down(EventRules.weekend_end(Session.server_now()), func(left: int) -> void:

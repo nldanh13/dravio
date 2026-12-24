@@ -33,6 +33,8 @@ var _settings_slot: CenterContainer
 var _side: VBoxContainer
 var _codex: Control
 var _event: Control
+var _event_badge: PanelContainer
+var _event_count: Label
 var _mail_badge: PanelContainer
 var _mail_count: Label
 
@@ -85,7 +87,11 @@ func refresh(state: IslandState) -> void:
 	_world.visible = ExpeditionRules.is_open(state)
 	_side.visible = not learning and account.hq_level >= BAG_HQ
 	_codex.visible = account.hq_level >= CODEX_HQ
-	_event.visible = EventRules.is_running(state, Session.server_now())
+	_event.visible = not learning and (FestivalRules.is_open(state) or EventRules.is_running(state, Session.server_now()))
+	var gifts: int = FestivalRules.waiting_count(state)
+	_event_badge.visible = gifts > 0
+	_event_count.text = str(gifts)
+	_event_badge.reset_size()
 	_settings_slot.custom_minimum_size.x = _side.get_combined_minimum_size().x if _side.visible else 0.0
 	var letters: int = MailRules.unclaimed_count(state, Session.server_now())
 	_mail_badge.visible = letters > 0
@@ -280,6 +286,11 @@ func _build_side() -> void:
 	# Dưới ảnh thủ lĩnh, vì cột phải đã đầy tới nút Xây.
 	_event = _round("event", Art.event("weekend"))
 	_event.position = Vector2(16, 104)
+	_event_count = _badge_label()
+	_event_badge = _badge_panel(_event_count)
+	_event_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_event_badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_event.get_child(0).add_child(_event_badge)
 	add_child(_event)
 	_side.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_side.grow_horizontal = Control.GROW_DIRECTION_BEGIN
