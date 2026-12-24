@@ -53,6 +53,7 @@ internal sealed class ProcessLink : ILink
         start.Environment["DRAVIO_DECORATIONS"] = "1";
         start.Environment["DRAVIO_GENETICS"] = "1";
         start.Environment["DRAVIO_EVOLUTION"] = "1";
+        start.Environment["DRAVIO_EVOLUTION_E2"] = "1";
         _process = Process.Start(start);
     }
 
@@ -295,21 +296,25 @@ internal sealed class Island : IDisposable
         static HashSet<string> Held(Evolution e) => e.Orders.Select(o => o.DragonId).Concat(e.Ready.Keys)
             .Concat(e.DragonId == null ? Array.Empty<string>() : new[] { e.DragonId }).ToHashSet();
         var (held, holds) = (Held(was), Held(evo));
-        int halves = 0;
+        static string Form(Evolution e, string id) => e.DragonId == id ? e.NodeId : e.Ready.GetValueOrDefault(id) ?? e.Orders.Find(o => o.DragonId == id)?.NodeId;
+        void Halves(string node, int count)
+        {
+            var tier = Evolution.Tiers[Evolution.Nodes.First(n => n.Id == node).Tier - 1];
+            foreach (var (id, amount) in new[] { ("food", tier.Food), ("gold", tier.Gold), ("crystal", tier.Crystal) })
+                if (amount != 0) gold[id] = gold.GetValueOrDefault(id) + count * amount / 2;
+        }
         foreach (string id in holds.Except(held))
         {
             if (!fresh) Bad("Tiến hóa tự bắt đầu", id);
-            halves -= 2;
+            Halves(Form(evo, id), -2);
         }
         foreach (string id in held.Except(holds))
         {
-            if (was.Orders.Exists(o => o.DragonId == id)) { halves += 2; continue; }
+            if (was.Orders.Exists(o => o.DragonId == id)) { Halves(Form(was, id), 2); continue; }
             if (!fresh) Bad("Tiến hóa tự mất", id);
-            if (s.AnyDragon(id)?.Form == null) halves++;
+            if (s.AnyDragon(id)?.Form != Form(was, id)) Halves(Form(was, id), 1);
             else if (was.DragonId == id && was.EndAt > after.Now) Bad("Tiến hóa xong khi chưa tới giờ", id);
         }
-        gold["food"] = gold.GetValueOrDefault("food") + halves * Evolution.Food / 2;
-        gold["gold"] = gold.GetValueOrDefault("gold") + halves * Evolution.Gold / 2;
         // Meals the herd took by itself carry no receipt. Fullness says how much must have been eaten and how much can have been.
         long eaten = before.State.Balance("food") + gold.GetValueOrDefault("food") - s.Balance("food");
         if (eaten > 0 && before.State.Account.TutorialDone && before.State.Feeding.Enabled)

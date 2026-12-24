@@ -1915,24 +1915,27 @@ func _evolve() -> void:
 	Router.open("dragon", {"id": dragon.id, "tab": "evo"})
 	await _wait(0.5)
 	await _shot("evolve_first")
-	var node: Catalog.Evolution = EvolutionRules.branches(dragon.species_id)[0]
+	var node: Catalog.Evolution = EvolutionRules.choices(dragon)[0]
 	if not EvolutionRules.can_start(dragon, node, Session.state):
 		if _find(_is_button.bind(I18n.t("ui.evo.start"))) != null and (_find(_is_button.bind(I18n.t("ui.evo.start"))) as Button).theme_type_variation == "PrimaryButton":
 			_fail("A dragon that is not ready must not be able to start")
 		Router.clear()
 		await _wait(0.3)
 		return
-	await _press_named(EvolutionRules.name_of(EvolutionRules.branches(dragon.species_id)[1].id))
-	await _wait(0.3)
-	await _shot("evolve_other")
+	if node.tier == 1:
+		await _press_named(EvolutionRules.name_of(EvolutionRules.branches(dragon.species_id)[1].id))
+		await _wait(0.3)
+		await _shot("evolve_other")
 	await _press(I18n.t("ui.evo.now"))
 	await _wait(0.3)
+	if node.tier > 1:
+		await _shot("evolve_now")
 	await _press_named(EvolutionRules.name_of(node.id))
 	await _wait(0.3)
 	var gold: int = Session.state.balance("gold")
-	var price: int = EvolutionRules.cost()["gold"]
+	var price: int = EvolutionRules.cost(node)["gold"]
 	await _start_evolving(dragon.id)
-	if gold - price != Session.state.balance("gold") or absi(Session.state.evolution.end_at - Session.server_now() - EvolutionRules.seconds()) > 5:
+	if gold - price != Session.state.balance("gold") or absi(Session.state.evolution.end_at - Session.server_now() - EvolutionRules.seconds(node)) > 5:
 		_fail("The screen promised another price or time than the server took")
 	await _wait(0.3)
 	await _shot("evolve_running")
@@ -1946,7 +1949,7 @@ func _evolve() -> void:
 	await _wait(0.3)
 	await _start_evolving(dragon.id)
 	for other: DragonState in Session.state.dragons:
-		var fit: Array[Catalog.Evolution] = EvolutionRules.branches(other.species_id).filter(func(way: Catalog.Evolution) -> bool: return EvolutionRules.can_start(other, way, Session.state))
+		var fit: Array[Catalog.Evolution] = EvolutionRules.choices(other).filter(func(way: Catalog.Evolution) -> bool: return EvolutionRules.can_start(other, way, Session.state))
 		if other.id != dragon.id and not fit.is_empty():
 			await _wait_in_line(other, fit[0])
 			break
@@ -1998,7 +2001,7 @@ func _claim_form() -> void:
 	var before: DragonState = Session.state.dragon(id)
 	var node: Catalog.Evolution = Catalog.p1().evolution(EvolutionRules.running_of(before, Session.state).node)
 	await _press(I18n.t("ui.evo.claim"))
-	await _until(func() -> bool: return not Session.state.dragon(id).form.is_empty(), "The new form was not given")
+	await _until(func() -> bool: return Session.state.dragon(id).form == node.id, "The new form was not given")
 	for stat: String in StatRules.SPLIT:
 		var promised: int = StatRules.evolved(before, node, stat)
 		var given: int = StatRules.total(Session.state.dragon(id).stats, stat)

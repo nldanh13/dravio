@@ -99,8 +99,10 @@ static func _later(out: Array[Unlock], level: int, state: IslandState) -> void:
 		var before: int = ExpeditionRules.slots_at(level - 1)
 		if ExpeditionRules.slots_at(level) > before:
 			out.append(Unlock.new("world", I18n.t("ui.progress.u.slots", {"a": str(before), "b": str(ExpeditionRules.slots_at(level))})))
-	if state.evolution_enabled and EvolutionRules.min_hq() == level:
+	if state.evolution_enabled and EvolutionRules.min_hq(1) == level:
 		out.append(Unlock.new("dragons", I18n.t("ui.progress.u.evolution")))
+	if state.second_forms_enabled and EvolutionRules.min_hq(2) == level:
+		out.append(Unlock.new("dragons", I18n.t("ui.progress.u.evolution_two")))
 	if LayoutRules.is_open(state) and Catalog.p1().layout_hq.has(level):
 		out.append(Unlock.new("build", I18n.t("ui.progress.u.layout")))
 	_count(out, "bag", "ui.progress.u.recipes", Catalog.p1().recipes.filter(func(recipe: Catalog.Recipe) -> bool:

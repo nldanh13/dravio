@@ -324,7 +324,7 @@ func test_offspring_forecast() -> void:
 
 
 func test_first_evolution() -> void:
-	equal(Catalog.p1().evolutions.size(), 60)
+	equal(Catalog.p1().evolutions.size(), 120)
 	for i: int in range(1, 31):
 		equal(EvolutionRules.branches("DRG_%03d" % i).size(), 2)
 	var state: IslandState = IslandState.new()
@@ -356,9 +356,9 @@ func test_first_evolution() -> void:
 	check(not EvolutionRules.can_start(dragon, guardian, state), "level")
 	dragon.level = 15
 	state.balances["food"] = 1499
-	equal(EvolutionRules.reason(dragon, state), I18n.t("ui.bld.short", {"what": "1 " + I18n.t("res.food").to_lower()}))
+	equal(EvolutionRules.reason(dragon, guardian, state), I18n.t("ui.bld.short", {"what": "1 " + I18n.t("res.food").to_lower()}))
 	state.balances["food"] = 1500
-	equal(EvolutionRules.refund(), {"food": 750, "gold": 500} as Dictionary[String, int])
+	equal(EvolutionRules.refund(guardian), {"food": 750, "gold": 500} as Dictionary[String, int])
 	var plain: int = EvolutionRules.level_cap(dragon)
 	state.evolution = EvolutionRules.Running.new()
 	state.evolution.dragon = "a"
@@ -380,6 +380,47 @@ func test_first_evolution() -> void:
 	equal(dragon.display_name("en"), "Bông", "a given name stays")
 	state.evolution_enabled = false
 	check(EvolutionRules.is_shown(dragon, state), "a form stays visible with the flag off")
+
+
+func test_second_evolution() -> void:
+	var state: IslandState = IslandState.new()
+	state.account.hq_level = 10
+	state.balances = {"food": 12000, "gold": 6000, "crystal": 200}
+	var first: Catalog.Evolution = EvolutionRules.branches("DRG_001")[0]
+	var second: Catalog.Evolution = EvolutionRules.following(first.id)
+	equal([second.id, second.tier, second.branch, EvolutionRules.following(second.id)], ["EVO_002", 2, first.branch, null], "the branch goes on")
+	var dragon: DragonState = DragonState.new()
+	dragon.id = "a"
+	dragon.species_id = "DRG_001"
+	dragon.level = 30
+	dragon.age = DragonState.Age.ADULT
+	var skill: DragonState.Skill = DragonState.Skill.new()
+	skill.id = "SKL_001"
+	skill.level = 3
+	dragon.skills.append(skill)
+	state.dragons.append(dragon)
+	state.evolution_enabled = true
+	state.second_forms_enabled = true
+	equal([EvolutionRules.choices(dragon).size(), EvolutionRules.can_start(dragon, second, state)], [2, false], "the first form comes first")
+	dragon.form = first.id
+	equal(EvolutionRules.choices(dragon), [second] as Array[Catalog.Evolution])
+	check(EvolutionRules.can_start(dragon, second, state), "ready")
+	state.second_forms_enabled = false
+	check(not EvolutionRules.can_start(dragon, second, state), "its own switch")
+	equal(CodexRules.shown_forms(state).size(), 60, "the book waits too")
+	state.second_forms_enabled = true
+	equal(CodexRules.shown_forms(state).size(), 120)
+	skill.level = 2
+	equal([EvolutionRules.needs(dragon, second, state)[-1].id, EvolutionRules.can_start(dragon, second, state)], ["skill", false])
+	skill.level = 3
+	dragon.age = DragonState.Age.JUVENILE
+	check(not EvolutionRules.can_start(dragon, second, state), "adults only")
+	dragon.age = DragonState.Age.ADULT
+	state.balances["crystal"] = 199
+	check(not EvolutionRules.can_start(dragon, second, state), "crystal is part of the price")
+	equal([EvolutionRules.refund(second)["crystal"], EvolutionRules.seconds(second)], [100, 43200])
+	dragon.form = second.id
+	equal([EvolutionRules.steps(dragon), EvolutionRules.attempts_left(dragon), EvolutionRules.gained(second.id, "atk"), EvolutionRules.choices(dragon).size()], [2, 1, 32, 0], "bonuses add up")
 
 
 func test_decorations() -> void:

@@ -124,8 +124,10 @@ func _refresh_builders() -> void:
 	_fit_top()
 
 
-## Màn hẹp hoặc chữ lớn: các tài nguyên đứng sát lại, còn thiếu chỗ nữa thì bớt chữ "Thợ" rồi số việc đang chờ để nút Cài đặt không ra ngoài màn.
+## Màn hẹp hoặc chữ lớn: các tài nguyên đứng sát lại, còn thiếu chỗ nữa thì bớt chữ "Thợ" rồi số việc đang chờ,
+## sau cùng rút gọn số tài nguyên, để nút Cài đặt không ra ngoài màn.
 func _fit_top() -> void:
+	_write_counts()
 	_resources.add_theme_constant_override("separation", 20)
 	_top.add_theme_constant_override("separation", 14)
 	if _top_fits():
@@ -139,6 +141,15 @@ func _fit_top() -> void:
 		_builders.text = " · ".join(parts.slice(0, 2))
 	if not _top_fits():
 		_top.add_theme_constant_override("separation", 4)
+	if not _top_fits():
+		_write_counts(1000)
+	if not _top_fits():
+		_write_counts(1000, false)
+
+
+func _write_counts(from: int = 10000, decimal: bool = true) -> void:
+	for id: String in _balances:
+		_counts[id].text = I18n.compact(_balances[id], from, decimal)
 
 
 ## Đo thẳng từng phần vì hai dải nằm trong nút, nút chỉ biết bề rộng mới sau một lượt xếp.
