@@ -2928,8 +2928,8 @@
   "Place"
  ],
  "ui.decor.place_hint": [
-  "Chạm vào ô để chọn chỗ. Đặt xong có thể đặt tiếp.",
-  "Tap a tile to pick a spot. You can keep placing more."
+  "Kéo hoặc chạm ô để chọn chỗ. Đặt xong có thể đặt tiếp.",
+  "Drag or tap a tile to pick a spot. You can keep placing more."
  ],
  "ui.decor.set.grove": [
   "Bộ Mộc",
@@ -4704,8 +4704,8 @@
   "Move"
  ],
  "ui.godot.move_hint": [
-  "Chạm ô trống để dời {name}, miễn phí",
-  "Tap a free spot to move {name} at no cost"
+  "Kéo {name} hoặc chạm ô trống để dời, miễn phí",
+  "Drag {name} or tap a free spot to move it at no cost"
  ],
  "ui.godot.no_parents": [
   "Rồng đời đầu, không có bố mẹ",
@@ -4728,8 +4728,8 @@
   "Tap the Dragon Nest to place the egg."
  ],
  "ui.godot.place_hint": [
-  "Chạm ô trống để đổi chỗ xây {name}",
-  "Tap an empty spot to move {name}"
+  "Kéo {name} hoặc chạm ô trống để đổi chỗ xây",
+  "Drag {name} or tap an empty spot to choose where to build"
  ],
  "ui.godot.satiety": [
   "Độ no",
@@ -5863,6 +5863,10 @@
   "Kéo để di chuyển",
   "Drag to move"
  ],
+ "ui.place.obstacle": [
+  "Có {name}, hãy dọn trước",
+  "{name} is in the way, clear it first"
+ ],
  "ui.place.outside": [
   "Ngoài đảo",
   "Outside the island"
@@ -5870,6 +5874,10 @@
  "ui.place.overlap_building": [
   "Chồng lên {name}",
   "Overlaps {name}"
+ ],
+ "ui.place.overlap_road": [
+  "Chồng lên đường",
+  "Overlaps a road"
  ],
  "ui.place.rotate": [
   "Xoay",

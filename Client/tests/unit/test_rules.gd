@@ -84,7 +84,7 @@ func test_welcome_tells_only_what_happened() -> void:
 	job.end_at = 2000
 	state.jobs.append(job)
 	var before: PackedByteArray = FileAccess.get_file_as_bytes(VisitLog.PATH) if FileAccess.file_exists(VisitLog.PATH) else PackedByteArray()
-	VisitLog.write(state, 1000)
+	VisitLog.write(state, 1000, Vector3(30, -28, 60))
 	var visit: VisitLog = VisitLog.read("TEST_VISIT")
 	equal(VisitLog.read("SOMEONE_ELSE"), null, "another island on this device")
 	if before.is_empty():
@@ -92,6 +92,7 @@ func test_welcome_tells_only_what_happened() -> void:
 	else:
 		FileAccess.open(VisitLog.PATH, FileAccess.WRITE).store_buffer(before)
 	equal(visit.at, 1000)
+	equal(visit.view, Vector3(30, -28, 60), "the island reopens where it was left")
 	equal(visit.work.size(), 1)
 	state.jobs.clear()
 	equal(WelcomeRules.lines(state, null, 999999).size(), 0, "first time on this device")
@@ -536,3 +537,22 @@ static func _todo(state: IslandState, now: int, kind: TodoRules.Kind) -> TodoRul
 
 func _state() -> IslandState:
 	return IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).state
+
+
+func test_a_blocked_spot_says_why() -> void:
+	var state: IslandState = _state()
+	var hq: BuildingState = state.building_of_type(IslandState.HQ)
+	var one: Vector2i = Vector2i.ONE
+	var name: String = I18n.name_of(Catalog.p1().building(IslandState.HQ).name)
+	equal(BuildRules.blocked_text(Rect2i(Vector2i(hq.x, hq.y), one), state), I18n.t("ui.place.overlap_building", {"name": name}))
+	equal(BuildRules.blocked_text(Rect2i(Vector2i(-9, -9), one), state), I18n.t("ui.place.outside"))
+	var free: Vector2i = BuildRules.nearest_free(1, Vector2i(hq.x, hq.y), state)
+	equal(BuildRules.blocked_text(Rect2i(free, one), state), "")
+	state.roads[free] = 1
+	equal(BuildRules.blocked_text(Rect2i(free, one), state), I18n.t("ui.place.overlap_road"))
+
+
+func test_a_double_tap_steps_closer_then_back_out() -> void:
+	equal(IslandCamera.next_stop(110, 110), IslandCamera.START_DISTANCE)
+	equal(IslandCamera.next_stop(IslandCamera.START_DISTANCE, 110), IslandCamera.NEAR_DISTANCE)
+	equal(IslandCamera.next_stop(IslandCamera.NEAR_DISTANCE, 110), 110.0)

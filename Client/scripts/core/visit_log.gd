@@ -13,13 +13,16 @@ class Work extends RefCounted:
 	var end_at: int = 0
 
 var at: int = 0
+## Góc nhìn lúc rời đảo ([method IslandCamera.view]); số không nếu chưa có.
+var view: Vector3 = Vector3.ZERO
 var work: Array[Work] = []
 
 
-static func write(state: IslandState, now: int) -> void:
+static func write(state: IslandState, now: int, view: Vector3 = Vector3.ZERO) -> void:
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value("visit", "uid", state.account.uid)
 	file.set_value("visit", "at", now)
+	file.set_value("visit", "view", view)
 	var lines: PackedStringArray = []
 	for job: JobState in state.jobs:
 		var building: BuildingState = state.building(job.target_id)
@@ -38,6 +41,9 @@ static func read(uid: String) -> VisitLog:
 		return null
 	var visit: VisitLog = VisitLog.new()
 	visit.at = int(str(file.get_value("visit", "at", 0)))
+	var seen: Variant = file.get_value("visit", "view", Vector3.ZERO)
+	if seen is Vector3 and (seen as Vector3).is_finite():
+		visit.view = seen
 	var lines: Variant = file.get_value("visit", "work", PackedStringArray())
 	if lines is PackedStringArray:
 		for line: String in lines as PackedStringArray:

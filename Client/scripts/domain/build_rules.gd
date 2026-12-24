@@ -122,6 +122,27 @@ static func is_free(area: Rect2i, state: IslandState, moving: String = "") -> bo
 	return true
 
 
+## Vì sao không đặt được ở đây, nói bằng chữ (S24 §2.4); rỗng nếu đặt được.
+static func blocked_text(area: Rect2i, state: IslandState, moving: String = "") -> String:
+	if is_free(area, state, moving):
+		return ""
+	if not LandRules.area(state).encloses(area):
+		return I18n.t("ui.place.outside")
+	for other: BuildingState in state.buildings:
+		var def: Catalog.Building = Catalog.p1().building(other.type_id)
+		if other.id != moving and def != null and area.intersects(Rect2i(other.x, other.y, def.footprint, def.footprint)):
+			return I18n.t("ui.place.overlap_building", {"name": I18n.name_of(def.name)})
+	for obstacle: ObstacleState in state.wild.values():
+		if area.intersects(ObstacleRules.footprint(obstacle)):
+			return I18n.t("ui.place.obstacle", {"name": ObstacleRules.name_of(obstacle.type_id)})
+	for item: Decoration in state.decor.values():
+		if item.id != moving and area.intersects(DecorRules.area(item)):
+			return I18n.t("ui.place.overlap_building", {"name": DecorRules.name_of(item.type_id)})
+	if state.roads.keys().any(area.has_point):
+		return I18n.t("ui.place.overlap_road")
+	return I18n.error_text("CELL_OCCUPIED")
+
+
 ## Hủy hoàn một nửa, làm tròn xuống.
 static func refund(job: JobState) -> Dictionary[String, int]:
 	var back: Dictionary[String, int] = {}
