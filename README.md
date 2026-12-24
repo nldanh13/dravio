@@ -25,7 +25,7 @@ GDD 2.0 là tài liệu nền. Bản chơi đơn hiện dùng máy chủ cục b
 
 ## Bắt đầu triển khai
 
-**[CURRENT — Luật và cấu hình hiện hành](Docs/CURRENT.md)** · [Manifest profile duy nhất](GameData/implementation-profile.json) · [Hướng dẫn người và AI](AGENTS.md). Dùng resolver, không nhập JSON theo glob. Baseline chỉ cho lập trình/test, chưa production.
+**[CURRENT — Luật và cấu hình hiện hành](Docs/CURRENT.md)** · [Manifest profile duy nhất](GameData/implementation-profile.json) · [Hướng dẫn người và AI](AGENTS.md). Trước khi sửa code, đọc [cách Claude và ChatGPT làm chung](PHOI-HOP.md). Dùng resolver, không nhập JSON theo glob. Baseline chỉ cho lập trình/test, chưa production.
 
 - [Mở và chạy client Godot 4 Standard](Client/README.md).
 - [Chạy backend disposable](Backend/vs1/README.md).
