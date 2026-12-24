@@ -1,0 +1,972 @@
+{
+ "_comment": "Sinh bởi tools/generate-catalog.mjs từ GameData (release_candidate). Không sửa tay.",
+ "chapters": [
+  {
+   "id": "CHP_001",
+   "name": [
+    "Chuyến đò trả trước",
+    "A Ferry Paid in Advance"
+   ],
+   "npc": [
+    "Bà Mây",
+    "Granny May"
+   ],
+   "summary": [
+    "Có người đã trả tiền đò cho bạn, từ rất lâu rồi.",
+    "Someone paid for your crossing, a very long time ago."
+   ],
+   "hq": 3
+  },
+  {
+   "id": "CHP_002",
+   "name": [
+    "Hai dấu trên cột nhà",
+    "Two Marks on the Pillar"
+   ],
+   "npc": [
+    "Cả Đẽo",
+    "Deo the Carver"
+   ],
+   "summary": [
+    "Cột nhà có hai chữ ký. Một của người, một thì không.",
+    "Two signatures mark the pillar. One is human. One is not."
+   ],
+   "hq": 5
+  },
+  {
+   "id": "CHP_003",
+   "name": [
+    "Trang sổ bị xé",
+    "The Torn Page"
+   ],
+   "npc": [
+    "Thầy Lục",
+    "Master Luc"
+   ],
+   "summary": [
+    "Sổ gia phả thiếu đúng một trang. Trang chép về đảo này.",
+    "The family record is missing one page. It was about this island."
+   ],
+   "hq": 10
+  },
+  {
+   "id": "CHP_004",
+   "name": [
+    "Ngọn đèn trên di tích",
+    "The Lamp in the Ruins"
+   ],
+   "npc": [
+    "Ngàn",
+    "Ngan"
+   ],
+   "summary": [
+    "Đêm nào di tích cũng sáng đèn. Ở đó đâu có ai.",
+    "Every night a lamp glows in the ruins. No one lives there."
+   ],
+   "hq": 18
+  },
+  {
+   "id": "CHP_005",
+   "name": [
+    "Ba tiếng chuông",
+    "Three Rings"
+   ],
+   "npc": [
+    "Giọng trong sương",
+    "Voice in the Mist"
+   ],
+   "summary": [
+    "Có người đã đợi rất lâu, chỉ để hỏi bạn một câu.",
+    "Someone has waited a very long time to ask you one question."
+   ],
+   "hq": 25
+  }
+ ],
+ "quests": [
+  {
+   "id": "STQ_001",
+   "chapter": "CHP_001",
+   "event": "collect_food",
+   "threshold": 200,
+   "previous": "",
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 75
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Bữa cơm đầu tiên",
+    "The First Meal"
+   ],
+   "task": [
+    "Thu hoạch để có thức ăn chăm đàn.",
+    "Harvest food to care for your dragons."
+   ],
+   "start": [
+    "Tiền đò của Thủ lĩnh, có người trả rồi. Trả từ đời bà cố ta cơ. Ăn no đi đã, rồi ta kể.",
+    "Your ferry fare is already paid, Leader. Paid back in my great-grandmother's day. Eat first. Then I'll explain."
+   ],
+   "complete": [
+    "Bà cố dặn: chở người ấy tới hòn đảo có sẵn nhà. Ta cứ tưởng bà nói đùa.",
+    "Great-Grandma said: take them to the island with a house. I always thought she was joking."
+   ],
+   "companion": [
+    "Có sẵn nhà thật mà. Có cả tổ nữa. Ai làm cho tớ thế nhỉ?",
+    "There really is a house. And a nest. Who made it for me?"
+   ]
+  },
+  {
+   "id": "STQ_002",
+   "chapter": "CHP_001",
+   "event": "build_steps",
+   "threshold": 4,
+   "previous": "STQ_001",
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 75
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Cánh cửa quá rộng",
+    "A Door Too Wide"
+   ],
+   "task": [
+    "Hoàn thành bốn cấp công trình.",
+    "Complete four building levels."
+   ],
+   "start": [
+    "Nhà hoang bao đời mà cột kèo còn thơm mùi gỗ mới. Thủ lĩnh dựng thêm mái đi. Ta ngủ dưới đò cho chắc.",
+    "Empty for ages, yet the beams smell freshly cut. Put up a few more roofs, Leader. I'll sleep on my boat, thanks."
+   ],
+   "complete": [
+    "Để ý cái cửa chưa? Nó rộng gấp ba cửa thường. Người thì cần gì cửa to thế.",
+    "Have you noticed the door? It's three times too wide. What person needs a door like that?"
+   ],
+   "companion": [
+    "Tớ chui vừa! Lớn gấp mười chắc vẫn vừa.",
+    "I fit! I'd still fit if I were ten times bigger."
+   ]
+  },
+  {
+   "id": "STQ_003",
+   "chapter": "CHP_001",
+   "event": "hq_level",
+   "threshold": 3,
+   "previous": "STQ_002",
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 75
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Chiếc chuông dưới sàn",
+    "The Bell Beneath the Floor"
+   ],
+   "task": [
+    "Nâng nhà chính lên cấp 3.",
+    "Upgrade the Main Hall to level 3."
+   ],
+   "start": [
+    "Sàn nhà chính có chỗ gõ nghe rỗng. Nâng nhà lên là biết ngay. Ta già rồi, ta không chui đâu.",
+    "One spot in the main hall floor sounds hollow. Raise the hall and we'll find out. I'm too old to go crawling."
+   ],
+   "complete": [
+    "Một cái chuông đò! Trên chuông khắc: Về thì rung nhé. Chuông của nhà ta, sao lại nằm ở đây?",
+    "A ferry bell! It says: Ring when you come home. That's my family's bell. Why is it here?"
+   ],
+   "companion": [
+    "Tiếng này tớ nghe rồi. Nghe từ hồi còn trong trứng.",
+    "I know that sound. I heard it inside my egg."
+   ]
+  },
+  {
+   "id": "STQ_004",
+   "chapter": "CHP_001",
+   "event": "pve_first_wins",
+   "threshold": 2,
+   "previous": "STQ_003",
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 75
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Tiếng gọi trong rừng",
+    "Call of the Forest"
+   ],
+   "task": [
+    "Vượt hai thử thách đầu.",
+    "Clear the first two challenges."
+   ],
+   "start": [
+    "Chuông vừa kêu, cả khu rừng xôn xao. Lũ sói rêu xưa nay đâu có dữ. Chắc sương làm chúng sợ.",
+    "The bell rang, and the whole forest stirred. Moss wolves were never fierce. The mist must have scared them."
+   ],
+   "complete": [
+    "Lạ chưa, chúng chạy vào chỗ sương dày nhất. Sợ sương thì ai lại trốn vào sương?",
+    "How odd. They ran to where the mist is thickest. Who hides from mist inside the mist?"
+   ],
+   "companion": [
+    "Chúng không trốn. Chúng về canh cái gì ấy.",
+    "They're not hiding. They went back to guard something."
+   ]
+  },
+  {
+   "id": "STQ_005",
+   "chapter": "CHP_001",
+   "event": "hatch_eggs",
+   "threshold": 2,
+   "previous": "STQ_004",
+   "reward": {
+    "resources": {
+     "gold": 100,
+     "leader_xp": 75
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   },
+   "name": [
+    "Người bạn thứ hai",
+    "A Second Friend"
+   ],
+   "task": [
+    "Nhận hai rồng đã ấp.",
+    "Claim two hatched dragons."
+   ],
+   "start": [
+    "Rồng Mộc cứ lượn quanh tổ từ chiều. Làm bộ tình cờ đi ngang thôi. Có em rồi, đứa nào chẳng thế.",
+    "Your Woodland Dragon keeps circling the nest. Just passing by, of course. Any big sibling would do the same."
+   ],
+   "complete": [
+    "Hai đứa ngủ chung một tổ rồi kìa. Tổ này còn chỗ cho cả chục đứa. Ai đan nó hẳn đã mong nhà đông.",
+    "Look, two of them asleep in one nest. There's room for ten more. Whoever wove it hoped for a full house."
+   ],
+   "companion": [
+    "Tớ nhường em chỗ ấm rồi. Một nửa thôi nhé.",
+    "I gave the little one the warm spot. Only half of it."
+   ]
+  },
+  {
+   "id": "STQ_006",
+   "chapter": "CHP_002",
+   "event": "collect_stone",
+   "threshold": 2000,
+   "previous": "STQ_005",
+   "reward": {
+    "resources": {
+     "gold": 200,
+     "leader_xp": 150
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Dấu đục của cụ tổ",
+    "The Ancestor's Mark"
+   ],
+   "task": [
+    "Thu đá từ mỏ.",
+    "Collect stone from the quarry."
+   ],
+   "start": [
+    "Tôi là Cả Đẽo, tới xem cây cột nhà. Dấu đục trên đó là của nhà tôi. Mà nhà tôi có ai ra đảo đâu!",
+    "I'm Deo. I came to see that pillar. The chisel mark on it is my family's. But none of us ever came here!"
+   ],
+   "complete": [
+    "Đúng loại đá cụ tổ tôi hay dùng. Cụ từng ở đây mà giấu cả họ. Gan thật.",
+    "This is the stone my ancestor loved. So he was here, and never told a soul. The nerve!"
+   ],
+   "companion": [
+    "Chú ấy nói chuyện với cột nhà. Cột không đáp đâu, tớ thử rồi.",
+    "He's talking to the pillar. It won't answer. I tried."
+   ]
+  },
+  {
+   "id": "STQ_007",
+   "chapter": "CHP_002",
+   "event": "hq_level",
+   "threshold": 5,
+   "previous": "STQ_006",
+   "reward": {
+    "resources": {
+     "gold": 200,
+     "leader_xp": 150
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Chữ ký thứ hai",
+    "The Second Signature"
+   ],
+   "task": [
+    "Nâng nhà chính.",
+    "Upgrade the Main Hall."
+   ],
+   "start": [
+    "Nâng nhà lên đi, tôi soi cho rõ. Cột cái có tới hai dấu. Một của cụ tôi, một thì lạ hoắc.",
+    "Raise the hall so I can take a proper look. The main pillar bears two marks. One is my ancestor's. One is a mystery."
+   ],
+   "complete": [
+    "Dấu kia là vuốt rồng! Thợ với rồng ký chung một cây cột. Nhà này hai bên cùng dựng.",
+    "The other one is a dragon's claw! Builder and dragon signed the same pillar. They raised this house together."
+   ],
+   "companion": [
+    "Tớ ướm thử rồi. Vuốt tớ bé hơn. Bé hơn nhiều lắm.",
+    "I tried my claw on it. Mine's smaller. A lot smaller."
+   ]
+  },
+  {
+   "id": "STQ_008",
+   "chapter": "CHP_002",
+   "event": "feed_food",
+   "threshold": 4000,
+   "previous": "STQ_007",
+   "reward": {
+    "resources": {
+     "gold": 200,
+     "leader_xp": 150
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Đàn rồng khuân đá",
+    "Dragons Hauling Stone"
+   ],
+   "task": [
+    "Bồi dưỡng rồng.",
+    "Raise your dragons."
+   ],
+   "start": [
+    "Tôi dạy đàn rồng khuân đá. Chúng dạy lại tôi cách ngủ trưa. Cho chúng ăn thêm đi, tôi thua rồi.",
+    "I taught your dragons to haul stone. They taught me how to nap. Feed them more. I surrender."
+   ],
+   "complete": [
+    "Lớn trông thấy! Đứa giống nhau cái vảy, đứa giống cái nết. Bảo sao cụ tôi khắc cả đàn lên vách.",
+    "Look how they've grown! Some share scales, some share habits. No wonder my ancestor carved them all."
+   ],
+   "companion": [
+    "Tớ dài thêm một đốt đuôi. Đo đi! Đo lại đi!",
+    "My tail grew a whole notch. Measure it! Again!"
+   ]
+  },
+  {
+   "id": "STQ_009",
+   "chapter": "CHP_002",
+   "event": "pve_first_wins",
+   "threshold": 8,
+   "previous": "STQ_008",
+   "reward": {
+    "resources": {
+     "gold": 200,
+     "leader_xp": 150
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Trụ đá thức tỉnh",
+    "Awakened Monolith"
+   ],
+   "task": [
+    "Vượt thử thách bờ đá.",
+    "Clear the stone-shore challenge."
+   ],
+   "start": [
+    "Trụ đá ngoài bờ cứ rung lên khi sương dày. Golem Cổ chắn ở đó, không cho ai qua. Nó canh cái gì vậy?",
+    "The shore pillar trembles when the mist is thick. The Ancient Golem lets no one pass. What is it guarding?"
+   ],
+   "complete": [
+    "Nó đâu có hỏng, nó đang làm đúng việc. Sau lưng nó khắc một hàng chữ. Đừng đánh thức bọn trẻ.",
+    "It isn't broken. It's doing its job. There's a line carved on its back. Do not wake the children."
+   ],
+   "companion": [
+    "Bọn trẻ nào cơ? Khoan. Là tớ à?",
+    "What children? Wait. Is that me?"
+   ]
+  },
+  {
+   "id": "STQ_010",
+   "chapter": "CHP_002",
+   "event": "build_steps",
+   "threshold": 15,
+   "previous": "STQ_009",
+   "reward": {
+    "resources": {
+     "gold": 200,
+     "leader_xp": 150
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   },
+   "name": [
+    "Bản vẽ dưới chân trụ",
+    "The Plans Beneath the Pillar"
+   ],
+   "task": [
+    "Hoàn thành cấp công trình.",
+    "Complete building levels."
+   ],
+   "start": [
+    "Dưới chân trụ có bản vẽ của cụ tôi. Cứ xây theo xem ra hình gì. Thợ mà không tò mò thì bỏ nghề.",
+    "My ancestor left plans beneath the pillar. Build it and see what shape it makes. A builder with no curiosity should quit."
+   ],
+   "complete": [
+    "Ra rồi! Nhà ở giữa, xung quanh toàn là tổ. Cả hòn đảo này là một cái nôi.",
+    "There it is! A house, with nests all around. This whole island is a cradle."
+   ],
+   "companion": [
+    "Nôi to thế này cơ mà. Vậy những bạn khác đâu?",
+    "It's such a big cradle. So where are the others?"
+   ]
+  },
+  {
+   "id": "STQ_011",
+   "chapter": "CHP_003",
+   "event": "hq_level",
+   "threshold": 10,
+   "previous": "STQ_010",
+   "reward": {
+    "resources": {
+     "gold": 300,
+     "leader_xp": 225
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Ánh tinh thể",
+    "Crystal Light"
+   ],
+   "task": [
+    "Mở thời đại III.",
+    "Unlock Era III."
+   ],
+   "start": [
+    "Ta là Lục, giữ sổ gia phả sáu dòng rồng. Sổ bị xé đúng một trang. Trang đó chép về đảo này.",
+    "I am Luc, keeper of the six dragon bloodlines. One page was torn from my book. It was about this island."
+   ],
+   "complete": [
+    "Tinh thể dưới hang giữ được hình vân vảy. Mỗi vệt sáng là một con rồng từng sống. Sổ của ta hóa ra mỏng quá.",
+    "The cave crystals hold the patterns of scales. Every streak of light was once a dragon. My book is thinner than I thought."
+   ],
+   "companion": [
+    "Nhiều bạn thế. Sao chỉ mình tớ dậy sớm?",
+    "So many friends. Why did only I wake up early?"
+   ]
+  },
+  {
+   "id": "STQ_012",
+   "chapter": "CHP_003",
+   "event": "collect_wood",
+   "threshold": 10000,
+   "previous": "STQ_011",
+   "reward": {
+    "resources": {
+     "gold": 300,
+     "leader_xp": 225
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Giá sách cho vách hang",
+    "Shelves for the Cavern Wall"
+   ],
+   "task": [
+    "Thu hoạch gỗ.",
+    "Harvest wood."
+   ],
+   "start": [
+    "Ta cần gỗ đóng giá, chép lại cả vách hang. Bà Mây bảo ta chép tới già cũng không xong. Ta già sẵn rồi, lo gì.",
+    "I need wood for shelves to copy the cave wall. May says I'll grow old before I finish. I'm already old, so no harm done."
+   ],
+   "complete": [
+    "Con nhận nửa vân của cha, nửa vân của mẹ. Vân của Rồng Mộc khớp một nửa trên vách. Nửa đó dẫn xuống vực.",
+    "A child takes half its pattern from each parent. Your Woodland Dragon matches half of one here. That half leads down to the abyss."
+   ],
+   "companion": [
+    "Nửa nào? Nửa có cái đuôi đẹp phải không?",
+    "Which half? The one with the pretty tail?"
+   ]
+  },
+  {
+   "id": "STQ_013",
+   "chapter": "CHP_003",
+   "event": "pve_first_wins",
+   "threshold": 12,
+   "previous": "STQ_012",
+   "reward": {
+    "resources": {
+     "gold": 300,
+     "leader_xp": 225
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Vực nước ngầm",
+    "Underground Abyss"
+   ],
+   "task": [
+    "Vượt thử thách hang.",
+    "Clear the cavern challenge."
+   ],
+   "start": [
+    "Hải Vương giữ vực nước ngầm. Tính khí nó thất thường lắm. Ta sẽ cổ vũ, từ trên bờ.",
+    "The Sea King guards the underground abyss. It has quite a temper. I'll cheer for you, from the shore."
+   ],
+   "complete": [
+    "Đáy vực có cả một ổ trứng đang ngủ! Sương đọng quanh trứng, ấm như chăn. Bốn mươi năm nay ta chép sai rồi.",
+    "There's a whole clutch asleep down there! The mist wraps the eggs like a blanket. For forty years I wrote it down wrong."
+   ],
+   "companion": [
+    "Tớ nhớ ra rồi. Trong trứng không lạnh. Có ai đắp chăn cho tớ.",
+    "I remember now. It wasn't cold in my egg. Someone tucked me in."
+   ]
+  },
+  {
+   "id": "STQ_014",
+   "chapter": "CHP_003",
+   "event": "feed_food",
+   "threshold": 20000,
+   "previous": "STQ_013",
+   "reward": {
+    "resources": {
+     "gold": 300,
+     "leader_xp": 225
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Nét ẩn qua một đời",
+    "Hidden for a Generation"
+   ],
+   "task": [
+    "Bồi dưỡng đội rồng.",
+    "Train your dragon team."
+   ],
+   "start": [
+    "Có nét ẩn cả một đời, tới đời cháu mới hiện. Nuôi đàn cho lớn đi, ta muốn tận mắt xem. Chữ trong sổ không biết cựa quậy.",
+    "Some traits hide for an entire generation. Raise your flock. I want to see it myself. Ink on a page never wriggles."
+   ],
+   "complete": [
+    "Nhìn chúng, ta đọc được cả ông bà chúng. Không nét nào mất hẳn. Chúng chỉ ngủ thôi.",
+    "I can read their grandparents in them. No trait is ever truly lost. It's only sleeping."
+   ],
+   "companion": [
+    "Em kia ngáp giống hệt tớ! Thầy chép vào đi!",
+    "That one yawns just like me! Write that down!"
+   ]
+  },
+  {
+   "id": "STQ_015",
+   "chapter": "CHP_003",
+   "event": "build_steps",
+   "threshold": 30,
+   "previous": "STQ_014",
+   "reward": {
+    "resources": {
+     "gold": 300,
+     "leader_xp": 225
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   },
+   "name": [
+    "Hình của sương",
+    "The Shape of the Mist"
+   ],
+   "task": [
+    "Nâng cấp đảo.",
+    "Upgrade your island."
+   ],
+   "start": [
+    "Bà Mây bảo sương là điềm gở. Ta cãi rằng sương chỉ là sương. Xây cao lên, để xem ai đúng.",
+    "May says the mist is a bad omen. I say mist is only mist. Build higher, and we'll see who's right."
+   ],
+   "complete": [
+    "Cả hai đều sai. Nhìn từ trên cao, sương cuộn thành vòng. Như cái đuôi ôm quanh ổ.",
+    "We were both wrong. From up here, the mist curls in a ring. Like a tail around a nest."
+   ],
+   "companion": [
+    "Tớ biết cái vòng ấy. Tớ từng ngủ ở giữa.",
+    "I know that ring. I used to sleep in the middle."
+   ]
+  },
+  {
+   "id": "STQ_016",
+   "chapter": "CHP_004",
+   "event": "hq_level",
+   "threshold": 18,
+   "previous": "STQ_015",
+   "reward": {
+    "resources": {
+     "gold": 400,
+     "leader_xp": 300
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Ánh đèn đáp lại",
+    "The Light That Answers"
+   ],
+   "task": [
+    "Mở thời đại IV.",
+    "Unlock Era IV."
+   ],
+   "start": [
+    "Tôi là Ngàn, gác đỉnh gió. Đêm nào trên di tích cũng có ánh đèn. Tôi ghi lại hết, chưa ai hỏi tới.",
+    "I'm Ngan. I keep watch on the windy peak. A lamp glows in the ruins every night. I log it all. No one ever asked."
+   ],
+   "complete": [
+    "Đảo mình lên đèn, ánh sáng kia đáp lại. Chớp ba lần, nghỉ, rồi ba lần. Đúng nhịp chuông đò của bà tôi.",
+    "When our island lit up, that light replied. Three blinks, a pause, then three more. The rhythm of my grandmother's ferry bell."
+   ],
+   "companion": [
+    "Nó đang đếm đấy. Đếm xem bọn mình đủ chưa.",
+    "It's counting. Counting whether we're all here yet."
+   ]
+  },
+  {
+   "id": "STQ_017",
+   "chapter": "CHP_004",
+   "event": "collect_gold",
+   "threshold": 60000,
+   "previous": "STQ_016",
+   "reward": {
+    "resources": {
+     "gold": 400,
+     "leader_xp": 300
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Đồng vàng trả đò",
+    "The Ferry Coin"
+   ],
+   "task": [
+    "Thu vàng.",
+    "Collect gold."
+   ],
+   "start": [
+    "Bà tôi còn giữ đồng vàng trả tiền đò. Tôi muốn so với vàng của đảo. Gom giúp tôi một mẻ.",
+    "Grandma still has the gold that paid your fare. I want to compare it with the island's gold. Gather me a batch."
+   ],
+   "complete": [
+    "Khớp rồi. Vàng trả đò lấy từ chính đảo này. Người mời Thủ lĩnh chưa từng rời đảo.",
+    "It matches. Your fare was paid in this island's gold. Whoever invited you never left."
+   ],
+   "companion": [
+    "Vậy người ấy còn ở đây. Ngay gần mình thôi.",
+    "Then they're still here. Somewhere really close."
+   ]
+  },
+  {
+   "id": "STQ_018",
+   "chapter": "CHP_004",
+   "event": "pve_first_wins",
+   "threshold": 16,
+   "previous": "STQ_017",
+   "reward": {
+    "resources": {
+     "gold": 400,
+     "leader_xp": 300
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Bóng Núi",
+    "Mountain Shade"
+   ],
+   "task": [
+    "Vượt boss đỉnh gió.",
+    "Defeat the Windward Peak boss."
+   ],
+   "start": [
+    "Bóng Núi chặn đường lên. Tôi gác cạnh nó sáu năm rồi. Nó chỉ nhìn, như đang chờ ai.",
+    "Mountain Shade blocks the way up. I've stood watch beside it for six years. It only stares, as if waiting for someone."
+   ],
+   "complete": [
+    "Nó tránh sang bên rồi cúi đầu. Không phải chào tôi đâu. Nó chào Rồng Mộc.",
+    "It stepped aside and bowed its head. Not to me. It bowed to your Woodland Dragon."
+   ],
+   "companion": [
+    "Ơ, chào bạn. Mình quen nhau à?",
+    "Oh, hello there. Do we know each other?"
+   ]
+  },
+  {
+   "id": "STQ_019",
+   "chapter": "CHP_004",
+   "event": "collect_stone",
+   "threshold": 40000,
+   "previous": "STQ_018",
+   "reward": {
+    "resources": {
+     "gold": 400,
+     "leader_xp": 300
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Dấu vuốt đi lên",
+    "Claw Marks Going Up"
+   ],
+   "task": [
+    "Thu đá.",
+    "Collect stone."
+   ],
+   "start": [
+    "Đường lên di tích sập mất nhiều đoạn. Cả Đẽo nhận sửa, vừa làm vừa hát. Gom đá nhanh giúp tôi, khổ tai lắm.",
+    "The path to the ruins has collapsed. Deo is mending it, singing all the while. Bring stone quickly. My poor ears."
+   ],
+   "complete": [
+    "Đường thông rồi. Có dấu vuốt in trên đá, cỡ rất lớn. Chỉ có dấu đi lên, không có dấu đi xuống.",
+    "The path is clear. There are claw marks, huge ones. They go up. None of them come down."
+   ],
+   "companion": [
+    "Lên rồi ở lại luôn. Một mình. Lâu thế cơ à?",
+    "Went up and stayed there. All alone. For that long?"
+   ]
+  },
+  {
+   "id": "STQ_020",
+   "chapter": "CHP_004",
+   "event": "build_steps",
+   "threshold": 50,
+   "previous": "STQ_019",
+   "reward": {
+    "resources": {
+     "gold": 400,
+     "leader_xp": 300
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   },
+   "name": [
+    "Bữa cơm đủ mặt",
+    "Everyone at the Table"
+   ],
+   "task": [
+    "Hoàn thành cấp công trình.",
+    "Complete building levels."
+   ],
+   "start": [
+    "Bà tôi, thầy Lục, chú Đẽo đều ở lại đảo. Lần đầu tôi thấy họ ngồi chung mâm. Xây thêm đi, sắp thiếu chỗ rồi.",
+    "Grandma, Master Luc and Deo are all staying. I've never seen them share a table before. Build more. We're running out of seats."
+   ],
+   "complete": [
+    "Đêm nay đảo sáng nhất từ trước tới giờ. Đèn trên di tích thôi chớp. Nó sáng hẳn, như cửa vừa mở.",
+    "The island has never shone as bright as tonight. The lamp in the ruins stopped blinking. It's steady now, like an open door."
+   ],
+   "companion": [
+    "Tớ hơi run. Cậu đi cùng tớ nhé?",
+    "I'm a little shaky. Come with me, okay?"
+   ]
+  },
+  {
+   "id": "STQ_021",
+   "chapter": "CHP_005",
+   "event": "hq_level",
+   "threshold": 21,
+   "previous": "STQ_020",
+   "reward": {
+    "resources": {
+     "gold": 500,
+     "leader_xp": 375
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Ngươi đến để lấy gì",
+    "What Did You Come to Take?"
+   ],
+   "task": [
+    "Nâng nhà chính.",
+    "Upgrade the Main Hall."
+   ],
+   "start": [
+    "Lâu lắm mới có tiếng chân trên bậc đá. Ngươi đến để lấy gì? Trứng, vàng, hay tiếng tăm?",
+    "It has been long since footsteps climbed here. What did you come to take? Eggs, gold, or glory?"
+   ],
+   "complete": [
+    "Ngươi không đáp, ngươi xây nhà. Đã từng có một người như thế. Cửa mở rồi, vào đi.",
+    "You gave no answer. You built a home. Someone else was like that, once. The door is open. Come in."
+   ],
+   "companion": [
+    "Giọng này, tớ từng ngủ quên vì giọng này.",
+    "That voice. I used to fall asleep to that voice."
+   ]
+  },
+  {
+   "id": "STQ_022",
+   "chapter": "CHP_005",
+   "event": "pve_first_wins",
+   "threshold": 19,
+   "previous": "STQ_021",
+   "reward": {
+    "resources": {
+     "gold": 500,
+     "leader_xp": 375
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Những kẻ canh giấc",
+    "Those Who Guard the Sleepers"
+   ],
+   "task": [
+    "Vượt 19 màn.",
+    "Clear 19 stages."
+   ],
+   "start": [
+    "Trong sân là những kẻ canh giấc ngủ. Chúng đã đuổi mọi kẻ chỉ đến để lấy. Cho ta xem ngươi có khác không.",
+    "In this court stand those who guard the sleepers. They drove off all who came only to take. Show me that you are different."
+   ],
+   "complete": [
+    "Rồng mệt, ngươi cho nghỉ. Rồng đói, ngươi cho ăn. Người ấy ngày xưa cũng vậy.",
+    "Your tired dragons rest. Your hungry dragons eat. That one was the same, long ago."
+   ],
+   "companion": [
+    "Người ấy là ai? Kể tiếp đi mà!",
+    "Who was? Don't stop there!"
+   ]
+  },
+  {
+   "id": "STQ_023",
+   "chapter": "CHP_005",
+   "event": "hq_level",
+   "threshold": 25,
+   "previous": "STQ_022",
+   "reward": {
+    "resources": {
+     "gold": 500,
+     "leader_xp": 375
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Ba tiếng chuông",
+    "Three Rings"
+   ],
+   "task": [
+    "Nâng nhà chính tối đa.",
+    "Upgrade the Main Hall to its maximum level."
+   ],
+   "start": [
+    "Người ấy dựng nhà để còn có chỗ về. Rồi biển dâng, người phải đưa dân đi. Ta ở lại, lấy sương ru bọn trẻ ngủ. Xây xong nhà thì rung chuông nhé.",
+    "That one built a house to come home to. Then the sea rose, and the people had to go. I stayed, and sang the children to sleep in mist. When the house is finished, ring the bell."
+   ],
+   "complete": [
+    "Ba tiếng chuông, ta nghe rõ rồi. Người ấy hẹn đúng ba tiếng. Lên đây, dắt theo đứa nhỏ của ta.",
+    "Three rings. I heard them clearly. Three, just as that one promised. Come up. Bring my little one."
+   ],
+   "companion": [
+    "Đứa nhỏ của ta? Là tớ sao?",
+    "My little one? Does that mean me?"
+   ]
+  },
+  {
+   "id": "STQ_024",
+   "chapter": "CHP_005",
+   "event": "pve_first_wins",
+   "threshold": 20,
+   "previous": "STQ_023",
+   "reward": {
+    "resources": {
+     "gold": 500,
+     "leader_xp": 375
+    },
+    "items": {},
+    "egg": ""
+   },
+   "name": [
+    "Lời hứa với đảo",
+    "A Promise to the Island"
+   ],
+   "task": [
+    "Vượt Hộ Thần.",
+    "Overcome the Island Guardian."
+   ],
+   "start": [
+    "Hộ Thần chỉ là áo đá ta mượn, đánh không đau đâu. Ta giữ sương lâu quá, quên cả cách buông. Cho ta tin rằng có thể buông. Đừng nương tay!",
+    "The Guardian is borrowed stone. It cannot hurt me. I held the mist so long, I forgot how to let go. Make me believe that I can. Do not hold back!"
+   ],
+   "complete": [
+    "Đủ rồi. Ngươi có đôi mắt của người ấy. Lời hứa đó, ngươi không hề biết mà vẫn giữ. Sương ơi, tan đi. Trời sáng rồi. Mộc à, lại đây với mẹ.",
+    "Enough. You have that one's eyes. You kept a promise you never knew about. Mist, you may go now. It's morning. Little one, come here to Mother."
+   ],
+   "companion": [
+    "Mẹ ơi. Con dậy rồi đây.",
+    "Mother. I'm awake now."
+   ]
+  },
+  {
+   "id": "STQ_025",
+   "chapter": "CHP_005",
+   "event": "build_steps",
+   "threshold": 75,
+   "previous": "STQ_024",
+   "reward": {
+    "resources": {
+     "gold": 500,
+     "leader_xp": 375
+    },
+    "items": {
+     "ITM_001": 1
+    },
+    "egg": ""
+   },
+   "name": [
+    "Trang sổ viết tiếp",
+    "The Next Page"
+   ],
+   "task": [
+    "Hoàn thành công việc xây.",
+    "Complete construction work."
+   ],
+   "start": [
+    "Ta đi ngủ một giấc, lần này tới lượt các con thức. Mà nhà vẫn còn thiếu một thứ. Thiếu chỗ cho những đứa sắp về.",
+    "I'll sleep a while. It's your turn to stay awake. But the house still lacks one thing. Room for those who are coming home."
+   ],
+   "complete": [
+    "Cửa nhà vẫn rộng như ngày ấy. Tốt lắm. Trang sổ bị xé, từ nay ngươi viết tiếp. Đêm nào nhớ ta, cứ rung chuông.",
+    "The door is as wide as it was back then. Good. The torn page is yours to write now. If you miss me at night, ring the bell."
+   ],
+   "companion": [
+    "Suỵt, mẹ ngủ rồi. Mà cậu nghe không? Ngoài khơi có tiếng chuông đáp lại.",
+    "Shh, Mother's asleep. Do you hear that, though? Out at sea, a bell is answering."
+   ]
+  }
+ ]
+}

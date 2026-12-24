@@ -13,6 +13,14 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Hành trình đảo, tách các nút biểu tượng
+
+- Cốt truyện của đảo vào game: 5 chương, 25 nhiệm vụ và lời thoại đã viết sẵn trong GameData (S27). Mở từ tab **Hành trình** của màn Nhiệm vụ. Việc làm trước khi nhận nhiệm vụ vẫn được tính, chương chưa tới chỉ gợi ý cấp Nhà chính chứ không khóa, và cốt truyện không phải điều kiện nâng Nhà chính.
+- Nhận thưởng xong thì nhân vật nói lời kết, rồi Rồng Mộc nói một câu chỉ thủ lĩnh nghe được, sau đó mới sang nhiệm vụ kế. Chạm lại nhiệm vụ đã nhận để nghe lại.
+- Năm chân dung nhân vật vẽ bằng nét trong `Client/assets/npc`, theo khóa nhận diện của AI-ART-GUIDE §5.1; hình tạm cho tới khi có hình chính thức. Bản tiếng Anh của lời thoại chưa được người bản ngữ duyệt.
+- Cờ riêng `DRAVIO_STORY`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Tắt cờ thì ẩn tab và không nhận thêm thưởng; bản lưu không đổi phiên bản.
+- Biểu tượng thu hoạch trên đảo có nền tròn, nhỏ lại khi nhìn xa và tự tách nhau thay vì chồng lên nhau. Chạm thẳng vào biểu tượng là thu hoạch. Cột nút bên phải thẳng một trục và thoáng hơn, hình trong nút tròn không còn chạm viền. Nút **Về bến** trên hải đồ chỉ hiện khi đã rời xa bến.
+
 ## 24/12/2026 · Khám phá xa hơn
 
 - Hai nút nhánh Khám phá có tác dụng. **Thăm dò địa hình** mở khai thác các mỏ từ bậc 4 (Nhà chính 10 trở lên, theo `requires_tech` của GameData), gồm mỏ tinh thể với tốc độ khai thác bằng 1/24 (D11-Detail §4.3). **Tốc độ hành trình** giúp đoàn bay nhanh hơn 5/10/15%.

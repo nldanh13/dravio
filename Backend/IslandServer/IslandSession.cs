@@ -28,7 +28,7 @@ namespace Dravio.IslandServer
         readonly string _directory;
 
         internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null,
-            bool? research = null, bool? decorations = null, bool? genetics = null)
+            bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null)
         {
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _store = new IslandStore(directory);
@@ -55,6 +55,7 @@ namespace Dravio.IslandServer
                 _island.Research.Enabled = research ?? (Environment.GetEnvironmentVariable("DRAVIO_RESEARCH") == "1");
                 _island.Decor.Enabled = decorations ?? (Environment.GetEnvironmentVariable("DRAVIO_DECORATIONS") == "1");
                 _island.Genome.Enabled = genetics ?? (Environment.GetEnvironmentVariable("DRAVIO_GENETICS") == "1");
+                _island.StoryEnabled = story ?? (Environment.GetEnvironmentVariable("DRAVIO_STORY") == "1");
             }
             catch { _store.Dispose(); throw; }
         }
@@ -276,7 +277,7 @@ namespace Dravio.IslandServer
         bool Allowed(IslandRequest q)
         {
             if (q.Endpoint == AccountPresenter.LinkEndpoint || q.Endpoint == SettingsPresenter.ReportEndpoint ||
-                q.Endpoint == "session.takeover" || q.Endpoint == StoryCatalog.ClaimEndpoint) return false;
+                q.Endpoint == "session.takeover" || q.Endpoint == StoryCatalog.ClaimEndpoint && !_island.StoryEnabled) return false;
             if (!_island.Account.TutorialDone)
                 return TutorialPresenter.CurrentDef(_island)?.Endpoint == q.Endpoint &&
                     (q.Endpoint != TutorialPresenter.CollectEndpoint || q.Target == TutorialPresenter.FarmId);

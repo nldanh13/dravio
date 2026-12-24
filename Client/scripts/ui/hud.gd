@@ -29,6 +29,7 @@ var _nav: HBoxContainer
 var _pve: Control
 var _world: Control
 var _settings: Button
+var _settings_slot: CenterContainer
 var _side: VBoxContainer
 var _codex: Control
 var _mail_badge: PanelContainer
@@ -83,6 +84,7 @@ func refresh(state: IslandState) -> void:
 	_world.visible = ExpeditionRules.is_open(state)
 	_side.visible = not learning and account.hq_level >= BAG_HQ
 	_codex.visible = account.hq_level >= CODEX_HQ
+	_settings_slot.custom_minimum_size.x = _side.get_combined_minimum_size().x if _side.visible else 0.0
 	var letters: int = MailRules.unclaimed_count(state, Session.server_now())
 	_mail_badge.visible = letters > 0
 	_mail_count.text = str(letters)
@@ -180,7 +182,7 @@ func _build_top() -> void:
 	var line: HBoxContainer = UiKit.row(14)
 	line.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	line.offset_left = 16
-	line.offset_right = -16
+	line.offset_right = -20
 	line.offset_top = 12
 	_top = line
 	var leader: HBoxContainer = UiKit.row(10)
@@ -225,7 +227,11 @@ func _build_top() -> void:
 	line.add_child(_builder_strip)
 	line.add_child(UiKit.spacer())
 	_settings = UiKit.round_button(Art.hud("settings"), I18n.t("ui.hud.side.settings"), Router.open.bind("settings"), 80)
-	line.add_child(_settings)
+	# Ô chứa rộng bằng cột bên dưới để mọi nút tròn thẳng một trục.
+	_settings_slot = CenterContainer.new()
+	_settings_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_settings_slot.add_child(_settings)
+	line.add_child(_settings_slot)
 	add_child(line)
 
 
@@ -256,7 +262,7 @@ func _build_goal() -> void:
 
 ## Túi, thư và Sách rồng dọc cạnh phải, dưới nút cài đặt.
 func _build_side() -> void:
-	_side = UiKit.column(4)
+	_side = UiKit.column(12)
 	_side_button("bag")
 	var mail: Control = _side_button("mail")
 	_mail_count = _badge_label()
@@ -267,13 +273,17 @@ func _build_side() -> void:
 	_codex = _side_button("codex")
 	_side.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_side.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_side.position += Vector2(-16, 104)
+	# Cùng trục với nút Xây ở góc dưới.
+	_side.custom_minimum_size.x = 100
+	_side.offset_left = -20
+	_side.offset_right = -20
+	_side.offset_top = 104
 	add_child(_side)
 
 
 func _side_button(id: String) -> Control:
 	var caption: String = I18n.t("ui.hud.side." + id)
-	var stack: VBoxContainer = UiKit.column(-6)
+	var stack: VBoxContainer = UiKit.column(-1)
 	stack.add_child(UiKit.round_button(Art.hud(id), caption, Router.open.bind(id), 80))
 	var text: Label = UiKit.label(caption, "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	UiKit.sized(text, 19)
@@ -315,7 +325,7 @@ static func _badge_panel(text: Label) -> PanelContainer:
 
 
 func _nav_button(icon: String, caption_key: String, screen: String) -> Control:
-	var stack: VBoxContainer = UiKit.column(-2)
+	var stack: VBoxContainer = UiKit.column(2)
 	stack.add_child(UiKit.round_button(Art.hud(icon), I18n.t(caption_key), Router.open.bind(screen), 100))
 	stack.add_child(UiKit.label(I18n.t(caption_key), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	_nav.add_child(stack)

@@ -177,6 +177,7 @@ func _pve() -> void:
 	Settings.battle_speed = 1
 	await _leader()
 	await _todo()
+	await _story()
 	await _journey()
 	Router.open("pve")
 	await _wait(0.4)
@@ -275,6 +276,31 @@ func _todo() -> void:
 	Router.clear()
 	var card: BottomCard = _find(func(node: Node) -> bool: return node is BottomCard)
 	card.close()
+	await _wait(0.2)
+
+
+## Thu hoạch lúc nãy đã đủ nhiệm vụ cốt truyện đầu: nhận, nghe hết lời kết rồi sang nhiệm vụ sau.
+func _story() -> void:
+	Router.open("quests")
+	await _wait(0.3)
+	await _press("%s (1)" % I18n.t("ui.quest.tab.story"))
+	await _wait(0.3)
+	await _shot("story")
+	await _press(I18n.t("ui.quest.claim"))
+	await _until(func() -> bool: return Session.state.quests.claimed.has("STQ_001"), "The first story quest was not claimed")
+	await _wait(0.2)
+	await _shot("story_told")
+	var screen: StoryScreen = _find(func(node: Node) -> bool: return node is StoryScreen)
+	while screen._quest == "STQ_001":
+		if screen._lines[screen._at].by_dragon:
+			await _shot("story_dragon")
+		await _press(I18n.t("ui.story.next"))
+		await _wait(0.1)
+	await _shot("story_next")
+	await _press_named(I18n.name_of(StoryCatalog.load_once().chapters[4].name))
+	await _wait(0.2)
+	await _shot("story_last")
+	Router.clear()
 	await _wait(0.2)
 
 
@@ -887,7 +913,7 @@ func _try_team() -> void:
 	await _wait(0.4)
 	var before: Array = [Session.state.pve.first_wins.size(), Session.state.pve.repeat_left(Session.server_now())]
 	await _press(I18n.t("ui.prep.try"))
-	var told: Callable = func(node: Node) -> bool: return node is Label and (node as Label).text.contains("/20")
+	var told: Callable = func(node: Node) -> bool: return node is Label and (node as Label).text == I18n.t("ui.prep.tried", {"a": "20", "b": "20"})
 	await _until(func() -> bool: return _find(told) != null, "The trial told nothing")
 	await _shot("trial")
 	if before != [Session.state.pve.first_wins.size(), Session.state.pve.repeat_left(Session.server_now())]:
@@ -1003,6 +1029,12 @@ func _expand() -> void:
 		await _shot("land_%d" % LandRules.grid(Session.state))
 	Session.state.land_step = step
 	island._on_state(Session.state)
+	# Nhìn từ xa thì bong bóng dạt khỏi nhà của nó: chạm đúng bong bóng vẫn phải thu hoạch.
+	camera.focus_on(IslandCamera.CENTER, IslandCamera.FAR_DISTANCE)
+	await _wait(0.6)
+	var id: String = island._bubbles.keys()[0]
+	await _tap(island._bubbles[id])
+	await _until(func() -> bool: return not island._bubbles.has(id), "Tapping a harvest bubble did nothing")
 
 
 ## Rồng giúp thợ nâng Nhà chính: giờ xong đúng như màn đã hứa, gọi về thì thợ làm tiếp.
@@ -1150,9 +1182,13 @@ func _expedition() -> void:
 	# Bản đồ kéo được, và nút Về bến đưa về chỗ cũ.
 	var map: WorldMap = _find(func(node: Node) -> bool: return node is WorldMap)
 	var middle: Vector2 = map.get_global_rect().get_center()
+	map.look_at_point(WorldMap.place(Vector2(16, 4)))
+	await _wait(0.2)
 	await _press(I18n.t("ui.world.home"))
 	await _wait(0.2)
 	var home: Vector2 = map.view().position
+	if not map.view().has_point(WorldMap.place(WorldCatalog.p2().poi(WorldCatalog.HOME).cell)) or _find(_is_button.bind(I18n.t("ui.world.home"))) != null:
+		_fail("Going home should show the harbour and put the button away")
 	await _drag(middle + Vector2(150, 60), middle - Vector2(150, 60))
 	await _wait(0.5)
 	if map.view().position.distance_to(home) < 60.0:
