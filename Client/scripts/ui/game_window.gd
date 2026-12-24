@@ -70,6 +70,7 @@ func _ready() -> void:
 	add_child(_clock)
 	Session.state_changed.connect(_on_state)
 	I18n.language_changed.connect(_on_language)
+	Settings.text_scaled.connect(render)
 	render()
 	Juice.pop_in(_window)
 

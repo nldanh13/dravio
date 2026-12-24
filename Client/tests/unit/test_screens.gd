@@ -32,15 +32,59 @@ func test_screens_in_both_languages() -> void:
 func test_long_text_fits_the_window() -> void:
 	_open_host()
 	I18n.stretch = 0.4
-	for locale: String in I18n.LOCALES:
-		I18n.set_language(locale)
-		for screen: GameWindow in [QuestScreen.new(), BuildScreen.new(), PveScreen.new(), PvePrepScreen.new(), PveHistoryScreen.new(), SettingsScreen.new(),
-				BagScreen.new(), CodexScreen.new(), HatchScreen.new(), BreedScreen.new(), CraftScreen.new(), MailScreen.new(), DragonListScreen.new()] as Array[GameWindow]:
-			_check_screen(screen, {})
-		for tab: String in DragonScreen.TABS:
-			_check_screen(DragonScreen.new(), {"id": "DRG_A4", "tab": tab, "scroll": "ITM_030"})
+	_check_every_screen()
 	I18n.stretch = 0.0
 	_close_host()
+
+
+func test_large_text_fits_the_window() -> void:
+	_open_host()
+	var normal: int = ThemeDB.get_project_theme().default_font_size
+	Settings.set_text_scale(1.3)
+	equal(ThemeDB.get_project_theme().default_font_size, roundi(normal * 1.3))
+	_check_every_screen()
+	Settings.set_text_scale(1.0)
+	equal(ThemeDB.get_project_theme().default_font_size, normal)
+	_close_host()
+
+
+## Mỗi nhiệm vụ đang làm phải dẫn được tới một chỗ.
+func test_every_quest_leads_somewhere() -> void:
+	_open_host()
+	var screen: QuestScreen = QuestScreen.new()
+	var wanted: PackedStringArray = []
+	screen.building_wanted.connect(func(id: String) -> void: wanted.append(id))
+	Router.setup(_host)
+	for id: String in ["build", "dragons", "hatch", "breed", "pve"]:
+		Router.register(id, Control.new)
+	_host.add_child(screen)
+	var tried: Dictionary[String, bool] = {}
+	for quest: Catalog.Quest in Catalog.p1().quests:
+		if tried.has(quest.event):
+			continue
+		tried[quest.event] = true
+		wanted.clear()
+		screen._tab = "main"
+		screen._go(quest)
+		check(not wanted.is_empty() or not Router.current().is_empty() or screen._tab != "main", quest.event + " leads nowhere")
+		for id: String in wanted:
+			check(Session.state.building(id) != null, quest.event + " leads to a missing building")
+		Router.clear()
+	_close_host()
+
+
+func _check_every_screen() -> void:
+	for locale: String in I18n.LOCALES:
+		I18n.set_language(locale)
+		for screen: GameWindow in [BuildScreen.new(), PveScreen.new(), PvePrepScreen.new(), PveHistoryScreen.new(), SettingsScreen.new(),
+				BagScreen.new(), CodexScreen.new(), HatchScreen.new(), BreedScreen.new(), CraftScreen.new(), MailScreen.new(), DragonListScreen.new()] as Array[GameWindow]:
+			_check_screen(screen, {})
+		for tab: String in QuestScreen.TABS:
+			var quests: QuestScreen = QuestScreen.new()
+			quests._tab = tab
+			_check_screen(quests, {})
+		for tab: String in DragonScreen.TABS:
+			_check_screen(DragonScreen.new(), {"id": "DRG_A4", "tab": tab, "scroll": "ITM_030"})
 
 
 func test_a_reward_tile_tells_its_name() -> void:

@@ -24,6 +24,8 @@ func _ready() -> void:
 				SafeArea.simulated_left = arg.get_slice("=", 1).to_float()
 			"stretch":
 				I18n.stretch = arg.get_slice("=", 1).to_float()
+			"text":
+				Settings.set_text_scale(arg.get_slice("=", 1).to_float())
 			"shots":
 				_shots = arg.get_slice("=", 1)
 	get_tree().create_timer(LIMIT_SECONDS).timeout.connect(_fail.bind("Timed out"))
@@ -102,6 +104,10 @@ func _screens() -> void:
 		await _wait(0.2)
 		await _shot("screen_" + id)
 		if id == "quests":
+			# Tab đầu là Việc cần làm; dòng nhiệm vụ có thưởng phải dẫn tới đúng tab.
+			await _press(I18n.t("ui.quest.go"))
+			await _wait(0.2)
+			await _shot("screen_quests_ready")
 			var claim: Button = _find(_is_button.bind(I18n.t("ui.quest.claim")))
 			if claim == null:
 				_fail("No claimable quest on screen")
@@ -161,6 +167,7 @@ func _build() -> void:
 ## Đảo đã qua hướng dẫn và rồng đã lớn: thắng ải 1 qua giao diện, rồi đánh nhanh và xem lại từ lịch sử.
 func _pve() -> void:
 	Settings.battle_speed = 1
+	await _todo()
 	Router.open("pve")
 	await _wait(0.4)
 	await _shot("pve_map")
@@ -215,6 +222,43 @@ func _pve() -> void:
 	await _press(I18n.t("ui.btn.close"))
 	if Router.current() != "pve_history" or Session._sequence != sequence:
 		_fail("Watching a saved battle must change nothing")
+
+
+## Đảo vắng chủ ba ngày: kho đầy và rồng đói phải xử lý xong ngay trong danh sách, mỗi việc một chạm.
+func _todo() -> void:
+	await _shot("todo_island")
+	Router.open("quests")
+	await _wait(0.3)
+	await _shot("todo")
+	await _press(I18n.t("ui.todo.harvest_all"))
+	await _until(func() -> bool: return _todo_item(TodoRules.Kind.HARVEST) == null, "Harvesting from the list did nothing")
+	if _todo_item(TodoRules.Kind.FEED) != null:
+		await _wait(0.2)
+		await _press(I18n.t("ui.todo.feed_all"))
+		await _until(func() -> bool: return _todo_item(TodoRules.Kind.FEED) == null, "Feeding from the list did nothing")
+	await _wait(0.2)
+	await _press(I18n.t("ui.quest.go"))
+	await _wait(0.2)
+	await _shot("todo_quests")
+	var ready: int = QuestRules.claimable("main", Session.state).size()
+	await _press(I18n.t("ui.quest.claim_all", {"n": str(ready)}))
+	await _until(func() -> bool: return QuestRules.claimable("main", Session.state).is_empty(), "Claim all left rewards behind")
+	await _wait(0.2)
+	await _shot("todo_claimed")
+	await _press(I18n.t("ui.quest.go"))
+	await _wait(0.8)
+	await _shot("todo_go")
+	Router.clear()
+	var card: BottomCard = _find(func(node: Node) -> bool: return node is BottomCard)
+	card.close()
+	await _wait(0.2)
+
+
+static func _todo_item(kind: TodoRules.Kind) -> TodoRules.Item:
+	for item: TodoRules.Item in TodoRules.items(Session.state, Session.server_now()):
+		if item.kind == kind:
+			return item
+	return null
 
 
 func _until(done: Callable, message: String) -> void:

@@ -28,6 +28,11 @@ func _render(_state: IslandState) -> void:
 		choice.set_pressed_no_signal(locale == I18n.locale)
 		languages.add_child(UiKit.flexible(choice, 125))
 	grid.add_child(_line("ui.set.lang", languages, 100))
+	var sizes: HBoxContainer = UiKit.row()
+	for i: int in Settings.TEXT_SCALES.size():
+		var size: float = Settings.TEXT_SCALES[i]
+		sizes.add_child(UiKit.tab("%d%%" % roundi(size * 100), size == Settings.text_scale, _set_text_scale.bind(size), 130))
+	list.add_child(_line("ui.set.text_scale", sizes, 200))
 	list.add_child(UiKit.label("%s %s" % [ProjectSettings.get_setting("application/config/name"), ProjectSettings.get_setting("application/config/version")], "SoftLabel"))
 	body.add_child(UiKit.scroll(list))
 
@@ -42,7 +47,7 @@ static func _line(key: String, control: Control, caption_width: float = 360.0) -
 	line.add_child(caption)
 	line.add_child(control)
 	var card: PanelContainer = UiKit.panel("CardPanel", line)
-	card.custom_minimum_size = Vector2(500, 96)
+	card.custom_minimum_size = Vector2(500, 88)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return card
 
@@ -66,6 +71,11 @@ func _switch(key: String, on: bool, flip: Callable) -> Control:
 		flip.call()
 		Settings.save()
 		render()), 200)
+
+
+func _set_text_scale(size: float) -> void:
+	Settings.set_text_scale(size)
+	Settings.save()
 
 
 func _set_language(locale: String) -> void:

@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Chỉ có đảo cá nhân P1. APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Việc cần làm và cỡ chữ lớn
+
+- Màn Nhiệm vụ có tab đầu Việc cần làm: thu hoạch tất cả, cho ăn tất cả, nhận trứng nở, nhận thưởng, thợ rảnh, ô ấp trống, ải mới, thư. Thẻ góc trái trên đảo hiện việc đáng làm nhất.
+- Mỗi nhiệm vụ đang làm có nút Đi tới. Nhận tất cả lấy hết thưởng của tab, kể cả nhiệm vụ vừa mở ra đã đạt. Tab Ngày và Tuần ghi giờ làm mới.
+- Cài đặt có Cỡ chữ 100, 115 và 130%. Test đo tương phản màu chữ và thử màn 4:3.
+- Dùng lệnh P1 đã có, không đổi luật chơi, API hay GameData. Chưa xem trên điện thoại thật.
+
 ## 23/12/2026 · Nâng chất lượng giao diện
 
 - Mọi cửa sổ dùng chung khung gỗ, nền giấy, nút có chân lún khi chạm và thông báo nền tối. Cửa sổ và thẻ có chuyển động ngắn, tắt hết khi bật Giảm chuyển động.

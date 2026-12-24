@@ -99,6 +99,13 @@ func countdown(seconds: int) -> String:
 	return "%02d:%02d" % [left / 60, left % 60]
 
 
+## Giờ và phút theo đồng hồ của máy người chơi.
+func clock(unix: int) -> String:
+	var bias: int = Time.get_time_zone_from_system()["bias"]
+	var time: Dictionary = Time.get_time_dict_from_unix_time(unix + bias * 60)
+	return "%02d:%02d" % [time["hour"], time["minute"]]
+
+
 ## Độ dài cố định (giá thời gian), gọn hơn đồng hồ đếm ngược.
 func duration(seconds: int) -> String:
 	if seconds >= 3600:

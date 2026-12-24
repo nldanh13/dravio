@@ -37,7 +37,7 @@ func _ready() -> void:
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
 	_screens.get_parent().add_child(_notice)
 	_bubble_timer.one_shot = true
-	_bubble_timer.timeout.connect(_refresh_buildings)
+	_bubble_timer.timeout.connect(_on_bubble_due)
 	add_child(_bubble_timer)
 	_tutorial.act.connect(_send_step)
 	_card.closed.connect(_on_card_closed)
@@ -47,7 +47,7 @@ func _ready() -> void:
 	Router.setup(_screens)
 	Router.register("build", _make_build_screen)
 	Router.register("dragons", DragonListScreen.new)
-	Router.register("quests", QuestScreen.new)
+	Router.register("quests", _make_quest_screen)
 	Router.register("pve", PveScreen.new)
 	Router.register("pve_prep", PvePrepScreen.new)
 	Router.register("pve_history", PveHistoryScreen.new)
@@ -67,6 +67,7 @@ func _ready() -> void:
 	Session.receipt_received.connect(_on_receipt)
 	Session.command_rejected.connect(_on_rejected)
 	I18n.language_changed.connect(_on_language)
+	Settings.text_scaled.connect(_on_language.bind(""))
 	_on_state(Session.state)
 	AudioManager.play_island()
 
@@ -123,6 +124,11 @@ func _refresh_buildings() -> void:
 	_bubble_timer.stop()
 	if next > 0:
 		_bubble_timer.start(next - now + 1)
+
+
+func _on_bubble_due() -> void:
+	_refresh_buildings()
+	_hud.refresh_goal(Session.state)
 
 
 func _sync_dragons(state: IslandState) -> void:
@@ -230,12 +236,16 @@ func _on_target(target: WorldTarget) -> void:
 			if building.type_id == IslandState.NEST and HatchRules.ready_count(Session.state, Session.server_now()) > 0:
 				Router.open("hatch")
 				return
-			_hud.set_bottom_visible(false)
-			_card.show_building(target.id)
+			_show_building(target.id)
 		WorldTarget.Kind.DRAGON:
 			_hud.set_bottom_visible(false)
 			AudioManager.play(AudioManager.Cue.CHIRP)
 			_card.show_dragon(target.id)
+
+
+func _show_building(id: String) -> void:
+	_hud.set_bottom_visible(false)
+	_card.show_building(id)
 
 
 func _on_ground(cell: Vector2i) -> void:
@@ -254,6 +264,15 @@ func _on_ground(cell: Vector2i) -> void:
 func _make_build_screen() -> Control:
 	var screen: BuildScreen = BuildScreen.new()
 	screen.chosen.connect(_start_placing)
+	return screen
+
+
+func _make_quest_screen() -> Control:
+	var screen: QuestScreen = QuestScreen.new()
+	screen.building_wanted.connect(func(id: String) -> void:
+		Router.clear()
+		_camera.focus_on(_buildings[id].position)
+		_show_building(id))
 	return screen
 
 

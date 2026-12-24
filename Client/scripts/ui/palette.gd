@@ -42,7 +42,7 @@ const RARITY: Dictionary[String, Color] = {
 	"Uncommon": Color("2e8b57"),
 	"Rare": Color("2c7fc0"),
 	"Epic": Color("7e4fc9"),
-	"Legendary": Color("b9740a"),
+	"Legendary": Color("ad6b08"),
 	"Mythic": Color("c9417a"),
 	"Primordial": Color("a87400"),
 }
