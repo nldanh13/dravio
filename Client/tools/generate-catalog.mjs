@@ -74,6 +74,7 @@ const itemSources = refs => {
   const seen = new Map();
   for (const ref of refs) {
     if (/^(EVT_|ALB_|TOWER|EVOLUTION|STQ_)/.test(ref)) continue;
+    if (ref === 'P2_WEEKLY_CRAFT' || ref === 'P2_BLUEPRINT') { seen.set(ref, [ref === 'P2_BLUEPRINT' ? 'blueprint' : 'craft_weekly', 0]); continue; }
     const pve = /^PVE_(\d+):(first|repeat)_win$/.exec(ref);
     const kind = pve ? 'pve_' + pve[2] : ref.startsWith('PVE_DAILY') ? 'pve_daily' : ref.startsWith('DAILY') ? 'daily' : ref.startsWith('WEEKLY') ? 'weekly'
       : ref.startsWith('QST_') ? 'main' : ref.startsWith('REC_') ? 'recipe' : ref.startsWith('ACH_') ? 'achievement' : ref.startsWith('FAMILY_RELIC') ? 'family'
@@ -85,6 +86,34 @@ const itemSources = refs => {
 };
 // Các chuỗi thành tựu mà máy chủ có đếm. Chuỗi tiến hóa chỉ hiện khi máy chủ mở tiến hóa; ba thành tựu lẻ chưa có bộ đếm.
 const ACHIEVEMENT_EVENTS = ['owned_species_discovered', 'breed_eggs', 'build_steps', 'pve_first_wins', 'evolve_success'];
+// Trang bị bậc cao (P2) còn khóa trong bảng phát hành nên đọc thẳng tệp nguồn; `forge` đánh dấu thứ chỉ hiện khi máy chủ mở DRAVIO_FORGE.
+// Gói bản địa hóa chưa có tên tiếng Anh của trang bị P2: ghép từ tên chất liệu và loại món đã có ở P1.
+const MATERIALS = { 'Gỗ': 'Wooden', 'Đá': 'Stone', 'Đồng': 'Bronze', 'Bạc': 'Silver', 'Tinh thể': 'Crystal', 'Cổ': 'Ancient', 'Mây': 'Cloud', 'Sóng': 'Wave', 'Lá': 'Leaf', 'Sương': 'Mist', 'Cổ đại': 'Elder', 'Thần thoại': 'Mythic', 'Nguyên thủy': 'Primordial' };
+const PIECES = { 'Nanh': 'Fang', 'Giáp': 'Armor', 'Bùa': 'Charm' };
+const gearName = vi => {
+  const [, piece, material, tier = ''] = /^(\S+) (.+?)( I{1,3}V?| IV)?$/.exec(vi);
+  if (!PIECES[piece] || !MATERIALS[material]) throw Error('Chưa có tên tiếng Anh của ' + vi);
+  return [vi, `${MATERIALS[material]} ${PIECES[piece]}${tier}`];
+};
+const isForge = row => row.feature === 'P2', upgrades = new Map(source('gear_upgrade_paths.json').map(p => [p.source_definition_id, p.eligible_output_ids]));
+const forgeGifts = ['P2_WEEKLY_CRAFT', 'P2_BLUEPRINT'].map(id => source('reward_tables.json').find(t => t.id === id));
+const [advanced] = source('equipment_rules.json').blueprint_unlocks, dragonSockets = [1, 1, 2, 2, 3, 3, 3]; // D05-Detail §2
+const itemRow = (i, extra = {}) => {
+  const detail = details.get(i.id);
+  return {
+    id: i.id, name: text(`items.${i.id}.name`), category: detail.ui_category, action: detail.use_action,
+    seconds: /speedup$/.test(detail.ui_category) ? i.value : 0, sources: itemSources(detail.acquisition_refs), ...extra,
+  };
+};
+const gearRow = (g, name, extra = {}) => ({
+  id: g.id, name, slot: g.slot, rarity: g.rarity, min_level: g.min_dragon_level,
+  stat: g.stat, value: g.base_value, percent: g.stat_unit !== 'flat', steps: g.enhance_step_pct, families: g.compatible_family_ids,
+  upgrades: upgrades.get(g.id) ?? [], ...extra,
+});
+const recipeRow = (r, extra = {}) => ({
+  id: r.id, station: r.station_id, inputs: Object.fromEntries(r.input_items.map(i => [i.id, i.qty])), gold: r.cost.gold ?? 0,
+  item: r.output.item_id ?? '', gear: r.output.gear_id ?? '', qty: r.output.qty, batch_max: r.batch_max, min_hq: r.required_hq, ...extra,
+});
 const catalog = {
   _comment: 'Sinh bởi tools/generate-catalog.mjs từ GameData (release_candidate). Không sửa tay.',
   buildings,
@@ -99,29 +128,30 @@ const catalog = {
   }),
   // Tên họ chỉ có tiếng Việt trong GameData.
   families: data('families').map(f => ({ id: f.id, name: [f.name_vi, f.name_vi], compatible: f.compatible_family_ids })),
-  items: data('items').filter(isP1).map(i => {
-    const detail = details.get(i.id);
-    return {
-      id: i.id, name: text(`items.${i.id}.name`), category: detail.ui_category, action: detail.use_action,
-      seconds: /speedup$/.test(detail.ui_category) ? i.value : 0, sources: itemSources(detail.acquisition_refs),
-    };
-  }),
+  items: [
+    ...data('items').filter(isP1).map(i => itemRow(i)),
+    ...source('items.json').filter(i => forgeGifts.some(t => t.id === i.sources[0])).map(i => itemRow(i, i.effect ? { stat: i.effect.stat + '_pct', percent: i.effect.percent } : {})),
+  ],
   skills: data('skills').filter(isP1).map(s => ({
     id: s.id, name: text(`skills.${s.id}.name`), description: text(`skills.${s.id}.description`), kind: s.kind, effect: s.effect,
     values: s.values_by_level, cooldowns: s.cooldown_seconds_by_level, scroll: s.learn_scroll_id,
   })),
-  gear: data('equipment').filter(isP1).map(g => ({
-    id: g.id, name: text(`equipment.${g.id}.name`), slot: g.slot, rarity: g.rarity, min_level: g.min_dragon_level,
-    stat: g.stat, value: g.base_value, percent: g.stat_unit !== 'flat', steps: g.enhance_step_pct, families: g.compatible_family_ids,
-  })),
-  recipes: data('recipes').filter(isP1).map(r => ({
-    id: r.id, station: r.station_id, inputs: Object.fromEntries(r.input_items.map(i => [i.id, i.qty])), gold: r.cost.gold ?? 0,
-    item: r.output.item_id ?? '', gear: r.output.gear_id ?? '', qty: r.output.qty, batch_max: r.batch_max, min_hq: r.required_hq,
-  })),
+  gear: [
+    ...data('equipment').filter(isP1).map(g => gearRow(g, text(`equipment.${g.id}.name`))),
+    ...source('equipment.json').filter(isForge).map(g => gearRow(g, gearName(g.name_vi), { sockets: g.socket_count, lines: g.substat_count, options: g.substat_options })),
+  ],
+  recipes: [
+    ...data('recipes').filter(isP1).map(r => recipeRow(r)),
+    ...source('recipes.json').filter(isForge).map(r => recipeRow(r, { forge: true, blueprint: r.required_unlock_id === advanced.id })),
+  ],
   breeding: data('breeding').filter(isP1).map(b => ({ parents: b.parent_species_ids, children: Object.fromEntries(b.child_species_weights.map(c => [c.id, c.probability_bp])) })),
   achievements: ACHIEVEMENT_EVENTS.map(event => ({ event, steps: data('achievements').filter(a => isP1(a) && a.progress_event_id === event).map(a => ({
     id: a.id, goal: a.threshold, reward: { resources: { leader_xp: a.reward.leader_xp }, items: Object.fromEntries(a.reward.items.map(i => [i.id, i.qty])), egg: '' },
   })) })),
+  forge: {
+    weekly: { id: forgeGifts[0].id, days: forgeGifts[0].threshold, items: Object.fromEntries(forgeGifts[0].reward.items.map(i => [i.id, i.qty])) },
+    blueprint: { id: forgeGifts[1].id, hq: forgeGifts[1].threshold, wins: forgeGifts[1].additional_requirements.pve_first_wins, item: advanced.item_id, unlock: advanced.id, unlock_hq: advanced.hq_min },
+  },
   rules: {
     evolution: {
       hq: evolutions[0].required_hq, level: evolutions[0].required_level, cost: { food: evolutions[0].cost.food, gold: evolutions[0].cost.gold },
@@ -167,6 +197,7 @@ const catalog = {
       slot_levels: ['attack', 'defense', 'support'].map(slot => gear.slot_unlock_level[slot]), max_enhance: gear.max_enhance, presets: gear.presets_per_dragon,
       gold: gear.enhance_gold_base.map(gold => gold * gear.era_multiplier[0]), stones: gear.enhance_stones, stone: gear.enhance_stone_id,
       success: gear.success_percent, pity: gear.pity_fail_max,
+      dragon_sockets: dragonSockets, line_values: gear.substat_roll.value_options_percent, line_weights: gear.substat_roll.value_weights.map(w => Math.round(w * 100)),
     },
   },
   quests,

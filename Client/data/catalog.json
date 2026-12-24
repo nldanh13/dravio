@@ -4661,6 +4661,108 @@
      0
     ]
    ]
+  },
+  {
+   "id": "ITM_014",
+   "name": [
+    "Ngọc công",
+    "Attack Gem"
+   ],
+   "category": "socket_atk",
+   "action": "gear.socket",
+   "seconds": 0,
+   "sources": [
+    [
+     "craft_weekly",
+     0
+    ]
+   ],
+   "stat": "atk_pct",
+   "percent": 3
+  },
+  {
+   "id": "ITM_015",
+   "name": [
+    "Ngọc thủ",
+    "Defense Gem"
+   ],
+   "category": "socket_def",
+   "action": "gear.socket",
+   "seconds": 0,
+   "sources": [
+    [
+     "craft_weekly",
+     0
+    ]
+   ],
+   "stat": "def_pct",
+   "percent": 3
+  },
+  {
+   "id": "ITM_016",
+   "name": [
+    "Ngọc sinh lực",
+    "Vitality Gem"
+   ],
+   "category": "socket_hp",
+   "action": "gear.socket",
+   "seconds": 0,
+   "sources": [
+    [
+     "craft_weekly",
+     0
+    ]
+   ],
+   "stat": "hp_pct",
+   "percent": 3
+  },
+  {
+   "id": "ITM_017",
+   "name": [
+    "Bản vẽ chế tạo nâng cao",
+    "Advanced Crafting Blueprint"
+   ],
+   "category": "blueprint",
+   "action": "blueprint.unlock",
+   "seconds": 0,
+   "sources": [
+    [
+     "blueprint",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "ITM_018",
+   "name": [
+    "Bụi tinh thể",
+    "Crystal Dust"
+   ],
+   "category": "material",
+   "action": "recipe.craft",
+   "seconds": 0,
+   "sources": [
+    [
+     "craft_weekly",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "ITM_019",
+   "name": [
+    "Đá mài",
+    "Whetstone"
+   ],
+   "category": "material",
+   "action": "recipe.craft",
+   "seconds": 0,
+   "sources": [
+    [
+     "craft_weekly",
+     0
+    ]
+   ]
   }
  ],
  "skills": [
@@ -6153,6 +6255,11 @@
     "FAM_004",
     "FAM_005",
     "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_013",
+    "GEA_016",
+    "GEA_019"
    ]
   },
   {
@@ -6185,6 +6292,12 @@
     "FAM_004",
     "FAM_005",
     "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_011",
+    "GEA_014",
+    "GEA_017",
+    "GEA_020"
    ]
   },
   {
@@ -6217,6 +6330,11 @@
     "FAM_004",
     "FAM_005",
     "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_012",
+    "GEA_015",
+    "GEA_018"
    ]
   },
   {
@@ -6249,6 +6367,11 @@
     "FAM_004",
     "FAM_005",
     "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_013",
+    "GEA_016",
+    "GEA_019"
    ]
   },
   {
@@ -6281,6 +6404,12 @@
     "FAM_004",
     "FAM_005",
     "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_011",
+    "GEA_014",
+    "GEA_017",
+    "GEA_020"
    ]
   },
   {
@@ -6313,6 +6442,11 @@
     "FAM_004",
     "FAM_005",
     "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_012",
+    "GEA_015",
+    "GEA_018"
    ]
   },
   {
@@ -6345,6 +6479,11 @@
     "FAM_004",
     "FAM_005",
     "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_013",
+    "GEA_016",
+    "GEA_019"
    ]
   },
   {
@@ -6377,6 +6516,12 @@
     "FAM_004",
     "FAM_005",
     "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_011",
+    "GEA_014",
+    "GEA_017",
+    "GEA_020"
    ]
   },
   {
@@ -6409,6 +6554,11 @@
     "FAM_004",
     "FAM_005",
     "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_012",
+    "GEA_015",
+    "GEA_018"
    ]
   },
   {
@@ -6441,6 +6591,1665 @@
     "FAM_003",
     "FAM_005",
     "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_013",
+    "GEA_016",
+    "GEA_019"
+   ]
+  },
+  {
+   "id": "GEA_011",
+   "name": [
+    "Giáp Gỗ II",
+    "Wooden Armor II"
+   ],
+   "slot": "defense",
+   "rarity": "Uncommon",
+   "min_level": 15,
+   "stat": "def",
+   "value": 9,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_023",
+    "GEA_026",
+    "GEA_029"
+   ],
+   "sockets": 0,
+   "lines": 1,
+   "options": [
+    "hp_pct",
+    "def_pct"
+   ]
+  },
+  {
+   "id": "GEA_012",
+   "name": [
+    "Bùa Đá II",
+    "Stone Charm II"
+   ],
+   "slot": "support",
+   "rarity": "Uncommon",
+   "min_level": 25,
+   "stat": "speed",
+   "value": 1,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_021",
+    "GEA_024",
+    "GEA_027",
+    "GEA_030"
+   ],
+   "sockets": 0,
+   "lines": 1,
+   "options": [
+    "speed_pct",
+    "production_pct"
+   ]
+  },
+  {
+   "id": "GEA_013",
+   "name": [
+    "Nanh Đồng II",
+    "Bronze Fang II"
+   ],
+   "slot": "attack",
+   "rarity": "Uncommon",
+   "min_level": 10,
+   "stat": "atk",
+   "value": 11,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_022",
+    "GEA_025",
+    "GEA_028"
+   ],
+   "sockets": 0,
+   "lines": 1,
+   "options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ]
+  },
+  {
+   "id": "GEA_014",
+   "name": [
+    "Giáp Bạc II",
+    "Silver Armor II"
+   ],
+   "slot": "defense",
+   "rarity": "Uncommon",
+   "min_level": 15,
+   "stat": "hp",
+   "value": 72,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_023",
+    "GEA_026",
+    "GEA_029"
+   ],
+   "sockets": 0,
+   "lines": 1,
+   "options": [
+    "hp_pct",
+    "def_pct"
+   ]
+  },
+  {
+   "id": "GEA_015",
+   "name": [
+    "Bùa Tinh thể II",
+    "Crystal Charm II"
+   ],
+   "slot": "support",
+   "rarity": "Uncommon",
+   "min_level": 25,
+   "stat": "production_pct",
+   "value": 4,
+   "percent": true,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_021",
+    "GEA_024",
+    "GEA_027",
+    "GEA_030"
+   ],
+   "sockets": 0,
+   "lines": 1,
+   "options": [
+    "speed_pct",
+    "production_pct"
+   ]
+  },
+  {
+   "id": "GEA_016",
+   "name": [
+    "Nanh Cổ II",
+    "Ancient Fang II"
+   ],
+   "slot": "attack",
+   "rarity": "Uncommon",
+   "min_level": 10,
+   "stat": "atk",
+   "value": 11,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_022",
+    "GEA_025",
+    "GEA_028"
+   ],
+   "sockets": 0,
+   "lines": 1,
+   "options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ]
+  },
+  {
+   "id": "GEA_017",
+   "name": [
+    "Giáp Mây II",
+    "Cloud Armor II"
+   ],
+   "slot": "defense",
+   "rarity": "Uncommon",
+   "min_level": 15,
+   "stat": "def",
+   "value": 9,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_023",
+    "GEA_026",
+    "GEA_029"
+   ],
+   "sockets": 0,
+   "lines": 1,
+   "options": [
+    "hp_pct",
+    "def_pct"
+   ]
+  },
+  {
+   "id": "GEA_018",
+   "name": [
+    "Bùa Sóng II",
+    "Wave Charm II"
+   ],
+   "slot": "support",
+   "rarity": "Uncommon",
+   "min_level": 25,
+   "stat": "build_pct",
+   "value": 4,
+   "percent": true,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_021",
+    "GEA_024",
+    "GEA_027",
+    "GEA_030"
+   ],
+   "sockets": 0,
+   "lines": 1,
+   "options": [
+    "speed_pct",
+    "production_pct"
+   ]
+  },
+  {
+   "id": "GEA_019",
+   "name": [
+    "Nanh Lá II",
+    "Leaf Fang II"
+   ],
+   "slot": "attack",
+   "rarity": "Uncommon",
+   "min_level": 10,
+   "stat": "atk",
+   "value": 11,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_022",
+    "GEA_025",
+    "GEA_028"
+   ],
+   "sockets": 0,
+   "lines": 1,
+   "options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ]
+  },
+  {
+   "id": "GEA_020",
+   "name": [
+    "Giáp Sương II",
+    "Mist Armor II"
+   ],
+   "slot": "defense",
+   "rarity": "Uncommon",
+   "min_level": 15,
+   "stat": "hp",
+   "value": 72,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_023",
+    "GEA_026",
+    "GEA_029"
+   ],
+   "sockets": 0,
+   "lines": 1,
+   "options": [
+    "hp_pct",
+    "def_pct"
+   ]
+  },
+  {
+   "id": "GEA_021",
+   "name": [
+    "Bùa Gỗ III",
+    "Wooden Charm III"
+   ],
+   "slot": "support",
+   "rarity": "Rare",
+   "min_level": 25,
+   "stat": "speed",
+   "value": 2,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_033",
+    "GEA_036",
+    "GEA_039"
+   ],
+   "sockets": 1,
+   "lines": 1,
+   "options": [
+    "speed_pct",
+    "production_pct"
+   ]
+  },
+  {
+   "id": "GEA_022",
+   "name": [
+    "Nanh Đá III",
+    "Stone Fang III"
+   ],
+   "slot": "attack",
+   "rarity": "Rare",
+   "min_level": 20,
+   "stat": "atk",
+   "value": 15,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_031",
+    "GEA_034",
+    "GEA_037",
+    "GEA_040"
+   ],
+   "sockets": 1,
+   "lines": 1,
+   "options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ]
+  },
+  {
+   "id": "GEA_023",
+   "name": [
+    "Giáp Đồng III",
+    "Bronze Armor III"
+   ],
+   "slot": "defense",
+   "rarity": "Rare",
+   "min_level": 20,
+   "stat": "def",
+   "value": 12,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_032",
+    "GEA_035",
+    "GEA_038"
+   ],
+   "sockets": 1,
+   "lines": 1,
+   "options": [
+    "hp_pct",
+    "def_pct"
+   ]
+  },
+  {
+   "id": "GEA_024",
+   "name": [
+    "Bùa Bạc III",
+    "Silver Charm III"
+   ],
+   "slot": "support",
+   "rarity": "Rare",
+   "min_level": 25,
+   "stat": "production_pct",
+   "value": 5,
+   "percent": true,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_033",
+    "GEA_036",
+    "GEA_039"
+   ],
+   "sockets": 1,
+   "lines": 1,
+   "options": [
+    "speed_pct",
+    "production_pct"
+   ]
+  },
+  {
+   "id": "GEA_025",
+   "name": [
+    "Nanh Tinh thể III",
+    "Crystal Fang III"
+   ],
+   "slot": "attack",
+   "rarity": "Rare",
+   "min_level": 20,
+   "stat": "atk",
+   "value": 15,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_031",
+    "GEA_034",
+    "GEA_037",
+    "GEA_040"
+   ],
+   "sockets": 1,
+   "lines": 1,
+   "options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ]
+  },
+  {
+   "id": "GEA_026",
+   "name": [
+    "Giáp Cổ III",
+    "Ancient Armor III"
+   ],
+   "slot": "defense",
+   "rarity": "Rare",
+   "min_level": 20,
+   "stat": "hp",
+   "value": 96,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_032",
+    "GEA_035",
+    "GEA_038"
+   ],
+   "sockets": 1,
+   "lines": 1,
+   "options": [
+    "hp_pct",
+    "def_pct"
+   ]
+  },
+  {
+   "id": "GEA_027",
+   "name": [
+    "Bùa Mây III",
+    "Cloud Charm III"
+   ],
+   "slot": "support",
+   "rarity": "Rare",
+   "min_level": 25,
+   "stat": "build_pct",
+   "value": 5,
+   "percent": true,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_033",
+    "GEA_036",
+    "GEA_039"
+   ],
+   "sockets": 1,
+   "lines": 1,
+   "options": [
+    "speed_pct",
+    "production_pct"
+   ]
+  },
+  {
+   "id": "GEA_028",
+   "name": [
+    "Nanh Sóng III",
+    "Wave Fang III"
+   ],
+   "slot": "attack",
+   "rarity": "Rare",
+   "min_level": 20,
+   "stat": "atk",
+   "value": 15,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_031",
+    "GEA_034",
+    "GEA_037",
+    "GEA_040"
+   ],
+   "sockets": 1,
+   "lines": 1,
+   "options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ]
+  },
+  {
+   "id": "GEA_029",
+   "name": [
+    "Giáp Lá III",
+    "Leaf Armor III"
+   ],
+   "slot": "defense",
+   "rarity": "Rare",
+   "min_level": 20,
+   "stat": "def",
+   "value": 12,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_032",
+    "GEA_035",
+    "GEA_038"
+   ],
+   "sockets": 1,
+   "lines": 1,
+   "options": [
+    "hp_pct",
+    "def_pct"
+   ]
+  },
+  {
+   "id": "GEA_030",
+   "name": [
+    "Bùa Sương III",
+    "Mist Charm III"
+   ],
+   "slot": "support",
+   "rarity": "Rare",
+   "min_level": 25,
+   "stat": "speed",
+   "value": 2,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_033",
+    "GEA_036",
+    "GEA_039"
+   ],
+   "sockets": 1,
+   "lines": 1,
+   "options": [
+    "speed_pct",
+    "production_pct"
+   ]
+  },
+  {
+   "id": "GEA_031",
+   "name": [
+    "Nanh Gỗ IV",
+    "Wooden Fang IV"
+   ],
+   "slot": "attack",
+   "rarity": "Epic",
+   "min_level": 30,
+   "stat": "atk",
+   "value": 20,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_041"
+   ],
+   "sockets": 1,
+   "lines": 2,
+   "options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ]
+  },
+  {
+   "id": "GEA_032",
+   "name": [
+    "Giáp Đá IV",
+    "Stone Armor IV"
+   ],
+   "slot": "defense",
+   "rarity": "Epic",
+   "min_level": 30,
+   "stat": "def",
+   "value": 16,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_042"
+   ],
+   "sockets": 1,
+   "lines": 2,
+   "options": [
+    "hp_pct",
+    "def_pct"
+   ]
+  },
+  {
+   "id": "GEA_033",
+   "name": [
+    "Bùa Đồng IV",
+    "Bronze Charm IV"
+   ],
+   "slot": "support",
+   "rarity": "Epic",
+   "min_level": 30,
+   "stat": "speed",
+   "value": 2,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_043"
+   ],
+   "sockets": 1,
+   "lines": 2,
+   "options": [
+    "speed_pct",
+    "production_pct"
+   ]
+  },
+  {
+   "id": "GEA_034",
+   "name": [
+    "Nanh Bạc IV",
+    "Silver Fang IV"
+   ],
+   "slot": "attack",
+   "rarity": "Epic",
+   "min_level": 30,
+   "stat": "atk",
+   "value": 20,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_041"
+   ],
+   "sockets": 1,
+   "lines": 2,
+   "options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ]
+  },
+  {
+   "id": "GEA_035",
+   "name": [
+    "Giáp Tinh thể IV",
+    "Crystal Armor IV"
+   ],
+   "slot": "defense",
+   "rarity": "Epic",
+   "min_level": 30,
+   "stat": "hp",
+   "value": 128,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_042"
+   ],
+   "sockets": 1,
+   "lines": 2,
+   "options": [
+    "hp_pct",
+    "def_pct"
+   ]
+  },
+  {
+   "id": "GEA_036",
+   "name": [
+    "Bùa Cổ IV",
+    "Ancient Charm IV"
+   ],
+   "slot": "support",
+   "rarity": "Epic",
+   "min_level": 30,
+   "stat": "production_pct",
+   "value": 6,
+   "percent": true,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_043"
+   ],
+   "sockets": 1,
+   "lines": 2,
+   "options": [
+    "speed_pct",
+    "production_pct"
+   ]
+  },
+  {
+   "id": "GEA_037",
+   "name": [
+    "Nanh Mây IV",
+    "Cloud Fang IV"
+   ],
+   "slot": "attack",
+   "rarity": "Epic",
+   "min_level": 30,
+   "stat": "atk",
+   "value": 20,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_041"
+   ],
+   "sockets": 1,
+   "lines": 2,
+   "options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ]
+  },
+  {
+   "id": "GEA_038",
+   "name": [
+    "Giáp Sóng IV",
+    "Wave Armor IV"
+   ],
+   "slot": "defense",
+   "rarity": "Epic",
+   "min_level": 30,
+   "stat": "def",
+   "value": 16,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_042"
+   ],
+   "sockets": 1,
+   "lines": 2,
+   "options": [
+    "hp_pct",
+    "def_pct"
+   ]
+  },
+  {
+   "id": "GEA_039",
+   "name": [
+    "Bùa Lá IV",
+    "Leaf Charm IV"
+   ],
+   "slot": "support",
+   "rarity": "Epic",
+   "min_level": 30,
+   "stat": "build_pct",
+   "value": 6,
+   "percent": true,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_043"
+   ],
+   "sockets": 1,
+   "lines": 2,
+   "options": [
+    "speed_pct",
+    "production_pct"
+   ]
+  },
+  {
+   "id": "GEA_040",
+   "name": [
+    "Nanh Sương IV",
+    "Mist Fang IV"
+   ],
+   "slot": "attack",
+   "rarity": "Epic",
+   "min_level": 30,
+   "stat": "atk",
+   "value": 20,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_041"
+   ],
+   "sockets": 1,
+   "lines": 2,
+   "options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ]
+  },
+  {
+   "id": "GEA_041",
+   "name": [
+    "Nanh Cổ đại",
+    "Elder Fang"
+   ],
+   "slot": "attack",
+   "rarity": "Legendary",
+   "min_level": 40,
+   "stat": "atk",
+   "value": 26,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_044"
+   ],
+   "sockets": 2,
+   "lines": 2,
+   "options": [
+    "accuracy_pct",
+    "crit_chance_pct"
+   ]
+  },
+  {
+   "id": "GEA_042",
+   "name": [
+    "Giáp Cổ đại",
+    "Elder Armor"
+   ],
+   "slot": "defense",
+   "rarity": "Legendary",
+   "min_level": 40,
+   "stat": "def",
+   "value": 21,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_045"
+   ],
+   "sockets": 2,
+   "lines": 2,
+   "options": [
+    "hp_pct",
+    "def_pct"
+   ]
+  },
+  {
+   "id": "GEA_043",
+   "name": [
+    "Bùa Cổ đại",
+    "Elder Charm"
+   ],
+   "slot": "support",
+   "rarity": "Legendary",
+   "min_level": 40,
+   "stat": "speed",
+   "value": 3,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_046"
+   ],
+   "sockets": 2,
+   "lines": 2,
+   "options": [
+    "speed_pct",
+    "production_pct"
+   ]
+  },
+  {
+   "id": "GEA_044",
+   "name": [
+    "Nanh Thần thoại",
+    "Mythic Fang"
+   ],
+   "slot": "attack",
+   "rarity": "Mythic",
+   "min_level": 45,
+   "stat": "atk",
+   "value": 33,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_047"
+   ],
+   "sockets": 2,
+   "lines": 3,
+   "options": [
+    "accuracy_pct",
+    "crit_chance_pct",
+    "attack_speed_pct"
+   ]
+  },
+  {
+   "id": "GEA_045",
+   "name": [
+    "Giáp Thần thoại",
+    "Mythic Armor"
+   ],
+   "slot": "defense",
+   "rarity": "Mythic",
+   "min_level": 45,
+   "stat": "def",
+   "value": 27,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_048"
+   ],
+   "sockets": 2,
+   "lines": 3,
+   "options": [
+    "hp_pct",
+    "def_pct",
+    "resist_all_pct"
+   ]
+  },
+  {
+   "id": "GEA_046",
+   "name": [
+    "Bùa Thần thoại",
+    "Mythic Charm"
+   ],
+   "slot": "support",
+   "rarity": "Mythic",
+   "min_level": 45,
+   "stat": "speed",
+   "value": 4,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [
+    "GEA_049"
+   ],
+   "sockets": 2,
+   "lines": 3,
+   "options": [
+    "speed_pct",
+    "production_pct",
+    "energy_recovery_pct"
+   ]
+  },
+  {
+   "id": "GEA_047",
+   "name": [
+    "Nanh Nguyên thủy",
+    "Primordial Fang"
+   ],
+   "slot": "attack",
+   "rarity": "Primordial",
+   "min_level": 50,
+   "stat": "atk",
+   "value": 41,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [],
+   "sockets": 3,
+   "lines": 3,
+   "options": [
+    "accuracy_pct",
+    "crit_chance_pct",
+    "attack_speed_pct"
+   ]
+  },
+  {
+   "id": "GEA_048",
+   "name": [
+    "Giáp Nguyên thủy",
+    "Primordial Armor"
+   ],
+   "slot": "defense",
+   "rarity": "Primordial",
+   "min_level": 50,
+   "stat": "def",
+   "value": 34,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [],
+   "sockets": 3,
+   "lines": 3,
+   "options": [
+    "hp_pct",
+    "def_pct",
+    "resist_all_pct"
+   ]
+  },
+  {
+   "id": "GEA_049",
+   "name": [
+    "Bùa Nguyên thủy",
+    "Primordial Charm"
+   ],
+   "slot": "support",
+   "rarity": "Primordial",
+   "min_level": 50,
+   "stat": "speed",
+   "value": 5,
+   "percent": false,
+   "steps": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    8,
+    8,
+    8,
+    10,
+    10
+   ],
+   "families": [
+    "FAM_001",
+    "FAM_002",
+    "FAM_003",
+    "FAM_004",
+    "FAM_005",
+    "FAM_006"
+   ],
+   "upgrades": [],
+   "sockets": 3,
+   "lines": 3,
+   "options": [
+    "speed_pct",
+    "production_pct",
+    "energy_recovery_pct"
    ]
   }
  ],
@@ -6597,6 +8406,536 @@
    "qty": 1,
    "batch_max": 10,
    "min_hq": 1
+  },
+  {
+   "id": "REC_012",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_012": 4,
+    "ITM_011": 2,
+    "ITM_019": 1
+   },
+   "gold": 350,
+   "item": "",
+   "gear": "GEA_011",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 5,
+   "forge": true,
+   "blueprint": false
+  },
+  {
+   "id": "REC_013",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_013": 4,
+    "ITM_012": 2,
+    "ITM_019": 1
+   },
+   "gold": 350,
+   "item": "",
+   "gear": "GEA_012",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 5,
+   "forge": true,
+   "blueprint": false
+  },
+  {
+   "id": "REC_014",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_010": 4,
+    "ITM_011": 2,
+    "ITM_019": 1
+   },
+   "gold": 350,
+   "item": "",
+   "gear": "GEA_013",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 5,
+   "forge": true,
+   "blueprint": false
+  },
+  {
+   "id": "REC_015",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_011": 4,
+    "ITM_012": 2,
+    "ITM_019": 1
+   },
+   "gold": 350,
+   "item": "",
+   "gear": "GEA_014",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 5,
+   "forge": true,
+   "blueprint": false
+  },
+  {
+   "id": "REC_016",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_012": 4,
+    "ITM_013": 2,
+    "ITM_019": 1
+   },
+   "gold": 350,
+   "item": "",
+   "gear": "GEA_015",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 5,
+   "forge": true,
+   "blueprint": false
+  },
+  {
+   "id": "REC_017",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_013": 4,
+    "ITM_010": 2,
+    "ITM_019": 1
+   },
+   "gold": 350,
+   "item": "",
+   "gear": "GEA_016",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 5,
+   "forge": true,
+   "blueprint": false
+  },
+  {
+   "id": "REC_018",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_010": 4,
+    "ITM_012": 2,
+    "ITM_019": 1
+   },
+   "gold": 350,
+   "item": "",
+   "gear": "GEA_017",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 5,
+   "forge": true,
+   "blueprint": false
+  },
+  {
+   "id": "REC_019",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_011": 4,
+    "ITM_013": 2,
+    "ITM_019": 1
+   },
+   "gold": 350,
+   "item": "",
+   "gear": "GEA_018",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 5,
+   "forge": true,
+   "blueprint": false
+  },
+  {
+   "id": "REC_020",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_012": 4,
+    "ITM_010": 2,
+    "ITM_019": 1
+   },
+   "gold": 350,
+   "item": "",
+   "gear": "GEA_019",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 5,
+   "forge": true,
+   "blueprint": false
+  },
+  {
+   "id": "REC_021",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_013": 4,
+    "ITM_011": 2,
+    "ITM_019": 1
+   },
+   "gold": 350,
+   "item": "",
+   "gear": "GEA_020",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 5,
+   "forge": true,
+   "blueprint": false
+  },
+  {
+   "id": "REC_022",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_010": 6,
+    "ITM_013": 3,
+    "ITM_019": 2,
+    "ITM_018": 1
+   },
+   "gold": 1100,
+   "item": "",
+   "gear": "GEA_021",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 10,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_023",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_011": 6,
+    "ITM_010": 3,
+    "ITM_019": 2,
+    "ITM_018": 1
+   },
+   "gold": 1100,
+   "item": "",
+   "gear": "GEA_022",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 10,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_024",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_012": 6,
+    "ITM_011": 3,
+    "ITM_019": 2,
+    "ITM_018": 1
+   },
+   "gold": 1100,
+   "item": "",
+   "gear": "GEA_023",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 10,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_025",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_013": 6,
+    "ITM_012": 3,
+    "ITM_019": 2,
+    "ITM_018": 1
+   },
+   "gold": 1100,
+   "item": "",
+   "gear": "GEA_024",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 10,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_026",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_010": 6,
+    "ITM_011": 3,
+    "ITM_019": 2,
+    "ITM_018": 1
+   },
+   "gold": 1100,
+   "item": "",
+   "gear": "GEA_025",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 10,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_027",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_011": 6,
+    "ITM_012": 3,
+    "ITM_019": 2,
+    "ITM_018": 1
+   },
+   "gold": 1100,
+   "item": "",
+   "gear": "GEA_026",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 10,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_028",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_012": 6,
+    "ITM_013": 3,
+    "ITM_019": 2,
+    "ITM_018": 1
+   },
+   "gold": 1100,
+   "item": "",
+   "gear": "GEA_027",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 10,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_029",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_013": 6,
+    "ITM_010": 3,
+    "ITM_019": 2,
+    "ITM_018": 1
+   },
+   "gold": 1100,
+   "item": "",
+   "gear": "GEA_028",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 10,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_030",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_010": 6,
+    "ITM_012": 3,
+    "ITM_019": 2,
+    "ITM_018": 1
+   },
+   "gold": 1100,
+   "item": "",
+   "gear": "GEA_029",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 10,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_031",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_011": 6,
+    "ITM_013": 3,
+    "ITM_019": 2,
+    "ITM_018": 1
+   },
+   "gold": 1100,
+   "item": "",
+   "gear": "GEA_030",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 10,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_032",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_012": 9,
+    "ITM_010": 4,
+    "ITM_019": 3,
+    "ITM_018": 2
+   },
+   "gold": 4000,
+   "item": "",
+   "gear": "GEA_031",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 18,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_033",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_013": 9,
+    "ITM_011": 4,
+    "ITM_019": 3,
+    "ITM_018": 2
+   },
+   "gold": 4000,
+   "item": "",
+   "gear": "GEA_032",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 18,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_034",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_010": 9,
+    "ITM_013": 4,
+    "ITM_019": 3,
+    "ITM_018": 2
+   },
+   "gold": 4000,
+   "item": "",
+   "gear": "GEA_033",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 18,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_035",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_011": 9,
+    "ITM_010": 4,
+    "ITM_019": 3,
+    "ITM_018": 2
+   },
+   "gold": 4000,
+   "item": "",
+   "gear": "GEA_034",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 18,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_036",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_012": 9,
+    "ITM_011": 4,
+    "ITM_019": 3,
+    "ITM_018": 2
+   },
+   "gold": 4000,
+   "item": "",
+   "gear": "GEA_035",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 18,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_037",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_013": 9,
+    "ITM_012": 4,
+    "ITM_019": 3,
+    "ITM_018": 2
+   },
+   "gold": 4000,
+   "item": "",
+   "gear": "GEA_036",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 18,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_038",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_010": 9,
+    "ITM_011": 4,
+    "ITM_019": 3,
+    "ITM_018": 2
+   },
+   "gold": 4000,
+   "item": "",
+   "gear": "GEA_037",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 18,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_039",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_011": 9,
+    "ITM_012": 4,
+    "ITM_019": 3,
+    "ITM_018": 2
+   },
+   "gold": 4000,
+   "item": "",
+   "gear": "GEA_038",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 18,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_040",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_012": 9,
+    "ITM_013": 4,
+    "ITM_019": 3,
+    "ITM_018": 2
+   },
+   "gold": 4000,
+   "item": "",
+   "gear": "GEA_039",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 18,
+   "forge": true,
+   "blueprint": true
+  },
+  {
+   "id": "REC_041",
+   "station": "BLD_001",
+   "inputs": {
+    "ITM_013": 9,
+    "ITM_010": 4,
+    "ITM_019": 3,
+    "ITM_018": 2
+   },
+   "gold": 4000,
+   "item": "",
+   "gear": "GEA_040",
+   "qty": 1,
+   "batch_max": 10,
+   "min_hq": 18,
+   "forge": true,
+   "blueprint": true
   }
  ],
  "breeding": [
@@ -8148,6 +10487,27 @@
    ]
   }
  ],
+ "forge": {
+  "weekly": {
+   "id": "P2_WEEKLY_CRAFT",
+   "days": 3,
+   "items": {
+    "ITM_014": 1,
+    "ITM_015": 1,
+    "ITM_016": 1,
+    "ITM_018": 1,
+    "ITM_019": 3
+   }
+  },
+  "blueprint": {
+   "id": "P2_BLUEPRINT",
+   "hq": 5,
+   "wins": 5,
+   "item": "ITM_017",
+   "unlock": "CRAFT_ADVANCED",
+   "unlock_hq": 10
+  }
+ },
  "rules": {
   "evolution": {
    "hq": 5,
@@ -8518,6 +10878,25 @@
     2,
     2,
     3
+   ],
+   "dragon_sockets": [
+    1,
+    1,
+    2,
+    2,
+    3,
+    3,
+    3
+   ],
+   "line_values": [
+    2,
+    3,
+    4
+   ],
+   "line_weights": [
+    60,
+    30,
+    10
    ]
   }
  },

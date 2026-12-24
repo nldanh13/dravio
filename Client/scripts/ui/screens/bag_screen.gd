@@ -111,12 +111,14 @@ func _detail(side: VBoxContainer, state: IslandState, item: Catalog.Item) -> voi
 			side.add_child(use)
 		"skill.learn", "skill.upgrade":
 			side.add_child(UiKit.button(I18n.t("ui.bag.use_on_dragon"), _choose_dragon.bind("skills", item.id), "PrimaryButton"))
-		"gear.enhance":
+		"gear.enhance", "gear.socket":
 			side.add_child(UiKit.button(I18n.t("ui.gear.open"), _choose_dragon.bind("gear", item.id), "PrimaryButton"))
 		"recipe.craft":
 			var recipe: Catalog.Recipe = CraftRules.using_item(item.id)
 			if recipe != null:
 				side.add_child(UiKit.button(I18n.t("ui.bag.use_craft"), Router.open.bind("craft", {"recipe": recipe.id}), "PrimaryButton"))
+		"blueprint.unlock":
+			side.add_child(UiKit.button(I18n.t("ui.bag.use_craft"), Router.open.bind("craft"), "PrimaryButton"))
 		_:
 			side.add_child(UiKit.paragraph(I18n.t("ui.godot.item_later"), "SoftLabel"))
 

@@ -13,6 +13,16 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Trang bị bậc cao
+
+- 30 công thức mới từ Ít gặp tới Sử thi, giá và điều kiện theo `recipes.json`. Mỗi món có 1–3 chỉ số phụ do máy chủ tung một lần; màn Chế tạo ghi rõ các chỉ số có thể ra và tỷ lệ từng mức.
+- Ba món cùng ô, cùng độ hiếm ghép thành một món bậc trên, tới Nguyên thủy. Món chính giữ mã, chỉ số phụ và mức cường hóa cao nhất; ngọc về túi. Không tốn vàng, vì giá trong GCD 1.9 mới là đề xuất.
+- Ngọc công, thủ, sinh lực khảm vào món từ Hiếm trở lên, tháo miễn phí. Số ô có tác dụng còn theo độ hiếm của rồng (D05-Detail §2).
+- Nguồn: quà chế tạo tuần (xong hết việc ngày 3 ngày) và bản vẽ một lần (Nhà chính 5, thắng 5 màn PvE; dùng từ Nhà chính 10).
+- Chỉ số phụ có tác dụng thật trong trận, khi giúp việc và khi hồi năng lượng. Riêng Tốc độ ghi rõ chưa có tác dụng. Chính xác chỉ giúp khi đối thủ biết né.
+- Cờ riêng `DRAVIO_FORGE`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu lên v23 khi đảo có món bậc cao. `--island-p1` nay tắt đủ mọi tính năng sau P1.
+- Chưa làm: phân rã trang bị (chờ quyết định).
+
 ## 24/12/2026 · Bùa có tác dụng thật
 
 - Sửa lỗi: bùa Sản lượng và bùa Tốc độ xây chế tạo được nhưng không làm gì. Giờ rồng đeo bùa giúp công trình hoặc giúp thợ thì được cộng đúng chỉ số của bùa, vẫn trong trần +50% sản xuất và +30% xây (D24.07, D24.15).

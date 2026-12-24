@@ -48,6 +48,11 @@ func _ready() -> void:
 		Router.clear()
 		await _wait(0.3)
 		await _evolve()
+	elif args.size() > 0 and args[0] == "forge":
+		await _wait(1.0)
+		Router.clear()
+		await _wait(0.3)
+		await _forge()
 	elif args.size() > 0 and args[0] == "storm":
 		await _storm()
 	else:
@@ -995,6 +1000,63 @@ func _try_team() -> void:
 
 
 ## Phân tích một gen: chưa nghiên cứu thì bị nhắc, nghiên cứu xong thì trả thức ăn và chờ.
+## Trang bị bậc cao trên bản lưu gieo sẵn: nhận quà, dùng bản vẽ, làm ba nanh Hiếm, khảm, nâng độ hiếm rồi đeo.
+func _forge() -> void:
+	Router.open("craft")
+	await _wait(0.5)
+	await _shot("forge_gifts")
+	await _press(I18n.t("ui.forge.claim"))
+	await _until(func() -> bool: return Session.state.item_count("ITM_014") > 0, "The weekly gift did not arrive")
+	await _wait(0.4)
+	await _press(I18n.t("ui.forge.claim"))
+	await _until(func() -> bool: return Session.state.item_count("ITM_017") > 0, "The blueprint did not arrive")
+	await _wait(0.4)
+	await _press(I18n.t("ui.forge.use"))
+	await _until(func() -> bool: return ForgeRules.has_blueprint(Session.state), "The blueprint was not used")
+	Router.clear()
+	await _wait(0.3)
+	Router.open("craft", {"recipe": "REC_023"})
+	await _wait(0.5)
+	await _shot("forge_recipe")
+	var before: int = Session.state.gear.size()
+	for i: int in 3:
+		await _press(I18n.t("ui.craft.confirm"))
+		await _wait(0.3)
+		await _press_dialog(I18n.t("ui.craft.confirm"))
+		await _until(func() -> bool: return Session.state.gear.size() == before + i + 1, "The fang was not made")
+		await _wait(0.4)
+	var made: GearState = Session.state.gear[before]
+	Router.clear()
+	await _wait(0.3)
+	Router.open("dragon", {"id": Session.state.dragons[0].id, "tab": "gear"})
+	await _wait(0.5)
+	await _press_named("%s +0, %s" % [I18n.name_of(Catalog.p1().gear(made.def_id).name), DragonGearTab.stat_text(Catalog.p1().gear(made.def_id), 0)])
+	await _wait(0.3)
+	await _shot("forge_gear")
+	await _press_named(I18n.t("ui.forge.gem.add"))
+	await _wait(0.3)
+	await _shot("forge_gem")
+	await _press_named(I18n.name_of(Catalog.p1().item("ITM_014").name))
+	await _until(func() -> bool: return Session.state.item_count("ITM_014") == 0, "The gem was not set")
+	await _wait(0.4)
+	await _shot("forge_gem_set")
+	await _press(I18n.t("ui.forge.merge.open"))
+	await _wait(0.3)
+	await _shot("forge_merge")
+	await _press_dialog(I18n.t("ui.forge.merge.open"))
+	await _until(func() -> bool: return Session.state.gear.size() == before + 1, "The three pieces did not become one")
+	await _wait(0.4)
+	if Session.state.item_count("ITM_014") != 1 or Catalog.p1().gear(Session.state.gear[before].def_id).rarity != "Epic":
+		_fail("The new piece should be Epic and the gem back in the bag")
+	await _shot("forge_epic")
+	Router.clear()
+	await _wait(0.3)
+	Router.open("bag")
+	await _wait(0.4)
+	await _shot("forge_bag")
+	Router.clear()
+
+
 func _evolve() -> void:
 	if not EvolutionRules.finished(Session.state, Session.server_now()).is_empty():
 		await _claim_form()
