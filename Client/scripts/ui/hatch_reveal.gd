@@ -39,7 +39,7 @@ func _ready() -> void:
 	_egg = Glyph.of_egg(dragon.species_id, 240)
 	_center(_egg, 240)
 	_egg.pivot_offset = Vector2(120, 220)
-	_portrait = UiKit.portrait(dragon.species_id, dragon.rarity, 250)
+	_portrait = UiKit.dragon(dragon, 250)
 	_center(_portrait, 250)
 	_portrait.pivot_offset = Vector2(125, 125)
 	_info = _make_info(dragon)

@@ -195,7 +195,7 @@ func pick_dragon(title: String, dragons: Array[DragonState], block: Callable, ac
 		for dragon: DragonState in dragons:
 			var reason: String = block.call(dragon)
 			var line: HBoxContainer = UiKit.row(14)
-			line.add_child(UiKit.portrait(dragon.species_id, dragon.rarity, 72))
+			line.add_child(UiKit.dragon(dragon, 72))
 			var info: VBoxContainer = UiKit.column(0)
 			info.alignment = BoxContainer.ALIGNMENT_CENTER
 			info.add_child(UiKit.label(dragon.display_name(I18n.locale), "NumberLabel"))
