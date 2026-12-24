@@ -429,6 +429,7 @@ func _specialize() -> void:
 	await _move_farm(farm)
 	await _help_farm(farm)
 	await _help_builders()
+	await _say_goodbye()
 	Session.send(ResearchRules.START, "", "slot=0&tech=TEC_018&level=1")
 	await _until(func() -> bool: return not ResearchRules.slots(Session.state)[0].is_idle(), "Research did not start")
 	before = Session.state.balance("gold")
@@ -570,6 +571,9 @@ func _help_farm(farm: BuildingState) -> void:
 	Router.open("dragon", {"id": dragon.id})
 	await _wait(0.6)
 	await _shot("work_profile")
+	await _press(I18n.t("ui.dprof.more"))
+	await _wait(0.3)
+	await _shot("more")
 	await _press(I18n.t("ui.rename.open"))
 	await _wait(0.4)
 	var field: LineEdit = _find(func(node: Node) -> bool: return node is LineEdit and (node as LineEdit).is_visible_in_tree())
@@ -601,6 +605,64 @@ func _help_farm(farm: BuildingState) -> void:
 	Session.send(WorkRules.REST, "", WorkRules.payload(farm.id))
 	await _until(func() -> bool: return Session.state.work_posts.is_empty(), "The farm did not let the dragon go")
 	Router.clear()
+
+
+## Thả một con rồng: nhả nút sớm thì chưa thả, giữ đủ hai giây mới thả. Rồi chọn con khác làm rồng đại diện.
+func _say_goodbye() -> void:
+	Router.clear()
+	await _wait(0.3)
+	var state: IslandState = Session.state
+	var free: Array[DragonState] = state.dragons.filter(func(dragon: DragonState) -> bool: return RosterRules.release_block(state, dragon).is_empty())
+	if free.is_empty():
+		_fail("No dragon can be released")
+		return
+	var leaving: DragonState = free.back()
+	var food: int = state.balance("food") + RosterRules.release_reward(state, leaving)["food"]
+	await _open_more(leaving.id)
+	await _press(I18n.t("ui.release.open"))
+	await _wait(0.3)
+	await _shot("release")
+	var button: Button = _find(func(node: Node) -> bool: return node is HoldButton)
+	var at: Vector2 = button.get_global_rect().get_center()
+	_touch(0, at, true)
+	await _wait(1.0)
+	await _shot("release_hold")
+	_touch(0, at, false)
+	await _wait(1.4)
+	if Session.state.dragon(leaving.id) == null:
+		_fail("The dragon left although the button was let go early")
+		return
+	_touch(0, at, true)
+	await _until(func() -> bool: return Session.state.dragon(leaving.id) == null, "The dragon was not released")
+	_touch(0, at, false)
+	if Session.state.balance("food") < food:
+		_fail("The promised food did not arrive")
+	await _wait(0.5)
+	await _shot("released")
+	if Router.current() == "dragon":
+		_fail("The profile of a released dragon stayed open")
+
+	var next: DragonState = Session.state.dragons.back()
+	await _open_more(next.id)
+	if RosterRules.representative(Session.state) == next.id:
+		return
+	await _press(I18n.t("ui.represent.set"))
+	await _until(func() -> bool: return RosterRules.representative(Session.state) == next.id, "The representative did not change")
+	await _wait(0.4)
+	await _shot("represented")
+	await _open_more(Session.state.dragons[0].id)
+	await _shot("represent_wait")
+	if _find(_is_button.bind(I18n.t("ui.represent.set"))) != null:
+		_fail("The representative can change only once a day")
+	Router.clear()
+
+
+func _open_more(id: String) -> void:
+	Router.clear()
+	Router.open("dragon", {"id": id})
+	await _wait(0.6)
+	await _press(I18n.t("ui.dprof.more"))
+	await _wait(0.3)
 
 
 ## Rồng giúp thợ nâng Nhà chính: giờ xong đúng như màn đã hứa, gọi về thì thợ làm tiếp.

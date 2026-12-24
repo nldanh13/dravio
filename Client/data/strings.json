@@ -2519,6 +2519,10 @@
   "Thu gọn",
   "Simple view"
  ],
+ "ui.dprof.more": [
+  "Khác",
+  "More"
+ ],
  "ui.dprof.sk.manage": [
   "Quản lý kỹ năng",
   "Manage skills"
@@ -4535,6 +4539,42 @@
   "Đã nhận thưởng nhiệm vụ",
   "Quest rewards received"
  ],
+ "ui.release.final": [
+  "Thả rồi không gọi về được.",
+  "This cannot be undone."
+ ],
+ "ui.release.hold": [
+  "Nhấn giữ để thả",
+  "Hold to release"
+ ],
+ "ui.release.keeps": [
+  "Sách rồng và phả hệ vẫn giữ, trang bị đang mặc về túi. Kim cương, tinh hoa và sách kỹ năng đã dùng không hoàn lại.",
+  "The Dragon Book and family tree remember it, and its gear goes back to the bag. Diamonds, essence and skill books already used are not returned."
+ ],
+ "ui.release.no_reward": [
+  "Hôm nay đã thả {n} rồng nên không nhận thêm gì.",
+  "You released {n} dragons today, so there is no reward."
+ ],
+ "ui.release.open": [
+  "Thả về tự nhiên",
+  "Release to the wild"
+ ],
+ "ui.release.rep": [
+  "Đổi rồng đại diện trước đã",
+  "Choose another representative first"
+ ],
+ "ui.release.starter": [
+  "Người bạn đầu tiên luôn ở lại với bạn",
+  "Your first friend always stays"
+ ],
+ "ui.release.stay": [
+  "Để ở lại",
+  "Let it stay"
+ ],
+ "ui.release.title": [
+  "Thả {name} về tự nhiên?",
+  "Release {name} to the wild?"
+ ],
  "ui.remind.body": [
   "Liên kết để giữ đảo và rồng khi đổi máy",
   "Link to keep your island and dragons when you change devices"
@@ -4606,6 +4646,26 @@
  "ui.replay.skip": [
   "Bỏ qua",
   "Skip"
+ ],
+ "ui.represent.chip": [
+  "Rồng đại diện",
+  "Representative"
+ ],
+ "ui.represent.is": [
+  "Đang là rồng đại diện của bạn",
+  "Already your representative"
+ ],
+ "ui.represent.preserved": [
+  "Chỉ chọn được rồng đang ở trên đảo",
+  "Only a dragon on the island can be chosen"
+ ],
+ "ui.represent.set": [
+  "Đặt làm rồng đại diện",
+  "Make representative"
+ ],
+ "ui.represent.wait": [
+  "Đổi lại được sau {t}",
+  "Can change again in {t}"
  ],
  "ui.research.branch.combat": [
   "Chiến đấu",

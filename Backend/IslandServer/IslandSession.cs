@@ -142,8 +142,9 @@ namespace Dravio.IslandServer
                         q.Endpoint.StartsWith("core.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal) ||
                         q.Endpoint is IslandLayout.MoveEndpoint or DragonNames.Endpoint or FreeFinish.BuildEndpoint or Specializations.Endpoint or Specializations.CancelEndpoint ||
-                        Workforce.Handles(q.Endpoint) || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
+                        Workforce.Handles(q.Endpoint) || DragonHerd.Handles(q.Endpoint) || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
                     {
+                        var gains = new Dictionary<string, long>();
                         string error = q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal)
                             ? _island.Research.Execute(_island, q.Endpoint, q.Payload, _now)
                             : q.Endpoint == IslandLayout.MoveEndpoint
@@ -152,6 +153,8 @@ namespace Dravio.IslandServer
                             ? DragonNames.Rename(_island, q.Target, q.Payload)
                             : q.Endpoint == FreeFinish.BuildEndpoint
                             ? FreeFinish.Execute(_island, q.Target, _now)
+                            : DragonHerd.Handles(q.Endpoint)
+                            ? DragonHerd.Execute(_island, q.Endpoint, q.Target, _now, gains)
                             : Workforce.Handles(q.Endpoint)
                             ? _island.Work.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
                             : q.Endpoint is Specializations.Endpoint or Specializations.CancelEndpoint
@@ -164,6 +167,7 @@ namespace Dravio.IslandServer
                         receipt = error == null
                             ? new FakeReceipt { RequestId = q.Id, Accepted = true, SettledAt = _now }
                             : Reject(q, error);
+                        foreach (var (res, amount) in gains) receipt.BalanceDelta[res] = amount;
                         if (error == null && q.Endpoint == FreeFinish.BuildEndpoint)
                         {
                             Settle(engine, _now, settled);

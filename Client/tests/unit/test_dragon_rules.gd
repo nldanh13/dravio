@@ -220,6 +220,24 @@ func test_roster() -> void:
 	equal(RosterRules.payload(state, dragon, "active", "X"), "dragon_id=DRG_A2&destination=active&expected_revision=%d&swap_dragon_id=X" % state.revision)
 
 
+func test_release() -> void:
+	var state: IslandState = _state()
+	equal(RosterRules.release_block(state, state.dragon("DRG_A4")), "ui.release.rep")
+	equal(RosterRules.release_block(state, state.dragon("DRG_A1")), "ui.reason.roster_busy")
+	var dragon: DragonState = state.dragon("DRG_A2")
+	equal(RosterRules.release_block(state, dragon), "")
+	# Ví dụ của S32 §2.8: trưởng thành, cấp 20, thời đại III.
+	state.account.hq_level = 10
+	dragon.age = DragonState.Age.ADULT
+	dragon.level = 20
+	equal(RosterRules.release_reward(state, dragon), {"food": 1800, "gold": 900})
+	state.quests.daily["dragon_release"] = RosterRules.REWARDED_PER_DAY
+	equal(RosterRules.release_reward(state, dragon).size(), 0)
+	equal(RosterRules.represent_wait(state, NOW), 0)
+	state.quests.lifetime["representative_changed_at"] = NOW - 60
+	equal(RosterRules.represent_wait(state, NOW), RosterRules.REPRESENT_WAIT - 60)
+
+
 func test_number_text() -> void:
 	equal([I18n.duration(45), I18n.duration(300), I18n.duration(330), I18n.duration(7200)], ["45s", "5p", "5p 30s", "2g 0p"])
 	equal([I18n.decimal(1.5), I18n.decimal(10.0), I18n.decimal(1.65)], ["1,5", "10", "1,65"])
