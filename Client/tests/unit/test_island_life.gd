@@ -47,6 +47,32 @@ func test_paths_go_around_buildings_and_prefer_roads() -> void:
 			from = stop
 
 
+func test_crowded_worksite_fills_each_open_cell_once() -> void:
+	# Công trình 2×2 có 12 ô xung quanh. Lấp dần để thử cả khi chỉ còn ba ô.
+	var paths: IslandPaths = IslandPaths.new()
+	paths._land = Rect2i(0, 0, 4, 4)
+	var site: Rect2i = Rect2i(1, 1, 2, 2)
+	paths._footprints["site"] = site
+	var ring: Array[Vector2i] = []
+	for x: int in 4:
+		for y: int in 4:
+			if not site.has_point(Vector2i(x, y)):
+				ring.append(Vector2i(x, y))
+	for remaining: int in range(ring.size(), -1, -1):
+		var used: Dictionary[Vector2i, bool] = {}
+		for order: int in remaining:
+			var spot: Vector3 = paths.post("site", order)
+			if spot == Vector3.INF:
+				continue
+			var cell: Vector2i = IslandPaths.cell_of(spot)
+			check(ring.has(cell) and paths.is_free(cell), "worker outside the available ring")
+			used[cell] = true
+		equal(used.size(), remaining, "distinct posts with %d spaces" % remaining)
+		equal(paths.post("site", remaining), Vector3.INF, "no space left with %d posts" % remaining)
+		if remaining > 0:
+			paths._solid[ring[remaining - 1]] = true
+
+
 ## Hướng dẫn và giảm chuyển động: rồng đứng đúng chỗ, không đi lung tung.
 func test_working_dragon_stands_at_its_post_without_motion() -> void:
 	var before: bool = Settings.reduced_motion

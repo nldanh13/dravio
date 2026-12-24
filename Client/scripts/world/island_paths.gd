@@ -80,9 +80,9 @@ func route(from: Vector3, to: Vector3) -> PackedVector3Array:
 	return out
 
 
-## Chỗ đứng làm việc thứ [param order] quanh công trình, phía camera trước. Vector3.INF nếu quanh đó kín hết.
+## Chỗ đứng làm việc thứ [param order] quanh công trình, phía camera trước. Vector3.INF nếu hết chỗ trống.
 func post(building_id: String, order: int) -> Vector3:
-	if not _footprints.has(building_id):
+	if order < 0 or not _footprints.has(building_id):
 		return Vector3.INF
 	var area: Rect2i = _footprints[building_id]
 	var ring: Array[Vector2i] = []
@@ -90,7 +90,7 @@ func post(building_id: String, order: int) -> Vector3:
 		for y: int in range(area.position.y - 1, area.end.y + 1):
 			if not area.has_point(Vector2i(x, y)) and is_free(Vector2i(x, y)):
 				ring.append(Vector2i(x, y))
-	if ring.is_empty():
+	if order >= ring.size():
 		return Vector3.INF
 	# Camera nhìn từ góc x nhỏ, y nhỏ; đứng giữa cạnh trước để không khuất và không che biển tên.
 	var front: Vector2 = Vector2(area.position) + Vector2(area.size.x * 0.3, -1)
@@ -98,7 +98,10 @@ func post(building_id: String, order: int) -> Vector3:
 		var da: float = front.distance_squared_to(Vector2(a))
 		var db: float = front.distance_squared_to(Vector2(b))
 		return da < db if da != db else a < b)
-	return RoadView.middle(ring[mini(order * 2, ring.size() - 1)])
+	# Đứng cách ô trước (0, 2, 4…), sau đó lấp các khoảng trống (1, 3, 5…).
+	var spaced: int = (ring.size() + 1) / 2
+	var index: int = order * 2 if order < spaced else (order - spaced) * 2 + 1
+	return RoadView.middle(ring[index])
 
 
 ## Hướng quay mặt vào giữa công trình.
