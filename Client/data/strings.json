@@ -5835,6 +5835,10 @@
   "Mục tiêu: {t}",
   "Target: {t}"
  ],
+ "ui.prep.tactics_title": [
+  "Rồng nhắm vào ai?",
+  "Who should they target?"
+ ],
  "ui.prep.training": [
   "Kỹ năng trong đội",
   "Squad skills"

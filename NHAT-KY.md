@@ -13,6 +13,14 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Xếp đội dễ hơn
+
+- Màn chuẩn bị trận (S41): hàng rồng xếp con ra trận được lên trước, có bộ lọc theo nguyên tố và theo khắc chế.
+- Kéo ô sang ô để đổi chỗ, kéo ra hàng rồng để cho nghỉ. Ô có mũi tên khắc chế, và phần trăm sức khỏe khi chưa đầy.
+- Chạm rồng mờ thì thấy lý do; con đang giúp công trình có nút Gọi về ngay tại đó.
+- Nút Mục tiêu mở bảng bốn lựa chọn kèm giải thích, thay vì bấm để xoay vòng.
+- Còn thiếu: phản ứng nguyên tố (engine trận chưa áp dụng), thứ tự kỹ năng từng rồng.
+
 ## 24/12/2026 · Túi đồ dẫn đường
 
 - Thẻ công trình đang xây có nút Tăng tốc: mở thẳng hộp dùng cho đúng việc đó, chọn sẵn món lớn nhất mà không phí (S23, S52 §4). Nút chỉ hiện khi trong túi có tăng tốc.

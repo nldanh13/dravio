@@ -63,6 +63,11 @@ func _ready() -> void:
 		Router.clear()
 		await _wait(0.3)
 		await _herd()
+	elif args.size() > 0 and args[0] == "team":
+		await _wait(1.0)
+		Router.clear()
+		await _wait(0.3)
+		await _team()
 	elif args.size() > 0 and args[0] == "grow":
 		await _wait(1.0)
 		Router.clear()
@@ -1262,6 +1267,57 @@ func _herd() -> void:
 	await _press(I18n.t("ui.dlist.clear"))
 	filter.sort = "level"
 	Router.clear()
+
+
+## Xếp đội từ một đàn đông: lọc nguyên tố, kéo ô để đổi chỗ, kéo ra để cho nghỉ, gọi về con đang làm việc.
+func _team() -> void:
+	PvePrepScreen.open_for("PVE_001")
+	await _wait(0.6)
+	var screen: PvePrepScreen = _find(func(node: Node) -> bool: return node is PvePrepScreen)
+	await _shot("team")
+	var element: String = Session.state.dragon(screen._lineup[0]).element
+	await _press_far(I18n.t("element." + element))
+	await _wait(0.2)
+	await _shot("team_filter")
+	if screen._pick != element:
+		_fail("The element filter was not applied")
+	await _press_far(I18n.t("element." + element))
+	var first: String = screen._lineup[0]
+	var second: String = screen._lineup[1]
+	await _drag(_slot_at(1), _slot_at(2))
+	if screen._lineup[0] != second or screen._lineup[1] != first:
+		_fail("Dragging a slot did not swap it")
+	await _drag(_slot_at(1), screen._scrolls["roster"].get_global_rect().get_center())
+	if not screen._lineup[0].is_empty():
+		_fail("Dragging a dragon out did not free its slot")
+	await _wait(0.2)
+	await _shot("team_dragged")
+	var helper: DragonState = null
+	for dragon: DragonState in Session.state.dragons:
+		if WorkRules.can_recall(dragon):
+			helper = dragon
+	await _press_far("%s, %s" % [helper.display_name(I18n.locale), I18n.t("ui.prep.reason.busy")])
+	await _wait(0.4)
+	await _shot("team_busy")
+	await _press_dialog(I18n.t("ui.work.recall"))
+	await _until(func() -> bool: return PveRules.blocked_key(Session.state.dragon(helper.id), Session.server_now()).is_empty(), "The helper did not come back")
+	await _wait(0.3)
+	if screen._dialog != null:
+		_fail("The reason stayed after the dragon came back")
+	await _press(I18n.t("ui.prep.tactics", {"t": I18n.t("ui.prep.tactic." + screen._tactics)}))
+	await _wait(0.4)
+	await _shot("team_tactics")
+	await _press_named(I18n.t("ui.prep.tactic.lowest_hp"))
+	if screen._tactics != "lowest_hp":
+		_fail("The target was not chosen")
+	await _wait(0.2)
+	await _shot("team_ready")
+	Router.clear()
+
+
+func _slot_at(number: int) -> Vector2:
+	var name_start: String = I18n.t("ui.result.report.slot", {"n": str(number)})
+	return (_find(func(node: Node) -> bool: return node is Button and (node as Button).accessibility_name.begins_with(name_start)) as Button).get_global_rect().get_center()
 
 
 ## Túi gieo sẵn tăng tốc và nguyên liệu: tăng tốc thẳng từ thẻ công trình, rồi lần theo nguồn kiếm.
