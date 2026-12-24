@@ -262,6 +262,13 @@ func test_every_choice_can_be_picked() -> void:
 		_check_window(bag, "bag " + id)
 	bag._show_scrolls(true)
 	_check_window(bag, "scrolls")
+	for query: String in ["a", "zzz"]:
+		bag._search(query)
+		_check_window(bag, "search " + query)
+	bag.open_dialog(bag._draw_search)
+	_check_window(bag, "search dialog")
+	bag.close_dialog()
+	bag._search("")
 	bag._open_speedup(Catalog.p1().item("ITM_003"))
 	_check_window(bag, "speedup")
 	check(bag.close_dialog(), "the dialog closes first")

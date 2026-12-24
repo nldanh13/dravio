@@ -36,6 +36,25 @@ static func view(dragons: Array[DragonState], filter: Filter) -> Array[DragonSta
 	return out
 
 
+## Chuyện mới của đàn giữa hai bản đảo: rồng lớn lên, trứng lai về kho, tiến hóa tới giờ nhận.
+static func news(before: IslandState, after: IslandState) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for dragon: DragonState in after.dragons:
+		var old: DragonState = before.dragon(dragon.id)
+		if old != null and dragon.age > old.age:
+			out.append(I18n.t("ui.growth.ready", {"name": dragon.display_name(I18n.locale), "age": I18n.t(dragon.age_key())}))
+	for item: EvolutionRules.Running in after.evolution_ready:
+		var dragon: DragonState = after.dragon(item.dragon)
+		if dragon != null and not before.evolution_ready.any(func(old: EvolutionRules.Running) -> bool: return old.dragon == item.dragon):
+			out.append(I18n.t("ui.evo.ready_for", {"name": dragon.display_name(I18n.locale)}))
+	var laid: int = 0
+	for job: JobState in before.jobs_of(JobState.Kind.BREED):
+		laid += int(not after.jobs.any(func(other: JobState) -> bool: return other.id == job.id))
+	if laid > 0 and after.eggs.size() > before.eggs.size():
+		out.append(I18n.t("ui.breed.new_egg"))
+	return out
+
+
 static func is_hungry(dragon: DragonState) -> bool:
 	return dragon.satiety < MoodRules.HUNGRY
 

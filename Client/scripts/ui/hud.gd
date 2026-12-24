@@ -7,6 +7,9 @@ const RESOURCES: Array[String] = ["gold", "food", "wood", "stone", "crystal", "d
 const BAG_HQ: int = 2
 const CODEX_HQ: int = 3
 const CRYSTAL_HQ: int = 10
+const FLIGHT_TIME: float = 0.5
+const FLIGHT_STEP: float = 0.06
+const FLIGHT_SIZE: float = 40.0
 
 var _name: Label
 var _level: Label
@@ -181,6 +184,25 @@ func _count(id: String, amount: int) -> void:
 	if amount > _balances.get(id, amount):
 		Juice.bump(_cells[id])
 	_balances[id] = amount
+
+
+## Hàng vừa thu bay từ công trình về ô tài nguyên của nó (S20 §8).
+func fly(id: String, from: Vector2, order: int) -> void:
+	if Settings.reduced_motion or not is_visible_in_tree() or not _cells[id].visible:
+		return
+	var icon: TextureRect = UiKit.image(Art.resource_icon(id), FLIGHT_SIZE)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(icon)
+	icon.size = Vector2.ONE * FLIGHT_SIZE
+	icon.global_position = from - icon.size / 2
+	var goal: Vector2 = _cells[id].global_position + Vector2(FLIGHT_SIZE, _cells[id].size.y) / 2 - icon.size / 2
+	var start: Vector2 = icon.global_position
+	var bend: Vector2 = Vector2(start.x, goal.y).lerp(start, 0.25)
+	var tween: Tween = icon.create_tween()
+	tween.tween_interval(order * FLIGHT_STEP)
+	tween.tween_method(func(at: float) -> void: icon.global_position = start.lerp(bend, at).lerp(bend.lerp(goal, at), at), 0.0, 1.0, FLIGHT_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tween.tween_callback(Juice.bump.bind(_cells[id]))
+	tween.tween_callback(icon.queue_free)
 
 
 ## Ẩn mục tiêu và điều hướng khi thẻ dưới đang mở.
