@@ -9,7 +9,7 @@ namespace Dravio.Domain.Presenters
 {
     /// <summary>
     /// Kỹ năng của một rồng (S34, H04 §5, D10-Detail). Học tức thời 100% và không tự trang bị; đổi ô miễn phí, gửi cả danh sách ô mới;
-    /// nâng cấp tốn sách cố định. Không gợi ý, không tự trang bị, không preset (D10.29–30).
+    /// nâng cấp tốn sách cố định. Không gợi ý, không tự trang bị; hai bộ lưu sẵn nằm ở SkillTemplates (D10.29–30).
     /// </summary>
     public static class SkillsPresenter
     {
