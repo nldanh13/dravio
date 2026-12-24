@@ -23,6 +23,30 @@ namespace Dravio.Tests
             return s;
         }
 
+        [TestCase(3600, "age=Baby&food=2", 2)]
+        [TestCase(4860, "age=Juvenile&food=4", 4)]
+        public void Manual_feed_rechecks_the_displayed_quote_after_hunger_or_growth(int delay, string fresh, int food)
+        {
+            var s = Island(out var d, satiety: 99);
+            s.Balances["food"] = 100;
+            var rules = P1Rules.Default;
+            var server = new FakeServer(s, rules, () => Now + delay);
+            string shown = DragonPresenter.GrowthFeedQuote(d, rules);
+            Assert.AreEqual("age=Baby&food=1", shown);
+            var stale = server.Resolve("first", "UI_dragon_profile_feed", d.Id, shown);
+            Assert.False(stale.Accepted);
+            Assert.AreEqual("PREVIEW_EXPIRED", stale.ErrorCode);
+            Assert.IsEmpty(stale.BalanceDelta);
+            Assert.AreEqual(100, s.Balance("food"));
+            Assert.AreEqual(fresh, DragonPresenter.GrowthFeedQuote(d, rules));
+            var accepted = server.Resolve("second", "UI_dragon_profile_feed", d.Id, fresh);
+            Assert.True(accepted.Accepted);
+            FakeServer.Apply(s, accepted);
+            Assert.AreEqual(100 - food, s.Balance("food"));
+            Assert.AreEqual(100, d.Satiety);
+            Assert.AreSame(accepted, server.Resolve("second", "UI_dragon_profile_feed", d.Id, fresh));
+        }
+
         [Test]
         public void Research_slows_hunger_and_speeds_rest_without_losing_short_ticks()
         {

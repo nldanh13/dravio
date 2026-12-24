@@ -67,6 +67,19 @@ func test_manual_feed_cost_by_age() -> void:
 		equal(FeedRules.manual_block(state, dragon), "", dragon.age_key())
 
 
+func test_feed_action_keeps_the_quote_from_when_the_button_was_drawn() -> void:
+	var dragon: DragonState = DragonState.new()
+	dragon.id = "young"
+	dragon.satiety = 99
+	var first: Callable = FeedRules.manual_action(dragon)
+	dragon.age = DragonState.Age.JUVENILE
+	dragon.satiety = 98
+	equal(first.get_bound_arguments(), ["UI_dragon_profile_feed", "young", "age=Baby&food=1"], "original quote")
+	equal(FeedRules.manual_action(dragon).get_bound_arguments()[2], "age=Juvenile&food=4", "after growth")
+	dragon.age = DragonState.Age.ADULT
+	equal(FeedRules.manual_action(dragon).get_bound_arguments()[2], "age=Adult&food=6", "adult")
+
+
 func test_feed_all_is_blocked_with_an_empty_pantry() -> void:
 	var state: IslandState = _state()
 	for dragon: DragonState in state.dragons:

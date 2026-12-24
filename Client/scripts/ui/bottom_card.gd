@@ -253,7 +253,7 @@ static func feed_button(state: IslandState, dragon: DragonState, compact: bool =
 		caption += " · " + I18n.number(dragon.feed_cost())
 	elif not compact and reason == "ui.reason.no_food":
 		caption += "\n%s/%s" % [I18n.number(state.balance("food")), I18n.number(dragon.feed_cost())]
-	var feed: Button = UiKit.button(caption, Session.send.bind("UI_dragon_profile_feed", dragon.id, ""), "" if compact else "PrimaryButton")
+	var feed: Button = UiKit.button(caption, FeedRules.manual_action(dragon), "" if compact else "PrimaryButton")
 	feed.disabled = not reason.is_empty()
 	return feed
 

@@ -24,6 +24,13 @@ static func manual_block(state: IslandState, dragon: DragonState) -> String:
 	return "ui.reason.no_food" if state.balance("food") < dragon.feed_cost() else ""
 
 
+## Giữ báo giá lúc vẽ nút, kể cả khi gửi lại sau khi rồng đã lớn (DragonPresenter.GrowthFeedQuote).
+static func manual_action(dragon: DragonState) -> Callable:
+	var age: String = ["Baby", "Juvenile", "Adult"][dragon.age]
+	var quote: String = "age=%s&food=%d" % [age, dragon.feed_cost()]
+	return Session.send.bind("UI_dragon_profile_feed", dragon.id, quote)
+
+
 static func payload(enabled: bool, below: int, to: int) -> String:
 	return "enabled=%d&below=%d&to=%d" % [int(enabled), below, to]
 
