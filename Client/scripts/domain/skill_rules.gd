@@ -11,8 +11,17 @@ const BOOK: String = "ITM_001"
 const BOOKS: Array[int] = [1, 2, 3, 5]
 ## Thợ khéo chỉ giúp nâng cấp, không giúp xây mới.
 const UPGRADES_ONLY: String = "SKL_047"
+## Nhóm kỹ năng để chọn hình cuộn; hiệu ứng không có ở đây là phòng thủ.
+const GROUPS: Dictionary[String, String] = {
+	"attack": "attack", "attack_pct": "attack", "attack_speed_pct": "attack", "atk_buff_pct": "attack", "accuracy_pct": "attack", "reflect_damage_pct": "attack",
+	"heal_max_hp_pct": "heal", "hp_pct": "heal", "slow_duration": "slow", "production_bonus_pct": "work", "build_bonus_pct": "work",
+}
 ## Hiệu ứng máy chủ chưa áp dụng; phải nói rõ trước khi người chơi tốn cuộn hoặc sách.
 const NOT_APPLIED: Array[String] = ["slow_duration", "accuracy_pct"]
+
+
+static func group(def: Catalog.Skill) -> String:
+	return GROUPS.get(def.effect, "guard")
 
 
 static func learned_max() -> int:

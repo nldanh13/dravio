@@ -37,7 +37,7 @@ func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: 
 		var go: Button = null
 		if state.account.hq_level >= TodoRules.PVE_HQ:
 			go = UiKit.button(I18n.t("ui.gear.go_pve"), Router.open.bind("pve"))
-		main.add_child(UiKit.empty(Glyph.of_gear(_slot, "Common", 96), I18n.t("ui.gear.empty") if state.gear.is_empty() else I18n.t("ui.gear.empty_list"), go))
+		main.add_child(UiKit.empty(Glyph.of_slot(_slot, 96), I18n.t("ui.gear.empty") if state.gear.is_empty() else I18n.t("ui.gear.empty_list"), go))
 		return
 	var list: VBoxContainer = UiKit.column(8)
 	for item: GearState in items:
@@ -61,7 +61,7 @@ func _slot_cell(dragon: DragonState, state: IslandState, slot: String) -> Contro
 		caption = I18n.t("ui.gear.slot_locked", {"n": str(level)})
 	elif worn != null:
 		var def: Catalog.Gear = Catalog.p1().gear(worn.def_id)
-		content.add_child(Glyph.of_gear(def.slot, def.rarity, 44))
+		content.add_child(UiKit.gear(def, 44))
 		caption = "+%d" % worn.enhance
 	else:
 		content.add_child(Glyph.new("plus", Palette.WOOD, 44))
@@ -74,7 +74,7 @@ func _slot_cell(dragon: DragonState, state: IslandState, slot: String) -> Contro
 func _card(dragon: DragonState, state: IslandState, item: GearState, chosen: bool) -> Control:
 	var def: Catalog.Gear = Catalog.p1().gear(item.def_id)
 	var line: HBoxContainer = UiKit.row(10)
-	line.add_child(Glyph.of_gear(def.slot, def.rarity, 44))
+	line.add_child(UiKit.gear(def, 44))
 	var title: Label = UiKit.trimmed(UiKit.label("%s +%d" % [I18n.name_of(def.name), item.enhance], "NumberLabel"), 120)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(title)
@@ -92,7 +92,7 @@ func _card(dragon: DragonState, state: IslandState, item: GearState, chosen: boo
 func _detail(side: VBoxContainer, dragon: DragonState, state: IslandState, item: GearState) -> void:
 	var def: Catalog.Gear = Catalog.p1().gear(item.def_id)
 	var info: VBoxContainer = UiKit.column(8)
-	info.add_child(Glyph.of_gear(def.slot, def.rarity, 64))
+	info.add_child(UiKit.gear(def, 64))
 	info.add_child(UiKit.label("%s +%d" % [I18n.name_of(def.name), item.enhance], "HeadingLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	var rarity: Label = UiKit.rarity(def.rarity)
 	rarity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -144,7 +144,7 @@ func _draw_enhance(column: VBoxContainer, gear_id: String) -> void:
 	cost.add_child(UiKit.amounts(gold, state))
 	var stones: int = GearRules.stone_cost(target)
 	var have: int = state.item_count(GearRules.stone_id())
-	cost.add_child(Glyph.new("gem", Color("3f8f98"), 32))
+	cost.add_child(UiKit.item(Catalog.p1().item(GearRules.stone_id()), 32))
 	cost.add_child(UiKit.label(I18n.number(stones), "NumberLabel" if have >= stones else "ErrorLabel"))
 	column.add_child(cost)
 	var chance: int = GearRules.chance(target, item.fails)
