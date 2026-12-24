@@ -235,6 +235,40 @@ func test_land() -> void:
 	check(LandRules.next(state) == null and not LandRules.has_sign(state), "never a fifth time")
 
 
+func test_genes() -> void:
+	var state: IslandState = IslandState.new()
+	state.genome_enabled = true
+	state.account.hq_level = 1
+	var dragon: DragonState = DragonState.new()
+	dragon.id = "a"
+	dragon.species_id = "DRG_001"
+	dragon.age = DragonState.Age.ADULT
+	dragon.satiety = 100
+	equal(range(11).map(func(points: int) -> int: return GeneRules.stars(points)), [1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5], "stars")
+	var species: Catalog.Species = Catalog.p1().species("DRG_001")
+	equal(GeneRules.work_stars(dragon, "production"), species.work, "stars of the species")
+	check(not GeneRules.is_guess(dragon, "production", state), "only a bred dragon has a secret")
+	dragon.parent_ids = ["x", "y"]
+	check(GeneRules.is_guess(dragon, "production", state), "a guess")
+	dragon.known_genes = {"production": "10", "horn": "standard", "tail": "variant", "base_color": "palette_a"}
+	check(not GeneRules.is_guess(dragon, "production", state), "known")
+	equal(WorkRules.bonus(dragon), 5000, "works with its own stars")
+	var unknown: PackedStringArray = GeneRules.unknown(dragon)
+	check(unknown.has("hp") and unknown.has("horn:2"), "to find")
+	check(not unknown.has("production") and not unknown.has("tail:2") and not unknown.has("base_color:2"), "nothing to find")
+	equal(GeneRules.level_of(unknown[-1]), 2, "hidden genes come last")
+	equal(GeneRules.cost("hp", state), {"food": 200} as Dictionary[String, int], "price")
+	equal(GeneRules.cost("horn:2", state), {"food": 400} as Dictionary[String, int], "price of a hidden gene")
+	equal(GeneRules.error(dragon, "hp", state), "FEATURE_LOCKED", "research first")
+	state.research.levels["TEC_006"] = 1
+	equal(GeneRules.error(dragon, "hp", state), "INSUFFICIENT", "no food")
+	state.balances["food"] = 1000
+	equal(GeneRules.error(dragon, "hp", state), "", "ready")
+	equal(GeneRules.error(dragon, "horn:2", state), "FEATURE_LOCKED", "second level")
+	state.gene_studies["a"] = GeneRules.Study.new()
+	equal(GeneRules.error(dragon, "hp", state), "BUSY", "one at a time")
+
+
 func test_decorations() -> void:
 	var state: IslandState = _state()
 	state.buildings.clear()

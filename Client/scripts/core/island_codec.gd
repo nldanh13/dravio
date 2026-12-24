@@ -75,7 +75,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (16 if kind == KIND_STATE else 1):
+	if version < 1 or version > (17 if kind == KIND_STATE else 1):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -202,6 +202,16 @@ static func _island(r: WireReader, version: int) -> IslandState:
 			s.work_pauses[building] = pause
 	if version >= 16:
 		_decor(r, s)
+	if version >= 17:
+		s.genome_enabled = r.flag()
+		for i: int in r.count():
+			if r.failed:
+				break
+			var dragon: String = r.text()
+			var study: GeneRules.Study = GeneRules.Study.new()
+			study.gene = r.text()
+			study.end_at = r.i64()
+			s.gene_studies[dragon] = study
 	return s
 
 

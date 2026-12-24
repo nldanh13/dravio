@@ -1008,8 +1008,8 @@ namespace Dravio.Domain.Fixtures
             var (food, gold) = BreedPresenter.Cost(a, b, _s.Account.HqLevel);
             if (_s.Balance("food") < food || _s.Balance("gold") < gold) return "INSUFFICIENT";
             var inheritance = _breedDraw == null
-                ? new DemoInheritance(r.RequestId, a, b, _rules.Breed)
-                : new DemoInheritance(_breedDraw, a, b, _rules.Breed);
+                ? new DemoInheritance(r.RequestId, a, b, _rules.Breed, _s.Genome.Enabled)
+                : new DemoInheritance(_breedDraw, a, b, _rules.Breed, _s.Genome.Enabled);
             string jobId = "JOB_B" + r.RequestId;
             int sec = BreedPresenter.Seconds(a, b, _rules);
             r.SettledAt = now;

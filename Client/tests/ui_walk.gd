@@ -613,6 +613,7 @@ func _specialize() -> void:
 	await _teach()
 	await _auto_feed()
 	await _expand()
+	await _study()
 	Session.send(ResearchRules.START, "", "slot=0&tech=TEC_018&level=1")
 	await _until(func() -> bool: return not ResearchRules.slots(Session.state)[0].is_idle(), "Research did not start")
 	before = Session.state.balance("gold")
@@ -871,6 +872,40 @@ func _teach() -> void:
 		_fail("Teaching costs %d gold and the teacher keeps the skill" % price)
 	await _wait(0.4)
 	await _shot("teach_done")
+	Router.clear()
+	await _wait(0.3)
+
+
+## Phân tích một gen: chưa nghiên cứu thì bị nhắc, nghiên cứu xong thì trả thức ăn và chờ.
+func _study() -> void:
+	var dragon: DragonState = Session.state.dragons[0]
+	Router.open("dragon", {"id": dragon.id, "tab": "genes"})
+	await _wait(0.5)
+	await _shot("gene_tab")
+	if GeneRules.value(dragon, "hp") < 0 or GeneRules.value(dragon, "production") < 0:
+		_fail("A grown dragon that was not bred here has no secret potential")
+	await _press(I18n.t("ui.gene.study"))
+	await _wait(0.3)
+	await _shot("gene_locked")
+	await _press_dialog(I18n.t("ui.btn.cancel"))
+	Session.send(ResearchRules.START, "", "slot=0&tech=TEC_006&level=1")
+	await _until(func() -> bool: return not ResearchRules.slots(Session.state)[0].is_idle(), "Research did not start")
+	Session.send(ResearchRules.FINISH, "", "slot=0")
+	await _until(func() -> bool: return ResearchRules.total(GeneRules.LEVEL, Session.state) == 1, "Gene research did not finish")
+	await _press(I18n.t("ui.gene.study"))
+	await _wait(0.3)
+	await _press_named(GeneRules.name_of("horn"))
+	await _wait(0.3)
+	await _shot("gene_pick")
+	var food: int = Session.state.balance("food")
+	var price: int = GeneRules.cost("horn", Session.state)["food"]
+	await _press_dialog(I18n.t("ui.gene.study_ok"))
+	await _until(func() -> bool: return Session.state.gene_studies.has(dragon.id), "The study did not start")
+	var study: GeneRules.Study = Session.state.gene_studies[dragon.id]
+	if study.gene != "horn" or absi(food - price - Session.state.balance("food")) > price / 4 or absi(study.end_at - Session.server_now() - GeneRules.seconds("horn")) > 5:
+		_fail("The screen promised another price or time than the server took")
+	await _wait(0.4)
+	await _shot("gene_running")
 	Router.clear()
 	await _wait(0.3)
 

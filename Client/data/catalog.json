@@ -7727,6 +7727,37 @@
    "rarity_cap": 4,
    "primary_bp": 5000
   },
+  "genes": {
+   "potentials": [
+    "hp",
+    "atk",
+    "def",
+    "speed",
+    "build",
+    "production",
+    "cargo",
+    "gather"
+   ],
+   "stars": [
+    2,
+    4,
+    6,
+    8,
+    10
+   ],
+   "looks": {
+    "base_color": "",
+    "secondary_color": "",
+    "eye_color": "standard",
+    "pattern_a": "standard",
+    "pattern_b": "standard",
+    "scale_a": "standard",
+    "scale_b": "standard",
+    "horn": "standard",
+    "tail": "standard",
+    "vfx": "standard"
+   }
+  },
   "skills": {
    "learned_max": 8,
    "slot_unlocks": [

@@ -18,7 +18,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1;
+        const byte GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1;
         const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
@@ -30,6 +30,7 @@ namespace Dravio.Domain.State
         readonly byte _version;
         int _remaining = 1000000; // total entries, including nested collections
         internal bool Reading => _in != null;
+        internal bool HasGenome => _version >= GenomeVersion;
 
         IslandSnapshotCodec(BinaryReader reader, BinaryWriter writer, bool view, byte version)
         {
@@ -59,7 +60,8 @@ namespace Dravio.Domain.State
             byte version = kind == State ? StateVersion : Original;
             if (item is IslandState island)
             {
-                if (!island.Decor.IsDefault || view && island.Decor.Enabled) version = DecorVersion;
+                if (!island.Genome.IsDefault(island) || view && island.Genome.Enabled) version = GenomeVersion;
+                else if (!island.Decor.IsDefault || view && island.Decor.Enabled) version = DecorVersion;
                 else if (island.Work.Pauses.Count != 0) version = PausesVersion;
                 else if (!island.Land.IsDefault) version = LandVersion;
                 else if (island.Work.Crews.Count != 0) version = CrewsVersion;
@@ -95,7 +97,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || kind == State && version >= StateVersion && version <= DecorVersion);
+            Check(version == Original || kind == State && version >= StateVersion && version <= GenomeVersion);
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -356,6 +358,16 @@ namespace Dravio.Domain.State
                 });
                 Map(s.Decor.Stored, (ref int kept) => Field(ref kept));
                 s.Decor.Check();
+            }
+            if (_version >= GenomeVersion)
+            {
+                if (_view) s.Genome.Enabled = Flag(s.Genome.Enabled);
+                Map(s.Genome.Studies, (ref GeneStudy study) =>
+                {
+                    if (Reading) study = new GeneStudy();
+                    Field(ref study.Gene); Field(ref study.EndAt);
+                });
+                s.Genome.Check(s);
             }
         }
 
@@ -821,6 +833,7 @@ namespace Dravio.Domain.State
             d.Wild = s.Wild;
             d.Roads = s.Roads;
             d.Decor = s.Decor;
+            d.Genome = s.Genome;
             d.Land = s.Land;
             d.ActiveCap = s.ActiveCap;
             d.HatchSlots = s.HatchSlots;
@@ -882,7 +895,7 @@ namespace Dravio.Domain.State
 
     internal sealed partial class DemoInheritance
     {
-        DemoInheritance(string species, string rarity, string element, string[] extras, string[] ancestors, int a, int b)
+        DemoInheritance(string species, string rarity, string element, string[] extras, string[] ancestors, int a, int b, int[] potential = null)
         {
             SpeciesId = species;
             Rarity = rarity;
@@ -891,6 +904,7 @@ namespace Dravio.Domain.State
             grandparents = ancestors;
             fromA = a;
             fromB = b;
+            Potential = potential;
         }
 
         internal static void Transfer(IslandSnapshotCodec archive, ref DemoInheritance birth)
@@ -903,7 +917,17 @@ namespace Dravio.Domain.State
             int a = archive.Int(birth?.fromA ?? 0), b = archive.Int(birth?.fromB ?? 0);
             IslandSnapshotCodec.Check(!string.IsNullOrEmpty(species) && !string.IsNullOrEmpty(rarity)
                 && extras != null && ancestors != null);
-            if (archive.Reading) birth = new DemoInheritance(species, rarity, element, extras, ancestors, a, b);
+            int[] potential = birth?.Potential;
+            if (archive.HasGenome && archive.Flag(potential != null))
+            {
+                potential ??= new int[DemoInheritanceCatalog.Potentials.Length];
+                for (int i = 0; i < potential.Length; i++)
+                {
+                    potential[i] = archive.Int(potential[i]);
+                    IslandSnapshotCodec.Check(potential[i] >= 0 && potential[i] <= 10);
+                }
+            }
+            if (archive.Reading) birth = new DemoInheritance(species, rarity, element, extras, ancestors, a, b, potential);
         }
     }
 }

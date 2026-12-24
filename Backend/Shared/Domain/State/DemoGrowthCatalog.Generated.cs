@@ -33,23 +33,5 @@ namespace Dravio.Domain.State
             "large" => (10800, 64800, 4),
             _ => default,
         };
-
-        /// <summary>Stars for helping production, 1 to 5.</summary>
-        internal static int ProductionStars(string species) => species switch
-        {
-            "DRG_002" or "DRG_004" or "DRG_005" or "DRG_006" or "DRG_008" or "DRG_009" or "DRG_012" or "DRG_013" or "DRG_015" or "DRG_016" or "DRG_017" or "DRG_019" or "DRG_021" or "DRG_023" or "DRG_025" or "DRG_027" or "DRG_029" or "DRG_030" => 2,
-            "DRG_001" or "DRG_010" or "DRG_014" or "DRG_018" or "DRG_022" or "DRG_026" => 3,
-            "DRG_003" or "DRG_007" or "DRG_011" or "DRG_020" or "DRG_024" or "DRG_028" => 4,
-            _ => 0,
-        };
-
-        /// <summary>Stars for helping builders, 1 to 5.</summary>
-        internal static int BuildStars(string species) => species switch
-        {
-            "DRG_002" or "DRG_004" or "DRG_005" or "DRG_006" or "DRG_008" or "DRG_009" or "DRG_012" or "DRG_013" or "DRG_015" or "DRG_016" or "DRG_017" or "DRG_019" or "DRG_021" or "DRG_023" or "DRG_025" or "DRG_027" or "DRG_029" or "DRG_030" => 2,
-            "DRG_001" or "DRG_010" or "DRG_014" or "DRG_018" or "DRG_022" or "DRG_026" => 3,
-            "DRG_003" or "DRG_007" or "DRG_011" or "DRG_020" or "DRG_024" or "DRG_028" => 4,
-            _ => 0,
-        };
     }
 }

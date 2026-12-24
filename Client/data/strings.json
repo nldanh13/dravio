@@ -487,6 +487,10 @@
   "Bảng màu A",
   "Palette A"
  ],
+ "ui.allele.palette_a+palette_b": [
+  "Màu A và B",
+  "Colors A and B"
+ ],
  "ui.allele.palette_b": [
   "Bảng màu B",
   "Palette B"
@@ -3035,6 +3039,10 @@
   "Sức tải",
   "Cargo"
  ],
+ "ui.gene.carries": [
+  "{look} (ẩn: {hidden})",
+  "{look} (hidden: {hidden})"
+ ],
  "ui.gene.cat.look": [
   "Gen ngoại hình, di truyền từ bố mẹ.",
   "Appearance gene, inherited from parents."
@@ -3066,6 +3074,10 @@
  "ui.gene.col.resist": [
   "Kháng",
   "Resist"
+ ],
+ "ui.gene.combat": [
+  "Chiến đấu",
+  "Combat"
  ],
  "ui.gene.def": [
   "Phòng thủ",
@@ -3099,6 +3111,14 @@
   "Lớn nhanh",
   "Growth"
  ],
+ "ui.gene.hidden_needs": [
+  "Gen ẩn cần nghiên cứu {name}.",
+  "Hidden genes need the {name} research."
+ ],
+ "ui.gene.hidden_of": [
+  "{name}: gen ẩn",
+  "{name}: hidden gene"
+ ],
  "ui.gene.horn": [
   "Sừng",
   "Horns"
@@ -3106,6 +3126,10 @@
  "ui.gene.hp": [
   "Sinh lực",
   "Vitality"
+ ],
+ "ui.gene.inherit_note": [
+  "Rồng con thường quanh mức trung bình của bố mẹ, có thể cao hoặc thấp hơn.",
+  "Offspring are usually near the average of the parents, but can be higher or lower."
  ],
  "ui.gene.known": [
   "Gen đã biết {a}/{b}",
@@ -3115,9 +3139,17 @@
   "Đây là trang cuối của danh sách rồng con.",
   "This is the last page of offspring."
  ],
+ "ui.gene.looks": [
+  "Ngoại hình",
+  "Appearance"
+ ],
  "ui.gene.matches": [
   "Giống nhau ở {traits}",
   "Shared traits · {traits}"
+ ],
+ "ui.gene.outstanding": [
+  "Tiềm năng nổi bật",
+  "Outstanding potential"
  ],
  "ui.gene.pair": [
   "Xem lại cặp bố mẹ",
@@ -3134,6 +3166,10 @@
  "ui.gene.pattern_b": [
   "Hoa văn B",
   "Pattern B"
+ ],
+ "ui.gene.potentials": [
+  "Tiềm năng",
+  "Potential"
  ],
  "ui.gene.primary": [
   "chủ",
@@ -3171,6 +3207,18 @@
   "Tốc độ",
   "Speed"
  ],
+ "ui.gene.study": [
+  "Phân tích gen",
+  "Study genes"
+ ],
+ "ui.gene.study_ok": [
+  "Phân tích",
+  "Study"
+ ],
+ "ui.gene.studying": [
+  "Đang phân tích {name} · còn {t}",
+  "Studying {name} · {t} left"
+ ],
  "ui.gene.tail": [
   "Đuôi",
   "Tail"
@@ -3179,6 +3227,10 @@
   "Xem phả hệ",
   "View family tree"
  ],
+ "ui.gene.unknown_note": [
+  "Dấu ? là gen chưa biết. Phân tích gen để xem.",
+  "? marks an unknown gene. Study it to see the value."
+ ],
  "ui.gene.vfx": [
   "Hiệu ứng",
   "Effect"
@@ -3186,6 +3238,14 @@
  "ui.gene.wild": [
   "Hoang dã",
   "Wild"
+ ],
+ "ui.gene.work": [
+  "Công việc",
+  "Work"
+ ],
+ "ui.gene.young_note": [
+  "Rồng trưởng thành sẽ lộ tiềm năng chiến đấu. Muốn biết sớm thì phân tích gen.",
+  "A dragon shows its combat potential once grown. Study its genes to know sooner."
  ],
  "ui.godot.ach.breed_eggs": [
   "Nhà gây giống",
@@ -5394,6 +5454,10 @@
  "ui.research.stat.gather_speed": [
   "Tốc độ khai thác",
   "Gathering speed"
+ ],
+ "ui.research.stat.gene_analysis_level": [
+  "Cấp phân tích gen",
+  "Gene analysis level"
  ],
  "ui.research.stat.gold_production": [
   "Sản lượng vàng",

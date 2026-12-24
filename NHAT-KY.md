@@ -13,6 +13,14 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Tiềm năng di truyền và phân tích gen
+
+- Rồng con lai ra có tám tiềm năng riêng từ 0 tới 10, quanh mức trung bình của bố mẹ và không vượt ngân sách của độ hiếm (D07-Detail §2, §3.2). Sinh lực, tấn công, phòng thủ đổi chỉ số khi đánh; xây, sản xuất, khai thác, sức tải đổi số sao khi làm việc và thám hiểm. Tốc độ đã di truyền nhưng trận đánh chưa dùng tới. Rồng không phải rồng lai, và mọi rồng có từ trước, vẫn theo số của loài.
+- Tab Di truyền chia tiềm năng thành Chiến đấu và Công việc. Rồng trưởng thành tự lộ bốn tiềm năng chiến đấu; phần còn lại hiện dấu ? cho tới khi phân tích gen. Màn lai tạo đặt cạnh nhau tiềm năng đã biết của bố và mẹ.
+- Nghiên cứu **Phân tích gen cơ bản** mở việc phân tích một gen chưa biết (200 thức ăn nhân hệ số thời đại, 10 phút). **Phân tích phả hệ nâng cao** xem được gen ẩn của ngoại hình (gấp đôi). Mỗi rồng phân tích một gen một lúc, rồng vẫn làm việc khác bình thường.
+- Chưa làm: khoảng tiềm năng hiện lúc nở ("Tấn công: 4–8"). Trước khi trưởng thành thì tiềm năng hiện dấu ?.
+- Cờ riêng `DRAVIO_GENETICS`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Bản lưu lên phiên bản 17 khi có rồng hoặc trứng mang tiềm năng riêng.
+
 ## 24/12/2026 · Trang trí đảo
 
 - Cửa sổ Xây có thêm tab **Trang trí**: 30 món gồm hoa, cây, đèn, tượng, cờ và đá cảnh của năm bộ Mộc, Sông, Núi, Gió, Sương (D03.27–29). Giá 50 tới 250 vàng, mỗi bộ mở theo Nhà chính cấp 1 tới 5. Chỉ để ngắm, không cộng chỉ số và không giới hạn số lượng.

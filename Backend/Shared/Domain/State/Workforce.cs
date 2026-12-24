@@ -57,14 +57,14 @@ namespace Dravio.Domain.State
 
         /// <summary>Hundredths of a percent: 10% a star, less while young, and its work skills, up to 50%; less while hungry.</summary>
         public static int BonusOf(DragonState d) =>
-            Fed(d, Math.Min(MaxBonus, SkillTeaching.Work(d, "production_bonus_pct") + 1000 * Rules.ProductionStars(d.SpeciesId) *
+            Fed(d, Math.Min(MaxBonus, SkillTeaching.Work(d, "production_bonus_pct") + 1000 * Genome.Stars(d, "production") *
                 (d.Age == AgeStage.Baby ? Rules.BabyPercent : d.Age == AgeStage.Juvenile ? Rules.JuvenilePercent : 100) / 100));
 
         /// <summary>Hundredths of a percent: 10% to 30% faster with its work skills (D24.07). Babies cannot build. <paramref name="fresh"/> is a new building.</summary>
         public static int BuildBonusOf(DragonState d, bool fresh = false)
         {
-            int stars = Rules.BuildStars(d.SpeciesId);
-            return stars == 0 || d.Age == AgeStage.Baby ? 0
+            int stars = Genome.Stars(d, "build");
+            return d.Age == AgeStage.Baby ? 0
                 : Fed(d, Math.Min(MaxBuildBonus, SkillTeaching.Work(d, "build_bonus_pct", fresh) +
                     (500 + 500 * stars) * (d.Age == AgeStage.Juvenile ? Rules.JuvenilePercent : 100) / 100));
         }

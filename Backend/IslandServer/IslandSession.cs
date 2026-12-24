@@ -28,7 +28,7 @@ namespace Dravio.IslandServer
         readonly string _directory;
 
         internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null,
-            bool? research = null, bool? decorations = null)
+            bool? research = null, bool? decorations = null, bool? genetics = null)
         {
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _store = new IslandStore(directory);
@@ -54,6 +54,7 @@ namespace Dravio.IslandServer
                 _island.Core.Enabled = survival ?? (Environment.GetEnvironmentVariable("DRAVIO_SURVIVAL") == "1");
                 _island.Research.Enabled = research ?? (Environment.GetEnvironmentVariable("DRAVIO_RESEARCH") == "1");
                 _island.Decor.Enabled = decorations ?? (Environment.GetEnvironmentVariable("DRAVIO_DECORATIONS") == "1");
+                _island.Genome.Enabled = genetics ?? (Environment.GetEnvironmentVariable("DRAVIO_GENETICS") == "1");
             }
             catch { _store.Dispose(); throw; }
         }
@@ -119,6 +120,7 @@ namespace Dravio.IslandServer
             changed |= _island.Core.Advance(_island, _now);
             changed |= _island.Land.Advance(_island, _now);
             changed |= _island.Wild.Advance(_island, _now);
+            changed |= _island.Genome.Advance(_island, _now);
             changed |= _island.Work.Advance(_island, _now); // after dragons are home
             changed |= _island.Builds.Advance(_island, _now);
             if (changed) _island.NotifyChanged();
@@ -149,7 +151,7 @@ namespace Dravio.IslandServer
                         q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal) ||
                         q.Endpoint is IslandLayout.MoveEndpoint or DragonNames.Endpoint or FreeFinish.BuildEndpoint or Specializations.Endpoint or Specializations.CancelEndpoint ||
                         Workforce.Handles(q.Endpoint) || DragonHerd.Handles(q.Endpoint) || q.Endpoint == AutoFeed.Endpoint || q.Endpoint == JourneyPresenter.Tree && q.Target != null ||
-                        q.Endpoint == Roads.PlaceEndpoint && q.Payload != null || q.Endpoint == Roads.RemoveEndpoint || q.Endpoint == Land.Endpoint || Decorations.Handles(q.Endpoint) || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
+                        q.Endpoint == Roads.PlaceEndpoint && q.Payload != null || q.Endpoint == Roads.RemoveEndpoint || q.Endpoint == Land.Endpoint || Decorations.Handles(q.Endpoint) || q.Endpoint == Genome.StudyEndpoint || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
                     {
                         var gains = new Dictionary<string, long>();
                         string error = q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal)
@@ -164,6 +166,8 @@ namespace Dravio.IslandServer
                             ? _island.Wild.Clear(_island, q.Target, _now)
                             : q.Endpoint == Land.Endpoint
                             ? _island.Land.Expand(_island, _now)
+                            : q.Endpoint == Genome.StudyEndpoint
+                            ? _island.Genome.Study(_island, q.Target, q.Payload, _now)
                             : Decorations.Handles(q.Endpoint)
                             ? _island.Decor.Execute(_island, q.Endpoint, q.Target, q.Payload)
                             : q.Endpoint is Roads.PlaceEndpoint or Roads.RemoveEndpoint
