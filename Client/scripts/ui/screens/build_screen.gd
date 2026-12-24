@@ -27,10 +27,16 @@ func _render(state: IslandState) -> void:
 	UiKit.clear(body)
 	if DecorRules.is_open(state):
 		var captions: PackedStringArray = [I18n.t("ui.catalog.tab.buildings"), I18n.t("ui.catalog.tab.decor")]
-		body.add_child(UiKit.tabs([BUILDINGS, DECOR] as Array[String], captions, _tab, _set_tab, 200))
+		var line: HBoxContainer = UiKit.tabs([BUILDINGS, DECOR] as Array[String], captions, _tab, _set_tab, 200)
+		body.add_child(line)
+		_add_layouts(line, state)
 		if _tab == DECOR:
 			body.add_child(keep_scroll(DECOR, _decorations(state)))
 			return
+	elif LayoutRules.is_open(state):
+		var line: HBoxContainer = UiKit.row()
+		body.add_child(line)
+		_add_layouts(line, state)
 	var grid: GridContainer = _grid(3)
 	# Xây được lên trước, rồi thiếu điều kiện tạm thời, cuối cùng là khóa hoặc đủ số.
 	var groups: Array[Array] = [[], [], []]
@@ -47,6 +53,16 @@ func _render(state: IslandState) -> void:
 		for card: Control in group:
 			grid.add_child(card)
 	body.add_child(keep_scroll("buildings", grid))
+
+
+## Lối vào bố cục đảo, ở cuối hàng tab.
+func _add_layouts(line: HBoxContainer, state: IslandState) -> void:
+	if not LayoutRules.is_open(state):
+		return
+	var gap: Control = Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(gap)
+	line.add_child(UiKit.button(I18n.t("ui.layout.title"), Router.open.bind("layouts")))
 
 
 func _set_tab(id: String) -> void:
@@ -127,10 +143,22 @@ func _card(def: Catalog.Building, error: String, state: IslandState) -> Control:
 			action.text = I18n.t("ui.catalog.locked", {"n": str(need)})
 		_:
 			var cost: Dictionary[String, int] = def.build_cost(owned)
-			info.add_child(UiKit.label(I18n.t("ui.catalog.free"), "NumberLabel") if cost.is_empty() else UiKit.amounts(cost, state))
+			info.add_child(UiKit.label(I18n.t("ui.catalog.free"), "NumberLabel") if cost.is_empty() else _costs(cost, state))
 			if error == "NO_BUILDER":
 				info.add_child(UiKit.paragraph(I18n.error_text(error), "ErrorLabel"))
 	return _finish(content, info, action)
+
+
+## Giá ba thứ dài hơn ô thì xuống dòng, không đẩy cả cửa sổ rộng ra.
+static func _costs(cost: Dictionary[String, int], state: IslandState) -> HFlowContainer:
+	var flow: HFlowContainer = HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 12)
+	var line: HBoxContainer = UiKit.amounts(cost, state)
+	for pair: Node in line.get_children():
+		line.remove_child(pair)
+		flow.add_child(pair)
+	line.free()
+	return flow
 
 
 ## Đường lát theo ô nên mở chế độ vẽ thay vì đặt một vật (S24 §1.2).

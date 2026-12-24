@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving, Achieving;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: false, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving);
+            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -86,9 +86,16 @@ internal static class WorkforceTests
         Wild(Path.Combine(root, "Chướng ngại"));
         Paving(Path.Combine(root, "Lát đường"));
         Decorating(Path.Combine(root, "Trang trí"));
+        Arranged(Path.Combine(root, "Bố cục"));
         Potentials(Path.Combine(root, "Tiềm năng"));
         Story(Path.Combine(root, "Cốt truyện"));
         Titles(Path.Combine(root, "Danh hiệu"));
+        Forged(Path.Combine(root, "Trang bị bậc cao"));
+        Scrolled(Path.Combine(root, "Cuộn thám hiểm"));
+        MoreWeekly(Path.Combine(root, "Quà tuần thêm"));
+        Catalyst(Path.Combine(root, "Xúc tác"));
+        WeeklyEvents(Path.Combine(root, "Sự kiện tuần"));
+        HolidaysAndReturns(Path.Combine(root, "Ngày lễ"));
         Evolve(Path.Combine(root, "Tiến hóa"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
@@ -158,9 +165,9 @@ internal static class WorkforceTests
         p.Send(Workforce.RestEndpoint, "b");
         Require(p.S.Dragon("b").Task == null && p.Of("BLD_004").RatePerHourMilli == plain && p.S.Work.Posts.Count == 0, "called home");
         p.S.Dragon("a").Age = AgeStage.Juvenile;
-        Require(Workforce.BonusOf(p.S.Dragon("a")) == 2250, "three quarters");
+        Require(Workforce.BonusOf(p.S, p.S.Dragon("a")) == 2250, "three quarters");
         p.S.Dragon("a").Age = AgeStage.Baby;
-        Require(Workforce.BonusOf(p.S.Dragon("a")) == 1500, "half");
+        Require(Workforce.BonusOf(p.S, p.S.Dragon("a")) == 1500, "half");
         p.S.Dragon("a").Age = AgeStage.Adult;
         DemoGrowth.SetSatiety(p.S.Dragon("a"), 25);
         p.Assign("a", F);
@@ -406,6 +413,88 @@ internal static class WorkforceTests
         Require(p.S.Balance("gold") == 0 && p.S.Decor.Items.ContainsKey("DC4"), "ids are never used twice");
     }
 
+    /// <summary>Layouts: the same buildings, roads and decorations stand elsewhere, nothing is lost or copied, one switch a day.</summary>
+    static void Arranged(string directory)
+    {
+        using var p = new Player(directory, Start) { Arranging = true, Decorations = true };
+        p.Reopen();
+        Prepare(p.S, Start);
+        void Save(string slot, string error = null) => p.Send(Layouts.SaveEndpoint, slot, null, error);
+        void Use(string slot, string error = null) => p.Send(Layouts.ActivateEndpoint, slot, null, error);
+        Save("2", "FEATURE_LOCKED"); // the first journey comes first
+        p.S.Account.TutorialFlags.Add(Obstacles.OpenFlag);
+        p.S.Account.TutorialFlags.Add(JourneyPresenter.Paved);
+        p.At(Start + 1);
+        p.S.Wild.Items.Clear();
+        p.S.Wild.NextSpawnAt = p.Now + 100000 * Hour;
+        p.S.Balances["gold"] = 100000;
+        p.S.Account.HqLevel = 15;
+        foreach (string bad in new[] { null, "", "0", "1", "6", "22" }) { Save(bad, "TARGET_INVALID"); Use(bad, "TARGET_INVALID"); }
+        Save("4", "HQ_LOCKED");
+        Use("2", "TARGET_INVALID"); // empty
+
+        bool Free(int size, int x, int y) => CatalogPresenter.PlaceBlock(p.S, BuildingCatalog.P1, size, x, y, Dravio.Core.Text.Lang.Vi) == null;
+        (int X, int Y) Spot(int size)
+        {
+            for (int x = p.S.Land.Min; x < p.S.Land.Max; x++)
+                for (int y = p.S.Land.Min; y < p.S.Land.Max; y++)
+                    if (Free(size, x, y)) return (x, y);
+            throw new InvalidOperationException("no room");
+        }
+        string Look() => string.Join(" ", p.S.Buildings.Select(b => $"{b.Id}@{b.X},{b.Y}").Concat(p.S.Roads.Tiles.Select(t => $"{t.Key}={t.Value}").Order())
+            .Concat(p.S.Decor.Items.Values.Select(d => $"{d.TypeId}@{d.X},{d.Y}").Order()));
+        int Pieces() => p.S.Decor.Items.Count + p.S.Decor.Stored.Values.Sum();
+        int Cells() => p.S.Roads.Tiles.Count + p.S.Roads.Stored.Sum();
+
+        var at = Spot(1);
+        p.Send(Roads.PlaceEndpoint, null, $"{at.X},{at.Y}");
+        at = Spot(2);
+        p.Send(Decorations.PlaceEndpoint, "DEC_004", $"x={at.X}&y={at.Y}");
+        long gold = p.S.Balance("gold");
+        string first = Look();
+        Save("2");
+        Require(p.S.Layouts.Plans.ContainsKey("2") && Look() == first, "saving moves nothing");
+
+        // Rearrange the island in use: it is layout 1, the drawing in 2 stays.
+        var farm = p.Of("BLD_004");
+        at = Spot(3);
+        p.Send(IslandLayout.MoveEndpoint, farm.Id, $"x={at.X}&y={at.Y}");
+        at = Spot(1);
+        p.Send(Roads.PlaceEndpoint, null, $"{at.X},{at.Y}");
+        gold = p.S.Balance("gold");
+        string second = Look();
+        int cells = Cells(), pieces = Pieces(), buildings = p.S.Buildings.Count;
+        Use("2");
+        Require(Look() == first && Cells() == cells && Pieces() == pieces && p.S.Roads.Stored.Sum() == 1, "back to the first arrangement, the extra road is kept");
+        Require(p.S.Layouts.Active == 2 && p.S.Layouts.Plans.Keys.Single() == "1" && p.S.Balance("gold") == gold, "one in use, for free");
+        Use("1", "LAYOUT_COOLDOWN");
+        p.Reopen();
+        Require(Look() == first && p.S.Layouts.Active == 2, "survives a restart");
+        p.At(p.S.Layouts.SwitchedAt + Layouts.Cooldown - 1);
+        Use("1", "LAYOUT_COOLDOWN");
+
+        // A rock where the farm stood, and a building the drawing has never heard of.
+        var known = p.S.Layouts.Plans["1"];
+        int home = known.Buildings[farm.Id], mill = known.Buildings[p.Of("BLD_005").Id];
+        known.Buildings.Remove(p.Of("BLD_005").Id);
+        p.S.Wild.Items["rock"] = new Obstacle { TypeId = ObstacleCatalog.All[0].Id, X = home / 64, Y = home % 64 };
+        p.At(p.S.Layouts.SwitchedAt + Layouts.Cooldown);
+        Use("1");
+        farm = p.Of("BLD_004");
+        Require((farm.X, farm.Y) != (home / 64, home % 64) && Math.Abs(farm.X - home / 64) <= 4 && Math.Abs(farm.Y - home % 64) <= 4, "the farm stands beside the rock");
+        foreach (var b in p.S.Buildings)
+            Require(CatalogPresenter.PlaceBlock(p.S, BuildingCatalog.P1, BuildingCatalog.P1.Get(b.TypeId).Footprint, b.X, b.Y, Dravio.Core.Text.Lang.Vi, b.Id) == null, b.Id + " stands on free ground");
+        Require(p.S.Buildings.Count == buildings && Cells() == cells && Pieces() == pieces && p.S.Balance("gold") == gold, "nothing lost, copied or paid");
+
+        p.Arranging = false;
+        p.Reopen();
+        p.At(p.Now + Layouts.Cooldown);
+        Use("2", "FEATURE_LOCKED");
+        Save("3", "FEATURE_LOCKED");
+        Require(p.S.Layouts.Plans.ContainsKey("2"), "drawings are kept while the feature is off");
+        Console.WriteLine("PASS island layouts");
+    }
+
     /// <summary>Bred dragons take after their parents within the budget of their rarity, and the player learns the rest by studying.</summary>
     static void Potentials(string directory)
     {
@@ -435,7 +524,7 @@ internal static class WorkforceTests
         child.Reveal(c);
         c.Skills.Clear();
         int own = child.Potential[5];
-        Require(Workforce.BonusOf(c) == Math.Min(5000, 1000 * (1 + new[] { 2, 4, 6, 8 }.Count(most => own > most))), "it works with its own stars");
+        Require(Workforce.BonusOf(p.S, c) == Math.Min(5000, 1000 * (1 + new[] { 2, 4, 6, 8 }.Count(most => own > most))), "it works with its own stars");
         var battle = new DemoBattle(new BattleOutcome(), rules, 1);
         int health = battle.FormationStats(p.S, c).hp;
         child.Potential[0] = child.Potential[0] > 5 ? 0 : 10;
@@ -690,7 +779,7 @@ internal static class WorkforceTests
         p.S.Dragon("a").Age = AgeStage.Baby;
         Help("a", H, "BIOLOGY_LOW");
         p.S.Dragon("a").Age = AgeStage.Juvenile;
-        Require(Workforce.BuildBonusOf(p.S.Dragon("a")) == 1500, "young");
+        Require(Workforce.BuildBonusOf(p.S, p.S.Dragon("a")) == 1500, "young");
         p.S.Dragon("a").Age = AgeStage.Adult;
 
         // Three stars: 20% faster until tired after 13 h 20 min, then the builders alone (D04.22).
@@ -865,17 +954,36 @@ internal static class WorkforceTests
         Prepare(p.S, Start);
         var a = p.S.Dragon("a");
         a.Skills.Clear();
-        int make = Workforce.BonusOf(a), build = Workforce.BuildBonusOf(a);
+        int make = Workforce.BonusOf(p.S, a), build = Workforce.BuildBonusOf(p.S, a);
         void Has(string skill, int level, int slot) => a.Skills.Add(new DragonSkill { Id = skill, Level = level, Slot = slot });
         Has("SKL_006", 5, 0);
         Has("SKL_007", 1, 0);
-        Require(Workforce.BonusOf(a) == make && Workforce.BuildBonusOf(a) == build, "only equipped skills count");
+        Require(Workforce.BonusOf(p.S, a) == make && Workforce.BuildBonusOf(p.S, a) == build, "only equipped skills count");
         foreach (var skill in a.Skills) skill.Slot = 1;
-        Require(Workforce.BonusOf(a) == make + 1000 && Workforce.BuildBonusOf(a) == build + 500, "work skills");
+        Require(Workforce.BonusOf(p.S, a) == make + 1000 && Workforce.BuildBonusOf(p.S, a) == build + 500, "work skills");
         Has("SKL_047", 1, 2);
-        Require(Workforce.BuildBonusOf(a) == Math.Min(3000, build + 1300) && Workforce.BuildBonusOf(a, true) == build + 500, "new buildings and the cap");
+        Require(Workforce.BuildBonusOf(p.S, a) == Math.Min(3000, build + 1300) && Workforce.BuildBonusOf(p.S, a, true) == build + 500, "new buildings and the cap");
         Has("SKL_006", 5, 3); Has("SKL_006", 5, 4); // more than a real dragon can have
-        Require(Workforce.BonusOf(a) == 5000, "never above half");
+        Require(Workforce.BonusOf(p.S, a) == 5000, "never above half");
+
+        a.Skills.Clear();
+        a.Level = 30;
+        foreach (string charm in new[] { "GEA_006", "GEA_009" }) p.S.Gear.Add(new GearState { Id = charm, DefId = charm, Enhance = 5 });
+        void Wear(string charm) => p.Send(GearPresenter.EquipEndpoint, null, $"dragon_id=a&gear_id={charm}&slot=support");
+        Require(Workforce.BonusOf(p.S, a) == make, "a charm in the bag does nothing");
+        p.Assign("a", p.Of("BLD_004").Id);
+        long rate = p.Of("BLD_004").RatePerHourMilli;
+        Wear("GEA_006");
+        a = p.S.Dragon("a");
+        Require(Workforce.BonusOf(p.S, a) == make + 390 && Workforce.BuildBonusOf(p.S, a) == build, "3% and 30% of that");
+        Require(p.Of("BLD_004").RatePerHourMilli > rate, "the farm notices at once");
+        Wear("GEA_009");
+        a = p.S.Dragon("a");
+        Require(Workforce.BonusOf(p.S, a) == make && Workforce.BuildBonusOf(p.S, a) == build + 390 && p.Of("BLD_004").RatePerHourMilli == rate, "the other charm helps builders");
+        p.Send(GearPresenter.UnequipEndpoint, null, "dragon_id=a&slot=support");
+        p.Send(Workforce.RestEndpoint, "a");
+        a = p.S.Dragon("a");
+        Has("SKL_006", 5, 1);
 
         // Taking the skill off while the dragon works changes the farm at once.
         a.Skills.RemoveRange(1, a.Skills.Count - 1);
@@ -999,6 +1107,542 @@ internal static class WorkforceTests
         Require(Herd(away) == Herd(watching), $"{Herd(away)} is not {Herd(watching)}");
     }
 
+    /// <summary>P2 gear (D05-Detail §9): rolled once, gems come back, and three pieces become one of the next rarity.</summary>
+    static void Forged(string directory)
+    {
+        using var p = new Player(directory, Start) { Forging = true };
+        p.Reopen();
+        void Craft(string recipe, int count = 1, string error = null) =>
+            p.Send(CraftPresenter.ConfirmEndpoint, "", $"recipe_id={recipe}&quantity={count}&preview_id={CraftPresenter.LocalPreviewId}", error);
+        void Claim(string id, string error = null) => p.Send(Forge.ClaimEndpoint, id, null, error);
+        void Insert(string gear, int at, string gem, string error = null) =>
+            p.Send(Forge.SocketEndpoint, gear, $"gear_id={gear}&socket={at}&gem={gem}", error);
+        void Remove(string gear, int at, string error = null) =>
+            p.Send(Forge.UnsocketEndpoint, gear, $"gear_id={gear}&socket={at}", error);
+        void Merge(GearState kept, GearState one, GearState two, string output, string error = null) =>
+            p.Send(Forge.UpgradeEndpoint, kept.Id, $"gear_id={kept.Id}&with={one.Id},{two.Id}&output={output}", error);
+        long Has(string id) => p.S.Inventory.GetValueOrDefault(id);
+        Claim(Forge.WeeklyId, "FEATURE_LOCKED"); // tutorial first
+        Prepare(p.S, Start);
+        p.At(Start);
+        p.S.Gear.Clear();
+        foreach (string id in new[] { "ITM_014", "ITM_015", "ITM_016", "ITM_017", "ITM_018", "ITM_019" }) p.S.Inventory.Remove(id);
+        foreach (string id in new[] { "ITM_010", "ITM_011", "ITM_012", "ITM_013" }) p.S.Inventory[id] = 1000;
+        p.S.Balances["gold"] = 1000000;
+
+        // Sources: once a week after three full days, and one blueprint in a lifetime.
+        p.S.Quests.Weekly["daily_complete"] = 2;
+        Claim(Forge.WeeklyId, "NOT_READY");
+        Claim("DLY_01", "TARGET_INVALID");
+        p.S.Quests.Weekly["daily_complete"] = 3;
+        Claim(Forge.WeeklyId);
+        Claim(Forge.WeeklyId, "ALREADY_CLAIMED");
+        Require((Has("ITM_014"), Has("ITM_015"), Has("ITM_016"), Has("ITM_018"), Has("ITM_019")) == (1, 1, 1, 1, 3), "the weekly parcel");
+        p.At(QuestProgress.NextWeekAt(p.Now) + 1);
+        Claim(Forge.WeeklyId, "NOT_READY"); // a new week counts from nothing
+        p.S.Pve.FirstWins.Clear();
+        Claim(Forge.BlueprintId, "NOT_READY");
+        for (int i = 1; i <= Forge.BlueprintWins; i++) p.S.Pve.FirstWins.Add($"PVE_{i:000}");
+        p.Send(Forge.UnlockEndpoint, "", null, "ITEM_MISSING");
+        Claim(Forge.BlueprintId);
+        Claim(Forge.BlueprintId, "ALREADY_CLAIMED");
+        p.S.Inventory["ITM_018"] = p.S.Inventory["ITM_019"] = 100;
+        Craft("REC_023", 1, "FEATURE_LOCKED"); // Rare waits for the blueprint
+        p.S.Account.HqLevel = 9;
+        p.Send(Forge.UnlockEndpoint, "", null, "FEATURE_LOCKED");
+        p.S.Account.HqLevel = 15;
+        p.Send(Forge.UnlockEndpoint, "");
+        p.Send(Forge.UnlockEndpoint, "", null, "ALREADY_CLAIMED");
+        Require(Has(Forge.BlueprintItem) == 0, "the blueprint is used once");
+
+        // Making.
+        Craft("REC_032", 1, "FEATURE_LOCKED"); // main hall 18
+        Craft("REC_014", 0, "INVALID_QUANTITY");
+        Craft("REC_014", 11, "INVALID_QUANTITY");
+        long gold = p.S.Balance("gold"), ore = Has("ITM_010");
+        Craft("REC_014", 10);
+        Require(p.S.Gear.Count == 10 && p.S.Balance("gold") == gold - 3500 && Has("ITM_010") == ore - 40 && Has("ITM_019") == 90, "ten fangs at the listed price");
+        Craft("REC_023", 7);
+        foreach (var g in p.S.Gear)
+        {
+            var make = p.S.Forge.Makes[g.Id];
+            Require(make.Substats.Count == 1 && make.Substats.Single() is { Key: "accuracy_pct" or "crit_chance_pct", Value: >= 2 and <= 4 } &&
+                make.Gems.Length == (g.DefId == "GEA_022" ? 1 : 0), "one line, and a socket from Rare on");
+        }
+        p.S.Inventory["ITM_019"] = 0;
+        Craft("REC_014", 1, "INSUFFICIENT");
+        Require(Save(p.S)[4] == 23, "saved with its lines");
+        var lines = p.S.Forge.Makes.ToDictionary(m => m.Key, m => string.Join(",", m.Value.Substats));
+        p.Reopen();
+        Require(p.S.Forge.Makes.Count == 17 && p.S.Forge.Makes.All(m => lines[m.Key] == string.Join(",", m.Value.Substats)), "the same lines after a restart");
+
+        // Gems.
+        List<GearState> Of(string def) => p.S.Gear.FindAll(g => g.DefId == def);
+        var rare = Of("GEA_022");
+        var fang = rare[0];
+        Insert(Of("GEA_013")[0].Id, 0, "ITM_014", "SOCKET_CAP");
+        Insert(fang.Id, 1, "ITM_014", "SOCKET_CAP");
+        Insert(fang.Id, 0, "ITM_088", "ITEM_MISSING");
+        Insert("nobody", 0, "ITM_014", "NOT_OWNED");
+        Remove(fang.Id, 0, "SOCKET_EMPTY");
+        Insert(fang.Id, 0, "ITM_014");
+        Insert(fang.Id, 0, "ITM_015", "SOCKET_OCCUPIED");
+        Insert(rare[1].Id, 0, "ITM_014", "ITEM_MISSING");
+        Require(Has("ITM_014") == 0, "the gem sits in the fang");
+
+        // Effects in a battle.
+        var a = p.S.Dragon("b");
+        a.SpeciesId = SpeciesCatalog.P1.All.First(x => x.FamilyId == "FAM_002").Id; // the first family cannot wear stone fangs
+        a.Level = 40;
+        a.Age = AgeStage.Adult;
+        fang.Enhance = 0;
+        fang.DragonId = "b";
+        var steady = p.S.Forge.Makes[fang.Id];
+        (int hp, int atk, int def) Stats() => new DemoBattle(new BattleOutcome(), P1Rules.Default, 1).FormationStats(p.S, a);
+        var with = Stats();
+        steady.Gems[0] = null;
+        var without = Stats();
+        steady.Gems[0] = "ITM_014";
+        Require(with.atk == without.atk + without.atk * 3 / 100 && with.hp == without.hp && with.def == without.def, "a gem adds 3% attack");
+        steady.Substats.Clear();
+        steady.Substats["crit_chance_pct"] = 4;
+        Require(p.S.Forge.Total(p.S, a, "crit_chance_pct") == 4 && p.S.Forge.Total(p.S, p.S.Dragon("a"), "crit_chance_pct") == 0, "lines work for the wearer only");
+        a.Level = 1;
+        Require(p.S.Forge.Total(p.S, a, "crit_chance_pct") == 0, "a piece above the dragon's level is asleep");
+        a.Level = 40;
+
+        // Three into one: identity and best enhancement kept, gems back, new room for lines.
+        Merge(fang, rare[1], rare[2], "GEA_031", "GEAR_ALREADY_EQUIPPED");
+        fang.DragonId = null;
+        Merge(fang, rare[1], rare[1], "GEA_031", "GEAR_RECIPE_INVALID");
+        Merge(fang, rare[1], Of("GEA_013")[0], "GEA_031", "GEAR_RECIPE_INVALID");
+        Merge(fang, rare[1], rare[2], "GEA_041", "GEAR_RECIPE_INVALID");
+        Merge(fang, rare[1], rare[2], "GEA_032", "GEAR_RECIPE_INVALID");
+        (rare[1].Enhance, rare[1].Fails) = (7, 1);
+        int count = p.S.Gear.Count;
+        Merge(fang, rare[1], rare[2], "GEA_031");
+        var epic = p.S.GearById(fang.Id);
+        Require(p.S.Gear.Count == count - 2 && (epic.DefId, epic.Enhance, epic.Fails) == ("GEA_031", 7, 1), "the kept piece grew");
+        Require(p.S.Forge.Makes[epic.Id].Substats.Count == 2 && p.S.Forge.Makes[epic.Id].Substats["crit_chance_pct"] == 4 &&
+            p.S.Forge.Makes[epic.Id].Gems.SequenceEqual(new string[] { null }) && Has("ITM_014") == 1, "its line stays and the gem is back in the bag");
+        Require(!p.S.Forge.Makes.ContainsKey(rare[1].Id) && !p.S.Forge.Makes.ContainsKey(rare[2].Id), "the others are gone");
+        for (int i = 0; i < 3; i++) p.S.Gear.Add(new GearState { Id = "common" + i, DefId = i == 1 ? "GEA_004" : "GEA_001" });
+        Merge(p.S.GearById("common0"), p.S.GearById("common1"), p.S.GearById("common2"), "GEA_016");
+        Require(p.S.GearById("common0").DefId == "GEA_016" && p.S.Forge.Makes["common0"].Substats.Count == 1, "ordinary P1 pieces start the ladder");
+
+        // The charm of a helper and of a tired dragon.
+        p.S.Gear.Add(new GearState { Id = "charm", DefId = "GEA_046", DragonId = "b" });
+        var charm = p.S.Forge.Makes["charm"] = new GearMake { Gems = new string[2] };
+        a.Level = 50;
+        int plain = Workforce.BonusOf(p.S, a), rest = DemoGrowth.FasterRest(p.S, a);
+        charm.Substats["production_pct"] = 4;
+        charm.Substats["energy_recovery_pct"] = 3;
+        charm.Substats["speed_pct"] = 2;
+        Require(Workforce.BonusOf(p.S, a) == plain + 400 && DemoGrowth.FasterRest(p.S, a) == rest + 3, "work and rest");
+
+        using (var data = new MemoryStream())
+        {
+            p.Reply.Write(data);
+            data.Position = 0;
+            var view = IslandReply.Read(data).State;
+            Require(view.Forge.Enabled && view.Forge.Makes["charm"].Substats["energy_recovery_pct"] == 3, "reaches the player");
+        }
+
+        // Closed again: nothing new, but what is owned keeps working and gems can be taken out.
+        charm.Gems[0] = "ITM_016";
+        p.At(p.Now + 61);
+        p.Forging = false;
+        p.Reopen();
+        Craft("REC_014", 1, "FEATURE_LOCKED");
+        Insert("charm", 1, "ITM_015", "FEATURE_LOCKED");
+        Remove("charm", 0);
+        Require(Has("ITM_016") == 2 && p.S.Forge.Total(p.S, p.S.Dragon("b"), "production_pct") == 4, "nothing is lost");
+    }
+
+    /// <summary>P2 skill scrolls: a gift per won stage, one choice a week, and expedition skills that change the quote they promise.</summary>
+    static void Scrolled(string directory)
+    {
+        using var p = new Player(directory, Start) { Scrolling = true };
+        p.Reopen();
+        void Gift(string id, string error = null) => p.Send(Scrolls.GiftEndpoint, id, null, error);
+        void Choose(string item, string error = null) => p.Send(Scrolls.ChooseEndpoint, item, null, error);
+        long Has(string id) => p.S.Inventory.GetValueOrDefault(id);
+        Gift("PVE_003:ITM_063", "FEATURE_LOCKED"); // tutorial first
+        Prepare(p.S, Start);
+
+        Gift("PVE_003:ITM_063", "NOT_READY");
+        for (int i = 1; i <= 10; i++) if (i != 9) p.S.Pve.FirstWins.Add($"PVE_{i:000}");
+        Gift("PVE_003:ITM_043", "TARGET_INVALID");
+        Gift("PVE_009:ITM_069", "NOT_READY");
+        foreach (string id in new[] { "PVE_003:ITM_063", "PVE_005:ITM_065", "PVE_008:ITM_028", "PVE_008:ITM_068", "PVE_010:ITM_070" }) Gift(id);
+        Gift("PVE_003:ITM_063", "ALREADY_CLAIMED");
+        Require(Has("ITM_063") == 1 && Has("ITM_028") == 1 && Has("ITM_068") == 1, "one scroll each");
+
+        p.S.Quests.Weekly[Scrolls.WeeklyEvent] = Scrolls.WeeklyWins - 1;
+        Choose("ITM_063", "NOT_READY");
+        p.S.Quests.Weekly[Scrolls.WeeklyEvent]++;
+        Choose("ITM_069", "NOT_READY"); // stage 9 is not won
+        Choose("ITM_001", "TARGET_INVALID");
+        long before = Has("ITM_021");
+        Choose("ITM_021");
+        Choose("ITM_063", "ALREADY_CLAIMED");
+        Require(Has("ITM_021") == before + 1, "a P1 scroll can be chosen too");
+        p.At(p.Now + 7 * 86400);
+        Choose("ITM_063", "NOT_READY"); // a new week counts from nothing
+        p.S.Quests.Weekly[Scrolls.WeeklyEvent] = Scrolls.WeeklyWins;
+        Choose("ITM_063");
+        Require(Has("ITM_063") == 2, "the gift and the choice");
+
+        foreach (string id in new[] { "a", "b" })
+        {
+            var d = p.S.Dragon(id);
+            (d.Age, d.Level, d.Energy, d.Satiety, d.Health, d.Task) = (AgeStage.Adult, 20, 100, 100, 100, null);
+        }
+        var map = WorldCatalog.P2Preview;
+        WorldPoi Site(string resource) => map.Pois.Where(x => x.Resource == resource && x.Tier is > 0 and < 4 && x.MinHq <= p.S.Account.HqLevel).OrderBy(x => x.Tier).First();
+        foreach (string resource in new[] { "food", "wood" }) p.S.World.Discovered.Add(Site(resource).Id);
+        Expedition Quote(string resource, string team)
+        {
+            p.Send("mission.preview", "", $"poi_id={Site(resource).Id}&dragon_ids={team}&mission_type=gather");
+            return p.S.World.Preview;
+        }
+        long Way(Expedition e) => e.ArriveAt - e.StartAt;
+        long Home(Expedition e) => e.HomeAt - e.ReturnAt;
+        void Know(string dragon, string skill, int level = 1)
+        {
+            var d = p.S.Dragon(dragon);
+            d.Skills.Clear();
+            if (skill != null) d.Skills.Add(new DragonSkill { Id = skill, Level = level, Slot = 1 });
+        }
+        Know("a", null); Know("b", null);
+        var food = Quote("food", "a,b");
+        var wood = Quote("wood", "a");
+        Require(Way(food) == Home(food), "the same way back without the skill");
+
+        // Learned from the scroll and put in a slot like any other skill.
+        p.Send(SkillsPresenter.LearnEndpoint, "a", "dragon_id=a&skill_id=SKL_043&scroll_id=ITM_063");
+        Require(Quote("food", "a").RateTenths == food.RateTenths / 2, "only equipped skills count");
+        Know("a", "SKL_043");
+        var faster = Quote("food", "a,b");
+        int half = food.RateTenths / 2;
+        Require(faster.RateTenths == half + half * 108 / 100, "8% of what this dragon gathers, not of the whole team");
+        Require(Quote("wood", "a").RateTenths == wood.RateTenths, "food only");
+        Know("a", "SKL_045", 5);
+        Require(Scrolls.Bonus(p.S.Dragon("a"), "cargo_bonus_pct", 0, "wood") == 1120 && Scrolls.Bonus(p.S.Dragon("a"), "cargo_bonus_pct", 0, "stone") == 0 &&
+            Scrolls.Bonus(p.S.Dragon("a"), "cargo_bonus_pct", 25, "wood") == 3000, "one resource, and never above 30% with research");
+        Require(Quote("wood", "a").Cargo >= wood.Cargo, "carries no less");
+
+        Know("a", "SKL_050", 5); Know("b", "SKL_050");
+        var home = Quote("food", "a,b");
+        Require(Way(home) == Way(food) && Home(home) == (long)Math.Ceiling(Way(food) / 1.112), $"the best guide leads, only on the way back: {Way(food)} and {Home(home)}");
+        p.Send("mission.start", "", "preview_id=" + home.Id);
+        Require(p.S.Dragon("a").Task.EndAt == p.S.World.Missions.Single().HomeAt, "back when it says");
+        long left = Way(home) / 2;
+        p.At(p.Now + left);
+        p.Send("mission.recall", "", "mission_id=" + p.S.World.Missions.Single().Id);
+        long turned = Home(p.S.World.Missions.Single());
+        Require(turned < left && turned >= left * 100 / 112, $"half way out is half of the quick way home: {turned} of {left}");
+        p.At(p.Now + turned);
+        Require(p.S.World.Missions.Count == 0 && p.S.Dragon("a").Task == null, "home again");
+
+        using (var data = new MemoryStream())
+        {
+            p.Reply.Write(data);
+            data.Position = 0;
+            Require(IslandReply.Read(data).State.ScrollsEnabled, "reaches the player");
+        }
+        p.Scrolling = false;
+        p.Reopen();
+        Choose("ITM_063", "FEATURE_LOCKED");
+        Gift("PVE_004:ITM_064", "FEATURE_LOCKED");
+        p.Send(SkillsPresenter.LearnEndpoint, "b", "dragon_id=b&skill_id=SKL_008&scroll_id=ITM_028");
+        Require(p.S.Dragon("a").Skills[0].Id == "SKL_050", "nothing is lost");
+    }
+
+    /// <summary>Enhancement stones for three full days and skill books for three rewarded wins, once a week each (D20-Detail §4).</summary>
+    /// <summary>LIVEOPS_28D_V1: days with something done count, rewards are cosmetics, nothing earned is lost.</summary>
+    static void WeeklyEvents(string directory)
+    {
+        const int Day = 86400;
+        long Monday(int week) => ((Festivals.FirstWeek + week) * 7 - 3) * Day;
+        Require(DateTimeOffset.FromUnixTimeSeconds(Monday(0)).ToString("yyyy-MM-dd ddd", System.Globalization.CultureInfo.InvariantCulture) == "2027-01-25 Mon", "the first cycle");
+        Require(string.Join(",", Enumerable.Range(0, 5).Select(w => Festivals.EventAt(Monday(w) + 5))) ==
+            "EVT_BUILD_FESTIVAL,EVT_NURTURE_SEASON,EVT_FAMILY_TRIAL,EVT_SEASON_FAIR,EVT_BUILD_FESTIVAL" &&
+            Festivals.EventAt(Monday(0) - 1) == "EVT_SEASON_FAIR" && Festivals.EventAt(Monday(1) - 1) == "EVT_BUILD_FESTIVAL", "they take turns, before the first year too");
+        Require(Festivals.Rewards(Festivals.FirstWeek - 5).SequenceEqual(new[] { "badge.guest", "badge.festival.4", "outfit.season.12" }), "the aurora closes the twelfth cycle");
+        Require(Festivals.Rewards(Festivals.FirstWeek + 4 * 13).SequenceEqual(Festivals.Rewards(Festivals.FirstWeek)), "it returns every year");
+        Require(string.Join(",", Enumerable.Range(0, 4).SelectMany(c => Festivals.FamiliesOf(Festivals.FirstWeek + 4 * c + 2))) ==
+            "FAM_001,FAM_002,FAM_003,FAM_004,FAM_005,FAM_006,FAM_001,FAM_002", "families take turns");
+
+        using var p = new Player(directory, Monday(0) + 3600);
+        void Claim(int days, string error = null) => p.Send(Festivals.ClaimEndpoint, days.ToString(), "week=" + QuestProgress.Week(p.Now), error);
+        void Harvest(long at)
+        {
+            p.At(at);
+            var farm = p.Of("BLD_004");
+            farm.CarryMilli = 5000000;
+            p.Send(BuildingPresenter.CollectEndpoint, farm.Id);
+        }
+        Prepare(p.S, p.Now);
+        Claim(2, "FEATURE_LOCKED");
+        Require(Save(p.S)[4] < 27, "a closed event leaves no trace");
+        p.Festive = true;
+        p.Reopen();
+        Claim(2, "NOT_READY"); Claim(3, "TARGET_INVALID");
+        Harvest(p.Now); Harvest(p.Now + 60);
+        Require(p.S.Festival.Days == 1, "one day, however much");
+        Claim(2, "NOT_READY");
+        Harvest(Monday(0) + 2 * Day);
+        Require(p.S.Festival.Days == 5, "Monday and Wednesday");
+        p.Send(Festivals.ClaimEndpoint, "2", "week=1", "NOT_READY");
+        var balances = new Dictionary<string, long>(p.S.Balances);
+        Claim(2); Claim(2, "ALREADY_CLAIMED");
+        Require(balances.Count == p.S.Balances.Count && balances.All(b => p.S.Balance(b.Key) == b.Value), "cosmetics only");
+        p.Send(Festivals.WearEndpoint, "badge.builder", error: "NOT_OWNED");
+        p.Send(Festivals.WearEndpoint, "gold", error: "TARGET_INVALID");
+        p.Send(Festivals.WearEndpoint, "badge.brick");
+        Harvest(Monday(0) + 3 * Day); Harvest(Monday(0) + 6 * Day);
+        p.Reopen();
+        Require(Save(p.S)[4] == 29 && p.S.Festival.Worn[0] == "badge.brick", "kept");
+
+        // Nobody claims the frame. The next login hands it over once, with a note.
+        p.S.Mail.Clear();
+        p.At(Monday(1) + 100);
+        Require(p.S.Festival.Owned.SetEquals(new[] { "badge.brick", "frame.scaffold.1" }) && p.S.Mail.Single().Kind == "notice" && p.S.Festival.Days == 0, "handed over");
+        Harvest(p.Now);
+        Require(p.S.Festival.Days == 0, "a harvest is not care");
+        DemoGrowth.SetSatiety(p.S.Dragon("a"), 60);
+        p.Send("UI_dragon_profile_feed", "a", DragonPresenter.GrowthFeedQuote(p.S.Dragon("a"), P1Rules.Default));
+        Require(p.S.Festival.Days == 1, "a meal is");
+        p.Send(Festivals.WearEndpoint, "frame.scaffold.1");
+        p.Send(Festivals.WearEndpoint, "badge");
+        Require(p.S.Festival.Worn[0] == null && p.S.Festival.Worn[1] == "frame.scaffold.1", "taken off");
+
+        // Only a win with an honoured family counts in the third week.
+        p.At(Monday(2) + 50);
+        var win = new FakeReceipt { Accepted = true, Battle = new BattleOutcome() };
+        win.ProgressDelta["rewarded_pve_wins"] = 1;
+        p.S.Dragon("a").SpeciesId = SpeciesCatalog.P1.All.First(x => x.FamilyId == "FAM_003").Id;
+        win.Battle.Team.Add("a");
+        Festivals.Mark(p.S, win, p.Now);
+        Require(p.S.Festival.Days == 0, "another family");
+        p.S.Dragon("b").SpeciesId = SpeciesCatalog.P1.All.First(x => x.FamilyId == "FAM_002").Id;
+        win.Battle.Team.Add("b");
+        Festivals.Mark(p.S, win, p.Now);
+        Require(p.S.Festival.Days == 1, "honoured");
+        Festivals.Mark(p.S, win, p.Now - 7 * Day);
+        Require(p.S.Festival.Days == 1, "nothing from before");
+
+        p.At(Monday(40));
+        Require(p.S.Mail.Count == 0 && p.S.Festival.Week == QuestProgress.Week(p.Now), "one day earned nothing, the old note is gone");
+        p.Festive = false;
+        p.Reopen();
+        Claim(2, "FEATURE_LOCKED");
+        Require(p.S.Festival.Owned.Count == 2, "closing keeps what was earned");
+    }
+
+    /// <summary>HOLIDAY_OVERLAYS_V1 and WELCOME_BACK_V1: beside the weekly event, cosmetics only, once.</summary>
+    static void HolidaysAndReturns(string directory)
+    {
+        const int Day = 86400;
+        long At(string date) => DateTimeOffset.Parse(date + "T00:00:00Z", System.Globalization.CultureInfo.InvariantCulture).ToUnixTimeSeconds();
+        string On(string date) => Festivals.HolidayAt(At(date) / Day);
+        foreach (var (id, first, last) in new[] {
+            ("christmas.2026", "2026-12-21", "2026-12-29"), ("new_year.2027", "2026-12-30", "2027-01-03"), ("tet.2027", "2027-02-03", "2027-02-10"),
+            ("valentine.2027", "2027-02-12", "2027-02-16"), ("mid_autumn.2027", "2027-09-12", "2027-09-18"), ("halloween.2027", "2027-10-26", "2027-11-03") })
+        {
+            Require(On(first) == id && On(last) == id, id);
+            Require(Festivals.HolidayAt(At(first) / Day - 1) != id && Festivals.HolidayAt(At(last) / Day + 1) != id, id + " is not longer");
+        }
+        Require(On("2026-12-20") == null && On("2030-02-03") == null, "ordinary days, and years the lunar table does not know");
+        Require(Festivals.HolidayRewards("tet.2027")[0] == "badge.holiday.tet.7" && Festivals.HolidayRewards("new_year.2027")[0] == "badge.holiday.new_year.2027", "the goat, and the year");
+
+        using var p = new Player(directory, At("2026-12-20") + 3600) { Festive = true };
+        void Harvest(long at)
+        {
+            p.At(at);
+            var farm = p.Of("BLD_004");
+            farm.CarryMilli = 5000000;
+            p.Send(BuildingPresenter.CollectEndpoint, farm.Id);
+        }
+        p.Reopen();
+        Prepare(p.S, p.Now);
+        Harvest(p.Now);
+        Require(p.S.Festival.Holiday == null && p.S.Festival.ReturnDay == 0, "nothing yet");
+        for (int i = 0; i < 3; i++) Harvest(At("2026-12-22") + i * Day);
+        Require(p.S.Festival.Holiday == "christmas.2026" && p.S.Festival.HolidayDays == 14 && p.S.Festival.Days == 14, "both count the same day");
+        p.Send(Festivals.ClaimEndpoint, "holiday", "holiday=christmas.2026", "NOT_READY");
+        Harvest(At("2026-12-28"));
+        p.Send(Festivals.ClaimEndpoint, "holiday", "holiday=christmas.2025", "NOT_READY");
+        p.Send(Festivals.ClaimEndpoint, "holiday", "holiday=christmas.2026");
+        p.Send(Festivals.ClaimEndpoint, "holiday", "holiday=christmas.2026", "ALREADY_CLAIMED");
+        Require(p.S.Festival.Owned.Contains("badge.holiday.christmas") && p.S.Festival.Owned.Contains("outfit.holiday.christmas"), "four of seven days");
+        p.Send(Festivals.WearEndpoint, "outfit.holiday.christmas");
+        Harvest(At("2026-12-31")); Harvest(At("2027-01-01"));
+        p.S.Mail.Clear();
+        p.At(At("2027-01-04"));
+        Require(p.S.Festival.Holiday == null && p.S.Festival.Owned.Contains("badge.holiday.new_year.2027") && p.S.Mail.Any(m => m.Id == "HOL@new_year.2027"), "handed over");
+
+        // Away from 01/01 to 01/03. An open connection alone starts nothing.
+        p.At(At("2027-03-01"));
+        Require(p.S.Festival.ReturnDay == 0, "still away");
+        Harvest(p.Now);
+        var book = p.S.Festival;
+        Require(book.ReturnDay == At("2027-03-01") / Day && book.ReturnMarks == 1 &&
+            book.ReturnRewards.SequenceEqual(new[] { "badge.return", "outfit.season.1", "frame.season.1" }), "the newest missed pieces: " + string.Join(",", book.ReturnRewards));
+        string back = "return=" + book.ReturnDay;
+        p.Send(Festivals.ClaimEndpoint, "3", back, "NOT_READY");
+        p.Send(Festivals.ClaimEndpoint, "1", back);
+        p.Send(Festivals.ClaimEndpoint, "1", back, "ALREADY_CLAIMED");
+        Harvest(p.Now + Day); Harvest(p.Now + Day);
+        p.Reopen();
+        Require(p.S.Festival.ReturnMarks == 7 && p.S.Festival.ReturnRewards.Length == 3, "kept");
+        p.At(At("2027-03-08"));
+        Require(p.S.Festival.Owned.Contains("outfit.season.1") && !p.S.Festival.Owned.Contains("frame.season.1"), "three days, two rewards");
+        Harvest(At("2027-04-20"));
+        Require(p.S.Festival.ReturnDay == At("2027-03-01") / Day, "once in ninety days");
+        Harvest(At("2027-06-20"));
+        Require(p.S.Festival.ReturnDay == At("2027-06-20") / Day && p.S.Festival.ReturnMarks == 1, "then again");
+    }
+
+    /// <summary>ITM_087 (D06.29): half an hour a dose, a quarter of the age stage at most, never wasted.</summary>
+    static void Catalyst(string directory)
+    {
+        using var p = new Player(directory, Start);
+        Prepare(p.S, Start);
+        void Dose(string dragon, string error = null, int quantity = 1) =>
+            p.Send("UI_bag_use", "ITM_087", $"item_id=ITM_087&quantity={quantity}&target_id={dragon}", error);
+        var d = p.S.Dragon("b");
+        p.S.Inventory["ITM_087"] = 9;
+        Dose("b", "TARGET_INVALID"); // grown up
+        p.At(p.Now);
+        Require(Save(p.S)[4] == 2, "no young dragon keeps the save version");
+        string size = SpeciesCatalog.P1.Get(d.SpeciesId).Size;
+        int whole = size == "small" ? 5400 : size == "medium" ? 7200 : 10800;
+        d.Age = AgeStage.Baby;
+        d.Growth = null;
+        DemoGrowth.SetSatiety(d, 70); // no well-fed bonus
+        DemoGrowth.Begin(d, p.Now);
+        long born = p.Now;
+        p.At(p.Now + 60);
+        d = p.S.Dragon("b");
+        Require(DemoGrowth.NextAt(d) == born + whole, "the plain stage");
+        int fullness = d.Satiety; long xp = d.Exp;
+        Dose("nobody", "TARGET_INVALID"); Dose("b", "INVALID_QUANTITY", 2);
+        int left = whole / 4, doses = 0;
+        while (left > 0)
+        {
+            int cut = Math.Min(1800, left);
+            Require(DemoGrowth.CatalystCut(p.S.Dragon("b")) == cut, "what the next dose does");
+            Dose("b");
+            left -= cut; doses++;
+            Require(DemoGrowth.NextAt(p.S.Dragon("b")) == born + whole - (whole / 4 - left), "sooner by one dose");
+        }
+        d = p.S.Dragon("b");
+        Dose("b", "TARGET_INVALID");
+        Require(p.S.Inventory["ITM_087"] == 9 - doses && d.Satiety == fullness && d.Exp == xp && d.Age == AgeStage.Baby, "only the clock moves");
+        p.Reopen();
+        Require(DemoGrowth.NextAt(p.S.Dragon("b")) == born + whole * 3 / 4, "kept over a restart");
+        p.At(born + whole * 3 / 4 - 1);
+        Require(p.S.Dragon("b").Age == AgeStage.Baby, "not a second early");
+        p.At(p.Now + 1);
+        Require(p.S.Dragon("b").Age == AgeStage.Juvenile && DemoGrowth.CatalystCut(p.S.Dragon("b")) == 1800, "the next stage counts from nothing");
+        p.At(DemoGrowth.NextAt(p.S.Dragon("b")) - 100);
+        Require(DemoGrowth.CatalystCut(p.S.Dragon("b")) == 100, "no more than what is left");
+        Dose("b");
+        Require(p.S.Dragon("b").Age == AgeStage.Juvenile, "the server clock does the growing");
+        p.At(p.Now + 1);
+        Require(p.S.Dragon("b").Age == AgeStage.Adult, "grown up");
+        Dose("b", "TARGET_INVALID");
+        p.Reopen();
+    }
+
+    static void MoreWeekly(string directory)
+    {
+        using var p = new Player(directory, Start);
+        Prepare(p.S, Start);
+        p.At(p.Now + 1);
+        void Claim(string id, string error = null) => p.Send(QuestCatalog.ClaimEndpoint, id, "period_id=w" + p.S.Quests.WeekId, error);
+        p.S.Quests.Weekly["daily_complete"] = 3;
+        p.S.Quests.Weekly["rewarded_pve_wins"] = 2;
+        Claim("WEEKLY_ENHANCE", "FEATURE_LOCKED");
+        p.At(p.Now + 61);
+        p.Weekly = true;
+        p.Reopen();
+        long stones = p.S.Inventory.GetValueOrDefault("ITM_088"), books = p.S.Inventory.GetValueOrDefault("ITM_001");
+        Claim("WEEKLY_ENHANCE");
+        Claim("WEEKLY_ENHANCE", "ALREADY_CLAIMED");
+        Claim("WEEKLY_PVE_BOOKS", "NOT_READY");
+        p.S.Quests.Weekly["rewarded_pve_wins"]++;
+        Claim("WEEKLY_PVE_BOOKS");
+        Require(p.S.Inventory["ITM_088"] == stones + 8 && p.S.Inventory["ITM_001"] == books + 3, "8 stones and 3 books");
+        p.At(p.Now + 7 * 86400);
+        Claim("WEEKLY_ENHANCE", "NOT_READY"); // a new week counts from nothing
+
+        // Forgotten rewards arrive by mail: two tasks claimed, one only finished, which also opens the chest and the day.
+        p.At(QuestProgress.NextWeekAt(p.Now) + 5);
+        p.S.Mail.Clear();
+        void Daily(string id, string error = null) => p.Send(QuestCatalog.ClaimEndpoint, id, "period_id=d" + p.S.Quests.DayId, error);
+        p.S.Quests.Weekly.Clear();
+        p.S.Quests.Daily.Clear();
+        p.S.Quests.Daily["collect_any"] = 3;
+        p.S.Quests.Daily["build_steps_or_pve_win"] = p.S.Quests.Daily["visit_dragon_profile"] = 1;
+        p.S.Quests.Daily["collect_food"] = 199;
+        Daily("DLY_01"); Daily("DLY_03");
+        long lived = p.S.Quests.Lifetime.GetValueOrDefault("daily_complete");
+        Require(p.S.Mail.Count == 0, "nothing during the day");
+        p.At(QuestProgress.NextDayAt(p.Now) + 5);
+        var letter = p.S.Mail.Single();
+        Require(letter.Rewards.Single(r => r.Id == "gold").Qty == 120 && letter.Rewards.Single(r => r.Id == "ITM_001").Qty == 1, "one task and the chest");
+        Require(letter.ExpiresAt == letter.CreatedAt + 14 * 86400, "two weeks to claim it");
+        Require(p.S.Quests.Lifetime["daily_complete"] == lived + 1, "the day counts as complete");
+        long gold = p.S.Balance("gold");
+        p.Send(MailPresenter.ClaimEndpoint, letter.Id);
+        Require(p.S.Balance("gold") == gold + 120, "paid");
+        p.Send(MailPresenter.ClaimEndpoint, letter.Id, null, "ALREADY_CLAIMED");
+        p.At(QuestProgress.NextDayAt(p.Now) + 5);
+        Require(p.S.Mail.Count == 1, "an idle day posts nothing");
+        p.S.Mail.Clear();
+
+        p.S.Quests.Weekly.Clear();
+        p.S.Quests.Weekly["daily_complete"] = 3;
+        p.At(QuestProgress.NextWeekAt(p.Now) + 40 * 86400); // away for weeks
+        letter = p.S.Mail.Single();
+        Require(letter.Id.StartsWith("QST@w") && letter.CreatedAt == p.Now && letter.Rewards.Single(r => r.Id == "ITM_088").Qty == 8 &&
+            letter.Rewards.Single(r => r.Id == "ITM_003").Qty == 3, "milestones, materials and stones in one letter");
+        p.At(p.Now + 61);
+        p.Reopen();
+        Require(p.S.Mail.Count == 1, "posted once");
+        p.At(p.Now + 61);
+        p.Weekly = false;
+        p.Reopen();
+        p.S.Quests.Daily["collect_any"] = 3;
+        p.At(QuestProgress.NextDayAt(p.Now) + 5);
+        Require(p.S.Mail.Count == 1, "closed: as before");
+
+        // A letter that runs out pays by itself, once; text is dropped; at most a hundred letters stay.
+        gold = p.S.Balance("gold");
+        long left = p.S.Inventory.GetValueOrDefault("ITM_088"), due = letter.Rewards.Where(r => r.Id == "gold").Sum(r => r.Qty);
+        p.S.Mail.Add(new MailState { Id = "T_NOTE", Kind = "notice", CreatedAt = p.Now, ExpiresAt = p.Now + 60 });
+        p.At(letter.ExpiresAt.Value + 1);
+        letter = p.S.Mail.Single();
+        Require(letter.ClaimedAt == p.Now && p.S.Inventory.GetValueOrDefault("ITM_088") == left + 8 && p.S.Balance("gold") == gold + due, "paid by itself");
+        p.At(p.Now + 61);
+        Require(p.S.Inventory.GetValueOrDefault("ITM_088") == left + 8, "paid once");
+        for (int i = 0; i < 101; i++)
+            p.S.Mail.Add(new MailState { Id = "T_" + i, Kind = "reward", CreatedAt = p.Now + i, Rewards = new[] { new QuestReward { Type = QuestReward.Kind.Resource, Id = "crystal", Qty = 1 } } });
+        long crystal = p.S.Balance("crystal");
+        p.At(p.Now + 1);
+        Require(p.S.Mail.Count == 100 && p.S.Mail[0].Id == "T_1" && p.S.Balance("crystal") == crystal + 1, "the claimed one goes first, then the oldest is paid");
+        p.S.Mail.Clear();
+        p.Weekly = true;
+        p.Reopen();
+        using var data = new MemoryStream();
+        p.Reply.Write(data);
+        data.Position = 0;
+        Require(IslandReply.Read(data).State.MoreWeekly, "reaches the player");
+    }
+
     /// <summary>A milestone pays once, with the ones before it, and its title can be worn or hidden (D20-Detail §5).</summary>
     static void Titles(string directory)
     {
@@ -1089,6 +1733,7 @@ internal static class WorkforceTests
         string For(string id) => "node=" + Evolution.Nodes.First(n => n.SpeciesId == p.S.Dragon(id).SpeciesId && Genome.Of(p.S.Dragon(id), n.Locus) >= n.Least).Id;
         void Queue(string id, string error = null) => p.Send(Evolution.QueueEndpoint, id, For(id), error);
         foreach (string id in new[] { "a", "b" }) p.S.Dragon(id).Form = null;
+        p.S.Evolution.Reached.Clear();
         foreach (var d in p.S.Dragons.Where(d => d.Form == null)) (d.Level, d.Age) = (20, AgeStage.Adult);
         var three = p.S.Dragons.Where(d => d.Form == null && d.Growth != null).Take(3).Select(d => d.Id).ToArray();
         var (x, y, z) = (three[0], three[1], three[2]);
@@ -1199,6 +1844,13 @@ internal static class WorkforceTests
         Require(p.S.Dragon("a").Form == node.Id, "saved");
         var view = IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S));
         Require(view.Evolution.Enabled && !view.StoryEnabled && view.Dragon("a").Form == node.Id, "reaches the player");
+        Require(Save(p.S)[4] == 19 && view.Evolution.Reached.Contains(node.Id), "the living dragon is record enough");
+        p.S.Dragon("a").Form = null; // as if it had been released
+        save = Save(p.S);
+        Require(save[4] == 32 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v32");
+        p.Reopen();
+        view = IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S));
+        Require(view.Evolution.Reached.Single() == node.Id, "the book remembers");
         Line(p);
     }
 

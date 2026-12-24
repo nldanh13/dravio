@@ -3,9 +3,10 @@ extends RefCounted
 ## Phân tab, thứ tự và lượng dùng của vật phẩm trong túi.
 
 const USE: String = "UI_bag_use"
+const CATALYST: String = "ITM_087"
 const TABS: Array[String] = ["all", "skill", "material", "speedup", "evolution"]
 const ORDER: Array[String] = [
-	"speedup", "growth_speedup", "skill_book", "skill_scroll", "material", "enhance_material",
+	"speedup", "growth_speedup", "skill_book", "skill_scroll", "material", "enhance_material", "socket_atk", "socket_def", "socket_hp", "blueprint",
 	"evolution_fragment", "evolution_essence", "evolution_branch_material", "evolution_reset",
 ]
 
@@ -13,7 +14,7 @@ const ORDER: Array[String] = [
 static func tab_of(category: String) -> String:
 	match category:
 		"skill_book", "skill_scroll": return "skill"
-		"material", "enhance_material": return "material"
+		"material", "enhance_material", "socket_atk", "socket_def", "socket_hp", "blueprint": return "material"
 		"speedup", "growth_speedup": return "speedup"
 		_: return "evolution"
 
@@ -31,6 +32,15 @@ static func owned(tab: String, state: IslandState) -> Array[Catalog.Item]:
 	return out
 
 
+## Nơi kiếm được vật phẩm trên máy chủ này.
+static func sources(item: Catalog.Item, state: IslandState) -> Array[Catalog.ItemSource]:
+	return item.sources.filter(func(source: Catalog.ItemSource) -> bool:
+		match source.kind:
+			"scroll_weekly", "pve_gift": return state.scrolls_enabled
+			"weekly_more": return state.more_weekly
+		return true)
+
+
 ## Việc xây đang chạy, xong sớm trước.
 static func speedup_targets(state: IslandState, now: int) -> Array[JobState]:
 	var out: Array[JobState] = []
@@ -39,6 +49,17 @@ static func speedup_targets(state: IslandState, now: int) -> Array[JobState]:
 			out.append(job)
 	out.sort_custom(func(a: JobState, b: JobState) -> bool: return a.end_at < b.end_at)
 	return out
+
+
+## Rồng còn rút ngắn được thời gian lớn, sắp lớn trước.
+static func growing(state: IslandState) -> Array[DragonState]:
+	var out: Array[DragonState] = state.dragons.filter(func(dragon: DragonState) -> bool: return dragon.catalyst_cut > 0)
+	out.sort_custom(func(a: DragonState, b: DragonState) -> bool: return a.grows_at < b.grows_at)
+	return out
+
+
+static func growth_payload(dragon: DragonState) -> String:
+	return "item_id=%s&quantity=1&target_id=%s" % [CATALYST, dragon.id]
 
 
 ## Số vật phẩm vừa đủ để xong việc, không quá số đang có.

@@ -11,14 +11,14 @@ namespace Dravio.Domain.State
         public static long Price(int hq) => (long)(GoldBase * GearCatalog.EraMultiplier[ResearchState.Era(hq) - 1]);
 
         /// <summary>Hundredths of a percent added by the equipped skills with this effect.</summary>
-        internal static int Work(DragonState d, string effect, bool fresh = false)
+        internal static int Work(DragonState d, string effect, bool fresh = false, string resource = null)
         {
             int total = 0;
             foreach (var skill in d.Skills)
             {
                 if (skill.Slot == 0 || fresh && skill.Id == UpgradesOnly) continue;
                 var def = SkillCatalog.P1.Get(skill.Id);
-                if (def?.Effect == effect) total += (int)System.Math.Round(def.Values[System.Math.Min(skill.Level, def.Values.Length) - 1] * 100);
+                if (def?.Effect == effect && (def.Only == null || def.Only == resource)) total += (int)System.Math.Round(def.Values[System.Math.Min(skill.Level, def.Values.Length) - 1] * 100);
             }
             return total;
         }

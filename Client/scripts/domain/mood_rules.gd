@@ -6,6 +6,8 @@ enum Mood { FREE, ASLEEP, WORKING, POSTED }
 
 const TIRED: int = 20
 const STARVING: int = 10
+## Đói thấy rõ: chạm vào thì đòi ăn (AN12 §5).
+const HUNGRY: int = 25
 const SLEEPY: int = 60
 ## Một ngày trên đảo dài 120 phút theo giờ máy chủ: ngày 75, hoàng hôn 10, đêm 25, bình minh 10 (D06-Detail §6).
 const DAY: int = 7200

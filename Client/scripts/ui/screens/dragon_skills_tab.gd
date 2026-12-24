@@ -41,7 +41,7 @@ func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: 
 	for skill: DragonState.Skill in dragon.skills:
 		learned.add_child(_card(Catalog.p1().skill(skill.id), skill))
 	list.add_child(learned)
-	list.add_child(UiKit.label(I18n.t("ui.skills.learn_title"), "HeadingLabel"))
+	list.add_child(UiKit.section(I18n.t("ui.skills.learn_title"), "", ScrollScreen.entry(state)))
 	var scrolls: GridContainer = _grid()
 	for skill: Catalog.Skill in lessons:
 		var teachers: Array[DragonState] = SkillRules.teachers(dragon, skill.id, state, Session.server_now())

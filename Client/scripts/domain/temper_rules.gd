@@ -40,6 +40,15 @@ static func act(activity: int, roll: float) -> Act:
 	return Act.SIGNATURE
 
 
+## Dáng đứng lúc rảnh ứng với [param roll] từ 0 tới 1 (AN12 §4).
+static func stance(activity: int, roll: float) -> StringName:
+	if activity == 0 and roll < 0.7:
+		return &"idle_lazy"
+	if activity == 2 and roll < 0.6:
+		return &"idle_restless"
+	return &"idle"
+
+
 ## Khả năng muốn giao lưu trong mỗi lần rảnh.
 static func social(sociability: int) -> float:
 	return Catalog.p1().rules["personality"]["social"][sociability]

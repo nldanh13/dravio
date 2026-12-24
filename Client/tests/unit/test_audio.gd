@@ -55,6 +55,39 @@ func test_pause_discards_pending_and_late_effects_until_resume() -> void:
 	AudioManager.stop_effects()
 
 
+func test_scene_changes_while_paused_only_start_music_on_resume() -> void:
+	# Dữ liệu đảo hoặc kết quả trận có thể đến ngay sau lúc app xuống nền.
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	AudioManager.play_island()
+	equal(AudioManager.current_track(), "", "do not start the island in the background")
+	check(not AudioManager._sea.playing, "no waves in the background")
+	AudioManager.play_battle()
+	check(not AudioManager.is_music_playing(), "a late battle must also wait")
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	equal(AudioManager.current_track(), "battle", "resume only the latest scene")
+	check(AudioManager.is_music_playing() and not AudioManager._sea.playing, "battle without waves")
+
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	AudioManager.play_island()
+	equal(AudioManager.current_track(), "battle", "do not switch away while paused")
+	check(not AudioManager._sea.playing, "no waves on a late return to the island")
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	check(AudioManager.current_track().begins_with("island_"), "return to island")
+	check(AudioManager.is_music_playing() and AudioManager._sea.playing, "island with waves")
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	check(AudioManager._clock.paused, "clock cannot override a pending scene")
+	check(AudioManager._sea.stream_paused, "existing waves paused")
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	check(not AudioManager._clock.paused and AudioManager._sea.playing, "island continues")
+
+	AudioManager._clock.stop()
+	AudioManager._sea.stop()
+	AudioManager._fade.kill()
+	for player: AudioStreamPlayer in AudioManager._players:
+		player.stop()
+	AudioManager._track = ""
+
+
 func test_island_track_follows_the_clock() -> void:
 	for hour: int in [6, 12, 17]:
 		equal(Audio.island_track(hour), "island_day", str(hour))

@@ -40,6 +40,7 @@ var _streams: Dictionary[Cue, AudioStream] = {}
 var _last_ms: Dictionary[Cue, int] = {}
 var _wanted: Array[Cue] = []
 var _paused: bool = false
+var _pending_music: Callable
 var _dragon_voices: Dictionary[String, AudioStream] = {}
 ## Con rồng sẽ kêu ở cue CHIRP kế tiếp.
 var _chirp: AudioStream
@@ -84,10 +85,15 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_RESUMED:
 		_paused = what == NOTIFICATION_APPLICATION_PAUSED
 		stop_effects()
+		_clock.paused = _paused
 		for player: AudioStreamPlayer in _players:
 			player.stream_paused = _paused
 		if _sea != null:
 			_sea.stream_paused = _paused
+		if not _paused and _pending_music.is_valid():
+			var resume: Callable = _pending_music
+			_pending_music = Callable()
+			resume.call()
 
 
 # ── Hiệu ứng ────────────────────────────────────────────────────────────────
@@ -196,7 +202,11 @@ func _take(cue: Cue) -> int:
 
 ## Nhạc đảo theo giờ trên máy, kèm tiếng biển. Tự đổi bản khi trời tối hoặc sáng.
 func play_island() -> void:
-	play_music(island_track(Time.get_time_dict_from_system()["hour"] as int))
+	# play() tự bỏ stream_paused. Chỉ nhớ cảnh cuối để chọn lại nhạc đúng giờ khi trở về.
+	if _paused:
+		_pending_music = play_island
+		return
+	_play_music(island_track(Time.get_time_dict_from_system()["hour"] as int))
 	_clock.start()
 	if not _sea.playing:
 		_sea.stream = _music_stream("sea")
@@ -205,9 +215,12 @@ func play_island() -> void:
 
 ## Nhạc trận: tắt tiếng biển và ngừng đổi theo giờ. Xong trận gọi [method play_island].
 func play_battle() -> void:
+	if _paused:
+		_pending_music = play_battle
+		return
 	_clock.stop()
 	_sea.stop()
-	play_music("battle")
+	_play_music("battle")
 
 
 static func island_track(hour: int) -> String:
@@ -215,7 +228,7 @@ static func island_track(hour: int) -> String:
 
 
 ## Chuyển bản êm; gọi lại cùng tên thì không phát lại từ đầu.
-func play_music(track: String) -> void:
+func _play_music(track: String) -> void:
 	if track == _track:
 		return
 	_track = track

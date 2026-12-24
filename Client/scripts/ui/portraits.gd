@@ -122,6 +122,8 @@ func _take(dragon: DragonState, cell: int) -> void:
 	var reach: float = _model.height
 	_camera.environment.background_color = Palette.PANEL.lerp(Palette.ELEMENTS.get(dragon.element, Palette.PLANK) as Color, 0.3)
 	_camera.look_at_from_position(head + Vector3(0, 0.12, 1).normalized() * reach * 2.55, head + Vector3(0, reach * 0.02, 0))
+	# Vị trí máy quay chỉ tới bộ vẽ ở đầu khung sau; chụp ngay thì được ảnh từ chỗ cũ.
+	await get_tree().process_frame
 	_shot.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	_stamp.position = Vector2(cell % SIDE, cell / SIDE) * CELL
