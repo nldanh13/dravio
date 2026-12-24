@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Hành trình đầu tiên
+
+- Sau hướng dẫn, đảo luôn chỉ một mục tiêu kế tiếp trong mười mục tiêu (D02-Tutorial-Detail §4, S04 §5): dòng chữ góc trái dưới khi không có việc gấp, và một dòng có phần thưởng, nút Đi tới trong "Việc cần làm". Máy chủ đã có luật này từ trước, nay client Godot mới hiện ra.
+- Bước hai làm được: lát 5 ô đường (50 vàng) và dọn cây đổ (50 vàng, 30 giây, được thêm 100 gỗ). Đường và cây hiện trên đảo 3D, không xây đè lên được.
+- Xong bước thứ mười thì mở thợ xây thứ ba. Bước này là Nhà chính cấp 4 theo S04 §5, vì bản gốc cần Học viện thuộc P2.
+- Chưa làm: tự lát đường ở chỗ mình chọn, gỡ đường, dọn các chướng ngại khác.
+
 ## 24/12/2026 · Thả rồng về tự nhiên, rồng đại diện
 
 - Hồ sơ rồng có nút "Khác": đổi tên, đặt làm rồng đại diện, thả về tự nhiên. Đổi rồng đại diện phải chờ 24 giờ giữa hai lần; nó luôn ở trên đảo.

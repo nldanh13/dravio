@@ -19,7 +19,7 @@ const data = id => loadCatalog(id).data;
 const isP1 = row => row.feature === 'P1';
 const cost = o => Object.fromEntries(Object.entries(o ?? {}).filter(([, v]) => v > 0));
 const reward = r => ({
-  resources: Object.fromEntries(Object.entries(r).filter(([k, v]) => typeof v === 'number' && !k.startsWith('dragon_xp'))),
+  resources: Object.fromEntries(Object.entries(r).filter(([k, v]) => typeof v === 'number' && !k.startsWith('dragon_xp') && k !== 'builder_unlock')),
   items: Object.fromEntries((r.items ?? []).map(i => [i.id, i.qty])),
   egg: r.egg_species_id ?? '',
 });
@@ -130,6 +130,11 @@ const catalog = {
     },
   },
   quests,
+  // Thẻ Hành trình đầu tiên. Bước 10 là P2 nên máy chủ đổi thành Nhà chính 4, cùng phần thưởng (S04 §5).
+  journey: data('tutorial_steps').filter(s => s.section === 'first_journey').map(s => {
+    const { completion_event: event, quest_reward: r } = s.structured;
+    return { id: s.id, event: isP1(s) ? event : 'hq4', reward: reward(r), builder: r.builder_unlock ?? 0 };
+  }),
 };
 // Dữ liệu trận PvE để riêng: chỉ màn đánh PvE nạp tệp này.
 const pveStages = data('pve_stages').filter(isP1).map(s => ({

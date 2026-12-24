@@ -92,6 +92,8 @@ static func can_place(def: Catalog.Building, cell: Vector2i, state: IslandState,
 	var area: Rect2i = Rect2i(cell, Vector2i.ONE * def.footprint)
 	if not Rect2i(low, low, Catalog.UNLOCKED_GRID, Catalog.UNLOCKED_GRID).encloses(area):
 		return false
+	if area.has_point(JourneyRules.tree_cell(state)) or JourneyRules.road_cells(state).any(area.has_point):
+		return false
 	for other: BuildingState in state.buildings:
 		if other.id == moving:
 			continue

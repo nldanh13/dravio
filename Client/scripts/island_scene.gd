@@ -27,6 +27,7 @@ var _card: BottomCard = BottomCard.new()
 var _tutorial: TutorialPanel = TutorialPanel.new()
 var _notice: Notice = Notice.new()
 var _bubble_timer: Timer = Timer.new()
+var _path: StarterPath = StarterPath.new()
 var _placing: Catalog.Building
 ## Công trình đang dời; rỗng khi đặt công trình mới.
 var _moving: String = ""
@@ -60,6 +61,7 @@ func _ready() -> void:
 	_camera.target_tapped.connect(_on_target)
 	_camera.ground_tapped.connect(_on_ground)
 	_camera.moved.connect(_on_camera_moved)
+	_objects.add_child(_path)
 	Router.setup(_screens)
 	Router.register("build", _make_build_screen)
 	Router.register("dragons", DragonListScreen.new)
@@ -114,6 +116,7 @@ func _exit_tree() -> void:
 
 func _on_state(state: IslandState) -> void:
 	_sync_buildings(state)
+	_path.refresh(state)
 	_sync_dragons(state)
 	_hud.refresh(state)
 	UiKit.when_released(self, _refresh_card)
@@ -152,7 +155,13 @@ func _tell_finished(state: IslandState) -> void:
 	var trip: WorldState.Flight = state.world.last_return
 	var landed: bool = _previous != null and trip != null and _previous.world.mission(trip.id) != null
 	var changed: String = SpecRules.finished(_previous, state) if _previous != null else ""
+	var steps: Array[Catalog.JourneyStep] = []
+	if _previous != null:
+		steps = JourneyRules.finished(_previous, state)
 	_previous = state
+	if not steps.is_empty():
+		_notice.say(I18n.t("ui.journey.done", {"goal": JourneyRules.goal(steps[-1])}))
+		AudioManager.play(AudioManager.Cue.BUILD_DONE)
 	if landed:
 		_notice.say(ExpeditionRules.result_text(trip, state))
 		AudioManager.play(AudioManager.Cue.HARVEST if trip.cargo > 0 else AudioManager.Cue.BUILD_DONE)

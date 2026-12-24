@@ -2,7 +2,7 @@ class_name TodoRules
 extends RefCounted
 ## Việc làm được ngay trên đảo, theo thứ tự đáng làm (S21). Sinh từ ảnh chụp đảo, không hỏi máy chủ.
 
-enum Kind { STORM, HARVEST, FEED, HATCH_READY, QUEST, BUILDER, RESEARCH, HATCH, PVE, EXPEDITION, MAIL }
+enum Kind { STORM, HARVEST, FEED, HATCH_READY, QUEST, JOURNEY, BUILDER, RESEARCH, HATCH, PVE, EXPEDITION, MAIL }
 
 const HARVEST_ALL: String = "UI_island_harvest_all"
 const FEED_ALL: String = "UI_island_feed_all"
@@ -48,12 +48,17 @@ static func items(state: IslandState, now: int) -> Array[Item]:
 	_add(out, Kind.FEED, hungry.size(), "", _list(hungry))
 	_add(out, Kind.HATCH_READY, HatchRules.ready_count(state, now))
 	_add(out, Kind.QUEST, QuestRules.claimable_count(state))
+	# Bước hành trình đã nói cùng một việc thì không nhắc lại ở dòng riêng.
+	var step: Catalog.JourneyStep = JourneyRules.current(state)
+	var goal: String = step.event if step != null else ""
+	if step != null:
+		_add(out, Kind.JOURNEY, 1, "", JourneyRules.detail(step, state))
 	var upgrade: BuildingState = cheapest_upgrade(state)
-	if upgrade != null:
+	if upgrade != null and JourneyRules.BUILDINGS.get(goal, "") != upgrade.type_id:
 		_add(out, Kind.BUILDER, 1, upgrade.id)
 	if ResearchRules.is_waiting(state):
 		_add(out, Kind.RESEARCH, 1)
-	if HatchRules.start_block(state).is_empty():
+	if goal != JourneyRules.SECOND_EGG and HatchRules.start_block(state).is_empty():
 		_add(out, Kind.HATCH, state.eggs.size())
 	var stage: PveCatalog.Stage = open_stage(state, now)
 	if stage != null:
@@ -114,6 +119,9 @@ static func next_at(state: IslandState, now: int) -> int:
 	for job: JobState in state.jobs:
 		if job.end_at > now and (next == 0 or job.end_at < next):
 			next = job.end_at
+	var clearing: int = JourneyRules.clearing_until(state)
+	if clearing > now and (next == 0 or clearing < next):
+		next = clearing
 	for slot: ResearchState.Slot in state.research.used_slots:
 		if slot.end_at > now and (next == 0 or slot.end_at < next):
 			next = slot.end_at
@@ -131,6 +139,7 @@ static func title(item: Item, state: IslandState) -> String:
 		Kind.FEED: return I18n.t("ui.todo.feed", {"n": n})
 		Kind.HATCH_READY: return I18n.t("ui.todo.claim.incubate")
 		Kind.QUEST: return I18n.t("ui.campaign.quests", {"n": n})
+		Kind.JOURNEY: return JourneyRules.title(JourneyRules.current(state))
 		Kind.BUILDER: return I18n.t("ui.todo.builder", {"building": _name(state.building(item.target))})
 		Kind.RESEARCH: return I18n.t("ui.todo.research")
 		Kind.HATCH: return I18n.t("ui.todo.hatch", {"n": n})
