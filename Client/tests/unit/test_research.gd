@@ -132,7 +132,17 @@ func test_the_build_queue_follows_what_is_already_ordered() -> void:
 	equal(BuildRules.queue_error(state.building_of_type(IslandState.HQ), state), "QUEUE_FULL")
 	state.research.levels["TEC_015"] = 1
 	equal(BuildRules.queue_capacity(state), 3)
+	var shed: Catalog.Building = Catalog.p1().building("BLD_005")
+	check(BuildRules.can_queue_new(shed, state), "a new building waits for a builder too")
+	var fresh: BuildingState = BuildingState.new()
+	fresh.id = "fresh"
+	fresh.type_id = shed.id
+	check(not BuildRules.is_waiting_new(fresh, state), "nothing is ordered for it")
+	order.building_id = fresh.id
+	check(BuildRules.is_waiting_new(fresh, state), "holds its ground")
+	order.building_id = farm.id
 	state.jobs.clear()
+	check(not BuildRules.can_queue_new(shed, state), "a free builder starts at once")
 	equal(BuildRules.upgrade_error(farm, state), "BUSY", "its next level already waits")
 
 

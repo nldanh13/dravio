@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: false, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving);
+            _session = new IslandSession(_directory, () => Now, expeditions: false, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -88,6 +88,7 @@ internal static class WorkforceTests
         Decorating(Path.Combine(root, "Trang trí"));
         Potentials(Path.Combine(root, "Tiềm năng"));
         Story(Path.Combine(root, "Cốt truyện"));
+        Titles(Path.Combine(root, "Danh hiệu"));
         Evolve(Path.Combine(root, "Tiến hóa"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
@@ -492,6 +493,19 @@ internal static class WorkforceTests
         p.At(p.Now + 1200);
         Require(c.KnownGenes[look + Genome.HiddenMark] is "standard" or "variant", "the allele it hides");
         Study("c", look + Genome.HiddenMark, "TARGET_INVALID");
+
+        Require(!c.KnownGenes.ContainsKey("build"), "still a secret");
+        p.S.Research.Levels["TEC_026"] = 1;
+        p.At(p.Now + 1);
+        Require(DemoInheritanceCatalog.Potentials.All(c.KnownGenes.ContainsKey), "potential analysis opens all eight");
+
+        var hiding = DemoInheritanceCatalog.Appearance.Where(g => !g.codominant && c.KnownGenes[g.id] == g.first && g.id != look).ToArray();
+        Require(hiding.Length > 0 && hiding.All(g => !c.KnownGenes.ContainsKey(g.id + Genome.HiddenMark)), "looks still hide something");
+        p.S.Research.Levels["TEC_044"] = 1;
+        p.At(p.Now + 1);
+        Require(hiding.All(g => c.KnownGenes[g.id + Genome.HiddenMark] == DemoInheritance.Hidden(c, g.id)), "a complete genome hides nothing");
+        Require(DemoInheritanceCatalog.Appearance.All(g => a.KnownGenes[g.id] == DemoInheritance.Look(a, g.id)), "nor does a founder");
+        Require(p.S.Dragons.Where(d => d.Age == AgeStage.Adult).All(d => !DemoInheritanceCatalog.Appearance.Any(g => g.codominant && d.KnownGenes.ContainsKey(g.id + Genome.HiddenMark))), "a codominant look hides nothing");
     }
 
     static byte[] Save(IslandState s)
@@ -973,6 +987,51 @@ internal static class WorkforceTests
         Require(Herd(away) == Herd(watching), $"{Herd(away)} is not {Herd(watching)}");
     }
 
+    /// <summary>A milestone pays once, with the ones before it, and its title can be worn or hidden (D20-Detail §5).</summary>
+    static void Titles(string directory)
+    {
+        using var p = new Player(directory, Start) { Achieving = true };
+        p.Reopen();
+        void Claim(string id, string error = null) => p.Send(Achievements.ClaimEndpoint, id, null, error);
+        void Wear(string id, string error = null) => p.Send(Achievements.DisplayEndpoint, id, null, error);
+        Claim("ACH_031", "FEATURE_LOCKED"); // tutorial first
+        Prepare(p.S, Start);
+        p.S.Quests.Lifetime.Clear();
+        p.S.Quests.Lifetime["build_steps"] = 4;
+        Claim("ACH_031", "NOT_READY");
+        Claim("ACH_999", "TARGET_INVALID");
+        Wear("ACH_031", "NOT_OWNED");
+        p.S.Quests.Lifetime["build_steps"] = 17; // done before the player ever looked
+        Claim("ACH_034", "NOT_READY");
+        long stones = p.S.Inventory.GetValueOrDefault("ITM_006"), food = p.S.Balance("food");
+        (p.S.Account.LeaderLevel, p.S.Account.LeaderExp) = (1, 0);
+        Claim("ACH_033");
+        Require(p.S.Inventory["ITM_006"] == stones + 3 && p.Reply.Receipt.LeaderXp == 600 && p.S.Balance("food") == food, "three milestones at once");
+        Require(p.S.Account.LeaderLevel == 2 && p.S.Account.LeaderExp == 400, "the leader learns");
+        Require(p.S.Account.TitlesOwned.SetEquals(new[] { "ACH_031", "ACH_032", "ACH_033" }), "three titles");
+        Claim("ACH_032", "ALREADY_CLAIMED");
+        p.S.Quests.Lifetime["build_steps"] = 50;
+        Claim("ACH_040");
+        Require(p.S.Inventory["ITM_006"] == stones + 9 && p.S.Inventory["ITM_009"] == 1, "the last one pays another item");
+        Wear("ACH_032");
+        using (var data = new MemoryStream())
+        {
+            p.Reply.Write(data);
+            data.Position = 0;
+            var view = IslandReply.Read(data).State;
+            Require(view.AchievementsEnabled && view.Account.EquippedTitle == "ACH_032", "reaches the player");
+        }
+        Require(Save(p.S)[4] < 21, "the flag is not part of a save");
+        p.Achieving = false;
+        p.Reopen();
+        Require(!p.S.AchievementsEnabled && p.S.Account.EquippedTitle == "ACH_032" && p.S.Account.TitlesOwned.Count == 10, "titles stay for good");
+        Wear("", "FEATURE_LOCKED");
+        p.Achieving = true;
+        p.Reopen();
+        Wear("");
+        Require(p.S.Account.EquippedTitle == null, "hidden again");
+    }
+
     /// <summary>Story quests count what was done before, open one after another and pay once (S27).</summary>
     static void Story(string directory)
     {
@@ -1012,6 +1071,49 @@ internal static class WorkforceTests
     }
 
     /// <summary>The first evolution: what it asks for, what it costs, what stays and what grows (D08-Detail).</summary>
+    /// <summary>Three dragons, one place in line, two more from research.</summary>
+    static void Line(Player p)
+    {
+        string For(string id) => "node=" + Evolution.Nodes.First(n => n.SpeciesId == p.S.Dragon(id).SpeciesId && Genome.Of(p.S.Dragon(id), n.Locus) >= n.Least).Id;
+        void Queue(string id, string error = null) => p.Send(Evolution.QueueEndpoint, id, For(id), error);
+        foreach (string id in new[] { "a", "b" }) p.S.Dragon(id).Form = null;
+        foreach (var d in p.S.Dragons.Where(d => d.Form == null)) (d.Level, d.Age) = (20, AgeStage.Adult);
+        var three = p.S.Dragons.Where(d => d.Form == null && d.Growth != null).Take(3).Select(d => d.Id).ToArray();
+        var (x, y, z) = (three[0], three[1], three[2]);
+        p.S.Balances["food"] = p.S.Balances["gold"] = 50000;
+        p.Send(Evolution.StartEndpoint, x, For(x));
+        Queue(x, "DRAGON_BUSY");
+        Queue(y);
+        Queue(z, "QUEUE_FULL");
+        p.Send(Evolution.StartEndpoint, z, For(z), "BUSY");
+        long gold = p.S.Balance("gold");
+        Require(gold == 50000 - 2 * Evolution.Gold && !p.S.Dragon(y).Evolving, "paid in full, lives as usual");
+        p.Send(Evolution.UnqueueEndpoint, z, null, "TARGET_INVALID");
+        p.Send(Evolution.UnqueueEndpoint, y);
+        Require(p.S.Balance("gold") == gold + Evolution.Gold, "all of it comes back");
+        p.S.Research.Levels["TEC_027"] = 1;
+        Queue(y);
+        Queue(y, "BUSY");
+        p.S.Dragon(y).Task = new DragonTask { Kind = "breed", EndAt = Start + 1000 * 86400 }; // busy: the next one passes
+        Queue(z);
+        byte[] save = Save(p.S);
+        Require(save[4] == 20 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v20");
+        long end = p.S.Evolution.EndAt;
+        p.Evolving = false;
+        p.Now = end + 60;
+        p.Reopen();
+        Require(p.S.Evolution.DragonId == z && p.S.Evolution.EndAt == end + Evolution.Seconds && p.S.Evolution.Ready.ContainsKey(x) && p.S.Dragon(x).Evolving, "no gap while away");
+        p.Send(Evolution.CancelEndpoint, x, null, "JOB_FINISHED");
+        p.Send(Evolution.ClaimEndpoint, x);
+        Require(p.S.Dragon(x).Form != null && p.S.Evolution.DragonId == z && !p.S.Dragon(x).Evolving, "claimed from the side");
+        p.S.Dragon(y).Task = null;
+        p.Send(Evolution.CancelEndpoint, z);
+        Require(p.S.Evolution.DragonId == y && !p.S.Evolution.HasQueue, "calling one off lets the next begin");
+        p.At(p.S.Evolution.EndAt);
+        p.Send(Evolution.ClaimEndpoint, y);
+        Require(p.S.Evolution.IsDefault(p.S) == false && p.S.Evolution.DragonId == null, "empty again");
+    }
+
     static void Evolve(string directory)
     {
         using var p = new Player(directory, Start) { Evolving = true };
@@ -1085,6 +1187,7 @@ internal static class WorkforceTests
         Require(p.S.Dragon("a").Form == node.Id, "saved");
         var view = IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S));
         Require(view.Evolution.Enabled && !view.StoryEnabled && view.Dragon("a").Form == node.Id, "reaches the player");
+        Line(p);
     }
 
     /// <summary>One jump over four days gives the same island as looking in every few minutes.</summary>

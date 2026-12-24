@@ -91,9 +91,9 @@ Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng
 
 - Học viện: tăng tốc, hoàn thành miễn phí và các nghiên cứu ghi "Sắp có" (máy chủ chưa áp dụng tác dụng).
 - Chuyên môn của Kho: có trong GameData nhưng chưa mở, vì chưa có gì lấy được tài nguyên của đảo nên phần bảo vệ thêm vô ích.
-- Hàng chờ xây: xếp công trình xây mới, kéo thả để đổi thứ tự (hiện dùng nút lên).
-- Quần đảo: phóng to thu nhỏ, bộ lọc, la bàn, mỏ bậc 4 trở lên, bãi góp sức, đảo bạn bè.
-- Nhận thưởng thành tựu, đeo danh hiệu và đổi tên thủ lĩnh: chưa có lệnh trong hợp đồng P1. Dùng xúc tác tăng trưởng.
+- Hàng chờ xây: kéo thả để đổi thứ tự (hiện dùng nút lên).
+- Quần đảo: la bàn, mỏ bậc 4 trở lên, bãi góp sức, đảo bạn bè.
+- Đổi tên thủ lĩnh: chưa có lệnh trong hợp đồng P1. Dùng xúc tác tăng trưởng.
 - Ảnh riêng cho vật phẩm, trang bị và trứng: đang vẽ bằng mã trong `scripts/ui/glyph.gd`.
 - Chế độ vương quốc (Realm) và ký gói tin phiên.
 - Model 3D của họa sĩ: rồng và công trình đang dùng model tự dựng từ `tools/models`, chưa qua duyệt mỹ thuật; kẻ địch còn là khối dựng bằng mã.

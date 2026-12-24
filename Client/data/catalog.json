@@ -7475,61 +7475,676 @@
   {
    "event": "owned_species_discovered",
    "steps": [
-    3,
-    6,
-    9,
-    12,
-    15,
-    18,
-    21,
-    24,
-    27,
-    30
+    {
+     "id": "ACH_001",
+     "goal": 3,
+     "reward": {
+      "resources": {
+       "leader_xp": 100
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_002",
+     "goal": 6,
+     "reward": {
+      "resources": {
+       "leader_xp": 200
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_003",
+     "goal": 9,
+     "reward": {
+      "resources": {
+       "leader_xp": 300
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_004",
+     "goal": 12,
+     "reward": {
+      "resources": {
+       "leader_xp": 400
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_005",
+     "goal": 15,
+     "reward": {
+      "resources": {
+       "leader_xp": 500
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_006",
+     "goal": 18,
+     "reward": {
+      "resources": {
+       "leader_xp": 600
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_007",
+     "goal": 21,
+     "reward": {
+      "resources": {
+       "leader_xp": 700
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_008",
+     "goal": 24,
+     "reward": {
+      "resources": {
+       "leader_xp": 800
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_009",
+     "goal": 27,
+     "reward": {
+      "resources": {
+       "leader_xp": 900
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_010",
+     "goal": 30,
+     "reward": {
+      "resources": {
+       "leader_xp": 1000
+      },
+      "items": {
+       "ITM_009": 1
+      },
+      "egg": ""
+     }
+    }
    ]
   },
   {
    "event": "breed_eggs",
    "steps": [
-    5,
-    10,
-    15,
-    20,
-    25,
-    30,
-    35,
-    40,
-    45,
-    50
+    {
+     "id": "ACH_011",
+     "goal": 5,
+     "reward": {
+      "resources": {
+       "leader_xp": 100
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_012",
+     "goal": 10,
+     "reward": {
+      "resources": {
+       "leader_xp": 200
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_013",
+     "goal": 15,
+     "reward": {
+      "resources": {
+       "leader_xp": 300
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_014",
+     "goal": 20,
+     "reward": {
+      "resources": {
+       "leader_xp": 400
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_015",
+     "goal": 25,
+     "reward": {
+      "resources": {
+       "leader_xp": 500
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_016",
+     "goal": 30,
+     "reward": {
+      "resources": {
+       "leader_xp": 600
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_017",
+     "goal": 35,
+     "reward": {
+      "resources": {
+       "leader_xp": 700
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_018",
+     "goal": 40,
+     "reward": {
+      "resources": {
+       "leader_xp": 800
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_019",
+     "goal": 45,
+     "reward": {
+      "resources": {
+       "leader_xp": 900
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_020",
+     "goal": 50,
+     "reward": {
+      "resources": {
+       "leader_xp": 1000
+      },
+      "items": {
+       "ITM_009": 1
+      },
+      "egg": ""
+     }
+    }
    ]
   },
   {
    "event": "build_steps",
    "steps": [
-    5,
-    10,
-    15,
-    20,
-    25,
-    30,
-    35,
-    40,
-    45,
-    50
+    {
+     "id": "ACH_031",
+     "goal": 5,
+     "reward": {
+      "resources": {
+       "leader_xp": 100
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_032",
+     "goal": 10,
+     "reward": {
+      "resources": {
+       "leader_xp": 200
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_033",
+     "goal": 15,
+     "reward": {
+      "resources": {
+       "leader_xp": 300
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_034",
+     "goal": 20,
+     "reward": {
+      "resources": {
+       "leader_xp": 400
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_035",
+     "goal": 25,
+     "reward": {
+      "resources": {
+       "leader_xp": 500
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_036",
+     "goal": 30,
+     "reward": {
+      "resources": {
+       "leader_xp": 600
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_037",
+     "goal": 35,
+     "reward": {
+      "resources": {
+       "leader_xp": 700
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_038",
+     "goal": 40,
+     "reward": {
+      "resources": {
+       "leader_xp": 800
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_039",
+     "goal": 45,
+     "reward": {
+      "resources": {
+       "leader_xp": 900
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_040",
+     "goal": 50,
+     "reward": {
+      "resources": {
+       "leader_xp": 1000
+      },
+      "items": {
+       "ITM_009": 1
+      },
+      "egg": ""
+     }
+    }
    ]
   },
   {
    "event": "pve_first_wins",
    "steps": [
-    2,
-    4,
-    6,
-    8,
-    10,
-    12,
-    14,
-    16,
-    18,
-    20
+    {
+     "id": "ACH_041",
+     "goal": 2,
+     "reward": {
+      "resources": {
+       "leader_xp": 100
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_042",
+     "goal": 4,
+     "reward": {
+      "resources": {
+       "leader_xp": 200
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_043",
+     "goal": 6,
+     "reward": {
+      "resources": {
+       "leader_xp": 300
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_044",
+     "goal": 8,
+     "reward": {
+      "resources": {
+       "leader_xp": 400
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_045",
+     "goal": 10,
+     "reward": {
+      "resources": {
+       "leader_xp": 500
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_046",
+     "goal": 12,
+     "reward": {
+      "resources": {
+       "leader_xp": 600
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_047",
+     "goal": 14,
+     "reward": {
+      "resources": {
+       "leader_xp": 700
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_048",
+     "goal": 16,
+     "reward": {
+      "resources": {
+       "leader_xp": 800
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_049",
+     "goal": 18,
+     "reward": {
+      "resources": {
+       "leader_xp": 900
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_050",
+     "goal": 20,
+     "reward": {
+      "resources": {
+       "leader_xp": 1000
+      },
+      "items": {
+       "ITM_009": 1
+      },
+      "egg": ""
+     }
+    }
+   ]
+  },
+  {
+   "event": "evolve_success",
+   "steps": [
+    {
+     "id": "ACH_021",
+     "goal": 5,
+     "reward": {
+      "resources": {
+       "leader_xp": 100
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_022",
+     "goal": 10,
+     "reward": {
+      "resources": {
+       "leader_xp": 200
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_023",
+     "goal": 15,
+     "reward": {
+      "resources": {
+       "leader_xp": 300
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_024",
+     "goal": 20,
+     "reward": {
+      "resources": {
+       "leader_xp": 400
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_025",
+     "goal": 25,
+     "reward": {
+      "resources": {
+       "leader_xp": 500
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_026",
+     "goal": 30,
+     "reward": {
+      "resources": {
+       "leader_xp": 600
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_027",
+     "goal": 35,
+     "reward": {
+      "resources": {
+       "leader_xp": 700
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_028",
+     "goal": 40,
+     "reward": {
+      "resources": {
+       "leader_xp": 800
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_029",
+     "goal": 45,
+     "reward": {
+      "resources": {
+       "leader_xp": 900
+      },
+      "items": {
+       "ITM_006": 1
+      },
+      "egg": ""
+     }
+    },
+    {
+     "id": "ACH_030",
+     "goal": 50,
+     "reward": {
+      "resources": {
+       "leader_xp": 1000
+      },
+      "items": {
+       "ITM_009": 1
+      },
+      "egg": ""
+     }
+    }
    ]
   }
  ],
@@ -7776,7 +8391,17 @@
     "horn": "standard",
     "tail": "standard",
     "vfx": "standard"
-   }
+   },
+   "sigma": 1.5,
+   "budgets": [
+    40,
+    44,
+    48,
+    52,
+    56,
+    60,
+    64
+   ]
   },
   "skills": {
    "learned_max": 8,

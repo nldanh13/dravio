@@ -1,8 +1,11 @@
 class_name BreedScreen
 extends GameWindow
-## Chọn bố, mẹ ở bên trái; dự báo, giá và nút bắt đầu bên phải. Tham số tùy chọn: `id` của rồng chọn sẵn.
+## Chọn bố, mẹ ở bên trái, đủ đôi thì xem gen; dự báo, giá và nút bắt đầu bên phải. Tham số tùy chọn: `id` của rồng chọn sẵn.
 
 var _parents: PackedStringArray = ["", ""]
+## Dự báo tiềm năng của cặp đang chọn, giữ lại để vẽ lại màn không phải tính lại.
+var _ranges: Dictionary[String, PackedInt32Array] = {}
+var _ranges_of: String = ""
 
 
 func _init() -> void:
@@ -48,6 +51,21 @@ func _render(state: IslandState) -> void:
 			caption.text = I18n.t("ui.breed.in_progress", {"t": I18n.countdown(seconds)})
 			running.value = 1.0 - seconds / span)
 		left.add_child(running)
+	var right: VBoxContainer = UiKit.column(10)
+	if state.genome_enabled and a != null and b != null and BreedRules.compatible(a, b):
+		# Đủ đôi rồi thì danh sách không chạm được nữa, nhường chỗ cho gen của đôi này.
+		var genes: VBoxContainer = UiKit.column(8)
+		_potentials(genes, a, b)
+		if ResearchRules.total(GeneRules.FORECAST, state) > 0:
+			_looks(genes, a, b)
+		left.add_child(keep_scroll("genes", UiKit.panel("CardPanel", genes)))
+	else:
+		_list(left, state, a, b)
+	columns.add_child(UiKit.share(UiKit.panel("CardPanel", right), 42))
+	_forecast(right, state, a, b)
+
+
+func _list(left: VBoxContainer, state: IslandState, a: DragonState, b: DragonState) -> void:
 	if a == null or b == null:
 		left.add_child(UiKit.section(I18n.t("ui.breed.candidates")))
 	var single: DragonState = null
@@ -64,9 +82,6 @@ func _render(state: IslandState) -> void:
 		left.add_child(UiKit.empty(UiKit.image(Art.hud("dragons"), 110), I18n.t("ui.breed.no_match" if single != null else "ui.dlist.empty")))
 	else:
 		left.add_child(keep_scroll("candidates", list))
-	var right: VBoxContainer = UiKit.column(10)
-	columns.add_child(UiKit.share(UiKit.panel("CardPanel", right), 42))
-	_forecast(right, state, a, b)
 
 
 ## Lý do một rồng chưa lai được; đang nghỉ thì đếm ngược.
@@ -163,8 +178,6 @@ func _forecast(side: VBoxContainer, state: IslandState, a: DragonState, b: Drago
 			line.add_child(UiKit.spacer())
 			line.add_child(UiKit.label(_percent(elements[id]), "NumberLabel"))
 			info.add_child(line)
-		if state.genome_enabled:
-			_potentials(info, a, b)
 		side.add_child(keep_scroll("forecast", info))
 		side.add_child(UiKit.centred(I18n.t("ui.breed.time", {"t": I18n.duration(BreedRules.seconds(a, b))}), "NumberLabel"))
 		var cost: HBoxContainer = UiKit.amounts(BreedRules.cost(a, b, state.account.hq_level), state)
@@ -180,15 +193,43 @@ func _forecast(side: VBoxContainer, state: IslandState, a: DragonState, b: Drago
 	side.add_child(start)
 
 
-## Tiềm năng đã biết của bố và mẹ. Con quanh mức trung bình, nên không hứa một con số.
+## Tiềm năng đã biết của bố và mẹ; có nghiên cứu dự báo thì là khoảng mà con thường rơi vào. Không hứa một con số.
 func _potentials(info: VBoxContainer, a: DragonState, b: DragonState) -> void:
-	info.add_child(UiKit.label(I18n.t("ui.gene.potentials"), "HeadingLabel"))
+	var forecast: bool = ResearchRules.total(GeneRules.FORECAST, Session.state) > 0
+	var key: String = "%s %s %s %s" % [a.rarity, a.known_genes, b.rarity, b.known_genes]
+	if forecast and key != _ranges_of:
+		_ranges_of = key
+		_ranges = GeneRules.child_ranges(a, b)
+	forecast = forecast and not _ranges.is_empty()
+	info.add_child(UiKit.label(I18n.t("ui.breed.child_potentials" if forecast else "ui.breed.parent_potentials"), "HeadingLabel"))
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
 	for gene: String in GeneRules.potentials():
-		var values: PackedStringArray = []
-		for dragon: DragonState in [a, b] as Array[DragonState]:
-			values.append(GeneRules.value_text(dragon, gene))
-		info.add_child(UiKit.fact(GeneRules.name_of(gene), " · ".join(values)))
-	info.add_child(UiKit.paragraph(I18n.t("ui.gene.inherit_note"), "SoftLabel"))
+		var text: String = "%d–%d" % [_ranges[gene][0], _ranges[gene][1]] if forecast \
+				else "%s · %s" % [GeneRules.value_text(a, gene), GeneRules.value_text(b, gene)]
+		var line: HBoxContainer = UiKit.fact(GeneRules.name_of(gene), text)
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(line)
+	info.add_child(grid)
+	info.add_child(UiKit.paragraph(I18n.t("ui.breed.child_note" if forecast else "ui.gene.inherit_note"), "SoftLabel"))
+
+
+## Tỉ lệ từng kiểu ngoại hình của con, chỉ với gen đã biết đủ ở cả bố lẫn mẹ.
+func _looks(info: VBoxContainer, a: DragonState, b: DragonState) -> void:
+	info.add_child(UiKit.label(I18n.t("ui.breed.child_looks"), "HeadingLabel"))
+	var secret: int = 0
+	for gene: String in GeneRules.looks():
+		var odds: Dictionary[String, int] = GeneRules.look_odds(a, b, gene)
+		if odds.is_empty():
+			secret += 1
+			continue
+		var parts: PackedStringArray = []
+		for look: String in odds:
+			parts.append("%s %s" % [I18n.t("ui.allele." + look), _percent(odds[look])])
+		info.add_child(UiKit.fact(GeneRules.name_of(gene), (" · " if parts.size() < 3 else "\n").join(parts)))
+	if secret > 0:
+		info.add_child(UiKit.paragraph(I18n.t("ui.breed.looks_secret", {"n": str(secret)}), "SoftLabel"))
 
 
 ## Loài chưa có trong Sách rồng chỉ hiện "???".

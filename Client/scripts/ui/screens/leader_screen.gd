@@ -1,10 +1,10 @@
 class_name LeaderScreen
 extends GameWindow
-## Hồ sơ thủ lĩnh (S26): cấp, bốn con số về đảo, mã người chơi và tiến độ thành tựu.
+## Hồ sơ thủ lĩnh (S26): cấp, bốn con số về đảo, mã người chơi, thành tựu và danh hiệu. Tham số tùy chọn: `tab`.
 
-const TABS: Array[String] = ["profile", "achievements"]
 const ICONS: Dictionary[String, String] = {
 	"owned_species_discovered": "codex", "breed_eggs": "dragons", "build_steps": "build", "pve_first_wins": "pve",
+	"evolve_success": "dragons",
 }
 
 var _tab: String = "profile"
@@ -14,19 +14,30 @@ func _init() -> void:
 	super("ui.leader.title")
 
 
+func _ready() -> void:
+	_tab = args.get("tab", _tab)
+	super()
+
+
 func _render(state: IslandState) -> void:
 	UiKit.clear(body)
-	var captions: PackedStringArray = [I18n.t("ui.leader.tab.profile"), I18n.t("ui.bag.src.achievement")]
-	var head: HBoxContainer = UiKit.tabs(TABS, captions, _tab, _select, 200)
+	var tabs: Array[String] = ["profile", "achievements"]
+	var ready: int = AchievementRules.waiting_count(state)
+	var achievements: String = I18n.t("ui.bag.src.achievement")
+	var captions: PackedStringArray = [I18n.t("ui.leader.tab.profile"), achievements if ready == 0 else "%s (%d)" % [achievements, ready]]
+	if state.achievements_enabled:
+		tabs.append("titles")
+		captions.append(I18n.t("ui.leader.tab.titles"))
+	var head: HBoxContainer = UiKit.tabs(tabs, captions, _tab, _select, 200)
 	body.add_child(head)
-	if _tab == "achievements":
+	if _tab == "achievements" and not state.achievements_enabled:
 		var note: Label = UiKit.paragraph(I18n.t("ui.godot.ach.note"), "SoftLabel", 200)
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		head.add_child(note)
-	if _tab == "profile":
-		_profile(state)
-	else:
-		_achievements(state)
+	match _tab:
+		"achievements": _achievements(state)
+		"titles": _titles(state)
+		_: _profile(state)
 
 
 func _select(tab: String) -> void:
@@ -46,6 +57,9 @@ func _profile(state: IslandState) -> void:
 	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	side.add_child(portrait)
 	side.add_child(UiKit.trimmed(UiKit.label(account.leader_name, "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)))
+	if state.achievements_enabled:
+		var worn: String = AchievementRules.title_of(account.equipped_title)
+		side.add_child(UiKit.trimmed(UiKit.label(worn if not worn.is_empty() else I18n.t("ui.leader.no_title"), "NumberLabel" if not worn.is_empty() else "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER)))
 
 	var main: VBoxContainer = UiKit.column(14)
 	var level: VBoxContainer = UiKit.column(8)
@@ -80,31 +94,72 @@ static func short_uid(uid: String) -> String:
 	return uid if uid.length() <= 13 else uid.left(8) + "…" + uid.right(4)
 
 
+## Chuỗi có thưởng đứng trước.
 func _achievements(state: IslandState) -> void:
 	var list: VBoxContainer = UiKit.column()
-	for series: Catalog.Achievement in Catalog.p1().achievements:
+	var rest: Array[Catalog.Achievement] = []
+	for series: Catalog.Achievement in AchievementRules.shown(state):
+		if AchievementRules.waiting(series, state).is_empty():
+			rest.append(series)
+		else:
+			list.add_child(_series(series, state))
+	for series: Catalog.Achievement in rest:
 		list.add_child(_series(series, state))
 	body.add_child(keep_scroll("achievements", list))
 
 
+## Có bậc chờ nhận thì hiện thưởng của mọi bậc đó, còn không thì của bậc sắp tới.
 func _series(series: Catalog.Achievement, state: IslandState) -> Control:
 	var steps: int = series.steps.size()
 	var reached: int = AchievementRules.reached(series, state)
-	var goal: int = series.steps[mini(reached, steps - 1)]
-	var have: int = mini(AchievementRules.progress(series.event, state), goal)
+	var waiting: Array[Catalog.Milestone] = AchievementRules.waiting(series, state)
+	var next: Catalog.Milestone = series.steps[mini(reached, steps - 1)]
+	var have: int = mini(AchievementRules.progress(series.event, state), next.goal)
 	var content: HBoxContainer = UiKit.row(18)
 	content.add_child(UiKit.image(Art.hud(ICONS[series.event]), 64))
 	var info: VBoxContainer = UiKit.column(4)
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.godot.ach." + series.event), "HeadingLabel")))
-	info.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.godot.ach.goal." + series.event, {"n": I18n.number(goal)}), "SoftLabel")))
+	info.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.godot.ach.goal." + series.event, {"n": I18n.number(waiting[-1].goal if not waiting.is_empty() else next.goal)}), "SoftLabel")))
+	if state.achievements_enabled and (not waiting.is_empty() or reached < steps):
+		info.add_child(UiKit.rewards(AchievementRules.total(waiting) if not waiting.is_empty() else next.rewards))
 	content.add_child(info)
-	var side: VBoxContainer = UiKit.column(4)
+	var side: VBoxContainer = UiKit.column(6)
 	side.alignment = BoxContainer.ALIGNMENT_CENTER
 	side.custom_minimum_size.x = 260
 	side.add_child(UiKit.label(I18n.t("ui.godot.ach.step", {"a": str(reached), "b": str(steps)}), "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
-	var text: String = I18n.t("ui.leader.ready") if reached == steps else "%s / %s" % [I18n.number(have), I18n.number(goal)]
-	side.add_child(UiKit.bar(float(have) / goal, text))
+	if waiting.is_empty():
+		var text: String = I18n.t("ui.leader.ready") if reached == steps else "%s / %s" % [I18n.number(have), I18n.number(next.goal)]
+		side.add_child(UiKit.bar(float(have) / next.goal, text))
+	else:
+		# Nhận bậc cao nhất thì máy chủ trả luôn các bậc trước còn chờ.
+		side.add_child(UiKit.button(I18n.t("ui.quest.claim"), Session.send.bind(AchievementRules.CLAIM, waiting[-1].id, "")))
 	content.add_child(side)
-	return UiKit.panel("CardPanel", content)
+	return UiKit.panel("CardPanel" if waiting.is_empty() else "ReadyPanel", content)
+
+
+## Chạm một danh hiệu để đeo, chạm lần nữa để cất.
+func _titles(state: IslandState) -> void:
+	var owned: PackedStringArray = AchievementRules.titles(state)
+	if owned.is_empty():
+		body.add_child(UiKit.empty(UiKit.image(Art.hud("codex"), 140), I18n.t("ui.leader.titles_empty")))
+		return
+	body.add_child(UiKit.paragraph(I18n.t("ui.leader.titles_note"), "SoftLabel"))
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	for id: String in owned:
+		var worn: bool = state.account.equipped_title == id
+		var line: HBoxContainer = UiKit.row()
+		var name: Label = UiKit.trimmed(UiKit.label(AchievementRules.title_of(id), "HeadingLabel"))
+		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(name)
+		if worn:
+			line.add_child(UiKit.label(I18n.t("ui.leader.equipped"), "SoftLabel"))
+		var cell: Button = UiKit.cell(line, Session.send.bind(AchievementRules.DISPLAY, "" if worn else id, ""), worn)
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.accessibility_name = AchievementRules.title_of(id)
+		grid.add_child(cell)
+	body.add_child(keep_scroll("titles", grid))

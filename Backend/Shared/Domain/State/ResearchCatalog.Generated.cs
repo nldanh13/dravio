@@ -32,6 +32,10 @@ namespace Dravio.Domain.State
             "resource_scan_range_tiles",
             "expedition_travel_speed",
             "formation_practice",
+            "potential_analysis",
+            "evolution_queue_slots",
+            "advanced_gene_prediction",
+            "complete_genome_analysis",
         };
 
         static readonly ResearchTech[] Rows =

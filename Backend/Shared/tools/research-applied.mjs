@@ -6,6 +6,9 @@ export const APPLIED = [
   'hunger_decay', 'energy_recovery', 'hatch_slots', 'hatch_speed', 'growth_speed', 'element_resistance', 'expedition_cargo', 'build_queue_slots',
   'building_specialization', 'gather_speed', 'gene_analysis_level',
   'resource_scan_range_tiles', 'expedition_travel_speed', 'formation_practice',
+  'potential_analysis', 'evolution_queue_slots',
+  // Shown by the client alone, from genes the server already told it.
+  'advanced_gene_prediction', 'complete_genome_analysis',
 ];
 
 // Same rule for specializations. Nobody can take resources from an island yet, so storage protection
