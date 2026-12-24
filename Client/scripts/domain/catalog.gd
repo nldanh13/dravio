@@ -13,6 +13,8 @@ class BuildingLevel extends RefCounted:
 	var seconds: int = 0
 	var rate: int = 0
 	var capacity: int = 0
+	## Phần mỗi tài nguyên cơ bản được Kho giữ an toàn.
+	var protection: int = 0
 
 class Building extends RefCounted:
 	var id: String = ""
@@ -533,6 +535,7 @@ static func _read_building(row: Dictionary) -> Building:
 		level.seconds = to_int(entry["seconds"])
 		level.rate = to_int(entry["rate"])
 		level.capacity = to_int(entry["capacity"])
+		level.protection = to_int(entry.get("protection", 0))
 		b.levels.append(level)
 	return b
 

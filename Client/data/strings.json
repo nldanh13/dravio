@@ -1435,6 +1435,26 @@
   "{label}: {now} (tối đa)",
   "{label}: {now} (max)"
  ],
+ "ui.bld.gain": [
+  "Cấp {n}: {what}",
+  "Lv {n}: {what}"
+ ],
+ "ui.bld.gain.capacity": [
+  "Chứa {a} → {b}",
+  "Holds {a} → {b}"
+ ],
+ "ui.bld.gain.eggs": [
+  "Kho trứng {a} → {b}",
+  "Egg storage {a} → {b}"
+ ],
+ "ui.bld.gain.protection": [
+  "Bảo vệ mỗi loại {a} → {b}",
+  "Protects {a} → {b} each"
+ ],
+ "ui.bld.gain.rate": [
+  "{a} → {b}/giờ",
+  "{a} → {b}/h"
+ ],
  "ui.bld.hq_unlocks": [
   "Nâng Nhà chính để mở công trình, cấp và thợ mới",
   "Upgrade the Main Hall to unlock buildings, levels and builders"
@@ -1478,6 +1498,10 @@
  "ui.bld.req_hq": [
   "Nhà chính {n}",
   "Main Hall {n}"
+ ],
+ "ui.bld.short": [
+  "Thiếu {what}",
+  "Need {what} more"
  ],
  "ui.bld.steps": [
   "Bậc {k}/{n}",
@@ -2750,6 +2774,14 @@
  "ui.craft.title": [
   "Chế tạo",
   "Craft"
+ ],
+ "ui.craft.wear": [
+  "Mặc cho rồng",
+  "Equip a dragon"
+ ],
+ "ui.craft.wear_title": [
+  "Ai mặc {item}?",
+  "Who wears {item}?"
  ],
  "ui.crew.less": [
   "Bớt một thợ",
