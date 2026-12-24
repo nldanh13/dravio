@@ -5,7 +5,7 @@ extends RefCounted
 const USE: String = "UI_bag_use"
 const TABS: Array[String] = ["all", "skill", "material", "speedup", "evolution"]
 const ORDER: Array[String] = [
-	"speedup", "growth_speedup", "skill_book", "skill_scroll", "material", "enhance_material",
+	"speedup", "growth_speedup", "skill_book", "skill_scroll", "material", "enhance_material", "socket_atk", "socket_def", "socket_hp", "blueprint",
 	"evolution_fragment", "evolution_essence", "evolution_branch_material", "evolution_reset",
 ]
 
@@ -13,7 +13,7 @@ const ORDER: Array[String] = [
 static func tab_of(category: String) -> String:
 	match category:
 		"skill_book", "skill_scroll": return "skill"
-		"material", "enhance_material": return "material"
+		"material", "enhance_material", "socket_atk", "socket_def", "socket_hp", "blueprint": return "material"
 		"speedup", "growth_speedup": return "speedup"
 		_: return "evolution"
 

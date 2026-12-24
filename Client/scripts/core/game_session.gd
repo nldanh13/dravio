@@ -19,7 +19,7 @@ const ENDPOINTS: Array[String] = [
 	"UI_dragon_profile_feed", TodoRules.FEED_ALL, "UI_quest_claim", StoryRules.CLAIM, AchievementRules.CLAIM, AchievementRules.DISPLAY,
 	HatchRules.START, HatchRules.CLAIM, BreedRules.CONFIRM, RosterRules.MOVE, RosterRules.RELEASE, RosterRules.REPRESENT, JourneyRules.ROAD, JourneyRules.TREE, RoadRules.LIFT, LandRules.EXPAND, FeedRules.SETTINGS, "visit_dragon_profile",
 	SkillRules.LEARN, SkillRules.TEACH, SkillRules.EQUIP, SkillRules.UPGRADE,
-	GearRules.EQUIP, GearRules.UNEQUIP, GearRules.PRESET, GearRules.ENHANCE,
+	GearRules.EQUIP, GearRules.UNEQUIP, GearRules.PRESET, GearRules.ENHANCE, ForgeRules.SOCKET, ForgeRules.UNSOCKET, ForgeRules.UPGRADE, ForgeRules.UNLOCK, ForgeRules.CLAIM,
 	CraftRules.CONFIRM, BagRules.USE, MailRules.CLAIM, MailRules.CLAIM_ALL,
 	"UI_pve_resolve", PveRules.TRIAL,
 	ResearchRules.START, ResearchRules.QUEUE, ResearchRules.CANCEL, ResearchRules.UNQUEUE, ResearchRules.FINISH,

@@ -130,6 +130,9 @@ const seal = ([color, mark, vein]) => {
 const crystal = (icon, color) => icon.shape('M64 10L94 42L82 104L64 118L46 104L34 42Z', color)
   .flat('M64 14L48 44L64 112L46 102L37 43Z', '#ffffff', 0.35).line('M34 42L52 50H76L94 42M52 50L64 12L76 50L64 116Z', dark(color, 0.3), 2.5);
 
+/** Ngọc tròn nạm vàng, dấu bên trong nói chỉ số. */
+const gem = (color, mark) => new Icon().shape('M40 14H88L116 48L64 118L12 48Z', color).flat('M40 14H88L80 34H48Z', '#ffffff', 0.45).line('M12 48L48 34H80L116 48M48 34L40 14M80 34L88 14', dark(color, 0.3), 2.5).shape(mark, '#fdf3d8', 3).spark(98, 22, 10);
+
 const ITEMS = {
   ITM_001: book,
   ITM_002: () => speedup('#7fb8d6', 1 / 60 * 3),
@@ -144,6 +147,13 @@ const ITEMS = {
   ITM_011: () => new Icon().shape('M34 22Q64 8 94 22L98 34Q64 22 30 34Z', '#a5713f').shape('M30 94Q64 106 98 94L94 108Q64 120 34 108Z', '#a5713f').shape('M36 32Q64 22 92 32Q98 64 92 96Q64 106 36 96Q30 64 36 32Z', '#e8d3a0').line('M35 44Q64 56 93 42M34 58Q64 70 94 56M34 72Q64 84 94 70M36 86Q64 98 92 84', '#b5945a', 3.5).line('M92 78Q114 80 110 102Q106 114 116 118', INK, 7).line('M92 78Q114 80 110 102Q106 114 116 118', '#e8d3a0', 3.5),
   ITM_012: () => new Icon().shape('M36 12L52 22H76L92 12L106 28L94 44Q92 64 98 84L112 102L94 116L78 104H50L34 116L16 102L30 84Q36 64 34 44L22 28Z', '#c98f5c').line('M46 34Q42 62 44 92M82 34Q86 62 84 92', light('#c98f5c', 0.5), 4).flat('M54 44Q64 38 74 44Q70 60 74 82Q64 88 54 82Q58 60 54 44Z', '#ffffff', 0.18),
   ITM_013: () => new Icon().shape('M52 18Q82 34 78 64Q72 92 46 106Q18 86 18 58Q22 30 52 18Z', '#7ec4c0').shape('M84 34Q112 48 110 74Q104 100 82 114Q58 100 56 74Q60 46 84 34Z', '#a9dcd2').line('M68 60Q84 72 100 60M66 82Q82 94 100 82', '#ffffff', 4).line('M34 40Q28 52 30 66', '#ffffff', 4),
+  ITM_014: () => gem('#d9574a', 'M50 84L60 52L64 44L68 52L78 84L64 74Z'),
+  ITM_015: () => gem('#4f86b8', 'M64 44L80 50V64Q78 78 64 86Q50 78 48 64V50Z'),
+  ITM_016: () => gem('#5fae58', 'M64 84Q44 70 46 58Q50 46 64 56Q78 46 82 58Q84 70 64 84Z'),
+  ITM_017: () => new Icon().shape('M22 20H94Q106 20 106 32V108H34Q22 108 22 96Z', '#4b7fc0').line('M36 36H92M36 52H92M36 68H92M36 84H92M44 30V98M60 30V98M76 30V98M92 30V98', '#7fa9da', 1.5)
+    .line('M50 40Q78 46 84 40Q82 72 54 90Q64 64 50 40Z', '#ffffff', 4).line('M40 96L52 88M88 34L96 28', '#ffffff', 3).shape('M20 14H40V32H20Z', '#e6b84c', 4),
+  ITM_018: () => new Icon().shape('M24 74Q64 58 104 74L96 104Q64 122 32 104Z', '#a5713f').flat('M30 74Q64 40 98 74Q64 88 30 74Z', '#cbb4f2').shape('M46 62L54 44L62 62L54 72Z', '#d9c4f6', 3).shape('M66 60L76 34L86 58L76 72Z', '#b58be0', 3).spark(36, 36, 9, '#d9c4f6').spark(98, 28, 11).spark(60, 20, 7, '#ffffff').line('M36 92Q64 104 92 92', light('#a5713f', 0.4), 3.5),
+  ITM_019: () => new Icon().shape('M14 82L86 40L114 56L42 100Z', '#9aa6ae').shape('M14 82L42 100V116L14 98Z', '#7c878f').shape('M42 100L114 56V72L42 116Z', '#8d989f').flat('M24 82L84 47L92 51L32 87Z', '#ffffff', 0.4).line('M58 82L82 68M72 82L90 72', dark('#9aa6ae', 0.3), 3).shape('M40 22L62 8L100 34L92 44Z', '#d3dbe4', 4).spark(100, 20, 9),
   ITM_087: () => new Icon().shape('M50 12H78V30H50Z', '#a5713f').shape('M54 28H74V48Q104 60 104 86Q104 116 64 116T24 86Q24 60 54 48Z', '#d6efe2').flat('M29 80Q64 68 99 80Q102 112 64 112T29 80Z', '#7cc04f').shape('M64 104V84Q48 84 46 68Q62 66 64 80Q68 60 86 60Q86 80 66 84Z', '#4f9a45', 3).line('M36 70Q42 58 54 54', '#ffffff', 4.5).dot(84, 96, 4, '#fffbe8', 0.8).dot(44, 100, 3, '#fffbe8', 0.8),
   ITM_088: () => crystal(new Icon(), '#46a5b0').spark(100, 24, 12).spark(26, 96, 9),
 };
@@ -169,6 +179,34 @@ const GEAR = {
   GEA_010: () => fang('#a9c3d6', i => i.line('M66 50V82M54 58L78 74M78 58L54 74', '#ffffff', 4)),
 };
 
+/** Trang bị bậc cao: chất liệu cho màu và dấu ở giữa, số sao dưới đáy là bậc. */
+const MATERIALS = {
+  Wooden: ['#c49a63', i => i.line('M52 56Q64 60 76 54M54 70Q64 74 74 68', dark('#c49a63', 0.35), 3)],
+  Stone: ['#a09a8c', i => i.line('M52 48L62 58L54 72M76 50L68 62L76 74', dark('#a09a8c', 0.4), 3.5)],
+  Bronze: ['#c98246', i => i.shape('M64 48L69 60L82 61L72 69L75 82L64 75L53 82L56 69L46 61L59 60Z', '#e9a868', 3)],
+  Silver: ['#d3dbe4', i => i.spark(68, 56, 11, '#ffffff').spark(58, 74, 7, '#ffffff')],
+  Crystal: ['#8fb4e6', i => i.shape('M64 44L77 60L64 86L51 60Z', '#d9c4f6', 3).line('M51 60H77', '#8a6ac0', 2.5)],
+  Ancient: ['#a58a4c', i => i.line('M64 48V82M52 55H76M52 55Q50 68 57 74M76 55Q78 68 71 74', '#6b4f22', 4.5)],
+  Cloud: ['#eaf1f8', i => i.shape('M50 70Q44 60 54 56Q58 46 68 52Q80 48 80 60Q86 66 78 72Q64 77 50 70Z', '#b9d6ef', 3)],
+  Wave: ['#4f9cc4', i => i.line('M46 58Q54 48 62 58T80 58M46 74Q54 64 62 74T80 74', '#d9f0f8', 4.5)],
+  Leaf: ['#7fae55', i => i.shape('M64 46Q82 56 77 80Q57 84 50 69Q50 54 64 46Z', '#4f8f45', 3).line('M56 80Q64 68 70 58', '#d8efb0', 3)],
+  Mist: ['#a9c3d6', i => i.line('M64 48V80M52 56L76 72M76 56L52 72', '#ffffff', 4)],
+  Elder: ['#c99a35', i => i.shape('M64 46Q80 54 78 68Q76 82 64 84Q52 82 50 68Q48 54 64 46Z', '#8a3b2e', 3).spark(64, 66, 13)],
+  Mythic: ['#c4453d', i => i.shape('M64 42Q78 58 75 70Q72 84 62 84Q50 80 52 66Q60 66 60 58Q60 50 64 42Z', '#ffd36a', 3)],
+  Primordial: ['#7a5fc4', i => i.line('M64 46A20 20 0 0 1 84 66', '#ff8f7a', 6).line('M84 66A20 20 0 0 1 64 86', '#ffe07a', 6).line('M64 86A20 20 0 0 1 44 66', '#8fe0a0', 6).line('M44 66A20 20 0 0 1 64 46', '#8fd0ff', 6).spark(64, 66, 11, '#ffffff')],
+};
+const PIECES = { attack: fang, defense: armor, support: charm };
+const TIERS = { Uncommon: 2, Rare: 3, Epic: 4, Legendary: 5, Mythic: 6, Primordial: 7 };
+const STAR = 'M0 -9L2.6 -3.2L9 -2.6L4.2 1.6L5.6 8L0 4.6L-5.6 8L-4.2 1.6L-9 -2.6L-2.6 -3.2Z';
+function forged(gear) {
+  const [color, mark] = MATERIALS[gear.name[1].split(' ')[0]], stars = TIERS[gear.rarity];
+  // Răng nanh thon và lệch phải nên dấu nhỏ hơn và dời theo.
+  const place = gear.slot === 'attack' ? i => mark(i.add('<g transform="translate(18 6) scale(0.8)">')).add('</g>') : mark;
+  const icon = PIECES[gear.slot](color, place), gap = Math.min(18, 92 / stars);
+  for (let i = 0; i < stars; i++) icon.add(`<path transform="translate(${(64 + (i - (stars - 1) / 2) * gap).toFixed(1)} 115)" d="${STAR}" fill="#ffd34f" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke"/>`);
+  return icon;
+}
+
 /** Quyển sách mở trên tờ lịch cuối tuần. */
 const EVENTS = {
   weekend: () => new Icon().shape('M18 26Q18 18 26 18H102Q110 18 110 26V104Q110 112 102 112H26Q18 112 18 104Z', '#fbf1d8').shape('M18 26Q18 18 26 18H102Q110 18 110 26V44H18Z', '#d9574a').line('M42 10V28M86 10V28', INK, 9).line('M42 11V27M86 11V27', '#e6b84c', 4)
@@ -183,8 +221,8 @@ for (const species of catalog.species) files[`egg.${species.id}.svg`] = egg(spec
 for (const item of catalog.items) if (item.category !== 'skill_scroll' && !ITEMS[item.id]) throw new Error(`Chưa vẽ ${item.id} ${item.name[0]}`);
 for (const id in ITEMS) files[`item.${id}.svg`] = ITEMS[id]();
 for (const gear of catalog.gear) {
-  if (!GEAR[gear.id]) throw new Error(`Chưa vẽ ${gear.id} ${gear.name[0]}`);
-  files[`gear.${gear.id}.svg`] = GEAR[gear.id]();
+  if (!GEAR[gear.id] && !gear.lines) throw new Error(`Chưa vẽ ${gear.id} ${gear.name[0]}`);
+  files[`gear.${gear.id}.svg`] = gear.lines ? forged(gear) : GEAR[gear.id]();
 }
 
 const write = process.argv.includes('--write');

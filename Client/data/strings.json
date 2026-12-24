@@ -939,6 +939,10 @@
   "Tất cả cuộn",
   "All scrolls"
  ],
+ "ui.bag.cat.blueprint": [
+  "Bản vẽ",
+  "Blueprint"
+ ],
  "ui.bag.cat.enhance_material": [
   "Nguyên liệu cường hóa",
   "Enhancement material"
@@ -975,9 +979,25 @@
   "Cuộn kỹ năng",
   "Skill scroll"
  ],
+ "ui.bag.cat.socket_atk": [
+  "Ngọc",
+  "Gem"
+ ],
+ "ui.bag.cat.socket_def": [
+  "Ngọc",
+  "Gem"
+ ],
+ "ui.bag.cat.socket_hp": [
+  "Ngọc",
+  "Gem"
+ ],
  "ui.bag.cat.speedup": [
   "Tăng tốc",
   "Speedup"
+ ],
+ "ui.bag.desc.blueprint": [
+  "Mở vĩnh viễn công thức trang bị Hiếm và Sử thi, dùng ở màn Chế tạo.",
+  "Permanently opens Rare and Epic gear recipes. Use it on the Craft screen."
  ],
  "ui.bag.desc.enhance_material": [
   "Dùng để cường hóa trang bị.",
@@ -1014,6 +1034,18 @@
  "ui.bag.desc.skill_scroll": [
   "Dạy rồng một kỹ năng mới.",
   "Teaches a dragon a new skill."
+ ],
+ "ui.bag.desc.socket_atk": [
+  "Khảm vào trang bị có ô để rồng đang mặc mạnh hơn. Tháo ra miễn phí.",
+  "Set it in gear with a socket to strengthen the wearer. Taking it out is free."
+ ],
+ "ui.bag.desc.socket_def": [
+  "Khảm vào trang bị có ô để rồng đang mặc mạnh hơn. Tháo ra miễn phí.",
+  "Set it in gear with a socket to strengthen the wearer. Taking it out is free."
+ ],
+ "ui.bag.desc.socket_hp": [
+  "Khảm vào trang bị có ô để rồng đang mặc mạnh hơn. Tháo ra miễn phí.",
+  "Set it in gear with a socket to strengthen the wearer. Taking it out is free."
  ],
  "ui.bag.desc.speedup": [
   "Rút ngắn {t} một việc xây đang chạy.",
@@ -1126,6 +1158,14 @@
  "ui.bag.src.achievement": [
   "Thành tựu",
   "Achievements"
+ ],
+ "ui.bag.src.blueprint": [
+  "Quà bản vẽ ở màn Chế tạo",
+  "Blueprint gift on the Craft screen"
+ ],
+ "ui.bag.src.craft_weekly": [
+  "Quà chế tạo tuần ở màn Chế tạo",
+  "Weekly crafting gift on the Craft screen"
  ],
  "ui.bag.src.daily": [
   "Nhiệm vụ ngày",
@@ -2331,6 +2371,10 @@
   "Vật phẩm",
   "Item"
  ],
+ "ui.craft.locked_blueprint": [
+  "Cần bản vẽ",
+  "Needs the blueprint"
+ ],
  "ui.craft.locked_hq": [
   "Cần Nhà chính {n}",
   "Requires Main Hall {n}"
@@ -3230,6 +3274,150 @@
  "ui.feed.to": [
   "Ăn tới {n}",
   "Eat up to {n}"
+ ],
+ "ui.forge.claim": [
+  "Nhận",
+  "Claim"
+ ],
+ "ui.forge.gem.add": [
+  "Khảm",
+  "Set gem"
+ ],
+ "ui.forge.gem.free": [
+  "Tháo ngọc miễn phí, ngọc về túi",
+  "Removing a gem is free and returns it to the bag"
+ ],
+ "ui.forge.gem.locked": [
+  "Rồng độ hiếm này chưa dùng được ô này",
+  "This dragon's rarity cannot use this socket"
+ ],
+ "ui.forge.gem.none": [
+  "Chưa có ngọc. Quà chế tạo tuần có ba viên.",
+  "No gems yet. The weekly crafting gift has three."
+ ],
+ "ui.forge.gem.remove": [
+  "Tháo {gem}",
+  "Remove {gem}"
+ ],
+ "ui.forge.gem.title": [
+  "Khảm ngọc",
+  "Set a gem"
+ ],
+ "ui.forge.gift.blueprint": [
+  "Bản vẽ chế tạo nâng cao",
+  "Advanced Blueprint"
+ ],
+ "ui.forge.gift.blueprint_progress": [
+  "Cần Nhà chính {hq} và thắng {n}/{m} màn PvE",
+  "Needs Main Hall {hq} and {n}/{m} PvE stages won"
+ ],
+ "ui.forge.gift.blueprint_use": [
+  "Mở công thức Hiếm và Sử thi",
+  "Opens Rare and Epic recipes"
+ ],
+ "ui.forge.gift.blueprint_wait": [
+  "Dùng được từ Nhà chính {hq}",
+  "Usable from Main Hall {hq}"
+ ],
+ "ui.forge.gift.weekly": [
+  "Quà chế tạo tuần",
+  "Weekly crafting gift"
+ ],
+ "ui.forge.gift.weekly_done": [
+  "Đã nhận, tuần sau có tiếp",
+  "Claimed, back next week"
+ ],
+ "ui.forge.gift.weekly_progress": [
+  "Xong hết việc ngày: {n}/{m} ngày",
+  "All daily quests done: {n}/{m} days"
+ ],
+ "ui.forge.line.accuracy_pct": [
+  "Chính xác",
+  "Accuracy"
+ ],
+ "ui.forge.line.atk_pct": [
+  "Tấn công",
+  "Attack"
+ ],
+ "ui.forge.line.attack_speed_pct": [
+  "Tốc độ đánh",
+  "Attack speed"
+ ],
+ "ui.forge.line.crit_chance_pct": [
+  "Chí mạng",
+  "Critical chance"
+ ],
+ "ui.forge.line.def_pct": [
+  "Phòng thủ",
+  "Defense"
+ ],
+ "ui.forge.line.energy_recovery_pct": [
+  "Hồi năng lượng",
+  "Energy recovery"
+ ],
+ "ui.forge.line.hp_pct": [
+  "Máu",
+  "HP"
+ ],
+ "ui.forge.line.production_pct": [
+  "Sản lượng khi giúp việc",
+  "Output while helping"
+ ],
+ "ui.forge.line.resist_all_pct": [
+  "Kháng nguyên tố",
+  "Element resistance"
+ ],
+ "ui.forge.line.speed_pct": [
+  "Tốc độ (chưa có tác dụng)",
+  "Speed (no effect yet)"
+ ],
+ "ui.forge.lines": [
+  "{n} chỉ số phụ",
+  "{n} random substats"
+ ],
+ "ui.forge.merge.none": [
+  "Cần thêm 2 món cùng ô, cùng độ hiếm và không rồng nào đang mặc.",
+  "Needs 2 more pieces of the same slot and rarity that no dragon wears."
+ ],
+ "ui.forge.merge.note": [
+  "Giữ +{n} và chỉ số phụ cũ. Hai món dùng thêm sẽ mất. Ngọc về túi.",
+  "Keeps +{n} and its substats. The two extra pieces are used up. Gems return to the bag."
+ ],
+ "ui.forge.merge.open": [
+  "Nâng bậc",
+  "Raise tier"
+ ],
+ "ui.forge.merge.output": [
+  "Thành món nào",
+  "Turn it into"
+ ],
+ "ui.forge.merge.pick": [
+  "Chọn 2 món dùng thêm ({n}/2)",
+  "Pick 2 pieces to use up ({n}/2)"
+ ],
+ "ui.forge.merge.title": [
+  "{name}: nâng lên {rarity}",
+  "{name}: raise to {rarity}"
+ ],
+ "ui.forge.merge.worn": [
+  "Tháo món này khỏi rồng trước.",
+  "Take this piece off the dragon first."
+ ],
+ "ui.forge.pool": [
+  "Trong số: {list}",
+  "One of: {list}"
+ ],
+ "ui.forge.pool_odds": [
+  "Mỗi dòng {list}",
+  "Each line {list}"
+ ],
+ "ui.forge.sockets": [
+  "{n} ô ngọc",
+  "{n} gem sockets"
+ ],
+ "ui.forge.use": [
+  "Dùng",
+  "Use"
  ],
  "ui.gate.birth": [
   "Năm sinh",

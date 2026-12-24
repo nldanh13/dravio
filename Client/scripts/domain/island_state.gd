@@ -68,6 +68,9 @@ var story_enabled: bool = false
 var achievements_enabled: bool = false
 ## Máy chủ có chạy sự kiện theo lịch hay không.
 var events_enabled: bool = false
+## Máy chủ có mở trang bị bậc cao không, và chỉ số phụ cùng ngọc của từng món theo mã trang bị.
+var forge_enabled: bool = false
+var gear_makes: Dictionary[String, ForgeRules.Make] = {}
 ## Máy chủ có nhận bắt đầu tiến hóa hay không, và rồng đang đổi hình (null khi không có).
 var evolution_enabled: bool = false
 var evolution: EvolutionRules.Running = null

@@ -5,6 +5,9 @@ extends RefCounted
 var _window: DragonScreen
 var _slot: String = GearRules.SLOTS[0]
 var _picked: String = ""
+## Hai món dùng thêm và món đầu ra đang chọn trong hộp nâng độ hiếm.
+var _used: Array[String] = []
+var _output: String = ""
 
 
 func _init(window: DragonScreen) -> void:
@@ -77,14 +80,21 @@ func _card(dragon: DragonState, state: IslandState, item: GearState, chosen: boo
 	line.add_child(UiKit.gear(def, 44))
 	var title: Label = UiKit.trimmed(UiKit.label("%s +%d" % [I18n.name_of(def.name), item.enhance], "NumberLabel"), 120)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.add_child(title)
+	if ForgeRules.make_of(state, item.id) != null:
+		# Hai món cùng tên khác nhau ở chỉ số phụ nên phải nói ngay trên thẻ.
+		line.add_child(UiKit.caption(title.text, UiKit.paragraph(_lines(state, item), "SoftLabel", 120)))
+		title.free()
+	else:
+		line.add_child(title)
 	var note: String = stat_text(def, item.enhance)
 	if item.dragon_id == dragon.id:
 		note = I18n.t("ui.gear.worn_here")
 	elif not item.dragon_id.is_empty():
 		note = Lineage.name_of(state, item.dragon_id)
-	line.add_child(UiKit.label(note, "SoftLabel"))
+	if ForgeRules.make_of(state, item.id) == null or not item.dragon_id.is_empty():
+		line.add_child(UiKit.label(note, "SoftLabel"))
 	var node: Button = UiKit.cell(line, _pick.bind(item.id), chosen, 10)
+	node.accessibility_name = "%s +%d, %s" % [I18n.name_of(def.name), item.enhance, note]
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return node
 
@@ -92,15 +102,23 @@ func _card(dragon: DragonState, state: IslandState, item: GearState, chosen: boo
 func _detail(side: VBoxContainer, dragon: DragonState, state: IslandState, item: GearState) -> void:
 	var def: Catalog.Gear = Catalog.p1().gear(item.def_id)
 	var info: VBoxContainer = UiKit.column(8)
-	info.add_child(UiKit.gear(def, 64))
-	info.add_child(UiKit.label("%s +%d" % [I18n.name_of(def.name), item.enhance], "HeadingLabel", HORIZONTAL_ALIGNMENT_CENTER))
-	var rarity: Label = UiKit.rarity(def.rarity)
-	rarity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	info.add_child(rarity)
+	if ForgeRules.make_of(state, item.id) != null:
+		# Chỉ số phụ và ô ngọc cần chỗ nên hình nằm cạnh tên.
+		var head: HBoxContainer = UiKit.row(10)
+		head.add_child(UiKit.gear(def, 64))
+		head.add_child(UiKit.caption("%s +%d" % [I18n.name_of(def.name), item.enhance], UiKit.rarity(def.rarity)))
+		info.add_child(head)
+	else:
+		info.add_child(UiKit.gear(def, 64))
+		info.add_child(UiKit.label("%s +%d" % [I18n.name_of(def.name), item.enhance], "HeadingLabel", HORIZONTAL_ALIGNMENT_CENTER))
+		var rarity: Label = UiKit.rarity(def.rarity)
+		rarity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		info.add_child(rarity)
 	var worn: GearState = GearRules.worn(state, dragon.id, def.slot)
 	info.add_child(UiKit.label(stat_text(def, item.enhance), "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	if I18n.has_key("ui.gear.about." + def.stat):
 		info.add_child(UiKit.centred(I18n.t("ui.gear.about." + def.stat), "SoftLabel"))
+	_draw_make(info, dragon, state, item)
 	var gain: float = GearRules.gain(state, dragon.id, item)
 	if gain != 0.0 and worn != null:
 		var key: String = "ui.gear.stronger" if gain > 0.0 else "ui.gear.weaker"
@@ -123,10 +141,180 @@ func _detail(side: VBoxContainer, dragon: DragonState, state: IslandState, item:
 		wear = UiKit.button(I18n.t("ui.gear.equip"), _equip.bind(dragon.id, item.id), "PrimaryButton")
 		wear.disabled = not block.is_empty()
 	side.add_child(wear)
+	var merge: Button = null
+	if state.forge_enabled and not def.upgrades.is_empty():
+		merge = UiKit.button(I18n.t("ui.forge.merge.open"), _open_merge.bind(item.id))
 	if item.enhance >= GearRules.max_enhance():
 		side.add_child(UiKit.label(I18n.t("ui.gear.enh_max"), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
+		if merge != null:
+			side.add_child(merge)
+	elif merge != null:
+		var pair: HBoxContainer = UiKit.row(10)
+		for button: Button in [UiKit.button(I18n.t("ui.gear.enhance"), _window.open_dialog.bind(_draw_enhance.bind(item.id)), "PrimaryButton" if here else ""), merge]:
+			pair.add_child(UiKit.flexible(button, 100))
+		side.add_child(pair)
 	else:
 		side.add_child(UiKit.button(I18n.t("ui.gear.enhance"), _window.open_dialog.bind(_draw_enhance.bind(item.id)), "PrimaryButton" if here else ""))
+
+
+## Chỉ số phụ và các ô ngọc của món bậc cao.
+func _draw_make(info: VBoxContainer, dragon: DragonState, state: IslandState, item: GearState) -> void:
+	var make: ForgeRules.Make = ForgeRules.make_of(state, item.id)
+	if make == null:
+		return
+	for stat: String in make.lines:
+		info.add_child(UiKit.centred(ForgeRules.line_text(stat, make.lines[stat]), "SoftLabel"))
+	if make.gems.is_empty():
+		return
+	var line: HBoxContainer = UiKit.row(10)
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	for i: int in make.gems.size():
+		var gem: Catalog.Item = Catalog.p1().item(make.gems[i])
+		var content: VBoxContainer = UiKit.column(0)
+		var closed: bool = i >= ForgeRules.open_sockets(dragon)
+		content.add_child(UiKit.item(gem, 40) if gem != null else Glyph.new("lock" if closed else "plus", Palette.PLANK if closed else Palette.WOOD, 40))
+		content.add_child(UiKit.label("+%d%%" % gem.percent if gem != null else I18n.t("ui.forge.gem.add"), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
+		var node: Button = UiKit.cell(content, _window.open_dialog.bind(_draw_gem.bind(item.id, i, closed)), false, 6)
+		node.custom_minimum_size.x = 84
+		node.accessibility_name = I18n.name_of(gem.name) if gem != null else I18n.t("ui.forge.gem.add")
+		line.add_child(node)
+	info.add_child(line)
+
+
+func _draw_gem(column: VBoxContainer, gear_id: String, at: int, closed: bool) -> void:
+	var state: IslandState = Session.state
+	var make: ForgeRules.Make = ForgeRules.make_of(state, gear_id)
+	if make == null or at >= make.gems.size():
+		_window.close_dialog.call_deferred()
+		return
+	column.add_child(UiKit.label(I18n.t("ui.forge.gem.title"), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	var gem: Catalog.Item = Catalog.p1().item(make.gems[at])
+	if gem != null:
+		column.add_child(UiKit.item(gem, 72))
+		column.add_child(UiKit.centred("%s · %s" % [I18n.name_of(gem.name), ForgeRules.line_text(gem.stat, gem.percent)], "NumberLabel"))
+		if closed:
+			column.add_child(UiKit.centred(I18n.t("ui.forge.gem.locked"), "ErrorLabel"))
+		column.add_child(UiKit.centred(I18n.t("ui.forge.gem.free"), "SoftLabel"))
+		column.add_child(_window.dialog_actions(I18n.t("ui.forge.gem.remove", {"gem": I18n.name_of(gem.name)}), Session.send.bind(ForgeRules.UNSOCKET, gear_id, ForgeRules.socket_payload(gear_id, at))))
+		return
+	var gems: Array[Catalog.Item] = ForgeRules.gems(state)
+	if closed:
+		column.add_child(UiKit.centred(I18n.t("ui.forge.gem.locked"), "ErrorLabel"))
+	elif gems.is_empty():
+		column.add_child(UiKit.centred(I18n.t("ui.forge.gem.none"), "SoftLabel"))
+	else:
+		for item: Catalog.Item in gems:
+			var line: HBoxContainer = UiKit.row(12)
+			line.add_child(UiKit.item(item, 48))
+			line.add_child(UiKit.caption(I18n.name_of(item.name), UiKit.label(ForgeRules.line_text(item.stat, item.percent), "SoftLabel")))
+			line.add_child(UiKit.label("×" + I18n.compact(state.item_count(item.id)), "NumberLabel"))
+			var pick: Button = UiKit.cell(line, func() -> void:
+				if Session.send(ForgeRules.SOCKET, gear_id, ForgeRules.socket_payload(gear_id, at, item.id)):
+					_window.close_dialog(), false, 8)
+			pick.accessibility_name = I18n.name_of(item.name)
+			column.add_child(pick)
+		column.add_child(UiKit.centred(I18n.t("ui.forge.gem.free"), "SoftLabel"))
+	var cancel: Button = UiKit.button(I18n.t("ui.btn.close"), _window.close_dialog)
+	cancel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(cancel)
+
+
+# ── Nâng độ hiếm ────────────────────────────────────────────────────────────
+
+func _open_merge(gear_id: String) -> void:
+	var item: GearState = Session.state.gear_by_id(gear_id)
+	_used.clear()
+	for other: GearState in ForgeRules.spare(Session.state, item).slice(0, 2):
+		_used.append(other.id)
+	_output = Catalog.p1().gear(item.def_id).upgrades[0]
+	_window.open_dialog(_draw_merge.bind(gear_id, item.def_id))
+
+
+func _draw_merge(column: VBoxContainer, gear_id: String, def_id: String) -> void:
+	var state: IslandState = Session.state
+	var item: GearState = state.gear_by_id(gear_id)
+	if item == null or item.def_id != def_id:
+		_window.close_dialog.call_deferred()
+		return
+	var def: Catalog.Gear = Catalog.p1().gear(def_id)
+	var next: String = Catalog.p1().gear(def.upgrades[0]).rarity
+	column.add_child(UiKit.label(I18n.t("ui.forge.merge.title", {"name": I18n.name_of(def.name), "rarity": I18n.t("rarity." + next)}), "HeadingLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	var spare: Array[GearState] = ForgeRules.spare(state, item)
+	var reason: String = ""
+	if not item.dragon_id.is_empty():
+		reason = I18n.t("ui.forge.merge.worn")
+	elif spare.size() < 2:
+		reason = I18n.t("ui.forge.merge.none")
+	if not reason.is_empty():
+		column.add_child(UiKit.centred(reason, "ErrorLabel"))
+		var close: Button = UiKit.button(I18n.t("ui.btn.close"), _window.close_dialog)
+		close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		column.add_child(close)
+		return
+	var choices: VBoxContainer = UiKit.column(10)
+	choices.add_child(UiKit.label(I18n.t("ui.forge.merge.output"), "NumberLabel"))
+	choices.add_child(_grid(def.upgrades.size(), func(i: int) -> Control:
+		var made: Catalog.Gear = Catalog.p1().gear(def.upgrades[i])
+		return _choice(made, I18n.name_of(made.name), stat_text(made, 0), made.id == _output, _pick_output.bind(made.id))))
+	choices.add_child(UiKit.label(I18n.t("ui.forge.merge.pick", {"n": str(_used.size())}), "NumberLabel"))
+	choices.add_child(_grid(spare.size(), func(i: int) -> Control:
+		var other: Catalog.Gear = Catalog.p1().gear(spare[i].def_id)
+		return _choice(other, "%s +%d" % [I18n.name_of(other.name), spare[i].enhance], _lines(state, spare[i]), _used.has(spare[i].id), _toggle.bind(spare[i].id))))
+	var scroll: ScrollContainer = _window.keep_scroll("merge", choices)
+	var rows: int = (def.upgrades.size() + 1) / 2 + (spare.size() + 1) / 2
+	scroll.custom_minimum_size.y = minf(100.0 + rows * 88.0, _window.size.y * 0.58)
+	column.add_child(scroll)
+	var best: int = item.enhance
+	for id: String in _used:
+		var other: GearState = state.gear_by_id(id)
+		best = maxi(best, other.enhance if other != null else 0)
+	column.add_child(UiKit.centred(I18n.t("ui.forge.merge.note", {"n": str(best)}), "SoftLabel"))
+	column.add_child(_window.dialog_actions(I18n.t("ui.forge.merge.open"), Session.send.bind(ForgeRules.UPGRADE, gear_id, ForgeRules.upgrade_payload(gear_id, _used, _output)), _used.size() != 2))
+
+
+static func _grid(count: int, build: Callable) -> GridContainer:
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	for i: int in count:
+		grid.add_child(build.call(i) as Control)
+	return grid
+
+
+static func _choice(def: Catalog.Gear, title: String, note: String, chosen: bool, action: Callable) -> Button:
+	var line: HBoxContainer = UiKit.row(8)
+	line.add_child(UiKit.gear(def, 48))
+	line.add_child(UiKit.caption(title, UiKit.trimmed(UiKit.label(note, "SoftLabel"))))
+	var node: Button = UiKit.cell(line, action, chosen, 8)
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return node
+
+
+## Chỉ số phụ gộp một dòng, hoặc chỉ số chính nếu món chưa có dòng phụ.
+static func _lines(state: IslandState, item: GearState) -> String:
+	var make: ForgeRules.Make = ForgeRules.make_of(state, item.id)
+	if make == null:
+		return stat_text(Catalog.p1().gear(item.def_id), item.enhance)
+	var parts: PackedStringArray = []
+	for stat: String in make.lines:
+		parts.append(ForgeRules.line_text(stat, make.lines[stat]))
+	return ", ".join(parts)
+
+
+func _pick_output(id: String) -> void:
+	_output = id
+	_window.render()
+
+
+func _toggle(id: String) -> void:
+	if _used.has(id):
+		_used.erase(id)
+	else:
+		if _used.size() == 2:
+			_used.pop_front()
+		_used.append(id)
+	_window.render()
 
 
 func _draw_enhance(column: VBoxContainer, gear_id: String) -> void:

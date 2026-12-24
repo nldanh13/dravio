@@ -223,6 +223,59 @@ func test_crafting() -> void:
 		check(not CraftRules.output_name(other).is_empty(), other.id)
 
 
+func test_forge() -> void:
+	var state: IslandState = _state()
+	check(ForgeRules.gifts(state).is_empty(), "closed on this server")
+	state.forge_enabled = true
+	state.quests.weekly["daily_complete"] = 2
+	equal(ForgeRules.gifts(state)[0].endpoint, "", "two days are not enough")
+	state.quests.weekly["daily_complete"] = 4
+	equal([ForgeRules.gifts(state)[0].endpoint, ForgeRules.gifts(state)[0].target], [ForgeRules.CLAIM, "P2_WEEKLY_CRAFT"])
+	state.quests.claimed["P2_WEEKLY_CRAFT@%d" % state.quests.week_id] = 1
+	equal(ForgeRules.gifts(state)[0].endpoint, "", "once a week")
+	state.account.hq_level = 9
+	state.inventory["ITM_017"] = 1
+	equal(ForgeRules.gifts(state)[1].endpoint, "", "the blueprint waits for main hall 10")
+	state.account.hq_level = 10
+	equal(ForgeRules.gifts(state)[1].endpoint, ForgeRules.UNLOCK)
+	var rare: Catalog.Recipe = Catalog.p1().recipe("REC_023")
+	equal(CraftRules.block(rare, state), I18n.t("ui.craft.locked_blueprint"))
+	state.quests.claimed["CRAFT_ADVANCED"] = 1
+	equal(CraftRules.block(rare, state), I18n.t("ui.craft.missing"))
+	equal(ForgeRules.gifts(state).size(), 1, "a used blueprint is not offered again")
+
+	var dragon: DragonState = state.dragon("DRG_A4")
+	dragon.level = 45
+	dragon.rarity = "Common"
+	state.gear.clear()
+	for i: int in 4:
+		var item: GearState = GearState.new()
+		item.id = "M%d" % i
+		item.def_id = "GEA_046"
+		item.enhance = 3 - i
+		state.gear.append(item)
+	var make: ForgeRules.Make = ForgeRules.Make.new()
+	make.lines["production_pct"] = 4
+	make.gems = ["ITM_014", "ITM_014"]
+	state.gear_makes["M0"] = make
+	equal(ForgeRules.total(state, dragon, "atk_pct"), 0, "not worn")
+	state.gear[0].dragon_id = dragon.id
+	equal(ForgeRules.total(state, dragon, "atk_pct"), 3, "a common dragon uses one socket")
+	dragon.rarity = "Rare"
+	equal(ForgeRules.total(state, dragon, "atk_pct"), 6)
+	equal(GearRules.work_bonus(dragon, "production_pct", state), 400)
+	state.gear[1].dragon_id = "other"
+	var spare: Array[GearState] = ForgeRules.spare(state, state.gear[0])
+	equal([spare.size(), spare[0].id], [2, "M3"], "worn pieces are safe, the weakest comes first")
+	equal(ForgeRules.upgrade_payload("M0", ["M3", "M2"], "GEA_049"), "gear_id=M0&with=M3,M2&output=GEA_049")
+	for def_id: String in ["GEA_001", "GEA_022", "GEA_049"]:
+		var def: Catalog.Gear = Catalog.p1().gear(def_id)
+		for next: String in def.upgrades:
+			equal(Rarity.index(Catalog.p1().gear(next).rarity), Rarity.index(def.rarity) + 1, next)
+		for stat: String in def.options:
+			check(I18n.has_key("ui.forge.line." + stat), stat)
+
+
 func test_bag() -> void:
 	var state: IslandState = _state()
 	var all: Array[Catalog.Item] = BagRules.owned("all", state)
