@@ -23,6 +23,47 @@ func test_materials_name_what_they_make() -> void:
 	check(BagRules.made_from("ITM_002", state).is_empty(), "a speedup is not a material")
 
 
+func test_clearing_bag_search_drops_hidden_scroll_selection() -> void:
+	var previous := Session.state
+	var cues := AudioManager._wanted.duplicate()
+	var path := SeenItems._path
+	SeenItems._path = "user://bag_selection_test.cfg"
+	Session.state = _island(3)
+	Session.state.account.uid = "selection"
+	Session.state.inventory["ITM_002"] = 1
+	for item: Catalog.Item in Catalog.p1().items:
+		if item.category == "skill_scroll":
+			Session.state.inventory[item.id] = 1
+	var bag := BagScreen.new()
+	Session.add_child(bag)
+	var scroll := I18n.name_of(Catalog.p1().item("ITM_070").name)
+	_search_in_dialog(bag, scroll)
+	equal(bag._picked, "ITM_070", "the scroll is visible in search results")
+	_search_in_dialog(bag, "")
+	equal(bag._picked, "ITM_002", "the closed group hides the scroll")
+	bag._set_tab("skill")
+	_search_in_dialog(bag, scroll)
+	_search_in_dialog(bag, "  ")
+	equal(bag._picked, "", "a group by itself has no selected item")
+	bag._show_scrolls(true)
+	bag._pick("ITM_070")
+	bag.render()
+	equal(bag._picked, "ITM_070", "an open group keeps the visible selection")
+	bag.free()
+	AudioManager._wanted.assign(cues)
+	Session.state = previous
+	DirAccess.remove_absolute(SeenItems._path)
+	SeenItems._path = path
+
+
+static func _search_in_dialog(bag: BagScreen, query: String) -> void:
+	bag.open_dialog(bag._draw_search)
+	var field: LineEdit = bag._dialog.find_children("*", "LineEdit", true, false).front()
+	field.text = query
+	field.text_changed.emit(query)
+	field.text_submitted.emit(query)
+
+
 func test_best_speedup_wastes_the_least() -> void:
 	var state: IslandState = _island(3)
 	var job: JobState = JobState.new()
