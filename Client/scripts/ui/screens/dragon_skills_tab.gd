@@ -140,17 +140,6 @@ func _known_actions(side: VBoxContainer, dragon: DragonState, state: IslandState
 	var busy: bool = SkillRules.busy(dragon, Session.server_now(), false)
 	if busy:
 		side.add_child(UiKit.label(I18n.error_text("DRAGON_BUSY"), "ErrorLabel"))
-	if known.level < SkillRules.max_level():
-		var need: int = SkillRules.books_for(known.level + 1)
-		var short: int = need - state.item_count(SkillRules.BOOK)
-		if short > 0:
-			side.add_child(UiKit.paragraph(I18n.t("ui.skills.short", {"n": str(short)}), "SoftLabel"))
-		var upgrade: Button = UiKit.button(I18n.t("ui.skills.upgrade", {"n": str(need)}),
-			Session.send.bind(SkillRules.UPGRADE, dragon.id, SkillRules.upgrade_payload(dragon, known)), "PrimaryButton")
-		upgrade.disabled = busy or short > 0
-		side.add_child(UiKit.flexible(upgrade))
-	else:
-		side.add_child(UiKit.label(I18n.t("ui.skills.max"), "SoftLabel"))
 	var line: HBoxContainer = UiKit.row()
 	var choose: Button = UiKit.button(I18n.t("ui.skills.equip" if known.slot == 0 else "ui.godot.change_slot"), _choose_slot.bind(dragon.id))
 	choose.disabled = busy
@@ -162,6 +151,17 @@ func _known_actions(side: VBoxContainer, dragon: DragonState, state: IslandState
 		remove.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(UiKit.flexible(remove, 100))
 	side.add_child(line)
+	if known.level < SkillRules.max_level():
+		var need: int = SkillRules.books_for(known.level + 1)
+		var short: int = need - state.item_count(SkillRules.BOOK)
+		if short > 0:
+			side.add_child(UiKit.paragraph(I18n.t("ui.skills.short", {"n": str(short)}), "SoftLabel"))
+		var upgrade: Button = UiKit.button(I18n.t("ui.skills.upgrade", {"n": str(need)}),
+			Session.send.bind(SkillRules.UPGRADE, dragon.id, SkillRules.upgrade_payload(dragon, known)), "PrimaryButton")
+		upgrade.disabled = busy or short > 0
+		side.add_child(UiKit.flexible(upgrade))
+	else:
+		side.add_child(UiKit.label(I18n.t("ui.skills.max"), "SoftLabel"))
 
 
 ## Còn ô trống thì lắp luôn; hết ô hoặc đang đổi chỗ thì hỏi ô nào.

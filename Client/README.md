@@ -73,6 +73,7 @@ Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 - Lượt chơi `--ui` và `--pve` đo bố cục ở mỗi điểm chụp và báo dòng `LAYOUT` khi nút ra khỏi màn hình, đè nhau, quá nhỏ hoặc chữ bị cắt mất.
 
 - Cỡ chữ theo Cài đặt (100, 115, 130%) nhân vào theme. Nhãn cần cỡ riêng thì gọi `UiKit.sized`, không gán thẳng `font_size`.
+- Bố trí chung của cửa sổ: tài nguyên màn đó tiêu ở góc phải tiêu đề (`_spends`), con số nằm cạnh khu nó nói tới (`UiKit.section`), còn giá, thời gian và lý do bị khóa đứng ngay trên nút chính ở đáy cột phải. Nút phụ nằm trên hoặc bên trái nút chính.
 - `TodoRules` sinh danh sách Việc cần làm cho cả HUD và màn Nhiệm vụ. Việc mới thêm vào `Kind` theo đúng thứ tự ưu tiên của S21.
 - Loại nhiệm vụ mới cần một chỗ đến trong `QuestScreen._go`; test báo lỗi nếu Đi tới không dẫn đi đâu.
 

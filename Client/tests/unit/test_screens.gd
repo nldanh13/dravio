@@ -156,6 +156,24 @@ func test_every_choice_can_be_picked() -> void:
 	_close_host()
 
 
+func test_layout_puts_the_useful_first() -> void:
+	_open_host()
+	var state: IslandState = Session.state
+	var ready: Array[bool] = []
+	for recipe: Catalog.Recipe in CraftRules.ordered(state):
+		ready.append(CraftRules.block(recipe, state).is_empty())
+	check(ready.size() == Catalog.p1().recipes.size(), "every recipe is listed once")
+	check(ready.has(true) and ready.has(false) and ready.rfind(true) < ready.find(false), "craftable recipes come first")
+	var craft: CraftScreen = CraftScreen.new()
+	_host.add_child(craft)
+	check(craft._picked == CraftRules.ordered(state)[0].id, "the first craftable recipe is picked")
+	check(craft._purse.visible and _texts(craft._purse).has(I18n.compact(state.balance("gold"))), "the title bar shows the gold it spends")
+	var mail: MailScreen = MailScreen.new()
+	_host.add_child(mail)
+	check(not mail._purse.visible, "a screen that spends nothing shows no purse")
+	_close_host()
+
+
 func test_an_unknown_species_stays_secret() -> void:
 	_open_host()
 	var codex: CodexScreen = CodexScreen.new()

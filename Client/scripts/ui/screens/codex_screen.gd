@@ -27,8 +27,9 @@ func _render(state: IslandState) -> void:
 	columns.add_child(UiKit.share(left, 64))
 	var filters: HBoxContainer = UiKit.row()
 	var every: String = I18n.t("ui.codex.filter.all")
-	filters.add_child(UiKit.button(I18n.t("ui.codex.filter.family", {"f": every if _family.is_empty() else I18n.name_of(Catalog.p1().family(_family).name)}), _next_family))
-	filters.add_child(UiKit.button(I18n.t("ui.codex.filter.element", {"e": every if _element.is_empty() else I18n.t("element." + _element)}), _next_element))
+	# Bộ lọc mang dáng tab, sáng lên khi đang lọc, để không lẫn với nút hành động.
+	filters.add_child(UiKit.tab(I18n.t("ui.codex.filter.family", {"f": every if _family.is_empty() else I18n.name_of(Catalog.p1().family(_family).name)}), not _family.is_empty(), _next_family))
+	filters.add_child(UiKit.tab(I18n.t("ui.codex.filter.element", {"e": every if _element.is_empty() else I18n.t("element." + _element)}), not _element.is_empty(), _next_element))
 	left.add_child(filters)
 	var list: VBoxContainer = UiKit.column()
 	for family: Catalog.Family in Catalog.p1().families:
@@ -36,10 +37,17 @@ func _render(state: IslandState) -> void:
 			continue
 		var grid: GridContainer = GridContainer.new()
 		grid.columns = COLUMNS
+		var met: int = 0
+		var total: int = 0
 		grid.add_theme_constant_override("h_separation", 10)
 		grid.add_theme_constant_override("v_separation", 10)
 		for species: Catalog.Species in Catalog.p1().species_list:
-			if species.family == family.id and _matches(species, state):
+			if species.family != family.id:
+				continue
+			total += 1
+			if CodexRules.status(species.id, state) >= CodexRules.Status.OWNED_BEFORE:
+				met += 1
+			if _matches(species, state):
 				grid.add_child(_cell(species, state))
 		if grid.get_child_count() == 0:
 			grid.free()
@@ -48,7 +56,7 @@ func _render(state: IslandState) -> void:
 			var blank: Control = UiKit.spacer()
 			blank.size_flags_vertical = Control.SIZE_FILL
 			grid.add_child(blank)
-		list.add_child(UiKit.label(I18n.name_of(family.name), "HeadingLabel"))
+		list.add_child(UiKit.section(I18n.name_of(family.name), "%d/%d" % [met, total]))
 		list.add_child(grid)
 	if list.get_child_count() == 0:
 		list.add_child(UiKit.label(I18n.t("ui.codex.empty"), "SoftLabel"))
@@ -69,12 +77,25 @@ func _cell(species: Catalog.Species, state: IslandState) -> Control:
 	var status: CodexRules.Status = CodexRules.status(species.id, state)
 	var content: VBoxContainer = UiKit.column(0)
 	if status == CodexRules.Status.UNKNOWN:
-		content.add_child(Glyph.new("egg", Palette.PLANK, 84))
+		# Chưa gặp thì chỉ một bóng trứng; chữ "???" lặp ở mọi ô không nói thêm gì.
+		content.alignment = BoxContainer.ALIGNMENT_CENTER
+		var ghost: Glyph = Glyph.new("egg", Palette.PLANK, 84)
+		ghost.modulate.a = 0.6
+		content.add_child(ghost)
 	else:
 		var art: Control = UiKit.portrait(species.id, species.rarity, 84)
 		if status == CodexRules.Status.SEEN:
 			art.modulate = Color(0.6, 0.55, 0.5, 0.75)
 		content.add_child(art)
+		content.add_child(_captions(species, status, state))
+	var node: Button = UiKit.cell(content, _pick.bind(species.id), species.id == _picked, 6)
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	node.accessibility_name = _name(species, status)
+	return node
+
+
+static func _captions(species: Catalog.Species, status: CodexRules.Status, state: IslandState) -> VBoxContainer:
+	var content: VBoxContainer = UiKit.column(0)
 	var title: Label = UiKit.label(_name(species, status), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	UiKit.sized(title, 17)
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -86,10 +107,7 @@ func _cell(species: Catalog.Species, state: IslandState) -> Control:
 		CodexRules.Status.OWNED_BEFORE: note = I18n.t("ui.codex.released")
 		CodexRules.Status.SEEN: note = I18n.t("ui.codex.state.seen")
 	content.add_child(UiKit.trimmed(UiKit.label(note, "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER)))
-	var node: Button = UiKit.cell(content, _pick.bind(species.id), species.id == _picked, 6)
-	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	node.accessibility_name = _name(species, status)
-	return node
+	return content
 
 
 func _detail(side: VBoxContainer, state: IslandState, species: Catalog.Species) -> void:
@@ -99,18 +117,14 @@ func _detail(side: VBoxContainer, state: IslandState, species: Catalog.Species) 
 	info.add_child(UiKit.portrait(species.id, species.rarity, 170) if known else Glyph.new("egg", Palette.PLANK, 150) as Control)
 	info.add_child(UiKit.label(_name(species, status), "HeadingLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	if known:
-		var traits: HBoxContainer = UiKit.row(16)
-		traits.alignment = BoxContainer.ALIGNMENT_CENTER
-		traits.add_child(UiKit.element(species.element))
-		traits.add_child(UiKit.rarity(species.rarity))
-		info.add_child(traits)
+		info.add_child(UiKit.traits(species.element, species.rarity))
 		info.add_child(UiKit.trimmed(UiKit.label("%s · %s" % [I18n.t("ui.hatch.family", {"f": I18n.name_of(Catalog.p1().family(species.family).name)}), I18n.t(HatchScreen.SIZES[species.size])], "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER)))
-		info.add_child(UiKit.paragraph(I18n.t("ui.codex.niche", {"t": I18n.name_of(species.niche)})))
-		info.add_child(UiKit.paragraph(I18n.t("ui.codex.where", {"w": _source(species)}), "SoftLabel"))
+		info.add_child(UiKit.centred(I18n.t("ui.codex.niche", {"t": I18n.name_of(species.niche)})))
+		info.add_child(UiKit.centred(I18n.t("ui.codex.where", {"w": _source(species)}), "SoftLabel"))
 	else:
-		info.add_child(UiKit.paragraph(I18n.t("ui.codex.unknown_detail"), "SoftLabel"))
+		info.add_child(UiKit.centred(I18n.t("ui.codex.unknown_detail"), "SoftLabel"))
 		if CodexRules.source_open(species, state):
-			info.add_child(UiKit.paragraph(I18n.t("ui.codex.hint", {"w": _source(species)}), "NumberLabel"))
+			info.add_child(UiKit.centred(I18n.t("ui.codex.hint", {"w": _source(species)}), "NumberLabel"))
 	side.add_child(keep_scroll("detail", info))
 	if status == CodexRules.Status.OWNED:
 		side.add_child(UiKit.button(I18n.t("ui.codex.view_dragons"), Router.open.bind("dragons", {"species": species.id})))
