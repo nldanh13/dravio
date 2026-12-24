@@ -10,6 +10,7 @@ const TAP_SLOP: float = 12.0
 var _species: String
 var _age: DragonState.Age
 var _form: String
+var _look: String
 var _model: DragonModel
 var _travel: float = 0.0
 
@@ -18,6 +19,7 @@ func _init(dragon: DragonState, form: String) -> void:
 	_form = form
 	_species = dragon.species_id
 	_age = dragon.age
+	_look = GeneLook.key(dragon.known_genes)
 	var glow: Color = Palette.ELEMENTS.get(dragon.element, Palette.PLANK)
 	var back: StyleBoxFlat = StyleBoxFlat.new()
 	back.bg_color = Palette.PANEL.lerp(glow, 0.3)
@@ -40,7 +42,7 @@ func _init(dragon: DragonState, form: String) -> void:
 	view.transparent_bg = true
 	view.msaa_3d = Viewport.MSAA_DISABLED if Gpu.is_software() else Viewport.MSAA_4X
 	host.add_child(view)
-	_model = DragonModel.new(_species, _age, _form)
+	_model = DragonModel.new(_species, _age, _form, dragon.known_genes)
 	_model.rotation_degrees.y = 28
 	view.add_child(_model)
 	var reach: float = maxf(_model.height, 1.4)
@@ -63,7 +65,7 @@ func _init(dragon: DragonState, form: String) -> void:
 
 
 func shows(dragon: DragonState, form: String) -> bool:
-	return dragon.species_id == _species and dragon.age == _age and form == _form
+	return dragon.species_id == _species and dragon.age == _age and form == _form and GeneLook.key(dragon.known_genes) == _look
 
 
 func cheer() -> void:

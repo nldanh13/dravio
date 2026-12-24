@@ -17,6 +17,11 @@ var at: Transform3D = Transform3D.IDENTITY
 var bone: int = 0
 ## Độ sáng thấp nhất khi bị che, cho mảng tường lớn chỉ có vài đỉnh ở góc khuất.
 var least_light: float = 0.0
+## Vùng màu của khối thêm sau đó, để game đổi màu theo gen: 0 giữ nguyên, 0,25 mắt, từ 0,5 (bụng) tới 1 (da). Ghi vào kênh alpha.
+var zone: float = 0.0
+var zones: PackedFloat32Array = []
+## Chỗ trên thân: dọc sống lưng 0..1 (đầu là số âm) và từ sống lưng 0 xuống bụng 1. Ghi vào UV để vẽ hoa văn.
+var guides: PackedVector2Array = []
 var _floors: PackedFloat32Array = []
 
 
@@ -25,6 +30,8 @@ func add_vertex(point: Vector3, normal: Vector3, color: Color) -> int:
 	normals.append((at.basis.inverse().transposed() * normal).normalized())
 	colors.append(color)
 	_floors.append(least_light)
+	zones.append(zone)
+	guides.append(Vector2(-1, 0.5))
 	bones.append_array([bone, 0, 0, 0])
 	weights.append_array([1.0, 0.0, 0.0, 0.0])
 	return points.size() - 1
@@ -347,11 +354,14 @@ func build(skinned: bool) -> ArrayMesh:
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_COLOR] = colors
-	arrays[Mesh.ARRAY_INDEX] = indices
 	if skinned:
+		for i: int in colors.size():
+			colors[i].a = zones[i]
+		arrays[Mesh.ARRAY_TEX_UV] = guides
 		arrays[Mesh.ARRAY_BONES] = bones
 		arrays[Mesh.ARRAY_WEIGHTS] = weights
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = indices
 	var importer: ImporterMesh = ImporterMesh.new()
 	importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	importer.generate_lods(25.0, 60.0, [])

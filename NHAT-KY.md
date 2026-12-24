@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Gen ngoại hình hiện trên thân rồng
+
+- Mười gen ngoại hình trước đây chỉ là chữ, nay vẽ thẳng lên rồng ở đảo, hồ sơ và trận đấu: màu da, màu bụng, màu mắt, hoa văn sườn, hoa văn cổ và đuôi, vảy nổi, vảy viền màu, sừng dài hơn, chót đuôi to hơn, ánh sáng nhẹ lúc thong thả. Hai bảng màu cùng hiện thì rồng có yên màu dọc lưng và khoang ngang bụng.
+- Rồng con hiện ngay từ lúc nở vì ngoại hình biểu hiện lộ sẵn; rồng gốc thì phân tích xong gen nào, gen ấy hiện ra. Gen chưa biết và gen thường giữ hình gốc của loài.
+- Số liệu lấy từ `species_phenotypes.json`. Chỉ để nhìn: thân, chỉ số và chỗ chạm không đổi.
+- Chưa làm: ảnh chân dung 2D trong danh sách vẫn là ảnh chung của loài. Chưa đo khung hình trên điện thoại thật.
+
 ## 24/12/2026 · Nhận thưởng thành tựu, đeo danh hiệu
 
 - Màn Thủ lĩnh: bậc thành tựu đã đạt thì nhận được EXP thủ lĩnh và vật phẩm đúng số trong GameData, mỗi bậc một lần, tính cả việc làm từ trước. Một chạm nhận hết các bậc đang chờ của một chuỗi.

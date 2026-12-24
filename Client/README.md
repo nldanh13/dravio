@@ -67,6 +67,8 @@ Màu, sừng, đuôi của từng loài nằm ở `tools/models/dragon_specs.gd`
 godot --headless --path Client -s res://tools/build_models.gd -- DRG_001 BLD_001
 ```
 
+Gen ngoại hình vẽ lên model lúc chơi: `scripts/world/gene_look.gd` và `shaders/dragon_genes.gdshader`. Model mang sẵn vùng màu ở alpha của màu đỉnh, chỗ trên thân ở UV, và hai xương `horns`, `tip` để kéo dài sừng và chót đuôi; model của họa sĩ thay vào cũng cần bốn thứ này.
+
 Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 
 ## Sửa giao diện

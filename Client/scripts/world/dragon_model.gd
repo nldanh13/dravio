@@ -14,9 +14,10 @@ const FAMILY_SIZE: PackedFloat32Array = [1.0, 1.1, 1.25, 1.12, 1.02, 1.12]
 ## Chiều cao tới đỉnh đầu, tính cả cỡ theo tuổi.
 var height: float
 var _player: AnimationPlayer
+var _look: ShaderMaterial
 
 
-func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, form: String = "") -> void:
+func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, form: String = "", genes: Dictionary[String, String] = {}) -> void:
 	var id: String = species_id if ResourceLoader.exists(FOLDER + species_id + ".scn") else FALLBACK
 	var family: int = (id.trim_prefix("DRG_").to_int() - 1) / 5
 	var model: Node3D = (load(FOLDER + id + ".scn") as PackedScene).instantiate()
@@ -27,9 +28,11 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	var body: MeshInstance3D = skeleton.get_node("Body")
 	height = body.mesh.get_aabb().end.y * model.scale.y
 	EvolvedLook.dress(skeleton, body, Catalog.p1().evolution(form))
+	_look = GeneLook.dress(skeleton, body, id, genes)
 	_player = model.get_node("Clips")
 	_player.add_animation_library("", load(FOLDER + CLIPS[family]) as AnimationLibrary)
 	_player.playback_default_blend_time = 0.2
+	_player.current_animation_changed.connect(_on_clip)
 
 
 func _ready() -> void:
@@ -52,7 +55,15 @@ func play(clip: StringName, rate: float = 1.0) -> void:
 		_player.queue(&"idle")
 
 
+## Gen hiệu ứng chỉ sáng lúc rồng thong thả (species_phenotypes: idle_signature_only).
+func _on_clip(clip: String) -> void:
+	if _look != null:
+		_look.set_shader_parameter(&"glowing", clip == "idle" or clip.is_empty())
+
+
 func _apply_motion() -> void:
+	if _look != null:
+		_look.set_shader_parameter(&"pulse", 0.0 if Settings.reduced_motion else 1.0)
 	if _player.assigned_animation == &"defeat":
 		return
 	if Settings.reduced_motion:
