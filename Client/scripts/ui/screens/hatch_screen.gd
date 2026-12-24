@@ -19,7 +19,7 @@ func _chip_text() -> String:
 
 func _render(state: IslandState) -> void:
 	UiKit.clear(body)
-	var eggs: Array[EggState] = _sorted(state)
+	var eggs: Array[EggState] = HatchRules.sorted_eggs(state, _sort)
 	if state.egg(_picked) == null:
 		_picked = eggs[0].id if not eggs.is_empty() else ""
 	var ready: int = HatchRules.ready_count(state, Session.server_now())
@@ -71,22 +71,6 @@ func _render(state: IslandState) -> void:
 static func egg_name(species_id: String) -> String:
 	var species: Catalog.Species = Catalog.p1().species(species_id)
 	return I18n.t("ui.quest.egg", {"species": I18n.name_of(species.name)}) if species != null else I18n.t("ui.hatch.unknown")
-
-
-func _sorted(state: IslandState) -> Array[EggState]:
-	var eggs: Array[EggState] = HatchRules.sorted_eggs(state)
-	match _sort:
-		"rarity":
-			eggs.sort_custom(func(a: EggState, b: EggState) -> bool:
-				var first: int = Rarity.index(a.rarity)
-				var second: int = Rarity.index(b.rarity)
-				return first > second if first != second else a.id < b.id)
-		"time":
-			eggs.sort_custom(func(a: EggState, b: EggState) -> bool:
-				var first: int = HatchRules.seconds(a)
-				var second: int = HatchRules.seconds(b)
-				return first < second if first != second else a.id < b.id)
-	return eggs
 
 
 func _next_sort() -> void:

@@ -5,6 +5,23 @@ const FIXTURE: String = "res://tests/fixtures/battle_reply.bin"
 const NOW: int = 1800000000
 
 
+func test_hatch_order_uses_newest_then_id_for_ties() -> void:
+	var state: IslandState = IslandState.new()
+	var older: EggState = _egg("EGG_1", "DRG_004", "Rare")
+	older.received_at = NOW - 10
+	var recent: EggState = _egg("EGG_3", "DRG_004", "Rare")
+	recent.received_at = NOW - 1
+	var same_time: EggState = _egg("EGG_2", "DRG_004", "Rare")
+	same_time.received_at = NOW - 1
+	var quick: EggState = _egg("EGG_4", "DRG_004", "Common")
+	quick.received_at = NOW - 5
+	state.eggs.assign([older, recent, same_time, quick])
+	equal(HatchRules.sorted_eggs(state), [same_time, recent, quick, older], "newest")
+	equal(HatchRules.sorted_eggs(state, "rarity"), [same_time, recent, older, quick], "rarity")
+	equal(HatchRules.sorted_eggs(state, "time"), [quick, same_time, recent, older], "time")
+	equal(state.eggs, [older, recent, same_time, quick], "inventory unchanged")
+
+
 func test_hatching() -> void:
 	var state: IslandState = _state()
 	equal(HatchRules.owned_cap(4), 24, "owned cap")
