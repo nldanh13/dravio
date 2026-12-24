@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Thêm nhạc và tiếng
+
+- Bản đồ quần đảo và màn đoàn viễn chinh có nhạc ra khơi riêng (D22.04). Bão tới thì tiếng sóng đổi thành gió rít.
+- Nở rồng Huyền thoại trở lên, tiến hóa xong, bắt đầu và xong nghiên cứu có tiếng riêng (D22.09, D22.15).
+- Tất cả tự tổng hợp bằng `Client/tools/build-audio.mjs`. Chưa có người nghe duyệt.
+
 ## 24/12/2026 · Rồng hiếm nhìn khác ngay
 
 - Rồng Sử thi trở lên có viền sáng quanh thân, Huyền thoại thêm vệt sáng dưới chân, Thần thoại thêm đốm sáng quanh ngực. Khung chân dung có ánh sáng lướt qua mỗi vài giây.
