@@ -62,7 +62,9 @@ try {
     console.log(log.split('\n').filter(line => /\bgodot\b/i.test(line)).slice(0, 80).join('\n').replaceAll(server.token, '<mã mời>'));
     // pidof trả mã lỗi khi game đã tắt.
     shell('pidof', APP);
-    const errors = log.split('\n').filter(line => /SCRIPT ERROR|FATAL EXCEPTION|Fatal signal|Program linking failed|shader compilation failed/i.test(line));
+    const errors = gameLines(log).filter(line => /SCRIPT ERROR|FATAL EXCEPTION|Fatal signal|Program linking failed|shader compilation failed/i.test(line));
+    const others = log.split('\n').filter(line => /FATAL EXCEPTION|AndroidRuntime: Process:/.test(line) && !errors.includes(line));
+    if (others.length) console.log('Ứng dụng khác trên máy bị hỏng:\n' + others.join('\n'));
     if (errors.length) throw Error(errors.join('\n'));
     if (!entered) throw Error('Game chưa vào được đảo');
     for (const name of ['3-dao', '4-quay-lai']) {
@@ -81,6 +83,13 @@ try {
   }
 } finally {
   await server.stop();
+}
+
+// Chỉ các dòng do tiến trình của game ghi. Ứng dụng có sẵn trên máy ảo đôi khi tự hỏng, không phải lỗi của game.
+function gameLines(log) {
+  const pids = new Set([...log.matchAll(/Start proc (\d+):(\S+?)\//g)].filter(match => match[2] === APP).map(match => match[1]));
+  if (!pids.size) throw Error('Nhật ký không có dòng khởi động của game');
+  return log.split('\n').filter(line => pids.has(line.trim().split(/\s+/)[2]));
 }
 
 // Trả số giây đã chờ (ít nhất 1), hoặc 0 khi hết giờ.
