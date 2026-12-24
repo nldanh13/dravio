@@ -104,10 +104,11 @@ func _offer(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution, s
 	var waits: bool = EvolutionRules.must_wait(state)
 	if waits and reason.is_empty():
 		main.add_child(UiKit.paragraph(I18n.t("ui.evo.queue_places", {"a": str(state.evolution_queue.size()), "b": str(EvolutionRules.queue_capacity(state))}), "SoftLabel"))
-	var start: Button = UiKit.button(I18n.t("ui.queue.add" if waits else "ui.evo.start"), _ask.bind(dragon, node), "PrimaryButton")
-	var step: Button = _step(dragon, node, state)
-	start.disabled = not EvolutionRules.can_start(dragon, node, state)
-	line.add_child(UiKit.flexible(start if step == null else step, 120))
+	var action: Button = _step(dragon, node, state)
+	if action == null:
+		action = UiKit.button(I18n.t("ui.queue.add" if waits else "ui.evo.start"), _ask.bind(dragon, node), "PrimaryButton")
+		action.disabled = not EvolutionRules.can_start(dragon, node, state)
+	line.add_child(UiKit.flexible(action, 120))
 	main.add_child(line)
 
 
