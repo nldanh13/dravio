@@ -108,6 +108,11 @@ func _place(side: VBoxContainer, state: IslandState, poi: WorldCatalog.Poi) -> v
 		side.add_child(UiKit.centred(block, "SoftLabel" if job.is_empty() else "ErrorLabel"))
 	if job.is_empty():
 		return
+	var other: WorldCatalog.Poi = ExpeditionRules.site_for(poi.resource, state, now, poi.id) if job == ExpeditionRules.GATHER and not block.is_empty() else null
+	if other != null:
+		# Mỏ này cạn hoặc đã có đoàn: chỉ mỏ cùng loại gần nhất, không tự gửi (S72 §4).
+		side.add_child(UiKit.button(I18n.t("ui.world.instead", {"place": ExpeditionRules.name_of(other, state)}), _show_place.bind(other.id)))
+		return
 	var act: Button = UiKit.button(I18n.t("ui.world.choose.ruin" if ruin != null else "ui.world.choose." + job), Router.open.bind("expedition", {"poi": poi.id, "tier": tier}), "PrimaryButton")
 	act.disabled = not block.is_empty()
 	side.add_child(act)
@@ -237,6 +242,11 @@ func _pick(id: String) -> void:
 	_tier = 0
 	_tab = PLACE
 	render()
+
+
+func _show_place(id: String) -> void:
+	_pick(id)
+	_map.centre_on.call_deferred(id)
 
 
 ## Chạm thẻ đoàn thì đưa nơi đoàn tới vào giữa bản đồ, vẫn ở tab Đoàn.

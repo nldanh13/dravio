@@ -185,10 +185,14 @@ func _draw_building(id: String) -> void:
 		actions.add_child(resume)
 	elif free_end:
 		actions.add_child(UiKit.button(I18n.t("ui.spec.finish"), Session.send.bind(SpecRules.FINISH, id, ""), "PrimaryButton"))
+	elif line_up and BuildRules.queue_error(building, state) == "INSUFFICIENT":
+		actions.add_child(ShortageView.button(def.level(BuildRules.queue_level(building, state)).cost))
 	elif line_up:
 		var queue: Button = UiKit.button(I18n.t("ui.queue.add"), Session.send.bind(BuildRules.QUEUE, id, ""), "PrimaryButton")
 		queue.disabled = not BuildRules.queue_error(building, state).is_empty()
 		actions.add_child(queue)
+	elif job == null and error == "INSUFFICIENT":
+		actions.add_child(ShortageView.button(def.level(building.level + 1).cost))
 	elif job == null and error != "MAX_LEVEL":
 		var upgrade: Button = UiKit.button(I18n.t("ui.btn.upgrade"), Session.send.bind(BuildRules.UPGRADE, id, ""), "PrimaryButton")
 		upgrade.disabled = not error.is_empty()

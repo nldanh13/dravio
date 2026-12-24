@@ -79,7 +79,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (38 if kind == KIND_STATE else 2):
+	if version < 1 or version > (39 if kind == KIND_STATE else 2):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -288,6 +288,14 @@ static func _island(r: WireReader, version: int) -> IslandState:
 		s.second_forms_enabled = r.flag()
 	if version >= 38:
 		_history(r, s)
+	if version >= 39:
+		s.skill_sets_enabled = r.flag()
+		for i: int in r.count():
+			if r.failed:
+				break
+			var key: String = r.text()
+			s.skill_sets[key] = r.strings()
+			r.check(SkillSetRules.NAMES.has(key.get_slice("/", 0)) and s.any_dragon(key.get_slice("/", 1)) != null)
 	return s
 
 
