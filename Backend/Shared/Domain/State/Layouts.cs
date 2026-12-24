@@ -24,7 +24,7 @@ namespace Dravio.Domain.State
     /// </summary>
     public sealed partial class Layouts
     {
-        public const string SaveEndpoint = "layout.save", ActivateEndpoint = "layout.activate";
+        public const string SaveEndpoint = "layout.save", ActivateEndpoint = "layout.activate", EditEndpoint = "layout.edit";
         const int Away = -10000, Size = BuildingCatalog.IslandSize;
 
         /// <summary>Slot number to its drawing. The one in use has none.</summary>
@@ -35,9 +35,9 @@ namespace Dravio.Domain.State
 
         internal bool IsDefault => Active == 1 && SwitchedAt == 0 && Plans.Count == 0;
 
-        internal static bool Handles(string endpoint) => endpoint is SaveEndpoint or ActivateEndpoint;
+        internal static bool Handles(string endpoint) => endpoint is SaveEndpoint or ActivateEndpoint or EditEndpoint;
 
-        internal string Execute(IslandState s, string endpoint, string target, long now)
+        internal string Execute(IslandState s, string endpoint, string target, string payload, long now)
         {
             if (!Enabled || !s.Account.TutorialDone || s.Wild.NextSpawnAt == 0) return "FEATURE_LOCKED";
             int slot = target?.Length == 1 ? target[0] - '0' : 0;
@@ -50,6 +50,7 @@ namespace Dravio.Domain.State
                 return null;
             }
             if (!Plans.TryGetValue(target, out var plan)) return "TARGET_INVALID";
+            if (endpoint == EditEndpoint) return Edit(s, plan, payload);
             if (SwitchedAt != 0 && now < SwitchedAt + Cooldown) return "LAYOUT_COOLDOWN";
             var old = Draw(s);
             if (!Arrange(s, plan)) return "CELL_OCCUPIED";
@@ -58,6 +59,44 @@ namespace Dravio.Domain.State
             Active = slot;
             SwitchedAt = now;
             return null;
+        }
+
+        /// <summary>
+        /// Moves one building in a drawing: free, any time (D03-Detail §3). Drawn roads and decorations in the way leave the
+        /// drawing; on a switch they are in the store, like everything else a drawing has no place for.
+        /// </summary>
+        static string Edit(IslandState s, LayoutPlan plan, string payload)
+        {
+            string[] parts = (payload ?? "").Split('&');
+            if (parts.Length != 3 || !parts[0].StartsWith("building=", StringComparison.Ordinal) ||
+                !Coordinate(parts[1], "x=", out int x) || !Coordinate(parts[2], "y=", out int y)) return "TARGET_INVALID";
+            var moved = s.Building(parts[0].Substring("building=".Length));
+            if (moved == null) return "NOT_OWNED";
+            int size = Footprint(moved);
+            if (x < s.Land.Min || y < s.Land.Min || x + size > s.Land.Max || y + size > s.Land.Max || s.Wild.Covers(x, y, size)) return "CELL_OCCUPIED";
+            bool Under(int left, int top, int side) => x < left + side && left < x + size && y < top + side && top < y + size;
+            foreach (var b in s.Buildings)
+                if (b != moved && plan.Buildings.TryGetValue(b.Id, out int cell) && Under(cell / Size, cell % Size, Footprint(b))) return "CELL_OCCUPIED";
+
+            plan.Buildings[moved.Id] = x * Size + y;
+            byte[] road = Convert.FromBase64String(plan.Roads);
+            var left = new List<byte>(road.Length);
+            for (int i = 0; i < road.Length; i += 3)
+                if (!Under(road[i], road[i + 1], 1)) left.AddRange(new[] { road[i], road[i + 1], road[i + 2] });
+            plan.Roads = Convert.ToBase64String(left.ToArray());
+            foreach (var (key, type) in plan.Decor.ToArray())
+            {
+                string[] cell = key.Split(':');
+                if (Under(int.Parse(cell[0]), int.Parse(cell[1]), Decorations.Get(type).Size)) plan.Decor.Remove(key);
+            }
+            return null;
+        }
+
+        static bool Coordinate(string part, string key, out int value)
+        {
+            value = 0;
+            return part.StartsWith(key, StringComparison.Ordinal) &&
+                int.TryParse(part.Substring(key.Length), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out value) && value < Size;
         }
 
         static LayoutPlan Draw(IslandState s)

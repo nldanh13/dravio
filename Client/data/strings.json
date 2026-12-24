@@ -2127,6 +2127,10 @@
   "Họ: {f}",
   "Family: {f}"
  ],
+ "ui.codex.filter.rarity": [
+  "Độ hiếm: {r}",
+  "Rarity: {r}"
+ ],
  "ui.codex.forms.before": [
   "Từng có trên đảo",
   "Once lived on your island"
@@ -2146,6 +2150,126 @@
  "ui.codex.hint": [
   "Gợi ý: {w}",
   "Hint: {w}"
+ ],
+ "ui.codex.lore.DRG_001": [
+  "Mầm cây sống trên đất ẩm",
+  "A living sapling on damp soil"
+ ],
+ "ui.codex.lore.DRG_002": [
+  "Ẩn trong thảm rêu ven đá",
+  "Hides in the moss beside the rocks"
+ ],
+ "ui.codex.lore.DRG_003": [
+  "Sống bên tán dương xỉ",
+  "Lives beneath the fern fronds"
+ ],
+ "ui.codex.lore.DRG_004": [
+  "Nấp dưới tán nấm lớn",
+  "Crouches under great mushrooms"
+ ],
+ "ui.codex.lore.DRG_005": [
+  "Canh giữ thân cây cổ",
+  "Guards the ancient trunk"
+ ],
+ "ui.codex.lore.DRG_006": [
+  "Sinh ra tại vùng đá ấm",
+  "Born where the rocks are warm"
+ ],
+ "ui.codex.lore.DRG_007": [
+  "Lượn gần mây thấp",
+  "Glides close to the low clouds"
+ ],
+ "ui.codex.lore.DRG_008": [
+  "Thích vùng gió mạnh",
+  "Loves places with a strong wind"
+ ],
+ "ui.codex.lore.DRG_009": [
+  "Xuất hiện lúc bình minh",
+  "Appears at the break of dawn"
+ ],
+ "ui.codex.lore.DRG_010": [
+  "Ẩn trong bóng chiều",
+  "Hides in the evening shade"
+ ],
+ "ui.codex.lore.DRG_011": [
+  "Nằm giữa phiến đá",
+  "Rests between the stone slabs"
+ ],
+ "ui.codex.lore.DRG_012": [
+  "Tìm vệt quặng sáng",
+  "Seeks out glinting veins of ore"
+ ],
+ "ui.codex.lore.DRG_013": [
+  "Quen vùng đá núi lửa",
+  "At home among volcanic rock"
+ ],
+ "ui.codex.lore.DRG_014": [
+  "Thích vùng nền cát",
+  "Fond of sandy ground"
+ ],
+ "ui.codex.lore.DRG_015": [
+  "Có giáp như băng đá",
+  "Wears armour like sheets of ice"
+ ],
+ "ui.codex.lore.DRG_016": [
+  "Lượn gần dòng nước",
+  "Glides beside running water"
+ ],
+ "ui.codex.lore.DRG_017": [
+  "Uốn lượn qua luồng gió",
+  "Winds its way through the breeze"
+ ],
+ "ui.codex.lore.DRG_018": [
+  "Vảy gợi bầu trời sao",
+  "Scales like a starry sky"
+ ],
+ "ui.codex.lore.DRG_019": [
+  "Thích ánh trăng",
+  "Fond of moonlight"
+ ],
+ "ui.codex.lore.DRG_020": [
+  "Ẩn trong khe đá tối",
+  "Hides in dark rock crevices"
+ ],
+ "ui.codex.lore.DRG_021": [
+  "Nhảy trên bãi cỏ",
+  "Leaps across the meadow"
+ ],
+ "ui.codex.lore.DRG_022": [
+  "Lông giống tuyết",
+  "Fur as soft as snow"
+ ],
+ "ui.codex.lore.DRG_023": [
+  "Nhanh nhẹn trên nền trống",
+  "Quick on open ground"
+ ],
+ "ui.codex.lore.DRG_024": [
+  "Thích nắng ấm",
+  "Loves the warm sun"
+ ],
+ "ui.codex.lore.DRG_025": [
+  "Ẩn giữa làn sương",
+  "Hides within the mist"
+ ],
+ "ui.codex.lore.DRG_026": [
+  "Bơi dọc bờ đảo",
+  "Swims along the island's shore"
+ ],
+ "ui.codex.lore.DRG_027": [
+  "Quen vùng san hô",
+  "At home in the coral"
+ ],
+ "ui.codex.lore.DRG_028": [
+  "Lượn dọc sóng",
+  "Rides along the waves"
+ ],
+ "ui.codex.lore.DRG_029": [
+  "Có vây như băng",
+  "Fins like ice"
+ ],
+ "ui.codex.lore.DRG_030": [
+  "Vảy gợi vùng biển sâu",
+  "Scales like the deep sea"
  ],
  "ui.codex.niche": [
   "Sở trường: {t}",
@@ -5203,6 +5327,30 @@
   "Đang dùng. Di chuyển công trình là sửa bố cục này.",
   "In use. Moving a building edits this one."
  ],
+ "ui.layout.edit": [
+  "Sửa",
+  "Edit"
+ ],
+ "ui.layout.edit_missing": [
+  "Chưa có chỗ trong bản vẽ này:",
+  "No place in this drawing yet:"
+ ],
+ "ui.layout.edit_note": [
+  "Lưu ngay sau mỗi lần dời. Đảo đang chơi chưa đổi. Đường và trang trí bị đè sẽ về kho khi dùng.",
+  "Every move is saved. Your island does not change yet. Roads and decorations underneath go to the store when you switch."
+ ],
+ "ui.layout.edit_pick": [
+  "Chạm một công trình để chọn.",
+  "Tap a building to pick it."
+ ],
+ "ui.layout.edit_put": [
+  "Chạm chỗ mới để dời, hoặc nhích từng ô.",
+  "Tap a new spot to move it, or nudge it one cell."
+ ],
+ "ui.layout.edit_title": [
+  "Sửa {name}",
+  "Edit {name}"
+ ],
  "ui.layout.empty": [
   "Còn trống",
   "Empty"
@@ -5230,6 +5378,22 @@
  "ui.layout.save": [
   "Lưu đảo hiện tại",
   "Save this island"
+ ],
+ "ui.layout.step.back": [
+  "Nhích trái",
+  "Nudge left"
+ ],
+ "ui.layout.step.down": [
+  "Nhích xuống",
+  "Nudge down"
+ ],
+ "ui.layout.step.next": [
+  "Nhích phải",
+  "Nudge right"
+ ],
+ "ui.layout.step.up": [
+  "Nhích lên",
+  "Nudge up"
  ],
  "ui.layout.title": [
   "Bố cục đảo",

@@ -486,12 +486,43 @@ internal static class WorkforceTests
             Require(CatalogPresenter.PlaceBlock(p.S, BuildingCatalog.P1, BuildingCatalog.P1.Get(b.TypeId).Footprint, b.X, b.Y, Dravio.Core.Text.Lang.Vi, b.Id) == null, b.Id + " stands on free ground");
         Require(p.S.Buildings.Count == buildings && Cells() == cells && Pieces() == pieces && p.S.Balance("gold") == gold, "nothing lost, copied or paid");
 
+        // Editing a drawing: the island stays, buildings and rocks block, a road underneath leaves the drawing.
+        void Edit(string slot, string id, int x, int y, string error = null) => p.Send(Layouts.EditEndpoint, slot, $"building={id}&x={x}&y={y}", error);
+        string now = Look();
+        var drawing = p.S.Layouts.Plans["2"];
+        string mine = p.Of("BLD_005").Id;
+        int other = drawing.Buildings[farm.Id];
+        Edit("1", farm.Id, 20, 20, "TARGET_INVALID"); // in use
+        Edit("3", farm.Id, 20, 20, "TARGET_INVALID"); // empty
+        Edit("2", "nobody", 20, 20, "NOT_OWNED");
+        Edit("2", farm.Id, 0, 0, "CELL_OCCUPIED"); // outside the open land
+        Edit("2", farm.Id, 64, 20, "TARGET_INVALID");
+        Edit("2", mine, other / 64, other % 64, "CELL_OCCUPIED");
+        Edit("2", farm.Id, home / 64, home % 64, "CELL_OCCUPIED"); // the rock
+        foreach (string bad in new[] { null, "", "building=" + farm.Id, $"building={farm.Id}&x=-1&y=3", $"x=1&y=2&building={farm.Id}" })
+            p.Send(Layouts.EditEndpoint, "2", bad, "TARGET_INVALID");
+        int roads = Convert.FromBase64String(drawing.Roads).Length / 3;
+        Require(roads > 0, "the drawing has a road");
+        byte[] tile = Convert.FromBase64String(drawing.Roads);
+        foreach (var b in p.S.Buildings.Where(b => b.Id != farm.Id)) // clear the way, only in the drawing
+            if (drawing.Buildings.TryGetValue(b.Id, out int c) && Math.Abs(c / 64 - tile[0]) < 8 && Math.Abs(c % 64 - tile[1]) < 8) drawing.Buildings.Remove(b.Id);
+        Edit("2", farm.Id, tile[0], tile[1]);
+        Require(drawing.Buildings[farm.Id] == tile[0] * 64 + tile[1] && Convert.FromBase64String(drawing.Roads).Length / 3 < roads, "drawn there, over the road");
+        Require(Look() == now && Cells() == cells && Pieces() == pieces, "the island itself did not move");
+        p.Reopen();
+        farm = p.Of("BLD_004");
+        p.At(p.S.Layouts.SwitchedAt + Layouts.Cooldown);
+        Use("2");
+        farm = p.Of("BLD_004");
+        Require((farm.X, farm.Y) == (tile[0], tile[1]) && p.S.Buildings.Count == buildings && Cells() == cells && Pieces() == pieces, "used as edited, nothing lost");
+        Use("1", "LAYOUT_COOLDOWN");
+
         p.Arranging = false;
         p.Reopen();
         p.At(p.Now + Layouts.Cooldown);
-        Use("2", "FEATURE_LOCKED");
+        Use("1", "FEATURE_LOCKED");
         Save("3", "FEATURE_LOCKED");
-        Require(p.S.Layouts.Plans.ContainsKey("2"), "drawings are kept while the feature is off");
+        Require(p.S.Layouts.Plans.ContainsKey("1"), "drawings are kept while the feature is off");
         Console.WriteLine("PASS island layouts");
     }
 
