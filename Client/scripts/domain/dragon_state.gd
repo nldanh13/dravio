@@ -46,6 +46,10 @@ var task: Task = null
 var evolving: bool = false
 ## Mã hình đã tiến hóa, rỗng với hình lúc nở.
 var form: String = ""
+## Lúc lớn sang tuổi kế tiếp, 0 khi đã trưởng thành hoặc đồng hồ đang dừng.
+var grows_at: int = 0
+## Số giây một Xúc tác tăng trưởng rút được lúc này, 0 nếu dùng cũng vô ích.
+var catalyst_cut: int = 0
 var stats: Stats = null
 var born_at: int = 0
 var parent_ids: PackedStringArray = []
@@ -71,6 +75,10 @@ func age_key() -> String:
 		Age.BABY: return "age.baby"
 		Age.JUVENILE: return "age.juvenile"
 		_: return "age.adult"
+
+
+func next_age_key() -> String:
+	return "age.juvenile" if age == Age.BABY else "age.adult"
 
 
 ## Thức ăn để no hẳn: 1, 2 hoặc 3 mỗi điểm no theo tuổi.

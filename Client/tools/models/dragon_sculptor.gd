@@ -52,7 +52,7 @@ func sculpt(id: String) -> void:
 		Specs.Rig.WINGED: _bat_wings()
 		Specs.Rig.FEATHERED: _bird_wings()
 	_marks()
-	builder.shade_corners(0.45, 0.75)
+	builder.shade_corners(0.45, 0.75, 0.0, bone("eyes"))
 
 
 ## Ghi cho mỗi đỉnh da nó nằm đâu dọc sống lưng, để hoa văn theo gen chạy đúng dọc thân kể cả khi thân uốn cong.

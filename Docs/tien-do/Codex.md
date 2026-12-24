@@ -24,10 +24,12 @@ Các lệnh dưới đây dùng mã của PR tương ứng. Xem [ADR 0015](../ad
 | 2 | [#432 · Xây và nối lại](https://github.com/nldanh13/wingstolight/pull/432) | Xem ca hủy công trình trong `FeaturePauseTests` và phần xem trước khoản hoàn trong `test_research.gd`. |
 | 2 | [#441 · Giờ thu hoạch](https://github.com/nldanh13/wingstolight/pull/441) | Mở lại bảng giữa kỳ sản xuất. Kiểm tra giây đầu tiên đạt nửa đệm và đầy đệm trong `test_rules.gd` và `BuildingTests`. |
 | 3 | [#428 · Kho trứng và nhận rồng](https://github.com/nldanh13/wingstolight/pull/428) | Đối chiếu ba thứ tự trứng trong `HatchTests` và `test_dragon_rules.gd`. Xem ca giữ chỗ và nhận lại cùng ID sau khi mở đảo trong `OfflineCatchUpTests`. |
-| 3 | [#445 · Cho ăn thủ công](https://github.com/nldanh13/wingstolight/pull/445) | Trong `test_manual_feed.gd`, thử khi thiếu một đơn vị và khi vừa đủ ở cả ba độ tuổi. Trong `DemoGrowthTests`, kiểm tra báo giá cũ bị từ chối nếu rồng đói thêm hoặc lớn lên trước khi lệnh tới nơi. |
+| 3 | [#445 · Cho ăn thủ công](https://github.com/nldanh13/wingstolight/pull/445) | Thử khi thiếu một đơn vị và khi vừa đủ ở cả ba độ tuổi. Trong `test_manual_feed.gd`, tìm Đốm Mộc bằng chữ không dấu, đối chiếu nút cho ăn trên danh sách, hồ sơ và thẻ đảo. Trong `DemoGrowthTests`, kiểm tra giá cũ bị từ chối nếu rồng đói thêm hoặc lớn lên trước khi lệnh tới nơi. |
+| 3 | [#464 · Hình trứng trên Windows](https://github.com/nldanh13/wingstolight/pull/464) | Chạy `node --test Client/tools/tests/generate-icons.test.mjs`. Đổi xuống dòng LF sang CRLF phải giữ nguyên hình. Khi sửa nội dung SVG, công cụ phải chỉ đúng tệp sai. |
 | 4 | [#430 · PvE](https://github.com/nldanh13/wingstolight/pull/430) | Chạy `node Client/tools/check-p1-battle.mjs` để đánh và xem lại sau khi khởi động lại. |
 | 5 | [#437 · Chuyển ứng dụng](https://github.com/nldanh13/wingstolight/pull/437) | Chạy `node Client/tools/check-pause-resume.mjs` để mô phỏng tạm dừng khi lệnh chưa có biên nhận. Kiểm tra cùng UID và một biên nhận sau khi quay lại. |
-| 5 | [#442 · Âm hiệu và rung](https://github.com/nldanh13/wingstolight/pull/442) | Dùng `test_audio.gd` để mô phỏng biên nhận đến muộn sau khi tạm dừng. Trên điện thoại, nghe và kiểm tra rung khi bấm Home, quay lại và thực hiện thao tác mới. |
+| 5 | [#442 · Âm thanh và rung](https://github.com/nldanh13/wingstolight/pull/442) | Dùng `test_audio.gd` để mô phỏng biên nhận và chuyển cảnh khi ứng dụng ở nền. Trên điện thoại, bấm Home lúc chuyển từ đảo sang trận và ngược lại. Khi quay lại chỉ nghe âm thanh đúng cảnh, không phát lại rung cũ. |
+| 5 | [#449 · Chữ lớn và tai thỏ](https://github.com/nldanh13/wingstolight/pull/449) | Kiểm tra bước đầu và cuối của hướng dẫn cùng ô chọn rồng bố mẹ. Khi thử chung với #426, chạy `node Client/tools/check-live.mjs --p1 --ui --lang en --size 1280x720 --cutout 90 --text 1.3 --stretch 0.4`. Ghi kích thước cửa sổ và vùng bố cục Godot đo được. |
 | 5 | [#431 · Android](https://github.com/nldanh13/wingstolight/pull/431) | Chạy `node --test Client/tools/tests/android-trial.test.mjs`, sau đó thử P1 trên máy thật theo [hướng dẫn](../../Client/tools/ANDROID-TRIAL-LQA.md) ở nhánh đó. Cần kiểm tra cả hai ảnh và phản hồi đầu tiên của phiên mới. |
 
 Chuẩn bị máy chủ và client theo [hướng dẫn Godot](../../Client/README.md). Chạy các bộ kiểm thử liên quan trên nhánh của từng PR.
@@ -43,6 +45,8 @@ Ghi điều kiện đầu vào, thao tác, kết quả mong đợi và thực t�
 **Thử mất phản hồi ở mốc 2.** Lệnh bị từ chối cũng có thể tăng số thứ tự và xóa tệp chờ. Trong #426, `live_session.gd` giữ lại phản hồi đầu tiên sau khi máy chủ chấp nhận lệnh nhận thưởng rồi ngắt mạng. Sau khi kết nối lại, kiểm tra cùng UID, cùng mã yêu cầu, cùng thời điểm quyết toán, một biên nhận cuối và số vàng tăng đúng một lần theo phần thưởng trong catalog.
 
 ## Cảnh đảo
+
+[PR #457 · Rồng Mộc](https://github.com/nldanh13/wingstolight/pull/457) dùng `DRG_001` để nghiệm thu trước khi làm các họ khác. Xem [hướng dẫn nhập rồng](https://github.com/nldanh13/wingstolight/blob/chatgpt/art-drg-001-rong-moc/Docs/NHAP-RONG-3D.md) trên nhánh mẫu. Đối chiếu chân, đầu và sáu điểm gắn hiệu ứng ở ba tuổi. Trong PvE, kiểm tra đòn chạm ở 0,5 giây và tư thế cuối khi thua. Ghi riêng kết quả đóng gói, thử trên Android thật, duyệt hình và quyền sử dụng nguồn.
 
 [PR #439](https://github.com/nldanh13/wingstolight/pull/439) kiểm tra chỗ đứng và lối đi trong `test_island_life.gd`. Lấp dần các ô quanh công trình để phát hiện hai rồng đứng trùng nhau. Thử cùng điểm đầu và đích trước khi lát, sau khi lát và sau khi gỡ đường. Chặn hai lối ra ở góc đảo rồi mở lại để kiểm tra rồng con không đi xuyên vật cản và giữ khoảng cách khi theo mẹ.
 

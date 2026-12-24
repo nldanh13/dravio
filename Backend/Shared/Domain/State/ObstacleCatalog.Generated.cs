@@ -69,4 +69,10 @@ namespace Dravio.Domain.State
             new DecorDef("DEC_030", 1, 250, 5),
         };
     }
+
+    public sealed partial class Layouts
+    {
+        public static readonly int[] UnlockHq = { 1, 1, 10, 18, 25 };
+        public const int Cooldown = 86400;
+    }
 }

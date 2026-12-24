@@ -36,6 +36,7 @@ func show_phase(phase: CoreRules.Phase) -> void:
 		return
 	_phase = phase
 	visible = phase == CoreRules.Phase.WARNING or phase == CoreRules.Phase.STORM
+	_snow.amount = FLAKES / 3 if Settings.battery_saver else FLAKES
 	_snow.emitting = phase == CoreRules.Phase.STORM and not Settings.reduced_motion
 	_snow.position = Vector2(size.x * 0.7, size.y * 0.2)
 	_snow.emission_rect_extents = Vector2(size.x * 0.7, size.y * 0.5)

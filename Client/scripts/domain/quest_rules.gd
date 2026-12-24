@@ -38,7 +38,7 @@ static func status(quest: Catalog.Quest, state: IslandState) -> Status:
 	var claimed: Dictionary[String, int] = state.quests.claimed
 	if claimed.has(claim_key(quest, state.quests)):
 		return Status.CLAIMED
-	if not state.account.tutorial_done or (not quest.previous.is_empty() and not claimed.has(quest.previous)):
+	if not state.account.tutorial_done or (quest.extra and not state.more_weekly) or (not quest.previous.is_empty() and not claimed.has(quest.previous)):
 		return Status.LOCKED
 	return Status.CLAIMABLE if progress_of(quest, state) >= quest.threshold else Status.ACTIVE
 

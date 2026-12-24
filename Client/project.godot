@@ -50,6 +50,14 @@ server/origins=""
 theme/custom="res://theme/dravio_theme.tres"
 theme/custom_font="res://assets/fonts/Nunito-SemiBold.ttf"
 
+[importer_defaults]
+
+; Mọi .glb đi qua tools/import_dragon.gd; chỉ art/dragons/DRG_xxx.glb được đổi thành rồng trong game.
+scene={
+"animation/fps": 30,
+"import_script/path": "res://tools/import_dragon.gd"
+}
+
 [input_devices]
 
 pointing/emulate_touch_from_mouse=true

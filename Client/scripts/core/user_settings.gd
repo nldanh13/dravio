@@ -6,6 +6,7 @@ signal changed
 signal text_scaled
 
 const TEXT_SCALES: Array[float] = [1.0, 1.15, 1.3]
+const QUALITIES: Array[String] = ["auto", "low", "medium", "high"]
 const PATH: String = "user://settings.cfg"
 
 var music_volume: float = 0.7
@@ -18,6 +19,13 @@ var battle_speed: int = 1
 ## Cỡ chữ của cả giao diện, một trong [constant TEXT_SCALES].
 var text_scale: float = 1.0
 
+## Mức hình của cảnh 3D, một trong [constant QUALITIES]. [PaceKeeper] áp các tùy chọn này.
+var quality: String = "auto"
+## 30 hoặc 60. Điện thoại mặc định 30 để máy mát và đỡ tốn pin.
+var fps: int = 30 if OS.has_feature("mobile") else 60
+var battery_saver: bool = false
+var auto_performance: bool = true
+
 var _font_sizes: Dictionary[String, int] = {}
 
 
@@ -29,6 +37,11 @@ func _ready() -> void:
 		mute_all = str(file.get_value("audio", "mute_all", false)) == "true"
 		vibration = str(file.get_value("audio", "vibration", true)) == "true"
 		reduced_motion = str(file.get_value("display", "reduced_motion", false)) == "true"
+		var saved: String = str(file.get_value("display", "quality", quality))
+		quality = saved if QUALITIES.has(saved) else quality
+		fps = 30 if int(str(file.get_value("display", "fps", fps))) == 30 else 60
+		battery_saver = str(file.get_value("display", "battery_saver", false)) == "true"
+		auto_performance = str(file.get_value("display", "auto_performance", true)) == "true"
 		battle_speed = clampi(int(str(file.get_value("battle", "speed", 1))), 1, 4)
 		set_text_scale(float(str(file.get_value("display", "text_scale", 1.0))))
 		I18n.set_language(str(file.get_value("display", "language", "vi")))
@@ -66,6 +79,10 @@ func save() -> void:
 	file.set_value("display", "reduced_motion", reduced_motion)
 	file.set_value("display", "text_scale", text_scale)
 	file.set_value("display", "language", I18n.locale)
+	file.set_value("display", "quality", quality)
+	file.set_value("display", "fps", fps)
+	file.set_value("display", "battery_saver", battery_saver)
+	file.set_value("display", "auto_performance", auto_performance)
 	file.set_value("battle", "speed", battle_speed)
 	file.save(PATH)
 	changed.emit()

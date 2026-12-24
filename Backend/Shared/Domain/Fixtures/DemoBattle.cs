@@ -24,7 +24,7 @@ namespace Dravio.Domain.Fixtures
             public int Slot, Health, Max, Power, Armor, Windup, Interval;
             public int Shield, ShieldEnd, AttackPct, AttackEnd, DefensePct, DefenseEnd;
             public int Next, Phase, PhaseAt;
-            public int DefenseHigh, DefenseLow, DodgePct, HastePct;
+            public int DefenseHigh, DefenseLow, DodgePct, HastePct, Accuracy, Critical = 5; // ENGINE_V1 §5
             public string DodgeSkill;
             public Move Reflect;
             public bool Boss;
@@ -75,10 +75,10 @@ namespace Dravio.Domain.Fixtures
             return (int)(value % (uint)bound);
         }
 
-        bool Critical()
+        bool Critical(Unit u)
         {
             seed = unchecked(1664525 * seed + 1013904223);
-            return seed % 100 < 5; // ENGINE_V1 §5
+            return seed % 100 < u.Critical;
         }
 
         // Drawn only by a dragon that has the skill, so every other battle keeps
@@ -167,10 +167,18 @@ namespace Dravio.Domain.Fixtures
                         case "hp": u.Max += amount; break;
                     }
                 }
+                // P2 lines and gems add up, then count once over body and flat gear.
+                var forge = island.Forge;
+                u.Max += u.Max * forge.Total(island, d, "hp_pct") / 100;
+                u.Power += u.Power * forge.Total(island, d, "atk_pct") / 100;
+                u.Armor += u.Armor * forge.Total(island, d, "def_pct") / 100;
+                u.Critical = Math.Min(Forge.MaxCritical, u.Critical + forge.Total(island, d, "crit_chance_pct"));
+                u.Accuracy = 100 * forge.Total(island, d, "accuracy_pct");
+                u.HastePct += 100 * forge.Total(island, d, "attack_speed_pct");
                 // D12 combat research, before skill multipliers.
                 u.Power += (int)((long)u.Power * island.Research.Total("dragon_attack") / 100);
                 u.Armor += (int)((long)u.Armor * island.Research.Total("dragon_defense") / 100);
-                u.Resist = island.Research.Total("element_resistance");
+                u.Resist = island.Research.Total("element_resistance") + forge.Total(island, d, "resist_all_pct");
                 for (int i = 1; i <= SkillCatalog.SlotsAt(level); i++)
                 {
                     var sk = d.Skills.Find(k => k.Slot == i);
@@ -310,7 +318,7 @@ namespace Dravio.Domain.Fixtures
         void Hit(Unit u, Unit target, Move skill)
         {
             u.Target = target;
-            if (target.DodgePct > 0 && Chance(target.DodgePct))
+            if (target.DodgePct > u.Accuracy && Chance(target.DodgePct - u.Accuracy))
             {
                 // No damage, crit or reflect. The dodge skill names the event.
                 Record(u, target, target.DodgeSkill);
@@ -321,7 +329,7 @@ namespace Dravio.Domain.Fixtures
             int resistance = Math.Min(MaxResist, (u.Element == target.Element ? Catalog.PrimaryResist : 0) + target.Resist);
             int elemental = (100 - Catalog.ElementShare) * 10000 + Catalog.ElementShare * multiplier * (100 - resistance);
             hit.Counter = multiplier > 100;
-            hit.Crit = Critical();
+            hit.Crit = Critical(u);
             // Round the D13 base hit first, then the neutral + primary split and crit.
             long denom = 100L + target.Defense(tick);
             long basis = Math.Max(1, ((long)u.Attack(tick) * (skill?.Value ?? 100) + denom / 2) / denom);

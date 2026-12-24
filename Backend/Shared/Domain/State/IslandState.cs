@@ -219,7 +219,7 @@ namespace Dravio.Domain.State
         public static long NextDayAt(long now) => (Day(now) + 1) * 86400;
         public static long NextWeekAt(long now) => ((Week(now) + 1) * 7 - 3) * 86400;
 
-        /// <summary>Sang kỳ mới thì bộ đếm kỳ về 0 (việc ngày chưa xong hết hạn, D20 §3).</summary>
+        /// <summary>Sang kỳ mới thì bộ đếm kỳ về 0 (việc ngày chưa xong hết hạn, D20 §3). Máy chủ gọi qua <see cref="QuestLeftovers"/>.</summary>
         public void Roll(long now)
         {
             if (Day(now) != DayId) { Daily.Clear(); DayId = Day(now); }
@@ -262,11 +262,22 @@ namespace Dravio.Domain.State
         public Roads Roads { get; internal set; } = new Roads();
         public Genome Genome { get; internal set; } = new Genome();
         public Evolution Evolution { get; internal set; } = new Evolution();
+        /// <summary>P2 gear: random lines, gems and rarity upgrades (D05-Detail §9).</summary>
+        public Forge Forge { get; internal set; } = new Forge();
+        /// <summary>P2 skill scrolls. Claims live in <see cref="Quests"/> and skills on the dragons, so only the flag is new.</summary>
+        public bool ScrollsEnabled { get; internal set; }
+        /// <summary>Two more weekly gifts, and forgotten quest rewards by mail (D20-Detail §4). Claims live in <see cref="Quests"/>, so only the flag is new.</summary>
+        public bool MoreWeekly { get; internal set; }
+        /// <summary>Weekly events and the cosmetics they gave (LIVEOPS_28D_V1).</summary>
+        public FestivalBook Festival { get; internal set; } = new FestivalBook();
         /// <summary>The server lets this island claim story quests. Not saved.</summary>
         public bool StoryEnabled { get; internal set; }
         /// <summary>Whether achievements can be claimed and titles worn on this server.</summary>
         public bool AchievementsEnabled { get; internal set; }
+        /// <summary>Whether timed events run on this server. Not saved.</summary>
+        public bool EventsEnabled { get; internal set; }
         public Decorations Decor { get; internal set; } = new Decorations();
+        public Layouts Layouts { get; internal set; } = new Layouts();
         public Land Land { get; internal set; } = new Land();
         public AutoFeed Feeding { get; internal set; } = new AutoFeed();
         public BuildQueue Builds { get; internal set; } = new BuildQueue();

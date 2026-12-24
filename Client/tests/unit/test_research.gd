@@ -69,14 +69,66 @@ func test_a_busy_slot_takes_one_reservation() -> void:
 func test_time_and_bonus_follow_the_server_formula() -> void:
 	var state: IslandState = _state(3)
 	var gold: ResearchCatalog.Tech = ResearchCatalog.p2().tech("TEC_002")
-	equal(ResearchRules.seconds(gold, 2, state), 120, "96 s rounds up to two minutes")
+	equal(ResearchRules.seconds(gold, 2, state, 0), 120, "96 s rounds up to two minutes")
 	state.building_of_type(ResearchCatalog.ACADEMY).level = 25
-	equal(ResearchRules.time_cut(gold, state), 30, "the Academy gives at most 30%")
+	equal(ResearchRules.time_cut(gold, state, 0), 30, "the Academy gives at most 30%")
 	state.account.hq_level = 5
-	equal(ResearchRules.time_cut(gold, state), 70, "older eras are faster, at most 70% together")
+	equal(ResearchRules.time_cut(gold, state, 0), 70, "older eras are faster, at most 70% together")
 	equal(ResearchRules.build_seconds(600, state), 600)
 	state.research.levels["TEC_003"] = 2
 	equal(ResearchRules.build_seconds(600, state), 546, "10% faster")
+
+
+
+func test_research_weekend_follows_the_server_schedule() -> void:
+	# Cùng các mốc với ResearchTests.Weekend của máy chủ.
+	var start: int = _utc("2027-01-02")
+	var end: int = _utc("2027-01-04")
+	for now: int in [_utc("2026-12-24"), start - 1, start, end - 1] as Array[int]:
+		equal(EventRules.weekend_start(now), start)
+	equal(EventRules.weekend_start(end), _utc("2027-02-06"))
+	equal(EventRules.weekend_start(_utc("2027-10-20")), _utc("2027-11-06"))
+	equal(EventRules.weekend_start(_utc("2028-01-01")), _utc("2028-01-01"), "the month may begin with it")
+	var state: IslandState = _state(5)
+	var wood: ResearchCatalog.Tech = ResearchCatalog.p2().tech("TEC_013")
+	equal(ResearchRules.seconds(wood, 3, state, start), 77 * 60, "this server has no events")
+	state.events_enabled = true
+	equal(ResearchRules.seconds(wood, 3, state, start - 1), 77 * 60)
+	equal(ResearchRules.seconds(wood, 3, state, start), 62 * 60, "a fifth less")
+	equal(ResearchRules.seconds(wood, 3, state, end), 77 * 60)
+	state.building_of_type(ResearchCatalog.ACADEMY).level = 25
+	state.account.hq_level = 10
+	equal(ResearchRules.time_cut(wood, state, start), 70, "the limit still holds")
+	# Đặt trước thì tính giờ theo lúc việc trong ô xong.
+	var slot: ResearchState.Slot = ResearchState.Slot.new()
+	slot.tech_id = "TEC_002"
+	slot.level = 1
+	slot.end_at = start + 5
+	state.research.used_slots.append(slot)
+	var plan: ResearchRules.Plan = ResearchRules.Plan.new()
+	equal(ResearchRules.starts_at(plan, state, start - 60), start - 60)
+	plan.queue = true
+	equal(ResearchRules.starts_at(plan, state, start - 60), start + 5)
+
+
+func test_the_event_is_told_once_and_only_to_who_can_use_it() -> void:
+	var start: int = _utc("2027-01-02")
+	var state: IslandState = _state(3)
+	state.events_enabled = true
+	var visit: VisitLog = VisitLog.new()
+	visit.at = start - 60
+	check(WelcomeRules.is_new_event(state, visit, start), "first visit of the weekend")
+	check(not WelcomeRules.is_new_event(state, visit, start - 1), "not before it starts")
+	visit.at = start + 60
+	check(not WelcomeRules.is_new_event(state, visit, start + 120), "only once")
+	check(EventRules.is_running(state, start + 120), "the button stays")
+	state.account.hq_level = 2
+	check(not EventRules.is_running(state, start), "no Academy yet")
+	check(Art.event("weekend") != null, "picture")
+
+
+static func _utc(day: String) -> int:
+	return Time.get_unix_time_from_datetime_string(day)
 
 
 func test_the_academy_is_offered_only_when_the_server_opens_it() -> void:
@@ -182,7 +234,7 @@ func test_specializations_have_text_and_follow_the_era() -> void:
 	state.specs[academy.id] = early
 	equal(SpecRules.free_research_seconds(state), 1200 + 600)
 	early.id = "BLD_009_speed"
-	equal(ResearchRules.time_cut(ResearchCatalog.p2().tech("TEC_041"), state), 10)
+	equal(ResearchRules.time_cut(ResearchCatalog.p2().tech("TEC_041"), state, 0), 10)
 
 
 func test_a_moving_building_does_not_block_itself() -> void:

@@ -55,19 +55,22 @@ node Client/tools/check-toolchain.mjs                         # đúng phiên b�
 | `scripts/world` | Đảo 3D, camera, công trình, rồng, sân đấu và kẻ địch |
 | `assets/models` | 9 công trình, 30 loài rồng và chuyển động, sinh bằng `tools/build_models.gd`, không sửa tay |
 | `scripts/ui` | Bộ khung giao diện, HUD và các màn hình |
+| `assets/icons` | Hình trứng, vật phẩm, trang bị, huy hiệu, dấu mùa, sinh bằng `tools/generate-icons.mjs`, không sửa tay |
 | `data` | `catalog.json`, `pve.json`, `research.json` và `world.json` sinh từ GameData bằng `tools/generate-catalog.mjs`, không sửa tay |
 | `assets/audio` | Nhạc và hiệu ứng, sinh bằng `tools/build-audio.mjs`, không sửa tay |
 | `theme` | `dravio_theme.tres` sinh bằng `tools/build_theme.gd` |
 
 ## Sửa hình rồng và công trình
 
-Màu, sừng, đuôi của từng loài nằm ở `tools/models/dragon_specs.gd`, nét riêng (bờm, mang, cần đèn...) vẽ ở `tools/models/dragon_features.gd`; công trình ở `tools/models/building_sculptor.gd`; chuyển động ở `tools/models/dragon_clips.gd`. Sửa xong chạy lại, có thể kèm mã để chỉ dựng vài model:
+Màu, sừng, đuôi của từng loài nằm ở `tools/models/dragon_specs.gd`, nét riêng (bờm, mang, cần đèn...) vẽ ở `tools/models/dragon_features.gd`; công trình ở `tools/models/building_sculptor.gd`; chuyển động ở `tools/models/dragon_clips.gd`, riêng cử chỉ đời sống đọc từ `GameData/GCD-1.0/animation_keyframes.json`. Sửa xong chạy lại, có thể kèm mã để chỉ dựng vài model:
 
 ```sh
 godot --headless --path Client -s res://tools/build_models.gd -- DRG_001 BLD_001
 ```
 
-Gen ngoại hình vẽ lên model lúc chơi: `scripts/world/gene_look.gd` và `shaders/dragon_genes.gdshader`. Model mang sẵn vùng màu ở alpha của màu đỉnh, chỗ trên thân ở UV, và hai xương `horns`, `tip` để kéo dài sừng và chót đuôi, hai xương `eyes`, `lids` để nhắm mắt; model của họa sĩ thay vào cũng cần những thứ này.
+Gen ngoại hình vẽ lên model lúc chơi: `scripts/world/gene_look.gd` và `shaders/dragon_genes.gdshader`. Model mang sẵn vùng màu ở alpha của màu đỉnh, chỗ trên thân ở UV, và hai xương `horns`, `tip` để kéo dài sừng và chót đuôi, hai xương `eyes`, `lids` để nhắm mắt.
+
+Model của họa sĩ: thả `DRG_xxx.glb` vào `art/dragons/`, `tools/import_dragon.gd` tự đổi thành model trong game. Quy ước ở [Nhập rồng 3D](../Docs/NHAP-RONG-3D.md).
 
 Rồng đứng đâu, làm gì trên đảo: `domain/mood_rules.gd` (dáng theo trạng thái máy chủ), `world/island_paths.gd` (đường đi, chỗ làm), `world/dragon_view.gd` (hành vi), `domain/kin_rules.gd` (ai là người nhà của ai), `domain/temper_rules.gd` (tính cách).
 
@@ -91,7 +94,7 @@ Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 
 ## Đã có
 
-Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, chín chuyển động), xây, nâng, dời công trình và hủy việc đang xây, cho nhiều thợ cùng làm một việc, tạm dừng rồi làm tiếp, tự lát và gỡ đường, trang trí đảo (30 món), mở rộng đảo, giao rồng giúp sản xuất và giúp xây, đặt tên, chọn rồng đại diện và thả rồng về tự nhiên, thu hoạch, cho rồng ăn và cài đặt tự cho ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, dạy kỹ năng cho rồng cùng họ, trang bị, di truyền: tám tiềm năng, phân tích gen, tiến hóa bậc một với hình tạm), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, cốt truyện (5 chương, 25 nhiệm vụ có lời thoại), Hành trình đầu tiên (mười mục tiêu, lát đường, dọn cây đổ), bụi rậm, cây và đá mọc lại để dọn lấy tài nguyên, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), Học viện, chuyên môn công trình, hàng chờ xây, xong miễn phí khi việc xây hoặc nghiên cứu gần hết giờ, bản đồ quần đảo và đoàn thám hiểm (dò đường, khai thác, đánh tập), Lõi Đảo và bão băng, hồ sơ thủ lĩnh và tiến độ thành tựu, cây phả hệ ba đời, cài đặt, tiếng Việt và tiếng Anh, nhạc ngày, đêm và trận, tiếng biển, 21 hiệu ứng âm thanh, giọng rồng riêng theo nguyên tố, loài, cỡ và tuổi, rung, bản APK, tự nối lại và gửi lại lệnh dang dở đúng một lần.
+Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, chín chuyển động), xây, nâng, dời công trình và hủy việc đang xây, cho nhiều thợ cùng làm một việc, tạm dừng rồi làm tiếp, tự lát và gỡ đường, trang trí đảo (30 món), mở rộng đảo, giao rồng giúp sản xuất và giúp xây, đặt tên, chọn rồng đại diện và thả rồng về tự nhiên, thu hoạch, cho rồng ăn và cài đặt tự cho ăn, xem rồng còn bao lâu thì lớn và dùng Xúc tác tăng trưởng, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, dạy kỹ năng cho rồng cùng họ, trang bị, di truyền: tám tiềm năng, phân tích gen, tiến hóa bậc một với hình tạm), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, cốt truyện (5 chương, 25 nhiệm vụ có lời thoại), Hành trình đầu tiên (mười mục tiêu, lát đường, dọn cây đổ), bụi rậm, cây và đá mọc lại để dọn lấy tài nguyên, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), Học viện, chuyên môn công trình, hàng chờ xây, xong miễn phí khi việc xây hoặc nghiên cứu gần hết giờ, bản đồ quần đảo và đoàn thám hiểm (dò đường, khai thác, đánh tập), Lõi Đảo và bão băng, hồ sơ thủ lĩnh và tiến độ thành tựu, sự kiện tuần, ngày lễ và bộ trưng bày, cây phả hệ ba đời, cài đặt, tiếng Việt và tiếng Anh, nhạc ngày, đêm và trận, tiếng biển, 21 hiệu ứng âm thanh, giọng rồng riêng theo nguyên tố, loài, cỡ và tuổi, rung, bản APK, tự nối lại và gửi lại lệnh dang dở đúng một lần.
 
 ## Chưa có
 
@@ -99,7 +102,7 @@ Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng
 - Chuyên môn của Kho: có trong GameData nhưng chưa mở, vì chưa có gì lấy được tài nguyên của đảo nên phần bảo vệ thêm vô ích.
 - Hàng chờ xây: kéo thả để đổi thứ tự (hiện dùng nút lên).
 - Quần đảo: la bàn, mỏ bậc 4 trở lên, bãi góp sức, đảo bạn bè.
-- Đổi tên thủ lĩnh: chưa có lệnh trong hợp đồng P1. Dùng xúc tác tăng trưởng.
+- Đổi tên thủ lĩnh: chưa có lệnh trong hợp đồng P1.
 - Ảnh riêng cho vật phẩm, trang bị và trứng: đang vẽ bằng mã trong `scripts/ui/glyph.gd`.
 - Chế độ vương quốc (Realm) và ký gói tin phiên.
 - Model 3D của họa sĩ: rồng và công trình đang dùng model tự dựng từ `tools/models`, chưa qua duyệt mỹ thuật; kẻ địch còn là khối dựng bằng mã.
