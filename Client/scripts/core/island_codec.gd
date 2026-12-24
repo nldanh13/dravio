@@ -75,7 +75,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (8 if kind == KIND_STATE else 1):
+	if version < 1 or version > (9 if kind == KIND_STATE else 1):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -174,7 +174,9 @@ static func _island(r: WireReader, version: int) -> IslandState:
 	if version >= 7:
 		_specs(r, s)
 	if version >= 8:
-		_work(r, s)
+		_work(r, s, s.work_posts)
+	if version >= 9:
+		_work(r, s, s.work_projects)
 	return s
 
 
@@ -520,7 +522,7 @@ static func _specs(r: WireReader, s: IslandState) -> void:
 		s.specs[id] = item
 
 
-static func _work(r: WireReader, s: IslandState) -> void:
+static func _work(r: WireReader, s: IslandState, posts: Dictionary[String, WorkPost]) -> void:
 	for i: int in r.count():
 		if r.failed:
 			return
@@ -529,7 +531,7 @@ static func _work(r: WireReader, s: IslandState) -> void:
 		post.dragon_id = r.text()
 		post.bonus = r.i32()
 		r.check(s.building(id) != null and (post.dragon_id.is_empty() or s.dragon(post.dragon_id) != null))
-		s.work_posts[id] = post
+		posts[id] = post
 
 
 static func _research(r: WireReader, s: IslandState) -> void:

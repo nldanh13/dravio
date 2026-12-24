@@ -39,6 +39,8 @@ var build_orders: Array[BuildOrder] = []
 var specs: Dictionary[String, BuildingSpec] = {}
 ## Công trình đang có rồng giúp, theo mã công trình.
 var work_posts: Dictionary[String, WorkPost] = {}
+## Việc xây đang có rồng giúp, theo mã công trình.
+var work_projects: Dictionary[String, WorkPost] = {}
 
 
 func balance(resource: String) -> int:

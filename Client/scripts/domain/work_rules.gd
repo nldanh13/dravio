@@ -1,15 +1,18 @@
 class_name WorkRules
 extends RefCounted
-## Rồng giúp sản xuất (D11.19–24, D05-Detail §5) để hiển thị trước. Máy chủ quyết định cuối cùng.
+## Rồng giúp sản xuất (D11.19–24) và giúp thợ xây (D04.20–23) theo D05-Detail §5, để hiển thị trước. Máy chủ quyết định cuối cùng.
 
 const ASSIGN: String = "dragon.assign_task"
+const HELP: String = "building.assign_dragon"
 const REST: String = "dragon.rest"
 const RENAME: String = "dragon.rename"
 const KIND: String = "production"
+const BUILD_KIND: String = "build"
 ## Mốc hết giờ của ca làm khi kho công trình đầy: rồng nghỉ tại chỗ, không tốn năng lượng.
 const WAITING: int = 9223372036854775807
 const MIN_ENERGY: int = 40
 const MIN_SATIETY: int = 25
+const TIRED: int = 20
 const MAX_BONUS: int = 10000
 
 
@@ -32,29 +35,52 @@ static func bonus(dragon: DragonState) -> int:
 	return full * 50 / 100 if dragon.satiety < MIN_SATIETY else full
 
 
+## Phần tốc độ xây thêm: 10% tới 30% theo sao, rồng nhỏ chưa giúp được.
+static func build_bonus(dragon: DragonState) -> int:
+	if dragon.age == DragonState.Age.BABY or dragon.satiety < 10:
+		return 0
+	var full: int = 500 + 500 * Catalog.p1().species(dragon.species_id).build
+	if dragon.age == DragonState.Age.JUVENILE:
+		full = full * 75 / 100
+	return full * 50 / 100 if dragon.satiety < MIN_SATIETY else full
+
+
+## Giờ xong mới nếu con rồng này giúp từ bây giờ; nó mệt giữa chừng thì phần còn lại thợ tự làm.
+static func end_with(job: JobState, dragon: DragonState, now: int, state: IslandState) -> int:
+	var basis: int = 10000 + 100 * ResearchRules.total("build_speed", state)
+	var gain: int = build_bonus(dragon)
+	var left: int = maxi(0, job.end_at - now)
+	var shift: int = (dragon.energy - TIRED) * 3600 / 6
+	var done: int = shift * (basis + gain) / basis
+	return now + ((left * basis + basis + gain - 1) / (basis + gain) if done >= left else shift + left - done)
+
+
 static func percent_text(value: int) -> String:
 	return "+%s%%" % (str(value / 100) if value % 100 == 0 else I18n.decimal(value / 100.0))
 
 
 ## Khóa chữ nói vì sao rồng chưa nhận việc được, rỗng nếu được.
-static func block(dragon: DragonState) -> String:
+static func block(dragon: DragonState, project: bool = false) -> String:
 	if dragon.task != null or dragon.evolving:
 		return "ui.reason.busy"
+	if project and dragon.age == DragonState.Age.BABY:
+		return "ui.work.young"
 	if dragon.satiety < MIN_SATIETY:
 		return "ui.work.hungry"
 	return "ui.work.tired" if dragon.energy < MIN_ENERGY else ""
 
 
 ## Rồng trên đảo trừ con đang làm ở đây: con nhận việc được trước, giúp nhiều trước.
-static func candidates(building_id: String, state: IslandState) -> Array[DragonState]:
-	var here: String = state.work_posts[building_id].dragon_id if state.work_posts.has(building_id) else ""
+static func candidates(building_id: String, state: IslandState, project: bool = false) -> Array[DragonState]:
+	var posts: Dictionary[String, WorkPost] = state.work_projects if project else state.work_posts
+	var here: String = posts[building_id].dragon_id if posts.has(building_id) else ""
 	var out: Array[DragonState] = state.dragons.filter(func(dragon: DragonState) -> bool: return dragon.id != here)
 	out.sort_custom(func(a: DragonState, b: DragonState) -> bool:
-		var free_a: bool = block(a).is_empty()
-		if free_a != block(b).is_empty():
+		var free_a: bool = block(a, project).is_empty()
+		if free_a != block(b, project).is_empty():
 			return free_a
-		var gain_a: int = bonus(a)
-		var gain_b: int = bonus(b)
+		var gain_a: int = build_bonus(a) if project else bonus(a)
+		var gain_b: int = build_bonus(b) if project else bonus(b)
 		if gain_a != gain_b:
 			return gain_a > gain_b
 		return a.energy > b.energy if a.energy != b.energy else a.id < b.id)

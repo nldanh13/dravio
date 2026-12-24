@@ -83,9 +83,9 @@ namespace Dravio.Domain.State
 
         internal static long SettledAt(DragonState d) => d.Growth._last;
 
-        /// <summary>Work left in seconds before a production helper is tired.</summary>
-        internal static long ShiftSeconds(DragonState d) =>
-            Math.Max(0, ((d.Energy - Rules.TiredBelow) * Hour + d.Growth._energy) / -Rules.Production);
+        /// <summary>Work left in seconds before a helper is tired.</summary>
+        internal static long ShiftSeconds(DragonState d, bool build = false) =>
+            Math.Max(0, ((d.Energy - Rules.TiredBelow) * Hour + d.Growth._energy) / -(build ? Rules.Build : Rules.Production));
 
         /// <summary>Seconds from <see cref="SettledAt"/> until fullness shows <paramref name="value"/> if nothing changes.</summary>
         internal static long SecondsUntilSatiety(DragonState d, int value, int slowerHunger)

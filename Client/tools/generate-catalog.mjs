@@ -82,7 +82,7 @@ const catalog = {
       id: d.id, name: text(`dragons.${d.id}.name`), element: d.primary_element, size: d.size, colors: d.colors,
       family: d.family_id, rarity: d.base_rarity, hatch_seconds: d.hatch_seconds_common, niche: text(`dragons.${d.id}.species_combat_niche`),
       source: d.source, source_hq: stage?.unlock_hq ?? 0, source_previous: stage?.previous_stage_id ?? '',
-      work: d.work_stars.production,
+      work: d.work_stars.production, build: d.work_stars.build,
     };
   }),
   // Tên họ chỉ có tiếng Việt trong GameData.

@@ -202,7 +202,7 @@ func _task_line(care: VBoxContainer, dragon: DragonState) -> void:
 	task.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	task.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	line.add_child(task)
-	if dragon.task.kind == WorkRules.KIND:
+	if dragon.task.kind == WorkRules.KIND or dragon.task.kind == WorkRules.BUILD_KIND:
 		line.add_child(UiKit.button(I18n.t("ui.work.recall"), Session.send.bind(WorkRules.REST, dragon.id, "")))
 	care.add_child(line)
 	if WorkRules.is_waiting(dragon.task):

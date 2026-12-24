@@ -327,6 +327,9 @@ func _build_queue() -> void:
 			await _until(func() -> bool: return not Session.is_busy(), "Upgrade was not answered")
 	if Session.state.free_builders() > 0:
 		_fail("Some builder is still free")
+	# Thẻ của nông trại có thể che mỏ vàng.
+	await _press_named(I18n.t("ui.btn.close"))
+	await _wait(0.4)
 	await _tap_view("BLD_005")
 	await _wait(1.0)
 	if _find(_is_button.bind(I18n.t("ui.queue.add"))) == null:
@@ -425,6 +428,7 @@ func _specialize() -> void:
 	await _wait(0.3)
 	await _move_farm(farm)
 	await _help_farm(farm)
+	await _help_builders()
 	Session.send(ResearchRules.START, "", "slot=0&tech=TEC_018&level=1")
 	await _until(func() -> bool: return not ResearchRules.slots(Session.state)[0].is_idle(), "Research did not start")
 	before = Session.state.balance("gold")
@@ -596,6 +600,43 @@ func _help_farm(farm: BuildingState) -> void:
 	await _shot("work_long_name")
 	Session.send(WorkRules.REST, "", WorkRules.payload(farm.id))
 	await _until(func() -> bool: return Session.state.work_posts.is_empty(), "The farm did not let the dragon go")
+	Router.clear()
+
+
+## Rồng giúp thợ nâng Nhà chính: giờ xong đúng như màn đã hứa, gọi về thì thợ làm tiếp.
+func _help_builders() -> void:
+	var hall: BuildingState = Session.state.building_of_type(IslandState.HQ)
+	await _tap_view(IslandState.HQ)
+	await _wait(0.4)
+	await _press(I18n.t("ui.btn.upgrade"))
+	await _until(func() -> bool: return Session.state.construction_job(hall.id) != null, "The main hall upgrade did not start")
+	await _wait(0.3)
+	await _shot("help_card")
+	await _press(I18n.t("ui.work.help_build"))
+	await _wait(0.4)
+	await _shot("help_pick")
+	var dragon: DragonState = WorkRules.candidates(hall.id, Session.state, true)[0]
+	var alone: int = Session.state.construction_job(hall.id).end_at
+	var promised: int = WorkRules.end_with(Session.state.construction_job(hall.id), dragon, Session.server_now(), Session.state)
+	await _press(I18n.t("ui.work.start"))
+	await _until(func() -> bool: return Session.state.work_projects.has(hall.id), "The dragon did not help")
+	var end: int = Session.state.construction_job(hall.id).end_at
+	if end >= alone or absi(end - promised) > 3:
+		_fail("The screen promised %d, the server plans %d, alone %d" % [promised, end, alone])
+	await _wait(0.4)
+	await _shot("help_busy")
+	Router.clear()
+	await _wait(0.3)
+	if _find(_is_button.bind(I18n.t("ui.bld.cancel"))) == null:
+		await _tap_view(IslandState.HQ)
+		await _wait(0.4)
+	await _shot("help_named_card")
+	Router.open("dragon", {"id": dragon.id})
+	await _wait(0.6)
+	await _press(I18n.t("ui.work.recall"))
+	await _until(func() -> bool: return Session.state.work_projects.is_empty() and Session.state.dragon(dragon.id).task == null, "The builder dragon did not come home")
+	Session.send(BuildRules.CANCEL, "", "job_id=%s&preview_id=local" % Session.state.construction_job(hall.id).id)
+	await _until(func() -> bool: return Session.state.construction_job(hall.id) == null, "The upgrade was not cancelled")
 	Router.clear()
 
 
