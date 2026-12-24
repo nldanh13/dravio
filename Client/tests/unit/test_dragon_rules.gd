@@ -24,6 +24,33 @@ func test_hatching() -> void:
 	equal(HatchRules.egg_used(state), 2, "a running pair holds one egg slot")
 
 
+func test_helpers() -> void:
+	var state: IslandState = _state()
+	var dragon: DragonState = state.dragon("DRG_A4")
+	dragon.age = DragonState.Age.ADULT
+	dragon.satiety = 100
+	dragon.energy = 100
+	var full: int = 1000 * Catalog.p1().species(dragon.species_id).work
+	check(full >= 1000 and full <= 5000, "one to five stars")
+	equal(WorkRules.bonus(dragon), full)
+	dragon.age = DragonState.Age.JUVENILE
+	equal(WorkRules.bonus(dragon), full * 3 / 4, "young")
+	dragon.satiety = 24
+	equal(WorkRules.bonus(dragon), full * 3 / 4 / 2, "young and hungry")
+	equal(WorkRules.block(dragon), "ui.work.hungry")
+	dragon.satiety = 25
+	dragon.energy = 39
+	equal(WorkRules.block(dragon), "ui.work.tired")
+	dragon.energy = 40
+	equal(WorkRules.block(dragon), "")
+	equal(WorkRules.percent_text(3000), "+30%")
+	var farm: BuildingState = state.building_of_type("BLD_004")
+	var plain: float = Catalog.p1().building("BLD_004").level(farm.level).rate
+	equal(WorkRules.rate(farm, 3000, state), int(plain * 1.3), "rate with a helper")
+	equal(WorkRules.rate(farm, 90000, state), int(plain * 2), "never more than double")
+	check(WorkRules.candidates(farm.id, state).size() == state.dragons.size(), "everyone on the island is listed")
+
+
 func test_breeding() -> void:
 	var state: IslandState = _state()
 	var a: DragonState = state.dragon("DRG_A4")

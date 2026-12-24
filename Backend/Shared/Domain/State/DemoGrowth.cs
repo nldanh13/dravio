@@ -79,7 +79,28 @@ namespace Dravio.Domain.State
         }
 
         static bool Works(DragonState d, long at) =>
-            d.Task != null && d.Task.EndAt > at && d.Task.Kind != "breed" && d.Task.Kind != "core";
+            d.Task != null && d.Task.EndAt > at && d.Task.EndAt != Workforce.Waiting && d.Task.Kind != "breed" && d.Task.Kind != "core";
+
+        internal static long SettledAt(DragonState d) => d.Growth._last;
+
+        /// <summary>Work left in seconds before a production helper is tired.</summary>
+        internal static long ShiftSeconds(DragonState d) =>
+            Math.Max(0, ((d.Energy - Rules.TiredBelow) * Hour + d.Growth._energy) / -Rules.Production);
+
+        /// <summary>Seconds from <see cref="SettledAt"/> until fullness shows <paramref name="value"/> if nothing changes.</summary>
+        internal static long SecondsUntilSatiety(DragonState d, int value, int slowerHunger)
+        {
+            var g = d.Growth;
+            return g.SecondsFor((d.Satiety - value) * Hour - g._loss,
+                (Works(d, g._last) ? g._size.workingLoss : Rules.IdleLoss) * (100 - slowerHunger));
+        }
+
+        internal static long SecondsUntilRested(DragonState d, int value, int fasterRest) =>
+            d.Growth.SecondsFor((value - d.Energy) * Hour - d.Growth._energy, Rules.Rest * (100 + fasterRest));
+
+        // The first second at which Yield reaches the needed units.
+        long SecondsFor(long units, int percentRate) => units <= 0 ? 0 :
+            ((units + _last * percentRate / 100) * 100 + percentRate - 1) / percentRate - _last;
 
         // The forecast assumes the current assignment ends on schedule and
         // no more food arrives. Feeding before the threshold can improve it.
@@ -160,7 +181,7 @@ namespace Dravio.Domain.State
             bool resting = d.Task == null || d.Task.EndAt <= _last || d.Task.Kind == "core";
             // Points per hour in percent, so research can take a few percent off.
             int loss = (Works(d, _last) ? _size.workingLoss : Rules.IdleLoss) * (100 - _slowerHunger);
-            int energyRate = resting ? Rules.Rest : d.Task.Kind switch
+            int energyRate = resting ? Rules.Rest : d.Task.EndAt == Workforce.Waiting ? 0 : d.Task.Kind switch
             {
                 "production" => Rules.Production,
                 "build" => Rules.Build,

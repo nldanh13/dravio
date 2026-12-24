@@ -247,7 +247,7 @@ namespace Dravio.Domain.State
         /// <summary>Rewrites nests, rate and buffer from the building level plus research and specialization. Safe to repeat; building level-ups write the plain values.</summary>
         internal void Refresh(IslandState s)
         {
-            if (Levels.Count == 0) return;
+            if (Levels.Count == 0 && s.Work.Posts.Count == 0) return;
             s.HatchSlots = SpeciesCatalog.HatchSlotsP1 + Total("hatch_slots");
             int hours = Total("production_buffer");
             foreach (var b in s.Buildings)
@@ -255,14 +255,20 @@ namespace Dravio.Domain.State
                 var def = BuildingCatalog.P1.Get(b.TypeId);
                 var level = def?.Level(b.Level);
                 if (def?.Produces == null || level == null || level.RatePerHour <= 0) continue;
-                long rate = (long)Math.Round(level.RatePerHour * 1000);
-                // D24.15: every source together adds at most as much again.
-                int bonus = Math.Min(100, Total(def.Produces + "_production") + s.Specs.Value(s, b.Id, "production_pct"));
-                b.RatePerHourMilli = rate * (100 + bonus) / 100;
+                b.RatePerHourMilli = RateOf(s, b);
                 long longer = level.Capacity +
                     (long)(level.RatePerHour * (hours + 3600 * s.Specs.Value(s, b.Id, "buffer_hours")) / 3600);
                 b.BufferCap = Math.Max(level.Capacity, Math.Min(longer, (long)level.RatePerHour * ResearchCatalog.MaxBufferHours));
             }
+        }
+
+        /// <summary>What a producing building makes with research, specialization and a helping dragon.</summary>
+        internal long RateOf(IslandState s, BuildingState b)
+        {
+            var def = BuildingCatalog.P1.Get(b.TypeId);
+            // D24.15: every source together adds at most as much again.
+            int bonus = Math.Min(10000, 100 * (Total(def.Produces + "_production") + s.Specs.Value(s, b.Id, "production_pct")) + s.Work.Bonus(b.Id));
+            return (long)Math.Round(def.Level(b.Level).RatePerHour * 1000) * (10000 + bonus) / 10000;
         }
 
         static bool Number(Dictionary<string, string> args, string key, out int value)

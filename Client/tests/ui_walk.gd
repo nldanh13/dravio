@@ -424,6 +424,7 @@ func _specialize() -> void:
 		_fail("Cancelling an upgrade should give half back")
 	await _wait(0.3)
 	await _move_farm(farm)
+	await _help_farm(farm)
 	Session.send(ResearchRules.START, "", "slot=0&tech=TEC_018&level=1")
 	await _until(func() -> bool: return not ResearchRules.slots(Session.state)[0].is_idle(), "Research did not start")
 	before = Session.state.balance("gold")
@@ -528,6 +529,74 @@ func _move_farm(farm: BuildingState) -> void:
 		if view.position.distance_to(Vector3(now.x + def.footprint / 2.0, 0, -(now.y + def.footprint / 2.0))) > 0.01:
 			_fail("The farm is drawn where it does not stand")
 	await _shot("moved_farm")
+
+
+## Giao rồng giúp nông trại, xem trong hồ sơ, đặt tên cho nó rồi gọi về.
+func _help_farm(farm: BuildingState) -> void:
+	var dragon: DragonState = Session.state.dragons[0]
+	if dragon.satiety < 100:
+		Session.send("UI_dragon_profile_feed", dragon.id, "")
+		await _until(func() -> bool: return Session.state.dragon(dragon.id).satiety == 100, "The dragon was not fed")
+	var plain: int = Session.state.building(farm.id).rate_per_hour_milli
+	Session.send(BuildRules.COLLECT, farm.id, "")
+	await _wait(0.5)
+	Router.clear()
+	await _wait(0.3)
+	if _find(_is_button.bind(I18n.t("ui.work.assign"))) == null:
+		await _tap_view("BLD_004")
+		await _wait(0.4)
+	await _shot("work_card")
+	await _press(I18n.t("ui.work.assign"))
+	await _wait(0.4)
+	await _shot("work_pick")
+	dragon = WorkRules.candidates(farm.id, Session.state)[0]
+	var promised: int = WorkRules.rate(farm, WorkRules.bonus(dragon), Session.state)
+	await _press(I18n.t("ui.work.start"))
+	await _until(func() -> bool: return Session.state.work_posts.has(farm.id), "The dragon did not start")
+	var made: int = Session.state.building(farm.id).rate_per_hour_milli
+	if made <= plain or made / 1000 != promised:
+		_fail("The screen promised %d an hour, the server makes %d" % [promised, made / 1000])
+	await _wait(0.4)
+	await _shot("work_busy")
+	Router.clear()
+	await _wait(0.4)
+	await _tap_view("BLD_004")
+	await _wait(0.4)
+	await _shot("work_named_card")
+	Router.open("dragon", {"id": dragon.id})
+	await _wait(0.6)
+	await _shot("work_profile")
+	await _press(I18n.t("ui.rename.open"))
+	await _wait(0.4)
+	var field: LineEdit = _find(func(node: Node) -> bool: return node is LineEdit and (node as LineEdit).is_visible_in_tree())
+	field.text = "a!"
+	field.text_changed.emit(field.text)
+	await _wait(0.2)
+	await _shot("rename_wrong")
+	field.text = "Mây Trắng"
+	field.text_changed.emit(field.text)
+	await _wait(0.2)
+	await _shot("rename")
+	await _press(I18n.t("ui.rename.save"))
+	await _until(func() -> bool: return Session.state.dragon(dragon.id).nickname == "Mây Trắng", "The name was not saved")
+	await _wait(0.4)
+	await _press(I18n.t("ui.work.recall"))
+	await _until(func() -> bool: return Session.state.work_posts.is_empty() and Session.state.dragon(dragon.id).task == null, "The dragon did not come home")
+	if Session.state.building(farm.id).rate_per_hour_milli != plain:
+		_fail("The farm should be back at its own rate")
+	await _wait(0.3)
+	await _shot("work_home")
+	Router.clear()
+	Session.send(WorkRules.RENAME, dragon.id, "name=" + "W".repeat(16))
+	await _until(func() -> bool: return Session.state.dragon(dragon.id).nickname.length() == 16, "The long name was not saved")
+	Session.send(WorkRules.ASSIGN, dragon.id, WorkRules.payload(farm.id))
+	await _until(func() -> bool: return Session.state.work_posts.has(farm.id), "The renamed dragon did not start")
+	await _tap_view("BLD_004")
+	await _wait(0.4)
+	await _shot("work_long_name")
+	Session.send(WorkRules.REST, "", WorkRules.payload(farm.id))
+	await _until(func() -> bool: return Session.state.work_posts.is_empty(), "The farm did not let the dragon go")
+	Router.clear()
 
 
 ## Một đợt bão thật từ lúc chăm lõi tới lúc chống xong. Rồng chăm lõi 15 giây, bão báo trước 15 giây.

@@ -2465,7 +2465,8 @@
    ],
    "source": "tutorial",
    "source_hq": 0,
-   "source_previous": ""
+   "source_previous": "",
+   "work": 3
   },
   {
    "id": "DRG_002",
@@ -2488,7 +2489,8 @@
    ],
    "source": "PVE_001",
    "source_hq": 1,
-   "source_previous": ""
+   "source_previous": "",
+   "work": 2
   },
   {
    "id": "DRG_003",
@@ -2511,7 +2513,8 @@
    ],
    "source": "PVE_002",
    "source_hq": 1,
-   "source_previous": "PVE_001"
+   "source_previous": "PVE_001",
+   "work": 4
   },
   {
    "id": "DRG_004",
@@ -2534,7 +2537,8 @@
    ],
    "source": "PVE_003",
    "source_hq": 2,
-   "source_previous": "PVE_002"
+   "source_previous": "PVE_002",
+   "work": 2
   },
   {
    "id": "DRG_005",
@@ -2557,7 +2561,8 @@
    ],
    "source": "PVE_004",
    "source_hq": 2,
-   "source_previous": "PVE_003"
+   "source_previous": "PVE_003",
+   "work": 2
   },
   {
    "id": "DRG_006",
@@ -2580,7 +2585,8 @@
    ],
    "source": "PVE_005",
    "source_hq": 3,
-   "source_previous": "PVE_004"
+   "source_previous": "PVE_004",
+   "work": 2
   },
   {
    "id": "DRG_007",
@@ -2603,7 +2609,8 @@
    ],
    "source": "PVE_006",
    "source_hq": 4,
-   "source_previous": "PVE_005"
+   "source_previous": "PVE_005",
+   "work": 4
   },
   {
    "id": "DRG_008",
@@ -2626,7 +2633,8 @@
    ],
    "source": "PVE_007",
    "source_hq": 5,
-   "source_previous": "PVE_006"
+   "source_previous": "PVE_006",
+   "work": 2
   },
   {
    "id": "DRG_009",
@@ -2649,7 +2657,8 @@
    ],
    "source": "PVE_008",
    "source_hq": 5,
-   "source_previous": "PVE_007"
+   "source_previous": "PVE_007",
+   "work": 2
   },
   {
    "id": "DRG_010",
@@ -2672,7 +2681,8 @@
    ],
    "source": "PVE_009",
    "source_hq": 6,
-   "source_previous": "PVE_008"
+   "source_previous": "PVE_008",
+   "work": 3
   },
   {
    "id": "DRG_011",
@@ -2695,7 +2705,8 @@
    ],
    "source": "PVE_010",
    "source_hq": 7,
-   "source_previous": "PVE_009"
+   "source_previous": "PVE_009",
+   "work": 4
   },
   {
    "id": "DRG_012",
@@ -2718,7 +2729,8 @@
    ],
    "source": "PVE_011",
    "source_hq": 8,
-   "source_previous": "PVE_010"
+   "source_previous": "PVE_010",
+   "work": 2
   },
   {
    "id": "DRG_013",
@@ -2741,7 +2753,8 @@
    ],
    "source": "PVE_012",
    "source_hq": 9,
-   "source_previous": "PVE_011"
+   "source_previous": "PVE_011",
+   "work": 2
   },
   {
    "id": "DRG_014",
@@ -2764,7 +2777,8 @@
    ],
    "source": "PVE_013",
    "source_hq": 10,
-   "source_previous": "PVE_012"
+   "source_previous": "PVE_012",
+   "work": 3
   },
   {
    "id": "DRG_015",
@@ -2787,7 +2801,8 @@
    ],
    "source": "PVE_014",
    "source_hq": 11,
-   "source_previous": "PVE_013"
+   "source_previous": "PVE_013",
+   "work": 2
   },
   {
    "id": "DRG_016",
@@ -2810,7 +2825,8 @@
    ],
    "source": "PVE_015",
    "source_hq": 12,
-   "source_previous": "PVE_014"
+   "source_previous": "PVE_014",
+   "work": 2
   },
   {
    "id": "DRG_017",
@@ -2833,7 +2849,8 @@
    ],
    "source": "PVE_016",
    "source_hq": 14,
-   "source_previous": "PVE_015"
+   "source_previous": "PVE_015",
+   "work": 2
   },
   {
    "id": "DRG_018",
@@ -2856,7 +2873,8 @@
    ],
    "source": "PVE_017",
    "source_hq": 16,
-   "source_previous": "PVE_016"
+   "source_previous": "PVE_016",
+   "work": 3
   },
   {
    "id": "DRG_019",
@@ -2879,7 +2897,8 @@
    ],
    "source": "PVE_018",
    "source_hq": 18,
-   "source_previous": "PVE_017"
+   "source_previous": "PVE_017",
+   "work": 2
   },
   {
    "id": "DRG_020",
@@ -2902,7 +2921,8 @@
    ],
    "source": "PVE_019",
    "source_hq": 21,
-   "source_previous": "PVE_018"
+   "source_previous": "PVE_018",
+   "work": 4
   },
   {
    "id": "DRG_021",
@@ -2925,7 +2945,8 @@
    ],
    "source": "QST_001",
    "source_hq": 0,
-   "source_previous": ""
+   "source_previous": "",
+   "work": 2
   },
   {
    "id": "DRG_022",
@@ -2948,7 +2969,8 @@
    ],
    "source": "QST_002",
    "source_hq": 0,
-   "source_previous": ""
+   "source_previous": "",
+   "work": 3
   },
   {
    "id": "DRG_023",
@@ -2971,7 +2993,8 @@
    ],
    "source": "QST_003",
    "source_hq": 0,
-   "source_previous": ""
+   "source_previous": "",
+   "work": 2
   },
   {
    "id": "DRG_024",
@@ -2994,7 +3017,8 @@
    ],
    "source": "QST_004",
    "source_hq": 0,
-   "source_previous": ""
+   "source_previous": "",
+   "work": 4
   },
   {
    "id": "DRG_025",
@@ -3017,7 +3041,8 @@
    ],
    "source": "QST_005",
    "source_hq": 0,
-   "source_previous": ""
+   "source_previous": "",
+   "work": 2
   },
   {
    "id": "DRG_026",
@@ -3040,7 +3065,8 @@
    ],
    "source": "QST_006",
    "source_hq": 0,
-   "source_previous": ""
+   "source_previous": "",
+   "work": 3
   },
   {
    "id": "DRG_027",
@@ -3063,7 +3089,8 @@
    ],
    "source": "QST_007",
    "source_hq": 0,
-   "source_previous": ""
+   "source_previous": "",
+   "work": 2
   },
   {
    "id": "DRG_028",
@@ -3086,7 +3113,8 @@
    ],
    "source": "QST_008",
    "source_hq": 0,
-   "source_previous": ""
+   "source_previous": "",
+   "work": 4
   },
   {
    "id": "DRG_029",
@@ -3109,7 +3137,8 @@
    ],
    "source": "QST_009",
    "source_hq": 0,
-   "source_previous": ""
+   "source_previous": "",
+   "work": 2
   },
   {
    "id": "DRG_030",
@@ -3132,7 +3161,8 @@
    ],
    "source": "QST_010",
    "source_hq": 0,
-   "source_previous": ""
+   "source_previous": "",
+   "work": 2
   }
  ],
  "families": [

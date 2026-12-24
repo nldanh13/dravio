@@ -255,6 +255,7 @@ namespace Dravio.Domain.State
         public IslandCoreState Core { get; internal set; } = new IslandCoreState();
         public ResearchState Research { get; internal set; } = new ResearchState();
         public Specializations Specs { get; internal set; } = new Specializations();
+        public Workforce Work { get; internal set; } = new Workforce();
         public BuildQueue Builds { get; internal set; } = new BuildQueue();
         public readonly Dictionary<string, long> Balances = new Dictionary<string, long>(StringComparer.Ordinal);
         public readonly List<JobState> Jobs = new List<JobState>();

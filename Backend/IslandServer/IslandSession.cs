@@ -89,6 +89,7 @@ namespace Dravio.IslandServer
                 learned += Math.Max(0, _island.Research.Advance(_island, at));
                 _island.Specs.Advance(_island, at);
                 _island.Research.Refresh(_island);
+                _island.Work.Advance(_island, at);
                 _island.Builds.Advance(_island, at); // after research, so a speed bonus finished now counts
                 researched = true;
             }
@@ -112,6 +113,7 @@ namespace Dravio.IslandServer
             bool changed = researched || settled.Count != 0 || day != _island.Quests.DayId;
             changed |= Expeditions.Advance(_island, _now);
             changed |= _island.Core.Advance(_island, _now);
+            changed |= _island.Work.Advance(_island, _now); // after dragons are home
             changed |= _island.Builds.Advance(_island, _now);
             if (changed) _island.NotifyChanged();
             bool write = _first || changed || _now - _saved >= 60;
@@ -139,15 +141,19 @@ namespace Dravio.IslandServer
                     else if (q.Endpoint.StartsWith("mission.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith("core.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal) ||
-                        q.Endpoint is IslandLayout.MoveEndpoint or FreeFinish.BuildEndpoint or Specializations.Endpoint or Specializations.CancelEndpoint ||
-                        q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
+                        q.Endpoint is IslandLayout.MoveEndpoint or DragonNames.Endpoint or FreeFinish.BuildEndpoint or Specializations.Endpoint or Specializations.CancelEndpoint ||
+                        Workforce.Handles(q.Endpoint) || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
                     {
                         string error = q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal)
                             ? _island.Research.Execute(_island, q.Endpoint, q.Payload, _now)
                             : q.Endpoint == IslandLayout.MoveEndpoint
                             ? IslandLayout.Move(_island, q.Target, q.Payload)
+                            : q.Endpoint == DragonNames.Endpoint
+                            ? DragonNames.Rename(_island, q.Target, q.Payload)
                             : q.Endpoint == FreeFinish.BuildEndpoint
                             ? FreeFinish.Execute(_island, q.Target, _now)
+                            : Workforce.Handles(q.Endpoint)
+                            ? _island.Work.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
                             : q.Endpoint is Specializations.Endpoint or Specializations.CancelEndpoint
                             ? _island.Specs.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
                             : q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal)
@@ -184,6 +190,7 @@ namespace Dravio.IslandServer
                     if (receipt.Accepted)
                     {
                         FakeServer.Apply(_island, receipt);
+                        _island.Work.Advance(_island, _now); // a meal, a harvest or a new level changes what helpers do
                         _island.AppliedDemoRequests.Add(q.Id);
                         _island.NotifyChanged();
                     }
@@ -235,7 +242,7 @@ namespace Dravio.IslandServer
         long NextStart()
         {
             long next = 0;
-            foreach (long at in new[] { _island.Research.NextEnd(), _island.Builds.NextEnd(_island), _island.Specs.NextEnd(_island) })
+            foreach (long at in new[] { _island.Research.NextEnd(), _island.Builds.NextEnd(_island), _island.Specs.NextEnd(_island), _island.Work.NextEnd(_island) })
                 if (at != 0 && (next == 0 || at < next)) next = at;
             return next;
         }

@@ -87,6 +87,8 @@ func _draw_building(id: String) -> void:
 		var extras: HBoxContainer = UiKit.row()
 		if SpecRules.is_open(building, state):
 			extras.add_child(_spec_button(building, state))
+		if WorkRules.is_open(building, state):
+			extras.add_child(_helper_button(building, state))
 		extras.add_child(UiKit.button(I18n.t("ui.godot.move"), move_wanted.emit.bind(id)))
 		info.add_child(extras)
 	var job: JobState = state.construction_job(id)
@@ -147,6 +149,17 @@ func _spec_button(building: BuildingState, state: IslandState) -> Button:
 	var text: String = I18n.t("ui.spec.pick") if current.is_empty() else SpecRules.name_of(current)
 	var node: Button = UiKit.button(text, Router.open.bind("specialize", {"id": building.id}))
 	return node
+
+
+## Tên rồng đang giúp và phần thêm, hoặc lời mời giao việc.
+func _helper_button(building: BuildingState, state: IslandState) -> Button:
+	var text: String = I18n.t("ui.work.assign")
+	if state.work_posts.has(building.id):
+		var post: WorkPost = state.work_posts[building.id]
+		var dragon: DragonState = state.dragon(post.dragon_id)
+		text = I18n.t("ui.work.resting") if dragon == null else "%s %s" % [dragon.display_name(I18n.locale), WorkRules.percent_text(post.bonus)]
+	# Tên người chơi đặt có thể dài, nên nút này co chữ thay vì đẩy thẻ ra ngoài màn.
+	return UiKit.flexible(UiKit.button(text, Router.open.bind("helper", {"id": building.id})), 210)
 
 
 ## Thợ đang bận: giá và giờ của cấp xếp tiếp theo.

@@ -43,7 +43,7 @@ Giảm chuyển động: bỏ trứng, lắc và chớp sáng, vào thẳng kế
 
 Nút: **Về đảo** (phụ) · **Xem rồng** (chính, mở hồ sơ rồng vừa nở, kể cả rồng ở Khu bảo tồn). Lai tiếp, tab Gen và Nuôi rồng đi từ màn Ấp trứng hoặc hồ sơ.
 
-**Đang chặn: đặt tên.** `UI_dragon_rename` / `dragon.rename` chỉ là tên đề xuất trong `ux_action_additions.json` (trạng thái `ux_decision_pending_gsd_import`), chưa có trong `screen_actions.json`, wire V4 hay máy chủ. Client không vẽ ô đặt tên cho tới khi action được duyệt.
+**Đặt tên (từng chặn, đã duyệt).** `UI_dragon_rename` / `dragon.rename` chỉ là tên đề xuất trong `ux_action_additions.json` (trạng thái `ux_decision_pending_gsd_import`), chưa có trong `screen_actions.json`, wire V4 hay máy chủ. Client không vẽ ô đặt tên cho tới khi action được duyệt. **Đã duyệt 2026-12-24 (chủ dự án):** đổi tên miễn phí, không giới hạn lần, 3–16 ký tự như tên thủ lĩnh, để trống là tên loài; mở từ hồ sơ rồng (S32).
 
 ## 6. Trạng thái màn
 `empty` (kho trống: "Chưa có trứng. Trứng kiếm từ PvE lần đầu thắng và lai tạo." + Tới PvE) · `active` · `ready` · `cap_full`.

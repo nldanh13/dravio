@@ -81,6 +81,10 @@ func _render(state: IslandState) -> void:
 			_genes(main, dragon, state, active)
 		_:
 			draw_portrait(side, dragon)
+			if state.account.tutorial_done:
+				var rename: Button = UiKit.button(I18n.t("ui.rename.open"), Router.open.bind("rename_dragon", {"id": dragon.id}))
+				rename.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+				side.add_child(rename)
 			_overview(main, dragon, state, active)
 
 
@@ -141,9 +145,7 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 	var xp: String = "XP %s / %s" % [I18n.number(dragon.xp), I18n.number(dragon.next_xp)] if dragon.next_xp > 0 else I18n.t("ui.dprof.level_max")
 	care.add_child(UiKit.stat_bar("xp", float(dragon.xp) / dragon.next_xp if dragon.next_xp > 0 else 1.0, xp))
 	if dragon.task != null and dragon.task.end_at > now:
-		var task: Label = UiKit.label("", "SoftLabel")
-		care.add_child(task)
-		count_down(dragon.task.end_at, func(left: int) -> void: task.text = task_text(dragon.task, left))
+		_task_line(care, dragon)
 	# Hai thẻ chia nhau chiều cao còn lại để không hở một khoảng lớn trên hàng nút.
 	care.alignment = BoxContainer.ALIGNMENT_CENTER
 	var content: VBoxContainer = UiKit.column(14)
@@ -191,6 +193,22 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 		enter.disabled = wait > 0
 		actions.add_child(enter)
 	main.add_child(actions)
+
+
+## Việc đang làm và giờ xong; việc ở công trình thì gọi về được ngay.
+func _task_line(care: VBoxContainer, dragon: DragonState) -> void:
+	var line: HBoxContainer = UiKit.row()
+	var task: Label = UiKit.paragraph("", "SoftLabel", 200)
+	task.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	task.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(task)
+	if dragon.task.kind == WorkRules.KIND:
+		line.add_child(UiKit.button(I18n.t("ui.work.recall"), Session.send.bind(WorkRules.REST, dragon.id, "")))
+	care.add_child(line)
+	if WorkRules.is_waiting(dragon.task):
+		task.text = I18n.t("ui.task.waiting", {"building": I18n.name_of(dragon.task.building_name)})
+	else:
+		count_down(dragon.task.end_at, func(left: int) -> void: task.text = task_text(dragon.task, left))
 
 
 static func _filling(content: Control) -> PanelContainer:
@@ -340,7 +358,7 @@ static func feed_text(dragon: DragonState) -> String:
 static func task_text(task: DragonState.Task, left: int) -> String:
 	var time: String = I18n.countdown(left)
 	match task.kind:
-		"build", "breed", "expedition", "core":
+		"build", "breed", "expedition", "core", WorkRules.KIND:
 			return I18n.t("ui.task." + task.kind, {"building": I18n.name_of(task.building_name), "t": time})
 		_:
 			return "%s · %s" % [I18n.t("ui.reason.busy"), time]

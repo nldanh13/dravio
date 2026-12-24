@@ -78,6 +78,8 @@ func _ready() -> void:
 	Router.register("queue", BuildQueueScreen.new)
 	Router.register("specialize", SpecScreen.new)
 	Router.register("cancel_build", CancelBuildScreen.new)
+	Router.register("helper", HelperScreen.new)
+	Router.register("rename_dragon", RenameDragonScreen.new)
 	Router.register("core", CoreScreen.new)
 	Router.register("expedition", ExpeditionScreen.new)
 	Router.register("bag", BagScreen.new)

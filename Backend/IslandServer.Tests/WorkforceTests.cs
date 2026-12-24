@@ -1,0 +1,254 @@
+using Dravio.Domain.Fixtures;
+using Dravio.Domain.Presenters;
+using Dravio.Domain.State;
+
+namespace Dravio.IslandServer.Tests;
+
+// D11.19-24 through the same session, clock and save the player uses.
+internal static class WorkforceTests
+{
+    const long Start = 1800000000;
+    const int Hour = 3600;
+
+    static void Require(bool ok, string message)
+    {
+        if (!ok) throw new InvalidOperationException("Workforce: " + message);
+    }
+
+    sealed class Player : IDisposable
+    {
+        readonly string _directory;
+        IslandSession _session;
+        internal IslandReply Reply;
+        internal long Now;
+        internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
+        internal IslandState S => Reply.State;
+        internal void Reopen()
+        {
+            _session?.Dispose();
+            _session = new IslandSession(_directory, () => Now, expeditions: false, survival: false, research: false);
+            Reply = _session.Handle(new IslandRequest());
+        }
+        internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
+        internal void Send(string endpoint, string target, string payload = null, string error = null)
+        {
+            Reply = _session.Handle(new IslandRequest
+            {
+                Id = Guid.NewGuid().ToString("N"), Uid = S.Account.Uid, Sequence = Reply.Sequence + 1,
+                Endpoint = endpoint, Target = target, Payload = payload
+            });
+            Require(Reply.Receipt.ErrorCode == error, $"{endpoint} {target} {payload}: expected {error ?? "success"}, got {Reply.Receipt.ErrorCode}");
+        }
+        internal void Assign(string dragon, string building, string error = null) =>
+            Send(Workforce.AssignEndpoint, dragon, "building=" + building, error);
+        internal BuildingState Of(string type) => S.Buildings.First(b => b.TypeId == type);
+        public void Dispose() => _session?.Dispose();
+    }
+
+    /// <summary>An island past the tutorial with three idle dragons of 3, 4 and 2 production stars.</summary>
+    static void Prepare(IslandState s, long now)
+    {
+        var grown = FakeIsland.Create(now - 10000);
+        s.Buildings.Clear(); s.Buildings.AddRange(grown.Buildings);
+        s.Jobs.Clear();
+        s.Account.TutorialDone = true;
+        s.Account.BuildersOwned = 3;
+        s.Buildings.First(b => b.TypeId == BuildingCatalog.Hq).Level = s.Account.HqLevel = 15;
+        s.Dragons.Clear();
+        foreach (var (id, species) in new[] { ("a", "DRG_001"), ("b", "DRG_003"), ("c", "DRG_002") })
+        {
+            var d = grown.Dragons[0];
+            grown.Dragons.RemoveAt(0);
+            d.Id = id; d.SpeciesId = species; d.Task = null; d.Evolving = false; d.Growth = null;
+            d.Age = AgeStage.Adult; d.Energy = d.Satiety = d.Health = 100;
+            DemoGrowth.Begin(d, now);
+            s.Dragons.Add(d);
+        }
+        foreach (string type in new[] { "BLD_004", "BLD_005" })
+        {
+            var b = s.Buildings.First(x => x.TypeId == type);
+            var level = BuildingCatalog.P1.Get(type).Level(b.Level);
+            b.RatePerHourMilli = (long)Math.Round(level.RatePerHour * 1000);
+            b.BufferCap = level.Capacity;
+            b.CarryMilli = 0; b.LastSettledAt = now;
+        }
+        foreach (string res in new[] { "gold", "food", "wood", "stone" }) s.Balances[res] = 50000;
+    }
+
+    internal static void Run(string root)
+    {
+        Commands(Path.Combine(root, "Giao việc"));
+        Shifts(Path.Combine(root, "Ca làm"));
+        SameAwayAsWatching(root);
+    }
+
+    static void Commands(string directory)
+    {
+        using var p = new Player(directory, Start);
+        p.Assign("a", "x", "FEATURE_LOCKED"); // tutorial first
+        Prepare(p.S, Start);
+        var farm = p.Of("BLD_004");
+        string F = farm.Id, G = p.Of("BLD_005").Id;
+        long plain = farm.RatePerHourMilli;
+        Require(IslandSnapshotCodec.Encode(p.S)[4] == 2, "an island without helpers keeps its save version");
+        p.Assign("nobody", F, "NOT_OWNED");
+        p.Assign("a", "nowhere", "TARGET_INVALID");
+        p.Assign("a", p.Of(BuildingCatalog.Hq).Id, "TARGET_INVALID");
+        p.Send(Workforce.AssignEndpoint, "a", error: "TARGET_INVALID");
+        p.Send(Workforce.RestEndpoint, "a", error: "NOT_READY");
+        p.Send(Workforce.RestEndpoint, null, "building=" + F, "TARGET_INVALID");
+        p.S.Dragon("a").Energy = 39;
+        p.Assign("a", F, "BIOLOGY_LOW");
+        p.S.Dragon("a").Energy = 100;
+        DemoGrowth.SetSatiety(p.S.Dragon("a"), 24);
+        p.Assign("a", F, "BIOLOGY_LOW");
+        DemoGrowth.SetSatiety(p.S.Dragon("a"), 100);
+
+        p.At(Start + Hour);
+        long made = BuildingPresenter.BufferNow(p.Of("BLD_004"), p.Now);
+        p.Assign("a", F);
+        Require(p.Of("BLD_004").RatePerHourMilli == plain * 130 / 100 &&
+            BuildingPresenter.BufferNow(p.Of("BLD_004"), p.Now) == made, "three stars add 30% from now on");
+        Require(p.S.Dragon("a").Task.EndAt == p.Now + 16 * Hour, "100 energy lasts 16 hours (D11-Detail §3)");
+        p.Assign("a", G, "DRAGON_BUSY");
+        p.Assign("b", F); // replaces a
+        Require(p.S.Dragon("a").Task == null && p.S.Dragon("b").Task.BuildingId == F &&
+            p.Of("BLD_004").RatePerHourMilli == plain * 140 / 100, "one dragon a building");
+        byte[] save = IslandSnapshotCodec.Encode(p.S);
+        Require(save[4] == 8 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v8");
+        using (var data = new MemoryStream())
+        {
+            p.Reply.Write(data);
+            data.Position = 0;
+            Require(IslandReply.Read(data).State.Work.Posts[F].Bonus == 4000, "reaches the player");
+        }
+        p.Reopen();
+        Require(p.S.Dragon("b").Task.BuildingId == F && p.Of("BLD_004").RatePerHourMilli == plain * 140 / 100, "survives a restart");
+
+        // Names: same rule as the leader's, free, empty means the species name again.
+        foreach (string bad in new[] { "ab", "12345678901234567", " Mây", "Mây  Trắng", "<b>x</b>", "a&b" })
+            p.Send(DragonNames.Endpoint, "a", "name=" + bad, "NAME_REJECTED");
+        p.Send(DragonNames.Endpoint, "a", null, "NAME_REJECTED");
+        p.Send(DragonNames.Endpoint, "nobody", "name=Mây Trắng", "NOT_OWNED");
+        p.Send(DragonNames.Endpoint, "a", "name=Mây Trắng");
+        p.Reopen();
+        Require(p.S.Dragon("a").Nickname == "Mây Trắng", "a name stays");
+        p.Send(DragonNames.Endpoint, "a", "name=");
+        Require(p.S.Dragon("a").Nickname == null, "species name again");
+
+        // Young and hungry dragons help less; food brings the strength back at once.
+        p.Send(Workforce.RestEndpoint, "b");
+        Require(p.S.Dragon("b").Task == null && p.Of("BLD_004").RatePerHourMilli == plain && p.S.Work.Posts.Count == 0, "called home");
+        p.S.Dragon("a").Age = AgeStage.Juvenile;
+        Require(Workforce.BonusOf(p.S.Dragon("a")) == 2250, "three quarters");
+        p.S.Dragon("a").Age = AgeStage.Baby;
+        Require(Workforce.BonusOf(p.S.Dragon("a")) == 1500, "half");
+        p.S.Dragon("a").Age = AgeStage.Adult;
+        DemoGrowth.SetSatiety(p.S.Dragon("a"), 25);
+        p.Assign("a", F);
+        p.At(p.Now + Hour);
+        Require(p.S.Dragon("a").Satiety < 25 && p.Of("BLD_004").RatePerHourMilli == plain * 115 / 100, "hungry works at half");
+        p.Send("UI_dragon_profile_feed", "a");
+        Require(p.Of("BLD_004").RatePerHourMilli == plain * 130 / 100, "fed again");
+
+        // A new level keeps the helper.
+        p.Send(BuildingPresenter.CollectEndpoint, F);
+        p.Send(BuildingPresenter.UpgradeEndpoint, F);
+        p.At(p.S.BuildJobOn(F).EndAt + 60);
+        var up = p.Of("BLD_004");
+        Require(up.RatePerHourMilli == (long)Math.Round(BuildingCatalog.P1.Get("BLD_004").Level(up.Level).RatePerHour * 1000) * 130 / 100, "new level");
+    }
+
+    static void Shifts(string directory)
+    {
+        using var p = new Player(directory, Start);
+        Prepare(p.S, Start);
+        string F = p.Of("BLD_004").Id;
+        long plain = p.Of("BLD_004").RatePerHourMilli;
+
+        // A full buffer costs no energy and the shift goes on after the harvest.
+        p.Assign("a", F);
+        long full = BuildingPresenter.FullAt(p.Of("BLD_004"), Start);
+        p.At(full + 2 * Hour);
+        int energy = p.S.Dragon("a").Energy;
+        Require(p.S.Dragon("a").Task.EndAt == Workforce.Waiting && energy == 100 - (int)Math.Ceiling((full - Start) * 5 / 3600.0), "waits at a full buffer");
+        p.At(full + 20 * Hour);
+        Require(p.S.Dragon("a").Energy == energy, "waiting is free");
+        DemoGrowth.SetSatiety(p.S.Dragon("a"), 100);
+        p.Send(BuildingPresenter.CollectEndpoint, F);
+        long end = p.S.Dragon("a").Task.EndAt;
+        Require(end > p.Now && end <= p.Now + (energy - 19) * Hour / 5, "goes on");
+
+        // Tired: the strongest rested dragon steps in, never one that is busy or below 60 energy.
+        foreach (string id in new[] { "b", "c" }) DemoGrowth.SetSatiety(p.S.Dragon(id), 100);
+        p.S.Dragon("b").Task = new DragonTask { Kind = "breed", EndAt = end + 100 * Hour, BuildingName = p.S.Dragon("a").Task.BuildingName };
+        for (long t = p.Now; t < end; t = Math.Min(end, t + 4 * Hour)) { p.At(t); p.Send(BuildingPresenter.CollectEndpoint, F); }
+        end = p.S.Dragon("a").Task.EndAt;
+        while (p.S.Dragon("a").Task != null) { p.At(Math.Min(end, p.Now + 4 * Hour)); if (p.Now < end) p.Send(BuildingPresenter.CollectEndpoint, F); end = p.S.Dragon("a").Task?.EndAt ?? 0; }
+        Require(p.S.Dragon("a").Energy is 19 or 20 && p.S.Dragon("c").Task?.BuildingId == F &&
+            p.Of("BLD_004").RatePerHourMilli == plain * 120 / 100, "the next shift");
+
+        // Nobody left: plain rate, and the post fills itself when someone has rested.
+        p.S.Dragons.Remove(p.S.Dragon("b"));
+        p.S.Dragons.Remove(p.S.Dragon("c"));
+        p.S.Work.Posts[F].DragonId = null;
+        DemoGrowth.SetSatiety(p.S.Dragon("a"), 100);
+        p.Send(BuildingPresenter.CollectEndpoint, F);
+        Require(p.Of("BLD_004").RatePerHourMilli == plain && p.S.Work.Posts[F].DragonId == null, "plain rate while everyone rests");
+        long back = p.S.Work.NextEnd(p.S);
+        Require(back > p.Now && back <= p.Now + 3 * Hour, "40 energy at 15 an hour");
+        p.At(back - 1);
+        Require(p.S.Dragon("a").Task == null, "not before 60 energy");
+        p.At(back);
+        Require(p.S.Dragon("a").Energy == 60 && p.S.Dragon("a").Task?.BuildingId == F, "back to work");
+        p.Send(Workforce.RestEndpoint, null, "building=" + F);
+        Require(p.S.Dragon("a").Task == null && p.S.Work.Posts.Count == 0, "the building itself can end it");
+
+        // Starving dragons go home and nobody hungry replaces them.
+        DemoGrowth.SetSatiety(p.S.Dragon("a"), 25);
+        p.Assign("a", F);
+        p.At(p.Now + 40 * Hour);
+        Require(p.S.Dragon("a").Task == null && p.S.Work.Posts[F].DragonId == null && p.Of("BLD_004").RatePerHourMilli == plain, "starving");
+    }
+
+    /// <summary>One jump over four days gives the same island as looking in every few minutes.</summary>
+    static void SameAwayAsWatching(string root)
+    {
+        IslandState Play(string name, long step)
+        {
+            using var p = new Player(Path.Combine(root, name), Start);
+            Prepare(p.S, Start);
+            // Buffers large enough that shifts, not full buffers, set the rhythm.
+            foreach (string type in new[] { "BLD_004", "BLD_005" })
+            {
+                var b = p.Of(type);
+                b.Level = 12;
+                var level = BuildingCatalog.P1.Get(type).Level(12);
+                b.RatePerHourMilli = (long)Math.Round(level.RatePerHour * 1000);
+                b.BufferCap = level.Capacity;
+            }
+            p.S.Dragon("a").Age = AgeStage.Baby;
+            p.Assign("a", p.Of("BLD_004").Id);
+            p.Assign("b", p.Of("BLD_005").Id);
+            for (int visit = 1; visit <= 8; visit++)
+            {
+                long next = Start + visit * 9 * Hour;
+                while (p.Now + step < next) p.At(p.Now + step);
+                p.At(next);
+                p.Send(BuildingPresenter.CollectEndpoint, p.Of("BLD_004").Id);
+                p.Send(BuildingPresenter.CollectEndpoint, p.Of("BLD_005").Id);
+            }
+            return p.S;
+        }
+        var away = Play("Đi vắng", long.MaxValue / 2);
+        var watching = Play("Ngồi xem", 397);
+        foreach (var d in away.Dragons)
+        {
+            var o = watching.Dragon(d.Id);
+            Require((d.Age, d.Satiety, d.Energy, d.Task?.BuildingId, d.Task?.EndAt) == (o.Age, o.Satiety, o.Energy, o.Task?.BuildingId, o.Task?.EndAt),
+                $"{d.Id}: {(d.Age, d.Satiety, d.Energy, d.Task?.BuildingId, d.Task?.EndAt)} is not {(o.Age, o.Satiety, o.Energy, o.Task?.BuildingId, o.Task?.EndAt)}");
+        }
+        foreach (string res in new[] { "gold", "food" })
+            Require(Math.Abs(away.Balance(res) - watching.Balance(res)) <= 8, $"{res}: {away.Balance(res)} is not {watching.Balance(res)}");
+    }
+}
