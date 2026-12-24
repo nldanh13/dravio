@@ -711,3 +711,21 @@ func test_notices_take_turns() -> void:
 	notice._next()
 	check(not notice.visible, "all told")
 	notice.free()
+
+
+func test_history_names_and_filters_refunds() -> void:
+	var state: IslandState = IslandState.new()
+	equal(HistoryRules.shown(state).size(), 0)
+	for row: Array in [["upgrade", "BLD_004", 5], ["research", "TEC_018", 2], ["evolve", Catalog.p1().evolutions[0].id, 0], ["specialize", "BLD_004_buffer", 0], ["build", "BLD_005", 1]]:
+		var item: RefundRecord = RefundRecord.new()
+		item.kind = row[0]
+		item.subject = row[1]
+		item.level = row[2]
+		state.history.append(item)
+	equal(HistoryRules.shown(state)[0].kind, "build", "newest first")
+	equal(HistoryRules.shown(state, "building").size(), 3)
+	equal(HistoryRules.groups(state), ["building", "research", "evolution"] as Array[String])
+	for item: RefundRecord in state.history:
+		var text: String = HistoryRules.title(item)
+		check(not text.contains("ui.") and not text.contains(item.subject) and not text.contains("{"), text)
+	check(HistoryRules.title(state.history[0]).contains("5"), "the level is told")
