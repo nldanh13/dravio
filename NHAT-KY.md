@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Thả rồng về tự nhiên, rồng đại diện
+
+- Hồ sơ rồng có nút "Khác": đổi tên, đặt làm rồng đại diện, thả về tự nhiên. Đổi rồng đại diện phải chờ 24 giờ giữa hai lần; nó luôn ở trên đảo.
+- Thả rồng nhận lại thức ăn và vàng theo tuổi, cấp và thời đại (D05-Detail §7), tối đa 20 con có thưởng mỗi ngày (D24.43). Phải nhấn giữ 2 giây. Trang bị về túi, sách rồng và phả hệ vẫn nhớ. Không thả được Rồng Mộc đầu tiên, rồng đại diện, rồng đang bận và con cuối cùng.
+- Chưa làm: vật phẩm nhỏ khi thả rồng Hiếm trở lên, vì tài liệu chưa ghi danh sách món. Phân rã trang bị cũng chờ: hoàn 25% rồi làm tròn xuống thì đồ P1 (tốn 3 nguyên liệu) nhận về 0.
+
 ## 24/12/2026 · Rồng giúp xây
 
 - Việc đang xây hoặc nâng có nút "Rồng giúp xây" (D04.20–23): nhanh thêm 10% tới 30% theo sao, cộng với nghiên cứu. Rồng non chưa giúp được, thiếu niên ba phần tư, rồng đói một nửa.

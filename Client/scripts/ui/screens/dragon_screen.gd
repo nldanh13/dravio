@@ -38,6 +38,8 @@ func _title_text() -> String:
 
 
 func _chip_text() -> String:
+	if RosterRules.representative(Session.state) == dragon_id():
+		return I18n.t("ui.represent.chip")
 	return I18n.t("ui.dlist.chip.preserved") if Session.state.preserved_dragon(dragon_id()) != null else ""
 
 
@@ -82,9 +84,9 @@ func _render(state: IslandState) -> void:
 		_:
 			draw_portrait(side, dragon)
 			if state.account.tutorial_done:
-				var rename: Button = UiKit.button(I18n.t("ui.rename.open"), Router.open.bind("rename_dragon", {"id": dragon.id}))
-				rename.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-				side.add_child(rename)
+				var more: Button = UiKit.button(I18n.t("ui.dprof.more"), open_dialog.bind(_draw_more))
+				more.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+				side.add_child(more)
 			_overview(main, dragon, state, active)
 
 
@@ -193,6 +195,69 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 		enter.disabled = wait > 0
 		actions.add_child(enter)
 	main.add_child(actions)
+
+
+## Các việc ít dùng của một con rồng: đổi tên, làm đại diện, thả về tự nhiên. Việc chưa làm được thì nói lý do ngay dưới nút.
+func _draw_more(column: VBoxContainer) -> void:
+	var state: IslandState = Session.state
+	var dragon: DragonState = state.any_dragon(dragon_id())
+	if dragon == null:
+		close_dialog.call_deferred()
+		return
+	column.add_child(UiKit.label(dragon.display_name(I18n.locale), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	column.add_child(UiKit.button(I18n.t("ui.rename.open"), func() -> void:
+		close_dialog()
+		Router.open("rename_dragon", {"id": dragon.id})))
+	var represent: Button = UiKit.button(I18n.t("ui.represent.set"), func() -> void:
+		if Session.send(RosterRules.REPRESENT, dragon.id, ""):
+			close_dialog())
+	column.add_child(represent)
+	var wait: int = RosterRules.represent_wait(state, Session.server_now())
+	var reason: String = ""
+	if RosterRules.representative(state) == dragon.id:
+		reason = I18n.t("ui.represent.is")
+	elif state.dragon(dragon.id) == null:
+		reason = I18n.t("ui.represent.preserved")
+	elif wait > 0:
+		reason = I18n.t("ui.represent.wait", {"t": I18n.countdown(wait)})
+	represent.disabled = not reason.is_empty()
+	if represent.disabled:
+		column.add_child(UiKit.centred(reason, "SoftLabel"))
+	var release: Button = UiKit.button(I18n.t("ui.release.open"), open_dialog.bind(_draw_release))
+	var block: String = RosterRules.release_block(state, dragon)
+	release.disabled = not block.is_empty()
+	column.add_child(release)
+	if release.disabled:
+		column.add_child(UiKit.centred(I18n.t(block), "SoftLabel"))
+	var back: Button = UiKit.button(I18n.t("ui.btn.close"), close_dialog)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(back)
+
+
+## Xem trước rồi giữ nút hai giây: thả rồi không lấy lại được (S32 §2.8).
+func _draw_release(column: VBoxContainer) -> void:
+	var state: IslandState = Session.state
+	var dragon: DragonState = state.any_dragon(dragon_id())
+	if dragon == null or not RosterRules.release_block(state, dragon).is_empty():
+		close_dialog.call_deferred()
+		return
+	column.add_child(UiKit.centred(I18n.t("ui.release.title", {"name": dragon.display_name(I18n.locale)}), "TitleLabel"))
+	var reward: Dictionary[String, int] = RosterRules.release_reward(state, dragon)
+	if reward.is_empty():
+		column.add_child(UiKit.centred(I18n.t("ui.release.no_reward", {"n": str(RosterRules.REWARDED_PER_DAY)}), "SoftLabel"))
+	else:
+		var gains: HBoxContainer = UiKit.amounts(reward)
+		gains.alignment = BoxContainer.ALIGNMENT_CENTER
+		column.add_child(gains)
+	column.add_child(UiKit.centred(I18n.t("ui.release.keeps"), "SoftLabel"))
+	column.add_child(UiKit.centred(I18n.t("ui.release.final"), "ErrorLabel"))
+	var line: HBoxContainer = UiKit.row(20)
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	line.add_child(HoldButton.new(I18n.t("ui.release.hold"), func() -> void:
+		if Session.send(RosterRules.RELEASE, dragon.id, ""):
+			close_dialog()))
+	line.add_child(UiKit.button(I18n.t("ui.release.stay"), close_dialog, "PrimaryButton"))
+	column.add_child(line)
 
 
 ## Việc đang làm và giờ xong; việc ở công trình thì gọi về được ngay.

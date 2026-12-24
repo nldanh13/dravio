@@ -79,6 +79,7 @@ internal static class WorkforceTests
     {
         Commands(Path.Combine(root, "Giao việc"));
         Shifts(Path.Combine(root, "Ca làm"));
+        Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
         SameAwayAsWatching(root);
         LongBuildAway(root);
@@ -211,6 +212,69 @@ internal static class WorkforceTests
         p.Assign("a", F);
         p.At(p.Now + 40 * Hour);
         Require(p.S.Dragon("a").Task == null && p.S.Work.Posts[F].DragonId == null && p.Of("BLD_004").RatePerHourMilli == plain, "starving");
+    }
+
+    static void Herd(string directory)
+    {
+        using var p = new Player(directory, Start);
+        Prepare(p.S, Start);
+        void Release(string dragon, string error = null) => p.Send(DragonHerd.ReleaseEndpoint, dragon, null, error);
+        void Represent(string dragon, string error = null) => p.Send(DragonHerd.RepresentEndpoint, dragon, null, error);
+        p.S.Account.RepresentativeDragonId = null;
+        p.S.Dragon("a").ParentIds = null;
+        p.S.Dragon("b").ParentIds = new[] { "a", "c" };
+        p.S.Dragon("b").Nickname = "Gió";
+        p.S.Dragon("b").Level = 20;
+
+        // The representative: once a day, and it cannot be let go.
+        Release("a", "ROSTER_MOVE_BLOCKED");
+        Represent("a", "TARGET_INVALID");
+        Represent("nobody", "NOT_OWNED");
+        Represent("b");
+        Require(p.S.Account.RepresentativeDragonId == "b", "chosen");
+        Represent("c", "NOT_READY");
+        Release("b", "ROSTER_MOVE_BLOCKED");
+        Release("a", "ROSTER_MOVE_BLOCKED"); // the first friend always stays
+        p.At(Start + DragonHerd.RepresentWait);
+        Represent("c");
+
+        // Goodbye: the design's example, 1,800 food and 900 gold at era III.
+        p.Of(BuildingCatalog.Hq).Level = p.S.Account.HqLevel = 10;
+        Require(DragonHerd.Reward(p.S.Dragon("b"), 10) == (1800, 900), "design example");
+        p.S.Dragon("b").Age = AgeStage.Baby;
+        Require(DragonHerd.Reward(p.S.Dragon("b"), 10) == (900, 450), "young");
+        p.S.Dragon("b").Age = AgeStage.Adult;
+        DemoGrowth.SetSatiety(p.S.Dragon("b"), 100);
+        p.Assign("b", p.Of("BLD_004").Id);
+        Release("b", "DRAGON_BUSY");
+        p.Send(Workforce.RestEndpoint, "b");
+        p.S.Gear.Clear();
+        p.S.Gear.Add(new GearState { Id = "g", DefId = "GEA_001", DragonId = "b" });
+        p.S.Pve.LastLineup[0] = "b";
+        long food = p.S.Balance("food"), gold = p.S.Balance("gold");
+        Release("b");
+        p.Reopen();
+        Require(p.S.AnyDragon("b") == null && p.S.Balance("food") == food + 1800 && p.S.Balance("gold") == gold + 900, "reward");
+        Require(p.S.Gear.Single().DragonId == null && p.S.Pve.LastLineup[0] == null, "gear back");
+        var node = p.S.Lineage["b"];
+        Require(node.Released && node.Name == "Gió" && node.ParentIds.SequenceEqual(new[] { "a", "c" }), "family tree remembers");
+        Release("b", "NOT_OWNED");
+
+        // From the 21st a day on, nothing is paid.
+        DragonState New(string id)
+        {
+            var d = IslandSnapshotCodec.Decode(IslandSnapshotCodec.Encode(p.S)).Dragon("c");
+            (d.Id, d.Level) = (id, 1);
+            return d;
+        }
+        p.S.Quests.Daily[DragonHerd.ReleasedToday] = 19;
+        p.S.Preserved.Add(New("d"));
+        p.S.Preserved.Add(New("e"));
+        food = p.S.Balance("food");
+        Release("d"); // from the sanctuary
+        Require(p.S.Balance("food") == food + 90, "the 20th pays");
+        Release("e");
+        Require(p.S.Balance("food") == food + 90 && p.S.Preserved.Count == 0, "the 21st does not");
     }
 
     static void Builders(string directory)

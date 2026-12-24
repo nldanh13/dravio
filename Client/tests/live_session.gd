@@ -105,9 +105,19 @@ func _grow() -> void:
 			return
 
 
+## Ấp quả trứng của hành trình đầu tiên, để đảo có con rồng thứ hai.
+func _hatch() -> void:
+	for job: JobState in Session.state.jobs_of(JobState.Kind.INCUBATE):
+		if job.seconds_left(Session.server_now()) == 0:
+			await _command(HatchRules.CLAIM, "", "job_id=" + job.id)
+	if not Session.state.eggs.is_empty() and HatchRules.start_block(Session.state).is_empty():
+		await _command(HatchRules.START, "", HatchRules.start_payload(HatchRules.sorted_eggs(Session.state)[0]))
+
+
 ## Một ngày xây tới Nhà chính 5 và nghiên cứu "Chuyên môn công trình": làm lần lượt, thiếu gì thì để hôm sau.
 func _settle_down() -> void:
 	await _command(TodoRules.HARVEST_ALL, "", "")
+	await _hatch()
 	for quest: Catalog.Quest in QuestRules.claimable("main", Session.state):
 		await _command(QuestRules.CLAIM, quest.id, QuestRules.payload(quest, Session.state.quests))
 	var hall: BuildingState = Session.state.building_of_type(IslandState.HQ)

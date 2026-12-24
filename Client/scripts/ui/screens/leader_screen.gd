@@ -56,6 +56,9 @@ func _profile(state: IslandState) -> void:
 	main.add_child(UiKit.panel("CardPanel", level))
 	var facts: VBoxContainer = UiKit.column(8)
 	facts.add_child(UiKit.fact(I18n.t("ui.leader.stat.dragons"), I18n.number(state.owned_count())))
+	var friend: DragonState = state.dragon(RosterRules.representative(state))
+	if friend != null:
+		facts.add_child(UiKit.fact(I18n.t("ui.represent.chip"), friend.display_name(I18n.locale)))
 	facts.add_child(UiKit.fact(I18n.t("ui.leader.stat.hq"), I18n.t("ui.hud.level", {"n": str(account.hq_level)})))
 	facts.add_child(UiKit.fact(I18n.t("ui.leader.stat.codex"), "%d/%d" % [CodexRules.opened_count(state), Catalog.p1().species_list.size()]))
 	if account.created_at > 0:
