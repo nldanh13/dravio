@@ -190,6 +190,10 @@ func test_child_needs_a_clear_path_and_stops_short_on_a_short_walk() -> void:
 	var herd: Dictionary[String, DragonView] = {}
 	var child: DragonView = DragonView.new(_dragon("child"), RoadView.middle(corner), paths, herd)
 	var mum: DragonView = DragonView.new(_dragon("mum"), child.home + Vector3.RIGHT * 2, paths, herd)
+	herd["child"] = child
+	herd["mum"] = mum
+	child.roaming = true
+	mum.roaming = true
 	Settings.add_child(child)
 	Settings.add_child(mum)
 	var way: PackedVector3Array = paths.route(mum.position, mum.position + Vector3.RIGHT)
@@ -199,6 +203,9 @@ func test_child_needs_a_clear_path_and_stops_short_on_a_short_walk() -> void:
 		paths._grid.set_point_solid(corner + offset)
 		paths._solid[corner + offset] = true
 	check(paths.route(child.position, mum.position).is_empty(), "no path out of the corner")
+	var roll: int = mum._random.state
+	check(not mum._play_chase(), "cannot start a chase across the wall")
+	check(not mum._chased and not mum._is_walking(), "no chase role when the other dragon cannot follow")
 	check(not child._follow(mum, way, 1.0, DragonView.BEHIND, child._pause), "cannot start a chase through a wall")
 	if child._is_walking():
 		child._walk.custom_step(60.0)
@@ -211,6 +218,9 @@ func test_child_needs_a_clear_path_and_stops_short_on_a_short_walk() -> void:
 	if child._is_walking():
 		child._walk.custom_step(60.0)
 	equal(child.position, way[-1] - Vector3.RIGHT * DragonView.BEHIND, "keeps the gap on the first segment")
+	child.position = child.home
+	mum._random.state = roll
+	check(mum._play_chase() and child._is_walking(), "both can chase once the exit opens")
 	child.free()
 	mum.free()
 
@@ -234,6 +244,45 @@ func test_personality_only_shapes_behaviour() -> void:
 
 
 ## Cụng mũi, tựa nhau ngủ và vồ nhau: hai con luôn diễn cùng một cảnh.
+func test_short_gestures_do_not_cross_an_obstacle_between_dragons() -> void:
+	var paths: IslandPaths = IslandPaths.new()
+	var state: IslandState = IslandState.new()
+	paths.refresh(state)
+	var start: Vector2i = LandRules.area(state).get_center()
+	var wall: Vector2i = start + Vector2i.RIGHT
+	paths._grid.set_point_solid(wall)
+	paths._solid[wall] = true
+	var herd: Dictionary[String, DragonView] = {}
+	for id: String in ["one", "two"]:
+		var cell: Vector2i = start if id == "one" else start + Vector2i(3, 0)
+		herd[id] = DragonView.new(_dragon(id), RoadView.middle(cell), paths, herd)
+		herd[id].roaming = true
+		Settings.add_child(herd[id])
+	var one: DragonView = herd["one"]
+	var two: DragonView = herd["two"]
+	one.kin = ["two"]
+	two.kin = ["one"]
+	# Có thể đi vòng, nhưng cử chỉ cụng mũi và vồ nhau đi theo đường thẳng.
+	check(not paths.route(one.position, two.position).is_empty(), "there is a detour")
+	check(not paths.clear_segment(two.position, one.position), "blocked from either side")
+	check(not paths.clear_segment(one.position, RoadView.middle(wall)), "cannot dodge into a building")
+	check(paths.clear_segment(one.position, RoadView.middle(start + Vector2i(1, 2))), "a diagonal away from the obstacle is clear")
+	one._meet(two)
+	if one._is_walking():
+		one._walk.custom_step(5.0)
+	equal(one.position, one.home, "no step into the blocked cell")
+	check(_clip(two) != "nose_touch", "no nose touch through the wall")
+	one.position = one.home
+	two.position = RoadView.middle(start + Vector2i(2, 0))
+	one._rejoice(two)
+	check(not one._is_walking() and _clip(one) != "play_pounce", "no pounce through the wall")
+	paths.refresh(state)
+	one._rejoice(two)
+	equal(_clip(one), "play_pounce", "same gesture works after removing the obstacle")
+	one.free()
+	two.free()
+
+
 func test_dragons_act_together() -> void:
 	var before: bool = Settings.reduced_motion
 	Settings.reduced_motion = false

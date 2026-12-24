@@ -309,9 +309,11 @@ func _amble() -> void:
 	var pace: float = _speed()
 	for child: DragonView in young:
 		pace = minf(pace, child._speed())
-	for i: int in young.size():
-		young[i]._follow(self, way, pace, BEHIND * (i + 1), young[i]._pause)
-		young[i]._gait = &"walk_young"
+	var gap: float = BEHIND
+	for child: DragonView in young:
+		if child._follow(self, way, pace, gap, child._pause):
+			child._gait = &"walk_young"
+			gap += BEHIND
 	_go(way, pace, _pause)
 
 
@@ -359,7 +361,7 @@ func _visit(friend: DragonView) -> bool:
 		side = Vector3.RIGHT
 	for turn: float in [0.0, PI / 2, -PI / 2]:
 		var spot: Vector3 = friend.position + side.rotated(Vector3.UP, turn) * TALK_DISTANCE
-		if _paths.is_free(IslandPaths.cell_of(spot)) and not _is_crowded(spot, friend):
+		if _paths.clear_segment(spot, friend.position) and not _is_crowded(spot, friend):
 			_travel(spot, _meet.bind(friend))
 			return true
 	return false
@@ -381,11 +383,11 @@ func _play_chase() -> bool:
 				from = way[-1]
 	if way.is_empty():
 		return false
-	_chased = true
-	friend._chased = false
 	var pace: float = minf(_speed(), friend._speed()) * CHASE
 	if not friend._follow(self, way, pace, BEHIND, friend._rejoice.bind(self)):
 		return false
+	_chased = true
+	friend._chased = false
 	_go(way, pace, _rejoice.bind(friend))
 	return true
 
@@ -397,7 +399,7 @@ func _rejoice(friend: DragonView) -> void:
 		return
 	_face(friend.position)
 	_wait()
-	if not friend.is_idle() or position.distance_to(friend.position) > POUNCE_FROM:
+	if not friend.is_idle() or position.distance_to(friend.position) > POUNCE_FROM or not _paths.clear_segment(position, friend.position):
 		return
 	if _chased:
 		friend._pounce(self)
@@ -430,7 +432,7 @@ func _dodge(from: Vector3) -> void:
 	var spot: Vector3 = position
 	for side: float in [1.0, -1.0]:
 		var aside: Vector3 = position + from.rotated(Vector3.UP, side * PI / 2) * DODGE * _model.height / 1.9
-		if _paths.is_free(IslandPaths.cell_of(aside)):
+		if _paths.clear_segment(position, aside):
 			spot = aside
 			break
 	_walk = create_tween()
@@ -491,6 +493,8 @@ func _speed() -> float:
 func _meet(friend: DragonView) -> void:
 	_wait()
 	if not is_instance_valid(friend) or not friend.is_idle() or position.distance_to(friend.position) > TALK_DISTANCE * 1.6:
+		return
+	if not _paths.clear_segment(position, friend.position):
 		return
 	_face(friend.position)
 	if not _is_close_to(friend) or not friend._is_close_to(self):

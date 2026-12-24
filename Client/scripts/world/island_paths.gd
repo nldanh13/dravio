@@ -64,6 +64,23 @@ func is_free(cell: Vector2i) -> bool:
 	return _land.has_point(cell) and not _solid.has(cell)
 
 
+## Cử chỉ ngắn đi theo đoạn thẳng, không đi vòng như route(). Chỉ xét các ô giữa hai đầu.
+func clear_segment(from: Vector3, to: Vector3) -> bool:
+	var start: Vector2i = cell_of(from)
+	var end: Vector2i = cell_of(to)
+	if not is_free(start) or not is_free(end):
+		return false
+	for x: int in range(mini(start.x, end.x), maxi(start.x, end.x) + 1):
+		for y: int in range(mini(start.y, end.y), maxi(start.y, end.y) + 1):
+			var cell: Vector2i = Vector2i(x, y)
+			if not _solid.has(cell):
+				continue
+			var block: AABB = AABB(RoadView.middle(cell) - Vector3.ONE * 0.5, Vector3.ONE)
+			if block.intersects_segment(from, to) != null:
+				return false
+	return true
+
+
 ## Các điểm phải đi qua, không kể chỗ đang đứng. Rỗng khi không có đường.
 func route(from: Vector3, to: Vector3) -> PackedVector3Array:
 	var out: PackedVector3Array = []
