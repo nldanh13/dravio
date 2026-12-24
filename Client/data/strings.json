@@ -7187,6 +7187,10 @@
   "Trứng {species} · đã vào kho trứng",
   "{species} egg · added to egg storage"
  ],
+ "ui.result.egg_mail": [
+  "Trứng {species} · kho trứng đầy, đã gửi vào hộp thư",
+  "{species} egg · egg storage is full, sent to your mail"
+ ],
  "ui.result.grow": [
   "Nuôi tiếp · {name}",
   "Raise · {name}"
@@ -7218,6 +7222,10 @@
  "ui.result.no_reward": [
   "Không có thưởng khi thua",
   "No rewards on defeat"
+ ],
+ "ui.result.renews": [
+  "làm mới sau {t}",
+  "renews in {t}"
  ],
  "ui.result.report.dealt": [
   "Gây",
@@ -7751,6 +7759,10 @@
   "Đã học",
   "Already learned"
  ],
+ "ui.skills.always": [
+  "Không có hồi chiêu",
+  "No cooldown"
+ ],
  "ui.skills.books": [
   "Sách: {n}",
   "Books: {n}"
@@ -7758,6 +7770,14 @@
  "ui.skills.change_slot": [
   "Chọn ô trang bị",
   "Choose slot"
+ ],
+ "ui.skills.compare": [
+  "So sánh",
+  "Compare"
+ ],
+ "ui.skills.compare_close": [
+  "Thôi so sánh",
+  "Stop comparing"
  ],
  "ui.skills.confirm_slots": [
   "Kỹ năng sau khi đổi ô",
@@ -7850,6 +7870,10 @@
  "ui.skills.fx.travel_speed_pct": [
   "+{v}% tốc độ bay về",
   "+{v}% speed on the way home"
+ ],
+ "ui.skills.hold_hint": [
+  "Giữ một kỹ năng khác để so sánh với kỹ năng đang chọn.",
+  "Hold another skill to compare it with the selected one."
  ],
  "ui.skills.kind.active": [
   "Chủ động",

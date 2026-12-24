@@ -172,9 +172,8 @@ func _step_button(kind: String, other: DragonState) -> Button:
 func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, active: bool) -> void:
 	var now: int = Session.server_now()
 	var care: VBoxContainer = UiKit.column(10)
-	care.add_child(BottomCard.satiety_bar(dragon))
-	care.add_child(UiKit.stat_bar("energy", dragon.energy / 100.0, "%s %d%%" % [I18n.t("ui.bio.energy"), dragon.energy]))
-	care.add_child(UiKit.stat_bar("health", dragon.health / 100.0, "%s %d%%" % [I18n.t("ui.bio.health"), dragon.health]))
+	for id: String in BioRules.MARKS:
+		care.add_child(UiKit.stat_bar(id, BioRules.value(id, dragon) / 100.0, BioRules.text(id, dragon), BioRules.MARKS[id]))
 	var xp: String = "XP %s / %s" % [I18n.number(dragon.xp), I18n.number(dragon.next_xp)] if dragon.next_xp > 0 else I18n.t("ui.dprof.level_max")
 	care.add_child(UiKit.stat_bar("xp", float(dragon.xp) / dragon.next_xp if dragon.next_xp > 0 else 1.0, xp))
 	if dragon.task != null and dragon.task.end_at > now:

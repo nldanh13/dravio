@@ -52,9 +52,18 @@ func _row(mail: MailState, now: int) -> Control:
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_child(UiKit.trimmed(UiKit.label(I18n.name_of(mail.title), "HeadingLabel"), 200))
 	var age: String = I18n.t("ui.mail.ago", {"t": I18n.ago(now - mail.created_at)})
+	var soon: bool = false
 	if mail.expires_at >= 0 and mail.claimed_at < 0:
-		age += " · " + I18n.t("ui.mail.expires", {"n": str(maxi(1, ceili((mail.expires_at - now) / 86400.0)))})
-	info.add_child(UiKit.trimmed(UiKit.label(age, "SoftLabel"), 200))
+		var days: int = MailRules.days_left(mail, now)
+		soon = days <= MailRules.SOON_DAYS
+		age += " · " + I18n.t("ui.mail.expires", {"n": str(days)})
+	var when: HBoxContainer = UiKit.row(8)
+	if soon:
+		when.add_child(Glyph.new("clock", Palette.HUNGER, 26))
+	var note: Label = UiKit.trimmed(UiKit.label(age, "NumberLabel" if soon else "SoftLabel"), 200)
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	when.add_child(note)
+	info.add_child(when)
 	var text: String = I18n.name_of(mail.body)
 	if not text.is_empty():
 		info.add_child(UiKit.paragraph(text, "SoftLabel"))

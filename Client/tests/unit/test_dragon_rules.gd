@@ -1,4 +1,21 @@
 extends TestCase
+
+
+func test_low_bars_say_what_they_cost() -> void:
+	var dragon: DragonState = DragonState.new()
+	dragon.satiety = 25
+	dragon.energy = 20
+	dragon.health = PveRules.MIN_HEALTH
+	for id: String in BioRules.MARKS:
+		equal(BioRules.note(id, dragon), "", id + " is still fine at the mark")
+	dragon.satiety = 24
+	check(BioRules.note("satiety", dragon).contains("50%"), "a hungry dragon works at half speed")
+	dragon.satiety = 9
+	equal(BioRules.note("satiety", dragon), I18n.t("ui.bio.starving"), "a starving dragon stops")
+	dragon.energy = 19
+	equal(BioRules.note("energy", dragon), I18n.t("ui.bio.tired"), "tired")
+
+
 ## Luật ấp, lai, kỹ năng, trang bị, chế tạo, túi, thư và Sách rồng, đối chiếu với số của máy chủ.
 
 const FIXTURE: String = "res://tests/fixtures/battle_reply.bin"

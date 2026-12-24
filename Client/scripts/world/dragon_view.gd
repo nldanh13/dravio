@@ -558,6 +558,11 @@ func _step_out(pace: float) -> void:
 func _finish(then: Callable) -> void:
 	_walk = null
 	_model.play(&"idle")
+	# Người bạn đang tìm tới có thể đã rời đảo giữa đường.
+	for bound: Variant in then.get_bound_arguments():
+		if not is_instance_valid(bound):
+			_wait()
+			return
 	then.call()
 
 
