@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Gia đình rồng quấn quýt nhau
+
+- Rồng con đi theo sau bố mẹ khi cả hai đang rảnh, cả nhà đi theo bước con nhỏ nhất. Con ở xa thì tự chạy về bên bố mẹ.
+- Bố mẹ, con, anh chị em và bạn đời nằm ngủ cạnh nhau.
+- Hai con cùng lứa đang rảnh thỉnh thoảng rượt đuổi rồi cùng nhảy mừng. Khi sang chào, rồng chọn phía còn trống nên bớt chồng lên nhau.
+- Chỉ để nhìn, không đổi chỉ số hay công việc.
+
 ## 24/12/2026 · Ảnh nhỏ đúng hình từng con rồng
 
 - Danh sách rồng, lai tạo, giúp việc, đội hình PvE, thám hiểm, cây gia đình và lúc nở dùng ảnh chụp từ chính con rồng ấy: đúng tuổi, hình tiến hóa và gen đã biết. Hai con cùng loài khác gen giờ phân biệt được bằng mắt.
