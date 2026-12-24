@@ -260,8 +260,11 @@ func _refresh_buildings() -> void:
 		var view: BuildingView = _buildings[building.id]
 		var def: Catalog.Building = Catalog.p1().building(building.type_id)
 		var label: String = I18n.name_of(def.name) if def != null else ""
-		view.set_label("%s · %s" % [label, I18n.t("ui.crew.pause")] if state.work_pauses.has(building.id) else label)
-		view.set_building(state.construction_job(building.id) != null)
+		var waits: bool = BuildRules.is_waiting_new(building, state)
+		if waits or state.work_pauses.has(building.id):
+			label = "%s · %s" % [label, I18n.t("ui.queue.waiting" if waits else "ui.crew.pause")]
+		view.set_label(label)
+		view.set_building(waits or state.construction_job(building.id) != null)
 		view.set_egg(building.type_id == IslandState.NEST and state.hatch_job() != null)
 		var ready_at: int = building.reaches_at((building.buffer_cap + 1) / 2, now)
 		var ready: bool = state.account.tutorial_done and ready_at >= 0 and ready_at <= now
@@ -507,7 +510,10 @@ func _start_placing(def: Catalog.Building) -> void:
 	if cell.x < 0:
 		_notice.say(I18n.t("ui.godot.no_room"))
 		return
-	_begin_placing(Site.new(def.footprint, func(at: Vector2i) -> bool: return Session.send(BuildRules.BUILD, "", BuildRules.build_payload(def, at))), cell)
+	# Thợ có thể rảnh hoặc bận trong lúc chọn chỗ, nên chọn lệnh lúc bấm.
+	_begin_placing(Site.new(def.footprint, func(at: Vector2i) -> bool:
+		var endpoint: String = BuildRules.QUEUE if BuildRules.can_queue_new(def, Session.state) else BuildRules.BUILD
+		return Session.send(endpoint, "", BuildRules.build_payload(def, at))), cell)
 	_card.show_placement(Art.building(def.id), I18n.name_of(def.name), _confirm_placing)
 
 

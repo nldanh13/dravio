@@ -47,8 +47,9 @@ static func items(state: IslandState, now: int) -> Array[Item]:
 			hungry.append(dragon.display_name(I18n.locale))
 	_add(out, Kind.FEED, hungry.size(), "", _list(hungry))
 	_add(out, Kind.HATCH_READY, HatchRules.ready_count(state, now))
-	if EvolutionRules.is_ready(state, now):
-		_add(out, Kind.EVOLVED, 1, state.evolution.dragon, state.dragon(state.evolution.dragon).display_name(I18n.locale))
+	var evolved: Array[EvolutionRules.Running] = EvolutionRules.finished(state, now)
+	if not evolved.is_empty():
+		_add(out, Kind.EVOLVED, evolved.size(), evolved[0].dragon, state.dragon(evolved[0].dragon).display_name(I18n.locale))
 	_add(out, Kind.QUEST, QuestRules.claimable_count(state))
 	# Bước hành trình đã nói cùng một việc thì không nhắc lại ở dòng riêng.
 	var step: Catalog.JourneyStep = JourneyRules.current(state)

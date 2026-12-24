@@ -308,6 +308,33 @@ internal static class ResearchTests
             reply = session.Handle(new IslandRequest());
             Require(reply.State.Builds.Orders.Count == 0 && reply.State.BuildJobCount == 0 && Total() == before - full + half,
                 "a step that cannot follow is paid back");
+
+            // A new building holds its ground while it waits, comes back in full, and is built once a builder is free.
+            s = reply.State;
+            Send(BuildQueue.QueueEndpoint, F);
+            before = Total();
+            int standing = s.Buildings.Count;
+            string kind = BuildingCatalog.P1.All.First(d => !d.Prebuilt && d.TypeId != ResearchCatalog.AcademyType && d.UnlockHq <= 10 &&
+                d.Footprint <= 3 && CatalogPresenter.Count(s, d.TypeId) < BuildingCatalog.MaxAt(d, 10) && CatalogPresenter.NextCost(s, d).Count > 0).TypeId;
+            string site = $"type={kind}&{FreeCell(s)}";
+            Send(BuildQueue.QueueEndpoint, null, $"type={kind}&x={farm.X}&y={farm.Y}", "CELL_OCCUPIED");
+            Send(BuildQueue.QueueEndpoint, null, $"type={BuildingCatalog.Hq}&{FreeCell(s)}", "FEATURE_LOCKED");
+            Send(BuildQueue.QueueEndpoint, null, site);
+            string fresh = s.Builds.Orders.Single().BuildingId;
+            Require(s.Building(fresh).Level == 0 && s.BuildJobOn(fresh) == null && Total() < before, "waits on its ground");
+            Send(IslandLayout.MoveEndpoint, F, $"x={s.Building(fresh).X}&y={s.Building(fresh).Y}", "CELL_OCCUPIED");
+            Send(BuildingPresenter.UpgradeEndpoint, fresh, error: "BUSY");
+            Send(BuildQueue.QueueEndpoint, fresh);
+            Send(BuildQueue.UnqueueEndpoint, fresh, "index=0");
+            Require(s.Building(fresh) == null && s.Buildings.Count == standing && s.Builds.Orders.Count == 0 && Total() == before, "taken out in full");
+            Send(BuildQueue.QueueEndpoint, null, site);
+            fresh = s.Builds.Orders.Single().BuildingId;
+            now = s.BuildJobOn(F).EndAt;
+            Reopen(false);
+            Require(reply.State.BuildJobOn(fresh)?.Kind == JobKind.Build, "a free builder starts it");
+            now = reply.State.BuildJobOn(fresh).EndAt;
+            reply = session.Handle(new IslandRequest());
+            Require(reply.State.Building(fresh).Level == 1, "built");
         }
         finally { session?.Dispose(); }
         Console.WriteLine("PASS build queue");
@@ -465,7 +492,7 @@ internal static class ResearchTests
         var playable = all.Where(t => t.Playable).Select(t => t.Id).ToHashSet();
         Require(playable.SetEquals(new[] { "TEC_001", "TEC_002", "TEC_003", "TEC_004", "TEC_008", "TEC_009", "TEC_010", "TEC_013", "TEC_022", "TEC_050",
             "TEC_005", "TEC_006", "TEC_007", "TEC_011", "TEC_012", "TEC_020", "TEC_016", "TEC_017", "TEC_018", "TEC_028", "TEC_037",
-            "TEC_015", "TEC_023", "TEC_051", "TEC_052", "TEC_014", "TEC_024", "TEC_034", "TEC_042" }),
+            "TEC_015", "TEC_023", "TEC_051", "TEC_052", "TEC_014", "TEC_024", "TEC_034", "TEC_042", "TEC_026", "TEC_027", "TEC_045" }),
             "nodes that change the game: " + string.Join(", ", playable));
         Require(!BuildingCatalog.P1.All.Any(d => d.TypeId == ResearchCatalog.AcademyType), "P1 building list is unchanged");
         // D12-Detail §3.2 example: 76.8 minutes, academy 9, older era = 66% off.

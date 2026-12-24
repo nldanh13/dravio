@@ -38,6 +38,8 @@ func _render(state: IslandState) -> void:
 		if def.prebuilt or not BuildRules.is_open(def, state):
 			continue
 		var error: String = BuildRules.build_error(def, state)
+		if BuildRules.can_queue_new(def, state):
+			error = ""
 		groups[0 if error.is_empty() else 2 if error == "HQ_LOCKED" or error == "MAX_OWNED" else 1].append(_card(def, error, state))
 	if RoadRules.is_open(state):
 		groups[1].append(_road_card(state))
@@ -114,6 +116,8 @@ func _card(def: Catalog.Building, error: String, state: IslandState) -> Control:
 	info.add_child(title)
 	var action: Button = UiKit.button(I18n.t("ui.catalog.build"), chosen.emit.bind(def))
 	action.disabled = not error.is_empty()
+	if BuildRules.can_queue_new(def, state):
+		action.text = I18n.t("ui.queue.add")
 	match error:
 		"MAX_OWNED":
 			info.add_child(UiKit.label(I18n.t("ui.catalog.built", {"a": str(owned), "b": str(def.max_instances)}), "SoftLabel"))

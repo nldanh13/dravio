@@ -3107,9 +3107,17 @@
   "Hiện tại",
   "Now"
  ],
- "ui.evo.other": [
-  "{name} đang tiến hóa. Mỗi lần chỉ một rồng.",
-  "{name} is evolving. Only one dragon at a time."
+ "ui.evo.queue_full": [
+  "Hàng chờ tiến hóa đã đủ {n} rồng.",
+  "The evolution queue already holds {n}."
+ ],
+ "ui.evo.queue_note": [
+  "Tài nguyên giữ sẵn. Tới lượt thì tự bắt đầu, kể cả lúc bạn vắng mặt. Bỏ khỏi hàng thì nhận lại đủ.",
+  "Resources are set aside. It starts by itself when its turn comes, even while you are away. Leaving the queue returns them in full."
+ ],
+ "ui.evo.queue_places": [
+  "Đang có rồng khác tiến hóa · hàng chờ {a}/{b}",
+  "Another dragon is evolving · queue {a}/{b}"
  ],
  "ui.evo.reached": [
   "Đã đạt",
@@ -3130,6 +3138,10 @@
  "ui.evo.time": [
   "Còn {t}",
   "{t} left"
+ ],
+ "ui.evo.waiting": [
+  "Đang chờ, lượt thứ {n}",
+  "Waiting, number {n} in line"
  ],
  "ui.exit.body": [
   "Việc đang chạy vẫn tiếp tục.",
@@ -3355,6 +3367,10 @@
   "đá cường hóa",
   "enhancement stones"
  ],
+ "ui.gear.stronger": [
+  "Hơn món đang mặc {n} ▲",
+  "{n} more than equipped ▲"
+ ],
  "ui.gear.title": [
   "Trang bị · {name}",
   "Gear · {name}"
@@ -3362,6 +3378,10 @@
  "ui.gear.unequip": [
   "Tháo",
   "Unequip"
+ ],
+ "ui.gear.weaker": [
+  "Kém món đang mặc {n} ▼",
+  "{n} less than equipped ▼"
  ],
  "ui.gear.worn_by": [
   "Đang mặc: {name}",
@@ -3580,8 +3600,8 @@
   "View family tree"
  ],
  "ui.gene.unknown_note": [
-  "Dấu ? là gen chưa biết. Phân tích gen để xem.",
-  "? marks an unknown gene. Study it to see the value."
+  "Khoảng số hoặc dấu ? là gen chưa biết rõ. Phân tích gen để xem đúng số.",
+  "A range or ? marks a gene that is not fully known. Study it to see the exact value."
  ],
  "ui.gene.vfx": [
   "Hiệu ứng",
@@ -3596,8 +3616,8 @@
   "Work"
  ],
  "ui.gene.young_note": [
-  "Rồng trưởng thành sẽ lộ tiềm năng chiến đấu. Muốn biết sớm thì phân tích gen.",
-  "A dragon shows its combat potential once grown. Study its genes to know sooner."
+  "Rồng trưởng thành sẽ lộ đúng số tiềm năng chiến đấu. Muốn biết sớm thì phân tích gen.",
+  "A dragon shows its exact combat potential once grown. Study its genes to know sooner."
  ],
  "ui.godot.ach.breed_eggs": [
   "Nhà gây giống",
@@ -5164,8 +5184,8 @@
   "Every builder is free."
  ],
  "ui.queue.empty": [
-  "Khi hết thợ, chọn công trình rồi bấm Xếp hàng. Thợ xong việc sẽ tự làm tiếp, kể cả lúc bạn vắng mặt.",
-  "When every builder is busy, pick a building and tap Queue. Builders carry on by themselves, even while you are away."
+  "Khi hết thợ, chọn công trình để nâng hoặc xây mới rồi bấm Xếp hàng. Thợ xong việc sẽ tự làm tiếp, kể cả lúc bạn vắng mặt.",
+  "When every builder is busy, pick an upgrade or a new building and tap Queue. Builders carry on by themselves, even while you are away."
  ],
  "ui.queue.held": [
   "Tài nguyên đã giữ sẵn. Bỏ khỏi hàng thì nhận lại đủ, kể cả các cấp sau của công trình đó.",
@@ -5811,6 +5831,10 @@
   "Tốc độ hồi năng lượng khi nghỉ",
   "Energy recovery at rest"
  ],
+ "ui.research.stat.evolution_queue_slots": [
+  "Chỗ trong hàng chờ tiến hóa",
+  "Places in the evolution queue"
+ ],
  "ui.research.stat.expedition_cargo": [
   "Hàng đoàn khai thác chở được",
   "Gathering team cargo"
@@ -5854,6 +5878,10 @@
  "ui.research.stat.hunger_decay": [
   "Tốc độ đói của rồng",
   "Dragon hunger rate"
+ ],
+ "ui.research.stat.potential_analysis": [
+  "Rồng trưởng thành lộ hết tiềm năng",
+  "Grown dragons show every potential"
  ],
  "ui.research.stat.production_buffer": [
   "Kho tạm của công trình",
@@ -7411,6 +7439,10 @@
   "Dự kiến mang về",
   "Expected haul"
  ],
+ "ui.world.filter_guarded": [
+  "Nơi có quái canh",
+  "Guarded places"
+ ],
  "ui.world.fixed": [
   "Đường bay và thời gian giữ nguyên sau khi gửi.",
   "Route and times are fixed once sent."
@@ -7591,6 +7623,10 @@
   "Đảo Hội Ngộ",
   "Gathering Isle"
  ],
+ "ui.world.near": [
+  "Phóng to",
+  "Zoom in"
+ ],
  "ui.world.needs_scan": [
   "Mỏ bậc {n} cần nghiên cứu {name}.",
   "Tier {n} sites need the {name} research."
@@ -7706,6 +7742,10 @@
  "ui.world.unknown_note": [
   "Gửi một rồng tới xem nơi này có gì. Tới nơi là vào bản đồ, rồng tự bay về.",
   "Send one dragon to see what is here. It goes on your map on arrival, then the dragon flies home."
+ ],
+ "ui.world.whole": [
+  "Toàn vùng",
+  "Whole map"
  ],
  "ui.world.work": [
   "Khai thác",

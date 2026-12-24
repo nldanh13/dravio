@@ -291,6 +291,11 @@ func test_first_evolution() -> void:
 	dragon.parent_ids = ["x", "y"]
 	equal(EvolutionRules.needs(dragon, assault, state)[-1].met, EvolutionRules.Met.UNKNOWN, "a bred dragon may be better")
 	check(EvolutionRules.can_start(dragon, assault, state), "the server decides")
+	dragon.known_genes["atk~"] = "4-8"
+	equal([EvolutionRules.needs(dragon, assault, state)[-1].met, GeneRules.value_text(dragon, "atk")], [EvolutionRules.Met.YES, "4–8"], "all of the range is enough")
+	dragon.known_genes["atk~"] = "1-5"
+	equal(EvolutionRules.needs(dragon, assault, state)[-1].met, EvolutionRules.Met.UNKNOWN, "it may be enough")
+	check(GeneRules.unknown(dragon).has("atk"), "a range can still be studied")
 	dragon.known_genes["atk"] = "3"
 	check(not EvolutionRules.can_start(dragon, assault, state), "now it is known")
 	dragon.level = 14
@@ -304,8 +309,15 @@ func test_first_evolution() -> void:
 	state.evolution = EvolutionRules.Running.new()
 	state.evolution.dragon = "a"
 	state.evolution.end_at = 100
-	check(not EvolutionRules.is_ready(state, 99) and EvolutionRules.is_ready(state, 100), "ready on time")
-	equal([TodoRules.next_at(state, 50), EvolutionRules.can_start(dragon, guardian, state)], [100, false], "one at a time")
+	check(EvolutionRules.finished(state, 99).is_empty() and EvolutionRules.finished(state, 100).size() == 1, "ready on time")
+	equal([TodoRules.next_at(state, 50), EvolutionRules.can_start(dragon, guardian, state)], [100, true], "it can wait in line")
+	var order: EvolutionRules.Running = EvolutionRules.Running.new()
+	order.dragon = dragon.id
+	state.evolution_queue.append(order)
+	equal([EvolutionRules.place_of(dragon, state), EvolutionRules.can_start(dragon, guardian, state)], [0, false], "one place in line")
+	state.research.levels["TEC_027"] = 1
+	equal(EvolutionRules.queue_capacity(state), 2)
+	state.evolution_queue.clear()
 	state.evolution = null
 	dragon.form = guardian.id
 	equal([EvolutionRules.level_cap(dragon) - plain, EvolutionRules.attempts_left(dragon)], [2, 2])

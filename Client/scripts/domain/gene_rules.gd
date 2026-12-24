@@ -5,8 +5,12 @@ extends RefCounted
 
 const STUDY: String = "dragon.analyze_gene"
 const LEVEL: String = "gene_analysis_level"
+## Nghiên cứu cho rồng trưởng thành lộ hết tám tiềm năng.
+const ALL: String = "potential_analysis"
 ## Đứng sau mã gen ngoại hình: gen lặn mà nó che.
 const HIDDEN: String = ":2"
+## Đứng sau mã tiềm năng: khoảng ước lượng thấy từ lúc nở.
+const RANGE: String = "~"
 ## Bốn tiềm năng đầu dùng khi chiến đấu, bốn cái sau khi làm việc.
 const COMBAT: int = 4
 const FOOD: int = 200
@@ -30,6 +34,21 @@ static func potentials() -> PackedStringArray:
 static func value(dragon: DragonState, gene: String) -> int:
 	var known: String = dragon.known_genes.get(gene, "")
 	return known.to_int() if known.is_valid_int() else -1
+
+
+## Khoảng chứa giá trị khi mới chỉ biết ước lượng; rỗng nếu không biết gì.
+static func hint(dragon: DragonState, gene: String) -> PackedInt32Array:
+	var parts: PackedStringArray = (dragon.known_genes.get(gene + RANGE, "") as String).split("-")
+	return PackedInt32Array([parts[0].to_int(), parts[1].to_int()]) if parts.size() == 2 else PackedInt32Array()
+
+
+## Số đã biết, khoảng ước lượng, hoặc dấu hỏi.
+static func value_text(dragon: DragonState, gene: String) -> String:
+	var known: int = value(dragon, gene)
+	if known >= 0:
+		return str(known)
+	var ends: PackedInt32Array = hint(dragon, gene)
+	return "?" if ends.is_empty() else "%d–%d" % [ends[0], ends[1]]
 
 
 static func stars(points: int) -> int:

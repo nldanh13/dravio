@@ -26,6 +26,12 @@ static func build_error(def: Catalog.Building, state: IslandState) -> String:
 	return _affordable(def.build_cost(owned), state)
 
 
+## Đủ mọi điều kiện, chỉ thiếu thợ rảnh: xếp hàng, thợ xong việc sẽ xây.
+static func can_queue_new(def: Catalog.Building, state: IslandState) -> bool:
+	return has_queue(state) and state.build_orders.size() < queue_capacity(state) and build_error(def, state) == "NO_BUILDER" and \
+		_payable(def.build_cost(state.count_of_type(def.id)), state).is_empty()
+
+
 ## Học viện chỉ xây được khi máy chủ mở nghiên cứu.
 static func is_open(def: Catalog.Building, state: IslandState) -> bool:
 	return def.id != ResearchCatalog.ACADEMY or state.research.enabled
@@ -46,6 +52,11 @@ static func upgrade_error(building: BuildingState, state: IslandState) -> String
 ## Hàng chờ xây mở cùng nghiên cứu.
 static func has_queue(state: IslandState) -> bool:
 	return state.research.enabled and state.account.tutorial_done
+
+
+## Đã giữ đất nhưng chưa có thợ nào bắt đầu xây.
+static func is_waiting_new(building: BuildingState, state: IslandState) -> bool:
+	return building.level == 0 and state.construction_job(building.id) == null and waiting(building.id, state) > 0
 
 
 static func queue_capacity(state: IslandState) -> int:

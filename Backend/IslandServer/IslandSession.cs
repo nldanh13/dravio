@@ -103,6 +103,7 @@ namespace Dravio.IslandServer
                 _island.Feeding.Advance(_island); // before the helpers, so nobody works hungry with food in store
                 _island.Work.Advance(_island, at);
                 _island.Builds.Advance(_island, at); // after research, so a speed bonus finished now counts
+                _island.Evolution.Advance(_island, at);
                 researched = true;
             }
             Settle(engine, _now, settled);
@@ -131,6 +132,7 @@ namespace Dravio.IslandServer
             changed |= _island.Genome.Advance(_island, _now);
             changed |= _island.Work.Advance(_island, _now); // after dragons are home
             changed |= _island.Builds.Advance(_island, _now);
+            changed |= _island.Evolution.Advance(_island, _now);
             if (changed) _island.NotifyChanged();
             bool write = _first || changed || _now - _saved >= 60;
             _first = false;
@@ -278,7 +280,7 @@ namespace Dravio.IslandServer
         long NextStart()
         {
             long next = 0;
-            foreach (long at in new[] { _island.Research.NextEnd(), _island.Builds.NextEnd(_island), _island.Specs.NextEnd(_island), _island.Work.NextEnd(_island), _island.Feeding.NextEnd(_island), _island.Wild.NextEnd(), _island.Land.EndAt })
+            foreach (long at in new[] { _island.Research.NextEnd(), _island.Builds.NextEnd(_island), _island.Specs.NextEnd(_island), _island.Work.NextEnd(_island), _island.Feeding.NextEnd(_island), _island.Wild.NextEnd(), _island.Land.EndAt, _island.Evolution.NextEnd() })
                 if (at != 0 && (next == 0 || at < next)) next = at;
             return next;
         }
