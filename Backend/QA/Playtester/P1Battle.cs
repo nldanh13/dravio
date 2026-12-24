@@ -15,12 +15,13 @@ internal static class P1Battle
         long now = DateTimeOffset.UtcNow.AddDays(-3).ToUnixTimeSeconds();
         using var session = new IslandSession(directory, () => now, expeditions: false, survival: false,
             research: false, decorations: false, genetics: false, story: false, evolution: false, achievements: false,
-            events: false, forge: false, scrolls: false, weekly: false, festivals: false, layouts: false);
+            events: false, forge: false, scrolls: false, weekly: false, festivals: false, layouts: false, mastery: false);
         var current = session.Handle(new IslandRequest());
         var state = current.State;
         if (state.World.Enabled || state.Core.Enabled || state.Research.Enabled || state.Decor.Enabled ||
             state.Genome.Enabled || state.StoryEnabled || state.Evolution.Enabled || state.AchievementsEnabled ||
-            state.EventsEnabled || state.Forge.Enabled || state.ScrollsEnabled || state.MoreWeekly || state.Festival.Enabled || state.Layouts.Enabled)
+            state.EventsEnabled || state.Forge.Enabled || state.ScrollsEnabled || state.MoreWeekly ||
+            state.Festival.Enabled || state.Layouts.Enabled || state.Mastery.Enabled)
             throw new InvalidOperationException("P1 battle setup inherited an optional feature.");
         foreach (var step in TutorialPresenter.Steps)
         {

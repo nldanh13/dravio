@@ -208,7 +208,7 @@ func pick_dragon(title: String, dragons: Array[DragonState], block: Callable, ac
 			pick.disabled = not reason.is_empty()
 			list.add_child(pick)
 		var scroll: ScrollContainer = keep_scroll("pick_dragon", list)
-		scroll.custom_minimum_size.y = 340
+		scroll.custom_minimum_size.y = mini(340, dragons.size() * 100)
 		column.add_child(scroll)
 		var cancel: Button = UiKit.button(I18n.t("ui.btn.cancel"), close_dialog)
 		cancel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

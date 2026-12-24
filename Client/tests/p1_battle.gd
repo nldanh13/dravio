@@ -11,7 +11,7 @@ func _pve() -> void:
 		or state.decor_enabled or state.genome_enabled or state.story_enabled
 		or state.evolution_enabled or state.achievements_enabled
 		or state.events_enabled or state.forge_enabled or state.scrolls_enabled
-		or state.more_weekly or state.festival.enabled or state.layouts_enabled):
+		or state.more_weekly or state.festival.enabled or state.layouts_enabled or state.mastery_enabled):
 		_fail("Optional feature enabled in P1 battle or replay")
 		return
 	await _wait(0.6)

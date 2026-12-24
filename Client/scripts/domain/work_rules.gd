@@ -24,6 +24,11 @@ static func is_open(building: BuildingState, state: IslandState) -> bool:
 	return state.account.tutorial_done and building.is_producer() and not Catalog.p1().building(building.type_id).produces.is_empty()
 
 
+## Đang giúp ở một công trình trên đảo thì gọi về được ngay.
+static func can_recall(dragon: DragonState) -> bool:
+	return dragon.task != null and (dragon.task.kind == KIND or dragon.task.kind == BUILD_KIND)
+
+
 static func is_waiting(task: DragonState.Task) -> bool:
 	return task.kind == KIND and task.end_at == WAITING
 

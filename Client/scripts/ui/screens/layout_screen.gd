@@ -55,7 +55,10 @@ func _card(slot: int, state: IslandState, waiting: bool) -> Control:
 	var act: Button = UiKit.flexible(_named(UiKit.button(I18n.t("ui.layout.use"), _ask_use.bind(slot)), slot))
 	act.disabled = waiting
 	info.add_child(act)
-	info.add_child(UiKit.flexible(_named(UiKit.button(I18n.t("ui.layout.replace"), _ask_replace.bind(slot)), slot)))
+	var change: HBoxContainer = UiKit.row(8)
+	change.add_child(UiKit.flexible(_named(UiKit.button(I18n.t("ui.layout.edit"), Router.open.bind("layout_edit", {"slot": slot})), slot), 80))
+	change.add_child(UiKit.flexible(_named(UiKit.button(I18n.t("ui.layout.replace"), _ask_replace.bind(slot)), slot), 100))
+	info.add_child(change)
 	return card
 
 
