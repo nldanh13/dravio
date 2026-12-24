@@ -211,6 +211,8 @@ func _detail(side: VBoxContainer, state: IslandState, tech: ResearchCatalog.Tech
 		line.add_child(UiKit.paragraph(I18n.t("ui.research.stat." + effect.stat), "SoftLabel"))
 		line.add_child(UiKit.label(after if plan.level == 0 else "%s → %s" % [now, after], "NumberLabel"))
 		info.add_child(line)
+	if I18n.has_key("ui.research.note." + tech.id):
+		info.add_child(UiKit.paragraph(I18n.t("ui.research.note." + tech.id), "SoftLabel"))
 	for id: String in tech.prerequisites:
 		info.add_child(_prerequisite(id, tech.prerequisites[id], state))
 	side.add_child(keep_scroll("detail_" + tech.id, info))

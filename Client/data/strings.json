@@ -5371,6 +5371,10 @@
   "Máy chủ này chưa mở bản đồ quần đảo.",
   "This server has no archipelago map yet."
  ],
+ "ui.research.note.TEC_011": [
+  "Cấp 1 mở khai thác các mỏ từ bậc 4, gồm mỏ tinh thể.",
+  "Level 1 opens sites of tier 4 and up, crystal included."
+ ],
  "ui.research.open": [
   "Nghiên cứu",
   "Research"
