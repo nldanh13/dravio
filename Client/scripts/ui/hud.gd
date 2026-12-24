@@ -168,7 +168,20 @@ func _build_top() -> void:
 		cell.tooltip_text = I18n.t("res." + id)
 		_cells[id] = cell
 		cells.add_child(cell)
-	line.add_child(_strip(cells))
+	var strip: PanelContainer = _strip(cells)
+	var ledger: Button = UiKit.button("", Router.open.bind("ledger"), "GhostButton")
+	ledger.accessibility_name = I18n.t("ui.ledger.title")
+	ledger.custom_minimum_size = Vector2(0, 68)
+	ledger.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	strip.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	strip.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	strip.grow_vertical = Control.GROW_DIRECTION_BOTH
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fit: Callable = func() -> void: ledger.custom_minimum_size.x = strip.get_combined_minimum_size().x
+	strip.minimum_size_changed.connect(fit)
+	ledger.ready.connect(fit)
+	ledger.add_child(strip)
+	line.add_child(ledger)
 	_builders = UiKit.label("", "NumberLabel")
 	_builder_strip = _strip(_builders)
 	line.add_child(_builder_strip)

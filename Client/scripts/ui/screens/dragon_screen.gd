@@ -101,9 +101,33 @@ func draw_portrait(side: VBoxContainer, dragon: DragonState) -> void:
 		if _stage != null:
 			_stage.free()
 		_stage = DragonStage.new(dragon)
-	side.add_child(_stage)
+	var frame: MarginContainer = MarginContainer.new()
+	frame.add_child(_stage)
+	frame.add_child(_step_buttons(dragon))
+	side.add_child(frame)
 	side.add_child(UiKit.traits(dragon.element, dragon.rarity))
 	side.add_child(UiKit.trimmed(UiKit.label("%s · %s" % [I18n.t("ui.hud.level", {"n": str(dragon.level)}), I18n.t(dragon.age_key())], "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER)))
+
+
+## Hai nút ‹ › ở hai mép khung để xem con trước, con sau trong cùng đàn mà không phải ra danh sách.
+func _step_buttons(dragon: DragonState) -> HBoxContainer:
+	var line: HBoxContainer = UiKit.row(0)
+	var state: IslandState = Session.state
+	var herd: Array[DragonState] = state.dragons if state.dragon(dragon.id) != null else state.preserved
+	if herd.size() > 1:
+		var place: int = herd.find(dragon)
+		line.add_child(_step_button("back", herd[posmod(place - 1, herd.size())]))
+		line.add_child(UiKit.spacer())
+		line.add_child(_step_button("next", herd[(place + 1) % herd.size()]))
+	return line
+
+
+func _step_button(kind: String, other: DragonState) -> Button:
+	var node: Button = UiKit.glyph_button(kind, "ui.btn.view", _show_other.bind(other.id, _tab))
+	node.custom_minimum_size.x = 64
+	node.accessibility_name = other.display_name(I18n.locale)
+	node.size_flags_vertical = Control.SIZE_SHRINK_END
+	return node
 
 
 # ── Tổng quan ───────────────────────────────────────────────────────────────
@@ -140,6 +164,12 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 			fact.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			stats.add_child(fact)
 		content.add_child(_filling(stats))
+	if dragon.age != DragonState.Age.ADULT and dragon.stats == null and active:
+		var growth: VBoxContainer = UiKit.column(6)
+		if dragon.age == DragonState.Age.BABY:
+			growth.add_child(UiKit.paragraph(I18n.t("ui.growth.early"), "SoftLabel"))
+		growth.add_child(UiKit.paragraph(I18n.t("ui.growth.well_fed"), "NumberLabel"))
+		content.add_child(UiKit.panel("CardPanel", growth))
 	main.add_child(keep_scroll("overview", content))
 	var actions: HBoxContainer = UiKit.row()
 	actions.alignment = BoxContainer.ALIGNMENT_END
@@ -279,9 +309,9 @@ func _relatives(ids: PackedStringArray, state: IslandState) -> Control:
 	return flow
 
 
-func _show_other(id: String) -> void:
+func _show_other(id: String, tab: String = "genes") -> void:
 	args = {"id": id}
-	_tab = "genes"
+	_tab = tab
 	_skills = DragonSkillsTab.new(self, "")
 	_gear = DragonGearTab.new(self)
 	render()
