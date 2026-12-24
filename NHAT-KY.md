@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Tìm và lọc đàn rồng
+
+- Màn Rồng có nút kính lúp: tìm theo tên, loài hoặc nguyên tố (gõ không dấu cũng ra), xếp theo cấp, độ hiếm, mới nhất hoặc cần chăm trước, lọc theo nguyên tố, trạng thái và tuổi (S30). Lựa chọn giữ tới khi tắt game.
+- Hồ sơ rồng lật ‹ › theo đúng thứ tự đang xem. Thẻ rồng báo một việc đáng chú ý nhất: đói, kiệt sức, đang tiến hóa, đi xa hoặc bận.
+- Đàn đông chỉ dựng 50 thẻ mỗi lượt, bấm để xem thêm.
+- Chưa có: rồng yêu thích, vì máy chủ chưa lưu dấu này.
+
 ## 24/12/2026 · Cài đặt hiệu năng và giấy phép
 
 - Cài đặt chia thành năm tab: Âm thanh, Hiển thị, Trợ năng, Ngôn ngữ, Hỗ trợ (S55).

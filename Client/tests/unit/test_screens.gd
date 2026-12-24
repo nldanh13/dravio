@@ -144,6 +144,21 @@ func _check_evolution() -> void:
 	state.evolution_enabled = false
 
 
+## Hộp tìm và lọc, rồi danh sách khi không con nào khớp.
+func _check_filter() -> void:
+	var list: DragonListScreen = DragonListScreen.new()
+	_host.add_child(list)
+	list.open_dialog(list._draw_filter)
+	_check_window(list, "herd filter")
+	check(list._dialog.get_child(1).get_combined_minimum_size().x <= 1240.0, "the filter box is too wide")
+	DragonListScreen._filter.query = "zzz"
+	list.close_dialog()
+	_check_window(list, "herd without a match")
+	list._clear_filter()
+	equal(DragonListScreen._filter.count(), 0)
+	list.free()
+
+
 func _check_every_screen() -> void:
 	for locale: String in I18n.LOCALES:
 		I18n.set_language(locale)
@@ -151,6 +166,7 @@ func _check_every_screen() -> void:
 				BagScreen.new(), CodexScreen.new(), HatchScreen.new(), BreedScreen.new(), CraftScreen.new(), MailScreen.new(), DragonListScreen.new(), LeaderScreen.new()] as Array[GameWindow]:
 			_check_screen(screen, {})
 		_check_evolution()
+		_check_filter()
 		for tab: String in QuestScreen.TABS:
 			var quests: QuestScreen = QuestScreen.new()
 			quests._tab = tab

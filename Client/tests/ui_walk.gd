@@ -58,6 +58,11 @@ func _ready() -> void:
 		Router.clear()
 		await _wait(0.3)
 		await _scrolls()
+	elif args.size() > 0 and args[0] == "herd":
+		await _wait(1.0)
+		Router.clear()
+		await _wait(0.3)
+		await _herd()
 	elif args.size() > 0 and args[0] == "grow":
 		await _wait(1.0)
 		Router.clear()
@@ -1161,6 +1166,40 @@ func _ruin() -> void:
 
 
 ## Xúc tác tăng trưởng trên bản lưu gieo sẵn: dùng một cái từ túi, một cái từ hồ sơ rồng.
+## Tìm và lọc trong một đàn đông, rồi lật hồ sơ theo đúng thứ tự vừa lọc.
+func _herd() -> void:
+	Router.open("dragons")
+	await _wait(0.5)
+	await _shot("herd_list")
+	await _press_named(I18n.t("ui.dlist.find"))
+	await _wait(0.3)
+	await _press(I18n.t("ui.dlist.sort.rarity"))
+	await _press(I18n.t("ui.dlist.state.idle"))
+	await _wait(0.3)
+	await _shot("herd_filter")
+	var filter: HerdRules.Filter = DragonListScreen._filter
+	var found: Array[DragonState] = HerdRules.view(Session.state.dragons, filter)
+	if filter.sort != "rarity" or found.is_empty() or found.size() == Session.state.dragons.size():
+		_fail("The filter was not applied")
+	await _press(I18n.t("ui.dlist.show", {"n": str(found.size())}))
+	await _wait(0.3)
+	await _shot("herd_filtered")
+	await _press_named(found[0].display_name(I18n.locale))
+	await _wait(0.6)
+	var profile: DragonScreen = _find(func(node: Node) -> bool: return node is DragonScreen)
+	var next: Button = _find(func(node: Node) -> bool: return node is Button and profile.is_ancestor_of(node) and (node as Button).accessibility_name == found[1].display_name(I18n.locale))
+	await _tap(next.get_global_rect().get_center())
+	await _wait(0.4)
+	if profile.dragon_id() != found[1].id:
+		_fail("The arrow did not follow the filtered order")
+	await _shot("herd_next")
+	Router.back()
+	await _wait(0.2)
+	await _press(I18n.t("ui.dlist.clear"))
+	filter.sort = "level"
+	Router.clear()
+
+
 func _grow() -> void:
 	var young: DragonState = BagRules.growing(Session.state)[0]
 	var before: int = young.grows_at
