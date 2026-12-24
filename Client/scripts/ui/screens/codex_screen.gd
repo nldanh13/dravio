@@ -1,10 +1,13 @@
 class_name CodexScreen
 extends GameWindow
 ## Sách rồng: loài xếp theo họ, chi tiết bên phải. Loài chưa gặp chỉ hiện bóng "???".
+## Tab Tiến hóa xếp các hình của từng loài đã gặp; hình chưa đạt thì mờ.
 
 const COLUMNS: int = 5
 
+var _tab: String = "species"
 var _picked: String = ""
+var _form: String = ""
 ## Rỗng là mọi họ, mọi nguyên tố.
 var _family: String = ""
 var _element: String = ""
@@ -15,11 +18,20 @@ func _init() -> void:
 
 
 func _chip_text() -> String:
+	if _tab == "forms":
+		return "%d/%d" % [CodexRules.forms_count(Session.state), Catalog.p1().evolutions.size()]
 	return "%d/%d" % [CodexRules.opened_count(Session.state), Catalog.p1().species_list.size()]
 
 
 func _render(state: IslandState) -> void:
 	UiKit.clear(body)
+	if CodexRules.has_forms(state):
+		body.add_child(UiKit.tabs(["species", "forms"], [I18n.t("ui.codex.tab.species"), I18n.t("ui.codex.tab.forms")], _tab, _set_tab, 200))
+	else:
+		_tab = "species"
+	if _tab == "forms":
+		_render_forms(state)
+		return
 	var columns: HBoxContainer = UiKit.row(20)
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(columns)
@@ -159,4 +171,95 @@ func _next_element() -> void:
 
 func _pick(id: String) -> void:
 	_picked = id
+	render()
+
+
+func _set_tab(tab: String) -> void:
+	_tab = tab
+	render()
+
+
+# ── Hình tiến hóa ───────────────────────────────────────────────────────────
+
+func _render_forms(state: IslandState) -> void:
+	var columns: HBoxContainer = UiKit.row(20)
+	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(columns)
+	var list: VBoxContainer = UiKit.column()
+	var unmet: int = 0
+	for species: Catalog.Species in Catalog.p1().species_list:
+		if CodexRules.status(species.id, state) == CodexRules.Status.UNKNOWN:
+			unmet += 1
+			continue
+		var branches: Array[Catalog.Evolution] = EvolutionRules.branches(species.id)
+		if _form.is_empty():
+			_form = branches[0].id
+		var line: HBoxContainer = UiKit.row(10)
+		line.add_child(UiKit.portrait(species.id, species.rarity, 72))
+		for node: Catalog.Evolution in branches:
+			line.add_child(_form_cell(node, state))
+		list.add_child(UiKit.section(I18n.name_of(species.name), "%d/%d" % [branches.filter(func(node: Catalog.Evolution) -> bool: return CodexRules.is_reached(node.id, state)).size(), branches.size()]))
+		list.add_child(line)
+	if unmet > 0:
+		list.add_child(UiKit.centred(I18n.t("ui.codex.forms.unmet", {"n": str(unmet)}), "SoftLabel"))
+	columns.add_child(UiKit.share(keep_scroll("forms", list), 60))
+	var side: VBoxContainer = UiKit.column(8)
+	columns.add_child(UiKit.share(UiKit.panel("CardPanel", side), 40))
+	_form_detail(side, Catalog.p1().evolution(_form), state)
+
+
+func _form_cell(node: Catalog.Evolution, state: IslandState) -> Control:
+	var reached: bool = CodexRules.is_reached(node.id, state)
+	var line: HBoxContainer = UiKit.row(10)
+	line.add_child(_form_art(node, reached, 64))
+	var words: VBoxContainer = UiKit.column(0)
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_child(UiKit.paragraph(EvolutionRules.name_of(node.id), "NumberLabel", 100))
+	words.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.evo.branch." + node.branch), "SoftLabel")))
+	line.add_child(words)
+	var cell: Button = UiKit.cell(line, _pick_form.bind(node.id), node.id == _form, 8)
+	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cell.accessibility_name = EvolutionRules.name_of(node.id)
+	return cell
+
+
+## Ảnh chụp model của hình đã đạt; hình chưa đạt là ảnh loài mờ đi.
+static func _form_art(node: Catalog.Evolution, reached: bool, size: float) -> TextureRect:
+	if not reached:
+		var shadow: TextureRect = UiKit.image(Art.species(node.species_id), size)
+		shadow.modulate = Color(0.6, 0.55, 0.5, 0.45)
+		return shadow
+	var species: Catalog.Species = Catalog.p1().species(node.species_id)
+	var model: DragonState = DragonState.new()
+	model.species_id = species.id
+	model.element = species.element
+	model.rarity = species.rarity
+	model.age = DragonState.Age.ADULT
+	model.form = node.id
+	return Portraits.image(model, size)
+
+
+func _form_detail(side: VBoxContainer, node: Catalog.Evolution, state: IslandState) -> void:
+	var reached: bool = CodexRules.is_reached(node.id, state)
+	var info: VBoxContainer = UiKit.column(8)
+	var art: TextureRect = _form_art(node, reached, 130)
+	art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	info.add_child(art)
+	info.add_child(UiKit.centred(EvolutionRules.name_of(node.id), "HeadingLabel"))
+	var bearers: Array[DragonState] = CodexRules.bearers(node.id, state)
+	var note: String = I18n.t("ui.codex.count", {"n": str(bearers.size())}) if not bearers.is_empty() else I18n.t("ui.codex.forms.before" if reached else "ui.codex.forms.locked")
+	info.add_child(UiKit.centred(note, "NumberLabel"))
+	if not reached:
+		info.add_child(UiKit.centred(I18n.t("ui.codex.forms.how", {"name": I18n.name_of(Catalog.p1().species(node.species_id).name)}), "SoftLabel"))
+	info.add_child(DragonEvolveTab.gains(node))
+	side.add_child(keep_scroll("form", info))
+	if not bearers.is_empty():
+		side.add_child(UiKit.button(I18n.t("ui.codex.view_dragons"), Router.open.bind("dragon", {"id": bearers[0].id})))
+	elif not reached and CodexRules.status(node.species_id, state) == CodexRules.Status.OWNED:
+		side.add_child(UiKit.button(I18n.t("ui.codex.view_dragons"), Router.open.bind("dragons", {"species": node.species_id})))
+
+
+func _pick_form(id: String) -> void:
+	_form = id
 	render()

@@ -262,6 +262,14 @@ func test_every_choice_can_be_picked() -> void:
 	for species: Catalog.Species in Catalog.p1().species_list:
 		codex._pick(species.id)
 		_check_window(codex, "codex " + species.id)
+	Session.state.evolution_enabled = true
+	Session.state.codex_forms["EVO_001"] = true
+	codex._set_tab("forms")
+	for node: Catalog.Evolution in Catalog.p1().evolutions.slice(0, 6):
+		codex._pick_form(node.id)
+		_check_window(codex, "codex form " + node.id)
+	Session.state.codex_forms.clear()
+	Session.state.evolution_enabled = false
 	var profile: DragonScreen = DragonScreen.new()
 	profile.args = {"id": "DRG_A4", "tab": "gear"}
 	_host.add_child(profile)
@@ -337,6 +345,10 @@ func test_an_unknown_species_stays_secret() -> void:
 	_host.add_child(codex)
 	codex._pick("DRG_030")
 	var texts: PackedStringArray = _texts(codex)
+	Session.state.evolution_enabled = true
+	codex._set_tab("forms")
+	texts.append_array(_texts(codex))
+	Session.state.evolution_enabled = false
 	for species: Catalog.Species in Catalog.p1().species_list:
 		if CodexRules.status(species.id, Session.state) == CodexRules.Status.UNKNOWN:
 			for text: String in texts:

@@ -1733,6 +1733,7 @@ internal static class WorkforceTests
         string For(string id) => "node=" + Evolution.Nodes.First(n => n.SpeciesId == p.S.Dragon(id).SpeciesId && Genome.Of(p.S.Dragon(id), n.Locus) >= n.Least).Id;
         void Queue(string id, string error = null) => p.Send(Evolution.QueueEndpoint, id, For(id), error);
         foreach (string id in new[] { "a", "b" }) p.S.Dragon(id).Form = null;
+        p.S.Evolution.Reached.Clear();
         foreach (var d in p.S.Dragons.Where(d => d.Form == null)) (d.Level, d.Age) = (20, AgeStage.Adult);
         var three = p.S.Dragons.Where(d => d.Form == null && d.Growth != null).Take(3).Select(d => d.Id).ToArray();
         var (x, y, z) = (three[0], three[1], three[2]);
@@ -1843,6 +1844,13 @@ internal static class WorkforceTests
         Require(p.S.Dragon("a").Form == node.Id, "saved");
         var view = IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S));
         Require(view.Evolution.Enabled && !view.StoryEnabled && view.Dragon("a").Form == node.Id, "reaches the player");
+        Require(Save(p.S)[4] == 19 && view.Evolution.Reached.Contains(node.Id), "the living dragon is record enough");
+        p.S.Dragon("a").Form = null; // as if it had been released
+        save = Save(p.S);
+        Require(save[4] == 32 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v32");
+        p.Reopen();
+        view = IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S));
+        Require(view.Evolution.Reached.Single() == node.Id, "the book remembers");
         Line(p);
     }
 

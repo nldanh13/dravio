@@ -2115,6 +2115,22 @@
   "Họ: {f}",
   "Family: {f}"
  ],
+ "ui.codex.forms.before": [
+  "Từng có trên đảo",
+  "Once lived on your island"
+ ],
+ "ui.codex.forms.how": [
+  "Cho {name} tiến hóa theo nhánh này trong hồ sơ của nó",
+  "Evolve a {name} along this branch in its profile"
+ ],
+ "ui.codex.forms.locked": [
+  "Chưa đạt",
+  "Not reached yet"
+ ],
+ "ui.codex.forms.unmet": [
+  "Còn {n} loài bạn chưa gặp",
+  "{n} species you have not met yet"
+ ],
  "ui.codex.hint": [
   "Gợi ý: {w}",
   "Hint: {w}"
@@ -2154,6 +2170,14 @@
  "ui.codex.state.seen": [
   "Đã thấy",
   "Seen"
+ ],
+ "ui.codex.tab.forms": [
+  "Tiến hóa",
+  "Evolution"
+ ],
+ "ui.codex.tab.species": [
+  "Loài",
+  "Species"
  ],
  "ui.codex.title": [
   "Sách rồng",
