@@ -4,6 +4,7 @@ extends GameWindow
 
 const COLUMNS: int = 4
 const SOURCES_SHOWN: int = 3
+const MADE_SHOWN: int = 4
 
 var _tab: String = "all"
 var _picked: String = ""
@@ -16,6 +17,17 @@ var _young: String = ""
 
 func _init() -> void:
 	super("ui.bag.title")
+
+
+## Mở từ thẻ công trình đang xây thì vào thẳng hộp tăng tốc cho đúng việc đó.
+func _ready() -> void:
+	super()
+	for job: JobState in BagRules.speedup_targets(Session.state, Session.server_now()):
+		var item: Catalog.Item = BagRules.best_speedup(job, Session.state, Session.server_now())
+		if job.id == args.get("job", "") and item != null:
+			_picked = item.id
+			render()
+			_open_speedup(item, job)
 
 
 func _render(state: IslandState) -> void:
@@ -99,9 +111,14 @@ func _detail(side: VBoxContainer, state: IslandState, item: Catalog.Item) -> voi
 	if not sources.is_empty():
 		info.add_child(UiKit.label(I18n.t("ui.bag.sources"), "HeadingLabel"))
 		for i: int in mini(SOURCES_SHOWN, sources.size()):
-			info.add_child(UiKit.label(I18n.t("ui.bag.src." + sources[i].kind, {"n": str(sources[i].stage)}), "SoftLabel"))
+			info.add_child(source_row(sources[i], item, state))
 		if sources.size() > SOURCES_SHOWN:
 			info.add_child(UiKit.label(I18n.t("ui.bag.more_sources", {"n": str(sources.size() - SOURCES_SHOWN)}), "SoftLabel"))
+	var made: PackedStringArray = BagRules.made_from(item.id, state)
+	if not made.is_empty():
+		info.add_child(UiKit.label(I18n.t("ui.bag.made"), "HeadingLabel"))
+		var names: String = " · ".join(made.slice(0, MADE_SHOWN))
+		info.add_child(UiKit.paragraph(names if made.size() <= MADE_SHOWN else "%s · %s" % [names, I18n.t("ui.bag.more_made", {"n": str(made.size() - MADE_SHOWN)})], "SoftLabel"))
 	side.add_child(keep_scroll("item", info))
 	match item.action:
 		"job.speedup":
@@ -132,6 +149,16 @@ func _detail(side: VBoxContainer, state: IslandState, item: Catalog.Item) -> voi
 			side.add_child(UiKit.paragraph(I18n.t("ui.godot.item_later"), "SoftLabel"))
 
 
+## Một nguồn kiếm và nút dẫn tới đó.
+static func source_row(source: Catalog.ItemSource, item: Catalog.Item, state: IslandState) -> Control:
+	var line: HBoxContainer = UiKit.row(10)
+	line.add_child(UiKit.paragraph(I18n.t("ui.bag.src." + source.kind, {"n": str(source.stage)}), "SoftLabel", 100))
+	var place: BagRules.Place = BagRules.place(source, item, state)
+	if place != null:
+		line.add_child(UiKit.button(I18n.t("ui.quest.go"), Router.open.bind(place.screen, place.args)))
+	return line
+
+
 func _choose_dragon(tab: String, item_id: String) -> void:
 	pick_dragon(I18n.t("ui.breed.pick"), Session.state.dragons, func(_dragon: DragonState) -> String: return "",
 		func(dragon: DragonState) -> bool:
@@ -141,8 +168,9 @@ func _choose_dragon(tab: String, item_id: String) -> void:
 
 # ── Tăng tốc ────────────────────────────────────────────────────────────────
 
-func _open_speedup(item: Catalog.Item) -> void:
-	var job: JobState = BagRules.speedup_targets(Session.state, Session.server_now())[0]
+func _open_speedup(item: Catalog.Item, job: JobState = null) -> void:
+	if job == null:
+		job = BagRules.speedup_targets(Session.state, Session.server_now())[0]
 	_job = job.id
 	_quantity = BagRules.enough(item, job, Session.state, Session.server_now())
 	open_dialog(_draw_speedup.bind(item))
