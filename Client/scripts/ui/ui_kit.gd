@@ -248,6 +248,11 @@ static func portrait(species_id: String, rarity: String, size: float) -> Control
 	return framed(image(Art.species(species_id), size * 0.84), rarity, size)
 
 
+## Chân dung của một con rồng cụ thể: đúng tuổi, hình tiến hóa và gen đã biết.
+static func dragon(state: DragonState, size: float) -> Control:
+	return framed(Portraits.image(state, size * 0.84), state.rarity, size)
+
+
 static func framed(content: Control, rarity: String, size: float) -> Control:
 	var frame: TextureRect = image(Art.rarity_frame(rarity), size)
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

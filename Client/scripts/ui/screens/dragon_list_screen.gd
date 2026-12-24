@@ -74,7 +74,7 @@ func _head(state: IslandState) -> Control:
 
 func _card(dragon: DragonState, state: IslandState) -> Control:
 	var content: HBoxContainer = UiKit.row(16)
-	content.add_child(UiKit.portrait(dragon.species_id, dragon.rarity, 100))
+	content.add_child(UiKit.dragon(dragon, 100))
 	var info: VBoxContainer = UiKit.column(6)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.alignment = BoxContainer.ALIGNMENT_CENTER

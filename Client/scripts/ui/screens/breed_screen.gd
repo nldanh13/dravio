@@ -118,7 +118,7 @@ func _parent(dragon: DragonState, index: int, next: bool) -> Control:
 		line.add_child(Glyph.new("plus", Palette.WOOD, 60))
 		info.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.breed.pick"), "NumberLabel"), 110))
 	else:
-		line.add_child(UiKit.portrait(dragon.species_id, dragon.rarity, 76))
+		line.add_child(UiKit.dragon(dragon, 76))
 		info.add_child(UiKit.trimmed(UiKit.label(dragon.display_name(I18n.locale), "NumberLabel"), 110))
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(info)
@@ -138,7 +138,7 @@ func _candidate(state: IslandState, dragon: DragonState, single: DragonState) ->
 	if reason.is_empty() and single != null and BreedRules.kin(state, single, dragon):
 		reason = "ui.breed.reason.kin"
 	var line: HBoxContainer = UiKit.row(10)
-	line.add_child(UiKit.portrait(dragon.species_id, dragon.rarity, 72))
+	line.add_child(UiKit.dragon(dragon, 72))
 	var note: Control
 	if reason.is_empty():
 		var traits: HBoxContainer = UiKit.row(8)
@@ -263,8 +263,8 @@ func _draw_ask(column: VBoxContainer) -> void:
 		return
 	var pair: HBoxContainer = UiKit.row(24)
 	pair.alignment = BoxContainer.ALIGNMENT_CENTER
-	pair.add_child(UiKit.portrait(a.species_id, a.rarity, 110))
-	pair.add_child(UiKit.portrait(b.species_id, b.rarity, 110))
+	pair.add_child(UiKit.dragon(a, 110))
+	pair.add_child(UiKit.dragon(b, 110))
 	column.add_child(pair)
 	var cost: HBoxContainer = UiKit.amounts(BreedRules.cost(a, b, state.account.hq_level), state)
 	cost.alignment = BoxContainer.ALIGNMENT_CENTER

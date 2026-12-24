@@ -54,7 +54,7 @@ func _draw() -> void:
 ## Rồng đã thả hiện mờ; loài chưa gặp chỉ là quả trứng để không lộ hình.
 static func _face(state: IslandState, owned: DragonState, id: String) -> Control:
 	if owned != null:
-		return UiKit.portrait(owned.species_id, owned.rarity, 56)
+		return UiKit.dragon(owned, 56)
 	var node: LineageNode = state.lineage.get(id)
 	if node == null or CodexRules.status(node.species_id, state) == CodexRules.Status.UNKNOWN:
 		return Glyph.new("egg", Palette.PLANK, 52)

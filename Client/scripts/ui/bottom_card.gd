@@ -235,7 +235,7 @@ func _draw_dragon(id: String) -> void:
 	if dragon == null:
 		close()
 		return
-	_content.add_child(UiKit.image(Art.species(dragon.species_id), 130))
+	_content.add_child(Portraits.image(dragon, 130))
 	var info: VBoxContainer = _info(dragon.display_name(I18n.locale))
 	info.add_child(UiKit.label(dragon_line(dragon), "SoftLabel"))
 	info.add_child(satiety_bar(dragon))

@@ -71,6 +71,8 @@ Gen ngoại hình vẽ lên model lúc chơi: `scripts/world/gene_look.gd` và `
 
 Rồng đứng đâu, làm gì trên đảo: `domain/mood_rules.gd` (dáng theo trạng thái máy chủ), `world/island_paths.gd` (đường đi, chỗ làm), `world/dragon_view.gd` (hành vi).
 
+Ảnh nhỏ của rồng đang nuôi chụp từ model này bằng `scripts/ui/portraits.gd`: gọi `UiKit.dragon(dragon, cỡ)` hoặc `Portraits.image(dragon, cỡ)`, không dùng `UiKit.portrait` (ảnh chung của loài).
+
 Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 
 ## Sửa giao diện

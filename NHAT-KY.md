@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Ảnh nhỏ đúng hình từng con rồng
+
+- Danh sách rồng, lai tạo, giúp việc, đội hình PvE, thám hiểm, cây gia đình và lúc nở dùng ảnh chụp từ chính con rồng ấy: đúng tuổi, hình tiến hóa và gen đã biết. Hai con cùng loài khác gen giờ phân biệt được bằng mắt.
+- Sách rồng, lịch sử trận và rồng đã thả vẫn dùng ảnh chung của loài.
+- Chụp sẵn 20 con sau khi vào đảo, mỗi lần một con, giữ tối đa 100 ảnh. Đang chờ chụp thì hiện ảnh loài.
+
 ## 24/12/2026 · Rồng có việc để làm trên đảo
 
 - Rồng đang giúp sản xuất, giúp xây hay chăm Tâm đảo thì đi tới công trình ấy và làm việc ở đó. Kho đầy thì đứng chờ. Gọi về thì đi bộ về quanh tổ.
