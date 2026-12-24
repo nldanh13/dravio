@@ -51,7 +51,7 @@ func test_buildings_do_not_overlap_or_leave_the_open_land() -> void:
 	check(not BuildRules.can_place(def, Vector2i(hq.x, hq.y), state), "on the main hall")
 	check(not BuildRules.can_place(def, Vector2i(15, 20), state), "outside, left")
 	check(not BuildRules.can_place(def, Vector2i(46, 20), state), "outside, right")
-	check(BuildRules.can_place(def, BuildRules.nearest_free(def, Vector2i(hq.x, hq.y), state), state), "nearest free spot")
+	check(BuildRules.can_place(def, BuildRules.nearest_free(def.footprint, Vector2i(hq.x, hq.y), state), state), "nearest free spot")
 
 
 func test_quest_state_follows_progress_and_claims() -> void:
@@ -233,6 +233,38 @@ func test_land() -> void:
 	check(BuildRules.is_free(Rect2i(12, 12, 1, 1), state), "the new land")
 	state.land_step = Catalog.p1().land_steps.size() - 1
 	check(LandRules.next(state) == null and not LandRules.has_sign(state), "never a fifth time")
+
+
+func test_decorations() -> void:
+	var state: IslandState = _state()
+	state.buildings.clear()
+	state.account.tutorial_done = true
+	state.account.hq_level = 2
+	state.balances["gold"] = 120
+	state.account.tutorial_flags["road_and_obstacle"] = true
+	check(not DecorRules.is_open(state), "the server does not sell them")
+	state.decor_enabled = true
+	check(DecorRules.is_open(state), "open")
+	var all: Array[Catalog.DecorKind] = Catalog.p1().decorations
+	equal(all.size(), DecorRules.SETS.size() * DecorRules.PER_SET, "five full sets")
+	equal(DecorRules.error(all[0], state), "")
+	equal(DecorRules.error(all[12], state), "HQ_LOCKED")
+	state.balances["gold"] = 90
+	equal(DecorRules.error(all[6], state), "INSUFFICIENT")
+	state.decor_kept[all[12].id] = 1
+	equal(DecorRules.error(all[12], state), "", "an owned piece is free")
+	var statue: Decoration = Decoration.new()
+	statue.id = "DC1"
+	statue.type_id = "DEC_004"
+	statue.cell = Vector2i(20, 20)
+	state.decor[statue.id] = statue
+	equal(DecorRules.at(state, Vector2i(21, 21)), "DC1", "two by two")
+	equal(DecorRules.at(state, Vector2i(22, 21)), "")
+	check(not BuildRules.is_free(Rect2i(21, 21, 1, 1), state), "taken")
+	check(BuildRules.is_free(Rect2i(21, 21, 2, 2), state, "DC1"), "it does not block itself")
+	for kind: Catalog.DecorKind in all:
+		var bounds: AABB = DecorModel.mesh(kind.id).get_aabb()
+		check(maxf(bounds.size.x, bounds.size.z) <= kind.size + 0.1 and bounds.position.y > -0.2, kind.id + " stays on its cells")
 
 
 func test_roads() -> void:

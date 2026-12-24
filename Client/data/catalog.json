@@ -10081,6 +10081,188 @@
   200,
   600
  ],
+ "decorations": [
+  {
+   "id": "DEC_001",
+   "size": 1,
+   "gold": 50,
+   "hq": 1
+  },
+  {
+   "id": "DEC_002",
+   "size": 1,
+   "gold": 50,
+   "hq": 1
+  },
+  {
+   "id": "DEC_003",
+   "size": 1,
+   "gold": 50,
+   "hq": 1
+  },
+  {
+   "id": "DEC_004",
+   "size": 2,
+   "gold": 50,
+   "hq": 1
+  },
+  {
+   "id": "DEC_005",
+   "size": 1,
+   "gold": 50,
+   "hq": 1
+  },
+  {
+   "id": "DEC_006",
+   "size": 1,
+   "gold": 50,
+   "hq": 1
+  },
+  {
+   "id": "DEC_007",
+   "size": 1,
+   "gold": 100,
+   "hq": 2
+  },
+  {
+   "id": "DEC_008",
+   "size": 1,
+   "gold": 100,
+   "hq": 2
+  },
+  {
+   "id": "DEC_009",
+   "size": 1,
+   "gold": 100,
+   "hq": 2
+  },
+  {
+   "id": "DEC_010",
+   "size": 2,
+   "gold": 100,
+   "hq": 2
+  },
+  {
+   "id": "DEC_011",
+   "size": 1,
+   "gold": 100,
+   "hq": 2
+  },
+  {
+   "id": "DEC_012",
+   "size": 1,
+   "gold": 100,
+   "hq": 2
+  },
+  {
+   "id": "DEC_013",
+   "size": 1,
+   "gold": 150,
+   "hq": 3
+  },
+  {
+   "id": "DEC_014",
+   "size": 1,
+   "gold": 150,
+   "hq": 3
+  },
+  {
+   "id": "DEC_015",
+   "size": 1,
+   "gold": 150,
+   "hq": 3
+  },
+  {
+   "id": "DEC_016",
+   "size": 2,
+   "gold": 150,
+   "hq": 3
+  },
+  {
+   "id": "DEC_017",
+   "size": 1,
+   "gold": 150,
+   "hq": 3
+  },
+  {
+   "id": "DEC_018",
+   "size": 1,
+   "gold": 150,
+   "hq": 3
+  },
+  {
+   "id": "DEC_019",
+   "size": 1,
+   "gold": 200,
+   "hq": 4
+  },
+  {
+   "id": "DEC_020",
+   "size": 1,
+   "gold": 200,
+   "hq": 4
+  },
+  {
+   "id": "DEC_021",
+   "size": 1,
+   "gold": 200,
+   "hq": 4
+  },
+  {
+   "id": "DEC_022",
+   "size": 2,
+   "gold": 200,
+   "hq": 4
+  },
+  {
+   "id": "DEC_023",
+   "size": 1,
+   "gold": 200,
+   "hq": 4
+  },
+  {
+   "id": "DEC_024",
+   "size": 1,
+   "gold": 200,
+   "hq": 4
+  },
+  {
+   "id": "DEC_025",
+   "size": 1,
+   "gold": 250,
+   "hq": 5
+  },
+  {
+   "id": "DEC_026",
+   "size": 1,
+   "gold": 250,
+   "hq": 5
+  },
+  {
+   "id": "DEC_027",
+   "size": 1,
+   "gold": 250,
+   "hq": 5
+  },
+  {
+   "id": "DEC_028",
+   "size": 2,
+   "gold": 250,
+   "hq": 5
+  },
+  {
+   "id": "DEC_029",
+   "size": 1,
+   "gold": 250,
+   "hq": 5
+  },
+  {
+   "id": "DEC_030",
+   "size": 1,
+   "gold": 250,
+   "hq": 5
+  }
+ ],
  "land": [
   {
    "grid": 32,

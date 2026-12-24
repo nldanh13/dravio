@@ -133,6 +133,13 @@ class ObstacleKind extends RefCounted:
 	## Nhân cả giá và phần nhận, theo thời đại I–V.
 	var era_factors: Array[float] = []
 
+## Một món trang trí mua được.
+class DecorKind extends RefCounted:
+	var id: String = ""
+	var size: int = 1
+	var gold: int = 0
+	var hq: int = 1
+
 ## Một cỡ của đảo và giá để mở tới đó.
 class LandStep extends RefCounted:
 	var grid: int = 0
@@ -169,6 +176,7 @@ var obstacles: Array[ObstacleKind] = []
 var land_steps: Array[LandStep] = []
 ## Vàng cho một ô đường mới, theo thời đại I–V.
 var road_prices: Array[int] = []
+var decorations: Array[DecorKind] = []
 ## Hằng số luật ấp, lai, kỹ năng, trang bị. Các lớp *Rules đọc, màn hình không đọc thẳng.
 var rules: Dictionary = {}
 var _species: Dictionary[String, Species] = {}
@@ -279,6 +287,13 @@ func _init() -> void:
 		land_steps.append(step)
 	for price: float in root["road_prices"]:
 		road_prices.append(int(price))
+	for row: Dictionary in root["decorations"]:
+		var piece: DecorKind = DecorKind.new()
+		piece.id = str(row["id"])
+		piece.size = to_int(row["size"])
+		piece.gold = to_int(row["gold"])
+		piece.hq = to_int(row["hq"])
+		decorations.append(piece)
 
 
 func building(type_id: String) -> Building:
@@ -290,6 +305,13 @@ func building(type_id: String) -> Building:
 
 func obstacle(type_id: String) -> ObstacleKind:
 	for kind: ObstacleKind in obstacles:
+		if kind.id == type_id:
+			return kind
+	return null
+
+
+func decoration(type_id: String) -> DecorKind:
+	for kind: DecorKind in decorations:
 		if kind.id == type_id:
 			return kind
 	return null

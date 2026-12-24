@@ -60,7 +60,7 @@ func _build_and_claim() -> void:
 	if lumber == null:
 		return
 	var hq: BuildingState = Session.state.building_of_type(IslandState.HQ)
-	var cell: Vector2i = BuildRules.nearest_free(lumber, Vector2i(hq.x, hq.y), Session.state)
+	var cell: Vector2i = BuildRules.nearest_free(lumber.footprint, Vector2i(hq.x, hq.y), Session.state)
 	var before: int = Session.state.buildings.size() + Session.state.jobs.size()
 	await _command(BuildRules.BUILD, "", BuildRules.build_payload(lumber, cell))
 	_check(Session.state.buildings.size() + Session.state.jobs.size() > before, "Building was placed")
@@ -101,7 +101,7 @@ func _grow() -> void:
 	for id: String in [ResearchCatalog.ACADEMY, "BLD_006"] as Array[String]:
 		var def: Catalog.Building = Catalog.p1().building(id)
 		if Session.state.count_of_type(id) == 0:
-			await _command(BuildRules.BUILD, "", BuildRules.build_payload(def, BuildRules.nearest_free(def, Vector2i(hq.x, hq.y), Session.state)))
+			await _command(BuildRules.BUILD, "", BuildRules.build_payload(def, BuildRules.nearest_free(def.footprint, Vector2i(hq.x, hq.y), Session.state)))
 			return
 
 
@@ -130,7 +130,7 @@ func _settle_down() -> void:
 		if Session.state.count_of_type(type_id) == 0:
 			if not BuildRules.build_error(def, Session.state).is_empty():
 				return
-			await _command(BuildRules.BUILD, "", BuildRules.build_payload(def, BuildRules.nearest_free(def, Vector2i(hall.x, hall.y), Session.state)))
+			await _command(BuildRules.BUILD, "", BuildRules.build_payload(def, BuildRules.nearest_free(def.footprint, Vector2i(hall.x, hall.y), Session.state)))
 			await _finish(Session.state.jobs[-1].target_id)
 	for id: String in ["TEC_001", "TEC_003", "TEC_009", "TEC_014"] as Array[String]:
 		var tech: ResearchCatalog.Tech = ResearchCatalog.p2().tech(id)

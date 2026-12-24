@@ -31,10 +31,10 @@ var _path: RoadView = RoadView.new()
 var _edge: LandEdge = LandEdge.new()
 ## Đang lát hoặc gỡ đường; null khi không.
 var _painter: RoadPainter
+var _decor: DecorView = DecorView.new()
 var _wild: Dictionary[String, ObstacleView] = {}
-var _placing: Catalog.Building
-## Công trình đang dời; rỗng khi đặt công trình mới.
-var _moving: String = ""
+## Đang chọn chỗ cho một vật; null khi không.
+var _placing: Site
 ## Ô của Tổ rồng lúc xếp chỗ cho đàn.
 var _nest_cell: Vector2i = Vector2i(-1, -1)
 var _ghost: Node3D
@@ -43,6 +43,22 @@ var _hatched: CommandReceipt
 ## Đọc trước khi lần mở này ghi đè.
 var _last_visit: VisitLog
 var _previous: IslandState
+
+
+## Vật đang chọn chỗ.
+class Site extends RefCounted:
+	## Số ô mỗi cạnh.
+	var size: int = 1
+	## Công trình hoặc trang trí đang dời; rỗng khi đặt mới.
+	var moving: String = ""
+	## Nhận ô đã chọn, gửi lệnh và trả về đã gửi được chưa.
+	var send: Callable
+	## Đặt xong thì chọn chỗ tiếp thay vì đóng thẻ.
+	var again: bool = false
+
+	func _init(p_size: int, p_send: Callable) -> void:
+		size = p_size
+		send = p_send
 
 
 func _ready() -> void:
@@ -68,6 +84,7 @@ func _ready() -> void:
 	_camera.painted.connect(func(cell: Vector2i, started: bool) -> void: _painter.stroke(cell, started))
 	_objects.add_child(_path)
 	_objects.add_child(_edge)
+	_objects.add_child(_decor)
 	Router.setup(_screens)
 	Router.register("build", _make_build_screen)
 	Router.register("dragons", DragonListScreen.new)
@@ -129,6 +146,8 @@ func _on_state(state: IslandState) -> void:
 	_sync_buildings(state)
 	_path.refresh(state)
 	_sync_wild(state)
+	_decor.refresh(state)
+	_find_next_site()
 	_sync_dragons(state)
 	_hud.refresh(state)
 	UiKit.when_released(self, _refresh_card)
@@ -209,7 +228,7 @@ func _sync_buildings(state: IslandState) -> void:
 			var view: BuildingView = BuildingView.new(building)
 			_buildings[building.id] = view
 			_objects.add_child(view)
-		elif building.id != _moving:
+		elif _placing == null or building.id != _placing.moving:
 			_buildings[building.id].place(Vector2i(building.x, building.y))
 	_refresh_buildings()
 
@@ -358,8 +377,6 @@ func _send_step(payload: String) -> void:
 # ── Chạm ────────────────────────────────────────────────────────────────────
 
 func _on_target(target: WorldTarget) -> void:
-	if _placing != null:
-		return
 	AudioManager.play(AudioManager.Cue.TAP)
 	if _step != null:
 		var wanted: String = _step.id if _step.anchor == TutorialFlow.Anchor.CELL else TutorialFlow.target_id(_step, Session.state)
@@ -381,6 +398,9 @@ func _on_target(target: WorldTarget) -> void:
 		WorldTarget.Kind.OBSTACLE:
 			_hud.set_bottom_visible(false)
 			_card.show_obstacle(target.id)
+		WorldTarget.Kind.DECOR:
+			_hud.set_bottom_visible(false)
+			_card.show_decoration(target.id)
 		WorldTarget.Kind.DRAGON:
 			_hud.set_bottom_visible(false)
 			var dragon: DragonState = Session.state.dragon(target.id)
@@ -400,8 +420,8 @@ func _on_ground(cell: Vector2i) -> void:
 	if _placing == null:
 		_card.close()
 		return
-	var origin: Vector2i = cell - Vector2i.ONE * (_placing.footprint / 2)
-	if BuildRules.can_place(_placing, origin, Session.state, _moving):
+	var origin: Vector2i = cell - Vector2i.ONE * (_placing.size / 2)
+	if _fits(origin):
 		_move_ghost(origin)
 	else:
 		_notice.say(I18n.error_text("CELL_OCCUPIED"))
@@ -413,6 +433,7 @@ func _make_build_screen() -> Control:
 	var screen: BuildScreen = BuildScreen.new()
 	screen.chosen.connect(_start_placing)
 	screen.roads_wanted.connect(_start_paving)
+	screen.decoration_chosen.connect(_start_decorating)
 	return screen
 
 
@@ -449,20 +470,43 @@ func _make_welcome() -> Control:
 func _start_placing(def: Catalog.Building) -> void:
 	Router.clear()
 	var hq: BuildingState = Session.state.building_of_type(IslandState.HQ)
-	var cell: Vector2i = BuildRules.nearest_free(def, Vector2i(hq.x, hq.y), Session.state)
+	var cell: Vector2i = BuildRules.nearest_free(def.footprint, Vector2i(hq.x, hq.y), Session.state)
 	if cell.x < 0:
 		_notice.say(I18n.t("ui.godot.no_room"))
 		return
-	_begin_placing(def, cell)
-	_card.show_placement(def, _confirm_placing)
+	_begin_placing(Site.new(def.footprint, func(at: Vector2i) -> bool: return Session.send(BuildRules.BUILD, "", BuildRules.build_payload(def, at))), cell)
+	_card.show_placement(Art.building(def.id), I18n.name_of(def.name), _confirm_placing)
+
+
+func _start_decorating(kind: Catalog.DecorKind) -> void:
+	Router.clear()
+	var middle: Vector3 = _camera.ground_at(get_viewport().get_visible_rect().size / 2)
+	var cell: Vector2i = BuildRules.nearest_free(kind.size, Vector2i(floori(middle.x), floori(-middle.z)), Session.state)
+	if cell.x < 0:
+		_notice.say(I18n.t("ui.godot.no_room"))
+		return
+	var site: Site = Site.new(kind.size, func(at: Vector2i) -> bool: return Session.send(DecorRules.PLACE, kind.id, BuildRules.move_payload(at)))
+	site.again = true
+	_begin_placing(site, cell, DecorModel.instance(kind.id))
+	_card.show_decorating(kind, _confirm_placing)
 
 
 func _start_moving(id: String) -> void:
-	var building: BuildingState = Session.state.building(id)
 	_card.close()
-	_moving = id
-	_begin_placing(Catalog.p1().building(building.type_id), Vector2i(building.x, building.y))
-	_card.show_placement(_placing, _confirm_placing, true)
+	var piece: Decoration = Session.state.decor.get(id)
+	if piece != null:
+		var site: Site = Site.new(Catalog.p1().decoration(piece.type_id).size, func(at: Vector2i) -> bool: return Session.send(DecorRules.MOVE, id, BuildRules.move_payload(at)))
+		site.moving = id
+		_decor.lifted = id
+		_begin_placing(site, piece.cell, DecorModel.instance(piece.type_id))
+		_card.show_placement(DecorModel.icon(piece.type_id), DecorRules.name_of(piece.type_id), _confirm_placing, true)
+		return
+	var building: BuildingState = Session.state.building(id)
+	var def: Catalog.Building = Catalog.p1().building(building.type_id)
+	var spot: Site = Site.new(def.footprint, func(at: Vector2i) -> bool: return Session.send(BuildRules.MOVE, id, BuildRules.move_payload(at)))
+	spot.moving = id
+	_begin_placing(spot, Vector2i(building.x, building.y))
+	_card.show_placement(Art.building(def.id), I18n.name_of(def.name), _confirm_placing, true)
 
 
 func _start_paving() -> void:
@@ -477,11 +521,15 @@ func _start_paving() -> void:
 	_card.show_roads(_painter)
 
 
-func _begin_placing(def: Catalog.Building, cell: Vector2i) -> void:
-	_placing = def
+## [param shape] đứng trên khung chọn chỗ; công trình đang dời thì chính nó đi theo khung.
+func _begin_placing(site: Site, cell: Vector2i, shape: Node3D = null) -> void:
+	_placing = site
+	_camera.placing = true
 	_terrain.set_placing(true)
 	_ghost = Node3D.new()
-	MeshKit.box(_ghost, Color(Palette.HONEY, 0.5), Vector3(def.footprint, 0.1, def.footprint), Vector3.ZERO)
+	MeshKit.box(_ghost, Color(Palette.HONEY, 0.5), Vector3(site.size, 0.1, site.size), Vector3.ZERO)
+	if shape != null:
+		_ghost.add_child(shape)
 	_objects.add_child(_ghost)
 	_move_ghost(cell)
 	_camera.focus_on(_ghost.position)
@@ -490,19 +538,32 @@ func _begin_placing(def: Catalog.Building, cell: Vector2i) -> void:
 
 func _move_ghost(cell: Vector2i) -> void:
 	_ghost_cell = cell
-	_ghost.position = Vector3(cell.x + _placing.footprint / 2.0, 0.05, -(cell.y + _placing.footprint / 2.0))
-	if not _moving.is_empty():
-		_buildings[_moving].place(cell)
+	_ghost.position = DecorView.middle(cell, _placing.size) + Vector3(0, 0.05, 0)
+	if _buildings.has(_placing.moving):
+		_buildings[_placing.moving].place(cell)
+
+
+func _fits(cell: Vector2i) -> bool:
+	return BuildRules.is_free(Rect2i(cell, Vector2i.ONE * _placing.size), Session.state, _placing.moving)
+
+
+## Món vừa đặt đã đứng ở ô đang chọn thì khung chuyển sang ô trống kế bên để đặt tiếp.
+func _find_next_site() -> void:
+	if _placing == null or not _placing.again or _fits(_ghost_cell):
+		return
+	AudioManager.play(AudioManager.Cue.TAP)
+	var cell: Vector2i = BuildRules.nearest_free(_placing.size, _ghost_cell, Session.state)
+	if cell.x < 0:
+		_card.close()
+	else:
+		_move_ghost(cell)
+		_camera.focus_on(_ghost.position)
 
 
 func _confirm_placing() -> void:
-	if not _moving.is_empty():
-		if Session.send(BuildRules.MOVE, _moving, BuildRules.move_payload(_ghost_cell)):
-			# Giữ hình ở chỗ mới trong lúc chờ; bản đảo kế tiếp của máy chủ quyết định.
-			_moving = ""
-			_card.close()
-		return
-	if Session.send(BuildRules.BUILD, "", BuildRules.build_payload(_placing, _ghost_cell)):
+	if _placing.send.call(_ghost_cell) and not _placing.again:
+		# Giữ hình ở chỗ mới trong lúc chờ; bản đảo kế tiếp của máy chủ quyết định.
+		_placing.moving = ""
 		_card.close()
 
 
@@ -513,14 +574,15 @@ func _on_card_closed() -> void:
 		_camera.painting = false
 		_terrain.set_placing(false)
 	if _placing != null:
+		var building: BuildingState = Session.state.building(_placing.moving)
+		if building != null:
+			_buildings[building.id].place(Vector2i(building.x, building.y))
 		_placing = null
+		_decor.lifted = ""
+		_camera.placing = false
 		_ghost.queue_free()
 		_ghost = null
 		_terrain.set_placing(false)
-		if not _moving.is_empty():
-			var building: BuildingState = Session.state.building(_moving)
-			_buildings[_moving].place(Vector2i(building.x, building.y))
-			_moving = ""
 	_hud.set_bottom_visible(true)
 
 

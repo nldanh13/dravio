@@ -1979,6 +1979,10 @@
   "Nhà chính {n}",
   "Main Hall {n}"
  ],
+ "ui.catalog.tab.buildings": [
+  "Công trình",
+  "Buildings"
+ ],
  "ui.catalog.tab.decor": [
   "Trang trí",
   "Decor"
@@ -2362,6 +2366,194 @@
  "ui.crew.resume": [
   "Làm tiếp",
   "Resume"
+ ],
+ "ui.decor.buy": [
+  "Mua",
+  "Buy"
+ ],
+ "ui.decor.kept": [
+  "{n} món trong kho",
+  "{n} in storage"
+ ],
+ "ui.decor.kind.1": [
+  "Hoa",
+  "Flowers"
+ ],
+ "ui.decor.kind.2": [
+  "Cây",
+  "Tree"
+ ],
+ "ui.decor.kind.3": [
+  "Đèn",
+  "Lantern"
+ ],
+ "ui.decor.kind.4": [
+  "Tượng",
+  "Statue"
+ ],
+ "ui.decor.kind.5": [
+  "Cờ",
+  "Flag"
+ ],
+ "ui.decor.kind.6": [
+  "Đá cảnh",
+  "Stone"
+ ],
+ "ui.decor.name.DEC_001": [
+  "Hoa Mộc",
+  "Grove flowers"
+ ],
+ "ui.decor.name.DEC_002": [
+  "Cây Mộc",
+  "Grove tree"
+ ],
+ "ui.decor.name.DEC_003": [
+  "Đèn Mộc",
+  "Grove lantern"
+ ],
+ "ui.decor.name.DEC_004": [
+  "Tượng Mộc",
+  "Grove statue"
+ ],
+ "ui.decor.name.DEC_005": [
+  "Cờ Mộc",
+  "Grove flag"
+ ],
+ "ui.decor.name.DEC_006": [
+  "Đá cảnh Mộc",
+  "Grove stone"
+ ],
+ "ui.decor.name.DEC_007": [
+  "Hoa Sông",
+  "River flowers"
+ ],
+ "ui.decor.name.DEC_008": [
+  "Cây Sông",
+  "River tree"
+ ],
+ "ui.decor.name.DEC_009": [
+  "Đèn Sông",
+  "River lantern"
+ ],
+ "ui.decor.name.DEC_010": [
+  "Tượng Sông",
+  "River statue"
+ ],
+ "ui.decor.name.DEC_011": [
+  "Cờ Sông",
+  "River flag"
+ ],
+ "ui.decor.name.DEC_012": [
+  "Đá cảnh Sông",
+  "River stone"
+ ],
+ "ui.decor.name.DEC_013": [
+  "Hoa Núi",
+  "Mountain flowers"
+ ],
+ "ui.decor.name.DEC_014": [
+  "Cây Núi",
+  "Mountain tree"
+ ],
+ "ui.decor.name.DEC_015": [
+  "Đèn Núi",
+  "Mountain lantern"
+ ],
+ "ui.decor.name.DEC_016": [
+  "Tượng Núi",
+  "Mountain statue"
+ ],
+ "ui.decor.name.DEC_017": [
+  "Cờ Núi",
+  "Mountain flag"
+ ],
+ "ui.decor.name.DEC_018": [
+  "Đá cảnh Núi",
+  "Mountain stone"
+ ],
+ "ui.decor.name.DEC_019": [
+  "Hoa Gió",
+  "Wind flowers"
+ ],
+ "ui.decor.name.DEC_020": [
+  "Cây Gió",
+  "Wind tree"
+ ],
+ "ui.decor.name.DEC_021": [
+  "Đèn Gió",
+  "Wind lantern"
+ ],
+ "ui.decor.name.DEC_022": [
+  "Tượng Gió",
+  "Wind statue"
+ ],
+ "ui.decor.name.DEC_023": [
+  "Cờ Gió",
+  "Wind flag"
+ ],
+ "ui.decor.name.DEC_024": [
+  "Đá cảnh Gió",
+  "Wind stone"
+ ],
+ "ui.decor.name.DEC_025": [
+  "Hoa Sương",
+  "Mist flowers"
+ ],
+ "ui.decor.name.DEC_026": [
+  "Cây Sương",
+  "Mist tree"
+ ],
+ "ui.decor.name.DEC_027": [
+  "Đèn Sương",
+  "Mist lantern"
+ ],
+ "ui.decor.name.DEC_028": [
+  "Tượng Sương",
+  "Mist statue"
+ ],
+ "ui.decor.name.DEC_029": [
+  "Cờ Sương",
+  "Mist flag"
+ ],
+ "ui.decor.name.DEC_030": [
+  "Đá cảnh Sương",
+  "Mist stone"
+ ],
+ "ui.decor.place": [
+  "Đặt",
+  "Place"
+ ],
+ "ui.decor.place_hint": [
+  "Chạm vào ô để chọn chỗ. Đặt xong có thể đặt tiếp.",
+  "Tap a tile to pick a spot. You can keep placing more."
+ ],
+ "ui.decor.set.grove": [
+  "Bộ Mộc",
+  "Grove set"
+ ],
+ "ui.decor.set.mist": [
+  "Bộ Sương",
+  "Mist set"
+ ],
+ "ui.decor.set.mountain": [
+  "Bộ Núi",
+  "Mountain set"
+ ],
+ "ui.decor.set.river": [
+  "Bộ Sông",
+  "River set"
+ ],
+ "ui.decor.set.wind": [
+  "Bộ Gió",
+  "Wind set"
+ ],
+ "ui.decor.store": [
+  "Cất vào kho",
+  "Store"
+ ],
+ "ui.decor.store_hint": [
+  "Trang trí chỉ để ngắm. Cất đi rồi đặt lại không tốn vàng.",
+  "Decorations are just for looks. Stored pieces go back for free."
  ],
  "ui.del.1.a": [
   "Đảo và mọi công trình",

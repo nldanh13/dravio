@@ -44,7 +44,7 @@ async function readWorker(stream, deliver) {
 }
 
 // Finished post-P1 features a solo loopback server may open. The closed alpha never gets them.
-const FEATURES = { research: 'DRAVIO_RESEARCH', expeditions: 'DRAVIO_EXPEDITIONS', survival: 'DRAVIO_SURVIVAL' };
+const FEATURES = { research: 'DRAVIO_RESEARCH', expeditions: 'DRAVIO_EXPEDITIONS', survival: 'DRAVIO_SURVIVAL', decorations: 'DRAVIO_DECORATIONS' };
 
 function islandRoom({ token, executable, directory, p1Only, features = [], invitations, stats }) {
   // A private, one-seat room alone does not prevent a second create(). Keep

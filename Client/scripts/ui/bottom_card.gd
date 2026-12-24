@@ -48,8 +48,16 @@ func show_obstacle(id: String) -> void:
 	_open(_draw_obstacle.bind(id))
 
 
-func show_placement(def: Catalog.Building, confirm: Callable, moving: bool = false) -> void:
-	_open(_draw_placement.bind(def, confirm, moving))
+func show_decoration(id: String) -> void:
+	_open(_draw_decoration.bind(id))
+
+
+func show_placement(picture: Texture2D, title: String, confirm: Callable, moving: bool = false) -> void:
+	_open(_draw_placement.bind(picture, title, confirm, moving))
+
+
+func show_decorating(kind: Catalog.DecorKind, confirm: Callable) -> void:
+	_open(_draw_decorating.bind(kind, confirm))
 
 
 func show_roads(painter: RoadPainter) -> void:
@@ -240,10 +248,43 @@ func _draw_dragon(id: String) -> void:
 	_close_button()
 
 
-func _draw_placement(def: Catalog.Building, confirm: Callable, moving: bool) -> void:
-	_content.add_child(UiKit.image(Art.building(def.id), 110))
-	var info: VBoxContainer = _info(I18n.name_of(def.name))
-	info.add_child(UiKit.paragraph(I18n.t("ui.godot.move_hint" if moving else "ui.godot.place_hint", {"name": I18n.name_of(def.name)}), "SoftLabel", 300))
+func _draw_decoration(id: String) -> void:
+	var item: Decoration = Session.state.decor.get(id)
+	if item == null:
+		close()
+		return
+	_content.add_child(UiKit.image(DecorModel.icon(item.type_id), 130))
+	var info: VBoxContainer = _info(DecorRules.name_of(item.type_id))
+	info.add_child(UiKit.paragraph(I18n.t("ui.decor.store_hint"), "SoftLabel", 300))
+	var actions: VBoxContainer = _actions()
+	actions.add_child(UiKit.button(I18n.t("ui.decor.store"), Session.send.bind(DecorRules.STORE, id, "")))
+	actions.add_child(UiKit.button(I18n.t("ui.godot.move"), move_wanted.emit.bind(id), "PrimaryButton"))
+	_close_button()
+
+
+## Thẻ ở lại sau mỗi lần đặt, nên giá và số món trong kho luôn vẽ lại theo đảo mới.
+func _draw_decorating(kind: Catalog.DecorKind, confirm: Callable) -> void:
+	var state: IslandState = Session.state
+	var error: String = DecorRules.error(kind, state)
+	_content.add_child(UiKit.image(DecorModel.icon(kind.id), 130))
+	var info: VBoxContainer = _info(DecorRules.name_of(kind.id))
+	info.add_child(UiKit.paragraph(I18n.t("ui.decor.place_hint"), "SoftLabel", 300))
+	if state.decor_kept.has(kind.id):
+		info.add_child(UiKit.label(I18n.t("ui.decor.kept", {"n": str(state.decor_kept[kind.id])}), "NumberLabel"))
+	else:
+		info.add_child(UiKit.amounts({"gold": kind.gold}, state))
+	if not error.is_empty():
+		info.add_child(UiKit.label(I18n.error_text(error), "ErrorLabel"))
+	var place: Button = UiKit.button(I18n.t("ui.decor.place" if state.decor_kept.has(kind.id) else "ui.decor.buy"), confirm, "PrimaryButton")
+	place.disabled = not error.is_empty()
+	_actions().add_child(place)
+	_close_button()
+
+
+func _draw_placement(picture: Texture2D, title: String, confirm: Callable, moving: bool) -> void:
+	_content.add_child(UiKit.image(picture, 110))
+	var info: VBoxContainer = _info(title)
+	info.add_child(UiKit.paragraph(I18n.t("ui.godot.move_hint" if moving else "ui.godot.place_hint", {"name": title}), "SoftLabel", 300))
 	var actions: HBoxContainer = UiKit.row()
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	actions.add_child(UiKit.button(I18n.t("ui.btn.cancel"), close))

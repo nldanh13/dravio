@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Trang trí đảo
+
+- Cửa sổ Xây có thêm tab **Trang trí**: 30 món gồm hoa, cây, đèn, tượng, cờ và đá cảnh của năm bộ Mộc, Sông, Núi, Gió, Sương (D03.27–29). Giá 50 tới 250 vàng, mỗi bộ mở theo Nhà chính cấp 1 tới 5. Chỉ để ngắm, không cộng chỉ số và không giới hạn số lượng.
+- Đặt xong có thể đặt tiếp ngay ở ô kế bên. Chạm vào một món để dời hoặc cất vào kho; món đã cất đặt lại không tốn vàng.
+- Có cờ riêng `DRAVIO_DECORATIONS`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Tắt cờ thì không mua thêm được nhưng món đã có vẫn dời, cất và đặt lại được. Đây chưa phải Shop của D19: Shop vẫn chờ duyệt.
+- Bản lưu lên phiên bản 16 khi đảo đã có món trang trí.
+
 ## 24/12/2026 · Rồng dạy kỹ năng, kỹ năng lao động có tác dụng
 
 - Rồng biết một kỹ năng từ cấp 3 dạy được cho rồng cùng họ, giá 300 vàng nhân hệ số thời đại (D10-Detail §2). Rồng dạy không mất gì, rồng học bắt đầu từ cấp 1 và chưa trang bị. Cả hai phải đang rảnh. Tab Kỹ năng liệt kê luôn những gì học được từ rồng khác, cạnh các cuộn trong túi.

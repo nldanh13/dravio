@@ -18,7 +18,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1;
+        const byte DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1;
         const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
@@ -59,7 +59,8 @@ namespace Dravio.Domain.State
             byte version = kind == State ? StateVersion : Original;
             if (item is IslandState island)
             {
-                if (island.Work.Pauses.Count != 0) version = PausesVersion;
+                if (!island.Decor.IsDefault || view && island.Decor.Enabled) version = DecorVersion;
+                else if (island.Work.Pauses.Count != 0) version = PausesVersion;
                 else if (!island.Land.IsDefault) version = LandVersion;
                 else if (island.Work.Crews.Count != 0) version = CrewsVersion;
                 else if (!island.Roads.IsDefault) version = RoadsVersion;
@@ -94,7 +95,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || kind == State && version >= StateVersion && version <= PausesVersion);
+            Check(version == Original || kind == State && version >= StateVersion && version <= DecorVersion);
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -343,6 +344,18 @@ namespace Dravio.Domain.State
             {
                 Map(s.Work.Pauses, (ref WorkPause pause) => { Field(ref pause.At); Field(ref pause.Left); });
                 s.Work.Check(s);
+            }
+            if (_version >= DecorVersion)
+            {
+                if (_view) s.Decor.Enabled = Flag(s.Decor.Enabled);
+                Field(ref s.Decor.Count);
+                Map(s.Decor.Items, (ref Decoration item) =>
+                {
+                    if (Reading) item = new Decoration();
+                    Field(ref item.TypeId); Field(ref item.X); Field(ref item.Y);
+                });
+                Map(s.Decor.Stored, (ref int kept) => Field(ref kept));
+                s.Decor.Check();
             }
         }
 
@@ -807,6 +820,7 @@ namespace Dravio.Domain.State
             d.Feeding = s.Feeding;
             d.Wild = s.Wild;
             d.Roads = s.Roads;
+            d.Decor = s.Decor;
             d.Land = s.Land;
             d.ActiveCap = s.ActiveCap;
             d.HatchSlots = s.HatchSlots;

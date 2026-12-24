@@ -38,7 +38,7 @@ internal static class Grinder
             string blocker = null, longest = null;
             double run = 0, longestRun = 0;
             int midnights = 0, bred = 0, hatched = 1, battles = 0, wins = 0, claims = 0, crafted = 0;
-            int cleared = 0, regrown = 0, paved = 0, joined = 0;
+            int cleared = 0, regrown = 0, paved = 0, joined = 0, decorated = 0;
 
             r.Line("| Ngày | Nhà chính | Rồng (đảo + bảo tồn) | Trứng | Vàng | Thức ăn | Gỗ | Đá | Tinh thể | PvE | Chặn nâng nhà chính |");
             r.Line("|---|---|---|---|---|---|---|---|---|---|---|");
@@ -108,6 +108,17 @@ internal static class Grinder
                     foreach (string road in new[] { Roads.PlaceEndpoint, Roads.RemoveEndpoint, Roads.PlaceEndpoint })
                         if (!me.Do(road, null, $"{rx},{ry}").Accepted) r.Break("Lát, gỡ rồi lát lại một ô đường bị từ chối", road, Island.Describe(me.Last));
                     paved++;
+                }
+                var decor = Decorations.All[decorated % Decorations.All.Length];
+                if (decorated <= (now - start) / 86400 && me.S.Wild.NextSpawnAt != 0 && me.S.Account.HqLevel >= decor.Hq && me.S.Balance("gold") >= 5000 &&
+                    CatalogPresenter.NearestFree(me.S, BuildingCatalog.P1, decor.Size, 40, 24, out int dx, out int dy) &&
+                    me.Do(Decorations.PlaceEndpoint, decor.Id, $"x={dx}&y={dy}").Accepted)
+                {
+                    // Put away and placed again: the books show it is paid once.
+                    string piece = me.S.Decor.Items.Keys.MaxBy(id => int.Parse(id[2..]));
+                    if (!me.Do(Decorations.StoreEndpoint, piece).Accepted || !me.Do(Decorations.PlaceEndpoint, decor.Id, $"x={dx}&y={dy}").Accepted)
+                        r.Break("Cất rồi đặt lại một món trang trí bị từ chối", decor.Id, Island.Describe(me.Last));
+                    decorated++;
                 }
                 if (JourneyPresenter.Current(me.S)?.Number == 2 && me.S.Balance("gold") >= 50 &&
                     JourneyPresenter.StarterAction(me.S) is string action) me.Do(action);
@@ -211,6 +222,7 @@ internal static class Grinder
                 Walls(r, stages);
                 r.Check(cleared >= 13 && regrown > 0, $"Dọn {cleared} chướng ngại, trong đó {regrown} cái mọc lại sau");
                 r.Check(paved > 0 && me.S.Roads.Tiles.Count == paved + 5, $"Lát {paved} ô đường, cộng 5 ô của Hành trình đầu tiên");
+                r.Check(decorated > 0 && me.S.Decor.Items.Count == decorated, $"Đặt {decorated} món trang trí");
                 r.Check(joined > 0, $"Thợ rảnh vào giúp việc đang xây {joined} lần");
                 r.Line($"- Đảo rộng {me.S.Land.Grid} × {me.S.Land.Grid} ô sau {Days} ngày.");
                 Gaps(r, me, dailyDone);

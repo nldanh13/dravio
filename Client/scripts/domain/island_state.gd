@@ -54,6 +54,12 @@ var land_ends_at: int = 0
 var roads: Dictionary[Vector2i, int] = {}
 ## Số ô đã gỡ, lát lại không tốn vàng.
 var roads_kept: int = 0
+## Máy chủ có đang bán trang trí không.
+var decor_enabled: bool = false
+## Trang trí trên đảo, theo mã.
+var decor: Dictionary[String, Decoration] = {}
+## Số món đã cất, theo loại.
+var decor_kept: Dictionary[String, int] = {}
 ## Cài đặt tự cho ăn. Máy chủ chỉ gửi khi khác mặc định trong GameData.
 var feed_enabled: bool = true
 var feed_below: int = int(Catalog.p1().rules["auto_feed"]["below"])
