@@ -15607,6 +15607,57 @@
    "EVT_FAMILY_TRIAL",
    "EVT_SEASON_FAIR"
   ],
+  "holidays": [
+   {
+    "id": "new_year",
+    "date": "01-01",
+    "lunar": [],
+    "before": 1,
+    "after": 1
+   },
+   {
+    "id": "tet",
+    "date": "",
+    "lunar": [
+     "2027-02-06",
+     "2028-01-26"
+    ],
+    "before": 2,
+    "after": 3
+   },
+   {
+    "id": "valentine",
+    "date": "02-14",
+    "lunar": [],
+    "before": 1,
+    "after": 1
+   },
+   {
+    "id": "mid_autumn",
+    "date": "",
+    "lunar": [
+     "2027-09-15",
+     "2028-10-03",
+     "2029-09-22"
+    ],
+    "before": 2,
+    "after": 2
+   },
+   {
+    "id": "halloween",
+    "date": "10-31",
+    "lunar": [],
+    "before": 4,
+    "after": 2
+   },
+   {
+    "id": "christmas",
+    "date": "12-25",
+    "lunar": [],
+    "before": 3,
+    "after": 3
+   }
+  ],
   "returning": [
    1,
    0,

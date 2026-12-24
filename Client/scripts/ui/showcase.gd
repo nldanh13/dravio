@@ -14,7 +14,8 @@ var _card_mark: Texture2D
 func _init(side: float, frame: String, card: String) -> void:
 	_frame = frame
 	_card = card
-	_frame_mark = Art.season(FestivalRules.season_in(frame))
+	var feast: String = FestivalRules.holiday_in(frame)
+	_frame_mark = Art.season(FestivalRules.season_in(frame)) if feast.is_empty() else Art.holiday(feast)
 	_card_mark = Art.season(FestivalRules.season_in(card))
 	custom_minimum_size = Vector2.ONE * side
 	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -49,6 +50,8 @@ static func _badge(id: String, side: float) -> Control:
 	var season: int = FestivalRules.season_in(id)
 	if season > 0:
 		base = id.get_slice(".", 1)
+	elif not FestivalRules.holiday_in(id).is_empty():
+		base = "holiday." + FestivalRules.holiday_in(id)
 	var medal: TextureRect = UiKit.image(Art.cosmetic(base), side)
 	medal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	medal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -99,10 +102,10 @@ func _draw_card(box: Rect2) -> void:
 		draw_texture_rect(_card_mark, Rect2(box.position + Vector2(spot.x, spot.y) * box.size, Vector2.ONE * spot.z * box.size.x), false, Color(1, 1, 1, 0.8))
 
 
-## Khung mùa là viền bo có dấu mùa ở bốn góc; khung giàn giáo là các thanh gỗ buộc chéo.
+## Khung mùa là viền bo có dấu mùa ở bốn góc; khung ngày lễ cũng vậy; khung giàn giáo là các thanh gỗ buộc chéo.
 func _draw_frame(box: Rect2, edge: float) -> void:
-	var season: int = FestivalRules.season_in(_frame)
-	var color: Color = Palette.SEASONS[season - 1]
+	var feast: String = FestivalRules.holiday_in(_frame)
+	var color: Color = Palette.SEASONS[FestivalRules.season_in(_frame) - 1] if feast.is_empty() else Palette.HOLIDAYS[feast]
 	var inner: Rect2 = box.grow(-edge)
 	if _frame.begins_with("frame.scaffold"):
 		for pass_index: int in 2:

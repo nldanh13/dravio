@@ -2331,6 +2331,54 @@
   "Khách Hội Chợ",
   "Fair Guest"
  ],
+ "ui.cos.holiday.christmas": [
+  "Đêm Thánh",
+  "Holy Night"
+ ],
+ "ui.cos.holiday.halloween": [
+  "Bí Ngô Rồng",
+  "Dragon Pumpkin"
+ ],
+ "ui.cos.holiday.mid_autumn": [
+  "Trăng Rằm",
+  "Full Moon"
+ ],
+ "ui.cos.holiday.new_year": [
+  "Năm Mới {n}",
+  "New Year {n}"
+ ],
+ "ui.cos.holiday.tet": [
+  "Tết {n}",
+  "Lunar New Year: {n}"
+ ],
+ "ui.cos.holiday.valentine": [
+  "Rồng Đôi",
+  "Dragon Pair"
+ ],
+ "ui.cos.holiday_frame.christmas": [
+  "Khung Vòng Thông",
+  "Pine Wreath Frame"
+ ],
+ "ui.cos.holiday_frame.halloween": [
+  "Khung Phù Thủy",
+  "Witch Frame"
+ ],
+ "ui.cos.holiday_frame.mid_autumn": [
+  "Khung Chị Hằng",
+  "Moon Lady Frame"
+ ],
+ "ui.cos.holiday_frame.new_year": [
+  "Khung Đêm Giao Thừa",
+  "New Year's Eve Frame"
+ ],
+ "ui.cos.holiday_frame.tet": [
+  "Khung Hoa Mai",
+  "Apricot Blossom Frame"
+ ],
+ "ui.cos.holiday_frame.valentine": [
+  "Khung Trái Tim Vảy",
+  "Scale Heart Frame"
+ ],
  "ui.cos.knower": [
   "Người Hiểu Rồng {season}",
   "{season} Dragon Scholar"
@@ -2342,6 +2390,14 @@
  "ui.cos.note": [
   "Chạm để đeo, chạm lần nữa để cất. Chỉ để trưng bày, không làm rồng mạnh hơn.",
   "Tap to wear, tap again to take off. For show only, dragons don't get stronger."
+ ],
+ "ui.cos.old_friend": [
+  "Bạn Cũ Của Đảo",
+  "Old Friend of the Island"
+ ],
+ "ui.cos.return": [
+  "Trở Về Đảo",
+  "Back on the Island"
  ],
  "ui.cos.scaffold": [
   "Khung Giàn Giáo {season}",
@@ -3431,9 +3487,33 @@
   "{n} ngày",
   "{n} days"
  ],
- "ui.fest.kept": [
-  "Quà đạt được mà chưa nhận sẽ tự vào bộ trưng bày khi tuần mới bắt đầu.",
-  "Rewards you reach but do not claim move to your showcase when the new week starts."
+ "ui.fest.holiday.christmas": [
+  "Giáng Sinh",
+  "Christmas"
+ ],
+ "ui.fest.holiday.halloween": [
+  "Đêm Hội Ma Rồng",
+  "Dragon Ghost Night"
+ ],
+ "ui.fest.holiday.mid_autumn": [
+  "Trung Thu",
+  "Mid-Autumn Festival"
+ ],
+ "ui.fest.holiday.new_year": [
+  "Năm Mới",
+  "New Year"
+ ],
+ "ui.fest.holiday.tet": [
+  "Tết Nguyên Đán",
+  "Lunar New Year"
+ ],
+ "ui.fest.holiday.valentine": [
+  "Rồng Đôi",
+  "Dragon Pair Day"
+ ],
+ "ui.fest.kept_after": [
+  "Quà đạt được mà chưa nhận sẽ tự vào bộ trưng bày khi sự kiện hết.",
+  "Rewards you reach but do not claim move to your showcase when the event ends."
  ],
  "ui.fest.name.EVT_BUILD_FESTIVAL": [
   "Lễ hội Kiến Thiết",
@@ -3476,8 +3556,12 @@
   "Running now"
  ],
  "ui.fest.progress": [
-  "{n}/7 ngày",
-  "{n}/7 days"
+  "{n}/{m} ngày",
+  "{n}/{m} days"
+ ],
+ "ui.fest.return": [
+  "Mừng bạn trở lại",
+  "Welcome Back"
  ],
  "ui.fest.rule.EVT_BUILD_FESTIVAL": [
   "Ngày nào bạn xây xong một bước hoặc thu hoạch thì ngày đó được tính.",
@@ -3494,6 +3578,10 @@
  "ui.fest.rule.EVT_SEASON_FAIR": [
   "Ngày nào bạn thu hoạch hoặc làm xong việc ngày thì ngày đó được tính.",
   "A day counts when you collect a harvest or finish the daily tasks."
+ ],
+ "ui.fest.rule.any": [
+  "Ngày nào bạn thu hoạch, xây xong một bước, chăm rồng hoặc làm xong việc ngày thì ngày đó được tính.",
+  "A day counts when you collect a harvest, finish a building step, care for a dragon or finish the daily tasks."
  ],
  "ui.fest.season": [
   "Mùa {name}",
@@ -3570,6 +3658,54 @@
  "ui.fest.window": [
   "{from} đến {to}",
   "{from} to {to}"
+ ],
+ "ui.fest.zodiac.0": [
+  "Tý",
+  "Rat"
+ ],
+ "ui.fest.zodiac.1": [
+  "Sửu",
+  "Ox"
+ ],
+ "ui.fest.zodiac.10": [
+  "Tuất",
+  "Dog"
+ ],
+ "ui.fest.zodiac.11": [
+  "Hợi",
+  "Pig"
+ ],
+ "ui.fest.zodiac.2": [
+  "Dần",
+  "Tiger"
+ ],
+ "ui.fest.zodiac.3": [
+  "Mão",
+  "Cat"
+ ],
+ "ui.fest.zodiac.4": [
+  "Thìn",
+  "Dragon"
+ ],
+ "ui.fest.zodiac.5": [
+  "Tỵ",
+  "Snake"
+ ],
+ "ui.fest.zodiac.6": [
+  "Ngọ",
+  "Horse"
+ ],
+ "ui.fest.zodiac.7": [
+  "Mùi",
+  "Goat"
+ ],
+ "ui.fest.zodiac.8": [
+  "Thân",
+  "Monkey"
+ ],
+ "ui.fest.zodiac.9": [
+  "Dậu",
+  "Rooster"
  ],
  "ui.forge.claim": [
   "Nhận",

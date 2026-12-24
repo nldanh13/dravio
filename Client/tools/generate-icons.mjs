@@ -231,6 +231,20 @@ const COSMETICS = {
   'festival.3': () => lantern(medal('#33406e').dot(48, 50, 17, '#ffe89a').dot(56, 46, 15, '#465488'), 76, 66),
   'festival.4': () => medal('#22345e').flat('M26 62Q44 36 62 52Q82 68 102 46V60Q82 84 62 68Q44 54 28 78Z', '#6fe0b0', 0.9).flat('M30 76Q48 58 64 72Q84 86 98 70V78Q82 96 64 84Q48 74 34 88Z', '#a58cf0', 0.85).spark(48, 40, 8, '#ffffff').spark(84, 40, 6, '#ffffff'),
 };
+/** Dấu của sáu ngày lễ, trong ô 128; huy hiệu thu nhỏ dấu này vào giữa mặt. */
+const FEASTS = {
+  new_year: ['#33406e', i => i.add(Array.from({ length: 12 }, (_, k) => `<path d="M64 ${k % 2 ? 34 : 24}V${k % 2 ? 48 : 46}" transform="rotate(${30 * k} 64 64)" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M64 ${k % 2 ? 34 : 24}V${k % 2 ? 48 : 46}" transform="rotate(${30 * k} 64 64)" stroke="${['#ff8a6b', '#ffe07a', '#8fe0c8'][k % 3]}" stroke-width="7" stroke-linecap="round"/>`).join('')).spark(64, 64, 17, '#fff6c8')],
+  tet: ['#5fa37a', i => i.shape('M30 18H98V110H30Z', '#d9402f').shape('M30 18H98Q92 44 64 46Q36 44 30 18Z', '#b52d22', 4).add([0, 72, 144, 216, 288].map(a => `<ellipse cx="64" cy="60" rx="9.5" ry="13" transform="rotate(${a} 64 74)" fill="#ffd34f" stroke="${INK}" stroke-width="3"/>`).join('')).dot(64, 74, 6, '#c9621a')],
+  valentine: ['#f0a3bd', i => i.shape('M50 92Q18 68 18 48Q18 32 33 32Q44 32 50 44Q56 32 67 32Q82 32 82 48Q82 68 50 92Z', '#e0506f').shape('M84 104Q62 88 62 74Q62 62 73 62Q80 62 84 70Q88 62 95 62Q106 62 106 74Q106 88 84 104Z', '#ff9cb0', 4)],
+  mid_autumn: ['#2f4f7a', i => i.line('M64 6V26M64 100V122', INK, 6).shape('M64 18L76 50L110 50L83 70L93 104L64 84L35 104L45 70L18 50L52 50Z', '#e8503c').shape('M64 42L70 58H87L74 68L79 85L64 75L49 85L54 68L41 58H58Z', '#ffe07a', 3)],
+  halloween: ['#5a4a86', i => i.shape('M58 34Q56 18 72 16L74 26Q68 28 70 36Z', '#6f9a4a', 4).shape('M64 36Q104 26 108 68Q108 106 80 108Q64 112 48 108Q20 106 20 68Q24 26 64 36Z', '#f08a2e').line('M50 38Q38 70 50 106M78 38Q90 70 78 106', '#c9621a', 4).flat('M36 62L54 66L42 76ZM92 62L74 66L86 76ZM38 86Q64 102 90 86Q86 100 64 100Q42 100 38 86Z', '#4a2a12')],
+  christmas: ['#3f7d5a', i => i.shape('M56 96H72V116H56Z', '#8a6240').shape('M64 12L88 44H78L98 70H86L106 98H22L42 70H30L50 44H40Z', '#4f9a5c').dot(56, 56, 5, '#ffd34f').dot(76, 64, 5, '#e8503c').dot(50, 84, 5, '#e8503c').dot(70, 86, 5, '#ffd34f').dot(88, 90, 4, '#8fd0ff').add(`<path transform="translate(64 14) scale(1.5)" d="${STAR}" fill="#ffd34f" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`)],
+};
+for (const [id, [color, draw]] of Object.entries(FEASTS)) COSMETICS['holiday.' + id] = () => draw(medal(color).add('<g transform="translate(23 23) scale(0.64)">')).add('</g>');
+Object.assign(COSMETICS, {
+  return: () => medal('#8fcfd6').shape('M28 78Q46 62 64 64Q88 62 100 78Q92 92 64 92Q36 92 28 78Z', '#f3dca6', 3.5).line('M66 68Q70 52 62 40', '#8a6240', 6).shape('M62 42Q46 28 36 42Q48 40 62 42Q58 28 74 26Q70 34 62 42Q78 34 88 46Q74 42 62 42Z', '#5fa35c', 3).line('M40 84Q48 80 56 84', '#d0b070', 3),
+  old_friend: () => medal('#c9a0d8').shape('M34 62Q34 42 50 42Q58 42 64 50Q70 42 78 42Q94 42 94 62Q94 78 64 92Q34 78 34 62Z', '#fff3cf', 3.5).line('M48 62Q56 74 64 66Q72 74 80 62', '#c98a4a', 4).dot(50, 56, 3.5, INK).dot(78, 56, 3.5, INK),
+});
 const petals = (n, color, heart) => i => i.add(Array.from({ length: n }, (_, k) => `<ellipse cx="64" cy="38" rx="17" ry="24" transform="rotate(${360 / n * k} 64 64)" fill="${color}" stroke="${INK}" stroke-width="4"/>`).join('')).disc(64, 64, 12, heart, 3);
 const shell = i => i.shape('M64 104L20 62Q22 24 64 22Q106 24 108 62Z', '#f7a58c').line('M64 98V34M58 96L38 40M70 96L90 40M52 90L26 58M76 90L102 58', '#c9614a', 4);
 /** Dấu của mười ba mùa, theo đúng thứ tự trong năm. */
@@ -252,6 +266,7 @@ const SEASONS = [
 
 const files = {};
 for (const id in COSMETICS) files[`cosmetic.${id}.svg`] = COSMETICS[id]();
+for (const id in FEASTS) files[`holiday.${id}.svg`] = FEASTS[id][1](new Icon());
 SEASONS.forEach((draw, i) => { files[`season.${i + 1}.svg`] = draw(new Icon()); });
 for (const id in EVENTS) files[`event.${id}.svg`] = EVENTS[id]();
 const patterns = Object.fromEntries(read('GameData/GCD-1.0/dragons.json').data.map(row => [row.id, row.egg_pattern]));

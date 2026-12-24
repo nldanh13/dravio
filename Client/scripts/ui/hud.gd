@@ -88,7 +88,7 @@ func refresh(state: IslandState) -> void:
 	_side.visible = not learning and account.hq_level >= BAG_HQ
 	_codex.visible = account.hq_level >= CODEX_HQ
 	_event.visible = not learning and (FestivalRules.is_open(state) or EventRules.is_running(state, Session.server_now()))
-	var gifts: int = FestivalRules.waiting_count(state)
+	var gifts: int = FestivalRules.waiting_count(state, Session.server_now())
 	_event_badge.visible = gifts > 0
 	_event_count.text = str(gifts)
 	_event_badge.reset_size()

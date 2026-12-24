@@ -239,6 +239,8 @@ func _sync_buildings(state: IslandState) -> void:
 			_objects.add_child(view)
 		elif _placing == null or building.id != _placing.moving:
 			_buildings[building.id].place(Vector2i(building.x, building.y))
+		if building.type_id == IslandState.HQ:
+			_buildings[building.id].celebrate(state.festival.holiday.get_slice(".", 0) if FestivalRules.is_open(state) else "")
 	_refresh_buildings()
 
 
