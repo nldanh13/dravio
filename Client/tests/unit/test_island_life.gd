@@ -155,7 +155,7 @@ func test_homes_stay_on_land_when_the_nest_is_at_the_edge() -> void:
 	var herd: Dictionary[String, DragonView] = {}
 	# Hai hàng bên trái Tổ rồng đều rơi ra ngoài phần đất đã mở.
 	for i: int in 4:
-		var wanted := Vector3(edge.x - 1.6 - (i / 2) * 2.2, 0, -(edge.y + 1.8 - (i % 2) * 2.4))
+		var wanted := IslandPaths.home_slot(edge, i)
 		var id := str(i)
 		var view := DragonView.new(_dragon(id), wanted, paths, herd)
 		for other: DragonView in herd.values():
@@ -174,21 +174,25 @@ func test_large_herd_leaves_room_between_original_and_relocated_homes() -> void:
 	var state := _island()
 	state.land_step = Catalog.p1().land_steps.size() - 1
 	var nest := state.building_of_type(IslandState.NEST)
+	var corner := Vector2i(nest.x, nest.y)
 	var paths := IslandPaths.new()
 	paths.refresh(state)
 	var inside := LandRules.area(state).grow(-1)
 	var herd: Dictionary[String, DragonView] = {}
 	var closest: float = INF
+	var farthest: float = 0.0
 	for i: int in 40:
-		var wanted := Vector3(nest.x - 1.6 - (i / 2) * 2.2, 0, -(nest.y + 1.8 - (i % 2) * 2.4))
+		var wanted := IslandPaths.home_slot(corner, i)
 		var id := str(i)
 		var view := DragonView.new(_dragon(id), wanted, paths, herd)
 		var cell := IslandPaths.cell_of(view.home)
 		check(paths.is_free(cell) and inside.has_point(cell), "clear of obstacles and shoreline " + id)
+		farthest = maxf(farthest, view.home.distance_to(RoadView.middle(corner)))
 		for other: DragonView in herd.values():
 			closest = minf(closest, view.home.distance_to(other.home))
 		herd[id] = view
 	check(closest >= 2.0, "room for the closest pair, got %f" % closest)
+	check(farthest < 16.0, "the herd stays near the nest, farthest %f" % farthest)
 	for view: DragonView in herd.values():
 		view.free()
 

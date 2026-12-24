@@ -65,6 +65,13 @@ func is_free(cell: Vector2i) -> bool:
 	return _land.has_point(cell) and not _solid.has(cell)
 
 
+## Hai hàng bên trái tổ để không khuất sau Nhà chính. Sau mười chỗ đầu, tìm quanh
+## các chỗ này bằng home_near thay vì kéo hàng dài ra tận bờ biển.
+static func home_slot(nest: Vector2i, index: int) -> Vector3:
+	var column := (index / 2) % 5
+	return Vector3(nest.x - 1.6 - column * 2.2, 0, -(nest.y + 1.8 - (index % 2) * 2.4))
+
+
 ## Hai hàng cạnh tổ không nằm đúng tâm ô như chỗ dự phòng. Đo từ vị trí thật của cả hai.
 func _home_rank(spot: Vector3, occupied: Array[Vector3], inside: Rect2i) -> int:
 	var cell := cell_of(spot)

@@ -193,16 +193,17 @@ func set_building(on: bool) -> void:
 		_scaffold.queue_free()
 		_scaffold = null
 		return
-	_scaffold = Node3D.new()
-	add_child(_scaffold)
+	var parts: Node3D = Node3D.new()
 	var side: float = _footprint / 2 - 0.15
 	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		MeshKit.box(_scaffold, TIMBER, Vector3(0.14, height + 0.3, 0.14), Vector3(corner.x * side, 0, corner.y * side))
+		MeshKit.box(parts, TIMBER, Vector3(0.14, height + 0.3, 0.14), Vector3(corner.x * side, 0, corner.y * side))
 	for level: float in [0.45, 0.9]:
 		for turn: float in [0.0, 90.0]:
 			for sign: float in [-1.0, 1.0]:
 				var place: Vector3 = Vector3(0, height * level, sign * side) if turn == 0.0 else Vector3(sign * side, height * level, 0)
-				MeshKit.box(_scaffold, PLANK, Vector3(side * 2, 0.1, 0.12), place, Vector3(0, turn, 0))
+				MeshKit.box(parts, PLANK, Vector3(side * 2, 0.1, 0.12), place, Vector3(0, turn, 0))
+	_scaffold = DecorModel.fused(parts)
+	add_child(_scaffold)
 
 
 ## Trứng nằm trong ổ khi Tổ rồng đang ấp.
@@ -213,11 +214,12 @@ func set_egg(on: bool) -> void:
 		_egg.queue_free()
 		_egg = null
 		return
-	_egg = Node3D.new()
-	_egg.position = NEST
-	_egg.rotation_degrees = Vector3(8, 0, 10)
-	add_child(_egg)
-	MeshKit.ball(_egg, EGG, Vector3(0.62, 0.80, 0.62), Vector3.ZERO)
+	var parts: Node3D = Node3D.new()
+	parts.position = NEST
+	parts.rotation_degrees = Vector3(8, 0, 10)
+	MeshKit.ball(parts, EGG, Vector3(0.62, 0.80, 0.62), Vector3.ZERO)
 	for spot: Vector3 in [Vector3(-0.5, 0.45, 0.7), Vector3(-0.85, 0.15, 0.1), Vector3(0.35, 0.3, 0.85), Vector3(-0.15, 0.95, 0.1), Vector3(-0.75, -0.1, 0.65)]:
 		var out: Vector3 = spot.normalized()
-		MeshKit.ball(_egg, EGG_SPOT, Vector3.ONE * 0.13, Vector3(out.x * 0.27, out.y * 0.355, out.z * 0.27))
+		MeshKit.ball(parts, EGG_SPOT, Vector3.ONE * 0.13, Vector3(out.x * 0.27, out.y * 0.355, out.z * 0.27))
+	_egg = DecorModel.fused(parts)
+	add_child(_egg)
