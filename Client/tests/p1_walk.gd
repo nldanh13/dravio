@@ -14,7 +14,16 @@ func _profile() -> void:
 	for tab: String in ["overview", "skills", "gear", "genes"]:
 		await _press(I18n.t("ui.dprof.tab." + tab))
 		await _wait(0.1)
+	if not _has_heading("ui.gene.elements"):
+		_fail("Missing elements section on the Genes tab")
+	if _has_heading("ui.gene.personality"):
+		_fail("Personality section visible on a new P1 island")
 	Router.back()
 	if Router.current() != "dragons":
 		_fail("Back did not return to the dragon list")
 	Router.back()
+
+
+func _has_heading(key: String) -> bool:
+	var heading: String = I18n.t(key)
+	return _find(func(node: Node) -> bool: return node is Label and node.text == heading and node.is_visible_in_tree()) != null
