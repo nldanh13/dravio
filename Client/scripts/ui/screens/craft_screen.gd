@@ -62,16 +62,16 @@ func _shown(recipe: Catalog.Recipe, state: IslandState) -> bool:
 		_: return true
 
 
-static func _glyph(recipe: Catalog.Recipe, side: float) -> Glyph:
+static func _picture(recipe: Catalog.Recipe, side: float) -> Control:
 	if recipe.gear.is_empty():
-		return Glyph.of_item(Catalog.p1().item(recipe.item), side)
+		return UiKit.item(Catalog.p1().item(recipe.item), side)
 	var def: Catalog.Gear = Catalog.p1().gear(recipe.gear)
-	return Glyph.of_gear(def.slot, def.rarity, side)
+	return UiKit.gear(def, side)
 
 
 func _card(recipe: Catalog.Recipe, state: IslandState) -> Control:
 	var line: HBoxContainer = UiKit.row(10)
-	line.add_child(_glyph(recipe, 56))
+	line.add_child(_picture(recipe, 56))
 	var block: String = CraftRules.block(recipe, state)
 	var note: Control
 	if block.is_empty():
@@ -93,7 +93,7 @@ static func _needs(recipe: Catalog.Recipe, state: IslandState) -> HBoxContainer:
 	var line: HBoxContainer = UiKit.row(12)
 	for id: String in recipe.inputs:
 		var pair: HBoxContainer = UiKit.row(4)
-		pair.add_child(Glyph.of_item(Catalog.p1().item(id), 24))
+		pair.add_child(UiKit.item(Catalog.p1().item(id), 24))
 		var have: int = state.item_count(id)
 		pair.add_child(UiKit.label("%s/%d" % [I18n.compact(have), recipe.inputs[id]], "SoftLabel" if have >= recipe.inputs[id] else "ErrorLabel"))
 		line.add_child(pair)
@@ -120,7 +120,7 @@ func _detail(side: VBoxContainer, state: IslandState, recipe: Catalog.Recipe) ->
 	var most: int = CraftRules.max_quantity(recipe, state)
 	_quantity = clampi(_quantity, 1, most)
 	var info: VBoxContainer = UiKit.column(6)
-	info.add_child(_glyph(recipe, 76))
+	info.add_child(_picture(recipe, 76))
 	info.add_child(UiKit.label("%s ×%d" % [CraftRules.output_name(recipe), recipe.qty * _quantity], "HeadingLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	if not recipe.gear.is_empty():
 		info.add_child(UiKit.label(DragonGearTab.stat_text(Catalog.p1().gear(recipe.gear), 0), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
@@ -128,7 +128,7 @@ func _detail(side: VBoxContainer, state: IslandState, recipe: Catalog.Recipe) ->
 		var need: int = recipe.inputs[id] * _quantity
 		var have: int = state.item_count(id)
 		var line: HBoxContainer = UiKit.row(8)
-		line.add_child(Glyph.of_item(Catalog.p1().item(id), 34))
+		line.add_child(UiKit.item(Catalog.p1().item(id), 34))
 		var name: Label = UiKit.paragraph(I18n.name_of(Catalog.p1().item_name(id)), "SoftLabel")
 		line.add_child(name)
 		line.add_child(UiKit.label("%s / %s" % [I18n.number(have), I18n.number(need)], "NumberLabel" if have >= need else "ErrorLabel"))

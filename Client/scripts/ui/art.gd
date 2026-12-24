@@ -3,6 +3,8 @@ extends RefCounted
 ## Đường tới ảnh trong skin dravio_v2. Ảnh thiếu trả về null, nơi dùng phải tự có phương án chữ.
 
 const SKIN: String = "res://assets/skins/dravio_v2/"
+## Sinh bằng tools/generate-icons.mjs.
+const ICONS: String = "res://assets/icons/"
 
 
 static func texture(slot: String) -> Texture2D:
@@ -38,3 +40,21 @@ static func building(type_id: String) -> Texture2D:
 
 static func species(id: String) -> Texture2D:
 	return texture("portrait.species." + id)
+
+
+static func item(def: Catalog.Item) -> Texture2D:
+	var skill: Catalog.Skill = Catalog.p1().skill_of_scroll(def.id)
+	return _icon("item." + ("scroll." + SkillRules.group(skill) if skill != null else def.id))
+
+
+static func gear(id: String) -> Texture2D:
+	return _icon("gear." + id)
+
+
+static func egg(species_id: String) -> Texture2D:
+	return _icon("egg." + species_id)
+
+
+static func _icon(id: String) -> Texture2D:
+	var path: String = ICONS + id + ".svg"
+	return load(path) if ResourceLoader.exists(path) else null
