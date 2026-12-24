@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Xúc tác tăng trưởng dùng được
+
+- Xúc tác tăng trưởng (`ITM_087`) nhận mỗi tuần từ trước nhưng máy chủ chưa có chỗ dùng. Giờ mỗi cái rút tối đa 30 phút, cả giai đoạn tuổi rút tối đa 25%, tổng mọi cách tối đa 50% (D06.29, `biology_rules.growth`). Dùng vô ích thì máy chủ từ chối, không trừ vật phẩm.
+- Dùng từ Túi đồ (chọn rồng đang lớn) hoặc ngay trong hồ sơ rồng. Hồ sơ rồng non và thiếu niên ghi còn bao lâu thì sang tuổi kế tiếp.
+- Thuộc P1 nên không cần cờ. Bản lưu lên v26 chỉ khi có rồng đang lớn đã dùng xúc tác; ảnh gửi cho client lên v26 khi có rồng đang lớn.
+- Thư có quà ghi "Tự nhập kho sau N ngày" thay cho "Còn N ngày".
+
 ## 24/12/2026 · Hai quà tuần thêm
 
 - Tab Tuần có thêm hai mốc theo D20-Detail §4: đủ 3 ngày hoàn thành nhận 8 Đá cường hóa (`WEEKLY_ENHANCE`), thắng 3 trận PvE có thưởng nhận 3 Sách kỹ năng (`WEEKLY_PVE_BOOKS`).

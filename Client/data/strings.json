@@ -1103,6 +1103,10 @@
   "{job} xong sớm {t} · còn {left}",
   "{job} finishes {t} sooner · {left} left"
  ],
+ "ui.bag.preview_growth": [
+  "{name} lớn sớm {t} · còn {left}",
+  "{name} grows {t} sooner · {left} left"
+ ],
  "ui.bag.qty": [
   "Số lượng",
   "Quantity"
@@ -1114,6 +1118,10 @@
  "ui.bag.reason.no_screen": [
   "Chế tạo và trang bị chưa có trong bản này",
   "Crafting and gear aren't in this build yet"
+ ],
+ "ui.bag.reason.no_young": [
+  "Chưa có rồng nào đang lớn để dùng",
+  "No growing dragon can use this now"
  ],
  "ui.bag.scroll_group": [
   "Cuộn kỹ năng",
@@ -4075,6 +4083,10 @@
   "Xếp đội PvE",
   "Set up a PvE team"
  ],
+ "ui.growth.catalyst": [
+  "Xúc tác −{t}",
+  "Catalyst −{t}"
+ ],
  "ui.growth.choose": [
   "Tự xếp đội",
   "Choose team"
@@ -4920,8 +4932,8 @@
   "Your mailbox is empty."
  ],
  "ui.mail.expires": [
-  "Còn {n} ngày",
-  "{n} days left"
+  "Tự nhập kho sau {n} ngày",
+  "Collected for you in {n} days"
  ],
  "ui.mail.go_nest": [
   "Tới Tổ rồng",

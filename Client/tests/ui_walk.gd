@@ -58,6 +58,11 @@ func _ready() -> void:
 		Router.clear()
 		await _wait(0.3)
 		await _scrolls()
+	elif args.size() > 0 and args[0] == "grow":
+		await _wait(1.0)
+		Router.clear()
+		await _wait(0.3)
+		await _grow()
 	elif args.size() > 0 and args[0] == "storm":
 		await _storm()
 	else:
@@ -1054,6 +1059,35 @@ func _scrolls() -> void:
 		_fail("The skill should help this trip")
 	await _press(I18n.t("ui.world.send"))
 	await _until(func() -> bool: return Session.state.world.missions.size() == 1, "The team did not leave")
+	Router.clear()
+
+
+## Xúc tác tăng trưởng trên bản lưu gieo sẵn: dùng một cái từ túi, một cái từ hồ sơ rồng.
+func _grow() -> void:
+	var young: DragonState = BagRules.growing(Session.state)[0]
+	var before: int = young.grows_at
+	Router.open("bag")
+	await _wait(0.4)
+	await _press(I18n.t("ui.bag.tab.speedup"))
+	await _wait(0.3)
+	await _press_named("%s ×4" % I18n.name_of(Catalog.p1().item_name(BagRules.CATALYST)))
+	await _wait(0.3)
+	await _shot("grow_bag")
+	await _press(I18n.t("ui.bag.use_on_dragon"))
+	await _wait(0.4)
+	await _shot("grow_pick")
+	await _press_dialog(I18n.t("ui.bag.use"))
+	await _until(func() -> bool: return Session.state.item_count(BagRules.CATALYST) == 3 and Session.state.dragon(young.id).grows_at < before, "The dragon did not grow sooner")
+	Router.clear()
+	await _wait(0.3)
+	var next: DragonState = BagRules.growing(Session.state).back()
+	Router.open("dragon", {"id": next.id})
+	await _wait(0.8)
+	await _shot("grow_profile")
+	await _press(I18n.t("ui.growth.catalyst", {"t": I18n.duration(next.catalyst_cut)}))
+	await _until(func() -> bool: return Session.state.item_count(BagRules.CATALYST) == 2, "The profile button did nothing")
+	await _wait(0.4)
+	await _shot("grow_profile_after")
 	Router.clear()
 
 

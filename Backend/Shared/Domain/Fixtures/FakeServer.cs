@@ -882,8 +882,19 @@ namespace Dravio.Domain.Fixtures
             if (d == null) return "ITEM_MISSING";
             if (!int.TryParse(Arg(payload, "quantity"), out int qty) || qty < 1) return "INVALID_QUANTITY";
             if ((_s.Inventory.TryGetValue(id, out var have) ? have : 0) < qty) return "ITEM_MISSING";
-            if (d.UseAction != "job.speedup") return "TARGET_INVALID";
             long now = _now();
+            if (d.UseAction == "dragon.growth_speedup")
+            {
+                if (qty != 1) return "INVALID_QUANTITY";
+                var young = _s.Dragon(Arg(payload, "target_id"));
+                int cut = young == null ? 0 : DemoGrowth.CatalystCut(young);
+                if (cut == 0) return "TARGET_INVALID"; // nothing left to shorten, so nothing is used up
+                r.SettledAt = now;
+                r.ItemDelta[id] = -1;
+                r.JobEndAt[young.Id] = DemoGrowth.NextAt(young) - cut;
+                return null;
+            }
+            if (d.UseAction != "job.speedup") return "TARGET_INVALID";
             var job = _s.Jobs.Find(j => j.Id == Arg(payload, "target_id") && (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade));
             if (job == null) return "TARGET_INVALID";
             if (job.EndAt == Workforce.Waiting) return "NO_BUILDER"; // paused: there is no time to shorten
@@ -1587,6 +1598,7 @@ namespace Dravio.Domain.Fixtures
             {
                 var j = s.Jobs.Find(x => x.Id == kv.Key);
                 if (j != null) j.EndAt = kv.Value;
+                else if (s.Dragon(kv.Key) is { } young) DemoGrowth.Catalyze(young);
             }
             foreach (var id in r.MailClaimed)
             {
