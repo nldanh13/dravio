@@ -16,6 +16,8 @@ namespace Dravio.Domain.State
         public float[] Cooldowns;
         public int MaxLevel;
         public string ScrollId;
+        /// <summary>Chỉ có tác dụng với tài nguyên này; null là mọi loại.</summary>
+        public string Only;
     }
 
     /// <summary>Kỹ năng P1 và luật học/ô/nâng (D10-Detail, S34 §2).</summary>
@@ -36,8 +38,9 @@ namespace Dravio.Domain.State
 
         public static readonly SkillCatalog P1 = Create();
 
-        public SkillDef Get(string id) => id != null && _byId.TryGetValue(id, out var d) ? d : null;
-        public SkillDef ByScroll(string itemId) => itemId != null && _byScroll.TryGetValue(itemId, out var d) ? d : null;
+        /// <summary>Cả kỹ năng thám hiểm P2: chỉ máy chủ bật Scrolls mới phát cuộn. <see cref="All"/> vẫn chỉ có P1.</summary>
+        public SkillDef Get(string id) => id != null && _byId.TryGetValue(id, out var d) ? d : Scrolls.Def(id);
+        public SkillDef ByScroll(string itemId) => itemId != null && _byScroll.TryGetValue(itemId, out var d) ? d : Scrolls.ByScroll(itemId);
 
         public static int SlotsAt(int level)
         {

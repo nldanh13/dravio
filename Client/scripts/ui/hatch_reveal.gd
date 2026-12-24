@@ -6,7 +6,7 @@ extends Control
 var _receipt: CommandReceipt
 var _tween: Tween
 var _stage: Control
-var _egg: Glyph
+var _egg: Control
 var _glow: TextureRect
 var _portrait: Control
 var _info: VBoxContainer
@@ -36,10 +36,10 @@ func _ready() -> void:
 	_glow = _make_glow(620)
 	_center(_glow, 620)
 	var dragon: DragonState = _receipt.new_dragon
-	_egg = Glyph.of_egg(dragon.species_id, 240)
+	_egg = UiKit.egg(dragon.species_id, 240)
 	_center(_egg, 240)
 	_egg.pivot_offset = Vector2(120, 220)
-	_portrait = UiKit.portrait(dragon.species_id, dragon.rarity, 250)
+	_portrait = UiKit.dragon(dragon, 250)
 	_center(_portrait, 250)
 	_portrait.pivot_offset = Vector2(125, 125)
 	_info = _make_info(dragon)

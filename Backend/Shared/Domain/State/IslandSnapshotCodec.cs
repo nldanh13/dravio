@@ -18,7 +18,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte AchievementsVersion = 21, EvolutionQueueVersion = 20, EvolutionVersion = 19, StoryVersion = 18, GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
+        const byte RuinsVersion = 30, OutfitVersion = 29, HolidayVersion = 28, FestivalVersion = 27, GrowthVersion = 26, WeeklyVersion = 25, ScrollsVersion = 24, ForgeVersion = 23, EventsVersion = 22, AchievementsVersion = 21, EvolutionQueueVersion = 20, EvolutionVersion = 19, StoryVersion = 18, GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
         const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
@@ -60,7 +60,14 @@ namespace Dravio.Domain.State
             byte version = kind == State ? StateVersion : Original;
             if (item is IslandState island)
             {
-                if (view && island.AchievementsEnabled) version = AchievementsVersion;
+                if (island.World.HasGifts || view && island.World.Enabled) version = RuinsVersion;
+                else if (!island.Festival.IsDefault || view && island.Festival.Enabled) version = OutfitVersion;
+                else if (DemoGrowth.HasClocks(island, view)) version = GrowthVersion;
+                else if (view && island.MoreWeekly) version = WeeklyVersion;
+                else if (view && island.ScrollsEnabled) version = ScrollsVersion;
+                else if (!island.Forge.IsDefault || view && island.Forge.Enabled) version = ForgeVersion;
+                else if (view && island.EventsEnabled) version = EventsVersion;
+                else if (view && island.AchievementsEnabled) version = AchievementsVersion;
                 else if (island.Evolution.HasQueue) version = EvolutionQueueVersion;
                 else if (!island.Evolution.IsDefault(island) || view && island.Evolution.Enabled) version = EvolutionVersion;
                 else if (view && island.StoryEnabled) version = StoryVersion;
@@ -102,7 +109,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= AchievementsVersion && (view || version != StoryVersion && version != AchievementsVersion));
+            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= RuinsVersion && (view || version is not (StoryVersion or AchievementsVersion or EventsVersion or ScrollsVersion or WeeklyVersion)));
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -393,6 +400,44 @@ namespace Dravio.Domain.State
             }
             // Like the story: claimed titles are part of the account, only the flag is new.
             if (_view && _version >= AchievementsVersion) s.AchievementsEnabled = Flag(s.AchievementsEnabled);
+            if (_view && _version >= EventsVersion) s.EventsEnabled = Flag(s.EventsEnabled);
+            if (_version >= ForgeVersion)
+            {
+                if (_view) s.Forge.Enabled = Flag(s.Forge.Enabled);
+                Map(s.Forge.Makes, (ref GearMake make) =>
+                {
+                    if (Reading) make = new GearMake();
+                    Map(make.Substats, (ref int percent) => Field(ref percent));
+                    Strings(ref make.Gems);
+                });
+                s.Forge.Check(s);
+            }
+            if (_view && _version >= ScrollsVersion) s.ScrollsEnabled = Flag(s.ScrollsEnabled);
+            if (_view && _version >= WeeklyVersion) s.MoreWeekly = Flag(s.MoreWeekly);
+            if (_version >= GrowthVersion) DemoGrowth.TransferClocks(this, s, _view);
+            if (_version >= FestivalVersion) Festival(s.Festival);
+        }
+
+        void Festival(FestivalBook book)
+        {
+            if (_view) book.Enabled = Flag(book.Enabled);
+            Field(ref book.Week); Field(ref book.Days); Field(ref book.Claimed);
+            Set(book.Owned);
+            for (int i = 0; i < (_version >= OutfitVersion ? book.Worn.Length : 3); i++) Field(ref book.Worn[i]);
+            if (_version >= HolidayVersion)
+            {
+                Field(ref book.Holiday); Field(ref book.HolidayDays); Field(ref book.HolidayClaimed);
+                Field(ref book.LastDay); Field(ref book.ReturnDay); Field(ref book.ReturnMarks); Field(ref book.ReturnClaimed);
+                Strings(ref book.ReturnRewards);
+            }
+            book.Check();
+            if (!_view) return;
+            // The cosmetics of this week. The player reads the calendar without knowing what later weeks give.
+            string[] rewards = Reading || book.Week == 0 ? Array.Empty<string>() : Festivals.Rewards(book.Week);
+            Strings(ref rewards);
+            if (_version < HolidayVersion) return;
+            string[] feast = Reading || book.Holiday == null ? Array.Empty<string>() : Festivals.HolidayRewards(book.Holiday);
+            Strings(ref feast);
         }
 
         void Builds(IslandState s)
@@ -500,6 +545,12 @@ namespace Dravio.Domain.State
             }
             foreach (var item in w.RespawnAt)
                 Check(item.Value > 0 && w.Remaining.TryGetValue(item.Key, out long left) && left == 0);
+            if (_version >= RuinsVersion)
+            {
+                if (Reading) w.Cleared.Clear();
+                Set(w.Cleared);
+                foreach (string id in w.Cleared) Check(Array.Exists(Expeditions.Ruins, r => r.StageId == id));
+            }
             Optional(ref w.Preview, Flight);
             Optional(ref w.LastReturn, m => Flight(m, includeHistory));
             Items(w.Missions, Flight);
@@ -536,6 +587,11 @@ namespace Dravio.Domain.State
                     (Reading ? _in.BaseStream : _out.BaseStream).Position));
                 Check(m.Battle == null || m.StageId == m.Battle.StageId);
             }
+            if (_version >= RuinsVersion)
+            {
+                Field(ref m.GiftId); Field(ref m.Gift);
+                Check(m.Gift >= 0 && (m.Gift > 0) == (m.GiftId is "gold" or "diamond") && (m.Gift == 0 || m.Arrived));
+            }
             bool won = m.Won && (!_view || m.Arrived);
             Field(ref won);
             if (Reading) m.Won = won;
@@ -546,7 +602,7 @@ namespace Dravio.Domain.State
                 m.EnergyCost >= 0 && m.EnergyCost <= 100 && m.RateTenths >= 0 && m.Cargo >= 0);
             var map = WorldCatalog.P2Preview;
             var poi = map.Get(m.PoiId);
-            Check(poi != null && (m.StageId == null || m.StageId == Expeditions.Encounter(m.PoiId)) &&
+            Check(poi != null && (m.StageId == null || Expeditions.Holds(m.PoiId, m.StageId)) &&
                 (m.Resource == null ? m.Cargo == 0 : Expeditions.CanGather(poi) &&
                     m.Resource == poi.Resource && m.Cargo <= poi.Stock));
             for (int i = 1; i < m.Path.Length; i++)
@@ -862,7 +918,11 @@ namespace Dravio.Domain.State
             d.Decor = s.Decor;
             d.Genome = s.Genome;
             d.Evolution = s.Evolution;
+            d.Forge = s.Forge;
             d.StoryEnabled = s.StoryEnabled;
+            d.ScrollsEnabled = s.ScrollsEnabled;
+            d.MoreWeekly = s.MoreWeekly;
+            d.Festival = s.Festival;
             d.Land = s.Land;
             d.ActiveCap = s.ActiveCap;
             d.HatchSlots = s.HatchSlots;
@@ -919,6 +979,46 @@ namespace Dravio.Domain.State
                 g._elapsed < (dragon.Age == AgeStage.Baby ? size.baby : size.juvenile) &&
                 g._loss >= 0 && g._loss < Hour && g._energy >= 0 && g._energy < Hour &&
                 g._health >= 0 && g._health < Hour);
+        }
+
+        struct Clock
+        {
+            public int Used, Cut;
+            public long At;
+        }
+
+        // A save keeps only what the catalyst took off. The player also sees when a young dragon grows up
+        // and what the next catalyst would do.
+        static bool HasClock(DragonState d, bool view) => d.Growth != null && (d.Growth._catalyst > 0 || view && NextAt(d) != 0);
+
+        internal static bool HasClocks(IslandState s, bool view)
+        {
+            foreach (var d in s.Dragons) if (HasClock(d, view)) return true;
+            foreach (var d in s.Preserved) if (HasClock(d, view)) return true;
+            return false;
+        }
+
+        internal static void TransferClocks(IslandSnapshotCodec archive, IslandState s, bool view)
+        {
+            var clocks = new Dictionary<string, Clock>();
+            if (!archive.Reading)
+                foreach (var herd in new[] { s.Dragons, s.Preserved })
+                    foreach (var d in herd)
+                        if (HasClock(d, view)) clocks[d.Id] = new Clock { Used = d.Growth._catalyst, At = NextAt(d), Cut = CatalystCut(d) };
+            archive.Map(clocks, (ref Clock clock) =>
+            {
+                archive.Field(ref clock.Used);
+                if (!view) return;
+                archive.Field(ref clock.At); archive.Field(ref clock.Cut);
+            });
+            if (!archive.Reading) return;
+            foreach (var pair in clocks)
+            {
+                var d = s.AnyDragon(pair.Key);
+                int used = pair.Value.Used;
+                IslandSnapshotCodec.Check(d?.Growth != null && d.Age != AgeStage.Adult && (view || used > 0) && used >= 0 && used <= d.Growth.MostCatalyst(d));
+                d.Growth._catalyst = used;
+            }
         }
     }
 

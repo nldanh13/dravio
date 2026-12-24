@@ -79,7 +79,7 @@ func _picture(state: IslandState) -> Control:
 	if not poi.resource.is_empty():
 		return UiKit.image(Art.resource_icon(poi.resource), 42)
 	match poi.type:
-		"home_anchor": return UiKit.image(Art.texture("portrait.leader." + ("m" if state.account.leader_model == "m" else "f")), 50)
+		"home_anchor": return Showcase.portrait(state, 50)
 		"npc", "ruin": return Glyph.new("sword", Palette.DANGER, 38)
 	return Glyph.new("star", Palette.HONEY, 38)
 

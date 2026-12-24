@@ -939,6 +939,10 @@
   "Tất cả cuộn",
   "All scrolls"
  ],
+ "ui.bag.cat.blueprint": [
+  "Bản vẽ",
+  "Blueprint"
+ ],
  "ui.bag.cat.enhance_material": [
   "Nguyên liệu cường hóa",
   "Enhancement material"
@@ -975,9 +979,25 @@
   "Cuộn kỹ năng",
   "Skill scroll"
  ],
+ "ui.bag.cat.socket_atk": [
+  "Ngọc",
+  "Gem"
+ ],
+ "ui.bag.cat.socket_def": [
+  "Ngọc",
+  "Gem"
+ ],
+ "ui.bag.cat.socket_hp": [
+  "Ngọc",
+  "Gem"
+ ],
  "ui.bag.cat.speedup": [
   "Tăng tốc",
   "Speedup"
+ ],
+ "ui.bag.desc.blueprint": [
+  "Mở vĩnh viễn công thức trang bị Hiếm và Sử thi, dùng ở màn Chế tạo.",
+  "Permanently opens Rare and Epic gear recipes. Use it on the Craft screen."
  ],
  "ui.bag.desc.enhance_material": [
   "Dùng để cường hóa trang bị.",
@@ -1014,6 +1034,18 @@
  "ui.bag.desc.skill_scroll": [
   "Dạy rồng một kỹ năng mới.",
   "Teaches a dragon a new skill."
+ ],
+ "ui.bag.desc.socket_atk": [
+  "Khảm vào trang bị có ô để rồng đang mặc mạnh hơn. Tháo ra miễn phí.",
+  "Set it in gear with a socket to strengthen the wearer. Taking it out is free."
+ ],
+ "ui.bag.desc.socket_def": [
+  "Khảm vào trang bị có ô để rồng đang mặc mạnh hơn. Tháo ra miễn phí.",
+  "Set it in gear with a socket to strengthen the wearer. Taking it out is free."
+ ],
+ "ui.bag.desc.socket_hp": [
+  "Khảm vào trang bị có ô để rồng đang mặc mạnh hơn. Tháo ra miễn phí.",
+  "Set it in gear with a socket to strengthen the wearer. Taking it out is free."
  ],
  "ui.bag.desc.speedup": [
   "Rút ngắn {t} một việc xây đang chạy.",
@@ -1071,6 +1103,10 @@
   "{job} xong sớm {t} · còn {left}",
   "{job} finishes {t} sooner · {left} left"
  ],
+ "ui.bag.preview_growth": [
+  "{name} lớn sớm {t} · còn {left}",
+  "{name} grows {t} sooner · {left} left"
+ ],
  "ui.bag.qty": [
   "Số lượng",
   "Quantity"
@@ -1082,6 +1118,10 @@
  "ui.bag.reason.no_screen": [
   "Chế tạo và trang bị chưa có trong bản này",
   "Crafting and gear aren't in this build yet"
+ ],
+ "ui.bag.reason.no_young": [
+  "Chưa có rồng nào đang lớn để dùng",
+  "No growing dragon can use this now"
  ],
  "ui.bag.scroll_group": [
   "Cuộn kỹ năng",
@@ -1127,6 +1167,14 @@
   "Thành tựu",
   "Achievements"
  ],
+ "ui.bag.src.blueprint": [
+  "Quà bản vẽ ở màn Chế tạo",
+  "Blueprint gift on the Craft screen"
+ ],
+ "ui.bag.src.craft_weekly": [
+  "Quà chế tạo tuần ở màn Chế tạo",
+  "Weekly crafting gift on the Craft screen"
+ ],
  "ui.bag.src.daily": [
   "Nhiệm vụ ngày",
   "Daily quests"
@@ -1159,6 +1207,10 @@
   "Màn PvE {n} · thắng lần đầu",
   "PvE stage {n} · first win"
  ],
+ "ui.bag.src.pve_gift": [
+  "Màn PvE {n} · quà cuộn kỹ năng",
+  "PvE stage {n} · skill scroll gift"
+ ],
  "ui.bag.src.pve_repeat": [
   "Màn PvE {n} · thắng lại",
   "PvE stage {n} · repeat win"
@@ -1167,7 +1219,15 @@
   "Chế tạo",
   "Crafting"
  ],
+ "ui.bag.src.scroll_weekly": [
+  "Cuộn chọn mỗi tuần",
+  "Weekly scroll choice"
+ ],
  "ui.bag.src.weekly": [
+  "Nhiệm vụ tuần",
+  "Weekly quests"
+ ],
+ "ui.bag.src.weekly_more": [
   "Nhiệm vụ tuần",
   "Weekly quests"
  ],
@@ -2227,6 +2287,158 @@
   "Lõi Đảo",
   "Island Core"
  ],
+ "ui.cos.brick": [
+  "Viên Gạch Đầu Mùa",
+  "First Brick"
+ ],
+ "ui.cos.builder": [
+  "Thợ Cả Kiến Thiết",
+  "Master Builder"
+ ],
+ "ui.cos.card": [
+  "Nền {season}",
+  "{season} Backdrop"
+ ],
+ "ui.cos.empty": [
+  "Chưa có món nào. Tham gia sự kiện để nhận huy hiệu, khung, nền và trang phục.",
+  "Nothing here yet. Join events to earn badges, frames, backdrops and outfits."
+ ],
+ "ui.cos.family": [
+  "Bạn Của {name}",
+  "Friend of {name}"
+ ],
+ "ui.cos.festival.1": [
+  "Người Đi Chợ Hoa",
+  "Flower Market Visitor"
+ ],
+ "ui.cos.festival.2": [
+  "Thợ Lặn",
+  "Diver"
+ ],
+ "ui.cos.festival.3": [
+  "Người Rước Đèn",
+  "Lantern Bearer"
+ ],
+ "ui.cos.festival.4": [
+  "Người Ngắm Cực Quang",
+  "Aurora Watcher"
+ ],
+ "ui.cos.frame": [
+  "Khung {season}",
+  "{season} Frame"
+ ],
+ "ui.cos.guest": [
+  "Khách Hội Chợ",
+  "Fair Guest"
+ ],
+ "ui.cos.holiday.christmas": [
+  "Đêm Thánh",
+  "Holy Night"
+ ],
+ "ui.cos.holiday.halloween": [
+  "Bí Ngô Rồng",
+  "Dragon Pumpkin"
+ ],
+ "ui.cos.holiday.mid_autumn": [
+  "Trăng Rằm",
+  "Full Moon"
+ ],
+ "ui.cos.holiday.new_year": [
+  "Năm Mới {n}",
+  "New Year {n}"
+ ],
+ "ui.cos.holiday.tet": [
+  "Tết {n}",
+  "Lunar New Year: {n}"
+ ],
+ "ui.cos.holiday.valentine": [
+  "Rồng Đôi",
+  "Dragon Pair"
+ ],
+ "ui.cos.holiday_frame.mid_autumn": [
+  "Khung Chị Hằng",
+  "Moon Lady Frame"
+ ],
+ "ui.cos.holiday_frame.new_year": [
+  "Khung Đêm Giao Thừa",
+  "New Year's Eve Frame"
+ ],
+ "ui.cos.holiday_frame.valentine": [
+  "Khung Trái Tim Vảy",
+  "Scale Heart Frame"
+ ],
+ "ui.cos.holiday_outfit.christmas": [
+  "Mũ Ông Già Tuyết",
+  "Snow Grandpa Hat"
+ ],
+ "ui.cos.holiday_outfit.halloween": [
+  "Áo Choàng Phù Thủy",
+  "Witch Cape"
+ ],
+ "ui.cos.holiday_outfit.tet": [
+  "Áo Dài Tết",
+  "Lunar New Year Tunic"
+ ],
+ "ui.cos.knower": [
+  "Người Hiểu Rồng {season}",
+  "{season} Dragon Scholar"
+ ],
+ "ui.cos.nest": [
+  "Tổ Ấm {season}",
+  "{season} Nest"
+ ],
+ "ui.cos.note": [
+  "Chạm để đeo, chạm lần nữa để cất. Chỉ để trưng bày, không làm rồng mạnh hơn.",
+  "Tap to wear, tap again to take off. For show only, dragons don't get stronger."
+ ],
+ "ui.cos.old_friend": [
+  "Bạn Cũ Của Đảo",
+  "Old Friend of the Island"
+ ],
+ "ui.cos.outfit.season.1": [
+  "Khăn Xuân",
+  "Spring Scarf"
+ ],
+ "ui.cos.outfit.season.12": [
+  "Khăn Len",
+  "Woolly Scarf"
+ ],
+ "ui.cos.return": [
+  "Trở Về Đảo",
+  "Back on the Island"
+ ],
+ "ui.cos.scaffold": [
+  "Khung Giàn Giáo {season}",
+  "{season} Scaffold Frame"
+ ],
+ "ui.cos.slot.badge": [
+  "Huy hiệu",
+  "Badges"
+ ],
+ "ui.cos.slot.card": [
+  "Nền hồ sơ",
+  "Backdrops"
+ ],
+ "ui.cos.slot.frame": [
+  "Khung ảnh",
+  "Frames"
+ ],
+ "ui.cos.slot.outfit": [
+  "Trang phục",
+  "Outfits"
+ ],
+ "ui.cos.stall": [
+  "Chủ Sạp",
+  "Stall Keeper"
+ ],
+ "ui.cos.to_events": [
+  "Xem sự kiện",
+  "See events"
+ ],
+ "ui.cos.warm": [
+  "Bàn Tay Ấm",
+  "Warm Hands"
+ ],
  "ui.courier.amount": [
   "Đang có {n} {resource}. Rồng sẽ thu toàn bộ khi đến nơi.",
   "{n} {resource} stored. Your dragon collects everything on arrival."
@@ -2330,6 +2542,10 @@
  "ui.craft.kind.item": [
   "Vật phẩm",
   "Item"
+ ],
+ "ui.craft.locked_blueprint": [
+  "Cần bản vẽ",
+  "Needs the blueprint"
  ],
  "ui.craft.locked_hq": [
   "Cần Nhà chính {n}",
@@ -2799,6 +3015,30 @@
   "Máy chủ đang gặp sự cố. Hãy thử lại sau ít phút.",
   "The server is having a problem. Please try again in a few minutes."
  ],
+ "ui.event.chip": [
+  "−{n}% · {t}",
+  "−{n}% · {t}"
+ ],
+ "ui.event.weekend.build": [
+  "Xây Học viện",
+  "Build an Academy"
+ ],
+ "ui.event.weekend.effect": [
+  "Nghiên cứu bắt đầu lúc này xong nhanh hơn {n}%",
+  "Research started now takes {n}% less time"
+ ],
+ "ui.event.weekend.go": [
+  "Tới Học viện",
+  "Go to the Academy"
+ ],
+ "ui.event.weekend.name": [
+  "Cuối tuần nghiên cứu",
+  "Research Weekend"
+ ],
+ "ui.event.weekend.rule": [
+  "Việc đang chạy giữ nguyên giờ. Có vào cuối tuần đầu mỗi tháng.",
+  "Research already running keeps its time. Returns on the first weekend of each month."
+ ],
  "ui.evo.after": [
   "Sau tiến hóa",
   "Evolved"
@@ -3207,6 +3447,422 @@
   "Ăn tới {n}",
   "Eat up to {n}"
  ],
+ "ui.fest.calendar": [
+  "Lịch 4 tuần",
+  "Four-week calendar"
+ ],
+ "ui.fest.calendar_note": [
+  "Quà của từng tuần hiện ra khi tuần đó bắt đầu.",
+  "Each week shows its rewards once it begins."
+ ],
+ "ui.fest.claimed": [
+  "Đã nhận",
+  "Claimed"
+ ],
+ "ui.fest.day.0": [
+  "T2",
+  "Mon"
+ ],
+ "ui.fest.day.1": [
+  "T3",
+  "Tue"
+ ],
+ "ui.fest.day.2": [
+  "T4",
+  "Wed"
+ ],
+ "ui.fest.day.3": [
+  "T5",
+  "Thu"
+ ],
+ "ui.fest.day.4": [
+  "T6",
+  "Fri"
+ ],
+ "ui.fest.day.5": [
+  "T7",
+  "Sat"
+ ],
+ "ui.fest.day.6": [
+  "CN",
+  "Sun"
+ ],
+ "ui.fest.day_done": [
+  "đã tính",
+  "counted"
+ ],
+ "ui.fest.gift": [
+  "Có quà chờ nhận",
+  "Reward ready"
+ ],
+ "ui.fest.goal": [
+  "{n} ngày",
+  "{n} days"
+ ],
+ "ui.fest.holiday.christmas": [
+  "Giáng Sinh",
+  "Christmas"
+ ],
+ "ui.fest.holiday.halloween": [
+  "Đêm Hội Ma Rồng",
+  "Dragon Ghost Night"
+ ],
+ "ui.fest.holiday.mid_autumn": [
+  "Trung Thu",
+  "Mid-Autumn Festival"
+ ],
+ "ui.fest.holiday.new_year": [
+  "Năm Mới",
+  "New Year"
+ ],
+ "ui.fest.holiday.tet": [
+  "Tết Nguyên Đán",
+  "Lunar New Year"
+ ],
+ "ui.fest.holiday.valentine": [
+  "Rồng Đôi",
+  "Dragon Pair Day"
+ ],
+ "ui.fest.kept_after": [
+  "Quà đạt được mà chưa nhận sẽ tự vào bộ trưng bày khi sự kiện hết.",
+  "Rewards you reach but do not claim move to your showcase when the event ends."
+ ],
+ "ui.fest.name.EVT_BUILD_FESTIVAL": [
+  "Lễ hội Kiến Thiết",
+  "Builders' Festival"
+ ],
+ "ui.fest.name.EVT_FAMILY_TRIAL": [
+  "Thử Thách Họ Rồng",
+  "Dragon Family Trial"
+ ],
+ "ui.fest.name.EVT_NURTURE_SEASON": [
+  "Mùa Sinh Sôi",
+  "Nurture Season"
+ ],
+ "ui.fest.name.EVT_SEASON_FAIR": [
+  "Hội Chợ Mùa",
+  "Season Fair"
+ ],
+ "ui.fest.name.festival.1": [
+  "Chợ Hoa Xuân",
+  "Spring Flower Market"
+ ],
+ "ui.fest.name.festival.2": [
+  "Hội Biển",
+  "Sea Fair"
+ ],
+ "ui.fest.name.festival.3": [
+  "Đêm Hội Trăng",
+  "Moonlight Night"
+ ],
+ "ui.fest.name.festival.4": [
+  "Hội Đông",
+  "Winter Fair"
+ ],
+ "ui.fest.new_day": [
+  "Ngày mới bắt đầu lúc {t}.",
+  "A new day starts at {t}."
+ ],
+ "ui.fest.now": [
+  "Đang diễn ra",
+  "Running now"
+ ],
+ "ui.fest.progress": [
+  "{n}/{m} ngày",
+  "{n}/{m} days"
+ ],
+ "ui.fest.return": [
+  "Mừng bạn trở lại",
+  "Welcome Back"
+ ],
+ "ui.fest.rule.EVT_BUILD_FESTIVAL": [
+  "Ngày nào bạn xây xong một bước hoặc thu hoạch thì ngày đó được tính.",
+  "A day counts when you finish a building step or collect a harvest."
+ ],
+ "ui.fest.rule.EVT_FAMILY_TRIAL": [
+  "Ngày nào bạn thắng ải có thưởng với rồng {a} hoặc {b} thì ngày đó được tính.",
+  "A day counts when you win a rewarded stage with a {a} or {b} dragon."
+ ],
+ "ui.fest.rule.EVT_NURTURE_SEASON": [
+  "Ngày nào bạn cho rồng ăn, ấp nở hoặc lai được trứng thì ngày đó được tính.",
+  "A day counts when you feed a dragon, hatch an egg or breed one."
+ ],
+ "ui.fest.rule.EVT_SEASON_FAIR": [
+  "Ngày nào bạn thu hoạch hoặc làm xong việc ngày thì ngày đó được tính.",
+  "A day counts when you collect a harvest or finish the daily tasks."
+ ],
+ "ui.fest.rule.any": [
+  "Ngày nào bạn thu hoạch, xây xong một bước, chăm rồng hoặc làm xong việc ngày thì ngày đó được tính.",
+  "A day counts when you collect a harvest, finish a building step, care for a dragon or finish the daily tasks."
+ ],
+ "ui.fest.season": [
+  "Mùa {name}",
+  "{name} season"
+ ],
+ "ui.fest.season.1": [
+  "Xuân Rồng",
+  "Dragon Spring"
+ ],
+ "ui.fest.season.10": [
+  "Lá Phong",
+  "Maple Leaves"
+ ],
+ "ui.fest.season.11": [
+  "Sương Núi",
+  "Mountain Mist"
+ ],
+ "ui.fest.season.12": [
+  "Đông Cực Quang",
+  "Winter Aurora"
+ ],
+ "ui.fest.season.13": [
+  "Tuyết Đầu Mùa",
+  "First Snow"
+ ],
+ "ui.fest.season.2": [
+  "Hoa Anh Đào",
+  "Cherry Blossom"
+ ],
+ "ui.fest.season.3": [
+  "Mưa Rừng",
+  "Forest Rain"
+ ],
+ "ui.fest.season.4": [
+  "Đảo San Hô",
+  "Coral Isle"
+ ],
+ "ui.fest.season.5": [
+  "Gió Biển",
+  "Sea Breeze"
+ ],
+ "ui.fest.season.6": [
+  "Hè San Hô",
+  "Coral Summer"
+ ],
+ "ui.fest.season.7": [
+  "Rừng Đom Đóm",
+  "Firefly Forest"
+ ],
+ "ui.fest.season.8": [
+  "Mùa Gặt",
+  "Harvest"
+ ],
+ "ui.fest.season.9": [
+  "Đêm Trăng Thu",
+  "Autumn Moon"
+ ],
+ "ui.fest.title": [
+  "Sự kiện",
+  "Events"
+ ],
+ "ui.fest.to_showcase": [
+  "Mở bộ trưng bày",
+  "Open showcase"
+ ],
+ "ui.fest.today_done": [
+  "Hôm nay đã tính",
+  "Today counts"
+ ],
+ "ui.fest.today_open": [
+  "Hôm nay chưa tính",
+  "Today not counted yet"
+ ],
+ "ui.fest.window": [
+  "{from} đến {to}",
+  "{from} to {to}"
+ ],
+ "ui.fest.zodiac.0": [
+  "Tý",
+  "Rat"
+ ],
+ "ui.fest.zodiac.1": [
+  "Sửu",
+  "Ox"
+ ],
+ "ui.fest.zodiac.10": [
+  "Tuất",
+  "Dog"
+ ],
+ "ui.fest.zodiac.11": [
+  "Hợi",
+  "Pig"
+ ],
+ "ui.fest.zodiac.2": [
+  "Dần",
+  "Tiger"
+ ],
+ "ui.fest.zodiac.3": [
+  "Mão",
+  "Cat"
+ ],
+ "ui.fest.zodiac.4": [
+  "Thìn",
+  "Dragon"
+ ],
+ "ui.fest.zodiac.5": [
+  "Tỵ",
+  "Snake"
+ ],
+ "ui.fest.zodiac.6": [
+  "Ngọ",
+  "Horse"
+ ],
+ "ui.fest.zodiac.7": [
+  "Mùi",
+  "Goat"
+ ],
+ "ui.fest.zodiac.8": [
+  "Thân",
+  "Monkey"
+ ],
+ "ui.fest.zodiac.9": [
+  "Dậu",
+  "Rooster"
+ ],
+ "ui.forge.claim": [
+  "Nhận",
+  "Claim"
+ ],
+ "ui.forge.gem.add": [
+  "Khảm",
+  "Set gem"
+ ],
+ "ui.forge.gem.free": [
+  "Tháo ngọc miễn phí, ngọc về túi",
+  "Removing a gem is free and returns it to the bag"
+ ],
+ "ui.forge.gem.locked": [
+  "Rồng độ hiếm này chưa dùng được ô này",
+  "This dragon's rarity cannot use this socket"
+ ],
+ "ui.forge.gem.none": [
+  "Chưa có ngọc. Quà chế tạo tuần có ba viên.",
+  "No gems yet. The weekly crafting gift has three."
+ ],
+ "ui.forge.gem.remove": [
+  "Tháo {gem}",
+  "Remove {gem}"
+ ],
+ "ui.forge.gem.title": [
+  "Khảm ngọc",
+  "Set a gem"
+ ],
+ "ui.forge.gift.blueprint": [
+  "Bản vẽ chế tạo nâng cao",
+  "Advanced Blueprint"
+ ],
+ "ui.forge.gift.blueprint_progress": [
+  "Cần Nhà chính {hq} và thắng {n}/{m} màn PvE",
+  "Needs Main Hall {hq} and {n}/{m} PvE stages won"
+ ],
+ "ui.forge.gift.blueprint_use": [
+  "Mở công thức Hiếm và Sử thi",
+  "Opens Rare and Epic recipes"
+ ],
+ "ui.forge.gift.blueprint_wait": [
+  "Dùng được từ Nhà chính {hq}",
+  "Usable from Main Hall {hq}"
+ ],
+ "ui.forge.gift.weekly": [
+  "Quà chế tạo tuần",
+  "Weekly crafting gift"
+ ],
+ "ui.forge.gift.weekly_done": [
+  "Đã nhận, tuần sau có tiếp",
+  "Claimed, back next week"
+ ],
+ "ui.forge.gift.weekly_progress": [
+  "Xong hết việc ngày: {n}/{m} ngày",
+  "All daily quests done: {n}/{m} days"
+ ],
+ "ui.forge.line.accuracy_pct": [
+  "Chính xác",
+  "Accuracy"
+ ],
+ "ui.forge.line.atk_pct": [
+  "Tấn công",
+  "Attack"
+ ],
+ "ui.forge.line.attack_speed_pct": [
+  "Tốc độ đánh",
+  "Attack speed"
+ ],
+ "ui.forge.line.crit_chance_pct": [
+  "Chí mạng",
+  "Critical chance"
+ ],
+ "ui.forge.line.def_pct": [
+  "Phòng thủ",
+  "Defense"
+ ],
+ "ui.forge.line.energy_recovery_pct": [
+  "Hồi năng lượng",
+  "Energy recovery"
+ ],
+ "ui.forge.line.hp_pct": [
+  "Máu",
+  "HP"
+ ],
+ "ui.forge.line.production_pct": [
+  "Sản lượng khi giúp việc",
+  "Output while helping"
+ ],
+ "ui.forge.line.resist_all_pct": [
+  "Kháng nguyên tố",
+  "Element resistance"
+ ],
+ "ui.forge.line.speed_pct": [
+  "Tốc độ (chưa có tác dụng)",
+  "Speed (no effect yet)"
+ ],
+ "ui.forge.lines": [
+  "{n} chỉ số phụ",
+  "{n} random substats"
+ ],
+ "ui.forge.merge.none": [
+  "Cần thêm 2 món cùng ô, cùng độ hiếm và không rồng nào đang mặc.",
+  "Needs 2 more pieces of the same slot and rarity that no dragon wears."
+ ],
+ "ui.forge.merge.note": [
+  "Giữ +{n} và chỉ số phụ cũ. Hai món dùng thêm sẽ mất. Ngọc về túi.",
+  "Keeps +{n} and its substats. The two extra pieces are used up. Gems return to the bag."
+ ],
+ "ui.forge.merge.open": [
+  "Nâng bậc",
+  "Raise tier"
+ ],
+ "ui.forge.merge.output": [
+  "Thành món nào",
+  "Turn it into"
+ ],
+ "ui.forge.merge.pick": [
+  "Chọn 2 món dùng thêm ({n}/2)",
+  "Pick 2 pieces to use up ({n}/2)"
+ ],
+ "ui.forge.merge.title": [
+  "{name}: nâng lên {rarity}",
+  "{name}: raise to {rarity}"
+ ],
+ "ui.forge.merge.worn": [
+  "Tháo món này khỏi rồng trước.",
+  "Take this piece off the dragon first."
+ ],
+ "ui.forge.pool": [
+  "Trong số: {list}",
+  "One of: {list}"
+ ],
+ "ui.forge.pool_odds": [
+  "Mỗi dòng {list}",
+  "Each line {list}"
+ ],
+ "ui.forge.sockets": [
+  "{n} ô ngọc",
+  "{n} gem sockets"
+ ],
+ "ui.forge.use": [
+  "Dùng",
+  "Use"
+ ],
  "ui.gate.birth": [
   "Năm sinh",
   "Year of birth"
@@ -3258,6 +3914,18 @@
  "ui.gate.too_young_title": [
   "Chưa thể chơi",
   "Can't play yet"
+ ],
+ "ui.gear.about.build_pct": [
+  "Giúp thợ xây nhanh hơn khi rồng phụ việc",
+  "Builders work faster while this dragon helps"
+ ],
+ "ui.gear.about.production_pct": [
+  "Thêm sản lượng khi rồng giúp công trình",
+  "More output while this dragon helps a building"
+ ],
+ "ui.gear.about.speed": [
+  "Hiện chưa có tác dụng",
+  "No effect yet"
  ],
  "ui.gear.col.chosen": [
   "Món chọn",
@@ -3559,6 +4227,10 @@
   "Hoa văn B",
   "Pattern B"
  ],
+ "ui.gene.personality": [
+  "Tính cách",
+  "Personality"
+ ],
  "ui.gene.potentials": [
   "Tiềm năng",
   "Potential"
@@ -3614,6 +4286,30 @@
  "ui.gene.tail": [
   "Đuôi",
   "Tail"
+ ],
+ "ui.gene.temper.activity.0": [
+  "Điềm tĩnh",
+  "Calm"
+ ],
+ "ui.gene.temper.activity.1": [
+  "Vừa phải",
+  "Balanced"
+ ],
+ "ui.gene.temper.activity.2": [
+  "Hiếu động",
+  "Lively"
+ ],
+ "ui.gene.temper.sociability.0": [
+  "Nhút nhát",
+  "Shy"
+ ],
+ "ui.gene.temper.sociability.1": [
+  "Vừa phải",
+  "Balanced"
+ ],
+ "ui.gene.temper.sociability.2": [
+  "Thân thiện",
+  "Friendly"
  ],
  "ui.gene.tree": [
   "Xem phả hệ",
@@ -3810,6 +4506,10 @@
  "ui.growth.battle": [
   "Xếp đội PvE",
   "Set up a PvE team"
+ ],
+ "ui.growth.catalyst": [
+  "Xúc tác −{t}",
+  "Catalyst −{t}"
  ],
  "ui.growth.choose": [
   "Tự xếp đội",
@@ -4211,6 +4911,10 @@
   "Sách rồng",
   "Dragon Book"
  ],
+ "ui.hud.side.event": [
+  "Sự kiện",
+  "Event"
+ ],
  "ui.hud.side.mail": [
   "Hộp thư",
   "Mail"
@@ -4479,6 +5183,10 @@
   "Hồ sơ",
   "Profile"
  ],
+ "ui.leader.tab.showcase": [
+  "Trưng bày",
+  "Showcase"
+ ],
  "ui.leader.tab.titles": [
   "Danh hiệu",
   "Titles"
@@ -4652,8 +5360,8 @@
   "Your mailbox is empty."
  ],
  "ui.mail.expires": [
-  "Còn {n} ngày",
-  "{n} days left"
+  "Tự nhập kho sau {n} ngày",
+  "Collected for you in {n} days"
  ],
  "ui.mail.go_nest": [
   "Tới Tổ rồng",
@@ -5206,6 +5914,10 @@
  "ui.quest.trig.feed_food": [
   "Cho rồng ăn {n} thức ăn",
   "Feed dragons {n} food"
+ ],
+ "ui.quest.trig.rewarded_pve_wins": [
+  "Thắng {n} trận PvE có thưởng",
+  "Win {n} rewarded PvE battles"
  ],
  "ui.quest.trig.visit_dragon_profile": [
   "Xem hồ sơ một con rồng",
@@ -5939,6 +6651,18 @@
   "Tầm nhìn quanh nơi đoàn tới",
   "Sight around a landing"
  ],
+ "ui.research.stat.ruins_tier_2": [
+  "Di tích cấp II",
+  "Ruins tier II"
+ ],
+ "ui.research.stat.ruins_tier_3": [
+  "Di tích cấp III",
+  "Ruins tier III"
+ ],
+ "ui.research.stat.ruins_tier_4": [
+  "Di tích cấp IV",
+  "Ruins tier IV"
+ ],
  "ui.research.stat.stone_production": [
   "Sản lượng đá",
   "Stone output"
@@ -6166,6 +6890,78 @@
  "ui.roster.swap.title": [
   "Đổi chỗ với rồng nào?",
   "Swap with which dragon?"
+ ],
+ "ui.scroll.choose": [
+  "Chọn cuộn này",
+  "Choose this one"
+ ],
+ "ui.scroll.choose_ask": [
+  "Chọn {name}? Tuần này chỉ được một cuộn.",
+  "Choose {name}? You get one scroll this week."
+ ],
+ "ui.scroll.claim": [
+  "Nhận",
+  "Claim"
+ ],
+ "ui.scroll.filter.all": [
+  "Tất cả",
+  "All"
+ ],
+ "ui.scroll.filter.explore": [
+  "Thám hiểm",
+  "Exploring"
+ ],
+ "ui.scroll.filter.fight": [
+  "Chiến đấu",
+  "Combat"
+ ],
+ "ui.scroll.filter.work": [
+  "Công việc",
+  "Work"
+ ],
+ "ui.scroll.gift": [
+  "Quà",
+  "Gift"
+ ],
+ "ui.scroll.gift_waiting": [
+  "Quà của màn {n}, nhận một lần",
+  "Gift from stage {n}, once only"
+ ],
+ "ui.scroll.locked": [
+  "Thắng màn {n} để mở cuộn này",
+  "Win stage {n} to open this scroll"
+ ],
+ "ui.scroll.open": [
+  "Nhận cuộn kỹ năng",
+  "Get skill scrolls"
+ ],
+ "ui.scroll.stage": [
+  "Màn {n}",
+  "Stage {n}"
+ ],
+ "ui.scroll.team": [
+  "{dragon} · {skill}: {fx}",
+  "{dragon} · {skill}: {fx}"
+ ],
+ "ui.scroll.title": [
+  "Cuộn kỹ năng",
+  "Skill scrolls"
+ ],
+ "ui.scroll.weekly": [
+  "Mỗi tuần chọn 1 cuộn",
+  "Choose 1 scroll a week"
+ ],
+ "ui.scroll.weekly_done": [
+  "Đã chọn, tuần sau có tiếp",
+  "Chosen, back next week"
+ ],
+ "ui.scroll.weekly_progress": [
+  "Thắng {n}/{m} trận có thưởng",
+  "Won {n}/{m} rewarded battles"
+ ],
+ "ui.scroll.weekly_ready": [
+  "Đủ {m} trận, chọn được rồi",
+  "{m} wins done, choose one"
  ],
  "ui.set.account": [
   "Tài khoản",
@@ -6515,6 +7311,10 @@
   "+{v}% tốc độ xây",
   "+{v}% build speed"
  ],
+ "ui.skills.fx.cargo_bonus_pct": [
+  "+{v}% sức chở",
+  "+{v}% cargo"
+ ],
  "ui.skills.fx.def_buff_pct": [
   "Đồng đội +{v}% phòng thủ",
   "Ally +{v}% defense"
@@ -6526,6 +7326,10 @@
  "ui.skills.fx.dodge_pct": [
   "+{v}% né",
   "+{v}% dodge"
+ ],
+ "ui.skills.fx.gather_speed_pct": [
+  "+{v}% tốc độ thu thập",
+  "+{v}% gathering speed"
  ],
  "ui.skills.fx.heal_max_hp_pct": [
   "Hồi {v}% HP tối đa",
@@ -6550,6 +7354,10 @@
  "ui.skills.fx.slow_duration": [
   "Làm chậm {v} giây",
   "Slow for {v}s"
+ ],
+ "ui.skills.fx.travel_speed_pct": [
+  "+{v}% tốc độ bay về",
+  "+{v}% speed on the way home"
  ],
  "ui.skills.kind.active": [
   "Chủ động",
@@ -7175,6 +7983,10 @@
   "Học viện đang rảnh",
   "The Academy is idle"
  ],
+ "ui.todo.scroll": [
+  "Nhận {n} cuộn kỹ năng",
+  "Get {n} skill scrolls"
+ ],
  "ui.todo.storm": [
   "Chống bão băng",
   "Face the ice storm"
@@ -7471,6 +8283,10 @@
   "Chọn đoàn khai thác",
   "Pick a gathering team"
  ],
+ "ui.world.choose.ruin": [
+  "Chọn đội vào di tích",
+  "Pick a team for the ruins"
+ ],
  "ui.world.choose.scout": [
   "Chọn rồng dò đường",
   "Pick a scout"
@@ -7498,6 +8314,10 @@
  "ui.world.flight_time": [
   "Bay tới nơi",
   "Flight there"
+ ],
+ "ui.world.gift": [
+  "Quà nhận được",
+  "Gift received"
  ],
  "ui.world.home": [
   "Về bến",
@@ -7559,6 +8379,10 @@
   "Thua trận tập ở {place}",
   "Lost the practice fight at {place}"
  ],
+ "ui.world.last_ruin": [
+  "Thắng {place}: +{n} {res}",
+  "Won at {place}: +{n} {res}"
+ ],
  "ui.world.last_scout": [
   "Đã khám phá {place}",
   "Discovered {place}"
@@ -7566,6 +8390,10 @@
  "ui.world.last_scout_early": [
   "Rồng dò đường quay về khi chưa tới nơi",
   "Your scout turned back before arriving"
+ ],
+ "ui.world.last_scout_gift": [
+  "Đã khám phá {place}: +{n} {res}",
+  "Discovered {place}: +{n} {res}"
  ],
  "ui.world.last_win": [
   "Thắng trận tập ở {place}",
@@ -7747,6 +8575,26 @@
   "Đường bay",
   "Route"
  ],
+ "ui.world.ruin": [
+  "{place} cấp {tier}",
+  "{place} tier {tier}"
+ ],
+ "ui.world.ruin_done": [
+  "Đã thắng và nhận thưởng cấp này. Đánh lại là trận tập.",
+  "You already won this tier and its reward. Another fight is practice."
+ ],
+ "ui.world.ruin_needs": [
+  "Cần nghiên cứu {name}",
+  "Needs the research {name}"
+ ],
+ "ui.world.ruin_note": [
+  "Thắng lần đầu nhận {n} vàng ngay khi trận xong. Thua không mất gì.",
+  "Your first win earns {n} gold as soon as the fight ends. A loss costs nothing."
+ ],
+ "ui.world.ruin_prize": [
+  "Thắng lần đầu",
+  "First win"
+ ],
  "ui.world.scan_note": [
   "Rồng tới nơi còn thấy các mỏ trong vòng {n} ô quanh đó.",
   "On arrival the dragon also spots sites within {n} tiles."
@@ -7788,8 +8636,8 @@
   "Uncharted waters"
  ],
  "ui.world.unknown_note": [
-  "Gửi một rồng tới xem nơi này có gì. Tới nơi là vào bản đồ, rồng tự bay về.",
-  "Send one dragon to see what is here. It goes on your map on arrival, then the dragon flies home."
+  "Gửi một rồng tới xem nơi này có gì. Tới nơi là vào bản đồ, rồng tự bay về. Vài nơi đặc biệt có quà cho lần tới đầu tiên.",
+  "Send one dragon to see what is here. It goes on your map on arrival, then the dragon flies home. A few special places hold a gift for the first visit."
  ],
  "ui.world.whole": [
   "Toàn vùng",

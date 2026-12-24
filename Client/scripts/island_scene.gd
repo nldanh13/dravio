@@ -17,6 +17,7 @@ const WELCOME_DELAY: float = 0.8
 
 var _buildings: Dictionary[String, BuildingView] = {}
 var _dragons: Dictionary[String, DragonView] = {}
+var _paths: IslandPaths = IslandPaths.new()
 var _tutorial_spot: Node3D
 var _step: TutorialFlow.Step
 var _veil: StormVeil = StormVeil.new()
@@ -121,6 +122,8 @@ func _ready() -> void:
 	Router.register("leader", LeaderScreen.new)
 	Router.register("ledger", _make_ledger)
 	Router.register("welcome", _make_welcome)
+	Router.register("event", _make_event)
+	Router.register("scroll", ScrollScreen.new)
 	Router.opened.connect(_on_screen_opened)
 	Router.emptied.connect(_hud.show)
 	Session.state_changed.connect(_on_state)
@@ -132,6 +135,7 @@ func _ready() -> void:
 	_on_state(Session.state)
 	AudioManager.play_island()
 	get_tree().create_timer(WELCOME_DELAY).timeout.connect(_welcome)
+	get_tree().create_timer(2.0).timeout.connect(func() -> void: Portraits.prepare(Session.state.dragons))
 
 
 func _notification(what: int) -> void:
@@ -235,6 +239,8 @@ func _sync_buildings(state: IslandState) -> void:
 			_objects.add_child(view)
 		elif _placing == null or building.id != _placing.moving:
 			_buildings[building.id].place(Vector2i(building.x, building.y))
+		if building.type_id == IslandState.HQ:
+			_buildings[building.id].celebrate(state.festival.holiday.get_slice(".", 0) if FestivalRules.is_open(state) else "")
 	_refresh_buildings()
 
 
@@ -288,6 +294,9 @@ func _on_bubble_due() -> void:
 
 
 func _sync_dragons(state: IslandState) -> void:
+	if _paths.refresh(state):
+		for id: String in _dragons:
+			_dragons[id].reroute()
 	for id: String in _dragons.keys():
 		if state.dragon(id) == null or ExpeditionRules.is_away(state.dragon(id)):
 			_dragons[id].queue_free()
@@ -300,20 +309,36 @@ func _sync_dragons(state: IslandState) -> void:
 			_dragons[id].queue_free()
 		_dragons.clear()
 		_nest_cell = cell
+	# Số rồng đã có chỗ ở mỗi công trình.
+	var crews: Dictionary[String, int] = {}
+	var circles: Dictionary[String, PackedStringArray] = KinRules.circles(state)
 	for i: int in state.dragons.size():
 		var dragon: DragonState = state.dragons[i]
 		# Rồng đi xa thì không còn trên đảo.
 		if ExpeditionRules.is_away(dragon):
 			continue
+		var mood: MoodRules.Mood = MoodRules.of(dragon, Session.server_now()) if state.account.tutorial_done else MoodRules.Mood.FREE
+		var job: String = dragon.task.building_id if state.account.tutorial_done and MoodRules.is_posted(dragon) else ""
+		var post: Vector3 = Vector3.INF
+		if not job.is_empty():
+			post = _paths.post(job, crews.get(job, 0))
+			crews[job] = crews.get(job, 0) + 1
+		if post == Vector3.INF:
+			job = ""
+			post = Vector3.ZERO
 		if _dragons.has(dragon.id):
 			_dragons[dragon.id].roaming = state.account.tutorial_done
-			_dragons[dragon.id].refresh(dragon)
+			_dragons[dragon.id].kin = circles[dragon.id]
+			_dragons[dragon.id].refresh(dragon, mood, job, post)
 			continue
 		# Đứng bên trái tổ, hai hàng, để không khuất sau Nhà chính.
 		var corner: Vector2 = Vector2(nest.x, nest.y) if nest != null else Vector2(31, 39)
 		var home: Vector3 = Vector3(corner.x - 1.6 - (i / 2) * 2.2, 0, -(corner.y + 1.8 - (i % 2) * 2.4))
-		var view: DragonView = DragonView.new(dragon, home)
+		var view: DragonView = DragonView.new(dragon, home, _paths, _dragons)
 		view.roaming = state.account.tutorial_done
+		view.kin = circles[dragon.id]
+		view.parents = dragon.parent_ids
+		view.refresh(dragon, mood, job, post)
 		_dragons[dragon.id] = view
 		_objects.add_child(view)
 
@@ -497,6 +522,13 @@ func _welcome() -> void:
 		return
 	if not WelcomeRules.lines(Session.state, _last_visit, Session.server_now()).is_empty():
 		Router.open("welcome")
+	elif WelcomeRules.is_new_event(Session.state, _last_visit, Session.server_now()):
+		Router.open("event", {"pick": FestivalScreen.WEEKEND})
+
+
+## Máy chủ mở sự kiện tuần thì có cả danh sách và lịch, không thì chỉ có cuối tuần nghiên cứu.
+func _make_event() -> Control:
+	return FestivalScreen.new() if FestivalRules.is_open(Session.state) else EventScreen.new() as Control
 
 
 func _make_welcome() -> Control:

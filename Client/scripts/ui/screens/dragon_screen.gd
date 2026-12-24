@@ -91,7 +91,7 @@ func _render(state: IslandState) -> void:
 			_evolve.draw(side, main, dragon, state)
 			if _awaiting_form and not dragon.form.is_empty():
 				_awaiting_form = false
-				_stage.cheer.call_deferred()
+				_stage.pose.call_deferred()
 				AudioManager.play(AudioManager.Cue.LEVEL_UP)
 		"genes":
 			draw_portrait(side, dragon)
@@ -128,6 +128,7 @@ func draw_portrait(side: VBoxContainer, dragon: DragonState, form: String = drag
 		if _stage != null:
 			_stage.free()
 		_stage = DragonStage.new(dragon, form)
+	_stage.hungry = dragon.satiety < MoodRules.HUNGRY
 	var frame: MarginContainer = MarginContainer.new()
 	frame.add_child(_stage)
 	frame.add_child(_step_buttons(dragon))
@@ -169,6 +170,8 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 	care.add_child(UiKit.stat_bar("xp", float(dragon.xp) / dragon.next_xp if dragon.next_xp > 0 else 1.0, xp))
 	if dragon.task != null and dragon.task.end_at > now:
 		_task_line(care, dragon)
+	if active and dragon.grows_at > now:
+		_growth_line(care, state, dragon)
 	# Hai thẻ chia nhau chiều cao còn lại để không hở một khoảng lớn trên hàng nút.
 	care.alignment = BoxContainer.ALIGNMENT_CENTER
 	var content: VBoxContainer = UiKit.column(14)
@@ -297,6 +300,20 @@ func _task_line(care: VBoxContainer, dragon: DragonState) -> void:
 		count_down(dragon.task.end_at, func(left: int) -> void: task.text = task_text(dragon.task, left))
 
 
+## Còn bao lâu thì lớn, và nút rút ngắn khi trong túi có Xúc tác tăng trưởng.
+func _growth_line(care: VBoxContainer, state: IslandState, dragon: DragonState) -> void:
+	var line: HBoxContainer = UiKit.row()
+	var until: Label = UiKit.paragraph("", "SoftLabel", 200)
+	until.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	until.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(until)
+	if dragon.catalyst_cut > 0 and state.item_count(BagRules.CATALYST) > 0:
+		line.add_child(UiKit.button(I18n.t("ui.growth.catalyst", {"t": I18n.duration(dragon.catalyst_cut)}), Session.send.bind(BagRules.USE, BagRules.CATALYST, BagRules.growth_payload(dragon))))
+	care.add_child(line)
+	count_down(dragon.grows_at, func(left: int) -> void:
+		until.text = I18n.t("ui.growth.until", {"age": I18n.t(dragon.next_age_key()), "t": I18n.countdown(left)}))
+
+
 static func _filling(content: Control) -> PanelContainer:
 	var card: PanelContainer = UiKit.panel("CardPanel", content)
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -352,6 +369,14 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 	content.add_child(UiKit.panel("CardPanel", elements))
 
 	_potentials(content, dragon, state)
+	if TemperRules.is_known(dragon):
+		var temper: VBoxContainer = UiKit.column(8)
+		temper.add_child(UiKit.label(I18n.t("ui.gene.personality"), "HeadingLabel"))
+		var traits: VBoxContainer = UiKit.column(4)
+		for gene: String in TemperRules.GENES:
+			traits.add_child(_gene_fact(GeneRules.name_of(gene), TemperRules.text(dragon, gene)))
+		temper.add_child(traits)
+		content.add_child(UiKit.panel("CardPanel", temper))
 	var looks: PackedStringArray = GeneRules.known_looks(dragon)
 	if not looks.is_empty():
 		var look: VBoxContainer = UiKit.column(8)
@@ -535,7 +560,7 @@ func _relatives(ids: PackedStringArray, state: IslandState) -> Control:
 			flow.add_child(UiKit.panel("ChipPanel", UiKit.label("%s · %s" % [Lineage.name_of(state, id), I18n.t("ui.gene.released")], "SoftLabel")))
 			continue
 		var line: HBoxContainer = UiKit.row(8)
-		line.add_child(UiKit.portrait(owned.species_id, owned.rarity, 52))
+		line.add_child(UiKit.dragon(owned, 52))
 		line.add_child(UiKit.label(owned.display_name(I18n.locale), "NumberLabel"))
 		flow.add_child(UiKit.cell(line, _show_other.bind(id), false, 8))
 	return flow

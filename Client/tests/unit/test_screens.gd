@@ -299,7 +299,11 @@ func test_layout_puts_the_useful_first() -> void:
 	var ready: Array[bool] = []
 	for recipe: Catalog.Recipe in CraftRules.ordered(state):
 		ready.append(CraftRules.block(recipe, state).is_empty())
-	check(ready.size() == Catalog.p1().recipes.size(), "every recipe is listed once")
+	var open: Array[Catalog.Recipe] = Catalog.p1().recipes.filter(func(recipe: Catalog.Recipe) -> bool: return not recipe.forge)
+	check(ready.size() == open.size(), "every recipe is listed once")
+	state.forge_enabled = true
+	check(CraftRules.ordered(state).size() == Catalog.p1().recipes.size(), "P2 recipes only when the server opens them")
+	state.forge_enabled = false
 	check(ready.has(true) and ready.has(false) and ready.rfind(true) < ready.find(false), "craftable recipes come first")
 	var craft: CraftScreen = CraftScreen.new()
 	_host.add_child(craft)

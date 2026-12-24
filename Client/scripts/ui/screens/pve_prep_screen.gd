@@ -112,7 +112,7 @@ func _slot(slot: int, dragon: DragonState, now: int) -> Control:
 	if dragon == null:
 		return button
 	button.accessibility_name += " " + dragon.display_name(I18n.locale)
-	var art: TextureRect = UiKit.image(Art.species(dragon.species_id), 70)
+	var art: TextureRect = Portraits.image(dragon, 70)
 	art.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	art.position.y -= 14
 	button.add_child(art)
@@ -163,7 +163,7 @@ func _roster_row(dragon: DragonState, now: int) -> Control:
 	UiKit.fill(line)
 	line.offset_left = 12
 	line.offset_right = -14
-	line.add_child(UiKit.image(Art.species(dragon.species_id), 76))
+	line.add_child(Portraits.image(dragon, 76))
 	var names: VBoxContainer = UiKit.column(-4)
 	names.alignment = BoxContainer.ALIGNMENT_CENTER
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL

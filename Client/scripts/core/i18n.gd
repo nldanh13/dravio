@@ -19,6 +19,8 @@ const TRANSPORT_ERRORS: Dictionary[String, String] = {
 	"PENDING_SUPERSEDED": "ui.campaign.pending_superseded",
 }
 
+const MONTHS: Array[String] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
 ## Kéo dài mọi câu trong bảng chữ để kiểm tràn khi dịch, ví dụ 0.4 là dài thêm 40%. Chỉ test đặt.
 static var stretch: float = 0.0
 
@@ -104,6 +106,13 @@ func clock(unix: int) -> String:
 	var bias: int = Time.get_time_zone_from_system()["bias"]
 	var time: Dictionary = Time.get_time_dict_from_unix_time(unix + bias * 60)
 	return "%02d:%02d" % [time["hour"], time["minute"]]
+
+
+## Ngày và tháng theo đồng hồ của máy người chơi.
+func day(unix: int) -> String:
+	var bias: int = Time.get_time_zone_from_system()["bias"]
+	var date: Dictionary = Time.get_date_dict_from_unix_time(unix + bias * 60)
+	return "%d/%d" % [date["day"], date["month"]] if locale == "vi" else "%s %d" % [MONTHS[date["month"] - 1], date["day"]]
 
 
 ## Độ dài cố định (giá thời gian), gọn hơn đồng hồ đếm ngược.

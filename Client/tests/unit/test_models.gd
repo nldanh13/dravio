@@ -24,7 +24,7 @@ func test_every_species_has_its_own_moving_model() -> void:
 		var player: AnimationPlayer = model.find_child("Clips", true, false)
 		check(_triangles(body.mesh as ArrayMesh) <= DRAGON_TRIANGLES, "%s has %d triangles" % [id, _triangles(body.mesh as ArrayMesh)])
 		check(skeleton.get_bone_count() <= 25, id + " has too many bones")
-		for clip: String in ["idle", "walk", "eat", "happy", "attack", "hit", "defeat"]:
+		for clip: String in ["idle", "walk", "sleep", "work", "eat", "happy", "attack", "hit", "defeat", "nose_touch", "greet_bow", "parent_greet", "play_pounce", "play_dodge", "shy_turn", "beg_food", "yawn", "stretch", "look_sky", "evolve_pose", "idle_restless", "idle_lazy", "walk_young", "walk_tired", "sleep_left", "sleep_right"]:
 			check(player.has_animation(clip), "%s cannot %s" % [id, clip])
 			for track: int in player.get_animation(clip).get_track_count():
 				var bone: String = player.get_animation(clip).track_get_path(track).get_subname(0)
@@ -45,13 +45,52 @@ func test_every_first_evolution_has_a_look() -> void:
 	for node: Catalog.Evolution in Catalog.p1().evolutions:
 		var plain: DragonModel = DragonModel.new(node.species_id)
 		var evolved: DragonModel = DragonModel.new(node.species_id, DragonState.Age.ADULT, node.id)
-		var pieces: Array[Node] = evolved.find_children("*", "BoneAttachment3D", true, false)
+		# Model nhập từ .glb có sẵn sáu điểm gắn sk_*.
+		var pieces: Array[Node] = evolved.find_children("*", "BoneAttachment3D", true, false).filter(func(piece: Node) -> bool: return not piece.name.begins_with("sk_"))
 		equal(pieces.size(), 2, node.id)
 		for piece: BoneAttachment3D in pieces:
 			check((evolved.find_child("Skeleton", true, false) as Skeleton3D).find_bone(piece.bone_name) >= 0, "%s hangs on a missing bone %s" % [node.id, piece.bone_name])
 		equal(evolved.height, plain.height, "size stays")
 		plain.free()
 		evolved.free()
+
+
+## Loài nào cũng vẽ được mọi kiểu gen, và gen thường hay chưa biết thì giữ nguyên hình gốc.
+func test_known_look_genes_show_on_every_species() -> void:
+	var all: Dictionary[String, String] = {}
+	for gene: String in GeneRules.looks():
+		check(GeneLook.GENES.has(gene), gene + " is not drawn")
+		all[gene] = "palette_a+palette_b" if gene.ends_with("_color") and gene != "eye_color" else "variant"
+	for species: Catalog.Species in Catalog.p1().species_list:
+		var plain: DragonModel = DragonModel.new(species.id)
+		var dressed: DragonModel = DragonModel.new(species.id, DragonState.Age.ADULT, "", all)
+		var bones: Skeleton3D = dressed.find_child("Skeleton", true, false)
+		check(bones.find_bone("horns") >= 0 and bones.find_bone("tip") >= 0, species.id + " has no horns or tail tip to stretch")
+		check(bones.get_bone_pose_scale(bones.find_bone("horns")).y > 1.1, species.id + " horns")
+		check((bones.get_node("Body") as MeshInstance3D).material_override is ShaderMaterial, species.id + " skin")
+		check((plain.find_child("Body", true, false) as MeshInstance3D).material_override is StandardMaterial3D, species.id + " stays plain")
+		equal(dressed.height, plain.height, "size stays")
+		plain.free()
+		dressed.free()
+
+
+func test_only_different_looks_change_the_dragon() -> void:
+	equal(GeneLook.key({"base_color": "palette_a", "horn": "standard", "horn:2": "variant", "hp": "7", "atk~": "2-6"}), "", "nothing to draw")
+	check(GeneLook.key({"base_color": "palette_b"}) != GeneLook.key({"base_color": "palette_a+palette_b"}), "both colours are another look")
+	var horned: DragonModel = DragonModel.new("DRG_001", DragonState.Age.ADULT, "", {"horn": "variant"})
+	check((horned.find_child("Body", true, false) as MeshInstance3D).material_override is StandardMaterial3D, "longer horns need no other skin")
+	horned.free()
+
+
+## Rồng tiến hóa vẫn ngả màu theo nhánh khi có gen màu.
+func test_evolved_dragon_keeps_its_tint_with_genes() -> void:
+	var node: Catalog.Evolution = Catalog.p1().evolutions[0]
+	var evolved: DragonModel = DragonModel.new(node.species_id, DragonState.Age.ADULT, node.id)
+	var both: DragonModel = DragonModel.new(node.species_id, DragonState.Age.ADULT, node.id, {"base_color": "palette_b"})
+	var tint: Color = ((evolved.find_child("Body", true, false) as MeshInstance3D).material_override as StandardMaterial3D).albedo_color
+	equal(((both.find_child("Body", true, false) as MeshInstance3D).material_override as ShaderMaterial).get_shader_parameter(&"tint"), tint, "tint")
+	evolved.free()
+	both.free()
 
 
 func test_defeated_dragon_lies_down_even_with_reduced_motion() -> void:
