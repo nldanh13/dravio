@@ -1295,6 +1295,48 @@ internal static class WorkforceTests
         Require(p.S.Inventory["ITM_088"] == stones + 8 && p.S.Inventory["ITM_001"] == books + 3, "8 stones and 3 books");
         p.At(p.Now + 7 * 86400);
         Claim("WEEKLY_ENHANCE", "NOT_READY"); // a new week counts from nothing
+
+        // Forgotten rewards arrive by mail: two tasks claimed, one only finished, which also opens the chest and the day.
+        p.At(QuestProgress.NextWeekAt(p.Now) + 5);
+        p.S.Mail.Clear();
+        void Daily(string id, string error = null) => p.Send(QuestCatalog.ClaimEndpoint, id, "period_id=d" + p.S.Quests.DayId, error);
+        p.S.Quests.Weekly.Clear();
+        p.S.Quests.Daily.Clear();
+        p.S.Quests.Daily["collect_any"] = 3;
+        p.S.Quests.Daily["build_steps_or_pve_win"] = p.S.Quests.Daily["visit_dragon_profile"] = 1;
+        p.S.Quests.Daily["collect_food"] = 199;
+        Daily("DLY_01"); Daily("DLY_03");
+        long lived = p.S.Quests.Lifetime.GetValueOrDefault("daily_complete");
+        Require(p.S.Mail.Count == 0, "nothing during the day");
+        p.At(QuestProgress.NextDayAt(p.Now) + 5);
+        var letter = p.S.Mail.Single();
+        Require(letter.Rewards.Single(r => r.Id == "gold").Qty == 120 && letter.Rewards.Single(r => r.Id == "ITM_001").Qty == 1, "one task and the chest");
+        Require(letter.ExpiresAt == letter.CreatedAt + 7 * 86400, "a week to claim it");
+        Require(p.S.Quests.Lifetime["daily_complete"] == lived + 1, "the day counts as complete");
+        long gold = p.S.Balance("gold");
+        p.Send(MailPresenter.ClaimEndpoint, letter.Id);
+        Require(p.S.Balance("gold") == gold + 120, "paid");
+        p.Send(MailPresenter.ClaimEndpoint, letter.Id, null, "ALREADY_CLAIMED");
+        p.At(QuestProgress.NextDayAt(p.Now) + 5);
+        Require(p.S.Mail.Count == 1, "an idle day posts nothing");
+
+        p.S.Quests.Weekly.Clear();
+        p.S.Quests.Weekly["daily_complete"] = 3;
+        p.At(QuestProgress.NextWeekAt(p.Now) + 40 * 86400); // away for weeks, still a week to claim
+        letter = p.S.Mail.Single();
+        Require(letter.Id.StartsWith("QST@w") && letter.CreatedAt == p.Now && letter.Rewards.Single(r => r.Id == "ITM_088").Qty == 8 &&
+            letter.Rewards.Single(r => r.Id == "ITM_003").Qty == 3, "milestones, materials and stones in one letter, the claimed one is gone");
+        p.At(p.Now + 61);
+        p.Reopen();
+        Require(p.S.Mail.Count == 1, "posted once");
+        p.At(p.Now + 61);
+        p.Weekly = false;
+        p.Reopen();
+        p.S.Quests.Daily["collect_any"] = 3;
+        p.At(QuestProgress.NextDayAt(p.Now) + 5);
+        Require(p.S.Mail.Count == 1, "closed: as before");
+        p.Weekly = true;
+        p.Reopen();
         using var data = new MemoryStream();
         p.Reply.Write(data);
         data.Position = 0;

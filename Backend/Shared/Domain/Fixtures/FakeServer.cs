@@ -161,7 +161,7 @@ namespace Dravio.Domain.Fixtures
                 return done;
             }
             long timestamp = _now();
-            _s.Quests.Roll(timestamp);
+            QuestLeftovers.Roll(_s, _rules.Quests, timestamp);
             DemoGrowth.Advance(_s, timestamp);
             if (endpoint == PvePresenter.ResolveEndpoint)
             {
@@ -547,7 +547,7 @@ namespace Dravio.Domain.Fixtures
         public List<FakeCompletion> AdvanceTo(long now)
         {
             List<FakeCompletion> done = null;
-            _s.Quests.Roll(now);
+            QuestLeftovers.Roll(_s, _rules.Quests, now);
             if (_s.Account.TutorialDone)
             {
                 var flags = _s.Account.TutorialFlags;
@@ -852,7 +852,7 @@ namespace Dravio.Domain.Fixtures
             if (q == null) return "NOT_OWNED";
             if (q.Extra && !_s.MoreWeekly) return "FEATURE_LOCKED";
             var p = _s.Quests;
-            p.Roll(_now());
+            QuestLeftovers.Roll(_s, cat, _now());
             string period = QuestPresenter.PeriodId(q, p);
             string sent = Arg(payload, "period_id") ?? "";
             if (sent != period) return "NOT_READY"; // kỳ đã qua: việc ngày chưa nhận hết hạn

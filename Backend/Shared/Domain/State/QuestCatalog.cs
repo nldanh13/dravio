@@ -42,6 +42,8 @@ namespace Dravio.Domain.State
         public readonly List<QuestDef> Main = new List<QuestDef>();
         public readonly List<QuestDef> Daily = new List<QuestDef>();
         public readonly List<QuestDef> Weekly = new List<QuestDef>();
+        /// <summary>Quà tuần chỉ mở theo cờ máy chủ, không nằm trong <see cref="Weekly"/>.</summary>
+        public readonly List<QuestDef> Extra = new List<QuestDef>();
         public QuestDef DailyChestDef;
         public readonly Dictionary<string, Text2> ItemNames = new Dictionary<string, Text2>();
         public readonly Dictionary<string, Text2> SpeciesNames = new Dictionary<string, Text2>();
@@ -81,7 +83,7 @@ namespace Dravio.Domain.State
         }
 
         void AddExtra(string id, string trigger, long threshold, QuestReward[] rewards) =>
-            Add(null, new QuestDef { Id = id, Tab = QuestTab.Weekly, Event = trigger, Threshold = threshold, Rewards = rewards, Extra = true });
+            Add(Extra, new QuestDef { Id = id, Tab = QuestTab.Weekly, Event = trigger, Threshold = threshold, Rewards = rewards, Extra = true });
 
         void AddWeekly(string id, string trigger, long threshold, QuestReward[] rewards) =>
             Add(Weekly, new QuestDef { Id = id, Tab = QuestTab.Weekly, Event = trigger, Threshold = threshold, Rewards = rewards });
