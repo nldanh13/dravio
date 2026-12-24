@@ -58,3 +58,5 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq faketime
           node Client/tools/check-live.mjs --pve
+      - name: Nghiên cứu ở Học viện bằng cú chạm
+        run: node Client/tools/check-live.mjs --research

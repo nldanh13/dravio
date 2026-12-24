@@ -4411,6 +4411,402 @@
   "Bỏ qua",
   "Skip"
  ],
+ "ui.research.branch.combat": [
+  "Chiến đấu",
+  "Combat"
+ ],
+ "ui.research.branch.dragon": [
+  "Rồng",
+  "Dragons"
+ ],
+ "ui.research.branch.economy": [
+  "Kinh tế",
+  "Economy"
+ ],
+ "ui.research.branch.exploration": [
+  "Khám phá",
+  "Exploration"
+ ],
+ "ui.research.busy": [
+  "Đang chạy hoặc đã đặt trước",
+  "Already running or reserved"
+ ],
+ "ui.research.cancel_confirm": [
+  "Hủy nghiên cứu",
+  "Cancel research"
+ ],
+ "ui.research.cancel_lost": [
+  "Tiến độ của cấp này sẽ mất. Bạn nhận lại 50% tài nguyên.",
+  "Progress on this level is lost. You get 50% of the resources back."
+ ],
+ "ui.research.cancel_title": [
+  "Hủy nghiên cứu {name}?",
+  "Cancel {name}?"
+ ],
+ "ui.research.confirm_title": [
+  "Nghiên cứu {name}?",
+  "Research {name}?"
+ ],
+ "ui.research.done": [
+  "Đã xong",
+  "Done"
+ ],
+ "ui.research.era.1": [
+  "Thời đại I · Khởi nguyên",
+  "Era I · Origins"
+ ],
+ "ui.research.era.2": [
+  "Thời đại II · Khai phá",
+  "Era II · Pioneering"
+ ],
+ "ui.research.era.3": [
+  "Thời đại III · Phát triển",
+  "Era III · Growth"
+ ],
+ "ui.research.era.4": [
+  "Thời đại IV · Thịnh vượng",
+  "Era IV · Prosperity"
+ ],
+ "ui.research.era.5": [
+  "Thời đại V · Đỉnh cao",
+  "Era V · Zenith"
+ ],
+ "ui.research.finished": [
+  "Đã nghiên cứu xong {name}",
+  "{name} is finished"
+ ],
+ "ui.research.hours": [
+  "+{n} giờ",
+  "+{n} h"
+ ],
+ "ui.research.instant": [
+  "Xong ngay",
+  "Instant"
+ ],
+ "ui.research.later": [
+  "Sắp có",
+  "Coming later"
+ ],
+ "ui.research.later_note": [
+  "Nghiên cứu này chưa có tác dụng trong bản này nên chưa mở.",
+  "This research has no effect in this version yet, so it is not open."
+ ],
+ "ui.research.level": [
+  "Cấp {a}/{b}",
+  "Lv {a}/{b}"
+ ],
+ "ui.research.name.TEC_001": [
+  "Canh tác",
+  "Farming"
+ ],
+ "ui.research.name.TEC_002": [
+  "Khai khoáng vàng",
+  "Gold mining"
+ ],
+ "ui.research.name.TEC_003": [
+  "Kỹ thuật xây",
+  "Construction craft"
+ ],
+ "ui.research.name.TEC_004": [
+  "Bảo quản",
+  "Preservation"
+ ],
+ "ui.research.name.TEC_005": [
+  "Dinh dưỡng",
+  "Nutrition"
+ ],
+ "ui.research.name.TEC_006": [
+  "Phân tích gen cơ bản",
+  "Basic gene analysis"
+ ],
+ "ui.research.name.TEC_007": [
+  "Hồi năng lượng",
+  "Energy recovery"
+ ],
+ "ui.research.name.TEC_008": [
+  "Tấn công",
+  "Attack"
+ ],
+ "ui.research.name.TEC_009": [
+  "Phòng thủ",
+  "Defense"
+ ],
+ "ui.research.name.TEC_010": [
+  "Thao luyện đội hình",
+  "Formation practice"
+ ],
+ "ui.research.name.TEC_011": [
+  "Thăm dò địa hình",
+  "Terrain survey"
+ ],
+ "ui.research.name.TEC_012": [
+  "Sức tải",
+  "Carrying capacity"
+ ],
+ "ui.research.name.TEC_013": [
+  "Sản lượng gỗ",
+  "Wood output"
+ ],
+ "ui.research.name.TEC_014": [
+  "Chuyên môn công trình",
+  "Building specialties"
+ ],
+ "ui.research.name.TEC_015": [
+  "Hàng chờ xây thêm",
+  "Extra build queue"
+ ],
+ "ui.research.name.TEC_016": [
+  "Slot ấp thứ hai",
+  "Second hatching slot"
+ ],
+ "ui.research.name.TEC_017": [
+  "Phân tích phả hệ nâng cao",
+  "Advanced lineage analysis"
+ ],
+ "ui.research.name.TEC_018": [
+  "Kháng chiến đấu",
+  "Combat resistance"
+ ],
+ "ui.research.name.TEC_019": [
+  "Chuyên môn tháp canh",
+  "Watchtower specialties"
+ ],
+ "ui.research.name.TEC_020": [
+  "Tốc độ hành trình",
+  "Travel speed"
+ ],
+ "ui.research.name.TEC_021": [
+  "Tiếp cận di tích II",
+  "Ruins access II"
+ ],
+ "ui.research.name.TEC_022": [
+  "Tinh thể",
+  "Crystal"
+ ],
+ "ui.research.name.TEC_023": [
+  "Slot nghiên cứu thứ hai",
+  "Second research slot"
+ ],
+ "ui.research.name.TEC_024": [
+  "Tốc độ khai thác",
+  "Gathering speed"
+ ],
+ "ui.research.name.TEC_025": [
+  "Ngưỡng bảo vệ",
+  "Protection threshold"
+ ],
+ "ui.research.name.TEC_026": [
+  "Phân tích tiềm năng",
+  "Potential analysis"
+ ],
+ "ui.research.name.TEC_027": [
+  "Hàng chờ tiến hóa",
+  "Evolution queue"
+ ],
+ "ui.research.name.TEC_028": [
+  "Hiệu quả chăm sóc",
+  "Better care"
+ ],
+ "ui.research.name.TEC_029": [
+  "Hộ vệ",
+  "Bodyguard"
+ ],
+ "ui.research.name.TEC_030": [
+  "Tháp hộ vệ",
+  "Guard tower"
+ ],
+ "ui.research.name.TEC_031": [
+  "Gia cố công trình",
+  "Reinforced buildings"
+ ],
+ "ui.research.name.TEC_032": [
+  "Vận chuyển nâng cao",
+  "Advanced transport"
+ ],
+ "ui.research.name.TEC_033": [
+  "Di tích III",
+  "Ruins III"
+ ],
+ "ui.research.name.TEC_034": [
+  "Hiệu suất công trình",
+  "Building efficiency"
+ ],
+ "ui.research.name.TEC_035": [
+  "Sức chứa đệm",
+  "Buffer capacity"
+ ],
+ "ui.research.name.TEC_036": [
+  "Dự báo gen nâng cao",
+  "Advanced gene forecast"
+ ],
+ "ui.research.name.TEC_037": [
+  "Slot ấp thứ ba",
+  "Third hatching slot"
+ ],
+ "ui.research.name.TEC_038": [
+  "Xuyên kháng",
+  "Resistance piercing"
+ ],
+ "ui.research.name.TEC_039": [
+  "Trạm hỗ trợ phòng thủ",
+  "Defense support station"
+ ],
+ "ui.research.name.TEC_040": [
+  "Sức tải nâng cao",
+  "Advanced capacity"
+ ],
+ "ui.research.name.TEC_041": [
+  "Di tích IV",
+  "Ruins IV"
+ ],
+ "ui.research.name.TEC_042": [
+  "Tối ưu sản xuất",
+  "Production tuning"
+ ],
+ "ui.research.name.TEC_043": [
+  "Bảo vệ tinh thể",
+  "Crystal protection"
+ ],
+ "ui.research.name.TEC_044": [
+  "Phân tích di truyền hoàn chỉnh",
+  "Complete gene analysis"
+ ],
+ "ui.research.name.TEC_045": [
+  "Hàng chờ tiến hóa thêm",
+  "Extra evolution queue"
+ ],
+ "ui.research.name.TEC_046": [
+  "Kháng hiệu ứng",
+  "Effect resistance"
+ ],
+ "ui.research.name.TEC_047": [
+  "Thử thách boss nâng cao",
+  "Advanced boss trials"
+ ],
+ "ui.research.name.TEC_048": [
+  "Thám hiểm cao cấp",
+  "Elite exploration"
+ ],
+ "ui.research.name.TEC_049": [
+  "Vận chuyển cao cấp",
+  "Elite transport"
+ ],
+ "ui.research.name.TEC_050": [
+  "Sản lượng đá",
+  "Stone output"
+ ],
+ "ui.research.name.TEC_051": [
+  "Hàng chờ xây IV",
+  "Build queue IV"
+ ],
+ "ui.research.name.TEC_052": [
+  "Hàng chờ xây V",
+  "Build queue V"
+ ],
+ "ui.research.needs": [
+  "Cần {name} · Cấp {n}",
+  "Needs {name} · Lv {n}"
+ ],
+ "ui.research.needs_academy": [
+  "Cần xây Học viện trước",
+  "Build the Academy first"
+ ],
+ "ui.research.open": [
+  "Nghiên cứu",
+  "Research"
+ ],
+ "ui.research.queue": [
+  "Đặt trước",
+  "Reserve"
+ ],
+ "ui.research.queue_note": [
+  "Chưa trừ tài nguyên. Tự chạy khi ô trống.",
+  "Costs nothing now. Starts once the slot is free."
+ ],
+ "ui.research.queued": [
+  "Đặt trước",
+  "Reserved"
+ ],
+ "ui.research.ready": [
+  "Sẵn sàng",
+  "Ready"
+ ],
+ "ui.research.running": [
+  "Đang chạy",
+  "Running"
+ ],
+ "ui.research.slot_blocked": [
+  "{name} đang chờ đủ tài nguyên",
+  "{name} is waiting for resources"
+ ],
+ "ui.research.slot_free": [
+  "Ô nghiên cứu đang trống",
+  "Research slot is free"
+ ],
+ "ui.research.slot_full": [
+  "Ô nghiên cứu đã có việc đặt trước",
+  "The research slot already has a reservation"
+ ],
+ "ui.research.slot_next": [
+  "Tiếp theo: {name} · Cấp {n}",
+  "Next: {name} · Lv {n}"
+ ],
+ "ui.research.stat.build_speed": [
+  "Tốc độ xây",
+  "Build speed"
+ ],
+ "ui.research.stat.crystal_production": [
+  "Sản lượng tinh thể",
+  "Crystal output"
+ ],
+ "ui.research.stat.dragon_attack": [
+  "Tấn công của rồng",
+  "Dragon attack"
+ ],
+ "ui.research.stat.dragon_defense": [
+  "Phòng thủ của rồng",
+  "Dragon defense"
+ ],
+ "ui.research.stat.food_production": [
+  "Sản lượng thức ăn",
+  "Food output"
+ ],
+ "ui.research.stat.gold_production": [
+  "Sản lượng vàng",
+  "Gold output"
+ ],
+ "ui.research.stat.production_buffer": [
+  "Kho tạm của công trình",
+  "Building buffer"
+ ],
+ "ui.research.stat.stone_production": [
+  "Sản lượng đá",
+  "Stone output"
+ ],
+ "ui.research.stat.wood_production": [
+  "Sản lượng gỗ",
+  "Wood output"
+ ],
+ "ui.research.tab.totals": [
+  "Tổng hợp",
+  "Totals"
+ ],
+ "ui.research.title": [
+  "Học viện",
+  "Academy"
+ ],
+ "ui.research.total": [
+  "{now} / tối đa {cap}",
+  "{now} / max {cap}"
+ ],
+ "ui.research.totals_empty": [
+  "Chưa có nghiên cứu nào hoàn thành.",
+  "No research finished yet."
+ ],
+ "ui.research.unqueue": [
+  "Bỏ đặt trước",
+  "Drop it"
+ ],
  "ui.result.change": [
   "Đổi đội",
   "Change team"
@@ -5370,6 +5766,10 @@
  "ui.todo.mail": [
   "{n} thư chưa nhận",
   "{n} unclaimed mail"
+ ],
+ "ui.todo.research": [
+  "Học viện đang rảnh",
+  "The Academy is idle"
  ],
  "ui.todo.title": [
   "Việc cần làm",

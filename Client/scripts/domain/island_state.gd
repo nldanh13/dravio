@@ -31,7 +31,8 @@ var codex_seen: Dictionary[String, bool] = {}
 var seen_items: Dictionary[String, bool] = {}
 var quests: QuestProgress = QuestProgress.new()
 var pve: PveProgress = PveProgress.new()
-## Hai cờ thử nghiệm ngoài P1. Bản này từ chối đảo có bật một trong hai.
+var research: ResearchState = ResearchState.new()
+## Hai tính năng chưa có màn hình ở client. Bản này từ chối đảo có bật một trong hai.
 var world_enabled: bool = false
 var core_enabled: bool = false
 

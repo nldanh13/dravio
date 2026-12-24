@@ -43,7 +43,10 @@ async function readWorker(stream, deliver) {
   }
 }
 
-function islandRoom({ token, executable, directory, p1Only, invitations, stats }) {
+// Finished post-P1 features a solo loopback server may open. The closed alpha never gets them.
+const FEATURES = { research: 'DRAVIO_RESEARCH' };
+
+function islandRoom({ token, executable, directory, p1Only, features = [], invitations, stats }) {
   // A private, one-seat room alone does not prevent a second create(). Keep
   // the host lease until the previous worker has released the island lock.
   let owner;
@@ -103,8 +106,9 @@ function islandRoom({ token, executable, directory, p1Only, invitations, stats }
         this.profile = profile;
         owners.set(profile, this);
       } else if (owner !== this) throw new ServerError(403, 'Denied');
-      const worker = this.worker = spawn(executable, [p1Only ? '--room-p1' : '--room', profile], {
-        env: p1Only ? p1Environment() : process.env,
+      // --room-p1 switches every later feature off; with features open the clean environment names only those.
+      const worker = this.worker = spawn(executable, [p1Only && !features.length ? '--room-p1' : '--room', profile], {
+        env: p1Only ? { ...p1Environment(), ...Object.fromEntries(features.map(name => [FEATURES[name], '1'])) } : process.env,
         stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, shell: false,
       });
       worker.on('error', () => this.fail(client));
@@ -202,7 +206,9 @@ async function main() {
     directory: process.env.DRAVIO_ISLAND_DIR,
     token: process.env.DRAVIO_REALTIME_TOKEN,
     p1Only: process.env.DRAVIO_REALTIME_P1 === '1',
+    features: (process.env.DRAVIO_REALTIME_FEATURES ?? '').split(',').filter(Boolean),
   };
+  if (config.features?.length && (closedAlpha || !config.p1Only || config.features.some(name => !Object.hasOwn(FEATURES, name)))) throw Error('Invalid features');
   const stats = { rooms: 0, workers: 0, denied: 0, throttled: 0, connectionErrors: 0 };
   config.stats = stats;
   // Legacy solo or closed roster on one loopback origin.

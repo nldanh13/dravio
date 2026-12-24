@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using Dravio.Core;
@@ -26,7 +27,8 @@ namespace Dravio.IslandServer
         readonly bool _capture = BattleCapture.Enabled;
         readonly string _directory;
 
-        internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null)
+        internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null,
+            bool? research = null)
         {
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _store = new IslandStore(directory);
@@ -50,6 +52,7 @@ namespace Dravio.IslandServer
                 }
                 _island.World.Enabled = expeditions ?? (Environment.GetEnvironmentVariable("DRAVIO_EXPEDITIONS") == "1");
                 _island.Core.Enabled = survival ?? (Environment.GetEnvironmentVariable("DRAVIO_SURVIVAL") == "1");
+                _island.Research.Enabled = research ?? (Environment.GetEnvironmentVariable("DRAVIO_RESEARCH") == "1");
             }
             catch { _store.Dispose(); throw; }
         }
@@ -75,12 +78,25 @@ namespace Dravio.IslandServer
             bool opening = _first;
             bool returning = opening && _previousVisit > 0;
             var ages = returning ? _island.Dragons.ConvertAll(d => d.Age) : null;
-            var settled = engine.AdvanceTo(_now);
+            // Buildings that finish before a research level must do so at the old speed and
+            // rate, and those after it at the new one, however long the player was away.
+            var settled = new List<FakeCompletion>();
+            int learned = 0;
+            bool researched = false;
+            for (long at = _island.Research.NextEnd(); at > 0 && at <= _now; at = _island.Research.NextEnd())
+            {
+                settled.AddRange(engine.AdvanceTo(at));
+                learned += Math.Max(0, _island.Research.Advance(_island, at));
+                researched = true;
+            }
+            settled.AddRange(engine.AdvanceTo(_now));
+            researched |= _island.Research.Advance(_island, _now) != 0;
+            _island.Research.Refresh(_island);
             if (returning)
             {
                 // Building and breeding jobs leave Jobs when settled. Incubation
                 // remains claimable, so count its deadline only on the first visit.
-                _finished = settled.FindAll(c => !c.Biology && !c.JourneyChanged).Count +
+                _finished = learned + settled.FindAll(c => !c.Biology && !c.JourneyChanged).Count +
                     (_island.Core.TendEndsAt > _previousVisit && _island.Core.TendEndsAt <= _now ? 1 : 0) +
                     _island.World.Missions.FindAll(m => m.HomeAt > _previousVisit && m.HomeAt <= _now).Count +
                     _island.Jobs.FindAll(j => j.Kind == JobKind.Incubate &&
@@ -90,7 +106,7 @@ namespace Dravio.IslandServer
             }
             var lastFlight = _island.World.LastReturn;
             // Every outstanding timer settles even with new actions disabled.
-            bool changed = settled.Count != 0 || day != _island.Quests.DayId;
+            bool changed = researched || settled.Count != 0 || day != _island.Quests.DayId;
             changed |= Expeditions.Advance(_island, _now);
             changed |= _island.Core.Advance(_island, _now);
             if (changed) _island.NotifyChanged();
@@ -117,9 +133,12 @@ namespace Dravio.IslandServer
                 {
                     if (!Allowed(q) || _pause.Blocks(q.Endpoint)) receipt = Reject(q, "FEATURE_LOCKED");
                     else if (q.Endpoint.StartsWith("mission.", StringComparison.Ordinal) ||
-                        q.Endpoint.StartsWith("core.", StringComparison.Ordinal))
+                        q.Endpoint.StartsWith("core.", StringComparison.Ordinal) ||
+                        q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
                     {
-                        string error = q.Endpoint.StartsWith("core.", StringComparison.Ordinal)
+                        string error = q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal)
+                            ? _island.Research.Execute(_island, q.Endpoint, q.Payload, _now)
+                            : q.Endpoint.StartsWith("core.", StringComparison.Ordinal)
                             ? _island.Core.Execute(_island, q, _now)
                             : Expeditions.Execute(_island, q, _now);
                         receipt = error == null

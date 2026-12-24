@@ -74,7 +74,7 @@ SELECT pg_is_in_recovery() AS replica, now() - pg_last_xact_replay_timestamp() A
 
 - **Dấu hiệu:** Slack/Telegram báo đột biến hoặc vượt trần mỗi tài khoản, kèm lệnh `ops.mjs pause` gợi ý.
 - **Kiểm chứng:** `node inspect.mjs economy <realm>` (chi tiết, có UID: chỉ xem trong terminal riêng).
-- **Xử lý:** `node ops.mjs pause <realm> <feature> "<mô tả lỗi, bản client>"`. Tính năng: `breeding`, `hatchery`, `crafting`, `gear`, `mail`, `quests`, `pve`, `expeditions`, `survival`, `rally`, `beacon`, `duel`, `chat`, `alliance`, `tickets`. Timer đang chạy vẫn kết toán; nếu lỗi nằm trong kết toán thì dừng cả realm (kịch bản 1, không bật lại).
+- **Xử lý:** `node ops.mjs pause <realm> <feature> "<mô tả lỗi, bản client>"`. Tính năng: `breeding`, `hatchery`, `crafting`, `gear`, `mail`, `quests`, `pve`, `expeditions`, `survival`, `research`, `rally`, `beacon`, `duel`, `chat`, `alliance`, `tickets`. Timer đang chạy vẫn kết toán; nếu lỗi nằm trong kết toán thì dừng cả realm (kịch bản 1, không bật lại).
 - **Xác nhận:** `node ops.mjs status <realm>` có tính năng trong `paused`; khung 5 phút kế tiếp không còn cờ mới.
 - **Không:** trừ tài sản bằng SQL. Thu hồi qua quy trình bồi thường/điều chỉnh có duyệt (kịch bản 10).
 

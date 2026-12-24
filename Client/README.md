@@ -11,6 +11,7 @@ dotnet build -c Release Backend/IslandServer
 npm ci --prefix Backend/Realtime
 node Client/tools/play-local.mjs          # chơi tiếp đảo đang có
 node Client/tools/play-local.mjs --new    # tạo đảo mới
+node Client/tools/play-local.mjs --p1     # tắt các tính năng sau P1 (Học viện)
 ```
 
 Để sửa cảnh, mở `Client/project.godot` bằng Godot Editor. Bấm Play trong Editor sẽ hiện màn nhập địa chỉ và mã mời, vì máy chủ chỉ tự mở khi chạy qua `play-local.mjs`.
@@ -39,6 +40,7 @@ node Client/tools/check-live.mjs --ui anh/ --lang en --size 1600x720 --cutout 90
 node Client/tools/check-live.mjs --ui --lang en --size 1600x720 --cutout 90 --stretch 0.4   # chữ dài thêm 40%, tìm nút tràn, đè hoặc quá nhỏ
 node Client/tools/check-live.mjs --ui --size 1024x768 --text 1.3   # màn 4:3 với cỡ chữ lớn nhất trong Cài đặt
 node Client/tools/check-live.mjs --pve anh/                   # đánh PvE bằng cú chạm; cần lệnh faketime (Linux)
+node Client/tools/check-live.mjs --research anh/              # Học viện bằng cú chạm; cần lệnh faketime (Linux)
 node Client/tools/check-toolchain.mjs                         # đúng phiên bản, không lẫn C# hay tệp Unity
 ```
 
@@ -84,6 +86,7 @@ Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng
 
 ## Chưa có
 
+- Học viện: tăng tốc, hoàn thành miễn phí và các nghiên cứu ghi "Sắp có" (máy chủ chưa áp dụng tác dụng).
 - Nhận thưởng thành tựu, đeo danh hiệu và đổi tên thủ lĩnh: chưa có lệnh trong hợp đồng P1. Dùng xúc tác tăng trưởng.
 - Ảnh riêng cho vật phẩm, trang bị và trứng: đang vẽ bằng mã trong `scripts/ui/glyph.gd`.
 - Chế độ vương quốc (Realm) và ký gói tin phiên.

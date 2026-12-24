@@ -10,7 +10,7 @@ signal busy_changed(busy: bool)
 
 enum Link { IDLE, CONNECTING, ONLINE, RECONNECTING, BLOCKED }
 
-## Chỉ các lệnh P1 có trong hợp đồng hiện hành và client này thật sự dùng.
+## Chỉ các lệnh máy chủ có và client này thật sự dùng: P1 và nghiên cứu.
 const ENDPOINTS: Array[String] = [
 	"intro.complete_or_skip", "leader.create", "tutorial.find_egg", "tutorial.place_egg", "tutorial.hatch_complete",
 	"tutorial.dragon_seen", "tutorial.build_farm", "tutorial.feed", "tutorial.complete",
@@ -21,6 +21,7 @@ const ENDPOINTS: Array[String] = [
 	GearRules.EQUIP, GearRules.UNEQUIP, GearRules.PRESET, GearRules.ENHANCE,
 	CraftRules.CONFIRM, BagRules.USE, MailRules.CLAIM, MailRules.CLAIM_ALL,
 	"UI_pve_resolve",
+	ResearchRules.START, ResearchRules.QUEUE, ResearchRules.CANCEL, ResearchRules.UNQUEUE,
 ]
 const RETRY_SECONDS: Array[float] = [2.0, 4.0, 8.0]
 ## Quá chừng này thì thôi tự thử và chờ người chơi bấm Thử lại.
@@ -108,7 +109,7 @@ func is_busy() -> bool:
 ## Gửi một lệnh. Trả false nếu đang mất mạng, đang đồng bộ hoặc còn lệnh trước chưa có biên nhận.
 func send(endpoint: String, target: String = "", payload: String = "") -> bool:
 	if not ENDPOINTS.has(endpoint):
-		push_error("Endpoint is outside the P1 contract: " + endpoint)
+		push_error("Endpoint is outside the contract: " + endpoint)
 		return false
 	if state == null or link != Link.ONLINE:
 		command_rejected.emit("DISCONNECTED")

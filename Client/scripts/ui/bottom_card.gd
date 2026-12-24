@@ -102,7 +102,7 @@ func _draw_building(id: String) -> void:
 	else:
 		var next: Catalog.BuildingLevel = def.level(building.level + 1)
 		var costs: HBoxContainer = UiKit.amounts(next.cost, state)
-		costs.add_child(UiKit.label(I18n.t("ui.bld.time", {"t": I18n.countdown(next.seconds)}), "SoftLabel"))
+		costs.add_child(UiKit.label(I18n.t("ui.bld.time", {"t": I18n.countdown(ResearchRules.build_seconds(next.seconds, state))}), "SoftLabel"))
 		info.add_child(costs)
 		if not error.is_empty():
 			var reason: String = I18n.t("ui.reason.hq", {"n": str(next.min_hq)}) if error == "HQ_LOCKED" else I18n.error_text(error)
@@ -149,16 +149,22 @@ func _draw_placement(def: Catalog.Building, confirm: Callable) -> void:
 	_content.add_child(actions)
 
 
-## Màn mở từ công trình: Tổ rồng để ấp và lai, Nhà chính để chế tạo.
+## Màn mở từ công trình: Tổ rồng để ấp và lai, Nhà chính để chế tạo, Học viện để nghiên cứu.
 func _links(actions: VBoxContainer, type_id: String, state: IslandState) -> void:
-	if not state.account.tutorial_done or (type_id != IslandState.NEST and type_id != IslandState.HQ):
+	if not state.account.tutorial_done:
 		return
 	var line: HBoxContainer = UiKit.row()
-	if type_id == IslandState.HQ:
-		line.add_child(UiKit.button(I18n.t("ui.craft.title"), Router.open.bind("craft")))
-	else:
-		line.add_child(UiKit.button(I18n.t("ui.hatch.title"), Router.open.bind("hatch")))
-		line.add_child(UiKit.button(I18n.t("ui.breed.title"), Router.open.bind("breed")))
+	match type_id:
+		IslandState.HQ:
+			line.add_child(UiKit.button(I18n.t("ui.craft.title"), Router.open.bind("craft")))
+		IslandState.NEST:
+			line.add_child(UiKit.button(I18n.t("ui.hatch.title"), Router.open.bind("hatch")))
+			line.add_child(UiKit.button(I18n.t("ui.breed.title"), Router.open.bind("breed")))
+		ResearchCatalog.ACADEMY when ResearchRules.academy_level(state) > 0 and state.research.enabled:
+			line.add_child(UiKit.button(I18n.t("ui.research.open"), Router.open.bind("research")))
+		_:
+			line.free()
+			return
 	for link: Button in line.get_children():
 		UiKit.flexible(link)
 	actions.add_child(line)

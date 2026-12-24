@@ -1,6 +1,6 @@
 class_name Catalog
 extends RefCounted
-## Bảng P1 chỉ đọc, sinh từ GameData bằng tools/generate-catalog.mjs. Máy chủ vẫn kiểm lại mọi điều kiện.
+## Bảng P1 và công trình Học viện, chỉ đọc, sinh từ GameData bằng tools/generate-catalog.mjs. Máy chủ vẫn kiểm lại mọi điều kiện.
 
 const PATH: String = "res://data/catalog.json"
 ## Cạnh lưới đảo. Vùng mở nằm giữa đảo; 32 ô ở Nhà chính 1–4.
@@ -154,6 +154,7 @@ func _init() -> void:
 	var root: Dictionary = source.data
 	for row: Dictionary in root["buildings"]:
 		buildings.append(_read_building(row))
+	buildings.append(_read_building(ResearchCatalog.academy_row()))
 	for row: Dictionary in root["species"]:
 		var species: Species = Species.new()
 		species.id = str(row["id"])
@@ -165,10 +166,10 @@ func _init() -> void:
 		species.accent = Color(str(colors[1]))
 		species.family = str(row["family"])
 		species.rarity = str(row["rarity"])
-		species.hatch_seconds = _int(row["hatch_seconds"])
+		species.hatch_seconds = to_int(row["hatch_seconds"])
 		species.niche = _text(row["niche"])
 		species.source = str(row["source"])
-		species.source_hq = _int(row["source_hq"])
+		species.source_hq = to_int(row["source_hq"])
 		species.source_previous = str(row["source_previous"])
 		_species[species.id] = species
 		species_list.append(species)
@@ -193,7 +194,7 @@ func _init() -> void:
 		recipes.append(_read_recipe(row))
 	for row: Dictionary in root["breeding"]:
 		var parents: PackedStringArray = _strings(row["parents"])
-		_breeding[_pair(parents[0], parents[1])] = _amounts(row["children"])
+		_breeding[_pair(parents[0], parents[1])] = amounts(row["children"])
 	for row: Dictionary in root["achievements"]:
 		var series: Achievement = Achievement.new()
 		series.event = str(row["event"])
@@ -205,7 +206,7 @@ func _init() -> void:
 		quest.id = str(row["id"])
 		quest.tab = str(row["tab"])
 		quest.event = str(row["event"])
-		quest.threshold = _int(row["threshold"])
+		quest.threshold = to_int(row["threshold"])
 		quest.previous = str(row["previous"])
 		quest.name = _name(row)
 		quest.rewards = read_rewards(row["reward"])
@@ -273,11 +274,11 @@ static func _read_item(row: Dictionary) -> Item:
 	item.name = _name(row)
 	item.category = str(row["category"])
 	item.action = str(row["action"])
-	item.seconds = _int(row["seconds"])
+	item.seconds = to_int(row["seconds"])
 	for entry: Array in row["sources"]:
 		var source: ItemSource = ItemSource.new()
 		source.kind = str(entry[0])
-		source.stage = _int(entry[1])
+		source.stage = to_int(entry[1])
 		item.sources.append(source)
 	return item
 
@@ -301,9 +302,9 @@ static func _read_gear(row: Dictionary) -> Gear:
 	gear.name = _name(row)
 	gear.slot = str(row["slot"])
 	gear.rarity = str(row["rarity"])
-	gear.min_level = _int(row["min_level"])
+	gear.min_level = to_int(row["min_level"])
 	gear.stat = str(row["stat"])
-	gear.value = _int(row["value"])
+	gear.value = to_int(row["value"])
 	gear.percent = row["percent"] == true
 	gear.steps = PackedInt32Array(row["steps"] as Array)
 	gear.families = _strings(row["families"])
@@ -314,13 +315,13 @@ static func _read_recipe(row: Dictionary) -> Recipe:
 	var recipe: Recipe = Recipe.new()
 	recipe.id = str(row["id"])
 	recipe.station = str(row["station"])
-	recipe.inputs = _amounts(row["inputs"])
-	recipe.gold = _int(row["gold"])
+	recipe.inputs = amounts(row["inputs"])
+	recipe.gold = to_int(row["gold"])
 	recipe.item = str(row["item"])
 	recipe.gear = str(row["gear"])
-	recipe.qty = _int(row["qty"])
-	recipe.batch_max = _int(row["batch_max"])
-	recipe.min_hq = _int(row["min_hq"])
+	recipe.qty = to_int(row["qty"])
+	recipe.batch_max = to_int(row["batch_max"])
+	recipe.min_hq = to_int(row["min_hq"])
 	return recipe
 
 
@@ -328,21 +329,21 @@ static func _read_building(row: Dictionary) -> Building:
 	var b: Building = Building.new()
 	b.id = str(row["id"])
 	b.name = _name(row)
-	b.footprint = _int(row["footprint"])
-	b.unlock_hq = _int(row["unlock_hq"])
+	b.footprint = to_int(row["footprint"])
+	b.unlock_hq = to_int(row["unlock_hq"])
 	b.produces = str(row["produces"])
 	b.prebuilt = row["prebuilt"] == true
 	b.first_build_free = row["first_build_free"] == true
-	b.max_instances = _int(row["max_instances"])
-	b.second_hq = _int(row["second_hq"])
-	b.second_cost = _amounts(row["second_cost"])
+	b.max_instances = to_int(row["max_instances"])
+	b.second_hq = to_int(row["second_hq"])
+	b.second_cost = amounts(row["second_cost"])
 	for entry: Dictionary in row["levels"]:
 		var level: BuildingLevel = BuildingLevel.new()
-		level.min_hq = _int(entry["min_hq"])
-		level.cost = _amounts(entry["cost"])
-		level.seconds = _int(entry["seconds"])
-		level.rate = _int(entry["rate"])
-		level.capacity = _int(entry["capacity"])
+		level.min_hq = to_int(entry["min_hq"])
+		level.cost = amounts(entry["cost"])
+		level.seconds = to_int(entry["seconds"])
+		level.rate = to_int(entry["rate"])
+		level.capacity = to_int(entry["capacity"])
 		b.levels.append(level)
 	return b
 
@@ -350,10 +351,10 @@ static func _read_building(row: Dictionary) -> Building:
 ## Đọc một gói thưởng do generate-catalog.mjs ghi.
 static func read_rewards(source: Dictionary) -> Array[Reward]:
 	var out: Array[Reward] = []
-	var resources: Dictionary[String, int] = _amounts(source["resources"])
+	var resources: Dictionary[String, int] = amounts(source["resources"])
 	for id: String in resources:
 		out.append(_reward(Reward.Kind.RESOURCE, id, resources[id]))
-	var items: Dictionary[String, int] = _amounts(source["items"])
+	var items: Dictionary[String, int] = amounts(source["items"])
 	for id: String in items:
 		out.append(_reward(Reward.Kind.ITEM, id, items[id]))
 	if not str(source["egg"]).is_empty():
@@ -381,13 +382,13 @@ static func _strings(source: Array) -> PackedStringArray:
 	return PackedStringArray(source)
 
 
-static func _amounts(source: Dictionary) -> Dictionary[String, int]:
+static func amounts(source: Dictionary) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
 	for key: String in source:
-		out[key] = _int(source[key])
+		out[key] = to_int(source[key])
 	return out
 
 
 ## JSON của Godot trả số dạng float.
-static func _int(value: float) -> int:
+static func to_int(value: float) -> int:
 	return int(value)

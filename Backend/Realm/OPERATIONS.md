@@ -226,7 +226,7 @@ node ops.mjs pause home breeding "Lỗi nhận trứng lặp ở bản 1.2.0"
 node ops.mjs resume home breeding "Đã vá ở 1.2.1, kiểm lại ledger"
 ```
 
-- Tính năng hiện có: `breeding` (Hang Lai Tạo), `hatchery`, `crafting`, `gear`, `mail`, `quests`, `pve`, `expeditions`, `survival` (lệnh đảo) và `rally` (Tập kết), `beacon` (Hải đăng), `duel`, `chat`, `alliance`, `tickets` (social). Cửa hàng Sự kiện và Quà Liên minh chưa tồn tại; module mới phải tự đăng ký trong `FEATURES` trước khi phát hành.
+- Tính năng hiện có: `breeding` (Hang Lai Tạo), `hatchery`, `crafting`, `gear`, `mail`, `quests`, `pve`, `expeditions`, `survival`, `research` (lệnh đảo) và `rally` (Tập kết), `beacon` (Hải đăng), `duel`, `chat`, `alliance`, `tickets` (social). Cửa hàng Sự kiện và Quà Liên minh chưa tồn tại; module mới phải tự đăng ký trong `FEATURES` trước khi phát hành.
 - Lệnh đảo bị tắt nhận `FEATURE_LOCKED` (mã có sẵn trong error catalog, không side effect, vẫn tiêu sequence như mọi lệnh bị từ chối). Lệnh social bị tắt nhận thông báo "Tính năng này đang tạm bảo trì". Phần còn lại của đảo, bản đồ và kết nối vẫn chạy. Mã riêng `FEATURE_PAUSED` cần quyết định sửa error catalog đã khóa, chưa làm.
 - Chỉ chặn **thao tác mới**. Timer đã chạy (ví dụ một lượt lai đang ấp) vẫn kết toán theo quy tắc hiện hành. Nếu lỗi nằm trong chính phần kết toán, dùng bảo trì toàn realm.
 - Mỗi lần đổi được ghi trước vào `dravio_ops_audit` (người, lý do, thời điểm). Trigger PostgreSQL từ chối UPDATE, DELETE và TRUNCATE trên bảng này. Đây chưa phải Maker–Checker hay phân quyền GM; phần đó do luồng bảo mật phụ trách.

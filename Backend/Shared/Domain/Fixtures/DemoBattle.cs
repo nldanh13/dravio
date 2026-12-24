@@ -155,6 +155,9 @@ namespace Dravio.Domain.Fixtures
                         case "hp": u.Max += amount; break;
                     }
                 }
+                // D12 combat research, before skill multipliers.
+                u.Power += (int)((long)u.Power * island.Research.Total("dragon_attack") / 100);
+                u.Armor += (int)((long)u.Armor * island.Research.Total("dragon_defense") / 100);
                 for (int i = 1; i <= SkillCatalog.SlotsAt(level); i++)
                 {
                     var sk = d.Skills.Find(k => k.Slot == i);

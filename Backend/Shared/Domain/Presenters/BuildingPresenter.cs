@@ -60,7 +60,7 @@ namespace Dravio.Domain.Presenters
 
         // ── Đệm sản xuất (H02 §4.1) ──────────────────────────────────────────────
 
-        static long AccruedMilli(BuildingState b, long now) =>
+        internal static long AccruedMilli(BuildingState b, long now) =>
             b.CarryMilli + b.RatePerHourMilli * Math.Max(0, now - b.LastSettledAt) / 3600;
 
         /// <summary>buffer_now = min(cap, floor((carry + rate × Δt / 3600) / 1000)).</summary>

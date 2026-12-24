@@ -461,7 +461,7 @@ namespace Dravio.Domain.Fixtures
                 BuildingName = _rules.Buildings.Get(b.TypeId).Name,
                 TargetLevel = b.Level + 1,
                 StartAt = now,
-                EndAt = now + next.SecondsEachStep,
+                EndAt = now + _s.Research.BuildSeconds(next.SecondsEachStep),
                 Cost = System.Linq.Enumerable.ToArray(next.CostEachStep),
             };
             return null;
@@ -478,7 +478,7 @@ namespace Dravio.Domain.Fixtures
             }
             if (!args.TryGetValue("type", out var type)) return "LEVEL_INVALID";
             var d = _rules.Buildings.Get(type);
-            if (d == null || d.Prebuilt) return "FEATURE_LOCKED";
+            if (d == null || d.Prebuilt || type == ResearchCatalog.AcademyType && !_s.Research.Enabled) return "FEATURE_LOCKED";
             if (!args.TryGetValue("x", out var xs) || !int.TryParse(xs, out int x) ||
                 !args.TryGetValue("y", out var ys) || !int.TryParse(ys, out int y) ||
                 x > CatalogPresenter.UnlockedMax - d.Footprint || y > CatalogPresenter.UnlockedMax - d.Footprint)
@@ -512,7 +512,7 @@ namespace Dravio.Domain.Fixtures
                 BuildingName = d.Name,
                 TargetLevel = 1,
                 StartAt = now,
-                EndAt = now + (d.Level(1)?.SecondsEachStep ?? 0),
+                EndAt = now + _s.Research.BuildSeconds(d.Level(1)?.SecondsEachStep ?? 0),
                 Cost = System.Linq.Enumerable.ToArray(cost),
             };
             return null;

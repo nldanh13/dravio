@@ -1,0 +1,297 @@
+class_name ResearchScreen
+extends GameWindow
+## Học viện (S70). Mỗi nhánh một tab, trong đó các thời đại xếp từ trên xuống nên chuỗi nút tiên quyết nằm trọn trên một màn cuộn.
+## Tham số tùy chọn: `tech` chọn sẵn một nút.
+
+const TOTALS: String = "totals"
+const STATES: Dictionary[ResearchRules.Status, String] = {
+	ResearchRules.Status.DONE: "ui.research.done", ResearchRules.Status.RUNNING: "ui.research.running", ResearchRules.Status.QUEUED: "ui.research.queued",
+	ResearchRules.Status.READY: "ui.research.ready", ResearchRules.Status.LATER: "ui.research.later",
+}
+
+var _tab: String = ResearchCatalog.BRANCHES[0]
+var _picked: String = ""
+
+
+func _init() -> void:
+	super("ui.research.title")
+
+
+func _ready() -> void:
+	if Session.state != null:
+		_choose(args.get("tech", _suggested(Session.state)) as String)
+	super()
+
+
+func _spends() -> Array[String]:
+	return ["gold", "wood", "stone", "crystal"]
+
+
+func _chip_text() -> String:
+	return I18n.t("ui.hud.level", {"n": str(ResearchRules.academy_level(Session.state))})
+
+
+## Nút đang chạy, rồi nút làm được ngay, rồi nút đầu tiên.
+static func _suggested(state: IslandState) -> String:
+	for wanted: ResearchRules.Status in [ResearchRules.Status.RUNNING, ResearchRules.Status.READY] as Array[ResearchRules.Status]:
+		for tech: ResearchCatalog.Tech in ResearchCatalog.p2().techs:
+			if ResearchRules.status(tech, state) == wanted:
+				return tech.id
+	return ResearchCatalog.p2().techs[0].id
+
+
+func _choose(id: String) -> void:
+	_picked = id
+	_tab = ResearchCatalog.p2().tech(id).branch
+
+
+func _render(state: IslandState) -> void:
+	UiKit.clear(body)
+	body.add_child(_slots(state))
+	var tabs: Array[String] = ResearchCatalog.BRANCHES.duplicate()
+	tabs.append(TOTALS)
+	var captions: PackedStringArray = []
+	for tab: String in tabs:
+		captions.append(I18n.t("ui.research.tab.totals" if tab == TOTALS else "ui.research.branch." + tab))
+	var line: HBoxContainer = UiKit.tabs(tabs, captions, _tab, _set_tab)
+	for button: Button in line.get_children():
+		UiKit.flexible(button, 90)
+	body.add_child(line)
+	if _tab == TOTALS:
+		_totals(state)
+		return
+	var columns: HBoxContainer = UiKit.row(16)
+	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(columns)
+	columns.add_child(UiKit.share(keep_scroll("tree_" + _tab, _tree(state)), 58))
+	var side: VBoxContainer = UiKit.column(8)
+	columns.add_child(UiKit.share(UiKit.panel("CardPanel", side), 42))
+	_detail(side, state, ResearchCatalog.p2().tech(_picked))
+
+
+# ── Ô nghiên cứu ────────────────────────────────────────────────────────────
+
+func _slots(state: IslandState) -> Control:
+	var line: HBoxContainer = UiKit.row()
+	var list: Array[ResearchState.Slot] = ResearchRules.slots(state)
+	for i: int in list.size():
+		var card: Control = _slot(list[i], i, state)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(card)
+	return line
+
+
+func _slot(slot: ResearchState.Slot, index: int, _state: IslandState) -> Control:
+	var content: HBoxContainer = UiKit.row(14)
+	content.custom_minimum_size.y = 64
+	if slot.is_idle():
+		content.add_child(Glyph.new("book", Palette.PLANK, 40))
+		var free: Label = UiKit.trimmed(UiKit.label(I18n.t("ui.research.slot_free"), "SoftLabel"))
+		free.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		content.add_child(free)
+		return UiKit.panel("ChipPanel", content)
+	content.add_child(Glyph.new("book" if not slot.tech_id.is_empty() else "clock", Palette.WOOD, 40))
+	if not slot.tech_id.is_empty():
+		var bar: ProgressBar = UiKit.bar(0.0, " ")
+		var caption: Label = bar.get_child(0)
+		var span: int = maxi(1, slot.end_at - slot.start_at)
+		count_down(slot.end_at, func(left: int) -> void:
+			bar.value = 1.0 - float(left) / span
+			caption.text = I18n.t("ui.godot.time_left", {"t": I18n.countdown(left)}))
+		var title: Label = UiKit.trimmed(UiKit.label("%s · %s" % [ResearchRules.name_of(slot.tech_id), I18n.t("ui.hud.level", {"n": str(slot.level)})], "NumberLabel"), 100)
+		var running: VBoxContainer = UiKit.column(2)
+		running.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		running.alignment = BoxContainer.ALIGNMENT_CENTER
+		running.add_child(title)
+		running.add_child(bar)
+		content.add_child(running)
+	if not slot.queued_id.is_empty():
+		var key: String = "ui.research.slot_next" if not slot.tech_id.is_empty() else "ui.research.slot_blocked"
+		var next: Label = UiKit.trimmed(UiKit.label(I18n.t(key, {"name": ResearchRules.name_of(slot.queued_id), "n": str(slot.queued_level)}), "SoftLabel"), 100)
+		next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		content.add_child(next)
+		content.add_child(_small(I18n.t("ui.research.unqueue"), Session.send.bind(ResearchRules.UNQUEUE, "", "slot=%d" % index)))
+	else:
+		content.add_child(_small(I18n.t("ui.btn.cancel"), _ask_cancel.bind(index)))
+	return UiKit.panel("ChipPanel", content)
+
+
+static func _small(text: String, action: Callable) -> Button:
+	var node: Button = UiKit.flexible(UiKit.button(text, action), 180)
+	node.size_flags_horizontal = Control.SIZE_FILL
+	return node
+
+
+func _ask_cancel(index: int) -> void:
+	open_dialog(func(column: VBoxContainer) -> void:
+		var slot: ResearchState.Slot = ResearchRules.slots(Session.state)[index]
+		if slot.tech_id.is_empty():
+			close_dialog.call_deferred()
+			return
+		column.add_child(UiKit.centred(I18n.t("ui.research.cancel_title", {"name": ResearchRules.name_of(slot.tech_id)}), "TitleLabel"))
+		column.add_child(UiKit.centred(I18n.t("ui.research.cancel_lost"), "NumberLabel"))
+		var back: HBoxContainer = UiKit.amounts(ResearchRules.refund(slot))
+		back.alignment = BoxContainer.ALIGNMENT_CENTER
+		column.add_child(back)
+		var line: HBoxContainer = UiKit.row(20)
+		line.alignment = BoxContainer.ALIGNMENT_CENTER
+		line.add_child(UiKit.button(I18n.t("ui.research.cancel_confirm"), func() -> void:
+			if Session.send(ResearchRules.CANCEL, "", "slot=%d" % index):
+				close_dialog()))
+		line.add_child(UiKit.button(I18n.t("ui.btn.keep"), close_dialog, "PrimaryButton"))
+		column.add_child(line))
+
+
+# ── Cây ─────────────────────────────────────────────────────────────────────
+
+func _tree(state: IslandState) -> Control:
+	var list: VBoxContainer = UiKit.column(8)
+	for era: int in range(1, ResearchCatalog.ERAS + 1):
+		var techs: Array[ResearchCatalog.Tech] = ResearchCatalog.p2().of(_tab, era)
+		var hq: int = techs[0].unlock_hq
+		list.add_child(UiKit.section(I18n.t("ui.research.era.%d" % era), "" if state.account.hq_level >= hq else I18n.t("ui.reason.hq", {"n": str(hq)})))
+		var grid: GridContainer = GridContainer.new()
+		# Cỡ chữ lớn nhất cần cả bề ngang để tên không bị cắt mất nghĩa.
+		grid.columns = 1 if Settings.text_scale > 1.2 else 2
+		grid.add_theme_constant_override("h_separation", 8)
+		grid.add_theme_constant_override("v_separation", 8)
+		for tech: ResearchCatalog.Tech in techs:
+			grid.add_child(_cell(tech, state))
+		list.add_child(grid)
+	return list
+
+
+func _cell(tech: ResearchCatalog.Tech, state: IslandState) -> Control:
+	var status: ResearchRules.Status = ResearchRules.status(tech, state)
+	var level: String = I18n.t("ui.research.level", {"a": str(state.research.level_of(tech.id)), "b": str(tech.levels.size())})
+	var note: Label = UiKit.label(I18n.t(STATES[status]) if status == ResearchRules.Status.LATER else "%s · %s" % [level, I18n.t(STATES[status])] if STATES.has(status) else level, "SoftLabel")
+	if status == ResearchRules.Status.READY:
+		note.add_theme_color_override("font_color", Palette.SUCCESS_TEXT)
+	var line: HBoxContainer = UiKit.row(8)
+	line.add_child(_mark(status))
+	line.add_child(UiKit.caption(ResearchRules.name_of(tech.id), UiKit.trimmed(note)))
+	if status == ResearchRules.Status.LATER:
+		line.modulate = Color(1, 1, 1, 0.62)
+	var node: Button = UiKit.cell(line, _pick.bind(tech.id), tech.id == _picked, 8)
+	node.accessibility_name = ResearchRules.name_of(tech.id)
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return node
+
+
+static func _mark(status: ResearchRules.Status) -> Glyph:
+	match status:
+		ResearchRules.Status.DONE: return Glyph.new("check", Palette.MOSS, 34)
+		ResearchRules.Status.RUNNING, ResearchRules.Status.QUEUED: return Glyph.new("clock", Palette.ENERGY, 34)
+		ResearchRules.Status.READY: return Glyph.new("book", Palette.MOSS, 34)
+	return Glyph.new("lock", Palette.PLANK, 34)
+
+
+# ── Chi tiết ────────────────────────────────────────────────────────────────
+
+func _detail(side: VBoxContainer, state: IslandState, tech: ResearchCatalog.Tech) -> void:
+	var plan: ResearchRules.Plan = ResearchRules.plan_for(tech, state)
+	var info: VBoxContainer = UiKit.column(8)
+	var title: Label = UiKit.paragraph(ResearchRules.name_of(tech.id), "HeadingLabel")
+	var level_text: String = I18n.t("ui.research.level", {"a": str(state.research.level_of(tech.id)), "b": str(tech.levels.size())})
+	var head: HBoxContainer = UiKit.row()
+	head.add_child(title)
+	head.add_child(UiKit.label(level_text, "SoftLabel"))
+	info.add_child(head)
+	for effect: ResearchCatalog.Effect in tech.effects:
+		var shown: int = plan.level if plan.level > 0 else tech.levels.size()
+		var now: String = ResearchRules.effect_text(effect.stat, effect.values[shown - 2] if shown > 1 else 0)
+		var after: String = ResearchRules.effect_text(effect.stat, effect.values[shown - 1])
+		var line: HBoxContainer = UiKit.row()
+		line.add_child(UiKit.paragraph(I18n.t("ui.research.stat." + effect.stat), "SoftLabel"))
+		line.add_child(UiKit.label(after if plan.level == 0 else "%s → %s" % [now, after], "NumberLabel"))
+		info.add_child(line)
+	for id: String in tech.prerequisites:
+		info.add_child(_prerequisite(id, tech.prerequisites[id], state))
+	side.add_child(keep_scroll("detail_" + tech.id, info))
+	if plan.level == 0:
+		side.add_child(UiKit.centred(I18n.t("ui.research.done"), "NumberLabel"))
+		return
+	if not tech.playable:
+		side.add_child(UiKit.centred(plan.block, "SoftLabel"))
+		return
+	var level: ResearchCatalog.Level = tech.levels[plan.level - 1]
+	if not level.cost.is_empty():
+		var cost: HBoxContainer = UiKit.amounts(level.cost, state)
+		cost.alignment = BoxContainer.ALIGNMENT_CENTER
+		side.add_child(cost)
+	side.add_child(UiKit.centred(_time_text(tech, plan.level, state), "SoftLabel"))
+	var payable: bool = plan.queue or ResearchRules.can_pay(tech, plan.level, state)
+	if not plan.block.is_empty() or not payable:
+		side.add_child(UiKit.centred(plan.block if not plan.block.is_empty() else I18n.error_text("INSUFFICIENT"), "ErrorLabel"))
+	elif plan.queue:
+		side.add_child(UiKit.centred(I18n.t("ui.research.queue_note"), "SoftLabel"))
+	var act: Button = UiKit.button(I18n.t("ui.research.queue" if plan.queue else "ui.research.open"), _go.bind(tech), "PrimaryButton")
+	act.disabled = not plan.block.is_empty() or not payable
+	side.add_child(act)
+
+
+static func _time_text(tech: ResearchCatalog.Tech, level: int, state: IslandState) -> String:
+	var seconds: int = ResearchRules.seconds(tech, level, state)
+	if seconds == 0:
+		return I18n.t("ui.research.instant")
+	var text: String = I18n.t("ui.bld.time", {"t": I18n.countdown(seconds)})
+	var cut: int = ResearchRules.time_cut(tech, state)
+	return text if cut == 0 else "%s (−%d%%)" % [text, cut]
+
+
+## Một nút tiên quyết; chạm để nhảy tới nút đó.
+func _prerequisite(id: String, level: int, state: IslandState) -> Control:
+	var met: bool = state.research.level_of(id) >= level
+	var line: HBoxContainer = UiKit.row(8)
+	line.add_child(Glyph.new("check" if met else "lock", Palette.MOSS if met else Palette.PLANK, 28))
+	var words: Label = UiKit.trimmed(UiKit.label(I18n.t("ui.research.needs", {"name": ResearchRules.name_of(id), "n": str(level)}), "SoftLabel" if met else "ErrorLabel"))
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(words)
+	return UiKit.cell(line, _pick.bind(id), false, 8)
+
+
+func _go(tech: ResearchCatalog.Tech) -> void:
+	var plan: ResearchRules.Plan = ResearchRules.plan_for(tech, Session.state)
+	var send: Callable = Session.send.bind(ResearchRules.QUEUE if plan.queue else ResearchRules.START, "", ResearchRules.payload(tech, plan))
+	var cost: Dictionary[String, int] = tech.levels[plan.level - 1].cost
+	# Đặt trước chưa trừ gì và cấp miễn phí không tốn gì nên không cần hỏi lại.
+	if plan.queue or cost.is_empty():
+		send.call()
+		return
+	confirm(I18n.t("ui.research.confirm_title", {"name": ResearchRules.name_of(tech.id)}), func(column: VBoxContainer) -> void:
+		var spend: HBoxContainer = UiKit.amounts(cost, Session.state)
+		spend.alignment = BoxContainer.ALIGNMENT_CENTER
+		column.add_child(spend)
+		column.add_child(UiKit.centred(_time_text(tech, plan.level, Session.state), "SoftLabel")),
+		I18n.t("ui.research.open"), send)
+
+
+# ── Tổng hợp ────────────────────────────────────────────────────────────────
+
+func _totals(state: IslandState) -> void:
+	var caps: Dictionary[String, int] = {}
+	for tech: ResearchCatalog.Tech in ResearchCatalog.p2().techs:
+		for effect: ResearchCatalog.Effect in tech.effects:
+			caps[effect.stat] = effect.cap if effect.cap > 0 else maxi(caps.get(effect.stat, 0) as int, effect.values[-1])
+	var list: VBoxContainer = UiKit.column(10)
+	for stat: String in caps:
+		var now: int = ResearchRules.total(stat, state)
+		if now > 0:
+			list.add_child(UiKit.fact(I18n.t("ui.research.stat." + stat), I18n.t("ui.research.total", {"now": ResearchRules.effect_text(stat, now), "cap": ResearchRules.effect_text(stat, caps[stat])})))
+	if list.get_child_count() == 0:
+		list.free()
+		body.add_child(UiKit.empty(UiKit.image(Art.building(ResearchCatalog.ACADEMY), 130), I18n.t("ui.research.totals_empty")))
+		return
+	body.add_child(keep_scroll(TOTALS, list))
+
+
+func _set_tab(tab: String) -> void:
+	_tab = tab
+	if tab != TOTALS and ResearchCatalog.p2().tech(_picked).branch != tab:
+		_picked = ResearchCatalog.p2().of(tab, 1)[0].id
+	render()
+
+
+func _pick(id: String) -> void:
+	_picked = id
+	render()

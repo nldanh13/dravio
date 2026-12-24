@@ -29,7 +29,10 @@ function freePort() {
   });
 }
 
-export async function startServer(saveDirectory, executable = islandServer) {
+// Tính năng sau P1 đã có màn hình trong client. features: [] cho đúng bản P1.
+export const FEATURES = ['research'];
+
+export async function startServer(saveDirectory, { executable = islandServer, features = FEATURES } = {}) {
   if (!existsSync(executable)) throw Error('Chưa có máy chủ đảo. Chạy: dotnet build -c Release Backend/IslandServer');
   if (!existsSync(join(backend, 'Realtime/node_modules'))) throw Error('Thiếu thư viện. Chạy: npm ci --prefix Backend/Realtime');
   mkdirSync(saveDirectory, { recursive: true, mode: 0o700 });
@@ -41,7 +44,7 @@ export async function startServer(saveDirectory, executable = islandServer) {
   const server = spawn(process.execPath, [join(backend, 'Realtime/server.mjs')], {
     env: {
       ...process.env, DRAVIO_ISLAND_SERVER: executable, DRAVIO_ISLAND_DIR: join(saveDirectory, 'island'),
-      DRAVIO_REALTIME_TOKEN: token, DRAVIO_REALTIME_P1: '1', DRAVIO_REALTIME_PORT: String(port),
+      DRAVIO_REALTIME_TOKEN: token, DRAVIO_REALTIME_P1: '1', DRAVIO_REALTIME_FEATURES: features.join(','), DRAVIO_REALTIME_PORT: String(port),
     },
     stdio: ['ignore', 'pipe', 'inherit'],
   });

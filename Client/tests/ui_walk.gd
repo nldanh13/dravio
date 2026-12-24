@@ -1,5 +1,5 @@
 extends Node
-## Mở Main.tscn thật và chơi chỉ bằng cú chạm, như người chơi. Chạy qua tools/check-live.mjs --ui hoặc --pve [thư mục ảnh].
+## Mở Main.tscn thật và chơi chỉ bằng cú chạm, như người chơi. Chạy qua tools/check-live.mjs --ui, --pve hoặc --research [thư mục ảnh].
 
 const LIMIT_SECONDS: float = 100.0
 ## Vùng chạm nhỏ nhất, px ở khung 1280 × 720.
@@ -37,6 +37,8 @@ func _ready() -> void:
 	await _wait(0.6)
 	if args.size() > 0 and args[0] == "pve":
 		await _pve()
+	elif args.size() > 0 and args[0] == "research":
+		await _research()
 	else:
 		await _tutorial()
 		await _screens()
@@ -297,6 +299,68 @@ static func _todo_item(kind: TodoRules.Kind) -> TodoRules.Item:
 	return null
 
 
+## Đảo Nhà chính 3 đã có Học viện: nghiên cứu, đặt trước, bỏ đặt trước và hủy, tất cả bằng cú chạm.
+func _research() -> void:
+	if _find(func(node: Node) -> bool: return node is WelcomeScreen) != null:
+		Router.clear()
+	await _wait(1.0)
+	Router.clear()
+	await _wait(0.3)
+	await _shot("academy_island")
+	if _todo_item(TodoRules.Kind.RESEARCH) == null:
+		_fail("An idle Academy should be on the to-do list")
+	await _tap_view(ResearchCatalog.ACADEMY)
+	await _wait(0.3)
+	await _shot("academy_card")
+	await _press(I18n.t("ui.research.open"))
+	await _wait(0.3)
+	await _shot("research_first")
+	# Canh tác cấp 1 miễn phí và xong ngay.
+	await _press(I18n.t("ui.research.open"))
+	await _until(func() -> bool: return Session.state.research.level_of("TEC_001") == 1, "The free first level did not finish")
+	await _press_named(ResearchRules.name_of("TEC_002"))
+	await _wait(0.2)
+	await _shot("research_node")
+	var gold_mining: ResearchCatalog.Tech = ResearchCatalog.p2().tech("TEC_002")
+	var wood: int = Session.state.balance("wood")
+	var seconds: int = ResearchRules.seconds(gold_mining, 1, Session.state)
+	await _press(I18n.t("ui.research.open"))
+	await _wait(0.3)
+	await _shot("research_confirm")
+	await _press_dialog(I18n.t("ui.research.open"))
+	await _until(func() -> bool: return ResearchRules.status(gold_mining, Session.state) == ResearchRules.Status.RUNNING, "Research did not start")
+	var slot: ResearchState.Slot = ResearchRules.slots(Session.state)[0]
+	if slot.end_at - slot.start_at != seconds or wood - Session.state.balance("wood") != gold_mining.levels[0].cost["wood"]:
+		_fail("The screen promised another time or price than the server took")
+	await _press_named(ResearchRules.name_of("TEC_001"))
+	await _wait(0.2)
+	await _shot("research_reserve")
+	wood = Session.state.balance("wood")
+	await _press(I18n.t("ui.research.queue"))
+	await _until(func() -> bool: return ResearchRules.slots(Session.state)[0].queued_id == "TEC_001", "Nothing was reserved")
+	if Session.state.balance("wood") != wood:
+		_fail("Reserving must not take resources")
+	await _wait(0.2)
+	await _shot("research_running")
+	await _press(I18n.t("ui.research.unqueue"))
+	await _until(func() -> bool: return ResearchRules.slots(Session.state)[0].queued_id.is_empty(), "The reservation stayed")
+	for tab: String in ["dragon", "combat", "exploration"]:
+		await _press(I18n.t("ui.research.branch." + tab))
+		await _wait(0.2)
+		await _shot("research_" + tab)
+	await _press(I18n.t("ui.research.tab.totals"))
+	await _wait(0.2)
+	await _shot("research_totals")
+	await _press(I18n.t("ui.btn.cancel"))
+	await _wait(0.3)
+	await _shot("research_cancel")
+	await _press_dialog(I18n.t("ui.research.cancel_confirm"))
+	await _until(func() -> bool: return ResearchRules.slots(Session.state)[0].is_idle(), "The research was not cancelled")
+	if Session.state.balance("wood") != wood + gold_mining.levels[0].cost["wood"] / 2:
+		_fail("Cancelling should give half back")
+	Router.clear()
+
+
 func _until(done: Callable, message: String) -> void:
 	var patience: int = Time.get_ticks_msec() + 15000
 	while not _failed and not done.call():
@@ -314,6 +378,16 @@ func _press(text: String) -> void:
 	var button: Button = _find(_is_button.bind(text))
 	if button == null:
 		_fail("No enabled button: " + text)
+		return
+	await _tap(button.get_global_rect().get_center())
+
+
+## Nút trong hộp thoại đang mở, khi màn bên dưới có nút trùng chữ.
+func _press_dialog(text: String) -> void:
+	var screen: GameWindow = _find(func(node: Node) -> bool: return node is GameWindow and (node as GameWindow).is_visible_in_tree())
+	var button: Button = _find(_is_button.bind(text), screen._dialog) if screen != null and screen._dialog != null else null
+	if button == null:
+		_fail("No dialog button: " + text)
 		return
 	await _tap(button.get_global_rect().get_center())
 
