@@ -65,9 +65,7 @@ class Site extends RefCounted:
 
 
 func _ready() -> void:
-	if Gpu.is_software():
-		_sun.shadow_enabled = false
-		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+	add_child(PaceKeeper.new(_sun))
 	for part: Control in [_veil, _hud, _card, _tutorial] as Array[Control]:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
@@ -100,6 +98,7 @@ func _ready() -> void:
 	Router.register("pve_history", PveHistoryScreen.new)
 	Router.register("battle", BattleScreen.new)
 	Router.register("settings", SettingsScreen.new)
+	Router.register("licenses", LicenseScreen.new)
 	Router.register("dragon", DragonScreen.new)
 	Router.register("hatch", HatchScreen.new)
 	Router.register("breed", BreedScreen.new)

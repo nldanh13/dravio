@@ -7044,8 +7044,8 @@
   "Adaptive performance"
  ],
  "ui.set.auto_perf.desc": [
-  "Giảm độ nét cảnh đảo khi máy nóng, chữ và nút vẫn nét",
-  "Lowers island detail when the device heats up; text stays sharp"
+  "Giảm độ nét cảnh đảo khi máy bị chậm, chữ và nút vẫn nét",
+  "Lowers island detail when the device slows down; text stays sharp"
  ],
  "ui.set.battery": [
   "Tiết kiệm pin",
@@ -7070,6 +7070,10 @@
  "ui.set.copied": [
   "Đã sao chép mã người chơi",
   "Player ID copied"
+ ],
+ "ui.set.copied.short": [
+  "Đã chép ✓",
+  "Copied ✓"
  ],
  "ui.set.copy": [
   "Sao chép",
@@ -7210,6 +7214,10 @@
  "ui.set.quality.medium": [
   "Trung",
   "Medium"
+ ],
+ "ui.set.quality.now": [
+  "Máy này đang dùng mức {q}",
+  "This device uses {q}"
  ],
  "ui.set.quality.warn": [
   "Có thể giật",
