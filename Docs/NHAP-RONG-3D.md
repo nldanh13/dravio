@@ -1,6 +1,6 @@
 # Nhập rồng 3D từ Blender vào game
 
-Thả `DRG_001.glb` vào `Client/art/dragons/` rồi mở (hoặc chuyển về) Godot: tệp được kiểm, đổi thành `Client/assets/models/dragons/DRG_001.scn` và game dùng ngay, không cần sửa code. Có lỗi thì tab Output của Godot ghi rõ và model đang dùng được giữ nguyên.
+Mỗi loài có **một** nguồn. Đặt bản vẽ tay như `DRG_001.glb` trong `Client/assets/models/raw/`. Đường nhập thông thường ở `Client/art/dragons/` vẫn dùng được. Khi mở Godot, công cụ kiểm tra tệp rồi ghi `Client/assets/models/dragons/DRG_001.scn`. Nếu có hai nguồn cùng mã hoặc tệp sai quy ước, xem lỗi ở Output. Công cụ giữ nguyên cảnh đang dùng.
 
 Màu sắc, dáng từng loài xem [ART-BRIEF-ALPHA](ART-BRIEF-ALPHA.md) và [AI-ART-GUIDE](GDD-2.0/02-World-Art-Audio/AI-ART-GUIDE.md).
 
@@ -27,7 +27,7 @@ Trong Blender: File → Import → glTF 2.0. Xóa hoặc ẩn thân mẫu, đặ
 
 | Mục | Yêu cầu | Sai thì |
 |---|---|---|
-| Tên tệp | `DRG_001.glb` … `DRG_030.glb`, trong `Client/art/dragons/` | Không thành rồng trong game |
+| Tên tệp | `DRG_001.glb` … `DRG_030.glb`, trong một trong hai thư mục nguồn ở trên | Không thành rồng trong game |
 | Hướng | Trong Blender mặt quay về −Y, Z lên; xuất với +Y Up. Trong Godot mặt sẽ nhìn +Z | Lỗi |
 | Mặt đất | Bàn chân ở độ cao 0 | Lỗi khi lệch quá 8 cm |
 | Cỡ | Theo khung mẫu | Tự đổi cỡ cả con để khớp hông cao đúng khung mẫu, có cảnh báo |
@@ -40,7 +40,7 @@ Trong Blender: File → Import → glTF 2.0. Xóa hoặc ẩn thân mẫu, đặ
 | Điểm gắn | Empty tên `sk_mouth`, `sk_chest`, `sk_ground`, `sk_head_top`, `sk_hit`, `sk_tail_tip` | Không có thì tự đặt theo lưới |
 
 - **Clip chung cả họ:** chỉ clip trong tệp của sáu đại diện được dùng, và thay cho cả năm loài. Tệp của 24 loài còn lại không cần clip. Các cử chỉ khác (ngủ, làm việc, chào, ngáp...) vẫn dùng clip viết bằng code.
-- **Thời điểm chạm đòn** và **bóng của mắt** không kiểm tự động được, hãy xem bằng mắt. Khi bake AO nhớ ẩn mắt và mí, nếu không quanh mắt sẽ có quầng đen lúc rồng ngủ.
+- Xem **thời điểm chạm đòn** và **bóng của mắt** trong game. Kiểm thử Rồng Mộc đo tầm vươn của hông ở giây 0,5. Điểm tiếp xúc với đối thủ còn tùy góc máy và vị trí trên sân. Khi bake AO nhớ ẩn mắt và mí để tránh quầng đen lúc ngủ.
 - **ORM:** kênh G là độ nhám, khoảng 0,15 cho mắt và tinh thể, 0,75 cho da. AO bake thẳng vào ảnh màu; kênh R và B không dùng.
 
 Xuất từ Blender: File → Export → glTF 2.0, định dạng glTF Binary, bật +Y Up và Animation, tắt Compression. Trước khi xuất chọn Object → Apply → All Transforms.
@@ -49,15 +49,35 @@ Xuất từ Blender: File → Export → glTF 2.0, định dạng glTF Binary, b
 
 1. Dựng lại bộ xương chuẩn tại đúng khớp của họa sĩ, để một bộ clip chạy được cho cả năm loài.
 2. Gộp các phần lưới thành một `Body`, đưa LOD1 và LOD2 vào chính lưới đó; Godot tự đổi mức theo cỡ trên màn hình.
-3. Gắn vật liệu toon có viền sáng dịu. Dùng `StandardMaterial3D` có sẵn của Godot vì hình tiến hóa đọc và ngả màu vật liệu này; rồng có gen ngoại hình dùng `shaders/dragon_genes_painted.gdshader` với cùng ánh sáng.
+3. Giữ `StandardMaterial3D` trong cảnh cho hình tiến hóa đọc và ngả màu. Với tệp trong `raw/`, `DragonModel` dùng `assets/shaders/dragon_hand_painted.gdshader` trên da gốc. Gen đổi màu vẫn dùng `shaders/dragon_genes_painted.gdshader`.
 4. Ghi vùng da, bụng, mắt và chỗ trên thân, để hoa văn gen vẽ được lên model mới.
 5. Gắn sáu điểm hiệu ứng: `Skeleton/sk_mouth` bám xương, nút con `sk_mouth/sk_mouth` ở đúng miệng.
 6. Đổi ảnh sang nén ASTC 6×6 cho Android.
 
-Độ mạnh viền sáng và độ nhám mặc định là các hằng `RIM`, `RIM_TINT`, `MATTE` đầu `Client/tools/models/dragon_import.gd`.
+Viền sáng của da vẽ tay dùng `rim_strength` và `rim_power` trong shader. Vật liệu chuẩn dùng `RIM`, `RIM_TINT`, `MATTE` trong `Client/tools/models/dragon_import.gd`.
 
-## 4. Đưa vào repo
+## 4. Dựng lại mẫu Rồng Mộc
 
-- Commit `.glb`, các ảnh và tệp `.import` sinh ra cạnh nó trong `Client/art/dragons/`, cùng `DRG_xxx.scn` và `clips_*.res` vừa đổi. `.glb` nằm trong Git LFS và không vào bản cài.
+Nguồn riêng của chủ dự án là `DRG_001_Wood_concept.glb` và bộ shader WingsToLight cho Godot 4.8. Giữ bản gốc ở máy. Chưa xác minh gói tài khoản và quyền phát hành thương mại của nguồn. [Công cụ Blender](../tools/art/prepare_wood.py) kiểm tra SHA-256 vì vùng mắt, khớp, trọng số và tọa độ sáu điểm hiệu ứng dành riêng cho bản điêu khắc này.
+
+Chạy tại gốc repo với Blender 5.3. Thay đường dẫn nguồn trong dấu ngoặc kép bằng đường dẫn thực. Dùng thư mục đầu ra riêng cho mỗi lần thử.
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/art/prepare_wood.py -- "DRG_001_Wood_concept.glb" .godot/wood-build
+```
+
+1. Xem `.blend` có 21 xương. LOD thấp và mí khép được ẩn trong tệp làm việc. Bản GLB chứa cả ba mức, mắt và mí, có chung một trang UV với albedo sRGB 1024 × 1024 đã trộn AO 40% và độ cong. Giảm lưới bằng Decimate, kiểm tra các khớp khi diễn trước khi duyệt.
+2. Chép riêng `DRG_001.glb` từ đầu ra vào `Client/assets/models/raw/`. Trong Godot 4.8 chọn Import → Import Script → Path là `res://tools/import_dragon_glb.gd`, tắt Generate LODs và bấm Reimport. Kiểm tra Output báo đúng 4.360 / 1.780 / 440 tam giác. Khi đã có tệp `.import`, chạy trực tiếp các lệnh dưới đây.
+3. GLB này dùng chuyển động có sẵn của họ Lâm long. Lệnh `--clips-only` dựng lại một thư viện, giữ các clip từ GLB còn nguồn và không ghi đè lưới. Bảy clip chính được lấy mẫu ở 30 Hz trước khi tối ưu các khóa trùng nhau.
+
+```sh
+godot --headless --path Client --import
+godot --headless --path Client -s res://tools/build_models.gd -- --clips-only DRG_001
+godot --headless --path Client res://tests/run_tests.tscn
+```
+
+## 5. Đưa vào repo
+
+- Commit `.glb`, các ảnh và tệp `.import` sinh ra cạnh nó trong thư mục nguồn, cùng `DRG_xxx.scn` và `clips_*.res` vừa đổi. `.glb` nằm trong Git LFS và không vào bản cài.
 - Ghi nguồn và quyền dùng ảnh theo [LICENSING](LICENSING.md); nhập được model không có nghĩa là model đã được duyệt mỹ thuật.
 - `build_models.gd` bỏ qua loài đã có `.glb`, nên không ghi đè model của họa sĩ. Muốn quay về model tự dựng: xóa `.glb` rồi chạy lại `build_models.gd`.

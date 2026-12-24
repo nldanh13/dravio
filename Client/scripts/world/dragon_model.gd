@@ -48,6 +48,8 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	reach = body.mesh.get_aabb().end.z * model.scale.z
 	EvolvedLook.dress(skeleton, body, Catalog.p1().evolution(form))
 	_look = GeneLook.dress(skeleton, body, id, genes)
+	if _look == null and form.is_empty() and body.has_meta("hand_painted"):
+		body.material_override = body.get_meta("hand_painted") as ShaderMaterial
 	_player = model.get_node("Clips")
 	_player.add_animation_library("", load(FOLDER + CLIPS[family]) as AnimationLibrary)
 	_player.playback_default_blend_time = 0.2

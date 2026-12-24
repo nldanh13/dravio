@@ -67,8 +67,14 @@ func test_known_look_genes_show_on_every_species() -> void:
 		var bones: Skeleton3D = dressed.find_child("Skeleton", true, false)
 		check(bones.find_bone("horns") >= 0 and bones.find_bone("tip") >= 0, species.id + " has no horns or tail tip to stretch")
 		check(bones.get_bone_pose_scale(bones.find_bone("horns")).y > 1.1, species.id + " horns")
-		check((bones.get_node("Body") as MeshInstance3D).material_override is ShaderMaterial, species.id + " skin")
-		check((plain.find_child("Body", true, false) as MeshInstance3D).material_override is StandardMaterial3D, species.id + " stays plain")
+		var skin: ShaderMaterial = (bones.get_node("Body") as MeshInstance3D).material_override as ShaderMaterial
+		var original: MeshInstance3D = plain.find_child("Body", true, false)
+		check(skin != null, species.id + " skin")
+		if original.has_meta("hand_painted"):
+			check(skin != null and skin.shader == GeneLook.PAINTED, species.id + " genes use painted colours")
+			equal(original.material_override, original.get_meta("hand_painted"), species.id + " keeps its paint")
+		else:
+			check(original.material_override is StandardMaterial3D, species.id + " stays plain")
 		equal(dressed.height, plain.height, "size stays")
 		plain.free()
 		dressed.free()
@@ -78,8 +84,58 @@ func test_only_different_looks_change_the_dragon() -> void:
 	equal(GeneLook.key({"base_color": "palette_a", "horn": "standard", "horn:2": "variant", "hp": "7", "atk~": "2-6"}), "", "nothing to draw")
 	check(GeneLook.key({"base_color": "palette_b"}) != GeneLook.key({"base_color": "palette_a+palette_b"}), "both colours are another look")
 	var horned: DragonModel = DragonModel.new("DRG_001", DragonState.Age.ADULT, "", {"horn": "variant"})
-	check((horned.find_child("Body", true, false) as MeshInstance3D).material_override is StandardMaterial3D, "longer horns need no other skin")
+	var body: MeshInstance3D = horned.find_child("Body", true, false)
+	equal(body.material_override, body.get_meta("hand_painted"), "longer horns need no other skin")
 	horned.free()
+
+
+func test_wood_paint_and_head_fit_each_age() -> void:
+	for age: int in 3:
+		var model := DragonModel.new("DRG_001", age as DragonState.Age)
+		var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
+		var body: MeshInstance3D = skeleton.get_node("Body")
+		var paint := body.material_override as ShaderMaterial
+		check(is_zero_approx(body.mesh.get_aabb().position.y), "Rest pose should touch the ground")
+		var head: int = skeleton.find_bone("head")
+		check(head >= 0 and skeleton.get_bone_pose_scale(head).is_equal_approx(Vector3.ONE * DragonModel.AGE_HEAD[age]), "Head scale at age %d" % age)
+		check(paint != null and paint.shader == preload("res://assets/shaders/dragon_hand_painted.gdshader"), "Missing hand-painted shader")
+		if paint != null:
+			var texture := paint.get_shader_parameter(&"albedo_tex") as Texture2D
+			check(texture != null and texture.get_size() == Vector2(1024, 1024), "Wood albedo atlas")
+		model.free()
+
+
+func test_wood_sockets_and_attack() -> void:
+	var model := DragonModel.new("DRG_001")
+	var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
+	var positions: Dictionary[String, Vector3] = {}
+	for socket: String in ["sk_mouth", "sk_head_top", "sk_chest", "sk_hit", "sk_tail_tip", "sk_ground"]:
+		var holder := skeleton.get_node_or_null(socket) as BoneAttachment3D
+		check(holder != null and holder.get_node_or_null(socket) is Marker3D, socket + " missing")
+		if holder == null or not holder.has_node(socket):
+			model.free()
+			return
+		var rest: Transform3D = skeleton.get_bone_global_rest(skeleton.find_bone(holder.bone_name))
+		positions[socket] = rest * (holder.get_node(socket) as Marker3D).position
+	check(positions["sk_ground"].is_zero_approx(), "Ground at origin")
+	check(positions["sk_mouth"].z > positions["sk_chest"].z and positions["sk_chest"].z > positions["sk_hit"].z, "Face towards +Z")
+	check(positions["sk_head_top"].y > positions["sk_mouth"].y and positions["sk_tail_tip"].z < 0, "Head and tail")
+	var player: AnimationPlayer = model.find_child("Clips", true, false)
+	var attack: Animation = player.get_animation(&"attack")
+	var track: int = attack.find_track(^"Skeleton:pelvis", Animation.TYPE_POSITION_3D)
+	check(track >= 0, "Attack needs a pelvis track")
+	if track >= 0:
+		var strike: float = attack.position_track_interpolate(track, 0.5).z
+		check(strike > attack.position_track_interpolate(track, 0.38).z + 0.2, "Strike at 0.5 s")
+		check(attack.track_find_key(track, 0.5, Animation.FIND_MODE_EXACT) >= 0, "Contact on frame 15 at 30 fps")
+		for key: int in attack.track_get_key_count(track):
+			var pos: Vector3 = attack.track_get_key_value(track, key)
+			check(pos.z <= strike + 0.0001, "Peak reach already at contact")
+	for clip: StringName in [&"idle", &"walk"]:
+		equal(player.get_animation(clip).loop_mode, Animation.LOOP_LINEAR, clip)
+	for clip: StringName in [&"eat", &"happy", &"attack", &"hit", &"defeat"]:
+		equal(player.get_animation(clip).loop_mode, Animation.LOOP_NONE, clip)
+	model.free()
 
 
 ## Rồng tiến hóa vẫn ngả màu theo nhánh khi có gen màu.
