@@ -131,14 +131,31 @@ static func _available(state: IslandState, id: String, now: int) -> bool:
 	return dragon != null and blocked_key(dragon, now).is_empty()
 
 
-## Một gợi ý khách quan sau trận thua: khắc chế nguyên tố, nếu không thì cấp.
-static func loss_tip(battle: BattleState, state: IslandState) -> String:
+## Trận thua còn thiếu bao nhiêu: số kẻ địch còn đứng và phần máu còn lại của cả nhóm.
+static func loss_left(battle: BattleState) -> String:
+	var replay: BattleReplay = BattleReplay.new(battle)
+	replay.advance(replay.end_tick())
+	var left: int = 0
+	var full: int = 0
+	for unit: int in range(replay.team_size, replay.hp.size()):
+		left += replay.hp[unit]
+		full += replay.hp_max[unit]
+	return I18n.t("ui.godot.loss.left", {"n": str(replay.foes_standing()), "m": str(replay.foe_count()), "p": str(ceili(100.0 * left / maxi(1, full)))})
+
+
+## Gợi ý khách quan sau trận thua: việc miễn phí trước (đổi mục tiêu), rồi nguyên tố hoặc cấp.
+static func loss_tips(battle: BattleState, state: IslandState, now: int) -> PackedStringArray:
+	var out: PackedStringArray = []
 	var stage: PveCatalog.Stage = PveCatalog.p1().stage(battle.stage_id)
 	if stage == null:
-		return ""
+		return out
+	# Playtester 24/12/2026: gặp nhiều kẻ địch, "nearest" không bao giờ thắng nhiều hơn "lowest_hp" ở cùng cấp.
+	if stage.foes.size() > 1 and state.pve.tactics == "nearest":
+		out.append(I18n.t("ui.godot.loss.tactic", {"t": I18n.t("ui.prep.tactic.lowest_hp")}))
 	var enemy: PveCatalog.Enemy = stage.main_enemy()
 	var levels: int = 0
 	var count: int = 0
+	var countered: int = 0
 	var weak: String = ""
 	for id: String in battle.team:
 		var dragon: DragonState = state.dragon(id)
@@ -148,6 +165,14 @@ static func loss_tip(battle: BattleState, state: IslandState) -> String:
 		count += 1
 		if PveCatalog.p1().factor(enemy.element, dragon.element) > 1.0:
 			weak = dragon.element
-	if not weak.is_empty():
-		return I18n.t("ui.result.tip_element", {"a": I18n.t("element." + enemy.element), "b": I18n.t("element." + weak)})
-	return I18n.t("ui.result.tip_level", {"n": str(stage.level), "m": str(levels / maxi(1, count))})
+			countered += 1
+	var average: int = levels / maxi(1, count)
+	# Một con bị khắc trong đội năm con không phải lý do thua.
+	if countered * 2 >= maxi(1, count):
+		out.append(I18n.t("ui.result.tip_element", {"a": I18n.t("element." + enemy.element), "b": I18n.t("element." + weak)}))
+	elif average < stage.level:
+		out.append(I18n.t("ui.result.tip_level", {"n": str(stage.level), "m": str(average)}))
+		var rewards: int = state.pve.repeat_left(now)
+		if rewards > 0 and not state.pve.first_wins.is_empty():
+			out.append(I18n.t("ui.godot.loss.train", {"n": str(rewards)}))
+	return out

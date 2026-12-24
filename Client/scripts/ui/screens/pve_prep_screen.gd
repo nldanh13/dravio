@@ -227,7 +227,7 @@ func _footer(state: IslandState, now: int) -> Control:
 
 
 func _hint() -> String:
-	return I18n.t("ui.prep.fewer", {"n": str(_stage.team)}) if _count(_lineup) < _stage.team else ""
+	return I18n.t("ui.prep.fewer", {"n": str(_stage.team)}) if _count(_lineup) < _stage.team else I18n.t("ui.prep.tactic.%s.desc" % _tactics)
 
 
 func _problem(state: IslandState, now: int) -> String:

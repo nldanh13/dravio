@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Chỉ có đảo cá nhân P1. APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Thua trận thì biết vì sao
+
+- Bảng thua ghi còn mấy kẻ địch, còn bao nhiêu phần máu, và gợi ý theo thứ tự: đổi mục tiêu, nguyên tố hoặc cấp, luyện ở màn đã thắng. Màn chuẩn bị giải thích mục tiêu đang chọn.
+- Lý do: bot 30 ngày kẹt màn 12 từ ngày 3. Ở cùng cấp rồng, mục tiêu "Máu thấp nhất" thắng 96–99%, mặc định "Gần nhất" 35–47%. Không đổi luật trận, API hay số cân bằng.
+
 ## 24/12/2026 · Giọng rồng
 
 - Chạm một con rồng trên đảo hoặc trong hồ sơ thì nghe giọng của nó. Chín nguyên tố có chín chất giọng; rồng non kêu cao, rồng lớn và to kêu trầm, các loài cùng nguyên tố lệch cao độ.
