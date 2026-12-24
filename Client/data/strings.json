@@ -2083,6 +2083,118 @@
   "Rồng trong Khu bảo tồn sẽ đóng băng sinh học và không tiêu thụ thức ăn. Thời gian chờ đổi lại là 5 phút.",
   "Dragons in the Sanctuary pause biology and consume no food. Swap cooldown is 5 minutes."
  ],
+ "ui.core.arrived": [
+  "Bão băng đã tới đảo!",
+  "An ice storm has hit the island!"
+ ],
+ "ui.core.calm_note": [
+  "Chăm lõi sẽ gọi một đợt bão băng. Chống hay trú đều được; không mất và không nhận tài nguyên.",
+  "Tending the core calls an ice storm. Fight it or take shelter; no resources are lost or won."
+ ],
+ "ui.core.defend": [
+  "Chống bão",
+  "Fight the storm"
+ ],
+ "ui.core.defended": [
+  "Lần đẩy lùi bão",
+  "Storms repelled"
+ ],
+ "ui.core.hq_busy": [
+  "Nhà chính đang nâng cấp.",
+  "The Main Hall is being upgraded."
+ ],
+ "ui.core.last": [
+  "Đợt gần nhất",
+  "Last storm"
+ ],
+ "ui.core.needs_food": [
+  "Cần cho ăn",
+  "Needs food"
+ ],
+ "ui.core.needs_rest": [
+  "Cần nghỉ ngơi",
+  "Needs rest"
+ ],
+ "ui.core.passed": [
+  "Đợt bão đã qua.",
+  "That storm has passed."
+ ],
+ "ui.core.phase.calm": [
+  "Trời yên",
+  "Calm skies"
+ ],
+ "ui.core.phase.closed": [
+  "Đang ngủ",
+  "Dormant"
+ ],
+ "ui.core.phase.closed.note": [
+  "Lõi còn ngủ.",
+  "The core is asleep."
+ ],
+ "ui.core.phase.recovery": [
+  "Đang hồi phục",
+  "Recovering"
+ ],
+ "ui.core.phase.recovery.note": [
+  "Bão đã tan. Lõi nghỉ một lát rồi chăm tiếp được.",
+  "The storm is over. The core rests a while before you can tend it again."
+ ],
+ "ui.core.phase.storm": [
+  "Bão băng",
+  "Ice storm"
+ ],
+ "ui.core.phase.tending": [
+  "Đang chăm lõi",
+  "Tending the core"
+ ],
+ "ui.core.phase.tending.note": [
+  "Lõi sáng dần lên. Chăm xong, một đợt bão băng sẽ kéo tới.",
+  "The core is brightening. Once it is tended, an ice storm will come."
+ ],
+ "ui.core.phase.warning": [
+  "Bão sắp đến",
+  "Storm approaching"
+ ],
+ "ui.core.phase.warning.note": [
+  "Gió đổi hướng. Chuẩn bị đưa rồng ra chống bão.",
+  "The wind is turning. Get your dragons ready."
+ ],
+ "ui.core.pick_team": [
+  "Đội chống bão",
+  "Storm team"
+ ],
+ "ui.core.result.lost": [
+  "Không giữ được",
+  "Overrun"
+ ],
+ "ui.core.result.missed": [
+  "Đã lỡ",
+  "Missed"
+ ],
+ "ui.core.result.sheltered": [
+  "Đã trú",
+  "Sheltered"
+ ],
+ "ui.core.result.won": [
+  "Đã đẩy lùi",
+  "Repelled"
+ ],
+ "ui.core.shelter": [
+  "Trú bão",
+  "Take shelter"
+ ],
+ "ui.core.sheltered": [
+  "Lần trú bão",
+  "Times sheltered"
+ ],
+ "ui.core.tend": [
+  "Chăm lõi",
+  "Tend the core"
+ ],
+ "ui.core.title": [
+  "Lõi Đảo",
+  "Island Core"
+ ],
  "ui.courier.amount": [
   "Đang có {n} {resource}. Rồng sẽ thu toàn bộ khi đến nơi.",
   "{n} {resource} stored. Your dragon collects everything on arrival."
@@ -5623,6 +5735,10 @@
   "Hỗ trợ xây {building} · còn {t}",
   "Helping build {building} · {t} left"
  ],
+ "ui.task.core": [
+  "Chăm Lõi Đảo · còn {t}",
+  "Tending the Island Core · {t} left"
+ ],
  "ui.task.expedition": [
   "Đi thám hiểm · về sau {t}",
   "On an expedition · home in {t}"
@@ -5786,6 +5902,10 @@
  "ui.todo.research": [
   "Học viện đang rảnh",
   "The Academy is idle"
+ ],
+ "ui.todo.storm": [
+  "Chống bão băng",
+  "Face the ice storm"
  ],
  "ui.todo.title": [
   "Việc cần làm",

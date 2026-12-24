@@ -157,6 +157,8 @@ func _links(actions: VBoxContainer, type_id: String, state: IslandState) -> void
 	match type_id:
 		IslandState.HQ:
 			line.add_child(UiKit.button(I18n.t("ui.craft.title"), Router.open.bind("craft")))
+			if state.core.enabled:
+				line.add_child(UiKit.button(I18n.t("ui.core.title"), Router.open.bind("core")))
 		IslandState.NEST:
 			line.add_child(UiKit.button(I18n.t("ui.hatch.title"), Router.open.bind("hatch")))
 			line.add_child(UiKit.button(I18n.t("ui.breed.title"), Router.open.bind("breed")))

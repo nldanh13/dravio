@@ -33,8 +33,7 @@ var quests: QuestProgress = QuestProgress.new()
 var pve: PveProgress = PveProgress.new()
 var research: ResearchState = ResearchState.new()
 var world: WorldState = WorldState.new()
-## Bão đảo chưa có màn hình ở client. Bản này từ chối đảo có bật.
-var core_enabled: bool = false
+var core: CoreState = CoreState.new()
 
 
 func balance(resource: String) -> int:

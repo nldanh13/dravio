@@ -19,6 +19,9 @@ var _buildings: Dictionary[String, BuildingView] = {}
 var _dragons: Dictionary[String, DragonView] = {}
 var _tutorial_spot: Node3D
 var _step: TutorialFlow.Step
+var _veil: StormVeil = StormVeil.new()
+var _storm_timer: Timer = Timer.new()
+var _core_phase: CoreRules.Phase = CoreRules.Phase.CLOSED
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
 var _tutorial: TutorialPanel = TutorialPanel.new()
@@ -37,13 +40,16 @@ func _ready() -> void:
 	if Gpu.is_software():
 		_sun.shadow_enabled = false
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
-	for part: Control in [_hud, _card, _tutorial] as Array[Control]:
+	for part: Control in [_veil, _hud, _card, _tutorial] as Array[Control]:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
 	_screens.get_parent().add_child(_notice)
 	_bubble_timer.one_shot = true
 	_bubble_timer.timeout.connect(_on_bubble_due)
 	add_child(_bubble_timer)
+	_storm_timer.one_shot = true
+	_storm_timer.timeout.connect(_follow_storm)
+	add_child(_storm_timer)
 	_tutorial.act.connect(_send_step)
 	_card.closed.connect(_on_card_closed)
 	_camera.target_tapped.connect(_on_target)
@@ -64,6 +70,7 @@ func _ready() -> void:
 	Router.register("craft", CraftScreen.new)
 	Router.register("research", ResearchScreen.new)
 	Router.register("world", WorldScreen.new)
+	Router.register("core", CoreScreen.new)
 	Router.register("expedition", ExpeditionScreen.new)
 	Router.register("bag", BagScreen.new)
 	Router.register("mail", MailScreen.new)
@@ -102,7 +109,25 @@ func _on_state(state: IslandState) -> void:
 	UiKit.when_released(self, _refresh_card)
 	_sync_tutorial(state)
 	_tell_finished(state)
+	_follow_storm()
 	_note_visit()
+
+
+## Đổi cảnh theo giai đoạn bão, rồi hẹn đúng lúc giai đoạn kế tiếp bắt đầu.
+func _follow_storm() -> void:
+	var now: int = Session.server_now()
+	var phase: CoreRules.Phase = CoreRules.phase(Session.state, now)
+	_veil.show_phase(phase)
+	if phase == CoreRules.Phase.STORM and _core_phase == CoreRules.Phase.WARNING:
+		_notice.say(I18n.t("ui.core.arrived"))
+		AudioManager.play(AudioManager.Cue.BATTLE_START)
+	if phase != _core_phase:
+		_core_phase = phase
+		_hud.refresh_goal(Session.state)
+	_storm_timer.stop()
+	var ends: int = CoreRules.phase_ends_at(Session.state, now)
+	if ends > now:
+		_storm_timer.start(ends - now + 0.1)
 
 
 func _refresh_card() -> void:

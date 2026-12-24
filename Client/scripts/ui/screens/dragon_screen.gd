@@ -340,7 +340,7 @@ static func feed_text(dragon: DragonState) -> String:
 static func task_text(task: DragonState.Task, left: int) -> String:
 	var time: String = I18n.countdown(left)
 	match task.kind:
-		"build", "breed", "expedition":
+		"build", "breed", "expedition", "core":
 			return I18n.t("ui.task." + task.kind, {"building": I18n.name_of(task.building_name), "t": time})
 		_:
 			return "%s · %s" % [I18n.t("ui.reason.busy"), time]
