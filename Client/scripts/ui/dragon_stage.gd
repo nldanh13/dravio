@@ -74,4 +74,4 @@ func _gui_input(event: InputEvent) -> void:
 			_travel = 0.0
 		elif _travel < TAP_SLOP:
 			_model.play(&"happy")
-			AudioManager.play(AudioManager.Cue.CHIRP)
+			AudioManager.play_dragon(_species, _age)

@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Chỉ có đảo cá nhân P1. APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Giọng rồng
+
+- Chạm một con rồng trên đảo hoặc trong hồ sơ thì nghe giọng của nó. Chín nguyên tố có chín chất giọng; rồng non kêu cao, rồng lớn và to kêu trầm, các loài cùng nguyên tố lệch cao độ.
+- Vẫn tổng hợp bằng `Client/tools/build-audio.mjs`, thêm khoảng 85 KB. Chưa có duyệt nghe của chủ dự án.
+
 ## 24/12/2026 · Khi bạn vắng mặt, hồ sơ thủ lĩnh, cây phả hệ
 
 - Mở lại sau hơn bốn giờ thì hiện hộp Khi bạn vắng mặt: hàng đang chờ, việc đã xong, rồng đói, và nút Thu hoạch tất cả. Mỗi lần mở app hiện nhiều nhất một lần.

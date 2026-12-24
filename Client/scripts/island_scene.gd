@@ -279,7 +279,8 @@ func _on_target(target: WorldTarget) -> void:
 			_show_building(target.id)
 		WorldTarget.Kind.DRAGON:
 			_hud.set_bottom_visible(false)
-			AudioManager.play(AudioManager.Cue.CHIRP)
+			var dragon: DragonState = Session.state.dragon(target.id)
+			AudioManager.play_dragon(dragon.species_id, dragon.age)
 			_card.show_dragon(target.id)
 
 
