@@ -12,15 +12,27 @@ const WANDER: int = 5
 const TALK_DISTANCE: float = 2.2
 ## Khoảng trống quanh chỗ định tới.
 const ROOM: float = 2.6
+## Con đi sau bố mẹ chừng này, và chỉ theo khi đang ở gần.
+const BEHIND: float = 1.5
+const FOLLOW_FROM: float = 6.0
+## Lúc rượt nhau thì chạy nhanh hơn đi dạo.
+const CHASE: float = 1.25
+## Chỗ mỗi con cần khi nằm ngủ cạnh nhau, theo tuổi.
+const CUDDLE: PackedFloat32Array = [0.65, 0.85, 1.1]
 
 var dragon_id: String
 var home: Vector3
 ## Đứng yên trong lúc hướng dẫn để ngón tay chỉ đúng chỗ.
 var roaming: bool = false
 var mood: MoodRules.Mood = MoodRules.Mood.FREE
+## Gia đình đang ở trên đảo, và riêng bố mẹ.
+var kin: PackedStringArray = []
+var parents: PackedStringArray = []
 var _age: DragonState.Age
 var _form: String = ""
 var _look: String = ""
+var _activity: int = TemperRules.MIDDLE
+var _sociability: int = TemperRules.MIDDLE
 var _model: DragonModel
 var _target: WorldTarget
 var _walk: Tween
@@ -31,6 +43,8 @@ var _herd: Dictionary[String, DragonView]
 ## Công trình đang làm và chỗ đứng cạnh nó; rỗng khi rảnh.
 var _job: String = ""
 var _post: Vector3
+## Chỗ ngủ cạnh người nhà; INF khi ngủ ở chỗ mình.
+var _bed: Vector3 = Vector3.INF
 
 
 func _init(state: DragonState, p_home: Vector3, paths: IslandPaths, herd: Dictionary[String, DragonView]) -> void:
@@ -57,6 +71,8 @@ func _ready() -> void:
 
 ## Rồng lớn lên, tiến hóa hoặc lộ gen thì đổi hình. [param post] là chỗ làm ở công trình [param job], bỏ trống khi rảnh.
 func refresh(state: DragonState, p_mood: MoodRules.Mood, job: String = "", post: Vector3 = Vector3.ZERO) -> void:
+	_activity = TemperRules.level(state, "activity")
+	_sociability = TemperRules.level(state, "sociability")
 	if state.age != _age or state.form != _form or GeneLook.key(state.known_genes) != _look:
 		_model.queue_free()
 		_target.queue_free()
@@ -66,6 +82,7 @@ func refresh(state: DragonState, p_mood: MoodRules.Mood, job: String = "", post:
 	mood = p_mood
 	_job = job
 	_post = post
+	_bed = _beside_kin() if mood == MoodRules.Mood.ASLEEP and job.is_empty() else Vector3.INF
 	if is_node_ready():
 		_halt()
 		_next()
@@ -97,10 +114,14 @@ func eat() -> void:
 func greet(friend: DragonView) -> void:
 	if not is_idle():
 		return
-	_model.rest = &"idle"
+	if _sociability == 0 and not kin.has(friend.dragon_id):
+		# Nhút nhát gặp bạn lạ thì quay mặt đi rồi lảng ra chỗ khác.
+		_turn_to(atan2(friend.position.x - position.x, friend.position.z - position.z) + PI * 0.6)
+		_rest.start(1.5)
+		return
 	_face(friend.position)
 	cheer()
-	_rest.start(_random.randf_range(4.0, 7.0))
+	_wait()
 
 
 ## Đang rảnh và đứng yên, có thể chào.
@@ -132,7 +153,30 @@ func _stand() -> void:
 
 
 func _place() -> Vector3:
-	return home if _job.is_empty() else _post
+	if not _job.is_empty():
+		return _post
+	return home if _bed == Vector3.INF else _bed
+
+
+## Chỗ trống cạnh một người nhà đã nằm ngủ; INF khi không có.
+func _beside_kin() -> Vector3:
+	for id: String in kin:
+		var other: DragonView = _herd.get(id)
+		if other == null or other.mood != MoodRules.Mood.ASLEEP or not other._job.is_empty():
+			continue
+		for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.BACK, Vector3.FORWARD]:
+			var spot: Vector3 = other._place() + side * (CUDDLE[_age] + CUDDLE[other._age])
+			if _paths.is_free(IslandPaths.cell_of(spot)) and not _is_taken(spot, other):
+				return spot
+	return Vector3.INF
+
+
+func _is_taken(spot: Vector3, beside: DragonView) -> bool:
+	for id: String in _herd:
+		var other: DragonView = _herd[id]
+		if other != self and other != beside and other._place().distance_to(spot) < (CUDDLE[_age] + CUDDLE[other._age]) * 0.9:
+			return true
+	return false
 
 
 ## Việc kế tiếp: về đúng chỗ nếu đang ở xa, không thì đi dạo.
@@ -159,46 +203,167 @@ func _arrive() -> void:
 		# Quay nửa về công trình, nửa về camera để còn thấy mặt.
 		_turn_to(lerp_angle(_paths.facing(_job, _post), deg_to_rad(REST_YAW), 0.45))
 	if mood == MoodRules.Mood.FREE and not Settings.reduced_motion:
-		_rest.start(_random.randf_range(4.0, 9.0))
+		_wait()
 
 
-## Rảnh thì phần lớn đi dạo, thỉnh thoảng nằm nghỉ, nhảy chơi hoặc sang chào một con đang rảnh.
+func _wait() -> void:
+	var pause: Vector2 = TemperRules.PAUSE[_activity]
+	_rest.start(_random.randf_range(pause.x, pause.y))
+
+
+## Rảnh thì tìm bạn hoặc tự chơi, nhiều hay ít tùy tính cách. Con nhỏ hay tìm về bố mẹ.
 func _amble() -> void:
-	var roll: float = _random.randf()
-	if _model.rest == &"idle" and roll < 0.12:
-		_model.rest = &"sleep"
-		_rest.start(_random.randf_range(12.0, 24.0))
-		return
+	var napped: bool = _model.rest == &"sleep"
 	_model.rest = &"idle"
-	if roll < 0.2:
-		_model.play(&"happy")
-		_rest.start(_random.randf_range(4.0, 8.0))
+	if _random.randf() < 0.4 and _seek_parent():
 		return
-	if roll < 0.45:
-		for id: String in _herd:
-			var friend: DragonView = _herd[id]
-			if friend != self and friend.is_idle() and position.distance_to(friend.position) < WANDER * 2.0:
-				var gap: Vector3 = (position - friend.position).normalized() * TALK_DISTANCE
-				_travel(friend.position + (gap if gap != Vector3.ZERO else Vector3(TALK_DISTANCE, 0, 0)), _meet.bind(friend))
+	if _random.randf() < TemperRules.social(_sociability):
+		if _random.randf() < 0.4 and _play_chase():
+			return
+		var friend: DragonView = _idle_friend(WANDER * 2.0)
+		if friend != null and _visit(friend):
+			return
+	match TemperRules.act(_activity, _random.randf()):
+		TemperRules.Act.REST:
+			if not napped:
+				_model.rest = &"sleep"
+				_rest.start(_random.randf_range(12.0, 24.0))
 				return
+		TemperRules.Act.OBSERVE:
+			_turn_to(deg_to_rad(REST_YAW + _random.randf_range(-70.0, 70.0)))
+			_wait()
+			return
+		TemperRules.Act.SIGNATURE:
+			_model.play(&"happy")
+			_wait()
+			return
 	var near: Vector2i = IslandPaths.cell_of(home) + Vector2i(_random.randi_range(-WANDER, WANDER), _random.randi_range(-WANDER, WANDER))
 	if not _paths.is_free(near) or _is_crowded(RoadView.middle(near)):
 		_rest.start(1.5)
 		return
-	_travel(RoadView.middle(near), _pause)
+	var way: PackedVector3Array = _paths.route(position, RoadView.middle(near))
+	if way.is_empty():
+		_rest.start(3.0)
+		return
+	# Bố mẹ đi đâu thì con đang rảnh ở gần đi theo, cả nhà đi theo bước con nhỏ nhất.
+	var young: Array[DragonView] = _children_near()
+	var pace: float = _speed()
+	for child: DragonView in young:
+		pace = minf(pace, child._speed())
+	for i: int in young.size():
+		young[i]._follow(self, way, pace, BEHIND * (i + 1), young[i]._pause)
+	_go(way, pace, _pause)
+
+
+func _children_near() -> Array[DragonView]:
+	var out: Array[DragonView] = []
+	for id: String in kin:
+		var child: DragonView = _herd.get(id)
+		if child != null and child.parents.has(dragon_id) and child._age != DragonState.Age.ADULT and child.is_idle() and position.distance_to(child.position) < FOLLOW_FROM:
+			out.append(child)
+	return out
+
+
+## Con chưa lớn mà ở xa thì chạy về bên bố mẹ đang rảnh.
+func _seek_parent() -> bool:
+	if _age == DragonState.Age.ADULT:
+		return false
+	for id: String in parents:
+		var parent: DragonView = _herd.get(id)
+		if parent != null and parent.is_idle() and position.distance_to(parent.position) > FOLLOW_FROM * 0.6 and _visit(parent):
+			return true
+	return false
+
+
+## Bạn đang rảnh gần nhất, người nhà được ưu tiên.
+func _idle_friend(reach: float, same_age: bool = false) -> DragonView:
+	var best: DragonView = null
+	var least: float = INF
+	for id: String in _herd:
+		var friend: DragonView = _herd[id]
+		var far: float = position.distance_to(friend.position)
+		if friend == self or not friend.is_idle() or far > reach or same_age and friend._age != _age:
+			continue
+		if kin.has(id):
+			far *= 0.5
+		if far < least:
+			least = far
+			best = friend
+	return best
+
+
+## Sang đứng bên phía còn trống của bạn; false khi quanh bạn đã đông.
+func _visit(friend: DragonView) -> bool:
+	var side: Vector3 = (position - friend.position).normalized()
+	if side == Vector3.ZERO:
+		side = Vector3.RIGHT
+	for turn: float in [0.0, PI / 2, -PI / 2]:
+		var spot: Vector3 = friend.position + side.rotated(Vector3.UP, turn) * TALK_DISTANCE
+		if _paths.is_free(IslandPaths.cell_of(spot)) and not _is_crowded(spot, friend):
+			_travel(spot, _meet.bind(friend))
+			return true
+	return false
+
+
+## Rượt nhau: con này chạy trước qua hai chỗ, bạn cùng lứa đuổi theo, rồi cả hai nhảy mừng.
+func _play_chase() -> bool:
+	var friend: DragonView = _idle_friend(FOLLOW_FROM, true)
+	# Con điềm tĩnh không ham chạy.
+	if friend == null or _activity == 0 or friend._activity == 0:
+		return false
+	var way: PackedVector3Array = []
+	var from: Vector3 = position
+	for leg: int in 2:
+		var cell: Vector2i = IslandPaths.cell_of(home) + Vector2i(_random.randi_range(-WANDER, WANDER), _random.randi_range(-WANDER, WANDER))
+		if _paths.is_free(cell) and not _is_crowded(RoadView.middle(cell)):
+			way.append_array(_paths.route(from, RoadView.middle(cell)))
+			if not way.is_empty():
+				from = way[-1]
+	if way.is_empty():
+		return false
+	var pace: float = minf(_speed(), friend._speed()) * CHASE
+	friend._follow(self, way, pace, BEHIND, friend._rejoice.bind(self))
+	_go(way, pace, _rejoice.bind(friend))
+	return true
+
+
+func _rejoice(friend: DragonView) -> void:
+	if is_instance_valid(friend):
+		_face(friend.position)
+	_model.play(&"happy")
+	_wait()
+
+
+## Đi đúng đường của [param leader], dừng lại phía sau một quãng [param gap].
+func _follow(leader: DragonView, way: PackedVector3Array, pace: float, gap: float, then: Callable) -> void:
+	var trail: PackedVector3Array = _paths.route(position, leader.position)
+	trail.append_array(way)
+	var spare: float = gap
+	while trail.size() > 1 and trail[-1].distance_to(trail[-2]) <= spare:
+		spare -= trail[-1].distance_to(trail[-2])
+		trail.remove_at(trail.size() - 1)
+	if trail.size() > 1:
+		trail[-1] = trail[-1].move_toward(trail[-2], spare)
+	_halt()
+	_model.rest = &"idle"
+	_go(trail, pace, then, maxf(0.0, gap - position.distance_to(leader.position)) / pace)
 
 
 ## Có bạn đứng ngay đó thì chọn chỗ khác, khỏi chồng lên nhau.
-func _is_crowded(spot: Vector3) -> bool:
+func _is_crowded(spot: Vector3, beside: DragonView = null) -> bool:
 	for id: String in _herd:
-		if _herd[id] != self and _herd[id].position.distance_to(spot) < ROOM:
+		if _herd[id] != self and _herd[id] != beside and _herd[id].position.distance_to(spot) < ROOM:
 			return true
 	return false
 
 
 func _pause() -> void:
 	_turn_to(deg_to_rad(REST_YAW))
-	_rest.start(_random.randf_range(5.0, 11.0))
+	_wait()
+
+
+func _speed() -> float:
+	return SPEED[_age] * TemperRules.WALK[_activity]
 
 
 func _meet(friend: DragonView) -> void:
@@ -206,7 +371,7 @@ func _meet(friend: DragonView) -> void:
 		_face(friend.position)
 		_model.play(&"happy")
 		friend.greet(self)
-	_rest.start(_random.randf_range(4.0, 7.0))
+	_wait()
 
 
 ## Đi theo đường vòng qua nhà cửa rồi gọi [param then]. Khi giảm chuyển động thì hiện thẳng ở nơi đến.
@@ -224,8 +389,15 @@ func _travel(goal: Vector3, then: Callable) -> void:
 			_rest.start(3.0)
 			return
 		way = PackedVector3Array([goal])
-	_model.play(&"walk", SPEED[_age])
+	_go(way, _speed(), then)
+
+
+func _go(way: PackedVector3Array, pace: float, then: Callable, delay: float = 0.0) -> void:
+	_halt()
 	_walk = create_tween()
+	if delay > 0.0:
+		_walk.tween_interval(delay)
+	_walk.tween_callback(_step_out.bind(pace))
 	var from: Vector3 = position
 	var yaw: float = rotation.y
 	for stop: Vector3 in way:
@@ -233,12 +405,17 @@ func _travel(goal: Vector3, then: Callable) -> void:
 		if step.length() < 0.05:
 			continue
 		var facing: float = yaw + angle_difference(yaw, atan2(step.x, step.z))
-		var seconds: float = step.length() / SPEED[_age]
+		var seconds: float = step.length() / pace
 		_walk.tween_property(self, "position", stop, seconds)
 		_walk.parallel().tween_property(self, "rotation:y", facing, minf(TURN_TIME, seconds))
 		from = stop
 		yaw = facing
 	_walk.tween_callback(_finish.bind(then))
+
+
+## Gọi qua đây vì model có thể đã thay lúc rồng lớn lên.
+func _step_out(pace: float) -> void:
+	_model.play(&"walk", pace)
 
 
 func _finish(then: Callable) -> void:
