@@ -107,6 +107,7 @@ func _ready() -> void:
 	else:
 		await _tutorial()
 		await _screens()
+		await _shortage()
 		await _offline()
 		await _build()
 	Session.stop()
@@ -202,6 +203,52 @@ func _screens() -> void:
 	await _pinch()
 	await _shot("zoomed")
 	await _double_tap()
+
+
+## Thẻ Còn thiếu: thu hoạch ngay trong thẻ thì số thiếu giảm theo, và Đi tới mở đúng màn.
+func _shortage() -> void:
+	Router.clear()
+	var cost: Dictionary[String, int] = {"food": Session.state.balance("food") + 5000, "stone": Session.state.balance("stone") + 40}
+	Router.open("shortage", {"cost": cost})
+	await _wait(0.3)
+	await _shot("shortage")
+	var collect: Button = _find(_is_button.bind(I18n.t("ui.todo.harvest_all")))
+	if collect != null:
+		var food: int = Session.state.balance("food")
+		await _press(I18n.t("ui.todo.harvest_all"))
+		await _until(func() -> bool: return Session.state.balance("food") > food, "Collecting from the shortage card did nothing")
+		await _wait(0.4)
+		await _shot("shortage_collected")
+	await _press(I18n.t("ui.quest.go"))
+	await _wait(0.3)
+	if Router.depth() != 2:
+		_fail("Go did not open a screen above the shortage card")
+	Router.clear()
+	await _wait(0.2)
+	await _broke()
+
+
+## Nút chính của thẻ công trình chỉ chỗ kiếm khi đảo hết sạch tài nguyên.
+func _broke() -> void:
+	var purse: Dictionary[String, int] = _empty_purse()
+	await _tap_view(IslandState.HQ)
+	await _wait(0.3)
+	await _shot("broke_card")
+	await _press(I18n.t("ui.short.open"))
+	await _wait(0.3)
+	await _shot("broke_card_short")
+	if Router.current() != "shortage":
+		_fail("The building card did not open the shortage card")
+	Router.clear()
+	Session.state.balances = purse
+	await _wait(0.2)
+
+
+## Chỉ trong ảnh chụp của client, máy chủ không đổi. Trả về số cũ để đặt lại.
+func _empty_purse() -> Dictionary[String, int]:
+	var purse: Dictionary[String, int] = Session.state.balances
+	Session.state.balances = {}
+	return purse
 
 
 ## Mất mạng quá lâu: hộp báo đóng được, dải ở mép trên mở lại nó, và Thử lại đưa người chơi về đảo.
@@ -959,6 +1006,14 @@ func _research() -> void:
 	await _wait(0.3)
 	if Router.depth() != 1:
 		_fail("The event window should lead back to the Academy")
+	var purse: Dictionary[String, int] = _empty_purse()
+	await _press_named(ResearchRules.name_of("TEC_002"))
+	await _wait(0.2)
+	await _press(I18n.t("ui.short.open"))
+	await _wait(0.2)
+	await _shot("research_short")
+	await _press_dialog(I18n.t("ui.btn.close"))
+	Session.state.balances = purse
 	await _press_named(ResearchRules.name_of("TEC_002"))
 	await _wait(0.2)
 	await _shot("research_node")
@@ -1891,6 +1946,21 @@ func _forge() -> void:
 	await _until(func() -> bool: return Session.state.item_count("ITM_014") == 0, "The gem was not set")
 	await _wait(0.4)
 	await _shot("forge_gem_set")
+	await _press(I18n.t("ui.gear.enhance"))
+	await _wait(0.3)
+	await _shot("forge_enhance")
+	if _find(_is_button.bind(I18n.t("ui.short.open"))) != null:
+		await _press(I18n.t("ui.short.open"))
+		await _wait(0.3)
+		await _shot("forge_enhance_short")
+		await _press_dialog(I18n.t("ui.btn.close"))
+	else:
+		await _press_dialog(I18n.t("ui.gear.enhance"))
+		await _until(func() -> bool: return Session.state.gear.any(func(item: GearState) -> bool: return item.enhance > 0), "The first level always succeeds")
+		await _wait(0.4)
+		await _shot("forge_enhanced")
+		await _press_dialog(I18n.t("ui.btn.cancel"))
+	await _wait(0.3)
 	await _press(I18n.t("ui.forge.merge.open"))
 	await _wait(0.3)
 	await _shot("forge_merge")

@@ -4643,6 +4643,10 @@
   "Giá",
   "Cost"
  ],
+ "ui.gear.enh_lost": [
+  "Chưa thành công, vẫn giữ +{n}",
+  "Not this time. Still +{n}"
+ ],
  "ui.gear.enh_max": [
   "Đã tối đa +10",
   "Maxed at +10"
@@ -4666,6 +4670,10 @@
  "ui.gear.enh_title": [
   "Cường hóa {name} +{a} → +{b}",
   "Enhance {name} +{a} → +{b}"
+ ],
+ "ui.gear.enh_won": [
+  "Thành công! Lên +{n}",
+  "Success! Now +{n}"
  ],
  "ui.gear.enhance": [
   "Cường hóa",
@@ -8266,6 +8274,42 @@
  "ui.set.voice": [
   "Giọng rồng",
   "Dragon voices"
+ ],
+ "ui.short.build": [
+  "Xây {name} để tự làm ra",
+  "Build a {name} to make your own"
+ ],
+ "ui.short.collect": [
+  "Trong công trình có sẵn {n}, thu hoạch là đủ.",
+  "{n} is waiting in your buildings. Collect it and you have enough."
+ ],
+ "ui.short.enough": [
+  "Đã đủ rồi.",
+  "You have enough now."
+ ],
+ "ui.short.open": [
+  "Kiếm thêm ở đâu?",
+  "Where to get more"
+ ],
+ "ui.short.pve": [
+  "Thắng màn {stage}",
+  "Win stage {stage}"
+ ],
+ "ui.short.quest": [
+  "Có thưởng nhiệm vụ chưa nhận",
+  "A quest reward is waiting"
+ ],
+ "ui.short.title": [
+  "Còn thiếu",
+  "Still needed"
+ ],
+ "ui.short.wait": [
+  "Đảo làm đủ sau khoảng {t}.",
+  "Your island makes enough in about {t}."
+ ],
+ "ui.short.wait_after": [
+  "Có sẵn {n} để thu hoạch, phần còn lại làm đủ sau khoảng {t}.",
+  "{n} ready to collect. The rest takes about {t}."
  ],
  "ui.skills.already": [
   "Đã học",

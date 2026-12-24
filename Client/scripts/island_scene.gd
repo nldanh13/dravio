@@ -134,6 +134,7 @@ func _ready() -> void:
 	Router.register("layout_edit", LayoutEditScreen.new)
 	Router.register("leader", LeaderScreen.new)
 	Router.register("ledger", _make_ledger)
+	Router.register("shortage", ShortageScreen.new)
 	Router.register("welcome", _make_welcome)
 	Router.register("event", _make_event)
 	Router.register("scroll", ScrollScreen.new)
