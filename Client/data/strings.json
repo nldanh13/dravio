@@ -1511,6 +1511,18 @@
   "Thông tin cặp đã thay đổi. Kiểm tra lại dự báo.",
   "Pair details changed. Review the forecast."
  ],
+ "ui.breed.child_looks": [
+  "Ngoại hình của con",
+  "Offspring looks"
+ ],
+ "ui.breed.child_note": [
+  "Khoảng 8 trên 10 rồng con nằm trong khoảng này.",
+  "About 8 in 10 offspring fall in this range."
+ ],
+ "ui.breed.child_potentials": [
+  "Tiềm năng của con",
+  "Offspring potential"
+ ],
  "ui.breed.confirm_busy": [
   "Bố mẹ bận {t} và nghỉ {h} sau đó",
   "Parents are busy for {t}, then rest {h}"
@@ -1555,6 +1567,10 @@
   "{n} gen ngoại hình",
   "{n} appearance genes"
  ],
+ "ui.breed.looks_secret": [
+  "Còn {n} gen chưa đủ thông tin. Phân tích gen ẩn của bố mẹ để xem tỉ lệ.",
+  "{n} genes are not known well enough. Study the parents' hidden genes to see the odds."
+ ],
  "ui.breed.match": [
   "Gợi ý cặp",
   "Suggest a pair"
@@ -1582,6 +1598,10 @@
  "ui.breed.parent_b": [
   "Mẹ",
   "Dam"
+ ],
+ "ui.breed.parent_potentials": [
+  "Tiềm năng của bố · mẹ",
+  "Potential of sire · dam"
  ],
  "ui.breed.pick": [
   "Chọn rồng",
@@ -5799,6 +5819,10 @@
   "Tiếp theo: {name} · Cấp {n}",
   "Next: {name} · Lv {n}"
  ],
+ "ui.research.stat.advanced_gene_prediction": [
+  "Dự báo rồng con khi lai",
+  "Offspring forecast when breeding"
+ ],
  "ui.research.stat.build_queue_slots": [
   "Chỗ trong hàng chờ xây",
   "Build queue places"
@@ -5810,6 +5834,10 @@
  "ui.research.stat.building_specialization": [
   "Chuyên môn công trình",
   "Building specialization"
+ ],
+ "ui.research.stat.complete_genome_analysis": [
+  "Rồng trưởng thành lộ hết bộ gen",
+  "Grown dragons show their whole genome"
  ],
  "ui.research.stat.crystal_production": [
   "Sản lượng tinh thể",

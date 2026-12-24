@@ -34,6 +34,8 @@ namespace Dravio.Domain.State
             "formation_practice",
             "potential_analysis",
             "evolution_queue_slots",
+            "advanced_gene_prediction",
+            "complete_genome_analysis",
         };
 
         static readonly ResearchTech[] Rows =

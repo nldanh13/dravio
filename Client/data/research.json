@@ -1570,11 +1570,19 @@
    "branch": "dragon",
    "era": 4,
    "unlock_hq": 18,
-   "playable": false,
+   "playable": true,
    "prerequisites": {
     "TEC_026": 1
    },
-   "effects": [],
+   "effects": [
+    {
+     "stat": "advanced_gene_prediction",
+     "values": [
+      true
+     ],
+     "cap": 0
+    }
+   ],
    "levels": [
     {
      "cost": {
@@ -1856,11 +1864,19 @@
    "branch": "dragon",
    "era": 5,
    "unlock_hq": 25,
-   "playable": false,
+   "playable": true,
    "prerequisites": {
     "TEC_036": 1
    },
-   "effects": [],
+   "effects": [
+    {
+     "stat": "complete_genome_analysis",
+     "values": [
+      true
+     ],
+     "cap": 0
+    }
+   ],
    "levels": [
     {
      "cost": {

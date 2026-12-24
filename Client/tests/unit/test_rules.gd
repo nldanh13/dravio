@@ -269,6 +269,40 @@ func test_genes() -> void:
 	equal(GeneRules.error(dragon, "hp", state), "BUSY", "one at a time")
 
 
+func test_offspring_forecast() -> void:
+	var pair: Array[DragonState] = []
+	for id: String in ["a", "b"]:
+		var dragon: DragonState = DragonState.new()
+		dragon.id = id
+		dragon.species_id = "DRG_001"
+		dragon.rarity = "Common"
+		for gene: String in GeneRules.potentials():
+			dragon.known_genes[gene] = "4"
+		pair.append(dragon)
+	var a: DragonState = pair[0]
+	var b: DragonState = pair[1]
+	var ranges: Dictionary[String, PackedInt32Array] = GeneRules.child_ranges(a, b)
+	equal(ranges["hp"], PackedInt32Array([2, 6]), "around the average of both")
+	equal(GeneRules.child_ranges(a, b), ranges, "the same pair, the same answer")
+	a.known_genes["hp"] = "10"
+	b.known_genes["hp"] = "10"
+	ranges = GeneRules.child_ranges(a, b)
+	check(ranges["hp"][0] >= 6 and ranges["hp"][1] <= 10, "strong parents")
+	b.known_genes.erase("hp")
+	equal(GeneRules.child_ranges(a, b), {} as Dictionary[String, PackedInt32Array], "nothing is made up")
+	b.known_genes["hp~"] = "2-6"
+	check(GeneRules.child_ranges(a, b)["hp"][1] - GeneRules.child_ranges(a, b)["hp"][0] >= 4, "a range is enough")
+
+	a.known_genes["horn"] = "standard"
+	b.known_genes["horn"] = "variant"
+	check(GeneRules.look_odds(a, b, "horn").is_empty(), "the hidden allele is a secret")
+	a.known_genes["horn:2"] = "variant"
+	equal(GeneRules.look_odds(a, b, "horn"), {"standard": 5000, "variant": 5000} as Dictionary[String, int], "a carrier")
+	a.known_genes["base_color"] = "palette_a+palette_b"
+	b.known_genes["base_color"] = "palette_a+palette_b"
+	equal(GeneRules.look_odds(a, b, "base_color"), {"palette_a": 2500, "palette_a+palette_b": 5000, "palette_b": 2500} as Dictionary[String, int], "both colours show")
+
+
 func test_first_evolution() -> void:
 	equal(Catalog.p1().evolutions.size(), 60)
 	for i: int in range(1, 31):

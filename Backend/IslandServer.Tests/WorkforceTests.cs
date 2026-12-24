@@ -497,6 +497,14 @@ internal static class WorkforceTests
         p.S.Research.Levels["TEC_026"] = 1;
         p.At(p.Now + 1);
         Require(DemoInheritanceCatalog.Potentials.All(c.KnownGenes.ContainsKey), "potential analysis opens all eight");
+
+        var hiding = DemoInheritanceCatalog.Appearance.Where(g => !g.codominant && c.KnownGenes[g.id] == g.first && g.id != look).ToArray();
+        Require(hiding.Length > 0 && hiding.All(g => !c.KnownGenes.ContainsKey(g.id + Genome.HiddenMark)), "looks still hide something");
+        p.S.Research.Levels["TEC_044"] = 1;
+        p.At(p.Now + 1);
+        Require(hiding.All(g => c.KnownGenes[g.id + Genome.HiddenMark] == DemoInheritance.Hidden(c, g.id)), "a complete genome hides nothing");
+        Require(DemoInheritanceCatalog.Appearance.All(g => a.KnownGenes[g.id] == DemoInheritance.Look(a, g.id)), "nor does a founder");
+        Require(p.S.Dragons.Where(d => d.Age == AgeStage.Adult).All(d => !DemoInheritanceCatalog.Appearance.Any(g => g.codominant && d.KnownGenes.ContainsKey(g.id + Genome.HiddenMark))), "a codominant look hides nothing");
     }
 
     static byte[] Save(IslandState s)

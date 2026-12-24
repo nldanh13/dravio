@@ -142,6 +142,8 @@ const catalog = {
       // Gen ngoại hình và kiểu trội che kiểu lặn; rỗng khi cả hai cùng hiện.
       looks: Object.fromEntries(data('genetics').slice(0, data('genome_expression_rules').appearance_diploid_count)
         .map(g => [g.id, g.expression === 'codominant' ? '' : g.alleles[0]])),
+      // Dự báo lúc lai: độ lệch quanh trung bình bố mẹ và tổng tiềm năng tối đa theo độ hiếm.
+      sigma: genetics.polygenic_sigma, budgets: genetics.potential_budgets,
     },
     skills: { learned_max: learning.learned_max, slot_unlocks: learning.slot_unlocks, teaching: {
       level: learning.teaching.teacher_min_skill_level, gold: learning.teaching.gold_base, eras: learning.teaching.era_multipliers,

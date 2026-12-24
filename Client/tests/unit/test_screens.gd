@@ -261,6 +261,15 @@ func test_every_choice_can_be_picked() -> void:
 	_host.add_child(breed)
 	breed._pick("DRG_A6")
 	_check_window(breed, "forecast")
+	Session.state.genome_enabled = true
+	Session.state.research.levels["TEC_036"] = 1
+	for id: String in ["DRG_A4", "DRG_A6"]:
+		for gene: String in GeneRules.potentials():
+			Session.state.dragon(id).known_genes[gene] = "5"
+		Session.state.dragon(id).known_genes["base_color"] = "palette_a+palette_b"
+	breed.render()
+	check(_texts(breed).has("3–7") and _texts(breed).has(I18n.t("ui.breed.child_looks")), "the forecast shows ranges and looks")
+	_check_window(breed, "gene forecast")
 	breed._ask()
 	_check_window(breed, "breed dialog")
 	_close_host()

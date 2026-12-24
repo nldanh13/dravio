@@ -7776,7 +7776,17 @@
     "horn": "standard",
     "tail": "standard",
     "vfx": "standard"
-   }
+   },
+   "sigma": 1.5,
+   "budgets": [
+    40,
+    44,
+    48,
+    52,
+    56,
+    60,
+    64
+   ]
   },
   "skills": {
    "learned_max": 8,
