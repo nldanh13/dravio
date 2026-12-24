@@ -388,6 +388,12 @@ func test_codex() -> void:
 	equal(CodexRules.status("DRG_002", state), CodexRules.Status.OWNED_BEFORE)
 	equal(CodexRules.status("DRG_011", state), CodexRules.Status.SEEN)
 	equal(CodexRules.status("DRG_030", state), CodexRules.Status.UNKNOWN)
+	check(not CodexRules.has_forms(state), "no page without evolution")
+	state.codex_forms["EVO_001"] = true
+	state.dragons[0].form = "EVO_004"
+	equal(CodexRules.forms_count(state), 2, "one released, one alive")
+	check(CodexRules.is_reached("EVO_001", state) and CodexRules.bearers("EVO_001", state).is_empty(), "releasing does not close the page")
+	state.dragons[0].form = ""
 	check(CodexRules.source_open(Catalog.p1().species("DRG_004"), state), "the stage before it was won")
 	check(not CodexRules.source_open(Catalog.p1().species("DRG_020"), state), "a far stage stays secret")
 
