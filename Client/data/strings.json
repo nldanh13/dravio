@@ -3355,6 +3355,10 @@
   "đá cường hóa",
   "enhancement stones"
  ],
+ "ui.gear.stronger": [
+  "Hơn món đang mặc {n} ▲",
+  "{n} more than equipped ▲"
+ ],
  "ui.gear.title": [
   "Trang bị · {name}",
   "Gear · {name}"
@@ -3362,6 +3366,10 @@
  "ui.gear.unequip": [
   "Tháo",
   "Unequip"
+ ],
+ "ui.gear.weaker": [
+  "Kém món đang mặc {n} ▼",
+  "{n} less than equipped ▼"
  ],
  "ui.gear.worn_by": [
   "Đang mặc: {name}",

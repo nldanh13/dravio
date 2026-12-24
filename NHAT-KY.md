@@ -17,6 +17,10 @@
 
 - Rồng lai vừa nở đã cho thấy khoảng của từng tiềm năng, ví dụ "Tấn công: 4–8" (D07-Detail §7), thay cho dấu ?. Lớn lên hoặc phân tích gen thì hiện đúng số. Máy chủ rút khoảng một lần rồi giữ nguyên, nên xem nhiều lần cũng không đoán thêm được. Màn lai tạo và điều kiện tiến hóa cũng dùng khoảng này.
 
+## 24/12/2026 · Chọn trang bị dễ hơn
+
+- Chọn một món trong tab Trang bị thì thấy ngay hơn hay kém món đang mặc bao nhiêu. Ô chưa có món nào thì có nút "Tới PvE" để đi kiếm.
+
 ## 24/12/2026 · Tiến hóa bậc một
 
 - Hồ sơ rồng có thêm tab **Tiến hóa** (S38): hai nhánh Chiến đấu và Hộ vệ cho mỗi loài, xem trước hình, điều kiện đạt hay chưa, chỉ số và trần cấp tăng thêm. Bậc này cần Nhà chính 5, rồng cấp 15 từ tuổi thiếu niên và tiềm năng đủ mức; giá 1.500 thức ăn và 1.000 vàng, bốn giờ, theo đúng GameData.

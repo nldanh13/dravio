@@ -34,8 +34,10 @@ func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: 
 	main.add_child(UiKit.label(I18n.t("ui.gear.list_title", {"slot": I18n.t("ui.gear.slot." + _slot)}), "HeadingLabel"))
 	var items: Array[GearState] = GearRules.items_for(state, dragon.id, _slot)
 	if items.is_empty():
-		main.add_child(UiKit.label(I18n.t("ui.gear.empty_list"), "SoftLabel"))
-		main.add_child(UiKit.spacer())
+		var go: Button = null
+		if state.account.hq_level >= TodoRules.PVE_HQ:
+			go = UiKit.button(I18n.t("ui.gear.go_pve"), Router.open.bind("pve"))
+		main.add_child(UiKit.empty(Glyph.of_gear(_slot, "Common", 96), I18n.t("ui.gear.empty") if state.gear.is_empty() else I18n.t("ui.gear.empty_list"), go))
 		return
 	var list: GridContainer = GridContainer.new()
 	list.columns = 2
@@ -81,7 +83,7 @@ func _card(dragon: DragonState, state: IslandState, item: GearState, chosen: boo
 		note = I18n.t("ui.gear.worn_here")
 	elif not item.dragon_id.is_empty():
 		note = Lineage.name_of(state, item.dragon_id)
-	line.add_child(UiKit.caption("%s +%d" % [I18n.name_of(def.name), item.enhance], UiKit.label(note, "SoftLabel")))
+	line.add_child(UiKit.caption(I18n.name_of(def.name), UiKit.trimmed(UiKit.label("+%d · %s" % [item.enhance, note], "SoftLabel"))))
 	var node: Button = UiKit.cell(line, _pick.bind(item.id), chosen, 10)
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return node
@@ -90,13 +92,17 @@ func _card(dragon: DragonState, state: IslandState, item: GearState, chosen: boo
 func _detail(side: VBoxContainer, dragon: DragonState, state: IslandState, item: GearState) -> void:
 	var def: Catalog.Gear = Catalog.p1().gear(item.def_id)
 	var info: VBoxContainer = UiKit.column(8)
-	info.add_child(Glyph.of_gear(def.slot, def.rarity, 110))
+	info.add_child(Glyph.of_gear(def.slot, def.rarity, 64))
 	info.add_child(UiKit.label("%s +%d" % [I18n.name_of(def.name), item.enhance], "HeadingLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	var rarity: Label = UiKit.rarity(def.rarity)
 	rarity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info.add_child(rarity)
-	info.add_child(UiKit.label(stat_text(def, item.enhance), "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	var worn: GearState = GearRules.worn(state, dragon.id, def.slot)
+	info.add_child(UiKit.label(stat_text(def, item.enhance), "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	var gain: float = GearRules.gain(state, dragon.id, item)
+	if gain != 0.0 and worn != null:
+		var key: String = "ui.gear.stronger" if gain > 0.0 else "ui.gear.weaker"
+		info.add_child(UiKit.label(I18n.t(key, {"n": I18n.decimal(absf(gain)) + ("%" if def.percent else "")}), "NumberLabel" if gain > 0.0 else "ErrorLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	if worn != null and worn != item:
 		var other: Catalog.Gear = Catalog.p1().gear(worn.def_id)
 		info.add_child(UiKit.label("%s: %s" % [I18n.t("ui.gear.worn_here"), stat_text(other, worn.enhance)], "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))

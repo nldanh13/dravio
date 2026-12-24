@@ -62,6 +62,16 @@ static func worn(state: IslandState, dragon_id: String, slot: String) -> GearSta
 	return null
 
 
+## Chỉ số thêm hoặc bớt nếu đổi từ món đang mặc sang món này. Hai món cộng hai chỉ số khác nhau thì không so được: 0.
+static func gain(state: IslandState, dragon_id: String, item: GearState) -> float:
+	var def: Catalog.Gear = Catalog.p1().gear(item.def_id)
+	var now: GearState = worn(state, dragon_id, def.slot)
+	if now == null:
+		return value(def, item.enhance)
+	var old: Catalog.Gear = Catalog.p1().gear(now.def_id)
+	return value(def, item.enhance) - value(old, now.enhance) if old.stat == def.stat else 0.0
+
+
 ## Món thuộc một ô: đang mặc trước, rồi chỉ số giảm dần.
 static func items_for(state: IslandState, dragon_id: String, slot: String) -> Array[GearState]:
 	var out: Array[GearState] = []
