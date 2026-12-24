@@ -47,6 +47,42 @@ func test_paths_go_around_buildings_and_prefer_roads() -> void:
 			from = stop
 
 
+func test_walk_uses_a_cheaper_paved_detour_until_removed() -> void:
+	var state: IslandState = IslandState.new()
+	var paths: IslandPaths = IslandPaths.new()
+	var start: Vector2i = LandRules.area(state).position + Vector2i(1, 1)
+	var from: Vector3 = RoadView.middle(start)
+	var to: Vector3 = RoadView.middle(start + Vector2i(8, 0))
+	paths.refresh(state)
+	equal(paths.route(from, to), PackedVector3Array([to]), "straight across empty land")
+	# Hàng lát cách hai ô. Vòng qua đó có chi phí thấp hơn đi thẳng tám ô đất.
+	for x: int in 9:
+		state.roads[start + Vector2i(x, 2)] = 1
+	check(paths.refresh(state), "road laid")
+	var way: PackedVector3Array = paths.route(from, to)
+	var paved: bool = false
+	for i: int in range(1, way.size()):
+		if state.roads.has(IslandPaths.cell_of(way[i - 1])) and state.roads.has(IslandPaths.cell_of(way[i])):
+			paved = true
+	check(paved and way[-1] == to, "workers should follow the paved row, got " + str(way))
+	state.roads.clear()
+	check(paths.refresh(state), "road removed")
+	equal(paths.route(from, to), PackedVector3Array([to]), "no stale road preference")
+
+
+func test_same_cell_destination_must_still_be_walkable() -> void:
+	var state: IslandState = _island()
+	var paths: IslandPaths = IslandPaths.new()
+	paths.refresh(state)
+	var building: BuildingState = state.buildings[0]
+	var inside: Vector3 = RoadView.middle(Vector2i(building.x, building.y))
+	check(paths.route(inside, inside).is_empty(), "no destination inside a building")
+	var outside: Vector3 = RoadView.middle(LandRules.area(state).end)
+	check(paths.route(outside, outside).is_empty(), "no destination beyond the island")
+	var spot: Vector3 = paths.post(building.id, 0)
+	equal(paths.route(spot, spot), PackedVector3Array([spot]), "same valid post")
+
+
 func test_crowded_worksite_fills_each_open_cell_once() -> void:
 	# Công trình 2×2 có 12 ô xung quanh. Lấp dần để thử cả khi chỉ còn ba ô.
 	var paths: IslandPaths = IslandPaths.new()

@@ -15,6 +15,7 @@ var _footprints: Dictionary[String, Rect2i] = {}
 func _init() -> void:
 	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	_grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 
 
 ## Trả về true khi có gì đổi chỗ, để rồng tính lại đường.
@@ -43,13 +44,15 @@ func refresh(state: IslandState) -> bool:
 	_grid.region = land
 	_grid.update()
 	_grid.fill_solid_region(land, false)
-	_grid.fill_weight_scale_region(land, 1.0)
+	# A* ước tính theo bước có giá 1. Lấy ô đường rẻ nhất làm đơn vị để
+	# không đánh giá quá cao lối đi vòng, giữ nguyên tỉ lệ giữa đường và đất.
+	_grid.fill_weight_scale_region(land, 1.0 / ROAD_WEIGHT)
 	for cell: Vector2i in solid:
 		if land.has_point(cell):
 			_grid.set_point_solid(cell)
 	for cell: Vector2i in roads:
 		if land.has_point(cell):
-			_grid.set_point_weight_scale(cell, ROAD_WEIGHT)
+			_grid.set_point_weight_scale(cell, 1.0)
 	return true
 
 
@@ -66,10 +69,10 @@ func route(from: Vector3, to: Vector3) -> PackedVector3Array:
 	var out: PackedVector3Array = []
 	var start: Vector2i = cell_of(from)
 	var goal: Vector2i = cell_of(to)
-	if start == goal:
-		return PackedVector3Array([to])
 	if not _land.has_point(start) or not is_free(goal):
 		return out
+	if start == goal:
+		return PackedVector3Array([to])
 	var cells: Array[Vector2i] = _grid.get_id_path(start, goal)
 	for i: int in range(1, cells.size() - 1):
 		# Bỏ các ô nằm giữa một đoạn thẳng.
