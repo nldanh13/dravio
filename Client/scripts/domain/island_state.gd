@@ -68,6 +68,8 @@ var layout_plans: Dictionary[int, LayoutRules.Plan] = {}
 ## Rồng đã học được bao nhiêu về nguyên tố của mình, theo mã rồng; và máy chủ có đang tính thành thạo không.
 var mastery_enabled: bool = false
 var statuses_enabled: bool = false
+## Tiến hóa bậc hai có cờ riêng trên máy chủ.
+var second_forms_enabled: bool = false
 var mastery: Dictionary[String, int] = {}
 ## Máy chủ có đang cho phân tích gen không.
 var genome_enabled: bool = false

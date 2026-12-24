@@ -41,14 +41,14 @@ func test_dragons_grow_with_age() -> void:
 	adult.free()
 
 
-## Hình tạm của bậc một: rồng nào cũng có đủ hai nhánh, đủ xương để gắn, thân không đổi cỡ.
-func test_every_first_evolution_has_a_look() -> void:
+## Hình tạm của hai bậc đầu: rồng nào cũng có đủ hai nhánh, đủ xương để gắn, thân không đổi cỡ.
+func test_every_evolution_has_a_look() -> void:
 	for node: Catalog.Evolution in Catalog.p1().evolutions:
 		var plain: DragonModel = DragonModel.new(node.species_id)
 		var evolved: DragonModel = DragonModel.new(node.species_id, DragonState.Age.ADULT, node.id)
 		# Model nhập từ .glb có sẵn sáu điểm gắn sk_*.
 		var pieces: Array[Node] = evolved.find_children("*", "BoneAttachment3D", true, false).filter(func(piece: Node) -> bool: return not piece.name.begins_with("sk_"))
-		equal(pieces.size(), 2, node.id)
+		equal(pieces.size(), 1 + node.tier, node.id)
 		for piece: BoneAttachment3D in pieces:
 			check((evolved.find_child("Skeleton", true, false) as Skeleton3D).find_bone(piece.bone_name) >= 0, "%s hangs on a missing bone %s" % [node.id, piece.bone_name])
 		equal(evolved.height, plain.height, "size stays")
@@ -110,6 +110,49 @@ func test_wood_paint_and_head_fit_each_age() -> void:
 			var texture := paint.get_shader_parameter(&"albedo_tex") as Texture2D
 			check(texture != null and texture.get_size() == Vector2(1024, 1024), "Wood albedo atlas")
 		model.free()
+
+
+func test_wood_portrait_keeps_the_whole_crown() -> void:
+	var host := Portraits.new()
+	Session.add_child(host)
+	# Chừa 4 px trong ô 200 px để đầu lá không sát mép khi thu nhỏ ảnh.
+	var frame := Rect2(Vector2.ZERO, host._shot.size).grow(-4.0)
+	for age: int in 3:
+		for long_horns: bool in [false, true]:
+			var genes: Dictionary[String, String] = {}
+			if long_horns:
+				genes["horn"] = "variant"
+			var model := DragonModel.new("DRG_001", age as DragonState.Age, "", genes)
+			model.still = true
+			host._shot.add_child(model)
+			host._frame(model)
+			var bounds := _crown_bounds(model, host._camera)
+			check(bounds.has_area() and frame.encloses(bounds), "Cropped crown at age %d, long horns %s: %s" % [age, long_horns, bounds])
+			model.free()
+	host.free()
+
+
+## Chạy cả trên headless, nơi không thể lấy lưới đã biến dạng từ GPU.
+static func _crown_bounds(model: DragonModel, camera: Camera3D) -> Rect2:
+	var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
+	var body: MeshInstance3D = skeleton.get_node("Body")
+	var arrays := body.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var transforms: Array[Transform3D] = []
+	for bind: int in body.skin.get_bind_count():
+		transforms.append(skeleton.get_bone_global_pose(body.skin.get_bind_bone(bind)) * body.skin.get_bind_pose(bind))
+	var base := skeleton.get_bone_global_rest(skeleton.find_bone("horns")).origin.y
+	var bounds := Rect2(Vector2.ONE * Portraits.CELL / 2.0, Vector2.ZERO)
+	for i: int in vertices.size():
+		if vertices[i].y < base:
+			continue
+		var point := Vector3.ZERO
+		for j: int in range(i * 4, i * 4 + 4):
+			point += (transforms[bones[j]] * vertices[i]) * weights[j]
+		bounds = bounds.expand(camera.unproject_position(body.global_transform * point))
+	return bounds
 
 
 func test_dragon_reimport_keeps_ids_only_for_the_same_nodes() -> void:

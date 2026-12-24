@@ -68,6 +68,22 @@ func head() -> Vector3:
 	return transform * ((skeleton.get_parent() as Node3D).transform * skeleton.get_bone_global_rest(skeleton.find_bone("eyes")).origin)
 
 
+## Khi chụp chân dung, tính cả phần sừng cao thêm do tuổi và gen.
+## Giữ nguyên height dùng cho vùng chạm và chuyển động trên đảo.
+func portrait_height() -> float:
+	var skeleton: Skeleton3D = find_child("Skeleton", true, false)
+	var body: MeshInstance3D = skeleton.get_node("Body")
+	if not body.has_meta("hand_painted"):
+		return height
+	var horns := skeleton.find_bone("horns")
+	if horns < 0:
+		return height
+	var rest := skeleton.get_bone_global_rest(horns)
+	var tip := Vector3.UP * body.mesh.get_aabb().end.y
+	var posed := skeleton.get_bone_global_pose(horns) * (rest.affine_inverse() * tip)
+	return maxf(height, posed.y * (skeleton.get_parent() as Node3D).scale.y)
+
+
 func _ready() -> void:
 	Settings.changed.connect(_apply_motion)
 	_apply_motion()

@@ -113,15 +113,21 @@ func _work() -> void:
 	_busy = false
 
 
+func _frame(model: DragonModel) -> void:
+	model.rotation_degrees.y = 18
+	var head: Vector3 = model.head()
+	var reach: float = model.portrait_height()
+	# Ở góc 18°, tán sừng khi lớn thêm vươn lên trên và lệch trái so với mắt.
+	head += Vector3(-0.2, 0.15, 0.0) * (reach - model.height)
+	_camera.look_at_from_position(head + Vector3(0, 0.12, 1).normalized() * reach * 2.55, head + Vector3(0, reach * 0.02, 0))
+
+
 func _take(dragon: DragonState, cell: int) -> void:
 	_model = DragonModel.new(dragon.species_id, dragon.age, dragon.form, dragon.known_genes)
 	_model.still = true
-	_model.rotation_degrees.y = 18
 	_shot.add_child(_model)
-	var head: Vector3 = _model.head()
-	var reach: float = _model.height
+	_frame(_model)
 	_camera.environment.background_color = Palette.PANEL.lerp(Palette.ELEMENTS.get(dragon.element, Palette.PLANK) as Color, 0.3)
-	_camera.look_at_from_position(head + Vector3(0, 0.12, 1).normalized() * reach * 2.55, head + Vector3(0, reach * 0.02, 0))
 	# Vị trí máy quay chỉ tới bộ vẽ ở đầu khung sau; chụp ngay thì được ảnh từ chỗ cũ.
 	await get_tree().process_frame
 	_shot.render_target_update_mode = SubViewport.UPDATE_ONCE

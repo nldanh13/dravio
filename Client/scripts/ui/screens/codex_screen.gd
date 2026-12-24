@@ -20,7 +20,7 @@ func _init() -> void:
 
 func _chip_text() -> String:
 	if _tab == "forms":
-		return "%d/%d" % [CodexRules.forms_count(Session.state), Catalog.p1().evolutions.size()]
+		return "%d/%d" % [CodexRules.forms_count(Session.state), CodexRules.shown_forms(Session.state).size()]
 	return "%d/%d" % [CodexRules.opened_count(Session.state), Catalog.p1().species_list.size()]
 
 
@@ -52,7 +52,7 @@ func _render(state: IslandState) -> void:
 		if not _family.is_empty() and family.id != _family:
 			continue
 		var grid: GridContainer = GridContainer.new()
-		grid.columns = COLUMNS
+		grid.columns = UiKit.columns(COLUMNS)
 		var met: int = 0
 		var total: int = 0
 		grid.add_theme_constant_override("h_separation", 10)
@@ -205,17 +205,25 @@ func _render_forms(state: IslandState) -> void:
 	body.add_child(columns)
 	var list: VBoxContainer = UiKit.column()
 	var unmet: int = 0
+	var shown: Array[Catalog.Evolution] = CodexRules.shown_forms(state)
 	for species: Catalog.Species in Catalog.p1().species_list:
 		if CodexRules.status(species.id, state) == CodexRules.Status.UNKNOWN:
 			unmet += 1
 			continue
-		var branches: Array[Catalog.Evolution] = EvolutionRules.branches(species.id)
+		var branches: Array[Catalog.Evolution] = shown.filter(func(node: Catalog.Evolution) -> bool: return node.species_id == species.id)
 		if _form.is_empty():
 			_form = branches[0].id
 		var line: HBoxContainer = UiKit.row(10)
 		line.add_child(UiKit.portrait(species.id, species.rarity, 72))
+		# Mỗi nhánh một cột, bậc sau nằm dưới bậc trước.
+		var grid: GridContainer = GridContainer.new()
+		grid.columns = 2
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_theme_constant_override("h_separation", 10)
+		grid.add_theme_constant_override("v_separation", 8)
 		for node: Catalog.Evolution in branches:
-			line.add_child(_form_cell(node, state))
+			grid.add_child(_form_cell(node, state))
+		line.add_child(grid)
 		list.add_child(UiKit.section(I18n.name_of(species.name), "%d/%d" % [branches.filter(func(node: Catalog.Evolution) -> bool: return CodexRules.is_reached(node.id, state)).size(), branches.size()]))
 		list.add_child(line)
 	if unmet > 0:
@@ -269,7 +277,7 @@ func _form_detail(side: VBoxContainer, node: Catalog.Evolution, state: IslandSta
 	var note: String = I18n.t("ui.codex.count", {"n": str(bearers.size())}) if not bearers.is_empty() else I18n.t("ui.codex.forms.before" if reached else "ui.codex.forms.locked")
 	info.add_child(UiKit.centred(note, "NumberLabel"))
 	if not reached:
-		info.add_child(UiKit.centred(I18n.t("ui.codex.forms.how", {"name": I18n.name_of(Catalog.p1().species(node.species_id).name)}), "SoftLabel"))
+		info.add_child(UiKit.centred(I18n.t("ui.codex.forms.how", {"name": EvolutionRules.before(node)}), "SoftLabel"))
 	info.add_child(DragonEvolveTab.gains(node))
 	side.add_child(keep_scroll("form", info))
 	if not bearers.is_empty():

@@ -28,8 +28,11 @@ static func write(state: IslandState, now: int, view: Vector3 = Vector3.ZERO) ->
 		var building: BuildingState = state.building(job.target_id)
 		lines.append("%d|%s|%d|%d" % [job.kind, building.type_id if building != null else "", job.target_level, job.end_at])
 	if state.evolution != null:
-		for i: int in state.evolution_queue.size() + 1:
-			lines.append("%d||0|%d" % [JobState.Kind.EVOLVE, state.evolution.end_at + i * EvolutionRules.seconds()])
+		var done: int = state.evolution.end_at
+		lines.append("%d||0|%d" % [JobState.Kind.EVOLVE, done])
+		for item: EvolutionRules.Running in state.evolution_queue:
+			done += EvolutionRules.seconds(Catalog.p1().evolution(item.node))
+			lines.append("%d||0|%d" % [JobState.Kind.EVOLVE, done])
 	file.set_value("visit", "work", lines)
 	file.save(PATH)
 
