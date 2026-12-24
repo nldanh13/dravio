@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Đảo và đội hình phản hồi rõ hơn
+
+- Xếp hai rồng có thể tạo phản ứng nguyên tố thì một dải sáng nối hai ô, kèm tên phản ứng; phản ứng vừa mở ra thì dải chạy từ ô này sang ô kia và có tiếng báo (S41). Kết quả trận có thẻ kể phản ứng nào đã nổ, mấy lần và do con nào (S43).
+- Trên đảo: số tài nguyên chạy lên khi nhận hàng, công trình vừa đặt nhún một nhịp và tung bụi, rồng ăn xong hiện trái tim. Giảm chuyển động thì không có cái nào.
+
 ## 25/12/2026 · Mỏ khác cùng loại, trứng sắp nở
 
 - Mỏ trên Quần đảo đã cạn hoặc đã có đoàn thì nút chính chỉ sang mỏ cùng loại gần nhất gửi đoàn được ngay (S72 §4). Thẻ Còn thiếu cũng kể mỏ đó.

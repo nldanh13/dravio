@@ -393,12 +393,21 @@ func _build() -> void:
 	await _press(I18n.t("ui.catalog.build"))
 	await _wait(0.8)
 	await _shot("placing")
-	var before: int = Session.state.jobs.size() + Session.state.buildings.size()
+	var before: int = Session.state.buildings.size()
 	await _press(I18n.t("ui.catalog.build"))
-	await _wait(1.0)
+	await _until(func() -> bool: return Session.state.buildings.size() > before, "Nothing was built")
+	if _failed:
+		return
+	var id: String = Session.state.buildings[-1].id
+	var view: BuildingView = _find(func(node: Node) -> bool: return node is BuildingView and (node as BuildingView).building_id == id)
+	await _wait(IslandFx.LAND_TIME / 3)
+	if is_equal_approx((view.get_child(0) as Node3D).scale.y, 1.0):
+		_fail("The new building did not land")
+	await _shot("landing")
+	await _wait(0.8)
+	if not is_equal_approx((view.get_child(0) as Node3D).scale.y, 1.0):
+		_fail("The new building stayed squashed")
 	await _shot("built")
-	if Session.state.jobs.size() + Session.state.buildings.size() <= before:
-		_fail("Nothing was built")
 
 
 ## Đảo đã qua hướng dẫn và rồng đã lớn: thắng ải 1 qua giao diện, rồi đánh nhanh và xem lại từ lịch sử.
@@ -1211,8 +1220,13 @@ func _carry_farm(farm: BuildingState, goal: Vector3) -> void:
 func _help_farm(farm: BuildingState) -> void:
 	var dragon: DragonState = Session.state.dragons[0]
 	if dragon.satiety < 100:
+		Router.clear()
+		await _wait(0.3)
 		Session.send("UI_dragon_profile_feed", dragon.id, "")
 		await _until(func() -> bool: return Session.state.dragon(dragon.id).satiety == 100, "The dragon was not fed")
+		await _until(func() -> bool: return _find(func(node: Node) -> bool: return node.name == "Heart") != null, "The fed dragon showed no heart", 2)
+		await _wait(0.35)
+		await _shot("fed_heart")
 	var plain: int = Session.state.building(farm.id).rate_per_hour_milli
 	Session.send(BuildRules.COLLECT, farm.id, "")
 	await _wait(0.5)
@@ -1777,6 +1791,10 @@ func _reactions(screen: PvePrepScreen) -> void:
 	await _wait(0.3)
 	if StatusRules.reactions(screen._team()).is_empty():
 		_fail("The mixed team sets off no reaction: " + ",".join(elements))
+	if _find(func(node: Node) -> bool: return node is ReactionLinks and not (node as ReactionLinks).links.is_empty()) == null:
+		_fail("No band joins the two dragons that react")
+	await _wait(0.2)
+	await _shot("team_links")
 	await _press(screen._marks.text)
 	await _wait(0.4)
 	await _shot("team_reactions")
@@ -1792,6 +1810,17 @@ func _reactions(screen: PvePrepScreen) -> void:
 	await _press(I18n.t("ui.replay.skip"))
 	await _wait(0.4)
 	await _shot("team_result")
+	# Trận ngắn có thể chưa kịp nổ phản ứng nào: thêm vào bản sao trên máy để thấy thẻ.
+	var result: BattleResult = _find(func(node: Node) -> bool: return node is BattleResult)
+	for id: String in ["REA_001", "REA_002", "REA_001"]:
+		var event: BattleState.Event = BattleState.Event.new()
+		event.skill_id = id
+		event.cast = true
+		event.actor = result._battle.team[-1] if id == "REA_002" else result._battle.team[0]
+		result._battle.events.append(event)
+	result.rebuild()
+	await _wait(0.8)
+	await _shot("team_reacted")
 
 
 func _slot_at(number: int) -> Vector2:
