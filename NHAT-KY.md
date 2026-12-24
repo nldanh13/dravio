@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Màn khởi động và lúc mất mạng
+
+- Màn khởi động có thanh tải theo bước thật (nối, tải đảo, dựng đảo), không bao giờ quay lùi, kèm mẹo chơi đổi mỗi 6 giây và câu báo khi mạng chậm (S01).
+- Góc dưới phải ghi phiên bản và mã người chơi rút gọn. Giữ hai giây để sao chép khi cần hỗ trợ mà chưa vào được đảo.
+- Mất mạng quá 30 giây: hộp báo đóng được để xem tiếp đảo, dải ở mép trên mở lại hộp, game tự thử lại mỗi 30 giây và báo "Đã kết nối" khi có mạng (S10, S11).
+
 ## 24/12/2026 · Thêm nhạc và tiếng
 
 - Bản đồ quần đảo và màn đoàn viễn chinh có nhạc ra khơi riêng (D22.04). Bão tới thì tiếng sóng đổi thành gió rít.
