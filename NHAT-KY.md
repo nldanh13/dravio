@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Sách rồng có chuyện kể
+
+- Mỗi loài từng sở hữu hiện một dòng kể về nơi sống hay nết riêng, lấy từ `dragon_profiles.json`; bản tiếng Anh do ta dịch, chưa duyệt.
+- Thêm bộ lọc độ hiếm (S53 §2). Loài chưa gặp không khớp bộ lọc nào, để không lộ.
+
 ## 24/12/2026 · Rồng yêu thích, hộp thư gọn, túi có chấm "Mới"
 
 - Hồ sơ rồng có nút ngôi sao. Rồng yêu thích có tab riêng trong đàn và không thả nhầm được: phải bỏ ngôi sao trước (D05). Máy chủ ghi nhớ, bản lưu v33 chỉ khi có ít nhất một ngôi sao.

@@ -1323,6 +1323,16 @@ func _keepsakes() -> void:
 		_fail("The new item has no mark")
 	await _shot("keep_bag")
 	Router.clear()
+	Router.open("codex")
+	await _wait(0.5)
+	await _shot("keep_codex")
+	await _press(I18n.t("ui.codex.filter.rarity", {"r": I18n.t("ui.codex.filter.all")}))
+	await _wait(0.3)
+	var codex: CodexScreen = _find(func(node: Node) -> bool: return node is CodexScreen)
+	if codex._rarity.is_empty():
+		_fail("The rarity filter was not applied")
+	await _shot("keep_codex_rarity")
+	Router.clear()
 
 
 ## Xếp đội từ một đàn đông: lọc nguyên tố, kéo ô để đổi chỗ, kéo ra để cho nghỉ, gọi về con đang làm việc.
