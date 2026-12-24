@@ -5151,6 +5151,10 @@
   "+ Ô trống",
   "+ Empty nest"
  ],
+ "ui.hatch.slot_locked": [
+  "Mở bằng nghiên cứu {tech}",
+  "Opens with {tech} research"
+ ],
  "ui.hatch.slots": [
   "Ô ấp",
   "Nests"
@@ -8302,6 +8306,34 @@
  "ui.stat.res": [
   "Kháng",
   "Resist"
+ ],
+ "ui.stat.source.body": [
+  "Rồng",
+  "Dragon"
+ ],
+ "ui.stat.source.bonus": [
+  "Cộng thêm",
+  "Bonus"
+ ],
+ "ui.stat.source.gear": [
+  "Trang bị",
+  "Gear"
+ ],
+ "ui.stat.source.hint": [
+  "Chạm để xem nguồn",
+  "Tap for sources"
+ ],
+ "ui.stat.source.note": [
+  "Rồng: loài, độ hiếm, cấp, tuổi, tiềm năng và hình tiến hóa. Cộng thêm: các phần tính theo phần trăm như kỹ năng bị động và nghiên cứu.",
+  "Dragon: species, rarity, level, age, potential and evolved form. Bonus: percentage gains such as passive skills and research."
+ ],
+ "ui.stat.source.title": [
+  "Chỉ số từ đâu mà có",
+  "Where the stats come from"
+ ],
+ "ui.stat.source.total": [
+  "Tổng",
+  "Total"
  ],
  "ui.stat.spd": [
   "Tốc độ",

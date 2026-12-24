@@ -174,6 +174,9 @@ internal static class ResearchTests
             var grown = battle.FormationStats(reply.State, dragon);
             Require((dragon.Stats.Hp, dragon.Stats.Atk, dragon.Stats.Def) == (grown.hp, grown.atk, grown.def) &&
                 dragon.Stats.Spd == 30 && dragon.Stats.Crit == 5, "the profile matches the battle");
+            Require(dragon.Stats.AtkBody + dragon.Stats.AtkGear <= dragon.Stats.Atk && dragon.Stats.AtkBody > 0 && dragon.Stats.HpBody + dragon.Stats.HpGear <= dragon.Stats.Hp, "the parts add up");
+            var shown = IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(reply.State)).Dragon(dragon.Id).Stats;
+            Require(shown.AtkBody == dragon.Stats.AtkBody && shown.DefGear == dragon.Stats.DefGear && IslandSnapshotCodec.Encode(reply.State)[4] < 34, "sent, never saved");
             dragon.Age = age;
             Require(Farm().RatePerHourMilli == (long)Math.Round(BuildingCatalog.P1.Get("BLD_004").Level(Farm().Level).RatePerHour * 1000) * 105 / 100,
                 "a level-up keeps the bonus");

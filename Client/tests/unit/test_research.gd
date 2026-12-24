@@ -25,6 +25,8 @@ func test_plan_explains_what_is_missing() -> void:
 	var farming: ResearchCatalog.Tech = ResearchCatalog.p2().tech("TEC_001")
 	var gold: ResearchCatalog.Tech = ResearchCatalog.p2().tech("TEC_002")
 	equal(ResearchRules.plan_for(farming, state).block, "")
+	equal(ResearchRules.next_giving("hatch_slots", state).id, "TEC_016", "the second nest")
+	check(ResearchRules.next_giving("nothing", state) == null, "no such effect")
 	equal(ResearchRules.status(gold, state), ResearchRules.Status.LOCKED)
 	check(ResearchRules.plan_for(gold, state).block.contains(ResearchRules.name_of("TEC_001")), "names the missing node")
 	equal(ResearchRules.status(ResearchCatalog.p2().tech("TEC_006"), state), ResearchRules.Status.LATER)

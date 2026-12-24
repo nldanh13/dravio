@@ -199,7 +199,19 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 			var fact: HBoxContainer = UiKit.fact(I18n.t("ui.stat." + stat), values[stat])
 			fact.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			stats.add_child(fact)
-		content.add_child(_filling(stats))
+		if dragon.stats.body.is_empty():
+			content.add_child(_filling(stats))
+		else:
+			# Chạm vào thẻ để xem từng chỉ số từ đâu mà có.
+			stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var card: VBoxContainer = UiKit.column(8)
+			card.alignment = BoxContainer.ALIGNMENT_CENTER
+			card.add_child(stats)
+			card.add_child(UiKit.label(I18n.t("ui.stat.source.hint"), "SoftLabel", HORIZONTAL_ALIGNMENT_RIGHT))
+			var open: Button = UiKit.cell(card, open_dialog.bind(_draw_sources))
+			open.accessibility_name = I18n.t("ui.stat.source.title")
+			open.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			content.add_child(open)
 	if dragon.age != DragonState.Age.ADULT and active:
 		var growth: VBoxContainer = UiKit.column(6)
 		if dragon.age == DragonState.Age.BABY:
@@ -227,6 +239,35 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 		enter.disabled = wait > 0
 		actions.add_child(enter)
 	main.add_child(actions)
+
+
+## Mỗi chỉ số: phần của rồng, phần trang bị cộng thẳng, phần cộng theo phần trăm.
+func _draw_sources(column: VBoxContainer) -> void:
+	var dragon: DragonState = Session.state.any_dragon(dragon_id())
+	if dragon == null or dragon.stats == null or dragon.stats.body.is_empty():
+		close_dialog.call_deferred()
+		return
+	column.add_child(UiKit.label(I18n.t("ui.stat.source.title"), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 12)
+	for head: String in ["", "ui.stat.source.body", "ui.stat.source.gear", "ui.stat.source.bonus", "ui.stat.source.total"]:
+		grid.add_child(_source_cell("" if head.is_empty() else I18n.t(head), "SoftLabel"))
+	for stat: String in StatRules.SPLIT:
+		grid.add_child(_source_cell(I18n.t("ui.stat." + stat), "SoftLabel", HORIZONTAL_ALIGNMENT_LEFT))
+		for part: int in [dragon.stats.body[stat], dragon.stats.gear[stat], StatRules.bonus(dragon.stats, stat)] as Array[int]:
+			grid.add_child(_source_cell(I18n.number(part) if part != 0 else "–", ""))
+		grid.add_child(_source_cell(I18n.number(StatRules.total(dragon.stats, stat)), "NumberLabel"))
+	column.add_child(grid)
+	column.add_child(UiKit.paragraph(I18n.t("ui.stat.source.note"), "SoftLabel"))
+	column.add_child(UiKit.button(I18n.t("ui.btn.close"), close_dialog))
+
+
+static func _source_cell(text: String, variation: String, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_RIGHT) -> Label:
+	var cell: Label = UiKit.label(text, variation, align)
+	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return cell
 
 
 ## Ngôi sao vàng là yêu thích: dễ tìm lại, và không thả nhầm được.
