@@ -266,6 +266,12 @@ static func dragon(state: DragonState, size: float) -> Control:
 	return framed(Portraits.image(state, size * 0.84), state.rarity, size)
 
 
+## Số giây giữa hai lần ánh sáng lướt qua khung (EMOTIONAL_REWARD_V1 §5).
+const SHEEN: Dictionary[String, float] = {"Epic": 8.0, "Legendary": 6.0, "Mythic": 4.0}
+
+static var _sheens: Dictionary[String, ShaderMaterial] = {}
+
+
 static func framed(content: Control, rarity: String, size: float) -> Control:
 	var frame: TextureRect = image(Art.rarity_frame(rarity), size)
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -274,7 +280,20 @@ static func framed(content: Control, rarity: String, size: float) -> Control:
 	content.size = content.custom_minimum_size
 	content.position = Vector2.ONE * size * 0.08
 	frame.add_child(content)
+	if SHEEN.has(rarity) and not Settings.reduced_motion:
+		frame.material = _sheen(rarity)
 	return frame
+
+
+## Một vật liệu chung cho mỗi bậc, để cả danh sách lướt sáng cùng nhịp.
+static func _sheen(rarity: String) -> ShaderMaterial:
+	if not _sheens.has(rarity):
+		var made: ShaderMaterial = ShaderMaterial.new()
+		made.shader = preload("res://shaders/rarity_frame.gdshader")
+		made.set_shader_parameter(&"every", SHEEN[rarity])
+		made.set_shader_parameter(&"light", RarityGlow.LIGHT[rarity].lightened(0.55))
+		_sheens[rarity] = made
+	return _sheens[rarity]
 
 
 ## Ảnh nguyên tố kèm tên.

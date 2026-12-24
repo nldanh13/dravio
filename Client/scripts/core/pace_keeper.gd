@@ -87,6 +87,8 @@ func _apply() -> void:
 	Engine.max_fps = frames_per_second()
 	_sun.shadow_enabled = chosen != LOW and not Gpu.is_software()
 	view.msaa_3d = Viewport.MSAA_DISABLED if chosen == LOW or Gpu.is_software() else Viewport.MSAA_2X if chosen == MEDIUM else Viewport.MSAA_4X
+	# Nhìn từ xa thì bóng chỉ còn vài điểm ảnh, nên máy tầm trung thôi vẽ để bớt gần một nửa lượt vẽ.
+	_sun.directional_shadow_max_distance = 90.0 if chosen == MEDIUM else 130.0
 	# Máy yếu đổi sang lưới ít mặt sớm hơn. Cao hơn mức này thì mắt rồng bắt đầu méo.
 	view.mesh_lod_threshold = 3.0 if chosen == LOW else 1.0
 	RenderingServer.directional_shadow_atlas_set_size(4096 if chosen == HIGH else 2048, true)

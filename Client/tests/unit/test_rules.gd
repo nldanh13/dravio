@@ -729,3 +729,13 @@ func test_history_names_and_filters_refunds() -> void:
 		var text: String = HistoryRules.title(item)
 		check(not text.contains("ui.") and not text.contains(item.subject) and not text.contains("{"), text)
 	check(HistoryRules.title(state.history[0]).contains("5"), "the level is told")
+
+
+func test_build_card_tells_the_time() -> void:
+	var state: IslandState = IslandState.new()
+	var def: Catalog.Building = Catalog.Building.new()
+	def.levels.append(Catalog.BuildingLevel.new())
+	def.levels[0].seconds = SpecRules.free_seconds(state)
+	equal(BuildRules.time_text(def, state), I18n.t("ui.research.instant"))
+	def.levels[0].seconds += 1
+	check(BuildRules.time_text(def, state) != I18n.t("ui.research.instant"), "longer than the free limit tells the time")

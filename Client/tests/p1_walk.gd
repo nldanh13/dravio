@@ -19,6 +19,15 @@ func _ready() -> void:
 	await super()
 
 
+func _pinch() -> void:
+	# Với chữ lớn, thẻ Nhà chính có thể phủ cả hai vị trí đặt ngón tay.
+	var card: BottomCard = _find(func(node: Node) -> bool: return node is BottomCard)
+	if card != null and card.visible:
+		await _tap(card._close.get_global_rect().get_center())
+		await _until(func() -> bool: return not card.visible, "The HQ card still covers the island")
+	await super()
+
+
 func _profile() -> void:
 	Router.open("dragons")
 	await _wait(0.2)
