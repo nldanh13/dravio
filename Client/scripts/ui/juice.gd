@@ -49,6 +49,26 @@ static func bump(node: Control) -> void:
 	node.create_tween().tween_property(node, "offset_transform_scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+## Sáng lên rồi dịu lại mãi, cho thứ đang chờ được nhận.
+static func glow(node: Control) -> void:
+	if Settings.reduced_motion:
+		return
+	node.ready.connect(func() -> void:
+		var tween: Tween = node.create_tween().set_loops()
+		tween.tween_property(node, "self_modulate", Color(1.3, 1.25, 1.1), 0.7).set_trans(Tween.TRANS_SINE)
+		tween.tween_property(node, "self_modulate", Color.WHITE, 0.7).set_trans(Tween.TRANS_SINE))
+
+
+## Lắc hai nhịp nhỏ, như trứng sắp nở.
+static func wobble(node: Control) -> void:
+	if Settings.reduced_motion or not node.is_inside_tree():
+		return
+	_enable(node)
+	var tween: Tween = node.create_tween()
+	for angle: float in [0.1, -0.1, 0.06, 0.0]:
+		tween.tween_property(node, "offset_transform_rotation", angle, 0.1).set_trans(Tween.TRANS_SINE)
+
+
 static func _scale(node: Control, to: float, seconds: float, curve: Tween.TransitionType) -> void:
 	if Settings.reduced_motion or not node.is_inside_tree():
 		return

@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Mỏ khác cùng loại, trứng sắp nở
+
+- Mỏ trên Quần đảo đã cạn hoặc đã có đoàn thì nút chính chỉ sang mỏ cùng loại gần nhất gửi đoàn được ngay (S72 §4). Thẻ Còn thiếu cũng kể mỏ đó.
+- Trong màn Ấp trứng, trứng rung nhẹ năm giây cuối và sáng lên khi chờ nhận (S36 §3). Giảm chuyển động thì đứng yên.
+
 ## 25/12/2026 · Thiếu gì thì chỉ chỗ kiếm
 
 - Khi thiếu tài nguyên để nâng, xếp hàng, mở rộng đảo, nghiên cứu hoặc cường hóa, nút khóa đổi thành **Kiếm thêm ở đâu?** (C-16). Thẻ ghi còn thiếu bao nhiêu, thu hoạch hay chờ bao lâu thì đủ, và nút tới công trình cần xây, nhiệm vụ có thưởng hoặc màn PvE trả thứ đó. Không có chỗ nào mời mua.
