@@ -5,6 +5,13 @@ extends PanelContainer
 signal closed
 signal move_wanted(id: String)
 
+## Vì sao chỗ đang chọn không đặt được; rỗng nếu được. Đổi thì thẻ vẽ lại.
+var blocked: String = "":
+	set(value):
+		if value != blocked:
+			blocked = value
+			redraw()
+
 var _content: HBoxContainer
 var _tick: Timer
 var _close: Button
@@ -157,6 +164,8 @@ func _draw_building(id: String) -> void:
 			info.add_child(UiKit.label(reason, "ErrorLabel"))
 	var actions: VBoxContainer = _actions()
 	_links(actions, def.id, state)
+	if job != null and pause == null and not free_end and state.account.tutorial_done and BagRules.best_speedup(job, state, now) != null:
+		actions.add_child(UiKit.button(I18n.t("ui.bag.tab.speedup"), Router.open.bind("bag", {"job": job.id})))
 	if building.is_producer() and building.buffer_at(now) > 0:
 		actions.add_child(UiKit.button(I18n.t("ui.btn.collect"), Session.send.bind(BuildRules.COLLECT, id, "")))
 	if pause != null and job != null:
@@ -268,7 +277,7 @@ func _draw_decorating(kind: Catalog.DecorKind, confirm: Callable) -> void:
 	var error: String = DecorRules.error(kind, state)
 	_content.add_child(UiKit.image(DecorModel.icon(kind.id), 130))
 	var info: VBoxContainer = _info(DecorRules.name_of(kind.id))
-	info.add_child(UiKit.paragraph(I18n.t("ui.decor.place_hint"), "SoftLabel", 300))
+	_hint(info, I18n.t("ui.decor.place_hint"))
 	if state.decor_kept.has(kind.id):
 		info.add_child(UiKit.label(I18n.t("ui.decor.kept", {"n": str(state.decor_kept[kind.id])}), "NumberLabel"))
 	else:
@@ -276,7 +285,7 @@ func _draw_decorating(kind: Catalog.DecorKind, confirm: Callable) -> void:
 	if not error.is_empty():
 		info.add_child(UiKit.label(I18n.error_text(error), "ErrorLabel"))
 	var place: Button = UiKit.button(I18n.t("ui.decor.place" if state.decor_kept.has(kind.id) else "ui.decor.buy"), confirm, "PrimaryButton")
-	place.disabled = not error.is_empty()
+	place.disabled = not error.is_empty() or not blocked.is_empty()
 	_actions().add_child(place)
 	_close_button()
 
@@ -284,14 +293,21 @@ func _draw_decorating(kind: Catalog.DecorKind, confirm: Callable) -> void:
 func _draw_placement(picture: Texture2D, title: String, confirm: Callable, moving: bool) -> void:
 	_content.add_child(UiKit.image(picture, 110))
 	var info: VBoxContainer = _info(title)
-	info.add_child(UiKit.paragraph(I18n.t("ui.godot.move_hint" if moving else "ui.godot.place_hint", {"name": title}), "SoftLabel", 300))
+	_hint(info, I18n.t("ui.godot.move_hint" if moving else "ui.godot.place_hint", {"name": title}))
 	var actions: HBoxContainer = UiKit.row()
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	actions.add_child(UiKit.button(I18n.t("ui.btn.cancel"), close))
-	actions.add_child(UiKit.button(I18n.t("ui.place.confirm" if moving else "ui.catalog.build"), confirm, "PrimaryButton"))
+	var place: Button = UiKit.button(I18n.t("ui.place.confirm" if moving else "ui.catalog.build"), confirm, "PrimaryButton")
+	place.disabled = not blocked.is_empty()
+	actions.add_child(place)
 	for button: Control in actions.get_children():
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_content.add_child(actions)
+
+
+## Lý do không đặt được thế chỗ lời nhắc, nên thẻ giữ nguyên chiều cao.
+func _hint(info: VBoxContainer, text: String) -> void:
+	info.add_child(UiKit.paragraph(text if blocked.is_empty() else blocked, "SoftLabel" if blocked.is_empty() else "ErrorLabel", 300))
 
 
 func _draw_roads(painter: RoadPainter) -> void:

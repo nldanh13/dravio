@@ -12,7 +12,7 @@ enum Link { IDLE, CONNECTING, ONLINE, RECONNECTING, BLOCKED }
 
 ## Chỉ các lệnh máy chủ có và client này thật sự dùng: P1 và nghiên cứu.
 const ENDPOINTS: Array[String] = [
-	LayoutRules.SAVE, LayoutRules.ACTIVATE, DecorRules.PLACE, DecorRules.MOVE, DecorRules.STORE, GeneRules.STUDY, EvolutionRules.START, EvolutionRules.CANCEL, EvolutionRules.CLAIM, EvolutionRules.QUEUE, EvolutionRules.UNQUEUE,
+	LayoutRules.SAVE, LayoutRules.ACTIVATE, LayoutRules.EDIT, DecorRules.PLACE, DecorRules.MOVE, DecorRules.STORE, GeneRules.STUDY, EvolutionRules.START, EvolutionRules.CANCEL, EvolutionRules.CLAIM, EvolutionRules.QUEUE, EvolutionRules.UNQUEUE,
 	"intro.complete_or_skip", "leader.create", "tutorial.find_egg", "tutorial.place_egg", "tutorial.hatch_complete",
 	"tutorial.dragon_seen", "tutorial.build_farm", "tutorial.feed", "tutorial.complete",
 	"UI_building_collect", "UI_building_build", "UI_building_upgrade", TodoRules.HARVEST_ALL,
@@ -27,6 +27,7 @@ const ENDPOINTS: Array[String] = [
 	CoreRules.TEND, CoreRules.SHELTER, CoreRules.DEFEND,
 	BuildRules.CANCEL, BuildRules.MOVE, BuildRules.QUEUE, BuildRules.UNQUEUE, BuildRules.RAISE,
 	WorkRules.ASSIGN, WorkRules.HELP, WorkRules.CREW, WorkRules.REST, WorkRules.RENAME,
+	RosterRules.FAVORITE, MailRules.TIDY,
 	SpecRules.CHOOSE, SpecRules.CANCEL, SpecRules.FINISH,
 ]
 const RETRY_SECONDS: Array[float] = [2.0, 4.0, 8.0]

@@ -86,6 +86,8 @@ var gear_makes: Dictionary[String, ForgeRules.Make] = {}
 var evolution_enabled: bool = false
 var evolution: EvolutionRules.Running = null
 ## Hình tiến hóa từng có mà nay không còn con nào mang; hình đang có thì đọc từ đàn.
+## Rồng người chơi đánh dấu yêu thích.
+var favorites: Dictionary[String, bool] = {}
 var codex_forms: Dictionary[String, bool] = {}
 ## Chờ tới lượt tiến hóa, và đã xong nhưng chưa nhận vì phải nhường chỗ.
 var evolution_queue: Array[EvolutionRules.Running] = []

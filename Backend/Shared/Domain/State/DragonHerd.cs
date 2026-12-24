@@ -10,22 +10,30 @@ namespace Dravio.Domain.State
     /// </summary>
     public static class DragonHerd
     {
-        public const string ReleaseEndpoint = "dragon.release", RepresentEndpoint = "dragon.represent";
+        public const string ReleaseEndpoint = "dragon.release", RepresentEndpoint = "dragon.represent", FavoriteEndpoint = "dragon.favorite";
         /// <summary>Rewarded goodbyes today, reset with the daily quests, and when the representative last changed.</summary>
         public const string ReleasedToday = "dragon_release", ChangedAt = "representative_changed_at";
         public const int RewardedPerDay = 20, RepresentWait = 24 * 3600;
         const int Food = 20, Gold = 10;
         const string Starter = "DRG_001"; // only the tutorial gives one without parents
 
-        internal static bool Handles(string endpoint) => endpoint is ReleaseEndpoint or RepresentEndpoint;
+        internal static bool Handles(string endpoint) => endpoint is ReleaseEndpoint or RepresentEndpoint or FavoriteEndpoint;
 
         /// <summary>The reward goes on the receipt, which the caller applies.</summary>
-        internal static string Execute(IslandState s, string endpoint, string target, long now, Dictionary<string, long> gains)
+        internal static string Execute(IslandState s, string endpoint, string target, string payload, long now, Dictionary<string, long> gains)
         {
             if (!s.Account.TutorialDone) return "FEATURE_LOCKED";
             var d = string.IsNullOrEmpty(target) ? null : s.AnyDragon(target);
             if (d == null) return "NOT_OWNED";
-            return endpoint == ReleaseEndpoint ? Release(s, d, gains) : Represent(s, d, now);
+            return endpoint == ReleaseEndpoint ? Release(s, d, gains)
+                : endpoint == FavoriteEndpoint ? Favorite(s, d, payload) : Represent(s, d, now);
+        }
+
+        /// <summary>A private mark that also guards against letting the dragon go by mistake. Works in the sanctuary too.</summary>
+        static string Favorite(IslandState s, DragonState d, string payload)
+        {
+            bool changed = payload == "on=1" ? s.Favorites.Add(d.Id) : payload == "on=0" && s.Favorites.Remove(d.Id);
+            return changed ? null : "TARGET_INVALID";
         }
 
         static string Represent(IslandState s, DragonState d, long now)
@@ -50,7 +58,7 @@ namespace Dravio.Domain.State
         {
             if (d.Task != null || d.Evolving) return "DRAGON_BUSY";
             bool active = s.Dragon(d.Id) != null;
-            if (DragonPresenter.RepresentativeOf(s) == d.Id || active && s.Dragons.Count <= 1 ||
+            if (s.Favorites.Contains(d.Id) || DragonPresenter.RepresentativeOf(s) == d.Id || active && s.Dragons.Count <= 1 ||
                 d.SpeciesId == Starter && (d.ParentIds == null || Array.TrueForAll(d.ParentIds, string.IsNullOrEmpty)))
                 return "ROSTER_MOVE_BLOCKED";
             s.Quests.Daily.TryGetValue(ReleasedToday, out long today);

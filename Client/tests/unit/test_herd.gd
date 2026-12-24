@@ -49,6 +49,18 @@ func test_one_badge_a_card() -> void:
 	equal(HerdRules.badge(dragon), "ui.badge.hungry")
 
 
+func test_favorites() -> void:
+	var state: IslandState = IslandState.new()
+	state.dragons = [_dragon("a", 1, "Common"), _dragon("b", 2, "Common")]
+	state.preserved = [_dragon("c", 3, "Common")]
+	state.account.representative_dragon_id = "a"
+	state.favorites = {"b": true, "c": true}
+	equal(_names(RosterRules.favorites(state)), "b,c", "the sanctuary counts too")
+	equal(RosterRules.release_block(state, state.dragons[1]), "ui.release.favorite", "a star guards the dragon")
+	state.favorites.clear()
+	equal(RosterRules.release_block(state, state.dragons[1]), "")
+
+
 static func _dragon(id: String, level: int, rarity: String) -> DragonState:
 	var dragon: DragonState = DragonState.new()
 	dragon.id = id
