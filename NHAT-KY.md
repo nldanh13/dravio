@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Dự báo gen khi lai, bộ gen đầy đủ
+
+- Nghiên cứu "Dự báo gen nâng cao" có tác dụng: chọn đủ đôi thì màn Lai tạo hiện khoảng tiềm năng mà khoảng 8 trên 10 rồng con rơi vào, và tỉ lệ từng kiểu ngoại hình. Chỉ tính từ gen người chơi đã biết (D07.42); gen chưa đủ thông tin thì nói rõ là chưa đủ.
+- Nghiên cứu "Phân tích di truyền hoàn chỉnh" có tác dụng: rồng trưởng thành lộ hết bộ gen, kể cả gen ẩn. Tổng cộng 34 trên 52 nghiên cứu.
+- Màn Lai tạo: đủ đôi rồi thì danh sách rồng (không chạm được nữa) nhường chỗ cho gen của đôi đó, không phải cuộn cột hẹp bên phải. Chạm vào bố hoặc mẹ để đổi.
+
 ## 24/12/2026 · Hàng chờ tiến hóa, phân tích tiềm năng
 
 - Một rồng đang tiến hóa thì rồng khác xếp hàng được: trả đủ giá lúc xếp, tới lượt tự bắt đầu kể cả lúc vắng mặt, bỏ khỏi hàng nhận lại đủ (D08-Detail §7). Hàng có 1 chỗ, hai nghiên cứu Hàng chờ tiến hóa thêm mỗi cái 1 chỗ. Rồng đang bận thì nhường lượt cho rồng sau. Rồng xong mà chưa nhận hình thì đứng riêng, không chặn hàng.
