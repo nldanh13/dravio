@@ -28,6 +28,7 @@ var _tutorial: TutorialPanel = TutorialPanel.new()
 var _notice: Notice = Notice.new()
 var _bubble_timer: Timer = Timer.new()
 var _path: RoadView = RoadView.new()
+var _edge: LandEdge = LandEdge.new()
 ## Đang lát hoặc gỡ đường; null khi không.
 var _painter: RoadPainter
 var _wild: Dictionary[String, ObstacleView] = {}
@@ -66,6 +67,7 @@ func _ready() -> void:
 	_camera.moved.connect(_on_camera_moved)
 	_camera.painted.connect(func(cell: Vector2i, started: bool) -> void: _painter.stroke(cell, started))
 	_objects.add_child(_path)
+	_objects.add_child(_edge)
 	Router.setup(_screens)
 	Router.register("build", _make_build_screen)
 	Router.register("dragons", DragonListScreen.new)
@@ -86,6 +88,7 @@ func _ready() -> void:
 	Router.register("cancel_build", CancelBuildScreen.new)
 	Router.register("helper", HelperScreen.new)
 	Router.register("rename_dragon", RenameDragonScreen.new)
+	Router.register("expand", ExpandScreen.new)
 	Router.register("auto_feed", AutoFeedScreen.new)
 	Router.register("core", CoreScreen.new)
 	Router.register("expedition", ExpeditionScreen.new)
@@ -120,6 +123,9 @@ func _exit_tree() -> void:
 
 
 func _on_state(state: IslandState) -> void:
+	_terrain.grow(LandRules.grid(state))
+	_camera.fit(LandRules.grid(state))
+	_edge.refresh(state)
 	_sync_buildings(state)
 	_path.refresh(state)
 	_sync_wild(state)
@@ -166,7 +172,11 @@ func _tell_finished(state: IslandState) -> void:
 	if _previous != null:
 		gathered = ObstacleRules.collected(_previous, state)
 		steps = JourneyRules.finished(_previous, state)
+	var grown: bool = _previous != null and state.land_step > _previous.land_step
 	_previous = state
+	if grown:
+		_notice.say(I18n.t("ui.land.done", {"n": str(LandRules.grid(state))}))
+		AudioManager.play(AudioManager.Cue.BUILD_DONE)
 	if not gathered.is_empty():
 		_notice.say("  ".join(gathered.keys().map(func(id: String) -> String: return "+%s %s" % [I18n.number(gathered[id]), I18n.t("res." + id)])))
 		AudioManager.play(AudioManager.Cue.HARVEST)
@@ -365,6 +375,8 @@ func _on_target(target: WorldTarget) -> void:
 				Router.open("hatch")
 				return
 			_show_building(target.id)
+		WorldTarget.Kind.EDGE:
+			Router.open("expand")
 		WorldTarget.Kind.OBSTACLE:
 			_hud.set_bottom_visible(false)
 			_card.show_obstacle(target.id)

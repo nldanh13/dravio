@@ -10070,6 +10070,57 @@
   200,
   600
  ],
+ "land": [
+  {
+   "grid": 32,
+   "hq": 1,
+   "seconds": 0,
+   "cost": {}
+  },
+  {
+   "grid": 40,
+   "hq": 5,
+   "seconds": 1800,
+   "cost": {
+    "gold": 1210,
+    "wood": 972,
+    "stone": 729
+   }
+  },
+  {
+   "grid": 48,
+   "hq": 10,
+   "seconds": 14400,
+   "cost": {
+    "gold": 4870,
+    "wood": 3890,
+    "stone": 2920,
+    "crystal": 97
+   }
+  },
+  {
+   "grid": 56,
+   "hq": 18,
+   "seconds": 43200,
+   "cost": {
+    "gold": 44900,
+    "wood": 35900,
+    "stone": 26900,
+    "crystal": 897
+   }
+  },
+  {
+   "grid": 64,
+   "hq": 25,
+   "seconds": 86400,
+   "cost": {
+    "gold": 313000,
+    "wood": 250000,
+    "stone": 188000,
+    "crystal": 6260
+   }
+  }
+ ],
  "journey": [
   {
    "id": "TUT_017",

@@ -258,6 +258,7 @@ namespace Dravio.Domain.State
         public Workforce Work { get; internal set; } = new Workforce();
         public Obstacles Wild { get; internal set; } = new Obstacles();
         public Roads Roads { get; internal set; } = new Roads();
+        public Land Land { get; internal set; } = new Land();
         public AutoFeed Feeding { get; internal set; } = new AutoFeed();
         public BuildQueue Builds { get; internal set; } = new BuildQueue();
         public readonly Dictionary<string, long> Balances = new Dictionary<string, long>(StringComparer.Ordinal);
@@ -362,12 +363,12 @@ namespace Dravio.Domain.State
             }
         }
 
-        /// <summary>Builders at work: one a step, and those added to it.</summary>
+        /// <summary>Builders at work: one a step, those added to it, and one while the island grows.</summary>
         public int BusyBuilders
         {
             get
             {
-                int count = 0;
+                int count = Land.EndAt != 0 ? 1 : 0;
                 foreach (var j in Jobs)
                     if (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade) count += Work.CrewOn(this, j.TargetId);
                 return count;

@@ -133,6 +133,13 @@ class ObstacleKind extends RefCounted:
 	## Nhân cả giá và phần nhận, theo thời đại I–V.
 	var era_factors: Array[float] = []
 
+## Một cỡ của đảo và giá để mở tới đó.
+class LandStep extends RefCounted:
+	var grid: int = 0
+	var hq: int = 1
+	var seconds: int = 0
+	var cost: Dictionary[String, int] = {}
+
 ## Một bước của Hành trình đầu tiên.
 class JourneyStep extends RefCounted:
 	var id: String = ""
@@ -158,6 +165,8 @@ var recipes: Array[Recipe] = []
 var achievements: Array[Achievement] = []
 var journey: Array[JourneyStep] = []
 var obstacles: Array[ObstacleKind] = []
+## Các cỡ đảo từ nhỏ tới lớn, cỡ đầu có sẵn.
+var land_steps: Array[LandStep] = []
 ## Vàng cho một ô đường mới, theo thời đại I–V.
 var road_prices: Array[int] = []
 ## Hằng số luật ấp, lai, kỹ năng, trang bị. Các lớp *Rules đọc, màn hình không đọc thẳng.
@@ -259,6 +268,13 @@ func _init() -> void:
 		kind.amount = to_int(row["amount"])
 		kind.era_factors.assign(row["era_factors"] as Array)
 		obstacles.append(kind)
+	for row: Dictionary in root["land"]:
+		var step: LandStep = LandStep.new()
+		step.grid = to_int(row["grid"])
+		step.hq = to_int(row["hq"])
+		step.seconds = to_int(row["seconds"])
+		step.cost = amounts(row["cost"])
+		land_steps.append(step)
 	for price: float in root["road_prices"]:
 		road_prices.append(int(price))
 

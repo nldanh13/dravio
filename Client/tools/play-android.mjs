@@ -31,6 +31,7 @@ if (options.new) shell('pm', 'clear', APP);
 const server = await startServer(saves);
 try {
   adb('reverse', `tcp:${PHONE_PORT}`, `tcp:${server.port}`);
+  if (options.shots) await waitForSettledPhone();
   adb('logcat', '-c');
   shell('monkey', '-p', APP, '-c', 'android.intent.category.LAUNCHER', '1');
   if (options.new) {
@@ -102,6 +103,20 @@ async function until(seconds, ready) {
     await wait(1000);
   }
   return 0;
+}
+
+// Vài giây sau khi báo khởi động xong, máy ảo còn đổi cấu hình (giao diện, lớp phủ, mạng). Đổi đúng lúc Godot đang nạp thì Android
+// dựng lại cửa sổ, Godot thấy động cơ đã khởi tạo dở và tự thoát. Vì vậy chờ cấu hình đứng yên 15 giây rồi mới mở game.
+async function waitForSettledPhone() {
+  const config = () => shell('dumpsys window | grep -m1 mGlobalConfiguration || true');
+  let last = config(), since = Date.now(), changes = 0;
+  if (!last) console.log('Không đọc được cấu hình máy; chỉ chờ 15 giây');
+  const waited = await until(120, () => {
+    const now = config();
+    if (now !== last) [last, since, changes] = [now, Date.now(), changes + 1];
+    return Date.now() - since >= 15000;
+  });
+  console.log(waited ? `Máy ổn định sau ${waited} giây, đổi cấu hình ${changes} lần` : 'Máy vẫn đổi cấu hình sau 120 giây; vẫn mở game');
 }
 
 // Game chọn sẵn ô địa chỉ nên bàn phím bật lên là lúc nhận được chữ. Máy ảo chậm hơn điện thoại nhiều, không chờ cố định được.

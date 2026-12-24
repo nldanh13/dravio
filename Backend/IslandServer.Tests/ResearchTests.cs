@@ -484,8 +484,8 @@ internal static class ResearchTests
 
     static string FreeCell(IslandState island)
     {
-        for (int y = CatalogPresenter.UnlockedMin; y < CatalogPresenter.UnlockedMax - 3; y++)
-        for (int x = CatalogPresenter.UnlockedMin; x < CatalogPresenter.UnlockedMax - 3; x++)
+        for (int y = island.Land.Min; y < island.Land.Max - 3; y++)
+        for (int x = island.Land.Min; x < island.Land.Max - 3; x++)
             if (CatalogPresenter.PlaceBlock(island, BuildingCatalog.P1, 3, x, y, Core.Text.Lang.Vi) == null) return $"x={x}&y={y}";
         throw new InvalidOperationException("No free cell");
     }

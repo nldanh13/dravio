@@ -86,6 +86,7 @@ internal static class WorkforceTests
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
         Crews(Path.Combine(root, "Nhiều thợ"));
+        Expansion(Path.Combine(root, "Mở rộng"));
         SameAwayAsWatching(root);
         LongBuildAway(root);
     }
@@ -551,6 +552,65 @@ internal static class WorkforceTests
         Require(p.S.Dragon("b").Task != null, "still at it");
         p.At(end);
         Require(p.Of("BLD_004").Level == 6 && p.S.Dragon("b").Task == null && p.S.Work.Projects.Count == 0, "done together");
+    }
+
+    /// <summary>The island grows 32, 40, 48, 56, 64 (D03-Detail §1), the same in an absence, and never a fifth time.</summary>
+    static void Expansion(string directory)
+    {
+        string Grown(string name, bool watch)
+        {
+            using var p = new Player(Path.Combine(directory, name), Start);
+            Prepare(p.S, Start);
+            p.S.Account.Uid = "land";
+            p.S.Account.TutorialFlags.Add(Obstacles.OpenFlag);
+            p.At(Start + 1);
+            foreach (string res in new[] { "gold", "food", "wood", "stone", "crystal" }) p.S.Balances[res] = 1000000;
+            p.S.Account.HqLevel = 4;
+            var farm = p.Of("BLD_004");
+            var was = (farm.X, farm.Y);
+            p.Send(Land.Endpoint, null, null, "HQ_LOCKED");
+            p.S.Account.HqLevel = 5;
+            p.S.Balances["stone"] = 728;
+            p.Send(Land.Endpoint, null, null, "INSUFFICIENT");
+            p.S.Balances["stone"] = 1000000;
+            int builders = p.S.Account.BuildersOwned;
+            p.S.Account.BuildersOwned = p.S.BusyBuilders;
+            p.Send(Land.Endpoint, null, null, "NO_BUILDER");
+            p.S.Account.BuildersOwned = builders;
+            int free = BuildingPresenter.FreeBuilders(p.S);
+            p.Send(Land.Endpoint, null);
+            Require(p.S.Balance("gold") == 1000000 - 1210 && p.S.Balance("wood") == 1000000 - 972 && p.S.Balance("stone") == 1000000 - 729 &&
+                p.S.Land.EndAt == p.Now + 1800 && BuildingPresenter.FreeBuilders(p.S) == free - 1, "price, time and one builder");
+            p.Send(Land.Endpoint, null, null, "BUSY");
+            p.Send(IslandLayout.MoveEndpoint, farm.Id, "x=12&y=12", "CELL_OCCUPIED");
+            byte[] save = IslandSnapshotCodec.Encode(p.S);
+            Require(save[4] == 14 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v14");
+            p.At(p.Now + 1799);
+            Require(p.S.Land.Grid == 32, "not yet");
+            p.Reopen();
+            p.At(p.Now + 1);
+            Require(p.S.Land.Grid == 40 && p.S.Land.Min == 12 && BuildingPresenter.FreeBuilders(p.S) == free &&
+                (p.Of("BLD_004").X, p.Of("BLD_004").Y) == was, "40 cells, everything in its place");
+            Require(Cells(p.S) <= 48, "the new limit");
+            foreach (var o in p.S.Wild.Items.Where(o => o.Value.ClearAt == 0).ToArray()) p.S.Wild.Items.Remove(o.Key);
+            p.Send(IslandLayout.MoveEndpoint, farm.Id, "x=12&y=12");
+
+            p.S.Account.HqLevel = 25;
+            foreach (int grid in new[] { 48, 56, 64 })
+            {
+                p.Send(Land.Endpoint, null);
+                long end = p.S.Land.EndAt;
+                while (watch && p.Now + 3601 < end) p.At(p.Now + 3601);
+                p.At(end + (watch ? 0 : 40));
+                Require(p.S.Land.Grid == grid && Cells(p.S) >= Land.Steps[p.S.Land.Step].ObstacleCells / 2 && Cells(p.S) <= Land.Steps[p.S.Land.Step].ObstacleCells, "grown to " + grid);
+                p.At(end + 40);
+            }
+            p.Send(Land.Endpoint, null, null, "LEVEL_INVALID");
+            p.Send(IslandLayout.MoveEndpoint, farm.Id, "x=62&y=0", "CELL_OCCUPIED");
+            return string.Join(" ", p.S.Wild.Items.Select(o => $"{o.Key}:{o.Value.TypeId}@{o.Value.X},{o.Value.Y}"));
+        }
+        int Cells(IslandState s) => s.Wild.Items.Values.Sum(o => ObstacleCatalog.Get(o.TypeId).Size * ObstacleCatalog.Get(o.TypeId).Size);
+        Require(Grown("Đi vắng", false) == Grown("Ngồi xem", true), "the same obstacles");
     }
 
     /// <summary>Several builders on one step: the speeds of D04-Detail §2.2, together with a helping dragon.</summary>

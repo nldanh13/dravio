@@ -12,12 +12,24 @@ namespace Dravio.Domain.State
             new ObstacleDef("OBS_005", 3, 400, 300, "stone", 800, 0),
         };
         public static readonly double[] EraMultiplier = { 1, 2, 4.5, 17, 53 };
-        public const int CellCap = 30, RegrowMin = 43200, RegrowMax = 172800;
+        public const int RegrowMin = 43200, RegrowMax = 172800;
     }
 
     public sealed partial class Roads
     {
         /// <summary>Gold for a new cell, by era.</summary>
         public static readonly int[] Prices = { 10, 25, 60, 200, 600 };
+    }
+
+    public sealed partial class Land
+    {
+        public static readonly LandStep[] Steps =
+        {
+            new LandStep(32, 1, 0, 30),
+            new LandStep(40, 5, 1800, 48, ("gold", 1210), ("wood", 972), ("stone", 729)),
+            new LandStep(48, 10, 14400, 69, ("gold", 4870), ("wood", 3890), ("stone", 2920), ("crystal", 97)),
+            new LandStep(56, 18, 43200, 94, ("gold", 44900), ("wood", 35900), ("stone", 26900), ("crystal", 897)),
+            new LandStep(64, 25, 86400, 122, ("gold", 313000), ("wood", 250000), ("stone", 188000), ("crystal", 6260)),
+        };
     }
 }

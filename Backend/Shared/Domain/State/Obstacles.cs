@@ -84,13 +84,39 @@ namespace Dravio.Domain.State
                 }
             while (NextSpawnAt <= now)
             {
-                int roll = Next(100), kind = 0;
-                while (roll >= ObstacleCatalog.Weights[kind]) roll -= ObstacleCatalog.Weights[kind++];
-                Grow(s, ObstacleCatalog.All[kind]);
+                Grow(s, Roll());
                 NextSpawnAt += Wait();
                 changed = true;
             }
             return changed;
+        }
+
+        ObstacleDef Roll()
+        {
+            int roll = Next(100), kind = 0;
+            while (roll >= ObstacleCatalog.Weights[kind]) roll -= ObstacleCatalog.Weights[kind++];
+            return ObstacleCatalog.All[kind];
+        }
+
+        int Cells
+        {
+            get
+            {
+                int cells = 0;
+                foreach (var o in Items.Values)
+                {
+                    int size = ObstacleCatalog.Get(o.TypeId).Size;
+                    cells += size * size;
+                }
+                return cells;
+            }
+        }
+
+        /// <summary>New land around the old square of <paramref name="inner"/> cells brings obstacles up to half the limit (D03-Detail §2.2).</summary>
+        internal void Settle(IslandState s, int inner)
+        {
+            if (NextSpawnAt == 0) return;
+            for (int i = 0; i < Tries && Cells < Land.Steps[s.Land.Step].ObstacleCells / 2; i++) Grow(s, Roll(), inner);
         }
 
         internal string Clear(IslandState s, string target, long now)
@@ -118,21 +144,17 @@ namespace Dravio.Domain.State
         static bool Touches(int ax, int ay, int a, int bx, int by, int b) => ax < bx + b && bx < ax + a && ay < by + b && by < ay + a;
 
         /// <summary>Puts one on a free spot at least a cell away from buildings and roads, if the 3% limit allows it.</summary>
-        void Grow(IslandState s, ObstacleDef def)
+        void Grow(IslandState s, ObstacleDef def, int inner = 0)
         {
-            int cells = def.Size * def.Size;
-            foreach (var o in Items.Values)
-            {
-                int size = ObstacleCatalog.Get(o.TypeId).Size;
-                cells += size * size;
-            }
-            if (cells > ObstacleCatalog.CellCap) return;
+            int cells = Cells + def.Size * def.Size;
+            if (cells > Land.Steps[s.Land.Step].ObstacleCells) return;
             var nest = s.Buildings.Find(b => b.TypeId == TutorialPresenter.NestType);
             for (int i = 0; i < Tries; i++)
             {
                 // One free cell on every side also keeps it off the edge of the land.
-                int room = BuildingCatalog.UnlockedGrid - def.Size - 1;
-                int x = CatalogPresenter.UnlockedMin + 1 + Next(room), y = CatalogPresenter.UnlockedMin + 1 + Next(room);
+                int room = s.Land.Grid - def.Size - 1;
+                int x = s.Land.Min + 1 + Next(room), y = s.Land.Min + 1 + Next(room);
+                if (inner != 0 && Touches((BuildingCatalog.IslandSize - inner) / 2, (BuildingCatalog.IslandSize - inner) / 2, inner, x, y, def.Size)) continue;
                 // The herd lives left of its nest.
                 if (nest != null && Touches(nest.X - 6, nest.Y - 1, 6, x, y, def.Size)) continue;
                 if (CatalogPresenter.PlaceBlock(s, BuildingCatalog.P1, def.Size + 2, x - 1, y - 1, Core.Text.Lang.Vi) != null) continue;

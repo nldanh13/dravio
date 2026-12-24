@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Mở rộng đảo
+
+- Khi Nhà chính đạt cấp 5, 10, 18 và 25, biển báo hiện ở bãi biển để mở đảo từ 32 lên 40, 48, 56 và 64 ô mỗi chiều (D03-Detail §1, S20 §5.2). Cần tài nguyên và một thợ rảnh, từ 30 phút tới 24 giờ, kể cả lúc đi vắng. Công trình, đường giữ nguyên chỗ.
+- Đất mới tự mở khi hết giờ, không cần chạm nhận. Chướng ngại mọc thêm ở vùng mới tới nửa giới hạn của cỡ đảo đó. Đang mở rộng thì viền vùng mới hiện quanh đảo.
+- Bản lưu lên phiên bản 14 khi đã hoặc đang mở rộng. Mặt đất, bãi biển và cây được kéo giãn từ hình đảo sẵn có, không đổi cách vẽ của PR 392.
+- Chưa làm: viền nhấp nháy, mở bảng này từ thẻ Nhà chính.
+
 ## 24/12/2026 · Nhiều thợ cùng làm một công trình
 
 - Thẻ công trình đang xây có nút thêm, bớt thợ (S23): 2, 3, 4, 5 thợ nhanh gấp 1,65, 2,1, 2,4 và 2,6 lần một thợ (D04-Detail §2.2), nhân với phần rồng giúp và nghiên cứu. Đổi giữa chừng không mất tiến độ. Thợ được bớt ra tự nhận việc trong hàng chờ.

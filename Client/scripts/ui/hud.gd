@@ -100,6 +100,8 @@ func _refresh_builders() -> void:
 	for job: JobState in state.jobs:
 		if job.is_construction() and job.end_at > now:
 			left = job.seconds_left(now) if left == 0 else mini(left, job.seconds_left(now))
+	if state.land_ends_at > now:
+		left = state.land_ends_at - now if left == 0 else mini(left, state.land_ends_at - now)
 	_builders.text = "%s %d/%d" % [I18n.t("ui.hud.builders"), state.free_builders(), state.account.builders_owned]
 	if left == 0:
 		_tick.stop()

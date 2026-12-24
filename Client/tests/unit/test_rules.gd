@@ -210,6 +210,31 @@ func test_obstacles() -> void:
 	equal(ObstacleRules.collected(state, after), {"stone": 280})
 
 
+func test_land() -> void:
+	var state: IslandState = _state()
+	state.account.tutorial_done = true
+	state.account.hq_level = 4
+	state.buildings.clear()
+	state.jobs.clear()
+	state.account.builders_owned = 1
+	equal([LandRules.grid(state), LandRules.area(state)], [32, Rect2i(16, 16, 32, 32)])
+	check(not LandRules.has_sign(state), "the sign waits for the main hall")
+	state.account.hq_level = 5
+	for resource: String in LandRules.next(state).cost:
+		state.balances[resource] = LandRules.next(state).cost[resource]
+	equal([LandRules.has_sign(state), LandRules.error(state)], [true, ""])
+	state.balances["gold"] -= 1
+	equal(LandRules.error(state), "INSUFFICIENT")
+	state.land_ends_at = 5
+	equal([LandRules.error(state), state.free_builders()], ["BUSY", 0])
+	check(not BuildRules.is_free(Rect2i(12, 12, 1, 1), state), "not open yet")
+	state.land_ends_at = 0
+	state.land_step = 1
+	check(BuildRules.is_free(Rect2i(12, 12, 1, 1), state), "the new land")
+	state.land_step = Catalog.p1().land_steps.size() - 1
+	check(LandRules.next(state) == null and not LandRules.has_sign(state), "never a fifth time")
+
+
 func test_roads() -> void:
 	var state: IslandState = _state()
 	state.buildings.clear()
