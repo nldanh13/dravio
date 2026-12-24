@@ -14,29 +14,40 @@ func _init(window: DragonScreen) -> void:
 
 
 func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: IslandState) -> void:
-	var branches: Array[Catalog.Evolution] = EvolutionRules.branches(dragon.species_id)
 	var reached: Catalog.Evolution = Catalog.p1().evolution(dragon.form)
 	var running: EvolutionRules.Running = EvolutionRules.running_of(dragon, state)
 	var place: int = EvolutionRules.place_of(dragon, state)
+	var branches: Array[Catalog.Evolution] = EvolutionRules.choices(dragon).filter(func(next: Catalog.Evolution) -> bool:
+		return next.tier == 1 or EvolutionRules.is_open(next, state) or running != null or place >= 0)
+	# Hết đường đi tiếp thì chỉ còn xem hình đang có.
+	var settled: bool = branches.is_empty()
 	var node: Catalog.Evolution = reached
 	if running != null:
 		node = Catalog.p1().evolution(running.node)
 	elif place >= 0:
 		node = Catalog.p1().evolution(state.evolution_queue[place].node)
-	elif node == null:
+	elif not settled:
 		node = Catalog.p1().evolution(_picked)
 		if node == null or not branches.has(node):
 			node = branches[0]
-	_preview(side, dragon, node, reached != null)
+	_preview(side, dragon, node, settled)
 	var cards: HBoxContainer = UiKit.row(10)
-	for branch: Catalog.Evolution in branches:
-		cards.add_child(_branch_cell(branch, branch == node, branch == reached, running != null or reached != null or place >= 0))
+	var line: Array[Catalog.Evolution] = branches.duplicate()
+	if settled and reached.tier == 1:
+		line = EvolutionRules.branches(dragon.species_id)
+	elif reached != null:
+		line.push_front(reached)
+		if settled:
+			line.push_front(Catalog.p1().evolution(reached.from))
+	for branch: Catalog.Evolution in line:
+		var had: bool = reached != null and (branch == reached or branch.id == reached.from)
+		cards.add_child(_branch_cell(branch, branch == node, had, running != null or reached != null or place >= 0))
 	main.add_child(cards)
 	if running != null:
 		_running(main, dragon, node, running)
 	elif place >= 0:
 		_waiting(main, dragon, node, place)
-	elif reached != null:
+	elif settled:
 		var done: VBoxContainer = UiKit.column(14)
 		done.add_child(gains(node, dragon))
 		done.add_child(UiKit.paragraph(I18n.t("ui.evo.later"), "SoftLabel"))
@@ -46,7 +57,7 @@ func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: 
 
 
 func _preview(side: VBoxContainer, dragon: DragonState, node: Catalog.Evolution, reached: bool) -> void:
-	_window.draw_portrait(side, dragon, node.id if reached or _after else "")
+	_window.draw_portrait(side, dragon, node.id if reached or _after else dragon.form)
 	if reached:
 		return
 	var line: HBoxContainer = UiKit.row(8)
@@ -94,14 +105,17 @@ func _offer(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution, s
 	content.add_child(UiKit.panel("CardPanel", needs))
 	content.add_child(gains(node, dragon))
 	main.add_child(_window.keep_scroll("evolve", content))
-	var reason: String = EvolutionRules.reason(dragon, state)
+	var reason: String = EvolutionRules.reason(dragon, node, state)
 	if not reason.is_empty():
 		main.add_child(UiKit.paragraph(reason, "ErrorLabel"))
 	var line: HBoxContainer = UiKit.row(10)
 	line.alignment = BoxContainer.ALIGNMENT_END
-	var price: HBoxContainer = UiKit.amounts(EvolutionRules.cost(), state)
-	(main if Settings.is_large_text() else line as Container).add_child(price)
-	line.add_child(UiKit.label(I18n.duration(EvolutionRules.seconds()), "NumberLabel"))
+	var cost: Dictionary[String, int] = EvolutionRules.cost(node)
+	var price: HBoxContainer = UiKit.amounts(cost, state)
+	# Ba loại tài nguyên trở lên không còn chỗ đứng cạnh nút.
+	var stacked: bool = Settings.is_large_text() or cost.size() > 2
+	(main if stacked else line as Container).add_child(price)
+	line.add_child(UiKit.label(I18n.duration(EvolutionRules.seconds(node)), "NumberLabel"))
 	var waits: bool = EvolutionRules.must_wait(state)
 	if waits and reason.is_empty():
 		main.add_child(UiKit.paragraph(I18n.t("ui.evo.queue_places", {"a": str(state.evolution_queue.size()), "b": str(EvolutionRules.queue_capacity(state))}), "SoftLabel"))
@@ -119,6 +133,8 @@ func _step(dragon: DragonState, node: Catalog.Evolution, state: IslandState) -> 
 	for need: EvolutionRules.Need in EvolutionRules.needs(dragon, node, state):
 		if need.met == EvolutionRules.Met.NO and need.id == "level":
 			return UiKit.button(I18n.t("ui.hatch.go_pve"), Router.open.bind("pve"), "PrimaryButton")
+		if need.met == EvolutionRules.Met.NO and need.id == "skill":
+			return UiKit.button(I18n.t("ui.dprof.tab.skills"), _window.select_tab.bind("skills"), "PrimaryButton")
 	return null
 
 
@@ -145,7 +161,7 @@ static func gains(node: Catalog.Evolution, dragon: DragonState = null) -> Contro
 		var after: int = -1 if dragon == null else StatRules.evolved(dragon, node, stat)
 		facts[I18n.t("ui.stat." + stat)] = "+%d%%" % node.gains[stat] if after < 0 else "%s → %s%s" % [
 				I18n.number(StatRules.total(dragon.stats, stat)), "" if StatRules.is_exact(dragon, stat) else "≈ ", I18n.number(after)]
-	var next: bool = dragon != null and dragon.form.is_empty()
+	var next: bool = dragon != null and dragon.form == node.from
 	var cap: int = EvolutionRules.level_cap(dragon) if next else 0
 	facts[I18n.t("ui.evo.cap")] = "%d → %d" % [cap, cap + EvolutionRules.cap_bonus()] if next else "+%d" % EvolutionRules.cap_bonus()
 	if next and MasteryRules.is_open(Session.state):
@@ -169,9 +185,9 @@ static func _pairs() -> GridContainer:
 
 func _ask(dragon: DragonState, node: Catalog.Evolution) -> void:
 	_window.confirm(I18n.t("ui.evo.ask", {"name": EvolutionRules.name_of(node.id)}), func(column: VBoxContainer) -> void:
-		var price: HBoxContainer = UiKit.amounts(EvolutionRules.cost(), Session.state)
+		var price: HBoxContainer = UiKit.amounts(EvolutionRules.cost(node), Session.state)
 		price.alignment = BoxContainer.ALIGNMENT_CENTER
-		price.add_child(UiKit.label(I18n.duration(EvolutionRules.seconds()), "NumberLabel"))
+		price.add_child(UiKit.label(I18n.duration(EvolutionRules.seconds(node)), "NumberLabel"))
 		column.add_child(price)
 		column.add_child(UiKit.centred(I18n.t("ui.evo.keep")))
 		column.add_child(UiKit.centred(I18n.t("ui.evo.queue_note" if EvolutionRules.must_wait(Session.state) else "ui.evo.no_speedup"), "SoftLabel")),
@@ -211,7 +227,7 @@ func _running(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution,
 		var caption: Label = bar.get_child(0)
 		info.add_child(bar)
 		_window.count_down(running.end_at, func(left: int) -> void:
-			bar.value = 1.0 - float(left) / EvolutionRules.seconds()
+			bar.value = 1.0 - float(left) / EvolutionRules.seconds(node)
 			caption.text = I18n.t("ui.evo.time", {"t": I18n.countdown(left)}))
 		info.add_child(UiKit.paragraph(I18n.t("ui.evo.frozen"), "SoftLabel"))
 	var content: VBoxContainer = UiKit.column(12)
@@ -221,22 +237,22 @@ func _running(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution,
 	var line: HBoxContainer = UiKit.row()
 	line.alignment = BoxContainer.ALIGNMENT_END
 	if ready:
-		line.add_child(UiKit.button(I18n.t("ui.evo.claim"), _claim.bind(dragon.id), "PrimaryButton"))
+		line.add_child(UiKit.button(I18n.t("ui.evo.claim"), _claim.bind(dragon.id, node.id), "PrimaryButton"))
 	else:
-		line.add_child(UiKit.button(I18n.t("ui.evo.cancel"), _ask_cancel.bind(dragon.id)))
+		line.add_child(UiKit.button(I18n.t("ui.evo.cancel"), _ask_cancel.bind(dragon.id, node)))
 	main.add_child(line)
 
 
-func _ask_cancel(dragon_id: String) -> void:
+func _ask_cancel(dragon_id: String, node: Catalog.Evolution) -> void:
 	var dragon: DragonState = Session.state.dragon(dragon_id)
 	_window.confirm(I18n.t("ui.evo.cancel.ask", {"name": dragon.display_name(I18n.locale)}), func(column: VBoxContainer) -> void:
-		var back: HBoxContainer = UiKit.amounts(EvolutionRules.refund())
+		var back: HBoxContainer = UiKit.amounts(EvolutionRules.refund(node))
 		back.alignment = BoxContainer.ALIGNMENT_CENTER
 		column.add_child(back)
 		column.add_child(UiKit.centred(I18n.t("ui.evo.cancel.back"))),
 		I18n.t("ui.evo.cancel"), Session.send.bind(EvolutionRules.CANCEL, dragon_id, ""))
 
 
-func _claim(dragon_id: String) -> void:
+func _claim(dragon_id: String, node_id: String) -> void:
 	if Session.send(EvolutionRules.CLAIM, dragon_id, ""):
-		_window.celebrate_form()
+		_window.celebrate_form(node_id)

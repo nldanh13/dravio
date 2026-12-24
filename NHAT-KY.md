@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Tiến hóa bậc 2
+
+- Rồng đã có hình bậc 1 đi tiếp được lên bậc 2 của đúng nhánh đó, đủ 60 dạng (D08-Detail). Cần Nhà chính 10, rồng trưởng thành cấp 30 và một kỹ năng cấp 3; giá 12.000 thức ăn, 6.000 vàng, 200 pha lê, 12 giờ. Số lấy nguyên từ GameData, chỉ số cộng thêm vào phần của bậc 1.
+- Hình bậc 2 là hình tạm vẽ bằng mã: mào lớn hai màu, bờm gáy, chót đuôi lớn hơn. Tên tiếng Anh của 60 dạng là bản dịch của mình, chưa ai duyệt.
+- Cờ riêng `DRAVIO_EVOLUTION_E2`, mặc định tắt, cần cả `DRAVIO_EVOLUTION`. Bậc 3, EX và Primordial vẫn khóa.
+- Ở chữ 150%, thanh tài nguyên tự rút gọn số khi đủ sáu loại để nút Cài đặt không ra ngoài màn.
+
 ## 24/12/2026 · Cỡ chữ 150%
 
 - Cài đặt có thêm cỡ chữ 150%. Ở cỡ này màn và hộp thoại nào cao hơn khung thì cuộn được, lưới bớt cột để tên không bị cắt.

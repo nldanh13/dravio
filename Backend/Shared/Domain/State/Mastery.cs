@@ -17,7 +17,7 @@ namespace Dravio.Domain.State
         public bool Enabled { get; internal set; }
 
         /// <summary>CURRENT §3: 6, one more for each evolution that succeeded, 10 at most.</summary>
-        public static int Cap(DragonState d) => Math.Min(Catalog.MasteryMax, Catalog.MasteryBase + (d.Form == null ? 0 : 1));
+        public static int Cap(DragonState d) => Math.Min(Catalog.MasteryMax, Catalog.MasteryBase + Evolution.Steps(d));
 
         public static int Level(int exp)
         {

@@ -20,7 +20,7 @@ static func experience(dragon: DragonState, state: IslandState) -> int:
 
 static func cap(dragon: DragonState) -> int:
 	var rules: Dictionary = Catalog.p1().mastery
-	return mini(int(rules["max"]), int(rules["base"]) + (0 if dragon.form.is_empty() else 1))
+	return mini(int(rules["max"]), int(rules["base"]) + EvolutionRules.steps(dragon))
 
 
 static func level_at(points: int) -> int:

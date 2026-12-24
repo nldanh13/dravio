@@ -143,6 +143,12 @@ func _check_evolution() -> void:
 	state.evolution = null
 	dragon.form = node.id
 	_check_screen(DragonScreen.new(), args)
+	# Bậc hai: chọn được, rồi đã xong.
+	state.second_forms_enabled = true
+	_check_screen(DragonScreen.new(), args)
+	dragon.form = EvolutionRules.following(node.id).id
+	_check_screen(DragonScreen.new(), args)
+	state.second_forms_enabled = false
 	dragon.form = ""
 	state.evolution_enabled = false
 
