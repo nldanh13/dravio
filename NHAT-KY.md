@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · 30 loài rồng, mỗi loài một dáng
+
+- Nặn lại cả 30 loài theo hồ sơ tạo hình: màu đúng `dragon_profiles.json`, mắt có màu riêng, miệng ngậm cười, không còn thè lưỡi.
+- Mỗi loài có nét riêng ở đầu, lưng và đuôi: bờm rêu, mũ nấm trùm trán, gạc gỗ và râu rễ, cánh mây, sừng tia chớp, miệng núi lửa, tầng sa thạch, râu rồng sông, vành trăng, mang bạnh, vòng lông mặt trời, sừng san hô, bờm sóng, đôi ngà, cần đèn.
+- Trong mỗi họ không còn hai loài chung kiểu đầu hoặc đuôi; có bài kiểm tra giữ điều này.
+- Sửa ảnh nhỏ của con rồng đầu tiên bị trống ngay sau khi vào đảo.
+
 ## 24/12/2026 · Gia đình rồng quấn quýt nhau
 
 - Rồng con đi theo sau bố mẹ khi cả hai đang rảnh, cả nhà đi theo bước con nhỏ nhất. Con ở xa thì tự chạy về bên bố mẹ.
