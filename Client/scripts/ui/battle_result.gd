@@ -4,6 +4,8 @@ extends Control
 
 signal replay_requested
 
+const EDGE: float = 12.0
+
 var _battle: BattleState
 ## Trận mở từ lịch sử chỉ để xem, không có bước tiếp theo.
 var _archived: bool
@@ -33,18 +35,36 @@ func rebuild() -> void:
 	window.custom_minimum_size = Vector2(860, 0)
 	add_child(window)
 	content.add_child(Ribbon.new(I18n.t("ui.result.win" if _battle.win else "ui.result.lose"), Palette.MOSS if _battle.win else Palette.DANGER))
-	content.add_child(UiKit.label(I18n.t("ui.result.time", {"t": BattleScreen.clock(_battle.seconds)}), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
-	_summary(content)
-	content.add_child(UiKit.panel("CardPanel", _table()))
+	var time: String = I18n.t("ui.result.time", {"t": BattleScreen.clock(_battle.seconds)})
+	content.add_child(UiKit.label(time if _battle.win else time + "  ·  " + PveRules.loss_left(_battle), "SoftLabel" if _battle.win else "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	var detail: VBoxContainer = UiKit.column(12)
+	_summary(detail)
+	detail.add_child(UiKit.panel("CardPanel", _table()))
+	var scroll: ScrollContainer = UiKit.scroll(detail)
+	content.add_child(scroll)
 	content.add_child(_actions())
+	detail.minimum_size_changed.connect(_fit.bind(window, scroll, detail))
+	_fit(window, scroll, detail)
 	Juice.pop_in(window, 0.8)
+
+
+## Cao bằng nội dung; chỉ cuộn khi chữ to làm bảng cao hơn khung, để các nút luôn ở trong màn.
+func _fit(window: Control, scroll: ScrollContainer, detail: Control) -> void:
+	var rest: float = window.get_combined_minimum_size().y - scroll.custom_minimum_size.y
+	var room: float = get_parent_area_size().y - 2 * EDGE - rest
+	scroll.custom_minimum_size.y = maxf(160.0, minf(detail.get_combined_minimum_size().y, room))
 
 
 func _summary(content: VBoxContainer) -> void:
 	if not _battle.win:
 		content.add_child(UiKit.label(I18n.t("ui.pve.no_loss"), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
 		if not _archived:
-			content.add_child(UiKit.paragraph(PveRules.loss_tip(_battle, Session.state), "NumberLabel", 780))
+			var tips: VBoxContainer = UiKit.column(0)
+			for tip: String in PveRules.loss_tips(_battle, Session.state, Session.server_now()):
+				var line: Label = UiKit.paragraph(tip, "", 780)
+				line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				tips.add_child(line)
+			content.add_child(tips)
 		return
 	if not _battle.rewards.is_empty():
 		var flow: HFlowContainer = UiKit.reward_flow(_battle.rewards)

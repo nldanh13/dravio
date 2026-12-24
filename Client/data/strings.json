@@ -2911,6 +2911,18 @@
   "Chưa dùng được trong bản này",
   "Not usable in this version yet"
  ],
+ "ui.godot.loss.left": [
+  "Còn {n}/{m} kẻ địch, {p}% máu",
+  "{n}/{m} enemies left, {p}% health"
+ ],
+ "ui.godot.loss.tactic": [
+  "Thử mục tiêu {t} để hạ từng kẻ địch",
+  "Try the {t} target to take enemies down one by one"
+ ],
+ "ui.godot.loss.train": [
+  "Luyện ở màn đã thắng, còn {n}/3 lượt thưởng",
+  "Train on stages you have won, {n}/3 rewards left"
+ ],
  "ui.godot.no_parents": [
   "Rồng đời đầu, không có bố mẹ",
   "First generation, no parents"

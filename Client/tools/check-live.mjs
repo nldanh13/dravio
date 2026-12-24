@@ -32,18 +32,21 @@ const runs = mode
   ? [[...(folder ? ['--rendering-driver', 'opengl3'] : ['--headless']), '--resolution', options.size, 'res://tests/ui_walk.tscn', '--', mode,
     'lang=' + options.lang, 'cutout=' + options.cutout, 'stretch=' + options.stretch, 'text=' + options.text, ...(folder ? ['shots=' + resolve(folder)] : [])]]
   : ['play', 'return'].map(pass => ['--headless', 'res://tests/live_session.tscn', '--', pass]);
+// Thư mục user:// riêng cho mỗi lần chạy: chạy song song không giẫm lên lệnh chờ của nhau, cũng không đụng dữ liệu chơi thật.
+const home = { XDG_DATA_HOME: join(saves, 'user'), APPDATA: join(saves, 'user') };
+mkdirSync(home.XDG_DATA_HOME);
 let server;
 try {
   if (mode === 'pve') {
     // Rồng ra trận phải đủ tuổi. Chơi hướng dẫn trên máy chủ có đồng hồ lùi ba ngày, rồi mở lại đảo đó với giờ thật.
     server = await startServer(saves, clockScript(saves, '-3d'));
-    const code = await runGodot(['--headless', 'res://tests/live_session.tscn', '--', 'play'], server.env);
+    const code = await runGodot(['--headless', 'res://tests/live_session.tscn', '--', 'play'], { ...server.env, ...home });
     if (code !== 0) throw Error('Không chuẩn bị được đảo ba ngày tuổi');
     await server.stop();
   }
   server = await startServer(saves);
   for (const run of runs) {
-    const code = await runGodot(run, server.env);
+    const code = await runGodot(run, { ...server.env, ...home });
     if (code !== 0) throw Error('Không đạt: ' + run.join(' '));
   }
   console.log('check-live: OK');

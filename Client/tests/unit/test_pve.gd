@@ -117,6 +117,62 @@ func test_replay_ignores_hits_on_the_fallen_and_clamps_heals() -> void:
 	equal(replay.advance(13).size(), 0, "nothing happens to the fallen")
 
 
+func test_a_loss_says_how_close_it_was_and_what_to_try() -> void:
+	var battle: BattleState = BattleState.new()
+	battle.stage_id = "PVE_012"
+	battle.team = ["A", "B"]
+	battle.hp_max = {"A": 10, "B": 10}
+	battle.enemy_maxima = [100, 50, 50]
+	battle.seconds = 20
+	battle.events = [_event(5, "A", "enemy", 50), _event(9, "B", "enemy", 30)]
+	battle.events[0].enemy_index = 1
+	var left: String = PveRules.loss_left(battle)
+	check(left.contains("2/3") and left.contains("60%"), left)
+	var state: IslandState = IslandState.new()
+	state.dragons = [_dragon("A", 8, "water"), _dragon("B", 6, "water")]
+	var tactic: String = I18n.t("ui.godot.loss.tactic", {"t": I18n.t("ui.prep.tactic.lowest_hp")})
+	var level: String = I18n.t("ui.result.tip_level", {"n": "25", "m": "7"})
+	equal(PveRules.loss_tips(battle, state, NOW), PackedStringArray([tactic, level]), "target first, then level; nothing won yet to replay")
+	state.pve.first_wins["PVE_001"] = true
+	state.pve.tactics = "lowest_hp"
+	equal(PveRules.loss_tips(battle, state, NOW), PackedStringArray([level, I18n.t("ui.godot.loss.train", {"n": "3"})]), "no target tip once it is used")
+	state.dragons[0].element = "fire"
+	state.dragons[1].element = "fire"
+	equal(PveRules.loss_tips(battle, state, NOW).size(), 1, "a countered team hears about the element")
+	state.dragons[0].element = "water"
+	state.dragons[1].element = "water"
+	state.dragons[0].level = 30
+	state.dragons[1].level = 30
+	equal(PveRules.loss_tips(battle, state, NOW).size(), 0, "no false reason")
+
+
+## Bảng kết quả thua phải vừa khung ở chữ dài và chữ to.
+func test_the_loss_panel_fits() -> void:
+	var battle: BattleState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).receipt.battle
+	battle.win = false
+	battle.stage_id = "PVE_012"
+	Session.state = IslandState.new()
+	Session.state.pve.first_wins["PVE_011"] = true
+	var host: Control = Control.new()
+	host.size = Vector2(1280, 720)
+	Session.add_child(host)
+	for locale: String in I18n.LOCALES:
+		I18n.set_language(locale)
+		for text: float in [1.0, 1.3]:
+			Settings.set_text_scale(text)
+			I18n.stretch = 0.4 if text == 1.0 else 0.0
+			var result: BattleResult = BattleResult.new(battle, false)
+			host.add_child(result)
+			var size: Vector2 = (result.get_child(1) as Control).get_combined_minimum_size()
+			check(size.x <= 1240 and size.y <= 700, "%s ×%.1f loss panel is %s" % [locale, text, size])
+			result.free()
+	I18n.stretch = 0.0
+	Settings.set_text_scale(1.0)
+	I18n.set_language("vi")
+	host.free()
+	Session.state = null
+
+
 func _dragon(id: String, level: int, element: String) -> DragonState:
 	var dragon: DragonState = DragonState.new()
 	dragon.id = id
