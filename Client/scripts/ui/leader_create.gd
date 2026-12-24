@@ -32,7 +32,13 @@ func open() -> void:
 		scrim.set_offset(side, BLEED)
 	add_child(scrim)
 	var content: VBoxContainer = UiKit.column(16)
-	content.add_child(UiKit.label(I18n.t("ui.lc.title"), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	var head: HBoxContainer = UiKit.row()
+	head.add_child(UiKit.label(I18n.t("ui.lc.title"), "TitleLabel"))
+	head.add_child(UiKit.spacer())
+	# Ngôn ngữ đoán theo máy nên phải đổi được ngay, trước khi có nút Cài đặt.
+	var other: String = "en" if I18n.locale == "vi" else "vi"
+	head.add_child(UiKit.button(I18n.t("ui.set.lang." + other), _switch_language.bind(other)))
+	content.add_child(head)
 	var models: HBoxContainer = UiKit.row(24)
 	models.alignment = BoxContainer.ALIGNMENT_CENTER
 	var group: ButtonGroup = ButtonGroup.new()
@@ -69,6 +75,20 @@ func open() -> void:
 	center.add_child(KeyboardLift.new())
 	add_child(center)
 	show()
+	_validate()
+
+
+## Dựng lại bằng thứ tiếng kia, giữ mẫu và tên đang nhập.
+func _switch_language(next: String) -> void:
+	var model: String = _model
+	var typed: String = _name.text
+	I18n.set_language(next)
+	Settings.save()
+	open()
+	_name.text = typed
+	if not model.is_empty():
+		_choices[model].button_pressed = true
+		_choose(model)
 	_validate()
 
 

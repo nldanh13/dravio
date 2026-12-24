@@ -131,6 +131,16 @@ func _tutorial() -> void:
 				var field: LineEdit = _find(func(node: Node) -> bool: return node is LineEdit and (node as LineEdit).is_visible_in_tree())
 				field.text = "Mộc Lan"
 				field.text_changed.emit(field.text)
+				# Đổi qua lại thứ tiếng thì mẫu và tên đang nhập vẫn còn.
+				var spoken: String = I18n.locale
+				for next: String in ["en" if spoken == "vi" else "vi", spoken]:
+					await _press(I18n.t("ui.set.lang." + next))
+					await _wait(0.2)
+					if I18n.locale != next:
+						_fail("The language did not change to " + next)
+				field = _find(func(node: Node) -> bool: return node is LineEdit and (node as LineEdit).is_visible_in_tree())
+				if field.text != "Mộc Lan":
+					_fail("Changing the language lost the name")
 				await _shot("TUT_003_ready")
 				await _keyboard(field)
 				await _press(I18n.t("ui.godot.start"))
