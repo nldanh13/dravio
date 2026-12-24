@@ -29,7 +29,8 @@ func _ready() -> void:
 				or state.decor_enabled or state.genome_enabled or state.story_enabled
 				or state.evolution_enabled or state.achievements_enabled
 				or state.events_enabled or state.forge_enabled or state.scrolls_enabled
-				or state.more_weekly or state.festival.enabled or state.layouts_enabled or state.mastery_enabled), "P1 has no optional features")
+				or state.more_weekly or state.festival.enabled or state.layouts_enabled or state.mastery_enabled
+				or state.statuses_enabled), "P1 has no optional features")
 		if OS.get_cmdline_user_args().has("return"):
 			_check_return()
 		elif OS.get_cmdline_user_args().has("settle"):

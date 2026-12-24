@@ -614,7 +614,7 @@ func _draw_study(column: VBoxContainer) -> void:
 	column.add_child(cost)
 	var problem: String = GeneRules.error(dragon, _gene, state)
 	if not problem.is_empty():
-		column.add_child(UiKit.centred(I18n.error_text(problem), "ErrorLabel"))
+		column.add_child(UiKit.centred(BuildRules.missing_text(GeneRules.cost(_gene, state), state) if problem == "INSUFFICIENT" else I18n.error_text(problem), "ErrorLabel"))
 	column.add_child(dialog_actions(I18n.t("ui.gene.study_ok"), Session.send.bind(GeneRules.STUDY, dragon.id, "gene=" + _gene), not problem.is_empty()))
 
 

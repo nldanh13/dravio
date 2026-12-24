@@ -373,32 +373,42 @@ internal static class Program
     {
         string executable = Path.Combine(AppContext.BaseDirectory,
             OperatingSystem.IsWindows() ? "Dravio.IslandServer.exe" : "Dravio.IslandServer");
-        string[] flags = { "DRAVIO_SURVIVAL", "DRAVIO_EXPEDITIONS", "DRAVIO_RESEARCH",
-            "DRAVIO_DECORATIONS", "DRAVIO_GENETICS", "DRAVIO_STORY", "DRAVIO_EVOLUTION", "DRAVIO_ACHIEVEMENTS",
-            "DRAVIO_EVENTS", "DRAVIO_FORGE", "DRAVIO_SCROLLS", "DRAVIO_WEEKLY", "DRAVIO_FESTIVALS", "DRAVIO_LAYOUTS",
-            "DRAVIO_MASTERY" };
-        var previous = flags.ToDictionary(name => name, name => Environment.GetEnvironmentVariable(name));
+        // Use the same cases for inherited flags and individual leaks in a reply.
+        var flags = new Dictionary<string, Action<IslandState, bool>>
+        {
+            ["DRAVIO_SURVIVAL"] = (s, on) => s.Core.Enabled = on,
+            ["DRAVIO_EXPEDITIONS"] = (s, on) => s.World.Enabled = on,
+            ["DRAVIO_RESEARCH"] = (s, on) => s.Research.Enabled = on,
+            ["DRAVIO_DECORATIONS"] = (s, on) => s.Decor.Enabled = on,
+            ["DRAVIO_GENETICS"] = (s, on) => s.Genome.Enabled = on,
+            ["DRAVIO_STORY"] = (s, on) => s.StoryEnabled = on,
+            ["DRAVIO_EVOLUTION"] = (s, on) => s.Evolution.Enabled = on,
+            ["DRAVIO_ACHIEVEMENTS"] = (s, on) => s.AchievementsEnabled = on,
+            ["DRAVIO_EVENTS"] = (s, on) => s.EventsEnabled = on,
+            ["DRAVIO_FORGE"] = (s, on) => s.Forge.Enabled = on,
+            ["DRAVIO_SCROLLS"] = (s, on) => s.ScrollsEnabled = on,
+            ["DRAVIO_WEEKLY"] = (s, on) => s.MoreWeekly = on,
+            ["DRAVIO_FESTIVALS"] = (s, on) => s.Festival.Enabled = on,
+            ["DRAVIO_LAYOUTS"] = (s, on) => s.Layouts.Enabled = on,
+            ["DRAVIO_MASTERY"] = (s, on) => s.Mastery.Enabled = on,
+            ["DRAVIO_STATUSES"] = (s, on) => s.StatusesEnabled = on
+        };
+        var previous = flags.Keys.ToDictionary(name => name, name => Environment.GetEnvironmentVariable(name));
         try
         {
-            foreach (var name in flags) Environment.SetEnvironmentVariable(name, "1");
+            foreach (var name in flags.Keys) Environment.SetEnvironmentVariable(name, "1");
             using var child = new IslandConnection(executable, directory, p1Only: true);
             var view = await child.Exchange(new IslandRequest());
             Require(view.Error == null && IslandConnection.IsP1(view) && !child.Realtime,
                 "Alpha client leaked inherited experimental flags");
             // Alter only the in-memory reply. A single leaked flag must invalidate P1.
-            void RejectLeak(string flag, Action<bool> set)
+            foreach (var (flag, set) in flags)
             {
-                set(true);
+                set(view.State, true);
                 Require(!IslandConnection.IsP1(view), $"P1 reply accepted {flag}");
-                set(false);
+                set(view.State, false);
+                Require(IslandConnection.IsP1(view), $"P1 reply still rejected after clearing {flag}");
             }
-            RejectLeak("events", value => view.State.EventsEnabled = value);
-            RejectLeak("forge", value => view.State.Forge.Enabled = value);
-            RejectLeak("scrolls", value => view.State.ScrollsEnabled = value);
-            RejectLeak("weekly", value => view.State.MoreWeekly = value);
-            RejectLeak("festivals", value => view.State.Festival.Enabled = value);
-            RejectLeak("layouts", value => view.State.Layouts.Enabled = value);
-            RejectLeak("mastery", value => view.State.Mastery.Enabled = value);
 
             // Bypass the client's environment cleanup. Reopen the same two saves.
             string directUid = null, roomUid = null;

@@ -3336,8 +3336,8 @@
   "Research already running keeps its time. Returns on the first weekend of each month."
  ],
  "ui.evo.after": [
-  "Sau tiến hóa",
-  "Evolved"
+  "Hình mới",
+  "New form"
  ],
  "ui.evo.ask": [
   "Tiến hóa thành {name}?",
@@ -3390,6 +3390,10 @@
  "ui.evo.later": [
   "Bậc tiến hóa tiếp theo chưa mở.",
   "The next evolution is not open yet."
+ ],
+ "ui.evo.mastery_cap": [
+  "Trần thành thạo",
+  "Mastery cap"
  ],
  "ui.evo.name.EVO_001": [
   "Rồng Gai",
@@ -6863,6 +6867,22 @@
   "Nghiên cứu {name}?",
   "Research {name}?"
  ],
+ "ui.research.cut.academy": [
+  "Cấp Học viện",
+  "Academy level"
+ ],
+ "ui.research.cut.era": [
+  "Thời đại cũ",
+  "Earlier era"
+ ],
+ "ui.research.cut.event": [
+  "Cuối tuần nghiên cứu",
+  "Research weekend"
+ ],
+ "ui.research.cut.spec": [
+  "Chuyên môn",
+  "Specialty"
+ ],
  "ui.research.done": [
   "Đã xong",
   "Done"
@@ -8370,6 +8390,62 @@
  "ui.stat.spd": [
   "Tốc độ",
   "Speed"
+ ],
+ "ui.status.button": [
+  "Phản ứng nguyên tố: {n}",
+  "Element reactions: {n}"
+ ],
+ "ui.status.chance": [
+  "{n}% mỗi đòn trúng của rồng hệ {element}",
+  "{n}% on each hit by a {element} dragon"
+ ],
+ "ui.status.effect.STS_001": [
+  "mất {n}% máu mỗi giây trong {s} giây",
+  "loses {n}% HP a second for {s}s"
+ ],
+ "ui.status.effect.STS_004": [
+  "ngắt kỹ năng đang vận, hồi chiêu còn một nửa",
+  "stops the skill being cast, half its cooldown remains"
+ ],
+ "ui.status.effect.STS_005": [
+  "mở đường cho phản ứng trong {s} giây",
+  "open to reactions for {s}s"
+ ],
+ "ui.status.effect.STS_006": [
+  "đánh thường chậm đi {n}% trong {s} giây",
+  "basic attacks {n}% slower for {s}s"
+ ],
+ "ui.status.effect.STS_008": [
+  "thêm {n}% đánh trượt trong {s} giây",
+  "{n}% more likely to miss for {s}s"
+ ],
+ "ui.status.effect.STS_009": [
+  "tấn công giảm {n}% trong {s} giây",
+  "attack down {n}% for {s}s"
+ ],
+ "ui.status.missed": [
+  "Trượt",
+  "Missed"
+ ],
+ "ui.status.no_reaction": [
+  "Chưa có cặp nào. Xếp thêm rồng khác nguyên tố để tạo phản ứng.",
+  "None yet. Add dragons of other elements to set one off."
+ ],
+ "ui.status.none": [
+  "Nguyên tố của đội này không gây trạng thái trong trận.",
+  "This team's elements leave no status in battle."
+ ],
+ "ui.status.played": [
+  "Phản ứng đã tạo: {list}",
+  "Reactions set off: {list}"
+ ],
+ "ui.status.reactions": [
+  "Phản ứng đội này tạo được",
+  "Reactions this team can set off"
+ ],
+ "ui.status.title": [
+  "Trạng thái và phản ứng",
+  "Statuses and reactions"
  ],
  "ui.story.after": [
   "Sau: {name}",
