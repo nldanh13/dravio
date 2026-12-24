@@ -436,8 +436,16 @@ func _concepts() -> void:
 	ConceptTip.left = 0
 	Router.clear()
 	await _wait(0.3)
-	DayLight.fixed = 95 * 60
 	var sky: DayLight = _find(func(node: Node) -> bool: return node is DayLight)
+	HerdHours.spread = 0.1
+	DayLight.fixed = 80 * 60
+	sky.refresh()
+	await _wait(0.6)
+	var view: DragonView = _find(func(node: Node) -> bool: return node is DragonView)
+	if view._model._player.current_animation != "yawn":
+		_fail("Nobody yawns at dusk")
+	HerdHours.spread = HerdHours.SPREAD
+	DayLight.fixed = 95 * 60
 	sky.refresh()
 	await _wait(0.3)
 	await _shot("night")

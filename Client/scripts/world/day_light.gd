@@ -3,6 +3,9 @@ extends Node3D
 ## Ngày đêm trên đảo: đổi màu nắng, trời và biển theo [SkyRules], ban đêm thắp đèn quanh công trình và các cây đèn.
 ## Chỉ để nhìn. Nền, chữ và dấu báo trên đảo không phụ thuộc ánh sáng này.
 
+## Trời vừa sang buổi khác khi người chơi đang ở đảo.
+signal turned(phase: SkyRules.Phase)
+
 const STEP: float = 2.0
 const WARM: Color = Color(1.0, 0.72, 0.36)
 const STRENGTH: float = 0.5
@@ -24,6 +27,8 @@ var _day_sea: Dictionary[StringName, Color] = {}
 var _pools: MultiMeshInstance3D
 var _glow: StandardMaterial3D
 var _places: Array[Vector3] = []
+## Buổi ở lần xem trước; -1 khi vừa mở đảo hoặc trời đang được giữ sáng.
+var _phase: int = -1
 
 
 func _init(sun: DirectionalLight3D, air: Environment, sea: ShaderMaterial) -> void:
@@ -105,6 +110,11 @@ func refresh() -> void:
 		_sea.set_shader_parameter(id, _day_sea[id] * look.sea)
 	_pools.visible = look.lamps > 0.0
 	_glow.albedo_color = Color(WARM, look.lamps * STRENGTH)
+	var phase: int = -1 if bright else SkyRules.phase(now)
+	var before: int = _phase
+	_phase = phase
+	if before >= 0 and phase >= 0 and before != phase:
+		turned.emit(phase as SkyRules.Phase)
 
 
 static func _soft_disc() -> GradientTexture2D:

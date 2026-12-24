@@ -21,6 +21,12 @@ func test_noon_is_the_scene_as_drawn_and_night_has_lamps() -> void:
 	check(MoodRules.is_night(95 * 60) and night.ambient.get_luminance() > 0.4, "blue, not black")
 
 
+func test_phases_match_the_server() -> void:
+	var from: Dictionary[int, SkyRules.Phase] = {0: SkyRules.Phase.DAY, 74: SkyRules.Phase.DAY, 75: SkyRules.Phase.DUSK, 85: SkyRules.Phase.NIGHT, 109: SkyRules.Phase.NIGHT, 110: SkyRules.Phase.DAWN, 120: SkyRules.Phase.DAY}
+	for minute: int in from:
+		equal(SkyRules.phase(minute * 60), from[minute], str(minute))
+
+
 func test_only_lanterns_glow() -> void:
 	var lit: int = 0
 	for kind: Catalog.DecorKind in Catalog.p1().decorations:

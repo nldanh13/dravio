@@ -75,6 +75,12 @@ func _ready() -> void:
 	add_child(PaceKeeper.new(_sun))
 	_light = DayLight.new(_sun, ($Environment as WorldEnvironment).environment, _terrain.sea())
 	add_child(_light)
+	var hours: HerdHours = HerdHours.new(_dragons)
+	add_child(hours)
+	_light.turned.connect(func(phase: SkyRules.Phase) -> void:
+		# Con nào buồn ngủ thì đi nằm ngay khi trời tối, không chờ lệnh kế tiếp.
+		_sync_dragons(Session.state)
+		hours.greet(phase))
 	for part: Control in [_veil, _hud, _card, _tutorial] as Array[Control]:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
