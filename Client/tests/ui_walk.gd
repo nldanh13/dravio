@@ -146,6 +146,8 @@ func _screens() -> void:
 		Router.open(id)
 		await _wait(0.2)
 		await _shot("screen_" + id)
+		if id == "settings":
+			await _settings()
 		if id == "quests":
 			# Tab đầu là Việc cần làm; dòng nhiệm vụ có thưởng phải dẫn tới đúng tab.
 			await _press(I18n.t("ui.quest.go"))
@@ -173,6 +175,24 @@ func _screens() -> void:
 		_fail("Dragging did not move the camera")
 	await _pinch()
 	await _shot("zoomed")
+
+
+## Đổi mức hình bằng cú chạm phải tới được cảnh 3D ngay.
+func _settings() -> void:
+	for tab: String in SettingsScreen.TABS:
+		await _press(I18n.t("ui.set.tab." + tab))
+		await _wait(0.1)
+		await _shot("screen_settings_" + tab)
+		if tab == "display":
+			await _press(I18n.t("ui.set.quality.low"))
+			if not is_equal_approx(get_viewport().scaling_3d_scale, PaceKeeper.STEPS[-1]):
+				_fail("Low quality did not reach the island view")
+			await _press(I18n.t("ui.set.quality.auto"))
+	await _press(I18n.t("ui.btn.view"))
+	await _wait(0.2)
+	await _shot("screen_licenses")
+	Router.back()
+	await _wait(0.1)
 
 
 ## Mở hồ sơ bằng cú chạm vào thẻ rồng. Máy chủ phải đếm lượt xem cho nhiệm vụ ngày.

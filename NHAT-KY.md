@@ -13,6 +13,14 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Cài đặt hiệu năng và giấy phép
+
+- Cài đặt chia thành năm tab: Âm thanh, Hiển thị, Trợ năng, Ngôn ngữ, Hỗ trợ (S55).
+- Tab Hiển thị có thêm chất lượng hình (Tự động, Thấp, Trung, Cao), 30 hoặc 60 khung mỗi giây, Tiết kiệm pin và Tự điều chỉnh hiệu năng. "Tự động" chọn theo bộ nhớ máy. Điện thoại mặc định 30 khung, máy tính 60.
+- Khi cảnh 3D vẽ chậm, game hạ độ phân giải của cảnh từng bậc 100, 90, 85, 75%, mỗi bậc cách nhau ít nhất 10 giây, và thử nét lại khi máy đã ổn. Chữ và nút luôn nét. Godot không đọc được nhiệt độ máy nên game dựa vào số khung thật.
+- Tab Hỗ trợ có mã người chơi để sao chép và trang giấy phép của Godot, thư viện đi kèm và hai phông chữ. Bản Android giờ mang theo giấy phép phông chữ.
+- Chưa có: thông báo đẩy, tương phản cao, chế độ mù màu, gửi báo lỗi. Điều khoản và quyền riêng tư chưa đưa vào vì bản nháp còn nhắc tới nút xóa tài khoản mà game chưa có.
+
 ## 24/12/2026 · Bố cục đảo
 
 - Lưu tới năm cách xếp cho cùng một hòn đảo rồi đổi qua lại, miễn phí, mỗi ngày đổi một lần (D03.21–26). Ô 1 và 2 có sẵn, ô 3, 4, 5 mở ở Nhà chính 10, 18 và 25. Vào từ nút "Bố cục đảo" ở màn Xây.
