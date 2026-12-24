@@ -1,5 +1,5 @@
 // Chiếu phần P1 của GameData sang data/catalog.json và data/pve.json cho client Godot,
-// cây nghiên cứu P2 cùng Học viện sang data/research.json, và quần đảo P2 sang data/world.json.
+// cây nghiên cứu P2 cùng Học viện sang data/research.json, quần đảo P2 sang data/world.json, và cốt truyện sang data/story.json.
 // P1 chỉ đọc qua resolver (manifest + SHA). Phần P2 còn khóa trong manifest nên đọc thẳng tệp nguồn,
 // như Backend/Shared/tools/generate-research.mjs. Không đổi số nào.
 //   node Client/tools/generate-catalog.mjs           kiểm tệp hiện có còn khớp
@@ -225,7 +225,28 @@ const world = {
   }),
   routes: source('world_routes.json').map(r => ({ from: r.from_id, to: r.to_id, tiles: r.distance_tiles, sea: r.terrain === 'sea' })),
 };
-for (const [name, content] of [['catalog', catalog], ['pve', pve], ['research', research], ['world', world]]) {
+// Hành trình đảo: 5 chương, 25 nhiệm vụ. Lời thoại có gói chữ riêng, còn chờ người bản ngữ duyệt tiếng Anh.
+const tale = locale('gated-story-vi-en-v1.json');
+const line = (key, original) => {
+  if (!tale.en[key] || tale.vi[key] !== original) throw Error('Story text ' + key);
+  return [tale.vi[key], tale.en[key]];
+};
+const story = {
+  _comment: catalog._comment,
+  chapters: source('story_chapters.json').map(c => {
+    const key = `story_chapters.${c.id}.`;
+    return { id: c.id, name: line(key + 'name', c.name_vi), npc: line(key + 'npc_name', c.npc_name_vi), summary: line(key + 'summary', c.summary_vi), hq: c.recommended_hq };
+  }),
+  quests: source('story_quests.json').map(q => {
+    if (!q.claim_once || !q.retroactive || q.mandatory_for_hq) throw Error('Rules of ' + q.id);
+    const said = (name, field = name) => line(`story_quests.${q.id}.${name}`, q[field + '_vi']);
+    return {
+      id: q.id, chapter: q.chapter_id, event: q.progress_event_id, threshold: q.threshold, previous: q.previous_story_quest_id ?? '', reward: reward(q.reward),
+      name: said('name'), task: said('description'), start: said('dialogue_start'), complete: said('dialogue_complete'), companion: said('dialogue_companion'),
+    };
+  }),
+};
+for (const [name, content] of [['catalog', catalog], ['pve', pve], ['research', research], ['world', world], ['story', story]]) {
   const file = new URL(`../data/${name}.json`, import.meta.url), json = JSON.stringify(content, null, 1) + '\n';
   if (process.argv.includes('--write')) writeFileSync(file, json);
   else if (readFileSync(file, 'utf8').replaceAll('\r\n', '\n') !== json) throw Error('Run node Client/tools/generate-catalog.mjs --write');

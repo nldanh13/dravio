@@ -18,7 +18,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
+        const byte StoryVersion = 18, GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
         const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
@@ -60,7 +60,8 @@ namespace Dravio.Domain.State
             byte version = kind == State ? StateVersion : Original;
             if (item is IslandState island)
             {
-                if (!island.Genome.IsDefault(island) || view && island.Genome.Enabled) version = GenomeVersion;
+                if (view && island.StoryEnabled) version = StoryVersion;
+                else if (!island.Genome.IsDefault(island) || view && island.Genome.Enabled) version = GenomeVersion;
                 else if (!island.Decor.IsDefault || view && island.Decor.Enabled) version = DecorVersion;
                 else if (island.Work.Pauses.Count != 0) version = PausesVersion;
                 else if (!island.Land.IsDefault) version = LandVersion;
@@ -98,7 +99,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= GenomeVersion);
+            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= (view ? StoryVersion : GenomeVersion));
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -370,6 +371,8 @@ namespace Dravio.Domain.State
                 });
                 s.Genome.Check(s);
             }
+            // Only a projection says that the story is open. Claimed quests are saved with the others.
+            if (_version >= StoryVersion) s.StoryEnabled = Flag(s.StoryEnabled);
         }
 
         void Builds(IslandState s)
@@ -838,6 +841,7 @@ namespace Dravio.Domain.State
             d.Roads = s.Roads;
             d.Decor = s.Decor;
             d.Genome = s.Genome;
+            d.StoryEnabled = s.StoryEnabled;
             d.Land = s.Land;
             d.ActiveCap = s.ActiveCap;
             d.HatchSlots = s.HatchSlots;

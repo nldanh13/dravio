@@ -62,6 +62,8 @@ var decor: Dictionary[String, Decoration] = {}
 var decor_kept: Dictionary[String, int] = {}
 ## Máy chủ có đang cho phân tích gen không.
 var genome_enabled: bool = false
+## Máy chủ có nhận thưởng cốt truyện hay không.
+var story_enabled: bool = false
 ## Gen đang phân tích, theo mã rồng.
 var gene_studies: Dictionary[String, GeneRules.Study] = {}
 ## Cài đặt tự cho ăn. Máy chủ chỉ gửi khi khác mặc định trong GameData.
