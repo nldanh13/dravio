@@ -14,8 +14,12 @@ internal static class P1Battle
             throw new IOException("The QA profile must be a new absolute path.");
         long now = DateTimeOffset.UtcNow.AddDays(-3).ToUnixTimeSeconds();
         using var session = new IslandSession(directory, () => now, expeditions: false, survival: false,
-            research: false, decorations: false, genetics: false, story: false, evolution: false);
+            research: false, decorations: false, genetics: false, story: false, evolution: false, achievements: false);
         var current = session.Handle(new IslandRequest());
+        var state = current.State;
+        if (state.World.Enabled || state.Core.Enabled || state.Research.Enabled || state.Decor.Enabled ||
+            state.Genome.Enabled || state.StoryEnabled || state.Evolution.Enabled || state.AchievementsEnabled)
+            throw new InvalidOperationException("P1 battle setup inherited an optional feature.");
         foreach (var step in TutorialPresenter.Steps)
         {
             var prompt = TutorialPresenter.Current(current.State, now, 15, Lang.Vi, P1Rules.Default);

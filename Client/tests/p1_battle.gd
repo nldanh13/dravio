@@ -6,6 +6,12 @@ func _pve() -> void:
 	if Session.state == null:
 		_fail("Missing island")
 		return
+	var state: IslandState = Session.state
+	if (state.research.enabled or state.world.enabled or state.core.enabled
+		or state.decor_enabled or state.genome_enabled or state.story_enabled
+		or state.evolution_enabled or state.achievements_enabled):
+		_fail("Optional feature enabled in P1 battle or replay")
+		return
 	await _wait(0.6)
 	Router.clear()
 	await _wait(0.3)

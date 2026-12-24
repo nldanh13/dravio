@@ -3,14 +3,18 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { clientRoot, runGodot, startServer } from './local-server.mjs';
+import { clientRoot, FEATURES, runGodot, startServer } from './local-server.mjs';
 
 const saves = mkdtempSync(join(tmpdir(), 'p1-battle-'));
 try {
   const home = join(saves, 'user');
   mkdirSync(home);
+  // Chỉ mô phỏng môi trường máy phát triển trong tiến trình tạo đảo thử.
+  // Bước chuẩn bị P1 phải từ chối mọi cờ kế thừa trước cả lệnh hướng dẫn đầu tiên.
+  const inherited = Object.fromEntries(FEATURES.map(name => ['DRAVIO_' + name.toUpperCase(), '1']));
   execFileSync('dotnet', ['run', '--project', resolve(clientRoot, '../Backend/QA/Playtester'),
-    '-c', 'Release', '--', 'prepare-p1-battle', join(saves, 'island')], { stdio: 'inherit' });
+    '-c', 'Release', '--', 'prepare-p1-battle', join(saves, 'island')],
+    { stdio: 'inherit', env: { ...process.env, ...inherited } });
   for (const pass of ['fight', 'replay']) {
     const server = await startServer(saves, { features: [] });
     try {
