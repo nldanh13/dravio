@@ -81,6 +81,13 @@ func _card(dragon: DragonState, state: IslandState) -> Control:
 	var title: Label = UiKit.label(dragon.display_name(I18n.locale), "HeadingLabel")
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	info.add_child(title)
+	# Tên dài được cả bề ngang; nút Cho ăn chỉ đứng cạnh hai dòng dưới.
+	var below: HBoxContainer = UiKit.row(16)
+	info.add_child(below)
+	var facts: VBoxContainer = UiKit.column(6)
+	facts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	facts.alignment = BoxContainer.ALIGNMENT_CENTER
+	below.add_child(facts)
 	var traits: HBoxContainer = UiKit.row(8)
 	traits.add_child(UiKit.image(Art.element(dragon.element), 28))
 	var stage: Label = UiKit.label("%s · %s" % [I18n.t("ui.hud.level", {"n": str(dragon.level)}), I18n.t("ui.world.away" if ExpeditionRules.is_away(dragon) else dragon.age_key())], "SoftLabel")
@@ -88,14 +95,14 @@ func _card(dragon: DragonState, state: IslandState) -> Control:
 	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stage.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	traits.add_child(stage)
-	info.add_child(traits)
+	facts.add_child(traits)
 	var active: bool = state.dragon(dragon.id) != null
-	info.add_child(BottomCard.satiety_bar(dragon) if active else UiKit.label(I18n.t("ui.dlist.chip.preserved"), "SoftLabel") as Control)
+	facts.add_child(BottomCard.satiety_bar(dragon) if active else UiKit.label(I18n.t("ui.dlist.chip.preserved"), "SoftLabel") as Control)
 	content.add_child(info)
 	if active and dragon.satiety < 100 and not ExpeditionRules.is_away(dragon):
 		var feed: Button = UiKit.button(I18n.t("ui.btn.feed"), Session.send.bind("UI_dragon_profile_feed", dragon.id, ""))
 		feed.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		content.add_child(UiKit.flexible(feed, 128))
+		below.add_child(UiKit.flexible(feed, 128))
 		feed.size_flags_horizontal = Control.SIZE_FILL
 	var card: Button = UiKit.cell(content, Router.open.bind("dragon", {"id": dragon.id}))
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL

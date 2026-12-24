@@ -17,7 +17,8 @@ func _init(window: DragonScreen, scroll: String) -> void:
 func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: IslandState) -> void:
 	var known: DragonState.Skill = SkillRules.find(dragon, _picked)
 	var def: Catalog.Skill = Catalog.p1().skill(_picked)
-	if def != null and known == null and state.item_count(def.scroll) == 0:
+	var lessons: Array[Catalog.Skill] = SkillRules.lessons(dragon, state, Session.server_now())
+	if known == null and not lessons.has(def):
 		def = null
 	if def == null:
 		_window.draw_portrait(side, dragon)
@@ -42,12 +43,12 @@ func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: 
 	list.add_child(learned)
 	list.add_child(UiKit.label(I18n.t("ui.skills.learn_title"), "HeadingLabel"))
 	var scrolls: GridContainer = _grid()
-	for skill: Catalog.Skill in SkillRules.scrolls(state):
-		if SkillRules.find(dragon, skill.id) == null:
-			scrolls.add_child(_card(skill, null))
+	for skill: Catalog.Skill in lessons:
+		var teachers: Array[DragonState] = SkillRules.teachers(dragon, skill.id, state, Session.server_now())
+		scrolls.add_child(_card(skill, null, "" if teachers.is_empty() else I18n.t("ui.skills.teacher", {"name": teachers[0].display_name(I18n.locale)})))
 	if scrolls.get_child_count() == 0:
 		scrolls.free()
-		list.add_child(UiKit.label(I18n.t("ui.skills.no_scroll"), "SoftLabel"))
+		list.add_child(UiKit.paragraph(I18n.t("ui.skills.no_scroll"), "SoftLabel"))
 	else:
 		list.add_child(scrolls)
 	main.add_child(_window.keep_scroll("skills", list))
@@ -79,15 +80,16 @@ func _slot(dragon: DragonState, slot: int, picked: DragonState.Skill) -> Control
 	return node
 
 
-func _card(def: Catalog.Skill, skill: DragonState.Skill) -> Control:
+func _card(def: Catalog.Skill, skill: DragonState.Skill, note: String = "") -> Control:
 	var line: HBoxContainer = UiKit.row(10)
 	line.add_child(_glyph(def, 48))
-	var line_two: String = I18n.t("ui.skills.kind." + def.kind)
+	var line_two: String = I18n.t("ui.skills.kind." + def.kind) if note.is_empty() else note
 	if skill != null:
 		line_two = "%s · %s" % [I18n.t("ui.skills.next", {"n": str(skill.level)}),
 			I18n.t("ui.skills.slot_number", {"n": str(skill.slot)}) if skill.slot > 0 else line_two]
-	line.add_child(UiKit.caption(I18n.name_of(def.name), UiKit.label(line_two, "SoftLabel")))
+	line.add_child(UiKit.caption(I18n.name_of(def.name), UiKit.trimmed(UiKit.label(line_two, "SoftLabel"))))
 	var node: Button = UiKit.cell(line, _pick.bind(def.id), def.id == _picked, 10)
+	node.accessibility_name = I18n.name_of(def.name)
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return node
 
@@ -112,12 +114,12 @@ func _detail(side: VBoxContainer, dragon: DragonState, state: IslandState, def: 
 		info.add_child(UiKit.paragraph(I18n.t("ui.skills.not_applied"), "ErrorLabel"))
 	side.add_child(_window.keep_scroll("skill", info))
 	if known == null:
-		_learn_actions(side, dragon, def)
+		_learn_actions(side, dragon, def, state)
 	else:
 		_known_actions(side, dragon, state, known)
 
 
-func _learn_actions(side: VBoxContainer, dragon: DragonState, def: Catalog.Skill) -> void:
+func _learn_actions(side: VBoxContainer, dragon: DragonState, def: Catalog.Skill, state: IslandState) -> void:
 	var block: String = ""
 	if dragon.skills.size() >= SkillRules.learned_max():
 		block = I18n.t("ui.skills.learn_full")
@@ -125,6 +127,12 @@ func _learn_actions(side: VBoxContainer, dragon: DragonState, def: Catalog.Skill
 		block = I18n.error_text("DRAGON_BUSY")
 	if not block.is_empty():
 		side.add_child(UiKit.paragraph(block, "ErrorLabel"))
+	var scroll: bool = state.item_count(def.scroll) > 0
+	var teachers: Array[DragonState] = SkillRules.teachers(dragon, def.id, state, Session.server_now())
+	if not teachers.is_empty():
+		_teach_action(side, dragon, def, teachers[0], state, block.is_empty(), not scroll)
+	if not scroll:
+		return
 	var learn: Button = UiKit.button(I18n.t("ui.skills.learn"), func() -> void:
 		_window.confirm(I18n.t("ui.skills.learn_title"), func(column: VBoxContainer) -> void:
 			column.add_child(UiKit.paragraph(I18n.t("ui.skills.use_scroll", {"name": I18n.name_of(def.name)}), "NumberLabel"))
@@ -134,6 +142,27 @@ func _learn_actions(side: VBoxContainer, dragon: DragonState, def: Catalog.Skill
 			I18n.t("ui.skills.learn"), Session.send.bind(SkillRules.LEARN, dragon.id, SkillRules.learn_payload(dragon, def))), "PrimaryButton")
 	learn.disabled = not block.is_empty()
 	side.add_child(UiKit.flexible(learn))
+
+
+## Nhờ một con cùng họ dạy: trả vàng, thầy không mất gì. Có cuộn trong túi thì dùng cuộn là nút chính.
+func _teach_action(side: VBoxContainer, dragon: DragonState, def: Catalog.Skill, teacher: DragonState, state: IslandState, ready: bool, main: bool) -> void:
+	var name: String = teacher.display_name(I18n.locale)
+	var cost: Dictionary[String, int] = {"gold": SkillRules.teach_price(state)}
+	var working: bool = SkillRules.busy(teacher, Session.server_now(), true)
+	if working:
+		side.add_child(UiKit.paragraph(I18n.t("ui.skills.teacher_busy", {"name": name}), "ErrorLabel"))
+	side.add_child(UiKit.amounts(cost, state))
+	var teach: Button = UiKit.button(I18n.t("ui.skills.teach", {"name": name}), func() -> void:
+		_window.confirm(I18n.t("ui.skills.learn_title"), func(column: VBoxContainer) -> void:
+			column.add_child(UiKit.paragraph(I18n.t("ui.skills.teach_ask", {"name": name, "skill": I18n.name_of(def.name)}), "NumberLabel"))
+			column.add_child(UiKit.amounts(cost, Session.state))
+			column.add_child(UiKit.paragraph(I18n.t("ui.skills.learn_note"), "SoftLabel"))
+			if SkillRules.NOT_APPLIED.has(def.effect):
+				column.add_child(UiKit.paragraph(I18n.t("ui.skills.not_applied"), "ErrorLabel")),
+			I18n.t("ui.skills.learn"), Session.send.bind(SkillRules.TEACH, dragon.id, SkillRules.teach_payload(dragon, def, teacher))),
+		"PrimaryButton" if main else "")
+	teach.disabled = not ready or working or state.balance("gold") < cost["gold"]
+	side.add_child(UiKit.flexible(teach))
 
 
 func _known_actions(side: VBoxContainer, dragon: DragonState, state: IslandState, known: DragonState.Skill) -> void:

@@ -98,7 +98,7 @@ func _refresh_builders() -> void:
 	var now: int = Session.server_now()
 	var left: int = 0
 	for job: JobState in state.jobs:
-		if job.is_construction() and job.end_at > now:
+		if job.is_construction() and job.end_at > now and not job.is_paused():
 			left = job.seconds_left(now) if left == 0 else mini(left, job.seconds_left(now))
 	if state.land_ends_at > now:
 		left = state.land_ends_at - now if left == 0 else mini(left, state.land_ends_at - now)

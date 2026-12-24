@@ -548,6 +548,7 @@ func _specialize() -> void:
 	await _help_farm(farm)
 	await _help_builders()
 	await _say_goodbye()
+	await _teach()
 	await _auto_feed()
 	await _expand()
 	Session.send(ResearchRules.START, "", "slot=0&tech=TEC_018&level=1")
@@ -777,6 +778,41 @@ func _say_goodbye() -> void:
 	Router.clear()
 
 
+## Một con học kỹ năng từ rồng cùng họ, trả vàng.
+func _teach() -> void:
+	var teacher: DragonState = Session.state.dragons[0]
+	var id: String = teacher.skills[0].id
+	for level: int in [2, 3]:
+		Session.send(SkillRules.UPGRADE, teacher.id, SkillRules.upgrade_payload(Session.state.dragon(teacher.id), SkillRules.find(Session.state.dragon(teacher.id), id)))
+		await _until(func() -> bool: return SkillRules.find(Session.state.dragon(teacher.id), id).level == level, "The skill did not reach level %d" % level)
+	var pupil: DragonState = null
+	for dragon: DragonState in Session.state.dragons:
+		if not SkillRules.teachers(dragon, id, Session.state, Session.server_now()).is_empty():
+			pupil = dragon
+	if pupil == null:
+		_fail("Nobody can learn from %s" % teacher.id)
+		return
+	var gold: int = Session.state.balance("gold")
+	var price: int = SkillRules.teach_price(Session.state)
+	Router.open("dragon", {"id": pupil.id, "tab": "skills"})
+	await _wait(0.5)
+	await _shot("teach_list")
+	await _press_named(I18n.name_of(Catalog.p1().skill(id).name))
+	await _wait(0.3)
+	await _shot("teach_pick")
+	await _press(I18n.t("ui.skills.teach", {"name": teacher.display_name(I18n.locale)}))
+	await _wait(0.3)
+	await _shot("teach_ask")
+	await _press_dialog(I18n.t("ui.skills.learn"))
+	await _until(func() -> bool: return SkillRules.find(Session.state.dragon(pupil.id), id) != null, "The dragon did not learn")
+	if Session.state.balance("gold") > gold - price or SkillRules.find(Session.state.dragon(teacher.id), id).level != 3:
+		_fail("Teaching costs %d gold and the teacher keeps the skill" % price)
+	await _wait(0.4)
+	await _shot("teach_done")
+	Router.clear()
+	await _wait(0.3)
+
+
 ## Đàn rồng tự ăn: chỉnh hai mức rồi lưu, tắt rồi bật lại.
 func _auto_feed() -> void:
 	for dragon: DragonState in Session.state.dragons:
@@ -891,6 +927,26 @@ func _help_builders() -> void:
 	await _press_named(I18n.t("ui.crew.less"))
 	await _until(func() -> bool: return Session.state.work_crews.is_empty(), "The second builder did not leave")
 	await _wait(0.2)
+	var kept: int = Session.state.construction_job(hall.id).end_at - Session.server_now()
+	await _press_named(I18n.t("ui.crew.pause"))
+	await _until(func() -> bool: return Session.state.work_pauses.has(hall.id) and Session.state.work_projects.is_empty(), "The step was not paused")
+	await _wait(0.5)
+	await _shot("crew_paused")
+	Router.open("queue")
+	await _wait(0.4)
+	await _shot("crew_paused_queue")
+	Router.clear()
+	await _wait(0.3)
+	if _find(_is_button.bind(I18n.t("ui.crew.resume"))) == null:
+		await _tap_view(IslandState.HQ)
+		await _wait(0.4)
+	await _press(I18n.t("ui.crew.resume"))
+	await _until(func() -> bool: return Session.state.work_pauses.is_empty(), "The step did not go on")
+	var again: int = Session.state.construction_job(hall.id).end_at - Session.server_now()
+	if again < kept - 3:
+		_fail("Pausing should not save time: %d became %d" % [kept, again])
+	Session.send(WorkRules.HELP, hall.id, "dragon=" + dragon.id)
+	await _until(func() -> bool: return Session.state.work_projects.has(hall.id), "The dragon did not help again")
 	Router.open("dragon", {"id": dragon.id})
 	await _wait(0.6)
 	await _press(I18n.t("ui.work.recall"))

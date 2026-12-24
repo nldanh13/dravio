@@ -17,7 +17,7 @@ const ENDPOINTS: Array[String] = [
 	"UI_building_collect", "UI_building_build", "UI_building_upgrade", TodoRules.HARVEST_ALL,
 	"UI_dragon_profile_feed", TodoRules.FEED_ALL, "UI_quest_claim",
 	HatchRules.START, HatchRules.CLAIM, BreedRules.CONFIRM, RosterRules.MOVE, RosterRules.RELEASE, RosterRules.REPRESENT, JourneyRules.ROAD, JourneyRules.TREE, RoadRules.LIFT, LandRules.EXPAND, FeedRules.SETTINGS, "visit_dragon_profile",
-	SkillRules.LEARN, SkillRules.EQUIP, SkillRules.UPGRADE,
+	SkillRules.LEARN, SkillRules.TEACH, SkillRules.EQUIP, SkillRules.UPGRADE,
 	GearRules.EQUIP, GearRules.UNEQUIP, GearRules.PRESET, GearRules.ENHANCE,
 	CraftRules.CONFIRM, BagRules.USE, MailRules.CLAIM, MailRules.CLAIM_ALL,
 	"UI_pve_resolve",

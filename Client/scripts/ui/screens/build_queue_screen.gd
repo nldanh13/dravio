@@ -15,7 +15,7 @@ func _render(state: IslandState) -> void:
 	var left: VBoxContainer = UiKit.column(10)
 	columns.add_child(UiKit.share(left, 45))
 	left.add_child(UiKit.section(I18n.t("ui.queue.working"), "%d/%d" % [state.busy_builders(), state.account.builders_owned]))
-	if state.busy_builders() == 0:
+	if not state.jobs.any(func(job: JobState) -> bool: return job.is_construction()):
 		left.add_child(UiKit.empty(UiKit.image(Art.hud("build"), 110), I18n.t("ui.queue.all_free")))
 	else:
 		var working: VBoxContainer = UiKit.column(8)
@@ -39,6 +39,15 @@ func _render(state: IslandState) -> void:
 func _working(job: JobState, state: IslandState) -> Control:
 	var bar: ProgressBar = UiKit.bar(0.0, " ")
 	var caption: Label = bar.get_child(0)
+	var pause: WorkPause = state.work_pauses.get(job.target_id)
+	if pause != null:
+		bar.value = pause.done(job)
+		caption.text = I18n.t("ui.crew.paused", {"t": I18n.countdown(pause.left)})
+		var still: HBoxContainer = _line(state.building(job.target_id), job.target_level, bar)
+		var resume: Button = UiKit.button(I18n.t("ui.crew.resume"), WorkRules.resume(job.target_id))
+		resume.disabled = state.free_builders() < 1
+		still.add_child(resume)
+		return _card(still)
 	var span: int = maxi(1, job.end_at - job.start_at)
 	count_down(job.end_at, func(left: int) -> void:
 		bar.value = 1.0 - float(left) / span

@@ -235,7 +235,8 @@ func _refresh_buildings() -> void:
 	for building: BuildingState in state.buildings:
 		var view: BuildingView = _buildings[building.id]
 		var def: Catalog.Building = Catalog.p1().building(building.type_id)
-		view.set_label(I18n.name_of(def.name) if def != null else "")
+		var label: String = I18n.name_of(def.name) if def != null else ""
+		view.set_label("%s · %s" % [label, I18n.t("ui.crew.pause")] if state.work_pauses.has(building.id) else label)
 		view.set_building(state.construction_job(building.id) != null)
 		view.set_egg(building.type_id == IslandState.NEST and state.hatch_job() != null)
 		var ready_at: int = building.reaches_at((building.buffer_cap + 1) / 2, now)

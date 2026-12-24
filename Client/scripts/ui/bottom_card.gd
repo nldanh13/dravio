@@ -92,7 +92,8 @@ func _draw_building(id: String) -> void:
 	_content.add_child(UiKit.image(Art.building(def.id), 130))
 	var info: VBoxContainer = _info(I18n.t("ui.bld.title", {"name": I18n.name_of(def.name), "n": str(building.level)}))
 	var running: JobState = state.construction_job(id)
-	if running != null and state.account.tutorial_done and state.account.builders_owned > 1 and running.seconds_left(now) > SpecRules.free_seconds(state):
+	var pause: WorkPause = state.work_pauses.get(id)
+	if running != null and pause == null and state.account.tutorial_done and state.account.builders_owned > 1 and running.seconds_left(now) > SpecRules.free_seconds(state):
 		_crew(info, id, state)
 	if state.account.tutorial_done:
 		var extras: HBoxContainer = UiKit.row()
@@ -113,7 +114,11 @@ func _draw_building(id: String) -> void:
 		_tick.start(5.0)
 	var error: String = BuildRules.upgrade_error(building, state)
 	var free_end: bool = job != null and state.account.tutorial_done and job.seconds_left(now) <= SpecRules.free_seconds(state)
-	if job != null:
+	if pause != null and job != null:
+		info.add_child(UiKit.bar(pause.done(job), I18n.t("ui.crew.paused", {"t": I18n.countdown(pause.left)})))
+		if state.free_builders() < 1:
+			info.add_child(UiKit.label(I18n.error_text("NO_BUILDER"), "ErrorLabel"))
+	elif job != null:
 		var left: int = job.seconds_left(now)
 		var span: int = maxi(1, job.end_at - job.start_at)
 		var progress: HBoxContainer = UiKit.row()
@@ -127,7 +132,7 @@ func _draw_building(id: String) -> void:
 		info.add_child(progress)
 		_tick.start(1.0)
 	# Sắp xong thì nút chính là Xong; xong rồi nâng tiếp nên chưa cần xếp hàng.
-	var line_up: bool = BuildRules.has_queue(state) and not free_end and (error == "BUSY" or error == "NO_BUILDER")
+	var line_up: bool = pause == null and BuildRules.has_queue(state) and not free_end and (error == "BUSY" or error == "NO_BUILDER")
 	if line_up:
 		_queue_info(info, building, def, state)
 	elif job != null:
@@ -146,7 +151,12 @@ func _draw_building(id: String) -> void:
 	_links(actions, def.id, state)
 	if building.is_producer() and building.buffer_at(now) > 0:
 		actions.add_child(UiKit.button(I18n.t("ui.btn.collect"), Session.send.bind(BuildRules.COLLECT, id, "")))
-	if free_end:
+	if pause != null and job != null:
+		actions.add_child(UiKit.button(I18n.t("ui.bld.cancel"), Router.open.bind("cancel_build", {"id": id})))
+		var resume: Button = UiKit.button(I18n.t("ui.crew.resume"), WorkRules.resume(id), "PrimaryButton")
+		resume.disabled = state.free_builders() < 1
+		actions.add_child(resume)
+	elif free_end:
 		actions.add_child(UiKit.button(I18n.t("ui.spec.finish"), Session.send.bind(SpecRules.FINISH, id, ""), "PrimaryButton"))
 	elif line_up:
 		var queue: Button = UiKit.button(I18n.t("ui.queue.add"), Session.send.bind(BuildRules.QUEUE, id, ""), "PrimaryButton")
@@ -168,9 +178,7 @@ func _crew(info: VBoxContainer, id: String, state: IslandState) -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var count: int = state.work_crews.get(id, 1)
 	line.add_child(UiKit.image(Art.hud("build"), 40))
-	var less: Button = UiKit.symbol_button("−", "ui.crew.less", Session.send.bind(WorkRules.CREW, id, "count=%d" % (count - 1)))
-	less.disabled = count <= 1
-	line.add_child(less)
+	line.add_child(UiKit.symbol_button("−", "ui.crew.less" if count > 1 else "ui.crew.pause", Session.send.bind(WorkRules.CREW, id, "count=%d" % (count - 1))))
 	line.add_child(UiKit.label(str(count), "HeadingLabel"))
 	var more: Button = UiKit.symbol_button("+", "ui.crew.more", Session.send.bind(WorkRules.CREW, id, "count=%d" % (count + 1)))
 	more.disabled = not WorkRules.can_join(id, state)

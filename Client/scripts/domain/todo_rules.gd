@@ -117,7 +117,7 @@ static func next_at(state: IslandState, now: int) -> int:
 		if at > now and (next == 0 or at < next):
 			next = at
 	for job: JobState in state.jobs:
-		if job.end_at > now and (next == 0 or job.end_at < next):
+		if job.end_at > now and not job.is_paused() and (next == 0 or job.end_at < next):
 			next = job.end_at
 	var clearing: int = JourneyRules.clearing_until(state)
 	if clearing > now and (next == 0 or clearing < next):

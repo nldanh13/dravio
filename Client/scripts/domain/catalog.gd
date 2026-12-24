@@ -173,6 +173,7 @@ var road_prices: Array[int] = []
 var rules: Dictionary = {}
 var _species: Dictionary[String, Species] = {}
 var _items: Dictionary[String, Item] = {}
+var skills: Array[Skill] = []
 var _skills: Dictionary[String, Skill] = {}
 var _scrolls: Dictionary[String, Skill] = {}
 var _gear: Dictionary[String, Gear] = {}
@@ -224,6 +225,7 @@ func _init() -> void:
 		_items[item.id] = item
 	for row: Dictionary in root["skills"]:
 		var skill: Skill = _read_skill(row)
+		skills.append(skill)
 		_skills[skill.id] = skill
 		_scrolls[skill.scroll] = skill
 	for row: Dictionary in root["gear"]:
