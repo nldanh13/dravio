@@ -269,6 +269,99 @@ func test_genes() -> void:
 	equal(GeneRules.error(dragon, "hp", state), "BUSY", "one at a time")
 
 
+func test_offspring_forecast() -> void:
+	var pair: Array[DragonState] = []
+	for id: String in ["a", "b"]:
+		var dragon: DragonState = DragonState.new()
+		dragon.id = id
+		dragon.species_id = "DRG_001"
+		dragon.rarity = "Common"
+		for gene: String in GeneRules.potentials():
+			dragon.known_genes[gene] = "4"
+		pair.append(dragon)
+	var a: DragonState = pair[0]
+	var b: DragonState = pair[1]
+	var ranges: Dictionary[String, PackedInt32Array] = GeneRules.child_ranges(a, b)
+	equal(ranges["hp"], PackedInt32Array([2, 6]), "around the average of both")
+	equal(GeneRules.child_ranges(a, b), ranges, "the same pair, the same answer")
+	a.known_genes["hp"] = "10"
+	b.known_genes["hp"] = "10"
+	ranges = GeneRules.child_ranges(a, b)
+	check(ranges["hp"][0] >= 6 and ranges["hp"][1] <= 10, "strong parents")
+	b.known_genes.erase("hp")
+	equal(GeneRules.child_ranges(a, b), {} as Dictionary[String, PackedInt32Array], "nothing is made up")
+	b.known_genes["hp~"] = "2-6"
+	check(GeneRules.child_ranges(a, b)["hp"][1] - GeneRules.child_ranges(a, b)["hp"][0] >= 4, "a range is enough")
+
+	a.known_genes["horn"] = "standard"
+	b.known_genes["horn"] = "variant"
+	check(GeneRules.look_odds(a, b, "horn").is_empty(), "the hidden allele is a secret")
+	a.known_genes["horn:2"] = "variant"
+	equal(GeneRules.look_odds(a, b, "horn"), {"standard": 5000, "variant": 5000} as Dictionary[String, int], "a carrier")
+	a.known_genes["base_color"] = "palette_a+palette_b"
+	b.known_genes["base_color"] = "palette_a+palette_b"
+	equal(GeneRules.look_odds(a, b, "base_color"), {"palette_a": 2500, "palette_a+palette_b": 5000, "palette_b": 2500} as Dictionary[String, int], "both colours show")
+
+
+func test_first_evolution() -> void:
+	equal(Catalog.p1().evolutions.size(), 60)
+	for i: int in range(1, 31):
+		equal(EvolutionRules.branches("DRG_%03d" % i).size(), 2)
+	var state: IslandState = IslandState.new()
+	state.account.hq_level = 5
+	var dragon: DragonState = DragonState.new()
+	dragon.id = "a"
+	dragon.species_id = "DRG_003"
+	dragon.level = 15
+	dragon.age = DragonState.Age.JUVENILE
+	state.dragons.append(dragon)
+	state.balances = {"food": 1500, "gold": 1000}
+	var assault: Catalog.Evolution = EvolutionRules.branches("DRG_003")[0]
+	var guardian: Catalog.Evolution = EvolutionRules.branches("DRG_003")[1]
+	check(not EvolutionRules.is_shown(dragon, state) and not EvolutionRules.can_start(dragon, guardian, state), "the server keeps it closed")
+	state.evolution_enabled = true
+	check(EvolutionRules.is_shown(dragon, state) and EvolutionRules.can_start(dragon, guardian, state), "ready")
+	check(not EvolutionRules.can_start(dragon, assault, state), "this species has too little attack")
+	dragon.parent_ids = ["x", "y"]
+	equal(EvolutionRules.needs(dragon, assault, state)[-1].met, EvolutionRules.Met.UNKNOWN, "a bred dragon may be better")
+	check(EvolutionRules.can_start(dragon, assault, state), "the server decides")
+	dragon.known_genes["atk~"] = "4-8"
+	equal([EvolutionRules.needs(dragon, assault, state)[-1].met, GeneRules.value_text(dragon, "atk")], [EvolutionRules.Met.YES, "4–8"], "all of the range is enough")
+	dragon.known_genes["atk~"] = "1-5"
+	equal(EvolutionRules.needs(dragon, assault, state)[-1].met, EvolutionRules.Met.UNKNOWN, "it may be enough")
+	check(GeneRules.unknown(dragon).has("atk"), "a range can still be studied")
+	dragon.known_genes["atk"] = "3"
+	check(not EvolutionRules.can_start(dragon, assault, state), "now it is known")
+	dragon.level = 14
+	check(not EvolutionRules.can_start(dragon, guardian, state), "level")
+	dragon.level = 15
+	state.balances["food"] = 1499
+	equal(EvolutionRules.reason(dragon, state), I18n.error_text("INSUFFICIENT"))
+	state.balances["food"] = 1500
+	equal(EvolutionRules.refund(), {"food": 750, "gold": 500} as Dictionary[String, int])
+	var plain: int = EvolutionRules.level_cap(dragon)
+	state.evolution = EvolutionRules.Running.new()
+	state.evolution.dragon = "a"
+	state.evolution.end_at = 100
+	check(EvolutionRules.finished(state, 99).is_empty() and EvolutionRules.finished(state, 100).size() == 1, "ready on time")
+	equal([TodoRules.next_at(state, 50), EvolutionRules.can_start(dragon, guardian, state)], [100, true], "it can wait in line")
+	var order: EvolutionRules.Running = EvolutionRules.Running.new()
+	order.dragon = dragon.id
+	state.evolution_queue.append(order)
+	equal([EvolutionRules.place_of(dragon, state), EvolutionRules.can_start(dragon, guardian, state)], [0, false], "one place in line")
+	state.research.levels["TEC_027"] = 1
+	equal(EvolutionRules.queue_capacity(state), 2)
+	state.evolution_queue.clear()
+	state.evolution = null
+	dragon.form = guardian.id
+	equal([EvolutionRules.level_cap(dragon) - plain, EvolutionRules.attempts_left(dragon)], [2, 2])
+	equal(dragon.display_name("en"), guardian.name.en)
+	dragon.nickname = "Bông"
+	equal(dragon.display_name("en"), "Bông", "a given name stays")
+	state.evolution_enabled = false
+	check(EvolutionRules.is_shown(dragon, state), "a form stays visible with the flag off")
+
+
 func test_decorations() -> void:
 	var state: IslandState = _state()
 	state.buildings.clear()

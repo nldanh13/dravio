@@ -43,6 +43,11 @@ func _ready() -> void:
 		await _expedition()
 	elif args.size() > 0 and args[0] == "specialize":
 		await _specialize()
+	elif args.size() > 0 and args[0] == "evolve":
+		await _wait(1.0)
+		Router.clear()
+		await _wait(0.3)
+		await _evolve()
 	elif args.size() > 0 and args[0] == "storm":
 		await _storm()
 	else:
@@ -554,6 +559,7 @@ func _build_queue() -> void:
 		_fail("The queue holds the wrong level")
 	await _press_named(I18n.t("ui.queue.remove"))
 	await _until(func() -> bool: return Session.state.build_orders.is_empty() and Session.state.balance("gold") >= before, "Removing did not pay back in full")
+	await _queue_new_building()
 	Session.send(BuildRules.QUEUE, last.id, "")
 	await _until(func() -> bool: return Session.state.build_orders.size() == 1, "Nothing was queued again")
 	await _wait(0.2)
@@ -562,6 +568,29 @@ func _build_queue() -> void:
 	await _wait(0.3)
 	await _shot("queue_taken")
 	Router.clear()
+
+
+## Hết thợ vẫn chọn được chỗ cho công trình mới; bỏ khỏi hàng thì đất trống lại.
+func _queue_new_building() -> void:
+	var before: int = Session.state.buildings.size()
+	Router.clear()
+	await _wait(0.3)
+	Router.open("build")
+	await _wait(0.4)
+	await _shot("queue_new_catalog")
+	await _press(I18n.t("ui.queue.add"))
+	await _wait(0.4)
+	await _press(I18n.t("ui.catalog.build"))
+	await _until(func() -> bool: return Session.state.build_orders.size() == 1, "No new building was queued")
+	await _wait(0.5)
+	await _shot("queue_new_waits")
+	if Session.state.buildings.size() != before + 1 or not BuildRules.is_waiting_new(Session.state.buildings[-1], Session.state):
+		_fail("A queued building should hold its ground")
+	await _press_named(I18n.t("ui.queue.title"))
+	await _wait(0.4)
+	await _shot("queue_new_list")
+	await _press_named(I18n.t("ui.queue.remove"))
+	await _until(func() -> bool: return Session.state.buildings.size() == before, "The ground is still taken")
 
 
 ## Đảo Nhà chính 5 đã nghiên cứu xong: chọn, đổi rồi hủy đổi chuyên môn của nông trại bằng cú chạm.
@@ -640,6 +669,7 @@ func _specialize() -> void:
 	await _auto_feed()
 	await _expand()
 	await _study()
+	await _evolve()
 	await _try_team()
 	Session.send(ResearchRules.START, "", "slot=0&tech=TEC_018&level=1")
 	await _until(func() -> bool: return not ResearchRules.slots(Session.state)[0].is_idle(), "Research did not start")
@@ -923,6 +953,109 @@ func _try_team() -> void:
 
 
 ## Phân tích một gen: chưa nghiên cứu thì bị nhắc, nghiên cứu xong thì trả thức ăn và chờ.
+func _evolve() -> void:
+	if not EvolutionRules.finished(Session.state, Session.server_now()).is_empty():
+		await _claim_form()
+		return
+	var dragon: DragonState = Session.state.dragons[0]
+	for other: DragonState in Session.state.dragons:
+		if other.level > dragon.level and other.task == null:
+			dragon = other
+	Router.open("dragon", {"id": dragon.id, "tab": "evo"})
+	await _wait(0.5)
+	await _shot("evolve_first")
+	var node: Catalog.Evolution = EvolutionRules.branches(dragon.species_id)[0]
+	if not EvolutionRules.can_start(dragon, node, Session.state):
+		if _find(_is_button.bind(I18n.t("ui.evo.start"))) != null and (_find(_is_button.bind(I18n.t("ui.evo.start"))) as Button).theme_type_variation == "PrimaryButton":
+			_fail("A dragon that is not ready must not be able to start")
+		Router.clear()
+		await _wait(0.3)
+		return
+	await _press_named(EvolutionRules.name_of(EvolutionRules.branches(dragon.species_id)[1].id))
+	await _wait(0.3)
+	await _shot("evolve_other")
+	await _press(I18n.t("ui.evo.now"))
+	await _wait(0.3)
+	await _press_named(EvolutionRules.name_of(node.id))
+	await _wait(0.3)
+	var gold: int = Session.state.balance("gold")
+	var price: int = EvolutionRules.cost()["gold"]
+	await _start_evolving(dragon.id)
+	if gold - price != Session.state.balance("gold") or absi(Session.state.evolution.end_at - Session.server_now() - EvolutionRules.seconds()) > 5:
+		_fail("The screen promised another price or time than the server took")
+	await _wait(0.3)
+	await _shot("evolve_running")
+	await _press(I18n.t("ui.evo.cancel"))
+	await _wait(0.3)
+	await _shot("evolve_cancel")
+	await _press_dialog(I18n.t("ui.evo.cancel"))
+	await _until(func() -> bool: return Session.state.evolution == null, "The evolution was not cancelled")
+	if gold - price / 2 != Session.state.balance("gold"):
+		_fail("Cancelling should give half back")
+	await _wait(0.3)
+	await _start_evolving(dragon.id)
+	for other: DragonState in Session.state.dragons:
+		var fit: Array[Catalog.Evolution] = EvolutionRules.branches(other.species_id).filter(func(way: Catalog.Evolution) -> bool: return EvolutionRules.can_start(other, way, Session.state))
+		if other.id != dragon.id and not fit.is_empty():
+			await _wait_in_line(other, fit[0])
+			break
+	Router.clear()
+	await _wait(0.3)
+
+
+## Rồng thứ hai xếp hàng, bỏ ra nhận lại đủ, rồi xếp lại.
+func _wait_in_line(dragon: DragonState, node: Catalog.Evolution) -> void:
+	Router.clear()
+	await _wait(0.3)
+	Router.open("dragon", {"id": dragon.id, "tab": "evo"})
+	await _wait(0.5)
+	await _press_named(EvolutionRules.name_of(node.id))
+	await _wait(0.3)
+	await _shot("evolve_line")
+	var gold: int = Session.state.balance("gold")
+	for again: bool in [false, true]:
+		await _press(I18n.t("ui.queue.add"))
+		await _wait(0.3)
+		await _press_dialog(I18n.t("ui.queue.add"))
+		await _until(func() -> bool: return EvolutionRules.place_of(dragon, Session.state) == 0, "The dragon is not in line")
+		await _wait(0.3)
+		if again:
+			break
+		await _shot("evolve_waiting")
+		await _press(I18n.t("ui.queue.remove"))
+		await _until(func() -> bool: return Session.state.evolution_queue.is_empty() and Session.state.balance("gold") == gold, "Leaving the line did not pay back in full")
+		await _wait(0.3)
+
+
+func _start_evolving(id: String) -> void:
+	await _press(I18n.t("ui.evo.start"))
+	await _wait(0.3)
+	await _shot("evolve_ask")
+	await _press_dialog(I18n.t("ui.evo.start"))
+	await _until(func() -> bool: return Session.state.evolution != null and Session.state.evolution.dragon == id, "The evolution did not start")
+	await _wait(0.3)
+
+
+## Hình mới nhận từ danh sách việc cần làm, rồi thấy ngay trên đảo.
+func _claim_form() -> void:
+	var id: String = EvolutionRules.finished(Session.state, Session.server_now())[0].dragon
+	if _todo_item(TodoRules.Kind.EVOLVED) == null:
+		_fail("A finished evolution should be on the to-do list")
+	Router.open("dragon", {"id": id, "tab": "evo"})
+	await _wait(0.5)
+	await _shot("evolve_ready")
+	await _press(I18n.t("ui.evo.claim"))
+	await _until(func() -> bool: return not Session.state.dragon(id).form.is_empty(), "The new form was not given")
+	await _wait(0.6)
+	await _shot("evolve_done")
+	await _press(I18n.t("ui.dprof.tab.overview"))
+	await _wait(0.3)
+	await _shot("evolve_profile")
+	Router.clear()
+	await _wait(0.5)
+	await _shot("evolve_island")
+
+
 func _study() -> void:
 	var dragon: DragonState = Session.state.dragons[0]
 	Router.open("dragon", {"id": dragon.id, "tab": "genes"})
@@ -1194,6 +1327,31 @@ func _expedition() -> void:
 	if map.view().position.distance_to(home) < 60.0:
 		_fail("Dragging did not move the map")
 	await _shot("world_dragged")
+	await _press(I18n.t("ui.world.whole"))
+	await _wait(0.4)
+	await _shot("world_whole")
+	await _press_named(I18n.t("res.food"))
+	await _wait(0.2)
+	await _shot("world_filter")
+	var sheet: Control = (_find(func(node: Node) -> bool: return node is WorldMarker) as Control).get_parent()
+	await _tap(sheet.get_global_transform() * WorldMap.place(WorldCatalog.p2().poi("POI_003").cell))
+	await _wait(0.4)
+	if map.is_overview() or not map.view().has_point(WorldMap.place(WorldCatalog.p2().poi("POI_003").cell)):
+		_fail("Tapping the overview should zoom in there")
+	for wide: bool in [true, false]:
+		var from: float = 200.0 if wide else 60.0
+		var to: float = 60.0 if wide else 200.0
+		for finger: int in 2:
+			_touch(finger, middle + Vector2(from * (finger * 2 - 1), 0), true)
+		await _wait(0.1)
+		for finger: int in 2:
+			_move(finger, middle + Vector2(from * (finger * 2 - 1), 0), middle + Vector2(to * (finger * 2 - 1), 0))
+			await _wait(0.1)
+		for finger: int in 2:
+			_touch(finger, middle + Vector2(to * (finger * 2 - 1), 0), false)
+		await _wait(0.3)
+		if map.is_overview() != wide:
+			_fail("Pinching should switch between the overview and the map")
 	await _trip("POI_001", ExpeditionRules.GATHER)
 	await _trip("POI_003", ExpeditionRules.SCOUT)
 	map = _find(func(node: Node) -> bool: return node is WorldMap)
@@ -1368,7 +1526,8 @@ func _audit(title: String) -> void:
 	var fixed: Array[Button] = []
 	for node: Node in _main.find_children("*", "Button", true, false):
 		var button: Button = node as Button
-		if not button.is_visible_in_tree():
+		# Nhìn toàn vùng thì điểm chỉ là hình, cú chạm do cả tấm bản đồ nhận.
+		if not button.is_visible_in_tree() or button is WorldMarker and (button as WorldMarker).is_far():
 			continue
 		var place: Rect2 = button.get_global_rect()
 		var name_of: String = "%s: button '%s'" % [title, button.text if not button.text.is_empty() else button.accessibility_name]

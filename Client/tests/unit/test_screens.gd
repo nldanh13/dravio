@@ -22,6 +22,7 @@ func test_screens_in_both_languages() -> void:
 		_check_screen(DragonListScreen.new(), {})
 		_check_screen(DragonListScreen.new(), {"species": "DRG_010"})
 		_check_screen(DragonScreen.new(), {"id": "DRG_P1"})
+		_check_evolution()
 		for dragon: DragonState in Session.state.dragons:
 			for tab: String in DragonScreen.TABS:
 				_check_screen(DragonScreen.new(), {"id": dragon.id, "tab": tab, "scroll": "ITM_030"})
@@ -113,12 +114,43 @@ func test_the_story_is_heard_to_the_end() -> void:
 	_close_host()
 
 
+## Bốn dáng của tab Tiến hóa: chưa đủ điều kiện hay đủ, đang chạy, tới giờ, đã xong.
+func _check_evolution() -> void:
+	var state: IslandState = Session.state
+	var dragon: DragonState = state.dragon("DRG_A4")
+	var args: Dictionary = {"id": dragon.id, "tab": "evo"}
+	var node: Catalog.Evolution = EvolutionRules.branches(dragon.species_id)[0]
+	state.evolution_enabled = true
+	_check_screen(DragonScreen.new(), args)
+	state.evolution = EvolutionRules.Running.new()
+	state.evolution.dragon = dragon.id
+	state.evolution.node = node.id
+	for left: int in [3600, 0]:
+		state.evolution.end_at = Session.server_now() + left
+		_check_screen(DragonScreen.new(), args)
+	# Rồng khác đang tiến hóa: xếp hàng được, rồi đang chờ lượt.
+	state.evolution.dragon = "DRG_A5"
+	_check_screen(DragonScreen.new(), args)
+	var order: EvolutionRules.Running = EvolutionRules.Running.new()
+	order.dragon = dragon.id
+	order.node = node.id
+	state.evolution_queue.append(order)
+	_check_screen(DragonScreen.new(), args)
+	state.evolution_queue.clear()
+	state.evolution = null
+	dragon.form = node.id
+	_check_screen(DragonScreen.new(), args)
+	dragon.form = ""
+	state.evolution_enabled = false
+
+
 func _check_every_screen() -> void:
 	for locale: String in I18n.LOCALES:
 		I18n.set_language(locale)
 		for screen: GameWindow in [BuildScreen.new(), PveScreen.new(), PvePrepScreen.new(), PveHistoryScreen.new(), SettingsScreen.new(),
 				BagScreen.new(), CodexScreen.new(), HatchScreen.new(), BreedScreen.new(), CraftScreen.new(), MailScreen.new(), DragonListScreen.new(), LeaderScreen.new()] as Array[GameWindow]:
 			_check_screen(screen, {})
+		_check_evolution()
 		for tab: String in QuestScreen.TABS:
 			var quests: QuestScreen = QuestScreen.new()
 			quests._tab = tab
@@ -229,6 +261,15 @@ func test_every_choice_can_be_picked() -> void:
 	_host.add_child(breed)
 	breed._pick("DRG_A6")
 	_check_window(breed, "forecast")
+	Session.state.genome_enabled = true
+	Session.state.research.levels["TEC_036"] = 1
+	for id: String in ["DRG_A4", "DRG_A6"]:
+		for gene: String in GeneRules.potentials():
+			Session.state.dragon(id).known_genes[gene] = "5"
+		Session.state.dragon(id).known_genes["base_color"] = "palette_a+palette_b"
+	breed.render()
+	check(_texts(breed).has("3–7") and _texts(breed).has(I18n.t("ui.breed.child_looks")), "the forecast shows ranges and looks")
+	_check_window(breed, "gene forecast")
 	breed._ask()
 	_check_window(breed, "breed dialog")
 	_close_host()

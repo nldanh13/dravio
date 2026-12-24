@@ -14,9 +14,10 @@ var _motion: Tween
 var _down: bool = false
 
 
-static func dragon(portrait: BattleState.Portrait) -> BattleActor:
+## [param form] là hình tiến hóa đang có; biên bản trận không ghi hình lúc đánh.
+static func dragon(portrait: BattleState.Portrait, form: String = "") -> BattleActor:
 	var actor: BattleActor = BattleActor.new()
-	actor._dragon = DragonModel.new(portrait.species_id, portrait.age)
+	actor._dragon = DragonModel.new(portrait.species_id, portrait.age, form)
 	actor._dragon.scale *= DRAGON_SCALE
 	actor.height = actor._dragon.height * DRAGON_SCALE
 	actor.element = portrait.element

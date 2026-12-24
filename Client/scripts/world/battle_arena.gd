@@ -31,7 +31,9 @@ func _init(replay: BattleReplay) -> void:
 	for unit: int in replay.hp.size():
 		var actor: BattleActor
 		if unit < replay.team_size:
-			actor = BattleActor.dragon(replay.battle.portraits.get(replay.battle.team[unit], BattleState.Portrait.new()))
+			var id: String = replay.battle.team[unit]
+			var dragon: DragonState = Session.state.any_dragon(id) if Session.state != null else null
+			actor = BattleActor.dragon(replay.battle.portraits.get(id, BattleState.Portrait.new()), dragon.form if dragon != null else "")
 		else:
 			var index: int = unit - replay.team_size
 			var id: String = replay.battle.enemy_id

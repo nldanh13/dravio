@@ -13,6 +13,44 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 24/12/2026 · Dự báo gen khi lai, bộ gen đầy đủ
+
+- Nghiên cứu "Dự báo gen nâng cao" có tác dụng: chọn đủ đôi thì màn Lai tạo hiện khoảng tiềm năng mà khoảng 8 trên 10 rồng con rơi vào, và tỉ lệ từng kiểu ngoại hình. Chỉ tính từ gen người chơi đã biết (D07.42); gen chưa đủ thông tin thì nói rõ là chưa đủ.
+- Nghiên cứu "Phân tích di truyền hoàn chỉnh" có tác dụng: rồng trưởng thành lộ hết bộ gen, kể cả gen ẩn. Tổng cộng 34 trên 52 nghiên cứu.
+- Màn Lai tạo: đủ đôi rồi thì danh sách rồng (không chạm được nữa) nhường chỗ cho gen của đôi đó, không phải cuộn cột hẹp bên phải. Chạm vào bố hoặc mẹ để đổi.
+
+## 24/12/2026 · Hàng chờ tiến hóa, phân tích tiềm năng
+
+- Một rồng đang tiến hóa thì rồng khác xếp hàng được: trả đủ giá lúc xếp, tới lượt tự bắt đầu kể cả lúc vắng mặt, bỏ khỏi hàng nhận lại đủ (D08-Detail §7). Hàng có 1 chỗ, hai nghiên cứu Hàng chờ tiến hóa thêm mỗi cái 1 chỗ. Rồng đang bận thì nhường lượt cho rồng sau. Rồng xong mà chưa nhận hình thì đứng riêng, không chặn hàng.
+- Nghiên cứu "Phân tích tiềm năng" có tác dụng: rồng trưởng thành lộ hết tám tiềm năng, không cần phân tích từng gen. Tổng cộng 32 trên 52 nghiên cứu.
+- Bản lưu lên phiên bản 20 khi hàng có rồng. "Xuyên kháng" vẫn khóa vì nghiên cứu đứng trước nó chưa có thiết kế tác dụng.
+
+## 24/12/2026 · Nhìn cả quần đảo
+
+- Bản đồ quần đảo có nút "Toàn vùng" (hoặc chụm hai ngón) để thấy cả 24 điểm trong một khung; chạm chỗ nào thì phóng tới chỗ đó và chọn luôn điểm gần nhất.
+- Khi nhìn toàn vùng có nút lọc theo tài nguyên và nơi có quái canh; điểm khác mờ đi. Chỉ có nút cho những loại đã khám phá, để không lộ trước.
+
+## 24/12/2026 · Xếp hàng công trình mới
+
+- Hết thợ vẫn chọn được công trình mới và chỗ đặt: nút trong danh sách đổi thành "Xếp hàng". Chỗ đất và tài nguyên được giữ sẵn, trên đảo hiện khung giàn giáo ghi "Đang chờ". Thợ rảnh thì tự xây, kể cả lúc vắng mặt. Bỏ khỏi hàng thì trả lại đất và đủ tài nguyên.
+- Dùng chung số chỗ và cờ `DRAVIO_RESEARCH` với hàng chờ nâng cấp. Bản lưu không đổi phiên bản.
+
+## 24/12/2026 · Khoảng tiềm năng từ lúc nở
+
+- Rồng lai vừa nở đã cho thấy khoảng của từng tiềm năng, ví dụ "Tấn công: 4–8" (D07-Detail §7), thay cho dấu ?. Lớn lên hoặc phân tích gen thì hiện đúng số. Máy chủ rút khoảng một lần rồi giữ nguyên, nên xem nhiều lần cũng không đoán thêm được. Màn lai tạo và điều kiện tiến hóa cũng dùng khoảng này.
+
+## 24/12/2026 · Chọn trang bị dễ hơn
+
+- Chọn một món trong tab Trang bị thì thấy ngay hơn hay kém món đang mặc bao nhiêu. Danh sách trong túi xếp một cột nên đọc được đủ tên và chỉ số. Ô chưa có món nào thì có nút "Tới PvE" để đi kiếm.
+
+## 24/12/2026 · Tiến hóa bậc một
+
+- Hồ sơ rồng có thêm tab **Tiến hóa** (S38): hai nhánh Chiến đấu và Hộ vệ cho mỗi loài, xem trước hình, điều kiện đạt hay chưa, chỉ số và trần cấp tăng thêm. Bậc này cần Nhà chính 5, rồng cấp 15 từ tuổi thiếu niên và tiềm năng đủ mức; giá 1.500 thức ăn và 1.000 vàng, bốn giờ, theo đúng GameData.
+- Mỗi lần một rồng, không tăng tốc được. Trong lúc đổi hình rồng nghỉ tại chỗ và không đói thêm. Dừng giữa chừng nhận lại một nửa và không mất lượt. Cấp, EXP, kỹ năng và kích thước giữ nguyên.
+- Chủ dự án đã duyệt làm bậc một với **hình tạm**: rồng ngả màu theo bảng màu của nhánh, thêm mào và chót đuôi, viết gọn trong `Client/scripts/world/evolved_look.gd` để thay khi có model thật. Ảnh chân dung nhỏ trong danh sách vẫn là hình loài gốc.
+- Chưa làm: bậc 2 trở lên, đổi nhánh, hoàn nguyên, thêm lượt, thành tựu tiến hóa. Tốc độ tăng theo nhánh chưa tính vì trận đánh chưa dùng tốc độ, nên màn hình cũng không hứa.
+- Cờ riêng `DRAVIO_EVOLUTION`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Tắt cờ thì rồng đang đổi hình vẫn xong và hình đã có vẫn giữ. Bản lưu lên phiên bản 19 khi có rồng đã hoặc đang tiến hóa.
+
 ## 24/12/2026 · Hành trình đảo, tách các nút biểu tượng
 
 - Cốt truyện của đảo vào game: 5 chương, 25 nhiệm vụ và lời thoại đã viết sẵn trong GameData (S27). Mở từ tab **Hành trình** của màn Nhiệm vụ. Việc làm trước khi nhận nhiệm vụ vẫn được tính, chương chưa tới chỉ gợi ý cấp Nhà chính chứ không khóa, và cốt truyện không phải điều kiện nâng Nhà chính.
@@ -32,7 +70,6 @@
 - Rồng con lai ra có tám tiềm năng riêng từ 0 tới 10, quanh mức trung bình của bố mẹ và không vượt ngân sách của độ hiếm (D07-Detail §2, §3.2). Sinh lực, tấn công, phòng thủ đổi chỉ số khi đánh; xây, sản xuất, khai thác, sức tải đổi số sao khi làm việc và thám hiểm. Tốc độ đã di truyền nhưng trận đánh chưa dùng tới. Rồng không phải rồng lai, và mọi rồng có từ trước, vẫn theo số của loài.
 - Tab Di truyền chia tiềm năng thành Chiến đấu và Công việc. Rồng trưởng thành tự lộ bốn tiềm năng chiến đấu; phần còn lại hiện dấu ? cho tới khi phân tích gen. Màn lai tạo đặt cạnh nhau tiềm năng đã biết của bố và mẹ.
 - Nghiên cứu **Phân tích gen cơ bản** mở việc phân tích một gen chưa biết (200 thức ăn nhân hệ số thời đại, 10 phút). **Phân tích phả hệ nâng cao** xem được gen ẩn của ngoại hình (gấp đôi). Mỗi rồng phân tích một gen một lúc, rồng vẫn làm việc khác bình thường.
-- Chưa làm: khoảng tiềm năng hiện lúc nở ("Tấn công: 4–8"). Trước khi trưởng thành thì tiềm năng hiện dấu ?.
 - Cờ riêng `DRAVIO_GENETICS`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Bản lưu lên phiên bản 17 khi có rồng hoặc trứng mang tiềm năng riêng.
 
 ## 24/12/2026 · Trang trí đảo
@@ -132,7 +169,7 @@
 - Khi thợ bận, thẻ công trình có nút Xếp hàng. Tài nguyên giữ sẵn lúc xếp, bỏ ra trước khi khởi công thì nhận lại đủ (D04.35). Thợ rảnh tự nhận việc đầu hàng làm được, kể cả lúc người chơi vắng mặt.
 - Hàng có 2 chỗ, thêm 3 chỗ từ ba nghiên cứu Hàng chờ xây. Bốn nghiên cứu mở thêm: ba nút đó và ô nghiên cứu thứ hai. Tổng cộng 20 trên 52.
 - Chạm dải Thợ trên đảo để xem việc đang làm, đổi thứ tự hoặc bỏ khỏi hàng. Các cấp của cùng công trình luôn theo thứ tự; bỏ một cấp thì các cấp sau của nó cũng được trả lại.
-- Đi cùng cờ `DRAVIO_RESEARCH`. Bản lưu lên phiên bản 6 chỉ khi hàng có việc. Mới xếp được nâng cấp, chưa xếp được công trình xây mới.
+- Đi cùng cờ `DRAVIO_RESEARCH`. Bản lưu lên phiên bản 6 chỉ khi hàng có việc.
 
 ## 24/12/2026 · Thêm bảy nghiên cứu có tác dụng thật
 

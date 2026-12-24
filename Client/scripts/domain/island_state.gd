@@ -64,6 +64,12 @@ var decor_kept: Dictionary[String, int] = {}
 var genome_enabled: bool = false
 ## Máy chủ có nhận thưởng cốt truyện hay không.
 var story_enabled: bool = false
+## Máy chủ có nhận bắt đầu tiến hóa hay không, và rồng đang đổi hình (null khi không có).
+var evolution_enabled: bool = false
+var evolution: EvolutionRules.Running = null
+## Chờ tới lượt tiến hóa, và đã xong nhưng chưa nhận vì phải nhường chỗ.
+var evolution_queue: Array[EvolutionRules.Running] = []
+var evolution_ready: Array[EvolutionRules.Running] = []
 ## Gen đang phân tích, theo mã rồng.
 var gene_studies: Dictionary[String, GeneRules.Study] = {}
 ## Cài đặt tự cho ăn. Máy chủ chỉ gửi khi khác mặc định trong GameData.

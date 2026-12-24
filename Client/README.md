@@ -11,7 +11,7 @@ dotnet build -c Release Backend/IslandServer
 npm ci --prefix Backend/Realtime
 node Client/tools/play-local.mjs          # chơi tiếp đảo đang có
 node Client/tools/play-local.mjs --new    # tạo đảo mới
-node Client/tools/play-local.mjs --p1     # tắt các tính năng sau P1 (Học viện, thám hiểm, bão đảo, trang trí, di truyền tiềm năng, cốt truyện)
+node Client/tools/play-local.mjs --p1     # tắt các tính năng sau P1 (Học viện, thám hiểm, bão đảo, trang trí, di truyền tiềm năng, cốt truyện, tiến hóa)
 ```
 
 Để sửa cảnh, mở `Client/project.godot` bằng Godot Editor. Bấm Play trong Editor sẽ hiện màn nhập địa chỉ và mã mời, vì máy chủ chỉ tự mở khi chạy qua `play-local.mjs`.
@@ -85,14 +85,14 @@ Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 
 ## Đã có
 
-Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, bảy chuyển động), xây, nâng, dời công trình và hủy việc đang xây, cho nhiều thợ cùng làm một việc, tạm dừng rồi làm tiếp, tự lát và gỡ đường, trang trí đảo (30 món), mở rộng đảo, giao rồng giúp sản xuất và giúp xây, đặt tên, chọn rồng đại diện và thả rồng về tự nhiên, thu hoạch, cho rồng ăn và cài đặt tự cho ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, dạy kỹ năng cho rồng cùng họ, trang bị, di truyền: tám tiềm năng, phân tích gen), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, cốt truyện (5 chương, 25 nhiệm vụ có lời thoại), Hành trình đầu tiên (mười mục tiêu, lát đường, dọn cây đổ), bụi rậm, cây và đá mọc lại để dọn lấy tài nguyên, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), Học viện, chuyên môn công trình, hàng chờ xây, xong miễn phí khi việc xây hoặc nghiên cứu gần hết giờ, bản đồ quần đảo và đoàn thám hiểm (dò đường, khai thác, đánh tập), Lõi Đảo và bão băng, hồ sơ thủ lĩnh và tiến độ thành tựu, cây phả hệ ba đời, cài đặt, tiếng Việt và tiếng Anh, nhạc ngày, đêm và trận, tiếng biển, 21 hiệu ứng âm thanh, giọng rồng riêng theo nguyên tố, loài, cỡ và tuổi, rung, bản APK, tự nối lại và gửi lại lệnh dang dở đúng một lần.
+Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng công trình và từng loài rồng (ba độ tuổi, bảy chuyển động), xây, nâng, dời công trình và hủy việc đang xây, cho nhiều thợ cùng làm một việc, tạm dừng rồi làm tiếp, tự lát và gỡ đường, trang trí đảo (30 món), mở rộng đảo, giao rồng giúp sản xuất và giúp xây, đặt tên, chọn rồng đại diện và thả rồng về tự nhiên, thu hoạch, cho rồng ăn và cài đặt tự cho ăn, đàn rồng và Khu bảo tồn, hồ sơ rồng (kỹ năng, dạy kỹ năng cho rồng cùng họ, trang bị, di truyền: tám tiềm năng, phân tích gen, tiến hóa bậc một với hình tạm), ấp trứng, lai, chế tạo, túi đồ, thư, Sách rồng, nhận nhiệm vụ, cốt truyện (5 chương, 25 nhiệm vụ có lời thoại), Hành trình đầu tiên (mười mục tiêu, lát đường, dọn cây đổ), bụi rậm, cây và đá mọc lại để dọn lấy tài nguyên, đánh PvE (bản đồ 20 ải, chuẩn bị đội, trận 3D phát lại theo nhật ký máy chủ, kết quả, lịch sử đấu), Học viện, chuyên môn công trình, hàng chờ xây, xong miễn phí khi việc xây hoặc nghiên cứu gần hết giờ, bản đồ quần đảo và đoàn thám hiểm (dò đường, khai thác, đánh tập), Lõi Đảo và bão băng, hồ sơ thủ lĩnh và tiến độ thành tựu, cây phả hệ ba đời, cài đặt, tiếng Việt và tiếng Anh, nhạc ngày, đêm và trận, tiếng biển, 21 hiệu ứng âm thanh, giọng rồng riêng theo nguyên tố, loài, cỡ và tuổi, rung, bản APK, tự nối lại và gửi lại lệnh dang dở đúng một lần.
 
 ## Chưa có
 
 - Học viện: tăng tốc, hoàn thành miễn phí và các nghiên cứu ghi "Sắp có" (máy chủ chưa áp dụng tác dụng).
 - Chuyên môn của Kho: có trong GameData nhưng chưa mở, vì chưa có gì lấy được tài nguyên của đảo nên phần bảo vệ thêm vô ích.
-- Hàng chờ xây: xếp công trình xây mới, kéo thả để đổi thứ tự (hiện dùng nút lên).
-- Quần đảo: phóng to thu nhỏ, bộ lọc, la bàn, mỏ bậc 4 trở lên, bãi góp sức, đảo bạn bè.
+- Hàng chờ xây: kéo thả để đổi thứ tự (hiện dùng nút lên).
+- Quần đảo: la bàn, mỏ bậc 4 trở lên, bãi góp sức, đảo bạn bè.
 - Nhận thưởng thành tựu, đeo danh hiệu và đổi tên thủ lĩnh: chưa có lệnh trong hợp đồng P1. Dùng xúc tác tăng trưởng.
 - Ảnh riêng cho vật phẩm, trang bị và trứng: đang vẽ bằng mã trong `scripts/ui/glyph.gd`.
 - Chế độ vương quốc (Realm) và ký gói tin phiên.

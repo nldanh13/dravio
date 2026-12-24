@@ -1511,6 +1511,18 @@
   "Thông tin cặp đã thay đổi. Kiểm tra lại dự báo.",
   "Pair details changed. Review the forecast."
  ],
+ "ui.breed.child_looks": [
+  "Ngoại hình của con",
+  "Offspring looks"
+ ],
+ "ui.breed.child_note": [
+  "Khoảng 8 trên 10 rồng con nằm trong khoảng này.",
+  "About 8 in 10 offspring fall in this range."
+ ],
+ "ui.breed.child_potentials": [
+  "Tiềm năng của con",
+  "Offspring potential"
+ ],
  "ui.breed.confirm_busy": [
   "Bố mẹ bận {t} và nghỉ {h} sau đó",
   "Parents are busy for {t}, then rest {h}"
@@ -1555,6 +1567,10 @@
   "{n} gen ngoại hình",
   "{n} appearance genes"
  ],
+ "ui.breed.looks_secret": [
+  "Còn {n} gen chưa đủ thông tin. Phân tích gen ẩn của bố mẹ để xem tỉ lệ.",
+  "{n} genes are not known well enough. Study the parents' hidden genes to see the odds."
+ ],
  "ui.breed.match": [
   "Gợi ý cặp",
   "Suggest a pair"
@@ -1582,6 +1598,10 @@
  "ui.breed.parent_b": [
   "Mẹ",
   "Dam"
+ ],
+ "ui.breed.parent_potentials": [
+  "Tiềm năng của bố · mẹ",
+  "Potential of sire · dam"
  ],
  "ui.breed.pick": [
   "Chọn rồng",
@@ -2779,6 +2799,370 @@
   "Máy chủ đang gặp sự cố. Hãy thử lại sau ít phút.",
   "The server is having a problem. Please try again in a few minutes."
  ],
+ "ui.evo.after": [
+  "Sau tiến hóa",
+  "Evolved"
+ ],
+ "ui.evo.ask": [
+  "Tiến hóa thành {name}?",
+  "Evolve into {name}?"
+ ],
+ "ui.evo.attempts": [
+  "Lượt còn {n}/{max}",
+  "Tries {n}/{max}"
+ ],
+ "ui.evo.branch.assault": [
+  "Chiến đấu",
+  "Assault"
+ ],
+ "ui.evo.branch.guardian": [
+  "Hộ vệ",
+  "Guardian"
+ ],
+ "ui.evo.cancel": [
+  "Dừng tiến hóa",
+  "Stop evolving"
+ ],
+ "ui.evo.cancel.ask": [
+  "Dừng tiến hóa của {name}?",
+  "Stop evolving {name}?"
+ ],
+ "ui.evo.cancel.back": [
+  "Nhận lại một nửa tài nguyên, không mất lượt.",
+  "Half the resources come back and no attempt is used."
+ ],
+ "ui.evo.cap": [
+  "Trần cấp",
+  "Level cap"
+ ],
+ "ui.evo.claim": [
+  "Nhận hình mới",
+  "Reveal new form"
+ ],
+ "ui.evo.frozen": [
+  "Trong lúc tiến hóa, rồng nghỉ tại chỗ và không đói thêm.",
+  "While evolving, the dragon rests in place and does not get hungrier."
+ ],
+ "ui.evo.gains": [
+  "Tăng thêm",
+  "Gains"
+ ],
+ "ui.evo.keep": [
+  "Giữ nguyên: cấp, EXP, kỹ năng, kích thước",
+  "Unchanged: level, EXP, skills, size"
+ ],
+ "ui.evo.later": [
+  "Bậc tiến hóa tiếp theo chưa mở.",
+  "The next evolution is not open yet."
+ ],
+ "ui.evo.name.EVO_001": [
+  "Rồng Gai",
+  "Thorn Dragon"
+ ],
+ "ui.evo.name.EVO_004": [
+  "Rồng Hoa",
+  "Blossom Dragon"
+ ],
+ "ui.evo.name.EVO_007": [
+  "Rồng Gai Rêu",
+  "Thornmoss Dragon"
+ ],
+ "ui.evo.name.EVO_010": [
+  "Rồng Rêu Êm",
+  "Soft Moss Dragon"
+ ],
+ "ui.evo.name.EVO_013": [
+  "Rồng Dương Xỉ Gai",
+  "Thornfern Dragon"
+ ],
+ "ui.evo.name.EVO_016": [
+  "Rồng Xỉ Cuộn",
+  "Curled Fern Dragon"
+ ],
+ "ui.evo.name.EVO_019": [
+  "Rồng Nấm Gai",
+  "Thorncap Dragon"
+ ],
+ "ui.evo.name.EVO_022": [
+  "Rồng Nấm Bông",
+  "Puffcap Dragon"
+ ],
+ "ui.evo.name.EVO_025": [
+  "Rồng Mộc Thứ",
+  "Oakspike Dragon"
+ ],
+ "ui.evo.name.EVO_028": [
+  "Rồng Rễ Hộ",
+  "Rootguard Dragon"
+ ],
+ "ui.evo.name.EVO_031": [
+  "Rồng Hỏa Nanh",
+  "Fire Fang Dragon"
+ ],
+ "ui.evo.name.EVO_034": [
+  "Rồng Hỏa Lân",
+  "Fire Scale Dragon"
+ ],
+ "ui.evo.name.EVO_037": [
+  "Rồng Vân Tiễn",
+  "Cloud Arrow Dragon"
+ ],
+ "ui.evo.name.EVO_040": [
+  "Rồng Vân Miên",
+  "Cloud Down Dragon"
+ ],
+ "ui.evo.name.EVO_043": [
+  "Rồng Lôi Nha",
+  "Thunder Fang Dragon"
+ ],
+ "ui.evo.name.EVO_046": [
+  "Rồng Lôi Giáp",
+  "Thunder Armor Dragon"
+ ],
+ "ui.evo.name.EVO_049": [
+  "Rồng Minh Tiễn",
+  "Dawn Arrow Dragon"
+ ],
+ "ui.evo.name.EVO_052": [
+  "Rồng Minh Quầng",
+  "Dawn Halo Dragon"
+ ],
+ "ui.evo.name.EVO_055": [
+  "Rồng Tịch Nha",
+  "Dusk Fang Dragon"
+ ],
+ "ui.evo.name.EVO_058": [
+  "Rồng Tịch Vân",
+  "Dusk Cloud Dragon"
+ ],
+ "ui.evo.name.EVO_061": [
+  "Rồng Thạch Nha",
+  "Stone Fang Dragon"
+ ],
+ "ui.evo.name.EVO_064": [
+  "Rồng Thạch Thuẫn",
+  "Stone Shield Dragon"
+ ],
+ "ui.evo.name.EVO_067": [
+  "Rồng Quặng Tiễn",
+  "Ore Arrow Dragon"
+ ],
+ "ui.evo.name.EVO_070": [
+  "Rồng Quặng Khiên",
+  "Ore Shield Dragon"
+ ],
+ "ui.evo.name.EVO_073": [
+  "Rồng Nham Nha",
+  "Magma Fang Dragon"
+ ],
+ "ui.evo.name.EVO_076": [
+  "Rồng Nham Thuẫn",
+  "Magma Shield Dragon"
+ ],
+ "ui.evo.name.EVO_079": [
+  "Rồng Sa Nha",
+  "Sand Fang Dragon"
+ ],
+ "ui.evo.name.EVO_082": [
+  "Rồng Sa Mạc Hộ",
+  "Desert Guard Dragon"
+ ],
+ "ui.evo.name.EVO_085": [
+  "Rồng Băng Nha",
+  "Ice Fang Dragon"
+ ],
+ "ui.evo.name.EVO_088": [
+  "Rồng Băng Thuẫn",
+  "Ice Shield Dragon"
+ ],
+ "ui.evo.name.EVO_091": [
+  "Rồng Hà Nha",
+  "River Fang Dragon"
+ ],
+ "ui.evo.name.EVO_094": [
+  "Rồng Hà Vân",
+  "River Cloud Dragon"
+ ],
+ "ui.evo.name.EVO_097": [
+  "Rồng Lốc Nha",
+  "Gale Fang Dragon"
+ ],
+ "ui.evo.name.EVO_100": [
+  "Rồng Lốc Vân",
+  "Gale Cloud Dragon"
+ ],
+ "ui.evo.name.EVO_103": [
+  "Rồng Tinh Nha",
+  "Star Fang Dragon"
+ ],
+ "ui.evo.name.EVO_106": [
+  "Rồng Tinh Quầng",
+  "Star Halo Dragon"
+ ],
+ "ui.evo.name.EVO_109": [
+  "Rồng Nguyệt Nha",
+  "Moon Fang Dragon"
+ ],
+ "ui.evo.name.EVO_112": [
+  "Rồng Nguyệt Quầng",
+  "Moon Halo Dragon"
+ ],
+ "ui.evo.name.EVO_115": [
+  "Rồng Hắc Nha",
+  "Night Fang Dragon"
+ ],
+ "ui.evo.name.EVO_118": [
+  "Rồng Hắc Vân",
+  "Night Cloud Dragon"
+ ],
+ "ui.evo.name.EVO_121": [
+  "Rồng Phong Vũ",
+  "Wind Plume Dragon"
+ ],
+ "ui.evo.name.EVO_124": [
+  "Rồng Phong Miên",
+  "Wind Down Dragon"
+ ],
+ "ui.evo.name.EVO_127": [
+  "Rồng Tuyết Tiễn",
+  "Snow Arrow Dragon"
+ ],
+ "ui.evo.name.EVO_130": [
+  "Rồng Tuyết Bông",
+  "Snow Puff Dragon"
+ ],
+ "ui.evo.name.EVO_133": [
+  "Rồng Chớp Vũ",
+  "Bolt Plume Dragon"
+ ],
+ "ui.evo.name.EVO_136": [
+  "Rồng Chớp Quầng",
+  "Bolt Halo Dragon"
+ ],
+ "ui.evo.name.EVO_139": [
+  "Rồng Nhật Vũ",
+  "Sun Plume Dragon"
+ ],
+ "ui.evo.name.EVO_142": [
+  "Rồng Nhật Quầng",
+  "Sun Halo Dragon"
+ ],
+ "ui.evo.name.EVO_145": [
+  "Rồng Sương Tiễn",
+  "Mist Arrow Dragon"
+ ],
+ "ui.evo.name.EVO_148": [
+  "Rồng Sương Bông",
+  "Mist Puff Dragon"
+ ],
+ "ui.evo.name.EVO_151": [
+  "Rồng Thủy Nha",
+  "Water Fang Dragon"
+ ],
+ "ui.evo.name.EVO_154": [
+  "Rồng Thủy Vân",
+  "Water Cloud Dragon"
+ ],
+ "ui.evo.name.EVO_157": [
+  "Rồng San Nha",
+  "Coral Fang Dragon"
+ ],
+ "ui.evo.name.EVO_160": [
+  "Rồng San Hộ",
+  "Coral Guard Dragon"
+ ],
+ "ui.evo.name.EVO_163": [
+  "Rồng Triều Nha",
+  "Tide Fang Dragon"
+ ],
+ "ui.evo.name.EVO_166": [
+  "Rồng Triều Vân",
+  "Tide Cloud Dragon"
+ ],
+ "ui.evo.name.EVO_169": [
+  "Rồng Hàn Nha",
+  "Frostsea Fang Dragon"
+ ],
+ "ui.evo.name.EVO_172": [
+  "Rồng Hàn Hộ",
+  "Frostsea Guard Dragon"
+ ],
+ "ui.evo.name.EVO_175": [
+  "Rồng Vực Nha",
+  "Abyss Fang Dragon"
+ ],
+ "ui.evo.name.EVO_178": [
+  "Rồng Vực Giáp",
+  "Abyss Armor Dragon"
+ ],
+ "ui.evo.need.age": [
+  "Từ tuổi thiếu niên",
+  "Juvenile or older"
+ ],
+ "ui.evo.need.gene": [
+  "Tiềm năng {name} từ {n}",
+  "{name} potential {n} or more"
+ ],
+ "ui.evo.need.gene_unknown": [
+  "Tiềm năng {name} từ {n} (chưa rõ)",
+  "{name} potential {n} or more (unknown)"
+ ],
+ "ui.evo.need.hq": [
+  "Nhà chính cấp {n}",
+  "Main hall level {n}"
+ ],
+ "ui.evo.need.level": [
+  "Rồng cấp {n}",
+  "Dragon level {n}"
+ ],
+ "ui.evo.needs": [
+  "Yêu cầu",
+  "Requirements"
+ ],
+ "ui.evo.no_speedup": [
+  "Không thể tăng tốc sau khi bắt đầu",
+  "Cannot be sped up once started"
+ ],
+ "ui.evo.now": [
+  "Hiện tại",
+  "Now"
+ ],
+ "ui.evo.queue_full": [
+  "Hàng chờ tiến hóa đã đủ {n} rồng.",
+  "The evolution queue already holds {n}."
+ ],
+ "ui.evo.queue_note": [
+  "Tài nguyên giữ sẵn. Tới lượt thì tự bắt đầu, kể cả lúc bạn vắng mặt. Bỏ khỏi hàng thì nhận lại đủ.",
+  "Resources are set aside. It starts by itself when its turn comes, even while you are away. Leaving the queue returns them in full."
+ ],
+ "ui.evo.queue_places": [
+  "Đang có rồng khác tiến hóa · hàng chờ {a}/{b}",
+  "Another dragon is evolving · queue {a}/{b}"
+ ],
+ "ui.evo.reached": [
+  "Đã đạt",
+  "Reached"
+ ],
+ "ui.evo.ready": [
+  "Đã sẵn sàng",
+  "Ready"
+ ],
+ "ui.evo.running": [
+  "Đang thành {name}",
+  "Becoming {name}"
+ ],
+ "ui.evo.start": [
+  "Bắt đầu",
+  "Start"
+ ],
+ "ui.evo.time": [
+  "Còn {t}",
+  "{t} left"
+ ],
+ "ui.evo.waiting": [
+  "Đang chờ, lượt thứ {n}",
+  "Waiting, number {n} in line"
+ ],
  "ui.exit.body": [
   "Việc đang chạy vẫn tiếp tục.",
   "Running jobs keep going."
@@ -3003,6 +3387,10 @@
   "đá cường hóa",
   "enhancement stones"
  ],
+ "ui.gear.stronger": [
+  "Hơn món đang mặc {n} ▲",
+  "{n} more than equipped ▲"
+ ],
  "ui.gear.title": [
   "Trang bị · {name}",
   "Gear · {name}"
@@ -3010,6 +3398,10 @@
  "ui.gear.unequip": [
   "Tháo",
   "Unequip"
+ ],
+ "ui.gear.weaker": [
+  "Kém món đang mặc {n} ▼",
+  "{n} less than equipped ▼"
  ],
  "ui.gear.worn_by": [
   "Đang mặc: {name}",
@@ -3228,8 +3620,8 @@
   "View family tree"
  ],
  "ui.gene.unknown_note": [
-  "Dấu ? là gen chưa biết. Phân tích gen để xem.",
-  "? marks an unknown gene. Study it to see the value."
+  "Khoảng số hoặc dấu ? là gen chưa biết rõ. Phân tích gen để xem đúng số.",
+  "A range or ? marks a gene that is not fully known. Study it to see the exact value."
  ],
  "ui.gene.vfx": [
   "Hiệu ứng",
@@ -3244,8 +3636,8 @@
   "Work"
  ],
  "ui.gene.young_note": [
-  "Rồng trưởng thành sẽ lộ tiềm năng chiến đấu. Muốn biết sớm thì phân tích gen.",
-  "A dragon shows its combat potential once grown. Study its genes to know sooner."
+  "Rồng trưởng thành sẽ lộ đúng số tiềm năng chiến đấu. Muốn biết sớm thì phân tích gen.",
+  "A dragon shows its exact combat potential once grown. Study its genes to know sooner."
  ],
  "ui.godot.ach.breed_eggs": [
   "Nhà gây giống",
@@ -4812,8 +5204,8 @@
   "Every builder is free."
  ],
  "ui.queue.empty": [
-  "Khi hết thợ, chọn công trình rồi bấm Xếp hàng. Thợ xong việc sẽ tự làm tiếp, kể cả lúc bạn vắng mặt.",
-  "When every builder is busy, pick a building and tap Queue. Builders carry on by themselves, even while you are away."
+  "Khi hết thợ, chọn công trình để nâng hoặc xây mới rồi bấm Xếp hàng. Thợ xong việc sẽ tự làm tiếp, kể cả lúc bạn vắng mặt.",
+  "When every builder is busy, pick an upgrade or a new building and tap Queue. Builders carry on by themselves, even while you are away."
  ],
  "ui.queue.held": [
   "Tài nguyên đã giữ sẵn. Bỏ khỏi hàng thì nhận lại đủ, kể cả các cấp sau của công trình đó.",
@@ -5427,6 +5819,10 @@
   "Tiếp theo: {name} · Cấp {n}",
   "Next: {name} · Lv {n}"
  ],
+ "ui.research.stat.advanced_gene_prediction": [
+  "Dự báo rồng con khi lai",
+  "Offspring forecast when breeding"
+ ],
  "ui.research.stat.build_queue_slots": [
   "Chỗ trong hàng chờ xây",
   "Build queue places"
@@ -5438,6 +5834,10 @@
  "ui.research.stat.building_specialization": [
   "Chuyên môn công trình",
   "Building specialization"
+ ],
+ "ui.research.stat.complete_genome_analysis": [
+  "Rồng trưởng thành lộ hết bộ gen",
+  "Grown dragons show their whole genome"
  ],
  "ui.research.stat.crystal_production": [
   "Sản lượng tinh thể",
@@ -5458,6 +5858,10 @@
  "ui.research.stat.energy_recovery": [
   "Tốc độ hồi năng lượng khi nghỉ",
   "Energy recovery at rest"
+ ],
+ "ui.research.stat.evolution_queue_slots": [
+  "Chỗ trong hàng chờ tiến hóa",
+  "Places in the evolution queue"
  ],
  "ui.research.stat.expedition_cargo": [
   "Hàng đoàn khai thác chở được",
@@ -5502,6 +5906,10 @@
  "ui.research.stat.hunger_decay": [
   "Tốc độ đói của rồng",
   "Dragon hunger rate"
+ ],
+ "ui.research.stat.potential_analysis": [
+  "Rồng trưởng thành lộ hết tiềm năng",
+  "Grown dragons show every potential"
  ],
  "ui.research.stat.production_buffer": [
   "Kho tạm của công trình",
@@ -6711,6 +7119,10 @@
   "Đảo đang ổn. Việc tiếp theo lúc {time}.",
   "All good. Next task at {time}."
  ],
+ "ui.todo.evolve": [
+  "Nhận hình mới của rồng",
+  "Reveal a dragon's new form"
+ ],
  "ui.todo.expedition": [
   "Gửi đoàn đi thám hiểm",
   "Send a team exploring"
@@ -7055,6 +7467,10 @@
   "Dự kiến mang về",
   "Expected haul"
  ],
+ "ui.world.filter_guarded": [
+  "Nơi có quái canh",
+  "Guarded places"
+ ],
  "ui.world.fixed": [
   "Đường bay và thời gian giữ nguyên sau khi gửi.",
   "Route and times are fixed once sent."
@@ -7235,6 +7651,10 @@
   "Đảo Hội Ngộ",
   "Gathering Isle"
  ],
+ "ui.world.near": [
+  "Phóng to",
+  "Zoom in"
+ ],
  "ui.world.needs_scan": [
   "Mỏ bậc {n} cần nghiên cứu {name}.",
   "Tier {n} sites need the {name} research."
@@ -7350,6 +7770,10 @@
  "ui.world.unknown_note": [
   "Gửi một rồng tới xem nơi này có gì. Tới nơi là vào bản đồ, rồng tự bay về.",
   "Send one dragon to see what is here. It goes on your map on arrival, then the dragon flies home."
+ ],
+ "ui.world.whole": [
+  "Toàn vùng",
+  "Whole map"
  ],
  "ui.world.work": [
   "Khai thác",

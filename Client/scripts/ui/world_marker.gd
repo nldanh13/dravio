@@ -53,6 +53,22 @@ func refresh(state: IslandState, chosen: bool, now: int) -> void:
 	queue_redraw()
 
 
+func is_known() -> bool:
+	return _known
+
+
+func is_far() -> bool:
+	return mouse_filter == Control.MOUSE_FILTER_IGNORE
+
+
+## Nhìn toàn vùng: thu nhỏ, bỏ tên và để cú chạm lọt xuống bản đồ.
+func set_far(far: bool, ratio: float) -> void:
+	pivot_offset = size / 2
+	scale = Vector2.ONE * (ratio if far else 1.0)
+	_name.visible = not far
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if far else Control.MOUSE_FILTER_PASS
+
+
 func _picture(state: IslandState) -> Control:
 	if _locked:
 		return Glyph.new("lock", Palette.PLANK, 34)
