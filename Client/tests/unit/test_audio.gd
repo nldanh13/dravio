@@ -34,6 +34,27 @@ func test_one_tap_makes_one_sound() -> void:
 	equal(Audio.choose([cue.HARVEST] as Array[AudioManager.Cue], last, 1100), [cue.HARVEST], "after the gap")
 
 
+func test_pause_discards_pending_and_late_effects_until_resume() -> void:
+	var hatch: AudioManager.Cue = AudioManager.Cue.HATCH
+	AudioManager.play(hatch)
+	check(AudioManager._wanted.has(hatch), "queued before pause")
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	check(AudioManager._wanted.is_empty(), "drops the pending cue")
+	# Một biên nhận tới muộn trong khung hình cuối vẫn có thể yêu cầu phát tiếng và rung.
+	var before: int = AudioManager._last_ms.get(hatch, -1)
+	var receipt: CommandReceipt = CommandReceipt.new()
+	receipt.tutorial_event = "egg_hatched"
+	AudioManager._on_receipt(receipt)
+	check(AudioManager._wanted.is_empty(), "ignores late effects in the background")
+	AudioManager._flush()
+	equal(AudioManager._last_ms.get(hatch, -1), before, "no emission or cooldown while paused")
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	check(AudioManager._wanted.is_empty(), "no replay after resume")
+	AudioManager._on_receipt(receipt)
+	check(AudioManager._wanted.has(hatch), "a new cue works immediately")
+	AudioManager.stop_effects()
+
+
 func test_island_track_follows_the_clock() -> void:
 	for hour: int in [6, 12, 17]:
 		equal(Audio.island_track(hour), "island_day", str(hour))

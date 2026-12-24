@@ -39,6 +39,7 @@ var _sea: AudioStreamPlayer
 var _streams: Dictionary[Cue, AudioStream] = {}
 var _last_ms: Dictionary[Cue, int] = {}
 var _wanted: Array[Cue] = []
+var _paused: bool = false
 var _dragon_voices: Dictionary[String, AudioStream] = {}
 ## Con rồng sẽ kêu ở cue CHIRP kế tiếp.
 var _chirp: AudioStream
@@ -81,20 +82,27 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	# Xuống nền thì dừng hẳn; quay lại không phát bù tiếng cũ (D22.34, D22.35).
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_RESUMED:
-		var paused: bool = what == NOTIFICATION_APPLICATION_PAUSED
-		_wanted.clear()
-		for voice: AudioStreamPlayer in _voices:
-			voice.stop()
+		_paused = what == NOTIFICATION_APPLICATION_PAUSED
+		stop_effects()
 		for player: AudioStreamPlayer in _players:
-			player.stream_paused = paused
+			player.stream_paused = _paused
 		if _sea != null:
-			_sea.stream_paused = paused
+			_sea.stream_paused = _paused
 
 
 # ── Hiệu ứng ────────────────────────────────────────────────────────────────
 
+## Bỏ cả yêu cầu chờ cuối khung hình để không phát tiếng hoặc rung sau khi đã dừng.
+func stop_effects() -> void:
+	_wanted.clear()
+	for voice: AudioStreamPlayer in _voices:
+		voice.stop()
+
+
 ## Gom mọi cue trong một khung hình rồi mới chọn, để một cú chạm mở bảng không kêu hai tiếng.
 func play(cue: Cue) -> void:
+	if _paused:
+		return
 	if _wanted.is_empty():
 		_flush.call_deferred()
 	if not _wanted.has(cue):

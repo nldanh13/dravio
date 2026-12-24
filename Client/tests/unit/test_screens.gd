@@ -353,6 +353,7 @@ func test_hatch_reveal_ends_with_two_buttons() -> void:
 	reveal._settle()
 	equal(_buttons(reveal).size(), 2)
 	_close_host()
+	check(not AudioManager._wanted.has(AudioManager.Cue.HATCH), "no hatch effect left for the next test or shutdown")
 
 
 func _open_host() -> void:
@@ -389,6 +390,7 @@ func _open_host() -> void:
 
 func _close_host() -> void:
 	_host.free()
+	AudioManager.stop_effects()
 	Session.state = null
 	I18n.set_language("vi")
 
