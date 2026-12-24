@@ -60,6 +60,13 @@ func _access(list: VBoxContainer) -> void:
 	list.add_child(_choice("ui.set.text_scale", sizes, str(Settings.text_scale), func(id: String) -> String: return "%d%%" % roundi(id.to_float() * 100),
 		func(id: String) -> void: Settings.set_text_scale(id.to_float()), I18n.t("ui.set.text_scale.sample")))
 	list.add_child(_switch("ui.set.reduce_motion", Settings.reduced_motion, func() -> void: Settings.reduced_motion = not Settings.reduced_motion))
+	list.add_child(_switch("ui.set.high_contrast", Settings.high_contrast, func() -> void: Settings.set_high_contrast(not Settings.high_contrast), "ui.set.high_contrast.desc"))
+	list.add_child(_switch("ui.set.colorblind", Settings.colorblind, func() -> void: Settings.colorblind = not Settings.colorblind, "ui.set.colorblind.desc"))
+	if Settings.colorblind:
+		var bars: HBoxContainer = UiKit.row(16)
+		for id: String in ["satiety", "energy", "health"]:
+			bars.add_child(UiKit.stat_bar(id, 0.7, "70%"))
+		list.add_child(bars)
 	list.add_child(_switch("ui.set.vibration", Settings.vibration, func() -> void: Settings.vibration = not Settings.vibration))
 
 

@@ -167,6 +167,7 @@ func _screens() -> void:
 			await _wait(0.6)
 			if Session.state.quests.claimed.size() != before + 1:
 				_fail("Quest reward was not claimed")
+			await _progress()
 		Router.back()
 		await _wait(0.1)
 	await _profile()
@@ -193,10 +194,50 @@ func _settings() -> void:
 			if not is_equal_approx(get_viewport().scaling_3d_scale, PaceKeeper.STEPS[-1]):
 				_fail("Low quality did not reach the island view")
 			await _press(I18n.t("ui.set.quality.auto"))
+		if tab == "access":
+			await _aids()
 	await _press(I18n.t("ui.btn.view"))
 	await _wait(0.2)
 	await _shot("screen_licenses")
 	Router.back()
+	await _wait(0.1)
+
+
+## Bật tương phản cao và chế độ mù màu bằng công tắc, xem vài màn rồi tắt lại.
+func _aids() -> void:
+	await _flip("ui.set.high_contrast", false)
+	await _flip("ui.set.colorblind", false)
+	if not Settings.high_contrast or not Settings.colorblind:
+		_fail("The aids did not switch on")
+	await _shot("aids_settings")
+	for id: String in ["quests", "dragons", "build", "leader", "bag"]:
+		Router.open(id)
+		await _wait(0.2)
+		await _shot("aids_" + id)
+		Router.back()
+		await _wait(0.1)
+	Router.clear()
+	await _wait(0.2)
+	await _shot("aids_island")
+	Router.open("settings")
+	await _wait(0.2)
+	await _press(I18n.t("ui.set.tab.access"))
+	await _wait(0.1)
+	await _flip("ui.set.high_contrast", true)
+	await _flip("ui.set.colorblind", true)
+	if Settings.high_contrast or Settings.colorblind:
+		_fail("The aids did not switch off")
+
+
+func _flip(key: String, on: bool) -> void:
+	var spoken: String = "%s: %s" % [I18n.t(key), I18n.t("ui.set.on" if on else "ui.set.off")]
+	var button: Button = _find(func(node: Node) -> bool: return node is Button and (node as Button).accessibility_name == spoken)
+	var parent: Node = button
+	while not parent is ScrollContainer:
+		parent = parent.get_parent()
+	(parent as ScrollContainer).ensure_control_visible(button)
+	await _wait(0.1)
+	await _press_named(spoken)
 	await _wait(0.1)
 
 
@@ -309,6 +350,24 @@ func _leader() -> void:
 
 
 ## Đảo vắng chủ ba ngày: kho đầy và rồng đói phải xử lý xong ngay trong danh sách, mỗi việc một chạm.
+## Từ nhiệm vụ chính sang mốc Nhà chính kế tiếp, rồi tới đúng Nhà chính trên đảo.
+func _progress() -> void:
+	await _press(I18n.t("ui.progress.open"))
+	await _wait(0.2)
+	await _shot("screen_progress")
+	if Router.current() != "progress":
+		_fail("The next milestone did not open")
+		return
+	await _press(I18n.t("ui.progress.go_hq"))
+	await _wait(0.6)
+	await _shot("progress_hq")
+	if not Router.current().is_empty():
+		_fail("Going to the Main Hall left a window open")
+	(_find(func(node: Node) -> bool: return node is BottomCard) as BottomCard).close()
+	Router.open("quests")
+	await _wait(0.1)
+
+
 func _todo() -> void:
 	await _shot("todo_island")
 	await _welcome()

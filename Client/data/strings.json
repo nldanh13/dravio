@@ -5895,9 +5895,25 @@
   "Công trình mới: {name}",
   "New building: {name}"
  ],
+ "ui.progress.u.decor": [
+  "{n} món trang trí mới",
+  "{n} new decorations"
+ ],
+ "ui.progress.u.door": [
+  "Nút {name} trên đảo",
+  "{name} button on the island"
+ ],
+ "ui.progress.u.evolution": [
+  "Rồng có thể tiến hóa",
+  "Dragons can evolve"
+ ],
  "ui.progress.u.expansion": [
   "Mở rộng đảo {n} × {n}",
   "Island expansion {n} × {n}"
+ ],
+ "ui.progress.u.layout": [
+  "Thêm một ô bố cục đảo",
+  "One more island layout"
  ],
  "ui.progress.u.level_cap": [
   "Công trình khác lên tối đa cấp {n}",
@@ -5907,13 +5923,29 @@
   "Sức chứa sở hữu {a} → {b}",
   "Dragon capacity {a} → {b}"
  ],
+ "ui.progress.u.places": [
+  "{n} nơi mới trên quần đảo",
+  "{n} new places in the archipelago"
+ ],
  "ui.progress.u.pve": [
   "Màn PvE {name}",
   "PvE stage {name}"
  ],
+ "ui.progress.u.recipes": [
+  "{n} công thức chế tạo mới",
+  "{n} new crafting recipes"
+ ],
+ "ui.progress.u.research": [
+  "{n} nghiên cứu mới",
+  "{n} new research topics"
+ ],
  "ui.progress.u.second": [
   "Thêm 1 {name}",
   "One more {name}"
+ ],
+ "ui.progress.u.slots": [
+  "Đoàn khai thác cùng lúc {a} → {b}",
+  "Gathering trips at once {a} → {b}"
  ],
  "ui.progress.unlocks": [
   "Mở khóa ở cấp {n}",
@@ -7156,8 +7188,8 @@
   "Colorblind mode"
  ],
  "ui.set.colorblind.desc": [
-  "Thêm hoa văn vào nhãn nguyên tố và thanh",
-  "Adds patterns to element chips and bars"
+  "Thêm hoa văn cho thanh no, năng lượng và sức khỏe",
+  "Adds patterns to the fullness, energy and health bars"
  ],
  "ui.set.community": [
   "Cộng đồng",
@@ -7194,6 +7226,10 @@
  "ui.set.high_contrast": [
   "Tương phản cao",
   "High contrast"
+ ],
+ "ui.set.high_contrast.desc": [
+  "Chữ đậm hơn, nút và thẻ có viền rõ",
+  "Darker text, clear outlines on buttons and cards"
  ],
  "ui.set.lang": [
   "Ngôn ngữ",

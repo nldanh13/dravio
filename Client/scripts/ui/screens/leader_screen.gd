@@ -75,7 +75,10 @@ func _profile(state: IslandState) -> void:
 	var friend: DragonState = state.dragon(RosterRules.representative(state))
 	if friend != null:
 		facts.add_child(UiKit.fact(I18n.t("ui.represent.chip"), friend.display_name(I18n.locale)))
-	facts.add_child(UiKit.fact(I18n.t("ui.leader.stat.hq"), I18n.t("ui.hud.level", {"n": str(account.hq_level)})))
+	var hall: HBoxContainer = UiKit.fact(I18n.t("ui.leader.stat.hq"), I18n.t("ui.hud.level", {"n": str(account.hq_level)}))
+	if account.tutorial_done:
+		hall.add_child(UiKit.button(I18n.t("ui.progress.open"), Router.open.bind("progress")))
+	facts.add_child(hall)
 	facts.add_child(UiKit.fact(I18n.t("ui.leader.stat.codex"), "%d/%d" % [CodexRules.opened_count(state), Catalog.p1().species_list.size()]))
 	if account.created_at > 0:
 		var days: int = maxi(0, Session.server_now() - account.created_at) / 86400 + 1
