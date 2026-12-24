@@ -280,6 +280,151 @@ internal static class ResearchTests
         Console.WriteLine("PASS build queue");
     }
 
+    // D04.31–33 and D04-Detail §3.1.
+    internal static void Specialize(string root)
+    {
+        long now = 1800000000;
+        string directory = Path.Combine(root, "Chuyên môn");
+        IslandSession session = null;
+        IslandReply reply = null;
+        void Reopen(bool enabled = true)
+        {
+            session?.Dispose();
+            session = new IslandSession(directory, () => now, expeditions: false, survival: false, research: enabled);
+            reply = session.Handle(new IslandRequest());
+        }
+        void At(long time) { now = time; reply = session.Handle(new IslandRequest()); }
+        void Send(string endpoint, string target, string payload = null, string error = null)
+        {
+            reply = session.Handle(new IslandRequest
+            {
+                Id = Guid.NewGuid().ToString("N"), Uid = reply.State.Account.Uid, Sequence = reply.Sequence + 1,
+                Endpoint = endpoint, Target = target, Payload = payload
+            });
+            Require(reply.Receipt.ErrorCode == error, $"{endpoint} {target} {payload}: expected {error ?? "success"}, got {reply.Receipt.ErrorCode}");
+        }
+        void Pick(string target, string spec, string error = null) => Send(Specializations.Endpoint, target, "spec=" + spec, error);
+        long Total() => reply.State.Balances.Values.Sum();
+        BuildingState Of(string type) => reply.State.Buildings.First(b => b.TypeId == type);
+
+        try
+        {
+            Reopen();
+            Grow(reply.State);
+            var s = reply.State;
+            string F = Of("BLD_004").Id, H = Of(BuildingCatalog.Hq).Id;
+            s.Account.HqLevel = 5;
+            s.Building(H).Level = 5;
+            Pick(F, "BLD_004_output", "FEATURE_LOCKED"); // the node comes first
+            s.Research.Levels["TEC_014"] = 1;
+            Pick("nowhere", "BLD_004_output", "NOT_OWNED");
+            Pick(F, "BLD_005_output", "TARGET_INVALID");
+            Pick(F, "nothing", "TARGET_INVALID");
+            Pick(H, "BLD_004_output", "TARGET_INVALID");
+            Send(Specializations.CancelEndpoint, F, error: "NOT_READY");
+
+            // The first choice is free, works now, and leaves the buffer as it was.
+            At(now + 3600);
+            long plain = Of("BLD_004").RatePerHourMilli, cap = Of("BLD_004").BufferCap, made = BuildingPresenter.BufferNow(Of("BLD_004"), now), before = Total();
+            Pick(F, "BLD_004_output");
+            Require(Total() == before && Of("BLD_004").RatePerHourMilli == plain * 115 / 100 &&
+                BuildingPresenter.BufferNow(Of("BLD_004"), now) == made, "first choice");
+            Pick(F, "BLD_004_output", "TARGET_INVALID");
+            Require(View(reply).Specs.Items[F].Id == "BLD_004_output", "reaches the player");
+
+            // A change is paid, takes two hours and the old one works until the last second.
+            long price = Specializations.ChangeCost(Of("BLD_004")).Sum(c => c.amount);
+            long full = BuildingCatalog.P1.Get("BLD_004").Level(Of("BLD_004").Level + 1).CostEachStep.Sum(c => c.amount);
+            Require(price * 5 >= full && price * 5 < full + 25, "a fifth of the upgrade price");
+            Pick(F, "BLD_004_buffer");
+            Require(Total() == before - price && Of("BLD_004").RatePerHourMilli == plain * 115 / 100, "paid, old one stays");
+            Pick(F, "BLD_004_buffer", "BUSY");
+            Send(Specializations.CancelEndpoint, F);
+            Require(Total() >= before - price + price / 2 - 4 && Total() <= before - price + price / 2 && s.Specs.Items[F].NextId == null, "half back");
+            Send(BuildingPresenter.CollectEndpoint, F);
+            before = Total();
+            Pick(F, "BLD_004_buffer");
+            byte[] save = IslandSnapshotCodec.Encode(s);
+            Require(save[4] == 7 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v7");
+            long end = s.Specs.Items[F].EndAt;
+            Require(end == now + 7200, "two hours");
+            // Away across the end, feature switched off: old rate until the end, plain rate after it.
+            now = end + 3600;
+            Reopen(false);
+            long expected = (plain * 115 / 100 * 2 + plain) / 1000;
+            Require(reply.State.Specs.Items[F].Id == "BLD_004_buffer" && Of("BLD_004").RatePerHourMilli == plain &&
+                Of("BLD_004").BufferCap == cap + plain * 4 / 1000 &&
+                Math.Abs(BuildingPresenter.BufferNow(Of("BLD_004"), now) - expected) <= 1, "change while away");
+            Pick(F, "BLD_004_output", "FEATURE_LOCKED");
+
+            // The second tier opens the moment the main hall reaches era IV, not later and not earlier.
+            Reopen();
+            s = reply.State;
+            foreach (var (res, _) in BuildingCatalog.P1.Get(BuildingCatalog.Hq).Level(18).CostEachStep) s.Balances[res] = 100000000;
+            s.Balances["gold"] = s.Balances["wood"] = s.Balances["stone"] = s.Balances["food"] = 100000000;
+            Of(BuildingCatalog.Hq).Level = s.Account.HqLevel = 17;
+            var gold = Of("BLD_005");
+            Pick(gold.Id, "BLD_005_output");
+            plain = gold.RatePerHourMilli * 100 / 115;
+            Send(BuildingPresenter.CollectEndpoint, gold.Id);
+            Send(BuildingPresenter.UpgradeEndpoint, H);
+            long done = s.BuildJobOn(H).EndAt;
+            gold.LastSettledAt = done - 3600; // keep the buffer below its limit over the long build
+            At(done + 3600);
+            Require(reply.State.Account.HqLevel == 18 && Of("BLD_005").RatePerHourMilli is var second &&
+                Math.Abs(second - plain * 125 / 100) <= 2, "second tier");
+            Require(Math.Abs(BuildingPresenter.BufferNow(Of("BLD_005"), now) - plain * 240 / 100 / 1000) <= 2, "one hour at each rate");
+
+            // Nest and academy.
+            string N = Of("BLD_003").Id;
+            int eggs = BreedPresenter.EggCap(reply.State);
+            Pick(N, "BLD_003_egg_storage");
+            Require(BreedPresenter.EggCap(reply.State) == Math.Min(SpeciesCatalog.EggSlotsMax, eggs + 8), "egg storage");
+            var node = ResearchCatalog.P2.Get("TEC_013");
+            Require(ResearchState.TimeCut(node, 1, 5, 5) == 5 && ResearchState.TimeCut(node, 25, 10, 10) == 70, "academy cut stays under its limit");
+
+            // Free finish: refused above the limit, then settles at once and frees the builder for the queue.
+            Send(FreeFinish.BuildEndpoint, F, error: "JOB_FINISHED");
+            Send(BuildingPresenter.UpgradeEndpoint, H);
+            var job = reply.State.BuildJobOn(H);
+            Send(FreeFinish.BuildEndpoint, H, error: "NOT_READY");
+            At(job.EndAt - FreeFinish.Seconds(18) - 1);
+            Send(FreeFinish.BuildEndpoint, H, error: "NOT_READY");
+            At(now + 1);
+            before = Total();
+            Send(FreeFinish.BuildEndpoint, H);
+            Require(reply.State.Account.HqLevel == 19 && reply.State.BuildJobOn(H) == null && Total() == before, "free finish");
+            Send(FreeFinish.BuildEndpoint, H, error: "JOB_FINISHED");
+
+            reply.State.Account.BuildersOwned = 1;
+            Of("BLD_004").Level = 1;
+            Send(BuildingPresenter.UpgradeEndpoint, F);
+            Send(BuildQueue.QueueEndpoint, H);
+            Send(FreeFinish.BuildEndpoint, F);
+            Require(Of("BLD_004").Level == 2 && reply.State.BuildJobOn(H) != null && reply.State.Builds.Orders.Count == 0, "queue goes on");
+            Require(Of("BLD_004").BufferCap > BuildingCatalog.P1.Get("BLD_004").Level(2).Capacity, "a new level keeps its specialization");
+
+            // Research has the same limit, longer with the academy's own specialization.
+            reply.State.Buildings.Add(new BuildingState { Id = "academy", TypeId = ResearchCatalog.AcademyType, Level = 1, X = 0, Y = 0 });
+            foreach (var (id, level) in ResearchCatalog.P2.Get("TEC_013").Prerequisites) reply.State.Research.Levels[id] = level;
+            Pick("academy", "BLD_009_free_finish");
+            Require(ResearchState.FreeSeconds(reply.State) == 1200 + 600, "longer limit");
+            Send(ResearchState.FinishEndpoint, null, "slot=0", "JOB_FINISHED");
+            reply.State.Balances["crystal"] = 100000000;
+            Send(ResearchState.StartEndpoint, null, "slot=0&tech=TEC_013&level=1");
+            var slot = reply.State.Research.Slots[0];
+            if (slot.EndAt - now > 1800)
+            {
+                Send(ResearchState.FinishEndpoint, null, "slot=0", "NOT_READY");
+                At(slot.EndAt - 1800);
+            }
+            Send(ResearchState.FinishEndpoint, null, "slot=0");
+            Require(reply.State.Research.LevelOf("TEC_013") == 1 && slot.TechId == null, "research finished for free");
+        }
+        finally { session?.Dispose(); }
+        Console.WriteLine("PASS specialization and free finish");
+    }
+
     static void Catalog()
     {
         var all = ResearchCatalog.P2.All;
@@ -287,7 +432,7 @@ internal static class ResearchTests
         var playable = all.Where(t => t.Playable).Select(t => t.Id).ToHashSet();
         Require(playable.SetEquals(new[] { "TEC_001", "TEC_002", "TEC_003", "TEC_004", "TEC_008", "TEC_009", "TEC_013", "TEC_022", "TEC_050",
             "TEC_005", "TEC_007", "TEC_012", "TEC_016", "TEC_018", "TEC_028", "TEC_037",
-            "TEC_015", "TEC_023", "TEC_051", "TEC_052" }),
+            "TEC_015", "TEC_023", "TEC_051", "TEC_052", "TEC_014" }),
             "nodes that change the game: " + string.Join(", ", playable));
         Require(!BuildingCatalog.P1.All.Any(d => d.TypeId == ResearchCatalog.AcademyType), "P1 building list is unchanged");
         // D12-Detail §3.2 example: 76.8 minutes, academy 9, older era = 66% off.

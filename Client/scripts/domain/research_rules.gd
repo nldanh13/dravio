@@ -6,6 +6,7 @@ const START: String = "research.start"
 const QUEUE: String = "research.queue"
 const CANCEL: String = "research.cancel"
 const UNQUEUE: String = "research.unqueue"
+const FINISH: String = "research.finish"
 const SLOT_LIMIT: int = 2
 ## Nhà chính tối thiểu của từng thời đại.
 const ERA_HQ: Array[int] = [1, 5, 10, 18, 25]
@@ -55,7 +56,7 @@ static func build_seconds(seconds: int, state: IslandState) -> int:
 
 ## Trứng đã vào ổ giữ nguyên giờ nở lúc bắt đầu.
 static func hatch_seconds(seconds: int, state: IslandState) -> int:
-	var speed: int = total("hatch_speed", state)
+	var speed: int = total("hatch_speed", state) + SpecRules.value_of(IslandState.NEST, "hatch_speed_pct", state)
 	return seconds if speed == 0 else (seconds * 100 + 99 + speed) / (100 + speed)
 
 
@@ -76,12 +77,18 @@ static func slots(state: IslandState) -> Array[ResearchState.Slot]:
 	return out
 
 
-## Phần trăm thời gian được giảm nhờ cấp Học viện và nhờ nút thuộc thời đại cũ hơn.
+## Thời đại của đảo, 1–5.
+static func era(state: IslandState) -> int:
+	var out: int = 1
+	while out < ERA_HQ.size() and state.account.hq_level >= ERA_HQ[out]:
+		out += 1
+	return out
+
+
+## Phần trăm thời gian được giảm nhờ cấp và chuyên môn của Học viện, và nhờ nút thuộc thời đại cũ hơn.
 static func time_cut(tech: ResearchCatalog.Tech, state: IslandState) -> int:
-	var era: int = 1
-	while era < ERA_HQ.size() and state.account.hq_level >= ERA_HQ[era]:
-		era += 1
-	return mini(70, mini(30, 2 * maxi(0, academy_level(state) - 1)) + (50 if tech.era < era else 0))
+	return mini(70, mini(30, 2 * maxi(0, academy_level(state) - 1)) + (50 if tech.era < era(state) else 0) +
+		SpecRules.value_of(ResearchCatalog.ACADEMY, "research_duration_reduction_pct", state))
 
 
 static func seconds(tech: ResearchCatalog.Tech, level: int, state: IslandState) -> int:
@@ -189,6 +196,7 @@ static func effect_text(stat: String, value: int) -> String:
 	match stat:
 		"production_buffer": return I18n.t("ui.research.hours", {"n": str(value / 3600)})
 		"hatch_slots", "build_queue_slots", "research_slots": return "+%d" % value
+		"building_specialization": return I18n.t("ui.research.unlocks" if value > 0 else "ui.research.locked")
 		"hunger_decay": return "−%d%%" % value if value > 0 else "0%"
 		_: return "+%d%%" % value
 

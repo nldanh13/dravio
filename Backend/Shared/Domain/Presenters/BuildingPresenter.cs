@@ -284,7 +284,7 @@ namespace Dravio.Domain.Presenters
             if (b.TypeId == "BLD_003")
             {
                 vm.InfoLines.Add(Loc.Format("ui.bld.nest_active", lang, ("a", s.Dragons.Count.ToString()), ("b", s.ActiveCap.ToString())));
-                vm.InfoLines.Add(Loc.Format("ui.hatch.storage", lang, ("c", s.StoredEggs.ToString()), ("d", SpeciesCatalog.EggCap(s.NestLevel).ToString())));
+                vm.InfoLines.Add(Loc.Format("ui.hatch.storage", lang, ("c", s.StoredEggs.ToString()), ("d", BreedPresenter.EggCap(s).ToString())));
                 vm.Hatch = new ActionVM { UxId = "bld.info.hatch", LabelText = Loc.Get("ui.hatch.title", lang), Target = "hatch" };
             }
             if (b.Level > 0 && P1Rules.Default.Craft.All.Exists(r => r.Station == b.TypeId))

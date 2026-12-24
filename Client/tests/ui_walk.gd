@@ -41,6 +41,8 @@ func _ready() -> void:
 		await _research()
 	elif args.size() > 0 and args[0] == "expedition":
 		await _expedition()
+	elif args.size() > 0 and args[0] == "specialize":
+		await _specialize()
 	elif args.size() > 0 and args[0] == "storm":
 		await _storm()
 	else:
@@ -303,10 +305,11 @@ static func _todo_item(kind: TodoRules.Kind) -> TodoRules.Item:
 	return null
 
 
-## Nâng nông trại, xếp cấp kế vào hàng chờ rồi bỏ ra và nhận lại đủ.
+## Nâng nông trại và tổ cho hết thợ, xếp trại gỗ, bỏ ra và nhận lại đủ,
+## rồi xếp lại và bấm Xong ngay: thợ vừa rảnh phải tự làm việc đang chờ.
 func _build_queue() -> void:
 	var farm: BuildingState = Session.state.building_of_type("BLD_004")
-	var hall: BuildingState = Session.state.building_of_type(IslandState.HQ)
+	var last: BuildingState = Session.state.building_of_type("BLD_005")
 	# Nông trại đang đầy: cú chạm đầu là thu hoạch, cú sau mới mở thẻ.
 	await _tap_view("BLD_004")
 	await _wait(1.0)
@@ -314,9 +317,23 @@ func _build_queue() -> void:
 	await _wait(0.3)
 	await _press(I18n.t("ui.btn.upgrade"))
 	await _until(func() -> bool: return Session.state.construction_job(farm.id) != null, "The farm upgrade did not start")
-	var before: int = Session.state.balance("gold")
 	await _wait(0.3)
+	await _shot("finish_card")
+	if _find(_is_button.bind(I18n.t("ui.spec.finish"))) == null:
+		_fail("An upgrade this short should end for free")
+	for building: BuildingState in Session.state.buildings:
+		if Session.state.free_builders() > 0 and building.id != last.id and BuildRules.upgrade_error(building, Session.state).is_empty():
+			Session.send(BuildRules.UPGRADE, building.id, "")
+			await _until(func() -> bool: return not Session.is_busy(), "Upgrade was not answered")
+	if Session.state.free_builders() > 0:
+		_fail("Some builder is still free")
+	await _tap_view("BLD_005")
+	await _wait(1.0)
+	if _find(_is_button.bind(I18n.t("ui.queue.add"))) == null:
+		await _tap_view("BLD_005")
+		await _wait(0.4)
 	await _shot("queue_card")
+	var before: int = Session.state.balance("gold")
 	await _press(I18n.t("ui.queue.add"))
 	await _until(func() -> bool: return Session.state.build_orders.size() == 1, "Nothing was queued")
 	if Session.state.balance("gold") >= before:
@@ -324,10 +341,83 @@ func _build_queue() -> void:
 	await _press_named(I18n.t("ui.queue.title"))
 	await _wait(0.4)
 	await _shot("queue_list")
-	if Session.state.build_orders[0].building_id != farm.id or BuildRules.queue_level(hall, Session.state) != hall.level + 1:
+	if Session.state.build_orders[0].building_id != last.id or BuildRules.queue_level(farm, Session.state) != farm.level + 2:
 		_fail("The queue holds the wrong level")
 	await _press_named(I18n.t("ui.queue.remove"))
 	await _until(func() -> bool: return Session.state.build_orders.is_empty() and Session.state.balance("gold") >= before, "Removing did not pay back in full")
+	Session.send(BuildRules.QUEUE, last.id, "")
+	await _until(func() -> bool: return Session.state.build_orders.size() == 1, "Nothing was queued again")
+	await _wait(0.2)
+	await _press(I18n.t("ui.spec.finish"))
+	await _until(func() -> bool: return Session.state.construction_job(last.id) != null and Session.state.build_orders.is_empty(), "The freed builder did not take the queued level")
+	await _wait(0.3)
+	await _shot("queue_taken")
+	Router.clear()
+
+
+## Đảo Nhà chính 5 đã nghiên cứu xong: chọn, đổi rồi hủy đổi chuyên môn của nông trại bằng cú chạm.
+func _specialize() -> void:
+	await _wait(1.0)
+	Router.clear()
+	await _wait(0.3)
+	if Session.state.research.level_of("TEC_014") == 0:
+		_fail("The island is not ready: hall %d, %s" % [Session.state.account.hq_level, Session.state.balances])
+		return
+	var farm: BuildingState = Session.state.building_of_type("BLD_004")
+	var rate: int = farm.rate_per_hour_milli
+	await _tap_view("BLD_004")
+	await _wait(1.0)
+	await _tap_view("BLD_004")
+	await _wait(0.4)
+	await _shot("spec_card")
+	await _press(I18n.t("ui.spec.pick"))
+	await _wait(0.4)
+	await _shot("spec_first")
+	await _press(I18n.t("ui.spec.choose", {"name": SpecRules.name_of("BLD_004_output")}))
+	await _wait(0.3)
+	await _shot("spec_ask")
+	await _press_dialog(I18n.t("ui.spec.confirm"))
+	await _until(func() -> bool: return SpecRules.current(farm.id, Session.state) == "BLD_004_output", "The first choice did not work at once")
+	if Session.state.building(farm.id).rate_per_hour_milli * 105 != rate * 120:
+		_fail("15% should add to the 5% of research")
+	await _wait(0.3)
+	await _shot("spec_used")
+	var before: int = Session.state.balance("gold")
+	var price: int = SpecRules.price(Session.state.building(farm.id), Session.state)["gold"]
+	await _press(I18n.t("ui.spec.change", {"name": SpecRules.name_of("BLD_004_buffer")}))
+	await _wait(0.3)
+	await _shot("spec_change")
+	await _press_dialog(I18n.t("ui.spec.confirm"))
+	await _until(func() -> bool: return Session.state.specs[farm.id].next_id == "BLD_004_buffer", "The change did not start")
+	var item: BuildingSpec = Session.state.specs[farm.id]
+	if Session.state.balance("gold") != before - price or item.end_at - item.start_at != SpecRules.change_seconds(Session.state):
+		_fail("The screen promised another price or time than the server took")
+	await _wait(0.3)
+	await _shot("spec_changing")
+	await _press(I18n.t("ui.spec.cancel"))
+	await _wait(0.3)
+	await _shot("spec_cancel")
+	await _press_dialog(I18n.t("ui.spec.cancel"))
+	await _until(func() -> bool: return Session.state.specs[farm.id].next_id.is_empty(), "The change was not cancelled")
+	if Session.state.balance("gold") != before - price + price / 2:
+		_fail("Cancelling should give half back")
+	Router.clear()
+	await _wait(0.4)
+	await _tap_view("BLD_003")
+	await _wait(0.4)
+	await _shot("spec_nest")
+	Session.send(ResearchRules.START, "", "slot=0&tech=TEC_018&level=1")
+	await _until(func() -> bool: return not ResearchRules.slots(Session.state)[0].is_idle(), "Research did not start")
+	before = Session.state.balance("gold")
+	Router.open("research")
+	await _wait(0.4)
+	await _press(I18n.t("ui.btn.cancel"))
+	await _wait(0.3)
+	await _shot("research_cancel")
+	await _press_dialog(I18n.t("ui.research.cancel_confirm"))
+	await _until(func() -> bool: return ResearchRules.slots(Session.state)[0].is_idle(), "The research was not cancelled")
+	if Session.state.balance("gold") != before + ResearchCatalog.p2().tech("TEC_018").levels[0].cost["gold"] / 2:
+		_fail("Cancelling should give half back")
 	Router.clear()
 
 
@@ -383,13 +473,10 @@ func _research() -> void:
 	await _press(I18n.t("ui.research.tab.totals"))
 	await _wait(0.2)
 	await _shot("research_totals")
-	await _press(I18n.t("ui.btn.cancel"))
+	await _press(I18n.t("ui.spec.finish"))
+	await _until(func() -> bool: return Session.state.research.level_of("TEC_002") == 1, "A level this short should end for free")
 	await _wait(0.3)
-	await _shot("research_cancel")
-	await _press_dialog(I18n.t("ui.research.cancel_confirm"))
-	await _until(func() -> bool: return ResearchRules.slots(Session.state)[0].is_idle(), "The research was not cancelled")
-	if Session.state.balance("wood") != wood + gold_mining.levels[0].cost["wood"] / 2:
-		_fail("Cancelling should give half back")
+	await _shot("research_free")
 	Router.clear()
 	await _wait(0.3)
 	await _build_queue()

@@ -75,7 +75,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (6 if kind == KIND_STATE else 1):
+	if version < 1 or version > (7 if kind == KIND_STATE else 1):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -171,6 +171,8 @@ static func _island(r: WireReader, version: int) -> IslandState:
 		_research(r, s)
 	if version >= 6:
 		_builds(r, s)
+	if version >= 7:
+		_specs(r, s)
 	return s
 
 
@@ -495,6 +497,25 @@ static func _builds(r: WireReader, s: IslandState) -> void:
 				order.cost[resource] = r.i64()
 		r.check(s.building(order.building_id) != null)
 		s.build_orders.append(order)
+
+
+static func _specs(r: WireReader, s: IslandState) -> void:
+	for i: int in r.count():
+		if r.failed:
+			return
+		var id: String = r.text()
+		var item: BuildingSpec = BuildingSpec.new()
+		item.id = r.text()
+		item.next_id = r.text()
+		item.start_at = r.i64()
+		item.end_at = r.i64()
+		if r.flag():
+			for j: int in r.count():
+				var resource: String = r.text()
+				item.cost[resource] = r.i64()
+		r.check(s.building(id) != null and ResearchCatalog.p2().specialization(item.id) != null)
+		r.check(item.next_id.is_empty() or ResearchCatalog.p2().specialization(item.next_id) != null)
+		s.specs[id] = item
 
 
 static func _research(r: WireReader, s: IslandState) -> void:

@@ -85,13 +85,14 @@ namespace Dravio.IslandServer
             bool researched = false;
             for (long at = NextStart(); at > 0 && at <= _now; at = NextStart())
             {
-                settled.AddRange(engine.AdvanceTo(at));
+                Settle(engine, at, settled);
                 learned += Math.Max(0, _island.Research.Advance(_island, at));
+                _island.Specs.Advance(_island, at);
                 _island.Research.Refresh(_island);
                 _island.Builds.Advance(_island, at); // after research, so a speed bonus finished now counts
                 researched = true;
             }
-            settled.AddRange(engine.AdvanceTo(_now));
+            Settle(engine, _now, settled);
             researched |= _island.Research.Advance(_island, _now) != 0;
             _island.Research.Refresh(_island);
             if (returning)
@@ -138,10 +139,15 @@ namespace Dravio.IslandServer
                     else if (q.Endpoint.StartsWith("mission.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith("core.", StringComparison.Ordinal) ||
                         q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal) ||
+                        q.Endpoint is FreeFinish.BuildEndpoint or Specializations.Endpoint or Specializations.CancelEndpoint ||
                         q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
                     {
                         string error = q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal)
                             ? _island.Research.Execute(_island, q.Endpoint, q.Payload, _now)
+                            : q.Endpoint == FreeFinish.BuildEndpoint
+                            ? FreeFinish.Execute(_island, q.Target, _now)
+                            : q.Endpoint is Specializations.Endpoint or Specializations.CancelEndpoint
+                            ? _island.Specs.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
                             : q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal)
                             ? _island.Builds.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
                             : q.Endpoint.StartsWith("core.", StringComparison.Ordinal)
@@ -150,6 +156,12 @@ namespace Dravio.IslandServer
                         receipt = error == null
                             ? new FakeReceipt { RequestId = q.Id, Accepted = true, SettledAt = _now }
                             : Reject(q, error);
+                        if (error == null && q.Endpoint == FreeFinish.BuildEndpoint)
+                        {
+                            Settle(engine, _now, settled);
+                            _island.Research.Refresh(_island);
+                            _island.Builds.Advance(_island, _now);
+                        }
                     }
                     else if (_capture && BattleCapture.Captures(q.Endpoint))
                     {
@@ -208,11 +220,22 @@ namespace Dravio.IslandServer
             };
         }
 
-        /// <summary>The next moment that starts new work by itself: a research level or a builder with a queue.</summary>
+        /// <summary>Finishes timers. A main hall that reaches a new era changes rates, so buffers close at the old ones first.</summary>
+        void Settle(FakeServer engine, long at, List<FakeCompletion> settled)
+        {
+            int era = ResearchState.Era(_island.Account.HqLevel);
+            settled.AddRange(engine.AdvanceTo(at));
+            if (_island.Specs.Items.Count != 0 && ResearchState.Era(_island.Account.HqLevel) != era)
+                foreach (var b in _island.Buildings) ResearchState.Settle(b, at);
+        }
+
+        /// <summary>The next moment that starts new work by itself or changes a rate, or 0.</summary>
         long NextStart()
         {
-            long research = _island.Research.NextEnd(), build = _island.Builds.NextEnd(_island);
-            return research == 0 ? build : build == 0 ? research : Math.Min(research, build);
+            long next = 0;
+            foreach (long at in new[] { _island.Research.NextEnd(), _island.Builds.NextEnd(_island), _island.Specs.NextEnd(_island) })
+                if (at != 0 && (next == 0 || at < next)) next = at;
+            return next;
         }
 
         bool Allowed(IslandRequest q)

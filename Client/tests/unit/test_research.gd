@@ -134,3 +134,42 @@ func test_the_build_queue_follows_what_is_already_ordered() -> void:
 	equal(BuildRules.queue_capacity(state), 3)
 	state.jobs.clear()
 	equal(BuildRules.upgrade_error(farm, state), "BUSY", "its next level already waits")
+
+
+func test_specializations_have_text_and_follow_the_era() -> void:
+	var catalog: ResearchCatalog = ResearchCatalog.p2()
+	for item: ResearchCatalog.Specialization in catalog.specializations:
+		check(I18n.has_key("ui.spec.name." + item.id.get_slice("_", 2)), item.id)
+		check(I18n.has_key("ui.spec.effect." + item.effect), item.effect)
+		equal(SpecRules.options(item.type_id).size(), 2, item.type_id + " offers a choice of two")
+	check(SpecRules.options("BLD_008").is_empty(), "storage protection does nothing yet, so it is not offered")
+	var state: IslandState = _state(5)
+	var farm: BuildingState = BuildingState.new()
+	farm.id = "farm"
+	farm.type_id = "BLD_004"
+	farm.level = 1
+	state.buildings.append(farm)
+	check(not SpecRules.is_open(farm, state), "research comes first")
+	state.research.levels["TEC_014"] = 1
+	state.research.enabled = true
+	state.account.tutorial_done = true
+	check(SpecRules.is_open(farm, state), "open after research")
+	check(SpecRules.price(farm, state).is_empty(), "the first choice is free")
+	var spec: BuildingSpec = BuildingSpec.new()
+	spec.id = "BLD_004_output"
+	state.specs["farm"] = spec
+	equal(SpecRules.price(farm, state)["gold"], 53, "a fifth of 264, rounded up")
+	equal(SpecRules.value("farm", "production_pct", state), 15)
+	equal(SpecRules.value("farm", "buffer_hours", state), 0)
+	equal(SpecRules.change_seconds(state), 7200)
+	equal(SpecRules.free_seconds(state), 600)
+	state.account.hq_level = 18
+	equal(SpecRules.value("farm", "production_pct", state), 25)
+	equal(SpecRules.change_seconds(state), 21600)
+	var academy: BuildingState = state.building_of_type(ResearchCatalog.ACADEMY)
+	var early: BuildingSpec = BuildingSpec.new()
+	early.id = "BLD_009_free_finish"
+	state.specs[academy.id] = early
+	equal(SpecRules.free_research_seconds(state), 1200 + 600)
+	early.id = "BLD_009_speed"
+	equal(ResearchRules.time_cut(ResearchCatalog.p2().tech("TEC_041"), state), 10)

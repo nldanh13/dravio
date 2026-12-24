@@ -4,6 +4,14 @@ export const APPLIED = [
   'food_production', 'gold_production', 'wood_production', 'stone_production', 'crystal_production',
   'build_speed', 'production_buffer', 'dragon_attack', 'dragon_defense', 'research_slots',
   'hunger_decay', 'energy_recovery', 'hatch_slots', 'hatch_speed', 'growth_speed', 'element_resistance', 'expedition_cargo', 'build_queue_slots',
+  'building_specialization',
+];
+
+// Same rule for specializations. Nobody can take resources from an island yet, so storage protection
+// (chosen_resource_protection_pct, all_basic_protection_pct) would do nothing and is left out.
+export const APPLIED_SPECIALIZATIONS = [
+  'production_pct', 'buffer_hours', 'hatch_speed_pct', 'egg_storage_add',
+  'research_duration_reduction_pct', 'research_free_finish_minutes',
 ];
 
 // Same rule as ResearchCatalog.Ready: every effect of the node and of all nodes before it is applied.

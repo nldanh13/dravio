@@ -12,6 +12,11 @@ static func owned_cap(hq: int) -> int:
 
 
 static func egg_cap(state: IslandState) -> int:
+	return mini(int(Catalog.p1().rules["egg_max"]), egg_base(state) + SpecRules.value_of(IslandState.NEST, "egg_storage_add", state))
+
+
+## Sức chứa theo cấp Tổ rồng, chưa kể chuyên môn.
+static func egg_base(state: IslandState) -> int:
 	var rules: Dictionary = Catalog.p1().rules
 	return mini(int(rules["egg_max"]), int(rules["egg_base"]) + state.nest_level() / 2 * int(rules["egg_per_two_nest_levels"]))
 

@@ -6,7 +6,7 @@
 //   node Client/tools/generate-catalog.mjs --write   ghi lại tệp
 import { readFileSync, writeFileSync } from 'node:fs';
 import { loadCatalog } from '../../GameData/resolve-implementation.mjs';
-import { playable } from '../../Backend/Shared/tools/research-applied.mjs';
+import { APPLIED_SPECIALIZATIONS, playable } from '../../Backend/Shared/tools/research-applied.mjs';
 
 const locale = file => JSON.parse(readFileSync(new URL('../../GameData/localization/' + file, import.meta.url), 'utf8')).locales;
 const packs = [locale('core-vi-en-v1.json'), locale('p1-player-facing-vi-en-v2.json')];
@@ -148,6 +148,7 @@ const pve = {
 const source = name => JSON.parse(readFileSync(new URL('../../GameData/GCD-1.0/' + name, import.meta.url), 'utf8')).data;
 const strings = JSON.parse(readFileSync(new URL('../data/strings.json', import.meta.url), 'utf8'));
 const techs = source('research.json'), open = playable(techs);
+const specs = source('specializations.json').filter(s => APPLIED_SPECIALIZATIONS.includes(s.effect));
 const academy = source('buildings.json').find(b => b.id === 'BLD_009');
 const research = {
   _comment: catalog._comment,
@@ -168,6 +169,16 @@ const research = {
       levels: t.levels.map(l => ({ cost: cost(l.cost), seconds: l.seconds })),
     };
   }),
+  // Chuyên môn công trình (D04-Detail §5) và ngưỡng xong miễn phí, theo thời đại I–V.
+  specializations: specs.map(s => {
+    if (strings['ui.spec.name.' + s.id.split('_')[2]]?.[0] !== s.name_vi) throw Error('Name of ' + s.id);
+    return { id: s.id, type: s.building_id, effect: s.effect, values: s.values };
+  }),
+  specialization_change: {
+    second_tier_era: specs[0].unlock_era[1], cost_percent: Math.round(specs[0].switch_cost_fraction * 100),
+    seconds: [1, 2, 3, 4, 5].map(era => specs[0].switch_seconds_by_era[Math.max(2, era)]),
+  },
+  free_finish: source('builder_rules.json').free_finish_thresholds_seconds.map(f => f.seconds),
 };
 // Bản đồ quần đảo: điểm và tuyến. Tên cũng nằm ở data/strings.json.
 const world = {

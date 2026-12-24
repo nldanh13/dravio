@@ -29,9 +29,23 @@ class Tech extends RefCounted:
 	var effects: Array[Effect] = []
 	var levels: Array[Level] = []
 
+## Một trong hai hướng chuyên môn của một loại công trình.
+class Specialization extends RefCounted:
+	var id: String = ""
+	var type_id: String = ""
+	var effect: String = ""
+	## Giá trị ở thời đại II–III và từ thời đại IV.
+	var values: PackedInt32Array = []
+
 static var _instance: ResearchCatalog
 
 var techs: Array[Tech] = []
+var specializations: Array[Specialization] = []
+var second_tier_era: int = 4
+var change_cost_percent: int = 0
+## Theo thời đại I–V.
+var change_seconds: PackedInt32Array = []
+var free_finish: PackedInt32Array = []
 var _by_id: Dictionary[String, Tech] = {}
 
 
@@ -63,6 +77,25 @@ func _init() -> void:
 			tech.levels.append(level)
 		techs.append(tech)
 		_by_id[tech.id] = tech
+	for row: Dictionary in _source()["specializations"]:
+		var item: Specialization = Specialization.new()
+		item.id = str(row["id"])
+		item.type_id = str(row["type"])
+		item.effect = str(row["effect"])
+		item.values = PackedInt32Array(row["values"] as Array)
+		specializations.append(item)
+	var change: Dictionary = _source()["specialization_change"]
+	second_tier_era = Catalog.to_int(change["second_tier_era"])
+	change_cost_percent = Catalog.to_int(change["cost_percent"])
+	change_seconds = PackedInt32Array(change["seconds"] as Array)
+	free_finish = PackedInt32Array(_source()["free_finish"] as Array)
+
+
+func specialization(id: String) -> Specialization:
+	for item: Specialization in specializations:
+		if item.id == id:
+			return item
+	return null
 
 
 func tech(id: String) -> Tech:

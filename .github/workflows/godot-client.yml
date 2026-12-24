@@ -66,3 +66,5 @@ jobs:
         run: node Client/tools/check-live.mjs --expedition
       - name: Chăm Lõi Đảo và chống một đợt bão bằng cú chạm
         run: node Client/tools/check-live.mjs --storm
+      - name: Chọn chuyên môn công trình bằng cú chạm
+        run: node Client/tools/check-live.mjs --specialize

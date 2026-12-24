@@ -4663,6 +4663,10 @@
   "Cấp {a}/{b}",
   "Lv {a}/{b}"
  ],
+ "ui.research.locked": [
+  "Chưa mở",
+  "Locked"
+ ],
  "ui.research.name.TEC_001": [
   "Canh tác",
   "Farming"
@@ -4931,6 +4935,10 @@
   "Tốc độ xây",
   "Build speed"
  ],
+ "ui.research.stat.building_specialization": [
+  "Chuyên môn công trình",
+  "Building specialization"
+ ],
  "ui.research.stat.crystal_production": [
   "Sản lượng tinh thể",
   "Crystal output"
@@ -5010,6 +5018,10 @@
  "ui.research.totals_empty": [
   "Chưa có nghiên cứu nào hoàn thành.",
   "No research finished yet."
+ ],
+ "ui.research.unlocks": [
+  "Mở",
+  "Unlocked"
  ],
  "ui.research.unqueue": [
   "Bỏ đặt trước",
@@ -5654,6 +5666,134 @@
  "ui.skills.use_scroll": [
   "Dùng 1 cuộn để học {name}",
   "Spend 1 scroll to learn {name}"
+ ],
+ "ui.spec.ask": [
+  "Chọn {name}?",
+  "Choose {name}?"
+ ],
+ "ui.spec.cancel": [
+  "Hủy đổi",
+  "Cancel change"
+ ],
+ "ui.spec.cancel_title": [
+  "Hủy đổi chuyên môn?",
+  "Cancel the change?"
+ ],
+ "ui.spec.change": [
+  "Đổi sang {name}",
+  "Change to {name}"
+ ],
+ "ui.spec.changing": [
+  "Đang đổi sang {name}. {old} vẫn chạy tới lúc đó.",
+  "Changing to {name}. {old} keeps working until then."
+ ],
+ "ui.spec.choose": [
+  "Chọn {name}",
+  "Choose {name}"
+ ],
+ "ui.spec.confirm": [
+  "Đồng ý",
+  "Confirm"
+ ],
+ "ui.spec.done": [
+  "Đã đổi chuyên môn: {name}",
+  "New specialization: {name}"
+ ],
+ "ui.spec.effect.buffer_hours": [
+  "Chứa thêm {n} giờ sản lượng",
+  "Holds {n} more hours of output"
+ ],
+ "ui.spec.effect.egg_storage_add": [
+  "+{n} chỗ trong kho trứng",
+  "+{n} egg places"
+ ],
+ "ui.spec.effect.hatch_speed_pct": [
+  "+{n}% tốc độ ấp",
+  "+{n}% hatch speed"
+ ],
+ "ui.spec.effect.production_pct": [
+  "+{n}% sản lượng",
+  "+{n}% output"
+ ],
+ "ui.spec.effect.research_duration_reduction_pct": [
+  "−{n}% thời gian nghiên cứu",
+  "−{n}% research time"
+ ],
+ "ui.spec.effect.research_free_finish_minutes": [
+  "Xong miễn phí sớm hơn {n} phút",
+  "Free finish {n} min earlier"
+ ],
+ "ui.spec.finish": [
+  "Xong ngay",
+  "Finish now"
+ ],
+ "ui.spec.first": [
+  "Lần đầu miễn phí và có tác dụng ngay. Đổi về sau tốn {p}% giá nâng cấp và {t}.",
+  "The first choice is free and works at once. Changing later costs {p}% of the upgrade price and {t}."
+ ],
+ "ui.spec.hours": [
+  "{n} giờ",
+  "{n} hours"
+ ],
+ "ui.spec.keeps": [
+  "Không cần thợ. {name} vẫn chạy tới khi đổi xong.",
+  "No builder needed. {name} keeps working until the change is done."
+ ],
+ "ui.spec.later": [
+  "Từ Nhà chính {n}: {effect}",
+  "From Main Hall {n}: {effect}"
+ ],
+ "ui.spec.name.buffer": [
+  "Kho đệm lớn",
+  "Big buffer"
+ ],
+ "ui.spec.name.egg": [
+  "Kho trứng",
+  "Egg storage"
+ ],
+ "ui.spec.name.free": [
+  "Hoàn thành sớm",
+  "Early finish"
+ ],
+ "ui.spec.name.hatch": [
+  "Ấp nhanh",
+  "Quick hatch"
+ ],
+ "ui.spec.name.output": [
+  "Thâm canh",
+  "High yield"
+ ],
+ "ui.spec.name.speed": [
+  "Nghiên cứu nhanh",
+  "Fast research"
+ ],
+ "ui.spec.pick": [
+  "Chọn chuyên môn",
+  "Specialize"
+ ],
+ "ui.spec.title": [
+  "Chuyên môn",
+  "Specialization"
+ ],
+ "ui.spec.unit.buffer": [
+  "Sức chứa {a} → {b}",
+  "Holds {a} → {b}"
+ ],
+ "ui.spec.unit.eggs": [
+  "Kho trứng {a} → {b}",
+  "Egg storage {a} → {b}"
+ ],
+ "ui.spec.unit.hour": [
+  "{a} → {b} mỗi giờ",
+  "{a} → {b} per hour"
+ ],
+ "ui.spec.unit.minutes": [
+  "Nghiên cứu còn {a} → {b} phút là xong được ngay",
+  "Finish research with {a} → {b} min left"
+ ],
+ "ui.spec.used": [
+  "Đang dùng",
+  "In use"
  ],
  "ui.stat.atk": [
   "Tấn công",
