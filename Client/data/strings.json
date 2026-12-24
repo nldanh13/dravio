@@ -4547,6 +4547,22 @@
   "Liên kết",
   "Link"
  ],
+ "ui.rename.hint": [
+  "3–16 chữ hoặc số. Để trống để dùng tên loài.",
+  "3–16 letters or numbers. Leave empty for the species name."
+ ],
+ "ui.rename.open": [
+  "Đổi tên",
+  "Rename"
+ ],
+ "ui.rename.save": [
+  "Lưu tên",
+  "Save name"
+ ],
+ "ui.rename.title": [
+  "Đặt tên rồng",
+  "Name your dragon"
+ ],
  "ui.replay.again": [
   "Xem lại",
   "Replay"
@@ -5995,6 +6011,10 @@
   "Đang nghỉ",
   "Resting"
  ],
+ "ui.task.waiting": [
+  "Nghỉ ở {building} vì kho đầy",
+  "Resting at {building}: the store is full"
+ ],
  "ui.time.days": [
   "{n} ngày",
   "{n} d"
@@ -6223,6 +6243,10 @@
   "Khi bạn vắng mặt",
   "While you were away"
  ],
+ "ui.work.assign": [
+  "Giao rồng",
+  "Assign dragon"
+ ],
  "ui.work.block.Busy": [
   "Rồng đang bận. Hãy chọn rồng rảnh.",
   "This dragon is busy. Choose an idle dragon."
@@ -6271,13 +6295,29 @@
   "Chưa có công trình sản xuất phù hợp.",
   "No compatible producers yet."
  ],
+ "ui.work.full": [
+  "{name} đang nghỉ vì kho đầy",
+  "{name} is resting: the store is full"
+ ],
+ "ui.work.helping": [
+  "{name} đang giúp {p}",
+  "{name} is helping {p}"
+ ],
  "ui.work.hint": [
   "Chọn trong danh sách hoặc chạm trên đảo.",
   "Choose from the list or tap on the island."
  ],
+ "ui.work.hungry": [
+  "Đói, cần cho ăn trước",
+  "Hungry, needs a meal first"
+ ],
  "ui.work.no_path": [
   "Chưa có đường đi an toàn. Thử đổi chỗ nghỉ hoặc chọn công trình khác.",
   "No clear path. Try another resting spot or building."
+ ],
+ "ui.work.nobody": [
+  "Chưa có rồng nào khác trên đảo.",
+  "No other dragon on the island."
  ],
  "ui.work.none": [
   "Chưa có rồng phù hợp trên đảo.",
@@ -6295,9 +6335,21 @@
   "{stars}/5 sao · Hỗ trợ mẫu +{bonus}",
   "{stars}/5 stars · Sample bonus +{bonus}"
  ],
+ "ui.work.recall": [
+  "Gọi về",
+  "Call home"
+ ],
+ "ui.work.resting": [
+  "Đợi rồng khỏe",
+  "Dragons resting"
+ ],
  "ui.work.room": [
   "Còn chỗ cho {n} {resource}",
   "Room for {n} {resource}"
+ ],
+ "ui.work.rule": [
+  "Rồng mệt thì con khỏe khác vào thay. Kho đầy thì rồng nghỉ, không tốn năng lượng.",
+  "When it tires, a rested dragon takes over. A full store lets it rest for free."
  ],
  "ui.work.scope": [
   "Minh họa theo loài và tuổi. Thử việc không tăng sản lượng, tốn năng lượng hay lưu phân công.",
@@ -6308,12 +6360,28 @@
   "Choose a workplace"
  ],
  "ui.work.start": [
-  "Xem rồng làm thử",
-  "Watch a work preview"
+  "Cho vào làm",
+  "Start work"
  ],
  "ui.work.stop": [
   "Dừng xem thử",
   "Stop preview"
+ ],
+ "ui.work.swap": [
+  "Đổi rồng",
+  "Swap dragon"
+ ],
+ "ui.work.tired": [
+  "Mệt, cần {n}% năng lượng",
+  "Tired, needs {n}% energy"
+ ],
+ "ui.work.title": [
+  "Rồng giúp việc",
+  "Dragon helper"
+ ],
+ "ui.work.vacant": [
+  "Chưa con nào đủ khỏe. Con nào hồi tới {n}% năng lượng sẽ tự vào làm.",
+  "Everyone is tired. The first dragon back at {n}% energy starts by itself."
  ],
  "ui.work.vitals": [
   "Độ no {satiety} · Năng lượng {energy}",
