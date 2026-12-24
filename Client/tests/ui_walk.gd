@@ -664,16 +664,16 @@ func _roads() -> void:
 	await _wait(0.4)
 
 
-## Giả như máy này mở đảo lần cuối năm giờ trước, rồi đóng hộp chào và xem số tài nguyên.
+## Giả như máy này mở đảo lần cuối tám ngày trước, nên có cả dòng sự kiện tuần, rồi đóng hộp chào và xem số tài nguyên.
 func _welcome() -> void:
 	var island: IslandScene = _find(func(node: Node) -> bool: return node is IslandScene)
-	VisitLog.write(Session.state, Session.server_now() - 5 * 3600)
+	VisitLog.write(Session.state, Session.server_now() - 8 * 86400)
 	island._last_visit = VisitLog.read(Session.state.account.uid)
 	island._welcome()
 	await _wait(0.4)
 	await _shot("welcome")
 	if Router.current() != "welcome" or _find(_is_button.bind(I18n.t("ui.todo.harvest_all"))) == null:
-		_fail("Coming back after five hours should offer to harvest")
+		_fail("Coming back after eight days should offer to harvest")
 	await _press_named(I18n.t("ui.btn.close"))
 	await _wait(0.2)
 	await _press_named(I18n.t("ui.ledger.title"))
@@ -1861,8 +1861,31 @@ func _forge() -> void:
 	Router.open("bag")
 	await _wait(0.4)
 	await _shot("forge_bag")
+	await _search_bag()
 	Router.clear()
 	await _plain_fang()
+
+
+## Tìm bằng chữ không dấu, xếp theo số lượng, rồi bỏ tìm.
+func _search_bag() -> void:
+	var wanted: Catalog.Item = Catalog.p1().item("ITM_010")
+	await _press_named(I18n.t("ui.bag.search"))
+	await _wait(0.3)
+	await _press(I18n.t("ui.bag.sort.qty"))
+	await _wait(0.3)
+	var field: LineEdit = _find(func(node: Node) -> bool: return node is LineEdit and (node as LineEdit).is_visible_in_tree())
+	field.text = HerdRules.fold(I18n.name_of(wanted.name))
+	field.text_changed.emit(field.text)
+	await _wait(0.2)
+	await _shot("bag_search")
+	await _press_dialog(I18n.t("ui.bag.show", {"n": "1"}))
+	await _wait(0.3)
+	await _shot("bag_found")
+	if _find(_is_button.bind(I18n.t("ui.bag.search.clear"))) == null or _find(func(node: Node) -> bool: return node is Button and (node as Button).accessibility_name.begins_with(I18n.name_of(wanted.name))) == null:
+		_fail("The bag search did not find %s" % wanted.id)
+	await _press(I18n.t("ui.bag.search.clear"))
+	await _wait(0.3)
+	await _shot("bag_sorted")
 
 
 ## Con số "sau khi đổi" ở màn Trang bị phải đúng bằng số máy chủ trả về sau khi mặc.

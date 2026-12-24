@@ -116,6 +116,8 @@ func _detail(side: VBoxContainer, dragon: DragonState, state: IslandState, def: 
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	names.add_child(UiKit.paragraph(I18n.name_of(def.name), "HeadingLabel"))
 	names.add_child(UiKit.paragraph(_kind(def), "SoftLabel"))
+	if known != null and known.innate:
+		names.add_child(UiKit.label(I18n.t("ui.skills.src.innate"), "SoftLabel"))
 	head.add_child(names)
 	info.add_child(head)
 	info.add_child(UiKit.paragraph(I18n.name_of(def.description), "SoftLabel"))
@@ -126,11 +128,21 @@ func _detail(side: VBoxContainer, dragon: DragonState, state: IslandState, def: 
 		info.add_child(UiKit.paragraph("%s: %s" % [I18n.t("ui.skills.next", {"n": str(level + 1)}), _numbers(def, level + 1)], "SoftLabel"))
 	if SkillRules.NOT_APPLIED.has(def.effect):
 		info.add_child(UiKit.paragraph(I18n.t("ui.skills.not_applied"), "ErrorLabel"))
+	if known != null and level < SkillRules.max_level() and state.item_count(SkillRules.BOOK) < SkillRules.books_for(level + 1):
+		_book_sources(info, state)
 	side.add_child(_window.keep_scroll("skill", info))
 	if known == null:
 		_learn_actions(side, dragon, def, state)
 	else:
 		_known_actions(side, dragon, state, known)
+
+
+## Thiếu sách thì chỉ luôn chỗ kiếm (S34 §6).
+static func _book_sources(info: VBoxContainer, state: IslandState) -> void:
+	var book: Catalog.Item = Catalog.p1().item(SkillRules.BOOK)
+	info.add_child(UiKit.label(I18n.t("ui.skills.book_sources"), "HeadingLabel"))
+	for source: Catalog.ItemSource in BagRules.sources(book, state).slice(0, BagScreen.SOURCES_SHOWN):
+		info.add_child(BagScreen.source_row(source, book, state))
 
 
 func _learn_actions(side: VBoxContainer, dragon: DragonState, def: Catalog.Skill, state: IslandState) -> void:

@@ -107,6 +107,36 @@ func test_welcome_tells_only_what_happened() -> void:
 		check(line.kind != WelcomeRules.Kind.DONE, "a job still running is not told")
 
 
+func test_welcome_names_an_event_once() -> void:
+	var state: IslandState = _state()
+	state.account.tutorial_done = true
+	state.festival.enabled = true
+	state.festival.week = 1
+	var monday: int = FestivalRules.start_of(FestivalRules.week_at(1782000000))
+	var visit: VisitLog = VisitLog.new()
+	visit.at = monday - 3600
+	var event: WelcomeRules.Line = WelcomeRules._new_event(state, visit, monday + 86400)
+	equal(event.text, I18n.t("ui.wb.event", {"name": FestivalRules.name_of(FestivalRules.week_at(monday))}))
+	check(Art.cosmetic(event.topic) != null, "the event has a picture")
+	visit.at = monday + 60
+	equal(WelcomeRules._new_event(state, visit, monday + 86400), null, "told once")
+	state.festival.enabled = false
+	visit.at = monday - 3600
+	equal(WelcomeRules._new_event(state, visit, monday + 86400), null, "nothing when the server has no events")
+
+
+func test_bag_search_and_order() -> void:
+	var state: IslandState = _state()
+	var items: Array[Catalog.Item] = BagRules.owned("all", state)
+	check(items.size() > 3, "the bag has something to look through")
+	var plain: String = HerdRules.fold(I18n.name_of(items[-1].name)).to_upper()
+	check(BagRules.view(items, plain, "type", {}, state).has(items[-1]), "found without accents")
+	equal(BagRules.view(items, "zzz", "type", {}, state).size(), 0)
+	var most: Array[Catalog.Item] = BagRules.view(items, "", "qty", {}, state)
+	check(state.item_count(most[0].id) >= state.item_count(most[-1].id), "the largest stack first")
+	equal(BagRules.view(items, "", "new", {items[-1].id: true} as Dictionary[String, bool], state)[0], items[-1], "new things first")
+
+
 func test_production_buffer() -> void:
 	var farm: BuildingState = BuildingState.new()
 	farm.rate_per_hour_milli = 600000
