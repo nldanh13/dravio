@@ -664,16 +664,16 @@ func _roads() -> void:
 	await _wait(0.4)
 
 
-## Giả như máy này mở đảo lần cuối năm giờ trước, rồi đóng hộp chào và xem số tài nguyên.
+## Giả như máy này mở đảo lần cuối tám ngày trước, nên có cả dòng sự kiện tuần, rồi đóng hộp chào và xem số tài nguyên.
 func _welcome() -> void:
 	var island: IslandScene = _find(func(node: Node) -> bool: return node is IslandScene)
-	VisitLog.write(Session.state, Session.server_now() - 5 * 3600)
+	VisitLog.write(Session.state, Session.server_now() - 8 * 86400)
 	island._last_visit = VisitLog.read(Session.state.account.uid)
 	island._welcome()
 	await _wait(0.4)
 	await _shot("welcome")
 	if Router.current() != "welcome" or _find(_is_button.bind(I18n.t("ui.todo.harvest_all"))) == null:
-		_fail("Coming back after five hours should offer to harvest")
+		_fail("Coming back after eight days should offer to harvest")
 	await _press_named(I18n.t("ui.btn.close"))
 	await _wait(0.2)
 	await _press_named(I18n.t("ui.ledger.title"))
@@ -699,7 +699,9 @@ func _build_queue() -> void:
 	var last: BuildingState = Session.state.building_of_type("BLD_005")
 	# Nông trại đang đầy: cú chạm đầu là thu hoạch, cú sau mới mở thẻ.
 	await _tap_view("BLD_004")
-	await _wait(1.0)
+	await _wait(0.3)
+	await _shot("harvest_flight")
+	await _wait(0.7)
 	await _tap_view("BLD_004")
 	await _wait(0.3)
 	await _press(I18n.t("ui.btn.upgrade"))
@@ -743,6 +745,18 @@ func _build_queue() -> void:
 	await _until(func() -> bool: return Session.state.construction_job(last.id) != null and Session.state.build_orders.is_empty(), "The freed builder did not take the queued level")
 	await _wait(0.3)
 	await _shot("queue_taken")
+	Router.clear()
+	await _press_named(I18n.t("ui.btn.close"))
+	await _wait(0.4)
+	await _shot("built_mark")
+	var view: BuildingView = _find(func(node: Node) -> bool: return node is BuildingView and (node as BuildingView).building_id == farm.id)
+	if view._done == null:
+		_fail("A building that just finished should carry its mark")
+	(_find(func(node: Node) -> bool: return node is IslandScene) as IslandScene)._go_to_building(farm.id)
+	await _wait(0.6)
+	await _shot("built_seen")
+	if view._done != null:
+		_fail("The mark should go once the card was opened")
 	Router.clear()
 
 
@@ -895,6 +909,7 @@ func _specialize() -> void:
 	if Session.state.balance("gold") != before + ResearchCatalog.p2().tech("TEC_018").levels[0].cost["gold"] / 2:
 		_fail("Cancelling should give half back")
 	Router.clear()
+	await _refunds()
 
 
 ## Đảo Nhà chính 3 đã có Học viện: nghiên cứu, đặt trước, bỏ đặt trước và hủy, tất cả bằng cú chạm.
@@ -1744,6 +1759,15 @@ func _grow() -> void:
 	await _wait(0.4)
 	await _shot("grow_profile_after")
 	Router.clear()
+	# Bản lưu gieo sẵn có một con sắp tới tuổi, đã dùng hết phần xúc tác: lúc nó lớn thì đảo báo một dòng.
+	for dragon: DragonState in Session.state.dragons:
+		if dragon.grows_at == 0 or dragon.grows_at - Session.server_now() > 60:
+			continue
+		var age: DragonState.Age = dragon.age
+		await _until(func() -> bool: return Session.state.dragon(dragon.id).age > age, "The dragon did not grow up", 70)
+		var text: String = I18n.t("ui.growth.ready", {"name": dragon.display_name(I18n.locale), "age": I18n.t(Session.state.dragon(dragon.id).age_key())})
+		await _until(func() -> bool: return _find(func(node: Node) -> bool: return node is Label and (node as Label).text == text) != null, "Nobody says that the dragon grew up")
+		await _shot("grow_up")
 
 
 ## Sự kiện tuần trên bản lưu gieo sẵn có bốn ngày đã tính: nhận quà, xem lịch rồi đeo đồ mới.
@@ -1861,8 +1885,31 @@ func _forge() -> void:
 	Router.open("bag")
 	await _wait(0.4)
 	await _shot("forge_bag")
+	await _search_bag()
 	Router.clear()
 	await _plain_fang()
+
+
+## Tìm bằng chữ không dấu, xếp theo số lượng, rồi bỏ tìm.
+func _search_bag() -> void:
+	var wanted: Catalog.Item = Catalog.p1().item("ITM_010")
+	await _press_named(I18n.t("ui.bag.search"))
+	await _wait(0.3)
+	await _press(I18n.t("ui.bag.sort.qty"))
+	await _wait(0.3)
+	var field: LineEdit = _find(func(node: Node) -> bool: return node is LineEdit and (node as LineEdit).is_visible_in_tree())
+	field.text = HerdRules.fold(I18n.name_of(wanted.name))
+	field.text_changed.emit(field.text)
+	await _wait(0.2)
+	await _shot("bag_search")
+	await _press_dialog(I18n.t("ui.bag.show", {"n": "1"}))
+	await _wait(0.3)
+	await _shot("bag_found")
+	if _find(_is_button.bind(I18n.t("ui.bag.search.clear"))) == null or _find(func(node: Node) -> bool: return node is Button and (node as Button).accessibility_name.begins_with(I18n.name_of(wanted.name))) == null:
+		_fail("The bag search did not find %s" % wanted.id)
+	await _press(I18n.t("ui.bag.search.clear"))
+	await _wait(0.3)
+	await _shot("bag_sorted")
 
 
 ## Con số "sau khi đổi" ở màn Trang bị phải đúng bằng số máy chủ trả về sau khi mặc.
@@ -2619,3 +2666,17 @@ func _fail(message: String) -> void:
 	if not _failed:
 		_failed = true
 		printerr("FAIL ", message)
+
+
+## Ba lần hủy trong lượt này phải nằm trong lịch sử, mới nhất đứng đầu.
+func _refunds() -> void:
+	var history: Array[RefundRecord] = HistoryRules.shown(Session.state)
+	if history.size() < 3 or history[0].kind != "research":
+		_fail("The history should hold the refunds of this walk, newest first")
+	Router.open("leader", {"tab": "history"})
+	await _wait(0.4)
+	await _shot("leader_history")
+	await _press(I18n.t("ui.history.group.building"))
+	await _wait(0.2)
+	await _shot("leader_history_filter")
+	Router.clear()

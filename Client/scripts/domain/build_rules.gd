@@ -225,3 +225,27 @@ static func _payable(cost: Dictionary[String, int], state: IslandState) -> Strin
 		if state.balance(resource) < cost[resource]:
 			return "INSUFFICIENT"
 	return ""
+
+
+## Mã các công trình vừa xây hoặc nâng xong giữa hai bản đảo. Hủy việc thì không tính.
+static func finished(before: IslandState, after: IslandState) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for job: JobState in before.jobs:
+		if not job.is_construction() or job.target_id.is_empty():
+			continue
+		# Hàng chờ có thể đã cho nhà này xây tiếp cấp sau nữa, nên nhìn cấp chứ không nhìn việc.
+		var old: BuildingState = before.building(job.target_id)
+		var building: BuildingState = after.building(job.target_id)
+		if building != null and building.level >= job.target_level and (old == null or old.level < job.target_level):
+			out.append(building.id)
+	return out
+
+
+## Mã các công trình có đệm vơi đi giữa hai bản đảo, tức là vừa được thu.
+static func drained(before: IslandState, after: IslandState, now: int) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for building: BuildingState in after.buildings:
+		var old: BuildingState = before.building(building.id)
+		if old != null and building.is_producer() and old.buffer_at(now) > building.buffer_at(now):
+			out.append(building.id)
+	return out
