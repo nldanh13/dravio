@@ -41,6 +41,25 @@ func test_a_mark_is_told_apart_from_a_strike() -> void:
 	check(BattleReplay.caption(event).ends_with("-12"), "burning")
 
 
+func test_a_link_joins_the_nearest_pair() -> void:
+	var freeze: Dictionary = StatusRules.reaction("REA_002")
+	var team: Array[DragonState] = [_dragon("a", "water"), null, _dragon("b", "water"), _dragon("c", "ice"), null]
+	equal(StatusRules.link(freeze, team), Vector2i(2, 3))
+	team[3] = null
+	equal(StatusRules.link(freeze, team), Vector2i(-1, -1), "no ice, no link")
+
+
+func test_the_result_names_who_set_it_off() -> void:
+	var battle: BattleState = BattleState.new()
+	battle.team = ["a", "b"]
+	for actor: String in ["b", "enemy", "b", "a"]:
+		var event: BattleState.Event = BattleState.Event.new()
+		event.skill_id = "REA_002"
+		event.actor = actor
+		battle.events.append(event)
+	equal(",".join(StatusRules.triggers(battle, "REA_002")), "b,a")
+
+
 func _dragon(id: String, element: String) -> DragonState:
 	var dragon: DragonState = DragonState.new()
 	dragon.id = id

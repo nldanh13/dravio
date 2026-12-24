@@ -264,6 +264,7 @@ func _note_visit() -> void:
 
 
 func _sync_buildings(state: IslandState) -> void:
+	var landed: Array[BuildingView] = []
 	for id: String in _buildings.keys():
 		if state.building(id) == null:
 			_buildings[id].queue_free()
@@ -273,11 +274,15 @@ func _sync_buildings(state: IslandState) -> void:
 			var view: BuildingView = BuildingView.new(building)
 			_buildings[building.id] = view
 			_objects.add_child(view)
+			if _previous != null:
+				landed.append(view)
 		elif _placing == null or building.id != _placing.moving:
 			_buildings[building.id].place(Vector2i(building.x, building.y))
 		if building.type_id == IslandState.HQ:
 			_buildings[building.id].celebrate(state.festival.holiday.get_slice(".", 0) if FestivalRules.is_open(state) else "")
 	_refresh_buildings()
+	for view: BuildingView in landed:
+		view.land()
 
 
 ## Bong bóng thu hoạch hiện khi đệm đạt nửa sức chứa; Timer chỉ đánh thức đúng lúc kế tiếp có gì đổi.

@@ -142,6 +142,41 @@ func _check_upgrade_card(host: Control, hq: BuildingState) -> void:
 	card.free()
 
 
+func test_first_upgrade_leaves_room_to_drag_the_island() -> void:
+	var previous := Session.state
+	var locale := I18n.locale
+	var stretch := I18n.stretch
+	var scale := Settings.text_scale
+	var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	state.account.tutorial_done = true
+	var hq := state.building_of_type(IslandState.HQ)
+	hq.level = 1
+	state.account.hq_level = 1
+	state.balances = Catalog.p1().building(hq.type_id).level(2).cost.duplicate()
+	Session.state = state
+	equal(BuildRules.upgrade_error(hq, state), "")
+	I18n.set_language("en")
+	I18n.stretch = 0.4
+	Settings.set_text_scale(1.5)
+	var host := Control.new()
+	host.size = Vector2(1190, 720)
+	Session.add_child(host)
+	var card := BottomCard.new()
+	host.add_child(card)
+	card.show_building(hq.id)
+	# Khi còn chỗ, giá ngắn và thời gian cùng nằm một hàng để thẻ không che đảo.
+	var price: HFlowContainer = card.find_children("*", "HFlowContainer", true, false).front()
+	price.size.x = price.get_parent_control().get_combined_minimum_size().x
+	price.notification(Container.NOTIFICATION_SORT_CHILDREN)
+	equal(price.get_line_count(), 1, "first upgrade fits one line")
+	check(card.get_combined_minimum_size().x <= host.size.x, "first upgrade fits the safe area")
+	host.free()
+	Session.state = previous
+	Settings.set_text_scale(scale)
+	I18n.stretch = stretch
+	I18n.set_language(locale)
+
+
 func test_four_resource_shortage_can_scroll_at_normal_text_size() -> void:
 	var previous := Session.state
 	var scale := Settings.text_scale

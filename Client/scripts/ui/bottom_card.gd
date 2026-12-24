@@ -226,7 +226,10 @@ static func _shortage_button(cost: Dictionary[String, int]) -> Button:
 static func _gains(info: VBoxContainer, building: BuildingState, level: int, state: IslandState) -> void:
 	var gains: PackedStringArray = BuildRules.gains(building, level, state)
 	if not gains.is_empty():
-		info.add_child(UiKit.paragraph(I18n.t("ui.bld.gain", {"n": str(level), "what": " · ".join(gains)}), "NumberLabel", 300))
+		# Giá có thể xuống dòng nên không còn giữ bề ngang cho phần mô tả phía trên.
+		# Chừa chỗ cho cả hai khi bật chữ lớn để thẻ không che vùng kéo đảo.
+		var text := I18n.t("ui.bld.gain", {"n": str(level), "what": " · ".join(gains)})
+		info.add_child(UiKit.paragraph(text, "NumberLabel", 400 * Settings.text_scale))
 
 
 ## Số thợ cùng làm việc này, đặt ngang tên công trình (S23): thêm thợ rảnh cho nhanh, bớt để làm việc khác.
