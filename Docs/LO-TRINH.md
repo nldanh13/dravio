@@ -11,7 +11,7 @@ Xem [PHOI-HOP.md](../PHOI-HOP.md) để biết cách nhận việc và xử lý 
 
 ## Năm mốc của Codex
 
-CL là ca thử trên client, CX là ca thử phía máy chủ. Mỗi hàng là một PR nháp độc lập. Khi nghiệm thu, ghi bản mã, lệnh, kết quả thực tế và phần chưa thử.
+CL là ca thử trên client, CX là ca thử phía máy chủ. Mỗi việc có một PR nháp riêng. Một mốc có thể có nhiều PR nếu cần kiểm tra các lỗi độc lập. Khi nghiệm thu, ghi bản mã, lệnh, kết quả thực tế và phần chưa thử.
 
 | Mốc | Client | Máy chủ | Đạt khi |
 |---|---|---|---|

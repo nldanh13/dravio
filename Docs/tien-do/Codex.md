@@ -12,7 +12,7 @@ Codex phụ trách CL-01 đến CL-05 và CX-01 đến CX-05. Ghi kết quả t�
 4. **Sửa và xác minh.** Ghi lại lỗi trước sửa, thay đổi tối thiểu rồi chạy lại đúng ca đó. Chạy bộ kiểm thử liên quan và hai lệnh kiểm dữ liệu trong [lộ trình](../LO-TRINH.md). Giữ mã lỗi, nguồn và tác động nếu cần chờ quyết định.
 5. **Bàn giao.** Cập nhật PR bằng mã commit, kết quả thực tế, giới hạn kiểm thử và bước tiếp theo. Dùng mục **Nhắn bên kia** khi cần Claude phối hợp. Một PR đang chờ CI hoặc thiết bị vẫn còn việc cần xác minh.
 
-Khi lặp lại một ca, đối chiếu mã commit và kết quả gần nhất trong PR. Chạy lại khi mã, dữ liệu hoặc điều kiện thử thay đổi, hay khi cần xác minh lỗi chập chờn. Nếu chưa có việc độc lập, giữ nguyên repo. Vòng tiếp theo bắt đầu từ bằng chứng mới, tránh mở PR trùng hoặc lặp lại báo cáo cũ.
+Xong một việc thì chọn ngay việc tiếp theo. Khi cần đợi CI, thiết bị hoặc Claude, chuyển sang việc độc lập khác. Nếu hết việc khả thi, giữ nguyên repo. Trước khi chạy lại một ca, đối chiếu mã commit và kết quả gần nhất trong PR. Chạy lại khi mã, dữ liệu hoặc điều kiện thử thay đổi, hay khi cần xác minh lỗi chập chờn.
 
 ## PR theo mốc
 
@@ -22,16 +22,24 @@ Các lệnh dưới đây dùng mã của PR tương ứng. Xem [ADR 0015](../ad
 |---|---|---|
 | 1 | [#426 · Tách P1](https://github.com/nldanh13/wingstolight/pull/426) | Chạy `node Client/tools/check-live.mjs --p1` rồi thêm `--ui` để thử thao tác chạm. Kiểm cả `--room-p1` và `--island-p1` trong IslandServer.Tests. |
 | 2 | [#432 · Xây và nối lại](https://github.com/nldanh13/wingstolight/pull/432) | Xem ca hủy công trình trong `FeaturePauseTests` và phần xem trước khoản hoàn trong `test_research.gd`. |
-| 3 | [#428 · Nhận rồng](https://github.com/nldanh13/wingstolight/pull/428) | Xem ca mở lại đảo trong `OfflineCatchUpTests` và giới hạn sở hữu trong `test_dragon_rules.gd`. |
+| 2 | [#441 · Giờ thu hoạch](https://github.com/nldanh13/wingstolight/pull/441) | Mở lại bảng giữa kỳ sản xuất. Kiểm tra giây đầu tiên đạt nửa đệm và đầy đệm trong `test_rules.gd` và `BuildingTests`. |
+| 3 | [#428 · Kho trứng và nhận rồng](https://github.com/nldanh13/wingstolight/pull/428) | Đối chiếu ba thứ tự trứng trong `HatchTests` và `test_dragon_rules.gd`. Xem ca giữ chỗ và nhận lại cùng ID sau khi mở đảo trong `OfflineCatchUpTests`. |
 | 4 | [#430 · PvE](https://github.com/nldanh13/wingstolight/pull/430) | Chạy `node Client/tools/check-p1-battle.mjs` để đánh và xem lại sau khi khởi động lại. |
-| 5 | [#431 · Android](https://github.com/nldanh13/wingstolight/pull/431) | Chạy `node --test Client/tools/tests/android-trial.test.mjs`, sau đó thử trên máy thật theo [hướng dẫn](../../Client/tools/ANDROID-TRIAL-LQA.md). |
+| 5 | [#437 · Chuyển ứng dụng](https://github.com/nldanh13/wingstolight/pull/437) | Chạy `node Client/tools/check-pause-resume.mjs` để mô phỏng tạm dừng khi lệnh chưa có biên nhận. Kiểm tra cùng UID và một biên nhận sau khi quay lại. |
+| 5 | [#431 · Android](https://github.com/nldanh13/wingstolight/pull/431) | Chạy `node --test Client/tools/tests/android-trial.test.mjs`, sau đó thử P1 trên máy thật theo [hướng dẫn](../../Client/tools/ANDROID-TRIAL-LQA.md) ở nhánh đó. Cần kiểm tra cả hai ảnh và phản hồi đầu tiên của phiên mới. |
 
-Hai bộ kiểm thử chung dùng `dotnet run --project Backend/IslandServer.Tests -c Release` và `godot --headless --path Client res://tests/run_tests.tscn`. Chuẩn bị máy chủ và client theo [hướng dẫn Godot](../../Client/README.md).
+Chuẩn bị máy chủ và client theo [hướng dẫn Godot](../../Client/README.md). Chạy các bộ kiểm thử liên quan trên nhánh của từng PR.
+
+- `dotnet test Backend/Shared.Tests -c Release` kiểm tra quy tắc dùng chung và nội dung hiển thị.
+- `dotnet run --project Backend/IslandServer.Tests -c Release` kiểm tra máy chủ và bản lưu.
+- `godot --headless --path Client res://tests/run_tests.tscn` kiểm tra client.
 
 ## Bằng chứng cần ghi trong PR
 
 Ghi điều kiện đầu vào, thao tác, kết quả mong đợi và thực tế, ca thử trước và sau sửa. Với lỗi gửi lại lệnh, đối chiếu ID, số thứ tự, biên nhận, trạng thái đảo và tài sản. Với ca cần thiết bị hay công cụ chưa có, ghi phần còn thiếu và kiểm tra phần độc lập.
 
 ## Cảnh đảo
+
+[PR #439](https://github.com/nldanh13/wingstolight/pull/439) kiểm tra chỗ đứng và lối đi trong `test_island_life.gd`. Lấp dần các ô quanh công trình để phát hiện hai rồng đứng trùng nhau. Thử cùng điểm đầu và đích trước khi lát, sau khi lát và sau khi gỡ đường.
 
 Xem [PR cảnh đảo #392](https://github.com/nldanh13/wingstolight/pull/392) trước khi nhận việc. Kiểm tra độ rõ của lưới khi đặt công trình, mặt đất, biển và cây ở cùng góc máy, mức zoom và kích thước khung hình. Đăng ảnh so sánh trong PR riêng khi có thể chụp. Giữ nguyên vị trí ô xây và vùng chạm.
