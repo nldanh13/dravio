@@ -16,7 +16,7 @@ const ICONS: Dictionary[String, String] = {
 }
 const TODO_ICONS: Dictionary[TodoRules.Kind, String] = {
 	TodoRules.Kind.STORM: "icon.element.ice", TodoRules.Kind.HARVEST: "icon.res.gold", TodoRules.Kind.FEED: "icon.res.food", TodoRules.Kind.HATCH_READY: "icon.hud.dragons",
-	TodoRules.Kind.EVOLVED: "icon.hud.dragons", TodoRules.Kind.QUEST: "icon.hud.quest", TodoRules.Kind.STORY: "icon.hud.quest", TodoRules.Kind.JOURNEY: "icon.hud.quest", TodoRules.Kind.BUILDER: "icon.hud.build", TodoRules.Kind.RESEARCH: "portrait.building.BLD_009", TodoRules.Kind.HATCH: "icon.hud.dragons",
+	TodoRules.Kind.EVOLVED: "icon.hud.dragons", TodoRules.Kind.QUEST: "icon.hud.quest", TodoRules.Kind.STORY: "icon.hud.quest", TodoRules.Kind.ACHIEVEMENT: "icon.hud.codex", TodoRules.Kind.JOURNEY: "icon.hud.quest", TodoRules.Kind.BUILDER: "icon.hud.build", TodoRules.Kind.RESEARCH: "portrait.building.BLD_009", TodoRules.Kind.HATCH: "icon.hud.dragons",
 	TodoRules.Kind.PVE: "icon.hud.pve", TodoRules.Kind.EXPEDITION: "icon.hud.world", TodoRules.Kind.MAIL: "icon.hud.mail",
 }
 ## Màn có việc của nhiệm vụ. Việc xây, nâng và thu hoạch dẫn tới công trình, xem [method _go].
@@ -38,6 +38,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	_tab = args.get("tab", TODO)
 	super()
 	Session.receipt_received.connect(func(_receipt: CommandReceipt) -> void: _claim_next())
 	Session.command_rejected.connect(_on_rejected)
@@ -48,11 +49,14 @@ func _render(state: IslandState) -> void:
 	var head: HBoxContainer = UiKit.row()
 	for tab: String in TABS:
 		var caption: String = I18n.t("ui.hud.main.todo" if tab == TODO else "ui.quest.tab." + tab)
+		var gifts: int = 0 if tab == TODO else QuestRules.claimable(tab, state).size()
+		if gifts > 0:
+			caption = "%s (%d)" % [caption, gifts]
 		head.add_child(UiKit.flexible(UiKit.tab(caption, tab == _tab, _select.bind(tab)), 210 if tab == TODO else 130))
 	if state.story_enabled:
 		var story: String = I18n.t("ui.quest.tab.story")
 		var waiting: int = StoryRules.claimable_count(state)
-		head.add_child(UiKit.flexible(UiKit.tab(story if waiting == 0 else "%s (%d)" % [story, waiting], false, Router.open.bind("story")), 160))
+		head.add_child(UiKit.flexible(UiKit.tab(story if waiting == 0 else "%s (%d)" % [story, waiting], false, Router.open.bind("story")), 190))
 	body.add_child(head)
 	if _tab == TODO:
 		_render_todo(state)
@@ -79,10 +83,14 @@ func _render_todo(state: IslandState) -> void:
 	body.add_child(keep_scroll(TODO, list))
 
 
+static func todo_icon(kind: TodoRules.Kind) -> Texture2D:
+	return Art.scroll("explore") if kind == TodoRules.Kind.SCROLL else Art.texture(TODO_ICONS[kind])
+
+
 func _todo_row(item: TodoRules.Item, state: IslandState, first: bool) -> Control:
 	var content: HBoxContainer = UiKit.row(18)
 	var egg: bool = item.kind == TodoRules.Kind.HATCH_READY or item.kind == TodoRules.Kind.HATCH
-	content.add_child(Glyph.new("egg", Palette.PLANK, 64) if egg else UiKit.image(Art.texture(TODO_ICONS[item.kind]), 64) as Control)
+	content.add_child(Glyph.new("egg", Palette.PLANK, 64) if egg else UiKit.image(todo_icon(item.kind), 64) as Control)
 	var info: VBoxContainer = UiKit.column(2)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -138,7 +146,7 @@ static func _todo_verb(kind: TodoRules.Kind) -> String:
 		TodoRules.Kind.HARVEST: return "ui.todo.harvest_all"
 		TodoRules.Kind.FEED: return "ui.todo.feed_all"
 		TodoRules.Kind.HATCH_READY: return "ui.hatch.claim"
-		TodoRules.Kind.EVOLVED: return "ui.btn.open"
+		TodoRules.Kind.EVOLVED, TodoRules.Kind.ACHIEVEMENT, TodoRules.Kind.SCROLL: return "ui.btn.open"
 		TodoRules.Kind.HATCH: return "ui.hatch.start"
 		TodoRules.Kind.MAIL: return "ui.btn.open"
 	return "ui.quest.go"
@@ -153,6 +161,8 @@ func _do(item: TodoRules.Item) -> void:
 		TodoRules.Kind.EVOLVED: Router.open("dragon", {"id": item.target, "tab": "evo"})
 		TodoRules.Kind.QUEST: _select(_ready_tab())
 		TodoRules.Kind.STORY: Router.open("story")
+		TodoRules.Kind.SCROLL: Router.open("scroll")
+		TodoRules.Kind.ACHIEVEMENT: Router.open("leader", {"tab": "achievements"})
 		TodoRules.Kind.BUILDER: building_wanted.emit(item.target)
 		TodoRules.Kind.RESEARCH: Router.open("research")
 		TodoRules.Kind.PVE: Router.open("pve")
@@ -174,7 +184,7 @@ func _render_quests(state: IslandState, head: HBoxContainer) -> void:
 	var ready: Array[Catalog.Quest] = QuestRules.claimable(_tab, state)
 	if ready.size() > 1:
 		var all: Button = UiKit.button(I18n.t("ui.quest.claim_all", {"n": str(ready.size())}), _claim_all)
-		head.add_child(UiKit.flexible(all, 200))
+		head.add_child(UiKit.flexible(all, 180))
 	elif _tab != "main":
 		var reset: Label = UiKit.label("", "SoftLabel", HORIZONTAL_ALIGNMENT_RIGHT)
 		reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -182,13 +192,51 @@ func _render_quests(state: IslandState, head: HBoxContainer) -> void:
 		count_down(QuestRules.resets_at(_tab, Session.server_now()), func(left: int) -> void:
 			reset.text = I18n.t("ui.quest.reset_in", {"t": I18n.countdown(left)}))
 	var quests: Array[Catalog.Quest] = QuestRules.visible(_tab, state)
-	if quests.is_empty():
+	var milestone: bool = _tab == "main" and state.account.tutorial_done and ProgressRules.next_level(state) > 0
+	var done: Array[Catalog.Quest] = QuestRules.claimed(_tab, state)
+	if quests.is_empty() and not milestone and (_tab == "main" or done.is_empty()):
 		body.add_child(UiKit.empty(UiKit.image(Art.hud("quest"), 130), I18n.t("ui.quest.empty")))
 		return
 	var list: VBoxContainer = UiKit.column()
 	for i: int in quests.size():
 		list.add_child(_row(quests[i], state, i == 0))
+	if milestone:
+		list.add_child(_milestone_row(state))
+		list.move_child(list.get_child(-1), ready.size())
+	if _tab != "main":
+		for quest: Catalog.Quest in done:
+			list.add_child(_done_row(quest))
 	body.add_child(keep_scroll("quests_" + _tab, list))
+
+
+## Mốc Nhà chính kế tiếp, đứng ngay sau các nhiệm vụ nhận được.
+static func _milestone_row(state: IslandState) -> Control:
+	var level: int = ProgressRules.next_level(state)
+	var content: HBoxContainer = UiKit.row(18)
+	content.add_child(UiKit.image(Art.building(IslandState.HQ), 64))
+	var info: VBoxContainer = UiKit.column(2)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.progress.next", {"n": str(level)}), "HeadingLabel")))
+	info.add_child(UiKit.trimmed(UiKit.label("%s: %s" % [I18n.t("ui.progress.unlocks", {"n": str(level)}), ProgressRules.unlocks(level, state)[0].text], "SoftLabel")))
+	content.add_child(info)
+	var open: Button = UiKit.flexible(UiKit.button(I18n.t("ui.progress.open"), Router.open.bind("progress")), 180)
+	open.size_flags_horizontal = Control.SIZE_FILL
+	open.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	content.add_child(open)
+	return UiKit.panel("CardPanel", content)
+
+
+## Việc đã nhận thưởng trong kỳ này, mờ và nằm cuối.
+static func _done_row(quest: Catalog.Quest) -> Control:
+	var content: HBoxContainer = UiKit.row(18)
+	content.add_child(UiKit.image(Art.texture(ICONS.get(quest.event, "icon.hud.quest") as String), 48))
+	var title: Label = UiKit.trimmed(UiKit.label(Hud.quest_name(quest), "SoftLabel"))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_child(title)
+	content.add_child(Glyph.new("check", Palette.MOSS, 28))
+	content.add_child(UiKit.label(I18n.t("ui.quest.claimed"), "SoftLabel"))
+	return UiKit.panel("CardPanel", content)
 
 
 ## Việc nhận được nằm trên cùng; chỉ cái đầu tiên có nút vàng.
@@ -232,7 +280,7 @@ static func lead_to(event: String, building: Signal) -> void:
 	var state: IslandState = Session.state
 	if PLACES.has(event):
 		Router.open(PLACES[event])
-	elif event == "pve_first_wins" and state.account.hq_level >= TodoRules.PVE_HQ:
+	elif event in ["pve_first_wins", "rewarded_pve_wins"] and state.account.hq_level >= TodoRules.PVE_HQ:
 		Router.open("pve")
 	elif event.begins_with("collect_"):
 		var maker: BuildingState = QuestRules.producer(event.trim_prefix("collect_"), state)

@@ -4,6 +4,8 @@ extends Node3D
 ## Không có _process: mọi thay đổi đến từ signal của Session, camera hoặc một Timer.
 
 const LABEL_DISTANCE: float = 58.0
+## Bán kính chạm nhỏ nhất quanh một công trình đang sáng, px.
+const TOUCH_REACH: float = 40.0
 ## Để người chơi thấy đảo trước khi hộp chào hiện lên.
 const WELCOME_DELAY: float = 0.8
 
@@ -17,15 +19,23 @@ const WELCOME_DELAY: float = 0.8
 
 var _buildings: Dictionary[String, BuildingView] = {}
 var _dragons: Dictionary[String, DragonView] = {}
+var _paths: IslandPaths = IslandPaths.new()
 var _tutorial_spot: Node3D
 var _step: TutorialFlow.Step
 var _veil: StormVeil = StormVeil.new()
 var _storm_timer: Timer = Timer.new()
 var _core_phase: CoreRules.Phase = CoreRules.Phase.CLOSED
+var _light: DayLight
+var _people: IslandPeople = IslandPeople.new(_paths, _dragons)
+var _nursery: NestScenes = NestScenes.new(_paths, _dragons)
+var _signs: DragonSigns = DragonSigns.new(_dragons)
+var _guest: StoryGuest = StoryGuest.new(_paths, _people)
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
 var _tutorial: TutorialPanel = TutorialPanel.new()
 var _notice: Notice = Notice.new()
+var _gains: GainCards = GainCards.new()
+var _levels: LevelBanner = LevelBanner.new()
 var _bubble_timer: Timer = Timer.new()
 ## Chỗ trên màn hình của từng bong bóng thu hoạch, sau khi đã tách khỏi nhau.
 var _bubbles: Dictionary[String, Vector2] = {}
@@ -33,18 +43,28 @@ var _path: RoadView = RoadView.new()
 var _edge: LandEdge = LandEdge.new()
 ## Đang lát hoặc gỡ đường; null khi không.
 var _painter: RoadPainter
+## Công trình đang sáng để nhận con rồng đang được giao việc; rỗng khi không chọn.
+var _lit: Dictionary[String, WorkRules.Site] = {}
 var _decor: DecorView = DecorView.new()
-var _wild: Dictionary[String, ObstacleView] = {}
+var _wild: ObstacleView = ObstacleView.new()
 ## Đang chọn chỗ cho một vật; null khi không.
 var _placing: Site
 ## Ô của Tổ rồng lúc xếp chỗ cho đàn.
 var _nest_cell: Vector2i = Vector2i(-1, -1)
 var _ghost: Node3D
+## Hình đứng trên khung chọn chỗ; null khi dời công trình đang có.
+var _shape: Node3D
+## Tấm lót dưới vật đang xếp chỗ: đặt được và không đặt được.
+var _mats: Dictionary[bool, MeshInstance3D] = {}
 var _ghost_cell: Vector2i
 var _hatched: CommandReceipt
+## Số trứng đã nở ở lần xem trước, âm khi vừa mở đảo.
+var _hatched_before: int = -1
 ## Đọc trước khi lần mở này ghi đè.
 var _last_visit: VisitLog
 var _previous: IslandState
+## Công trình vừa vơi hàng ở bản đảo mới nhất, chờ biên nhận xác nhận là do thu hoạch.
+var _drained: PackedStringArray = []
 
 
 ## Vật đang chọn chỗ.
@@ -53,7 +73,9 @@ class Site extends RefCounted:
 	var size: int = 1
 	## Công trình hoặc trang trí đang dời; rỗng khi đặt mới.
 	var moving: String = ""
-	## Nhận ô đã chọn, gửi lệnh và trả về đã gửi được chưa.
+	## Góc xoay theo chiều kim đồng hồ: 0, 90, 180 hoặc 270.
+	var turn: int = 0
+	## Nhận ô và góc xoay đã chọn, gửi lệnh và trả về đã gửi được chưa.
 	var send: Callable
 	## Đặt xong thì chọn chỗ tiếp thay vì đóng thẻ.
 	var again: bool = false
@@ -64,13 +86,21 @@ class Site extends RefCounted:
 
 
 func _ready() -> void:
-	if Gpu.is_software():
-		_sun.shadow_enabled = false
-		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
-	for part: Control in [_veil, _hud, _card, _tutorial] as Array[Control]:
+	add_child(PaceKeeper.new(_sun))
+	_light = DayLight.new(_sun, ($Environment as WorldEnvironment).environment, _terrain.sea())
+	add_child(_light)
+	var hours: HerdHours = HerdHours.new(_dragons)
+	add_child(hours)
+	_light.turned.connect(func(phase: SkyRules.Phase) -> void:
+		# Con nào buồn ngủ thì đi nằm ngay khi trời tối, không chờ lệnh kế tiếp.
+		_sync_dragons(Session.state)
+		hours.greet(phase))
+	for part: Control in [_veil, _hud, _card, _tutorial, _levels] as Array[Control]:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
 	_screens.get_parent().add_child(_notice)
+	_screens.get_parent().add_child(_gains)
+	_screens.get_parent().add_child(ConceptTip.new())
 	_bubble_timer.one_shot = true
 	_bubble_timer.timeout.connect(_on_bubble_due)
 	add_child(_bubble_timer)
@@ -80,25 +110,40 @@ func _ready() -> void:
 	_tutorial.act.connect(_send_step)
 	_card.closed.connect(_on_card_closed)
 	_card.move_wanted.connect(_start_moving)
+	_card.turn_wanted.connect(_turn_ghost)
+	_card.sending_changed.connect(_on_sending_changed)
 	_camera.target_tapped.connect(_on_target)
 	_camera.ground_tapped.connect(_on_ground)
 	_camera.moved.connect(_on_camera_moved)
 	_camera.floating = _bubble_at
+	_camera.hold = _on_hold
+	_camera.grab = _is_on_ghost
+	_camera.carried.connect(_on_carried)
 	get_viewport().size_changed.connect(_on_camera_moved)
 	_camera.painted.connect(func(cell: Vector2i, started: bool) -> void: _painter.stroke(cell, started))
 	_objects.add_child(_path)
 	_objects.add_child(_edge)
 	_objects.add_child(_decor)
+	_objects.add_child(_wild)
+	_objects.add_child(_people)
+	_objects.add_child(_nursery)
+	_objects.add_child(_guest)
+	_nursery.egg_changed.connect(_refresh_buildings)
+	add_child(NearSounds.new(_camera, _dragons, _people))
+	add_child(StillIsland.new(_camera, _objects, _dragons, _people))
 	Router.setup(_screens)
 	Router.register("build", _make_build_screen)
 	Router.register("dragons", DragonListScreen.new)
 	Router.register("quests", _make_quest_screen)
 	Router.register("story", _make_story_screen)
+	Router.register("progress", _make_progress_screen)
 	Router.register("pve", PveScreen.new)
 	Router.register("pve_prep", PvePrepScreen.new)
 	Router.register("pve_history", PveHistoryScreen.new)
 	Router.register("battle", BattleScreen.new)
 	Router.register("settings", SettingsScreen.new)
+	Router.register("licenses", LicenseScreen.new)
+	Router.register("faq", FaqScreen.new)
 	Router.register("dragon", DragonScreen.new)
 	Router.register("hatch", HatchScreen.new)
 	Router.register("breed", BreedScreen.new)
@@ -109,6 +154,7 @@ func _ready() -> void:
 	Router.register("specialize", SpecScreen.new)
 	Router.register("cancel_build", CancelBuildScreen.new)
 	Router.register("helper", HelperScreen.new)
+	Router.register("job_sites", JobSitesScreen.new)
 	Router.register("rename_dragon", RenameDragonScreen.new)
 	Router.register("expand", ExpandScreen.new)
 	Router.register("auto_feed", AutoFeedScreen.new)
@@ -118,9 +164,15 @@ func _ready() -> void:
 	Router.register("mail", MailScreen.new)
 	Router.register("codex", CodexScreen.new)
 	Router.register("reveal", _make_reveal)
+	Router.register("layouts", LayoutScreen.new)
+	Router.register("layout_edit", LayoutEditScreen.new)
 	Router.register("leader", LeaderScreen.new)
 	Router.register("ledger", _make_ledger)
+	Router.register("shortage", ShortageScreen.new)
 	Router.register("welcome", _make_welcome)
+	Router.register("event", _make_event)
+	Router.register("scroll", ScrollScreen.new)
+	Router.register("reward", RewardScreen.new)
 	Router.opened.connect(_on_screen_opened)
 	Router.emptied.connect(_hud.show)
 	Session.state_changed.connect(_on_state)
@@ -129,9 +181,14 @@ func _ready() -> void:
 	I18n.language_changed.connect(_on_language)
 	Settings.text_scaled.connect(_on_language.bind(""))
 	_last_visit = VisitLog.read(Session.state.account.uid)
+	var seen: Vector3 = _last_visit.view if _last_visit != null else Vector3.ZERO
 	_on_state(Session.state)
+	if seen.z > 0 and Session.state.account.tutorial_done:
+		_camera.restore(seen)
 	AudioManager.play_island()
 	get_tree().create_timer(WELCOME_DELAY).timeout.connect(_welcome)
+	get_tree().create_timer(2.0).timeout.connect(func() -> void: Portraits.prepare(Session.state.dragons))
+	get_tree().create_timer(3.0).timeout.connect(Art.warm.bind(get_tree()))
 
 
 func _notification(what: int) -> void:
@@ -150,9 +207,11 @@ func _on_state(state: IslandState) -> void:
 	_edge.refresh(state)
 	_sync_buildings(state)
 	_path.refresh(state)
-	_sync_wild(state)
+	_wild.refresh(state)
 	_decor.refresh(state)
+	_light.light(state)
 	_find_next_site()
+	_check_site()
 	_sync_dragons(state)
 	_hud.refresh(state)
 	UiKit.when_released(self, _refresh_card)
@@ -167,6 +226,7 @@ func _follow_storm() -> void:
 	var now: int = Session.server_now()
 	var phase: CoreRules.Phase = CoreRules.phase(Session.state, now)
 	_veil.show_phase(phase)
+	AudioManager.set_storm(phase == CoreRules.Phase.STORM)
 	if phase == CoreRules.Phase.STORM and _core_phase == CoreRules.Phase.WARNING:
 		_notice.say(I18n.t("ui.core.arrived"))
 		AudioManager.play(AudioManager.Cue.BATTLE_START)
@@ -196,34 +256,54 @@ func _tell_finished(state: IslandState) -> void:
 	if _previous != null:
 		gathered = ObstacleRules.collected(_previous, state)
 		steps = JourneyRules.finished(_previous, state)
+	var news: PackedStringArray = HerdRules.news(_previous, state) if _previous != null and state.account.tutorial_done else PackedStringArray()
 	var grown: bool = _previous != null and state.land_step > _previous.land_step
+	var built: PackedStringArray = BuildRules.finished(_previous, state) if _previous != null else PackedStringArray()
+	_drained = BuildRules.drained(_previous, state, Session.server_now()) if _previous != null else PackedStringArray()
+	if _previous != null and state.account.tutorial_done:
+		_levels.follow(_previous, state)
 	_previous = state
+	if not built.is_empty() and state.account.tutorial_done:
+		for id: String in built:
+			_buildings[id].finish()
+			_people.cheer(_buildings[id].position)
+		# Nhà chính đã có bảng mừng riêng.
+		built = PackedStringArray(Array(built).filter(func(id: String) -> bool: return state.building(id).type_id != IslandState.HQ))
+	if not built.is_empty() and state.account.tutorial_done:
+		var last: BuildingState = state.building(built[-1])
+		_notice.add(I18n.t("ui.wb.job_done", {"job": I18n.t("ui.wb.job.upgrade", {"building": I18n.name_of(Catalog.p1().building(last.type_id).name), "n": str(last.level)})})
+				if built.size() == 1 else I18n.t("ui.wb.jobs_done", {"n": str(built.size())}))
+	for line: String in news:
+		_notice.add(line)
+	if not news.is_empty():
+		AudioManager.play(AudioManager.Cue.CHIRP)
 	if grown:
-		_notice.say(I18n.t("ui.land.done", {"n": str(LandRules.grid(state))}))
+		_notice.add(I18n.t("ui.land.done", {"n": str(LandRules.grid(state))}))
 		AudioManager.play(AudioManager.Cue.BUILD_DONE)
 	if not gathered.is_empty():
-		_notice.say("  ".join(gathered.keys().map(func(id: String) -> String: return "+%s %s" % [I18n.number(gathered[id]), I18n.t("res." + id)])))
+		_notice.add("  ".join(gathered.keys().map(func(id: String) -> String: return "+%s %s" % [I18n.number(gathered[id]), I18n.t("res." + id)])))
 		AudioManager.play(AudioManager.Cue.HARVEST)
 	if not steps.is_empty():
-		_notice.say(I18n.t("ui.journey.done", {"goal": JourneyRules.goal(steps[-1])}))
+		_notice.add(I18n.t("ui.journey.done", {"goal": JourneyRules.goal(steps[-1])}))
 		AudioManager.play(AudioManager.Cue.BUILD_DONE)
 	if landed:
-		_notice.say(ExpeditionRules.result_text(trip, state))
+		_notice.add(ExpeditionRules.result_text(trip, state))
 		AudioManager.play(AudioManager.Cue.HARVEST if trip.cargo > 0 else AudioManager.Cue.BUILD_DONE)
 	if not changed.is_empty():
-		_notice.say(I18n.t("ui.spec.done", {"name": SpecRules.name_of(changed)}))
+		_notice.add(I18n.t("ui.spec.done", {"name": SpecRules.name_of(changed)}))
 		AudioManager.play(AudioManager.Cue.BUILD_DONE)
 	if not done.is_empty():
-		_notice.say(I18n.t("ui.research.finished", {"name": ResearchRules.name_of(done[-1])}))
-		AudioManager.play(AudioManager.Cue.BUILD_DONE)
+		_notice.add(I18n.t("ui.research.finished", {"name": ResearchRules.name_of(done[-1])}))
+		AudioManager.play(AudioManager.Cue.RESEARCH_DONE)
 
 
 func _note_visit() -> void:
 	if Session.state != null:
-		VisitLog.write(Session.state, Session.server_now())
+		VisitLog.write(Session.state, Session.server_now(), _camera.view())
 
 
 func _sync_buildings(state: IslandState) -> void:
+	var landed: Array[BuildingView] = []
 	for id: String in _buildings.keys():
 		if state.building(id) == null:
 			_buildings[id].queue_free()
@@ -233,22 +313,15 @@ func _sync_buildings(state: IslandState) -> void:
 			var view: BuildingView = BuildingView.new(building)
 			_buildings[building.id] = view
 			_objects.add_child(view)
+			if _previous != null:
+				landed.append(view)
 		elif _placing == null or building.id != _placing.moving:
-			_buildings[building.id].place(Vector2i(building.x, building.y))
+			_buildings[building.id].place(Vector2i(building.x, building.y), building.rotation)
+		if building.type_id == IslandState.HQ:
+			_buildings[building.id].celebrate(state.festival.holiday.get_slice(".", 0) if FestivalRules.is_open(state) else "")
 	_refresh_buildings()
-
-
-func _sync_wild(state: IslandState) -> void:
-	for id: String in _wild.keys():
-		if not state.wild.has(id):
-			_wild[id].queue_free()
-			_wild.erase(id)
-	for id: String in state.wild:
-		if _wild.has(id):
-			_wild[id].refresh(state.wild[id])
-		else:
-			_wild[id] = ObstacleView.new(state.wild[id])
-			_objects.add_child(_wild[id])
+	for view: BuildingView in landed:
+		view.land()
 
 
 ## Bong bóng thu hoạch hiện khi đệm đạt nửa sức chứa; Timer chỉ đánh thức đúng lúc kế tiếp có gì đổi.
@@ -256,6 +329,8 @@ func _refresh_buildings() -> void:
 	var state: IslandState = Session.state
 	var now: int = Session.server_now()
 	var next: int = 0
+	var worker: DragonState = state.dragon(_card.sending)
+	_lit = WorkRules.lit(worker, state, now)
 	for building: BuildingState in state.buildings:
 		var view: BuildingView = _buildings[building.id]
 		var def: Catalog.Building = Catalog.p1().building(building.type_id)
@@ -263,19 +338,33 @@ func _refresh_buildings() -> void:
 		var waits: bool = BuildRules.is_waiting_new(building, state)
 		if waits or state.work_pauses.has(building.id):
 			label = "%s · %s" % [label, I18n.t("ui.queue.waiting" if waits else "ui.crew.pause")]
+		if _lit.has(building.id):
+			var helper: DragonState = state.dragon(_lit[building.id].helper)
+			label = "%s · %s" % [label, WorkRules.percent_text(WorkRules.gain(_lit[building.id], worker, state)) if helper == null else helper.display_name(I18n.locale)]
+		if worker != null:
+			view.set_selected(_lit.has(building.id))
 		view.set_label(label)
 		view.set_building(waits or state.construction_job(building.id) != null)
-		view.set_egg(building.type_id == IslandState.NEST and state.hatch_job() != null)
+		view.set_egg(building.type_id == IslandState.NEST and (state.hatch_job() != null or _nursery.showing_egg))
 		var ready_at: int = building.reaches_at((building.buffer_cap + 1) / 2, now)
 		var ready: bool = state.account.tutorial_done and ready_at >= 0 and ready_at <= now
 		view.set_bubble(def.produces if def != null and ready else "")
 		if building.type_id == IslandState.NEST and state.account.tutorial_done:
-			view.set_bubble(BuildingView.EGG_READY if HatchRules.ready_count(state, now) > 0 else "")
+			var hatched: int = HatchRules.ready_count(state, now)
+			view.set_bubble(BuildingView.EGG_READY if hatched > 0 else "")
+			if _hatched_before >= 0 and hatched > _hatched_before:
+				_notice.add(I18n.t("ui.hatch.waiting"))
+				AudioManager.play(AudioManager.Cue.CHIRP)
+			_hatched_before = hatched
 			for job: JobState in state.jobs_of(JobState.Kind.INCUBATE):
 				if job.end_at > now and (next == 0 or job.end_at < next):
 					next = job.end_at
 		if ready_at > now and (next == 0 or ready_at < next):
 			next = ready_at
+	if worker != null:
+		# Bong bóng thu hoạch che tên và phần thêm, nên tạm cất.
+		for id: String in _buildings:
+			_buildings[id].set_bubble("")
 	_on_camera_moved()
 	_bubble_timer.stop()
 	if next > 0:
@@ -288,6 +377,10 @@ func _on_bubble_due() -> void:
 
 
 func _sync_dragons(state: IslandState) -> void:
+	var moved: bool = _paths.refresh(state)
+	if moved:
+		for id: String in _dragons:
+			_dragons[id].reroute()
 	for id: String in _dragons.keys():
 		if state.dragon(id) == null or ExpeditionRules.is_away(state.dragon(id)):
 			_dragons[id].queue_free()
@@ -300,28 +393,51 @@ func _sync_dragons(state: IslandState) -> void:
 			_dragons[id].queue_free()
 		_dragons.clear()
 		_nest_cell = cell
+	# Số rồng đã có chỗ ở mỗi công trình.
+	var crews: Dictionary[String, int] = {}
+	var circles: Dictionary[String, PackedStringArray] = KinRules.circles(state)
 	for i: int in state.dragons.size():
 		var dragon: DragonState = state.dragons[i]
 		# Rồng đi xa thì không còn trên đảo.
 		if ExpeditionRules.is_away(dragon):
 			continue
+		var mood: MoodRules.Mood = MoodRules.of(dragon, Session.server_now()) if state.account.tutorial_done else MoodRules.Mood.FREE
+		var job: String = dragon.task.building_id if state.account.tutorial_done and MoodRules.is_posted(dragon) else ""
+		var post: Vector3 = Vector3.INF
+		if not job.is_empty():
+			post = _paths.post(job, crews.get(job, 0))
+			crews[job] = crews.get(job, 0) + 1
+		if post == Vector3.INF:
+			job = ""
+			post = Vector3.ZERO
 		if _dragons.has(dragon.id):
 			_dragons[dragon.id].roaming = state.account.tutorial_done
-			_dragons[dragon.id].refresh(dragon)
+			_dragons[dragon.id].kin = circles[dragon.id]
+			_dragons[dragon.id].refresh(dragon, mood, job, post)
 			continue
 		# Đứng bên trái tổ, hai hàng, để không khuất sau Nhà chính.
 		var corner: Vector2 = Vector2(nest.x, nest.y) if nest != null else Vector2(31, 39)
 		var home: Vector3 = Vector3(corner.x - 1.6 - (i / 2) * 2.2, 0, -(corner.y + 1.8 - (i % 2) * 2.4))
-		var view: DragonView = DragonView.new(dragon, home)
+		var view: DragonView = DragonView.new(dragon, home, _paths, _dragons)
 		view.roaming = state.account.tutorial_done
+		view.kin = circles[dragon.id]
+		view.parents = dragon.parent_ids
+		view.refresh(dragon, mood, job, post)
 		_dragons[dragon.id] = view
 		_objects.add_child(view)
+	_people.refresh(state, moved)
+	if state.account.tutorial_done:
+		_nursery.refresh(state)
+		_signs.refresh(state)
+		_signs.fit(_camera)
+		_guest.refresh(state, moved)
 
 
 func _on_camera_moved() -> void:
+	_signs.fit(_camera)
 	var near: bool = _camera.distance() <= LABEL_DISTANCE
 	for id: String in _buildings:
-		_buildings[id].set_label_visible(near)
+		_buildings[id].set_label_visible(near or _lit.has(id))
 	_bubbles.clear()
 	var points: PackedVector2Array = []
 	for id: String in _buildings:
@@ -339,11 +455,22 @@ func _on_camera_moved() -> void:
 
 ## Công trình có bong bóng dưới ngón tay, null nếu không có.
 func _bubble_at(screen: Vector2) -> WorldTarget:
+	# Đang giao việc thì công trình sáng nhận cú chạm trước rồng và người đứng quanh nó.
+	var nearest: String = ""
+	var closest: float = INF
+	for id: String in _lit:
+		var half: float = _buildings[id].height / 2
+		var away: float = _camera.unproject_position(_buildings[id].position + Vector3(0, half, 0)).distance_to(screen)
+		if away < closest and away <= maxf(TOUCH_REACH, half / _camera.pixel_unit() / _camera.distance()):
+			nearest = id
+			closest = away
+	if not nearest.is_empty():
+		return _buildings[nearest].target
 	var reach: float = BubbleLayout.diameter(_camera.distance()) / 2
 	for id: String in _bubbles:
 		if _bubbles[id].distance_to(screen) <= reach:
 			return _buildings[id].target
-	return null
+	return _signs.at(screen, _camera)
 
 
 # ── Hướng dẫn ───────────────────────────────────────────────────────────────
@@ -413,6 +540,10 @@ func _on_target(target: WorldTarget) -> void:
 		if target.id == wanted and _step.id != "TUT_006":
 			_send_step("")
 		return
+	if _lit.has(target.id):
+		_send_to(_lit[target.id])
+		return
+	_select("")
 	match target.kind:
 		WorldTarget.Kind.BUILDING:
 			var building: BuildingState = Session.state.building(target.id)
@@ -425,6 +556,13 @@ func _on_target(target: WorldTarget) -> void:
 			_show_building(target.id)
 		WorldTarget.Kind.EDGE:
 			Router.open("expand")
+		WorldTarget.Kind.LEADER:
+			if target.id == StoryGuest.TARGET:
+				_guest.greet()
+				Router.open("story")
+				return
+			_people.greet()
+			Router.open("leader")
 		WorldTarget.Kind.OBSTACLE:
 			_hud.set_bottom_visible(false)
 			_card.show_obstacle(target.id)
@@ -434,13 +572,44 @@ func _on_target(target: WorldTarget) -> void:
 		WorldTarget.Kind.DRAGON:
 			_hud.set_bottom_visible(false)
 			var dragon: DragonState = Session.state.dragon(target.id)
-			AudioManager.play_dragon(dragon.species_id, dragon.age)
+			if MoodRules.is_weary(dragon):
+				AudioManager.play_weary_dragon(dragon.species_id, dragon.age)
+			else:
+				AudioManager.play_dragon(dragon.species_id, dragon.age)
 			_card.show_dragon(target.id)
+
+
+## Thắp sáng nơi nhận được con rồng đang giao việc, hoặc trả đảo về như cũ.
+func _on_sending_changed() -> void:
+	_select("")
+	_refresh_buildings()
+	if _lit.is_empty():
+		return
+	var middle: Vector3 = Vector3.ZERO
+	for id: String in _lit:
+		middle += _buildings[id].position / _lit.size()
+	_camera.focus_on(middle, _camera.distance())
+
+
+## Chỗ trống thì giao ngay; chỗ đã có rồng thì mở danh sách để thấy đang đổi con nào.
+func _send_to(site: WorkRules.Site) -> void:
+	if site.helper.is_empty():
+		WorkRules.send(site, _card.sending)
+	else:
+		Router.open("job_sites", {"id": _card.sending, "pick": site.key()})
 
 
 func _show_building(id: String) -> void:
 	_hud.set_bottom_visible(false)
 	_card.show_building(id)
+	_buildings[id].seen()
+	_select(id)
+
+
+## Viền vàng dưới chân công trình đang mở thẻ; mã rỗng thì bỏ viền.
+func _select(id: String) -> void:
+	for other: String in _buildings:
+		_buildings[other].set_selected(other == id)
 
 
 func _on_ground(cell: Vector2i) -> void:
@@ -448,13 +617,36 @@ func _on_ground(cell: Vector2i) -> void:
 		_painter.tap(cell)
 		return
 	if _placing == null:
-		_card.close()
+		if _card.visible:
+			_card.close()
+		elif _camera.is_overview() and _step == null:
+			_camera.focus_on(RoadView.middle(cell), IslandCamera.START_DISTANCE)
 		return
 	var origin: Vector2i = cell - Vector2i.ONE * (_placing.size / 2)
-	if _fits(origin):
+	_move_ghost(origin)
+
+
+## Giữ công trình hoặc trang trí nửa giây thì nhấc nó lên, ngón tay kéo tiếp được ngay.
+func _on_hold(target: WorldTarget) -> bool:
+	if not Session.state.account.tutorial_done or not _card.sending.is_empty() or target.kind != WorldTarget.Kind.BUILDING and target.kind != WorldTarget.Kind.DECOR:
+		return false
+	Juice.buzz(20)
+	_start_moving(target.id, false)
+	return true
+
+
+func _is_on_ghost(screen: Vector2) -> bool:
+	if _ghost == null:
+		return false
+	var spot: Vector3 = _camera.ground_at(screen)
+	return Rect2i(_ghost_cell, Vector2i.ONE * _placing.size).grow(1).has_point(Vector2i(floori(spot.x), floori(-spot.z)))
+
+
+func _on_carried(cell: Vector2i) -> void:
+	var origin: Vector2i = cell - Vector2i.ONE * (_placing.size / 2) if _placing != null else _ghost_cell
+	if _placing != null and origin != _ghost_cell:
+		Juice.buzz(10)
 		_move_ghost(origin)
-	else:
-		_notice.say(I18n.error_text("CELL_OCCUPIED"))
 
 
 # ── Xây ─────────────────────────────────────────────────────────────────────
@@ -479,6 +671,12 @@ func _make_story_screen() -> Control:
 	return screen
 
 
+func _make_progress_screen() -> Control:
+	var screen: ProgressScreen = ProgressScreen.new()
+	screen.building_wanted.connect(_go_to_building)
+	return screen
+
+
 func _make_ledger() -> Control:
 	var screen: LedgerScreen = LedgerScreen.new()
 	screen.storage_wanted.connect(_go_to_building)
@@ -497,6 +695,13 @@ func _welcome() -> void:
 		return
 	if not WelcomeRules.lines(Session.state, _last_visit, Session.server_now()).is_empty():
 		Router.open("welcome")
+	elif WelcomeRules.is_new_event(Session.state, _last_visit, Session.server_now()):
+		Router.open("event", {"pick": FestivalScreen.WEEKEND})
+
+
+## Máy chủ mở sự kiện tuần thì có cả danh sách và lịch, không thì chỉ có cuối tuần nghiên cứu.
+func _make_event() -> Control:
+	return FestivalScreen.new() if FestivalRules.is_open(Session.state) else EventScreen.new() as Control
 
 
 func _make_welcome() -> Control:
@@ -511,9 +716,9 @@ func _start_placing(def: Catalog.Building) -> void:
 		_notice.say(I18n.t("ui.godot.no_room"))
 		return
 	# Thợ có thể rảnh hoặc bận trong lúc chọn chỗ, nên chọn lệnh lúc bấm.
-	_begin_placing(Site.new(def.footprint, func(at: Vector2i) -> bool:
+	_begin_placing(Site.new(def.footprint, func(at: Vector2i, turn: int) -> bool:
 		var endpoint: String = BuildRules.QUEUE if BuildRules.can_queue_new(def, Session.state) else BuildRules.BUILD
-		return Session.send(endpoint, "", BuildRules.build_payload(def, at))), cell)
+		return Session.send(endpoint, "", BuildRules.build_payload(def, at, turn))), cell, BuildingView.model(def.id))
 	_card.show_placement(Art.building(def.id), I18n.name_of(def.name), _confirm_placing)
 
 
@@ -524,27 +729,30 @@ func _start_decorating(kind: Catalog.DecorKind) -> void:
 	if cell.x < 0:
 		_notice.say(I18n.t("ui.godot.no_room"))
 		return
-	var site: Site = Site.new(kind.size, func(at: Vector2i) -> bool: return Session.send(DecorRules.PLACE, kind.id, BuildRules.move_payload(at)))
+	var site: Site = Site.new(kind.size, func(at: Vector2i, turn: int) -> bool: return Session.send(DecorRules.PLACE, kind.id, BuildRules.move_payload(at, turn)))
 	site.again = true
 	_begin_placing(site, cell, DecorModel.instance(kind.id))
 	_card.show_decorating(kind, _confirm_placing)
 
 
-func _start_moving(id: String) -> void:
+## [param look] false khi ngón tay còn giữ trên vật, để cảnh không trôi khỏi tay.
+func _start_moving(id: String, look: bool = true) -> void:
 	_card.close()
 	var piece: Decoration = Session.state.decor.get(id)
 	if piece != null:
-		var site: Site = Site.new(Catalog.p1().decoration(piece.type_id).size, func(at: Vector2i) -> bool: return Session.send(DecorRules.MOVE, id, BuildRules.move_payload(at)))
+		var site: Site = Site.new(Catalog.p1().decoration(piece.type_id).size, func(at: Vector2i, turn: int) -> bool: return Session.send(DecorRules.MOVE, id, BuildRules.move_payload(at, turn)))
 		site.moving = id
+		site.turn = piece.turn
 		_decor.lifted = id
-		_begin_placing(site, piece.cell, DecorModel.instance(piece.type_id))
+		_begin_placing(site, piece.cell, DecorModel.instance(piece.type_id), look)
 		_card.show_placement(DecorModel.icon(piece.type_id), DecorRules.name_of(piece.type_id), _confirm_placing, true)
 		return
 	var building: BuildingState = Session.state.building(id)
 	var def: Catalog.Building = Catalog.p1().building(building.type_id)
-	var spot: Site = Site.new(def.footprint, func(at: Vector2i) -> bool: return Session.send(BuildRules.MOVE, id, BuildRules.move_payload(at)))
+	var spot: Site = Site.new(def.footprint, func(at: Vector2i, turn: int) -> bool: return Session.send(BuildRules.MOVE, id, BuildRules.move_payload(at, turn)))
 	spot.moving = id
-	_begin_placing(spot, Vector2i(building.x, building.y))
+	spot.turn = building.rotation
+	_begin_placing(spot, Vector2i(building.x, building.y), null, look)
 	_card.show_placement(Art.building(def.id), I18n.name_of(def.name), _confirm_placing, true)
 
 
@@ -561,25 +769,66 @@ func _start_paving() -> void:
 
 
 ## [param shape] đứng trên khung chọn chỗ; công trình đang dời thì chính nó đi theo khung.
-func _begin_placing(site: Site, cell: Vector2i, shape: Node3D = null) -> void:
+func _begin_placing(site: Site, cell: Vector2i, shape: Node3D = null, look: bool = true) -> void:
 	_placing = site
 	_camera.placing = true
 	_terrain.set_placing(true)
 	_ghost = Node3D.new()
-	MeshKit.box(_ghost, Color(Palette.HONEY, 0.5), Vector3(site.size, 0.1, site.size), Vector3.ZERO)
+	_mats[true] = _mat(Palette.HONEY, 0.5)
+	_mats[false] = _mat(Palette.DANGER, 0.6)
+	# Chỗ vướng thường nằm sau hoặc trong một ngôi nhà, nên khung đỏ hiện xuyên qua nó.
+	(_mats[false].material_override as StandardMaterial3D).no_depth_test = true
+	_shape = shape
 	if shape != null:
 		_ghost.add_child(shape)
 	_objects.add_child(_ghost)
 	_move_ghost(cell)
-	_camera.focus_on(_ghost.position)
+	if look:
+		_camera.focus_on(_ghost.position)
 	_hud.set_bottom_visible(false)
+
+
+## Tấm lót rộng hơn chân công trình một chút để còn thấy quanh nó.
+func _mat(color: Color, strength: float) -> MeshInstance3D:
+	var side: float = _placing.size + 0.5
+	var mat: MeshInstance3D = MeshKit.box(_ghost, color, Vector3(side, 0.1, side), Vector3.ZERO)
+	var paint: StandardMaterial3D = StandardMaterial3D.new()
+	paint.albedo_color = Color(color, strength)
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.material_override = paint
+	mat.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mat
 
 
 func _move_ghost(cell: Vector2i) -> void:
 	_ghost_cell = cell
 	_ghost.position = DecorView.middle(cell, _placing.size) + Vector3(0, 0.05, 0)
+	_face_ghost()
+	_check_site()
+
+
+func _face_ghost() -> void:
+	if _shape != null:
+		_shape.basis = DecorView.facing(_placing.turn)
 	if _buildings.has(_placing.moving):
-		_buildings[_placing.moving].place(cell)
+		_buildings[_placing.moving].place(_ghost_cell, _placing.turn)
+
+
+func _turn_ghost() -> void:
+	_placing.turn = (_placing.turn + 90) % 360
+	Juice.buzz(10)
+	_face_ghost()
+
+
+## Khung đỏ và lý do bằng chữ khi chỗ đang chọn không đặt được.
+func _check_site() -> void:
+	if _placing == null:
+		return
+	var reason: String = BuildRules.blocked_text(Rect2i(_ghost_cell, Vector2i.ONE * _placing.size), Session.state, _placing.moving)
+	for free: bool in _mats:
+		_mats[free].visible = free == reason.is_empty()
+	_card.blocked = reason
 
 
 func _fits(cell: Vector2i) -> bool:
@@ -588,7 +837,7 @@ func _fits(cell: Vector2i) -> bool:
 
 ## Món vừa đặt đã đứng ở ô đang chọn thì khung chuyển sang ô trống kế bên để đặt tiếp.
 func _find_next_site() -> void:
-	if _placing == null or not _placing.again or _fits(_ghost_cell):
+	if _placing == null or not _placing.again or not _card.blocked.is_empty() or _fits(_ghost_cell):
 		return
 	AudioManager.play(AudioManager.Cue.TAP)
 	var cell: Vector2i = BuildRules.nearest_free(_placing.size, _ghost_cell, Session.state)
@@ -600,13 +849,14 @@ func _find_next_site() -> void:
 
 
 func _confirm_placing() -> void:
-	if _placing.send.call(_ghost_cell) and not _placing.again:
+	if _placing.send.call(_ghost_cell, _placing.turn) and not _placing.again:
 		# Giữ hình ở chỗ mới trong lúc chờ; bản đảo kế tiếp của máy chủ quyết định.
 		_placing.moving = ""
 		_card.close()
 
 
 func _on_card_closed() -> void:
+	_select("")
 	if _painter != null:
 		_painter.queue_free()
 		_painter = null
@@ -615,12 +865,15 @@ func _on_card_closed() -> void:
 	if _placing != null:
 		var building: BuildingState = Session.state.building(_placing.moving)
 		if building != null:
-			_buildings[building.id].place(Vector2i(building.x, building.y))
+			_buildings[building.id].place(Vector2i(building.x, building.y), building.rotation)
 		_placing = null
+		_mats.clear()
+		_card.blocked = ""
 		_decor.lifted = ""
 		_camera.placing = false
 		_ghost.queue_free()
 		_ghost = null
+		_shape = null
 		_terrain.set_placing(false)
 	_hud.set_bottom_visible(true)
 
@@ -654,20 +907,51 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 	for id: String in receipt.satiety_after:
 		if _dragons.has(id):
 			_dragons[id].eat()
+	if receipt.buildings_collected > 0 and Router.depth() == 0:
+		for i: int in _drained.size():
+			var view: BuildingView = _buildings[_drained[i]]
+			_hud.fly(Catalog.p1().building(view.type_id).produces, _camera.unproject_position(view.bubble_anchor()), i)
 	var text: String = ReceiptText.of(receipt, Session.state)
 	if not text.is_empty():
 		_notice.say(text)
+	elif Session.state.account.tutorial_done or receipt.started_job == null:
+		_show_gains(receipt)
 	if receipt.new_dragon != null and receipt.tutorial_event.is_empty():
 		_hatched = receipt
 		Router.clear()
 		Router.open("reveal")
-	if receipt.tutorial_event == "egg_hatched" or receipt.tutorial_event == "dragon_1_id":
+	if receipt.tutorial_event == "egg_hatched" and TutorialFlow.first_dragon(Session.state) != null:
+		_meet_first_dragon()
+	if receipt.tutorial_event == "dragon_1_id":
 		for id: String in _dragons:
 			_dragons[id].cheer()
 
 
+## Trứng hiếm thì mở bảng mừng, còn lại thì bật thẻ ngay chỗ vừa chạm.
+func _show_gains(receipt: CommandReceipt) -> void:
+	var list: Array[Reward] = ReceiptText.gains(receipt)
+	var egg: EggState = ReceiptText.rare_egg(receipt)
+	if egg != null:
+		Router.open("reward", {"egg": egg, "rewards": list})
+	elif not list.is_empty():
+		_gains.pop(list, get_viewport().get_mouse_position())
+
+
 func _make_reveal() -> Control:
-	return HatchReveal.new(_hatched)
+	var reveal: HatchReveal = HatchReveal.new(_hatched, _step != null)
+	if _step != null:
+		# Lời chào đợi cảnh nở xong mới hiện.
+		_tutorial.modulate.a = 0.0
+		reveal.tree_exited.connect(_tutorial.set_modulate.bind(Color.WHITE))
+	return reveal
+
+
+## Rồng Mộc đầu tiên nở: hoạt cảnh rút gọn rồi rồng mới chào (S04 bước 6).
+func _meet_first_dragon() -> void:
+	_hatched = CommandReceipt.new()
+	_hatched.new_dragon = TutorialFlow.first_dragon(Session.state)
+	_hatched.codex_first = true
+	Router.open("reveal")
 
 
 func _on_rejected(code: String) -> void:

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using Dravio.Domain.Presenters;
 
 namespace Dravio.Domain.State
@@ -34,6 +33,8 @@ namespace Dravio.Domain.State
         public readonly Dictionary<string, Decoration> Items = new Dictionary<string, Decoration>();
         /// <summary>Pieces put away, by type. Types with none are left out.</summary>
         public readonly Dictionary<string, int> Stored = new Dictionary<string, int>();
+        /// <summary>Pieces that do not face the usual way, to their angle: 90, 180 or 270.</summary>
+        public readonly Dictionary<string, int> Turns = new Dictionary<string, int>();
         internal int Count;
         public bool Enabled { get; internal set; }
 
@@ -62,11 +63,13 @@ namespace Dravio.Domain.State
             {
                 Stored[item.TypeId] = Kept(item.TypeId) + 1;
                 Items.Remove(target);
+                Turns.Remove(target);
                 return null;
             }
-            if (!Cell(payload, out int x, out int y)) return "TARGET_INVALID";
+            if (!IslandLayout.Spot(payload, Turns.GetValueOrDefault(target), out int x, out int y, out int turn)) return "TARGET_INVALID";
             if (Blocked(s, Get(item.TypeId), x, y, target)) return "CELL_OCCUPIED";
             (item.X, item.Y) = (x, y);
+            Turn(target, turn);
             return null;
         }
 
@@ -74,7 +77,7 @@ namespace Dravio.Domain.State
         string Place(IslandState s, string type, string payload)
         {
             var def = Get(type);
-            if (def == null || !Cell(payload, out int x, out int y)) return "TARGET_INVALID";
+            if (def == null || !IslandLayout.Spot(payload, 0, out int x, out int y, out int turn)) return "TARGET_INVALID";
             int kept = Kept(type);
             if (kept == 0 && !Enabled) return "FEATURE_LOCKED";
             if (kept == 0 && s.Account.HqLevel < def.Hq) return "HQ_LOCKED";
@@ -86,8 +89,16 @@ namespace Dravio.Domain.State
             }
             else if (kept == 1) Stored.Remove(type);
             else Stored[type] = kept - 1;
-            Items["DC" + ++Count] = new Decoration { TypeId = type, X = x, Y = y };
+            string id = "DC" + ++Count;
+            Items[id] = new Decoration { TypeId = type, X = x, Y = y };
+            Turn(id, turn);
             return null;
+        }
+
+        internal void Turn(string id, int angle)
+        {
+            if (angle == 0) Turns.Remove(id);
+            else Turns[id] = angle;
         }
 
         int Kept(string type) => Stored.TryGetValue(type, out int n) ? n : 0;
@@ -95,27 +106,13 @@ namespace Dravio.Domain.State
         static bool Blocked(IslandState s, DecorDef def, int x, int y, string ignoreId) =>
             CatalogPresenter.PlaceBlock(s, BuildingCatalog.P1, def.Size, x, y, Core.Text.Lang.Vi, ignoreId) != null;
 
-        /// <summary>"x=20&amp;y=30".</summary>
-        static bool Cell(string payload, out int x, out int y)
-        {
-            x = y = 0;
-            string[] parts = (payload ?? "").Split('&');
-            return parts.Length == 2 && Number(parts[0], "x=", out x) && Number(parts[1], "y=", out y);
-        }
-
-        static bool Number(string part, string key, out int n)
-        {
-            n = 0;
-            return part.StartsWith(key, StringComparison.Ordinal) &&
-                int.TryParse(part.Substring(key.Length), NumberStyles.None, CultureInfo.InvariantCulture, out n) && n < BuildingCatalog.IslandSize;
-        }
-
         internal void Check()
         {
             IslandSnapshotCodec.Check(Count >= Items.Count);
             foreach (var item in Items.Values)
                 IslandSnapshotCodec.Check(item != null && Get(item.TypeId) is { } def && item.X >= 0 && item.Y >= 0 &&
                     item.X + def.Size <= BuildingCatalog.IslandSize && item.Y + def.Size <= BuildingCatalog.IslandSize);
+            foreach (var (id, angle) in Turns) IslandSnapshotCodec.Check(Items.ContainsKey(id) && IslandLayout.IsTurn(angle));
             foreach (var (type, n) in Stored) IslandSnapshotCodec.Check(Get(type) != null && n > 0);
         }
     }

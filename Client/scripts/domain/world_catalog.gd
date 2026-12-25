@@ -32,10 +32,20 @@ class Route extends RefCounted:
 	var tiles: float = 0.0
 	var sea: bool = true
 
+## Một cấp di tích, mở bằng nghiên cứu. Cấp 1 là trận tập sẵn có của nơi đó.
+class Ruin extends RefCounted:
+	var tier: int = 1
+	var tech_id: String = ""
+	var stat: String = ""
+	var stage_id: String = ""
+	var gold: int = 0
+
 static var _instance: WorldCatalog
 
 var pois: Array[Poi] = []
 var routes: Array[Route] = []
+var ruin_poi: String = ""
+var ruins: Array[Ruin] = []
 var _by_id: Dictionary[String, Poi] = {}
 
 
@@ -58,6 +68,15 @@ func _init() -> void:
 		poi.stock = Catalog.to_int(row["stock"])
 		pois.append(poi)
 		_by_id[poi.id] = poi
+	ruin_poi = str(file.data["ruins"]["poi"])
+	for row: Dictionary in file.data["ruins"]["tiers"]:
+		var ruin: Ruin = Ruin.new()
+		ruin.tier = Catalog.to_int(row["tier"])
+		ruin.tech_id = str(row["tech"])
+		ruin.stat = str(row["stat"])
+		ruin.stage_id = str(row["stage"])
+		ruin.gold = Catalog.to_int(row["gold"])
+		ruins.append(ruin)
 	for row: Dictionary in file.data["routes"]:
 		var route: Route = Route.new()
 		route.from = str(row["from"])
@@ -76,6 +95,10 @@ func tiles_between(from: String, to: String) -> float:
 		if (route.from == from and route.to == to) or (route.from == to and route.to == from):
 			return route.tiles
 	return 0.0
+
+
+func is_sea(from: String, to: String) -> bool:
+	return routes.any(func(route: Route) -> bool: return route.sea and ((route.from == from and route.to == to) or (route.from == to and route.to == from)))
 
 
 func length(path: PackedStringArray) -> float:

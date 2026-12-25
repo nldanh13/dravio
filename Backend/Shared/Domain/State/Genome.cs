@@ -17,7 +17,9 @@ namespace Dravio.Domain.State
     /// </summary>
     public sealed class Genome
     {
-        public const string StudyEndpoint = "dragon.analyze_gene", Stat = "gene_analysis_level", HiddenMark = ":2", RangeMark = "~";
+        public const string StudyEndpoint = "dragon.analyze_gene", Stat = "gene_analysis_level", AllStat = "potential_analysis",
+            ForecastStat = "advanced_gene_prediction", FullStat = "complete_genome_analysis", HiddenMark = ":2", RangeMark = "~";
+        internal const string Calm = "calm_calm", Mixed = "calm_active", Active = "active_active";
         /// <summary>D07-Detail §7, for the first and the second level of the research.</summary>
         internal const int Food = 200, Seconds = 600;
         const int CombatGenes = 4;
@@ -96,19 +98,29 @@ namespace Dravio.Domain.State
                 changed = true;
             }
             if (!Enabled) return changed;
+            bool all = s.Research.Total(AllStat) > 0, full = s.Research.Total(FullStat) > 0; // D12: a grown dragon hides no potential, then nothing at all
             foreach (var herd in new[] { s.Dragons, s.Preserved })
                 foreach (var d in herd)
                 {
                     changed |= Hint(d);
+                    changed |= Temper(s, d);
                     if (d.Age != AgeStage.Adult) continue;
                     // Without potentials of its own nothing about it is a secret.
-                    int open = d.Inheritance?.Potential == null ? Catalog.Potentials.Length : CombatGenes;
+                    int open = d.Inheritance?.Potential == null || all ? Catalog.Potentials.Length : CombatGenes;
                     for (int i = 0; i < open; i++)
                         if (!d.KnownGenes.ContainsKey(Catalog.Potentials[i]))
                         {
                             Reveal(d, Catalog.Potentials[i]);
                             changed = true;
                         }
+                    if (!full) continue;
+                    foreach (var look in Catalog.Appearance)
+                        foreach (string gene in new[] { look.id, look.id + HiddenMark }) // the look first: it tells whether another allele can hide
+                            if (Level(d, gene) != 0)
+                            {
+                                Reveal(d, gene);
+                                changed = true;
+                            }
                 }
             return changed;
         }
@@ -124,6 +136,36 @@ namespace Dravio.Domain.State
                 if (d.KnownGenes.ContainsKey(gene) || d.KnownGenes.ContainsKey(gene + RangeMark)) continue;
                 int low = Math.Clamp(Of(d)[i] - Fixtures.DemoBattle.Draw(RangeWidth + 1), 0, 10 - RangeWidth);
                 d.KnownGenes[gene + RangeMark] = FormattableString.Invariant($"{low}-{low + RangeWidth}");
+                changed = true;
+            }
+            return changed;
+        }
+
+        /// <summary>
+        /// Personality (D07.18): one allele from each parent, both show, so the pair is its own record and nothing is hidden.
+        /// Seen from birth and only for looks: no number anywhere depends on it.
+        /// </summary>
+        static bool Temper(IslandState s, DragonState d)
+        {
+            bool changed = false;
+            foreach (string gene in Catalog.Tempers)
+            {
+                if (d.KnownGenes.ContainsKey(gene)) continue;
+                int active = 0;
+                for (int i = 0; i < 2; i++)
+                {
+                    // A founder, or a parent released before the egg hatched, gives what founders carry.
+                    var parent = d.ParentIds?.Length == 2 && !string.IsNullOrEmpty(d.ParentIds[i]) ? s.AnyDragon(d.ParentIds[i]) : null;
+                    if (parent != null) Temper(s, parent);
+                    int chance = parent == null ? Catalog.ActiveBp : parent.KnownGenes[gene] switch
+                    {
+                        Calm => 0,
+                        Active => 10000,
+                        _ => Catalog.AlleleBp,
+                    };
+                    if (Fixtures.DemoBattle.Draw(10000) < chance) active++;
+                }
+                d.KnownGenes[gene] = active == 0 ? Calm : active == 1 ? Mixed : Active;
                 changed = true;
             }
             return changed;

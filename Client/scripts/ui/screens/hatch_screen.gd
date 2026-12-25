@@ -2,6 +2,8 @@ class_name HatchScreen
 extends GameWindow
 ## Ổ ấp ở trên, kho trứng ở dưới, chi tiết trứng đang chọn bên phải.
 
+## Trứng rung nhẹ trong mấy giây cuối (S36 §3).
+const LAST_SECONDS: int = 5
 const SORTS: Array[String] = ["newest", "rarity", "time"]
 const SIZES: Dictionary[String, String] = {"small": "ui.hatch.size.small", "medium": "ui.hatch.size.medium", "large": "ui.hatch.size.large"}
 
@@ -38,16 +40,19 @@ func _render(state: IslandState) -> void:
 		nests.add_child(_nest(job, claimable, 76.0 if count == 1 else 52.0))
 		if job != null and job.end_at <= Session.server_now():
 			claimable = false
+	var next: ResearchCatalog.Tech = ResearchRules.next_giving("hatch_slots", state)
+	if next != null:
+		nests.add_child(_locked_nest(next, state))
 	left.add_child(nests)
 	var sort: Button = null
 	if eggs.size() > 1:
 		sort = UiKit.tab(I18n.t("ui.hatch.sort", {"s": I18n.t("ui.hatch.sort." + _sort)}), false, _next_sort)
 	left.add_child(UiKit.section(I18n.t("ui.hatch.storage", {"c": str(HatchRules.egg_used(state)), "d": str(HatchRules.egg_cap(state))}), "", sort))
 	if eggs.is_empty():
-		left.add_child(UiKit.empty(Glyph.new("egg", Palette.PLANK, 120), I18n.t("ui.hatch.empty")))
+		left.add_child(UiKit.empty(Glyph.new("egg", Palette.PLANK, 120), I18n.t("ui.hatch.empty"), UiKit.button(I18n.t("ui.gear.go_pve"), Router.open.bind("pve")) if state.account.hq_level >= TodoRules.PVE_HQ else null))
 	else:
 		var grid: GridContainer = GridContainer.new()
-		grid.columns = 4
+		grid.columns = UiKit.columns(4)
 		grid.add_theme_constant_override("h_separation", 10)
 		grid.add_theme_constant_override("v_separation", 10)
 		for egg: EggState in eggs:
@@ -108,12 +113,14 @@ func _nest(job: JobState, first: bool, icon: float) -> Control:
 			UiKit.trimmed(empty).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(empty)
 	else:
-		line.add_child(Glyph.of_egg(job.species_id, icon))
+		var egg: Control = UiKit.egg(job.species_id, icon)
+		line.add_child(egg)
 		var info: VBoxContainer = UiKit.column(6)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.alignment = BoxContainer.ALIGNMENT_CENTER
 		line.add_child(info)
 		if job.end_at <= Session.server_now():
+			Juice.glow(egg)
 			info.add_child(UiKit.label(I18n.t("ui.hatch.ready"), "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
 			var claim: Button = UiKit.button(I18n.t("ui.hatch.claim" if icon >= 76.0 else "ui.btn.claim"), Session.send.bind(HatchRules.CLAIM, job.id, "job_id=" + job.id), "PrimaryButton" if first else "")
 			info.add_child(UiKit.flexible(claim, 100.0))
@@ -125,15 +132,31 @@ func _nest(job: JobState, first: bool, icon: float) -> Control:
 			var span: float = maxf(1.0, job.end_at - job.start_at)
 			count_down(job.end_at, func(left: int) -> void:
 				text.text = I18n.countdown(left)
-				bar.value = 1.0 - left / span)
+				bar.value = 1.0 - left / span
+				if left <= LAST_SECONDS:
+					Juice.wobble(egg))
 	var card: PanelContainer = UiKit.panel("CardPanel", line)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return card
 
 
+## Ô ấp kế tiếp còn khóa: nói rõ nghiên cứu nào mở nó và dẫn tới đó (S36 §3).
+static func _locked_nest(tech: ResearchCatalog.Tech, state: IslandState) -> Control:
+	var words: String = I18n.t("ui.hatch.slot_locked", {"tech": ResearchRules.name_of(tech.id)})
+	var line: HBoxContainer = UiKit.row(8)
+	line.add_child(Glyph.new("lock", Palette.PLANK, 36))
+	line.add_child(UiKit.paragraph(words, "SoftLabel", 90))
+	var ready: bool = state.building_of_type(ResearchCatalog.ACADEMY) != null
+	var node: Button = UiKit.cell(line, Router.open.bind("research", {"tech": tech.id}) if ready else Router.open.bind("build"), false, 8)
+	node.accessibility_name = words
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	node.size_flags_stretch_ratio = 0.6
+	return node
+
+
 func _egg(egg: EggState) -> Control:
 	var content: VBoxContainer = UiKit.column(2)
-	content.add_child(Glyph.of_egg(egg.species_id, 72))
+	content.add_child(UiKit.egg(egg.species_id, 72))
 	content.add_child(UiKit.small_caption(egg_name(egg.species_id)))
 	var rarity: Label = UiKit.rarity(egg.rarity)
 	rarity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -146,7 +169,7 @@ func _egg(egg: EggState) -> Control:
 
 func _detail(side: VBoxContainer, state: IslandState, egg: EggState, primary: bool) -> void:
 	var info: VBoxContainer = UiKit.column(6)
-	info.add_child(Glyph.of_egg(egg.species_id, 130))
+	info.add_child(UiKit.egg(egg.species_id, 130))
 	info.add_child(UiKit.centred(egg_name(egg.species_id), "HeadingLabel"))
 	var species: Catalog.Species = Catalog.p1().species(egg.species_id)
 	info.add_child(UiKit.traits(species.element if species != null else "", egg.rarity))

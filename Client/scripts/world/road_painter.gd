@@ -71,7 +71,7 @@ func _update() -> void:
 
 
 func _draw() -> void:
-	_node.material_override = MeshKit.material(Color(Palette.DANGER if removing else Palette.MOSS, 0.6))
+	_node.material_override = MeshKit.material(Color(Palette.DANGER if removing else Palette.ENERGY if Settings.colorblind else Palette.MOSS, 0.6))
 	_marks.instance_count = cells.size()
 	for i: int in cells.size():
 		_marks.set_instance_transform(i, Transform3D(Basis.IDENTITY, RoadView.middle(cells[i]) + Vector3(0, 0.08, 0)))

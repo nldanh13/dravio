@@ -6,7 +6,7 @@ extends Node
 enum Cue {
 	TAP, PRIMARY, PANEL_CLOSE, PANEL_OPEN, DENIED,
 	CHIRP, HIT, SHIELD, HEAL, SKILL, DOWN,
-	FEED, BUILD_START, EGG_START, BATTLE_START, HARVEST, BUILD_DONE, LEVEL_UP, HATCH, LOSS, WIN,
+	FEED, BUILD_START, EGG_START, BATTLE_START, HARVEST, RESEARCH_START, BUILD_DONE, RESEARCH_DONE, LEVEL_UP, HATCH, HATCH_RARE, EVOLVE, REACTION, LOSS, WIN,
 }
 
 const VOICES: int = 8
@@ -16,17 +16,21 @@ const UI_GAP_MS: int = 50
 const GAMEPLAY_GAP_MS: int = 150
 const CROSSFADE_SECONDS: float = 1.2
 const SILENT_DB: float = -60.0
-const NIGHT_FROM: int = 18
-const NIGHT_TO: int = 6
+## Các màn nghe nhạc ra khơi.
+const MAP_SCREENS: Array[String] = ["world", "expedition"]
 ## Cue đi kèm rung: thời lượng mili giây và độ mạnh.
 const VIBRATIONS: Dictionary[Cue, Vector2] = {
 	Cue.HARVEST: Vector2(12, 0.3),
 	Cue.BUILD_DONE: Vector2(25, 0.5),
 	Cue.LEVEL_UP: Vector2(25, 0.5),
 	Cue.HATCH: Vector2(40, 0.7),
+	Cue.HATCH_RARE: Vector2(60, 0.9),
+	Cue.EVOLVE: Vector2(60, 0.9),
 }
 
 ## Rồng càng lớn tuổi và to thì giọng càng trầm.
+## Rồng đói hoặc mệt kêu trầm và chậm hơn (D22.10).
+const WEARY_PITCH: float = 0.84
 const AGE_PITCH: Dictionary[DragonState.Age, float] = {DragonState.Age.BABY: 1.28, DragonState.Age.JUVENILE: 1.0, DragonState.Age.ADULT: 0.8}
 const SIZE_PITCH: Dictionary[String, float] = {"small": 1.1, "medium": 1.0, "large": 0.86}
 
@@ -36,6 +40,10 @@ var _voice_started: PackedInt64Array = []
 var _players: Array[AudioStreamPlayer] = []
 var _playing: int = 0
 var _sea: AudioStreamPlayer
+## Tiếng dế và lá đêm, chồng lên tiếng sóng.
+var _night: AudioStreamPlayer
+var _night_fade: Tween
+var _night_wanted: bool = false
 var _streams: Dictionary[Cue, AudioStream] = {}
 var _last_ms: Dictionary[Cue, int] = {}
 var _wanted: Array[Cue] = []
@@ -44,13 +52,17 @@ var _dragon_voices: Dictionary[String, AudioStream] = {}
 var _chirp: AudioStream
 var _chirp_pitch: float = 1.0
 var _track: String = ""
+## Tiếng nền quanh đảo: sóng biển, hoặc gió khi bão tới.
+var _ambience: String = "sea"
 var _fade: Tween
 var _clock: Timer = Timer.new()
 var _building: Dictionary[String, int] = {}
+## Số nghiên cứu đang chạy ở lần đồng bộ trước, -1 là chưa biết.
+var _studying: int = -1
 
 
 func _ready() -> void:
-	for bus: String in ["Music", "SFX"]:
+	for bus: String in ["Music", "SFX", "Voice"]:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
 	for i: int in VOICES:
@@ -60,6 +72,8 @@ func _ready() -> void:
 	for i: int in 2:
 		_players.append(_player("Music"))
 	_sea = _player("SFX")
+	_night = _player("SFX")
+	_night.stream = _music_stream("night")
 	for cue_name: String in Cue:
 		var path: String = "res://assets/audio/sfx/%s.ogg" % cue_name.to_lower()
 		if ResourceLoader.exists(path):
@@ -72,6 +86,7 @@ func _ready() -> void:
 	_clock.timeout.connect(play_island)
 	add_child(_clock)
 	Settings.changed.connect(_apply_volume)
+	Router.changed.connect(follow_screens)
 	Session.state_changed.connect(_on_state)
 	Session.receipt_received.connect(_on_receipt)
 	Session.command_rejected.connect(_on_rejected)
@@ -79,6 +94,9 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
+	# Đảo gọi lại [method set_night] vài giây một lần nên khi trở về tiếng đêm tự có.
+	if what == NOTIFICATION_APPLICATION_PAUSED and _night != null:
+		_night.stop()
 	# Xuống nền thì dừng hẳn; quay lại không phát bù tiếng cũ (D22.34, D22.35).
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_RESUMED:
 		var paused: bool = what == NOTIFICATION_APPLICATION_PAUSED
@@ -107,6 +125,12 @@ func play_dragon(species_id: String, age: DragonState.Age) -> void:
 	_chirp = _dragon_voices.get(species.element) if species != null else null
 	_chirp_pitch = dragon_pitch(species, age) if _chirp != null else 1.0
 	play(Cue.CHIRP)
+
+
+## Vẫn chất giọng ấy, trầm và chậm hơn khi rồng đói hoặc mệt.
+func play_weary_dragon(species_id: String, age: DragonState.Age) -> void:
+	play_dragon(species_id, age)
+	_chirp_pitch *= WEARY_PITCH
 
 
 ## Các loài cùng nguyên tố lệch nhau vài phần trăm để không kêu y hệt.
@@ -152,6 +176,7 @@ func _emit(cue: Cue, now: int) -> void:
 	_voice_started[index] = now
 	var dragon: bool = cue == Cue.CHIRP and _chirp != null
 	_voices[index].stream = _chirp if dragon else _streams[cue]
+	_voices[index].bus = "Voice" if dragon else "SFX"
 	_voices[index].pitch_scale = _chirp_pitch if dragon else 1.0
 	_voices[index].play()
 
@@ -186,13 +211,36 @@ func _take(cue: Cue) -> int:
 
 # ── Nhạc nền ────────────────────────────────────────────────────────────────
 
-## Nhạc đảo theo giờ trên máy, kèm tiếng biển. Tự đổi bản khi trời tối hoặc sáng.
+## Nhạc đảo theo trời trên đảo, hoặc nhạc ra khơi khi đang xem quần đảo, kèm tiếng nền. Tự đổi bản khi trời tối hoặc sáng.
 func play_island() -> void:
-	play_music(island_track(Time.get_time_dict_from_system()["hour"] as int))
+	var afar: bool = MAP_SCREENS.any(Router.is_open)
+	play_music("explore" if afar else island_track(Session.server_now()))
 	_clock.start()
 	if not _sea.playing:
-		_sea.stream = _music_stream("sea")
+		_sea.stream = _music_stream(_ambience)
 		_sea.play()
+
+
+## Mở hoặc rời bản đồ quần đảo thì đổi bản; đang trong trận thì để yên nhạc trận.
+func follow_screens() -> void:
+	if not _track.is_empty() and _track != "battle":
+		play_island()
+
+
+func set_storm(raging: bool) -> void:
+	var wanted: String = "storm" if raging else "sea"
+	if wanted == _ambience:
+		return
+	_ambience = wanted
+	if not _sea.playing:
+		return
+	var turn: Tween = create_tween()
+	turn.tween_property(_sea, "volume_linear", 0.0, CROSSFADE_SECONDS / 2)
+	turn.tween_callback(func() -> void:
+		if _sea.playing:
+			_sea.stream = _music_stream(_ambience)
+			_sea.play())
+	turn.tween_property(_sea, "volume_linear", 1.0, CROSSFADE_SECONDS / 2)
 
 
 ## Nhạc trận: tắt tiếng biển và ngừng đổi theo giờ. Xong trận gọi [method play_island].
@@ -202,8 +250,32 @@ func play_battle() -> void:
 	play_music("battle")
 
 
-static func island_track(hour: int) -> String:
-	return "island_night" if hour >= NIGHT_FROM or hour < NIGHT_TO else "island_day"
+## Tiếng đêm trên đảo: lặng khi có bão hoặc khi đang xem quần đảo. Gọi lại nhiều lần không phát lại từ đầu.
+func set_night(dark: bool) -> void:
+	var wanted: bool = dark and _ambience != "storm" and _track != "battle" and not MAP_SCREENS.any(Router.is_open)
+	if wanted == is_night_heard():
+		return
+	if _night_fade != null:
+		_night_fade.kill()
+	_night_fade = create_tween()
+	if wanted:
+		if not _night.playing:
+			_night.volume_linear = 0.0
+			_night.play()
+		_night_fade.tween_property(_night, "volume_linear", 1.0, CROSSFADE_SECONDS)
+	else:
+		_night_fade.tween_property(_night, "volume_linear", 0.0, CROSSFADE_SECONDS)
+		_night_fade.tween_callback(_night.stop)
+	_night_wanted = wanted
+
+
+func is_night_heard() -> bool:
+	return _night_wanted and _night.playing
+
+
+## Nhạc đêm khi trời trên đảo tối (D22.05).
+static func island_track(now: int) -> String:
+	return "island_night" if MoodRules.is_night(now) else "island_day"
 
 
 ## Chuyển bản êm; gọi lại cùng tên thì không phát lại từ đầu.
@@ -254,6 +326,7 @@ func _apply_volume() -> void:
 	AudioServer.set_bus_mute(0, Settings.mute_all)
 	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index("Music"), Settings.music_volume)
 	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index("SFX"), Settings.sfx_volume)
+	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index("Voice"), Settings.voice_volume)
 
 
 # ── Sự kiện từ máy chủ ──────────────────────────────────────────────────────
@@ -276,17 +349,17 @@ static func cues_for(receipt: CommandReceipt) -> Array[Cue]:
 		out.append(Cue.FEED)
 	if receipt.started_job != null:
 		out.append(Cue.BUILD_START if receipt.started_job.is_construction() else Cue.EGG_START)
-	if receipt.tutorial_event == "egg_hatched":
-		out.append(Cue.HATCH)
-	elif receipt.tutorial_event == "farm_1_built":
+	if receipt.tutorial_event == "farm_1_built":
 		out.append(Cue.BUILD_DONE)
 	return out
 
 
-## Tiếng của một dòng trong nhật ký trận; -1 là im lặng (né đòn).
+## Tiếng của một dòng trong nhật ký trận; -1 là im lặng (né đòn, trạng thái).
 static func battle_cue(event: BattleState.Event) -> int:
 	if event.defeat:
 		return Cue.DOWN
+	if StatusRules.is_mark(event):
+		return -1
 	if event.heal:
 		return Cue.HEAL
 	if event.cast:
@@ -303,6 +376,10 @@ func _on_state(state: IslandState) -> void:
 	if any_finished(_building, state):
 		play(Cue.BUILD_DONE)
 	_building = construction_targets(state)
+	var studying: int = ResearchRules.slots(state).filter(func(slot: ResearchState.Slot) -> bool: return not slot.is_idle()).size()
+	if _studying >= 0 and studying > _studying:
+		play(Cue.RESEARCH_START)
+	_studying = studying
 
 
 static func construction_targets(state: IslandState) -> Dictionary[String, int]:

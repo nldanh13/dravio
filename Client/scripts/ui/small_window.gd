@@ -9,6 +9,7 @@ const WIDTH: float = 640.0
 var args: Dictionary = {}
 var _title_key: String
 var _column: VBoxContainer
+var _fit: FitScroll
 
 
 func _init(title_key: String) -> void:
@@ -26,7 +27,8 @@ func _ready() -> void:
 	add_child(scrim)
 	_column = UiKit.column(14)
 	_column.custom_minimum_size.x = WIDTH
-	var panel: PanelContainer = UiKit.panel("WindowPanel", _column)
+	_fit = FitScroll.new(_column, FitScroll.DIALOG)
+	var panel: PanelContainer = UiKit.panel("WindowPanel", _fit)
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -51,6 +53,7 @@ func render() -> void:
 	head.add_child(UiKit.glyph_button("close", "ui.btn.close", Router.back))
 	_column.add_child(head)
 	_draw_body(_column, Session.state)
+	_fit.refresh()
 
 
 func _draw_body(_body: VBoxContainer, _state: IslandState) -> void:

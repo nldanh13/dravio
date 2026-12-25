@@ -87,6 +87,7 @@ namespace Dravio.Domain.State
             {
                 if (item?.NextId == null) return "NOT_READY";
                 foreach (var (res, amount) in item.Cost) s.Balances[res] = s.Balance(res) + amount / 2;
+                s.History.Refund(now, EconomyHistory.Specialize, item.NextId, 0, System.Linq.Enumerable.Select(item.Cost, c => (c.res, (long)c.amount / 2)));
                 Stop(item);
                 return null;
             }

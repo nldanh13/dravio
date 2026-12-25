@@ -2,7 +2,7 @@ class_name TodoRules
 extends RefCounted
 ## Việc làm được ngay trên đảo, theo thứ tự đáng làm (S21). Sinh từ ảnh chụp đảo, không hỏi máy chủ.
 
-enum Kind { STORM, HARVEST, FEED, HATCH_READY, EVOLVED, QUEST, STORY, JOURNEY, BUILDER, RESEARCH, HATCH, PVE, EXPEDITION, MAIL }
+enum Kind { STORM, HARVEST, FEED, HATCH_READY, EVOLVED, QUEST, STORY, SCROLL, ACHIEVEMENT, JOURNEY, BUILDER, RESEARCH, HATCH, PVE, EXPEDITION, MAIL }
 
 const HARVEST_ALL: String = "UI_island_harvest_all"
 const FEED_ALL: String = "UI_island_feed_all"
@@ -27,7 +27,7 @@ class Item extends RefCounted:
 
 	## Việc có thứ đang chờ lấy hoặc rồng đang đói. Chỉ những việc này lên huy hiệu.
 	func is_urgent() -> bool:
-		return kind <= Kind.STORY
+		return kind <= Kind.ACHIEVEMENT
 
 
 static func items(state: IslandState, now: int) -> Array[Item]:
@@ -47,9 +47,12 @@ static func items(state: IslandState, now: int) -> Array[Item]:
 			hungry.append(dragon.display_name(I18n.locale))
 	_add(out, Kind.FEED, hungry.size(), "", _list(hungry))
 	_add(out, Kind.HATCH_READY, HatchRules.ready_count(state, now))
-	if EvolutionRules.is_ready(state, now):
-		_add(out, Kind.EVOLVED, 1, state.evolution.dragon, state.dragon(state.evolution.dragon).display_name(I18n.locale))
+	var evolved: Array[EvolutionRules.Running] = EvolutionRules.finished(state, now)
+	if not evolved.is_empty():
+		_add(out, Kind.EVOLVED, evolved.size(), evolved[0].dragon, state.dragon(evolved[0].dragon).display_name(I18n.locale))
 	_add(out, Kind.QUEST, QuestRules.claimable_count(state))
+	_add(out, Kind.SCROLL, ScrollRules.waiting_count(state))
+	_add(out, Kind.ACHIEVEMENT, AchievementRules.waiting_count(state))
 	# Bước hành trình đã nói cùng một việc thì không nhắc lại ở dòng riêng.
 	var step: Catalog.JourneyStep = JourneyRules.current(state)
 	var goal: String = step.event if step != null else ""
@@ -145,6 +148,8 @@ static func title(item: Item, state: IslandState) -> String:
 		Kind.EVOLVED: return I18n.t("ui.todo.evolve")
 		Kind.QUEST: return I18n.t("ui.campaign.quests", {"n": n})
 		Kind.STORY: return I18n.t("ui.todo.story")
+		Kind.SCROLL: return I18n.t("ui.todo.scroll", {"n": n})
+		Kind.ACHIEVEMENT: return I18n.t("ui.todo.achievement", {"n": n})
 		Kind.JOURNEY: return JourneyRules.title(JourneyRules.current(state))
 		Kind.BUILDER: return I18n.t("ui.todo.builder", {"building": _name(state.building(item.target))})
 		Kind.RESEARCH: return I18n.t("ui.todo.research")

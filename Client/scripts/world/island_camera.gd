@@ -8,15 +8,28 @@ signal ground_tapped(cell: Vector2i)
 signal moved
 ## Một ngón kéo trong lúc [member painting]; [param started] ở ô đầu tiên của nét.
 signal painted(cell: Vector2i, started: bool)
+## Vật đang xếp chỗ đi theo ngón tay, trong lúc [member placing].
+signal carried(cell: Vector2i)
 
 const PITCH: float = -50.0
 const YAW: float = -45.0
 const NEAR_DISTANCE: float = 28.0
 const START_DISTANCE: float = 52.0
 const FAR_DISTANCE: float = 110.0
+## Xa hơn mốc đầu là đang nhìn cả đảo, gần hơn mốc sau mới thôi; hai mốc khác nhau để không đổi qua lại (UX10 §2).
+const OVERVIEW_FROM: float = 84.0
+const OVERVIEW_UNTIL: float = 74.0
 const TAP_SLOP: float = 17.0
 const WHEEL_STEP: float = 0.88
 const REACH: float = 18.0
+const HOLD_SECONDS: float = 0.5
+## Vật đang kéo đứng cao hơn ngón tay chừng này để không bị che (48 dp).
+const LIFT: Vector2 = Vector2(0, -80)
+const EDGE: float = 54.0
+const EDGE_SPEED: float = 330.0
+const GLIDE_SECONDS: float = 0.3
+const DOUBLE_TAP_MS: int = 350
+const SAME_SPOT_MS: int = 1000
 const CENTER: Vector3 = Vector3(32, 0, -32)
 
 var _reach: float = REACH
@@ -27,9 +40,25 @@ var painting: bool = false
 var placing: bool = false
 ## Nhận điểm chạm trên màn hình, trả về vật có biểu tượng nổi ở đó hoặc null. Hỏi trước khi bắn tia.
 var floating: Callable
+## Nhận vật dưới ngón tay giữ yên đủ lâu, trả về đã nhấc nó lên chưa.
+var hold: Callable
+## Nhận điểm chạm trên màn hình, trả về ngón tay có đặt lên vật đang xếp chỗ không.
+var grab: Callable
+var _carrying: bool = false
+var _hold_timer: Timer = Timer.new()
+var _edge_timer: Timer = Timer.new()
+## Vận tốc kéo gần nhất, mét mỗi giây, để đảo trôi thêm một chút khi nhả tay.
+var _speed: Vector3 = Vector3.ZERO
+var _dragged_ms: int = 0
+var _tapped_ms: int = -10000
+var _tapped_at: Vector2
+var _tapped_ground: bool = false
+## Những vật đã chọn ở cùng một chỗ, để chạm lần nữa thì tới vật phía sau.
+var _passed: Array[RID] = []
 var _pinched: bool = false
 var _focus: Vector3 = CENTER
 var _distance: float = START_DISTANCE
+var _overview: bool = false
 var _fingers: Dictionary[int, Vector2] = {}
 var _start: Vector2
 var _dragging: bool = false
@@ -41,6 +70,12 @@ func _ready() -> void:
 	near = 1.0
 	far = 400.0
 	rotation_degrees = Vector3(PITCH, YAW, 0)
+	_hold_timer.one_shot = true
+	_hold_timer.timeout.connect(_on_held)
+	add_child(_hold_timer)
+	_edge_timer.wait_time = 1.0 / 30
+	_edge_timer.timeout.connect(_push_edge)
+	add_child(_edge_timer)
 	_apply()
 
 
@@ -52,6 +87,20 @@ func fit(grid: int) -> void:
 
 func distance() -> float:
 	return _distance
+
+
+## Đang nhìn cả đảo: rồng quá nhỏ để chạm, cú chạm thuộc về công trình và nền.
+func is_overview() -> bool:
+	return _overview
+
+
+## Góc nhìn để lần sau mở lại: x, z của tâm và khoảng cách.
+func view() -> Vector3:
+	return Vector3(_focus.x, _focus.z, _distance)
+
+
+func restore(saved: Vector3) -> void:
+	_set_view(Vector3(saved.x, 0, saved.y), saved.z)
 
 
 ## Cạnh một px màn hình, đo ở khoảng cách 1 trước camera.
@@ -67,6 +116,7 @@ func focus_on(point: Vector3, new_distance: float = -1.0) -> void:
 	if Settings.reduced_motion:
 		_set_view(goal, goal_distance)
 		return
+	_speed = Vector3.ZERO
 	var from: Vector3 = _focus
 	var from_distance: float = _distance
 	_glide = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -102,6 +152,7 @@ func _notification(what: int) -> void:
 	# Nhả ngón ngoài app thì không có sự kiện nhả.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
 		_fingers.clear()
+		_drop()
 
 
 func _on_touch(touch: InputEventScreenTouch) -> void:
@@ -112,12 +163,73 @@ func _on_touch(touch: InputEventScreenTouch) -> void:
 		_dragging = _fingers.size() > 1
 		_pinched = _dragging
 		_start = touch.position
+		_drop()
+		_speed = Vector3.ZERO
+		if not _dragging and not painting:
+			if placing:
+				_carrying = grab.is_valid() and grab.call(touch.position)
+			else:
+				_hold_timer.start(HOLD_SECONDS)
 		return
 	if not _fingers.has(touch.index):
 		return
 	_fingers.erase(touch.index)
-	if _fingers.is_empty() and not _dragging and not touch.canceled:
+	var carried_here: bool = _carrying
+	_drop()
+	if not _fingers.is_empty():
+		return
+	if not _dragging and not touch.canceled:
 		_tap(touch.position)
+	elif not _pinched and not painting and not carried_here:
+		_coast()
+
+
+func _drop() -> void:
+	_carrying = false
+	_hold_timer.stop()
+	_edge_timer.stop()
+
+
+## Đảo trôi thêm một chút theo đà rồi dừng.
+func _coast() -> void:
+	if Settings.reduced_motion or Time.get_ticks_msec() - _dragged_ms > 60 or _speed.length() < _distance * 0.1:
+		return
+	var from: Vector3 = _focus
+	var goal: Vector3 = _clamp_focus(_focus + _speed * GLIDE_SECONDS / 2)
+	_glide = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_glide.tween_method(func(t: float) -> void: _set_view(from.lerp(goal, t), _distance), 0.0, 1.0, GLIDE_SECONDS)
+
+
+func _on_held() -> void:
+	var target: WorldTarget = _target_at(_start)
+	if target != null and hold.is_valid() and hold.call(target) == true:
+		_dragging = true
+		_carrying = true
+
+
+func _carry(finger: Vector2) -> void:
+	carried.emit(_cell_at(finger + LIFT))
+	if _edge_push(finger) == Vector2.ZERO:
+		_edge_timer.stop()
+	elif _edge_timer.is_stopped():
+		_edge_timer.start()
+
+
+## Hướng đẩy màn khi ngón tay ở sát mép.
+func _edge_push(finger: Vector2) -> Vector2:
+	var area: Vector2 = get_viewport().get_visible_rect().size
+	return Vector2(float(finger.x > area.x - EDGE) - float(finger.x < EDGE), float(finger.y > area.y - EDGE) - float(finger.y < EDGE))
+
+
+func _push_edge() -> void:
+	if not _carrying or _fingers.size() != 1:
+		_edge_timer.stop()
+		return
+	var finger: Vector2 = _fingers.values()[0]
+	var middle: Vector2 = get_viewport().get_visible_rect().size / 2
+	var step: Vector2 = _edge_push(finger) * EDGE_SPEED * _edge_timer.wait_time
+	_set_view(_focus + ground_at(middle + step) - ground_at(middle), _distance)
+	carried.emit(_cell_at(finger + LIFT))
 
 
 func _on_drag(drag: InputEventScreenDrag) -> void:
@@ -126,6 +238,12 @@ func _on_drag(drag: InputEventScreenDrag) -> void:
 	var before: Vector2 = _fingers[drag.index]
 	if _fingers.size() == 1:
 		if not _dragging and drag.position.distance_to(_start) < TAP_SLOP:
+			return
+		_hold_timer.stop()
+		if _carrying:
+			_dragging = true
+			_fingers[drag.index] = drag.position
+			_carry(drag.position)
 			return
 		if painting and not _pinched:
 			if not _dragging:
@@ -136,7 +254,11 @@ func _on_drag(drag: InputEventScreenDrag) -> void:
 			return
 		_dragging = true
 		_fingers[drag.index] = drag.position
-		_set_view(_focus + ground_at(before) - ground_at(drag.position), _distance)
+		var shift: Vector3 = ground_at(before) - ground_at(drag.position)
+		var now: int = Time.get_ticks_msec()
+		_speed = _speed.lerp(shift * 1000.0 / clampi(now - _dragged_ms, 4, 100), 0.5)
+		_dragged_ms = now
+		_set_view(_focus + shift, _distance)
 		return
 	var other: Vector2 = drag.position
 	for index: int in _fingers:
@@ -158,17 +280,58 @@ func _zoom(factor: float, screen: Vector2) -> void:
 
 
 func _tap(screen: Vector2) -> void:
-	var icon: WorldTarget = null if painting or placing or not floating.is_valid() else floating.call(screen)
-	if icon != null:
-		target_tapped.emit(icon)
+	if painting or placing:
+		ground_tapped.emit(_cell_at(screen))
 		return
-	var from: Vector3 = project_ray_origin(screen)
-	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, from + project_ray_normal(screen) * far, WorldTarget.LAYER)
-	var hit: Dictionary = {} if painting or placing else get_world_3d().direct_space_state.intersect_ray(query)
-	if not hit.is_empty() and hit["collider"] is WorldTarget:
-		target_tapped.emit(hit["collider"] as WorldTarget)
+	var now: int = Time.get_ticks_msec()
+	var since: int = now - _tapped_ms if screen.distance_to(_tapped_at) <= TAP_SLOP * 2 else SAME_SPOT_MS
+	_tapped_ms = now
+	_tapped_at = screen
+	if since >= SAME_SPOT_MS:
+		_passed.clear()
+	var target: WorldTarget = _target_at(screen, _passed)
+	if target == null and not _passed.is_empty():
+		_passed.clear()
+		target = _target_at(screen)
+	if target != null:
+		_passed.append(target.get_rid())
+		_tapped_ground = false
+		target_tapped.emit(target)
 		return
+	if _tapped_ground and since <= DOUBLE_TAP_MS:
+		_tapped_ground = false
+		focus_on(ground_at(screen), next_stop(_distance, _widest))
+		return
+	_tapped_ground = true
 	ground_tapped.emit(_cell_at(screen))
+
+
+## Vật dưới ngón tay, bỏ qua những vật trong [param passed]. Biểu tượng nổi đứng trước.
+func _target_at(screen: Vector2, passed: Array[RID] = []) -> WorldTarget:
+	var icon: WorldTarget = floating.call(screen) if floating.is_valid() and passed.is_empty() else null
+	if icon != null:
+		return icon
+	var from: Vector3 = project_ray_origin(screen)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(
+		PhysicsRayQueryParameters3D.create(from, from + project_ray_normal(screen) * far, WorldTarget.LAYER, passed))
+	var found: WorldTarget = hit["collider"] as WorldTarget if not hit.is_empty() else null
+	var small: bool = _overview and found != null and found.kind == WorldTarget.Kind.DRAGON
+	if found == null or not small and found.kind != WorldTarget.Kind.LEADER:
+		return found
+	# Thủ lĩnh đi lại khắp nơi nên nhường cú chạm cho công trình hay rồng ở sau lưng; nhìn cả đảo thì rồng cũng vậy.
+	var behind: WorldTarget = _target_at(screen, passed + ([found.get_rid()] as Array[RID]))
+	if behind != null and not small and behind.kind == WorldTarget.Kind.LEADER:
+		# Hai người đứng chồng nhau thì người đứng trước nhận.
+		return found
+	return behind if behind != null or _overview else found
+
+
+## Mức gần hơn kế tiếp khi chạm đúp: cả đảo, một khu, sát mặt đất; đang sát thì lùi ra cả đảo.
+static func next_stop(now: float, widest: float) -> float:
+	for stop: float in [START_DISTANCE, NEAR_DISTANCE] as Array[float]:
+		if now > stop * 1.1:
+			return stop
+	return widest
 
 
 func _cell_at(screen: Vector2) -> Vector2i:
@@ -183,6 +346,7 @@ func _clamp_focus(point: Vector3) -> Vector3:
 func _set_view(focus: Vector3, new_distance: float) -> void:
 	_focus = _clamp_focus(focus)
 	_distance = clampf(new_distance, NEAR_DISTANCE, _widest)
+	_overview = _distance > (OVERVIEW_UNTIL if _overview else OVERVIEW_FROM)
 	_apply()
 	moved.emit()
 

@@ -19,6 +19,8 @@ const TRANSPORT_ERRORS: Dictionary[String, String] = {
 	"PENDING_SUPERSEDED": "ui.campaign.pending_superseded",
 }
 
+const MONTHS: Array[String] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
 ## Kéo dài mọi câu trong bảng chữ để kiểm tràn khi dịch, ví dụ 0.4 là dài thêm 40%. Chỉ test đặt.
 static var stretch: float = 0.0
 
@@ -45,14 +47,26 @@ func has_key(key: String) -> bool:
 	return _table.has(key)
 
 
-## Lấy chữ và thay tham số dạng {tên}.
+## Lấy chữ và thay tham số dạng {tên}. Bản tiếng Anh viết "{n} {n|dragon|dragons}" thì số 1 lấy từ trước, số khác lấy từ sau.
 func t(key: String, args: Dictionary[String, String] = {}) -> String:
 	if not _table.has(key):
 		return key
 	var text: String = _table[key][0 if locale == "vi" else 1]
 	for argument: String in args:
-		text = text.replace("{" + argument + "}", args[argument])
+		text = _count_words(text, argument, args[argument]).replace("{" + argument + "}", args[argument])
 	return text if stretch <= 0.0 else text + "n".repeat(ceili(text.length() * stretch))
+
+
+static func _count_words(text: String, argument: String, value: String) -> String:
+	var head: String = "{" + argument + "|"
+	var at: int = text.find(head)
+	while at >= 0:
+		var end: int = text.find("}", at)
+		var words: PackedStringArray = text.substr(at + head.length(), end - at - head.length()).split("|")
+		var word: String = words[0 if value == "1" else 1]
+		text = text.left(at) + word + text.substr(end + 1)
+		at = text.find(head, at + word.length())
+	return text
 
 
 func name_of(value: Text2) -> String:
@@ -78,13 +92,14 @@ func number(value: int) -> String:
 
 
 ## Số trên HUD: dưới 10.000 đủ số; từ đó rút gọn K, M và làm tròn xuống một chữ số thập phân.
-func compact(value: int) -> String:
-	if absi(value) < 10000:
+## Chỗ hẹp thì hạ [param from] để rút gọn sớm hơn, và tắt [param decimal] để bỏ phần lẻ.
+func compact(value: int, from: int = 10000, decimal: bool = true) -> String:
+	if absi(value) < from:
 		return number(value)
 	var unit: int = 1000000 if absi(value) >= 1000000 else 1000
 	var tenths: int = absi(value) / (unit / 10)
 	var out: String = number(tenths / 10)
-	if tenths % 10 != 0:
+	if decimal and tenths % 10 != 0:
 		out += ("," if locale == "vi" else ".") + str(tenths % 10)
 	return ("-" if value < 0 else "") + out + ("M" if unit == 1000000 else "K")
 
@@ -104,6 +119,13 @@ func clock(unix: int) -> String:
 	var bias: int = Time.get_time_zone_from_system()["bias"]
 	var time: Dictionary = Time.get_time_dict_from_unix_time(unix + bias * 60)
 	return "%02d:%02d" % [time["hour"], time["minute"]]
+
+
+## Ngày và tháng theo đồng hồ của máy người chơi.
+func day(unix: int) -> String:
+	var bias: int = Time.get_time_zone_from_system()["bias"]
+	var date: Dictionary = Time.get_date_dict_from_unix_time(unix + bias * 60)
+	return "%d/%d" % [date["day"], date["month"]] if locale == "vi" else "%s %d" % [MONTHS[date["month"] - 1], date["day"]]
 
 
 ## Độ dài cố định (giá thời gian), gọn hơn đồng hồ đếm ngược.

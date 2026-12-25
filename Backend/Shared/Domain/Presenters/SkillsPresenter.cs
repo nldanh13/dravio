@@ -9,7 +9,7 @@ namespace Dravio.Domain.Presenters
 {
     /// <summary>
     /// Kỹ năng của một rồng (S34, H04 §5, D10-Detail). Học tức thời 100% và không tự trang bị; đổi ô miễn phí, gửi cả danh sách ô mới;
-    /// nâng cấp tốn sách cố định. Không gợi ý, không tự trang bị, không preset (D10.29–30).
+    /// nâng cấp tốn sách cố định. Không gợi ý, không tự trang bị; hai bộ lưu sẵn nằm ở SkillTemplates (D10.29–30).
     /// </summary>
     public static class SkillsPresenter
     {
@@ -33,7 +33,7 @@ namespace Dravio.Domain.Presenters
             return cd > 0 ? Loc.Format("ui.skills.cooldown", lang, ("v", Num(cd, lang))) : null;
         }
 
-        internal static bool IsWork(SkillDef d) => d.Effect == "build_bonus_pct" || d.Effect == "production_bonus_pct";
+        internal static bool IsWork(SkillDef d) => d.Effect is "build_bonus_pct" or "production_bonus_pct" or "cargo_bonus_pct" or "gather_speed_pct" or "travel_speed_pct";
 
         /// <summary>
         /// Kỹ năng P1 học được nhưng bản này chưa áp hiệu ứng: làm chậm (trận chưa có di chuyển), chính xác (chưa kẻ địch nào né). Phải nói rõ trước khi người chơi tốn cuộn hay sách.

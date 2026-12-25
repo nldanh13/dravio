@@ -21,6 +21,9 @@ func _draw() -> void:
 	var track: StyleBoxFlat = StyleBoxFlat.new()
 	track.set_corner_radius_all(24)
 	track.bg_color = Palette.MOSS if button_pressed else Palette.SHUT.darkened(0.12)
+	if Settings.high_contrast:
+		track.set_border_width_all(Contrast.EDGE)
+		track.border_color = Contrast.INK
 	var box: Rect2 = Rect2((size - Vector2(100, 48)) / 2, Vector2(100, 48))
 	draw_style_box(track, box)
 	var spot: Vector2 = Vector2(box.end.x - 24 if button_pressed else box.position.x + 24, size.y / 2)

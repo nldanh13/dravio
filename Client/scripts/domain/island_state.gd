@@ -60,13 +60,55 @@ var decor_enabled: bool = false
 var decor: Dictionary[String, Decoration] = {}
 ## Số món đã cất, theo loại.
 var decor_kept: Dictionary[String, int] = {}
+## Bố cục đảo: ô đang dùng, lần đổi gần nhất, và bản vẽ của các ô khác.
+var layouts_enabled: bool = false
+var layout_active: int = 1
+var layout_switched_at: int = 0
+var layout_plans: Dictionary[int, LayoutRules.Plan] = {}
+## Rồng đã học được bao nhiêu về nguyên tố của mình, theo mã rồng; và máy chủ có đang tính thành thạo không.
+var mastery_enabled: bool = false
+var statuses_enabled: bool = false
+## Tiến hóa bậc hai có cờ riêng trên máy chủ.
+var second_forms_enabled: bool = false
+## Các khoản hoàn trả trong 30 ngày, cũ trước mới sau.
+var history_enabled: bool = false
+var history: Array[RefundRecord] = []
+var memories_enabled: bool = false
+## Kỷ niệm của cả đàn, cũ nhất trước.
+var memories: Array[DragonMoment] = []
+## Mã rồng → số trận đã thắng.
+var battles_won: Dictionary[String, int] = {}
+var skill_sets_enabled: bool = false
+## "combat/mã rồng" hoặc "work/mã rồng" → kỹ năng ở từng ô, rỗng là ô trống.
+var skill_sets: Dictionary[String, PackedStringArray] = {}
+var mastery: Dictionary[String, int] = {}
 ## Máy chủ có đang cho phân tích gen không.
 var genome_enabled: bool = false
 ## Máy chủ có nhận thưởng cốt truyện hay không.
 var story_enabled: bool = false
+## Máy chủ cho nhận thưởng thành tựu và đeo danh hiệu.
+var achievements_enabled: bool = false
+## Máy chủ có chạy sự kiện theo lịch hay không.
+var events_enabled: bool = false
+## Máy chủ có phát cuộn thám hiểm và cuộn chọn mỗi tuần hay không.
+var scrolls_enabled: bool = false
+## Máy chủ có phát hai quà tuần thêm hay không.
+var more_weekly: bool = false
+## Sự kiện tuần này và đồ trưng bày đã có.
+var festival: FestivalRules.Book = FestivalRules.Book.new()
+## Máy chủ có mở trang bị bậc cao không, và chỉ số phụ cùng ngọc của từng món theo mã trang bị.
+var forge_enabled: bool = false
+var gear_makes: Dictionary[String, ForgeRules.Make] = {}
 ## Máy chủ có nhận bắt đầu tiến hóa hay không, và rồng đang đổi hình (null khi không có).
 var evolution_enabled: bool = false
 var evolution: EvolutionRules.Running = null
+## Hình tiến hóa từng có mà nay không còn con nào mang; hình đang có thì đọc từ đàn.
+## Rồng người chơi đánh dấu yêu thích.
+var favorites: Dictionary[String, bool] = {}
+var codex_forms: Dictionary[String, bool] = {}
+## Chờ tới lượt tiến hóa, và đã xong nhưng chưa nhận vì phải nhường chỗ.
+var evolution_queue: Array[EvolutionRules.Running] = []
+var evolution_ready: Array[EvolutionRules.Running] = []
 ## Gen đang phân tích, theo mã rồng.
 var gene_studies: Dictionary[String, GeneRules.Study] = {}
 ## Cài đặt tự cho ăn. Máy chủ chỉ gửi khi khác mặc định trong GameData.

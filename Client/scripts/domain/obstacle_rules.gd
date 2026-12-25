@@ -19,9 +19,13 @@ static func name_of(type_id: String) -> String:
 	return I18n.t("ui.obs.name." + type_id)
 
 
+static func footprint(obstacle: ObstacleState) -> Rect2i:
+	return Rect2i(obstacle.cell, Vector2i.ONE * Catalog.p1().obstacle(obstacle.type_id).size)
+
+
 static func covers(state: IslandState, area: Rect2i) -> bool:
 	for obstacle: ObstacleState in state.wild.values():
-		if area.intersects(Rect2i(obstacle.cell, Vector2i.ONE * Catalog.p1().obstacle(obstacle.type_id).size)):
+		if area.intersects(footprint(obstacle)):
 			return true
 	return false
 

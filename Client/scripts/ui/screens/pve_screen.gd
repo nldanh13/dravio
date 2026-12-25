@@ -13,6 +13,9 @@ func _render(state: IslandState) -> void:
 	UiKit.clear(body)
 	if _stage == null:
 		_stage = PveRules.next_stage(state)
+		for stage: PveCatalog.Stage in PveCatalog.p1().stages:
+			if stage.number == args.get("stage", 0):
+				_stage = stage
 	var split: HBoxContainer = UiKit.row(20)
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var map: StageMap = StageMap.new(state, _stage)

@@ -4,6 +4,8 @@ extends Node
 
 signal opened(screen: Control)
 signal emptied
+## Chồng màn vừa thêm hoặc bớt.
+signal changed
 ## Back khi đã ở đảo.
 signal exit_requested
 
@@ -33,8 +35,16 @@ func depth() -> int:
 	return _ids.size()
 
 
+func is_open(id: String) -> bool:
+	return _ids.has(id)
+
+
 func current() -> String:
 	return _ids[-1] if not _ids.is_empty() else ""
+
+
+func top() -> Control:
+	return _screens[-1] if not _screens.is_empty() else null
 
 
 ## [param args] đến tay màn qua [member GameWindow.args] trước khi màn dựng lần đầu.
@@ -57,6 +67,7 @@ func open(id: String, args: Dictionary = {}) -> void:
 	_host.add_child(screen)
 	AudioManager.play(AudioManager.Cue.PANEL_OPEN)
 	opened.emit(screen)
+	changed.emit()
 
 
 func back() -> void:
@@ -72,6 +83,7 @@ func back() -> void:
 		emptied.emit()
 	else:
 		_screens[-1].show()
+	changed.emit()
 
 
 func clear() -> void:
@@ -80,6 +92,7 @@ func clear() -> void:
 	while not _ids.is_empty():
 		_pop()
 	emptied.emit()
+	changed.emit()
 
 
 func _pop() -> void:

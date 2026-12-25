@@ -45,6 +45,17 @@ func test_the_job_follows_what_is_known() -> void:
 	check(not ExpeditionRules.is_waiting(state, NOW), "nothing is offered while the server keeps it closed")
 
 
+func test_another_site_of_the_same_kind() -> void:
+	var state: IslandState = _state()
+	state.account.hq_level = 5
+	check(ExpeditionRules.site_for("food", state, NOW) == null, "unknown places are not promised")
+	for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
+		state.world.discovered[poi.id] = true
+	equal(ExpeditionRules.site_for("food", state, NOW).id, "POI_001")
+	var other: WorldCatalog.Poi = ExpeditionRules.site_for("food", state, NOW, "POI_001")
+	check(other == null or other.resource == "food" and other.id != "POI_001", "never the same place")
+
+
 func test_far_sites_need_prospecting() -> void:
 	var state: IslandState = _state()
 	state.account.hq_level = 10
@@ -122,6 +133,34 @@ func test_stock_counts_teams_and_refills() -> void:
 	equal(state.world.stock(berries, NOW + 100), 1200, "full again")
 
 
+func test_a_first_landing_says_what_was_found() -> void:
+	var flight: WorldState.Flight = _flight("POI_021", "")
+	flight.arrived = true
+	check(not ExpeditionRules.result_text(flight, _state()).contains("+"), "no gift, no number")
+	flight.gift_id = "gold"
+	flight.gift = 1000
+	check(ExpeditionRules.result_text(flight, _state()).contains(I18n.number(1000)), "the return says what was found")
+
+
+func test_ruin_tiers_open_with_research_and_pay_once() -> void:
+	var state: IslandState = _state()
+	var gate: WorldCatalog.Poi = WorldCatalog.p2().poi("POI_021")
+	equal(ExpeditionRules.ruins_at(gate).size(), 3)
+	check(ExpeditionRules.ruins_at(WorldCatalog.p2().poi("POI_020")).is_empty(), "only the ruin has tiers")
+	equal(ExpeditionRules.next_tier(gate, state), 1)
+	equal(ExpeditionRules.stage_at(gate, 1), "PVE_013")
+	for ruin: WorldCatalog.Ruin in ExpeditionRules.ruins_at(gate):
+		check(PveCatalog.p1().stage(ruin.stage_id) != null and ruin.gold > 0, ruin.stage_id)
+		check(ResearchCatalog.p2().tech(ruin.tech_id).playable, ruin.tech_id)
+		check(not ExpeditionRules.is_ruin_open(ruin, state), "closed before its research")
+	state.research.levels["TEC_021"] = 1
+	equal(ExpeditionRules.next_tier(gate, state), 2)
+	state.world.cleared["PVE_015"] = true
+	equal(ExpeditionRules.next_tier(gate, state), 1, "nothing left to win")
+	check(ExpeditionRules.preview_payload(gate, ["a"], ExpeditionRules.COMBAT, 2).ends_with("&tier=2"), "asks for the tier")
+	check(not ExpeditionRules.preview_payload(gate, ["a"], ExpeditionRules.COMBAT).contains("tier"), "plain practice")
+
+
 ## Đi 4 phút, làm 1 giờ, về 4 phút.
 static func _flight(poi_id: String, resource: String) -> WorldState.Flight:
 	var flight: WorldState.Flight = WorldState.Flight.new()
@@ -137,6 +176,20 @@ static func _flight(poi_id: String, resource: String) -> WorldState.Flight:
 	flight.rate_tenths = 1000
 	flight.cargo = 100
 	return flight
+
+
+func test_legs_add_up_to_the_whole_flight() -> void:
+	var path: PackedStringArray = WorldCatalog.p2().path_to("POI_005")
+	var legs: Array[ExpeditionRules.Leg] = ExpeditionRules.legs(path, 1104)
+	equal(legs.size(), path.size() - 1)
+	equal(legs[0].from, WorldCatalog.HOME)
+	equal(legs[-1].to, "POI_005")
+	var sum: int = 0
+	for leg: ExpeditionRules.Leg in legs:
+		sum += leg.seconds
+		check(leg.tiles > 0.0 and leg.sea, "three flights over the sea (S72 §14.5)")
+	equal(sum, 1104, "no second is lost to rounding")
+	check(not WorldCatalog.p2().is_sea("POI_005", "POI_007"), "one long island")
 
 
 static func _state() -> IslandState:

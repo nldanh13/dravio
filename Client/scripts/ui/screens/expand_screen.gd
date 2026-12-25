@@ -36,7 +36,12 @@ func _draw_body(body: VBoxContainer, state: IslandState) -> void:
 	body.add_child(UiKit.paragraph(I18n.t("ui.land.builder"), "SoftLabel"))
 	var error: String = LandRules.error(state)
 	if not error.is_empty():
-		body.add_child(UiKit.paragraph(I18n.error_text(error), "ErrorLabel"))
+		body.add_child(UiKit.paragraph(BuildRules.missing_text(step.cost, state) if error == "INSUFFICIENT" else I18n.error_text(error), "ErrorLabel"))
+	if error == "INSUFFICIENT":
+		var short: Button = ShortageView.button(step.cost)
+		short.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		body.add_child(short)
+		return
 	var confirm: Button = UiKit.button(I18n.t("ui.land.expand"), Session.send.bind(LandRules.EXPAND, "", ""), "PrimaryButton")
 	confirm.disabled = not error.is_empty()
 	confirm.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
