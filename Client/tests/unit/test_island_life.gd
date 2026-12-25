@@ -575,6 +575,43 @@ func test_new_look_keeps_the_same_trip_and_growth_stops_the_feet() -> void:
 	Settings.reduced_motion = before
 
 
+func test_growth_while_waiting_for_a_parent_finishes_before_the_first_step() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var dragon := _dragon("following")
+	var child := DragonView.new(dragon, RoadView.middle(Vector2i(32, 32)), paths, {} as Dictionary[String, DragonView])
+	Settings.add_child(child)
+	var goal := child.home + Vector3.RIGHT * 3.0
+	var arrivals: PackedStringArray = []
+	child._go(PackedVector3Array([goal]), 0.8, func() -> void: arrivals.append("child"), 0.5)
+	child._gait = &"walk_young"
+	var trip := child._walk
+	trip.custom_step(0.2)
+	dragon.age = DragonState.Age.JUVENILE
+	child.refresh(dragon, MoodRules.Mood.FREE)
+	child.clips().advance(0.4)
+	trip.custom_step(0.4)
+	equal(_clip(child), "happy", "the first step cannot interrupt growth")
+	equal(child.position, child.home, "no sliding during the jump")
+	check(not trip.is_running() and child._is_walking(), "keep the route while growing")
+	var remaining := child.model().duration(&"happy") - 0.4
+	check(is_equal_approx(child._rest.time_left, remaining), "only wait for the rest of the jump")
+	child.clips().advance(remaining + 0.01)
+	child._rest.stop()
+	child._next()
+	check(trip.is_running(), "resume the same route")
+	trip.custom_step(0.5)
+	equal(_clip(child), "walk_young", "use the family gait after the jump")
+	check(is_equal_approx(child.clips().get_playing_speed(), 0.8), "keep the family pace")
+	trip.custom_step(5.0)
+	equal(child.position, goal, "reach the original destination")
+	equal(arrivals.size(), 1, "arrive only once")
+	child.free()
+	Settings.reduced_motion = before
+
+
 func test_reduced_motion_finishes_the_turn_and_growth_while_the_island_is_paused() -> void:
 	var before := Settings.reduced_motion
 	Settings.reduced_motion = false
