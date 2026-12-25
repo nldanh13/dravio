@@ -13,10 +13,55 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Màn chuẩn bị trận năm kẻ địch vừa màn
+
+- Bảy màn có năm kẻ địch cao quá màn hình khi chữ 130%, cả cửa sổ bị thu còn 83% (bot tìm ra). Nay hình kẻ địch nhỏ và đứng sát hơn khi có năm con, cửa sổ gần như giữ nguyên cỡ.
+
+## 25/12/2026 · Biết trước con có huyết thống bậc ba hay không
+
+- Chọn đủ đôi ở màn Lai thì thấy ngay con chắc chắn có, có thể có hay không có huyết thống để tiến hóa lần ba. Rồng có huyết thống được ghi ở tab Di truyền. Cả hai chỉ hiện khi máy chủ mở bậc ba.
+- Có lượt đi thử tự đưa một con rồng lên bậc ba bằng cú chạm với máy chủ thật, gồm dừng giữa chừng, xếp hàng và nhận hình sau một ngày: `node Client/tools/check-live.mjs --evolve`.
+
+## 25/12/2026 · Tiến hóa bậc ba cho 60 dạng, hình tạm, tắt sẵn trên máy chủ thật
+
+- Rồng trưởng thành cấp 42 đã qua bậc hai có thể tiến hóa lần ba từ Nhà chính 18, theo đúng số trong bảng thiết kế: 80.000 thức ăn, 50.000 vàng, 1.500 tinh thể, một Vảy cổ, 24 giờ. Dừng giữa chừng thì nhận lại một nửa tài nguyên và đủ Vảy cổ.
+- Bậc ba đòi huyết thống: rồng là con hoặc cháu của con đã tiến hóa hai lần trước lúc đẻ trứng, hoặc mang gen cổ. Gen cổ hiếm khi xuất hiện, truyền cho con với tỉ lệ một nửa và không cộng sức mạnh. Trứng đẻ trước bản này không có dấu huyết thống.
+- Trận thắng lại có thưởng đầu tiên mỗi ngày từ màn 15 trở lên cho thêm một Vảy cổ.
+- Hình tạm của bậc ba có vương miện vàng và vây lưng viền vàng. Cờ máy chủ `DRAVIO_EVOLUTION_E3`, bản lưu 42.
+
+## 25/12/2026 · Công trình trên đảo có hình 3D thật
+
+- 8 công trình và quả trứng dùng model dựng từ ảnh mẫu của chủ dự án: Nhà chính, Tổ rồng, Nông trại, Xưởng gỗ, Mỏ đá, Mỏ vàng, Học viện, Mỏ tinh thể.
+- Kho và Kho tinh thể chưa có model sẵn nên được dựng mới theo ảnh mẫu.
+- Ảnh công trình trong menu chụp lại từ chính các model này, nên nhìn menu là nhận ra nhà trên đảo.
+
+## 25/12/2026 · Bot thử máy chủ chạm đủ mọi loại lệnh
+
+- Bot lệnh ngẫu nhiên từng không bao giờ qua được 8 loại lệnh: đặt trước, bỏ và xong sớm nghiên cứu, gọi đội về, thêm thợ, xong nhanh công trình, đẩy việc lên trước, đeo danh hiệu. Nay đảo thử có Học viện, và bot hay dừng ngay trước lúc một việc xong. Đủ 84 loại đều qua, 128.000 lệnh ở 6 lượt không hỏng bản lưu, không lệnh nào chạy hai lần. Khi còn loại nào không qua, bot in lý do máy chủ từ chối.
+
+## 25/12/2026 · Câu báo lỗi chỉ luôn chỗ để gỡ
+
+- Lệnh bị từ chối thì dòng báo có kèm nút mở đúng màn: hết ô ấp hoặc đầy kho trứng thì mở Ấp trứng, hết thợ thì mở Hàng chờ xây, cần nâng Nhà chính thì mở Tiến trình, rồng mệt hoặc đàn đầy thì mở danh sách rồng, màn chưa mở thì mở PvE. Đang vẽ đường hoặc sửa bố cục thì không hiện nút, vì rời đi là mất phần đang làm. Lỗi nào có nhiều chỗ để gỡ thì vẫn chỉ báo chữ.
+- Rời đảo đúng lúc trời đổi buổi mà còn mở màn con thì không còn lỗi kịch bản (bot tìm ra).
+
+## 25/12/2026 · Thẻ công trình gọn hơn, nhận thưởng nhanh hơn
+
+- Thẻ công trình trên đảo chia rõ hai phần: tình trạng, giá và thời gian ở giữa, mọi nút bấm ở bên phải, nút dời chỗ nằm dưới hình. Thẻ rồng cũng xếp như vậy.
+- "Việc cần làm" có nút nhận hết thưởng nhiệm vụ ngay tại chỗ, không phải vào từng tab.
+- Nhận quà lúc đang mở cửa sổ thì quà hiện ở thanh tiêu đề, không còn che dòng đang đọc. Bảng mừng lên cấp cũng không bị che nữa.
+- Hồ sơ rồng thấy đủ sáu chỉ số. Nút chuyển vào Khu bảo tồn dời vào hộp "Khác".
+- Chữ nhỏ ở ô kỹ năng, trứng và túi đồ to hơn. Tên công trình không còn hiện mờ dưới thanh tài nguyên.
+
 ## 25/12/2026 · Chạm nút khóa thì nút biết trả lời
 
 - Chạm một nút đang khóa thì nút lắc ngang kèm tiếng từ chối, và câu lý do màu đỏ gần đó nảy lên. Trước đây chạm vào không có gì xảy ra. Vuốt để cuộn ngang qua nút khóa thì không lắc. Bật Giảm chuyển động thì chỉ còn tiếng.
 - Màn chuẩn bị trận: câu báo lỗi dài đứng riêng một dòng trên hàng nút. Trước đây nó bị ép vào khe hẹp, xuống bảy tám dòng làm cả cửa sổ thu nhỏ.
+
+## 25/12/2026 · Thức ăn dư nuôi rồng lên cấp
+
+- Tự tay cho rồng ăn thì mỗi thức ăn cho 1 EXP. Hồ sơ rồng có nút **Bồi dưỡng**: rồng no vẫn ăn thêm được để lên 1 hoặc 5 cấp, có ghi sẵn cần bao nhiêu thức ăn. Rồng tự ăn thì chỉ no, không lên EXP.
+- Bảy màn PvE 011, 013, 014, 015, 017, 018, 019 có đủ 5 địch. Nâng nhà chính 10 lên 11 cần 48 tinh thể, trước là 97.
+- Bot chơi 3 phiên mỗi ngày qua màn 012 ở ngày thứ 4 và màn 016 ở ngày thứ 14. Trước đây màn 012 mất khoảng 10 ngày, màn 016 quá 30 ngày.
 
 ## 25/12/2026 · Có danh hiệu mới thì thấy ngay
 

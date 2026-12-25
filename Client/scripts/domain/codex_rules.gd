@@ -55,7 +55,7 @@ static func forms_count(state: IslandState) -> int:
 	return Catalog.p1().evolutions.filter(func(node: Catalog.Evolution) -> bool: return is_reached(node.id, state)).size()
 
 
-## Bậc hai chỉ vào sách khi máy chủ đã mở, hoặc khi đã từng đạt.
+## Bậc hai và bậc ba chỉ vào sách khi máy chủ đã mở, hoặc khi đã từng đạt.
 static func shown_forms(state: IslandState) -> Array[Catalog.Evolution]:
 	return Catalog.p1().evolutions.filter(func(node: Catalog.Evolution) -> bool:
-		return node.tier == 1 or state.second_forms_enabled or is_reached(node.id, state))
+		return node.tier == 1 or EvolutionRules.is_open(node, state) or is_reached(node.id, state))
