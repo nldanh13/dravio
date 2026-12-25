@@ -120,6 +120,49 @@ static func candidates(building_id: String, state: IslandState, project: bool = 
 	return out
 
 
+## Một chỗ rồng có thể nhận việc: việc đang xây ([member job]) hoặc công trình sản xuất.
+class Site extends RefCounted:
+	var building: BuildingState
+	var job: JobState
+	## Con đang giữ chỗ; rỗng nếu còn trống.
+	var helper: String = ""
+	## Khóa chữ nói vì sao con này chưa vào đây được.
+	var block: String = ""
+
+	func key() -> String:
+		return building.id + ("/build" if job != null else "")
+
+
+## Mọi chỗ làm trên đảo cho một con rồng: vào được trước, còn trống trước, việc đang xây trước.
+static func sites(dragon: DragonState, state: IslandState, now: int) -> Array[Site]:
+	var out: Array[Site] = []
+	for building: BuildingState in state.buildings:
+		var job: JobState = state.construction_job(building.id)
+		if job != null and state.account.tutorial_done and not job.is_paused() and job.seconds_left(now) > SpecRules.free_seconds(state):
+			out.append(_site(building, job, state.work_projects.get(building.id), dragon))
+		if building.level > 0 and is_open(building, state):
+			out.append(_site(building, null, state.work_posts.get(building.id), dragon))
+	var order: Array[Site] = out.duplicate()
+	out.sort_custom(func(a: Site, b: Site) -> bool:
+		if a.block.is_empty() != b.block.is_empty():
+			return a.block.is_empty()
+		if a.helper.is_empty() != b.helper.is_empty():
+			return a.helper.is_empty()
+		if (a.job != null) != (b.job != null):
+			return a.job != null
+		return order.find(a) < order.find(b))
+	return out
+
+
+static func _site(building: BuildingState, job: JobState, post: WorkPost, dragon: DragonState) -> Site:
+	var site: Site = Site.new()
+	site.building = building
+	site.job = job
+	site.helper = post.dragon_id if post != null else ""
+	site.block = block(dragon, job != null)
+	return site
+
+
 ## Sản lượng mỗi giờ của công trình khi có phần thêm này từ rồng.
 static func rate(building: BuildingState, extra: int, state: IslandState) -> int:
 	var def: Catalog.Building = Catalog.p1().building(building.type_id)

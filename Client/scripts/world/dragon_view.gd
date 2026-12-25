@@ -150,6 +150,18 @@ func eat() -> void:
 	IslandFx.heart(self, _model.head() + Vector3(0, 0.6, 0))
 
 
+## Rảnh thì mới diễn; chỉ con điềm tĩnh ngước nhìn trời.
+func can_gesture(clip: StringName) -> bool:
+	return mood == MoodRules.Mood.FREE and roaming and not _model.rest.begins_with("sleep") and (clip != &"look_sky" or _activity == 0)
+
+
+## Dừng lại làm một cử chỉ rồi đi tiếp.
+func gesture(clip: StringName) -> void:
+	_halt()
+	_model.play(clip)
+	_rest.start(_model.duration(clip) + 0.5)
+
+
 ## Bạn vừa tới nơi: quay lại chào.
 func greet(friend: DragonView) -> void:
 	if not is_idle():
