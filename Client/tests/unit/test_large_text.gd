@@ -476,3 +476,39 @@ func test_dragon_profile_keeps_work_status_and_skill_close_button_visible() -> v
 	Settings.set_text_scale(scale)
 	I18n.stretch = stretch
 	I18n.set_language(locale)
+
+
+func test_hungry_dragon_card_fits_the_safe_area() -> void:
+	var previous := Session.state
+	var locale := I18n.locale
+	var stretch := I18n.stretch
+	var scale := Settings.text_scale
+	Session.state = IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	Session.state.account.tutorial_done = true
+	var dragon := Session.state.dragons[0]
+	dragon.satiety = 5
+	dragon.task = null
+	dragon.evolving = false
+	var host := Control.new()
+	host.size = Vector2(1190, 720)
+	Session.add_child(host)
+	I18n.stretch = 0.4
+	Settings.set_text_scale(1.5)
+	for lang: String in ["vi", "en"]:
+		I18n.set_language(lang)
+		for age: int in 3:
+			dragon.age = age as DragonState.Age
+			var card := BottomCard.new()
+			host.add_child(card)
+			card.show_dragon(dragon.id)
+			var width := card.get_combined_minimum_size().x
+			check(width <= host.size.x, "%s age %d hungry card needs %d px" % [lang, age, width])
+			var details := BottomCard.dragon_line(dragon)
+			var labels := card.find_children("*", "Label", true, false)
+			check(labels.any(func(label: Label) -> bool: return label.text == details), "keep level, age, element and rarity")
+			card.free()
+	host.free()
+	Session.state = previous
+	Settings.set_text_scale(scale)
+	I18n.stretch = stretch
+	I18n.set_language(locale)

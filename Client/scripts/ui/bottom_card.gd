@@ -311,7 +311,7 @@ func _draw_dragon(id: String) -> void:
 		return
 	_content.add_child(Portraits.image(dragon, 130))
 	var info: VBoxContainer = _info(dragon.display_name(I18n.locale))
-	info.add_child(UiKit.label(dragon_line(dragon), "SoftLabel"))
+	info.add_child(UiKit.paragraph(dragon_line(dragon), "SoftLabel", 320))
 	info.add_child(satiety_bar(dragon))
 	if Session.state.account.tutorial_done and (dragon.task == null or WorkRules.can_recall(dragon)) and not dragon.evolving:
 		# Đang ở đảo thì chọn thẳng trên đảo; chưa nhận được việc gì thì danh sách nói vì sao.

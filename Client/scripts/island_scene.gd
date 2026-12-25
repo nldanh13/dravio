@@ -303,6 +303,9 @@ func _tell_finished(state: IslandState) -> void:
 		_notice.add(I18n.t("ui.spec.done", {"name": SpecRules.name_of(changed)}))
 		AudioManager.play(AudioManager.Cue.BUILD_DONE)
 	if not done.is_empty():
+		var academy: BuildingState = state.building_of_type(ResearchCatalog.ACADEMY)
+		if academy != null:
+			_buildings[academy.id].finish()
 		_notice.add(I18n.t("ui.research.finished", {"name": ResearchRules.name_of(done[-1])}))
 		AudioManager.play(AudioManager.Cue.RESEARCH_DONE)
 
@@ -369,6 +372,8 @@ func _refresh_buildings() -> void:
 			for job: JobState in state.jobs_of(JobState.Kind.INCUBATE):
 				if job.end_at > now and (next == 0 or job.end_at < next):
 					next = job.end_at
+		if building.type_id == ResearchCatalog.ACADEMY:
+			view.set_sign("research" if worker == null and state.account.tutorial_done and ResearchRules.is_waiting(state) else "")
 		if ready_at > now and (next == 0 or ready_at < next):
 			next = ready_at
 	if worker != null:
@@ -457,6 +462,8 @@ func _on_camera_moved() -> void:
 	var side: float = BubbleLayout.diameter(_camera.distance())
 	var places: PackedVector2Array = BubbleLayout.spread(points, side + BubbleLayout.GAP)
 	var unit: float = _camera.pixel_unit()
+	for id: String in _buildings:
+		_buildings[id].fit_sign(side, unit, _camera.is_overview())
 	for i: int in places.size():
 		var id: String = _bubbles.keys()[i]
 		_buildings[id].fit_bubble(side, places[i] - points[i], unit)
@@ -479,6 +486,10 @@ func _bubble_at(screen: Vector2) -> WorldTarget:
 	var reach: float = BubbleLayout.diameter(_camera.distance()) / 2
 	for id: String in _bubbles:
 		if _bubbles[id].distance_to(screen) <= reach:
+			return _buildings[id].target
+	for id: String in _buildings:
+		var mark: Vector3 = _buildings[id].sign_anchor()
+		if mark != Vector3.INF and _camera.unproject_position(mark).distance_to(screen) <= reach * BuildingView.SIGN_SHARE:
 			return _buildings[id].target
 	return _signs.at(screen, _camera)
 
@@ -613,6 +624,7 @@ func _show_building(id: String) -> void:
 	_hud.set_bottom_visible(false)
 	_card.show_building(id)
 	_buildings[id].seen()
+	_on_camera_moved()
 	_select(id)
 
 
