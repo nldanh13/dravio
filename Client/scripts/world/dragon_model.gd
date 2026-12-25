@@ -13,6 +13,15 @@ const AGE_HEAD: PackedFloat32Array = [1.22, 1.1, 1.0]
 const PILOTS: PackedStringArray = ["DRG_001", "DRG_006", "DRG_011", "DRG_016", "DRG_021", "DRG_026"]
 const AGE_CROWN: PackedFloat32Array = [0.42, 0.78, 1.15]
 const AGE_TIP: PackedFloat32Array = [0.58, 0.82, 1.15]
+## Khung đầu của lưới tạm ở góc chân dung 18°. X, Y dời tâm so với mắt,
+## Z là cỡ khung tối thiểu. Đơn vị là chiều cao mẫu khi chưa phóng đầu.
+## Đo sẵn để không đọc lưới từ GPU mỗi lần chụp ảnh.
+const FACE_FRAME: Dictionary[String, Vector3] = {
+	"DRG_006": Vector3(-0.045, 0.0, 0.90),
+	"DRG_011": Vector3(-0.045, -0.05, 0.93),
+	"DRG_016": Vector3(0.022, 0.0, 1.14),
+	"DRG_026": Vector3(-0.04, -0.01, 0.85),
+}
 ## Tỷ lệ hiển thị theo họ trên đảo (ART_BIBLE §9), đã thu hẹp để rồng lớn không tràn ô.
 const FAMILY_SIZE: PackedFloat32Array = [1.0, 1.1, 1.25, 1.12, 1.02, 1.12]
 
@@ -22,6 +31,7 @@ static var _vertex_paint: ShaderMaterial
 
 ## Chiều cao tới đỉnh đầu, tính cả cỡ theo tuổi.
 var height: float
+var face_frame := Vector3.ZERO
 ## Từ gốc tới chỗ nhô ra trước nhất, để hai con cụng mũi mà không chồng lên nhau.
 var reach: float
 ## Dáng trở về sau mỗi chuyển động: idle và hai kiểu đứng theo tính cách, sleep, sleep_left, sleep_right hoặc work.
@@ -64,6 +74,8 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	if _look == null and form.is_empty() and body.has_meta("hand_painted"):
 		body.material_override = body.get_meta("hand_painted") as ShaderMaterial
 	if PILOTS.has(id):
+		if not body.has_meta("hand_painted") and FACE_FRAME.has(id):
+			face_frame = FACE_FRAME[id] * height * AGE_HEAD[age]
 		_grow(skeleton, age)
 		WoodPaws.shadow(skeleton, body, id)
 		if _look == null and form.is_empty() and not body.has_meta("hand_painted"):

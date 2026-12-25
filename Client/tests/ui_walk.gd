@@ -1326,6 +1326,17 @@ func _research() -> void:
 	Router.clear()
 	await _wait(0.3)
 	await _shot("academy_island")
+	var island: IslandScene = _find(func(node: Node) -> bool: return node is IslandScene)
+	var roof: BuildingView = island._buildings[Session.state.building_of_type(ResearchCatalog.ACADEMY).id]
+	island._camera.focus_on(roof.position)
+	await _wait(0.6)
+	if roof.sign_anchor() == Vector3.INF:
+		_fail("An idle Academy should show its sign")
+	await _shot("academy_sign")
+	await _tap(island._camera.unproject_position(roof.sign_anchor()))
+	await _until(func() -> bool: return island._card.visible, "Tapping the sign did not open the Academy")
+	Router.clear()
+	island._card.close()
 	if _todo_item(TodoRules.Kind.RESEARCH) == null:
 		_fail("An idle Academy should be on the to-do list")
 	await _tap_view(ResearchCatalog.ACADEMY)
@@ -1418,7 +1429,10 @@ func _research() -> void:
 	await _wait(0.3)
 	await _shot("research_free")
 	Router.clear()
-	await _wait(0.3)
+	await _wait(0.8)
+	if roof._done == null:
+		_fail("A finished research should leave its mark on the Academy")
+	await _shot("academy_done")
 	await _build_queue()
 
 

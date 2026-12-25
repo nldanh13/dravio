@@ -13,6 +13,20 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Dấu trên nóc Học viện
+
+- Học viện rảnh mà có thứ nghiên cứu được ngay thì treo dấu quyển sách trên nóc; nghiên cứu vừa xong thì để dấu ✓ tới khi mở xem (S70 §6). Chạm dấu là mở thẻ Học viện. Nhìn cả đảo thì dấu cất đi.
+- `check-live.mjs` dừng ngay khi kịch bản kiểm không dịch được, thay vì mở mãi.
+
+## 25/12/2026 · Soát bản tiếng Anh
+
+- Sáu họ rồng có tên tiếng Anh (Woodland, Winged, Stone, Serpent, Sky, Sea), theo đúng chữ của sáu Ấn cổ. Trước đây bản tiếng Anh vẫn hiện "Lâm long".
+- Chính tả thống nhất theo tiếng Anh Mỹ (en-US); "Main Hall" và "Sanctuary" viết hoa một kiểu. Test chặn chữ tiếng Việt và chính tả Anh lọt lại.
+
+## 25/12/2026 · Vòng kinh nghiệm quanh ảnh thủ lĩnh
+
+- Viền ảnh thủ lĩnh trên đảo đầy dần theo kinh nghiệm, nên biết còn bao xa tới cấp sau mà không phải mở hồ sơ (UX03 §5).
+
 ## 25/12/2026 · Xem nốt trận bỏ dở
 
 - Tắt game giữa trận thì lần mở sau, Việc cần làm có dòng "Có trận đang xem dở" và nút Xem kết quả (S42 §5). Kết quả vốn đã ở máy chủ; dòng này hết sau một ngày hoặc khi đã xem.

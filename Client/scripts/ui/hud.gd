@@ -24,6 +24,9 @@ var _roll: Tween
 var _short_from: int = 10000
 var _short_decimal: bool = true
 var _cells: Dictionary[String, Control] = {}
+## Vòng kinh nghiệm quanh ảnh thủ lĩnh.
+var _xp: Control
+var _xp_share: float = 0.0
 var _builders: Label
 var _top: HBoxContainer
 var _resources: HBoxContainer
@@ -84,6 +87,7 @@ func refresh(state: IslandState) -> void:
 	_name.visible = not account.leader_name.is_empty()
 	_level.text = I18n.t("ui.hud.level", {"n": str(account.leader_level)})
 	Showcase.dress(_portrait, state)
+	_fill_xp(account.leader_xp_ratio())
 	var before: Dictionary[String, int] = _balances.duplicate()
 	for id: String in RESOURCES:
 		_count(id, state.balance(id))
@@ -267,7 +271,12 @@ func _build_top() -> void:
 	_top = line
 	var leader: HBoxContainer = UiKit.row(10)
 	_portrait = UiKit.image(null, 60)
-	leader.add_child(_ringed(_portrait))
+	var ring: Control = _ringed(_portrait)
+	_xp = Control.new()
+	_xp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_xp.draw.connect(_draw_xp)
+	ring.add_child(_xp)
+	leader.add_child(ring)
 	var names: VBoxContainer = UiKit.column(-6)
 	_name = UiKit.label("", "SceneLabel")
 	_level = UiKit.label("", "SceneLabel")
@@ -384,6 +393,25 @@ static func _round(id: String, icon: Texture2D) -> Control:
 	UiKit.sized(text, 19)
 	stack.add_child(text)
 	return stack
+
+
+## Vòng chạy từ đỉnh theo chiều kim đồng hồ. Lên cấp thì vòng về đầu nên gán thẳng.
+func _fill_xp(share: float) -> void:
+	if is_equal_approx(share, _xp_share):
+		return
+	var from: float = _xp_share
+	_xp_share = share
+	if Settings.reduced_motion or share < from:
+		_xp.queue_redraw()
+		return
+	_xp.create_tween().tween_method(func(at: float) -> void:
+		_xp_share = at
+		_xp.queue_redraw(), from, share, ROLL_TIME)
+
+
+func _draw_xp() -> void:
+	if _xp_share > 0.0:
+		_xp.draw_arc(_xp.size / 2, _xp.size.x / 2 + 2, -PI / 2, -PI / 2 + TAU * _xp_share, 48, Palette.HONEY, 5.0, true)
 
 
 ## Vòng gỗ quanh ảnh thủ lĩnh.

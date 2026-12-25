@@ -119,6 +119,9 @@ func _frame(model: DragonModel) -> void:
 	var reach: float = model.portrait_height()
 	# Ở góc 18°, tán sừng khi lớn thêm vươn lên trên và lệch trái so với mắt.
 	head += Vector3(-0.2, 0.15, 0.0) * (reach - model.height)
+	# Chừa chỗ cho tai và râu chìa ngang mà không đổi cỡ của con rồng trong thế giới.
+	head += Vector3(model.face_frame.x, model.face_frame.y, 0)
+	reach = maxf(reach, model.face_frame.z)
 	_camera.look_at_from_position(head + Vector3(0, 0.12, 1).normalized() * reach * 2.55, head + Vector3(0, reach * 0.02, 0))
 
 

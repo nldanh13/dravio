@@ -308,28 +308,28 @@ func test_wood_contacts_leave_siblings_and_artist_clips_alone() -> void:
 	other.free()
 
 
-func test_wood_portrait_keeps_the_whole_crown() -> void:
+func test_pilot_portraits_keep_ears_whiskers_and_crown() -> void:
 	var host := Portraits.new()
 	Session.add_child(host)
-	# Chừa 4 px trong ô 200 px để đầu lá không sát mép khi thu nhỏ ảnh.
 	var frame := Rect2(Vector2.ZERO, host._shot.size).grow(-4.0)
-	for age: int in 3:
-		for long_horns: bool in [false, true]:
-			var genes: Dictionary[String, String] = {}
-			if long_horns:
-				genes["horn"] = "variant"
-			var model := DragonModel.new("DRG_001", age as DragonState.Age, "", genes)
-			model.still = true
-			host._shot.add_child(model)
-			host._frame(model)
-			var bounds := _crown_bounds(model, host._camera)
-			check(bounds.has_area() and frame.encloses(bounds), "Cropped crown at age %d, long horns %s: %s" % [age, long_horns, bounds])
-			model.free()
+	for id: String in DragonModel.PILOTS:
+		for age: int in 3:
+			for long_horns: bool in [false, true]:
+				var genes: Dictionary[String, String] = {}
+				if long_horns:
+					genes["horn"] = "variant"
+				var model := DragonModel.new(id, age as DragonState.Age, "", genes)
+				model.still = true
+				host._shot.add_child(model)
+				host._frame(model)
+				var bounds := _face_bounds(model, host._camera)
+				check(bounds.has_area() and frame.encloses(bounds), "%s cropped at age %d, long horns %s: %s" % [id, age, long_horns, bounds])
+				model.free()
 	host.free()
 
 
-## Chạy cả trên headless, nơi không thể lấy lưới đã biến dạng từ GPU.
-static func _crown_bounds(model: DragonModel, camera: Camera3D) -> Rect2:
+## Đo trên headless bằng tư thế thật của đầu, cả tai, râu và mi mắt.
+static func _face_bounds(model: DragonModel, camera: Camera3D) -> Rect2:
 	var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
 	var body: MeshInstance3D = skeleton.get_node("Body")
 	var arrays := body.mesh.surface_get_arrays(0)
@@ -337,17 +337,24 @@ static func _crown_bounds(model: DragonModel, camera: Camera3D) -> Rect2:
 	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
 	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
 	var transforms: Array[Transform3D] = []
+	var face: Array[bool] = []
 	for bind: int in body.skin.get_bind_count():
-		transforms.append(skeleton.get_bone_global_pose(body.skin.get_bind_bone(bind)) * body.skin.get_bind_pose(bind))
+		var bone := body.skin.get_bind_bone(bind)
+		transforms.append(skeleton.get_bone_global_pose(bone) * body.skin.get_bind_pose(bind))
+		face.append(skeleton.get_bone_name(bone) in ["head", "horns", "eyes", "lids"])
 	var base := skeleton.get_bone_global_rest(skeleton.find_bone("horns")).origin.y
+	var painted := body.has_meta("hand_painted")
 	var bounds := Rect2(Vector2.ONE * Portraits.CELL / 2.0, Vector2.ZERO)
 	for i: int in vertices.size():
-		if vertices[i].y < base:
-			continue
+		# Giữ phép đo toàn bộ tán lá ở cả ba LOD của Mộc.
+		var include := painted and vertices[i].y >= base
 		var point := Vector3.ZERO
 		for j: int in range(i * 4, i * 4 + 4):
-			point += (transforms[bones[j]] * vertices[i]) * weights[j]
-		bounds = bounds.expand(camera.unproject_position(body.global_transform * point))
+			if weights[j] > 0:
+				include = include or face[bones[j]]
+				point += (transforms[bones[j]] * vertices[i]) * weights[j]
+		if include:
+			bounds = bounds.expand(camera.unproject_position(body.global_transform * point))
 	return bounds
 
 
