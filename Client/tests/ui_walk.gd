@@ -697,6 +697,7 @@ func _todo() -> void:
 
 ## Thu hoạch lúc nãy đã đủ nhiệm vụ cốt truyện đầu: nhận, nghe hết lời kết rồi sang nhiệm vụ sau.
 func _story() -> void:
+	await _meet_guest()
 	Router.open("quests")
 	await _wait(0.3)
 	await _press("%s (1)" % I18n.t("ui.quest.tab.story"))
@@ -718,6 +719,29 @@ func _story() -> void:
 	await _shot("story_last")
 	Router.clear()
 	await _wait(0.2)
+
+
+## Bà Mây đứng trước Nhà chính với dấu chấm than vì có thưởng chờ; chạm vào thì mở Hành trình đảo.
+func _meet_guest() -> void:
+	Router.clear()
+	await _wait(0.3)
+	var guest: StoryGuest = _find(func(node: Node) -> bool: return node is StoryGuest)
+	if guest.person == null or guest._mark == null:
+		_fail("Nobody waits by the Main Hall with the story reward")
+		return
+	var camera: IslandCamera = _find(func(node: Node) -> bool: return node is IslandCamera)
+	camera.focus_on(guest.person.position, IslandCamera.NEAR_DISTANCE)
+	await _wait(0.9)
+	guest._speak()
+	await _wait(1.2)
+	await _shot("guest_talks")
+	await _tap(camera.unproject_position(guest.person.position + Vector3(0, 1.0, 0)))
+	await _until(func() -> bool: return Router.is_open("story"), "Tapping the story character did not open the story")
+	await _wait(0.3)
+	Router.clear()
+	camera.focus_on(IslandCamera.CENTER, IslandCamera.START_DISTANCE)
+	await _wait(0.5)
+	await _shot("guest_island")
 
 
 ## Hành trình đầu tiên: thu hoạch đã xong bước một; lát đường rồi dọn cây đổ, thưởng về sau 30 giây.

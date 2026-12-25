@@ -62,7 +62,9 @@ func test_every_look_is_one_mesh_on_seven_bones() -> void:
 		var body: MeshInstance3D = person.get_node("Skeleton/Body")
 		equal(body.mesh.get_surface_count(), 1)
 		equal((person.get_node("Skeleton") as Skeleton3D).get_bone_count(), PersonModel.NAMES.size())
-		check(absf(body.mesh.get_aabb().end.y - PersonModel.HEIGHT) < 0.15, "height %.2f" % body.mesh.get_aabb().end.y)
+		# Cả Đẽo và Thầy Lục để đầu trần nên thấp hơn người đội mũ.
+		var bare: float = 0.35 if look >= PersonModel.Look.FERRY else 0.15
+		check(absf(body.mesh.get_aabb().end.y - PersonModel.HEIGHT) < bare, "height %.2f" % body.mesh.get_aabb().end.y)
 		person.free()
 
 

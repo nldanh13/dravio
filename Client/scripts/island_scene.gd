@@ -28,6 +28,7 @@ var _core_phase: CoreRules.Phase = CoreRules.Phase.CLOSED
 var _light: DayLight
 var _people: IslandPeople = IslandPeople.new(_paths, _dragons)
 var _nursery: NestScenes = NestScenes.new(_paths, _dragons)
+var _guest: StoryGuest = StoryGuest.new(_paths, _people)
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
 var _tutorial: TutorialPanel = TutorialPanel.new()
@@ -118,6 +119,7 @@ func _ready() -> void:
 	_objects.add_child(_wild)
 	_objects.add_child(_people)
 	_objects.add_child(_nursery)
+	_objects.add_child(_guest)
 	_nursery.egg_changed.connect(_refresh_buildings)
 	add_child(NearSounds.new(_camera, _dragons, _people))
 	add_child(StillIsland.new(_camera, _objects, _dragons, _people))
@@ -417,6 +419,7 @@ func _sync_dragons(state: IslandState) -> void:
 	_people.refresh(state, moved)
 	if state.account.tutorial_done:
 		_nursery.refresh(state)
+		_guest.refresh(state, moved)
 
 
 func _on_camera_moved() -> void:
@@ -542,6 +545,10 @@ func _on_target(target: WorldTarget) -> void:
 		WorldTarget.Kind.EDGE:
 			Router.open("expand")
 		WorldTarget.Kind.LEADER:
+			if target.id == StoryGuest.TARGET:
+				_guest.greet()
+				Router.open("story")
+				return
 			_people.greet()
 			Router.open("leader")
 		WorldTarget.Kind.OBSTACLE:
