@@ -220,14 +220,18 @@ func _ready() -> void:
 	get_tree().create_timer(3.0).timeout.connect(_warm_art)
 
 
+func _can_preload() -> bool:
+	return is_inside_tree() and not is_queued_for_deletion() and Session.state != null
+
+
 func _prepare_portraits() -> void:
-	if is_inside_tree() and not is_queued_for_deletion() and Session.state != null:
+	if _can_preload():
 		Portraits.prepare(Session.state.dragons)
 
 
 func _warm_art() -> void:
-	if is_inside_tree() and not is_queued_for_deletion() and Session.state != null:
-		Art.warm(get_tree())
+	if _can_preload():
+		Art.warm(get_tree(), _can_preload)
 
 
 func _notification(what: int) -> void:

@@ -27,22 +27,63 @@ func _ready() -> void:
 			push_error("Đảo đã đóng vẫn nạp " + key)
 			get_tree().quit(1)
 			return
-	# Trên GPU, mở lại và kiểm tra tác vụ nạp trước vẫn hoạt động ở đảo mới.
-	if DisplayServer.get_name() != "headless":
-		_open_island()
-		var first := Portraits.key(Session.state.dragons[0])
-		await get_tree().create_timer(4.0).timeout
-		var portrait_ready := is_instance_valid(Portraits._host) and Portraits._host._cells.has(first)
-		var art_ready := false
-		for key: String in pending:
-			if Art._kept.has(key):
-				art_ready = true
-				break
-		if not portrait_ready or not art_ready:
-			push_error("Đảo đang mở không chuẩn bị chân dung hoặc ảnh giao diện")
-			get_tree().quit(1)
-			return
+	# Rời đảo giữa lượt nạp. Cho phép lấy nốt ảnh đang đọc trên luồng phụ.
+	island = _open_island()
+	await get_tree().create_timer(2.8).timeout
+	Router.clear()
+	var before := _loaded(pending)
+	if not await _wait_until(func() -> bool: return _loaded(pending) > before):
+		push_error("Đảo mở chưa bắt đầu nạp ảnh")
+		get_tree().quit(1)
+		return
+	var started := _loaded(pending)
+	island.queue_free()
+	Session.stop()
+	await get_tree().process_frame
+	if not await _wait_until(_idle.bind(pending)):
+		push_error("Vẫn còn yêu cầu đọc ảnh sau khi đóng đảo")
+		get_tree().quit(1)
+		return
+	var extra := _loaded(pending) - started
+	if extra > 1 or started + 1 >= pending.size():
+		push_error("Đã nạp %d ảnh trước khi đóng đảo, thêm %d ảnh sau khi đóng" % [started, extra])
+		get_tree().quit(1)
+		return
+
+	# Phiên mới phải nạp tiếp đến hết, kể cả khi không có GPU.
+	_open_island()
+	var first := Portraits.key(Session.state.dragons[0])
+	if not await _wait_until(func() -> bool: return _loaded(pending) == pending.size()):
+		push_error("Mở lại đảo chỉ nạp được %d/%d ảnh" % [_loaded(pending), pending.size()])
+		get_tree().quit(1)
+		return
+	if DisplayServer.get_name() != "headless" and (not is_instance_valid(Portraits._host) or not Portraits._host._cells.has(first)):
+		push_error("Thiếu chân dung rồng trên đảo")
+		get_tree().quit(1)
+		return
 	get_tree().quit()
+
+
+func _loaded(paths: PackedStringArray) -> int:
+	var count := 0
+	for path: String in paths:
+		if Art._kept.get(path) != null:
+			count += 1
+	return count
+
+
+func _idle(paths: PackedStringArray) -> bool:
+	for path: String in paths:
+		if ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			return false
+	return true
+
+
+func _wait_until(done: Callable) -> bool:
+	var limit := Time.get_ticks_msec() + 15000
+	while not done.call() and Time.get_ticks_msec() < limit:
+		await get_tree().process_frame
+	return done.call()
 
 
 func _open_island() -> IslandScene:
