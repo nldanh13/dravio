@@ -9291,6 +9291,10 @@
   "Nhận thưởng {n} bậc thành tựu",
   "Claim {n} achievement {n|tier|tiers}"
  ],
+ "ui.todo.battle": [
+  "Có trận đang xem dở",
+  "A battle is waiting for its ending"
+ ],
  "ui.todo.builder": [
   "Thợ rảnh · đủ tài nguyên nâng {building}",
   "Builder free · can upgrade {building}"
@@ -9354,6 +9358,10 @@
  "ui.todo.title": [
   "Việc cần làm",
   "To-do"
+ ],
+ "ui.todo.watch": [
+  "Xem kết quả",
+  "See the result"
  ],
  "ui.tut.build_farm": [
   "Chạm ô sáng để xây nông trại nhé, tớ phụ một tay!",

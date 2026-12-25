@@ -722,6 +722,28 @@ func _pve() -> void:
 	await _press(I18n.t("ui.btn.close"))
 	if Router.current() != "pve_history" or Session._sequence != sequence:
 		_fail("Watching a saved battle must change nothing")
+	Router.clear()
+	await _wait(0.3)
+	var watched: int = BattleWatch._seen
+	if watched == 0 or BattleWatch.pending(Session.state, Session.server_now()) != null:
+		_fail("A battle that was watched is offered again")
+	# Như thể ứng dụng bị tắt giữa trận gần nhất.
+	BattleWatch._seen = watched - 1
+	Router.open("quests")
+	await _wait(0.4)
+	await _shot("battle_left")
+	await _press(I18n.t("ui.todo.watch"))
+	await _wait(0.3)
+	if Router.current() != "battle":
+		_fail("The to-do list did not open the battle")
+	Router.back()
+	await _wait(0.4)
+	await _shot("battle_left_result")
+	await _press(I18n.t("ui.btn.close"))
+	await _wait(0.3)
+	if BattleWatch._seen != watched:
+		_fail("The battle still counts as not watched")
+	Router.clear()
 
 
 ## Chạm ảnh thủ lĩnh trên đảo phải mở hồ sơ và tiến độ thành tựu.

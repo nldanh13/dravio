@@ -202,6 +202,7 @@ func _exit_tree() -> void:
 
 
 func _on_state(state: IslandState) -> void:
+	BattleWatch.open(state)
 	_terrain.grow(LandRules.grid(state))
 	_camera.fit(LandRules.grid(state))
 	_edge.refresh(state)
@@ -891,6 +892,8 @@ func _on_screen_opened(screen: Control) -> void:
 func _on_battle_closed() -> void:
 	# Trận mới có thể đã thay trận cũ trước khi trận cũ rời cây.
 	if is_inside_tree() and Router.current() != "battle":
+		BattleWatch.close(Session.state)
+		_hud.refresh(Session.state)
 		_hud_host.show()
 		_camera.make_current()
 		AudioManager.play_island()

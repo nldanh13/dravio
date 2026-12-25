@@ -9,6 +9,8 @@ const SMALLEST: int = 18
 const SMALLEST_FIT: float = 0.7
 const FULL_SIZE: StringName = &"full_size"
 const MANY_TABS: int = 4
+## Tổng số chữ trên các tab mà quá thì phải chia bề ngang.
+const LONG_TABS: int = 50
 const LEAST_TAB: float = 100.0
 const KEEPS_DRAGS: StringName = &"keeps_drags"
 
@@ -263,14 +265,15 @@ static func empty(art: Control, text: String, action: Button = null) -> VBoxCont
 ## Hàng tab hoặc bộ lọc; [param pick] nhận mã được chọn.
 static func tabs(ids: Array[String], captions: PackedStringArray, current: String, pick: Callable, width: float = 150.0) -> HBoxContainer:
 	var line: HBoxContainer = row()
+	var crowded: bool = ids.size() >= MANY_TABS and (Settings.text_scale > 1.2 or "".join(captions).length() > LONG_TABS)
 	for i: int in ids.size():
 		var node: Button = tab(captions[i], ids[i] == current, pick.bind(ids[i]), width)
 		line.add_child(node)
-		# Nhiều tab mà chữ to thì chia nhau bề ngang theo độ dài chữ, không đẩy cửa sổ rộng quá màn hình.
-		if ids.size() >= MANY_TABS and Settings.text_scale > 1.2:
+		# Nhiều tab mà chữ to hoặc dài thì chia nhau bề ngang theo độ dài chữ, không đẩy cửa sổ rộng quá màn hình.
+		if crowded:
 			flexible(node, minf(width, LEAST_TAB))
 			node.size_flags_stretch_ratio = maxf(6.0, captions[i].length())
-	if ids.size() >= MANY_TABS and Settings.text_scale > 1.2:
+	if crowded:
 		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return line
 
