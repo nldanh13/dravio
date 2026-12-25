@@ -25,7 +25,7 @@ func _draw_body(body: VBoxContainer, state: IslandState) -> void:
 	var field: LineEdit = LineEdit.new()
 	field.text = _typed
 	field.placeholder_text = I18n.name_of(dragon.species_name)
-	field.max_length = 16
+	field.max_length = TutorialFlow.NAME_INPUT_LIMIT
 	field.custom_minimum_size.y = 68
 	field.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.add_child(field)
@@ -37,11 +37,11 @@ func _draw_body(body: VBoxContainer, state: IslandState) -> void:
 	save.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	body.add_child(save)
 	var check: Callable = func(text: String) -> void:
-		_typed = text
+		_typed = TutorialFlow.compose_name(text)
 		var error: String = TutorialFlow.leader_name_error(text) if not text.is_empty() else ""
 		hint.text = I18n.t("ui.rename.hint") if error.is_empty() else I18n.t(error)
 		hint.theme_type_variation = "SoftLabel" if error.is_empty() else "ErrorLabel"
-		save.disabled = not error.is_empty() or text == dragon.nickname
+		save.disabled = not error.is_empty() or _typed == dragon.nickname
 	field.text_changed.connect(check)
 	field.text_submitted.connect(func(_text: String) -> void: field.release_focus())
 	check.call(_typed)

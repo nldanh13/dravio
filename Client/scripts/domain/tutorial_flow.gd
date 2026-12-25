@@ -9,6 +9,23 @@ const FARM_ID: String = "B_TFARM"
 const FARM_OFFSET_X: int = 6
 const FIRST_SPECIES: String = "DRG_001"
 
+const NAME_LIMIT: int = 16
+# Một nguyên âm tiếng Việt có thể gồm chữ và hai dấu. Dành thêm một ký tự
+# để tên dán quá dài vẫn báo lỗi thay vì bị cắt thành một tên hợp lệ.
+const NAME_INPUT_LIMIT: int = NAME_LIMIT * 3 + 1
+# Mỗi dấu ánh xạ từ hàng chữ gốc sang hàng chữ đã ghép cùng vị trí.
+const NAME_VOWELS: String = "AaĂăÂâEeÊêIiOoÔôƠơUuƯưYy"
+const NAME_PAIRS: Dictionary = {
+	"\u0300": [NAME_VOWELS, "ÀàẰằẦầÈèỀềÌìÒòỒồỜờÙùỪừỲỳ"],
+	"\u0301": [NAME_VOWELS, "ÁáẮắẤấÉéẾếÍíÓóỐốỚớÚúỨứÝý"],
+	"\u0303": [NAME_VOWELS, "ÃãẴẵẪẫẼẽỄễĨĩÕõỖỗỠỡŨũỮữỸỹ"],
+	"\u0309": [NAME_VOWELS, "ẢảẲẳẨẩẺẻỂểỈỉỎỏỔổỞởỦủỬửỶỷ"],
+	"\u0323": [NAME_VOWELS, "ẠạẶặẬậẸẹỆệỊịỌọỘộỢợỤụỰựỴỵ"],
+	"\u0302": ["AaEeOoẠạẸẹỌọ", "ÂâÊêÔôẬậỆệỘộ"],
+	"\u0306": ["AaẠạ", "ĂăẶặ"],
+	"\u031b": ["OoUuÒòÙùÓóÚúÕõŨũỎỏỦủỌọỤụ", "ƠơƯưỜờỪừỚớỨứỠỡỮữỞởỬửỢợỰự"],
+}
+
 class Step extends RefCounted:
 	var id: String
 	var number: int
@@ -106,10 +123,30 @@ static func payload(step: Step, state: IslandState) -> String:
 			return ""
 
 
+## Ghép nguyên âm tiếng Việt trước khi đếm và gửi, như NFC của LeaderCreatePresenter.
+## Giữ nguyên dấu không ghép được để bước kiểm tra từ chối, không tự xóa ký tự.
+static func compose_name(value: String) -> String:
+	var result: String = ""
+	for letter: String in value:
+		if not result.is_empty() and NAME_PAIRS.has(letter):
+			var pair: Array = NAME_PAIRS[letter]
+			var index: int = pair[0].find(result.right(1))
+			if index >= 0:
+				result = result.left(-1) + pair[1][index]
+				continue
+		result += letter
+	return result
+
+
 ## Mã lỗi tên thủ lĩnh, rỗng nếu hợp lệ: 3–16 ký tự, chữ có dấu, số, khoảng trắng đơn.
 static func leader_name_error(value: String) -> String:
-	if value.length() < 3 or value.length() > 16:
+	value = compose_name(value)
+	if value.length() < 3 or value.length() > NAME_LIMIT:
 		return "ui.lc.err.length"
-	if value != value.strip_edges() or value.contains("  ") or RegEx.create_from_string("^[\\p{L}\\p{N} ]+$").search(value) == null:
+	# Máy chủ kiểm từng char UTF-16 bằng char.IsLetterOrDigit.
+	for i: int in value.length():
+		if value.unicode_at(i) > 0xffff:
+			return "error.NAME_REJECTED"
+	if value != value.strip_edges() or value.contains("  ") or RegEx.create_from_string("^[\\p{L}\\p{Nd} ]+$").search(value) == null:
 		return "error.NAME_REJECTED"
 	return ""
