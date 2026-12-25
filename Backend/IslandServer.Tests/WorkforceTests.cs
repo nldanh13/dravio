@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting, Deeper;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting, Deeper, Studying, Remembering, Packing, Reminiscing;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: false, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting, secondForms: Deeper);
+            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: Studying, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting, secondForms: Deeper, history: Remembering, skillSets: Packing, memories: Reminiscing);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -100,6 +100,9 @@ internal static class WorkforceTests
         HolidaysAndReturns(Path.Combine(root, "Ngày lễ"));
         Evolve(Path.Combine(root, "Tiến hóa"));
         EvolveAgain(Path.Combine(root, "Tiến hóa bậc 2"));
+        Remembered(Path.Combine(root, "Lịch sử"));
+        Packed(Path.Combine(root, "Bộ kỹ năng"));
+        Reminded(Path.Combine(root, "Kỷ niệm"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
         Crews(Path.Combine(root, "Nhiều thợ"));
@@ -489,6 +492,185 @@ internal static class WorkforceTests
         p.Send(DragonHerd.ReleaseEndpoint, "b", null);
         Require(!p.S.Mastery.Exp.ContainsKey("b") && IslandSnapshotCodec.Decode(Save(p.S)).Dragon("b") == null, "a released dragon leaves nothing behind");
         Console.WriteLine("PASS element mastery and team synergy");
+    }
+
+    /// <summary>The refund history of D11.48: exact amounts, thirty days, fifty lines, and nothing at all while switched off.</summary>
+    static void Remembered(string directory)
+    {
+        using var p = new Player(directory, Start) { Evolving = true, Studying = true };
+        p.Reopen();
+        Prepare(p.S, Start);
+        p.S.Evolution.Enabled = true;
+        void Fill() { foreach (string id in new[] { "food", "wood", "stone", "gold", "crystal" }) p.S.Balances[id] = 1000000; }
+        void CallOff()
+        {
+            Fill();
+            p.Send(BuildingPresenter.UpgradeEndpoint, p.Of("BLD_004").Id);
+            Fill();
+            p.Send(BuildingPresenter.CancelEndpoint, null, $"job_id={p.S.BuildJobOn(p.Of("BLD_004").Id).Id}&preview_id=1");
+        }
+        long Gained(RefundRecord item, string id) => p.S.Balance(id) - 1000000 - item.Amounts.GetValueOrDefault(id);
+        void Paid(string kind, string subject, int level)
+        {
+            var item = p.S.History.Items[^1];
+            Require(item.Kind == kind && item.Subject == subject && item.Level == level && item.At == p.Now && item.Amounts.Count > 0, $"{kind}: {item.Kind} {item.Subject} {item.Level}");
+            Require(new[] { "food", "wood", "stone", "gold", "crystal" }.All(id => Gained(item, id) == 0), kind + " tells exactly what came back");
+        }
+        CallOff();
+        Require(p.S.History.Items.Count == 0 && Save(p.S)[4] < 38, "nothing is written while switched off");
+
+        p.Remembering = true;
+        p.Reopen();
+        byte[] view = IslandSnapshotCodec.EncodeView(p.S);
+        Require(view[4] == 38 && IslandSnapshotCodec.DecodeView(view).History.Enabled && Save(p.S)[4] < 38, "an empty history is not saved");
+        CallOff();
+        Paid(EconomyHistory.Upgrade, "BLD_004", p.Of("BLD_004").Level + 1);
+
+        p.S.Research.Levels["TEC_014"] = 1;
+        p.Send(Specializations.Endpoint, p.Of("BLD_004").Id, "spec=BLD_004_output");
+        p.Send(Specializations.Endpoint, p.Of("BLD_004").Id, "spec=BLD_004_buffer");
+        Fill();
+        p.Send(Specializations.CancelEndpoint, p.Of("BLD_004").Id);
+        Paid(EconomyHistory.Specialize, "BLD_004_buffer", 0);
+
+        var a = p.S.Dragon("a");
+        (a.Level, a.Age) = (20, AgeStage.Adult);
+        var form = Evolution.Nodes[0];
+        Fill();
+        p.Send(Evolution.StartEndpoint, "a", "node=" + form.Id);
+        Fill();
+        p.Send(Evolution.CancelEndpoint, "a");
+        Paid(EconomyHistory.Evolve, form.Id, 0);
+
+        byte[] save = Save(p.S);
+        Require(save[4] == 38 && save.SequenceEqual(Save(IslandSnapshotCodec.Decode(save))), "save v38");
+        long first = p.Now;
+        p.At(first + EconomyHistory.Keep - 1);
+        Require(p.S.History.Items.Count == 3, "kept for thirty days");
+        p.Remembering = false;
+        p.Reopen();
+        p.At(first + EconomyHistory.Keep);
+        Require(p.S.History.Items.Count == 0 && Save(p.S)[4] < 38, "then forgotten, also while switched off");
+        p.S.History.Enabled = true;
+        for (int i = 0; i < EconomyHistory.Max + 5; i++) p.S.History.Refund(p.Now + i, EconomyHistory.Build, "BLD_004", 1, new[] { ("gold", 1L) });
+        Require(p.S.History.Items.Count == EconomyHistory.Max && p.S.History.Items[0].At == p.Now + 5, "the oldest makes room");
+        p.S.History.Refund(p.Now, EconomyHistory.Build, "BLD_004", 1, new[] { ("gold", 0L) });
+        Require(p.S.History.Items.Count == EconomyHistory.Max, "a refund of nothing is no event");
+        Console.WriteLine("PASS refund history");
+    }
+
+    /// <summary>Milestones of each dragon, kept with their own time, and gone with the dragon.</summary>
+    static void Reminded(string directory)
+    {
+        using var p = new Player(directory, Start);
+        p.Reopen();
+        Prepare(p.S, Start);
+        p.Send(DragonHerd.FavoriteEndpoint, "b", "on=1");
+        p.S.Memories.Win(new[] { "a" }, p.Now);
+        Require(p.S.Memories.IsEmpty && Save(p.S)[4] < 40, "nothing is written while switched off");
+
+        p.Reminiscing = true;
+        p.Reopen();
+        Require(IslandSnapshotCodec.EncodeView(p.S)[4] == 40 && Save(p.S)[4] < 40, "only the view tells it is open");
+        var log = p.S.Memories;
+        var a = p.S.Dragon("a");
+        for (int i = 0; i < 12; i++) log.Win(new[] { "a", "b" }, p.Now + i);
+        Require(log.Won["a"] == 12 && string.Join(",", log.Items.FindAll(m => m.DragonId == "a").ConvertAll(m => m.Count)) == "1,10", "first and tenth win");
+        a.Level = 23;
+        log.Rise(a, 9, p.Now + 20);
+        log.Rise(a, 22, p.Now + 21);
+        Require(log.Items.FindAll(m => m.Kind == DragonMemories.Level).Count == 1 && log.Items[^1].Count == 20, "only the highest ten it passed");
+        log.Grow(a, p.Now + 5);
+        Require(log.Items[^1].Kind == DragonMemories.Level && log.Items.Exists(m => m.Kind == DragonMemories.Grown), "a late note goes to its own time");
+        var child = new DragonState { Id = "kid", SpeciesId = "DRG_002", ParentIds = new[] { "a", "gone" } };
+        log.Hatch(p.S, child, p.Now + 30);
+        log.Hatch(p.S, child, p.Now + 31);
+        Require(log.Items.FindAll(m => m.Kind == DragonMemories.Child).Count == 1, "the first child only");
+        for (int i = 0; i < 40; i++) log.Grow(a, p.Now + 40 + i);
+        Require(log.Items.FindAll(m => m.DragonId == "a").Count == DragonMemories.PerDragon, "at most twenty");
+
+        p.Send(DragonHerd.FavoriteEndpoint, "b", "on=0");
+        p.Reopen();
+        byte[] save = Save(p.S);
+        Require(save[4] == 40 && save.SequenceEqual(Save(IslandSnapshotCodec.Decode(save))), "save v40");
+        var seen = IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S)).Memories;
+        Require(seen.Enabled && seen.Won["b"] == 12 && seen.Items.Count == p.S.Memories.Items.Count, "sent to the player");
+
+        // A youngster that grows up while nobody is looking keeps the moment it happened.
+        var young = p.S.Dragon("b");
+        young.Age = AgeStage.Baby;
+        young.Task = null;
+        young.Growth = null;
+        DemoGrowth.Begin(young, p.Now);
+        p.At(p.Now + 3 * 86400);
+        var grown = p.S.Memories.Items.Find(m => m.DragonId == "b" && m.Kind == DragonMemories.Grown);
+        Require(p.S.Dragon("b").Age == AgeStage.Adult && grown != null && grown.At < p.Now - 86400, "grown at its own time");
+
+        p.S.Account.RepresentativeDragonId = "a";
+        p.Send(DragonHerd.ReleaseEndpoint, "b");
+        Require(!p.S.Memories.Won.ContainsKey("b") && !p.S.Memories.Items.Exists(m => m.DragonId == "b"), "a released dragon takes its memories along");
+        Console.WriteLine("PASS dragon memories");
+    }
+
+    /// <summary>Two saved loadouts per dragon: saving changes nothing in use, applying swaps every slot at once.</summary>
+    static void Packed(string directory)
+    {
+        using var p = new Player(directory, Start);
+        p.Reopen();
+        Prepare(p.S, Start);
+        var a = p.S.Dragon("a");
+        a.Level = 10;
+        a.Skills.Clear();
+        foreach (string id in new[] { "SKL_001", "SKL_002", "SKL_003" }) a.Skills.Add(new DragonSkill { Id = id, Level = 1, Slot = a.Skills.Count + 1 });
+        string Slots() => string.Join(",", Enumerable.Range(1, 5).Select(n => p.S.Dragon("a").Skills.Find(k => k.Slot == n)?.Id ?? "-"));
+        void Store(string payload, string error = null) => p.Send(SkillTemplates.SaveEndpoint, "a", payload, error);
+        void Wear(string payload, string error = null) => p.Send(SkillTemplates.ApplyEndpoint, "a", payload, error);
+        Store("template=combat&skill_ids=SKL_001,SKL_002,", "FEATURE_LOCKED");
+        Require(Save(p.S)[4] < 39, "nothing is written while switched off");
+
+        p.Send(DragonHerd.FavoriteEndpoint, "b", "on=1"); // an accepted command writes the island down
+
+        p.Packing = true;
+        p.Reopen();
+        Require(IslandSnapshotCodec.EncodeView(p.S)[4] == 39 && Save(p.S)[4] < 39, "only the view tells it is open");
+        Wear("template=combat", "TARGET_INVALID"); // never saved
+        Store("template=other&skill_ids=SKL_001,,", "TARGET_INVALID");
+        Store("template=combat", "TARGET_INVALID");
+        Store("template=combat&skill_ids=,,", "TARGET_INVALID");
+        Store("template=combat&skill_ids=SKL_001,,,", "SLOT_CAP");
+        Store("template=combat&skill_ids=SKL_009,,", "SKILL_NOT_LEARNED");
+        Store("template=combat&skill_ids=SKL_001,SKL_001,", "DUPLICATE_SKILL");
+        p.Send(SkillTemplates.SaveEndpoint, "nobody", "template=combat&skill_ids=SKL_001", "NOT_OWNED");
+        Store("template=combat&skill_ids=SKL_003,,SKL_001");
+        Store("template=work&skill_ids=SKL_002,,");
+        Require(Slots() == "SKL_001,SKL_002,SKL_003,-,-", "saving leaves the slots in use alone");
+        p.Reopen();
+        byte[] save = Save(p.S);
+        Require(save[4] == 39 && save.SequenceEqual(Save(IslandSnapshotCodec.Decode(save))), "save v39");
+        Require(IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S)).SkillSets.Items.Count == 2, "sent to the player");
+
+        Wear("template=combat&x=1", "TARGET_INVALID");
+        Wear("template=combat");
+        Require(Slots() == "SKL_003,-,SKL_001,-,-", "every slot at once");
+        p.S.Dragon("a").Level = 25; // a slot opened since
+        Wear("template=work");
+        Require(Slots() == "SKL_002,-,-,-,-", "new slots stay empty");
+        p.S.Dragon("a").Task = new DragonTask { Kind = "expedition", EndAt = p.Now + 60 };
+        Wear("template=combat", "DRAGON_BUSY");
+        Require(Slots() == "SKL_002,-,-,-,-", "a refusal changes nothing");
+        p.S.Dragon("a").Task = null;
+
+        p.S.Dragon("c").Skills.Add(new DragonSkill { Id = "SKL_001", Level = 1 });
+        p.Send(SkillTemplates.SaveEndpoint, "c", "template=work&skill_ids=SKL_001");
+        Require(p.S.SkillSets.Items.Count == 3, "each dragon has its own");
+        p.S.Account.RepresentativeDragonId = "a";
+        p.Send(DragonHerd.ReleaseEndpoint, "c");
+        Require(p.S.SkillSets.Items.Count == 2, "a released dragon takes its sets along");
+        p.Packing = false;
+        p.Reopen();
+        Wear("template=combat", "FEATURE_LOCKED");
+        Require(p.S.SkillSets.Items.Count == 2, "kept while switched off");
+        Console.WriteLine("PASS skill sets");
     }
 
     /// <summary>Elemental statuses and reactions: only when switched on, and each one does what its data says.</summary>

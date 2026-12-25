@@ -3,7 +3,7 @@
 **Thuộc [khung UX/UI](../README.md).** Phần tử: [UX08 C5](../UX08-Element-Inventory.md#c5-skills--w07-w31). Hình: [W07](../wireframes/W07.png), [W31](../wireframes/W31.png). Luật: [D10-Detail](../../01-Gameplay/D10-Skills-Detail.md), D21.21, `combat_rules.json`.
 
 ## 1. Mục đích
-Học, trang bị, nâng cấp kỹ năng của một rồng; so sánh khách quan. **Không** gợi ý kỹ năng, không tự trang bị, không preset (D10.29–30, D21.21).
+Học, trang bị, nâng cấp kỹ năng của một rồng; so sánh khách quan. **Không** gợi ý kỹ năng, không tự trang bị, không tự đổi bộ; hai bộ lưu sẵn áp thủ công (D10.29–30, D21.21).
 
 ## 2. Luật hiển thị lấy từ dữ liệu
 | Mục | Giá trị | Hiện ở |

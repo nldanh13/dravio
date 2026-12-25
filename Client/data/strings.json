@@ -1623,6 +1623,18 @@
   "Liên kết tài khoản để giữ đảo khi đổi máy.",
   "Link your account to keep your island on a new phone."
  ],
+ "ui.boot.tip.7": [
+  "Giữ vào một công trình trên đảo để nhấc lên và dời chỗ.",
+  "Hold a building on your island to lift and move it."
+ ],
+ "ui.boot.tip.8": [
+  "Rồng yếu không ra trận được. Cho ăn đều để rồng luôn khỏe.",
+  "Weak dragons can't fight. Feed them regularly to keep them healthy."
+ ],
+ "ui.boot.tip.9": [
+  "Cùng một cặp rồng có thể cho ra những rồng con rất khác nhau.",
+  "The same pair of dragons can have very different hatchlings."
+ ],
  "ui.boot.version": [
   "Bản {v} · {id}",
   "v{v} · {id}"
@@ -2394,6 +2406,66 @@
  "ui.codex.where": [
   "Nơi gặp: {w}",
   "Found: {w}"
+ ],
+ "ui.concept.age.name": [
+  "Tuổi",
+  "Age"
+ ],
+ "ui.concept.age.text": [
+  "Rồng lớn theo thời gian khi được chăm sóc. Tuổi khác với cấp.",
+  "Dragons grow up over time when cared for. Age is not the same as level."
+ ],
+ "ui.concept.close": [
+  "Đã hiểu",
+  "Got it"
+ ],
+ "ui.concept.element.name": [
+  "Nguyên tố",
+  "Element"
+ ],
+ "ui.concept.element.text": [
+  "Nguyên tố ảnh hưởng chiến đấu, không tăng sản lượng. Mũi tên trên ô rồng cho biết nó mạnh hay yếu trước kẻ địch này.",
+  "Elements matter in battle, not in production. The arrow on a dragon shows whether it is strong or weak against this enemy."
+ ],
+ "ui.concept.evolution.name": [
+  "Tiến hóa",
+  "Evolution"
+ ],
+ "ui.concept.evolution.text": [
+  "Tiến hóa thay đổi hình thái và năng lực. Rồng không tự tăng cấp hay đổi kỹ năng.",
+  "Evolution changes a dragon's form and abilities. It does not raise the level or replace skills."
+ ],
+ "ui.concept.level.name": [
+  "Cấp",
+  "Level"
+ ],
+ "ui.concept.level.text": [
+  "Cho ăn và hoạt động giúp rồng lên cấp. Lên cấp tăng chỉ số, không làm rồng trưởng thành ngay.",
+  "Feeding and activity raise a dragon's level. A higher level means better stats, not an older dragon."
+ ],
+ "ui.concept.potential.name": [
+  "Tiềm năng",
+  "Potential"
+ ],
+ "ui.concept.potential.text": [
+  "Tiềm năng là nền tảng di truyền, không phải chỉ số đang có. Con non có thể khác bố mẹ.",
+  "Potential is what a dragon inherits, not its current stats. Young ones can differ from their parents."
+ ],
+ "ui.concept.rarity.name": [
+  "Độ hiếm",
+  "Rarity"
+ ],
+ "ui.concept.rarity.text": [
+  "Độ hiếm ảnh hưởng tiềm năng. Rồng hiếm hơn không chắc thắng.",
+  "Rarity affects potential. A rarer dragon does not always win."
+ ],
+ "ui.concept.skill.name": [
+  "Kỹ năng",
+  "Skills"
+ ],
+ "ui.concept.skill.text": [
+  "Kỹ năng là đòn đặc biệt hoặc tài làm việc. Bạn tự chọn kỹ năng nào nằm trong ô.",
+  "Skills are special moves or work talents. You choose which ones go in the slots."
  ],
  "ui.confirm.roster_move.body": [
   "Rồng trong Khu bảo tồn sẽ đóng băng sinh học và không tiêu thụ thức ăn. Thời gian chờ đổi lại là 5 phút.",
@@ -3943,6 +4015,10 @@
   "Đã sẵn sàng",
   "Ready"
  ],
+ "ui.evo.ready_for": [
+  "{name} tiến hóa xong, đang chờ bạn",
+  "{name} has finished evolving and is waiting for you"
+ ],
  "ui.evo.running": [
   "Đang thành {name}",
   "Becoming {name}"
@@ -4627,6 +4703,10 @@
   "Giá",
   "Cost"
  ],
+ "ui.gear.enh_lost": [
+  "Chưa thành công, vẫn giữ +{n}",
+  "Not this time. Still +{n}"
+ ],
  "ui.gear.enh_max": [
   "Đã tối đa +10",
   "Maxed at +10"
@@ -4650,6 +4730,10 @@
  "ui.gear.enh_title": [
   "Cường hóa {name} +{a} → +{b}",
   "Enhance {name} +{a} → +{b}"
+ ],
+ "ui.gear.enh_won": [
+  "Thành công! Lên +{n}",
+  "Success! Now +{n}"
  ],
  "ui.gear.enhance": [
   "Cường hóa",
@@ -5267,13 +5351,17 @@
   "Có thể vào trận. Chọn kỹ năng trước khi xếp đội.",
   "Ready for a team. Choose skills before setting your lineup."
  ],
+ "ui.gtree.back": [
+  "Về {name}",
+  "Back to {name}"
+ ],
  "ui.gtree.center": [
   "Về giữa",
   "Recenter"
  ],
  "ui.gtree.expand": [
-  "+ Tải đời trước",
-  "+ Load earlier generation"
+  "+ Đời trước",
+  "+ Earlier"
  ],
  "ui.gtree.legend": [
   "Chấm màu: nguyên tố chủ · Ô mờ: rồng đã thả · +: còn đời trước",
@@ -5475,6 +5563,22 @@
   "Trứng lai chưa rõ loài",
   "Bred egg, species unknown"
  ],
+ "ui.hatch.waiting": [
+  "Trứng đã nở, rồng non chờ bạn ở Tổ rồng",
+  "An egg has hatched, a baby dragon waits in the nest"
+ ],
+ "ui.history.ago": [
+  "Hoàn lại {t} trước",
+  "Refunded {t} ago"
+ ],
+ "ui.history.all": [
+  "Tất cả",
+  "All"
+ ],
+ "ui.history.build": [
+  "Hủy xây {name}",
+  "Cancelled building {name}"
+ ],
  "ui.history.capped": [
   "Hết lượt thưởng lặp",
   "No repeat rewards left"
@@ -5486,6 +5590,10 @@
  "ui.history.empty": [
   "Đánh trận PvE đầu tiên để có lịch sử.",
   "Fight your first PvE battle to start a history."
+ ],
+ "ui.history.evolve": [
+  "Hủy tiến hóa {name}",
+  "Cancelled evolution {name}"
  ],
  "ui.history.faster": [
   "Nhanh hơn {t} so với lần trước",
@@ -5499,6 +5607,18 @@
   "HP địch còn lại  ·  {n}%",
   "Enemy HP remaining  ·  {n}%"
  ],
+ "ui.history.group.building": [
+  "Công trình",
+  "Buildings"
+ ],
+ "ui.history.group.evolution": [
+  "Tiến hóa",
+  "Evolution"
+ ],
+ "ui.history.group.research": [
+  "Nghiên cứu",
+  "Research"
+ ],
  "ui.history.hp": [
   "Cuối trận  ·  {n}% HP",
   "At finish  ·  {n}% HP"
@@ -5507,6 +5627,10 @@
   "{n} trận gần nhất",
   "Last {n} battles"
  ],
+ "ui.history.note": [
+  "Chỉ giữ các khoản hoàn trả trong 30 ngày, tối đa 50 dòng. Thu hoạch và chi tiêu hằng ngày không ghi ở đây.",
+  "Refunds from the last 30 days, 50 at most. Daily harvests and spending are not listed."
+ ],
  "ui.history.play": [
   "Xem lại 3D",
   "Watch in 3D"
@@ -5514,6 +5638,10 @@
  "ui.history.prepare": [
   "Dùng lại đội hình",
   "Reuse lineup"
+ ],
+ "ui.history.research": [
+  "Hủy nghiên cứu {name} cấp {n}",
+  "Cancelled research {name} level {n}"
  ],
  "ui.history.roster": [
   "Đội hình khi ra trận",
@@ -5531,6 +5659,10 @@
   "Chậm hơn {t} so với lần trước",
   "{t} slower than last win"
  ],
+ "ui.history.specialize": [
+  "Hủy đổi chuyên môn {name}",
+  "Cancelled specialty {name}"
+ ],
  "ui.history.summary": [
   "Trận này chỉ còn tóm tắt",
   "Summary only"
@@ -5538,6 +5670,10 @@
  "ui.history.timeout": [
   "Hết giờ",
   "Time ran out"
+ ],
+ "ui.history.upgrade": [
+  "Hủy nâng {name} lên cấp {n}",
+  "Cancelled {name} to level {n}"
  ],
  "ui.hud.badge.new": [
   "Mới",
@@ -6234,6 +6370,54 @@
  "ui.mastery.synergy_short": [
   "{count} cùng hệ: +{n}%",
   "{count} alike: +{n}%"
+ ],
+ "ui.memory.born": [
+  "Chào đời trên đảo",
+  "Hatched on the island"
+ ],
+ "ui.memory.child": [
+  "Có con đầu lòng: {name}",
+  "Had its first child: {name}"
+ ],
+ "ui.memory.evolved": [
+  "Tiến hóa thành {name}",
+  "Evolved into {name}"
+ ],
+ "ui.memory.first_win": [
+  "Thắng trận đầu tiên",
+  "Won its first battle"
+ ],
+ "ui.memory.grown": [
+  "Trưởng thành",
+  "Grew up"
+ ],
+ "ui.memory.hint": [
+  "Nuôi lớn, tiến hóa và thắng trận để có thêm kỷ niệm.",
+  "Raise it, evolve it and win battles to make more memories."
+ ],
+ "ui.memory.level": [
+  "Đạt cấp {n}",
+  "Reached level {n}"
+ ],
+ "ui.memory.open": [
+  "Kỷ niệm",
+  "Memories"
+ ],
+ "ui.memory.record": [
+  "Đã thắng {n} trận",
+  "Battles won: {n}"
+ ],
+ "ui.memory.title": [
+  "Kỷ niệm của {name}",
+  "{name}'s memories"
+ ],
+ "ui.memory.veteran": [
+  "Cựu binh · đã thắng {n} trận",
+  "Veteran · {n} battles won"
+ ],
+ "ui.memory.wins": [
+  "Thắng trận thứ {n}",
+  "Won {n} battles"
  ],
  "ui.obs.gives": [
   "Dọn xong nhận",
@@ -8203,6 +8387,82 @@
   "Giọng rồng",
   "Dragon voices"
  ],
+ "ui.short.build": [
+  "Xây {name} để tự làm ra",
+  "Build a {name} to make your own"
+ ],
+ "ui.short.collect": [
+  "Trong công trình có sẵn {n}, thu hoạch là đủ.",
+  "{n} is waiting in your buildings. Collect it and you have enough."
+ ],
+ "ui.short.enough": [
+  "Đã đủ rồi.",
+  "You have enough now."
+ ],
+ "ui.short.open": [
+  "Kiếm thêm ở đâu?",
+  "Where to get more"
+ ],
+ "ui.short.pve": [
+  "Thắng màn {stage}",
+  "Win stage {stage}"
+ ],
+ "ui.short.quest": [
+  "Có thưởng nhiệm vụ chưa nhận",
+  "A quest reward is waiting"
+ ],
+ "ui.short.site": [
+  "Gửi đoàn khai thác ở {place}",
+  "Send a team to {place}"
+ ],
+ "ui.short.title": [
+  "Còn thiếu",
+  "Still needed"
+ ],
+ "ui.short.wait": [
+  "Đảo làm đủ sau khoảng {t}.",
+  "Your island makes enough in about {t}."
+ ],
+ "ui.short.wait_after": [
+  "Có sẵn {n} để thu hoạch, phần còn lại làm đủ sau khoảng {t}.",
+  "{n} ready to collect. The rest takes about {t}."
+ ],
+ "ui.skill_set.empty": [
+  "Chưa lưu",
+  "Not saved"
+ ],
+ "ui.skill_set.no_skill": [
+  "Chưa có kỹ năng nào trong ô.",
+  "No skill in any slot."
+ ],
+ "ui.skill_set.note": [
+  "Đổi bộ miễn phí khi rồng ở trên đảo. Trận hoặc chuyến đã bắt đầu vẫn giữ bộ cũ.",
+  "Changing sets is free while the dragon is on the island. A battle or trip already under way keeps its old set."
+ ],
+ "ui.skill_set.old": [
+  "Thay cho: {list}",
+  "Replaces: {list}"
+ ],
+ "ui.skill_set.save": [
+  "Lưu bộ",
+  "Save set"
+ ],
+ "ui.skill_set.save_title": [
+  "Lưu các ô đang dùng",
+  "Save the slots in use"
+ ],
+ "ui.skill_set.save_to": [
+  "Lưu vào bộ {name}",
+  "Save to {name} set"
+ ],
+ "ui.skill_set.use": [
+  "Chạm để dùng",
+  "Tap to use"
+ ],
+ "ui.skill_set.used": [
+  "Đang dùng",
+  "In use"
+ ],
  "ui.skills.already": [
   "Đã học",
   "Already learned"
@@ -9135,6 +9395,10 @@
   "Giao rồng",
   "Assign dragon"
  ],
+ "ui.work.assign_job": [
+  "Giao việc",
+  "Give a job"
+ ],
  "ui.work.block.Busy": [
   "Rồng đang bận. Hãy chọn rồng rảnh.",
   "This dragon is busy. Choose an idle dragon."
@@ -9203,6 +9467,14 @@
   "Đói, cần cho ăn trước",
   "Hungry, needs a meal first"
  ],
+ "ui.work.idle": [
+  "Đang rảnh",
+  "Free right now"
+ ],
+ "ui.work.list": [
+  "Danh sách",
+  "List"
+ ],
  "ui.work.no_path": [
   "Chưa có đường đi an toàn. Thử đổi chỗ nghỉ hoặc chọn công trình khác.",
   "No clear path. Try another resting spot or building."
@@ -9270,6 +9542,10 @@
  "ui.work.swap": [
   "Đổi rồng",
   "Swap dragon"
+ ],
+ "ui.work.tap_site": [
+  "Chạm một công trình đang sáng để giao việc.",
+  "Tap a glowing building to send it to work."
  ],
  "ui.work.tired": [
   "Mệt, cần {n}% năng lượng",
@@ -9398,6 +9674,10 @@
  "ui.world.hq_short": [
   "Nhà chính {n}",
   "Hall {n}"
+ ],
+ "ui.world.instead": [
+  "Tới {place}",
+  "Go to {place}"
  ],
  "ui.world.keep_going": [
   "Cho đi tiếp",
