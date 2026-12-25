@@ -3,6 +3,9 @@ extends Control
 ## HUD gọn của đảo: trạng thái ở trên, mục tiêu dưới trái, điều hướng dưới phải.
 ## Dựng khung một lần; mỗi lần đảo đổi chỉ gán lại chữ, không chạy theo khung hình.
 
+## Các dải phía trên đã có vị trí thật, kể cả khi hiện lại hoặc đổi ngôn ngữ.
+signal top_arranged
+
 const RESOURCES: Array[String] = ["gold", "food", "wood", "stone", "crystal", "diamond"]
 const BAG_HQ: int = 2
 const CODEX_HQ: int = 3
@@ -306,6 +309,7 @@ static func quest_name(quest: Catalog.Quest) -> String:
 
 func _build_top() -> void:
 	var line: HBoxContainer = UiKit.row(14)
+	line.sort_children.connect(top_arranged.emit)
 	line.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	line.offset_left = 16
 	line.offset_right = -20

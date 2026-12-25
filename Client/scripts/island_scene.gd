@@ -133,6 +133,7 @@ func _ready() -> void:
 	_camera.target_tapped.connect(_on_target)
 	_camera.ground_tapped.connect(_on_ground)
 	_camera.moved.connect(_on_camera_moved)
+	_hud.top_arranged.connect(_fit_labels)
 	_camera.floating = _bubble_at
 	_camera.hold = _on_hold
 	_camera.grab = _is_on_ghost
@@ -482,11 +483,15 @@ func _sync_dragons(state: IslandState) -> void:
 	_shades.refresh()
 
 
-func _on_camera_moved() -> void:
-	_signs.fit(_camera)
+func _fit_labels() -> void:
 	var near: bool = _camera.distance() <= LABEL_DISTANCE
 	for id: String in _buildings:
 		_buildings[id].set_label_visible((near or _lit.has(id)) and not _hud.covers(_camera.unproject_position(_buildings[id].label_anchor())))
+
+
+func _on_camera_moved() -> void:
+	_signs.fit(_camera)
+	_fit_labels()
 	_bubbles.clear()
 	var points: PackedVector2Array = []
 	for id: String in _buildings:

@@ -50,9 +50,61 @@ func _ready() -> void:
 			last = now
 			if step == 28 or step >= 84:
 				_check(is_equal_approx(camera.fov, 20.0), "Đổi góc nhìn cận hoặc toàn đảo")
+	host.free()
+	await _check_building_labels()
 	if _failures == 0:
-		print("OK 4 khung hình, 24 lần thu phóng, điểm chạm và giới hạn camera")
+		print("OK 4 khung hình, 24 lần thu phóng, điểm chạm, giới hạn camera và tên công trình")
 	get_tree().quit(0 if _failures == 0 else 1)
+
+
+func _check_building_labels() -> void:
+	# Cảnh đảo tự lưu góc nhìn và đồ đã xem. Chỉ chạy với thư mục trống riêng.
+	const USER_DIR := "application/config/custom_user_dir_name"
+	var current: String = ProjectSettings.get_setting(USER_DIR)
+	var name := "framing_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var path := ProjectSettings.globalize_path("user://").path_join(name)
+	ProjectSettings.set_setting(USER_DIR, current.path_join(name))
+	if ProjectSettings.globalize_path("user://").trim_suffix("/") != path or DirAccess.dir_exists_absolute(path) or DirAccess.make_dir_absolute(path) != OK:
+		ProjectSettings.set_setting(USER_DIR, current)
+		_check(false, "Không tách được hồ sơ thử đảo")
+		return
+	# Không khởi chạy nhạc đảo hoặc tiếng mở bảng trong cảnh kiểm tra khung hình.
+	AudioManager.notification(NOTIFICATION_APPLICATION_PAUSED)
+	var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	state.account.tutorial_done = true
+	Session.state = state
+	Settings.reduced_motion = true
+	var island := preload("res://scenes/IslandScene.tscn").instantiate() as IslandScene
+	add_child(island)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var camera := island._camera
+	var hud := island._hud
+	var hall := island._buildings[state.building_of_type(IslandState.HQ).id]
+	camera.focus_on(hall.position, IslandCamera.START_DISTANCE)
+	_check(hall._label.visible, "Thiếu tên Nhà chính ở giữa màn hình")
+	var point := hud._resources.get_global_rect().get_center()
+	var anchor := hall.label_anchor()
+	var hit: Vector3 = Plane(Vector3.UP, anchor.y).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
+	camera.focus_on(hall.position + anchor - hit)
+	_check(hud.covers(camera.unproject_position(anchor)) and not hall._label.visible, "Chưa đặt tên dưới thanh tài nguyên")
+	Router.open("quests")
+	state.revision += 1
+	Session.state_changed.emit(state)
+	Router.back()
+	await get_tree().process_frame
+	_check(hud.is_visible_in_tree() and not hall._label.visible, "Tên hiện xuyên qua thanh tài nguyên khi đóng Nhiệm vụ")
+	island._on_language(I18n.locale)
+	await get_tree().process_frame
+	_check(not hall._label.visible, "Tên hiện xuyên qua thanh tài nguyên sau khi dựng lại HUD")
+	camera.focus_on(hall.position)
+	_check(hall._label.visible, "Tên không hiện lại khi kéo đảo")
+	island.free()
+	Session.state = null
+	for file: String in DirAccess.get_files_at(path):
+		DirAccess.remove_absolute(path.path_join(file))
+	DirAccess.remove_absolute(path)
+	ProjectSettings.set_setting(USER_DIR, current)
 
 
 func _check(condition: bool, message: String) -> void:
