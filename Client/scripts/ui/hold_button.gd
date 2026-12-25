@@ -30,6 +30,8 @@ func _notification(what: int) -> void:
 
 
 func _ready() -> void:
+	# Đổi khung hình có thể dời nút khỏi ngón tay mà không phát mouse_exited.
+	get_viewport().size_changed.connect(_reset)
 	_reset()
 
 
@@ -39,6 +41,12 @@ func _process(delta: float) -> void:
 	_line.size = Vector2((size.x - 28) * minf(1.0, _held / SECONDS), 6)
 	if _held >= SECONDS:
 		_reset()
+		# Màn đã đóng bằng queue_free vẫn nhận được lượt xử lý cuối khung.
+		var node: Node = self
+		while node != null:
+			if node.is_queued_for_deletion():
+				return
+			node = node.get_parent()
 		_action.call()
 
 
