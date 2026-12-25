@@ -441,6 +441,36 @@ func test_hatch_reveal_keeps_the_serpent_tail_in_frame_during_the_greeting() -> 
 	Settings.reduced_motion = previous
 
 
+func test_profile_keeps_the_lure_and_long_tail_in_frame_at_the_peak_of_happy() -> void:
+	var previous := Settings.reduced_motion
+	Settings.reduced_motion = false
+	for id: String in ["DRG_018", "DRG_030"]:
+		for age: int in 3:
+			for long_horns: bool in [false, true]:
+				var dragon := DragonState.new()
+				dragon.species_id = id
+				dragon.age = age as DragonState.Age
+				if id == "DRG_018":
+					dragon.known_genes["tail"] = "variant"
+				if long_horns:
+					dragon.known_genes["horn"] = "variant"
+				var stage := DragonStage.new(dragon, "")
+				Settings.add_child(stage)
+				var scene := stage.get_child(0) as DragonDiorama
+				scene.model.rotation_degrees.y = 171.0 if id == "DRG_018" else 165.0
+				scene.model.play(&"happy")
+				# Đỉnh cú nhảy nằm giữa hai khung khóa. Chạy qua cả đoạn pha từ idle.
+				for tick: int in 47:
+					scene.model._player.advance(1.0 / 120.0)
+				for width: int in [324, 402, 414]:
+					scene.size = Vector2(width, 288)
+					var frame := Rect2(Vector2.ZERO, scene._view.size).grow(-2.0)
+					var bounds := _projected_bounds(scene.model, scene._camera, false)
+					check(frame.encloses(bounds), "%s age %d horns %s width %d: %s" % [id, age, long_horns, width, bounds])
+				stage.free()
+	Settings.reduced_motion = previous
+
+
 func test_turning_on_the_profile_stage_keeps_wings_and_tail() -> void:
 	var previous := Settings.reduced_motion
 	Settings.reduced_motion = true

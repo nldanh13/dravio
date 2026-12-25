@@ -38,9 +38,13 @@ func _init(dragon: DragonState, form: String) -> void:
 	accessibility_name = dragon.display_name(I18n.locale)
 	# Chừa đỉnh khung cho cú nhảy mừng, kể cả cặp sừng dài.
 	var distance := 4.2 if dragon.known_genes.get("horn", "") in GeneLook.PLAIN else 4.5
+	# Khi quay lưng và nhảy mừng, đèn trên đầu con non vươn cao hơn sừng.
+	if _species == "DRG_030" and _age == DragonState.Age.BABY:
+		distance += 0.2
 	var scene: DragonDiorama = DragonDiorama.new(dragon, form, distance)
 	add_child(scene)
-	scene.fit_rotation()
+	var long_tail: bool = _species == "DRG_018" and not GeneLook.PLAIN.has(dragon.known_genes.get("tail", ""))
+	scene.fit_rotation(0.05 if long_tail else 0.0)
 	_model = scene.model
 	var reach: float = scene.reach
 	MeshKit.cylinder(_model, Palette.PLANK.lerp(glow, 0.25), reach * 0.7, reach * 0.62, reach * 0.1, Vector3(0, -reach * 0.1, 0))

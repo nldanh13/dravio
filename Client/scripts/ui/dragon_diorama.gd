@@ -72,9 +72,9 @@ func _resize_view() -> void:
 	_view.size = Vector2i((size * density).round())
 
 
-## Chỉ bục cho phép kéo xoay. Dùng sải cánh, tầm đuôi và bán kính bục
-## để giữ một góc máy cho mọi hướng, không đọc lưới khi người chơi kéo.
-func fit_rotation() -> void:
+## Giữ cùng góc máy khi xoay, không đọc lưới trong lúc kéo.
+## [param extra_sweep] là phần đuôi vươn thêm so với dáng gốc, theo chiều cao thân.
+func fit_rotation(extra_sweep: float = 0.0) -> void:
 	var bones := model.find_child("Skeleton", true, false) as Skeleton3D
 	var body: MeshInstance3D = bones.get_node("Body")
 	var box := body.mesh.get_aabb()
@@ -82,7 +82,7 @@ func fit_rotation() -> void:
 	# Đo thêm tầm quét của đuôi khi mừng theo chiều cao thân.
 	# Xà long cuộn đuôi ở tư thế nghỉ nên cần chừa nhiều chỗ hơn.
 	var sweep := 0.48 if bones.find_bone("spine_04") >= 0 else 0.16
-	var radius := (maxf(span.x, span.z) / box.end.y + sweep) * model.height
+	var radius := (maxf(span.x, span.z) / box.end.y + sweep + extra_sweep) * model.height
 	var fit := _fit_width.bind(maxf(0.7 * reach, radius), _camera.position)
 	resized.connect(fit)
 	fit.call()
