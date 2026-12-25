@@ -108,6 +108,7 @@ static func button(text: String, action: Callable, variation: String = "") -> Bu
 		if action.is_valid():
 			action.call())
 	Juice.pressable(node, 0.98 if variation == "CellButton" else 0.94)
+	Juice.explain_lock(node)
 	return WriteLock.guard(node) if WriteLock.sends(action) else node
 
 
