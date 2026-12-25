@@ -22,7 +22,8 @@ func _ready() -> void:
 	await get_tree().create_timer(1.5).timeout
 	Router.clear()
 	await get_tree().create_timer(4.0).timeout
-	for far: float in [28.0, 52.0, 110.0, 400.0] as Array[float]:
+	# Ở 37–38, nhiều rồng quanh tổ vừa lọt vào khung hình khi lưới vẫn còn chi tiết.
+	for far: float in [28.0, 37.0, 38.0, 52.0, 110.0, 400.0] as Array[float]:
 		island._camera.focus_on(Vector3(32, 0, -32), far)
 		await _count("zoom %d" % roundi(island._camera.distance()), true)
 	island._camera.focus_on(Vector3(32, 0, -32), 52.0)

@@ -444,6 +444,7 @@ func _sync_dragons(state: IslandState) -> void:
 	# Số rồng đã có chỗ ở mỗi công trình.
 	var crews: Dictionary[String, int] = {}
 	var circles: Dictionary[String, PackedStringArray] = KinRules.circles(state)
+	var corner := Vector2i(nest.x, nest.y) if nest != null else Vector2i(31, 39)
 	for i: int in state.dragons.size():
 		var dragon: DragonState = state.dragons[i]
 		# Rồng đi xa thì không còn trên đảo; rồng được ẩn vẫn sống bình thường, chỉ không vẽ.
@@ -453,7 +454,7 @@ func _sync_dragons(state: IslandState) -> void:
 		var job: String = dragon.task.building_id if state.account.tutorial_done and MoodRules.is_posted(dragon) else ""
 		var post: Vector3 = Vector3.INF
 		if not job.is_empty():
-			post = _paths.post(job, crews.get(job, 0))
+			post = _paths.post(job, crews.get(job, 0), true)
 			crews[job] = crews.get(job, 0) + 1
 		if post == Vector3.INF:
 			job = ""
@@ -463,10 +464,7 @@ func _sync_dragons(state: IslandState) -> void:
 			_dragons[dragon.id].kin = circles[dragon.id]
 			_dragons[dragon.id].refresh(dragon, mood, job, post)
 			continue
-		# Đứng bên trái tổ, hai hàng, để không khuất sau Nhà chính.
-		var corner: Vector2 = Vector2(nest.x, nest.y) if nest != null else Vector2(31, 39)
-		var home: Vector3 = Vector3(corner.x - 1.6 - (i / 2) * 2.2, 0, -(corner.y + 1.8 - (i % 2) * 2.4))
-		var view: DragonView = DragonView.new(dragon, home, _paths, _dragons)
+		var view: DragonView = DragonView.new(dragon, IslandPaths.home_slot(corner, i), _paths, _dragons)
 		view.roaming = state.account.tutorial_done
 		view.kin = circles[dragon.id]
 		view.parents = dragon.parent_ids
