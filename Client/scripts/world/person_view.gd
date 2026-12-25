@@ -16,6 +16,8 @@ var model: PersonModel
 var goal_level: int = 0
 var _paths: IslandPaths
 var _walk: Tween
+var _walking_seconds: float = 0.0
+var _turn: Tween
 
 
 func _init(look: PersonModel.Look, paths: IslandPaths, spot: Vector3, outfit: String = "") -> void:
@@ -25,6 +27,21 @@ func _init(look: PersonModel.Look, paths: IslandPaths, spot: Vector3, outfit: St
 	model = PersonModel.new(look, outfit)
 	model.scale = SIZE
 	add_child(model)
+
+
+func _ready() -> void:
+	Settings.reduced_motion_changed.connect(_finish_motion)
+
+
+## Khi màn Cài đặt che đảo, Tween đang tạm dừng. Đi hết chặng ngay để vẫn gọi
+## đúng một lần việc khi tới nơi, kể cả lúc đang thu nhỏ để chuyển chỗ.
+func _finish_motion() -> void:
+	if not Settings.reduced_motion or is_queued_for_deletion():
+		return
+	if _turn != null and _turn.is_running():
+		_turn.custom_step(TURN_TIME)
+	if is_walking():
+		_walk.custom_step(_walking_seconds + 2.0 * FADE)
 
 
 func is_walking() -> bool:
@@ -48,6 +65,7 @@ func travel(goal: Vector3, then: Callable, hurry: bool = false, loaded: bool = f
 		position = goal
 		then.call()
 		return
+	_walking_seconds = 0.0
 	if way.is_empty():
 		_walk = create_tween()
 		_hop(goal)
@@ -60,7 +78,6 @@ func travel(goal: Vector3, then: Callable, hurry: bool = false, loaded: bool = f
 	_walk = create_tween()
 	var from: Vector3 = position
 	var yaw: float = rotation.y
-	var spent: float = 0.0
 	for stop_at: Vector3 in way:
 		var step: Vector3 = stop_at - from
 		if step.length() < 0.05:
@@ -71,8 +88,8 @@ func travel(goal: Vector3, then: Callable, hurry: bool = false, loaded: bool = f
 		_walk.parallel().tween_property(self, "rotation:y", facing, minf(TURN_TIME, seconds))
 		from = stop_at
 		yaw = facing
-		spent += seconds
-		if hurry and spent > LONGEST / 2 and stop_at != goal:
+		_walking_seconds += seconds
+		if hurry and _walking_seconds > LONGEST / 2 and stop_at != goal:
 			_hop(goal)
 			break
 	_walk.tween_callback(_arrive.bind(then))
@@ -93,10 +110,13 @@ func _arrive(then: Callable) -> void:
 
 
 func face(yaw: float) -> void:
+	if _turn != null:
+		_turn.kill()
 	if Settings.reduced_motion or not is_inside_tree():
 		rotation.y = yaw
 		return
-	create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, yaw), TURN_TIME)
+	_turn = create_tween()
+	_turn.tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, yaw), TURN_TIME)
 
 
 func look_at_point(point: Vector3) -> void:

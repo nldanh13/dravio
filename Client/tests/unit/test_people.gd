@@ -74,6 +74,40 @@ func test_every_outfit_changes_the_leader() -> void:
 		check(PersonModel._build(PersonModel.Look.LEADER_F, id).surface_get_array_len(0) != plain, id + " looks like everyday clothes")
 
 
+func test_reducing_motion_finishes_an_island_trip_once() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var start := RoadView.middle(Vector2i(30, 32))
+	var arrivals: PackedStringArray = []
+	var actor := PersonView.new(PersonModel.Look.BUILDER, paths, start)
+	Settings.add_child(actor)
+	# Đích thứ hai không có đường đi, thợ đang thu nhỏ để chuyển chỗ.
+	for goal: Vector3 in [start + Vector3.RIGHT * 5, RoadView.middle(Vector2i.ZERO)]:
+		var arrived := func() -> void:
+			arrivals.append("work")
+			actor.model.rest = &"hammer"
+		actor.travel(goal, arrived, true, true)
+		check(actor.is_walking(), "a trip has started")
+		actor._walk.custom_step(0.12)
+		# Màn Cài đặt đang che đảo.
+		actor.process_mode = Node.PROCESS_MODE_DISABLED
+		Settings.reduced_motion = true
+		check(not actor.is_walking() and actor.position.is_equal_approx(goal), "arrive without sliding")
+		check(actor.model.scale.is_equal_approx(PersonView.SIZE), "restore full size")
+		check(actor.model._load == null and actor.model.rest == &"hammer", "drop the wood and start work")
+		actor.process_mode = Node.PROCESS_MODE_INHERIT
+		Settings.reduced_motion = false
+		equal(arrivals.size(), 1, "finish each trip only once")
+		arrivals.clear()
+	actor.face(1.5)
+	Settings.reduced_motion = true
+	check(is_equal_approx(actor.rotation.y, 1.5), "finish the current turn")
+	actor.free()
+	Settings.reduced_motion = before
+
+
 func test_wood_is_put_down() -> void:
 	var person: PersonModel = PersonModel.new(PersonModel.Look.BUILDER)
 	person.set_loaded(true)
