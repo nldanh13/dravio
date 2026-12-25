@@ -39,6 +39,9 @@ func _ready() -> void:
 	Session.command_rejected.connect(func(code: String) -> void: _fail("Rejected: " + code))
 	_main = (load("res://scenes/Main.tscn") as PackedScene).instantiate()
 	add_child(_main)
+	# Khung chứa chỉ xếp chỗ xong ở cuối khung hình đầu.
+	await get_tree().process_frame
+	await get_tree().process_frame
 	await _shot("boot")
 	while Session.state == null and not _failed:
 		await get_tree().process_frame
