@@ -124,6 +124,8 @@ func _play() -> void:
 	_scene.fit_cocoon(_cocoon)
 	_info.modulate.a = 0.0
 	_info.process_mode = Node.PROCESS_MODE_DISABLED
+	# Thẻ so sánh trong suốt phủ lên nửa phải kén. Để cú chạm đi qua cho tới khi thẻ hiện.
+	_info.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	# Kén nằm giữa màn, đổi hình xong mới nhường chỗ bên phải cho thẻ.
 	_stage.position.x = (_info.get_combined_minimum_size().x + 30) / 2
 	_tween = create_tween()
@@ -158,6 +160,7 @@ func _settle() -> void:
 	_stage.position.x = 0.0
 	_info.modulate.a = 1.0
 	_info.process_mode = Node.PROCESS_MODE_INHERIT
+	_info.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
 
 
 ## Lùi lúc đang diễn cũng là tua.
