@@ -92,21 +92,24 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	var snout := maxf(0.0, front - skeleton.get_bone_global_rest(head_bone).origin.z)
 	reach = (front + snout * (AGE_HEAD[age] - 1.0)) * model.scale.z
 	EvolvedLook.dress(skeleton, body, Catalog.p1().evolution(form))
-	_look = GeneLook.dress(skeleton, body, id, genes)
-	if _look == null and form.is_empty() and body.has_meta("hand_painted"):
-		body.material_override = body.get_meta("hand_painted") as ShaderMaterial
+	var paint: ShaderMaterial
+	if form.is_empty() and body.has_meta("hand_painted"):
+		paint = body.get_meta("hand_painted")
+	elif form.is_empty() and PILOTS.has(id):
+		# Năm lưới tạm của các họ còn lại lưu màu ở đỉnh.
+		if _vertex_paint == null:
+			_vertex_paint = ShaderMaterial.new()
+			_vertex_paint.shader = preload("res://assets/shaders/dragon_hand_painted.gdshader")
+			_vertex_paint.set_shader_parameter(&"vertex_paint", true)
+		paint = _vertex_paint
+	_look = GeneLook.dress(skeleton, body, id, genes, paint)
+	if _look == null and paint != null:
+		body.material_override = paint
 	if not body.has_meta("hand_painted") and FACE_FRAME.has(id):
 		face_frame = FACE_FRAME[id] * height * AGE_HEAD[age]
 	if PILOTS.has(id):
 		_grow(skeleton, age)
 		_contact = WoodPaws.shadow(skeleton, body, id)
-		if _look == null and form.is_empty() and not body.has_meta("hand_painted"):
-			# Năm lưới tạm lưu màu ở đỉnh. Giữ nguyên shader riêng của gen và tiến hóa.
-			if _vertex_paint == null:
-				_vertex_paint = ShaderMaterial.new()
-				_vertex_paint.shader = preload("res://assets/shaders/dragon_hand_painted.gdshader")
-				_vertex_paint.set_shader_parameter(&"vertex_paint", true)
-			body.material_override = _vertex_paint
 	_player = model.get_node("Clips")
 	if id == "DRG_001" and body.has_meta("hand_painted"):
 		if _wood_clips == null:

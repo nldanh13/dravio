@@ -75,7 +75,7 @@ func test_known_look_genes_show_on_every_species() -> void:
 		var original: MeshInstance3D = plain.find_child("Body", true, false)
 		check(skin != null, species.id + " skin")
 		if original.has_meta("hand_painted"):
-			check(skin != null and skin.shader == GeneLook.PAINTED, species.id + " genes use painted colours")
+			check(skin != null and skin.shader == GeneLook.HAND_PAINTED, species.id + " genes use painted colours")
 			equal(original.material_override, original.get_meta("hand_painted"), species.id + " keeps its paint")
 		else:
 			if DragonModel.PILOTS.has(species.id):
@@ -95,6 +95,26 @@ func test_only_different_looks_change_the_dragon() -> void:
 	var body: MeshInstance3D = horned.find_child("Body", true, false)
 	equal(body.material_override, body.get_meta("hand_painted"), "longer horns need no other skin")
 	horned.free()
+
+
+func test_eye_colour_keeps_the_painted_surface_of_each_pilot() -> void:
+	for id: String in DragonModel.PILOTS:
+		var plain := DragonModel.new(id)
+		var changed := DragonModel.new(id, DragonState.Age.ADULT, "", {"eye_color": "variant"})
+		var base: ShaderMaterial = (plain.find_child("Body", true, false) as MeshInstance3D).material_override
+		var skin: ShaderMaterial = (changed.find_child("Body", true, false) as MeshInstance3D).material_override
+		check(skin != base and skin == changed._look, id + " private eye colour")
+		equal(skin.shader, GeneLook.HAND_PAINTED, id + " same lighting with genes")
+		check(skin.get_shader_parameter("eye") == Color(Catalog.p1().phenotypes[id]["eye"] as String), id + " iris")
+		for param: String in ["albedo_tex", "orm_tex", "vertex_paint"]:
+			equal(skin.get_shader_parameter(param), base.get_shader_parameter(param), id + " keeps " + param)
+		var state := DragonState.new()
+		state.rarity = "Epic"
+		RarityGlow.dress(changed, state)
+		equal((changed.find_child("Body", true, false) as MeshInstance3D).material_override, skin, id + " rim keeps animated genes")
+		equal(skin.get_shader_parameter("rarity_rim"), RarityGlow.RIM, id + " rarity")
+		plain.free()
+		changed.free()
 
 
 func test_wood_paint_and_head_fit_each_age() -> void:

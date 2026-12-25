@@ -61,7 +61,7 @@ func _post_import(scene: Node) -> Object:
 	return made.root
 
 
-## Giữ vật liệu chuẩn để gen và hình tiến hóa đọc được màu. Lớp vẽ tay chỉ áp dụng cho da gốc.
+## Giữ vật liệu chuẩn cho hình tiến hóa. Da gốc và da có gen dùng chung ảnh vẽ tay.
 func _painted(model: Node, scene: Node) -> void:
 	var body: MeshInstance3D = model.get_node("Skeleton/Body")
 	var skin: StandardMaterial3D = body.material_override

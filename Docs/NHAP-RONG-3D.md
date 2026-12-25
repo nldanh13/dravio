@@ -50,7 +50,7 @@ Xuất từ Blender: File → Export → glTF 2.0, định dạng glTF Binary, b
 
 1. Dựng lại bộ xương chuẩn tại đúng khớp của họa sĩ, để một bộ clip chạy được cho cả năm loài.
 2. Gộp các phần lưới thành một `Body`, đưa LOD1 và LOD2 vào chính lưới đó; Godot tự đổi mức theo cỡ trên màn hình.
-3. Giữ `StandardMaterial3D` trong cảnh cho hình tiến hóa đọc và ngả màu. Với tệp trong `raw/`, `DragonModel` dùng `assets/shaders/dragon_hand_painted.gdshader` trên da gốc. Gen đổi màu vẫn dùng `shaders/dragon_genes_painted.gdshader`.
+3. Giữ `StandardMaterial3D` trong cảnh cho hình tiến hóa đọc và ngả màu. Với tệp trong `raw/` và sáu mẫu đại diện, da gốc dùng `dragon_hand_painted.gdshader`, da đổi màu theo gen dùng `dragon_hand_genes.gdshader`. Cả hai dùng chung ánh sáng, độ nhám và bóng kẽ trong `Client/assets/shaders/dragon_paint.gdshaderinc`. Các hình tiến hóa vẫn dùng vật liệu riêng.
 4. Ghi vùng da, bụng, mắt và chỗ trên thân, để hoa văn gen vẽ được lên model mới.
 5. Gắn sáu điểm hiệu ứng: `Skeleton/sk_mouth` bám xương, nút con `sk_mouth/sk_mouth` ở đúng miệng.
 6. Đổi ảnh sang nén ASTC 6×6 cho Android.

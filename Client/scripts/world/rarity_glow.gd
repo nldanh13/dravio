@@ -25,15 +25,15 @@ static func dress(model: DragonModel, dragon: DragonState) -> void:
 	var skin: ShaderMaterial = body.material_override as ShaderMaterial
 	var painted := skin != null and skin.shader == preload("res://assets/shaders/dragon_hand_painted.gdshader")
 	var rim := LIGHT.has(dragon.rarity)
-	if painted:
+	if painted or (skin != null and skin.shader == GeneLook.HAND_PAINTED):
 		var mask := skin.get_shader_parameter(&"emission_tex") as Texture2D
 		var accent := mask != null and (rim or dragon.rarity in ["Uncommon", "Rare"])
-		if accent or rim:
-			# Không lan ánh sáng sang các cá thể dùng chung vật liệu.
+		# Da gen đã là bản riêng. Giữ đúng vật liệu mà hoạt cảnh điều khiển.
+		if painted and (accent or rim):
 			skin = skin.duplicate()
-			if accent:
-				skin.set_shader_parameter(&"emission_strength", 0.35)
 			body.material_override = skin
+		if accent:
+			skin.set_shader_parameter(&"emission_strength", 0.35)
 	if not rim:
 		return
 	var glow: RarityGlow = RarityGlow.new()
