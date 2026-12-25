@@ -140,11 +140,11 @@ namespace Dravio.Domain.State
             d.Growth._fed &= d.Satiety >= WellFedMin;
         }
 
-        public static void SetPreserved(DragonState d, bool preserved, long now)
+        public static void SetPreserved(DragonState d, bool preserved, long now, DragonMemories memories = null)
         {
             var g = d?.Growth;
             if (g == null || now < g._last || preserved == g._preserved) return;
-            if (preserved) g.Tick(d, now);
+            if (preserved) g.Tick(d, now, memories);
             g._last = now;
             g._preserved = preserved;
         }
@@ -164,12 +164,12 @@ namespace Dravio.Domain.State
                 g._slowerHunger = state.Research.Total("hunger_decay");
                 g._fasterRest = FasterRest(state, d);
                 g._fasterGrowth = state.Research.Total("growth_speed");
-                changed |= g.Tick(d, now);
+                changed |= g.Tick(d, now, state.Memories);
             }
             return changed;
         }
 
-        bool Tick(DragonState d, long now)
+        bool Tick(DragonState d, long now, DragonMemories memories = null)
         {
             if (now <= _last || _preserved) return false;
             if (d.Evolving) { _last = now; return false; }
@@ -187,6 +187,7 @@ namespace Dravio.Domain.State
                 _elapsed += (int)step;
                 if (_elapsed < duration) continue;
                 d.Age = d.Age == AgeStage.Baby ? AgeStage.Juvenile : AgeStage.Adult;
+                if (d.Age == AgeStage.Adult) memories?.Grow(d, _last);
                 _elapsed = 0;
                 _catalyst = 0;
                 _fed = d.Satiety * Hour - _loss >= WellFedMin * Hour;

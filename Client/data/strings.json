@@ -6367,6 +6367,54 @@
   "{count} cùng hệ: +{n}%",
   "{count} alike: +{n}%"
  ],
+ "ui.memory.born": [
+  "Chào đời trên đảo",
+  "Hatched on the island"
+ ],
+ "ui.memory.child": [
+  "Có con đầu lòng: {name}",
+  "Had its first child: {name}"
+ ],
+ "ui.memory.evolved": [
+  "Tiến hóa thành {name}",
+  "Evolved into {name}"
+ ],
+ "ui.memory.first_win": [
+  "Thắng trận đầu tiên",
+  "Won its first battle"
+ ],
+ "ui.memory.grown": [
+  "Trưởng thành",
+  "Grew up"
+ ],
+ "ui.memory.hint": [
+  "Nuôi lớn, tiến hóa và thắng trận để có thêm kỷ niệm.",
+  "Raise it, evolve it and win battles to make more memories."
+ ],
+ "ui.memory.level": [
+  "Đạt cấp {n}",
+  "Reached level {n}"
+ ],
+ "ui.memory.open": [
+  "Kỷ niệm",
+  "Memories"
+ ],
+ "ui.memory.record": [
+  "Đã thắng {n} trận",
+  "Battles won: {n}"
+ ],
+ "ui.memory.title": [
+  "Kỷ niệm của {name}",
+  "{name}'s memories"
+ ],
+ "ui.memory.veteran": [
+  "Cựu binh · đã thắng {n} trận",
+  "Veteran · {n} battles won"
+ ],
+ "ui.memory.wins": [
+  "Thắng trận thứ {n}",
+  "Won {n} battles"
+ ],
  "ui.obs.gives": [
   "Dọn xong nhận",
   "Clearing gives"

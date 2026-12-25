@@ -79,6 +79,7 @@ namespace Dravio.Domain.State
             };
             s.Mastery.Exp.Remove(d.Id);
             s.SkillSets.Forget(d.Id);
+            s.Memories.Forget(d.Id);
             s.Dragons.Remove(d);
             s.Preserved.Remove(d);
             return null;

@@ -39,6 +39,9 @@ func _ready() -> void:
 	Session.command_rejected.connect(func(code: String) -> void: _fail("Rejected: " + code))
 	_main = (load("res://scenes/Main.tscn") as PackedScene).instantiate()
 	add_child(_main)
+	# Khung chứa chỉ xếp chỗ xong ở cuối khung hình đầu.
+	await get_tree().process_frame
+	await get_tree().process_frame
 	await _shot("boot")
 	while Session.state == null and not _failed:
 		await get_tree().process_frame
@@ -402,6 +405,35 @@ func _profile() -> void:
 	Router.back()
 
 
+## Trận đầu đã thành kỷ niệm; thêm vài mốc ở phía máy khách chỉ để xem hộp lúc đầy.
+func _memories(dragon: DragonState) -> void:
+	var state: IslandState = Session.state
+	if state.battles_won.get(dragon.id, 0) < 1 or not state.memories.any(func(moment: DragonMoment) -> bool: return moment.dragon_id == dragon.id and moment.kind == "wins"):
+		_fail("The first win was not remembered")
+	await _press(I18n.t("ui.dprof.more"))
+	await _wait(0.2)
+	await _press_dialog(I18n.t("ui.memory.open"))
+	await _wait(0.3)
+	await _shot("memories")
+	var kept: Array[DragonMoment] = state.memories.duplicate()
+	var form: String = Catalog.p1().evolutions[0].id
+	for fact: Array in [["grown", "", 0], ["evolved", form, 0], ["level", "", 20], ["wins", "", 100], ["child", "DRG_002", 0]]:
+		var moment: DragonMoment = DragonMoment.new()
+		moment.at = Session.server_now()
+		moment.dragon_id = dragon.id
+		moment.kind = fact[0]
+		moment.subject = fact[1]
+		moment.count = fact[2]
+		state.memories.append(moment)
+	var won: int = state.battles_won[dragon.id]
+	state.battles_won[dragon.id] = 120
+	(_find(func(node: Node) -> bool: return node is DragonScreen) as DragonScreen).render()
+	await _wait(0.2)
+	await _shot("memories_full")
+	state.memories = kept
+	state.battles_won[dragon.id] = won
+
+
 ## Mở hồ sơ rồng lần đầu thì nghe về cấp, một lần duy nhất, và chạm ra ngoài là đóng.
 func _concepts() -> void:
 	ConceptTip.left = ConceptTip.PER_SESSION
@@ -543,6 +575,7 @@ func _pve() -> void:
 	Router.open("dragon", {"id": fighter.id})
 	await _wait(0.4)
 	await _shot("pve_profile")
+	await _memories(fighter)
 	Router.clear()
 	await _wait(0.2)
 	if Router.depth() != 0 or not get_viewport().get_camera_3d() is IslandCamera:
@@ -2288,6 +2321,8 @@ func _claim_form() -> void:
 	var node: Catalog.Evolution = Catalog.p1().evolution(EvolutionRules.running_of(before, Session.state).node)
 	await _press(I18n.t("ui.evo.claim"))
 	await _until(func() -> bool: return Session.state.dragon(id).form == node.id, "The new form was not given")
+	if MemoryRules.is_open(Session.state) and not MemoryRules.of(Session.state.dragon(id), Session.state).any(func(moment: DragonMoment) -> bool: return moment.kind == "evolved" and moment.subject == node.id):
+		_fail("The evolution was not remembered")
 	for stat: String in StatRules.SPLIT:
 		var promised: int = StatRules.evolved(before, node, stat)
 		var given: int = StatRules.total(Session.state.dragon(id).stats, stat)

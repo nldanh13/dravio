@@ -12,6 +12,8 @@ const STRENGTH: float = 0.5
 ## Vệt sáng quanh chân công trình rộng gấp mấy lần nền của nó, và quanh một cây đèn, tính bằng ô.
 const SPREAD: float = 2.1
 const LAMP_SIZE: float = 3.4
+const FLIES: int = 48
+const FLY_SIZE: float = 0.42
 
 ## Giờ cố định cho các bài chụp ảnh; âm là theo giờ máy chủ.
 static var fixed: int = -1
@@ -26,6 +28,8 @@ var _day_back: Color
 var _day_sea: Dictionary[StringName, Color] = {}
 var _pools: MultiMeshInstance3D
 var _glow: StandardMaterial3D
+var _flies: MultiMeshInstance3D
+var _fly_paint: ShaderMaterial
 var _places: Array[Vector3] = []
 ## Buổi ở lần xem trước; -1 khi vừa mở đảo hoặc trời đang được giữ sáng.
 var _phase: int = -1
@@ -71,6 +75,9 @@ func _ready() -> void:
 	_pools.material_override = _glow
 	_pools.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_pools)
+	_flies = _make_flies()
+	add_child(_flies)
+	Settings.changed.connect(refresh)
 	var timer: Timer = Timer.new()
 	timer.wait_time = STEP
 	timer.timeout.connect(refresh)
@@ -114,11 +121,39 @@ func refresh() -> void:
 		_sea.set_shader_parameter(id, _day_sea[id] * look.sea)
 	_pools.visible = look.lamps > 0.0
 	_glow.albedo_color = Color(WARM, look.lamps * STRENGTH)
+	_flies.visible = _pools.visible
+	_fly_paint.set_shader_parameter("strength", look.lamps)
+	_fly_paint.set_shader_parameter("motion", 0.0 if Settings.reduced_motion else 1.0)
 	var phase: int = -1 if bright else SkyRules.phase(now)
 	var before: int = _phase
 	_phase = phase
 	if before >= 0 and phase >= 0 and before != phase:
 		turned.emit(phase as SkyRules.Phase)
+
+
+## Đom đóm rải quanh vùng đã mở, vẽ một lượt.
+func _make_flies() -> MultiMeshInstance3D:
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = 20261225
+	_fly_paint = ShaderMaterial.new()
+	_fly_paint.shader = preload("res://shaders/firefly.gdshader")
+	var quad: QuadMesh = QuadMesh.new()
+	quad.size = Vector2.ONE * FLY_SIZE
+	var many: MultiMesh = MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_custom_data = true
+	many.mesh = quad
+	many.instance_count = FLIES
+	var reach: float = Catalog.UNLOCKED_GRID / 2.0
+	for i: int in FLIES:
+		var spot: Vector3 = Vector3(IslandTerrain.CENTER.x + random.randf_range(-reach, reach), random.randf_range(0.6, 2.2), -IslandTerrain.CENTER.y + random.randf_range(-reach, reach))
+		many.set_instance_transform(i, Transform3D(Basis.IDENTITY, spot))
+		many.set_instance_custom_data(i, Color(random.randf(), 0, 0))
+	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	node.multimesh = many
+	node.material_override = _fly_paint
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
 
 
 static func _soft_disc() -> GradientTexture2D:
