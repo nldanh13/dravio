@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Quà vừa nhận có hình
+
+- Nhận quà ở đâu thì từng món bật ra thành thẻ có hình "+200 Vàng" ngay trên chỗ vừa chạm, đứng hơn một giây rồi bay lên. Trước đây là một dòng chữ ở mép trên (S62).
+- Nhận trứng Sử thi trở lên thì có bảng mừng riêng với quả trứng to và ánh sáng theo độ hiếm.
+
 ## 25/12/2026 · Dấu trên đầu rồng
 
 - Con nào đói, kiệt sức, yếu hoặc vừa tiến hóa xong thì trên đầu có một dấu nhỏ, nhìn đảo là biết phải chăm ai (UX05 C-21). Chạm dấu là mở thẻ của con đó.
