@@ -411,7 +411,7 @@
    "unlock_hq": 8,
    "previous": "PVE_010",
    "level": 23,
-   "team": 3,
+   "team": 5,
    "foes": [
     {
      "id": "ENM_011",
@@ -423,6 +423,14 @@
     },
     {
      "id": "ENM_013",
+     "level": 23
+    },
+    {
+     "id": "ENM_011",
+     "level": 23
+    },
+    {
+     "id": "ENM_012",
      "level": 23
     }
    ],
@@ -508,7 +516,7 @@
    "unlock_hq": 10,
    "previous": "PVE_012",
    "level": 27,
-   "team": 3,
+   "team": 5,
    "foes": [
     {
      "id": "ENM_013",
@@ -520,6 +528,14 @@
     },
     {
      "id": "ENM_015",
+     "level": 27
+    },
+    {
+     "id": "ENM_013",
+     "level": 27
+    },
+    {
+     "id": "ENM_014",
      "level": 27
     }
    ],
@@ -556,7 +572,7 @@
    "unlock_hq": 11,
    "previous": "PVE_013",
    "level": 30,
-   "team": 3,
+   "team": 5,
    "foes": [
     {
      "id": "ENM_014",
@@ -568,6 +584,14 @@
     },
     {
      "id": "ENM_016",
+     "level": 30
+    },
+    {
+     "id": "ENM_014",
+     "level": 30
+    },
+    {
+     "id": "ENM_015",
      "level": 30
     }
    ],
@@ -604,7 +628,7 @@
    "unlock_hq": 12,
    "previous": "PVE_014",
    "level": 32,
-   "team": 3,
+   "team": 5,
    "foes": [
     {
      "id": "ENM_015",
@@ -616,6 +640,14 @@
     },
     {
      "id": "ENM_017",
+     "level": 32
+    },
+    {
+     "id": "ENM_015",
+     "level": 32
+    },
+    {
+     "id": "ENM_016",
      "level": 32
     }
    ],
@@ -706,7 +738,7 @@
    "unlock_hq": 16,
    "previous": "PVE_016",
    "level": 36,
-   "team": 4,
+   "team": 5,
    "foes": [
     {
      "id": "ENM_017",
@@ -722,6 +754,10 @@
     },
     {
      "id": "ENM_020",
+     "level": 36
+    },
+    {
+     "id": "ENM_017",
      "level": 36
     }
    ],
@@ -758,7 +794,7 @@
    "unlock_hq": 18,
    "previous": "PVE_017",
    "level": 38,
-   "team": 4,
+   "team": 5,
    "foes": [
     {
      "id": "ENM_018",
@@ -774,6 +810,10 @@
     },
     {
      "id": "ENM_017",
+     "level": 38
+    },
+    {
+     "id": "ENM_018",
      "level": 38
     }
    ],
@@ -810,7 +850,7 @@
    "unlock_hq": 21,
    "previous": "PVE_018",
    "level": 41,
-   "team": 4,
+   "team": 5,
    "foes": [
     {
      "id": "ENM_019",
@@ -826,6 +866,10 @@
     },
     {
      "id": "ENM_017",
+     "level": 41
+    },
+    {
+     "id": "ENM_019",
      "level": 41
     }
    ],

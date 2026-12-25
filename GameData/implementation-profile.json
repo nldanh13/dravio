@@ -76,7 +76,7 @@
     {
       "path": "GameData/GCD-1.0/anti_inflation_rules.json",
       "role": "experiment",
-      "git_blob_sha": "26e29d380d9f5ea3656e8b55934eef388619a20b"
+      "git_blob_sha": "cfcf608b681717332e9744dcfb0985e70271b3d2"
     },
     {
       "path": "GameData/GCD-1.0/art_assets.json",
@@ -191,7 +191,7 @@
     {
       "path": "GameData/GCD-1.0/economy_cost_review.json",
       "role": "experiment",
-      "git_blob_sha": "e957f51610fa68c6d88f46734698edd14993fd98"
+      "git_blob_sha": "a3fdcf87b163e86a253ce512a9d8100eb89a1692"
     },
     {
       "path": "GameData/GCD-1.0/egg_storage_rules.json",
@@ -281,7 +281,7 @@
     {
       "path": "GameData/GCD-1.0/hq_levels_release.json",
       "role": "baseline",
-      "git_blob_sha": "0a203c895d87058803783893100be8d4015f5124"
+      "git_blob_sha": "a7c97fce33ad956c93cda1441c105abc29c3c5f3"
     },
     {
       "path": "GameData/GCD-1.0/hq_levels.json",
@@ -396,7 +396,7 @@
     {
       "path": "GameData/GCD-1.0/pve_stages.json",
       "role": "baseline",
-      "git_blob_sha": "49184fbbbf54b94141c17b8e8fcc9ae3c90dd461"
+      "git_blob_sha": "c7721ede95c2e519df26c4d2204265acde1332fe"
     },
     {
       "path": "GameData/GCD-1.0/pvp_rules.json",
@@ -586,7 +586,7 @@
     {
       "path": "GameData/GCD-1.0/world_locations.json",
       "role": "gated_design",
-      "git_blob_sha": "ba3ce5f032bc22b2aa27a49276ef38fed40205b6"
+      "git_blob_sha": "576dfb88b4823385d6e132e5fe7e04c58c276930"
     },
     {
       "path": "GameData/GCD-1.0/world_pois.json",

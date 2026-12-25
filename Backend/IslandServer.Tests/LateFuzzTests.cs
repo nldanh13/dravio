@@ -18,7 +18,7 @@ internal static class LateFuzzTests
     static readonly string[] Shapes =
     {
         "UI_building_build||type={type}&x={xy}&y={xy}&rot={rot}", "UI_building_upgrade|{b}|", "UI_building_cancel||job_id={job}&preview_id=local", "UI_building_collect|{b}|",
-        "UI_island_harvest_all||", "UI_island_feed_all||", "UI_dragon_profile_feed|{d}|", "UI_bag_use|{item}|item_id={item}&quantity={n}&target_id={d}",
+        "UI_island_harvest_all||", "UI_island_feed_all||", "UI_dragon_profile_feed|{d}|", "UI_dragon_profile_feed|{d}|nourish={n}", "UI_bag_use|{item}|item_id={item}&quantity={n}&target_id={d}",
         "UI_bag_use||item_id={fast}&quantity={n}&target_id={job}&preview_id=local", "UI_craft_confirm||recipe_id={recipe}&quantity={n}&preview_id=local",
         "UI_hatch_start|{egg}|egg_id={egg}&slot_id=1&preview_id=pv_{egg}", "UI_hatch_claim||job_id={job}", "UI_breed_confirm||{pair}",
         "UI_dragon_profile_roster_move|{me}|dragon_id={me}&destination={roster}&expected_revision={rev}", "UI_dragon_profile_roster_move|{me}|dragon_id={me}&destination={roster}&expected_revision={rev}&swap_dragon_id={d}",
