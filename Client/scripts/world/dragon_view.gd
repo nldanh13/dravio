@@ -52,6 +52,8 @@ var _model: DragonModel
 var _clips: AnimationPlayer
 var _target: WorldTarget
 var _walk: Tween
+var _turn: Tween
+var _growth: Tween
 var _rest: Timer
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 var _paths: IslandPaths
@@ -87,11 +89,22 @@ func _ready() -> void:
 	_rest.one_shot = true
 	_rest.timeout.connect(_next)
 	add_child(_rest)
-	Settings.reduced_motion_changed.connect(_next)
+	Settings.reduced_motion_changed.connect(_on_motion_changed)
 	Settings.changed.connect(_adjust_ornaments)
 	# Mở đảo ra thì ai đang làm đã ở sẵn chỗ làm.
 	position = _place()
 	_arrive()
+
+
+## Cài đặt đang che đảo nên các Tween sẽ chạy tiếp khi đóng màn.
+## Chốt dáng trước khi _next chọn chỗ đứng và hướng nhìn theo công việc.
+func _on_motion_changed() -> void:
+	if Settings.reduced_motion:
+		if _turn != null and _turn.is_running():
+			_turn.custom_step(TURN_TIME)
+		if _growth != null and _growth.is_running():
+			_growth.custom_step(GROW_TIME)
+	_next()
 
 
 ## Rồng lớn lên, tiến hóa hoặc lộ gen thì đổi hình. [param post] là chỗ làm ở công trình [param job], bỏ trống khi rảnh.
@@ -112,7 +125,8 @@ func refresh(state: DragonState, p_mood: MoodRules.Mood, job: String = "", post:
 		_dress(state)
 		if grown and not Settings.reduced_motion:
 			_model.scale = Vector3.ONE * small / _model.height
-			_model.create_tween().tween_property(_model, "scale", Vector3.ONE, GROW_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			_growth = _model.create_tween()
+			_growth.tween_property(_model, "scale", Vector3.ONE, GROW_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			_model.play(&"happy")
 		if evolved and is_node_ready():
 			_model.play(&"evolve_pose")
@@ -760,7 +774,10 @@ func _face(point: Vector3) -> void:
 
 
 func _turn_to(yaw: float) -> void:
+	if _turn != null:
+		_turn.kill()
 	if Settings.reduced_motion or not is_inside_tree():
 		rotation.y = yaw
 		return
-	create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, yaw), TURN_TIME)
+	_turn = create_tween()
+	_turn.tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, yaw), TURN_TIME)

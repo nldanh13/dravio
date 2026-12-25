@@ -575,6 +575,39 @@ func test_new_look_keeps_the_same_trip_and_growth_stops_the_feet() -> void:
 	Settings.reduced_motion = before
 
 
+func test_reduced_motion_finishes_the_turn_and_growth_while_the_island_is_paused() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var dragon := _dragon("growing")
+	var view := DragonView.new(dragon, RoadView.middle(Vector2i(32, 32)), paths, {} as Dictionary[String, DragonView])
+	Settings.add_child(view)
+	view._turn_to(-PI / 2)
+	var old_turn := view._turn
+	view.be_petted(view.position + Vector3.RIGHT)
+	check(not old_turn.is_running(), "only the latest turn can move the dragon")
+	dragon.age = DragonState.Age.JUVENILE
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	# Mở Cài đặt ngay khi rồng đang quay về phía thủ lĩnh và lớn lên.
+	view._turn.custom_step(0.08)
+	view._growth.custom_step(0.08)
+	view.process_mode = Node.PROCESS_MODE_DISABLED
+	Settings.changed.emit()
+	check(not view.model().scale.is_equal_approx(Vector3.ONE), "other settings keep the growth animation")
+	check(not is_zero_approx(angle_difference(view.rotation.y, PI / 2)), "the turn is still underway")
+	Settings.reduced_motion = true
+	check(view.model().scale.is_equal_approx(Vector3.ONE), "use the final age size before the island resumes")
+	check(is_zero_approx(angle_difference(view.rotation.y, PI / 2)), "finish turning towards the leader")
+	check(not view._turn.is_running() and not view._growth.is_running(), "no motion left behind the screen")
+	view.process_mode = Node.PROCESS_MODE_INHERIT
+	dragon.age = DragonState.Age.ADULT
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	check(view.model().scale.is_equal_approx(Vector3.ONE), "the next age stays at full size")
+	view.free()
+	Settings.reduced_motion = before
+
+
 func test_settings_do_not_send_the_herd_walking_or_cut_short_a_greeting() -> void:
 	var before := Settings.reduced_motion
 	Settings.reduced_motion = false
