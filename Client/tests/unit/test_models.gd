@@ -32,6 +32,40 @@ func test_every_species_has_its_own_moving_model() -> void:
 		model.free()
 
 
+func test_repeated_dragon_actions_start_a_new_clip_but_keep_walk_and_defeat() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var dragon := DragonModel.new("DRG_001")
+	Settings.add_child(dragon)
+	var player: AnimationPlayer = dragon.find_child("Clips", true, false)
+	dragon.rest = &"work"
+	for clip: StringName in [&"happy", &"eat", &"attack", &"hit"]:
+		dragon.play(clip)
+		var length := dragon.duration(clip)
+		player.advance(length * 0.8)
+		dragon.play(clip, 2.0)
+		var beat := 0.5 if clip == &"attack" else length * 0.5
+		player.advance(beat / 2.0)
+		equal(player.current_animation, String(clip), "repeat %s before returning to rest" % clip)
+		check(is_equal_approx(player.current_animation_position, beat), "new %s uses the new rate" % clip)
+		player.advance(length)
+		equal(player.current_animation, "work", "resume the chosen rest after %s" % clip)
+
+	dragon.play(&"walk")
+	player.advance(0.2)
+	dragon.play(&"walk", 1.5)
+	player.advance(0.1)
+	check(is_equal_approx(player.current_animation_position, 0.35), "keep the step when changing speed")
+	dragon.play(&"defeat")
+	player.advance(0.3)
+	dragon.play(&"defeat")
+	player.advance(0.1)
+	check(is_equal_approx(player.current_animation_position, 0.4), "do not restart the fall")
+	dragon.free()
+	Settings.reduced_motion = before
+	Settings.changed.emit()
+
+
 func test_settings_keep_the_dragon_in_step_until_motion_is_reduced() -> void:
 	var before: bool = Settings.reduced_motion
 	Settings.reduced_motion = false

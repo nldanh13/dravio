@@ -83,6 +83,9 @@ func play(clip: StringName, rate: float = 1.0) -> void:
 	if Settings.reduced_motion and clip != &"defeat":
 		return
 	_player.clear_queue()
+	# play() cùng clip giữ mốc cũ. Mỗi lần chạm hay ra đòn cần tính lại từ đầu.
+	if _player.current_animation == clip and _is_acting():
+		_player.seek(0.0)
 	_player.play(clip, -1, rate)
 	if clip == &"defeat":
 		if Settings.reduced_motion:
