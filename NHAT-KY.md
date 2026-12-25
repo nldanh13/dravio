@@ -13,6 +13,10 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Thiếu tài nguyên tiến hóa thì biết kiếm ở đâu
+
+- Rồng đã đủ cấp, tuổi, gen và kỹ năng mà đảo còn thiếu tài nguyên: thay cho nút tiến hóa bị mờ là nút mở bảng thiếu bao nhiêu và kiếm ở đâu, như khi xây nhà và chế tạo.
+
 ## 25/12/2026 · Thả rồng đang được nghiên cứu gen
 
 - Sửa lỗi máy chủ: thả một con rồng đang được nghiên cứu gen thì máy chủ báo lỗi và không lưu được đảo. Nay việc nghiên cứu kết thúc cùng lúc con rồng rời đảo. Bot chạy 400.000 lệnh với ba hạt giống sau khi sửa, không còn lỗi.
