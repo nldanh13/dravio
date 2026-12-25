@@ -131,6 +131,7 @@ internal static class LateFuzzTests
                 }
                 s = reply.State;
                 Require(reply.Receipt != null, where + ": no receipt");
+                var receipt = reply.Receipt;
                 foreach (var kv in s.Inventory) Require(kv.Value >= 0, $"{where}: negative item {kv.Key}");
                 foreach (var kv in s.Balances) Require(kv.Value >= 0, $"{where}: negative balance {kv.Key}");
                 byte[] after = IslandSnapshotCodec.Encode(s);
@@ -144,6 +145,7 @@ internal static class LateFuzzTests
                     Require(!string.IsNullOrEmpty(reply.Receipt.ErrorCode), where + ": rejection without a code");
                     Require(before.AsSpan().SequenceEqual(after), $"{where}: rejected with {reply.Receipt.ErrorCode} but the island changed:{Differences(before, after)}");
                 }
+                Again(rand.Next(4) == 0);
                 if (rand.Next(10) != 0) continue;
                 after = IslandSnapshotCodec.Encode(session.Handle(new IslandRequest()).State);
                 session.Dispose();
@@ -152,6 +154,24 @@ internal static class LateFuzzTests
                 try { session = Open(directory, () => now, on); reply = session.Handle(new IslandRequest()); }
                 catch (Exception e) { throw new InvalidOperationException("Late fuzz: the save does not open after " + where, e); }
                 Require(!same || after.AsSpan().SequenceEqual(IslandSnapshotCodec.Encode(reply.State)), where + ": reopening changed the island:" + Differences(after, IslandSnapshotCodec.Encode(reply.State)));
+                Again(same); // the server stopped before the answer reached the phone
+
+                // A phone that heard no answer sends the same command again: same answer, and nothing happens twice.
+                void Again(bool send)
+                {
+                    if (!send) return;
+                    var first = receipt;
+                    byte[] once = IslandSnapshotCodec.Encode(session.Handle(new IslandRequest()).State);
+                    reply = session.Handle(q);
+                    Require(reply.Receipt != null && reply.Receipt.RequestId == q.Id && reply.Receipt.Accepted == first.Accepted && reply.Receipt.ErrorCode == first.ErrorCode, $"{where}: sent again, the answer changed to {reply.Receipt?.ErrorCode ?? "none"}");
+                    Require(once.AsSpan().SequenceEqual(IslandSnapshotCodec.Encode(reply.State)), $"{where}: sent again, it happened twice:{Differences(once, IslandSnapshotCodec.Encode(reply.State))}");
+                    // Nor can another command ride on an answered number.
+                    var other = Array.FindAll(Shapes, x => !x.StartsWith(q.Endpoint + "|"))[rand.Next(20)].Split('|');
+                    var forged = new IslandRequest { Id = rand.Next(2) == 0 ? q.Id : Guid.NewGuid().ToString("N"), Uid = q.Uid, Sequence = q.Sequence, Endpoint = other[0], Target = q.Target, Payload = q.Payload };
+                    reply = session.Handle(forged);
+                    Require(once.AsSpan().SequenceEqual(IslandSnapshotCodec.Encode(reply.State)), $"{where}: {forged.Endpoint} rode on its number:{Differences(once, IslandSnapshotCodec.Encode(reply.State))}");
+                    reply = session.Handle(new IslandRequest());
+                }
             }
         }
         finally { session.Dispose(); }
