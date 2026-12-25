@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Màn Lai và Sách rồng giữ nguyên cỡ khi chữ to
+
+- Ở chữ 150%, dòng dự báo ngoại hình của con đẩy cửa sổ Lai rộng quá màn nên cả màn bị thu còn 79%. Nay dòng đó tự xuống hàng.
+- Ở chữ từ 130%, tên hình tiến hóa trong Sách rồng bị bẻ đôi giữa từ. Nay ảnh nhỏ lại để nhường chỗ cho tên.
+
 ## 26/12/2026 · Quà cho lần đầu có một hình tiến hóa, tắt sẵn trên máy chủ thật
 
 - Lần đầu đảo có một hình bậc 1, 2, 3 thì con rồng đó nhận 1.000, 3.000, 8.000 EXP và đảo nhận 2 Mảnh Tinh hoa. Hình đầu tiên của mỗi bậc thêm 1 Tinh hoa tiến hóa. Số lấy nguyên từ tài liệu tiến hóa, mỗi hình chỉ thưởng một lần.
