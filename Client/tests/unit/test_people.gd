@@ -83,14 +83,18 @@ func test_reducing_motion_finishes_an_island_trip_once() -> void:
 	var arrivals: PackedStringArray = []
 	var actor := PersonView.new(PersonModel.Look.BUILDER, paths, start)
 	Settings.add_child(actor)
-	# Đích thứ hai không có đường đi, thợ đang thu nhỏ để chuyển chỗ.
-	for goal: Vector3 in [start + Vector3.RIGHT * 5, RoadView.middle(Vector2i.ZERO)]:
+	# Đích thứ hai không có đường đi. Đích cuối phải rẽ, bật giảm chuyển động
+	# ngay khi giao việc, trước cả khung hình đầu của chuyến đi.
+	var bend := RoadView.middle(Vector2i(21, 28))
+	for goal: Vector3 in [start + Vector3.RIGHT * 5, RoadView.middle(Vector2i.ZERO), bend]:
+		actor.position = start
 		var arrived := func() -> void:
 			arrivals.append("work")
 			actor.model.rest = &"hammer"
 		actor.travel(goal, arrived, true, true)
 		check(actor.is_walking(), "a trip has started")
-		actor._walk.custom_step(0.12)
+		if goal != bend:
+			actor._walk.custom_step(0.12)
 		# Màn Cài đặt đang che đảo.
 		actor.process_mode = Node.PROCESS_MODE_DISABLED
 		Settings.reduced_motion = true
@@ -103,7 +107,7 @@ func test_reducing_motion_finishes_an_island_trip_once() -> void:
 		arrivals.clear()
 	actor.face(1.5)
 	Settings.reduced_motion = true
-	check(is_equal_approx(actor.rotation.y, 1.5), "finish the current turn")
+	check(is_zero_approx(angle_difference(actor.rotation.y, 1.5)), "finish the current turn")
 	actor.free()
 	Settings.reduced_motion = before
 

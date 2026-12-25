@@ -41,7 +41,9 @@ func _finish_motion() -> void:
 	if _turn != null and _turn.is_running():
 		_turn.custom_step(TURN_TIME)
 	if is_walking():
-		_walk.custom_step(_walking_seconds + 2.0 * FADE)
+		# Dư 1 ms mô phỏng để sai số khi trừ từng chặng không giữ lại
+		# callback tới nơi trong lúc màn Cài đặt đang tạm dừng đảo.
+		_walk.custom_step(_walking_seconds + 2.0 * FADE + 0.001)
 
 
 func is_walking() -> bool:
