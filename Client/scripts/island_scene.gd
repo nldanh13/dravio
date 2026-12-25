@@ -29,6 +29,8 @@ var _light: DayLight
 var _people: IslandPeople = IslandPeople.new(_paths, _dragons)
 var _nursery: NestScenes = NestScenes.new(_paths, _dragons)
 var _signs: DragonSigns = DragonSigns.new(_dragons)
+var _cocoons: Cocoons = Cocoons.new(_dragons)
+var _needs: HerdNeeds
 var _guest: StoryGuest = StoryGuest.new(_paths, _people)
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
@@ -131,6 +133,8 @@ func _ready() -> void:
 	_objects.add_child(_nursery)
 	_objects.add_child(_guest)
 	_nursery.egg_changed.connect(_refresh_buildings)
+	_needs = HerdNeeds.new(_camera, _dragons)
+	add_child(_needs)
 	add_child(NearSounds.new(_camera, _dragons, _people))
 	add_child(StillIsland.new(_camera, _objects, _dragons, _people))
 	Router.setup(_screens)
@@ -166,6 +170,7 @@ func _ready() -> void:
 	Router.register("mail", MailScreen.new)
 	Router.register("codex", CodexScreen.new)
 	Router.register("reveal", _make_reveal)
+	Router.register("evolved", func() -> Control: return EvolveReveal.new())
 	Router.register("farewell", func() -> Control: return Farewell.new(_leaving))
 	Router.register("layouts", LayoutScreen.new)
 	Router.register("layout_edit", LayoutEditScreen.new)
@@ -443,6 +448,7 @@ func _sync_dragons(state: IslandState) -> void:
 	if state.account.tutorial_done:
 		_nursery.refresh(state)
 		_signs.refresh(state)
+		_cocoons.refresh(state)
 		_signs.fit(_camera)
 		_guest.refresh(state, moved)
 
@@ -930,6 +936,7 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 	for id: String in receipt.satiety_after:
 		if _dragons.has(id):
 			_dragons[id].eat()
+			_needs.fed(id)
 	if receipt.buildings_collected > 0 and Router.depth() == 0:
 		for i: int in _drained.size():
 			var view: BuildingView = _buildings[_drained[i]]

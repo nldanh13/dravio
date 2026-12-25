@@ -19,6 +19,7 @@ void fragment() {
 var model: DragonModel
 ## Vóc rồng dùng để đặt máy quay và bục.
 var reach: float
+var _view: SubViewport
 
 
 ## [param distance] là khoảng cách máy quay tính theo vóc rồng.
@@ -30,10 +31,8 @@ func _init(dragon: DragonState, form: String, distance: float = 3.8) -> void:
 	view.transparent_bg = true
 	view.msaa_3d = Viewport.MSAA_DISABLED if Gpu.is_software() else Viewport.MSAA_4X
 	add_child(view)
-	model = DragonModel.new(dragon.species_id, dragon.age, form, dragon.known_genes)
-	RarityGlow.dress(model, dragon)
-	model.rotation_degrees.y = 28
-	view.add_child(model)
+	_view = view
+	_stand(dragon, form)
 	reach = maxf(model.height, 1.4)
 	var sun: DirectionalLight3D = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-45, 25, 0)
@@ -50,6 +49,19 @@ func _init(dragon: DragonState, form: String, distance: float = 3.8) -> void:
 	var middle: Vector3 = Vector3(0, reach * 0.4, 0)
 	camera.look_at_from_position(middle + Vector3(0, 0.3, 1).normalized() * reach * distance, middle)
 	view.add_child(camera)
+
+
+## Đổi sang hình khác tại chỗ; thân không đổi cỡ nên máy quay giữ nguyên (D08.13).
+func change(dragon: DragonState, form: String) -> void:
+	model.queue_free()
+	_stand(dragon, form)
+
+
+func _stand(dragon: DragonState, form: String) -> void:
+	model = DragonModel.new(dragon.species_id, dragon.age, form, dragon.known_genes)
+	RarityGlow.dress(model, dragon)
+	model.rotation_degrees.y = 28
+	_view.add_child(model)
 
 
 func veil(light: Color) -> void:

@@ -4023,6 +4023,10 @@
   "{name} tiến hóa xong, đang chờ bạn",
   "{name} has finished evolving and is waiting for you"
  ],
+ "ui.evo.revealed": [
+  "Tiến hóa thành công!",
+  "Evolution complete!"
+ ],
  "ui.evo.running": [
   "Đang thành {name}",
   "Becoming {name}"
@@ -6294,6 +6298,58 @@
  "ui.level.next_xp": [
   "Cấp sau cần thêm {n} XP",
   "{n} XP to the next level"
+ ],
+ "ui.line.name.FAM_001": [
+  "Dòng Rễ Xanh",
+  "Green Root Line"
+ ],
+ "ui.line.name.FAM_002": [
+  "Dòng Cánh Trời",
+  "Sky Wing Line"
+ ],
+ "ui.line.name.FAM_003": [
+  "Dòng Đá Cổ",
+  "Old Stone Line"
+ ],
+ "ui.line.name.FAM_004": [
+  "Dòng Sương Dài",
+  "Long Mist Line"
+ ],
+ "ui.line.name.FAM_005": [
+  "Dòng Lông Vũ",
+  "Feather Line"
+ ],
+ "ui.line.name.FAM_006": [
+  "Dòng Triều Sâu",
+  "Deep Tide Line"
+ ],
+ "ui.line.quote": [
+  "{name}: “{words}”",
+  "{name}: “{words}”"
+ ],
+ "ui.line.words.FAM_001": [
+  "Rễ giữ đảo, đảo giữ ta.",
+  "Roots hold the island, the island holds us."
+ ],
+ "ui.line.words.FAM_002": [
+  "Bầu trời là con đường.",
+  "The sky is a road."
+ ],
+ "ui.line.words.FAM_003": [
+  "Đứng yên cũng là bảo vệ.",
+  "Standing still is also a way to protect."
+ ],
+ "ui.line.words.FAM_004": [
+  "Điều chưa thấy vẫn đang chờ.",
+  "What you have not seen is still waiting."
+ ],
+ "ui.line.words.FAM_005": [
+  "Nhẹ thì đi xa.",
+  "Travel light, travel far."
+ ],
+ "ui.line.words.FAM_006": [
+  "Biển nhớ mọi điều.",
+  "The sea remembers everything."
  ],
  "ui.mail.ago": [
   "{t} trước",
