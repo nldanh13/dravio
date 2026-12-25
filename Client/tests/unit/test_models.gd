@@ -876,9 +876,11 @@ func test_emission_stays_inside_the_rare_material() -> void:
 		var model := DragonModel.new(state.species_id)
 		var body: MeshInstance3D = model.find_child("Body", true, false)
 		var shared := body.material_override as ShaderMaterial
-		var original: Variant = shared.get_shader_parameter("emission_strength")
 		var paint := shared.duplicate() as ShaderMaterial
-		# Bộ dựng headless không trả về giá trị mặc định của shader.
+		# Lần duplicate đầu tiên làm GLES3 điền giá trị mặc định vào bản gốc.
+		# Headless vẫn trả về null. Đo trước khi thay đổi bản sao ở cả hai chế độ.
+		var original: Variant = shared.get_shader_parameter("emission_strength")
+		check(original == null or original == 0.0, "Shared material starts matte")
 		paint.set_shader_parameter("emission_strength", 0.0)
 		paint.set_shader_parameter("emission_tex", sample)
 		body.material_override = paint
@@ -906,6 +908,21 @@ func test_growth_preserves_horn_and_tail_genes() -> void:
 		check(is_equal_approx(horn, float(look.horn) * DragonModel.AGE_CROWN[age]), "Inherited horns")
 		check(is_equal_approx(tip, float(look.tail) * DragonModel.AGE_TIP[age]), "Inherited tail")
 		model.free()
+
+
+func test_farewell_keeps_one_sky_until_the_first_draw() -> void:
+	var dragon := DragonState.new()
+	dragon.species_id = "DRG_001"
+	var first := Farewell.new(dragon)
+	Settings.add_child(first)
+	var sky: WeakRef = weakref(first._model.get_viewport().get_camera_3d().environment.sky)
+	first.free()
+	# Back và mở lại ngay trước khi GPU kịp vẽ khung đầu tiên.
+	var next := Farewell.new(dragon)
+	Settings.add_child(next)
+	var current := next._model.get_viewport().get_camera_3d().environment.sky
+	check(current != null and current == sky.get_ref(), "reuse the sky before the first draw")
+	next.free()
 
 
 func test_farewell_renders_only_the_shore_at_screen_density() -> void:

@@ -16,6 +16,8 @@ const FAR: float = 60.0
 const SHORE_Y: float = 0.12
 const SAND_HEIGHT: float = 0.32
 
+static var _pending_sky: Sky
+
 var _dragon: DragonState
 var _model: DragonModel
 var _line: Label
@@ -90,15 +92,7 @@ func _build(view: SubViewport) -> void:
 	camera.fov = 34
 	camera.far = 200
 	var air: Environment = Environment.new()
-	var dome: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
-	dome.sky_top_color = SKY
-	dome.sky_horizon_color = HORIZON
-	dome.ground_horizon_color = HORIZON
-	dome.ground_bottom_color = Palette.SEA
-	dome.sun_angle_max = 0.0
-	dome.sky_energy_multiplier = 1.15
-	air.sky = Sky.new()
-	air.sky.sky_material = dome
+	air.sky = _shore_sky()
 	air.background_mode = Environment.BG_SKY
 	air.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	air.ambient_light_color = Color.WHITE
@@ -106,6 +100,24 @@ func _build(view: SubViewport) -> void:
 	camera.environment = air
 	camera.look_at_from_position(Vector3(0, size * 1.1, size * 3.9), Vector3(0, size * 0.72, 0))
 	view.add_child(camera)
+
+
+## Đóng cảnh trước lần vẽ đầu có thể làm GLES3 mất dấu texture của bầu trời.
+## Giữ chung đến hết khung này. Sau đó chỉ cảnh còn mở mới giữ bầu trời.
+static func _shore_sky() -> Sky:
+	if _pending_sky != null:
+		return _pending_sky
+	var dome: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
+	dome.sky_top_color = SKY
+	dome.sky_horizon_color = HORIZON
+	dome.ground_horizon_color = HORIZON
+	dome.ground_bottom_color = Palette.SEA
+	dome.sun_angle_max = 0.0
+	dome.sky_energy_multiplier = 1.15
+	_pending_sky = Sky.new()
+	_pending_sky.sky_material = dome
+	RenderingServer.frame_post_draw.connect(func() -> void: _pending_sky = null, CONNECT_ONE_SHOT)
+	return _pending_sky
 
 
 func _play() -> void:
