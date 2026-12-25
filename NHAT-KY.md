@@ -13,6 +13,10 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Rồng tỏ ý đói, vui
+
+- Rồng rảnh mà đang đói thì ngó về nông trại giậm chân đòi ăn, nhìn gần thì quay ra xin thẳng người chơi; vừa được cho ăn thì thỉnh thoảng nhảy mừng trong hai phút (IMP §9, AN12 §5).
+
 ## 25/12/2026 · Cảnh tiến hóa
 
 - Rồng đang tiến hóa nằm trong kén ánh sáng ngay trên đảo, màu theo nguyên tố, vẫn thấy bóng rồng bên trong; tới giờ nhận hình mới thì kén nhấp nháy nhanh hơn (AN12 §2).

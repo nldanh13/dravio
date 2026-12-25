@@ -242,10 +242,10 @@ func bond(friend: DragonView) -> void:
 	friend.gesture(clip)
 
 
-## Quay về hướng [param yaw] rồi mừng.
-func rejoice_at(yaw: float) -> void:
+## Quay về hướng [param yaw] rồi diễn [param clip].
+func gesture_at(yaw: float, clip: StringName) -> void:
 	_turn_to(yaw)
-	gesture(&"happy")
+	gesture(clip)
 
 
 func greet_child(child: DragonView) -> void:

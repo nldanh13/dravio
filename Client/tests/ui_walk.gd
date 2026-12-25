@@ -627,6 +627,33 @@ func _concepts() -> void:
 		_fail("The island stays bright at night")
 	DayLight.fixed = 0
 	sky.refresh()
+	await _show_needs(view)
+
+
+## Rồng đói thì xin ăn, vừa ăn xong thì vui một lúc.
+func _show_needs(view: DragonView) -> void:
+	var needs: HerdNeeds = _find(func(node: Node) -> bool: return node is HerdNeeds)
+	var dragon: DragonState = Session.state.dragon(view.dragon_id)
+	var satiety: int = dragon.satiety
+	var eye: IslandCamera = _find(func(node: Node) -> bool: return node is IslandCamera)
+	for other: DragonState in Session.state.dragons:
+		needs._shown_at[other.id] = Time.get_ticks_msec()
+	for step: Array in [["beg_food", 15], ["happy", 90]]:
+		dragon.satiety = step[1]
+		needs._fed_at[dragon.id] = Time.get_ticks_msec()
+		var shown: bool = false
+		# Con rồng có thể đang dạo ra khỏi khung hình: đi theo nó tới lúc nó đứng lại.
+		for i: int in 40:
+			eye.focus_on(view.position)
+			await _wait(0.6)
+			needs._shown_at.erase(dragon.id)
+			needs.tell()
+			shown = needs._shown_at.has(dragon.id) and view._model._player.current_animation == step[0]
+			if shown:
+				break
+		if not shown:
+			_fail("A dragon in that mood should show %s" % step[0])
+	dragon.satiety = satiety
 
 
 func _build() -> void:
