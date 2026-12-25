@@ -98,6 +98,18 @@ func _fit_width(radius: float, original: Vector3) -> void:
 	_camera.position = original if needed <= original.distance_to(_middle) else _middle + _camera.basis.z * needed
 
 
+## Khung tiến hóa hình vuông. Chừa 5% mỗi mép cho kén, kể cả phía nghiêng về máy quay.
+func fit_cocoon(cocoon: Cocoon) -> void:
+	var radius := _camera.position.distance_to(_middle) * sin(deg_to_rad(_camera.fov * 0.5))
+	cocoon.position = _middle
+	cocoon.scale *= 2.0 * radius * 0.9 / cocoon.scale.y
+	# Chỉ thu dáng ngủ quanh tâm để cánh và đuôi nằm trong kén khi kén co lại.
+	# change() dựng hình mới ở tỉ lệ gốc.
+	model.scale = Vector3.ONE * 0.75
+	model.position = _middle * (1.0 - model.scale.x)
+	model.lift_off()
+
+
 ## Đổi sang hình khác tại chỗ; thân không đổi cỡ nên máy quay giữ nguyên (D08.13).
 func change(dragon: DragonState, form: String) -> void:
 	model.queue_free()

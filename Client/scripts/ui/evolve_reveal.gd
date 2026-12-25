@@ -121,6 +121,7 @@ static func changes(before: DragonState, after: DragonState) -> Array[PackedStri
 
 
 func _play() -> void:
+	_scene.fit_cocoon(_cocoon)
 	_info.modulate.a = 0.0
 	_info.process_mode = Node.PROCESS_MODE_DISABLED
 	# Kén nằm giữa màn, đổi hình xong mới nhường chỗ bên phải cho thẻ.

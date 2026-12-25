@@ -509,6 +509,41 @@ func test_tapping_the_hatching_egg_skips_past_the_hidden_card() -> void:
 		AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 
 
+func test_evolution_cocoon_fits_the_stage_before_the_flash() -> void:
+	var previous := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var seen: PackedStringArray = []
+	for node: Catalog.Evolution in Catalog.p1().evolutions:
+		var id := node.species_id
+		if node.tier != 1 or seen.has(id):
+			continue
+		seen.append(id)
+		var before := DragonState.new()
+		before.species_id = id
+		before.age = DragonState.Age.ADULT
+		before.element = Catalog.p1().species(id).element
+		var after := DragonState.new()
+		after.species_id = id
+		after.age = before.age
+		after.element = before.element
+		after.form = node.id
+		var reveal := EvolveReveal.new()
+		reveal.args = {"before": before, "after": after}
+		Session.add_child(reveal)
+		var scene := reveal._scene
+		var cocoon := reveal._cocoon
+		var frame := Rect2(Vector2.ZERO, scene._view.size)
+		var center := scene._camera.unproject_position(cocoon.global_position)
+		var bounds := Rect2(center, Vector2.ZERO)
+		for point: Vector3 in cocoon.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			bounds = bounds.expand(scene._camera.unproject_position(cocoon.global_transform * point))
+		check(frame.grow(-4.0).encloses(bounds), "%s cropped cocoon %s" % [id, bounds])
+		check(center.distance_to(frame.get_center()) < 1.0, "%s cocoon not centered" % id)
+		reveal.free()
+	check(seen.has("DRG_001"), "missing forest evolution")
+	Settings.reduced_motion = previous
+
+
 func test_hatch_reveal_keeps_the_serpent_tail_in_frame_during_the_greeting() -> void:
 	var previous := Settings.reduced_motion
 	Settings.reduced_motion = false
