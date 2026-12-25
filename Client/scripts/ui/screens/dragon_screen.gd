@@ -318,7 +318,7 @@ func _draw_more(column: VBoxContainer) -> void:
 	represent.disabled = not reason.is_empty()
 	if represent.disabled:
 		column.add_child(UiKit.centred(reason, "SoftLabel"))
-	if state.dragon(dragon.id) != null and state.dragons.size() > 1:
+	if state.dragon(dragon.id) != null and HerdShow.can_choose(state):
 		var on: bool = HerdShow.shown(state).has(dragon.id)
 		var show_it: Button = UiKit.button(I18n.t("ui.show.hide_one" if on else "ui.show.show_one"), func() -> void:
 			HerdShow.toggle(Session.state, dragon.id)

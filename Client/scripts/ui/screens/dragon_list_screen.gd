@@ -42,7 +42,7 @@ func _render(state: IslandState) -> void:
 	var dragons: Array[DragonState] = _herd(state)
 	if filtering and not dragons.is_empty():
 		body.add_child(_filter_line())
-	elif _tab == "active" and not args.has("species") and state.dragons.size() > 1:
+	elif _tab == "active" and not args.has("species") and HerdShow.can_choose(state):
 		body.add_child(_show_line(state))
 	if args.has("species"):
 		dragons = dragons.filter(func(dragon: DragonState) -> bool: return dragon.species_id == args["species"])
