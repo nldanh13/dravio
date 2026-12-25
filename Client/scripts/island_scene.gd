@@ -177,6 +177,7 @@ func _ready() -> void:
 	AudioManager.play_island()
 	get_tree().create_timer(WELCOME_DELAY).timeout.connect(_welcome)
 	get_tree().create_timer(2.0).timeout.connect(func() -> void: Portraits.prepare(Session.state.dragons))
+	get_tree().create_timer(3.0).timeout.connect(Art.warm.bind(get_tree()))
 
 
 func _notification(what: int) -> void:

@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Mở màn không còn khựng
+
+- Mỗi lần mở Rồng, Lai tạo, Sách rồng hay Chuẩn bị trận, game từng đọc lại từng ảnh từ bộ nhớ máy, vì đóng màn là ảnh bị bỏ. Nay ảnh đã nạp được giữ lại và chân dung được nạp sẵn sau khi vào đảo.
+- Đo trên đảo 40 rồng, máy tính không GPU: màn Rồng từ 75 xuống 26 ms, Lai tạo 62 xuống 16, Chuẩn bị trận 61 xuống 17, Sách rồng 61 xuống 14 (ngưỡng D21-Detail §7.4 là 50 ms). Điện thoại thật chưa đo.
+
 ## 25/12/2026 · Rớt mạng thoáng qua thì không báo
 
 - Mạng rớt chưa tới 2,5 giây, hoặc vừa quay lại game từ ứng dụng khác, thì game nối lại trong im lặng (UX04 F-16). Lâu hơn mới hiện "Đang kết nối lại…", và chỉ khi đó mới báo đã có mạng lại.
