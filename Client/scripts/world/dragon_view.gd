@@ -21,6 +21,8 @@ const CHASE: float = 1.25
 const CUDDLE: PackedFloat32Array = [0.65, 0.85, 1.1]
 ## Đầu chênh nhau quá chừng này thì cúi chào thay vì cụng mũi (AN12 §1).
 const SAME_HEIGHT: float = 1.3
+## Tới nơi hẹn thì đứng đợi chừng này giây trước khi lại đi chơi.
+const LINGER: float = 8.0
 ## Rượt tới gần chừng này thì vồ; vồ tới và né sang bao xa ở cỡ trưởng thành.
 const POUNCE_FROM: float = 2.6
 const POUNCE: float = 1.0
@@ -181,6 +183,39 @@ func be_petted(from: Vector3) -> void:
 	_face(from)
 	_model.play(&"happy")
 	_rest.start(PersonModel.LENGTHS[&"pet"] + 1.0)
+
+
+## Hai con đứng cách nhau chừng này thì mũi vừa chạm mũi.
+func closeness(friend: DragonView) -> float:
+	return _model.reach + friend._model.reach + 0.1
+
+
+## Có cảnh ở [param spot]: bỏ việc đang chơi mà tới, xong thì gọi [param then].
+func come_to(spot: Vector3, then: Callable) -> void:
+	_travel(spot, then)
+	if _is_walking():
+		_walk.tween_callback(_rest.start.bind(LINGER))
+
+
+## Bố mẹ đứng đối mặt: cao gần bằng nhau thì cụng mũi, không thì cúi chào (AN12 §1).
+func bond(friend: DragonView) -> void:
+	var tall: float = maxf(_model.height, friend._model.height)
+	var clip: StringName = &"nose_touch" if tall < minf(_model.height, friend._model.height) * SAME_HEIGHT else &"greet_bow"
+	_face(friend.position)
+	friend._face(position)
+	gesture(clip)
+	friend.gesture(clip)
+
+
+## Quay về hướng [param yaw] rồi mừng.
+func rejoice_at(yaw: float) -> void:
+	_turn_to(yaw)
+	gesture(&"happy")
+
+
+func greet_child(child: DragonView) -> void:
+	_face(child.position)
+	gesture(&"parent_greet")
 
 
 ## Bạn vừa tới nơi: quay lại chào.

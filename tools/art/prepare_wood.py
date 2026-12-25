@@ -14,6 +14,7 @@ from mathutils.bvhtree import BVHTree
 # The anatomical masks and eye centres below are specific to this sculpt.
 SOURCE_SHA = "96f43b0abe5273103a019a3ba12c678460b479af4a17e1813b9a6d488a816920"
 SIZE = 1024
+FRONT_LEG_Y = -.40
 EYES = [(-.057, -.371, .520, -.68), (.081, -.412, .520, .24)]
 
 
@@ -257,7 +258,7 @@ def rig():
         'tip': ('tail_04', neutral((-.15, .40, .56))),
     }
     for side, sign in [('l', 1), ('r', -1)]:
-        for front, parent, y in [('f', 'chest', -.40), ('h', 'pelvis', .35)]:
+        for front, parent, y in [('f', 'chest', FRONT_LEG_Y), ('h', 'pelvis', .35)]:
             base = 'leg_' + front + side
             joints[base+'_upper'] = (parent, (.24*sign, y, .44))
             joints[base+'_lower'] = (base+'_upper', (.29*sign, y+.04, .214))
@@ -314,7 +315,7 @@ def weights(x, y, z):
             'neck_01': (1-leg)*neck, prefix+'_upper':leg*(1-knee), prefix+'_lower':leg*knee}
 
 
-def bind(obj, armature, fixed=None):
+def bind(obj, armature, fixed=None, *, sole_height=.013):
     groups = {b.name: obj.vertex_groups.new(name=b.name) for b in armature.data.bones}
     obj.parent = armature
     obj.modifiers.new("Skin", "ARMATURE").object = armature
@@ -325,8 +326,11 @@ def bind(obj, armature, fixed=None):
             if weight > .0001:
                 groups[name].add([v.index], weight/total, 'REPLACE')
         v.co = neutral(v.co)
-        if not fixed and v.co.z < .013:
+        if not fixed and v.co.z < sole_height:
             v.co.z = 0
+            # A simplified heel behind the front hip swings below ground when the toes lift.
+            if FRONT_LEG_Y < v.co.y < 0:
+                v.co.y = FRONT_LEG_Y
     obj.data.update()
 
 
@@ -383,7 +387,9 @@ def finish(out, body, paint, orm):
         obj.data.materials.append(hard)
         for face in obj.data.polygons:
             face.material_index = int(face.center.z > .642 and face.center.y < -.05)
-        bind(obj, armature)
+        # As the mesh gets coarser, decimation raises the corners of each paw.
+        # At LOD2 their heights are 20–59 mm. Leave the ankles and belly alone.
+        bind(obj, armature, sole_height=(.013, .020, .060)[level])
         parts = [obj, eyes(level, armature, iris, False), eyes(level, armature, skin, True)]
         total = sum(len(part.data.polygons) for part in parts)
         print("LOD", level, total, "triangles")

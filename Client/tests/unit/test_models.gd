@@ -115,6 +115,42 @@ func test_wood_paint_and_head_fit_each_age() -> void:
 		model.free()
 
 
+## Ba mức chi tiết dùng chung mảng đỉnh. Chỉ đo những đỉnh mà từng mức thật sự vẽ.
+func test_wood_each_paw_touches_ground_at_every_lod() -> void:
+	var model := DragonModel.new("DRG_001")
+	var skeleton := model.find_child("Skeleton", true, false) as Skeleton3D
+	var body := skeleton.get_node("Body") as MeshInstance3D
+	var arrays := body.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var surface := RenderingServer.mesh_get_surface(body.mesh.get_rid(), 0)
+	var levels: Array[PackedByteArray] = [surface.index_data]
+	for lod: Dictionary in surface.lods:
+		levels.append(lod.index_data)
+	equal(levels.size(), 3, "Wood has three levels of detail")
+	var stride := 2 if vertices.size() <= 65536 else 4
+	for level: int in levels.size():
+		var indices := levels[level]
+		var soles := {"leg_fl_lower": {}, "leg_fr_lower": {}, "leg_hl_lower": {}, "leg_hr_lower": {}}
+		var lowest := INF
+		for offset: int in range(0, indices.size(), stride):
+			var i := indices.decode_u16(offset) if stride == 2 else indices.decode_u32(offset)
+			lowest = minf(lowest, vertices[i].y)
+			if absf(vertices[i].y) > 0.001:
+				continue
+			for slot: int in range(4 * i, 4 * i + 4):
+				if weights[slot] > 0.99:
+					var joint := skeleton.get_bone_name(body.skin.get_bind_bone(bones[slot]))
+					if soles.has(joint):
+						soles[joint][vertices[i]] = true
+		check(lowest >= -0.001, "LOD%d below the ground: %.5f" % [level, lowest])
+		for foot: String in soles:
+			var points: int = soles[foot].size()
+			check(points >= 3, "LOD%d %s has %d sole points" % [level, foot, points])
+	model.free()
+
+
 ## Dáng nghỉ của lưới đúng ở y=0 chưa chắc các khung đang diễn cũng đúng.
 func test_wood_paws_touch_ground_during_stance_and_stride() -> void:
 	for age: int in 3:
@@ -165,7 +201,7 @@ func test_wood_belly_and_paws_clear_the_floor() -> void:
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
 	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
-	var samples := {"idle_lazy": 0.0, "walk": 17.0 / 30.0, "walk_tired": 0.6, "sleep": 0.0, "sleep_left": 1.0, "sleep_right": 1.0, "defeat": 1.2}
+	var samples := {"idle_lazy": 0.0, "walk": 17.0 / 30.0, "walk_tired": 0.6, "sleep": 0.0, "sleep_left": 1.0, "sleep_right": 1.0, "defeat": 1.2, "beg_food": 35.0 / 30.0, "stretch": 7.0 / 30.0}
 	for clip: String in samples:
 		model._player.play(clip, 0)
 		model._player.seek(samples[clip], true)
@@ -178,7 +214,10 @@ func test_wood_belly_and_paws_clear_the_floor() -> void:
 			for j: int in range(i * 4, i * 4 + 4):
 				y += (transforms[bones[j]] * vertices[i]).y * weights[j]
 			lowest = minf(lowest, y)
-		check(absf(lowest) <= 0.001, "%s lowest vertex %.4f" % [clip, lowest])
+		if clip == "stretch":
+			check(lowest >= -0.001, "front heel dips while stretching: %.4f" % lowest)
+		else:
+			check(absf(lowest) <= 0.001, "%s lowest vertex %.4f" % [clip, lowest])
 	model.free()
 
 
