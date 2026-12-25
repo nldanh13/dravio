@@ -34,6 +34,22 @@ static func first_look(topic: String, state: IslandState, ids: PackedStringArray
 	return out
 
 
+## Những mã trong [param ids] chưa xem, mà chưa coi là đã xem. Lần đầu trên một máy thì ghi hết là đã xem.
+static func unseen(topic: String, state: IslandState, ids: PackedStringArray) -> PackedStringArray:
+	var file: ConfigFile = ConfigFile.new()
+	file.load(_path)
+	var out: PackedStringArray = []
+	if not file.has_section_key(topic, state.account.uid):
+		file.set_value(topic, state.account.uid, ",".join(ids))
+		file.save(_path)
+		return out
+	var seen: PackedStringArray = str(file.get_value(topic, state.account.uid)).split(",", false)
+	for id: String in ids:
+		if not seen.has(id):
+			out.append(id)
+	return out
+
+
 ## Những điều đã ghi trong danh sách [param topic].
 static func noted(topic: String, state: IslandState) -> PackedStringArray:
 	var file: ConfigFile = ConfigFile.new()

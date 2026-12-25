@@ -16,6 +16,7 @@ var _name: Label
 var _level: Label
 var _portrait: TextureRect
 var _leader: Button
+var _title_mark: Control
 var _counts: Dictionary[String, Label] = {}
 var _balances: Dictionary[String, int] = {}
 ## Số vừa tăng đang chạy từ số dư cũ lên số dư mới.
@@ -87,6 +88,7 @@ func refresh(state: IslandState) -> void:
 	_name.visible = not account.leader_name.is_empty()
 	_level.text = I18n.t("ui.hud.level", {"n": str(account.leader_level)})
 	Showcase.dress(_portrait, state)
+	_mark_title(state)
 	_fill_xp(account.leader_xp_ratio())
 	var before: Dictionary[String, int] = _balances.duplicate()
 	for id: String in RESOURCES:
@@ -113,6 +115,12 @@ func refresh(state: IslandState) -> void:
 	_mail_badge.reset_size()
 	refresh_goal(state)
 	_roll_up(before)
+
+
+## Chấm trên ảnh thủ lĩnh khi có danh hiệu chưa xem (H03).
+func _mark_title(state: IslandState) -> void:
+	_title_mark.visible = state.account.tutorial_done and not AchievementRules.new_titles(state).is_empty()
+	_leader.accessibility_name = I18n.t("ui.leader.title") + (", " + I18n.t("ui.bag.new") if _title_mark.visible else "")
 
 
 ## Thợ rảnh; có việc đang xây thì kèm giờ của việc xong sớm nhất.
@@ -292,6 +300,19 @@ func _build_top() -> void:
 	_leader.custom_minimum_size = Vector2(68, 68)
 	_leader.accessibility_name = I18n.t("ui.leader.title")
 	corner.add_child(_leader)
+	# Chấm nằm trên viền, không che mặt thủ lĩnh.
+	_title_mark = Control.new()
+	_title_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_mark.draw.connect(func() -> void:
+		var at: Vector2 = Vector2(_title_mark.size.x - 5, 5)
+		_title_mark.draw_circle(at, 11, Color.WHITE)
+		_title_mark.draw_circle(at, 8, Palette.DANGER))
+	_title_mark.hide()
+	ring.add_child(_title_mark)
+	# Đóng màn hồ sơ thì thanh trên hiện lại, lúc đó danh hiệu có thể đã xem.
+	visibility_changed.connect(func() -> void:
+		if visible and Session.state != null:
+			_mark_title(Session.state))
 	line.add_child(corner)
 	line.add_child(UiKit.spacer())
 	var cells: HBoxContainer = UiKit.row(20)
