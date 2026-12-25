@@ -9,7 +9,6 @@ const MADE_SHOWN: int = 4
 const SEARCH_FROM: int = 8
 
 ## Cách xếp giữ tới khi tắt game.
-static var _sort: String = "type"
 
 var _tab: String = "all"
 ## Vật phẩm chưa xem lần nào; xem rồi thì mất chấm.
@@ -42,8 +41,9 @@ func _ready() -> void:
 func _render(state: IslandState) -> void:
 	UiKit.clear(body)
 	_fresh = SeenItems.fresh(state)
+	SeenItems.open_bag(state)
 	var owned: Array[Catalog.Item] = BagRules.owned(_tab, state)
-	var items: Array[Catalog.Item] = BagRules.view(owned, _query, _sort, _fresh, state)
+	var items: Array[Catalog.Item] = BagRules.view(owned, _query, Settings.bag_sort, _fresh, state)
 	var searching: bool = not _query.strip_edges().is_empty()
 	var scrolls: Array[Catalog.Item] = []
 	var others: Array[Catalog.Item] = []
@@ -133,13 +133,14 @@ func _draw_search(column: VBoxContainer) -> void:
 	var captions: PackedStringArray = []
 	for sort: String in BagRules.SORTS:
 		captions.append(I18n.t("ui.bag.sort." + sort))
-	column.add_child(UiKit.tabs(BagRules.SORTS, captions, _sort, func(sort: String) -> void:
-		_sort = sort
+	column.add_child(UiKit.tabs(BagRules.SORTS, captions, Settings.bag_sort, func(sort: String) -> void:
+		Settings.bag_sort = sort
+		Settings.save()
 		render()))
 	var show_all: Button = UiKit.button("", close_dialog, "PrimaryButton")
 	column.add_child(show_all)
 	var count: Callable = func() -> void:
-		show_all.text = I18n.t("ui.bag.show", {"n": str(BagRules.view(BagRules.owned(_tab, Session.state), _query, _sort, _fresh, Session.state).size())})
+		show_all.text = I18n.t("ui.bag.show", {"n": str(BagRules.view(BagRules.owned(_tab, Session.state), _query, Settings.bag_sort, _fresh, Session.state).size())})
 	field.text_changed.connect(func(text: String) -> void:
 		_query = text
 		count.call())

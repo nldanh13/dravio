@@ -49,6 +49,8 @@ static func flaws(root: Node, title: String) -> PackedStringArray:
 			continue
 		if not label.is_visible_in_tree() or label.text.is_empty():
 			continue
+		if label.get_theme_font_size("font_size") < UiKit.LEAST_FONT:
+			found.append("%s: '%s' is only %d px tall" % [title, label.text, label.get_theme_font_size("font_size")])
 		if label.autowrap_mode != TextServer.AUTOWRAP_OFF:
 			var word: String = _cut_word(label)
 			if not word.is_empty():
@@ -66,18 +68,17 @@ static func flaws(root: Node, title: String) -> PackedStringArray:
 	for node: Node in root.find_children("*", "GameWindow", true, false):
 		var window: GameWindow = node as GameWindow
 		if window.is_visible_in_tree() and window.shrunk() < MIN_SCALE:
-			found.append("%s: the window is shrunk to %d%% at text %d%%, %s" % [title, window.shrunk() * 100, Settings.text_scale * 100, _widest(window)])
+			found.append("%s: the window is shrunk to %d%% at text %d%%, %s" % [title, window.shrunk() * 100, Settings.text_scale * 100, _tightest(window)])
 	return found
 
 
-## Bề ngang tối thiểu của từng phần trên đường tới thứ làm cửa sổ quá rộng.
-static func _widest(from: Control) -> String:
-	var at: Control = null
-	for node: Node in from.find_children("*", "PanelContainer", true, false):
-		var panel: PanelContainer = node as PanelContainer
-		if panel.is_visible_in_tree() and (at == null or panel.get_combined_minimum_size().x > at.get_combined_minimum_size().x):
-			at = panel
-	var path: PackedStringArray = ["needs %s" % at.get_combined_minimum_size()]
+## Cỡ tối thiểu của từng phần trên đường tới thứ làm cửa sổ quá rộng hoặc quá cao.
+static func _tightest(from: GameWindow) -> String:
+	var at: Control = from._window
+	var need: Vector2 = at.get_combined_minimum_size()
+	var room: Vector2 = from.get_viewport_rect().size
+	var axis: int = Vector2.AXIS_X if need.x / room.x > need.y / room.y else Vector2.AXIS_Y
+	var path: PackedStringArray = ["needs %s" % need]
 	while at != null:
 		var next: Control = null
 		var parts: PackedStringArray = []
@@ -85,8 +86,8 @@ static func _widest(from: Control) -> String:
 			var child: Control = node as Control
 			if child == null or not child.visible:
 				continue
-			parts.append(str(roundi(child.get_combined_minimum_size().x)))
-			if next == null or child.get_combined_minimum_size().x > next.get_combined_minimum_size().x:
+			parts.append(str(roundi(child.get_combined_minimum_size()[axis])))
+			if next == null or child.get_combined_minimum_size()[axis] > next.get_combined_minimum_size()[axis]:
 				next = child
 		if parts.size() > 1:
 			path.append("%s(%s)" % [at.get_class(), " ".join(parts)])

@@ -254,6 +254,10 @@ func _forecast(side: VBoxContainer, state: IslandState, a: DragonState, b: Drago
 			line.add_child(UiKit.spacer())
 			line.add_child(UiKit.label(_percent(elements[id]), "NumberLabel"))
 			info.add_child(line)
+		if state.third_forms_enabled:
+			info.add_child(UiKit.label(I18n.t("ui.evo.lineage"), "HeadingLabel"))
+			var answer: String = ["no", "yes", "maybe"][EvolutionRules.child_descends(a, b, state)]
+			info.add_child(UiKit.paragraph(I18n.t("ui.breed.lineage." + answer), "NumberLabel" if answer == "yes" else "SoftLabel"))
 		side.add_child(keep_scroll("forecast", info))
 		side.add_child(UiKit.centred(I18n.t("ui.breed.time", {"t": I18n.duration(BreedRules.seconds(a, b))}), "NumberLabel"))
 		var cost: HBoxContainer = UiKit.amounts(BreedRules.cost(a, b, state.account.hq_level), state)
@@ -264,6 +268,10 @@ func _forecast(side: VBoxContainer, state: IslandState, a: DragonState, b: Drago
 		block = "" if block == "ui.breed.need_pair" else block
 	if not block.is_empty():
 		side.add_child(UiKit.centred(I18n.t(block), "ErrorLabel"))
+	if block == "error.INSUFFICIENT":
+		# Cặp đã hợp, chỉ thiếu tài nguyên: nút dẫn tới chỗ kiếm.
+		side.add_child(ShortageView.button(BreedRules.cost(a, b, state.account.hq_level), self))
+		return
 	var start: Button = UiKit.button(I18n.t("ui.breed.start"), _ask, "PrimaryButton")
 	start.disabled = not BreedRules.pair_block(state, a, b, Session.server_now()).is_empty()
 	side.add_child(start)

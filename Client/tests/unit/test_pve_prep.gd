@@ -26,3 +26,25 @@ func test_closing_formation_frees_the_perks_row_at_both_text_sizes() -> void:
 		equal(rows, 0, "unowned rows left after closing formation at %d%%" % roundi(100 * scale))
 	Settings.set_text_scale(previous_scale)
 	Session.state = previous_state
+
+
+## Màn năm kẻ địch từng cao tới mức cả cửa sổ bị thu còn 83% khi chữ 130%.
+func test_five_foes_fit_the_window_height() -> void:
+	var previous_state := Session.state
+	var previous_scale := Settings.text_scale
+	Session.state = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).state
+	for scale: float in [1.0, 1.3, 1.5] as Array[float]:
+		Settings.set_text_scale(scale)
+		for stage: PveCatalog.Stage in PveCatalog.p1().stages:
+			if stage.foes.size() < 5:
+				continue
+			PvePrepScreen._requested = stage.id
+			var screen := PvePrepScreen.new()
+			Session.add_child(screen)
+			var room: float = 720.0 * (screen._window.anchor_bottom - screen._window.anchor_top)
+			var need: float = screen._window.get_combined_minimum_size().y
+			check(room / need >= 0.9, "%s at %d%% needs %d of %d px" % [stage.id, roundi(100 * scale), need, room])
+			screen.free()
+	PvePrepScreen._requested = ""
+	Settings.set_text_scale(previous_scale)
+	Session.state = previous_state
