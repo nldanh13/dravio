@@ -12,6 +12,9 @@ func _ready() -> void:
 	AudioManager.notification(NOTIFICATION_APPLICATION_PAUSED)
 	Settings.reduced_motion = true
 	var island := _open_island()
+	if not await _check_scroll_priority(Session.state.dragons):
+		get_tree().quit(1)
+		return
 	await get_tree().create_timer(1.2).timeout
 	Router.clear()
 	island.queue_free()
@@ -122,6 +125,37 @@ func _card_before_preload() -> bool:
 	card.free()
 	if not prioritized or not delivered or not done:
 		push_error("Thẻ đang mở phải nhận chân dung ở lượt chụp kế tiếp")
+		return false
+	return true
+
+
+## Ảnh ở hàng cuối phải lên trước các thẻ đã cuộn ra ngoài, dù tất cả vẫn ở trong cây.
+func _check_scroll_priority(dragons: Array[DragonState]) -> bool:
+	var host := Portraits.new()
+	host._busy = true # Giữ lượt chụp để kiểm thứ tự cả khi không có GPU.
+	var rows := UiKit.column(8)
+	var first := UiKit.image(Art.species(dragons[0].species_id), 100)
+	var last := UiKit.image(Art.species(dragons[1].species_id), 100)
+	rows.add_child(first)
+	rows.add_child(last)
+	var list := UiKit.scroll(rows)
+	list.size = Vector2(180, 100)
+	add_child(list)
+	host._serve(dragons[0], first)
+	host._serve(dragons[1], last)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var top := host._next_portrait() == Portraits.key(dragons[0])
+	list.scroll_vertical = int(list.get_v_scroll_bar().max_value)
+	await get_tree().process_frame
+	var bottom := host._next_portrait() == Portraits.key(dragons[1])
+	list.scroll_vertical = 0
+	await get_tree().process_frame
+	var back := host._next_portrait() == Portraits.key(dragons[0])
+	list.free()
+	host.free()
+	if not top or not bottom or not back:
+		push_error("Chưa ưu tiên thẻ rồng trong vùng cuộn (đầu %s, cuối %s, trở lại %s)" % [top, bottom, back])
 		return false
 	return true
 

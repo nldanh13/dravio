@@ -19,12 +19,24 @@ class Request:
 	func needed() -> bool:
 		return has_card() or (prepare_if.is_valid() and prepare_if.call())
 
-	func has_card() -> bool:
+	func has_card(visible_only: bool = false) -> bool:
 		for ref: WeakRef in cards:
 			var card := ref.get_ref() as TextureRect
-			if card != null and not card.is_queued_for_deletion():
+			if card != null and not card.is_queued_for_deletion() and (not visible_only or _in_view(card)):
 				return true
 		return false
+
+	## Cuộn ra ngoài không làm đổi visible. Chỉ phần ảnh lọt qua mọi khung cắt mới hiện.
+	static func _in_view(card: TextureRect) -> bool:
+		if not card.is_visible_in_tree():
+			return false
+		var area := card.get_global_rect().intersection(card.get_viewport_rect())
+		var parent := card.get_parent_control()
+		while parent != null and area.has_area():
+			if parent.clip_contents:
+				area = area.intersection(parent.get_global_rect())
+			parent = parent.get_parent_control()
+		return area.has_area()
 
 
 static var _host: Portraits
@@ -114,25 +126,34 @@ func _serve(dragon: DragonState, node: TextureRect, prepare_if: Callable = Calla
 		_work.call_deferred()
 
 
-## Thẻ đang chờ ảnh đi trước lượt chụp sẵn của đảo. Giữ thứ tự trong mỗi nhóm.
+## Xét lại sau mỗi ảnh vì người chơi có thể đã cuộn sang hàng khác.
 func _next_portrait() -> String:
-	var first := ""
+	var offscreen := ""
+	var ahead := ""
 	for id: String in _waiting:
 		var request := _waiting[id]
-		# Yêu cầu chỉ từ thẻ đã đóng cũng được lấy ra ngay để bỏ qua.
-		if not request.prepare_if.is_valid() or request.has_card():
+		if request.has_card(true):
 			return id
-		if first.is_empty():
-			first = id
-	return first
+		if request.has_card():
+			if offscreen.is_empty():
+				offscreen = id
+		elif not request.prepare_if.is_valid():
+			return id # Thẻ đã đóng, lấy ra bỏ ngay.
+		elif ahead.is_empty():
+			ahead = id
+	return offscreen if not offscreen.is_empty() else ahead
 
 
 func _work() -> void:
 	while not _waiting.is_empty():
 		var id := _next_portrait()
 		var request := _waiting[id]
-		var cell := _free_cell() if request.needed() else -1
-		if cell >= 0:
+		if request.needed():
+			var cell := _free_cell()
+			if cell < 0:
+				# Mọi ô đều đang dùng. Giữ ảnh loài cho cả phần còn lại, tránh quét lại từng thẻ.
+				_waiting.clear()
+				break
 			_cells[id] = cell
 			await _take(request.dragon, cell)
 			for ref: WeakRef in request.cards:
