@@ -67,3 +67,32 @@ func test_nearest_dragon_and_repeated_taps() -> void:
 	camera._forget_taps()
 	check(_tap(camera, tap) == null, "ignore a dragon leaving the island")
 	host.free()
+
+
+## _sync_dragons gỡ con rồng khỏi đàn ngay, nhưng va chạm còn tới cuối khung hình.
+func test_departed_dragon_does_not_cover_the_farm() -> void:
+	var host := SubViewport.new()
+	host.own_world_3d = true
+	host.size = Vector2i(1280, 720)
+	Session.add_child(host)
+	var camera := IslandCamera.new()
+	host.add_child(camera)
+	var farm := WorldTarget.new(WorldTarget.Kind.BUILDING, "farm", Vector3.ONE)
+	farm.position = IslandCamera.CENTER
+	host.add_child(farm)
+	var view := Node3D.new()
+	view.position = farm.position + camera.basis.z * 2.0
+	host.add_child(view)
+	var dragon := WorldTarget.new(WorldTarget.Kind.DRAGON, "leaving", Vector3.ONE)
+	view.add_child(dragon)
+	var point := camera.unproject_position(view.position + Vector3.UP * 0.5)
+	check(camera._target_at(point) == dragon, "hit the visible dragon first")
+	view.hide()
+	check(camera._target_at(point) == farm, "hidden dragon yields to the building")
+	view.show()
+	view.queue_free()
+	check(_tap(camera, point) == farm, "tap through a departing dragon in the same frame")
+	camera._forget_taps()
+	camera.floating = func(_at: Vector2) -> WorldTarget: return dragon
+	check(_tap(camera, point) == farm, "a stale sign cannot select a departed dragon")
+	host.free()

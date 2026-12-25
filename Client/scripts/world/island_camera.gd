@@ -329,6 +329,18 @@ func _tap(screen: Vector2) -> void:
 	ground_tapped.emit(_cell_at(screen))
 
 
+## Rồng ẩn hoặc đang rời đảo vẫn còn va chạm đến cuối khung hình.
+## Dùng cùng điều kiện cho dấu trên đầu, tia chạm trực tiếp và vùng chạm mở rộng.
+func _can_pick(target: WorldTarget) -> bool:
+	if target.kind != WorldTarget.Kind.DRAGON:
+		return true
+	if _overview or not target.is_visible_in_tree() or target.get_viewport() != get_viewport():
+		return false
+	if target.is_queued_for_deletion() or target.get_parent().is_queued_for_deletion():
+		return false
+	return (target.collision_layer & WorldTarget.LAYER) != 0
+
+
 ## Khi tia chạm hụt mới tìm rồng gần nhất. Nhà, bong bóng và mọi vật chạm trúng vẫn nhận trước.
 func _tap_target(screen: Vector2) -> WorldTarget:
 	var hit := _target_at(screen, _passed)
@@ -338,12 +350,8 @@ func _tap_target(screen: Vector2) -> WorldTarget:
 	var radius: float = get_viewport().get_visible_rect().size.y * 24.0 / 360.0
 	var best: float = radius * radius
 	for shape: CollisionShape3D in get_tree().get_nodes_in_group(WorldTarget.DRAGON_SHAPES):
-		if shape.get_viewport() != get_viewport() or shape.disabled or not shape.is_visible_in_tree():
-			continue
 		var dragon := shape.get_parent() as WorldTarget
-		if dragon.is_queued_for_deletion() or dragon.get_parent().is_queued_for_deletion():
-			continue
-		if (dragon.collision_layer & WorldTarget.LAYER) == 0 or _passed.has(dragon.get_rid()):
+		if shape.disabled or not shape.visible or not _can_pick(dragon) or _passed.has(dragon.get_rid()):
 			continue
 		var point := shape.global_position
 		if not is_position_in_frustum(point):
@@ -358,18 +366,22 @@ func _tap_target(screen: Vector2) -> WorldTarget:
 ## Vật dưới ngón tay, bỏ qua những vật trong [param passed]. Biểu tượng nổi đứng trước.
 func _target_at(screen: Vector2, passed: Array[RID] = []) -> WorldTarget:
 	var icon: WorldTarget = floating.call(screen) if floating.is_valid() and passed.is_empty() else null
-	if icon != null:
+	if icon != null and _can_pick(icon):
 		return icon
 	var from: Vector3 = project_ray_origin(screen)
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(
 		PhysicsRayQueryParameters3D.create(from, from + project_ray_normal(screen) * far, WorldTarget.LAYER, passed))
 	var found: WorldTarget = hit["collider"] as WorldTarget if not hit.is_empty() else null
-	var small: bool = _overview and found != null and found.kind == WorldTarget.Kind.DRAGON
-	if found == null or not small and found.kind != WorldTarget.Kind.LEADER:
+	if found == null:
+		return null
+	var skip := not _can_pick(found)
+	if not skip and found.kind != WorldTarget.Kind.LEADER:
 		return found
-	# Thủ lĩnh đi lại khắp nơi nên nhường cú chạm cho công trình hay rồng ở sau lưng; nhìn cả đảo thì rồng cũng vậy.
+	# Bỏ qua rồng không chọn được. Thủ lĩnh nhường cú chạm cho công trình hoặc rồng phía sau.
 	var behind: WorldTarget = _target_at(screen, passed + ([found.get_rid()] as Array[RID]))
-	if behind != null and not small and behind.kind == WorldTarget.Kind.LEADER:
+	if skip:
+		return behind
+	if behind != null and behind.kind == WorldTarget.Kind.LEADER:
 		# Hai người đứng chồng nhau thì người đứng trước nhận.
 		return found
 	return behind if behind != null or _overview else found

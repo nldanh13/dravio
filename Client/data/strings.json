@@ -6139,6 +6139,10 @@
   "Thủ lĩnh",
   "Leader"
  ],
+ "ui.leader.titles_ahead": [
+  "Danh hiệu kế tiếp",
+  "Next titles"
+ ],
  "ui.leader.titles_empty": [
   "Chưa có danh hiệu nào. Nhận thưởng thành tựu để có danh hiệu.",
   "No titles yet. Claim achievements to earn them."

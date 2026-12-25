@@ -21,6 +21,9 @@ var high_contrast: bool = false
 var colorblind: bool = false
 ## Tốc độ phát lại trận: 1, 2 hoặc 4.
 var battle_speed: int = 1
+## Cách xếp đàn rồng và túi đồ người chơi chọn lần trước.
+var herd_sort: String = "level"
+var bag_sort: String = "type"
 ## Cỡ chữ của cả giao diện, một trong [constant TEXT_SCALES].
 var text_scale: float = 1.0
 
@@ -51,10 +54,16 @@ func _ready() -> void:
 		battery_saver = str(file.get_value("display", "battery_saver", false)) == "true"
 		auto_performance = str(file.get_value("display", "auto_performance", true)) == "true"
 		battle_speed = clampi(int(str(file.get_value("battle", "speed", 1))), 1, 4)
+		herd_sort = _one_of(HerdRules.SORTS, str(file.get_value("lists", "herd_sort", herd_sort)))
+		bag_sort = _one_of(BagRules.SORTS, str(file.get_value("lists", "bag_sort", bag_sort)))
 		set_text_scale(float(str(file.get_value("display", "text_scale", 1.0))))
 		I18n.set_language(str(file.get_value("display", "language", "vi")))
 	else:
 		follow_device(OS.get_locale_language(), DisplayServer.accessibility_should_reduce_animation() > 0, DisplayServer.accessibility_should_increase_contrast() > 0)
+
+
+static func _one_of(known: Array[String], saved: String) -> String:
+	return saved if known.has(saved) else known[0]
 
 
 ## Lần mở đầu tiên thì theo cài đặt của máy (S55 §2); từ khi người chơi đổi gì thì chỉ theo tệp đã lưu.
@@ -114,5 +123,7 @@ func save() -> void:
 	file.set_value("display", "battery_saver", battery_saver)
 	file.set_value("display", "auto_performance", auto_performance)
 	file.set_value("battle", "speed", battle_speed)
+	file.set_value("lists", "herd_sort", herd_sort)
+	file.set_value("lists", "bag_sort", bag_sort)
 	file.save(PATH)
 	changed.emit()
