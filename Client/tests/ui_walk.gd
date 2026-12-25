@@ -2603,11 +2603,16 @@ func _nest_scenes(camera: IslandCamera) -> void:
 	job.kind = JobState.Kind.BREED
 	job.parent_ids = [pair[0].dragon_id, pair[1].dragon_id]
 	camera.focus_on(scenes._paths.before(scenes._nest, 0.0), IslandCamera.NEAR_DISTANCE)
+	var near: NearSounds = _find(func(node: Node) -> bool: return node is NearSounds)
+	var heard: PackedStringArray = []
+	near.heard.connect(func(sound: String) -> void: heard.append(sound))
 	state.jobs.append(job)
 	scenes.refresh(state)
 	await _until(func() -> bool: return scenes.has_node("Ring0"), "The parents did not meet at the nest", 25)
 	await _wait(0.5)
 	await _shot("nest_bond")
+	if not (heard.has("paw") or heard.has("stomp") or heard.has("slither")):
+		_fail("Nobody heard the parents walk to the nest: %s" % heard)
 	if pair[0].position.distance_to(pair[1].position) > pair[0].closeness(pair[1]) * 1.6:
 		_fail("The parents are too far apart to touch noses")
 	state.jobs.erase(job)

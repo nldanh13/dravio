@@ -407,6 +407,17 @@ const VOICES = {
 };
 for (const [element, build] of Object.entries(VOICES)) SFX['voice_' + element] = [0.36, sfx(0.7, build)];
 
+/** Tiếng nhỏ quanh người và rồng ở gần camera, xem scripts/world/near_sounds.gd. */
+const soft = (seconds, low, high) => hiss(low, high, t => Math.sin(Math.PI * Math.min(1, t / seconds)) ** 1.5);
+const NEAR = {
+  shoe: [0.3, sfx(0.16, add => { add(0, 0.08, drum(190, 95, 0.025), { gain: 0.8 }); add(0.005, 0.09, soft(0.09, 900, 3200), { gain: 0.9 }); }, 0.5)],
+  paw: [0.3, sfx(0.18, add => { add(0, 0.1, drum(150, 80, 0.03), { gain: 0.9 }); add(0.01, 0.12, soft(0.12, 500, 1900), { gain: 0.8 }); }, 0.5)],
+  stomp: [0.42, sfx(0.34, add => { add(0, 0.28, drum(110, 48, 0.08)); add(0.01, 0.16, soft(0.16, 250, 1200), { gain: 0.8 }); }, 0.6)],
+  slither: [0.24, sfx(0.45, add => add(0, 0.42, soft(0.42, 700, 2600)), 0.5)],
+  hammer: [0.4, sfx(0.3, add => { add(0, 0.16, drum(520, 240, 0.035), { gain: 0.9 }); add(0, 0.12, marimba(760), { gain: 0.45 }); add(0, 0.03, hiss(1500, 6000, t => strike(t, 0.008)), { gain: 0.8 }); }, 0.62)],
+  stroke: [0.24, sfx(0.4, add => add(0, 0.34, soft(0.34, 1200, 4800)), 0.5)],
+};
+
 const MUSIC = { island_day: [0.42, islandDay], island_night: [0.36, islandNight], explore: [0.42, explore], battle: [0.44, battle], sea: [0.14, sea], storm: [0.2, storm], night: [0.12, night] };
 
 function write(file, mix, quality) {
@@ -423,8 +434,8 @@ function write(file, mix, quality) {
 }
 
 const wanted = process.argv.slice(2);
-for (const name of wanted) if (!SFX[name] && !MUSIC[name]) throw Error('Không có âm tên ' + name);
-for (const [folder, set, quality] of [['sfx', SFX, 3], ['music', MUSIC, 3]]) {
+for (const name of wanted) if (!SFX[name] && !NEAR[name] && !MUSIC[name]) throw Error('Không có âm tên ' + name);
+for (const [folder, set, quality] of [['sfx', SFX, 3], ['near', NEAR, 3], ['music', MUSIC, 3]]) {
   for (const [name, [level, build]] of Object.entries(set)) {
     if (wanted.length && !wanted.includes(name)) continue;
     // Hạt giống theo tên nên thêm hay bớt một âm không làm đổi âm khác.
