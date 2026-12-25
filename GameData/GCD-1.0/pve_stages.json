@@ -1464,10 +1464,20 @@
      "enemy_id": "ENM_013",
      "level": 23,
      "position": 2
+    },
+    {
+     "enemy_id": "ENM_011",
+     "level": 23,
+     "position": 3
+    },
+    {
+     "enemy_id": "ENM_012",
+     "level": 23,
+     "position": 4
     }
    ],
    "recommended_dragon_level": 23,
-   "recommended_team_size": 3,
+   "recommended_team_size": 5,
    "first_win": {
     "gold": 419,
     "food": 523,
@@ -1778,10 +1788,20 @@
      "enemy_id": "ENM_015",
      "level": 27,
      "position": 2
+    },
+    {
+     "enemy_id": "ENM_013",
+     "level": 27,
+     "position": 3
+    },
+    {
+     "enemy_id": "ENM_014",
+     "level": 27,
+     "position": 4
     }
    ],
    "recommended_dragon_level": 27,
-   "recommended_team_size": 3,
+   "recommended_team_size": 5,
    "first_win": {
     "gold": 583,
     "food": 729,
@@ -1925,10 +1945,20 @@
      "enemy_id": "ENM_016",
      "level": 30,
      "position": 2
+    },
+    {
+     "enemy_id": "ENM_014",
+     "level": 30,
+     "position": 3
+    },
+    {
+     "enemy_id": "ENM_015",
+     "level": 30,
+     "position": 4
     }
    ],
    "recommended_dragon_level": 30,
-   "recommended_team_size": 3,
+   "recommended_team_size": 5,
    "first_win": {
     "gold": 688,
     "food": 860,
@@ -2072,10 +2102,20 @@
      "enemy_id": "ENM_017",
      "level": 32,
      "position": 2
+    },
+    {
+     "enemy_id": "ENM_015",
+     "level": 32,
+     "position": 3
+    },
+    {
+     "enemy_id": "ENM_016",
+     "level": 32,
+     "position": 4
     }
    ],
    "recommended_dragon_level": 32,
-   "recommended_team_size": 3,
+   "recommended_team_size": 5,
    "first_win": {
     "gold": 812,
     "food": 1015,
@@ -2402,10 +2442,15 @@
      "enemy_id": "ENM_020",
      "level": 36,
      "position": 3
+    },
+    {
+     "enemy_id": "ENM_017",
+     "level": 36,
+     "position": 4
     }
    ],
    "recommended_dragon_level": 36,
-   "recommended_team_size": 4,
+   "recommended_team_size": 5,
    "first_win": {
     "gold": 1130,
     "food": 1413,
@@ -2555,10 +2600,15 @@
      "enemy_id": "ENM_017",
      "level": 38,
      "position": 3
+    },
+    {
+     "enemy_id": "ENM_018",
+     "level": 38,
+     "position": 4
     }
    ],
    "recommended_dragon_level": 38,
-   "recommended_team_size": 4,
+   "recommended_team_size": 5,
    "first_win": {
     "gold": 1334,
     "food": 1667,
@@ -2708,10 +2758,15 @@
      "enemy_id": "ENM_017",
      "level": 41,
      "position": 3
+    },
+    {
+     "enemy_id": "ENM_019",
+     "level": 41,
+     "position": 4
     }
    ],
    "recommended_dragon_level": 41,
-   "recommended_team_size": 4,
+   "recommended_team_size": 5,
    "first_win": {
     "gold": 1574,
     "food": 1967,
@@ -2827,7 +2882,7 @@
    },
    "recommended_age": "adult",
    "boss_phase_config": [],
-   "description_vi": "Đánh đội hình bốn rồng địch.",
+   "description_vi": "Đánh đội hình năm rồng địch.",
    "recommended_roles": [
     "defense",
     "attack",

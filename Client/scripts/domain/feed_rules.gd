@@ -31,6 +31,31 @@ static func manual_action(dragon: DragonState) -> Callable:
 	return Session.send.bind("UI_dragon_profile_feed", dragon.id, quote)
 
 
+## Bồi dưỡng: 1 thức ăn là 1 EXP, kể cả khi đã no, dừng ở trần cấp (D05-Detail §3.3).
+static func nourish_block(dragon: DragonState) -> String:
+	if reserved(dragon) or dragon.evolving:
+		return "ui.reason.busy"
+	return "ui.dprof.level_max" if dragon.next_xp <= 0 else ""
+
+
+## Thức ăn cần để lên thêm [param levels] cấp, tính cả EXP đang có.
+static func nourish_cost(dragon: DragonState, levels: int) -> int:
+	var food: int = dragon.next_xp - dragon.xp
+	for level: int in range(dragon.level + 1, dragon.level + levels):
+		food += floori(100 * pow(level, 1.35)) # cùng đường EXP với DemoBattleXp.Plan
+	return food
+
+
+## Lên 1 cấp, và lên 5 cấp hoặc tới trần nếu gần hơn.
+static func nourish_steps(dragon: DragonState) -> Array[int]:
+	var most: int = mini(5, EvolutionRules.level_cap(dragon) - dragon.level)
+	return [1, most] if most > 1 else [1]
+
+
+static func nourish(dragon: DragonState, food: int) -> Callable:
+	return Session.send.bind("UI_dragon_profile_feed", dragon.id, "nourish=%d" % food)
+
+
 static func payload(enabled: bool, below: int, to: int) -> String:
 	return "enabled=%d&below=%d&to=%d" % [int(enabled), below, to]
 
