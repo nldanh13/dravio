@@ -1,8 +1,14 @@
 class_name Notice
 extends PanelContainer
 ## Dòng báo ngắn ở giữa phía trên, tự ẩn sau hai giây. Nhiều việc xong cùng lúc thì báo lần lượt.
+## Có việc gỡ được ngay thì kèm một nút mở đúng màn (UX06 §2); chỉ nút đó nhận chạm.
+
+const STEP_SECONDS: float = 5.0
+const GAP: int = 16
 
 var _label: Label
+var _step: Button
+var _go: Callable
 var _timer: Timer
 var _waiting: PackedStringArray = []
 
@@ -11,7 +17,15 @@ func _init() -> void:
 	theme_type_variation = "ToastPanel"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label = UiKit.label("", "ToastLabel", HORIZONTAL_ALIGNMENT_CENTER)
-	add_child(_label)
+	_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_step = UiKit.button("", _take_step)
+	_step.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_step.hide()
+	var line: HBoxContainer = UiKit.row(GAP)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(_label)
+	line.add_child(_step)
+	add_child(line)
 	_timer = Timer.new()
 	_timer.one_shot = true
 	_timer.timeout.connect(_next)
@@ -33,6 +47,25 @@ func _ready() -> void:
 
 
 func say(text: String, seconds: float = 2.0) -> void:
+	_step.hide()
+	_show(text, seconds)
+
+
+## Báo kèm nút [param caption]; chạm thì ẩn dòng báo rồi chạy [param go].
+func offer(text: String, caption: String, go: Callable) -> void:
+	_step.text = caption
+	_go = go
+	_step.show()
+	_show(text, STEP_SECONDS)
+
+
+func _take_step() -> void:
+	_timer.stop()
+	_next()
+	_go.call()
+
+
+func _show(text: String, seconds: float) -> void:
 	_label.text = text
 	_fit_text()
 	_place()
@@ -47,6 +80,8 @@ func _fit_text() -> void:
 	_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var padding := get_theme_stylebox("panel").get_minimum_size().x
 	var width := get_parent_control().size.x if get_parent_control() != null else get_viewport_rect().size.x
+	if _step.visible:
+		padding += _step.get_combined_minimum_size().x + GAP
 	var room := maxf(1.0, width - padding)
 	if _label.get_minimum_size().x > room:
 		_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
