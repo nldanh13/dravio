@@ -17,6 +17,8 @@
 
 - Ảnh thủ lĩnh trên đảo có chấm khi có danh hiệu chưa xem. Trong hồ sơ, tab Danh hiệu ghi số danh hiệu mới và ô của nó có nhãn Mới. Xem rồi thì hết dấu.
 - Nút Túi và nút Xây cũng có chấm khi có món đồ hoặc công trình mới. Mở màn đó ra là hết chấm.
+- Trang Danh hiệu cho thấy danh hiệu kế tiếp của từng thành tựu, cần gì và đã được tới đâu. Chạm vào thì sang trang Thành tựu.
+- Cách xếp đàn rồng và túi đồ được nhớ trên máy cho lần mở game sau.
 
 ## 25/12/2026 · Lai rồng, học kỹ năng, xem gen: thiếu gì thì biết kiếm ở đâu
 

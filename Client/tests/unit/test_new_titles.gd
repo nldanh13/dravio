@@ -47,6 +47,30 @@ func test_a_new_title_is_marked_until_it_is_seen() -> void:
 	Session.state = previous
 
 
+func test_the_page_shows_what_comes_next() -> void:
+	var previous: IslandState = Session.state
+	var state: IslandState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	Session.state = state
+	state.achievements_enabled = true
+	var series: Catalog.Achievement = Catalog.p1().achievements[0]
+	state.account.titles_owned = {}
+	equal(AchievementRules.next_title(series, state).id, series.steps[0].id, "the first step comes first")
+	var screen: LeaderScreen = LeaderScreen.new()
+	screen.args = {"tab": "titles"}
+	Session.add_child(screen)
+	var ahead: Array[Node] = screen.find_children("*", "Button", true, false).filter(func(node: Node) -> bool:
+		return (node as Button).accessibility_name.begins_with(AchievementRules.title_of(series.steps[0].id) + ", "))
+	equal(ahead.size(), 1, "an island without titles still sees the next one")
+	if not ahead.is_empty():
+		(ahead[0] as Button).pressed.emit()
+		equal(screen._tab, "achievements", "it leads to where the title is claimed")
+	screen.free()
+	for step: Catalog.Milestone in series.steps:
+		state.account.titles_owned[step.id] = true
+	check(AchievementRules.next_title(series, state) == null, "nothing after the last step")
+	Session.state = previous
+
+
 func test_new_things_in_the_bag_and_the_shop_put_a_dot_on_their_buttons() -> void:
 	var previous: IslandState = Session.state
 	var path: String = SeenItems._path

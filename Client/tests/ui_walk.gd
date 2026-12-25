@@ -2074,6 +2074,7 @@ func _herd() -> void:
 	await _wait(0.2)
 	await _press(I18n.t("ui.dlist.clear"))
 	filter.sort = "level"
+	Settings.herd_sort = "level"
 	Router.clear()
 	await _wait(0.2)
 	Router.open("breed")
