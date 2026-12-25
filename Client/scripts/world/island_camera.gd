@@ -72,6 +72,7 @@ var _pinched: bool = false
 var _pinch_width: float = 0.0
 var _pinch_frame: int = -1
 var _pinch_overview: bool = false
+var _pinch_anchor: Vector3
 var _focus: Vector3 = CENTER
 var _distance: float = START_DISTANCE
 var _overview: bool = false
@@ -335,12 +336,16 @@ func _on_drag(drag: InputEventScreenDrag) -> void:
 			break
 	_fingers[drag.index] = drag.position
 	var span: float = maxf(drag.position.distance_to(other), 1.0)
-	var center_before: Vector2 = (before + other) / 2
+	# Hai ngón gửi hai sự kiện riêng. Ở mép đảo, tâm nhìn tạm của ngón đầu có thể
+	# bị chặn. Giữ điểm đất dưới trung điểm lúc đầu khung hình cho cả hai ngón.
+	var frame := Engine.get_process_frames()
+	if frame != _pinch_frame:
+		_pinch_frame = frame
+		_pinch_overview = _overview
+		_pinch_anchor = ground_at((before + other) / 2)
 	var center_after: Vector2 = (drag.position + other) / 2
-	_set_view(_focus + ground_at(center_before) - ground_at(center_after), _distance)
-	# Hai ngón kéo song song vẫn gửi hai sự kiện riêng. Nếu ngón đầu chạm giới hạn
-	# thu phóng thì phải tính tiếp từ bề rộng ban đầu, kể cả khi góc nhìn thay đổi.
 	_zoom(_pinch_width / (span * _distance * pixel_unit()), center_after)
+	_set_view(_focus + _pinch_anchor - ground_at(center_after), _distance)
 
 
 func _zoom(factor: float, screen: Vector2) -> void:
@@ -420,14 +425,9 @@ func _clamp_focus(point: Vector3) -> Vector3:
 func _set_view(focus: Vector3, new_distance: float) -> void:
 	_focus = _clamp_focus(focus)
 	_distance = clampf(new_distance, NEAR_DISTANCE, _widest)
-	# Hai ngón gửi hai sự kiện riêng. Dùng mốc vào/ra từ đầu khung hình
-	# để cự ly tạm sau ngón thứ nhất không đổi cách chọn rồng khi kéo song song.
+	# Cự ly tạm sau ngón thứ nhất không được đổi cách chọn rồng khi kéo song song.
 	var was_overview := _overview
-	if _fingers.size() == 2:
-		var frame := Engine.get_process_frames()
-		if frame != _pinch_frame:
-			_pinch_frame = frame
-			_pinch_overview = _overview
+	if _fingers.size() == 2 and _pinch_frame == Engine.get_process_frames():
 		was_overview = _pinch_overview
 	_overview = _distance > (OVERVIEW_UNTIL if was_overview else OVERVIEW_FROM)
 	_apply()

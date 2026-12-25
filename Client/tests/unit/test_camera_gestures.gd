@@ -356,6 +356,30 @@ func test_parallel_drags_keep_zoom_at_both_limits_in_either_event_order() -> voi
 	camera.free()
 
 
+func test_symmetric_pinch_at_island_edges_keeps_the_midpoint_in_either_event_order() -> void:
+	var camera := IslandCamera.new()
+	Session.add_child(camera)
+	var center := camera.get_viewport().get_visible_rect().size * 0.5
+	var offset := Vector2(120, 0)
+	var spread := offset * 1.4
+	for x: float in [-IslandCamera.REACH, IslandCamera.REACH]:
+		for z: float in [-IslandCamera.REACH, IslandCamera.REACH]:
+			for first: int in [0, 1]:
+				camera._set_view(IslandCamera.CENTER + Vector3(x, 0, z), IslandCamera.START_DISTANCE)
+				var anchor := camera.ground_at(center)
+				_touch(camera, center - offset, true)
+				_touch(camera, center + offset, true, false, 1)
+				var ends: Array[Vector2] = [center - spread, center + spread]
+				_move_finger(camera, first, ends[first])
+				_move_finger(camera, 1 - first, ends[1 - first])
+				_touch(camera, ends[0], false)
+				_touch(camera, ends[1], false, false, 1)
+				check(is_equal_approx(camera.distance(), IslandCamera.START_DISTANCE / 1.4), "zoom at edge")
+				check(camera.unproject_position(anchor).distance_to(center) < 0.1,
+						"pinch at (%s, %s), finger %d first" % [x, z, first])
+	camera.free()
+
+
 func test_pinch_recovers_after_fingers_meet_and_rebases_on_a_new_pair() -> void:
 	var camera := IslandCamera.new()
 	Session.add_child(camera)
