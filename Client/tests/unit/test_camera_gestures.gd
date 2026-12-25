@@ -113,3 +113,37 @@ func test_interruption_breaks_the_double_tap() -> void:
 		_finish_glide(camera)
 		equal(camera.distance(), IslandCamera.NEAR_DISTANCE, "fresh double tap %d" % reason)
 		camera.free()
+
+
+func test_manual_zoom_interrupts_a_double_tap_in_progress() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	for action: String in ["wheel", "magnify"]:
+		var camera := IslandCamera.new()
+		Session.add_child(camera)
+		var center := camera.get_viewport().get_visible_rect().size / 2
+		_tap(camera, center)
+		_tap(camera, center)
+		camera._glide.custom_step(0.15)
+		var distance := camera.distance()
+		var point := center + Vector2(115, -62)
+		var ground := camera.ground_at(point)
+		if action == "wheel":
+			var wheel := InputEventMouseButton.new()
+			wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+			wheel.position = point
+			wheel.pressed = true
+			camera._unhandled_input(wheel)
+			check(camera.distance() > distance, "wheel zoomed out")
+		else:
+			var pinch := InputEventMagnifyGesture.new()
+			pinch.factor = 1.17
+			pinch.position = point
+			camera._unhandled_input(pinch)
+			check(camera.distance() < distance, "trackpad zoomed in")
+		var applied := camera.view()
+		_finish_glide(camera)
+		check(camera.view().is_equal_approx(applied), action + " keeps the new zoom")
+		check(camera.ground_at(point).distance_to(ground) < 0.001, action + " keeps the ground under the cursor")
+		camera.free()
+	Settings.reduced_motion = before

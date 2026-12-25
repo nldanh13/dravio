@@ -4,8 +4,14 @@ using Dravio.Domain.Fixtures;
 
 namespace Dravio.Domain.State
 {
-    /// <summary>One branch a species can take. Bonuses are percent of its own stats.</summary>
-    public sealed record EvolutionNode(string Id, string SpeciesId, string Branch, string Locus, int Least, int Hp, int Atk, int Def);
+    /// <summary>
+    /// One form a species can take. <c>From</c> is the form before it, null for the body it hatched with. Bonuses are percent
+    /// of its own stats and add up along the branch (D08-Detail §4.1).
+    /// </summary>
+    public sealed record EvolutionNode(string Id, string SpeciesId, string From, int Tier, string Branch, string Locus, int Least, int Hp, int Atk, int Def);
+
+    /// <summary>What every evolution of a tier asks for. <c>Skill</c> is the level one learned skill must have.</summary>
+    public sealed record EvolutionTier(int Hq, int Level, AgeStage Age, int Skill, int Seconds, int Food, int Gold, int Crystal);
 
     /// <summary>One evolution waiting for its turn. Its price has already left the balance.</summary>
     public sealed class EvolutionOrder
@@ -14,7 +20,7 @@ namespace Dravio.Domain.State
     }
 
     /// <summary>
-    /// The first evolution of a dragon (D08-Detail, S38): one at a time on an island, four hours, no way to hurry it.
+    /// The first two evolutions of a dragon (D08-Detail, S38): one at a time on an island, no way to hurry it.
     /// Body and hunger stand still meanwhile. Level, experience, skills and size stay; a new form adds to the stats and
     /// to the level cap. Cancelling returns half and costs no attempt. Others can wait in line, paid in full, and start by themselves (§7). The speed bonus is left out: battles do not use speed yet.
     /// </summary>
@@ -28,6 +34,8 @@ namespace Dravio.Domain.State
 
         /// <summary>Whether a new evolution can start. One that runs always ends.</summary>
         public bool Enabled { get; internal set; }
+        /// <summary>Whether the second tier can start as well.</summary>
+        public bool SecondEnabled { get; internal set; }
         /// <summary>The dragon that is evolving, or null.</summary>
         public string DragonId;
         public string NodeId;
@@ -55,6 +63,27 @@ namespace Dravio.Domain.State
         internal static bool Handles(string endpoint) =>
             endpoint is StartEndpoint or CancelEndpoint or ClaimEndpoint or QueueEndpoint or UnqueueEndpoint;
         internal static EvolutionNode Of(string id) => id == null ? null : Array.Find(Nodes, n => n.Id == id);
+
+        internal static EvolutionTier TierOf(string id) => Tiers[Of(id).Tier - 1];
+        /// <summary>How many times a dragon has evolved.</summary>
+        internal static int Steps(DragonState d) => Of(d.Form)?.Tier ?? 0;
+
+        /// <summary>Percent a form adds to the body, with the forms before it.</summary>
+        internal static (int hp, int atk, int def) Bonus(string form)
+        {
+            var (hp, atk, def) = (0, 0, 0);
+            for (var node = Of(form); node != null; node = Of(node.From))
+                (hp, atk, def) = (hp + node.Hp, atk + node.Atk, def + node.Def);
+            return (hp, atk, def);
+        }
+
+        /// <summary>Moves the price of a form: -2 halves take it, 1 gives half of it back.</summary>
+        static void Move(IslandState s, string form, int halves)
+        {
+            var tier = TierOf(form);
+            foreach (var (id, amount) in new[] { ("food", tier.Food), ("gold", tier.Gold), ("crystal", tier.Crystal) })
+                if (amount != 0) s.Balances[id] = s.Balance(id) + amount / 2 * halves;
+        }
 
         internal bool IsDefault(IslandState s) =>
             DragonId == null && !HasQueue && !s.Dragons.Exists(d => d.Form != null) && !s.Preserved.Exists(d => d.Form != null);
@@ -86,19 +115,20 @@ namespace Dravio.Domain.State
                 case ClaimEndpoint:
                     if (Ready.Remove(d.Id, out string reached))
                     {
-                        Give(s, d, reached);
+                        Give(s, d, reached, now);
                         return null;
                     }
                     if (DragonId != d.Id) return "TARGET_INVALID";
                     if (EndAt > now) return "NOT_READY";
-                    Give(s, d, NodeId);
+                    Give(s, d, NodeId, now);
                     break;
                 default:
                     if (Ready.ContainsKey(d.Id)) return "JOB_FINISHED";
                     if (DragonId != d.Id) return "TARGET_INVALID";
                     if (EndAt <= now) return "JOB_FINISHED";
-                    s.Balances["food"] = s.Balance("food") + Food / 2;
-                    s.Balances["gold"] = s.Balance("gold") + Gold / 2;
+                    Move(s, NodeId, 1);
+                    var paid = TierOf(NodeId);
+                    s.History.Refund(now, EconomyHistory.Evolve, NodeId, 0, new[] { ("food", paid.Food / 2L), ("gold", paid.Gold / 2L), ("crystal", paid.Crystal / 2L) });
                     d.Evolving = false;
                     break;
             }
@@ -107,9 +137,10 @@ namespace Dravio.Domain.State
             return null;
         }
 
-        static void Give(IslandState s, DragonState d, string node)
+        static void Give(IslandState s, DragonState d, string node, long now)
         {
             d.Form = node;
+            s.Memories.Evolve(d, now);
             s.Evolution.Reached.Add(node);
             d.Evolving = false;
             d.NextXp = DemoBattleXp.Plan(d, 0).next; // a dragon at its cap can learn again
@@ -126,31 +157,35 @@ namespace Dravio.Domain.State
         void Begin(DragonState d, string node, long now)
         {
             d.Evolving = true;
-            (DragonId, NodeId, EndAt) = (d.Id, node, now + Seconds);
+            (DragonId, NodeId, EndAt) = (d.Id, node, now + TierOf(node).Seconds);
         }
 
         /// <summary>Checks everything and takes the price. A dragon that is only put in line may be busy now.</summary>
         string Pay(IslandState s, DragonState d, string payload, out EvolutionNode node, bool line = false)
         {
             node = payload != null && payload.StartsWith("node=", StringComparison.Ordinal) ? Of(payload.Substring(5)) : null;
-            if (node == null || node.SpeciesId != d.SpeciesId || d.Form != null) return "TARGET_INVALID";
-            if (s.Account.HqLevel < Hq) return "HQ_LOCKED";
+            if (node == null || node.SpeciesId != d.SpeciesId || d.Form != node.From) return "TARGET_INVALID";
+            if (node.Tier > 1 && !SecondEnabled) return "FEATURE_LOCKED";
+            var tier = TierOf(node.Id);
+            if (s.Account.HqLevel < tier.Hq) return "HQ_LOCKED";
             if (!Fits(d, node)) return "NOT_READY";
             if (!line && (DragonId != null || Orders.Count != 0) || Orders.Exists(o => o.DragonId == d.Id)) return "BUSY";
             if (!line && d.Task != null || d.Evolving) return "DRAGON_BUSY";
-            if (s.Balance("food") < Food || s.Balance("gold") < Gold) return "INSUFFICIENT";
-            s.Balances["food"] = s.Balance("food") - Food;
-            s.Balances["gold"] = s.Balance("gold") - Gold;
+            if (s.Balance("food") < tier.Food || s.Balance("gold") < tier.Gold || s.Balance("crystal") < tier.Crystal) return "INSUFFICIENT";
+            Move(s, node.Id, -2);
             return null;
         }
 
-        static bool Fits(DragonState d, EvolutionNode node) =>
-            d.Level >= Level && d.Age != AgeStage.Baby && d.Growth != null && Genome.Of(d, node.Locus) >= node.Least;
+        static bool Fits(DragonState d, EvolutionNode node)
+        {
+            var tier = TierOf(node.Id);
+            return d.Level >= tier.Level && d.Age >= tier.Age && d.Growth != null && (node.Locus == null || Genome.Of(d, node.Locus) >= node.Least) &&
+                (tier.Skill == 0 || d.Skills.Exists(k => k.Level >= tier.Skill));
+        }
 
         void Drop(IslandState s, int place)
         {
-            s.Balances["food"] = s.Balance("food") + Food;
-            s.Balances["gold"] = s.Balance("gold") + Gold;
+            Move(s, Orders[place].NodeId, 2);
             Orders.RemoveAt(place);
         }
 
@@ -175,7 +210,7 @@ namespace Dravio.Domain.State
             {
                 var o = Orders[i];
                 var d = s.Dragon(o.DragonId);
-                if (d == null || d.Form != null || !Fits(d, Of(o.NodeId)))
+                if (d == null || d.Form != Of(o.NodeId).From || !Fits(d, Of(o.NodeId)))
                 {
                     Drop(s, i);
                     changed = true;
@@ -212,7 +247,13 @@ namespace Dravio.Domain.State
             }
             var busy = DragonId == null ? null : s.Dragon(DragonId);
             IslandSnapshotCodec.Check(DragonId == null ? NodeId == null && EndAt == 0
-                : busy != null && busy.Evolving && busy.Form == null && EndAt > 0 && Of(NodeId)?.SpeciesId == busy.SpeciesId);
+                : busy != null && busy.Evolving && EndAt > 0 && Follows(NodeId, busy));
+        }
+
+        static bool Follows(string id, DragonState d)
+        {
+            var node = Of(id);
+            return node != null && node.SpeciesId == d.SpeciesId && node.From == d.Form;
         }
 
         internal void CheckQueue(IslandState s)
@@ -223,7 +264,7 @@ namespace Dravio.Domain.State
             foreach (var (id, node) in Ready)
             {
                 var d = s.Dragon(id);
-                IslandSnapshotCodec.Check(d != null && d.Evolving && d.Form == null && id != DragonId && Of(node)?.SpeciesId == d.SpeciesId);
+                IslandSnapshotCodec.Check(d != null && d.Evolving && id != DragonId && Follows(node, d));
             }
         }
     }

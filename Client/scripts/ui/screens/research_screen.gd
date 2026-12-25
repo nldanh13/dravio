@@ -129,15 +129,21 @@ func _slot(slot: ResearchState.Slot, index: int, state: IslandState) -> Control:
 			content.add_child(UiKit.glyph_button("bolt", "ui.bag.tab.speedup", Router.open.bind("bag", {"job": job.id})))
 	if not slot.queued_id.is_empty():
 		var key: String = "ui.research.slot_next" if not slot.tech_id.is_empty() else "ui.research.slot_blocked"
+		var source: Button = null
 		var waiting: String = I18n.t(key, {"name": ResearchRules.name_of(slot.queued_id), "n": str(slot.queued_level)})
 		if slot.tech_id.is_empty():
-			var short: String = BuildRules.missing_text(ResearchCatalog.p2().tech(slot.queued_id).levels[slot.queued_level - 1].cost, state)
+			var cost: Dictionary[String, int] = ResearchCatalog.p2().tech(slot.queued_id).levels[slot.queued_level - 1].cost
+			var short: String = BuildRules.missing_text(cost, state)
 			if not short.is_empty():
+				source = UiKit.flexible(ShortageView.button(cost, self), 240)
+				source.size_flags_horizontal = Control.SIZE_FILL
 				waiting = "%s · %s" % [ResearchRules.name_of(slot.queued_id), short]
 		var next: Label = UiKit.trimmed(UiKit.label(waiting, "SoftLabel"), 100)
 		next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		# Chữ to thì việc kế nằm dưới việc đang chạy, để tên cả hai còn đọc được.
 		(content if running == null or Settings.text_scale <= 1.2 else running as Control).add_child(next)
+		if source != null:
+			content.add_child(source)
 		content.add_child(_small(I18n.t("ui.research.unqueue"), Session.send.bind(ResearchRules.UNQUEUE, "", "slot=%d" % index)))
 	elif not finish:
 		content.add_child(_small(I18n.t("ui.btn.cancel"), _ask_cancel.bind(index)))
@@ -231,7 +237,8 @@ func _detail(side: VBoxContainer, state: IslandState, tech: ResearchCatalog.Tech
 		var shown: int = plan.level if plan.level > 0 else tech.levels.size()
 		var now: String = ResearchRules.effect_text(effect.stat, effect.values[shown - 2] if shown > 1 else 0)
 		var after: String = ResearchRules.effect_text(effect.stat, effect.values[shown - 1])
-		var line: HBoxContainer = UiKit.row()
+		# Chữ to thì con số nằm dưới tên, để tên không bị bẻ thành từng vần.
+		var line: BoxContainer = UiKit.row() if Settings.text_scale <= 1.2 else UiKit.column(0) as BoxContainer
 		line.add_child(UiKit.paragraph(I18n.t("ui.research.stat." + effect.stat), "SoftLabel"))
 		line.add_child(UiKit.label(after if plan.level == 0 else "%s → %s" % [now, after], "NumberLabel"))
 		info.add_child(line)
@@ -258,8 +265,11 @@ func _detail(side: VBoxContainer, state: IslandState, tech: ResearchCatalog.Tech
 		side.add_child(UiKit.centred(plan.block if not plan.block.is_empty() else BuildRules.missing_text(level.cost, state), "ErrorLabel"))
 	elif plan.queue:
 		side.add_child(UiKit.centred(I18n.t("ui.research.queue_note"), "SoftLabel"))
+	if plan.block.is_empty() and not payable:
+		side.add_child(ShortageView.button(level.cost, self))
+		return
 	var act: Button = UiKit.button(I18n.t("ui.research.queue" if plan.queue else "ui.research.open"), _go.bind(tech), "PrimaryButton")
-	act.disabled = not plan.block.is_empty() or not payable
+	act.disabled = not plan.block.is_empty()
 	side.add_child(act)
 
 

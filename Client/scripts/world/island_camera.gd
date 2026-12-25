@@ -16,6 +16,9 @@ const YAW: float = -45.0
 const NEAR_DISTANCE: float = 28.0
 const START_DISTANCE: float = 52.0
 const FAR_DISTANCE: float = 110.0
+## Xa hơn mốc đầu là đang nhìn cả đảo, gần hơn mốc sau mới thôi; hai mốc khác nhau để không đổi qua lại (UX10 §2).
+const OVERVIEW_FROM: float = 84.0
+const OVERVIEW_UNTIL: float = 74.0
 const TAP_SLOP: float = 17.0
 const WHEEL_STEP: float = 0.88
 const REACH: float = 18.0
@@ -55,6 +58,7 @@ var _passed: Array[RID] = []
 var _pinched: bool = false
 var _focus: Vector3 = CENTER
 var _distance: float = START_DISTANCE
+var _overview: bool = false
 var _fingers: Dictionary[int, Vector2] = {}
 var _start: Vector2
 var _dragging: bool = false
@@ -83,6 +87,11 @@ func fit(grid: int) -> void:
 
 func distance() -> float:
 	return _distance
+
+
+## Đang nhìn cả đảo: rồng quá nhỏ để chạm, cú chạm thuộc về công trình và nền.
+func is_overview() -> bool:
+	return _overview
 
 
 ## Góc nhìn để lần sau mở lại: x, z của tâm và khoảng cách.
@@ -284,6 +293,9 @@ func _on_drag(drag: InputEventScreenDrag) -> void:
 
 
 func _zoom(factor: float, screen: Vector2) -> void:
+	# Lăn chuột và thu phóng trên bàn rê không qua _on_touch để ngắt đà cũ.
+	if _glide != null:
+		_glide.kill()
 	_forget_taps()
 	var before: Vector3 = ground_at(screen)
 	_set_view(_focus, _distance * factor)
@@ -325,7 +337,13 @@ func _target_at(screen: Vector2, passed: Array[RID] = []) -> WorldTarget:
 	var from: Vector3 = project_ray_origin(screen)
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(
 		PhysicsRayQueryParameters3D.create(from, from + project_ray_normal(screen) * far, WorldTarget.LAYER, passed))
-	return hit["collider"] as WorldTarget if not hit.is_empty() else null
+	var found: WorldTarget = hit["collider"] as WorldTarget if not hit.is_empty() else null
+	var small: bool = _overview and found != null and found.kind == WorldTarget.Kind.DRAGON
+	if found == null or not small and found.kind != WorldTarget.Kind.LEADER:
+		return found
+	# Thủ lĩnh đi lại khắp nơi nên nhường cú chạm cho công trình hay rồng ở sau lưng; nhìn cả đảo thì rồng cũng vậy.
+	var behind: WorldTarget = _target_at(screen, passed + ([found.get_rid()] as Array[RID]))
+	return behind if behind != null or _overview else found
 
 
 ## Mức gần hơn kế tiếp khi chạm đúp: cả đảo, một khu, sát mặt đất; đang sát thì lùi ra cả đảo.
@@ -348,6 +366,7 @@ func _clamp_focus(point: Vector3) -> Vector3:
 func _set_view(focus: Vector3, new_distance: float) -> void:
 	_focus = _clamp_focus(focus)
 	_distance = clampf(new_distance, NEAR_DISTANCE, _widest)
+	_overview = _distance > (OVERVIEW_UNTIL if _overview else OVERVIEW_FROM)
 	_apply()
 	moved.emit()
 

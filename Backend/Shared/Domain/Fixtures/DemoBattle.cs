@@ -180,13 +180,10 @@ namespace Dravio.Domain.Fixtures
             else
             {
                 // D08-Detail §4.1: the form is part of the body, so it comes before gear.
-                var form = Evolution.Of(d.Form);
-                if (form != null)
-                {
-                    u.Max += u.Max * form.Hp / 100;
-                    u.Power += u.Power * form.Atk / 100;
-                    u.Armor += u.Armor * form.Def / 100;
-                }
+                var form = Evolution.Bonus(d.Form);
+                u.Max += u.Max * form.hp / 100;
+                u.Power += u.Power * form.atk / 100;
+                u.Armor += u.Armor * form.def / 100;
                 // D13 §5. Add a worn item's flat bonus once, after age and before
                 // skill multipliers. Stored presets, tools and movement speed do
                 // not modify a unit's attack rate or its combat stats here.

@@ -31,7 +31,7 @@ function freePort() {
 }
 
 // Tính năng sau P1 đã có màn hình trong client. features: [] cho đúng bản P1.
-export const FEATURES = ['research', 'expeditions', 'survival', 'decorations', 'genetics', 'story', 'evolution', 'achievements', 'events', 'forge', 'scrolls', 'weekly', 'festivals', 'layouts', 'mastery', 'statuses'];
+export const FEATURES = ['research', 'expeditions', 'survival', 'decorations', 'genetics', 'story', 'evolution', 'achievements', 'events', 'forge', 'scrolls', 'weekly', 'festivals', 'layouts', 'mastery', 'statuses', 'evolution_e2', 'history', 'skill_sets', 'memories'];
 
 export async function startServer(saveDirectory, { executable = islandServer, features = FEATURES } = {}) {
   if (!existsSync(executable)) throw Error('Chưa có máy chủ đảo. Chạy: dotnet build -c Release Backend/IslandServer');

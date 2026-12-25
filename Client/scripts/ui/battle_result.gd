@@ -45,10 +45,12 @@ func rebuild() -> void:
 	var time: String = I18n.t("ui.result.time", {"t": BattleScreen.clock(_battle.seconds)})
 	content.add_child(UiKit.label(time if _battle.win else time + "  ·  " + PveRules.loss_left(_battle), "SoftLabel" if _battle.win else "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	var detail: VBoxContainer = UiKit.column(12)
+	_reacted(detail)
 	_summary(detail)
 	if not _archived and MasteryRules.is_open(Session.state):
 		_learned(detail)
-	_reacted(detail)
+	if not _archived:
+		_opened(detail)
 	detail.add_child(UiKit.panel("CardPanel", _table()))
 	var scroll: ScrollContainer = UiKit.scroll(detail)
 	content.add_child(scroll)
@@ -102,16 +104,43 @@ func _learned(content: VBoxContainer) -> void:
 			return
 
 
-## Các phản ứng nguyên tố đội mình đã tạo; trận cũ chưa có thì không hiện gì.
+## Lên cấp mà mở thêm ô kỹ năng thì nói ngay, vì ô trống không tự lộ ra ngoài hồ sơ rồng.
+func _opened(content: VBoxContainer) -> void:
+	for id: String in _battle.team:
+		var progress: BattleState.DragonProgress = _battle.progress.get(id)
+		var dragon: DragonState = Session.state.dragon(id)
+		if progress == null or dragon == null:
+			continue
+		var slots: int = SkillRules.slots_at(progress.level_after)
+		if slots > SkillRules.slots_at(progress.level_before):
+			content.add_child(UiKit.centred(I18n.t("ui.result.slot_open", {"name": dragon.display_name(I18n.locale), "n": str(slots)}), "NumberLabel"))
+
+
+## Các phản ứng nguyên tố đội mình đã tạo, ngay dưới Thắng/Thua để thấy cách xếp đội đã có tác dụng; không có thì không hiện gì.
 func _reacted(content: VBoxContainer) -> void:
-	var parts: PackedStringArray = []
 	var played: Dictionary[String, int] = StatusRules.played(_battle)
+	if played.is_empty():
+		return
+	var flow: HFlowContainer = HFlowContainer.new()
+	flow.alignment = FlowContainer.ALIGNMENT_CENTER
+	flow.add_theme_constant_override("h_separation", 28)
 	for id: String in played:
-		parts.append("%s ×%d" % [StatusRules.title(id), played[id]])
-	if not parts.is_empty():
-		var line: Label = UiKit.paragraph(I18n.t("ui.status.played", {"list": " · ".join(parts)}), "SoftLabel", 780)
-		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		content.add_child(line)
+		var row: Dictionary = StatusRules.reaction(id)
+		var group: HBoxContainer = UiKit.row(6)
+		for element: String in [StatusRules.source(str(row["status"])), str(row["element"])] as Array[String]:
+			group.add_child(UiKit.image(Art.element(element), 36))
+		group.add_child(UiKit.label("%s ×%d" % [StatusRules.title(id), played[id]], "NumberLabel"))
+		for dragon: String in StatusRules.triggers(_battle, id):
+			if _battle.portraits.has(dragon):
+				group.add_child(UiKit.image(Art.species(_battle.portraits[dragon].species_id), 40))
+		flow.add_child(group)
+	var card: PanelContainer = UiKit.panel("CardPanel", flow)
+	card.accessibility_name = I18n.t("ui.status.played", {"list": " · ".join(played.keys().map(StatusRules.title))})
+	content.add_child(card)
+	if _archived:
+		return
+	AudioManager.play(AudioManager.Cue.REACTION)
+	Juice.flash(card)
 
 
 ## Trứng là món lớn nên nói rõ nó nằm ở đâu: kho trứng, hay hộp thư khi kho đã đầy.

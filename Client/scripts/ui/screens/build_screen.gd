@@ -117,8 +117,12 @@ func _piece(kind: Catalog.DecorKind, state: IslandState) -> Control:
 		var cost: HBoxContainer = UiKit.amounts({"gold": kind.gold}, state)
 		cost.alignment = BoxContainer.ALIGNMENT_CENTER
 		content.add_child(cost)
-	var node: Button = UiKit.cell(content, decoration_chosen.emit.bind(kind))
-	node.disabled = not error.is_empty()
+	var node: Button
+	if error == "INSUFFICIENT":
+		node = UiKit.cell(content, Router.open.bind("shortage", {"cost": {"gold": kind.gold} as Dictionary[String, int]}))
+	else:
+		node = UiKit.cell(content, decoration_chosen.emit.bind(kind))
+		node.disabled = not error.is_empty()
 	node.accessibility_name = DecorRules.name_of(kind.id)
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return node
@@ -140,7 +144,10 @@ func _card(def: Catalog.Building, error: String, state: IslandState) -> Control:
 	info.add_child(title)
 	var action: Button = UiKit.button(I18n.t("ui.catalog.build"), chosen.emit.bind(def))
 	action.disabled = not error.is_empty()
-	if BuildRules.can_queue_new(def, state):
+	if error == "INSUFFICIENT":
+		action.free()
+		action = ShortageView.button(def.build_cost(owned))
+	elif BuildRules.can_queue_new(def, state):
 		action.text = I18n.t("ui.queue.add")
 	match error:
 		"MAX_OWNED":
@@ -152,6 +159,7 @@ func _card(def: Catalog.Building, error: String, state: IslandState) -> Control:
 		_:
 			var cost: Dictionary[String, int] = def.build_cost(owned)
 			info.add_child(UiKit.label(I18n.t("ui.catalog.free"), "NumberLabel") if cost.is_empty() else _costs(cost, state))
+			info.add_child(UiKit.label(BuildRules.time_text(def, state), "SoftLabel"))
 			if error == "NO_BUILDER":
 				info.add_child(UiKit.paragraph(I18n.error_text(error), "ErrorLabel"))
 	var card: PanelContainer = _finish(content, info, action)

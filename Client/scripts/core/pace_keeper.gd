@@ -39,6 +39,8 @@ func _ready() -> void:
 	add_child(timer)
 	timer.start()
 	Settings.changed.connect(_apply)
+	# Sau một màn lớn đảo không vẽ, nên nhịp lúc đó không nói lên máy có dư sức hay không.
+	Router.changed.connect(_restart)
 	_apply()
 
 
@@ -87,6 +89,10 @@ func _apply() -> void:
 	Engine.max_fps = frames_per_second()
 	_sun.shadow_enabled = chosen != LOW and not Gpu.is_software()
 	view.msaa_3d = Viewport.MSAA_DISABLED if chosen == LOW or Gpu.is_software() else Viewport.MSAA_2X if chosen == MEDIUM else Viewport.MSAA_4X
+	# Nhìn từ xa thì bóng chỉ còn vài điểm ảnh, nên máy tầm trung thôi vẽ để bớt gần một nửa lượt vẽ.
+	_sun.directional_shadow_max_distance = 90.0 if chosen == MEDIUM else 130.0
+	# Máy yếu đổi sang lưới ít mặt sớm hơn. Cao hơn mức này thì mắt rồng bắt đầu méo.
+	view.mesh_lod_threshold = 3.0 if chosen == LOW else 1.0
 	RenderingServer.directional_shadow_atlas_set_size(4096 if chosen == HIGH else 2048, true)
 	_step = 0
 	_calm = 0
@@ -111,7 +117,7 @@ func _measure() -> void:
 	var drawn: int = Engine.get_frames_drawn() - _frames
 	_restart()
 	# Lượt vừa bị ngắt giữa chừng thì không nói lên điều gì.
-	if not Settings.auto_performance or _applied[0] == LOW or seconds < WINDOW * 0.8 or seconds > WINDOW * 1.5:
+	if get_viewport().disable_3d or not Settings.auto_performance or _applied[0] == LOW or seconds < WINDOW * 0.8 or seconds > WINDOW * 1.5:
 		return
 	var ratio: float = drawn / seconds / minf(frames_per_second(), _screen_rate())
 	_calm = _calm + 1 if ratio >= EASY else 0

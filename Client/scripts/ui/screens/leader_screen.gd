@@ -8,6 +8,8 @@ const ICONS: Dictionary[String, String] = {
 }
 
 var _tab: String = "profile"
+## Nhóm đang lọc ở tab Lịch sử, rỗng là tất cả.
+var _group: String = ""
 
 
 func _init() -> void:
@@ -31,6 +33,9 @@ func _render(state: IslandState) -> void:
 	if FestivalRules.is_open(state):
 		tabs.append("showcase")
 		captions.append(I18n.t("ui.leader.tab.showcase"))
+	if state.history_enabled:
+		tabs.append("history")
+		captions.append(I18n.t("ui.leader.tab.history"))
 	var head: HBoxContainer = UiKit.tabs(tabs, captions, _tab, _select, 200)
 	body.add_child(head)
 	if _tab == "achievements" and not state.achievements_enabled:
@@ -41,6 +46,7 @@ func _render(state: IslandState) -> void:
 		"achievements": _achievements(state)
 		"titles": _titles(state)
 		"showcase": _showcase(state)
+		"history": _history(state)
 		_: _profile(state)
 
 
@@ -234,3 +240,42 @@ func _titles(state: IslandState) -> void:
 		cell.accessibility_name = AchievementRules.title_of(id)
 		grid.add_child(cell)
 	body.add_child(keep_scroll("titles", grid))
+
+
+func _history(state: IslandState) -> void:
+	if state.history.is_empty():
+		body.add_child(UiKit.empty(UiKit.image(Art.hud("quests"), 120), I18n.t("ui.leader.history_empty")))
+		return
+	var groups: Array[String] = HistoryRules.groups(state)
+	if not groups.has(_group):
+		_group = ""
+	if groups.size() > 1:
+		var ids: Array[String] = [""]
+		var captions: PackedStringArray = [I18n.t("ui.history.all")]
+		for group: String in groups:
+			ids.append(group)
+			captions.append(I18n.t("ui.history.group." + group))
+		body.add_child(UiKit.tabs(ids, captions, _group, _filter, 170))
+	var list: VBoxContainer = UiKit.column(8)
+	for item: RefundRecord in HistoryRules.shown(state, _group):
+		list.add_child(_refund(item))
+	list.add_child(UiKit.centred(I18n.t("ui.history.note"), "SoftLabel"))
+	body.add_child(keep_scroll("history" + _group, list))
+
+
+func _filter(group: String) -> void:
+	_group = group
+	render()
+
+
+func _refund(item: RefundRecord) -> Control:
+	var line: HBoxContainer = UiKit.row(18)
+	line.custom_minimum_size.y = 72
+	var info: VBoxContainer = UiKit.column(2)
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_child(UiKit.trimmed(UiKit.label(HistoryRules.title(item), "HeadingLabel")))
+	info.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.history.ago", {"t": I18n.ago(Session.server_now() - item.at)}), "SoftLabel")))
+	line.add_child(info)
+	line.add_child(UiKit.amounts(item.amounts))
+	return UiKit.panel("CardPanel", line)
