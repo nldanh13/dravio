@@ -28,6 +28,14 @@
 - Lệnh bị từ chối thì dòng báo có kèm nút mở đúng màn: hết ô ấp hoặc đầy kho trứng thì mở Ấp trứng, hết thợ thì mở Hàng chờ xây, cần nâng Nhà chính thì mở Tiến trình, rồng mệt hoặc đàn đầy thì mở danh sách rồng, màn chưa mở thì mở PvE. Đang vẽ đường hoặc sửa bố cục thì không hiện nút, vì rời đi là mất phần đang làm. Lỗi nào có nhiều chỗ để gỡ thì vẫn chỉ báo chữ.
 - Rời đảo đúng lúc trời đổi buổi mà còn mở màn con thì không còn lỗi kịch bản (bot tìm ra).
 
+## 25/12/2026 · Thẻ công trình gọn hơn, nhận thưởng nhanh hơn
+
+- Thẻ công trình trên đảo chia rõ hai phần: tình trạng, giá và thời gian ở giữa, mọi nút bấm ở bên phải, nút dời chỗ nằm dưới hình. Thẻ rồng cũng xếp như vậy.
+- "Việc cần làm" có nút nhận hết thưởng nhiệm vụ ngay tại chỗ, không phải vào từng tab.
+- Nhận quà lúc đang mở cửa sổ thì quà hiện ở thanh tiêu đề, không còn che dòng đang đọc. Bảng mừng lên cấp cũng không bị che nữa.
+- Hồ sơ rồng thấy đủ sáu chỉ số. Nút chuyển vào Khu bảo tồn dời vào hộp "Khác".
+- Chữ nhỏ ở ô kỹ năng, trứng và túi đồ to hơn. Tên công trình không còn hiện mờ dưới thanh tài nguyên.
+
 ## 25/12/2026 · Chạm nút khóa thì nút biết trả lời
 
 - Chạm một nút đang khóa thì nút lắc ngang kèm tiếng từ chối, và câu lý do màu đỏ gần đó nảy lên. Trước đây chạm vào không có gì xảy ra. Vuốt để cuộn ngang qua nút khóa thì không lắc. Bật Giảm chuyển động thì chỉ còn tiếng.
