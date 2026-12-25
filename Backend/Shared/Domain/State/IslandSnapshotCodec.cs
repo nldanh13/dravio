@@ -19,7 +19,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte TurnsVersion = 41, MemoriesVersion = 40, SkillSetsVersion = 39, HistoryVersion = 38, SecondFormsVersion = 37, StatusesVersion = 36, MasteryVersion = 35, StatsVersion = 34, FavoritesVersion = 33, FormsVersion = 32, LayoutsVersion = 31, RuinsVersion = 30, OutfitVersion = 29, HolidayVersion = 28, FestivalVersion = 27, GrowthVersion = 26, WeeklyVersion = 25, ScrollsVersion = 24, ForgeVersion = 23, EventsVersion = 22, AchievementsVersion = 21, EvolutionQueueVersion = 20, EvolutionVersion = 19, StoryVersion = 18, GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
+        const byte HeritageVersion = 42, TurnsVersion = 41, MemoriesVersion = 40, SkillSetsVersion = 39, HistoryVersion = 38, SecondFormsVersion = 37, StatusesVersion = 36, MasteryVersion = 35, StatsVersion = 34, FavoritesVersion = 33, FormsVersion = 32, LayoutsVersion = 31, RuinsVersion = 30, OutfitVersion = 29, HolidayVersion = 28, FestivalVersion = 27, GrowthVersion = 26, WeeklyVersion = 25, ScrollsVersion = 24, ForgeVersion = 23, EventsVersion = 22, AchievementsVersion = 21, EvolutionQueueVersion = 20, EvolutionVersion = 19, StoryVersion = 18, GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
         const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
@@ -32,6 +32,7 @@ namespace Dravio.Domain.State
         int _remaining = 1000000; // total entries, including nested collections
         internal bool Reading => _in != null;
         internal bool HasGenome => _version >= GenomeVersion;
+        internal bool HasHeritage => _version >= HeritageVersion;
 
         IslandSnapshotCodec(BinaryReader reader, BinaryWriter writer, bool view, byte version)
         {
@@ -61,7 +62,8 @@ namespace Dravio.Domain.State
             byte version = kind == State ? StateVersion : Original;
             if (item is IslandState island)
             {
-                if (island.Decor.Turns.Count != 0 || island.Layouts.HasTurns) version = TurnsVersion;
+                if (DemoInheritance.HasProofs(island) || view && island.Evolution.ThirdEnabled) version = HeritageVersion;
+                else if (island.Decor.Turns.Count != 0 || island.Layouts.HasTurns) version = TurnsVersion;
                 else if (!island.Memories.IsEmpty || view && island.Memories.Enabled) version = MemoriesVersion;
                 else if (island.SkillSets.Items.Count != 0 || view && island.SkillSets.Enabled) version = SkillSetsVersion;
                 else if (island.History.Items.Count != 0 || view && island.History.Enabled) version = HistoryVersion;
@@ -121,7 +123,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= TurnsVersion && (view || version is not (SecondFormsVersion or StatusesVersion or StatsVersion or StoryVersion or AchievementsVersion or EventsVersion or ScrollsVersion or WeeklyVersion)));
+            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= HeritageVersion && (view || version is not (SecondFormsVersion or StatusesVersion or StatsVersion or StoryVersion or AchievementsVersion or EventsVersion or ScrollsVersion or WeeklyVersion)));
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -494,6 +496,14 @@ namespace Dravio.Domain.State
                 foreach (var (_, plan) in s.Layouts.Plans.OrderBy(slot => slot.Key, StringComparer.Ordinal))
                     Map(plan.Turns, (ref int angle) => Field(ref angle));
                 s.Layouts.Check();
+            }
+            // The proof itself is saved with each egg and dragon. The player only hears which dragons qualify.
+            if (_view && _version >= HeritageVersion)
+            {
+                s.Evolution.ThirdEnabled = Flag(s.Evolution.ThirdEnabled);
+                var heirs = Reading ? s.Evolution.Heirs : Evolution.HeirsOf(s);
+                Set(heirs);
+                foreach (string id in heirs) Check(s.AnyDragon(id) != null);
             }
         }
 
@@ -1111,7 +1121,7 @@ namespace Dravio.Domain.State
 
     internal sealed partial class DemoInheritance
     {
-        DemoInheritance(string species, string rarity, string element, string[] extras, string[] ancestors, int a, int b, int[] potential = null)
+        DemoInheritance(string species, string rarity, string element, string[] extras, string[] ancestors, int a, int b, int[] potential = null, int proof = 0, bool ancient = false)
         {
             SpeciesId = species;
             Rarity = rarity;
@@ -1121,6 +1131,14 @@ namespace Dravio.Domain.State
             fromA = a;
             fromB = b;
             Potential = potential;
+            Proof = proof;
+            Ancient = ancient;
+        }
+
+        internal static bool HasProofs(IslandState s)
+        {
+            static bool Has(DemoInheritance birth) => birth != null && (birth.Proof != 0 || birth.Ancient);
+            return s.Dragons.Exists(d => Has(d.Inheritance)) || s.Preserved.Exists(d => Has(d.Inheritance)) || s.Eggs.Exists(e => Has(e.Inheritance)) || s.Jobs.Exists(j => Has(j.Inheritance));
         }
 
         internal static void Transfer(IslandSnapshotCodec archive, ref DemoInheritance birth)
@@ -1143,7 +1161,15 @@ namespace Dravio.Domain.State
                     IslandSnapshotCodec.Check(potential[i] >= 0 && potential[i] <= 10);
                 }
             }
-            if (archive.Reading) birth = new DemoInheritance(species, rarity, element, extras, ancestors, a, b, potential);
+            int proof = birth?.Proof ?? 0;
+            bool ancient = birth?.Ancient ?? false;
+            if (archive.HasHeritage)
+            {
+                proof = archive.Int(proof);
+                ancient = archive.Flag(ancient);
+                IslandSnapshotCodec.Check(proof >= 0 && proof <= 2);
+            }
+            if (archive.Reading) birth = new DemoInheritance(species, rarity, element, extras, ancestors, a, b, potential, proof, ancient);
         }
     }
 }

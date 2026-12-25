@@ -103,6 +103,8 @@ static func _later(out: Array[Unlock], level: int, state: IslandState) -> void:
 		out.append(Unlock.new("dragons", I18n.t("ui.progress.u.evolution")))
 	if state.second_forms_enabled and EvolutionRules.min_hq(2) == level:
 		out.append(Unlock.new("dragons", I18n.t("ui.progress.u.evolution_two")))
+	if state.third_forms_enabled and EvolutionRules.min_hq(3) == level:
+		out.append(Unlock.new("dragons", I18n.t("ui.progress.u.evolution_three")))
 	if LayoutRules.is_open(state) and Catalog.p1().layout_hq.has(level):
 		out.append(Unlock.new("build", I18n.t("ui.progress.u.layout")))
 	_count(out, "bag", "ui.progress.u.recipes", Catalog.p1().recipes.filter(func(recipe: Catalog.Recipe) -> bool:
