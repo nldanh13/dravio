@@ -38,6 +38,8 @@ var _show_stamp: String = ""
 var _guest: StoryGuest = StoryGuest.new(_paths, _people)
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
+var _card_target: WorldTarget
+var _card_seen: bool = false
 var _tutorial: TutorialPanel = TutorialPanel.new()
 var _notice: Notice = Notice.new()
 var _gains: GainCards = GainCards.new()
@@ -476,6 +478,9 @@ func _sync_dragons(state: IslandState) -> void:
 		view.refresh(dragon, mood, job, post)
 		_dragons[dragon.id] = view
 		_objects.add_child(view)
+	# Khi lớn lên, rồng được thay vùng chạm.
+	if is_instance_valid(_card_target) and _card_target.kind == WorldTarget.Kind.DRAGON and _dragons.has(_card_target.id):
+		_card_target = _dragons[_card_target.id].target()
 	_people.refresh(state, moved)
 	if state.account.tutorial_done:
 		_nursery.refresh(state)
@@ -498,6 +503,38 @@ func _fit_labels() -> void:
 			var half := view.label_half_size / unit
 			show_name = not _hud.covers(point, half) and not _card.covers_label(Rect2(point - half, half * 2.0))
 		view.set_label_visible(show_name)
+
+
+## S20 §6. Khi đến từ Nhiệm vụ, thẻ có thể mở trước khi camera tới công trình.
+func _track_card(target: WorldTarget) -> void:
+	if not _card.visible:
+		return
+	# Đợi cả hai ngón cập nhật xong để không đóng thẻ theo một góc nhìn trung gian.
+	if not _camera.moved.is_connected(_follow_card):
+		_camera.moved.connect(_follow_card, CONNECT_DEFERRED)
+	_card_target = target
+	_card_seen = _target_in_frame()
+
+
+func _target_in_frame() -> bool:
+	if _camera.is_position_in_frustum(_card_target.global_position):
+		return true
+	# Tâm đã qua mép nhưng vẫn có thể thấy một phần vật. Dùng cầu bao vùng chạm.
+	var shape := _card_target.get_child(0) as CollisionShape3D
+	var radius := (shape.shape as BoxShape3D).size.length() * 0.5
+	for plane: Plane in _camera.get_frustum():
+		if plane.distance_to(shape.global_position) > radius:
+			return false
+	return true
+
+
+func _follow_card() -> void:
+	if not _card.visible or not is_instance_valid(_card_target) or not _card.sending.is_empty():
+		return
+	if _target_in_frame():
+		_card_seen = true
+	elif _card_seen:
+		_card.close()
 
 
 func _on_camera_moved() -> void:
@@ -644,9 +681,11 @@ func _on_target(target: WorldTarget) -> void:
 		WorldTarget.Kind.OBSTACLE:
 			_hud.set_bottom_visible(false)
 			_card.show_obstacle(target.id)
+			_track_card(target)
 		WorldTarget.Kind.DECOR:
 			_hud.set_bottom_visible(false)
 			_card.show_decoration(target.id)
+			_track_card(target)
 		WorldTarget.Kind.DRAGON:
 			_hud.set_bottom_visible(false)
 			var dragon: DragonState = Session.state.dragon(target.id)
@@ -655,6 +694,7 @@ func _on_target(target: WorldTarget) -> void:
 			else:
 				AudioManager.play_dragon(dragon.species_id, dragon.age)
 			_card.show_dragon(target.id)
+			_track_card(target)
 
 
 ## Thắp sáng nơi nhận được con rồng đang giao việc, hoặc trả đảo về như cũ.
@@ -680,6 +720,7 @@ func _send_to(site: WorkRules.Site) -> void:
 func _show_building(id: String) -> void:
 	_hud.set_bottom_visible(false)
 	_card.show_building(id)
+	_track_card(_buildings[id].target)
 	_buildings[id].seen()
 	_on_camera_moved()
 	_select(id)
@@ -935,6 +976,9 @@ func _confirm_placing() -> void:
 
 
 func _on_card_closed() -> void:
+	if _camera.moved.is_connected(_follow_card):
+		_camera.moved.disconnect(_follow_card)
+	_card_target = null
 	_select("")
 	if _painter != null:
 		_painter.queue_free()

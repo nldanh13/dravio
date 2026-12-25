@@ -166,6 +166,7 @@ func _check_building_labels() -> void:
 	island._fit_labels()
 	_check(store._label.visible, "Tên kho đã ngắn lại vẫn bị ẩn")
 	_check_done_mark(island, store)
+	await _check_card_pan(island, store, island._dragons[state.dragons[0].id].target())
 	await _check_card_labels(island, hall, island._dragons[state.dragons[0].id].target())
 	# Chữ 3D nằm trên đảo nhưng cả dòng phải lọt trong vùng an toàn của HUD.
 	anchor = hall.label_anchor()
@@ -185,6 +186,56 @@ func _check_building_labels() -> void:
 			_check(hall._label.visible == fits, "Tên bị cắt hoặc không hiện lại ở lề %d, đủ chỗ %s" % [inset, fits])
 	island.free()
 	Session.state = null
+
+
+func _check_card_pan(island: IslandScene, store: BuildingView, dragon: WorldTarget) -> void:
+	var camera := island._camera
+	var card := island._card
+	var away := IslandCamera.CENTER + Vector3(18, 0, 18)
+	for target: WorldTarget in [store.target, dragon]:
+		camera.focus_on(target.global_position, IslandCamera.NEAR_DISTANCE)
+		island._on_target(target)
+		_check(card.visible and not island._hud._nav.visible, "Chưa mở thẻ nhanh")
+		# Tâm ở mép màn, một phần vật vẫn còn trong khung.
+		var edge := camera.get_viewport().get_visible_rect().size * Vector2(0.5, 0.0)
+		camera.focus_on(target.global_position + (target.global_position - camera.ground_at(edge)))
+		await get_tree().process_frame
+		_check(card.visible, "Đóng thẻ khi vật còn ở mép")
+		# Hai ngón có thể đưa vật ra ngoài rồi vào lại trong cùng khung hình.
+		camera.focus_on(away)
+		camera.focus_on(target.global_position)
+		await get_tree().process_frame
+		_check(card.visible, "Đóng thẻ theo vị trí trung gian khi thu phóng")
+		camera.focus_on(away)
+		await get_tree().process_frame
+		_check(not card.visible and island._hud._nav.visible and store._halo == null, "Thẻ hoặc viền còn sau khi kéo vật khỏi màn")
+		card.close()
+	# Từ Nhiệm vụ, thẻ mở ngay khi camera còn đang đi tới kho.
+	island._show_building(store.building_id)
+	camera.focus_on(away - Vector3(1, 0, 1))
+	await get_tree().process_frame
+	_check(card.visible, "Đóng thẻ trước khi tới kho")
+	camera.focus_on(store.position)
+	await get_tree().process_frame
+	_check(card.visible, "Thiếu thẻ khi tới kho")
+	camera.focus_on(away)
+	await get_tree().process_frame
+	_check(not card.visible, "Đã kéo khỏi kho sau khi tới từ Nhiệm vụ")
+	card.close()
+	camera.focus_on(dragon.global_position)
+	island._on_target(dragon)
+	card.show_sending(dragon.id)
+	camera.focus_on(away)
+	await get_tree().process_frame
+	_check(card.visible and card.sending == dragon.id, "Kéo tới nơi giao việc lại đóng thẻ rồng")
+	card.close()
+	camera.focus_on(store.position)
+	island._show_building(store.building_id)
+	island._start_moving(store.building_id)
+	camera.focus_on(away)
+	await get_tree().process_frame
+	_check(card.visible and camera.placing, "Kéo sang nơi khác lại hủy dời kho")
+	card.close()
 
 
 func _check_done_mark(island: IslandScene, store: BuildingView) -> void:
