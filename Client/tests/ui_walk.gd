@@ -1248,10 +1248,11 @@ func _claim_titles() -> void:
 		await _until(func() -> bool: return Session.state.account.titles_owned.size() > before, "A milestone was not claimed")
 		await _wait(0.3)
 	await _shot("titles_claimed")
-	await _press(I18n.t("ui.leader.tab.titles"))
+	# Danh hiệu vừa nhận được đếm trên tab và có nhãn Mới; rời trang thì hết.
+	await _press("%s (%d)" % [I18n.t("ui.leader.tab.titles"), AchievementRules.new_titles(Session.state).size()])
 	await _wait(0.3)
 	var best: String = AchievementRules.titles(Session.state)[0]
-	await _press_named(AchievementRules.title_of(best))
+	await _press_named("%s, %s" % [AchievementRules.title_of(best), I18n.t("ui.bag.new")])
 	await _until(func() -> bool: return Session.state.account.equipped_title == best, "The title was not worn")
 	await _wait(0.3)
 	await _shot("titles_worn")

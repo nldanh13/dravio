@@ -4,6 +4,8 @@ extends RefCounted
 
 const CLAIM: String = "achievement.claim"
 const DISPLAY: String = "title.display"
+## Danh sách đã xem trên máy này, trong [SeenItems].
+const TITLES: String = "titles"
 ## Chuỗi này chỉ đếm được khi máy chủ mở tiến hóa.
 const EVOLVE: String = "evolve_success"
 
@@ -67,6 +69,11 @@ static func title_of(id: String) -> String:
 			if series.steps[i].id == id:
 				return "%s %d" % [I18n.t("ui.godot.ach." + series.event), i + 1]
 	return ""
+
+
+## Danh hiệu vừa có mà người chơi chưa mở trang Danh hiệu để xem (H03).
+static func new_titles(state: IslandState) -> PackedStringArray:
+	return SeenItems.unseen(TITLES, state, titles(state)) if state.achievements_enabled else PackedStringArray()
 
 
 ## Danh hiệu đã có, bậc cao đứng trước trong mỗi chuỗi.

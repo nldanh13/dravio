@@ -10,6 +10,8 @@ const ICONS: Dictionary[String, String] = {
 var _tab: String = "profile"
 ## Nhóm đang lọc ở tab Lịch sử, rỗng là tất cả.
 var _group: String = ""
+## Danh hiệu chưa xem lúc mở màn này, giữ dấu tới khi rời trang.
+var _fresh_titles: Dictionary[String, bool] = {}
 
 
 func _init() -> void:
@@ -29,7 +31,13 @@ func _render(state: IslandState) -> void:
 	var captions: PackedStringArray = [I18n.t("ui.leader.tab.profile"), achievements if ready == 0 else "%s (%d)" % [achievements, ready]]
 	if state.achievements_enabled:
 		tabs.append("titles")
-		captions.append(I18n.t("ui.leader.tab.titles"))
+		for id: String in AchievementRules.new_titles(state):
+			_fresh_titles[id] = true
+		if _tab == "titles":
+			SeenItems.first_look(AchievementRules.TITLES, state, AchievementRules.titles(state))
+		var unread: int = _fresh_titles.size()
+		var words: String = I18n.t("ui.leader.tab.titles")
+		captions.append(words if unread == 0 or _tab == "titles" else "%s (%d)" % [words, unread])
 	if FestivalRules.is_open(state):
 		tabs.append("showcase")
 		captions.append(I18n.t("ui.leader.tab.showcase"))
@@ -51,6 +59,9 @@ func _render(state: IslandState) -> void:
 
 
 func _select(tab: String) -> void:
+	# Xem xong rồi rời đi thì hết mới.
+	if _tab == "titles":
+		_fresh_titles.clear()
 	_tab = tab
 	render()
 
@@ -245,6 +256,9 @@ func _titles(state: IslandState) -> void:
 		var cell: Button = UiKit.cell(line, Session.send.bind(AchievementRules.DISPLAY, "" if worn else id, ""), worn)
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.accessibility_name = AchievementRules.title_of(id)
+		if _fresh_titles.has(id):
+			cell.add_child(UiKit.new_mark())
+			cell.accessibility_name += ", " + I18n.t("ui.bag.new")
 		grid.add_child(cell)
 	body.add_child(keep_scroll("titles", grid))
 

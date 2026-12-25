@@ -42,6 +42,7 @@ func _ready() -> void:
 func _render(state: IslandState) -> void:
 	UiKit.clear(body)
 	_fresh = SeenItems.fresh(state)
+	SeenItems.open_bag(state)
 	var owned: Array[Catalog.Item] = BagRules.owned(_tab, state)
 	var items: Array[Catalog.Item] = BagRules.view(owned, _query, _sort, _fresh, state)
 	var searching: bool = not _query.strip_edges().is_empty()
