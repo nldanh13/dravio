@@ -6491,6 +6491,30 @@
   "Thắng trận thứ {n}",
   "Won {n} {n|battle|battles}"
  ],
+ "ui.nourish.all": [
+  "Dùng hết {food} thức ăn",
+  "Use all {food} food"
+ ],
+ "ui.nourish.hint": [
+  "Mỗi thức ăn cho 1 XP, rồng no vẫn ăn được.",
+  "Each food gives 1 XP, even to a full dragon."
+ ],
+ "ui.nourish.open": [
+  "Bồi dưỡng",
+  "Nourish"
+ ],
+ "ui.nourish.owned": [
+  "Thức ăn đang có",
+  "Food in store"
+ ],
+ "ui.nourish.step": [
+  "Lên cấp {n} · {food} thức ăn",
+  "To level {n} \u00b7 {food} food"
+ ],
+ "ui.nourish.title": [
+  "Bồi dưỡng rồng",
+  "Nourish the dragon"
+ ],
  "ui.obs.gives": [
   "Dọn xong nhận",
   "Clearing gives"
