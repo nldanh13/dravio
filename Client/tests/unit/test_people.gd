@@ -80,3 +80,21 @@ func test_wood_is_put_down() -> void:
 	person.set_loaded(false)
 	check(person._load == null, "wood put down")
 	person.free()
+
+
+## Con rồng đang ngáp thì thủ lĩnh không vuốt cắt ngang.
+func test_a_yawn_is_not_cut_short() -> void:
+	var state: IslandState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	var paths: IslandPaths = IslandPaths.new()
+	paths.refresh(state)
+	var herd: Dictionary[String, DragonView] = {}
+	var view: DragonView = DragonView.new(state.dragons[0], Vector3(30.5, 0, -30.5), paths, herd)
+	view.roaming = true
+	Session.add_child(view)
+	view._halt()
+	view.mood = MoodRules.Mood.FREE
+	view._model.rest = &"idle"
+	check(view.can_be_petted(), "an idle dragon can be petted")
+	view.gesture(&"yawn")
+	check(not view.can_be_petted(), "not while it yawns")
+	view.free()

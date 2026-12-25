@@ -1188,6 +1188,21 @@ func _research() -> void:
 		_fail("Reserving must not take resources")
 	await _wait(0.2)
 	await _shot("research_running")
+	# Việc đặt trước bị chặn vì thiếu thì chỉ ngay chỗ kiếm (S70 §7).
+	var school: ResearchScreen = _find(func(node: Node) -> bool: return node is ResearchScreen)
+	var held: ResearchState.Slot = Session.state.research.used_slots[0]
+	held.tech_id = ""
+	purse = _empty_purse()
+	school.render()
+	await _wait(0.2)
+	await _shot("research_blocked")
+	await _press(I18n.t("ui.short.open"))
+	await _wait(0.2)
+	await _press_dialog(I18n.t("ui.btn.close"))
+	held.tech_id = gold_mining.id
+	Session.state.balances = purse
+	school.render()
+	await _wait(0.2)
 	await _press(I18n.t("ui.research.unqueue"))
 	await _until(func() -> bool: return ResearchRules.slots(Session.state)[0].queued_id.is_empty(), "The reservation stayed")
 	for tab: String in ["dragon", "combat", "exploration"]:
@@ -1410,6 +1425,18 @@ func _help_farm(farm: BuildingState) -> void:
 	await _shot("dragon_card_busy")
 	await _press(I18n.t("ui.work.recall"))
 	await _until(func() -> bool: return _find(_is_button.bind(I18n.t("ui.work.assign_job"))) != null, "The card did not offer a new job")
+	# Chọn thẳng trên đảo: công trình nhận được rồng thì sáng lên, chạm là giao.
+	await _press(I18n.t("ui.work.assign_job"))
+	await _wait(0.8)
+	await _shot("send_on_island")
+	await _tap_view("BLD_004")
+	await _until(func() -> bool: return Session.state.work_posts.has(farm.id) and Session.state.work_posts[farm.id].dragon_id == dragon.id, "Tapping the lit farm did not send the dragon")
+	await _wait(0.4)
+	if not card.sending.is_empty() or not card.visible:
+		_fail("The card should show the dragon at work again")
+	await _shot("sent_on_island")
+	await _press(I18n.t("ui.work.recall"))
+	await _until(func() -> bool: return Session.state.work_posts.is_empty(), "The dragon did not come home again")
 	await _wait(0.3)
 	await _shot("dragon_card")
 	card.close()
