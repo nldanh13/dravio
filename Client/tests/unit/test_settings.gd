@@ -116,6 +116,62 @@ func test_settings_override_a_resolution_change_in_progress() -> void:
 	Engine.max_fps = limit
 
 
+func test_full_screen_menus_cap_frames_without_resetting_the_island() -> void:
+	var old_host := Router._host
+	var factories := Router._factories.duplicate()
+	var limit := Engine.max_fps
+	var fps := Settings.fps
+	var saver := Settings.battery_saver
+	Settings.fps = 60
+	Settings.battery_saver = false
+	var view := SubViewport.new()
+	Session.add_child(view)
+	var host := Control.new()
+	view.add_child(host)
+	Router.setup(host)
+	Router.register("pace_menu", SettingsScreen.new)
+	Router.register("pace_detail", SettingsScreen.new)
+	Router.register("pace_popup", Control.new)
+	var sun := DirectionalLight3D.new()
+	view.add_child(sun)
+	var pace := PaceKeeper.new(sun)
+	view.add_child(pace)
+
+	equal(Engine.max_fps, 60, "island")
+	view.scaling_3d_scale = 0.85
+	Router.open("pace_menu")
+	equal(Engine.max_fps, 30, "full screen menu")
+	equal(PaceKeeper.frames_per_second(), 60, "settings still shows the island rate")
+	Router.open("pace_detail")
+	Router.back()
+	equal(Engine.max_fps, 30, "another full screen menu is still open")
+	Router.clear()
+	equal(Engine.max_fps, 60, "return to island")
+	check(is_equal_approx(view.scaling_3d_scale, 0.85), "opening a menu preserves adaptive resolution")
+	Router.open("pace_popup")
+	equal(Engine.max_fps, 60, "a popup leaves the island running")
+	Router.clear()
+
+	Router.open("pace_menu")
+	Settings.fps = 30
+	pace._apply()
+	Settings.fps = 60
+	pace._apply()
+	equal(Engine.max_fps, 30, "changing the setting cannot lift the menu cap")
+	Settings.battery_saver = true
+	pace._apply()
+	Router.back()
+	equal(Engine.max_fps, 30, "return with battery saver on")
+
+	Settings.fps = fps
+	Settings.battery_saver = saver
+	pace._apply()
+	view.free()
+	Engine.max_fps = limit
+	Router._factories.assign(factories)
+	Router.setup(old_host if is_instance_valid(old_host) else null)
+
+
 func test_battery_saver_holds_thirty_frames() -> void:
 	var before: Array = [Settings.fps, Settings.battery_saver]
 	Settings.fps = 60

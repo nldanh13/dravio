@@ -46,8 +46,7 @@ func _ready() -> void:
 	add_child(timer)
 	timer.start()
 	Settings.changed.connect(_apply)
-	# Sau một màn lớn đảo không vẽ, nên nhịp lúc đó không nói lên máy có dư sức hay không.
-	Router.changed.connect(_restart)
+	Router.changed.connect(_set_frame_rate)
 	_apply()
 
 
@@ -102,7 +101,6 @@ func _apply() -> void:
 		_easing = null
 	_applied = wanted
 	var view: Viewport = get_viewport()
-	Engine.max_fps = frames_per_second()
 	_sun.shadow_enabled = chosen != LOW and not Gpu.is_software()
 	_sun.light_energy = _energy * (1.0 if _sun.shadow_enabled else FLAT_SUN)
 	view.msaa_3d = Viewport.MSAA_DISABLED if chosen == LOW or Gpu.is_software() else Viewport.MSAA_2X if chosen == MEDIUM else Viewport.MSAA_4X
@@ -116,6 +114,14 @@ func _apply() -> void:
 	_patience = PATIENCE
 	_tried = false
 	view.scaling_3d_scale = _base()
+	_set_frame_rate()
+
+
+## D21 §7.2. Chỉ giới hạn cửa sổ toàn màn hình, giữ lựa chọn của người chơi cho đảo và trận đấu.
+func _set_frame_rate() -> void:
+	var target := frames_per_second()
+	Engine.max_fps = mini(target, 30) if Router.top() is GameWindow else target
+	# Không dùng thời gian đảo nghỉ sau cửa sổ để điều chỉnh độ phân giải.
 	_restart()
 
 
