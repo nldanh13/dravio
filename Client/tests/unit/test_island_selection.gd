@@ -27,6 +27,8 @@ func test_quick_harvest_keeps_the_open_building_selected() -> void:
 	farm.carry_milli = 50000
 	island._on_target(field)
 	check(island._card.visible and island._buildings[farm.id]._halo != null, "collect from the selected farm")
+	equal(island._notice._label.text, I18n.t("ui.reason.offline"), "a harvest without network says why")
+	check(Settings.reduced_motion or island._buildings[farm.id]._shaking.is_running(), "its bubble shakes")
 	island._on_target(main)
 	check(island._buildings[farm.id]._halo == null and island._buildings[hall.id]._halo != null, "switch to hall")
 	island._on_target(field)
