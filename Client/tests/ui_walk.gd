@@ -255,6 +255,10 @@ func _shortage() -> void:
 
 ## Nút chính của thẻ công trình chỉ chỗ kiếm khi đảo hết sạch tài nguyên.
 func _broke() -> void:
+	# Các bước trước có thể để camera lệch, Nhà chính nằm dưới nút của HUD.
+	var hall: BuildingView = _find(func(node: Node) -> bool: return node is BuildingView and (node as BuildingView).type_id == IslandState.HQ)
+	(_find(func(node: Node) -> bool: return node is IslandCamera) as IslandCamera).focus_on(hall.position, IslandCamera.START_DISTANCE)
+	await _wait(0.8)
 	var purse: Dictionary[String, int] = _empty_purse()
 	await _tap_view(IslandState.HQ)
 	await _wait(0.3)
@@ -314,6 +318,16 @@ func _new_species() -> void:
 	await _shot("reveal_end")
 	if Router.current() != "reveal":
 		_fail("A hatchling did not get its moment")
+	Router.clear()
+	await _wait(0.2)
+	# Sách rồng ngắm được loài đã nuôi ở cả ba tuổi.
+	Router.open("codex")
+	await _wait(0.4)
+	await _press(I18n.t("ui.codex.age", {"a": I18n.t("age.adult")}))
+	await _wait(0.5)
+	await _shot("codex_hatchling")
+	if (_find(func(node: Node) -> bool: return node is DragonStage) as DragonStage)._age != DragonState.Age.BABY:
+		_fail("The Dragon Book does not show the hatchling")
 	Router.clear()
 	await _wait(0.2)
 
@@ -2616,20 +2630,26 @@ func _meet_leader() -> void:
 			await _shot("leader_pet")
 			if not people.leader.model.is_acting():
 				_fail("The leader did not pet the dragon")
-	# Ra chỗ trống để không có gì sau lưng.
-	var spot: Vector3 = people.leader.position
+	# Ra chỗ trống. Thủ lĩnh nhường cú chạm cho rồng đi ngang sau lưng, nên có ai ở đó thì đổi chỗ khác.
+	var middle: Vector2i = IslandPaths.cell_of(camera._focus)
+	var mark: WorldTarget = people.leader.find_children("*", "WorldTarget", false, false)[0]
+	var at: Vector2 = Vector2.ZERO
+	var clear: bool = false
 	for x: int in range(-8, 9):
-		var cell: Vector2i = IslandPaths.cell_of(camera._focus) + Vector2i(x, -5)
-		if people._paths.is_free(cell) and people._paths.is_free(cell + Vector2i(0, 1)) and people._paths.is_free(cell + Vector2i(1, 1)):
-			spot = RoadView.middle(cell)
-			break
-	people.leader.stop()
-	people._rest.stop()
-	people.leader.position = spot
-	camera.focus_on(spot, IslandCamera.NEAR_DISTANCE)
-	await _wait(0.6)
-	# Bản đảo mới tới giữa chừng có thể cho thủ lĩnh đi tiếp, nên chạm đúng chỗ đang đứng.
-	await _tap(camera.unproject_position(people.leader.position + Vector3(0, 0.7, 0)))
+		var cell: Vector2i = middle + Vector2i(x, -5)
+		if clear or not (people._paths.is_free(cell) and people._paths.is_free(cell + Vector2i(0, 1)) and people._paths.is_free(cell + Vector2i(1, 1))):
+			continue
+		people.leader.stop()
+		people._rest.stop()
+		people.leader.position = RoadView.middle(cell)
+		camera.focus_on(people.leader.position, IslandCamera.NEAR_DISTANCE)
+		await _wait(0.6)
+		# Bản đảo mới tới giữa chừng có thể cho thủ lĩnh đi tiếp, nên chạm đúng chỗ đang đứng.
+		at = camera.unproject_position(people.leader.position + Vector3(0, 0.7, 0))
+		clear = camera._target_at(at) == mark
+	if not clear:
+		_fail("Nowhere to tap the leader: %s is in the way" % camera._target_at(at))
+	await _tap(at)
 	await _until(func() -> bool: return Router.is_open("leader"), "Tapping the leader did not open their profile")
 	await _wait(0.3)
 	Router.clear()
