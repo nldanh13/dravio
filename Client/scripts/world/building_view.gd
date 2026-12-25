@@ -12,6 +12,8 @@ const EGG: Color = Color("fbeed2")
 const EGG_SPOT: Color = Color("9cc77a")
 ## Bong bóng báo trứng trong tổ đã nở, thay cho mã tài nguyên.
 const EGG_READY: String = "egg"
+## Dấu mời nghiên cứu so với bong bóng thu hoạch.
+const SIGN_SHARE: float = 0.62
 const BURST_TIME: float = 0.6
 const SPARKS: int = 8
 
@@ -30,6 +32,8 @@ var _prop: HolidayProp
 var _holiday: String = ""
 ## Dấu ✓ trên đầu công trình vừa xong mà chưa xem.
 var _done: Node3D
+## Dấu nhỏ trên nóc, như Học viện đang rảnh.
+var _sign: Sprite3D
 ## Viền dưới chân khi thẻ của công trình đang mở.
 var _halo: MeshInstance3D
 
@@ -39,18 +43,26 @@ func _init(state: BuildingState) -> void:
 	type_id = state.type_id
 	var def: Catalog.Building = Catalog.p1().building(type_id)
 	_footprint = float(def.footprint if def != null else 3)
-	place(Vector2i(state.x, state.y))
+	_model = model(type_id)
+	place(Vector2i(state.x, state.y), state.rotation)
 
 
-func place(cell: Vector2i) -> void:
+## Hình của một loại công trình, để riêng khi chọn chỗ xây.
+static func model(type: String) -> MeshInstance3D:
+	var body: MeshInstance3D = MeshInstance3D.new()
+	var path: String = FOLDER + type + ".res"
+	body.mesh = load(path if ResourceLoader.exists(path) else FOLDER + FALLBACK + ".res") as Mesh
+	body.material_override = preload("res://assets/models/model.tres")
+	return body
+
+
+## [param turn] là góc xoay của hình; tên và bong bóng luôn quay về camera.
+func place(cell: Vector2i, turn: int) -> void:
+	_model.basis = DecorView.facing(turn)
 	position = Vector3(cell.x + _footprint / 2, 0, -(cell.y + _footprint / 2))
 
 
 func _ready() -> void:
-	_model = MeshInstance3D.new()
-	var path: String = FOLDER + type_id + ".res"
-	_model.mesh = load(path if ResourceLoader.exists(path) else FOLDER + FALLBACK + ".res") as Mesh
-	_model.material_override = preload("res://assets/models/model.tres")
 	add_child(_model)
 	height = _model.mesh.get_aabb().end.y
 	# Ôm sát hình, không chiếm cả ô đất, để không che cú chạm vào rồng phía sau.
@@ -121,6 +133,36 @@ func set_bubble(resource: String) -> void:
 	_label.visible = not _bubble.visible
 
 
+## Treo dấu nhỏ [param id] trên nóc, mã rỗng thì cất. Dấu không che tên và nhường chỗ cho dấu ✓.
+func set_sign(id: String) -> void:
+	if id.is_empty():
+		if _sign != null:
+			_sign.queue_free()
+			_sign = null
+		return
+	if _sign == null:
+		_sign = _sprite(1)
+		_sign.position.y = height + 2.0
+		_sign.texture = Art.sign_of(id)
+
+
+## Cỡ dấu theo cỡ bong bóng [param side] px; nhìn cả đảo thì cất.
+func fit_sign(side: float, unit: float, overview: bool) -> void:
+	if _sign != null:
+		_sign.visible = not overview and _done == null
+		_sign.pixel_size = side * SIGN_SHARE / _sign.texture.get_width() * unit
+
+
+## Điểm giữa của dấu đang hiện, Vector3.INF nếu không có.
+func sign_anchor() -> Vector3:
+	return _sign.global_position if _sign != null and _sign.visible else Vector3.INF
+
+
+## Góc xoay của hình, từ 0 tới dưới 360.
+func facing() -> float:
+	return roundf(fposmod(-_model.rotation_degrees.y, 360.0))
+
+
 ## Vừa đặt xuống đảo.
 func land() -> void:
 	var bodies: Array[Node3D] = [_model]
@@ -140,6 +182,8 @@ func finish() -> void:
 		MeshKit.box(_done, Palette.MOSS, Vector3(0.18, 0.46, 0.12), Vector3(-0.27, -0.33, 0.14), Vector3(0, 0, 45))
 		MeshKit.box(_done, Palette.MOSS, Vector3(0.18, 0.86, 0.12), Vector3(0.14, -0.41, 0.14), Vector3(0, 0, -40))
 	_done.visible = not _bubble.visible
+	if _sign != null:
+		_sign.hide()
 	if Settings.reduced_motion:
 		return
 	_done.scale = Vector3.ONE * 0.2
@@ -231,4 +275,4 @@ func set_egg(on: bool) -> void:
 		var out: Vector3 = spot.normalized()
 		MeshKit.ball(parts, EGG_SPOT, Vector3.ONE * 0.13, Vector3(out.x * 0.27, out.y * 0.355, out.z * 0.27))
 	_egg = DecorModel.fused(parts)
-	add_child(_egg)
+	_model.add_child(_egg)

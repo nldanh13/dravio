@@ -402,11 +402,28 @@ internal static class WorkforceTests
         byte[] save = IslandSnapshotCodec.Encode(p.S);
         Require(save[4] == 16 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v16");
 
+        // Turned a quarter at a time; a move that says nothing about it keeps the way a piece faces.
+        foreach (string bad in new[] { "x=17&y=18&rot=45", "x=17&y=18&rot=360", "x=17&y=18&rot=", "x=17&y=18&rot=90&rot=90" })
+            p.Send(Decorations.MoveEndpoint, "DC1", bad, "TARGET_INVALID");
+        p.Send(Decorations.MoveEndpoint, "DC1", "x=17&y=18&rot=90");
+        Move("DC1", 17, 19);
+        Require(p.S.Decor.Turns["DC1"] == 90, "a move keeps it");
+        save = IslandSnapshotCodec.Encode(p.S);
+        Require(save[4] == 41 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v41");
+        p.Send(Decorations.MoveEndpoint, "DC1", "x=17&y=18&rot=0");
+        Require(p.S.Decor.Turns.Count == 0 && IslandSnapshotCodec.Encode(p.S)[4] == 16, "back to the older save");
+        p.Send(Decorations.MoveEndpoint, "DC1", "x=17&y=18&rot=180");
+        p.Send(IslandLayout.MoveEndpoint, farm.Id, $"x={farm.X}&y={farm.Y}&rot=45", "TARGET_INVALID");
+        p.Send(IslandLayout.MoveEndpoint, farm.Id, $"x={farm.X}&y={farm.Y}&rot=270");
+        p.Reopen();
+        Require(p.Of("BLD_004").Rotation == 270 && p.S.Decor.Turns["DC1"] == 180, "both survive a restart");
+
         Store("DC1");
         Store("DC1", "NOT_OWNED");
         p.Decorations = false;
         p.Reopen();
         Require(p.S.Decor.Stored["DEC_004"] == 1 && p.S.Balance("gold") == 850, "put away, not refunded");
+        Require(p.S.Decor.Turns.Count == 0, "a piece in the store has no direction");
         Place("DEC_001", 17, 17, "FEATURE_LOCKED");
         p.S.Balances["gold"] = 0;
         Place("DEC_004", 17, 17);
@@ -772,15 +789,17 @@ internal static class WorkforceTests
                     if (Free(size, x, y)) return (x, y);
             throw new InvalidOperationException("no room");
         }
-        string Look() => string.Join(" ", p.S.Buildings.Select(b => $"{b.Id}@{b.X},{b.Y}").Concat(p.S.Roads.Tiles.Select(t => $"{t.Key}={t.Value}").Order())
-            .Concat(p.S.Decor.Items.Values.Select(d => $"{d.TypeId}@{d.X},{d.Y}").Order()));
+        string Look() => string.Join(" ", p.S.Buildings.Select(b => $"{b.Id}@{b.X},{b.Y}/{b.Rotation}").Concat(p.S.Roads.Tiles.Select(t => $"{t.Key}={t.Value}").Order())
+            .Concat(p.S.Decor.Items.Select(d => $"{d.Value.TypeId}@{d.Value.X},{d.Value.Y}/{p.S.Decor.Turns.GetValueOrDefault(d.Key)}").Order()));
         int Pieces() => p.S.Decor.Items.Count + p.S.Decor.Stored.Values.Sum();
         int Cells() => p.S.Roads.Tiles.Count + p.S.Roads.Stored.Sum();
 
         var at = Spot(1);
         p.Send(Roads.PlaceEndpoint, null, $"{at.X},{at.Y}");
         at = Spot(2);
-        p.Send(Decorations.PlaceEndpoint, "DEC_004", $"x={at.X}&y={at.Y}");
+        p.Send(Decorations.PlaceEndpoint, "DEC_004", $"x={at.X}&y={at.Y}&rot=90");
+        var pit = p.Of("BLD_001");
+        p.Send(IslandLayout.MoveEndpoint, pit.Id, $"x={pit.X}&y={pit.Y}&rot=180");
         long gold = p.S.Balance("gold");
         string first = Look();
         Save("2");
@@ -789,7 +808,8 @@ internal static class WorkforceTests
         // Rearrange the island in use: it is layout 1, the drawing in 2 stays.
         var farm = p.Of("BLD_004");
         at = Spot(3);
-        p.Send(IslandLayout.MoveEndpoint, farm.Id, $"x={at.X}&y={at.Y}");
+        p.Send(IslandLayout.MoveEndpoint, farm.Id, $"x={at.X}&y={at.Y}&rot=90");
+        p.Send(IslandLayout.MoveEndpoint, pit.Id, $"x={pit.X}&y={pit.Y}&rot=0");
         at = Spot(1);
         p.Send(Roads.PlaceEndpoint, null, $"{at.X},{at.Y}");
         gold = p.S.Balance("gold");
@@ -835,6 +855,7 @@ internal static class WorkforceTests
         int roads = Convert.FromBase64String(drawing.Roads).Length / 3;
         Require(roads > 0, "the drawing has a road");
         byte[] tile = Convert.FromBase64String(drawing.Roads);
+        drawing.Turns.Clear();
         foreach (var b in p.S.Buildings.Where(b => b.Id != farm.Id)) // clear the way, only in the drawing
             if (drawing.Buildings.TryGetValue(b.Id, out int c) && Math.Abs(c / 64 - tile[0]) < 8 && Math.Abs(c % 64 - tile[1]) < 8) drawing.Buildings.Remove(b.Id);
         Edit("2", farm.Id, tile[0], tile[1]);

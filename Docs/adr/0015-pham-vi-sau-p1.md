@@ -15,6 +15,7 @@
 - `CURRENT.md` và các tệp ghim trong `GameData/p1-freeze.json` giữ nguyên từng byte: chúng vẫn mô tả đúng hồ sơ P1. ADR này chỉ thay câu "đang tắt P2, P3, P4" đối với việc viết mã.
 - Ngày 25/12/2026 chủ dự án duyệt hai bộ kỹ năng lưu sẵn mà CURRENT §3 (Skill / D10) đang chặn: `skill.template_save` và `skill.template_apply`, sau cờ `DRAVIO_SKILL_SETS`. Miễn phí, chỉ áp khi rồng ở trên đảo, không tự đổi bộ.
 - Kỷ niệm của từng rồng (D05.49), sau cờ `DRAVIO_MEMORIES`: chỉ ghi mốc lớn và số trận thắng, không có lệnh mới, không đổi chỉ số. Danh hiệu "Cựu binh" (D05.48) chỉ là chữ; phần cộng tới 2% mà tài liệu đề xuất chưa làm.
+- Xoay công trình và trang trí (S24 §2.1, D21.08): `building.move`, `decor.move`, `decor.place` nhận thêm `rot` 0, 90, 180 hoặc 270. Chỉ đổi cách nhìn và thuộc phần dời công trình đã có, nên không có cờ riêng. Bản lưu v41 chỉ khi có trang trí hoặc bố cục đã xoay.
 
 Chưa được duyệt và phải hỏi riêng: đổi số cân bằng, tiền thật, triển khai hoặc phát hành.
 

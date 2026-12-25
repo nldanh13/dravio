@@ -3225,7 +3225,7 @@
    "id": "FAM_001",
    "name": [
     "Lâm long",
-    "Lâm long"
+    "Woodland"
    ],
    "compatible": [
     "FAM_001"
@@ -3235,7 +3235,7 @@
    "id": "FAM_002",
    "name": [
     "Dực long",
-    "Dực long"
+    "Winged"
    ],
    "compatible": [
     "FAM_002"
@@ -3245,7 +3245,7 @@
    "id": "FAM_003",
    "name": [
     "Thạch long",
-    "Thạch long"
+    "Stone"
    ],
    "compatible": [
     "FAM_003"
@@ -3255,7 +3255,7 @@
    "id": "FAM_004",
    "name": [
     "Xà long",
-    "Xà long"
+    "Serpent"
    ],
    "compatible": [
     "FAM_004"
@@ -3265,7 +3265,7 @@
    "id": "FAM_005",
    "name": [
     "Vũ long",
-    "Vũ long"
+    "Sky"
    ],
    "compatible": [
     "FAM_005"
@@ -3275,7 +3275,7 @@
    "id": "FAM_006",
    "name": [
     "Hải long",
-    "Hải long"
+    "Sea"
    ],
    "compatible": [
     "FAM_006"

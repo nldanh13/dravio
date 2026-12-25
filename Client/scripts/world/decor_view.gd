@@ -23,8 +23,13 @@ static func middle(cell: Vector2i, size: int) -> Vector3:
 	return Vector3(cell.x + size / 2.0, 0, -(cell.y + size / 2.0))
 
 
+## Xoay [param turn] độ theo chiều kim đồng hồ khi nhìn từ trên xuống.
+static func facing(turn: int) -> Basis:
+	return Basis(Vector3.UP, -deg_to_rad(turn))
+
+
 func _draw() -> void:
-	var look: String = lifted + str(_items.map(func(item: Decoration) -> Array: return [item.id, item.cell]))
+	var look: String = lifted + str(_items.map(func(item: Decoration) -> Array: return [item.id, item.cell, item.turn]))
 	if look == _shown:
 		return
 	_shown = look
@@ -37,7 +42,7 @@ func _draw() -> void:
 		var spot: Vector3 = middle(item.cell, Catalog.p1().decoration(item.type_id).size)
 		if not places.has(item.type_id):
 			places[item.type_id] = []
-		places[item.type_id].append(spot)
+		places[item.type_id].append(Transform3D(facing(item.turn), spot))
 		if not _targets.has(item.id):
 			var bounds: AABB = DecorModel.mesh(item.type_id).get_aabb()
 			_targets[item.id] = WorldTarget.new(WorldTarget.Kind.DECOR, item.id, Vector3(maxf(bounds.size.x, 0.9), bounds.end.y, maxf(bounds.size.z, 0.9)))
@@ -63,5 +68,5 @@ func _draw() -> void:
 		var grid: MultiMesh = _batches[type_id].multimesh
 		grid.instance_count = places[type_id].size()
 		for i: int in grid.instance_count:
-			var spot: Vector3 = places[type_id][i]
-			grid.set_instance_transform(i, Transform3D(Basis.IDENTITY, spot))
+			var place: Transform3D = places[type_id][i]
+			grid.set_instance_transform(i, place)

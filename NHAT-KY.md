@@ -13,6 +13,56 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Chọn rồng hiện trên đảo
+
+- Mỗi cá thể hiện đúng một con, hai con cùng loài vẫn đứng cạnh nhau được. Danh sách rồng có thêm màn **Rồng trên đảo**: chạm để hiện hoặc ẩn từng con, hoặc để game tự chọn (rồng đại diện, rồng yêu thích, rồng con đi trước). Hồ sơ rồng, nút Thêm, cũng ẩn hiện được.
+- Số con cùng lúc theo mức chất lượng: thấp 10, trung bình 20, cao 40. Đây là đề xuất theo số đo lượt vẽ và tam giác trên máy tính, chưa đo trên điện thoại thật. Rồng bị ẩn vẫn lớn, vẫn đói, vẫn làm việc. Lựa chọn ghi trên từng máy.
+
+## 25/12/2026 · Rồng tỏ ý đói, vui
+
+- Rồng rảnh mà đang đói thì ngó về nông trại giậm chân đòi ăn, nhìn gần thì quay ra xin thẳng người chơi; vừa được cho ăn thì thỉnh thoảng nhảy mừng trong hai phút (IMP §9, AN12 §5).
+- Hồ sơ rồng, tab Gen, mục gia đình: thêm tên dòng cổ của họ rồng và câu khắc trên di tích (LORE §3). Chỉ là chuyện kể, không cộng chỉ số.
+
+## 25/12/2026 · Cảnh tiến hóa
+
+- Rồng đang tiến hóa nằm trong kén ánh sáng ngay trên đảo, màu theo nguyên tố, vẫn thấy bóng rồng bên trong; tới giờ nhận hình mới thì kén nhấp nháy nhanh hơn (AN12 §2).
+- Nhận hình mới có cảnh chừng ba giây: kén trắng dần rồi vỡ, rồng khoe dáng mới, sau đó là thẻ so sánh hình trước và sau cùng những chỉ số đã thật sự tăng. Chạm để tua; bật Giảm chuyển động thì vào thẳng thẻ. Hình tiến hóa vẫn là hình tạm.
+
+## 25/12/2026 · Cảnh tiễn rồng
+
+- Thả rồng về tự nhiên thì có cảnh tiễn chừng ba giây: rồng cúi chào bên bờ, quay lưng rồi bay ra khơi, kèm lời "… đã trở về với tự nhiên" (IMP §5). Chạm để bỏ qua; bật Giảm chuyển động thì rồng đứng yên với cùng lời đó.
+
+## 25/12/2026 · Dấu trên nóc Học viện
+
+- Học viện rảnh mà có thứ nghiên cứu được ngay thì treo dấu quyển sách trên nóc; nghiên cứu vừa xong thì để dấu ✓ tới khi mở xem (S70 §6). Chạm dấu là mở thẻ Học viện. Nhìn cả đảo thì dấu cất đi.
+- `check-live.mjs` dừng ngay khi kịch bản kiểm không dịch được, thay vì mở mãi.
+
+## 25/12/2026 · Soát bản tiếng Anh
+
+- Sáu họ rồng có tên tiếng Anh (Woodland, Winged, Stone, Serpent, Sky, Sea), theo đúng chữ của sáu Ấn cổ. Trước đây bản tiếng Anh vẫn hiện "Lâm long".
+- Chính tả thống nhất theo tiếng Anh Mỹ (en-US); "Main Hall" và "Sanctuary" viết hoa một kiểu. Test chặn chữ tiếng Việt và chính tả Anh lọt lại.
+
+## 25/12/2026 · Vòng kinh nghiệm quanh ảnh thủ lĩnh
+
+- Viền ảnh thủ lĩnh trên đảo đầy dần theo kinh nghiệm, nên biết còn bao xa tới cấp sau mà không phải mở hồ sơ (UX03 §5).
+
+## 25/12/2026 · Xem nốt trận bỏ dở
+
+- Tắt game giữa trận thì lần mở sau, Việc cần làm có dòng "Có trận đang xem dở" và nút Xem kết quả (S42 §5). Kết quả vốn đã ở máy chủ; dòng này hết sau một ngày hoặc khi đã xem.
+- Hàng tab nhiều chữ tự chia bề ngang, không đẩy cửa sổ rộng quá màn.
+- Ô phần thưởng lớn theo cỡ chữ, nên số không tràn ra ngoài khi chữ 150%.
+
+## 25/12/2026 · Xoay công trình và trang trí
+
+- Lúc xây, dời hoặc đặt trang trí có thêm nút Xoay: mỗi lần chạm quay một phần tư vòng (S24 §2.1, D21.08). Miễn phí, không cần thợ, việc đang xây vẫn chạy.
+- Chọn chỗ xây công trình mới thì thấy luôn hình ngôi nhà trên khung, thay vì chỉ một ô màu.
+- Mỗi bố cục đảo nhớ hướng riêng. Bản lưu chỉ lên v41 khi có món trang trí hoặc bố cục đã xoay.
+
+## 25/12/2026 · Quà vừa nhận có hình
+
+- Nhận quà ở đâu thì từng món bật ra thành thẻ có hình "+200 Vàng" ngay trên chỗ vừa chạm, đứng hơn một giây rồi bay lên. Trước đây là một dòng chữ ở mép trên (S62).
+- Nhận trứng Sử thi trở lên thì có bảng mừng riêng với quả trứng to và ánh sáng theo độ hiếm.
+
 ## 25/12/2026 · Dấu trên đầu rồng
 
 - Con nào đói, kiệt sức, yếu hoặc vừa tiến hóa xong thì trên đầu có một dấu nhỏ, nhìn đảo là biết phải chăm ai (UX05 C-21). Chạm dấu là mở thẻ của con đó.
