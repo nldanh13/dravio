@@ -209,7 +209,9 @@ func _on_touch(touch: InputEventScreenTouch) -> void:
 	if not _fingers.has(touch.index):
 		return
 	_fingers.erase(touch.index)
-	if touch.canceled:
+	# Có thể nhận vị trí nhả ở xa trước khi nhận được sự kiện kéo.
+	# Dùng cùng ngưỡng với _on_drag để không chọn vật ở cuối cú vuốt.
+	if touch.canceled or (not _dragging and touch.position.distance_to(_start) >= TAP_SLOP):
 		_cancel_gesture()
 		return
 	var carried_here: bool = _carrying

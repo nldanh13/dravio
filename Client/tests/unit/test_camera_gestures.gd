@@ -29,15 +29,55 @@ func _tap(camera: IslandCamera, point: Vector2) -> void:
 	_touch(camera, point, false)
 
 
+func test_distant_release_without_drag_does_not_tap() -> void:
+	var camera := IslandCamera.new()
+	Session.add_child(camera)
+	var point := camera.get_viewport().get_visible_rect().size / 2
+	var farm := WorldTarget.new(WorldTarget.Kind.BUILDING, "farm", Vector3.ONE)
+	camera.add_child(farm)
+	camera.floating = func(at: Vector2) -> WorldTarget: return farm if at == point else null
+	var hits: PackedStringArray = []
+	camera.target_tapped.connect(func(target: WorldTarget) -> void: hits.append(target.id))
+	var cells: Array[Vector2i] = []
+	camera.ground_tapped.connect(func(cell: Vector2i) -> void: cells.append(cell))
+	# Có thể chỉ nhận được vị trí đầu và cuối, hoặc chỉ một bước nhỏ sát điểm đầu.
+	_touch(camera, point + Vector2.RIGHT * 132.0, true)
+	_touch(camera, point, false)
+	check(hits.is_empty(), "a swipe ending on the farm must not harvest it")
+	check(camera._hold_timer.is_stopped(), "release the long press")
+	hits.clear()
+	_touch(camera, point + Vector2.DOWN * (IslandCamera.TAP_SLOP - 1.0), true)
+	_touch(camera, point, false)
+	equal(hits.size(), 1, "slight finger movement still taps the farm")
+	for mode: String in ["placing", "painting"]:
+		camera.placing = mode == "placing"
+		camera.painting = mode == "painting"
+		var start := point - Vector2.UP * IslandCamera.TAP_SLOP
+		_touch(camera, start, true)
+		_move_finger(camera, 0, start + Vector2.UP * 2.0)
+		_touch(camera, point, false)
+		check(cells.is_empty(), mode + " must not select the release cell")
+		cells.clear()
+		_tap(camera, point)
+		equal(cells.size(), 1, mode + " accepts the next real tap")
+		cells.clear()
+	camera.free()
+
+
 func test_only_consecutive_ground_taps_zoom() -> void:
 	var point := Vector2(640, 360)
-	for action: String in ["pan", "pinch", "wheel", "place", "paint"]:
+	for action: String in ["pan", "pinch", "wheel", "place", "paint", "swipe"]:
 		var camera := IslandCamera.new()
 		Session.add_child(camera)
 		_tap(camera, point)
 		match action:
 			"pan":
 				_drag(camera, false)
+			"swipe":
+				_touch(camera, point + Vector2(100, 0), true)
+				_touch(camera, point, false)
+				_finish_glide(camera)
+				equal(camera.distance(), IslandCamera.START_DISTANCE, "a swipe cannot be the second tap")
 			"pinch":
 				_touch(camera, point, true)
 				_touch(camera, point + Vector2(100, 0), true, false, 1)
