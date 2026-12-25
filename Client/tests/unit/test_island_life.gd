@@ -499,6 +499,10 @@ func test_leader_arriving_during_a_yawn_waits_for_idle() -> void:
 	check(view.is_idle(), "free to visit before dusk")
 	view.gesture(&"yawn")
 	check(not view.is_idle(), "a one-shot gesture is not the idle pose queued after it")
+	# Khi mất tiêu điểm, đồng hồ vẫn chạy nhưng clip có thể đang tạm dừng.
+	# Mô phỏng hết thời gian chờ mà không bắt bộ kiểm thử ngủ theo thời gian thật.
+	view._gesture_ends = Time.get_ticks_msec()
+	check(not view.can_be_petted(), "wall time alone cannot finish a paused yawn")
 	people._pet("one")
 	equal(_clip(view), "yawn", "arriving at dusk must not interrupt the yawn")
 	view._model._player.advance(view._model.duration(&"yawn") + 0.1)

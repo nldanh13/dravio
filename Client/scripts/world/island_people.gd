@@ -128,7 +128,7 @@ func _visit_dragon() -> bool:
 	for id: String in _dragons:
 		var dragon: DragonView = _dragons[id]
 		var far: float = leader.position.distance_to(dragon.position)
-		if dragon.is_idle() and far < PET_REACH and (best == null or far < leader.position.distance_to(best.position)):
+		if dragon.can_be_petted() and far < PET_REACH and (best == null or far < leader.position.distance_to(best.position)):
 			best = dragon
 	if best == null:
 		return false
@@ -145,7 +145,7 @@ func _pet(id: String) -> void:
 	_wait()
 	var dragon: DragonView = _dragons.get(id)
 	# Trên đường tới, con rồng có thể đã bỏ đi hoặc được giao việc.
-	if dragon == null or not dragon.is_idle() or leader.position.distance_to(dragon.position) > dragon.arm_length() * 1.6:
+	if dragon == null or not dragon.can_be_petted() or leader.position.distance_to(dragon.position) > dragon.arm_length() * 1.6:
 		return
 	_next_pet = Time.get_ticks_msec() + int(pet_gap * 1000)
 	leader.look_at_point(dragon.position)

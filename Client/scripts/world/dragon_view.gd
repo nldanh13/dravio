@@ -59,6 +59,8 @@ var _chased: bool = false
 var _tired: bool = false
 ## Dáng đi của chặng này.
 var _gait: StringName = &"walk"
+## Lúc cử chỉ đang diễn sẽ xong, mili giây.
+var _gesture_ends: int = 0
 
 
 func _init(state: DragonState, p_home: Vector3, paths: IslandPaths, herd: Dictionary[String, DragonView]) -> void:
@@ -172,6 +174,12 @@ func gesture(clip: StringName) -> void:
 	_halt()
 	_model.play(clip)
 	_rest.start(_model.duration(clip) + 0.5)
+	_gesture_ends = Time.get_ticks_msec() + int(_model.duration(clip) * 1000)
+
+
+## Đang ngáp hay vươn vai dở thì thủ lĩnh không vuốt cắt ngang.
+func can_be_petted() -> bool:
+	return is_idle() and Time.get_ticks_msec() >= _gesture_ends
 
 
 ## Thủ lĩnh đứng cách tâm con rồng chừng này để tay vừa tới đầu nó.

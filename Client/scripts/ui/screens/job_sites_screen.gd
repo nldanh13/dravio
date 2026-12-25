@@ -1,7 +1,7 @@
 class_name JobSitesScreen
 extends GameWindow
 ## Giao việc cho một con rồng: bên trái là nó, bên phải mọi chỗ nó giúp được và phần được thêm (S32 §1).
-## Ngược với [HelperScreen], nơi chọn rồng cho một công trình. Tham số: `id` rồng.
+## Ngược với [HelperScreen], nơi chọn rồng cho một công trình. Tham số: `id` rồng, `pick` chỗ chọn sẵn.
 
 var _picked: String = ""
 
@@ -20,6 +20,8 @@ func _render(state: IslandState) -> void:
 	if sites.is_empty():
 		body.add_child(UiKit.empty(Glyph.new("clock", Palette.PLANK, 110), I18n.t("ui.work.empty")))
 		return
+	if _picked.is_empty():
+		_picked = str(args.get("pick", ""))
 	var chosen: WorkRules.Site = null
 	for site: WorkRules.Site in sites:
 		if site.block.is_empty() and (site.key() == _picked or chosen == null and site.helper.is_empty()):
@@ -55,7 +57,7 @@ func _worker(dragon: DragonState, chosen: WorkRules.Site) -> Control:
 	var block: String = WorkRules.block(dragon)
 	if not block.is_empty():
 		side.add_child(UiKit.centred(I18n.t(block, {"n": str(WorkRules.MIN_ENERGY)}), "ErrorLabel"))
-	var ok: Button = UiKit.button(I18n.t("ui.work.start" if chosen == null or chosen.helper.is_empty() else "ui.work.swap"), _assign.bind(dragon.id, chosen), "PrimaryButton")
+	var ok: Button = UiKit.button(I18n.t("ui.work.start" if chosen == null or chosen.helper.is_empty() else "ui.work.swap"), WorkRules.send.bind(chosen, dragon.id), "PrimaryButton")
 	ok.disabled = chosen == null
 	side.add_child(ok)
 	return side
@@ -87,8 +89,7 @@ func _card(site: WorkRules.Site, dragon: DragonState, state: IslandState) -> Con
 	if not note.is_empty():
 		info.add_child(UiKit.paragraph(note, "SoftLabel", 160))
 	content.add_child(info)
-	var extra: int = WorkRules.bonus(dragon, state) if site.job == null else WorkRules.build_bonus(dragon, state, site.job.kind == JobState.Kind.BUILD)
-	content.add_child(UiKit.label(WorkRules.percent_text(extra), "HeadingLabel", HORIZONTAL_ALIGNMENT_RIGHT))
+	content.add_child(UiKit.label(WorkRules.percent_text(WorkRules.gain(site, dragon, state)), "HeadingLabel", HORIZONTAL_ALIGNMENT_RIGHT))
 	var cell: Button = UiKit.cell(content, _pick.bind(site.key()), site.key() == _picked)
 	cell.disabled = not site.block.is_empty()
 	cell.accessibility_name = title
@@ -98,10 +99,3 @@ func _card(site: WorkRules.Site, dragon: DragonState, state: IslandState) -> Con
 func _pick(key: String) -> void:
 	_picked = key
 	render()
-
-
-func _assign(dragon_id: String, site: WorkRules.Site) -> void:
-	if site.job != null:
-		Session.send(WorkRules.HELP, site.building.id, "dragon=" + dragon_id)
-	else:
-		Session.send(WorkRules.ASSIGN, dragon_id, WorkRules.payload(site.building.id))
