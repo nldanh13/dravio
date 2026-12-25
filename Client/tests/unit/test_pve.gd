@@ -103,6 +103,34 @@ func test_discarding_battle_screens_releases_their_nodes() -> void:
 	equal(Node.get_orphan_node_ids().size(), before, "discarded battle screens must not leave orphan nodes")
 
 
+func test_battle_labels_follow_a_lunge_in_the_same_frame() -> void:
+	var host := SubViewport.new()
+	host.size = Vector2i(1280, 720)
+	host.own_world_3d = true
+	Session.add_child(host)
+	var screen := BattleScreen.new()
+	screen._battle = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).receipt.battle
+	var paused := AudioManager.effects_paused()
+	var pending := AudioManager._pending_music
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	host.add_child(screen)
+	AudioManager._pending_music = pending
+	if not paused:
+		AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+
+	screen._tag(0, "A", 1.0)
+	screen._process(0.0)
+	# Tween di chuyển thân sau _process. Giả lập cả bước vẽ khi chạy headless.
+	var before := screen._above(0)
+	screen._arena.actors[0]._rig.position.z += 1.5
+	RenderingServer.frame_pre_draw.emit()
+	var at := screen._above(0)
+	check(absf(at.x - before.x) > 40, "the dragon lunged")
+	check(absf(screen._bars[0].get_rect().get_center().x - at.x) < 1.0, "health follows the dragon")
+	check(absf(screen._tags[0].get_rect().get_center().x - at.x) < 1.0, "skill follows the dragon")
+	host.free()
+
+
 func test_replay_folds_to_the_settled_result() -> void:
 	var battle: BattleState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).receipt.battle
 	var replay: BattleReplay = BattleReplay.new(battle)

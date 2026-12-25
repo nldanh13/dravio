@@ -73,6 +73,8 @@ func _ready() -> void:
 	UiKit.fill(self)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	resized.connect(_frame)
+	# Tween của camera và đơn vị chạy sau _process. Đặt thanh máu và tên chiêu sát lúc vẽ.
+	RenderingServer.frame_pre_draw.connect(_follow)
 	I18n.language_changed.connect(_on_language)
 	_start()
 
@@ -121,7 +123,6 @@ func _start() -> void:
 
 
 func _process(delta: float) -> void:
-	_follow()
 	if _delay > 0.0:
 		_delay -= delta
 		return
@@ -376,7 +377,7 @@ func _on_screen(at: Vector3) -> Vector2:
 
 ## Thanh máu và tên chiêu đi theo đơn vị, kể cả khi nó lao tới.
 func _follow() -> void:
-	if _arena == null or not _arena.is_inside_tree():
+	if _result != null or _arena == null or not _arena.is_inside_tree():
 		return
 	for unit: int in _bars.size():
 		var top: Vector2 = _above(unit)
