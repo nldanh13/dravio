@@ -70,6 +70,8 @@ var _passed: Array[RID] = []
 var _pinched: bool = false
 ## Bề rộng giữa hai ngón trong mặt phẳng ảnh tại tâm nhìn, đo lúc đặt ngón thứ hai.
 var _pinch_width: float = 0.0
+var _pinch_frame: int = -1
+var _pinch_overview: bool = false
 var _focus: Vector3 = CENTER
 var _distance: float = START_DISTANCE
 var _overview: bool = false
@@ -212,6 +214,7 @@ func _on_touch(touch: InputEventScreenTouch) -> void:
 		_dragging = _fingers.size() > 1
 		_pinched = _dragging
 		if _pinched:
+			_pinch_frame = -1
 			var first: Vector2 = _fingers.values()[0]
 			_pinch_width = maxf(first.distance_to(touch.position), 1.0) * _distance * pixel_unit()
 		_start = touch.position
@@ -417,7 +420,16 @@ func _clamp_focus(point: Vector3) -> Vector3:
 func _set_view(focus: Vector3, new_distance: float) -> void:
 	_focus = _clamp_focus(focus)
 	_distance = clampf(new_distance, NEAR_DISTANCE, _widest)
-	_overview = _distance > (OVERVIEW_UNTIL if _overview else OVERVIEW_FROM)
+	# Hai ngón gửi hai sự kiện riêng. Dùng mốc vào/ra từ đầu khung hình
+	# để cự ly tạm sau ngón thứ nhất không đổi cách chọn rồng khi kéo song song.
+	var was_overview := _overview
+	if _fingers.size() == 2:
+		var frame := Engine.get_process_frames()
+		if frame != _pinch_frame:
+			_pinch_frame = frame
+			_pinch_overview = _overview
+		was_overview = _pinch_overview
+	_overview = _distance > (OVERVIEW_UNTIL if was_overview else OVERVIEW_FROM)
 	_apply()
 	moved.emit()
 

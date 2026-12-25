@@ -315,25 +315,44 @@ func _move_finger(camera: IslandCamera, finger: int, point: Vector2) -> void:
 	camera._unhandled_input(event)
 
 
+func _parallel_drag(camera: IslandCamera, center: Vector2, shift: Vector2, first: int) -> void:
+	var offset := Vector2(120, 0)
+	var points: Array[Vector2] = [center - offset, center + offset]
+	_touch(camera, points[0], true)
+	_touch(camera, points[1], true, false, 1)
+	_move_finger(camera, first, points[first] + shift)
+	_move_finger(camera, 1 - first, points[1 - first] + shift)
+	_touch(camera, points[0] + shift, false)
+	_touch(camera, points[1] + shift, false, false, 1)
+
+
+func test_parallel_drag_preserves_overview_between_thresholds() -> void:
+	var camera := IslandCamera.new()
+	Session.add_child(camera)
+	var center := camera.get_viewport().get_visible_rect().size * 0.5
+	var band := (IslandCamera.OVERVIEW_FROM + IslandCamera.OVERVIEW_UNTIL) * 0.5
+	for overview: bool in [false, true]:
+		for first: int in [0, 1]:
+			camera._set_view(IslandCamera.CENTER, IslandCamera.FAR_DISTANCE if overview else IslandCamera.START_DISTANCE)
+			camera._set_view(IslandCamera.CENTER, band)
+			_parallel_drag(camera, center, Vector2(24, 0), first)
+			check(is_equal_approx(camera.distance(), band), "parallel drag keeps distance")
+			equal(camera.is_overview(), overview, "keep overview %s, finger %d first" % [overview, first])
+	camera.free()
+
+
 func test_parallel_drags_keep_zoom_at_both_limits_in_either_event_order() -> void:
 	var camera := IslandCamera.new()
 	Session.add_child(camera)
 	var center := camera.get_viewport().get_visible_rect().size * Vector2(0.5, 0.53)
-	var offset := Vector2(120, 0)
-	var points: Array[Vector2] = [center - offset, center + offset]
 	var shift := Vector2(48, 0)
 	for start: float in [IslandCamera.NEAR_DISTANCE, IslandCamera.START_DISTANCE, IslandCamera.FAR_DISTANCE]:
 		for first: int in [0, 1]:
 			camera._set_view(IslandCamera.CENTER, start)
 			var anchor := camera.ground_at(center)
-			_touch(camera, points[0], true)
-			_touch(camera, points[1], true, false, 1)
-			_move_finger(camera, first, points[first] + shift)
-			_move_finger(camera, 1 - first, points[1 - first] + shift)
+			_parallel_drag(camera, center, shift, first)
 			check(is_equal_approx(camera.distance(), start), "parallel drag at %s, finger %d first" % [start, first])
 			check(camera.unproject_position(anchor).distance_to(center + shift) < 0.1, "pan follows the midpoint")
-			_touch(camera, points[0] + shift, false)
-			_touch(camera, points[1] + shift, false, false, 1)
 	camera.free()
 
 
