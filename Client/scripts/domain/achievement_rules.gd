@@ -62,6 +62,14 @@ static func total(steps: Array[Catalog.Milestone]) -> Array[Reward]:
 	return out
 
 
+## Bậc kế tiếp chưa có danh hiệu của một chuỗi, null khi đã có đủ. Đạt rồi mà chưa nhận thưởng thì vẫn là bậc đó.
+static func next_title(series: Catalog.Achievement, state: IslandState) -> Catalog.Milestone:
+	for step: Catalog.Milestone in series.steps:
+		if not state.account.titles_owned.has(step.id):
+			return step
+	return null
+
+
 ## Tên danh hiệu của một bậc, rỗng nếu không có bậc này.
 static func title_of(id: String) -> String:
 	for series: Catalog.Achievement in Catalog.p1().achievements:

@@ -1027,7 +1027,12 @@ func _meet_first_dragon() -> void:
 
 func _on_rejected(code: String) -> void:
 	_sync_buildings(Session.state)
-	_notice.say(I18n.error_text(code), 3.0)
+	var target: String = NextStep.screen(code, Router.current())
+	# Đang vẽ đường thì mở màn khác là mất các ô vừa vẽ.
+	if target.is_empty() or _painter != null:
+		_notice.say(I18n.error_text(code), 3.0)
+	else:
+		_notice.offer(I18n.error_text(code), I18n.t(NextStep.TITLES[target]), Router.open.bind(target))
 
 
 func _on_language(_locale: String) -> void:
