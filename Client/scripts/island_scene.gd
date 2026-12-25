@@ -58,6 +58,8 @@ var _shape: Node3D
 var _mats: Dictionary[bool, MeshInstance3D] = {}
 var _ghost_cell: Vector2i
 var _hatched: CommandReceipt
+## Rồng vừa thả về tự nhiên, cho cảnh tiễn.
+var _leaving: DragonState
 ## Số trứng đã nở ở lần xem trước, âm khi vừa mở đảo.
 var _hatched_before: int = -1
 ## Đọc trước khi lần mở này ghi đè.
@@ -164,6 +166,7 @@ func _ready() -> void:
 	Router.register("mail", MailScreen.new)
 	Router.register("codex", CodexScreen.new)
 	Router.register("reveal", _make_reveal)
+	Router.register("farewell", func() -> Control: return Farewell.new(_leaving))
 	Router.register("layouts", LayoutScreen.new)
 	Router.register("layout_edit", LayoutEditScreen.new)
 	Router.register("leader", LeaderScreen.new)
@@ -263,6 +266,11 @@ func _tell_finished(state: IslandState) -> void:
 	_drained = BuildRules.drained(_previous, state, Session.server_now()) if _previous != null else PackedStringArray()
 	if _previous != null and state.account.tutorial_done:
 		_levels.follow(_previous, state)
+	if _previous != null:
+		_leaving = HerdRules.departed(_previous, state)
+		if _leaving != null:
+			Router.clear()
+			Router.open("farewell")
 	_previous = state
 	if not built.is_empty() and state.account.tutorial_done:
 		for id: String in built:
@@ -949,7 +957,11 @@ func _show_gains(receipt: CommandReceipt) -> void:
 	if egg != null:
 		Router.open("reward", {"egg": egg, "rewards": list})
 	elif not list.is_empty():
-		_gains.pop(list, get_viewport().get_mouse_position())
+		var at: Vector2 = get_viewport().get_mouse_position()
+		# Quà của rồng ra đi đợi tiễn xong mới hiện.
+		if Router.is_open("farewell"):
+			await Router.changed
+		_gains.pop(list, at)
 
 
 func _make_reveal() -> Control:

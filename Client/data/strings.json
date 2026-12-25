@@ -7171,6 +7171,10 @@
   "Thả rồi không gọi về được.",
   "This cannot be undone."
  ],
+ "ui.release.gone": [
+  "{name} đã trở về với tự nhiên.",
+  "{name} has returned to the wild."
+ ],
  "ui.release.hold": [
   "Nhấn giữ để thả",
   "Hold to release"

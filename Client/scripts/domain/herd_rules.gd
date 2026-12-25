@@ -55,6 +55,14 @@ static func news(before: IslandState, after: IslandState) -> PackedStringArray:
 	return out
 
 
+## Con rồng vừa được thả về tự nhiên giữa hai bản đảo, null nếu không có. Vào Khu bảo tồn thì không phải là rời đi.
+static func departed(before: IslandState, after: IslandState) -> DragonState:
+	for dragon: DragonState in before.dragons + before.preserved:
+		if after.any_dragon(dragon.id) == null:
+			return dragon
+	return null
+
+
 static func is_hungry(dragon: DragonState) -> bool:
 	return dragon.satiety < MoodRules.HUNGRY
 
