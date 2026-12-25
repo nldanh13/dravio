@@ -86,6 +86,8 @@ func _ready() -> void:
 	_edge_timer.timeout.connect(_push_edge)
 	add_child(_edge_timer)
 	Router.opened.connect(_interrupt_touches.unbind(1))
+	# Khi đổi khung hình, cùng vị trí ngón tay có thể trỏ sang công trình khác.
+	get_viewport().size_changed.connect(_reset_touches)
 	_apply()
 
 
@@ -164,16 +166,19 @@ func _unhandled_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	# Nhả ngón ngoài app thì không có sự kiện nhả.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
-		_fingers.clear()
-		_cancel_gesture()
+		_reset_touches()
 
 
 ## Nhả ngón sau khi mở màn con hoặc đóng thẻ xây không được tính là chạm mới.
 ## Cú chạm đã xong và tự mở màn thì giữ thứ tự chọn các vật cùng chỗ.
 func _interrupt_touches() -> void:
 	if not _fingers.is_empty():
-		_fingers.clear()
-		_cancel_gesture()
+		_reset_touches()
+
+
+func _reset_touches() -> void:
+	_fingers.clear()
+	_cancel_gesture()
 
 
 ## Cử chỉ bị ngắt. Lần chạm sau bắt đầu lại cả chuỗi chọn vật cùng chỗ.

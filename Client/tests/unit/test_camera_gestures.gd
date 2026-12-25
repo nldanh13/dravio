@@ -29,6 +29,50 @@ func _tap(camera: IslandCamera, point: Vector2) -> void:
 	_touch(camera, point, false)
 
 
+func test_resize_discards_old_touches_and_tap_history() -> void:
+	var host := SubViewport.new()
+	host.own_world_3d = true
+	host.size = Vector2i(1280, 720)
+	Session.add_child(host)
+	var camera := IslandCamera.new()
+	host.add_child(camera)
+	var point := Vector2(800, 360)
+	var farm := WorldTarget.new(WorldTarget.Kind.BUILDING, "farm", Vector3.ONE)
+	host.add_child(farm)
+	var hits: PackedStringArray = []
+	camera.target_tapped.connect(func(target: WorldTarget) -> void: hits.append(target.id))
+	# Khi màn hình rộng ra, biểu tượng thu hoạch dịch vào chỗ đang giữ tay.
+	camera.floating = func(at: Vector2) -> WorldTarget: return farm if host.size.x == 1600 and at == point else null
+	_touch(camera, point, true)
+	host.size = Vector2i(1600, 720)
+	check(camera._hold_timer.is_stopped(), "resize cancels the pending lift")
+	_touch(camera, point, false)
+	check(hits.is_empty(), "release after resize cannot harvest")
+	hits.clear()
+	_tap(camera, point)
+	equal(hits.size(), 1, "fresh tap can harvest")
+	camera.floating = Callable()
+
+	var start := camera.view()
+	_touch(camera, point, true)
+	_touch(camera, point + Vector2(100, 0), true, false, 1)
+	host.size = Vector2i(1280, 720)
+	_move_finger(camera, 1, point + Vector2(180, 0))
+	_touch(camera, point + Vector2(180, 0), false, false, 1)
+	_touch(camera, point, false)
+	check(camera.view().is_equal_approx(start), "old pinch cannot move the resized view")
+	camera.restore(start)
+	_tap(camera, point)
+	host.size = Vector2i(1600, 720)
+	_tap(camera, point)
+	_finish_glide(camera)
+	equal(camera.distance(), IslandCamera.START_DISTANCE, "two taps across a resize cannot zoom")
+	_tap(camera, point)
+	_finish_glide(camera)
+	equal(camera.distance(), IslandCamera.NEAR_DISTANCE, "new double tap can zoom")
+	host.free()
+
+
 func test_distant_release_without_drag_does_not_tap() -> void:
 	var camera := IslandCamera.new()
 	Session.add_child(camera)
