@@ -2,6 +2,9 @@ extends Node
 ## Autoload `AudioManager`: nơi duy nhất phát tiếng, nhạc nền và rung. Nơi gọi chỉ nêu cue.
 ## Tệp âm sinh bằng tools/build-audio.mjs; tên tệp trùng tên cue viết thường. Thiếu tệp thì im lặng, không phải lỗi.
 
+## Cả những trình phát ở ngoài AudioManager cũng phải dừng ngay.
+signal effects_stopped
+
 ## Từ đầu tới DENIED là tiếng giao diện. Số lớn hơn được ưu tiên khi nhiều cue tới cùng lúc.
 enum Cue {
 	TAP, PRIMARY, PANEL_CLOSE, PANEL_OPEN, DENIED,
@@ -123,6 +126,11 @@ func stop_effects() -> void:
 	_clear_wanted()
 	for voice: AudioStreamPlayer in _voices:
 		voice.stop()
+	effects_stopped.emit()
+
+
+func effects_paused() -> bool:
+	return _paused
 
 
 func _clear_wanted() -> void:

@@ -89,6 +89,17 @@ static func _fill(state: IslandState) -> void:
 			made.x = cell.x
 			made.y = cell.y
 			state.buildings.append(made)
+	# Đủ năm thợ trên ba công trình.
+	state.jobs.clear()
+	for i: int in 3:
+		var job: JobState = JobState.new()
+		job.id = "JOB_C%d" % i
+		job.kind = JobState.Kind.UPGRADE
+		job.target_id = state.buildings[i].id
+		job.target_level = 9
+		job.end_at = Session.server_now() + 90000
+		state.jobs.append(job)
+		state.work_crews[job.target_id] = 2
 	for i: int in 24:
 		var kind: Catalog.ObstacleKind = book.obstacles[i % book.obstacles.size()]
 		var rock: ObstacleState = ObstacleState.new()
