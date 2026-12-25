@@ -81,6 +81,7 @@ var _start: Vector2
 var _pressed_ms: int
 var _dragging: bool = false
 var _glide: Tween
+var _glide_is_inertia: bool = false
 
 
 func _ready() -> void:
@@ -140,6 +141,7 @@ func focus_on(point: Vector3, new_distance: float = -1.0) -> void:
 	_speed = Vector3.ZERO
 	var from: Vector3 = _focus
 	var from_distance: float = _distance
+	_glide_is_inertia = false
 	_glide = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_glide.tween_method(func(t: float) -> void: _set_view(from.lerp(goal, t), lerpf(from_distance, goal_distance, t)), 0.0, 1.0, 0.45)
 
@@ -175,6 +177,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	# Nhả ngón ngoài app thì không có sự kiện nhả.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		# Giữ góc nhìn lúc rời đảo, nhưng vẫn để camera đi tới mục tiêu đã chọn.
+		if _glide_is_inertia and _glide != null:
+			_glide.kill()
 		_reset_touches()
 
 
@@ -260,6 +265,7 @@ func _coast() -> void:
 		return
 	var from: Vector3 = _focus
 	var goal: Vector3 = _clamp_focus(_focus + _speed * GLIDE_SECONDS / 2)
+	_glide_is_inertia = true
 	_glide = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_glide.tween_method(func(t: float) -> void: _set_view(from.lerp(goal, t), _distance), 0.0, 1.0, GLIDE_SECONDS)
 

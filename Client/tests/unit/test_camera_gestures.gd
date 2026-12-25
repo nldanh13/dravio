@@ -250,6 +250,34 @@ func test_canceled_drag_stops_without_momentum() -> void:
 	Settings.reduced_motion = before
 
 
+func test_leaving_app_stops_momentum_but_keeps_navigation() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	for reason: int in [Node.NOTIFICATION_APPLICATION_FOCUS_OUT, Node.NOTIFICATION_APPLICATION_PAUSED]:
+		var camera := IslandCamera.new()
+		Session.add_child(camera)
+		var start := camera.view()
+		_drag(camera, false)
+		var released := camera.view()
+		camera._glide.custom_step(0.1)
+		var saved := camera.view()
+		check(not saved.is_equal_approx(released), "swipe is still coasting")
+		camera.notification(reason)
+		_finish_glide(camera)
+		equal(camera.view(), saved, "old swipe must not move the saved view after %d" % reason)
+
+		camera.restore(start)
+		_drag(camera, false)
+		var goal := IslandCamera.CENTER + Vector3(6, 0, -4)
+		camera.focus_on(goal, IslandCamera.NEAR_DISTANCE)
+		camera._glide.custom_step(0.1)
+		camera.notification(reason)
+		_finish_glide(camera)
+		equal(camera.view(), Vector3(goal.x, goal.z, IslandCamera.NEAR_DISTANCE), "navigation replaces inertia")
+		camera.free()
+	Settings.reduced_motion = before
+
+
 func test_interruption_breaks_the_double_tap() -> void:
 	var point := Vector2(640, 360)
 	for reason: int in [0, Node.NOTIFICATION_APPLICATION_FOCUS_OUT, Node.NOTIFICATION_APPLICATION_PAUSED]:
