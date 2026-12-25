@@ -237,14 +237,10 @@ static func _piece(id: String, slot: String, worn: bool) -> Button:
 ## Chạm một danh hiệu để đeo, chạm lần nữa để cất.
 func _titles(state: IslandState) -> void:
 	var owned: PackedStringArray = AchievementRules.titles(state)
-	if owned.is_empty():
-		body.add_child(UiKit.empty(UiKit.image(Art.hud("codex"), 140), I18n.t("ui.leader.titles_empty")))
-		return
-	body.add_child(UiKit.paragraph(I18n.t("ui.leader.titles_note"), "SoftLabel"))
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = UiKit.columns(2)
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 12)
+	body.add_child(UiKit.paragraph(I18n.t("ui.leader.titles_empty" if owned.is_empty() else "ui.leader.titles_note"), "SoftLabel"))
+	var list: VBoxContainer = UiKit.column()
+	var grid: GridContainer = _title_grid()
+	list.add_child(grid)
 	for id: String in owned:
 		var worn: bool = state.account.equipped_title == id
 		var line: HBoxContainer = UiKit.row()
@@ -260,7 +256,39 @@ func _titles(state: IslandState) -> void:
 			cell.add_child(UiKit.new_mark())
 			cell.accessibility_name += ", " + I18n.t("ui.bag.new")
 		grid.add_child(cell)
-	body.add_child(keep_scroll("titles", grid))
+	var ahead: GridContainer = _title_grid()
+	for series: Catalog.Achievement in AchievementRules.shown(state):
+		var step: Catalog.Milestone = AchievementRules.next_title(series, state)
+		if step != null:
+			ahead.add_child(_title_ahead(series, step, state))
+	if ahead.get_child_count() > 0:
+		list.add_child(UiKit.label(I18n.t("ui.leader.titles_ahead"), "HeadingLabel"))
+		list.add_child(ahead)
+	else:
+		ahead.free()
+	body.add_child(keep_scroll("titles", list))
+
+
+static func _title_grid() -> GridContainer:
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = UiKit.columns(2)
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	return grid
+
+
+## Danh hiệu kế tiếp của một chuỗi: cần gì và đã được tới đâu. Chạm thì sang trang Thành tựu, nơi nhận nó (S26).
+func _title_ahead(series: Catalog.Achievement, step: Catalog.Milestone, state: IslandState) -> Button:
+	var have: int = mini(AchievementRules.progress(series.event, state), step.goal)
+	var info: VBoxContainer = UiKit.column(4)
+	info.add_child(UiKit.trimmed(UiKit.label(AchievementRules.title_of(step.id), "SoftLabel")))
+	info.add_child(UiKit.paragraph(I18n.t("ui.godot.ach.goal." + series.event, {"n": I18n.number(step.goal)}), "SoftLabel", 100))
+	var text: String = I18n.t("ui.leader.ready") if have == step.goal else "%s / %s" % [I18n.number(have), I18n.number(step.goal)]
+	info.add_child(UiKit.bar(float(have) / step.goal, text))
+	var cell: Button = UiKit.cell(info, _select.bind("achievements"))
+	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cell.accessibility_name = "%s, %s" % [AchievementRules.title_of(step.id), text]
+	return cell
 
 
 func _history(state: IslandState) -> void:
