@@ -3152,7 +3152,9 @@ static func _cut_word(label: Label) -> String:
 		# Tên toàn chữ W dài gấp đôi mọi tên thật.
 		if Settings.is_large_text() and word == LONG_NAME:
 			continue
-		if label.get_theme_font("font").get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x > label.size.x + 1.0:
+		# Bản giả kéo dài chữ dồn cả phần thêm vào từ cuối; đó không phải một từ thật nên chỉ đo phần gốc.
+		var real: String = word.rstrip("n") if I18n.stretch > 0.0 else word
+		if label.get_theme_font("font").get_string_size(real, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x > label.size.x + 1.0:
 			return word
 	return ""
 
