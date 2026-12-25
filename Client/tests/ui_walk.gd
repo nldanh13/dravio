@@ -1691,10 +1691,19 @@ func _say_goodbye() -> void:
 	_touch(0, at, false)
 	if Session.state.balance("food") < food:
 		_fail("The promised food did not arrive")
-	await _wait(0.5)
+	await _wait(0.6)
+	if Router.current() != "farewell":
+		_fail("A released dragon should get its farewell")
+	if _find(func(node: Node) -> bool: return node is GainCards).visible:
+		_fail("The gifts should wait for the farewell to end")
+	await _shot("farewell_bow")
+	await _wait(1.0)
+	await _shot("farewell_fly")
+	await _wait(0.6)
+	await _shot("farewell_away")
+	await _until(func() -> bool: return Router.depth() == 0, "The farewell did not end by itself")
+	await _wait(0.3)
 	await _shot("released")
-	if Router.current() == "dragon":
-		_fail("The profile of a released dragon stayed open")
 
 	var next: DragonState = Session.state.dragons.back()
 	await _open_more(next.id)

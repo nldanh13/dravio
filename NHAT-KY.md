@@ -13,6 +13,10 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Cảnh tiễn rồng
+
+- Thả rồng về tự nhiên thì có cảnh tiễn chừng ba giây: rồng cúi chào bên bờ, quay lưng rồi bay ra khơi, kèm lời "… đã trở về với tự nhiên" (IMP §5). Chạm để bỏ qua; bật Giảm chuyển động thì rồng đứng yên với cùng lời đó.
+
 ## 25/12/2026 · Dấu trên nóc Học viện
 
 - Học viện rảnh mà có thứ nghiên cứu được ngay thì treo dấu quyển sách trên nóc; nghiên cứu vừa xong thì để dấu ✓ tới khi mở xem (S70 §6). Chạm dấu là mở thẻ Học viện. Nhìn cả đảo thì dấu cất đi.
