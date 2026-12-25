@@ -13,6 +13,10 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Câu báo lỗi chỉ luôn chỗ để gỡ
+
+- Lệnh bị từ chối thì dòng báo có kèm nút mở đúng màn: hết ô ấp hoặc đầy kho trứng thì mở Ấp trứng, hết thợ thì mở Hàng chờ xây, cần nâng Nhà chính thì mở Tiến trình, rồng mệt hoặc đàn đầy thì mở danh sách rồng, màn chưa mở thì mở PvE. Đang vẽ đường hoặc sửa bố cục thì không hiện nút, vì rời đi là mất phần đang làm. Lỗi nào có nhiều chỗ để gỡ thì vẫn chỉ báo chữ.
+
 ## 25/12/2026 · Chạm nút khóa thì nút biết trả lời
 
 - Chạm một nút đang khóa thì nút lắc ngang kèm tiếng từ chối, và câu lý do màu đỏ gần đó nảy lên. Trước đây chạm vào không có gì xảy ra. Vuốt để cuộn ngang qua nút khóa thì không lắc. Bật Giảm chuyển động thì chỉ còn tiếng.
