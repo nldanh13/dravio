@@ -101,6 +101,7 @@ async function main() {
       headers: { accept: 'application/vnd.github+json', ...(token && { authorization: `Bearer ${token}` }) },
       body: body && JSON.stringify(body),
     });
+    if (method === 'DELETE' && r.status === 404) return null;
     if (!r.ok) throw new Error(`${method} ${path}: ${r.status} ${await r.text()}`);
     return r.status === 204 ? null : r.json();
   };
@@ -124,15 +125,18 @@ async function main() {
   console.log(text);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
   if (!process.argv.includes('--comment')) return;
+  // Nhánh đã có workflow thì mỗi lần đẩy sinh cả push lẫn pull_request; chỉ để lượt push nhắc.
+  const sync = process.env.PR_SYNC_SHA;
+  if (sync && git('.', ['cat-file', '-e', `${sync}:.github/workflows/xung-dot.yml`], [0, 1, 128]).status === 0) return;
   for (const { number } of prs) {
-    const old = (await pages(`issues/${number}/comments`))
-      .filter((c) => c.user.login === BOT && c.body.startsWith(MARK)).at(-1);
+    const mine = (await pages(`issues/${number}/comments`))
+      .filter((c) => c.user.login === BOT && c.body.startsWith(MARK));
+    const old = mine.at(-1);
     const next = plan(old, problemsOf(number, result));
     if (next.action === 'update') await api('PATCH', `issues/comments/${old.id}`, { body: next.body });
-    if (next.action === 'create') {
-      await api('POST', `issues/${number}/comments`, { body: next.body });
-      if (old) await api('DELETE', `issues/comments/${old.id}`);
-    }
+    if (next.action === 'create') await api('POST', `issues/${number}/comments`, { body: next.body });
+    // Hai lượt chạy cùng lúc có thể để lại nhắc nhở trùng: chỉ giữ cái mới nhất.
+    for (const c of next.action === 'create' ? mine : mine.slice(0, -1)) await api('DELETE', `issues/comments/${c.id}`);
   }
 }
 
