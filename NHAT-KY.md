@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Cảnh lai tạo quanh Tổ rồng
+
+- Bắt đầu lai thì bố mẹ tới trước Tổ rồng, cụng mũi (cao chênh nhau nhiều thì cúi chào), vòng sáng theo nguyên tố của hai con lan ra trên cỏ (AN12 §1). Một con đang bận thì chỉ có vòng sáng.
+- Có trứng thì trứng nằm trong ổ chừng 20 giây, bố mẹ đang rảnh chạy lại mừng. Trứng nở thì bố mẹ ở gần cúi chào con.
+- Đang mở màn khác thì cảnh đợi tới khi quay ra đảo. Bật giảm chuyển động thì chỉ còn quả trứng trong ổ. Chỉ để nhìn, không đổi kết quả lai.
+- Chưa có: các dáng riêng như sửa ổ, canh trứng, đẩy trứng.
+
 ## 25/12/2026 · Chạm khi nhìn cả đảo, báo khi mạng chậm
 
 - Nhìn cả đảo từ xa thì cú chạm bỏ qua rồng và người đi ngang, nên chạm trúng nhà dễ hơn. Chạm nền thì phóng vào khu đó (UX10 §2).
