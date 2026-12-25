@@ -237,7 +237,7 @@ func _running(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution,
 	var line: HBoxContainer = UiKit.row()
 	line.alignment = BoxContainer.ALIGNMENT_END
 	if ready:
-		line.add_child(UiKit.button(I18n.t("ui.evo.claim"), _claim.bind(dragon.id, node.id), "PrimaryButton"))
+		line.add_child(WriteLock.guard(UiKit.button(I18n.t("ui.evo.claim"), _claim.bind(dragon.id, node.id), "PrimaryButton")))
 	else:
 		line.add_child(UiKit.button(I18n.t("ui.evo.cancel"), _ask_cancel.bind(dragon.id, node)))
 	main.add_child(line)

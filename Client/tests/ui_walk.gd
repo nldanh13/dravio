@@ -427,11 +427,33 @@ func _offline() -> void:
 	await _until(func() -> bool: return Session.link == Session.Link.ONLINE, "The short drop did not reconnect")
 	if strip.visible:
 		_fail("A short drop was announced once it was over")
+	# Nút gửi lệnh khóa trong lúc đó, kể cả ở màn mới mở; nút chỉ xem thì không.
+	var write: Button = WriteLock.guard(UiKit.button("Write", func() -> void: pass))
+	var read: Button = UiKit.button("Read", func() -> void: pass)
+	var row: HBoxContainer = UiKit.row()
+	row.position.y = 200.0
+	_main.add_child(row)
+	row.add_child(write)
 	Session._set_link(Session.Link.RECONNECTING, "DISCONNECTED")
+	await _wait(0.2)
+	if write.disabled:
+		_fail("A short drop locked a button")
 	await _until(func() -> bool: return strip.visible, "A long drop said nothing", 4)
+	var late: Button = UiKit.button("Late", Session.send.bind(BuildRules.COLLECT, "none", ""))
+	row.add_child(late)
+	row.add_child(read)
+	await _wait(0.1)
+	for button: Button in [write, late]:
+		if not button.disabled or button.text != I18n.t("ui.reason.offline"):
+			_fail("A write button stayed open without a network: " + button.text)
+	if read.disabled:
+		_fail("A button that sends nothing was locked")
 	await _shot("reconnecting")
 	Session.retry_now()
 	await _until(func() -> bool: return Session.link == Session.Link.ONLINE, "The long drop did not reconnect")
+	if write.disabled or late.disabled or write.text != "Write" or late.text != "Late":
+		_fail("The write buttons did not come back with the network")
+	row.queue_free()
 	Session._set_link(Session.Link.BLOCKED, "DISCONNECTED")
 	await _wait(0.2)
 	await _shot("offline")

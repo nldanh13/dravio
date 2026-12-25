@@ -480,7 +480,7 @@ func _footer(state: IslandState, now: int) -> Control:
 			line.add_child(UiKit.button(I18n.t("ui.prep.auto_fill"), _use.bind(last)))
 	var problem: String = _problem(state, now)
 	if PveRules.can_try(state):
-		var trial: Button = UiKit.button(I18n.t("ui.prep.try"), _try)
+		var trial: Button = WriteLock.guard(UiKit.button(I18n.t("ui.prep.try"), _try))
 		trial.disabled = not problem.is_empty() or Session.is_busy()
 		line.add_child(trial)
 	# Đủ ba nút phụ thì chúng chia nhau chỗ, nếu không hàng này đẩy nút Bắt đầu ra ngoài màn.
@@ -492,7 +492,7 @@ func _footer(state: IslandState, now: int) -> Control:
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	note.size_flags_stretch_ratio = 20.0 if tight else 1.0
 	line.add_child(note)
-	var fight: Button = UiKit.button(I18n.t("ui.prep.fight" if not Session.is_busy() else "ui.battle.pending"), _fight, "PrimaryButton")
+	var fight: Button = WriteLock.guard(UiKit.button(I18n.t("ui.prep.fight" if not Session.is_busy() else "ui.battle.pending"), _fight, "PrimaryButton"))
 	fight.custom_minimum_size.x = 260
 	fight.disabled = not problem.is_empty() or Session.is_busy()
 	line.add_child(fight)

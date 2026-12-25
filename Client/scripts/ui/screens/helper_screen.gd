@@ -77,7 +77,7 @@ func _place(building: BuildingState, job: JobState, post: WorkPost, picked: Drag
 	if post != null:
 		actions.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.work.recall"), Session.send.bind(WorkRules.REST, "", ("project=" if _is_project() else "building=") + building.id))))
 	if post == null or picked != null:
-		var ok: Button = UiKit.button(I18n.t("ui.work.start" if post == null else "ui.work.swap"), _assign.bind(building.id), "PrimaryButton")
+		var ok: Button = WriteLock.guard(UiKit.button(I18n.t("ui.work.start" if post == null else "ui.work.swap"), _assign.bind(building.id), "PrimaryButton"))
 		ok.disabled = picked == null
 		actions.add_child(UiKit.flexible(ok))
 	side.add_child(actions)

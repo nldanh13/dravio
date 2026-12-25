@@ -304,7 +304,8 @@ func dialog_actions(ok: String, action: Callable, disabled: bool = false) -> HBo
 		if action.call() == true:
 			close_dialog(), "PrimaryButton")
 	button.disabled = disabled
-	line.add_child(button)
+	# Hộp xác nhận nào cũng để gửi lệnh, trừ khi nó chỉ mở một màn khác.
+	line.add_child(button if action.get_object() == Router else WriteLock.guard(button))
 	return line
 
 

@@ -307,7 +307,7 @@ func _draw_more(column: VBoxContainer) -> void:
 	var represent: Button = UiKit.button(I18n.t("ui.represent.set"), func() -> void:
 		if Session.send(RosterRules.REPRESENT, dragon.id, ""):
 			close_dialog())
-	column.add_child(represent)
+	column.add_child(WriteLock.guard(represent))
 	var wait: int = RosterRules.represent_wait(state, Session.server_now())
 	var reason: String = ""
 	if RosterRules.representative(state) == dragon.id:
@@ -358,9 +358,9 @@ func _draw_release(column: VBoxContainer) -> void:
 	column.add_child(UiKit.centred(I18n.t("ui.release.final"), "ErrorLabel"))
 	var line: HBoxContainer = UiKit.row(20)
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
-	line.add_child(HoldButton.new(I18n.t("ui.release.hold"), func() -> void:
+	line.add_child(WriteLock.guard(HoldButton.new(I18n.t("ui.release.hold"), func() -> void:
 		if Session.send(RosterRules.RELEASE, dragon.id, ""):
-			close_dialog()))
+			close_dialog())))
 	line.add_child(UiKit.button(I18n.t("ui.release.stay"), close_dialog, "PrimaryButton"))
 	column.add_child(line)
 

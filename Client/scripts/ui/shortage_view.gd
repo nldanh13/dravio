@@ -3,6 +3,8 @@ extends RefCounted
 ## Thẻ thiếu tài nguyên (C-16): thiếu bao nhiêu, bao lâu thì đủ, kiếm ở đâu. Không bao giờ mời mua.
 
 const SOURCES_SHOWN: int = 3
+## Danh sách cao nhất bằng chừng này phần màn hình rồi mới cuộn, để tiêu đề và nút đóng luôn thấy được.
+const LIST_SHARE: float = 0.56
 
 
 ## Nút thay cho nút chính đang khóa vì thiếu. Trong cửa sổ thì mở hộp thoại tại chỗ, để đóng xong còn nguyên chỗ đang xem.
@@ -20,14 +22,16 @@ static func draw(column: VBoxContainer, cost: Dictionary[String, int], items: Di
 		column.add_child(UiKit.label(I18n.t("ui.short.title"), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	var gaps: Array[ShortageRules.Gap] = ShortageRules.gaps(cost, state, Session.server_now())
 	var ready: bool = false
+	var list: VBoxContainer = UiKit.column(16)
+	column.add_child(_scrolling(list))
 	for gap: ShortageRules.Gap in gaps:
 		ready = ready or gap.ready > 0
-		column.add_child(_resource(gap, state))
+		list.add_child(_resource(gap, state))
 	var enough: bool = gaps.is_empty()
 	for id: String in items:
 		if state.item_count(id) < items[id]:
 			enough = false
-			column.add_child(_item(Catalog.p1().item(id), items[id] - state.item_count(id), state))
+			list.add_child(_item(Catalog.p1().item(id), items[id] - state.item_count(id), state))
 	if enough:
 		column.add_child(UiKit.centred(I18n.t("ui.short.enough"), "NumberLabel"))
 	var line: HBoxContainer = UiKit.row(20)
@@ -40,6 +44,26 @@ static func draw(column: VBoxContainer, cost: Dictionary[String, int], items: Di
 		column.add_child(line)
 	else:
 		line.free()
+
+
+## Cỡ chữ lớn thì cả hộp đã cuộn ([FitScroll]) nên danh sách không cuộn riêng.
+static func _scrolling(list: VBoxContainer) -> Control:
+	if Settings.is_large_text():
+		return list
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone = 12
+	scroll.scroll_hint_mode = ScrollContainer.SCROLL_HINT_MODE_ALL
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var fit: Callable = func() -> void:
+		if scroll.is_inside_tree():
+			scroll.custom_minimum_size.y = minf(list.get_combined_minimum_size().y, scroll.get_viewport_rect().size.y * LIST_SHARE)
+	list.minimum_size_changed.connect(fit)
+	scroll.ready.connect(func() -> void:
+		UiKit.pass_drags(list)
+		fit.call())
+	return scroll
 
 
 static func _resource(gap: ShortageRules.Gap, state: IslandState) -> Control:

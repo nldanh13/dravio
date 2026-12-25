@@ -115,6 +115,14 @@ func test_craft_dialog_rechecks_the_requested_batch_and_spare_after_sync() -> vo
 	state.inventory.clear()
 	craft.render()
 	check(craft._dialog == null, "do not confirm one fang when materials run out")
+	check(_has_action(craft, "ui.short.open") and not _has_action(craft, "ui.craft.confirm"), "offers where to find them instead")
+	for node: Button in craft.body.find_children("*", "Button", true, false):
+		if node.text == I18n.t("ui.short.open"):
+			node.pressed.emit()
+			break
+	craft.render()
+	check(craft._dialog != null, "the shortage list stays through a redraw")
+	craft.close_dialog()
 
 	var spare := GearState.new()
 	spare.id = "spare"

@@ -107,7 +107,7 @@ func _plan(side: VBoxContainer, state: IslandState) -> void:
 	side.add_child(keep_scroll("plan", info))
 	if not _note.is_empty():
 		side.add_child(UiKit.centred(_note, "ErrorLabel"))
-	var send: Button = UiKit.button(I18n.t("ui.world.send"), _send, "PrimaryButton")
+	var send: Button = WriteLock.guard(UiKit.button(I18n.t("ui.world.send"), _send, "PrimaryButton"))
 	send.disabled = quote == null or Session.is_busy()
 	side.add_child(send)
 

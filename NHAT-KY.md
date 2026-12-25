@@ -17,6 +17,11 @@
 
 - Sửa lỗi máy chủ: thả một con rồng đang được nghiên cứu gen thì máy chủ báo lỗi và không lưu được đảo. Nay việc nghiên cứu kết thúc cùng lúc con rồng rời đảo. Bot chạy 400.000 lệnh với ba hạt giống sau khi sửa, không còn lỗi.
 
+## 25/12/2026 · Nút "Chờ mạng"
+
+- Xưởng chế tạo: thiếu nguyên liệu thì nút Chế tạo đổi thành nút xem thiếu bao nhiêu và kiếm ở đâu, gồm mọi món còn thiếu chứ không chỉ món đầu tiên.
+- Mất mạng quá hai giây rưỡi thì các nút gửi lệnh (thu, xây, nhận, đánh, nghiên cứu...) khóa lại và ghi "Chờ mạng"; có mạng thì trở về như cũ. Nút chỉ để xem vẫn bấm được.
+
 ## 25/12/2026 · Bot bật tắt từng tính năng
 
 - Bot máy chủ nay thử cả trường hợp máy chủ bật hoặc tắt từng tính năng giữa chừng. Máy chủ không có lỗi nào; client có một: xem một nghiên cứu đã xong mà tính năng của nó vừa bị tắt thì học viện báo lỗi, đã sửa.
