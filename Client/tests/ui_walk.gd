@@ -958,9 +958,14 @@ func _decorate() -> void:
 			break
 	await _tap(camera.unproject_position(DecorView.middle(goal, 2) + Vector3(0.1, 0, -0.1)))
 	await _wait(0.3)
+	await _press(I18n.t("ui.place.turn"))
+	await _press(I18n.t("ui.place.turn"))
+	await _wait(0.2)
 	await _shot("decor_move")
 	await _press(I18n.t("ui.place.confirm"))
 	await _until(func() -> bool: return Session.state.decor[item.id].cell != old, "The statue did not move")
+	if Session.state.decor[item.id].turn != 180:
+		_fail("The statue did not turn")
 	await _wait(0.4)
 	camera.focus_on(DecorView.middle(Session.state.decor[item.id].cell, 2), 34.0)
 	await _wait(0.8)
@@ -1458,6 +1463,8 @@ func _move_farm(farm: BuildingState) -> void:
 			await _wait(0.6)
 		await _tap(get_viewport().get_camera_3d().unproject_position(middle))
 		await _wait(0.3)
+		await _press(I18n.t("ui.place.turn"))
+		await _wait(0.2)
 		await _shot("move_farm")
 		await _press(I18n.t("ui.place.confirm" if keep else "ui.btn.cancel"))
 		await _wait(0.6)
@@ -1465,6 +1472,8 @@ func _move_farm(farm: BuildingState) -> void:
 		var now: BuildingState = Session.state.building(farm.id)
 		if Vector2i(now.x, now.y) == old if keep else Vector2i(now.x, now.y) != old:
 			_fail("The farm is at %d, %d" % [now.x, now.y])
+		if now.rotation != (90 if keep else 0) or not is_equal_approx(view.facing(), now.rotation):
+			_fail("The farm faces %d, drawn %.0f" % [now.rotation, view.facing()])
 		if view.position.distance_to(Vector3(now.x + def.footprint / 2.0, 0, -(now.y + def.footprint / 2.0))) > 0.01:
 			_fail("The farm is drawn where it does not stand")
 	await _shot("moved_farm")

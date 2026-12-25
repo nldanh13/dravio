@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Xoay công trình và trang trí
+
+- Lúc xây, dời hoặc đặt trang trí có thêm nút Xoay: mỗi lần chạm quay một phần tư vòng (S24 §2.1, D21.08). Miễn phí, không cần thợ, việc đang xây vẫn chạy.
+- Chọn chỗ xây công trình mới thì thấy luôn hình ngôi nhà trên khung, thay vì chỉ một ô màu.
+- Mỗi bố cục đảo nhớ hướng riêng. Bản lưu chỉ lên v41 khi có món trang trí hoặc bố cục đã xoay.
+
 ## 25/12/2026 · Quà vừa nhận có hình
 
 - Nhận quà ở đâu thì từng món bật ra thành thẻ có hình "+200 Vàng" ngay trên chỗ vừa chạm, đứng hơn một giây rồi bay lên. Trước đây là một dòng chữ ở mép trên (S62).
