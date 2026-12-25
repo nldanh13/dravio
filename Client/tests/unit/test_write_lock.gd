@@ -42,11 +42,64 @@ func test_quest_tab_locks_claim_all() -> void:
 	screen.free()
 
 
+func test_placement_locks_confirmation_but_keeps_local_controls() -> void:
+	var previous := Session.state
+	Session.state = IslandState.new()
+	var card := BottomCard.new()
+	Session.add_child(card)
+	var confirm := func() -> void: pass
+	var picture := Art.building(IslandState.FARM)
+	card.show_placement(picture, "Farm", confirm)
+	_check_button(card, I18n.t("ui.catalog.build"), true)
+	_check_button(card, I18n.t("ui.place.turn"), false)
+	card.show_placement(picture, "Farm", confirm, true)
+	_check_button(card, I18n.t("ui.place.confirm"), true)
+	_check_button(card, I18n.t("ui.btn.cancel"), false)
+	card.blocked = "Occupied"
+	_check_button(card, I18n.t("ui.place.confirm"), true, true)
+	card.blocked = ""
+	var kind := Catalog.p1().decorations[0]
+	Session.state.decor_kept[kind.id] = 1
+	card.show_decorating(kind, confirm)
+	_check_button(card, I18n.t("ui.decor.place"), true)
+	card.free()
+	Session.state = previous
+
+
+func test_paving_locks_confirmation_but_keeps_the_draft_editable() -> void:
+	var previous := Session.state
+	Session.state = IslandState.new()
+	var card := BottomCard.new()
+	Session.add_child(card)
+	var painter := RoadPainter.new()
+	painter.changed.connect(card.redraw)
+	card.show_roads(painter)
+	_check_button(card, I18n.t("ui.journey.pave"), true, true)
+	var cell := Vector2i(32, 32)
+	Session.state.roads_kept = 1
+	painter.tap(cell)
+	_check_button(card, I18n.t("ui.journey.pave"), true)
+	_check_button(card, I18n.t("ui.road.undo"), false)
+	Session.state.roads[cell] = 1
+	painter.reset(true)
+	painter.tap(cell)
+	_check_button(card, I18n.t("ui.road.lift_now"), true)
+	_check_button(card, I18n.t("ui.road.clear"), false)
+	painter.free()
+	card.free()
+	Session.state = previous
+
+
 func _check_lock(content: Control, caption: String, writes: bool, disabled: bool = false) -> void:
+	Session.add_child(content)
+	_check_button(content, caption, writes, disabled)
+	content.free()
+
+
+func _check_button(content: Control, caption: String, writes: bool, disabled: bool = false) -> void:
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var was_locked := WriteLock.is_on()
 	WriteLock.turn(tree, false)
-	tree.current_scene.add_child(content)
 	var found := false
 	for button: Button in content.find_children("*", "Button", true, false):
 		if button.text != caption:
@@ -61,5 +114,4 @@ func _check_lock(content: Control, caption: String, writes: bool, disabled: bool
 		equal(button.disabled, disabled, caption)
 		break
 	check(found, "Thiếu nút " + caption)
-	content.free()
 	WriteLock.turn(tree, was_locked)
