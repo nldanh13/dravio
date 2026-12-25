@@ -18,6 +18,7 @@
 - Sửa lỗi: đảo về sau có nhiều công thức, nhiều rồng thì cửa sổ Chế tạo, Chuẩn bị đội, Túi, Rồng và Thủ lĩnh có lúc rộng hơn màn hình, nút đóng bị cắt mất. Nay cửa sổ nào quá rộng thì tự thu lại cho vừa.
 - Thẻ công thức hiện hai nguyên liệu, món thiếu đứng trước, còn lại ghi "+n"; phần chi tiết bên phải vẫn ghi đủ.
 - `check-monkey` đo cả bố cục (nút ra ngoài màn, nút quá nhỏ, chữ bị cắt) trên mọi màn nó mở, chọn được cỡ chữ.
+- Bài thử mạng chập chờn nay nhận ra cả lệnh bị cắt làm nhiều gói, nên lần chạy nào cũng gặp đủ ba kiểu trục trặc.
 
 ## 25/12/2026 · Trứng lai hiện lại trong kho ấp
 

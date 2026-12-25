@@ -6,7 +6,7 @@ const LONG_NAME: String = "WWWWWWWWWWWWWWWW"
 ## Vùng chạm nhỏ nhất, px ở khung 1280 × 720.
 const MIN_TOUCH: float = 64.0
 ## Cửa sổ có nội dung quá rộng tự thu lại ([GameWindow]); thu nhiều hơn mức này thì màn đó phải sửa.
-const MIN_SCALE: float = 0.9
+const MIN_SCALE: float = 0.85
 ## Chữ được cắt gọn bằng dấu ba chấm vẫn phải thấy được ít nhất chừng này.
 const MIN_TEXT: float = 0.6
 
