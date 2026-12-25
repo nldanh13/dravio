@@ -241,9 +241,7 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 		var leave: Button = UiKit.button(I18n.t("ui.btn.move_to_sanctuary"), Session.send.bind(RosterRules.MOVE, dragon.id, RosterRules.payload(state, dragon, "preserved")))
 		leave.disabled = not block.is_empty()
 		actions.add_child(UiKit.flexible(leave, 200))
-		var feed: Button = UiKit.button(feed_text(dragon), Session.send.bind("UI_dragon_profile_feed", dragon.id, ""), "PrimaryButton")
-		feed.disabled = dragon.satiety >= 100 or ExpeditionRules.is_away(dragon)
-		actions.add_child(UiKit.flexible(feed, 170))
+		actions.add_child(UiKit.flexible(BottomCard.feed_button(state, dragon), 170))
 	else:
 		var wait: int = RosterRules.wait_seconds(dragon, now)
 		if wait > 0:
@@ -298,11 +296,14 @@ func _draw_more(column: VBoxContainer) -> void:
 		close_dialog.call_deferred()
 		return
 	column.add_child(UiKit.label(dragon.display_name(I18n.locale), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	# Hai nút này chung một hàng, nếu không hộp thoại cao hơn màn hình khi có đủ các dòng lý do.
+	var about: HBoxContainer = UiKit.row()
 	if MemoryRules.is_open(state):
-		column.add_child(UiKit.button(I18n.t("ui.memory.open"), open_dialog.bind(DragonMemories.draw.bind(self, dragon.id))))
-	column.add_child(UiKit.button(I18n.t("ui.rename.open"), func() -> void:
+		about.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.memory.open"), open_dialog.bind(DragonMemories.draw.bind(self, dragon.id)))))
+	about.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.rename.open"), func() -> void:
 		close_dialog()
-		Router.open("rename_dragon", {"id": dragon.id})))
+		Router.open("rename_dragon", {"id": dragon.id}))))
+	column.add_child(about)
 	var represent: Button = UiKit.button(I18n.t("ui.represent.set"), func() -> void:
 		if Session.send(RosterRules.REPRESENT, dragon.id, ""):
 			close_dialog())
@@ -695,12 +696,6 @@ func _show_other(id: String, tab: String = "genes") -> void:
 
 
 # ── Dùng chung ──────────────────────────────────────────────────────────────
-
-static func feed_text(dragon: DragonState) -> String:
-	if dragon.satiety >= 100:
-		return I18n.t("ui.reason.full")
-	return "%s · %s" % [I18n.t("ui.btn.feed"), I18n.number(dragon.feed_cost())]
-
 
 static func task_text(task: DragonState.Task, left: int) -> String:
 	var time: String = I18n.countdown(left)

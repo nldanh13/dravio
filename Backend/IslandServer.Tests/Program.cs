@@ -1109,9 +1109,11 @@ internal static class Program
                 ProcessRestarts(Path.Combine(root.FullName, "Hồ sơ đảo"));
                 return;
             }
+            if (args.Length == 1 && args[0] == "--fuzz") { FuzzTests.Run(); LateFuzzTests.Run(root.FullName); return; }
             MatchmakingAdmission();
             RoomWorkerTests.Run(root.FullName);
             FuzzTests.Run();
+            LateFuzzTests.Run(Path.Combine(root.FullName, "Phá sau P1"));
             FeaturePauseTests.Run(root.FullName);
             ServerClockAuthority(Path.Combine(root.FullName, "clock"));
             VirtualCalendar(Path.Combine(root.FullName, "calendar"));

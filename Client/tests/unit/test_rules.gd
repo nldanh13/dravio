@@ -179,6 +179,25 @@ func test_production_buffer() -> void:
 	equal(farm.reaches_at(101, 1000), -1, "never above the cap")
 
 
+func test_harvest_estimate_keeps_the_first_ready_second_after_refresh() -> void:
+	var farm: BuildingState = BuildingState.new()
+	farm.rate_per_hour_milli = 600_000
+	farm.buffer_cap = 100
+	farm.last_settled_at = 1000
+	for carry: int in [0, 500, 501]:
+		farm.carry_milli = carry
+		for amount: int in [1, 50, 100]:
+			var due: int = 1000 + amount * 6 - carry * 6 / 1000
+			check(farm.buffer_at(due - 1) < amount, "not ready one second early")
+			equal(farm.buffer_at(due), amount, "ready on the boundary")
+			for now: int in [999, 1000, 1001, due - 1, due, due + 1]:
+				equal(farm.reaches_at(amount, now), maxi(due, now), "refresh at %d, amount %d, carry %d" % [now, amount, carry])
+	var state: IslandState = IslandState.new()
+	state.buildings.append(farm)
+	equal(TodoRules.next_at(state, 1001), 1297, "harvest bubble at half capacity")
+	equal(TodoRules.next_at(state, 1297), 0, "no further wake after reaching half capacity")
+
+
 func test_todo_lists_what_can_be_done_now() -> void:
 	var state: IslandState = _state()
 	state.account.tutorial_done = true

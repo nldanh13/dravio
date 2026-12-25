@@ -202,7 +202,7 @@ func _detail(side: VBoxContainer, state: IslandState, item: Catalog.Item) -> voi
 		"job.speedup":
 			var none: bool = BagRules.speedup_targets(state, Session.server_now()).is_empty()
 			if none:
-				side.add_child(UiKit.label(I18n.t("ui.bag.reason.no_job"), "SoftLabel"))
+				side.add_child(UiKit.paragraph(I18n.t("ui.bag.reason.no_job"), "SoftLabel"))
 			var use: Button = UiKit.button(I18n.t("ui.bag.use"), _open_speedup.bind(item), "PrimaryButton")
 			use.disabled = none
 			side.add_child(use)
@@ -218,7 +218,7 @@ func _detail(side: VBoxContainer, state: IslandState, item: Catalog.Item) -> voi
 		"gear.enhance", "gear.socket":
 			side.add_child(UiKit.button(I18n.t("ui.gear.open"), _choose_dragon.bind("gear", item.id), "PrimaryButton"))
 		"recipe.craft":
-			var recipe: Catalog.Recipe = CraftRules.using_item(item.id)
+			var recipe: Catalog.Recipe = CraftRules.using_item(item.id, state)
 			if recipe != null:
 				side.add_child(UiKit.button(I18n.t("ui.bag.use_craft"), Router.open.bind("craft", {"recipe": recipe.id}), "PrimaryButton"))
 		"blueprint.unlock":

@@ -59,6 +59,8 @@ jobs:
           node Client/tools/check-live.mjs --p1 --ui
       - name: Chơi hướng dẫn qua mạng với IslandServer thật
         run: node Client/tools/check-live.mjs
+      - name: Mở màn và bấm nút ngẫu nhiên trên các đảo do bot máy chủ tạo ra
+        run: node Client/tools/check-monkey.mjs
       - name: Lệnh mạng qua đường truyền chập chờn, đổi Wi-Fi sang 4G
         run: node Client/tools/check-live.mjs --rough
       - name: Chơi hướng dẫn bằng cú chạm trên giao diện

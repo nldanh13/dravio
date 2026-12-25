@@ -33,7 +33,9 @@ func _init(replay: BattleReplay) -> void:
 		if unit < replay.team_size:
 			var id: String = replay.battle.team[unit]
 			var dragon: DragonState = Session.state.any_dragon(id) if Session.state != null else null
-			actor = BattleActor.dragon(replay.battle.portraits.get(id, BattleState.Portrait.new()), dragon.form if dragon != null else "", dragon.known_genes if dragon != null else {} as Dictionary[String, String])
+			var portrait: BattleState.Portrait = replay.battle.portraits.get(id, BattleState.Portrait.new())
+			# Xem lại trận cũ thì rồng có thể đã được thả đi.
+			actor = BattleActor.dragon(portrait, dragon.form, dragon.known_genes) if dragon != null else BattleActor.dragon(portrait)
 		else:
 			var index: int = unit - replay.team_size
 			var id: String = replay.battle.enemy_id

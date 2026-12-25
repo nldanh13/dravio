@@ -3,6 +3,11 @@ using Dravio.QA.Playtester;
 
 // dotnet run --project Backend/QA/Playtester -c Release [-- all|newbie|grinder|chaos] [--seed N] [--commands N] [--out DIR]
 Console.OutputEncoding = System.Text.Encoding.UTF8;
+if (args is ["prepare-p1-battle", var directory, .. var features])
+{
+    P1Battle.Prepare(directory, features);
+    return 0;
+}
 string Option(string name, string fallback)
 {
     int i = Array.IndexOf(args, name);

@@ -98,7 +98,8 @@ static func button(text: String, action: Callable, variation: String = "") -> Bu
 	node.focus_mode = Control.FOCUS_ALL
 	node.pressed.connect(func() -> void:
 		AudioManager.play(AudioManager.Cue.PRIMARY if variation == "PrimaryButton" else AudioManager.Cue.TAP)
-		action.call())
+		if action.is_valid():
+			action.call())
 	Juice.pressable(node, 0.98 if variation == "CellButton" else 0.94)
 	return node
 
@@ -341,13 +342,14 @@ static func rarity(id: String) -> Label:
 	return node
 
 
-## Nguyên tố và độ hiếm trên một dòng ở giữa thẻ.
+## Nguyên tố và độ hiếm trên một dòng ở giữa thẻ. Trứng lai chưa nở thì máy chủ giấu cả hai.
 static func traits(element_id: String, rarity_id: String) -> HBoxContainer:
 	var line: HBoxContainer = row(16)
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
 	if not element_id.is_empty():
 		line.add_child(element(element_id))
-	line.add_child(rarity(rarity_id))
+	if not rarity_id.is_empty():
+		line.add_child(rarity(rarity_id))
 	return line
 
 

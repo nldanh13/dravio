@@ -352,8 +352,9 @@ internal static class ResearchTests
             Send(BuildQueue.QueueEndpoint, F);
             before = Total();
             int standing = s.Buildings.Count;
-            string kind = BuildingCatalog.P1.All.First(d => !d.Prebuilt && d.TypeId != ResearchCatalog.AcademyType && d.UnlockHq <= 10 &&
-                d.Footprint <= 3 && CatalogPresenter.Count(s, d.TypeId) < BuildingCatalog.MaxAt(d, 10) && CatalogPresenter.NextCost(s, d).Count > 0).TypeId;
+            string Buildable(IslandState on) => BuildingCatalog.P1.All.First(d => !d.Prebuilt && d.TypeId != ResearchCatalog.AcademyType && d.UnlockHq <= 10 &&
+                d.Footprint <= 3 && CatalogPresenter.Count(on, d.TypeId) < BuildingCatalog.MaxAt(d, 10) && CatalogPresenter.NextCost(on, d).Count > 0).TypeId;
+            string kind = Buildable(s);
             string site = $"type={kind}&{FreeCell(s)}";
             Send(BuildQueue.QueueEndpoint, null, $"type={kind}&x={farm.X}&y={farm.Y}", "CELL_OCCUPIED");
             Send(BuildQueue.QueueEndpoint, null, $"type={BuildingCatalog.Hq}&{FreeCell(s)}", "FEATURE_LOCKED");
@@ -373,6 +374,19 @@ internal static class ResearchTests
             now = reply.State.BuildJobOn(fresh).EndAt;
             reply = session.Handle(new IslandRequest());
             Require(reply.State.Building(fresh).Level == 1, "built");
+
+            // Cancelling a new building also gives back the steps that waited for it. This used to break the save.
+            Reopen();
+            before = Total();
+            Send(BuildQueue.QueueEndpoint, null, $"type={Buildable(reply.State)}&{FreeCell(reply.State)}");
+            job = reply.State.Jobs.Single(j => j.Kind == JobKind.Build);
+            full = job.Cost.Sum(c => c.amount);
+            half = job.Cost.Sum(c => c.amount / 2);
+            Send(BuildQueue.QueueEndpoint, job.TargetId);
+            Require(reply.State.Builds.Orders.Count == 1, "the next step waits");
+            Send(BuildingPresenter.CancelEndpoint, null, $"job_id={job.Id}&preview_id=1");
+            Require(reply.State.Building(job.TargetId) == null && reply.State.Builds.Orders.Count == 0 && Total() == before - full + half,
+                "a cancelled new building leaves nothing waiting");
         }
         finally { session?.Dispose(); }
         Console.WriteLine("PASS build queue");
