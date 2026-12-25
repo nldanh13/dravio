@@ -6,7 +6,7 @@ const Audio: GDScript = preload("res://scripts/core/audio_manager.gd")
 func test_every_cue_and_track_has_a_file() -> void:
 	for cue_name: String in AudioManager.Cue:
 		check(ResourceLoader.exists("res://assets/audio/sfx/%s.ogg" % cue_name.to_lower()), "missing " + cue_name)
-	for track: String in ["island_day", "island_night", "explore", "battle", "sea", "storm"]:
+	for track: String in ["island_day", "island_night", "explore", "battle", "sea", "storm", "night"]:
 		check(ResourceLoader.exists("res://assets/audio/music/%s.ogg" % track), "missing " + track)
 
 
@@ -91,3 +91,33 @@ func test_map_screens_have_their_own_music() -> void:
 	AudioManager.play_island()
 	check(AudioManager.current_track().begins_with("island_"), "no map is open")
 	AudioManager.play_music(before)
+
+
+func test_night_sounds_give_way_to_storm_and_battle() -> void:
+	var before: String = AudioManager.current_track()
+	AudioManager.play_island()
+	AudioManager.set_night(true)
+	check(AudioManager.is_night_heard(), "crickets after dark")
+	AudioManager.set_storm(true)
+	AudioManager.set_night(true)
+	check(not AudioManager.is_night_heard(), "a storm drowns them")
+	AudioManager.set_storm(false)
+	AudioManager.set_night(true)
+	check(AudioManager.is_night_heard(), "back after the storm")
+	AudioManager.play_battle()
+	AudioManager.set_night(true)
+	check(not AudioManager.is_night_heard(), "not in a battle")
+	AudioManager.play_music(before)
+	AudioManager.set_night(false)
+
+
+func test_hungry_or_tired_dragons_sound_weary() -> void:
+	var dragon: DragonState = DragonState.new()
+	dragon.energy = 80
+	dragon.satiety = 80
+	check(not MoodRules.is_weary(dragon), "fine")
+	dragon.satiety = MoodRules.HUNGRY - 1
+	check(MoodRules.is_weary(dragon), "hungry")
+	dragon.satiety = 80
+	dragon.energy = MoodRules.TIRED - 1
+	check(MoodRules.is_weary(dragon), "tired")

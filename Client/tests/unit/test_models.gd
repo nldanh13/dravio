@@ -115,6 +115,96 @@ func test_wood_paint_and_head_fit_each_age() -> void:
 		model.free()
 
 
+## Dáng nghỉ của lưới đúng ở y=0 chưa chắc các khung đang diễn cũng đúng.
+func test_wood_paws_touch_ground_during_stance_and_stride() -> void:
+	for age: int in 3:
+		var model := DragonModel.new("DRG_001", age as DragonState.Age)
+		Session.add_child(model)
+		var player := model._player
+		var skeleton := model.find_child("Skeleton", true, false) as Skeleton3D
+		var paws: Array[int] = []
+		for side: String in ["fl", "fr", "hl", "hr"]:
+			paws.append(skeleton.find_bone("leg_" + side + "_lower"))
+		for clip: String in ["idle", "idle_restless", "idle_lazy", "walk", "walk_young", "walk_tired", "eat", "work", "attack", "happy", "sleep", "sleep_left", "sleep_right", "defeat", "shy_turn", "play_pounce", "play_dodge"]:
+			player.play(clip, 0)
+			var low := INF
+			var high := -INF
+			var lifted := 0
+			for frame: int in roundi(player.current_animation_length * 30) + 1:
+				player.seek(frame / 30.0, true)
+				var contact := INF
+				for i: int in paws.size():
+					var bone := paws[i]
+					var pose := skeleton.get_bone_global_pose(bone)
+					var rest := skeleton.get_bone_global_rest(bone)
+					# Gót và đầu ngón trên mặt đế, không chỉ gốc xương ở mắt cá.
+					var heel := pose * Vector3(0, -rest.origin.y, -0.06)
+					var toe := pose * Vector3(0, -rest.origin.y, 0.18)
+					if minf(heel.y, toe.y) > 0.025:
+						lifted |= 1 << i
+					contact = minf(contact, minf(heel.y, toe.y))
+				low = minf(low, contact)
+				high = maxf(high, contact)
+			var label := "%s age %d" % [clip, age]
+			check(low >= -0.001, "%s sinks %.4f" % [label, low])
+			if clip.begins_with("walk") or clip.begins_with("idle"):
+				check(high <= 0.001, "%s floats %.4f" % [label, high])
+				equal(lifted, 15 if clip.begins_with("walk") else 0, label + " paws taking a step")
+			if clip == "happy":
+				check(high > 0.1, "keep the jump")
+		model.free()
+
+
+## Lúc hạ thân, kiểm tra cả bụng và đuôi bằng trọng số thật của lưới.
+func test_wood_belly_and_paws_clear_the_floor() -> void:
+	var model := DragonModel.new("DRG_001")
+	Session.add_child(model)
+	var skeleton := model.find_child("Skeleton", true, false) as Skeleton3D
+	var body := skeleton.get_node("Body") as MeshInstance3D
+	var arrays := body.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var samples := {"idle_lazy": 0.0, "walk": 17.0 / 30.0, "walk_tired": 0.6, "sleep": 0.0, "sleep_left": 1.0, "sleep_right": 1.0, "defeat": 1.2}
+	for clip: String in samples:
+		model._player.play(clip, 0)
+		model._player.seek(samples[clip], true)
+		var transforms: Array[Transform3D] = []
+		for bind: int in body.skin.get_bind_count():
+			transforms.append(skeleton.get_bone_global_pose(body.skin.get_bind_bone(bind)) * body.skin.get_bind_pose(bind))
+		var lowest := INF
+		for i: int in vertices.size():
+			var y := 0.0
+			for j: int in range(i * 4, i * 4 + 4):
+				y += (transforms[bones[j]] * vertices[i]).y * weights[j]
+			lowest = minf(lowest, y)
+		check(absf(lowest) <= 0.001, "%s lowest vertex %.4f" % [clip, lowest])
+	model.free()
+
+
+func test_wood_contacts_leave_siblings_and_artist_clips_alone() -> void:
+	var wood := DragonModel.new("DRG_001")
+	var baby := DragonModel.new("DRG_001", DragonState.Age.BABY)
+	var other := DragonModel.new("DRG_002")
+	var shared := load(DragonModel.FOLDER + "clips_forest.res") as AnimationLibrary
+	check(wood._player.get_animation(&"walk") == baby._player.get_animation(&"walk"), "reuse the fitted walk")
+	check(other._player.get_animation(&"walk") == shared.get_animation(&"walk"), "other species keep the original")
+	var path := ^"Skeleton:leg_fl_lower"
+	check(shared.get_animation(&"walk").find_track(path, Animation.TYPE_POSITION_3D) < 0, "no added keys in the shared library")
+	var artist := AnimationLibrary.new()
+	var original: Animation = shared.get_animation(&"defeat").duplicate()
+	original.set_meta("from_glb", "DRG_001")
+	artist.add_animation(&"defeat", original)
+	var fitted := DragonModel.WoodPaws.fit(wood.find_child("Skeleton", true, false), artist).get_animation(&"defeat")
+	var hips := original.find_track(^"Skeleton:pelvis", Animation.TYPE_POSITION_3D)
+	var leg := original.find_track(path, Animation.TYPE_ROTATION_3D)
+	equal(fitted.position_track_interpolate(hips, 1.0), original.position_track_interpolate(hips, 1.0), "artist hip height")
+	equal(fitted.rotation_track_interpolate(leg, 1.0), original.rotation_track_interpolate(leg, 1.0), "artist knee rotation")
+	wood.free()
+	baby.free()
+	other.free()
+
+
 func test_wood_portrait_keeps_the_whole_crown() -> void:
 	var host := Portraits.new()
 	Session.add_child(host)

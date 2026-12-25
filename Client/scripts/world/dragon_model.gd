@@ -4,12 +4,16 @@ extends Node3D
 
 const FOLDER: String = "res://assets/models/dragons/"
 const FALLBACK: String = "DRG_001"
+const WoodPaws := preload("res://scripts/world/wood_paws.gd")
 const CLIPS: PackedStringArray = ["clips_forest.res", "clips_winged.res", "clips_heavy.res", "clips_serpent.res", "clips_feathered.res", "clips_aquatic.res"]
 ## Con non đầu to hơn (stage_offsets); cỡ được nâng so với tỷ lệ sinh học 35/65/100 để còn nhìn rõ và chạm được.
 const AGE_SIZE: PackedFloat32Array = [0.95, 1.2, 1.45]
 const AGE_HEAD: PackedFloat32Array = [1.22, 1.1, 1.0]
 ## Tỷ lệ hiển thị theo họ trên đảo (ART_BIBLE §9), đã thu hẹp để rồng lớn không tràn ô.
 const FAMILY_SIZE: PackedFloat32Array = [1.0, 1.1, 1.25, 1.12, 1.02, 1.12]
+
+## Ba độ tuổi dùng chung khóa chân. Chỉ tính một lần khi nạp Rồng Mộc đầu tiên.
+static var _wood_clips: AnimationLibrary
 
 ## Chiều cao tới đỉnh đầu, tính cả cỡ theo tuổi.
 var height: float
@@ -55,7 +59,12 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	if _look == null and form.is_empty() and body.has_meta("hand_painted"):
 		body.material_override = body.get_meta("hand_painted") as ShaderMaterial
 	_player = model.get_node("Clips")
-	_player.add_animation_library("", load(FOLDER + CLIPS[family]) as AnimationLibrary)
+	if id == "DRG_001" and body.has_meta("hand_painted"):
+		if _wood_clips == null:
+			_wood_clips = WoodPaws.fit(skeleton, load(FOLDER + CLIPS[family]) as AnimationLibrary)
+		_player.add_animation_library("", _wood_clips)
+	else:
+		_player.add_animation_library("", load(FOLDER + CLIPS[family]) as AnimationLibrary)
 	_player.playback_default_blend_time = 0.2
 	_player.set_blend_time(&"idle", &"sleep", 0.5)
 	_player.set_blend_time(&"sleep", &"idle", 0.5)

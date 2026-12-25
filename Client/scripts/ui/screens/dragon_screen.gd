@@ -182,6 +182,13 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 	care.add_child(UiKit.stat_bar("xp", float(dragon.xp) / dragon.next_xp if dragon.next_xp > 0 else 1.0, xp))
 	if dragon.task != null and dragon.task.end_at > now:
 		_task_line(care, dragon)
+	elif active and state.account.tutorial_done and dragon.task == null and not dragon.evolving:
+		var idle: HBoxContainer = UiKit.row()
+		var free: Label = UiKit.trimmed(UiKit.label(I18n.t("ui.work.idle"), "SoftLabel"))
+		free.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		idle.add_child(free)
+		idle.add_child(BottomCard.work_button(dragon))
+		care.add_child(idle)
 	if active and dragon.grows_at > now:
 		_growth_line(care, state, dragon)
 	# Hai thẻ chia nhau chiều cao còn lại để không hở một khoảng lớn trên hàng nút.
@@ -484,7 +491,7 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 		family.add_child(UiKit.label(I18n.t("ui.godot.no_parents"), "SoftLabel"))
 	else:
 		family.add_child(_relatives(parents, state))
-		head.add_child(UiKit.button(I18n.t("ui.gene.tree"), open_dialog.bind(_draw_tree)))
+		head.add_child(UiKit.button(I18n.t("ui.gene.tree"), open_dialog.bind(_draw_tree.bind(dragon.id))))
 	var children: Array[DragonState] = Lineage.children_of(state, dragon.id)
 	if not children.is_empty():
 		family.add_child(UiKit.label(I18n.t("ui.gene.children", {"n": str(children.size())}), "HeadingLabel"))
@@ -652,13 +659,17 @@ func _relatives(ids: PackedStringArray, state: IslandState) -> Control:
 	return flow
 
 
-func _draw_tree(column: VBoxContainer) -> void:
+## [param root] là con đứng dưới cùng của cây: rồng đang xem, hoặc một tổ tiên khi đi ngược lên.
+func _draw_tree(column: VBoxContainer, root: String) -> void:
 	var state: IslandState = Session.state
-	column.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.gtree.title", {"name": Lineage.name_of(state, dragon_id())}), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)))
-	column.add_child(FamilyTree.new(state, dragon_id(), _show_other))
-	var close: Button = UiKit.button(I18n.t("ui.btn.close"), close_dialog)
-	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(close)
+	column.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.gtree.title", {"name": Lineage.name_of(state, root)}), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)))
+	column.add_child(FamilyTree.new(state, root, _show_other, func(elder: String) -> void: open_dialog(_draw_tree.bind(elder))))
+	var line: HBoxContainer = UiKit.row(20)
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	if root != dragon_id():
+		line.add_child(UiKit.button(I18n.t("ui.gtree.back", {"name": Lineage.name_of(state, dragon_id())}), open_dialog.bind(_draw_tree.bind(dragon_id()))))
+	line.add_child(UiKit.button(I18n.t("ui.btn.close"), close_dialog))
+	column.add_child(line)
 
 
 func _show_other(id: String, tab: String = "genes") -> void:

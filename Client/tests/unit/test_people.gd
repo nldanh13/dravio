@@ -1,0 +1,82 @@
+extends TestCase
+
+const NOW: int = 1000
+
+
+func _state() -> IslandState:
+	var state: IslandState = IslandState.new()
+	state.account.tutorial_done = true
+	for i: int in 3:
+		var building: BuildingState = BuildingState.new()
+		building.id = "b%d" % i
+		building.level = 1
+		state.buildings.append(building)
+	return state
+
+
+func _job(building: String, end_at: int = NOW + 100) -> JobState:
+	var job: JobState = JobState.new()
+	job.kind = JobState.Kind.UPGRADE
+	job.target_id = building
+	job.end_at = end_at
+	return job
+
+
+func test_builders_stand_where_the_server_has_them() -> void:
+	var state: IslandState = _state()
+	equal(IslandPeople.places(state).size(), 0, "nothing is being built")
+	state.jobs.assign([_job("b0"), _job("b1"), _job("b2", JobState.PAUSED), _job("gone")])
+	state.work_crews["b1"] = 2
+	equal(Array(IslandPeople.places(state)), ["b0#0", "b1#0", "b1#1"], "one for each builder, none on paused work")
+	state.work_crews["b0"] = 9
+	equal(IslandPeople.places(state).size(), IslandPeople.MOST_BUILDERS, "never more than five")
+
+
+## Clip lặp phải khép kín, cử chỉ diễn một lần phải bắt đầu và kết thúc ở dáng đứng.
+func test_clips_join_without_a_jump() -> void:
+	var stand: PackedVector3Array = PersonModel.pose_at(&"none", 0.0)
+	for clip: StringName in PersonModel.LENGTHS:
+		var first: PackedVector3Array = PersonModel.pose_at(clip, 0.0)
+		var last: PackedVector3Array = PersonModel.pose_at(clip, 1.0)
+		for i: int in first.size():
+			check(first[i].distance_to(last[i]) < 0.5, "%s does not close at %d" % [clip, i])
+			if not PersonModel.LOOPS.has(clip):
+				check(first[i].distance_to(stand[i]) < 0.5, "%s does not start standing at %d" % [clip, i])
+
+
+func test_workplaces_stay_on_the_plot() -> void:
+	var paths: IslandPaths = IslandPaths.new()
+	paths._footprints["b0"] = Rect2i(10, 20, 3, 3)
+	var seen: Dictionary[Vector3, bool] = {}
+	for i: int in IslandPeople.MOST_BUILDERS:
+		var spot: Vector3 = paths.workplace("b0", i)
+		check(Rect2(10, 20, 3, 3).has_point(Vector2(spot.x, -spot.z)), str(spot))
+		seen[spot] = true
+	equal(seen.size(), IslandPeople.MOST_BUILDERS, "nobody shares a spot")
+	equal(paths.workplace("gone", 0), Vector3.INF)
+
+
+func test_every_look_is_one_mesh_on_seven_bones() -> void:
+	for look: PersonModel.Look in PersonModel.Look.values():
+		var person: PersonModel = PersonModel.new(look)
+		var body: MeshInstance3D = person.get_node("Skeleton/Body")
+		equal(body.mesh.get_surface_count(), 1)
+		equal((person.get_node("Skeleton") as Skeleton3D).get_bone_count(), PersonModel.NAMES.size())
+		check(absf(body.mesh.get_aabb().end.y - PersonModel.HEIGHT) < 0.15, "height %.2f" % body.mesh.get_aabb().end.y)
+		person.free()
+
+
+func test_every_outfit_changes_the_leader() -> void:
+	var plain: int = PersonModel._build(PersonModel.Look.LEADER_F, "").surface_get_array_len(0)
+	for id: String in ["outfit.holiday.christmas", "outfit.holiday.tet", "outfit.holiday.halloween", "outfit.season.1", "outfit.season.12"]:
+		check(PersonModel._build(PersonModel.Look.LEADER_F, id).surface_get_array_len(0) != plain, id + " looks like everyday clothes")
+
+
+func test_wood_is_put_down() -> void:
+	var person: PersonModel = PersonModel.new(PersonModel.Look.BUILDER)
+	person.set_loaded(true)
+	check(person._load != null, "wood on the shoulder")
+	person.set_loaded(true)
+	person.set_loaded(false)
+	check(person._load == null, "wood put down")
+	person.free()

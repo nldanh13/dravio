@@ -29,6 +29,8 @@ const VIBRATIONS: Dictionary[Cue, Vector2] = {
 }
 
 ## Rồng càng lớn tuổi và to thì giọng càng trầm.
+## Rồng đói hoặc mệt kêu trầm và chậm hơn (D22.10).
+const WEARY_PITCH: float = 0.84
 const AGE_PITCH: Dictionary[DragonState.Age, float] = {DragonState.Age.BABY: 1.28, DragonState.Age.JUVENILE: 1.0, DragonState.Age.ADULT: 0.8}
 const SIZE_PITCH: Dictionary[String, float] = {"small": 1.1, "medium": 1.0, "large": 0.86}
 
@@ -38,6 +40,10 @@ var _voice_started: PackedInt64Array = []
 var _players: Array[AudioStreamPlayer] = []
 var _playing: int = 0
 var _sea: AudioStreamPlayer
+## Tiếng dế và lá đêm, chồng lên tiếng sóng.
+var _night: AudioStreamPlayer
+var _night_fade: Tween
+var _night_wanted: bool = false
 var _streams: Dictionary[Cue, AudioStream] = {}
 var _last_ms: Dictionary[Cue, int] = {}
 var _wanted: Array[Cue] = []
@@ -66,6 +72,8 @@ func _ready() -> void:
 	for i: int in 2:
 		_players.append(_player("Music"))
 	_sea = _player("SFX")
+	_night = _player("SFX")
+	_night.stream = _music_stream("night")
 	for cue_name: String in Cue:
 		var path: String = "res://assets/audio/sfx/%s.ogg" % cue_name.to_lower()
 		if ResourceLoader.exists(path):
@@ -86,6 +94,9 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
+	# Đảo gọi lại [method set_night] vài giây một lần nên khi trở về tiếng đêm tự có.
+	if what == NOTIFICATION_APPLICATION_PAUSED and _night != null:
+		_night.stop()
 	# Xuống nền thì dừng hẳn; quay lại không phát bù tiếng cũ (D22.34, D22.35).
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_RESUMED:
 		var paused: bool = what == NOTIFICATION_APPLICATION_PAUSED
@@ -114,6 +125,12 @@ func play_dragon(species_id: String, age: DragonState.Age) -> void:
 	_chirp = _dragon_voices.get(species.element) if species != null else null
 	_chirp_pitch = dragon_pitch(species, age) if _chirp != null else 1.0
 	play(Cue.CHIRP)
+
+
+## Vẫn chất giọng ấy, trầm và chậm hơn khi rồng đói hoặc mệt.
+func play_weary_dragon(species_id: String, age: DragonState.Age) -> void:
+	play_dragon(species_id, age)
+	_chirp_pitch *= WEARY_PITCH
 
 
 ## Các loài cùng nguyên tố lệch nhau vài phần trăm để không kêu y hệt.
@@ -231,6 +248,29 @@ func play_battle() -> void:
 	_clock.stop()
 	_sea.stop()
 	play_music("battle")
+
+
+## Tiếng đêm trên đảo: lặng khi có bão hoặc khi đang xem quần đảo. Gọi lại nhiều lần không phát lại từ đầu.
+func set_night(dark: bool) -> void:
+	var wanted: bool = dark and _ambience != "storm" and _track != "battle" and not MAP_SCREENS.any(Router.is_open)
+	if wanted == is_night_heard():
+		return
+	if _night_fade != null:
+		_night_fade.kill()
+	_night_fade = create_tween()
+	if wanted:
+		if not _night.playing:
+			_night.volume_linear = 0.0
+			_night.play()
+		_night_fade.tween_property(_night, "volume_linear", 1.0, CROSSFADE_SECONDS)
+	else:
+		_night_fade.tween_property(_night, "volume_linear", 0.0, CROSSFADE_SECONDS)
+		_night_fade.tween_callback(_night.stop)
+	_night_wanted = wanted
+
+
+func is_night_heard() -> bool:
+	return _night_wanted and _night.playing
 
 
 ## Nhạc đêm khi trời trên đảo tối (D22.05).

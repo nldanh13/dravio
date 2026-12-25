@@ -92,6 +92,6 @@ func _gui_input(event: InputEvent) -> void:
 			_travel = 0.0
 		elif _travel < TAP_SLOP and hungry:
 			_model.play(&"beg_food")
-			AudioManager.play_dragon(_species, _age)
+			AudioManager.play_weary_dragon(_species, _age)
 		elif _travel < TAP_SLOP:
 			cheer()

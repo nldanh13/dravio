@@ -48,6 +48,8 @@ func _initialize() -> void:
 		push_error(line)
 	if ok:
 		var clips := made.library if made.library != null else shared
+		if id == "DRG_001":
+			clips = preload("res://scripts/world/wood_paws.gd").fit(made.root.get_node("Skeleton"), clips)
 		ok = _prepare(made.root, source, clips) and _write(made.root, id)
 		made.root.free()
 	source.free()

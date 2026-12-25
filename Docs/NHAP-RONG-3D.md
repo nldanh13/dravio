@@ -98,7 +98,7 @@ godot --headless --path Client -s res://tools/preview_dragon.gd -- res://assets/
 
 Để thử bản mới, thay đối số cuối bằng đường dẫn tuyệt đối tới `DRG_XXX.glb` vẽ tay **đã gắn xương**, nằm ngoài `Client/`. Lệnh dùng bộ kiểm tra của trình nhập và thư viện clip của họ, kể cả các clip thay thế hợp lệ trong GLB đại diện. Mỗi lần chạy tạo một thư mục mới trong `Client/.godot/`. Mở đường dẫn in sau chữ `GLB` trong Blender bằng File → Import → glTF 2.0.
 
-Bản `_motion.glb` chỉ hiện LOD0, nhúng ảnh màu, ảnh phát sáng nếu có và bảy chuyển động. Công cụ giữ nguyên độ cao trong clip để thấy lỗi xuyên sàn. Không dùng tệp này thay GLB nguồn nhiều LOD. Vẫn cần xem vật liệu vẽ tay, mí mắt, vị trí điểm hiệu ứng và va chạm trong game. Lệnh không ghi cảnh `.scn` hay sửa thư viện dùng chung.
+Bản `_motion.glb` chỉ hiện LOD0, nhúng ảnh màu, ảnh phát sáng nếu có và bảy chuyển động. Với Rồng Mộc vẽ tay `DRG_001`, công cụ và game cùng căn bàn chân ở 30 Hz cho các clip tạo bằng mã. Khi rồng bước, chân trụ nằm trên đất và chân còn lại nhấc theo góc gối. Lúc ngã hoặc ngủ, hông hạ theo khoảng trống dưới bụng của mẫu. Cả ba độ tuổi trong game dùng chung một bản điều chỉnh trong bộ nhớ. Các loài khác vẫn đọc thư viện gốc. Clip do họa sĩ đưa vào GLB giữ chuyển động gốc, cần kiểm tra lại khi đổi lưới hoặc xương. Không dùng tệp này thay GLB nguồn nhiều LOD. Vẫn cần xem vật liệu vẽ tay, mí mắt, vị trí điểm hiệu ứng và va chạm trong game. Lệnh không ghi cảnh `.scn` hay sửa thư viện dùng chung.
 
 ## 6. Đưa vào repo
 
