@@ -160,6 +160,11 @@ func test_job_sites_for_one_dragon() -> void:
 	state.work_projects[farm.id] = post
 	sites = WorkRules.sites(dragon, state, NOW)
 	equal([sites[-1].key(), sites[-1].helper], [farm.id + "/build", "DRG_A5"], "a taken place goes last")
+	var lit: Dictionary[String, WorkRules.Site] = WorkRules.lit(dragon, state, NOW)
+	equal([lit.size(), lit[farm.id].key()], [quiet, farm.id], "one light per building, the free place first")
+	dragon.satiety = 0
+	check(WorkRules.lit(dragon, state, NOW).is_empty(), "a hungry dragon lights nothing")
+	dragon.satiety = 100
 	dragon.age = DragonState.Age.BABY
 	sites = WorkRules.sites(dragon, state, NOW)
 	equal(sites[-1].block, "ui.work.young", "babies do not build")

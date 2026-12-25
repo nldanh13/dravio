@@ -79,6 +79,36 @@ func test_feed_one_checks_food_in_profile_list_and_island_card() -> void:
 	Session.state = previous
 
 
+func test_feed_price_is_rechecked_when_work_assignment_returns_to_the_card() -> void:
+	var previous := Session.state
+	var state := _state()
+	Session.state = state
+	state.account.tutorial_done = true
+	var dragon: DragonState = state.dragons[0]
+	dragon.task = null
+	dragon.satiety = 98
+	dragon.age = DragonState.Age.ADULT
+	state.balances["food"] = 6
+	var card := BottomCard.new()
+	Session.add_child(card)
+	card.show_sending(dragon.id)
+	equal(card.sending, dragon.id, "pick a building")
+	_button(card, I18n.t("ui.work.list"), false, "can open the job list")
+	# Biên nhận giao việc trả về cùng số dư mới.
+	state.balances["food"] = 5
+	dragon.task = DragonState.Task.new()
+	dragon.task.kind = "production"
+	card.redraw()
+	equal(card.sending, "", "leave site selection")
+	_button(card, I18n.t("ui.work.recall"), false, "can recall with too little food")
+	_button(card, I18n.t("ui.reason.no_food") + "\n5/6", true, "new balance after assignment")
+	state.balances["food"] = 6
+	card.redraw()
+	_button(card, I18n.t("ui.btn.feed") + " · 6", false, "enough food while working")
+	card.free()
+	Session.state = previous
+
+
 func test_manual_feed_cost_by_age() -> void:
 	var state: IslandState = _state()
 	var dragon: DragonState = state.dragons[0]

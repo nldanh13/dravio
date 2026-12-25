@@ -1105,6 +1105,7 @@ func _specialize() -> void:
 	await _move_farm(farm)
 	await _help_farm(farm)
 	await _help_builders()
+	await _meet_leader()
 	await _say_goodbye()
 	await _teach()
 	await _auto_feed()
@@ -1187,6 +1188,21 @@ func _research() -> void:
 		_fail("Reserving must not take resources")
 	await _wait(0.2)
 	await _shot("research_running")
+	# Việc đặt trước bị chặn vì thiếu thì chỉ ngay chỗ kiếm (S70 §7).
+	var school: ResearchScreen = _find(func(node: Node) -> bool: return node is ResearchScreen)
+	var held: ResearchState.Slot = Session.state.research.used_slots[0]
+	held.tech_id = ""
+	purse = _empty_purse()
+	school.render()
+	await _wait(0.2)
+	await _shot("research_blocked")
+	await _press(I18n.t("ui.short.open"))
+	await _wait(0.2)
+	await _press_dialog(I18n.t("ui.btn.close"))
+	held.tech_id = gold_mining.id
+	Session.state.balances = purse
+	school.render()
+	await _wait(0.2)
 	await _press(I18n.t("ui.research.unqueue"))
 	await _until(func() -> bool: return ResearchRules.slots(Session.state)[0].queued_id.is_empty(), "The reservation stayed")
 	for tab: String in ["dragon", "combat", "exploration"]:
@@ -1409,6 +1425,18 @@ func _help_farm(farm: BuildingState) -> void:
 	await _shot("dragon_card_busy")
 	await _press(I18n.t("ui.work.recall"))
 	await _until(func() -> bool: return _find(_is_button.bind(I18n.t("ui.work.assign_job"))) != null, "The card did not offer a new job")
+	# Chọn thẳng trên đảo: công trình nhận được rồng thì sáng lên, chạm là giao.
+	await _press(I18n.t("ui.work.assign_job"))
+	await _wait(0.8)
+	await _shot("send_on_island")
+	await _tap_view("BLD_004")
+	await _until(func() -> bool: return Session.state.work_posts.has(farm.id) and Session.state.work_posts[farm.id].dragon_id == dragon.id, "Tapping the lit farm did not send the dragon")
+	await _wait(0.4)
+	if not card.sending.is_empty() or not card.visible:
+		_fail("The card should show the dragon at work again")
+	await _shot("sent_on_island")
+	await _press(I18n.t("ui.work.recall"))
+	await _until(func() -> bool: return Session.state.work_posts.is_empty(), "The dragon did not come home again")
 	await _wait(0.3)
 	await _shot("dragon_card")
 	card.close()
@@ -2094,6 +2122,13 @@ func _festival() -> void:
 	Router.clear()
 	await _wait(0.3)
 	await _shot("festival_dressed")
+	var people: IslandPeople = _find(func(node: Node) -> bool: return node is IslandPeople)
+	if not people._look.ends_with("outfit.holiday.christmas"):
+		_fail("The leader on the island should wear the new outfit")
+	people.greet()
+	(_find(func(node: Node) -> bool: return node is IslandCamera) as IslandCamera).focus_on(people.leader.position, IslandCamera.NEAR_DISTANCE)
+	await _wait(0.6)
+	await _shot("festival_leader")
 
 
 ## Cuộn tới nút rồi mới chạm.
@@ -2482,6 +2517,46 @@ func _expand() -> void:
 	await _until(func() -> bool: return not island._bubbles.has(id), "Tapping a harvest bubble did nothing")
 
 
+## Thủ lĩnh đi dạo trên đảo: ghé vuốt một con rồng rảnh, chạm vào thì mở hồ sơ.
+func _meet_leader() -> void:
+	Router.clear()
+	await _wait(0.3)
+	var people: IslandPeople = _find(func(node: Node) -> bool: return node is IslandPeople)
+	var camera: IslandCamera = _find(func(node: Node) -> bool: return node is IslandCamera)
+	people.leader.stop()
+	people._rest.stop()
+	var idle: Array = people._dragons.values().filter(func(view: DragonView) -> bool: return view.is_idle())
+	if not idle.is_empty():
+		var friend: DragonView = idle[0]
+		friend._rest.start(20.0)
+		var beside: Vector3 = friend.position + Vector3(friend.arm_length(), 0, 0)
+		if people._paths.is_free(IslandPaths.cell_of(beside)):
+			people.leader.position = beside
+			camera.focus_on(friend.position, IslandCamera.NEAR_DISTANCE)
+			await _wait(0.6)
+			people._pet(friend.dragon_id)
+			await _wait(0.8)
+			await _shot("leader_pet")
+			if not people.leader.model.is_acting():
+				_fail("The leader did not pet the dragon")
+	# Ra chỗ trống để không có gì sau lưng.
+	var spot: Vector3 = people.leader.position
+	for x: int in range(-8, 9):
+		var cell: Vector2i = IslandPaths.cell_of(camera._focus) + Vector2i(x, -5)
+		if people._paths.is_free(cell) and people._paths.is_free(cell + Vector2i(0, 1)) and people._paths.is_free(cell + Vector2i(1, 1)):
+			spot = RoadView.middle(cell)
+			break
+	people.leader.stop()
+	people._rest.stop()
+	people.leader.position = spot
+	camera.focus_on(spot, IslandCamera.NEAR_DISTANCE)
+	await _wait(0.6)
+	await _tap(camera.unproject_position(spot + Vector3(0, 0.7, 0)))
+	await _until(func() -> bool: return Router.is_open("leader"), "Tapping the leader did not open their profile")
+	await _wait(0.3)
+	Router.clear()
+
+
 ## Rồng giúp thợ nâng Nhà chính: giờ xong đúng như màn đã hứa, gọi về thì thợ làm tiếp.
 func _help_builders() -> void:
 	var hall: BuildingState = Session.state.building_of_type(IslandState.HQ)
@@ -2521,6 +2596,9 @@ func _help_builders() -> void:
 		_fail("Two builders should need %d seconds, not %d" % [one * 100 / 165, two])
 	await _wait(0.3)
 	await _shot("crew_two")
+	var people: IslandPeople = _find(func(node: Node) -> bool: return node is IslandPeople)
+	if people._builders.size() != 2:
+		_fail("Two builders should be on the island, not %d" % people._builders.size())
 	await _press_named(I18n.t("ui.crew.less"))
 	await _until(func() -> bool: return Session.state.work_crews.is_empty(), "The second builder did not leave")
 	await _wait(0.2)
@@ -2529,6 +2607,10 @@ func _help_builders() -> void:
 	await _until(func() -> bool: return Session.state.work_pauses.has(hall.id) and Session.state.work_projects.is_empty(), "The step was not paused")
 	await _wait(0.5)
 	await _shot("crew_paused")
+	if not people._builders.is_empty():
+		_fail("The builders stayed on paused work")
+	if not Settings.reduced_motion and people.get_children().filter(func(node: Node) -> bool: return node is PersonView and (node as PersonView).model.rest == &"rest").is_empty():
+		_fail("The builder did not sit down when the work paused")
 	Router.open("queue")
 	await _wait(0.4)
 	await _shot("crew_paused_queue")

@@ -4,6 +4,7 @@ extends RefCounted
 ## Chỉ để nhìn; máy chủ không biết rồng đứng ở đâu.
 
 const ROAD_WEIGHT: float = 0.35
+const EDGE: float = 0.05
 
 var _grid: AStarGrid2D = AStarGrid2D.new()
 var _land: Rect2i
@@ -99,6 +100,17 @@ func post(building_id: String, order: int) -> Vector3:
 		var db: float = front.distance_squared_to(Vector2(b))
 		return da < db if da != db else a < b)
 	return RoadView.middle(ring[mini(order * 2, ring.size() - 1)])
+
+
+## Chỗ thợ thứ [param order] gõ búa: ngay mép nền ở hai cạnh quay về camera, nên nhà san sát vẫn thấy thợ.
+func workplace(building_id: String, order: int) -> Vector3:
+	if not _footprints.has(building_id):
+		return Vector3.INF
+	var area: Rect2i = _footprints[building_id]
+	var along: float = [0.3, 0.35, 0.75, 0.8, 0.52][order % 5]
+	var side: float = area.size.x * along
+	var spot: Vector2 = Vector2(side, EDGE) if order % 2 == 0 else Vector2(EDGE, side)
+	return Vector3(area.position.x + spot.x, 0, -(area.position.y + spot.y))
 
 
 ## Hướng quay mặt vào giữa công trình.

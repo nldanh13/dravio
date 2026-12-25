@@ -42,10 +42,15 @@ static func portrait(state: IslandState, side: float) -> TextureRect:
 	return node
 
 
+## Mã trang phục đang mặc, rỗng khi mặc đồ thường.
+static func outfit(state: IslandState) -> String:
+	return state.festival.worn.get("outfit", "") if FestivalRules.is_open(state) else ""
+
+
 ## Cập nhật ảnh có sẵn cho khớp với thủ lĩnh và trang phục.
 static func dress(node: TextureRect, state: IslandState) -> void:
 	node.texture = _face(state.account.leader_model)
-	var id: String = state.festival.worn.get("outfit", "") if FestivalRules.is_open(state) else ""
+	var id: String = outfit(state)
 	if node.get_child_count() == 0:
 		if id.is_empty():
 			return
