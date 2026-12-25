@@ -1114,6 +1114,7 @@ func _specialize() -> void:
 	await _move_farm(farm)
 	await _help_farm(farm)
 	await _help_builders()
+	await _level_up()
 	await _meet_leader()
 	await _say_goodbye()
 	await _teach()
@@ -2560,7 +2561,8 @@ func _meet_leader() -> void:
 	people.leader.position = spot
 	camera.focus_on(spot, IslandCamera.NEAR_DISTANCE)
 	await _wait(0.6)
-	await _tap(camera.unproject_position(spot + Vector3(0, 0.7, 0)))
+	# Bản đảo mới tới giữa chừng có thể cho thủ lĩnh đi tiếp, nên chạm đúng chỗ đang đứng.
+	await _tap(camera.unproject_position(people.leader.position + Vector3(0, 0.7, 0)))
 	await _until(func() -> bool: return Router.is_open("leader"), "Tapping the leader did not open their profile")
 	await _wait(0.3)
 	Router.clear()
@@ -2636,6 +2638,11 @@ func _nest_scenes(camera: IslandCamera) -> void:
 		_fail("Nobody heard the parents walk to the nest: %s" % heard)
 	if pair[0].position.distance_to(pair[1].position) > pair[0].closeness(pair[1]) * 1.6:
 		_fail("The parents are too far apart to touch noses")
+	# Máy chủ có thể vừa gửi bản đảo mới không có việc lai giả này, nên đưa lại vào bản đang dùng.
+	state = Session.state
+	if not state.jobs.has(job):
+		state.jobs.append(job)
+		scenes.refresh(state)
 	state.jobs.erase(job)
 	state.eggs.append(EggState.new())
 	scenes.refresh(state)
@@ -2645,6 +2652,30 @@ func _nest_scenes(camera: IslandCamera) -> void:
 		_fail("The new egg is not in the nest")
 	await _shot("nest_egg")
 	scenes.refresh(state)
+
+
+## Nhà chính rồi thủ lĩnh lên cấp trong lúc một màn đang mở: về đảo mới mừng, lần lượt từng cái, vẫn chạm được đảo.
+func _level_up() -> void:
+	var banner: LevelBanner = _find(func(node: Node) -> bool: return node is LevelBanner)
+	var before: IslandState = IslandState.new()
+	before.account.hq_level = Session.state.account.hq_level - 1
+	before.account.leader_level = Session.state.account.leader_level - 1
+	Router.open("bag")
+	banner.follow(before, Session.state)
+	await _wait(0.3)
+	if banner.visible:
+		_fail("The level banner covers an open screen")
+	Router.clear()
+	await _until(func() -> bool: return banner.is_visible_in_tree(), "The Main Hall level was not celebrated")
+	await _wait(0.4)
+	await _shot("level_hall")
+	banner._close()
+	await _wait(0.3)
+	if not banner.is_visible_in_tree():
+		_fail("The leader level was not celebrated after the Main Hall")
+	await _wait(0.6)
+	await _shot("level_leader")
+	await _until(func() -> bool: return not banner.visible, "The level banner did not go away")
 
 
 ## Rồng giúp thợ nâng Nhà chính: giờ xong đúng như màn đã hứa, gọi về thì thợ làm tiếp.

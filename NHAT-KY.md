@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Mừng Nhà chính và thủ lĩnh lên cấp
+
+- Nhà chính nâng xong thì hiện bảng "Nhà chính cấp N" kèm những gì vừa mở: đất mới, màn PvE, công trình, nghiên cứu, công thức… (UX06 §4). Trước đây chỉ có một dòng báo như mọi công trình khác.
+- Thủ lĩnh lên cấp có bảng riêng, vòng XP chạy đầy quanh ảnh và số XP cần cho cấp sau. Trước đây con số ở góc đổi lặng lẽ.
+- Bảng chỉ hiện khi đang ở ngoài đảo, lần lượt từng cái, tự ẩn sau 2,5 đến 5,3 giây và không chặn cú chạm.
+
 ## 25/12/2026 · Chữ to không còn làm vỡ màn
 
 - Chữ 150% bản tiếng Anh: màn Thủ lĩnh năm tab từng rộng quá màn hình, nút đóng nằm ngoài mép. Nay từ bốn tab trở lên thì các tab chia nhau bề ngang.

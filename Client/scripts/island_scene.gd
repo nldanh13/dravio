@@ -32,6 +32,7 @@ var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
 var _tutorial: TutorialPanel = TutorialPanel.new()
 var _notice: Notice = Notice.new()
+var _levels: LevelBanner = LevelBanner.new()
 var _bubble_timer: Timer = Timer.new()
 ## Chỗ trên màn hình của từng bong bóng thu hoạch, sau khi đã tách khỏi nhau.
 var _bubbles: Dictionary[String, Vector2] = {}
@@ -87,7 +88,7 @@ func _ready() -> void:
 		# Con nào buồn ngủ thì đi nằm ngay khi trời tối, không chờ lệnh kế tiếp.
 		_sync_dragons(Session.state)
 		hours.greet(phase))
-	for part: Control in [_veil, _hud, _card, _tutorial] as Array[Control]:
+	for part: Control in [_veil, _hud, _card, _tutorial, _levels] as Array[Control]:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
 	_screens.get_parent().add_child(_notice)
@@ -247,11 +248,16 @@ func _tell_finished(state: IslandState) -> void:
 	var grown: bool = _previous != null and state.land_step > _previous.land_step
 	var built: PackedStringArray = BuildRules.finished(_previous, state) if _previous != null else PackedStringArray()
 	_drained = BuildRules.drained(_previous, state, Session.server_now()) if _previous != null else PackedStringArray()
+	if _previous != null and state.account.tutorial_done:
+		_levels.follow(_previous, state)
 	_previous = state
 	if not built.is_empty() and state.account.tutorial_done:
 		for id: String in built:
 			_buildings[id].finish()
 			_people.cheer(_buildings[id].position)
+		# Nhà chính đã có bảng mừng riêng.
+		built = PackedStringArray(Array(built).filter(func(id: String) -> bool: return state.building(id).type_id != IslandState.HQ))
+	if not built.is_empty() and state.account.tutorial_done:
 		var last: BuildingState = state.building(built[-1])
 		_notice.add(I18n.t("ui.wb.job_done", {"job": I18n.t("ui.wb.job.upgrade", {"building": I18n.name_of(Catalog.p1().building(last.type_id).name), "n": str(last.level)})})
 				if built.size() == 1 else I18n.t("ui.wb.jobs_done", {"n": str(built.size())}))
