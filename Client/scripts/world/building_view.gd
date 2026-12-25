@@ -6,10 +6,9 @@ const FOLDER: String = "res://assets/models/buildings/"
 const FALLBACK: String = "BLD_008"
 const TIMBER: Color = Color("a06a3c")
 const PLANK: Color = Color("c99b5f")
-## Tâm ổ rơm trong model Tổ rồng.
-const NEST: Vector3 = Vector3(-0.5, 0.36, 0.62)
-const EGG: Color = Color("fbeed2")
-const EGG_SPOT: Color = Color("9cc77a")
+## Đáy trứng trong ổ của model Tổ rồng, theo điểm gắn sk_egg của họa sĩ.
+const NEST: Vector3 = Vector3(0.03, 0.3, -0.01)
+const EGG_SIZE: float = 0.695
 ## Bong bóng báo trứng trong tổ đã nở, thay cho mã tài nguyên.
 const EGG_READY: String = "egg"
 ## Dấu mời nghiên cứu so với bong bóng thu hoạch.
@@ -23,6 +22,7 @@ var type_id: String
 var height: float = 2.5
 var _bubble: Sprite3D
 var _plate: Sprite3D
+var _shaking: Tween
 var target: WorldTarget
 var _label: Label3D
 var _scaffold: Node3D
@@ -52,7 +52,9 @@ static func model(type: String) -> MeshInstance3D:
 	var body: MeshInstance3D = MeshInstance3D.new()
 	var path: String = FOLDER + type + ".res"
 	body.mesh = load(path if ResourceLoader.exists(path) else FOLDER + FALLBACK + ".res") as Mesh
-	body.material_override = preload("res://assets/models/model.tres")
+	# Model nhập từ .glb mang ảnh màu riêng; model nặn bằng code chỉ có màu đỉnh.
+	if body.mesh.surface_get_material(0) == null:
+		body.material_override = preload("res://assets/models/model.tres")
 	return body
 
 
@@ -115,6 +117,11 @@ func _sprite(priority: int) -> Sprite3D:
 
 func set_label(text: String) -> void:
 	_label.text = text
+
+
+## Chỗ đặt tên trong thế giới.
+func label_anchor() -> Vector3:
+	return position + _label.position
 
 
 func set_label_visible(on: bool) -> void:
@@ -227,6 +234,16 @@ func has_bubble() -> bool:
 	return _bubble.visible
 
 
+## Bong bóng lắc qua lại khi chưa thu được.
+func refuse() -> void:
+	if Settings.reduced_motion or _shaking != null and _shaking.is_running():
+		return
+	_shaking = create_tween()
+	for turn: float in [0.35, -0.3, 0.2, -0.1, 0.0] as Array[float]:
+		_shaking.tween_property(_bubble, "position:x", turn, 0.06)
+		_shaking.parallel().tween_property(_plate, "position:x", turn, 0.06)
+
+
 func bubble_anchor() -> Vector3:
 	return _bubble.global_position
 
@@ -267,12 +284,9 @@ func set_egg(on: bool) -> void:
 		_egg.queue_free()
 		_egg = null
 		return
-	var parts: Node3D = Node3D.new()
-	parts.position = NEST
-	parts.rotation_degrees = Vector3(8, 0, 10)
-	MeshKit.ball(parts, EGG, Vector3(0.62, 0.80, 0.62), Vector3.ZERO)
-	for spot: Vector3 in [Vector3(-0.5, 0.45, 0.7), Vector3(-0.85, 0.15, 0.1), Vector3(0.35, 0.3, 0.85), Vector3(-0.15, 0.95, 0.1), Vector3(-0.75, -0.1, 0.65)]:
-		var out: Vector3 = spot.normalized()
-		MeshKit.ball(parts, EGG_SPOT, Vector3.ONE * 0.13, Vector3(out.x * 0.27, out.y * 0.355, out.z * 0.27))
-	_egg = DecorModel.fused(parts)
+	var egg: MeshInstance3D = MeshInstance3D.new()
+	egg.mesh = preload("res://assets/models/buildings/DragonEgg.res")
+	egg.position = NEST
+	egg.scale = Vector3.ONE * EGG_SIZE
+	_egg = egg
 	_model.add_child(_egg)

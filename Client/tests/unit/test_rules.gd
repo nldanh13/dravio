@@ -403,7 +403,7 @@ func test_offspring_forecast() -> void:
 
 
 func test_first_evolution() -> void:
-	equal(Catalog.p1().evolutions.size(), 120)
+	equal(Catalog.p1().evolutions.size(), 180)
 	for i: int in range(1, 31):
 		equal(EvolutionRules.branches("DRG_%03d" % i).size(), 2)
 	var state: IslandState = IslandState.new()
@@ -467,7 +467,7 @@ func test_second_evolution() -> void:
 	state.balances = {"food": 12000, "gold": 6000, "crystal": 200}
 	var first: Catalog.Evolution = EvolutionRules.branches("DRG_001")[0]
 	var second: Catalog.Evolution = EvolutionRules.following(first.id)
-	equal([second.id, second.tier, second.branch, EvolutionRules.following(second.id)], ["EVO_002", 2, first.branch, null], "the branch goes on")
+	equal([second.id, second.tier, second.branch, EvolutionRules.following(second.id).id], ["EVO_002", 2, first.branch, "EVO_003"], "the branch goes on")
 	var dragon: DragonState = DragonState.new()
 	dragon.id = "a"
 	dragon.species_id = "DRG_001"
@@ -499,7 +499,51 @@ func test_second_evolution() -> void:
 	check(not EvolutionRules.can_start(dragon, second, state), "crystal is part of the price")
 	equal([EvolutionRules.refund(second)["crystal"], EvolutionRules.seconds(second)], [100, 43200])
 	dragon.form = second.id
-	equal([EvolutionRules.steps(dragon), EvolutionRules.attempts_left(dragon), EvolutionRules.gained(second.id, "atk"), EvolutionRules.choices(dragon).size()], [2, 1, 32, 0], "bonuses add up")
+	equal([EvolutionRules.steps(dragon), EvolutionRules.attempts_left(dragon), EvolutionRules.gained(second.id, "atk"), EvolutionRules.is_open(EvolutionRules.choices(dragon)[0], state)], [2, 1, 32, false], "bonuses add up")
+
+
+func test_third_evolution() -> void:
+	var state: IslandState = IslandState.new()
+	state.account.hq_level = 18
+	state.balances = {"food": 80000, "gold": 50000, "crystal": 1500}
+	state.inventory["ITM_008"] = 1
+	state.evolution_enabled = true
+	state.second_forms_enabled = true
+	var third: Catalog.Evolution = Catalog.p1().evolution("EVO_003")
+	var dragon: DragonState = DragonState.new()
+	dragon.id = "a"
+	dragon.species_id = "DRG_001"
+	dragon.level = 42
+	dragon.age = DragonState.Age.ADULT
+	dragon.form = third.from
+	state.dragons.append(dragon)
+	check(not EvolutionRules.can_start(dragon, third, state), "its own switch")
+	equal(CodexRules.shown_forms(state).size(), 120, "the book waits too")
+	equal(BagRules.sources(Catalog.p1().item("ITM_008"), state).size(), 1, "no daily scale while closed")
+	state.third_forms_enabled = true
+	equal([CodexRules.shown_forms(state).size(), BagRules.sources(Catalog.p1().item("ITM_008"), state).size()], [180, 2])
+	equal([EvolutionRules.needs(dragon, third, state)[-1].id, EvolutionRules.can_start(dragon, third, state)], ["lineage", false], "blood counts")
+	var mate: DragonState = DragonState.new()
+	mate.id = "b"
+	mate.species_id = "DRG_002"
+	equal(EvolutionRules.child_descends(dragon, mate, state), EvolutionRules.Met.YES, "a parent that evolved twice")
+	equal(EvolutionRules.child_descends(mate, mate, state), EvolutionRules.Met.NO)
+	mate.parent_ids = ["a", "gone"]
+	equal(EvolutionRules.child_descends(mate, mate, state), EvolutionRules.Met.YES, "a grandparent still on the island")
+	mate.parent_ids = ["gone", ""]
+	state.heirs["b"] = true
+	equal(EvolutionRules.child_descends(mate, mate, state), EvolutionRules.Met.UNKNOWN, "the ancestor is out of sight")
+	state.heirs["a"] = true
+	var fits: bool = third.base >= third.least
+	equal(EvolutionRules.can_start(dragon, third, state), fits, "the species decides the potential of a wild dragon")
+	equal(EvolutionRules.reason(dragon, third, state), "", "everything is paid for")
+	state.inventory["ITM_008"] = 0
+	check(EvolutionRules.reason(dragon, third, state).contains("Vảy cổ"), "the missing item is named")
+	state.balances["gold"] = 1
+	check(not EvolutionRules.reason(dragon, third, state).contains("Vảy cổ"), "resources come first")
+	equal([EvolutionRules.items(third), EvolutionRules.refund(third)["gold"], EvolutionRules.seconds(third)], [{"ITM_008": 1} as Dictionary[String, int], 25000, 86400])
+	dragon.form = third.id
+	equal([EvolutionRules.gained(third.id, "atk"), EvolutionRules.attempts_left(dragon), EvolutionRules.choices(dragon).size()], [48, 0, 0], "bonuses add up")
 
 
 func test_decorations() -> void:

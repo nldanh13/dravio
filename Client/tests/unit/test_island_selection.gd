@@ -27,6 +27,8 @@ func test_quick_harvest_keeps_the_open_building_selected() -> void:
 	farm.carry_milli = 50000
 	island._on_target(field)
 	check(island._card.visible and island._buildings[farm.id]._halo != null, "collect from the selected farm")
+	equal(island._notice._label.text, I18n.t("ui.reason.offline"), "a harvest without network says why")
+	check(Settings.reduced_motion or island._buildings[farm.id]._shaking.is_running(), "its bubble shakes")
 	island._on_target(main)
 	check(island._buildings[farm.id]._halo == null and island._buildings[hall.id]._halo != null, "switch to hall")
 	island._on_target(field)
@@ -51,6 +53,21 @@ func test_quick_harvest_keeps_the_open_building_selected() -> void:
 	equal(rejected.size(), 2, "the highlighted farm did not send a third harvest")
 	Router.clear()
 
+	# Rời đảo lúc trời vừa đổi buổi: đàn rồng không dựng lại nữa vì camera đã ra khỏi cây.
+	var clock: int = DayLight.fixed
+	var turns: Array[int] = [0]
+	DayLight.fixed = _time_of(SkyRules.Phase.DAY)
+	island._light.refresh()
+	island._light.turned.connect(func(_phase: SkyRules.Phase) -> void: turns[0] += 1)
+	island.remove_child(island._light)
+	DayLight.fixed = _time_of(SkyRules.Phase.NIGHT)
+	island._light.refresh()
+	equal(turns[0], 0, "a light outside the tree stays quiet")
+	island.add_child(island._light)
+	island._light.refresh()
+	equal(turns[0], 1, "and turns once back")
+	DayLight.fixed = clock
+
 	Session.command_rejected.disconnect(record)
 	field.free()
 	main.free()
@@ -68,3 +85,10 @@ func test_quick_harvest_keeps_the_open_building_selected() -> void:
 	for player: AudioStreamPlayer in AudioManager._players:
 		player.stop()
 	AudioManager._track = ""
+
+
+static func _time_of(phase: SkyRules.Phase) -> int:
+	for minute: int in 24 * 60:
+		if SkyRules.phase(minute * 60) == phase:
+			return minute * 60
+	return 0

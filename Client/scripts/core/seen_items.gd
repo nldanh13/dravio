@@ -5,6 +5,7 @@ extends RefCounted
 
 const PATH: String = "user://seen_items.cfg"
 const SECTION: String = "seen"
+const BAG: String = "bag"
 
 static var _path: String = PATH
 
@@ -16,6 +17,15 @@ static func fresh(state: IslandState) -> Dictionary[String, bool]:
 		if not seen.has(id):
 			out[id] = true
 	return out
+
+
+## Có món mới từ lần mở túi trước. Chỉ mở túi là đủ, không bắt chạm từng món.
+static func has_new_items(state: IslandState) -> bool:
+	return not unseen(BAG, state, _held(state)).is_empty()
+
+
+static func open_bag(state: IslandState) -> void:
+	first_look(BAG, state, _held(state))
 
 
 ## Những mã trong [param ids] mới thấy lần đầu, và coi như đã xem ngay sau đó. [param topic] tách từng danh sách, ví dụ cửa hàng công trình.
@@ -31,6 +41,22 @@ static func first_look(topic: String, state: IslandState, ids: PackedStringArray
 	# Chỉ nhớ những gì còn trong danh sách, để thư đã xóa không nằm lại mãi.
 	file.set_value(topic, state.account.uid, ",".join(ids))
 	file.save(_path)
+	return out
+
+
+## Những mã trong [param ids] chưa xem, mà chưa coi là đã xem. Lần đầu trên một máy thì ghi hết là đã xem.
+static func unseen(topic: String, state: IslandState, ids: PackedStringArray) -> PackedStringArray:
+	var file: ConfigFile = ConfigFile.new()
+	file.load(_path)
+	var out: PackedStringArray = []
+	if not file.has_section_key(topic, state.account.uid):
+		file.set_value(topic, state.account.uid, ",".join(ids))
+		file.save(_path)
+		return out
+	var seen: PackedStringArray = str(file.get_value(topic, state.account.uid)).split(",", false)
+	for id: String in ids:
+		if not seen.has(id):
+			out.append(id)
 	return out
 
 

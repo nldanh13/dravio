@@ -27,7 +27,7 @@ func _ready() -> void:
 			var state: IslandState = Session.state
 			_check(not (state.research.enabled or state.world.enabled or state.core.enabled
 				or state.decor_enabled or state.genome_enabled or state.story_enabled
-				or state.evolution_enabled or state.second_forms_enabled or state.achievements_enabled
+				or state.evolution_enabled or state.second_forms_enabled or state.third_forms_enabled or state.achievements_enabled
 				or state.events_enabled or state.forge_enabled or state.scrolls_enabled
 				or state.more_weekly or state.festival.enabled or state.layouts_enabled or state.mastery_enabled
 				or state.statuses_enabled or state.history_enabled or state.skill_sets_enabled or state.memories_enabled), "P1 has no optional features")
@@ -67,6 +67,19 @@ func _play() -> void:
 	_check(seen.size() == 10, "Ten interactive steps, got %d" % seen.size())
 	_check(Session.state.dragons.size() == 1, "One dragon after the tutorial")
 	await _build_and_claim()
+	await _stale_revision()
+
+
+## Đảo đổi đúng lúc bấm thì client tự gửi lại một lần, nên câu từ chối là lý do thật chứ không phải "dữ liệu đã cập nhật".
+func _stale_revision() -> void:
+	var state: IslandState = Session.state
+	var before: int = Session._sequence
+	_rejected = ""
+	Session.send(RosterRules.MOVE, state.dragons[0].id, Session.with_revision(RosterRules.payload(state, state.dragons[0], "preserved"), 1))
+	while _rejected.is_empty() and Session.link == Session.Link.ONLINE:
+		await get_tree().process_frame
+	_check(_rejected != "VERSION_MISMATCH" and Session._sequence > before, "A stale command is sent again once, got " + _rejected)
+	_rejected = ""
 
 
 func _build_and_claim() -> void:

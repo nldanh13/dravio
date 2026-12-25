@@ -147,8 +147,12 @@ func _field(state: IslandState, now: int) -> Control:
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 1 if _stage.foes.size() == 1 else 2
 	grid.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
+	# Năm kẻ địch xếp ba hàng: hình nhỏ và sát lại, nếu không cả cửa sổ bị thu nhỏ.
+	var crowded: bool = _stage.foes.size() > 4
+	if crowded:
+		grid.add_theme_constant_override("v_separation", 4)
 	for foe: PveCatalog.Foe in _stage.foes:
-		grid.add_child(PveScreen.foe_chip(foe, 150 if _stage.foes.size() == 1 else 96, "SceneLabel"))
+		grid.add_child(PveScreen.foe_chip(foe, 150 if _stage.foes.size() == 1 else 64 if crowded else 96, "SceneLabel"))
 	foes.add_child(grid)
 	line.add_child(foes)
 	var layout: VBoxContainer = UiKit.column(8)
@@ -491,15 +495,24 @@ func _footer(state: IslandState, now: int) -> Control:
 	if tight:
 		for button: Button in line.get_children():
 			UiKit.flexible(button, 110).size_flags_stretch_ratio = button.text.length() + 5
-	var note: Label = UiKit.paragraph(problem if not problem.is_empty() else _error if not _error.is_empty() else _hint(), "ErrorLabel" if not problem.is_empty() or not _error.is_empty() else "SoftLabel", 120)
+	var wrong: String = problem if not problem.is_empty() else _error
+	var note: Label = UiKit.paragraph(wrong if not wrong.is_empty() else _hint(), "ErrorLabel" if not wrong.is_empty() else "SoftLabel", 120)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	note.size_flags_stretch_ratio = 20.0 if tight else 1.0
-	line.add_child(note)
+	# Câu báo lỗi dài mà chen giữa hàng nút đã chật thì xuống bảy tám dòng, đẩy cả cửa sổ thu nhỏ; nó đứng riêng một dòng ở trên.
+	var above: bool = tight and not wrong.is_empty()
+	if not above:
+		line.add_child(note)
 	var fight: Button = WriteLock.guard(UiKit.button(I18n.t("ui.prep.fight" if not Session.is_busy() else "ui.battle.pending"), _fight, "PrimaryButton"))
 	fight.custom_minimum_size.x = 260
 	fight.disabled = not problem.is_empty() or Session.is_busy()
 	line.add_child(fight)
-	return line
+	if not above:
+		return line
+	var both: VBoxContainer = UiKit.column(6)
+	both.add_child(note)
+	both.add_child(line)
+	return both
 
 
 func _hint() -> String:

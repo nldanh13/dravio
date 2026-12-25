@@ -31,7 +31,7 @@ namespace Dravio.IslandServer
             bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null, bool? achievements = null,
             bool? events = null, bool? forge = null, bool? scrolls = null, bool? weekly = null, bool? festivals = null,
             bool? layouts = null, bool? mastery = null, bool? statuses = null, bool? secondForms = null, bool? history = null,
-            bool? skillSets = null, bool? memories = null, bool p1Only = false)
+            bool? skillSets = null, bool? memories = null, bool? thirdForms = null, bool p1Only = false)
         {
             // P1 isolation takes precedence over inherited options in both worker entry points.
             bool Enabled(bool? option, string name) =>
@@ -71,6 +71,7 @@ namespace Dravio.IslandServer
                 _island.StoryEnabled = Enabled(story, "DRAVIO_STORY");
                 _island.Evolution.Enabled = Enabled(evolution, "DRAVIO_EVOLUTION");
                 _island.Evolution.SecondEnabled = _island.Evolution.Enabled && Enabled(secondForms, "DRAVIO_EVOLUTION_E2");
+                _island.Evolution.ThirdEnabled = _island.Evolution.SecondEnabled && Enabled(thirdForms, "DRAVIO_EVOLUTION_E3");
                 _island.AchievementsEnabled = Enabled(achievements, "DRAVIO_ACHIEVEMENTS");
                 _island.EventsEnabled = Enabled(events, "DRAVIO_EVENTS");
                 _island.ScrollsEnabled = Enabled(scrolls, "DRAVIO_SCROLLS");

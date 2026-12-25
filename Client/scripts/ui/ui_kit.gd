@@ -3,11 +3,14 @@ extends RefCounted
 ## Khối dựng giao diện dùng chung. Hình dáng nằm ở theme, ở đây chỉ ghép nút, chữ và ảnh.
 
 const TOUCH: float = 80.0
-## Cỡ chữ nhỏ nhất trên nút khi phải co.
+## Cỡ chữ nhỏ nhất trên nút khi phải co và ở chú thích nhỏ.
 const SMALLEST: int = 18
 ## Chữ xuống dòng được thu nhỏ tới phần này để từ dài nhất vừa một dòng.
 const SMALLEST_FIT: float = 0.7
+## Không chữ nào nhỏ hơn mức này ở khung 1280 × 720, chừng 1,5 mm trên điện thoại 6 inch.
+const LEAST_FONT: int = 16
 const FULL_SIZE: StringName = &"full_size"
+const CUSTOM_SIZE: StringName = &"custom_font_size"
 const MANY_TABS: int = 4
 ## Tổng số chữ trên các tab mà quá thì phải chia bề ngang.
 const LONG_TABS: int = 50
@@ -29,6 +32,7 @@ static func label(text: String, variation: String = "", align: HorizontalAlignme
 
 ## Cỡ chữ riêng ngoài theme, vẫn theo cài đặt cỡ chữ.
 static func sized(node: Label, font_size: int) -> Label:
+	node.set_meta(CUSTOM_SIZE, font_size)
 	node.add_theme_font_size_override("font_size", Settings.scaled(font_size))
 	return node
 
@@ -40,6 +44,7 @@ static func paragraph(text: String, variation: String = "", width: float = 0.0) 
 	node.custom_minimum_size.x = width
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	node.resized.connect(fit_words.bind(node))
+	node.theme_changed.connect(fit_words.bind(node))
 	return node
 
 
@@ -47,13 +52,17 @@ static func paragraph(text: String, variation: String = "", width: float = 0.0) 
 static func fit_words(node: Label) -> void:
 	if node.size.x <= 0.0:
 		return
-	if not node.has_meta(FULL_SIZE):
-		node.set_meta(FULL_SIZE, node.get_theme_font_size("font_size"))
-	var full: int = node.get_meta(FULL_SIZE)
+	# Lần resized đầu có thể đến trước khi nhãn nhận kiểu chữ. Không lấy cỡ đã co làm cỡ gốc.
+	var theme: Theme = ThemeDB.get_project_theme()
+	var style: StringName = node.theme_type_variation
+	var full: int = theme.get_font_size("font_size", style if theme.has_font_size("font_size", style) else &"Label")
+	if node.has_meta(CUSTOM_SIZE):
+		full = Settings.scaled(node.get_meta(CUSTOM_SIZE))
+	node.set_meta(FULL_SIZE, full)
 	var widest: float = 0.0
 	for word: String in node.text.replace("\n", " ").split(" ", false):
 		widest = maxf(widest, node.get_theme_font("font").get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, full).x)
-	var wanted: int = full if widest <= node.size.x else maxi(floori(full * node.size.x / widest), ceili(full * SMALLEST_FIT))
+	var wanted: int = full if widest <= node.size.x else maxi(floori(full * node.size.x / widest), maxi(ceili(full * SMALLEST_FIT), mini(full, LEAST_FONT)))
 	if wanted != node.get_theme_font_size("font_size"):
 		node.add_theme_font_size_override("font_size", wanted)
 
@@ -82,9 +91,9 @@ static func caption(title: String, note: Control) -> VBoxContainer:
 static func small_caption(text: String) -> Label:
 	var node: Label = paragraph(text, "SoftLabel", 84)
 	node.autowrap_mode = TextServer.AUTOWRAP_WORD
-	sized(node, 16)
+	sized(node, SMALLEST)
 	node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	node.custom_minimum_size.y = 46 * Settings.text_scale
+	node.custom_minimum_size.y = 50 * Settings.text_scale
 	node.max_lines_visible = 2
 	node.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	return node
@@ -101,6 +110,7 @@ static func button(text: String, action: Callable, variation: String = "") -> Bu
 		if action.is_valid():
 			action.call())
 	Juice.pressable(node, 0.98 if variation == "CellButton" else 0.94)
+	Juice.explain_lock(node)
 	return WriteLock.guard(node) if WriteLock.sends(action) else node
 
 
@@ -108,7 +118,8 @@ static func button(text: String, action: Callable, variation: String = "") -> Bu
 static func flexible(node: Button, least: float = 130.0) -> Button:
 	var full: int = ThemeDB.get_project_theme().get_font_size("font_size", node.theme_type_variation if not node.theme_type_variation.is_empty() else &"Button")
 	var fit: Callable = func() -> void:
-		var room: float = node.size.x - node.get_theme_stylebox("normal").get_minimum_size().x
+		# Chừa vài px: cỡ chữ là số nguyên nên bề ngang thật không co đúng theo tỷ lệ, sát quá thì mất chữ cuối.
+		var room: float = node.size.x - node.get_theme_stylebox("normal").get_minimum_size().x - 8.0
 		var wide: float = node.get_theme_font("font").get_string_size(node.text, HORIZONTAL_ALIGNMENT_LEFT, -1, full).x
 		node.add_theme_font_size_override("font_size", clampi(floori(full * room / maxf(1.0, wide)), SMALLEST, full))
 	node.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -405,13 +416,27 @@ static func share(node: Control, ratio: float) -> Control:
 ## Dòng tài nguyên: ảnh và số. Khi có [param state], số thiếu hiện đỏ.
 static func amounts(values: Dictionary[String, int], state: IslandState = null) -> HBoxContainer:
 	var line: HBoxContainer = row(14)
+	_add_amounts(line, values, state)
+	return line
+
+
+## Giá nhiều loại tài nguyên: cho xuống dòng giữa các cặp hình và số.
+static func amount_flow(values: Dictionary[String, int], state: IslandState = null) -> HFlowContainer:
+	var flow := HFlowContainer.new()
+	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flow.add_theme_constant_override("h_separation", 14)
+	flow.add_theme_constant_override("v_separation", 4)
+	_add_amounts(flow, values, state)
+	return flow
+
+
+static func _add_amounts(line: Container, values: Dictionary[String, int], state: IslandState) -> void:
 	for id: String in values:
 		var pair: HBoxContainer = row(5)
 		pair.add_child(image(Art.resource_icon(id), 32))
 		var missing: bool = state != null and state.balance(id) < values[id]
 		pair.add_child(label(I18n.number(values[id]), "ErrorLabel" if missing else "NumberLabel"))
 		line.add_child(pair)
-	return line
 
 
 ## Phần thưởng nối tiếp, tự xuống dòng. Từ năm món trở lên thì vật phẩm chỉ còn hình và số.
@@ -454,9 +479,15 @@ static func reward_tile(reward: Reward) -> Button:
 	count.offset_left = 4
 	count.offset_right = -6
 	count.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	count.offset_top = -30
 	count.offset_bottom = -4
-	node.custom_minimum_size.x = maxf(side, count.get_combined_minimum_size().x + 10)
+	# Đợi nhãn nhận phông của giao diện rồi chừa chỗ cho số dưới hình.
+	var fit := func() -> void:
+		var text_size := count.get_combined_minimum_size()
+		var height := icon.position.y + icon.get_combined_minimum_size().y + text_size.y + 4.0
+		node.custom_minimum_size = Vector2.ONE * maxf(side, maxf(height, text_size.x + 10.0))
+		count.offset_top = -text_size.y - 4.0
+	count.ready.connect(fit)
+	count.minimum_size_changed.connect(fit)
 	return node
 
 

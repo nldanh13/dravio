@@ -2,6 +2,11 @@ class_name BottomCard
 extends PanelContainer
 ## Thẻ nhanh ở cạnh dưới cho công trình, rồng và lúc chọn chỗ xây.
 
+## Bề ngang nhỏ nhất của một nút phụ khi hai nút đứng cạnh nhau.
+const CHOICE_WIDTH: float = 130.0
+## Hai nút dài hơn chừng này chữ thì mỗi nút một hàng.
+const PAIR_LETTERS: int = 26
+
 signal closed
 signal move_wanted(id: String)
 ## Xoay vật đang chọn chỗ một phần tư vòng.
@@ -124,20 +129,24 @@ func _draw_building(id: String) -> void:
 		close()
 		return
 	var now: int = Session.server_now()
-	_content.add_child(UiKit.image(Art.building(def.id), 130))
+	var side: VBoxContainer = UiKit.column(8)
+	side.alignment = BoxContainer.ALIGNMENT_CENTER
+	side.add_child(UiKit.image(Art.building(def.id), 130))
+	_content.add_child(side)
 	var info: VBoxContainer = _info(I18n.t("ui.bld.title", {"name": I18n.name_of(def.name), "n": str(building.level)}))
 	var running: JobState = state.construction_job(id)
 	var pause: WorkPause = state.work_pauses.get(id)
 	if running != null and pause == null and state.account.tutorial_done and state.account.builders_owned > 1 and running.seconds_left(now) > SpecRules.free_seconds(state):
 		_crew(info, id, state)
+	# Bên trái là tình trạng, bên phải là mọi việc làm được; dời chỗ nằm dưới hình của chính công trình.
+	var choices: Array[Button] = []
 	if state.account.tutorial_done:
-		var extras: HBoxContainer = UiKit.row()
+		side.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.godot.move"), move_wanted.emit.bind(id))))
+		choices = _links(def.id, state)
 		if SpecRules.is_open(building, state):
-			extras.add_child(_spec_button(building, state))
+			choices.append(_spec_button(building, state))
 		if WorkRules.is_open(building, state):
-			extras.add_child(_helper_button(building, state.work_posts.get(building.id) as WorkPost, false, state))
-		extras.add_child(UiKit.button(I18n.t("ui.godot.move"), move_wanted.emit.bind(id)))
-		info.add_child(extras)
+			choices.append(_helper_button(building, state.work_posts.get(building.id) as WorkPost, false, state))
 	var job: JobState = state.construction_job(id)
 	if building.is_producer():
 		var have: int = building.buffer_at(now)
@@ -163,15 +172,10 @@ func _draw_building(id: String) -> void:
 	elif job != null:
 		var left: int = job.seconds_left(now)
 		var span: int = maxi(1, job.end_at - job.start_at)
-		var progress: HBoxContainer = UiKit.row()
-		progress.add_child(UiKit.bar(1.0 - float(left) / span, I18n.t("ui.godot.time_left", {"t": I18n.countdown(left)})))
+		info.add_child(UiKit.bar(1.0 - float(left) / span, I18n.t("ui.godot.time_left", {"t": I18n.countdown(left)})))
 		if not free_end and state.account.tutorial_done:
-			(progress.get_child(0) as Control).custom_minimum_size.x = 200
-			var helper: Button = _helper_button(building, state.work_projects.get(id) as WorkPost, true, state)
-			helper.size_flags_horizontal = Control.SIZE_FILL
-			progress.add_child(helper)
-			progress.add_child(UiKit.button(I18n.t("ui.bld.cancel"), Router.open.bind("cancel_build", {"id": id})))
-		info.add_child(progress)
+			choices.append(_helper_button(building, state.work_projects.get(id) as WorkPost, true, state))
+			choices.append(UiKit.button(I18n.t("ui.bld.cancel"), Router.open.bind("cancel_build", {"id": id})))
 		_tick.start(1.0)
 	# Sắp xong thì nút chính là Xong; xong rồi nâng tiếp nên chưa cần xếp hàng.
 	var line_up: bool = pause == null and BuildRules.has_queue(state) and not free_end and (error == "BUSY" or error == "NO_BUILDER")
@@ -184,33 +188,33 @@ func _draw_building(id: String) -> void:
 	else:
 		var next: Catalog.BuildingLevel = def.level(building.level + 1)
 		_gains(info, building, building.level + 1, state)
-		var costs: HBoxContainer = UiKit.amounts(next.cost, state)
+		var costs := UiKit.amount_flow(next.cost, state)
 		costs.add_child(UiKit.label(I18n.t("ui.bld.time", {"t": I18n.countdown(ResearchRules.build_seconds(next.seconds, state))}), "SoftLabel"))
 		info.add_child(costs)
 		if not error.is_empty():
-			var reason: String = I18n.t("ui.reason.hq", {"n": str(next.min_hq)}) if error == "HQ_LOCKED" else BuildRules.missing_text(next.cost, state) if error == "INSUFFICIENT" else I18n.error_text(error)
-			info.add_child(UiKit.label(reason, "ErrorLabel"))
-	var actions: VBoxContainer = _actions()
-	_links(actions, def.id, state)
+			info.add_child(_upgrade_reason(error, next, state))
 	if job != null and pause == null and not free_end and state.account.tutorial_done and BagRules.best_speedup(job, state, now) != null:
-		actions.add_child(UiKit.button(I18n.t("ui.bag.tab.speedup"), Router.open.bind("bag", {"job": job.id})))
+		choices.append(UiKit.button(I18n.t("ui.bag.tab.speedup"), Router.open.bind("bag", {"job": job.id})))
 	if building.is_producer() and building.buffer_at(now) > 0:
-		actions.add_child(UiKit.button(I18n.t("ui.btn.collect"), Session.send.bind(BuildRules.COLLECT, id, "")))
+		choices.append(UiKit.button(I18n.t("ui.btn.collect"), Session.send.bind(BuildRules.COLLECT, id, "")))
 	if pause != null and job != null:
-		actions.add_child(UiKit.button(I18n.t("ui.bld.cancel"), Router.open.bind("cancel_build", {"id": id})))
+		choices.append(UiKit.button(I18n.t("ui.bld.cancel"), Router.open.bind("cancel_build", {"id": id})))
+	var actions: VBoxContainer = _actions()
+	_pair_up(actions, choices)
+	if pause != null and job != null:
 		var resume: Button = UiKit.button(I18n.t("ui.crew.resume"), WorkRules.resume(id), "PrimaryButton")
 		resume.disabled = state.free_builders() < 1
 		actions.add_child(resume)
 	elif free_end:
 		actions.add_child(UiKit.button(I18n.t("ui.spec.finish"), Session.send.bind(SpecRules.FINISH, id, ""), "PrimaryButton"))
 	elif line_up and BuildRules.queue_error(building, state) == "INSUFFICIENT":
-		actions.add_child(ShortageView.button(def.level(BuildRules.queue_level(building, state)).cost))
+		actions.add_child(_shortage_button(def.level(BuildRules.queue_level(building, state)).cost))
 	elif line_up:
 		var queue: Button = UiKit.button(I18n.t("ui.queue.add"), Session.send.bind(BuildRules.QUEUE, id, ""), "PrimaryButton")
 		queue.disabled = not BuildRules.queue_error(building, state).is_empty()
 		actions.add_child(queue)
 	elif job == null and error == "INSUFFICIENT":
-		actions.add_child(ShortageView.button(def.level(building.level + 1).cost))
+		actions.add_child(_shortage_button(def.level(building.level + 1).cost))
 	elif job == null and error != "MAX_LEVEL":
 		var upgrade: Button = UiKit.button(I18n.t("ui.btn.upgrade"), Session.send.bind(BuildRules.UPGRADE, id, ""), "PrimaryButton")
 		upgrade.disabled = not error.is_empty()
@@ -218,20 +222,42 @@ func _draw_building(id: String) -> void:
 	_close_button()
 
 
+## Giá và lý do chưa thể nâng cấp dùng chung cho cả hàng đợi và nâng ngay.
+static func _upgrade_reason(error: String, level: Catalog.BuildingLevel, state: IslandState) -> Label:
+	var reason: String
+	match error:
+		"HQ_LOCKED":
+			reason = I18n.t("ui.reason.hq", {"n": str(level.min_hq)})
+		"INSUFFICIENT":
+			reason = BuildRules.missing_text(level.cost, state)
+		_:
+			reason = I18n.error_text(error)
+	# Khi giá có cả tinh thể, dành thêm chỗ cho danh sách thiếu để nút đóng vẫn nằm trên màn.
+	var width := 460 if level.cost.size() >= 4 else 400
+	return UiKit.paragraph(reason, "ErrorLabel", width * Settings.text_scale)
+
+
+## Tên nút dài không được đẩy nút đóng và các hành động khác ra khỏi thẻ.
+static func _shortage_button(cost: Dictionary[String, int]) -> Button:
+	var button := ShortageView.button(cost)
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.custom_minimum_size.x = (180 if cost.size() >= 4 else 200) * Settings.text_scale
+	return button
+
+
 ## Cấp kế được gì, đứng ngay trên giá để người chơi cân nhắc.
 static func _gains(info: VBoxContainer, building: BuildingState, level: int, state: IslandState) -> void:
 	var gains: PackedStringArray = BuildRules.gains(building, level, state)
 	if not gains.is_empty():
-		info.add_child(UiKit.paragraph(I18n.t("ui.bld.gain", {"n": str(level), "what": " · ".join(gains)}), "NumberLabel", 300))
+		# Giá có thể xuống dòng nên không còn giữ bề ngang cho phần mô tả phía trên.
+		# Chừa chỗ cho cả hai khi bật chữ lớn để thẻ không che vùng kéo đảo.
+		var text := I18n.t("ui.bld.gain", {"n": str(level), "what": " · ".join(gains)})
+		info.add_child(UiKit.paragraph(text, "NumberLabel", 400 * Settings.text_scale))
 
 
-## Số thợ cùng làm việc này, đặt ngang tên công trình (S23): thêm thợ rảnh cho nhanh, bớt để làm việc khác.
+## Số thợ cùng làm việc này, ngay dưới tên công trình (S23): thêm thợ rảnh cho nhanh, bớt để làm việc khác.
 func _crew(info: VBoxContainer, id: String, state: IslandState) -> void:
-	var title: Label = info.get_child(0)
 	var line: HBoxContainer = UiKit.row()
-	title.reparent(line)
-	UiKit.trimmed(title)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var count: int = state.work_crews.get(id, 1)
 	line.add_child(UiKit.image(Art.hud("build"), 40))
 	line.add_child(UiKit.symbol_button("−", "ui.crew.less" if count > 1 else "ui.crew.pause", Session.send.bind(WorkRules.CREW, id, "count=%d" % (count - 1))))
@@ -241,7 +267,6 @@ func _crew(info: VBoxContainer, id: String, state: IslandState) -> void:
 	line.add_child(more)
 	line.add_child(UiKit.label("×" + I18n.decimal(WorkRules.crew_speed(count) / 100.0), "NumberLabel"))
 	info.add_child(line)
-	info.move_child(line, 0)
 
 
 func _spec_button(building: BuildingState, state: IslandState) -> Button:
@@ -258,7 +283,7 @@ func _helper_button(building: BuildingState, post: WorkPost, project: bool, stat
 		var dragon: DragonState = state.dragon(post.dragon_id)
 		text = I18n.t("ui.work.resting") if dragon == null else "%s %s" % [dragon.display_name(I18n.locale), WorkRules.percent_text(post.bonus)]
 	# Tên người chơi đặt có thể dài, nên nút này co chữ thay vì đẩy thẻ ra ngoài màn.
-	return UiKit.flexible(UiKit.button(text, Router.open.bind("helper", {"id": building.id, "project": project})), 210)
+	return UiKit.button(text, Router.open.bind("helper", {"id": building.id, "project": project}))
 
 
 ## Thợ đang bận: giá và giờ của cấp xếp tiếp theo.
@@ -267,14 +292,14 @@ func _queue_info(info: VBoxContainer, building: BuildingState, def: Catalog.Buil
 	var next: Catalog.BuildingLevel = def.level(level)
 	if next != null:
 		_gains(info, building, level, state)
-		var costs: HBoxContainer = UiKit.amounts(next.cost, state)
+		var costs := UiKit.amount_flow(next.cost, state)
 		costs.add_child(UiKit.label("%s · %s" % [I18n.t("ui.queue.to_level", {"n": str(level)}), I18n.countdown(ResearchRules.build_seconds(next.seconds, state))], "SoftLabel"))
 		info.add_child(costs)
 	var error: String = BuildRules.queue_error(building, state)
 	if error == "MAX_LEVEL":
 		info.add_child(UiKit.label(I18n.t("ui.reason.max_level"), "SoftLabel"))
 	elif not error.is_empty():
-		info.add_child(UiKit.label(I18n.t("ui.reason.hq", {"n": str(next.min_hq)}) if error == "HQ_LOCKED" else BuildRules.missing_text(next.cost, state) if error == "INSUFFICIENT" else I18n.error_text(error), "ErrorLabel"))
+		info.add_child(_upgrade_reason(error, next, state))
 	else:
 		info.add_child(UiKit.label(I18n.t("ui.queue.places", {"a": str(state.build_orders.size()), "b": str(BuildRules.queue_capacity(state))}), "SoftLabel"))
 
@@ -286,16 +311,17 @@ func _draw_dragon(id: String) -> void:
 		return
 	_content.add_child(Portraits.image(dragon, 130))
 	var info: VBoxContainer = _info(dragon.display_name(I18n.locale))
-	info.add_child(UiKit.label(dragon_line(dragon), "SoftLabel"))
+	info.add_child(UiKit.paragraph(dragon_line(dragon), "SoftLabel", 320))
 	info.add_child(satiety_bar(dragon))
+	var choices: Array[Button] = [UiKit.button(I18n.t("ui.dpanel.profile"), Router.open.bind("dragon", {"id": id}))]
 	if Session.state.account.tutorial_done and (dragon.task == null or WorkRules.can_recall(dragon)) and not dragon.evolving:
 		# Đang ở đảo thì chọn thẳng trên đảo; chưa nhận được việc gì thì danh sách nói vì sao.
 		if WorkRules.lit(dragon, Session.state, Session.server_now()).is_empty():
-			info.add_child(work_button(dragon))
+			choices.append(work_button(dragon))
 		else:
-			info.add_child(UiKit.button(I18n.t("ui.work.assign_job"), show_sending.bind(id)))
+			choices.append(UiKit.button(I18n.t("ui.work.assign_job"), show_sending.bind(id)))
 	var actions: VBoxContainer = _actions()
-	actions.add_child(UiKit.button(I18n.t("ui.dpanel.profile"), Router.open.bind("dragon", {"id": id})))
+	_pair_up(actions, choices)
 	actions.add_child(UiKit.flexible(feed_button(Session.state, dragon), 230))
 	_close_button()
 
@@ -431,26 +457,34 @@ func _draw_roads(painter: RoadPainter) -> void:
 
 
 ## Màn mở từ công trình: Tổ rồng để ấp và lai, Nhà chính để chế tạo, Học viện để nghiên cứu.
-func _links(actions: VBoxContainer, type_id: String, state: IslandState) -> void:
-	if not state.account.tutorial_done:
-		return
-	var line: HBoxContainer = UiKit.row()
+static func _links(type_id: String, state: IslandState) -> Array[Button]:
+	var out: Array[Button] = []
 	match type_id:
 		IslandState.HQ:
-			line.add_child(UiKit.button(I18n.t("ui.craft.title"), Router.open.bind("craft")))
+			out.append(UiKit.button(I18n.t("ui.craft.title"), Router.open.bind("craft")))
 			if state.core.enabled:
-				line.add_child(UiKit.button(I18n.t("ui.core.title"), Router.open.bind("core")))
+				out.append(UiKit.button(I18n.t("ui.core.title"), Router.open.bind("core")))
 		IslandState.NEST:
-			line.add_child(UiKit.button(I18n.t("ui.hatch.title"), Router.open.bind("hatch")))
-			line.add_child(UiKit.button(I18n.t("ui.breed.title"), Router.open.bind("breed")))
+			out.append(UiKit.button(I18n.t("ui.hatch.title"), Router.open.bind("hatch")))
+			out.append(UiKit.button(I18n.t("ui.breed.title"), Router.open.bind("breed")))
 		ResearchCatalog.ACADEMY when ResearchRules.academy_level(state) > 0 and state.research.enabled:
-			line.add_child(UiKit.button(I18n.t("ui.research.open"), Router.open.bind("research")))
-		_:
-			line.free()
-			return
-	for link: Button in line.get_children():
-		UiKit.flexible(link)
-	actions.add_child(line)
+			out.append(UiKit.button(I18n.t("ui.research.open"), Router.open.bind("research")))
+	return out
+
+
+## Các nút phụ xếp từng đôi trên nút chính, chia bề ngang theo độ dài chữ; nút lẻ hoặc dài trải hết hàng.
+static func _pair_up(actions: VBoxContainer, choices: Array[Button]) -> void:
+	actions.custom_minimum_size.x = CHOICE_WIDTH * 2 + 84 if choices.size() > 1 else 250.0
+	var pair: HBoxContainer = null
+	var letters: int = 0
+	for choice: Button in choices:
+		if pair == null or pair.get_child_count() == 2 or letters + choice.text.length() > PAIR_LETTERS:
+			pair = UiKit.row(10)
+			actions.add_child(pair)
+			letters = 0
+		letters += choice.text.length()
+		pair.add_child(UiKit.flexible(choice, CHOICE_WIDTH))
+		choice.size_flags_stretch_ratio = maxf(8.0, choice.text.length())
 
 
 static func dragon_line(dragon: DragonState) -> String:

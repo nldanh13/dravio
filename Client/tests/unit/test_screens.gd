@@ -148,6 +148,15 @@ func _check_evolution() -> void:
 	_check_screen(DragonScreen.new(), args)
 	dragon.form = EvolutionRules.following(node.id).id
 	_check_screen(DragonScreen.new(), args)
+	# Bậc ba: thiếu huyết thống và Vảy cổ, rồi đủ, rồi đã xong.
+	state.third_forms_enabled = true
+	_check_screen(DragonScreen.new(), args)
+	state.heirs[dragon.id] = true
+	state.inventory["ITM_008"] = 1
+	_check_screen(DragonScreen.new(), args)
+	dragon.form = EvolutionRules.following(dragon.form).id
+	_check_screen(DragonScreen.new(), args)
+	state.third_forms_enabled = false
 	state.second_forms_enabled = false
 	dragon.form = ""
 	state.evolution_enabled = false
@@ -328,6 +337,7 @@ func test_every_choice_can_be_picked() -> void:
 		for gene: String in GeneRules.potentials():
 			Session.state.dragon(id).known_genes[gene] = "5"
 		Session.state.dragon(id).known_genes["base_color"] = "palette_a+palette_b"
+	Session.state.third_forms_enabled = true
 	breed.render()
 	check(_texts(breed).has("3–7") and _texts(breed).has(I18n.t("ui.breed.child_looks")), "the forecast shows ranges and looks")
 	_check_window(breed, "gene forecast")
@@ -461,6 +471,7 @@ func test_a_bred_hatchling_names_its_parents() -> void:
 	child.parent_ids = [elder.id, "gone"]
 	equal(HatchReveal.birth_lines(child, Session.state).size(), 0, "a parent has left the island")
 	_close_host()
+	check(not AudioManager._wanted.has(AudioManager.Cue.HATCH), "no hatch effect left for the next test or shutdown")
 
 
 func _open_host() -> void:
@@ -497,6 +508,7 @@ func _open_host() -> void:
 
 func _close_host() -> void:
 	_host.free()
+	AudioManager.stop_effects()
 	Session.state = null
 	I18n.set_language("vi")
 
