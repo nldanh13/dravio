@@ -13,6 +13,8 @@ const FADE_SECONDS: float = 0.3
 ## Mất mạng lâu vẫn tự thử lại trong nền theo nhịp này.
 const RETRY_SECONDS: float = 30.0
 const BACK_SECONDS: float = 2.0
+## Rớt mạng ngắn hơn thế này thì không nói gì (UX04 F-16); dài hơn nhịp nối lại đầu tiên một chút để kịp xong trong im lặng.
+const QUIET_SECONDS: float = 2.5
 ## Lệnh chưa có trả lời sau từng mốc này thì nói đang gửi, rồi nói mạng chậm (UX06 §1).
 const WAIT_SECONDS: Array[float] = [1.0, 10.0]
 const WAIT_TEXTS: Array[String] = ["ui.sys.sending", "ui.sys.slow"]
@@ -30,7 +32,9 @@ var _building: bool = false
 var _retry: Timer
 ## Người chơi đã đóng hộp báo mất mạng: hộp không tự bật lại cho tới khi có mạng.
 var _dismissed: bool = false
+## Người chơi đã thấy báo mất mạng, nên khi có lại phải báo đã nối được.
 var _was_lost: bool = false
+var _quiet: Timer = Timer.new()
 ## Số mốc trong [constant WAIT_SECONDS] mà lệnh đang gửi đã vượt qua.
 var _waited: int = 0
 var _wait: Timer = Timer.new()
@@ -50,6 +54,9 @@ func _ready() -> void:
 	_wait.timeout.connect(_on_waited)
 	add_child(_wait)
 	Session.busy_changed.connect(_on_busy)
+	_quiet.one_shot = true
+	_quiet.timeout.connect(_on_long_lost)
+	add_child(_quiet)
 	_draw_version()
 	_config = ServerConfig.load_config()
 	if _config.ready():
@@ -118,9 +125,11 @@ func _on_link(link: Session.Link, code: String) -> void:
 				if not (_is_offline() and _dismissed):
 					_show_blocked()
 		Session.Link.RECONNECTING:
-			_was_lost = true
+			if not _was_lost and _quiet.is_stopped():
+				_quiet.start(QUIET_SECONDS)
 		Session.Link.ONLINE:
 			_retry.stop()
+			_quiet.stop()
 			_dismissed = false
 			_close_dialog()
 			if _was_lost:
@@ -281,12 +290,18 @@ func _on_waited() -> void:
 	_draw_link_strip()
 
 
+func _on_long_lost() -> void:
+	if Session.link == Session.Link.RECONNECTING:
+		_was_lost = true
+		_draw_link_strip()
+
+
 ## Dải mảnh ở mép trên: lệnh gửi lâu chưa có trả lời, đang nối lại, hoặc đã mất mạng và hộp báo đã đóng (chạm để mở lại hộp).
 func _draw_link_strip() -> void:
 	UiKit.clear(_link_strip)
 	var closed: bool = _is_offline() and _dismissed
 	var waiting: bool = _waited > 0 and Session.link == Session.Link.ONLINE
-	_link_strip.visible = closed or waiting or Session.link == Session.Link.RECONNECTING
+	_link_strip.visible = closed or waiting or (_was_lost and Session.link == Session.Link.RECONNECTING)
 	if closed:
 		_link_strip.add_child(UiKit.button(I18n.t("ui.sys.offline_title"), _show_blocked))
 	elif waiting:

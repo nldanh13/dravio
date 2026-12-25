@@ -15,6 +15,8 @@ const BREAK: float = 4.0
 static var pet_gap: float = PET_GAP
 
 var leader: PersonView
+## Nhân vật cốt truyện đang ghé đảo, do [StoryGuest] đặt.
+var guest: PersonView
 ## Mẫu và trang phục thủ lĩnh đang hiện.
 var _look: String = ""
 ## Thợ đang ở từng chỗ, khóa "mã công trình#thứ tự".
@@ -78,6 +80,8 @@ func everyone() -> Array[PersonView]:
 	var out: Array[PersonView] = _builders.values()
 	if leader != null:
 		out.append(leader)
+	if guest != null:
+		out.append(guest)
 	return out
 
 

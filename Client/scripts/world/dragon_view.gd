@@ -162,6 +162,14 @@ func _adjust_ornaments() -> void:
 		extras.lod_bias = 0.6 if quality == PaceKeeper.LOW else 1.0
 
 
+func height() -> float:
+	return _model.height
+
+
+func target() -> WorldTarget:
+	return _target
+
+
 func clips() -> AnimationPlayer:
 	return _clips
 
