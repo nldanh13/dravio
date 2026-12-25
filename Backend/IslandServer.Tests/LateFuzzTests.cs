@@ -199,6 +199,18 @@ internal static class LateFuzzTests
         return found.Count == 0 ? " (nothing but the encoding)" : " " + string.Join("; ", found);
     }
 
+    /// <summary>Turns a saved island into a late one, for Client/tools/check-monkey.mjs --live.</summary>
+    internal static void Seed(string saves, int seed)
+    {
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        string directory = Path.GetDirectoryName(Directory.GetFiles(saves, "island.sav", SearchOption.AllDirectories).Single());
+        using var session = Open(directory, () => now, -1);
+        Enrich(session.Handle(new IslandRequest()).State, now, new Random(seed));
+        var reply = session.Handle(new IslandRequest());
+        // Only a command writes the save; the first research command, even a refused one, lays out the empty slots.
+        session.Handle(new IslandRequest { Id = Guid.NewGuid().ToString("N"), Uid = reply.State.Account.Uid, Sequence = reply.Sequence + 1, Endpoint = ResearchState.UnqueueEndpoint, Payload = "slot=1" });
+    }
+
     /// <summary>A late island: Main Hall 25, a herd of three ages, every item, some gear and every stage won.</summary>
     static void Enrich(IslandState s, long now, Random rand)
     {

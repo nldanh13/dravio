@@ -17,6 +17,13 @@
 
 - Sửa lỗi máy chủ: thả một con rồng đang được nghiên cứu gen thì máy chủ báo lỗi và không lưu được đảo. Nay việc nghiên cứu kết thúc cùng lúc con rồng rời đảo. Bot chạy 400.000 lệnh với ba hạt giống sau khi sửa, không còn lỗi.
 
+## 25/12/2026 · Bot chơi thật
+
+- `node Client/tools/check-monkey.mjs --live`: client tự bấm nút ngẫu nhiên trên máy chủ thật với một đảo lớn, tìm nút đang sáng mà bấm vào bị từ chối. Không nằm trong kiểm tra tự động vì phụ thuộc giờ thật.
+- Rồng đang đi xa, giữ Lõi Đảo hoặc tiến hóa thì nút đổi bộ trang bị, tháo, cường hóa, nâng độ hiếm và khảm ngọc khóa lại, kèm lý do. Trước đây nút vẫn sáng mà máy chủ từ chối.
+- Chuyển rồng sang Khu bảo tồn đúng lúc đảo vừa đổi thì không còn báo "dữ liệu đã cập nhật"; client tự gửi lại một lần.
+- Bot máy chủ thử thêm lệnh gửi lặp, gửi lại sau khi máy chủ khởi động lại và lệnh khác dùng lại số cũ: không việc nào chạy hai lần.
+
 ## 25/12/2026 · Nút "Chờ mạng"
 
 - Xưởng chế tạo: thiếu nguyên liệu thì nút Chế tạo đổi thành nút xem thiếu bao nhiêu và kiếm ở đâu, gồm mọi món còn thiếu chứ không chỉ món đầu tiên.

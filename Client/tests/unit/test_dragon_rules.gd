@@ -346,6 +346,12 @@ func test_gear() -> void:
 	var asked: Array[DragonState] = GearRules.wearers(state, def)
 	equal(asked.size(), state.dragons.size())
 	check(GearRules.equip_block(asked[0], def).is_empty() and not GearRules.equip_block(asked[-1], def).is_empty(), "those who can wear it come first")
+	var away: DragonState.Task = DragonState.Task.new()
+	away.kind = "expedition"
+	var home: DragonState.Task = asked[0].task
+	asked[0].task = away
+	equal(GearRules.equip_block(asked[0], def), I18n.error_text("DRAGON_BUSY"), "nobody dresses a dragon that is away")
+	asked[0].task = home
 	state.gear.erase(spare)
 	for gear: GearState in state.gear:
 		check(not DragonGearTab.stat_text(Catalog.p1().gear(gear.def_id), gear.enhance).contains("ui."), gear.def_id)

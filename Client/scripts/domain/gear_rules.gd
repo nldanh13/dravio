@@ -108,7 +108,12 @@ static func equip_block(dragon: DragonState, def: Catalog.Gear) -> String:
 	var species: Catalog.Species = Catalog.p1().species(dragon.species_id)
 	if species == null or not def.families.has(species.family):
 		return I18n.error_text("GEAR_INCOMPATIBLE")
-	return I18n.error_text("BUSY") if dragon.evolving else ""
+	return I18n.error_text("DRAGON_BUSY") if is_fixed(dragon) else ""
+
+
+## Rồng đang tiến hóa, đi xa hoặc giữ Lõi Đảo thì máy chủ không cho đổi đồ trên người nó.
+static func is_fixed(dragon: DragonState) -> bool:
+	return dragon != null and (dragon.evolving or FeedRules.reserved(dragon))
 
 
 ## Món mới nhất thuộc loại này chưa ai mặc, null nếu không có.
