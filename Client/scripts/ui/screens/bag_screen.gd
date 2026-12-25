@@ -55,7 +55,8 @@ func _render(state: IslandState) -> void:
 	if scrolls.is_empty():
 		_in_scrolls = false
 	var shown: Array[Catalog.Item] = scrolls if _in_scrolls else others
-	if _picked.is_empty() or state.item_count(_picked) == 0 or not items.has(Catalog.p1().item(_picked)):
+	# Khi xóa từ khóa, các cuộn vẫn có trong túi nhưng đã nằm sau ô nhóm.
+	if _picked.is_empty() or not shown.has(Catalog.p1().item(_picked)):
 		_picked = shown[0].id if not shown.is_empty() else ""
 	if _fresh.erase(_picked):
 		SeenItems.mark(state, _picked)
