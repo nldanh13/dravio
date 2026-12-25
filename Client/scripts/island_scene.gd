@@ -590,7 +590,9 @@ func _on_target(target: WorldTarget) -> void:
 	if _lit.has(target.id):
 		_send_to(_lit[target.id])
 		return
-	_select("")
+	# Thu hoạch nhanh giữ nguyên thẻ và viền. Khi mở thẻ nhà khác, _show_building đổi viền.
+	if target.kind != WorldTarget.Kind.BUILDING:
+		_select("")
 	match target.kind:
 		WorldTarget.Kind.BUILDING:
 			var building: BuildingState = Session.state.building(target.id)
