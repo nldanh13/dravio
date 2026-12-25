@@ -230,8 +230,8 @@ func eat() -> void:
 
 ## Rảnh thì mới diễn; chỉ con điềm tĩnh ngước nhìn trời.
 func can_gesture(clip: StringName) -> bool:
-	# Sau lúc hẹn cử chỉ đổi buổi, người chơi có thể vừa cho rồng ăn.
-	if _clips.current_animation == "eat":
+	# Tới giờ đổi buổi, rồng có thể đang ăn hoặc nhảy mừng lớn lên.
+	if _model._is_acting():
 		return false
 	return mood == MoodRules.Mood.FREE and roaming and not _model.rest.begins_with("sleep") and (clip != &"look_sky" or _activity == 0)
 
@@ -390,7 +390,7 @@ func _next() -> void:
 		return
 	var free: bool = mood == MoodRules.Mood.FREE and roaming and not Settings.reduced_motion
 	# Chỉ hoãn việc đi dạo tự do. Lệnh giao việc vẫn có hiệu lực ngay.
-	if free and _clips.current_animation == "eat":
+	if free and _model._is_acting():
 		_rest.start(maxf(0.05, _clips.current_animation_length - _clips.current_animation_position))
 		return
 	var reach: float = WANDER * 1.5 if free else 0.2

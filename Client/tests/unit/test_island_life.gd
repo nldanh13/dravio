@@ -517,6 +517,38 @@ func test_a_scheduled_yawn_and_a_walk_wait_for_feeding() -> void:
 	Settings.reduced_motion = before
 
 
+func test_growth_finishes_before_a_scheduled_walk_home() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var dragon := _dragon("growing")
+	dragon.energy = 100
+	var view := DragonView.new(dragon, RoadView.middle(Vector2i(32, 32)), paths, {} as Dictionary[String, DragonView])
+	view.roaming = true
+	Settings.add_child(view)
+	view.position = view.home + Vector3.RIGHT * DragonView.WANDER * 2
+	view.model().rest = &"idle"
+	dragon.age = DragonState.Age.JUVENILE
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	view.clips().advance(0.35)
+	# Hết giờ nghỉ cũ giữa cú nhảy mừng lớn lên.
+	view._rest.stop()
+	view._next()
+	equal(_clip(view), "happy", "keep celebrating the new age")
+	check(not view.can_gesture(&"yawn"), "a dusk gesture must not interrupt growth")
+	check(not view._is_walking(), "stay in place until the jump ends")
+	var remaining := view.model().duration(&"happy") - 0.35
+	check(is_equal_approx(view._rest.time_left, remaining), "wait only for the rest of the jump")
+	view.clips().advance(remaining + 0.01)
+	check(view.can_gesture(&"yawn"), "free to react again after the jump")
+	view._rest.stop()
+	view._next()
+	check(view._is_walking(), "walk home after celebrating")
+	view.free()
+	Settings.reduced_motion = before
+
+
 func test_new_look_keeps_the_same_trip_and_growth_stops_the_feet() -> void:
 	var before := Settings.reduced_motion
 	Settings.reduced_motion = false
