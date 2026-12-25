@@ -188,7 +188,8 @@ func _sync_builders(state: IslandState, moved: bool) -> void:
 			_builders.erase(key)
 	for key: String in wanted:
 		var id: String = key.get_slice("#", 0)
-		var spot: Vector3 = _paths.workplace(id, int(key.get_slice("#", 1)))
+		var order := int(key.get_slice("#", 1))
+		var spot: Vector3 = _paths.workplace(id, order)
 		if spot == Vector3.INF:
 			continue
 		var worker: PersonView = _builders.get(key)
@@ -198,7 +199,13 @@ func _sync_builders(state: IslandState, moved: bool) -> void:
 			worker = PersonView.new(PersonModel.Look.BUILDER, _paths, door if _opened and door != Vector3.INF else spot)
 			_builders[key] = worker
 			add_child(worker)
-			worker.travel(spot, _work.bind(worker, id), true, true)
+			if worker.position.is_equal_approx(spot):
+				_work(worker, id)
+			else:
+				# Chỗ gõ búa nằm ngay trong nền nhà. Đi tới ô trống sát cạnh đó trước.
+				var side := Vector2i.UP if order % 2 == 0 else Vector2i.LEFT
+				var entry := RoadView.middle(IslandPaths.cell_of(spot) + side)
+				worker.travel(spot, _work.bind(worker, id), true, true, entry)
 		if state.construction_job(id) != null:
 			worker.goal_level = state.construction_job(id).target_level
 		if moved and worker.is_inside_tree() and not worker.is_walking() and worker.position.distance_to(spot) > 0.1:

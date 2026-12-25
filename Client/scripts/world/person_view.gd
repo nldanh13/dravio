@@ -41,9 +41,12 @@ func stop() -> void:
 
 ## Tới [param goal] rồi gọi [param then]. [param hurry] thì đường dài chỉ đi một đoạn, chỗ không có đường thì khỏi đi, rồi hiện ở nơi tới.
 ## [param loaded] thì vác bó gỗ trên vai.
-func travel(goal: Vector3, then: Callable, hurry: bool = false, loaded: bool = false) -> void:
+## [param entry] là tâm ô kề chỗ làm, chỉ thợ mới bước từ đó vào mép nền.
+func travel(goal: Vector3, then: Callable, hurry: bool = false, loaded: bool = false, entry: Vector3 = Vector3.INF) -> void:
 	stop()
-	var way: PackedVector3Array = _paths.route(position, goal)
+	var way: PackedVector3Array = _paths.route(position, goal if entry == Vector3.INF else entry)
+	if entry != Vector3.INF and not way.is_empty():
+		way.append(goal)
 	if Settings.reduced_motion or not is_inside_tree() or way.is_empty() and not hurry:
 		position = goal
 		then.call()
@@ -67,12 +70,17 @@ func travel(goal: Vector3, then: Callable, hurry: bool = false, loaded: bool = f
 			continue
 		var facing: float = yaw + angle_difference(yaw, atan2(step.x, step.z))
 		var seconds: float = step.length() / SPEED
-		_walk.tween_property(self, "position", stop_at, seconds)
+		# A* gộp các ô thẳng hàng. Chặng đầu đã có thể dài hơn ba giây.
+		var fade := hurry and spent + seconds > LONGEST / 2
+		if fade:
+			seconds = LONGEST / 2 - spent
+		var end := from.move_toward(stop_at, SPEED * seconds) if fade else stop_at
+		_walk.tween_property(self, "position", end, seconds)
 		_walk.parallel().tween_property(self, "rotation:y", facing, minf(TURN_TIME, seconds))
 		from = stop_at
 		yaw = facing
 		spent += seconds
-		if hurry and spent > LONGEST / 2 and stop_at != goal:
+		if fade:
 			_hop(goal)
 			break
 	_walk.tween_callback(_arrive.bind(then))

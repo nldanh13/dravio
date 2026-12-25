@@ -56,6 +56,41 @@ func test_workplaces_stay_on_the_plot() -> void:
 	equal(paths.workplace("gone", 0), Vector3.INF)
 
 
+func test_new_builder_carries_wood_to_the_edge_without_opening_the_plot() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	var farm := state.building_of_type("BLD_004")
+	state.jobs.assign([_job(farm.id)])
+	var paths := IslandPaths.new()
+	paths.refresh(state)
+	var people := IslandPeople.new(paths, {} as Dictionary[String, DragonView])
+	Settings.add_child(people)
+	people._opened = true
+	people._sync_builders(state, false)
+	var worker := people._builders[farm.id + "#0"]
+	var home := worker.position
+	var spot := paths.workplace(farm.id, 0)
+	check(paths.route(home, spot).is_empty(), "the plot stays blocked for ordinary trips")
+	check(worker.model._load != null, "pick up the wood")
+	equal(worker.model.clips().current_animation, "carry")
+	worker._walk.custom_step(0.25)
+	check(home.distance_to(worker.position) > 0.2, "leave the door on foot")
+	check(worker.model.scale.is_equal_approx(PersonView.SIZE), "no immediate fade at the door")
+	worker._walk.custom_step(3.5)
+	check(not worker.is_walking() and worker.position.is_equal_approx(spot), "finish a long trip after the fade")
+	check(worker.model._load == null and worker.model.rest == &"hammer", "set down wood before work")
+	people.free()
+	# Vào lại đảo thì thợ đã ở công trình, không phát lại lượt vác gỗ.
+	people = IslandPeople.new(paths, {} as Dictionary[String, DragonView])
+	Settings.add_child(people)
+	people._sync_builders(state, false)
+	worker = people._builders[farm.id + "#0"]
+	check(not worker.is_walking() and worker.model.rest == &"hammer", "resume at the worksite")
+	people.free()
+	Settings.reduced_motion = before
+
+
 func test_every_look_is_one_mesh_on_seven_bones() -> void:
 	for look: PersonModel.Look in PersonModel.Look.values():
 		var person: PersonModel = PersonModel.new(look)
