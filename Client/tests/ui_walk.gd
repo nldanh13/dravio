@@ -3130,7 +3130,12 @@ func _audit(title: String) -> void:
 		# Tên toàn chữ W dài gấp đôi mọi tên thật; ở cỡ lớn nhất nó được phép cụt.
 		if Settings.is_large_text() and label.text == LONG_NAME:
 			continue
-		if not label.is_visible_in_tree() or label.text.is_empty() or label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+		if not label.is_visible_in_tree() or label.text.is_empty():
+			continue
+		if label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			var word: String = _cut_word(label)
+			if not word.is_empty():
+				_flaw("%s: '%s' does not fit on a line of '%s'" % [title, word, label.text])
 			continue
 		var wide: float = label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
 		if label.size.x < wide * MIN_TEXT:
@@ -3139,6 +3144,17 @@ func _audit(title: String) -> void:
 		var panel: PanelContainer = node as PanelContainer
 		if panel.is_visible_in_tree() and _scroll_of(panel) == null and not view.encloses(panel.get_global_rect()):
 			_flaw("%s: a panel leaves the screen at %s" % [title, panel.get_global_rect()])
+
+
+## Từ dài hơn cả dòng: chữ xuống dòng sẽ bẻ nó làm đôi hoặc cắt mất đuôi.
+static func _cut_word(label: Label) -> String:
+	for word: String in label.text.replace("\n", " ").split(" ", false):
+		# Tên toàn chữ W dài gấp đôi mọi tên thật.
+		if Settings.is_large_text() and word == LONG_NAME:
+			continue
+		if label.get_theme_font("font").get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x > label.size.x + 1.0:
+			return word
+	return ""
 
 
 static func _scroll_of(node: Node) -> ScrollContainer:

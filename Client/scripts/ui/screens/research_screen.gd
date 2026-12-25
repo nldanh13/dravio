@@ -138,7 +138,8 @@ func _slot(slot: ResearchState.Slot, index: int, state: IslandState) -> Control:
 				source = UiKit.flexible(ShortageView.button(cost, self), 240)
 				source.size_flags_horizontal = Control.SIZE_FILL
 				waiting = "%s · %s" % [ResearchRules.name_of(slot.queued_id), short]
-		var next: Label = UiKit.trimmed(UiKit.label(waiting, "SoftLabel"), 100)
+		# Đang thiếu gì là điều cần đọc nhất, nên câu đó xuống dòng chứ không bị cắt.
+		var next: Label = UiKit.trimmed(UiKit.label(waiting, "SoftLabel"), 100) if source == null else UiKit.paragraph(waiting, "SoftLabel", 100)
 		next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		# Chữ to thì việc kế nằm dưới việc đang chạy, để tên cả hai còn đọc được.
 		(content if running == null or Settings.text_scale <= 1.2 else running as Control).add_child(next)
