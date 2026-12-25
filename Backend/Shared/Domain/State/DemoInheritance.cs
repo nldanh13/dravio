@@ -17,12 +17,16 @@ namespace Dravio.Domain.State
         readonly int fromA, fromB;
         /// <summary>Its eight potentials in catalog order, or null for those of its species.</summary>
         internal readonly int[] Potential;
+        /// <summary>1 when a parent had reached the second evolution as the egg was laid, 2 when a grandparent had, else 0. Never changes later.</summary>
+        internal readonly int Proof;
+        /// <summary>The ancient gene (lineage_rules.json): it gives no strength, it only opens the third evolution.</summary>
+        internal readonly bool Ancient;
 
         // Reproducible, offline test data only.
-        internal DemoInheritance(string requestId, DragonState a, DragonState b, BreedCatalog breed, bool potential = false)
-            : this(new Random(Seed("breed:" + requestId)).Next, a, b, breed, potential) { }
+        internal DemoInheritance(string requestId, DragonState a, DragonState b, BreedCatalog breed, bool potential = false, Func<string, DragonState> find = null)
+            : this(new Random(Seed("breed:" + requestId)).Next, a, b, breed, potential, find) { }
 
-        internal DemoInheritance(Func<int, int> draw, DragonState a, DragonState b, BreedCatalog breed, bool potential = false)
+        internal DemoInheritance(Func<int, int> draw, DragonState a, DragonState b, BreedCatalog breed, bool potential = false, Func<string, DragonState> find = null)
         {
             int roll = draw(10000);
             foreach (var (id, bp) in breed.Outcomes(a.SpeciesId, b.SpeciesId))
@@ -43,6 +47,14 @@ namespace Dravio.Domain.State
             if (b.ParentIds != null) ids.AddRange(b.ParentIds);
             grandparents = ids.ToArray();
             if (potential) Potential = DrawPotential(draw, Genome.Of(a), Genome.Of(b), Catalog.Budgets[SpeciesCatalog.RarityIndex(Rarity)]);
+            static bool Reached(DragonState d) => d != null && Evolution.Steps(d) >= 2;
+            // A released grandparent is known by the proof it left in its child.
+            Proof = Reached(a) || Reached(b) ? 1
+                : a.Inheritance?.Proof == 1 || b.Inheritance?.Proof == 1 || Array.Exists(grandparents, id => !string.IsNullOrEmpty(id) && Reached(find?.Invoke(id))) ? 2 : 0;
+            // Drawn last, and only where it can happen, so the other draws of an egg stay the same.
+            foreach (var d in new[] { a, b })
+                if (d.Inheritance?.Ancient == true && draw(10000) < Evolution.AncientInheritBp) Ancient = true;
+            if (Proof == 1 && !Ancient) Ancient = draw(10000) < Evolution.AncientNewBp;
         }
 
         /// <summary>Around the average of both parents, then within the budget of the rarity (D07-Detail §3.2).</summary>

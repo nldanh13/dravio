@@ -99,9 +99,10 @@ func _offer(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution, s
 	var needs: VBoxContainer = UiKit.column(4)
 	needs.add_child(UiKit.label(I18n.t("ui.evo.needs"), "HeadingLabel"))
 	var list: GridContainer = _pairs()
-	for need: EvolutionRules.Need in EvolutionRules.needs(dragon, node, state):
-		list.add_child(_need_line(need))
 	needs.add_child(list)
+	for need: EvolutionRules.Need in EvolutionRules.needs(dragon, node, state):
+		# Câu dài đứng riêng cả hàng dưới bảng hai cột.
+		(needs if need.id == "lineage" else list as Container).add_child(_need_line(need))
 	content.add_child(UiKit.panel("CardPanel", needs))
 	content.add_child(gains(node, dragon))
 	main.add_child(_window.keep_scroll("evolve", content))
@@ -111,7 +112,7 @@ func _offer(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution, s
 	var line: HBoxContainer = UiKit.row(10)
 	line.alignment = BoxContainer.ALIGNMENT_END
 	var cost: Dictionary[String, int] = EvolutionRules.cost(node)
-	var price: HBoxContainer = UiKit.amounts(cost, state)
+	var price: HBoxContainer = _price(node, cost, state)
 	# Ba loại tài nguyên trở lên không còn chỗ đứng cạnh nút.
 	var stacked: bool = Settings.is_large_text() or cost.size() > 2
 	(main if stacked else line as Container).add_child(price)
@@ -142,10 +143,22 @@ func _step(dragon: DragonState, node: Catalog.Evolution, state: IslandState) -> 
 		return null
 	# Chỉ còn thiếu tài nguyên: nói thiếu bao nhiêu và kiếm ở đâu.
 	var cost: Dictionary[String, int] = EvolutionRules.cost(node)
-	var short: String = BuildRules.missing_text(cost, state)
+	var short: String = EvolutionRules.shortage(node, state)
 	if not short.is_empty() and EvolutionRules.reason(dragon, node, state) == short:
-		return ShortageView.button(cost, _window)
+		return ShortageView.button(cost, _window, EvolutionRules.items(node))
 	return null
+
+
+## Tài nguyên rồi vật phẩm. [param state] có thì món còn thiếu hiện màu đỏ.
+static func _price(node: Catalog.Evolution, cost: Dictionary[String, int], state: IslandState = null) -> HBoxContainer:
+	var line: HBoxContainer = UiKit.amounts(cost, state)
+	var items: Dictionary[String, int] = EvolutionRules.items(node)
+	for id: String in items:
+		var pair: HBoxContainer = UiKit.row(5)
+		pair.add_child(UiKit.item(Catalog.p1().item(id), 32))
+		pair.add_child(UiKit.label(str(items[id]), "ErrorLabel" if state != null and state.item_count(id) < items[id] else "NumberLabel"))
+		line.add_child(pair)
+	return line
 
 
 static func _need_line(need: EvolutionRules.Need) -> Control:
@@ -195,7 +208,7 @@ static func _pairs() -> GridContainer:
 
 func _ask(dragon: DragonState, node: Catalog.Evolution) -> void:
 	_window.confirm(I18n.t("ui.evo.ask", {"name": EvolutionRules.name_of(node.id)}), func(column: VBoxContainer) -> void:
-		var price: HBoxContainer = UiKit.amounts(EvolutionRules.cost(node), Session.state)
+		var price: HBoxContainer = _price(node, EvolutionRules.cost(node), Session.state)
 		price.alignment = BoxContainer.ALIGNMENT_CENTER
 		price.add_child(UiKit.label(I18n.duration(EvolutionRules.seconds(node)), "NumberLabel"))
 		column.add_child(price)
@@ -256,10 +269,10 @@ func _running(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution,
 func _ask_cancel(dragon_id: String, node: Catalog.Evolution) -> void:
 	var dragon: DragonState = Session.state.dragon(dragon_id)
 	_window.confirm(I18n.t("ui.evo.cancel.ask", {"name": dragon.display_name(I18n.locale)}), func(column: VBoxContainer) -> void:
-		var back: HBoxContainer = UiKit.amounts(EvolutionRules.refund(node))
+		var back: HBoxContainer = _price(node, EvolutionRules.refund(node))
 		back.alignment = BoxContainer.ALIGNMENT_CENTER
 		column.add_child(back)
-		column.add_child(UiKit.centred(I18n.t("ui.evo.cancel.back"))),
+		column.add_child(UiKit.centred(I18n.t("ui.evo.cancel.back" if EvolutionRules.items(node).is_empty() else "ui.evo.cancel.back_items"))),
 		I18n.t("ui.evo.cancel"), Session.send.bind(EvolutionRules.CANCEL, dragon_id, ""))
 
 

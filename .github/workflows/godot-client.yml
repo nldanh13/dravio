@@ -99,6 +99,9 @@ jobs:
       - name: Chăm Lõi Đảo và chống một đợt bão bằng cú chạm
         if: matrix.part == 'play'
         run: node Client/tools/check-live.mjs --storm
+      - name: Đưa một rồng lên hình bậc ba bằng cú chạm
+        if: matrix.part == 'play'
+        run: node Client/tools/check-live.mjs --evolve
       - name: Chọn chuyên môn công trình bằng cú chạm
         if: matrix.part == 'play'
         run: node Client/tools/check-live.mjs --specialize
