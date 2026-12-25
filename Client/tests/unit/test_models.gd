@@ -124,18 +124,13 @@ func test_wood_each_paw_touches_ground_at_every_lod() -> void:
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
 	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
-	var surface := RenderingServer.mesh_get_surface(body.mesh.get_rid(), 0)
-	var levels: Array[PackedByteArray] = [surface.index_data]
-	for lod: Dictionary in surface.lods:
-		levels.append(lod.index_data)
+	var levels := _wood_levels(body.mesh)
 	equal(levels.size(), 3, "Wood has three levels of detail")
-	var stride := 2 if vertices.size() <= 65536 else 4
 	for level: int in levels.size():
 		var indices := levels[level]
 		var soles := {"leg_fl_lower": {}, "leg_fr_lower": {}, "leg_hl_lower": {}, "leg_hr_lower": {}}
 		var lowest := INF
-		for offset: int in range(0, indices.size(), stride):
-			var i := indices.decode_u16(offset) if stride == 2 else indices.decode_u32(offset)
+		for i: int in indices:
 			lowest = minf(lowest, vertices[i].y)
 			if absf(vertices[i].y) > 0.001:
 				continue
@@ -149,6 +144,47 @@ func test_wood_each_paw_touches_ground_at_every_lod() -> void:
 			var points: int = soles[foot].size()
 			check(points >= 3, "LOD%d %s has %d sole points" % [level, foot, points])
 	model.free()
+
+
+## Các tam giác lớn có thể bắc qua phần trống giữa hai đảo UV dù ba đỉnh đều có màu.
+func test_wood_simplified_faces_stay_on_the_painted_atlas() -> void:
+	var image := Image.new()
+	var error := image.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/models/raw/DRG_001_Wood_Albedo.png"))
+	equal(error, OK, "wood albedo")
+	if error != OK:
+		return
+	var model := DragonModel.new("DRG_001")
+	var body := model.find_child("Body", true, false) as MeshInstance3D
+	var uv: PackedVector2Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+	var levels := _wood_levels(body.mesh)
+	var size := Vector2(image.get_size())
+	for level: int in levels.size():
+		var indices := levels[level]
+		var gaps := 0
+		for start: int in range(0, indices.size(), 3):
+			var a := uv[indices[start]]
+			var b := uv[indices[start + 1]]
+			var c := uv[indices[start + 2]]
+			for u: int in 5:
+				for v: int in 5 - u:
+					var at := ((4 - u - v) * a + u * b + v * c) * 0.25
+					if image.get_pixelv(Vector2i(at * size)) == Color.BLACK:
+						gaps += 1
+		equal(gaps, 0, "unpainted UV samples at LOD%d" % level)
+	model.free()
+
+
+static func _wood_levels(mesh: Mesh) -> Array[PackedInt32Array]:
+	var surface := RenderingServer.mesh_get_surface(mesh.get_rid(), 0)
+	var levels: Array[PackedInt32Array] = [mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]]
+	var stride := 2 if int(surface.vertex_count) <= 65536 else 4
+	for lod: Dictionary in surface.lods:
+		var bytes: PackedByteArray = lod.index_data
+		var indices := PackedInt32Array()
+		for offset: int in range(0, bytes.size(), stride):
+			indices.append(bytes.decode_u16(offset) if stride == 2 else bytes.decode_u32(offset))
+		levels.append(indices)
+	return levels
 
 
 ## Dáng nghỉ của lưới đúng ở y=0 chưa chắc các khung đang diễn cũng đúng.

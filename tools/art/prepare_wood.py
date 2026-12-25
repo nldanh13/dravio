@@ -10,6 +10,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 # The anatomical masks and eye centres below are specific to this sculpt.
 SOURCE_SHA = "96f43b0abe5273103a019a3ba12c678460b479af4a17e1813b9a6d488a816920"
@@ -153,14 +154,18 @@ def bake(high, low, image):
     paint = np.zeros((SIZE, SIZE, 4), dtype='f')
     paint[:, :, 3] = 1
     paint[valid, :3] = rgb
-    # Pad seams before mipmapping.
-    for _ in range(9):
-        expanded = valid.copy()
-        for axis, shift in ((0, -1), (0, 1), (1, -1), (1, 1)):
-            add = ~expanded & np.roll(valid, shift, axis)
-            paint[add] = np.roll(paint, shift, axis)[add]
-            expanded |= add
-        valid = expanded
+    # Reduced triangles can span wider gaps than the old nine-pixel margin.
+    # Extend each UV island up to its nearest neighbour without changing painted texels.
+    padded = np.pad(valid, 1, mode="edge")
+    interior = padded[:-2, 1:-1] & padded[2:, 1:-1] & padded[1:-1, :-2] & padded[1:-1, 2:]
+    ys, xs = np.nonzero(valid & ~interior)
+    border = KDTree(len(xs))
+    for i, (x, y) in enumerate(zip(xs, ys)):
+        border.insert((float(x), float(y), 0.), i)
+    border.balance()
+    empty_y, empty_x = np.nonzero(~valid)
+    nearest = [border.find((float(x), float(y), 0.))[1] for x, y in zip(empty_x, empty_y)]
+    paint[empty_y, empty_x] = paint[ys[nearest], xs[nearest]]
     orm = np.ones_like(paint)
     orm[:, :, 1] = .76
     orm[:, :, 2] = 0

@@ -23,6 +23,8 @@ const CUDDLE: PackedFloat32Array = [0.65, 0.85, 1.1]
 const SAME_HEIGHT: float = 1.3
 ## Tới nơi hẹn thì đứng đợi chừng này giây trước khi lại đi chơi.
 const LINGER: float = 8.0
+## Họ không có chân.
+const SERPENT: String = "FAM_004"
 ## Rượt tới gần chừng này thì vồ; vồ tới và né sang bao xa ở cỡ trưởng thành.
 const POUNCE_FROM: float = 2.6
 const POUNCE: float = 1.0
@@ -36,6 +38,8 @@ var home: Vector3
 ## Đứng yên trong lúc hướng dẫn để ngón tay chỉ đúng chỗ.
 var roaming: bool = false
 var mood: MoodRules.Mood = MoodRules.Mood.FREE
+## Tiếng mỗi bước, xem [NearSounds].
+var step_sound: String = "paw"
 ## Gia đình đang ở trên đảo, và riêng bố mẹ.
 var kin: PackedStringArray = []
 var parents: PackedStringArray = []
@@ -45,6 +49,7 @@ var _look: String = ""
 var _activity: int = TemperRules.MIDDLE
 var _sociability: int = TemperRules.MIDDLE
 var _model: DragonModel
+var _clips: AnimationPlayer
 var _target: WorldTarget
 var _walk: Tween
 var _rest: Timer
@@ -139,8 +144,26 @@ func _dress(state: DragonState) -> void:
 	_model.calm = TemperRules.IDLE[_activity]
 	RarityGlow.dress(_model, state)
 	add_child(_model)
+	step_sound = footfall(Catalog.p1().species(state.species_id), _age)
+	_clips = _model.find_child("Clips", true, false)
 	_target = WorldTarget.new(WorldTarget.Kind.DRAGON, dragon_id, Vector3(1.3, _model.height * 0.9, 1.3))
 	add_child(_target)
+
+
+func clips() -> AnimationPlayer:
+	return _clips
+
+
+## Tiếng chân theo dáng: họ rắn trườn, con cỡ lớn đã trưởng thành giậm nặng, còn lại bước êm.
+static func footfall(species: Catalog.Species, age: DragonState.Age) -> String:
+	if species != null and species.family == SERPENT:
+		return "slither"
+	return "stomp" if species != null and species.size == "large" and age == DragonState.Age.ADULT else "paw"
+
+
+## Con càng nhỏ bước càng nhẹ và cao.
+func step_pitch() -> float:
+	return [1.35, 1.15, 1.0][_age]
 
 
 func cheer() -> void:
