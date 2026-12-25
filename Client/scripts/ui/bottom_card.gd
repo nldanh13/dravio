@@ -4,6 +4,8 @@ extends PanelContainer
 
 signal closed
 signal move_wanted(id: String)
+## Xoay vật đang chọn chỗ một phần tư vòng.
+signal turn_wanted
 ## Bắt đầu hoặc thôi chọn nơi làm việc cho một con rồng.
 signal sending_changed
 
@@ -349,7 +351,9 @@ func _draw_decorating(kind: Catalog.DecorKind, confirm: Callable) -> void:
 		info.add_child(UiKit.label(I18n.error_text(error), "ErrorLabel"))
 	var place: Button = UiKit.button(I18n.t("ui.decor.place" if state.decor_kept.has(kind.id) else "ui.decor.buy"), confirm, "PrimaryButton")
 	place.disabled = not error.is_empty() or not blocked.is_empty()
-	_actions().add_child(place)
+	var actions: VBoxContainer = _actions()
+	actions.add_child(UiKit.button(I18n.t("ui.place.turn"), turn_wanted.emit))
+	actions.add_child(place)
 	_close_button()
 
 
@@ -359,7 +363,13 @@ func _draw_placement(picture: Texture2D, title: String, confirm: Callable, movin
 	_hint(info, I18n.t("ui.godot.move_hint" if moving else "ui.godot.place_hint", {"name": title}))
 	var actions: HBoxContainer = UiKit.row()
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
-	actions.add_child(UiKit.button(I18n.t("ui.btn.cancel"), close))
+	# Chữ lớn thì hai nút phụ chồng lên nhau, để lời nhắc đủ rộng và thẻ không che mất đảo.
+	var minor: BoxContainer = BoxContainer.new()
+	minor.vertical = Settings.is_large_text()
+	minor.add_theme_constant_override("separation", 12)
+	minor.add_child(UiKit.button(I18n.t("ui.place.turn"), turn_wanted.emit))
+	minor.add_child(UiKit.button(I18n.t("ui.btn.cancel"), close))
+	actions.add_child(minor)
 	var place: Button = UiKit.button(I18n.t("ui.place.confirm" if moving else "ui.catalog.build"), confirm, "PrimaryButton")
 	place.disabled = not blocked.is_empty()
 	actions.add_child(place)

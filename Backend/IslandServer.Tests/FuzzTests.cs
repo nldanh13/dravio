@@ -83,7 +83,7 @@ internal static class FuzzTests
         "item_id", "quantity", "target_id", "preview_id", "job_id", "dragon_id", "egg_id", "nest_id", "parent_a_id",
         "parent_b_id", "gear_id", "gear_ids", "skill_id", "skill_ids", "slot", "slot_id", "preset_index", "recipe_id",
         "stage_id", "lineup", "tactics", "config_version", "mode", "name", "template", "target_level",
-        "expected_revision", "confirm", "swap_dragon_id", "scroll_id", "destination", "x", "y", "index", "spec", "tech", "level",
+        "expected_revision", "confirm", "swap_dragon_id", "scroll_id", "destination", "x", "y", "rot", "index", "spec", "tech", "level",
     };
 
     static string Junk(Random rand) => rand.Next(8) switch

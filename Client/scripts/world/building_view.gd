@@ -39,18 +39,26 @@ func _init(state: BuildingState) -> void:
 	type_id = state.type_id
 	var def: Catalog.Building = Catalog.p1().building(type_id)
 	_footprint = float(def.footprint if def != null else 3)
-	place(Vector2i(state.x, state.y))
+	_model = model(type_id)
+	place(Vector2i(state.x, state.y), state.rotation)
 
 
-func place(cell: Vector2i) -> void:
+## Hình của một loại công trình, để riêng khi chọn chỗ xây.
+static func model(type: String) -> MeshInstance3D:
+	var body: MeshInstance3D = MeshInstance3D.new()
+	var path: String = FOLDER + type + ".res"
+	body.mesh = load(path if ResourceLoader.exists(path) else FOLDER + FALLBACK + ".res") as Mesh
+	body.material_override = preload("res://assets/models/model.tres")
+	return body
+
+
+## [param turn] là góc xoay của hình; tên và bong bóng luôn quay về camera.
+func place(cell: Vector2i, turn: int) -> void:
+	_model.basis = DecorView.facing(turn)
 	position = Vector3(cell.x + _footprint / 2, 0, -(cell.y + _footprint / 2))
 
 
 func _ready() -> void:
-	_model = MeshInstance3D.new()
-	var path: String = FOLDER + type_id + ".res"
-	_model.mesh = load(path if ResourceLoader.exists(path) else FOLDER + FALLBACK + ".res") as Mesh
-	_model.material_override = preload("res://assets/models/model.tres")
 	add_child(_model)
 	height = _model.mesh.get_aabb().end.y
 	# Ôm sát hình, không chiếm cả ô đất, để không che cú chạm vào rồng phía sau.
@@ -119,6 +127,11 @@ func set_bubble(resource: String) -> void:
 	if _done != null:
 		_done.visible = not _bubble.visible
 	_label.visible = not _bubble.visible
+
+
+## Góc xoay của hình, từ 0 tới dưới 360.
+func facing() -> float:
+	return roundf(fposmod(-_model.rotation_degrees.y, 360.0))
 
 
 ## Vừa đặt xuống đảo.
@@ -231,4 +244,4 @@ func set_egg(on: bool) -> void:
 		var out: Vector3 = spot.normalized()
 		MeshKit.ball(parts, EGG_SPOT, Vector3.ONE * 0.13, Vector3(out.x * 0.27, out.y * 0.355, out.z * 0.27))
 	_egg = DecorModel.fused(parts)
-	add_child(_egg)
+	_model.add_child(_egg)
