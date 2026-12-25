@@ -13,6 +13,14 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Thẻ công trình gọn hơn, nhận thưởng nhanh hơn
+
+- Thẻ công trình trên đảo chia rõ hai phần: tình trạng, giá và thời gian ở giữa, mọi nút bấm ở bên phải, nút dời chỗ nằm dưới hình. Thẻ rồng cũng xếp như vậy.
+- "Việc cần làm" có nút nhận hết thưởng nhiệm vụ ngay tại chỗ, không phải vào từng tab.
+- Nhận quà lúc đang mở cửa sổ thì quà hiện ở thanh tiêu đề, không còn che dòng đang đọc. Bảng mừng lên cấp cũng không bị che nữa.
+- Hồ sơ rồng thấy đủ sáu chỉ số. Nút chuyển vào Khu bảo tồn dời vào hộp "Khác".
+- Chữ nhỏ ở ô kỹ năng, trứng và túi đồ to hơn. Tên công trình không còn hiện mờ dưới thanh tài nguyên.
+
 ## 25/12/2026 · Có danh hiệu mới thì thấy ngay
 
 - Ảnh thủ lĩnh trên đảo có chấm khi có danh hiệu chưa xem. Trong hồ sơ, tab Danh hiệu ghi số danh hiệu mới và ô của nó có nhãn Mới. Xem rồi thì hết dấu.

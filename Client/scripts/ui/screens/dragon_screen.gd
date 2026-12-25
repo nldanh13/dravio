@@ -233,12 +233,6 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 	var actions: HBoxContainer = UiKit.row()
 	actions.alignment = BoxContainer.ALIGNMENT_END
 	if active:
-		var block: String = RosterRules.leave_block(state, dragon, now)
-		if not block.is_empty():
-			main.add_child(_roster_reason(block, dragon))
-		var leave: Button = UiKit.button(I18n.t("ui.btn.move_to_sanctuary"), Session.send.bind(RosterRules.MOVE, dragon.id, RosterRules.payload(state, dragon, "preserved")))
-		leave.disabled = not block.is_empty()
-		actions.add_child(UiKit.flexible(leave, 200))
 		actions.add_child(UiKit.flexible(BottomCard.feed_button(state, dragon), 170))
 	else:
 		var wait: int = RosterRules.wait_seconds(dragon, now)
@@ -286,7 +280,7 @@ static func _star_button(dragon: DragonState, on: bool) -> Button:
 	return node
 
 
-## Các việc ít dùng của một con rồng: đổi tên, làm đại diện, thả về tự nhiên. Việc chưa làm được thì nói lý do ngay dưới nút.
+## Các việc ít dùng của một con rồng: đổi tên, làm đại diện, vào Khu bảo tồn, thả về tự nhiên. Việc chưa làm được thì nói lý do ngay dưới nút.
 func _draw_more(column: VBoxContainer) -> void:
 	var state: IslandState = Session.state
 	var dragon: DragonState = state.any_dragon(dragon_id())
@@ -326,6 +320,16 @@ func _draw_more(column: VBoxContainer) -> void:
 		column.add_child(show_it)
 		if show_it.disabled:
 			column.add_child(UiKit.centred(I18n.t("ui.show.full", {"n": str(HerdShow.most())}), "SoftLabel"))
+	if state.dragon(dragon.id) != null:
+		var stay: String = RosterRules.leave_block(state, dragon, Session.server_now())
+		var leave: Button = UiKit.button(I18n.t("ui.btn.move_to_sanctuary"), func() -> void:
+			if Session.send(RosterRules.MOVE, dragon.id, RosterRules.payload(Session.state, dragon, "preserved")):
+				close_dialog())
+		leave.disabled = not stay.is_empty()
+		column.add_child(WriteLock.guard(leave))
+		# Cùng một lý do với nút thả ngay dưới thì chỉ nói một lần.
+		if leave.disabled and I18n.t(stay) != I18n.t(RosterRules.release_block(state, dragon)):
+			column.add_child(UiKit.centred(I18n.t(stay, {"t": I18n.countdown(RosterRules.wait_seconds(dragon, Session.server_now()))}), "SoftLabel"))
 	var release: Button = UiKit.button(I18n.t("ui.release.open"), open_dialog.bind(_draw_release))
 	var block: String = RosterRules.release_block(state, dragon)
 	release.disabled = not block.is_empty()

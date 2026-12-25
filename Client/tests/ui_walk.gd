@@ -198,8 +198,7 @@ func _screens() -> void:
 		if id == "settings":
 			await _settings()
 		if id == "quests":
-			# Tab đầu là Việc cần làm; dòng nhiệm vụ có thưởng phải dẫn tới đúng tab.
-			await _press(I18n.t("ui.quest.go"))
+			(_find(func(node: Node) -> bool: return node is QuestScreen) as QuestScreen)._select("main")
 			await _wait(0.2)
 			await _shot("screen_quests_ready")
 			var claim: Button = _find(_is_button.bind(I18n.t("ui.quest.claim")))
@@ -354,10 +353,19 @@ func _weary_dragon() -> void:
 	if mark == null or not mark.visible:
 		_fail("A starving dragon shows no sign")
 		return
-	await _tap(camera.unproject_position(mark.global_position))
-	await _wait(0.4)
-	await _shot("dragon_hungry_card")
 	var card: BottomCard = _find(func(node: Node) -> bool: return node is BottomCard)
+	for attempt: int in 3:
+		dragon = Session.state.dragon(id)
+		dragon.satiety = 5
+		Session.state_changed.emit(Session.state)
+		await _wait(0.2)
+		mark = _find(func(node: Node) -> bool: return node is Sprite3D and not node.is_queued_for_deletion(), view)
+		if mark != null:
+			await _tap(camera.unproject_position(mark.global_position))
+			await _wait(0.4)
+		if card.visible:
+			break
+	await _shot("dragon_hungry_card")
 	if not card.visible:
 		_fail("Tapping the sign did not open the dragon card")
 	card.close()
@@ -657,13 +665,15 @@ func _show_needs(view: DragonView) -> void:
 	for other: DragonState in Session.state.dragons:
 		needs._shown_at[other.id] = Time.get_ticks_msec()
 	for step: Array in [["beg_food", 15], ["happy", 90]]:
-		dragon.satiety = step[1]
 		needs._fed_at[dragon.id] = Time.get_ticks_msec()
 		var shown: bool = false
 		# Con rồng có thể đang dạo ra khỏi khung hình: đi theo nó tới lúc nó đứng lại.
 		for i: int in 40:
 			eye.focus_on(view.position)
 			await _wait(0.6)
+			# Đảo mới từ máy chủ có thể tới giữa chừng và thay con rồng bằng bản có độ no thật.
+			dragon = Session.state.dragon(view.dragon_id)
+			dragon.satiety = step[1]
 			needs._shown_at.erase(dragon.id)
 			needs.tell()
 			shown = needs._shown_at.has(dragon.id) and view._model._player.current_animation == step[0]
@@ -849,7 +859,8 @@ func _todo() -> void:
 		await _press(I18n.t("ui.todo.feed_all"))
 		await _until(func() -> bool: return _todo_item(TodoRules.Kind.FEED) == null, "Feeding from the list did nothing")
 	await _wait(0.2)
-	await _press(I18n.t("ui.quest.go"))
+	var quests: QuestScreen = _find(func(node: Node) -> bool: return node is QuestScreen)
+	quests._select("main")
 	await _wait(0.2)
 	await _shot("todo_quests")
 	var ready: int = QuestRules.claimable("main", Session.state).size()
@@ -857,10 +868,12 @@ func _todo() -> void:
 	await _until(func() -> bool: return QuestRules.claimable("main", Session.state).is_empty(), "Claim all left rewards behind")
 	await _wait(0.2)
 	await _shot("todo_claimed")
-	var quests: QuestScreen = _find(func(node: Node) -> bool: return node is QuestScreen)
-	quests._select("daily")
+	# Phần còn lại nhận thẳng ở "Việc cần làm", không vào từng tab.
+	quests._select(QuestScreen.TODO)
 	await _wait(0.2)
-	await _press(I18n.t("ui.quest.claim"))
+	await _press(I18n.t("ui.quest.claim" if QuestRules.claimable_count(Session.state) == 1 else "ui.mail.claim_all"))
+	await _until(func() -> bool: return QuestRules.claimable_count(Session.state) == 0, "The to-do list left rewards behind")
+	quests._select("daily")
 	await _until(func() -> bool: return not QuestRules.claimed("daily", Session.state).is_empty(), "The daily reward was not claimed")
 	await _wait(0.2)
 	await _shot("todo_daily")
@@ -2944,7 +2957,12 @@ func _nest_scenes(camera: IslandCamera) -> void:
 	near.heard.connect(func(sound: String) -> void: heard.append(sound))
 	state.jobs.append(job)
 	scenes.refresh(state)
-	await _until(func() -> bool: return scenes.has_node("Ring0"), "The parents did not meet at the nest", 25)
+	await _until(func() -> bool:
+		# Đảo mới từ máy chủ không có việc giả này, nên gắn lại.
+		if not Session.state.jobs.has(job):
+			Session.state.jobs.append(job)
+			scenes.refresh(Session.state)
+		return scenes.has_node("Ring0"), "The parents did not meet at the nest", 25)
 	await _wait(0.5)
 	await _shot("nest_bond")
 	if not (heard.has("paw") or heard.has("stomp") or heard.has("slither")):

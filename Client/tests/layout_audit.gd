@@ -9,6 +9,8 @@ const MIN_TOUCH: float = 64.0
 const MIN_SCALE: float = 0.85
 ## Chữ được cắt gọn bằng dấu ba chấm vẫn phải thấy được ít nhất chừng này.
 const MIN_TEXT: float = 0.6
+## Cỡ chữ nhỏ nhất ở khung 1280 × 720, chừng 1,5 mm trên điện thoại 6 inch.
+const MIN_FONT: int = 16
 
 
 ## Đo bố cục thật ở mỗi điểm dừng: nút nằm trọn trong màn hình, đủ to để chạm, chữ không tràn khỏi nút,
@@ -49,6 +51,8 @@ static func flaws(root: Node, title: String) -> PackedStringArray:
 			continue
 		if not label.is_visible_in_tree() or label.text.is_empty():
 			continue
+		if label.get_theme_font_size("font_size") < MIN_FONT:
+			found.append("%s: '%s' is only %d px tall" % [title, label.text, label.get_theme_font_size("font_size")])
 		if label.autowrap_mode != TextServer.AUTOWRAP_OFF:
 			var word: String = _cut_word(label)
 			if not word.is_empty():

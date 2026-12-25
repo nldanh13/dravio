@@ -91,6 +91,7 @@ Test giữ trần 3.000 tam giác mỗi công trình và 4.500 mỗi rồng.
 
 - Cỡ chữ theo Cài đặt (100, 115, 130, 150%) nhân vào theme. Trên 140%, `GameWindow`, `SmallWindow` và hộp thoại cuộn được (`FitScroll`), lưới bớt cột (`UiKit.columns`); hình tự nhận cú kéo thì vào nhóm `UiKit.KEEPS_DRAGS`. Nhãn cần cỡ riêng thì gọi `UiKit.sized`, không gán thẳng `font_size`.
 - Bố trí chung của cửa sổ: tài nguyên màn đó tiêu ở góc phải tiêu đề (`_spends`), con số nằm cạnh khu nó nói tới (`UiKit.section`), còn giá, thời gian và lý do bị khóa đứng ngay trên nút chính ở đáy cột phải. Nút phụ nằm trên hoặc bên trái nút chính.
+- Thẻ công trình trên đảo (`bottom_card.gd`): bên trái là hình và nút dời chỗ, giữa là tình trạng, giá và lý do bị khóa, bên phải là mọi việc làm được với nút chính ở dưới cùng. Nút phụ mới thì thêm vào `choices`, `_pair_up` tự xếp hàng. Quà nhận khi đang mở cửa sổ hiện ở thanh tiêu đề (`GainCards`), không đè lên nội dung. Chữ nhỏ nhất là 16 px ở khung 1280 × 720, `layout_audit.gd` báo khi nhỏ hơn.
 - Hộp nhỏ vài dòng kế thừa `SmallWindow`, màn đầy đủ kế thừa `GameWindow`. `VisitLog` ghi lần mở đảo gần nhất trên máy để hộp "Khi bạn vắng mặt" (S13) kể đúng việc đã xong; nó không chứa số dùng cho luật chơi.
 - `TodoRules` sinh danh sách Việc cần làm cho cả HUD và màn Nhiệm vụ. Việc mới thêm vào `Kind` theo đúng thứ tự ưu tiên của S21.
 - Dữ liệu đảo có thể đổi khi ngón tay còn đang nhấn. Màn tự dựng lại theo dữ liệu máy chủ thì gọi qua `UiKit.when_released`, nếu không nút đang nhấn bị thay và cú chạm mất.

@@ -3,7 +3,7 @@ extends RefCounted
 ## Khối dựng giao diện dùng chung. Hình dáng nằm ở theme, ở đây chỉ ghép nút, chữ và ảnh.
 
 const TOUCH: float = 80.0
-## Cỡ chữ nhỏ nhất trên nút khi phải co.
+## Cỡ chữ nhỏ nhất trên nút khi phải co và ở chú thích nhỏ.
 const SMALLEST: int = 18
 ## Chữ xuống dòng được thu nhỏ tới phần này để từ dài nhất vừa một dòng.
 const SMALLEST_FIT: float = 0.7
@@ -89,9 +89,9 @@ static func caption(title: String, note: Control) -> VBoxContainer:
 static func small_caption(text: String) -> Label:
 	var node: Label = paragraph(text, "SoftLabel", 84)
 	node.autowrap_mode = TextServer.AUTOWRAP_WORD
-	sized(node, 16)
+	sized(node, SMALLEST)
 	node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	node.custom_minimum_size.y = 46 * Settings.text_scale
+	node.custom_minimum_size.y = 50 * Settings.text_scale
 	node.max_lines_visible = 2
 	node.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	return node
@@ -115,7 +115,8 @@ static func button(text: String, action: Callable, variation: String = "") -> Bu
 static func flexible(node: Button, least: float = 130.0) -> Button:
 	var full: int = ThemeDB.get_project_theme().get_font_size("font_size", node.theme_type_variation if not node.theme_type_variation.is_empty() else &"Button")
 	var fit: Callable = func() -> void:
-		var room: float = node.size.x - node.get_theme_stylebox("normal").get_minimum_size().x
+		# Chừa vài px: cỡ chữ là số nguyên nên bề ngang thật không co đúng theo tỷ lệ, sát quá thì mất chữ cuối.
+		var room: float = node.size.x - node.get_theme_stylebox("normal").get_minimum_size().x - 8.0
 		var wide: float = node.get_theme_font("font").get_string_size(node.text, HORIZONTAL_ALIGNMENT_LEFT, -1, full).x
 		node.add_theme_font_size_override("font_size", clampi(floori(full * room / maxf(1.0, wide)), SMALLEST, full))
 	node.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

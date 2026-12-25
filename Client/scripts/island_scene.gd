@@ -118,6 +118,7 @@ func _ready() -> void:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
 	_screens.get_parent().add_child(_alert_layer(_notice, _gains))
+	_levels.visibility_changed.connect(_gains.step_aside)
 	_bubble_timer.one_shot = true
 	_bubble_timer.timeout.connect(_on_bubble_due)
 	add_child(_bubble_timer)
@@ -485,7 +486,7 @@ func _on_camera_moved() -> void:
 	_signs.fit(_camera)
 	var near: bool = _camera.distance() <= LABEL_DISTANCE
 	for id: String in _buildings:
-		_buildings[id].set_label_visible(near or _lit.has(id))
+		_buildings[id].set_label_visible((near or _lit.has(id)) and not _hud.covers(_camera.unproject_position(_buildings[id].label_anchor())))
 	_bubbles.clear()
 	var points: PackedVector2Array = []
 	for id: String in _buildings:
@@ -1004,7 +1005,7 @@ func _show_gains(receipt: CommandReceipt) -> void:
 			# Đảo đóng trong lúc còn tiễn rồng.
 			if not _gains.is_inside_tree():
 				return
-		_gains.pop(list, at)
+		_gains.pop(list, at, Router.depth() > 0 or _levels.visible)
 
 
 func _make_reveal() -> Control:

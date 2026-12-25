@@ -118,6 +118,11 @@ func set_label(text: String) -> void:
 	_label.text = text
 
 
+## Chỗ đặt tên trong thế giới.
+func label_anchor() -> Vector3:
+	return position + _label.position
+
+
 func set_label_visible(on: bool) -> void:
 	_label.visible = on and not _bubble.visible
 
