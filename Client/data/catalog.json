@@ -10965,6 +10965,22 @@
       "crystal": 200
      },
      "seconds": 43200
+    },
+    {
+     "hq": 18,
+     "level": 42,
+     "age": 2,
+     "skill": 0,
+     "cost": {
+      "food": 80000,
+      "gold": 50000,
+      "crystal": 1500
+     },
+     "seconds": 86400,
+     "items": {
+      "ITM_008": 1
+     },
+     "lineage": true
     }
    ],
    "cap": 2,
@@ -16301,6 +16317,1266 @@
    "tier": 2,
    "from": "EVO_178",
    "branch": "guardian",
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#37465E",
+   "accent": "#77B5C3"
+  },
+  {
+   "id": "EVO_003",
+   "name": [
+    "Rồng Bá Chủ",
+    "Overlord Dragon"
+   ],
+   "species": "DRG_001",
+   "tier": 3,
+   "from": "EVO_002",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#6B9E52",
+   "accent": "#ABC76E"
+  },
+  {
+   "id": "EVO_006",
+   "name": [
+    "Rồng Thần Mộc",
+    "Divine Grove Dragon"
+   ],
+   "species": "DRG_001",
+   "tier": 3,
+   "from": "EVO_005",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 6,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#6B9E52",
+   "accent": "#ABC76E"
+  },
+  {
+   "id": "EVO_009",
+   "name": [
+    "Rồng Rêu Vương",
+    "Moss King Dragon"
+   ],
+   "species": "DRG_002",
+   "tier": 3,
+   "from": "EVO_008",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 5,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#4B7444",
+   "accent": "#B7C990"
+  },
+  {
+   "id": "EVO_012",
+   "name": [
+    "Rồng Rêu Tán",
+    "Moss Canopy Dragon"
+   ],
+   "species": "DRG_002",
+   "tier": 3,
+   "from": "EVO_011",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#4B7444",
+   "accent": "#B7C990"
+  },
+  {
+   "id": "EVO_015",
+   "name": [
+    "Rồng Xỉ Vương",
+    "Fern King Dragon"
+   ],
+   "species": "DRG_003",
+   "tier": 3,
+   "from": "EVO_014",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 3,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#3C8B65",
+   "accent": "#9ED6AE"
+  },
+  {
+   "id": "EVO_018",
+   "name": [
+    "Rồng Xỉ Linh",
+    "Fern Spirit Dragon"
+   ],
+   "species": "DRG_003",
+   "tier": 3,
+   "from": "EVO_017",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#3C8B65",
+   "accent": "#9ED6AE"
+  },
+  {
+   "id": "EVO_021",
+   "name": [
+    "Rồng Nấm Vương",
+    "Mushroom King Dragon"
+   ],
+   "species": "DRG_004",
+   "tier": 3,
+   "from": "EVO_020",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 8,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#856B9E",
+   "accent": "#E3B6CC"
+  },
+  {
+   "id": "EVO_024",
+   "name": [
+    "Rồng Nấm Linh",
+    "Mushroom Spirit Dragon"
+   ],
+   "species": "DRG_004",
+   "tier": 3,
+   "from": "EVO_023",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 5,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#856B9E",
+   "accent": "#E3B6CC"
+  },
+  {
+   "id": "EVO_027",
+   "name": [
+    "Rồng Mộc Vương",
+    "Oak King Dragon"
+   ],
+   "species": "DRG_005",
+   "tier": 3,
+   "from": "EVO_026",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#6D6040",
+   "accent": "#7EA65C"
+  },
+  {
+   "id": "EVO_030",
+   "name": [
+    "Rồng Thụ Thần",
+    "Divine Tree Dragon"
+   ],
+   "species": "DRG_005",
+   "tier": 3,
+   "from": "EVO_029",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 8,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#6D6040",
+   "accent": "#7EA65C"
+  },
+  {
+   "id": "EVO_033",
+   "name": [
+    "Rồng Hỏa Vương",
+    "Fire King Dragon"
+   ],
+   "species": "DRG_006",
+   "tier": 3,
+   "from": "EVO_032",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 5,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#C84E38",
+   "accent": "#F8B060"
+  },
+  {
+   "id": "EVO_036",
+   "name": [
+    "Rồng Hỏa Minh",
+    "Radiant Fire Dragon"
+   ],
+   "species": "DRG_006",
+   "tier": 3,
+   "from": "EVO_035",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#C84E38",
+   "accent": "#F8B060"
+  },
+  {
+   "id": "EVO_039",
+   "name": [
+    "Rồng Vân Vương",
+    "Cloud King Dragon"
+   ],
+   "species": "DRG_007",
+   "tier": 3,
+   "from": "EVO_038",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 3,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#B6CADF",
+   "accent": "#F3F0DF"
+  },
+  {
+   "id": "EVO_042",
+   "name": [
+    "Rồng Vân Linh",
+    "Cloud Spirit Dragon"
+   ],
+   "species": "DRG_007",
+   "tier": 3,
+   "from": "EVO_041",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#B6CADF",
+   "accent": "#F3F0DF"
+  },
+  {
+   "id": "EVO_045",
+   "name": [
+    "Rồng Lôi Vương",
+    "Thunder King Dragon"
+   ],
+   "species": "DRG_008",
+   "tier": 3,
+   "from": "EVO_044",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 8,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#4F649C",
+   "accent": "#F0D04B"
+  },
+  {
+   "id": "EVO_048",
+   "name": [
+    "Rồng Lôi Linh",
+    "Thunder Spirit Dragon"
+   ],
+   "species": "DRG_008",
+   "tier": 3,
+   "from": "EVO_047",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 5,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#4F649C",
+   "accent": "#F0D04B"
+  },
+  {
+   "id": "EVO_051",
+   "name": [
+    "Rồng Minh Vương",
+    "Dawn King Dragon"
+   ],
+   "species": "DRG_009",
+   "tier": 3,
+   "from": "EVO_050",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#D8A46D",
+   "accent": "#F7D6AD"
+  },
+  {
+   "id": "EVO_054",
+   "name": [
+    "Rồng Minh Thần",
+    "Divine Dawn Dragon"
+   ],
+   "species": "DRG_009",
+   "tier": 3,
+   "from": "EVO_053",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 8,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#D8A46D",
+   "accent": "#F7D6AD"
+  },
+  {
+   "id": "EVO_057",
+   "name": [
+    "Rồng Tịch Vương",
+    "Dusk King Dragon"
+   ],
+   "species": "DRG_010",
+   "tier": 3,
+   "from": "EVO_056",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#514668",
+   "accent": "#B58CB5"
+  },
+  {
+   "id": "EVO_060",
+   "name": [
+    "Rồng Tịch Linh",
+    "Dusk Spirit Dragon"
+   ],
+   "species": "DRG_010",
+   "tier": 3,
+   "from": "EVO_059",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 6,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#514668",
+   "accent": "#B58CB5"
+  },
+  {
+   "id": "EVO_063",
+   "name": [
+    "Rồng Thạch Vương",
+    "Stone King Dragon"
+   ],
+   "species": "DRG_011",
+   "tier": 3,
+   "from": "EVO_062",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 3,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#817C73",
+   "accent": "#C8BCA4"
+  },
+  {
+   "id": "EVO_066",
+   "name": [
+    "Rồng Thạch Thần",
+    "Divine Stone Dragon"
+   ],
+   "species": "DRG_011",
+   "tier": 3,
+   "from": "EVO_065",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#817C73",
+   "accent": "#C8BCA4"
+  },
+  {
+   "id": "EVO_069",
+   "name": [
+    "Rồng Quặng Vương",
+    "Ore King Dragon"
+   ],
+   "species": "DRG_012",
+   "tier": 3,
+   "from": "EVO_068",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 8,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#74675A",
+   "accent": "#9EBCA0"
+  },
+  {
+   "id": "EVO_072",
+   "name": [
+    "Rồng Quặng Linh",
+    "Ore Spirit Dragon"
+   ],
+   "species": "DRG_012",
+   "tier": 3,
+   "from": "EVO_071",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 5,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#74675A",
+   "accent": "#9EBCA0"
+  },
+  {
+   "id": "EVO_075",
+   "name": [
+    "Rồng Nham Vương",
+    "Magma King Dragon"
+   ],
+   "species": "DRG_013",
+   "tier": 3,
+   "from": "EVO_074",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#453B3B",
+   "accent": "#E26838"
+  },
+  {
+   "id": "EVO_078",
+   "name": [
+    "Rồng Nham Thần",
+    "Divine Magma Dragon"
+   ],
+   "species": "DRG_013",
+   "tier": 3,
+   "from": "EVO_077",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 8,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#453B3B",
+   "accent": "#E26838"
+  },
+  {
+   "id": "EVO_081",
+   "name": [
+    "Rồng Sa Vương",
+    "Sand King Dragon"
+   ],
+   "species": "DRG_014",
+   "tier": 3,
+   "from": "EVO_080",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#C8A374",
+   "accent": "#E4CEAA"
+  },
+  {
+   "id": "EVO_084",
+   "name": [
+    "Rồng Sa Linh",
+    "Sand Spirit Dragon"
+   ],
+   "species": "DRG_014",
+   "tier": 3,
+   "from": "EVO_083",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 6,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#C8A374",
+   "accent": "#E4CEAA"
+  },
+  {
+   "id": "EVO_087",
+   "name": [
+    "Rồng Băng Vương",
+    "Ice King Dragon"
+   ],
+   "species": "DRG_015",
+   "tier": 3,
+   "from": "EVO_086",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 5,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#7EA9C4",
+   "accent": "#E2EFF7"
+  },
+  {
+   "id": "EVO_090",
+   "name": [
+    "Rồng Băng Thần",
+    "Divine Ice Dragon"
+   ],
+   "species": "DRG_015",
+   "tier": 3,
+   "from": "EVO_089",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#7EA9C4",
+   "accent": "#E2EFF7"
+  },
+  {
+   "id": "EVO_093",
+   "name": [
+    "Rồng Hà Vương",
+    "River King Dragon"
+   ],
+   "species": "DRG_016",
+   "tier": 3,
+   "from": "EVO_092",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 8,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#3B91A2",
+   "accent": "#A6D4CB"
+  },
+  {
+   "id": "EVO_096",
+   "name": [
+    "Rồng Hà Linh",
+    "River Spirit Dragon"
+   ],
+   "species": "DRG_016",
+   "tier": 3,
+   "from": "EVO_095",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 5,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#3B91A2",
+   "accent": "#A6D4CB"
+  },
+  {
+   "id": "EVO_099",
+   "name": [
+    "Rồng Lốc Vương",
+    "Gale King Dragon"
+   ],
+   "species": "DRG_017",
+   "tier": 3,
+   "from": "EVO_098",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#739C98",
+   "accent": "#C2DEDC"
+  },
+  {
+   "id": "EVO_102",
+   "name": [
+    "Rồng Lốc Linh",
+    "Gale Spirit Dragon"
+   ],
+   "species": "DRG_017",
+   "tier": 3,
+   "from": "EVO_101",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 8,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#739C98",
+   "accent": "#C2DEDC"
+  },
+  {
+   "id": "EVO_105",
+   "name": [
+    "Rồng Tinh Vương",
+    "Star King Dragon"
+   ],
+   "species": "DRG_018",
+   "tier": 3,
+   "from": "EVO_104",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#524F89",
+   "accent": "#B4A5E2"
+  },
+  {
+   "id": "EVO_108",
+   "name": [
+    "Rồng Tinh Linh",
+    "Star Spirit Dragon"
+   ],
+   "species": "DRG_018",
+   "tier": 3,
+   "from": "EVO_107",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 6,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#524F89",
+   "accent": "#B4A5E2"
+  },
+  {
+   "id": "EVO_111",
+   "name": [
+    "Rồng Nguyệt Vương",
+    "Moon King Dragon"
+   ],
+   "species": "DRG_019",
+   "tier": 3,
+   "from": "EVO_110",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 5,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#A4A9C0",
+   "accent": "#F1E8D0"
+  },
+  {
+   "id": "EVO_114",
+   "name": [
+    "Rồng Nguyệt Linh",
+    "Moon Spirit Dragon"
+   ],
+   "species": "DRG_019",
+   "tier": 3,
+   "from": "EVO_113",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#A4A9C0",
+   "accent": "#F1E8D0"
+  },
+  {
+   "id": "EVO_117",
+   "name": [
+    "Rồng Hắc Vương",
+    "Night King Dragon"
+   ],
+   "species": "DRG_020",
+   "tier": 3,
+   "from": "EVO_116",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 3,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#393444",
+   "accent": "#9E688F"
+  },
+  {
+   "id": "EVO_120",
+   "name": [
+    "Rồng Hắc Linh",
+    "Night Spirit Dragon"
+   ],
+   "species": "DRG_020",
+   "tier": 3,
+   "from": "EVO_119",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#393444",
+   "accent": "#9E688F"
+  },
+  {
+   "id": "EVO_123",
+   "name": [
+    "Rồng Phong Vương",
+    "Wind King Dragon"
+   ],
+   "species": "DRG_021",
+   "tier": 3,
+   "from": "EVO_122",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#78AF9B",
+   "accent": "#D8E4C5"
+  },
+  {
+   "id": "EVO_126",
+   "name": [
+    "Rồng Phong Linh",
+    "Wind Spirit Dragon"
+   ],
+   "species": "DRG_021",
+   "tier": 3,
+   "from": "EVO_125",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 8,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#78AF9B",
+   "accent": "#D8E4C5"
+  },
+  {
+   "id": "EVO_129",
+   "name": [
+    "Rồng Tuyết Vương",
+    "Snow King Dragon"
+   ],
+   "species": "DRG_022",
+   "tier": 3,
+   "from": "EVO_128",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#E3EAF0",
+   "accent": "#91B4D3"
+  },
+  {
+   "id": "EVO_132",
+   "name": [
+    "Rồng Tuyết Linh",
+    "Snow Spirit Dragon"
+   ],
+   "species": "DRG_022",
+   "tier": 3,
+   "from": "EVO_131",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 6,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#E3EAF0",
+   "accent": "#91B4D3"
+  },
+  {
+   "id": "EVO_135",
+   "name": [
+    "Rồng Chớp Vương",
+    "Bolt King Dragon"
+   ],
+   "species": "DRG_023",
+   "tier": 3,
+   "from": "EVO_134",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 5,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#D8BE5C",
+   "accent": "#666B99"
+  },
+  {
+   "id": "EVO_138",
+   "name": [
+    "Rồng Chớp Linh",
+    "Bolt Spirit Dragon"
+   ],
+   "species": "DRG_023",
+   "tier": 3,
+   "from": "EVO_137",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#D8BE5C",
+   "accent": "#666B99"
+  },
+  {
+   "id": "EVO_141",
+   "name": [
+    "Rồng Nhật Vương",
+    "Sun King Dragon"
+   ],
+   "species": "DRG_024",
+   "tier": 3,
+   "from": "EVO_140",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 3,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#DBA445",
+   "accent": "#F6DE8D"
+  },
+  {
+   "id": "EVO_144",
+   "name": [
+    "Rồng Nhật Linh",
+    "Sun Spirit Dragon"
+   ],
+   "species": "DRG_024",
+   "tier": 3,
+   "from": "EVO_143",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#DBA445",
+   "accent": "#F6DE8D"
+  },
+  {
+   "id": "EVO_147",
+   "name": [
+    "Rồng Sương Vương",
+    "Mist King Dragon"
+   ],
+   "species": "DRG_025",
+   "tier": 3,
+   "from": "EVO_146",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 8,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#A6AFBD",
+   "accent": "#DCE4EA"
+  },
+  {
+   "id": "EVO_150",
+   "name": [
+    "Rồng Sương Linh",
+    "Mist Spirit Dragon"
+   ],
+   "species": "DRG_025",
+   "tier": 3,
+   "from": "EVO_149",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 5,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#A6AFBD",
+   "accent": "#DCE4EA"
+  },
+  {
+   "id": "EVO_153",
+   "name": [
+    "Rồng Thủy Vương",
+    "Water King Dragon"
+   ],
+   "species": "DRG_026",
+   "tier": 3,
+   "from": "EVO_152",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#4779A9",
+   "accent": "#89D3E2"
+  },
+  {
+   "id": "EVO_156",
+   "name": [
+    "Rồng Thủy Linh",
+    "Water Spirit Dragon"
+   ],
+   "species": "DRG_026",
+   "tier": 3,
+   "from": "EVO_155",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 6,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#4779A9",
+   "accent": "#89D3E2"
+  },
+  {
+   "id": "EVO_159",
+   "name": [
+    "Rồng San Vương",
+    "Coral King Dragon"
+   ],
+   "species": "DRG_027",
+   "tier": 3,
+   "from": "EVO_158",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 5,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#CE887D",
+   "accent": "#69B9AB"
+  },
+  {
+   "id": "EVO_162",
+   "name": [
+    "Rồng San Linh",
+    "Coral Spirit Dragon"
+   ],
+   "species": "DRG_027",
+   "tier": 3,
+   "from": "EVO_161",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#CE887D",
+   "accent": "#69B9AB"
+  },
+  {
+   "id": "EVO_165",
+   "name": [
+    "Rồng Triều Vương",
+    "Tide King Dragon"
+   ],
+   "species": "DRG_028",
+   "tier": 3,
+   "from": "EVO_164",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 3,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#367E9B",
+   "accent": "#D0E9E9"
+  },
+  {
+   "id": "EVO_168",
+   "name": [
+    "Rồng Triều Linh",
+    "Tide Spirit Dragon"
+   ],
+   "species": "DRG_028",
+   "tier": 3,
+   "from": "EVO_167",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#367E9B",
+   "accent": "#D0E9E9"
+  },
+  {
+   "id": "EVO_171",
+   "name": [
+    "Rồng Hàn Vương",
+    "Frostsea King Dragon"
+   ],
+   "species": "DRG_029",
+   "tier": 3,
+   "from": "EVO_170",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 8,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#80AFC7",
+   "accent": "#E3F2F4"
+  },
+  {
+   "id": "EVO_174",
+   "name": [
+    "Rồng Hàn Linh",
+    "Frostsea Spirit Dragon"
+   ],
+   "species": "DRG_029",
+   "tier": 3,
+   "from": "EVO_173",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 5,
+   "gains": {
+    "hp": 10,
+    "atk": 6,
+    "def": 8
+   },
+   "tint": "#80AFC7",
+   "accent": "#E3F2F4"
+  },
+  {
+   "id": "EVO_177",
+   "name": [
+    "Rồng Vực Vương",
+    "Abyss King Dragon"
+   ],
+   "species": "DRG_030",
+   "tier": 3,
+   "from": "EVO_176",
+   "branch": "assault",
+   "gene": "atk",
+   "least": 6,
+   "base": 4,
+   "gains": {
+    "hp": 6,
+    "atk": 16,
+    "def": 4
+   },
+   "tint": "#37465E",
+   "accent": "#77B5C3"
+  },
+  {
+   "id": "EVO_180",
+   "name": [
+    "Rồng Vực Linh",
+    "Abyss Spirit Dragon"
+   ],
+   "species": "DRG_030",
+   "tier": 3,
+   "from": "EVO_179",
+   "branch": "guardian",
+   "gene": "hp",
+   "least": 6,
+   "base": 8,
    "gains": {
     "hp": 10,
     "atk": 6,

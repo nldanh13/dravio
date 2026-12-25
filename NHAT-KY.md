@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Tiến hóa bậc ba cho 60 dạng, hình tạm, tắt sẵn trên máy chủ thật
+
+- Rồng trưởng thành cấp 42 đã qua bậc hai có thể tiến hóa lần ba từ Nhà chính 18, theo đúng số trong bảng thiết kế: 80.000 thức ăn, 50.000 vàng, 1.500 tinh thể, một Vảy cổ, 24 giờ. Dừng giữa chừng thì nhận lại một nửa tài nguyên và đủ Vảy cổ.
+- Bậc ba đòi huyết thống: rồng là con hoặc cháu của con đã tiến hóa hai lần trước lúc đẻ trứng, hoặc mang gen cổ. Gen cổ hiếm khi xuất hiện, truyền cho con với tỉ lệ một nửa và không cộng sức mạnh. Trứng đẻ trước bản này không có dấu huyết thống.
+- Trận thắng lại có thưởng đầu tiên mỗi ngày từ màn 15 trở lên cho thêm một Vảy cổ.
+- Hình tạm của bậc ba có vương miện vàng và vây lưng viền vàng. Cờ máy chủ `DRAVIO_EVOLUTION_E3`, bản lưu 42.
+
 ## 25/12/2026 · Công trình trên đảo có hình 3D thật
 
 - 8 công trình và quả trứng dùng model dựng từ ảnh mẫu của chủ dự án: Nhà chính, Tổ rồng, Nông trại, Xưởng gỗ, Mỏ đá, Mỏ vàng, Học viện, Mỏ tinh thể.

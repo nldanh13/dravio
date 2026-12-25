@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting, Deeper, Studying, Remembering, Packing, Reminiscing;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting, Deeper, Studying, Remembering, Packing, Reminiscing, Deepest;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: Studying, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting, secondForms: Deeper, history: Remembering, skillSets: Packing, memories: Reminiscing);
+            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: Studying, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting, secondForms: Deeper, history: Remembering, skillSets: Packing, memories: Reminiscing, thirdForms: Deepest);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -100,6 +100,7 @@ internal static class WorkforceTests
         HolidaysAndReturns(Path.Combine(root, "Ngày lễ"));
         Evolve(Path.Combine(root, "Tiến hóa"));
         EvolveAgain(Path.Combine(root, "Tiến hóa bậc 2"));
+        EvolveThird(Path.Combine(root, "Tiến hóa bậc 3"));
         Remembered(Path.Combine(root, "Lịch sử"));
         Packed(Path.Combine(root, "Bộ kỹ năng"));
         Reminded(Path.Combine(root, "Kỷ niệm"));
@@ -2241,7 +2242,7 @@ internal static class WorkforceTests
         Prepare(p.S, Start);
         var a = p.S.Dragon("a");
         a.Level = 14; a.Exp = 7;
-        Require(node.SpeciesId == a.SpeciesId && node.Branch == "assault" && Evolution.Nodes.Length == 120, "the catalog");
+        Require(node.SpeciesId == a.SpeciesId && node.Branch == "assault" && Evolution.Nodes.Length == 180, "the catalog");
         Go("x", null, "NOT_OWNED");
         Go("a", "EVO_002", "TARGET_INVALID"); // the second tier is not open
         Go("b", null, "TARGET_INVALID"); // of another species
@@ -2402,6 +2403,108 @@ internal static class WorkforceTests
         p.Reopen();
         Require(A().Form == second.Id && p.S.Evolution.Reached.Contains(first.Id) && p.S.Evolution.Reached.Contains(second.Id), "both pages of the book stay");
         Console.WriteLine("PASS second evolutions");
+    }
+
+    /// <summary>The third form: its own switch, an Ancient Scale, and a line that proves itself when the egg is laid.</summary>
+    static void EvolveThird(string directory)
+    {
+        using var p = new Player(directory, Start) { Evolving = true, Deeper = true };
+        p.Reopen();
+        Prepare(p.S, Start);
+        var second = Evolution.Nodes.First(n => n.Tier == 2);
+        var third = Evolution.Nodes.First(n => n.From == second.Id);
+        var tier = Evolution.Tiers[2];
+        DragonState A() => p.S.Dragon("a");
+        void Go(string error = null) => p.Send(Evolution.StartEndpoint, "a", "node=" + third.Id, error);
+        void Purse() => (p.S.Balances["food"], p.S.Balances["gold"], p.S.Balances["crystal"], p.S.Inventory["ITM_008"]) = (tier.Food, tier.Gold, tier.Crystal, 1);
+        string Left() => $"{p.S.Balance("food")}/{p.S.Balance("gold")}/{p.S.Balance("crystal")}/{p.S.Inventory["ITM_008"]}";
+
+        // What an egg proves. A draw of 9999 never gives the ancient gene, 0 always does.
+        DragonState Parent(string id) => p.S.Dragon(id);
+        DemoInheritance Egg(DragonState a, DragonState b, int draw = 9999, Func<string, DragonState> find = null) => new(_ => draw, a, b, P1Rules.Default.Breed, true, find);
+        DragonState Child(DemoInheritance birth, params string[] parents)
+        {
+            var d = new DragonState { Id = "child", SpeciesId = second.SpeciesId, SpeciesName = A().SpeciesName, Rarity = "Common", ElementPrimary = "wood", ParentIds = parents };
+            d.Inheritance = birth;
+            return d;
+        }
+        var b = Parent("b");
+        Require(Egg(A(), b).Proof == 0 && !Egg(A(), b, 0).Ancient, "plain parents prove nothing");
+        A().Form = Evolution.Nodes.First(n => n.Id == second.From).Id;
+        Require(Egg(A(), b).Proof == 0, "one evolution is not enough");
+        A().Form = second.Id;
+        var born = Egg(A(), b);
+        Require(born.Proof == 1 && !born.Ancient && Egg(A(), b, 0).Ancient, "a parent is proof");
+        A().Form = null;
+        Require(Egg(Child(born, "a", "b"), b).Proof == 2 && Egg(Child(Egg(Child(born), b)), b).Proof == 0, "two generations, not three");
+        var plain = Child(Egg(A(), b), "a", "b");
+        A().Form = second.Id;
+        Require(plain.Inheritance.Proof == 0 && Egg(plain, b, 9999, p.S.AnyDragon).Proof == 2, "a grandparent that evolved later proves the next egg, not the one before");
+        Require(Egg(Child(Egg(A(), b, 0)), b, 0).Ancient && !Egg(Child(Egg(A(), b, 0)), b).Ancient, "half of the eggs inherit the gene");
+
+        p.S.Feeding.Enabled = false;
+        (A().Level, A().Age) = (tier.Level, AgeStage.Adult);
+        p.S.Account.HqLevel = tier.Hq;
+        Purse();
+        Go("FEATURE_LOCKED"); // its own switch
+        p.S.Evolution.Reached.Add(second.Id);
+        p.Send("dragon.favorite", "a", "on=1"); // saves the island
+        p.Deepest = true;
+        p.Deeper = false;
+        p.Reopen();
+        Require(!p.S.Evolution.ThirdEnabled, "nothing opens without the second tier");
+        p.Deeper = true;
+        p.Reopen();
+        p.S.Feeding.Enabled = false;
+        // Eight sixes stand for any locus.
+        void Birth(DemoInheritance from)
+        {
+            for (int i = 0; i < from.Potential.Length; i++) from.Potential[i] = 6;
+            A().Inheritance = from;
+        }
+        Birth(plain.Inheritance);
+        byte[] view = IslandSnapshotCodec.EncodeView(p.S);
+        Require(view[4] == 42 && Save(p.S)[4] < 42 && IslandSnapshotCodec.DecodeView(view).Evolution is { ThirdEnabled: true, Heirs.Count: 0 }, "the switch is told, never saved");
+        Go("NOT_READY"); // no such line
+        Birth(born);
+        byte[] save = Save(p.S);
+        Require(save[4] == 42 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))) && IslandSnapshotCodec.Decode(save).Dragon("a").Inheritance.Proof == 1, "save v42");
+        Require(IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S)).Evolution.Heirs.Single() == "a", "the player hears who qualifies");
+        A().Level = tier.Level - 1;
+        Go("NOT_READY");
+        A().Level = tier.Level;
+        p.S.Account.HqLevel = tier.Hq - 1;
+        Go("HQ_LOCKED");
+        p.S.Account.HqLevel = tier.Hq;
+        p.S.Inventory["ITM_008"] = 0;
+        Go("ITEM_MISSING");
+        Purse();
+        Go();
+        Require(Left() == "0/0/0/0" && p.S.Evolution.EndAt == p.Now + 86400, "paid with the scale, one day: " + Left());
+        p.Send(Evolution.CancelEndpoint, "a");
+        Require(Left() == "40000/25000/750/1" && A().Form == second.Id, "half comes back and the whole scale: " + Left());
+        Purse();
+        Go();
+        p.Deepest = false; // a running one still ends
+        p.Now = p.S.Evolution.EndAt;
+        p.Reopen();
+        p.Send(Evolution.ClaimEndpoint, "a");
+        Require(A().Form == third.Id && Evolution.Steps(A()) == 3 && Evolution.Bonus(A().Form).atk == 48, "three forms add up");
+        p.Reopen();
+        Require(A().Form == third.Id && A().Inheritance.Proof == 1, "saved");
+
+        // One Ancient Scale a day, from stage 15 on.
+        var stages = P1Rules.Default.Pve;
+        bool Has(QuestReward[] rewards) => rewards.Any(r => r.Id == "ITM_008");
+        Require(!Has(DailyScale.With(p.S, stages.Get("PVE_015"))), "not while switched off");
+        p.S.Evolution.ThirdEnabled = true;
+        Require(!Has(DailyScale.With(p.S, stages.Get("PVE_014"))) && Has(DailyScale.With(p.S, stages.Get("PVE_015"))), "stage 15 and later");
+        DailyScale.Note(p.S, new BattleOutcome { Rewards = DailyScale.With(p.S, stages.Get("PVE_016")) });
+        Require(!Has(DailyScale.With(p.S, stages.Get("PVE_016"))), "once a day");
+        p.At(p.Now + 86400);
+        p.S.Evolution.ThirdEnabled = true;
+        Require(Has(DailyScale.With(p.S, stages.Get("PVE_016"))), "again tomorrow");
+        Console.WriteLine("PASS third evolutions");
     }
 
     /// <summary>One jump over four days gives the same island as looking in every few minutes.</summary>
