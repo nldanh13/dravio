@@ -6279,6 +6279,18 @@
   "Điều khoản sử dụng",
   "Terms of Service"
  ],
+ "ui.level.leader": [
+  "Thủ lĩnh lên cấp {n}",
+  "Leader reached Lv {n}"
+ ],
+ "ui.level.more": [
+  "và {n} thứ khác",
+  "and {n} more"
+ ],
+ "ui.level.next_xp": [
+  "Cấp sau cần thêm {n} XP",
+  "{n} XP to the next level"
+ ],
  "ui.mail.ago": [
   "{t} trước",
   "{t} ago"
