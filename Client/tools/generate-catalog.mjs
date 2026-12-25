@@ -94,15 +94,15 @@ const temper = data('genome_expression_rules').personality, tempers = ['calm_cal
 const gear = data('equipment_rules'), genetics = data('genetics_rules'), eggs = data('egg_storage_rules');
 const feeding = data('biology_rules').auto_feed;
 const progression = data('progression_rules'), learning = data('skill_learning_rules');
-// Mỗi loại nguồn một dòng, giữ màn thấp nhất. Nguồn chưa mở ở P1 (sự kiện, liên minh, tháp, tiến hóa, cốt truyện) không ghi.
+// Mỗi loại nguồn một dòng, giữ màn thấp nhất. Nguồn chưa mở ở P1 (sự kiện, liên minh, tháp, EX, cốt truyện) không ghi.
 const itemSources = refs => {
   const seen = new Map();
   for (const ref of refs) {
-    if (/^(EVT_|ALB_|TOWER|EVOLUTION|STQ_)/.test(ref)) continue;
+    if (/^(EVT_|ALB_|TOWER|EVOLUTION_CODEX:EX|STQ_)/.test(ref)) continue;
     if (ref === 'P2_WEEKLY_CRAFT' || ref === 'P2_BLUEPRINT') { seen.set(ref, [ref === 'P2_BLUEPRINT' ? 'blueprint' : 'craft_weekly', 0]); continue; }
     const pve = /^PVE_(\d+):(?:(first|repeat)_win|ITM_\d+)$/.exec(ref);
     const kind = pve ? 'pve_' + (pve[2] ?? 'gift') : ref === 'WEEKLY_SCROLL_CHOICE' ? 'scroll_weekly' : MORE_WEEKLY.includes(ref) ? 'weekly_more' : ref.startsWith('PVE_DAILY') ? 'pve_daily' : ref.startsWith('DAILY') ? 'daily' : ref.startsWith('WEEKLY') ? 'weekly'
-      : ref.startsWith('QST_') ? 'main' : ref.startsWith('REC_') ? 'recipe' : ref.startsWith('ACH_') ? 'achievement' : ref.startsWith('FAMILY_RELIC') ? 'family'
+      : ref.startsWith('QST_') ? 'main' : ref.startsWith('REC_') ? 'recipe' : ref.startsWith('ACH_') ? 'achievement' : ref.startsWith('EVOLUTION') ? 'evolution' : ref.startsWith('FAMILY_RELIC') ? 'family'
       : null;
     if (!kind) throw Error('Unknown item source ' + ref);
     if (!seen.has(kind)) seen.set(kind, [kind, pve ? Number(pve[1]) : 0]);
@@ -122,6 +122,7 @@ const gearName = vi => {
   return [vi, `${MATERIALS[material]} ${PIECES[piece]}${tier}`];
 };
 const isForge = row => row.feature === 'P2', upgrades = new Map(source('gear_upgrade_paths.json').map(p => [p.source_definition_id, p.eligible_output_ids]));
+const [formGifts, tierGifts] = ['EVOLUTION_CODEX', 'EVOLUTION_MILESTONES'].map(id => source('reward_tables.json').find(t => t.id === id));
 const forgeGifts = ['P2_WEEKLY_CRAFT', 'P2_BLUEPRINT'].map(id => source('reward_tables.json').find(t => t.id === id));
 // Kỹ năng thám hiểm (P2) và cuộn của chúng, cũng còn khóa: chỉ có khi máy chủ mở DRAVIO_SCROLLS.
 const weeklyScroll = source('reward_tables.json').find(t => t.id === 'WEEKLY_SCROLL_CHOICE'), fieldSkills = source('skills.json').filter(s => s.feature === 'P2');
@@ -197,6 +198,7 @@ const catalog = {
       }),
       cap: evolutions[0].level_cap_bonus, attempts: source('evolution_rules.json').base_attempts,
       caps: progression.rarity_level_cap,
+      gifts: { xp: EVOLUTION_TIERS.map(tier => formGifts.reward_by_tier[tier].dragon_xp), form: Object.values(formGifts.reward_by_tier.E1.items[0]), tier: Object.values(tierGifts.reward.items[0]) },
     },
     rarities: gear.rarity_order,
     owned_cap: progression.dragon_roster_policy.ownership_cap_by_hq.map(row => row.owned_cap),
