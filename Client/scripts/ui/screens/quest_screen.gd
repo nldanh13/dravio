@@ -26,7 +26,7 @@ const PLACES: Dictionary[String, String] = {
 }
 
 var _tab: String = TODO
-## Tab đang được Nhận tất cả, rỗng nếu không. Mỗi biên nhận gửi tiếp một cái.
+## Tab đang được Nhận tất cả, [constant TODO] là mọi tab, rỗng nếu không. Mỗi biên nhận gửi tiếp một cái.
 var _claiming: String = ""
 ## Mã các nhiệm vụ máy chủ đã từ chối trong lượt này.
 var _refused: PackedStringArray = []
@@ -105,11 +105,11 @@ func _todo_row(item: TodoRules.Item, state: IslandState, first: bool) -> Control
 	content.add_child(info)
 	if item.kind == TodoRules.Kind.JOURNEY:
 		return _journey_row(content, info, state, first)
-	var action: Button = UiKit.button(I18n.t(_todo_verb(item.kind)), _do.bind(item), "PrimaryButton" if first else "")
+	var action: Button = UiKit.button(I18n.t(_todo_verb(item)), _do.bind(item), "PrimaryButton" if first else "")
 	if item.kind == TodoRules.Kind.FEED and state.balance("food") < 1:
 		action.disabled = true
 		action.text = I18n.t("ui.reason.no_food")
-	if item.kind == TodoRules.Kind.HARVEST or item.kind == TodoRules.Kind.FEED:
+	if item.kind in [TodoRules.Kind.HARVEST, TodoRules.Kind.FEED, TodoRules.Kind.QUEST]:
 		WriteLock.guard(action)
 	content.add_child(UiKit.flexible(action, 260 if first else 220))
 	action.size_flags_horizontal = Control.SIZE_FILL
@@ -151,8 +151,10 @@ func _follow(step: Catalog.JourneyStep) -> void:
 			Router.open("build")
 
 
-static func _todo_verb(kind: TodoRules.Kind) -> String:
-	match kind:
+static func _todo_verb(item: TodoRules.Item) -> String:
+	match item.kind:
+		# Nhận ngay tại đây, không phải tìm từng tab.
+		TodoRules.Kind.QUEST: return "ui.quest.claim" if item.count == 1 else "ui.mail.claim_all"
 		TodoRules.Kind.BATTLE: return "ui.todo.watch"
 		TodoRules.Kind.HARVEST: return "ui.todo.harvest_all"
 		TodoRules.Kind.FEED: return "ui.todo.feed_all"
@@ -171,7 +173,7 @@ func _do(item: TodoRules.Item) -> void:
 		TodoRules.Kind.FEED: Session.send(TodoRules.FEED_ALL)
 		TodoRules.Kind.HATCH_READY, TodoRules.Kind.HATCH: Router.open("hatch")
 		TodoRules.Kind.EVOLVED: Router.open("dragon", {"id": item.target, "tab": "evo"})
-		TodoRules.Kind.QUEST: _select(_ready_tab())
+		TodoRules.Kind.QUEST: _claim_all()
 		TodoRules.Kind.STORY: Router.open("story")
 		TodoRules.Kind.SCROLL: Router.open("scroll")
 		TodoRules.Kind.ACHIEVEMENT: Router.open("leader", {"tab": "achievements"})
@@ -180,14 +182,6 @@ func _do(item: TodoRules.Item) -> void:
 		TodoRules.Kind.PVE: Router.open("pve")
 		TodoRules.Kind.EXPEDITION: Router.open("world", {"poi": item.target})
 		TodoRules.Kind.MAIL: Router.open("mail")
-
-
-## Tab đầu tiên có thưởng chờ nhận.
-static func _ready_tab() -> String:
-	for tab: String in TABS:
-		if not QuestRules.claimable(tab, Session.state).is_empty():
-			return tab
-	return "main"
 
 
 # ── Nhiệm vụ ────────────────────────────────────────────────────────────────
@@ -318,12 +312,15 @@ func _claim_all() -> void:
 func _claim_next() -> void:
 	if _claiming.is_empty():
 		return
-	for quest: Catalog.Quest in QuestRules.claimable(_claiming, Session.state):
-		if not _refused.has(quest.id):
-			_asked = quest.id
-			if not _claim(quest):
-				_claiming = ""
-			return
+	for tab: String in TABS:
+		if tab == TODO or _claiming != TODO and _claiming != tab:
+			continue
+		for quest: Catalog.Quest in QuestRules.claimable(tab, Session.state):
+			if not _refused.has(quest.id):
+				_asked = quest.id
+				if not _claim(quest):
+					_claiming = ""
+				return
 	_claiming = ""
 
 
