@@ -1188,6 +1188,21 @@ func _research() -> void:
 		_fail("Reserving must not take resources")
 	await _wait(0.2)
 	await _shot("research_running")
+	# Việc đặt trước bị chặn vì thiếu thì chỉ ngay chỗ kiếm (S70 §7).
+	var school: ResearchScreen = _find(func(node: Node) -> bool: return node is ResearchScreen)
+	var held: ResearchState.Slot = Session.state.research.used_slots[0]
+	held.tech_id = ""
+	purse = _empty_purse()
+	school.render()
+	await _wait(0.2)
+	await _shot("research_blocked")
+	await _press(I18n.t("ui.short.open"))
+	await _wait(0.2)
+	await _press_dialog(I18n.t("ui.btn.close"))
+	held.tech_id = gold_mining.id
+	Session.state.balances = purse
+	school.render()
+	await _wait(0.2)
 	await _press(I18n.t("ui.research.unqueue"))
 	await _until(func() -> bool: return ResearchRules.slots(Session.state)[0].queued_id.is_empty(), "The reservation stayed")
 	for tab: String in ["dragon", "combat", "exploration"]:
