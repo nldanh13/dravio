@@ -109,6 +109,10 @@ func set_loaded(on: bool) -> void:
 	get_node("Skeleton").add_child(_load)
 
 
+func clips() -> AnimationPlayer:
+	return _player
+
+
 func is_acting() -> bool:
 	return _player.is_playing() and not LOOPS.has(StringName(_player.current_animation))
 
