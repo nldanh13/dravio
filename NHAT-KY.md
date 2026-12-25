@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Trứng lai hiện lại trong kho ấp
+
+- Sửa lỗi: trứng do lai rồng mà có không hiện trong danh sách ở màn Ấp trứng, vì máy chủ giấu loài và độ hiếm tới lúc nở mà client lại cần độ hiếm để vẽ thẻ. Nay thẻ hiện "Trứng lai chưa rõ loài" kèm thời gian ấp.
+- Sửa lỗi: xem lại trận đấu cũ có con rồng đã được thả thì cả sân đấu trống. Nay con đó vẫn đứng trong trận như lúc đánh.
+- Ô ấp còn khóa không còn kéo cao cả hàng khi đã có hai ổ.
+- `node Client/tools/check-monkey.mjs`: client phát lại đảo do bot máy chủ tạo ra, vừa mở màn vừa bấm nút ngẫu nhiên, gặp lỗi kịch bản là hỏng. CI chạy 800 lệnh.
+
 ## 25/12/2026 · Bot bấm loạn cho các tính năng sau P1
 
 - Sửa lỗi máy chủ: hủy xây một nhà mới khi nhà đó còn bước nâng cấp đang xếp hàng thì máy chủ báo lỗi và không lưu được đảo. Nay các bước đang chờ được trả lại đủ giá ngay lúc hủy, và thợ vừa rảnh làm luôn việc kế tiếp.

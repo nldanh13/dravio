@@ -115,6 +115,17 @@ func test_replay_folds_to_the_settled_result() -> void:
 	check(not battle.win or dealt >= battle.enemy_hp_max, "damage covers enemy health")
 
 
+func test_replay_shows_dragons_that_have_left() -> void:
+	var battle: BattleState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).receipt.battle
+	var replay: BattleReplay = BattleReplay.new(battle)
+	var before: IslandState = Session.state
+	Session.state = IslandState.new()
+	var arena: BattleArena = BattleArena.new(replay)
+	equal(arena.actors.size(), replay.hp.size(), "a released dragon still stands in its old battle")
+	arena.free()
+	Session.state = before
+
+
 func test_replay_ignores_hits_on_the_fallen_and_clamps_heals() -> void:
 	var battle: BattleState = BattleState.new()
 	battle.stage_id = "PVE_001"
