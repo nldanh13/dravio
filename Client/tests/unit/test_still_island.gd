@@ -25,3 +25,23 @@ func test_unseen_people_still_move_on() -> void:
 	StillIsland._pace(person.clips(), true)
 	equal(person.clips().callback_mode_process, AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE, "smooth again once seen")
 	person.free()
+
+
+func test_unseen_builder_keeps_the_reduced_motion_pose() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = true
+	var person := PersonModel.new(PersonModel.Look.BUILDER)
+	person.rest = &"hammer"
+	Session.add_child(person)
+	var player := person.clips()
+	var skeleton: Skeleton3D = person.get_node("Skeleton")
+	var arm := skeleton.get_bone_pose(PersonModel.Bone.ARM_R)
+	check(not player.is_playing(), "reduced motion pauses the hammer")
+	for i: int in 2:
+		StillIsland._pace(player, false)
+	StillIsland._pace(player, true)
+	equal(player.current_animation_position, 0.0, "no manual step while paused")
+	equal(skeleton.get_bone_pose(PersonModel.Bone.ARM_R), arm, "same pose when panning back")
+	equal(player.callback_mode_process, AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE)
+	person.free()
+	Settings.reduced_motion = before

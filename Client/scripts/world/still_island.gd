@@ -133,5 +133,6 @@ static func _pace(clips: AnimationPlayer, seen: bool) -> void:
 	var mode: AnimationMixer.AnimationCallbackModeProcess = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE if seen else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	if clips.callback_mode_process != mode:
 		clips.callback_mode_process = mode
-	if not seen:
+	# advance() vẫn đổi tư thế khi người chơi đã bật giảm chuyển động và clip đang tạm dừng.
+	if not seen and clips.is_playing():
 		clips.advance(TICK)
