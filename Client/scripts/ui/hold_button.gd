@@ -20,6 +20,13 @@ func _init(caption: String, action: Callable) -> void:
 	add_child(_line)
 	button_down.connect(func() -> void: set_process(true))
 	button_up.connect(_reset)
+	# Kéo ngón ra ngoài vẫn giữ trạng thái nhấn của Button tới khi nhả.
+	mouse_exited.connect(_reset)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_reset()
 
 
 func _ready() -> void:
