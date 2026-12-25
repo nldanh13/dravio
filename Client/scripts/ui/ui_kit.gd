@@ -101,7 +101,7 @@ static func button(text: String, action: Callable, variation: String = "") -> Bu
 		if action.is_valid():
 			action.call())
 	Juice.pressable(node, 0.98 if variation == "CellButton" else 0.94)
-	return node
+	return WriteLock.guard(node) if WriteLock.sends(action) else node
 
 
 ## Cho nút co theo chỗ còn lại: chữ nhỏ dần tới [constant SMALLEST], hết cỡ mới cắt bằng dấu ba chấm.

@@ -245,7 +245,7 @@ func _draw_slot_dialog(column: VBoxContainer, dragon_id: String) -> void:
 			if _equip(dragon_id, slot):
 				_window.close_dialog())
 		pick.disabled = skill != null and skill.id == _picked
-		column.add_child(pick)
+		column.add_child(WriteLock.guard(pick))
 	column.add_child(UiKit.button(I18n.t("ui.btn.cancel"), _window.close_dialog))
 
 

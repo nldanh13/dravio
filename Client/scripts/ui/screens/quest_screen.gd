@@ -104,6 +104,8 @@ func _todo_row(item: TodoRules.Item, state: IslandState, first: bool) -> Control
 	if item.kind == TodoRules.Kind.FEED and state.balance("food") < 1:
 		action.disabled = true
 		action.text = I18n.t("ui.reason.no_food")
+	if item.kind == TodoRules.Kind.HARVEST or item.kind == TodoRules.Kind.FEED:
+		WriteLock.guard(action)
 	content.add_child(UiKit.flexible(action, 260 if first else 220))
 	action.size_flags_horizontal = Control.SIZE_FILL
 	action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -255,7 +257,7 @@ func _row(quest: Catalog.Quest, state: IslandState, first: bool) -> Control:
 	content.add_child(info)
 	var ready: bool = QuestRules.status(quest, state) == QuestRules.Status.CLAIMABLE
 	if ready:
-		var claim: Button = UiKit.button(I18n.t("ui.quest.claim"), _claim.bind(quest), "PrimaryButton" if first else "")
+		var claim: Button = WriteLock.guard(UiKit.button(I18n.t("ui.quest.claim"), _claim.bind(quest), "PrimaryButton" if first else ""))
 		claim.custom_minimum_size.x = 170
 		claim.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		content.add_child(claim)

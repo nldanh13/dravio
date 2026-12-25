@@ -33,7 +33,7 @@ func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: 
 	main.add_child(slots)
 	var sets: HBoxContainer = UiKit.row(10)
 	for i: int in mini(GearRules.presets(), dragon.gear_presets.size()):
-		var button: Button = UiKit.tab(I18n.t("ui.gear.preset", {"n": str(i + 1)}), i == dragon.active_preset, _apply_preset.bind(dragon.id, i), 0)
+		var button: Button = WriteLock.guard(UiKit.tab(I18n.t("ui.gear.preset", {"n": str(i + 1)}), i == dragon.active_preset, _apply_preset.bind(dragon.id, i), 0))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.disabled = dragon.evolving
 		sets.add_child(button)
@@ -224,7 +224,7 @@ func _draw_gem(column: VBoxContainer, gear_id: String, at: int, closed: bool) ->
 				if Session.send(ForgeRules.SOCKET, gear_id, ForgeRules.socket_payload(gear_id, at, item.id)):
 					_window.close_dialog(), false, 8)
 			pick.accessibility_name = I18n.name_of(item.name)
-			column.add_child(pick)
+			column.add_child(WriteLock.guard(pick))
 		column.add_child(UiKit.centred(I18n.t("ui.forge.gem.free"), "SoftLabel"))
 	var cancel: Button = UiKit.button(I18n.t("ui.btn.close"), _window.close_dialog)
 	cancel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

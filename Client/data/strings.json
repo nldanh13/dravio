@@ -7157,7 +7157,7 @@
  ],
  "ui.reason.offline": [
   "Chờ mạng",
-  "Waiting for network"
+  "Offline"
  ],
  "ui.reason.quantity_max": [
   "Đã ở số lượng tối đa.",
