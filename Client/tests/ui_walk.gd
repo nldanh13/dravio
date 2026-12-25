@@ -2581,8 +2581,70 @@ func _meet_leader() -> void:
 	if camera.is_overview():
 		_fail("Tapping the ground did not zoom into that part of the island")
 	await _shot("zoomed_in")
+	await _nest_scenes(camera)
+	await _island_rests()
 	camera.focus_on(IslandCamera.CENTER, IslandCamera.START_DISTANCE)
 	await _wait(0.6)
+
+
+## Màn lớn che đảo thì đảo thôi vẽ và hiện hình chụp; đóng màn thì đảo sống lại.
+func _island_rests() -> void:
+	var still: StillIsland = _find(func(node: Node) -> bool: return node is StillIsland)
+	Router.open("bag")
+	await _until(func() -> bool: return get_viewport().disable_3d, "The island is still drawn behind the bag", 5)
+	await _wait(0.5)
+	await _shot("island_rests")
+	Router.back()
+	await _wait(0.3)
+	if get_viewport().disable_3d or still.is_still() or not still._objects.can_process():
+		_fail("The island did not wake up after the bag closed")
+	# Mở rồi đóng ngay, trước khi kịp chụp xong.
+	Router.open("bag")
+	Router.back()
+	await _wait(0.5)
+	if get_viewport().disable_3d or not still._objects.can_process():
+		_fail("A window closed at once left the island asleep")
+	await _shot("island_awake")
+
+
+## Bắt đầu lai thì bố mẹ tới cạnh tổ, có trứng thì trứng nằm trong ổ. Việc lai giả vì chờ lai thật quá lâu.
+func _nest_scenes(camera: IslandCamera) -> void:
+	var scenes: NestScenes = _find(func(node: Node) -> bool: return node is NestScenes)
+	var state: IslandState = Session.state
+	var pair: Array[DragonView] = []
+	for dragon: DragonState in state.dragons:
+		var view: DragonView = scenes._dragons.get(dragon.id)
+		if pair.size() < 2 and view != null and view.mood == MoodRules.Mood.FREE and dragon.age == DragonState.Age.ADULT:
+			pair.append(view)
+	if pair.size() < 2:
+		_fail("Nobody is free to become a parent")
+		return
+	var job: JobState = JobState.new()
+	job.id = "walk"
+	job.kind = JobState.Kind.BREED
+	job.parent_ids = [pair[0].dragon_id, pair[1].dragon_id]
+	camera.focus_on(scenes._paths.before(scenes._nest, 0.0), IslandCamera.NEAR_DISTANCE)
+	var near: NearSounds = _find(func(node: Node) -> bool: return node is NearSounds)
+	var heard: PackedStringArray = []
+	near.heard.connect(func(sound: String) -> void: heard.append(sound))
+	state.jobs.append(job)
+	scenes.refresh(state)
+	await _until(func() -> bool: return scenes.has_node("Ring0"), "The parents did not meet at the nest", 25)
+	await _wait(0.5)
+	await _shot("nest_bond")
+	if not (heard.has("paw") or heard.has("stomp") or heard.has("slither")):
+		_fail("Nobody heard the parents walk to the nest: %s" % heard)
+	if pair[0].position.distance_to(pair[1].position) > pair[0].closeness(pair[1]) * 1.6:
+		_fail("The parents are too far apart to touch noses")
+	state.jobs.erase(job)
+	state.eggs.append(EggState.new())
+	scenes.refresh(state)
+	state.eggs.pop_back()
+	await _wait(4.0)
+	if not scenes.showing_egg:
+		_fail("The new egg is not in the nest")
+	await _shot("nest_egg")
+	scenes.refresh(state)
 
 
 ## Rồng giúp thợ nâng Nhà chính: giờ xong đúng như màn đã hứa, gọi về thì thợ làm tiếp.
@@ -3068,7 +3130,12 @@ func _audit(title: String) -> void:
 		# Tên toàn chữ W dài gấp đôi mọi tên thật; ở cỡ lớn nhất nó được phép cụt.
 		if Settings.is_large_text() and label.text == LONG_NAME:
 			continue
-		if not label.is_visible_in_tree() or label.text.is_empty() or label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+		if not label.is_visible_in_tree() or label.text.is_empty():
+			continue
+		if label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			var word: String = _cut_word(label)
+			if not word.is_empty():
+				_flaw("%s: '%s' does not fit on a line of '%s'" % [title, word, label.text])
 			continue
 		var wide: float = label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
 		if label.size.x < wide * MIN_TEXT:
@@ -3077,6 +3144,19 @@ func _audit(title: String) -> void:
 		var panel: PanelContainer = node as PanelContainer
 		if panel.is_visible_in_tree() and _scroll_of(panel) == null and not view.encloses(panel.get_global_rect()):
 			_flaw("%s: a panel leaves the screen at %s" % [title, panel.get_global_rect()])
+
+
+## Từ dài hơn cả dòng: chữ xuống dòng sẽ bẻ nó làm đôi hoặc cắt mất đuôi.
+static func _cut_word(label: Label) -> String:
+	for word: String in label.text.replace("\n", " ").split(" ", false):
+		# Tên toàn chữ W dài gấp đôi mọi tên thật.
+		if Settings.is_large_text() and word == LONG_NAME:
+			continue
+		# Bản giả kéo dài chữ dồn cả phần thêm vào từ cuối; đó không phải một từ thật nên chỉ đo phần gốc.
+		var real: String = word.rstrip("n") if I18n.stretch > 0.0 else word
+		if label.get_theme_font("font").get_string_size(real, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x > label.size.x + 1.0:
+			return word
+	return ""
 
 
 static func _scroll_of(node: Node) -> ScrollContainer:

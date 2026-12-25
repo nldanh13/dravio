@@ -2,6 +2,43 @@ extends TestCase
 ## Màn 1280 × 720 chừa 90 px cho tai thỏ, bật đồng thời chữ lớn và bản dịch dài.
 
 
+func test_short_paragraph_keeps_its_theme_size() -> void:
+	var scale := Settings.text_scale
+	for factor: float in Settings.TEXT_SCALES:
+		Settings.set_text_scale(factor)
+		for style: String in ["", "HeadingLabel", "TitleLabel", "SoftLabel", "ErrorLabel", "NumberLabel", "SmallLabel"]:
+			var reference := UiKit.label("OK", style)
+			var text := UiKit.paragraph("OK", style, 520)
+			Session.add_child(reference)
+			Session.add_child(text)
+			equal(text.get_theme_font_size("font_size"), reference.get_theme_font_size("font_size"), "%s at %s" % [style, factor])
+			text.free()
+			reference.free()
+	Settings.set_text_scale(scale)
+
+
+func test_paragraph_restores_the_current_size_after_shrinking() -> void:
+	var scale := Settings.text_scale
+	Settings.set_text_scale(1.0)
+	var heading := UiKit.paragraph("Enhancement", "HeadingLabel")
+	var caption := UiKit.sized(UiKit.paragraph("Enhancement", "SoftLabel"), 16)
+	Session.add_child(heading)
+	Session.add_child(caption)
+	for factor: float in [1.5, 1.0]:
+		heading.size.x = 50
+		caption.size.x = 50
+		Settings.set_text_scale(factor)
+		var full := ThemeDB.get_project_theme().get_font_size("font_size", "HeadingLabel")
+		equal(heading.get_theme_font_size("font_size"), ceili(full * UiKit.SMALLEST_FIT), "rescale at the same narrow width")
+		heading.size.x = 520
+		caption.size.x = 520
+		equal(heading.get_theme_font_size("font_size"), full, "restore the heading")
+		equal(caption.get_theme_font_size("font_size"), Settings.scaled(16), "restore the custom size")
+	heading.free()
+	caption.free()
+	Settings.set_text_scale(scale)
+
+
 func test_long_english_with_large_text_and_a_cutout() -> void:
 	var locale: String = I18n.locale
 	var stretch: float = I18n.stretch

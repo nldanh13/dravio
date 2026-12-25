@@ -102,6 +102,17 @@ func post(building_id: String, order: int) -> Vector3:
 	return RoadView.middle(ring[mini(order * 2, ring.size() - 1)])
 
 
+func has_building(id: String) -> bool:
+	return _footprints.has(id)
+
+
+## Điểm trước mặt công trình, phía quay về camera, cách góc nền [param away] mét.
+func before(id: String, away: float) -> Vector3:
+	var area: Rect2i = _footprints[id]
+	var middle: Vector3 = Vector3(area.position.x + area.size.x / 2.0, 0, -(area.position.y + area.size.y / 2.0))
+	return middle + Vector3.BACK.rotated(Vector3.UP, deg_to_rad(IslandCamera.YAW)) * (area.size.x / sqrt(2.0) + away)
+
+
 ## Chỗ thợ thứ [param order] gõ búa: ngay mép nền ở hai cạnh quay về camera, nên nhà san sát vẫn thấy thợ.
 func workplace(building_id: String, order: int) -> Vector3:
 	if not _footprints.has(building_id):

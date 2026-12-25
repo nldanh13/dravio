@@ -5,6 +5,12 @@ extends RefCounted
 const TOUCH: float = 80.0
 ## Cỡ chữ nhỏ nhất trên nút khi phải co.
 const SMALLEST: int = 18
+## Chữ xuống dòng được thu nhỏ tới phần này để từ dài nhất vừa một dòng.
+const SMALLEST_FIT: float = 0.7
+const FULL_SIZE: StringName = &"full_size"
+const CUSTOM_SIZE: StringName = &"custom_font_size"
+const MANY_TABS: int = 4
+const LEAST_TAB: float = 100.0
 const KEEPS_DRAGS: StringName = &"keeps_drags"
 
 static var _fills: Dictionary[Color, StyleBox] = {}
@@ -22,6 +28,7 @@ static func label(text: String, variation: String = "", align: HorizontalAlignme
 
 ## Cỡ chữ riêng ngoài theme, vẫn theo cài đặt cỡ chữ.
 static func sized(node: Label, font_size: int) -> Label:
+	node.set_meta(CUSTOM_SIZE, font_size)
 	node.add_theme_font_size_override("font_size", Settings.scaled(font_size))
 	return node
 
@@ -32,7 +39,28 @@ static func paragraph(text: String, variation: String = "", width: float = 0.0) 
 	node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	node.custom_minimum_size.x = width
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	node.resized.connect(fit_words.bind(node))
+	node.theme_changed.connect(fit_words.bind(node))
 	return node
+
+
+## Từ dài hơn cả dòng thì thu nhỏ chữ cho vừa, tới [constant SMALLEST_FIT], thay vì để nó bị bẻ đôi hoặc mất đuôi.
+static func fit_words(node: Label) -> void:
+	if node.size.x <= 0.0:
+		return
+	# Lần resized đầu có thể đến trước khi nhãn nhận kiểu chữ. Không lấy cỡ đã co làm cỡ gốc.
+	var theme: Theme = ThemeDB.get_project_theme()
+	var style: StringName = node.theme_type_variation
+	var full: int = theme.get_font_size("font_size", style if theme.has_font_size("font_size", style) else &"Label")
+	if node.has_meta(CUSTOM_SIZE):
+		full = Settings.scaled(node.get_meta(CUSTOM_SIZE))
+	node.set_meta(FULL_SIZE, full)
+	var widest: float = 0.0
+	for word: String in node.text.replace("\n", " ").split(" ", false):
+		widest = maxf(widest, node.get_theme_font("font").get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, full).x)
+	var wanted: int = full if widest <= node.size.x else maxi(floori(full * node.size.x / widest), ceili(full * SMALLEST_FIT))
+	if wanted != node.get_theme_font_size("font_size"):
+		node.add_theme_font_size_override("font_size", wanted)
 
 
 ## Như [method paragraph], canh giữa.
@@ -243,7 +271,14 @@ static func empty(art: Control, text: String, action: Button = null) -> VBoxCont
 static func tabs(ids: Array[String], captions: PackedStringArray, current: String, pick: Callable, width: float = 150.0) -> HBoxContainer:
 	var line: HBoxContainer = row()
 	for i: int in ids.size():
-		line.add_child(tab(captions[i], ids[i] == current, pick.bind(ids[i]), width))
+		var node: Button = tab(captions[i], ids[i] == current, pick.bind(ids[i]), width)
+		line.add_child(node)
+		# Nhiều tab mà chữ to thì chia nhau bề ngang theo độ dài chữ, không đẩy cửa sổ rộng quá màn hình.
+		if ids.size() >= MANY_TABS and Settings.text_scale > 1.2:
+			flexible(node, minf(width, LEAST_TAB))
+			node.size_flags_stretch_ratio = maxf(6.0, captions[i].length())
+	if ids.size() >= MANY_TABS and Settings.text_scale > 1.2:
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return line
 
 
