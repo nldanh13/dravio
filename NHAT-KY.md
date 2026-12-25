@@ -23,6 +23,12 @@
 - Chạm một nút đang khóa thì nút lắc ngang kèm tiếng từ chối, và câu lý do màu đỏ gần đó nảy lên. Trước đây chạm vào không có gì xảy ra. Vuốt để cuộn ngang qua nút khóa thì không lắc. Bật Giảm chuyển động thì chỉ còn tiếng.
 - Màn chuẩn bị trận: câu báo lỗi dài đứng riêng một dòng trên hàng nút. Trước đây nó bị ép vào khe hẹp, xuống bảy tám dòng làm cả cửa sổ thu nhỏ.
 
+## 25/12/2026 · Thức ăn dư nuôi rồng lên cấp
+
+- Tự tay cho rồng ăn thì mỗi thức ăn cho 1 EXP. Hồ sơ rồng có nút **Bồi dưỡng**: rồng no vẫn ăn thêm được để lên 1 hoặc 5 cấp, có ghi sẵn cần bao nhiêu thức ăn. Rồng tự ăn thì chỉ no, không lên EXP.
+- Bảy màn PvE 011, 013, 014, 015, 017, 018, 019 có đủ 5 địch. Nâng nhà chính 10 lên 11 cần 48 tinh thể, trước là 97.
+- Bot chơi 3 phiên mỗi ngày qua màn 012 ở ngày thứ 4 và màn 016 ở ngày thứ 14. Trước đây màn 012 mất khoảng 10 ngày, màn 016 quá 30 ngày.
+
 ## 25/12/2026 · Có danh hiệu mới thì thấy ngay
 
 - Ảnh thủ lĩnh trên đảo có chấm khi có danh hiệu chưa xem. Trong hồ sơ, tab Danh hiệu ghi số danh hiệu mới và ô của nó có nhãn Mới. Xem rồi thì hết dấu.

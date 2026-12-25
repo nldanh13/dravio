@@ -2779,6 +2779,30 @@ func _auto_feed() -> void:
 	await _wait(0.4)
 	await _shot("feed_list_off")
 	Router.clear()
+	await _nourish()
+
+
+## Đổi thức ăn lấy EXP trong hồ sơ rồng cho tới khi lên một cấp.
+func _nourish() -> void:
+	var ready: Array[DragonState] = Session.state.dragons.filter(func(one: DragonState) -> bool:
+		return FeedRules.nourish_block(one).is_empty() and FeedRules.nourish_cost(one, 1) <= Session.state.balance("food"))
+	if ready.is_empty():
+		_fail("No dragon can be nourished")
+		return
+	var dragon: DragonState = ready[0]
+	var level: int = dragon.level
+	var cost: int = FeedRules.nourish_cost(dragon, 1)
+	Router.open("dragon", {"id": dragon.id})
+	await _wait(0.4)
+	await _shot("nourish_profile")
+	await _press(I18n.t("ui.nourish.open"))
+	await _wait(0.4)
+	await _shot("nourish")
+	await _press_dialog(I18n.t("ui.nourish.step", {"n": str(level + 1), "food": I18n.number(cost)}))
+	await _until(func() -> bool: return Session.state.dragon(dragon.id).level == level + 1, "Extra food did not raise the dragon")
+	await _wait(0.4)
+	await _shot("nourish_level")
+	Router.clear()
 
 
 func _open_more(id: String) -> void:

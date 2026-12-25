@@ -15,7 +15,7 @@
     },
     {
       "path": "Docs/CURRENT.md",
-      "git_blob_sha": "b9cb65e05f482f2890d99822ad68fb86bd333240"
+      "git_blob_sha": "594f0777de7d10d9af08c65e35bb6a4c19117b95"
     },
     {
       "path": "Docs/GBD-1.0/README.md",
@@ -343,7 +343,7 @@
     },
     {
       "path": "GameData/implementation-profile.json",
-      "git_blob_sha": "d7d0b85827d3c65f221e14dc0cfef488c8df3567"
+      "git_blob_sha": "39d8607124f9c34d7f1c5b797912ce558c44e8cf"
     },
     {
       "path": "GameData/localization/core-vi-en-v1.json",
@@ -359,7 +359,7 @@
     },
     {
       "path": "GameData/localization/p1-player-facing-vi-en-v2.json",
-      "git_blob_sha": "a84ffd1de944df651614355e0756933550853032"
+      "git_blob_sha": "4c655749f544276fd2bd0ca9acb9e4e58294d1b3"
     },
     {
       "path": "GameData/localization/ui-copy-and-errors-vi-en-v1.json",

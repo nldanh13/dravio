@@ -48,6 +48,44 @@ namespace Dravio.Tests
         }
 
         [Test]
+        public void Food_given_by_hand_is_experience_also_when_the_dragon_is_full()
+        {
+            var s = Island(out var d, satiety: 90, age: AgeStage.Adult);
+            s.Balances["food"] = 1000;
+            var server = new FakeServer(s, P1Rules.Default, () => Now);
+            int sent = 0;
+            FakeReceipt Feed(string payload)
+            {
+                var r = server.Resolve("r" + ++sent, "UI_dragon_profile_feed", d.Id, payload);
+                if (r.Accepted) FakeServer.Apply(s, r);
+                return r;
+            }
+            // Level 1 needs 100. The meal of 30 fills the dragon and teaches 30.
+            Assert.True(Feed(DragonPresenter.GrowthFeedQuote(d, P1Rules.Default)).Accepted);
+            Assert.AreEqual((970L, 100, 1, 30L), (s.Balance("food"), d.Satiety, d.Level, d.Exp));
+            Assert.True(Feed("nourish=75").Accepted);
+            Assert.AreEqual((895L, 100, 2, 5L), (s.Balance("food"), d.Satiety, d.Level, d.Exp));
+            Assert.AreEqual("INSUFFICIENT_FOOD", Feed("nourish=896").ErrorCode);
+            Assert.AreEqual("INVALID_QUANTITY", Feed("nourish=0").ErrorCode);
+            Assert.AreEqual("INVALID_QUANTITY", Feed("nourish=2000000000").ErrorCode, "more than the level cap can use");
+            d.Evolving = true;
+            Assert.AreEqual("BUSY", Feed("nourish=1").ErrorCode);
+            Assert.AreEqual(895, s.Balance("food"));
+        }
+
+        [Test]
+        public void Extra_food_also_fills_a_hungry_dragon_but_never_past_full()
+        {
+            var s = Island(out var d, satiety: 98, age: AgeStage.Adult);
+            s.Balances["food"] = 1000;
+            var server = new FakeServer(s, P1Rules.Default, () => Now);
+            FakeServer.Apply(s, server.Resolve("a", "UI_dragon_profile_feed", d.Id, "nourish=3"));
+            Assert.AreEqual((99, 3L), (d.Satiety, d.Exp));
+            FakeServer.Apply(s, server.Resolve("b", "UI_dragon_profile_feed", d.Id, "nourish=50"));
+            Assert.AreEqual((100, 53L), (d.Satiety, d.Exp));
+        }
+
+        [Test]
         public void Research_slows_hunger_and_speeds_rest_without_losing_short_ticks()
         {
             var ticking = Island(out var a, energy: 0);
