@@ -437,11 +437,16 @@ func _concepts() -> void:
 	Router.clear()
 	await _wait(0.3)
 	var sky: DayLight = _find(func(node: Node) -> bool: return node is DayLight)
+	# Con rồng phải thức và ở trong khung hình thì mới diễn.
+	var view: DragonView = _find(func(node: Node) -> bool: return node is DragonView)
+	var eye: IslandCamera = _find(func(node: Node) -> bool: return node is IslandCamera)
+	eye.focus_on(view.position)
+	await _wait(0.6)
+	view._model.rest = &"idle"
 	HerdHours.spread = 0.1
 	DayLight.fixed = 80 * 60
 	sky.refresh()
 	await _wait(0.6)
-	var view: DragonView = _find(func(node: Node) -> bool: return node is DragonView)
 	if view._model._player.current_animation != "yawn":
 		_fail("Nobody yawns at dusk")
 	HerdHours.spread = HerdHours.SPREAD
