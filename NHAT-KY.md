@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Công trình trên đảo có hình 3D thật
+
+- 8 công trình và quả trứng dùng model dựng từ ảnh mẫu của chủ dự án: Nhà chính, Tổ rồng, Nông trại, Xưởng gỗ, Mỏ đá, Mỏ vàng, Học viện, Mỏ tinh thể.
+- Kho và Kho tinh thể chưa có model sẵn nên được dựng mới theo ảnh mẫu.
+- Ảnh công trình trong menu chụp lại từ chính các model này, nên nhìn menu là nhận ra nhà trên đảo.
+
 ## 25/12/2026 · Bot thử máy chủ chạm đủ mọi loại lệnh
 
 - Bot lệnh ngẫu nhiên từng không bao giờ qua được 8 loại lệnh: đặt trước, bỏ và xong sớm nghiên cứu, gọi đội về, thêm thợ, xong nhanh công trình, đẩy việc lên trước, đeo danh hiệu. Nay đảo thử có Học viện, và bot hay dừng ngay trước lúc một việc xong. Đủ 84 loại đều qua, 128.000 lệnh ở 6 lượt không hỏng bản lưu, không lệnh nào chạy hai lần. Khi còn loại nào không qua, bot in lý do máy chủ từ chối.
