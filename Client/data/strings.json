@@ -2179,6 +2179,10 @@
   "Xây",
   "Build"
  ],
+ "ui.codex.age": [
+  "Tuổi: {a}",
+  "Age: {a}"
+ ],
  "ui.codex.count": [
   "×{n}",
   "×{n}"

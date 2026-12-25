@@ -296,6 +296,8 @@ func test_every_choice_can_be_picked() -> void:
 	for species: Catalog.Species in Catalog.p1().species_list:
 		codex._pick(species.id)
 		_check_window(codex, "codex " + species.id)
+		var raised: bool = CodexRules.status(species.id, Session.state) in [CodexRules.Status.OWNED, CodexRules.Status.OWNED_BEFORE]
+		equal(codex.find_children("*", "DragonStage", true, false).size(), 1 if raised else 0, "only species you have raised stand in 3D")
 	Session.state.evolution_enabled = true
 	Session.state.codex_forms["EVO_001"] = true
 	codex._set_tab("forms")
