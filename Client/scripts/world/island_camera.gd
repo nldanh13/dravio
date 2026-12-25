@@ -44,8 +44,8 @@ var painting: bool = false:
 ## Đang chọn chỗ đặt thì cú chạm nhắm vào ô đất, không vào vật đứng gần đó.
 var placing: bool = false:
 	set(value):
-		# Lúc nhấc nhà bằng cách giữ lâu, ngón đang giữ còn phải kéo được nhà.
-		if placing and not value:
+		# Nút Dời chỗ bắt đầu thao tác mới. Chỉ giữ ngón đã nhấc nhà bằng cách nhấn lâu.
+		if placing != value and not (value and _lifting):
 			_interrupt_touches()
 		placing = value
 ## Nhận điểm chạm trên màn hình, trả về vật có biểu tượng nổi ở đó hoặc null. Hỏi trước khi bắn tia.
@@ -54,6 +54,7 @@ var floating: Callable
 var hold: Callable
 ## Nhận điểm chạm trên màn hình, trả về ngón tay có đặt lên vật đang xếp chỗ không.
 var grab: Callable
+var _lifting: bool = false
 var _carrying: bool = false
 var _hold_timer: Timer = Timer.new()
 var _edge_timer: Timer = Timer.new()
@@ -255,7 +256,12 @@ func _coast() -> void:
 
 func _on_held() -> void:
 	var target: WorldTarget = _target_at(_start)
-	if target != null and hold.is_valid() and hold.call(target) == true:
+	if target == null or not hold.is_valid():
+		return
+	_lifting = true
+	var lifted: bool = hold.call(target) == true
+	_lifting = false
+	if lifted:
 		_dragging = true
 		_carrying = true
 

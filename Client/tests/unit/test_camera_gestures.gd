@@ -314,6 +314,35 @@ func test_extra_finger_cannot_steer_a_pinch() -> void:
 	camera.free()
 
 
+func test_move_button_discards_the_finger_already_on_the_island() -> void:
+	var camera := IslandCamera.new()
+	Session.add_child(camera)
+	var point := camera.get_viewport().get_visible_rect().size / 2
+	var cells: Array[Vector2i] = []
+	camera.ground_tapped.connect(func(cell: Vector2i) -> void: cells.append(cell))
+
+	# Ngón đầu còn trên đảo khi người chơi chọn Dời chỗ từ thẻ công trình.
+	_touch(camera, point, true)
+	check(not camera._hold_timer.is_stopped(), "pending long press on the island")
+	camera.placing = true
+	check(camera._hold_timer.is_stopped(), "move button cancels the previous long press")
+	_touch(camera, point, false)
+	check(cells.is_empty(), "old release cannot move the preview")
+	cells.clear()
+	_tap(camera, point)
+	equal(cells.size(), 1, "a new tap can position the preview")
+
+	camera.placing = false
+	var start := camera.view()
+	_touch(camera, point, true)
+	camera.placing = true
+	_move_finger(camera, 0, point + Vector2(120, 0))
+	_touch(camera, point + Vector2(120, 0), false)
+	_finish_glide(camera)
+	check(camera.view().is_equal_approx(start), "old drag cannot pan away from the preview")
+	camera.free()
+
+
 func test_closing_placement_or_paving_discards_the_old_touch() -> void:
 	var camera := IslandCamera.new()
 	Session.add_child(camera)
