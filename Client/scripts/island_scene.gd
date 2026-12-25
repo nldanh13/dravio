@@ -604,7 +604,10 @@ func _on_target(target: WorldTarget) -> void:
 		WorldTarget.Kind.BUILDING:
 			var building: BuildingState = Session.state.building(target.id)
 			if building.buffer_at(Session.server_now()) * 2 >= building.buffer_cap and building.is_producer():
-				Session.send(BuildRules.COLLECT, target.id)
+				# Mất mạng thì chưa thu được gì: bong bóng lắc đầu và nói ngắn "Chờ mạng" (S20 §9).
+				if not Session.send(BuildRules.COLLECT, target.id) and Session.link != Session.Link.ONLINE:
+					_buildings[target.id].refuse()
+					_notice.say(I18n.t("ui.reason.offline"))
 				return
 			if building.type_id == IslandState.NEST and HatchRules.ready_count(Session.state, Session.server_now()) > 0:
 				Router.open("hatch")
@@ -998,6 +1001,9 @@ func _show_gains(receipt: CommandReceipt) -> void:
 		# Quà của rồng ra đi đợi tiễn xong mới hiện.
 		if Router.is_open("farewell"):
 			await Router.changed
+			# Đảo đóng trong lúc còn tiễn rồng.
+			if not _gains.is_inside_tree():
+				return
 		_gains.pop(list, at)
 
 

@@ -23,6 +23,7 @@ var type_id: String
 var height: float = 2.5
 var _bubble: Sprite3D
 var _plate: Sprite3D
+var _shaking: Tween
 var target: WorldTarget
 var _label: Label3D
 var _scaffold: Node3D
@@ -225,6 +226,16 @@ func set_selected(on: bool) -> void:
 
 func has_bubble() -> bool:
 	return _bubble.visible
+
+
+## Bong bóng lắc qua lại khi chưa thu được.
+func refuse() -> void:
+	if Settings.reduced_motion or _shaking != null and _shaking.is_running():
+		return
+	_shaking = create_tween()
+	for turn: float in [0.35, -0.3, 0.2, -0.1, 0.0] as Array[float]:
+		_shaking.tween_property(_bubble, "position:x", turn, 0.06)
+		_shaking.parallel().tween_property(_plate, "position:x", turn, 0.06)
 
 
 func bubble_anchor() -> Vector3:
