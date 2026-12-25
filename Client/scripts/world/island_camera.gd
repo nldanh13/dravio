@@ -305,7 +305,12 @@ func _target_at(screen: Vector2, passed: Array[RID] = []) -> WorldTarget:
 	var from: Vector3 = project_ray_origin(screen)
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(
 		PhysicsRayQueryParameters3D.create(from, from + project_ray_normal(screen) * far, WorldTarget.LAYER, passed))
-	return hit["collider"] as WorldTarget if not hit.is_empty() else null
+	var found: WorldTarget = hit["collider"] as WorldTarget if not hit.is_empty() else null
+	if found == null or found.kind != WorldTarget.Kind.LEADER:
+		return found
+	# Thủ lĩnh đi lại khắp nơi nên nhường cú chạm cho công trình hay rồng ở sau lưng.
+	var behind: WorldTarget = _target_at(screen, passed + ([found.get_rid()] as Array[RID]))
+	return behind if behind != null else found
 
 
 ## Mức gần hơn kế tiếp khi chạm đúp: cả đảo, một khu, sát mặt đất; đang sát thì lùi ra cả đảo.
