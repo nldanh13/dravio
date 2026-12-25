@@ -134,6 +134,9 @@ func _ready() -> void:
 	_camera.ground_tapped.connect(_on_ground)
 	_camera.moved.connect(_on_camera_moved)
 	_hud.controls_arranged.connect(_fit_labels)
+	_card.visibility_changed.connect(_fit_labels)
+	# Nút đóng chỉ về đúng góc sau khi thẻ xếp lại nội dung.
+	_card.sort_children.connect(_fit_labels)
 	_camera.floating = _bubble_at
 	_camera.hold = _on_hold
 	_camera.grab = _is_on_ghost
@@ -489,8 +492,12 @@ func _fit_labels() -> void:
 	var unit := _camera.pixel_unit()
 	for id: String in _buildings:
 		var view := _buildings[id]
-		view.set_label_visible((near or _lit.has(id)) and not _hud.covers(
-			_camera.unproject_position(view.label_anchor()), view.label_half_size / unit))
+		var show_name := near or _lit.has(id)
+		if show_name:
+			var point := _camera.unproject_position(view.label_anchor())
+			var half := view.label_half_size / unit
+			show_name = not _hud.covers(point, half) and not _card.covers_label(Rect2(point - half, half * 2.0))
+		view.set_label_visible(show_name)
 
 
 func _on_camera_moved() -> void:

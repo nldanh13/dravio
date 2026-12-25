@@ -165,6 +165,7 @@ func _check_building_labels() -> void:
 	store.set_label(title)
 	island._fit_labels()
 	_check(store._label.visible, "Tên kho đã ngắn lại vẫn bị ẩn")
+	await _check_card_labels(island, hall, island._dragons[state.dragons[0].id].target())
 	# Chữ 3D nằm trên đảo nhưng cả dòng phải lọt trong vùng an toàn của HUD.
 	anchor = hall.label_anchor()
 	for inset: float in [0.0, 90.0]:
@@ -183,6 +184,47 @@ func _check_building_labels() -> void:
 			_check(hall._label.visible == fits, "Tên bị cắt hoặc không hiện lại ở lề %d, đủ chỗ %s" % [inset, fits])
 	island.free()
 	Session.state = null
+
+
+func _check_card_labels(island: IslandScene, hall: BuildingView, dragon: WorldTarget) -> void:
+	var camera := island._camera
+	var card := island._card
+	island._on_target(dragon)
+	for frame: int in 3:
+		await get_tree().process_frame
+	var panel := card.get_global_rect()
+	var button := card._close.get_global_rect()
+	card.close()
+	var middle := panel.get_center().x
+	var points: Array[Vector2] = [
+		Vector2(middle, panel.position.y - 2.0),
+		button.position + Vector2(-5.0, 6.0),
+		Vector2(middle, button.position.y + 6.0),
+	]
+	var anchor := hall.label_anchor()
+	for i: int in points.size():
+		camera.focus_on(hall.position, IslandCamera.NEAR_DISTANCE)
+		var point := points[i]
+		var hit: Vector3 = Plane(Vector3.UP, anchor.y).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
+		camera.focus_on(hall.position + anchor - hit)
+		_check(hall._label.visible and camera.unproject_position(anchor).distance_to(point) < 1.0, "Thiếu tên trước khi mở thẻ %d" % i)
+		# Không di chuyển camera sau khi mở hoặc đóng thẻ.
+		island._on_target(dragon)
+		await get_tree().process_frame
+		_check(card.visible and hall._label.visible == (i == 2), "Sai vùng che tên của thẻ rồng %d" % i)
+		if i == 1:
+			# Thẻ rộng ra thì nút đóng đi theo góc phải, không còn che chữ.
+			var initial := card.custom_minimum_size
+			card.custom_minimum_size.x = panel.size.x + 240.0
+			card.reset_size()
+			await get_tree().process_frame
+			_check(hall._label.visible, "Nút đóng đã dời sang phải vẫn che tên")
+			card.custom_minimum_size = initial
+			card.reset_size()
+			await get_tree().process_frame
+			_check(not hall._label.visible, "Nút đóng trở lại chồng lên tên")
+		card.close()
+		_check(hall._label.visible, "Tên không hiện lại khi đóng thẻ rồng %d" % i)
 
 
 func _check(condition: bool, message: String) -> void:
