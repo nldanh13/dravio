@@ -96,3 +96,56 @@ func test_departed_dragon_does_not_cover_the_farm() -> void:
 	camera.floating = func(_at: Vector2) -> WorldTarget: return dragon
 	check(_tap(camera, point) == farm, "a stale sign cannot select a departed dragon")
 	host.free()
+
+
+func test_cancelled_foundation_does_not_steal_a_tap_in_its_last_frame() -> void:
+	var host := SubViewport.new()
+	host.own_world_3d = true
+	host.size = Vector2i(1600, 720)
+	Session.add_child(host)
+	var camera := IslandCamera.new()
+	host.add_child(camera)
+	var farm := BuildingState.new()
+	farm.id = "farm"
+	farm.type_id = "BLD_004"
+	farm.x = 31
+	farm.y = 31
+	var view := BuildingView.new(farm)
+	host.add_child(view)
+	var point := camera.unproject_position(view.position + Vector3.UP * view.height * 0.4)
+	check(camera._target_at(point) == view.target, "a live foundation is selectable")
+	# _sync_buildings bỏ nhà khỏi đảo trước khi Godot gỡ va chạm của nó.
+	view.queue_free()
+	check(camera._target_at(point) == null, "return the cleared plot to the ground")
+	var dragon := WorldTarget.new(WorldTarget.Kind.DRAGON, "behind", Vector3.ONE)
+	dragon.position = camera.ground_at(point)
+	host.add_child(dragon)
+	camera.floating = func(_at: Vector2) -> WorldTarget: return view.target
+	check(_tap(camera, point) == dragon, "ignore the old icon and hit box together")
+	host.free()
+
+
+func test_cleared_obstacle_releases_its_hit_box_immediately() -> void:
+	var host := SubViewport.new()
+	host.own_world_3d = true
+	host.size = Vector2i(1280, 720)
+	Session.add_child(host)
+	var camera := IslandCamera.new()
+	var wild := ObstacleView.new()
+	host.add_child(camera)
+	host.add_child(wild)
+	var state := IslandState.new()
+	var bush := ObstacleState.new()
+	bush.id = "bush"
+	bush.type_id = "OBS_001"
+	bush.cell = Vector2i(32, 32)
+	state.wild[bush.id] = bush
+	wild.refresh(state)
+	var target := wild._targets[bush.id]
+	target.force_update_transform()
+	var point := camera.unproject_position(target.global_position + Vector3.UP * 0.5)
+	check(camera._target_at(point) == target, "still standing")
+	state.wild.erase(bush.id)
+	wild.refresh(state)
+	check(_tap(camera, point) == null, "the removed bush no longer consumes a tap")
+	host.free()

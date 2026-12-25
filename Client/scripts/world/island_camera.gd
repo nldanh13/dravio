@@ -329,12 +329,12 @@ func _tap(screen: Vector2) -> void:
 	ground_tapped.emit(_cell_at(screen))
 
 
-## Rồng ẩn hoặc đang rời đảo vẫn còn va chạm đến cuối khung hình.
-## Dùng cùng điều kiện cho dấu trên đầu, tia chạm trực tiếp và vùng chạm mở rộng.
+## Vật vừa dỡ vẫn còn va chạm đến cuối khung hình. Khi dọn cây thì chính
+## vùng chạm bị gỡ, khi hủy xây thì cả công trình chứa nó bị gỡ.
 func _can_pick(target: WorldTarget) -> bool:
-	if target.kind != WorldTarget.Kind.DRAGON:
-		return true
-	if _overview or not target.is_visible_in_tree() or target.get_viewport() != get_viewport():
+	if _overview and target.kind == WorldTarget.Kind.DRAGON:
+		return false
+	if not target.is_visible_in_tree() or target.get_viewport() != get_viewport():
 		return false
 	if target.is_queued_for_deletion() or target.get_parent().is_queued_for_deletion():
 		return false
@@ -377,7 +377,7 @@ func _target_at(screen: Vector2, passed: Array[RID] = []) -> WorldTarget:
 	var skip := not _can_pick(found)
 	if not skip and found.kind != WorldTarget.Kind.LEADER:
 		return found
-	# Bỏ qua rồng không chọn được. Thủ lĩnh nhường cú chạm cho công trình hoặc rồng phía sau.
+	# Bỏ qua vật không chọn được. Thủ lĩnh nhường cú chạm cho công trình hoặc rồng phía sau.
 	var behind: WorldTarget = _target_at(screen, passed + ([found.get_rid()] as Array[RID]))
 	if skip:
 		return behind
