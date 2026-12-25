@@ -41,3 +41,25 @@ func test_many_gains_end_with_a_count() -> void:
 	equal(cards.get_child_count(), GainCards.MOST)
 	check(cards.position.x >= GainCards.EDGE and cards.position.y >= GainCards.EDGE, "stays on screen")
 	cards.free()
+
+
+func test_cards_step_aside_while_a_window_is_open() -> void:
+	var list: Array[Reward] = []
+	for id: String in ["gold", "food"]:
+		var reward: Reward = Reward.new()
+		reward.id = id
+		reward.qty = 25
+		list.append(reward)
+	var area: SafeArea = SafeArea.new()
+	area.size = Vector2(1280, 720)
+	Session.add_child(area)
+	var cards: GainCards = GainCards.new()
+	area.add_child(cards)
+	cards.pop(list, Vector2(640, 500))
+	check(cards.vertical and cards.position.y > 300.0, "next to the finger on the island")
+	cards.step_aside()
+	check(not cards.vertical and is_equal_approx(cards.position.y, GainCards.top()), "above the banner that just opened")
+	cards.pop(list, Vector2(640, 500), true)
+	check(is_equal_approx(cards.position.y, GainCards.top()), "in the title bar")
+	equal((cards.get_child(0).find_children("*", "Label", true, false)[0] as Label).text, "+25", "the picture names it in a row")
+	area.free()

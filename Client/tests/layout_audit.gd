@@ -49,6 +49,8 @@ static func flaws(root: Node, title: String) -> PackedStringArray:
 			continue
 		if not label.is_visible_in_tree() or label.text.is_empty():
 			continue
+		if label.get_theme_font_size("font_size") < UiKit.LEAST_FONT:
+			found.append("%s: '%s' is only %d px tall" % [title, label.text, label.get_theme_font_size("font_size")])
 		if label.autowrap_mode != TextServer.AUTOWRAP_OFF:
 			var word: String = _cut_word(label)
 			if not word.is_empty():

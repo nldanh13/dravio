@@ -22,7 +22,7 @@ const data = id => loadCatalog(id).data;
 const strings = JSON.parse(readFileSync(new URL('../data/strings.json', import.meta.url), 'utf8'));
 const source = name => JSON.parse(readFileSync(new URL('../../GameData/GCD-1.0/' + name, import.meta.url), 'utf8')).data;
 // Hai bậc đầu đã được duyệt với hình tạm; các bậc sau chờ duyệt.
-const EVOLUTION_TIERS = ['E1', 'E2'];
+const EVOLUTION_TIERS = ['E1', 'E2', 'E3'];
 const evolutions = source('evolutions.json').filter(e => EVOLUTION_TIERS.includes(e.tier)).sort((a, b) => EVOLUTION_TIERS.indexOf(a.tier) - EVOLUTION_TIERS.indexOf(b.tier)), dragons = data('dragons');
 const isP1 = row => row.feature === 'P1';
 const cost = o => Object.fromEntries(Object.entries(o ?? {}).filter(([, v]) => v > 0));
@@ -192,7 +192,8 @@ const catalog = {
       tiers: EVOLUTION_TIERS.map(tier => {
         const e = evolutions.find(e => e.tier === tier);
         return { hq: e.required_hq, level: e.required_level, age: ['juvenile', 'adult'].indexOf(e.required_age) + 1, skill: e.required_skill_level,
-          cost: Object.fromEntries(Object.entries(e.cost).filter(([, amount]) => amount > 0)), seconds: e.seconds };
+          cost: Object.fromEntries(Object.entries(e.cost).filter(([, amount]) => amount > 0)), seconds: e.seconds,
+          ...(e.items?.length && { items: Object.fromEntries(e.items.map(i => [i.id, i.qty])) }), ...(e.lineage_rule_id && { lineage: true }) };
       }),
       cap: evolutions[0].level_cap_bonus, attempts: source('evolution_rules.json').base_attempts,
       caps: progression.rarity_level_cap,
@@ -267,7 +268,7 @@ const catalog = {
     if (strings['ui.evo.name.' + e.id]?.[0] !== e.name_vi) throw Error('Name of ' + e.id);
     return {
       id: e.id, name: strings['ui.evo.name.' + e.id], species: e.species_id, tier, from: tier === 1 ? '' : e.from_id, branch: e.branch,
-      // Chỉ bậc đầu đòi tiềm năng. base là tiềm năng của loài, cho rồng không có bố mẹ.
+      // Bậc một và bậc ba đòi tiềm năng. base là tiềm năng của loài, cho rồng không có bố mẹ.
       ...(e.required_gene && { gene: e.required_gene.locus, least: e.required_gene.min,
         base: dragons.find(d => d.id === e.species_id).genome_baseline[genetics.potential_loci.indexOf(e.required_gene.locus)] }),
       gains: { hp: e.stat_bonus_pct.hp, atk: e.stat_bonus_pct.atk, def: e.stat_bonus_pct.def }, tint: look.palette.base, accent: look.palette.accent,
