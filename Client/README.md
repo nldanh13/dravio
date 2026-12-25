@@ -57,7 +57,7 @@ node Client/tools/check-toolchain.mjs                         # đúng phiên b�
 | `scripts/core` | Kết nối, mã hóa gói tin, phiên chơi, lưu lệnh đang chờ, ngôn ngữ, cài đặt, âm thanh |
 | `scripts/domain` | Đọc danh mục và tính phần hiển thị: hướng dẫn, nhiệm vụ, ô xây, ấp, lai, kỹ năng, trang bị, túi, thư, luật ra trận, đọc nhật ký trận |
 | `scripts/world` | Đảo 3D, camera, công trình, rồng, sân đấu và kẻ địch |
-| `assets/models` | 9 công trình, 30 loài rồng và chuyển động, sinh bằng `tools/build_models.gd`, không sửa tay |
+| `assets/models` | Công trình nhập từ `art/buildings` bằng `tools/import_buildings.gd`; 30 loài rồng và chuyển động sinh bằng `tools/build_models.gd`. Không sửa tay |
 | `scripts/ui` | Bộ khung giao diện, HUD và các màn hình |
 | `assets/icons` | Hình trứng, vật phẩm, trang bị, huy hiệu, dấu mùa, sinh bằng `tools/generate-icons.mjs`, không sửa tay |
 | `data` | `catalog.json`, `pve.json`, `research.json` và `world.json` sinh từ GameData bằng `tools/generate-catalog.mjs`, không sửa tay |
@@ -74,7 +74,7 @@ godot --headless --path Client -s res://tools/build_models.gd -- DRG_001 BLD_001
 
 Gen ngoại hình vẽ lên model lúc chơi: `scripts/world/gene_look.gd` và `shaders/dragon_genes.gdshader`. Model mang sẵn vùng màu ở alpha của màu đỉnh, chỗ trên thân ở UV, và hai xương `horns`, `tip` để kéo dài sừng và chót đuôi, hai xương `eyes`, `lids` để nhắm mắt.
 
-Model của họa sĩ: thả `DRG_xxx.glb` vào `art/dragons/`, `tools/import_dragon.gd` tự đổi thành model trong game. Quy ước ở [Nhập rồng 3D](../Docs/NHAP-RONG-3D.md).
+Model của họa sĩ: thả `DRG_xxx.glb` vào `art/dragons/`, `tools/import_dragon.gd` tự đổi thành model trong game. Quy ước ở [Nhập rồng 3D](../Docs/NHAP-RONG-3D.md). Công trình: các bước ở [Art brief](../Docs/ART-BRIEF-ALPHA.md#6-giao-tệp-và-duyệt).
 
 Rồng đứng đâu, làm gì trên đảo: `domain/mood_rules.gd` (dáng theo trạng thái máy chủ), `world/island_paths.gd` (đường đi, chỗ làm), `world/dragon_view.gd` (hành vi), `domain/kin_rules.gd` (ai là người nhà của ai), `domain/temper_rules.gd` (tính cách).
 
