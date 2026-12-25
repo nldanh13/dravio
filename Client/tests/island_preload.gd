@@ -27,6 +27,9 @@ func _ready() -> void:
 			push_error("Đảo đã đóng vẫn nạp " + key)
 			get_tree().quit(1)
 			return
+	if DisplayServer.get_name() != "headless" and not await _close_during_portraits():
+		get_tree().quit(1)
+		return
 	# Rời đảo giữa lượt nạp. Cho phép lấy nốt ảnh đang đọc trên luồng phụ.
 	island = _open_island()
 	await get_tree().create_timer(2.8).timeout
@@ -52,16 +55,46 @@ func _ready() -> void:
 
 	# Phiên mới phải nạp tiếp đến hết, kể cả khi không có GPU.
 	_open_island()
-	var first := Portraits.key(Session.state.dragons[0])
 	if not await _wait_until(func() -> bool: return _loaded(pending) == pending.size()):
 		push_error("Mở lại đảo chỉ nạp được %d/%d ảnh" % [_loaded(pending), pending.size()])
 		get_tree().quit(1)
 		return
-	if DisplayServer.get_name() != "headless" and (not is_instance_valid(Portraits._host) or not Portraits._host._cells.has(first)):
-		push_error("Thiếu chân dung rồng trên đảo")
-		get_tree().quit(1)
-		return
+	if DisplayServer.get_name() != "headless":
+		for dragon: DragonState in Session.state.dragons:
+			if not Portraits._host._cells.has(Portraits.key(dragon)):
+				push_error("Thiếu chân dung khi mở lại đảo " + dragon.species_id)
+				get_tree().quit(1)
+				return
 	get_tree().quit()
+
+
+## Mẫu có bảy chân dung khác nhau. Đang chụp tấm đầu thì đóng đảo,
+## nhưng một thẻ khác vẫn cần tấm cuối trong cùng hàng chờ.
+func _close_during_portraits() -> bool:
+	var island := _open_island()
+	var dragons := Session.state.dragons
+	var first := Portraits.key(dragons[0])
+	if not await _wait_until(func() -> bool: return is_instance_valid(Portraits._host) and Portraits._host._cells.has(first)):
+		push_error("Đảo không bắt đầu chụp chân dung")
+		return false
+	var host := Portraits._host
+	var last := Portraits.key(dragons[-1])
+	var keep := Portraits.image(dragons[-1], 100)
+	var dropped := Portraits.image(dragons[1], 100)
+	dropped.free()
+	island.queue_free()
+	Session.stop()
+	var done := await _wait_until(func() -> bool: return not host._busy)
+	var delivered := keep.texture is AtlasTexture and host._cells.has(last)
+	keep.free()
+	if not done or not delivered:
+		push_error("Thẻ còn mở mất chân dung khi đảo đóng")
+		return false
+	for i: int in range(1, dragons.size() - 1):
+		if host._cells.has(Portraits.key(dragons[i])):
+			push_error("Vẫn dựng chân dung không còn người xem " + dragons[i].species_id)
+			return false
+	return true
 
 
 func _loaded(paths: PackedStringArray) -> int:

@@ -9,6 +9,23 @@ const SIDE: int = 10
 ## Số rồng chụp sẵn khi vào đảo.
 const AHEAD: int = 20
 
+## Nhiều thẻ và đảo có thể cùng cần một ảnh. Thẻ vẫn được nhận ảnh
+## khi đảo đã đóng, kể cả khi đăng ký trong lúc camera đang chụp.
+class Request:
+	var dragon: DragonState
+	var cards: Array[WeakRef] = []
+	var prepare_if: Callable
+
+	func needed() -> bool:
+		if prepare_if.is_valid() and prepare_if.call():
+			return true
+		for ref: WeakRef in cards:
+			var card := ref.get_ref() as TextureRect
+			if card != null and not card.is_queued_for_deletion():
+				return true
+		return false
+
+
 static var _host: Portraits
 
 var _shot: SubViewport = SubViewport.new()
@@ -20,8 +37,7 @@ var _model: DragonModel
 var _cells: Dictionary[String, int] = {}
 ## Ảnh cắt đang được thẻ nào đó giữ thì ô ấy chưa dùng lại được.
 var _pictures: Dictionary[String, WeakRef] = {}
-var _waiting: Dictionary[String, DragonState] = {}
-var _wanted: Dictionary[String, Array] = {}
+var _waiting: Dictionary[String, Request] = {}
 var _busy: bool = false
 
 
@@ -34,10 +50,10 @@ static func image(dragon: DragonState, size: float) -> TextureRect:
 
 
 ## Chụp sẵn lúc rảnh để mở danh sách ra là thấy đúng ảnh ngay.
-static func prepare(dragons: Array[DragonState]) -> void:
+static func prepare(dragons: Array[DragonState], prepare_if: Callable) -> void:
 	if _is_ready():
 		for dragon: DragonState in dragons.slice(0, AHEAD):
-			_host._serve(dragon, null)
+			_host._serve(dragon, null, prepare_if)
 
 
 static func _is_ready() -> bool:
@@ -80,15 +96,18 @@ func _init() -> void:
 	_sheet.add_child(_stamp)
 
 
-func _serve(dragon: DragonState, node: TextureRect) -> void:
+func _serve(dragon: DragonState, node: TextureRect, prepare_if: Callable = Callable()) -> void:
 	var id: String = key(dragon)
 	if _cells.has(id) and not _waiting.has(id):
 		if node != null:
 			node.texture = _picture(id)
 		return
-	_waiting[id] = dragon
-	var nodes: Array = _wanted.get_or_add(id, [])
-	nodes.append(weakref(node) if node != null else null)
+	var request: Request = _waiting.get_or_add(id, Request.new())
+	request.dragon = dragon
+	if node != null:
+		request.cards.append(weakref(node))
+	else:
+		request.prepare_if = prepare_if
 	if not _busy:
 		_busy = true
 		_work.call_deferred()
@@ -97,19 +116,16 @@ func _serve(dragon: DragonState, node: TextureRect) -> void:
 func _work() -> void:
 	while not _waiting.is_empty():
 		var id: String = _waiting.keys()[0]
-		var nodes: Array = _wanted[id]
-		# Thẻ đã đóng trước khi tới lượt thì khỏi chụp.
-		var needed: bool = nodes.any(func(node: WeakRef) -> bool: return node == null or node.get_ref() != null)
-		var cell: int = _free_cell() if needed else -1
+		var request := _waiting[id]
+		var cell := _free_cell() if request.needed() else -1
 		if cell >= 0:
 			_cells[id] = cell
-			await _take(_waiting[id], cell)
-			var picture: AtlasTexture = _picture(id)
-			for node: WeakRef in _wanted[id]:
-				if node != null and node.get_ref() != null:
-					(node.get_ref() as TextureRect).texture = picture
+			await _take(request.dragon, cell)
+			for ref: WeakRef in request.cards:
+				var card := ref.get_ref() as TextureRect
+				if card != null and not card.is_queued_for_deletion():
+					card.texture = _picture(id)
 		_waiting.erase(id)
-		_wanted.erase(id)
 	_busy = false
 
 

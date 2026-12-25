@@ -226,7 +226,7 @@ func _can_preload() -> bool:
 
 func _prepare_portraits() -> void:
 	if _can_preload():
-		Portraits.prepare(Session.state.dragons)
+		Portraits.prepare(Session.state.dragons, _can_preload)
 
 
 func _warm_art() -> void:
