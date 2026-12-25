@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Tiếng bước chân và búa gõ trên đảo
+
+- Kéo camera lại gần thì nghe tiếng bước chân của người và rồng, tiếng thợ gõ búa, tiếng thủ lĩnh vuốt rồng, khớp với hoạt cảnh (D22.11, D22.12). Rồng nhỏ bước nhẹ, rồng cỡ lớn giậm nặng, họ rắn thì trườn sột soạt.
+- Camera lùi ra thì nhỏ dần rồi im; đang mở màn khác thì không phát. Cùng lúc chỉ nghe tối đa bốn con gần nhất, máy yếu hai con. Âm lượng theo thanh Hiệu ứng.
+- Sáu tiếng đều tổng hợp bằng mã trong `build-audio.mjs`, chưa được duyệt nghe.
+
 ## 25/12/2026 · Cảnh lai tạo quanh Tổ rồng
 
 - Bắt đầu lai thì bố mẹ tới trước Tổ rồng, cụng mũi (cao chênh nhau nhiều thì cúi chào), vòng sáng theo nguyên tố của hai con lan ra trên cỏ (AN12 §1). Một con đang bận thì chỉ có vòng sáng.

@@ -98,3 +98,12 @@ func test_a_yawn_is_not_cut_short() -> void:
 	view.gesture(&"yawn")
 	check(not view.can_be_petted(), "not while it yawns")
 	view.free()
+
+
+## Rời phiên chơi khi thủ lĩnh còn đang đi thì tới nơi không hỏi đảo đã đóng.
+func test_the_leader_may_outlive_the_session() -> void:
+	check(Session.state == null, "no island is open in this test")
+	var people: IslandPeople = IslandPeople.new(IslandPaths.new(), {} as Dictionary[String, DragonView])
+	people._look_over("b0", true)
+	people._stroll()
+	people.free()
