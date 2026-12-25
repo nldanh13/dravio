@@ -8515,6 +8515,54 @@
   "Có sẵn {n} để thu hoạch, phần còn lại làm đủ sau khoảng {t}.",
   "{n} ready to collect. The rest takes about {t}."
  ],
+ "ui.show.auto": [
+  "Để game tự chọn",
+  "Let the game choose"
+ ],
+ "ui.show.away": [
+  "Đang đi xa",
+  "Away"
+ ],
+ "ui.show.count": [
+  "Đang hiện trên đảo: {n}/{all} con",
+  "Shown on the island: {n}/{all}"
+ ],
+ "ui.show.full": [
+  "Đã đủ {n} con. Ẩn bớt một con trước.",
+  "All {n} {n|place is|places are} taken. Hide a dragon first."
+ ],
+ "ui.show.hide_one": [
+  "Ẩn khỏi đảo",
+  "Hide from the island"
+ ],
+ "ui.show.limit": [
+  "Mức chất lượng đang dùng hiện tối đa {n} con cùng lúc.",
+  "Your graphics quality shows up to {n} {n|dragon|dragons} at once."
+ ],
+ "ui.show.note": [
+  "Chạm để hiện hoặc ẩn từng con. Rồng bị ẩn vẫn lớn, vẫn đói và vẫn làm việc như thường.",
+  "Tap a dragon to show or hide it. Hidden dragons still grow, get hungry and work as usual."
+ ],
+ "ui.show.off": [
+  "đang ẩn",
+  "hidden"
+ ],
+ "ui.show.on": [
+  "đang hiện trên đảo",
+  "shown on the island"
+ ],
+ "ui.show.open": [
+  "Chọn rồng",
+  "Choose"
+ ],
+ "ui.show.show_one": [
+  "Hiện trên đảo",
+  "Show on the island"
+ ],
+ "ui.show.title": [
+  "Rồng trên đảo",
+  "Dragons on the island"
+ ],
  "ui.skill_set.empty": [
   "Chưa lưu",
   "Not saved"

@@ -31,6 +31,8 @@ var _nursery: NestScenes = NestScenes.new(_paths, _dragons)
 var _signs: DragonSigns = DragonSigns.new(_dragons)
 var _cocoons: Cocoons = Cocoons.new(_dragons)
 var _needs: HerdNeeds
+## Lựa chọn và trần của [HerdShow] lúc dựng đàn gần nhất.
+var _show_stamp: String = ""
 var _guest: StoryGuest = StoryGuest.new(_paths, _people)
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
@@ -133,6 +135,8 @@ func _ready() -> void:
 	_objects.add_child(_nursery)
 	_objects.add_child(_guest)
 	_nursery.egg_changed.connect(_refresh_buildings)
+	Router.changed.connect(_follow_choice)
+	Settings.changed.connect(_follow_choice)
 	_needs = HerdNeeds.new(_camera, _dragons)
 	add_child(_needs)
 	add_child(NearSounds.new(_camera, _dragons, _people))
@@ -140,6 +144,7 @@ func _ready() -> void:
 	Router.setup(_screens)
 	Router.register("build", _make_build_screen)
 	Router.register("dragons", DragonListScreen.new)
+	Router.register("herd_show", HerdShowScreen.new)
 	Router.register("quests", _make_quest_screen)
 	Router.register("story", _make_story_screen)
 	Router.register("progress", _make_progress_screen)
@@ -395,13 +400,21 @@ func _on_bubble_due() -> void:
 	_hud.refresh_goal(Session.state)
 
 
+## Người chơi vừa đổi con nào hiện trên đảo, hoặc đổi mức chất lượng nên trần số con khác đi.
+func _follow_choice() -> void:
+	if _show_stamp != HerdShow.stamp() and Session.state != null:
+		_sync_dragons(Session.state)
+
+
 func _sync_dragons(state: IslandState) -> void:
+	_show_stamp = HerdShow.stamp()
+	var shown: PackedStringArray = HerdShow.shown(state)
 	var moved: bool = _paths.refresh(state)
 	if moved:
 		for id: String in _dragons:
 			_dragons[id].reroute()
 	for id: String in _dragons.keys():
-		if state.dragon(id) == null or ExpeditionRules.is_away(state.dragon(id)):
+		if state.dragon(id) == null or ExpeditionRules.is_away(state.dragon(id)) or not shown.has(id):
 			_dragons[id].queue_free()
 			_dragons.erase(id)
 	var nest: BuildingState = state.building_of_type(IslandState.NEST)
@@ -417,8 +430,8 @@ func _sync_dragons(state: IslandState) -> void:
 	var circles: Dictionary[String, PackedStringArray] = KinRules.circles(state)
 	for i: int in state.dragons.size():
 		var dragon: DragonState = state.dragons[i]
-		# Rồng đi xa thì không còn trên đảo.
-		if ExpeditionRules.is_away(dragon):
+		# Rồng đi xa thì không còn trên đảo; rồng được ẩn vẫn sống bình thường, chỉ không vẽ.
+		if ExpeditionRules.is_away(dragon) or not shown.has(dragon.id):
 			continue
 		var mood: MoodRules.Mood = MoodRules.of(dragon, Session.server_now()) if state.account.tutorial_done else MoodRules.Mood.FREE
 		var job: String = dragon.task.building_id if state.account.tutorial_done and MoodRules.is_posted(dragon) else ""
