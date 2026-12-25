@@ -106,6 +106,8 @@ func test_a_yawn_is_not_cut_short() -> void:
 func test_the_leader_may_outlive_the_session() -> void:
 	check(Session.state == null, "no island is open in this test")
 	var people: IslandPeople = IslandPeople.new(IslandPaths.new(), {} as Dictionary[String, DragonView])
+	var rest: Timer = people._rest
 	people._look_over("b0", true)
 	people._stroll()
 	people.free()
+	check(not is_instance_valid(rest), "free the timer even before the people enter the tree")

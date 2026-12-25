@@ -52,6 +52,11 @@ jobs:
         run: |
           dotnet build Backend/IslandServer -c Release
           npm ci --prefix Backend/Realtime
+      - name: Kiểm tra mạng, mở lại đảo và giao diện P1 khi tắt các tính năng mở rộng
+        run: |
+          node Client/tools/check-live.mjs --p1
+          node Client/tools/check-live.mjs --p1 --rough
+          node Client/tools/check-live.mjs --p1 --ui
       - name: Chơi hướng dẫn qua mạng với IslandServer thật
         run: node Client/tools/check-live.mjs
       - name: Mở màn và bấm nút ngẫu nhiên trên các đảo do bot máy chủ tạo ra

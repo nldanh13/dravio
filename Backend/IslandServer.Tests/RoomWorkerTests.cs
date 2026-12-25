@@ -45,6 +45,9 @@ internal static class RoomWorkerTests
         return replies.ToArray();
     }
 
+    internal static IslandReply ReadP1(string directory) =>
+        ExchangeProfile(directory, 0, true, Frame(new IslandRequest())).Single();
+
     internal static void Run(string root)
     {
         var directory = Path.Combine(root, "room");
@@ -75,20 +78,6 @@ internal static class RoomWorkerTests
         var resumed = Exchange(directory, 0, read).Single();
         Require(resumed.Sequence == intro.Sequence && resumed.State.Account.Uid == intro.Uid,
             "EOF did not release the original island");
-        var oldFlights = Environment.GetEnvironmentVariable("DRAVIO_EXPEDITIONS");
-        var oldCore = Environment.GetEnvironmentVariable("DRAVIO_SURVIVAL");
-        try
-        {
-            Environment.SetEnvironmentVariable("DRAVIO_EXPEDITIONS", "1");
-            Environment.SetEnvironmentVariable("DRAVIO_SURVIVAL", "1");
-            var p1 = ExchangeProfile(Path.Combine(root, "room-p1"), 0, true, read).Single();
-            Require(!p1.State.Core.Enabled && !p1.State.World.Enabled, "P1 room inherited trial features");
-        }
-        finally
-        {
-            Environment.SetEnvironmentVariable("DRAVIO_EXPEDITIONS", oldFlights);
-            Environment.SetEnvironmentVariable("DRAVIO_SURVIVAL", oldCore);
-        }
         Console.WriteLine("PASS room framing, mandatory read, lease, atomic rejection, retry and EOF");
     }
 }

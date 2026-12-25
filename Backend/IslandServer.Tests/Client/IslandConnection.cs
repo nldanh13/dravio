@@ -58,7 +58,13 @@ namespace Dravio.UI.Navigation
         public void Disconnect() => _room?.Disconnect();
 
         public static bool IsP1(IslandReply reply) => reply?.State != null &&
-            !reply.State.World.Enabled && !reply.State.Core.Enabled;
+            !reply.State.World.Enabled && !reply.State.Core.Enabled && !reply.State.Research.Enabled &&
+            !reply.State.Decor.Enabled && !reply.State.Genome.Enabled && !reply.State.StoryEnabled &&
+            !reply.State.Evolution.Enabled && !reply.State.Evolution.SecondEnabled && !reply.State.AchievementsEnabled &&
+            !reply.State.EventsEnabled && !reply.State.Forge.Enabled && !reply.State.ScrollsEnabled &&
+            !reply.State.MoreWeekly && !reply.State.Festival.Enabled && !reply.State.Layouts.Enabled &&
+            !reply.State.Mastery.Enabled && !reply.State.StatusesEnabled && !reply.State.History.Enabled &&
+            !reply.State.SkillSets.Enabled && !reply.State.Memories.Enabled;
 
         public static IslandConnection ForRealm(string url, string token, string socialUrl)
         {

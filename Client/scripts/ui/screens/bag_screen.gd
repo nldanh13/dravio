@@ -55,7 +55,8 @@ func _render(state: IslandState) -> void:
 	if scrolls.is_empty():
 		_in_scrolls = false
 	var shown: Array[Catalog.Item] = scrolls if _in_scrolls else others
-	if _picked.is_empty() or state.item_count(_picked) == 0 or not items.has(Catalog.p1().item(_picked)):
+	# Khi xóa từ khóa, các cuộn vẫn có trong túi nhưng đã nằm sau ô nhóm.
+	if _picked.is_empty() or not shown.has(Catalog.p1().item(_picked)):
 		_picked = shown[0].id if not shown.is_empty() else ""
 	if _fresh.erase(_picked):
 		SeenItems.mark(state, _picked)
@@ -210,7 +211,7 @@ func _detail(side: VBoxContainer, state: IslandState, item: Catalog.Item) -> voi
 			var nobody: bool = BagRules.growing(state).is_empty()
 			if nobody:
 				side.add_child(UiKit.paragraph(I18n.t("ui.bag.reason.no_young"), "SoftLabel"))
-			var grow: Button = UiKit.button(I18n.t("ui.bag.use_on_dragon"), open_dialog.bind(_draw_catalyst.bind(item)), "PrimaryButton")
+			var grow: Button = UiKit.button(I18n.t("ui.bag.use_on_dragon"), _open_catalyst.bind(item), "PrimaryButton")
 			grow.disabled = nobody
 			side.add_child(grow)
 		"skill.learn", "skill.upgrade":
@@ -247,10 +248,15 @@ func _choose_dragon(tab: String, item_id: String) -> void:
 # ── Tăng tốc ────────────────────────────────────────────────────────────────
 
 func _open_speedup(item: Catalog.Item, job: JobState = null) -> void:
+	var now: int = Session.server_now()
 	if job == null:
-		job = BagRules.speedup_targets(Session.state, Session.server_now())[0]
+		var targets: Array[JobState] = BagRules.speedup_targets(Session.state, now)
+		if targets.is_empty():
+			render()
+			return
+		job = targets[0]
 	_job = job.id
-	_quantity = BagRules.enough(item, job, Session.state, Session.server_now())
+	_quantity = BagRules.enough(item, job, Session.state, now)
 	open_dialog(_draw_speedup.bind(item))
 
 
@@ -258,13 +264,15 @@ func _draw_speedup(column: VBoxContainer, item: Catalog.Item) -> void:
 	var state: IslandState = Session.state
 	var now: int = Session.server_now()
 	var targets: Array[JobState] = BagRules.speedup_targets(state, now)
-	if targets.is_empty() or state.item_count(item.id) == 0:
-		close_dialog.call_deferred()
-		return
-	var job: JobState = targets[0]
+	# Việc cũ có thể đã xong. Không chuyển số vật phẩm đã chọn sang việc khác.
+	var job: JobState = null
 	for target: JobState in targets:
 		if target.id == _job:
 			job = target
+			break
+	if job == null or state.item_count(item.id) == 0:
+		close_dialog.call_deferred()
+		return
 	var most: int = mini(999, state.item_count(item.id))
 	_quantity = clampi(_quantity, 1, most)
 	column.add_child(UiKit.label(I18n.name_of(item.name), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
@@ -283,16 +291,23 @@ func _draw_speedup(column: VBoxContainer, item: Catalog.Item) -> void:
 	column.add_child(dialog_actions(I18n.t("ui.bag.use"), Session.send.bind(BagRules.USE, item.id, BagRules.use_payload(item, _quantity, job))))
 
 
-## Xúc tác tăng trưởng dùng mỗi lần một cái cho một rồng đang lớn.
+## Chỉ chọn mặc định lúc mở hộp. Khi đồng bộ đảo, thứ tự rồng có thể thay đổi.
+func _open_catalyst(item: Catalog.Item) -> void:
+	var herd: Array[DragonState] = BagRules.growing(Session.state)
+	if herd.is_empty():
+		render()
+		return
+	if not herd.has(Session.state.dragon(_young)):
+		_young = herd[0].id
+	open_dialog(_draw_catalyst.bind(item))
+
+
 func _draw_catalyst(column: VBoxContainer, item: Catalog.Item) -> void:
 	var herd: Array[DragonState] = BagRules.growing(Session.state)
-	if herd.is_empty() or Session.state.item_count(item.id) == 0:
+	var young: DragonState = Session.state.dragon(_young)
+	if not herd.has(young) or Session.state.item_count(item.id) == 0:
 		close_dialog.call_deferred()
 		return
-	var young: DragonState = herd[0]
-	for dragon: DragonState in herd:
-		if dragon.id == _young:
-			young = dragon
 	column.add_child(UiKit.label(I18n.name_of(item.name), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	var list: VBoxContainer = UiKit.column(10)
 	for dragon: DragonState in herd:

@@ -18,6 +18,19 @@ func _ready() -> void:
 		PendingStore.new().clear()
 		Session.start(config)
 		await _until_online()
+		if _failed:
+			Session.stop()
+			get_tree().quit(1)
+			return
+		var p1: bool = OS.get_cmdline_user_args().has("p1")
+		if p1:
+			var state: IslandState = Session.state
+			_check(not (state.research.enabled or state.world.enabled or state.core.enabled
+				or state.decor_enabled or state.genome_enabled or state.story_enabled
+				or state.evolution_enabled or state.second_forms_enabled or state.achievements_enabled
+				or state.events_enabled or state.forge_enabled or state.scrolls_enabled
+				or state.more_weekly or state.festival.enabled or state.layouts_enabled or state.mastery_enabled
+				or state.statuses_enabled or state.history_enabled or state.skill_sets_enabled or state.memories_enabled), "P1 has no optional features")
 		if OS.get_cmdline_user_args().has("return"):
 			_check_return()
 		elif OS.get_cmdline_user_args().has("rough"):
@@ -28,6 +41,11 @@ func _ready() -> void:
 			await _grow()
 		else:
 			await _play()
+		if p1 and not _failed:
+			# Kiểm tra cả dữ liệu rồng sau khi nở và khi mở lại, kể cả khi chỉ lộ một gen.
+			for dragon: DragonState in Session.state.dragons:
+				for gene: String in TemperRules.GENES:
+					_check(not dragon.known_genes.has(gene), "P1 dragon has no " + gene + " gene")
 	Session.stop()
 	get_tree().quit(1 if _failed else 0)
 
@@ -50,7 +68,6 @@ func _play() -> void:
 	_check(Session.state.dragons.size() == 1, "One dragon after the tutorial")
 	await _build_and_claim()
 	await _stale_revision()
-	await _lost_reply()
 
 
 ## Đảo đổi đúng lúc bấm thì client tự gửi lại một lần, nên câu từ chối là lý do thật chứ không phải "dữ liệu đã cập nhật".
@@ -80,24 +97,49 @@ func _build_and_claim() -> void:
 	await _command(BuildRules.BUILD, "", BuildRules.build_payload(lumber, cell))
 	_check(Session.state.buildings.size() + Session.state.jobs.size() > before, "Building was placed")
 	for tab: String in ["main", "daily"]:
-		for quest: Catalog.Quest in QuestRules.visible(tab, Session.state):
-			if QuestRules.status(quest, Session.state) == QuestRules.Status.CLAIMABLE:
-				await _command(QuestRules.CLAIM, quest.id, QuestRules.payload(quest, Session.state.quests))
-				_check(QuestRules.status(quest, Session.state) == QuestRules.Status.CLAIMED, "Claimed " + quest.id)
-				return
-	_fail("No quest was claimable after the tutorial")
+		for quest: Catalog.Quest in QuestRules.claimable(tab, Session.state):
+			for reward: Reward in quest.rewards:
+				if reward.kind == Reward.Kind.RESOURCE and reward.id == "gold" and reward.qty > 0:
+					await _claim_with_lost_reply(quest, reward.qty)
+					return
+	_fail("No quest with gold was claimable after the tutorial")
 
 
-## Gửi lệnh rồi cắt kênh trước khi biên nhận về. Client phải tự nối lại và lệnh chỉ được tính một lần.
-func _lost_reply() -> void:
-	var dragon: DragonState = Session.state.dragons[0]
+## Lệnh bị từ chối cũng tăng số thứ tự. Phải đối chiếu cả biên nhận và vàng thực nhận.
+func _claim_with_lost_reply(quest: Catalog.Quest, gold: int) -> void:
+	_rejected = ""
 	var sequence: int = Session._sequence
-	_check(Session.send("UI_dragon_profile_feed", dragon.id), "Feed was sent")
-	await get_tree().process_frame
+	var before: int = Session.state.balance("gold")
+	var uid: String = Session.state.account.uid
+	var key: String = QuestRules.claim_key(quest, Session.state.quests)
+	var receipts: Array[CommandReceipt] = []
+	var collect: Callable = func(receipt: CommandReceipt) -> void: receipts.append(receipt)
+	if not Session.send(QuestRules.CLAIM, quest.id, QuestRules.payload(quest, Session.state.quests)):
+		_fail("Could not send claim " + key)
+		return
+	var request_id: String = Session._write.id
+	# Máy chủ đã xử lý xong, nhưng không đưa phản hồi đầu tiên cho Session.
+	# Ngắt trước khi đọc gói tin có thể chỉ thử gửi lại lệnh chưa tới máy chủ.
+	Session._socket.replied.disconnect(Session._on_replied)
+	var dropped: IslandReply = await Session._socket.replied
+	Session._socket.replied.connect(Session._on_replied)
+	if dropped.receipt == null or not dropped.receipt.accepted or dropped.receipt.request_id != request_id:
+		_fail("Expected an accepted claim before dropping the first reply")
+		return
+	Session.receipt_received.connect(collect)
 	Session._socket.close()
-	while not _failed and (Session.link != Session.Link.ONLINE or Session.is_busy()):
-		await get_tree().process_frame
-	_check(Session._sequence == sequence + 1, "The interrupted command ran exactly once")
+	_check(Session.link != Session.Link.ONLINE and FileAccess.file_exists(PendingStore.PATH), "Disconnected with a pending claim")
+	await _until_online()
+	Session.receipt_received.disconnect(collect)
+	if _failed:
+		return
+	_check(_rejected.is_empty(), "Interrupted claim accepted " + _rejected)
+	_check(Session.state.account.uid == uid and dropped.sequence == sequence + 1
+		and Session._sequence == dropped.sequence, "Same island and one new sequence")
+	_check(receipts.size() == 1 and receipts[0].request_id == request_id and receipts[0].quest_claim_key == key
+		and not receipts[0].pending and receipts[0].settled_at == dropped.receipt.settled_at, "One final receipt for " + key)
+	_check(Session.state.quests.claimed.has(key), "Claimed " + key)
+	_check(Session.state.balance("gold") == before + gold, "Received exactly %d gold once" % gold)
 	_check(not FileAccess.file_exists(PendingStore.PATH), "Nothing is left pending")
 
 
@@ -106,6 +148,12 @@ func _rough() -> void:
 	var id: String = Session.state.dragons[0].id
 	var first: int = Session._sequence
 	var slowest: int = 0
+	var uid := Session.state.account.uid
+	var losses: Array[String] = []
+	var remember := func(link: int, code: String) -> void:
+		if link == Session.Link.RECONNECTING:
+			losses.append(code)
+	Session.link_changed.connect(remember)
 	const TIMES: int = 12
 	for i: int in TIMES:
 		var before: int = Time.get_ticks_msec()
@@ -116,9 +164,14 @@ func _rough() -> void:
 				_fail("The player has to reconnect by hand: " + Session.link_code)
 			await get_tree().process_frame
 		if _failed:
-			return
+			break
 		slowest = maxi(slowest, Time.get_ticks_msec() - before)
 		_check(Session.state.dragon(id).nickname == wanted, "Name %d arrived" % i)
+	Session.link_changed.disconnect(remember)
+	if _failed:
+		return
+	_check(not losses.is_empty(), "Rough pass actually lost the connection")
+	_check(Session.state.account.uid == uid and not FileAccess.file_exists(PendingStore.PATH), "Same island and no pending write after reconnect")
 	_check(Session._sequence == first + TIMES, "Every command ran exactly once")
 	print("Slowest command: %.1f s" % (slowest / 1000.0))
 
@@ -247,7 +300,7 @@ func _command(endpoint: String, target: String, payload: String) -> void:
 
 
 func _until_online() -> void:
-	while not _failed and Session.link != Session.Link.ONLINE:
+	while not _failed and (Session.link != Session.Link.ONLINE or Session.is_busy()):
 		if Session.link == Session.Link.BLOCKED:
 			_fail("Blocked: " + Session.link_code)
 			return
