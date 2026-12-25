@@ -31,6 +31,7 @@ var _nursery: NestScenes = NestScenes.new(_paths, _dragons)
 var _signs: DragonSigns = DragonSigns.new(_dragons)
 var _cocoons: Cocoons = Cocoons.new(_dragons)
 var _needs: HerdNeeds
+var _flights: TripFlights = TripFlights.new(_dragons)
 ## Lựa chọn và trần của [HerdShow] lúc dựng đàn gần nhất.
 var _show_stamp: String = ""
 var _guest: StoryGuest = StoryGuest.new(_paths, _people)
@@ -133,6 +134,7 @@ func _ready() -> void:
 	_objects.add_child(_wild)
 	_objects.add_child(_people)
 	_objects.add_child(_nursery)
+	_objects.add_child(_flights)
 	_objects.add_child(_guest)
 	_nursery.egg_changed.connect(_refresh_buildings)
 	Router.changed.connect(_follow_choice)
@@ -226,7 +228,10 @@ func _on_state(state: IslandState) -> void:
 	_light.light(state)
 	_find_next_site()
 	_check_site()
+	if _previous != null:
+		_flights.note(_previous, state)
 	_sync_dragons(state)
+	_flights.play()
 	_hud.refresh(state)
 	UiKit.when_released(self, _refresh_card)
 	_sync_tutorial(state)
