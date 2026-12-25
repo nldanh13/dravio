@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting, Deeper, Studying, Remembering, Packing, Reminiscing, Deepest;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting, Deeper, Studying, Remembering, Packing, Reminiscing, Deepest, Gifting;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: Studying, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting, secondForms: Deeper, history: Remembering, skillSets: Packing, memories: Reminiscing, thirdForms: Deepest);
+            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: Studying, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting, secondForms: Deeper, history: Remembering, skillSets: Packing, memories: Reminiscing, thirdForms: Deepest, formRewards: Gifting);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -101,6 +101,7 @@ internal static class WorkforceTests
         Evolve(Path.Combine(root, "Tiến hóa"));
         EvolveAgain(Path.Combine(root, "Tiến hóa bậc 2"));
         EvolveThird(Path.Combine(root, "Tiến hóa bậc 3"));
+        EvolveGifts(Path.Combine(root, "Quà tiến hóa"));
         Remembered(Path.Combine(root, "Lịch sử"));
         Packed(Path.Combine(root, "Bộ kỹ năng"));
         Reminded(Path.Combine(root, "Kỷ niệm"));
@@ -2505,6 +2506,54 @@ internal static class WorkforceTests
         p.S.Evolution.ThirdEnabled = true;
         Require(Has(DailyScale.With(p.S, stages.Get("PVE_016"))), "again tomorrow");
         Console.WriteLine("PASS third evolutions");
+    }
+
+    /// <summary>The gift for a form this island never had: once per form, and one more for the first form of a tier.</summary>
+    static void EvolveGifts(string directory)
+    {
+        using var p = new Player(directory, Start) { Gifting = true };
+        p.Reopen();
+        Require(!p.S.Evolution.RewardsEnabled, "nothing opens without evolution");
+        p.Evolving = true;
+        p.Reopen();
+        Prepare(p.S, Start);
+        p.S.Feeding.Enabled = false;
+        p.S.Account.HqLevel = 15;
+        byte[] view = IslandSnapshotCodec.EncodeView(p.S);
+        Require(view[4] == 43 && Save(p.S)[4] < 43 && IslandSnapshotCodec.DecodeView(view).Evolution.RewardsEnabled, "told to the player, never saved");
+        var ways = Evolution.Nodes.Where(n => n.SpeciesId == p.S.Dragon("a").SpeciesId && n.Tier == 1).ToArray();
+        string Bag() => $"{p.S.Inventory.GetValueOrDefault("ITM_006")}/{p.S.Inventory.GetValueOrDefault("ITM_007")}";
+        long Xp(DragonState d) => d.Exp + Enumerable.Range(1, d.Level - 1).Sum(level => (long)Math.Floor(100 * Math.Pow(level, 1.35)));
+        // Everything a dragon needs, then the whole evolution. Returns what it learned.
+        long Evolve(string id, EvolutionNode node)
+        {
+            var d = p.S.Dragon(id);
+            // At the level cap of a common dragon: only the new form lets it learn again.
+            (d.SpeciesId, d.Rarity, d.Level, d.Exp, d.NextXp, d.Age, d.Form) = (node.SpeciesId, "Common", 30, 0, null, AgeStage.Adult, node.From);
+            for (int i = 0; i < d.Inheritance?.Potential.Length; i++) d.Inheritance.Potential[i] = 6;
+            foreach (string res in new[] { "food", "gold", "crystal" }) p.S.Balances[res] = 50000;
+            long before = Xp(d);
+            p.Send(Evolution.StartEndpoint, id, "node=" + node.Id);
+            p.At(p.S.Evolution.EndAt);
+            p.Send(Evolution.ClaimEndpoint, id);
+            Require(p.S.Dragon(id).Form == node.Id, "a new form");
+            return Xp(p.S.Dragon(id)) - before;
+        }
+        var fits = ways.Where(n => Genome.Of(p.S.Dragon("a"), n.Locus) >= n.Least).ToArray();
+        long got = Evolve("a", fits[0]);
+        Require(got == 1000 && Bag() == "2/1", $"a form and a tier: {got} {Bag()}");
+        Require(p.Reply.Receipt.DragonXp["a"] == 1000 && p.Reply.Receipt.ItemDelta["ITM_006"] == 2, "the receipt says so");
+        p.Reopen();
+        p.S.Feeding.Enabled = false;
+        got = Evolve("b", fits[0]);
+        Require(got == 0 && Bag() == "2/1", $"once, also for another dragon: {got} {Bag()}");
+        var other = Evolution.Nodes.First(n => n.Tier == 1 && n.SpeciesId != fits[0].SpeciesId && n.Least <= 0 || n.Tier == 1 && n.Id != fits[0].Id && Genome.Of(new DragonState { Id = "b", SpeciesId = n.SpeciesId, Rarity = "Common" }, n.Locus) >= n.Least);
+        got = Evolve("b", other);
+        Require(got == 1000 && Bag() == "4/1", $"another form, the same tier: {got} {Bag()}");
+        p.Gifting = false;
+        p.Reopen();
+        Require(!p.S.Evolution.RewardsEnabled && Bag() == "4/1", "switched off, nothing is taken back");
+        Console.WriteLine("PASS evolution gifts");
     }
 
     /// <summary>One jump over four days gives the same island as looking in every few minutes.</summary>

@@ -55,6 +55,7 @@ internal sealed class ProcessLink : ILink
         start.Environment["DRAVIO_EVOLUTION"] = "1";
         start.Environment["DRAVIO_EVOLUTION_E2"] = "1";
         start.Environment["DRAVIO_EVOLUTION_E3"] = "1";
+        start.Environment["DRAVIO_EVOLUTION_REWARDS"] = "1";
         _process = Process.Start(start);
     }
 

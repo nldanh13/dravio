@@ -148,7 +148,8 @@ func _check_evolution() -> void:
 	_check_screen(DragonScreen.new(), args)
 	dragon.form = EvolutionRules.following(node.id).id
 	_check_screen(DragonScreen.new(), args)
-	# Bậc ba: thiếu huyết thống và Vảy cổ, rồi đủ, rồi đã xong.
+	# Bậc ba: thiếu huyết thống và Vảy cổ, rồi đủ, rồi đã xong. Có quà cho hình mới.
+	state.form_gifts_enabled = true
 	state.third_forms_enabled = true
 	_check_screen(DragonScreen.new(), args)
 	state.heirs[dragon.id] = true
@@ -156,6 +157,7 @@ func _check_evolution() -> void:
 	_check_screen(DragonScreen.new(), args)
 	dragon.form = EvolutionRules.following(dragon.form).id
 	_check_screen(DragonScreen.new(), args)
+	state.form_gifts_enabled = false
 	state.third_forms_enabled = false
 	state.second_forms_enabled = false
 	dragon.form = ""

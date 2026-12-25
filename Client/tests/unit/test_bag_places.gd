@@ -108,7 +108,7 @@ func test_new_buildings_are_marked_once() -> void:
 
 static func _place(item_id: String, state: IslandState) -> String:
 	var item: Catalog.Item = Catalog.p1().item(item_id)
-	var place: BagRules.Place = BagRules.place(item.sources[0], item, state)
+	var place: BagRules.Place = BagRules.place(BagRules.sources(item, state)[0], item, state)
 	return "%s/%s" % [place.screen, place.args.values()[0]] if place != null else ""
 
 
