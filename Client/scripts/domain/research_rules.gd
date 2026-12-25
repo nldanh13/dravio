@@ -134,6 +134,9 @@ static func plan_for(tech: ResearchCatalog.Tech, state: IslandState) -> Plan:
 	var plan: Plan = Plan.new()
 	plan.level = state.research.level_of(tech.id) + 1
 	if not is_open(tech, state):
+		# Đã xong từ trước rồi máy chủ mới tắt tính năng của nó.
+		if plan.level > tech.levels.size():
+			plan.level = 0
 		plan.block = I18n.t("ui.research.needs_map" if tech.playable else "ui.research.later_note")
 		return plan
 	var list: Array[ResearchState.Slot] = slots(state)

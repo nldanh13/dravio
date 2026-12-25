@@ -991,6 +991,9 @@ internal static class WorkforceTests
         Require(p.S.Balance("food") == food - price, "paid once");
         Study("c", "build", "BUSY");
         Study("a", "horn"); // each dragon has its own study
+        Study("b", "horn");
+        p.Send(DragonHerd.ReleaseEndpoint, "b"); // the study goes with the dragon; it used to stay and break the save
+        Require(p.S.Genome.Studies.Count == 2 && p.S.AnyDragon("b") == null, "nobody studies a dragon that has left");
         p.At(p.Now + 599);
         Require(!c.KnownGenes.ContainsKey("production"), "not yet");
         p.Genetics = false;

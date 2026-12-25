@@ -75,7 +75,7 @@ func _entry(id: String, icon: Control, title: String, note: Label) -> Button:
 	var words: VBoxContainer = UiKit.column(2)
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	words.add_child(UiKit.paragraph(title, "HeadingLabel", 100))
+	words.add_child(UiKit.paragraph(title, "HeadingLabel", 130 * Settings.text_scale))
 	if note != null:
 		words.add_child(UiKit.trimmed(note))
 	line.add_child(words)

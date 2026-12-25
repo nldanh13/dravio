@@ -72,7 +72,7 @@ func _slot_cell(dragon: DragonState, state: IslandState, slot: String) -> Contro
 		caption = "+%d" % worn.enhance
 	else:
 		content.add_child(Glyph.new("plus", Palette.WOOD, 44))
-	content.add_child(UiKit.label(caption, "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	content.add_child(UiKit.centred(caption, "NumberLabel"))
 	var node: Button = UiKit.cell(content, _pick_slot.bind(slot), slot == _slot, 8)
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return node
@@ -96,7 +96,9 @@ func _card(dragon: DragonState, state: IslandState, item: GearState, chosen: boo
 	elif not item.dragon_id.is_empty():
 		note = Lineage.name_of(state, item.dragon_id)
 	if ForgeRules.make_of(state, item.id) == null or not item.dragon_id.is_empty():
-		line.add_child(UiKit.label(note, "SoftLabel"))
+		var info: Label = UiKit.label(note, "SoftLabel")
+		# Tên rồng do người chơi đặt có thể rất dài.
+		line.add_child(info if item.dragon_id.is_empty() or item.dragon_id == dragon.id else UiKit.trimmed(info, 110))
 	var node: Button = UiKit.cell(line, _pick.bind(item.id), chosen, 10)
 	node.accessibility_name = "%s +%d, %s" % [I18n.name_of(def.name), item.enhance, note]
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -137,7 +139,7 @@ func _detail(side: VBoxContainer, dragon: DragonState, state: IslandState, item:
 		var other: Catalog.Gear = Catalog.p1().gear(worn.def_id)
 		info.add_child(UiKit.label("%s: %s" % [I18n.t("ui.gear.worn_here"), stat_text(other, worn.enhance)], "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	elif not item.dragon_id.is_empty() and item.dragon_id != dragon.id:
-		info.add_child(UiKit.label(I18n.t("ui.gear.worn_by", {"name": Lineage.name_of(state, item.dragon_id)}), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
+		info.add_child(UiKit.centred(I18n.t("ui.gear.worn_by", {"name": Lineage.name_of(state, item.dragon_id)}), "SoftLabel"))
 	side.add_child(_window.keep_scroll("gear_detail", info))
 	var here: bool = item.dragon_id == dragon.id
 	var block: String = "" if here else GearRules.equip_block(dragon, def)

@@ -276,7 +276,7 @@ func _refund(item: RefundRecord) -> Control:
 	var info: VBoxContainer = UiKit.column(2)
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.add_child(UiKit.trimmed(UiKit.label(HistoryRules.title(item), "HeadingLabel")))
+	info.add_child(UiKit.paragraph(HistoryRules.title(item), "HeadingLabel"))
 	info.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.history.ago", {"t": I18n.ago(Session.server_now() - item.at)}), "SoftLabel")))
 	line.add_child(info)
 	line.add_child(UiKit.amounts(item.amounts))

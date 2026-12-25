@@ -108,10 +108,9 @@ func _nest(job: JobState, first: bool, icon: float) -> Control:
 		var ghost: Glyph = Glyph.new("egg", Palette.PLANK, icon - 12.0)
 		ghost.modulate.a = 0.6
 		line.add_child(ghost)
-		var empty: Label = UiKit.label(I18n.t("ui.hatch.slot_empty"), "SoftLabel")
-		if icon < 76.0:
-			UiKit.trimmed(empty).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		line.add_child(empty)
+		# Nhiều ổ thì mỗi ổ hẹp: chữ xuống dòng thay vì cụt.
+		var words: String = I18n.t("ui.hatch.slot_empty")
+		line.add_child(UiKit.label(words, "SoftLabel") if icon >= 76.0 else UiKit.small_caption(words))
 	else:
 		var egg: Control = UiKit.egg(job.species_id, icon)
 		line.add_child(egg)

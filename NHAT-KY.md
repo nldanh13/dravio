@@ -13,6 +13,16 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Thả rồng đang được nghiên cứu gen
+
+- Sửa lỗi máy chủ: thả một con rồng đang được nghiên cứu gen thì máy chủ báo lỗi và không lưu được đảo. Nay việc nghiên cứu kết thúc cùng lúc con rồng rời đảo. Bot chạy 400.000 lệnh với ba hạt giống sau khi sửa, không còn lỗi.
+
+## 25/12/2026 · Bot bật tắt từng tính năng
+
+- Bot máy chủ nay thử cả trường hợp máy chủ bật hoặc tắt từng tính năng giữa chừng. Máy chủ không có lỗi nào; client có một: xem một nghiên cứu đã xong mà tính năng của nó vừa bị tắt thì học viện báo lỗi, đã sửa.
+- Tên dài không còn bị cụt ở nhà ấp nhiều ổ, hàng chờ xây, học viện, lịch sử và lịch sự kiện; thẻ trang bị của rồng không còn quá rộng khi chữ to.
+- Cửa sổ phải thu nhỏ thì thu từng nấc và dừng ngay khi vừa, nên nút không nhỏ hơn mức cần.
+
 ## 25/12/2026 · Cửa sổ không còn tràn ra ngoài màn hình
 
 - Sửa lỗi: đảo về sau có nhiều công thức, nhiều rồng thì cửa sổ Chế tạo, Chuẩn bị đội, Túi, Rồng và Thủ lĩnh có lúc rộng hơn màn hình, nút đóng bị cắt mất. Nay cửa sổ nào quá rộng thì tự thu lại cho vừa.
