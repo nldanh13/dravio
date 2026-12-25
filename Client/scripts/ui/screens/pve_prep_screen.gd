@@ -137,7 +137,8 @@ func _field(state: IslandState, now: int) -> Control:
 	var line: HBoxContainer = UiKit.row(14)
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
 	var ranks: HBoxContainer = UiKit.row(LINK_GAP if StatusRules.is_open(state) else 14)
-	ranks.add_child(_rank("ui.prep.back", [3, 4], state, now))
+	var back: Control = _rank("ui.prep.back", [3, 4], state, now)
+	ranks.add_child(back)
 	ranks.add_child(_rank("ui.prep.front", [0, 1, 2], state, now))
 	line.add_child(ranks)
 	line.add_child(UiKit.spacer())
@@ -154,13 +155,17 @@ func _field(state: IslandState, now: int) -> Control:
 	line.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(line)
 	var panel: PanelContainer = UiKit.panel("CardPanel", layout)
-	var perks: HBoxContainer = UiKit.row(8)
+	# Chữ lớn mà thêm một hàng dưới sân thì nút Bắt đầu trận bị đẩy ra ngoài màn, nên xếp gọn dưới hàng sau.
+	var perks: Container = UiKit.row(8)
+	if Settings.is_large_text():
+		perks = GridContainer.new()
+		perks.columns = 2
 	if StatusRules.is_open(state):
 		panel.add_child(_link(perks))
 	if MasteryRules.is_open(state):
 		_synergies(perks, state)
 	if perks.get_child_count() > 0:
-		layout.add_child(perks)
+		(back if Settings.is_large_text() else layout).add_child(perks)
 	else:
 		perks.free()
 	# Nền cùng màu đất của vùng sắp đánh.
@@ -178,7 +183,7 @@ func _field(state: IslandState, now: int) -> Control:
 
 
 ## Dải nối những ô có thể phản ứng với nhau, và tên của chúng ở hàng dưới sân. Hiện tối đa hai, còn lại xem ở nút trên cùng.
-func _link(perks: HBoxContainer) -> ReactionLinks:
+func _link(perks: Container) -> ReactionLinks:
 	var team: Array[DragonState] = []
 	for id: String in _lineup:
 		team.append(Session.state.dragon(id) if not id.is_empty() else null)
@@ -216,7 +221,7 @@ func _link(perks: HBoxContainer) -> ReactionLinks:
 
 
 ## Đội có nhiều rồng cùng nguyên tố được cộng gì, ngay dưới sân để thấy khi đổi đội.
-func _synergies(line: HBoxContainer, state: IslandState) -> void:
+func _synergies(line: Container, state: IslandState) -> void:
 	var team: Array[DragonState] = []
 	for id: String in _lineup:
 		if not id.is_empty():
@@ -229,7 +234,10 @@ func _synergies(line: HBoxContainer, state: IslandState) -> void:
 	for group: MasteryRules.Synergy in groups:
 		line.add_child(UiKit.image(Art.element(group.element), 28))
 		var key: String = "ui.mastery.synergy" if not brief else "ui.mastery.synergy_short"
-		var text: Label = UiKit.trimmed(UiKit.label(I18n.t(key, {"count": str(group.count), "n": str(group.percent)}), "SceneLabel"))
+		var words: String = "+%d%%" % group.percent if Settings.is_large_text() else I18n.t(key, {"count": str(group.count), "n": str(group.percent)})
+		var text: Label = UiKit.label(words, "SceneLabel")
+		if not Settings.is_large_text():
+			UiKit.trimmed(text)
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(text)
 

@@ -286,6 +286,7 @@ namespace Dravio.Domain.State
         public bool StatusesEnabled { get; internal set; }
         public Mastery Mastery { get; internal set; } = new Mastery();
         public EconomyHistory History { get; internal set; } = new EconomyHistory();
+        public DragonMemories Memories { get; internal set; } = new DragonMemories();
         public SkillTemplates SkillSets { get; internal set; } = new SkillTemplates();
         public Land Land { get; internal set; } = new Land();
         public AutoFeed Feeding { get; internal set; } = new AutoFeed();

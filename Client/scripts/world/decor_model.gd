@@ -41,6 +41,10 @@ static func mesh(type_id: String) -> ArrayMesh:
 	return _meshes[type_id]
 
 
+static func is_lantern(type_id: String) -> bool:
+	return _index(type_id) % DecorRules.PER_SET == Shape.LANTERN
+
+
 static func instance(type_id: String) -> MeshInstance3D:
 	var node: MeshInstance3D = MeshInstance3D.new()
 	node.mesh = mesh(type_id)

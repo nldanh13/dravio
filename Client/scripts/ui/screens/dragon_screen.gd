@@ -33,6 +33,10 @@ func _ready() -> void:
 		Session.send(VISIT, dragon_id())
 
 
+func current_tab() -> String:
+	return _tab
+
+
 func dragon_id() -> String:
 	return args["id"]
 
@@ -285,6 +289,8 @@ func _draw_more(column: VBoxContainer) -> void:
 		close_dialog.call_deferred()
 		return
 	column.add_child(UiKit.label(dragon.display_name(I18n.locale), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	if MemoryRules.is_open(state):
+		column.add_child(UiKit.button(I18n.t("ui.memory.open"), open_dialog.bind(DragonMemories.draw.bind(self, dragon.id))))
 	column.add_child(UiKit.button(I18n.t("ui.rename.open"), func() -> void:
 		close_dialog()
 		Router.open("rename_dragon", {"id": dragon.id})))

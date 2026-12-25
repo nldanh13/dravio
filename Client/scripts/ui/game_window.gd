@@ -3,6 +3,9 @@ extends Control
 ## Cửa sổ nổi cho màn con: nền tối, khung gỗ, tiêu đề và một nút đóng.
 ## Lớp con ghi đè [method _render]; hàm này chỉ chạy lại khi đảo đổi, khi đổi ngôn ngữ hoặc khi hiện lại.
 
+## Màn vừa dựng xong, gồm cả lúc đổi tab.
+signal drawn
+
 ## Chiều cao tối thiểu của một danh sách khi chữ lớn, để phần quanh nó không ép nó về 0.
 const LEAST_LIST: float = 220.0
 const LEAST_TITLE: float = 160.0
@@ -105,6 +108,7 @@ func render() -> void:
 		_clock.stop()
 	elif _clock.is_stopped():
 		_clock.start(1.0)
+	drawn.emit()
 
 
 ## Chữ lớn thì tên dài nhường chỗ cho số dư và nút đóng.
@@ -182,6 +186,10 @@ func open_dialog(build: Callable) -> void:
 	_draw_dialog()
 	Juice.pop_in(_dialog)
 	AudioManager.play(AudioManager.Cue.PANEL_OPEN)
+
+
+func has_dialog() -> bool:
+	return _dialog != null
 
 
 ## Trả true nếu có hộp thoại vừa được đóng.

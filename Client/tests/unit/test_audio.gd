@@ -35,10 +35,10 @@ func test_one_tap_makes_one_sound() -> void:
 
 
 func test_island_track_follows_the_clock() -> void:
-	for hour: int in [6, 12, 17]:
-		equal(Audio.island_track(hour), "island_day", str(hour))
-	for hour: int in [18, 23, 0, 5]:
-		equal(Audio.island_track(hour), "island_night", str(hour))
+	for minute: int in [0, 60, 84, 110, 119]:
+		equal(Audio.island_track(minute * 60), "island_day", str(minute))
+	for minute: int in [85, 109, 120 + 90]:
+		equal(Audio.island_track(minute * 60), "island_night", str(minute))
 
 
 func test_receipts_become_cues() -> void:

@@ -23,6 +23,7 @@ var _step: TutorialFlow.Step
 var _veil: StormVeil = StormVeil.new()
 var _storm_timer: Timer = Timer.new()
 var _core_phase: CoreRules.Phase = CoreRules.Phase.CLOSED
+var _light: DayLight
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
 var _tutorial: TutorialPanel = TutorialPanel.new()
@@ -72,10 +73,19 @@ class Site extends RefCounted:
 
 func _ready() -> void:
 	add_child(PaceKeeper.new(_sun))
+	_light = DayLight.new(_sun, ($Environment as WorldEnvironment).environment, _terrain.sea())
+	add_child(_light)
+	var hours: HerdHours = HerdHours.new(_dragons)
+	add_child(hours)
+	_light.turned.connect(func(phase: SkyRules.Phase) -> void:
+		# Con nào buồn ngủ thì đi nằm ngay khi trời tối, không chờ lệnh kế tiếp.
+		_sync_dragons(Session.state)
+		hours.greet(phase))
 	for part: Control in [_veil, _hud, _card, _tutorial] as Array[Control]:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
 	_screens.get_parent().add_child(_notice)
+	_screens.get_parent().add_child(ConceptTip.new())
 	_bubble_timer.one_shot = true
 	_bubble_timer.timeout.connect(_on_bubble_due)
 	add_child(_bubble_timer)
@@ -173,6 +183,7 @@ func _on_state(state: IslandState) -> void:
 	_path.refresh(state)
 	_wild.refresh(state)
 	_decor.refresh(state)
+	_light.light(state)
 	_find_next_site()
 	_check_site()
 	_sync_dragons(state)

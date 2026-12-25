@@ -18,8 +18,6 @@ const CROSSFADE_SECONDS: float = 1.2
 const SILENT_DB: float = -60.0
 ## Các màn nghe nhạc ra khơi.
 const MAP_SCREENS: Array[String] = ["world", "expedition"]
-const NIGHT_FROM: int = 18
-const NIGHT_TO: int = 6
 ## Cue đi kèm rung: thời lượng mili giây và độ mạnh.
 const VIBRATIONS: Dictionary[Cue, Vector2] = {
 	Cue.HARVEST: Vector2(12, 0.3),
@@ -196,10 +194,10 @@ func _take(cue: Cue) -> int:
 
 # ── Nhạc nền ────────────────────────────────────────────────────────────────
 
-## Nhạc đảo theo giờ trên máy, hoặc nhạc ra khơi khi đang xem quần đảo, kèm tiếng nền. Tự đổi bản khi trời tối hoặc sáng.
+## Nhạc đảo theo trời trên đảo, hoặc nhạc ra khơi khi đang xem quần đảo, kèm tiếng nền. Tự đổi bản khi trời tối hoặc sáng.
 func play_island() -> void:
 	var afar: bool = MAP_SCREENS.any(Router.is_open)
-	play_music("explore" if afar else island_track(Time.get_time_dict_from_system()["hour"] as int))
+	play_music("explore" if afar else island_track(Session.server_now()))
 	_clock.start()
 	if not _sea.playing:
 		_sea.stream = _music_stream(_ambience)
@@ -235,8 +233,9 @@ func play_battle() -> void:
 	play_music("battle")
 
 
-static func island_track(hour: int) -> String:
-	return "island_night" if hour >= NIGHT_FROM or hour < NIGHT_TO else "island_day"
+## Nhạc đêm khi trời trên đảo tối (D22.05).
+static func island_track(now: int) -> String:
+	return "island_night" if MoodRules.is_night(now) else "island_day"
 
 
 ## Chuyển bản êm; gọi lại cùng tên thì không phát lại từ đầu.

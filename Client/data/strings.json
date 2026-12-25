@@ -2407,6 +2407,66 @@
   "Nơi gặp: {w}",
   "Found: {w}"
  ],
+ "ui.concept.age.name": [
+  "Tuổi",
+  "Age"
+ ],
+ "ui.concept.age.text": [
+  "Rồng lớn theo thời gian khi được chăm sóc. Tuổi khác với cấp.",
+  "Dragons grow up over time when cared for. Age is not the same as level."
+ ],
+ "ui.concept.close": [
+  "Đã hiểu",
+  "Got it"
+ ],
+ "ui.concept.element.name": [
+  "Nguyên tố",
+  "Element"
+ ],
+ "ui.concept.element.text": [
+  "Nguyên tố ảnh hưởng chiến đấu, không tăng sản lượng. Mũi tên trên ô rồng cho biết nó mạnh hay yếu trước kẻ địch này.",
+  "Elements matter in battle, not in production. The arrow on a dragon shows whether it is strong or weak against this enemy."
+ ],
+ "ui.concept.evolution.name": [
+  "Tiến hóa",
+  "Evolution"
+ ],
+ "ui.concept.evolution.text": [
+  "Tiến hóa thay đổi hình thái và năng lực. Rồng không tự tăng cấp hay đổi kỹ năng.",
+  "Evolution changes a dragon's form and abilities. It does not raise the level or replace skills."
+ ],
+ "ui.concept.level.name": [
+  "Cấp",
+  "Level"
+ ],
+ "ui.concept.level.text": [
+  "Cho ăn và hoạt động giúp rồng lên cấp. Lên cấp tăng chỉ số, không làm rồng trưởng thành ngay.",
+  "Feeding and activity raise a dragon's level. A higher level means better stats, not an older dragon."
+ ],
+ "ui.concept.potential.name": [
+  "Tiềm năng",
+  "Potential"
+ ],
+ "ui.concept.potential.text": [
+  "Tiềm năng là nền tảng di truyền, không phải chỉ số đang có. Con non có thể khác bố mẹ.",
+  "Potential is what a dragon inherits, not its current stats. Young ones can differ from their parents."
+ ],
+ "ui.concept.rarity.name": [
+  "Độ hiếm",
+  "Rarity"
+ ],
+ "ui.concept.rarity.text": [
+  "Độ hiếm ảnh hưởng tiềm năng. Rồng hiếm hơn không chắc thắng.",
+  "Rarity affects potential. A rarer dragon does not always win."
+ ],
+ "ui.concept.skill.name": [
+  "Kỹ năng",
+  "Skills"
+ ],
+ "ui.concept.skill.text": [
+  "Kỹ năng là đòn đặc biệt hoặc tài làm việc. Bạn tự chọn kỹ năng nào nằm trong ô.",
+  "Skills are special moves or work talents. You choose which ones go in the slots."
+ ],
  "ui.confirm.roster_move.body": [
   "Rồng trong Khu bảo tồn sẽ đóng băng sinh học và không tiêu thụ thức ăn. Thời gian chờ đổi lại là 5 phút.",
   "Dragons in the Sanctuary pause biology and consume no food. Swap cooldown is 5 minutes."
@@ -6306,6 +6366,54 @@
  "ui.mastery.synergy_short": [
   "{count} cùng hệ: +{n}%",
   "{count} alike: +{n}%"
+ ],
+ "ui.memory.born": [
+  "Chào đời trên đảo",
+  "Hatched on the island"
+ ],
+ "ui.memory.child": [
+  "Có con đầu lòng: {name}",
+  "Had its first child: {name}"
+ ],
+ "ui.memory.evolved": [
+  "Tiến hóa thành {name}",
+  "Evolved into {name}"
+ ],
+ "ui.memory.first_win": [
+  "Thắng trận đầu tiên",
+  "Won its first battle"
+ ],
+ "ui.memory.grown": [
+  "Trưởng thành",
+  "Grew up"
+ ],
+ "ui.memory.hint": [
+  "Nuôi lớn, tiến hóa và thắng trận để có thêm kỷ niệm.",
+  "Raise it, evolve it and win battles to make more memories."
+ ],
+ "ui.memory.level": [
+  "Đạt cấp {n}",
+  "Reached level {n}"
+ ],
+ "ui.memory.open": [
+  "Kỷ niệm",
+  "Memories"
+ ],
+ "ui.memory.record": [
+  "Đã thắng {n} trận",
+  "Battles won: {n}"
+ ],
+ "ui.memory.title": [
+  "Kỷ niệm của {name}",
+  "{name}'s memories"
+ ],
+ "ui.memory.veteran": [
+  "Cựu binh · đã thắng {n} trận",
+  "Veteran · {n} battles won"
+ ],
+ "ui.memory.wins": [
+  "Thắng trận thứ {n}",
+  "Won {n} battles"
  ],
  "ui.obs.gives": [
   "Dọn xong nhận",

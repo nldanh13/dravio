@@ -394,7 +394,8 @@ internal static class Program
             ["DRAVIO_MASTERY"] = (s, on) => s.Mastery.Enabled = on,
             ["DRAVIO_STATUSES"] = (s, on) => s.StatusesEnabled = on,
             ["DRAVIO_HISTORY"] = (s, on) => s.History.Enabled = on,
-            ["DRAVIO_SKILL_SETS"] = (s, on) => s.SkillSets.Enabled = on
+            ["DRAVIO_SKILL_SETS"] = (s, on) => s.SkillSets.Enabled = on,
+            ["DRAVIO_MEMORIES"] = (s, on) => s.Memories.Enabled = on
         };
         var previous = flags.Keys.ToDictionary(name => name, name => Environment.GetEnvironmentVariable(name));
         try
