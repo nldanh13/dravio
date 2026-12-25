@@ -15,12 +15,33 @@ const AGE_CROWN: PackedFloat32Array = [0.42, 0.78, 1.15]
 const AGE_TIP: PackedFloat32Array = [0.58, 0.82, 1.15]
 ## Khung đầu của lưới tạm ở góc chân dung 18°. X, Y dời tâm so với mắt,
 ## Z là cỡ khung tối thiểu. Đơn vị là chiều cao mẫu khi chưa phóng đầu.
-## Đo sẵn để không đọc lưới từ GPU mỗi lần chụp ảnh.
+## Đo sẵn ở ba tuổi với sừng thường và sừng dài, chừa ít nhất 4 px trên ảnh 200×200.
+## Loài đã vừa khung mặc định không cần bù. Không đọc lưới từ GPU khi chụp.
 const FACE_FRAME: Dictionary[String, Vector3] = {
+	"DRG_003": Vector3(-0.04, 0.01, 0.0),
+	"DRG_004": Vector3(-0.04, 0.015, 0.91),
+	"DRG_005": Vector3(-0.06, 0.07, 0.9),
 	"DRG_006": Vector3(-0.045, 0.0, 0.90),
+	"DRG_007": Vector3(-0.045, -0.045, 0.92),
+	"DRG_008": Vector3(-0.05, 0.05, 0.0),
+	"DRG_009": Vector3(-0.035, 0.075, 0.89),
+	"DRG_010": Vector3(-0.10, -0.075, 1.18),
 	"DRG_011": Vector3(-0.045, -0.05, 0.93),
+	"DRG_012": Vector3(-0.045, -0.02, 0.84),
+	"DRG_013": Vector3(-0.045, -0.04, 0.88),
+	"DRG_014": Vector3(-0.05, -0.075, 1.05),
+	"DRG_015": Vector3(-0.04, 0.0, 0.83),
 	"DRG_016": Vector3(0.022, 0.0, 1.14),
+	"DRG_017": Vector3(0.02, -0.05, 0.0),
+	"DRG_018": Vector3(0.005, -0.16, 1.03),
+	"DRG_019": Vector3(-0.035, 0.035, 0.83),
+	"DRG_022": Vector3(-0.02, -0.03, 0.0),
+	"DRG_024": Vector3(-0.035, -0.005, 0.0),
 	"DRG_026": Vector3(-0.04, -0.01, 0.85),
+	"DRG_027": Vector3(-0.045, 0.03, 0.0),
+	"DRG_028": Vector3(-0.045, 0.03, 0.84),
+	"DRG_029": Vector3(-0.04, -0.04, 0.86),
+	"DRG_030": Vector3(-0.04, 0.04, 0.87),
 }
 ## Tỷ lệ hiển thị theo họ trên đảo (ART_BIBLE §9), đã thu hẹp để rồng lớn không tràn ô.
 const FAMILY_SIZE: PackedFloat32Array = [1.0, 1.1, 1.25, 1.12, 1.02, 1.12]
@@ -74,9 +95,9 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	_look = GeneLook.dress(skeleton, body, id, genes)
 	if _look == null and form.is_empty() and body.has_meta("hand_painted"):
 		body.material_override = body.get_meta("hand_painted") as ShaderMaterial
+	if not body.has_meta("hand_painted") and FACE_FRAME.has(id):
+		face_frame = FACE_FRAME[id] * height * AGE_HEAD[age]
 	if PILOTS.has(id):
-		if not body.has_meta("hand_painted") and FACE_FRAME.has(id):
-			face_frame = FACE_FRAME[id] * height * AGE_HEAD[age]
 		_grow(skeleton, age)
 		_contact = WoodPaws.shadow(skeleton, body, id)
 		if _look == null and form.is_empty() and not body.has_meta("hand_painted"):

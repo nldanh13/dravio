@@ -308,11 +308,12 @@ func test_wood_contacts_leave_siblings_and_artist_clips_alone() -> void:
 	other.free()
 
 
-func test_pilot_portraits_keep_ears_whiskers_and_crown() -> void:
+func test_portraits_keep_ears_whiskers_and_crown() -> void:
 	var host := Portraits.new()
 	Session.add_child(host)
 	var frame := Rect2(Vector2.ZERO, host._shot.size).grow(-4.0)
-	for id: String in DragonModel.PILOTS:
+	for i: int in range(1, 31):
+		var id := "DRG_%03d" % i
 		for age: int in 3:
 			for long_horns: bool in [false, true]:
 				var genes: Dictionary[String, String] = {}
