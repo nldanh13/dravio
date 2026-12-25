@@ -7,6 +7,8 @@ const TOUCH: float = 80.0
 const SMALLEST: int = 18
 ## Chữ xuống dòng được thu nhỏ tới phần này để từ dài nhất vừa một dòng.
 const SMALLEST_FIT: float = 0.7
+## Không chữ nào nhỏ hơn mức này ở khung 1280 × 720, chừng 1,5 mm trên điện thoại 6 inch.
+const LEAST_FONT: int = 16
 const FULL_SIZE: StringName = &"full_size"
 const CUSTOM_SIZE: StringName = &"custom_font_size"
 const MANY_TABS: int = 4
@@ -60,7 +62,7 @@ static func fit_words(node: Label) -> void:
 	var widest: float = 0.0
 	for word: String in node.text.replace("\n", " ").split(" ", false):
 		widest = maxf(widest, node.get_theme_font("font").get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, full).x)
-	var wanted: int = full if widest <= node.size.x else maxi(floori(full * node.size.x / widest), ceili(full * SMALLEST_FIT))
+	var wanted: int = full if widest <= node.size.x else maxi(floori(full * node.size.x / widest), maxi(ceili(full * SMALLEST_FIT), mini(full, LEAST_FONT)))
 	if wanted != node.get_theme_font_size("font_size"):
 		node.add_theme_font_size_override("font_size", wanted)
 
