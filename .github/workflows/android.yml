@@ -74,6 +74,8 @@ jobs:
         run: |
           dotnet build Backend/IslandServer -c Release
           npm ci --prefix Backend/Realtime
+      - name: Mô phỏng tạm dừng và nối lại với lệnh đang chờ trong Godot headless
+        run: node Client/tools/check-pause-resume.mjs
       - name: Mở game trên máy ảo Android 14, màn 20:9
         run: |
           set -euo pipefail

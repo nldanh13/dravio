@@ -33,6 +33,7 @@ const ENDPOINTS: Array[String] = [
 	SpecRules.CHOOSE, SpecRules.CANCEL, SpecRules.FINISH,
 ]
 const RETRY_SECONDS: Array[float] = [2.0, 4.0, 8.0]
+const TRANSIENT_ERRORS: Array[String] = ["DISCONNECTED", "SERVER_BUSY"]
 ## Quá chừng này thì thôi tự thử và chờ người chơi bấm Thử lại.
 const GIVE_UP_SECONDS: float = 30.0
 
@@ -46,6 +47,8 @@ var _pending_store: PendingStore = PendingStore.new()
 var _sequence: int = 0
 var _write: CommandRequest = null
 var _retry: Timer
+var _paused: bool = false
+var _retry_on_resume: bool = false
 var _retry_count: int = 0
 var _lost_at_ms: int = -1
 var _clock_base: int = 0
@@ -63,11 +66,15 @@ func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_APPLICATION_PAUSED:
 			# Không giữ socket dưới nền; lệnh đang chờ vẫn nằm trong PendingStore.
-			if _socket != null and link != Link.BLOCKED:
-				_retry.stop()
+			_paused = true
+			if _socket != null:
 				_socket.close()
+			_retry.stop()
 		NOTIFICATION_APPLICATION_RESUMED:
-			if _socket != null and link != Link.BLOCKED and link != Link.IDLE:
+			_paused = false
+			var deferred_retry := _retry_on_resume and link_code in TRANSIENT_ERRORS
+			_retry_on_resume = false
+			if _socket != null and link != Link.IDLE and (link != Link.BLOCKED or deferred_retry):
 				retry_now()
 
 
@@ -87,6 +94,7 @@ func start(config: ServerConfig) -> void:
 
 func stop() -> void:
 	_retry.stop()
+	_retry_on_resume = false
 	if _socket != null:
 		_socket.closed.disconnect(_on_closed)
 		_socket.close()
@@ -101,6 +109,10 @@ func stop() -> void:
 
 
 func retry_now() -> void:
+	# Bộ đếm của hộp mất mạng chạy riêng với bộ đếm của Session.
+	if _paused:
+		_retry_on_resume = true
+		return
 	_retry_count = 0
 	_lost_at_ms = -1
 	_set_link(Link.RECONNECTING if state != null else Link.CONNECTING, "")
@@ -150,7 +162,7 @@ static func _new_id() -> String:
 
 
 func _sync() -> void:
-	if _socket != null and not _socket.is_busy():
+	if not _paused and _socket != null and not _socket.is_busy():
 		_socket.exchange(CommandRequest.new())
 
 
@@ -229,12 +241,12 @@ func _on_lost(code: String) -> void:
 		_lost_at_ms = now
 	# Điện thoại vừa đổi mạng thì máy chủ còn tưởng đường cũ của chính mình đang sống, vài giây sau mới nhả đảo.
 	var own_ghost: bool = code == "SESSION_IN_USE" and state != null
-	var transient: bool = code == "DISCONNECTED" or code == "SERVER_BUSY" or own_ghost
+	var transient: bool = code in TRANSIENT_ERRORS or own_ghost
 	if not transient or now - _lost_at_ms > int(GIVE_UP_SECONDS * 1000.0):
 		_set_link(Link.BLOCKED, code)
 		return
 	_set_link(Link.RECONNECTING if state != null else Link.CONNECTING, code)
-	if _retry.is_stopped():
+	if not _paused and _retry.is_stopped():
 		# Máy chủ sắp nhả đảo nên cứ hỏi đều, không giãn ra.
 		_retry.start(RETRY_SECONDS[0 if own_ghost else mini(_retry_count, RETRY_SECONDS.size() - 1)])
 		_retry_count += 1
