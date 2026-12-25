@@ -45,3 +45,73 @@ func test_dragons_step_by_their_build() -> void:
 		check(DragonView.footfall(species, DragonState.Age.BABY) != "stomp", species.id + " is a baby")
 		heard[grown] = true
 	equal(heard.size(), 3, "paws, stomps and slithers are all used")
+
+
+func test_near_steps_stop_between_listener_updates() -> void:
+	var old_host := Router._host
+	var factories := Router._factories.duplicate()
+	var reduced := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var host := Control.new()
+	Settings.add_child(host)
+	Router.setup(host)
+	Router.register("near_test", Control.new)
+	var camera := IslandCamera.new()
+	host.add_child(camera)
+	camera.restore(Vector3(32, -32, IslandCamera.NEAR_DISTANCE))
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var dragon := DragonState.new()
+	dragon.id = "one"
+	dragon.species_id = "DRG_001"
+	dragon.age = DragonState.Age.ADULT
+	var herd: Dictionary[String, DragonView] = {}
+	var view := DragonView.new(dragon, IslandCamera.CENTER, paths, herd)
+	herd[dragon.id] = view
+	host.add_child(view)
+	var people := IslandPeople.new(paths, herd)
+	host.add_child(people)
+	var near := NearSounds.new(camera, herd, people)
+	host.add_child(near)
+	var heard: PackedStringArray = []
+	near.heard.connect(func(sound: String) -> void: heard.append(sound))
+	var player := view.clips()
+	player.play(&"walk", 0.0)
+	var step := func(part: float) -> void:
+		player.seek(player.current_animation_length * part, true)
+		near._process(0.02)
+
+	# Nhịp ở 1/4 và 3/4 vòng. Tất cả thay đổi đều đến trước lần chọn lại sau 0,35 giây.
+	step.call(0.1)
+	step.call(0.3)
+	equal(heard, PackedStringArray(["paw"]), "one step before pause")
+	heard.clear()
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	check(not near._voices[0].playing, "pause stops the current footstep")
+	step.call(0.8)
+	check(heard.is_empty(), "no late step in the background")
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	heard.clear()
+	step.call(0.3)
+	check(heard.is_empty(), "no catch-up beat on resume")
+	step.call(0.8)
+	equal(heard.size(), 1, "the next new step is audible")
+
+	heard.clear()
+	Router.open("near_test")
+	step.call(0.3)
+	check(heard.is_empty(), "silent under a screen even before the next scan")
+	Router.clear()
+	step.call(0.6)
+	step.call(0.8)
+	equal(heard.size(), 1, "steps return on the island")
+	heard.clear()
+	Settings.reduced_motion = true
+	step.call(0.3)
+	check(heard.is_empty(), "reduced motion takes effect on this frame")
+	check(near._parts.is_empty() and near._clips.is_empty(), "no stale beat after muting")
+	AudioManager.stop_effects()
+	host.free()
+	Router._factories.assign(factories)
+	Router.setup(old_host if is_instance_valid(old_host) else null)
+	Settings.reduced_motion = reduced
