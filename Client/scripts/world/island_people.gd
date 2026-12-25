@@ -29,12 +29,12 @@ var _opened: bool = false
 func _init(paths: IslandPaths, dragons: Dictionary[String, DragonView]) -> void:
 	_paths = paths
 	_dragons = dragons
+	add_child(_rest)
 
 
 func _ready() -> void:
 	_rest.one_shot = true
 	_rest.timeout.connect(_stroll)
-	add_child(_rest)
 	Settings.changed.connect(_stroll)
 
 
