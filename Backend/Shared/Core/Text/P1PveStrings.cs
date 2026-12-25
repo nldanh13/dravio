@@ -54,8 +54,8 @@ namespace Dravio.Core.Text
             add("ui.arena.tip.PVE_018", "Chọn ưu tiên mục tiêu sát thương.", "Prioritize high-damage enemies.");
             add("ui.arena.desc.PVE_018", "Chọn ưu tiên mục tiêu sát thương.", "Prioritize high-damage enemies.");
             add("ui.arena.PVE_019", "Sân trong di tích", "Ruined Courtyard");
-            add("ui.arena.tip.PVE_019", "Đánh đội hình bốn rồng địch.", "Fight a formation of four enemy dragons.");
-            add("ui.arena.desc.PVE_019", "Đánh đội hình bốn rồng địch.", "Fight a formation of four enemy dragons.");
+            add("ui.arena.tip.PVE_019", "Đánh đội hình năm rồng địch.", "Fight a formation of five enemy dragons.");
+            add("ui.arena.desc.PVE_019", "Đánh đội hình năm rồng địch.", "Fight a formation of five enemy dragons.");
             add("ui.arena.PVE_020", "Hộ Thần của đảo", "Island Guardian");
             add("ui.arena.tip.PVE_020", "Hoàn thành thử thách lõi của đảo.", "Complete the island’s core challenge.");
             add("ui.arena.desc.PVE_020", "Hoàn thành thử thách lõi của đảo.", "Complete the island’s core challenge.");

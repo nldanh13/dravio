@@ -61,7 +61,7 @@ func note(before: IslandState, after: IslandState) -> void:
 
 
 func play() -> void:
-	if Router.depth() > 0 or _waiting.is_empty():
+	if not is_inside_tree() or Router.depth() > 0 or _waiting.is_empty():
 		return
 	var trips: Array[Trip] = _waiting
 	_waiting = []

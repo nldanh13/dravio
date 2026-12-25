@@ -233,6 +233,10 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 	var actions: HBoxContainer = UiKit.row()
 	actions.alignment = BoxContainer.ALIGNMENT_END
 	if active:
+		if state.account.tutorial_done:
+			var nourish: Button = UiKit.button(I18n.t("ui.nourish.open"), open_dialog.bind(_draw_nourish))
+			nourish.disabled = not FeedRules.nourish_block(dragon).is_empty()
+			actions.add_child(UiKit.flexible(nourish, 160))
 		actions.add_child(UiKit.flexible(BottomCard.feed_button(state, dragon), 170))
 	else:
 		var wait: int = RosterRules.wait_seconds(dragon, now)
@@ -242,6 +246,31 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 		enter.disabled = wait > 0
 		actions.add_child(enter)
 	main.add_child(actions)
+
+
+## Đổi thức ăn dư lấy EXP. Hộp thoại mở tiếp sau mỗi lần cho ăn để bấm nhiều lần.
+func _draw_nourish(column: VBoxContainer) -> void:
+	var state: IslandState = Session.state
+	var dragon: DragonState = state.dragon(dragon_id())
+	if dragon == null or not FeedRules.nourish_block(dragon).is_empty():
+		close_dialog.call_deferred()
+		return
+	column.add_child(UiKit.label(I18n.t("ui.nourish.title"), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	column.add_child(UiKit.centred(I18n.t("ui.nourish.hint"), "SoftLabel"))
+	column.add_child(UiKit.stat_bar("xp", float(dragon.xp) / dragon.next_xp, "%s · XP %s / %s" % [I18n.t("ui.hud.level", {"n": str(dragon.level)}), I18n.number(dragon.xp), I18n.number(dragon.next_xp)]))
+	var owned: int = state.balance("food")
+	column.add_child(UiKit.fact(I18n.t("ui.nourish.owned"), I18n.number(owned)))
+	for levels: int in FeedRules.nourish_steps(dragon):
+		var food: int = FeedRules.nourish_cost(dragon, levels)
+		var step: Button = UiKit.button(I18n.t("ui.nourish.step", {"n": str(dragon.level + levels), "food": I18n.number(food)}), FeedRules.nourish(dragon, food), "PrimaryButton")
+		step.disabled = food > owned
+		column.add_child(WriteLock.guard(step))
+	var need: int = FeedRules.nourish_cost(dragon, 1)
+	if owned < need:
+		if owned > 0:
+			column.add_child(WriteLock.guard(UiKit.button(I18n.t("ui.nourish.all", {"food": I18n.number(owned)}), FeedRules.nourish(dragon, owned))))
+		column.add_child(ShortageView.button({"food": need}, self))
+	column.add_child(UiKit.button(I18n.t("ui.btn.close"), close_dialog))
 
 
 ## Mỗi chỉ số: phần của rồng, phần trang bị cộng thẳng, phần cộng theo phần trăm.
