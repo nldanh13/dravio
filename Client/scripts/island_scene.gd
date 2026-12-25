@@ -133,7 +133,7 @@ func _ready() -> void:
 	_camera.target_tapped.connect(_on_target)
 	_camera.ground_tapped.connect(_on_ground)
 	_camera.moved.connect(_on_camera_moved)
-	_hud.top_arranged.connect(_fit_labels)
+	_hud.controls_arranged.connect(_fit_labels)
 	_camera.floating = _bubble_at
 	_camera.hold = _on_hold
 	_camera.grab = _is_on_ghost

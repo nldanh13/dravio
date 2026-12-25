@@ -72,6 +72,7 @@ func _check_building_labels() -> void:
 	AudioManager.notification(NOTIFICATION_APPLICATION_PAUSED)
 	var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
 	state.account.tutorial_done = true
+	state.account.hq_level = Hud.CODEX_HQ
 	Session.state = state
 	Settings.reduced_motion = true
 	var island := preload("res://scenes/IslandScene.tscn").instantiate() as IslandScene
@@ -99,6 +100,28 @@ func _check_building_labels() -> void:
 	_check(not hall._label.visible, "Tên hiện xuyên qua thanh tài nguyên sau khi dựng lại HUD")
 	camera.focus_on(hall.position)
 	_check(hall._label.visible, "Tên không hiện lại khi kéo đảo")
+	# Đưa tên Nhà chính trùng với chữ dưới nút Hộp thư, rồi dưới nút Xây.
+	var mail: Label = hud._side.get_child(1).get_child(-1)
+	var build: Label = hud._nav.get_child(-1).get_child(-1)
+	for caption: Label in [mail, build]:
+		camera.focus_on(hall.position, IslandCamera.NEAR_DISTANCE)
+		point = caption.get_global_rect().get_center()
+		hit = Plane(Vector3.UP, anchor.y).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
+		camera.focus_on(hall.position + anchor - hit)
+		_check(caption.is_visible_in_tree() and camera.unproject_position(anchor).distance_to(point) < 1.0, "Chưa đặt tên dưới " + caption.text)
+		_check(not hall._label.visible, "Tên công trình đè lên " + caption.text)
+	hud.set_bottom_visible(false)
+	_check(hall._label.visible, "Nút Xây đã ẩn vẫn che tên công trình")
+	hud.set_bottom_visible(true)
+	_check(not hall._label.visible, "Nút Xây hiện lại bị chồng chữ")
+	var goal := hud._goal.get_global_rect()
+	var nav := hud._nav.get_global_rect()
+	_check(hud.covers(goal.get_center()), "Tên công trình có thể lẫn vào mục tiêu")
+	if nav.position.x - goal.end.x > 80.0:
+		var gap := Vector2((goal.end.x + nav.position.x) / 2, goal.get_center().y)
+		_check(not hud.covers(gap), "Khoảng trống giữa hai dải nút cũng che tên nhà")
+	camera.focus_on(hall.position, IslandCamera.START_DISTANCE)
+	_check(hall._label.visible, "Thiếu tên sau khi kéo khỏi nút Xây")
 	island.free()
 	Session.state = null
 	for file: String in DirAccess.get_files_at(path):
