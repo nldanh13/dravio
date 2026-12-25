@@ -227,13 +227,16 @@ func _on_lost(code: String) -> void:
 	var now: int = Time.get_ticks_msec()
 	if _lost_at_ms < 0:
 		_lost_at_ms = now
-	var transient: bool = code == "DISCONNECTED" or code == "SERVER_BUSY"
+	# Điện thoại vừa đổi mạng thì máy chủ còn tưởng đường cũ của chính mình đang sống, vài giây sau mới nhả đảo.
+	var own_ghost: bool = code == "SESSION_IN_USE" and state != null
+	var transient: bool = code == "DISCONNECTED" or code == "SERVER_BUSY" or own_ghost
 	if not transient or now - _lost_at_ms > int(GIVE_UP_SECONDS * 1000.0):
 		_set_link(Link.BLOCKED, code)
 		return
 	_set_link(Link.RECONNECTING if state != null else Link.CONNECTING, code)
 	if _retry.is_stopped():
-		_retry.start(RETRY_SECONDS[mini(_retry_count, RETRY_SECONDS.size() - 1)])
+		# Máy chủ sắp nhả đảo nên cứ hỏi đều, không giãn ra.
+		_retry.start(RETRY_SECONDS[0 if own_ghost else mini(_retry_count, RETRY_SECONDS.size() - 1)])
 		_retry_count += 1
 
 

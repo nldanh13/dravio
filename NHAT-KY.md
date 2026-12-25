@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Đổi Wi-Fi sang 4G không còn bị chặn
+
+- Sửa lỗi: đang chơi mà điện thoại đổi mạng thì game báo đảo đang mở ở nơi khác và bắt bấm Thử lại, vì máy chủ chưa biết đường cũ đã đứt. Nay game tự nối lại, trong bài thử mất khoảng 14 giây. Nếu quá 30 giây vẫn bị giữ (máy khác đang mở thật) thì mới báo.
+- `check-live --rough` thử 12 lệnh qua đường truyền đứt trước lệnh, đứt sau lệnh và đổi mạng: lệnh nào cũng được làm đúng một lần. CI chạy bài này.
+
 ## 25/12/2026 · Đảo sáng và có bóng dưới chân rồng ở máy yếu
 
 - Sửa lỗi: ở mức chất lượng Thấp, đảo ban ngày tối hơn hẳn mức Trung bình, vì Godot cộng nắng khác đi khi tắt bóng. Nay hai mức sáng như nhau, cả ban đêm.
