@@ -52,6 +52,7 @@ var calm: float = 1.0
 var still: bool = false
 var _player: AnimationPlayer
 var _look: ShaderMaterial
+var _contact: MeshInstance3D
 
 
 func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, form: String = "", genes: Dictionary[String, String] = {}) -> void:
@@ -77,7 +78,7 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 		if not body.has_meta("hand_painted") and FACE_FRAME.has(id):
 			face_frame = FACE_FRAME[id] * height * AGE_HEAD[age]
 		_grow(skeleton, age)
-		WoodPaws.shadow(skeleton, body, id)
+		_contact = WoodPaws.shadow(skeleton, body, id)
 		if _look == null and form.is_empty() and not body.has_meta("hand_painted"):
 			# Năm lưới tạm lưu màu ở đỉnh. Giữ nguyên shader riêng của gen và tiến hóa.
 			if _vertex_paint == null:
@@ -132,13 +133,19 @@ func portrait_height() -> float:
 func _ready() -> void:
 	Settings.changed.connect(_apply_motion)
 	_apply_motion()
+	if _contact != null and _contact.get_parent().has_node(^"Evolved"):
+		Settings.changed.connect(_adjust_shadow)
+		_adjust_shadow()
+
+
+func _adjust_shadow() -> void:
+	WoodPaws.shadow_range(_contact, PaceKeeper.level(Settings.quality, PaceKeeper.memory()) == PaceKeeper.LOW)
 
 
 ## Bóng gắn với xương chân chỉ dùng khi còn đứng trên mặt đất.
 func lift_off() -> void:
-	var contact := find_child("Contact", true, false) as MeshInstance3D
-	if contact != null:
-		contact.hide()
+	if _contact != null:
+		_contact.hide()
 
 
 func duration(clip: StringName) -> float:

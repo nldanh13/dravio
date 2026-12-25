@@ -701,3 +701,37 @@ func test_farewell_keeps_feet_and_shadows_on_the_beach() -> void:
 				check(shadow == null or not shadow.visible, id + " ground shadow must not fly")
 			scene.free()
 	Settings.reduced_motion = previous
+
+
+func test_old_forms_spend_less_on_ground_shadows_at_low_quality() -> void:
+	var previous := Settings.quality
+	Settings.quality = PaceKeeper.LOW
+	var plain := DragonModel.new("DRG_001")
+	var form := EvolutionRules.branches("DRG_001")[0].id
+	var dressed := DragonModel.new("DRG_001", DragonState.Age.ADULT, form)
+	Settings.add_child(plain)
+	Settings.add_child(dressed)
+	var normal := plain.find_child("Contact", true, false) as MeshInstance3D
+	var shadow := dressed.find_child("Contact", true, false) as MeshInstance3D
+	check(dressed.find_child("Evolved", true, false) != null, "The ornament uses its own draw")
+	equal(shadow.mesh, normal.mesh, "Base and evolved share geometry")
+	check(normal.visibility_range_end > IslandCamera.START_DISTANCE, "Base shadow at normal zoom")
+	check(shadow.visibility_range_end <= IslandCamera.NEAR_DISTANCE, "Cull extra draw at island zoom")
+	var short := shadow.material_override as ShaderMaterial
+	check(short != null and normal.material_override == null, "Short fade only on the evolved instance")
+	if short != null:
+		var fade: Vector2 = short.get_shader_parameter("fade_range")
+		check(fade.x > 16.0 and fade.x < fade.y, "Close views retain contact")
+		check(fade.y <= shadow.visibility_range_end - shadow.visibility_range_end_margin, "Fade before culling")
+	Settings.quality = PaceKeeper.MEDIUM
+	Settings.changed.emit()
+	equal(shadow.visibility_range_end, normal.visibility_range_end, "Restore distance")
+	check(shadow.material_override == null, "Restore shared material")
+	Settings.quality = PaceKeeper.LOW
+	Settings.changed.emit()
+	check(shadow.visibility_range_end <= IslandCamera.NEAR_DISTANCE, "Reduce distance on a live model")
+	equal(shadow.material_override, short, "Reuse the short fade")
+	plain.free()
+	dressed.free()
+	Settings.quality = previous
+	Settings.changed.emit()

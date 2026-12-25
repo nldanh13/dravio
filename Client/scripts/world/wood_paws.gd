@@ -12,6 +12,7 @@ const CONTACTS: PackedStringArray = [
 const JUMPS: PackedStringArray = ["happy", "play_pounce", "play_dodge"]
 const PELVIS: NodePath = ^"Skeleton:pelvis"
 static var _shadows: Dictionary[String, ArrayMesh] = {}
+static var _short_fade: ShaderMaterial
 
 
 static func fit(skeleton: Skeleton3D, shared: AnimationLibrary) -> AnimationLibrary:
@@ -96,7 +97,7 @@ static func _foot(skeleton: Skeleton3D, source: Animation, clip: Animation, name
 
 ## Một lưới nhỏ dùng chung theo loài. GPU ép bóng xuống sàn sau khi biến dạng
 ## theo xương, không cần đọc lại tư thế từng chân mỗi khung hình.
-static func shadow(skeleton: Skeleton3D, body: MeshInstance3D, id: String) -> void:
+static func shadow(skeleton: Skeleton3D, body: MeshInstance3D, id: String) -> MeshInstance3D:
 	if not _shadows.has(id):
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -120,9 +121,21 @@ static func shadow(skeleton: Skeleton3D, body: MeshInstance3D, id: String) -> vo
 	contact.skin = body.skin
 	contact.skeleton = ^".."
 	contact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	contact.visibility_range_end = 68.0
-	contact.visibility_range_end_margin = 2.0
+	shadow_range(contact, false)
 	skeleton.add_child(contact)
+	return contact
+
+
+## Bộ mào tiến hóa đã thêm một lượt vẽ. Trên máy yếu chỉ giữ bóng của
+## những con này khi nhìn gần, mờ hết trước cả ngưỡng cắt khi zoom vào.
+static func shadow_range(contact: MeshInstance3D, near_only: bool) -> void:
+	contact.visibility_range_end = 28.0 if near_only else 68.0
+	contact.visibility_range_end_margin = 1.0 if near_only else 2.0
+	if near_only and _short_fade == null:
+		_short_fade = ShaderMaterial.new()
+		_short_fade.shader = preload("res://assets/shaders/dragon_ground.gdshader")
+		_short_fade.set_shader_parameter(&"fade_range", Vector2(22.0, 27.0))
+	contact.material_override = _short_fade if near_only else null
 
 
 static func _spot(tool: SurfaceTool, skin: Skin, bone: int, center: Vector2, radius: Vector2 = Vector2(0.235, 0.27), paw: bool = true) -> void:
