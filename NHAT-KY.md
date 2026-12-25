@@ -19,10 +19,17 @@
 - Bảy màn PvE 011, 013, 014, 015, 017, 018, 019 có đủ 5 địch. Nâng nhà chính 10 lên 11 cần 48 tinh thể, trước là 97.
 - Bot chơi 3 phiên mỗi ngày qua màn 012 ở ngày thứ 4 và màn 016 ở ngày thứ 14. Trước đây màn 012 mất khoảng 10 ngày, màn 016 quá 30 ngày.
 
+## 25/12/2026 · Chạm nút khóa thì nút biết trả lời
+
+- Chạm một nút đang khóa thì nút lắc ngang kèm tiếng từ chối, và câu lý do màu đỏ gần đó nảy lên. Trước đây chạm vào không có gì xảy ra. Vuốt để cuộn ngang qua nút khóa thì không lắc. Bật Giảm chuyển động thì chỉ còn tiếng.
+- Màn chuẩn bị trận: câu báo lỗi dài đứng riêng một dòng trên hàng nút. Trước đây nó bị ép vào khe hẹp, xuống bảy tám dòng làm cả cửa sổ thu nhỏ.
+
 ## 25/12/2026 · Có danh hiệu mới thì thấy ngay
 
 - Ảnh thủ lĩnh trên đảo có chấm khi có danh hiệu chưa xem. Trong hồ sơ, tab Danh hiệu ghi số danh hiệu mới và ô của nó có nhãn Mới. Xem rồi thì hết dấu.
 - Nút Túi và nút Xây cũng có chấm khi có món đồ hoặc công trình mới. Mở màn đó ra là hết chấm.
+- Trang Danh hiệu cho thấy danh hiệu kế tiếp của từng thành tựu, cần gì và đã được tới đâu. Chạm vào thì sang trang Thành tựu.
+- Cách xếp đàn rồng và túi đồ được nhớ trên máy cho lần mở game sau.
 
 ## 25/12/2026 · Lai rồng, học kỹ năng, xem gen: thiếu gì thì biết kiếm ở đâu
 
