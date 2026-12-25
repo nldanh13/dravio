@@ -78,6 +78,7 @@ func travel(goal: Vector3, then: Callable, hurry: bool = false, loaded: bool = f
 	_walk = create_tween()
 	var from: Vector3 = position
 	var yaw: float = rotation.y
+	var spent: float = 0.0
 	for stop_at: Vector3 in way:
 		var step: Vector3 = stop_at - from
 		if step.length() < 0.05:
@@ -88,10 +89,11 @@ func travel(goal: Vector3, then: Callable, hurry: bool = false, loaded: bool = f
 		_walk.parallel().tween_property(self, "rotation:y", facing, minf(TURN_TIME, seconds))
 		from = stop_at
 		yaw = facing
-		_walking_seconds += seconds
-		if hurry and _walking_seconds > LONGEST / 2 and stop_at != goal:
+		spent += seconds
+		if hurry and spent > LONGEST / 2 and stop_at != goal:
 			_hop(goal)
 			break
+	_walking_seconds = spent
 	_walk.tween_callback(_arrive.bind(then))
 
 
