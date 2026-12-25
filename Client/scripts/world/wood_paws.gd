@@ -61,6 +61,12 @@ static func _foot(skeleton: Skeleton3D, source: Animation, clip: Animation, name
 		var joint := NodePath("Skeleton:" + skeleton.get_bone_name(bone))
 		tracks.push_front(source.find_track(joint, Animation.TYPE_ROTATION_3D))
 		bone = skeleton.get_bone_parent(bone)
+	# Khi đứng dậy, góc đùi quá rộng kéo bàn chân xuyên đất giữa hai tư thế.
+	if lying or name == "idle_lazy":
+		var upper := tracks[-1]
+		for key: int in clip.track_get_key_count(upper):
+			var angle: Quaternion = clip.track_get_key_value(upper, key)
+			clip.track_set_key_value(upper, key, Quaternion.IDENTITY.slerp(angle, 0.35))
 	var pelvis := clip.find_track(PELVIS, Animation.TYPE_POSITION_3D)
 	var ankle := skeleton.get_bone_global_rest(lower).origin.y
 	var frames := maxi(1, roundi(source.length * FPS))
@@ -69,7 +75,7 @@ static func _foot(skeleton: Skeleton3D, source: Animation, clip: Animation, name
 		var hips := clip.position_track_interpolate(pelvis, t)
 		var parent := Transform3D.IDENTITY
 		for i: int in tracks.size():
-			var turn := Basis(source.rotation_track_interpolate(tracks[i], t))
+			var turn := Basis(clip.rotation_track_interpolate(tracks[i], t))
 			parent *= Transform3D(turn, hips if i == 0 else offsets[i])
 		var bend := source.rotation_track_interpolate(knee, t)
 		var at := parent * rest
@@ -79,10 +85,6 @@ static func _foot(skeleton: Skeleton3D, source: Animation, clip: Animation, name
 			at.y += maxf(0.0, Basis(bend).y.z) * ankle * 0.6
 		elif JUMPS.has(name):
 			at.y += maxf(0.0, hips.y - offsets[0].y)
-		elif lying:
-			# Duỗi hai chân trước ra khi hạ thân.
-			var tuck := clampf((offsets[0].y - hips.y) / 0.15, 0.0, 1.0)
-			at.z += (0.09 if leg.begins_with("leg_f") else -0.05) * tuck
 		# Đế song song mặt đất, giữ hướng bàn chân rồi đổi về hệ trục của đùi.
 		var thigh := parent.basis.get_rotation_quaternion()
 		var foot := thigh * bend

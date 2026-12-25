@@ -154,6 +154,28 @@ static func sites(dragon: DragonState, state: IslandState, now: int) -> Array[Si
 	return out
 
 
+## Nơi con rồng này nhận việc được ngay, mỗi công trình một chỗ tốt nhất, để thắp sáng trên đảo.
+static func lit(dragon: DragonState, state: IslandState, now: int) -> Dictionary[String, Site]:
+	var out: Dictionary[String, Site] = {}
+	if dragon != null:
+		for site: Site in sites(dragon, state, now):
+			if site.block.is_empty() and not out.has(site.building.id):
+				out[site.building.id] = site
+	return out
+
+
+## Phần con rồng này thêm được ở một chỗ.
+static func gain(site: Site, dragon: DragonState, state: IslandState) -> int:
+	return bonus(dragon, state) if site.job == null else build_bonus(dragon, state, site.job.kind == JobState.Kind.BUILD)
+
+
+static func send(site: Site, dragon_id: String) -> void:
+	if site.job != null:
+		Session.send(HELP, site.building.id, "dragon=" + dragon_id)
+	else:
+		Session.send(ASSIGN, dragon_id, payload(site.building.id))
+
+
 static func _site(building: BuildingState, job: JobState, post: WorkPost, dragon: DragonState) -> Site:
 	var site: Site = Site.new()
 	site.building = building

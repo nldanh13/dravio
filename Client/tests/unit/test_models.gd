@@ -182,6 +182,30 @@ func test_wood_belly_and_paws_clear_the_floor() -> void:
 	model.free()
 
 
+## Góc đùi và độ cao bàn chân được trộn riêng. Đo cả giữa lúc nằm xuống và đứng dậy.
+func test_wood_blends_keep_the_soles_near_the_floor() -> void:
+	var model := DragonModel.new("DRG_001")
+	Session.add_child(model)
+	var skeleton := model.find_child("Skeleton", true, false) as Skeleton3D
+	var player := model._player
+	for pose: String in ["sleep", "sleep_left", "sleep_right", "idle_lazy"]:
+		for waking: bool in [false, true]:
+			player.play(pose if waking else "idle", 0)
+			player.seek(0.8, true)
+			player.play("idle" if waking else pose)
+			var low := INF
+			for frame: int in 30:
+				player.advance(1.0 / 60.0)
+				for side: String in ["fl", "fr", "hl", "hr"]:
+					var bone := skeleton.find_bone("leg_" + side + "_lower")
+					var ankle := skeleton.get_bone_global_rest(bone).origin.y
+					var foot := skeleton.get_bone_global_pose(bone)
+					low = minf(low, (foot * Vector3(0, -ankle, -0.06)).y)
+					low = minf(low, (foot * Vector3(0, -ankle, 0.18)).y)
+			check(low >= -0.01, "%s waking=%s foot dips %.4f" % [pose, waking, low])
+	model.free()
+
+
 func test_wood_contacts_leave_siblings_and_artist_clips_alone() -> void:
 	var wood := DragonModel.new("DRG_001")
 	var baby := DragonModel.new("DRG_001", DragonState.Age.BABY)

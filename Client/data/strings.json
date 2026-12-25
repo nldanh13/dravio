@@ -9471,6 +9471,10 @@
   "Đang rảnh",
   "Free right now"
  ],
+ "ui.work.list": [
+  "Danh sách",
+  "List"
+ ],
  "ui.work.no_path": [
   "Chưa có đường đi an toàn. Thử đổi chỗ nghỉ hoặc chọn công trình khác.",
   "No clear path. Try another resting spot or building."
@@ -9538,6 +9542,10 @@
  "ui.work.swap": [
   "Đổi rồng",
   "Swap dragon"
+ ],
+ "ui.work.tap_site": [
+  "Chạm một công trình đang sáng để giao việc.",
+  "Tap a glowing building to send it to work."
  ],
  "ui.work.tired": [
   "Mệt, cần {n}% năng lượng",
