@@ -163,7 +163,7 @@ func _brood(parents: PackedStringArray) -> void:
 
 
 func _admire(view: DragonView) -> void:
-	view.rejoice_at(_paths.facing(_nest, view.position))
+	view.gesture_at(_paths.facing(_nest, view.position), &"happy")
 
 
 func _put_egg(on: bool) -> void:

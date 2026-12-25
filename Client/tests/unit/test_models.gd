@@ -322,14 +322,53 @@ func test_pilot_portraits_keep_ears_whiskers_and_crown() -> void:
 				model.still = true
 				host._shot.add_child(model)
 				host._frame(model)
-				var bounds := _face_bounds(model, host._camera)
+				var bounds := _projected_bounds(model, host._camera, true)
 				check(bounds.has_area() and frame.encloses(bounds), "%s cropped at age %d, long horns %s: %s" % [id, age, long_horns, bounds])
 				model.free()
 	host.free()
 
 
-## Đo trên headless bằng tư thế thật của đầu, cả tai, râu và mi mắt.
-static func _face_bounds(model: DragonModel, camera: Camera3D) -> Rect2:
+func test_turning_on_the_profile_stage_keeps_wings_and_tail() -> void:
+	var previous := Settings.reduced_motion
+	Settings.reduced_motion = true
+	for id: String in DragonModel.PILOTS:
+		for age: int in 3:
+			var dragon := DragonState.new()
+			dragon.species_id = id
+			dragon.age = age as DragonState.Age
+			var stage := DragonStage.new(dragon, "")
+			Settings.add_child(stage)
+			var scene := stage.get_child(0) as DragonDiorama
+			var view := scene.get_child(0) as SubViewport
+			var camera := view.get_camera_3d()
+			scene.size = Vector2(560, 288)
+			var wide := camera.position
+			scene.size = Vector2(324, 288)
+			equal(view.size, Vector2i(324, 288), "Profile viewport")
+			var frame := Rect2(Vector2.ZERO, view.size).grow(-2.0)
+			var fixed := camera.position
+			for angle: int in [28, 90, 120, 150, 180, 270, 300]:
+				scene.model.rotation_degrees.y = angle
+				var bounds := _projected_bounds(scene.model, camera, false)
+				check(bounds.has_area() and frame.encloses(bounds), "%s age %d yaw %d: %s outside %s" % [id, age, angle, bounds, frame])
+			if age == DragonState.Age.ADULT:
+				var player := scene.model._player
+				player.play(&"happy", 0.0)
+				for at: float in [0.38, 0.64, 0.86, 1.08]:
+					player.seek(at, true)
+					for yaw: int in [28, 120, 270]:
+						scene.model.rotation_degrees.y = yaw
+						var happy := _projected_bounds(scene.model, camera, false)
+						check(frame.encloses(happy), "%s happy at %.2f, yaw %d: %s" % [id, at, yaw, happy])
+			equal(camera.position, fixed, "No zoom while dragging")
+			scene.size = Vector2(560, 288)
+			check(camera.position.is_equal_approx(wide), id + " restores original framing")
+			stage.free()
+	Settings.reduced_motion = previous
+
+
+## Đo trên headless bằng tư thế thật của toàn thân hoặc riêng đầu, tai, râu và mi mắt.
+static func _projected_bounds(model: DragonModel, camera: Camera3D, face_only: bool) -> Rect2:
 	var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
 	var body: MeshInstance3D = skeleton.get_node("Body")
 	var arrays := body.mesh.surface_get_arrays(0)
@@ -344,10 +383,10 @@ static func _face_bounds(model: DragonModel, camera: Camera3D) -> Rect2:
 		face.append(skeleton.get_bone_name(bone) in ["head", "horns", "eyes", "lids"])
 	var base := skeleton.get_bone_global_rest(skeleton.find_bone("horns")).origin.y
 	var painted := body.has_meta("hand_painted")
-	var bounds := Rect2(Vector2.ONE * Portraits.CELL / 2.0, Vector2.ZERO)
+	var bounds := Rect2(camera.get_viewport().get_visible_rect().get_center(), Vector2.ZERO)
 	for i: int in vertices.size():
 		# Giữ phép đo toàn bộ tán lá ở cả ba LOD của Mộc.
-		var include := painted and vertices[i].y >= base
+		var include := not face_only or (painted and vertices[i].y >= base)
 		var point := Vector3.ZERO
 		for j: int in range(i * 4, i * 4 + 4):
 			if weights[j] > 0:

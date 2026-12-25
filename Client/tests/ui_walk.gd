@@ -627,6 +627,33 @@ func _concepts() -> void:
 		_fail("The island stays bright at night")
 	DayLight.fixed = 0
 	sky.refresh()
+	await _show_needs(view)
+
+
+## Rồng đói thì xin ăn, vừa ăn xong thì vui một lúc.
+func _show_needs(view: DragonView) -> void:
+	var needs: HerdNeeds = _find(func(node: Node) -> bool: return node is HerdNeeds)
+	var dragon: DragonState = Session.state.dragon(view.dragon_id)
+	var satiety: int = dragon.satiety
+	var eye: IslandCamera = _find(func(node: Node) -> bool: return node is IslandCamera)
+	for other: DragonState in Session.state.dragons:
+		needs._shown_at[other.id] = Time.get_ticks_msec()
+	for step: Array in [["beg_food", 15], ["happy", 90]]:
+		dragon.satiety = step[1]
+		needs._fed_at[dragon.id] = Time.get_ticks_msec()
+		var shown: bool = false
+		# Con rồng có thể đang dạo ra khỏi khung hình: đi theo nó tới lúc nó đứng lại.
+		for i: int in 40:
+			eye.focus_on(view.position)
+			await _wait(0.6)
+			needs._shown_at.erase(dragon.id)
+			needs.tell()
+			shown = needs._shown_at.has(dragon.id) and view._model._player.current_animation == step[0]
+			if shown:
+				break
+		if not shown:
+			_fail("A dragon in that mood should show %s" % step[0])
+	dragon.satiety = satiety
 
 
 func _build() -> void:
@@ -2546,6 +2573,15 @@ func _evolve() -> void:
 			await _wait_in_line(other, fit[0])
 			break
 	Router.clear()
+	await _wait(0.8)
+	var island: IslandScene = _find(func(node: Node) -> bool: return node is IslandScene)
+	if island._cocoons.over(dragon.id) == null:
+		_fail("An evolving dragon should lie in a cocoon on the island")
+	var home: float = island._camera.distance()
+	island._camera.focus_on(island._dragons[dragon.id].position, 16.0)
+	await _wait(1.0)
+	await _shot("evolve_cocoon_island")
+	island._camera.focus_on(island._dragons[dragon.id].position, home)
 	await _wait(0.3)
 
 
@@ -2601,6 +2637,14 @@ func _claim_form() -> void:
 		var given: int = StatRules.total(Session.state.dragon(id).stats, stat)
 		if absi(promised - given) > (0 if StatRules.is_exact(before, stat) else 3):
 			_fail("The screen promised %d %s, the server gave %d" % [promised, stat, given])
+	await _until(func() -> bool: return Router.current() == "evolved", "The new form was not revealed")
+	await _wait(0.5)
+	await _shot("evolve_cocoon")
+	await _wait(1.0)
+	await _shot("evolve_burst")
+	await _until(func() -> bool: return not (Router.top() as EvolveReveal)._tween.is_running(), "The reveal did not end")
+	await _shot("evolve_reveal")
+	await _press(I18n.t("ui.reveal.profile"))
 	await _wait(0.6)
 	await _shot("evolve_done")
 	await _press(I18n.t("ui.dprof.tab.overview"))
@@ -2617,6 +2661,8 @@ func _claim_form() -> void:
 	Router.clear()
 	await _wait(0.5)
 	await _shot("evolve_island")
+	if (_find(func(node: Node) -> bool: return node is IslandScene) as IslandScene)._cocoons.over(id) != null:
+		_fail("The cocoon should be gone once the new form is out")
 
 
 func _study() -> void:

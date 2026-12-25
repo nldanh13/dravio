@@ -35,8 +35,11 @@ func _init(dragon: DragonState, form: String) -> void:
 	custom_minimum_size.y = HEIGHT
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	accessibility_name = dragon.display_name(I18n.locale)
-	var scene: DragonDiorama = DragonDiorama.new(dragon, form)
+	# Chừa đỉnh khung cho cú nhảy mừng, kể cả cặp sừng dài.
+	var distance := 4.2 if dragon.known_genes.get("horn", "") in GeneLook.PLAIN else 4.5
+	var scene: DragonDiorama = DragonDiorama.new(dragon, form, distance)
 	add_child(scene)
+	scene.fit_rotation()
 	_model = scene.model
 	var reach: float = scene.reach
 	MeshKit.cylinder(_model, Palette.PLANK.lerp(glow, 0.25), reach * 0.7, reach * 0.62, reach * 0.1, Vector3(0, -reach * 0.1, 0))
@@ -48,12 +51,6 @@ func shows(dragon: DragonState, form: String) -> bool:
 
 func cheer() -> void:
 	_model.play(&"happy")
-	AudioManager.play_dragon(_species, _age)
-
-
-## Khoe hình vừa tiến hóa.
-func pose() -> void:
-	_model.play(&"evolve_pose")
 	AudioManager.play_dragon(_species, _age)
 
 
