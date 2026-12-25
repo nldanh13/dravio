@@ -412,6 +412,34 @@ func test_profile_renders_at_screen_density_without_changing_the_framing() -> vo
 	host.free()
 
 
+func test_hatch_reveal_keeps_the_serpent_tail_in_frame_during_the_greeting() -> void:
+	var previous := Settings.reduced_motion
+	Settings.reduced_motion = false
+	for id: String in ["DRG_016", "DRG_017", "DRG_018", "DRG_019", "DRG_020"]:
+		for long_tail: bool in [false, true]:
+			var dragon := DragonState.new()
+			dragon.species_id = id
+			dragon.age = DragonState.Age.BABY
+			dragon.element = Catalog.p1().species(id).element
+			if long_tail:
+				dragon.known_genes["tail"] = "variant"
+			var receipt := CommandReceipt.new()
+			receipt.new_dragon = dragon
+			var reveal := HatchReveal.new(receipt)
+			Session.add_child(reveal)
+			var scene := reveal._portrait
+			var frame := Rect2(Vector2.ZERO, scene._view.size).grow(-2.0)
+			var player := scene.model._player
+			player.play(&"happy", 0.0)
+			# Đuôi vươn xa nhất giữa hai khung khóa của clip 30 fps.
+			for at: float in [0.0, 43.0 / 60.0, 1.1]:
+				player.seek(at, true)
+				var bounds := _projected_bounds(scene.model, scene._camera, false)
+				check(frame.encloses(bounds), "%s long tail %s at %.3f: %s" % [id, long_tail, at, bounds])
+			reveal.free()
+	Settings.reduced_motion = previous
+
+
 func test_turning_on_the_profile_stage_keeps_wings_and_tail() -> void:
 	var previous := Settings.reduced_motion
 	Settings.reduced_motion = true

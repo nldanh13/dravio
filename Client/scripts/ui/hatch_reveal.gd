@@ -80,6 +80,9 @@ func _ready() -> void:
 	_portrait = DragonDiorama.new(dragon, "", 5.0)
 	_portrait.accessibility_name = dragon.display_name(I18n.locale)
 	_portrait.size = Vector2.ONE * DRAGON
+	# Xà long cuộn đuôi lúc nghỉ nhưng duỗi ngang khi nhảy mừng.
+	if Catalog.p1().species(dragon.species_id).family == DragonView.SERPENT:
+		_portrait.fit_rotation()
 	_portrait.pivot_offset = _portrait.size / 2
 	_center(_portrait, DRAGON)
 	if _receipt.codex_first:
