@@ -99,7 +99,11 @@ func _check_preserved() -> bool:
 	var scroll := screen._scrolls["dragons_preserved"]
 	var ok := true
 	for bottom: bool in [false, true, false]:
-		scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value) if bottom else 0
+		if bottom:
+			if not await _fling(scroll):
+				ok = false
+		else:
+			scroll.scroll_vertical = 0
 		for frame in 4:
 			await get_tree().process_frame
 		var host := Portraits._host
@@ -114,6 +118,23 @@ func _check_preserved() -> bool:
 			ok = false
 	screen.free()
 	return ok
+
+
+## Kéo rồi để danh sách trượt tiếp. Tới cuối, các thẻ chưa có ảnh sẽ được chụp sau 150 ms.
+func _fling(scroll: ScrollContainer) -> bool:
+	var host := Portraits._host
+	var before := host._cells.size()
+	var limit := scroll.get_v_scroll_bar()
+	scroll.scroll_started.emit()
+	for step in range(1, 25):
+		scroll.scroll_vertical = roundi((limit.max_value - limit.page) * step / 24.0)
+		await get_tree().process_frame
+	scroll.scroll_ended.emit()
+	await get_tree().create_timer(0.1).timeout
+	if host._cells.size() != before:
+		push_error("Máy vẫn chụp thêm %d chân dung khi vuốt nhanh" % (host._cells.size() - before))
+		return false
+	return true
 
 
 ## Mẫu có bảy chân dung khác nhau. Đang chụp tấm đầu thì đóng đảo,

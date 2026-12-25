@@ -20,6 +20,7 @@ class PortraitGrid extends GridContainer:
 	var _first: int = 0
 	var _end: int = 0
 	var _buffer: int
+	var _scrolling: bool = false
 
 	func picture(dragon: DragonState) -> Control:
 		var face := UiKit.image(Art.species(dragon.species_id), 84)
@@ -35,7 +36,14 @@ class PortraitGrid extends GridContainer:
 		sort_children.connect(_refresh, CONNECT_DEFERRED)
 		item_rect_changed.connect(_refresh, CONNECT_DEFERRED)
 		visibility_changed.connect(_refresh, CONNECT_DEFERRED)
-		get_parent_control().resized.connect(_refresh, CONNECT_DEFERRED)
+		var list := get_parent_control() as ScrollContainer
+		list.resized.connect(_refresh, CONNECT_DEFERRED)
+		list.scroll_started.connect(_on_scroll.bind(true))
+		list.scroll_ended.connect(_on_scroll.bind(false))
+
+	func _on_scroll(moving: bool) -> void:
+		_scrolling = moving
+		Portraits.wait_for_scroll()
 
 	## Tìm hàng theo vị trí thật vì mỗi hàng có thể cao khác nhau khi tăng cỡ chữ.
 	## Ở mép trên tìm hàng đầu còn lộ, ở mép dưới tìm hàng đầu nằm hẳn bên ngoài.
@@ -55,6 +63,8 @@ class PortraitGrid extends GridContainer:
 	func _refresh() -> void:
 		if not is_inside_tree():
 			return
+		if _scrolling:
+			Portraits.wait_for_scroll()
 		var first := 0
 		var end := 0
 		if is_visible_in_tree() and size.y > 0:

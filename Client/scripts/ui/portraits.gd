@@ -52,6 +52,7 @@ var _cells: Dictionary[String, int] = {}
 var _pictures: Dictionary[String, WeakRef] = {}
 var _waiting: Dictionary[String, Request] = {}
 var _busy: bool = false
+var _settle := Timer.new()
 
 
 ## Ảnh của [param dragon], tự đổi từ ảnh loài sang ảnh riêng khi chụp xong.
@@ -71,12 +72,22 @@ static func set_in_range(dragon: DragonState, card: TextureRect, wanted: bool) -
 	card.texture = Art.species(dragon.species_id)
 	# Có thể vừa rời hàng trong lúc máy đang chụp. Vẫn giao ảnh cho các thẻ khác cùng hình.
 	if is_instance_valid(_host):
-		var request: Request = _host._waiting.get(key(dragon))
+		var id := key(dragon)
+		var request: Request = _host._waiting.get(id)
 		if request != null:
 			for ref: WeakRef in request.cards:
 				if ref.get_ref() == card:
 					request.cards.erase(ref)
 					break
+			# Giữ yêu cầu đang chụp để thẻ quay lại không đọc ô chưa vẽ xong.
+			if request.cards.is_empty() and not request.prepare_if.is_valid() and not _host._cells.has(id):
+				_host._waiting.erase(id)
+
+
+## UX10 §6. Thẻ vẫn lấy ảnh có sẵn ngay. Chỉ hoãn lượt chụp mới đến khi ngừng cuộn 150 ms.
+static func wait_for_scroll() -> void:
+	if is_instance_valid(_host) and _host.is_inside_tree():
+		_host._settle.start(0.15)
 
 
 ## Chụp sẵn lúc rảnh để mở danh sách ra là thấy đúng ảnh ngay.
@@ -100,6 +111,8 @@ static func key(dragon: DragonState) -> String:
 
 
 func _init() -> void:
+	_settle.one_shot = true
+	add_child(_settle)
 	_shot.size = Vector2i.ONE * CELL
 	_shot.own_world_3d = true
 	_shot.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -163,6 +176,9 @@ func _next_portrait() -> String:
 
 func _work() -> void:
 	while not _waiting.is_empty():
+		if not _settle.is_stopped():
+			await _settle.timeout
+			continue
 		var id := _next_portrait()
 		var request := _waiting[id]
 		if request.needed():
