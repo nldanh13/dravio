@@ -19,6 +19,16 @@ func test_shade_is_as_long_as_the_dragon() -> void:
 	big.free()
 
 
+func test_shade_follows_the_growing_model_through_the_bounce() -> void:
+	var model := DragonModel.new("DRG_001", DragonState.Age.JUVENILE)
+	var full := SoftShades.footprint(model)
+	var start := DragonModel.AGE_SIZE[DragonState.Age.BABY] / DragonModel.AGE_SIZE[DragonState.Age.JUVENILE]
+	for factor: float in [start, lerpf(start, 1.0, 0.5), 1.015, 1.0]:
+		model.scale = Vector3.ONE * factor
+		check(SoftShades.footprint(model).is_equal_approx(full * factor), "shade at scale %s" % factor)
+	model.free()
+
+
 func test_island_uses_one_shadow_per_dragon_as_the_herd_and_quality_change() -> void:
 	var previous := Settings.quality
 	var paths := IslandPaths.new()
