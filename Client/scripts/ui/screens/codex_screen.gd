@@ -51,6 +51,10 @@ func _render(state: IslandState) -> void:
 	for filter: Button in filters.get_children():
 		UiKit.flexible(filter, 120)
 	left.add_child(filters)
+	# Chốt lựa chọn trước khi dựng ô để viền chọn và thẻ chi tiết luôn cùng loài.
+	var selected: Catalog.Species = Catalog.p1().species(_picked)
+	if selected == null or not _matches(selected, state):
+		_picked = ""
 	var list: VBoxContainer = UiKit.column()
 	for family: Catalog.Family in Catalog.p1().families:
 		if not _family.is_empty() and family.id != _family:
@@ -68,6 +72,8 @@ func _render(state: IslandState) -> void:
 			if CodexRules.status(species.id, state) >= CodexRules.Status.OWNED_BEFORE:
 				met += 1
 			if _matches(species, state):
+				if _picked.is_empty():
+					_picked = species.id
 				grid.add_child(_cell(species, state))
 		if grid.get_child_count() == 0:
 			grid.free()
@@ -81,15 +87,17 @@ func _render(state: IslandState) -> void:
 	if list.get_child_count() == 0:
 		list.add_child(UiKit.label(I18n.t("ui.codex.empty"), "SoftLabel"))
 	left.add_child(keep_scroll("species", list))
+	if _picked.is_empty():
+		return
 	var right: VBoxContainer = UiKit.column(8)
 	columns.add_child(UiKit.share(UiKit.panel("CardPanel", right), 36))
-	if _picked.is_empty():
-		_picked = Catalog.p1().species_list[0].id
 	_detail(right, state, Catalog.p1().species(_picked))
 
 
 ## Loài chưa gặp không khớp bộ lọc nguyên tố hay độ hiếm nào, để bộ lọc không làm lộ nó.
 func _matches(species: Catalog.Species, state: IslandState) -> bool:
+	if not _family.is_empty() and species.family != _family:
+		return false
 	if _element.is_empty() and _rarity.is_empty():
 		return true
 	return CodexRules.status(species.id, state) != CodexRules.Status.UNKNOWN and _element in ["", species.element] and _rarity in ["", species.rarity]

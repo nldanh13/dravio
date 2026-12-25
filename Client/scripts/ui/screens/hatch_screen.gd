@@ -21,7 +21,7 @@ func _chip_text() -> String:
 
 func _render(state: IslandState) -> void:
 	UiKit.clear(body)
-	var eggs: Array[EggState] = _sorted(state)
+	var eggs: Array[EggState] = HatchRules.sorted_eggs(state, _sort)
 	if state.egg(_picked) == null:
 		_picked = eggs[0].id if not eggs.is_empty() else ""
 	var ready: int = HatchRules.ready_count(state, Session.server_now())
@@ -78,22 +78,6 @@ static func egg_name(species_id: String) -> String:
 	return I18n.t("ui.quest.egg", {"species": I18n.name_of(species.name)}) if species != null else I18n.t("ui.hatch.unknown")
 
 
-func _sorted(state: IslandState) -> Array[EggState]:
-	var eggs: Array[EggState] = HatchRules.sorted_eggs(state)
-	match _sort:
-		"rarity":
-			eggs.sort_custom(func(a: EggState, b: EggState) -> bool:
-				var first: int = Rarity.index(a.rarity)
-				var second: int = Rarity.index(b.rarity)
-				return first > second if first != second else a.id < b.id)
-		"time":
-			eggs.sort_custom(func(a: EggState, b: EggState) -> bool:
-				var first: int = HatchRules.seconds(a)
-				var second: int = HatchRules.seconds(b)
-				return first < second if first != second else a.id < b.id)
-	return eggs
-
-
 func _next_sort() -> void:
 	_sort = SORTS[(SORTS.find(_sort) + 1) % SORTS.size()]
 	render()
@@ -108,10 +92,9 @@ func _nest(job: JobState, first: bool, icon: float) -> Control:
 		var ghost: Glyph = Glyph.new("egg", Palette.PLANK, icon - 12.0)
 		ghost.modulate.a = 0.6
 		line.add_child(ghost)
-		var empty: Label = UiKit.label(I18n.t("ui.hatch.slot_empty"), "SoftLabel")
-		if icon < 76.0:
-			UiKit.trimmed(empty).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		line.add_child(empty)
+		# Nhiều ổ thì mỗi ổ hẹp: chữ xuống dòng thay vì cụt.
+		var words: String = I18n.t("ui.hatch.slot_empty")
+		line.add_child(UiKit.label(words, "SoftLabel") if icon >= 76.0 else UiKit.small_caption(words))
 	else:
 		var egg: Control = UiKit.egg(job.species_id, icon)
 		line.add_child(egg)
@@ -145,12 +128,15 @@ static func _locked_nest(tech: ResearchCatalog.Tech, state: IslandState) -> Cont
 	var words: String = I18n.t("ui.hatch.slot_locked", {"tech": ResearchRules.name_of(tech.id)})
 	var line: HBoxContainer = UiKit.row(8)
 	line.add_child(Glyph.new("lock", Palette.PLANK, 36))
-	line.add_child(UiKit.paragraph(words, "SoftLabel", 90))
+	var note: Label = UiKit.small_caption(words)
+	note.max_lines_visible = 3
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(note)
 	var ready: bool = state.building_of_type(ResearchCatalog.ACADEMY) != null
 	var node: Button = UiKit.cell(line, Router.open.bind("research", {"tech": tech.id}) if ready else Router.open.bind("build"), false, 8)
 	node.accessibility_name = words
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	node.size_flags_stretch_ratio = 0.6
+	node.size_flags_stretch_ratio = 0.9
 	return node
 
 
@@ -158,9 +144,11 @@ func _egg(egg: EggState) -> Control:
 	var content: VBoxContainer = UiKit.column(2)
 	content.add_child(UiKit.egg(egg.species_id, 72))
 	content.add_child(UiKit.small_caption(egg_name(egg.species_id)))
-	var rarity: Label = UiKit.rarity(egg.rarity)
-	rarity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(rarity)
+	# Trứng lai chỉ lộ loài và độ hiếm lúc nở, tới lúc đó máy chủ để trống.
+	if not egg.rarity.is_empty():
+		var rarity: Label = UiKit.rarity(egg.rarity)
+		rarity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		content.add_child(rarity)
 	content.add_child(UiKit.label(I18n.duration(ResearchRules.hatch_seconds(HatchRules.seconds(egg), Session.state)), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	var node: Button = UiKit.cell(content, _pick.bind(egg.id), egg.id == _picked, 8)
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL

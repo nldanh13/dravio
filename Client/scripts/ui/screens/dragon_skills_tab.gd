@@ -34,8 +34,7 @@ func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: 
 		_detail(side, dragon, state, def, known)
 
 	var head: HBoxContainer = UiKit.row(20)
-	head.add_child(UiKit.label(I18n.t("ui.skills.slots"), "HeadingLabel"))
-	head.add_child(UiKit.spacer())
+	head.add_child(UiKit.paragraph(I18n.t("ui.skills.slots"), "HeadingLabel"))
 	head.add_child(UiKit.label(I18n.t("ui.skills.books", {"n": I18n.number(state.item_count(SkillRules.BOOK))}), "NumberLabel"))
 	main.add_child(head)
 	var slots: HBoxContainer = UiKit.row(8)
@@ -89,8 +88,8 @@ func _slot(dragon: DragonState, slot: int, picked: DragonState.Skill) -> Control
 	var action: Callable = _pick.bind(skill.id) if skill != null else _equip.bind(dragon.id, slot)
 	var node: Button = UiKit.cell(content, action, skill != null and skill.id == _picked, 4)
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	node.disabled = not open or (skill == null and picked == null)
-	node.set_drag_forwarding(_lift.bind(skill), _can_land if open else func(_at: Vector2, _data: Variant) -> bool: return false, _land_on.bind(slot))
+	node.disabled = not open or (skill == null and (picked == null or SkillRules.busy(dragon, Session.server_now(), false)))
+	node.set_drag_forwarding(_lift.bind(dragon.id, skill), _can_land if open else func(_at: Vector2, _data: Variant) -> bool: return false, _land_on.bind(slot))
 	return node
 
 
@@ -180,6 +179,9 @@ func _teach_action(side: VBoxContainer, dragon: DragonState, def: Catalog.Skill,
 	if working:
 		side.add_child(UiKit.paragraph(I18n.t("ui.skills.teacher_busy", {"name": name}), "ErrorLabel"))
 	side.add_child(UiKit.amounts(cost, state))
+	if ready and not working and state.balance("gold") < cost["gold"]:
+		side.add_child(UiKit.flexible(ShortageView.button(cost, _window)))
+		return
 	var teach: Button = UiKit.button(I18n.t("ui.skills.teach", {"name": name}), func() -> void:
 		_window.confirm(I18n.t("ui.skills.learn_title"), func(column: VBoxContainer) -> void:
 			column.add_child(UiKit.paragraph(I18n.t("ui.skills.teach_ask", {"name": name, "skill": I18n.name_of(def.name)}), "NumberLabel"))
@@ -189,7 +191,7 @@ func _teach_action(side: VBoxContainer, dragon: DragonState, def: Catalog.Skill,
 				column.add_child(UiKit.paragraph(I18n.t("ui.skills.not_applied"), "ErrorLabel")),
 			I18n.t("ui.skills.learn"), Session.send.bind(SkillRules.TEACH, dragon.id, SkillRules.teach_payload(dragon, def, teacher))),
 		"PrimaryButton" if main else "")
-	teach.disabled = not ready or working or state.balance("gold") < cost["gold"]
+	teach.disabled = not ready or working
 	side.add_child(UiKit.flexible(teach))
 
 
@@ -213,6 +215,9 @@ func _known_actions(side: VBoxContainer, dragon: DragonState, state: IslandState
 		var short: int = need - state.item_count(SkillRules.BOOK)
 		if short > 0:
 			side.add_child(UiKit.paragraph(I18n.t("ui.skills.short", {"n": str(short)}), "SoftLabel"))
+			if not busy:
+				side.add_child(UiKit.flexible(ShortageView.button({}, _window, {SkillRules.BOOK: need})))
+				return
 		var upgrade: Button = UiKit.button(I18n.t("ui.skills.upgrade", {"n": str(need)}),
 			Session.send.bind(SkillRules.UPGRADE, dragon.id, SkillRules.upgrade_payload(dragon, known)), "PrimaryButton")
 		upgrade.disabled = busy or short > 0
@@ -221,10 +226,22 @@ func _known_actions(side: VBoxContainer, dragon: DragonState, state: IslandState
 		side.add_child(UiKit.label(I18n.t("ui.skills.max"), "SoftLabel"))
 
 
+## Đảo có thể đồng bộ khi đang giữ một ô hoặc khi hộp đổi chỗ còn mở.
+func _editable_dragon(dragon_id: String) -> DragonState:
+	if Session.state == null or _window.dragon_id() != dragon_id:
+		return null
+	var dragon: DragonState = Session.state.dragon(dragon_id)
+	return dragon if dragon != null and not SkillRules.busy(dragon, Session.server_now(), false) else null
+
+
 ## Còn ô trống thì lắp luôn; hết ô hoặc đang đổi chỗ thì hỏi ô nào.
 func _choose_slot(dragon_id: String) -> void:
-	var dragon: DragonState = Session.state.dragon(dragon_id)
+	var dragon: DragonState = _editable_dragon(dragon_id)
+	if dragon == null:
+		return
 	var known: DragonState.Skill = SkillRules.find(dragon, _picked)
+	if known == null:
+		return
 	if known.slot == 0:
 		for slot: int in range(1, SkillRules.slots_at(dragon.level) + 1):
 			if SkillRules.in_slot(dragon, slot) == null:
@@ -234,9 +251,11 @@ func _choose_slot(dragon_id: String) -> void:
 
 
 func _draw_slot_dialog(column: VBoxContainer, dragon_id: String) -> void:
-	var dragon: DragonState = Session.state.dragon(dragon_id)
+	var dragon: DragonState = _editable_dragon(dragon_id)
 	column.add_child(UiKit.label(I18n.t("ui.skills.change_slot"), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
-	if dragon == null:
+	if dragon == null or SkillRules.find(dragon, _picked) == null:
+		column.add_child(UiKit.label(I18n.error_text("DRAGON_BUSY"), "ErrorLabel"))
+		column.add_child(UiKit.button(I18n.t("ui.btn.cancel"), _window.close_dialog))
 		return
 	for slot: int in range(1, SkillRules.slots_at(dragon.level) + 1):
 		var skill: DragonState.Skill = SkillRules.in_slot(dragon, slot)
@@ -245,41 +264,49 @@ func _draw_slot_dialog(column: VBoxContainer, dragon_id: String) -> void:
 			if _equip(dragon_id, slot):
 				_window.close_dialog())
 		pick.disabled = skill != null and skill.id == _picked
-		column.add_child(pick)
+		column.add_child(WriteLock.guard(pick))
 	column.add_child(UiKit.button(I18n.t("ui.btn.cancel"), _window.close_dialog))
 
 
 func _equip(dragon_id: String, slot: int) -> bool:
-	var dragon: DragonState = Session.state.dragon(dragon_id)
-	if dragon == null or SkillRules.find(dragon, _picked) == null:
+	var dragon: DragonState = _editable_dragon(dragon_id)
+	if dragon == null or slot < 0 or slot > SkillRules.slots_at(dragon.level) or SkillRules.find(dragon, _picked) == null:
 		return false
 	return Session.send(SkillRules.EQUIP, dragon_id, SkillRules.equip_payload(dragon, SkillRules.slots_after(dragon, _picked, slot)))
 
 
 # Kéo ô sang ô khác để đổi chỗ, kéo ra danh sách để tháo (S34 §5).
 
-func _lift(_at: Vector2, skill: DragonState.Skill) -> Variant:
-	var dragon: DragonState = Session.state.dragon(_window.dragon_id())
-	if skill == null or dragon == null or SkillRules.busy(dragon, Session.server_now(), false):
+func _lift(at: Vector2, dragon_id: String, skill: DragonState.Skill) -> Variant:
+	if skill == null:
+		return null
+	var data: Dictionary = {"skill": skill.id, "dragon": dragon_id, "from": skill.slot}
+	if not _can_land(at, data):
 		return null
 	var ghost: Control = Control.new()
 	var art: Glyph = _glyph(Catalog.p1().skill(skill.id), 72)
 	art.position = Vector2(-36, -36)
 	ghost.add_child(art)
 	_window.set_drag_preview(ghost)
-	return {"skill": skill.id}
+	return data
 
 
 func _can_land(_at: Vector2, data: Variant) -> bool:
-	return data is Dictionary and data.has("skill")
+	if not (data is Dictionary and data.get("skill") is String and data.get("dragon") is String and data.get("from") is int):
+		return false
+	var dragon: DragonState = _editable_dragon(data["dragon"])
+	if dragon == null:
+		return false
+	var skill: DragonState.Skill = SkillRules.find(dragon, data["skill"])
+	return skill != null and skill.slot > 0 and skill.slot == data["from"]
 
 
-func _land_on(_at: Vector2, data: Variant, slot: int) -> void:
+func _land_on(at: Vector2, data: Variant, slot: int) -> void:
+	if not _can_land(at, data) or data["from"] == slot:
+		return
 	_picked = data["skill"]
 	_versus = ""
-	var known: DragonState.Skill = SkillRules.find(Session.state.dragon(_window.dragon_id()), _picked)
-	if known != null and known.slot != slot:
-		_equip(_window.dragon_id(), slot)
+	_equip(data["dragon"], slot)
 
 
 func _drop_out(at: Vector2, data: Variant) -> void:

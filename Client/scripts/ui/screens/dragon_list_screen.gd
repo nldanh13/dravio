@@ -1,7 +1,7 @@
 class_name DragonListScreen
 extends GameWindow
 ## Đàn rồng: trên đảo, tất cả, Khu bảo tồn. Chạm một rồng để mở hồ sơ.
-## Nút Tìm & lọc mở hộp chọn; lựa chọn giữ tới khi tắt game. Tham số tùy chọn: `species` chỉ hiện một loài.
+## Nút Tìm & lọc mở hộp chọn; bộ lọc giữ tới khi tắt game, cách xếp thì nhớ luôn trên máy. Tham số tùy chọn: `species` chỉ hiện một loài.
 
 const TABS: Array[String] = ["active", "all", "preserved", "favorite"]
 ## Số thẻ dựng mỗi lượt: đàn có thể tới 1.000 con.
@@ -18,6 +18,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	_filter.sort = Settings.herd_sort
 	if args.has("species"):
 		_tab = "all"
 	super()
@@ -42,7 +43,7 @@ func _render(state: IslandState) -> void:
 	var dragons: Array[DragonState] = _herd(state)
 	if filtering and not dragons.is_empty():
 		body.add_child(_filter_line())
-	elif _tab == "active" and not args.has("species") and state.dragons.size() > 1:
+	elif _tab == "active" and not args.has("species") and HerdShow.can_choose(state):
 		body.add_child(_show_line(state))
 	if args.has("species"):
 		dragons = dragons.filter(func(dragon: DragonState) -> bool: return dragon.species_id == args["species"])
@@ -128,10 +129,14 @@ func _head(state: IslandState) -> Control:
 		line.add_child(UiKit.glyph_button("search", "ui.dlist.find", open_dialog.bind(_draw_filter)))
 	var food: int = 0
 	for dragon: DragonState in state.dragons:
-		if dragon.satiety < TodoRules.HUNGRY and not ExpeditionRules.is_away(dragon):
+		if dragon.satiety < TodoRules.HUNGRY and not FeedRules.reserved(dragon):
 			food += dragon.feed_cost()
 	if food > 0 and _tab != "preserved":
-		line.add_child(UiKit.button(I18n.t("ui.dlist.feed_all", {"food": I18n.number(food)}), Session.send.bind(TodoRules.FEED_ALL, "", "")))
+		var empty: bool = state.balance("food") < 1
+		var caption: String = I18n.t("ui.reason.no_food") if empty else I18n.t("ui.dlist.feed_all", {"food": I18n.number(food)})
+		var feed: Button = UiKit.button(caption, Session.send.bind(TodoRules.FEED_ALL, "", ""))
+		feed.disabled = empty
+		line.add_child(feed)
 	elif _tab != "preserved":
 		var auto: Button = UiKit.button(I18n.t("ui.feed.open_on" if state.feed_enabled else "ui.feed.open_off"), Router.open.bind("auto_feed"))
 		line.add_child(UiKit.flexible(auto, 200))
@@ -171,10 +176,10 @@ func _card(dragon: DragonState, state: IslandState, ids: PackedStringArray) -> C
 	facts.add_child(traits)
 	facts.add_child(BottomCard.satiety_bar(dragon) if active else UiKit.label(I18n.t("ui.dlist.chip.preserved"), "SoftLabel") as Control)
 	content.add_child(info)
-	if active and dragon.satiety < 100 and not ExpeditionRules.is_away(dragon):
-		var feed: Button = UiKit.button(I18n.t("ui.btn.feed"), Session.send.bind("UI_dragon_profile_feed", dragon.id, ""))
+	if active and dragon.satiety < 100 and not FeedRules.reserved(dragon):
+		var feed: Button = BottomCard.feed_button(state, dragon, true)
 		feed.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		below.add_child(UiKit.flexible(feed, 128))
+		below.add_child(UiKit.flexible(feed, 166 if feed.disabled else 128))
 		feed.size_flags_horizontal = Control.SIZE_FILL
 	var card: Button = UiKit.cell(content, Router.open.bind("dragon", {"id": dragon.id, "herd": ids}))
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -214,7 +219,10 @@ func _draw_filter(column: VBoxContainer) -> void:
 	field.custom_minimum_size.y = 64
 	column.add_child(field)
 	var groups: VBoxContainer = UiKit.column(10)
-	groups.add_child(_group("ui.dlist.sort", HerdRules.SORTS, "ui.dlist.sort.", [_filter.sort], func(id: String) -> void: _filter.sort = id))
+	groups.add_child(_group("ui.dlist.sort", HerdRules.SORTS, "ui.dlist.sort.", [_filter.sort], func(id: String) -> void:
+		_filter.sort = id
+		Settings.herd_sort = id
+		Settings.save()))
 	var elements: Array[String] = []
 	for dragon: DragonState in _herd(Session.state):
 		if not elements.has(dragon.element):

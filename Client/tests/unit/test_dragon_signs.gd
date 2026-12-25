@@ -28,6 +28,32 @@ func test_a_neglected_herd_shows_the_most_urgent_ones() -> void:
 		state.dragons.append(_dragon("tired%d" % i, 80, 5))
 	for i: int in 10:
 		state.dragons.append(_dragon("hungry%d" % i, 5))
-	var shown: Dictionary[String, String] = DragonSigns.wanted(state, 0)
+	var ids: Array[String] = []
+	for dragon: DragonState in state.dragons:
+		ids.append(dragon.id)
+	var shown: Dictionary[String, String] = DragonSigns.wanted(state, 0, ids)
 	equal(shown.size(), DragonSigns.MOST)
 	equal(shown.values().count("hungry"), 10, "every hungry one is there")
+
+
+func test_hidden_dragons_do_not_use_up_the_signs() -> void:
+	var state := IslandState.new()
+	for i: int in DragonSigns.MOST:
+		state.dragons.append(_dragon("hidden%d" % i, 5))
+	var visible := _dragon("visible", 15)
+	state.dragons.append(visible)
+	var herd: Dictionary[String, DragonView] = {}
+	var signs := DragonSigns.new(herd)
+	var paths := IslandPaths.new()
+	paths.refresh(state)
+	var view := DragonView.new(visible, Vector3(30.5, 0, -30.5), paths, herd)
+	herd[visible.id] = view
+	signs.refresh(state)
+	equal(signs._signs.keys(), [visible.id], "only the dragon on the island gets a sign")
+	herd.clear()
+	signs.refresh(state)
+	check(signs._signs.is_empty(), "the last sign goes away when its dragon is hidden")
+	herd[visible.id] = view
+	signs.refresh(state)
+	equal(signs._signs.keys(), [visible.id], "the sign comes back when shown again")
+	view.free()

@@ -1,11 +1,13 @@
 // Client thật nói chuyện với IslandServer thật.
 //   node <client>/tools/check-live.mjs                 lệnh mạng: 11 bước hướng dẫn, mất mạng giữa chừng, mở lại app
+//   Thêm --p1 để tắt các tính năng mở rộng khi kiểm tra mạng hoặc --ui.
 //   node <client>/tools/check-live.mjs --ui [thư mục]  giao diện: chơi hướng dẫn bằng cú chạm; có thư mục thì lưu ảnh (cần màn hình hoặc xvfb-run)
 //   node <client>/tools/check-live.mjs --pve [thư mục] giao diện: đánh PvE bằng cú chạm với rồng đã lớn; cần lệnh faketime (Linux)
 //   node <client>/tools/check-live.mjs --research [thư mục] giao diện: Học viện trên đảo Nhà chính 3; cần lệnh faketime (Linux)
 //   node <client>/tools/check-live.mjs --expedition [thư mục] giao diện: bản đồ quần đảo, gửi và gọi đoàn; cần lệnh faketime (Linux)
 //   node <client>/tools/check-live.mjs --storm [thư mục] giao diện: chăm Lõi Đảo và chống một đợt bão; cần lệnh faketime (Linux)
 //   node <client>/tools/check-live.mjs --specialize [thư mục] giao diện: chọn và đổi chuyên môn trên đảo Nhà chính 5; cần lệnh faketime (Linux)
+//   node <client>/tools/check-live.mjs --rough         lệnh mạng qua đường truyền chập chờn: đứt giữa lệnh, đổi Wi-Fi sang 4G
 // Dùng cùng một trong các lựa chọn giao diện trên:
 //        --lang en        chơi bằng tiếng Anh
 //        --size 1600x720  cỡ cửa sổ, ví dụ màn 20:9
@@ -17,10 +19,12 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { clockScript, runGodot, startServer } from './local-server.mjs';
+import { roughNetwork } from './rough-network.mjs';
 
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
   options: {
+    p1: { type: 'boolean' }, rough: { type: 'boolean' },
     ui: { type: 'boolean' }, pve: { type: 'boolean' }, research: { type: 'boolean' }, expedition: { type: 'boolean' }, storm: { type: 'boolean' }, specialize: { type: 'boolean' },
     lang: { type: 'string', default: 'vi' }, size: { type: 'string', default: '1280x720' }, cutout: { type: 'string', default: '0' },
     stretch: { type: 'string', default: '0' }, text: { type: 'string', default: '1' },
@@ -29,14 +33,21 @@ const { values: options, positionals } = parseArgs({
 const modes = ['ui', 'pve', 'research', 'expedition', 'storm', 'specialize'].filter(name => options[name]);
 if (modes.length > 1) throw Error('Chọn một trong --ui, --pve, --research, --expedition, --storm và --specialize');
 const mode = modes[0] ?? '';
-if (!mode && process.argv.length > 2) throw Error('Các tham số chỉ dùng cùng --ui, --pve, --research, --expedition, --storm hoặc --specialize');
+// The extended PvE walk also visits Story and Decorations, which are gated in P1.
+if (options.p1 && mode && mode !== 'ui') throw Error('--p1 không hỗ trợ --' + mode);
+if (options.rough && mode) throw Error('--rough không dùng cùng --' + mode);
+if (!mode && process.argv.slice(2).some(arg => arg !== '--p1' && arg !== '--rough')) throw Error('Các tham số giao diện cần một chế độ kiểm thử');
+if (options.p1 && mode === 'ui' && !/^[1-9]\d{0,4}x[1-9]\d{0,4}$/.test(options.size))
+  throw Error('Cỡ cửa sổ P1 cần dạng 1600x720');
+const profile = options.p1 ? { features: [] } : {};
 const [folder] = positionals;
 if (folder) mkdirSync(folder, { recursive: true });
 const saves = mkdtempSync(join(tmpdir(), 'dravio-live-'));
+const walk = options.p1 ? 'res://tests/p1_walk.tscn' : 'res://tests/ui_walk.tscn';
 const runs = mode
-  ? [[...(folder ? ['--rendering-driver', 'opengl3'] : ['--headless']), '--resolution', options.size, 'res://tests/ui_walk.tscn', '--', mode,
-    'lang=' + options.lang, 'cutout=' + options.cutout, 'stretch=' + options.stretch, 'text=' + options.text, ...(folder ? ['shots=' + resolve(folder)] : [])]]
-  : ['play', 'return'].map(pass => ['--headless', 'res://tests/live_session.tscn', '--', pass]);
+  ? [[...(folder ? ['--rendering-driver', 'opengl3'] : ['--headless']), '--resolution', options.size, walk, '--', mode,
+    ...(options.p1 ? ['size=' + options.size] : []), 'lang=' + options.lang, 'cutout=' + options.cutout, 'stretch=' + options.stretch, 'text=' + options.text, ...(folder ? ['shots=' + resolve(folder)] : [])]]
+  : (options.rough ? ['play', 'rough'] : ['play', 'return']).map(pass => ['--headless', 'res://tests/live_session.tscn', '--', pass, ...(options.p1 ? ['p1'] : [])]);
 function weekendNoon() {
   const now = new Date();
   for (let month = now.getUTCMonth(); ; month--) {
@@ -63,10 +74,17 @@ try {
     if (code !== 0) throw Error('Không chuẩn bị được đảo cho --' + mode);
     await server.stop();
   }
-  server = await startServer(saves, shift ? { executable: daysAgo(0) } : {});
+  server = await startServer(saves, shift ? { executable: daysAgo(0) } : profile);
   for (const run of runs) {
-    const code = await runGodot(run, { ...server.env, ...home });
-    if (code !== 0) throw Error('Không đạt: ' + run.join(' '));
+    // Lượt rough có thể còn tham số p1 phía sau.
+    const rough = run.includes('rough') ? await roughNetwork(server.port) : null;
+    try {
+      const code = await runGodot(run, { ...server.env, ...home, ...(rough && { DRAVIO_REALTIME_URL: 'http://127.0.0.1:' + rough.port }) });
+      if (code !== 0) throw Error('Không đạt: ' + run.join(' '));
+    } finally {
+      await rough?.stop();
+    }
+    if (rough && Object.keys(rough.met).length < 3) throw Error('Chưa gặp đủ các kiểu trục trặc: ' + JSON.stringify(rough.met));
   }
   console.log('check-live: OK');
 } finally {

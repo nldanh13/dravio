@@ -2,6 +2,16 @@
 
 APK arm64 xuất được bằng `build-android.mjs`; GitHub Actions xuất lại, kiểm quyền, SDK đích 36, trang nhớ 16 KiB và mở game trên máy ảo Android 14 màn 20:9 ở mỗi PR đụng tới `Client/`. **Chưa chạy trên điện thoại thật.**
 
+## Thử riêng P1
+
+Chạy `node Client/tools/play-android.mjs --p1` để dùng máy chủ tắt các tính năng mở rộng. Bản lưu thử nằm trong `Client/.godot/phone-island-p1`, tách khỏi `phone-island`. Dùng cùng tùy chọn khi chơi tiếp. Trên máy chuyên thử, `--new` tạo lại đảo đã chọn **và xóa dữ liệu của ứng dụng trên điện thoại**, kể cả cài đặt và lệnh đang chờ.
+
+Thêm `--shots <thư mục>` để kiểm tra ảnh trước và sau khi chuyển ứng dụng. Công cụ đợi máy chủ thử trả trạng thái lần đầu, kiểm tra game xuống nền, rồi đợi phản hồi đầu tiên của một phiên mới khi ứng dụng trở lại với cùng PID. Thư mục đảo có sẵn và lần đọc thứ hai trên kết nối cũ đều không được tính. Kênh nội bộ giữa hai tiến trình chỉ báo có phiên mới.
+
+Khi dùng `--shots`, công cụ đánh dấu đầu lượt thử bằng thẻ `DravioTrial` trong logcat và giữ nguyên nhật ký có sẵn. Tệp `logcat.txt` chỉ lưu dòng của tiến trình game trong lượt này, với mã mời đã được che. Nếu nhật ký mất mốc hoặc thiếu dòng khởi động của game, công cụ báo lỗi. Kiểm tra ảnh và nhật ký trước khi chia sẻ vì chúng có thể chứa thông tin cá nhân.
+
+Để xác minh phiên chơi trên điện thoại, đối chiếu tên thủ lĩnh, tiến độ, số dư và lệnh đang chờ khi vào lại, rồi thử một thao tác có biên nhận. Ghi bản dựng, mẫu máy, Android, ngôn ngữ và kết quả từng bước. Giữ mã mời và nhật ký cá nhân ngoài PR.
+
 ## Cần thử trên máy thật
 
 - Xoay ngang hai chiều, tai thỏ, nút Back, vuốt cạnh.

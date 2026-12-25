@@ -135,6 +135,7 @@ func _on_link(link: Session.Link, code: String) -> void:
 			if _was_lost:
 				_was_lost = false
 				_say_back()
+	_lock_writes()
 
 
 ## Chỉ là mất mạng: dữ liệu cũ vẫn xem được nên hộp báo đóng được. Các lỗi khác phải xử lý xong mới chơi tiếp.
@@ -294,6 +295,11 @@ func _on_long_lost() -> void:
 	if Session.link == Session.Link.RECONNECTING:
 		_was_lost = true
 		_draw_link_strip()
+		_lock_writes()
+
+
+func _lock_writes() -> void:
+	WriteLock.turn(get_tree(), _was_lost and Session.link != Session.Link.ONLINE)
 
 
 ## Dải mảnh ở mép trên: lệnh gửi lâu chưa có trả lời, đang nối lại, hoặc đã mất mạng và hộp báo đã đóng (chạm để mở lại hộp).

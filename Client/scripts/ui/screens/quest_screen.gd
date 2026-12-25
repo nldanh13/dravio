@@ -94,13 +94,23 @@ func _todo_row(item: TodoRules.Item, state: IslandState, first: bool) -> Control
 	var info: VBoxContainer = UiKit.column(2)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
-	info.add_child(UiKit.trimmed(UiKit.label(TodoRules.title(item, state), "HeadingLabel")))
+	var title := TodoRules.title(item, state)
+	if item.kind == TodoRules.Kind.JOURNEY:
+		# Mục tiêu có thể nằm ở cuối câu, sau số bước và tên công trình.
+		info.add_child(UiKit.paragraph(title, "HeadingLabel"))
+	else:
+		info.add_child(UiKit.trimmed(UiKit.label(title, "HeadingLabel")))
 	if not item.detail.is_empty():
 		info.add_child(UiKit.trimmed(UiKit.label(item.detail, "SoftLabel")))
 	content.add_child(info)
 	if item.kind == TodoRules.Kind.JOURNEY:
 		return _journey_row(content, info, state, first)
 	var action: Button = UiKit.button(I18n.t(_todo_verb(item.kind)), _do.bind(item), "PrimaryButton" if first else "")
+	if item.kind == TodoRules.Kind.FEED and state.balance("food") < 1:
+		action.disabled = true
+		action.text = I18n.t("ui.reason.no_food")
+	if item.kind == TodoRules.Kind.HARVEST or item.kind == TodoRules.Kind.FEED:
+		WriteLock.guard(action)
 	content.add_child(UiKit.flexible(action, 260 if first else 220))
 	action.size_flags_horizontal = Control.SIZE_FILL
 	action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -252,7 +262,7 @@ func _row(quest: Catalog.Quest, state: IslandState, first: bool) -> Control:
 	content.add_child(info)
 	var ready: bool = QuestRules.status(quest, state) == QuestRules.Status.CLAIMABLE
 	if ready:
-		var claim: Button = UiKit.button(I18n.t("ui.quest.claim"), _claim.bind(quest), "PrimaryButton" if first else "")
+		var claim: Button = WriteLock.guard(UiKit.button(I18n.t("ui.quest.claim"), _claim.bind(quest), "PrimaryButton" if first else ""))
 		claim.custom_minimum_size.x = 170
 		claim.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		content.add_child(claim)

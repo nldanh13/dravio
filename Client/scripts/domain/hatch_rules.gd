@@ -55,10 +55,20 @@ static func start_payload(egg: EggState) -> String:
 	return "egg_id=%s&slot_id=1&preview_id=pv_%s" % [egg.id, egg.id]
 
 
-## Mới nhận trước.
-static func sorted_eggs(state: IslandState) -> Array[EggState]:
+## Cùng độ hiếm hoặc thời gian ấp thì ưu tiên trứng mới nhận. Cùng giây thì so ID như HatchPresenter.
+static func sorted_eggs(state: IslandState, mode: String = "newest") -> Array[EggState]:
 	var list: Array[EggState] = state.eggs.duplicate()
 	list.sort_custom(func(a: EggState, b: EggState) -> bool:
+		if mode == "rarity":
+			var first: int = Rarity.index(a.rarity)
+			var second: int = Rarity.index(b.rarity)
+			if first != second:
+				return first > second
+		elif mode == "time":
+			var first: int = seconds(a)
+			var second: int = seconds(b)
+			if first != second:
+				return first < second
 		return a.received_at > b.received_at if a.received_at != b.received_at else a.id < b.id)
 	return list
 

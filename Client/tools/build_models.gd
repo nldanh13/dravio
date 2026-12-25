@@ -8,6 +8,8 @@ const DRAGONS: String = "res://assets/models/dragons/"
 ## Model của họa sĩ, nhập bằng tools/import_dragon.gd; không ghi đè.
 const ART: String = "res://art/dragons/"
 const RAW: String = "res://assets/models/raw/"
+## Công trình của họa sĩ, nhập bằng tools/import_buildings.gd.
+const HOUSES: String = "res://art/buildings/"
 
 const Builder := preload("models/model_builder.gd")
 const BuildingSculptor := preload("models/building_sculptor.gd")
@@ -44,7 +46,11 @@ func _initialize() -> void:
 		quit(1 if _failed else 0)
 		return
 	for def: Catalog.Building in Catalog.p1().buildings:
-		if wanted.is_empty() or wanted.has(def.id):
+		if not wanted.is_empty() and not wanted.has(def.id):
+			continue
+		if FileAccess.file_exists(HOUSES + def.id + ".glb"):
+			print("%s giữ nguyên: đang dùng model của họa sĩ trong %s" % [def.id, HOUSES])
+		else:
 			_buildings.append(def.id)
 	for i: int in range(1, 31):
 		var id: String = "DRG_%03d" % i

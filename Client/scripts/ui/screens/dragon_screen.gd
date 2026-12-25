@@ -76,7 +76,7 @@ func _render(state: IslandState) -> void:
 	var active: bool = state.dragon(dragon.id) != null
 	if not active and _tab != "genes" or _tab == "evo" and not EvolutionRules.is_shown(dragon, state):
 		_tab = "overview"
-	var columns: HBoxContainer = UiKit.row(20)
+	var columns: HBoxContainer = UiKit.row(16 if Settings.is_large_text() else 20)
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(columns)
 	var side: VBoxContainer = UiKit.column(10)
@@ -185,10 +185,8 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 	if dragon.task != null and dragon.task.end_at > now:
 		_task_line(care, dragon)
 	elif active and state.account.tutorial_done and dragon.task == null and not dragon.evolving:
-		var idle: HBoxContainer = UiKit.row()
-		var free: Label = UiKit.trimmed(UiKit.label(I18n.t("ui.work.idle"), "SoftLabel"))
-		free.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		idle.add_child(free)
+		var idle: BoxContainer = UiKit.column(4) if Settings.is_large_text() else UiKit.row()
+		idle.add_child(UiKit.paragraph(I18n.t("ui.work.idle"), "SoftLabel"))
 		idle.add_child(BottomCard.work_button(dragon))
 		care.add_child(idle)
 	if active and dragon.grows_at > now:
@@ -240,10 +238,16 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 			main.add_child(_roster_reason(block, dragon))
 		var leave: Button = UiKit.button(I18n.t("ui.btn.move_to_sanctuary"), Session.send.bind(RosterRules.MOVE, dragon.id, RosterRules.payload(state, dragon, "preserved")))
 		leave.disabled = not block.is_empty()
-		actions.add_child(UiKit.flexible(leave, 200))
-		var feed: Button = UiKit.button(feed_text(dragon), Session.send.bind("UI_dragon_profile_feed", dragon.id, ""), "PrimaryButton")
-		feed.disabled = dragon.satiety >= 100 or ExpeditionRules.is_away(dragon)
-		actions.add_child(UiKit.flexible(feed, 170))
+		# Tên khu dài nên xuống hai dòng, nhường chỗ cho hai nút cho ăn.
+		leave.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		leave.custom_minimum_size.x = 190
+		leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		actions.add_child(leave)
+		if state.account.tutorial_done:
+			var nourish: Button = UiKit.button(I18n.t("ui.nourish.open"), open_dialog.bind(_draw_nourish))
+			nourish.disabled = not FeedRules.nourish_block(dragon).is_empty()
+			actions.add_child(UiKit.flexible(nourish, 160))
+		actions.add_child(UiKit.flexible(BottomCard.feed_button(state, dragon), 160))
 	else:
 		var wait: int = RosterRules.wait_seconds(dragon, now)
 		if wait > 0:
@@ -252,6 +256,31 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 		enter.disabled = wait > 0
 		actions.add_child(enter)
 	main.add_child(actions)
+
+
+## Đổi thức ăn dư lấy EXP. Hộp thoại mở tiếp sau mỗi lần cho ăn để bấm nhiều lần.
+func _draw_nourish(column: VBoxContainer) -> void:
+	var state: IslandState = Session.state
+	var dragon: DragonState = state.dragon(dragon_id())
+	if dragon == null or not FeedRules.nourish_block(dragon).is_empty():
+		close_dialog.call_deferred()
+		return
+	column.add_child(UiKit.label(I18n.t("ui.nourish.title"), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	column.add_child(UiKit.centred(I18n.t("ui.nourish.hint"), "SoftLabel"))
+	column.add_child(UiKit.stat_bar("xp", float(dragon.xp) / dragon.next_xp, "%s · XP %s / %s" % [I18n.t("ui.hud.level", {"n": str(dragon.level)}), I18n.number(dragon.xp), I18n.number(dragon.next_xp)]))
+	var owned: int = state.balance("food")
+	column.add_child(UiKit.fact(I18n.t("ui.nourish.owned"), I18n.number(owned)))
+	for levels: int in FeedRules.nourish_steps(dragon):
+		var food: int = FeedRules.nourish_cost(dragon, levels)
+		var step: Button = UiKit.button(I18n.t("ui.nourish.step", {"n": str(dragon.level + levels), "food": I18n.number(food)}), FeedRules.nourish(dragon, food), "PrimaryButton")
+		step.disabled = food > owned
+		column.add_child(WriteLock.guard(step))
+	var need: int = FeedRules.nourish_cost(dragon, 1)
+	if owned < need:
+		if owned > 0:
+			column.add_child(WriteLock.guard(UiKit.button(I18n.t("ui.nourish.all", {"food": I18n.number(owned)}), FeedRules.nourish(dragon, owned))))
+		column.add_child(ShortageView.button({"food": need}, self))
+	column.add_child(UiKit.button(I18n.t("ui.btn.close"), close_dialog))
 
 
 ## Mỗi chỉ số: phần của rồng, phần trang bị cộng thẳng, phần cộng theo phần trăm.
@@ -298,15 +327,18 @@ func _draw_more(column: VBoxContainer) -> void:
 		close_dialog.call_deferred()
 		return
 	column.add_child(UiKit.label(dragon.display_name(I18n.locale), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	# Hai nút này chung một hàng, nếu không hộp thoại cao hơn màn hình khi có đủ các dòng lý do.
+	var about: HBoxContainer = UiKit.row()
 	if MemoryRules.is_open(state):
-		column.add_child(UiKit.button(I18n.t("ui.memory.open"), open_dialog.bind(DragonMemories.draw.bind(self, dragon.id))))
-	column.add_child(UiKit.button(I18n.t("ui.rename.open"), func() -> void:
+		about.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.memory.open"), open_dialog.bind(DragonMemories.draw.bind(self, dragon.id)))))
+	about.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.rename.open"), func() -> void:
 		close_dialog()
-		Router.open("rename_dragon", {"id": dragon.id})))
+		Router.open("rename_dragon", {"id": dragon.id}))))
+	column.add_child(about)
 	var represent: Button = UiKit.button(I18n.t("ui.represent.set"), func() -> void:
 		if Session.send(RosterRules.REPRESENT, dragon.id, ""):
 			close_dialog())
-	column.add_child(represent)
+	column.add_child(WriteLock.guard(represent))
 	var wait: int = RosterRules.represent_wait(state, Session.server_now())
 	var reason: String = ""
 	if RosterRules.representative(state) == dragon.id:
@@ -318,7 +350,7 @@ func _draw_more(column: VBoxContainer) -> void:
 	represent.disabled = not reason.is_empty()
 	if represent.disabled:
 		column.add_child(UiKit.centred(reason, "SoftLabel"))
-	if state.dragon(dragon.id) != null and state.dragons.size() > 1:
+	if state.dragon(dragon.id) != null and HerdShow.can_choose(state):
 		var on: bool = HerdShow.shown(state).has(dragon.id)
 		var show_it: Button = UiKit.button(I18n.t("ui.show.hide_one" if on else "ui.show.show_one"), func() -> void:
 			HerdShow.toggle(Session.state, dragon.id)
@@ -357,9 +389,9 @@ func _draw_release(column: VBoxContainer) -> void:
 	column.add_child(UiKit.centred(I18n.t("ui.release.final"), "ErrorLabel"))
 	var line: HBoxContainer = UiKit.row(20)
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
-	line.add_child(HoldButton.new(I18n.t("ui.release.hold"), func() -> void:
+	line.add_child(WriteLock.guard(HoldButton.new(I18n.t("ui.release.hold"), func() -> void:
 		if Session.send(RosterRules.RELEASE, dragon.id, ""):
-			close_dialog()))
+			close_dialog())))
 	line.add_child(UiKit.button(I18n.t("ui.release.stay"), close_dialog, "PrimaryButton"))
 	column.add_child(line)
 
@@ -641,6 +673,13 @@ func _draw_study(column: VBoxContainer) -> void:
 	var problem: String = GeneRules.error(dragon, _gene, state)
 	if not problem.is_empty():
 		column.add_child(UiKit.centred(BuildRules.missing_text(GeneRules.cost(_gene, state), state) if problem == "INSUFFICIENT" else I18n.error_text(problem), "ErrorLabel"))
+	if problem == "INSUFFICIENT":
+		var line: HBoxContainer = UiKit.row(20)
+		line.alignment = BoxContainer.ALIGNMENT_CENTER
+		line.add_child(UiKit.button(I18n.t("ui.btn.cancel"), close_dialog))
+		line.add_child(ShortageView.button(GeneRules.cost(_gene, state), self))
+		column.add_child(line)
+		return
 	column.add_child(dialog_actions(I18n.t("ui.gene.study_ok"), Session.send.bind(GeneRules.STUDY, dragon.id, "gene=" + _gene), not problem.is_empty()))
 
 
@@ -695,12 +734,6 @@ func _show_other(id: String, tab: String = "genes") -> void:
 
 
 # ── Dùng chung ──────────────────────────────────────────────────────────────
-
-static func feed_text(dragon: DragonState) -> String:
-	if dragon.satiety >= 100:
-		return I18n.t("ui.reason.full")
-	return "%s · %s" % [I18n.t("ui.btn.feed"), I18n.number(dragon.feed_cost())]
-
 
 static func task_text(task: DragonState.Task, left: int) -> String:
 	var time: String = I18n.countdown(left)

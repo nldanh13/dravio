@@ -8,6 +8,7 @@ const SMALLEST: int = 18
 ## Chữ xuống dòng được thu nhỏ tới phần này để từ dài nhất vừa một dòng.
 const SMALLEST_FIT: float = 0.7
 const FULL_SIZE: StringName = &"full_size"
+const CUSTOM_SIZE: StringName = &"custom_font_size"
 const MANY_TABS: int = 4
 ## Tổng số chữ trên các tab mà quá thì phải chia bề ngang.
 const LONG_TABS: int = 50
@@ -29,6 +30,7 @@ static func label(text: String, variation: String = "", align: HorizontalAlignme
 
 ## Cỡ chữ riêng ngoài theme, vẫn theo cài đặt cỡ chữ.
 static func sized(node: Label, font_size: int) -> Label:
+	node.set_meta(CUSTOM_SIZE, font_size)
 	node.add_theme_font_size_override("font_size", Settings.scaled(font_size))
 	return node
 
@@ -40,6 +42,7 @@ static func paragraph(text: String, variation: String = "", width: float = 0.0) 
 	node.custom_minimum_size.x = width
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	node.resized.connect(fit_words.bind(node))
+	node.theme_changed.connect(fit_words.bind(node))
 	return node
 
 
@@ -47,9 +50,13 @@ static func paragraph(text: String, variation: String = "", width: float = 0.0) 
 static func fit_words(node: Label) -> void:
 	if node.size.x <= 0.0:
 		return
-	if not node.has_meta(FULL_SIZE):
-		node.set_meta(FULL_SIZE, node.get_theme_font_size("font_size"))
-	var full: int = node.get_meta(FULL_SIZE)
+	# Lần resized đầu có thể đến trước khi nhãn nhận kiểu chữ. Không lấy cỡ đã co làm cỡ gốc.
+	var theme: Theme = ThemeDB.get_project_theme()
+	var style: StringName = node.theme_type_variation
+	var full: int = theme.get_font_size("font_size", style if theme.has_font_size("font_size", style) else &"Label")
+	if node.has_meta(CUSTOM_SIZE):
+		full = Settings.scaled(node.get_meta(CUSTOM_SIZE))
+	node.set_meta(FULL_SIZE, full)
 	var widest: float = 0.0
 	for word: String in node.text.replace("\n", " ").split(" ", false):
 		widest = maxf(widest, node.get_theme_font("font").get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, full).x)
@@ -98,9 +105,11 @@ static func button(text: String, action: Callable, variation: String = "") -> Bu
 	node.focus_mode = Control.FOCUS_ALL
 	node.pressed.connect(func() -> void:
 		AudioManager.play(AudioManager.Cue.PRIMARY if variation == "PrimaryButton" else AudioManager.Cue.TAP)
-		action.call())
+		if action.is_valid():
+			action.call())
 	Juice.pressable(node, 0.98 if variation == "CellButton" else 0.94)
-	return node
+	Juice.explain_lock(node)
+	return WriteLock.guard(node) if WriteLock.sends(action) else node
 
 
 ## Cho nút co theo chỗ còn lại: chữ nhỏ dần tới [constant SMALLEST], hết cỡ mới cắt bằng dấu ba chấm.
@@ -341,13 +350,14 @@ static func rarity(id: String) -> Label:
 	return node
 
 
-## Nguyên tố và độ hiếm trên một dòng ở giữa thẻ.
+## Nguyên tố và độ hiếm trên một dòng ở giữa thẻ. Trứng lai chưa nở thì máy chủ giấu cả hai.
 static func traits(element_id: String, rarity_id: String) -> HBoxContainer:
 	var line: HBoxContainer = row(16)
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
 	if not element_id.is_empty():
 		line.add_child(element(element_id))
-	line.add_child(rarity(rarity_id))
+	if not rarity_id.is_empty():
+		line.add_child(rarity(rarity_id))
 	return line
 
 
@@ -403,13 +413,27 @@ static func share(node: Control, ratio: float) -> Control:
 ## Dòng tài nguyên: ảnh và số. Khi có [param state], số thiếu hiện đỏ.
 static func amounts(values: Dictionary[String, int], state: IslandState = null) -> HBoxContainer:
 	var line: HBoxContainer = row(14)
+	_add_amounts(line, values, state)
+	return line
+
+
+## Giá nhiều loại tài nguyên: cho xuống dòng giữa các cặp hình và số.
+static func amount_flow(values: Dictionary[String, int], state: IslandState = null) -> HFlowContainer:
+	var flow := HFlowContainer.new()
+	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flow.add_theme_constant_override("h_separation", 14)
+	flow.add_theme_constant_override("v_separation", 4)
+	_add_amounts(flow, values, state)
+	return flow
+
+
+static func _add_amounts(line: Container, values: Dictionary[String, int], state: IslandState) -> void:
 	for id: String in values:
 		var pair: HBoxContainer = row(5)
 		pair.add_child(image(Art.resource_icon(id), 32))
 		var missing: bool = state != null and state.balance(id) < values[id]
 		pair.add_child(label(I18n.number(values[id]), "ErrorLabel" if missing else "NumberLabel"))
 		line.add_child(pair)
-	return line
 
 
 ## Phần thưởng nối tiếp, tự xuống dòng. Từ năm món trở lên thì vật phẩm chỉ còn hình và số.
@@ -452,9 +476,15 @@ static func reward_tile(reward: Reward) -> Button:
 	count.offset_left = 4
 	count.offset_right = -6
 	count.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	count.offset_top = -30
 	count.offset_bottom = -4
-	node.custom_minimum_size.x = maxf(side, count.get_combined_minimum_size().x + 10)
+	# Đợi nhãn nhận phông của giao diện rồi chừa chỗ cho số dưới hình.
+	var fit := func() -> void:
+		var text_size := count.get_combined_minimum_size()
+		var height := icon.position.y + icon.get_combined_minimum_size().y + text_size.y + 4.0
+		node.custom_minimum_size = Vector2.ONE * maxf(side, maxf(height, text_size.x + 10.0))
+		count.offset_top = -text_size.y - 4.0
+	count.ready.connect(fit)
+	count.minimum_size_changed.connect(fit)
 	return node
 
 

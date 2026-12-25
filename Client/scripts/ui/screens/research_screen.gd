@@ -95,6 +95,13 @@ func _event() -> Button:
 	return node
 
 
+static func _two_lines(text: String, variation: String) -> Label:
+	var node: Label = UiKit.paragraph(text, variation, 100)
+	node.max_lines_visible = 2
+	node.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
+	return node
+
+
 func _slot(slot: ResearchState.Slot, index: int, state: IslandState) -> Control:
 	var content: HBoxContainer = UiKit.row(14)
 	content.custom_minimum_size.y = 64
@@ -105,6 +112,9 @@ func _slot(slot: ResearchState.Slot, index: int, state: IslandState) -> Control:
 		content.add_child(free)
 		return UiKit.panel("ChipPanel", content)
 	var running: VBoxContainer = null
+	# Chữ to hoặc màn 4:3 thì tên xuống dòng và việc kế nằm dưới việc đang chạy, để tên cả hai còn đọc được.
+	var view: Vector2 = get_viewport_rect().size
+	var stacked: bool = Settings.text_scale > 1.05 or view.x < view.y * 1.5
 	content.add_child(Glyph.new("book" if not slot.tech_id.is_empty() else "clock", Palette.WOOD, 40))
 	if not slot.tech_id.is_empty():
 		var bar: ProgressBar = UiKit.bar(0.0, " ")
@@ -113,7 +123,8 @@ func _slot(slot: ResearchState.Slot, index: int, state: IslandState) -> Control:
 		count_down(slot.end_at, func(left: int) -> void:
 			bar.value = 1.0 - float(left) / span
 			caption.text = I18n.t("ui.godot.time_left", {"t": I18n.countdown(left)}))
-		var title: Label = UiKit.trimmed(UiKit.label("%s · %s" % [ResearchRules.name_of(slot.tech_id), I18n.t("ui.hud.level", {"n": str(slot.level)})], "NumberLabel"), 100)
+		var words: String = "%s · %s" % [ResearchRules.name_of(slot.tech_id), I18n.t("ui.hud.level", {"n": str(slot.level)})]
+		var title: Label = _two_lines(words, "NumberLabel") if stacked else UiKit.trimmed(UiKit.label(words, "NumberLabel"), 100)
 		running = UiKit.column(2)
 		running.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		running.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -139,10 +150,9 @@ func _slot(slot: ResearchState.Slot, index: int, state: IslandState) -> Control:
 				source.size_flags_horizontal = Control.SIZE_FILL
 				waiting = "%s · %s" % [ResearchRules.name_of(slot.queued_id), short]
 		# Đang thiếu gì là điều cần đọc nhất, nên câu đó xuống dòng chứ không bị cắt.
-		var next: Label = UiKit.trimmed(UiKit.label(waiting, "SoftLabel"), 100) if source == null else UiKit.paragraph(waiting, "SoftLabel", 100)
+		var next: Label = UiKit.trimmed(UiKit.label(waiting, "SoftLabel"), 100) if source == null and not stacked else _two_lines(waiting, "SoftLabel")
 		next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		# Chữ to thì việc kế nằm dưới việc đang chạy, để tên cả hai còn đọc được.
-		(content if running == null or Settings.text_scale <= 1.2 else running as Control).add_child(next)
+		(content if running == null or not stacked else running as Control).add_child(next)
 		if source != null:
 			content.add_child(source)
 		content.add_child(_small(I18n.t("ui.research.unqueue"), Session.send.bind(ResearchRules.UNQUEUE, "", "slot=%d" % index)))

@@ -13,6 +13,99 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Công trình trên đảo có hình 3D thật
+
+- 8 công trình và quả trứng dùng model dựng từ ảnh mẫu của chủ dự án: Nhà chính, Tổ rồng, Nông trại, Xưởng gỗ, Mỏ đá, Mỏ vàng, Học viện, Mỏ tinh thể.
+- Kho và Kho tinh thể chưa có model sẵn nên được dựng mới theo ảnh mẫu.
+- Ảnh công trình trong menu chụp lại từ chính các model này, nên nhìn menu là nhận ra nhà trên đảo.
+
+## 25/12/2026 · Bot thử máy chủ chạm đủ mọi loại lệnh
+
+- Bot lệnh ngẫu nhiên từng không bao giờ qua được 8 loại lệnh: đặt trước, bỏ và xong sớm nghiên cứu, gọi đội về, thêm thợ, xong nhanh công trình, đẩy việc lên trước, đeo danh hiệu. Nay đảo thử có Học viện, và bot hay dừng ngay trước lúc một việc xong. Đủ 84 loại đều qua, 128.000 lệnh ở 6 lượt không hỏng bản lưu, không lệnh nào chạy hai lần. Khi còn loại nào không qua, bot in lý do máy chủ từ chối.
+
+## 25/12/2026 · Câu báo lỗi chỉ luôn chỗ để gỡ
+
+- Lệnh bị từ chối thì dòng báo có kèm nút mở đúng màn: hết ô ấp hoặc đầy kho trứng thì mở Ấp trứng, hết thợ thì mở Hàng chờ xây, cần nâng Nhà chính thì mở Tiến trình, rồng mệt hoặc đàn đầy thì mở danh sách rồng, màn chưa mở thì mở PvE. Đang vẽ đường hoặc sửa bố cục thì không hiện nút, vì rời đi là mất phần đang làm. Lỗi nào có nhiều chỗ để gỡ thì vẫn chỉ báo chữ.
+- Rời đảo đúng lúc trời đổi buổi mà còn mở màn con thì không còn lỗi kịch bản (bot tìm ra).
+
+## 25/12/2026 · Chạm nút khóa thì nút biết trả lời
+
+- Chạm một nút đang khóa thì nút lắc ngang kèm tiếng từ chối, và câu lý do màu đỏ gần đó nảy lên. Trước đây chạm vào không có gì xảy ra. Vuốt để cuộn ngang qua nút khóa thì không lắc. Bật Giảm chuyển động thì chỉ còn tiếng.
+- Màn chuẩn bị trận: câu báo lỗi dài đứng riêng một dòng trên hàng nút. Trước đây nó bị ép vào khe hẹp, xuống bảy tám dòng làm cả cửa sổ thu nhỏ.
+
+## 25/12/2026 · Thức ăn dư nuôi rồng lên cấp
+
+- Tự tay cho rồng ăn thì mỗi thức ăn cho 1 EXP. Hồ sơ rồng có nút **Bồi dưỡng**: rồng no vẫn ăn thêm được để lên 1 hoặc 5 cấp, có ghi sẵn cần bao nhiêu thức ăn. Rồng tự ăn thì chỉ no, không lên EXP.
+- Bảy màn PvE 011, 013, 014, 015, 017, 018, 019 có đủ 5 địch. Nâng nhà chính 10 lên 11 cần 48 tinh thể, trước là 97.
+- Bot chơi 3 phiên mỗi ngày qua màn 012 ở ngày thứ 4 và màn 016 ở ngày thứ 14. Trước đây màn 012 mất khoảng 10 ngày, màn 016 quá 30 ngày.
+
+## 25/12/2026 · Có danh hiệu mới thì thấy ngay
+
+- Ảnh thủ lĩnh trên đảo có chấm khi có danh hiệu chưa xem. Trong hồ sơ, tab Danh hiệu ghi số danh hiệu mới và ô của nó có nhãn Mới. Xem rồi thì hết dấu.
+- Nút Túi và nút Xây cũng có chấm khi có món đồ hoặc công trình mới. Mở màn đó ra là hết chấm.
+- Trang Danh hiệu cho thấy danh hiệu kế tiếp của từng thành tựu, cần gì và đã được tới đâu. Chạm vào thì sang trang Thành tựu.
+- Cách xếp đàn rồng và túi đồ được nhớ trên máy cho lần mở game sau.
+
+## 25/12/2026 · Lai rồng, học kỹ năng, xem gen: thiếu gì thì biết kiếm ở đâu
+
+- Cặp rồng đã hợp mà thiếu thức ăn hoặc vàng, rồng nhờ thầy dạy mà thiếu vàng, kỹ năng muốn nâng mà thiếu sách, gen muốn phân tích mà thiếu thức ăn: nút mờ nay đổi thành nút mở bảng thiếu bao nhiêu và kiếm ở đâu.
+
+## 25/12/2026 · Đổi mạng giữa chừng vào lại đảo nhanh hơn
+
+- Học viện trên màn 4:3: tên nghiên cứu xếp kế tiếp nằm dưới việc đang chạy nên không còn bị cắt.
+- Chạm bong bóng thu hoạch lúc mất mạng thì bong bóng lắc và hiện "Chờ mạng", không giả vờ đã thu.
+- Điện thoại đổi từ Wi-Fi sang 4G thì đường cũ đã đứt nhưng máy chủ chưa biết, nên giữ đảo thêm khoảng 8 giây. Nay khi chính người chơi xin vào lại, máy chủ hỏi ngay đường cũ. Không trả lời trong khoảng 2 giây thì nhả đảo; còn trả lời thì phiên đang chơi vẫn giữ đảo như trước.
+
+## 25/12/2026 · Thiếu tài nguyên tiến hóa thì biết kiếm ở đâu
+
+- Rồng đã đủ cấp, tuổi, gen và kỹ năng mà đảo còn thiếu tài nguyên: thay cho nút tiến hóa bị mờ là nút mở bảng thiếu bao nhiêu và kiếm ở đâu, như khi xây nhà và chế tạo.
+
+## 25/12/2026 · Thả rồng đang được nghiên cứu gen
+
+- Sửa lỗi máy chủ: thả một con rồng đang được nghiên cứu gen thì máy chủ báo lỗi và không lưu được đảo. Nay việc nghiên cứu kết thúc cùng lúc con rồng rời đảo. Bot chạy 400.000 lệnh với ba hạt giống sau khi sửa, không còn lỗi.
+
+## 25/12/2026 · Bot chơi thật
+
+- `node Client/tools/check-monkey.mjs --live`: client tự bấm nút ngẫu nhiên trên máy chủ thật với một đảo lớn, tìm nút đang sáng mà bấm vào bị từ chối. Không nằm trong kiểm tra tự động vì phụ thuộc giờ thật.
+- Rồng đang đi xa, giữ Lõi Đảo hoặc tiến hóa thì nút đổi bộ trang bị, tháo, cường hóa, nâng độ hiếm và khảm ngọc khóa lại, kèm lý do. Trước đây nút vẫn sáng mà máy chủ từ chối.
+- Chuyển rồng sang Khu bảo tồn đúng lúc đảo vừa đổi thì không còn báo "dữ liệu đã cập nhật"; client tự gửi lại một lần.
+- Bot máy chủ thử thêm lệnh gửi lặp, gửi lại sau khi máy chủ khởi động lại và lệnh khác dùng lại số cũ: không việc nào chạy hai lần.
+
+## 25/12/2026 · Nút "Chờ mạng"
+
+- Xưởng chế tạo: thiếu nguyên liệu thì nút Chế tạo đổi thành nút xem thiếu bao nhiêu và kiếm ở đâu, gồm mọi món còn thiếu chứ không chỉ món đầu tiên.
+- Mất mạng quá hai giây rưỡi thì các nút gửi lệnh (thu, xây, nhận, đánh, nghiên cứu...) khóa lại và ghi "Chờ mạng"; có mạng thì trở về như cũ. Nút chỉ để xem vẫn bấm được.
+
+## 25/12/2026 · Bot bật tắt từng tính năng
+
+- Bot máy chủ nay thử cả trường hợp máy chủ bật hoặc tắt từng tính năng giữa chừng. Máy chủ không có lỗi nào; client có một: xem một nghiên cứu đã xong mà tính năng của nó vừa bị tắt thì học viện báo lỗi, đã sửa.
+- Tên dài không còn bị cụt ở nhà ấp nhiều ổ, hàng chờ xây, học viện, lịch sử và lịch sự kiện; thẻ trang bị của rồng không còn quá rộng khi chữ to.
+- Cửa sổ phải thu nhỏ thì thu từng nấc và dừng ngay khi vừa, nên nút không nhỏ hơn mức cần.
+
+## 25/12/2026 · Cửa sổ không còn tràn ra ngoài màn hình
+
+- Sửa lỗi: đảo về sau có nhiều công thức, nhiều rồng thì cửa sổ Chế tạo, Chuẩn bị đội, Túi, Rồng và Thủ lĩnh có lúc rộng hơn màn hình, nút đóng bị cắt mất. Nay cửa sổ nào quá rộng thì tự thu lại cho vừa.
+- Thẻ công thức hiện hai nguyên liệu, món thiếu đứng trước, còn lại ghi "+n"; phần chi tiết bên phải vẫn ghi đủ.
+- `check-monkey` đo cả bố cục (nút ra ngoài màn, nút quá nhỏ, chữ bị cắt) trên mọi màn nó mở, chọn được cỡ chữ.
+- Bài thử mạng chập chờn nay nhận ra cả lệnh bị cắt làm nhiều gói, nên lần chạy nào cũng gặp đủ ba kiểu trục trặc.
+
+## 25/12/2026 · Trứng lai hiện lại trong kho ấp
+
+- Sửa lỗi: trứng do lai rồng mà có không hiện trong danh sách ở màn Ấp trứng, vì máy chủ giấu loài và độ hiếm tới lúc nở mà client lại cần độ hiếm để vẽ thẻ. Nay thẻ hiện "Trứng lai chưa rõ loài" kèm thời gian ấp.
+- Sửa lỗi: xem lại trận đấu cũ có con rồng đã được thả thì cả sân đấu trống. Nay con đó vẫn đứng trong trận như lúc đánh.
+- Ô ấp còn khóa không còn kéo cao cả hàng khi đã có hai ổ.
+- `node Client/tools/check-monkey.mjs`: client phát lại đảo do bot máy chủ tạo ra, vừa mở màn vừa bấm nút ngẫu nhiên, gặp lỗi kịch bản là hỏng. CI chạy 800 lệnh.
+
+## 25/12/2026 · Bot bấm loạn cho các tính năng sau P1
+
+- Sửa lỗi máy chủ: hủy xây một nhà mới khi nhà đó còn bước nâng cấp đang xếp hàng thì máy chủ báo lỗi và không lưu được đảo. Nay các bước đang chờ được trả lại đủ giá ngay lúc hủy, và thợ vừa rảnh làm luôn việc kế tiếp.
+- Kiểm thử máy chủ có thêm bot gửi lệnh ngẫu nhiên lên một đảo lớn bật hết tính năng (84 loại lệnh): không được âm kho, lệnh bị từ chối không được đổi gì, mở lại bản lưu phải y nguyên. Chạy dài: `DRAVIO_FUZZ_ITERATIONS=200000 dotnet run -c Release --project Backend/IslandServer.Tests -- --fuzz`.
+
+## 25/12/2026 · Đổi Wi-Fi sang 4G không còn bị chặn
+
+- Sửa lỗi: đang chơi mà điện thoại đổi mạng thì game báo đảo đang mở ở nơi khác và bắt bấm Thử lại, vì máy chủ chưa biết đường cũ đã đứt. Nay game tự nối lại, trong bài thử mất khoảng 14 giây. Nếu quá 30 giây vẫn bị giữ (máy khác đang mở thật) thì mới báo.
+- `check-live --rough` thử 12 lệnh qua đường truyền đứt trước lệnh, đứt sau lệnh và đổi mạng: lệnh nào cũng được làm đúng một lần. CI chạy bài này.
+
 ## 25/12/2026 · Đảo sáng và có bóng dưới chân rồng ở máy yếu
 
 - Sửa lỗi: ở mức chất lượng Thấp, đảo ban ngày tối hơn hẳn mức Trung bình, vì Godot cộng nắng khác đi khi tắt bóng. Nay hai mức sáng như nhau, cả ban đêm.

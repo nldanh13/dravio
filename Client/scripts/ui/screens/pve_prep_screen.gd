@@ -156,16 +156,19 @@ func _field(state: IslandState, now: int) -> Control:
 	layout.add_child(line)
 	var panel: PanelContainer = UiKit.panel("CardPanel", layout)
 	# Chữ lớn mà thêm một hàng dưới sân thì nút Bắt đầu trận bị đẩy ra ngoài màn, nên xếp gọn dưới hàng sau.
-	var perks: Container = UiKit.row(8)
-	if Settings.is_large_text():
+	var large: bool = Settings.is_large_text()
+	var perks: Container
+	if large:
 		perks = GridContainer.new()
 		perks.columns = 2
+	else:
+		perks = UiKit.row(8)
 	if StatusRules.is_open(state):
 		panel.add_child(_link(perks))
 	if MasteryRules.is_open(state):
 		_synergies(perks, state)
 	if perks.get_child_count() > 0:
-		(back if Settings.is_large_text() else layout).add_child(perks)
+		(back if large else layout).add_child(perks)
 	else:
 		perks.free()
 	# Nền cùng màu đất của vùng sắp đánh.
@@ -480,17 +483,32 @@ func _footer(state: IslandState, now: int) -> Control:
 			line.add_child(UiKit.button(I18n.t("ui.prep.auto_fill"), _use.bind(last)))
 	var problem: String = _problem(state, now)
 	if PveRules.can_try(state):
-		var trial: Button = UiKit.button(I18n.t("ui.prep.try"), _try)
+		var trial: Button = WriteLock.guard(UiKit.button(I18n.t("ui.prep.try"), _try))
 		trial.disabled = not problem.is_empty() or Session.is_busy()
 		line.add_child(trial)
-	var note: Label = UiKit.paragraph(problem if not problem.is_empty() else _error if not _error.is_empty() else _hint(), "ErrorLabel" if not problem.is_empty() or not _error.is_empty() else "SoftLabel", 120)
+	# Đủ ba nút phụ thì chúng chia nhau chỗ, nếu không hàng này đẩy nút Bắt đầu ra ngoài màn.
+	var tight: bool = line.get_child_count() > 2
+	if tight:
+		for button: Button in line.get_children():
+			UiKit.flexible(button, 110).size_flags_stretch_ratio = button.text.length() + 5
+	var wrong: String = problem if not problem.is_empty() else _error
+	var note: Label = UiKit.paragraph(wrong if not wrong.is_empty() else _hint(), "ErrorLabel" if not wrong.is_empty() else "SoftLabel", 120)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	line.add_child(note)
-	var fight: Button = UiKit.button(I18n.t("ui.prep.fight" if not Session.is_busy() else "ui.battle.pending"), _fight, "PrimaryButton")
+	note.size_flags_stretch_ratio = 20.0 if tight else 1.0
+	# Câu báo lỗi dài mà chen giữa hàng nút đã chật thì xuống bảy tám dòng, đẩy cả cửa sổ thu nhỏ; nó đứng riêng một dòng ở trên.
+	var above: bool = tight and not wrong.is_empty()
+	if not above:
+		line.add_child(note)
+	var fight: Button = WriteLock.guard(UiKit.button(I18n.t("ui.prep.fight" if not Session.is_busy() else "ui.battle.pending"), _fight, "PrimaryButton"))
 	fight.custom_minimum_size.x = 260
 	fight.disabled = not problem.is_empty() or Session.is_busy()
 	line.add_child(fight)
-	return line
+	if not above:
+		return line
+	var both: VBoxContainer = UiKit.column(6)
+	both.add_child(note)
+	both.add_child(line)
+	return both
 
 
 func _hint() -> String:

@@ -184,12 +184,11 @@ func _draw_building(id: String) -> void:
 	else:
 		var next: Catalog.BuildingLevel = def.level(building.level + 1)
 		_gains(info, building, building.level + 1, state)
-		var costs: HBoxContainer = UiKit.amounts(next.cost, state)
+		var costs := UiKit.amount_flow(next.cost, state)
 		costs.add_child(UiKit.label(I18n.t("ui.bld.time", {"t": I18n.countdown(ResearchRules.build_seconds(next.seconds, state))}), "SoftLabel"))
 		info.add_child(costs)
 		if not error.is_empty():
-			var reason: String = I18n.t("ui.reason.hq", {"n": str(next.min_hq)}) if error == "HQ_LOCKED" else BuildRules.missing_text(next.cost, state) if error == "INSUFFICIENT" else I18n.error_text(error)
-			info.add_child(UiKit.label(reason, "ErrorLabel"))
+			info.add_child(_upgrade_reason(error, next, state))
 	var actions: VBoxContainer = _actions()
 	_links(actions, def.id, state)
 	if job != null and pause == null and not free_end and state.account.tutorial_done and BagRules.best_speedup(job, state, now) != null:
@@ -204,13 +203,13 @@ func _draw_building(id: String) -> void:
 	elif free_end:
 		actions.add_child(UiKit.button(I18n.t("ui.spec.finish"), Session.send.bind(SpecRules.FINISH, id, ""), "PrimaryButton"))
 	elif line_up and BuildRules.queue_error(building, state) == "INSUFFICIENT":
-		actions.add_child(ShortageView.button(def.level(BuildRules.queue_level(building, state)).cost))
+		actions.add_child(_shortage_button(def.level(BuildRules.queue_level(building, state)).cost))
 	elif line_up:
 		var queue: Button = UiKit.button(I18n.t("ui.queue.add"), Session.send.bind(BuildRules.QUEUE, id, ""), "PrimaryButton")
 		queue.disabled = not BuildRules.queue_error(building, state).is_empty()
 		actions.add_child(queue)
 	elif job == null and error == "INSUFFICIENT":
-		actions.add_child(ShortageView.button(def.level(building.level + 1).cost))
+		actions.add_child(_shortage_button(def.level(building.level + 1).cost))
 	elif job == null and error != "MAX_LEVEL":
 		var upgrade: Button = UiKit.button(I18n.t("ui.btn.upgrade"), Session.send.bind(BuildRules.UPGRADE, id, ""), "PrimaryButton")
 		upgrade.disabled = not error.is_empty()
@@ -218,11 +217,37 @@ func _draw_building(id: String) -> void:
 	_close_button()
 
 
+## Giá và lý do chưa thể nâng cấp dùng chung cho cả hàng đợi và nâng ngay.
+static func _upgrade_reason(error: String, level: Catalog.BuildingLevel, state: IslandState) -> Label:
+	var reason: String
+	match error:
+		"HQ_LOCKED":
+			reason = I18n.t("ui.reason.hq", {"n": str(level.min_hq)})
+		"INSUFFICIENT":
+			reason = BuildRules.missing_text(level.cost, state)
+		_:
+			reason = I18n.error_text(error)
+	# Khi giá có cả tinh thể, dành thêm chỗ cho danh sách thiếu để nút đóng vẫn nằm trên màn.
+	var width := 460 if level.cost.size() >= 4 else 400
+	return UiKit.paragraph(reason, "ErrorLabel", width * Settings.text_scale)
+
+
+## Tên nút dài không được đẩy nút đóng và các hành động khác ra khỏi thẻ.
+static func _shortage_button(cost: Dictionary[String, int]) -> Button:
+	var button := ShortageView.button(cost)
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.custom_minimum_size.x = (180 if cost.size() >= 4 else 200) * Settings.text_scale
+	return button
+
+
 ## Cấp kế được gì, đứng ngay trên giá để người chơi cân nhắc.
 static func _gains(info: VBoxContainer, building: BuildingState, level: int, state: IslandState) -> void:
 	var gains: PackedStringArray = BuildRules.gains(building, level, state)
 	if not gains.is_empty():
-		info.add_child(UiKit.paragraph(I18n.t("ui.bld.gain", {"n": str(level), "what": " · ".join(gains)}), "NumberLabel", 300))
+		# Giá có thể xuống dòng nên không còn giữ bề ngang cho phần mô tả phía trên.
+		# Chừa chỗ cho cả hai khi bật chữ lớn để thẻ không che vùng kéo đảo.
+		var text := I18n.t("ui.bld.gain", {"n": str(level), "what": " · ".join(gains)})
+		info.add_child(UiKit.paragraph(text, "NumberLabel", 400 * Settings.text_scale))
 
 
 ## Số thợ cùng làm việc này, đặt ngang tên công trình (S23): thêm thợ rảnh cho nhanh, bớt để làm việc khác.
@@ -267,14 +292,14 @@ func _queue_info(info: VBoxContainer, building: BuildingState, def: Catalog.Buil
 	var next: Catalog.BuildingLevel = def.level(level)
 	if next != null:
 		_gains(info, building, level, state)
-		var costs: HBoxContainer = UiKit.amounts(next.cost, state)
+		var costs := UiKit.amount_flow(next.cost, state)
 		costs.add_child(UiKit.label("%s · %s" % [I18n.t("ui.queue.to_level", {"n": str(level)}), I18n.countdown(ResearchRules.build_seconds(next.seconds, state))], "SoftLabel"))
 		info.add_child(costs)
 	var error: String = BuildRules.queue_error(building, state)
 	if error == "MAX_LEVEL":
 		info.add_child(UiKit.label(I18n.t("ui.reason.max_level"), "SoftLabel"))
 	elif not error.is_empty():
-		info.add_child(UiKit.label(I18n.t("ui.reason.hq", {"n": str(next.min_hq)}) if error == "HQ_LOCKED" else BuildRules.missing_text(next.cost, state) if error == "INSUFFICIENT" else I18n.error_text(error), "ErrorLabel"))
+		info.add_child(_upgrade_reason(error, next, state))
 	else:
 		info.add_child(UiKit.label(I18n.t("ui.queue.places", {"a": str(state.build_orders.size()), "b": str(BuildRules.queue_capacity(state))}), "SoftLabel"))
 
@@ -286,7 +311,7 @@ func _draw_dragon(id: String) -> void:
 		return
 	_content.add_child(Portraits.image(dragon, 130))
 	var info: VBoxContainer = _info(dragon.display_name(I18n.locale))
-	info.add_child(UiKit.label(dragon_line(dragon), "SoftLabel"))
+	info.add_child(UiKit.paragraph(dragon_line(dragon), "SoftLabel", 320))
 	info.add_child(satiety_bar(dragon))
 	if Session.state.account.tutorial_done and (dragon.task == null or WorkRules.can_recall(dragon)) and not dragon.evolving:
 		# Đang ở đảo thì chọn thẳng trên đảo; chưa nhận được việc gì thì danh sách nói vì sao.
@@ -296,11 +321,21 @@ func _draw_dragon(id: String) -> void:
 			info.add_child(UiKit.button(I18n.t("ui.work.assign_job"), show_sending.bind(id)))
 	var actions: VBoxContainer = _actions()
 	actions.add_child(UiKit.button(I18n.t("ui.dpanel.profile"), Router.open.bind("dragon", {"id": id})))
-	if dragon.satiety < 100:
-		actions.add_child(UiKit.button(I18n.t("ui.btn.feed"), Session.send.bind("UI_dragon_profile_feed", id, ""), "PrimaryButton"))
-	else:
-		actions.add_child(UiKit.label(I18n.t("ui.reason.full"), "SoftLabel"))
+	actions.add_child(UiKit.flexible(feed_button(Session.state, dragon), 230))
 	_close_button()
+
+
+## Thẻ nhanh, hồ sơ và danh sách dùng chung điều kiện để tránh gửi lệnh chắc chắn bị từ chối.
+static func feed_button(state: IslandState, dragon: DragonState, compact: bool = false) -> Button:
+	var reason: String = FeedRules.manual_block(state, dragon)
+	var caption: String = I18n.t("ui.btn.feed" if reason.is_empty() else reason)
+	if not compact and reason.is_empty():
+		caption += " · " + I18n.number(dragon.feed_cost())
+	elif not compact and reason == "ui.reason.no_food":
+		caption += "\n%s/%s" % [I18n.number(state.balance("food")), I18n.number(dragon.feed_cost())]
+	var feed: Button = UiKit.button(caption, FeedRules.manual_action(dragon), "" if compact else "PrimaryButton")
+	feed.disabled = not reason.is_empty()
+	return feed
 
 
 func _draw_sending(id: String) -> void:

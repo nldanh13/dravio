@@ -19,10 +19,14 @@ func _draw_body(body: VBoxContainer, state: IslandState) -> void:
 	var back: Dictionary[String, int] = BuildRules.refund(job)
 	if not back.is_empty():
 		body.add_child(UiKit.amounts(back))
+	var held: Dictionary[String, int] = BuildRules.released_orders(job, state)
+	if not held.is_empty():
+		body.add_child(UiKit.paragraph(I18n.t("ui.queue.held"), "SoftLabel"))
+		body.add_child(UiKit.amounts(held))
 	var line: HBoxContainer = UiKit.row(20)
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
-	line.add_child(UiKit.button(I18n.t("ui.bld.cancel.confirm_build" if fresh else "ui.bld.cancel.confirm"), func() -> void:
+	line.add_child(WriteLock.guard(UiKit.button(I18n.t("ui.bld.cancel.confirm_build" if fresh else "ui.bld.cancel.confirm"), func() -> void:
 		if Session.send(BuildRules.CANCEL, "", "job_id=%s&preview_id=local" % job.id):
-			Router.back()))
+			Router.back())))
 	line.add_child(UiKit.button(I18n.t("ui.btn.keep"), Router.back, "PrimaryButton"))
 	body.add_child(line)

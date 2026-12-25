@@ -4,12 +4,14 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
+import { connect as dial, createServer } from 'node:net';
 import { randomBytes } from 'node:crypto';
 import { mkdtempSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { Client } from '@colyseus/sdk';
+import { startServer } from '../../../Client/tools/local-server.mjs';
 
 const root = mkdtempSync(join(tmpdir(), 'Dravio realtime '));
 const executable = join(root, 'bin', process.platform === 'win32' ? 'Dravio.IslandServer.exe' : 'Dravio.IslandServer');
@@ -54,7 +56,7 @@ async function start(t, name, p1Only = false, features = undefined) {
     room.reconnection.enabled = false;
     return room;
   }
-  return { connect, client, token, directory, child, exited };
+  return { connect, client, token, directory, child, exited, port: Number(stdout) };
 }
 
 function receive(room, tag) {
@@ -123,6 +125,44 @@ test('SDK authenticates one player, receives a pushed snapshot and leaves cleanl
   assert.equal((await host.exited)[0], 0);
 });
 
+// A phone that changes network never says goodbye: its old link stays open but answers nothing.
+test('a silent link gives the island back quickly, a live one keeps it', { timeout: 30000 }, async t => {
+  const host = await start(t, 'Đổi mạng');
+  const links = [];
+  const mast = createServer(near => {
+    const far = dial(host.port, '127.0.0.1');
+    links.push(near, far);
+    for (const link of [near, far]) link.on('error', () => {});
+    near.pipe(far).pipe(near);
+  });
+  mast.listen(0, '127.0.0.1');
+  await once(mast, 'listening');
+  t.after(() => { for (const link of links) link.destroy(); mast.close(); });
+  const live = await new Client('http://127.0.0.1:' + mast.address().port).create('island', { token: host.token });
+  live.reconnection.enabled = false;
+  const first = snapshot(await send(live));
+  for (let n = 0; n < 8; n++) {
+    await assert.rejects(host.connect(), { code: 409 });
+    await wait(500);
+  }
+  assert.equal(snapshot(await send(live)).sequence, first.sequence);
+
+  // Out of range: nothing passes in either direction and neither end is told.
+  for (const link of links) { link.unpipe(); link.pause(); }
+  const lost = Date.now();
+  let back;
+  while (!back) {
+    try { back = await host.connect(); }
+    catch (error) {
+      if (error.code !== 409) throw error;
+      await wait(100);
+    }
+  }
+  assert.ok(Date.now() - lost < 5000, `took ${Date.now() - lost} ms`);
+  assert.equal(snapshot(await send(back)).sequence, first.sequence);
+  await back.leave();
+});
+
 test('an invalid first frame cannot create a save', { timeout: 12000 }, async t => {
   const host = await start(t, 'invalid');
   const room = await host.connect();
@@ -165,6 +205,37 @@ test('P1 staging has separate admission and resumes the same save after carrier-
   assert.equal(second.sequence, first.sequence);
   assert.ok(second.lastVisit >= first.now);
   await resumed.leave();
+});
+
+test('Android QA counts only the first successful sync of each local session', { timeout: 30000 }, async t => {
+  const host = await startServer(join(root, 'phone'), { executable, features: [], observeSessions: true });
+  t.after(() => host.stop());
+  const client = new Client(host.env.DRAVIO_REALTIME_URL);
+  const connect = async () => {
+    for (let n = 0; ; n++) {
+      try {
+        const room = await client.create('island_p1', { token: host.token, p1_alpha: 1 });
+        room.reconnection.enabled = false;
+        return room;
+      } catch (error) {
+        if (error.code !== 409 || n >= 40) throw error;
+        await wait(100);
+      }
+    }
+  };
+  const broken = await connect();
+  const closed = new Promise(resolve => broken.onLeave(resolve));
+  assert.equal((await send(broken, Buffer.concat([read, Buffer.from([1])]))).subarray(8).toString(), 'INVALID_REQUEST');
+  await closed;
+  for (const expected of [1, 2]) {
+    const room = await connect();
+    assert.equal(host.initialReplies, expected - 1);
+    snapshot(await send(room));
+    snapshot(await send(room));
+    for (let i = 0; i < 100 && host.initialReplies < expected; i++) await wait(20);
+    assert.equal(host.initialReplies, expected);
+    await room.leave();
+  }
 });
 
 test('a solo P1 room opens a later feature only when its host names it', { timeout: 20000 }, async t => {

@@ -119,10 +119,11 @@ func _offer(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution, s
 	var waits: bool = EvolutionRules.must_wait(state)
 	if waits and reason.is_empty():
 		main.add_child(UiKit.paragraph(I18n.t("ui.evo.queue_places", {"a": str(state.evolution_queue.size()), "b": str(EvolutionRules.queue_capacity(state))}), "SoftLabel"))
-	var start: Button = UiKit.button(I18n.t("ui.queue.add" if waits else "ui.evo.start"), _ask.bind(dragon, node), "PrimaryButton")
-	var step: Button = _step(dragon, node, state)
-	start.disabled = not EvolutionRules.can_start(dragon, node, state)
-	line.add_child(UiKit.flexible(start if step == null else step, 120))
+	var action: Button = _step(dragon, node, state)
+	if action == null:
+		action = UiKit.button(I18n.t("ui.queue.add" if waits else "ui.evo.start"), _ask.bind(dragon, node), "PrimaryButton")
+		action.disabled = not EvolutionRules.can_start(dragon, node, state)
+	line.add_child(UiKit.flexible(action, 120))
 	main.add_child(line)
 
 
@@ -130,11 +131,20 @@ func _offer(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution, s
 func _step(dragon: DragonState, node: Catalog.Evolution, state: IslandState) -> Button:
 	if not EvolutionRules.must_wait(state) and WorkRules.can_recall(dragon):
 		return UiKit.button(I18n.t("ui.work.recall"), Session.send.bind(WorkRules.REST, dragon.id, ""), "PrimaryButton")
+	var blocked: bool = false
 	for need: EvolutionRules.Need in EvolutionRules.needs(dragon, node, state):
 		if need.met == EvolutionRules.Met.NO and need.id == "level":
 			return UiKit.button(I18n.t("ui.hatch.go_pve"), Router.open.bind("pve"), "PrimaryButton")
 		if need.met == EvolutionRules.Met.NO and need.id == "skill":
 			return UiKit.button(I18n.t("ui.dprof.tab.skills"), _window.select_tab.bind("skills"), "PrimaryButton")
+		blocked = blocked or need.met == EvolutionRules.Met.NO
+	if blocked:
+		return null
+	# Chỉ còn thiếu tài nguyên: nói thiếu bao nhiêu và kiếm ở đâu.
+	var cost: Dictionary[String, int] = EvolutionRules.cost(node)
+	var short: String = BuildRules.missing_text(cost, state)
+	if not short.is_empty() and EvolutionRules.reason(dragon, node, state) == short:
+		return ShortageView.button(cost, _window)
 	return null
 
 
@@ -237,7 +247,7 @@ func _running(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution,
 	var line: HBoxContainer = UiKit.row()
 	line.alignment = BoxContainer.ALIGNMENT_END
 	if ready:
-		line.add_child(UiKit.button(I18n.t("ui.evo.claim"), _claim.bind(dragon.id, node.id), "PrimaryButton"))
+		line.add_child(WriteLock.guard(UiKit.button(I18n.t("ui.evo.claim"), _claim.bind(dragon.id, node.id), "PrimaryButton")))
 	else:
 		line.add_child(UiKit.button(I18n.t("ui.evo.cancel"), _ask_cancel.bind(dragon.id, node)))
 	main.add_child(line)

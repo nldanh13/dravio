@@ -9,6 +9,9 @@ signal drawn
 ## Chiều cao tối thiểu của một danh sách khi chữ lớn, để phần quanh nó không ép nó về 0.
 const LEAST_LIST: float = 220.0
 const LEAST_TITLE: float = 160.0
+## Nội dung rộng hơn màn thì cả cửa sổ thu lại, không quá mức này.
+const LEAST_SCALE: float = 0.7
+const STEP: float = 0.05
 
 static var _grain: ImageTexture
 
@@ -24,6 +27,8 @@ var _chip_strip: PanelContainer
 var _purse: PanelContainer
 var _close: Button
 var _window: PanelContainer
+var _frame: Control
+var _needed: Vector2 = Vector2.ZERO
 var _revision: int = -1
 var _dialog: Control
 var _build_dialog: Callable
@@ -56,7 +61,10 @@ func _ready() -> void:
 	_window.anchor_top = 0.04
 	_window.anchor_bottom = 0.96
 	_window.add_child(content)
-	add_child(_window)
+	_frame = Control.new()
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_frame)
+	_frame.add_child(_window)
 	var header: HBoxContainer = UiKit.row()
 	_title = UiKit.label("", "WoodLabel")
 	header.add_child(_title)
@@ -86,8 +94,51 @@ func _ready() -> void:
 	Session.state_changed.connect(_on_state)
 	I18n.language_changed.connect(_on_language)
 	Settings.text_scaled.connect(render)
+	resized.connect(_measure)
+	Settings.text_scaled.connect(_measure)
+	_window.minimum_size_changed.connect(set_process.bind(true))
+	_measure()
 	render()
 	Juice.pop_in(_window)
+
+
+## Trải khung ra đúng cỡ màn rồi xem nội dung có vừa không.
+func _measure() -> void:
+	_frame.scale = Vector2.ONE
+	_frame.size = size
+	set_process(true)
+
+
+## Cửa sổ đang thu lại còn bao nhiêu phần.
+func shrunk() -> float:
+	return _frame.scale.x
+
+
+## Chữ xuống dòng báo chiều cao sai trong một hai khung hình đầu, nên chờ con số đứng yên rồi mới đo.
+func _process(_delta: float) -> void:
+	var need: Vector2 = _window.get_combined_minimum_size()
+	var still: bool = need == _needed
+	_needed = need
+	if still:
+		set_process(false)
+		_shrink()
+
+
+## Nội dung không vừa thì vẽ trên khung lớn hơn rồi thu lại cho vừa màn, để nút đóng không bao giờ ra ngoài.
+## Chỉ thu chứ không nới ra khi nội dung bớt đi, nếu không cửa sổ sẽ co giãn theo từng tab.
+func _shrink() -> void:
+	var room: Vector2 = size * Vector2(_window.anchor_right - _window.anchor_left, _window.anchor_bottom - _window.anchor_top)
+	var need: Vector2 = _window.get_combined_minimum_size()
+	if room.x <= 0.0 or room.y <= 0.0:
+		return
+	var fit: float = maxf(LEAST_SCALE, minf(room.x / need.x, room.y / need.y))
+	if fit < _frame.scale.x - 0.001:
+		# Khung rộng ra thì chữ bớt xuống dòng và cần ít chỗ hơn, nên thu từng nấc rồi đo lại, đủ vừa là dừng.
+		fit = maxf(fit, _frame.scale.x - STEP)
+		_frame.scale = Vector2.ONE * fit
+		_frame.size = size / fit
+		_needed = Vector2.ZERO
+		set_process(true)
 
 
 func render() -> void:
@@ -253,7 +304,8 @@ func dialog_actions(ok: String, action: Callable, disabled: bool = false) -> HBo
 		if action.call() == true:
 			close_dialog(), "PrimaryButton")
 	button.disabled = disabled
-	line.add_child(button)
+	# Hộp xác nhận nào cũng để gửi lệnh, trừ khi nó chỉ mở một màn khác.
+	line.add_child(button if action.get_object() == Router else WriteLock.guard(button))
 	return line
 
 

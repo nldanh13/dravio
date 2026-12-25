@@ -1,12 +1,8 @@
 extends Node
 ## Mở Main.tscn thật và chơi chỉ bằng cú chạm, như người chơi. Chạy qua tools/check-live.mjs --ui, --pve, --research, --expedition hoặc --storm [thư mục ảnh].
 
-const LONG_NAME: String = "WWWWWWWWWWWWWWWW"
+const LONG_NAME: String = LayoutAudit.LONG_NAME
 const LIMIT_SECONDS: float = 150.0
-## Vùng chạm nhỏ nhất, px ở khung 1280 × 720.
-const MIN_TOUCH: float = 64.0
-## Chữ được cắt gọn bằng dấu ba chấm vẫn phải thấy được ít nhất chừng này.
-const MIN_TEXT: float = 0.6
 
 var _main: Node
 var _shots: String = ""
@@ -431,11 +427,33 @@ func _offline() -> void:
 	await _until(func() -> bool: return Session.link == Session.Link.ONLINE, "The short drop did not reconnect")
 	if strip.visible:
 		_fail("A short drop was announced once it was over")
+	# Nút gửi lệnh khóa trong lúc đó, kể cả ở màn mới mở; nút chỉ xem thì không.
+	var write: Button = WriteLock.guard(UiKit.button("Write", func() -> void: pass))
+	var read: Button = UiKit.button("Read", func() -> void: pass)
+	var row: HBoxContainer = UiKit.row()
+	row.position.y = 200.0
+	_main.add_child(row)
+	row.add_child(write)
 	Session._set_link(Session.Link.RECONNECTING, "DISCONNECTED")
+	await _wait(0.2)
+	if write.disabled:
+		_fail("A short drop locked a button")
 	await _until(func() -> bool: return strip.visible, "A long drop said nothing", 4)
+	var late: Button = UiKit.button("Late", Session.send.bind(BuildRules.COLLECT, "none", ""))
+	row.add_child(late)
+	row.add_child(read)
+	await _wait(0.1)
+	for button: Button in [write, late]:
+		if not button.disabled or button.text != I18n.t("ui.reason.offline"):
+			_fail("A write button stayed open without a network: " + button.text)
+	if read.disabled:
+		_fail("A button that sends nothing was locked")
 	await _shot("reconnecting")
 	Session.retry_now()
 	await _until(func() -> bool: return Session.link == Session.Link.ONLINE, "The long drop did not reconnect")
+	if write.disabled or late.disabled or write.text != "Write" or late.text != "Late":
+		_fail("The write buttons did not come back with the network")
+	row.queue_free()
 	Session._set_link(Session.Link.BLOCKED, "DISCONNECTED")
 	await _wait(0.2)
 	await _shot("offline")
@@ -612,6 +630,8 @@ func _concepts() -> void:
 	eye.focus_on(view.position)
 	await _wait(0.6)
 	view._model.rest = &"idle"
+	# Hết giờ nghỉ đúng lúc này thì rồng có thể đi ngủ và không ngáp nữa.
+	view._rest.stop()
 	HerdHours.spread = 0.1
 	DayLight.fixed = 80 * 60
 	sky.refresh()
@@ -1230,10 +1250,11 @@ func _claim_titles() -> void:
 		await _until(func() -> bool: return Session.state.account.titles_owned.size() > before, "A milestone was not claimed")
 		await _wait(0.3)
 	await _shot("titles_claimed")
-	await _press(I18n.t("ui.leader.tab.titles"))
+	# Danh hiệu vừa nhận được đếm trên tab và có nhãn Mới; rời trang thì hết.
+	await _press("%s (%d)" % [I18n.t("ui.leader.tab.titles"), AchievementRules.new_titles(Session.state).size()])
 	await _wait(0.3)
 	var best: String = AchievementRules.titles(Session.state)[0]
-	await _press_named(AchievementRules.title_of(best))
+	await _press_named("%s, %s" % [AchievementRules.title_of(best), I18n.t("ui.bag.new")])
 	await _until(func() -> bool: return Session.state.account.equipped_title == best, "The title was not worn")
 	await _wait(0.3)
 	await _shot("titles_worn")
@@ -2055,6 +2076,7 @@ func _herd() -> void:
 	await _wait(0.2)
 	await _press(I18n.t("ui.dlist.clear"))
 	filter.sort = "level"
+	Settings.herd_sort = "level"
 	Router.clear()
 	await _wait(0.2)
 	Router.open("breed")
@@ -2757,6 +2779,30 @@ func _auto_feed() -> void:
 	await _wait(0.4)
 	await _shot("feed_list_off")
 	Router.clear()
+	await _nourish()
+
+
+## Đổi thức ăn lấy EXP trong hồ sơ rồng cho tới khi lên một cấp.
+func _nourish() -> void:
+	var ready: Array[DragonState] = Session.state.dragons.filter(func(one: DragonState) -> bool:
+		return FeedRules.nourish_block(one).is_empty() and FeedRules.nourish_cost(one, 1) <= Session.state.balance("food"))
+	if ready.is_empty():
+		_fail("No dragon can be nourished")
+		return
+	var dragon: DragonState = ready[0]
+	var level: int = dragon.level
+	var cost: int = FeedRules.nourish_cost(dragon, 1)
+	Router.open("dragon", {"id": dragon.id})
+	await _wait(0.4)
+	await _shot("nourish_profile")
+	await _press(I18n.t("ui.nourish.open"))
+	await _wait(0.4)
+	await _shot("nourish")
+	await _press_dialog(I18n.t("ui.nourish.step", {"n": str(level + 1), "food": I18n.number(cost)}))
+	await _until(func() -> bool: return Session.state.dragon(dragon.id).level == level + 1, "Extra food did not raise the dragon")
+	await _wait(0.4)
+	await _shot("nourish_level")
+	Router.clear()
 
 
 func _open_more(id: String) -> void:
@@ -2826,6 +2872,12 @@ func _meet_leader() -> void:
 			people.leader.position = beside
 			camera.focus_on(friend.position, IslandCamera.NEAR_DISTANCE)
 			await _wait(0.6)
+			# Rồng đang ngáp hay xin ăn thì chưa vuốt được, thủ lĩnh cũng đợi như người chơi thấy.
+			await _until(func() -> bool: return friend.can_be_petted(), "The dragon never stood still to be petted")
+			friend._rest.start(20.0)
+			people.leader.stop()
+			people._rest.stop()
+			people.leader.position = friend.position + Vector3(friend.arm_length(), 0, 0)
 			people._pet(friend.dragon_id)
 			await _wait(0.8)
 			await _shot("leader_pet")
@@ -3449,81 +3501,15 @@ func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
 
 
-## Đo bố cục thật ở mỗi điểm dừng: nút nằm trọn trong màn hình, đủ to để chạm, chữ không tràn khỏi nút,
-## và hai nút không đè nhau. Nút trong vùng cuộn được phép khuất một phần.
-func _audit(title: String) -> void:
-	var view: Rect2 = get_viewport().get_visible_rect().grow(1.0)
-	var fixed: Array[Button] = []
-	for node: Node in _main.find_children("*", "Button", true, false):
-		var button: Button = node as Button
-		# Nhìn toàn vùng thì điểm chỉ là hình, cú chạm do cả tấm bản đồ nhận.
-		if not button.is_visible_in_tree() or button is WorldMarker and (button as WorldMarker).is_far():
-			continue
-		var place: Rect2 = button.get_global_rect()
-		var name_of: String = "%s: button '%s'" % [title, button.text if not button.text.is_empty() else button.accessibility_name]
-		if place.size.x < MIN_TOUCH or place.size.y < MIN_TOUCH:
-			_flaw("%s is only %s" % [name_of, place.size])
-		if place.size.x + 1.0 < button.get_combined_minimum_size().x:
-			_flaw(name_of + " cuts its content")
-		var scroll: ScrollContainer = _scroll_of(button)
-		if scroll != null:
-			# Bản đồ kéo được cả chiều ngang nên điểm ở ngoài khung là bình thường.
-			if scroll.horizontal_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:
-				continue
-			if place.position.x < scroll.get_global_rect().position.x - 1.0 or place.end.x > scroll.get_global_rect().end.x + 1.0:
-				_flaw(name_of + " leaves its list")
-			continue
-		if not view.encloses(place):
-			_flaw("%s leaves the screen at %s" % [name_of, place])
-		for other: Button in fixed:
-			if other.get_global_rect().grow(-2.0).intersects(place) and other.get_parent() == button.get_parent():
-				_flaw(name_of + " overlaps another button")
-		fixed.append(button)
-	for node: Node in _main.find_children("*", "Label", true, false):
-		var label: Label = node as Label
-		# Tên toàn chữ W dài gấp đôi mọi tên thật; ở cỡ lớn nhất nó được phép cụt.
-		if Settings.is_large_text() and label.text == LONG_NAME:
-			continue
-		if not label.is_visible_in_tree() or label.text.is_empty():
-			continue
-		if label.autowrap_mode != TextServer.AUTOWRAP_OFF:
-			var word: String = _cut_word(label)
-			if not word.is_empty():
-				_flaw("%s: '%s' does not fit on a line of '%s'" % [title, word, label.text])
-			continue
-		var wide: float = label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
-		if label.size.x < wide * MIN_TEXT:
-			_flaw("%s: only %d of %d px of '%s' are shown" % [title, label.size.x, wide, label.text])
-	for node: Node in _main.find_children("*", "PanelContainer", true, false):
-		var panel: PanelContainer = node as PanelContainer
-		if panel.is_visible_in_tree() and _scroll_of(panel) == null and not view.encloses(panel.get_global_rect()):
-			_flaw("%s: a panel leaves the screen at %s" % [title, panel.get_global_rect()])
-
-
-## Từ dài hơn cả dòng: chữ xuống dòng sẽ bẻ nó làm đôi hoặc cắt mất đuôi.
-static func _cut_word(label: Label) -> String:
-	for word: String in label.text.replace("\n", " ").split(" ", false):
-		# Tên toàn chữ W dài gấp đôi mọi tên thật.
-		if Settings.is_large_text() and word == LONG_NAME:
-			continue
-		# Bản giả kéo dài chữ dồn cả phần thêm vào từ cuối; đó không phải một từ thật nên chỉ đo phần gốc.
-		var real: String = word.rstrip("n") if I18n.stretch > 0.0 else word
-		if label.get_theme_font("font").get_string_size(real, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x > label.size.x + 1.0:
-			return word
-	return ""
-
-
 static func _scroll_of(node: Node) -> ScrollContainer:
-	var parent: Node = node.get_parent()
-	while parent != null and not parent is ScrollContainer:
-		parent = parent.get_parent()
-	return parent as ScrollContainer
+	return LayoutAudit.scroll_of(node)
 
 
 func _shot(title: String) -> void:
 	# Bàn phím ảo cố ý đẩy hộp lên khỏi mép trên.
 	if KeyboardLift.simulated_height == 0:
-		_audit(title)
+		for flaw: String in LayoutAudit.flaws(_main, title):
+			_flaw(flaw)
 	if _shots.is_empty():
 		return
 	await RenderingServer.frame_post_draw

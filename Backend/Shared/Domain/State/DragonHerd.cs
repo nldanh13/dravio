@@ -80,6 +80,7 @@ namespace Dravio.Domain.State
             s.Mastery.Exp.Remove(d.Id);
             s.SkillSets.Forget(d.Id);
             s.Memories.Forget(d.Id);
+            s.Genome.Studies.Remove(d.Id); // a study needs its dragon
             s.Dragons.Remove(d);
             s.Preserved.Remove(d);
             return null;

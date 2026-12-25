@@ -33,8 +33,10 @@ const ENDPOINTS: Array[String] = [
 	SpecRules.CHOOSE, SpecRules.CANCEL, SpecRules.FINISH,
 ]
 const RETRY_SECONDS: Array[float] = [2.0, 4.0, 8.0]
+const TRANSIENT_ERRORS: Array[String] = ["DISCONNECTED", "SERVER_BUSY"]
 ## Quá chừng này thì thôi tự thử và chờ người chơi bấm Thử lại.
 const GIVE_UP_SECONDS: float = 30.0
+const REVISION: String = "expected_revision="
 
 var state: IslandState = null
 var link: Link = Link.IDLE
@@ -45,7 +47,11 @@ var _socket: IslandSocket
 var _pending_store: PendingStore = PendingStore.new()
 var _sequence: int = 0
 var _write: CommandRequest = null
+## Lệnh vừa rồi là lần gửi lại vì đảo đã sang bản mới; không gửi lại lần thứ ba.
+var _resent: bool = false
 var _retry: Timer
+var _paused: bool = false
+var _retry_on_resume: bool = false
 var _retry_count: int = 0
 var _lost_at_ms: int = -1
 var _clock_base: int = 0
@@ -63,11 +69,15 @@ func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_APPLICATION_PAUSED:
 			# Không giữ socket dưới nền; lệnh đang chờ vẫn nằm trong PendingStore.
-			if _socket != null and link != Link.BLOCKED:
-				_retry.stop()
+			_paused = true
+			if _socket != null:
 				_socket.close()
+			_retry.stop()
 		NOTIFICATION_APPLICATION_RESUMED:
-			if _socket != null and link != Link.BLOCKED and link != Link.IDLE:
+			_paused = false
+			var deferred_retry := _retry_on_resume and link_code in TRANSIENT_ERRORS
+			_retry_on_resume = false
+			if _socket != null and link != Link.IDLE and (link != Link.BLOCKED or deferred_retry):
 				retry_now()
 
 
@@ -87,6 +97,7 @@ func start(config: ServerConfig) -> void:
 
 func stop() -> void:
 	_retry.stop()
+	_retry_on_resume = false
 	if _socket != null:
 		_socket.closed.disconnect(_on_closed)
 		_socket.close()
@@ -101,6 +112,10 @@ func stop() -> void:
 
 
 func retry_now() -> void:
+	# Bộ đếm của hộp mất mạng chạy riêng với bộ đếm của Session.
+	if _paused:
+		_retry_on_resume = true
+		return
 	_retry_count = 0
 	_lost_at_ms = -1
 	_set_link(Link.RECONNECTING if state != null else Link.CONNECTING, "")
@@ -150,7 +165,7 @@ static func _new_id() -> String:
 
 
 func _sync() -> void:
-	if _socket != null and not _socket.is_busy():
+	if not _paused and _socket != null and not _socket.is_busy():
 		_socket.exchange(CommandRequest.new())
 
 
@@ -212,13 +227,26 @@ func _resume_write() -> void:
 
 
 func _finish(receipt: CommandReceipt) -> void:
+	var sent: CommandRequest = _write
 	_write = null
 	_pending_store.clear()
 	busy_changed.emit(false)
+	var again: bool = not _resent and not receipt.accepted and receipt.error_code == "VERSION_MISMATCH" and sent != null and sent.payload.contains(REVISION)
+	_resent = again
 	if receipt.accepted:
 		receipt_received.emit(receipt)
+	elif again and send(sent.endpoint, sent.target, with_revision(sent.payload, state.revision)):
+		pass # Đảo vừa sang giây mới đúng lúc bấm, không phải lỗi của người chơi: gửi lại một lần theo bản vừa nhận.
 	else:
 		command_rejected.emit(receipt.error_code)
+
+
+static func with_revision(payload: String, revision: int) -> String:
+	var parts: PackedStringArray = payload.split("&")
+	for i: int in parts.size():
+		if parts[i].begins_with(REVISION):
+			parts[i] = REVISION + str(revision)
+	return "&".join(parts)
 
 
 func _on_lost(code: String) -> void:
@@ -227,13 +255,16 @@ func _on_lost(code: String) -> void:
 	var now: int = Time.get_ticks_msec()
 	if _lost_at_ms < 0:
 		_lost_at_ms = now
-	var transient: bool = code == "DISCONNECTED" or code == "SERVER_BUSY"
+	# Điện thoại vừa đổi mạng thì máy chủ còn tưởng đường cũ của chính mình đang sống, vài giây sau mới nhả đảo.
+	var own_ghost: bool = code == "SESSION_IN_USE" and state != null
+	var transient: bool = code in TRANSIENT_ERRORS or own_ghost
 	if not transient or now - _lost_at_ms > int(GIVE_UP_SECONDS * 1000.0):
 		_set_link(Link.BLOCKED, code)
 		return
 	_set_link(Link.RECONNECTING if state != null else Link.CONNECTING, code)
-	if _retry.is_stopped():
-		_retry.start(RETRY_SECONDS[mini(_retry_count, RETRY_SECONDS.size() - 1)])
+	if not _paused and _retry.is_stopped():
+		# Máy chủ sắp nhả đảo nên cứ hỏi đều, không giãn ra.
+		_retry.start(RETRY_SECONDS[0 if own_ghost else mini(_retry_count, RETRY_SECONDS.size() - 1)])
 		_retry_count += 1
 
 

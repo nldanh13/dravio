@@ -104,7 +104,7 @@ func _calm(side: VBoxContainer, state: IslandState, now: int) -> void:
 	side.add_child(keep_scroll("tenders", list))
 	var block: String = CoreRules.tend_block(state)
 	_warn(side, block)
-	var act: Button = UiKit.button(I18n.t("ui.core.tend"), _tend, "PrimaryButton")
+	var act: Button = WriteLock.guard(UiKit.button(I18n.t("ui.core.tend"), _tend, "PrimaryButton"))
 	act.disabled = not block.is_empty()
 	side.add_child(act)
 
@@ -120,8 +120,8 @@ func _storm(side: VBoxContainer, state: IslandState, now: int) -> void:
 	side.add_child(keep_scroll("team", list))
 	_warn(side, I18n.error_text("DRAGON_INELIGIBLE") if blocked else "")
 	var line: HBoxContainer = UiKit.row()
-	line.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.core.shelter"), _shelter)))
-	var fight: Button = UiKit.button(I18n.t("ui.core.defend"), _defend, "PrimaryButton")
+	line.add_child(UiKit.flexible(WriteLock.guard(UiKit.button(I18n.t("ui.core.shelter"), _shelter))))
+	var fight: Button = WriteLock.guard(UiKit.button(I18n.t("ui.core.defend"), _defend, "PrimaryButton"))
 	fight.disabled = _team.is_empty() or blocked
 	line.add_child(UiKit.flexible(fight))
 	side.add_child(line)
