@@ -76,6 +76,7 @@ func _ready() -> void:
 	_edge_timer.wait_time = 1.0 / 30
 	_edge_timer.timeout.connect(_push_edge)
 	add_child(_edge_timer)
+	Router.opened.connect(_on_screen_opened.unbind(1))
 	_apply()
 
 
@@ -155,7 +156,15 @@ func _notification(what: int) -> void:
 		_cancel_gesture()
 
 
-## Hệ điều hành ngắt cử chỉ. Lần chạm sau bắt đầu lại cả chuỗi chọn vật cùng chỗ.
+## Ngón đặt trên đảo vẫn có thể gửi sự kiện nhả khi màn con đã mở.
+## Cú chạm đã xong và tự mở màn thì giữ thứ tự chọn các vật cùng chỗ.
+func _on_screen_opened() -> void:
+	if not _fingers.is_empty():
+		_fingers.clear()
+		_cancel_gesture()
+
+
+## Cử chỉ bị ngắt. Lần chạm sau bắt đầu lại cả chuỗi chọn vật cùng chỗ.
 func _cancel_gesture() -> void:
 	_drop()
 	_speed = Vector3.ZERO

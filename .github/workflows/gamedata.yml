@@ -20,6 +20,7 @@ jobs:
       - name: Khóa phiên bản Godot / Node / .NET và chặn tệp Unity quay lại
         run: |
           node --test Client/tools/tests/*.test.mjs
+          node --test tools/xung-dot/*.test.mjs
           node Client/tools/check-toolchain.mjs
       - name: Dữ liệu trong client khớp GameData
         run: |

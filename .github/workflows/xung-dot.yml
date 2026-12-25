@@ -1,0 +1,34 @@
+name: Xung đột giữa các PR
+
+# pull_request_target chạy cả khi PR đang xung đột với main (pull_request thì không).
+# Job chỉ chạy mã của main và đọc nội dung PR bằng git; không checkout hay chạy mã của PR.
+on:
+  push:
+    branches: [main]
+  pull_request_target:
+    types: [opened, reopened, synchronize, closed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: xung-dot
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Thử gộp các PR đang mở và nhắc trên PR có xung đột mới
+        run: node tools/xung-dot/kiem.mjs --comment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

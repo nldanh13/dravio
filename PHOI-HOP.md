@@ -36,6 +36,8 @@ Hai AI cùng làm game này, chia theo loại việc (chủ dự án chốt ngà
 2. Chạy `node GameData/check-all.mjs` và chờ mọi kiểm tra trên GitHub xanh.
 3. Chỉ gộp PR của mình.
 
+Mỗi khi `main` hoặc một PR thay đổi, GitHub tự thử gộp các PR đang mở và nhắc ngay trên PR có xung đột mới. Tự kiểm: `node tools/xung-dot/kiem.mjs`.
+
 ## Thư mục `B:\wingstolight` trên máy
 
 - Cả thư mục chỉ ở một nhánh tại một thời điểm. Chạy `git status` trước: nếu có thay đổi chưa commit không phải của mình thì dừng, không sửa và hỏi chủ dự án.

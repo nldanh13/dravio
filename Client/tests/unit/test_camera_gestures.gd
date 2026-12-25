@@ -183,3 +183,46 @@ func test_extra_finger_cannot_steer_a_pinch() -> void:
 	check(camera.view() != zoomed, "a new press with the same index can pan")
 	_touch(camera, right, false, false, 4)
 	camera.free()
+
+
+func test_opening_a_screen_interrupts_island_touches() -> void:
+	var old_host := Router._host
+	var factories := Router._factories.duplicate()
+	var host := Control.new()
+	Session.add_child(host)
+	Router.setup(host)
+	Router.register("gesture_test", Control.new)
+	var camera := IslandCamera.new()
+	host.add_child(camera)
+	var farm := WorldTarget.new(WorldTarget.Kind.BUILDING, "farm", Vector3.ONE)
+	host.add_child(farm)
+	camera.floating = func(_at: Vector2) -> WorldTarget: return farm
+	var hits: PackedStringArray = []
+	camera.target_tapped.connect(func(target: WorldTarget) -> void: hits.append(target.id))
+	var point := camera.get_viewport().get_visible_rect().size / 2
+
+	# Chạm bong bóng thu hoạch trên đảo rồi màn khác mở trước khi nhả.
+	_touch(camera, point, true)
+	Router.open("gesture_test")
+	check(camera._hold_timer.is_stopped(), "cannot lift the farm behind the screen")
+	_touch(camera, point, false)
+	check(hits.is_empty(), "cannot harvest behind the screen")
+	Router.clear()
+
+	# Màn đã đóng lúc trở về, nhưng cặp ngón cũ vẫn đang trên kính.
+	var right := point + Vector2(200, 0)
+	_touch(camera, point, true)
+	_touch(camera, right, true, false, 1)
+	var start := camera.view()
+	Router.open("gesture_test")
+	Router.clear()
+	_move_finger(camera, 1, right + Vector2(80, 0))
+	_touch(camera, right + Vector2(80, 0), false, false, 1)
+	_touch(camera, point, false)
+	equal(camera.view(), start, "old fingers cannot change zoom after returning")
+	hits.clear()
+	_tap(camera, point)
+	equal(hits, PackedStringArray(["farm"]), "a fresh tap can still harvest")
+	host.free()
+	Router._factories.assign(factories)
+	Router.setup(old_host if is_instance_valid(old_host) else null)
