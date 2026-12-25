@@ -65,6 +65,42 @@ func test_settings_keep_the_dragon_in_step_until_motion_is_reduced() -> void:
 	Settings.changed.emit()
 
 
+func test_reduced_motion_uses_the_rest_pose_even_mid_blend() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = true
+	var dragon := DragonModel.new("DRG_001", DragonState.Age.BABY)
+	var leader := PersonModel.new(PersonModel.Look.LEADER_F)
+	Settings.add_child(dragon)
+	Settings.add_child(leader)
+	var bones: Skeleton3D = dragon.find_child("Skeleton", true, false)
+	var joints: Skeleton3D = leader.get_node("Skeleton")
+	var pose := _pose(bones)
+	var standing := _pose(joints)
+	# Ngắt ngay khi đang pha hai dáng và khi cử chỉ đã hiện rõ.
+	for seconds: float in [0.05, 0.4]:
+		Settings.reduced_motion = false
+		dragon.play(&"happy")
+		leader.play(&"wave")
+		dragon._player.advance(seconds)
+		leader.clips().advance(seconds)
+		Settings.reduced_motion = true
+		check(not dragon._player.is_playing() and not leader.clips().is_playing(), "stop both gestures")
+		for i in pose.size():
+			check(bones.get_bone_pose(i).is_equal_approx(pose[i]), "dragon at rest: " + bones.get_bone_name(i))
+		for i in standing.size():
+			check(joints.get_bone_pose(i).is_equal_approx(standing[i]), "leader at rest: " + joints.get_bone_name(i))
+	dragon.free()
+	leader.free()
+	Settings.reduced_motion = before
+
+
+func _pose(skeleton: Skeleton3D) -> Array[Transform3D]:
+	var pose: Array[Transform3D] = []
+	for i in skeleton.get_bone_count():
+		pose.append(skeleton.get_bone_pose(i))
+	return pose
+
+
 func test_dragons_grow_with_age() -> void:
 	var baby: DragonModel = DragonModel.new("DRG_001", DragonState.Age.BABY)
 	var adult: DragonModel = DragonModel.new("DRG_001", DragonState.Age.ADULT)

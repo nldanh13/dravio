@@ -106,7 +106,8 @@ func _apply_motion() -> void:
 	if _player.assigned_animation == &"defeat":
 		return
 	if Settings.reduced_motion or still:
-		_player.play(rest)
+		# Khi dừng ngay, không có khung hình tiếp theo để pha hết dáng cũ.
+		_player.play(rest, 0.0)
 		_player.seek(0.0, true)
 		_player.stop(true)
 	else:

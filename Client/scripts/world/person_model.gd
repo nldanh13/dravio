@@ -119,11 +119,13 @@ func is_acting() -> bool:
 
 
 func _settle() -> void:
-	_player.play(rest)
 	if Settings.reduced_motion:
+		# Chuyển hẳn sang dáng nghỉ trước khi dừng, kể cả khi đang vẫy tay.
+		_player.play(rest, 0.0)
 		_player.seek(0.0, true)
 		_player.pause()
 	else:
+		_player.play(rest)
 		# Hai thợ cạnh nhau không gõ cùng một nhịp.
 		_player.seek(randf() * LENGTHS[rest])
 
