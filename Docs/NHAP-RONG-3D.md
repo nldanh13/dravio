@@ -41,7 +41,8 @@ Trong Blender: File → Import → glTF 2.0. Xóa hoặc ẩn thân mẫu, đặ
 
 - **Clip chung cả họ:** chỉ clip trong tệp của sáu đại diện được dùng, và thay cho cả năm loài. Tệp của 24 loài còn lại không cần clip. Các cử chỉ khác (ngủ, làm việc, chào, ngáp...) vẫn dùng clip viết bằng code.
 - Xem **thời điểm chạm đòn** và **bóng của mắt** trong game. Kiểm thử Rồng Mộc đo tầm vươn của hông ở giây 0,5. Điểm tiếp xúc với đối thủ còn tùy góc máy và vị trí trên sân. Khi bake AO nhớ ẩn mắt và mí để tránh quầng đen lúc ngủ.
-- **ORM:** kênh G là độ nhám, khoảng 0,15 cho mắt và tinh thể, 0,75 cho da. AO bake thẳng vào ảnh màu; kênh R và B không dùng.
+- **ORM của Rồng Mộc** dùng R cho AO cục bộ ở kẽ lá, G cho độ nhám và B bằng 0. Tròng mắt mở 0,15, mí khép và da 0,94, lá khoảng 0,86, sừng gỗ khoảng 0,98 và móng khoảng 0,81. Ảnh màu có sẵn sắc chàm ở vùng khuất và vàng ở vùng nhận nắng. Tránh nhân thêm bóng đen toàn thân khi nhập.
+- **Ánh sáng theo cá thể** lấy bậc của rồng đang mặc da gốc. Common tắt emission kể cả khi GLB có ảnh mask. Từ Uncommon và Rare, nếu có mask thì chỉ vùng do họa sĩ tô được sáng nhẹ. Viền theo bậc từ Epic và các hiệu ứng bậc cao tiếp tục theo `RarityGlow`. Không suy bậc từ mã loài.
 
 Xuất từ Blender: File → Export → glTF 2.0, định dạng glTF Binary, bật +Y Up và Animation, tắt Compression. Trước khi xuất chọn Object → Apply → All Transforms.
 
@@ -75,6 +76,23 @@ godot --headless --path Client --import
 godot --headless --path Client -s res://tools/build_models.gd -- --clips-only DRG_001
 godot --headless --path Client res://tests/run_tests.tscn
 ```
+
+### So sánh ba tuổi ở góc đảo
+
+```sh
+godot --rendering-driver opengl3 --path Client --resolution 1536x864 res://tests/dragon_lineup.tscn
+```
+
+Xem `Client/.godot/dragon-lineup/`. Ảnh `DRG_001_50.png` có hàng trên theo cỡ thật trong game và hàng dưới quy thân về cùng cỡ để so bóng dáng. Ảnh `six_families.png` so sáu mẫu. Nền phòng thử lấy màu cỏ A giảm 25% độ bão hòa HSV. Đây là màu đối chứng, chưa thay cỏ trên bản đồ.
+
+| Bộ phận | Non | Lớn | Trưởng thành |
+| --- | ---: | ---: | ---: |
+| Sừng và gốc cánh nếu có | 0,42 | 0,78 | 1,15 |
+| Chóp đuôi | 0,58 | 0,82 | 1,15 |
+
+Tỉ lệ nhân sau gen. Sáu mẫu dùng chung shader trên da cơ bản. Mộc đọc hai ảnh 1024² và có bốn điểm bóng bám chân. Năm mẫu còn lại dùng màu đỉnh của lưới tạm và bóng thân. Bóng mờ dần khi lùi máy từ 52 đến 66 đơn vị. Để tránh chồng UV ở khuỷu chân và kẽ lá, công cụ Blender dành dải trống bên phải hai ô mắt cho các tam giác bị chồng và kiểm tra lại các tâm texel sau khi xếp.
+
+Ảnh `gaze.png` thử riêng `LookAtModifier3D` ở đầu và `SpringBoneSimulator3D` trên đoạn cuối đuôi. Hàng giữa dừng clip idle ở giây 2,61 để xem mí khép. Hai bộ điều khiển này chỉ chạy trong cảnh thử. Trước khi nhân rộng, cần kiểm tra trên Android thật cả bảy động tác, khung chân dung, độ rõ của sừng, cánh, sống lưng, đuôi và nhịp đòn ở góc chơi. Giữ 24 mẫu còn lại ngoài đợt thử.
 
 ## 5. So sánh ánh sáng viền trên sân đấu
 

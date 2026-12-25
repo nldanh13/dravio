@@ -11,6 +11,7 @@ const CONTACTS: PackedStringArray = [
 ]
 const JUMPS: PackedStringArray = ["happy", "play_pounce", "play_dodge"]
 const PELVIS: NodePath = ^"Skeleton:pelvis"
+static var _shadows: Dictionary[String, ArrayMesh] = {}
 
 
 static func fit(skeleton: Skeleton3D, shared: AnimationLibrary) -> AnimationLibrary:
@@ -91,3 +92,48 @@ static func _foot(skeleton: Skeleton3D, source: Animation, clip: Animation, name
 		var flat := Quaternion(foot * Vector3.UP, Vector3.UP) * foot
 		clip.rotation_track_insert_key(rot, t, thigh.inverse() * flat)
 		clip.position_track_insert_key(pos, t, parent.affine_inverse() * at)
+
+
+## Một lưới nhỏ dùng chung theo loài. GPU ép bóng xuống sàn sau khi biến dạng
+## theo xương, không cần đọc lại tư thế từng chân mỗi khung hình.
+static func shadow(skeleton: Skeleton3D, body: MeshInstance3D, id: String) -> void:
+	if not _shadows.has(id):
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var coil := skeleton.find_bone("spine_04") >= 0
+		var core := "spine_04" if coil else "pelvis"
+		var size := Vector2(1.28, 1.25) if coil else Vector2(0.82, 1.08)
+		_spot(tool, body.skin, skeleton.find_bone(core), Vector2(0, -0.18 if coil else 0.02), size, false)
+		if id == "DRG_001":
+			# Tâm đế tiếp đất ở LOD0. Đầu gối nằm lùi sau các ngón chân.
+			_spot(tool, body.skin, skeleton.find_bone("leg_fl_lower"), Vector2(0.318, 0.546))
+			_spot(tool, body.skin, skeleton.find_bone("leg_fr_lower"), Vector2(-0.349, 0.502))
+			_spot(tool, body.skin, skeleton.find_bone("leg_hl_lower"), Vector2(0.314, -0.329))
+			_spot(tool, body.skin, skeleton.find_bone("leg_hr_lower"), Vector2(-0.345, -0.338))
+		var material := ShaderMaterial.new()
+		material.shader = preload("res://assets/shaders/dragon_ground.gdshader")
+		tool.set_material(material)
+		_shadows[id] = tool.commit()
+	var contact := MeshInstance3D.new()
+	contact.name = "Contact"
+	contact.mesh = _shadows[id]
+	contact.skin = body.skin
+	contact.skeleton = ^".."
+	contact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	contact.visibility_range_end = 68.0
+	contact.visibility_range_end_margin = 2.0
+	skeleton.add_child(contact)
+
+
+static func _spot(tool: SurfaceTool, skin: Skin, bone: int, center: Vector2, radius: Vector2 = Vector2(0.235, 0.27), paw: bool = true) -> void:
+	for bind: int in skin.get_bind_count():
+		if skin.get_bind_bone(bind) != bone:
+			continue
+		for uv: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.ONE, Vector2.DOWN, Vector2.ZERO]:
+			tool.set_bones(PackedInt32Array([bind, 0, 0, 0]))
+			tool.set_weights(PackedFloat32Array([1, 0, 0, 0]))
+			tool.set_color(Color.WHITE if paw else Color.BLACK)
+			tool.set_uv(uv)
+			var point := center + radius * (uv * 2.0 - Vector2.ONE)
+			tool.add_vertex(Vector3(point.x, 0.0, point.y))
+		return

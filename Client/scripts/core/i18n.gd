@@ -47,14 +47,26 @@ func has_key(key: String) -> bool:
 	return _table.has(key)
 
 
-## Lấy chữ và thay tham số dạng {tên}.
+## Lấy chữ và thay tham số dạng {tên}. Bản tiếng Anh viết "{n} {n|dragon|dragons}" thì số 1 lấy từ trước, số khác lấy từ sau.
 func t(key: String, args: Dictionary[String, String] = {}) -> String:
 	if not _table.has(key):
 		return key
 	var text: String = _table[key][0 if locale == "vi" else 1]
 	for argument: String in args:
-		text = text.replace("{" + argument + "}", args[argument])
+		text = _count_words(text, argument, args[argument]).replace("{" + argument + "}", args[argument])
 	return text if stretch <= 0.0 else text + "n".repeat(ceili(text.length() * stretch))
+
+
+static func _count_words(text: String, argument: String, value: String) -> String:
+	var head: String = "{" + argument + "|"
+	var at: int = text.find(head)
+	while at >= 0:
+		var end: int = text.find("}", at)
+		var words: PackedStringArray = text.substr(at + head.length(), end - at - head.length()).split("|")
+		var word: String = words[0 if value == "1" else 1]
+		text = text.left(at) + word + text.substr(end + 1)
+		at = text.find(head, at + word.length())
+	return text
 
 
 func name_of(value: Text2) -> String:

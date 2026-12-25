@@ -30,6 +30,11 @@ def smooth(a, b, value):
     return x * x * (3 - 2 * x)
 
 
+def ramp(a, b, value):
+    t = np.clip((value - a) / (b - a), 0., 1.)
+    return t * t * (3 - 2 * t)
+
+
 def welded(obj):
     bm = bmesh.new()
     bm.from_mesh(obj.data)
@@ -82,20 +87,33 @@ def lighting(mesh, tree):
         n = v.normal
         start = v.co + .00045 * n
         rotation = n.to_track_quat('Z', 'Y')
-        blocked = sum(tree.ray_cast(start, rotation @ d, .095)[0] is not None for d in directions)
+        blocked = near = 0
+        for direction in directions:
+            distance = tree.ray_cast(start, rotation @ direction, .095)[3]
+            if distance is not None:
+                blocked += 1
+                near += max(0., 1. - distance / .030)
         offsets = [v.co - mesh.vertices[j].co for j in neighbours[v.index]]
         curve = sum(delta.normalized().dot(n) for delta in offsets) / max(1, len(offsets))
-        result.append((blocked / len(directions), curve))
+        result.append((blocked / len(directions), curve, near / len(directions), n.z))
     return np.array(result)
 
 
-def surface_samples(low):
+def surface_samples(low, split=True):
     """Rasterize texel centres into low-poly triangles in object space."""
     atlas = np.array([l.uv[:] for l in low.uv_layers.active.data]).reshape(-1, 3, 2) * SIZE - .5
     points = np.array([v.co[:] for v in low.vertices])
     tris = np.array([f.vertices[:] for f in low.polygons])
     out = np.full((SIZE, SIZE, 3), np.nan, dtype=np.float32)
-    for tri, (a, b, c) in zip(tris, atlas):
+    # Smart-project can fold a UV island over itself (notably at the right
+    # front knee). Keep the larger face, move only overlapping triangles into
+    # the unused strip to the right of the blink tiles, with mip padding.
+    x, y, row = 200, 5, 0
+    moved = 0
+    sizes = np.prod(np.ptp(atlas, axis=1), axis=1)
+    for face in np.argsort(-sizes, kind='stable'):
+        tri = tris[face]
+        a, b, c = atlas[face]
         left, bottom = np.ceil(np.minimum(np.minimum(a, b), c)).astype(int)
         right, top = np.floor(np.maximum(np.maximum(a, b), c)).astype(int)
         if right < left or top < bottom:
@@ -108,7 +126,26 @@ def surface_samples(low):
         u = ((i-a[0])*n[1] - (j-a[1])*n[0]) / det
         v = ((j-a[1])*m[0] - (i-a[0])*m[1]) / det
         use = (u >= 0) & (v >= 0) & (u + v <= 1)
+        inside = (u > 1e-5) & (v > 1e-5) & (u + v < 1 - 1e-5)
+        if np.isfinite(out[j[inside], i[inside], 0]).any():
+            if not split:
+                raise ValueError("Unresolved overlapping body UVs")
+            uv = atlas[face] - atlas[face].min(axis=0)
+            w, h = np.ceil(uv.max(axis=0)).astype(int)
+            if x + w > SIZE - 5:
+                x, y, row = 200, y + row + 10, 0
+            if y + h > 95:
+                raise ValueError("Overlapping faces exceed the reserved atlas strip")
+            for loop, coord in zip(low.polygons[int(face)].loop_indices, uv):
+                low.uv_layers.active.data[loop].uv = (coord + [x, y]) / SIZE
+            x += w + 10
+            row = max(row, h)
+            moved += 1
+            continue
         out[j[use], i[use]] = np.stack([1-u[use]-v[use], u[use], v[use]], axis=1) @ points[tri]
+    if moved:
+        print("Repacked", moved, "overlapping triangles")
+        return surface_samples(low, split=False)
     return out
 
 
@@ -137,16 +174,44 @@ def bake(high, low, image):
     weights = np.stack([area(b,c), area(c,a), area(a,b)], axis=1)
     weights /= np.maximum(weights.sum(1, keepdims=True), 1e-24)
     uv = np.einsum('ni,nij->nj', weights, atlas[ids])
-    ao, curvature = np.einsum('ni,nij->nj', weights, light[tris[ids]]).T
+    ao, curvature, near, up = np.einsum('ni,nij->nj', weights, light[tris[ids]]).T
     buf = np.empty(len(image.pixels), dtype='f')
     image.pixels.foreach_get(buf)
     width, height = image.size
     original = buf.reshape(height, width, 4)
     u, v = (np.clip(uv, 0, 1) * [width-1, height-1]).round().astype(int).T
     rgb = original[v, u, :3]
-    # Warm reflected light, 40% occlusion. Keep existing highlights and colour detail.
-    rgb *= 1 - .40 * ao[:, None] * [.73, .88, 1.]
-    rgb *= 1 + np.clip(curvature[:, None] * .42, -.09, .12)
+    # Keep the painted strokes. Shift the green half-tones towards teal, with
+    # indigo in the deepest folds and yellow at the exposed tips. Work in linear RGB.
+    x, y, z = pos.T
+    red, green, blue = rgb.T
+    leaf_colour = ramp(-.05, .18, (green - red) / (green + red + .004))
+    sprout = np.maximum(ramp(.53, .66, z), ramp(.10, .32, y) * ramp(.28, .40, z))
+    scales = ramp(.21, .33, z) * ramp(-.36, -.18, y)
+    leaves = leaf_colour * np.maximum(sprout, scales)
+    bark = (1 - leaf_colour) * ramp(.585, .665, z) * ramp(-.04, -.16, y)
+    claw = (1 - leaf_colour) * ramp(.06, .018, z)
+    # The short rays find the seam at the base of a leaf or antler without
+    # darkening an entire leg just because it sits under the belly.
+    seam = np.clip(near * .98 + np.clip(-curvature * 2.4, 0., .42), 0., 1.)
+    top = ramp(-.70, .85, up)
+    cool = np.clip(.48 * ao + .42 * seam + .60 * (1. - top), 0., 1.)
+    warm = top * (1. - ao) * (1. - seam)
+    hue = (cool * (.64 + .36 * leaf_colour))[:, None]
+    rgb = rgb * (1. - hue * [.52, .24, -.25])
+    rgb += hue * green[:, None] * [.015, .015, .39]
+    rgb += (hue ** 2) * [.013, .013, .037]
+    rgb *= 1. + warm[:, None] * [.27, .075, -.11]
+    # Grain follows the direction of the antlers. Keep it inside the wood,
+    # and reserve the broad, soft colour changes for the scales and skin.
+    grain = np.sin(430 * x + 73 * z + 3 * np.sin(38 * y + 32 * z))
+    edge = np.clip(curvature * .68, -.10, .15)
+    rgb *= (1 + edge + bark * (.078 * grain - .038))[:, None]
+    rgb *= (1 - .40 * ao - .30 * seam)[:, None]
+    # ORM R stores residual crevice occlusion, G stores the surface finish.
+    # Nothing on the dragon is metallic. Only the open eye gets a gloss lobe.
+    finish = .94 - .077 * leaves + bark * (.037 + .018 * grain) - .13 * claw
+    surface = np.stack([1 - .40 * seam, finish, np.zeros_like(x)], axis=1)
     for x, y, z, angle in EYES:
         d = (pos - [x, y, z]) / [.043, .045, .038]
         blend = np.clip((1.15 - np.linalg.norm(d, axis=1)) * 5, 0, 1)[:, None]
@@ -167,8 +232,9 @@ def bake(high, low, image):
     nearest = [border.find((float(x), float(y), 0.))[1] for x, y in zip(empty_x, empty_y)]
     paint[empty_y, empty_x] = paint[ys[nearest], xs[nearest]]
     orm = np.ones_like(paint)
-    orm[:, :, 1] = .76
-    orm[:, :, 2] = 0
+    orm[valid, :3] = surface
+    orm[empty_y, empty_x] = orm[ys[nearest], xs[nearest]]
+    orm[:96, :192, :3] = [1., .94, 0.]
     # The shared atlas includes one painted iris and one closed eyelid.
     yy, xx = np.mgrid[0:96, 0:96]
     x, z = (xx - 47.5)/42., (yy - 47.5)/42.
@@ -226,6 +292,15 @@ def painted(name, albedo, orm):
     split.location = (-270, 0)
     tree.links.new(colour.outputs["Color"], shader.inputs["Base Color"])
     tree.links.new(packed.outputs["Color"], split.inputs["Color"])
+    # glTF packs AO, roughness and metallic into a single image.
+    group = bpy.data.node_groups.get("glTF Material Output")
+    if group is None:
+        group = bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
+        group.interface.new_socket(name="Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+    occlusion = tree.nodes.new("ShaderNodeGroup")
+    occlusion.node_tree = group
+    occlusion.location = (0, -420)
+    tree.links.new(split.outputs["Red"], occlusion.inputs["Occlusion"])
     tree.links.new(split.outputs["Green"], shader.inputs["Roughness"])
     tree.links.new(split.outputs["Blue"], shader.inputs["Metallic"])
     return mat

@@ -1,23 +1,21 @@
 shader_type spatial;
 // Shader Stylized Hand-Painted cho Wings to Light (Godot 4.8 Compatibility / GLES3).
-// Đặt tại: res://assets/shaders/dragon_hand_painted.gdshader
-// Tối ưu cho mobile Android: Half-Lambert bóng ấm + Fresnel Rim Light + Emission mask + Hit Flash.
-
 render_mode cull_back, depth_draw_opaque, diffuse_lambert, specular_disabled;
 
 group_uniforms Base_Texture;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap, repeat_disable;
+uniform bool vertex_paint = false;
 uniform vec4 albedo_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 
 group_uniforms HandPainted_Shading;
-// Màu bóng đổ ấm (nâu/tím ấm thay vì đen xám bệt) giữ chất vẽ tay.
-uniform vec4 shadow_tint : source_color = vec4(0.52, 0.42, 0.40, 1.0);
+// Hắt sáng lạnh dưới tán lá và nắng ấm trên lưng.
+uniform vec4 shadow_tint : source_color = vec4(0.36, 0.49, 0.72, 1.0);
+uniform vec4 sun_tint : source_color = vec4(1.0, 0.96, 0.85, 1.0);
 // Độ ôm sáng quanh khối tròn (0.5 = Half-Lambert chuẩn).
 uniform float wrap_amount : hint_range(0.0, 1.0) = 0.55;
 // Độ mềm của ranh giới sáng - tối (lớn = mượt painterly, nhỏ = sắc toon).
 uniform float shadow_softness : hint_range(0.05, 0.9) = 0.40;
-// Độ nâng sáng tối thiểu để texture vẽ tay không bị chìm trong cảnh tối.
-uniform float ambient_boost : hint_range(0.0, 0.4) = 0.12;
 
 group_uniforms Rim_Light;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.95, 0.82, 1.0);
@@ -30,38 +28,52 @@ uniform vec4 rarity_light : source_color = vec4(1.0);
 uniform float rarity_rim = 0.0;
 
 group_uniforms VFX_And_Emission;
-// Dùng cho rồng có chi tiết phát sáng (DRG_008 Sấm, DRG_013 Núi Lửa, DRG_030 Vực Sâu).
+// Chỉ thêm mask khi vật liệu đặc biệt được duyệt.
 uniform sampler2D emission_tex : source_color, hint_default_black, filter_linear_mipmap, repeat_disable;
-uniform float emission_strength : hint_range(0.0, 4.0) = 1.2;
+uniform float emission_strength : hint_range(0.0, 4.0) = 0.0;
 // Tween tham số này từ 1.0 -> 0.0 khi rồng trúng đòn trong battle_actor.gd.
 uniform float hit_flash : hint_range(0.0, 1.0) = 0.0;
 
-void fragment() {
-	vec4 base_sample = texture(albedo_tex, UV) * albedo_tint;
-	vec3 col = mix(base_sample.rgb, vec3(1.0), hit_flash * 0.72);
-	ALBEDO = col;
+varying float wet_eye;
 
-	vec3 glow = texture(emission_tex, UV).rgb * emission_strength;
-	EMISSION = glow + (col * ambient_boost) + vec3(hit_flash * 0.42);
+void fragment() {
+	vec3 paint = vertex_paint ? COLOR.rgb : texture(albedo_tex, UV).rgb;
+	// Màu đỉnh gốc dùng alpha 0,25 ở tròng mắt.
+	float vertex_finish = abs(COLOR.a - 0.25) < 0.05 ? 0.15 : 0.94;
+	vec2 surface = vertex_paint ? vec2(1.0, vertex_finish) : texture(orm_tex, UV).rg;
+	// R giữ độ sâu ở kẽ, G tách tròng mắt khỏi mi khép và các mặt lì.
+	wet_eye = 1.0 - smoothstep(0.20, 0.48, surface.g);
+	ROUGHNESS = surface.g;
+	SPECULAR = 0.0;
+	AO = surface.r;
+	ALBEDO = mix(paint * albedo_tint.rgb, vec3(1.0), hit_flash * 0.72);
+
+	EMISSION = vec3(hit_flash * 0.42);
+	if (emission_strength > 0.0) {
+		EMISSION += texture(emission_tex, UV).rgb * emission_strength;
+	}
 	if (rarity_rim > 0.0) {
 		EMISSION += rarity_light.rgb * rarity_rim * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
 	}
 }
 
 void light() {
-	// Half-Lambert wrap lighting: ôm mềm quanh khối rồng, rất nhẹ trên GLES3.
 	float ndl = dot(NORMAL, LIGHT);
 	float wrapped = clamp((ndl + wrap_amount) / (1.0 + wrap_amount), 0.0, 1.0);
 	float half_soft = shadow_softness * 0.5;
 	float lit = smoothstep(0.5 - half_soft, 0.5 + half_soft, wrapped) * ATTENUATION;
-
-	// Pha bóng ấm thay vì nhân về 0 (đen kịt).
-	vec3 shade = mix(shadow_tint.rgb, vec3(1.0), lit);
-	vec3 light_energy = LIGHT_COLOR / PI;
-	DIFFUSE_LIGHT += shade * light_energy;
-
-	// Fresnel Rim Light tách silhouette rồng khỏi nền đảo và sàn đấu.
-	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), rim_power);
+	vec3 energy = LIGHT_COLOR / PI;
+	vec3 shade = mix(shadow_tint.rgb, sun_tint.rgb, lit);
+	float edge = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	float fresnel = pow(edge, rim_power);
 	float rim_mask = mix(1.0, lit, rim_light_mask);
-	DIFFUSE_LIGHT += rim_color.rgb * (fresnel * rim_strength * rim_mask) * light_energy;
+	// Tán xạ giả ở mép mỏng ngược nắng, không tự phát sáng trong tối.
+	float back = max(0.0, -ndl) * edge * edge * ATTENUATION;
+	vec3 scatter = vec3(0.15, 0.075, 0.025) * back * (1.0 - wet_eye);
+	DIFFUSE_LIGHT += (shade + scatter + rim_color.rgb * fresnel * rim_strength * rim_mask) * energy;
+
+	if (wet_eye > 0.0 && ndl > 0.0) {
+		float glint = pow(max(dot(normalize(LIGHT + VIEW), NORMAL), 0.0), 80.0);
+		SPECULAR_LIGHT += energy * (glint * wet_eye * ATTENUATION * 0.86);
+	}
 }

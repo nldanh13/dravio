@@ -277,7 +277,17 @@ const OUTFITS = {
   'season.12': scarf('#5f8fd0', '#3a5f9e', '#d6f1fb'),
 };
 
+/** Dấu nhỏ trên đầu rồng: đĩa kem viền màu, một hình to ở giữa. */
+const sign = edge => { const icon = new Icon(); return icon.add(`<circle cx="64" cy="64" r="56" fill="#fff8e7" stroke="${edge}" stroke-width="9"/>`); };
+const SIGNS = {
+  hungry: () => sign('#d97a1e').disc(62, 73, 28, '#f09a34').flat('M88 50a13 13 0 0 0 2 20a13 13 0 0 0 14 14L116 60Z', '#fff8e7').shape('M62 45Q64 24 88 25Q86 45 62 45Z', '#6fae4a').dot(51, 64, 5, '#fff3d0', 0.8),
+  tired: () => sign('#5b6fb8').line('M34 46H62L34 84H62', '#4a5ca6', 10).line('M72 34H92L72 60H92', '#7f90d0', 8),
+  sick: () => sign('#c9473d').shape('M64 98C24 72 28 36 48 36C57 36 62 42 64 48C66 42 71 36 80 36C100 36 104 72 64 98Z', '#e5645a').line('M64 54V78M52 66H76', '#fffbe8', 8),
+  evolved: () => sign('#a5681b').spark(64, 64, 40, '#f2b12e').spark(94, 38, 13).spark(35, 92, 11),
+};
+
 const files = {};
+for (const id in SIGNS) files[`sign.${id}.svg`] = SIGNS[id]();
 for (const id in OUTFITS) files[`outfit.${id}.svg`] = OUTFITS[id];
 for (const id in COSMETICS) files[`cosmetic.${id}.svg`] = COSMETICS[id]();
 for (const id in FEASTS) files[`holiday.${id}.svg`] = FEASTS[id][1](new Icon());

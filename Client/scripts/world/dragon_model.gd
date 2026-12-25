@@ -9,11 +9,16 @@ const CLIPS: PackedStringArray = ["clips_forest.res", "clips_winged.res", "clips
 ## Con non đầu to hơn (stage_offsets); cỡ được nâng so với tỷ lệ sinh học 35/65/100 để còn nhìn rõ và chạm được.
 const AGE_SIZE: PackedFloat32Array = [0.95, 1.2, 1.45]
 const AGE_HEAD: PackedFloat32Array = [1.22, 1.1, 1.0]
+## Chỉ chạy thử trên một đại diện mỗi họ cho tới khi kiểm xong trên máy thật.
+const PILOTS: PackedStringArray = ["DRG_001", "DRG_006", "DRG_011", "DRG_016", "DRG_021", "DRG_026"]
+const AGE_CROWN: PackedFloat32Array = [0.42, 0.78, 1.15]
+const AGE_TIP: PackedFloat32Array = [0.58, 0.82, 1.15]
 ## Tỷ lệ hiển thị theo họ trên đảo (ART_BIBLE §9), đã thu hẹp để rồng lớn không tràn ô.
 const FAMILY_SIZE: PackedFloat32Array = [1.0, 1.1, 1.25, 1.12, 1.02, 1.12]
 
 ## Ba độ tuổi dùng chung khóa chân. Chỉ tính một lần khi nạp Rồng Mộc đầu tiên.
 static var _wood_clips: AnimationLibrary
+static var _vertex_paint: ShaderMaterial
 
 ## Chiều cao tới đỉnh đầu, tính cả cỡ theo tuổi.
 var height: float
@@ -58,6 +63,16 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	_look = GeneLook.dress(skeleton, body, id, genes)
 	if _look == null and form.is_empty() and body.has_meta("hand_painted"):
 		body.material_override = body.get_meta("hand_painted") as ShaderMaterial
+	if PILOTS.has(id):
+		_grow(skeleton, age)
+		WoodPaws.shadow(skeleton, body, id)
+		if _look == null and form.is_empty() and not body.has_meta("hand_painted"):
+			# Năm lưới tạm lưu màu ở đỉnh. Giữ nguyên shader riêng của gen và tiến hóa.
+			if _vertex_paint == null:
+				_vertex_paint = ShaderMaterial.new()
+				_vertex_paint.shader = preload("res://assets/shaders/dragon_hand_painted.gdshader")
+				_vertex_paint.set_shader_parameter(&"vertex_paint", true)
+			body.material_override = _vertex_paint
 	_player = model.get_node("Clips")
 	if id == "DRG_001" and body.has_meta("hand_painted"):
 		if _wood_clips == null:
@@ -69,6 +84,15 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	_player.set_blend_time(&"idle", &"sleep", 0.5)
 	_player.set_blend_time(&"sleep", &"idle", 0.5)
 	_player.current_animation_changed.connect(_on_clip)
+
+
+## Nhân sau khi áp gen. Cánh chỉ đổi từ khớp vai, các đốt con tự đi theo.
+static func _grow(skeleton: Skeleton3D, age: DragonState.Age) -> void:
+	for part: String in ["horns", "tip", "wing_l_upper", "wing_r_upper"]:
+		var bone := skeleton.find_bone(part)
+		if bone >= 0:
+			var amount := AGE_TIP[age] if part == "tip" else AGE_CROWN[age]
+			skeleton.set_bone_pose_scale(bone, skeleton.get_bone_pose_scale(bone) * amount)
 
 
 ## Giữa đầu, trong không gian của model này khi đứng yên.

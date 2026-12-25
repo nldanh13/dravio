@@ -70,6 +70,8 @@ func _painted(model: Node, scene: Node) -> void:
 	var paint: ShaderMaterial = ShaderMaterial.new()
 	paint.shader = preload("res://assets/shaders/dragon_hand_painted.gdshader")
 	paint.set_shader_parameter(&"albedo_tex", skin.albedo_texture)
+	if skin.roughness_texture != null and skin.roughness_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_GREEN:
+		paint.set_shader_parameter(&"orm_tex", skin.roughness_texture)
 	for mesh: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		if mesh.mesh == null:
 			continue

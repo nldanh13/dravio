@@ -150,6 +150,14 @@ func _dress(state: DragonState) -> void:
 	add_child(_target)
 
 
+func height() -> float:
+	return _model.height
+
+
+func target() -> WorldTarget:
+	return _target
+
+
 func clips() -> AnimationPlayer:
 	return _clips
 

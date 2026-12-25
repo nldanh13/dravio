@@ -13,6 +13,78 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Xem nốt trận bỏ dở
+
+- Tắt game giữa trận thì lần mở sau, Việc cần làm có dòng "Có trận đang xem dở" và nút Xem kết quả (S42 §5). Kết quả vốn đã ở máy chủ; dòng này hết sau một ngày hoặc khi đã xem.
+- Hàng tab nhiều chữ tự chia bề ngang, không đẩy cửa sổ rộng quá màn.
+- Ô phần thưởng lớn theo cỡ chữ, nên số không tràn ra ngoài khi chữ 150%.
+
+## 25/12/2026 · Xoay công trình và trang trí
+
+- Lúc xây, dời hoặc đặt trang trí có thêm nút Xoay: mỗi lần chạm quay một phần tư vòng (S24 §2.1, D21.08). Miễn phí, không cần thợ, việc đang xây vẫn chạy.
+- Chọn chỗ xây công trình mới thì thấy luôn hình ngôi nhà trên khung, thay vì chỉ một ô màu.
+- Mỗi bố cục đảo nhớ hướng riêng. Bản lưu chỉ lên v41 khi có món trang trí hoặc bố cục đã xoay.
+
+## 25/12/2026 · Quà vừa nhận có hình
+
+- Nhận quà ở đâu thì từng món bật ra thành thẻ có hình "+200 Vàng" ngay trên chỗ vừa chạm, đứng hơn một giây rồi bay lên. Trước đây là một dòng chữ ở mép trên (S62).
+- Nhận trứng Sử thi trở lên thì có bảng mừng riêng với quả trứng to và ánh sáng theo độ hiếm.
+
+## 25/12/2026 · Dấu trên đầu rồng
+
+- Con nào đói, kiệt sức, yếu hoặc vừa tiến hóa xong thì trên đầu có một dấu nhỏ, nhìn đảo là biết phải chăm ai (UX05 C-21). Chạm dấu là mở thẻ của con đó.
+- Rồng khỏe không có gì trên đầu. Mỗi con một dấu, cả đảo nhiều nhất 12 dấu; nhìn cả đảo từ xa thì cất hết.
+
+## 25/12/2026 · Ngắm rồng 3D trong Sách rồng
+
+- Loài đã từng nuôi đứng 3D trong thẻ chi tiết: kéo để xoay, chạm để rồng mừng, và xem được cả ba tuổi. Hình tiến hóa đã đạt cũng vậy.
+- Loài mới chỉ thấy qua vẫn là ảnh mờ, loài chưa gặp vẫn là bóng trứng.
+
+## 25/12/2026 · Rồng đầu tiên có cảnh nở
+
+- Trong hướng dẫn, Rồng Mộc nở nay có cảnh nở rút gọn (S04 bước 6): bóng đen lên màu, rồng mừng một lát rồi tự về đảo để chào. Trước đây rồng chỉ hiện ra cạnh tổ.
+- Tiếng nở kêu đúng lúc rồng hiện, không còn kêu sớm.
+
+## 25/12/2026 · Trứng nở ra rồng 3D
+
+- Lúc trứng nở, vỏ nứt rồi rồng con 3D to giữa màn hiện ra, mừng và cất tiếng, sau đó nhường chỗ sang trái cho thẻ thông tin (S36 §5).
+- Loài gặp lần đầu thì hiện bóng đen trước, màu thật dâng dần từ chân lên (AN12 §8.2). Cả cảnh không quá 3 giây; chạm hoặc bấm lùi là tua tới cuối.
+- Thẻ có thêm họ rồng; rồng lai thì nhắc tên cha mẹ và tối đa ba gen ngoại hình đã lộ.
+- Trước đây rồng Thần thoại nở ở cỡ chữ to thì hai nút bị đẩy sát mép dưới. Nay thẻ nằm bên phải nên không còn bị.
+
+## 25/12/2026 · Nhân vật cốt truyện ghé đảo
+
+- Bà Mây, Cả Đẽo, Thầy Lục và Ngàn nay có hình 3D (hình tạm dựng bằng mã, theo chân dung đã có). Ai kể chương đang mở thì đứng trước Nhà chính, lâu lâu nói chuyện với thủ lĩnh (AN06 §5).
+- Có thưởng cốt truyện chờ nhận thì người đó vẫy tay và trên đầu có dấu chấm than. Chạm vào là mở Hành trình đảo.
+- Chương cuối chỉ có giọng nói trong sương nên không ai đứng đó. Máy chủ chưa mở cốt truyện thì không có nhân vật.
+
+## 25/12/2026 · Mở màn không còn khựng
+
+- Mỗi lần mở Rồng, Lai tạo, Sách rồng hay Chuẩn bị trận, game từng đọc lại từng ảnh từ bộ nhớ máy, vì đóng màn là ảnh bị bỏ. Nay ảnh đã nạp được giữ lại và chân dung được nạp sẵn sau khi vào đảo.
+- Đo trên đảo 40 rồng, máy tính không GPU: màn Rồng từ 75 xuống 26 ms, Lai tạo 62 xuống 16, Chuẩn bị trận 61 xuống 17, Sách rồng 61 xuống 14 (ngưỡng D21-Detail §7.4 là 50 ms). Điện thoại thật chưa đo.
+
+## 25/12/2026 · Rớt mạng thoáng qua thì không báo
+
+- Mạng rớt chưa tới 2,5 giây, hoặc vừa quay lại game từ ứng dụng khác, thì game nối lại trong im lặng (UX04 F-16). Lâu hơn mới hiện "Đang kết nối lại…", và chỉ khi đó mới báo đã có mạng lại.
+
+## 25/12/2026 · Bản tiếng Anh nói đúng số ít, số nhiều
+
+- Hơn 60 câu từng luôn dùng số nhiều ("1 dragons hungry", "1 days", "Fed 1 dragons") nay theo đúng số. Người viết câu mới dùng `{n} {n|dragon|dragons}`; bài kiểm báo lỗi nếu quên.
+- Thư trong Hộp thư gọi là "letters" thay cho "mails".
+
+## 25/12/2026 · Mừng Nhà chính và thủ lĩnh lên cấp
+
+- Nhà chính nâng xong thì hiện bảng "Nhà chính cấp N" kèm những gì vừa mở: đất mới, màn PvE, công trình, nghiên cứu, công thức… (UX06 §4). Trước đây chỉ có một dòng báo như mọi công trình khác.
+- Thủ lĩnh lên cấp có bảng riêng, vòng XP chạy đầy quanh ảnh và số XP cần cho cấp sau. Trước đây con số ở góc đổi lặng lẽ.
+- Bảng chỉ hiện khi đang ở ngoài đảo, lần lượt từng cái, tự ẩn sau 2,5 đến 5,3 giây và không chặn cú chạm.
+
+## 25/12/2026 · Chữ to không còn làm vỡ màn
+
+- Chữ 150% bản tiếng Anh: màn Thủ lĩnh năm tab từng rộng quá màn hình, nút đóng nằm ngoài mép. Nay từ bốn tab trở lên thì các tab chia nhau bề ngang.
+- Từ dài hơn cả dòng (như "Execution", "Enhancement") thì chữ thu nhỏ cho vừa, tối đa còn 70%, thay vì bị bẻ đôi hoặc mất chữ cuối.
+- Học viện: câu báo việc đặt trước đang thiếu gì được xuống dòng, không bị cắt.
+- Bài chơi tự động nay báo lỗi khi có từ không vừa một dòng.
+
 ## 25/12/2026 · Đảo nghỉ khi không ai nhìn
 
 - Mở một màn lớn (Túi, Rồng, Nhiệm vụ…) thì đảo phía sau được thay bằng một tấm hình chụp ngay lúc đó và ngừng vẽ, ngừng cử động; đóng màn thì chạy tiếp (D21-Detail §7.2). Đo trên đảo 40 rồng: lượt vẽ 3D từ 78 xuống 0, máy đo không có GPU chạy từ 18 lên 43 khung mỗi giây.

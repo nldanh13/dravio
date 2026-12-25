@@ -14,6 +14,14 @@ namespace Dravio.Domain.State
         public string Roads = "";
         /// <summary>Corner cell, as text, to the type of the decoration on it.</summary>
         public readonly Dictionary<string, string> Decor = new Dictionary<string, string>();
+        /// <summary>Building id or decoration cell to its angle, 90, 180 or 270. Those facing the usual way are left out.</summary>
+        public readonly Dictionary<string, int> Turns = new Dictionary<string, int>();
+
+        internal bool Rub(string cell)
+        {
+            Turns.Remove(cell);
+            return Decor.Remove(cell);
+        }
     }
 
     /// <summary>
@@ -32,6 +40,8 @@ namespace Dravio.Domain.State
         public int Active = 1;
         public long SwitchedAt;
         public bool Enabled { get; internal set; }
+
+        internal bool HasTurns => Plans.Values.Any(plan => plan.Turns.Count != 0);
 
         internal bool IsDefault => Active == 1 && SwitchedAt == 0 && Plans.Count == 0;
 
@@ -82,7 +92,7 @@ namespace Dravio.Domain.State
             plan.Buildings[moved.Id] = x * Size + y;
             Write(plan, Read(plan).Where(tile => !Overlap(x, y, size, tile.X, tile.Y, 1)));
             foreach (var (key, at, own) in Pieces(plan))
-                if (Overlap(x, y, size, at.X, at.Y, own)) plan.Decor.Remove(key);
+                if (Overlap(x, y, size, at.X, at.Y, own)) plan.Rub(key);
             return null;
         }
 
@@ -111,7 +121,7 @@ namespace Dravio.Domain.State
 
         static string Decorate(IslandState s, LayoutPlan plan, string type, int x, int y)
         {
-            if (type.Length == 0) return plan.Decor.Remove(Roads.Key(x, y)) ? null : "NOT_OWNED";
+            if (type.Length == 0) return plan.Rub(Roads.Key(x, y)) ? null : "NOT_OWNED";
             int size = Decorations.Get(type)?.Size ?? 0;
             if (size == 0) return "TARGET_INVALID";
             if (Blocked(s, plan, size, x, y, null) || Read(plan).Any(tile => Overlap(x, y, size, tile.X, tile.Y, 1)) ||
@@ -158,7 +168,11 @@ namespace Dravio.Domain.State
         static LayoutPlan Draw(IslandState s)
         {
             var plan = new LayoutPlan();
-            foreach (var b in s.Buildings) plan.Buildings[b.Id] = b.X * Size + b.Y;
+            foreach (var b in s.Buildings)
+            {
+                plan.Buildings[b.Id] = b.X * Size + b.Y;
+                if (b.Rotation != 0) plan.Turns[b.Id] = b.Rotation;
+            }
             var bytes = new List<byte>(s.Roads.Tiles.Count * 3);
             foreach (var (key, era) in s.Roads.Tiles)
             {
@@ -168,7 +182,12 @@ namespace Dravio.Domain.State
                 bytes.Add((byte)era);
             }
             plan.Roads = Convert.ToBase64String(bytes.ToArray());
-            foreach (var item in s.Decor.Items.Values) plan.Decor[Roads.Key(item.X, item.Y)] = item.TypeId;
+            foreach (var (id, item) in s.Decor.Items)
+            {
+                string cell = Roads.Key(item.X, item.Y);
+                plan.Decor[cell] = item.TypeId;
+                if (s.Decor.Turns.TryGetValue(id, out int angle)) plan.Turns[cell] = angle;
+            }
             return plan;
         }
 
@@ -202,6 +221,10 @@ namespace Dravio.Domain.State
                 (b.X, b.Y) = (x, y);
             }
 
+            foreach (var b in s.Buildings)
+                if (plan.Buildings.ContainsKey(b.Id)) b.Rotation = plan.Turns.GetValueOrDefault(b.Id);
+            s.Decor.Turns.Clear();
+
             int[] stored = s.Roads.Stored;
             foreach (var (_, era) in tiles) stored[era - 1]++;
             byte[] road = Convert.FromBase64String(plan.Roads);
@@ -224,6 +247,7 @@ namespace Dravio.Domain.State
                 if (kept.GetValueOrDefault(type) == 0 || !Fits(s, Decorations.Get(type).Size, x, y)) continue;
                 string id = spare.TryGetValue(type, out var ids) && ids.Count > 0 ? ids.Dequeue() : "DC" + ++s.Decor.Count;
                 s.Decor.Items[id] = new Decoration { TypeId = type, X = x, Y = y };
+                s.Decor.Turn(id, plan.Turns.GetValueOrDefault(key));
                 if (--kept[type] == 0) kept.Remove(type);
             }
             return true;
@@ -251,6 +275,8 @@ namespace Dravio.Domain.State
                     IslandSnapshotCodec.Check(Decorations.Get(type) != null && cell.Length == 2 && int.TryParse(cell[0], out int x) &&
                         int.TryParse(cell[1], out int y) && x >= 0 && y >= 0 && x < Size && y < Size && key == Roads.Key(x, y));
                 }
+                foreach (var (key, angle) in plan.Turns)
+                    IslandSnapshotCodec.Check(IslandLayout.IsTurn(angle) && (plan.Buildings.ContainsKey(key) || plan.Decor.ContainsKey(key)));
             }
         }
     }

@@ -78,7 +78,11 @@ func test_known_look_genes_show_on_every_species() -> void:
 			check(skin != null and skin.shader == GeneLook.PAINTED, species.id + " genes use painted colours")
 			equal(original.material_override, original.get_meta("hand_painted"), species.id + " keeps its paint")
 		else:
-			check(original.material_override is StandardMaterial3D, species.id + " stays plain")
+			if DragonModel.PILOTS.has(species.id):
+				var painted := original.material_override as ShaderMaterial
+				check(painted != null and painted.get_shader_parameter("vertex_paint") == true, species.id + " uses the original vertex colours")
+			else:
+				check(original.material_override is StandardMaterial3D, species.id + " stays plain")
 		equal(dressed.height, plain.height, "size stays")
 		plain.free()
 		dressed.free()
@@ -559,3 +563,98 @@ func test_rare_dragons_shine() -> void:
 						equal(skin.get_shader_parameter("albedo_tex"), before.get_shader_parameter("albedo_tex"), "keep painted texture")
 			model.free()
 		plain.free()
+
+
+func test_wood_roughness_and_occlusion() -> void:
+	var image := Image.new()
+	var error := image.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/models/raw/DRG_001_Wood_ORM.png"))
+	equal(error, OK, "wood ORM")
+	if error != OK:
+		return
+	equal(image.get_size(), Vector2i(1024, 1024), "ORM atlas size")
+	check(image.get_pixel(48, 975).g < 0.2 and image.get_pixel(144, 975).g > 0.9, "Only the open eye is glossy")
+	var finishes := {}
+	var darkest := 1.0
+	var dull := true
+	for y: int in range(0, 920, 8):
+		for x: int in range(0, 1024, 8):
+			var orm := image.get_pixel(x, y)
+			dull = dull and orm.g > 0.75 and orm.b < 0.01
+			darkest = minf(darkest, orm.r)
+			finishes[roundi(orm.g * 20)] = true
+	check(dull and finishes.size() >= 4, "Different matte finishes on skin, leaves, claws and bark")
+	check(darkest >= 0.59 and darkest < 0.9, "Keep detail inside crevices")
+	var model := DragonModel.new("DRG_001")
+	var paint: ShaderMaterial = (model.find_child("Body", true, false) as MeshInstance3D).material_override
+	var orm_tex := paint.get_shader_parameter("orm_tex") as Texture2D
+	check(orm_tex != null and orm_tex.resource_path.ends_with("_ORM.png"), "The painted shader must use the exported ORM")
+	model.free()
+
+
+func test_family_silhouettes_change_with_age() -> void:
+	for id: String in ["DRG_001", "DRG_006", "DRG_011", "DRG_016", "DRG_021", "DRG_026"]:
+		var previous := {}
+		for age: int in 3:
+			var model := DragonModel.new(id, age as DragonState.Age)
+			var bones: Skeleton3D = model.find_child("Skeleton", true, false)
+			var body: MeshInstance3D = bones.get_node("Body")
+			var shadow := bones.get_node_or_null("Contact") as MeshInstance3D
+			check(shadow != null and shadow.skin == body.skin and shadow.mesh.get_surface_count() == 1, id + " contact")
+			var skin := body.material_override as ShaderMaterial
+			check(skin != null and skin.shader == preload("res://assets/shaders/dragon_hand_painted.gdshader"), id + " common lighting")
+			var parts: Array[String] = ["horns", "tip"]
+			if id in ["DRG_006", "DRG_021"]:
+				parts.append_array(["wing_l_upper", "wing_r_upper"])
+			for part: String in parts:
+				var bone := bones.find_bone(part)
+				var factor := bones.get_bone_pose_scale(bone).y
+				check(factor > float(previous.get(part, 0.0)), "%s %s age %d" % [id, part, age])
+				if age == DragonState.Age.BABY:
+					check(factor <= 0.65, "%s short %s" % [id, part])
+				elif age == DragonState.Age.ADULT:
+					check(factor > 1.0, "%s full %s" % [id, part])
+				previous[part] = factor
+				for clip: StringName in model._player.get_animation_list():
+					equal(model._player.get_animation(clip).find_track(NodePath("Skeleton:" + part), Animation.TYPE_SCALE_3D), -1, id + " preserves " + part)
+			model.free()
+
+
+func test_emission_stays_inside_the_rare_material() -> void:
+	var sample := GradientTexture1D.new()
+	for rarity: String in ["Common", "Uncommon", "Rare", "Epic"]:
+		var state := DragonState.new()
+		state.rarity = rarity
+		state.species_id = "DRG_001"
+		var model := DragonModel.new(state.species_id)
+		var body: MeshInstance3D = model.find_child("Body", true, false)
+		var shared := body.material_override as ShaderMaterial
+		var original: Variant = shared.get_shader_parameter("emission_strength")
+		var paint := shared.duplicate() as ShaderMaterial
+		# Bộ dựng headless không trả về giá trị mặc định của shader.
+		paint.set_shader_parameter("emission_strength", 0.0)
+		paint.set_shader_parameter("emission_tex", sample)
+		body.material_override = paint
+		RarityGlow.dress(model, state)
+		var worn := body.material_override as ShaderMaterial
+		var power: float = worn.get_shader_parameter("emission_strength")
+		if rarity == "Common":
+			check(is_zero_approx(power) and worn == paint, "Common uses no glow even with a mask")
+			equal(RarityGlow.extras(rarity, PaceKeeper.HIGH, false).size(), 0, "Common has no permanent effects")
+		else:
+			check(power > 0 and power < 1 and worn != paint, rarity + " only lights its own mask")
+			equal(worn.get_shader_parameter("emission_tex"), sample, rarity + " uses the same mask")
+		equal(shared.get_shader_parameter("emission_strength"), original, "Shared material stays matte")
+		equal(paint.get_shader_parameter("emission_strength"), 0.0, "Template stays matte")
+		model.free()
+
+
+func test_growth_preserves_horn_and_tail_genes() -> void:
+	for age: int in 3:
+		var model := DragonModel.new("DRG_001", age as DragonState.Age, "", {"horn":"variant", "tail":"variant"})
+		var bones: Skeleton3D = model.find_child("Skeleton", true, false)
+		var look: Dictionary = Catalog.p1().phenotypes["DRG_001"]
+		var horn := bones.get_bone_pose_scale(bones.find_bone("horns")).y
+		var tip := bones.get_bone_pose_scale(bones.find_bone("tip")).y
+		check(is_equal_approx(horn, float(look.horn) * DragonModel.AGE_CROWN[age]), "Inherited horns")
+		check(is_equal_approx(tip, float(look.tail) * DragonModel.AGE_TIP[age]), "Inherited tail")
+		model.free()
