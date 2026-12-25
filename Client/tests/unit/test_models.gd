@@ -471,6 +471,44 @@ func test_profile_renders_at_screen_density_without_changing_the_framing() -> vo
 	host.free()
 
 
+func test_tapping_the_hatching_egg_skips_past_the_hidden_card() -> void:
+	var previous := Settings.reduced_motion
+	var paused := AudioManager._paused
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	Settings.reduced_motion = false
+	var host := SubViewport.new()
+	host.size = Vector2i(1280, 720)
+	Settings.add_child(host)
+	var receipt := CommandReceipt.new()
+	receipt.new_dragon = DragonState.new()
+	receipt.new_dragon.species_id = "DRG_001"
+	receipt.new_dragon.element = "wood"
+	receipt.codex_first = true
+	var reveal := HatchReveal.new(receipt)
+	host.add_child(reveal)
+	# Xếp hai cột ngay trong lượt kiểm, khi thẻ bên phải còn trong suốt.
+	reveal._info.get_parent().notification(Container.NOTIFICATION_SORT_CHILDREN)
+	reveal._info.notification(Container.NOTIFICATION_SORT_CHILDREN)
+	var point := reveal._egg.get_global_rect().get_center() + Vector2(85, 0)
+	check(reveal._details.get_global_rect().has_point(point), "card overlaps the right side of the egg")
+	for down: bool in [true, false]:
+		var tap := InputEventMouseButton.new()
+		tap.position = point
+		tap.button_index = MOUSE_BUTTON_LEFT
+		tap.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+		tap.pressed = down
+		host.push_input(tap, true)
+	check(reveal._greeted and not reveal._tween.is_running(), "tap reaches the egg")
+	check(reveal._portrait.material == null and not reveal._skip.visible, "show the baby in colour")
+	check(reveal._details.get_mouse_filter_with_override() != Control.MOUSE_FILTER_IGNORE, "restore card scrolling")
+	for button: Button in reveal._actions.get_children():
+		check(button.can_process() and button.get_mouse_filter_with_override() != Control.MOUSE_FILTER_IGNORE, "restore both actions")
+	host.free()
+	Settings.reduced_motion = previous
+	if not paused:
+		AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+
+
 func test_hatch_reveal_keeps_the_serpent_tail_in_frame_during_the_greeting() -> void:
 	var previous := Settings.reduced_motion
 	Settings.reduced_motion = false
