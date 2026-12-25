@@ -7943,6 +7943,10 @@
   "Trứng đã nở!",
   "Your egg hatched!"
  ],
+ "ui.reward.more": [
+  "và {n} món nữa",
+  "and {n} more"
+ ],
  "ui.reward.new": [
   "Mới",
   "New"

@@ -34,6 +34,7 @@ var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
 var _tutorial: TutorialPanel = TutorialPanel.new()
 var _notice: Notice = Notice.new()
+var _gains: GainCards = GainCards.new()
 var _levels: LevelBanner = LevelBanner.new()
 var _bubble_timer: Timer = Timer.new()
 ## Chỗ trên màn hình của từng bong bóng thu hoạch, sau khi đã tách khỏi nhau.
@@ -94,6 +95,7 @@ func _ready() -> void:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
 	_screens.get_parent().add_child(_notice)
+	_screens.get_parent().add_child(_gains)
 	_screens.get_parent().add_child(ConceptTip.new())
 	_bubble_timer.one_shot = true
 	_bubble_timer.timeout.connect(_on_bubble_due)
@@ -165,6 +167,7 @@ func _ready() -> void:
 	Router.register("welcome", _make_welcome)
 	Router.register("event", _make_event)
 	Router.register("scroll", ScrollScreen.new)
+	Router.register("reward", RewardScreen.new)
 	Router.opened.connect(_on_screen_opened)
 	Router.emptied.connect(_hud.show)
 	Session.state_changed.connect(_on_state)
@@ -890,6 +893,8 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 	var text: String = ReceiptText.of(receipt, Session.state)
 	if not text.is_empty():
 		_notice.say(text)
+	elif Session.state.account.tutorial_done or receipt.started_job == null:
+		_show_gains(receipt)
 	if receipt.new_dragon != null and receipt.tutorial_event.is_empty():
 		_hatched = receipt
 		Router.clear()
@@ -899,6 +904,16 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 	if receipt.tutorial_event == "dragon_1_id":
 		for id: String in _dragons:
 			_dragons[id].cheer()
+
+
+## Trứng hiếm thì mở bảng mừng, còn lại thì bật thẻ ngay chỗ vừa chạm.
+func _show_gains(receipt: CommandReceipt) -> void:
+	var list: Array[Reward] = ReceiptText.gains(receipt)
+	var egg: EggState = ReceiptText.rare_egg(receipt)
+	if egg != null:
+		Router.open("reward", {"egg": egg, "rewards": list})
+	elif not list.is_empty():
+		_gains.pop(list, get_viewport().get_mouse_position())
 
 
 func _make_reveal() -> Control:

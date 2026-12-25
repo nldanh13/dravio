@@ -118,6 +118,7 @@ func _ready() -> void:
 		await _shortage()
 		await _last_seconds()
 		await _weary_dragon()
+		await _gains()
 		await _offline()
 		await _build()
 	Session.stop()
@@ -300,6 +301,38 @@ func _last_seconds() -> void:
 	Session.state.jobs.erase(job)
 	Router.clear()
 	await _new_species()
+
+
+## Quà bật thành thẻ rồi tự tắt; trứng Sử thi thì mở bảng mừng. Biên nhận giả, máy chủ không đổi.
+func _gains() -> void:
+	var receipt: CommandReceipt = CommandReceipt.new()
+	receipt.balance_delta = {"gold": 1200, "food": 300, "wood": -50}
+	receipt.item_delta = {"ITM_003": 2}
+	var plain: EggState = EggState.new()
+	plain.species_id = "DRG_002"
+	receipt.new_eggs = [plain]
+	Session.receipt_received.emit(receipt)
+	await _wait(0.8)
+	await _shot("gain_cards")
+	var cards: GainCards = _find(func(node: Node) -> bool: return node is GainCards)
+	if not cards.visible or cards.get_child_count() != 4:
+		_fail("The gains did not pop up as cards")
+	await _wait(1.8)
+	if cards.visible:
+		_fail("The gain cards stay on screen")
+	var rare: EggState = EggState.new()
+	rare.species_id = "DRG_008"
+	rare.rarity = "Legendary"
+	receipt.new_eggs = [plain, rare]
+	Session.receipt_received.emit(receipt)
+	await _wait(0.6)
+	await _shot("rare_egg")
+	if Router.current() != "reward":
+		_fail("A rare egg did not get its window")
+	await _press(I18n.t("ui.btn.claim"))
+	await _wait(0.3)
+	if Router.depth() != 0:
+		_fail("The reward window did not close")
 
 
 ## Rồng đói có dấu trên đầu, chạm dấu thì mở thẻ rồng; no rồi thì dấu mất. Chỉ sửa ảnh chụp của client.
