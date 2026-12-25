@@ -290,6 +290,31 @@ func test_opening_a_screen_interrupts_island_touches() -> void:
 	check(hits.is_empty(), "cannot harvest behind the screen")
 	Router.clear()
 
+	# Cuộn tới đầu danh sách có thể để lọt sự kiện xuống _unhandled_input.
+	var saved := camera.view()
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	wheel.position = point + Vector2(140, 60)
+	var pinch := InputEventMagnifyGesture.new()
+	pinch.factor = 1.25
+	pinch.position = wheel.position
+	Router.register("gesture_dialog", Control.new)
+	Router.open("gesture_test")
+	Router.open("gesture_dialog")
+	camera._unhandled_input(wheel)
+	equal(camera.view(), saved, "scrolling a dialog leaves the island alone")
+	Router.back()
+	camera._unhandled_input(pinch)
+	equal(camera.view(), saved, "magnifying the remaining screen cannot zoom the island")
+	_touch(camera, point, true)
+	Router.back()
+	_touch(camera, point, false)
+	check(hits.is_empty(), "pressing inside a screen cannot harvest on release outside")
+	camera._unhandled_input(wheel)
+	check(camera.distance() < saved.z, "wheel works after closing the last screen")
+	camera.restore(saved)
+
 	# Màn đã đóng lúc trở về, nhưng cặp ngón cũ vẫn đang trên kính.
 	var right := point + Vector2(200, 0)
 	_touch(camera, point, true)

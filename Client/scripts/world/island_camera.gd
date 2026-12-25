@@ -143,6 +143,9 @@ func ground_at(screen: Vector2) -> Vector3:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Màn con có thể để lọt thao tác cuộn hoặc thu phóng khi đã tới mép danh sách.
+	if Router.depth() > 0:
+		return
 	if event is InputEventScreenTouch:
 		_on_touch(event as InputEventScreenTouch)
 	elif event is InputEventScreenDrag:
