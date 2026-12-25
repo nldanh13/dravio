@@ -437,8 +437,27 @@ func test_hatch_reveal_ends_with_two_buttons() -> void:
 	receipt.codex_first = true
 	var reveal: HatchReveal = HatchReveal.new(receipt)
 	_host.add_child(reveal)
+	if not Settings.reduced_motion:
+		check(reveal._portrait.material != null, "a new species starts as a shadow")
+		check(reveal.on_back(), "back skips to the end first")
 	reveal._settle()
+	equal(reveal._portrait.material, null, "and ends in its real colours")
 	equal(_buttons(reveal).size(), 2)
+	check(not reveal.on_back(), "then back leaves")
+	_close_host()
+
+
+func test_a_bred_hatchling_names_its_parents() -> void:
+	_open_host()
+	var child: DragonState = DragonState.new()
+	child.species_id = "DRG_001"
+	equal(HatchReveal.birth_lines(child, Session.state).size(), 0, "a wild one has no story")
+	var elder: DragonState = Session.state.dragons[0]
+	child.parent_ids = [elder.id, elder.id]
+	var name: String = elder.display_name(I18n.locale)
+	equal(HatchReveal.birth_lines(child, Session.state), PackedStringArray([I18n.t("ui.reveal.parents", {"a": name, "b": name})]))
+	child.parent_ids = [elder.id, "gone"]
+	equal(HatchReveal.birth_lines(child, Session.state).size(), 0, "a parent has left the island")
 	_close_host()
 
 

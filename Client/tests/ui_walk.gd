@@ -288,6 +288,28 @@ func _last_seconds() -> void:
 	await _shot("hatch_ready")
 	Session.state.jobs.erase(job)
 	Router.clear()
+	await _new_species()
+
+
+## Loài gặp lần đầu nở ra: bóng đen, lên màu, rồi thẻ thông tin. Biên nhận giả, máy chủ không đổi.
+func _new_species() -> void:
+	var receipt: CommandReceipt = CommandReceipt.new()
+	receipt.new_dragon = IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state.dragons[0]
+	receipt.new_dragon.species_id = "DRG_008"
+	receipt.new_dragon.age = DragonState.Age.BABY
+	receipt.new_dragon.rarity = "Mythic"
+	receipt.codex_first = true
+	Session.receipt_received.emit(receipt)
+	await _wait(1.05)
+	await _shot("reveal_crack")
+	await _wait(0.8)
+	await _shot("reveal_shadow")
+	await _wait(2.0)
+	await _shot("reveal_end")
+	if Router.current() != "reveal":
+		_fail("A hatchling did not get its moment")
+	Router.clear()
+	await _wait(0.2)
 
 
 ## Chỉ trong ảnh chụp của client, máy chủ không đổi. Trả về số cũ để đặt lại.

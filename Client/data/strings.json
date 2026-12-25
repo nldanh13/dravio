@@ -7919,6 +7919,10 @@
   "Mới trong Sách rồng",
   "New in the Dragon Book"
  ],
+ "ui.reveal.parents": [
+  "Con của {a} và {b}",
+  "Child of {a} and {b}"
+ ],
  "ui.reveal.preserved": [
   "Đàn đầy, đã vào Khu bảo tồn",
   "Roster full, moved to the sanctuary"
