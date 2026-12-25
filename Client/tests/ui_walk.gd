@@ -2581,8 +2581,44 @@ func _meet_leader() -> void:
 	if camera.is_overview():
 		_fail("Tapping the ground did not zoom into that part of the island")
 	await _shot("zoomed_in")
+	await _nest_scenes(camera)
 	camera.focus_on(IslandCamera.CENTER, IslandCamera.START_DISTANCE)
 	await _wait(0.6)
+
+
+## Bắt đầu lai thì bố mẹ tới cạnh tổ, có trứng thì trứng nằm trong ổ. Việc lai giả vì chờ lai thật quá lâu.
+func _nest_scenes(camera: IslandCamera) -> void:
+	var scenes: NestScenes = _find(func(node: Node) -> bool: return node is NestScenes)
+	var state: IslandState = Session.state
+	var pair: Array[DragonView] = []
+	for dragon: DragonState in state.dragons:
+		var view: DragonView = scenes._dragons.get(dragon.id)
+		if pair.size() < 2 and view != null and view.mood == MoodRules.Mood.FREE and dragon.age == DragonState.Age.ADULT:
+			pair.append(view)
+	if pair.size() < 2:
+		_fail("Nobody is free to become a parent")
+		return
+	var job: JobState = JobState.new()
+	job.id = "walk"
+	job.kind = JobState.Kind.BREED
+	job.parent_ids = [pair[0].dragon_id, pair[1].dragon_id]
+	camera.focus_on(scenes._paths.before(scenes._nest, 0.0), IslandCamera.NEAR_DISTANCE)
+	state.jobs.append(job)
+	scenes.refresh(state)
+	await _until(func() -> bool: return scenes.has_node("Ring0"), "The parents did not meet at the nest", 25)
+	await _wait(0.5)
+	await _shot("nest_bond")
+	if pair[0].position.distance_to(pair[1].position) > pair[0].closeness(pair[1]) * 1.6:
+		_fail("The parents are too far apart to touch noses")
+	state.jobs.erase(job)
+	state.eggs.append(EggState.new())
+	scenes.refresh(state)
+	state.eggs.pop_back()
+	await _wait(4.0)
+	if not scenes.showing_egg:
+		_fail("The new egg is not in the nest")
+	await _shot("nest_egg")
+	scenes.refresh(state)
 
 
 ## Rồng giúp thợ nâng Nhà chính: giờ xong đúng như màn đã hứa, gọi về thì thợ làm tiếp.
