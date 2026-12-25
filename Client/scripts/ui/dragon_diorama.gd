@@ -1,5 +1,5 @@
 class_name DragonDiorama
-extends SubViewportContainer
+extends TextureRect
 ## Một con rồng 3D sống trong khung giao diện: bục hồ sơ và khoảnh khắc trứng nở dùng chung ánh sáng, góc máy này.
 
 ## Che thân rồng thành bóng đen, rồi trả lại màu thật dần từ chân lên (AN12 §8.2).
@@ -26,7 +26,7 @@ var _middle: Vector3
 
 ## [param distance] là khoảng cách máy quay tính theo vóc rồng.
 func _init(dragon: DragonState, form: String, distance: float = 3.8) -> void:
-	stretch = true
+	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var view: SubViewport = SubViewport.new()
 	view.own_world_3d = true
@@ -34,6 +34,8 @@ func _init(dragon: DragonState, form: String, distance: float = 3.8) -> void:
 	view.msaa_3d = Viewport.MSAA_DISABLED if Gpu.is_software() else Viewport.MSAA_4X
 	add_child(view)
 	_view = view
+	texture = view.get_texture()
+	resized.connect(_resize_view)
 	_stand(dragon, form)
 	reach = maxf(model.height, 1.4)
 	var sun: DirectionalLight3D = DirectionalLight3D.new()
@@ -52,6 +54,24 @@ func _init(dragon: DragonState, form: String, distance: float = 3.8) -> void:
 	view.add_child(_camera)
 
 
+func _enter_tree() -> void:
+	get_viewport().size_changed.connect(_resize_view)
+	_resize_view()
+
+
+func _exit_tree() -> void:
+	get_viewport().size_changed.disconnect(_resize_view)
+
+
+## Canvas có thể giữ nguyên kích thước giao diện khi đổi từ 720p sang 1080p.
+## Chỉ tăng số pixel dựng rồng, không chạy theo hiệu ứng phóng to khi trứng nở.
+func _resize_view() -> void:
+	if not is_inside_tree() or size.x <= 0 or size.y <= 0:
+		return
+	var density := get_viewport().get_stretch_transform().get_scale().max(Vector2.ONE)
+	_view.size = Vector2i((size * density).round())
+
+
 ## Chỉ bục cho phép kéo xoay. Dùng sải cánh, tầm đuôi và bán kính bục
 ## để giữ một góc máy cho mọi hướng, không đọc lưới khi người chơi kéo.
 func fit_rotation() -> void:
@@ -64,15 +84,15 @@ func fit_rotation() -> void:
 	var sweep := 0.48 if bones.find_bone("spine_04") >= 0 else 0.16
 	var radius := (maxf(span.x, span.z) / box.end.y + sweep) * model.height
 	var fit := _fit_width.bind(maxf(0.7 * reach, radius), _camera.position)
-	_view.size_changed.connect(fit)
+	resized.connect(fit)
 	fit.call()
 
 
 func _fit_width(radius: float, original: Vector3) -> void:
-	if _view.size.x <= 12 or _view.size.y <= 0:
+	if size.x <= 12 or size.y <= 0:
 		return
-	# FOV dọc cố định. Chừa 6 px mỗi bên và giữ nguyên khoảng cũ nếu khung đủ rộng.
-	var aspect := float(_view.size.x - 12) / _view.size.y
+	# Chừa 6 đơn vị giao diện mỗi bên ở mọi mật độ điểm ảnh.
+	var aspect := (size.x - 12.0) / size.y
 	var half_angle := atan(tan(deg_to_rad(_camera.fov * 0.5)) * aspect)
 	var needed := radius / sin(half_angle)
 	_camera.position = original if needed <= original.distance_to(_middle) else _middle + _camera.basis.z * needed

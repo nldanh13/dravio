@@ -328,6 +328,35 @@ func test_pilot_portraits_keep_ears_whiskers_and_crown() -> void:
 	host.free()
 
 
+func test_profile_renders_at_screen_density_without_changing_the_framing() -> void:
+	var host := SubViewport.new()
+	host.size_2d_override = Vector2i(1280, 720)
+	host.size_2d_override_stretch = true
+	host.size = Vector2i(1280, 720)
+	Settings.add_child(host)
+	var dragon := DragonState.new()
+	dragon.species_id = "DRG_006"
+	dragon.age = DragonState.Age.ADULT
+	var scene := DragonDiorama.new(dragon, "")
+	scene.fit_rotation()
+	host.add_child(scene)
+	scene.size = Vector2(324, 288)
+	var camera := scene._camera.position
+	equal(scene._view.size, Vector2i(324, 288), "720p profile")
+	host.size = Vector2i(1920, 1080)
+	equal(scene._view.size, Vector2i(486, 432), "1080p profile")
+	equal(scene.size, Vector2(324, 288), "same UI size")
+	check(scene._camera.position.is_equal_approx(camera), "same framing for the wing tips")
+	scene.size = Vector2(414, 288)
+	equal(scene._view.size, Vector2i(621, 432), "wider profile")
+	# Đổi tab trong hồ sơ tạm gỡ khung rồng khỏi cây rồi gắn lại.
+	host.remove_child(scene)
+	host.size = Vector2i(1280, 720)
+	host.add_child(scene)
+	equal(scene._view.size, Vector2i(414, 288), "reattached at 720p")
+	host.free()
+
+
 func test_turning_on_the_profile_stage_keeps_wings_and_tail() -> void:
 	var previous := Settings.reduced_motion
 	Settings.reduced_motion = true
@@ -344,7 +373,8 @@ func test_turning_on_the_profile_stage_keeps_wings_and_tail() -> void:
 			scene.size = Vector2(560, 288)
 			var wide := camera.position
 			scene.size = Vector2(324, 288)
-			equal(view.size, Vector2i(324, 288), "Profile viewport")
+			var density := stage.get_viewport().get_stretch_transform().get_scale().max(Vector2.ONE)
+			equal(view.size, Vector2i((Vector2(324, 288) * density).round()), "Profile viewport")
 			var frame := Rect2(Vector2.ZERO, view.size).grow(-2.0)
 			var fixed := camera.position
 			for angle: int in [28, 90, 120, 150, 180, 270, 300]:
