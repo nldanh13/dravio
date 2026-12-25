@@ -164,6 +164,12 @@ func _tutorial() -> void:
 			await get_tree().process_frame
 			if Time.get_ticks_msec() > patience:
 				_fail("Tapping did not finish " + step.id)
+		if step.id == "TUT_006":
+			# Rồng Mộc hiện ra rồi tự trả lại đảo.
+			await _until(func() -> bool: return Router.current() == "reveal", "The first dragon hatched without its moment")
+			await _wait(2.8)
+			await _shot("TUT_006_reveal")
+			await _until(func() -> bool: return Router.depth() == 0, "The first hatch did not give the island back")
 
 
 ## Bàn phím ảo che nửa dưới màn hình: ô tên phải trượt lên trên nó, rồi về chỗ cũ khi bàn phím đóng.

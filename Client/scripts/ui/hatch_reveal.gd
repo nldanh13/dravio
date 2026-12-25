@@ -10,10 +10,14 @@ const RING: float = 430.0
 const MOST_GENES: int = 3
 ## Thần thoại thì cảnh đẩy lại gần một nhịp.
 const CLOSER: float = 1.08
+## Bản rút gọn dừng lại ngắm rồng chừng này giây.
+const LINGER: float = 1.3
 ## Cạnh khung rồng 3D; rộng hơn sân khấu để cánh và đuôi không bị cắt.
 const DRAGON: float = 560.0
 
 var _receipt: CommandReceipt
+## Trong hướng dẫn: không thẻ, không nút, ngắm rồng một lát rồi tự về đảo.
+var _brief: bool
 var _tween: Tween
 var _stage: Control
 var _egg: Control
@@ -28,8 +32,9 @@ var _tier: int = 0
 var _ring: Panel
 
 
-func _init(receipt: CommandReceipt) -> void:
+func _init(receipt: CommandReceipt, brief: bool = false) -> void:
 	_receipt = receipt
+	_brief = brief
 
 
 func _ready() -> void:
@@ -77,6 +82,7 @@ func _ready() -> void:
 	_info = _make_info(dragon)
 	_info.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(_info)
+	_info.visible = not _brief
 	_skip = UiKit.label(I18n.t("ui.reveal.skip"), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	add_child(_skip)
 	_skip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 24)
@@ -149,7 +155,8 @@ func _play() -> void:
 	_info.process_mode = Node.PROCESS_MODE_DISABLED
 	_glow.modulate.a = 0.0
 	# Trứng nở ngay giữa màn, xong mới nhường chỗ bên phải cho lời báo.
-	_stage.position.x = (_info.get_combined_minimum_size().x + 40) / 2
+	if not _brief:
+		_stage.position.x = (_info.get_combined_minimum_size().x + 40) / 2
 	_tween = create_tween()
 	if _ring != null:
 		_ring.modulate.a = 0.0
@@ -221,6 +228,8 @@ func _settle() -> void:
 		_ring.scale = Vector2.ONE
 		_ring.modulate.a = 1.0
 	AudioManager.play(AudioManager.Cue.HATCH_RARE if _tier >= 2 else AudioManager.Cue.HATCH)
+	if _brief:
+		create_tween().tween_callback(Router.clear).set_delay(LINGER)
 
 
 func _show_profile() -> void:

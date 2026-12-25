@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Rồng đầu tiên có cảnh nở
+
+- Trong hướng dẫn, Rồng Mộc nở nay có cảnh nở rút gọn (S04 bước 6): bóng đen lên màu, rồng mừng một lát rồi tự về đảo để chào. Trước đây rồng chỉ hiện ra cạnh tổ.
+- Tiếng nở kêu đúng lúc rồng hiện, không còn kêu sớm.
+
 ## 25/12/2026 · Trứng nở ra rồng 3D
 
 - Lúc trứng nở, vỏ nứt rồi rồng con 3D to giữa màn hiện ra, mừng và cất tiếng, sau đó nhường chỗ sang trái cho thẻ thông tin (S36 §5).
