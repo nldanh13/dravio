@@ -345,7 +345,11 @@ func _on_drag(drag: InputEventScreenDrag) -> void:
 		_pinch_anchor = ground_at((before + other) / 2)
 	var center_after: Vector2 = (drag.position + other) / 2
 	_zoom(_pinch_width / (span * _distance * pixel_unit()), center_after)
-	_set_view(_focus + _pinch_anchor - ground_at(center_after), _distance)
+
+
+## Camera mặc định giữ góc cố định. Camera theo khung điện thoại có thể đổi góc theo cự ly.
+func _angle_at(_depth: float) -> float:
+	return fov
 
 
 func _zoom(factor: float, screen: Vector2) -> void:
@@ -353,9 +357,15 @@ func _zoom(factor: float, screen: Vector2) -> void:
 	if _glide != null:
 		_glide.kill()
 	_forget_taps()
-	var before: Vector3 = ground_at(screen)
-	_set_view(_focus, _distance * factor)
-	_set_view(_focus + before - ground_at(screen), _distance)
+	var anchor := _pinch_anchor if _fingers.size() == 2 and _pinch_frame == Engine.get_process_frames() else ground_at(screen)
+	# Đặt góc nhìn mới trước khi đo độ lệch trên mặt đất. Ở cùng góc, độ lệch tỉ lệ với cự ly.
+	var next_distance := clampf(_distance * factor, NEAR_DISTANCE, _widest)
+	var angle := _angle_at(next_distance)
+	if angle != fov:
+		fov = angle
+	var offset := (ground_at(screen) - _focus) * (next_distance / _distance)
+	# Chỉ báo cho đảo xếp lại nhãn và bong bóng sau khi đã giữ đúng điểm dưới tay.
+	_set_view(anchor - offset, next_distance)
 
 
 func _tap(screen: Vector2) -> void:

@@ -326,6 +326,37 @@ func _parallel_drag(camera: IslandCamera, center: Vector2, shift: Vector2, first
 	_touch(camera, points[1] + shift, false, false, 1)
 
 
+func test_each_zoom_event_only_publishes_its_final_view() -> void:
+	var camera := IslandCamera.new()
+	Session.add_child(camera)
+	var point := camera.get_viewport().get_visible_rect().size * Vector2(0.6, 0.4)
+	var anchor := camera.ground_at(point)
+	var views: Array[Vector3] = []
+	camera.moved.connect(func() -> void: views.append(camera.view()))
+	# Mỗi lần báo di chuyển đều xếp lại toàn bộ nhãn và bong bóng trên đảo.
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	wheel.position = point
+	camera._unhandled_input(wheel)
+	equal(views, [camera.view()] as Array[Vector3], "one final view for the wheel")
+	check(camera.unproject_position(anchor).distance_to(point) < 0.01, "wheel keeps its anchor")
+	views.clear()
+	var pinch := InputEventMagnifyGesture.new()
+	pinch.factor = 3.0
+	pinch.position = point
+	camera._unhandled_input(pinch)
+	equal(views, [camera.view()] as Array[Vector3], "one final view at the zoom limit")
+	equal(camera.distance(), IslandCamera.NEAR_DISTANCE, "clamp before correcting the focus")
+	check(camera.unproject_position(anchor).distance_to(point) < 0.01, "magnify keeps its anchor at the limit")
+	views.clear()
+	var shift := Vector2(36, 18)
+	_parallel_drag(camera, point, shift, 0)
+	equal(views.size(), 2, "one view per moving finger")
+	check(camera.unproject_position(anchor).distance_to(point + shift) < 0.01, "two fingers carry the same point")
+	camera.free()
+
+
 func test_parallel_drag_preserves_overview_between_thresholds() -> void:
 	var camera := IslandCamera.new()
 	Session.add_child(camera)
