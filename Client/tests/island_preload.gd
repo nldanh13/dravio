@@ -61,7 +61,7 @@ func _ready() -> void:
 		return
 
 	# Phiên mới phải nạp tiếp đến hết, kể cả khi không có GPU.
-	_open_island()
+	island = _open_island()
 	if not await _wait_until(func() -> bool: return _loaded(pending) == pending.size()):
 		push_error("Mở lại đảo chỉ nạp được %d/%d ảnh" % [_loaded(pending), pending.size()])
 		get_tree().quit(1)
@@ -72,7 +72,48 @@ func _ready() -> void:
 				push_error("Thiếu chân dung khi mở lại đảo " + dragon.species_id)
 				get_tree().quit(1)
 				return
+		Router.clear()
+		island.free()
+		if not await _check_preserved():
+			get_tree().quit(1)
+			return
 	get_tree().quit()
+
+
+## Số ngoại hình vượt 100 ô trên tấm ảnh chung. Cuộn xuống rồi quay lại khi đã chụp xong.
+func _check_preserved() -> bool:
+	var state := Session.state
+	state.account.hq_level = 25
+	state.preserved.clear()
+	for i in 120:
+		var species := Catalog.p1().species("DRG_%03d" % (i % 30 + 1))
+		var dragon := CodexScreen._sample(species, (i / 30 % 3) as DragonState.Age)
+		dragon.id = "stored_%03d" % i
+		if i >= 90:
+			dragon.known_genes["base_color"] = "palette_b"
+		state.preserved.append(dragon)
+	var screen := DragonListScreen.new()
+	screen._tab = "preserved"
+	screen._shown = state.preserved.size()
+	add_child(screen)
+	var scroll := screen._scrolls["dragons_preserved"]
+	var ok := true
+	for bottom: bool in [false, true, false]:
+		scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value) if bottom else 0
+		for frame in 4:
+			await get_tree().process_frame
+		var host := Portraits._host
+		var done := await _wait_until(func() -> bool: return not host._busy)
+		var wanted := Portraits.key(state.preserved[-1 if bottom else 0])
+		var far := Portraits.key(state.preserved[0 if bottom else -1])
+		if not done or not host._pictures.has(wanted) or host._pictures[wanted].get_ref() == null:
+			push_error("Thiếu chân dung đang xem trong Khu bảo tồn " + wanted)
+			ok = false
+		if host._pictures.has(far) and host._pictures[far].get_ref() != null:
+			push_error("Thẻ xa vùng cuộn vẫn giữ chân dung " + far)
+			ok = false
+	screen.free()
+	return ok
 
 
 ## Mẫu có bảy chân dung khác nhau. Đang chụp tấm đầu thì đóng đảo,

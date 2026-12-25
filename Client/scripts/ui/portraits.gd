@@ -62,6 +62,23 @@ static func image(dragon: DragonState, size: float) -> TextureRect:
 	return node
 
 
+## Chỉ thẻ trong vùng cuộn và vài hàng kế bên mới giữ ô trên tấm ảnh chung.
+static func set_in_range(dragon: DragonState, card: TextureRect, wanted: bool) -> void:
+	if wanted:
+		if _is_ready():
+			_host._serve(dragon, card)
+		return
+	card.texture = Art.species(dragon.species_id)
+	# Có thể vừa rời hàng trong lúc máy đang chụp. Vẫn giao ảnh cho các thẻ khác cùng hình.
+	if is_instance_valid(_host):
+		var request: Request = _host._waiting.get(key(dragon))
+		if request != null:
+			for ref: WeakRef in request.cards:
+				if ref.get_ref() == card:
+					request.cards.erase(ref)
+					break
+
+
 ## Chụp sẵn lúc rảnh để mở danh sách ra là thấy đúng ảnh ngay.
 static func prepare(dragons: Array[DragonState], prepare_if: Callable) -> void:
 	if _is_ready():
