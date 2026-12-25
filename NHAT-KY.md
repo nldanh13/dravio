@@ -21,6 +21,10 @@
 - Hồ sơ rồng thấy đủ sáu chỉ số. Nút chuyển vào Khu bảo tồn dời vào hộp "Khác".
 - Chữ nhỏ ở ô kỹ năng, trứng và túi đồ to hơn. Tên công trình không còn hiện mờ dưới thanh tài nguyên.
 
+## 25/12/2026 · Bot thử máy chủ chạm đủ mọi loại lệnh
+
+- Bot lệnh ngẫu nhiên từng không bao giờ qua được 8 loại lệnh: đặt trước, bỏ và xong sớm nghiên cứu, gọi đội về, thêm thợ, xong nhanh công trình, đẩy việc lên trước, đeo danh hiệu. Nay đảo thử có Học viện, và bot hay dừng ngay trước lúc một việc xong. Đủ 84 loại đều qua, 128.000 lệnh ở 6 lượt không hỏng bản lưu, không lệnh nào chạy hai lần. Khi còn loại nào không qua, bot in lý do máy chủ từ chối.
+
 ## 25/12/2026 · Câu báo lỗi chỉ luôn chỗ để gỡ
 
 - Lệnh bị từ chối thì dòng báo có kèm nút mở đúng màn: hết ô ấp hoặc đầy kho trứng thì mở Ấp trứng, hết thợ thì mở Hàng chờ xây, cần nâng Nhà chính thì mở Tiến trình, rồng mệt hoặc đàn đầy thì mở danh sách rồng, màn chưa mở thì mở PvE. Đang vẽ đường hoặc sửa bố cục thì không hiện nút, vì rời đi là mất phần đang làm. Lỗi nào có nhiều chỗ để gỡ thì vẫn chỉ báo chữ.
