@@ -32,7 +32,11 @@ func _ready() -> void:
 		return
 	# Rời đảo giữa lượt nạp. Cho phép lấy nốt ảnh đang đọc trên luồng phụ.
 	island = _open_island()
-	await get_tree().create_timer(2.8).timeout
+	if DisplayServer.get_name() == "headless":
+		await get_tree().create_timer(2.8).timeout
+	elif not await _card_before_preload():
+		get_tree().quit(1)
+		return
 	Router.clear()
 	var before := _loaded(pending)
 	if not await _wait_until(func() -> bool: return _loaded(pending) > before):
@@ -94,6 +98,31 @@ func _close_during_portraits() -> bool:
 		if host._cells.has(Portraits.key(dragons[i])):
 			push_error("Vẫn dựng chân dung không còn người xem " + dragons[i].species_id)
 			return false
+	return true
+
+
+## Mở lại đảo sau khi đã có ảnh đầu và cuối. Lúc máy đang chụp ảnh tiếp
+## theo, mở thẻ của con áp chót rồi kiểm tra lượt chụp ngay sau đó.
+func _card_before_preload() -> bool:
+	var host := Portraits._host
+	var dragons := Session.state.dragons
+	var cached := host._cells.size()
+	if not await _wait_until(func() -> bool: return host._cells.size() > cached):
+		push_error("Đảo không chụp tiếp chân dung khi mở lại")
+		return false
+	var dropped := Portraits.image(dragons[2], 100)
+	dropped.free()
+	var card := Portraits.image(dragons[-2], 100)
+	add_child(card)
+	var wanted := Portraits.key(dragons[-2])
+	var next := await _wait_until(func() -> bool: return host._cells.size() >= cached + 2)
+	var prioritized := next and host._cells.has(wanted)
+	var done := await _wait_until(func() -> bool: return not host._busy)
+	var delivered := card.texture is AtlasTexture
+	card.free()
+	if not prioritized or not delivered or not done:
+		push_error("Thẻ đang mở phải nhận chân dung ở lượt chụp kế tiếp")
+		return false
 	return true
 
 

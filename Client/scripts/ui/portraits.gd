@@ -17,8 +17,9 @@ class Request:
 	var prepare_if: Callable
 
 	func needed() -> bool:
-		if prepare_if.is_valid() and prepare_if.call():
-			return true
+		return has_card() or (prepare_if.is_valid() and prepare_if.call())
+
+	func has_card() -> bool:
 		for ref: WeakRef in cards:
 			var card := ref.get_ref() as TextureRect
 			if card != null and not card.is_queued_for_deletion():
@@ -113,9 +114,22 @@ func _serve(dragon: DragonState, node: TextureRect, prepare_if: Callable = Calla
 		_work.call_deferred()
 
 
+## Thẻ đang chờ ảnh đi trước lượt chụp sẵn của đảo. Giữ thứ tự trong mỗi nhóm.
+func _next_portrait() -> String:
+	var first := ""
+	for id: String in _waiting:
+		var request := _waiting[id]
+		# Yêu cầu chỉ từ thẻ đã đóng cũng được lấy ra ngay để bỏ qua.
+		if not request.prepare_if.is_valid() or request.has_card():
+			return id
+		if first.is_empty():
+			first = id
+	return first
+
+
 func _work() -> void:
 	while not _waiting.is_empty():
-		var id: String = _waiting.keys()[0]
+		var id := _next_portrait()
 		var request := _waiting[id]
 		var cell := _free_cell() if request.needed() else -1
 		if cell >= 0:
