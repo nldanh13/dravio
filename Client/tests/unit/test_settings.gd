@@ -35,6 +35,51 @@ func test_resolution_drops_one_step_and_comes_back_slowly() -> void:
 	equal(PaceKeeper.next_step(2, 1.0, 6, 6), 1)
 
 
+func _slow_window(pace: PaceKeeper) -> void:
+	pace._since = Time.get_ticks_msec() - int(PaceKeeper.WINDOW * 1000)
+	pace._frames = Engine.get_frames_drawn()
+	pace._measure()
+
+
+func test_background_frames_do_not_lower_resolution() -> void:
+	var quality := Settings.quality
+	var automatic := Settings.auto_performance
+	var limit := Engine.max_fps
+	Settings.quality = PaceKeeper.HIGH
+	Settings.auto_performance = true
+	var view := SubViewport.new()
+	Session.add_child(view)
+	var sun := DirectionalLight3D.new()
+	view.add_child(sun)
+	var pace := PaceKeeper.new(sun)
+	view.add_child(pace)
+
+	# Thông báo lấy lại tiêu điểm và chạy tiếp có thể đến theo cả hai thứ tự.
+	for event: int in [Node.NOTIFICATION_APPLICATION_FOCUS_OUT, Node.NOTIFICATION_APPLICATION_PAUSED,
+			Node.NOTIFICATION_APPLICATION_FOCUS_IN, Node.NOTIFICATION_APPLICATION_FOCUS_OUT,
+			Node.NOTIFICATION_APPLICATION_RESUMED]:
+		pace.notification(event)
+		_slow_window(pace)
+		equal(pace._step, 0, "ignore background window after %d" % event)
+	pace.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	_slow_window(pace)
+	equal(pace._step, 1, "a slow foreground window still lowers resolution")
+	pace.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	_slow_window(pace)
+	pace.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	equal(pace._step, 1, "keep the previous level after a pause without focus events")
+	check(pace._easing != null, "foreground scaling was scheduled")
+	if pace._easing != null:
+		pace._easing.custom_step(1.0)
+	check(is_equal_approx(view.scaling_3d_scale, 0.9), "only the foreground window counted")
+
+	Settings.quality = quality
+	Settings.auto_performance = automatic
+	pace._apply()
+	view.free()
+	Engine.max_fps = limit
+
+
 func test_settings_override_a_resolution_change_in_progress() -> void:
 	var quality := Settings.quality
 	var automatic := Settings.auto_performance
@@ -51,9 +96,7 @@ func test_settings_override_a_resolution_change_in_progress() -> void:
 		Settings.auto_performance = true
 		pace._apply()
 		# Giả lập một lượt đo chậm rồi đổi cài đặt giữa lúc hình đang về 90%.
-		pace._since = Time.get_ticks_msec() - int(PaceKeeper.WINDOW * 1000)
-		pace._frames = Engine.get_frames_drawn()
-		pace._measure()
+		_slow_window(pace)
 		var transition := pace._easing
 		if transition == null:
 			check(false, "a slow measurement starts scaling")

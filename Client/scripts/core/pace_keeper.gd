@@ -28,6 +28,8 @@ var _patience: int = PATIENCE
 var _tried: bool = false
 var _since: int = 0
 var _frames: int = 0
+var _focused: bool = true
+var _paused: bool = false
 var _applied: Array = []
 var _easing: Tween
 
@@ -54,9 +56,14 @@ func _exit_tree() -> void:
 
 
 func _notification(what: int) -> void:
-	# Lúc game nằm nền thì không vẽ, không phải là máy chậm.
-	if what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_FOCUS_OUT]:
-		_restart()
+	# Tiêu điểm và trạng thái tạm dừng có thể đổi độc lập.
+	match what:
+		NOTIFICATION_APPLICATION_FOCUS_OUT: _focused = false
+		NOTIFICATION_APPLICATION_FOCUS_IN: _focused = true
+		NOTIFICATION_APPLICATION_PAUSED: _paused = true
+		NOTIFICATION_APPLICATION_RESUMED: _paused = false
+		_: return
+	_restart()
 
 
 ## Mức thật sự dùng. "Tự động" chọn theo bộ nhớ máy: dưới 4 GB thấp, 4–6 GB trung, từ 8 GB cao (D21-Detail §7).
@@ -123,6 +130,9 @@ func _restart() -> void:
 
 
 func _measure() -> void:
+	# Hệ thống có thể hạn chế số khung vẽ nhưng vẫn để đồng hồ chạy khi ở nền.
+	if _paused or not _focused:
+		return
 	var seconds: float = (Time.get_ticks_msec() - _since) / 1000.0
 	var drawn: int = Engine.get_frames_drawn() - _frames
 	_restart()
