@@ -540,7 +540,12 @@ func _aids() -> void:
 
 func _flip(key: String, on: bool) -> void:
 	var spoken: String = "%s: %s" % [I18n.t(key), I18n.t("ui.set.on" if on else "ui.set.off")]
-	var button: Button = _find(func(node: Node) -> bool: return node is Button and (node as Button).accessibility_name == spoken)
+	var is_switch: Callable = func(node: Node) -> bool: return node is Button and (node as Button).accessibility_name == spoken
+	var screen: SettingsScreen = _find(func(node: Node) -> bool: return node is SettingsScreen)
+	await _until(func() -> bool: return _find(is_switch) != null, "No switch \"%s\" on tab %s" % [spoken, screen._tab if screen != null else "none"], 3)
+	var button: Button = _find(is_switch)
+	if button == null:
+		return
 	var parent: Node = button
 	while not parent is ScrollContainer:
 		parent = parent.get_parent()
@@ -3365,10 +3370,12 @@ func _other_site(id: String) -> void:
 
 
 func _until(done: Callable, message: String, seconds: int = 15) -> void:
-	var patience: int = Time.get_ticks_msec() + seconds * 1000
+	# Đếm theo giờ của engine như Timer của game: máy chậm thì giờ này trôi chậm hơn giờ thật.
+	var left: float = seconds
 	while not _failed and not done.call():
 		await get_tree().process_frame
-		if Time.get_ticks_msec() > patience:
+		left -= get_process_delta_time()
+		if left < 0.0:
 			_fail(message)
 
 
