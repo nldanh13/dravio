@@ -147,8 +147,12 @@ func _field(state: IslandState, now: int) -> Control:
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 1 if _stage.foes.size() == 1 else 2
 	grid.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
+	# Năm kẻ địch xếp ba hàng: hình nhỏ và sát lại, nếu không cả cửa sổ bị thu nhỏ.
+	var crowded: bool = _stage.foes.size() > 4
+	if crowded:
+		grid.add_theme_constant_override("v_separation", 4)
 	for foe: PveCatalog.Foe in _stage.foes:
-		grid.add_child(PveScreen.foe_chip(foe, 150 if _stage.foes.size() == 1 else 96, "SceneLabel"))
+		grid.add_child(PveScreen.foe_chip(foe, 150 if _stage.foes.size() == 1 else 64 if crowded else 96, "SceneLabel"))
 	foes.add_child(grid)
 	line.add_child(foes)
 	var layout: VBoxContainer = UiKit.column(8)

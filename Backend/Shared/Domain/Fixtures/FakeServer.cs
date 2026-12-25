@@ -1003,7 +1003,7 @@ namespace Dravio.Domain.Fixtures
                 bool first = !_s.Pve.FirstWins.Contains(st.Id);
                 o.FirstWin = first;
                 if (first) { o.Rewards = st.FirstWin; o.Xp = st.FirstXp; Progress(r, "pve_first_wins", 1); }
-                else if (_s.Pve.RepeatLeft(now) > 0) { o.Rewards = st.RepeatWin; o.Xp = st.RepeatXp; }
+                else if (_s.Pve.RepeatLeft(now) > 0) { o.Rewards = DailyScale.With(_s, st); o.Xp = st.RepeatXp; }
                 if (o.Rewards != null)
                 {
                     Grant(r, o.Rewards, "pve");
@@ -1100,8 +1100,8 @@ namespace Dravio.Domain.Fixtures
             var (food, gold) = BreedPresenter.Cost(a, b, _s.Account.HqLevel);
             if (_s.Balance("food") < food || _s.Balance("gold") < gold) return "INSUFFICIENT";
             var inheritance = _breedDraw == null
-                ? new DemoInheritance(r.RequestId, a, b, _rules.Breed, _s.Genome.Enabled)
-                : new DemoInheritance(_breedDraw, a, b, _rules.Breed, _s.Genome.Enabled);
+                ? new DemoInheritance(r.RequestId, a, b, _rules.Breed, _s.Genome.Enabled, _s.AnyDragon)
+                : new DemoInheritance(_breedDraw, a, b, _rules.Breed, _s.Genome.Enabled, _s.AnyDragon);
             string jobId = "JOB_B" + r.RequestId;
             int sec = BreedPresenter.Seconds(a, b, _rules);
             r.SettledAt = now;
@@ -1667,6 +1667,7 @@ namespace Dravio.Domain.Fixtures
                     long day = QuestProgress.Day(r.SettledAt);
                     if (p.RepeatDay != day) { p.RepeatDay = day; p.RepeatUsed = 0; }
                     p.RepeatUsed++;
+                    DailyScale.Note(s, o);
                 }
                 p.LastStage = o.StageId;
                 p.LastLineup = new string[PveCatalog.TeamMax];

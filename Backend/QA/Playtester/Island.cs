@@ -54,6 +54,7 @@ internal sealed class ProcessLink : ILink
         start.Environment["DRAVIO_GENETICS"] = "1";
         start.Environment["DRAVIO_EVOLUTION"] = "1";
         start.Environment["DRAVIO_EVOLUTION_E2"] = "1";
+        start.Environment["DRAVIO_EVOLUTION_E3"] = "1";
         _process = Process.Start(start);
     }
 
@@ -297,11 +298,13 @@ internal sealed class Island : IDisposable
             .Concat(e.DragonId == null ? Array.Empty<string>() : new[] { e.DragonId }).ToHashSet();
         var (held, holds) = (Held(was), Held(evo));
         static string Form(Evolution e, string id) => e.DragonId == id ? e.NodeId : e.Ready.GetValueOrDefault(id) ?? e.Orders.Find(o => o.DragonId == id)?.NodeId;
+        var things = new Dictionary<string, long>(fresh ? after.Receipt.ItemDelta : new Dictionary<string, long>());
         void Halves(string node, int count)
         {
             var tier = Evolution.Tiers[Evolution.Nodes.First(n => n.Id == node).Tier - 1];
             foreach (var (id, amount) in new[] { ("food", tier.Food), ("gold", tier.Gold), ("crystal", tier.Crystal) })
                 if (amount != 0) gold[id] = gold.GetValueOrDefault(id) + count * amount / 2;
+            if (tier.Items != 0) things[tier.Item] = things.GetValueOrDefault(tier.Item) + Math.Sign(count) * tier.Items; // never halved
         }
         foreach (string id in holds.Except(held))
         {
@@ -334,8 +337,7 @@ internal sealed class Island : IDisposable
             gold["food"] = gold.GetValueOrDefault("food") - eaten;
         }
         Compare("Sổ tài nguyên lệch (cộng trùng hoặc mất)", before.State.Balances, s.Balances, gold);
-        Compare("Sổ vật phẩm lệch (cộng trùng hoặc mất)", before.State.Inventory, s.Inventory,
-            fresh ? after.Receipt.ItemDelta : new Dictionary<string, long>());
+        Compare("Sổ vật phẩm lệch (cộng trùng hoặc mất)", before.State.Inventory, s.Inventory, things);
         int claims = s.Quests.Claimed.Count - before.State.Quests.Claimed.Count;
         if (claims != (fresh && after.Receipt.QuestClaimKey != null ? 1 : 0)) Bad("Quyền nhận nhiệm vụ lệch", claims.ToString());
 

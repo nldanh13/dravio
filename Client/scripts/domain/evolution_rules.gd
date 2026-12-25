@@ -1,6 +1,6 @@
 class_name EvolutionRules
 extends RefCounted
-## Hai bậc tiến hóa đầu (D08-Detail, S38): mỗi lần một rồng, không tăng tốc, hủy nhận lại một nửa.
+## Ba bậc tiến hóa đầu (D08-Detail, S38): mỗi lần một rồng, không tăng tốc, hủy nhận lại một nửa tài nguyên và đủ vật phẩm.
 ## Cấp, EXP, kỹ năng và kích thước giữ nguyên; hình mới cộng chỉ số và nâng trần cấp.
 
 const START: String = "UI_evolve_confirm"
@@ -48,7 +48,7 @@ static func following(form: String) -> Catalog.Evolution:
 	return null
 
 
-## Những hình rồng có thể chọn ngay sau hình đang có; bậc hai chỉ có một vì nhánh đã chọn từ bậc đầu.
+## Những hình rồng có thể chọn ngay sau hình đang có; từ bậc hai chỉ có một vì nhánh đã chọn từ bậc đầu.
 static func choices(dragon: DragonState) -> Array[Catalog.Evolution]:
 	if dragon.form.is_empty():
 		return branches(dragon.species_id)
@@ -61,7 +61,10 @@ static func choices(dragon: DragonState) -> Array[Catalog.Evolution]:
 
 ## Máy chủ có nhận lệnh tiến hóa thành hình này không.
 static func is_open(node: Catalog.Evolution, state: IslandState) -> bool:
-	return state.evolution_enabled if node.tier == 1 else state.second_forms_enabled
+	match node.tier:
+		1: return state.evolution_enabled
+		2: return state.second_forms_enabled
+	return state.third_forms_enabled
 
 
 ## Số lần rồng đã tiến hóa.
@@ -91,6 +94,15 @@ static func name_of(node_id: String) -> String:
 static func cost(node: Catalog.Evolution) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
 	var row: Dictionary = _tier(node.tier)["cost"]
+	for id: String in row:
+		out[id] = int(row[id])
+	return out
+
+
+## Vật phẩm phải bỏ ra cùng với tài nguyên; hủy thì nhận lại đủ.
+static func items(node: Catalog.Evolution) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = {}
+	var row: Dictionary = _tier(node.tier).get("items", {})
 	for id: String in row:
 		out[id] = int(row[id])
 	return out
@@ -144,7 +156,21 @@ static func needs(dragon: DragonState, node: Catalog.Evolution, state: IslandSta
 	var skill: int = int(_tier(node.tier)["skill"])
 	if skill > 0:
 		out.append(Need.new("skill", I18n.t("ui.evo.need.skill", {"n": str(skill)}), _met(dragon.skills.any(func(known: DragonState.Skill) -> bool: return known.level >= skill))))
+	if _tier(node.tier).has("lineage"):
+		out.append(Need.new("lineage", I18n.t("ui.evo.need.lineage"), _met(state.heirs.has(dragon.id))))
 	return out
+
+
+## Con của cặp này có huyết thống cho bậc ba không, nếu bắt đầu lai ngay lúc này. Bố mẹ có huyết thống mà không còn thấy tổ tiên
+## thì chưa chắc: chỉ máy chủ biết tổ tiên cách mấy đời.
+static func child_descends(a: DragonState, b: DragonState, state: IslandState) -> Met:
+	var line: PackedStringArray = a.parent_ids + b.parent_ids
+	line.append_array([a.id, b.id])
+	for id: String in line:
+		var elder: DragonState = state.any_dragon(id)
+		if elder != null and steps(elder) >= 2:
+			return Met.YES
+	return Met.UNKNOWN if state.heirs.has(a.id) or state.heirs.has(b.id) else Met.NO
 
 
 ## Tiềm năng nhánh này cần; -1 khi rồng lai chưa lộ gen đó.
@@ -203,11 +229,17 @@ static func reason(dragon: DragonState, node: Catalog.Evolution, state: IslandSt
 			return I18n.t("ui.evo.queue_full", {"n": str(queue_capacity(state))})
 	elif dragon.task != null:
 		return I18n.error_text("DRAGON_BUSY")
-	var price: Dictionary[String, int] = cost(node)
+	return shortage(node, state)
+
+
+## Còn thiếu gì để trả giá, rỗng nếu đủ; thiếu tài nguyên thì nói trước, đủ rồi mới tới vật phẩm.
+static func shortage(node: Catalog.Evolution, state: IslandState) -> String:
+	var short: String = BuildRules.missing_text(cost(node), state)
+	var price: Dictionary[String, int] = items(node)
 	for id: String in price:
-		if state.balance(id) < price[id]:
-			return BuildRules.missing_text(price, state)
-	return ""
+		if short.is_empty() and state.item_count(id) < price[id]:
+			short = I18n.t("ui.bld.short", {"what": "%d %s" % [price[id] - state.item_count(id), I18n.name_of(Catalog.p1().item(id).name)]})
+	return short
 
 
 static func can_start(dragon: DragonState, node: Catalog.Evolution, state: IslandState) -> bool:
