@@ -2,6 +2,8 @@ extends Node
 ## Chạy: godot --headless --path <thư mục client> res://tests/run_tests.tscn
 ## Nạp mọi script và scene, rồi chạy các hàm test_* trong tests/unit. Mã thoát 1 nếu có lỗi.
 
+const USER_DIR: String = "application/config/custom_user_dir_name"
+
 ## Lỗi script lúc chạy chỉ dừng hàm đang chạy, nên phải đếm riêng để test không đạt giả.
 class ErrorCounter extends Logger:
 	var count: int = 0
@@ -12,9 +14,36 @@ class ErrorCounter extends Logger:
 			count += 1
 
 var _failures: int = 0
+var _folder: String = ""
+
+
+## Cảnh đảo ghi góc nhìn khi đóng. Mỗi lượt unit cần user:// riêng, kể cả khi chạy song song.
+func _isolate() -> bool:
+	var name := "unit_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var path := ProjectSettings.globalize_path("user://").path_join(name)
+	var current: String = ProjectSettings.get_setting(USER_DIR)
+	ProjectSettings.set_setting(USER_DIR, current.path_join(name))
+	if ProjectSettings.globalize_path("user://").trim_suffix("/") != path:
+		return false
+	if DirAccess.dir_exists_absolute(path) or DirAccess.make_dir_absolute(path) != OK:
+		return false
+	_folder = path
+	return true
+
+
+func _exit_tree() -> void:
+	if _folder.is_empty():
+		return
+	for file: String in DirAccess.get_files_at(_folder):
+		DirAccess.remove_absolute(_folder.path_join(file))
+	DirAccess.remove_absolute(_folder)
 
 
 func _ready() -> void:
+	if not _isolate():
+		_fail("Cannot isolate unit files from the player's profile")
+		get_tree().quit(1)
+		return
 	var errors: ErrorCounter = ErrorCounter.new()
 	OS.add_logger(errors)
 	# Bài kiểm đọc chữ tiếng Việt, dù máy chạy nó dùng tiếng gì.
