@@ -3181,7 +3181,42 @@ func _expedition() -> void:
 	map.look_at_point(WorldMap.place(Vector2(6, 8)))
 	await _wait(0.2)
 	await _shot("world_rings")
+	await _flights()
+
+
+## Về đảo thì đội vừa về hạ cánh; gửi đội khác rồi về đảo thì thấy nó cất cánh.
+func _flights() -> void:
 	Router.clear()
+	await _in_flight("landing", 2.5)
+	await _press_named(I18n.t("ui.hud.main.world"))
+	await _wait(0.4)
+	var map: WorldMap = _find(func(node: Node) -> bool: return node is WorldMap)
+	map.centre_on("POI_001")
+	await _wait(0.2)
+	var marker: WorldMarker = _find(func(node: Node) -> bool: return node is WorldMarker and (node as WorldMarker).poi.id == "POI_001")
+	await _tap(marker.get_global_rect().get_center())
+	await _wait(0.2)
+	await _press(I18n.t("ui.world.choose." + ExpeditionRules.GATHER))
+	await _until(func() -> bool: return _find(_is_button.bind(I18n.t("ui.world.send"))) != null, "The server gave no quote")
+	await _press(I18n.t("ui.world.send"))
+	await _until(func() -> bool: return Session.state.world.missions.size() == 1 and Router.current() == "world", "The team did not leave")
+	if _failed:
+		return
+	Router.clear()
+	await _in_flight("leaving", 0.9)
+
+
+func _in_flight(shot: String, seconds: float) -> void:
+	var flights: TripFlights = _find(func(node: Node) -> bool: return node is TripFlights)
+	await _until(func() -> bool: return flights.get_child_count() > 0, "Nobody is seen " + shot, 3)
+	await _wait(seconds)
+	await _shot("trip_" + shot)
+	await _until(func() -> bool: return flights.get_child_count() == 0, "The flight scene never ends")
+	await _wait(0.2)
+	for dragon: DragonState in Session.state.dragons:
+		var view: DragonView = _find(func(node: Node) -> bool: return node is DragonView and (node as DragonView).dragon_id == dragon.id)
+		if view != null and (not view.visible or ExpeditionRules.is_away(dragon)):
+			_fail("Dragons at home should stand on the island, and only they")
 
 
 ## Gửi một chuyến bằng cú chạm, xem đoàn đang bay rồi gọi về. Tới bến là rồng rảnh lại.

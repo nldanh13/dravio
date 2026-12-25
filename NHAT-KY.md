@@ -13,6 +13,10 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Rồng cất cánh và hạ cánh
+
+- Gửi đội đi thám hiểm rồi về đảo thì thấy từng con nối đuôi nhau bay ra khơi; đội về thì bay từ khơi vào và hạ cánh đúng chỗ của mình (D15 §2.2). Trước đây rồng tự biến mất và hiện ra. Bật Giảm chuyển động thì không có cảnh này.
+
 ## 25/12/2026 · Chọn rồng hiện trên đảo
 
 - Mỗi cá thể hiện đúng một con, hai con cùng loài vẫn đứng cạnh nhau được. Danh sách rồng có thêm màn **Rồng trên đảo**: chạm để hiện hoặc ẩn từng con, hoặc để game tự chọn (rồng đại diện, rồng yêu thích, rồng con đi trước). Hồ sơ rồng, nút Thêm, cũng ẩn hiện được.
