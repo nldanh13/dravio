@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Đảo sáng và có bóng dưới chân rồng ở máy yếu
+
+- Sửa lỗi: ở mức chất lượng Thấp, đảo ban ngày tối hơn hẳn mức Trung bình, vì Godot cộng nắng khác đi khi tắt bóng. Nay hai mức sáng như nhau, cả ban đêm.
+- Rồng và người có vệt bóng mờ dưới chân ở mức Thấp (trước đây không có bóng nào). Mức Trung bình cũng dùng vệt này khi trên đảo có hơn 10 rồng, bớt được khoảng nửa số mặt phải vẽ cho bóng.
+
 ## 25/12/2026 · Rồng cất cánh và hạ cánh
 
 - Gửi đội đi thám hiểm rồi về đảo thì thấy từng con nối đuôi nhau bay ra khơi; đội về thì bay từ khơi vào và hạ cánh đúng chỗ của mình (D15 §2.2). Trước đây rồng tự biến mất và hiện ra. Bật Giảm chuyển động thì không có cảnh này.

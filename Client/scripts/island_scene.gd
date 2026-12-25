@@ -32,6 +32,7 @@ var _signs: DragonSigns = DragonSigns.new(_dragons)
 var _cocoons: Cocoons = Cocoons.new(_dragons)
 var _needs: HerdNeeds
 var _flights: TripFlights = TripFlights.new(_dragons)
+var _shades: SoftShades = SoftShades.new(_dragons, _people)
 ## Lựa chọn và trần của [HerdShow] lúc dựng đàn gần nhất.
 var _show_stamp: String = ""
 var _guest: StoryGuest = StoryGuest.new(_paths, _people)
@@ -135,6 +136,7 @@ func _ready() -> void:
 	_objects.add_child(_people)
 	_objects.add_child(_nursery)
 	_objects.add_child(_flights)
+	_objects.add_child(_shades)
 	_objects.add_child(_guest)
 	_nursery.egg_changed.connect(_refresh_buildings)
 	Router.changed.connect(_follow_choice)
@@ -469,6 +471,7 @@ func _sync_dragons(state: IslandState) -> void:
 		_cocoons.refresh(state)
 		_signs.fit(_camera)
 		_guest.refresh(state, moved)
+	_shades.refresh()
 
 
 func _on_camera_moved() -> void:
