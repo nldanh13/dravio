@@ -64,8 +64,9 @@ var _bed: Vector3 = Vector3.INF
 ## Đang được rủ chạy trước cho bạn đuổi.
 var _chased: bool = false
 var _tired: bool = false
-## Dáng đi của chặng này.
+## Dáng và tốc độ đi của chặng này, có thể theo nhịp con nhỏ nhất đàn.
 var _gait: StringName = &"walk"
+var _pace: float = 1.0
 ## Lúc cử chỉ đang diễn sẽ xong, mili giây.
 var _gesture_ends: int = 0
 
@@ -103,6 +104,9 @@ func refresh(state: DragonState, p_mood: MoodRules.Mood, job: String = "", post:
 	if state.age != _age or state.form != _form or GeneLook.key(state.known_genes) != _look:
 		var small: float = _model.height
 		var grown: bool = state.age > _age and is_node_ready()
+		# Con đi sau có thể còn chờ bố mẹ bước trước. Chỉ nối bước đã bắt đầu.
+		var stepping := _is_walking() and _clips.current_animation == _gait
+		var phase := _clips.current_animation_position if stepping else 0.0
 		_model.queue_free()
 		_target.queue_free()
 		_dress(state)
@@ -112,6 +116,15 @@ func refresh(state: DragonState, p_mood: MoodRules.Mood, job: String = "", post:
 			_model.play(&"happy")
 		if evolved and is_node_ready():
 			_model.play(&"evolve_pose")
+		if stepping:
+			if _model._is_acting():
+				# Dừng tại chỗ khi nhảy mừng, giữ cả đường đi và việc cần làm khi tới.
+				_walk.pause()
+				_rest.start(_clips.current_animation_length)
+			else:
+				# Bỏ dáng đứng mặc định của hình mới để không trộn vào bước chân cũ.
+				_clips.play(_gait, 0.0, _pace)
+				_clips.seek(phase, true)
 	if p_mood == mood and job == _job and post == _post:
 		return
 	var before: MoodRules.Mood = mood
@@ -311,7 +324,8 @@ func reroute() -> void:
 
 
 func _is_walking() -> bool:
-	return _walk != null and _walk.is_running()
+	# Chặng đang tạm dừng để mừng lớn lên vẫn chưa kết thúc.
+	return _walk != null and _walk.is_valid()
 
 
 func _halt() -> void:
@@ -356,6 +370,9 @@ func _is_taken(spot: Vector3, beside: DragonView) -> bool:
 ## Việc kế tiếp: về đúng chỗ nếu đang ở xa, không thì đi dạo.
 func _next() -> void:
 	if _is_walking() and not Settings.reduced_motion:
+		if not _walk.is_running():
+			_walk.play()
+			_step_out()
 		return
 	var free: bool = mood == MoodRules.Mood.FREE and roaming and not Settings.reduced_motion
 	# Chỉ hoãn việc đi dạo tự do. Lệnh giao việc vẫn có hiệu lực ngay.
@@ -702,10 +719,11 @@ func _travel(goal: Vector3, then: Callable) -> void:
 func _go(way: PackedVector3Array, pace: float, then: Callable, delay: float = 0.0) -> void:
 	_halt()
 	_gait = &"walk_tired" if _tired else &"walk"
+	_pace = pace
 	_walk = create_tween()
 	if delay > 0.0:
 		_walk.tween_interval(delay)
-	_walk.tween_callback(_step_out.bind(pace))
+	_walk.tween_callback(_step_out)
 	var from: Vector3 = position
 	var yaw: float = rotation.y
 	for stop: Vector3 in way:
@@ -722,8 +740,8 @@ func _go(way: PackedVector3Array, pace: float, then: Callable, delay: float = 0.
 
 
 ## Gọi qua đây vì model có thể đã thay lúc rồng lớn lên.
-func _step_out(pace: float) -> void:
-	_model.play(_gait, pace)
+func _step_out() -> void:
+	_model.play(_gait, _pace)
 
 
 func _finish(then: Callable) -> void:

@@ -517,6 +517,64 @@ func test_a_scheduled_yawn_and_a_walk_wait_for_feeding() -> void:
 	Settings.reduced_motion = before
 
 
+func test_new_look_keeps_the_same_trip_and_growth_stops_the_feet() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var dragon := _dragon("walking")
+	dragon.energy = 100
+	var view := DragonView.new(dragon, RoadView.middle(Vector2i(32, 32)), paths, {} as Dictionary[String, DragonView])
+	Settings.add_child(view)
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	var goal := view.home + Vector3.RIGHT * 5.0
+	var arrivals: PackedStringArray = []
+	view._go(PackedVector3Array([goal]), 0.8, func() -> void: arrivals.append("home"))
+	var trip := view._walk
+	# Đi qua cả đoạn chuyển từ đứng sang bước như khi chạy ở 60 hình/giây.
+	for frame: int in 30:
+		trip.custom_step(1.0 / 60.0)
+		view.clips().advance(1.0 / 60.0)
+	var phase := view.clips().current_animation_position
+	var old_rig: Skeleton3D = view.model().find_child("Skeleton", true, false)
+	dragon.known_genes["base_color"] = "palette_b"
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	equal(_clip(view), "walk", "keep walking after revealing a colour")
+	check(is_equal_approx(view.clips().current_animation_position, phase), "same foot on the ground")
+	check(is_equal_approx(view.clips().get_playing_speed(), 0.8), "keep the pace of the group")
+	var rig: Skeleton3D = view.model().find_child("Skeleton", true, false)
+	for bone: int in rig.get_bone_count():
+		check(old_rig.get_bone_pose_rotation(bone).angle_to(rig.get_bone_pose_rotation(bone)) < 0.002, rig.get_bone_name(bone))
+	dragon.age = DragonState.Age.JUVENILE
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	equal(_clip(view), "happy", "celebrate growing up")
+	check(not trip.is_running() and view._is_walking(), "stand still but keep the trip")
+	check(is_equal_approx(view._rest.time_left, view.model().duration(&"happy")), "resume at the end of the celebration")
+	view.clips().advance(view.model().duration(&"happy") + 0.1)
+	view._rest.stop()
+	view._next()
+	check(view._walk == trip and trip.is_running(), "resume the original trip")
+	equal(_clip(view), "walk", "no sliding after the celebration")
+	check(is_equal_approx(view.clips().get_playing_speed(), 0.8), "same pace after growth")
+	trip.custom_step(8.0)
+	equal(view.position, goal, "reach the same destination")
+	equal(arrivals.size(), 1, "arrive exactly once")
+	# Lộ gen khi còn chờ đi theo đàn, rồi bật Giảm chuyển động lúc nhảy mừng.
+	view._go(PackedVector3Array([view.home]), 0.8, func() -> void: arrivals.append("again"), 0.5)
+	dragon.known_genes["base_color"] = "palette_a"
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	check(not _clip(view).begins_with("walk"), "wait for the group before stepping out")
+	view._walk.custom_step(0.7)
+	dragon.age = DragonState.Age.ADULT
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	Settings.reduced_motion = true
+	check(not view._is_walking() and view._rest.is_stopped(), "cancel the paused trip")
+	check(view.position.is_equal_approx(view.home) and not view.clips().is_playing(), "rest at home")
+	equal(arrivals.size(), 1, "a cancelled trip cannot call back later")
+	view.free()
+	Settings.reduced_motion = before
+
+
 func test_settings_do_not_send_the_herd_walking_or_cut_short_a_greeting() -> void:
 	var before := Settings.reduced_motion
 	Settings.reduced_motion = false
