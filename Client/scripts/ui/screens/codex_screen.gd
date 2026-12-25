@@ -4,10 +4,14 @@ extends GameWindow
 ## Tab Tiến hóa xếp các hình của từng loài đã gặp; hình chưa đạt thì mờ.
 
 const COLUMNS: int = 5
+const STAGE_HEIGHT: float = 190.0
+const AGES: Dictionary[DragonState.Age, String] = {DragonState.Age.BABY: "age.baby", DragonState.Age.JUVENILE: "age.juvenile", DragonState.Age.ADULT: "age.adult"}
 
 var _tab: String = "species"
 var _picked: String = ""
 var _form: String = ""
+## Tuổi đang ngắm ở thẻ chi tiết.
+var _age: DragonState.Age = DragonState.Age.ADULT
 ## Rỗng là mọi họ, mọi nguyên tố, mọi độ hiếm.
 var _family: String = ""
 var _element: String = ""
@@ -132,8 +136,13 @@ func _detail(side: VBoxContainer, state: IslandState, species: Catalog.Species) 
 	var status: CodexRules.Status = CodexRules.status(species.id, state)
 	var info: VBoxContainer = UiKit.column(8)
 	var known: bool = status != CodexRules.Status.UNKNOWN
-	info.add_child(UiKit.portrait(species.id, species.rarity, 128) if known else Glyph.new("egg", Palette.PLANK, 128) as Control)
 	info.add_child(UiKit.label(_name(species, status), "HeadingLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	if status in [CodexRules.Status.OWNED, CodexRules.Status.OWNED_BEFORE]:
+		# Đã từng nuôi thì ngắm được cả ba tuổi.
+		info.add_child(_stage(_sample(species, _age), ""))
+		info.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.codex.age", {"a": I18n.t(AGES[_age])}), _next_age)))
+	else:
+		info.add_child(UiKit.portrait(species.id, species.rarity, 128) if known else Glyph.new("egg", Palette.PLANK, 128) as Control)
 	if known:
 		info.add_child(UiKit.traits(species.element, species.rarity))
 		info.add_child(UiKit.trimmed(UiKit.label("%s · %s" % [I18n.t("ui.hatch.family", {"f": I18n.name_of(Catalog.p1().family(species.family).name)}), I18n.t(HatchScreen.SIZES[species.size])], "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER)))
@@ -256,23 +265,48 @@ static func _form_art(node: Catalog.Evolution, reached: bool, size: float) -> Te
 		var shadow: TextureRect = UiKit.image(Art.species(node.species_id), size)
 		shadow.modulate = Color(0.6, 0.55, 0.5, 0.45)
 		return shadow
-	var species: Catalog.Species = Catalog.p1().species(node.species_id)
+	return Portraits.image(_reached(node), size)
+
+
+static func _reached(node: Catalog.Evolution) -> DragonState:
+	var model: DragonState = _sample(Catalog.p1().species(node.species_id), DragonState.Age.ADULT)
+	model.form = node.id
+	return model
+
+
+## Một con rồng mẫu của loài, chỉ để ngắm.
+static func _sample(species: Catalog.Species, age: DragonState.Age) -> DragonState:
 	var model: DragonState = DragonState.new()
 	model.species_id = species.id
+	model.species_name = species.name
 	model.element = species.element
 	model.rarity = species.rarity
-	model.age = DragonState.Age.ADULT
-	model.form = node.id
-	return Portraits.image(model, size)
+	model.age = age
+	return model
+
+
+static func _stage(dragon: DragonState, form: String) -> DragonStage:
+	var stage: DragonStage = DragonStage.new(dragon, form)
+	stage.custom_minimum_size.y = STAGE_HEIGHT
+	return stage
+
+
+## Sơ sinh, thiếu niên, trưởng thành rồi quay lại, như các nút lọc.
+func _next_age() -> void:
+	_age = (_age + 1) % AGES.size() as DragonState.Age
+	render()
 
 
 func _form_detail(side: VBoxContainer, node: Catalog.Evolution, state: IslandState) -> void:
 	var reached: bool = CodexRules.is_reached(node.id, state)
 	var info: VBoxContainer = UiKit.column(8)
-	var art: TextureRect = _form_art(node, reached, 130)
-	art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	info.add_child(art)
 	info.add_child(UiKit.centred(EvolutionRules.name_of(node.id), "HeadingLabel"))
+	if reached:
+		info.add_child(_stage(_reached(node), node.id))
+	else:
+		var art: TextureRect = _form_art(node, reached, 130)
+		art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		info.add_child(art)
 	var bearers: Array[DragonState] = CodexRules.bearers(node.id, state)
 	var note: String = I18n.t("ui.codex.count", {"n": str(bearers.size())}) if not bearers.is_empty() else I18n.t("ui.codex.forms.before" if reached else "ui.codex.forms.locked")
 	info.add_child(UiKit.centred(note, "NumberLabel"))

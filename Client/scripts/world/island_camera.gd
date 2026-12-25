@@ -320,6 +320,9 @@ func _target_at(screen: Vector2, passed: Array[RID] = []) -> WorldTarget:
 		return found
 	# Thủ lĩnh đi lại khắp nơi nên nhường cú chạm cho công trình hay rồng ở sau lưng; nhìn cả đảo thì rồng cũng vậy.
 	var behind: WorldTarget = _target_at(screen, passed + ([found.get_rid()] as Array[RID]))
+	if behind != null and not small and behind.kind == WorldTarget.Kind.LEADER:
+		# Hai người đứng chồng nhau thì người đứng trước nhận.
+		return found
 	return behind if behind != null or _overview else found
 
 

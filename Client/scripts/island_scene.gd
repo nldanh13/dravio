@@ -28,6 +28,8 @@ var _core_phase: CoreRules.Phase = CoreRules.Phase.CLOSED
 var _light: DayLight
 var _people: IslandPeople = IslandPeople.new(_paths, _dragons)
 var _nursery: NestScenes = NestScenes.new(_paths, _dragons)
+var _signs: DragonSigns = DragonSigns.new(_dragons)
+var _guest: StoryGuest = StoryGuest.new(_paths, _people)
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
 var _tutorial: TutorialPanel = TutorialPanel.new()
@@ -127,6 +129,7 @@ func _ready() -> void:
 	_objects.add_child(_wild)
 	_objects.add_child(_people)
 	_objects.add_child(_nursery)
+	_objects.add_child(_guest)
 	_nursery.egg_changed.connect(_refresh_buildings)
 	add_child(NearSounds.new(_camera, _dragons, _people))
 	add_child(StillIsland.new(_camera, _objects, _dragons, _people))
@@ -186,6 +189,7 @@ func _ready() -> void:
 	AudioManager.play_island()
 	get_tree().create_timer(WELCOME_DELAY).timeout.connect(_welcome)
 	get_tree().create_timer(2.0).timeout.connect(func() -> void: Portraits.prepare(Session.state.dragons))
+	get_tree().create_timer(3.0).timeout.connect(Art.warm.bind(get_tree()))
 
 
 func _notification(what: int) -> void:
@@ -425,9 +429,13 @@ func _sync_dragons(state: IslandState) -> void:
 	_people.refresh(state, moved)
 	if state.account.tutorial_done:
 		_nursery.refresh(state)
+		_signs.refresh(state)
+		_signs.fit(_camera)
+		_guest.refresh(state, moved)
 
 
 func _on_camera_moved() -> void:
+	_signs.fit(_camera)
 	var near: bool = _camera.distance() <= LABEL_DISTANCE
 	for id: String in _buildings:
 		_buildings[id].set_label_visible(near or _lit.has(id))
@@ -463,7 +471,7 @@ func _bubble_at(screen: Vector2) -> WorldTarget:
 	for id: String in _bubbles:
 		if _bubbles[id].distance_to(screen) <= reach:
 			return _buildings[id].target
-	return null
+	return _signs.at(screen, _camera)
 
 
 # ── Hướng dẫn ───────────────────────────────────────────────────────────────
@@ -550,6 +558,10 @@ func _on_target(target: WorldTarget) -> void:
 		WorldTarget.Kind.EDGE:
 			Router.open("expand")
 		WorldTarget.Kind.LEADER:
+			if target.id == StoryGuest.TARGET:
+				_guest.greet()
+				Router.open("story")
+				return
 			_people.greet()
 			Router.open("leader")
 		WorldTarget.Kind.OBSTACLE:
@@ -891,13 +903,28 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 		_hatched = receipt
 		Router.clear()
 		Router.open("reveal")
-	if receipt.tutorial_event == "egg_hatched" or receipt.tutorial_event == "dragon_1_id":
+	if receipt.tutorial_event == "egg_hatched" and TutorialFlow.first_dragon(Session.state) != null:
+		_meet_first_dragon()
+	if receipt.tutorial_event == "dragon_1_id":
 		for id: String in _dragons:
 			_dragons[id].cheer()
 
 
 func _make_reveal() -> Control:
-	return HatchReveal.new(_hatched)
+	var reveal: HatchReveal = HatchReveal.new(_hatched, _step != null)
+	if _step != null:
+		# Lời chào đợi cảnh nở xong mới hiện.
+		_tutorial.modulate.a = 0.0
+		reveal.tree_exited.connect(_tutorial.set_modulate.bind(Color.WHITE))
+	return reveal
+
+
+## Rồng Mộc đầu tiên nở: hoạt cảnh rút gọn rồi rồng mới chào (S04 bước 6).
+func _meet_first_dragon() -> void:
+	_hatched = CommandReceipt.new()
+	_hatched.new_dragon = TutorialFlow.first_dragon(Session.state)
+	_hatched.codex_first = true
+	Router.open("reveal")
 
 
 func _on_rejected(code: String) -> void:

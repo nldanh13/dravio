@@ -135,6 +135,42 @@ func test_hatch_notice_wraps_within_safe_area_and_shrinks_for_next_message() -> 
 	I18n.set_language(locale)
 
 
+func test_hatch_reveal_actions_fit_after_a_safe_area_change() -> void:
+	var locale := I18n.locale
+	var stretch := I18n.stretch
+	var scale := Settings.text_scale
+	I18n.set_language("en")
+	I18n.stretch = 0.4
+	Settings.set_text_scale(1.5)
+	var host := Control.new()
+	host.size = Vector2(1440, 720)
+	Session.add_child(host)
+	var receipt := CommandReceipt.new()
+	receipt.new_dragon = IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state.dragons[0]
+	receipt.new_dragon.species_id = "DRG_008"
+	receipt.new_dragon.age = DragonState.Age.BABY
+	receipt.new_dragon.rarity = "Mythic"
+	receipt.codex_first = true
+	var before := Node.get_orphan_node_ids().size()
+	var reveal := HatchReveal.new(receipt)
+	host.add_child(reveal)
+	var row: Control = reveal._info.get_parent()
+	var wide := row.get_combined_minimum_size()
+	# Cửa sổ 1280 × 720 trừ 90 px cho tai thỏ.
+	host.size.x = 1190
+	var need := row.get_combined_minimum_size()
+	check(need.x <= host.size.x and need.y <= host.size.y, "both hatch buttons must fit the safe area")
+	equal(reveal._info.find_children("*", "Button", true, false).size(), 2, "keep both actions")
+	host.size.x = 1440
+	equal(row.get_combined_minimum_size(), wide, "restore the original layout")
+	reveal.free()
+	equal(Node.get_orphan_node_ids().size(), before, "closing a Mythic reveal releases its title")
+	host.free()
+	Settings.set_text_scale(scale)
+	I18n.stretch = stretch
+	I18n.set_language(locale)
+
+
 func test_stage_map_keeps_all_touch_targets_inside_when_text_takes_more_room() -> void:
 	var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
 	var map := StageMap.new(state, PveRules.next_stage(state))
