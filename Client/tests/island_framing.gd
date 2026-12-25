@@ -125,7 +125,11 @@ func _check_building_labels() -> void:
 	var build: Label = hud._nav.get_child(-1).get_child(-1)
 	for caption: Label in [mail, build]:
 		camera.focus_on(hall.position, IslandCamera.NEAR_DISTANCE)
-		point = caption.get_global_rect().get_center()
+		# Cửa sổ headless có thể vuông. Để tên chồng nút nhưng vẫn đủ chỗ khi nút ẩn.
+		var caption_rect := caption.get_global_rect()
+		point = caption_rect.get_center()
+		point.x = minf(point.x, hud.get_global_rect().end.x - hall.label_half_size.x / camera.pixel_unit() - 1.0)
+		_check(caption_rect.has_point(point), "Điểm thử nằm ngoài nút " + caption.text)
 		hit = Plane(Vector3.UP, anchor.y).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
 		camera.focus_on(hall.position + anchor - hit)
 		_check(caption.is_visible_in_tree() and camera.unproject_position(anchor).distance_to(point) < 1.0, "Chưa đặt tên dưới " + caption.text)
@@ -161,6 +165,22 @@ func _check_building_labels() -> void:
 	store.set_label(title)
 	island._fit_labels()
 	_check(store._label.visible, "Tên kho đã ngắn lại vẫn bị ẩn")
+	# Chữ 3D nằm trên đảo nhưng cả dòng phải lọt trong vùng an toàn của HUD.
+	anchor = hall.label_anchor()
+	for inset: float in [0.0, 90.0]:
+		island._hud_host.offset_left = inset
+		await get_tree().process_frame
+		camera.focus_on(hall.position, IslandCamera.NEAR_DISTANCE)
+		var half := hall.label_half_size / camera.pixel_unit()
+		var safe := hud.get_global_rect()
+		_check(is_equal_approx(safe.position.x, inset), "Chưa áp lề trái của vùng an toàn")
+		for fits: bool in [false, true]:
+			camera.focus_on(hall.position)
+			point = Vector2(inset + (half.x + 5.0 if fits else 5.0), safe.get_center().y)
+			hit = Plane(Vector3.UP, anchor.y).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
+			camera.focus_on(hall.position + anchor - hit)
+			_check(camera.unproject_position(anchor).distance_to(point) < 1.0, "Chưa đặt tên sát mép trái")
+			_check(hall._label.visible == fits, "Tên bị cắt hoặc không hiện lại ở lề %d, đủ chỗ %s" % [inset, fits])
 	island.free()
 	Session.state = null
 

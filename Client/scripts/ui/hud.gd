@@ -244,8 +244,11 @@ func _top_fits() -> bool:
 	return width <= room or size.x <= 0.0
 
 
-## Tránh vẽ tên công trình lẫn vào số tài nguyên hoặc chữ dưới nút.
+## Tên công trình phải nằm trọn trong vùng an toàn và không đè lên các dải nút.
 func covers(point: Vector2, half_size: Vector2 = Vector2.ZERO) -> bool:
+	# HUD lấp đầy SafeArea. Cảnh 3D vẫn tràn ra mép màn hình.
+	if not get_global_rect().encloses(Rect2(point - half_size, half_size * 2.0)):
+		return true
 	if not is_visible_in_tree():
 		return false
 	var margin := half_size.max(Vector2(30, 12))
