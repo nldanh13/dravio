@@ -2,7 +2,7 @@ class_name TodoRules
 extends RefCounted
 ## Việc làm được ngay trên đảo, theo thứ tự đáng làm (S21). Sinh từ ảnh chụp đảo, không hỏi máy chủ.
 
-enum Kind { STORM, HARVEST, FEED, HATCH_READY, EVOLVED, QUEST, STORY, SCROLL, ACHIEVEMENT, JOURNEY, BUILDER, RESEARCH, HATCH, PVE, EXPEDITION, MAIL }
+enum Kind { STORM, BATTLE, HARVEST, FEED, HATCH_READY, EVOLVED, QUEST, STORY, SCROLL, ACHIEVEMENT, JOURNEY, BUILDER, RESEARCH, HATCH, PVE, EXPEDITION, MAIL }
 
 const HARVEST_ALL: String = "UI_island_harvest_all"
 const FEED_ALL: String = "UI_island_feed_all"
@@ -36,6 +36,9 @@ static func items(state: IslandState, now: int) -> Array[Item]:
 		return out
 	if CoreRules.phase(state, now) == CoreRules.Phase.STORM:
 		_add(out, Kind.STORM, 1)
+	var battle: BattleRecord = BattleWatch.pending(state, now)
+	if battle != null:
+		_add(out, Kind.BATTLE, 1, "", I18n.t("ui.arena." + battle.outcome.stage_id))
 	var full: PackedStringArray = []
 	for building: BuildingState in state.buildings:
 		if is_full(building, now):
@@ -142,6 +145,7 @@ static func title(item: Item, state: IslandState) -> String:
 	var n: String = str(item.count)
 	match item.kind:
 		Kind.STORM: return I18n.t("ui.todo.storm")
+		Kind.BATTLE: return I18n.t("ui.todo.battle")
 		Kind.HARVEST: return I18n.t("ui.todo.harvest", {"n": n})
 		Kind.FEED: return I18n.t("ui.todo.feed", {"n": n})
 		Kind.HATCH_READY: return I18n.t("ui.todo.claim.incubate")

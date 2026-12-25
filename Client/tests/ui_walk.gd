@@ -339,14 +339,22 @@ func _gains() -> void:
 func _weary_dragon() -> void:
 	var dragon: DragonState = Session.state.dragons[0]
 	var was: int = dragon.satiety
+	var id: String = dragon.id
 	var view: DragonView = _find(func(node: Node) -> bool: return node is DragonView)
 	var camera: IslandCamera = _find(func(node: Node) -> bool: return node is IslandCamera)
 	camera.focus_on(view.position, IslandCamera.START_DISTANCE)
-	dragon.satiety = 5
-	Session.state_changed.emit(Session.state)
 	await _wait(0.8)
+	var mark: Sprite3D = null
+	for attempt: int in 4:
+		# Bản đảo mới của máy chủ có thể tới giữa chừng và xóa con số vừa sửa, nên thử lại trên bản đó.
+		dragon = Session.state.dragon(id)
+		dragon.satiety = 5
+		Session.state_changed.emit(Session.state)
+		await _wait(0.2)
+		mark = _find(func(node: Node) -> bool: return node is Sprite3D and not node.is_queued_for_deletion(), view)
+		if mark != null:
+			break
 	await _shot("dragon_hungry")
-	var mark: Sprite3D = _find(func(node: Node) -> bool: return node is Sprite3D, view)
 	if mark == null or not mark.visible:
 		_fail("A starving dragon shows no sign")
 		return
@@ -722,6 +730,28 @@ func _pve() -> void:
 	await _press(I18n.t("ui.btn.close"))
 	if Router.current() != "pve_history" or Session._sequence != sequence:
 		_fail("Watching a saved battle must change nothing")
+	Router.clear()
+	await _wait(0.3)
+	var watched: int = BattleWatch._seen
+	if watched == 0 or BattleWatch.pending(Session.state, Session.server_now()) != null:
+		_fail("A battle that was watched is offered again")
+	# Như thể ứng dụng bị tắt giữa trận gần nhất.
+	BattleWatch._seen = watched - 1
+	Router.open("quests")
+	await _wait(0.4)
+	await _shot("battle_left")
+	await _press(I18n.t("ui.todo.watch"))
+	await _wait(0.3)
+	if Router.current() != "battle":
+		_fail("The to-do list did not open the battle")
+	Router.back()
+	await _wait(0.4)
+	await _shot("battle_left_result")
+	await _press(I18n.t("ui.btn.close"))
+	await _wait(0.3)
+	if BattleWatch._seen != watched:
+		_fail("The battle still counts as not watched")
+	Router.clear()
 
 
 ## Chạm ảnh thủ lĩnh trên đảo phải mở hồ sơ và tiến độ thành tựu.
