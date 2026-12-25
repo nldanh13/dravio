@@ -14,6 +14,7 @@ var _age: DragonState.Age
 var _form: String
 var _look: String
 var _model: DragonModel
+var _pressed_at := Vector2.INF
 var _travel: float = 0.0
 
 
@@ -54,16 +55,33 @@ func cheer() -> void:
 	AudioManager.play_dragon(_species, _age)
 
 
+func _notification(what: int) -> void:
+	# Khi đổi tab, khung rồng được gỡ khỏi cây rồi dùng lại.
+	if what in [NOTIFICATION_EXIT_TREE, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		_pressed_at = Vector2.INF
+
+
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and (event as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT:
-		var step: float = (event as InputEventMouseMotion).relative.x
-		_travel += absf(step)
-		_model.rotation_degrees.y += step * TURN
-	elif event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-		if event.is_pressed():
+	if event is InputEventMouseMotion:
+		var motion: InputEventMouseMotion = event
+		if _pressed_at != Vector2.INF and motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			# Kéo theo hướng nào cũng ngắt cú chạm, chỉ phần ngang làm rồng xoay.
+			_travel += motion.relative.length()
+			_model.rotation_degrees.y += motion.relative.x * TURN
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var button: InputEventMouseButton = event
+		if button.pressed:
+			_pressed_at = button.position
 			_travel = 0.0
-		elif _travel < TAP_SLOP and hungry:
+			return
+		var start := _pressed_at
+		_pressed_at = Vector2.INF
+		if button.canceled or start == Vector2.INF or not Rect2(Vector2.ZERO, size).has_point(button.position):
+			return
+		if _travel >= TAP_SLOP or start.distance_to(button.position) >= TAP_SLOP:
+			return
+		if hungry:
 			_model.play(&"beg_food")
 			AudioManager.play_weary_dragon(_species, _age)
-		elif _travel < TAP_SLOP:
+		else:
 			cheer()

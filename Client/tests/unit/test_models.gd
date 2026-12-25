@@ -328,6 +328,61 @@ func test_pilot_portraits_keep_ears_whiskers_and_crown() -> void:
 	host.free()
 
 
+func _profile_click(stage: DragonStage, point: Vector2, pressed: bool, canceled: bool = false) -> void:
+	var button := InputEventMouseButton.new()
+	button.button_index = MOUSE_BUTTON_LEFT
+	button.position = point
+	button.pressed = pressed
+	button.canceled = canceled
+	stage._gui_input(button)
+
+
+func test_profile_only_reacts_to_a_tap_inside_the_stage() -> void:
+	var previous := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paused := AudioManager._paused
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	var dragon := DragonState.new()
+	dragon.species_id = "DRG_001"
+	var stage := DragonStage.new(dragon, "")
+	Settings.add_child(stage)
+	stage.size = Vector2(332, 300)
+	var model := stage._model
+	var player := model._player
+	for trial: String in ["vertical", "turn", "cancel", "outside", "far", "pause", "tab", "tap", "hungry"]:
+		var point := Vector2(160, 3) if trial == "outside" else stage.size / 2
+		player.play(model.rest, 0.0)
+		stage.hungry = trial in ["vertical", "hungry"]
+		var angle := model.rotation_degrees.y
+		_profile_click(stage, point, true)
+		var end := point
+		match trial:
+			"vertical", "turn":
+				var drag := InputEventMouseMotion.new()
+				drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+				drag.relative = Vector2(0, 85) if trial == "vertical" else Vector2(68, 0)
+				drag.position = point + drag.relative
+				stage._gui_input(drag)
+				if trial == "turn":
+					end = drag.position
+			"outside": end.y = -1
+			"far": end.x += 45
+			"pause": stage.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+			"tab":
+				Settings.remove_child(stage)
+				Settings.add_child(stage)
+			"tap": end += Vector2(2, 3)
+		_profile_click(stage, end, false, trial == "cancel")
+		var expected: StringName = &"happy" if trial == "tap" else &"beg_food" if trial == "hungry" else model.rest
+		equal(player.current_animation, expected, trial)
+		var turn := 68.0 * DragonStage.TURN if trial == "turn" else 0.0
+		check(is_equal_approx(model.rotation_degrees.y, angle + turn), trial + " rotation")
+	stage.free()
+	if not paused:
+		AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	Settings.reduced_motion = previous
+
+
 func test_profile_renders_at_screen_density_without_changing_the_framing() -> void:
 	var host := SubViewport.new()
 	host.size_2d_override = Vector2i(1280, 720)
