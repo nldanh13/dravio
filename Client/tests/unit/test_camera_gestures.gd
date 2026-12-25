@@ -29,6 +29,36 @@ func _tap(camera: IslandCamera, point: Vector2) -> void:
 	_touch(camera, point, false)
 
 
+func test_centered_overview_fits_land_and_shore_on_phone_screens() -> void:
+	var host := SubViewport.new()
+	host.own_world_3d = true
+	Session.add_child(host)
+	var camera := IslandCamera.new()
+	host.add_child(camera)
+	var terrain := IslandTerrain.new()
+	host.add_child(terrain)
+	# Góc gần máy nhất nằm sát đáy khung hình hơn góc đối diện do phối cảnh.
+	var diagonal := Vector3(-1, 0, 1)
+	for step: Catalog.LandStep in Catalog.p1().land_steps:
+		camera.fit(step.grid)
+		terrain.grow(step.grid)
+		var radius: float = terrain.sea().get_shader_parameter("shore_radius")
+		var shore := IslandCamera.CENTER + diagonal.normalized() * radius * IslandTerrain._reach(PI * 0.75)
+		shore.y = -IslandTerrain.DEPTH * 0.62
+		for frame: Vector2i in [Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(2340, 1080), Vector2i(2400, 1080)]:
+			host.size = frame
+			camera._set_view(IslandCamera.CENTER, IslandCamera.START_DISTANCE)
+			camera._zoom(20.0, Vector2(frame) * 0.5)
+			var screen := Rect2(Vector2.ZERO, Vector2(frame))
+			var label := "%s, grid %d" % [frame, step.grid]
+			for x: int in [-1, 1]:
+				for z: int in [-1, 1]:
+					var corner := IslandCamera.CENTER + Vector3(x, 0, z) * (step.grid * 0.5)
+					check(screen.has_point(camera.unproject_position(corner)), "buildable corner in frame %s" % label)
+			check(camera.unproject_position(shore).y <= frame.y * 0.98, "space below near shore %s" % label)
+	host.free()
+
+
 func test_resize_discards_old_touches_and_tap_history() -> void:
 	var host := SubViewport.new()
 	host.own_world_3d = true

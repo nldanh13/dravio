@@ -15,7 +15,8 @@ const PITCH: float = -50.0
 const YAW: float = -45.0
 const NEAR_DISTANCE: float = 28.0
 const START_DISTANCE: float = 52.0
-const FAR_DISTANCE: float = 110.0
+## Ở góc nghiêng 50° và FOV dọc 20°, chừa hơn 2% chiều cao màn hình dưới bờ gần khi nhìn từ tâm đảo.
+const FAR_DISTANCE: float = 128.0
 ## Xa hơn mốc đầu là đang nhìn cả đảo, gần hơn mốc sau mới thôi; hai mốc khác nhau để không đổi qua lại (UX10 §2).
 const OVERVIEW_FROM: float = 84.0
 const OVERVIEW_UNTIL: float = 74.0
