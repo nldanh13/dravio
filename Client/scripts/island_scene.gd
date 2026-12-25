@@ -29,6 +29,7 @@ var _light: DayLight
 var _people: IslandPeople = IslandPeople.new(_paths, _dragons)
 var _nursery: NestScenes = NestScenes.new(_paths, _dragons)
 var _signs: DragonSigns = DragonSigns.new(_dragons)
+var _cocoons: Cocoons = Cocoons.new(_dragons)
 var _guest: StoryGuest = StoryGuest.new(_paths, _people)
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
@@ -166,6 +167,7 @@ func _ready() -> void:
 	Router.register("mail", MailScreen.new)
 	Router.register("codex", CodexScreen.new)
 	Router.register("reveal", _make_reveal)
+	Router.register("evolved", EvolveReveal.new)
 	Router.register("farewell", func() -> Control: return Farewell.new(_leaving))
 	Router.register("layouts", LayoutScreen.new)
 	Router.register("layout_edit", LayoutEditScreen.new)
@@ -443,6 +445,7 @@ func _sync_dragons(state: IslandState) -> void:
 	if state.account.tutorial_done:
 		_nursery.refresh(state)
 		_signs.refresh(state)
+		_cocoons.refresh(state)
 		_signs.fit(_camera)
 		_guest.refresh(state, moved)
 

@@ -2546,6 +2546,15 @@ func _evolve() -> void:
 			await _wait_in_line(other, fit[0])
 			break
 	Router.clear()
+	await _wait(0.8)
+	var island: IslandScene = _find(func(node: Node) -> bool: return node is IslandScene)
+	if island._cocoons.over(dragon.id) == null:
+		_fail("An evolving dragon should lie in a cocoon on the island")
+	var home: float = island._camera.distance()
+	island._camera.focus_on(island._dragons[dragon.id].position, 16.0)
+	await _wait(1.0)
+	await _shot("evolve_cocoon_island")
+	island._camera.focus_on(island._dragons[dragon.id].position, home)
 	await _wait(0.3)
 
 
@@ -2601,6 +2610,14 @@ func _claim_form() -> void:
 		var given: int = StatRules.total(Session.state.dragon(id).stats, stat)
 		if absi(promised - given) > (0 if StatRules.is_exact(before, stat) else 3):
 			_fail("The screen promised %d %s, the server gave %d" % [promised, stat, given])
+	await _until(func() -> bool: return Router.current() == "evolved", "The new form was not revealed")
+	await _wait(0.5)
+	await _shot("evolve_cocoon")
+	await _wait(1.0)
+	await _shot("evolve_burst")
+	await _until(func() -> bool: return not (Router.top() as EvolveReveal)._tween.is_running(), "The reveal did not end")
+	await _shot("evolve_reveal")
+	await _press(I18n.t("ui.reveal.profile"))
 	await _wait(0.6)
 	await _shot("evolve_done")
 	await _press(I18n.t("ui.dprof.tab.overview"))
@@ -2617,6 +2634,8 @@ func _claim_form() -> void:
 	Router.clear()
 	await _wait(0.5)
 	await _shot("evolve_island")
+	if (_find(func(node: Node) -> bool: return node is IslandScene) as IslandScene)._cocoons.over(id) != null:
+		_fail("The cocoon should be gone once the new form is out")
 
 
 func _study() -> void:

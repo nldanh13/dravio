@@ -51,12 +51,6 @@ func cheer() -> void:
 	AudioManager.play_dragon(_species, _age)
 
 
-## Khoe hình vừa tiến hóa.
-func pose() -> void:
-	_model.play(&"evolve_pose")
-	AudioManager.play_dragon(_species, _age)
-
-
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and (event as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT:
 		var step: float = (event as InputEventMouseMotion).relative.x

@@ -4023,6 +4023,10 @@
   "{name} tiến hóa xong, đang chờ bạn",
   "{name} has finished evolving and is waiting for you"
  ],
+ "ui.evo.revealed": [
+  "Tiến hóa thành công!",
+  "Evolution complete!"
+ ],
  "ui.evo.running": [
   "Đang thành {name}",
   "Becoming {name}"

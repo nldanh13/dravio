@@ -16,6 +16,8 @@ var _gene: String = ""
 ## Khung 3D giữ qua các lần dựng lại màn, vì mỗi lệnh đều dựng lại mà nạp model thì tốn.
 var _stage: DragonStage
 var _awaiting_form: String = ""
+## Con rồng ngay trước khi đổi hình, để cảnh nhận hình mới so sánh.
+var _before: DragonState
 
 
 func _init() -> void:
@@ -95,8 +97,7 @@ func _render(state: IslandState) -> void:
 			_evolve.draw(side, main, dragon, state)
 			if not _awaiting_form.is_empty() and dragon.form == _awaiting_form:
 				_awaiting_form = ""
-				_stage.pose.call_deferred()
-				AudioManager.play(AudioManager.Cue.EVOLVE)
+				Router.open.call_deferred("evolved", {"before": _before, "after": dragon})
 		"genes":
 			draw_portrait(side, dragon)
 			_genes(main, dragon, state, active)
@@ -117,8 +118,9 @@ func _notification(what: int) -> void:
 		_stage.free()
 
 
-## Đã gửi lệnh nhận hình mới: khi rồng thật sự đổi hình thì nó mừng một lần.
+## Đã gửi lệnh nhận hình mới: khi rồng thật sự đổi hình thì mở cảnh nhận hình mới.
 func celebrate_form(form: String) -> void:
+	_before = Session.state.dragon(dragon_id())
 	_awaiting_form = form
 
 

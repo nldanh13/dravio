@@ -154,6 +154,10 @@ func height() -> float:
 	return _model.height
 
 
+func model() -> DragonModel:
+	return _model
+
+
 func target() -> WorldTarget:
 	return _target
 
