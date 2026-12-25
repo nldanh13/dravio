@@ -1,11 +1,13 @@
 name: Xung đột giữa các PR
 
-# pull_request_target chạy cả khi PR đang xung đột với main (pull_request thì không).
-# Job chỉ chạy mã của main và đọc nội dung PR bằng git; không checkout hay chạy mã của PR.
+# push chạy cả khi nhánh đang xung đột với main. pull_request thì không, nhưng nó bắt được
+# lúc mở, đóng PR và các nhánh cũ chưa có tệp này. Không dùng pull_request_target:
+# từ 02/12/2026 GitHub chặn mặc định ở repo công khai.
+# Job chỉ chạy mã của main và đọc nội dung PR bằng git.
 on:
   push:
-    branches: [main]
-  pull_request_target:
+    branches-ignore: ['dependabot/**']
+  pull_request:
     types: [opened, reopened, synchronize, closed]
   workflow_dispatch:
 
@@ -13,12 +15,13 @@ permissions:
   contents: read
   pull-requests: write
 
-concurrency:
-  group: xung-dot
-  cancel-in-progress: false
-
 jobs:
   check:
+    # Fork và dependabot không có quyền ghi nhắc nhở. PR đã gộp thì lượt push lên main lo.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]' && !github.event.pull_request.merged)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,3 +35,4 @@ jobs:
         run: node tools/xung-dot/kiem.mjs --comment
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          PR_SYNC_SHA: ${{ github.event.action == 'synchronize' && github.event.pull_request.head.sha || '' }}

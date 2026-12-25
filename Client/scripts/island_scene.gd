@@ -418,7 +418,7 @@ func _on_bubble_due() -> void:
 
 ## Người chơi vừa đổi con nào hiện trên đảo, hoặc đổi mức chất lượng nên trần số con khác đi.
 func _follow_choice() -> void:
-	if _show_stamp != HerdShow.stamp() and Session.state != null:
+	if _show_stamp != HerdShow.stamp() and Session.state != null and _camera.is_inside_tree():
 		_sync_dragons(Session.state)
 
 

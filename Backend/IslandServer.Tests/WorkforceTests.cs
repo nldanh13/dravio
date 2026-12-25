@@ -189,6 +189,14 @@ internal static class WorkforceTests
         Require(p.S.Balance("food") == stock - cost && p.S.Dragon("a").Satiety == 100, "quoted meal survives reopening");
         Require(p.Of("BLD_004").RatePerHourMilli == plain * 130 / 100, "fed again");
 
+        // Extra food for a full dragon: one experience each, saved, and a wrong amount changes nothing.
+        var eater = p.S.Dragon("a");
+        var (level, exp, left) = (eater.Level, eater.Exp, p.S.Balance("food"));
+        foreach (string bad in new[] { "0", "-1", "x", "", "99999999999" }) p.Send("UI_dragon_profile_feed", "a", "nourish=" + bad, "INVALID_QUANTITY");
+        p.Send("UI_dragon_profile_feed", "a", "nourish=1");
+        p.Reopen();
+        Require(p.S.Balance("food") == left - 1 && p.S.Dragon("a").Level == level && p.S.Dragon("a").Exp == exp + 1, "one food is one experience");
+
         // A new level keeps the helper.
         p.Send(BuildingPresenter.CollectEndpoint, F);
         p.Send(BuildingPresenter.UpgradeEndpoint, F);

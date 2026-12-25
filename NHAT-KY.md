@@ -13,14 +13,31 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Công trình trên đảo có hình 3D thật
+
+- 8 công trình và quả trứng dùng model dựng từ ảnh mẫu của chủ dự án: Nhà chính, Tổ rồng, Nông trại, Xưởng gỗ, Mỏ đá, Mỏ vàng, Học viện, Mỏ tinh thể.
+- Kho và Kho tinh thể chưa có model sẵn nên được dựng mới theo ảnh mẫu.
+- Ảnh công trình trong menu chụp lại từ chính các model này, nên nhìn menu là nhận ra nhà trên đảo.
+
+## 25/12/2026 · Bot thử máy chủ chạm đủ mọi loại lệnh
+
+- Bot lệnh ngẫu nhiên từng không bao giờ qua được 8 loại lệnh: đặt trước, bỏ và xong sớm nghiên cứu, gọi đội về, thêm thợ, xong nhanh công trình, đẩy việc lên trước, đeo danh hiệu. Nay đảo thử có Học viện, và bot hay dừng ngay trước lúc một việc xong. Đủ 84 loại đều qua, 128.000 lệnh ở 6 lượt không hỏng bản lưu, không lệnh nào chạy hai lần. Khi còn loại nào không qua, bot in lý do máy chủ từ chối.
+
 ## 25/12/2026 · Câu báo lỗi chỉ luôn chỗ để gỡ
 
 - Lệnh bị từ chối thì dòng báo có kèm nút mở đúng màn: hết ô ấp hoặc đầy kho trứng thì mở Ấp trứng, hết thợ thì mở Hàng chờ xây, cần nâng Nhà chính thì mở Tiến trình, rồng mệt hoặc đàn đầy thì mở danh sách rồng, màn chưa mở thì mở PvE. Đang vẽ đường hoặc sửa bố cục thì không hiện nút, vì rời đi là mất phần đang làm. Lỗi nào có nhiều chỗ để gỡ thì vẫn chỉ báo chữ.
+- Rời đảo đúng lúc trời đổi buổi mà còn mở màn con thì không còn lỗi kịch bản (bot tìm ra).
 
 ## 25/12/2026 · Chạm nút khóa thì nút biết trả lời
 
 - Chạm một nút đang khóa thì nút lắc ngang kèm tiếng từ chối, và câu lý do màu đỏ gần đó nảy lên. Trước đây chạm vào không có gì xảy ra. Vuốt để cuộn ngang qua nút khóa thì không lắc. Bật Giảm chuyển động thì chỉ còn tiếng.
 - Màn chuẩn bị trận: câu báo lỗi dài đứng riêng một dòng trên hàng nút. Trước đây nó bị ép vào khe hẹp, xuống bảy tám dòng làm cả cửa sổ thu nhỏ.
+
+## 25/12/2026 · Thức ăn dư nuôi rồng lên cấp
+
+- Tự tay cho rồng ăn thì mỗi thức ăn cho 1 EXP. Hồ sơ rồng có nút **Bồi dưỡng**: rồng no vẫn ăn thêm được để lên 1 hoặc 5 cấp, có ghi sẵn cần bao nhiêu thức ăn. Rồng tự ăn thì chỉ no, không lên EXP.
+- Bảy màn PvE 011, 013, 014, 015, 017, 018, 019 có đủ 5 địch. Nâng nhà chính 10 lên 11 cần 48 tinh thể, trước là 97.
+- Bot chơi 3 phiên mỗi ngày qua màn 012 ở ngày thứ 4 và màn 016 ở ngày thứ 14. Trước đây màn 012 mất khoảng 10 ngày, màn 016 quá 30 ngày.
 
 ## 25/12/2026 · Có danh hiệu mới thì thấy ngay
 
