@@ -9,6 +9,8 @@ var _ranges_of: String = ""
 ## Hệ và họ đang lọc trong danh sách ứng viên; rỗng là không lọc.
 var _elements: Array[String] = []
 var _families: Array[String] = []
+## Hộp lọc vẽ sau lưới, kể cả khi đồng bộ đàn. Rồng đang nghỉ vẫn có thẻ trong lưới.
+var _candidate_count: int = 0
 
 
 func _init() -> void:
@@ -80,7 +82,8 @@ func _list(left: VBoxContainer, state: IslandState, a: DragonState, b: DragonSta
 	list.add_theme_constant_override("v_separation", 10)
 	for dragon: DragonState in _candidates(state, single):
 		list.add_child(_candidate(state, dragon, single))
-	if list.get_child_count() == 0:
+	_candidate_count = list.get_child_count()
+	if _candidate_count == 0:
 		list.free()
 		var filtered: bool = not _elements.is_empty() or not _families.is_empty()
 		var clear: Button = UiKit.button(I18n.t("ui.dlist.clear"), _clear_filter) if filtered else null
@@ -154,7 +157,7 @@ func _draw_filter(column: VBoxContainer) -> void:
 	var clear: Button = UiKit.button(I18n.t("ui.dlist.clear"), _clear_filter)
 	clear.disabled = _elements.is_empty() and _families.is_empty()
 	line.add_child(clear)
-	line.add_child(UiKit.button(I18n.t("ui.dlist.show", {"n": str(Session.state.dragons.filter(_passes).size())}), close_dialog, "PrimaryButton"))
+	line.add_child(UiKit.button(I18n.t("ui.dlist.show", {"n": str(_candidate_count)}), close_dialog, "PrimaryButton"))
 	column.add_child(line)
 
 
