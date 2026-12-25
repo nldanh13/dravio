@@ -2582,8 +2582,29 @@ func _meet_leader() -> void:
 		_fail("Tapping the ground did not zoom into that part of the island")
 	await _shot("zoomed_in")
 	await _nest_scenes(camera)
+	await _island_rests()
 	camera.focus_on(IslandCamera.CENTER, IslandCamera.START_DISTANCE)
 	await _wait(0.6)
+
+
+## Màn lớn che đảo thì đảo thôi vẽ và hiện hình chụp; đóng màn thì đảo sống lại.
+func _island_rests() -> void:
+	var still: StillIsland = _find(func(node: Node) -> bool: return node is StillIsland)
+	Router.open("bag")
+	await _until(func() -> bool: return get_viewport().disable_3d, "The island is still drawn behind the bag", 5)
+	await _wait(0.5)
+	await _shot("island_rests")
+	Router.back()
+	await _wait(0.3)
+	if get_viewport().disable_3d or still.is_still() or not still._objects.can_process():
+		_fail("The island did not wake up after the bag closed")
+	# Mở rồi đóng ngay, trước khi kịp chụp xong.
+	Router.open("bag")
+	Router.back()
+	await _wait(0.5)
+	if get_viewport().disable_3d or not still._objects.can_process():
+		_fail("A window closed at once left the island asleep")
+	await _shot("island_awake")
 
 
 ## Bắt đầu lai thì bố mẹ tới cạnh tổ, có trứng thì trứng nằm trong ổ. Việc lai giả vì chờ lai thật quá lâu.

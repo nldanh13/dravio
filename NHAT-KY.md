@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Đảo nghỉ khi không ai nhìn
+
+- Mở một màn lớn (Túi, Rồng, Nhiệm vụ…) thì đảo phía sau được thay bằng một tấm hình chụp ngay lúc đó và ngừng vẽ, ngừng cử động; đóng màn thì chạy tiếp (D21-Detail §7.2). Đo trên đảo 40 rồng: lượt vẽ 3D từ 78 xuống 0, máy đo không có GPU chạy từ 18 lên 43 khung mỗi giây.
+- Rồng và người ngoài khung nhìn chỉ nhích hoạt cảnh bốn lần mỗi giây (AN05 §4).
+- Bộ tự chỉnh độ phân giải không còn tính lúc đảo nghỉ là máy dư sức. Pin và nhiệt trên điện thoại thật chưa đo.
+
 ## 25/12/2026 · Tiếng bước chân và búa gõ trên đảo
 
 - Kéo camera lại gần thì nghe tiếng bước chân của người và rồng, tiếng thợ gõ búa, tiếng thủ lĩnh vuốt rồng, khớp với hoạt cảnh (D22.11, D22.12). Rồng nhỏ bước nhẹ, rồng cỡ lớn giậm nặng, họ rắn thì trườn sột soạt.
