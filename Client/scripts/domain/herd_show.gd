@@ -67,6 +67,11 @@ static func changed(state: IslandState, choice: Choice, limit: int, id: String, 
 	return next
 
 
+## Khi những con khác đã rời đảo, vẫn cần đường hiện lại con cuối bị ẩn.
+static func can_choose(state: IslandState) -> bool:
+	return state.dragons.size() > 1 or (state.dragons.size() == 1 and shown(state).is_empty())
+
+
 static func is_full(state: IslandState) -> bool:
 	return shown(state).size() >= most()
 
