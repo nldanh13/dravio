@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Dấu trên đầu rồng
+
+- Con nào đói, kiệt sức, yếu hoặc vừa tiến hóa xong thì trên đầu có một dấu nhỏ, nhìn đảo là biết phải chăm ai (UX05 C-21). Chạm dấu là mở thẻ của con đó.
+- Rồng khỏe không có gì trên đầu. Mỗi con một dấu, cả đảo nhiều nhất 12 dấu; nhìn cả đảo từ xa thì cất hết.
+
 ## 25/12/2026 · Ngắm rồng 3D trong Sách rồng
 
 - Loài đã từng nuôi đứng 3D trong thẻ chi tiết: kéo để xoay, chạm để rồng mừng, và xem được cả ba tuổi. Hình tiến hóa đã đạt cũng vậy.
