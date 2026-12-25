@@ -5,6 +5,7 @@ extends StaticBody3D
 enum Kind { BUILDING, DRAGON, SPOT, OBSTACLE, EDGE, DECOR, LEADER }
 
 const LAYER: int = 2
+const DRAGON_SHAPES: StringName = &"island_dragon_shapes"
 
 var kind: Kind
 var id: String
@@ -20,4 +21,6 @@ func _init(p_kind: Kind, p_id: String, size: Vector3) -> void:
 	var node: CollisionShape3D = CollisionShape3D.new()
 	node.shape = shape
 	node.position.y = size.y / 2
+	if kind == Kind.DRAGON:
+		node.add_to_group(DRAGON_SHAPES)
 	add_child(node)

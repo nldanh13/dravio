@@ -312,10 +312,10 @@ func _tap(screen: Vector2) -> void:
 	_tapped_at = screen
 	if since >= SAME_SPOT_MS:
 		_passed.clear()
-	var target: WorldTarget = _target_at(screen, _passed)
+	var target: WorldTarget = _tap_target(screen)
 	if target == null and not _passed.is_empty():
 		_passed.clear()
-		target = _target_at(screen)
+		target = _tap_target(screen)
 	if target != null:
 		_passed.append(target.get_rid())
 		_tapped_ground = false
@@ -327,6 +327,32 @@ func _tap(screen: Vector2) -> void:
 		return
 	_tapped_ground = true
 	ground_tapped.emit(_cell_at(screen))
+
+
+## Khi tia chạm hụt mới tìm rồng gần nhất. Nhà, bong bóng và mọi vật chạm trúng vẫn nhận trước.
+func _tap_target(screen: Vector2) -> WorldTarget:
+	var hit := _target_at(screen, _passed)
+	if hit != null or _overview:
+		return hit
+	# UX10 §7. Đường kính 48 dp trên khung điện thoại cao 360 dp.
+	var radius: float = get_viewport().get_visible_rect().size.y * 24.0 / 360.0
+	var best: float = radius * radius
+	for shape: CollisionShape3D in get_tree().get_nodes_in_group(WorldTarget.DRAGON_SHAPES):
+		if shape.get_viewport() != get_viewport() or shape.disabled or not shape.is_visible_in_tree():
+			continue
+		var dragon := shape.get_parent() as WorldTarget
+		if dragon.is_queued_for_deletion() or dragon.get_parent().is_queued_for_deletion():
+			continue
+		if (dragon.collision_layer & WorldTarget.LAYER) == 0 or _passed.has(dragon.get_rid()):
+			continue
+		var point := shape.global_position
+		if not is_position_in_frustum(point):
+			continue
+		var away := unproject_position(point).distance_squared_to(screen)
+		if away <= best:
+			best = away
+			hit = dragon
+	return hit
 
 
 ## Vật dưới ngón tay, bỏ qua những vật trong [param passed]. Biểu tượng nổi đứng trước.
