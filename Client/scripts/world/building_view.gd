@@ -13,6 +13,7 @@ const EGG_SIZE: float = 0.695
 const EGG_READY: String = "egg"
 ## Dấu mời nghiên cứu so với bong bóng thu hoạch.
 const SIGN_SHARE: float = 0.62
+const DONE_RADIUS: float = 0.75
 const BURST_TIME: float = 0.6
 const SPARKS: int = 8
 
@@ -192,7 +193,7 @@ func finish() -> void:
 		_done.position.y = height + 2.2
 		_done.rotation_degrees = Vector3(IslandCamera.PITCH, IslandCamera.YAW, 0)
 		add_child(_done)
-		MeshKit.ball(_done, Palette.PANEL, Vector3(1.5, 1.5, 0.2), Vector3.ZERO)
+		MeshKit.ball(_done, Palette.PANEL, Vector3(DONE_RADIUS * 2, DONE_RADIUS * 2, 0.2), Vector3.ZERO)
 		MeshKit.box(_done, Palette.MOSS, Vector3(0.18, 0.46, 0.12), Vector3(-0.27, -0.33, 0.14), Vector3(0, 0, 45))
 		MeshKit.box(_done, Palette.MOSS, Vector3(0.18, 0.86, 0.12), Vector3(0.14, -0.41, 0.14), Vector3(0, 0, -40))
 	_done.visible = not _bubble.visible
@@ -212,6 +213,16 @@ func finish() -> void:
 		tween.tween_property(spark, "position", way * _footprint * 0.75 + Vector3(0, height + 1.0, 0), BURST_TIME)
 		tween.tween_property(spark, "scale", Vector3.ONE * 0.05, BURST_TIME).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(burst.queue_free)
+
+
+## Đĩa ✓ hướng thẳng vào camera, đổi cỡ theo cự ly và hiệu ứng khi vừa xây xong.
+func hits_done(camera: Camera3D, screen: Vector2) -> bool:
+	if _done == null or not _done.is_visible_in_tree():
+		return false
+	var center := _done.global_position
+	var edge := center + _done.global_basis.x * DONE_RADIUS
+	var point := camera.unproject_position(center)
+	return point.distance_squared_to(screen) <= point.distance_squared_to(camera.unproject_position(edge))
 
 
 ## Người chơi đã mở thẻ nên cất dấu ✓.

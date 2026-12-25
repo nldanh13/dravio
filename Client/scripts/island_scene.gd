@@ -538,6 +538,8 @@ func _bubble_at(screen: Vector2) -> WorldTarget:
 		if _bubbles[id].distance_to(screen) <= reach:
 			return _buildings[id].target
 	for id: String in _buildings:
+		if _buildings[id].hits_done(_camera, screen):
+			return _buildings[id].target
 		var mark: Vector3 = _buildings[id].sign_anchor()
 		if mark != Vector3.INF and _camera.unproject_position(mark).distance_to(screen) <= reach * BuildingView.SIGN_SHARE:
 			return _buildings[id].target

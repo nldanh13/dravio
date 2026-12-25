@@ -165,6 +165,7 @@ func _check_building_labels() -> void:
 	store.set_label(title)
 	island._fit_labels()
 	_check(store._label.visible, "Tên kho đã ngắn lại vẫn bị ẩn")
+	_check_done_mark(island, store)
 	await _check_card_labels(island, hall, island._dragons[state.dragons[0].id].target())
 	# Chữ 3D nằm trên đảo nhưng cả dòng phải lọt trong vùng an toàn của HUD.
 	anchor = hall.label_anchor()
@@ -184,6 +185,27 @@ func _check_building_labels() -> void:
 			_check(hall._label.visible == fits, "Tên bị cắt hoặc không hiện lại ở lề %d, đủ chỗ %s" % [inset, fits])
 	island.free()
 	Session.state = null
+
+
+func _check_done_mark(island: IslandScene, store: BuildingView) -> void:
+	var camera := island._camera
+	for depth: float in [IslandCamera.NEAR_DISTANCE, IslandCamera.START_DISTANCE, IslandCamera.FAR_DISTANCE]:
+		camera.focus_on(store.position, depth)
+		store.finish()
+		var center := store._done.global_position
+		var point := camera.unproject_position(center)
+		var inside := camera.unproject_position(center + camera.basis.x * 0.65)
+		var outside := camera.unproject_position(center + camera.basis.x * 0.85)
+		_check(island._bubble_at(inside) == store.target, "Chạm hụt sát mép dấu hoàn thành ở %s" % depth)
+		_check(island._bubble_at(outside) != store.target, "Dấu hoàn thành chiếm cả vùng bên ngoài ở %s" % depth)
+		store.set_bubble("gold")
+		_check(island._bubble_at(point) != store.target, "Dấu đã ẩn vẫn nhận chạm")
+		store.set_bubble("")
+		camera._forget_taps()
+		camera._tap(point)
+		_check(store._done == null and store._halo != null and island._card.visible, "Chạm dấu hoàn thành chưa mở kho ở %s" % depth)
+		_check(island._bubble_at(point) != store.target, "Đã xem kho nhưng dấu vẫn nhận chạm")
+		island._card.close()
 
 
 func _check_card_labels(island: IslandScene, hall: BuildingView, dragon: WorldTarget) -> void:
