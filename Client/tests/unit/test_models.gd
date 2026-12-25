@@ -665,3 +665,39 @@ func test_growth_preserves_horn_and_tail_genes() -> void:
 		check(is_equal_approx(horn, float(look.horn) * DragonModel.AGE_CROWN[age]), "Inherited horns")
 		check(is_equal_approx(tip, float(look.tail) * DragonModel.AGE_TIP[age]), "Inherited tail")
 		model.free()
+
+
+func test_farewell_keeps_feet_and_shadows_on_the_beach() -> void:
+	var previous := Settings.reduced_motion
+	var tree := Settings.get_tree()
+	for id: String in ["DRG_001", "DRG_006", "DRG_011", "DRG_016", "DRG_021", "DRG_026", "DRG_002"]:
+		var dragon := DragonState.new()
+		dragon.species_id = id
+		dragon.nickname = "Leaf"
+		for still: bool in [true, false]:
+			Settings.reduced_motion = still
+			var existing := tree.get_processed_tweens()
+			var scene := Farewell.new(dragon)
+			Settings.add_child(scene)
+			var model := scene._model
+			var sand_y := -INF
+			for node: Node in model.get_parent().find_children("*", "MeshInstance3D", true, false):
+				var part := node as MeshInstance3D
+				if part.mesh is CylinderMesh and part.material_override == MeshKit.material(Palette.SAND):
+					sand_y = part.global_position.y + part.get_aabb().end.y
+			check(is_finite(sand_y) and is_equal_approx(sand_y, model.global_position.y), "%s shore %.3f feet %.3f" % [id, sand_y, model.global_position.y])
+			var shadow := model.find_child("Contact", true, false) as MeshInstance3D
+			equal(shadow != null, id != "DRG_002", id + " pilot contact")
+			check(shadow == null or shadow.visible, id + " shadow on shore")
+			for tween: Tween in tree.get_processed_tweens():
+				if not existing.has(tween):
+					tween.custom_step(Farewell.BOW + Farewell.TURN * 0.5)
+					check(shadow == null or shadow.visible, id + " shadow while turning")
+					tween.custom_step(Farewell.TURN)
+			if still:
+				check(is_equal_approx(sand_y, model.global_position.y) and (shadow == null or shadow.visible), id + " stays ashore")
+			else:
+				check(model.global_position.y > sand_y and model.visible, id + " takes off")
+				check(shadow == null or not shadow.visible, id + " ground shadow must not fly")
+			scene.free()
+	Settings.reduced_motion = previous

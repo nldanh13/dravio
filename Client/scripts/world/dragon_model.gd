@@ -134,6 +134,13 @@ func _ready() -> void:
 	_apply_motion()
 
 
+## Bóng gắn với xương chân chỉ dùng khi còn đứng trên mặt đất.
+func lift_off() -> void:
+	var contact := find_child("Contact", true, false) as MeshInstance3D
+	if contact != null:
+		contact.hide()
+
+
 func duration(clip: StringName) -> float:
 	return _player.get_animation(clip).length
 
