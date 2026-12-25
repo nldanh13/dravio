@@ -28,6 +28,7 @@ var _core_phase: CoreRules.Phase = CoreRules.Phase.CLOSED
 var _light: DayLight
 var _people: IslandPeople = IslandPeople.new(_paths, _dragons)
 var _nursery: NestScenes = NestScenes.new(_paths, _dragons)
+var _signs: DragonSigns = DragonSigns.new(_dragons)
 var _guest: StoryGuest = StoryGuest.new(_paths, _people)
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
@@ -419,10 +420,13 @@ func _sync_dragons(state: IslandState) -> void:
 	_people.refresh(state, moved)
 	if state.account.tutorial_done:
 		_nursery.refresh(state)
+		_signs.refresh(state)
+		_signs.fit(_camera)
 		_guest.refresh(state, moved)
 
 
 func _on_camera_moved() -> void:
+	_signs.fit(_camera)
 	var near: bool = _camera.distance() <= LABEL_DISTANCE
 	for id: String in _buildings:
 		_buildings[id].set_label_visible(near or _lit.has(id))
@@ -458,7 +462,7 @@ func _bubble_at(screen: Vector2) -> WorldTarget:
 	for id: String in _bubbles:
 		if _bubbles[id].distance_to(screen) <= reach:
 			return _buildings[id].target
-	return null
+	return _signs.at(screen, _camera)
 
 
 # ── Hướng dẫn ───────────────────────────────────────────────────────────────

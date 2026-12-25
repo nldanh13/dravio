@@ -117,6 +117,7 @@ func _ready() -> void:
 		await _concepts()
 		await _shortage()
 		await _last_seconds()
+		await _weary_dragon()
 		await _offline()
 		await _build()
 	Session.stop()
@@ -299,6 +300,35 @@ func _last_seconds() -> void:
 	Session.state.jobs.erase(job)
 	Router.clear()
 	await _new_species()
+
+
+## Rồng đói có dấu trên đầu, chạm dấu thì mở thẻ rồng; no rồi thì dấu mất. Chỉ sửa ảnh chụp của client.
+func _weary_dragon() -> void:
+	var dragon: DragonState = Session.state.dragons[0]
+	var was: int = dragon.satiety
+	var view: DragonView = _find(func(node: Node) -> bool: return node is DragonView)
+	var camera: IslandCamera = _find(func(node: Node) -> bool: return node is IslandCamera)
+	camera.focus_on(view.position, IslandCamera.START_DISTANCE)
+	dragon.satiety = 5
+	Session.state_changed.emit(Session.state)
+	await _wait(0.8)
+	await _shot("dragon_hungry")
+	var mark: Sprite3D = _find(func(node: Node) -> bool: return node is Sprite3D, view)
+	if mark == null or not mark.visible:
+		_fail("A starving dragon shows no sign")
+		return
+	await _tap(camera.unproject_position(mark.global_position))
+	await _wait(0.4)
+	await _shot("dragon_hungry_card")
+	var card: BottomCard = _find(func(node: Node) -> bool: return node is BottomCard)
+	if not card.visible:
+		_fail("Tapping the sign did not open the dragon card")
+	card.close()
+	dragon.satiety = was
+	Session.state_changed.emit(Session.state)
+	await _wait(0.2)
+	if _find(func(node: Node) -> bool: return node is Sprite3D and not node.is_queued_for_deletion(), view) != null:
+		_fail("A fed dragon still shows the sign")
 
 
 ## Loài gặp lần đầu nở ra: bóng đen, lên màu, rồi thẻ thông tin. Biên nhận giả, máy chủ không đổi.

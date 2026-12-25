@@ -49,6 +49,11 @@ static func hud(id: String) -> Texture2D:
 	return texture("icon.hud." + id)
 
 
+## Dấu trên đầu rồng.
+static func sign_of(id: String) -> Texture2D:
+	return _keep(ICONS + "sign.%s.svg" % id)
+
+
 static func element(id: String) -> Texture2D:
 	return texture("icon.element." + id)
 
