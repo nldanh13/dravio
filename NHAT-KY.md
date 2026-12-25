@@ -13,6 +13,10 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Rớt mạng thoáng qua thì không báo
+
+- Mạng rớt chưa tới 2,5 giây, hoặc vừa quay lại game từ ứng dụng khác, thì game nối lại trong im lặng (UX04 F-16). Lâu hơn mới hiện "Đang kết nối lại…", và chỉ khi đó mới báo đã có mạng lại.
+
 ## 25/12/2026 · Bản tiếng Anh nói đúng số ít, số nhiều
 
 - Hơn 60 câu từng luôn dùng số nhiều ("1 dragons hungry", "1 days", "Fed 1 dragons") nay theo đúng số. Người viết câu mới dùng `{n} {n|dragon|dragons}`; bài kiểm báo lỗi nếu quên.
