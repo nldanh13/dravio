@@ -72,10 +72,10 @@ var _gesture_ends: int = 0
 
 func _init(state: DragonState, p_home: Vector3, paths: IslandPaths, herd: Dictionary[String, DragonView]) -> void:
 	dragon_id = state.id
-	home = p_home
-	position = p_home
 	_paths = paths
 	_herd = herd
+	home = _pick_home(p_home)
+	position = home
 	_random.seed = state.id.hash()
 	_dress(state)
 
@@ -87,6 +87,7 @@ func _ready() -> void:
 	_rest.timeout.connect(_next)
 	add_child(_rest)
 	Settings.changed.connect(_next)
+	Settings.changed.connect(_adjust_ornaments)
 	# Mở đảo ra thì ai đang làm đã ở sẵn chỗ làm.
 	position = _place()
 	_arrive()
@@ -143,11 +144,22 @@ func _dress(state: DragonState) -> void:
 	_model.rest = pose
 	_model.calm = TemperRules.IDLE[_activity]
 	RarityGlow.dress(_model, state)
+	_adjust_ornaments()
 	add_child(_model)
 	step_sound = footfall(Catalog.p1().species(state.species_id), _age)
 	_clips = _model.find_child("Clips", true, false)
 	_target = WorldTarget.new(WorldTarget.Kind.DRAGON, dragon_id, Vector3(1.3, _model.height * 0.9, 1.3))
 	add_child(_target)
+
+
+## Chỉ giảm chi tiết mào, bờm và chót đuôi trên đảo. Đổi lưới thân sớm làm mất đốm sáng ở mắt.
+func _adjust_ornaments() -> void:
+	if _form.is_empty():
+		return
+	var extras: MeshInstance3D = _model.find_child("Evolved", true, false)
+	if extras != null:
+		var quality := PaceKeeper.level(Settings.quality, PaceKeeper.memory())
+		extras.lod_bias = 0.6 if quality == PaceKeeper.LOW else 1.0
 
 
 func height() -> float:
@@ -191,6 +203,9 @@ func eat() -> void:
 
 ## Rảnh thì mới diễn; chỉ con điềm tĩnh ngước nhìn trời.
 func can_gesture(clip: StringName) -> bool:
+	# Sau lúc hẹn cử chỉ đổi buổi, người chơi có thể vừa cho rồng ăn.
+	if _clips.current_animation == "eat":
+		return false
 	return mood == MoodRules.Mood.FREE and roaming and not _model.rest.begins_with("sleep") and (clip != &"look_sky" or _activity == 0)
 
 
@@ -267,14 +282,30 @@ func greet(friend: DragonView) -> void:
 	_wait()
 
 
-## Đang rảnh và đứng yên, có thể chào.
+## rest là dáng sau khi diễn xong. Chờ hết cử chỉ hiện tại rồi mới chào hoặc được vuốt ve.
 func is_idle() -> bool:
-	return mood == MoodRules.Mood.FREE and roaming and _model.rest.begins_with("idle") and not _is_walking()
+	return mood == MoodRules.Mood.FREE and roaming and _model.rest.begins_with("idle") and not _is_walking() and not _model._is_acting()
 
 
-## Công trình hoặc cây cối vừa đổi chỗ: đường cũ có thể đã bị chắn.
+func _pick_home(wanted: Vector3) -> Vector3:
+	var occupied: Array[Vector3] = []
+	for other: DragonView in _herd.values():
+		if other != self:
+			occupied.append(other.home)
+	return _paths.home_near(wanted, occupied)
+
+
+## Công trình hoặc cây cối vừa đổi chỗ có thể chắn đường hoặc chiếm chỗ ngủ.
 func reroute() -> void:
-	if _is_walking():
+	if not _paths.is_free(IslandPaths.cell_of(home)):
+		home = _pick_home(home)
+	if _bed != Vector3.INF and not _paths.is_free(IslandPaths.cell_of(_bed)):
+		_bed = Vector3.INF
+	if _job.is_empty() and not _paths.is_free(IslandPaths.cell_of(position)):
+		_halt()
+		position = _place()
+		_arrive()
+	elif _is_walking():
 		_halt()
 		_next()
 
@@ -327,6 +358,10 @@ func _next() -> void:
 	if _is_walking() and not Settings.reduced_motion:
 		return
 	var free: bool = mood == MoodRules.Mood.FREE and roaming and not Settings.reduced_motion
+	# Chỉ hoãn việc đi dạo tự do. Lệnh giao việc vẫn có hiệu lực ngay.
+	if free and _clips.current_animation == "eat":
+		_rest.start(maxf(0.05, _clips.current_animation_length - _clips.current_animation_position))
+		return
 	var reach: float = WANDER * 1.5 if free else 0.2
 	if position.distance_to(_place()) > reach:
 		_travel(_place(), _arrive)
@@ -422,9 +457,11 @@ func _amble() -> void:
 	var pace: float = _speed()
 	for child: DragonView in young:
 		pace = minf(pace, child._speed())
-	for i: int in young.size():
-		young[i]._follow(self, way, pace, BEHIND * (i + 1), young[i]._pause)
-		young[i]._gait = &"walk_young"
+	var gap: float = BEHIND
+	for child: DragonView in young:
+		if child._follow(self, way, pace, gap, child._pause):
+			child._gait = &"walk_young"
+			gap += BEHIND
 	_go(way, pace, _pause)
 
 
@@ -465,14 +502,20 @@ func _idle_friend(reach: float, same_age: bool = false) -> DragonView:
 	return best
 
 
+## AN12: chừa chỗ cho cả hai đầu ngay khi chọn đích, trước khi kiểm tra vật cản.
+func _nose_gap(friend: DragonView) -> float:
+	return _model.reach + friend._model.reach + 0.1
+
+
 ## Sang đứng bên phía còn trống của bạn; false khi quanh bạn đã đông.
 func _visit(friend: DragonView) -> bool:
 	var side: Vector3 = (position - friend.position).normalized()
 	if side == Vector3.ZERO:
 		side = Vector3.RIGHT
+	var distance := maxf(TALK_DISTANCE, _nose_gap(friend))
 	for turn: float in [0.0, PI / 2, -PI / 2]:
-		var spot: Vector3 = friend.position + side.rotated(Vector3.UP, turn) * TALK_DISTANCE
-		if _paths.is_free(IslandPaths.cell_of(spot)) and not _is_crowded(spot, friend):
+		var spot: Vector3 = friend.position + side.rotated(Vector3.UP, turn) * distance
+		if _paths.clear_segment(spot, friend.position) and not _is_crowded(spot, friend):
 			_travel(spot, _meet.bind(friend))
 			return true
 	return false
@@ -494,10 +537,11 @@ func _play_chase() -> bool:
 				from = way[-1]
 	if way.is_empty():
 		return false
+	var pace: float = minf(_speed(), friend._speed()) * CHASE
+	if not friend._follow(self, way, pace, BEHIND, friend._rejoice.bind(self)):
+		return false
 	_chased = true
 	friend._chased = false
-	var pace: float = minf(_speed(), friend._speed()) * CHASE
-	friend._follow(self, way, pace, BEHIND, friend._rejoice.bind(self))
 	_go(way, pace, _rejoice.bind(friend))
 	return true
 
@@ -509,7 +553,7 @@ func _rejoice(friend: DragonView) -> void:
 		return
 	_face(friend.position)
 	_wait()
-	if not friend.is_idle() or position.distance_to(friend.position) > POUNCE_FROM:
+	if not friend.is_idle() or position.distance_to(friend.position) > POUNCE_FROM or not _paths.clear_segment(position, friend.position):
 		return
 	if _chased:
 		friend._pounce(self)
@@ -542,7 +586,7 @@ func _dodge(from: Vector3) -> void:
 	var spot: Vector3 = position
 	for side: float in [1.0, -1.0]:
 		var aside: Vector3 = position + from.rotated(Vector3.UP, side * PI / 2) * DODGE * _model.height / 1.9
-		if _paths.is_free(IslandPaths.cell_of(aside)):
+		if _paths.clear_segment(position, aside):
 			spot = aside
 			break
 	_walk = create_tween()
@@ -558,19 +602,28 @@ func _laugh() -> void:
 	_wait()
 
 
-## Đi đúng đường của [param leader], dừng lại phía sau một quãng [param gap].
-func _follow(leader: DragonView, way: PackedVector3Array, pace: float, gap: float, then: Callable) -> void:
+## Đi theo [param leader], dừng cách [param gap]. Không khởi hành nếu bị chặn hoặc đã đủ gần.
+func _follow(leader: DragonView, way: PackedVector3Array, pace: float, gap: float, then: Callable) -> bool:
 	var trail: PackedVector3Array = _paths.route(position, leader.position)
+	if trail.is_empty():
+		return false
 	trail.append_array(way)
 	var spare: float = gap
-	while trail.size() > 1 and trail[-1].distance_to(trail[-2]) <= spare:
-		spare -= trail[-1].distance_to(trail[-2])
+	# route() bỏ điểm xuất phát. Tính cả đoạn đầu từ chỗ đang đứng.
+	while not trail.is_empty():
+		var previous: Vector3 = trail[-2] if trail.size() > 1 else position
+		var length: float = trail[-1].distance_to(previous)
+		if length > spare:
+			trail[-1] = trail[-1].move_toward(previous, spare)
+			break
+		spare -= length
 		trail.remove_at(trail.size() - 1)
-	if trail.size() > 1:
-		trail[-1] = trail[-1].move_toward(trail[-2], spare)
+	if trail.is_empty():
+		return false
 	_halt()
 	_model.rest = &"idle"
 	_go(trail, pace, then, maxf(0.0, gap - position.distance_to(leader.position)) / pace)
+	return true
 
 
 ## Có bạn đứng ngay đó thì chọn chỗ khác, khỏi chồng lên nhau.
@@ -593,17 +646,22 @@ func _speed() -> float:
 ## Tới bên bạn: thân thì bước sát lại cụng mũi, chưa thân hoặc cao thấp quá chênh thì cúi chào.
 func _meet(friend: DragonView) -> void:
 	_wait()
-	if not is_instance_valid(friend) or not friend.is_idle() or position.distance_to(friend.position) > TALK_DISTANCE * 1.6:
+	if not is_instance_valid(friend) or not friend.is_idle():
+		return
+	var away: Vector3 = position - friend.position
+	var gap := _nose_gap(friend)
+	if away.length() > maxf(TALK_DISTANCE * 1.6, gap + 0.05) or not _paths.clear_segment(position, friend.position):
 		return
 	_face(friend.position)
 	if not _is_close_to(friend) or not friend._is_close_to(self):
 		_model.play(&"greet_bow")
 		friend.greet(self)
 		return
+	# Bạn có thể đã bước lại gần trong lúc đi. Không cụng mũi khi hai đầu chồng lên nhau.
+	if away.length() < gap - 0.05:
+		return
 	friend._face(position)
 	friend._wait()
-	var away: Vector3 = position - friend.position
-	var gap: float = _model.reach + friend._model.reach + 0.1
 	if away.length() > gap + 0.05:
 		_go(PackedVector3Array([friend.position + away.normalized() * gap]), _speed(), _nuzzle.bind(friend))
 	else:

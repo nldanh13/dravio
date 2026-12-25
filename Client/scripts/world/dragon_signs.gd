@@ -16,15 +16,17 @@ func _init(dragons: Dictionary[String, DragonView]) -> void:
 	_dragons = dragons
 
 
-## Mã rồng và dấu của nó, việc gấp hơn đứng trước.
-static func wanted(state: IslandState, now: int) -> Dictionary[String, String]:
+## Chỉ chia số dấu có hạn cho rồng hiện trên đảo, việc gấp hơn đứng trước.
+static func wanted(state: IslandState, now: int, shown: Array[String]) -> Dictionary[String, String]:
 	var done: PackedStringArray = []
 	for item: EvolutionRules.Running in EvolutionRules.finished(state, now):
 		done.append(item.dragon)
 	var found: Dictionary[String, String] = {}
 	for dragon: DragonState in state.dragons:
+		if not shown.has(dragon.id) or ExpeditionRules.is_away(dragon):
+			continue
 		var mark: String = MoodRules.sign_of(dragon, done.has(dragon.id))
-		if not mark.is_empty() and not ExpeditionRules.is_away(dragon):
+		if not mark.is_empty():
 			found[dragon.id] = mark
 	var out: Dictionary[String, String] = {}
 	for kind: String in ["hungry", "tired", "sick", "evolved"]:
@@ -35,17 +37,15 @@ static func wanted(state: IslandState, now: int) -> Dictionary[String, String]:
 
 
 func refresh(state: IslandState) -> void:
-	var marks: Dictionary[String, String] = wanted(state, Session.server_now())
+	var marks: Dictionary[String, String] = wanted(state, Session.server_now(), _dragons.keys())
 	for id: String in _signs.keys():
 		# Rồng rời đảo thì dấu đã bị xóa cùng nó.
 		if not is_instance_valid(_signs[id]):
 			_signs.erase(id)
-		elif not marks.has(id) or not _dragons.has(id) or _signs[id].get_parent() != _dragons[id]:
+		elif not marks.has(id) or _signs[id].get_parent() != _dragons[id]:
 			_signs[id].queue_free()
 			_signs.erase(id)
 	for id: String in marks:
-		if not _dragons.has(id):
-			continue
 		if not _signs.has(id):
 			_signs[id] = _hang(_dragons[id])
 		_signs[id].texture = Art.sign_of(marks[id])
