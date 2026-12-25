@@ -35,9 +35,18 @@ const CENTER: Vector3 = Vector3(32, 0, -32)
 var _reach: float = REACH
 var _widest: float = FAR_DISTANCE
 ## Một ngón kéo để vẽ thay vì dời đảo; hai ngón vẫn dời và thu phóng.
-var painting: bool = false
+var painting: bool = false:
+	set(value):
+		if painting and not value:
+			_interrupt_touches()
+		painting = value
 ## Đang chọn chỗ đặt thì cú chạm nhắm vào ô đất, không vào vật đứng gần đó.
-var placing: bool = false
+var placing: bool = false:
+	set(value):
+		# Lúc nhấc nhà bằng cách giữ lâu, ngón đang giữ còn phải kéo được nhà.
+		if placing and not value:
+			_interrupt_touches()
+		placing = value
 ## Nhận điểm chạm trên màn hình, trả về vật có biểu tượng nổi ở đó hoặc null. Hỏi trước khi bắn tia.
 var floating: Callable
 ## Nhận vật dưới ngón tay giữ yên đủ lâu, trả về đã nhấc nó lên chưa.
@@ -76,7 +85,7 @@ func _ready() -> void:
 	_edge_timer.wait_time = 1.0 / 30
 	_edge_timer.timeout.connect(_push_edge)
 	add_child(_edge_timer)
-	Router.opened.connect(_on_screen_opened.unbind(1))
+	Router.opened.connect(_interrupt_touches.unbind(1))
 	_apply()
 
 
@@ -156,9 +165,9 @@ func _notification(what: int) -> void:
 		_cancel_gesture()
 
 
-## Ngón đặt trên đảo vẫn có thể gửi sự kiện nhả khi màn con đã mở.
+## Nhả ngón sau khi mở màn con hoặc đóng thẻ xây không được tính là chạm mới.
 ## Cú chạm đã xong và tự mở màn thì giữ thứ tự chọn các vật cùng chỗ.
-func _on_screen_opened() -> void:
+func _interrupt_touches() -> void:
 	if not _fingers.is_empty():
 		_fingers.clear()
 		_cancel_gesture()

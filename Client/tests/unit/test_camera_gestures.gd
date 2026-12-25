@@ -185,6 +185,47 @@ func test_extra_finger_cannot_steer_a_pinch() -> void:
 	camera.free()
 
 
+func test_closing_placement_or_paving_discards_the_old_touch() -> void:
+	var camera := IslandCamera.new()
+	Session.add_child(camera)
+	var farm := WorldTarget.new(WorldTarget.Kind.BUILDING, "farm", Vector3.ONE)
+	camera.add_child(farm)
+	camera.floating = func(_at: Vector2) -> WorldTarget: return farm
+	var hits: PackedStringArray = []
+	camera.target_tapped.connect(func(target: WorldTarget) -> void: hits.append(target.id))
+	var point := camera.get_viewport().get_visible_rect().size / 2
+	for mode: String in ["place", "paint"]:
+		camera.placing = mode == "place"
+		camera.painting = mode == "paint"
+		hits.clear()
+		_touch(camera, point, true)
+		# Ngón khác đóng thẻ khi ngón đầu vẫn trên bong bóng thu hoạch.
+		camera.placing = false
+		camera.painting = false
+		_touch(camera, point, false)
+		check(hits.is_empty(), mode + " must not collect on release")
+		hits.clear()
+		_tap(camera, point)
+		equal(hits, PackedStringArray(["farm"]), mode + " accepts a new tap")
+
+	# Giữ để nhấc nhà phải cho kéo tiếp, nhưng đóng thẻ thì dừng cả cuộn sát mép.
+	camera.hold = func(_target: WorldTarget) -> bool:
+		camera.placing = true
+		return true
+	_touch(camera, point, true)
+	camera._on_held()
+	_move_finger(camera, 0, Vector2(5, point.y))
+	check(not camera._edge_timer.is_stopped(), "long press can still carry to the edge")
+	camera.placing = false
+	check(camera._edge_timer.is_stopped(), "cancel stops edge scrolling immediately")
+	var canceled := camera.view()
+	camera._push_edge()
+	_move_finger(camera, 0, point)
+	_touch(camera, point, false)
+	equal(camera.view(), canceled, "the old finger cannot move the camera")
+	camera.free()
+
+
 func test_opening_a_screen_interrupts_island_touches() -> void:
 	var old_host := Router._host
 	var factories := Router._factories.duplicate()
