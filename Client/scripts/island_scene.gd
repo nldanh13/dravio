@@ -170,7 +170,7 @@ func _ready() -> void:
 	Router.register("mail", MailScreen.new)
 	Router.register("codex", CodexScreen.new)
 	Router.register("reveal", _make_reveal)
-	Router.register("evolved", EvolveReveal.new)
+	Router.register("evolved", func() -> Control: return EvolveReveal.new())
 	Router.register("farewell", func() -> Control: return Farewell.new(_leaving))
 	Router.register("layouts", LayoutScreen.new)
 	Router.register("layout_edit", LayoutEditScreen.new)
