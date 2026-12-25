@@ -41,8 +41,12 @@ func _init(sun: DirectionalLight3D, air: Environment, sea: ShaderMaterial) -> vo
 	for entry: Dictionary in sea.shader.get_shader_uniform_list():
 		if entry["type"] == TYPE_COLOR:
 			var id: StringName = entry["name"]
-			var set_to: Variant = sea.get_shader_parameter(id)
-			_day_sea[id] = _color(set_to if set_to != null else RenderingServer.shader_get_parameter_default(sea.shader.get_rid(), id))
+			var day: Variant = sea.get_shader_parameter(id)
+			if day == null:
+				day = RenderingServer.shader_get_parameter_default(sea.shader.get_rid(), id)
+			# Chạy không màn hình thì không có giá trị mặc định, mà cũng không có gì để vẽ.
+			if day != null:
+				_day_sea[id] = _color(day)
 
 
 static func _color(value: Variant) -> Color:
