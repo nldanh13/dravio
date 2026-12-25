@@ -14,6 +14,8 @@ const SIZE: Vector3 = Vector3.ONE * 1.3
 var model: PersonModel
 ## Cấp công trình mà người thợ này đang xây tới.
 var goal_level: int = 0
+## Chỗ gõ búa được giao, kể cả khi thợ còn đang tới.
+var work_spot: Vector3 = Vector3.INF
 var _paths: IslandPaths
 var _walk: Tween
 

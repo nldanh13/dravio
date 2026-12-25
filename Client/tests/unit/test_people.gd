@@ -67,7 +67,7 @@ func test_new_builder_carries_wood_to_the_edge_without_opening_the_plot() -> voi
 	var people := IslandPeople.new(paths, {} as Dictionary[String, DragonView])
 	Settings.add_child(people)
 	people._opened = true
-	people._sync_builders(state, false)
+	people._sync_builders(state)
 	var worker := people._builders[farm.id + "#0"]
 	var home := worker.position
 	var spot := paths.workplace(farm.id, 0)
@@ -84,9 +84,46 @@ func test_new_builder_carries_wood_to_the_edge_without_opening_the_plot() -> voi
 	# Vào lại đảo thì thợ đã ở công trình, không phát lại lượt vác gỗ.
 	people = IslandPeople.new(paths, {} as Dictionary[String, DragonView])
 	Settings.add_child(people)
-	people._sync_builders(state, false)
+	people._sync_builders(state)
 	worker = people._builders[farm.id + "#0"]
 	check(not worker.is_walking() and worker.model.rest == &"hammer", "resume at the worksite")
+	people.free()
+	Settings.reduced_motion = before
+
+
+func test_builder_follows_a_moved_farm_during_and_after_delivery() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	state.account.tutorial_done = true
+	state.jobs.clear()
+	var farm := state.building_of_type("BLD_004")
+	var paths := IslandPaths.new()
+	var people := IslandPeople.new(paths, {} as Dictionary[String, DragonView])
+	Settings.add_child(people)
+	people.refresh(state, paths.refresh(state))
+	state.jobs.assign([_job(farm.id)])
+	people.refresh(state, paths.refresh(state))
+	var worker := people._builders[farm.id + "#0"]
+	worker._walk.custom_step(0.25)
+	var here := worker.position
+	check(BuildRules.can_place(Catalog.p1().building(farm.type_id), Vector2i(farm.x + 1, farm.y), state, farm.id), "legal move")
+	farm.x += 1
+	people.refresh(state, paths.refresh(state))
+	check(worker.position.is_equal_approx(here) and worker.model._load != null, "keep carrying from the current position")
+	var trip := worker._walk
+	people.refresh(state, true)
+	check(worker._walk == trip, "other changes on the island do not restart this trip")
+	trip.custom_step(4.0)
+	people.refresh(state, paths.refresh(state))
+	check(worker.position.is_equal_approx(paths.workplace(farm.id, 0)), "deliver to the new plot")
+	check(worker.model._load == null and worker.model.rest == &"hammer", "put down the wood once")
+	farm.x -= 1
+	people.refresh(state, paths.refresh(state))
+	check(worker.is_walking() and worker.model._load == null, "move again without a second load")
+	if worker.is_walking():
+		worker._walk.custom_step(4.0)
+	check(worker.position.is_equal_approx(paths.workplace(farm.id, 0)) and worker.model.rest == &"hammer", "resume work")
 	people.free()
 	Settings.reduced_motion = before
 
