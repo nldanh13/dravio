@@ -523,6 +523,16 @@ func test_third_evolution() -> void:
 	state.third_forms_enabled = true
 	equal([CodexRules.shown_forms(state).size(), BagRules.sources(Catalog.p1().item("ITM_008"), state).size()], [180, 2])
 	equal([EvolutionRules.needs(dragon, third, state)[-1].id, EvolutionRules.can_start(dragon, third, state)], ["lineage", false], "blood counts")
+	var mate: DragonState = DragonState.new()
+	mate.id = "b"
+	mate.species_id = "DRG_002"
+	equal(EvolutionRules.child_descends(dragon, mate, state), EvolutionRules.Met.YES, "a parent that evolved twice")
+	equal(EvolutionRules.child_descends(mate, mate, state), EvolutionRules.Met.NO)
+	mate.parent_ids = ["a", "gone"]
+	equal(EvolutionRules.child_descends(mate, mate, state), EvolutionRules.Met.YES, "a grandparent still on the island")
+	mate.parent_ids = ["gone", ""]
+	state.heirs["b"] = true
+	equal(EvolutionRules.child_descends(mate, mate, state), EvolutionRules.Met.UNKNOWN, "the ancestor is out of sight")
 	state.heirs["a"] = true
 	var fits: bool = third.base >= third.least
 	equal(EvolutionRules.can_start(dragon, third, state), fits, "the species decides the potential of a wild dragon")
