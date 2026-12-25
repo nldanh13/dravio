@@ -22,6 +22,7 @@
 ## 25/12/2026 · Câu báo lỗi chỉ luôn chỗ để gỡ
 
 - Lệnh bị từ chối thì dòng báo có kèm nút mở đúng màn: hết ô ấp hoặc đầy kho trứng thì mở Ấp trứng, hết thợ thì mở Hàng chờ xây, cần nâng Nhà chính thì mở Tiến trình, rồng mệt hoặc đàn đầy thì mở danh sách rồng, màn chưa mở thì mở PvE. Đang vẽ đường hoặc sửa bố cục thì không hiện nút, vì rời đi là mất phần đang làm. Lỗi nào có nhiều chỗ để gỡ thì vẫn chỉ báo chữ.
+- Rời đảo đúng lúc trời đổi buổi mà còn mở màn con thì không còn lỗi kịch bản (bot tìm ra).
 
 ## 25/12/2026 · Chạm nút khóa thì nút biết trả lời
 
