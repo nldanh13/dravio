@@ -32,6 +32,13 @@ func test_the_layout_in_use_is_the_island_itself() -> void:
 	equal(LayoutRules.plan(1, state).buildings.size(), 2)
 
 
+func test_moving_a_building_keeps_the_selected_turn() -> void:
+	var cell := Vector2i(20, 31)
+	equal(BuildRules.move_payload(cell), "x=20&y=31&rot=0", "default orientation")
+	for turn: int in [0, 90, 180, 270]:
+		equal(BuildRules.move_payload(cell, turn), "x=20&y=31&rot=%d" % turn, "position and turn travel together")
+
+
 func test_editing_a_drawing() -> void:
 	var state: IslandState = _state(5)
 	state.buildings.append(_building("b", Vector2i(30, 30)))

@@ -74,9 +74,11 @@ namespace Dravio.Domain.Presenters
         public static long FullAt(BuildingState b, long now)
         {
             if (b.RatePerHourMilli <= 0) return long.MaxValue;
-            long missing = b.BufferCap * 1000 - AccruedMilli(b, now);
+            // Đếm từ lần chốt, tránh làm tròn phần đã tích lũy ở mỗi lần mở bảng.
+            long missing = b.BufferCap * 1000 - b.CarryMilli;
             if (missing <= 0) return now;
-            return now + (missing * 3600 + b.RatePerHourMilli - 1) / b.RatePerHourMilli;
+            long seconds = (missing * 3600 + b.RatePerHourMilli - 1) / b.RatePerHourMilli;
+            return Math.Max(now, b.LastSettledAt + seconds);
         }
 
         public static bool IsProducer(BuildingState b) => b.RatePerHourMilli > 0 && b.BufferCap > 0;

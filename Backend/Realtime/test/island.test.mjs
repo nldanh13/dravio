@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { Client } from '@colyseus/sdk';
+import { startServer } from '../../../Client/tools/local-server.mjs';
 
 const root = mkdtempSync(join(tmpdir(), 'Dravio realtime '));
 const executable = join(root, 'bin', process.platform === 'win32' ? 'Dravio.IslandServer.exe' : 'Dravio.IslandServer');
@@ -165,6 +166,37 @@ test('P1 staging has separate admission and resumes the same save after carrier-
   assert.equal(second.sequence, first.sequence);
   assert.ok(second.lastVisit >= first.now);
   await resumed.leave();
+});
+
+test('Android QA counts only the first successful sync of each local session', { timeout: 30000 }, async t => {
+  const host = await startServer(join(root, 'phone'), { executable, features: [], observeSessions: true });
+  t.after(() => host.stop());
+  const client = new Client(host.env.DRAVIO_REALTIME_URL);
+  const connect = async () => {
+    for (let n = 0; ; n++) {
+      try {
+        const room = await client.create('island_p1', { token: host.token, p1_alpha: 1 });
+        room.reconnection.enabled = false;
+        return room;
+      } catch (error) {
+        if (error.code !== 409 || n >= 40) throw error;
+        await wait(100);
+      }
+    }
+  };
+  const broken = await connect();
+  const closed = new Promise(resolve => broken.onLeave(resolve));
+  assert.equal((await send(broken, Buffer.concat([read, Buffer.from([1])]))).subarray(8).toString(), 'INVALID_REQUEST');
+  await closed;
+  for (const expected of [1, 2]) {
+    const room = await connect();
+    assert.equal(host.initialReplies, expected - 1);
+    snapshot(await send(room));
+    snapshot(await send(room));
+    for (let i = 0; i < 100 && host.initialReplies < expected; i++) await wait(20);
+    assert.equal(host.initialReplies, expected);
+    await room.leave();
+  }
 });
 
 test('a solo P1 room opens a later feature only when its host names it', { timeout: 20000 }, async t => {
