@@ -32,6 +32,39 @@ func test_every_species_has_its_own_moving_model() -> void:
 		model.free()
 
 
+func test_settings_keep_the_dragon_in_step_until_motion_is_reduced() -> void:
+	var before: bool = Settings.reduced_motion
+	Settings.reduced_motion = false
+	var dragon := DragonModel.new("DRG_001")
+	Settings.add_child(dragon)
+	var player: AnimationPlayer = dragon.find_child("Clips", true, false)
+	dragon.play(&"attack", 2.0)
+	player.advance(0.1)
+	dragon.rest = &"work"
+	# Đổi tốc độ xem trận và kéo âm lượng đều phát changed.
+	Settings.changed.emit()
+	equal(player.current_animation, "attack", "keep the strike")
+	player.advance(0.15)
+	check(is_equal_approx(player.current_animation_position, 0.5), "reach contact at the original rate")
+	player.advance(dragon.duration(&"attack"))
+	equal(player.current_animation, "work", "keep the queued pose")
+
+	dragon.play(&"walk", 1.4)
+	player.advance(0.1)
+	Settings.changed.emit()
+	equal(player.current_animation, "walk", "keep walking while the island moves the dragon")
+	check(is_equal_approx(player.current_animation_position, 0.14), "keep the step phase")
+	Settings.reduced_motion = true
+	Settings.changed.emit()
+	check(not player.is_playing(), "freeze on reduced motion")
+	Settings.reduced_motion = false
+	Settings.changed.emit()
+	equal(player.current_animation, "work", "resume the rest pose")
+	dragon.free()
+	Settings.reduced_motion = before
+	Settings.changed.emit()
+
+
 func test_dragons_grow_with_age() -> void:
 	var baby: DragonModel = DragonModel.new("DRG_001", DragonState.Age.BABY)
 	var adult: DragonModel = DragonModel.new("DRG_001", DragonState.Age.ADULT)
