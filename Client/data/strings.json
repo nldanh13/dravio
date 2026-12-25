@@ -9079,6 +9079,10 @@
   "Đang nối lại",
   "Reconnecting"
  ],
+ "ui.sys.sending": [
+  "Đang gửi…",
+  "Sending…"
+ ],
  "ui.sys.session_in_use_body": [
   "Hãy đóng phiên chơi trước rồi thử lại. Wings to Light không tự chiếm phiên.",
   "Close the previous game session, then retry. Wings to Light will not take it over."
@@ -9094,6 +9098,10 @@
  "ui.sys.session_replaced_title": [
   "Phiên đăng nhập đã thay đổi",
   "Session Replaced"
+ ],
+ "ui.sys.slow": [
+  "Mạng chậm, vẫn đang chờ máy chủ…",
+  "Slow connection, still waiting for the server…"
  ],
  "ui.sys.store_missing": [
   "Chưa có đường dẫn cửa hàng trong bản này",

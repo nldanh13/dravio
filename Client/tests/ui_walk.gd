@@ -299,6 +299,15 @@ func _empty_purse() -> Dictionary[String, int]:
 
 ## Mất mạng quá lâu: hộp báo đóng được, dải ở mép trên mở lại nó, và Thử lại đưa người chơi về đảo.
 func _offline() -> void:
+	# Lệnh gửi hơn một giây chưa có trả lời thì phải nói là đang gửi.
+	var sending: Callable = func(node: Node) -> bool: return node is Label and (node as Label).text == I18n.t("ui.sys.sending") and (node as Label).is_visible_in_tree()
+	Session.busy_changed.emit(true)
+	await _until(func() -> bool: return _find(sending) != null, "A slow command said nothing", 3)
+	await _shot("sending")
+	Session.busy_changed.emit(false)
+	await _wait(0.1)
+	if _find(sending) != null:
+		_fail("The sending strip stayed after the answer")
 	Session._set_link(Session.Link.BLOCKED, "DISCONNECTED")
 	await _wait(0.2)
 	await _shot("offline")
@@ -2555,6 +2564,25 @@ func _meet_leader() -> void:
 	await _until(func() -> bool: return Router.is_open("leader"), "Tapping the leader did not open their profile")
 	await _wait(0.3)
 	Router.clear()
+	# Nhìn cả đảo thì chạm trúng rồng không mở thẻ rồng, chạm nền thì phóng vào khu đó (UX10 §2).
+	camera.focus_on(IslandCamera.CENTER, IslandCamera.FAR_DISTANCE)
+	await _wait(0.7)
+	var small: DragonView = people._dragons.values()[0]
+	if not camera.is_overview() or camera._target_at(camera.unproject_position(small.position + Vector3(0, 0.6, 0))) == small._target:
+		_fail("A dragon took the tap while the whole island was in view")
+	var open: Vector2 = camera.unproject_position(IslandCamera.CENTER)
+	for step: int in 40:
+		if camera._target_at(open) == null:
+			break
+		open += Vector2(0, 8)
+	await _wait(1.1)
+	await _tap(open)
+	await _wait(0.7)
+	if camera.is_overview():
+		_fail("Tapping the ground did not zoom into that part of the island")
+	await _shot("zoomed_in")
+	camera.focus_on(IslandCamera.CENTER, IslandCamera.START_DISTANCE)
+	await _wait(0.6)
 
 
 ## Rồng giúp thợ nâng Nhà chính: giờ xong đúng như màn đã hứa, gọi về thì thợ làm tiếp.

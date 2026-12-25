@@ -584,7 +584,10 @@ func _on_ground(cell: Vector2i) -> void:
 		_painter.tap(cell)
 		return
 	if _placing == null:
-		_card.close()
+		if _card.visible:
+			_card.close()
+		elif _camera.is_overview() and _step == null:
+			_camera.focus_on(RoadView.middle(cell), IslandCamera.START_DISTANCE)
 		return
 	var origin: Vector2i = cell - Vector2i.ONE * (_placing.size / 2)
 	_move_ghost(origin)
