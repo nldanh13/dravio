@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Bot bấm loạn cho các tính năng sau P1
+
+- Sửa lỗi máy chủ: hủy xây một nhà mới khi nhà đó còn bước nâng cấp đang xếp hàng thì máy chủ báo lỗi và không lưu được đảo. Nay các bước đang chờ được trả lại đủ giá ngay lúc hủy, và thợ vừa rảnh làm luôn việc kế tiếp.
+- Kiểm thử máy chủ có thêm bot gửi lệnh ngẫu nhiên lên một đảo lớn bật hết tính năng (84 loại lệnh): không được âm kho, lệnh bị từ chối không được đổi gì, mở lại bản lưu phải y nguyên. Chạy dài: `DRAVIO_FUZZ_ITERATIONS=200000 dotnet run -c Release --project Backend/IslandServer.Tests -- --fuzz`.
+
 ## 25/12/2026 · Đổi Wi-Fi sang 4G không còn bị chặn
 
 - Sửa lỗi: đang chơi mà điện thoại đổi mạng thì game báo đảo đang mở ở nơi khác và bắt bấm Thử lại, vì máy chủ chưa biết đường cũ đã đứt. Nay game tự nối lại, trong bài thử mất khoảng 14 giây. Nếu quá 30 giây vẫn bị giữ (máy khác đang mở thật) thì mới báo.
