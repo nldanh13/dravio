@@ -1,5 +1,6 @@
 extends Node
-## godot --headless --path Client res://tests/island_framing.tscn
+## node Client/tools/check-island-framing.mjs [--gpu]
+## Hoặc godot --headless --path Client res://tests/island_framing.tscn
 
 var _failures: int = 0
 
@@ -51,13 +52,24 @@ func _ready() -> void:
 			if step == 28 or step >= 84:
 				_check(is_equal_approx(camera.fov, 20.0), "Đổi góc nhìn cận hoặc toàn đảo")
 	host.free()
-	await _check_building_labels()
+	await _check_isolated_island()
 	if _failures == 0:
-		print("OK 4 khung hình, 24 lần thu phóng, điểm chạm, giới hạn camera và tên công trình")
+		print("island_framing: OK 4 khung hình, 24 lần thu phóng, điểm chạm, giới hạn camera và tên công trình")
 	get_tree().quit(0 if _failures == 0 else 1)
 
 
-func _check_building_labels() -> void:
+func _check_isolated_island() -> void:
+	var profile := OS.get_environment("DRAVIO_FRAMING_PROFILE")
+	if not profile.is_empty():
+		if ProjectSettings.globalize_path("user://").trim_suffix("/") != profile:
+			_check(false, "Sai thư mục hồ sơ thử đảo")
+			return
+		await _check_building_labels()
+		return
+	# Lệnh Godot trực tiếp chỉ đổi user:// khi không có GPU ghi bộ nhớ đệm.
+	if DisplayServer.get_name() != "headless":
+		_check(false, "Chạy node Client/tools/check-island-framing.mjs --gpu để tách hồ sơ trước khi mở Godot")
+		return
 	# Cảnh đảo tự lưu góc nhìn và đồ đã xem. Chỉ chạy với thư mục trống riêng.
 	const USER_DIR := "application/config/custom_user_dir_name"
 	var current: String = ProjectSettings.get_setting(USER_DIR)
@@ -68,6 +80,14 @@ func _check_building_labels() -> void:
 		ProjectSettings.set_setting(USER_DIR, current)
 		_check(false, "Không tách được hồ sơ thử đảo")
 		return
+	await _check_building_labels()
+	for file: String in DirAccess.get_files_at(path):
+		DirAccess.remove_absolute(path.path_join(file))
+	DirAccess.remove_absolute(path)
+	ProjectSettings.set_setting(USER_DIR, current)
+
+
+func _check_building_labels() -> void:
 	# Không khởi chạy nhạc đảo hoặc tiếng mở bảng trong cảnh kiểm tra khung hình.
 	AudioManager.notification(NOTIFICATION_APPLICATION_PAUSED)
 	var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
@@ -143,10 +163,6 @@ func _check_building_labels() -> void:
 	_check(store._label.visible, "Tên kho đã ngắn lại vẫn bị ẩn")
 	island.free()
 	Session.state = null
-	for file: String in DirAccess.get_files_at(path):
-		DirAccess.remove_absolute(path.path_join(file))
-	DirAccess.remove_absolute(path)
-	ProjectSettings.set_setting(USER_DIR, current)
 
 
 func _check(condition: bool, message: String) -> void:
