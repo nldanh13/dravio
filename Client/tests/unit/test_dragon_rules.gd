@@ -138,6 +138,36 @@ func test_helpers() -> void:
 	check(WorkRules.candidates(farm.id, state).size() == state.dragons.size(), "everyone on the island is listed")
 
 
+func test_job_sites_for_one_dragon() -> void:
+	var state: IslandState = _state()
+	state.account.tutorial_done = true
+	state.jobs.clear()
+	var dragon: DragonState = state.dragon("DRG_A4")
+	dragon.age = DragonState.Age.ADULT
+	dragon.satiety = 100
+	dragon.energy = 100
+	dragon.task = null
+	var farm: BuildingState = state.building_of_type("BLD_004")
+	var quiet: int = WorkRules.sites(dragon, state, NOW).size()
+	check(quiet > 0, "producers are listed")
+	var job: JobState = _job("JOB_1", JobState.Kind.UPGRADE, NOW + 100000)
+	job.target_id = farm.id
+	state.jobs.assign([job])
+	var sites: Array[WorkRules.Site] = WorkRules.sites(dragon, state, NOW)
+	equal([sites.size(), sites[0].key()], [quiet + 1, farm.id + "/build"], "building work comes first")
+	var post: WorkPost = WorkPost.new()
+	post.dragon_id = "DRG_A5"
+	state.work_projects[farm.id] = post
+	sites = WorkRules.sites(dragon, state, NOW)
+	equal([sites[-1].key(), sites[-1].helper], [farm.id + "/build", "DRG_A5"], "a taken place goes last")
+	dragon.age = DragonState.Age.BABY
+	sites = WorkRules.sites(dragon, state, NOW)
+	equal(sites[-1].block, "ui.work.young", "babies do not build")
+	equal(sites[0].block, "", "but they can help a farm")
+	state.jobs.clear()
+	state.work_projects.clear()
+
+
 func test_teaching_and_work_skills() -> void:
 	var state: IslandState = _state()
 	var teacher: DragonState = state.dragon("DRG_A4")

@@ -131,6 +131,7 @@ func _ready() -> void:
 	Router.register("specialize", SpecScreen.new)
 	Router.register("cancel_build", CancelBuildScreen.new)
 	Router.register("helper", HelperScreen.new)
+	Router.register("job_sites", JobSitesScreen.new)
 	Router.register("rename_dragon", RenameDragonScreen.new)
 	Router.register("expand", ExpandScreen.new)
 	Router.register("auto_feed", AutoFeedScreen.new)
@@ -500,7 +501,10 @@ func _on_target(target: WorldTarget) -> void:
 		WorldTarget.Kind.DRAGON:
 			_hud.set_bottom_visible(false)
 			var dragon: DragonState = Session.state.dragon(target.id)
-			AudioManager.play_dragon(dragon.species_id, dragon.age)
+			if MoodRules.is_weary(dragon):
+				AudioManager.play_weary_dragon(dragon.species_id, dragon.age)
+			else:
+				AudioManager.play_dragon(dragon.species_id, dragon.age)
 			_card.show_dragon(target.id)
 
 

@@ -5351,13 +5351,17 @@
   "Có thể vào trận. Chọn kỹ năng trước khi xếp đội.",
   "Ready for a team. Choose skills before setting your lineup."
  ],
+ "ui.gtree.back": [
+  "Về {name}",
+  "Back to {name}"
+ ],
  "ui.gtree.center": [
   "Về giữa",
   "Recenter"
  ],
  "ui.gtree.expand": [
-  "+ Tải đời trước",
-  "+ Load earlier generation"
+  "+ Đời trước",
+  "+ Earlier"
  ],
  "ui.gtree.legend": [
   "Chấm màu: nguyên tố chủ · Ô mờ: rồng đã thả · +: còn đời trước",
@@ -9391,6 +9395,10 @@
   "Giao rồng",
   "Assign dragon"
  ],
+ "ui.work.assign_job": [
+  "Giao việc",
+  "Give a job"
+ ],
  "ui.work.block.Busy": [
   "Rồng đang bận. Hãy chọn rồng rảnh.",
   "This dragon is busy. Choose an idle dragon."
@@ -9458,6 +9466,10 @@
  "ui.work.hungry": [
   "Đói, cần cho ăn trước",
   "Hungry, needs a meal first"
+ ],
+ "ui.work.idle": [
+  "Đang rảnh",
+  "Free right now"
  ],
  "ui.work.no_path": [
   "Chưa có đường đi an toàn. Thử đổi chỗ nghỉ hoặc chọn công trình khác.",
