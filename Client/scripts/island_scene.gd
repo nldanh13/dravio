@@ -131,6 +131,7 @@ func _ready() -> void:
 	Router.register("specialize", SpecScreen.new)
 	Router.register("cancel_build", CancelBuildScreen.new)
 	Router.register("helper", HelperScreen.new)
+	Router.register("job_sites", JobSitesScreen.new)
 	Router.register("rename_dragon", RenameDragonScreen.new)
 	Router.register("expand", ExpandScreen.new)
 	Router.register("auto_feed", AutoFeedScreen.new)

@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Giao việc từ con rồng, phả hệ nhiều đời
+
+- Thẻ rồng trên đảo và tab Tổng quan có nút **Giao việc**: mở danh sách mọi công trình con ấy giúp được, kèm sản lượng hoặc giờ xong trước và sau. Chỗ còn trống và việc đang xây đứng trước; chỗ đã có rồng thì nói con nào đang giúp. Rồng đang làm thì nút đổi thành **Gọi về** (S32 §1).
+- Khác tài liệu: chọn trong danh sách, chưa chọn bằng cách chạm công trình sáng lên trên đảo.
+- Cây phả hệ có nút **+ Đời trước** ở ông bà còn biết bố mẹ, kể cả con đã thả, và nút quay về con đang xem (S32 §3).
+
 ## 25/12/2026 · Đảo về đêm có tiếng
 
 - Trời tối trên đảo thì có tiếng dế, lá xào xạc và một loài chim đêm gọi thưa, chồng lên tiếng sóng. Bão tới, vào trận hoặc mở bản đồ quần đảo thì lặng.
