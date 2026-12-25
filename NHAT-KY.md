@@ -13,6 +13,10 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Màn chuẩn bị trận năm kẻ địch vừa màn
+
+- Bảy màn có năm kẻ địch cao quá màn hình khi chữ 130%, cả cửa sổ bị thu còn 83% (bot tìm ra). Nay hình kẻ địch nhỏ và đứng sát hơn khi có năm con, cửa sổ gần như giữ nguyên cỡ.
+
 ## 25/12/2026 · Biết trước con có huyết thống bậc ba hay không
 
 - Chọn đủ đôi ở màn Lai thì thấy ngay con chắc chắn có, có thể có hay không có huyết thống để tiến hóa lần ba. Rồng có huyết thống được ghi ở tab Di truyền. Cả hai chỉ hiện khi máy chủ mở bậc ba.
