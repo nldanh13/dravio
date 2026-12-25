@@ -299,6 +299,15 @@ func _empty_purse() -> Dictionary[String, int]:
 
 ## Mất mạng quá lâu: hộp báo đóng được, dải ở mép trên mở lại nó, và Thử lại đưa người chơi về đảo.
 func _offline() -> void:
+	# Lệnh gửi hơn một giây chưa có trả lời thì phải nói là đang gửi.
+	var sending: Callable = func(node: Node) -> bool: return node is Label and (node as Label).text == I18n.t("ui.sys.sending") and (node as Label).is_visible_in_tree()
+	Session.busy_changed.emit(true)
+	await _until(func() -> bool: return _find(sending) != null, "A slow command said nothing", 3)
+	await _shot("sending")
+	Session.busy_changed.emit(false)
+	await _wait(0.1)
+	if _find(sending) != null:
+		_fail("The sending strip stayed after the answer")
 	Session._set_link(Session.Link.BLOCKED, "DISCONNECTED")
 	await _wait(0.2)
 	await _shot("offline")
@@ -2555,6 +2564,66 @@ func _meet_leader() -> void:
 	await _until(func() -> bool: return Router.is_open("leader"), "Tapping the leader did not open their profile")
 	await _wait(0.3)
 	Router.clear()
+	# Nhìn cả đảo thì chạm trúng rồng không mở thẻ rồng, chạm nền thì phóng vào khu đó (UX10 §2).
+	camera.focus_on(IslandCamera.CENTER, IslandCamera.FAR_DISTANCE)
+	await _wait(0.7)
+	var small: DragonView = people._dragons.values()[0]
+	if not camera.is_overview() or camera._target_at(camera.unproject_position(small.position + Vector3(0, 0.6, 0))) == small._target:
+		_fail("A dragon took the tap while the whole island was in view")
+	var open: Vector2 = camera.unproject_position(IslandCamera.CENTER)
+	for step: int in 40:
+		if camera._target_at(open) == null:
+			break
+		open += Vector2(0, 8)
+	await _wait(1.1)
+	await _tap(open)
+	await _wait(0.7)
+	if camera.is_overview():
+		_fail("Tapping the ground did not zoom into that part of the island")
+	await _shot("zoomed_in")
+	await _nest_scenes(camera)
+	camera.focus_on(IslandCamera.CENTER, IslandCamera.START_DISTANCE)
+	await _wait(0.6)
+
+
+## Bắt đầu lai thì bố mẹ tới cạnh tổ, có trứng thì trứng nằm trong ổ. Việc lai giả vì chờ lai thật quá lâu.
+func _nest_scenes(camera: IslandCamera) -> void:
+	var scenes: NestScenes = _find(func(node: Node) -> bool: return node is NestScenes)
+	var state: IslandState = Session.state
+	var pair: Array[DragonView] = []
+	for dragon: DragonState in state.dragons:
+		var view: DragonView = scenes._dragons.get(dragon.id)
+		if pair.size() < 2 and view != null and view.mood == MoodRules.Mood.FREE and dragon.age == DragonState.Age.ADULT:
+			pair.append(view)
+	if pair.size() < 2:
+		_fail("Nobody is free to become a parent")
+		return
+	var job: JobState = JobState.new()
+	job.id = "walk"
+	job.kind = JobState.Kind.BREED
+	job.parent_ids = [pair[0].dragon_id, pair[1].dragon_id]
+	camera.focus_on(scenes._paths.before(scenes._nest, 0.0), IslandCamera.NEAR_DISTANCE)
+	var near: NearSounds = _find(func(node: Node) -> bool: return node is NearSounds)
+	var heard: PackedStringArray = []
+	near.heard.connect(func(sound: String) -> void: heard.append(sound))
+	state.jobs.append(job)
+	scenes.refresh(state)
+	await _until(func() -> bool: return scenes.has_node("Ring0"), "The parents did not meet at the nest", 25)
+	await _wait(0.5)
+	await _shot("nest_bond")
+	if not (heard.has("paw") or heard.has("stomp") or heard.has("slither")):
+		_fail("Nobody heard the parents walk to the nest: %s" % heard)
+	if pair[0].position.distance_to(pair[1].position) > pair[0].closeness(pair[1]) * 1.6:
+		_fail("The parents are too far apart to touch noses")
+	state.jobs.erase(job)
+	state.eggs.append(EggState.new())
+	scenes.refresh(state)
+	state.eggs.pop_back()
+	await _wait(4.0)
+	if not scenes.showing_egg:
+		_fail("The new egg is not in the nest")
+	await _shot("nest_egg")
+	scenes.refresh(state)
 
 
 ## Rồng giúp thợ nâng Nhà chính: giờ xong đúng như màn đã hứa, gọi về thì thợ làm tiếp.

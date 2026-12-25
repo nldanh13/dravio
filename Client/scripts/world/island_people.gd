@@ -74,6 +74,13 @@ func _sync_leader(state: IslandState, moved: bool) -> void:
 			_wait()
 
 
+func everyone() -> Array[PersonView]:
+	var out: Array[PersonView] = _builders.values()
+	if leader != null:
+		out.append(leader)
+	return out
+
+
 ## Quay về camera và vẫy tay: lúc mở đảo và khi được chạm.
 func greet() -> void:
 	leader.stop()
@@ -100,7 +107,7 @@ func _wait() -> void:
 
 ## Chặng kế tiếp: lâu lâu ghé vuốt một con rồng rảnh, không thì tới xem một công trình, ưu tiên nơi đang xây.
 func _stroll() -> void:
-	if leader == null or Settings.reduced_motion or leader.is_walking():
+	if leader == null or Session.state == null or Settings.reduced_motion or leader.is_walking():
 		return
 	var state: IslandState = Session.state
 	if Time.get_ticks_msec() >= _next_pet and _visit_dragon():
@@ -116,6 +123,9 @@ func _stroll() -> void:
 
 
 func _look_over(id: String, busy: bool) -> void:
+	# Vừa rời phiên chơi trong lúc thủ lĩnh đang đi.
+	if Session.state == null:
+		return
 	if Session.state.building(id) != null:
 		leader.face(_paths.facing(id, leader.position))
 		if busy:

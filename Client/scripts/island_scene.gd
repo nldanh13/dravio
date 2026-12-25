@@ -27,6 +27,7 @@ var _storm_timer: Timer = Timer.new()
 var _core_phase: CoreRules.Phase = CoreRules.Phase.CLOSED
 var _light: DayLight
 var _people: IslandPeople = IslandPeople.new(_paths, _dragons)
+var _nursery: NestScenes = NestScenes.new(_paths, _dragons)
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
 var _tutorial: TutorialPanel = TutorialPanel.new()
@@ -115,6 +116,9 @@ func _ready() -> void:
 	_objects.add_child(_decor)
 	_objects.add_child(_wild)
 	_objects.add_child(_people)
+	_objects.add_child(_nursery)
+	_nursery.egg_changed.connect(_refresh_buildings)
+	add_child(NearSounds.new(_camera, _dragons, _people))
 	Router.setup(_screens)
 	Router.register("build", _make_build_screen)
 	Router.register("dragons", DragonListScreen.new)
@@ -322,7 +326,7 @@ func _refresh_buildings() -> void:
 			view.set_selected(_lit.has(building.id))
 		view.set_label(label)
 		view.set_building(waits or state.construction_job(building.id) != null)
-		view.set_egg(building.type_id == IslandState.NEST and state.hatch_job() != null)
+		view.set_egg(building.type_id == IslandState.NEST and (state.hatch_job() != null or _nursery.showing_egg))
 		var ready_at: int = building.reaches_at((building.buffer_cap + 1) / 2, now)
 		var ready: bool = state.account.tutorial_done and ready_at >= 0 and ready_at <= now
 		view.set_bubble(def.produces if def != null and ready else "")
@@ -401,6 +405,8 @@ func _sync_dragons(state: IslandState) -> void:
 		_dragons[dragon.id] = view
 		_objects.add_child(view)
 	_people.refresh(state, moved)
+	if state.account.tutorial_done:
+		_nursery.refresh(state)
 
 
 func _on_camera_moved() -> void:
@@ -582,7 +588,10 @@ func _on_ground(cell: Vector2i) -> void:
 		_painter.tap(cell)
 		return
 	if _placing == null:
-		_card.close()
+		if _card.visible:
+			_card.close()
+		elif _camera.is_overview() and _step == null:
+			_camera.focus_on(RoadView.middle(cell), IslandCamera.START_DISTANCE)
 		return
 	var origin: Vector2i = cell - Vector2i.ONE * (_placing.size / 2)
 	_move_ghost(origin)

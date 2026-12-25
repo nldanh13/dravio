@@ -188,6 +188,8 @@ func test_only_island_ornaments_use_coarser_lods_on_low_quality() -> void:
 	Settings.quality = PaceKeeper.LOW
 	Settings.changed.emit()
 	check(crest.lod_bias < 1.0, "apply low quality to existing dragons")
+	check(view.clips() == view._model._player, "footsteps still follow the visible dragon after a quality change")
+	equal(view.step_sound, DragonView.footfall(Catalog.p1().species(dragon.species_id), dragon.age), "keep the evolved dragon's step")
 	view.free()
 	Settings.quality = before
 	Settings.changed.emit()
