@@ -512,3 +512,23 @@ func test_hungry_dragon_card_fits_the_safe_area() -> void:
 	Settings.set_text_scale(scale)
 	I18n.stretch = stretch
 	I18n.set_language(locale)
+
+
+## Hộp thoại dài hơn màn thì cuộn ở mọi cỡ chữ; hộp vừa màn thì giữ nguyên chiều cao, không có thanh cuộn.
+func test_a_tall_dialog_scrolls_at_every_text_size() -> void:
+	var scale: float = Settings.text_scale
+	var view: float = Session.get_viewport().get_visible_rect().size.y
+	for factor: float in Settings.TEXT_SCALES:
+		Settings.set_text_scale(factor)
+		for tall: float in [view * 0.4, view * 1.2] as Array[float]:
+			var content: VBoxContainer = VBoxContainer.new()
+			content.custom_minimum_size.y = tall
+			var fit: FitScroll = FitScroll.new(content, FitScroll.DIALOG)
+			var panel: PanelContainer = UiKit.panel("WindowPanel", fit)
+			Session.add_child(panel)
+			fit.refresh()
+			var height: float = panel.get_combined_minimum_size().y
+			check(height <= view, "%d px of content at %s is %d px tall" % [tall, factor, height])
+			equal(fit.get_v_scroll_bar().max_value > 0.0 and fit.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO, tall > view or Settings.is_large_text(), "scrolls at %s with %d px" % [factor, tall])
+			panel.free()
+	Settings.set_text_scale(scale)
