@@ -156,16 +156,19 @@ func _field(state: IslandState, now: int) -> Control:
 	layout.add_child(line)
 	var panel: PanelContainer = UiKit.panel("CardPanel", layout)
 	# Chữ lớn mà thêm một hàng dưới sân thì nút Bắt đầu trận bị đẩy ra ngoài màn, nên xếp gọn dưới hàng sau.
-	var perks: Container = UiKit.row(8)
-	if Settings.is_large_text():
+	var large: bool = Settings.is_large_text()
+	var perks: Container
+	if large:
 		perks = GridContainer.new()
 		perks.columns = 2
+	else:
+		perks = UiKit.row(8)
 	if StatusRules.is_open(state):
 		panel.add_child(_link(perks))
 	if MasteryRules.is_open(state):
 		_synergies(perks, state)
 	if perks.get_child_count() > 0:
-		(back if Settings.is_large_text() else layout).add_child(perks)
+		(back if large else layout).add_child(perks)
 	else:
 		perks.free()
 	# Nền cùng màu đất của vùng sắp đánh.
