@@ -53,6 +53,15 @@ func _ready() -> void:
 		battle_speed = clampi(int(str(file.get_value("battle", "speed", 1))), 1, 4)
 		set_text_scale(float(str(file.get_value("display", "text_scale", 1.0))))
 		I18n.set_language(str(file.get_value("display", "language", "vi")))
+	else:
+		follow_device(OS.get_locale_language(), DisplayServer.accessibility_should_reduce_animation() > 0, DisplayServer.accessibility_should_increase_contrast() > 0)
+
+
+## Lần mở đầu tiên thì theo cài đặt của máy (S55 §2); từ khi người chơi đổi gì thì chỉ theo tệp đã lưu.
+func follow_device(language: String, calm: bool, contrast: bool) -> void:
+	I18n.set_language("vi" if language == "vi" else "en")
+	reduced_motion = calm
+	set_high_contrast(contrast)
 
 
 ## Nhân mọi cỡ chữ của theme, nên màn nào dùng theme cũng đổi theo.

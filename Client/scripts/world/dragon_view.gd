@@ -148,7 +148,7 @@ func _adjust_ornaments() -> void:
 	var extras: MeshInstance3D = _model.find_child("Evolved", true, false)
 	if extras != null:
 		var quality := PaceKeeper.level(Settings.quality, PaceKeeper.memory())
-		extras.lod_bias = 0.7 if quality == PaceKeeper.LOW else 1.0
+		extras.lod_bias = 0.6 if quality == PaceKeeper.LOW else 1.0
 
 
 func cheer() -> void:
@@ -159,6 +159,32 @@ func cheer() -> void:
 func eat() -> void:
 	_stand()
 	_model.play(&"eat")
+	IslandFx.heart(self, _model.head() + Vector3(0, 0.6, 0))
+
+
+## Rảnh thì mới diễn; chỉ con điềm tĩnh ngước nhìn trời.
+func can_gesture(clip: StringName) -> bool:
+	return mood == MoodRules.Mood.FREE and roaming and not _model.rest.begins_with("sleep") and (clip != &"look_sky" or _activity == 0)
+
+
+## Dừng lại làm một cử chỉ rồi đi tiếp.
+func gesture(clip: StringName) -> void:
+	_halt()
+	_model.play(clip)
+	_rest.start(_model.duration(clip) + 0.5)
+
+
+## Thủ lĩnh đứng cách tâm con rồng chừng này để tay vừa tới đầu nó.
+func arm_length() -> float:
+	return _model.reach + 0.6
+
+
+## Thủ lĩnh ở [param from] vuốt ve: quay lại và lim dim thích thú.
+func be_petted(from: Vector3) -> void:
+	_halt()
+	_face(from)
+	_model.play(&"happy")
+	_rest.start(PersonModel.LENGTHS[&"pet"] + 1.0)
 
 
 ## Bạn vừa tới nơi: quay lại chào.
@@ -175,9 +201,9 @@ func greet(friend: DragonView) -> void:
 	_wait()
 
 
-## Đang rảnh và đứng yên, có thể chào.
+## rest là dáng sau khi diễn xong. Chờ hết cử chỉ hiện tại rồi mới chào hoặc được vuốt ve.
 func is_idle() -> bool:
-	return mood == MoodRules.Mood.FREE and roaming and _model.rest.begins_with("idle") and not _is_walking()
+	return mood == MoodRules.Mood.FREE and roaming and _model.rest.begins_with("idle") and not _is_walking() and not _model._is_acting()
 
 
 func _pick_home(wanted: Vector3) -> Vector3:

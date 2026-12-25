@@ -5,6 +5,7 @@ extends RefCounted
 
 const ROAD_WEIGHT: float = 0.35
 const HOME_ROOM: float = 2.0
+const EDGE: float = 0.05
 
 var _grid: AStarGrid2D = AStarGrid2D.new()
 var _land: Rect2i
@@ -159,8 +160,9 @@ func route(from: Vector3, to: Vector3) -> PackedVector3Array:
 	return out
 
 
-## Chỗ đứng làm việc thứ [param order] quanh công trình, phía camera trước. Vector3.INF nếu hết chỗ trống.
-func post(building_id: String, order: int) -> Vector3:
+## Thủ lĩnh có thể dùng lối còn lại nếu vị trí ưu tiên đã hết. Rồng làm việc
+## cần chỗ riêng ([param distinct]), nên trả Vector3.INF khi hết ô.
+func post(building_id: String, order: int, distinct: bool = false) -> Vector3:
 	if order < 0 or not _footprints.has(building_id):
 		return Vector3.INF
 	var area: Rect2i = _footprints[building_id]
@@ -169,8 +171,9 @@ func post(building_id: String, order: int) -> Vector3:
 		for y: int in range(area.position.y - 1, area.end.y + 1):
 			if not area.has_point(Vector2i(x, y)) and is_free(Vector2i(x, y)):
 				ring.append(Vector2i(x, y))
-	if order >= ring.size():
+	if ring.is_empty() or (distinct and order >= ring.size()):
 		return Vector3.INF
+	order = mini(order, ring.size() - 1)
 	# Camera nhìn từ góc x nhỏ, y nhỏ; đứng giữa cạnh trước để không khuất và không che biển tên.
 	var front: Vector2 = Vector2(area.position) + Vector2(area.size.x * 0.3, -1)
 	ring.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
@@ -181,6 +184,17 @@ func post(building_id: String, order: int) -> Vector3:
 	var spaced: int = (ring.size() + 1) / 2
 	var index: int = order * 2 if order < spaced else (order - spaced) * 2 + 1
 	return RoadView.middle(ring[index])
+
+
+## Chỗ thợ thứ [param order] gõ búa: ngay mép nền ở hai cạnh quay về camera, nên nhà san sát vẫn thấy thợ.
+func workplace(building_id: String, order: int) -> Vector3:
+	if not _footprints.has(building_id):
+		return Vector3.INF
+	var area: Rect2i = _footprints[building_id]
+	var along: float = [0.3, 0.35, 0.75, 0.8, 0.52][order % 5]
+	var side: float = area.size.x * along
+	var spot: Vector2 = Vector2(side, EDGE) if order % 2 == 0 else Vector2(EDGE, side)
+	return Vector3(area.position.x + spot.x, 0, -(area.position.y + spot.y))
 
 
 ## Hướng quay mặt vào giữa công trình.

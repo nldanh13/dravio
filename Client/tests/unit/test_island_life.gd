@@ -31,7 +31,7 @@ func test_paths_go_around_buildings_and_prefer_roads() -> void:
 	for building: BuildingState in state.buildings:
 		var posts: Dictionary[Vector3, bool] = {}
 		for order: int in 3:
-			var spot: Vector3 = paths.post(building.id, order)
+			var spot: Vector3 = paths.post(building.id, order, true)
 			check(paths.is_free(IslandPaths.cell_of(spot)), building.id + " post is taken")
 			posts[spot] = true
 		equal(posts.size(), 3, building.id + " has a place for each")
@@ -83,6 +83,25 @@ func test_same_cell_destination_must_still_be_walkable() -> void:
 	equal(paths.route(spot, spot), PackedVector3Array([spot]), "same valid post")
 
 
+func test_leader_can_still_visit_the_only_free_cell_by_hq() -> void:
+	var paths := IslandPaths.new()
+	var state := _island()
+	var hall := state.building_of_type(IslandState.HQ)
+	var area := Rect2i(1, 1, 3, 3)
+	paths._land = area.grow(1)
+	paths._footprints[hall.id] = area
+	IslandPaths._fill(paths._solid, paths._land)
+	var door := Vector2i(2, 0)
+	paths._solid.erase(door)
+	var herd: Dictionary[String, DragonView] = {}
+	var people := IslandPeople.new(paths, herd)
+	Session.add_child(people)
+	equal(people._door(state), RoadView.middle(door), "a single exit is enough for the leader")
+	paths._solid[door] = true
+	equal(people._door(state), Vector3.INF, "never spawn a leader on an obstacle")
+	people.free()
+
+
 func test_crowded_worksite_fills_each_open_cell_once() -> void:
 	# Công trình 2×2 có 12 ô xung quanh. Lấp dần để thử cả khi chỉ còn ba ô.
 	var paths: IslandPaths = IslandPaths.new()
@@ -97,14 +116,20 @@ func test_crowded_worksite_fills_each_open_cell_once() -> void:
 	for remaining: int in range(ring.size(), -1, -1):
 		var used: Dictionary[Vector2i, bool] = {}
 		for order: int in remaining:
-			var spot: Vector3 = paths.post("site", order)
+			var spot: Vector3 = paths.post("site", order, true)
 			if spot == Vector3.INF:
 				continue
 			var cell: Vector2i = IslandPaths.cell_of(spot)
 			check(ring.has(cell) and paths.is_free(cell), "worker outside the available ring")
 			used[cell] = true
 		equal(used.size(), remaining, "distinct posts with %d spaces" % remaining)
-		equal(paths.post("site", remaining), Vector3.INF, "no space left with %d posts" % remaining)
+		equal(paths.post("site", remaining, true), Vector3.INF, "no space left with %d posts" % remaining)
+		# Khi hết ô trống bên ngoài, thợ vẫn đứng trong lô, rồng không chiếm chỗ thợ.
+		if remaining == 0:
+			for order: int in 5:
+				var worker := paths.workplace("site", order)
+				check(worker.is_finite() and site.has_point(IslandPaths.cell_of(worker)), "builder stays inside the plot")
+				equal(paths.post("site", order, true), Vector3.INF, "no dragon post inside the plot")
 		if remaining > 0:
 			paths._solid[ring[remaining - 1]] = true
 
@@ -381,7 +406,6 @@ func test_personality_only_shapes_behaviour() -> void:
 	equal([TemperRules.stance(0, 0.5), TemperRules.stance(1, 0.5), TemperRules.stance(2, 0.5)], [&"idle_lazy", &"idle", &"idle_restless"], "each stands its own way")
 
 
-## Cụng mũi, tựa nhau ngủ và vồ nhau: hai con luôn diễn cùng một cảnh.
 func test_short_gestures_do_not_cross_an_obstacle_between_dragons() -> void:
 	var paths: IslandPaths = IslandPaths.new()
 	var state: IslandState = IslandState.new()
@@ -456,6 +480,37 @@ func test_visiting_dragons_stop_at_their_combined_reach() -> void:
 	Settings.reduced_motion = before
 
 
+func test_leader_arriving_during_a_yawn_waits_for_idle() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var herd: Dictionary[String, DragonView] = {}
+	var view := DragonView.new(_dragon("one"), RoadView.middle(Vector2i(32, 32)), paths, herd)
+	herd["one"] = view
+	view.roaming = true
+	Settings.add_child(view)
+	var people := IslandPeople.new(paths, herd)
+	Settings.add_child(people)
+	people.leader = PersonView.new(PersonModel.Look.LEADER_M, paths, view.position + Vector3.RIGHT * view.arm_length())
+	people.add_child(people.leader)
+	# Thủ lĩnh đã lên đường trước khi trời chuyển buổi.
+	view._model.rest = &"idle"
+	check(view.is_idle(), "free to visit before dusk")
+	view.gesture(&"yawn")
+	check(not view.is_idle(), "a one-shot gesture is not the idle pose queued after it")
+	people._pet("one")
+	equal(_clip(view), "yawn", "arriving at dusk must not interrupt the yawn")
+	view._model._player.advance(view._model.duration(&"yawn") + 0.1)
+	check(view.is_idle(), "available again when the gesture ends")
+	people._pet("one")
+	equal(_clip(view), "happy", "the next visit can go ahead")
+	people.free()
+	view.free()
+	Settings.reduced_motion = before
+
+
+## Cụng mũi, tựa nhau ngủ và vồ nhau: hai con luôn diễn cùng một cảnh.
 func test_dragons_act_together() -> void:
 	var before: bool = Settings.reduced_motion
 	Settings.reduced_motion = false
@@ -473,10 +528,16 @@ func test_dragons_act_together() -> void:
 	var two: DragonView = herd["two"]
 	one._meet(two)
 	equal([_clip(one), _clip(two)], ["greet_bow", "greet_bow"], "strangers bow")
+	for actor: DragonView in [one, two]:
+		check(not actor.is_idle(), "finish greet_bow before the next interaction")
+		actor._model._player.advance(actor._model.duration(&"greet_bow") + 0.1)
 	one.kin = ["two"]
 	two.kin = ["one"]
 	one._nuzzle(two)
 	equal([_clip(one), _clip(two)], ["nose_touch", "nose_touch"], "family touches noses")
+	for actor: DragonView in [one, two]:
+		check(not actor.is_idle(), "finish nose_touch before the next interaction")
+		actor._model._player.advance(actor._model.duration(&"nose_touch") + 0.1)
 	two._chased = true
 	one._rejoice(two)
 	equal(_clip(one), "play_pounce", "the chaser pounces")

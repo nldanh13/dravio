@@ -23,6 +23,8 @@ var _step: TutorialFlow.Step
 var _veil: StormVeil = StormVeil.new()
 var _storm_timer: Timer = Timer.new()
 var _core_phase: CoreRules.Phase = CoreRules.Phase.CLOSED
+var _light: DayLight
+var _people: IslandPeople = IslandPeople.new(_paths, _dragons)
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
 var _tutorial: TutorialPanel = TutorialPanel.new()
@@ -72,10 +74,19 @@ class Site extends RefCounted:
 
 func _ready() -> void:
 	add_child(PaceKeeper.new(_sun))
+	_light = DayLight.new(_sun, ($Environment as WorldEnvironment).environment, _terrain.sea())
+	add_child(_light)
+	var hours: HerdHours = HerdHours.new(_dragons)
+	add_child(hours)
+	_light.turned.connect(func(phase: SkyRules.Phase) -> void:
+		# Con nào buồn ngủ thì đi nằm ngay khi trời tối, không chờ lệnh kế tiếp.
+		_sync_dragons(Session.state)
+		hours.greet(phase))
 	for part: Control in [_veil, _hud, _card, _tutorial] as Array[Control]:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
 	_screens.get_parent().add_child(_notice)
+	_screens.get_parent().add_child(ConceptTip.new())
 	_bubble_timer.one_shot = true
 	_bubble_timer.timeout.connect(_on_bubble_due)
 	add_child(_bubble_timer)
@@ -98,6 +109,7 @@ func _ready() -> void:
 	_objects.add_child(_edge)
 	_objects.add_child(_decor)
 	_objects.add_child(_wild)
+	_objects.add_child(_people)
 	Router.setup(_screens)
 	Router.register("build", _make_build_screen)
 	Router.register("dragons", DragonListScreen.new)
@@ -121,6 +133,7 @@ func _ready() -> void:
 	Router.register("specialize", SpecScreen.new)
 	Router.register("cancel_build", CancelBuildScreen.new)
 	Router.register("helper", HelperScreen.new)
+	Router.register("job_sites", JobSitesScreen.new)
 	Router.register("rename_dragon", RenameDragonScreen.new)
 	Router.register("expand", ExpandScreen.new)
 	Router.register("auto_feed", AutoFeedScreen.new)
@@ -134,6 +147,7 @@ func _ready() -> void:
 	Router.register("layout_edit", LayoutEditScreen.new)
 	Router.register("leader", LeaderScreen.new)
 	Router.register("ledger", _make_ledger)
+	Router.register("shortage", ShortageScreen.new)
 	Router.register("welcome", _make_welcome)
 	Router.register("event", _make_event)
 	Router.register("scroll", ScrollScreen.new)
@@ -172,6 +186,7 @@ func _on_state(state: IslandState) -> void:
 	_path.refresh(state)
 	_wild.refresh(state)
 	_decor.refresh(state)
+	_light.light(state)
 	_find_next_site()
 	_check_site()
 	_sync_dragons(state)
@@ -226,6 +241,7 @@ func _tell_finished(state: IslandState) -> void:
 	if not built.is_empty() and state.account.tutorial_done:
 		for id: String in built:
 			_buildings[id].finish()
+			_people.cheer(_buildings[id].position)
 		var last: BuildingState = state.building(built[-1])
 		_notice.add(I18n.t("ui.wb.job_done", {"job": I18n.t("ui.wb.job.upgrade", {"building": I18n.name_of(Catalog.p1().building(last.type_id).name), "n": str(last.level)})})
 				if built.size() == 1 else I18n.t("ui.wb.jobs_done", {"n": str(built.size())}))
@@ -259,6 +275,7 @@ func _note_visit() -> void:
 
 
 func _sync_buildings(state: IslandState) -> void:
+	var landed: Array[BuildingView] = []
 	for id: String in _buildings.keys():
 		if state.building(id) == null:
 			_buildings[id].queue_free()
@@ -268,11 +285,15 @@ func _sync_buildings(state: IslandState) -> void:
 			var view: BuildingView = BuildingView.new(building)
 			_buildings[building.id] = view
 			_objects.add_child(view)
+			if _previous != null:
+				landed.append(view)
 		elif _placing == null or building.id != _placing.moving:
 			_buildings[building.id].place(Vector2i(building.x, building.y))
 		if building.type_id == IslandState.HQ:
 			_buildings[building.id].celebrate(state.festival.holiday.get_slice(".", 0) if FestivalRules.is_open(state) else "")
 	_refresh_buildings()
+	for view: BuildingView in landed:
+		view.land()
 
 
 ## Bong bóng thu hoạch hiện khi đệm đạt nửa sức chứa; Timer chỉ đánh thức đúng lúc kế tiếp có gì đổi.
@@ -317,7 +338,8 @@ func _on_bubble_due() -> void:
 
 
 func _sync_dragons(state: IslandState) -> void:
-	if _paths.refresh(state):
+	var moved: bool = _paths.refresh(state)
+	if moved:
 		for id: String in _dragons:
 			_dragons[id].reroute()
 	for id: String in _dragons.keys():
@@ -345,7 +367,7 @@ func _sync_dragons(state: IslandState) -> void:
 		var job: String = dragon.task.building_id if state.account.tutorial_done and MoodRules.is_posted(dragon) else ""
 		var post: Vector3 = Vector3.INF
 		if not job.is_empty():
-			post = _paths.post(job, crews.get(job, 0))
+			post = _paths.post(job, crews.get(job, 0), true)
 			crews[job] = crews.get(job, 0) + 1
 		if post == Vector3.INF:
 			job = ""
@@ -362,6 +384,7 @@ func _sync_dragons(state: IslandState) -> void:
 		view.refresh(dragon, mood, job, post)
 		_dragons[dragon.id] = view
 		_objects.add_child(view)
+	_people.refresh(state, moved)
 
 
 func _on_camera_moved() -> void:
@@ -472,6 +495,9 @@ func _on_target(target: WorldTarget) -> void:
 			_show_building(target.id)
 		WorldTarget.Kind.EDGE:
 			Router.open("expand")
+		WorldTarget.Kind.LEADER:
+			_people.greet()
+			Router.open("leader")
 		WorldTarget.Kind.OBSTACLE:
 			_hud.set_bottom_visible(false)
 			_card.show_obstacle(target.id)
@@ -481,7 +507,10 @@ func _on_target(target: WorldTarget) -> void:
 		WorldTarget.Kind.DRAGON:
 			_hud.set_bottom_visible(false)
 			var dragon: DragonState = Session.state.dragon(target.id)
-			AudioManager.play_dragon(dragon.species_id, dragon.age)
+			if MoodRules.is_weary(dragon):
+				AudioManager.play_weary_dragon(dragon.species_id, dragon.age)
+			else:
+				AudioManager.play_dragon(dragon.species_id, dragon.age)
 			_card.show_dragon(target.id)
 
 
