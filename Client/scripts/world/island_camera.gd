@@ -68,6 +68,8 @@ var _tapped_ground: bool = false
 ## Những vật đã chọn ở cùng một chỗ, để chạm lần nữa thì tới vật phía sau.
 var _passed: Array[RID] = []
 var _pinched: bool = false
+## Bề rộng giữa hai ngón trong mặt phẳng ảnh tại tâm nhìn, đo lúc đặt ngón thứ hai.
+var _pinch_width: float = 0.0
 var _focus: Vector3 = CENTER
 var _distance: float = START_DISTANCE
 var _overview: bool = false
@@ -209,6 +211,9 @@ func _on_touch(touch: InputEventScreenTouch) -> void:
 		_fingers[touch.index] = touch.position
 		_dragging = _fingers.size() > 1
 		_pinched = _dragging
+		if _pinched:
+			var first: Vector2 = _fingers.values()[0]
+			_pinch_width = maxf(first.distance_to(touch.position), 1.0) * _distance * pixel_unit()
 		_start = touch.position
 		_pressed_ms = Time.get_ticks_msec()
 		_drop()
@@ -330,7 +335,9 @@ func _on_drag(drag: InputEventScreenDrag) -> void:
 	var center_before: Vector2 = (before + other) / 2
 	var center_after: Vector2 = (drag.position + other) / 2
 	_set_view(_focus + ground_at(center_before) - ground_at(center_after), _distance)
-	_zoom(before.distance_to(other) / span, center_after)
+	# Hai ngón kéo song song vẫn gửi hai sự kiện riêng. Nếu ngón đầu chạm giới hạn
+	# thu phóng thì phải tính tiếp từ bề rộng ban đầu, kể cả khi góc nhìn thay đổi.
+	_zoom(_pinch_width / (span * _distance * pixel_unit()), center_after)
 
 
 func _zoom(factor: float, screen: Vector2) -> void:

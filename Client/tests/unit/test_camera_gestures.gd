@@ -315,6 +315,49 @@ func _move_finger(camera: IslandCamera, finger: int, point: Vector2) -> void:
 	camera._unhandled_input(event)
 
 
+func test_parallel_drags_keep_zoom_at_both_limits_in_either_event_order() -> void:
+	var camera := IslandCamera.new()
+	Session.add_child(camera)
+	var center := camera.get_viewport().get_visible_rect().size * Vector2(0.5, 0.53)
+	var offset := Vector2(120, 0)
+	var points: Array[Vector2] = [center - offset, center + offset]
+	var shift := Vector2(48, 0)
+	for start: float in [IslandCamera.NEAR_DISTANCE, IslandCamera.START_DISTANCE, IslandCamera.FAR_DISTANCE]:
+		for first: int in [0, 1]:
+			camera._set_view(IslandCamera.CENTER, start)
+			var anchor := camera.ground_at(center)
+			_touch(camera, points[0], true)
+			_touch(camera, points[1], true, false, 1)
+			_move_finger(camera, first, points[first] + shift)
+			_move_finger(camera, 1 - first, points[1 - first] + shift)
+			check(is_equal_approx(camera.distance(), start), "parallel drag at %s, finger %d first" % [start, first])
+			check(camera.unproject_position(anchor).distance_to(center + shift) < 0.1, "pan follows the midpoint")
+			_touch(camera, points[0] + shift, false)
+			_touch(camera, points[1] + shift, false, false, 1)
+	camera.free()
+
+
+func test_pinch_recovers_after_fingers_meet_and_rebases_on_a_new_pair() -> void:
+	var camera := IslandCamera.new()
+	Session.add_child(camera)
+	var center := camera.get_viewport().get_visible_rect().size * 0.5
+	var left := center - Vector2(100, 0)
+	var right := center + Vector2(100, 0)
+	_touch(camera, left, true)
+	_touch(camera, right, true, false, 1)
+	_move_finger(camera, 1, left)
+	equal(camera.distance(), IslandCamera.FAR_DISTANCE, "coincident fingers stop at the far limit")
+	_move_finger(camera, 1, right)
+	check(is_equal_approx(camera.distance(), IslandCamera.START_DISTANCE), "original span restores the view")
+	_touch(camera, right, false, false, 1)
+	_touch(camera, center, true, false, 2)
+	_move_finger(camera, 2, center + Vector2(25, 0))
+	check(is_equal_approx(camera.distance(), IslandCamera.START_DISTANCE / 1.25), "new pair starts at its own span")
+	_touch(camera, left, false)
+	_touch(camera, center + Vector2(25, 0), false, false, 2)
+	camera.free()
+
+
 func test_extra_finger_cannot_steer_a_pinch() -> void:
 	var camera := IslandCamera.new()
 	Session.add_child(camera)
