@@ -159,6 +159,26 @@ static func _state(hq: int) -> IslandState:
 	return state
 
 
+func test_cancellation_separates_paid_work_from_dependent_reservations() -> void:
+	var state: IslandState = _state(5)
+	var job: JobState = JobState.new()
+	job.kind = JobState.Kind.UPGRADE
+	job.target_id = "farm"
+	job.cost["wood"] = 11
+	job.cost["stone"] = 1
+	for id: String in ["farm", "mine", "farm"]:
+		var order: BuildOrder = BuildOrder.new()
+		order.building_id = id
+		order.cost["wood"] = 7 if id == "farm" else 100
+		state.build_orders.append(order)
+	state.build_orders[2].cost["stone"] = 3
+	equal(BuildRules.refund(job), {"wood": 5} as Dictionary[String, int])
+	equal(BuildRules.released_orders(job, state), {"wood": 14, "stone": 3} as Dictionary[String, int])
+	equal(state.build_orders[0].cost["wood"], 7, "preview does not edit a reservation")
+	state.build_orders.clear()
+	check(BuildRules.released_orders(job, state).is_empty(), "no extra refund after sync")
+
+
 func test_the_build_queue_follows_what_is_already_ordered() -> void:
 	var state: IslandState = _state(3)
 	var farm: BuildingState = BuildingState.new()
