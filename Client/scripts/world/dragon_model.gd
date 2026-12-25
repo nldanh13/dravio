@@ -31,7 +31,6 @@ var rest: StringName = &"idle":
 var calm: float = 1.0
 ## Đứng im hẳn để chụp ảnh.
 var still: bool = false
-var _reduced_motion: bool
 var _player: AnimationPlayer
 var _look: ShaderMaterial
 
@@ -64,7 +63,7 @@ func head() -> Vector3:
 
 
 func _ready() -> void:
-	Settings.changed.connect(_on_settings_changed)
+	Settings.reduced_motion_changed.connect(_apply_motion)
 	_apply_motion()
 
 
@@ -101,19 +100,12 @@ func _on_clip(clip: String) -> void:
 		_look.set_shader_parameter(&"glowing", idle)
 
 
-func _on_settings_changed() -> void:
-	# Đổi âm lượng hay tốc độ trận giữa chừng vẫn phải diễn hết bước đi, đòn đánh.
-	if Settings.reduced_motion != _reduced_motion:
-		_apply_motion()
-
-
 func _apply_motion() -> void:
-	_reduced_motion = Settings.reduced_motion
 	if _look != null:
-		_look.set_shader_parameter(&"pulse", 0.0 if _reduced_motion else 1.0)
+		_look.set_shader_parameter(&"pulse", 0.0 if Settings.reduced_motion else 1.0)
 	if _player.assigned_animation == &"defeat":
 		return
-	if _reduced_motion or still:
+	if Settings.reduced_motion or still:
 		_player.play(rest)
 		_player.seek(0.0, true)
 		_player.stop(true)

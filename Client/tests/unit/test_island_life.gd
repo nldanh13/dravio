@@ -517,6 +517,40 @@ func test_a_scheduled_yawn_and_a_walk_wait_for_feeding() -> void:
 	Settings.reduced_motion = before
 
 
+func test_settings_do_not_send_the_herd_walking_or_cut_short_a_greeting() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var herd: Dictionary[String, DragonView] = {}
+	var view := DragonView.new(_dragon("one"), RoadView.middle(Vector2i(32, 32)), paths, herd)
+	herd["one"] = view
+	view.roaming = true
+	Settings.add_child(view)
+	# Hết giờ nghỉ thì rồng ở xa sẽ đi về. Đổi âm lượng không được kết thúc giờ nghỉ.
+	view.position = view.home + Vector3.RIGHT * DragonView.WANDER * 2
+	view.gesture(&"yawn")
+	var remaining := view._rest.time_left
+	var leader := PersonModel.new(PersonModel.Look.LEADER_F)
+	Settings.add_child(leader)
+	leader.play(&"wave")
+	leader.clips().advance(0.2)
+	Settings.reduced_motion = false
+	Settings.changed.emit()
+	check(not view._is_walking(), "do not send a yawning dragon home")
+	equal(view._rest.time_left, remaining, "keep the scheduled break")
+	equal(leader.clips().current_animation, "wave", "finish the greeting")
+	check(is_equal_approx(leader.clips().current_animation_position, 0.2), "keep the wave in step")
+	Settings.reduced_motion = true
+	Settings.changed.emit()
+	check(view.position.is_equal_approx(view.home), "return home without walking on reduced motion")
+	check(not leader.clips().is_playing() and not view.clips().is_playing(), "pause both models")
+	leader.free()
+	view.free()
+	Settings.reduced_motion = before
+	Settings.changed.emit()
+
+
 func test_leader_arriving_during_a_yawn_waits_for_idle() -> void:
 	var before := Settings.reduced_motion
 	Settings.reduced_motion = false

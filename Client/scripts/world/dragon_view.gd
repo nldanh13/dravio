@@ -86,7 +86,7 @@ func _ready() -> void:
 	_rest.one_shot = true
 	_rest.timeout.connect(_next)
 	add_child(_rest)
-	Settings.changed.connect(_next)
+	Settings.reduced_motion_changed.connect(_next)
 	Settings.changed.connect(_adjust_ornaments)
 	# Mở đảo ra thì ai đang làm đã ở sẵn chỗ làm.
 	position = _place()

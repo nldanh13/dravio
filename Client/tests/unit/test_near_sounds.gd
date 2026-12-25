@@ -107,6 +107,9 @@ func test_near_steps_stop_between_listener_updates() -> void:
 	equal(heard.size(), 1, "steps return on the island")
 	heard.clear()
 	Settings.reduced_motion = true
+	check(not player.is_playing(), "reduced motion stops the walk immediately")
+	# Giả lập một bước trễ để kiểm tra cả bộ nghe, dù hình đã dừng.
+	player.play(&"walk", 0.0)
 	step.call(0.3)
 	check(heard.is_empty(), "reduced motion takes effect on this frame")
 	check(near._parts.is_empty() and near._clips.is_empty(), "no stale beat after muting")

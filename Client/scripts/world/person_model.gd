@@ -75,7 +75,7 @@ func _init(look: Look, outfit: String = "") -> void:
 
 func _ready() -> void:
 	_player.animation_finished.connect(func(_clip: StringName) -> void: _settle())
-	Settings.changed.connect(_settle)
+	Settings.reduced_motion_changed.connect(_settle)
 	_settle()
 
 
