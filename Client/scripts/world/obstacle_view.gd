@@ -1,6 +1,6 @@
 class_name ObstacleView
 extends Node3D
-## Bụi cây, cây đổ và tảng đá hoang trên đảo. Mỗi loại một lưới gộp, nên đảo đầy cây đá cũng chỉ tốn sáu lượt vẽ.
+## Bụi cây, cây đổ và tảng đá hoang trên đảo. Mỗi loại một lưới, nên đảo đầy cây đá cũng chỉ tốn sáu lượt vẽ.
 ## Vật đang được dọn thì lún xuống và có biển báo.
 
 const BARK: Color = Color("8a6240")
