@@ -9,6 +9,8 @@ import { loadCatalog } from '../../GameData/resolve-implementation.mjs';
 import { battleReactions, battleStatuses } from '../../Backend/Shared/tools/battle-statuses.mjs';
 import { APPLIED_SPECIALIZATIONS, playable } from '../../Backend/Shared/tools/research-applied.mjs';
 
+// GameData chỉ có tên họ tiếng Việt; tên tiếng Anh theo đúng chữ của sáu Ấn cổ (ITM_081 đến ITM_086).
+const FAMILY_NAMES = { FAM_001: 'Woodland', FAM_002: 'Winged', FAM_003: 'Stone', FAM_004: 'Serpent', FAM_005: 'Sky', FAM_006: 'Sea' };
 const locale = file => JSON.parse(readFileSync(new URL('../../GameData/localization/' + file, import.meta.url), 'utf8')).locales;
 const packs = [locale('core-vi-en-v1.json'), locale('p1-player-facing-vi-en-v2.json')];
 const text = key => {
@@ -158,8 +160,7 @@ const catalog = {
       work: d.work_stars.production, build: d.work_stars.build,
     };
   }),
-  // Tên họ chỉ có tiếng Việt trong GameData.
-  families: data('families').map(f => ({ id: f.id, name: [f.name_vi, f.name_vi], compatible: f.compatible_family_ids })),
+  families: data('families').map(f => ({ id: f.id, name: [f.name_vi, FAMILY_NAMES[f.id]], compatible: f.compatible_family_ids })),
   items: [
     ...data('items').filter(isP1).map(i => itemRow(i)),
     ...source('items.json').filter(i => forgeGifts.some(t => t.id === i.sources[0])).map(i => itemRow(i, i.effect ? { stat: i.effect.stat + '_pct', percent: i.effect.percent } : {})),
