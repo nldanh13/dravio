@@ -124,8 +124,13 @@ func _follow(view: Node3D) -> void:
 		_parts.erase(view)
 		return
 	var part: float = player.current_animation_position / player.current_animation_length
-	if _clips.get(view, &"") == clip and passed(BEATS[clip], _parts[view], part):
-		_play(sound_of(view, clip), _loudness(view), _pitch(view))
+	if _clips.get(view, &"") == clip:
+		var before := _parts[view]
+		# Cử chỉ phát lại từ đầu bỏ qua các nhịp cuối, khác với bước chân lặp vòng.
+		if part < before and player.get_animation(clip).loop_mode == Animation.LOOP_NONE:
+			before = 0.0
+		if passed(BEATS[clip], before, part):
+			_play(sound_of(view, clip), _loudness(view), _pitch(view))
 	_clips[view] = clip
 	_parts[view] = part
 

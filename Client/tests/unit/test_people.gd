@@ -44,6 +44,33 @@ func test_clips_join_without_a_jump() -> void:
 				check(first[i].distance_to(stand[i]) < 0.5, "%s does not start standing at %d" % [clip, i])
 
 
+func test_repeated_gestures_start_over_but_steps_keep_their_phase() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var leader := PersonModel.new(PersonModel.Look.LEADER_F)
+	Settings.add_child(leader)
+	var player := leader.clips()
+	# Còn nửa giây ở lần vuốt trước. Sau 0,8 giây, thủ lĩnh phải đang vuốt
+	# con thứ hai, không phải đã về dáng nghỉ của lần vuốt đầu.
+	for clip: StringName in [&"pet", &"wave", &"cheer", &"point", &"talk"]:
+		leader.play(clip)
+		player.advance(PersonModel.LENGTHS[clip] - 0.5)
+		leader.play(clip)
+		player.advance(0.8)
+		equal(player.current_animation, String(clip), "repeat " + clip)
+		check(is_equal_approx(player.current_animation_position, 0.8), "new gesture time " + clip)
+		player.advance(PersonModel.LENGTHS[clip])
+		equal(player.current_animation, "idle", "return to rest after " + clip)
+	for loop: StringName in [&"walk", &"carry", &"hammer"]:
+		leader.play(loop)
+		player.advance(0.3)
+		leader.play(loop)
+		player.advance(0.1)
+		check(is_equal_approx(player.current_animation_position, 0.4), "keep the phase of " + loop)
+	leader.free()
+	Settings.reduced_motion = before
+
+
 func test_workplaces_stay_on_the_plot() -> void:
 	var paths: IslandPaths = IslandPaths.new()
 	paths._footprints["b0"] = Rect2i(10, 20, 3, 3)

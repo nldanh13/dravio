@@ -82,6 +82,10 @@ func _ready() -> void:
 ## Diễn một lần rồi về dáng [member rest], hoặc lặp nếu là clip lặp.
 func play(clip: StringName, pace: float = 1.0) -> void:
 	if not Settings.reduced_motion:
+		# play() cùng tên sẽ nối tiếp thời gian cũ. Mỗi lần vuốt, chào hay
+		# ăn mừng cần đủ một cử chỉ, còn bước chân và nhịp búa phải liền mạch.
+		if not LOOPS.has(clip) and _player.current_animation == clip:
+			_player.seek(0.0)
 		_player.play(clip, -1, pace)
 
 
