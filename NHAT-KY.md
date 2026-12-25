@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Tiến hóa bậc ba cho 60 dạng, hình tạm, tắt sẵn trên máy chủ thật
+
+- Rồng trưởng thành cấp 42 đã qua bậc hai có thể tiến hóa lần ba từ Nhà chính 18, theo đúng số trong bảng thiết kế: 80.000 thức ăn, 50.000 vàng, 1.500 tinh thể, một Vảy cổ, 24 giờ. Dừng giữa chừng thì nhận lại một nửa tài nguyên và đủ Vảy cổ.
+- Bậc ba đòi huyết thống: rồng là con hoặc cháu của con đã tiến hóa hai lần trước lúc đẻ trứng, hoặc mang gen cổ. Gen cổ hiếm khi xuất hiện, truyền cho con với tỉ lệ một nửa và không cộng sức mạnh. Trứng đẻ trước bản này không có dấu huyết thống.
+- Trận thắng lại có thưởng đầu tiên mỗi ngày từ màn 15 trở lên cho thêm một Vảy cổ.
+- Hình tạm của bậc ba có vương miện vàng và vây lưng viền vàng. Cờ máy chủ `DRAVIO_EVOLUTION_E3`, bản lưu 42.
+
 ## 25/12/2026 · Bot thử máy chủ chạm đủ mọi loại lệnh
 
 - Bot lệnh ngẫu nhiên từng không bao giờ qua được 8 loại lệnh: đặt trước, bỏ và xong sớm nghiên cứu, gọi đội về, thêm thợ, xong nhanh công trình, đẩy việc lên trước, đeo danh hiệu. Nay đảo thử có Học viện, và bot hay dừng ngay trước lúc một việc xong. Đủ 84 loại đều qua, 128.000 lệnh ở 6 lượt không hỏng bản lưu, không lệnh nào chạy hai lần. Khi còn loại nào không qua, bot in lý do máy chủ từ chối.
