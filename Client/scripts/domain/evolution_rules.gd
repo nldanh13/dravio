@@ -161,6 +161,18 @@ static func needs(dragon: DragonState, node: Catalog.Evolution, state: IslandSta
 	return out
 
 
+## Con của cặp này có huyết thống cho bậc ba không, nếu bắt đầu lai ngay lúc này. Bố mẹ có huyết thống mà không còn thấy tổ tiên
+## thì chưa chắc: chỉ máy chủ biết tổ tiên cách mấy đời.
+static func child_descends(a: DragonState, b: DragonState, state: IslandState) -> Met:
+	var line: PackedStringArray = a.parent_ids + b.parent_ids
+	line.append_array([a.id, b.id])
+	for id: String in line:
+		var elder: DragonState = state.any_dragon(id)
+		if elder != null and steps(elder) >= 2:
+			return Met.YES
+	return Met.UNKNOWN if state.heirs.has(a.id) or state.heirs.has(b.id) else Met.NO
+
+
 ## Tiềm năng nhánh này cần; -1 khi rồng lai chưa lộ gen đó.
 static func potential(dragon: DragonState, node: Catalog.Evolution) -> int:
 	var known: int = GeneRules.value(dragon, node.gene)

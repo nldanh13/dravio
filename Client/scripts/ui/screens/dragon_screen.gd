@@ -537,6 +537,13 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 	else:
 		family.add_child(_relatives(parents, state))
 		head.add_child(UiKit.button(I18n.t("ui.gene.tree"), open_dialog.bind(_draw_tree.bind(dragon.id))))
+	if state.third_forms_enabled and state.heirs.has(dragon.id):
+		var blood: HBoxContainer = UiKit.row(8)
+		blood.add_child(Glyph.new("check", Palette.MOSS, 26))
+		var words: Label = UiKit.paragraph(I18n.t("ui.gene.lineage"), "NumberLabel")
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		blood.add_child(words)
+		family.add_child(blood)
 	var children: Array[DragonState] = Lineage.children_of(state, dragon.id)
 	if not children.is_empty():
 		family.add_child(UiKit.label(I18n.t("ui.gene.children", {"n": str(children.size())}), "HeadingLabel"))

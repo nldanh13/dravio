@@ -229,6 +229,7 @@ internal static class LateFuzzTests
         s.Buildings.First(b => b.TypeId == BuildingCatalog.Hq).Level = s.Account.HqLevel = 25;
         AddAcademy(s, rand);
         s.Dragons.Clear();
+        s.Memories.Items.Clear(); s.Memories.Won.Clear(); // they belong to the dragons that just left
         string[] species = { "DRG_001", "DRG_002", "DRG_003", "DRG_006", "DRG_011", "DRG_016" };
         for (int i = 0; i < 10; i++)
         {
