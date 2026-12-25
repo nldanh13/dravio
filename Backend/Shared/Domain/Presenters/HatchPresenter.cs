@@ -31,7 +31,8 @@ namespace Dravio.Domain.Presenters
         public static List<EggState> Sorted(IslandState s, string sort, P1Rules rules)
         {
             var list = new List<EggState>(s.Eggs);
-            Comparison<EggState> byNew = (a, b) => b.ReceivedAt.CompareTo(a.ReceivedAt);
+            Comparison<EggState> byNew = (a, b) => a.ReceivedAt != b.ReceivedAt
+                ? b.ReceivedAt.CompareTo(a.ReceivedAt) : string.CompareOrdinal(a.Id, b.Id);
             if (sort == "rarity")
                 list.Sort((a, b) =>
                 {

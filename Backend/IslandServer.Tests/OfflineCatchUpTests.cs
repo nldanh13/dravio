@@ -1,4 +1,5 @@
 using Dravio.Core.Text;
+using Dravio.Domain.Fixtures;
 using Dravio.Domain.Presenters;
 using Dravio.Domain.State;
 
@@ -33,9 +34,63 @@ internal static class OfflineCatchUpTests
 
     internal static void Run(string root)
     {
+        HatchAcrossRestart(Path.Combine(root, "hatch-retry"));
         foreach (long offset in new[] { -1L, 0L, 1L })
             Compare(Path.Combine(root, "offline-midnight-" + offset), Midnight + offset);
         Console.WriteLine("PASS offline 14h vs checkpoint reads: 00:00 UTC daily/weekly, farm output, storm, save and exact retry");
+    }
+
+    static void HatchAcrossRestart(string directory)
+    {
+        long now = Midnight;
+        IslandRequest claim;
+        string hatchling;
+        int active;
+        using (var initial = new IslandSession(directory, () => now))
+        {
+            var first = initial.Handle(new IslandRequest());
+            var s = first.State;
+            s.Account.TutorialDone = true;
+            s.Account.LeaderName = "An";
+            var fixture = FakeIsland.Create(now);
+            active = s.ActiveCap;
+            s.Dragons.AddRange(fixture.Dragons.Take(active));
+            var egg = fixture.Eggs.First();
+            s.Eggs.Add(egg);
+            var start = new IslandRequest
+            {
+                Uid = s.Account.Uid, Sequence = first.Sequence + 1, Id = Guid.NewGuid().ToString("N"),
+                Endpoint = HatchPresenter.StartEndpoint, Target = egg.Id,
+                Payload = $"egg_id={egg.Id}&slot_id=1&preview_id=pv_{egg.Id}"
+            };
+            var started = Exchange(initial, start);
+            Require(started.Receipt?.Accepted == true && started.State.Egg(egg.Id) == null &&
+                started.State.IncubatingCount == 1, "one egg must reserve one place");
+            var job = started.State.Jobs.Single(j => j.Kind == JobKind.Incubate);
+            now = job.EndAt;
+            claim = new IslandRequest
+            {
+                Uid = start.Uid, Sequence = start.Sequence + 1, Id = Guid.NewGuid().ToString("N"),
+                Endpoint = HatchPresenter.ClaimEndpoint, Target = job.Id, Payload = "job_id=" + job.Id
+            };
+        }
+
+        using (var ready = new IslandSession(directory, () => now))
+        {
+            Require(Exchange(ready).State.IncubatingCount == 1, "ready egg must survive a restart");
+            var result = Exchange(ready, claim);
+            Require(result.Receipt?.Accepted == true && result.Receipt.HatchPreserved, "active roster is full");
+            hatchling = result.Receipt.NewDragon.Id;
+        }
+        // The client lost the reply after commit. The same ID must recover exactly that dragon.
+        using var resumed = new IslandSession(directory, () => now);
+        Exchange(resumed);
+        var retry = Exchange(resumed, claim);
+        Require(retry.Sequence == claim.Sequence && retry.Receipt?.RequestId == claim.Id &&
+            retry.Receipt.NewDragon?.Id == hatchling && retry.Receipt.HatchPreserved, "hatch receipt changed");
+        Require(retry.State.Dragons.Count == active && retry.State.Preserved.Single().Id == hatchling &&
+            retry.State.IncubatingCount == 0 && retry.State.OwnedCount == active + 1, "duplicate hatch or stale reservation");
+        Console.WriteLine("PASS hatch across restart, full active roster and exact claim retry");
     }
 
     static void Compare(string root, long endAt)

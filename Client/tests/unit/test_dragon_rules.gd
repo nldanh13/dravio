@@ -52,6 +52,23 @@ const FIXTURE: String = "res://tests/fixtures/battle_reply.bin"
 const NOW: int = 1800000000
 
 
+func test_hatch_order_uses_newest_then_id_for_ties() -> void:
+	var state: IslandState = IslandState.new()
+	var older: EggState = _egg("EGG_1", "DRG_004", "Rare")
+	older.received_at = NOW - 10
+	var recent: EggState = _egg("EGG_3", "DRG_004", "Rare")
+	recent.received_at = NOW - 1
+	var same_time: EggState = _egg("EGG_2", "DRG_004", "Rare")
+	same_time.received_at = NOW - 1
+	var quick: EggState = _egg("EGG_4", "DRG_004", "Common")
+	quick.received_at = NOW - 5
+	state.eggs.assign([older, recent, same_time, quick])
+	equal(HatchRules.sorted_eggs(state), [same_time, recent, quick, older], "newest")
+	equal(HatchRules.sorted_eggs(state, "rarity"), [same_time, recent, older, quick], "rarity")
+	equal(HatchRules.sorted_eggs(state, "time"), [quick, same_time, recent, older], "time")
+	equal(state.eggs, [older, recent, same_time, quick], "inventory unchanged")
+
+
 func test_hatching() -> void:
 	var state: IslandState = _state()
 	equal(HatchRules.owned_cap(4), 24, "owned cap")
@@ -69,6 +86,29 @@ func test_hatching() -> void:
 	equal(HatchRules.ready_count(state, NOW + 10), 1)
 	state.jobs.append(_job("JOB_2", JobState.Kind.BREED, NOW + 10))
 	equal(HatchRules.egg_used(state), 2, "a running pair holds one egg slot")
+
+
+func test_ready_egg_keeps_the_last_owned_place_when_the_active_roster_is_full() -> void:
+	var state: IslandState = IslandState.new()
+	state.account.hq_level = 1
+	state.hatch_slots = 2
+	state.active_cap = 1
+	state.dragons.append(DragonState.new())
+	var cap: int = HatchRules.owned_cap(state.account.hq_level)
+	while state.owned_count() < cap - 1:
+		state.preserved.append(DragonState.new())
+	check(RosterRules.active_full(state), "new dragon will be preserved")
+	equal(HatchRules.start_block(state), "", "one place left in the collection")
+	state.jobs.append(_job("H", JobState.Kind.INCUBATE, NOW))
+	equal(HatchRules.ready_count(state, NOW), 1)
+	equal(HatchRules.start_block(state), "error.DRAGON_CAP_FULL", "a spare nest is not an ownership slot")
+	state.jobs.clear()
+	var baby: DragonState = DragonState.new()
+	baby.id = "baby"
+	state.preserved.append(baby)
+	equal(state.owned_count(), cap)
+	equal(state.preserved_dragon(baby.id), baby)
+	equal(HatchRules.start_block(state), "error.DRAGON_CAP_FULL")
 
 
 func test_helpers() -> void:
@@ -644,17 +684,29 @@ func _state() -> IslandState:
 
 
 func test_bred_egg_shows_without_its_secret() -> void:
-	var egg: EggState = EggState.new()
-	egg.id = "EGG_1"
+	# Trứng lai trên mạng có hai chuỗi rỗng. EggState.new() mặc định là Common.
+	var egg: EggState = _egg("EGG_1", "", "")
 	egg.hatch_seconds = 60
 	var before: IslandState = Session.state
 	Session.state = IslandState.new()
 	var screen: HatchScreen = HatchScreen.new()
-	var cell: Control = screen._egg(egg)
-	check(cell != null, "an egg without species and rarity is listed")
-	cell.free()
+	var hidden: PackedStringArray = _egg_labels(screen, egg)
+	var known: PackedStringArray = _egg_labels(screen, _egg("EGG_2", "DRG_001", "Common"))
 	screen.free()
 	Session.state = before
+	check(hidden.has(I18n.t("ui.hatch.unknown")), "the sealed egg is listed without a species")
+	check(not hidden.has(I18n.t("rarity.Common")), "a sealed egg must not be labelled Common")
+	check(known.has(I18n.t("rarity.Common")), "a known egg keeps its rarity")
 	var traits: HBoxContainer = UiKit.traits("", "")
 	equal(traits.get_child_count(), 0, "nothing to tell yet")
 	traits.free()
+
+
+func _egg_labels(screen: HatchScreen, egg: EggState) -> PackedStringArray:
+	var cell: Control = screen._egg(egg)
+	var labels: PackedStringArray = []
+	if cell != null:
+		for node: Node in cell.find_children("*", "Label", true, false):
+			labels.append((node as Label).text)
+		cell.free()
+	return labels
