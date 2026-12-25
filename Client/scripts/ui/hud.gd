@@ -233,6 +233,16 @@ func _top_fits() -> bool:
 	return width <= room or size.x <= 0.0
 
 
+## Điểm trên màn hình này nằm dưới một dải ở mép trên: tên công trình ở đó chỉ hiện mờ và rối với số.
+func covers(point: Vector2) -> bool:
+	if not is_visible_in_tree():
+		return false
+	for part: Control in _top.get_children():
+		if part.visible and not part is CenterContainer and part.get_global_rect().grow_individual(30, 12, 30, 12).has_point(point):
+			return true
+	return false
+
+
 ## Việc đáng làm nhất ngay lúc này; hết việc thì nhiệm vụ gần xong nhất. Gọi lại khi có công trình vừa đầy.
 func refresh_goal(state: IslandState) -> void:
 	var todo: Array[TodoRules.Item] = TodoRules.items(state, Session.server_now())
