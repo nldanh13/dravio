@@ -55,9 +55,12 @@ jobs:
       - name: Kiểm tra mạng, mở lại đảo và giao diện P1 khi tắt các tính năng mở rộng
         run: |
           node Client/tools/check-live.mjs --p1
+          node Client/tools/check-live.mjs --p1 --rough
           node Client/tools/check-live.mjs --p1 --ui
       - name: Chơi hướng dẫn qua mạng với IslandServer thật
         run: node Client/tools/check-live.mjs
+      - name: Lệnh mạng qua đường truyền chập chờn, đổi Wi-Fi sang 4G
+        run: node Client/tools/check-live.mjs --rough
       - name: Chơi hướng dẫn bằng cú chạm trên giao diện
         run: node Client/tools/check-live.mjs --ui
       - name: Chơi lại trên màn 20:9 có tai thỏ với chữ dài thêm 40%

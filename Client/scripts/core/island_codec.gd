@@ -79,7 +79,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (40 if kind == KIND_STATE else 2):
+	if version < 1 or version > (41 if kind == KIND_STATE else 2):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -298,7 +298,21 @@ static func _island(r: WireReader, version: int) -> IslandState:
 			r.check(SkillSetRules.NAMES.has(key.get_slice("/", 0)) and s.any_dragon(key.get_slice("/", 1)) != null)
 	if version >= 40:
 		_memories(r, s)
+	if version >= 41:
+		_turns(r, s)
 	return s
+
+
+## Hướng của trang trí. Hướng ghi trong các bố cục chưa dùng thì chỉ máy chủ cần tới.
+static func _turns(r: WireReader, s: IslandState) -> void:
+	var turns: Dictionary[String, int] = r.map_i32()
+	for id: String in turns:
+		var piece: Decoration = s.decor.get(id)
+		r.check(piece != null)
+		if piece != null:
+			piece.turn = turns[id]
+	for slot: int in s.layout_plans.size():
+		r.map_i32()
 
 
 static func _memories(r: WireReader, s: IslandState) -> void:

@@ -16,8 +16,12 @@ const EASY: float = 0.97
 ## Số lượt dư sức liên tiếp trước khi thử nét lại, nhân đôi sau mỗi lần thử hỏng để hình không nhấp nháy.
 const PATIENCE: int = 6
 const GIB: float = 1073741824.0
+## Có bóng nắng thì Godot vẽ nắng thành một lượt cộng riêng, sáng hơn hẳn khi không có. Tắt bóng thì nắng phải mạnh
+## lên chừng này để đảo sáng như nhau ở mọi mức; đo bằng ảnh chụp cùng một góc, ban ngày lẫn ban đêm.
+const FLAT_SUN: float = 3.5
 
 var _sun: DirectionalLight3D
+var _energy: float
 var _step: int = 0
 var _calm: int = 0
 var _patience: int = PATIENCE
@@ -30,6 +34,7 @@ var _easing: Tween
 
 func _init(sun: DirectionalLight3D) -> void:
 	_sun = sun
+	_energy = sun.light_energy
 
 
 func _ready() -> void:
@@ -39,6 +44,8 @@ func _ready() -> void:
 	add_child(timer)
 	timer.start()
 	Settings.changed.connect(_apply)
+	# Sau một màn lớn đảo không vẽ, nên nhịp lúc đó không nói lên máy có dư sức hay không.
+	Router.changed.connect(_restart)
 	_apply()
 
 
@@ -86,6 +93,7 @@ func _apply() -> void:
 	var view: Viewport = get_viewport()
 	Engine.max_fps = frames_per_second()
 	_sun.shadow_enabled = chosen != LOW and not Gpu.is_software()
+	_sun.light_energy = _energy * (1.0 if _sun.shadow_enabled else FLAT_SUN)
 	view.msaa_3d = Viewport.MSAA_DISABLED if chosen == LOW or Gpu.is_software() else Viewport.MSAA_2X if chosen == MEDIUM else Viewport.MSAA_4X
 	# Nhìn từ xa thì bóng chỉ còn vài điểm ảnh, nên máy tầm trung thôi vẽ để bớt gần một nửa lượt vẽ.
 	_sun.directional_shadow_max_distance = 90.0 if chosen == MEDIUM else 130.0
@@ -115,7 +123,7 @@ func _measure() -> void:
 	var drawn: int = Engine.get_frames_drawn() - _frames
 	_restart()
 	# Lượt vừa bị ngắt giữa chừng thì không nói lên điều gì.
-	if not Settings.auto_performance or _applied[0] == LOW or seconds < WINDOW * 0.8 or seconds > WINDOW * 1.5:
+	if get_viewport().disable_3d or not Settings.auto_performance or _applied[0] == LOW or seconds < WINDOW * 0.8 or seconds > WINDOW * 1.5:
 		return
 	var ratio: float = drawn / seconds / minf(frames_per_second(), _screen_rate())
 	_calm = _calm + 1 if ratio >= EASY else 0

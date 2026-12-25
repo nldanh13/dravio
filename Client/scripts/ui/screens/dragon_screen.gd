@@ -16,6 +16,8 @@ var _gene: String = ""
 ## Khung 3D giữ qua các lần dựng lại màn, vì mỗi lệnh đều dựng lại mà nạp model thì tốn.
 var _stage: DragonStage
 var _awaiting_form: String = ""
+## Con rồng ngay trước khi đổi hình, để cảnh nhận hình mới so sánh.
+var _before: DragonState
 
 
 func _init() -> void:
@@ -95,8 +97,7 @@ func _render(state: IslandState) -> void:
 			_evolve.draw(side, main, dragon, state)
 			if not _awaiting_form.is_empty() and dragon.form == _awaiting_form:
 				_awaiting_form = ""
-				_stage.pose.call_deferred()
-				AudioManager.play(AudioManager.Cue.EVOLVE)
+				Router.open.call_deferred("evolved", {"before": _before, "after": dragon})
 		"genes":
 			draw_portrait(side, dragon)
 			_genes(main, dragon, state, active)
@@ -117,8 +118,9 @@ func _notification(what: int) -> void:
 		_stage.free()
 
 
-## Đã gửi lệnh nhận hình mới: khi rồng thật sự đổi hình thì nó mừng một lần.
+## Đã gửi lệnh nhận hình mới: khi rồng thật sự đổi hình thì mở cảnh nhận hình mới.
 func celebrate_form(form: String) -> void:
+	_before = Session.state.dragon(dragon_id())
 	_awaiting_form = form
 
 
@@ -182,6 +184,13 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 	care.add_child(UiKit.stat_bar("xp", float(dragon.xp) / dragon.next_xp if dragon.next_xp > 0 else 1.0, xp))
 	if dragon.task != null and dragon.task.end_at > now:
 		_task_line(care, dragon)
+	elif active and state.account.tutorial_done and dragon.task == null and not dragon.evolving:
+		var idle: HBoxContainer = UiKit.row()
+		var free: Label = UiKit.trimmed(UiKit.label(I18n.t("ui.work.idle"), "SoftLabel"))
+		free.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		idle.add_child(free)
+		idle.add_child(BottomCard.work_button(dragon))
+		care.add_child(idle)
 	if active and dragon.grows_at > now:
 		_growth_line(care, state, dragon)
 	# Hai thẻ chia nhau chiều cao còn lại để không hở một khoảng lớn trên hàng nút.
@@ -309,6 +318,15 @@ func _draw_more(column: VBoxContainer) -> void:
 	represent.disabled = not reason.is_empty()
 	if represent.disabled:
 		column.add_child(UiKit.centred(reason, "SoftLabel"))
+	if state.dragon(dragon.id) != null and state.dragons.size() > 1:
+		var on: bool = HerdShow.shown(state).has(dragon.id)
+		var show_it: Button = UiKit.button(I18n.t("ui.show.hide_one" if on else "ui.show.show_one"), func() -> void:
+			HerdShow.toggle(Session.state, dragon.id)
+			close_dialog())
+		show_it.disabled = not on and HerdShow.is_full(state)
+		column.add_child(show_it)
+		if show_it.disabled:
+			column.add_child(UiKit.centred(I18n.t("ui.show.full", {"n": str(HerdShow.most())}), "SoftLabel"))
 	var release: Button = UiKit.button(I18n.t("ui.release.open"), open_dialog.bind(_draw_release))
 	var block: String = RosterRules.release_block(state, dragon)
 	release.disabled = not block.is_empty()
@@ -467,10 +485,9 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 	if not looks.is_empty():
 		var look: VBoxContainer = UiKit.column(8)
 		look.add_child(UiKit.label(I18n.t("ui.gene.looks"), "HeadingLabel"))
-		var grid: GridContainer = _pairs()
+		# Mỗi dòng một gen: tên màu và kiểu dáng dài, chia hai cột thì tên gen bị cắt.
 		for gene: String in looks:
-			grid.add_child(_gene_fact(GeneRules.name_of(gene), GeneRules.look_text(dragon, gene)))
-		look.add_child(grid)
+			look.add_child(_gene_fact(GeneRules.name_of(gene), GeneRules.look_text(dragon, gene)))
 		content.add_child(UiKit.panel("CardPanel", look))
 
 	var family: VBoxContainer = UiKit.column(8)
@@ -479,12 +496,15 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(caption)
 	family.add_child(head)
+	# Dòng cổ của họ rồng và câu khắc trên di tích (LORE §3); chỉ là chuyện kể, không cộng gì.
+	var line_id: String = Catalog.p1().species(dragon.species_id).family
+	family.add_child(UiKit.paragraph(I18n.t("ui.line.quote", {"name": I18n.t("ui.line.name." + line_id), "words": I18n.t("ui.line.words." + line_id)}), "SoftLabel"))
 	var parents: PackedStringArray = Lineage.known_parents(state, dragon.id)
 	if parents.is_empty():
 		family.add_child(UiKit.label(I18n.t("ui.godot.no_parents"), "SoftLabel"))
 	else:
 		family.add_child(_relatives(parents, state))
-		head.add_child(UiKit.button(I18n.t("ui.gene.tree"), open_dialog.bind(_draw_tree)))
+		head.add_child(UiKit.button(I18n.t("ui.gene.tree"), open_dialog.bind(_draw_tree.bind(dragon.id))))
 	var children: Array[DragonState] = Lineage.children_of(state, dragon.id)
 	if not children.is_empty():
 		family.add_child(UiKit.label(I18n.t("ui.gene.children", {"n": str(children.size())}), "HeadingLabel"))
@@ -652,13 +672,17 @@ func _relatives(ids: PackedStringArray, state: IslandState) -> Control:
 	return flow
 
 
-func _draw_tree(column: VBoxContainer) -> void:
+## [param root] là con đứng dưới cùng của cây: rồng đang xem, hoặc một tổ tiên khi đi ngược lên.
+func _draw_tree(column: VBoxContainer, root: String) -> void:
 	var state: IslandState = Session.state
-	column.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.gtree.title", {"name": Lineage.name_of(state, dragon_id())}), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)))
-	column.add_child(FamilyTree.new(state, dragon_id(), _show_other))
-	var close: Button = UiKit.button(I18n.t("ui.btn.close"), close_dialog)
-	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(close)
+	column.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.gtree.title", {"name": Lineage.name_of(state, root)}), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)))
+	column.add_child(FamilyTree.new(state, root, _show_other, func(elder: String) -> void: open_dialog(_draw_tree.bind(elder))))
+	var line: HBoxContainer = UiKit.row(20)
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	if root != dragon_id():
+		line.add_child(UiKit.button(I18n.t("ui.gtree.back", {"name": Lineage.name_of(state, dragon_id())}), open_dialog.bind(_draw_tree.bind(dragon_id()))))
+	line.add_child(UiKit.button(I18n.t("ui.btn.close"), close_dialog))
+	column.add_child(line)
 
 
 func _show_other(id: String, tab: String = "genes") -> void:

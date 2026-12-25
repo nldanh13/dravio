@@ -42,6 +42,8 @@ func _render(state: IslandState) -> void:
 	var dragons: Array[DragonState] = _herd(state)
 	if filtering and not dragons.is_empty():
 		body.add_child(_filter_line())
+	elif _tab == "active" and not args.has("species") and state.dragons.size() > 1:
+		body.add_child(_show_line(state))
 	if args.has("species"):
 		dragons = dragons.filter(func(dragon: DragonState) -> bool: return dragon.species_id == args["species"])
 	else:
@@ -90,6 +92,14 @@ func _filter_line() -> Control:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(text)
 	line.add_child(UiKit.button(I18n.t("ui.dlist.clear"), _clear_filter))
+	return line
+
+
+## Bao nhiêu con đang hiện trên đảo, và lối vào màn chọn.
+func _show_line(state: IslandState) -> Control:
+	var line: HBoxContainer = UiKit.row()
+	line.add_child(UiKit.paragraph(I18n.t("ui.show.count", {"n": str(HerdShow.shown(state).size()), "all": str(state.dragons.size())}), "SoftLabel"))
+	line.add_child(UiKit.button(I18n.t("ui.show.open"), Router.open.bind("herd_show")))
 	return line
 
 

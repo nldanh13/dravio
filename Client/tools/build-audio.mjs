@@ -312,6 +312,23 @@ function sea() {
   return mix;
 }
 
+/** Đêm trên đảo: hai con dế đối nhau, lá xào xạc và một loài chim đêm gọi rất thưa. */
+function night() {
+  const seconds = 28, mix = new Mix(seconds, true);
+  const cricket = (start, pitch, pan, gain) => {
+    for (let i = 0; i < 5; i++) mix.add(start + i * 0.062, 0.042, glide(pitch, pitch * 1.012, 0.042, { bright: 0.04 }), { gain, pan, send: 0.3 });
+  };
+  for (let at = 0.3; at < seconds; at += 1.4) cricket(at + random() * 0.18, 3650, -0.7, 0.11 + random() * 0.04);
+  for (let at = 0.95; at < seconds; at += 2) if (random() < 0.75) cricket(at + random() * 0.25, 4120, 0.75, 0.07 + random() * 0.03);
+  for (const [at, pan] of [[3, -0.4], [11.5, 0.5], [20, 0.1]])
+    mix.add(at, 3.6, hiss(700, 2600, t => Math.sin(Math.PI * Math.min(1, t / 3.6)) ** 2), { gain: 0.32, pan, send: 0.2 });
+  for (const [at, pan] of [[7.2, 0.6], [22.6, -0.5]]) {
+    mix.add(at, 0.34, glide(430, 400, 0.34, { bright: 0.06 }), { gain: 0.24, pan, send: 0.8 });
+    mix.add(at + 0.5, 0.62, glide(415, 350, 0.62, { bright: 0.06, wobble: 5, speed: 7 }), { gain: 0.26, pan, send: 0.8 });
+  }
+  return mix.reverb(0.84, 0.5);
+}
+
 // ── Hiệu ứng ────────────────────────────────────────────────────────────────
 
 const sfx = (seconds, build, room = 0.7) => () => {
@@ -390,7 +407,18 @@ const VOICES = {
 };
 for (const [element, build] of Object.entries(VOICES)) SFX['voice_' + element] = [0.36, sfx(0.7, build)];
 
-const MUSIC = { island_day: [0.42, islandDay], island_night: [0.36, islandNight], explore: [0.42, explore], battle: [0.44, battle], sea: [0.14, sea], storm: [0.2, storm] };
+/** Tiếng nhỏ quanh người và rồng ở gần camera, xem scripts/world/near_sounds.gd. */
+const soft = (seconds, low, high) => hiss(low, high, t => Math.sin(Math.PI * Math.min(1, t / seconds)) ** 1.5);
+const NEAR = {
+  shoe: [0.3, sfx(0.16, add => { add(0, 0.08, drum(190, 95, 0.025), { gain: 0.8 }); add(0.005, 0.09, soft(0.09, 900, 3200), { gain: 0.9 }); }, 0.5)],
+  paw: [0.3, sfx(0.18, add => { add(0, 0.1, drum(150, 80, 0.03), { gain: 0.9 }); add(0.01, 0.12, soft(0.12, 500, 1900), { gain: 0.8 }); }, 0.5)],
+  stomp: [0.42, sfx(0.34, add => { add(0, 0.28, drum(110, 48, 0.08)); add(0.01, 0.16, soft(0.16, 250, 1200), { gain: 0.8 }); }, 0.6)],
+  slither: [0.24, sfx(0.45, add => add(0, 0.42, soft(0.42, 700, 2600)), 0.5)],
+  hammer: [0.4, sfx(0.3, add => { add(0, 0.16, drum(520, 240, 0.035), { gain: 0.9 }); add(0, 0.12, marimba(760), { gain: 0.45 }); add(0, 0.03, hiss(1500, 6000, t => strike(t, 0.008)), { gain: 0.8 }); }, 0.62)],
+  stroke: [0.24, sfx(0.4, add => add(0, 0.34, soft(0.34, 1200, 4800)), 0.5)],
+};
+
+const MUSIC = { island_day: [0.42, islandDay], island_night: [0.36, islandNight], explore: [0.42, explore], battle: [0.44, battle], sea: [0.14, sea], storm: [0.2, storm], night: [0.12, night] };
 
 function write(file, mix, quality) {
   mkdirSync(dirname(file), { recursive: true });
@@ -406,8 +434,8 @@ function write(file, mix, quality) {
 }
 
 const wanted = process.argv.slice(2);
-for (const name of wanted) if (!SFX[name] && !MUSIC[name]) throw Error('Không có âm tên ' + name);
-for (const [folder, set, quality] of [['sfx', SFX, 3], ['music', MUSIC, 3]]) {
+for (const name of wanted) if (!SFX[name] && !NEAR[name] && !MUSIC[name]) throw Error('Không có âm tên ' + name);
+for (const [folder, set, quality] of [['sfx', SFX, 3], ['near', NEAR, 3], ['music', MUSIC, 3]]) {
   for (const [name, [level, build]] of Object.entries(set)) {
     if (wanted.length && !wanted.includes(name)) continue;
     // Hạt giống theo tên nên thêm hay bớt một âm không làm đổi âm khác.

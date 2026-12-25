@@ -73,12 +73,47 @@
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
+    "Client/assets/audio/music/night.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
     "Client/assets/audio/music/sea.ogg": {
       "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/music/storm.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/near/hammer.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/near/paw.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/near/shoe.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/near/slither.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/near/stomp.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/near/stroke.ogg": {
       "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"

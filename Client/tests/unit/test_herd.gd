@@ -72,6 +72,18 @@ static func _dragon(id: String, level: int, rarity: String) -> DragonState:
 	return dragon
 
 
+func test_only_a_released_dragon_is_said_goodbye_to() -> void:
+	var before: IslandState = IslandState.new()
+	before.dragons = [_dragon("a", 1, "Common"), _dragon("b", 2, "Common")]
+	before.preserved = [_dragon("c", 3, "Common")]
+	var after: IslandState = IslandState.new()
+	after.dragons = [before.dragons[0], before.preserved[0]]
+	after.preserved = [before.dragons[1]]
+	check(HerdRules.departed(before, after) == null, "moving to the Sanctuary and back is no farewell")
+	after.preserved = []
+	equal(HerdRules.departed(before, after).id, "b")
+
+
 static func _ids(herd: Array[DragonState], sort: String) -> String:
 	var filter: HerdRules.Filter = HerdRules.Filter.new()
 	filter.sort = sort

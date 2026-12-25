@@ -36,6 +36,7 @@ godot --headless --path Client --quit                         # nạp project
 godot --headless --path Client res://tests/run_tests.tscn     # test GDScript
 xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path Client res://tests/scene_cost.tscn   # lượt vẽ và tam giác của đảo 40 rồng
 node Client/tools/check-live.mjs                              # hướng dẫn, xây, mất mạng, mở lại, với máy chủ thật
+node Client/tools/check-live.mjs --rough                      # lệnh qua mạng chập chờn: đứt giữa lệnh, đổi Wi-Fi sang 4G
 node Client/tools/check-live.mjs --ui anh/                    # chơi bằng cú chạm và chụp ảnh
 node Client/tools/check-live.mjs --ui anh/ --lang en --size 1600x720 --cutout 90   # tiếng Anh, màn 20:9 có tai thỏ
 node Client/tools/check-live.mjs --ui --lang en --size 1600x720 --cutout 90 --stretch 0.4   # chữ dài thêm 40%, tìm nút tràn, đè hoặc quá nhỏ

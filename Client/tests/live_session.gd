@@ -33,6 +33,8 @@ func _ready() -> void:
 				or state.statuses_enabled or state.history_enabled or state.skill_sets_enabled or state.memories_enabled), "P1 has no optional features")
 		if OS.get_cmdline_user_args().has("return"):
 			_check_return()
+		elif OS.get_cmdline_user_args().has("rough"):
+			await _rough()
 		elif OS.get_cmdline_user_args().has("settle"):
 			await _settle_down()
 		elif OS.get_cmdline_user_args().has("grow"):
@@ -126,6 +128,39 @@ func _claim_with_lost_reply(quest: Catalog.Quest, gold: int) -> void:
 	_check(Session.state.quests.claimed.has(key), "Claimed " + key)
 	_check(Session.state.balance("gold") == before + gold, "Received exactly %d gold once" % gold)
 	_check(not FileAccess.file_exists(PendingStore.PATH), "Nothing is left pending")
+
+
+## Đặt tên rồng nhiều lần qua đường truyền chập chờn. Người chơi không phải bấm gì để nối lại, và lệnh nào cũng được làm đúng một lần.
+func _rough() -> void:
+	var id: String = Session.state.dragons[0].id
+	var first: int = Session._sequence
+	var slowest: int = 0
+	var uid := Session.state.account.uid
+	var losses: Array[String] = []
+	var remember := func(link: int, code: String) -> void:
+		if link == Session.Link.RECONNECTING:
+			losses.append(code)
+	Session.link_changed.connect(remember)
+	const TIMES: int = 12
+	for i: int in TIMES:
+		var before: int = Time.get_ticks_msec()
+		var wanted: String = "Lá %d" % i
+		await _command(WorkRules.RENAME, id, "name=" + wanted)
+		while not _failed and Session.link != Session.Link.ONLINE:
+			if Session.link == Session.Link.BLOCKED:
+				_fail("The player has to reconnect by hand: " + Session.link_code)
+			await get_tree().process_frame
+		if _failed:
+			break
+		slowest = maxi(slowest, Time.get_ticks_msec() - before)
+		_check(Session.state.dragon(id).nickname == wanted, "Name %d arrived" % i)
+	Session.link_changed.disconnect(remember)
+	if _failed:
+		return
+	_check(not losses.is_empty(), "Rough pass actually lost the connection")
+	_check(Session.state.account.uid == uid and not FileAccess.file_exists(PendingStore.PATH), "Same island and no pending write after reconnect")
+	_check(Session._sequence == first + TIMES, "Every command ran exactly once")
+	print("Slowest command: %.1f s" % (slowest / 1000.0))
 
 
 ## Mỗi lượt cách nhau một ngày trên đồng hồ máy chủ: nhận hết, cho rồng đi một chuyến, rồi làm một việc xây kế tiếp.
@@ -244,6 +279,9 @@ func _command(endpoint: String, target: String, payload: String) -> void:
 		_fail("Not sent: " + endpoint)
 		return
 	while Session.is_busy() and not _failed:
+		if Session.link == Session.Link.BLOCKED:
+			_fail("The player has to reconnect by hand: " + Session.link_code)
+			return
 		await get_tree().process_frame
 	_check(_rejected.is_empty(), "%s accepted %s" % [endpoint, _rejected])
 
