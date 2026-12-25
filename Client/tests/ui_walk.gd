@@ -630,6 +630,8 @@ func _concepts() -> void:
 	eye.focus_on(view.position)
 	await _wait(0.6)
 	view._model.rest = &"idle"
+	# Hết giờ nghỉ đúng lúc này thì rồng có thể đi ngủ và không ngáp nữa.
+	view._rest.stop()
 	HerdHours.spread = 0.1
 	DayLight.fixed = 80 * 60
 	sky.refresh()
