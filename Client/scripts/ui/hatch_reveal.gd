@@ -6,6 +6,7 @@ extends Control
 
 ## Rồng đứng bên trái, lời báo bên phải: cỡ chữ to nhất vẫn không đẩy nút khỏi màn.
 const STAGE: float = 440.0
+const GAP: int = 40
 const RING: float = 430.0
 const MOST_GENES: int = 3
 ## Thần thoại thì cảnh đẩy lại gần một nhịp.
@@ -26,6 +27,10 @@ var _glow: TextureRect
 var _portrait: DragonDiorama
 var _greeted: bool = false
 var _info: VBoxContainer
+var _actions: BoxContainer
+var _details: ScrollContainer
+var _title: Label
+var _panel: PanelContainer
 var _skip: Label
 ## 0 là bậc thường, 1 Sử thi, 2 Huyền thoại, 3 Thần thoại: bậc càng cao thì lúc nở càng lớn (EMOTIONAL_REWARD_V1 §5).
 var _tier: int = 0
@@ -44,7 +49,7 @@ func _ready() -> void:
 	UiKit.fill(scrim)
 	scrim.gui_input.connect(_on_tap)
 	add_child(scrim)
-	var row: HBoxContainer = UiKit.row(40)
+	var row: HBoxContainer = UiKit.row(GAP)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	UiKit.fill(row)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -83,6 +88,10 @@ func _ready() -> void:
 	_info.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(_info)
 	_info.visible = not _brief
+	if not _brief:
+		resized.connect(_fit_info)
+		_panel.minimum_size_changed.connect(_fit_info)
+		_fit_info()
 	_skip = UiKit.label(I18n.t("ui.reveal.skip"), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	add_child(_skip)
 	_skip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 24)
@@ -94,11 +103,12 @@ func _ready() -> void:
 
 func _make_info(dragon: DragonState) -> VBoxContainer:
 	var info: VBoxContainer = UiKit.column(10)
-	var title: Label = UiKit.label(I18n.t("ui.reveal.title"), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	if _tier >= 2:
-		title = UiKit.sized(UiKit.label(I18n.t("rarity." + dragon.rarity), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER), 40)
-		title.add_theme_color_override("font_color", RarityGlow.LIGHT[dragon.rarity].lightened(0.35))
-	info.add_child(title)
+		_title = UiKit.sized(UiKit.label(I18n.t("rarity." + dragon.rarity), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER), 40)
+		_title.add_theme_color_override("font_color", RarityGlow.LIGHT[dragon.rarity].lightened(0.35))
+	else:
+		_title = UiKit.label(I18n.t("ui.reveal.title"), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	info.add_child(_title)
 	var card: VBoxContainer = UiKit.column(4)
 	card.custom_minimum_size.x = 460
 	card.add_child(UiKit.label(dragon.display_name(I18n.locale), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
@@ -116,15 +126,31 @@ func _make_info(dragon: DragonState) -> VBoxContainer:
 	if _receipt.codex_first:
 		card.add_child(UiKit.label(I18n.t("ui.reveal.new_codex"), "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	card.add_child(UiKit.label(I18n.t("ui.reveal.preserved" if _receipt.hatch_preserved else "ui.reveal.active"), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
-	var panel: PanelContainer = UiKit.panel("WindowPanel", card)
-	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	info.add_child(panel)
-	var actions: HBoxContainer = UiKit.row(20)
-	actions.alignment = BoxContainer.ALIGNMENT_CENTER
-	actions.add_child(UiKit.button(I18n.t("ui.godot.back_to_island"), Router.clear))
-	actions.add_child(UiKit.button(I18n.t("ui.reveal.profile"), _show_profile, "PrimaryButton"))
-	info.add_child(actions)
+	_panel = UiKit.panel("WindowPanel", card)
+	_details = UiKit.scroll(_panel)
+	_details.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_details.size_flags_vertical = Control.SIZE_FILL
+	info.add_child(_details)
+	_actions = BoxContainer.new()
+	_actions.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_actions.add_theme_constant_override("separation", 20)
+	_actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	_actions.add_child(UiKit.button(I18n.t("ui.godot.back_to_island"), Router.clear))
+	_actions.add_child(UiKit.button(I18n.t("ui.reveal.profile"), _show_profile, "PrimaryButton"))
+	info.add_child(_actions)
 	return info
+
+
+## Giữ nguyên cỡ chữ khi tai thỏ hoặc bản dịch dài làm hai nút không còn vừa một hàng.
+func _fit_info() -> void:
+	var width := _actions.get_theme_constant("separation")
+	for button: Button in _actions.get_children():
+		width += ceili(button.get_combined_minimum_size().x)
+	_actions.vertical = STAGE + GAP + width > size.x
+	# Chỉ cuộn thẻ thông tin. Tên bố mẹ và các dòng gen có thể dài hơn phần còn lại.
+	var room := size.y - _title.get_combined_minimum_size().y - _actions.get_combined_minimum_size().y
+	room -= 2 * _info.get_theme_constant("separation") + 40.0  # Chừa 20 px trên và dưới.
+	_details.custom_minimum_size.y = minf(_panel.get_combined_minimum_size().y, maxf(0.0, room))
 
 
 ## Rồng lai thì nhắc cha mẹ và vài gen đã lộ; rồng hoang không có gì để nhắc.
@@ -156,7 +182,7 @@ func _play() -> void:
 	_glow.modulate.a = 0.0
 	# Trứng nở ngay giữa màn, xong mới nhường chỗ bên phải cho lời báo.
 	if not _brief:
-		_stage.position.x = (_info.get_combined_minimum_size().x + 40) / 2
+		_stage.position.x = (_info.get_combined_minimum_size().x + GAP) / 2
 	_tween = create_tween()
 	if _ring != null:
 		_ring.modulate.a = 0.0

@@ -112,8 +112,9 @@ func _slot(slot: ResearchState.Slot, index: int, state: IslandState) -> Control:
 		content.add_child(free)
 		return UiKit.panel("ChipPanel", content)
 	var running: VBoxContainer = null
-	# Chữ to thì tên xuống dòng và việc kế nằm dưới việc đang chạy, để tên cả hai còn đọc được.
-	var stacked: bool = Settings.text_scale > 1.05
+	# Chữ to hoặc màn 4:3 thì tên xuống dòng và việc kế nằm dưới việc đang chạy, để tên cả hai còn đọc được.
+	var view: Vector2 = get_viewport_rect().size
+	var stacked: bool = Settings.text_scale > 1.05 or view.x < view.y * 1.5
 	content.add_child(Glyph.new("book" if not slot.tech_id.is_empty() else "clock", Palette.WOOD, 40))
 	if not slot.tech_id.is_empty():
 		var bar: ProgressBar = UiKit.bar(0.0, " ")

@@ -13,9 +13,26 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Đổi mạng giữa chừng vào lại đảo nhanh hơn
+
+- Học viện trên màn 4:3: tên nghiên cứu xếp kế tiếp nằm dưới việc đang chạy nên không còn bị cắt.
+- Chạm bong bóng thu hoạch lúc mất mạng thì bong bóng lắc và hiện "Chờ mạng", không giả vờ đã thu.
+- Điện thoại đổi từ Wi-Fi sang 4G thì đường cũ đã đứt nhưng máy chủ chưa biết, nên giữ đảo thêm khoảng 8 giây. Nay khi chính người chơi xin vào lại, máy chủ hỏi ngay đường cũ. Không trả lời trong khoảng 2 giây thì nhả đảo; còn trả lời thì phiên đang chơi vẫn giữ đảo như trước.
+
+## 25/12/2026 · Thiếu tài nguyên tiến hóa thì biết kiếm ở đâu
+
+- Rồng đã đủ cấp, tuổi, gen và kỹ năng mà đảo còn thiếu tài nguyên: thay cho nút tiến hóa bị mờ là nút mở bảng thiếu bao nhiêu và kiếm ở đâu, như khi xây nhà và chế tạo.
+
 ## 25/12/2026 · Thả rồng đang được nghiên cứu gen
 
 - Sửa lỗi máy chủ: thả một con rồng đang được nghiên cứu gen thì máy chủ báo lỗi và không lưu được đảo. Nay việc nghiên cứu kết thúc cùng lúc con rồng rời đảo. Bot chạy 400.000 lệnh với ba hạt giống sau khi sửa, không còn lỗi.
+
+## 25/12/2026 · Bot chơi thật
+
+- `node Client/tools/check-monkey.mjs --live`: client tự bấm nút ngẫu nhiên trên máy chủ thật với một đảo lớn, tìm nút đang sáng mà bấm vào bị từ chối. Không nằm trong kiểm tra tự động vì phụ thuộc giờ thật.
+- Rồng đang đi xa, giữ Lõi Đảo hoặc tiến hóa thì nút đổi bộ trang bị, tháo, cường hóa, nâng độ hiếm và khảm ngọc khóa lại, kèm lý do. Trước đây nút vẫn sáng mà máy chủ từ chối.
+- Chuyển rồng sang Khu bảo tồn đúng lúc đảo vừa đổi thì không còn báo "dữ liệu đã cập nhật"; client tự gửi lại một lần.
+- Bot máy chủ thử thêm lệnh gửi lặp, gửi lại sau khi máy chủ khởi động lại và lệnh khác dùng lại số cũ: không việc nào chạy hai lần.
 
 ## 25/12/2026 · Nút "Chờ mạng"
 

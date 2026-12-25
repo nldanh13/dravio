@@ -1109,6 +1109,7 @@ internal static class Program
                 ProcessRestarts(Path.Combine(root.FullName, "Hồ sơ đảo"));
                 return;
             }
+            if (args.Length == 3 && args[0] == "--seed-late") { LateFuzzTests.Seed(args[1], int.Parse(args[2])); return; }
             if (args.Length == 1 && args[0] == "--fuzz") { FuzzTests.Run(); LateFuzzTests.Run(root.FullName); return; }
             MatchmakingAdmission();
             RoomWorkerTests.Run(root.FullName);

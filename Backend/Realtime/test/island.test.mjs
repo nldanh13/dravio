@@ -4,6 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
+import { connect as dial, createServer } from 'node:net';
 import { randomBytes } from 'node:crypto';
 import { mkdtempSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -55,7 +56,7 @@ async function start(t, name, p1Only = false, features = undefined) {
     room.reconnection.enabled = false;
     return room;
   }
-  return { connect, client, token, directory, child, exited };
+  return { connect, client, token, directory, child, exited, port: Number(stdout) };
 }
 
 function receive(room, tag) {
@@ -122,6 +123,44 @@ test('SDK authenticates one player, receives a pushed snapshot and leaves cleanl
   host.child.stdin.end(); // simulate the parent process going away
   await left;
   assert.equal((await host.exited)[0], 0);
+});
+
+// A phone that changes network never says goodbye: its old link stays open but answers nothing.
+test('a silent link gives the island back quickly, a live one keeps it', { timeout: 30000 }, async t => {
+  const host = await start(t, 'Đổi mạng');
+  const links = [];
+  const mast = createServer(near => {
+    const far = dial(host.port, '127.0.0.1');
+    links.push(near, far);
+    for (const link of [near, far]) link.on('error', () => {});
+    near.pipe(far).pipe(near);
+  });
+  mast.listen(0, '127.0.0.1');
+  await once(mast, 'listening');
+  t.after(() => { for (const link of links) link.destroy(); mast.close(); });
+  const live = await new Client('http://127.0.0.1:' + mast.address().port).create('island', { token: host.token });
+  live.reconnection.enabled = false;
+  const first = snapshot(await send(live));
+  for (let n = 0; n < 8; n++) {
+    await assert.rejects(host.connect(), { code: 409 });
+    await wait(500);
+  }
+  assert.equal(snapshot(await send(live)).sequence, first.sequence);
+
+  // Out of range: nothing passes in either direction and neither end is told.
+  for (const link of links) { link.unpipe(); link.pause(); }
+  const lost = Date.now();
+  let back;
+  while (!back) {
+    try { back = await host.connect(); }
+    catch (error) {
+      if (error.code !== 409) throw error;
+      await wait(100);
+    }
+  }
+  assert.ok(Date.now() - lost < 5000, `took ${Date.now() - lost} ms`);
+  assert.equal(snapshot(await send(back)).sequence, first.sequence);
+  await back.leave();
 });
 
 test('an invalid first frame cannot create a save', { timeout: 12000 }, async t => {

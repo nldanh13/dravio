@@ -29,6 +29,16 @@ func test_offer_only_creates_the_button_it_shows() -> void:
 	skill.level = 3
 	dragon.skills.append(skill)
 	_check_action(tab, dragon, state, "ui.evo.start", true)
+	# Đủ mọi điều kiện, chỉ thiếu tài nguyên: nút dẫn tới chỗ kiếm.
+	state.account.hq_level = 25
+	dragon.age = DragonState.Age.ADULT
+	var node: Catalog.Evolution = EvolutionRules.choices(dragon)[0]
+	dragon.known_genes[node.gene] = "10"
+	_check_action(tab, dragon, state, "ui.short.open", false)
+	for id: String in EvolutionRules.cost(node):
+		state.balances[id] = 10_000_000
+	equal(EvolutionRules.reason(dragon, node, state), "", "nothing is short")
+	_check_action(tab, dragon, state, "ui.evo.start", not EvolutionRules.can_start(dragon, node, state))
 	window.free()
 	Session.state = previous
 

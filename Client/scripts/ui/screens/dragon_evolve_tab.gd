@@ -131,11 +131,20 @@ func _offer(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution, s
 func _step(dragon: DragonState, node: Catalog.Evolution, state: IslandState) -> Button:
 	if not EvolutionRules.must_wait(state) and WorkRules.can_recall(dragon):
 		return UiKit.button(I18n.t("ui.work.recall"), Session.send.bind(WorkRules.REST, dragon.id, ""), "PrimaryButton")
+	var blocked: bool = false
 	for need: EvolutionRules.Need in EvolutionRules.needs(dragon, node, state):
 		if need.met == EvolutionRules.Met.NO and need.id == "level":
 			return UiKit.button(I18n.t("ui.hatch.go_pve"), Router.open.bind("pve"), "PrimaryButton")
 		if need.met == EvolutionRules.Met.NO and need.id == "skill":
 			return UiKit.button(I18n.t("ui.dprof.tab.skills"), _window.select_tab.bind("skills"), "PrimaryButton")
+		blocked = blocked or need.met == EvolutionRules.Met.NO
+	if blocked:
+		return null
+	# Chỉ còn thiếu tài nguyên: nói thiếu bao nhiêu và kiếm ở đâu.
+	var cost: Dictionary[String, int] = EvolutionRules.cost(node)
+	var short: String = BuildRules.missing_text(cost, state)
+	if not short.is_empty() and EvolutionRules.reason(dragon, node, state) == short:
+		return ShortageView.button(cost, _window)
 	return null
 
 
