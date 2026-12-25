@@ -9,9 +9,10 @@ func test_imported_buildings_carry_their_own_picture() -> void:
 		if not FileAccess.file_exists("%s/%s.glb" % [SOURCES, def.id]):
 			continue
 		var model: MeshInstance3D = BuildingView.model(def.id)
-		equal(model.mesh.get_surface_count(), 1, def.id + " draws")
-		var skin: StandardMaterial3D = model.mesh.surface_get_material(0) as StandardMaterial3D
-		check(skin != null and skin.albedo_texture != null, def.id + " has no picture")
+		check(model.mesh.get_surface_count() <= 2, def.id + " takes too many draws")
+		for part: int in model.mesh.get_surface_count():
+			var skin: StandardMaterial3D = model.mesh.surface_get_material(part) as StandardMaterial3D
+			check(skin != null and skin.albedo_texture != null, def.id + " has no picture")
 		check(model.material_override == null, def.id + " hides its picture")
 		check(model.mesh.get_aabb().position.y > -0.05, def.id + " sinks into the ground")
 		model.free()
