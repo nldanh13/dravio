@@ -167,7 +167,9 @@ func _series(series: Catalog.Achievement, state: IslandState) -> Control:
 
 
 ## Đang đeo gì thì ảnh mang đúng món đó.
-static func _leader(state: IslandState, side: float) -> Control:
+## Chữ càng lớn thì ảnh càng nhỏ, để tên và nút bên dưới còn nằm trong cửa sổ.
+static func _leader(state: IslandState, most: float) -> Control:
+	var side: float = most / maxf(1.0, Settings.text_scale)
 	if FestivalRules.is_open(state) and state.festival.worn.values().any(func(id: String) -> bool: return not id.is_empty()):
 		return Showcase.leader(state, side)
 	var portrait: TextureRect = Showcase.portrait(state, side)

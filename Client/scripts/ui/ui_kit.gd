@@ -10,6 +10,8 @@ const SMALLEST_FIT: float = 0.7
 const FULL_SIZE: StringName = &"full_size"
 const CUSTOM_SIZE: StringName = &"custom_font_size"
 const MANY_TABS: int = 4
+## Tổng số chữ trên các tab mà quá thì phải chia bề ngang.
+const LONG_TABS: int = 50
 const LEAST_TAB: float = 100.0
 const KEEPS_DRAGS: StringName = &"keeps_drags"
 
@@ -270,14 +272,15 @@ static func empty(art: Control, text: String, action: Button = null) -> VBoxCont
 ## Hàng tab hoặc bộ lọc; [param pick] nhận mã được chọn.
 static func tabs(ids: Array[String], captions: PackedStringArray, current: String, pick: Callable, width: float = 150.0) -> HBoxContainer:
 	var line: HBoxContainer = row()
+	var crowded: bool = ids.size() >= MANY_TABS and (Settings.text_scale > 1.2 or "".join(captions).length() > LONG_TABS)
 	for i: int in ids.size():
 		var node: Button = tab(captions[i], ids[i] == current, pick.bind(ids[i]), width)
 		line.add_child(node)
-		# Nhiều tab mà chữ to thì chia nhau bề ngang theo độ dài chữ, không đẩy cửa sổ rộng quá màn hình.
-		if ids.size() >= MANY_TABS and Settings.text_scale > 1.2:
+		# Nhiều tab mà chữ to hoặc dài thì chia nhau bề ngang theo độ dài chữ, không đẩy cửa sổ rộng quá màn hình.
+		if crowded:
 			flexible(node, minf(width, LEAST_TAB))
 			node.size_flags_stretch_ratio = maxf(6.0, captions[i].length())
-	if ids.size() >= MANY_TABS and Settings.text_scale > 1.2:
+	if crowded:
 		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return line
 
@@ -456,6 +459,9 @@ static func reward_flow(list: Array[Reward]) -> HFlowContainer:
 static func reward_tile(reward: Reward) -> Button:
 	var node: Button = button("", func() -> void: pass, "CellButton")
 	node.pressed.connect(func() -> void: Hint.above(node, node.accessibility_name))
+	# Chữ lớn thì ô lớn theo, để số không đè hết hình.
+	var side: float = 76.0 * clampf(Settings.text_scale, 1.0, 1.3)
+	node.custom_minimum_size = Vector2(side, side)
 	node.accessibility_name = "%s ×%s" % [reward_name(reward), I18n.number(reward.qty)]
 	var icon: Control = reward_icon(reward, 46)
 	node.add_child(icon)
@@ -466,12 +472,13 @@ static func reward_tile(reward: Reward) -> Button:
 	count.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	count.offset_left = 4
 	count.offset_right = -6
+	count.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	count.offset_bottom = -4
 	# Đợi nhãn nhận phông của giao diện rồi chừa chỗ cho số dưới hình.
 	var fit := func() -> void:
 		var text_size := count.get_combined_minimum_size()
 		var height := icon.position.y + icon.get_combined_minimum_size().y + text_size.y + 4.0
-		node.custom_minimum_size = Vector2.ONE * maxf(76.0, maxf(height, text_size.x + 10.0))
+		node.custom_minimum_size = Vector2.ONE * maxf(side, maxf(height, text_size.x + 10.0))
 		count.offset_top = -text_size.y - 4.0
 	count.ready.connect(fit)
 	count.minimum_size_changed.connect(fit)

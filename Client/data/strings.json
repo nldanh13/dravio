@@ -101,7 +101,7 @@
  ],
  "error.DRAGON_CAP_FULL": [
   "Khu bảo tồn đã đạt tổng sức chứa rồng. Trứng vẫn được giữ an toàn.",
-  "The sanctuary has reached its total dragon capacity. Your egg is still safe."
+  "The Sanctuary has reached its total dragon capacity. Your egg is still safe."
  ],
  "error.DRAGON_INELIGIBLE": [
   "Có rồng chưa đủ điều kiện tham chiến.",
@@ -109,7 +109,7 @@
  ],
  "error.DRAGON_PRESERVED": [
   "Rồng đang ở khu bảo tồn. Đưa ra đảo trước khi thực hiện.",
-  "This dragon is in the sanctuary. Move it to the island first."
+  "This dragon is in the Sanctuary. Move it to the island first."
  ],
  "error.DUPLICATE_SKILL": [
   "Kỹ năng bị trùng.",
@@ -145,7 +145,7 @@
  ],
  "error.HQ_LOCKED": [
   "Cần nâng cấp nhà chính.",
-  "Upgrade your main hall first."
+  "Upgrade your Main Hall first."
  ],
  "error.INSUFFICIENT": [
   "Không đủ tài nguyên.",
@@ -769,7 +769,7 @@
  ],
  "ui.arena.desc.PVE_020": [
   "Hoàn thành thử thách lõi của đảo.",
-  "Complete the island’s core challenge."
+  "Complete the island's core challenge."
  ],
  "ui.arena.full": [
   "Đội đã đủ rồng",
@@ -808,8 +808,8 @@
   "Battle pending. Retry to check the same fight."
  ],
  "ui.arena.recover": [
-  "Về đảo và đồng bộ để kiểm tra trạng thái trận.",
-  "Return to the island and sync to check the battle."
+  "Về đảo để xem trận đã kết thúc ra sao.",
+  "Return to the island to see how the battle ended."
  ],
  "ui.arena.requires": [
   "Điều kiện mở màn này là thắng màn {n}.",
@@ -841,7 +841,7 @@
  ],
  "ui.arena.tip.PVE_004": [
   "Vua Bọ có khiên. Kiểm tra cấp và sức khỏe rồng trước khi đánh.",
-  "The Beetle King has a shield. Check your dragons’ level and health before the fight."
+  "The Beetle King has a shield. Check your dragons' level and health before the fight."
  ],
  "ui.arena.tip.PVE_005": [
   "Đánh kẻ phòng thủ cao.",
@@ -905,7 +905,7 @@
  ],
  "ui.arena.tip.PVE_020": [
   "Hoàn thành thử thách lõi của đảo.",
-  "Complete the island’s core challenge."
+  "Complete the island's core challenge."
  ],
  "ui.arena.unavailable": [
   "Chưa tải được trận. Bạn có thể thử xem lại.",
@@ -1733,7 +1733,7 @@
  ],
  "ui.breed.no_match": [
   "Chưa có cặp phù hợp. Xem điều kiện của từng rồng.",
-  "No eligible pair yet. Check each dragon’s requirements."
+  "No eligible pair yet. Check each dragon's requirements."
  ],
  "ui.breed.outcomes": [
   "Có thể nở ra",
@@ -2285,7 +2285,7 @@
  ],
  "ui.codex.lore.DRG_015": [
   "Có giáp như băng đá",
-  "Wears armour like sheets of ice"
+  "Wears armor like sheets of ice"
  ],
  "ui.codex.lore.DRG_016": [
   "Lượn gần dòng nước",
@@ -2605,7 +2605,7 @@
  ],
  "ui.cos.family": [
   "Bạn Của {name}",
-  "Friend of {name}"
+  "Friend of the {name} Family"
  ],
  "ui.cos.festival.1": [
   "Người Đi Chợ Hoa",
@@ -3977,7 +3977,7 @@
  ],
  "ui.evo.need.hq": [
   "Nhà chính cấp {n}",
-  "Main hall level {n}"
+  "Main Hall level {n}"
  ],
  "ui.evo.need.level": [
   "Rồng cấp {n}",
@@ -4141,19 +4141,19 @@
  ],
  "ui.favorite.add": [
   "Đánh dấu yêu thích",
-  "Add to favourites"
+  "Add to favorites"
  ],
  "ui.favorite.name": [
   "Yêu thích",
-  "Favourite"
+  "Favorite"
  ],
  "ui.favorite.remove": [
   "Bỏ yêu thích",
-  "Remove from favourites"
+  "Remove from favorites"
  ],
  "ui.favorite.tab": [
   "Yêu thích, {n} rồng",
-  "Favourites, {n} {n|dragon|dragons}"
+  "Favorites, {n} {n|dragon|dragons}"
  ],
  "ui.feed.below": [
   "Ăn khi độ no dưới {n}",
@@ -5273,7 +5273,7 @@
  ],
  "ui.growth.early": [
   "Rồng non có thể tập vỗ cánh. Đến tuổi thiếu niên, rồng có thể vào đội.",
-  "Hatchlings can practise flapping. Juveniles can join the team."
+  "Hatchlings can practice flapping. Juveniles can join the team."
  ],
  "ui.growth.food": [
   "Thức ăn · {n}",
@@ -5321,7 +5321,7 @@
  ],
  "ui.growth.stale": [
   "Trạng thái rồng đã đổi. Hãy kiểm tra lại.",
-  "Your dragon’s condition has changed. Check again."
+  "Your dragon's condition has changed. Check again."
  ],
  "ui.growth.title": [
   "Nuôi rồng",
@@ -5341,7 +5341,7 @@
  ],
  "ui.growth.wings": [
   "Rồng đang tập cất cánh!",
-  "Your dragon is practising take-off!"
+  "Your dragon is practicing take-off!"
  ],
  "ui.growth.with_parent": [
   "Ra trận cùng {name}",
@@ -5421,7 +5421,7 @@
  ],
  "ui.hatch.active_full": [
   "Đàn hoạt động đầy: rồng mới sẽ vào khu bảo tồn",
-  "Active roster full: the new dragon will go to the sanctuary"
+  "Active roster full: the new dragon will go to the Sanctuary"
  ],
  "ui.hatch.cap_full": [
   "Sức chứa sở hữu đã đầy ({a}/{b}). Trứng vẫn an toàn.",
@@ -5449,7 +5449,7 @@
  ],
  "ui.hatch.family": [
   "Họ {f}",
-  "Family {f}"
+  "{f} family"
  ],
  "ui.hatch.first_win": [
   "Tổ còn trống. Thắng một màn PvE lần đầu để nhận trứng.",
@@ -5485,7 +5485,7 @@
  ],
  "ui.hatch.sanctuary": [
   "Đàn trên đảo đã đầy. Rồng non đang ở khu bảo tồn.",
-  "Your island roster is full. The hatchling is in the sanctuary."
+  "Your island roster is full. The hatchling is in the Sanctuary."
  ],
  "ui.hatch.size.large": [
   "Cỡ lớn",
@@ -6531,6 +6531,10 @@
   "Xoay",
   "Rotate"
  ],
+ "ui.place.turn": [
+  "Xoay",
+  "Rotate"
+ ],
  "ui.place.valid": [
   "Hợp lệ",
   "Valid"
@@ -7161,7 +7165,7 @@
  ],
  "ui.release.favorite": [
   "Rồng yêu thích. Bỏ ngôi sao trước đã.",
-  "A favourite. Remove the star first."
+  "A favorite. Remove the star first."
  ],
  "ui.release.final": [
   "Thả rồi không gọi về được.",
@@ -7929,7 +7933,7 @@
  ],
  "ui.reveal.preserved": [
   "Đàn đầy, đã vào Khu bảo tồn",
-  "Roster full, moved to the sanctuary"
+  "Roster full, moved to the Sanctuary"
  ],
  "ui.reveal.profile": [
   "Xem rồng",
@@ -9287,6 +9291,10 @@
   "Nhận thưởng {n} bậc thành tựu",
   "Claim {n} achievement {n|tier|tiers}"
  ],
+ "ui.todo.battle": [
+  "Có trận đang xem dở",
+  "A battle is waiting for its ending"
+ ],
  "ui.todo.builder": [
   "Thợ rảnh · đủ tài nguyên nâng {building}",
   "Builder free · can upgrade {building}"
@@ -9350,6 +9358,10 @@
  "ui.todo.title": [
   "Việc cần làm",
   "To-do"
+ ],
+ "ui.todo.watch": [
+  "Xem kết quả",
+  "See the result"
  ],
  "ui.tut.build_farm": [
   "Chạm ô sáng để xây nông trại nhé, tớ phụ một tay!",
@@ -9697,7 +9709,7 @@
  ],
  "ui.world.home": [
   "Về bến",
-  "To harbour"
+  "To harbor"
  ],
  "ui.world.home_note": [
   "Mọi đoàn đi và về ở đây. Chọn một nơi trên bản đồ để gửi rồng.",
@@ -9721,7 +9733,7 @@
  ],
  "ui.world.kind.home_anchor": [
   "Bến nhà của bạn",
-  "Your home harbour"
+  "Your home harbor"
  ],
  "ui.world.kind.meeting": [
   "Đảo hội ngộ",
@@ -9865,7 +9877,7 @@
  ],
  "ui.world.name.POI_019": [
   "Bến Khởi Hành",
-  "Departure Harbour"
+  "Departure Harbor"
  ],
  "ui.world.name.POI_020": [
   "Đảo Đá Trắng",

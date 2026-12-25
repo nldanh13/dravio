@@ -339,14 +339,22 @@ func _gains() -> void:
 func _weary_dragon() -> void:
 	var dragon: DragonState = Session.state.dragons[0]
 	var was: int = dragon.satiety
+	var id: String = dragon.id
 	var view: DragonView = _find(func(node: Node) -> bool: return node is DragonView)
 	var camera: IslandCamera = _find(func(node: Node) -> bool: return node is IslandCamera)
 	camera.focus_on(view.position, IslandCamera.START_DISTANCE)
-	dragon.satiety = 5
-	Session.state_changed.emit(Session.state)
 	await _wait(0.8)
+	var mark: Sprite3D = null
+	for attempt: int in 4:
+		# Bản đảo mới của máy chủ có thể tới giữa chừng và xóa con số vừa sửa, nên thử lại trên bản đó.
+		dragon = Session.state.dragon(id)
+		dragon.satiety = 5
+		Session.state_changed.emit(Session.state)
+		await _wait(0.2)
+		mark = _find(func(node: Node) -> bool: return node is Sprite3D and not node.is_queued_for_deletion(), view)
+		if mark != null:
+			break
 	await _shot("dragon_hungry")
-	var mark: Sprite3D = _find(func(node: Node) -> bool: return node is Sprite3D, view)
 	if mark == null or not mark.visible:
 		_fail("A starving dragon shows no sign")
 		return
@@ -722,6 +730,28 @@ func _pve() -> void:
 	await _press(I18n.t("ui.btn.close"))
 	if Router.current() != "pve_history" or Session._sequence != sequence:
 		_fail("Watching a saved battle must change nothing")
+	Router.clear()
+	await _wait(0.3)
+	var watched: int = BattleWatch._seen
+	if watched == 0 or BattleWatch.pending(Session.state, Session.server_now()) != null:
+		_fail("A battle that was watched is offered again")
+	# Như thể ứng dụng bị tắt giữa trận gần nhất.
+	BattleWatch._seen = watched - 1
+	Router.open("quests")
+	await _wait(0.4)
+	await _shot("battle_left")
+	await _press(I18n.t("ui.todo.watch"))
+	await _wait(0.3)
+	if Router.current() != "battle":
+		_fail("The to-do list did not open the battle")
+	Router.back()
+	await _wait(0.4)
+	await _shot("battle_left_result")
+	await _press(I18n.t("ui.btn.close"))
+	await _wait(0.3)
+	if BattleWatch._seen != watched:
+		_fail("The battle still counts as not watched")
+	Router.clear()
 
 
 ## Chạm ảnh thủ lĩnh trên đảo phải mở hồ sơ và tiến độ thành tựu.
@@ -958,9 +988,14 @@ func _decorate() -> void:
 			break
 	await _tap(camera.unproject_position(DecorView.middle(goal, 2) + Vector3(0.1, 0, -0.1)))
 	await _wait(0.3)
+	await _press(I18n.t("ui.place.turn"))
+	await _press(I18n.t("ui.place.turn"))
+	await _wait(0.2)
 	await _shot("decor_move")
 	await _press(I18n.t("ui.place.confirm"))
 	await _until(func() -> bool: return Session.state.decor[item.id].cell != old, "The statue did not move")
+	if Session.state.decor[item.id].turn != 180:
+		_fail("The statue did not turn")
 	await _wait(0.4)
 	camera.focus_on(DecorView.middle(Session.state.decor[item.id].cell, 2), 34.0)
 	await _wait(0.8)
@@ -1458,6 +1493,8 @@ func _move_farm(farm: BuildingState) -> void:
 			await _wait(0.6)
 		await _tap(get_viewport().get_camera_3d().unproject_position(middle))
 		await _wait(0.3)
+		await _press(I18n.t("ui.place.turn"))
+		await _wait(0.2)
 		await _shot("move_farm")
 		await _press(I18n.t("ui.place.confirm" if keep else "ui.btn.cancel"))
 		await _wait(0.6)
@@ -1465,6 +1502,8 @@ func _move_farm(farm: BuildingState) -> void:
 		var now: BuildingState = Session.state.building(farm.id)
 		if Vector2i(now.x, now.y) == old if keep else Vector2i(now.x, now.y) != old:
 			_fail("The farm is at %d, %d" % [now.x, now.y])
+		if now.rotation != (90 if keep else 0) or not is_equal_approx(view.facing(), now.rotation):
+			_fail("The farm faces %d, drawn %.0f" % [now.rotation, view.facing()])
 		if view.position.distance_to(Vector3(now.x + def.footprint / 2.0, 0, -(now.y + def.footprint / 2.0))) > 0.01:
 			_fail("The farm is drawn where it does not stand")
 	await _shot("moved_farm")

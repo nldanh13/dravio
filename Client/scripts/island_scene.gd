@@ -52,6 +52,8 @@ var _placing: Site
 ## Ô của Tổ rồng lúc xếp chỗ cho đàn.
 var _nest_cell: Vector2i = Vector2i(-1, -1)
 var _ghost: Node3D
+## Hình đứng trên khung chọn chỗ; null khi dời công trình đang có.
+var _shape: Node3D
 ## Tấm lót dưới vật đang xếp chỗ: đặt được và không đặt được.
 var _mats: Dictionary[bool, MeshInstance3D] = {}
 var _ghost_cell: Vector2i
@@ -71,7 +73,9 @@ class Site extends RefCounted:
 	var size: int = 1
 	## Công trình hoặc trang trí đang dời; rỗng khi đặt mới.
 	var moving: String = ""
-	## Nhận ô đã chọn, gửi lệnh và trả về đã gửi được chưa.
+	## Góc xoay theo chiều kim đồng hồ: 0, 90, 180 hoặc 270.
+	var turn: int = 0
+	## Nhận ô và góc xoay đã chọn, gửi lệnh và trả về đã gửi được chưa.
 	var send: Callable
 	## Đặt xong thì chọn chỗ tiếp thay vì đóng thẻ.
 	var again: bool = false
@@ -115,6 +119,7 @@ func _ready() -> void:
 	_tutorial.act.connect(_send_step)
 	_card.closed.connect(_on_card_closed)
 	_card.move_wanted.connect(_start_moving)
+	_card.turn_wanted.connect(_turn_ghost)
 	_card.sending_changed.connect(_on_sending_changed)
 	_camera.target_tapped.connect(_on_target)
 	_camera.ground_tapped.connect(_on_ground)
@@ -206,6 +211,7 @@ func _exit_tree() -> void:
 
 
 func _on_state(state: IslandState) -> void:
+	BattleWatch.open(state)
 	_terrain.grow(LandRules.grid(state))
 	_camera.fit(LandRules.grid(state))
 	_edge.refresh(state)
@@ -320,7 +326,7 @@ func _sync_buildings(state: IslandState) -> void:
 			if _previous != null:
 				landed.append(view)
 		elif _placing == null or building.id != _placing.moving:
-			_buildings[building.id].place(Vector2i(building.x, building.y))
+			_buildings[building.id].place(Vector2i(building.x, building.y), building.rotation)
 		if building.type_id == IslandState.HQ:
 			_buildings[building.id].celebrate(state.festival.holiday.get_slice(".", 0) if FestivalRules.is_open(state) else "")
 	_refresh_buildings()
@@ -720,9 +726,9 @@ func _start_placing(def: Catalog.Building) -> void:
 		_notice.say(I18n.t("ui.godot.no_room"))
 		return
 	# Thợ có thể rảnh hoặc bận trong lúc chọn chỗ, nên chọn lệnh lúc bấm.
-	_begin_placing(Site.new(def.footprint, func(at: Vector2i) -> bool:
+	_begin_placing(Site.new(def.footprint, func(at: Vector2i, turn: int) -> bool:
 		var endpoint: String = BuildRules.QUEUE if BuildRules.can_queue_new(def, Session.state) else BuildRules.BUILD
-		return Session.send(endpoint, "", BuildRules.build_payload(def, at))), cell)
+		return Session.send(endpoint, "", BuildRules.build_payload(def, at, turn))), cell, BuildingView.model(def.id))
 	_card.show_placement(Art.building(def.id), I18n.name_of(def.name), _confirm_placing)
 
 
@@ -733,7 +739,7 @@ func _start_decorating(kind: Catalog.DecorKind) -> void:
 	if cell.x < 0:
 		_notice.say(I18n.t("ui.godot.no_room"))
 		return
-	var site: Site = Site.new(kind.size, func(at: Vector2i) -> bool: return Session.send(DecorRules.PLACE, kind.id, BuildRules.move_payload(at)))
+	var site: Site = Site.new(kind.size, func(at: Vector2i, turn: int) -> bool: return Session.send(DecorRules.PLACE, kind.id, BuildRules.move_payload(at, turn)))
 	site.again = true
 	_begin_placing(site, cell, DecorModel.instance(kind.id))
 	_card.show_decorating(kind, _confirm_placing)
@@ -744,16 +750,18 @@ func _start_moving(id: String, look: bool = true) -> void:
 	_card.close()
 	var piece: Decoration = Session.state.decor.get(id)
 	if piece != null:
-		var site: Site = Site.new(Catalog.p1().decoration(piece.type_id).size, func(at: Vector2i) -> bool: return Session.send(DecorRules.MOVE, id, BuildRules.move_payload(at)))
+		var site: Site = Site.new(Catalog.p1().decoration(piece.type_id).size, func(at: Vector2i, turn: int) -> bool: return Session.send(DecorRules.MOVE, id, BuildRules.move_payload(at, turn)))
 		site.moving = id
+		site.turn = piece.turn
 		_decor.lifted = id
 		_begin_placing(site, piece.cell, DecorModel.instance(piece.type_id), look)
 		_card.show_placement(DecorModel.icon(piece.type_id), DecorRules.name_of(piece.type_id), _confirm_placing, true)
 		return
 	var building: BuildingState = Session.state.building(id)
 	var def: Catalog.Building = Catalog.p1().building(building.type_id)
-	var spot: Site = Site.new(def.footprint, func(at: Vector2i) -> bool: return Session.send(BuildRules.MOVE, id, BuildRules.move_payload(at)))
+	var spot: Site = Site.new(def.footprint, func(at: Vector2i, turn: int) -> bool: return Session.send(BuildRules.MOVE, id, BuildRules.move_payload(at, turn)))
 	spot.moving = id
+	spot.turn = building.rotation
 	_begin_placing(spot, Vector2i(building.x, building.y), null, look)
 	_card.show_placement(Art.building(def.id), I18n.name_of(def.name), _confirm_placing, true)
 
@@ -780,6 +788,7 @@ func _begin_placing(site: Site, cell: Vector2i, shape: Node3D = null, look: bool
 	_mats[false] = _mat(Palette.DANGER, 0.6)
 	# Chỗ vướng thường nằm sau hoặc trong một ngôi nhà, nên khung đỏ hiện xuyên qua nó.
 	(_mats[false].material_override as StandardMaterial3D).no_depth_test = true
+	_shape = shape
 	if shape != null:
 		_ghost.add_child(shape)
 	_objects.add_child(_ghost)
@@ -805,9 +814,21 @@ func _mat(color: Color, strength: float) -> MeshInstance3D:
 func _move_ghost(cell: Vector2i) -> void:
 	_ghost_cell = cell
 	_ghost.position = DecorView.middle(cell, _placing.size) + Vector3(0, 0.05, 0)
-	if _buildings.has(_placing.moving):
-		_buildings[_placing.moving].place(cell)
+	_face_ghost()
 	_check_site()
+
+
+func _face_ghost() -> void:
+	if _shape != null:
+		_shape.basis = DecorView.facing(_placing.turn)
+	if _buildings.has(_placing.moving):
+		_buildings[_placing.moving].place(_ghost_cell, _placing.turn)
+
+
+func _turn_ghost() -> void:
+	_placing.turn = (_placing.turn + 90) % 360
+	Juice.buzz(10)
+	_face_ghost()
 
 
 ## Khung đỏ và lý do bằng chữ khi chỗ đang chọn không đặt được.
@@ -838,7 +859,7 @@ func _find_next_site() -> void:
 
 
 func _confirm_placing() -> void:
-	if _placing.send.call(_ghost_cell) and not _placing.again:
+	if _placing.send.call(_ghost_cell, _placing.turn) and not _placing.again:
 		# Giữ hình ở chỗ mới trong lúc chờ; bản đảo kế tiếp của máy chủ quyết định.
 		_placing.moving = ""
 		_card.close()
@@ -854,7 +875,7 @@ func _on_card_closed() -> void:
 	if _placing != null:
 		var building: BuildingState = Session.state.building(_placing.moving)
 		if building != null:
-			_buildings[building.id].place(Vector2i(building.x, building.y))
+			_buildings[building.id].place(Vector2i(building.x, building.y), building.rotation)
 		_placing = null
 		_mats.clear()
 		_card.blocked = ""
@@ -862,6 +883,7 @@ func _on_card_closed() -> void:
 		_camera.placing = false
 		_ghost.queue_free()
 		_ghost = null
+		_shape = null
 		_terrain.set_placing(false)
 	_hud.set_bottom_visible(true)
 
@@ -879,6 +901,8 @@ func _on_screen_opened(screen: Control) -> void:
 func _on_battle_closed() -> void:
 	# Trận mới có thể đã thay trận cũ trước khi trận cũ rời cây.
 	if is_inside_tree() and Router.current() != "battle":
+		BattleWatch.close(Session.state)
+		_hud.refresh(Session.state)
 		_hud_host.show()
 		_camera.make_current()
 		AudioManager.play_island()

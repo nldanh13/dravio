@@ -15,7 +15,7 @@ const ICONS: Dictionary[String, String] = {
 	"hatch_eggs": "icon.hud.dragons", "breed_eggs": "icon.hud.dragons", "visit_dragon_profile": "icon.hud.dragons",
 }
 const TODO_ICONS: Dictionary[TodoRules.Kind, String] = {
-	TodoRules.Kind.STORM: "icon.element.ice", TodoRules.Kind.HARVEST: "icon.res.gold", TodoRules.Kind.FEED: "icon.res.food", TodoRules.Kind.HATCH_READY: "icon.hud.dragons",
+	TodoRules.Kind.STORM: "icon.element.ice", TodoRules.Kind.BATTLE: "icon.hud.pve", TodoRules.Kind.HARVEST: "icon.res.gold", TodoRules.Kind.FEED: "icon.res.food", TodoRules.Kind.HATCH_READY: "icon.hud.dragons",
 	TodoRules.Kind.EVOLVED: "icon.hud.dragons", TodoRules.Kind.QUEST: "icon.hud.quest", TodoRules.Kind.STORY: "icon.hud.quest", TodoRules.Kind.ACHIEVEMENT: "icon.hud.codex", TodoRules.Kind.JOURNEY: "icon.hud.quest", TodoRules.Kind.BUILDER: "icon.hud.build", TodoRules.Kind.RESEARCH: "portrait.building.BLD_009", TodoRules.Kind.HATCH: "icon.hud.dragons",
 	TodoRules.Kind.PVE: "icon.hud.pve", TodoRules.Kind.EXPEDITION: "icon.hud.world", TodoRules.Kind.MAIL: "icon.hud.mail",
 }
@@ -148,6 +148,7 @@ func _follow(step: Catalog.JourneyStep) -> void:
 
 static func _todo_verb(kind: TodoRules.Kind) -> String:
 	match kind:
+		TodoRules.Kind.BATTLE: return "ui.todo.watch"
 		TodoRules.Kind.HARVEST: return "ui.todo.harvest_all"
 		TodoRules.Kind.FEED: return "ui.todo.feed_all"
 		TodoRules.Kind.HATCH_READY: return "ui.hatch.claim"
@@ -160,6 +161,7 @@ static func _todo_verb(kind: TodoRules.Kind) -> String:
 func _do(item: TodoRules.Item) -> void:
 	match item.kind:
 		TodoRules.Kind.STORM: Router.open("core")
+		TodoRules.Kind.BATTLE: BattleScreen.play(BattleWatch.pending(Session.state, Session.server_now()).outcome, true)
 		TodoRules.Kind.HARVEST: Session.send(TodoRules.HARVEST_ALL)
 		TodoRules.Kind.FEED: Session.send(TodoRules.FEED_ALL)
 		TodoRules.Kind.HATCH_READY, TodoRules.Kind.HATCH: Router.open("hatch")

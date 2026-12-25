@@ -93,8 +93,8 @@ static func order_payload(index: int) -> String:
 	return "index=%d" % index
 
 
-static func build_payload(def: Catalog.Building, cell: Vector2i) -> String:
-	return "type=%s&x=%d&y=%d&rot=0" % [def.id, cell.x, cell.y]
+static func build_payload(def: Catalog.Building, cell: Vector2i, turn: int = 0) -> String:
+	return "type=%s&x=%d&y=%d&rot=%d" % [def.id, cell.x, cell.y, turn]
 
 
 ## [param moving] là công trình đang dời nên không tự vướng chính nó.
@@ -200,8 +200,9 @@ static func refund(job: JobState) -> Dictionary[String, int]:
 	return back
 
 
-static func move_payload(cell: Vector2i) -> String:
-	return "x=%d&y=%d" % [cell.x, cell.y]
+## [param turn] là góc xoay theo chiều kim đồng hồ: 0, 90, 180 hoặc 270.
+static func move_payload(cell: Vector2i, turn: int = 0) -> String:
+	return "x=%d&y=%d&rot=%d" % [cell.x, cell.y, turn]
 
 
 ## Chỗ trống [param size] ô mỗi cạnh gần [param around] nhất, tìm theo vòng vuông nở dần; (-1, -1) nếu hết chỗ.
