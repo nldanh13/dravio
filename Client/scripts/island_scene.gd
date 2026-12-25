@@ -119,6 +119,7 @@ func _ready() -> void:
 	_objects.add_child(_nursery)
 	_nursery.egg_changed.connect(_refresh_buildings)
 	add_child(NearSounds.new(_camera, _dragons, _people))
+	add_child(StillIsland.new(_camera, _objects, _dragons, _people))
 	Router.setup(_screens)
 	Router.register("build", _make_build_screen)
 	Router.register("dragons", DragonListScreen.new)

@@ -482,6 +482,41 @@ func test_visiting_dragons_stop_at_their_combined_reach() -> void:
 	Settings.reduced_motion = before
 
 
+func test_a_scheduled_yawn_and_a_walk_wait_for_feeding() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var herd: Dictionary[String, DragonView] = {}
+	var view := DragonView.new(_dragon("one"), RoadView.middle(Vector2i(32, 32)), paths, herd)
+	herd["one"] = view
+	view.roaming = true
+	Settings.add_child(view)
+	view._model.rest = &"idle"
+	var hours := HerdHours.new(herd)
+	check(view.can_gesture(&"yawn"), "eligible when the gesture is scheduled")
+	view.eat()
+	view.clips().advance(0.25)
+	hours._play("one", &"yawn", hours._turn)
+	equal(_clip(view), "eat", "a delayed dusk gesture must not interrupt a meal")
+	view.clips().advance(view._model.duration(&"eat"))
+	check(view.can_gesture(&"yawn"), "eligible again after eating")
+	hours.free()
+
+	# Hết giờ nghỉ khi rồng ở xa nhà, bình thường nó sẽ quay về ngay.
+	view.position = view.home + Vector3.RIGHT * DragonView.WANDER * 2
+	view.eat()
+	view._rest.stop()
+	view._next()
+	check(not view._is_walking(), "finish the meal before heading home")
+	check(not view._rest.is_stopped(), "try again after the meal")
+	view.clips().advance(view._model.duration(&"eat") + 0.1)
+	view._next()
+	check(view._is_walking(), "walk home once the meal is over")
+	view.free()
+	Settings.reduced_motion = before
+
+
 func test_leader_arriving_during_a_yawn_waits_for_idle() -> void:
 	var before := Settings.reduced_motion
 	Settings.reduced_motion = false
