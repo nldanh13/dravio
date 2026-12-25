@@ -42,6 +42,33 @@ func test_long_english_with_large_text_and_a_cutout() -> void:
 	I18n.set_language(locale)
 
 
+func test_notice_and_concept_tip_share_the_safe_area() -> void:
+	var previous := SafeArea.simulated_left
+	SafeArea.simulated_left = 90.0
+	var host := Control.new()
+	host.size = Vector2(1280, 720)
+	Session.add_child(host)
+	var notice := Notice.new()
+	var layer := IslandScene._alert_layer(notice)
+	host.add_child(layer)
+	equal(layer.mouse_filter, Control.MOUSE_FILTER_IGNORE, "empty space passes touches through")
+	equal(layer.get_rect(), Rect2(90, 0, 1190, 720), "cutout on the left")
+	var tip: ConceptTip = null
+	for child: Node in layer.get_children():
+		if child is ConceptTip:
+			tip = child
+	check(tip != null, "keep the concept explanation above screens")
+	if tip != null:
+		tip._show("level")
+		notice.say("+50")
+		for panel: Control in [notice, tip]:
+			var bounds := panel.get_global_rect()
+			check(bounds.position.x >= 90.0 and bounds.end.x <= 1280.0, "inside the safe width")
+			check(absf(bounds.get_center().x - 685.0) < 1.0, "center over the usable width")
+	host.free()
+	SafeArea.simulated_left = previous
+
+
 func test_hatch_notice_wraps_within_safe_area_and_shrinks_for_next_message() -> void:
 	var locale := I18n.locale
 	var stretch := I18n.stretch

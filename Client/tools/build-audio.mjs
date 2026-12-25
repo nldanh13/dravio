@@ -312,6 +312,23 @@ function sea() {
   return mix;
 }
 
+/** Đêm trên đảo: hai con dế đối nhau, lá xào xạc và một loài chim đêm gọi rất thưa. */
+function night() {
+  const seconds = 28, mix = new Mix(seconds, true);
+  const cricket = (start, pitch, pan, gain) => {
+    for (let i = 0; i < 5; i++) mix.add(start + i * 0.062, 0.042, glide(pitch, pitch * 1.012, 0.042, { bright: 0.04 }), { gain, pan, send: 0.3 });
+  };
+  for (let at = 0.3; at < seconds; at += 1.4) cricket(at + random() * 0.18, 3650, -0.7, 0.11 + random() * 0.04);
+  for (let at = 0.95; at < seconds; at += 2) if (random() < 0.75) cricket(at + random() * 0.25, 4120, 0.75, 0.07 + random() * 0.03);
+  for (const [at, pan] of [[3, -0.4], [11.5, 0.5], [20, 0.1]])
+    mix.add(at, 3.6, hiss(700, 2600, t => Math.sin(Math.PI * Math.min(1, t / 3.6)) ** 2), { gain: 0.32, pan, send: 0.2 });
+  for (const [at, pan] of [[7.2, 0.6], [22.6, -0.5]]) {
+    mix.add(at, 0.34, glide(430, 400, 0.34, { bright: 0.06 }), { gain: 0.24, pan, send: 0.8 });
+    mix.add(at + 0.5, 0.62, glide(415, 350, 0.62, { bright: 0.06, wobble: 5, speed: 7 }), { gain: 0.26, pan, send: 0.8 });
+  }
+  return mix.reverb(0.84, 0.5);
+}
+
 // ── Hiệu ứng ────────────────────────────────────────────────────────────────
 
 const sfx = (seconds, build, room = 0.7) => () => {
@@ -390,7 +407,7 @@ const VOICES = {
 };
 for (const [element, build] of Object.entries(VOICES)) SFX['voice_' + element] = [0.36, sfx(0.7, build)];
 
-const MUSIC = { island_day: [0.42, islandDay], island_night: [0.36, islandNight], explore: [0.42, explore], battle: [0.44, battle], sea: [0.14, sea], storm: [0.2, storm] };
+const MUSIC = { island_day: [0.42, islandDay], island_night: [0.36, islandNight], explore: [0.42, explore], battle: [0.44, battle], sea: [0.14, sea], storm: [0.2, storm], night: [0.12, night] };
 
 function write(file, mix, quality) {
   mkdirSync(dirname(file), { recursive: true });
