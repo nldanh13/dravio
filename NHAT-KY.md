@@ -17,6 +17,7 @@
 
 - Tắt game giữa trận thì lần mở sau, Việc cần làm có dòng "Có trận đang xem dở" và nút Xem kết quả (S42 §5). Kết quả vốn đã ở máy chủ; dòng này hết sau một ngày hoặc khi đã xem.
 - Hàng tab nhiều chữ tự chia bề ngang, không đẩy cửa sổ rộng quá màn.
+- Ô phần thưởng lớn theo cỡ chữ, nên số không tràn ra ngoài khi chữ 150%.
 
 ## 25/12/2026 · Xoay công trình và trang trí
 

@@ -339,14 +339,22 @@ func _gains() -> void:
 func _weary_dragon() -> void:
 	var dragon: DragonState = Session.state.dragons[0]
 	var was: int = dragon.satiety
+	var id: String = dragon.id
 	var view: DragonView = _find(func(node: Node) -> bool: return node is DragonView)
 	var camera: IslandCamera = _find(func(node: Node) -> bool: return node is IslandCamera)
 	camera.focus_on(view.position, IslandCamera.START_DISTANCE)
-	dragon.satiety = 5
-	Session.state_changed.emit(Session.state)
 	await _wait(0.8)
+	var mark: Sprite3D = null
+	for attempt: int in 4:
+		# Bản đảo mới của máy chủ có thể tới giữa chừng và xóa con số vừa sửa, nên thử lại trên bản đó.
+		dragon = Session.state.dragon(id)
+		dragon.satiety = 5
+		Session.state_changed.emit(Session.state)
+		await _wait(0.2)
+		mark = _find(func(node: Node) -> bool: return node is Sprite3D and not node.is_queued_for_deletion(), view)
+		if mark != null:
+			break
 	await _shot("dragon_hungry")
-	var mark: Sprite3D = _find(func(node: Node) -> bool: return node is Sprite3D, view)
 	if mark == null or not mark.visible:
 		_fail("A starving dragon shows no sign")
 		return
