@@ -756,8 +756,7 @@ func _pve() -> void:
 	await _press(I18n.t("ui.pve.quick"))
 	await _until(func() -> bool: return Router.current() == "battle", "Quick fight did not start")
 	# Lần này xem hết trận ở tốc độ nhanh nhất thay vì bỏ qua.
-	await _press_named("1×")
-	await _press_named("2×")
+	await _press_named("4×")
 	await _wait(0.3)
 	await _shot("pve_fast")
 	await _until(func() -> bool: return _find(_is_button.bind(I18n.t("ui.result.home"))) != null, "The replay did not reach its result")
