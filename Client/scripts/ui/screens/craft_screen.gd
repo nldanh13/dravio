@@ -3,6 +3,7 @@ extends GameWindow
 ## Công thức bên trái, nguyên liệu và số lượng bên phải. Tham số tùy chọn: `recipe` chọn sẵn.
 
 const FILTERS: Array[String] = ["all", "gear", "item", "can"]
+const NEEDS_SHOWN: int = 2
 
 var _picked: String = ""
 var _filter: String = "all"
@@ -104,15 +105,20 @@ func _card(recipe: Catalog.Recipe, state: IslandState) -> Control:
 	return node
 
 
-## Nguyên liệu thành hình và "có/cần", số thiếu hiện đỏ.
+## Nguyên liệu thành hình và "có/cần", số thiếu hiện đỏ và đứng trước. Thẻ chỉ đủ chỗ cho [constant NEEDS_SHOWN] món, phần chi tiết ghi đủ.
 static func _needs(recipe: Catalog.Recipe, state: IslandState) -> HBoxContainer:
 	var line: HBoxContainer = UiKit.row(12)
-	for id: String in recipe.inputs:
+	var ids: Array[String] = recipe.inputs.keys()
+	var short: Array[String] = ids.filter(func(id: String) -> bool: return state.item_count(id) < recipe.inputs[id])
+	ids = short + ids.filter(func(id: String) -> bool: return not short.has(id))
+	for id: String in ids.slice(0, NEEDS_SHOWN):
 		var pair: HBoxContainer = UiKit.row(4)
 		pair.add_child(UiKit.item(Catalog.p1().item(id), 24))
 		var have: int = state.item_count(id)
 		pair.add_child(UiKit.label("%s/%d" % [I18n.compact(have), recipe.inputs[id]], "SoftLabel" if have >= recipe.inputs[id] else "ErrorLabel"))
 		line.add_child(pair)
+	if ids.size() > NEEDS_SHOWN:
+		line.add_child(UiKit.label("+%d" % (ids.size() - NEEDS_SHOWN), "SoftLabel"))
 	return line
 
 

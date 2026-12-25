@@ -298,11 +298,14 @@ func _draw_more(column: VBoxContainer) -> void:
 		close_dialog.call_deferred()
 		return
 	column.add_child(UiKit.label(dragon.display_name(I18n.locale), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	# Hai nút này chung một hàng, nếu không hộp thoại cao hơn màn hình khi có đủ các dòng lý do.
+	var about: HBoxContainer = UiKit.row()
 	if MemoryRules.is_open(state):
-		column.add_child(UiKit.button(I18n.t("ui.memory.open"), open_dialog.bind(DragonMemories.draw.bind(self, dragon.id))))
-	column.add_child(UiKit.button(I18n.t("ui.rename.open"), func() -> void:
+		about.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.memory.open"), open_dialog.bind(DragonMemories.draw.bind(self, dragon.id)))))
+	about.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.rename.open"), func() -> void:
 		close_dialog()
-		Router.open("rename_dragon", {"id": dragon.id})))
+		Router.open("rename_dragon", {"id": dragon.id}))))
+	column.add_child(about)
 	var represent: Button = UiKit.button(I18n.t("ui.represent.set"), func() -> void:
 		if Session.send(RosterRules.REPRESENT, dragon.id, ""):
 			close_dialog())
