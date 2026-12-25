@@ -145,12 +145,15 @@ static func _locked_nest(tech: ResearchCatalog.Tech, state: IslandState) -> Cont
 	var words: String = I18n.t("ui.hatch.slot_locked", {"tech": ResearchRules.name_of(tech.id)})
 	var line: HBoxContainer = UiKit.row(8)
 	line.add_child(Glyph.new("lock", Palette.PLANK, 36))
-	line.add_child(UiKit.paragraph(words, "SoftLabel", 90))
+	var note: Label = UiKit.small_caption(words)
+	note.max_lines_visible = 3
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(note)
 	var ready: bool = state.building_of_type(ResearchCatalog.ACADEMY) != null
 	var node: Button = UiKit.cell(line, Router.open.bind("research", {"tech": tech.id}) if ready else Router.open.bind("build"), false, 8)
 	node.accessibility_name = words
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	node.size_flags_stretch_ratio = 0.6
+	node.size_flags_stretch_ratio = 0.9
 	return node
 
 
@@ -158,9 +161,11 @@ func _egg(egg: EggState) -> Control:
 	var content: VBoxContainer = UiKit.column(2)
 	content.add_child(UiKit.egg(egg.species_id, 72))
 	content.add_child(UiKit.small_caption(egg_name(egg.species_id)))
-	var rarity: Label = UiKit.rarity(egg.rarity)
-	rarity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(rarity)
+	# Trứng lai chỉ lộ loài và độ hiếm lúc nở, tới lúc đó máy chủ để trống.
+	if not egg.rarity.is_empty():
+		var rarity: Label = UiKit.rarity(egg.rarity)
+		rarity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		content.add_child(rarity)
 	content.add_child(UiKit.label(I18n.duration(ResearchRules.hatch_seconds(HatchRules.seconds(egg), Session.state)), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	var node: Button = UiKit.cell(content, _pick.bind(egg.id), egg.id == _picked, 8)
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL

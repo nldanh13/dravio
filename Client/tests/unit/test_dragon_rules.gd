@@ -641,3 +641,20 @@ func _state() -> IslandState:
 	task.end_at = NOW + 60
 	state.dragon("DRG_A1").task = task
 	return state
+
+
+func test_bred_egg_shows_without_its_secret() -> void:
+	var egg: EggState = EggState.new()
+	egg.id = "EGG_1"
+	egg.hatch_seconds = 60
+	var before: IslandState = Session.state
+	Session.state = IslandState.new()
+	var screen: HatchScreen = HatchScreen.new()
+	var cell: Control = screen._egg(egg)
+	check(cell != null, "an egg without species and rarity is listed")
+	cell.free()
+	screen.free()
+	Session.state = before
+	var traits: HBoxContainer = UiKit.traits("", "")
+	equal(traits.get_child_count(), 0, "nothing to tell yet")
+	traits.free()

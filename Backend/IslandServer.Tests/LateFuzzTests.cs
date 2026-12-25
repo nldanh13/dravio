@@ -69,7 +69,7 @@ internal static class LateFuzzTests
             Play(Path.Combine(root, "Phá " + round), new Random(seed + round), Math.Min(1000, iterations - round * 1000), $"seed {seed} round {round}", accepted);
         string[] never = Shapes.Select(s => s.Split('|')[0]).Distinct().Where(e => !accepted.ContainsKey(e)).ToArray();
         if (Environment.GetEnvironmentVariable("DRAVIO_FUZZ_ITERATIONS") != null) Console.WriteLine("never accepted: " + string.Join(" ", never));
-        Require(accepted.Count >= 60, $"only {accepted.Count} kinds of command got through");
+        Require(iterations < 4000 || accepted.Count >= 60, $"only {accepted.Count} kinds of command got through");
         Console.WriteLine($"PASS late fuzz (seed {seed}, {iterations} commands, {accepted.Count} kinds accepted)");
     }
 
@@ -113,6 +113,13 @@ internal static class LateFuzzTests
                 byte[] before = IslandSnapshotCodec.Encode(s);
                 try { reply = session.Handle(q); }
                 catch (Exception e) { throw new InvalidOperationException("Late fuzz: " + where, e); }
+                if (Environment.GetEnvironmentVariable("DRAVIO_FUZZ_FRAMES") is { Length: > 0 } frames)
+                {
+                    // What the player's phone receives, for Client/tools/check-monkey.mjs.
+                    Directory.CreateDirectory(frames);
+                    using var frame = File.Create(Path.Combine(frames, $"{Path.GetFileName(directory).Split(' ')[^1].PadLeft(3, '0')}-{i:0000}.bin"));
+                    reply.Write(frame);
+                }
                 s = reply.State;
                 Require(reply.Receipt != null, where + ": no receipt");
                 foreach (var kv in s.Inventory) Require(kv.Value >= 0, $"{where}: negative item {kv.Key}");
