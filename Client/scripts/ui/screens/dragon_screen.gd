@@ -76,7 +76,7 @@ func _render(state: IslandState) -> void:
 	var active: bool = state.dragon(dragon.id) != null
 	if not active and _tab != "genes" or _tab == "evo" and not EvolutionRules.is_shown(dragon, state):
 		_tab = "overview"
-	var columns: HBoxContainer = UiKit.row(20)
+	var columns: HBoxContainer = UiKit.row(16 if Settings.is_large_text() else 20)
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(columns)
 	var side: VBoxContainer = UiKit.column(10)
@@ -185,10 +185,8 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 	if dragon.task != null and dragon.task.end_at > now:
 		_task_line(care, dragon)
 	elif active and state.account.tutorial_done and dragon.task == null and not dragon.evolving:
-		var idle: HBoxContainer = UiKit.row()
-		var free: Label = UiKit.trimmed(UiKit.label(I18n.t("ui.work.idle"), "SoftLabel"))
-		free.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		idle.add_child(free)
+		var idle: BoxContainer = UiKit.column(4) if Settings.is_large_text() else UiKit.row()
+		idle.add_child(UiKit.paragraph(I18n.t("ui.work.idle"), "SoftLabel"))
 		idle.add_child(BottomCard.work_button(dragon))
 		care.add_child(idle)
 	if active and dragon.grows_at > now:

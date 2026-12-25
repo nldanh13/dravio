@@ -45,6 +45,8 @@ func _init(camera: IslandCamera, dragons: Dictionary[String, DragonView], people
 
 
 func _ready() -> void:
+	AudioManager.effects_stopped.connect(_silence)
+	Router.opened.connect(_silence.unbind(1))
 	for sound: String in NAMES:
 		_sounds[sound] = load(FOLDER + sound + ".ogg")
 	for i: int in VOICES:
@@ -54,7 +56,21 @@ func _ready() -> void:
 		_voices.append(voice)
 
 
+func _silence() -> void:
+	_near.clear()
+	_clips.clear()
+	_parts.clear()
+	_until_look = 0.0
+	for voice: AudioStreamPlayer in _voices:
+		voice.stop()
+
+
 func _process(delta: float) -> void:
+	# Chọn người ở gần mỗi 0,35 giây, nhưng phải ngắt tiếng ngay trong khung hiện tại.
+	if AudioManager.effects_paused() or Router.depth() > 0 or Settings.reduced_motion or _camera.distance() >= SILENT_FROM:
+		if _until_look > 0.0:
+			_silence()
+		return
 	_until_look -= delta
 	if _until_look <= 0.0:
 		_until_look = LOOK_EVERY
@@ -67,9 +83,6 @@ func _process(delta: float) -> void:
 ## Những người và rồng đang cử động gần tâm nhìn nhất.
 func _listen() -> Array[Node3D]:
 	var out: Array[Node3D] = []
-	if Router.depth() > 0 or Settings.reduced_motion or _camera.distance() >= SILENT_FROM:
-		_clips.clear()
-		return out
 	for person: PersonView in _people.everyone():
 		_consider(out, person)
 	for id: String in _dragons:
@@ -79,6 +92,7 @@ func _listen() -> Array[Node3D]:
 	for view: Node3D in _clips.keys():
 		if not is_instance_valid(view) or not out.has(view):
 			_clips.erase(view)
+			_parts.erase(view)
 	return out
 
 
@@ -107,6 +121,7 @@ func _follow(view: Node3D) -> void:
 	var clip: StringName = StringName(player.current_animation)
 	if not BEATS.has(clip):
 		_clips.erase(view)
+		_parts.erase(view)
 		return
 	var part: float = player.current_animation_position / player.current_animation_length
 	if _clips.get(view, &"") == clip and passed(BEATS[clip], _parts[view], part):

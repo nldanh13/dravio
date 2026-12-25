@@ -4,10 +4,13 @@ extends Control
 
 signal act(payload: String)
 
+const DIALOGUE_WIDTH: float = 520.0
+
 var _bubble: PanelContainer
 var _content: HBoxContainer
 var _create: LeaderCreate
 var _shown: String = ""
+var _words: Label
 var _countdown: Label
 var _tick: Timer
 
@@ -22,6 +25,8 @@ func _ready() -> void:
 	_bubble.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_bubble.offset_bottom = -28
 	add_child(_bubble)
+	resized.connect(_fit_bubble)
+	Settings.text_scaled.connect(_fit_bubble)
 	_create = LeaderCreate.new()
 	_create.submitted.connect(act.emit)
 	add_child(_create)
@@ -39,6 +44,7 @@ func refresh(step: TutorialFlow.Step) -> void:
 	_shown = key
 	_tick.stop()
 	_countdown = null
+	_words = null
 	_create.hide()
 	_bubble.hide()
 	UiKit.clear(_content)
@@ -50,18 +56,27 @@ func refresh(step: TutorialFlow.Step) -> void:
 	_bubble.show()
 	if step.number >= 6:
 		_content.add_child(UiKit.image(Art.species(TutorialFlow.FIRST_SPECIES), 92))
-	var words: Label = UiKit.paragraph(I18n.t(step.text_key), "HeadingLabel", 520)
-	_content.add_child(words)
+	_words = UiKit.paragraph(I18n.t(step.text_key), "HeadingLabel", DIALOGUE_WIDTH)
+	_content.add_child(_words)
 	match step.id:
 		"TUT_002":
 			_content.add_child(UiKit.button(I18n.t("ui.tut.skip"), act.emit.bind("mode=skip")))
 			_content.add_child(UiKit.button(I18n.t("ui.godot.start"), act.emit.bind("mode=complete"), "PrimaryButton"))
 		"TUT_006":
-			_countdown = words
+			_countdown = _words
 			_on_tick()
 			_tick.start(0.5)
 		"TUT_011":
 			_content.add_child(UiKit.button(I18n.t("ui.godot.done"), act.emit.bind(""), "PrimaryButton"))
+	_fit_bubble()
+
+
+## Giữ đủ chỗ cho nút và hình rồng, cho lời thoại xuống dòng trong vùng an toàn.
+func _fit_bubble() -> void:
+	if _words == null:
+		return
+	var fixed: float = _bubble.get_combined_minimum_size().x - _words.custom_minimum_size.x
+	_words.custom_minimum_size.x = clampf(size.x - fixed, 0.0, DIALOGUE_WIDTH)
 	_bubble.reset_size()
 
 
