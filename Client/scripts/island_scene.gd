@@ -512,6 +512,8 @@ func _track_card(target: WorldTarget) -> void:
 	# Đợi cả hai ngón cập nhật xong để không đóng thẻ theo một góc nhìn trung gian.
 	if not _camera.moved.is_connected(_follow_card):
 		_camera.moved.connect(_follow_card, CONNECT_DEFERRED)
+		# Khung hẹp lại có thể che cả vật dù camera vẫn đứng yên.
+		get_viewport().size_changed.connect(_follow_card, CONNECT_DEFERRED)
 	_card_target = target
 	_card_seen = _target_in_frame()
 
@@ -978,6 +980,7 @@ func _confirm_placing() -> void:
 func _on_card_closed() -> void:
 	if _camera.moved.is_connected(_follow_card):
 		_camera.moved.disconnect(_follow_card)
+		get_viewport().size_changed.disconnect(_follow_card)
 	_card_target = null
 	_select("")
 	if _painter != null:

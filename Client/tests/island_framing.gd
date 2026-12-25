@@ -184,8 +184,35 @@ func _check_building_labels() -> void:
 			camera.focus_on(hall.position + anchor - hit)
 			_check(camera.unproject_position(anchor).distance_to(point) < 1.0, "Chưa đặt tên sát mép trái")
 			_check(hall._label.visible == fits, "Tên bị cắt hoặc không hiện lại ở lề %d, đủ chỗ %s" % [inset, fits])
+	island._hud_host.offset_left = 0.0
+	await _check_card_resize(island, store)
 	island.free()
 	Session.state = null
+
+
+func _check_card_resize(island: IslandScene, store: BuildingView) -> void:
+	var camera := island._camera
+	var window := get_window()
+	var original := window.size
+	window.size = Vector2i(1600, 720)
+	await get_tree().process_frame
+	camera.focus_on(store.position, IslandCamera.START_DISTANCE)
+	island._on_target(store.target)
+	# Đưa kho sát cạnh phải, rồi chỉ đổi khung hình mà không kéo đảo.
+	camera.focus_on(store.position + (store.position - camera.ground_at(Vector2(1552, 360))))
+	await get_tree().process_frame
+	_check(island._card.visible and camera.is_position_in_frustum(store.position), "Chưa đặt kho sát mép phải")
+	var saved := camera.view()
+	window.size = Vector2i(1480, 720)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(not camera.is_position_in_frustum(store.position) and island._card.visible, "Kho còn một phần trong khung hẹp phải giữ thẻ")
+	window.size = Vector2i(1280, 720)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(camera.view() == saved, "Đổi khung hình lại đổi tâm hoặc cự ly")
+	_check(not island._card.visible and island._hud._nav.visible and store._halo == null, "Thẻ kho còn che nút khi khung hình thu hẹp")
+	window.size = original
 
 
 func _check_card_pan(island: IslandScene, store: BuildingView, dragon: WorldTarget) -> void:
