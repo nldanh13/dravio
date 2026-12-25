@@ -66,6 +66,24 @@ func test_the_egg_lies_in_the_nest_for_a_while() -> void:
 	_scenes.free()
 
 
+func test_reduced_motion_skips_the_greeting_but_keeps_the_egg() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = true
+	_open()
+	var job := _breed()
+	_state.jobs.append(job)
+	_scenes.refresh(_state)
+	check(not _scenes.has_node("Ring0") and not _scenes.has_node("Ring1"), "no animated rings")
+	_state.jobs.erase(job)
+	_state.eggs.append(EggState.new())
+	_scenes.refresh(_state)
+	check(_scenes.showing_egg, "the laid egg is still visible with reduced motion")
+	_scenes._egg_timer.timeout.emit()
+	check(not _scenes.showing_egg, "the egg leaves the nest on time")
+	_scenes.free()
+	Settings.reduced_motion = before
+
+
 func test_a_job_without_an_egg_shows_none() -> void:
 	_open()
 	var job: JobState = _breed()
