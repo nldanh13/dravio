@@ -20,6 +20,8 @@ func _ready() -> void:
 		await _until_online()
 		if OS.get_cmdline_user_args().has("return"):
 			_check_return()
+		elif OS.get_cmdline_user_args().has("rough"):
+			await _rough()
 		elif OS.get_cmdline_user_args().has("settle"):
 			await _settle_down()
 		elif OS.get_cmdline_user_args().has("grow"):
@@ -84,6 +86,28 @@ func _lost_reply() -> void:
 		await get_tree().process_frame
 	_check(Session._sequence == sequence + 1, "The interrupted command ran exactly once")
 	_check(not FileAccess.file_exists(PendingStore.PATH), "Nothing is left pending")
+
+
+## Đặt tên rồng nhiều lần qua đường truyền chập chờn. Người chơi không phải bấm gì để nối lại, và lệnh nào cũng được làm đúng một lần.
+func _rough() -> void:
+	var id: String = Session.state.dragons[0].id
+	var first: int = Session._sequence
+	var slowest: int = 0
+	const TIMES: int = 12
+	for i: int in TIMES:
+		var before: int = Time.get_ticks_msec()
+		var wanted: String = "Lá %d" % i
+		await _command(WorkRules.RENAME, id, "name=" + wanted)
+		while not _failed and Session.link != Session.Link.ONLINE:
+			if Session.link == Session.Link.BLOCKED:
+				_fail("The player has to reconnect by hand: " + Session.link_code)
+			await get_tree().process_frame
+		if _failed:
+			return
+		slowest = maxi(slowest, Time.get_ticks_msec() - before)
+		_check(Session.state.dragon(id).nickname == wanted, "Name %d arrived" % i)
+	_check(Session._sequence == first + TIMES, "Every command ran exactly once")
+	print("Slowest command: %.1f s" % (slowest / 1000.0))
 
 
 ## Mỗi lượt cách nhau một ngày trên đồng hồ máy chủ: nhận hết, cho rồng đi một chuyến, rồi làm một việc xây kế tiếp.
@@ -202,6 +226,9 @@ func _command(endpoint: String, target: String, payload: String) -> void:
 		_fail("Not sent: " + endpoint)
 		return
 	while Session.is_busy() and not _failed:
+		if Session.link == Session.Link.BLOCKED:
+			_fail("The player has to reconnect by hand: " + Session.link_code)
+			return
 		await get_tree().process_frame
 	_check(_rejected.is_empty(), "%s accepted %s" % [endpoint, _rejected])
 
