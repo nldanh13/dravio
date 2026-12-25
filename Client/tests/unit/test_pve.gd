@@ -95,6 +95,14 @@ func test_lineup_payload_and_suggestion() -> void:
 	check(PveRules.can_quick(PveCatalog.p1().stage("PVE_001"), state), "last fought stage can be repeated")
 
 
+func test_discarding_battle_screens_releases_their_nodes() -> void:
+	var before := Node.get_orphan_node_ids().size()
+	for i: int in 3:
+		var screen := BattleScreen.new()
+		screen.free()
+	equal(Node.get_orphan_node_ids().size(), before, "discarded battle screens must not leave orphan nodes")
+
+
 func test_replay_folds_to_the_settled_result() -> void:
 	var battle: BattleState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).receipt.battle
 	var replay: BattleReplay = BattleReplay.new(battle)

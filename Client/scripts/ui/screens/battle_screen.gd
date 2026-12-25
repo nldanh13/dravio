@@ -38,7 +38,7 @@ var _ahead: int = 0
 var _warned: int = 0
 var _landed: int = 0
 var _ending: Tween
-var _overlay: Control = Control.new()
+var _overlay: Control
 var _bars: Array[HealthBar] = []
 var _cards: Array[HealthBar] = []
 var _tags: Dictionary[int, Label] = {}
