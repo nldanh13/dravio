@@ -30,10 +30,12 @@ func buffer_at(now: int) -> int:
 func reaches_at(amount: int, now: int) -> int:
 	if not is_producer() or amount > buffer_cap:
 		return -1
-	var missing: int = amount * 1000 - _accrued_milli(now)
+	# Tính từ lần chốt để phần lẻ của giây đang chạy không bị làm tròn hai lần.
+	var missing: int = amount * 1000 - carry_milli
 	if missing <= 0:
 		return now
-	return now + (missing * 3600 + rate_per_hour_milli - 1) / rate_per_hour_milli
+	var seconds: int = (missing * 3600 + rate_per_hour_milli - 1) / rate_per_hour_milli
+	return maxi(now, last_settled_at + seconds)
 
 
 func _accrued_milli(now: int) -> int:
