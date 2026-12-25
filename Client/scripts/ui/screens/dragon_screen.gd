@@ -640,6 +640,13 @@ func _draw_study(column: VBoxContainer) -> void:
 	var problem: String = GeneRules.error(dragon, _gene, state)
 	if not problem.is_empty():
 		column.add_child(UiKit.centred(BuildRules.missing_text(GeneRules.cost(_gene, state), state) if problem == "INSUFFICIENT" else I18n.error_text(problem), "ErrorLabel"))
+	if problem == "INSUFFICIENT":
+		var line: HBoxContainer = UiKit.row(20)
+		line.alignment = BoxContainer.ALIGNMENT_CENTER
+		line.add_child(UiKit.button(I18n.t("ui.btn.cancel"), close_dialog))
+		line.add_child(ShortageView.button(GeneRules.cost(_gene, state), self))
+		column.add_child(line)
+		return
 	column.add_child(dialog_actions(I18n.t("ui.gene.study_ok"), Session.send.bind(GeneRules.STUDY, dragon.id, "gene=" + _gene), not problem.is_empty()))
 
 

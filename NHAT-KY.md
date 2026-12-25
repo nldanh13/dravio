@@ -13,6 +13,10 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Lai rồng, học kỹ năng, xem gen: thiếu gì thì biết kiếm ở đâu
+
+- Cặp rồng đã hợp mà thiếu thức ăn hoặc vàng, rồng nhờ thầy dạy mà thiếu vàng, kỹ năng muốn nâng mà thiếu sách, gen muốn phân tích mà thiếu thức ăn: nút mờ nay đổi thành nút mở bảng thiếu bao nhiêu và kiếm ở đâu.
+
 ## 25/12/2026 · Đổi mạng giữa chừng vào lại đảo nhanh hơn
 
 - Học viện trên màn 4:3: tên nghiên cứu xếp kế tiếp nằm dưới việc đang chạy nên không còn bị cắt.

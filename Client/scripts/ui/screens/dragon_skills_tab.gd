@@ -179,6 +179,9 @@ func _teach_action(side: VBoxContainer, dragon: DragonState, def: Catalog.Skill,
 	if working:
 		side.add_child(UiKit.paragraph(I18n.t("ui.skills.teacher_busy", {"name": name}), "ErrorLabel"))
 	side.add_child(UiKit.amounts(cost, state))
+	if ready and not working and state.balance("gold") < cost["gold"]:
+		side.add_child(UiKit.flexible(ShortageView.button(cost, _window)))
+		return
 	var teach: Button = UiKit.button(I18n.t("ui.skills.teach", {"name": name}), func() -> void:
 		_window.confirm(I18n.t("ui.skills.learn_title"), func(column: VBoxContainer) -> void:
 			column.add_child(UiKit.paragraph(I18n.t("ui.skills.teach_ask", {"name": name, "skill": I18n.name_of(def.name)}), "NumberLabel"))
@@ -188,7 +191,7 @@ func _teach_action(side: VBoxContainer, dragon: DragonState, def: Catalog.Skill,
 				column.add_child(UiKit.paragraph(I18n.t("ui.skills.not_applied"), "ErrorLabel")),
 			I18n.t("ui.skills.learn"), Session.send.bind(SkillRules.TEACH, dragon.id, SkillRules.teach_payload(dragon, def, teacher))),
 		"PrimaryButton" if main else "")
-	teach.disabled = not ready or working or state.balance("gold") < cost["gold"]
+	teach.disabled = not ready or working
 	side.add_child(UiKit.flexible(teach))
 
 
@@ -212,6 +215,9 @@ func _known_actions(side: VBoxContainer, dragon: DragonState, state: IslandState
 		var short: int = need - state.item_count(SkillRules.BOOK)
 		if short > 0:
 			side.add_child(UiKit.paragraph(I18n.t("ui.skills.short", {"n": str(short)}), "SoftLabel"))
+			if not busy:
+				side.add_child(UiKit.flexible(ShortageView.button({}, _window, {SkillRules.BOOK: need})))
+				return
 		var upgrade: Button = UiKit.button(I18n.t("ui.skills.upgrade", {"n": str(need)}),
 			Session.send.bind(SkillRules.UPGRADE, dragon.id, SkillRules.upgrade_payload(dragon, known)), "PrimaryButton")
 		upgrade.disabled = busy or short > 0
