@@ -993,6 +993,11 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 
 ## Trứng hiếm thì mở bảng mừng, còn lại thì bật thẻ ngay chỗ vừa chạm.
 func _show_gains(receipt: CommandReceipt) -> void:
+	# Quà của hình tiến hóa mới đã nằm sẵn trong cảnh nhận hình, cảnh đó mở ở cuối khung hình này.
+	if not receipt.dragon_xp.is_empty() and not receipt.item_delta.is_empty():
+		await get_tree().process_frame
+		if not is_inside_tree() or Router.is_open("evolved"):
+			return
 	var list: Array[Reward] = ReceiptText.gains(receipt)
 	var egg: EggState = ReceiptText.rare_egg(receipt)
 	if egg != null:

@@ -38,6 +38,8 @@ namespace Dravio.Domain.State
         public bool SecondEnabled { get; internal set; }
         /// <summary>Whether the third tier can start as well.</summary>
         public bool ThirdEnabled { get; internal set; }
+        /// <summary>First-time gifts for the book (D08-Detail §8). A form reached while this was off stays without one.</summary>
+        public bool RewardsEnabled { get; internal set; }
         /// <summary>Dragons whose line may take a third form. Only the player's copy fills it; the server asks <see cref="Descends"/>.</summary>
         public readonly HashSet<string> Heirs = new HashSet<string>(StringComparer.Ordinal);
         /// <summary>The dragon that is evolving, or null.</summary>
@@ -108,7 +110,7 @@ namespace Dravio.Domain.State
         internal bool IsDefault(IslandState s) =>
             DragonId == null && !HasQueue && !s.Dragons.Exists(d => d.Form != null) && !s.Preserved.Exists(d => d.Form != null);
 
-        internal string Execute(IslandState s, string endpoint, string target, string payload, long now)
+        internal string Execute(IslandState s, string endpoint, string target, string payload, long now, List<QuestReward> prizes, Dictionary<string, long> lessons)
         {
             if (!s.Account.TutorialDone || endpoint is StartEndpoint or QueueEndpoint && !Enabled) return "FEATURE_LOCKED";
             var d = string.IsNullOrEmpty(target) ? null : s.Dragon(target);
@@ -135,12 +137,12 @@ namespace Dravio.Domain.State
                 case ClaimEndpoint:
                     if (Ready.Remove(d.Id, out string reached))
                     {
-                        Give(s, d, reached, now);
+                        Give(s, d, reached, now, prizes, lessons);
                         return null;
                     }
                     if (DragonId != d.Id) return "TARGET_INVALID";
                     if (EndAt > now) return "NOT_READY";
-                    Give(s, d, NodeId, now);
+                    Give(s, d, NodeId, now, prizes, lessons);
                     break;
                 default:
                     if (Ready.ContainsKey(d.Id)) return "JOB_FINISHED";
@@ -157,15 +159,27 @@ namespace Dravio.Domain.State
             return null;
         }
 
-        static void Give(IslandState s, DragonState d, string node, long now)
+        static void Give(IslandState s, DragonState d, string node, long now, List<QuestReward> prizes, Dictionary<string, long> lessons)
         {
+            var reached = s.Evolution.Reached;
+            bool newForm = !reached.Contains(node), newTier = true;
+            foreach (string id in reached) newTier &= Of(id).Tier != Of(node).Tier;
             d.Form = node;
             s.Memories.Evolve(d, now);
-            s.Evolution.Reached.Add(node);
+            reached.Add(node);
             d.Evolving = false;
             d.NextXp = DemoBattleXp.Plan(d, 0).next; // a dragon at its cap can learn again
             s.Quests.Lifetime.TryGetValue(Succeeded, out long before);
             s.Quests.Lifetime[Succeeded] = before + 1;
+            if (!s.Evolution.RewardsEnabled) return;
+            if (newForm)
+            {
+                prizes.Add(new QuestReward { Type = QuestReward.Kind.Item, Id = FormItem, Qty = FormItems });
+                // Counted after the change: the new form has just raised the level cap.
+                int credit = DemoBattleXp.Plan(d, FormXp[Of(node).Tier - 1]).credit;
+                if (credit > 0) lessons[d.Id] = credit;
+            }
+            if (newTier) prizes.Add(new QuestReward { Type = QuestReward.Kind.Item, Id = TierItem, Qty = TierItems });
         }
 
         void Clear()
