@@ -39,6 +39,8 @@ func _ready() -> void:
 	add_child(timer)
 	timer.start()
 	Settings.changed.connect(_apply)
+	# Sau một màn lớn đảo không vẽ, nên nhịp lúc đó không nói lên máy có dư sức hay không.
+	Router.changed.connect(_restart)
 	_apply()
 
 
@@ -115,7 +117,7 @@ func _measure() -> void:
 	var drawn: int = Engine.get_frames_drawn() - _frames
 	_restart()
 	# Lượt vừa bị ngắt giữa chừng thì không nói lên điều gì.
-	if not Settings.auto_performance or _applied[0] == LOW or seconds < WINDOW * 0.8 or seconds > WINDOW * 1.5:
+	if get_viewport().disable_3d or not Settings.auto_performance or _applied[0] == LOW or seconds < WINDOW * 0.8 or seconds > WINDOW * 1.5:
 		return
 	var ratio: float = drawn / seconds / minf(frames_per_second(), _screen_rate())
 	_calm = _calm + 1 if ratio >= EASY else 0

@@ -347,6 +347,27 @@ static func _crown_bounds(model: DragonModel, camera: Camera3D) -> Rect2:
 	return bounds
 
 
+func test_preview_drops_only_unused_vertices() -> void:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.UP, Vector3.ZERO, Vector3.LEFT, Vector3.RIGHT, Vector3.DOWN])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([3, 0, 2, 2, 0, 3])
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.UP, Vector2.ZERO, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN])
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	for i: int in 5:
+		bones.append_array([i, i + 1, i + 2, i + 3])
+		weights.append_array([i * 0.25, 1.0 - i * 0.25, 0.0, 0.0])
+	arrays[Mesh.ARRAY_BONES] = bones
+	arrays[Mesh.ARRAY_WEIGHTS] = weights
+	preload("res://tools/preview_dragon.gd")._compact_lod0(arrays)
+	equal(arrays[Mesh.ARRAY_INDEX], PackedInt32Array([2, 0, 1, 1, 0, 2]), "same triangles and winding")
+	equal(arrays[Mesh.ARRAY_VERTEX], PackedVector3Array([Vector3.UP, Vector3.LEFT, Vector3.RIGHT]))
+	equal(arrays[Mesh.ARRAY_TEX_UV], PackedVector2Array([Vector2.UP, Vector2.LEFT, Vector2.RIGHT]))
+	equal(arrays[Mesh.ARRAY_BONES], PackedInt32Array([0, 1, 2, 3, 2, 3, 4, 5, 3, 4, 5, 6]))
+	equal(arrays[Mesh.ARRAY_WEIGHTS], PackedFloat32Array([0, 1, 0, 0, 0.5, 0.5, 0, 0, 0.75, 0.25, 0, 0]))
+
+
 func test_dragon_reimport_keeps_ids_only_for_the_same_nodes() -> void:
 	var original := _packed_dragon("Body", 1.0)
 	var updated := _packed_dragon("Body", 2.0)

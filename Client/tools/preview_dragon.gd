@@ -85,6 +85,7 @@ func _prepare(model: Node3D, source: Node, clips: AnimationLibrary) -> bool:
 	var arrays := body.mesh.surface_get_arrays(0)
 	arrays[Mesh.ARRAY_COLOR] = null
 	arrays[Mesh.ARRAY_TEX_UV2] = null
+	_compact_lod0(arrays)
 	var visible := ArrayMesh.new()
 	visible.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	skin.vertex_color_use_as_albedo = false
@@ -95,6 +96,40 @@ func _prepare(model: Node3D, source: Node, clips: AnimationLibrary) -> bool:
 	for holder: Node in model.find_children("sk_*", "BoneAttachment3D", true, false):
 		holder.name = "on_" + holder.name
 	return true
+
+
+## Các mức dùng chung bộ đỉnh. Bản xem chỉ vẽ các tam giác LOD0, nên bỏ đỉnh
+## không được tham chiếu và dời đồng bộ cả UV, tiếp tuyến, xương và trọng số.
+static func _compact_lod0(arrays: Array) -> void:
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var count: int = arrays[Mesh.ARRAY_VERTEX].size()
+	var remap := PackedInt32Array()
+	remap.resize(count)
+	remap.fill(-1)
+	for index: int in indices:
+		remap[index] = 0
+	var kept := 0
+	for i: int in count:
+		if remap[i] != -1:
+			remap[i] = kept
+			kept += 1
+	if kept == count:
+		return
+	for slot: int in Mesh.ARRAY_INDEX:
+		var values: Variant = arrays[slot]
+		if values == null:
+			continue
+		var width: int = values.size() / count
+		for i: int in count:
+			if remap[i] == -1 or remap[i] == i:
+				continue
+			for j: int in width:
+				values[remap[i] * width + j] = values[i * width + j]
+		values.resize(kept * width)
+		arrays[slot] = values
+	for i: int in indices.size():
+		indices[i] = remap[indices[i]]
+	arrays[Mesh.ARRAY_INDEX] = indices
 
 
 func _write(model: Node3D, id: String) -> bool:
