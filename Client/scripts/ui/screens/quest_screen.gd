@@ -94,7 +94,12 @@ func _todo_row(item: TodoRules.Item, state: IslandState, first: bool) -> Control
 	var info: VBoxContainer = UiKit.column(2)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
-	info.add_child(UiKit.trimmed(UiKit.label(TodoRules.title(item, state), "HeadingLabel")))
+	var title := TodoRules.title(item, state)
+	if item.kind == TodoRules.Kind.JOURNEY:
+		# Mục tiêu có thể nằm ở cuối câu, sau số bước và tên công trình.
+		info.add_child(UiKit.paragraph(title, "HeadingLabel"))
+	else:
+		info.add_child(UiKit.trimmed(UiKit.label(title, "HeadingLabel")))
 	if not item.detail.is_empty():
 		info.add_child(UiKit.trimmed(UiKit.label(item.detail, "SoftLabel")))
 	content.add_child(info)

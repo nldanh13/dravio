@@ -32,7 +32,12 @@ func pop(list: Array[Reward], at: Vector2) -> void:
 	if list.size() > MOST:
 		add_child(_card(null, I18n.t("ui.reward.more", {"n": str(list.size() - MOST + 1)})))
 	reset_size()
-	var room: Vector2 = get_viewport_rect().size
+	# Vị trí chạm tính theo màn hình, còn thẻ nằm trong vùng an toàn của đảo.
+	var area := get_parent() as SafeArea
+	var room := get_viewport_rect().size
+	if area != null:
+		room = area.size
+		at = area.make_canvas_position_local(at)
 	var corner: Vector2 = at - Vector2(size.x / 2, size.y + CLEAR)
 	position = corner.clamp(Vector2(EDGE, EDGE), (room - size - Vector2(EDGE, EDGE)).max(Vector2(EDGE, EDGE)))
 	show()

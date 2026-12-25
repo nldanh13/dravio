@@ -69,7 +69,7 @@ func _profile(state: IslandState) -> void:
 		var worn: String = AchievementRules.title_of(account.equipped_title)
 		side.add_child(UiKit.trimmed(UiKit.label(worn if not worn.is_empty() else I18n.t("ui.leader.no_title"), "NumberLabel" if not worn.is_empty() else "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER)))
 	var public: Button = UiKit.button(I18n.t("ui.leader.view_public"), open_dialog.bind(_public))
-	public.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	public.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	side.add_child(public)
 
 	var main: VBoxContainer = UiKit.column(14)
@@ -83,7 +83,13 @@ func _profile(state: IslandState) -> void:
 	facts.add_child(UiKit.fact(I18n.t("ui.leader.stat.dragons"), I18n.number(state.owned_count())))
 	var friend: DragonState = state.dragon(RosterRules.representative(state))
 	if friend != null:
-		facts.add_child(UiKit.fact(I18n.t("ui.represent.chip"), friend.display_name(I18n.locale)))
+		# Tên dài liền chữ phải xuống dòng trong cột, không đẩy nút đóng ra khỏi màn.
+		var row := UiKit.row()
+		row.add_child(UiKit.label(I18n.t("ui.represent.chip"), "SoftLabel"))
+		var nickname := UiKit.paragraph(friend.display_name(I18n.locale), "NumberLabel")
+		nickname.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(nickname)
+		facts.add_child(row)
 	var hall: HBoxContainer = UiKit.fact(I18n.t("ui.leader.stat.hq"), I18n.t("ui.hud.level", {"n": str(account.hq_level)}))
 	if account.tutorial_done:
 		hall.add_child(UiKit.button(I18n.t("ui.progress.open"), Router.open.bind("progress")))
@@ -94,9 +100,8 @@ func _profile(state: IslandState) -> void:
 		facts.add_child(UiKit.fact(I18n.t("ui.leader.stat.days"), I18n.t("ui.leader.days", {"n": I18n.number(days)})))
 	main.add_child(UiKit.panel("CardPanel", facts))
 	var id_line: HBoxContainer = UiKit.row()
-	var id_text: Label = UiKit.trimmed(UiKit.label(I18n.t("ui.leader.uid", {"id": short_uid(account.uid)}), "SoftLabel"))
-	id_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	id_line.add_child(id_text)
+	# Mã đã rút gọn ở giữa, cần giữ cả bốn ký tự cuối để người chơi đối chiếu.
+	id_line.add_child(UiKit.paragraph(I18n.t("ui.leader.uid", {"id": short_uid(account.uid)}), "SoftLabel"))
 	var copy: Button = UiKit.button(I18n.t("ui.leader.copy"), func() -> void: DisplayServer.clipboard_set(account.uid))
 	copy.pressed.connect(func() -> void: Hint.above(copy, I18n.t("ui.leader.copied")))
 	id_line.add_child(copy)

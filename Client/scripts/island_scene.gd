@@ -93,6 +93,17 @@ class Site extends RefCounted:
 		send = p_send
 
 
+## Các lớp nổi dùng chung lề an toàn. Phần trống vẫn cho chạm xuống đảo.
+static func _alert_layer(notice: Notice, gains: GainCards) -> SafeArea:
+	var alerts := SafeArea.new()
+	UiKit.fill(alerts)
+	alerts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	alerts.add_child(notice)
+	alerts.add_child(gains)
+	alerts.add_child(ConceptTip.new())
+	return alerts
+
+
 func _ready() -> void:
 	add_child(PaceKeeper.new(_sun))
 	_light = DayLight.new(_sun, ($Environment as WorldEnvironment).environment, _terrain.sea())
@@ -106,9 +117,7 @@ func _ready() -> void:
 	for part: Control in [_veil, _hud, _card, _tutorial, _levels] as Array[Control]:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
-	_screens.get_parent().add_child(_notice)
-	_screens.get_parent().add_child(_gains)
-	_screens.get_parent().add_child(ConceptTip.new())
+	_screens.get_parent().add_child(_alert_layer(_notice, _gains))
 	_bubble_timer.one_shot = true
 	_bubble_timer.timeout.connect(_on_bubble_due)
 	add_child(_bubble_timer)

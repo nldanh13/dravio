@@ -34,8 +34,7 @@ func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: 
 		_detail(side, dragon, state, def, known)
 
 	var head: HBoxContainer = UiKit.row(20)
-	head.add_child(UiKit.label(I18n.t("ui.skills.slots"), "HeadingLabel"))
-	head.add_child(UiKit.spacer())
+	head.add_child(UiKit.paragraph(I18n.t("ui.skills.slots"), "HeadingLabel"))
 	head.add_child(UiKit.label(I18n.t("ui.skills.books", {"n": I18n.number(state.item_count(SkillRules.BOOK))}), "NumberLabel"))
 	main.add_child(head)
 	var slots: HBoxContainer = UiKit.row(8)

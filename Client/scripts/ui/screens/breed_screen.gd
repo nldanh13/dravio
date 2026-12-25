@@ -192,7 +192,7 @@ func _parent(dragon: DragonState, index: int, next: bool) -> Control:
 	info.add_child(UiKit.label(I18n.t("ui.breed.parent_a" if index == 0 else "ui.breed.parent_b"), "SoftLabel"))
 	if dragon == null:
 		line.add_child(Glyph.new("plus", Palette.WOOD, 60))
-		info.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.breed.pick"), "NumberLabel"), 110))
+		info.add_child(UiKit.paragraph(I18n.t("ui.breed.pick"), "NumberLabel", 110))
 	else:
 		line.add_child(UiKit.dragon(dragon, 76))
 		info.add_child(UiKit.trimmed(UiKit.label(dragon.display_name(I18n.locale), "NumberLabel"), 110))

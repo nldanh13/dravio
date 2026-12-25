@@ -1,12 +1,13 @@
 class_name StageMap
 extends Control
-## Bản đồ hai mươi ải theo đường uốn, năm ải một hàng. Vừa khung nên không cần cuộn.
+## Bản đồ hai mươi ải theo đường uốn, tối đa năm ải một hàng.
 
-const COLUMNS: int = 5
+const MAX_COLUMNS: int = 5
 
 signal chosen(stage: PveCatalog.Stage)
 
 var _spots: PackedVector2Array = []
+var _rows: int = 0
 var _state: IslandState
 
 
@@ -22,14 +23,18 @@ func _init(state: IslandState, selected: PveCatalog.Stage) -> void:
 
 func _layout() -> void:
 	var stages: Array[PveCatalog.Stage] = PveCatalog.p1().stages
-	var rows: int = ceili(float(stages.size()) / COLUMNS)
-	var cell: Vector2 = Vector2(size.x / COLUMNS, size.y / rows)
+	# Thẻ ải có thể chiếm thêm chiều ngang khi tăng cỡ chữ. Giữ đủ diện tích chạm cho từng nút.
+	var columns := clampi(floori(size.x / StageNode.SIZE), 1, MAX_COLUMNS)
+	_rows = ceili(float(stages.size()) / columns)
+	custom_minimum_size.y = _rows * StageNode.SIZE
+	var cell := Vector2(size.x / columns, size.y / _rows)
+	var wave := clampf((cell.y - StageNode.SIZE) * 0.5, 0.0, 9.0)
 	_spots.clear()
 	for i: int in stages.size():
-		var row: int = i / COLUMNS
-		var column: int = i % COLUMNS if row % 2 == 0 else COLUMNS - 1 - i % COLUMNS
+		var row: int = i / columns
+		var column: int = i % columns if row % 2 == 0 else columns - 1 - i % columns
 		# Đi từ dưới lên, như leo dần lên đảo.
-		var spot: Vector2 = Vector2((column + 0.5) * cell.x, size.y - (row + 0.5) * cell.y + sin(i * 1.7) * minf(9.0, cell.y * 0.1))
+		var spot := Vector2((column + 0.5) * cell.x, size.y - (row + 0.5) * cell.y + sin(i * 1.7) * wave).round()
 		_spots.append(spot)
 		(get_child(i) as Control).position = spot - Vector2.ONE * StageNode.SIZE / 2
 	queue_redraw()
@@ -46,11 +51,11 @@ func _draw() -> void:
 	_land(0.965, Palette.SAND)
 	_land(0.9, Palette.GRASS)
 	# Đồi cỏ và lùm cây nằm giữa các hàng ải, không che số.
-	var row: float = size.y / ceili(float(_spots.size()) / COLUMNS)
+	var row: float = size.y / _rows
 	for i: int in 9:
 		var hill: Vector2 = Vector2(size.x * (0.14 + 0.09 * i), size.y * (0.18 + 0.23 * (i * 2 % 4)))
 		draw_circle(hill, 34.0 + 9.0 * sin(i * 2.3), Color(Palette.GRASS_DARK, 0.35), true, -1.0, true)
-	for i: int in 3:
+	for i: int in _rows - 1:
 		for x: float in [0.3, 0.5, 0.7]:
 			_tree(Vector2(size.x * (x + 0.035 * sin(i * 2.1 + x * 9)), row * (i + 1) + 12))
 	for i: int in range(1, _spots.size()):
