@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Kỷ niệm của từng rồng
+
+- Hồ sơ rồng, nút **Khác → Kỷ niệm**: ngày chào đời, trưởng thành, tiến hóa, mỗi mười cấp, trận thắng thứ 1, 10, 50, 100, 500 và con đầu lòng, kèm tổng số trận thắng (D05.49). Từ 100 trận thì được gọi là Cựu binh.
+- Chỉ để nhớ, không cộng chỉ số. Mỗi rồng tối đa 20 mốc, cả đảo 2.000. Thả rồng thì kỷ niệm đi theo nó. Mốc trước khi bật tính năng không có, trừ ngày chào đời.
+- Cờ `DRAVIO_MEMORIES`, mặc định tắt; bản lưu v40 chỉ khi đã có kỷ niệm.
+
 ## 25/12/2026 · Ngày đêm trên đảo
 
 - Nắng, trời và biển đổi theo ngày đảo 120 phút (ngày 75, hoàng hôn 10, đêm 25, bình minh 10), theo giờ máy chủ nên mọi máy cùng pha (D06.48–49). Ban đêm có vệt đèn ấm quanh công trình đã xây và các cây đèn trang trí.
