@@ -261,6 +261,8 @@ namespace Dravio.IslandServer
                         FakeServer.Apply(_island, receipt);
                         Festivals.Mark(_island, receipt, _now);
                         _island.Work.Advance(_island, _now); // a meal, a harvest or a new level changes what helpers do
+                        // The builder is free again, and steps queued for a building that is gone give their price back.
+                        if (q.Endpoint == BuildingPresenter.CancelEndpoint) _island.Builds.Advance(_island, _now);
                         _island.AppliedDemoRequests.Add(q.Id);
                         _island.NotifyChanged();
                     }
