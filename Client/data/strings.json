@@ -9079,6 +9079,10 @@
   "Đang nối lại",
   "Reconnecting"
  ],
+ "ui.sys.sending": [
+  "Đang gửi…",
+  "Sending…"
+ ],
  "ui.sys.session_in_use_body": [
   "Hãy đóng phiên chơi trước rồi thử lại. Wings to Light không tự chiếm phiên.",
   "Close the previous game session, then retry. Wings to Light will not take it over."
@@ -9094,6 +9098,10 @@
  "ui.sys.session_replaced_title": [
   "Phiên đăng nhập đã thay đổi",
   "Session Replaced"
+ ],
+ "ui.sys.slow": [
+  "Mạng chậm, vẫn đang chờ máy chủ…",
+  "Slow connection, still waiting for the server…"
  ],
  "ui.sys.store_missing": [
   "Chưa có đường dẫn cửa hàng trong bản này",
@@ -9471,6 +9479,10 @@
   "Đang rảnh",
   "Free right now"
  ],
+ "ui.work.list": [
+  "Danh sách",
+  "List"
+ ],
  "ui.work.no_path": [
   "Chưa có đường đi an toàn. Thử đổi chỗ nghỉ hoặc chọn công trình khác.",
   "No clear path. Try another resting spot or building."
@@ -9538,6 +9550,10 @@
  "ui.work.swap": [
   "Đổi rồng",
   "Swap dragon"
+ ],
+ "ui.work.tap_site": [
+  "Chạm một công trình đang sáng để giao việc.",
+  "Tap a glowing building to send it to work."
  ],
  "ui.work.tired": [
   "Mệt, cần {n}% năng lượng",

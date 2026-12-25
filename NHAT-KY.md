@@ -13,6 +13,23 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Chạm khi nhìn cả đảo, báo khi mạng chậm
+
+- Nhìn cả đảo từ xa thì cú chạm bỏ qua rồng và người đi ngang, nên chạm trúng nhà dễ hơn. Chạm nền thì phóng vào khu đó (UX10 §2).
+- Lệnh gửi hơn một giây chưa có trả lời thì mép trên báo "Đang gửi…", quá mười giây thì nói mạng chậm và vẫn đang chờ (UX06 §1).
+
+## 25/12/2026 · Chạm công trình để giao việc
+
+- **Giao việc** trên thẻ rồng ngoài đảo thắp sáng mọi công trình nhận được con ấy, kèm phần trăm nó giúp thêm. Chạm một công trình là giao luôn (S32 §1).
+- Công trình đã có rồng thì hiện tên con đang giúp; chạm vào mở danh sách để đổi. Nút **Danh sách** mở danh sách cũ. Rồng đói hoặc mệt thì vào thẳng danh sách để đọc lý do.
+- Học viện: việc nghiên cứu đặt trước mà bị thiếu tài nguyên có nút chỉ chỗ kiếm ngay trên ô đang chờ (S70). Chữ to thì tên hiệu ứng nghiên cứu không còn bị bẻ thành từng vần.
+
+## 25/12/2026 · Trang phục trên đảo, thợ khiêng gỗ
+
+- Thủ lĩnh đi trên đảo mặc đúng trang phục đang đeo: mũ Giáng Sinh, áo Tết, áo choàng Halloween, hai khăn quàng theo mùa. Đổi ở tab Trưng bày thì trên đảo đổi ngay.
+- Thợ vác bó gỗ tới chỗ làm rồi mới gõ búa. Tạm dừng việc thì ngồi nghỉ một lát rồi về Nhà chính (AN06 §3).
+- Vẫn là hình tạm dựng bằng mã. Chưa có: cưỡi rồng, nhân vật cốt truyện trên đảo (AN06 §2.2, §5).
+
 ## 25/12/2026 · Người trên đảo
 
 - Thủ lĩnh đi dạo quanh đảo, dừng xem công trình, chỉ tay vào nơi đang xây, mừng khi công trình ở gần vừa xong, và khoảng mỗi phút ghé vuốt một con rồng rảnh. Chạm vào thủ lĩnh thì mở hồ sơ. Vuốt rồng chỉ để nhìn, không cho gì cả (D01.19).

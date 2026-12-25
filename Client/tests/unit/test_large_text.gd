@@ -298,3 +298,45 @@ func test_journey_goal_wraps_in_todo_list() -> void:
 	Settings.set_text_scale(scale)
 	I18n.stretch = stretch
 	I18n.set_language(locale)
+
+
+func test_dragon_profile_keeps_work_status_and_skill_close_button_visible() -> void:
+	var previous := Session.state
+	var locale := I18n.locale
+	var stretch := I18n.stretch
+	var scale := Settings.text_scale
+	Session.state = IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	Session.state.quests.daily[DragonScreen.VISIT] = 1
+	Session.state.account.tutorial_done = true
+	var dragon := Session.state.dragons[0]
+	dragon.task = null
+	dragon.evolving = false
+	var host := Control.new()
+	host.size = Vector2(1280, 720)
+	Session.add_child(host)
+	I18n.stretch = 0.4
+	for lang: String in ["vi", "en"]:
+		I18n.set_language(lang)
+		for size: float in [1.3, 1.5]:
+			Settings.set_text_scale(size)
+			var screen := DragonScreen.new()
+			screen.args = {"id": dragon.id}
+			host.add_child(screen)
+			var readable := false
+			for label: Label in screen.find_children("*", "Label", true, false):
+				if label.text == I18n.t("ui.work.idle"):
+					# Ở chữ 150%, cạnh nút giao việc chỉ còn 146 px.
+					label.size.x = 146
+					var font := label.get_theme_font("font")
+					var natural := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size"))
+					readable = natural.x <= 146 or label.get_line_count() > 1
+			check(readable, "%s x%s cuts off the work status" % [lang, size])
+			screen.select_tab("skills")
+			var width := screen._window.get_combined_minimum_size().x
+			check(width <= host.size.x * 0.88, "%s x%s skill window needs %d px" % [lang, size, width])
+			screen.free()
+	host.free()
+	Session.state = previous
+	Settings.set_text_scale(scale)
+	I18n.stretch = stretch
+	I18n.set_language(locale)

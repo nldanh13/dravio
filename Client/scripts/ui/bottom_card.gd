@@ -4,6 +4,15 @@ extends PanelContainer
 
 signal closed
 signal move_wanted(id: String)
+## Bắt đầu hoặc thôi chọn nơi làm việc cho một con rồng.
+signal sending_changed
+
+## Con rồng đang chờ được chọn nơi làm việc trên đảo; rỗng khi không.
+var sending: String = "":
+	set(value):
+		if value != sending:
+			sending = value
+			sending_changed.emit()
 
 ## Vì sao chỗ đang chọn không đặt được; rỗng nếu được. Đổi thì thẻ vẽ lại.
 var blocked: String = "":
@@ -53,6 +62,11 @@ func show_dragon(id: String) -> void:
 	_open(_draw_dragon.bind(id))
 
 
+## Mời chạm một công trình đang sáng để giao việc cho con rồng này (S32 §1).
+func show_sending(id: String) -> void:
+	_open(_draw_sending.bind(id), id)
+
+
 func show_obstacle(id: String) -> void:
 	_open(_draw_obstacle.bind(id))
 
@@ -88,11 +102,13 @@ func close() -> void:
 		return
 	hide()
 	_tick.stop()
+	sending = ""
 	closed.emit()
 
 
-func _open(draw_card: Callable) -> void:
+func _open(draw_card: Callable, sent: String = "") -> void:
 	_draw_card = draw_card
+	sending = sent
 	show()
 	redraw()
 	Juice.slide_in(self, 60)
@@ -296,13 +312,29 @@ func _draw_dragon(id: String) -> void:
 	info.add_child(UiKit.label(dragon_line(dragon), "SoftLabel"))
 	info.add_child(satiety_bar(dragon))
 	if Session.state.account.tutorial_done and (dragon.task == null or WorkRules.can_recall(dragon)) and not dragon.evolving:
-		info.add_child(work_button(dragon))
+		# Đang ở đảo thì chọn thẳng trên đảo; chưa nhận được việc gì thì danh sách nói vì sao.
+		if WorkRules.lit(dragon, Session.state, Session.server_now()).is_empty():
+			info.add_child(work_button(dragon))
+		else:
+			info.add_child(UiKit.button(I18n.t("ui.work.assign_job"), show_sending.bind(id)))
 	var actions: VBoxContainer = _actions()
 	actions.add_child(UiKit.button(I18n.t("ui.dpanel.profile"), Router.open.bind("dragon", {"id": id})))
 	if dragon.satiety < 100:
 		actions.add_child(UiKit.button(I18n.t("ui.btn.feed"), Session.send.bind("UI_dragon_profile_feed", id, ""), "PrimaryButton"))
 	else:
 		actions.add_child(UiKit.label(I18n.t("ui.reason.full"), "SoftLabel"))
+	_close_button()
+
+
+func _draw_sending(id: String) -> void:
+	var dragon: DragonState = Session.state.dragon(id)
+	if dragon == null or dragon.task != null:
+		show_dragon(id) # vừa nhận việc, hoặc không còn trên đảo
+		return
+	_content.add_child(Portraits.image(dragon, 110))
+	var info: VBoxContainer = _info(dragon.display_name(I18n.locale))
+	info.add_child(UiKit.paragraph(I18n.t("ui.work.tap_site"), "SoftLabel", 300))
+	_actions().add_child(UiKit.button(I18n.t("ui.work.list"), Router.open.bind("job_sites", {"id": id})))
 	_close_button()
 
 
