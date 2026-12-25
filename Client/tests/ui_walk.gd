@@ -2028,6 +2028,7 @@ func _herd() -> void:
 	Router.open("dragons")
 	await _wait(0.5)
 	await _shot("herd_list")
+	await _choose_shown()
 	await _press_named(I18n.t("ui.dlist.find"))
 	await _wait(0.3)
 	await _press(I18n.t("ui.dlist.sort.rarity"))
@@ -2698,6 +2699,35 @@ func _study() -> void:
 	await _wait(0.3)
 
 
+## Ẩn một con rồng rồi cho hiện lại: đảo dựng đúng những con được chọn, mỗi cá thể một con.
+func _choose_shown() -> void:
+	var island: IslandScene = _find(func(node: Node) -> bool: return node is IslandScene)
+	var home: Array[DragonState] = Session.state.dragons.filter(func(dragon: DragonState) -> bool: return not ExpeditionRules.is_away(dragon))
+	if island._dragons.size() != mini(home.size(), HerdShow.most()):
+		_fail("The island shows %d of %d dragons" % [island._dragons.size(), home.size()])
+	var id: String = island._dragons.keys()[0]
+	var title: String = Session.state.dragon(id).display_name(I18n.locale)
+	await _press(I18n.t("ui.show.open"))
+	await _wait(0.4)
+	await _shot("show_all")
+	await _press_named("%s, %s" % [title, I18n.t("ui.show.on")])
+	await _wait(0.3)
+	await _shot("show_hidden")
+	Router.back()
+	await _wait(0.3)
+	if island._dragons.has(id):
+		_fail("A hidden dragon is still on the island")
+	await _press(I18n.t("ui.show.open"))
+	await _wait(0.3)
+	await _press_named("%s, %s" % [title, I18n.t("ui.show.off")])
+	await _wait(0.2)
+	await _press(I18n.t("ui.show.auto"))
+	Router.back()
+	await _wait(0.3)
+	if not island._dragons.has(id):
+		_fail("The dragon did not come back out")
+
+
 ## Đàn rồng tự ăn: chỉnh hai mức rồi lưu, tắt rồi bật lại.
 func _auto_feed() -> void:
 	for dragon: DragonState in Session.state.dragons:
@@ -3151,7 +3181,42 @@ func _expedition() -> void:
 	map.look_at_point(WorldMap.place(Vector2(6, 8)))
 	await _wait(0.2)
 	await _shot("world_rings")
+	await _flights()
+
+
+## Về đảo thì đội vừa về hạ cánh; gửi đội khác rồi về đảo thì thấy nó cất cánh.
+func _flights() -> void:
 	Router.clear()
+	await _in_flight("landing", 2.5)
+	await _press_named(I18n.t("ui.hud.main.world"))
+	await _wait(0.4)
+	var map: WorldMap = _find(func(node: Node) -> bool: return node is WorldMap)
+	map.centre_on("POI_001")
+	await _wait(0.2)
+	var marker: WorldMarker = _find(func(node: Node) -> bool: return node is WorldMarker and (node as WorldMarker).poi.id == "POI_001")
+	await _tap(marker.get_global_rect().get_center())
+	await _wait(0.2)
+	await _press(I18n.t("ui.world.choose." + ExpeditionRules.GATHER))
+	await _until(func() -> bool: return _find(_is_button.bind(I18n.t("ui.world.send"))) != null, "The server gave no quote")
+	await _press(I18n.t("ui.world.send"))
+	await _until(func() -> bool: return Session.state.world.missions.size() == 1 and Router.current() == "world", "The team did not leave")
+	if _failed:
+		return
+	Router.clear()
+	await _in_flight("leaving", 0.9)
+
+
+func _in_flight(shot: String, seconds: float) -> void:
+	var flights: TripFlights = _find(func(node: Node) -> bool: return node is TripFlights)
+	await _until(func() -> bool: return flights.get_child_count() > 0, "Nobody is seen " + shot, 3)
+	await _wait(seconds)
+	await _shot("trip_" + shot)
+	await _until(func() -> bool: return flights.get_child_count() == 0, "The flight scene never ends")
+	await _wait(0.2)
+	for dragon: DragonState in Session.state.dragons:
+		var view: DragonView = _find(func(node: Node) -> bool: return node is DragonView and (node as DragonView).dragon_id == dragon.id)
+		if view != null and (not view.visible or ExpeditionRules.is_away(dragon)):
+			_fail("Dragons at home should stand on the island, and only they")
 
 
 ## Gửi một chuyến bằng cú chạm, xem đoàn đang bay rồi gọi về. Tới bến là rồng rảnh lại.

@@ -318,6 +318,15 @@ func _draw_more(column: VBoxContainer) -> void:
 	represent.disabled = not reason.is_empty()
 	if represent.disabled:
 		column.add_child(UiKit.centred(reason, "SoftLabel"))
+	if state.dragon(dragon.id) != null and state.dragons.size() > 1:
+		var on: bool = HerdShow.shown(state).has(dragon.id)
+		var show_it: Button = UiKit.button(I18n.t("ui.show.hide_one" if on else "ui.show.show_one"), func() -> void:
+			HerdShow.toggle(Session.state, dragon.id)
+			close_dialog())
+		show_it.disabled = not on and HerdShow.is_full(state)
+		column.add_child(show_it)
+		if show_it.disabled:
+			column.add_child(UiKit.centred(I18n.t("ui.show.full", {"n": str(HerdShow.most())}), "SoftLabel"))
 	var release: Button = UiKit.button(I18n.t("ui.release.open"), open_dialog.bind(_draw_release))
 	var block: String = RosterRules.release_block(state, dragon)
 	release.disabled = not block.is_empty()

@@ -774,3 +774,31 @@ func test_old_forms_spend_less_on_ground_shadows_at_low_quality() -> void:
 	dressed.free()
 	Settings.quality = previous
 	Settings.changed.emit()
+
+
+func test_flight_leaves_the_contact_shadow_with_the_grounded_dragon() -> void:
+	var viewport := SubViewport.new()
+	Settings.add_child(viewport)
+	var camera := Camera3D.new()
+	viewport.add_child(camera)
+	camera.make_current()
+	var dragon := DragonState.new()
+	dragon.id = "returning"
+	dragon.species_id = "DRG_001"
+	var herd: Dictionary[String, DragonView] = {}
+	var view := DragonView.new(dragon, Vector3.ZERO, IslandPaths.new(), herd)
+	herd[dragon.id] = view
+	viewport.add_child(view)
+	var flights := TripFlights.new(herd)
+	viewport.add_child(flights)
+	for leaving: bool in [true, false]:
+		var trip := TripFlights.Trip.new()
+		trip.dragon = dragon
+		trip.leaving = leaving
+		flights._fly(trip, 0.0)
+		var actor := flights.get_child(-1) as DragonModel
+		var shadow := actor.find_child("Contact", true, false) as MeshInstance3D
+		check(shadow != null and not shadow.visible, "Airborne contact, leaving = %s" % leaving)
+	var ground := view.model().find_child("Contact", true, false) as MeshInstance3D
+	check(ground != null and ground.visible, "The dragon on the island keeps its shadow")
+	viewport.free()
