@@ -285,6 +285,9 @@ namespace Dravio.Domain.State
         /// <summary>Whether elemental hits leave statuses and set off reactions on this server. Not saved.</summary>
         public bool StatusesEnabled { get; internal set; }
         public Mastery Mastery { get; internal set; } = new Mastery();
+        public EconomyHistory History { get; internal set; } = new EconomyHistory();
+        public DragonMemories Memories { get; internal set; } = new DragonMemories();
+        public SkillTemplates SkillSets { get; internal set; } = new SkillTemplates();
         public Land Land { get; internal set; } = new Land();
         public AutoFeed Feeding { get; internal set; } = new AutoFeed();
         public BuildQueue Builds { get; internal set; } = new BuildQueue();

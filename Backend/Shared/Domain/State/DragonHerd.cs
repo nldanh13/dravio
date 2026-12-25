@@ -78,6 +78,8 @@ namespace Dravio.Domain.State
                 Id = d.Id, SpeciesId = d.SpeciesId, Element = d.ElementPrimary, Name = d.Nickname, Released = true, ParentIds = d.ParentIds
             };
             s.Mastery.Exp.Remove(d.Id);
+            s.SkillSets.Forget(d.Id);
+            s.Memories.Forget(d.Id);
             s.Dragons.Remove(d);
             s.Preserved.Remove(d);
             return null;

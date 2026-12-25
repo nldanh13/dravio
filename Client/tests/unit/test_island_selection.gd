@@ -35,6 +35,22 @@ func test_quick_harvest_keeps_the_open_building_selected() -> void:
 	island._on_ground(Vector2i.ZERO)
 	check(not island._card.visible and island._buildings[hall.id]._halo == null, "closing the card removes the ring")
 
+	# Trang trại vừa đủ thu hoạch nhưng đang sáng để đổi rồng. Chọn việc trước.
+	var worker: DragonState = state.dragons[0]
+	worker.task = null
+	worker.satiety = 100
+	worker.energy = 100
+	var post := WorkPost.new()
+	post.dragon_id = state.dragons[1].id
+	state.work_posts[farm.id] = post
+	Router.register("job_sites", Control.new)
+	island._card.show_sending(worker.id)
+	check(island._lit.has(farm.id), "the occupied farm can take a replacement")
+	island._on_target(field)
+	equal(Router.current(), "job_sites", "pick the replacement before harvesting")
+	equal(rejected.size(), 2, "the highlighted farm did not send a third harvest")
+	Router.clear()
+
 	Session.command_rejected.disconnect(record)
 	field.free()
 	main.free()

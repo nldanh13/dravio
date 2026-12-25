@@ -115,3 +115,25 @@ static func _triangles(mesh: ArrayMesh) -> int:
 	for surface: int in mesh.get_surface_count():
 		total += mesh.surface_get_array_index_len(surface) / 3
 	return total
+
+
+func test_rare_dragons_shine() -> void:
+	equal(RarityGlow.extras("Rare", PaceKeeper.HIGH, false).size(), 0)
+	equal(RarityGlow.extras("Epic", PaceKeeper.HIGH, false).size(), 0, "only the rim")
+	equal(RarityGlow.extras("Mythic", PaceKeeper.LOW, false).size(), 0, "a weak phone draws nothing more")
+	equal(RarityGlow.extras("Legendary", PaceKeeper.MEDIUM, false), ["halo"] as Array[String])
+	equal(RarityGlow.extras("Mythic", PaceKeeper.MEDIUM, false), ["halo", "sparks"] as Array[String])
+	equal(RarityGlow.extras("Mythic", PaceKeeper.HIGH, true), ["halo"] as Array[String], "no sparks when motion is reduced")
+	for rarity: String in ["Rare", "Epic", "Mythic"]:
+		var dragon: DragonState = DragonState.new()
+		dragon.species_id = "DRG_001"
+		dragon.rarity = rarity
+		dragon.element = "wood"
+		var plain: DragonModel = DragonModel.new(dragon.species_id)
+		var model: DragonModel = DragonModel.new(dragon.species_id)
+		RarityGlow.dress(model, dragon)
+		equal(model.height, plain.height, "the light never changes the size")
+		var skin: ShaderMaterial = (model.find_child("Body", true, false) as MeshInstance3D).material_override as ShaderMaterial
+		equal(skin != null, rarity != "Rare", rarity)
+		model.free()
+		plain.free()

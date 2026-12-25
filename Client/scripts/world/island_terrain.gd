@@ -42,6 +42,10 @@ func _ready() -> void:
 	_apply_motion()
 
 
+func sea() -> ShaderMaterial:
+	return _sea
+
+
 func set_placing(on: bool) -> void:
 	_ground.set_shader_parameter("grid_strength", GRID_PLACING if on else GRID_CALM)
 

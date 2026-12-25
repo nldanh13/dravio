@@ -19,6 +19,9 @@ uniform vec4 glow_color : source_color = vec4(1.0);
 uniform float glow = 0.0;
 uniform float pulse = 1.0;
 uniform bool glowing = true;
+// Viền sáng của rồng hiếm, xem rarity_glow.gd.
+uniform vec4 rarity_light : source_color = vec4(1.0);
+uniform float rarity_rim = 0.0;
 
 #ifdef PAINTED
 // Không gắn source_color: tính trên số sRGB như màu đỉnh.
@@ -120,5 +123,8 @@ void fragment() {
 	if (glowing && glow > 0.0) {
 		float edge_light = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
 		EMISSION = glow_color.rgb * glow * (0.6 + 3.0 * edge_light) * mix(1.0, 0.65 + 0.35 * sin(TIME * 1.8), pulse);
+	}
+	if (rarity_rim > 0.0) {
+		EMISSION += rarity_light.rgb * rarity_rim * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
 	}
 }

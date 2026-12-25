@@ -79,7 +79,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (37 if kind == KIND_STATE else 2):
+	if version < 1 or version > (40 if kind == KIND_STATE else 2):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -286,7 +286,54 @@ static func _island(r: WireReader, version: int) -> IslandState:
 		s.statuses_enabled = r.flag()
 	if version >= 37:
 		s.second_forms_enabled = r.flag()
+	if version >= 38:
+		_history(r, s)
+	if version >= 39:
+		s.skill_sets_enabled = r.flag()
+		for i: int in r.count():
+			if r.failed:
+				break
+			var key: String = r.text()
+			s.skill_sets[key] = r.strings()
+			r.check(SkillSetRules.NAMES.has(key.get_slice("/", 0)) and s.any_dragon(key.get_slice("/", 1)) != null)
+	if version >= 40:
+		_memories(r, s)
 	return s
+
+
+static func _memories(r: WireReader, s: IslandState) -> void:
+	s.memories_enabled = r.flag()
+	for i: int in r.count():
+		if r.failed:
+			return
+		var moment: DragonMoment = DragonMoment.new()
+		moment.at = r.i64()
+		moment.dragon_id = r.text()
+		moment.kind = r.text()
+		moment.subject = r.text()
+		moment.count = r.i32()
+		r.check(MemoryRules.KINDS.has(moment.kind))
+		s.memories.append(moment)
+	for i: int in r.count():
+		if r.failed:
+			return
+		var id: String = r.text()
+		s.battles_won[id] = r.i32()
+
+
+static func _history(r: WireReader, s: IslandState) -> void:
+	s.history_enabled = r.flag()
+	for i: int in r.count():
+		if r.failed:
+			return
+		var item: RefundRecord = RefundRecord.new()
+		item.at = r.i64()
+		item.kind = r.text()
+		item.subject = r.text()
+		item.level = r.i32()
+		item.amounts = r.map_i64()
+		r.check(HistoryRules.GROUPS.has(item.kind))
+		s.history.append(item)
 
 
 static func _layouts(r: WireReader, s: IslandState) -> void:
