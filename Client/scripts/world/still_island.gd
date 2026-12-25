@@ -92,7 +92,9 @@ func _take() -> void:
 	_eye.global_transform = _camera.global_transform
 	_eye.make_current()
 	_shot.render_target_update_mode = SubViewport.UPDATE_ONCE
-	await RenderingServer.frame_post_draw
+	# Hai nhịp thì chắc chắn đã qua một lần vẽ. Không chờ frame_post_draw vì chạy không màn hình thì nó không bao giờ tới.
+	for i: int in 2:
+		await get_tree().process_frame
 
 
 func _wake() -> void:
