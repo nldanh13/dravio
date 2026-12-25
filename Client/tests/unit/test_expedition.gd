@@ -45,6 +45,17 @@ func test_the_job_follows_what_is_known() -> void:
 	check(not ExpeditionRules.is_waiting(state, NOW), "nothing is offered while the server keeps it closed")
 
 
+func test_another_site_of_the_same_kind() -> void:
+	var state: IslandState = _state()
+	state.account.hq_level = 5
+	check(ExpeditionRules.site_for("food", state, NOW) == null, "unknown places are not promised")
+	for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
+		state.world.discovered[poi.id] = true
+	equal(ExpeditionRules.site_for("food", state, NOW).id, "POI_001")
+	var other: WorldCatalog.Poi = ExpeditionRules.site_for("food", state, NOW, "POI_001")
+	check(other == null or other.resource == "food" and other.id != "POI_001", "never the same place")
+
+
 func test_far_sites_need_prospecting() -> void:
 	var state: IslandState = _state()
 	state.account.hq_level = 10

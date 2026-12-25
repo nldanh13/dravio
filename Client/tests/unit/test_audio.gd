@@ -6,7 +6,7 @@ const Audio: GDScript = preload("res://scripts/core/audio_manager.gd")
 func test_every_cue_and_track_has_a_file() -> void:
 	for cue_name: String in AudioManager.Cue:
 		check(ResourceLoader.exists("res://assets/audio/sfx/%s.ogg" % cue_name.to_lower()), "missing " + cue_name)
-	for track: String in ["island_day", "island_night", "battle", "sea"]:
+	for track: String in ["island_day", "island_night", "explore", "battle", "sea", "storm"]:
 		check(ResourceLoader.exists("res://assets/audio/music/%s.ogg" % track), "missing " + track)
 
 
@@ -35,10 +35,10 @@ func test_one_tap_makes_one_sound() -> void:
 
 
 func test_island_track_follows_the_clock() -> void:
-	for hour: int in [6, 12, 17]:
-		equal(Audio.island_track(hour), "island_day", str(hour))
-	for hour: int in [18, 23, 0, 5]:
-		equal(Audio.island_track(hour), "island_night", str(hour))
+	for minute: int in [0, 60, 84, 110, 119]:
+		equal(Audio.island_track(minute * 60), "island_day", str(minute))
+	for minute: int in [85, 109, 120 + 90]:
+		equal(Audio.island_track(minute * 60), "island_night", str(minute))
 
 
 func test_receipts_become_cues() -> void:
@@ -81,3 +81,13 @@ func test_battle_events_become_cues() -> void:
 	event = BattleState.Event.new()
 	event.skill_id = BattleReplay.DODGE
 	equal(Audio.battle_cue(event), -1, "dodged")
+
+
+func test_map_screens_have_their_own_music() -> void:
+	var before: String = AudioManager.current_track()
+	AudioManager.play_battle()
+	AudioManager.follow_screens()
+	equal(AudioManager.current_track(), "battle", "a battle keeps its music while screens change")
+	AudioManager.play_island()
+	check(AudioManager.current_track().begins_with("island_"), "no map is open")
+	AudioManager.play_music(before)

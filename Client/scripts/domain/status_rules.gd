@@ -48,6 +48,22 @@ static func reactions(team: Array[DragonState]) -> Array[Dictionary]:
 	return out
 
 
+## Ô nào nối với ô nào để ra phản ứng: x là con gây trạng thái, y là con đánh trúng sau đó.
+## Có nhiều cặp thì lấy cặp đứng gần nhau nhất. [param team] theo thứ tự ô, null là ô trống.
+static func link(row: Dictionary, team: Array[DragonState]) -> Vector2i:
+	var best: Vector2i = Vector2i(-1, -1)
+	var first: String = source(str(row["status"]))
+	for from: int in team.size():
+		if team[from] == null or team[from].element != first:
+			continue
+		for to: int in team.size():
+			if team[to] == null or team[to].element != str(row["element"]):
+				continue
+			if best.x < 0 or absi(to - from) < absi(best.y - best.x):
+				best = Vector2i(from, to)
+	return best
+
+
 ## Nguyên tố gây ra trạng thái này.
 static func source(status: String) -> String:
 	for row: Dictionary in Catalog.p1().battle_statuses:
@@ -88,6 +104,22 @@ static func played(battle: BattleState) -> Dictionary[String, int]:
 		if event.skill_id.begins_with("REA_") and battle.team.has(event.actor):
 			out[event.skill_id] = out.get(event.skill_id, 0) + 1
 	return out
+
+
+## Những con đã tạo phản ứng này, theo thứ tự ra đòn.
+static func triggers(battle: BattleState, id: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for event: BattleState.Event in battle.events:
+		if event.skill_id == id and battle.team.has(event.actor) and not out.has(event.actor):
+			out.append(event.actor)
+	return out
+
+
+static func reaction(id: String) -> Dictionary:
+	for row: Dictionary in Catalog.p1().battle_reactions:
+		if row["id"] == id:
+			return row
+	return {}
 
 
 static func _has(team: Array[DragonState], element: String) -> bool:

@@ -6,7 +6,7 @@ extends Node
 enum Cue {
 	TAP, PRIMARY, PANEL_CLOSE, PANEL_OPEN, DENIED,
 	CHIRP, HIT, SHIELD, HEAL, SKILL, DOWN,
-	FEED, BUILD_START, EGG_START, BATTLE_START, HARVEST, BUILD_DONE, LEVEL_UP, HATCH, LOSS, WIN,
+	FEED, BUILD_START, EGG_START, BATTLE_START, HARVEST, RESEARCH_START, BUILD_DONE, RESEARCH_DONE, LEVEL_UP, HATCH, HATCH_RARE, EVOLVE, REACTION, LOSS, WIN,
 }
 
 const VOICES: int = 8
@@ -16,14 +16,16 @@ const UI_GAP_MS: int = 50
 const GAMEPLAY_GAP_MS: int = 150
 const CROSSFADE_SECONDS: float = 1.2
 const SILENT_DB: float = -60.0
-const NIGHT_FROM: int = 18
-const NIGHT_TO: int = 6
+## Các màn nghe nhạc ra khơi.
+const MAP_SCREENS: Array[String] = ["world", "expedition"]
 ## Cue đi kèm rung: thời lượng mili giây và độ mạnh.
 const VIBRATIONS: Dictionary[Cue, Vector2] = {
 	Cue.HARVEST: Vector2(12, 0.3),
 	Cue.BUILD_DONE: Vector2(25, 0.5),
 	Cue.LEVEL_UP: Vector2(25, 0.5),
 	Cue.HATCH: Vector2(40, 0.7),
+	Cue.HATCH_RARE: Vector2(60, 0.9),
+	Cue.EVOLVE: Vector2(60, 0.9),
 }
 
 ## Rồng càng lớn tuổi và to thì giọng càng trầm.
@@ -44,9 +46,13 @@ var _dragon_voices: Dictionary[String, AudioStream] = {}
 var _chirp: AudioStream
 var _chirp_pitch: float = 1.0
 var _track: String = ""
+## Tiếng nền quanh đảo: sóng biển, hoặc gió khi bão tới.
+var _ambience: String = "sea"
 var _fade: Tween
 var _clock: Timer = Timer.new()
 var _building: Dictionary[String, int] = {}
+## Số nghiên cứu đang chạy ở lần đồng bộ trước, -1 là chưa biết.
+var _studying: int = -1
 
 
 func _ready() -> void:
@@ -72,6 +78,7 @@ func _ready() -> void:
 	_clock.timeout.connect(play_island)
 	add_child(_clock)
 	Settings.changed.connect(_apply_volume)
+	Router.changed.connect(follow_screens)
 	Session.state_changed.connect(_on_state)
 	Session.receipt_received.connect(_on_receipt)
 	Session.command_rejected.connect(_on_rejected)
@@ -187,13 +194,36 @@ func _take(cue: Cue) -> int:
 
 # ── Nhạc nền ────────────────────────────────────────────────────────────────
 
-## Nhạc đảo theo giờ trên máy, kèm tiếng biển. Tự đổi bản khi trời tối hoặc sáng.
+## Nhạc đảo theo trời trên đảo, hoặc nhạc ra khơi khi đang xem quần đảo, kèm tiếng nền. Tự đổi bản khi trời tối hoặc sáng.
 func play_island() -> void:
-	play_music(island_track(Time.get_time_dict_from_system()["hour"] as int))
+	var afar: bool = MAP_SCREENS.any(Router.is_open)
+	play_music("explore" if afar else island_track(Session.server_now()))
 	_clock.start()
 	if not _sea.playing:
-		_sea.stream = _music_stream("sea")
+		_sea.stream = _music_stream(_ambience)
 		_sea.play()
+
+
+## Mở hoặc rời bản đồ quần đảo thì đổi bản; đang trong trận thì để yên nhạc trận.
+func follow_screens() -> void:
+	if not _track.is_empty() and _track != "battle":
+		play_island()
+
+
+func set_storm(raging: bool) -> void:
+	var wanted: String = "storm" if raging else "sea"
+	if wanted == _ambience:
+		return
+	_ambience = wanted
+	if not _sea.playing:
+		return
+	var turn: Tween = create_tween()
+	turn.tween_property(_sea, "volume_linear", 0.0, CROSSFADE_SECONDS / 2)
+	turn.tween_callback(func() -> void:
+		if _sea.playing:
+			_sea.stream = _music_stream(_ambience)
+			_sea.play())
+	turn.tween_property(_sea, "volume_linear", 1.0, CROSSFADE_SECONDS / 2)
 
 
 ## Nhạc trận: tắt tiếng biển và ngừng đổi theo giờ. Xong trận gọi [method play_island].
@@ -203,8 +233,9 @@ func play_battle() -> void:
 	play_music("battle")
 
 
-static func island_track(hour: int) -> String:
-	return "island_night" if hour >= NIGHT_FROM or hour < NIGHT_TO else "island_day"
+## Nhạc đêm khi trời trên đảo tối (D22.05).
+static func island_track(now: int) -> String:
+	return "island_night" if MoodRules.is_night(now) else "island_day"
 
 
 ## Chuyển bản êm; gọi lại cùng tên thì không phát lại từ đầu.
@@ -307,6 +338,10 @@ func _on_state(state: IslandState) -> void:
 	if any_finished(_building, state):
 		play(Cue.BUILD_DONE)
 	_building = construction_targets(state)
+	var studying: int = ResearchRules.slots(state).filter(func(slot: ResearchState.Slot) -> bool: return not slot.is_idle()).size()
+	if _studying >= 0 and studying > _studying:
+		play(Cue.RESEARCH_START)
+	_studying = studying
 
 
 static func construction_targets(state: IslandState) -> Dictionary[String, int]:

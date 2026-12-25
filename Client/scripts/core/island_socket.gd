@@ -6,6 +6,8 @@ extends Node
 signal replied(reply: IslandReply)
 signal pushed(reply: IslandReply)
 signal closed
+## Đã xong thêm một bước mở kênh: có chỗ, rồi vào được phòng.
+signal advanced(phase: Phase)
 
 const ROOM: String = "island_p1"
 const JOIN: int = 10
@@ -131,6 +133,7 @@ func _on_seat(result: int, status: int, _headers: PackedStringArray, body: Packe
 	_socket.max_queued_packets = 256
 	var address: String = "%s/%s/%s?sessionId=%s" % [_origin().replace("http", "ws"), process_id, room_id, session_id]
 	_phase = Phase.CONNECTING
+	advanced.emit(_phase)
 	if _socket.connect_to_url(address) != OK:
 		_fail("DISCONNECTED")
 
@@ -186,6 +189,7 @@ func _receive(packet: PackedByteArray) -> void:
 			return
 		_socket.send(PackedByteArray([JOIN]))
 		_phase = Phase.OPEN
+		advanced.emit(_phase)
 		_preferred = (_preferred + _attempt) % _config.origins.size()
 		_attempt = 0
 		_idle_ms = Time.get_ticks_msec() + int(IDLE_SECONDS * 1000.0)

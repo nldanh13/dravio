@@ -2,6 +2,9 @@ class_name PvePrepScreen
 extends GameWindow
 ## Chuẩn bị đội (S41). Bản nháp đội hình nằm ở đây; chỉ trận được máy chủ nhận mới lưu đội.
 
+## Khoảng giữa hai hàng khi có dải phản ứng chạy qua.
+const LINK_GAP: int = 40
+
 static var _requested: String = ""
 
 var _stage: PveCatalog.Stage
@@ -17,6 +20,11 @@ var _trial: String = ""
 var _tried: String = ""
 ## Mở bảng trạng thái và phản ứng của đội đang xếp.
 var _marks: Button
+## Ô của đội trên sân, theo số ô.
+var _slots: Array[Control] = [null, null, null, null, null]
+## Phản ứng đội đã có ở lần vẽ trước; cái nào chưa có trong này là vừa mở ra.
+var _known: PackedStringArray = []
+var _drawn: bool = false
 
 
 static func open_for(stage_id: String) -> void:
@@ -128,8 +136,11 @@ static func _mark_line(elements: Array[String], title: String, effect: String, a
 func _field(state: IslandState, now: int) -> Control:
 	var line: HBoxContainer = UiKit.row(14)
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
-	line.add_child(_rank("ui.prep.back", [3, 4], state, now))
-	line.add_child(_rank("ui.prep.front", [0, 1, 2], state, now))
+	var ranks: HBoxContainer = UiKit.row(LINK_GAP if StatusRules.is_open(state) else 14)
+	var back: Control = _rank("ui.prep.back", [3, 4], state, now)
+	ranks.add_child(back)
+	ranks.add_child(_rank("ui.prep.front", [0, 1, 2], state, now))
+	line.add_child(ranks)
 	line.add_child(UiKit.spacer())
 	var foes: VBoxContainer = UiKit.column(6)
 	foes.add_child(UiKit.label(I18n.t("ui.prep.enemies"), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER))
@@ -143,9 +154,20 @@ func _field(state: IslandState, now: int) -> Control:
 	var layout: VBoxContainer = UiKit.column(8)
 	line.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(line)
-	if MasteryRules.is_open(state):
-		_synergies(layout, state)
 	var panel: PanelContainer = UiKit.panel("CardPanel", layout)
+	# Chữ lớn mà thêm một hàng dưới sân thì nút Bắt đầu trận bị đẩy ra ngoài màn, nên xếp gọn dưới hàng sau.
+	var perks: Container = UiKit.row(8)
+	if Settings.is_large_text():
+		perks = GridContainer.new()
+		perks.columns = 2
+	if StatusRules.is_open(state):
+		panel.add_child(_link(perks))
+	if MasteryRules.is_open(state):
+		_synergies(perks, state)
+	if perks.get_child_count() > 0:
+		(back if Settings.is_large_text() else layout).add_child(perks)
+	else:
+		perks.free()
 	# Nền cùng màu đất của vùng sắp đánh.
 	var soil: Color = BattleArena.ground_color(_stage.environment)
 	var ground: StyleBoxFlat = StyleBoxFlat.new()
@@ -160,8 +182,46 @@ func _field(state: IslandState, now: int) -> Control:
 	return panel
 
 
+## Dải nối những ô có thể phản ứng với nhau, và tên của chúng ở hàng dưới sân. Hiện tối đa hai, còn lại xem ở nút trên cùng.
+func _link(perks: Container) -> ReactionLinks:
+	var team: Array[DragonState] = []
+	for id: String in _lineup:
+		team.append(Session.state.dragon(id) if not id.is_empty() else null)
+	var rows: Array[Dictionary] = StatusRules.reactions(_team())
+	var layer: ReactionLinks = ReactionLinks.new()
+	var ids: PackedStringArray = []
+	var fresh: bool = false
+	for row: Dictionary in rows:
+		ids.append(str(row["id"]))
+	# Cái vừa mở ra được ưu tiên hiện.
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return not _known.has(str(a["id"])) and _known.has(str(b["id"])))
+	for row: Dictionary in rows.slice(0, 2):
+		var pair: Vector2i = StatusRules.link(row, team)
+		var link: ReactionLinks.Link = ReactionLinks.Link.new()
+		link.from = _slots[pair.x]
+		link.to = _slots[pair.y]
+		link.colors = [Palette.ELEMENTS[team[pair.x].element], Palette.ELEMENTS[team[pair.y].element]]
+		link.fresh = _drawn and not _known.has(str(row["id"]))
+		fresh = fresh or link.fresh
+		layer.links.append(link)
+		# Chữ lớn thì hàng này đẩy nút Bắt đầu trận ra ngoài; tên phản ứng vẫn có ở nút trên cùng.
+		if Settings.is_large_text():
+			continue
+		for element: String in [team[pair.x].element, team[pair.y].element] as Array[String]:
+			perks.add_child(UiKit.image(Art.element(element), 28))
+		var maybe: String = I18n.t("ui.prep.reaction.maybe") + ": " if perks.get_child_count() == 2 else ""
+		var text: Label = UiKit.trimmed(UiKit.label(maybe + StatusRules.title(str(row["id"])), "SceneLabel"))
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		perks.add_child(text)
+	if fresh:
+		AudioManager.play(AudioManager.Cue.REACTION)
+	_known = ids
+	_drawn = true
+	return layer
+
+
 ## Đội có nhiều rồng cùng nguyên tố được cộng gì, ngay dưới sân để thấy khi đổi đội.
-func _synergies(column: VBoxContainer, state: IslandState) -> void:
+func _synergies(line: Container, state: IslandState) -> void:
 	var team: Array[DragonState] = []
 	for id: String in _lineup:
 		if not id.is_empty():
@@ -169,15 +229,17 @@ func _synergies(column: VBoxContainer, state: IslandState) -> void:
 	var groups: Array[MasteryRules.Synergy] = MasteryRules.synergies(team)
 	if groups.is_empty():
 		return
-	# Một hàng duy nhất: hai nhóm thì nói ngắn, để ba ô hàng trước vẫn đủ chỗ.
-	var line: HBoxContainer = UiKit.row(8)
+	# Một hàng duy nhất: có từ hai thứ thì nói ngắn, để ba ô hàng trước vẫn đủ chỗ.
+	var brief: bool = groups.size() > 1 or line.get_child_count() > 0
 	for group: MasteryRules.Synergy in groups:
 		line.add_child(UiKit.image(Art.element(group.element), 28))
-		var key: String = "ui.mastery.synergy" if groups.size() == 1 else "ui.mastery.synergy_short"
-		var text: Label = UiKit.trimmed(UiKit.label(I18n.t(key, {"count": str(group.count), "n": str(group.percent)}), "SceneLabel"))
+		var key: String = "ui.mastery.synergy" if not brief else "ui.mastery.synergy_short"
+		var words: String = "+%d%%" % group.percent if Settings.is_large_text() else I18n.t(key, {"count": str(group.count), "n": str(group.percent)})
+		var text: Label = UiKit.label(words, "SceneLabel")
+		if not Settings.is_large_text():
+			UiKit.trimmed(text)
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(text)
-	column.add_child(line)
 
 
 func _rank(title: String, slots: Array[int], state: IslandState, now: int) -> Control:
@@ -187,7 +249,8 @@ func _rank(title: String, slots: Array[int], state: IslandState, now: int) -> Co
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
 	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for slot: int in slots:
-		stack.add_child(_slot(slot, state.dragon(_lineup[slot]) if not _lineup[slot].is_empty() else null, now))
+		_slots[slot] = _slot(slot, state.dragon(_lineup[slot]) if not _lineup[slot].is_empty() else null, now)
+		stack.add_child(_slots[slot])
 	column.add_child(stack)
 	return column
 

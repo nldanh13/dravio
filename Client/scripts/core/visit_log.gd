@@ -60,3 +60,9 @@ static func read(uid: String) -> VisitLog:
 			item.end_at = parts[3].to_int()
 			visit.work.append(item)
 	return visit
+
+
+## Mã người chơi của lần mở đảo gần nhất trên máy này, rỗng nếu chưa từng vào.
+static func last_uid() -> String:
+	var file: ConfigFile = ConfigFile.new()
+	return str(file.get_value("visit", "uid", "")) if file.load(PATH) == OK else ""

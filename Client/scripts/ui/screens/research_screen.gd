@@ -258,8 +258,11 @@ func _detail(side: VBoxContainer, state: IslandState, tech: ResearchCatalog.Tech
 		side.add_child(UiKit.centred(plan.block if not plan.block.is_empty() else BuildRules.missing_text(level.cost, state), "ErrorLabel"))
 	elif plan.queue:
 		side.add_child(UiKit.centred(I18n.t("ui.research.queue_note"), "SoftLabel"))
+	if plan.block.is_empty() and not payable:
+		side.add_child(ShortageView.button(level.cost, self))
+		return
 	var act: Button = UiKit.button(I18n.t("ui.research.queue" if plan.queue else "ui.research.open"), _go.bind(tech), "PrimaryButton")
-	act.disabled = not plan.block.is_empty() or not payable
+	act.disabled = not plan.block.is_empty()
 	side.add_child(act)
 
 

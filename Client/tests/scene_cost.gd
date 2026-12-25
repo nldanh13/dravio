@@ -16,6 +16,7 @@ func _ready() -> void:
 	Session.state = state
 	Settings.reduced_motion = true
 	Settings.quality = "low"
+	DayLight.fixed = 0
 	var island: IslandScene = (load("res://scenes/IslandScene.tscn") as PackedScene).instantiate()
 	add_child(island)
 	await get_tree().create_timer(1.5).timeout
@@ -24,6 +25,15 @@ func _ready() -> void:
 	for far: float in [28.0, 52.0, 110.0, 400.0] as Array[float]:
 		island._camera.focus_on(Vector3(32, 0, -32), far)
 		await _count("zoom %d" % roundi(island._camera.distance()), true)
+	island._camera.focus_on(Vector3(32, 0, -32), 52.0)
+	for minute: int in [80, 95, 115] as Array[int]:
+		DayLight.fixed = minute * 60
+		island._light.refresh()
+		await _count("minute %d" % minute, true)
+	island._camera.focus_on(Vector3(32, 0, -32), 400.0)
+	DayLight.fixed = 95 * 60
+	island._light.refresh()
+	await _count("night far", true)
 	for group: Array in [["dragons", island._dragons.values()], ["wild", [island._wild]], ["buildings", island._buildings.values()], ["decor", [island._decor]], ["terrain", [island._terrain]]] as Array[Array]:
 		for node: Node3D in group[1] as Array:
 			node.hide()

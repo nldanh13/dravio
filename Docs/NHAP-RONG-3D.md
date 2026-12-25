@@ -88,6 +88,18 @@ Godot in đường dẫn tới thư mục `Client/.godot/dragon-arena-…` chứ
 
 Ở nửa sân bên trái, `brighter` đếm điểm ảnh sáng thêm ít nhất 2 mức trên một kênh RGB 8 bit. `max` là mức tăng lớn nhất. `noise` đếm điểm khác nhau giữa hai lần tắt viền liên tiếp. Bài thử báo lỗi nếu không thấy sáng thêm hoặc có nhiễu. Vẫn cần xem hình để duyệt độ nổi trên nền cỏ và kiểm tra riêng trên Android.
 
+### Xem chuyển động trong Blender trước khi thay model
+
+Trong dự án đã nhập tài nguyên, có thể thử ngay bằng mẫu Rồng Mộc.
+
+```sh
+godot --headless --path Client -s res://tools/preview_dragon.gd -- res://assets/models/raw/DRG_001.glb
+```
+
+Để thử bản mới, thay đối số cuối bằng đường dẫn tuyệt đối tới `DRG_XXX.glb` vẽ tay **đã gắn xương**, nằm ngoài `Client/`. Lệnh dùng bộ kiểm tra của trình nhập và thư viện clip của họ, kể cả các clip thay thế hợp lệ trong GLB đại diện. Mỗi lần chạy tạo một thư mục mới trong `Client/.godot/`. Mở đường dẫn in sau chữ `GLB` trong Blender bằng File → Import → glTF 2.0.
+
+Bản `_motion.glb` chỉ hiện LOD0, nhúng ảnh màu, ảnh phát sáng nếu có và bảy chuyển động. Công cụ giữ nguyên độ cao trong clip để thấy lỗi xuyên sàn. Không dùng tệp này thay GLB nguồn nhiều LOD. Vẫn cần xem vật liệu vẽ tay, mí mắt, vị trí điểm hiệu ứng và va chạm trong game. Lệnh không ghi cảnh `.scn` hay sửa thư viện dùng chung.
+
 ## 6. Đưa vào repo
 
 - Commit `.glb`, các ảnh và tệp `.import` sinh ra cạnh nó trong thư mục nguồn, cùng `DRG_xxx.scn` và `clips_*.res` vừa đổi. `.glb` nằm trong Git LFS và không vào bản cài.
