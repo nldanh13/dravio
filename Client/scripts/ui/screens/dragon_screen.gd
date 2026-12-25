@@ -476,10 +476,9 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 	if not looks.is_empty():
 		var look: VBoxContainer = UiKit.column(8)
 		look.add_child(UiKit.label(I18n.t("ui.gene.looks"), "HeadingLabel"))
-		var grid: GridContainer = _pairs()
+		# Mỗi dòng một gen: tên màu và kiểu dáng dài, chia hai cột thì tên gen bị cắt.
 		for gene: String in looks:
-			grid.add_child(_gene_fact(GeneRules.name_of(gene), GeneRules.look_text(dragon, gene)))
-		look.add_child(grid)
+			look.add_child(_gene_fact(GeneRules.name_of(gene), GeneRules.look_text(dragon, gene)))
 		content.add_child(UiKit.panel("CardPanel", look))
 
 	var family: VBoxContainer = UiKit.column(8)
@@ -488,6 +487,9 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(caption)
 	family.add_child(head)
+	# Dòng cổ của họ rồng và câu khắc trên di tích (LORE §3); chỉ là chuyện kể, không cộng gì.
+	var line_id: String = Catalog.p1().species(dragon.species_id).family
+	family.add_child(UiKit.paragraph(I18n.t("ui.line.quote", {"name": I18n.t("ui.line.name." + line_id), "words": I18n.t("ui.line.words." + line_id)}), "SoftLabel"))
 	var parents: PackedStringArray = Lineage.known_parents(state, dragon.id)
 	if parents.is_empty():
 		family.add_child(UiKit.label(I18n.t("ui.godot.no_parents"), "SoftLabel"))

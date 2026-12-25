@@ -16,6 +16,7 @@
 ## 25/12/2026 · Rồng tỏ ý đói, vui
 
 - Rồng rảnh mà đang đói thì ngó về nông trại giậm chân đòi ăn, nhìn gần thì quay ra xin thẳng người chơi; vừa được cho ăn thì thỉnh thoảng nhảy mừng trong hai phút (IMP §9, AN12 §5).
+- Hồ sơ rồng, tab Gen, mục gia đình: thêm tên dòng cổ của họ rồng và câu khắc trên di tích (LORE §3). Chỉ là chuyện kể, không cộng chỉ số.
 
 ## 25/12/2026 · Cảnh tiến hóa
 
