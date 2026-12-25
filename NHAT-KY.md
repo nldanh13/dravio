@@ -13,6 +13,26 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Câu báo lỗi chỉ luôn chỗ để gỡ
+
+- Lệnh bị từ chối thì dòng báo có kèm nút mở đúng màn: hết ô ấp hoặc đầy kho trứng thì mở Ấp trứng, hết thợ thì mở Hàng chờ xây, cần nâng Nhà chính thì mở Tiến trình, rồng mệt hoặc đàn đầy thì mở danh sách rồng, màn chưa mở thì mở PvE. Đang vẽ đường hoặc sửa bố cục thì không hiện nút, vì rời đi là mất phần đang làm. Lỗi nào có nhiều chỗ để gỡ thì vẫn chỉ báo chữ.
+
+## 25/12/2026 · Chạm nút khóa thì nút biết trả lời
+
+- Chạm một nút đang khóa thì nút lắc ngang kèm tiếng từ chối, và câu lý do màu đỏ gần đó nảy lên. Trước đây chạm vào không có gì xảy ra. Vuốt để cuộn ngang qua nút khóa thì không lắc. Bật Giảm chuyển động thì chỉ còn tiếng.
+- Màn chuẩn bị trận: câu báo lỗi dài đứng riêng một dòng trên hàng nút. Trước đây nó bị ép vào khe hẹp, xuống bảy tám dòng làm cả cửa sổ thu nhỏ.
+
+## 25/12/2026 · Có danh hiệu mới thì thấy ngay
+
+- Ảnh thủ lĩnh trên đảo có chấm khi có danh hiệu chưa xem. Trong hồ sơ, tab Danh hiệu ghi số danh hiệu mới và ô của nó có nhãn Mới. Xem rồi thì hết dấu.
+- Nút Túi và nút Xây cũng có chấm khi có món đồ hoặc công trình mới. Mở màn đó ra là hết chấm.
+- Trang Danh hiệu cho thấy danh hiệu kế tiếp của từng thành tựu, cần gì và đã được tới đâu. Chạm vào thì sang trang Thành tựu.
+- Cách xếp đàn rồng và túi đồ được nhớ trên máy cho lần mở game sau.
+
+## 25/12/2026 · Lai rồng, học kỹ năng, xem gen: thiếu gì thì biết kiếm ở đâu
+
+- Cặp rồng đã hợp mà thiếu thức ăn hoặc vàng, rồng nhờ thầy dạy mà thiếu vàng, kỹ năng muốn nâng mà thiếu sách, gen muốn phân tích mà thiếu thức ăn: nút mờ nay đổi thành nút mở bảng thiếu bao nhiêu và kiếm ở đâu.
+
 ## 25/12/2026 · Đổi mạng giữa chừng vào lại đảo nhanh hơn
 
 - Học viện trên màn 4:3: tên nghiên cứu xếp kế tiếp nằm dưới việc đang chạy nên không còn bị cắt.
