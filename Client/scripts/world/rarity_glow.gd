@@ -20,17 +20,29 @@ var _model: DragonModel
 
 ## Thêm ánh sáng vào [param model]; bậc thường thì để nguyên.
 static func dress(model: DragonModel, dragon: DragonState) -> void:
-	if not LIGHT.has(dragon.rarity):
+	# Mặt nạ do họa sĩ khoanh sẵn. Loài Common cũng có thể sinh cá thể hiếm.
+	var body: MeshInstance3D = model.find_child("Body", true, false)
+	var skin: ShaderMaterial = body.material_override as ShaderMaterial
+	var painted := skin != null and skin.shader == preload("res://assets/shaders/dragon_hand_painted.gdshader")
+	var rim := LIGHT.has(dragon.rarity)
+	if painted:
+		var mask := skin.get_shader_parameter(&"emission_tex") as Texture2D
+		var accent := mask != null and (rim or dragon.rarity in ["Uncommon", "Rare"])
+		if accent or rim:
+			# Không lan ánh sáng sang các cá thể dùng chung vật liệu.
+			skin = skin.duplicate()
+			if accent:
+				skin.set_shader_parameter(&"emission_strength", 0.35)
+			body.material_override = skin
+	if not rim:
 		return
 	var glow: RarityGlow = RarityGlow.new()
 	glow._rarity = dragon.rarity
 	glow._element = dragon.element
 	glow._model = model
-	var body: MeshInstance3D = model.find_child("Body", true, false)
-	var skin: ShaderMaterial = body.material_override as ShaderMaterial
 	if skin == null:
 		skin = GeneLook.skin_of(body)
-		body.material_override = skin
+	body.material_override = skin
 	skin.set_shader_parameter(&"rarity_light", LIGHT[dragon.rarity])
 	skin.set_shader_parameter(&"rarity_rim", RIM)
 	model.add_child(glow)

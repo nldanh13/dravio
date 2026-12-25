@@ -2,6 +2,7 @@ extends TestCase
 
 const BUILDING_TRIANGLES: int = 3000
 const DRAGON_TRIANGLES: int = 4500
+const DragonImport := preload("res://tools/import_dragon.gd")
 
 
 func test_every_building_has_a_model_within_budget() -> void:
@@ -70,8 +71,18 @@ func test_known_look_genes_show_on_every_species() -> void:
 		var bones: Skeleton3D = dressed.find_child("Skeleton", true, false)
 		check(bones.find_bone("horns") >= 0 and bones.find_bone("tip") >= 0, species.id + " has no horns or tail tip to stretch")
 		check(bones.get_bone_pose_scale(bones.find_bone("horns")).y > 1.1, species.id + " horns")
-		check((bones.get_node("Body") as MeshInstance3D).material_override is ShaderMaterial, species.id + " skin")
-		check((plain.find_child("Body", true, false) as MeshInstance3D).material_override is StandardMaterial3D, species.id + " stays plain")
+		var skin: ShaderMaterial = (bones.get_node("Body") as MeshInstance3D).material_override as ShaderMaterial
+		var original: MeshInstance3D = plain.find_child("Body", true, false)
+		check(skin != null, species.id + " skin")
+		if original.has_meta("hand_painted"):
+			check(skin != null and skin.shader == GeneLook.PAINTED, species.id + " genes use painted colours")
+			equal(original.material_override, original.get_meta("hand_painted"), species.id + " keeps its paint")
+		else:
+			if DragonModel.PILOTS.has(species.id):
+				var painted := original.material_override as ShaderMaterial
+				check(painted != null and painted.get_shader_parameter("vertex_paint") == true, species.id + " uses the original vertex colours")
+			else:
+				check(original.material_override is StandardMaterial3D, species.id + " stays plain")
 		equal(dressed.height, plain.height, "size stays")
 		plain.free()
 		dressed.free()
@@ -81,8 +92,424 @@ func test_only_different_looks_change_the_dragon() -> void:
 	equal(GeneLook.key({"base_color": "palette_a", "horn": "standard", "horn:2": "variant", "hp": "7", "atk~": "2-6"}), "", "nothing to draw")
 	check(GeneLook.key({"base_color": "palette_b"}) != GeneLook.key({"base_color": "palette_a+palette_b"}), "both colours are another look")
 	var horned: DragonModel = DragonModel.new("DRG_001", DragonState.Age.ADULT, "", {"horn": "variant"})
-	check((horned.find_child("Body", true, false) as MeshInstance3D).material_override is StandardMaterial3D, "longer horns need no other skin")
+	var body: MeshInstance3D = horned.find_child("Body", true, false)
+	equal(body.material_override, body.get_meta("hand_painted"), "longer horns need no other skin")
 	horned.free()
+
+
+func test_wood_paint_and_head_fit_each_age() -> void:
+	for age: int in 3:
+		var model := DragonModel.new("DRG_001", age as DragonState.Age)
+		var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
+		var body: MeshInstance3D = skeleton.get_node("Body")
+		var paint := body.material_override as ShaderMaterial
+		check(is_zero_approx(body.mesh.get_aabb().position.y), "Rest pose should touch the ground")
+		var head: int = skeleton.find_bone("head")
+		check(head >= 0 and skeleton.get_bone_pose_scale(head).is_equal_approx(Vector3.ONE * DragonModel.AGE_HEAD[age]), "Head scale at age %d" % age)
+		var mouth: Marker3D = skeleton.get_node("sk_mouth/sk_mouth")
+		var tip := skeleton.get_bone_global_pose(head) * mouth.position
+		var scale_z := (skeleton.get_parent() as Node3D).scale.z
+		check(model.reach >= tip.z * scale_z, "Room for the scaled snout at age %d" % age)
+		if age == DragonState.Age.ADULT:
+			check(is_equal_approx(model.reach, body.mesh.get_aabb().end.z * scale_z), "Keep adult reach")
+		check(paint != null and paint.shader == preload("res://assets/shaders/dragon_hand_painted.gdshader"), "Missing hand-painted shader")
+		if paint != null:
+			var texture := paint.get_shader_parameter(&"albedo_tex") as Texture2D
+			check(texture != null and texture.get_size() == Vector2(1024, 1024), "Wood albedo atlas")
+		model.free()
+
+
+## Ba mức chi tiết dùng chung mảng đỉnh. Chỉ đo những đỉnh mà từng mức thật sự vẽ.
+func test_wood_each_paw_touches_ground_at_every_lod() -> void:
+	var model := DragonModel.new("DRG_001")
+	var skeleton := model.find_child("Skeleton", true, false) as Skeleton3D
+	var body := skeleton.get_node("Body") as MeshInstance3D
+	var arrays := body.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var levels := _wood_levels(body.mesh)
+	equal(levels.size(), 3, "Wood has three levels of detail")
+	for level: int in levels.size():
+		var indices := levels[level]
+		var soles := {"leg_fl_lower": {}, "leg_fr_lower": {}, "leg_hl_lower": {}, "leg_hr_lower": {}}
+		var lowest := INF
+		for i: int in indices:
+			lowest = minf(lowest, vertices[i].y)
+			if absf(vertices[i].y) > 0.001:
+				continue
+			for slot: int in range(4 * i, 4 * i + 4):
+				if weights[slot] > 0.99:
+					var joint := skeleton.get_bone_name(body.skin.get_bind_bone(bones[slot]))
+					if soles.has(joint):
+						soles[joint][vertices[i]] = true
+		check(lowest >= -0.001, "LOD%d below the ground: %.5f" % [level, lowest])
+		for foot: String in soles:
+			var points: int = soles[foot].size()
+			check(points >= 3, "LOD%d %s has %d sole points" % [level, foot, points])
+	model.free()
+
+
+## Các tam giác lớn có thể bắc qua phần trống giữa hai đảo UV dù ba đỉnh đều có màu.
+func test_wood_simplified_faces_stay_on_the_painted_atlas() -> void:
+	var image := Image.new()
+	var error := image.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/models/raw/DRG_001_Wood_Albedo.png"))
+	equal(error, OK, "wood albedo")
+	if error != OK:
+		return
+	var model := DragonModel.new("DRG_001")
+	var body := model.find_child("Body", true, false) as MeshInstance3D
+	var uv: PackedVector2Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+	var levels := _wood_levels(body.mesh)
+	var size := Vector2(image.get_size())
+	for level: int in levels.size():
+		var indices := levels[level]
+		var gaps := 0
+		for start: int in range(0, indices.size(), 3):
+			var a := uv[indices[start]]
+			var b := uv[indices[start + 1]]
+			var c := uv[indices[start + 2]]
+			for u: int in 5:
+				for v: int in 5 - u:
+					var at := ((4 - u - v) * a + u * b + v * c) * 0.25
+					if image.get_pixelv(Vector2i(at * size)) == Color.BLACK:
+						gaps += 1
+		equal(gaps, 0, "unpainted UV samples at LOD%d" % level)
+	model.free()
+
+
+static func _wood_levels(mesh: Mesh) -> Array[PackedInt32Array]:
+	var surface := RenderingServer.mesh_get_surface(mesh.get_rid(), 0)
+	var levels: Array[PackedInt32Array] = [mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]]
+	var stride := 2 if int(surface.vertex_count) <= 65536 else 4
+	for lod: Dictionary in surface.lods:
+		var bytes: PackedByteArray = lod.index_data
+		var indices := PackedInt32Array()
+		for offset: int in range(0, bytes.size(), stride):
+			indices.append(bytes.decode_u16(offset) if stride == 2 else bytes.decode_u32(offset))
+		levels.append(indices)
+	return levels
+
+
+## Dáng nghỉ của lưới đúng ở y=0 chưa chắc các khung đang diễn cũng đúng.
+func test_wood_paws_touch_ground_during_stance_and_stride() -> void:
+	for age: int in 3:
+		var model := DragonModel.new("DRG_001", age as DragonState.Age)
+		Session.add_child(model)
+		var player := model._player
+		var skeleton := model.find_child("Skeleton", true, false) as Skeleton3D
+		var paws: Array[int] = []
+		for side: String in ["fl", "fr", "hl", "hr"]:
+			paws.append(skeleton.find_bone("leg_" + side + "_lower"))
+		for clip: String in ["idle", "idle_restless", "idle_lazy", "walk", "walk_young", "walk_tired", "eat", "work", "attack", "happy", "sleep", "sleep_left", "sleep_right", "defeat", "shy_turn", "play_pounce", "play_dodge"]:
+			player.play(clip, 0)
+			var low := INF
+			var high := -INF
+			var lifted := 0
+			for frame: int in roundi(player.current_animation_length * 30) + 1:
+				player.seek(frame / 30.0, true)
+				var contact := INF
+				for i: int in paws.size():
+					var bone := paws[i]
+					var pose := skeleton.get_bone_global_pose(bone)
+					var rest := skeleton.get_bone_global_rest(bone)
+					# Gót và đầu ngón trên mặt đế, không chỉ gốc xương ở mắt cá.
+					var heel := pose * Vector3(0, -rest.origin.y, -0.06)
+					var toe := pose * Vector3(0, -rest.origin.y, 0.18)
+					if minf(heel.y, toe.y) > 0.025:
+						lifted |= 1 << i
+					contact = minf(contact, minf(heel.y, toe.y))
+				low = minf(low, contact)
+				high = maxf(high, contact)
+			var label := "%s age %d" % [clip, age]
+			check(low >= -0.001, "%s sinks %.4f" % [label, low])
+			if clip.begins_with("walk") or clip.begins_with("idle"):
+				check(high <= 0.001, "%s floats %.4f" % [label, high])
+				equal(lifted, 15 if clip.begins_with("walk") else 0, label + " paws taking a step")
+			if clip == "happy":
+				check(high > 0.1, "keep the jump")
+		model.free()
+
+
+## Lúc hạ thân, kiểm tra cả bụng và đuôi bằng trọng số thật của lưới.
+func test_wood_belly_and_paws_clear_the_floor() -> void:
+	var model := DragonModel.new("DRG_001")
+	Session.add_child(model)
+	var skeleton := model.find_child("Skeleton", true, false) as Skeleton3D
+	var body := skeleton.get_node("Body") as MeshInstance3D
+	var arrays := body.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var samples := {"idle_lazy": 0.0, "walk": 17.0 / 30.0, "walk_tired": 0.6, "sleep": 0.0, "sleep_left": 1.0, "sleep_right": 1.0, "defeat": 1.2, "beg_food": 35.0 / 30.0, "stretch": 7.0 / 30.0}
+	for clip: String in samples:
+		model._player.play(clip, 0)
+		model._player.seek(samples[clip], true)
+		var transforms: Array[Transform3D] = []
+		for bind: int in body.skin.get_bind_count():
+			transforms.append(skeleton.get_bone_global_pose(body.skin.get_bind_bone(bind)) * body.skin.get_bind_pose(bind))
+		var lowest := INF
+		for i: int in vertices.size():
+			var y := 0.0
+			for j: int in range(i * 4, i * 4 + 4):
+				y += (transforms[bones[j]] * vertices[i]).y * weights[j]
+			lowest = minf(lowest, y)
+		if clip == "stretch":
+			check(lowest >= -0.001, "front heel dips while stretching: %.4f" % lowest)
+		else:
+			check(absf(lowest) <= 0.001, "%s lowest vertex %.4f" % [clip, lowest])
+	model.free()
+
+
+## Góc đùi và độ cao bàn chân được trộn riêng. Đo cả giữa lúc nằm xuống và đứng dậy.
+func test_wood_blends_keep_the_soles_near_the_floor() -> void:
+	var model := DragonModel.new("DRG_001")
+	Session.add_child(model)
+	var skeleton := model.find_child("Skeleton", true, false) as Skeleton3D
+	var player := model._player
+	for pose: String in ["sleep", "sleep_left", "sleep_right", "idle_lazy"]:
+		for waking: bool in [false, true]:
+			player.play(pose if waking else "idle", 0)
+			player.seek(0.8, true)
+			player.play("idle" if waking else pose)
+			var low := INF
+			for frame: int in 30:
+				player.advance(1.0 / 60.0)
+				for side: String in ["fl", "fr", "hl", "hr"]:
+					var bone := skeleton.find_bone("leg_" + side + "_lower")
+					var ankle := skeleton.get_bone_global_rest(bone).origin.y
+					var foot := skeleton.get_bone_global_pose(bone)
+					low = minf(low, (foot * Vector3(0, -ankle, -0.06)).y)
+					low = minf(low, (foot * Vector3(0, -ankle, 0.18)).y)
+			check(low >= -0.01, "%s waking=%s foot dips %.4f" % [pose, waking, low])
+	model.free()
+
+
+func test_wood_contacts_leave_siblings_and_artist_clips_alone() -> void:
+	var wood := DragonModel.new("DRG_001")
+	var baby := DragonModel.new("DRG_001", DragonState.Age.BABY)
+	var other := DragonModel.new("DRG_002")
+	var shared := load(DragonModel.FOLDER + "clips_forest.res") as AnimationLibrary
+	check(wood._player.get_animation(&"walk") == baby._player.get_animation(&"walk"), "reuse the fitted walk")
+	check(other._player.get_animation(&"walk") == shared.get_animation(&"walk"), "other species keep the original")
+	var path := ^"Skeleton:leg_fl_lower"
+	check(shared.get_animation(&"walk").find_track(path, Animation.TYPE_POSITION_3D) < 0, "no added keys in the shared library")
+	var artist := AnimationLibrary.new()
+	var original: Animation = shared.get_animation(&"defeat").duplicate()
+	original.set_meta("from_glb", "DRG_001")
+	artist.add_animation(&"defeat", original)
+	var fitted := DragonModel.WoodPaws.fit(wood.find_child("Skeleton", true, false), artist).get_animation(&"defeat")
+	var hips := original.find_track(^"Skeleton:pelvis", Animation.TYPE_POSITION_3D)
+	var leg := original.find_track(path, Animation.TYPE_ROTATION_3D)
+	equal(fitted.position_track_interpolate(hips, 1.0), original.position_track_interpolate(hips, 1.0), "artist hip height")
+	equal(fitted.rotation_track_interpolate(leg, 1.0), original.rotation_track_interpolate(leg, 1.0), "artist knee rotation")
+	wood.free()
+	baby.free()
+	other.free()
+
+
+func test_pilot_portraits_keep_ears_whiskers_and_crown() -> void:
+	var host := Portraits.new()
+	Session.add_child(host)
+	var frame := Rect2(Vector2.ZERO, host._shot.size).grow(-4.0)
+	for id: String in DragonModel.PILOTS:
+		for age: int in 3:
+			for long_horns: bool in [false, true]:
+				var genes: Dictionary[String, String] = {}
+				if long_horns:
+					genes["horn"] = "variant"
+				var model := DragonModel.new(id, age as DragonState.Age, "", genes)
+				model.still = true
+				host._shot.add_child(model)
+				host._frame(model)
+				var bounds := _projected_bounds(model, host._camera, true)
+				check(bounds.has_area() and frame.encloses(bounds), "%s cropped at age %d, long horns %s: %s" % [id, age, long_horns, bounds])
+				model.free()
+	host.free()
+
+
+func test_turning_on_the_profile_stage_keeps_wings_and_tail() -> void:
+	var previous := Settings.reduced_motion
+	Settings.reduced_motion = true
+	for id: String in DragonModel.PILOTS:
+		for age: int in 3:
+			var dragon := DragonState.new()
+			dragon.species_id = id
+			dragon.age = age as DragonState.Age
+			var stage := DragonStage.new(dragon, "")
+			Settings.add_child(stage)
+			var scene := stage.get_child(0) as DragonDiorama
+			var view := scene.get_child(0) as SubViewport
+			var camera := view.get_camera_3d()
+			scene.size = Vector2(560, 288)
+			var wide := camera.position
+			scene.size = Vector2(324, 288)
+			equal(view.size, Vector2i(324, 288), "Profile viewport")
+			var frame := Rect2(Vector2.ZERO, view.size).grow(-2.0)
+			var fixed := camera.position
+			for angle: int in [28, 90, 120, 150, 180, 270, 300]:
+				scene.model.rotation_degrees.y = angle
+				var bounds := _projected_bounds(scene.model, camera, false)
+				check(bounds.has_area() and frame.encloses(bounds), "%s age %d yaw %d: %s outside %s" % [id, age, angle, bounds, frame])
+			if age == DragonState.Age.ADULT:
+				var player := scene.model._player
+				player.play(&"happy", 0.0)
+				for at: float in [0.38, 0.64, 0.86, 1.08]:
+					player.seek(at, true)
+					for yaw: int in [28, 120, 270]:
+						scene.model.rotation_degrees.y = yaw
+						var happy := _projected_bounds(scene.model, camera, false)
+						check(frame.encloses(happy), "%s happy at %.2f, yaw %d: %s" % [id, at, yaw, happy])
+			equal(camera.position, fixed, "No zoom while dragging")
+			scene.size = Vector2(560, 288)
+			check(camera.position.is_equal_approx(wide), id + " restores original framing")
+			stage.free()
+	Settings.reduced_motion = previous
+
+
+## Đo trên headless bằng tư thế thật của toàn thân hoặc riêng đầu, tai, râu và mi mắt.
+static func _projected_bounds(model: DragonModel, camera: Camera3D, face_only: bool) -> Rect2:
+	var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
+	var body: MeshInstance3D = skeleton.get_node("Body")
+	var arrays := body.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var transforms: Array[Transform3D] = []
+	var face: Array[bool] = []
+	for bind: int in body.skin.get_bind_count():
+		var bone := body.skin.get_bind_bone(bind)
+		transforms.append(skeleton.get_bone_global_pose(bone) * body.skin.get_bind_pose(bind))
+		face.append(skeleton.get_bone_name(bone) in ["head", "horns", "eyes", "lids"])
+	var base := skeleton.get_bone_global_rest(skeleton.find_bone("horns")).origin.y
+	var painted := body.has_meta("hand_painted")
+	var bounds := Rect2(camera.get_viewport().get_visible_rect().get_center(), Vector2.ZERO)
+	for i: int in vertices.size():
+		# Giữ phép đo toàn bộ tán lá ở cả ba LOD của Mộc.
+		var include := not face_only or (painted and vertices[i].y >= base)
+		var point := Vector3.ZERO
+		for j: int in range(i * 4, i * 4 + 4):
+			if weights[j] > 0:
+				include = include or face[bones[j]]
+				point += (transforms[bones[j]] * vertices[i]) * weights[j]
+		if include:
+			bounds = bounds.expand(camera.unproject_position(body.global_transform * point))
+	return bounds
+
+
+func test_preview_drops_only_unused_vertices() -> void:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.UP, Vector3.ZERO, Vector3.LEFT, Vector3.RIGHT, Vector3.DOWN])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([3, 0, 2, 2, 0, 3])
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.UP, Vector2.ZERO, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN])
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	for i: int in 5:
+		bones.append_array([i, i + 1, i + 2, i + 3])
+		weights.append_array([i * 0.25, 1.0 - i * 0.25, 0.0, 0.0])
+	arrays[Mesh.ARRAY_BONES] = bones
+	arrays[Mesh.ARRAY_WEIGHTS] = weights
+	preload("res://tools/preview_dragon.gd")._compact_lod0(arrays)
+	equal(arrays[Mesh.ARRAY_INDEX], PackedInt32Array([2, 0, 1, 1, 0, 2]), "same triangles and winding")
+	equal(arrays[Mesh.ARRAY_VERTEX], PackedVector3Array([Vector3.UP, Vector3.LEFT, Vector3.RIGHT]))
+	equal(arrays[Mesh.ARRAY_TEX_UV], PackedVector2Array([Vector2.UP, Vector2.LEFT, Vector2.RIGHT]))
+	equal(arrays[Mesh.ARRAY_BONES], PackedInt32Array([0, 1, 2, 3, 2, 3, 4, 5, 3, 4, 5, 6]))
+	equal(arrays[Mesh.ARRAY_WEIGHTS], PackedFloat32Array([0, 1, 0, 0, 0.5, 0.5, 0, 0, 0.75, 0.25, 0, 0]))
+
+
+func test_dragon_reimport_keeps_ids_only_for_the_same_nodes() -> void:
+	var original := _packed_dragon("Body", 1.0)
+	var updated := _packed_dragon("Body", 2.0)
+	var changed := _packed_dragon("Wing", 3.0)
+	var changed_ids: PackedInt32Array = changed._bundled.node_ids
+	DragonImport._keep_node_ids(updated, original)
+	DragonImport._keep_node_ids(changed, original)
+	equal(updated._bundled.node_ids, original._bundled.node_ids, "reimport keeps node IDs")
+	equal(changed._bundled.node_ids, changed_ids, "renamed nodes keep their own IDs")
+	var instance := updated.instantiate()
+	equal((instance.get_node("Body") as Node3D).position.y, 2.0, "updated model is saved")
+	instance.free()
+
+
+static func _packed_dragon(part: String, height: float) -> PackedScene:
+	var root := Node3D.new()
+	root.name = "Dragon"
+	var child := Node3D.new()
+	child.name = part
+	root.add_child(child)
+	child.owner = root
+	child.position.y = height
+	var packed := PackedScene.new()
+	packed.pack(root)
+	root.free()
+	return packed
+
+
+func test_dragon_import_repairs_vram_settings_once() -> void:
+	var settings := ConfigFile.new()
+	settings.set_value("params", "compress/mode", 2)
+	settings.set_value("params", "compress/high_quality", false)
+	settings.set_value("params", "compress/high_quality_mode", 0)
+	settings.set_value("params", "mipmaps/generate", false)
+	settings.set_value("remap", "uid", "keep")
+	check(DragonImport._set_compression(settings), "VRAM alone does not guarantee ASTC 6x6")
+	equal(settings.get_value("params", "compress/mode"), 2, "VRAM")
+	equal(settings.get_value("params", "compress/high_quality"), true, "ASTC")
+	equal(settings.get_value("params", "compress/high_quality_mode"), 2, "6x6")
+	equal(settings.get_value("params", "mipmaps/generate"), true, "mipmaps")
+	equal(settings.get_value("params", "detect_3d/compress_to", -1), 0, "no automatic override")
+	equal(settings.get_value("remap", "uid"), "keep", "retain texture identity")
+	check(not DragonImport._set_compression(settings), "avoid reimport loop")
+
+
+func test_dragon_import_compresses_emission_once() -> void:
+	var scene: Node = (load(DragonModel.FOLDER + "DRG_001.scn") as PackedScene).instantiate()
+	var body: MeshInstance3D = scene.get_node("Skeleton/Body")
+	var skin: StandardMaterial3D = body.material_override
+	var paint: ShaderMaterial = body.get_meta("hand_painted").duplicate()
+	body.set_meta("hand_painted", paint)
+	var mask := GradientTexture2D.new()
+	paint.set_shader_parameter(&"emission_tex", mask)
+	var pictures := DragonImport._pictures(scene)
+	check(pictures.has(skin.albedo_texture) and pictures.has(skin.roughness_texture), "albedo and ORM")
+	check(pictures.has(mask), "emission mask")
+	paint.set_shader_parameter(&"emission_tex", skin.albedo_texture)
+	equal(DragonImport._pictures(scene).size(), 2, "shared texture only once")
+	scene.free()
+
+
+func test_wood_sockets_and_attack() -> void:
+	var model := DragonModel.new("DRG_001")
+	var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
+	var positions: Dictionary[String, Vector3] = {}
+	for socket: String in ["sk_mouth", "sk_head_top", "sk_chest", "sk_hit", "sk_tail_tip", "sk_ground"]:
+		var holder := skeleton.get_node_or_null(socket) as BoneAttachment3D
+		check(holder != null and holder.get_node_or_null(socket) is Marker3D, socket + " missing")
+		if holder == null or not holder.has_node(socket):
+			model.free()
+			return
+		var rest: Transform3D = skeleton.get_bone_global_rest(skeleton.find_bone(holder.bone_name))
+		positions[socket] = rest * (holder.get_node(socket) as Marker3D).position
+	check(positions["sk_ground"].is_zero_approx(), "Ground at origin")
+	check(positions["sk_mouth"].z > positions["sk_chest"].z and positions["sk_chest"].z > positions["sk_hit"].z, "Face towards +Z")
+	check(positions["sk_head_top"].y > positions["sk_mouth"].y and positions["sk_tail_tip"].z < 0, "Head and tail")
+	var player: AnimationPlayer = model.find_child("Clips", true, false)
+	var attack: Animation = player.get_animation(&"attack")
+	var track: int = attack.find_track(^"Skeleton:pelvis", Animation.TYPE_POSITION_3D)
+	check(track >= 0, "Attack needs a pelvis track")
+	if track >= 0:
+		var strike: float = attack.position_track_interpolate(track, 0.5).z
+		check(strike > attack.position_track_interpolate(track, 0.38).z + 0.2, "Strike at 0.5 s")
+		check(attack.track_find_key(track, 0.5, Animation.FIND_MODE_EXACT) >= 0, "Contact on frame 15 at 30 fps")
+		for key: int in attack.track_get_key_count(track):
+			var pos: Vector3 = attack.track_get_key_value(track, key)
+			check(pos.z <= strike + 0.0001, "Peak reach already at contact")
+	for clip: StringName in [&"idle", &"walk"]:
+		equal(player.get_animation(clip).loop_mode, Animation.LOOP_LINEAR, clip)
+	for clip: StringName in [&"eat", &"happy", &"attack", &"hit", &"defeat"]:
+		equal(player.get_animation(clip).loop_mode, Animation.LOOP_NONE, clip)
+	model.free()
 
 
 ## Rồng tiến hóa vẫn ngả màu theo nhánh khi có gen màu.
@@ -110,6 +537,35 @@ func test_defeated_dragon_lies_down_even_with_reduced_motion() -> void:
 	Settings.reduced_motion = before
 
 
+func test_android_keeps_dragon_textures_and_font_licenses_without_source_glb() -> void:
+	var config := ConfigFile.new()
+	var err := config.load("res://export_presets.cfg")
+	equal(err, OK, "Cannot read export presets")
+	if err != OK:
+		return
+	var formats: PackedStringArray = []
+	for section: String in config.get_sections():
+		if config.get_value(section, "platform", "") != "Android":
+			continue
+		var output: String = config.get_value(section, "export_path", "")
+		formats.append(output.get_extension())
+		var include: String = config.get_value(section, "include_filter", "")
+		var exclude: String = config.get_value(section, "exclude_filter", "")
+		for path: String in ["assets/fonts/OFL-Baloo2.txt", "assets/fonts/OFL-Nunito.txt"]:
+			check(_matches_filter(path, include) and not _matches_filter(path, exclude), output + " needs " + path)
+		check(_matches_filter("assets/models/raw/DRG_001.glb", exclude), output + " should skip source GLB")
+		for path: String in ["assets/models/dragons/DRG_001.scn", "assets/models/raw/DRG_001_Wood_Albedo.png", "assets/models/raw/DRG_001_Wood_ORM.png"]:
+			check(not _matches_filter(path, exclude), output + " needs " + path)
+	check(formats.has("apk") and formats.has("aab"), "Expected both APK and AAB")
+
+
+static func _matches_filter(path: String, filters: String) -> bool:
+	for pattern: String in filters.split(",", false):
+		if path.matchn(pattern.strip_edges()):
+			return true
+	return false
+
+
 static func _triangles(mesh: ArrayMesh) -> int:
 	var total: int = 0
 	for surface: int in mesh.get_surface_count():
@@ -124,16 +580,225 @@ func test_rare_dragons_shine() -> void:
 	equal(RarityGlow.extras("Legendary", PaceKeeper.MEDIUM, false), ["halo"] as Array[String])
 	equal(RarityGlow.extras("Mythic", PaceKeeper.MEDIUM, false), ["halo", "sparks"] as Array[String])
 	equal(RarityGlow.extras("Mythic", PaceKeeper.HIGH, true), ["halo"] as Array[String], "no sparks when motion is reduced")
-	for rarity: String in ["Rare", "Epic", "Mythic"]:
-		var dragon: DragonState = DragonState.new()
-		dragon.species_id = "DRG_001"
-		dragon.rarity = rarity
-		dragon.element = "wood"
-		var plain: DragonModel = DragonModel.new(dragon.species_id)
-		var model: DragonModel = DragonModel.new(dragon.species_id)
-		RarityGlow.dress(model, dragon)
-		equal(model.height, plain.height, "the light never changes the size")
-		var skin: ShaderMaterial = (model.find_child("Body", true, false) as MeshInstance3D).material_override as ShaderMaterial
-		equal(skin != null, rarity != "Rare", rarity)
-		model.free()
+	# Rồng Mộc có sẵn shader vẽ tay kể cả khi chưa gắn viền. Thử cả da thường.
+	for id: String in ["DRG_001", "DRG_006"]:
+		var plain := DragonModel.new(id)
+		var original := (plain.find_child("Body", true, false) as MeshInstance3D).material_override
+		for rarity: String in ["Rare", "Epic", "Legendary", "Mythic"]:
+			var dragon := DragonState.new()
+			dragon.species_id = id
+			dragon.rarity = rarity
+			dragon.element = Catalog.p1().species(id).element
+			var model := DragonModel.new(id)
+			var body := model.find_child("Body", true, false) as MeshInstance3D
+			var before := body.material_override
+			RarityGlow.dress(model, dragon)
+			equal(model.height, plain.height, "the light never changes the size")
+			if rarity == "Rare":
+				equal(body.material_override, before, "no extra rim on Rare")
+			else:
+				var skin := body.material_override as ShaderMaterial
+				check(skin != null and skin != original, id + " keeps the other dragon's skin intact")
+				if skin != null:
+					var uniforms := skin.shader.get_shader_uniform_list()
+					for key: StringName in [&"rarity_light", &"rarity_rim"]:
+						check(uniforms.any(func(u: Dictionary) -> bool: return u.name == key), id + " shader reads " + str(key))
+					equal(skin.get_shader_parameter("rarity_light"), RarityGlow.LIGHT[rarity], rarity)
+					equal(skin.get_shader_parameter("rarity_rim"), RarityGlow.RIM, rarity)
+					if before is ShaderMaterial:
+						equal(skin.get_shader_parameter("albedo_tex"), before.get_shader_parameter("albedo_tex"), "keep painted texture")
+			model.free()
 		plain.free()
+
+
+func test_wood_roughness_and_occlusion() -> void:
+	var image := Image.new()
+	var error := image.load_png_from_buffer(FileAccess.get_file_as_bytes("res://assets/models/raw/DRG_001_Wood_ORM.png"))
+	equal(error, OK, "wood ORM")
+	if error != OK:
+		return
+	equal(image.get_size(), Vector2i(1024, 1024), "ORM atlas size")
+	check(image.get_pixel(48, 975).g < 0.2 and image.get_pixel(144, 975).g > 0.9, "Only the open eye is glossy")
+	var finishes := {}
+	var darkest := 1.0
+	var dull := true
+	for y: int in range(0, 920, 8):
+		for x: int in range(0, 1024, 8):
+			var orm := image.get_pixel(x, y)
+			dull = dull and orm.g > 0.75 and orm.b < 0.01
+			darkest = minf(darkest, orm.r)
+			finishes[roundi(orm.g * 20)] = true
+	check(dull and finishes.size() >= 4, "Different matte finishes on skin, leaves, claws and bark")
+	check(darkest >= 0.59 and darkest < 0.9, "Keep detail inside crevices")
+	var model := DragonModel.new("DRG_001")
+	var paint: ShaderMaterial = (model.find_child("Body", true, false) as MeshInstance3D).material_override
+	var orm_tex := paint.get_shader_parameter("orm_tex") as Texture2D
+	check(orm_tex != null and orm_tex.resource_path.ends_with("_ORM.png"), "The painted shader must use the exported ORM")
+	model.free()
+
+
+func test_family_silhouettes_change_with_age() -> void:
+	for id: String in ["DRG_001", "DRG_006", "DRG_011", "DRG_016", "DRG_021", "DRG_026"]:
+		var previous := {}
+		for age: int in 3:
+			var model := DragonModel.new(id, age as DragonState.Age)
+			var bones: Skeleton3D = model.find_child("Skeleton", true, false)
+			var body: MeshInstance3D = bones.get_node("Body")
+			var shadow := bones.get_node_or_null("Contact") as MeshInstance3D
+			check(shadow != null and shadow.skin == body.skin and shadow.mesh.get_surface_count() == 1, id + " contact")
+			var skin := body.material_override as ShaderMaterial
+			check(skin != null and skin.shader == preload("res://assets/shaders/dragon_hand_painted.gdshader"), id + " common lighting")
+			var parts: Array[String] = ["horns", "tip"]
+			if id in ["DRG_006", "DRG_021"]:
+				parts.append_array(["wing_l_upper", "wing_r_upper"])
+			for part: String in parts:
+				var bone := bones.find_bone(part)
+				var factor := bones.get_bone_pose_scale(bone).y
+				check(factor > float(previous.get(part, 0.0)), "%s %s age %d" % [id, part, age])
+				if age == DragonState.Age.BABY:
+					check(factor <= 0.65, "%s short %s" % [id, part])
+				elif age == DragonState.Age.ADULT:
+					check(factor > 1.0, "%s full %s" % [id, part])
+				previous[part] = factor
+				for clip: StringName in model._player.get_animation_list():
+					equal(model._player.get_animation(clip).find_track(NodePath("Skeleton:" + part), Animation.TYPE_SCALE_3D), -1, id + " preserves " + part)
+			model.free()
+
+
+func test_emission_stays_inside_the_rare_material() -> void:
+	var sample := GradientTexture1D.new()
+	for rarity: String in ["Common", "Uncommon", "Rare", "Epic"]:
+		var state := DragonState.new()
+		state.rarity = rarity
+		state.species_id = "DRG_001"
+		var model := DragonModel.new(state.species_id)
+		var body: MeshInstance3D = model.find_child("Body", true, false)
+		var shared := body.material_override as ShaderMaterial
+		var original: Variant = shared.get_shader_parameter("emission_strength")
+		var paint := shared.duplicate() as ShaderMaterial
+		# Bộ dựng headless không trả về giá trị mặc định của shader.
+		paint.set_shader_parameter("emission_strength", 0.0)
+		paint.set_shader_parameter("emission_tex", sample)
+		body.material_override = paint
+		RarityGlow.dress(model, state)
+		var worn := body.material_override as ShaderMaterial
+		var power: float = worn.get_shader_parameter("emission_strength")
+		if rarity == "Common":
+			check(is_zero_approx(power) and worn == paint, "Common uses no glow even with a mask")
+			equal(RarityGlow.extras(rarity, PaceKeeper.HIGH, false).size(), 0, "Common has no permanent effects")
+		else:
+			check(power > 0 and power < 1 and worn != paint, rarity + " only lights its own mask")
+			equal(worn.get_shader_parameter("emission_tex"), sample, rarity + " uses the same mask")
+		equal(shared.get_shader_parameter("emission_strength"), original, "Shared material stays matte")
+		equal(paint.get_shader_parameter("emission_strength"), 0.0, "Template stays matte")
+		model.free()
+
+
+func test_growth_preserves_horn_and_tail_genes() -> void:
+	for age: int in 3:
+		var model := DragonModel.new("DRG_001", age as DragonState.Age, "", {"horn":"variant", "tail":"variant"})
+		var bones: Skeleton3D = model.find_child("Skeleton", true, false)
+		var look: Dictionary = Catalog.p1().phenotypes["DRG_001"]
+		var horn := bones.get_bone_pose_scale(bones.find_bone("horns")).y
+		var tip := bones.get_bone_pose_scale(bones.find_bone("tip")).y
+		check(is_equal_approx(horn, float(look.horn) * DragonModel.AGE_CROWN[age]), "Inherited horns")
+		check(is_equal_approx(tip, float(look.tail) * DragonModel.AGE_TIP[age]), "Inherited tail")
+		model.free()
+
+
+func test_farewell_keeps_feet_and_shadows_on_the_beach() -> void:
+	var previous := Settings.reduced_motion
+	var tree := Settings.get_tree()
+	for id: String in ["DRG_001", "DRG_006", "DRG_011", "DRG_016", "DRG_021", "DRG_026", "DRG_002"]:
+		var dragon := DragonState.new()
+		dragon.species_id = id
+		dragon.nickname = "Leaf"
+		for still: bool in [true, false]:
+			Settings.reduced_motion = still
+			var existing := tree.get_processed_tweens()
+			var scene := Farewell.new(dragon)
+			Settings.add_child(scene)
+			var model := scene._model
+			var sand_y := -INF
+			for node: Node in model.get_parent().find_children("*", "MeshInstance3D", true, false):
+				var part := node as MeshInstance3D
+				if part.mesh is CylinderMesh and part.material_override == MeshKit.material(Palette.SAND):
+					sand_y = part.global_position.y + part.get_aabb().end.y
+			check(is_finite(sand_y) and is_equal_approx(sand_y, model.global_position.y), "%s shore %.3f feet %.3f" % [id, sand_y, model.global_position.y])
+			var shadow := model.find_child("Contact", true, false) as MeshInstance3D
+			equal(shadow != null, id != "DRG_002", id + " pilot contact")
+			check(shadow == null or shadow.visible, id + " shadow on shore")
+			for tween: Tween in tree.get_processed_tweens():
+				if not existing.has(tween):
+					tween.custom_step(Farewell.BOW + Farewell.TURN * 0.5)
+					check(shadow == null or shadow.visible, id + " shadow while turning")
+					tween.custom_step(Farewell.TURN)
+			if still:
+				check(is_equal_approx(sand_y, model.global_position.y) and (shadow == null or shadow.visible), id + " stays ashore")
+			else:
+				check(model.global_position.y > sand_y and model.visible, id + " takes off")
+				check(shadow == null or not shadow.visible, id + " ground shadow must not fly")
+			scene.free()
+	Settings.reduced_motion = previous
+
+
+func test_old_forms_spend_less_on_ground_shadows_at_low_quality() -> void:
+	var previous := Settings.quality
+	Settings.quality = PaceKeeper.LOW
+	var plain := DragonModel.new("DRG_001")
+	var form := EvolutionRules.branches("DRG_001")[0].id
+	var dressed := DragonModel.new("DRG_001", DragonState.Age.ADULT, form)
+	Settings.add_child(plain)
+	Settings.add_child(dressed)
+	var normal := plain.find_child("Contact", true, false) as MeshInstance3D
+	var shadow := dressed.find_child("Contact", true, false) as MeshInstance3D
+	check(dressed.find_child("Evolved", true, false) != null, "The ornament uses its own draw")
+	equal(shadow.mesh, normal.mesh, "Base and evolved share geometry")
+	check(normal.visibility_range_end > IslandCamera.START_DISTANCE, "Base shadow at normal zoom")
+	check(shadow.visibility_range_end <= IslandCamera.NEAR_DISTANCE, "Cull extra draw at island zoom")
+	var short := shadow.material_override as ShaderMaterial
+	check(short != null and normal.material_override == null, "Short fade only on the evolved instance")
+	if short != null:
+		var fade: Vector2 = short.get_shader_parameter("fade_range")
+		check(fade.x > 16.0 and fade.x < fade.y, "Close views retain contact")
+		check(fade.y <= shadow.visibility_range_end - shadow.visibility_range_end_margin, "Fade before culling")
+	Settings.quality = PaceKeeper.MEDIUM
+	Settings.changed.emit()
+	equal(shadow.visibility_range_end, normal.visibility_range_end, "Restore distance")
+	check(shadow.material_override == null, "Restore shared material")
+	Settings.quality = PaceKeeper.LOW
+	Settings.changed.emit()
+	check(shadow.visibility_range_end <= IslandCamera.NEAR_DISTANCE, "Reduce distance on a live model")
+	equal(shadow.material_override, short, "Reuse the short fade")
+	plain.free()
+	dressed.free()
+	Settings.quality = previous
+	Settings.changed.emit()
+
+
+func test_flight_leaves_the_contact_shadow_with_the_grounded_dragon() -> void:
+	var viewport := SubViewport.new()
+	Settings.add_child(viewport)
+	var camera := Camera3D.new()
+	viewport.add_child(camera)
+	camera.make_current()
+	var dragon := DragonState.new()
+	dragon.id = "returning"
+	dragon.species_id = "DRG_001"
+	var herd: Dictionary[String, DragonView] = {}
+	var view := DragonView.new(dragon, Vector3.ZERO, IslandPaths.new(), herd)
+	herd[dragon.id] = view
+	viewport.add_child(view)
+	var flights := TripFlights.new(herd)
+	viewport.add_child(flights)
+	for leaving: bool in [true, false]:
+		var trip := TripFlights.Trip.new()
+		trip.dragon = dragon
+		trip.leaving = leaving
+		flights._fly(trip, 0.0)
+		var actor := flights.get_child(-1) as DragonModel
+		var shadow := actor.find_child("Contact", true, false) as MeshInstance3D
+		check(shadow != null and not shadow.visible, "Airborne contact, leaving = %s" % leaving)
+	var ground := view.model().find_child("Contact", true, false) as MeshInstance3D
+	check(ground != null and ground.visible, "The dragon on the island keeps its shadow")
+	viewport.free()

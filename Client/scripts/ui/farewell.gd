@@ -13,6 +13,8 @@ const SKY: Color = Color("7cc3ea")
 const HORIZON: Color = Color("ffe2b0")
 const WATER: Color = Color("5fb2bd")
 const FAR: float = 60.0
+const SHORE_Y: float = 0.12
+const SAND_HEIGHT: float = 0.32
 
 var _dragon: DragonState
 var _model: DragonModel
@@ -54,7 +56,7 @@ func _ready() -> void:
 func _build(view: SubViewport) -> void:
 	_model = DragonModel.new(_dragon.species_id, _dragon.age, _dragon.form, _dragon.known_genes)
 	RarityGlow.dress(_model, _dragon)
-	_model.position.y = 0.12
+	_model.position.y = SHORE_Y
 	_model.rotation_degrees.y = 24
 	view.add_child(_model)
 	var size: float = maxf(_model.height, 1.4)
@@ -64,7 +66,7 @@ func _build(view: SubViewport) -> void:
 	var middle: Vector3 = Vector3(0, 0, size * 0.7)
 	for disc: MeshInstance3D in [
 		MeshKit.cylinder(shore, Palette.SEA_FOAM, size * 2.7, size * 2.6, 0.1, middle + Vector3.DOWN * 0.24),
-		MeshKit.cylinder(shore, Palette.SAND, size * 2.5, size * 2.2, 0.32, middle + Vector3.DOWN * 0.04),
+		MeshKit.cylinder(shore, Palette.SAND, size * 2.5, size * 2.2, SAND_HEIGHT, middle + Vector3.UP * (SHORE_Y - SAND_HEIGHT)),
 	] as Array[MeshInstance3D]:
 		(disc.mesh as CylinderMesh).radial_segments = 64
 	for cloud: Vector3 in [Vector3(-26, 13, -70), Vector3(-19, 11.5, -72), Vector3(24, 17, -80), Vector3(33, 15.5, -78)] as Array[Vector3]:
@@ -103,6 +105,7 @@ func _play() -> void:
 	tween.tween_interval(BOW)
 	tween.tween_callback(_model.play.bind(&"happy", 1.2))
 	tween.tween_property(_model, "rotation_degrees:y", 172.0, TURN).set_trans(Tween.TRANS_SINE)
+	tween.tween_callback(_model.lift_off)
 	tween.tween_property(_line, "modulate:a", 1.0, 0.3)
 	tween.parallel().tween_method(func(t: float) -> void:
 		_model.position = from + Vector3(7.0 * t * t, 9.0 * sin(t * PI * 0.5) * t, -FAR * t * t)

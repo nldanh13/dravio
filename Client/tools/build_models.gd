@@ -7,11 +7,13 @@ const DRAGONS: String = "res://assets/models/dragons/"
 
 ## Model của họa sĩ, nhập bằng tools/import_dragon.gd; không ghi đè.
 const ART: String = "res://art/dragons/"
+const RAW: String = "res://assets/models/raw/"
 
 const Builder := preload("models/model_builder.gd")
 const BuildingSculptor := preload("models/building_sculptor.gd")
 const DragonSculptor := preload("models/dragon_sculptor.gd")
 const DragonClips := preload("models/dragon_clips.gd")
+const Import := preload("models/dragon_import.gd")
 const Specs := preload("models/dragon_specs.gd")
 
 var _buildings: PackedStringArray = []
@@ -21,10 +23,26 @@ var _dragons: Array[DragonSculptor] = []
 var _failed: bool = false
 
 
+func _has_art(id: String) -> bool:
+	return not id.is_empty() and (FileAccess.file_exists(ART + id + ".glb") or FileAccess.file_exists(RAW + id + ".glb"))
+
+
 func _initialize() -> void:
 	for folder: String in [BUILDINGS, DRAGONS]:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	var wanted: PackedStringArray = OS.get_cmdline_user_args()
+	if wanted.has("--clips-only"):
+		if wanted.size() != 2 or wanted[0] != "--clips-only" or not Import.REPRESENTATIVES.has(wanted[1]):
+			push_error("--clips-only cần mã rồng đại diện của một họ")
+			quit(1)
+			return
+		var family: Specs.Rig = Specs.of(wanted[1]).rig
+		var bones: PackedStringArray = []
+		for entry: String in Import.RIGS[family].split(" "):
+			bones.append(entry.get_slice(":", 0))
+		_save_clips(family, bones, Import.BASE_PLACES[family])
+		quit(1 if _failed else 0)
+		return
 	for def: Catalog.Building in Catalog.p1().buildings:
 		if wanted.is_empty() or wanted.has(def.id):
 			_buildings.append(def.id)
@@ -32,12 +50,15 @@ func _initialize() -> void:
 		var id: String = "DRG_%03d" % i
 		if not wanted.is_empty() and not wanted.has(id):
 			continue
-		if FileAccess.file_exists(ART + id + ".glb"):
-			print("%s giữ nguyên: đang dùng model của họa sĩ trong %s" % [id, ART])
+		if _has_art(id):
+			print("%s giữ nguyên: đang dùng model của họa sĩ" % id)
 		else:
 			_species.append(id)
 	_houses.resize(_buildings.size())
 	_dragons.resize(_species.size())
+	if _houses.is_empty() and _dragons.is_empty():
+		quit(0)
+		return
 	# Nặn hình chạy song song; tạo Mesh phải ở luồng chính.
 	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(_sculpt, _houses.size() + _dragons.size()))
 	for i: int in _buildings.size():
@@ -50,8 +71,13 @@ func _initialize() -> void:
 		if not done.has(rig):
 			done[rig] = true
 			var base: int = made.bone("spine_04" if rig == Specs.Rig.SERPENT else "pelvis")
-			_save(_keep_art(DragonClips.new().library(rig, made.bone_names, made.bone_places[base]), DRAGONS + _clips_name(rig)), DRAGONS + _clips_name(rig), 0)
+			_save_clips(rig, made.bone_names, made.bone_places[base])
 	quit(1 if _failed else 0)
+
+
+func _save_clips(rig: Specs.Rig, bones: PackedStringArray, base: Vector3) -> void:
+	var path: String = DRAGONS + _clips_name(rig)
+	_save(_keep_art(DragonClips.new().library(rig, bones, base), path), path, 0)
 
 
 func _sculpt(index: int) -> void:
@@ -73,7 +99,7 @@ func _keep_art(made: AnimationLibrary, path: String) -> AnimationLibrary:
 	if old != null:
 		for clip: String in old.get_animation_list():
 			var source: String = old.get_animation(clip).get_meta("from_glb", "")
-			if FileAccess.file_exists(ART + source + ".glb"):
+			if _has_art(source):
 				if made.has_animation(clip):
 					made.remove_animation(clip)
 				made.add_animation(clip, old.get_animation(clip))

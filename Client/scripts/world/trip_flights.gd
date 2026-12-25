@@ -78,6 +78,7 @@ func _fly(trip: Trip, delay: float) -> void:
 	var spot: Vector3 = trip.at if trip.leaving else view.position
 	var actor: DragonModel = DragonModel.new(trip.dragon.species_id, trip.dragon.age, trip.dragon.form, trip.dragon.known_genes)
 	RarityGlow.dress(actor, trip.dragon)
+	actor.lift_off()
 	add_child(actor)
 	# Bay ra xa máy quay, về phía chân trời.
 	var roomy: float = -1.0 if get_viewport().get_camera_3d().unproject_position(spot).x < get_viewport().get_visible_rect().size.x * 0.5 else 1.0

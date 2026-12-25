@@ -62,6 +62,9 @@ func _take(caster: Node3D, size: Vector2, on: bool) -> void:
 		# Mào và vầng sáng vốn đã tắt bóng thì để nguyên.
 		if node.name == &"Body":
 			(node as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if on else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		elif caster is DragonView and node.name == &"Contact":
+			# Chỉ vẽ bóng theo chân khi đảo không dùng vệt chung của cả đàn.
+			(node as MeshInstance3D).visible = not on
 
 
 ## Bề ngang và bề dài của vệt bóng. Cánh xòe không tính, để vệt ôm lấy thân.

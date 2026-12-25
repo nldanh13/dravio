@@ -20,6 +20,8 @@ var model: DragonModel
 ## Vóc rồng dùng để đặt máy quay và bục.
 var reach: float
 var _view: SubViewport
+var _camera := Camera3D.new()
+var _middle: Vector3
 
 
 ## [param distance] là khoảng cách máy quay tính theo vóc rồng.
@@ -38,17 +40,42 @@ func _init(dragon: DragonState, form: String, distance: float = 3.8) -> void:
 	sun.rotation_degrees = Vector3(-45, 25, 0)
 	sun.light_energy = 0.7
 	view.add_child(sun)
-	var camera: Camera3D = Camera3D.new()
-	camera.fov = 24
-	camera.environment = Environment.new()
-	camera.environment.background_mode = Environment.BG_COLOR
-	camera.environment.background_color = Color.TRANSPARENT
-	camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	camera.environment.ambient_light_color = Color.WHITE
-	camera.environment.ambient_light_energy = 0.55
-	var middle: Vector3 = Vector3(0, reach * 0.4, 0)
-	camera.look_at_from_position(middle + Vector3(0, 0.3, 1).normalized() * reach * distance, middle)
-	view.add_child(camera)
+	_camera.fov = 24
+	_camera.environment = Environment.new()
+	_camera.environment.background_mode = Environment.BG_COLOR
+	_camera.environment.background_color = Color.TRANSPARENT
+	_camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_camera.environment.ambient_light_color = Color.WHITE
+	_camera.environment.ambient_light_energy = 0.55
+	_middle = Vector3(0, reach * 0.4, 0)
+	_camera.look_at_from_position(_middle + Vector3(0, 0.3, 1).normalized() * reach * distance, _middle)
+	view.add_child(_camera)
+
+
+## Chỉ bục cho phép kéo xoay. Dùng sải cánh, tầm đuôi và bán kính bục
+## để giữ một góc máy cho mọi hướng, không đọc lưới khi người chơi kéo.
+func fit_rotation() -> void:
+	var bones := model.find_child("Skeleton", true, false) as Skeleton3D
+	var body: MeshInstance3D = bones.get_node("Body")
+	var box := body.mesh.get_aabb()
+	var span := box.position.abs().max(box.end.abs())
+	# Đo thêm tầm quét của đuôi khi mừng theo chiều cao thân.
+	# Xà long cuộn đuôi ở tư thế nghỉ nên cần chừa nhiều chỗ hơn.
+	var sweep := 0.48 if bones.find_bone("spine_04") >= 0 else 0.16
+	var radius := (maxf(span.x, span.z) / box.end.y + sweep) * model.height
+	var fit := _fit_width.bind(maxf(0.7 * reach, radius), _camera.position)
+	_view.size_changed.connect(fit)
+	fit.call()
+
+
+func _fit_width(radius: float, original: Vector3) -> void:
+	if _view.size.x <= 12 or _view.size.y <= 0:
+		return
+	# FOV dọc cố định. Chừa 6 px mỗi bên và giữ nguyên khoảng cũ nếu khung đủ rộng.
+	var aspect := float(_view.size.x - 12) / _view.size.y
+	var half_angle := atan(tan(deg_to_rad(_camera.fov * 0.5)) * aspect)
+	var needed := radius / sin(half_angle)
+	_camera.position = original if needed <= original.distance_to(_middle) else _middle + _camera.basis.z * needed
 
 
 ## Đổi sang hình khác tại chỗ; thân không đổi cỡ nên máy quay giữ nguyên (D08.13).
