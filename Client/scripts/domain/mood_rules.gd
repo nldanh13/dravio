@@ -30,6 +30,11 @@ static func of(dragon: DragonState, now: int) -> Mood:
 	return Mood.FREE
 
 
+## Đói hoặc mệt thấy rõ: giọng trầm và chậm hơn.
+static func is_weary(dragon: DragonState) -> bool:
+	return dragon.energy < TIRED or dragon.satiety < HUNGRY
+
+
 ## Có chỗ làm ở một công trình: sản xuất, xây hoặc chăm Tâm đảo.
 static func is_posted(dragon: DragonState) -> bool:
 	return dragon.task != null and dragon.task.kind in ["production", "build", "core"]

@@ -124,6 +124,7 @@ func refresh() -> void:
 	_flies.visible = _pools.visible
 	_fly_paint.set_shader_parameter("strength", look.lamps)
 	_fly_paint.set_shader_parameter("motion", 0.0 if Settings.reduced_motion else 1.0)
+	AudioManager.set_night(not bright and MoodRules.is_night(now))
 	var phase: int = -1 if bright else SkyRules.phase(now)
 	var before: int = _phase
 	_phase = phase

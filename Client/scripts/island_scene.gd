@@ -500,7 +500,10 @@ func _on_target(target: WorldTarget) -> void:
 		WorldTarget.Kind.DRAGON:
 			_hud.set_bottom_visible(false)
 			var dragon: DragonState = Session.state.dragon(target.id)
-			AudioManager.play_dragon(dragon.species_id, dragon.age)
+			if MoodRules.is_weary(dragon):
+				AudioManager.play_weary_dragon(dragon.species_id, dragon.age)
+			else:
+				AudioManager.play_dragon(dragon.species_id, dragon.age)
 			_card.show_dragon(target.id)
 
 
