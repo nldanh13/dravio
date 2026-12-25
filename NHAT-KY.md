@@ -13,6 +13,20 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Ngày đêm trên đảo
+
+- Nắng, trời và biển đổi theo ngày đảo 120 phút (ngày 75, hoàng hôn 10, đêm 25, bình minh 10), theo giờ máy chủ nên mọi máy cùng pha (D06.48–49). Ban đêm có vệt đèn ấm quanh công trình đã xây và các cây đèn trang trí.
+- Đêm là xanh lam dịu, không tối đen; chữ, bong bóng thu hoạch và cửa sổ giữ nguyên độ sáng. Người đang học bài hướng dẫn luôn ở trời sáng.
+- Trời đổi buổi thì vài con rồng đang rảnh vươn vai (bình minh), ngáp (hoàng hôn) hoặc ngước nhìn trời (đêm), và con buồn ngủ đi nằm ngay (AN11 §8).
+- Nhạc đêm đổi theo trời trên đảo thay cho giờ trên máy.
+- Màu là hệ số nhân lên ánh sáng đã đặt trong cảnh (`sky_rules.gd`), nên đổi ánh sáng ban ngày thì đêm đổi theo. Thêm đúng 1 lượt vẽ.
+
+## 25/12/2026 · Giải thích khái niệm đúng lúc
+
+- Bảy khái niệm về rồng (cấp, tuổi, nguyên tố, kỹ năng, độ hiếm, tiềm năng, tiến hóa) được giải thích bằng một thẻ ngắn khi người chơi mở màn có khái niệm đó lần đầu, sau hướng dẫn mở đầu.
+- Mỗi khái niệm chỉ nói một lần trên máy đó, nhiều nhất hai lần nói mỗi lần mở game. Chạm ra ngoài, đổi tab hoặc bấm **Đã hiểu** là đóng. Không hiện khi mất mạng, khi đang chờ lệnh hay khi có hộp thoại.
+- Còn thiếu: chế độ hồ sơ đơn giản/nâng cao trong cùng tài liệu (DRAGON_DISCLOSURE_V1).
+
 ## 25/12/2026 · Lần mở đầu tiên theo máy
 
 - Lần đầu mở game, ngôn ngữ, giảm chuyển động và tương phản cao theo cài đặt của máy (S55). Máy không dùng tiếng Việt thì game nói tiếng Anh; hộp tạo thủ lĩnh có nút đổi thứ tiếng ngay. Ai đã chơi rồi thì giữ lựa chọn cũ.
@@ -379,7 +393,7 @@
 - Rồng rảnh đi dạo xa hơn, vòng qua nhà cửa, cây cối, trang trí và thích đi trên đường đã lát. Thỉnh thoảng nằm nghỉ, nhảy chơi, hoặc sang chào một con đang rảnh.
 - Rồng mệt, đói lả hoặc đang tiến hóa thì nằm ngủ. Ban đêm theo giờ máy chủ, con còn dưới 60 năng lượng cũng ngủ.
 - Thêm hai chuyển động ngủ và làm việc cho cả sáu bộ xương; rồng biết chớp mắt và nhắm mắt.
-- Chỉ để nhìn (AN03): máy chủ, chỉ số và tốc độ hồi không đổi. Giảm chuyển động thì rồng hiện thẳng ở đúng chỗ, không đi. Trời trên đảo chưa tối đi vào ban đêm.
+- Chỉ để nhìn (AN03): máy chủ, chỉ số và tốc độ hồi không đổi. Giảm chuyển động thì rồng hiện thẳng ở đúng chỗ, không đi.
 
 ## 24/12/2026 · Gen ngoại hình hiện trên thân rồng
 

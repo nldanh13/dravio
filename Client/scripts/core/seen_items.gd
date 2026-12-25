@@ -34,6 +34,24 @@ static func first_look(topic: String, state: IslandState, ids: PackedStringArray
 	return out
 
 
+## Những điều đã ghi trong danh sách [param topic].
+static func noted(topic: String, state: IslandState) -> PackedStringArray:
+	var file: ConfigFile = ConfigFile.new()
+	file.load(_path)
+	return str(file.get_value(topic, state.account.uid, "")).split(",", false)
+
+
+static func note(topic: String, state: IslandState, id: String) -> void:
+	var ids: PackedStringArray = noted(topic, state)
+	if ids.has(id):
+		return
+	ids.append(id)
+	var file: ConfigFile = ConfigFile.new()
+	file.load(_path)
+	file.set_value(topic, state.account.uid, ",".join(ids))
+	file.save(_path)
+
+
 static func mark(state: IslandState, id: String) -> void:
 	var seen: PackedStringArray = _load(state)
 	if not seen.has(id):
