@@ -2572,6 +2572,10 @@ func _evolve() -> void:
 	for other: DragonState in Session.state.dragons:
 		if other.level > dragon.level and other.task == null:
 			dragon = other
+	# Trên đảo lớn thì chọn con đang lên được bậc ba.
+	for other: DragonState in Session.state.dragons:
+		if EvolutionRules.steps(other) == 2 and EvolutionRules.can_start(other, EvolutionRules.choices(other)[0], Session.state):
+			dragon = other
 	Router.open("dragon", {"id": dragon.id, "tab": "evo"})
 	await _wait(0.5)
 	await _shot("evolve_first")
@@ -2594,6 +2598,9 @@ func _evolve() -> void:
 	await _wait(0.3)
 	var gold: int = Session.state.balance("gold")
 	var price: int = EvolutionRules.cost(node)["gold"]
+	var things: Dictionary[String, int] = EvolutionRules.items(node)
+	for id: String in things:
+		things[id] = Session.state.item_count(id)
 	await _start_evolving(dragon.id)
 	if gold - price != Session.state.balance("gold") or absi(Session.state.evolution.end_at - Session.server_now() - EvolutionRules.seconds(node)) > 5:
 		_fail("The screen promised another price or time than the server took")
@@ -2606,6 +2613,9 @@ func _evolve() -> void:
 	await _until(func() -> bool: return Session.state.evolution == null, "The evolution was not cancelled")
 	if gold - price / 2 != Session.state.balance("gold"):
 		_fail("Cancelling should give half back")
+	for id: String in things:
+		if things[id] != Session.state.item_count(id):
+			_fail("Cancelling should give every item back")
 	await _wait(0.3)
 	await _start_evolving(dragon.id)
 	for other: DragonState in Session.state.dragons:
