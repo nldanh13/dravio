@@ -44,12 +44,20 @@ jobs:
           if grep -E 'SCRIPT ERROR|Parse Error|^ERROR' "$RUNNER_TEMP/load.log"; then exit 1; fi
       - name: Test GDScript
         run: godot --headless --path Client res://tests/run_tests.tscn
+      - name: Đảo 40 rồng không vượt ngân sách lượt vẽ
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libgl1
+          xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path Client res://tests/scene_cost.tscn
       - name: Dựng IslandServer và Realtime
         run: |
           dotnet build Backend/IslandServer -c Release
           npm ci --prefix Backend/Realtime
       - name: Chơi hướng dẫn qua mạng với IslandServer thật
         run: node Client/tools/check-live.mjs
+      - name: Mở màn và bấm nút ngẫu nhiên trên các đảo do bot máy chủ tạo ra
+        run: node Client/tools/check-monkey.mjs
+      - name: Lệnh mạng qua đường truyền chập chờn, đổi Wi-Fi sang 4G
+        run: node Client/tools/check-live.mjs --rough
       - name: Chơi hướng dẫn bằng cú chạm trên giao diện
         run: node Client/tools/check-live.mjs --ui
       - name: Chơi lại trên màn 20:9 có tai thỏ với chữ dài thêm 40%

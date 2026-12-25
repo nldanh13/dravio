@@ -21,17 +21,25 @@ const CHASE: float = 1.25
 const CUDDLE: PackedFloat32Array = [0.65, 0.85, 1.1]
 ## Đầu chênh nhau quá chừng này thì cúi chào thay vì cụng mũi (AN12 §1).
 const SAME_HEIGHT: float = 1.3
+## Tới nơi hẹn thì đứng đợi chừng này giây trước khi lại đi chơi.
+const LINGER: float = 8.0
+## Họ không có chân.
+const SERPENT: String = "FAM_004"
 ## Rượt tới gần chừng này thì vồ; vồ tới và né sang bao xa ở cỡ trưởng thành.
 const POUNCE_FROM: float = 2.6
 const POUNCE: float = 1.0
 const DODGE: float = 0.8
 const TIRED_PACE: float = 0.75
+## Lớn sang tuổi mới thì vươn cỡ trong chừng này giây (S32 §5).
+const GROW_TIME: float = 0.6
 
 var dragon_id: String
 var home: Vector3
 ## Đứng yên trong lúc hướng dẫn để ngón tay chỉ đúng chỗ.
 var roaming: bool = false
 var mood: MoodRules.Mood = MoodRules.Mood.FREE
+## Tiếng mỗi bước, xem [NearSounds].
+var step_sound: String = "paw"
 ## Gia đình đang ở trên đảo, và riêng bố mẹ.
 var kin: PackedStringArray = []
 var parents: PackedStringArray = []
@@ -41,6 +49,7 @@ var _look: String = ""
 var _activity: int = TemperRules.MIDDLE
 var _sociability: int = TemperRules.MIDDLE
 var _model: DragonModel
+var _clips: AnimationPlayer
 var _target: WorldTarget
 var _walk: Tween
 var _rest: Timer
@@ -57,6 +66,8 @@ var _chased: bool = false
 var _tired: bool = false
 ## Dáng đi của chặng này.
 var _gait: StringName = &"walk"
+## Lúc cử chỉ đang diễn sẽ xong, mili giây.
+var _gesture_ends: int = 0
 
 
 func _init(state: DragonState, p_home: Vector3, paths: IslandPaths, herd: Dictionary[String, DragonView]) -> void:
@@ -89,9 +100,15 @@ func refresh(state: DragonState, p_mood: MoodRules.Mood, job: String = "", post:
 	_model.calm = TemperRules.IDLE[_activity]
 	var evolved: bool = state.form != _form and not state.form.is_empty()
 	if state.age != _age or state.form != _form or GeneLook.key(state.known_genes) != _look:
+		var small: float = _model.height
+		var grown: bool = state.age > _age and is_node_ready()
 		_model.queue_free()
 		_target.queue_free()
 		_dress(state)
+		if grown and not Settings.reduced_motion:
+			_model.scale = Vector3.ONE * small / _model.height
+			_model.create_tween().tween_property(_model, "scale", Vector3.ONE, GROW_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			_model.play(&"happy")
 		if evolved and is_node_ready():
 			_model.play(&"evolve_pose")
 	if p_mood == mood and job == _job and post == _post:
@@ -125,9 +142,40 @@ func _dress(state: DragonState) -> void:
 	_model = DragonModel.new(state.species_id, state.age, state.form, state.known_genes)
 	_model.rest = pose
 	_model.calm = TemperRules.IDLE[_activity]
+	RarityGlow.dress(_model, state)
 	add_child(_model)
+	step_sound = footfall(Catalog.p1().species(state.species_id), _age)
+	_clips = _model.find_child("Clips", true, false)
 	_target = WorldTarget.new(WorldTarget.Kind.DRAGON, dragon_id, Vector3(1.3, _model.height * 0.9, 1.3))
 	add_child(_target)
+
+
+func height() -> float:
+	return _model.height
+
+
+func model() -> DragonModel:
+	return _model
+
+
+func target() -> WorldTarget:
+	return _target
+
+
+func clips() -> AnimationPlayer:
+	return _clips
+
+
+## Tiếng chân theo dáng: họ rắn trườn, con cỡ lớn đã trưởng thành giậm nặng, còn lại bước êm.
+static func footfall(species: Catalog.Species, age: DragonState.Age) -> String:
+	if species != null and species.family == SERPENT:
+		return "slither"
+	return "stomp" if species != null and species.size == "large" and age == DragonState.Age.ADULT else "paw"
+
+
+## Con càng nhỏ bước càng nhẹ và cao.
+func step_pitch() -> float:
+	return [1.35, 1.15, 1.0][_age]
 
 
 func cheer() -> void:
@@ -138,6 +186,71 @@ func cheer() -> void:
 func eat() -> void:
 	_stand()
 	_model.play(&"eat")
+	IslandFx.heart(self, _model.head() + Vector3(0, 0.6, 0))
+
+
+## Rảnh thì mới diễn; chỉ con điềm tĩnh ngước nhìn trời.
+func can_gesture(clip: StringName) -> bool:
+	return mood == MoodRules.Mood.FREE and roaming and not _model.rest.begins_with("sleep") and (clip != &"look_sky" or _activity == 0)
+
+
+## Dừng lại làm một cử chỉ rồi đi tiếp.
+func gesture(clip: StringName) -> void:
+	_halt()
+	_model.play(clip)
+	_rest.start(_model.duration(clip) + 0.5)
+	_gesture_ends = Time.get_ticks_msec() + int(_model.duration(clip) * 1000)
+
+
+## Đang ngáp hay vươn vai dở thì thủ lĩnh không vuốt cắt ngang.
+func can_be_petted() -> bool:
+	return is_idle() and Time.get_ticks_msec() >= _gesture_ends
+
+
+## Thủ lĩnh đứng cách tâm con rồng chừng này để tay vừa tới đầu nó.
+func arm_length() -> float:
+	return _model.reach + 0.6
+
+
+## Thủ lĩnh ở [param from] vuốt ve: quay lại và lim dim thích thú.
+func be_petted(from: Vector3) -> void:
+	_halt()
+	_face(from)
+	_model.play(&"happy")
+	_rest.start(PersonModel.LENGTHS[&"pet"] + 1.0)
+
+
+## Hai con đứng cách nhau chừng này thì mũi vừa chạm mũi.
+func closeness(friend: DragonView) -> float:
+	return _model.reach + friend._model.reach + 0.1
+
+
+## Có cảnh ở [param spot]: bỏ việc đang chơi mà tới, xong thì gọi [param then].
+func come_to(spot: Vector3, then: Callable) -> void:
+	_travel(spot, then)
+	if _is_walking():
+		_walk.tween_callback(_rest.start.bind(LINGER))
+
+
+## Bố mẹ đứng đối mặt: cao gần bằng nhau thì cụng mũi, không thì cúi chào (AN12 §1).
+func bond(friend: DragonView) -> void:
+	var tall: float = maxf(_model.height, friend._model.height)
+	var clip: StringName = &"nose_touch" if tall < minf(_model.height, friend._model.height) * SAME_HEIGHT else &"greet_bow"
+	_face(friend.position)
+	friend._face(position)
+	gesture(clip)
+	friend.gesture(clip)
+
+
+## Quay về hướng [param yaw] rồi diễn [param clip].
+func gesture_at(yaw: float, clip: StringName) -> void:
+	_turn_to(yaw)
+	gesture(clip)
+
+
+func greet_child(child: DragonView) -> void:
+	_face(child.position)
+	gesture(&"parent_greet")
 
 
 ## Bạn vừa tới nơi: quay lại chào.
@@ -558,6 +671,11 @@ func _step_out(pace: float) -> void:
 func _finish(then: Callable) -> void:
 	_walk = null
 	_model.play(&"idle")
+	# Người bạn đang tìm tới có thể đã rời đảo giữa đường.
+	for bound: Variant in then.get_bound_arguments():
+		if not is_instance_valid(bound):
+			_wait()
+			return
 	then.call()
 
 

@@ -33,7 +33,9 @@ func _init(replay: BattleReplay) -> void:
 		if unit < replay.team_size:
 			var id: String = replay.battle.team[unit]
 			var dragon: DragonState = Session.state.any_dragon(id) if Session.state != null else null
-			actor = BattleActor.dragon(replay.battle.portraits.get(id, BattleState.Portrait.new()), dragon.form if dragon != null else "", dragon.known_genes if dragon != null else {} as Dictionary[String, String])
+			var portrait: BattleState.Portrait = replay.battle.portraits.get(id, BattleState.Portrait.new())
+			# Xem lại trận cũ thì rồng có thể đã được thả đi.
+			actor = BattleActor.dragon(portrait, dragon.form, dragon.known_genes) if dragon != null else BattleActor.dragon(portrait)
 		else:
 			var index: int = unit - replay.team_size
 			var id: String = replay.battle.enemy_id
@@ -88,6 +90,9 @@ func wind_up(actor: int, target: int, heal: bool, seconds: float) -> void:
 func impact(actor: int, target: int, event: BattleState.Event, seconds: float) -> void:
 	var unit: BattleActor = actors[target]
 	if event.cast:
+		if StatusRules.is_mark(event):
+			_ring(unit, Palette.ELEMENTS[actors[actor].element] if actor >= 0 else Palette.HONEY, seconds)
+			return
 		_ring(unit, Palette.HONEY, seconds)
 		unit.rise(seconds)
 		return

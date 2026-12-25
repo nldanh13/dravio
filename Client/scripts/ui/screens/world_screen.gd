@@ -10,6 +10,8 @@ var _tab: String = PLACE
 var _map: WorldMap
 var _side: VBoxContainer
 var _out: int = 0
+## Cấp di tích đang chọn; 0 là chưa chọn, để màn tự gợi ý.
+var _tier: int = 0
 
 
 func _init() -> void:
@@ -71,6 +73,7 @@ func _place(side: VBoxContainer, state: IslandState, poi: WorldCatalog.Poi) -> v
 	var now: int = Session.server_now()
 	var known: bool = ExpeditionRules.is_known(poi, state)
 	var job: String = ExpeditionRules.job_at(poi, state)
+	var tier: int = _tier if _tier > 0 else ExpeditionRules.next_tier(poi, state)
 	var info: VBoxContainer = UiKit.column(8)
 	info.add_child(UiKit.paragraph(ExpeditionRules.name_of(poi, state), "HeadingLabel"))
 	if known:
@@ -93,19 +96,53 @@ func _place(side: VBoxContainer, state: IslandState, poi: WorldCatalog.Poi) -> v
 		if ResearchRules.total(ExpeditionRules.SCAN, state) > 0:
 			info.add_child(UiKit.paragraph(I18n.t("ui.world.scan_note", {"n": str(1 + ResearchRules.total(ExpeditionRules.SCAN, state))}), "SoftLabel"))
 	elif job == ExpeditionRules.COMBAT:
-		info.add_child(UiKit.paragraph(PveCatalog.p1().stage(ExpeditionRules.GUARDS[poi.id]).title(), "NumberLabel"))
-		info.add_child(UiKit.paragraph(I18n.t("ui.world.practice"), "SoftLabel"))
+		_fight(info, poi, tier, state)
 	side.add_child(keep_scroll(poi.id, info))
 	var block: String = ExpeditionRules.block(poi, state, now)
+	var ruin: WorldCatalog.Ruin = ExpeditionRules.ruin_at(poi, tier)
+	if job == ExpeditionRules.COMBAT and ruin != null and not ExpeditionRules.is_ruin_open(ruin, state):
+		block = I18n.t("ui.world.ruin_needs", {"name": ResearchRules.name_of(ruin.tech_id)})
 	if block.is_empty() and ExpeditionRules.ready_dragons(state, now).is_empty():
 		block = I18n.t("ui.world.no_dragon")
 	if not block.is_empty():
 		side.add_child(UiKit.centred(block, "SoftLabel" if job.is_empty() else "ErrorLabel"))
 	if job.is_empty():
 		return
-	var act: Button = UiKit.button(I18n.t("ui.world.choose." + job), Router.open.bind("expedition", {"poi": poi.id}), "PrimaryButton")
+	var other: WorldCatalog.Poi = ExpeditionRules.site_for(poi.resource, state, now, poi.id) if job == ExpeditionRules.GATHER and not block.is_empty() else null
+	if other != null:
+		# Mỏ này cạn hoặc đã có đoàn: chỉ mỏ cùng loại gần nhất, không tự gửi (S72 §4).
+		side.add_child(UiKit.button(I18n.t("ui.world.instead", {"place": ExpeditionRules.name_of(other, state)}), _show_place.bind(other.id)))
+		return
+	var act: Button = UiKit.button(I18n.t("ui.world.choose.ruin" if ruin != null else "ui.world.choose." + job), Router.open.bind("expedition", {"poi": poi.id, "tier": tier}), "PrimaryButton")
 	act.disabled = not block.is_empty()
 	side.add_child(act)
+
+
+## Đội địch canh nơi này. Di tích có hàng chọn cấp; cấp chưa thắng cho biết thưởng.
+func _fight(info: VBoxContainer, poi: WorldCatalog.Poi, tier: int, state: IslandState) -> void:
+	if not ExpeditionRules.ruins_at(poi).is_empty():
+		var ids: Array[String] = ["1"]
+		var captions: PackedStringArray = ["I"]
+		for each: WorldCatalog.Ruin in ExpeditionRules.ruins_at(poi):
+			ids.append(str(each.tier))
+			captions.append(ExpeditionRules.roman(each.tier))
+		info.add_child(UiKit.tabs(ids, captions, str(tier), _set_tier, 64))
+	var stage: PveCatalog.Stage = PveCatalog.p1().stage(ExpeditionRules.stage_at(poi, tier))
+	info.add_child(UiKit.paragraph(stage.title(), "NumberLabel"))
+	info.add_child(UiKit.paragraph(I18n.t("ui.pve.suggest", {"lv": str(stage.level), "n": str(stage.team)}), "SoftLabel"))
+	var ruin: WorldCatalog.Ruin = ExpeditionRules.ruin_at(poi, tier)
+	if ruin == null or state.world.cleared.has(ruin.stage_id):
+		info.add_child(UiKit.paragraph(I18n.t("ui.world.practice" if ruin == null else "ui.world.ruin_done"), "SoftLabel"))
+		return
+	var prize: HBoxContainer = UiKit.row()
+	prize.add_child(UiKit.paragraph(I18n.t("ui.world.ruin_prize"), "SoftLabel"))
+	prize.add_child(UiKit.amounts({"gold": ruin.gold}))
+	info.add_child(prize)
+
+
+func _set_tier(id: String) -> void:
+	_tier = id.to_int()
+	render()
 
 
 static func kind_text(poi: WorldCatalog.Poi) -> String:
@@ -161,6 +198,11 @@ func _flight_card(flight: WorldState.Flight, state: IslandState) -> Control:
 		column.add_child(UiKit.button(I18n.t("ui.world.recall"), _ask_recall.bind(flight.id)))
 	elif flight.cargo > 0:
 		column.add_child(UiKit.amounts({flight.resource: flight.cargo}))
+	if flight.gift > 0:
+		var gift: HBoxContainer = UiKit.row(10)
+		gift.add_child(UiKit.label(I18n.t("ui.world.gift"), "SoftLabel"))
+		gift.add_child(UiKit.amounts({flight.gift_id: flight.gift}))
+		column.add_child(gift)
 	return UiKit.cell(column, _show.bind(flight.poi_id), false, 10)
 
 
@@ -197,13 +239,20 @@ func _set_tab(tab: String) -> void:
 
 func _pick(id: String) -> void:
 	_picked = id
+	_tier = 0
 	_tab = PLACE
 	render()
+
+
+func _show_place(id: String) -> void:
+	_pick(id)
+	_map.centre_on.call_deferred(id)
 
 
 ## Chạm thẻ đoàn thì đưa nơi đoàn tới vào giữa bản đồ, vẫn ở tab Đoàn.
 func _show(id: String) -> void:
 	_picked = id
+	_tier = 0
 	_map.set_overview(false)
 	_map.centre_on.call_deferred(id)
 	render()

@@ -9,10 +9,13 @@
 
 ## Quyết định
 - Được viết và merge tính năng P2, sau đó P3 và P4, theo thiết kế trong GDD và số liệu trong `GameData/`.
-- Mỗi tính năng có một cờ máy chủ riêng, mặc định tắt: `DRAVIO_EXPEDITIONS`, `DRAVIO_SURVIVAL`, `DRAVIO_RESEARCH`, `DRAVIO_DECORATIONS`, `DRAVIO_GENETICS`, `DRAVIO_STORY`, `DRAVIO_EVOLUTION`, `DRAVIO_ACHIEVEMENTS`. Hàng chờ xây (D04.34) đi cùng `DRAVIO_RESEARCH` vì ba nghiên cứu mở rộng nó. Chuyên môn công trình (D04.31) cũng đi cùng cờ này vì nghiên cứu mở nó. Xong miễn phí dưới ngưỡng (D04.28) thuộc P1 nên việc xây luôn có, không cần cờ. Phiên P1 kín (`--island-p1`, `--room-p1`) luôn tắt cả sáu.
+- Mỗi tính năng có một cờ máy chủ riêng, mặc định tắt: `DRAVIO_EXPEDITIONS`, `DRAVIO_SURVIVAL`, `DRAVIO_RESEARCH`, `DRAVIO_DECORATIONS`, `DRAVIO_GENETICS`, `DRAVIO_STORY`, `DRAVIO_EVOLUTION`, `DRAVIO_ACHIEVEMENTS`, `DRAVIO_EVENTS`, `DRAVIO_FORGE`, `DRAVIO_SCROLLS`, `DRAVIO_WEEKLY`, `DRAVIO_FESTIVALS`, `DRAVIO_LAYOUTS`, `DRAVIO_MASTERY`, `DRAVIO_STATUSES`, `DRAVIO_EVOLUTION_E2` (chỉ có tác dụng khi `DRAVIO_EVOLUTION` cũng bật), `DRAVIO_HISTORY`, `DRAVIO_SKILL_SETS`, `DRAVIO_MEMORIES`. Hàng chờ xây (D04.34) đi cùng `DRAVIO_RESEARCH` vì ba nghiên cứu mở rộng nó. Chuyên môn công trình (D04.31) cũng đi cùng cờ này vì nghiên cứu mở nó. Xong miễn phí dưới ngưỡng (D04.28) thuộc P1 nên việc xây luôn có, không cần cờ. Phiên P1 kín (`--island-p1`, `--room-p1`) luôn tắt tất cả.
 - Tắt cờ chỉ chặn lệnh mới. Việc đang chạy vẫn kết thúc và người chơi giữ những gì đã có.
 - Không bán hoặc trừ tài nguyên cho thứ máy chủ chưa áp dụng. Nút nghiên cứu chưa có hiệu ứng trong game thì chưa nghiên cứu được.
 - `CURRENT.md` và các tệp ghim trong `GameData/p1-freeze.json` giữ nguyên từng byte: chúng vẫn mô tả đúng hồ sơ P1. ADR này chỉ thay câu "đang tắt P2, P3, P4" đối với việc viết mã.
+- Ngày 25/12/2026 chủ dự án duyệt hai bộ kỹ năng lưu sẵn mà CURRENT §3 (Skill / D10) đang chặn: `skill.template_save` và `skill.template_apply`, sau cờ `DRAVIO_SKILL_SETS`. Miễn phí, chỉ áp khi rồng ở trên đảo, không tự đổi bộ.
+- Kỷ niệm của từng rồng (D05.49), sau cờ `DRAVIO_MEMORIES`: chỉ ghi mốc lớn và số trận thắng, không có lệnh mới, không đổi chỉ số. Danh hiệu "Cựu binh" (D05.48) chỉ là chữ; phần cộng tới 2% mà tài liệu đề xuất chưa làm.
+- Xoay công trình và trang trí (S24 §2.1, D21.08): `building.move`, `decor.move`, `decor.place` nhận thêm `rot` 0, 90, 180 hoặc 270. Chỉ đổi cách nhìn và thuộc phần dời công trình đã có, nên không có cờ riêng. Bản lưu v41 chỉ khi có trang trí hoặc bố cục đã xoay.
 
 Chưa được duyệt và phải hỏi riêng: đổi số cân bằng, tiền thật, triển khai hoặc phát hành.
 

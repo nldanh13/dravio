@@ -15,6 +15,7 @@ const UPGRADES_ONLY: String = "SKL_047"
 const GROUPS: Dictionary[String, String] = {
 	"attack": "attack", "attack_pct": "attack", "attack_speed_pct": "attack", "atk_buff_pct": "attack", "accuracy_pct": "attack", "reflect_damage_pct": "attack",
 	"heal_max_hp_pct": "heal", "hp_pct": "heal", "slow_duration": "slow", "production_bonus_pct": "work", "build_bonus_pct": "work",
+	"cargo_bonus_pct": "explore", "gather_speed_pct": "explore", "travel_speed_pct": "explore",
 }
 ## Hiệu ứng máy chủ chưa áp dụng; phải nói rõ trước khi người chơi tốn cuộn hoặc sách.
 const NOT_APPLIED: Array[String] = ["slow_duration", "accuracy_pct"]
@@ -22,6 +23,11 @@ const NOT_APPLIED: Array[String] = ["slow_duration", "accuracy_pct"]
 
 static func group(def: Catalog.Skill) -> String:
 	return GROUPS.get(def.effect, "guard")
+
+
+## Kỹ năng lao động có tác dụng khi rồng làm việc hoặc đi xa, không phải trong trận.
+static func is_work(def: Catalog.Skill) -> bool:
+	return group(def) in ["work", "explore"]
 
 
 static func learned_max() -> int:
@@ -146,13 +152,13 @@ static func teach_payload(dragon: DragonState, skill: Catalog.Skill, teacher: Dr
 
 
 ## Phần kỹ năng lao động đang trang bị thêm vào, tính bằng phần trăm của một phần trăm.
-static func work_bonus(dragon: DragonState, effect: String, fresh: bool = false) -> int:
+static func work_bonus(dragon: DragonState, effect: String, fresh: bool = false, resource: String = "") -> int:
 	var total: int = 0
 	for skill: DragonState.Skill in dragon.skills:
 		if skill.slot == 0 or (fresh and skill.id == UPGRADES_ONLY):
 			continue
 		var def: Catalog.Skill = Catalog.p1().skill(skill.id)
-		if def != null and def.effect == effect:
+		if def != null and def.effect == effect and (def.only.is_empty() or def.only == resource):
 			total += roundi(def.values[skill.level - 1] * 100)
 	return total
 

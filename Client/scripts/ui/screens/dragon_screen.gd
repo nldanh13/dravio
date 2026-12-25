@@ -2,7 +2,7 @@ class_name DragonScreen
 extends GameWindow
 ## Hồ sơ một con rồng: chân dung, bốn tab, nội dung tab.
 ## Ở tab Kỹ năng và Trang bị, cột trái đổi thành chi tiết của món đang chọn để không phải mở thêm lớp.
-## Tham số: `id`; tùy chọn `tab` và `scroll` (cuộn kỹ năng cần chọn sẵn).
+## Tham số: `id`; tùy chọn `herd` (thứ tự của nút ‹ ›), `tab` và `scroll` (cuộn kỹ năng cần chọn sẵn).
 
 const TABS: Array[String] = ["overview", "skills", "gear", "genes", "evo"]
 const VISIT: String = "visit_dragon_profile"
@@ -15,7 +15,9 @@ var _evolve: DragonEvolveTab
 var _gene: String = ""
 ## Khung 3D giữ qua các lần dựng lại màn, vì mỗi lệnh đều dựng lại mà nạp model thì tốn.
 var _stage: DragonStage
-var _awaiting_form: bool = false
+var _awaiting_form: String = ""
+## Con rồng ngay trước khi đổi hình, để cảnh nhận hình mới so sánh.
+var _before: DragonState
 
 
 func _init() -> void:
@@ -31,6 +33,10 @@ func _ready() -> void:
 	var state: IslandState = Session.state
 	if state.dragon(dragon_id()) != null and not state.quests.daily.has(VISIT):
 		Session.send(VISIT, dragon_id())
+
+
+func current_tab() -> String:
+	return _tab
 
 
 func dragon_id() -> String:
@@ -89,19 +95,20 @@ func _render(state: IslandState) -> void:
 			_gear.draw(side, main, dragon, state)
 		"evo":
 			_evolve.draw(side, main, dragon, state)
-			if _awaiting_form and not dragon.form.is_empty():
-				_awaiting_form = false
-				_stage.pose.call_deferred()
-				AudioManager.play(AudioManager.Cue.LEVEL_UP)
+			if not _awaiting_form.is_empty() and dragon.form == _awaiting_form:
+				_awaiting_form = ""
+				Router.open.call_deferred("evolved", {"before": _before, "after": dragon})
 		"genes":
 			draw_portrait(side, dragon)
 			_genes(main, dragon, state, active)
 		_:
 			draw_portrait(side, dragon)
 			if state.account.tutorial_done:
-				var more: Button = UiKit.button(I18n.t("ui.dprof.more"), open_dialog.bind(_draw_more))
-				more.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-				side.add_child(more)
+				var line: HBoxContainer = UiKit.row(10)
+				line.alignment = BoxContainer.ALIGNMENT_CENTER
+				line.add_child(_star_button(dragon, state.favorites.has(dragon.id)))
+				line.add_child(UiKit.button(I18n.t("ui.dprof.more"), open_dialog.bind(_draw_more)))
+				side.add_child(line)
 			_overview(main, dragon, state, active)
 
 
@@ -111,9 +118,10 @@ func _notification(what: int) -> void:
 		_stage.free()
 
 
-## Đã gửi lệnh nhận hình mới: khi rồng thật sự đổi hình thì nó mừng một lần.
-func celebrate_form() -> void:
-	_awaiting_form = true
+## Đã gửi lệnh nhận hình mới: khi rồng thật sự đổi hình thì mở cảnh nhận hình mới.
+func celebrate_form(form: String) -> void:
+	_before = Session.state.dragon(dragon_id())
+	_awaiting_form = form
 
 
 func select_tab(tab: String) -> void:
@@ -142,6 +150,13 @@ func _step_buttons(dragon: DragonState) -> HBoxContainer:
 	var line: HBoxContainer = UiKit.row(0)
 	var state: IslandState = Session.state
 	var herd: Array[DragonState] = state.dragons if state.dragon(dragon.id) != null else state.preserved
+	var order: PackedStringArray = args.get("herd", PackedStringArray())
+	if order.has(dragon.id):
+		herd = []
+		for id: String in order:
+			var other: DragonState = state.any_dragon(id)
+			if other != null:
+				herd.append(other)
 	if herd.size() > 1:
 		var place: int = herd.find(dragon)
 		line.add_child(_step_button("back", herd[posmod(place - 1, herd.size())]))
@@ -163,13 +178,21 @@ func _step_button(kind: String, other: DragonState) -> Button:
 func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, active: bool) -> void:
 	var now: int = Session.server_now()
 	var care: VBoxContainer = UiKit.column(10)
-	care.add_child(BottomCard.satiety_bar(dragon))
-	care.add_child(UiKit.stat_bar("energy", dragon.energy / 100.0, "%s %d%%" % [I18n.t("ui.bio.energy"), dragon.energy]))
-	care.add_child(UiKit.stat_bar("health", dragon.health / 100.0, "%s %d%%" % [I18n.t("ui.bio.health"), dragon.health]))
+	for id: String in BioRules.MARKS:
+		care.add_child(UiKit.stat_bar(id, BioRules.value(id, dragon) / 100.0, BioRules.text(id, dragon), BioRules.MARKS[id]))
 	var xp: String = "XP %s / %s" % [I18n.number(dragon.xp), I18n.number(dragon.next_xp)] if dragon.next_xp > 0 else I18n.t("ui.dprof.level_max")
 	care.add_child(UiKit.stat_bar("xp", float(dragon.xp) / dragon.next_xp if dragon.next_xp > 0 else 1.0, xp))
 	if dragon.task != null and dragon.task.end_at > now:
 		_task_line(care, dragon)
+	elif active and state.account.tutorial_done and dragon.task == null and not dragon.evolving:
+		var idle: HBoxContainer = UiKit.row()
+		var free: Label = UiKit.trimmed(UiKit.label(I18n.t("ui.work.idle"), "SoftLabel"))
+		free.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		idle.add_child(free)
+		idle.add_child(BottomCard.work_button(dragon))
+		care.add_child(idle)
+	if active and dragon.grows_at > now:
+		_growth_line(care, state, dragon)
 	# Hai thẻ chia nhau chiều cao còn lại để không hở một khoảng lớn trên hàng nút.
 	care.alignment = BoxContainer.ALIGNMENT_CENTER
 	var content: VBoxContainer = UiKit.column(14)
@@ -177,20 +200,32 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 	content.add_child(_filling(care) if dragon.stats != null else UiKit.panel("CardPanel", care))
 	if dragon.stats != null:
 		var stats: GridContainer = GridContainer.new()
-		stats.columns = 2
+		stats.columns = UiKit.columns(2)
 		stats.add_theme_constant_override("h_separation", 40)
 		stats.add_theme_constant_override("v_separation", 14)
 		stats.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var values: Dictionary[String, String] = {
 			"hp": I18n.number(dragon.stats.hp), "atk": I18n.number(dragon.stats.atk), "def": I18n.number(dragon.stats.def),
-			"spd": I18n.number(dragon.stats.spd), "crit": I18n.decimal(dragon.stats.crit) + "%", "res": I18n.decimal(dragon.stats.res) + "%",
+			"pace": I18n.t("ui.stat.pace.value", {"n": str(dragon.stats.spd)}), "crit": I18n.decimal(dragon.stats.crit) + "%", "res": I18n.decimal(dragon.stats.res) + "%",
 		}
 		for stat: String in values:
 			var fact: HBoxContainer = UiKit.fact(I18n.t("ui.stat." + stat), values[stat])
 			fact.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			stats.add_child(fact)
-		content.add_child(_filling(stats))
-	if dragon.age != DragonState.Age.ADULT and dragon.stats == null and active:
+		if dragon.stats.body.is_empty():
+			content.add_child(_filling(stats))
+		else:
+			# Chạm vào thẻ để xem từng chỉ số từ đâu mà có.
+			stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var card: VBoxContainer = UiKit.column(8)
+			card.alignment = BoxContainer.ALIGNMENT_CENTER
+			card.add_child(stats)
+			card.add_child(UiKit.label(I18n.t("ui.stat.source.hint"), "SoftLabel", HORIZONTAL_ALIGNMENT_RIGHT))
+			var open: Button = UiKit.cell(card, open_dialog.bind(_draw_sources))
+			open.accessibility_name = I18n.t("ui.stat.source.title")
+			open.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			content.add_child(open)
+	if dragon.age != DragonState.Age.ADULT and active:
 		var growth: VBoxContainer = UiKit.column(6)
 		if dragon.age == DragonState.Age.BABY:
 			growth.add_child(UiKit.paragraph(I18n.t("ui.growth.early"), "SoftLabel"))
@@ -219,6 +254,42 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 	main.add_child(actions)
 
 
+## Mỗi chỉ số: phần của rồng, phần trang bị cộng thẳng, phần cộng theo phần trăm.
+func _draw_sources(column: VBoxContainer) -> void:
+	var dragon: DragonState = Session.state.any_dragon(dragon_id())
+	if dragon == null or dragon.stats == null or dragon.stats.body.is_empty():
+		close_dialog.call_deferred()
+		return
+	column.add_child(UiKit.label(I18n.t("ui.stat.source.title"), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 12)
+	for head: String in ["", "ui.stat.source.body", "ui.stat.source.gear", "ui.stat.source.bonus", "ui.stat.source.total"]:
+		grid.add_child(_source_cell("" if head.is_empty() else I18n.t(head), "SoftLabel"))
+	for stat: String in StatRules.SPLIT:
+		grid.add_child(_source_cell(I18n.t("ui.stat." + stat), "SoftLabel", HORIZONTAL_ALIGNMENT_LEFT))
+		for part: int in [dragon.stats.body[stat], dragon.stats.gear[stat], StatRules.bonus(dragon.stats, stat)] as Array[int]:
+			grid.add_child(_source_cell(I18n.number(part) if part != 0 else "–", ""))
+		grid.add_child(_source_cell(I18n.number(StatRules.total(dragon.stats, stat)), "NumberLabel"))
+	column.add_child(grid)
+	column.add_child(UiKit.paragraph(I18n.t("ui.stat.source.note"), "SoftLabel"))
+	column.add_child(UiKit.button(I18n.t("ui.btn.close"), close_dialog))
+
+
+static func _source_cell(text: String, variation: String, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_RIGHT) -> Label:
+	var cell: Label = UiKit.label(text, variation, align)
+	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return cell
+
+
+## Ngôi sao vàng là yêu thích: dễ tìm lại, và không thả nhầm được.
+static func _star_button(dragon: DragonState, on: bool) -> Button:
+	var node: Button = UiKit.glyph_button("star", "ui.favorite.remove" if on else "ui.favorite.add", Session.send.bind(RosterRules.FAVORITE, dragon.id, RosterRules.favorite_payload(not on)))
+	(node.get_child(0) as Glyph).tint = Palette.HONEY if on else Palette.PLANK
+	return node
+
+
 ## Các việc ít dùng của một con rồng: đổi tên, làm đại diện, thả về tự nhiên. Việc chưa làm được thì nói lý do ngay dưới nút.
 func _draw_more(column: VBoxContainer) -> void:
 	var state: IslandState = Session.state
@@ -227,6 +298,8 @@ func _draw_more(column: VBoxContainer) -> void:
 		close_dialog.call_deferred()
 		return
 	column.add_child(UiKit.label(dragon.display_name(I18n.locale), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	if MemoryRules.is_open(state):
+		column.add_child(UiKit.button(I18n.t("ui.memory.open"), open_dialog.bind(DragonMemories.draw.bind(self, dragon.id))))
 	column.add_child(UiKit.button(I18n.t("ui.rename.open"), func() -> void:
 		close_dialog()
 		Router.open("rename_dragon", {"id": dragon.id})))
@@ -245,6 +318,15 @@ func _draw_more(column: VBoxContainer) -> void:
 	represent.disabled = not reason.is_empty()
 	if represent.disabled:
 		column.add_child(UiKit.centred(reason, "SoftLabel"))
+	if state.dragon(dragon.id) != null and state.dragons.size() > 1:
+		var on: bool = HerdShow.shown(state).has(dragon.id)
+		var show_it: Button = UiKit.button(I18n.t("ui.show.hide_one" if on else "ui.show.show_one"), func() -> void:
+			HerdShow.toggle(Session.state, dragon.id)
+			close_dialog())
+		show_it.disabled = not on and HerdShow.is_full(state)
+		column.add_child(show_it)
+		if show_it.disabled:
+			column.add_child(UiKit.centred(I18n.t("ui.show.full", {"n": str(HerdShow.most())}), "SoftLabel"))
 	var release: Button = UiKit.button(I18n.t("ui.release.open"), open_dialog.bind(_draw_release))
 	var block: String = RosterRules.release_block(state, dragon)
 	release.disabled = not block.is_empty()
@@ -298,6 +380,20 @@ func _task_line(care: VBoxContainer, dragon: DragonState) -> void:
 		count_down(dragon.task.end_at, func(left: int) -> void: task.text = task_text(dragon.task, left))
 
 
+## Còn bao lâu thì lớn, và nút rút ngắn khi trong túi có Xúc tác tăng trưởng.
+func _growth_line(care: VBoxContainer, state: IslandState, dragon: DragonState) -> void:
+	var line: HBoxContainer = UiKit.row()
+	var until: Label = UiKit.paragraph("", "SoftLabel", 200)
+	until.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	until.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(until)
+	if dragon.catalyst_cut > 0 and state.item_count(BagRules.CATALYST) > 0:
+		line.add_child(UiKit.button(I18n.t("ui.growth.catalyst", {"t": I18n.duration(dragon.catalyst_cut)}), Session.send.bind(BagRules.USE, BagRules.CATALYST, BagRules.growth_payload(dragon))))
+	care.add_child(line)
+	count_down(dragon.grows_at, func(left: int) -> void:
+		until.text = I18n.t("ui.growth.until", {"age": I18n.t(dragon.next_age_key()), "t": I18n.countdown(left)}))
+
+
 static func _filling(content: Control) -> PanelContainer:
 	var card: PanelContainer = UiKit.panel("CardPanel", content)
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -334,6 +430,25 @@ static func _swap_block(other: DragonState) -> String:
 
 # ── Di truyền ───────────────────────────────────────────────────────────────
 
+## Bậc thành thạo nguyên tố chủ đạo, thưởng đang có và cách lên bậc.
+func _mastery(column: VBoxContainer, dragon: DragonState, state: IslandState) -> void:
+	var level: int = MasteryRules.level(dragon, state)
+	var most: int = MasteryRules.cap(dragon)
+	var head: HBoxContainer = UiKit.row(12)
+	head.add_child(UiKit.label(I18n.t("ui.mastery.level", {"n": str(level), "max": str(most)}), "NumberLabel"))
+	var points: int = MasteryRules.experience(dragon, state)
+	if level < most:
+		var next: int = MasteryRules.needed(level + 1)
+		head.add_child(UiKit.bar(float(points) / next, "%s / %s" % [I18n.number(points), I18n.number(next)]))
+	column.add_child(head)
+	if level > 0:
+		column.add_child(UiKit.paragraph(I18n.t("ui.mastery.bonus", {"n": str(MasteryRules.bonus(level)), "element": I18n.t("element." + dragon.element)}), "", 300))
+	var next_step: String = I18n.t("ui.mastery.how", {"win": str(MasteryRules.gain(true)), "loss": str(MasteryRules.gain(false))})
+	if level == most:
+		next_step = I18n.t("ui.mastery.cap_evolve" if EvolutionRules.choices(dragon).any(EvolutionRules.is_open.bind(state)) else "ui.mastery.cap")
+	column.add_child(UiKit.paragraph(next_step, "SoftLabel", 300))
+
+
 func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active: bool) -> void:
 	var content: VBoxContainer = UiKit.column(14)
 	var elements: VBoxContainer = UiKit.column(6)
@@ -346,10 +461,15 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 		var line: HBoxContainer = UiKit.element(id)
 		for stat: DragonState.ElementStat in dragon.element_stats:
 			if stat.element == id:
-				var values: Label = UiKit.trimmed(UiKit.label("%s %d · %s %d" % [I18n.t("ui.gene.col.affinity"), stat.affinity, I18n.t("ui.gene.col.mastery"), stat.mastery], "SoftLabel", HORIZONTAL_ALIGNMENT_RIGHT))
+				var text: String = "%s %d" % [I18n.t("ui.gene.col.affinity"), stat.affinity]
+				if id != dragon.element or not MasteryRules.is_open(state):
+					text += " · %s %d" % [I18n.t("ui.gene.col.mastery"), stat.mastery]
+				var values: Label = UiKit.trimmed(UiKit.label(text, "SoftLabel", HORIZONTAL_ALIGNMENT_RIGHT))
 				values.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				line.add_child(values)
 		elements.add_child(line)
+		if id == dragon.element and MasteryRules.is_open(state):
+			_mastery(elements, dragon, state)
 	content.add_child(UiKit.panel("CardPanel", elements))
 
 	_potentials(content, dragon, state)
@@ -365,10 +485,9 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 	if not looks.is_empty():
 		var look: VBoxContainer = UiKit.column(8)
 		look.add_child(UiKit.label(I18n.t("ui.gene.looks"), "HeadingLabel"))
-		var grid: GridContainer = _pairs()
+		# Mỗi dòng một gen: tên màu và kiểu dáng dài, chia hai cột thì tên gen bị cắt.
 		for gene: String in looks:
-			grid.add_child(_gene_fact(GeneRules.name_of(gene), GeneRules.look_text(dragon, gene)))
-		look.add_child(grid)
+			look.add_child(_gene_fact(GeneRules.name_of(gene), GeneRules.look_text(dragon, gene)))
 		content.add_child(UiKit.panel("CardPanel", look))
 
 	var family: VBoxContainer = UiKit.column(8)
@@ -377,12 +496,15 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(caption)
 	family.add_child(head)
+	# Dòng cổ của họ rồng và câu khắc trên di tích (LORE §3); chỉ là chuyện kể, không cộng gì.
+	var line_id: String = Catalog.p1().species(dragon.species_id).family
+	family.add_child(UiKit.paragraph(I18n.t("ui.line.quote", {"name": I18n.t("ui.line.name." + line_id), "words": I18n.t("ui.line.words." + line_id)}), "SoftLabel"))
 	var parents: PackedStringArray = Lineage.known_parents(state, dragon.id)
 	if parents.is_empty():
 		family.add_child(UiKit.label(I18n.t("ui.godot.no_parents"), "SoftLabel"))
 	else:
 		family.add_child(_relatives(parents, state))
-		head.add_child(UiKit.button(I18n.t("ui.gene.tree"), open_dialog.bind(_draw_tree)))
+		head.add_child(UiKit.button(I18n.t("ui.gene.tree"), open_dialog.bind(_draw_tree.bind(dragon.id))))
 	var children: Array[DragonState] = Lineage.children_of(state, dragon.id)
 	if not children.is_empty():
 		family.add_child(UiKit.label(I18n.t("ui.gene.children", {"n": str(children.size())}), "HeadingLabel"))
@@ -437,7 +559,7 @@ func _potentials(content: VBoxContainer, dragon: DragonState, state: IslandState
 
 static func _pairs() -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 40)
 	grid.add_theme_constant_override("v_separation", 6)
 	return grid
@@ -518,7 +640,7 @@ func _draw_study(column: VBoxContainer) -> void:
 	column.add_child(cost)
 	var problem: String = GeneRules.error(dragon, _gene, state)
 	if not problem.is_empty():
-		column.add_child(UiKit.centred(I18n.error_text(problem), "ErrorLabel"))
+		column.add_child(UiKit.centred(BuildRules.missing_text(GeneRules.cost(_gene, state), state) if problem == "INSUFFICIENT" else I18n.error_text(problem), "ErrorLabel"))
 	column.add_child(dialog_actions(I18n.t("ui.gene.study_ok"), Session.send.bind(GeneRules.STUDY, dragon.id, "gene=" + _gene), not problem.is_empty()))
 
 
@@ -550,18 +672,22 @@ func _relatives(ids: PackedStringArray, state: IslandState) -> Control:
 	return flow
 
 
-func _draw_tree(column: VBoxContainer) -> void:
+## [param root] là con đứng dưới cùng của cây: rồng đang xem, hoặc một tổ tiên khi đi ngược lên.
+func _draw_tree(column: VBoxContainer, root: String) -> void:
 	var state: IslandState = Session.state
-	column.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.gtree.title", {"name": Lineage.name_of(state, dragon_id())}), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)))
-	column.add_child(FamilyTree.new(state, dragon_id(), _show_other))
-	var close: Button = UiKit.button(I18n.t("ui.btn.close"), close_dialog)
-	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(close)
+	column.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.gtree.title", {"name": Lineage.name_of(state, root)}), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER)))
+	column.add_child(FamilyTree.new(state, root, _show_other, func(elder: String) -> void: open_dialog(_draw_tree.bind(elder))))
+	var line: HBoxContainer = UiKit.row(20)
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	if root != dragon_id():
+		line.add_child(UiKit.button(I18n.t("ui.gtree.back", {"name": Lineage.name_of(state, dragon_id())}), open_dialog.bind(_draw_tree.bind(dragon_id()))))
+	line.add_child(UiKit.button(I18n.t("ui.btn.close"), close_dialog))
+	column.add_child(line)
 
 
 func _show_other(id: String, tab: String = "genes") -> void:
 	close_dialog()
-	args = {"id": id}
+	args = {"id": id, "herd": args.get("herd", PackedStringArray())}
 	_tab = tab
 	_skills = DragonSkillsTab.new(self, "")
 	_gear = DragonGearTab.new(self)

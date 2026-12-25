@@ -24,37 +24,42 @@ static func is_open(building: BuildingState, state: IslandState) -> bool:
 	return state.account.tutorial_done and building.is_producer() and not Catalog.p1().building(building.type_id).produces.is_empty()
 
 
+## Đang giúp ở một công trình trên đảo thì gọi về được ngay.
+static func can_recall(dragon: DragonState) -> bool:
+	return dragon.task != null and (dragon.task.kind == KIND or dragon.task.kind == BUILD_KIND)
+
+
 static func is_waiting(task: DragonState.Task) -> bool:
 	return task.kind == KIND and task.end_at == WAITING
 
 
-## Phần thêm nếu con rồng này làm ngay bây giờ: 10% mỗi sao, rồng nhỏ và rồng đói giúp ít hơn, kỹ năng lao động giúp thêm.
-static func bonus(dragon: DragonState) -> int:
+## Phần thêm nếu con rồng này làm ngay bây giờ: 10% mỗi sao, rồng nhỏ và rồng đói giúp ít hơn, kỹ năng lao động và bùa giúp thêm.
+static func bonus(dragon: DragonState, state: IslandState) -> int:
 	var full: int = 1000 * GeneRules.work_stars(dragon, "production")
 	match dragon.age:
 		DragonState.Age.BABY: full = full * 50 / 100
 		DragonState.Age.JUVENILE: full = full * 75 / 100
-	full = mini(MAX_HELP, full + SkillRules.work_bonus(dragon, "production_bonus_pct"))
+	full = mini(MAX_HELP, full + SkillRules.work_bonus(dragon, "production_bonus_pct") + GearRules.work_bonus(dragon, "production_pct", state))
 	if dragon.satiety < 10:
 		return 0
 	return full * 50 / 100 if dragon.satiety < MIN_SATIETY else full
 
 
 ## Phần tốc độ xây thêm: 10% tới 30% theo sao, rồng nhỏ chưa giúp được. [param fresh] là việc xây mới.
-static func build_bonus(dragon: DragonState, fresh: bool = false) -> int:
+static func build_bonus(dragon: DragonState, state: IslandState, fresh: bool = false) -> int:
 	if dragon.age == DragonState.Age.BABY or dragon.satiety < 10:
 		return 0
 	var full: int = 500 + 500 * GeneRules.work_stars(dragon, "build")
 	if dragon.age == DragonState.Age.JUVENILE:
 		full = full * 75 / 100
-	full = mini(MAX_BUILD_HELP, full + SkillRules.work_bonus(dragon, "build_bonus_pct", fresh))
+	full = mini(MAX_BUILD_HELP, full + SkillRules.work_bonus(dragon, "build_bonus_pct", fresh) + GearRules.work_bonus(dragon, "build_pct", state))
 	return full * 50 / 100 if dragon.satiety < MIN_SATIETY else full
 
 
 ## Giờ xong mới nếu con rồng này giúp từ bây giờ; nó mệt giữa chừng thì phần còn lại thợ tự làm.
 static func end_with(job: JobState, dragon: DragonState, now: int, state: IslandState) -> int:
 	var basis: int = 10000 + 100 * ResearchRules.total("build_speed", state)
-	var gain: int = build_bonus(dragon, job.kind == JobState.Kind.BUILD)
+	var gain: int = build_bonus(dragon, state, job.kind == JobState.Kind.BUILD)
 	var left: int = maxi(0, job.end_at - now)
 	var shift: int = (dragon.energy - TIRED) * 3600 / 6
 	var done: int = shift * (basis + gain) / basis
@@ -107,12 +112,77 @@ static func candidates(building_id: String, state: IslandState, project: bool = 
 		var free_a: bool = block(a, project).is_empty()
 		if free_a != block(b, project).is_empty():
 			return free_a
-		var gain_a: int = build_bonus(a, fresh) if project else bonus(a)
-		var gain_b: int = build_bonus(b, fresh) if project else bonus(b)
+		var gain_a: int = build_bonus(a, state, fresh) if project else bonus(a, state)
+		var gain_b: int = build_bonus(b, state, fresh) if project else bonus(b, state)
 		if gain_a != gain_b:
 			return gain_a > gain_b
 		return a.energy > b.energy if a.energy != b.energy else a.id < b.id)
 	return out
+
+
+## Một chỗ rồng có thể nhận việc: việc đang xây ([member job]) hoặc công trình sản xuất.
+class Site extends RefCounted:
+	var building: BuildingState
+	var job: JobState
+	## Con đang giữ chỗ; rỗng nếu còn trống.
+	var helper: String = ""
+	## Khóa chữ nói vì sao con này chưa vào đây được.
+	var block: String = ""
+
+	func key() -> String:
+		return building.id + ("/build" if job != null else "")
+
+
+## Mọi chỗ làm trên đảo cho một con rồng: vào được trước, còn trống trước, việc đang xây trước.
+static func sites(dragon: DragonState, state: IslandState, now: int) -> Array[Site]:
+	var out: Array[Site] = []
+	for building: BuildingState in state.buildings:
+		var job: JobState = state.construction_job(building.id)
+		if job != null and state.account.tutorial_done and not job.is_paused() and job.seconds_left(now) > SpecRules.free_seconds(state):
+			out.append(_site(building, job, state.work_projects.get(building.id), dragon))
+		if building.level > 0 and is_open(building, state):
+			out.append(_site(building, null, state.work_posts.get(building.id), dragon))
+	var order: Array[Site] = out.duplicate()
+	out.sort_custom(func(a: Site, b: Site) -> bool:
+		if a.block.is_empty() != b.block.is_empty():
+			return a.block.is_empty()
+		if a.helper.is_empty() != b.helper.is_empty():
+			return a.helper.is_empty()
+		if (a.job != null) != (b.job != null):
+			return a.job != null
+		return order.find(a) < order.find(b))
+	return out
+
+
+## Nơi con rồng này nhận việc được ngay, mỗi công trình một chỗ tốt nhất, để thắp sáng trên đảo.
+static func lit(dragon: DragonState, state: IslandState, now: int) -> Dictionary[String, Site]:
+	var out: Dictionary[String, Site] = {}
+	if dragon != null:
+		for site: Site in sites(dragon, state, now):
+			if site.block.is_empty() and not out.has(site.building.id):
+				out[site.building.id] = site
+	return out
+
+
+## Phần con rồng này thêm được ở một chỗ.
+static func gain(site: Site, dragon: DragonState, state: IslandState) -> int:
+	return bonus(dragon, state) if site.job == null else build_bonus(dragon, state, site.job.kind == JobState.Kind.BUILD)
+
+
+static func send(site: Site, dragon_id: String) -> void:
+	if site.job != null:
+		Session.send(HELP, site.building.id, "dragon=" + dragon_id)
+	else:
+		Session.send(ASSIGN, dragon_id, payload(site.building.id))
+
+
+static func _site(building: BuildingState, job: JobState, post: WorkPost, dragon: DragonState) -> Site:
+	var site: Site = Site.new()
+	site.building = building
+	site.job = job
+	site.helper = post.dragon_id if post != null else ""
+	site.block = block(dragon, job != null)
+	return site
 
 
 ## Sản lượng mỗi giờ của công trình khi có phần thêm này từ rồng.

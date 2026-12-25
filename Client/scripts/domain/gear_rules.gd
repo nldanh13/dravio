@@ -62,6 +62,16 @@ static func worn(state: IslandState, dragon_id: String, slot: String) -> GearSta
 	return null
 
 
+## Phần bùa đang mặc giúp việc trên đảo, phần trăm × 100.
+static func work_bonus(dragon: DragonState, stat: String, state: IslandState) -> int:
+	var item: GearState = worn(state, dragon.id, "support")
+	var extra: int = 100 * ForgeRules.total(state, dragon, stat)
+	if item == null:
+		return extra
+	var def: Catalog.Gear = Catalog.p1().gear(item.def_id)
+	return extra + (roundi(value(def, item.enhance) * 100) if def.stat == stat else 0)
+
+
 ## Chỉ số thêm hoặc bớt nếu đổi từ món đang mặc sang món này. Hai món cộng hai chỉ số khác nhau thì không so được: 0.
 static func gain(state: IslandState, dragon_id: String, item: GearState) -> float:
 	var def: Catalog.Gear = Catalog.p1().gear(item.def_id)
@@ -99,6 +109,25 @@ static func equip_block(dragon: DragonState, def: Catalog.Gear) -> String:
 	if species == null or not def.families.has(species.family):
 		return I18n.error_text("GEAR_INCOMPATIBLE")
 	return I18n.error_text("BUSY") if dragon.evolving else ""
+
+
+## Món mới nhất thuộc loại này chưa ai mặc, null nếu không có.
+static func spare(state: IslandState, def_id: String) -> GearState:
+	for i: int in range(state.gear.size() - 1, -1, -1):
+		if state.gear[i].def_id == def_id and state.gear[i].dragon_id.is_empty():
+			return state.gear[i]
+	return null
+
+
+## Rồng mặc được món này đứng trước, chưa có gì ở ô đó thì trước nữa.
+static func wearers(state: IslandState, def: Catalog.Gear) -> Array[DragonState]:
+	var out: Array[DragonState] = state.dragons.duplicate()
+	var rank: Dictionary[String, int] = {}
+	for i: int in out.size():
+		var order: int = 2 if not equip_block(out[i], def).is_empty() else 1 if worn(state, out[i].id, def.slot) != null else 0
+		rank[out[i].id] = order * out.size() + i
+	out.sort_custom(func(a: DragonState, b: DragonState) -> bool: return rank[a.id] < rank[b.id])
+	return out
 
 
 static func equip_payload(dragon: DragonState, gear: GearState, def: Catalog.Gear) -> String:

@@ -41,6 +41,27 @@ func test_stage_locks_and_next_stage() -> void:
 	equal(PveRules.next_stage(state), stages[19], "last open stage when all are won")
 
 
+func test_roster_puts_ready_dragons_first() -> void:
+	var state: IslandState = IslandState.new()
+	var stage: PveCatalog.Stage = PveCatalog.p1().stages[0]
+	state.dragons = [_dragon("low", 2, "fire"), _dragon("ill", 9, "fire"), _dragon("high", 6, "wood")]
+	state.dragons[1].health = 10
+	equal(_ids(PveRules.roster(stage, state, NOW)), "high,low,ill", "the one who cannot fight is last")
+	equal(_ids(PveRules.roster(stage, state, NOW, "fire")), "low,ill", "one element")
+	for dragon: DragonState in PveRules.roster(stage, state, NOW, PveRules.ADVANTAGE):
+		check(PveRules.matchup(dragon, stage.main_enemy()) > 0, dragon.id)
+	var picks: Array[String] = PveRules.roster_picks(stage, state)
+	check(picks.has("fire") and picks.has("wood"), "both elements can be picked")
+	state.dragons.pop_back()
+	equal(PveRules.roster_picks(stage, state).size(), 0, "one element needs no filter")
+
+
+func test_swapping_slots() -> void:
+	equal(",".join(PveRules.swapped(["a", "", "b"], 0, 1)), ",a,b", "into an empty slot")
+	equal(",".join(PveRules.swapped(["a", "", "b"], 0, 2)), "b,,a")
+	equal(",".join(PveRules.swapped(["a", "", "b"], 2, 2)), "a,,b", "onto itself")
+
+
 func test_one_reason_blocks_a_dragon() -> void:
 	var dragon: DragonState = _dragon("A", 5, "fire")
 	equal(PveRules.blocked_key(dragon, NOW), "", "ready")
@@ -92,6 +113,17 @@ func test_replay_folds_to_the_settled_result() -> void:
 	for id: String in rows:
 		dealt += rows[id].dealt
 	check(not battle.win or dealt >= battle.enemy_hp_max, "damage covers enemy health")
+
+
+func test_replay_shows_dragons_that_have_left() -> void:
+	var battle: BattleState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).receipt.battle
+	var replay: BattleReplay = BattleReplay.new(battle)
+	var before: IslandState = Session.state
+	Session.state = IslandState.new()
+	var arena: BattleArena = BattleArena.new(replay)
+	equal(arena.actors.size(), replay.hp.size(), "a released dragon still stands in its old battle")
+	arena.free()
+	Session.state = before
 
 
 func test_replay_ignores_hits_on_the_fallen_and_clamps_heals() -> void:
@@ -173,6 +205,57 @@ func test_the_loss_panel_fits() -> void:
 	Session.state = null
 
 
+## Thanh XP và thưởng chạy dần, nhưng chạm một cái là hiện đủ.
+func test_a_tap_finishes_the_result_animations() -> void:
+	var battle: BattleState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).receipt.battle
+	Session.state = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).state
+	var id: String = battle.team[0]
+	battle.win = true
+	battle.xp = 40
+	battle.progress[id] = BattleState.DragonProgress.new()
+	battle.progress[id].xp = 40
+	var dragon: DragonState = Session.state.dragon(id)
+	dragon.xp = 50
+	dragon.next_xp = 100
+	var egg: Reward = Reward.new()
+	egg.kind = Reward.Kind.EGG
+	egg.id = "DRG_001"
+	egg.qty = 1
+	battle.rewards = [egg]
+	var result: BattleResult = BattleResult.new(battle, false)
+	Session.add_child(result)
+	var bar: ProgressBar = result.find_children("*", "ProgressBar", true, false)[0]
+	check(is_equal_approx(bar.value, 0.1), "the bar starts where the dragon was, not at %s" % bar.value)
+	var tap: InputEventMouseButton = InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	result._input(tap)
+	check(is_equal_approx(bar.value, 0.5), "a tap fills the bar at once, not %s" % bar.value)
+	result.free()
+	Session.state = null
+
+
+func test_an_egg_that_did_not_fit_is_said_to_be_in_the_mail() -> void:
+	var state: IslandState = IslandState.new()
+	check(not MailRules.egg_waits(state, "DRG_001"), "nothing waits")
+	var mail: MailState = MailState.new()
+	mail.waiting_reason = "egg_storage_full"
+	mail.created_at = 100
+	var reward: Reward = Reward.new()
+	reward.kind = Reward.Kind.EGG
+	reward.id = "DRG_001"
+	mail.rewards = [reward]
+	state.mail = [mail]
+	check(MailRules.egg_waits(state, "DRG_001"), "the egg is in the mail")
+	check(not MailRules.egg_waits(state, "DRG_002"), "another species is not")
+	var egg: EggState = EggState.new()
+	egg.species_id = "DRG_001"
+	egg.received_at = 200
+	state.eggs = [egg]
+	check(not MailRules.egg_waits(state, "DRG_001"), "the newest egg went to storage")
+	equal(PveProgress.renews_in(86400 * 3 + 86000), 400, "seconds to the next UTC day")
+
+
 func _dragon(id: String, level: int, element: String) -> DragonState:
 	var dragon: DragonState = DragonState.new()
 	dragon.id = id
@@ -191,3 +274,10 @@ func _event(tick: int, actor: String, target: String, amount: int, heal: bool = 
 	event.amount = amount
 	event.heal = heal
 	return event
+
+
+static func _ids(dragons: Array[DragonState]) -> String:
+	var out: PackedStringArray = []
+	for dragon: DragonState in dragons:
+		out.append(dragon.id)
+	return ",".join(out)

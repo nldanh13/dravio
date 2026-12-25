@@ -1,6 +1,6 @@
 # Art Brief cho bản Alpha
 
-Danh sách tối thiểu để thay model tự dựng bằng code: **6 công trình, 5 Lâm long, 12 âm hiệu ứng**. Có thể gửi nguyên trang này cho họa sĩ 3D hoặc người làm âm thanh.
+Danh sách tối thiểu để thay model tự dựng bằng code: **6 công trình, 5 Lâm long, 12 âm hiệu ứng**. Có thể gửi nguyên trang này cho họa sĩ 3D hoặc người làm âm thanh. Rồng giao bằng `.glb`, xem thêm [Nhập rồng 3D](NHAP-RONG-3D.md).
 
 Số liệu lấy từ GameData, [Art bible](GDD-2.0/02-World-Art-Audio/ART_BIBLE.md) và [Technical Art](GDD-2.0/02-World-Art-Audio/TECH_ART_UNITY.md). Trang này không thay các nguồn đó và chưa phải phê duyệt art.
 
@@ -16,7 +16,7 @@ Số liệu lấy từ GameData, [Art bible](GDD-2.0/02-World-Art-Audio/ART_BIBL
 
 | Mục | Yêu cầu |
 |---|---|
-| Tệp | FBX, 1 đơn vị = 1 m, +Y lên, +Z là mặt trước, đã áp transform (scale 1, không xoay) |
+| Tệp | Công trình: FBX. Rồng: GLB kèm ảnh ([quy ước riêng](NHAP-RONG-3D.md)). 1 đơn vị = 1 m, +Y lên, +Z là mặt trước, đã áp transform (scale 1, không xoay) |
 | Texture | Tối đa 1024 × 1024, PNG sRGB 8 bit, để rời, không nhúng trong FBX. Godot tự nén cho Android khi nhập |
 | Vật liệu | Tối đa 2 mỗi model. Nên dùng chung một atlas cho 6 công trình và một atlas cho 5 rồng. Không dùng chung atlas giữa nhà và rồng |
 | LOD | Đủ 3 mức, đặt tên mesh `_LOD0`, `_LOD1`, `_LOD2`, mức sau phải nhẹ hơn mức trước |
@@ -45,11 +45,11 @@ Mỗi con tối đa **4.500 / 1.800 / 450 tam giác**. Bốn chân, không cánh
 
 | Tệp | Loài | Màu thân | Màu phụ | Sừng | Vảy và đuôi | Dáng | Mắt |
 |---|---|---|---|---|---|---|---|
-| `DRG_001.fbx` | Rồng Mộc | `#6B9E52` | `#ABC76E` | Lá non | Vảy dạng lá, đuôi chồi | Thân tròn | Hổ phách |
-| `DRG_002.fbx` | Rồng Rêu | `#4B7444` | `#B7C990` | Phủ rêu | Vảy sần, đuôi chổi rêu | Lưng thấp | Xanh oliu |
-| `DRG_003.fbx` | Rồng Dương Xỉ | `#3C8B65` | `#9ED6AE` | Cuộn xoắn | Vảy phiến dài, đuôi lá kép | Chân thanh | Vàng lục |
-| `DRG_004.fbx` | Rồng Nấm | `#856B9E` | `#E3B6CC` | Mào nấm | Vảy đốm tròn, đuôi mập | Đầu rộng | Tím |
-| `DRG_005.fbx` | Rồng Cổ Thụ | `#6D6040` | `#7EA65C` | Nhánh gỗ | Vảy vỏ cây, đuôi rễ | Vai rộng | Vàng đồng |
+| `DRG_001.glb` | Rồng Mộc | `#6B9E52` | `#ABC76E` | Lá non | Vảy dạng lá, đuôi chồi | Thân tròn | Hổ phách |
+| `DRG_002.glb` | Rồng Rêu | `#4B7444` | `#B7C990` | Phủ rêu | Vảy sần, đuôi chổi rêu | Lưng thấp | Xanh oliu |
+| `DRG_003.glb` | Rồng Dương Xỉ | `#3C8B65` | `#9ED6AE` | Cuộn xoắn | Vảy phiến dài, đuôi lá kép | Chân thanh | Vàng lục |
+| `DRG_004.glb` | Rồng Nấm | `#856B9E` | `#E3B6CC` | Mào nấm | Vảy đốm tròn, đuôi mập | Đầu rộng | Tím |
+| `DRG_005.glb` | Rồng Cổ Thụ | `#6D6040` | `#7EA65C` | Nhánh gỗ | Vảy vỏ cây, đuôi rễ | Vai rộng | Vàng đồng |
 
 **Rig dùng chung cho cả năm con** (`QWL`):
 
@@ -96,8 +96,8 @@ Làm sau: `Primary`, `PanelClose`, `EggStart` và nhạc nền.
 
 ## 6. Giao tệp và duyệt
 
-1. Đặt FBX và texture vào `Client/assets/models/buildings/` hoặc `Client/assets/models/dragons/`, đúng tên ở bảng trên.
-2. Mở project `Client` bằng Godot 4 để nhập tệp, rồi kiểm tỷ lệ, pivot và số tam giác trong cửa sổ Advanced Import.
+1. Rồng: đặt `DRG_00x.glb` vào `Client/art/dragons/`. Mở Godot là tệp tự thành model trong game; các bước và lỗi thường gặp ở [Nhập rồng 3D](NHAP-RONG-3D.md).
+2. Công trình: đặt FBX và texture vào `Client/assets/models/buildings/`, đúng tên ở bảng trên, mở project `Client` bằng Godot 4 để nhập, rồi sửa đường dẫn nạp trong `Client/scripts/world/building_view.gd`. Chưa có script nhập tự động cho công trình.
 3. Xem model trên đảo ở ba mức zoom trước khi duyệt.
 
-**Client Godot chưa có phòng duyệt Art.** Đảo đang dùng model tự dựng (`Client/assets/models/buildings/BLD_00x.res`, `Client/assets/models/dragons/DRG_00x.scn`, sinh bởi `Client/tools/build_models.gd`). Khi có tệp của họa sĩ, sửa đường dẫn nạp trong `Client/scripts/world/building_view.gd` và `dragon_model.gd`. Đặt tệp vào thư mục không đổi `approved_assets` trong GameData.
+**Client Godot chưa có phòng duyệt Art.** Khi chưa có tệp của họa sĩ, đảo dùng model tự dựng (`Client/assets/models/buildings/BLD_00x.res`, `Client/assets/models/dragons/DRG_00x.scn`, sinh bởi `Client/tools/build_models.gd`). Đặt tệp vào thư mục không đổi `approved_assets` trong GameData.

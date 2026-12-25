@@ -30,6 +30,22 @@ static func of(dragon: DragonState, now: int) -> Mood:
 	return Mood.FREE
 
 
+## Đói hoặc mệt thấy rõ: giọng trầm và chậm hơn.
+static func is_weary(dragon: DragonState) -> bool:
+	return dragon.energy < TIRED or dragon.satiety < HUNGRY
+
+
 ## Có chỗ làm ở một công trình: sản xuất, xây hoặc chăm Tâm đảo.
 static func is_posted(dragon: DragonState) -> bool:
 	return dragon.task != null and dragon.task.kind in ["production", "build", "core"]
+
+
+## Dấu trên đầu rồng, chỉ khi có hậu quả (D21.14) và mỗi con một dấu theo thứ tự này; rỗng khi con rồng ổn.
+static func sign_of(dragon: DragonState, evolved: bool) -> String:
+	if dragon.satiety < HUNGRY:
+		return "hungry"
+	if dragon.energy < TIRED:
+		return "tired"
+	if dragon.health < PveRules.MIN_HEALTH:
+		return "sick"
+	return "evolved" if evolved else ""

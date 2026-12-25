@@ -19,6 +19,8 @@ func test_screens_in_both_languages() -> void:
 		_check_screen(CraftScreen.new(), {})
 		_check_screen(CraftScreen.new(), {"recipe": "REC_001"})
 		_check_screen(MailScreen.new(), {})
+		_check_screen(FaqScreen.new(), {})
+		_check_screen(SettingsScreen.new(), {})
 		_check_screen(DragonListScreen.new(), {})
 		_check_screen(DragonListScreen.new(), {"species": "DRG_010"})
 		_check_screen(DragonScreen.new(), {"id": "DRG_P1"})
@@ -41,9 +43,10 @@ func test_long_text_fits_the_window() -> void:
 func test_large_text_fits_the_window() -> void:
 	_open_host()
 	var normal: int = ThemeDB.get_project_theme().default_font_size
-	Settings.set_text_scale(1.3)
-	equal(ThemeDB.get_project_theme().default_font_size, roundi(normal * 1.3))
-	_check_every_screen()
+	for text: float in [1.3, 1.5] as Array[float]:
+		Settings.set_text_scale(text)
+		equal(ThemeDB.get_project_theme().default_font_size, roundi(normal * text))
+		_check_every_screen()
 	Settings.set_text_scale(1.0)
 	equal(ThemeDB.get_project_theme().default_font_size, normal)
 	_close_host()
@@ -140,8 +143,46 @@ func _check_evolution() -> void:
 	state.evolution = null
 	dragon.form = node.id
 	_check_screen(DragonScreen.new(), args)
+	# Bậc hai: chọn được, rồi đã xong.
+	state.second_forms_enabled = true
+	_check_screen(DragonScreen.new(), args)
+	dragon.form = EvolutionRules.following(node.id).id
+	_check_screen(DragonScreen.new(), args)
+	state.second_forms_enabled = false
 	dragon.form = ""
 	state.evolution_enabled = false
+
+
+## Chỗ làm cho một con rồng khi nó khỏe, rồi khi nó đói.
+func _check_job_sites() -> void:
+	var state: IslandState = Session.state
+	var dragon: DragonState = state.dragon("DRG_A4")
+	var kept: Array = [dragon.task, dragon.satiety, dragon.energy, state.account.tutorial_done]
+	dragon.task = null
+	dragon.energy = 100
+	state.account.tutorial_done = true
+	for satiety: int in [100, 5]:
+		dragon.satiety = satiety
+		_check_screen(JobSitesScreen.new(), {"id": dragon.id})
+	dragon.task = kept[0]
+	dragon.satiety = kept[1]
+	dragon.energy = kept[2]
+	state.account.tutorial_done = kept[3]
+
+
+## Hộp tìm và lọc, rồi danh sách khi không con nào khớp.
+func _check_filter() -> void:
+	var list: DragonListScreen = DragonListScreen.new()
+	_host.add_child(list)
+	list.open_dialog(list._draw_filter)
+	_check_window(list, "herd filter")
+	check(list._dialog.get_child(1).get_combined_minimum_size().x <= 1240.0, "the filter box is too wide")
+	DragonListScreen._filter.query = "zzz"
+	list.close_dialog()
+	_check_window(list, "herd without a match")
+	list._clear_filter()
+	equal(DragonListScreen._filter.count(), 0)
+	list.free()
 
 
 func _check_every_screen() -> void:
@@ -151,6 +192,8 @@ func _check_every_screen() -> void:
 				BagScreen.new(), CodexScreen.new(), HatchScreen.new(), BreedScreen.new(), CraftScreen.new(), MailScreen.new(), DragonListScreen.new(), LeaderScreen.new()] as Array[GameWindow]:
 			_check_screen(screen, {})
 		_check_evolution()
+		_check_filter()
+		_check_job_sites()
 		for tab: String in QuestScreen.TABS:
 			var quests: QuestScreen = QuestScreen.new()
 			quests._tab = tab
@@ -164,7 +207,7 @@ func _check_every_screen() -> void:
 		var family: DragonScreen = DragonScreen.new()
 		family.args = {"id": "DRG_A5", "tab": "genes"}
 		_host.add_child(family)
-		family.open_dialog(family._draw_tree)
+		family.open_dialog(family._draw_tree.bind("DRG_A5"))
 		_check_window(family, "family tree")
 		for text: String in _texts(family._dialog):
 			check(not _known.has(text) and not text.contains("{"), "family tree shows a raw key: " + text)
@@ -237,6 +280,13 @@ func test_every_choice_can_be_picked() -> void:
 		_check_window(bag, "bag " + id)
 	bag._show_scrolls(true)
 	_check_window(bag, "scrolls")
+	for query: String in ["a", "zzz"]:
+		bag._search(query)
+		_check_window(bag, "search " + query)
+	bag.open_dialog(bag._draw_search)
+	_check_window(bag, "search dialog")
+	bag.close_dialog()
+	bag._search("")
 	bag._open_speedup(Catalog.p1().item("ITM_003"))
 	_check_window(bag, "speedup")
 	check(bag.close_dialog(), "the dialog closes first")
@@ -246,6 +296,16 @@ func test_every_choice_can_be_picked() -> void:
 	for species: Catalog.Species in Catalog.p1().species_list:
 		codex._pick(species.id)
 		_check_window(codex, "codex " + species.id)
+		var raised: bool = CodexRules.status(species.id, Session.state) in [CodexRules.Status.OWNED, CodexRules.Status.OWNED_BEFORE]
+		equal(codex.find_children("*", "DragonStage", true, false).size(), 1 if raised else 0, "only species you have raised stand in 3D")
+	Session.state.evolution_enabled = true
+	Session.state.codex_forms["EVO_001"] = true
+	codex._set_tab("forms")
+	for node: Catalog.Evolution in Catalog.p1().evolutions.slice(0, 6):
+		codex._pick_form(node.id)
+		_check_window(codex, "codex form " + node.id)
+	Session.state.codex_forms.clear()
+	Session.state.evolution_enabled = false
 	var profile: DragonScreen = DragonScreen.new()
 	profile.args = {"id": "DRG_A4", "tab": "gear"}
 	_host.add_child(profile)
@@ -299,7 +359,11 @@ func test_layout_puts_the_useful_first() -> void:
 	var ready: Array[bool] = []
 	for recipe: Catalog.Recipe in CraftRules.ordered(state):
 		ready.append(CraftRules.block(recipe, state).is_empty())
-	check(ready.size() == Catalog.p1().recipes.size(), "every recipe is listed once")
+	var open: Array[Catalog.Recipe] = Catalog.p1().recipes.filter(func(recipe: Catalog.Recipe) -> bool: return not recipe.forge)
+	check(ready.size() == open.size(), "every recipe is listed once")
+	state.forge_enabled = true
+	check(CraftRules.ordered(state).size() == Catalog.p1().recipes.size(), "P2 recipes only when the server opens them")
+	state.forge_enabled = false
 	check(ready.has(true) and ready.has(false) and ready.rfind(true) < ready.find(false), "craftable recipes come first")
 	var craft: CraftScreen = CraftScreen.new()
 	_host.add_child(craft)
@@ -317,6 +381,10 @@ func test_an_unknown_species_stays_secret() -> void:
 	_host.add_child(codex)
 	codex._pick("DRG_030")
 	var texts: PackedStringArray = _texts(codex)
+	Session.state.evolution_enabled = true
+	codex._set_tab("forms")
+	texts.append_array(_texts(codex))
+	Session.state.evolution_enabled = false
 	for species: Catalog.Species in Catalog.p1().species_list:
 		if CodexRules.status(species.id, Session.state) == CodexRules.Status.UNKNOWN:
 			for text: String in texts:
@@ -340,6 +408,27 @@ func test_family_tree_opens_relatives_still_owned() -> void:
 	for button: Button in _buttons(tree):
 		button.pressed.emit()
 	equal(picked.size(), owned.size(), "only owned relatives can be opened")
+	tree.free()
+	# Một ông bà còn biết đời trước thì đi ngược lên được.
+	var elder: String = Array(Lineage.known_parents(Session.state, parents[0]) + Lineage.known_parents(Session.state, parents[1])).front() if not owned.is_empty() else ""
+	if elder.is_empty():
+		elder = "DRG_OLD"
+		var parent: LineageNode = LineageNode.new()
+		parent.parent_ids = [elder]
+		Session.state.lineage[parents[0]] = parent
+		if Session.state.any_dragon(parents[0]) != null:
+			Session.state.any_dragon(parents[0]).parent_ids = []
+	var ancestor: LineageNode = LineageNode.new()
+	ancestor.parent_ids = ["DRG_FIRST", ""]
+	Session.state.lineage[elder] = ancestor
+	if Session.state.any_dragon(elder) != null:
+		Session.state.any_dragon(elder).parent_ids = []
+	var climbed: PackedStringArray = []
+	tree = FamilyTree.new(Session.state, "DRG_A5", Callable(), func(id: String) -> void: climbed.append(id))
+	_host.add_child(tree)
+	for button: Button in _buttons(tree):
+		button.pressed.emit()
+	equal(Array(climbed), [elder], "one way further up")
 	_close_host()
 
 
@@ -350,8 +439,27 @@ func test_hatch_reveal_ends_with_two_buttons() -> void:
 	receipt.codex_first = true
 	var reveal: HatchReveal = HatchReveal.new(receipt)
 	_host.add_child(reveal)
+	if not Settings.reduced_motion:
+		check(reveal._portrait.material != null, "a new species starts as a shadow")
+		check(reveal.on_back(), "back skips to the end first")
 	reveal._settle()
+	equal(reveal._portrait.material, null, "and ends in its real colours")
 	equal(_buttons(reveal).size(), 2)
+	check(not reveal.on_back(), "then back leaves")
+	_close_host()
+
+
+func test_a_bred_hatchling_names_its_parents() -> void:
+	_open_host()
+	var child: DragonState = DragonState.new()
+	child.species_id = "DRG_001"
+	equal(HatchReveal.birth_lines(child, Session.state).size(), 0, "a wild one has no story")
+	var elder: DragonState = Session.state.dragons[0]
+	child.parent_ids = [elder.id, elder.id]
+	var name: String = elder.display_name(I18n.locale)
+	equal(HatchReveal.birth_lines(child, Session.state), PackedStringArray([I18n.t("ui.reveal.parents", {"a": name, "b": name})]))
+	child.parent_ids = [elder.id, "gone"]
+	equal(HatchReveal.birth_lines(child, Session.state).size(), 0, "a parent has left the island")
 	_close_host()
 
 
@@ -431,3 +539,26 @@ static func _buttons(root: Node) -> Array[Button]:
 	for child: Node in root.get_children():
 		out.append_array(_buttons(child))
 	return out
+
+
+## Cỡ chữ lớn: màn cuộn được khi nội dung cao hơn khung; ở cỡ thường thì không, để chỗ tràn vẫn lộ ra khi kiểm.
+func test_large_text_scrolls() -> void:
+	var tall: VBoxContainer = UiKit.column()
+	var row: Button = UiKit.button("x", func() -> void: pass)
+	tall.add_child(row)
+	var map: Control = Control.new()
+	map.add_to_group(UiKit.KEEPS_DRAGS)
+	tall.add_child(map)
+	var fit: FitScroll = FitScroll.new(tall)
+	fit.refresh()
+	equal(fit.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED, "normal text keeps the layout")
+	equal(UiKit.columns(4), 4, "normal text keeps the columns")
+	Settings.set_text_scale(1.5)
+	fit.refresh()
+	equal(fit.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_AUTO, "large text can scroll")
+	equal(row.mouse_filter, Control.MOUSE_FILTER_PASS, "a drag that starts on a button scrolls")
+	equal(map.mouse_filter, Control.MOUSE_FILTER_STOP, "a drawing keeps its own drags")
+	equal(UiKit.columns(4), 3, "large text has fewer columns")
+	equal(UiKit.columns(2), 1, "two columns become one")
+	Settings.set_text_scale(1.0)
+	fit.free()
