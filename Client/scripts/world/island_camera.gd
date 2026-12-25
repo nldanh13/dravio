@@ -171,6 +171,9 @@ func _forget_taps() -> void:
 
 func _on_touch(touch: InputEventScreenTouch) -> void:
 	if touch.pressed:
+		# Giữ đúng cặp ngón đang thu phóng. Ngón chạm thêm phải nhấc lên rồi chạm lại mới được kéo.
+		if _fingers.size() >= 2:
+			return
 		if _glide != null:
 			_glide.kill()
 		_fingers[touch.index] = touch.position

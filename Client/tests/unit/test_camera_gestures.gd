@@ -147,3 +147,39 @@ func test_manual_zoom_interrupts_a_double_tap_in_progress() -> void:
 		check(camera.ground_at(point).distance_to(ground) < 0.001, action + " keeps the ground under the cursor")
 		camera.free()
 	Settings.reduced_motion = before
+
+
+func _move_finger(camera: IslandCamera, finger: int, point: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = finger
+	event.position = point
+	camera._unhandled_input(event)
+
+
+func test_extra_finger_cannot_steer_a_pinch() -> void:
+	var camera := IslandCamera.new()
+	Session.add_child(camera)
+	var center := camera.get_viewport().get_visible_rect().size / 2
+	var left := center - Vector2(180, 0)
+	var right := center + Vector2(180, 0)
+	var extra := center + Vector2(400, 150)
+	_touch(camera, left, true, false, 7)
+	_touch(camera, right, true, false, 2)
+	var start := camera.view()
+	_touch(camera, extra, true, false, 4)
+	_move_finger(camera, 4, extra - Vector2(120, 36))
+	equal(camera.view(), start, "third finger cannot pan or zoom")
+	right.x += 60
+	_move_finger(camera, 2, right)
+	check(camera.distance() < start.z, "original pair can still zoom")
+	var zoomed := camera.view()
+	_touch(camera, left, false, false, 7)
+	_touch(camera, right, false, false, 2)
+	_move_finger(camera, 4, extra - Vector2(240, 72))
+	_touch(camera, extra - Vector2(240, 72), false, false, 4)
+	equal(camera.view(), zoomed, "extra finger cannot take over after release")
+	_touch(camera, center, true, false, 4)
+	_move_finger(camera, 4, right)
+	check(camera.view() != zoomed, "a new press with the same index can pan")
+	_touch(camera, right, false, false, 4)
+	camera.free()
