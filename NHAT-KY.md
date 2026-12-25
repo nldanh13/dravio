@@ -19,6 +19,7 @@
 
 ## 25/12/2026 · Nút "Chờ mạng"
 
+- Xưởng chế tạo: thiếu nguyên liệu thì nút Chế tạo đổi thành nút xem thiếu bao nhiêu và kiếm ở đâu, gồm mọi món còn thiếu chứ không chỉ món đầu tiên.
 - Mất mạng quá hai giây rưỡi thì các nút gửi lệnh (thu, xây, nhận, đánh, nghiên cứu...) khóa lại và ghi "Chờ mạng"; có mạng thì trở về như cũ. Nút chỉ để xem vẫn bấm được.
 
 ## 25/12/2026 · Bot bật tắt từng tính năng
