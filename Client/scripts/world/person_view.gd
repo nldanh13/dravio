@@ -18,11 +18,11 @@ var _paths: IslandPaths
 var _walk: Tween
 
 
-func _init(look: PersonModel.Look, paths: IslandPaths, spot: Vector3) -> void:
+func _init(look: PersonModel.Look, paths: IslandPaths, spot: Vector3, outfit: String = "") -> void:
 	_paths = paths
 	position = spot
 	rotation_degrees.y = DragonView.REST_YAW
-	model = PersonModel.new(look)
+	model = PersonModel.new(look, outfit)
 	model.scale = SIZE
 	add_child(model)
 
@@ -35,11 +35,13 @@ func stop() -> void:
 	if _walk != null:
 		_walk.kill()
 		_walk = null
+	model.set_loaded(false)
 	model.scale = SIZE
 
 
 ## Tới [param goal] rồi gọi [param then]. [param hurry] thì đường dài chỉ đi một đoạn, chỗ không có đường thì khỏi đi, rồi hiện ở nơi tới.
-func travel(goal: Vector3, then: Callable, hurry: bool = false) -> void:
+## [param loaded] thì vác bó gỗ trên vai.
+func travel(goal: Vector3, then: Callable, hurry: bool = false, loaded: bool = false) -> void:
 	stop()
 	var way: PackedVector3Array = _paths.route(position, goal)
 	if Settings.reduced_motion or not is_inside_tree() or way.is_empty() and not hurry:
@@ -51,8 +53,10 @@ func travel(goal: Vector3, then: Callable, hurry: bool = false) -> void:
 		_hop(goal)
 		_walk.tween_callback(_arrive.bind(then))
 		return
-	model.rest = &"walk"
-	model.play(&"walk", SPEED * 0.75)
+	var gait: StringName = &"carry" if loaded else &"walk"
+	model.set_loaded(loaded)
+	model.rest = gait
+	model.play(gait, SPEED * 0.75)
 	_walk = create_tween()
 	var from: Vector3 = position
 	var yaw: float = rotation.y
@@ -83,6 +87,7 @@ func _hop(goal: Vector3) -> void:
 
 func _arrive(then: Callable) -> void:
 	_walk = null
+	model.set_loaded(false)
 	model.rest = &"idle"
 	then.call()
 

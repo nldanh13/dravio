@@ -2095,6 +2095,13 @@ func _festival() -> void:
 	Router.clear()
 	await _wait(0.3)
 	await _shot("festival_dressed")
+	var people: IslandPeople = _find(func(node: Node) -> bool: return node is IslandPeople)
+	if not people._look.ends_with("outfit.holiday.christmas"):
+		_fail("The leader on the island should wear the new outfit")
+	people.greet()
+	(_find(func(node: Node) -> bool: return node is IslandCamera) as IslandCamera).focus_on(people.leader.position, IslandCamera.NEAR_DISTANCE)
+	await _wait(0.6)
+	await _shot("festival_leader")
 
 
 ## Cuộn tới nút rồi mới chạm.
@@ -2575,6 +2582,8 @@ func _help_builders() -> void:
 	await _shot("crew_paused")
 	if not people._builders.is_empty():
 		_fail("The builders stayed on paused work")
+	if not Settings.reduced_motion and people.get_children().filter(func(node: Node) -> bool: return node is PersonView and (node as PersonView).model.rest == &"rest").is_empty():
+		_fail("The builder did not sit down when the work paused")
 	Router.open("queue")
 	await _wait(0.4)
 	await _shot("crew_paused_queue")
