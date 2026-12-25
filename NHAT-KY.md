@@ -16,6 +16,7 @@
 ## 25/12/2026 · Có danh hiệu mới thì thấy ngay
 
 - Ảnh thủ lĩnh trên đảo có chấm khi có danh hiệu chưa xem. Trong hồ sơ, tab Danh hiệu ghi số danh hiệu mới và ô của nó có nhãn Mới. Xem rồi thì hết dấu.
+- Nút Túi và nút Xây cũng có chấm khi có món đồ hoặc công trình mới. Mở màn đó ra là hết chấm.
 
 ## 25/12/2026 · Lai rồng, học kỹ năng, xem gen: thiếu gì thì biết kiếm ở đâu
 

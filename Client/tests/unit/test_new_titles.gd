@@ -47,6 +47,39 @@ func test_a_new_title_is_marked_until_it_is_seen() -> void:
 	Session.state = previous
 
 
+func test_new_things_in_the_bag_and_the_shop_put_a_dot_on_their_buttons() -> void:
+	var previous: IslandState = Session.state
+	var path: String = SeenItems._path
+	SeenItems._path = "user://new_titles_test.cfg"
+	DirAccess.remove_absolute(SeenItems._path)
+	var state: IslandState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	Session.state = state
+	state.account.tutorial_done = true
+	state.account.hq_level = 2
+	state.inventory = {"ITM_001": 2}
+	var hud: Hud = Hud.new()
+	Session.add_child(hud)
+	hud.refresh(state)
+	check(not hud._bag_mark.visible and not hud._build_mark.visible, "nothing is new on the first visit")
+	state.inventory["ITM_001"] = 5
+	hud.refresh(state)
+	check(not hud._bag_mark.visible, "more of the same is not new")
+	state.inventory["ITM_003"] = 1
+	state.account.hq_level = 12
+	hud.refresh(state)
+	check(hud._bag_mark.visible and hud._build_mark.visible, "a new item and a new building are marked")
+	for screen: GameWindow in [BagScreen.new(), BuildScreen.new()] as Array[GameWindow]:
+		hud.hide()
+		Session.add_child(screen)
+		screen.free()
+		hud.show()
+	check(not hud._bag_mark.visible and not hud._build_mark.visible, "opening the screens clears both")
+	hud.free()
+	DirAccess.remove_absolute(SeenItems._path)
+	SeenItems._path = path
+	Session.state = previous
+
+
 func _named(root: Node, text: String) -> bool:
 	return root.find_children("*", "Button", true, false).any(func(node: Node) -> bool:
 		return (node as Button).text == text or (node as Button).accessibility_name == text)
