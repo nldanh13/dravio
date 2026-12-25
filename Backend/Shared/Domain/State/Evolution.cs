@@ -11,7 +11,7 @@ namespace Dravio.Domain.State
     public sealed record EvolutionNode(string Id, string SpeciesId, string From, int Tier, string Branch, string Locus, int Least, int Hp, int Atk, int Def);
 
     /// <summary>What every evolution of a tier asks for. <c>Skill</c> is the level one learned skill must have.</summary>
-    public sealed record EvolutionTier(int Hq, int Level, AgeStage Age, int Skill, int Seconds, int Food, int Gold, int Crystal);
+    public sealed record EvolutionTier(int Hq, int Level, AgeStage Age, int Skill, int Seconds, int Food, int Gold, int Crystal, string Item, int Items);
 
     /// <summary>One evolution waiting for its turn. Its price has already left the balance.</summary>
     public sealed class EvolutionOrder
@@ -20,9 +20,9 @@ namespace Dravio.Domain.State
     }
 
     /// <summary>
-    /// The first two evolutions of a dragon (D08-Detail, S38): one at a time on an island, no way to hurry it.
+    /// The first three evolutions of a dragon (D08-Detail, S38): one at a time on an island, no way to hurry it.
     /// Body and hunger stand still meanwhile. Level, experience, skills and size stay; a new form adds to the stats and
-    /// to the level cap. Cancelling returns half and costs no attempt. Others can wait in line, paid in full, and start by themselves (§7). The speed bonus is left out: battles do not use speed yet.
+    /// to the level cap. Cancelling returns half of the resources and the whole item, and costs no attempt. Others can wait in line, paid in full, and start by themselves (§7). The speed bonus is left out: battles do not use speed yet.
     /// </summary>
     public sealed partial class Evolution
     {
@@ -36,6 +36,10 @@ namespace Dravio.Domain.State
         public bool Enabled { get; internal set; }
         /// <summary>Whether the second tier can start as well.</summary>
         public bool SecondEnabled { get; internal set; }
+        /// <summary>Whether the third tier can start as well.</summary>
+        public bool ThirdEnabled { get; internal set; }
+        /// <summary>Dragons whose line may take a third form. Only the player's copy fills it; the server asks <see cref="Descends"/>.</summary>
+        public readonly HashSet<string> Heirs = new HashSet<string>(StringComparer.Ordinal);
         /// <summary>The dragon that is evolving, or null.</summary>
         public string DragonId;
         public string NodeId;
@@ -83,6 +87,22 @@ namespace Dravio.Domain.State
             var tier = TierOf(form);
             foreach (var (id, amount) in new[] { ("food", tier.Food), ("gold", tier.Gold), ("crystal", tier.Crystal) })
                 if (amount != 0) s.Balances[id] = s.Balance(id) + amount / 2 * halves;
+            // An item cannot be halved: it always comes back whole.
+            if (tier.Items != 0) s.Inventory[tier.Item] = Held(s, tier.Item) + Math.Sign(halves) * tier.Items;
+        }
+
+        static long Held(IslandState s, string item) => s.Inventory.TryGetValue(item, out long n) ? n : 0;
+
+        /// <summary>Whether an ancestor reached the second tier before its egg was laid, or it carries the ancient gene.</summary>
+        internal static bool Descends(DragonState d) => d.Inheritance is { } birth && (birth.Proof != 0 || birth.Ancient);
+
+        internal static HashSet<string> HeirsOf(IslandState s)
+        {
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var herd in new[] { s.Dragons, s.Preserved })
+                foreach (var d in herd)
+                    if (Descends(d)) ids.Add(d.Id);
+            return ids;
         }
 
         internal bool IsDefault(IslandState s) =>
@@ -165,13 +185,14 @@ namespace Dravio.Domain.State
         {
             node = payload != null && payload.StartsWith("node=", StringComparison.Ordinal) ? Of(payload.Substring(5)) : null;
             if (node == null || node.SpeciesId != d.SpeciesId || d.Form != node.From) return "TARGET_INVALID";
-            if (node.Tier > 1 && !SecondEnabled) return "FEATURE_LOCKED";
+            if (node.Tier > 1 && !SecondEnabled || node.Tier > 2 && !ThirdEnabled) return "FEATURE_LOCKED";
             var tier = TierOf(node.Id);
             if (s.Account.HqLevel < tier.Hq) return "HQ_LOCKED";
             if (!Fits(d, node)) return "NOT_READY";
             if (!line && (DragonId != null || Orders.Count != 0) || Orders.Exists(o => o.DragonId == d.Id)) return "BUSY";
             if (!line && d.Task != null || d.Evolving) return "DRAGON_BUSY";
             if (s.Balance("food") < tier.Food || s.Balance("gold") < tier.Gold || s.Balance("crystal") < tier.Crystal) return "INSUFFICIENT";
+            if (Held(s, tier.Item ?? "") < tier.Items) return "ITEM_MISSING";
             Move(s, node.Id, -2);
             return null;
         }
@@ -180,7 +201,7 @@ namespace Dravio.Domain.State
         {
             var tier = TierOf(node.Id);
             return d.Level >= tier.Level && d.Age >= tier.Age && d.Growth != null && (node.Locus == null || Genome.Of(d, node.Locus) >= node.Least) &&
-                (tier.Skill == 0 || d.Skills.Exists(k => k.Level >= tier.Skill));
+                (tier.Skill == 0 || d.Skills.Exists(k => k.Level >= tier.Skill)) && (node.Tier < 3 || Descends(d));
         }
 
         void Drop(IslandState s, int place)

@@ -171,3 +171,55 @@ func test_feed_all_is_blocked_with_an_empty_pantry() -> void:
 		head.free()
 	quests.free()
 	herd.free()
+
+
+func test_nourish_prices_reach_the_next_levels_and_stop_at_the_cap() -> void:
+	var dragon: DragonState = _state().dragons[0]
+	dragon.task = null
+	dragon.rarity = "Common"
+	dragon.form = ""
+	dragon.level = 3
+	dragon.xp = 40
+	dragon.next_xp = 440
+	equal(FeedRules.nourish_block(dragon), "", "a full dragon can still be fed")
+	equal(FeedRules.nourish_cost(dragon, 1), 400, "one level")
+	equal(FeedRules.nourish_cost(dragon, 3), 400 + 649 + 878, "three levels") # 100 × 4^1,35 và 5^1,35
+	equal(FeedRules.nourish_steps(dragon), [1, 5] as Array[int], "far from the cap")
+	dragon.level = EvolutionRules.level_cap(dragon) - 2
+	equal(FeedRules.nourish_steps(dragon), [1, 2] as Array[int], "near the cap")
+	dragon.level += 1
+	equal(FeedRules.nourish_steps(dragon), [1] as Array[int], "one level left")
+	dragon.next_xp = 0
+	equal(FeedRules.nourish_block(dragon), "ui.dprof.level_max", "at the cap")
+	dragon.next_xp = 440
+	dragon.evolving = true
+	equal(FeedRules.nourish_block(dragon), "ui.reason.busy", "evolving")
+
+
+func test_nourish_dialog_offers_only_what_the_store_can_pay() -> void:
+	var previous: IslandState = Session.state
+	var state: IslandState = _state()
+	Session.state = state
+	state.account.tutorial_done = true
+	state.quests.daily[DragonScreen.VISIT] = 1
+	var dragon: DragonState = state.dragons[0]
+	dragon.task = null
+	dragon.satiety = 100
+	dragon.rarity = "Common"
+	dragon.form = ""
+	dragon.level = 1
+	dragon.xp = 0
+	dragon.next_xp = 100
+	var profile: DragonScreen = DragonScreen.new()
+	profile.args = {"id": dragon.id}
+	Session.add_child(profile)
+	_button(profile, I18n.t("ui.nourish.open"), false, "full dragon")
+	for food: int in [60, 100]:
+		state.balances["food"] = food
+		var column: VBoxContainer = VBoxContainer.new()
+		profile._draw_nourish(column)
+		_button(column, I18n.t("ui.nourish.step", {"n": "2", "food": "100"}), food < 100, "next level")
+		equal(column.find_children("*", "Button", true, false).any(func(node: Button) -> bool: return node.text == I18n.t("ui.nourish.all", {"food": "60"})), food == 60, "all that is left")
+		column.free()
+	profile.free()
+	Session.state = previous

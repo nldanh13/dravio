@@ -204,6 +204,8 @@ namespace Dravio.Domain.Fixtures
                 {
                     var d = _s.Dragon(targetId);
                     string err = d == null ? "NOT_OWNED" :
+                        payload != null && payload.StartsWith(DragonPresenter.NourishKey, StringComparison.Ordinal)
+                            ? Nourish(r, d, payload.Substring(DragonPresenter.NourishKey.Length)) :
                         DemoGrowth.IsTracked(d) && payload != null && payload != DragonPresenter.GrowthFeedQuote(d, _rules)
                             ? "PREVIEW_EXPIRED" : FeedOne(r, d);
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
@@ -662,8 +664,33 @@ namespace Dravio.Domain.Fixtures
             if (food > _s.Balance("food") + spent) return "INSUFFICIENT_FOOD";
             r.BalanceDelta["food"] = spent - food;
             r.SatietyAfter[d.Id] = 100;
+            Learn(r, d, food);
             Progress(r, "feed_food", food);
             return null;
+        }
+
+        /// <summary>
+        /// D05-Detail §3.3: extra food for experience, also when the dragon is full. Always by hand. The amount must be
+        /// usable below the level cap, because experience is never banked there.
+        /// </summary>
+        string Nourish(FakeReceipt r, DragonState d, string amount)
+        {
+            if (DragonPresenter.Reserved(d) || d.Evolving) return "BUSY";
+            if (!int.TryParse(amount, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int food) ||
+                food < 1 || DemoBattleXp.Plan(d, food).credit != food) return "INVALID_QUANTITY";
+            if (food > _s.Balance("food")) return "INSUFFICIENT_FOOD";
+            r.BalanceDelta["food"] = -food;
+            r.SatietyAfter[d.Id] = (int)Math.Min(100, d.Satiety + (long)food / _rules.FoodPerPoint(d.Age));
+            Learn(r, d, food);
+            Progress(r, "feed_food", food);
+            return null;
+        }
+
+        /// <summary>One experience for each food eaten by hand (D05-Detail §3.3).</summary>
+        static void Learn(FakeReceipt r, DragonState d, long food)
+        {
+            int credit = DemoBattleXp.Plan(d, (int)food).credit;
+            if (credit > 0) r.DragonXp[d.Id] = credit;
         }
 
         /// <summary>
@@ -976,7 +1003,7 @@ namespace Dravio.Domain.Fixtures
                 bool first = !_s.Pve.FirstWins.Contains(st.Id);
                 o.FirstWin = first;
                 if (first) { o.Rewards = st.FirstWin; o.Xp = st.FirstXp; Progress(r, "pve_first_wins", 1); }
-                else if (_s.Pve.RepeatLeft(now) > 0) { o.Rewards = st.RepeatWin; o.Xp = st.RepeatXp; }
+                else if (_s.Pve.RepeatLeft(now) > 0) { o.Rewards = DailyScale.With(_s, st); o.Xp = st.RepeatXp; }
                 if (o.Rewards != null)
                 {
                     Grant(r, o.Rewards, "pve");
@@ -1073,8 +1100,8 @@ namespace Dravio.Domain.Fixtures
             var (food, gold) = BreedPresenter.Cost(a, b, _s.Account.HqLevel);
             if (_s.Balance("food") < food || _s.Balance("gold") < gold) return "INSUFFICIENT";
             var inheritance = _breedDraw == null
-                ? new DemoInheritance(r.RequestId, a, b, _rules.Breed, _s.Genome.Enabled)
-                : new DemoInheritance(_breedDraw, a, b, _rules.Breed, _s.Genome.Enabled);
+                ? new DemoInheritance(r.RequestId, a, b, _rules.Breed, _s.Genome.Enabled, _s.AnyDragon)
+                : new DemoInheritance(_breedDraw, a, b, _rules.Breed, _s.Genome.Enabled, _s.AnyDragon);
             string jobId = "JOB_B" + r.RequestId;
             int sec = BreedPresenter.Seconds(a, b, _rules);
             r.SettledAt = now;
@@ -1640,6 +1667,7 @@ namespace Dravio.Domain.Fixtures
                     long day = QuestProgress.Day(r.SettledAt);
                     if (p.RepeatDay != day) { p.RepeatDay = day; p.RepeatUsed = 0; }
                     p.RepeatUsed++;
+                    DailyScale.Note(s, o);
                 }
                 p.LastStage = o.StageId;
                 p.LastLineup = new string[PveCatalog.TeamMax];

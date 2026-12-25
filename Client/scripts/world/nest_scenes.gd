@@ -73,7 +73,7 @@ func refresh(state: IslandState) -> void:
 
 
 func _play() -> void:
-	if Router.depth() > 0:
+	if not is_inside_tree() or Router.depth() > 0:
 		return
 	var scenes: Array[Callable] = _waiting
 	_waiting = []
