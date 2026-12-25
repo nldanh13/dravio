@@ -86,4 +86,5 @@ static func _line(building: BuildingState, level: int, detail: Control) -> HBoxC
 		var title: Label = line.get_child(1).get_child(0)
 		title.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		title.resized.connect(UiKit.fit_words.bind(title))
 	return line

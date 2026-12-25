@@ -11,6 +11,7 @@ const LEAST_LIST: float = 220.0
 const LEAST_TITLE: float = 160.0
 ## Nội dung rộng hơn màn thì cả cửa sổ thu lại, không quá mức này.
 const LEAST_SCALE: float = 0.7
+const STEP: float = 0.05
 
 static var _grain: ImageTexture
 
@@ -116,10 +117,11 @@ func shrunk() -> float:
 ## Chữ xuống dòng báo chiều cao sai trong một hai khung hình đầu, nên chờ con số đứng yên rồi mới đo.
 func _process(_delta: float) -> void:
 	var need: Vector2 = _window.get_combined_minimum_size()
-	if need == _needed:
+	var still: bool = need == _needed
+	_needed = need
+	if still:
 		set_process(false)
 		_shrink()
-	_needed = need
 
 
 ## Nội dung không vừa thì vẽ trên khung lớn hơn rồi thu lại cho vừa màn, để nút đóng không bao giờ ra ngoài.
@@ -131,8 +133,12 @@ func _shrink() -> void:
 		return
 	var fit: float = maxf(LEAST_SCALE, minf(room.x / need.x, room.y / need.y))
 	if fit < _frame.scale.x - 0.001:
+		# Khung rộng ra thì chữ bớt xuống dòng và cần ít chỗ hơn, nên thu từng nấc rồi đo lại, đủ vừa là dừng.
+		fit = maxf(fit, _frame.scale.x - STEP)
 		_frame.scale = Vector2.ONE * fit
 		_frame.size = size / fit
+		_needed = Vector2.ZERO
+		set_process(true)
 
 
 func render() -> void:

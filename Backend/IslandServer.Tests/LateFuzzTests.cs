@@ -73,14 +73,23 @@ internal static class LateFuzzTests
         Console.WriteLine($"PASS late fuzz (seed {seed}, {iterations} commands, {accepted.Count} kinds accepted)");
     }
 
-    static IslandSession Open(string directory, Func<long> clock) => new(directory, clock, expeditions: true, survival: true, research: true, decorations: true, genetics: true,
-        story: true, evolution: true, achievements: true, events: true, forge: true, scrolls: true, weekly: true, festivals: true, layouts: true, mastery: true, statuses: true,
-        secondForms: true, history: true, skillSets: true, memories: true);
+    // One bit per feature. A real server turns them on one by one, and may turn one off again.
+    static IslandSession Open(string directory, Func<long> clock, int on)
+    {
+        int next = 0;
+        bool Flag() => (on >> next++ & 1) != 0;
+        return new(directory, clock, expeditions: Flag(), survival: Flag(), research: Flag(), decorations: Flag(), genetics: Flag(), story: Flag(), evolution: Flag(),
+            achievements: Flag(), events: Flag(), forge: Flag(), scrolls: Flag(), weekly: Flag(), festivals: Flag(), layouts: Flag(), mastery: Flag(), statuses: Flag(),
+            secondForms: Flag(), history: Flag(), skillSets: Flag(), memories: Flag());
+    }
 
     static void Play(string directory, Random rand, int count, string label, SortedDictionary<string, int> accepted)
     {
         long now = Start + rand.Next(400) * 86400L;
-        var session = Open(directory, () => now);
+        // Three islands in four have everything on; the others change features each time the save is reopened.
+        bool mixed = rand.Next(4) == 0;
+        int on = -1;
+        var session = Open(directory, () => now, on);
         try
         {
             var reply = session.Handle(new IslandRequest());
@@ -138,9 +147,11 @@ internal static class LateFuzzTests
                 if (rand.Next(10) != 0) continue;
                 after = IslandSnapshotCodec.Encode(session.Handle(new IslandRequest()).State);
                 session.Dispose();
-                try { session = Open(directory, () => now); reply = session.Handle(new IslandRequest()); }
+                bool same = !mixed || rand.Next(2) == 0;
+                if (!same) on = rand.Next(3) == 0 ? -1 : rand.Next(1 << 20);
+                try { session = Open(directory, () => now, on); reply = session.Handle(new IslandRequest()); }
                 catch (Exception e) { throw new InvalidOperationException("Late fuzz: the save does not open after " + where, e); }
-                Require(after.AsSpan().SequenceEqual(IslandSnapshotCodec.Encode(reply.State)), where + ": reopening changed the island:" + Differences(after, IslandSnapshotCodec.Encode(reply.State)));
+                Require(!same || after.AsSpan().SequenceEqual(IslandSnapshotCodec.Encode(reply.State)), where + ": reopening changed the island:" + Differences(after, IslandSnapshotCodec.Encode(reply.State)));
             }
         }
         finally { session.Dispose(); }
