@@ -994,6 +994,9 @@ func _show_gains(receipt: CommandReceipt) -> void:
 		# Quà của rồng ra đi đợi tiễn xong mới hiện.
 		if Router.is_open("farewell"):
 			await Router.changed
+			# Đảo đóng trong lúc còn tiễn rồng.
+			if not _gains.is_inside_tree():
+				return
 		_gains.pop(list, at)
 
 

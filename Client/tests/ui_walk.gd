@@ -2844,6 +2844,12 @@ func _meet_leader() -> void:
 			people.leader.position = beside
 			camera.focus_on(friend.position, IslandCamera.NEAR_DISTANCE)
 			await _wait(0.6)
+			# Rồng đang ngáp hay xin ăn thì chưa vuốt được, thủ lĩnh cũng đợi như người chơi thấy.
+			await _until(func() -> bool: return friend.can_be_petted(), "The dragon never stood still to be petted")
+			friend._rest.start(20.0)
+			people.leader.stop()
+			people._rest.stop()
+			people.leader.position = friend.position + Vector3(friend.arm_length(), 0, 0)
 			people._pet(friend.dragon_id)
 			await _wait(0.8)
 			await _shot("leader_pet")

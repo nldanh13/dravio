@@ -15,6 +15,7 @@
 
 ## 25/12/2026 · Đổi mạng giữa chừng vào lại đảo nhanh hơn
 
+- Học viện trên màn 4:3: tên nghiên cứu xếp kế tiếp nằm dưới việc đang chạy nên không còn bị cắt.
 - Chạm bong bóng thu hoạch lúc mất mạng thì bong bóng lắc và hiện "Chờ mạng", không giả vờ đã thu.
 - Điện thoại đổi từ Wi-Fi sang 4G thì đường cũ đã đứt nhưng máy chủ chưa biết, nên giữ đảo thêm khoảng 8 giây. Nay khi chính người chơi xin vào lại, máy chủ hỏi ngay đường cũ. Không trả lời trong khoảng 2 giây thì nhả đảo; còn trả lời thì phiên đang chơi vẫn giữ đảo như trước.
 
