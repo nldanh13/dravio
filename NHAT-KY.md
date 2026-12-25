@@ -19,6 +19,13 @@
 - Trứng đang ấp trong Tổ rồng có vỏ riêng cho từng hệ. Trứng lai chưa rõ hệ mang vỏ nhiều màu.
 - Bụi rậm, cây cổ thụ, đá lớn và tảng đá khổng lồ trên đảo dùng model mới. Cây đổ giữ hình cũ vì chưa có model.
 
+## 26/12/2026 · Quà cho lần đầu có một hình tiến hóa, tắt sẵn trên máy chủ thật
+
+- Lần đầu đảo có một hình bậc 1, 2, 3 thì con rồng đó nhận 1.000, 3.000, 8.000 EXP và đảo nhận 2 Mảnh Tinh hoa. Hình đầu tiên của mỗi bậc thêm 1 Tinh hoa tiến hóa. Số lấy nguyên từ tài liệu tiến hóa, mỗi hình chỉ thưởng một lần.
+- Quà hiện trước khi bấm tiến hóa, trong Sách rồng và trên thẻ nhận hình mới. Cờ máy chủ `DRAVIO_EVOLUTION_REWARDS`; bản máy chủ gửi cho client lên 43, bản lưu không đổi.
+- Tinh hoa tiến hóa chưa dùng được vào việc gì cho tới khi có phần mở thêm lượt tiến hóa. Danh hiệu cho người đủ mọi hình của một loài cũng chưa làm.
+- Thẻ nhận hình mới vừa màn ở mọi cỡ chữ. Túi đồ bớt một cột từ chữ 130% để tên dài không bị bẻ đôi.
+
 ## 26/12/2026 · Hộp thoại dài không còn tràn khỏi màn
 
 - Hộp "Khác" trong hồ sơ rồng có thể cao hơn màn hình khi chữ 115% và có đủ các dòng lý do (bot tìm ra). Trước đây hộp thoại chỉ cuộn được khi chọn chữ 150%. Nay mọi hộp thoại dài hơn màn đều cuộn ở mọi cỡ chữ, hộp vừa màn giữ nguyên như cũ.
@@ -935,6 +942,16 @@
 - Mỗi nhiệm vụ đang làm có nút Đi tới. Nhận tất cả lấy hết thưởng của tab, kể cả nhiệm vụ vừa mở ra đã đạt. Tab Ngày và Tuần ghi giờ làm mới.
 - Cài đặt có Cỡ chữ 100, 115 và 130%. Test đo tương phản màu chữ và thử màn 4:3.
 - Dùng lệnh P1 đã có, không đổi luật chơi, API hay GameData. Chưa xem trên điện thoại thật.
+
+## 23/12/2026 · Hiệu ứng kỹ năng, camera và cách đọc trận PvE
+
+- Mỗi nguyên tố có hình riêng: lửa bùng, sét giáng, gai băng và đá, nước tóe, lốc xoáy, cột sáng, hố tối. Một chiêu gồm tụ lực, ra đòn, trúng và vết để lại. Đòn gần lao tới mục tiêu. Kỹ năng trúng nhiều con giờ là một lượt, không còn lặp tên trên từng mục tiêu.
+- Camera tự lấy khung một lần theo đội hình và cỡ màn, nên trận một đấu một không còn nhỏ. Giữa trận vẫn không zoom; chỉ rung khi chí mạng và khi trùm vào pha, tắt khi giảm chuyển động.
+- Trùm có vùng cảnh báo và dòng chữ trước mỗi pha, đúng `telegraph_seconds`. Thêm thanh máu tổng của địch, vệt máu vừa mất, ba nút 1×, 2×, 4× và dấu ✕ khi rồng gục. Sát thương cùng nhịp trên một mục tiêu được cộng thành một số.
+- Hiệu ứng tách thành bốn lớp: công thức chiêu và phong cách nguyên tố trong `data/battle_fx.json`, hình vẽ trong `shaders/fx`, dàn cảnh trong `scripts/world/fx`. Nâng cấp theo [hướng dẫn](Client/scripts/world/fx/README.md), không phải sửa màn trận.
+- Đòn mới nối tiếp từ dáng đang có nên rồng không giật về chỗ cũ; trúng đòn không cắt ngang đòn đang ra. Mọi hình được dịch sẵn lúc mở màn. Khi đông chiêu, máy chậm hoặc 4×, lớp phụ tự bỏ.
+- Kẻ địch được gộp lưới để bù cho hiệu ứng mới. Đo ở trận năm đấu bốn: đỉnh lúc cả hai đội cùng mở màn là 390 lượt vẽ, trước khi làm hiệu ứng là 353.
+- Không đổi luật trận, số liệu hay máy chủ. Chưa thử trên điện thoại thật; chưa có tiếng cảnh báo riêng cho trùm.
 
 ## 23/12/2026 · Nâng chất lượng giao diện
 

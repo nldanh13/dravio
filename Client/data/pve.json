@@ -36,7 +36,7 @@
     },
     "egg": ""
    },
-   "boss_phases": 0,
+   "boss_phases": [],
    "environment": "forest",
    "timeout": 180
   },
@@ -75,7 +75,7 @@
     },
     "egg": ""
    },
-   "boss_phases": 0,
+   "boss_phases": [],
    "environment": "forest",
    "timeout": 180
   },
@@ -113,7 +113,7 @@
     },
     "egg": ""
    },
-   "boss_phases": 0,
+   "boss_phases": [],
    "environment": "forest",
    "timeout": 180
   },
@@ -152,7 +152,12 @@
     },
     "egg": ""
    },
-   "boss_phases": 1,
+   "boss_phases": [
+    {
+     "action": "self_shield",
+     "telegraph": 1.5
+    }
+   ],
    "environment": "forest",
    "timeout": 180
   },
@@ -190,7 +195,7 @@
     },
     "egg": ""
    },
-   "boss_phases": 0,
+   "boss_phases": [],
    "environment": "shore",
    "timeout": 180
   },
@@ -232,7 +237,7 @@
     },
     "egg": ""
    },
-   "boss_phases": 0,
+   "boss_phases": [],
    "environment": "shore",
    "timeout": 180
   },
@@ -275,7 +280,7 @@
     },
     "egg": ""
    },
-   "boss_phases": 0,
+   "boss_phases": [],
    "environment": "shore",
    "timeout": 180
   },
@@ -317,7 +322,16 @@
     },
     "egg": ""
    },
-   "boss_phases": 2,
+   "boss_phases": [
+    {
+     "action": "self_atk_buff",
+     "telegraph": 1.6
+    },
+    {
+     "action": "self_shield",
+     "telegraph": 1.5
+    }
+   ],
    "environment": "shore",
    "timeout": 180
   },
@@ -359,7 +373,7 @@
     },
     "egg": ""
    },
-   "boss_phases": 0,
+   "boss_phases": [],
    "environment": "cave",
    "timeout": 180
   },
@@ -402,7 +416,7 @@
     },
     "egg": ""
    },
-   "boss_phases": 0,
+   "boss_phases": [],
    "environment": "cave",
    "timeout": 180
   },
@@ -458,7 +472,7 @@
     },
     "egg": ""
    },
-   "boss_phases": 0,
+   "boss_phases": [],
    "environment": "cave",
    "timeout": 180
   },
@@ -507,7 +521,16 @@
     },
     "egg": ""
    },
-   "boss_phases": 2,
+   "boss_phases": [
+    {
+     "action": "self_heal",
+     "telegraph": 1.5
+    },
+    {
+     "action": "self_atk_buff",
+     "telegraph": 1.5
+    }
+   ],
    "environment": "cave",
    "timeout": 180
   },
@@ -563,7 +586,7 @@
     },
     "egg": ""
    },
-   "boss_phases": 0,
+   "boss_phases": [],
    "environment": "ridge",
    "timeout": 180
   },
@@ -619,7 +642,7 @@
     },
     "egg": ""
    },
-   "boss_phases": 0,
+   "boss_phases": [],
    "environment": "ridge",
    "timeout": 180
   },
@@ -676,7 +699,7 @@
     },
     "egg": ""
    },
-   "boss_phases": 0,
+   "boss_phases": [],
    "environment": "ridge",
    "timeout": 180
   },
@@ -729,7 +752,16 @@
     },
     "egg": ""
    },
-   "boss_phases": 2,
+   "boss_phases": [
+    {
+     "action": "self_atk_buff",
+     "telegraph": 1.8
+    },
+    {
+     "action": "self_shield",
+     "telegraph": 1.5
+    }
+   ],
    "environment": "ridge",
    "timeout": 180
   },
@@ -785,7 +817,7 @@
     },
     "egg": ""
    },
-   "boss_phases": 0,
+   "boss_phases": [],
    "environment": "ruins",
    "timeout": 180
   },
@@ -841,7 +873,7 @@
     },
     "egg": ""
    },
-   "boss_phases": 0,
+   "boss_phases": [],
    "environment": "ruins",
    "timeout": 180
   },
@@ -897,7 +929,7 @@
     },
     "egg": ""
    },
-   "boss_phases": 0,
+   "boss_phases": [],
    "environment": "ruins",
    "timeout": 180
   },
@@ -951,7 +983,20 @@
     },
     "egg": ""
    },
-   "boss_phases": 3,
+   "boss_phases": [
+    {
+     "action": "self_shield",
+     "telegraph": 1.5
+    },
+    {
+     "action": "self_atk_buff",
+     "telegraph": 2
+    },
+    {
+     "action": "self_heal",
+     "telegraph": 1.5
+    }
+   ],
    "environment": "ruins",
    "timeout": 180
   }
@@ -960,127 +1005,152 @@
   {
    "id": "ENM_001",
    "element": "earth",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_002",
    "element": "wood",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_003",
    "element": "earth",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_004",
    "element": "earth",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_005",
    "element": "wood",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_006",
    "element": "wind",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_007",
    "element": "earth",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_008",
    "element": "dark",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_009",
    "element": "fire",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_010",
    "element": "ice",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_011",
    "element": "water",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_012",
    "element": "lightning",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_013",
    "element": "earth",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_014",
    "element": "ice",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_015",
    "element": "dark",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_016",
    "element": "wind",
-   "boss": false
+   "boss": false,
+   "ranged": true
   },
   {
    "id": "ENM_017",
    "element": "light",
-   "boss": false
+   "boss": false,
+   "ranged": true
   },
   {
    "id": "ENM_018",
    "element": "lightning",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_019",
    "element": "earth",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_020",
    "element": "dark",
-   "boss": false
+   "boss": false,
+   "ranged": false
   },
   {
    "id": "ENM_021",
    "element": "earth",
-   "boss": true
+   "boss": true,
+   "ranged": false
   },
   {
    "id": "ENM_022",
    "element": "earth",
-   "boss": true
+   "boss": true,
+   "ranged": false
   },
   {
    "id": "ENM_023",
    "element": "water",
-   "boss": true
+   "boss": true,
+   "ranged": false
   },
   {
    "id": "ENM_024",
    "element": "wind",
-   "boss": true
+   "boss": true,
+   "ranged": false
   },
   {
    "id": "ENM_025",
    "element": "light",
-   "boss": true
+   "boss": true,
+   "ranged": false
   }
  ],
  "matchups": {
@@ -1134,213 +1204,421 @@
   }
  },
  "skills": {
-  "SKL_001": [
-   "Hơi thở rực",
-   "Blazing Breath"
-  ],
-  "SKL_002": [
-   "Vảy cứng",
-   "Hardened Scales"
-  ],
-  "SKL_003": [
-   "Tiếng gầm",
-   "Dread Roar"
-  ],
-  "SKL_004": [
-   "Nhựa sống",
-   "Life Sap"
-  ],
-  "SKL_005": [
-   "Phản đòn",
-   "Retaliation"
-  ],
-  "SKL_006": [
-   "Cần mẫn",
-   "Diligence"
-  ],
-  "SKL_007": [
-   "Tay thợ",
-   "Master Builder"
-  ],
-  "SKL_009": [
-   "Cắn chính xác",
-   "Execution Bite"
-  ],
-  "SKL_010": [
-   "Vồ nhanh",
-   "Quick Pounce"
-  ],
-  "SKL_011": [
-   "Quật đuôi",
-   "Tail Lash"
-  ],
-  "SKL_012": [
-   "Móng xé",
-   "Rending Claw"
-  ],
-  "SKL_013": [
-   "Đâm sừng",
-   "Horn Thrust"
-  ],
-  "SKL_014": [
-   "Lao tới",
-   "Lunge"
-  ],
-  "SKL_015": [
-   "Nanh xoáy",
-   "Spiral Fang"
-  ],
-  "SKL_016": [
-   "Cú bổ",
-   "Crushing Strike"
-  ],
-  "SKL_017": [
-   "Sóng xung kích",
-   "Shockwave"
-  ],
-  "SKL_018": [
-   "Đập đất",
-   "Earth Slam"
-  ],
-  "SKL_019": [
-   "Quét cánh",
-   "Wing Sweep"
-  ],
-  "SKL_020": [
-   "Vòng xoáy",
-   "Vortex"
-  ],
-  "SKL_021": [
-   "Hất đuôi",
-   "Tail Sweep"
-  ],
-  "SKL_022": [
-   "Vũ điệu móng",
-   "Claw Dance"
-  ],
-  "SKL_023": [
-   "Che chắn",
-   "Emergency Ward"
-  ],
-  "SKL_024": [
-   "Giáp đồng đội",
-   "Group Ward"
-  ],
-  "SKL_025": [
-   "Chắn đường",
-   "Hold the Line"
-  ],
-  "SKL_026": [
-   "Bảo hộ",
-   "Champion's Guard"
-  ],
-  "SKL_027": [
-   "Phòng tuyến",
-   "Bulwark"
-  ],
-  "SKL_028": [
-   "Vệ sĩ",
-   "Bodyguard"
-  ],
-  "SKL_029": [
-   "Chữa lành",
-   "Mend"
-  ],
-  "SKL_030": [
-   "Hơi thở dịu",
-   "Soothing Breath"
-  ],
-  "SKL_031": [
-   "Hồi sức",
-   "Second Wind"
-  ],
-  "SKL_032": [
-   "Chia sẻ sinh lực",
-   "Share Vitality"
-  ],
-  "SKL_033": [
-   "Bàn tay lành",
-   "Healing Touch"
-  ],
-  "SKL_034": [
-   "Tịnh dưỡng",
-   "Restoration"
-  ],
-  "SKL_035": [
-   "Bước vững",
-   "Steady Stance"
-  ],
-  "SKL_036": [
-   "Bản năng né",
-   "Evasive Instinct"
-  ],
-  "SKL_037": [
-   "Tập trung",
-   "Focus"
-  ],
-  "SKL_038": [
-   "Móng sắc",
-   "Keen Claws"
-  ],
-  "SKL_039": [
-   "Nhịp nhanh",
-   "Quickened Rhythm"
-  ],
-  "SKL_040": [
-   "Kiên cường",
-   "Resolve"
-  ],
-  "SKL_041": [
-   "Hộ thân",
-   "Self Ward"
-  ],
-  "SKL_042": [
-   "Bền bỉ",
-   "Endurance"
-  ],
-  "SKL_047": [
-   "Thợ khéo",
-   "Skilled Artisan"
-  ],
-  "SKL_051": [
-   "Gầm cảnh cáo",
-   "Warning Roar"
-  ],
-  "SKL_052": [
-   "Đẩy lui",
-   "Repulse"
-  ],
-  "SKL_053": [
-   "Cản bước",
-   "Hamstring"
-  ],
-  "SKL_054": [
-   "Gây nhiễu",
-   "Disruption"
-  ],
-  "SKL_055": [
-   "Dồn ép",
-   "Pressure Field"
-  ],
-  "SKL_056": [
-   "Mất nhịp",
-   "Offbeat"
-  ],
-  "SKL_057": [
-   "Hỗ trợ tiến công",
-   "War Cry"
-  ],
-  "SKL_058": [
-   "Thủ thế tập thể",
-   "Shared Guard"
-  ],
-  "SKL_059": [
-   "Khích lệ",
-   "Inspire"
-  ],
-  "SKL_060": [
-   "Hợp lực",
-   "United Defense"
-  ]
+  "SKL_001": {
+   "name": [
+    "Hơi thở rực",
+    "Blazing Breath"
+   ],
+   "shape": "cone",
+   "effect": "attack"
+  },
+  "SKL_002": {
+   "name": [
+    "Vảy cứng",
+    "Hardened Scales"
+   ],
+   "shape": "proc",
+   "effect": "defense_pct"
+  },
+  "SKL_003": {
+   "name": [
+    "Tiếng gầm",
+    "Dread Roar"
+   ],
+   "shape": "nova",
+   "effect": "slow_duration"
+  },
+  "SKL_004": {
+   "name": [
+    "Nhựa sống",
+    "Life Sap"
+   ],
+   "shape": "beam",
+   "effect": "heal_max_hp_pct"
+  },
+  "SKL_005": {
+   "name": [
+    "Phản đòn",
+    "Retaliation"
+   ],
+   "shape": "proc",
+   "effect": "reflect_damage_pct"
+  },
+  "SKL_006": {
+   "name": [
+    "Cần mẫn",
+    "Diligence"
+   ],
+   "shape": "proc",
+   "effect": "production_bonus_pct"
+  },
+  "SKL_007": {
+   "name": [
+    "Tay thợ",
+    "Master Builder"
+   ],
+   "shape": "proc",
+   "effect": "build_bonus_pct"
+  },
+  "SKL_009": {
+   "name": [
+    "Cắn chính xác",
+    "Execution Bite"
+   ],
+   "shape": "strike",
+   "effect": "attack"
+  },
+  "SKL_010": {
+   "name": [
+    "Vồ nhanh",
+    "Quick Pounce"
+   ],
+   "shape": "strike",
+   "effect": "attack"
+  },
+  "SKL_011": {
+   "name": [
+    "Quật đuôi",
+    "Tail Lash"
+   ],
+   "shape": "strike",
+   "effect": "attack"
+  },
+  "SKL_012": {
+   "name": [
+    "Móng xé",
+    "Rending Claw"
+   ],
+   "shape": "strike",
+   "effect": "attack"
+  },
+  "SKL_013": {
+   "name": [
+    "Đâm sừng",
+    "Horn Thrust"
+   ],
+   "shape": "strike",
+   "effect": "attack"
+  },
+  "SKL_014": {
+   "name": [
+    "Lao tới",
+    "Lunge"
+   ],
+   "shape": "projectile",
+   "effect": "attack"
+  },
+  "SKL_015": {
+   "name": [
+    "Nanh xoáy",
+    "Spiral Fang"
+   ],
+   "shape": "strike",
+   "effect": "attack"
+  },
+  "SKL_016": {
+   "name": [
+    "Cú bổ",
+    "Crushing Strike"
+   ],
+   "shape": "strike",
+   "effect": "attack"
+  },
+  "SKL_017": {
+   "name": [
+    "Sóng xung kích",
+    "Shockwave"
+   ],
+   "shape": "nova",
+   "effect": "attack"
+  },
+  "SKL_018": {
+   "name": [
+    "Đập đất",
+    "Earth Slam"
+   ],
+   "shape": "nova",
+   "effect": "attack"
+  },
+  "SKL_019": {
+   "name": [
+    "Quét cánh",
+    "Wing Sweep"
+   ],
+   "shape": "cone",
+   "effect": "attack"
+  },
+  "SKL_020": {
+   "name": [
+    "Vòng xoáy",
+    "Vortex"
+   ],
+   "shape": "burst",
+   "effect": "attack"
+  },
+  "SKL_021": {
+   "name": [
+    "Hất đuôi",
+    "Tail Sweep"
+   ],
+   "shape": "cone",
+   "effect": "attack"
+  },
+  "SKL_022": {
+   "name": [
+    "Vũ điệu móng",
+    "Claw Dance"
+   ],
+   "shape": "nova",
+   "effect": "attack"
+  },
+  "SKL_023": {
+   "name": [
+    "Che chắn",
+    "Emergency Ward"
+   ],
+   "shape": "beam",
+   "effect": "shield_max_hp_pct"
+  },
+  "SKL_024": {
+   "name": [
+    "Giáp đồng đội",
+    "Group Ward"
+   ],
+   "shape": "pulse",
+   "effect": "shield_max_hp_pct"
+  },
+  "SKL_025": {
+   "name": [
+    "Chắn đường",
+    "Hold the Line"
+   ],
+   "shape": "aura",
+   "effect": "shield_max_hp_pct"
+  },
+  "SKL_026": {
+   "name": [
+    "Bảo hộ",
+    "Champion's Guard"
+   ],
+   "shape": "beam",
+   "effect": "shield_max_hp_pct"
+  },
+  "SKL_027": {
+   "name": [
+    "Phòng tuyến",
+    "Bulwark"
+   ],
+   "shape": "beam",
+   "effect": "shield_max_hp_pct"
+  },
+  "SKL_028": {
+   "name": [
+    "Vệ sĩ",
+    "Bodyguard"
+   ],
+   "shape": "beam",
+   "effect": "shield_max_hp_pct"
+  },
+  "SKL_029": {
+   "name": [
+    "Chữa lành",
+    "Mend"
+   ],
+   "shape": "beam",
+   "effect": "heal_max_hp_pct"
+  },
+  "SKL_030": {
+   "name": [
+    "Hơi thở dịu",
+    "Soothing Breath"
+   ],
+   "shape": "pulse",
+   "effect": "heal_max_hp_pct"
+  },
+  "SKL_031": {
+   "name": [
+    "Hồi sức",
+    "Second Wind"
+   ],
+   "shape": "aura",
+   "effect": "heal_max_hp_pct"
+  },
+  "SKL_032": {
+   "name": [
+    "Chia sẻ sinh lực",
+    "Share Vitality"
+   ],
+   "shape": "beam",
+   "effect": "heal_max_hp_pct"
+  },
+  "SKL_033": {
+   "name": [
+    "Bàn tay lành",
+    "Healing Touch"
+   ],
+   "shape": "beam",
+   "effect": "heal_max_hp_pct"
+  },
+  "SKL_034": {
+   "name": [
+    "Tịnh dưỡng",
+    "Restoration"
+   ],
+   "shape": "beam",
+   "effect": "heal_max_hp_pct"
+  },
+  "SKL_035": {
+   "name": [
+    "Bước vững",
+    "Steady Stance"
+   ],
+   "shape": "proc",
+   "effect": "defense_pct"
+  },
+  "SKL_036": {
+   "name": [
+    "Bản năng né",
+    "Evasive Instinct"
+   ],
+   "shape": "proc",
+   "effect": "dodge_pct"
+  },
+  "SKL_037": {
+   "name": [
+    "Tập trung",
+    "Focus"
+   ],
+   "shape": "proc",
+   "effect": "accuracy_pct"
+  },
+  "SKL_038": {
+   "name": [
+    "Móng sắc",
+    "Keen Claws"
+   ],
+   "shape": "proc",
+   "effect": "attack_pct"
+  },
+  "SKL_039": {
+   "name": [
+    "Nhịp nhanh",
+    "Quickened Rhythm"
+   ],
+   "shape": "proc",
+   "effect": "attack_speed_pct"
+  },
+  "SKL_040": {
+   "name": [
+    "Kiên cường",
+    "Resolve"
+   ],
+   "shape": "proc",
+   "effect": "hp_pct"
+  },
+  "SKL_041": {
+   "name": [
+    "Hộ thân",
+    "Self Ward"
+   ],
+   "shape": "proc",
+   "effect": "defense_pct"
+  },
+  "SKL_042": {
+   "name": [
+    "Bền bỉ",
+    "Endurance"
+   ],
+   "shape": "proc",
+   "effect": "hp_pct"
+  },
+  "SKL_047": {
+   "name": [
+    "Thợ khéo",
+    "Skilled Artisan"
+   ],
+   "shape": "proc",
+   "effect": "build_bonus_pct"
+  },
+  "SKL_051": {
+   "name": [
+    "Gầm cảnh cáo",
+    "Warning Roar"
+   ],
+   "shape": "cone",
+   "effect": "slow_duration"
+  },
+  "SKL_052": {
+   "name": [
+    "Đẩy lui",
+    "Repulse"
+   ],
+   "shape": "strike",
+   "effect": "slow_duration"
+  },
+  "SKL_053": {
+   "name": [
+    "Cản bước",
+    "Hamstring"
+   ],
+   "shape": "projectile",
+   "effect": "slow_duration"
+  },
+  "SKL_054": {
+   "name": [
+    "Gây nhiễu",
+    "Disruption"
+   ],
+   "shape": "projectile",
+   "effect": "slow_duration"
+  },
+  "SKL_055": {
+   "name": [
+    "Dồn ép",
+    "Pressure Field"
+   ],
+   "shape": "burst",
+   "effect": "slow_duration"
+  },
+  "SKL_056": {
+   "name": [
+    "Mất nhịp",
+    "Offbeat"
+   ],
+   "shape": "projectile",
+   "effect": "slow_duration"
+  },
+  "SKL_057": {
+   "name": [
+    "Hỗ trợ tiến công",
+    "War Cry"
+   ],
+   "shape": "beam",
+   "effect": "atk_buff_pct"
+  },
+  "SKL_058": {
+   "name": [
+    "Thủ thế tập thể",
+    "Shared Guard"
+   ],
+   "shape": "pulse",
+   "effect": "def_buff_pct"
+  },
+  "SKL_059": {
+   "name": [
+    "Khích lệ",
+    "Inspire"
+   ],
+   "shape": "beam",
+   "effect": "atk_buff_pct"
+  },
+  "SKL_060": {
+   "name": [
+    "Hợp lực",
+    "United Defense"
+   ],
+   "shape": "beam",
+   "effect": "def_buff_pct"
+  }
  }
 }

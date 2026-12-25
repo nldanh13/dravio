@@ -22,6 +22,11 @@ func _init() -> void:
 	super("ui.codex.title")
 
 
+func _ready() -> void:
+	_tab = args.get("tab", _tab)
+	super()
+
+
 func _chip_text() -> String:
 	if _tab == "forms":
 		return "%d/%d" % [CodexRules.forms_count(Session.state), CodexRules.shown_forms(Session.state).size()]
@@ -321,6 +326,9 @@ func _form_detail(side: VBoxContainer, node: Catalog.Evolution, state: IslandSta
 	if not reached:
 		info.add_child(UiKit.centred(I18n.t("ui.codex.forms.how", {"name": EvolutionRules.before(node)}), "SoftLabel"))
 	info.add_child(DragonEvolveTab.gains(node))
+	var gifts: Array[Reward] = EvolutionRules.gifts(node, state)
+	if not gifts.is_empty():
+		info.add_child(DragonEvolveTab.gift_card(gifts))
 	side.add_child(keep_scroll("form", info))
 	if not bearers.is_empty():
 		side.add_child(UiKit.button(I18n.t("ui.codex.view_dragons"), Router.open.bind("dragon", {"id": bearers[0].id})))

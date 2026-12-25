@@ -756,8 +756,7 @@ func _pve() -> void:
 	await _press(I18n.t("ui.pve.quick"))
 	await _until(func() -> bool: return Router.current() == "battle", "Quick fight did not start")
 	# Lần này xem hết trận ở tốc độ nhanh nhất thay vì bỏ qua.
-	await _press_named("1×")
-	await _press_named("2×")
+	await _press_named("4×")
 	await _wait(0.3)
 	await _shot("pve_fast")
 	await _until(func() -> bool: return _find(_is_button.bind(I18n.t("ui.result.home"))) != null, "The replay did not reach its result")
@@ -2679,11 +2678,20 @@ func _claim_form() -> void:
 	await _shot("evolve_ready")
 	var before: DragonState = Session.state.dragon(id)
 	var node: Catalog.Evolution = Catalog.p1().evolution(EvolutionRules.running_of(before, Session.state).node)
+	var gifts: Array[Reward] = EvolutionRules.gifts(node, Session.state)
+	var bag: Dictionary[String, int] = Session.state.inventory.duplicate()
 	await _press(I18n.t("ui.evo.claim"))
 	await _until(func() -> bool: return Session.state.dragon(id).form == node.id, "The new form was not given")
 	if MemoryRules.is_open(Session.state) and not MemoryRules.of(Session.state.dragon(id), Session.state).any(func(moment: DragonMoment) -> bool: return moment.kind == "evolved" and moment.subject == node.id):
 		_fail("The evolution was not remembered")
-	for stat: String in StatRules.SPLIT:
+	for gift: Reward in gifts:
+		if gift.kind == Reward.Kind.ITEM and Session.state.item_count(gift.id) != bag.get(gift.id, 0) + gift.qty:
+			_fail("The gift %s did not arrive" % gift.id)
+	var level: int = Session.state.dragon(id).level
+	if not gifts.is_empty() and level == before.level and Session.state.dragon(id).xp <= before.xp:
+		_fail("The dragon learned nothing from its new form")
+	# EXP của quà có thể nâng cấp ngay, khi đó chỉ số cao hơn lời hứa.
+	for stat: String in StatRules.SPLIT if level == before.level else [] as Array[String]:
 		var promised: int = StatRules.evolved(before, node, stat)
 		var given: int = StatRules.total(Session.state.dragon(id).stats, stat)
 		if absi(promised - given) > (0 if StatRules.is_exact(before, stat) else 3):

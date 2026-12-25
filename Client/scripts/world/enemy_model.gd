@@ -11,6 +11,7 @@ var height: float = 1.4
 var _main: Color
 var _soft: Color
 var _boss: bool
+var _breath: Tween
 
 
 func _init(enemy: PveCatalog.Enemy) -> void:
@@ -29,14 +30,57 @@ func _init(enemy: PveCatalog.Enemy) -> void:
 		"ENM_010", "ENM_015", "ENM_016": _spirit()
 		"ENM_005": _snake()
 		_: _lizard()
+	_merge()
 	var size: float = 1.75 if _boss else 1.35
 	scale = Vector3.ONE * size
 	height *= size
 
 
+## Gộp các khối thành một lưới, mỗi màu một mặt, để mỗi kẻ địch chỉ tốn vài lượt vẽ.
+func _merge() -> void:
+	var tools: Dictionary[Material, SurfaceTool] = {}
+	for part: Node in get_children():
+		var block: MeshInstance3D = part as MeshInstance3D
+		if not tools.has(block.material_override):
+			tools[block.material_override] = SurfaceTool.new()
+			tools[block.material_override].begin(Mesh.PRIMITIVE_TRIANGLES)
+		tools[block.material_override].append_from(block.mesh, 0, block.transform)
+		block.free()
+	var mesh: ArrayMesh = ArrayMesh.new()
+	for material: Material in tools:
+		tools[material].set_material(material)
+		tools[material].commit(mesh)
+	var body: MeshInstance3D = MeshInstance3D.new()
+	body.name = "Body"
+	body.mesh = mesh
+	add_child(body)
+
+
+func _ready() -> void:
+	Settings.changed.connect(_breathe)
+	_breathe()
+
+
+## Khối dựng không có xương, nên nhịp thở là co giãn nhẹ cả thân.
+func _breathe() -> void:
+	if _breath != null:
+		_breath.kill()
+		scale.y = scale.x
+	if Settings.reduced_motion:
+		return
+	_breath = create_tween().set_loops()
+	var beat: float = 0.9 if _boss else 0.7
+	_breath.tween_property(self, "scale:y", scale.x * 1.035, beat).set_trans(Tween.TRANS_SINE)
+	_breath.tween_property(self, "scale:y", scale.x, beat).set_trans(Tween.TRANS_SINE)
+
+
 func play(clip: StringName) -> void:
 	if clip != &"defeat":
 		return
+	if _breath != null:
+		_breath.kill()
+	if Settings.changed.is_connected(_breathe):
+		Settings.changed.disconnect(_breathe)
 	if Settings.reduced_motion or not is_inside_tree():
 		hide()
 		return
