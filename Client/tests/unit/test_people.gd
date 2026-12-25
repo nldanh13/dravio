@@ -128,6 +128,44 @@ func test_builder_follows_a_moved_farm_during_and_after_delivery() -> void:
 	Settings.reduced_motion = before
 
 
+func test_offscreen_builder_keeps_moving_after_leaving_the_job() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	for clip: String in ["cheer", "rest", "walk"]:
+		var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+		var farm := state.building_of_type("BLD_004")
+		var job := _job(farm.id)
+		job.target_level = farm.level + 1
+		state.jobs.assign([job])
+		var paths := IslandPaths.new()
+		paths.refresh(state)
+		var people := IslandPeople.new(paths, {} as Dictionary[String, DragonView])
+		Settings.add_child(people)
+		# Hủy giữa đường vác gỗ, còn lúc xong hoặc nghỉ thì thợ đã ở công trình.
+		people._opened = clip == "walk"
+		people._sync_builders(state)
+		var worker := people._builders[farm.id + "#0"]
+		var clips := worker.model.clips()
+		StillIsland._pace(clips, false)
+		equal(clips.callback_mode_process, AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL)
+		match clip:
+			"cheer":
+				farm.level = job.target_level
+				state.jobs.clear()
+			"rest":
+				job.end_at = JobState.PAUSED
+				state.work_pauses[farm.id] = WorkPause.new()
+			"walk":
+				worker._walk.custom_step(1.5)
+				state.jobs.clear()
+		people._sync_builders(state)
+		check(not people.everyone().has(worker), "no longer paced by StillIsland")
+		equal(clips.current_animation, clip)
+		equal(clips.callback_mode_process, AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE, clip)
+		people.free()
+	Settings.reduced_motion = before
+
+
 func test_every_look_is_one_mesh_on_seven_bones() -> void:
 	for look: PersonModel.Look in PersonModel.Look.values():
 		var person: PersonModel = PersonModel.new(look)

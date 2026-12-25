@@ -230,6 +230,8 @@ func _send_home(worker: PersonView, state: IslandState, id: String) -> void:
 	if Settings.reduced_motion or door == Vector3.INF:
 		worker.queue_free()
 		return
+	# Rời danh sách thợ thì StillIsland không còn cập nhật clip cho người vừa ở ngoài khung.
+	worker.model.clips().callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
 	var leave: Callable = func() -> void: worker.travel(door, worker.queue_free, true)
 	if state.building(id) != null and state.building(id).level >= worker.goal_level:
 		worker.model.play(&"cheer")
