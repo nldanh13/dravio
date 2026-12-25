@@ -27,8 +27,9 @@ func _init(dragon: DragonState) -> void:
 
 func _ready() -> void:
 	UiKit.fill(self)
-	var frame: SubViewportContainer = SubViewportContainer.new()
-	frame.stretch = true
+	var frame := TextureRect.new()
+	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	frame.mouse_filter = Control.MOUSE_FILTER_STOP
 	UiKit.fill(frame)
 	frame.gui_input.connect(_on_tap)
 	add_child(frame)
@@ -36,6 +37,9 @@ func _ready() -> void:
 	view.own_world_3d = true
 	view.msaa_3d = Viewport.MSAA_DISABLED if Gpu.is_software() else Viewport.MSAA_4X
 	frame.add_child(view)
+	frame.texture = view.get_texture()
+	get_viewport().size_changed.connect(_resize_shore.bind(view))
+	_resize_shore(view)
 	_build(view)
 	_line = UiKit.label(I18n.t("ui.release.gone", {"name": _dragon.display_name(I18n.locale)}), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	UiKit.sized(_line, 40)
@@ -51,6 +55,13 @@ func _ready() -> void:
 		create_tween().tween_callback(_leave).set_delay(STILL)
 	else:
 		_play()
+
+
+## Dựng theo số pixel của cảnh đảo, giữ ít nhất độ nét cũ ở mức Thấp.
+func _resize_shore(view: SubViewport) -> void:
+	var screen := get_viewport()
+	var density := screen.get_stretch_transform().get_scale() * screen.scaling_3d_scale
+	view.size = Vector2i((screen.get_visible_rect().size * density.max(Vector2.ONE)).round())
 
 
 func _build(view: SubViewport) -> void:

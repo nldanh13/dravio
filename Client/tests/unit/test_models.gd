@@ -736,6 +736,49 @@ func test_growth_preserves_horn_and_tail_genes() -> void:
 		model.free()
 
 
+func test_farewell_renders_only_the_shore_at_screen_density() -> void:
+	var previous_host := Router._host
+	var factories := Router._factories.duplicate()
+	var root := SubViewport.new()
+	root.size_2d_override = Vector2i(1600, 720)
+	root.size_2d_override_stretch = true
+	root.size = Vector2i(1600, 720)
+	Settings.add_child(root)
+	var host := Control.new()
+	UiKit.fill(host)
+	root.add_child(host)
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	var objects := Node3D.new()
+	root.add_child(objects)
+	var dragons: Dictionary[String, DragonView] = {}
+	var still := StillIsland.new(camera, objects, dragons, null)
+	root.add_child(still)
+	var dragon := DragonState.new()
+	dragon.species_id = "DRG_001"
+	Router.setup(host)
+	Router.register("farewell", func() -> Control: return Farewell.new(dragon))
+	Router.open("farewell")
+	var farewell := Router.top() as Farewell
+	var view := farewell._model.get_viewport() as SubViewport
+	check(still.is_still() and root.disable_3d and not objects.can_process(), "island sleeps behind the shore")
+	check(not view.disable_3d and view.own_world_3d, "shore keeps its own 3D view")
+	equal(view.size, Vector2i(1600, 720), "720p shore")
+	root.size = Vector2i(2400, 1080)
+	equal(view.size, Vector2i(2400, 1080), "1080p shore")
+	root.scaling_3d_scale = 0.75
+	root.size = Vector2i(1600, 720)
+	equal(view.size, Vector2i(1600, 720), "keep the previous 720p detail on low")
+	root.size = Vector2i(2400, 1080)
+	equal(view.size, Vector2i(1800, 810), "respect the island render scale on low")
+	equal(still._shot.size, Vector2i(2, 2), "no full-size screenshot behind an opaque scene")
+	Router.back()
+	check(not root.disable_3d and objects.can_process() and not still.is_still(), "island resumes on back")
+	Router._factories.assign(factories)
+	Router.setup(previous_host if is_instance_valid(previous_host) else null)
+	root.free()
+
+
 func test_farewell_keeps_feet_and_shadows_on_the_beach() -> void:
 	var previous := Settings.reduced_motion
 	var tree := Settings.get_tree()
