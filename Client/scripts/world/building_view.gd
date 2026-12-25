@@ -16,6 +16,7 @@ const BURST_TIME: float = 0.6
 const SPARKS: int = 8
 
 var building_id: String
+var _model: MeshInstance3D
 var type_id: String
 var height: float = 2.5
 var _bubble: Sprite3D
@@ -46,12 +47,12 @@ func place(cell: Vector2i) -> void:
 
 
 func _ready() -> void:
-	var model: MeshInstance3D = MeshInstance3D.new()
+	_model = MeshInstance3D.new()
 	var path: String = FOLDER + type_id + ".res"
-	model.mesh = load(path if ResourceLoader.exists(path) else FOLDER + FALLBACK + ".res") as Mesh
-	model.material_override = preload("res://assets/models/model.tres")
-	add_child(model)
-	height = model.mesh.get_aabb().end.y
+	_model.mesh = load(path if ResourceLoader.exists(path) else FOLDER + FALLBACK + ".res") as Mesh
+	_model.material_override = preload("res://assets/models/model.tres")
+	add_child(_model)
+	height = _model.mesh.get_aabb().end.y
 	# Ôm sát hình, không chiếm cả ô đất, để không che cú chạm vào rồng phía sau.
 	target = WorldTarget.new(WorldTarget.Kind.BUILDING, building_id, Vector3(_footprint * 0.72, height * 0.8, _footprint * 0.72))
 	add_child(target)
@@ -118,6 +119,14 @@ func set_bubble(resource: String) -> void:
 	if _done != null:
 		_done.visible = not _bubble.visible
 	_label.visible = not _bubble.visible
+
+
+## Vừa đặt xuống đảo.
+func land() -> void:
+	var bodies: Array[Node3D] = [_model]
+	if _scaffold != null:
+		bodies.append(_scaffold)
+	IslandFx.land(self, bodies, _footprint)
 
 
 ## Vừa xong khi người chơi đang ở đảo: tia sáng một nhịp, rồi giữ dấu ✓ tới khi được xem (S20 §8).

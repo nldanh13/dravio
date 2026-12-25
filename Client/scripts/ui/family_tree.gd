@@ -1,6 +1,7 @@
 class_name FamilyTree
 extends VBoxContainer
 ## Cây ba đời của một rồng: ông bà, bố mẹ, rồi chính nó. Rồng còn trong đàn thì chạm được để mở hồ sơ.
+## Ông bà nào còn biết đời trước thì có nút để dựng lại cây từ con ấy (S32 §3).
 
 const NODE_WIDTH: float = 240.0
 
@@ -8,7 +9,7 @@ const NODE_WIDTH: float = 240.0
 var _links: Array[Array] = []
 
 
-func _init(state: IslandState, id: String, pick: Callable) -> void:
+func _init(state: IslandState, id: String, pick: Callable, climb: Callable = Callable()) -> void:
 	add_theme_constant_override("separation", 40)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var me: Control = _person(state, id, Callable())
@@ -24,7 +25,18 @@ func _init(state: IslandState, id: String, pick: Callable) -> void:
 			line.alignment = BoxContainer.ALIGNMENT_CENTER
 			for elder: String in elders:
 				var top: Control = _person(state, elder, pick)
-				line.add_child(top)
+				if climb.is_valid() and not Lineage.known_parents(state, elder).is_empty():
+					var stack: VBoxContainer = UiKit.column(6)
+					stack.alignment = BoxContainer.ALIGNMENT_END
+					var older: Button = UiKit.flexible(UiKit.button(I18n.t("ui.gtree.expand"), climb.bind(elder)), NODE_WIDTH)
+					older.accessibility_name = "%s, %s" % [I18n.t("ui.gtree.expand"), Lineage.name_of(state, elder)]
+					older.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+					stack.add_child(older)
+					stack.add_child(top)
+					line.add_child(stack)
+				else:
+					top.size_flags_vertical = Control.SIZE_SHRINK_END
+					line.add_child(top)
 				_links.append([node, top])
 			branch.add_child(line)
 		branch.add_child(node)

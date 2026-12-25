@@ -6,7 +6,7 @@ const Audio: GDScript = preload("res://scripts/core/audio_manager.gd")
 func test_every_cue_and_track_has_a_file() -> void:
 	for cue_name: String in AudioManager.Cue:
 		check(ResourceLoader.exists("res://assets/audio/sfx/%s.ogg" % cue_name.to_lower()), "missing " + cue_name)
-	for track: String in ["island_day", "island_night", "explore", "battle", "sea", "storm"]:
+	for track: String in ["island_day", "island_night", "explore", "battle", "sea", "storm", "night"]:
 		check(ResourceLoader.exists("res://assets/audio/music/%s.ogg" % track), "missing " + track)
 
 
@@ -78,6 +78,8 @@ func test_dragon_voice_only_applies_to_its_own_chirp() -> void:
 	check(AudioManager._chirp == null, "pause drops a queued voice")
 	AudioManager.play_dragon("DRG_001", DragonState.Age.BABY)
 	check(AudioManager._chirp == null, "a background tap cannot change the next voice")
+	AudioManager.play_weary_dragon("DRG_001", DragonState.Age.BABY)
+	equal(AudioManager._chirp_pitch, 1.0, "a late weary voice cannot change the pitch")
 	AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 	AudioManager._last_ms.assign(before)
 
@@ -126,6 +128,10 @@ func test_scene_changes_while_paused_only_start_music_on_resume() -> void:
 func _stop_test_music() -> void:
 	AudioManager._clock.stop()
 	AudioManager._sea.stop()
+	if AudioManager._night_fade != null:
+		AudioManager._night_fade.kill()
+	AudioManager._night.stop()
+	AudioManager._night_wanted = false
 	AudioManager._fade.kill()
 	for player: AudioStreamPlayer in AudioManager._players:
 		player.stop()
@@ -133,10 +139,10 @@ func _stop_test_music() -> void:
 
 
 func test_island_track_follows_the_clock() -> void:
-	for hour: int in [6, 12, 17]:
-		equal(Audio.island_track(hour), "island_day", str(hour))
-	for hour: int in [18, 23, 0, 5]:
-		equal(Audio.island_track(hour), "island_night", str(hour))
+	for minute: int in [0, 60, 84, 110, 119]:
+		equal(Audio.island_track(minute * 60), "island_day", str(minute))
+	for minute: int in [85, 109, 120 + 90]:
+		equal(Audio.island_track(minute * 60), "island_night", str(minute))
 
 
 func test_receipts_become_cues() -> void:
@@ -188,3 +194,48 @@ func test_map_screens_have_their_own_music() -> void:
 	AudioManager.play_island()
 	check(AudioManager.current_track().begins_with("island_"), "no map is open")
 	_stop_test_music()
+
+
+func test_night_sounds_give_way_to_storm_and_battle() -> void:
+	AudioManager.play_island()
+	AudioManager.set_night(true)
+	check(AudioManager.is_night_heard(), "crickets after dark")
+	AudioManager.set_storm(true)
+	AudioManager.set_night(true)
+	check(not AudioManager.is_night_heard(), "a storm drowns them")
+	AudioManager.set_storm(false)
+	AudioManager.set_night(true)
+	check(AudioManager.is_night_heard(), "back after the storm")
+	AudioManager.play_battle()
+	AudioManager.set_night(true)
+	check(not AudioManager.is_night_heard(), "not in a battle")
+	_stop_test_music()
+
+
+func test_late_night_update_during_pause_waits_for_the_island() -> void:
+	AudioManager.play_island()
+	AudioManager.set_night(true)
+	check(AudioManager.is_night_heard(), "night before pause")
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	check(not AudioManager._night.playing, "night stops on pause")
+	AudioManager.set_night(true)
+	check(not AudioManager._night.playing, "a late lighting update cannot restart night in the background")
+	AudioManager.play_battle()
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	check(not AudioManager._night.playing, "no night sound after resuming into a battle")
+	AudioManager.play_island()
+	AudioManager.set_night(true)
+	check(AudioManager.is_night_heard(), "the next island update can restart night")
+	_stop_test_music()
+
+
+func test_hungry_or_tired_dragons_sound_weary() -> void:
+	var dragon: DragonState = DragonState.new()
+	dragon.energy = 80
+	dragon.satiety = 80
+	check(not MoodRules.is_weary(dragon), "fine")
+	dragon.satiety = MoodRules.HUNGRY - 1
+	check(MoodRules.is_weary(dragon), "hungry")
+	dragon.satiety = 80
+	dragon.energy = MoodRules.TIRED - 1
+	check(MoodRules.is_weary(dragon), "tired")
