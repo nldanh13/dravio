@@ -34,6 +34,7 @@ var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
 var _tutorial: TutorialPanel = TutorialPanel.new()
 var _notice: Notice = Notice.new()
+var _gains: GainCards = GainCards.new()
 var _levels: LevelBanner = LevelBanner.new()
 var _bubble_timer: Timer = Timer.new()
 ## Chỗ trên màn hình của từng bong bóng thu hoạch, sau khi đã tách khỏi nhau.
@@ -80,12 +81,13 @@ class Site extends RefCounted:
 		send = p_send
 
 
-## Cả hai lớp nổi dùng chung lề an toàn. Phần trống vẫn cho chạm xuống đảo.
-static func _alert_layer(notice: Notice) -> SafeArea:
+## Các lớp nổi dùng chung lề an toàn. Phần trống vẫn cho chạm xuống đảo.
+static func _alert_layer(notice: Notice, gains: GainCards) -> SafeArea:
 	var alerts := SafeArea.new()
 	UiKit.fill(alerts)
 	alerts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	alerts.add_child(notice)
+	alerts.add_child(gains)
 	alerts.add_child(ConceptTip.new())
 	return alerts
 
@@ -103,7 +105,7 @@ func _ready() -> void:
 	for part: Control in [_veil, _hud, _card, _tutorial, _levels] as Array[Control]:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
-	_screens.get_parent().add_child(_alert_layer(_notice))
+	_screens.get_parent().add_child(_alert_layer(_notice, _gains))
 	_bubble_timer.one_shot = true
 	_bubble_timer.timeout.connect(_on_bubble_due)
 	add_child(_bubble_timer)
@@ -174,6 +176,7 @@ func _ready() -> void:
 	Router.register("welcome", _make_welcome)
 	Router.register("event", _make_event)
 	Router.register("scroll", ScrollScreen.new)
+	Router.register("reward", RewardScreen.new)
 	Router.opened.connect(_on_screen_opened)
 	Router.emptied.connect(_hud.show)
 	Session.state_changed.connect(_on_state)
@@ -899,6 +902,8 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 	var text: String = ReceiptText.of(receipt, Session.state)
 	if not text.is_empty():
 		_notice.say(text)
+	elif Session.state.account.tutorial_done or receipt.started_job == null:
+		_show_gains(receipt)
 	if receipt.new_dragon != null and receipt.tutorial_event.is_empty():
 		_hatched = receipt
 		Router.clear()
@@ -908,6 +913,16 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 	if receipt.tutorial_event == "dragon_1_id":
 		for id: String in _dragons:
 			_dragons[id].cheer()
+
+
+## Trứng hiếm thì mở bảng mừng, còn lại thì bật thẻ ngay chỗ vừa chạm.
+func _show_gains(receipt: CommandReceipt) -> void:
+	var list: Array[Reward] = ReceiptText.gains(receipt)
+	var egg: EggState = ReceiptText.rare_egg(receipt)
+	if egg != null:
+		Router.open("reward", {"egg": egg, "rewards": list})
+	elif not list.is_empty():
+		_gains.pop(list, get_viewport().get_mouse_position())
 
 
 func _make_reveal() -> Control:

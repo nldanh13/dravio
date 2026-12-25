@@ -86,10 +86,20 @@ func test_notice_and_concept_tip_share_the_safe_area() -> void:
 	host.size = Vector2(1280, 720)
 	Session.add_child(host)
 	var notice := Notice.new()
-	var layer := IslandScene._alert_layer(notice)
+	var gains := GainCards.new()
+	var layer := IslandScene._alert_layer(notice, gains)
 	host.add_child(layer)
 	equal(layer.mouse_filter, Control.MOUSE_FILTER_IGNORE, "empty space passes touches through")
 	equal(layer.get_rect(), Rect2(90, 0, 1190, 720), "cutout on the left")
+	var reward := Reward.new()
+	reward.id = "gold"
+	reward.qty = 10
+	for x: float in [5.0, 600.0, 1275.0]:
+		gains.pop([reward], Vector2(x, 500))
+		var bounds := gains.get_global_rect()
+		check(bounds.position.x >= 90 + GainCards.EDGE and bounds.end.x <= 1280 - GainCards.EDGE, "gains stay within both edges at %d" % x)
+		if x == 600.0:
+			check(absf(bounds.get_center().x - x) < 1.0, "gain stays over the tap with a left cutout")
 	var tip: ConceptTip = null
 	for child: Node in layer.get_children():
 		if child is ConceptTip:
@@ -169,6 +179,59 @@ func test_hatch_reveal_actions_fit_after_a_safe_area_change() -> void:
 	Settings.set_text_scale(scale)
 	I18n.stretch = stretch
 	I18n.set_language(locale)
+
+
+func test_long_parent_names_leave_the_hatch_actions_on_screen() -> void:
+	var previous := Session.state
+	var scale := Settings.text_scale
+	Settings.set_text_scale(1.5)
+	Session.state = IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	var receipt := CommandReceipt.new()
+	receipt.new_dragon = Session.state.dragons[0]
+	receipt.new_dragon.rarity = "Mythic"
+	receipt.codex_first = true
+	for id: String in ["one", "two"]:
+		var parent := DragonState.new()
+		parent.id = id
+		parent.nickname = "W".repeat(16)
+		Session.state.dragons.append(parent)
+		receipt.new_dragon.parent_ids.append(id)
+	var host := Control.new()
+	host.size = Vector2(1190, 720)
+	Session.add_child(host)
+	var reveal := HatchReveal.new(receipt)
+	host.add_child(reveal)
+	var card: PanelContainer = reveal._info.find_children("*", "PanelContainer", true, false)[0]
+	# Chiều cao đo được sau khi tên cả hai bố mẹ xuống dòng ở cỡ chữ 150%.
+	card.custom_minimum_size.y = 688
+	check(reveal._info.get_combined_minimum_size().y <= host.size.y, "long parent names must leave room for both actions")
+	var scroll := card.get_parent() as ScrollContainer
+	check(scroll != null and scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO, "the full family details remain reachable")
+	host.free()
+	Session.state = previous
+	Settings.set_text_scale(scale)
+
+
+func test_reward_amount_fits_below_the_icon_at_every_text_size() -> void:
+	var scale := Settings.text_scale
+	var reward := Reward.new()
+	reward.id = "gold"
+	for text_size: float in Settings.TEXT_SCALES:
+		Settings.set_text_scale(text_size)
+		for value: int in [2, 1200, 9999, 550000]:
+			reward.qty = value
+			var tile := UiKit.reward_tile(reward)
+			Session.add_child(tile)
+			tile.reset_size()
+			var icon: Control = tile.get_child(0)
+			var amount: Label = tile.get_child(1)
+			var bounds := amount.get_rect()
+			var context := "%s at %s" % [value, text_size]
+			check(bounds.end.x <= tile.size.x and bounds.end.y <= tile.size.y, "amount stays inside " + context)
+			check(bounds.position.y >= icon.get_rect().end.y, "keep the icon clear " + context)
+			equal(amount.text, I18n.compact(value), "quantity " + context)
+			tile.free()
+	Settings.set_text_scale(scale)
 
 
 func test_stage_map_keeps_all_touch_targets_inside_when_text_takes_more_room() -> void:

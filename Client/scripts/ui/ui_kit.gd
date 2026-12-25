@@ -456,7 +456,6 @@ static func reward_flow(list: Array[Reward]) -> HFlowContainer:
 static func reward_tile(reward: Reward) -> Button:
 	var node: Button = button("", func() -> void: pass, "CellButton")
 	node.pressed.connect(func() -> void: Hint.above(node, node.accessibility_name))
-	node.custom_minimum_size = Vector2(76, 76)
 	node.accessibility_name = "%s ×%s" % [reward_name(reward), I18n.number(reward.qty)]
 	var icon: Control = reward_icon(reward, 46)
 	node.add_child(icon)
@@ -467,8 +466,15 @@ static func reward_tile(reward: Reward) -> Button:
 	count.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	count.offset_left = 4
 	count.offset_right = -6
-	count.offset_top = -30
 	count.offset_bottom = -4
+	# Đợi nhãn nhận phông của giao diện rồi chừa chỗ cho số dưới hình.
+	var fit := func() -> void:
+		var text_size := count.get_combined_minimum_size()
+		var height := icon.position.y + icon.get_combined_minimum_size().y + text_size.y + 4.0
+		node.custom_minimum_size = Vector2.ONE * maxf(76.0, maxf(height, text_size.x + 10.0))
+		count.offset_top = -text_size.y - 4.0
+	count.ready.connect(fit)
+	count.minimum_size_changed.connect(fit)
 	return node
 
 
