@@ -8,6 +8,7 @@ var _tab: String = MailRules.TABS[0]
 ## Thư tới sau lần mở hộp thư trước trên máy này; giữ dấu cho tới khi đóng màn.
 var _fresh: Dictionary[String, bool] = {}
 var _known: PackedStringArray = []
+var _first_render: bool = true
 
 
 func _init() -> void:
@@ -18,9 +19,22 @@ func _render(state: IslandState) -> void:
 	UiKit.clear(body)
 	var now: int = Session.server_now()
 	var ids: PackedStringArray = []
+	var next_change: int = -1
 	for mail: MailState in state.mail:
 		ids.append(mail.id)
-	if ids != _known:
+		if mail.expires_at <= now:
+			continue
+		# Cả hai tab cần đổi số khi thư hết hạn. Chỉ tab đang xem cần đổi số ngày.
+		var change: int = mail.expires_at
+		if mail.kind == _tab and mail.claimed_at < 0:
+			change -= (MailRules.days_left(mail, now) - 1) * 86400
+		if next_change < 0 or change < next_change:
+			next_change = change
+	if next_change > now:
+		count_down(maxi(next_change, Session.server_now() + 1), func(_left: int) -> void: pass)
+	# Ghi nhận cả lần mở đầu trống để thư đến sau đó được đánh dấu mới.
+	if _first_render or ids != _known:
+		_first_render = false
 		_known = ids
 		_fresh.merge(SeenItems.first_look("mail", state, ids))
 	var captions: PackedStringArray = []
