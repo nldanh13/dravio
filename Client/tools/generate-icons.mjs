@@ -309,7 +309,8 @@ const stale = [];
 if (write) fs.mkdirSync(folder, { recursive: true });
 for (const [name, icon] of Object.entries(files)) {
   const file = path.join(folder, name), text = String(icon);
-  if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === text) continue;
+  // Git với core.autocrlf=true có thể đổi LF thành CRLF khi lấy hình về Windows.
+  if (fs.existsSync(file) && fs.readFileSync(file, 'utf8').replaceAll('\r\n', '\n') === text) continue;
   if (write) fs.writeFileSync(file, text);
   else stale.push(name);
 }
