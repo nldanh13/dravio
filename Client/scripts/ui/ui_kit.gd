@@ -5,6 +5,7 @@ extends RefCounted
 const TOUCH: float = 80.0
 ## Cỡ chữ nhỏ nhất trên nút khi phải co.
 const SMALLEST: int = 18
+const KEEPS_DRAGS: StringName = &"keeps_drags"
 
 static var _fills: Dictionary[Color, StyleBox] = {}
 
@@ -184,7 +185,7 @@ static func scroll(content: Control) -> ScrollContainer:
 	node.scroll_deadzone = 12
 	node.scroll_hint_mode = ScrollContainer.SCROLL_HINT_MODE_ALL
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_pass_drags(content)
+	pass_drags(content)
 	node.add_child(content)
 	return node
 
@@ -207,6 +208,18 @@ static func cell(content: Control, action: Callable, chosen: bool = false, margi
 	box.minimum_size_changed.connect(fit)
 	node.ready.connect(fit)
 	return node
+
+
+## Nhãn "Mới" ở góc trên phải của một ô.
+static func new_mark() -> PanelContainer:
+	var text: Label = sized(label(I18n.t("ui.bag.new"), "SceneLabel"), 16)
+	text.add_theme_constant_override("outline_size", 0)
+	var mark: PanelContainer = panel("BadgePanel", text)
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.anchor_left = 1.0
+	mark.anchor_right = 1.0
+	mark.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	return mark
 
 
 ## Màn hoặc tab chưa có gì: hình lớn, một câu và nhiều nhất một nút dẫn đi tiếp, ở chính giữa phần còn trống.
@@ -253,6 +266,12 @@ static func dragon(state: DragonState, size: float) -> Control:
 	return framed(Portraits.image(state, size * 0.84), state.rarity, size)
 
 
+## Số giây giữa hai lần ánh sáng lướt qua khung (EMOTIONAL_REWARD_V1 §5).
+const SHEEN: Dictionary[String, float] = {"Epic": 8.0, "Legendary": 6.0, "Mythic": 4.0}
+
+static var _sheens: Dictionary[String, ShaderMaterial] = {}
+
+
 static func framed(content: Control, rarity: String, size: float) -> Control:
 	var frame: TextureRect = image(Art.rarity_frame(rarity), size)
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -261,7 +280,20 @@ static func framed(content: Control, rarity: String, size: float) -> Control:
 	content.size = content.custom_minimum_size
 	content.position = Vector2.ONE * size * 0.08
 	frame.add_child(content)
+	if SHEEN.has(rarity) and not Settings.reduced_motion:
+		frame.material = _sheen(rarity)
 	return frame
+
+
+## Một vật liệu chung cho mỗi bậc, để cả danh sách lướt sáng cùng nhịp.
+static func _sheen(rarity: String) -> ShaderMaterial:
+	if not _sheens.has(rarity):
+		var made: ShaderMaterial = ShaderMaterial.new()
+		made.shader = preload("res://shaders/rarity_frame.gdshader")
+		made.set_shader_parameter(&"every", SHEEN[rarity])
+		made.set_shader_parameter(&"light", RarityGlow.LIGHT[rarity].lightened(0.55))
+		_sheens[rarity] = made
+	return _sheens[rarity]
 
 
 ## Ảnh nguyên tố kèm tên.
@@ -274,7 +306,7 @@ static func element(id: String, size: float = 30.0) -> HBoxContainer:
 
 static func rarity(id: String) -> Label:
 	var node: Label = label(I18n.t("rarity." + id), "NumberLabel")
-	node.add_theme_color_override("font_color", Palette.RARITY[id])
+	node.add_theme_color_override("font_color", Contrast.ink(Palette.RARITY[id]))
 	return node
 
 
@@ -447,12 +479,19 @@ static func _reward(reward: Reward, named: bool) -> HBoxContainer:
 
 
 ## Thanh chỉ số có ký hiệu và màu riêng, để phân biệt được mà không phải đọc chữ.
-static func stat_bar(id: String, ratio: float, text: String) -> HBoxContainer:
+## [param marks] là các ngưỡng phần trăm cần vạch trên thanh.
+static func stat_bar(id: String, ratio: float, text: String, marks: Array = []) -> HBoxContainer:
 	var tints: Dictionary[String, Color] = {"satiety": Palette.HUNGER, "energy": Palette.ENERGY, "health": Palette.HEALTH}
 	var line: HBoxContainer = row(8)
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(Glyph.of_stat(id, 30))
-	line.add_child(bar(ratio, text, tints.get(id, Palette.XP) as Color))
+	var gauge: ProgressBar = bar(ratio, text, tints.get(id, Palette.XP) as Color)
+	if not marks.is_empty():
+		gauge.draw.connect(func() -> void:
+			for mark: int in marks:
+				var x: float = gauge.size.x * mark / 100.0
+				gauge.draw_line(Vector2(x, 6), Vector2(x, gauge.size.y - 6), Color(Palette.TEXT, 0.45), 2))
+	line.add_child(gauge)
 	return line
 
 
@@ -468,11 +507,27 @@ static func bar(ratio: float, text: String = "", tint: Color = Palette.MOSS) -> 
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if tint != Palette.MOSS:
 		node.add_theme_stylebox_override("fill", _fill(tint))
+		if Settings.colorblind:
+			node.draw.connect(_pattern.bind(node, tint))
 	if not text.is_empty():
 		var caption: Label = label(text, "BarLabel", HORIZONTAL_ALIGNMENT_CENTER)
 		caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		node.add_child(caption)
 	return node
+
+
+## Hoa văn riêng của từng thanh ở chế độ mù màu: đói gạch chéo, năng lượng chấm tròn, sức khỏe kẻ dọc.
+static func _pattern(node: ProgressBar, tint: Color) -> void:
+	var wide: float = node.size.x * node.ratio - 14
+	var tall: float = node.size.y - 14
+	var dark: Color = Color(tint.darkened(0.55), 0.75)
+	var x: float = 14
+	while x < wide:
+		match tint:
+			Palette.HUNGER: node.draw_line(Vector2(x, 7 + tall), Vector2(minf(x + tall * 0.6, wide), 7), dark, 3, true)
+			Palette.ENERGY: node.draw_circle(Vector2(x, node.size.y / 2 + (tall / 5 if int(x / 11) % 2 == 0 else -tall / 5)), 2.6, dark, true, -1, true)
+			Palette.HEALTH: node.draw_line(Vector2(x, 7), Vector2(x, 7 + tall), dark, 3, true)
+		x += 11
 
 
 ## Ruột thanh theo màu, mỗi màu dựng một lần.
@@ -485,12 +540,21 @@ static func _fill(tint: Color) -> StyleBox:
 
 
 ## Nút nằm trong vùng cuộn phải chuyển tiếp cú kéo, nếu không vuốt trên nút sẽ không cuộn.
-static func _pass_drags(node: Node) -> void:
+## Số cột của một lưới: [param most] ở cỡ chữ thường, ít hơn khi chữ lớn để tên còn đọc được.
+static func columns(most: int) -> int:
+	return maxi(1, floori(most * 1.3 / Settings.text_scale)) if Settings.is_large_text() else most
+
+
+## Để cú kéo bắt đầu trên nút vẫn tới được vùng cuộn bên ngoài.
+## Hình tự nhận cú kéo, như bản vẽ đảo, nằm trong nhóm [constant KEEPS_DRAGS] và được chừa ra.
+static func pass_drags(node: Node) -> void:
+	if node.is_in_group(KEEPS_DRAGS):
+		return
 	var control: Control = node as Control
 	if control != null and control.mouse_filter == Control.MOUSE_FILTER_STOP:
 		control.mouse_filter = Control.MOUSE_FILTER_PASS
 	for child: Node in node.get_children():
-		_pass_drags(child)
+		pass_drags(child)
 
 
 ## Chạy [param action] ngay, hoặc khi ngón tay nhấc lên nếu đang chạm. Đảo có thể đổi giữa lúc nhấn và lúc nhấc;

@@ -3,7 +3,7 @@ extends GameWindow
 ## Đàn rồng: trên đảo, tất cả, Khu bảo tồn. Chạm một rồng để mở hồ sơ.
 ## Nút Tìm & lọc mở hộp chọn; lựa chọn giữ tới khi tắt game. Tham số tùy chọn: `species` chỉ hiện một loài.
 
-const TABS: Array[String] = ["active", "all", "preserved"]
+const TABS: Array[String] = ["active", "all", "preserved", "favorite"]
 ## Số thẻ dựng mỗi lượt: đàn có thể tới 1.000 con.
 const PAGE: int = 50
 
@@ -34,6 +34,8 @@ func _spends() -> Array[String]:
 
 func _render(state: IslandState) -> void:
 	UiKit.clear(body)
+	if _tab == "favorite" and state.favorites.is_empty():
+		_tab = "all"
 	if not args.has("species"):
 		body.add_child(_head(state))
 	var filtering: bool = _filter.count() > 0 and not args.has("species")
@@ -48,7 +50,7 @@ func _render(state: IslandState) -> void:
 	for dragon: DragonState in dragons:
 		ids.append(dragon.id)
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	for dragon: DragonState in dragons.slice(0, _shown):
@@ -70,6 +72,8 @@ func _render(state: IslandState) -> void:
 
 
 func _herd(state: IslandState) -> Array[DragonState]:
+	if _tab == "favorite":
+		return RosterRules.favorites(state)
 	var dragons: Array[DragonState] = []
 	if _tab != "preserved":
 		dragons.append_array(state.dragons)
@@ -103,9 +107,13 @@ func _head(state: IslandState) -> Control:
 		I18n.t("ui.dlist.tab.all", {"n": str(state.owned_count()), "cap": str(HatchRules.owned_cap(state.account.hq_level))}),
 		I18n.t("ui.dlist.tab.preserved", {"n": str(state.preserved.size())}),
 	]
-	var line: HBoxContainer = UiKit.tabs(TABS, captions, _tab, _set_tab)
+	var line: HBoxContainer = UiKit.tabs(TABS.slice(0, captions.size()), captions, _tab, _set_tab)
 	for tab: Button in line.get_children():
 		UiKit.flexible(tab, 130)
+	if not state.favorites.is_empty():
+		var starred: Button = UiKit.tab("★ %d" % state.favorites.size(), _tab == "favorite", _set_tab.bind("favorite"), 84)
+		starred.accessibility_name = I18n.t("ui.favorite.tab", {"n": str(state.favorites.size())})
+		line.add_child(starred)
 	if state.owned_count() > 1:
 		line.add_child(UiKit.glyph_button("search", "ui.dlist.find", open_dialog.bind(_draw_filter)))
 	var food: int = 0
@@ -126,7 +134,12 @@ func _head(state: IslandState) -> Control:
 
 func _card(dragon: DragonState, state: IslandState, ids: PackedStringArray) -> Control:
 	var content: HBoxContainer = UiKit.row(16)
-	content.add_child(UiKit.dragon(dragon, 100))
+	var picture: Control = UiKit.dragon(dragon, 100)
+	if state.favorites.has(dragon.id):
+		var star: Glyph = Glyph.new("star", Palette.HONEY, 34)
+		star.position = Vector2(-4, -4)
+		picture.add_child(star)
+	content.add_child(picture)
 	var info: VBoxContainer = UiKit.column(6)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -159,7 +172,7 @@ func _card(dragon: DragonState, state: IslandState, ids: PackedStringArray) -> C
 		feed.size_flags_horizontal = Control.SIZE_FILL
 	var card: Button = UiKit.cell(content, Router.open.bind("dragon", {"id": dragon.id, "herd": ids}))
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.accessibility_name = dragon.display_name(I18n.locale)
+	card.accessibility_name = dragon.display_name(I18n.locale) if not state.favorites.has(dragon.id) else "%s, %s" % [dragon.display_name(I18n.locale), I18n.t("ui.favorite.name")]
 	return card
 
 

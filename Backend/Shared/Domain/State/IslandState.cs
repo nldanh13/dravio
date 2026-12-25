@@ -131,9 +131,13 @@ namespace Dravio.Domain.State
 
     public sealed class CombatStats
     {
-        public long Hp, Atk, Def, Spd;
+        public long Hp, Atk, Def;
+        /// <summary>Số đòn thường trong một phút.</summary>
+        public long Spd;
         /// <summary>Phần trăm, đã do máy chủ tính.</summary>
         public double Crit, Res;
+        /// <summary>Phần của chính con rồng và phần cộng thẳng từ trang bị; phần còn lại là cộng theo phần trăm.</summary>
+        public long HpBody, AtkBody, DefBody, HpGear, AtkGear, DefGear;
     }
 
     public sealed class DragonState
@@ -278,6 +282,12 @@ namespace Dravio.Domain.State
         public bool EventsEnabled { get; internal set; }
         public Decorations Decor { get; internal set; } = new Decorations();
         public Layouts Layouts { get; internal set; } = new Layouts();
+        /// <summary>Whether elemental hits leave statuses and set off reactions on this server. Not saved.</summary>
+        public bool StatusesEnabled { get; internal set; }
+        public Mastery Mastery { get; internal set; } = new Mastery();
+        public EconomyHistory History { get; internal set; } = new EconomyHistory();
+        public DragonMemories Memories { get; internal set; } = new DragonMemories();
+        public SkillTemplates SkillSets { get; internal set; } = new SkillTemplates();
         public Land Land { get; internal set; } = new Land();
         public AutoFeed Feeding { get; internal set; } = new AutoFeed();
         public BuildQueue Builds { get; internal set; } = new BuildQueue();
@@ -302,6 +312,8 @@ namespace Dravio.Domain.State
         public int PreservedCount => Preserved.Count;
         public int OwnedCount => Dragons.Count + PreservedCount;
         /// <summary>Loài đã từng sở hữu (Codex) cho chip "Mới trong Codex" khi nở.</summary>
+        /// <summary>Dragons the player starred, on the island or in the sanctuary (D05).</summary>
+        public readonly HashSet<string> Favorites = new HashSet<string>(StringComparer.Ordinal);
         public readonly HashSet<string> CodexSpecies = new HashSet<string>(StringComparer.Ordinal);
         /// <summary>Loài đã thấy nhưng chưa sở hữu (trứng biết loài, thưởng đã xem) — codex_entries.state = seen.</summary>
         public readonly HashSet<string> CodexSeen = new HashSet<string>(StringComparer.Ordinal);

@@ -30,18 +30,7 @@ static func dress(skeleton: Skeleton3D, body: MeshInstance3D, species_id: String
 		skeleton.set_bone_pose_scale(skeleton.find_bone("tip"), Vector3.ONE * (look["tail"] as float))
 	if not GENES.any(func(gene: String) -> bool: return gene != "horn" and gene != "tail" and _differs(genes, gene)):
 		return null
-	var plain: StandardMaterial3D = body.material_override
-	var skin: ShaderMaterial = ShaderMaterial.new()
-	skin.shader = SHADER
-	if plain.rim_enabled:
-		skin.shader = PAINTED
-		skin.set_shader_parameter(&"albedo_texture", plain.albedo_texture)
-		skin.set_shader_parameter(&"roughness_texture", plain.roughness_texture)
-		skin.set_shader_parameter(&"roughness", plain.roughness)
-		skin.set_shader_parameter(&"rim_light", plain.rim)
-		skin.set_shader_parameter(&"rim_tint", plain.rim_tint)
-	# Rồng đã tiến hóa ngả màu cả thân; giữ nguyên sắc ngả ấy.
-	skin.set_shader_parameter(&"tint", plain.albedo_color)
+	var skin: ShaderMaterial = skin_of(body)
 	var back: Color = body.get_meta("skin")
 	var belly: Color = body.get_meta("belly")
 	_paint(skin, &"skin", back, look["base"], genes.get("base_color", ""), look["base_share"])
@@ -59,6 +48,23 @@ static func dress(skeleton: Skeleton3D, body: MeshInstance3D, species_id: String
 	skin.set_shader_parameter(&"glow_color", Color(look["glow"] as String))
 	skin.set_shader_parameter(&"glow", look["glow_power"] if _differs(genes, "vfx") else 0.0)
 	body.material_override = skin
+	return skin
+
+
+## Da vẽ bằng shader mà vẫn giống hệt vật liệu gốc, để thêm gen hay ánh sáng lên trên.
+static func skin_of(body: MeshInstance3D) -> ShaderMaterial:
+	var plain: StandardMaterial3D = body.material_override
+	var skin: ShaderMaterial = ShaderMaterial.new()
+	skin.shader = SHADER
+	if plain.rim_enabled:
+		skin.shader = PAINTED
+		skin.set_shader_parameter(&"albedo_texture", plain.albedo_texture)
+		skin.set_shader_parameter(&"roughness_texture", plain.roughness_texture)
+		skin.set_shader_parameter(&"roughness", plain.roughness)
+		skin.set_shader_parameter(&"rim_light", plain.rim)
+		skin.set_shader_parameter(&"rim_tint", plain.rim_tint)
+	# Rồng đã tiến hóa ngả màu cả thân; giữ nguyên sắc ngả ấy.
+	skin.set_shader_parameter(&"tint", plain.albedo_color)
 	return skin
 
 

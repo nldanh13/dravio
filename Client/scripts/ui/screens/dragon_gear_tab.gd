@@ -8,6 +8,10 @@ var _picked: String = ""
 ## Hai món dùng thêm và món đầu ra đang chọn trong hộp nâng độ hiếm.
 var _used: Array[String] = []
 var _output: String = ""
+## Món trong hộp cường hóa như lần vẽ trước, để biết lần thử vừa rồi được hay trượt.
+var _tried: String = ""
+var _tried_level: int = 0
+var _tried_fails: int = 0
 
 
 func _init(window: DragonScreen) -> void:
@@ -120,7 +124,13 @@ func _detail(side: VBoxContainer, dragon: DragonState, state: IslandState, item:
 		info.add_child(UiKit.centred(I18n.t("ui.gear.about." + def.stat), "SoftLabel"))
 	_draw_make(info, dragon, state, item)
 	var gain: float = GearRules.gain(state, dragon.id, item)
-	if gain != 0.0 and worn != null:
+	var after: int = StatRules.after(state, dragon, item)
+	if item != worn and after >= 0:
+		var before: int = StatRules.total(dragon.stats, def.stat)
+		var sign: String = " ▲" if after > before else " ▼" if after < before else ""
+		info.add_child(UiKit.label("%s %s → %s%s%s" % [I18n.t("ui.stat." + def.stat), I18n.number(before), "" if StatRules.is_exact(dragon, def.stat) else "≈ ", I18n.number(after), sign],
+			"ErrorLabel" if after < before else "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	elif gain != 0.0 and worn != null:
 		var key: String = "ui.gear.stronger" if gain > 0.0 else "ui.gear.weaker"
 		info.add_child(UiKit.label(I18n.t(key, {"n": I18n.decimal(absf(gain)) + ("%" if def.percent else "")}), "NumberLabel" if gain > 0.0 else "ErrorLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	if worn != null and worn != item:
@@ -150,11 +160,11 @@ func _detail(side: VBoxContainer, dragon: DragonState, state: IslandState, item:
 			side.add_child(merge)
 	elif merge != null:
 		var pair: HBoxContainer = UiKit.row(10)
-		for button: Button in [UiKit.button(I18n.t("ui.gear.enhance"), _window.open_dialog.bind(_draw_enhance.bind(item.id)), "PrimaryButton" if here else ""), merge]:
+		for button: Button in [UiKit.button(I18n.t("ui.gear.enhance"), _open_enhance.bind(item.id), "PrimaryButton" if here else ""), merge]:
 			pair.add_child(UiKit.flexible(button, 100))
 		side.add_child(pair)
 	else:
-		side.add_child(UiKit.button(I18n.t("ui.gear.enhance"), _window.open_dialog.bind(_draw_enhance.bind(item.id)), "PrimaryButton" if here else ""))
+		side.add_child(UiKit.button(I18n.t("ui.gear.enhance"), _open_enhance.bind(item.id), "PrimaryButton" if here else ""))
 
 
 ## Chỉ số phụ và các ô ngọc của món bậc cao.
@@ -274,7 +284,7 @@ func _draw_merge(column: VBoxContainer, gear_id: String, def_id: String) -> void
 
 static func _grid(count: int, build: Callable) -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	for i: int in count:
@@ -317,6 +327,11 @@ func _toggle(id: String) -> void:
 	_window.render()
 
 
+func _open_enhance(gear_id: String) -> void:
+	_tried = ""
+	_window.open_dialog(_draw_enhance.bind(gear_id))
+
+
 func _draw_enhance(column: VBoxContainer, gear_id: String) -> void:
 	var state: IslandState = Session.state
 	var item: GearState = state.gear_by_id(gear_id)
@@ -325,8 +340,22 @@ func _draw_enhance(column: VBoxContainer, gear_id: String) -> void:
 		return
 	var def: Catalog.Gear = Catalog.p1().gear(item.def_id)
 	var target: int = item.enhance + 1
+	var won: bool = _tried == item.id and item.enhance > _tried_level
+	var lost: bool = _tried == item.id and item.fails > _tried_fails
+	_tried = item.id
+	_tried_level = item.enhance
+	_tried_fails = item.fails
 	column.add_child(UiKit.label(I18n.t("ui.gear.enh_title", {"name": I18n.name_of(def.name), "a": str(item.enhance), "b": str(target)}), "HeadingLabel", HORIZONTAL_ALIGNMENT_CENTER))
-	column.add_child(UiKit.fact(I18n.t("ui.gear.enh_now"), stat_text(def, item.enhance)))
+	var now: HBoxContainer = UiKit.fact(I18n.t("ui.gear.enh_now"), stat_text(def, item.enhance))
+	column.add_child(now)
+	if won or lost:
+		var result: Label = UiKit.label(I18n.t("ui.gear.enh_won" if won else "ui.gear.enh_lost", {"n": str(item.enhance)}), "HeadingLabel" if won else "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER)
+		column.add_child(result)
+		column.move_child(result, 1)
+		if won:
+			result.add_theme_color_override("font_color", Contrast.ink(Palette.SUCCESS_TEXT))
+			Juice.bump(result)
+			Juice.bump(now.get_child(-1) as Control)
 	column.add_child(UiKit.fact(I18n.t("ui.gear.enh_next"), stat_text(def, target)))
 	var gold: Dictionary[String, int] = {"gold": GearRules.gold_cost(target)}
 	var cost: HBoxContainer = UiKit.row(14)
@@ -337,6 +366,9 @@ func _draw_enhance(column: VBoxContainer, gear_id: String) -> void:
 	cost.add_child(UiKit.item(Catalog.p1().item(GearRules.stone_id()), 32))
 	cost.add_child(UiKit.label(I18n.number(stones), "NumberLabel" if have >= stones else "ErrorLabel"))
 	column.add_child(cost)
+	var short: bool = have < stones or state.balance("gold") < gold["gold"]
+	if not short:
+		column.add_child(UiKit.centred(I18n.t("ui.gear.enh_after", {"gold": I18n.number(state.balance("gold") - gold["gold"]), "stones": I18n.number(have - stones)}), "SoftLabel"))
 	var chance: int = GearRules.chance(target, item.fails)
 	column.add_child(UiKit.label(I18n.t("ui.gear.enh_chance", {"p": str(chance)}), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	if chance < 100:
@@ -347,7 +379,14 @@ func _draw_enhance(column: VBoxContainer, gear_id: String) -> void:
 	var send: Callable = func() -> bool:
 		Session.send(GearRules.ENHANCE, item.id, GearRules.enhance_payload(item))
 		return false
-	column.add_child(_window.dialog_actions(I18n.t("ui.gear.enhance"), send, have < stones or state.balance("gold") < gold["gold"]))
+	if short:
+		var line: HBoxContainer = UiKit.row(20)
+		line.alignment = BoxContainer.ALIGNMENT_CENTER
+		line.add_child(UiKit.button(I18n.t("ui.btn.cancel"), _window.close_dialog))
+		line.add_child(ShortageView.button(gold, _window, {GearRules.stone_id(): stones}))
+		column.add_child(line)
+		return
+	column.add_child(_window.dialog_actions(I18n.t("ui.gear.enhance"), send))
 
 
 func _equip(dragon_id: String, gear_id: String) -> void:

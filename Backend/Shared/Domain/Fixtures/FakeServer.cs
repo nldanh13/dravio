@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Dravio.Domain.Presenters;
 using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
@@ -402,6 +403,7 @@ namespace Dravio.Domain.Fixtures
                     r.SettledAt = now;
                     foreach (var (res, amount) in BuildingPresenter.Refund(_s, j, _rules.Buildings))
                         r.BalanceDelta[res] = (r.BalanceDelta.TryGetValue(res, out var v) ? v : 0) + amount;
+                    _s.History.Refund(now, j.Kind == JobKind.Build ? EconomyHistory.Build : EconomyHistory.Upgrade, _s.Building(j.TargetId).TypeId, j.TargetLevel, r.BalanceDelta.Select(d => (d.Key, d.Value)));
                     r.ClaimedJobId = j.Id;
                     if (j.Kind == JobKind.Build) r.RemovedBuilding = j.TargetId;
                     break;
@@ -897,9 +899,13 @@ namespace Dravio.Domain.Fixtures
                 return null;
             }
             if (d.UseAction != "job.speedup") return "TARGET_INVALID";
-            var job = _s.Jobs.Find(j => j.Id == Arg(payload, "target_id") && (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade));
-            if (job == null) return "TARGET_INVALID";
-            if (job.EndAt == Workforce.Waiting) return "NO_BUILDER"; // paused: there is no time to shorten
+            string target = Arg(payload, "target_id");
+            // D12.40: the same items shorten the research level that is running.
+            var study = _s.Research.Enabled ? _s.Research.Running(target) : null;
+            var job = _s.Jobs.Find(j => j.Id == target && (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade));
+            if (job == null && study == null) return "TARGET_INVALID";
+            long endAt = job?.EndAt ?? study.EndAt;
+            if (endAt == Workforce.Waiting) return "NO_BUILDER"; // paused: there is no time to shorten
             if (Arg(payload, "preview_id") == null) return "PREVIEW_EXPIRED";
             r.SettledAt = now;
             // Remaining time is measured when the command is processed, not when
@@ -907,11 +913,11 @@ namespace Dravio.Domain.Fixtures
             // have shortened the job. Done already: succeed and charge nothing.
             // Otherwise charge only the items still needed; the last one may
             // overshoot (the preview warned about that), never an extra item.
-            long remain = job.EndAt - now;
+            long remain = endAt - now;
             if (remain <= 0) return null;
             int needed = (int)Math.Min(qty, (remain + d.Seconds - 1) / d.Seconds);
             r.ItemDelta[id] = -needed;
-            r.JobEndAt[job.Id] = Math.Max(now, job.EndAt - needed * d.Seconds);
+            r.JobEndAt[target] = Math.Max(now, endAt - needed * d.Seconds);
             return null;
         }
 
@@ -1577,7 +1583,7 @@ namespace Dravio.Domain.Fixtures
                     from.Remove(d);
                     to.Add(d);
                     d.LastRosterMoveAt = r.SettledAt;
-                    DemoGrowth.SetPreserved(d, toPreserved, r.SettledAt);
+                    DemoGrowth.SetPreserved(d, toPreserved, r.SettledAt, s.Memories);
                 }
                 var w = r.RosterSwapDragon == null ? null : s.Dragons.Find(x => x.Id == r.RosterSwapDragon);
                 if (w != null)
@@ -1585,7 +1591,7 @@ namespace Dravio.Domain.Fixtures
                     s.Dragons.Remove(w);
                     s.Preserved.Add(w);
                     w.LastRosterMoveAt = r.SettledAt;
-                    DemoGrowth.SetPreserved(w, true, r.SettledAt);
+                    DemoGrowth.SetPreserved(w, true, r.SettledAt, s.Memories);
                 }
             }
             if (r.NewDragon != null)
@@ -1593,6 +1599,7 @@ namespace Dravio.Domain.Fixtures
                 if (r.HatchPreserved) s.Preserved.Add(r.NewDragon);
                 else s.Dragons.Add(r.NewDragon);
                 s.CodexSpecies.Add(r.NewDragon.SpeciesId);
+                s.Memories.Hatch(s, r.NewDragon, r.SettledAt);
             }
             var q = s.Quests;
             if (r.QuestClaimKey != null) q.Claimed[r.QuestClaimKey] = r.SettledAt;
@@ -1600,6 +1607,7 @@ namespace Dravio.Domain.Fixtures
             {
                 var j = s.Jobs.Find(x => x.Id == kv.Key);
                 if (j != null) j.EndAt = kv.Value;
+                else if (s.Research.Running(kv.Key) is { } study) study.EndAt = Math.Max(study.StartAt, kv.Value);
                 else if (s.Dragon(kv.Key) is { } young) DemoGrowth.Catalyze(young);
             }
             foreach (var id in r.MailClaimed)
@@ -1618,7 +1626,9 @@ namespace Dravio.Domain.Fixtures
                 var plan = DemoBattleXp.Plan(d, (int)kv.Value);
                 d.Exp = plan.exp;
                 d.NextXp = plan.next;
+                int before = d.Level;
                 d.Level = plan.level;
+                s.Memories.Rise(d, before, r.SettledAt);
             }
             if (r.Battle != null)
             {
@@ -1639,6 +1649,8 @@ namespace Dravio.Domain.Fixtures
                     p.LastLineup[position] = o.Team[i];
                 }
                 p.Tactics = r.Tactics;
+                s.Mastery.Learn(s, o);
+                if (o.Win) s.Memories.Win(o.Team, r.SettledAt);
             }
             foreach (var kv in r.ProgressDelta)
             {

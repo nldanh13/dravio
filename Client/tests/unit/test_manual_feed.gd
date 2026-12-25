@@ -26,6 +26,7 @@ func test_feed_one_checks_food_in_profile_list_and_island_card() -> void:
 	dragon.age = DragonState.Age.ADULT
 	dragon.satiety = 98
 	dragon.nickname = "Đốm Mộc"
+	state.account.tutorial_done = true
 	state.quests.daily[DragonScreen.VISIT] = 1
 	var profile: DragonScreen = DragonScreen.new()
 	profile.args = {"id": dragon.id}
@@ -48,6 +49,7 @@ func test_feed_one_checks_food_in_profile_list_and_island_card() -> void:
 		var price: String = short_text + ("\n5/6" if food < 6 else " · 6")
 		_button(profile, price, food < 6, "profile")
 		_button(quick, price, food < 6, "island")
+		_button(quick, I18n.t("ui.work.assign_job"), false, "idle dragon can work regardless of food")
 		_button(herd.body, short_text, food < 6, "filtered herd")
 	DragonListScreen._filter.query = "zzz"
 	herd.render()
@@ -64,6 +66,8 @@ func test_feed_one_checks_food_in_profile_list_and_island_card() -> void:
 		var busy: bool = kind != "production"
 		var caption: String = I18n.t("ui.reason.busy") if busy else I18n.t("ui.btn.feed") + " · " + I18n.number(6)
 		_button(quick, caption, busy, "island " + kind)
+		if kind == "production":
+			_button(quick, I18n.t("ui.work.recall"), false, "working dragon can be recalled and fed")
 		_button(profile, caption, busy, "profile " + kind)
 	dragon.satiety = 100
 	profile.render()

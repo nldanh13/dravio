@@ -9,10 +9,18 @@ const BUILDINGS: String = "buildings"
 const DECOR: String = "decor"
 
 var _tab: String = BUILDINGS
+## Công trình vừa mở khóa từ lần xem trước.
+var _fresh: Dictionary[String, bool] = {}
 
 
 func _init() -> void:
 	super("ui.catalog.title")
+
+
+func _ready() -> void:
+	if Session.state != null:
+		_fresh = SeenItems.first_look("buildings", Session.state, BuildRules.unlocked(Session.state))
+	super()
 
 
 func _chip_text() -> String:
@@ -72,7 +80,7 @@ func _set_tab(id: String) -> void:
 
 func _grid(columns: int) -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = columns
+	grid.columns = UiKit.columns(columns)
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	return grid
@@ -109,8 +117,12 @@ func _piece(kind: Catalog.DecorKind, state: IslandState) -> Control:
 		var cost: HBoxContainer = UiKit.amounts({"gold": kind.gold}, state)
 		cost.alignment = BoxContainer.ALIGNMENT_CENTER
 		content.add_child(cost)
-	var node: Button = UiKit.cell(content, decoration_chosen.emit.bind(kind))
-	node.disabled = not error.is_empty()
+	var node: Button
+	if error == "INSUFFICIENT":
+		node = UiKit.cell(content, Router.open.bind("shortage", {"cost": {"gold": kind.gold} as Dictionary[String, int]}))
+	else:
+		node = UiKit.cell(content, decoration_chosen.emit.bind(kind))
+		node.disabled = not error.is_empty()
 	node.accessibility_name = DecorRules.name_of(kind.id)
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return node
@@ -132,7 +144,10 @@ func _card(def: Catalog.Building, error: String, state: IslandState) -> Control:
 	info.add_child(title)
 	var action: Button = UiKit.button(I18n.t("ui.catalog.build"), chosen.emit.bind(def))
 	action.disabled = not error.is_empty()
-	if BuildRules.can_queue_new(def, state):
+	if error == "INSUFFICIENT":
+		action.free()
+		action = ShortageView.button(def.build_cost(owned))
+	elif BuildRules.can_queue_new(def, state):
 		action.text = I18n.t("ui.queue.add")
 	match error:
 		"MAX_OWNED":
@@ -144,9 +159,17 @@ func _card(def: Catalog.Building, error: String, state: IslandState) -> Control:
 		_:
 			var cost: Dictionary[String, int] = def.build_cost(owned)
 			info.add_child(UiKit.label(I18n.t("ui.catalog.free"), "NumberLabel") if cost.is_empty() else _costs(cost, state))
+			info.add_child(UiKit.label(BuildRules.time_text(def, state), "SoftLabel"))
 			if error == "NO_BUILDER":
 				info.add_child(UiKit.paragraph(I18n.error_text(error), "ErrorLabel"))
-	return _finish(content, info, action)
+	var card: PanelContainer = _finish(content, info, action)
+	if _fresh.has(def.id) and owned == 0:
+		# Khung tự kéo con ra hết cỡ, nên nhãn đứng trong một lớp trống phủ lên thẻ.
+		var layer: Control = Control.new()
+		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(UiKit.new_mark())
+		card.add_child(layer)
+	return card
 
 
 ## Giá ba thứ dài hơn ô thì xuống dòng, không đẩy cả cửa sổ rộng ra.
@@ -176,7 +199,7 @@ func _road_card(state: IslandState) -> Control:
 	return _finish(content, info, UiKit.button(I18n.t("ui.road.lay"), roads_wanted.emit))
 
 
-func _finish(content: HBoxContainer, info: VBoxContainer, action: Button) -> Control:
+func _finish(content: HBoxContainer, info: VBoxContainer, action: Button) -> PanelContainer:
 	info.add_child(UiKit.flexible(action))
 	content.add_child(info)
 	var card: PanelContainer = UiKit.panel("CardPanel", content)

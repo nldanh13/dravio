@@ -7,18 +7,20 @@ signal receipt_received(receipt: CommandReceipt)
 signal command_rejected(code: String)
 signal link_changed(link: Link, code: String)
 signal busy_changed(busy: bool)
+## Bước mở kênh vừa xong, cho thanh tải của màn khởi động.
+signal advanced(phase: IslandSocket.Phase)
 
 enum Link { IDLE, CONNECTING, ONLINE, RECONNECTING, BLOCKED }
 
 ## Chỉ các lệnh máy chủ có và client này thật sự dùng: P1 và nghiên cứu.
 const ENDPOINTS: Array[String] = [
-	LayoutRules.SAVE, LayoutRules.ACTIVATE, DecorRules.PLACE, DecorRules.MOVE, DecorRules.STORE, GeneRules.STUDY, EvolutionRules.START, EvolutionRules.CANCEL, EvolutionRules.CLAIM, EvolutionRules.QUEUE, EvolutionRules.UNQUEUE,
+	LayoutRules.SAVE, LayoutRules.ACTIVATE, LayoutRules.EDIT, DecorRules.PLACE, DecorRules.MOVE, DecorRules.STORE, GeneRules.STUDY, EvolutionRules.START, EvolutionRules.CANCEL, EvolutionRules.CLAIM, EvolutionRules.QUEUE, EvolutionRules.UNQUEUE,
 	"intro.complete_or_skip", "leader.create", "tutorial.find_egg", "tutorial.place_egg", "tutorial.hatch_complete",
 	"tutorial.dragon_seen", "tutorial.build_farm", "tutorial.feed", "tutorial.complete",
 	"UI_building_collect", "UI_building_build", "UI_building_upgrade", TodoRules.HARVEST_ALL,
 	"UI_dragon_profile_feed", TodoRules.FEED_ALL, "UI_quest_claim", StoryRules.CLAIM, AchievementRules.CLAIM, AchievementRules.DISPLAY,
 	HatchRules.START, HatchRules.CLAIM, BreedRules.CONFIRM, RosterRules.MOVE, RosterRules.RELEASE, RosterRules.REPRESENT, JourneyRules.ROAD, JourneyRules.TREE, RoadRules.LIFT, LandRules.EXPAND, FeedRules.SETTINGS, "visit_dragon_profile",
-	SkillRules.LEARN, SkillRules.TEACH, SkillRules.EQUIP, SkillRules.UPGRADE, ScrollRules.GIFT, ScrollRules.CHOOSE, FestivalRules.CLAIM, FestivalRules.WEAR,
+	SkillRules.LEARN, SkillRules.TEACH, SkillRules.EQUIP, SkillRules.UPGRADE, SkillSetRules.SAVE, SkillSetRules.APPLY, ScrollRules.GIFT, ScrollRules.CHOOSE, FestivalRules.CLAIM, FestivalRules.WEAR,
 	GearRules.EQUIP, GearRules.UNEQUIP, GearRules.PRESET, GearRules.ENHANCE, ForgeRules.SOCKET, ForgeRules.UNSOCKET, ForgeRules.UPGRADE, ForgeRules.UNLOCK, ForgeRules.CLAIM,
 	CraftRules.CONFIRM, BagRules.USE, MailRules.CLAIM, MailRules.CLAIM_ALL,
 	"UI_pve_resolve", PveRules.TRIAL,
@@ -27,6 +29,7 @@ const ENDPOINTS: Array[String] = [
 	CoreRules.TEND, CoreRules.SHELTER, CoreRules.DEFEND,
 	BuildRules.CANCEL, BuildRules.MOVE, BuildRules.QUEUE, BuildRules.UNQUEUE, BuildRules.RAISE,
 	WorkRules.ASSIGN, WorkRules.HELP, WorkRules.CREW, WorkRules.REST, WorkRules.RENAME,
+	RosterRules.FAVORITE, MailRules.TIDY,
 	SpecRules.CHOOSE, SpecRules.CANCEL, SpecRules.FINISH,
 ]
 const RETRY_SECONDS: Array[float] = [2.0, 4.0, 8.0]
@@ -75,6 +78,7 @@ func start(config: ServerConfig) -> void:
 	_socket.replied.connect(_on_replied)
 	_socket.pushed.connect(_on_pushed)
 	_socket.closed.connect(_on_closed)
+	_socket.advanced.connect(advanced.emit)
 	add_child(_socket)
 	_write = _pending_store.load_for(config.scope())
 	_set_link(Link.CONNECTING, "")

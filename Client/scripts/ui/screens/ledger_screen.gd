@@ -14,7 +14,7 @@ func _init() -> void:
 
 func _draw_body(body: VBoxContainer, state: IslandState) -> void:
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	for id: String in Hud.RESOURCES:

@@ -26,6 +26,8 @@ const POUNCE_FROM: float = 2.6
 const POUNCE: float = 1.0
 const DODGE: float = 0.8
 const TIRED_PACE: float = 0.75
+## Lớn sang tuổi mới thì vươn cỡ trong chừng này giây (S32 §5).
+const GROW_TIME: float = 0.6
 
 var dragon_id: String
 var home: Vector3
@@ -89,9 +91,15 @@ func refresh(state: DragonState, p_mood: MoodRules.Mood, job: String = "", post:
 	_model.calm = TemperRules.IDLE[_activity]
 	var evolved: bool = state.form != _form and not state.form.is_empty()
 	if state.age != _age or state.form != _form or GeneLook.key(state.known_genes) != _look:
+		var small: float = _model.height
+		var grown: bool = state.age > _age and is_node_ready()
 		_model.queue_free()
 		_target.queue_free()
 		_dress(state)
+		if grown and not Settings.reduced_motion:
+			_model.scale = Vector3.ONE * small / _model.height
+			_model.create_tween().tween_property(_model, "scale", Vector3.ONE, GROW_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			_model.play(&"happy")
 		if evolved and is_node_ready():
 			_model.play(&"evolve_pose")
 	if p_mood == mood and job == _job and post == _post:
@@ -125,6 +133,7 @@ func _dress(state: DragonState) -> void:
 	_model = DragonModel.new(state.species_id, state.age, state.form, state.known_genes)
 	_model.rest = pose
 	_model.calm = TemperRules.IDLE[_activity]
+	RarityGlow.dress(_model, state)
 	add_child(_model)
 	_target = WorldTarget.new(WorldTarget.Kind.DRAGON, dragon_id, Vector3(1.3, _model.height * 0.9, 1.3))
 	add_child(_target)
@@ -138,6 +147,19 @@ func cheer() -> void:
 func eat() -> void:
 	_stand()
 	_model.play(&"eat")
+	IslandFx.heart(self, _model.head() + Vector3(0, 0.6, 0))
+
+
+## Rảnh thì mới diễn; chỉ con điềm tĩnh ngước nhìn trời.
+func can_gesture(clip: StringName) -> bool:
+	return mood == MoodRules.Mood.FREE and roaming and not _model.rest.begins_with("sleep") and (clip != &"look_sky" or _activity == 0)
+
+
+## Dừng lại làm một cử chỉ rồi đi tiếp.
+func gesture(clip: StringName) -> void:
+	_halt()
+	_model.play(clip)
+	_rest.start(_model.duration(clip) + 0.5)
 
 
 ## Bạn vừa tới nơi: quay lại chào.
@@ -558,6 +580,11 @@ func _step_out(pace: float) -> void:
 func _finish(then: Callable) -> void:
 	_walk = null
 	_model.play(&"idle")
+	# Người bạn đang tìm tới có thể đã rời đảo giữa đường.
+	for bound: Variant in then.get_bound_arguments():
+		if not is_instance_valid(bound):
+			_wait()
+			return
 	then.call()
 
 

@@ -25,6 +25,11 @@ static func group(def: Catalog.Skill) -> String:
 	return GROUPS.get(def.effect, "guard")
 
 
+## Kỹ năng lao động có tác dụng khi rồng làm việc hoặc đi xa, không phải trong trận.
+static func is_work(def: Catalog.Skill) -> bool:
+	return group(def) in ["work", "explore"]
+
+
 static func learned_max() -> int:
 	return int(_rules()["learned_max"])
 

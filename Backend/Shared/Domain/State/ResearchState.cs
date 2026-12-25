@@ -86,6 +86,10 @@ namespace Dravio.Domain.State
         public static int FreeSeconds(IslandState s) => FreeFinish.Seconds(s.Account.HqLevel) +
             60 * s.Specs.ValueOf(s, ResearchCatalog.AcademyType, "research_free_finish_minutes");
 
+        /// <summary>The running slot a speedup names as "research.TEC_002", so it can never hit the node that follows.</summary>
+        internal ResearchSlot Running(string target) => target != null && target.StartsWith(Prefix, StringComparison.Ordinal)
+            ? Slots.Find(slot => slot.TechId != null && slot.TechId == target.Substring(Prefix.Length)) : null;
+
         static int Academy(IslandState s) => s.Buildings.Find(b => b.TypeId == ResearchCatalog.AcademyType)?.Level ?? 0;
 
         internal string Execute(IslandState s, string endpoint, string payload, long now)
@@ -105,6 +109,7 @@ namespace Dravio.Domain.State
                 case CancelEndpoint:
                     if (slot.TechId == null) return "NOT_READY";
                     foreach (var (res, amount) in Cost(slot.TechId, slot.Level)) s.Balances[res] = s.Balance(res) + amount / 2;
+                    s.History.Refund(now, EconomyHistory.Research, slot.TechId, slot.Level, System.Linq.Enumerable.Select(Cost(slot.TechId, slot.Level), c => (c.res, (long)c.amount / 2)));
                     Clear(slot);
                     // The reserved node may have been waiting for the level just cancelled.
                     foreach (var other in Slots)

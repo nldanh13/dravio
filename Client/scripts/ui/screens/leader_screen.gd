@@ -8,6 +8,8 @@ const ICONS: Dictionary[String, String] = {
 }
 
 var _tab: String = "profile"
+## Nhóm đang lọc ở tab Lịch sử, rỗng là tất cả.
+var _group: String = ""
 
 
 func _init() -> void:
@@ -31,6 +33,9 @@ func _render(state: IslandState) -> void:
 	if FestivalRules.is_open(state):
 		tabs.append("showcase")
 		captions.append(I18n.t("ui.leader.tab.showcase"))
+	if state.history_enabled:
+		tabs.append("history")
+		captions.append(I18n.t("ui.leader.tab.history"))
 	var head: HBoxContainer = UiKit.tabs(tabs, captions, _tab, _select, 200)
 	body.add_child(head)
 	if _tab == "achievements" and not state.achievements_enabled:
@@ -41,6 +46,7 @@ func _render(state: IslandState) -> void:
 		"achievements": _achievements(state)
 		"titles": _titles(state)
 		"showcase": _showcase(state)
+		"history": _history(state)
 		_: _profile(state)
 
 
@@ -62,6 +68,9 @@ func _profile(state: IslandState) -> void:
 	if state.achievements_enabled:
 		var worn: String = AchievementRules.title_of(account.equipped_title)
 		side.add_child(UiKit.trimmed(UiKit.label(worn if not worn.is_empty() else I18n.t("ui.leader.no_title"), "NumberLabel" if not worn.is_empty() else "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER)))
+	var public: Button = UiKit.button(I18n.t("ui.leader.view_public"), open_dialog.bind(_public))
+	public.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	side.add_child(public)
 
 	var main: VBoxContainer = UiKit.column(14)
 	var level: VBoxContainer = UiKit.column(8)
@@ -75,7 +84,10 @@ func _profile(state: IslandState) -> void:
 	var friend: DragonState = state.dragon(RosterRules.representative(state))
 	if friend != null:
 		facts.add_child(UiKit.fact(I18n.t("ui.represent.chip"), friend.display_name(I18n.locale)))
-	facts.add_child(UiKit.fact(I18n.t("ui.leader.stat.hq"), I18n.t("ui.hud.level", {"n": str(account.hq_level)})))
+	var hall: HBoxContainer = UiKit.fact(I18n.t("ui.leader.stat.hq"), I18n.t("ui.hud.level", {"n": str(account.hq_level)}))
+	if account.tutorial_done:
+		hall.add_child(UiKit.button(I18n.t("ui.progress.open"), Router.open.bind("progress")))
+	facts.add_child(hall)
 	facts.add_child(UiKit.fact(I18n.t("ui.leader.stat.codex"), "%d/%d" % [CodexRules.opened_count(state), Catalog.p1().species_list.size()]))
 	if account.created_at > 0:
 		var days: int = maxi(0, Session.server_now() - account.created_at) / 86400 + 1
@@ -90,6 +102,14 @@ func _profile(state: IslandState) -> void:
 	id_line.add_child(copy)
 	main.add_child(id_line)
 	columns.add_child(UiKit.share(keep_scroll("profile", main), 64))
+
+
+func _public(column: VBoxContainer) -> void:
+	column.add_child(PlayerCard.draw(Session.state))
+	column.add_child(UiKit.centred(I18n.t("ui.leader.public_note"), "SoftLabel"))
+	var close: Button = UiKit.button(I18n.t("ui.leader.view_self"), close_dialog)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(close)
 
 
 static func short_uid(uid: String) -> String:
@@ -170,7 +190,7 @@ func _showcase(state: IslandState) -> void:
 			continue
 		list.add_child(UiKit.section(I18n.t("ui.cos.slot." + slot), str(owned.size())))
 		var grid: GridContainer = GridContainer.new()
-		grid.columns = 4
+		grid.columns = UiKit.columns(4)
 		grid.add_theme_constant_override("h_separation", 10)
 		grid.add_theme_constant_override("v_separation", 10)
 		for id: String in owned:
@@ -204,7 +224,7 @@ func _titles(state: IslandState) -> void:
 		return
 	body.add_child(UiKit.paragraph(I18n.t("ui.leader.titles_note"), "SoftLabel"))
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	for id: String in owned:
@@ -220,3 +240,42 @@ func _titles(state: IslandState) -> void:
 		cell.accessibility_name = AchievementRules.title_of(id)
 		grid.add_child(cell)
 	body.add_child(keep_scroll("titles", grid))
+
+
+func _history(state: IslandState) -> void:
+	if state.history.is_empty():
+		body.add_child(UiKit.empty(UiKit.image(Art.hud("quests"), 120), I18n.t("ui.leader.history_empty")))
+		return
+	var groups: Array[String] = HistoryRules.groups(state)
+	if not groups.has(_group):
+		_group = ""
+	if groups.size() > 1:
+		var ids: Array[String] = [""]
+		var captions: PackedStringArray = [I18n.t("ui.history.all")]
+		for group: String in groups:
+			ids.append(group)
+			captions.append(I18n.t("ui.history.group." + group))
+		body.add_child(UiKit.tabs(ids, captions, _group, _filter, 170))
+	var list: VBoxContainer = UiKit.column(8)
+	for item: RefundRecord in HistoryRules.shown(state, _group):
+		list.add_child(_refund(item))
+	list.add_child(UiKit.centred(I18n.t("ui.history.note"), "SoftLabel"))
+	body.add_child(keep_scroll("history" + _group, list))
+
+
+func _filter(group: String) -> void:
+	_group = group
+	render()
+
+
+func _refund(item: RefundRecord) -> Control:
+	var line: HBoxContainer = UiKit.row(18)
+	line.custom_minimum_size.y = 72
+	var info: VBoxContainer = UiKit.column(2)
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_child(UiKit.trimmed(UiKit.label(HistoryRules.title(item), "HeadingLabel")))
+	info.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.history.ago", {"t": I18n.ago(Session.server_now() - item.at)}), "SoftLabel")))
+	line.add_child(info)
+	line.add_child(UiKit.amounts(item.amounts))
+	return UiKit.panel("CardPanel", line)

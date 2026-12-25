@@ -7,6 +7,10 @@ const RESOURCES: Array[String] = ["gold", "food", "wood", "stone", "crystal", "d
 const BAG_HQ: int = 2
 const CODEX_HQ: int = 3
 const CRYSTAL_HQ: int = 10
+const FLIGHT_TIME: float = 0.5
+const FLIGHT_STEP: float = 0.06
+const FLIGHT_SIZE: float = 40.0
+const ROLL_TIME: float = 0.3
 
 var _name: Label
 var _level: Label
@@ -14,6 +18,11 @@ var _portrait: TextureRect
 var _leader: Button
 var _counts: Dictionary[String, Label] = {}
 var _balances: Dictionary[String, int] = {}
+## Số vừa tăng đang chạy từ số dư cũ lên số dư mới.
+var _roll: Tween
+## Cách rút gọn số mà thanh trên đang dùng.
+var _short_from: int = 10000
+var _short_decimal: bool = true
 var _cells: Dictionary[String, Control] = {}
 var _builders: Label
 var _top: HBoxContainer
@@ -75,29 +84,31 @@ func refresh(state: IslandState) -> void:
 	_name.visible = not account.leader_name.is_empty()
 	_level.text = I18n.t("ui.hud.level", {"n": str(account.leader_level)})
 	Showcase.dress(_portrait, state)
+	var before: Dictionary[String, int] = _balances.duplicate()
 	for id: String in RESOURCES:
 		_count(id, state.balance(id))
 		_cells[id].visible = id == "gold" or id == "food" if learning else id != "crystal" or account.hq_level >= CRYSTAL_HQ
 	_builder_strip.visible = not learning
 	_builder_strip.mouse_filter = Control.MOUSE_FILTER_STOP if BuildRules.has_queue(state) else Control.MOUSE_FILTER_IGNORE
-	_refresh_builders()
 	_nav.visible = not learning
 	_goal.visible = not learning
 	_pve.visible = account.hq_level >= TodoRules.PVE_HQ
 	_world.visible = ExpeditionRules.is_open(state)
 	_side.visible = not learning and account.hq_level >= BAG_HQ
 	_codex.visible = account.hq_level >= CODEX_HQ
+	_settings_slot.custom_minimum_size.x = _side.get_combined_minimum_size().x if _side.visible else 0.0
+	_refresh_builders() # đo chỗ của thanh trên, nên cần bề rộng cột phải trước
 	_event.visible = not learning and (FestivalRules.is_open(state) or EventRules.is_running(state, Session.server_now()))
 	var gifts: int = FestivalRules.waiting_count(state, Session.server_now())
 	_event_badge.visible = gifts > 0
 	_event_count.text = str(gifts)
 	_event_badge.reset_size()
-	_settings_slot.custom_minimum_size.x = _side.get_combined_minimum_size().x if _side.visible else 0.0
 	var letters: int = MailRules.unclaimed_count(state, Session.server_now())
 	_mail_badge.visible = letters > 0
 	_mail_count.text = str(letters)
 	_mail_badge.reset_size()
 	refresh_goal(state)
+	_roll_up(before)
 
 
 ## Thợ rảnh; có việc đang xây thì kèm giờ của việc xong sớm nhất.
@@ -124,9 +135,12 @@ func _refresh_builders() -> void:
 	_fit_top()
 
 
-## Màn hẹp hoặc chữ lớn: các tài nguyên đứng sát lại, còn thiếu chỗ nữa thì bớt chữ "Thợ" rồi số việc đang chờ để nút Cài đặt không ra ngoài màn.
+## Màn hẹp hoặc chữ lớn: các tài nguyên đứng sát lại, còn thiếu chỗ nữa thì bớt chữ "Thợ" rồi số việc đang chờ,
+## sau cùng rút gọn số tài nguyên, để nút Cài đặt không ra ngoài màn.
 func _fit_top() -> void:
+	_write_counts()
 	_resources.add_theme_constant_override("separation", 20)
+	_top.add_theme_constant_override("separation", 14)
 	if _top_fits():
 		return
 	_resources.add_theme_constant_override("separation", 8)
@@ -136,6 +150,39 @@ func _fit_top() -> void:
 	var parts: PackedStringArray = _builders.text.split(" · ")
 	if parts.size() > 2 and not _top_fits():
 		_builders.text = " · ".join(parts.slice(0, 2))
+	if not _top_fits():
+		_top.add_theme_constant_override("separation", 4)
+	if not _top_fits():
+		_write_counts(1000)
+	if not _top_fits():
+		_write_counts(1000, false)
+
+
+func _write_counts(from: int = 10000, decimal: bool = true) -> void:
+	_short_from = from
+	_short_decimal = decimal
+	for id: String in _balances:
+		_write_count(id, _balances[id])
+
+
+func _write_count(id: String, amount: int) -> void:
+	_counts[id].text = I18n.compact(amount, _short_from, _short_decimal)
+
+
+## Số tăng chạy từ số dư cũ lên số dư máy chủ vừa báo; số giảm thì đổi ngay.
+func _roll_up(before: Dictionary[String, int]) -> void:
+	if _roll != null:
+		_roll.kill()
+		_roll = null
+	if Settings.reduced_motion:
+		return
+	for id: String in before:
+		if _balances[id] <= before[id]:
+			continue
+		if _roll == null:
+			_roll = create_tween().set_parallel()
+		_write_count(id, before[id])
+		_roll.tween_method(func(at: float) -> void: _write_count(id, roundi(lerpf(before[id], _balances[id], at))), 0.0, 1.0, ROLL_TIME)
 
 
 ## Đo thẳng từng phần vì hai dải nằm trong nút, nút chỉ biết bề rộng mới sau một lượt xếp.
@@ -145,7 +192,9 @@ func _top_fits() -> bool:
 		var inner: Control = part.get_child(0) if part.get_child_count() > 0 and part.get_child(0) is PanelContainer else part
 		width += inner.get_combined_minimum_size().x
 	width += _top.get_theme_constant("separation") * (_top.get_child_count() - 1)
-	return width <= _top.size.x or _top.size.x <= 0.0
+	# Thanh đã tràn thì tự rộng ra theo nội dung, nên phải so với chỗ của khung chứa.
+	var room: float = size.x - _top.offset_left + _top.offset_right
+	return width <= room or size.x <= 0.0
 
 
 ## Việc đáng làm nhất ngay lúc này; hết việc thì nhiệm vụ gần xong nhất. Gọi lại khi có công trình vừa đầy.
@@ -165,6 +214,25 @@ func _count(id: String, amount: int) -> void:
 	if amount > _balances.get(id, amount):
 		Juice.bump(_cells[id])
 	_balances[id] = amount
+
+
+## Hàng vừa thu bay từ công trình về ô tài nguyên của nó (S20 §8).
+func fly(id: String, from: Vector2, order: int) -> void:
+	if Settings.reduced_motion or not is_visible_in_tree() or not _cells[id].visible:
+		return
+	var icon: TextureRect = UiKit.image(Art.resource_icon(id), FLIGHT_SIZE)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(icon)
+	icon.size = Vector2.ONE * FLIGHT_SIZE
+	icon.global_position = from - icon.size / 2
+	var goal: Vector2 = _cells[id].global_position + Vector2(FLIGHT_SIZE, _cells[id].size.y) / 2 - icon.size / 2
+	var start: Vector2 = icon.global_position
+	var bend: Vector2 = Vector2(start.x, goal.y).lerp(start, 0.25)
+	var tween: Tween = icon.create_tween()
+	tween.tween_interval(order * FLIGHT_STEP)
+	tween.tween_method(func(at: float) -> void: icon.global_position = start.lerp(bend, at).lerp(bend.lerp(goal, at), at), 0.0, 1.0, FLIGHT_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tween.tween_callback(Juice.bump.bind(_cells[id]))
+	tween.tween_callback(icon.queue_free)
 
 
 ## Ẩn mục tiêu và điều hướng khi thẻ dưới đang mở.

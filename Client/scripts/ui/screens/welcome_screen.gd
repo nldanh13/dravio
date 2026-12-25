@@ -16,7 +16,7 @@ func _draw_body(body: VBoxContainer, state: IslandState) -> void:
 	for line: WelcomeRules.Line in _lines:
 		var content: HBoxContainer = UiKit.row(16)
 		content.custom_minimum_size.y = 56
-		content.add_child(UiKit.image(_icon(line.kind, waiting), 52))
+		content.add_child(UiKit.image(_icon(line, waiting), 52))
 		var info: VBoxContainer = UiKit.column(2)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -31,10 +31,10 @@ func _draw_body(body: VBoxContainer, state: IslandState) -> void:
 	body.add_child(action)
 
 
-static func _icon(kind: WelcomeRules.Kind, waiting: Dictionary[String, int]) -> Texture2D:
-	match kind:
+static func _icon(line: WelcomeRules.Line, waiting: Dictionary[String, int]) -> Texture2D:
+	match line.kind:
 		WelcomeRules.Kind.FULL: return Art.resource_icon(waiting.keys()[0] if not waiting.is_empty() else "gold")
-		WelcomeRules.Kind.EVENT: return Art.event("weekend")
+		WelcomeRules.Kind.EVENT: return Art.event("weekend") if line.topic.is_empty() else Art.cosmetic(line.topic)
 		WelcomeRules.Kind.DONE: return Art.hud("build")
 		_: return Art.resource_icon("food")
 
