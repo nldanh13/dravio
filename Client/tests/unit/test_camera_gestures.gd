@@ -73,6 +73,51 @@ func test_resize_discards_old_touches_and_tap_history() -> void:
 	host.free()
 
 
+func test_holding_still_is_not_a_tap() -> void:
+	var camera := IslandCamera.new()
+	Session.add_child(camera)
+	var point := camera.get_viewport().get_visible_rect().size / 2
+	var farm := WorldTarget.new(WorldTarget.Kind.BUILDING, "farm", Vector3.ONE)
+	camera.add_child(farm)
+	camera.floating = func(_at: Vector2) -> WorldTarget: return farm
+	var hits: PackedStringArray = []
+	camera.target_tapped.connect(func(target: WorldTarget) -> void: hits.append(target.id))
+	# S20 §6. Đã quá thời gian chạm nhanh nhưng chưa đủ nửa giây để nhấc nhà.
+	_touch(camera, point, true)
+	camera._pressed_ms -= 250
+	_touch(camera, point, false)
+	check(hits.is_empty(), "releasing a slow press must not harvest")
+	check(camera._hold_timer.is_stopped(), "release cancels the pending lift")
+	hits.clear()
+	_tap(camera, point)
+	equal(hits, PackedStringArray(["farm"]), "a new short tap can harvest")
+
+	camera.floating = Callable()
+	farm.collision_layer = 0
+	var cells: Array[Vector2i] = []
+	camera.ground_tapped.connect(func(cell: Vector2i) -> void: cells.append(cell))
+	_touch(camera, point, true)
+	camera._pressed_ms -= 500
+	camera._on_held()
+	_touch(camera, point, false)
+	check(cells.is_empty(), "holding empty ground must not close a panel")
+	_tap(camera, point)
+	_finish_glide(camera)
+	equal(camera.distance(), IslandCamera.START_DISTANCE, "a hold cannot start a double tap")
+
+	for mode: String in ["placing", "painting"]:
+		camera.placing = mode == "placing"
+		camera.painting = mode == "painting"
+		cells.clear()
+		_touch(camera, point, true)
+		camera._pressed_ms -= 300
+		_touch(camera, point, false)
+		check(cells.is_empty(), mode + " ignores a stationary hold")
+		_tap(camera, point)
+		equal(cells.size(), 1, mode + " accepts a fresh tap")
+	camera.free()
+
+
 func test_distant_release_without_drag_does_not_tap() -> void:
 	var camera := IslandCamera.new()
 	Session.add_child(camera)

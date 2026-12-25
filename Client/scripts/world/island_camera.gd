@@ -20,6 +20,7 @@ const FAR_DISTANCE: float = 110.0
 const OVERVIEW_FROM: float = 84.0
 const OVERVIEW_UNTIL: float = 74.0
 const TAP_SLOP: float = 17.0
+const TAP_LIMIT_MS: int = 250
 const WHEEL_STEP: float = 0.88
 const REACH: float = 18.0
 const HOLD_SECONDS: float = 0.5
@@ -70,6 +71,7 @@ var _distance: float = START_DISTANCE
 var _overview: bool = false
 var _fingers: Dictionary[int, Vector2] = {}
 var _start: Vector2
+var _pressed_ms: int
 var _dragging: bool = false
 var _glide: Tween
 
@@ -206,6 +208,7 @@ func _on_touch(touch: InputEventScreenTouch) -> void:
 		_dragging = _fingers.size() > 1
 		_pinched = _dragging
 		_start = touch.position
+		_pressed_ms = Time.get_ticks_msec()
 		_drop()
 		_speed = Vector3.ZERO
 		if not _dragging and not painting:
@@ -217,9 +220,9 @@ func _on_touch(touch: InputEventScreenTouch) -> void:
 	if not _fingers.has(touch.index):
 		return
 	_fingers.erase(touch.index)
-	# Có thể nhận vị trí nhả ở xa trước khi nhận được sự kiện kéo.
-	# Dùng cùng ngưỡng với _on_drag để không chọn vật ở cuối cú vuốt.
-	if touch.canceled or (not _dragging and touch.position.distance_to(_start) >= TAP_SLOP):
+	# S20 §6. Giữ yên quá lâu hoặc nhả ở xa trước khi nhận sự kiện kéo đều không phải chạm.
+	var missed_tap := Time.get_ticks_msec() - _pressed_ms >= TAP_LIMIT_MS or touch.position.distance_to(_start) >= TAP_SLOP
+	if touch.canceled or (not _dragging and missed_tap):
 		_cancel_gesture()
 		return
 	var carried_here: bool = _carrying
