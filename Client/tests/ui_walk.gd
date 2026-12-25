@@ -308,6 +308,21 @@ func _offline() -> void:
 	await _wait(0.1)
 	if _find(sending) != null:
 		_fail("The sending strip stayed after the answer")
+	# Vừa rớt thì im, quá hai giây rưỡi mới báo; nối lại được thì nói.
+	var strip: Control = _main._link_strip
+	Session._set_link(Session.Link.RECONNECTING, "DISCONNECTED")
+	await _wait(1.0)
+	if strip.visible:
+		_fail("A short drop was announced")
+	Session.retry_now()
+	await _until(func() -> bool: return Session.link == Session.Link.ONLINE, "The short drop did not reconnect")
+	if strip.visible:
+		_fail("A short drop was announced once it was over")
+	Session._set_link(Session.Link.RECONNECTING, "DISCONNECTED")
+	await _until(func() -> bool: return strip.visible, "A long drop said nothing", 4)
+	await _shot("reconnecting")
+	Session.retry_now()
+	await _until(func() -> bool: return Session.link == Session.Link.ONLINE, "The long drop did not reconnect")
 	Session._set_link(Session.Link.BLOCKED, "DISCONNECTED")
 	await _wait(0.2)
 	await _shot("offline")
