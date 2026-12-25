@@ -7,24 +7,36 @@ signal receipt_received(receipt: CommandReceipt)
 signal command_rejected(code: String)
 signal link_changed(link: Link, code: String)
 signal busy_changed(busy: bool)
+## Bước mở kênh vừa xong, cho thanh tải của màn khởi động.
+signal advanced(phase: IslandSocket.Phase)
 
 enum Link { IDLE, CONNECTING, ONLINE, RECONNECTING, BLOCKED }
 
-## Chỉ các lệnh P1 có trong hợp đồng hiện hành và client này thật sự dùng.
+## Chỉ các lệnh máy chủ có và client này thật sự dùng: P1 và nghiên cứu.
 const ENDPOINTS: Array[String] = [
+	LayoutRules.SAVE, LayoutRules.ACTIVATE, LayoutRules.EDIT, DecorRules.PLACE, DecorRules.MOVE, DecorRules.STORE, GeneRules.STUDY, EvolutionRules.START, EvolutionRules.CANCEL, EvolutionRules.CLAIM, EvolutionRules.QUEUE, EvolutionRules.UNQUEUE,
 	"intro.complete_or_skip", "leader.create", "tutorial.find_egg", "tutorial.place_egg", "tutorial.hatch_complete",
 	"tutorial.dragon_seen", "tutorial.build_farm", "tutorial.feed", "tutorial.complete",
-	"UI_building_collect", "UI_building_build", "UI_building_upgrade", "UI_island_harvest_all",
-	"UI_dragon_profile_feed", "UI_island_feed_all", "UI_quest_claim",
-	HatchRules.START, HatchRules.CLAIM, BreedRules.CONFIRM, RosterRules.MOVE, "visit_dragon_profile",
-	SkillRules.LEARN, SkillRules.EQUIP, SkillRules.UPGRADE,
-	GearRules.EQUIP, GearRules.UNEQUIP, GearRules.PRESET, GearRules.ENHANCE,
+	"UI_building_collect", "UI_building_build", "UI_building_upgrade", TodoRules.HARVEST_ALL,
+	"UI_dragon_profile_feed", TodoRules.FEED_ALL, "UI_quest_claim", StoryRules.CLAIM, AchievementRules.CLAIM, AchievementRules.DISPLAY,
+	HatchRules.START, HatchRules.CLAIM, BreedRules.CONFIRM, RosterRules.MOVE, RosterRules.RELEASE, RosterRules.REPRESENT, JourneyRules.ROAD, JourneyRules.TREE, RoadRules.LIFT, LandRules.EXPAND, FeedRules.SETTINGS, "visit_dragon_profile",
+	SkillRules.LEARN, SkillRules.TEACH, SkillRules.EQUIP, SkillRules.UPGRADE, SkillSetRules.SAVE, SkillSetRules.APPLY, ScrollRules.GIFT, ScrollRules.CHOOSE, FestivalRules.CLAIM, FestivalRules.WEAR,
+	GearRules.EQUIP, GearRules.UNEQUIP, GearRules.PRESET, GearRules.ENHANCE, ForgeRules.SOCKET, ForgeRules.UNSOCKET, ForgeRules.UPGRADE, ForgeRules.UNLOCK, ForgeRules.CLAIM,
 	CraftRules.CONFIRM, BagRules.USE, MailRules.CLAIM, MailRules.CLAIM_ALL,
-	"UI_pve_resolve",
+	"UI_pve_resolve", PveRules.TRIAL,
+	ResearchRules.START, ResearchRules.QUEUE, ResearchRules.CANCEL, ResearchRules.UNQUEUE, ResearchRules.FINISH,
+	ExpeditionRules.PREVIEW, ExpeditionRules.START, ExpeditionRules.RECALL,
+	CoreRules.TEND, CoreRules.SHELTER, CoreRules.DEFEND,
+	BuildRules.CANCEL, BuildRules.MOVE, BuildRules.QUEUE, BuildRules.UNQUEUE, BuildRules.RAISE,
+	WorkRules.ASSIGN, WorkRules.HELP, WorkRules.CREW, WorkRules.REST, WorkRules.RENAME,
+	RosterRules.FAVORITE, MailRules.TIDY,
+	SpecRules.CHOOSE, SpecRules.CANCEL, SpecRules.FINISH,
 ]
 const RETRY_SECONDS: Array[float] = [2.0, 4.0, 8.0]
+const TRANSIENT_ERRORS: Array[String] = ["DISCONNECTED", "SERVER_BUSY"]
 ## Quá chừng này thì thôi tự thử và chờ người chơi bấm Thử lại.
 const GIVE_UP_SECONDS: float = 30.0
+const REVISION: String = "expected_revision="
 
 var state: IslandState = null
 var link: Link = Link.IDLE
@@ -35,7 +47,11 @@ var _socket: IslandSocket
 var _pending_store: PendingStore = PendingStore.new()
 var _sequence: int = 0
 var _write: CommandRequest = null
+## Lệnh vừa rồi là lần gửi lại vì đảo đã sang bản mới; không gửi lại lần thứ ba.
+var _resent: bool = false
 var _retry: Timer
+var _paused: bool = false
+var _retry_on_resume: bool = false
 var _retry_count: int = 0
 var _lost_at_ms: int = -1
 var _clock_base: int = 0
@@ -53,11 +69,15 @@ func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_APPLICATION_PAUSED:
 			# Không giữ socket dưới nền; lệnh đang chờ vẫn nằm trong PendingStore.
-			if _socket != null and link != Link.BLOCKED:
-				_retry.stop()
+			_paused = true
+			if _socket != null:
 				_socket.close()
+			_retry.stop()
 		NOTIFICATION_APPLICATION_RESUMED:
-			if _socket != null and link != Link.BLOCKED and link != Link.IDLE:
+			_paused = false
+			var deferred_retry := _retry_on_resume and link_code in TRANSIENT_ERRORS
+			_retry_on_resume = false
+			if _socket != null and link != Link.IDLE and (link != Link.BLOCKED or deferred_retry):
 				retry_now()
 
 
@@ -68,6 +88,7 @@ func start(config: ServerConfig) -> void:
 	_socket.replied.connect(_on_replied)
 	_socket.pushed.connect(_on_pushed)
 	_socket.closed.connect(_on_closed)
+	_socket.advanced.connect(advanced.emit)
 	add_child(_socket)
 	_write = _pending_store.load_for(config.scope())
 	_set_link(Link.CONNECTING, "")
@@ -76,6 +97,7 @@ func start(config: ServerConfig) -> void:
 
 func stop() -> void:
 	_retry.stop()
+	_retry_on_resume = false
 	if _socket != null:
 		_socket.closed.disconnect(_on_closed)
 		_socket.close()
@@ -90,6 +112,10 @@ func stop() -> void:
 
 
 func retry_now() -> void:
+	# Bộ đếm của hộp mất mạng chạy riêng với bộ đếm của Session.
+	if _paused:
+		_retry_on_resume = true
+		return
 	_retry_count = 0
 	_lost_at_ms = -1
 	_set_link(Link.RECONNECTING if state != null else Link.CONNECTING, "")
@@ -108,7 +134,7 @@ func is_busy() -> bool:
 ## Gửi một lệnh. Trả false nếu đang mất mạng, đang đồng bộ hoặc còn lệnh trước chưa có biên nhận.
 func send(endpoint: String, target: String = "", payload: String = "") -> bool:
 	if not ENDPOINTS.has(endpoint):
-		push_error("Endpoint is outside the P1 contract: " + endpoint)
+		push_error("Endpoint is outside the contract: " + endpoint)
 		return false
 	if state == null or link != Link.ONLINE:
 		command_rejected.emit("DISCONNECTED")
@@ -139,7 +165,7 @@ static func _new_id() -> String:
 
 
 func _sync() -> void:
-	if _socket != null and not _socket.is_busy():
+	if not _paused and _socket != null and not _socket.is_busy():
 		_socket.exchange(CommandRequest.new())
 
 
@@ -170,10 +196,6 @@ func _on_closed() -> void:
 
 
 func _accept(reply: IslandReply) -> bool:
-	if reply.state.world_enabled or reply.state.core_enabled:
-		_set_link(Link.BLOCKED, "SYNC_BLOCKED")
-		_socket.close()
-		return false
 	_clock_base = reply.now
 	_clock_ticks_ms = Time.get_ticks_msec()
 	_sequence = reply.sequence
@@ -181,6 +203,11 @@ func _accept(reply: IslandReply) -> bool:
 	state = reply.state
 	if previous != null and previous.account.uid == state.account.uid and state.pve.history_omitted:
 		state.pve.history = previous.pve.history
+		if previous.core.last_id == state.core.last_id:
+			state.core.last_battle = previous.core.last_battle
+		var trip: WorldState.Flight = state.world.last_return
+		if trip != null and previous.world.last_return != null and previous.world.last_return.id == trip.id:
+			trip.battle = previous.world.last_return.battle
 	state_changed.emit(state)
 	return true
 
@@ -200,13 +227,26 @@ func _resume_write() -> void:
 
 
 func _finish(receipt: CommandReceipt) -> void:
+	var sent: CommandRequest = _write
 	_write = null
 	_pending_store.clear()
 	busy_changed.emit(false)
+	var again: bool = not _resent and not receipt.accepted and receipt.error_code == "VERSION_MISMATCH" and sent != null and sent.payload.contains(REVISION)
+	_resent = again
 	if receipt.accepted:
 		receipt_received.emit(receipt)
+	elif again and send(sent.endpoint, sent.target, with_revision(sent.payload, state.revision)):
+		pass # Đảo vừa sang giây mới đúng lúc bấm, không phải lỗi của người chơi: gửi lại một lần theo bản vừa nhận.
 	else:
 		command_rejected.emit(receipt.error_code)
+
+
+static func with_revision(payload: String, revision: int) -> String:
+	var parts: PackedStringArray = payload.split("&")
+	for i: int in parts.size():
+		if parts[i].begins_with(REVISION):
+			parts[i] = REVISION + str(revision)
+	return "&".join(parts)
 
 
 func _on_lost(code: String) -> void:
@@ -215,13 +255,16 @@ func _on_lost(code: String) -> void:
 	var now: int = Time.get_ticks_msec()
 	if _lost_at_ms < 0:
 		_lost_at_ms = now
-	var transient: bool = code == "DISCONNECTED" or code == "SERVER_BUSY"
+	# Điện thoại vừa đổi mạng thì máy chủ còn tưởng đường cũ của chính mình đang sống, vài giây sau mới nhả đảo.
+	var own_ghost: bool = code == "SESSION_IN_USE" and state != null
+	var transient: bool = code in TRANSIENT_ERRORS or own_ghost
 	if not transient or now - _lost_at_ms > int(GIVE_UP_SECONDS * 1000.0):
 		_set_link(Link.BLOCKED, code)
 		return
 	_set_link(Link.RECONNECTING if state != null else Link.CONNECTING, code)
-	if _retry.is_stopped():
-		_retry.start(RETRY_SECONDS[mini(_retry_count, RETRY_SECONDS.size() - 1)])
+	if not _paused and _retry.is_stopped():
+		# Máy chủ sắp nhả đảo nên cứ hỏi đều, không giãn ra.
+		_retry.start(RETRY_SECONDS[0 if own_ghost else mini(_retry_count, RETRY_SECONDS.size() - 1)])
 		_retry_count += 1
 
 

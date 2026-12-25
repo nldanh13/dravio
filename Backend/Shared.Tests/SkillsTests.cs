@@ -70,7 +70,7 @@ namespace Dravio.Tests
         {
             const string note = "Bản này chưa áp dụng hiệu ứng.";
             var s = FakeIsland.Create(Now);
-            StringAssert.EndsWith(note, SkillsPresenter.Screen(s, "DRG_A1", "SKL_007", Lang.Vi, R).Detail.DescText);
+            StringAssert.DoesNotContain(note, SkillsPresenter.Screen(s, "DRG_A1", "SKL_007", Lang.Vi, R).Detail.DescText);
             StringAssert.DoesNotContain(note, SkillsPresenter.Screen(s, "DRG_A1", "SKL_004", Lang.Vi, R).Detail.DescText);
             s.Inventory["ITM_023"] = 1; // slow
             s.Inventory["ITM_056"] = 1; // dodge
@@ -78,7 +78,7 @@ namespace Dravio.Tests
             StringAssert.EndsWith(note, options.Single(o => o.ItemId == "ITM_023").DescText);
             StringAssert.DoesNotContain(note, options.Single(o => o.ItemId == "ITM_056").DescText);
             CollectionAssert.AreEquivalent(
-                new[] { "slow_duration", "accuracy_pct", "build_bonus_pct", "production_bonus_pct" },
+                new[] { "slow_duration", "accuracy_pct" },
                 R.Skills.All.Where(SkillsPresenter.NotApplied).Select(d => d.Effect).Distinct().ToArray());
         }
 
@@ -103,6 +103,51 @@ namespace Dravio.Tests
             var full = SkillsPresenter.Screen(s, "DRG_A4", null, Lang.Vi, R);
             Assert.IsFalse(full.LearnSlot.Enabled);
             Assert.AreEqual("Đã đủ 8 kỹ năng", full.LearnSlot.DisabledReasonText);
+        }
+
+        [Test]
+        public void A_dragon_teaches_its_family_for_gold_and_keeps_the_skill()
+        {
+            var s = FakeIsland.Create(Now);
+            var server = new FakeServer(s, R, () => Now);
+            var teacher = s.Dragon("DRG_A4");
+            var pupil = s.Dragon("DRG_A6");
+            pupil.SpeciesId = teacher.SpeciesId;
+            pupil.Skills.Clear();
+            teacher.Task = pupil.Task = null;
+            teacher.Skills.Clear();
+            teacher.Skills.Add(new DragonSkill { Id = "SKL_010", Level = 2, Slot = 1 });
+            int n = 0;
+            FakeReceipt Teach(string to, string by, string skill = "SKL_010") =>
+                server.Resolve("t" + ++n, SkillsPresenter.TeachEndpoint, to, $"dragon_id={to}&skill_id={skill}&teacher_id={by}");
+            void Refused(string error, FakeReceipt r) => Assert.AreEqual(error, r.ErrorCode);
+
+            Refused("TARGET_INVALID", Teach(pupil.Id, teacher.Id)); // level 2 is not enough
+            teacher.Skills[0].Level = 3;
+            Refused("TARGET_INVALID", Teach(pupil.Id, teacher.Id, "SKL_011"));
+            Refused("TARGET_INVALID", Teach(teacher.Id, teacher.Id));
+            Refused("NOT_OWNED", Teach(pupil.Id, "nobody"));
+            string species = teacher.SpeciesId;
+            teacher.SpeciesId = R.Species.Get(species).FamilyId == "FAM_001" ? "DRG_024" : "DRG_001";
+            Refused("TARGET_INVALID", Teach(pupil.Id, teacher.Id));
+            teacher.SpeciesId = species;
+            teacher.Task = new DragonTask { Kind = "production", EndAt = Now + 60 };
+            Refused("DRAGON_BUSY", Teach(pupil.Id, teacher.Id));
+            teacher.Task = null;
+            s.Account.HqLevel = 10;
+            long price = SkillTeaching.Price(10);
+            s.Balances["gold"] = price - 1;
+            Refused("INSUFFICIENT", Teach(pupil.Id, teacher.Id));
+            s.Balances["gold"] = price;
+
+            var r = Teach(pupil.Id, teacher.Id);
+            Assert.IsTrue(r.Accepted, r.ErrorCode);
+            FakeServer.Apply(s, r);
+            Assert.AreEqual(0, s.Balance("gold"));
+            Assert.AreEqual((1, 0), (pupil.Skills.Single().Level, pupil.Skills[0].Slot));
+            Assert.AreEqual((3, 1), (teacher.Skills.Single().Level, teacher.Skills[0].Slot));
+            Refused("ALREADY_LEARNED", Teach(pupil.Id, teacher.Id));
+            Assert.AreEqual(new long[] { 300, 600, 1350, 5100, 15900 }, new[] { 1, 5, 10, 18, 25 }.Select(SkillTeaching.Price).ToArray());
         }
 
         [Test]

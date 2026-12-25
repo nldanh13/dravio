@@ -106,6 +106,15 @@ test('quest preview check catches changed targets, grants and unreviewed tasks',
   assert.throws(() => checkQuestCatalog(questSource.replace('AddWeekly("WEEKLY_MATERIALS"', 'AddWeekly("WKL_06"')));
 });
 
+test('the two flagged weekly gifts match reward_tables', () => {
+  const tables = loadCatalog('reward_tables').data;
+  for (const id of ['WEEKLY_ENHANCE', 'WEEKLY_PVE_BOOKS']) {
+    const {trigger, threshold, reward} = tables.find(t => t.id === id);
+    const grants = reward.items.map(i => `I("${i.id}", ${i.qty})`).join(', ');
+    assert.ok(questSource.includes(`AddExtra("${id}", "${trigger}", ${threshold}, new[] { ${grants} });`), id);
+  }
+});
+
 test('work preview uses the release thresholds for new tasks and stopping work', () => {
   const rules = readFileSync(join(root, 'Backend/Shared/Domain/State/P1Rules.cs'), 'utf8');
   const biology = loadCatalog('biology_rules').data;
@@ -116,4 +125,13 @@ test('work preview uses the release thresholds for new tasks and stopping work',
     assert.equal(value >= min, band.new_job);
   }
   assert.equal(stop, biology.energy_stop_below);
+});
+
+test('teaching uses the level, price and era factors of skill_learning_rules', () => {
+  const rules = JSON.parse(readFileSync(join(root, 'GameData/GCD-1.0/skill_learning_rules.json'), 'utf8')).data.teaching;
+  const read = name => readFileSync(join(root, 'Backend/Shared/Domain/State', name), 'utf8');
+  const [, level, gold] = read('SkillTeaching.cs').match(/TeacherLevel = (\d+), GoldBase = (\d+);/);
+  const [, eras] = read('GearCatalog.cs').match(/EraMultiplier = \{([^}]+)\}/);
+  assert.deepEqual([+level, +gold, eras.split(',').map(Number)], [rules.teacher_min_skill_level, rules.gold_base, rules.era_multipliers]);
+  assert.ok(rules.same_family && rules.both_owned_idle && rules.teacher_retains_skill_and_level && rules.learner_starts_level === 1);
 });

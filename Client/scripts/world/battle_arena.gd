@@ -42,7 +42,11 @@ func _init(replay: BattleReplay) -> void:
 	for unit: int in replay.hp.size():
 		var actor: BattleActor
 		if unit < replay.team_size:
-			actor = BattleActor.dragon(replay.battle.portraits.get(replay.battle.team[unit], BattleState.Portrait.new()))
+			var id: String = replay.battle.team[unit]
+			var dragon: DragonState = Session.state.any_dragon(id) if Session.state != null else null
+			var portrait: BattleState.Portrait = replay.battle.portraits.get(id, BattleState.Portrait.new())
+			# Xem lại trận cũ thì rồng có thể đã được thả đi.
+			actor = BattleActor.dragon(portrait, dragon.form, dragon.known_genes) if dragon != null else BattleActor.dragon(portrait)
 		else:
 			var index: int = unit - replay.team_size
 			var id: String = replay.battle.enemy_id
@@ -164,9 +168,16 @@ func land(move: BattleReplay.Move, seconds: float, crowd: int) -> void:
 ## Phản ứng của một đơn vị với từng sự kiện.
 func react(actor: int, target: int, event: BattleState.Event, seconds: float) -> void:
 	var unit: BattleActor = actors[target]
+	if event.cast and StatusRules.is_mark(event):
+		if not Settings.reduced_motion:
+			director.mark(unit, actors[actor].element if actor >= 0 else "light", seconds)
+		return
 	if event.cast or event.heal:
 		if event.defeat:
 			unit.fall()
+		return
+	# Người đánh bị chói nên trượt: mục tiêu không đỡ, cũng không né.
+	if event.skill_id == StatusRules.BLIND:
 		return
 	if event.skill_id == BattleReplay.DODGE:
 		unit.dodge(seconds)

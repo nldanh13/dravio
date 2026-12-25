@@ -131,14 +131,11 @@ namespace Dravio.Domain.Presenters
 
         // ── Đặt công trình ───────────────────────────────────────────────────────
 
-        public static int UnlockedMin => (BuildingCatalog.IslandSize - BuildingCatalog.UnlockedGrid) / 2;
-        public static int UnlockedMax => UnlockedMin + BuildingCatalog.UnlockedGrid; // không gồm
-
         /// <summary>Kiểm tra ô ở client (máy chủ vẫn kiểm lại). Trả về null khi hợp lệ, hoặc câu lý do.</summary>
         public static string PlaceBlock(IslandState s, BuildingCatalog cat, int footprint, int x, int y, Lang lang,
-            string ignoreBuildingId = null)
+            string ignoreId = null)
         {
-            if (x < UnlockedMin || y < UnlockedMin || x + footprint > UnlockedMax || y + footprint > UnlockedMax)
+            if (x < s.Land.Min || y < s.Land.Min || x + footprint > s.Land.Max || y + footprint > s.Land.Max)
                 return Loc.Get("ui.place.outside", lang);
             var flags = s.Account.TutorialFlags;
             if (flags.Contains(JourneyPresenter.Paved))
@@ -147,9 +144,13 @@ namespace Dravio.Domain.Presenters
                     if (flags.Contains(JourneyPresenter.Tile(i,j)) ||
                         (!flags.Contains("fallen_tree_cleared") && flags.Contains(JourneyPresenter.TreeCell(i,j))))
                         return Loc.Get("error.CELL_OCCUPIED", lang);
+            for (int i = x; i < x + footprint; i++)
+            for (int j = y; j < y + footprint; j++)
+                if (s.Roads.Covers(i, j)) return Loc.Get("error.CELL_OCCUPIED", lang);
+            if (s.Wild.Covers(x, y, footprint) || s.Decor.Covers(x, y, footprint, ignoreId)) return Loc.Get("error.CELL_OCCUPIED", lang);
             foreach (var b in s.Buildings)
             {
-                if (b.Id == ignoreBuildingId) continue;
+                if (b.Id == ignoreId) continue;
                 int f = cat.Get(b.TypeId)?.Footprint ?? 3;
                 bool overlap = x < b.X + f && b.X < x + footprint && y < b.Y + f && b.Y < y + footprint;
                 if (overlap)

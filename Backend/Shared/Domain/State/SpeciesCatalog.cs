@@ -42,7 +42,8 @@ namespace Dravio.Domain.State
         public static int RarityIndex(string rarity) => Math.Max(0, Array.IndexOf(Rarities, rarity));
 
         /// <summary>Kho trứng: 6, +1 mỗi 2 cấp Tổ rồng, tối đa 26.</summary>
-        public static int EggCap(int nestLevel) => Math.Min(EggSlotsMax, EggSlotsBase + nestLevel / 2 * EggSlotsPerTwoNestLevels);
+        public static int EggCap(int nestLevel, int special = 0) =>
+            Math.Min(EggSlotsMax, EggSlotsBase + nestLevel / 2 * EggSlotsPerTwoNestLevels + special);
 
         /// <summary>H02 §4.6: 30 phút × hệ số độ hiếm × hệ số cỡ, chặn 30 phút–24 giờ.</summary>
         public int HatchSeconds(string speciesId, string rarity)

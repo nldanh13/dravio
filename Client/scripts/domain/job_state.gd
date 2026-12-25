@@ -3,6 +3,9 @@ extends RefCounted
 
 enum Kind { BUILD, UPGRADE, INCUBATE, EVOLVE, BREED }
 
+## Mốc xong của việc không còn thợ (D04.19): việc đứng yên cho tới khi có thợ trở lại.
+const PAUSED: int = 9223372036854775807
+
 var id: String = ""
 var kind: Kind = Kind.BUILD
 var target_id: String = ""
@@ -19,6 +22,10 @@ var cost: Dictionary[String, int] = {}
 
 func is_construction() -> bool:
 	return kind == Kind.BUILD or kind == Kind.UPGRADE
+
+
+func is_paused() -> bool:
+	return end_at == PAUSED
 
 
 func seconds_left(now: int) -> int:

@@ -60,7 +60,7 @@ namespace Dravio.Domain.Presenters
 
         // ── Đệm sản xuất (H02 §4.1) ──────────────────────────────────────────────
 
-        static long AccruedMilli(BuildingState b, long now) =>
+        internal static long AccruedMilli(BuildingState b, long now) =>
             b.CarryMilli + b.RatePerHourMilli * Math.Max(0, now - b.LastSettledAt) / 3600;
 
         /// <summary>buffer_now = min(cap, floor((carry + rate × Δt / 3600) / 1000)).</summary>
@@ -74,9 +74,11 @@ namespace Dravio.Domain.Presenters
         public static long FullAt(BuildingState b, long now)
         {
             if (b.RatePerHourMilli <= 0) return long.MaxValue;
-            long missing = b.BufferCap * 1000 - AccruedMilli(b, now);
+            // Đếm từ lần chốt, tránh làm tròn phần đã tích lũy ở mỗi lần mở bảng.
+            long missing = b.BufferCap * 1000 - b.CarryMilli;
             if (missing <= 0) return now;
-            return now + (missing * 3600 + b.RatePerHourMilli - 1) / b.RatePerHourMilli;
+            long seconds = (missing * 3600 + b.RatePerHourMilli - 1) / b.RatePerHourMilli;
+            return Math.Max(now, b.LastSettledAt + seconds);
         }
 
         public static bool IsProducer(BuildingState b) => b.RatePerHourMilli > 0 && b.BufferCap > 0;
@@ -97,7 +99,7 @@ namespace Dravio.Domain.Presenters
             return best;
         }
 
-        public static int FreeBuilders(IslandState s) => Math.Max(0, s.Account.BuildersOwned - s.BuildJobCount);
+        public static int FreeBuilders(IslandState s) => Math.Max(0, s.Account.BuildersOwned - s.BusyBuilders);
 
         // ── Luật nâng cấp (chỉ để hiển thị; máy chủ kiểm lại) ──────────────────────
 
@@ -284,7 +286,7 @@ namespace Dravio.Domain.Presenters
             if (b.TypeId == "BLD_003")
             {
                 vm.InfoLines.Add(Loc.Format("ui.bld.nest_active", lang, ("a", s.Dragons.Count.ToString()), ("b", s.ActiveCap.ToString())));
-                vm.InfoLines.Add(Loc.Format("ui.hatch.storage", lang, ("c", s.StoredEggs.ToString()), ("d", SpeciesCatalog.EggCap(s.NestLevel).ToString())));
+                vm.InfoLines.Add(Loc.Format("ui.hatch.storage", lang, ("c", s.StoredEggs.ToString()), ("d", BreedPresenter.EggCap(s).ToString())));
                 vm.Hatch = new ActionVM { UxId = "bld.info.hatch", LabelText = Loc.Get("ui.hatch.title", lang), Target = "hatch" };
             }
             if (b.Level > 0 && P1Rules.Default.Craft.All.Exists(r => r.Station == b.TypeId))

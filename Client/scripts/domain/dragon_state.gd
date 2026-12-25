@@ -16,6 +16,9 @@ class Stats extends RefCounted:
 	var spd: int = 0
 	var crit: float = 0.0
 	var res: float = 0.0
+	## Phần của chính con rồng và phần cộng thẳng từ trang bị, theo từng chỉ số trong [constant StatRules.SPLIT].
+	var body: Dictionary[String, int] = {}
+	var gear: Dictionary[String, int] = {}
 
 class Skill extends RefCounted:
 	var id: String = ""
@@ -44,6 +47,12 @@ var energy: int = 0
 var health: int = 0
 var task: Task = null
 var evolving: bool = false
+## Mã hình đã tiến hóa, rỗng với hình lúc nở.
+var form: String = ""
+## Lúc lớn sang tuổi kế tiếp, 0 khi đã trưởng thành hoặc đồng hồ đang dừng.
+var grows_at: int = 0
+## Số giây một Xúc tác tăng trưởng rút được lúc này, 0 nếu dùng cũng vô ích.
+var catalyst_cut: int = 0
 var stats: Stats = null
 var born_at: int = 0
 var parent_ids: PackedStringArray = []
@@ -58,7 +67,10 @@ var last_roster_move_at: int = 0
 
 
 func display_name(locale: String) -> String:
-	return nickname if not nickname.is_empty() else species_name.for_locale(locale)
+	if not nickname.is_empty():
+		return nickname
+	var evolved: Catalog.Evolution = Catalog.p1().evolution(form)
+	return (evolved.name if evolved != null else species_name).for_locale(locale)
 
 
 func age_key() -> String:
@@ -66,6 +78,10 @@ func age_key() -> String:
 		Age.BABY: return "age.baby"
 		Age.JUVENILE: return "age.juvenile"
 		_: return "age.adult"
+
+
+func next_age_key() -> String:
+	return "age.juvenile" if age == Age.BABY else "age.adult"
 
 
 ## Thức ăn để no hẳn: 1, 2 hoặc 3 mỗi điểm no theo tuổi.

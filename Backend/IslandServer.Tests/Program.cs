@@ -373,27 +373,66 @@ internal static class Program
     {
         string executable = Path.Combine(AppContext.BaseDirectory,
             OperatingSystem.IsWindows() ? "Dravio.IslandServer.exe" : "Dravio.IslandServer");
-        var survival = Environment.GetEnvironmentVariable("DRAVIO_SURVIVAL");
-        var flights = Environment.GetEnvironmentVariable("DRAVIO_EXPEDITIONS");
+        // Use the same cases for inherited flags and individual leaks in a reply.
+        var flags = new Dictionary<string, Action<IslandState, bool>>
+        {
+            ["DRAVIO_SURVIVAL"] = (s, on) => s.Core.Enabled = on,
+            ["DRAVIO_EXPEDITIONS"] = (s, on) => s.World.Enabled = on,
+            ["DRAVIO_RESEARCH"] = (s, on) => s.Research.Enabled = on,
+            ["DRAVIO_DECORATIONS"] = (s, on) => s.Decor.Enabled = on,
+            ["DRAVIO_GENETICS"] = (s, on) => s.Genome.Enabled = on,
+            ["DRAVIO_STORY"] = (s, on) => s.StoryEnabled = on,
+            ["DRAVIO_EVOLUTION"] = (s, on) => s.Evolution.Enabled = on,
+            ["DRAVIO_EVOLUTION_E2"] = (s, on) => s.Evolution.SecondEnabled = on,
+            ["DRAVIO_ACHIEVEMENTS"] = (s, on) => s.AchievementsEnabled = on,
+            ["DRAVIO_EVENTS"] = (s, on) => s.EventsEnabled = on,
+            ["DRAVIO_FORGE"] = (s, on) => s.Forge.Enabled = on,
+            ["DRAVIO_SCROLLS"] = (s, on) => s.ScrollsEnabled = on,
+            ["DRAVIO_WEEKLY"] = (s, on) => s.MoreWeekly = on,
+            ["DRAVIO_FESTIVALS"] = (s, on) => s.Festival.Enabled = on,
+            ["DRAVIO_LAYOUTS"] = (s, on) => s.Layouts.Enabled = on,
+            ["DRAVIO_MASTERY"] = (s, on) => s.Mastery.Enabled = on,
+            ["DRAVIO_STATUSES"] = (s, on) => s.StatusesEnabled = on,
+            ["DRAVIO_HISTORY"] = (s, on) => s.History.Enabled = on,
+            ["DRAVIO_SKILL_SETS"] = (s, on) => s.SkillSets.Enabled = on,
+            ["DRAVIO_MEMORIES"] = (s, on) => s.Memories.Enabled = on
+        };
+        var previous = flags.Keys.ToDictionary(name => name, name => Environment.GetEnvironmentVariable(name));
         try
         {
-            Environment.SetEnvironmentVariable("DRAVIO_SURVIVAL", "1");
-            Environment.SetEnvironmentVariable("DRAVIO_EXPEDITIONS", "1");
+            foreach (var name in flags.Keys) Environment.SetEnvironmentVariable(name, "1");
             using var child = new IslandConnection(executable, directory, p1Only: true);
             var view = await child.Exchange(new IslandRequest());
-            Require(view.Error == null && !view.State.Core.Enabled && !view.State.World.Enabled && !child.Realtime,
+            Require(view.Error == null && IslandConnection.IsP1(view) && !child.Realtime,
                 "Alpha client leaked inherited experimental flags");
-            // Independent server-mode check: deliberately do not strip the
-            // parent's flags, as the real Alpha client does.
-            using var direct = new ServerChild(directory + "-direct", p1Only: true);
-            var serverView = direct.Send();
-            Require(serverView.Error == null && IslandConnection.IsP1(serverView),
-                "Explicit P1 server mode accepted inherited feature flags");
+            // Alter only the in-memory reply. A single leaked flag must invalidate P1.
+            foreach (var (flag, set) in flags)
+            {
+                set(view.State, true);
+                Require(!IslandConnection.IsP1(view), $"P1 reply accepted {flag}");
+                set(view.State, false);
+                Require(IslandConnection.IsP1(view), $"P1 reply still rejected after clearing {flag}");
+            }
+
+            // Bypass the client's environment cleanup. Reopen the same two saves.
+            string directUid = null, roomUid = null;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                using var direct = new ServerChild(directory + "-direct", p1Only: true);
+                var serverView = direct.Send();
+                var room = RoomWorkerTests.ReadP1(directory + "-room");
+                Require(serverView.Error == null && IslandConnection.IsP1(serverView),
+                    "Explicit P1 server mode accepted inherited feature flags");
+                Require(room.Error == null && IslandConnection.IsP1(room), "P1 room inherited trial features");
+                directUid ??= serverView.State.Account.Uid;
+                roomUid ??= room.State.Account.Uid;
+                Require(serverView.State.Account.Uid == directUid && room.State.Account.Uid == roomUid,
+                    "P1 mode did not reopen the same save");
+            }
         }
         finally
         {
-            Environment.SetEnvironmentVariable("DRAVIO_SURVIVAL", survival);
-            Environment.SetEnvironmentVariable("DRAVIO_EXPEDITIONS", flights);
+            foreach (var pair in previous) Environment.SetEnvironmentVariable(pair.Key, pair.Value);
         }
         Console.WriteLine("PASS Alpha P1 private child ignores inherited feature flags");
     }
@@ -1070,15 +1109,22 @@ internal static class Program
                 ProcessRestarts(Path.Combine(root.FullName, "Hồ sơ đảo"));
                 return;
             }
+            if (args.Length == 3 && args[0] == "--seed-late") { LateFuzzTests.Seed(args[1], int.Parse(args[2])); return; }
+            if (args.Length == 1 && args[0] == "--fuzz") { FuzzTests.Run(); LateFuzzTests.Run(root.FullName); return; }
             MatchmakingAdmission();
             RoomWorkerTests.Run(root.FullName);
             FuzzTests.Run();
+            LateFuzzTests.Run(Path.Combine(root.FullName, "Phá sau P1"));
             FeaturePauseTests.Run(root.FullName);
             ServerClockAuthority(Path.Combine(root.FullName, "clock"));
             VirtualCalendar(Path.Combine(root.FullName, "calendar"));
             OfflineCatchUpTests.Run(root.FullName);
             ExpeditionTests.Run(root.FullName);
             SurvivalTests.Run(root.FullName);
+            ResearchTests.Run(root.FullName);
+            ResearchTests.Queue(root.FullName);
+            ResearchTests.Specialize(root.FullName);
+            WorkforceTests.Run(root.FullName);
             BreedingDraws();
             ConfigHandoffTests.Run();
             await CampaignPendingRestart(Path.Combine(root.FullName, "pending-restart"));

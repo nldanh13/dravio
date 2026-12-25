@@ -43,6 +43,22 @@ namespace Dravio.Tests
             Assert.AreEqual(Now + 8 * 3600, BuildingPresenter.FullAt(Farm(0), Now));
         }
 
+        [TestCase(0, 600)]
+        [TestCase(500, 597)]
+        [TestCase(501, 597)]
+        public void Full_time_does_not_drift_between_refreshes(long carry, long seconds)
+        {
+            var farm = Farm(0);
+            farm.RatePerHourMilli = 600_000;
+            farm.BufferCap = 100;
+            farm.CarryMilli = carry;
+            long due = Now + seconds;
+            Assert.AreEqual(99, BuildingPresenter.BufferNow(farm, due - 1));
+            Assert.AreEqual(100, BuildingPresenter.BufferNow(farm, due));
+            foreach (long at in new[] { Now - 1, Now, Now + 1, due - 1, due, due + 1 })
+                Assert.AreEqual(System.Math.Max(due, at), BuildingPresenter.FullAt(farm, at), $"refresh at {at}");
+        }
+
         [Test]
         public void Upgrade_block_reasons_follow_h03_order()
         {

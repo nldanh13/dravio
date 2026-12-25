@@ -13,6 +13,9 @@ func _render(state: IslandState) -> void:
 	UiKit.clear(body)
 	if _stage == null:
 		_stage = PveRules.next_stage(state)
+		for stage: PveCatalog.Stage in PveCatalog.p1().stages:
+			if stage.number == args.get("stage", 0):
+				_stage = stage
 	var split: HBoxContainer = UiKit.row(20)
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var map: StageMap = StageMap.new(state, _stage)
@@ -64,7 +67,7 @@ func _card(state: IslandState) -> Control:
 		var quick: Button = UiKit.button(I18n.t("ui.pve.quick") if missing == 0 else I18n.t("ui.pve.quick_missing", {"n": str(missing)}),
 			_fight_again if missing == 0 else _prepare)
 		quick.disabled = Session.is_busy()
-		card.add_child(quick)
+		card.add_child(WriteLock.guard(quick) if missing == 0 else quick)
 	var actions: HBoxContainer = UiKit.row()
 	actions.add_child(UiKit.button(I18n.t("ui.pve.history"), Router.open.bind("pve_history")))
 	var prepare: Button = UiKit.button(I18n.t("ui.pve.prepare"), _prepare, "PrimaryButton")

@@ -106,6 +106,112 @@ internal static class ExpeditionTests
             return request;
         }
 
+        // Prospecting opens the far deposits and shows what lies around a landing; the other node shortens the flight.
+        void Research()
+        {
+            var s = reply.State;
+            var w = s.World;
+            const string d = "DRG_A2";
+            void Rest() { s.Dragon(d).Task = null; s.Dragon(d).Energy = 100; w.Missions.Clear(); }
+            Rest();
+            s.Account.HqLevel = 10;
+            w.Discovered.Add("POI_009");
+            w.Discovered.Add("POI_010");
+            Preview("POI_010", "gather", d, "FEATURE_LOCKED");
+            s.Research.Levels["TEC_011"] = 1;
+            Preview("POI_010", "gather", d);
+            long rate = w.Preview.RateTenths, travel = w.Preview.ArriveAt - w.Preview.StartAt;
+            Preview("POI_009", "gather", d);
+            Require(w.Preview.Resource == "crystal" && w.Preview.RateTenths == rate / 24 && w.Preview.Cargo > 0, "crystal is slow to gather");
+            s.Research.Levels["TEC_020"] = 3;
+            Preview("POI_010", "gather", d);
+            Require(Math.Abs((w.Preview.ArriveAt - w.Preview.StartAt) * 115 - travel * 100) <= 115, "15% faster");
+            s.Research.Levels.Remove("TEC_020");
+            Require(new[] { 1, 2, 3, 4, 5, 6, 7, 8 }.Select(Expeditions.RespawnSeconds).SequenceEqual(new[] { 1800, 1800, 2700, 2700, 3600, 3600, 7200, 7200 }), "respawn");
+            foreach (var (level, seen) in new[] { (0, "POI_008"), (1, "POI_008"), (2, "POI_006 POI_008 POI_009 POI_010"), (3, "POI_005 POI_006 POI_007 POI_008 POI_009 POI_010") })
+            {
+                Rest();
+                w.Remaining.Clear();
+                w.RespawnAt.Clear();
+                w.Discovered.Clear();
+                w.Discovered.Add(WorldMapPresenter.HomeId);
+                s.Research.Levels.Remove("TEC_011");
+                if (level > 0) s.Research.Levels["TEC_011"] = level;
+                Preview("POI_008", "scout", d);
+                var flight = Launch();
+                now = flight.ArriveAt;
+                reply = session.Handle(read);
+                s = reply.State;
+                w = s.World;
+                Require(string.Join(" ", w.Discovered.Where(p => p != WorldMapPresenter.HomeId).Order()) == seen, "in sight at level " + level + ": " + string.Join(" ", w.Discovered));
+                now = flight.HomeAt;
+                reply = session.Handle(read);
+                s = reply.State;
+                w = s.World;
+            }
+            Reopen(true);
+        }
+
+        // Each deeper tier of the ruin opens with its research node and pays its first win once.
+        void Ruins()
+        {
+            const string ruin = "POI_021", team = "DRG_A2,DRG_A4,DRG_A6";
+            var s = reply.State;
+            void Fight(int tier, string error = null) => Command("mission.preview",
+                $"poi_id={ruin}&dragon_ids={team}&mission_type=combat&tier={tier}", error);
+            void Rest(int level)
+            {
+                foreach (string id in team.Split(',')) { s.Dragon(id).Task = null; s.Dragon(id).Level = level; s.Dragon(id).Energy = s.Dragon(id).Satiety = 100; }
+            }
+            Expedition Home()
+            {
+                var m = Launch();
+                now = m.HomeAt;
+                Reopen(true);
+                s = reply.State;
+                return s.World.LastReturn;
+            }
+            s.World.Missions.Clear();
+            s.Account.HqLevel = 18;
+            s.World.Discovered.Add(ruin);
+            Rest(60);
+            Fight(2, "FEATURE_LOCKED");
+            s.Research.Levels["TEC_021"] = 1;
+            foreach (int bad in new[] { 0, 1, 5 }) Fight(bad, "TARGET_INVALID");
+            Command("mission.preview", $"poi_id=POI_020&dragon_ids={team}&mission_type=combat&tier=2", "TARGET_INVALID");
+            Command("mission.preview", $"poi_id=POI_001&dragon_ids=DRG_A2&mission_type=gather&tier=2", "TARGET_INVALID");
+            Fight(3, "FEATURE_LOCKED");
+            Rest(1);
+            Fight(2);
+            long gold = s.Balance("gold");
+            var trip = Home();
+            Require(!trip.Won && trip.Gift == 0 && s.World.Cleared.Count == 0 && s.Balance("gold") == gold, "a lost ruin pays nothing");
+            Rest(60);
+            Fight(2);
+            Require(View(reply).World.Preview.StageId == "PVE_015", "tier picks its guards");
+            var fight = Launch();
+            Require(!fight.Won && fight.Gift == 0, "no result before landing");
+            now = fight.ArriveAt;
+            reply = session.Handle(read);
+            Require(View(reply).World.Missions.Single() is { Won: true, GiftId: "gold", Gift: 1400 } && s.Balance("gold") == gold + 1400, "first win pays on landing");
+            now = fight.HomeAt;
+            Reopen(true);
+            s = reply.State;
+            Require(s.Balance("gold") == gold + 1400 && View(reply).World.Cleared.SetEquals(new[] { "PVE_015" }), "paid tier survives a restart");
+            Rest(60);
+            Fight(2);
+            trip = Home();
+            Require(trip.Won && trip.Gift == 0 && s.Balance("gold") == gold + 1400, "second win is practice");
+            s.Research.Levels["TEC_033"] = s.Research.Levels["TEC_041"] = 1;
+            foreach (var (tier, prize) in new[] { (3, 1900), (4, 2700) })
+            {
+                gold = s.Balance("gold");
+                Rest(60);
+                Fight(tier);
+                Require(Home() is { Won: true } win && win.Gift == prize && s.Balance("gold") == gold + prize, "tier " + tier);
+            }
+        }
+
         void Preview(string poi, string mode, string dragons, string error = null) =>
             Command("mission.preview", $"poi_id={poi}&dragon_ids={dragons}&mission_type={mode}", error);
 
@@ -173,8 +279,22 @@ internal static class ExpeditionTests
             s = reply.State;
             Preview(first, "gather", a + "," + a, "TARGET_INVALID");
             Preview(first, "gather", a + "," + b + "," + c, "TARGET_INVALID");
+            int level = s.Dragon(a).Level;
+            s.Dragon(a).Level = 5; // small enough for the load, not the site, to be the limit
+            Preview(first, "gather", a);
+            long plain = reply.State.World.Preview.Cargo;
+            long slow = reply.State.World.Preview.RateTenths;
+            s.Research.Levels["TEC_024"] = 3; // gathering +15%
+            Preview(first, "gather", a);
+            Require(reply.State.World.Preview.RateTenths == slow * 115 / 100 && reply.State.World.Preview.Cargo == plain, "gathering research");
+            s.Research.Levels["TEC_012"] = 3; // cargo +15%
+            Preview(first, "gather", a);
+            Require(plain > 0 && reply.State.World.Preview.Cargo == plain * 115 / 100, "cargo research");
+            s.Research.Levels.Clear();
+            s.Dragon(a).Level = level;
             Preview(first, "gather", a + "," + b);
             var gather = Launch();
+            s.Feeding.Enabled = false; // only the cargo may move the balance
             long food = s.Balance("food");
             Require(gather.Cargo > 0 && gather.Cargo <= 1200 && gather.EnergyCost <= 100, "bounded quote");
             Preview(first, "gather", c, "BUSY");
@@ -208,7 +328,17 @@ internal static class ExpeditionTests
             Require(s.World.Stock(first, now) == 1200, "resource respawn");
             Preview("POI_020", "scout", c);
             scout = Launch();
+            long before = s.Balance("gold");
+            Reopen(true);
+            s = reply.State;
+            Require(s.Balance("gold") == before, "no gift before landing");
+            now = scout.ArriveAt;
+            reply = session.Handle(read);
+            Require(s.Balance("gold") == before + 200, "first landing gift");
             now = scout.HomeAt;
+            Reopen(true);
+            s = reply.State;
+            Require(s.Balance("gold") == before + 200, "gift is paid once");
             Preview("POI_020", "combat", a + "," + b);
             int wins = s.Pve.FirstWins.Count;
             long gold = s.Balance("gold");
@@ -242,6 +372,8 @@ internal static class ExpeditionTests
             Require(s.World.LastReturn.Battle?.Log.Count == battle.Log.Count, "replay on reconnect");
             Require(s.World.LastReturn.StageId == "PVE_005" && s.Balance("gold") == gold &&
                 s.Pve.FirstWins.Count == wins, "practice pays no second campaign reward");
+            Research();
+            Ruins();
             Console.WriteLine("PASS world: gated travel, fog, busy dragons, practice, recall, cargo, restart and resupply");
         }
         finally { session?.Dispose(); }

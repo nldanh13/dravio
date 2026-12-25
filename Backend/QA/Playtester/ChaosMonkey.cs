@@ -204,6 +204,16 @@ internal static class ChaosMonkey
             var options = new List<IslandRequest> { me.Next("UI_island_harvest_all"), me.Next("UI_island_feed_all"), me.Next(BuildingPresenter.CollectEndpoint, TutorialPresenter.FarmId) };
             foreach (var b in s.Buildings) options.Add(me.Next(BuildingPresenter.UpgradeEndpoint, b.Id));
             foreach (var j in s.Jobs.Where(j => j.Kind is JobKind.Build or JobKind.Upgrade)) options.Add(me.Next(BuildingPresenter.CancelEndpoint, null, $"job_id={j.Id}&preview_id=local"));
+            foreach (var j in s.Jobs.Where(j => j.Kind is JobKind.Build or JobKind.Upgrade))
+                for (int crew = 0; crew < 3; crew++) options.Add(me.Next(Workforce.CrewEndpoint, j.TargetId, "count=" + crew));
+            string cell = $"x={random.Next(16, 48)}&y={random.Next(16, 48)}";
+            if (s.Dragons.Count > 0) options.Add(me.Next(Genome.StudyEndpoint, s.Dragons[random.Next(s.Dragons.Count)].Id, "gene=horn"));
+            options.Add(me.Next(Decorations.PlaceEndpoint, Decorations.All[random.Next(Decorations.All.Length)].Id, cell));
+            foreach (string id in s.Decor.Items.Keys.Take(2))
+            {
+                options.Add(me.Next(Decorations.MoveEndpoint, id, cell));
+                options.Add(me.Next(Decorations.StoreEndpoint, id));
+            }
             foreach (var tab in QuestPresenter.Tabs)
                 foreach (var quest in QuestPresenter.ClaimableIn(s, tab, Rules.Quests)) options.Add(me.Next(QuestCatalog.ClaimEndpoint, quest.Id, $"quest_id={quest.Id}&period_id={QuestPresenter.PeriodId(quest, s.Quests)}"));
             var start = HatchPresenter.Screen(s, null, "newest", me.Time, Lang.Vi, Rules).Start;

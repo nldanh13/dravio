@@ -23,16 +23,18 @@ class Move extends RefCounted:
 	## Pha của trùm, null với đòn thường và kỹ năng.
 	var phase: PveCatalog.Phase
 
-enum Tone { HIT, CRIT, COUNTER, HEAL, BLOCKED, DODGED }
+enum Tone { HIT, CRIT, COUNTER, HEAL, BLOCKED, DODGED, MARK }
 
 ## Một số nổi: các sự kiện cùng loại trên cùng đơn vị trong một nhịp được cộng lại.
 class Note extends RefCounted:
 	var unit: int = -1
 	var tone: Tone = Tone.HIT
 	var amount: int = 0
+	## Chữ của trạng thái hoặc phản ứng, đã gồm số máu mất khi bỏng.
+	var mark: String = ""
 
 	func number() -> String:
-		if tone == Tone.BLOCKED or tone == Tone.DODGED:
+		if tone == Tone.BLOCKED or tone == Tone.DODGED or tone == Tone.MARK:
 			return ""
 		return ("+" if tone == Tone.HEAL else "-") + I18n.number(amount)
 
@@ -46,6 +48,8 @@ class Note extends RefCounted:
 				return I18n.t("ui.replay.blocked")
 			Tone.DODGED:
 				return I18n.t("ui.replay.dodged")
+			Tone.MARK:
+				return mark
 		return ""
 
 ## Đơn vị trong trận: đội mình trước theo thứ tự `battle.team`, rồi kẻ địch.
@@ -174,10 +178,13 @@ static func contributions(source: BattleState) -> Dictionary[String, Contributio
 func notes(events: Array[BattleState.Event]) -> Array[Note]:
 	var out: Array[Note] = []
 	for event: BattleState.Event in events:
-		if event.cast:
+		var mark: String = StatusRules.caption(event) if StatusRules.is_mark(event) else ""
+		if event.cast and mark.is_empty():
 			continue
 		var tone: Tone = Tone.HIT
-		if event.heal:
+		if not mark.is_empty():
+			tone = Tone.MARK
+		elif event.heal:
 			tone = Tone.HEAL
 		elif event.skill_id == DODGE:
 			tone = Tone.DODGED
@@ -192,12 +199,13 @@ func notes(events: Array[BattleState.Event]) -> Array[Note]:
 		var unit: int = target_of(event)
 		var found: Note = null
 		for note: Note in out:
-			if note.unit == unit and note.tone == tone:
+			if note.unit == unit and note.tone == tone and note.mark == mark:
 				found = note
 		if found == null:
 			found = Note.new()
 			found.unit = unit
 			found.tone = tone
+			found.mark = mark
 			out.append(found)
 		found.amount += event.amount
 	var hurt: Dictionary[int, bool] = {}
@@ -210,6 +218,9 @@ func notes(events: Array[BattleState.Event]) -> Array[Note]:
 func _read_moves() -> void:
 	var phases: int = 0
 	for event: BattleState.Event in battle.events:
+		# Trạng thái và phản ứng đi kèm một cú đánh, không phải lượt ra đòn riêng.
+		if StatusRules.is_mark(event):
+			continue
 		var actor: int = actor_of(event)
 		var target: int = target_of(event)
 		if actor < 0 or target < 0:

@@ -1,0 +1,429 @@
+{
+ "_comment": "Sinh bởi tools/generate-catalog.mjs từ GameData (release_candidate). Không sửa tay.",
+ "pois": [
+  {
+   "id": "POI_001",
+   "type": "resource",
+   "resource": "food",
+   "tier": 1,
+   "x": 3,
+   "y": 4,
+   "min_hq": 3,
+   "stock": 1200
+  },
+  {
+   "id": "POI_002",
+   "type": "resource",
+   "resource": "wood",
+   "tier": 1,
+   "x": 5,
+   "y": 2,
+   "min_hq": 3,
+   "stock": 1200
+  },
+  {
+   "id": "POI_003",
+   "type": "resource",
+   "resource": "stone",
+   "tier": 1,
+   "x": 5,
+   "y": 6,
+   "min_hq": 3,
+   "stock": 1200
+  },
+  {
+   "id": "POI_004",
+   "type": "resource",
+   "resource": "gold",
+   "tier": 1,
+   "x": 7,
+   "y": 4,
+   "min_hq": 3,
+   "stock": 1200
+  },
+  {
+   "id": "POI_005",
+   "type": "resource",
+   "resource": "wood",
+   "tier": 2,
+   "x": 9,
+   "y": 2,
+   "min_hq": 4,
+   "stock": 2400
+  },
+  {
+   "id": "POI_006",
+   "type": "resource",
+   "resource": "stone",
+   "tier": 2,
+   "x": 9,
+   "y": 6,
+   "min_hq": 4,
+   "stock": 2400
+  },
+  {
+   "id": "POI_007",
+   "type": "resource",
+   "resource": "food",
+   "tier": 3,
+   "x": 12,
+   "y": 2,
+   "min_hq": 7,
+   "stock": 4800
+  },
+  {
+   "id": "POI_008",
+   "type": "resource",
+   "resource": "gold",
+   "tier": 3,
+   "x": 12,
+   "y": 6,
+   "min_hq": 7,
+   "stock": 4800
+  },
+  {
+   "id": "POI_009",
+   "type": "resource",
+   "resource": "crystal",
+   "tier": 4,
+   "x": 15,
+   "y": 3,
+   "min_hq": 10,
+   "stock": 400
+  },
+  {
+   "id": "POI_010",
+   "type": "resource",
+   "resource": "wood",
+   "tier": 4,
+   "x": 15,
+   "y": 7,
+   "min_hq": 10,
+   "stock": 8000
+  },
+  {
+   "id": "POI_011",
+   "type": "resource",
+   "resource": "food",
+   "tier": 5,
+   "x": 18,
+   "y": 2,
+   "min_hq": 13,
+   "stock": 14000
+  },
+  {
+   "id": "POI_012",
+   "type": "resource",
+   "resource": "stone",
+   "tier": 5,
+   "x": 18,
+   "y": 6,
+   "min_hq": 13,
+   "stock": 14000
+  },
+  {
+   "id": "POI_013",
+   "type": "resource",
+   "resource": "gold",
+   "tier": 6,
+   "x": 21,
+   "y": 2,
+   "min_hq": 16,
+   "stock": 24000
+  },
+  {
+   "id": "POI_014",
+   "type": "resource",
+   "resource": "crystal",
+   "tier": 6,
+   "x": 21,
+   "y": 6,
+   "min_hq": 16,
+   "stock": 1200
+  },
+  {
+   "id": "POI_015",
+   "type": "resource",
+   "resource": "wood",
+   "tier": 7,
+   "x": 25,
+   "y": 3,
+   "min_hq": 19,
+   "stock": 40000
+  },
+  {
+   "id": "POI_016",
+   "type": "resource",
+   "resource": "stone",
+   "tier": 7,
+   "x": 25,
+   "y": 7,
+   "min_hq": 19,
+   "stock": 40000
+  },
+  {
+   "id": "POI_017",
+   "type": "resource",
+   "resource": "food",
+   "tier": 8,
+   "x": 28,
+   "y": 2,
+   "min_hq": 22,
+   "stock": 64000
+  },
+  {
+   "id": "POI_018",
+   "type": "resource",
+   "resource": "crystal",
+   "tier": 8,
+   "x": 28,
+   "y": 6,
+   "min_hq": 22,
+   "stock": 3200
+  },
+  {
+   "id": "POI_019",
+   "type": "home_anchor",
+   "resource": "",
+   "tier": 0,
+   "x": 1,
+   "y": 4,
+   "min_hq": 3,
+   "stock": 0
+  },
+  {
+   "id": "POI_020",
+   "type": "npc",
+   "resource": "",
+   "tier": 0,
+   "x": 8,
+   "y": 4,
+   "min_hq": 3,
+   "stock": 0
+  },
+  {
+   "id": "POI_021",
+   "type": "ruin",
+   "resource": "",
+   "tier": 0,
+   "x": 16,
+   "y": 4,
+   "min_hq": 10,
+   "stock": 0
+  },
+  {
+   "id": "POI_022",
+   "type": "scout",
+   "resource": "",
+   "tier": 0,
+   "x": 24,
+   "y": 4,
+   "min_hq": 18,
+   "stock": 0
+  },
+  {
+   "id": "POI_023",
+   "type": "community_resource",
+   "resource": "wood",
+   "tier": 5,
+   "x": 20,
+   "y": 4,
+   "min_hq": 13,
+   "stock": 14000
+  },
+  {
+   "id": "POI_024",
+   "type": "meeting",
+   "resource": "",
+   "tier": 0,
+   "x": 30,
+   "y": 4,
+   "min_hq": 22,
+   "stock": 0
+  }
+ ],
+ "ruins": {
+  "poi": "POI_021",
+  "tiers": [
+   {
+    "tier": 2,
+    "tech": "TEC_021",
+    "stat": "ruins_tier_2",
+    "stage": "PVE_015",
+    "gold": 1400
+   },
+   {
+    "tier": 3,
+    "tech": "TEC_033",
+    "stat": "ruins_tier_3",
+    "stage": "PVE_017",
+    "gold": 1900
+   },
+   {
+    "tier": 4,
+    "tech": "TEC_041",
+    "stat": "ruins_tier_4",
+    "stage": "PVE_019",
+    "gold": 2700
+   }
+  ]
+ },
+ "routes": [
+  {
+   "from": "POI_019",
+   "to": "POI_001",
+   "tiles": 2,
+   "sea": true
+  },
+  {
+   "from": "POI_019",
+   "to": "POI_002",
+   "tiles": 4.472,
+   "sea": true
+  },
+  {
+   "from": "POI_019",
+   "to": "POI_003",
+   "tiles": 4.472,
+   "sea": true
+  },
+  {
+   "from": "POI_019",
+   "to": "POI_004",
+   "tiles": 6,
+   "sea": true
+  },
+  {
+   "from": "POI_004",
+   "to": "POI_020",
+   "tiles": 1,
+   "sea": true
+  },
+  {
+   "from": "POI_020",
+   "to": "POI_005",
+   "tiles": 2.236,
+   "sea": true
+  },
+  {
+   "from": "POI_020",
+   "to": "POI_006",
+   "tiles": 2.236,
+   "sea": true
+  },
+  {
+   "from": "POI_005",
+   "to": "POI_007",
+   "tiles": 3,
+   "sea": false
+  },
+  {
+   "from": "POI_006",
+   "to": "POI_008",
+   "tiles": 3,
+   "sea": false
+  },
+  {
+   "from": "POI_007",
+   "to": "POI_009",
+   "tiles": 3.162,
+   "sea": false
+  },
+  {
+   "from": "POI_008",
+   "to": "POI_010",
+   "tiles": 3.162,
+   "sea": false
+  },
+  {
+   "from": "POI_009",
+   "to": "POI_021",
+   "tiles": 1.414,
+   "sea": true
+  },
+  {
+   "from": "POI_010",
+   "to": "POI_021",
+   "tiles": 3.162,
+   "sea": true
+  },
+  {
+   "from": "POI_021",
+   "to": "POI_011",
+   "tiles": 2.828,
+   "sea": true
+  },
+  {
+   "from": "POI_021",
+   "to": "POI_012",
+   "tiles": 2.828,
+   "sea": true
+  },
+  {
+   "from": "POI_011",
+   "to": "POI_013",
+   "tiles": 3,
+   "sea": false
+  },
+  {
+   "from": "POI_012",
+   "to": "POI_014",
+   "tiles": 3,
+   "sea": false
+  },
+  {
+   "from": "POI_013",
+   "to": "POI_023",
+   "tiles": 2.236,
+   "sea": false
+  },
+  {
+   "from": "POI_014",
+   "to": "POI_023",
+   "tiles": 2.236,
+   "sea": false
+  },
+  {
+   "from": "POI_023",
+   "to": "POI_022",
+   "tiles": 4,
+   "sea": true
+  },
+  {
+   "from": "POI_022",
+   "to": "POI_015",
+   "tiles": 1.414,
+   "sea": true
+  },
+  {
+   "from": "POI_022",
+   "to": "POI_016",
+   "tiles": 3.162,
+   "sea": true
+  },
+  {
+   "from": "POI_015",
+   "to": "POI_017",
+   "tiles": 3.162,
+   "sea": false
+  },
+  {
+   "from": "POI_016",
+   "to": "POI_018",
+   "tiles": 3.162,
+   "sea": false
+  },
+  {
+   "from": "POI_017",
+   "to": "POI_024",
+   "tiles": 2.828,
+   "sea": true
+  },
+  {
+   "from": "POI_018",
+   "to": "POI_024",
+   "tiles": 2.828,
+   "sea": true
+  }
+ ]
+}

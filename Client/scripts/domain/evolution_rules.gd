@@ -1,0 +1,227 @@
+class_name EvolutionRules
+extends RefCounted
+## Hai bậc tiến hóa đầu (D08-Detail, S38): mỗi lần một rồng, không tăng tốc, hủy nhận lại một nửa.
+## Cấp, EXP, kỹ năng và kích thước giữ nguyên; hình mới cộng chỉ số và nâng trần cấp.
+
+const START: String = "UI_evolve_confirm"
+const CANCEL: String = "UI_evolve_cancel"
+const CLAIM: String = "UI_evolve_claim"
+const QUEUE: String = "evolve.queue"
+const UNQUEUE: String = "evolve.unqueue"
+const QUEUE_SLOTS: String = "evolution_queue_slots"
+const QUEUE_BASE: int = 1
+const QUEUE_MAX: int = 3
+
+enum Met { NO, YES, UNKNOWN }
+
+class Running extends RefCounted:
+	var dragon: String = ""
+	var node: String = ""
+	var end_at: int = 0
+
+class Need extends RefCounted:
+	var id: String = ""
+	var text: String = ""
+	var met: Met = Met.NO
+
+	func _init(p_id: String, p_text: String, p_met: Met) -> void:
+		id = p_id
+		text = p_text
+		met = p_met
+
+
+## Có tab Tiến hóa hay không: máy chủ mở tính năng, hoặc rồng đã có hình mới hay đang đổi hình từ trước.
+static func is_shown(dragon: DragonState, state: IslandState) -> bool:
+	return state.dragon(dragon.id) != null and (state.evolution_enabled or not dragon.form.is_empty() or dragon.evolving)
+
+
+## Hai nhánh đầu của một loài.
+static func branches(species_id: String) -> Array[Catalog.Evolution]:
+	return Catalog.p1().evolutions.filter(func(node: Catalog.Evolution) -> bool: return node.species_id == species_id and node.tier == 1)
+
+
+## Hình tiếp theo của một hình, null nếu đây là bậc cao nhất.
+static func following(form: String) -> Catalog.Evolution:
+	for node: Catalog.Evolution in Catalog.p1().evolutions:
+		if not form.is_empty() and node.from == form:
+			return node
+	return null
+
+
+## Những hình rồng có thể chọn ngay sau hình đang có; bậc hai chỉ có một vì nhánh đã chọn từ bậc đầu.
+static func choices(dragon: DragonState) -> Array[Catalog.Evolution]:
+	if dragon.form.is_empty():
+		return branches(dragon.species_id)
+	var out: Array[Catalog.Evolution] = []
+	var next: Catalog.Evolution = following(dragon.form)
+	if next != null:
+		out.append(next)
+	return out
+
+
+## Máy chủ có nhận lệnh tiến hóa thành hình này không.
+static func is_open(node: Catalog.Evolution, state: IslandState) -> bool:
+	return state.evolution_enabled if node.tier == 1 else state.second_forms_enabled
+
+
+## Số lần rồng đã tiến hóa.
+static func steps(dragon: DragonState) -> int:
+	return 0 if dragon.form.is_empty() else Catalog.p1().evolution(dragon.form).tier
+
+
+## Phần trăm một hình cộng vào chỉ số, gồm cả các hình trước nó.
+static func gained(form: String, stat: String) -> int:
+	var out: int = 0
+	var node: Catalog.Evolution = Catalog.p1().evolution(form)
+	while node != null:
+		out += node.gains.get(stat, 0)
+		node = Catalog.p1().evolution(node.from)
+	return out
+
+
+## Tên của thứ tiến hóa thành [param node]: loài, hoặc hình bậc trước.
+static func before(node: Catalog.Evolution) -> String:
+	return I18n.name_of(Catalog.p1().species(node.species_id).name) if node.from.is_empty() else name_of(node.from)
+
+
+static func name_of(node_id: String) -> String:
+	return I18n.name_of(Catalog.p1().evolution(node_id).name)
+
+
+static func cost(node: Catalog.Evolution) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = {}
+	var row: Dictionary = _tier(node.tier)["cost"]
+	for id: String in row:
+		out[id] = int(row[id])
+	return out
+
+
+static func refund(node: Catalog.Evolution) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = cost(node)
+	for id: String in out:
+		out[id] /= 2
+	return out
+
+
+static func seconds(node: Catalog.Evolution) -> int:
+	return int(_tier(node.tier)["seconds"])
+
+
+static func cap_bonus() -> int:
+	return int(_rules()["cap"])
+
+
+static func attempts() -> int:
+	return int(_rules()["attempts"])
+
+
+static func attempts_left(dragon: DragonState) -> int:
+	return attempts() - steps(dragon)
+
+
+static func level_cap(dragon: DragonState) -> int:
+	var caps: Array = _rules()["caps"]
+	return int(caps[Rarity.index(dragon.rarity)]) + cap_bonus() * steps(dragon)
+
+
+static func min_hq(tier: int) -> int:
+	return int(_tier(tier)["hq"])
+
+
+static func needs(dragon: DragonState, node: Catalog.Evolution, state: IslandState) -> Array[Need]:
+	var hq: int = min_hq(node.tier)
+	var level: int = int(_tier(node.tier)["level"])
+	var age: DragonState.Age = int(_tier(node.tier)["age"]) as DragonState.Age
+	var out: Array[Need] = [
+		Need.new("hq", I18n.t("ui.evo.need.hq", {"n": str(hq)}), _met(state.account.hq_level >= hq)),
+		Need.new("level", I18n.t("ui.evo.need.level", {"n": str(level)}), _met(dragon.level >= level)),
+		Need.new("age", I18n.t("ui.evo.need.adult" if age == DragonState.Age.ADULT else "ui.evo.need.age"), _met(dragon.age >= age)),
+	]
+	if not node.gene.is_empty():
+		var fit: Met = _fits(dragon, node)
+		out.append(Need.new("gene", I18n.t("ui.evo.need.gene_unknown" if fit == Met.UNKNOWN else "ui.evo.need.gene",
+				{"name": GeneRules.name_of(node.gene), "n": str(node.least)}), fit))
+	var skill: int = int(_tier(node.tier)["skill"])
+	if skill > 0:
+		out.append(Need.new("skill", I18n.t("ui.evo.need.skill", {"n": str(skill)}), _met(dragon.skills.any(func(known: DragonState.Skill) -> bool: return known.level >= skill))))
+	return out
+
+
+## Tiềm năng nhánh này cần; -1 khi rồng lai chưa lộ gen đó.
+static func potential(dragon: DragonState, node: Catalog.Evolution) -> int:
+	var known: int = GeneRules.value(dragon, node.gene)
+	return known if known >= 0 or not dragon.parent_ids.is_empty() else node.base
+
+
+## Khoảng ước lượng nằm hẳn một bên mức cần thì cũng đủ để trả lời.
+static func _fits(dragon: DragonState, node: Catalog.Evolution) -> Met:
+	var points: int = potential(dragon, node)
+	if points >= 0:
+		return _met(points >= node.least)
+	var ends: PackedInt32Array = GeneRules.hint(dragon, node.gene)
+	if ends.is_empty() or ends[0] < node.least and ends[1] >= node.least:
+		return Met.UNKNOWN
+	return _met(ends[0] >= node.least)
+
+
+## Rồng đang đổi hình hoặc đã xong mà chưa nhận; null nếu không.
+static func running_of(dragon: DragonState, state: IslandState) -> Running:
+	if state.evolution != null and state.evolution.dragon == dragon.id:
+		return state.evolution
+	for item: Running in state.evolution_ready:
+		if item.dragon == dragon.id:
+			return item
+	return null
+
+
+## Chỗ trong hàng chờ tiến hóa, từ 0; -1 nếu không xếp hàng.
+static func place_of(dragon: DragonState, state: IslandState) -> int:
+	return state.evolution_queue.find_custom(func(item: Running) -> bool: return item.dragon == dragon.id)
+
+
+static func queue_capacity(state: IslandState) -> int:
+	return mini(QUEUE_MAX, QUEUE_BASE + ResearchRules.total(QUEUE_SLOTS, state))
+
+
+## Đang có rồng khác tiến hóa hoặc chờ trước, nên phải xếp hàng.
+static func must_wait(state: IslandState) -> bool:
+	return state.evolution != null or not state.evolution_queue.is_empty()
+
+
+## Mọi rồng đã tới giờ nhận hình mới.
+static func finished(state: IslandState, now: int) -> Array[Running]:
+	var out: Array[Running] = state.evolution_ready.duplicate()
+	if state.evolution != null and state.evolution.end_at <= now:
+		out.append(state.evolution)
+	return out
+
+
+## Lý do chưa bắt đầu được, rỗng nếu được. Yêu cầu chưa đạt đã nằm trong danh sách nên chỉ khóa nút, không nhắc lại.
+static func reason(dragon: DragonState, node: Catalog.Evolution, state: IslandState) -> String:
+	if must_wait(state):
+		if state.evolution_queue.size() >= queue_capacity(state):
+			return I18n.t("ui.evo.queue_full", {"n": str(queue_capacity(state))})
+	elif dragon.task != null:
+		return I18n.error_text("DRAGON_BUSY")
+	var price: Dictionary[String, int] = cost(node)
+	for id: String in price:
+		if state.balance(id) < price[id]:
+			return BuildRules.missing_text(price, state)
+	return ""
+
+
+static func can_start(dragon: DragonState, node: Catalog.Evolution, state: IslandState) -> bool:
+	return is_open(node, state) and dragon.form == node.from and reason(dragon, node, state).is_empty() and \
+			needs(dragon, node, state).all(func(need: Need) -> bool: return need.met != Met.NO)
+
+
+static func _met(value: bool) -> Met:
+	return Met.YES if value else Met.NO
+
+
+static func _tier(tier: int) -> Dictionary:
+	return _rules()["tiers"][tier - 1]
+
+
+static func _rules() -> Dictionary:
+	return Catalog.p1().rules["evolution"]

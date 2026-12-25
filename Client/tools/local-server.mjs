@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join, resolve } from 'node:path';
+import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
 export const clientRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -29,7 +30,10 @@ function freePort() {
   });
 }
 
-export async function startServer(saveDirectory, executable = islandServer) {
+// Tính năng sau P1 đã có màn hình trong client. features: [] cho đúng bản P1.
+export const FEATURES = ['research', 'expeditions', 'survival', 'decorations', 'genetics', 'story', 'evolution', 'achievements', 'events', 'forge', 'scrolls', 'weekly', 'festivals', 'layouts', 'mastery', 'statuses', 'evolution_e2', 'history', 'skill_sets', 'memories'];
+
+export async function startServer(saveDirectory, { executable = islandServer, features = FEATURES, observeSessions = false } = {}) {
   if (!existsSync(executable)) throw Error('Chưa có máy chủ đảo. Chạy: dotnet build -c Release Backend/IslandServer');
   if (!existsSync(join(backend, 'Realtime/node_modules'))) throw Error('Thiếu thư viện. Chạy: npm ci --prefix Backend/Realtime');
   mkdirSync(saveDirectory, { recursive: true, mode: 0o700 });
@@ -41,9 +45,13 @@ export async function startServer(saveDirectory, executable = islandServer) {
   const server = spawn(process.execPath, [join(backend, 'Realtime/server.mjs')], {
     env: {
       ...process.env, DRAVIO_ISLAND_SERVER: executable, DRAVIO_ISLAND_DIR: join(saveDirectory, 'island'),
-      DRAVIO_REALTIME_TOKEN: token, DRAVIO_REALTIME_P1: '1', DRAVIO_REALTIME_PORT: String(port),
+      DRAVIO_REALTIME_TOKEN: token, DRAVIO_REALTIME_P1: '1', DRAVIO_REALTIME_FEATURES: features.join(','), DRAVIO_REALTIME_PORT: String(port),
     },
-    stdio: ['ignore', 'pipe', 'inherit'],
+    stdio: observeSessions ? ['ignore', 'pipe', 'inherit', 'ipc'] : ['ignore', 'pipe', 'inherit'],
+  });
+  let initialReplies = 0;
+  if (observeSessions) server.on('message', message => {
+    if (message === 'island-ready') initialReplies++;
   });
   await new Promise((done, fail) => {
     server.once('exit', code => fail(Error('Máy chủ dừng ngay khi mở, mã ' + code)));
@@ -53,6 +61,7 @@ export async function startServer(saveDirectory, executable = islandServer) {
   server.stdout.resume();
   return {
     port, token,
+    get initialReplies() { return initialReplies; },
     env: { DRAVIO_REALTIME_URL: 'http://127.0.0.1:' + port, DRAVIO_REALTIME_TOKEN: token },
     stop: () => new Promise(done => {
       if (server.exitCode !== null || server.signalCode !== null) return done();
@@ -64,9 +73,21 @@ export async function startServer(saveDirectory, executable = islandServer) {
 }
 
 export function runGodot(args, env) {
+  // Lỗi kịch bản chỉ dừng hàm đang chạy chứ không dừng Godot, nên lượt kiểm vẫn báo OK dù đã bỏ dở. Vì vậy phải đọc cả nhật ký.
+  const watched = args.some(arg => arg.startsWith('res://tests/'));
   return new Promise((done, fail) => {
-    const godot = spawn(process.env.GODOT || 'godot', ['--path', clientRoot, ...args], { env: { ...process.env, ...env }, stdio: 'inherit' });
+    const godot = spawn(process.env.GODOT || 'godot', ['--path', clientRoot, ...args], { env: { ...process.env, ...env }, stdio: watched ? ['inherit', 'pipe', 'pipe'] : 'inherit' });
+    let broken = false;
+    if (watched) for (const [from, to] of [[godot.stdout, process.stdout], [godot.stderr, process.stderr]])
+      createInterface({ input: from }).on('line', line => {
+        broken ||= line.startsWith('SCRIPT ERROR'); to.write(line + '\n');
+        // Kịch bản kiểm không dịch được thì chẳng ai gọi thoát, Godot sẽ mở mãi.
+        if (line.startsWith('ERROR: Failed to load script "res://tests/')) { broken = true; godot.kill(); }
+      });
     godot.once('error', () => fail(Error('Không mở được Godot. Cài Godot 4 Standard và đặt GODOT=<đường dẫn> nếu lệnh godot không có trong PATH.')));
-    godot.once('exit', (code, signal) => done(code ?? (signal ? 1 : 0)));
+    godot.once('close', (code, signal) => {
+      if (broken) console.error('Có lỗi kịch bản trong lúc kiểm, xem dòng SCRIPT ERROR ở trên.');
+      done(broken ? 1 : code ?? (signal ? 1 : 0));
+    });
   });
 }

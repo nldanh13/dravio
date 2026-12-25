@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { androidTrial, checkIslandFrames, checkResume, flatShare, installTrial, stopCount, trialLog, typeTrialField } from '../android-trial.mjs';
+
+function trialSaves(t) {
+  const root = mkdtempSync(join(tmpdir(), 'android-trial-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const p1 = androidTrial(root, ['--new', '--p1']);
+  const normal = androidTrial(root, []);
+  for (const { saves } of [p1, normal]) {
+    mkdirSync(saves, { recursive: true });
+    writeFileSync(join(saves, 'progress'), 'before');
+  }
+  return { normal, p1 };
+}
+
+test('lỗi cài APK hoặc lỗi đặt lại điện thoại giữ nguyên đảo thử', t => {
+  const { p1 } = trialSaves(t);
+  const progress = () => readFileSync(join(p1.saves, 'progress'), 'utf8');
+  assert.throws(() => installTrial(p1, 'test.apk', () => { throw Error('no device'); }), /no device/);
+  assert.equal(progress(), 'before');
+  assert.throws(() => installTrial(p1, 'test.apk', command => command === 'install' ? 'Success' : 'Failed'),
+    /Chưa đặt lại/);
+  assert.equal(progress(), 'before');
+});
+
+test('chơi tiếp giữ cả hai đảo, tạo mới chỉ đặt lại đảo đã chọn sau khi điện thoại xác nhận', t => {
+  const { normal, p1 } = trialSaves(t);
+  const calls = [];
+  const adb = (...args) => {
+    assert.ok(existsSync(p1.saves));
+    calls.push(args);
+    return Buffer.from('Success\r\n');
+  };
+  installTrial(normal, 'test.apk', adb);
+  assert.deepEqual(calls, [['install', '-r', 'test.apk']]);
+  assert.ok(existsSync(normal.saves));
+  installTrial(p1, 'test.apk', adb);
+  assert.deepEqual(calls.slice(1), [['install', '-r', 'test.apk'], ['shell', 'pm', 'clear', 'com.dravio.game']]);
+  assert.equal(existsSync(p1.saves), false);
+  assert.equal(readFileSync(join(normal.saves, 'progress'), 'utf8'), 'before');
+});
+
+test('P1 mới và chơi tiếp dùng cùng đảo riêng, không thừa hưởng tùy chọn mở rộng', () => {
+  const first = androidTrial('Client', ['--p1', '--new', '--shots', 'anh']);
+  const resume = androidTrial('Client', ['--p1']);
+  assert.equal(first.saves, join('Client', '.godot', 'phone-island-p1'));
+  assert.equal(first.new, true);
+  assert.equal(first.shots, 'anh');
+  assert.equal(resume.saves, first.saves);
+  assert.ok(!resume.new);
+  for (const run of [first, resume]) assert.deepEqual(run.serverOptions, { features: [] });
+});
+
+test('đường chạy thường giữ thư mục cũ, cờ sai dừng trước khi chạy adb', () => {
+  const normal = androidTrial('Client', []);
+  assert.equal(normal.saves, join('Client', '.godot', 'phone-island'));
+  assert.deepEqual(normal.serverOptions, {});
+  assert.throws(() => androidTrial('Client', ['--p11']), { code: 'ERR_PARSE_ARGS_UNKNOWN_OPTION' });
+});
+
+test('không báo nối lại thành công nếu thiếu OnStop hoặc game khởi động lại', () => {
+  const old = 'OnStop: GodotFragment\nOnResume: GodotFragment\n';
+  assert.equal(stopCount(old), 1);
+  assert.equal(stopCount(old + 'OnPause: GodotFragment'), stopCount(old));
+  assert.equal(stopCount(old + 'OnStop: GodotFragment'), 2);
+  assert.throws(() => checkResume('71', '71', 0), /xuống nền/);
+  assert.throws(() => checkResume('71', '82', 1), /khởi động lại/);
+  assert.doesNotThrow(() => checkResume('71', '71', 2));
+});
+
+test('lỗi nhập liệu không in lại lệnh adb chứa mã mời', () => {
+  const sent = [];
+  typeTrialField((...args) => sent.push(args), 'invite-123');
+  assert.deepEqual(sent, [['shell', 'input', 'text', 'invite-123']]);
+  const failed = (...args) => { throw Error('adb ' + args.join(' ')); };
+  assert.throws(() => typeTrialField(failed, 'invite-123'), err =>
+    err.message.includes('Không nhập được') && !err.stack.includes('invite-123'));
+});
+
+test('báo cáo chỉ giữ nhật ký game trong lượt thử và che mã mời cả ở dòng lỗi', () => {
+  const line = (pid, text) => `12-24 20:13:02.112  ${pid}  307 I ${text}`;
+  const log = [
+    line(71, 'ActivityManager: Start proc 333:com.dravio.game/u0a1'),
+    line(333, 'Godot: SCRIPT ERROR cũ'),
+    line(33, 'DravioTrial: run-1'),
+    line(222, 'godot: ứng dụng khác'),
+    line(71, 'ActivityManager: Start proc 333:com.dravio.game/u0a1 for activity'),
+    line(333, 'godot: SCRIPT ERROR invite-123'),
+    line(71, 'ActivityManager: Start proc 333:com.example.other/u0a2'),
+    line(333, 'AndroidRuntime: FATAL EXCEPTION của ứng dụng khác dùng lại PID'),
+    line(71, 'ActivityManager: Start proc 444:com.dravio.game/u0a1 for activity'),
+    line(444, 'Godot: OnStop: GodotFragment'),
+  ].join('\r\n');
+  assert.deepEqual(trialLog(log, 'run-1', 'invite-123', '444'), [
+    line(333, 'godot: SCRIPT ERROR <mã mời>'),
+    line(444, 'Godot: OnStop: GodotFragment'),
+  ]);
+  assert.throws(() => trialLog(log, 'missing', 'invite-123', '444'), /mốc/);
+  assert.throws(() => trialLog(log, 'run-1', 'invite-123', '222'), /khởi động/);
+  assert.throws(() => trialLog(log, 'run-1', 'invite-123', '333'), /khởi động/);
+});
+
+test('kiểm tra vùng đảo cả khi vào và khi quay lại dù hai tệp ảnh đều đủ lớn', () => {
+  const raw = Buffer.alloc(16 + 970 * 4);
+  raw.writeUInt32LE(97);
+  raw.writeUInt32LE(10, 4);
+  for (let i = 0; i < 970; i++) raw.writeUInt32LE(i, 16 + i * 4);
+  const normal = flatShare(raw);
+  assert.equal(normal, 0.1);
+  raw.fill(0, 16, 16 + 485 * 4);
+  const dark = flatShare(raw);
+  assert.equal(dark, 0.5);
+  assert.throws(() => checkIslandFrames(normal, dark), /4-quay-lai/);
+  assert.throws(() => checkIslandFrames(dark, normal), /3-dao/);
+  assert.throws(() => checkIslandFrames(normal, NaN), /4-quay-lai/);
+  assert.doesNotThrow(() => checkIslandFrames(0.3, normal));
+});
+
+test('ảnh rỗng hoặc bị cắt không được tính là ảnh đảo hợp lệ', () => {
+  assert.throws(() => flatShare(Buffer.alloc(0)), /screencap/);
+  const raw = Buffer.alloc(16);
+  assert.throws(() => flatShare(raw), /screencap/);
+  raw.writeUInt32LE(640);
+  raw.writeUInt32LE(360, 4);
+  assert.throws(() => flatShare(raw), /screencap/);
+});

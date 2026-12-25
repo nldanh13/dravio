@@ -12,6 +12,8 @@ const GRID_PLACING: float = 0.55
 
 var _ground: ShaderMaterial
 var _sea: ShaderMaterial
+## Đảo đang rộng gấp mấy lần lúc đầu.
+var _factor: float = 1.0
 
 
 func _ready() -> void:
@@ -40,8 +42,39 @@ func _ready() -> void:
 	_apply_motion()
 
 
+func sea() -> ShaderMaterial:
+	return _sea
+
+
 func set_placing(on: bool) -> void:
 	_ground.set_shader_parameter("grid_strength", GRID_PLACING if on else GRID_CALM)
+
+
+## Đảo rộng ra quanh tâm: kéo giãn mặt đất và bãi biển, dời cây đá ra mép mới mà không phóng to chúng.
+func grow(grid: int) -> void:
+	var factor: float = float(grid) / Catalog.UNLOCKED_GRID
+	var change: float = factor / _factor
+	if is_equal_approx(change, 1.0):
+		return
+	_factor = factor
+	var low: float = (Catalog.ISLAND_SIZE - grid) / 2.0
+	_ground.set_shader_parameter("unlocked", Vector4(low, low, grid, grid))
+	_sea.set_shader_parameter("shore_radius", float(_sea.get_shader_parameter("shore_radius")) * change)
+	var spread: Transform3D = Transform3D(Basis.from_scale(Vector3(change, 1, change)), Vector3(CENTER.x, 0, -CENTER.y) * (1.0 - change))
+	for child: Node in get_children():
+		if child is MultiMeshInstance3D:
+			var many: MultiMesh = (child as MultiMeshInstance3D).multimesh
+			for i: int in many.instance_count:
+				var place: Transform3D = many.get_instance_transform(i)
+				# Phần nhô lệch của tán so với gốc cây cũng giãn theo, vài phân thôi nên không thấy.
+				place.origin = spread * place.origin
+				many.set_instance_transform(i, place)
+		elif child is MeshInstance3D and (child as MeshInstance3D).mesh is ArrayMesh:
+			# Shader đất đọc tọa độ đỉnh làm tọa độ ô, nên đổi đỉnh chứ không đổi tỉ lệ của node.
+			var land: MeshInstance3D = child
+			var tool: SurfaceTool = SurfaceTool.new()
+			tool.append_from(land.mesh, 0, spread)
+			land.mesh = tool.commit()
 
 
 func _apply_motion() -> void:

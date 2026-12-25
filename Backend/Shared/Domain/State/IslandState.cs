@@ -131,9 +131,13 @@ namespace Dravio.Domain.State
 
     public sealed class CombatStats
     {
-        public long Hp, Atk, Def, Spd;
+        public long Hp, Atk, Def;
+        /// <summary>Số đòn thường trong một phút.</summary>
+        public long Spd;
         /// <summary>Phần trăm, đã do máy chủ tính.</summary>
         public double Crit, Res;
+        /// <summary>Phần của chính con rồng và phần cộng thẳng từ trang bị; phần còn lại là cộng theo phần trăm.</summary>
+        public long HpBody, AtkBody, DefBody, HpGear, AtkGear, DefGear;
     }
 
     public sealed class DragonState
@@ -154,6 +158,8 @@ namespace Dravio.Domain.State
         public int Health;
         public DragonTask Task;
         public bool Evolving;
+        /// <summary>The evolution it has gone through, or null for the form it hatched with.</summary>
+        public string Form;
         /// <summary>Chỉ số chiến đấu do máy chủ trả (dragon.get.stats); null khi chưa tải.</summary>
         public CombatStats Stats;
         public long BornAt;
@@ -217,7 +223,7 @@ namespace Dravio.Domain.State
         public static long NextDayAt(long now) => (Day(now) + 1) * 86400;
         public static long NextWeekAt(long now) => ((Week(now) + 1) * 7 - 3) * 86400;
 
-        /// <summary>Sang kỳ mới thì bộ đếm kỳ về 0 (việc ngày chưa xong hết hạn, D20 §3).</summary>
+        /// <summary>Sang kỳ mới thì bộ đếm kỳ về 0 (việc ngày chưa xong hết hạn, D20 §3). Máy chủ gọi qua <see cref="QuestLeftovers"/>.</summary>
         public void Roll(long now)
         {
             if (Day(now) != DayId) { Daily.Clear(); DayId = Day(now); }
@@ -253,6 +259,38 @@ namespace Dravio.Domain.State
         public AccountState Account = new AccountState();
         public WorldState World { get; internal set; } = new WorldState();
         public IslandCoreState Core { get; internal set; } = new IslandCoreState();
+        public ResearchState Research { get; internal set; } = new ResearchState();
+        public Specializations Specs { get; internal set; } = new Specializations();
+        public Workforce Work { get; internal set; } = new Workforce();
+        public Obstacles Wild { get; internal set; } = new Obstacles();
+        public Roads Roads { get; internal set; } = new Roads();
+        public Genome Genome { get; internal set; } = new Genome();
+        public Evolution Evolution { get; internal set; } = new Evolution();
+        /// <summary>P2 gear: random lines, gems and rarity upgrades (D05-Detail §9).</summary>
+        public Forge Forge { get; internal set; } = new Forge();
+        /// <summary>P2 skill scrolls. Claims live in <see cref="Quests"/> and skills on the dragons, so only the flag is new.</summary>
+        public bool ScrollsEnabled { get; internal set; }
+        /// <summary>Two more weekly gifts, and forgotten quest rewards by mail (D20-Detail §4). Claims live in <see cref="Quests"/>, so only the flag is new.</summary>
+        public bool MoreWeekly { get; internal set; }
+        /// <summary>Weekly events and the cosmetics they gave (LIVEOPS_28D_V1).</summary>
+        public FestivalBook Festival { get; internal set; } = new FestivalBook();
+        /// <summary>The server lets this island claim story quests. Not saved.</summary>
+        public bool StoryEnabled { get; internal set; }
+        /// <summary>Whether achievements can be claimed and titles worn on this server.</summary>
+        public bool AchievementsEnabled { get; internal set; }
+        /// <summary>Whether timed events run on this server. Not saved.</summary>
+        public bool EventsEnabled { get; internal set; }
+        public Decorations Decor { get; internal set; } = new Decorations();
+        public Layouts Layouts { get; internal set; } = new Layouts();
+        /// <summary>Whether elemental hits leave statuses and set off reactions on this server. Not saved.</summary>
+        public bool StatusesEnabled { get; internal set; }
+        public Mastery Mastery { get; internal set; } = new Mastery();
+        public EconomyHistory History { get; internal set; } = new EconomyHistory();
+        public DragonMemories Memories { get; internal set; } = new DragonMemories();
+        public SkillTemplates SkillSets { get; internal set; } = new SkillTemplates();
+        public Land Land { get; internal set; } = new Land();
+        public AutoFeed Feeding { get; internal set; } = new AutoFeed();
+        public BuildQueue Builds { get; internal set; } = new BuildQueue();
         public readonly Dictionary<string, long> Balances = new Dictionary<string, long>(StringComparer.Ordinal);
         public readonly List<JobState> Jobs = new List<JobState>();
         public readonly List<DragonState> Dragons = new List<DragonState>();
@@ -274,6 +312,8 @@ namespace Dravio.Domain.State
         public int PreservedCount => Preserved.Count;
         public int OwnedCount => Dragons.Count + PreservedCount;
         /// <summary>Loài đã từng sở hữu (Codex) cho chip "Mới trong Codex" khi nở.</summary>
+        /// <summary>Dragons the player starred, on the island or in the sanctuary (D05).</summary>
+        public readonly HashSet<string> Favorites = new HashSet<string>(StringComparer.Ordinal);
         public readonly HashSet<string> CodexSpecies = new HashSet<string>(StringComparer.Ordinal);
         /// <summary>Loài đã thấy nhưng chưa sở hữu (trứng biết loài, thưởng đã xem) — codex_entries.state = seen.</summary>
         public readonly HashSet<string> CodexSeen = new HashSet<string>(StringComparer.Ordinal);
@@ -351,6 +391,18 @@ namespace Dravio.Domain.State
                 int count = 0;
                 foreach (var j in Jobs)
                     if (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade) count++;
+                return count;
+            }
+        }
+
+        /// <summary>Builders at work: one a step, those added to it, and one while the island grows.</summary>
+        public int BusyBuilders
+        {
+            get
+            {
+                int count = Land.EndAt != 0 ? 1 : 0;
+                foreach (var j in Jobs)
+                    if (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade) count += Work.CrewOn(this, j.TargetId);
                 return count;
             }
         }

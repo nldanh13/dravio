@@ -246,6 +246,53 @@ function battle() {
   return mix.reverb(0.74);
 }
 
+/** Ra khơi: nhịp ba đong đưa như mạn thuyền, sáo gọi rồi kalimba đáp. */
+function explore() {
+  const beat = 60 / 108, mix = new Mix(96 * beat, true);
+  const call = 'D5:2 A5:1 | B5:2 A5:1 | F#5:1.5 E5:.5 D5:1 | E5:3 | D5:2 A5:1 | B5:1 D6:1 B5:1 | A5:1.5 F#5:.5 E5:1 | D5:3';
+  const answer = 'G5:1 B5:1 D6:1 | C#6:2 A5:1 | B5:1 A5:1 F#5:1 | A5:3 | G5:1 B5:1 D6:1 | E6:2 D6:1 | C#6:1 B5:1 A5:1 | A5:3';
+  const chords = ['D G D A D G A D', 'G A Bm D G Em A A', 'D G D A D G A D', 'G A Bm D G Em A A'].join(' ').split(' ');
+  chords.forEach((name, bar) => {
+    const [low, ...notes] = CHORDS[name], at = bar * 3;
+    mix.add(at * beat, 1.6, bass(hz(low)), { gain: 0.3, send: 0.06 });
+    if (bar % 2) mix.add((at + 2) * beat, 0.8, bass(hz(low)), { gain: 0.16, send: 0.06 });
+    notes.forEach((note, i) => mix.add(at * beat, 3.8 * beat, pad(hz(note), 3.8 * beat), { gain: 0.06, pan: (i - 1) * 0.55, send: 0.5 }));
+    [0, 1, 2, 1, 2, 1].forEach((pick, i) => mix.add((at + i / 2) * beat, 0.8, marimba(hz(notes[pick])), { gain: i === 0 ? 0.16 : 0.11, pan: -0.35, send: 0.25 }));
+    // Tay chèo: phách một nặng, phách ba nhẹ.
+    mix.add(at * beat, 0.4, drum(140, 60, 0.13), { gain: 0.24, send: 0.15 });
+    if (bar >= 8) mix.add((at + 2) * beat, 0.09, hiss(4500, 10000, t => strike(t, 0.03)), { gain: 0.08, pan: 0.45, send: 0.1 });
+  });
+  const blow = (note, at, length) => mix.add(at * beat, length * beat + 0.08, flute(hz(note), length * beat + 0.08), { gain: 0.15, pan: 0.18, send: 0.5 });
+  const pluck = (note, at) => mix.add(at * beat, 1.6, kalimba(hz(note)), { gain: 0.32, pan: 0.1, send: 0.35 });
+  tune(call, 0, blow);
+  tune(answer, 24, pluck);
+  tune(call, 48, blow);
+  tune(call, 48, pluck);
+  tune(answer, 72, blow);
+  return mix.reverb(0.82);
+}
+
+/** Gió bão: nền gào trầm, thêm những cơn rít lên xuống. Liền hai đầu như tiếng sóng. */
+function storm() {
+  const seconds = 24, mix = new Mix(seconds, true);
+  for (const [side, shift] of [[mix.left, 0], [mix.right, 0.9]]) {
+    const raw = Float32Array.from({ length: mix.length }, noise);
+    let low = 0, deep = 0, band = 0, slow = 0;
+    for (let turn = 0; turn < 2; turn++) for (let i = 0; i < mix.length; i++) {
+      const t = i / RATE + shift;
+      const gust = (0.5 - 0.5 * Math.cos(TAU * 3 * t / seconds)) ** 2 + 0.6 * (0.5 - 0.5 * Math.cos(TAU * 5 * t / seconds + 1)) ** 3;
+      low += (raw[i] - low) * 0.03;
+      deep += (low - deep) * 0.008;
+      // Lọc cộng hưởng: tần số tiếng rít trôi theo cơn gió.
+      const f = 2 * Math.sin(Math.PI * (420 + 520 * gust) / RATE);
+      slow += f * band;
+      band += f * (raw[i] - slow - 0.09 * band);
+      side[i] = (low - deep) * (0.7 + 0.8 * gust) + band * 0.035 * (0.15 + gust);
+    }
+  }
+  return mix;
+}
+
 /** Sóng và gió. Nhiễu dài đúng một vòng và chạy hai lượt nên hai đầu liền nhau. */
 function sea() {
   const seconds = 32, mix = new Mix(seconds, true);
@@ -263,6 +310,23 @@ function sea() {
     }
   }
   return mix;
+}
+
+/** Đêm trên đảo: hai con dế đối nhau, lá xào xạc và một loài chim đêm gọi rất thưa. */
+function night() {
+  const seconds = 28, mix = new Mix(seconds, true);
+  const cricket = (start, pitch, pan, gain) => {
+    for (let i = 0; i < 5; i++) mix.add(start + i * 0.062, 0.042, glide(pitch, pitch * 1.012, 0.042, { bright: 0.04 }), { gain, pan, send: 0.3 });
+  };
+  for (let at = 0.3; at < seconds; at += 1.4) cricket(at + random() * 0.18, 3650, -0.7, 0.11 + random() * 0.04);
+  for (let at = 0.95; at < seconds; at += 2) if (random() < 0.75) cricket(at + random() * 0.25, 4120, 0.75, 0.07 + random() * 0.03);
+  for (const [at, pan] of [[3, -0.4], [11.5, 0.5], [20, 0.1]])
+    mix.add(at, 3.6, hiss(700, 2600, t => Math.sin(Math.PI * Math.min(1, t / 3.6)) ** 2), { gain: 0.32, pan, send: 0.2 });
+  for (const [at, pan] of [[7.2, 0.6], [22.6, -0.5]]) {
+    mix.add(at, 0.34, glide(430, 400, 0.34, { bright: 0.06 }), { gain: 0.24, pan, send: 0.8 });
+    mix.add(at + 0.5, 0.62, glide(415, 350, 0.62, { bright: 0.06, wobble: 5, speed: 7 }), { gain: 0.26, pan, send: 0.8 });
+  }
+  return mix.reverb(0.84, 0.5);
 }
 
 // ── Hiệu ứng ────────────────────────────────────────────────────────────────
@@ -300,6 +364,23 @@ const SFX = {
     add(0.64, 0.24, glide(1100, 820, 0.24, { bright: 0.35, wobble: 45, speed: 30 }), { gain: 0.5 });
     ['G5', 'B5', 'D6', 'G6'].forEach((n, i) => add(0.9 + i * 0.08, 1.1, kalimba(hz(n)), { gain: 0.3, send: 0.45 }));
   }, 0.83)],
+  hatch_rare: [0.58, sfx(3.0, add => {
+    for (const at of [0, 0.14, 0.24]) add(at, 0.09, hiss(1500, 7000, t => strike(t, 0.014)), { gain: 1.6, pan: at - 0.1 });
+    ['D5', 'G5', 'B5', 'D6', 'G6', 'B6'].forEach((n, i) => add(0.34 + i * 0.075, 1.6, musicBox(hz(n)), { gain: 0.24, pan: i / 5 - 0.5, send: 0.5 }));
+    for (const n of ['G3', 'D4', 'B4', 'G4']) add(0.8, 1.9, pad(hz(n), 1.9), { gain: 0.17, send: 0.5 });
+    [['D5', 0.8, 0.24], ['G5', 1.04, 0.24], ['B5', 1.28, 1.1]].forEach(([n, at, long]) => add(at, long, flute(hz(n), long), { gain: 0.24, send: 0.45 }));
+    add(0.8, 0.6, drum(150, 55, 0.25), { gain: 0.6 });
+  }, 0.86)],
+  evolve: [0.56, sfx(2.8, add => {
+    add(0, 0.9, glide(220, 880, 0.9, { bright: 0.2, wobble: 10, speed: 9 }), { gain: 0.3, send: 0.4 });
+    add(0, 0.9, hiss(500, t => 1500 + 7000 * t, t => Math.min(1, t / 0.8) ** 2 * Math.max(0, 1 - Math.max(0, t - 0.8) * 10)), { gain: 0.7 });
+    for (const n of ['D4', 'A4', 'D5', 'F#5']) add(0.86, 1.6, pad(hz(n), 1.6), { gain: 0.17, send: 0.5 });
+    ['A5', 'D6', 'F#6'].forEach((n, i) => add(0.86 + i * 0.1, 1.2, kalimba(hz(n)), { gain: 0.34, send: 0.45 }));
+    add(0.86, 0.6, drum(150, 55, 0.25), { gain: 0.7 });
+  }, 0.86)],
+  research_start: [0.4, sfx(1.1, add => { for (const at of [0, 0.09]) add(at, 0.12, hiss(1200, 5200, t => Math.sin(Math.PI * Math.min(1, t / 0.12))), { gain: 0.8, pan: at * 4 - 0.2 }); chime(add, ['A4', 'E5'], 0.16, 0.42); }, 0.8)],
+  reaction: [0.4, sfx(0.9, add => { add(0, 0.05, hiss(2400, 900, t => 1 - t / 0.05), { gain: 0.7 }); chime(add, ['E5', 'B5'], 0.07, 0.42); }, 0.8)],
+  research_done: [0.5, sfx(1.7, add => { chime(add, ['A4', 'C#5', 'E5', 'A5'], 0.1, 0.4); add(0.4, 1.1, musicBox(hz('E6')), { gain: 0.26, send: 0.5 }); }, 0.84)],
   loss: [0.46, sfx(2.2, add => { ['B4', 'G4', 'E4'].forEach((n, i) => add(i * 0.24, 1.2, kalimba(hz(n)), { gain: 0.45, send: 0.4 })); for (const n of ['E3', 'G3', 'B3']) add(0.48, 1.5, pad(hz(n), 1.5), { gain: 0.16, send: 0.4 }); }, 0.82)],
   win: [0.62, sfx(2.8, add => {
     add(0, 0.5, drum(170, 60, 0.2), { gain: 0.8 });
@@ -309,7 +390,35 @@ const SFX = {
   }, 0.82)],
 };
 
-const MUSIC = { island_day: [0.42, islandDay], island_night: [0.36, islandNight], battle: [0.44, battle], sea: [0.14, sea] };
+/**
+ * Giọng rồng theo nguyên tố, cao độ của rồng thiếu niên cỡ vừa. Tuổi, cỡ và loài chỉ đổi cao độ lúc phát,
+ * xem AudioManager.dragon_pitch.
+ */
+const VOICES = {
+  fire: add => { add(0, 0.16, glide(430, 640, 0.16, { bright: 0.75, wobble: 60, speed: 42 })); add(0.12, 0.22, hiss(500, 3200, t => strike(t, 0.07)), { gain: 0.8 }); add(0.17, 0.24, glide(600, 380, 0.24, { bright: 0.7, wobble: 55, speed: 38 }), { gain: 0.8 }); },
+  water: add => { for (const [at, f] of [[0, 480], [0.1, 620], [0.2, 800]]) add(at, 0.11, glide(f, f * 1.5, 0.11, { bright: 0.1 }), { gain: 0.9, send: 0.3 }); },
+  wood: add => { add(0, 0.12, glide(560, 760, 0.12, { bright: 0.3, wobble: 25, speed: 26 })); add(0.13, 0.2, glide(720, 540, 0.2, { bright: 0.3, wobble: 30, speed: 22 }), { gain: 0.9 }); add(0.02, 0.2, marimba(380), { gain: 0.4 }); },
+  wind: add => { add(0, 0.42, flute(740, 0.42), { gain: 0.8, send: 0.4 }); add(0.14, 0.26, glide(780, 1120, 0.26, { bright: 0.1, wobble: 20, speed: 12 }), { gain: 0.5, send: 0.4 }); },
+  earth: add => { add(0, 0.2, glide(260, 330, 0.2, { bright: 0.6, wobble: 28, speed: 24 })); add(0.18, 0.28, glide(320, 210, 0.28, { bright: 0.55, wobble: 26, speed: 20 }), { gain: 0.9 }); add(0, 0.2, drum(180, 90, 0.08), { gain: 0.5 }); },
+  ice: add => { add(0, 0.15, glide(880, 1180, 0.15, { bright: 0.15, wobble: 18, speed: 40 }), { gain: 0.8 }); add(0.08, 0.6, musicBox(1760), { gain: 0.3, send: 0.5 }); add(0.16, 0.2, glide(1150, 960, 0.2, { bright: 0.15, wobble: 18, speed: 40 }), { gain: 0.6 }); },
+  lightning: add => { for (const at of [0, 0.08, 0.16]) add(at, 0.07, glide(620 + at * 1500, 1000 + at * 1500, 0.07, { bright: 0.8, wobble: 80, speed: 60 })); add(0.02, 0.1, hiss(2500, 9000, t => strike(t, 0.015)), { gain: 0.8 }); },
+  light: add => { add(0, 0.2, glide(660, 880, 0.2, { bright: 0.15, wobble: 12, speed: 18 }), { gain: 0.8 }); add(0.1, 0.6, kalimba(hz('A5')), { gain: 0.35, send: 0.5 }); add(0.2, 0.24, glide(880, 990, 0.24, { bright: 0.15, wobble: 12, speed: 18 }), { gain: 0.6 }); },
+  dark: add => { add(0, 0.42, glide(360, 270, 0.42, { bright: 0.45, wobble: 45, speed: 14 }), { send: 0.4 }); add(0.05, 0.36, glide(545, 400, 0.36, { bright: 0.2, wobble: 30, speed: 11 }), { gain: 0.45, send: 0.4 }); },
+};
+for (const [element, build] of Object.entries(VOICES)) SFX['voice_' + element] = [0.36, sfx(0.7, build)];
+
+/** Tiếng nhỏ quanh người và rồng ở gần camera, xem scripts/world/near_sounds.gd. */
+const soft = (seconds, low, high) => hiss(low, high, t => Math.sin(Math.PI * Math.min(1, t / seconds)) ** 1.5);
+const NEAR = {
+  shoe: [0.3, sfx(0.16, add => { add(0, 0.08, drum(190, 95, 0.025), { gain: 0.8 }); add(0.005, 0.09, soft(0.09, 900, 3200), { gain: 0.9 }); }, 0.5)],
+  paw: [0.3, sfx(0.18, add => { add(0, 0.1, drum(150, 80, 0.03), { gain: 0.9 }); add(0.01, 0.12, soft(0.12, 500, 1900), { gain: 0.8 }); }, 0.5)],
+  stomp: [0.42, sfx(0.34, add => { add(0, 0.28, drum(110, 48, 0.08)); add(0.01, 0.16, soft(0.16, 250, 1200), { gain: 0.8 }); }, 0.6)],
+  slither: [0.24, sfx(0.45, add => add(0, 0.42, soft(0.42, 700, 2600)), 0.5)],
+  hammer: [0.4, sfx(0.3, add => { add(0, 0.16, drum(520, 240, 0.035), { gain: 0.9 }); add(0, 0.12, marimba(760), { gain: 0.45 }); add(0, 0.03, hiss(1500, 6000, t => strike(t, 0.008)), { gain: 0.8 }); }, 0.62)],
+  stroke: [0.24, sfx(0.4, add => add(0, 0.34, soft(0.34, 1200, 4800)), 0.5)],
+};
+
+const MUSIC = { island_day: [0.42, islandDay], island_night: [0.36, islandNight], explore: [0.42, explore], battle: [0.44, battle], sea: [0.14, sea], storm: [0.2, storm], night: [0.12, night] };
 
 function write(file, mix, quality) {
   mkdirSync(dirname(file), { recursive: true });
@@ -325,8 +434,8 @@ function write(file, mix, quality) {
 }
 
 const wanted = process.argv.slice(2);
-for (const name of wanted) if (!SFX[name] && !MUSIC[name]) throw Error('Không có âm tên ' + name);
-for (const [folder, set, quality] of [['sfx', SFX, 3], ['music', MUSIC, 3]]) {
+for (const name of wanted) if (!SFX[name] && !NEAR[name] && !MUSIC[name]) throw Error('Không có âm tên ' + name);
+for (const [folder, set, quality] of [['sfx', SFX, 3], ['near', NEAR, 3], ['music', MUSIC, 3]]) {
   for (const [name, [level, build]] of Object.entries(set)) {
     if (wanted.length && !wanted.includes(name)) continue;
     // Hạt giống theo tên nên thêm hay bớt một âm không làm đổi âm khác.

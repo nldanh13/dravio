@@ -40,6 +40,11 @@ func block(unit: BattleActor, seconds: float) -> void:
 	_pool.place("shield", unit.ground(), unit.center(), unit.height * 0.55, FxLibrary.main().style("shield"), maxf(0.3, seconds))
 
 
+## Vừa dính trạng thái hoặc phản ứng: một vòng màu nguyên tố dưới chân.
+func mark(unit: BattleActor, element: String, seconds: float) -> void:
+	_pool.place("ring", unit.ground(), unit.center(), 1.3, FxLibrary.main().style(element), maxf(0.3, seconds))
+
+
 func warn(unit: BattleActor, seconds: float) -> void:
 	_pool.place("warning", unit.position, unit.center(), unit.height * 0.95, FxLibrary.main().style("danger"), seconds)
 

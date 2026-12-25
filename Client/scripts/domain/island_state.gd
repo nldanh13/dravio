@@ -31,9 +31,90 @@ var codex_seen: Dictionary[String, bool] = {}
 var seen_items: Dictionary[String, bool] = {}
 var quests: QuestProgress = QuestProgress.new()
 var pve: PveProgress = PveProgress.new()
-## Hai cờ thử nghiệm ngoài P1. Bản này từ chối đảo có bật một trong hai.
-var world_enabled: bool = false
-var core_enabled: bool = false
+var research: ResearchState = ResearchState.new()
+var world: WorldState = WorldState.new()
+var core: CoreState = CoreState.new()
+var build_orders: Array[BuildOrder] = []
+## Theo mã công trình; công trình chưa chọn thì không có.
+var specs: Dictionary[String, BuildingSpec] = {}
+## Công trình đang có rồng giúp, theo mã công trình.
+var work_posts: Dictionary[String, WorkPost] = {}
+## Việc xây đang có rồng giúp, theo mã công trình.
+var work_projects: Dictionary[String, WorkPost] = {}
+## Số thợ ở việc xây có hơn một thợ, theo mã công trình.
+var work_crews: Dictionary[String, int] = {}
+## Việc xây đang tạm dừng vì không còn thợ, theo mã công trình.
+var work_pauses: Dictionary[String, WorkPause] = {}
+## Bụi cây, cây đổ và đá trên đảo, theo mã.
+var wild: Dictionary[String, ObstacleState] = {}
+## Số lần đảo đã mở rộng, và lúc lần đang làm xong (0 khi không).
+var land_step: int = 0
+var land_ends_at: int = 0
+## Đường người chơi tự lát: thời đại của vật liệu theo ô.
+var roads: Dictionary[Vector2i, int] = {}
+## Số ô đã gỡ, lát lại không tốn vàng.
+var roads_kept: int = 0
+## Máy chủ có đang bán trang trí không.
+var decor_enabled: bool = false
+## Trang trí trên đảo, theo mã.
+var decor: Dictionary[String, Decoration] = {}
+## Số món đã cất, theo loại.
+var decor_kept: Dictionary[String, int] = {}
+## Bố cục đảo: ô đang dùng, lần đổi gần nhất, và bản vẽ của các ô khác.
+var layouts_enabled: bool = false
+var layout_active: int = 1
+var layout_switched_at: int = 0
+var layout_plans: Dictionary[int, LayoutRules.Plan] = {}
+## Rồng đã học được bao nhiêu về nguyên tố của mình, theo mã rồng; và máy chủ có đang tính thành thạo không.
+var mastery_enabled: bool = false
+var statuses_enabled: bool = false
+## Tiến hóa bậc hai có cờ riêng trên máy chủ.
+var second_forms_enabled: bool = false
+## Các khoản hoàn trả trong 30 ngày, cũ trước mới sau.
+var history_enabled: bool = false
+var history: Array[RefundRecord] = []
+var memories_enabled: bool = false
+## Kỷ niệm của cả đàn, cũ nhất trước.
+var memories: Array[DragonMoment] = []
+## Mã rồng → số trận đã thắng.
+var battles_won: Dictionary[String, int] = {}
+var skill_sets_enabled: bool = false
+## "combat/mã rồng" hoặc "work/mã rồng" → kỹ năng ở từng ô, rỗng là ô trống.
+var skill_sets: Dictionary[String, PackedStringArray] = {}
+var mastery: Dictionary[String, int] = {}
+## Máy chủ có đang cho phân tích gen không.
+var genome_enabled: bool = false
+## Máy chủ có nhận thưởng cốt truyện hay không.
+var story_enabled: bool = false
+## Máy chủ cho nhận thưởng thành tựu và đeo danh hiệu.
+var achievements_enabled: bool = false
+## Máy chủ có chạy sự kiện theo lịch hay không.
+var events_enabled: bool = false
+## Máy chủ có phát cuộn thám hiểm và cuộn chọn mỗi tuần hay không.
+var scrolls_enabled: bool = false
+## Máy chủ có phát hai quà tuần thêm hay không.
+var more_weekly: bool = false
+## Sự kiện tuần này và đồ trưng bày đã có.
+var festival: FestivalRules.Book = FestivalRules.Book.new()
+## Máy chủ có mở trang bị bậc cao không, và chỉ số phụ cùng ngọc của từng món theo mã trang bị.
+var forge_enabled: bool = false
+var gear_makes: Dictionary[String, ForgeRules.Make] = {}
+## Máy chủ có nhận bắt đầu tiến hóa hay không, và rồng đang đổi hình (null khi không có).
+var evolution_enabled: bool = false
+var evolution: EvolutionRules.Running = null
+## Hình tiến hóa từng có mà nay không còn con nào mang; hình đang có thì đọc từ đàn.
+## Rồng người chơi đánh dấu yêu thích.
+var favorites: Dictionary[String, bool] = {}
+var codex_forms: Dictionary[String, bool] = {}
+## Chờ tới lượt tiến hóa, và đã xong nhưng chưa nhận vì phải nhường chỗ.
+var evolution_queue: Array[EvolutionRules.Running] = []
+var evolution_ready: Array[EvolutionRules.Running] = []
+## Gen đang phân tích, theo mã rồng.
+var gene_studies: Dictionary[String, GeneRules.Study] = {}
+## Cài đặt tự cho ăn. Máy chủ chỉ gửi khi khác mặc định trong GameData.
+var feed_enabled: bool = true
+var feed_below: int = int(Catalog.p1().rules["auto_feed"]["below"])
+var feed_to: int = int(Catalog.p1().rules["auto_feed"]["to"])
 
 
 func balance(resource: String) -> int:
@@ -125,10 +206,10 @@ func construction_job(building_id: String) -> JobState:
 
 
 func busy_builders() -> int:
-	var count: int = 0
+	var count: int = 1 if land_ends_at > 0 else 0
 	for job: JobState in jobs:
-		if job.is_construction():
-			count += 1
+		if job.is_construction() and not job.is_paused():
+			count += work_crews.get(job.target_id, 1)
 	return count
 
 

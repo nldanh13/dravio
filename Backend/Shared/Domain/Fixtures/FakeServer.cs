@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Dravio.Domain.Presenters;
 using Dravio.Domain.State;
 using Dravio.Domain.ViewModels;
@@ -98,6 +99,8 @@ namespace Dravio.Domain.Fixtures
         public readonly List<string> JourneyEvents = new List<string>();
         public int BuildersOwnedSet;
         public int LevelUpTo;
+        /// <summary>Set by a formation trial only.</summary>
+        public int TrialRuns, TrialWins;
     }
 
     /// <summary>Việc xây/nâng máy chủ vừa chốt xong (delta), để UI báo toast.</summary>
@@ -159,7 +162,7 @@ namespace Dravio.Domain.Fixtures
                 return done;
             }
             long timestamp = _now();
-            _s.Quests.Roll(timestamp);
+            QuestLeftovers.Roll(_s, _rules.Quests, timestamp);
             DemoGrowth.Advance(_s, timestamp);
             if (endpoint == PvePresenter.ResolveEndpoint)
             {
@@ -201,6 +204,8 @@ namespace Dravio.Domain.Fixtures
                 {
                     var d = _s.Dragon(targetId);
                     string err = d == null ? "NOT_OWNED" :
+                        payload != null && payload.StartsWith(DragonPresenter.NourishKey, StringComparison.Ordinal)
+                            ? Nourish(r, d, payload.Substring(DragonPresenter.NourishKey.Length)) :
                         DemoGrowth.IsTracked(d) && payload != null && payload != DragonPresenter.GrowthFeedQuote(d, _rules)
                             ? "PREVIEW_EXPIRED" : FeedOne(r, d);
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
@@ -320,7 +325,14 @@ namespace Dravio.Domain.Fixtures
                     if (err != null) { r.Accepted = false; r.ErrorCode = err; }
                     break;
                 }
+                case PvePresenter.TrialEndpoint:
+                {
+                    string err = TryFormation(r, payload);
+                    if (err != null) { r.Accepted = false; r.ErrorCode = err; }
+                    break;
+                }
                 case SkillsPresenter.LearnEndpoint:
+                case SkillsPresenter.TeachEndpoint:
                 case SkillsPresenter.EquipEndpoint:
                 case SkillsPresenter.UpgradeEndpoint:
                 {
@@ -393,6 +405,7 @@ namespace Dravio.Domain.Fixtures
                     r.SettledAt = now;
                     foreach (var (res, amount) in BuildingPresenter.Refund(_s, j, _rules.Buildings))
                         r.BalanceDelta[res] = (r.BalanceDelta.TryGetValue(res, out var v) ? v : 0) + amount;
+                    _s.History.Refund(now, j.Kind == JobKind.Build ? EconomyHistory.Build : EconomyHistory.Upgrade, _s.Building(j.TargetId).TypeId, j.TargetLevel, r.BalanceDelta.Select(d => (d.Key, d.Value)));
                     r.ClaimedJobId = j.Id;
                     if (j.Kind == JobKind.Build) r.RemovedBuilding = j.TargetId;
                     break;
@@ -446,6 +459,7 @@ namespace Dravio.Domain.Fixtures
             if (b.TypeId == BuildingCatalog.Hq && _s.Core.TendEndsAt != 0) return "BUSY";
             var next = BuildingPresenter.NextLevel(b, _rules.Buildings);
             if (next == null || _s.BuildJobOn(b.Id) != null) return "LEVEL_INVALID";
+            if (_s.Builds.Has(b.Id)) return "BUSY"; // its next step is already paid for and waiting
             if (_s.Account.HqLevel < next.MinHq) return "HQ_LOCKED";
             if (BuildingPresenter.FreeBuilders(_s) < 1) return "NO_BUILDER";
             foreach (var (res, amount) in next.CostEachStep)
@@ -461,15 +475,17 @@ namespace Dravio.Domain.Fixtures
                 BuildingName = _rules.Buildings.Get(b.TypeId).Name,
                 TargetLevel = b.Level + 1,
                 StartAt = now,
-                EndAt = now + next.SecondsEachStep,
+                EndAt = now + _s.Research.BuildSeconds(next.SecondsEachStep),
                 Cost = System.Linq.Enumerable.ToArray(next.CostEachStep),
             };
             return null;
         }
 
-        /// <summary>Kiểm theo server_preconditions của UI_building_build; trả mã lỗi hoặc null.</summary>
-        string Build(FakeReceipt r, string payload)
+        /// <summary>Loại, cấp Nhà chính, số lượng và chỗ đất của một công trình mới; dùng chung cho xây ngay và xếp hàng.</summary>
+        internal static string CheckSite(IslandState s, BuildingCatalog cat, string payload, out BuildingDef d, out int x, out int y, out int rot)
         {
+            d = null;
+            x = y = rot = 0;
             var args = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var pair in (payload ?? "").Split('&'))
             {
@@ -477,19 +493,26 @@ namespace Dravio.Domain.Fixtures
                 if (eq > 0) args[pair.Substring(0, eq)] = pair.Substring(eq + 1);
             }
             if (!args.TryGetValue("type", out var type)) return "LEVEL_INVALID";
-            var d = _rules.Buildings.Get(type);
-            if (d == null || d.Prebuilt) return "FEATURE_LOCKED";
-            if (!args.TryGetValue("x", out var xs) || !int.TryParse(xs, out int x) ||
-                !args.TryGetValue("y", out var ys) || !int.TryParse(ys, out int y) ||
-                x > CatalogPresenter.UnlockedMax - d.Footprint || y > CatalogPresenter.UnlockedMax - d.Footprint)
+            d = cat.Get(type);
+            if (d == null || d.Prebuilt || type == ResearchCatalog.AcademyType && !s.Research.Enabled) return "FEATURE_LOCKED";
+            if (!args.TryGetValue("x", out var xs) || !int.TryParse(xs, out x) ||
+                !args.TryGetValue("y", out var ys) || !int.TryParse(ys, out y) ||
+                x > s.Land.Max - d.Footprint || y > s.Land.Max - d.Footprint)
                 return "CELL_OCCUPIED";
-            if (!int.TryParse(args.TryGetValue("rot", out var rs) ? rs : "0", out int rot) ||
+            if (!int.TryParse(args.TryGetValue("rot", out var rs) ? rs : "0", out rot) ||
                 rot < 0 || rot > 270 || rot % 90 != 0) return "TARGET_INVALID";
-            int hq = _s.Account.HqLevel;
+            int hq = s.Account.HqLevel;
             if (hq < d.UnlockHq) return "HQ_LOCKED";
-            if (CatalogPresenter.Count(_s, type) >= BuildingCatalog.MaxAt(d, hq))
+            if (CatalogPresenter.Count(s, type) >= BuildingCatalog.MaxAt(d, hq))
                 return d.SecondInstanceHq > hq ? "HQ_LOCKED" : "FEATURE_LOCKED";
-            if (CatalogPresenter.PlaceBlock(_s, _rules.Buildings, d.Footprint, x, y, Dravio.Core.Text.Lang.Vi) != null) return "CELL_OCCUPIED";
+            return CatalogPresenter.PlaceBlock(s, cat, d.Footprint, x, y, Dravio.Core.Text.Lang.Vi) != null ? "CELL_OCCUPIED" : null;
+        }
+
+        /// <summary>Kiểm theo server_preconditions của UI_building_build; trả mã lỗi hoặc null.</summary>
+        string Build(FakeReceipt r, string payload)
+        {
+            string error = CheckSite(_s, _rules.Buildings, payload, out var d, out int x, out int y, out int rot);
+            if (error != null) return error;
             if (BuildingPresenter.FreeBuilders(_s) < 1) return "NO_BUILDER";
             var cost = CatalogPresenter.NextCost(_s, d);
             foreach (var (res, amount) in cost)
@@ -502,7 +525,7 @@ namespace Dravio.Domain.Fixtures
             string id = "B_NEW" + r.RequestId;
             r.NewBuilding = new BuildingState
             {
-                Id = id, TypeId = type, Level = 0, X = x, Y = y, Rotation = rot, LastSettledAt = now,
+                Id = id, TypeId = d.TypeId, Level = 0, X = x, Y = y, Rotation = rot, LastSettledAt = now,
             };
             r.StartedJob = new JobState
             {
@@ -512,7 +535,7 @@ namespace Dravio.Domain.Fixtures
                 BuildingName = d.Name,
                 TargetLevel = 1,
                 StartAt = now,
-                EndAt = now + (d.Level(1)?.SecondsEachStep ?? 0),
+                EndAt = now + _s.Research.BuildSeconds(d.Level(1)?.SecondsEachStep ?? 0),
                 Cost = System.Linq.Enumerable.ToArray(cost),
             };
             return null;
@@ -528,7 +551,8 @@ namespace Dravio.Domain.Fixtures
         public List<FakeCompletion> AdvanceTo(long now)
         {
             List<FakeCompletion> done = null;
-            _s.Quests.Roll(now);
+            QuestLeftovers.Roll(_s, _rules.Quests, now);
+            Festivals.Roll(_s, now);
             if (_s.Account.TutorialDone)
             {
                 var flags = _s.Account.TutorialFlags;
@@ -600,7 +624,11 @@ namespace Dravio.Domain.Fixtures
                 }
                 (done ??= new List<FakeCompletion>()).Add(new FakeCompletion { BuildingId = b.Id, BuildingName = j.BuildingName, Level = b.Level });
             }
-            if (_s.Mail.Count != 0) RefreshEggMail(_s, now);
+            if (_s.Mail.Count != 0)
+            {
+                RefreshEggMail(_s, now);
+                if (SettleMail(now)) (done ??= new List<FakeCompletion>()).Add(new FakeCompletion { JourneyChanged = true });
+            }
             return done ?? NothingDone;
         }
 
@@ -608,6 +636,7 @@ namespace Dravio.Domain.Fixtures
         // Catching up after midnight must never transfer yesterday's progress.
         void RecordCompletion(string ev, long finishedAt)
         {
+            Festivals.Mark(_s, ev, finishedAt);
             var q = _s.Quests;
             q.Lifetime[ev] = (q.Lifetime.TryGetValue(ev, out var a) ? a : 0) + 1;
             if (QuestProgress.Day(finishedAt) == q.DayId)
@@ -635,8 +664,33 @@ namespace Dravio.Domain.Fixtures
             if (food > _s.Balance("food") + spent) return "INSUFFICIENT_FOOD";
             r.BalanceDelta["food"] = spent - food;
             r.SatietyAfter[d.Id] = 100;
+            Learn(r, d, food);
             Progress(r, "feed_food", food);
             return null;
+        }
+
+        /// <summary>
+        /// D05-Detail §3.3: extra food for experience, also when the dragon is full. Always by hand. The amount must be
+        /// usable below the level cap, because experience is never banked there.
+        /// </summary>
+        string Nourish(FakeReceipt r, DragonState d, string amount)
+        {
+            if (DragonPresenter.Reserved(d) || d.Evolving) return "BUSY";
+            if (!int.TryParse(amount, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int food) ||
+                food < 1 || DemoBattleXp.Plan(d, food).credit != food) return "INVALID_QUANTITY";
+            if (food > _s.Balance("food")) return "INSUFFICIENT_FOOD";
+            r.BalanceDelta["food"] = -food;
+            r.SatietyAfter[d.Id] = (int)Math.Min(100, d.Satiety + (long)food / _rules.FoodPerPoint(d.Age));
+            Learn(r, d, food);
+            Progress(r, "feed_food", food);
+            return null;
+        }
+
+        /// <summary>One experience for each food eaten by hand (D05-Detail §3.3).</summary>
+        static void Learn(FakeReceipt r, DragonState d, long food)
+        {
+            int credit = DemoBattleXp.Plan(d, (int)food).credit;
+            if (credit > 0) r.DragonXp[d.Id] = credit;
         }
 
         /// <summary>
@@ -680,8 +734,8 @@ namespace Dravio.Domain.Fixtures
                 var hq = TutorialPresenter.Hq(_s);
                 if (hq == null) return "NOT_OWNED";
                 int best = int.MaxValue, x0 = 0, y0 = 0;
-                for (int y = CatalogPresenter.UnlockedMin; y < CatalogPresenter.UnlockedMax; y++)
-                for (int x = CatalogPresenter.UnlockedMin; x + 6 <= CatalogPresenter.UnlockedMax; x++)
+                for (int y = _s.Land.Min; y < _s.Land.Max; y++)
+                for (int x = _s.Land.Min; x + 6 <= _s.Land.Max; x++)
                 {
                     int distance = Math.Abs(x - hq.X) + Math.Abs(y - hq.Y);
                     if (distance >= best) continue;
@@ -831,8 +885,9 @@ namespace Dravio.Domain.Fixtures
             var cat = _rules.Quests;
             var q = cat.Get(questId);
             if (q == null) return "NOT_OWNED";
+            if (q.Extra && !_s.MoreWeekly) return "FEATURE_LOCKED";
             var p = _s.Quests;
-            p.Roll(_now());
+            QuestLeftovers.Roll(_s, cat, _now());
             string period = QuestPresenter.PeriodId(q, p);
             string sent = Arg(payload, "period_id") ?? "";
             if (sent != period) return "NOT_READY"; // kỳ đã qua: việc ngày chưa nhận hết hạn
@@ -858,10 +913,26 @@ namespace Dravio.Domain.Fixtures
             if (d == null) return "ITEM_MISSING";
             if (!int.TryParse(Arg(payload, "quantity"), out int qty) || qty < 1) return "INVALID_QUANTITY";
             if ((_s.Inventory.TryGetValue(id, out var have) ? have : 0) < qty) return "ITEM_MISSING";
-            if (d.UseAction != "job.speedup") return "TARGET_INVALID";
             long now = _now();
-            var job = _s.Jobs.Find(j => j.Id == Arg(payload, "target_id") && (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade));
-            if (job == null) return "TARGET_INVALID";
+            if (d.UseAction == "dragon.growth_speedup")
+            {
+                if (qty != 1) return "INVALID_QUANTITY";
+                var young = _s.Dragon(Arg(payload, "target_id"));
+                int cut = young == null ? 0 : DemoGrowth.CatalystCut(young);
+                if (cut == 0) return "TARGET_INVALID"; // nothing left to shorten, so nothing is used up
+                r.SettledAt = now;
+                r.ItemDelta[id] = -1;
+                r.JobEndAt[young.Id] = DemoGrowth.NextAt(young) - cut;
+                return null;
+            }
+            if (d.UseAction != "job.speedup") return "TARGET_INVALID";
+            string target = Arg(payload, "target_id");
+            // D12.40: the same items shorten the research level that is running.
+            var study = _s.Research.Enabled ? _s.Research.Running(target) : null;
+            var job = _s.Jobs.Find(j => j.Id == target && (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade));
+            if (job == null && study == null) return "TARGET_INVALID";
+            long endAt = job?.EndAt ?? study.EndAt;
+            if (endAt == Workforce.Waiting) return "NO_BUILDER"; // paused: there is no time to shorten
             if (Arg(payload, "preview_id") == null) return "PREVIEW_EXPIRED";
             r.SettledAt = now;
             // Remaining time is measured when the command is processed, not when
@@ -869,27 +940,44 @@ namespace Dravio.Domain.Fixtures
             // have shortened the job. Done already: succeed and charge nothing.
             // Otherwise charge only the items still needed; the last one may
             // overshoot (the preview warned about that), never an extra item.
-            long remain = job.EndAt - now;
+            long remain = endAt - now;
             if (remain <= 0) return null;
             int needed = (int)Math.Min(qty, (remain + d.Seconds - 1) / d.Seconds);
             r.ItemDelta[id] = -needed;
-            r.JobEndAt[job.Id] = Math.Max(now, job.EndAt - needed * d.Seconds);
+            r.JobEndAt[target] = Math.Max(now, endAt - needed * d.Seconds);
             return null;
         }
 
         /// <summary>Demo only. Resolve combat and record hits together before awarding any loot.</summary>
-        string ResolveBattle(FakeReceipt r, string payload)
+        string TryFormation(FakeReceipt r, string payload)
         {
-            var cat = _rules.Pve;
+            if (_s.Research.Total(PvePresenter.TrialStat) == 0) return "FEATURE_LOCKED";
+            for (int i = 0; i < PvePresenter.TrialRuns; i++)
+            {
+                string error = Prepare(payload, out var st, out var slots, out string tactics, out var fight);
+                if (error != null) return error;
+                if (!new DemoBattle(fight, _rules, DemoBattle.NewSeed()).Run(_s, st, slots, tactics)) return "DRAGON_INELIGIBLE";
+                if (fight.Win) r.TrialWins++;
+            }
+            r.TrialRuns = PvePresenter.TrialRuns;
+            r.SettledAt = _now();
+            return null;
+        }
+
+        /// <summary>Checks a battle request and builds the empty outcome with its team.</summary>
+        string Prepare(string payload, out PveStageDef st, out string[] slots, out string tactics, out BattleOutcome o)
+        {
+            slots = null;
+            o = null;
+            tactics = Arg(payload, "tactics");
+            st = _rules.Pve.Get(Arg(payload, "stage_id"));
             if (Arg(payload, "config_version") != _rules.DataVersion) return "VERSION_MISMATCH";
-            var st = cat.Get(Arg(payload, "stage_id"));
             if (st == null || PvePresenter.LockReason(_s, st, Core.Text.Lang.Vi) != null) return "STAGE_LOCKED";
-            string tactics = Arg(payload, "tactics");
             if (Array.IndexOf(PvePresenter.Tactics, tactics) < 0) return "TACTICS_INVALID";
-            var slots = (Arg(payload, "lineup") ?? "").Split(',');
+            slots = (Arg(payload, "lineup") ?? "").Split(',');
             if (slots.Length != PveCatalog.TeamMax) return "LINEUP_INVALID";
             long now = _now();
-            var o = new BattleOutcome { StageId = st.Id };
+            o = new BattleOutcome { StageId = st.Id };
             foreach (var id in slots)
             {
                 if (id.Length == 0) continue;
@@ -898,7 +986,14 @@ namespace Dravio.Domain.Fixtures
                 if (PvePresenter.Ineligible(d, now) != null) return "DRAGON_INELIGIBLE";
                 o.Team.Add(id);
             }
-            if (o.Team.Count == 0) return "LINEUP_INVALID";
+            return o.Team.Count == 0 ? "LINEUP_INVALID" : null;
+        }
+
+        string ResolveBattle(FakeReceipt r, string payload)
+        {
+            string error = Prepare(payload, out var st, out var slots, out string tactics, out var o);
+            if (error != null) return error;
+            long now = _now();
             LastBattleSeed = ReplaySeed ?? DemoBattle.NewSeed();
             if (!new DemoBattle(o, _rules, LastBattleSeed).Run(_s, st, slots, tactics))
                 return "DRAGON_INELIGIBLE";
@@ -946,7 +1041,8 @@ namespace Dravio.Domain.Fixtures
             r.StartedJob = new JobState
             {
                 Id = "JOB_H" + r.RequestId, Kind = JobKind.Incubate, BuildingName = new Text2("Ổ ấp", "Nest"),
-                StartAt = now, EndAt = now + HatchPresenter.HatchSeconds(e, _rules),
+                StartAt = now, EndAt = now + _s.Research.HatchSeconds(HatchPresenter.HatchSeconds(e, _rules),
+                    _s.Specs.ValueOf(_s, TutorialPresenter.NestType, "hatch_speed_pct")),
                 EggId = e.Id, SpeciesId = e.SpeciesId, Rarity = e.Rarity,
                 ParentIds = (string[])e.ParentIds?.Clone(), Inheritance = e.Inheritance,
             };
@@ -1004,8 +1100,8 @@ namespace Dravio.Domain.Fixtures
             var (food, gold) = BreedPresenter.Cost(a, b, _s.Account.HqLevel);
             if (_s.Balance("food") < food || _s.Balance("gold") < gold) return "INSUFFICIENT";
             var inheritance = _breedDraw == null
-                ? new DemoInheritance(r.RequestId, a, b, _rules.Breed)
-                : new DemoInheritance(_breedDraw, a, b, _rules.Breed);
+                ? new DemoInheritance(r.RequestId, a, b, _rules.Breed, _s.Genome.Enabled)
+                : new DemoInheritance(_breedDraw, a, b, _rules.Breed, _s.Genome.Enabled);
             string jobId = "JOB_B" + r.RequestId;
             int sec = BreedPresenter.Seconds(a, b, _rules);
             r.SettledAt = now;
@@ -1032,7 +1128,7 @@ namespace Dravio.Domain.Fixtures
             var d = _s.Dragon(targetId);
             if (d == null) return "NOT_OWNED";
             long now = _now();
-            if (_s.Syncing || SkillsPresenter.Busy(d, now, endpoint == SkillsPresenter.LearnEndpoint)) return "BUSY";
+            if (_s.Syncing || SkillsPresenter.Busy(d, now, endpoint is SkillsPresenter.LearnEndpoint or SkillsPresenter.TeachEndpoint)) return "BUSY";
             r.SettledAt = now;
             r.SkillDragonId = d.Id;
             var cat = _rules.Skills;
@@ -1047,6 +1143,24 @@ namespace Dravio.Domain.Fixtures
                 if (d.Skills.Count >= SkillCatalog.LearnedMax) return "SKILL_CAP";
                 r.ItemDelta[scroll] = -1;
                 r.SkillLearned = def.Id;
+                return null;
+            }
+            if (endpoint == SkillsPresenter.TeachEndpoint)
+            {
+                // D10-Detail §2: a dragon of the same family that has the skill at level 3 or more, and keeps it.
+                var teacher = _s.Dragon(Arg(payload, "teacher_id"));
+                if (teacher == null) return "NOT_OWNED";
+                string id = Arg(payload, "skill_id");
+                if (teacher == d || cat.Get(id) == null || !teacher.Skills.Exists(k => k.Id == id && k.Level >= SkillTeaching.TeacherLevel) ||
+                    _rules.Species.Get(teacher.SpeciesId)?.FamilyId != _rules.Species.Get(d.SpeciesId)?.FamilyId ||
+                    payload != $"dragon_id={d.Id}&skill_id={id}&teacher_id={teacher.Id}") return "TARGET_INVALID";
+                if (SkillsPresenter.Busy(teacher, now, true)) return "DRAGON_BUSY";
+                if (d.Skills.Exists(k => k.Id == id)) return "ALREADY_LEARNED";
+                if (d.Skills.Count >= SkillCatalog.LearnedMax) return "SKILL_CAP";
+                long price = SkillTeaching.Price(_s.Account.HqLevel);
+                if (_s.Balance("gold") < price) return "INSUFFICIENT";
+                r.BalanceDelta["gold"] = -price;
+                r.SkillLearned = id;
                 return null;
             }
             if (endpoint == SkillsPresenter.EquipEndpoint)
@@ -1187,6 +1301,61 @@ namespace Dravio.Domain.Fixtures
         {
             r.MailClaimed.Add(m.Id);
             Grant(r, m.Rewards, "mail");
+        }
+
+        const int MailCap = 100;
+
+        /// <summary>
+        /// D11-Detail §6.1: a letter that runs out pays by itself, so nothing is lost; plain text is dropped.
+        /// Over the cap the oldest claimed letter goes first, then the oldest one with resources, after paying it.
+        /// </summary>
+        bool SettleMail(long now)
+        {
+            // Runs every second, so an idle pass must not allocate.
+            bool changed = false;
+            for (int i = _s.Mail.Count - 1; i >= 0; i--)
+            {
+                var m = _s.Mail[i];
+                if (!MailPresenter.Expired(m, now)) continue;
+                if (!m.HasRewards) _s.Mail.RemoveAt(i);
+                else if (MailPresenter.Payable(m)) PayMail(m, now);
+                else continue;
+                changed = true;
+            }
+            while (_s.Mail.Count > MailCap)
+            {
+                var old = Oldest(m => m.ClaimedAt != null);
+                if (old == null)
+                {
+                    old = Oldest(m => MailPresenter.Payable(m) && Array.Exists(m.Rewards, r => r.Type == QuestReward.Kind.Resource));
+                    if (old == null) break;
+                    PayMail(old, now);
+                }
+                _s.Mail.Remove(old);
+                changed = true;
+            }
+            return changed;
+        }
+
+        MailState Oldest(Predicate<MailState> match)
+        {
+            MailState found = null;
+            foreach (var m in _s.Mail) if (match(m) && (found == null || m.CreatedAt < found.CreatedAt)) found = m;
+            return found;
+        }
+
+        void PayMail(MailState m, long now)
+        {
+            if (Array.Exists(m.Rewards, r => r.Type == QuestReward.Kind.Egg) && BreedPresenter.EggUsed(_s) >= BreedPresenter.EggCap(_s))
+            {
+                // No room for the egg: the letter waits again, as it did before a slot opened.
+                m.WaitingReason = "egg_storage_full";
+                m.ExpiresAt = null;
+                return;
+            }
+            var award = new FakeReceipt { Accepted = true, RequestId = "MAIL_" + m.Id, SettledAt = now };
+            ClaimMail(award, m);
+            Apply(_s, award);
         }
 
         void Grant(FakeReceipt r, QuestReward[] rewards, string source)
@@ -1441,7 +1610,7 @@ namespace Dravio.Domain.Fixtures
                     from.Remove(d);
                     to.Add(d);
                     d.LastRosterMoveAt = r.SettledAt;
-                    DemoGrowth.SetPreserved(d, toPreserved, r.SettledAt);
+                    DemoGrowth.SetPreserved(d, toPreserved, r.SettledAt, s.Memories);
                 }
                 var w = r.RosterSwapDragon == null ? null : s.Dragons.Find(x => x.Id == r.RosterSwapDragon);
                 if (w != null)
@@ -1449,7 +1618,7 @@ namespace Dravio.Domain.Fixtures
                     s.Dragons.Remove(w);
                     s.Preserved.Add(w);
                     w.LastRosterMoveAt = r.SettledAt;
-                    DemoGrowth.SetPreserved(w, true, r.SettledAt);
+                    DemoGrowth.SetPreserved(w, true, r.SettledAt, s.Memories);
                 }
             }
             if (r.NewDragon != null)
@@ -1457,6 +1626,7 @@ namespace Dravio.Domain.Fixtures
                 if (r.HatchPreserved) s.Preserved.Add(r.NewDragon);
                 else s.Dragons.Add(r.NewDragon);
                 s.CodexSpecies.Add(r.NewDragon.SpeciesId);
+                s.Memories.Hatch(s, r.NewDragon, r.SettledAt);
             }
             var q = s.Quests;
             if (r.QuestClaimKey != null) q.Claimed[r.QuestClaimKey] = r.SettledAt;
@@ -1464,6 +1634,8 @@ namespace Dravio.Domain.Fixtures
             {
                 var j = s.Jobs.Find(x => x.Id == kv.Key);
                 if (j != null) j.EndAt = kv.Value;
+                else if (s.Research.Running(kv.Key) is { } study) study.EndAt = Math.Max(study.StartAt, kv.Value);
+                else if (s.Dragon(kv.Key) is { } young) DemoGrowth.Catalyze(young);
             }
             foreach (var id in r.MailClaimed)
             {
@@ -1481,7 +1653,9 @@ namespace Dravio.Domain.Fixtures
                 var plan = DemoBattleXp.Plan(d, (int)kv.Value);
                 d.Exp = plan.exp;
                 d.NextXp = plan.next;
+                int before = d.Level;
                 d.Level = plan.level;
+                s.Memories.Rise(d, before, r.SettledAt);
             }
             if (r.Battle != null)
             {
@@ -1502,6 +1676,8 @@ namespace Dravio.Domain.Fixtures
                     p.LastLineup[position] = o.Team[i];
                 }
                 p.Tactics = r.Tactics;
+                s.Mastery.Learn(s, o);
+                if (o.Win) s.Memories.Win(o.Team, r.SettledAt);
             }
             foreach (var kv in r.ProgressDelta)
             {

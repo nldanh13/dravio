@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<defs></defs>
+<path d="M64 114V40" fill="none" stroke="#5b3a21" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64 113V40" fill="none" stroke="#c9942e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="64" cy="26" rx="9" ry="15" transform="rotate(0 64 26)" fill="#f2c04a" stroke="#5b3a21" stroke-width="3.5"/><ellipse cx="48" cy="44" rx="9" ry="15" transform="rotate(-28 48 44)" fill="#f2c04a" stroke="#5b3a21" stroke-width="3.5"/><ellipse cx="80" cy="44" rx="9" ry="15" transform="rotate(28 80 44)" fill="#f2c04a" stroke="#5b3a21" stroke-width="3.5"/><ellipse cx="48" cy="66" rx="9" ry="15" transform="rotate(-28 48 66)" fill="#f2c04a" stroke="#5b3a21" stroke-width="3.5"/><ellipse cx="80" cy="66" rx="9" ry="15" transform="rotate(28 80 66)" fill="#f2c04a" stroke="#5b3a21" stroke-width="3.5"/><ellipse cx="48" cy="88" rx="9" ry="15" transform="rotate(-28 48 88)" fill="#f2c04a" stroke="#5b3a21" stroke-width="3.5"/><ellipse cx="80" cy="88" rx="9" ry="15" transform="rotate(28 80 88)" fill="#f2c04a" stroke="#5b3a21" stroke-width="3.5"/>
+</svg>

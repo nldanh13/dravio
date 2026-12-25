@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using Dravio.Core;
@@ -26,8 +27,16 @@ namespace Dravio.IslandServer
         readonly bool _capture = BattleCapture.Enabled;
         readonly string _directory;
 
-        internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null)
+        internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null,
+            bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null, bool? achievements = null,
+            bool? events = null, bool? forge = null, bool? scrolls = null, bool? weekly = null, bool? festivals = null,
+            bool? layouts = null, bool? mastery = null, bool? statuses = null, bool? secondForms = null, bool? history = null,
+            bool? skillSets = null, bool? memories = null, bool p1Only = false)
         {
+            // P1 isolation takes precedence over inherited options in both worker entry points.
+            bool Enabled(bool? option, string name) =>
+                !p1Only && (option ?? (Environment.GetEnvironmentVariable(name) == "1"));
+
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _store = new IslandStore(directory);
             _directory = directory;
@@ -48,8 +57,26 @@ namespace Dravio.IslandServer
                     _previousVisit = _saved;
                     _now = Math.Max(_now, _saved);
                 }
-                _island.World.Enabled = expeditions ?? (Environment.GetEnvironmentVariable("DRAVIO_EXPEDITIONS") == "1");
-                _island.Core.Enabled = survival ?? (Environment.GetEnvironmentVariable("DRAVIO_SURVIVAL") == "1");
+                _island.World.Enabled = Enabled(expeditions, "DRAVIO_EXPEDITIONS");
+                _island.Core.Enabled = Enabled(survival, "DRAVIO_SURVIVAL");
+                _island.Research.Enabled = Enabled(research, "DRAVIO_RESEARCH");
+                _island.Decor.Enabled = Enabled(decorations, "DRAVIO_DECORATIONS");
+                _island.Layouts.Enabled = Enabled(layouts, "DRAVIO_LAYOUTS");
+                _island.Mastery.Enabled = Enabled(mastery, "DRAVIO_MASTERY");
+                _island.StatusesEnabled = Enabled(statuses, "DRAVIO_STATUSES");
+                _island.History.Enabled = Enabled(history, "DRAVIO_HISTORY");
+                _island.SkillSets.Enabled = Enabled(skillSets, "DRAVIO_SKILL_SETS");
+                _island.Memories.Enabled = Enabled(memories, "DRAVIO_MEMORIES");
+                _island.Genome.Enabled = Enabled(genetics, "DRAVIO_GENETICS");
+                _island.StoryEnabled = Enabled(story, "DRAVIO_STORY");
+                _island.Evolution.Enabled = Enabled(evolution, "DRAVIO_EVOLUTION");
+                _island.Evolution.SecondEnabled = _island.Evolution.Enabled && Enabled(secondForms, "DRAVIO_EVOLUTION_E2");
+                _island.AchievementsEnabled = Enabled(achievements, "DRAVIO_ACHIEVEMENTS");
+                _island.EventsEnabled = Enabled(events, "DRAVIO_EVENTS");
+                _island.ScrollsEnabled = Enabled(scrolls, "DRAVIO_SCROLLS");
+                _island.MoreWeekly = Enabled(weekly, "DRAVIO_WEEKLY");
+                _island.Festival.Enabled = Enabled(festivals, "DRAVIO_FESTIVALS");
+                _island.Forge.Enabled = Enabled(forge, "DRAVIO_FORGE");
             }
             catch { _store.Dispose(); throw; }
         }
@@ -75,13 +102,35 @@ namespace Dravio.IslandServer
             bool opening = _first;
             bool returning = opening && _previousVisit > 0;
             var ages = returning ? _island.Dragons.ConvertAll(d => d.Age) : null;
-            var settled = engine.AdvanceTo(_now);
+            // Buildings that finish before a research level must do so at the old speed and
+            // rate, and those after it at the new one, however long the player was away.
+            var settled = new List<FakeCompletion>();
+            int learned = 0;
+            bool researched = false;
+            for (long at = NextStart(); at > 0 && at <= _now; at = NextStart())
+            {
+                Settle(engine, at, settled);
+                learned += Math.Max(0, _island.Research.Advance(_island, at));
+                _island.Specs.Advance(_island, at);
+                _island.Research.Refresh(_island);
+                _island.Land.Advance(_island, at);
+                _island.Wild.Advance(_island, at);
+                _island.Feeding.Advance(_island); // before the helpers, so nobody works hungry with food in store
+                _island.Work.Advance(_island, at);
+                _island.Builds.Advance(_island, at); // after research, so a speed bonus finished now counts
+                _island.Evolution.Advance(_island, at);
+                researched = true;
+            }
+            Settle(engine, _now, settled);
+            researched |= _island.Research.Advance(_island, _now) != 0;
+            _island.Research.Refresh(_island);
             if (returning)
             {
                 // Building and breeding jobs leave Jobs when settled. Incubation
                 // remains claimable, so count its deadline only on the first visit.
-                _finished = settled.FindAll(c => !c.Biology && !c.JourneyChanged).Count +
+                _finished = learned + settled.FindAll(c => !c.Biology && !c.JourneyChanged).Count +
                     (_island.Core.TendEndsAt > _previousVisit && _island.Core.TendEndsAt <= _now ? 1 : 0) +
+                    (_island.Evolution.EndAt > _previousVisit && _island.Evolution.EndAt <= _now ? 1 : 0) +
                     _island.World.Missions.FindAll(m => m.HomeAt > _previousVisit && m.HomeAt <= _now).Count +
                     _island.Jobs.FindAll(j => j.Kind == JobKind.Incubate &&
                         j.EndAt > _previousVisit && j.EndAt <= _now).Count;
@@ -90,9 +139,16 @@ namespace Dravio.IslandServer
             }
             var lastFlight = _island.World.LastReturn;
             // Every outstanding timer settles even with new actions disabled.
-            bool changed = settled.Count != 0 || day != _island.Quests.DayId;
+            bool changed = researched || settled.Count != 0 || day != _island.Quests.DayId;
             changed |= Expeditions.Advance(_island, _now);
             changed |= _island.Core.Advance(_island, _now);
+            changed |= _island.Land.Advance(_island, _now);
+            changed |= _island.Wild.Advance(_island, _now);
+            changed |= _island.History.Advance(_now);
+            changed |= _island.Genome.Advance(_island, _now);
+            changed |= _island.Work.Advance(_island, _now); // after dragons are home
+            changed |= _island.Builds.Advance(_island, _now);
+            changed |= _island.Evolution.Advance(_island, _now);
             if (changed) _island.NotifyChanged();
             bool write = _first || changed || _now - _saved >= 60;
             _first = false;
@@ -116,15 +172,79 @@ namespace Dravio.IslandServer
                 else
                 {
                     if (!Allowed(q) || _pause.Blocks(q.Endpoint)) receipt = Reject(q, "FEATURE_LOCKED");
-                    else if (q.Endpoint.StartsWith("mission.", StringComparison.Ordinal) ||
-                        q.Endpoint.StartsWith("core.", StringComparison.Ordinal))
+                    else if (Forge.Handles(q.Endpoint, q.Payload) || Scrolls.Handles(q.Endpoint))
                     {
-                        string error = q.Endpoint.StartsWith("core.", StringComparison.Ordinal)
+                        receipt = new FakeReceipt { RequestId = q.Id, Accepted = true, SettledAt = _now };
+                        string error = Scrolls.Handles(q.Endpoint) ? Scrolls.Execute(_island, q.Endpoint, q.Target, receipt, _now)
+                            : _island.Forge.Execute(_island, q.Endpoint, q.Target, q.Payload, _now, receipt, RandomNumberGenerator.GetInt32);
+                        if (error != null) receipt = Reject(q, error);
+                    }
+                    else if (q.Endpoint.StartsWith("mission.", StringComparison.Ordinal) ||
+                        q.Endpoint.StartsWith("core.", StringComparison.Ordinal) ||
+                        q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal) ||
+                        q.Endpoint is IslandLayout.MoveEndpoint or DragonNames.Endpoint or FreeFinish.BuildEndpoint or Specializations.Endpoint or Specializations.CancelEndpoint or Letters.TidyEndpoint ||
+                        Workforce.Handles(q.Endpoint) || DragonHerd.Handles(q.Endpoint) || SkillTemplates.Handles(q.Endpoint) || q.Endpoint == AutoFeed.Endpoint || q.Endpoint == JourneyPresenter.Tree && q.Target != null ||
+                        q.Endpoint == Roads.PlaceEndpoint && q.Payload != null || q.Endpoint == Roads.RemoveEndpoint || q.Endpoint == Land.Endpoint || Decorations.Handles(q.Endpoint) || Layouts.Handles(q.Endpoint) || q.Endpoint == Genome.StudyEndpoint || Evolution.Handles(q.Endpoint) || Achievements.Handles(q.Endpoint) || Festivals.Handles(q.Endpoint) || q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal))
+                    {
+                        var gains = new Dictionary<string, long>();
+                        var prizes = new List<QuestReward>();
+                        string error = q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal)
+                            ? _island.Research.Execute(_island, q.Endpoint, q.Payload, _now)
+                            : q.Endpoint == IslandLayout.MoveEndpoint
+                            ? IslandLayout.Move(_island, q.Target, q.Payload)
+                            : q.Endpoint == DragonNames.Endpoint
+                            ? DragonNames.Rename(_island, q.Target, q.Payload)
+                            : q.Endpoint == Letters.TidyEndpoint
+                            ? Letters.Tidy(_island)
+                            : q.Endpoint == FreeFinish.BuildEndpoint
+                            ? FreeFinish.Execute(_island, q.Target, _now)
+                            : q.Endpoint == JourneyPresenter.Tree
+                            ? _island.Wild.Clear(_island, q.Target, _now)
+                            : q.Endpoint == Land.Endpoint
+                            ? _island.Land.Expand(_island, _now)
+                            : q.Endpoint == Genome.StudyEndpoint
+                            ? _island.Genome.Study(_island, q.Target, q.Payload, _now)
+                            : Evolution.Handles(q.Endpoint)
+                            ? _island.Evolution.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
+                            : Achievements.Handles(q.Endpoint)
+                            ? Achievements.Execute(_island, q.Endpoint, q.Target, prizes)
+                            : Festivals.Handles(q.Endpoint)
+                            ? Festivals.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
+                            : Layouts.Handles(q.Endpoint)
+                            ? _island.Layouts.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
+                            : Decorations.Handles(q.Endpoint)
+                            ? _island.Decor.Execute(_island, q.Endpoint, q.Target, q.Payload)
+                            : q.Endpoint is Roads.PlaceEndpoint or Roads.RemoveEndpoint
+                            ? _island.Roads.Execute(_island, q.Endpoint, q.Payload)
+                            : q.Endpoint == AutoFeed.Endpoint
+                            ? _island.Feeding.Execute(_island, q.Payload)
+                            : DragonHerd.Handles(q.Endpoint)
+                            ? DragonHerd.Execute(_island, q.Endpoint, q.Target, q.Payload, _now, gains)
+                            : SkillTemplates.Handles(q.Endpoint)
+                            ? _island.SkillSets.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
+                            : Workforce.Handles(q.Endpoint)
+                            ? _island.Work.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
+                            : q.Endpoint is Specializations.Endpoint or Specializations.CancelEndpoint
+                            ? _island.Specs.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
+                            : q.Endpoint.StartsWith(BuildQueue.Prefix, StringComparison.Ordinal)
+                            ? _island.Builds.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
+                            : q.Endpoint.StartsWith("core.", StringComparison.Ordinal)
                             ? _island.Core.Execute(_island, q, _now)
                             : Expeditions.Execute(_island, q, _now);
                         receipt = error == null
                             ? new FakeReceipt { RequestId = q.Id, Accepted = true, SettledAt = _now }
                             : Reject(q, error);
+                        foreach (var (res, amount) in gains) receipt.BalanceDelta[res] = amount;
+                        foreach (var prize in prizes)
+                            if (prize.Type == QuestReward.Kind.Item) receipt.ItemDelta[prize.Id] = receipt.ItemDelta.GetValueOrDefault(prize.Id) + prize.Qty;
+                            else receipt.LeaderXp += prize.Qty; // an achievement pays nothing else
+                        if (error == null && q.Endpoint == FreeFinish.BuildEndpoint)
+                        {
+                            Settle(engine, _now, settled);
+                            _island.Research.Refresh(_island);
+                            _island.Work.Advance(_island, _now); // helpers of the finished step leave before the next one starts
+                            _island.Builds.Advance(_island, _now);
+                        }
                     }
                     else if (_capture && BattleCapture.Captures(q.Endpoint))
                     {
@@ -145,6 +265,10 @@ namespace Dravio.IslandServer
                     if (receipt.Accepted)
                     {
                         FakeServer.Apply(_island, receipt);
+                        Festivals.Mark(_island, receipt, _now);
+                        _island.Work.Advance(_island, _now); // a meal, a harvest or a new level changes what helpers do
+                        // The builder is free again, and steps queued for a building that is gone give their price back.
+                        if (q.Endpoint == BuildingPresenter.CancelEndpoint) _island.Builds.Advance(_island, _now);
                         _island.AppliedDemoRequests.Add(q.Id);
                         _island.NotifyChanged();
                     }
@@ -172,6 +296,7 @@ namespace Dravio.IslandServer
                 }
             }
             if (write) Persist();
+            DemoBattle.Describe(_island, P1Rules.Default); // for the reply only: rebuilt every time
             return new IslandReply
             {
                 State = _island, Receipt = receipt, Now = _now, Sequence = _sequence,
@@ -183,10 +308,28 @@ namespace Dravio.IslandServer
             };
         }
 
+        /// <summary>Finishes timers. A main hall that reaches a new era changes rates, so buffers close at the old ones first.</summary>
+        void Settle(FakeServer engine, long at, List<FakeCompletion> settled)
+        {
+            int era = ResearchState.Era(_island.Account.HqLevel);
+            settled.AddRange(engine.AdvanceTo(at));
+            if (_island.Specs.Items.Count != 0 && ResearchState.Era(_island.Account.HqLevel) != era)
+                foreach (var b in _island.Buildings) ResearchState.Settle(b, at);
+        }
+
+        /// <summary>The next moment that starts new work by itself or changes a rate, or 0.</summary>
+        long NextStart()
+        {
+            long next = 0;
+            foreach (long at in new[] { _island.Research.NextEnd(), _island.Builds.NextEnd(_island), _island.Specs.NextEnd(_island), _island.Work.NextEnd(_island), _island.Feeding.NextEnd(_island), _island.Wild.NextEnd(), _island.Land.EndAt, _island.Evolution.NextEnd() })
+                if (at != 0 && (next == 0 || at < next)) next = at;
+            return next;
+        }
+
         bool Allowed(IslandRequest q)
         {
             if (q.Endpoint == AccountPresenter.LinkEndpoint || q.Endpoint == SettingsPresenter.ReportEndpoint ||
-                q.Endpoint == "session.takeover" || q.Endpoint == StoryCatalog.ClaimEndpoint) return false;
+                q.Endpoint == "session.takeover" || q.Endpoint == StoryCatalog.ClaimEndpoint && !_island.StoryEnabled) return false;
             if (!_island.Account.TutorialDone)
                 return TutorialPresenter.CurrentDef(_island)?.Endpoint == q.Endpoint &&
                     (q.Endpoint != TutorialPresenter.CollectEndpoint || q.Target == TutorialPresenter.FarmId);

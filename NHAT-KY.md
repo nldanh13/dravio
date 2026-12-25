@@ -11,7 +11,896 @@
 | Vận hành vương quốc kín | [Hướng dẫn máy chủ Realm](Backend/Realm/OPERATIONS.md). Client Godot chưa có chế độ này. |
 | Tiếp tục phát triển | Chuyển các màn còn thiếu trong [Client/README](Client/README.md), rồi thử APK trên máy thật |
 
-**Giới hạn hiện tại.** Chỉ có đảo cá nhân P1. APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
+**Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
+
+## 25/12/2026 · Công trình trên đảo có hình 3D thật
+
+- 8 công trình và quả trứng dùng model dựng từ ảnh mẫu của chủ dự án: Nhà chính, Tổ rồng, Nông trại, Xưởng gỗ, Mỏ đá, Mỏ vàng, Học viện, Mỏ tinh thể.
+- Kho và Kho tinh thể chưa có model sẵn nên được dựng mới theo ảnh mẫu.
+- Ảnh công trình trong menu chụp lại từ chính các model này, nên nhìn menu là nhận ra nhà trên đảo.
+
+## 25/12/2026 · Bot thử máy chủ chạm đủ mọi loại lệnh
+
+- Bot lệnh ngẫu nhiên từng không bao giờ qua được 8 loại lệnh: đặt trước, bỏ và xong sớm nghiên cứu, gọi đội về, thêm thợ, xong nhanh công trình, đẩy việc lên trước, đeo danh hiệu. Nay đảo thử có Học viện, và bot hay dừng ngay trước lúc một việc xong. Đủ 84 loại đều qua, 128.000 lệnh ở 6 lượt không hỏng bản lưu, không lệnh nào chạy hai lần. Khi còn loại nào không qua, bot in lý do máy chủ từ chối.
+
+## 25/12/2026 · Câu báo lỗi chỉ luôn chỗ để gỡ
+
+- Lệnh bị từ chối thì dòng báo có kèm nút mở đúng màn: hết ô ấp hoặc đầy kho trứng thì mở Ấp trứng, hết thợ thì mở Hàng chờ xây, cần nâng Nhà chính thì mở Tiến trình, rồng mệt hoặc đàn đầy thì mở danh sách rồng, màn chưa mở thì mở PvE. Đang vẽ đường hoặc sửa bố cục thì không hiện nút, vì rời đi là mất phần đang làm. Lỗi nào có nhiều chỗ để gỡ thì vẫn chỉ báo chữ.
+- Rời đảo đúng lúc trời đổi buổi mà còn mở màn con thì không còn lỗi kịch bản (bot tìm ra).
+
+## 25/12/2026 · Chạm nút khóa thì nút biết trả lời
+
+- Chạm một nút đang khóa thì nút lắc ngang kèm tiếng từ chối, và câu lý do màu đỏ gần đó nảy lên. Trước đây chạm vào không có gì xảy ra. Vuốt để cuộn ngang qua nút khóa thì không lắc. Bật Giảm chuyển động thì chỉ còn tiếng.
+- Màn chuẩn bị trận: câu báo lỗi dài đứng riêng một dòng trên hàng nút. Trước đây nó bị ép vào khe hẹp, xuống bảy tám dòng làm cả cửa sổ thu nhỏ.
+
+## 25/12/2026 · Thức ăn dư nuôi rồng lên cấp
+
+- Tự tay cho rồng ăn thì mỗi thức ăn cho 1 EXP. Hồ sơ rồng có nút **Bồi dưỡng**: rồng no vẫn ăn thêm được để lên 1 hoặc 5 cấp, có ghi sẵn cần bao nhiêu thức ăn. Rồng tự ăn thì chỉ no, không lên EXP.
+- Bảy màn PvE 011, 013, 014, 015, 017, 018, 019 có đủ 5 địch. Nâng nhà chính 10 lên 11 cần 48 tinh thể, trước là 97.
+- Bot chơi 3 phiên mỗi ngày qua màn 012 ở ngày thứ 4 và màn 016 ở ngày thứ 14. Trước đây màn 012 mất khoảng 10 ngày, màn 016 quá 30 ngày.
+
+## 25/12/2026 · Có danh hiệu mới thì thấy ngay
+
+- Ảnh thủ lĩnh trên đảo có chấm khi có danh hiệu chưa xem. Trong hồ sơ, tab Danh hiệu ghi số danh hiệu mới và ô của nó có nhãn Mới. Xem rồi thì hết dấu.
+- Nút Túi và nút Xây cũng có chấm khi có món đồ hoặc công trình mới. Mở màn đó ra là hết chấm.
+- Trang Danh hiệu cho thấy danh hiệu kế tiếp của từng thành tựu, cần gì và đã được tới đâu. Chạm vào thì sang trang Thành tựu.
+- Cách xếp đàn rồng và túi đồ được nhớ trên máy cho lần mở game sau.
+
+## 25/12/2026 · Lai rồng, học kỹ năng, xem gen: thiếu gì thì biết kiếm ở đâu
+
+- Cặp rồng đã hợp mà thiếu thức ăn hoặc vàng, rồng nhờ thầy dạy mà thiếu vàng, kỹ năng muốn nâng mà thiếu sách, gen muốn phân tích mà thiếu thức ăn: nút mờ nay đổi thành nút mở bảng thiếu bao nhiêu và kiếm ở đâu.
+
+## 25/12/2026 · Đổi mạng giữa chừng vào lại đảo nhanh hơn
+
+- Học viện trên màn 4:3: tên nghiên cứu xếp kế tiếp nằm dưới việc đang chạy nên không còn bị cắt.
+- Chạm bong bóng thu hoạch lúc mất mạng thì bong bóng lắc và hiện "Chờ mạng", không giả vờ đã thu.
+- Điện thoại đổi từ Wi-Fi sang 4G thì đường cũ đã đứt nhưng máy chủ chưa biết, nên giữ đảo thêm khoảng 8 giây. Nay khi chính người chơi xin vào lại, máy chủ hỏi ngay đường cũ. Không trả lời trong khoảng 2 giây thì nhả đảo; còn trả lời thì phiên đang chơi vẫn giữ đảo như trước.
+
+## 25/12/2026 · Thiếu tài nguyên tiến hóa thì biết kiếm ở đâu
+
+- Rồng đã đủ cấp, tuổi, gen và kỹ năng mà đảo còn thiếu tài nguyên: thay cho nút tiến hóa bị mờ là nút mở bảng thiếu bao nhiêu và kiếm ở đâu, như khi xây nhà và chế tạo.
+
+## 25/12/2026 · Thả rồng đang được nghiên cứu gen
+
+- Sửa lỗi máy chủ: thả một con rồng đang được nghiên cứu gen thì máy chủ báo lỗi và không lưu được đảo. Nay việc nghiên cứu kết thúc cùng lúc con rồng rời đảo. Bot chạy 400.000 lệnh với ba hạt giống sau khi sửa, không còn lỗi.
+
+## 25/12/2026 · Bot chơi thật
+
+- `node Client/tools/check-monkey.mjs --live`: client tự bấm nút ngẫu nhiên trên máy chủ thật với một đảo lớn, tìm nút đang sáng mà bấm vào bị từ chối. Không nằm trong kiểm tra tự động vì phụ thuộc giờ thật.
+- Rồng đang đi xa, giữ Lõi Đảo hoặc tiến hóa thì nút đổi bộ trang bị, tháo, cường hóa, nâng độ hiếm và khảm ngọc khóa lại, kèm lý do. Trước đây nút vẫn sáng mà máy chủ từ chối.
+- Chuyển rồng sang Khu bảo tồn đúng lúc đảo vừa đổi thì không còn báo "dữ liệu đã cập nhật"; client tự gửi lại một lần.
+- Bot máy chủ thử thêm lệnh gửi lặp, gửi lại sau khi máy chủ khởi động lại và lệnh khác dùng lại số cũ: không việc nào chạy hai lần.
+
+## 25/12/2026 · Nút "Chờ mạng"
+
+- Xưởng chế tạo: thiếu nguyên liệu thì nút Chế tạo đổi thành nút xem thiếu bao nhiêu và kiếm ở đâu, gồm mọi món còn thiếu chứ không chỉ món đầu tiên.
+- Mất mạng quá hai giây rưỡi thì các nút gửi lệnh (thu, xây, nhận, đánh, nghiên cứu...) khóa lại và ghi "Chờ mạng"; có mạng thì trở về như cũ. Nút chỉ để xem vẫn bấm được.
+
+## 25/12/2026 · Bot bật tắt từng tính năng
+
+- Bot máy chủ nay thử cả trường hợp máy chủ bật hoặc tắt từng tính năng giữa chừng. Máy chủ không có lỗi nào; client có một: xem một nghiên cứu đã xong mà tính năng của nó vừa bị tắt thì học viện báo lỗi, đã sửa.
+- Tên dài không còn bị cụt ở nhà ấp nhiều ổ, hàng chờ xây, học viện, lịch sử và lịch sự kiện; thẻ trang bị của rồng không còn quá rộng khi chữ to.
+- Cửa sổ phải thu nhỏ thì thu từng nấc và dừng ngay khi vừa, nên nút không nhỏ hơn mức cần.
+
+## 25/12/2026 · Cửa sổ không còn tràn ra ngoài màn hình
+
+- Sửa lỗi: đảo về sau có nhiều công thức, nhiều rồng thì cửa sổ Chế tạo, Chuẩn bị đội, Túi, Rồng và Thủ lĩnh có lúc rộng hơn màn hình, nút đóng bị cắt mất. Nay cửa sổ nào quá rộng thì tự thu lại cho vừa.
+- Thẻ công thức hiện hai nguyên liệu, món thiếu đứng trước, còn lại ghi "+n"; phần chi tiết bên phải vẫn ghi đủ.
+- `check-monkey` đo cả bố cục (nút ra ngoài màn, nút quá nhỏ, chữ bị cắt) trên mọi màn nó mở, chọn được cỡ chữ.
+- Bài thử mạng chập chờn nay nhận ra cả lệnh bị cắt làm nhiều gói, nên lần chạy nào cũng gặp đủ ba kiểu trục trặc.
+
+## 25/12/2026 · Trứng lai hiện lại trong kho ấp
+
+- Sửa lỗi: trứng do lai rồng mà có không hiện trong danh sách ở màn Ấp trứng, vì máy chủ giấu loài và độ hiếm tới lúc nở mà client lại cần độ hiếm để vẽ thẻ. Nay thẻ hiện "Trứng lai chưa rõ loài" kèm thời gian ấp.
+- Sửa lỗi: xem lại trận đấu cũ có con rồng đã được thả thì cả sân đấu trống. Nay con đó vẫn đứng trong trận như lúc đánh.
+- Ô ấp còn khóa không còn kéo cao cả hàng khi đã có hai ổ.
+- `node Client/tools/check-monkey.mjs`: client phát lại đảo do bot máy chủ tạo ra, vừa mở màn vừa bấm nút ngẫu nhiên, gặp lỗi kịch bản là hỏng. CI chạy 800 lệnh.
+
+## 25/12/2026 · Bot bấm loạn cho các tính năng sau P1
+
+- Sửa lỗi máy chủ: hủy xây một nhà mới khi nhà đó còn bước nâng cấp đang xếp hàng thì máy chủ báo lỗi và không lưu được đảo. Nay các bước đang chờ được trả lại đủ giá ngay lúc hủy, và thợ vừa rảnh làm luôn việc kế tiếp.
+- Kiểm thử máy chủ có thêm bot gửi lệnh ngẫu nhiên lên một đảo lớn bật hết tính năng (84 loại lệnh): không được âm kho, lệnh bị từ chối không được đổi gì, mở lại bản lưu phải y nguyên. Chạy dài: `DRAVIO_FUZZ_ITERATIONS=200000 dotnet run -c Release --project Backend/IslandServer.Tests -- --fuzz`.
+
+## 25/12/2026 · Đổi Wi-Fi sang 4G không còn bị chặn
+
+- Sửa lỗi: đang chơi mà điện thoại đổi mạng thì game báo đảo đang mở ở nơi khác và bắt bấm Thử lại, vì máy chủ chưa biết đường cũ đã đứt. Nay game tự nối lại, trong bài thử mất khoảng 14 giây. Nếu quá 30 giây vẫn bị giữ (máy khác đang mở thật) thì mới báo.
+- `check-live --rough` thử 12 lệnh qua đường truyền đứt trước lệnh, đứt sau lệnh và đổi mạng: lệnh nào cũng được làm đúng một lần. CI chạy bài này.
+
+## 25/12/2026 · Đảo sáng và có bóng dưới chân rồng ở máy yếu
+
+- Sửa lỗi: ở mức chất lượng Thấp, đảo ban ngày tối hơn hẳn mức Trung bình, vì Godot cộng nắng khác đi khi tắt bóng. Nay hai mức sáng như nhau, cả ban đêm.
+- Rồng và người có vệt bóng mờ dưới chân ở mức Thấp (trước đây không có bóng nào). Mức Trung bình cũng dùng vệt này khi trên đảo có hơn 10 rồng, bớt được khoảng nửa số mặt phải vẽ cho bóng.
+
+## 25/12/2026 · Rồng cất cánh và hạ cánh
+
+- Gửi đội đi thám hiểm rồi về đảo thì thấy từng con nối đuôi nhau bay ra khơi; đội về thì bay từ khơi vào và hạ cánh đúng chỗ của mình (D15 §2.2). Trước đây rồng tự biến mất và hiện ra. Bật Giảm chuyển động thì không có cảnh này.
+
+## 25/12/2026 · Chọn rồng hiện trên đảo
+
+- Mỗi cá thể hiện đúng một con, hai con cùng loài vẫn đứng cạnh nhau được. Danh sách rồng có thêm màn **Rồng trên đảo**: chạm để hiện hoặc ẩn từng con, hoặc để game tự chọn (rồng đại diện, rồng yêu thích, rồng con đi trước). Hồ sơ rồng, nút Thêm, cũng ẩn hiện được.
+- Số con cùng lúc theo mức chất lượng: thấp 10, trung bình 20, cao 40. Đây là đề xuất theo số đo lượt vẽ và tam giác trên máy tính, chưa đo trên điện thoại thật. Rồng bị ẩn vẫn lớn, vẫn đói, vẫn làm việc. Lựa chọn ghi trên từng máy.
+
+## 25/12/2026 · Rồng tỏ ý đói, vui
+
+- Rồng rảnh mà đang đói thì ngó về nông trại giậm chân đòi ăn, nhìn gần thì quay ra xin thẳng người chơi; vừa được cho ăn thì thỉnh thoảng nhảy mừng trong hai phút (IMP §9, AN12 §5).
+- Hồ sơ rồng, tab Gen, mục gia đình: thêm tên dòng cổ của họ rồng và câu khắc trên di tích (LORE §3). Chỉ là chuyện kể, không cộng chỉ số.
+
+## 25/12/2026 · Cảnh tiến hóa
+
+- Rồng đang tiến hóa nằm trong kén ánh sáng ngay trên đảo, màu theo nguyên tố, vẫn thấy bóng rồng bên trong; tới giờ nhận hình mới thì kén nhấp nháy nhanh hơn (AN12 §2).
+- Nhận hình mới có cảnh chừng ba giây: kén trắng dần rồi vỡ, rồng khoe dáng mới, sau đó là thẻ so sánh hình trước và sau cùng những chỉ số đã thật sự tăng. Chạm để tua; bật Giảm chuyển động thì vào thẳng thẻ. Hình tiến hóa vẫn là hình tạm.
+
+## 25/12/2026 · Cảnh tiễn rồng
+
+- Thả rồng về tự nhiên thì có cảnh tiễn chừng ba giây: rồng cúi chào bên bờ, quay lưng rồi bay ra khơi, kèm lời "… đã trở về với tự nhiên" (IMP §5). Chạm để bỏ qua; bật Giảm chuyển động thì rồng đứng yên với cùng lời đó.
+
+## 25/12/2026 · Dấu trên nóc Học viện
+
+- Học viện rảnh mà có thứ nghiên cứu được ngay thì treo dấu quyển sách trên nóc; nghiên cứu vừa xong thì để dấu ✓ tới khi mở xem (S70 §6). Chạm dấu là mở thẻ Học viện. Nhìn cả đảo thì dấu cất đi.
+- `check-live.mjs` dừng ngay khi kịch bản kiểm không dịch được, thay vì mở mãi.
+
+## 25/12/2026 · Soát bản tiếng Anh
+
+- Sáu họ rồng có tên tiếng Anh (Woodland, Winged, Stone, Serpent, Sky, Sea), theo đúng chữ của sáu Ấn cổ. Trước đây bản tiếng Anh vẫn hiện "Lâm long".
+- Chính tả thống nhất theo tiếng Anh Mỹ (en-US); "Main Hall" và "Sanctuary" viết hoa một kiểu. Test chặn chữ tiếng Việt và chính tả Anh lọt lại.
+
+## 25/12/2026 · Vòng kinh nghiệm quanh ảnh thủ lĩnh
+
+- Viền ảnh thủ lĩnh trên đảo đầy dần theo kinh nghiệm, nên biết còn bao xa tới cấp sau mà không phải mở hồ sơ (UX03 §5).
+
+## 25/12/2026 · Xem nốt trận bỏ dở
+
+- Tắt game giữa trận thì lần mở sau, Việc cần làm có dòng "Có trận đang xem dở" và nút Xem kết quả (S42 §5). Kết quả vốn đã ở máy chủ; dòng này hết sau một ngày hoặc khi đã xem.
+- Hàng tab nhiều chữ tự chia bề ngang, không đẩy cửa sổ rộng quá màn.
+- Ô phần thưởng lớn theo cỡ chữ, nên số không tràn ra ngoài khi chữ 150%.
+
+## 25/12/2026 · Xoay công trình và trang trí
+
+- Lúc xây, dời hoặc đặt trang trí có thêm nút Xoay: mỗi lần chạm quay một phần tư vòng (S24 §2.1, D21.08). Miễn phí, không cần thợ, việc đang xây vẫn chạy.
+- Chọn chỗ xây công trình mới thì thấy luôn hình ngôi nhà trên khung, thay vì chỉ một ô màu.
+- Mỗi bố cục đảo nhớ hướng riêng. Bản lưu chỉ lên v41 khi có món trang trí hoặc bố cục đã xoay.
+
+## 25/12/2026 · Quà vừa nhận có hình
+
+- Nhận quà ở đâu thì từng món bật ra thành thẻ có hình "+200 Vàng" ngay trên chỗ vừa chạm, đứng hơn một giây rồi bay lên. Trước đây là một dòng chữ ở mép trên (S62).
+- Nhận trứng Sử thi trở lên thì có bảng mừng riêng với quả trứng to và ánh sáng theo độ hiếm.
+
+## 25/12/2026 · Dấu trên đầu rồng
+
+- Con nào đói, kiệt sức, yếu hoặc vừa tiến hóa xong thì trên đầu có một dấu nhỏ, nhìn đảo là biết phải chăm ai (UX05 C-21). Chạm dấu là mở thẻ của con đó.
+- Rồng khỏe không có gì trên đầu. Mỗi con một dấu, cả đảo nhiều nhất 12 dấu; nhìn cả đảo từ xa thì cất hết.
+
+## 25/12/2026 · Ngắm rồng 3D trong Sách rồng
+
+- Loài đã từng nuôi đứng 3D trong thẻ chi tiết: kéo để xoay, chạm để rồng mừng, và xem được cả ba tuổi. Hình tiến hóa đã đạt cũng vậy.
+- Loài mới chỉ thấy qua vẫn là ảnh mờ, loài chưa gặp vẫn là bóng trứng.
+
+## 25/12/2026 · Rồng đầu tiên có cảnh nở
+
+- Trong hướng dẫn, Rồng Mộc nở nay có cảnh nở rút gọn (S04 bước 6): bóng đen lên màu, rồng mừng một lát rồi tự về đảo để chào. Trước đây rồng chỉ hiện ra cạnh tổ.
+- Tiếng nở kêu đúng lúc rồng hiện, không còn kêu sớm.
+
+## 25/12/2026 · Trứng nở ra rồng 3D
+
+- Lúc trứng nở, vỏ nứt rồi rồng con 3D to giữa màn hiện ra, mừng và cất tiếng, sau đó nhường chỗ sang trái cho thẻ thông tin (S36 §5).
+- Loài gặp lần đầu thì hiện bóng đen trước, màu thật dâng dần từ chân lên (AN12 §8.2). Cả cảnh không quá 3 giây; chạm hoặc bấm lùi là tua tới cuối.
+- Thẻ có thêm họ rồng; rồng lai thì nhắc tên cha mẹ và tối đa ba gen ngoại hình đã lộ.
+- Trước đây rồng Thần thoại nở ở cỡ chữ to thì hai nút bị đẩy sát mép dưới. Nay thẻ nằm bên phải nên không còn bị.
+
+## 25/12/2026 · Nhân vật cốt truyện ghé đảo
+
+- Bà Mây, Cả Đẽo, Thầy Lục và Ngàn nay có hình 3D (hình tạm dựng bằng mã, theo chân dung đã có). Ai kể chương đang mở thì đứng trước Nhà chính, lâu lâu nói chuyện với thủ lĩnh (AN06 §5).
+- Có thưởng cốt truyện chờ nhận thì người đó vẫy tay và trên đầu có dấu chấm than. Chạm vào là mở Hành trình đảo.
+- Chương cuối chỉ có giọng nói trong sương nên không ai đứng đó. Máy chủ chưa mở cốt truyện thì không có nhân vật.
+
+## 25/12/2026 · Mở màn không còn khựng
+
+- Mỗi lần mở Rồng, Lai tạo, Sách rồng hay Chuẩn bị trận, game từng đọc lại từng ảnh từ bộ nhớ máy, vì đóng màn là ảnh bị bỏ. Nay ảnh đã nạp được giữ lại và chân dung được nạp sẵn sau khi vào đảo.
+- Đo trên đảo 40 rồng, máy tính không GPU: màn Rồng từ 75 xuống 26 ms, Lai tạo 62 xuống 16, Chuẩn bị trận 61 xuống 17, Sách rồng 61 xuống 14 (ngưỡng D21-Detail §7.4 là 50 ms). Điện thoại thật chưa đo.
+
+## 25/12/2026 · Rớt mạng thoáng qua thì không báo
+
+- Mạng rớt chưa tới 2,5 giây, hoặc vừa quay lại game từ ứng dụng khác, thì game nối lại trong im lặng (UX04 F-16). Lâu hơn mới hiện "Đang kết nối lại…", và chỉ khi đó mới báo đã có mạng lại.
+
+## 25/12/2026 · Bản tiếng Anh nói đúng số ít, số nhiều
+
+- Hơn 60 câu từng luôn dùng số nhiều ("1 dragons hungry", "1 days", "Fed 1 dragons") nay theo đúng số. Người viết câu mới dùng `{n} {n|dragon|dragons}`; bài kiểm báo lỗi nếu quên.
+- Thư trong Hộp thư gọi là "letters" thay cho "mails".
+
+## 25/12/2026 · Mừng Nhà chính và thủ lĩnh lên cấp
+
+- Nhà chính nâng xong thì hiện bảng "Nhà chính cấp N" kèm những gì vừa mở: đất mới, màn PvE, công trình, nghiên cứu, công thức… (UX06 §4). Trước đây chỉ có một dòng báo như mọi công trình khác.
+- Thủ lĩnh lên cấp có bảng riêng, vòng XP chạy đầy quanh ảnh và số XP cần cho cấp sau. Trước đây con số ở góc đổi lặng lẽ.
+- Bảng chỉ hiện khi đang ở ngoài đảo, lần lượt từng cái, tự ẩn sau 2,5 đến 5,3 giây và không chặn cú chạm.
+
+## 25/12/2026 · Chữ to không còn làm vỡ màn
+
+- Chữ 150% bản tiếng Anh: màn Thủ lĩnh năm tab từng rộng quá màn hình, nút đóng nằm ngoài mép. Nay từ bốn tab trở lên thì các tab chia nhau bề ngang.
+- Từ dài hơn cả dòng (như "Execution", "Enhancement") thì chữ thu nhỏ cho vừa, tối đa còn 70%, thay vì bị bẻ đôi hoặc mất chữ cuối.
+- Học viện: câu báo việc đặt trước đang thiếu gì được xuống dòng, không bị cắt.
+- Bài chơi tự động nay báo lỗi khi có từ không vừa một dòng.
+
+## 25/12/2026 · Đảo nghỉ khi không ai nhìn
+
+- Mở một màn lớn (Túi, Rồng, Nhiệm vụ…) thì đảo phía sau được thay bằng một tấm hình chụp ngay lúc đó và ngừng vẽ, ngừng cử động; đóng màn thì chạy tiếp (D21-Detail §7.2). Đo trên đảo 40 rồng: lượt vẽ 3D từ 78 xuống 0, máy đo không có GPU chạy từ 18 lên 43 khung mỗi giây.
+- Rồng và người ngoài khung nhìn chỉ nhích hoạt cảnh bốn lần mỗi giây (AN05 §4).
+- Bộ tự chỉnh độ phân giải không còn tính lúc đảo nghỉ là máy dư sức. Pin và nhiệt trên điện thoại thật chưa đo.
+
+## 25/12/2026 · Tiếng bước chân và búa gõ trên đảo
+
+- Kéo camera lại gần thì nghe tiếng bước chân của người và rồng, tiếng thợ gõ búa, tiếng thủ lĩnh vuốt rồng, khớp với hoạt cảnh (D22.11, D22.12). Rồng nhỏ bước nhẹ, rồng cỡ lớn giậm nặng, họ rắn thì trườn sột soạt.
+- Camera lùi ra thì nhỏ dần rồi im; đang mở màn khác thì không phát. Cùng lúc chỉ nghe tối đa bốn con gần nhất, máy yếu hai con. Âm lượng theo thanh Hiệu ứng.
+- Sáu tiếng đều tổng hợp bằng mã trong `build-audio.mjs`, chưa được duyệt nghe.
+
+## 25/12/2026 · Cảnh lai tạo quanh Tổ rồng
+
+- Bắt đầu lai thì bố mẹ tới trước Tổ rồng, cụng mũi (cao chênh nhau nhiều thì cúi chào), vòng sáng theo nguyên tố của hai con lan ra trên cỏ (AN12 §1). Một con đang bận thì chỉ có vòng sáng.
+- Có trứng thì trứng nằm trong ổ chừng 20 giây, bố mẹ đang rảnh chạy lại mừng. Trứng nở thì bố mẹ ở gần cúi chào con.
+- Đang mở màn khác thì cảnh đợi tới khi quay ra đảo. Bật giảm chuyển động thì chỉ còn quả trứng trong ổ. Chỉ để nhìn, không đổi kết quả lai.
+- Chưa có: các dáng riêng như sửa ổ, canh trứng, đẩy trứng.
+
+## 25/12/2026 · Chạm khi nhìn cả đảo, báo khi mạng chậm
+
+- Nhìn cả đảo từ xa thì cú chạm bỏ qua rồng và người đi ngang, nên chạm trúng nhà dễ hơn. Chạm nền thì phóng vào khu đó (UX10 §2).
+- Lệnh gửi hơn một giây chưa có trả lời thì mép trên báo "Đang gửi…", quá mười giây thì nói mạng chậm và vẫn đang chờ (UX06 §1).
+
+## 25/12/2026 · Chạm công trình để giao việc
+
+- **Giao việc** trên thẻ rồng ngoài đảo thắp sáng mọi công trình nhận được con ấy, kèm phần trăm nó giúp thêm. Chạm một công trình là giao luôn (S32 §1).
+- Công trình đã có rồng thì hiện tên con đang giúp; chạm vào mở danh sách để đổi. Nút **Danh sách** mở danh sách cũ. Rồng đói hoặc mệt thì vào thẳng danh sách để đọc lý do.
+- Học viện: việc nghiên cứu đặt trước mà bị thiếu tài nguyên có nút chỉ chỗ kiếm ngay trên ô đang chờ (S70). Chữ to thì tên hiệu ứng nghiên cứu không còn bị bẻ thành từng vần.
+
+## 25/12/2026 · Trang phục trên đảo, thợ khiêng gỗ
+
+- Thủ lĩnh đi trên đảo mặc đúng trang phục đang đeo: mũ Giáng Sinh, áo Tết, áo choàng Halloween, hai khăn quàng theo mùa. Đổi ở tab Trưng bày thì trên đảo đổi ngay.
+- Thợ vác bó gỗ tới chỗ làm rồi mới gõ búa. Tạm dừng việc thì ngồi nghỉ một lát rồi về Nhà chính (AN06 §3).
+- Vẫn là hình tạm dựng bằng mã. Chưa có: cưỡi rồng, nhân vật cốt truyện trên đảo (AN06 §2.2, §5).
+
+## 25/12/2026 · Người trên đảo
+
+- Thủ lĩnh đi dạo quanh đảo, dừng xem công trình, chỉ tay vào nơi đang xây, mừng khi công trình ở gần vừa xong, và khoảng mỗi phút ghé vuốt một con rồng rảnh. Chạm vào thủ lĩnh thì mở hồ sơ. Vuốt rồng chỉ để nhìn, không cho gì cả (D01.19).
+- Mỗi thợ đang làm có một người gõ búa ở mép công trình, tối đa năm. Việc xong thì mừng rồi về Nhà chính; tạm dừng thì về luôn.
+- Hình tạm dựng bằng mã theo hai ảnh thủ lĩnh đang có. Chưa có: cưỡi rồng, thợ khiêng gỗ, thợ ngồi nghỉ, nhân vật cốt truyện (AN06 §2.2, §3, §5).
+
+## 25/12/2026 · Giao việc từ con rồng, phả hệ nhiều đời
+
+- Thẻ rồng trên đảo và tab Tổng quan có nút **Giao việc**: mở danh sách mọi công trình con ấy giúp được, kèm sản lượng hoặc giờ xong trước và sau. Chỗ còn trống và việc đang xây đứng trước; chỗ đã có rồng thì nói con nào đang giúp. Rồng đang làm thì nút đổi thành **Gọi về** (S32 §1).
+- Khác tài liệu: chọn trong danh sách, chưa chọn bằng cách chạm công trình sáng lên trên đảo.
+- Cây phả hệ có nút **+ Đời trước** ở ông bà còn biết bố mẹ, kể cả con đã thả, và nút quay về con đang xem (S32 §3).
+
+## 25/12/2026 · Đảo về đêm có tiếng
+
+- Trời tối trên đảo thì có tiếng dế, lá xào xạc và một loài chim đêm gọi thưa, chồng lên tiếng sóng. Bão tới, vào trận hoặc mở bản đồ quần đảo thì lặng.
+- Chạm vào rồng đang đói hoặc mệt thì nghe giọng nó trầm và chậm hơn (D22.10). Chỉ kêu khi được chạm, không tự nhắc.
+- Âm mới tổng hợp bằng mã, chưa có người duyệt nghe.
+
+## 25/12/2026 · Kỷ niệm của từng rồng
+
+- Hồ sơ rồng, nút **Khác → Kỷ niệm**: ngày chào đời, trưởng thành, tiến hóa, mỗi mười cấp, trận thắng thứ 1, 10, 50, 100, 500 và con đầu lòng, kèm tổng số trận thắng (D05.49). Từ 100 trận thì được gọi là Cựu binh.
+- Chỉ để nhớ, không cộng chỉ số. Mỗi rồng tối đa 20 mốc, cả đảo 2.000. Thả rồng thì kỷ niệm đi theo nó. Mốc trước khi bật tính năng không có, trừ ngày chào đời.
+- Cờ `DRAVIO_MEMORIES`, mặc định tắt; bản lưu v40 chỉ khi đã có kỷ niệm.
+
+## 25/12/2026 · Ngày đêm trên đảo
+
+- Nắng, trời và biển đổi theo ngày đảo 120 phút (ngày 75, hoàng hôn 10, đêm 25, bình minh 10), theo giờ máy chủ nên mọi máy cùng pha (D06.48–49). Ban đêm có vệt đèn ấm quanh công trình đã xây và các cây đèn trang trí.
+- Đêm là xanh lam dịu, không tối đen; chữ, bong bóng thu hoạch và cửa sổ giữ nguyên độ sáng. Người đang học bài hướng dẫn luôn ở trời sáng.
+- Trời đổi buổi thì vài con rồng đang rảnh vươn vai (bình minh), ngáp (hoàng hôn) hoặc ngước nhìn trời (đêm), và con buồn ngủ đi nằm ngay (AN11 §8).
+- Nhạc đêm đổi theo trời trên đảo thay cho giờ trên máy.
+- Màu là hệ số nhân lên ánh sáng đã đặt trong cảnh (`sky_rules.gd`), nên đổi ánh sáng ban ngày thì đêm đổi theo. Đèn và đom đóm thêm đúng 2 lượt vẽ.
+
+## 25/12/2026 · Giải thích khái niệm đúng lúc
+
+- Bảy khái niệm về rồng (cấp, tuổi, nguyên tố, kỹ năng, độ hiếm, tiềm năng, tiến hóa) được giải thích bằng một thẻ ngắn khi người chơi mở màn có khái niệm đó lần đầu, sau hướng dẫn mở đầu.
+- Mỗi khái niệm chỉ nói một lần trên máy đó, nhiều nhất hai lần nói mỗi lần mở game. Chạm ra ngoài, đổi tab hoặc bấm **Đã hiểu** là đóng. Không hiện khi mất mạng, khi đang chờ lệnh hay khi có hộp thoại.
+- Còn thiếu: chế độ hồ sơ đơn giản/nâng cao trong cùng tài liệu (DRAGON_DISCLOSURE_V1).
+
+## 25/12/2026 · Lần mở đầu tiên theo máy
+
+- Lần đầu mở game, ngôn ngữ, giảm chuyển động và tương phản cao theo cài đặt của máy (S55). Máy không dùng tiếng Việt thì game nói tiếng Anh; hộp tạo thủ lĩnh có nút đổi thứ tiếng ngay. Ai đã chơi rồi thì giữ lựa chọn cũ.
+- Màn xếp đội ở chữ 150%: dòng thưởng cùng hệ rút gọn dưới hàng sau nên nút Bắt đầu trận không còn bị đẩy khỏi màn.
+
+## 25/12/2026 · Hai bộ kỹ năng lưu sẵn
+
+- Mỗi rồng lưu được hai bộ kỹ năng, Chiến đấu và Công việc, rồi đổi cả bộ bằng một lần chạm trong tab Kỹ năng. Miễn phí, chỉ khi rồng ở trên đảo; trận hoặc chuyến đã bắt đầu vẫn giữ bộ cũ. Game không tự đổi bộ.
+- Cờ `DRAVIO_SKILL_SETS`, mặc định tắt trên máy chủ thật. Bản lưu lên v39 chỉ khi có bộ đã lưu.
+
+## 25/12/2026 · Đảo và đội hình phản hồi rõ hơn
+
+- Xếp hai rồng có thể tạo phản ứng nguyên tố thì một dải sáng nối hai ô, kèm tên phản ứng; phản ứng vừa mở ra thì dải chạy từ ô này sang ô kia và có tiếng báo (S41). Kết quả trận có thẻ kể phản ứng nào đã nổ, mấy lần và do con nào (S43).
+- Trên đảo: số tài nguyên chạy lên khi nhận hàng, công trình vừa đặt nhún một nhịp và tung bụi, rồng ăn xong hiện trái tim. Giảm chuyển động thì không có cái nào.
+
+## 25/12/2026 · Mỏ khác cùng loại, trứng sắp nở
+
+- Mỏ trên Quần đảo đã cạn hoặc đã có đoàn thì nút chính chỉ sang mỏ cùng loại gần nhất gửi đoàn được ngay (S72 §4). Thẻ Còn thiếu cũng kể mỏ đó.
+- Trong màn Ấp trứng, trứng rung nhẹ năm giây cuối và sáng lên khi chờ nhận (S36 §3). Giảm chuyển động thì đứng yên.
+
+## 25/12/2026 · Thiếu gì thì chỉ chỗ kiếm
+
+- Khi thiếu tài nguyên để nâng, xếp hàng, mở rộng đảo, nghiên cứu hoặc cường hóa, nút khóa đổi thành **Kiếm thêm ở đâu?** (C-16). Thẻ ghi còn thiếu bao nhiêu, thu hoạch hay chờ bao lâu thì đủ, và nút tới công trình cần xây, nhiệm vụ có thưởng hoặc màn PvE trả thứ đó. Không có chỗ nào mời mua.
+- Màn Xây cũng vậy: công trình và món trang trí chưa đủ tiền thì chạm vào là thấy chỗ kiếm.
+- Hộp cường hóa báo ngay lần thử vừa rồi được hay trượt, và số vàng, đá còn lại nếu thử tiếp (S35 §5).
+
+## 24/12/2026 · Màn khởi động và lúc mất mạng
+
+- Màn khởi động có thanh tải theo bước thật (nối, tải đảo, dựng đảo), không bao giờ quay lùi, kèm mẹo chơi đổi mỗi 6 giây và câu báo khi mạng chậm (S01).
+- Góc dưới phải ghi phiên bản và mã người chơi rút gọn. Giữ hai giây để sao chép khi cần hỗ trợ mà chưa vào được đảo.
+- Mất mạng quá 30 giây: hộp báo đóng được để xem tiếp đảo, dải ở mép trên mở lại hộp, game tự thử lại mỗi 30 giây và báo "Đã kết nối" khi có mạng (S10, S11).
+
+## 24/12/2026 · Thêm nhạc và tiếng
+
+- Bản đồ quần đảo và màn đoàn viễn chinh có nhạc ra khơi riêng (D22.04). Bão tới thì tiếng sóng đổi thành gió rít.
+- Nở rồng Huyền thoại trở lên, tiến hóa xong, bắt đầu và xong nghiên cứu có tiếng riêng (D22.09, D22.15).
+- Tất cả tự tổng hợp bằng `Client/tools/build-audio.mjs`. Chưa có người nghe duyệt.
+
+## 24/12/2026 · Rồng hiếm nhìn khác ngay
+
+- Rồng Sử thi trở lên có viền sáng quanh thân, Huyền thoại thêm vệt sáng dưới chân, Thần thoại thêm đốm sáng quanh ngực. Khung chân dung có ánh sáng lướt qua mỗi vài giây.
+- Trứng hiếm lọt ánh sáng ra trước khi nở. Từ Huyền thoại hiện tên bậc thật to, Thần thoại có vòng sáng và cảnh đẩy lại gần.
+- Chỉ để ngắm, không đổi sức mạnh hay cỡ thân. Máy yếu chỉ giữ viền sáng. Giảm chuyển động thì tắt đốm sáng và ánh lướt.
+- Thẻ trong màn Xây ghi thời gian xây, hoặc "Xong ngay" (S24).
+- Mức chất lượng vừa thôi vẽ bóng khi nhìn từ xa: đảo thử 40 rồng bớt từ 193 xuống 111 lượt vẽ ở tầm nhìn đó.
+
+## 24/12/2026 · Lịch sử hoàn trả
+
+- Hồ sơ thủ lĩnh có thêm tab **Lịch sử** (S26, D11.48): mỗi lần hủy xây, nâng cấp, nghiên cứu, đổi chuyên môn hoặc tiến hóa thì ghi đúng số tài nguyên được hoàn. Lọc theo loại việc, giữ 30 ngày và tối đa 50 dòng.
+- Cờ `DRAVIO_HISTORY`, mặc định tắt trên máy chủ thật. Bản lưu lên v38 chỉ khi có dòng nào đó.
+- Còn thiếu: bị cướp và mua kim cương, vì hai phần đó chưa có trong game.
+
+## 24/12/2026 · Đảo báo tin của đàn
+
+- Khi đang chơi mà rồng lớn lên, trứng nở, trứng lai xong hoặc tiến hóa xong thì đảo báo một dòng. Trước đây chỉ có bong bóng hoặc không có gì.
+- Rồng lớn sang tuổi mới thì vươn cỡ trong 0,6 giây (S32 §5). Giảm chuyển động thì đổi cỡ ngay.
+- Nhiều việc xong cùng lúc thì các dòng báo hiện lần lượt, không đè mất nhau.
+
+## 24/12/2026 · Đảo đông chạy nhẹ hơn
+
+- Đảo thử có 40 rồng, 12 công trình, 24 cây đá và 90 món trang trí: từ 437 xuống tối đa 138 lượt vẽ, từ khoảng 398.000 xuống tối đa 177.000 tam giác, ở mức chất lượng thấp. Tài liệu đặt mục tiêu 150 lượt và 150.000 tam giác (D21-Detail §7.3). Chưa đo số khung hình trên điện thoại thật.
+- Cây đá hoang, giàn giáo, trứng trong tổ và đồ của rồng đã tiến hóa được gộp lưới, có thêm các mức ít mặt cho lúc nhìn xa.
+- `Client/tests/scene_cost.tscn` đếm lại các số này trong CI và báo lỗi khi vượt.
+
+## 24/12/2026 · Đảo phản hồi rõ hơn
+
+- Thu hoạch thì biểu tượng bay từ công trình về đúng ô tài nguyên. Xây xong khi đang ở đảo thì có tia sáng, dòng báo và dấu ✓ trên mái tới khi mở thẻ (S20 §8).
+- Công trình đang mở thẻ có viền vàng dưới chân (S20 §5). Giảm chuyển động thì không có biểu tượng bay và tia sáng.
+- Dòng báo hiện lúc đang mở màn con không còn che thanh tài nguyên khi màn đó đóng.
+
+## 24/12/2026 · Tìm trong túi và những lời nhắc nhỏ
+
+- Túi đồ có từ tám loại trở lên thì có nút tìm theo tên (gõ không dấu vẫn ra) và xếp theo loại, số lượng hay mới (S52 §1).
+- Tab Kỹ năng ghi rõ kỹ năng bẩm sinh; thiếu sách thì chỉ chỗ kiếm và dẫn tới đó (S34 §4, §6).
+- Kết quả trận báo khi rồng lên cấp mở thêm ô kỹ năng. Hộp "Khi bạn vắng mặt" nói tên sự kiện vừa mở, mỗi sự kiện một lần (S76 §2).
+
+## 24/12/2026 · Tiến hóa bậc 2
+
+- Rồng đã có hình bậc 1 đi tiếp được lên bậc 2 của đúng nhánh đó, đủ 60 dạng (D08-Detail). Cần Nhà chính 10, rồng trưởng thành cấp 30 và một kỹ năng cấp 3; giá 12.000 thức ăn, 6.000 vàng, 200 pha lê, 12 giờ. Số lấy nguyên từ GameData, chỉ số cộng thêm vào phần của bậc 1.
+- Hình bậc 2 là hình tạm vẽ bằng mã: mào lớn hai màu, bờm gáy, chót đuôi lớn hơn. Tên tiếng Anh của 60 dạng là bản dịch của mình, chưa ai duyệt.
+- Cờ riêng `DRAVIO_EVOLUTION_E2`, mặc định tắt, cần cả `DRAVIO_EVOLUTION`. Bậc 3, EX và Primordial vẫn khóa.
+- Ở chữ 150%, thanh tài nguyên tự rút gọn số khi đủ sáu loại để nút Cài đặt không ra ngoài màn.
+
+## 24/12/2026 · Cỡ chữ 150%
+
+- Cài đặt có thêm cỡ chữ 150%. Ở cỡ này màn và hộp thoại nào cao hơn khung thì cuộn được, lưới bớt cột để tên không bị cắt.
+- Nút Cài đặt trên đảo không còn bị đẩy ra ngoài khi số dư dài.
+- Chưa có 200% như UX07 muốn: màn Đội hình và thẻ công trình còn vỡ ở cỡ đó.
+
+## 24/12/2026 · Hải đồ dễ đọc hơn
+
+- Bản đồ quần đảo có vòng 15 và 30 phút bay quanh bến, la bàn, thước, số từng chặng trên đường đang xem, vòng trữ lượng quanh mỏ và bộ lọc "Đoàn của tôi" (S72 §4, §9, §14).
+- Màn chuẩn bị đoàn có bảng chặng: tới đâu, qua biển hay đất, bao nhiêu ô, mất bao lâu; giờ tới và giờ về theo đồng hồ của người chơi.
+
+## 24/12/2026 · Trạng thái và phản ứng nguyên tố trong trận
+
+- Đòn trúng có thể để lại trạng thái theo nguyên tố: Bỏng, Tê, Ướt, Lạnh, Chói, Suy yếu; năm phản ứng như Điện giật và Đóng băng (D09-Detail §6). Cả hai phe đều theo cùng luật, số lấy nguyên từ GameData.
+- Trói, Nặng nề, Đẩy lùi và Bùn lầy chưa có, vì trong trận chưa ai di chuyển nên chúng sẽ không có tác dụng.
+- Màn Đội hình có nút Phản ứng nguyên tố; trận hiện chữ khi dính trạng thái; kết quả trận đếm phản ứng đã tạo. Cờ máy chủ `DRAVIO_STATUSES`, mặc định tắt; bản lưu không đổi.
+
+## 24/12/2026 · Tiến hóa, Học viện và Nhiệm vụ nói rõ hơn
+
+- Tab Tiến hóa ghi chỉ số trước → sau, trần cấp và trần thành thạo mới; rồng còn thấp cấp hoặc đang bận thì nút chính dẫn tới PvE hoặc gọi rồng về (S38 §4, §7).
+- Học viện ghi đúng số tài nguyên còn thiếu, từng khoản bớt thời gian; chạm một dòng Tổng hợp để tới nghiên cứu còn nâng được nó (S70 §4, §5).
+- Nhiệm vụ: mỗi tab ghi số quà đang chờ, việc đã nhận trong ngày hoặc tuần nằm cuối danh sách (S50 §2, §3).
+- `check-live` báo hỏng khi có lỗi kịch bản. Trước đó bài `--pve` dừng giữa chừng ở bước lịch sử trận mà vẫn báo OK.
+
+## 24/12/2026 · Thành thạo nguyên tố và đội cùng hệ
+
+- Rồng ra đòn trong trận thì quen tay hơn với nguyên tố của mình: thắng +10, thua +4. Mỗi bậc cộng 2% phần sát thương nguyên tố, tối đa bậc 6, tiến hóa mở thêm một bậc (D09-Detail §4). Bão đảo và phế tích cũng tính; đánh thử đội hình thì không.
+- Đội có 2, 3 hoặc từ 4 rồng cùng nguyên tố được +3%, +5%, +6% phần sát thương nguyên tố (§7). Màn Đội hình ghi rõ khi xếp đội.
+- Tab Di truyền có thanh bậc thành thạo. Cờ máy chủ `DRAVIO_MASTERY`, mặc định tắt; bản lưu v35 chỉ khi có rồng đã học.
+
+## 24/12/2026 · Nguồn chỉ số và xem trước khi đổi trang bị
+
+- Chạm thẻ chỉ số trong hồ sơ rồng để xem phần nào từ rồng, từ trang bị, từ phần cộng theo phần trăm (S32 §2.2).
+- Chọn một món trang bị thì thấy "Tấn công 84 → 94 ▲" trước khi mặc (S35 §3). Có phần cộng theo phần trăm thì ghi "≈" vì làm tròn; món có chỉ số phụ hoặc ngọc thì chưa xem trước được.
+- Máy chủ gửi thêm các phần này trong ảnh chụp đảo phiên bản 34, không ghi vào bản lưu.
+- Màn Ấp trứng: ô ấp còn khóa ghi rõ nghiên cứu nào mở nó và dẫn tới đó; kho trống có nút Tới PvE (S36 §3, §6).
+
+## 24/12/2026 · Chỉ số chiến đấu thật, giọng rồng, câu hỏi thường gặp
+
+- Hồ sơ rồng nay hiện máu, tấn công, phòng thủ, nhịp đánh, chí mạng và kháng (S32 §2.2). Trước đây máy chủ chưa từng gửi các số này cho rồng thật. Số do chính bộ tính trận đưa ra, nên khớp với lúc bắt đầu trận. Rồng non chưa ra trận nên không có số.
+- Cài đặt có thanh Giọng rồng riêng, nút − và + cho mỗi thanh âm lượng, thả tay là nghe thử (S55).
+- Hộp thư ghi số thư trên tab và nhãn "Mới" ở thư tới sau lần mở trước, ghi trên máy (S51 §3).
+- Mục Câu hỏi thường gặp trong Cài đặt, 11 câu, đọc được khi mất mạng (S55).
+- Chưa làm gửi báo lỗi: cần chỗ lưu trên máy chủ và quyết định giữ dữ liệu bao lâu.
+
+## 24/12/2026 · Tăng tốc nghiên cứu, lọc rồng khi lai
+
+- Vật phẩm tăng tốc 1, 5, 15, 60 phút dùng được cho cả nghiên cứu (D12.40, D19.28). Nút tia chớp nằm trong Học viện, dùng chung hộp với việc xây. Máy chủ chỉ trừ số vật phẩm còn cần; cấp đủ ngắn để Xong miễn phí thì không mời tăng tốc.
+- Màn Lai có nút Lọc theo hệ và họ rồng (S37 §2).
+- Thẻ công trình sản xuất ghi giờ đầy kho, thẻ Tổ rồng ghi số rồng và số trứng (S23 §4).
+- Công trình vừa mở khóa có nhãn "Mới" trong lần đầu mở cửa hàng, ghi trên máy (S24).
+- Sửa chữ: cấp nghiên cứu cuối đang chạy không còn ghi là "Đã xong".
+- Trứng đang ấp vẫn không tăng tốc được, vì tài liệu vật phẩm chỉ cho xây và nghiên cứu.
+
+## 24/12/2026 · Kết quả trận và hồ sơ rồng dễ đọc hơn
+
+- Kết quả trận có thanh ngang dưới số gây, nhận và hồi máu, cùng một thang đo; thanh XP chạy tới mức hiện tại. Phần thưởng hiện lần lượt, chạm một cái là hiện hết (S43 §3).
+- Thắng được trứng thì ghi trứng đã vào kho hay vào hộp thư vì kho đầy. Hết lượt thưởng lặp thì ghi bao lâu nữa làm mới.
+- Tab Kỹ năng: giữ một kỹ năng để so sánh với kỹ năng đang chọn, kéo ô sang ô để đổi chỗ, kéo ra danh sách để tháo; mỗi kỹ năng ghi rõ Chiến đấu hay Công việc (S34 §4–5). Game không gợi ý nên dùng cái nào.
+- Ba thanh sinh học trong hồ sơ có vạch ngưỡng và nói rõ hậu quả khi thấp (S32 §2.2).
+- Thư còn từ 3 ngày trở xuống có biểu tượng đồng hồ (S51 §3).
+- Sửa lỗi: rồng đang đi tới chào một bạn vừa rời đảo thì đứng lại, không còn báo lỗi.
+
+## 24/12/2026 · Thẻ công trình nói rõ nâng cấp được gì
+
+- Trên giá có dòng "Cấp n: ..." cho biết sản lượng, sức chứa, kho trứng, phần Kho bảo vệ hoặc thứ Nhà chính mở ra ở cấp kế. Sản lượng tính cả phần thêm đang có (S23 §6).
+- Thiếu tài nguyên thì thẻ ghi thiếu bao nhiêu, thay cho câu chung chung.
+- Màn Chế tạo có nút "Mặc cho rồng" khi còn món cùng loại chưa ai mặc; rồng mặc được đứng đầu danh sách (S28 §4).
+- Kho tinh thể chưa hiện tác dụng vì máy chủ chưa tính phần bảo vệ của nó.
+
+## 24/12/2026 · Thao tác trên đảo
+
+- Giữ công trình hoặc trang trí nửa giây để nhấc lên rồi kéo ngay. Vật đi theo ngón tay và đứng cao hơn ngón tay để không bị che; kéo tới mép màn thì đảo tự trôi theo (S24 §2.3).
+- Chỗ không đặt được có khung đỏ và lý do bằng chữ, nút Đặt khóa lại.
+- Chạm đúp vào đất để phóng to theo mức, kéo rồi nhả thì đảo trôi thêm một chút, hai vật chồng nhau thì chạm lần nữa để chọn vật phía sau (S20 §6).
+- Mở lại game thì đảo ở đúng góc nhìn lúc rời đi, lưu trên máy.
+
+## 24/12/2026 · Xem hồ sơ như người khác thấy
+
+- Hồ sơ thủ lĩnh có nút xem thẻ công khai (S26): ảnh với mỹ phẩm, tên, cấp, danh hiệu, thời đại và Nhà chính. Không có tài nguyên, rồng, nghiên cứu hay mã người chơi.
+- `ui/player_card.gd` để dùng lại cho thẻ người chơi khác (S84) khi có mạng nhiều người.
+
+## 24/12/2026 · Vẽ đường, đặt trang trí trong bản vẽ
+
+- Màn sửa bố cục có ba tab: Công trình, Đường, Trang trí. Vuốt trên đất để lát, vuốt bắt đầu trên đường để xóa; chọn một món rồi chạm đất để đặt, chạm món đã đặt để gỡ.
+- Bản vẽ chỉ dùng được số ô đường và món trang trí người chơi đang có, tính cả phần đang bày trên đảo. Màn hình ghi số còn lại, máy chủ kiểm lại.
+- Vẫn là lệnh `layout.edit` dưới cờ `DRAVIO_LAYOUTS`; phiên bản bản lưu không đổi.
+
+## 24/12/2026 · Sửa bố cục đang cất
+
+- Bố cục đảo chưa dùng tới nay sửa được: chạm công trình rồi chạm chỗ mới, hoặc nhích từng ô. Lưu ngay, miễn phí, không giới hạn; hòn đảo đang chơi không đổi cho tới khi bấm Dùng (D03-Detail §3).
+- Công trình xây sau khi lưu bản vẽ hiện thành danh sách để xếp chỗ.
+- Lệnh mới `layout.edit`, dưới cờ `DRAVIO_LAYOUTS`. Đường và trang trí bị đè rời khỏi bản vẽ, khi đổi sang thì nằm trong kho.
+
+## 24/12/2026 · Sách rồng có chuyện kể
+
+- Mỗi loài từng sở hữu hiện một dòng kể về nơi sống hay nết riêng, lấy từ `dragon_profiles.json`; bản tiếng Anh do ta dịch, chưa duyệt.
+- Thêm bộ lọc độ hiếm (S53 §2). Loài chưa gặp không khớp bộ lọc nào, để không lộ.
+
+## 24/12/2026 · Rồng yêu thích, hộp thư gọn, túi có chấm "Mới"
+
+- Hồ sơ rồng có nút ngôi sao. Rồng yêu thích có tab riêng trong đàn và không thả nhầm được: phải bỏ ngôi sao trước (D05). Máy chủ ghi nhớ, bản lưu v33 chỉ khi có ít nhất một ngôi sao.
+- Hộp thư có nút dọn các thư đã nhận quà; thư còn quà luôn được giữ.
+- Túi đồ đánh dấu "Mới" cho vật phẩm chưa xem lần nào, ghi trên máy theo từng tài khoản.
+
+## 24/12/2026 · Xếp đội dễ hơn
+
+- Màn chuẩn bị trận (S41): hàng rồng xếp con ra trận được lên trước, có bộ lọc theo nguyên tố và theo khắc chế.
+- Kéo ô sang ô để đổi chỗ, kéo ra hàng rồng để cho nghỉ. Ô có mũi tên khắc chế, và phần trăm sức khỏe khi chưa đầy.
+- Chạm rồng mờ thì thấy lý do; con đang giúp công trình có nút Gọi về ngay tại đó.
+- Nút Mục tiêu mở bảng bốn lựa chọn kèm giải thích, thay vì bấm để xoay vòng.
+- Còn thiếu: phản ứng nguyên tố (engine trận chưa áp dụng), thứ tự kỹ năng từng rồng.
+
+## 24/12/2026 · Túi đồ dẫn đường
+
+- Thẻ công trình đang xây có nút Tăng tốc: mở thẳng hộp dùng cho đúng việc đó, chọn sẵn món lớn nhất mà không phí (S23, S52 §4). Nút chỉ hiện khi trong túi có tăng tốc.
+- Mỗi nguồn kiếm trong Túi đồ có nút Đi tới: đúng màn PvE, đúng tab nhiệm vụ, công thức, thành tựu hoặc quà cuộn tuần. Nguồn chưa tới được thì chỉ ghi tên.
+- Nguyên liệu kể thêm những món làm ra được từ nó.
+
+## 24/12/2026 · Tương phản cao và chế độ mù màu
+
+- Cài đặt, tab Trợ năng có thêm hai công tắc (S55, UX07 §2). Tương phản cao: chữ phụ đậm như chữ chính, chữ trên thẻ đạt ít nhất 7:1, mọi nút, thẻ và công tắc có viền sẫm.
+- Chế độ mù màu: thanh no gạch chéo, năng lượng chấm tròn, sức khỏe kẻ dọc; ô đường sắp lát đổi từ xanh lá sang xanh dương để khác hẳn ô sắp gỡ màu đỏ.
+- Chưa có: hoa văn trong màn trận đấu.
+
+## 24/12/2026 · Màn Tiến trình
+
+- Tab nhiệm vụ Chính có thẻ mốc Nhà chính kế tiếp. Bấm vào thấy cấp đó cần bao nhiêu tài nguyên, bao lâu, còn thiếu gì, và mở ra những gì: công trình, đất, màn PvE, nghiên cứu, công thức, sức chứa đàn (S54). Hồ sơ thủ lĩnh cũng có lối vào.
+- Chỉ kể những phần máy chủ đang mở. Đang nâng thì màn hiện giờ còn lại.
+
+## 24/12/2026 · Hình tiến hóa trong Sách rồng
+
+- Sách rồng có tab Tiến hóa: 60 hình bậc một xếp theo từng loài đã gặp, hình chưa đạt thì mờ, kèm chỉ số sẽ tăng và cách đạt (S53 §3). Loài chưa gặp chỉ được đếm, không lộ tên.
+- Thả con rồng đã tiến hóa thì sách vẫn nhớ hình đó. Bản lưu chỉ lên v32 khi có hình không còn con nào mang.
+- Chưa có: quà lần đầu đạt một hình, và bậc hai trở lên.
+
+## 24/12/2026 · Tìm và lọc đàn rồng
+
+- Màn Rồng có nút kính lúp: tìm theo tên, loài hoặc nguyên tố (gõ không dấu cũng ra), xếp theo cấp, độ hiếm, mới nhất hoặc cần chăm trước, lọc theo nguyên tố, trạng thái và tuổi (S30). Lựa chọn giữ tới khi tắt game.
+- Hồ sơ rồng lật ‹ › theo đúng thứ tự đang xem. Thẻ rồng báo một việc đáng chú ý nhất: đói, kiệt sức, đang tiến hóa, đi xa hoặc bận.
+- Đàn đông chỉ dựng 50 thẻ mỗi lượt, bấm để xem thêm.
+- Chưa có: rồng yêu thích, vì máy chủ chưa lưu dấu này.
+
+## 24/12/2026 · Cài đặt hiệu năng và giấy phép
+
+- Cài đặt chia thành năm tab: Âm thanh, Hiển thị, Trợ năng, Ngôn ngữ, Hỗ trợ (S55).
+- Tab Hiển thị có thêm chất lượng hình (Tự động, Thấp, Trung, Cao), 30 hoặc 60 khung mỗi giây, Tiết kiệm pin và Tự điều chỉnh hiệu năng. "Tự động" chọn theo bộ nhớ máy. Điện thoại mặc định 30 khung, máy tính 60.
+- Khi cảnh 3D vẽ chậm, game hạ độ phân giải của cảnh từng bậc 100, 90, 85, 75%, mỗi bậc cách nhau ít nhất 10 giây, và thử nét lại khi máy đã ổn. Chữ và nút luôn nét. Godot không đọc được nhiệt độ máy nên game dựa vào số khung thật.
+- Tab Hỗ trợ có mã người chơi để sao chép và trang giấy phép của Godot, thư viện đi kèm và hai phông chữ. Bản Android giờ mang theo giấy phép phông chữ.
+- Chưa có: thông báo đẩy, tương phản cao, chế độ mù màu, gửi báo lỗi. Điều khoản và quyền riêng tư chưa đưa vào vì bản nháp còn nhắc tới nút xóa tài khoản mà game chưa có.
+
+## 24/12/2026 · Bố cục đảo
+
+- Lưu tới năm cách xếp cho cùng một hòn đảo rồi đổi qua lại, miễn phí, mỗi ngày đổi một lần (D03.21–26). Ô 1 và 2 có sẵn, ô 3, 4, 5 mở ở Nhà chính 10, 18 và 25. Vào từ nút "Bố cục đảo" ở màn Xây.
+- Bố cục đang dùng chính là hòn đảo: di chuyển công trình là sửa bố cục đó. Đổi sang ô khác thì cách xếp cũ được giữ lại. Việc đang xây vẫn chạy, không mất hay thêm món nào.
+- Công trình xây sau khi lưu, hoặc vướng đá và cây mới mọc, tự đứng vào chỗ trống gần nhất. Tài liệu ghi là không cho áp dụng khi thiếu công trình; làm vậy thì bố cục cũ thành vô dụng sau mỗi lần xây, nên máy chủ tự xếp. Đường và trang trí vướng chỗ thì về kho.
+- Chưa có chế độ sửa bản nháp của ô không dùng: muốn sửa thì đổi sang ô đó, hoặc xếp đảo rồi lưu đè.
+- Cờ `DRAVIO_LAYOUTS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu lên v31.
+- Màn Xây không còn tràn ra ngoài khi có công trình cần ba loại tài nguyên.
+
+## 24/12/2026 · Di tích bốn cấp và quà khám phá
+
+- Di tích Cổng Lam có thêm cấp II, III và IV, mở bằng ba nghiên cứu "Tiếp cận di tích II", "Di tích III", "Di tích IV" (37/52 nút giờ dùng được). Đội địch lấy từ ải 15, 17 và 19. Thắng mỗi cấp lần đầu được 1.400, 1.900 và 2.700 vàng, trả một lần lúc trận xong; sau đó là trận tập. Thua không mất gì.
+- Mức vàng do Duy Anh chọn, ghi ở `Backend/Shared/tools/ruin-tiers.json` vì thư mục GameData đang đóng băng cho P1.
+- Rồng tới một nơi đặc biệt lần đầu thì đảo nhận quà ngay lúc tới: Đảo Đá Trắng 200 vàng, Di tích Cổng Lam 1.000 vàng, Đài Quan Sát Cổ 5 kim cương. Số này có sẵn trong `world_pois.json`, trước đây máy chủ chưa trả. Nơi đã tới từ trước không được trả bù.
+- Vẫn sau cờ `DRAVIO_EXPEDITIONS` và `DRAVIO_RESEARCH`. Bản lưu lên v30.
+
+## 24/12/2026 · Ngày lễ và tuần mừng bạn trở lại
+
+- Sáu dịp lễ chạy song song với sự kiện tuần: Năm Mới, Tết, Rồng Đôi (14/2), Trung Thu, Đêm Hội Ma Rồng, Giáng Sinh. Chơi đủ một nửa số ngày của dịp lễ thì nhận một huy hiệu cùng một khung ảnh hoặc trang phục. Trong dịp lễ, Nhà chính bày một món trang trí ở góc trước.
+- Vắng từ 30 ngày trở lên rồi quay lại thì có tuần Mừng bạn trở lại: mốc 1, 3 và 5 ngày cho một huy hiệu và hai món theo mùa đã lỡ. Cách nhau ít nhất 90 ngày. Không bù tài nguyên, không mời mua, không thông báo kéo về.
+- Cùng cờ `DRAVIO_FESTIVALS`. Bản lưu lên v29.
+- Thủ lĩnh có trang phục: Áo Dài Tết, Áo Choàng Phù Thủy (Halloween), Mũ Ông Già Tuyết (Giáng Sinh), Khăn Xuân và Khăn Len ở Hội Chợ của mùa Xuân Rồng và Đông Cực Quang. Mặc vào thì ảnh thủ lĩnh ở mọi màn đều đổi. Lớp vẽ sinh từ `generate-icons.mjs`.
+- Bảng âm lịch trong GameData mới có Tết 2027–2028 và Trung Thu 2027–2029; năm khác thì hai dịp này không mở cho tới khi thêm ngày. Sinh nhật game chờ ngày ra mắt.
+
+## 24/12/2026 · Sự kiện tuần và bộ trưng bày
+
+- Bốn sự kiện nối nhau, mỗi cái một tuần từ thứ Hai (giờ UTC): Lễ hội Kiến Thiết, Mùa Sinh Sôi, Thử Thách Họ Rồng, Hội Chợ Mùa. Mỗi năm có 13 mùa; bốn mùa có lễ hội quay lại thì Hội Chợ đổi tên và huy hiệu, ví dụ Hội Đông.
+- Mỗi ngày có làm một việc hợp lệ là ngày đó được tính, làm nhiều không thêm. Đủ 2, 4 và 5 ngày nhận một món. Quà chỉ là huy hiệu, khung ảnh và nền hồ sơ; không có tài nguyên, không làm rồng mạnh hơn. Quà đạt mà chưa nhận tự vào bộ trưng bày khi sang tuần.
+- Màn Sự kiện có danh sách, bảy ngày trong tuần, ba mốc quà và lịch 4 tuần. Hồ sơ thủ lĩnh có tab Trưng bày để đeo và cất.
+- `LIVEOPS_28D_V1` còn là đề xuất nên nằm sau cờ `DRAVIO_FESTIVALS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu lên v27 chỉ khi đã có sự kiện chạy.
+- "Mảnh bộ miễn phí" trong tài liệu chưa có tên hay hình, nên tạm làm thành khung và nền theo mùa.
+- Sửa: nút nhận quà cuộn có thể bị mờ khi còn món khác để nhận.
+
+## 24/12/2026 · Xúc tác tăng trưởng dùng được
+
+- Xúc tác tăng trưởng (`ITM_087`) nhận mỗi tuần từ trước nhưng máy chủ chưa có chỗ dùng. Giờ mỗi cái rút tối đa 30 phút, cả giai đoạn tuổi rút tối đa 25%, tổng mọi cách tối đa 50% (D06.29, `biology_rules.growth`). Dùng vô ích thì máy chủ từ chối, không trừ vật phẩm.
+- Dùng từ Túi đồ (chọn rồng đang lớn) hoặc ngay trong hồ sơ rồng. Hồ sơ rồng non và thiếu niên ghi còn bao lâu thì sang tuổi kế tiếp.
+- Thuộc P1 nên không cần cờ. Bản lưu lên v26 chỉ khi có rồng đang lớn đã dùng xúc tác; ảnh gửi cho client lên v26 khi có rồng đang lớn.
+- Thư có quà ghi "Tự nhập kho sau N ngày" thay cho "Còn N ngày".
+
+## 24/12/2026 · Hai quà tuần thêm
+
+- Tab Tuần có thêm hai mốc theo D20-Detail §4: đủ 3 ngày hoàn thành nhận 8 Đá cường hóa (`WEEKLY_ENHANCE`), thắng 3 trận PvE có thưởng nhận 3 Sách kỹ năng (`WEEKLY_PVE_BOOKS`).
+- Hai bảng này còn đánh dấu `proposal` trong GameData nên nằm sau cờ riêng `DRAVIO_WEEKLY`, mặc định tắt, `play-local.mjs` bật sẵn. Ảnh gửi cho client lên v25, bản lưu không đổi.
+- Thưởng ngày và tuần đã làm xong mà quên nhận được gửi vào hộp thư khi sang kỳ mới, giữ 14 ngày (`completed_unclaimed_to_inbox`, cùng cờ). Đủ việc cho rương thì rương cũng gửi kèm và ngày đó tính là hoàn thành.
+- Sửa: thư có quà quá hạn trước đây biến mất cùng quà. Giờ quà tự vào kho, thư chỉ có chữ thì xóa, và hộp thư giữ tối đa 100 thư, theo D11-Detail §6.1. Áp dụng cho cả P1, không cần cờ.
+- Sửa: túi ghi Đá cường hóa có ở "Nhiệm vụ tuần" trong khi chưa nhiệm vụ nào phát. Giờ chỉ ghi khi máy chủ có mở.
+- Chưa làm: Ấn cổ theo họ rồng, vì chỉ dùng cho tiến hóa EX còn khóa.
+
+## 24/12/2026 · Cuộn thám hiểm
+
+- Tám kỹ năng P2 cho đoàn thám hiểm: thu thập nhanh thức ăn, tinh thể, đá, vàng; chở thêm gỗ, đá hoặc mọi loại; bay về nhanh. Số liệu và điều kiện theo `skills.json` và `skill_effect_specs.json`, cộng với nghiên cứu tối đa +30% (`tech_bonus_cap`).
+- Mỗi kỹ năng chỉ tính cho phần của con rồng có nó. Bay về nhanh lấy con giỏi nhất đoàn, không cộng dồn. Đoàn bị gọi về giữa đường cũng được bay về nhanh.
+- Màn mới "Cuộn kỹ năng": nhận quà một lần của màn đã thắng, và mỗi tuần chọn 1 cuộn sau 5 trận PvE có thưởng (`WEEKLY_SCROLL_CHOICE`). Mở từ Việc cần làm và tab Kỹ năng của rồng.
+- Màn gửi đoàn ghi kỹ năng nào đang giúp chuyến đi.
+- Sửa: chi tiết cuộn trong túi ghi nguồn "Nhiệm vụ tuần" dù không nhiệm vụ nào phát cuộn. Giờ chỉ hiện nguồn máy chủ có thật.
+- Cờ riêng `DRAVIO_SCROLLS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu không đổi; ảnh gửi cho client lên v24.
+
+## 24/12/2026 · Trang bị bậc cao
+
+- 30 công thức mới từ Ít gặp tới Sử thi, giá và điều kiện theo `recipes.json`. Mỗi món có 1–3 chỉ số phụ do máy chủ tung một lần; màn Chế tạo ghi rõ các chỉ số có thể ra và tỷ lệ từng mức.
+- Ba món cùng ô, cùng độ hiếm ghép thành một món bậc trên, tới Nguyên thủy. Món chính giữ mã, chỉ số phụ và mức cường hóa cao nhất; ngọc về túi. Không tốn vàng, vì giá trong GCD 1.9 mới là đề xuất.
+- Ngọc công, thủ, sinh lực khảm vào món từ Hiếm trở lên, tháo miễn phí. Số ô có tác dụng còn theo độ hiếm của rồng (D05-Detail §2).
+- Nguồn: quà chế tạo tuần (xong hết việc ngày 3 ngày) và bản vẽ một lần (Nhà chính 5, thắng 5 màn PvE; dùng từ Nhà chính 10).
+- Chỉ số phụ có tác dụng thật trong trận, khi giúp việc và khi hồi năng lượng. Riêng Tốc độ ghi rõ chưa có tác dụng. Chính xác chỉ giúp khi đối thủ biết né.
+- Cờ riêng `DRAVIO_FORGE`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu lên v23 khi đảo có món bậc cao. `--island-p1` nay tắt đủ mọi tính năng sau P1.
+- Chưa làm: phân rã trang bị (chờ quyết định).
+
+## 24/12/2026 · Bùa có tác dụng thật
+
+- Sửa lỗi: bùa Sản lượng và bùa Tốc độ xây chế tạo được nhưng không làm gì. Giờ rồng đeo bùa giúp công trình hoặc giúp thợ thì được cộng đúng chỉ số của bùa, vẫn trong trần +50% sản xuất và +30% xây (D24.07, D24.15).
+- Đeo hoặc tháo lúc rồng đang làm thì sản lượng đổi ngay.
+- Hồ sơ rồng và màn Chế tạo nói bùa dùng để làm gì. Bùa Tốc độ ghi rõ hiện chưa có tác dụng, vì trận đấu chưa mô phỏng di chuyển.
+
+## 24/12/2026 · Cuối tuần nghiên cứu
+
+- Thứ Bảy và Chủ nhật đầu mỗi tháng (giờ UTC), nghiên cứu bắt đầu lúc này xong nhanh hơn 20%. Số lấy từ `event_catalog.json`, cộng cùng các khoản giảm khác và vẫn chặn ở 70% (D12.38, D20.35).
+- Việc đang chạy giữ nguyên giờ. Việc đặt trước mà tới lượt trong cuối tuần thì cũng được giảm, kể cả khi người chơi đang vắng.
+- Nút Sự kiện chỉ hiện trên đảo khi đang diễn ra. Lần đầu mở đảo trong cuối tuần có lời báo, chỉ một lần. Học viện có nhãn thời gian còn lại.
+- Cờ riêng `DRAVIO_EVENTS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu không đổi phiên bản.
+- Mới có một sự kiện nên dùng hộp nhỏ; danh sách hai cột của S76 làm khi có sự kiện thứ hai.
+- Chữ cỡ 130% trên màn hẹp: nút Cài đặt không còn bị đẩy ra ngoài và tên công trình trong hàng chờ không bị cắt.
+
+## 24/12/2026 · Đường nhập rồng 3D từ Blender
+
+- Thả `DRG_xxx.glb` vào `Client/art/dragons/` là thành model trong game, có kiểm hướng, xương, số tam giác và cỡ ảnh. Tệp lỗi không ghi đè model đang dùng.
+- Xuất được sáu khung xương mẫu để họa sĩ bắt đầu. Hướng dẫn ở [Nhập rồng 3D](Docs/NHAP-RONG-3D.md).
+- Đã thử với một Rồng Mộc thử nghiệm xuất từ Blender, trên đảo và trong trận. Model trong game chưa đổi, vì chưa có tệp của họa sĩ.
+
+## 24/12/2026 · Trứng, vật phẩm và trang bị có hình riêng
+
+- 30 trứng theo màu và hoa văn của từng loài: chấm, vòng, sọc, vảy, trơn. Nhìn vỏ là đoán được loài sắp nở.
+- Mỗi vật phẩm một hình. Đồng hồ tăng tốc tô phần mặt theo thời gian rút ngắn; cuộn kỹ năng có dấu tấn công, phòng thủ, hồi phục, khống chế hoặc việc đảo.
+- 10 món trang bị khác nhau theo chất liệu thay vì chung ba hình.
+- Sinh bằng `node Client/tools/generate-icons.mjs --write`; thêm vật phẩm mới mà chưa vẽ thì công cụ báo lỗi.
+
+## 24/12/2026 · Rồng có cử chỉ riêng
+
+- Người nhà gặp nhau thì bước sát lại cụng mũi. Bạn chưa thân hoặc cao thấp quá chênh thì cúi chào. Con nhút nhát quay mặt đi.
+- Rượt nhau xong thì con đuổi rình rồi vồ, con chạy nhảy né sang bên, rồi cả hai cùng mừng.
+- Ngủ cạnh nhau thì tựa vào nhau. Ngáp trước khi ngủ, vươn vai khi dậy. Con kiệt sức lê bước chậm.
+- Con lười hay nằm ườn và đêm đến thì ngắm trời, con hiếu động đứng không yên. Đang đói mà chạm vào trong hồ sơ thì nó đòi ăn. Tiến hóa xong thì khoe hình mới.
+- Số liệu cử chỉ đọc thẳng từ `animation_keyframes.json` (AN11, AN12). Bộ rồng này chưa có xương hàm nên ngáp vẫn ngậm miệng.
+- Dáng ngủ nằm sát đất, và hết quầng đen quanh mắt lúc rồng nhắm mắt.
+
+## 24/12/2026 · 30 loài rồng, mỗi loài một dáng
+
+- Nặn lại cả 30 loài theo hồ sơ tạo hình: màu đúng `dragon_profiles.json`, mắt có màu riêng, miệng ngậm cười, không còn thè lưỡi.
+- Mỗi loài có nét riêng ở đầu, lưng và đuôi: bờm rêu, mũ nấm trùm trán, gạc gỗ và râu rễ, cánh mây, sừng tia chớp, miệng núi lửa, tầng sa thạch, râu rồng sông, vành trăng, mang bạnh, vòng lông mặt trời, sừng san hô, bờm sóng, đôi ngà, cần đèn.
+- Trong mỗi họ không còn hai loài chung kiểu đầu hoặc đuôi; có bài kiểm tra giữ điều này.
+- Sửa ảnh nhỏ của con rồng đầu tiên bị trống ngay sau khi vào đảo.
+
+## 24/12/2026 · Gia đình rồng quấn quýt nhau
+
+- Rồng con đi theo sau bố mẹ khi cả hai đang rảnh, cả nhà đi theo bước con nhỏ nhất. Con ở xa thì tự chạy về bên bố mẹ.
+- Bố mẹ, con, anh chị em và bạn đời nằm ngủ cạnh nhau.
+- Hai con cùng lứa đang rảnh thỉnh thoảng rượt đuổi rồi cùng nhảy mừng. Khi sang chào, rồng chọn phía còn trống nên bớt chồng lên nhau.
+- Mỗi con có tính cách riêng, nhận từ bố mẹ: điềm tĩnh, vừa phải hoặc hiếu động; nhút nhát, vừa phải hoặc thân thiện. Con hiếu động đi nhanh, ít nằm; con nhút nhát ít sang chào và lảng đi khi gặp bạn lạ. Xem ở hồ sơ rồng, thẻ Gen.
+- Chỉ để nhìn, không đổi chỉ số hay công việc.
+
+## 24/12/2026 · Ảnh nhỏ đúng hình từng con rồng
+
+- Danh sách rồng, lai tạo, giúp việc, đội hình PvE, thám hiểm, cây gia đình và lúc nở dùng ảnh chụp từ chính con rồng ấy: đúng tuổi, hình tiến hóa và gen đã biết. Hai con cùng loài khác gen giờ phân biệt được bằng mắt.
+- Sách rồng, lịch sử trận và rồng đã thả vẫn dùng ảnh chung của loài.
+- Chụp sẵn 20 con sau khi vào đảo, mỗi lần một con, giữ tối đa 100 ảnh. Đang chờ chụp thì hiện ảnh loài.
+
+## 24/12/2026 · Rồng có việc để làm trên đảo
+
+- Rồng đang giúp sản xuất, giúp xây hay chăm Tâm đảo thì đi tới công trình ấy và làm việc ở đó. Kho đầy thì đứng chờ. Gọi về thì đi bộ về quanh tổ.
+- Rồng rảnh đi dạo xa hơn, vòng qua nhà cửa, cây cối, trang trí và thích đi trên đường đã lát. Thỉnh thoảng nằm nghỉ, nhảy chơi, hoặc sang chào một con đang rảnh.
+- Rồng mệt, đói lả hoặc đang tiến hóa thì nằm ngủ. Ban đêm theo giờ máy chủ, con còn dưới 60 năng lượng cũng ngủ.
+- Thêm hai chuyển động ngủ và làm việc cho cả sáu bộ xương; rồng biết chớp mắt và nhắm mắt.
+- Chỉ để nhìn (AN03): máy chủ, chỉ số và tốc độ hồi không đổi. Giảm chuyển động thì rồng hiện thẳng ở đúng chỗ, không đi.
+
+## 24/12/2026 · Gen ngoại hình hiện trên thân rồng
+
+- Mười gen ngoại hình trước đây chỉ là chữ, nay vẽ thẳng lên rồng ở đảo, hồ sơ và trận đấu: màu da, màu bụng, màu mắt, hoa văn sườn, hoa văn cổ và đuôi, vảy nổi, vảy viền màu, sừng dài hơn, chót đuôi to hơn, ánh sáng nhẹ lúc thong thả. Hai bảng màu cùng hiện thì rồng có yên màu dọc lưng và khoang ngang bụng.
+- Rồng con hiện ngay từ lúc nở vì ngoại hình biểu hiện lộ sẵn; rồng gốc thì phân tích xong gen nào, gen ấy hiện ra. Gen chưa biết và gen thường giữ hình gốc của loài.
+- Số liệu lấy từ `species_phenotypes.json`. Chỉ để nhìn: thân, chỉ số và chỗ chạm không đổi.
+- Chưa làm: ảnh chân dung 2D trong danh sách vẫn là ảnh chung của loài. Chưa đo khung hình trên điện thoại thật.
+
+## 24/12/2026 · Nhận thưởng thành tựu, đeo danh hiệu
+
+- Màn Thủ lĩnh: bậc thành tựu đã đạt thì nhận được EXP thủ lĩnh và vật phẩm đúng số trong GameData, mỗi bậc một lần, tính cả việc làm từ trước. Một chạm nhận hết các bậc đang chờ của một chuỗi.
+- Mỗi bậc cho một danh hiệu, giữ vĩnh viễn. Tab Danh hiệu để chọn một cái đeo dưới tên hoặc cất đi. Danh hiệu không cho chỉ số.
+- Việc cần làm nhắc khi có bậc chờ nhận. Chuỗi Nhà tiến hóa hiện khi máy chủ mở tiến hóa.
+- Cờ riêng `DRAVIO_ACHIEVEMENTS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu không đổi phiên bản.
+- Chưa làm: ba thành tựu lẻ (đột biến, thắng trùm không mất rồng, đủ một họ) vì máy chủ chưa đếm; Đá hoàn nguyên nhận ở bậc 10 chưa dùng được vì chưa có hoàn nguyên tiến hóa.
+
+## 24/12/2026 · Dự báo gen khi lai, bộ gen đầy đủ
+
+- Nghiên cứu "Dự báo gen nâng cao" có tác dụng: chọn đủ đôi thì màn Lai tạo hiện khoảng tiềm năng mà khoảng 8 trên 10 rồng con rơi vào, và tỉ lệ từng kiểu ngoại hình. Chỉ tính từ gen người chơi đã biết (D07.42); gen chưa đủ thông tin thì nói rõ là chưa đủ.
+- Nghiên cứu "Phân tích di truyền hoàn chỉnh" có tác dụng: rồng trưởng thành lộ hết bộ gen, kể cả gen ẩn. Tổng cộng 34 trên 52 nghiên cứu.
+- Màn Lai tạo: đủ đôi rồi thì danh sách rồng (không chạm được nữa) nhường chỗ cho gen của đôi đó, không phải cuộn cột hẹp bên phải. Chạm vào bố hoặc mẹ để đổi.
+
+## 24/12/2026 · Hàng chờ tiến hóa, phân tích tiềm năng
+
+- Một rồng đang tiến hóa thì rồng khác xếp hàng được: trả đủ giá lúc xếp, tới lượt tự bắt đầu kể cả lúc vắng mặt, bỏ khỏi hàng nhận lại đủ (D08-Detail §7). Hàng có 1 chỗ, hai nghiên cứu Hàng chờ tiến hóa thêm mỗi cái 1 chỗ. Rồng đang bận thì nhường lượt cho rồng sau. Rồng xong mà chưa nhận hình thì đứng riêng, không chặn hàng.
+- Nghiên cứu "Phân tích tiềm năng" có tác dụng: rồng trưởng thành lộ hết tám tiềm năng, không cần phân tích từng gen. Tổng cộng 32 trên 52 nghiên cứu.
+- Bản lưu lên phiên bản 20 khi hàng có rồng. "Xuyên kháng" vẫn khóa vì nghiên cứu đứng trước nó chưa có thiết kế tác dụng.
+
+## 24/12/2026 · Nhìn cả quần đảo
+
+- Bản đồ quần đảo có nút "Toàn vùng" (hoặc chụm hai ngón) để thấy cả 24 điểm trong một khung; chạm chỗ nào thì phóng tới chỗ đó và chọn luôn điểm gần nhất.
+- Khi nhìn toàn vùng có nút lọc theo tài nguyên và nơi có quái canh; điểm khác mờ đi. Chỉ có nút cho những loại đã khám phá, để không lộ trước.
+
+## 24/12/2026 · Xếp hàng công trình mới
+
+- Hết thợ vẫn chọn được công trình mới và chỗ đặt: nút trong danh sách đổi thành "Xếp hàng". Chỗ đất và tài nguyên được giữ sẵn, trên đảo hiện khung giàn giáo ghi "Đang chờ". Thợ rảnh thì tự xây, kể cả lúc vắng mặt. Bỏ khỏi hàng thì trả lại đất và đủ tài nguyên.
+- Dùng chung số chỗ và cờ `DRAVIO_RESEARCH` với hàng chờ nâng cấp. Bản lưu không đổi phiên bản.
+
+## 24/12/2026 · Khoảng tiềm năng từ lúc nở
+
+- Rồng lai vừa nở đã cho thấy khoảng của từng tiềm năng, ví dụ "Tấn công: 4–8" (D07-Detail §7), thay cho dấu ?. Lớn lên hoặc phân tích gen thì hiện đúng số. Máy chủ rút khoảng một lần rồi giữ nguyên, nên xem nhiều lần cũng không đoán thêm được. Màn lai tạo và điều kiện tiến hóa cũng dùng khoảng này.
+
+## 24/12/2026 · Chọn trang bị dễ hơn
+
+- Chọn một món trong tab Trang bị thì thấy ngay hơn hay kém món đang mặc bao nhiêu. Danh sách trong túi xếp một cột nên đọc được đủ tên và chỉ số. Ô chưa có món nào thì có nút "Tới PvE" để đi kiếm.
+
+## 24/12/2026 · Tiến hóa bậc một
+
+- Hồ sơ rồng có thêm tab **Tiến hóa** (S38): hai nhánh Chiến đấu và Hộ vệ cho mỗi loài, xem trước hình, điều kiện đạt hay chưa, chỉ số và trần cấp tăng thêm. Bậc này cần Nhà chính 5, rồng cấp 15 từ tuổi thiếu niên và tiềm năng đủ mức; giá 1.500 thức ăn và 1.000 vàng, bốn giờ, theo đúng GameData.
+- Mỗi lần một rồng, không tăng tốc được. Trong lúc đổi hình rồng nghỉ tại chỗ và không đói thêm. Dừng giữa chừng nhận lại một nửa và không mất lượt. Cấp, EXP, kỹ năng và kích thước giữ nguyên.
+- Chủ dự án đã duyệt làm bậc một với **hình tạm**: rồng ngả màu theo bảng màu của nhánh, thêm mào và chót đuôi, viết gọn trong `Client/scripts/world/evolved_look.gd` để thay khi có model thật. Ảnh chân dung nhỏ trong danh sách vẫn là hình loài gốc.
+- Chưa làm: bậc 2 trở lên, đổi nhánh, hoàn nguyên, thêm lượt, thành tựu tiến hóa. Tốc độ tăng theo nhánh chưa tính vì trận đánh chưa dùng tốc độ, nên màn hình cũng không hứa.
+- Cờ riêng `DRAVIO_EVOLUTION`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Tắt cờ thì rồng đang đổi hình vẫn xong và hình đã có vẫn giữ. Bản lưu lên phiên bản 19 khi có rồng đã hoặc đang tiến hóa.
+
+## 24/12/2026 · Hành trình đảo, tách các nút biểu tượng
+
+- Cốt truyện của đảo vào game: 5 chương, 25 nhiệm vụ và lời thoại đã viết sẵn trong GameData (S27). Mở từ tab **Hành trình** của màn Nhiệm vụ. Việc làm trước khi nhận nhiệm vụ vẫn được tính, chương chưa tới chỉ gợi ý cấp Nhà chính chứ không khóa, và cốt truyện không phải điều kiện nâng Nhà chính.
+- Nhận thưởng xong thì nhân vật nói lời kết, rồi Rồng Mộc nói một câu chỉ thủ lĩnh nghe được, sau đó mới sang nhiệm vụ kế. Chạm lại nhiệm vụ đã nhận để nghe lại.
+- Năm chân dung nhân vật vẽ bằng nét trong `Client/assets/npc`, theo khóa nhận diện của AI-ART-GUIDE §5.1; hình tạm cho tới khi có hình chính thức. Bản tiếng Anh của lời thoại chưa được người bản ngữ duyệt.
+- Cờ riêng `DRAVIO_STORY`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Tắt cờ thì ẩn tab và không nhận thêm thưởng; bản lưu không đổi phiên bản.
+- Biểu tượng thu hoạch trên đảo có nền tròn, nhỏ lại khi nhìn xa và tự tách nhau thay vì chồng lên nhau. Chạm thẳng vào biểu tượng là thu hoạch. Cột nút bên phải thẳng một trục và thoáng hơn, hình trong nút tròn không còn chạm viền. Nút **Về bến** trên hải đồ chỉ hiện khi đã rời xa bến.
+
+## 24/12/2026 · Khám phá xa hơn
+
+- Hai nút nhánh Khám phá có tác dụng. **Thăm dò địa hình** mở khai thác các mỏ từ bậc 4 (Nhà chính 10 trở lên, theo `requires_tech` của GameData), gồm mỏ tinh thể với tốc độ khai thác bằng 1/24 (D11-Detail §4.3). **Tốc độ hành trình** giúp đoàn bay nhanh hơn 5/10/15%.
+- Thiết kế chỉ ghi "tầm quét +1/2/3 ô". Cách làm: đoàn tới nơi thì các mỏ quanh đó trong vòng 2/3/4 ô cũng vào bản đồ, không phải cử rồng dò từng mỏ. Mỏ còn khóa theo Nhà chính thì chưa hiện.
+- **Thao luyện đội hình** thêm nút **Đánh thử** ở màn chuẩn bị đội: máy chủ đánh 20 trận với đúng đội và chiến thuật đang chọn rồi báo thắng mấy trận. Không thưởng, không tính lượt, không mất gì.
+
+## 24/12/2026 · Tiềm năng di truyền và phân tích gen
+
+- Rồng con lai ra có tám tiềm năng riêng từ 0 tới 10, quanh mức trung bình của bố mẹ và không vượt ngân sách của độ hiếm (D07-Detail §2, §3.2). Sinh lực, tấn công, phòng thủ đổi chỉ số khi đánh; xây, sản xuất, khai thác, sức tải đổi số sao khi làm việc và thám hiểm. Tốc độ đã di truyền nhưng trận đánh chưa dùng tới. Rồng không phải rồng lai, và mọi rồng có từ trước, vẫn theo số của loài.
+- Tab Di truyền chia tiềm năng thành Chiến đấu và Công việc. Rồng trưởng thành tự lộ bốn tiềm năng chiến đấu; phần còn lại hiện dấu ? cho tới khi phân tích gen. Màn lai tạo đặt cạnh nhau tiềm năng đã biết của bố và mẹ.
+- Nghiên cứu **Phân tích gen cơ bản** mở việc phân tích một gen chưa biết (200 thức ăn nhân hệ số thời đại, 10 phút). **Phân tích phả hệ nâng cao** xem được gen ẩn của ngoại hình (gấp đôi). Mỗi rồng phân tích một gen một lúc, rồng vẫn làm việc khác bình thường.
+- Cờ riêng `DRAVIO_GENETICS`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Bản lưu lên phiên bản 17 khi có rồng hoặc trứng mang tiềm năng riêng.
+
+## 24/12/2026 · Trang trí đảo
+
+- Cửa sổ Xây có thêm tab **Trang trí**: 30 món gồm hoa, cây, đèn, tượng, cờ và đá cảnh của năm bộ Mộc, Sông, Núi, Gió, Sương (D03.27–29). Giá 50 tới 250 vàng, mỗi bộ mở theo Nhà chính cấp 1 tới 5. Chỉ để ngắm, không cộng chỉ số và không giới hạn số lượng.
+- Đặt xong có thể đặt tiếp ngay ở ô kế bên. Chạm vào một món để dời hoặc cất vào kho; món đã cất đặt lại không tốn vàng.
+- Có cờ riêng `DRAVIO_DECORATIONS`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Tắt cờ thì không mua thêm được nhưng món đã có vẫn dời, cất và đặt lại được. Đây chưa phải Shop của D19: Shop vẫn chờ duyệt.
+- Bản lưu lên phiên bản 16 khi đảo đã có món trang trí.
+
+## 24/12/2026 · Rồng dạy kỹ năng, kỹ năng lao động có tác dụng
+
+- Rồng biết một kỹ năng từ cấp 3 dạy được cho rồng cùng họ, giá 300 vàng nhân hệ số thời đại (D10-Detail §2). Rồng dạy không mất gì, rồng học bắt đầu từ cấp 1 và chưa trang bị. Cả hai phải đang rảnh. Tab Kỹ năng liệt kê luôn những gì học được từ rồng khác, cạnh các cuộn trong túi.
+- Cần mẫn, Tay thợ và Thợ khéo giờ có tác dụng khi đang trang bị: cộng vào phần rồng giúp sản xuất (trần +50%) và giúp xây (trần +30%). Thợ khéo không giúp xây mới.
+
+## 24/12/2026 · Tạm dừng công trình
+
+- Bấm − khi chỉ còn một thợ thì công trình tạm dừng và giữ nguyên tiến độ (D04.19). Thợ rảnh làm việc khác, hoặc tự nhận cấp đang xếp hàng. Bấm **Làm tiếp** ở thẻ công trình hay ở Hàng chờ xây để đi tiếp từ chỗ dừng.
+- Trong lúc tạm dừng, rồng giúp xây về nghỉ, không dùng được vật phẩm tăng tốc và xong miễn phí. Vẫn hủy được như thường.
+- Bản lưu lên phiên bản 15 khi có việc đang tạm dừng.
+- Danh sách rồng: tên dài được cả bề ngang của ô.
+
+## 24/12/2026 · Mở rộng đảo
+
+- Khi Nhà chính đạt cấp 5, 10, 18 và 25, biển báo hiện ở bãi biển để mở đảo từ 32 lên 40, 48, 56 và 64 ô mỗi chiều (D03-Detail §1, S20 §5.2). Cần tài nguyên và một thợ rảnh, từ 30 phút tới 24 giờ, kể cả lúc đi vắng. Công trình, đường giữ nguyên chỗ.
+- Đất mới tự mở khi hết giờ, không cần chạm nhận. Chướng ngại mọc thêm ở vùng mới tới nửa giới hạn của cỡ đảo đó. Đang mở rộng thì viền vùng mới hiện quanh đảo.
+- Bản lưu lên phiên bản 14 khi đã hoặc đang mở rộng. Mặt đất, bãi biển và cây được kéo giãn từ hình đảo sẵn có, không đổi cách vẽ của PR 392.
+- Chưa làm: viền nhấp nháy, mở bảng này từ thẻ Nhà chính.
+
+## 24/12/2026 · Nhiều thợ cùng làm một công trình
+
+- Thẻ công trình đang xây có nút thêm, bớt thợ (S23): 2, 3, 4, 5 thợ nhanh gấp 1,65, 2,1, 2,4 và 2,6 lần một thợ (D04-Detail §2.2), nhân với phần rồng giúp và nghiên cứu. Đổi giữa chừng không mất tiến độ. Thợ được bớt ra tự nhận việc trong hàng chờ.
+- Bản lưu lên phiên bản 13 khi có việc hơn một thợ. Sửa luôn: xong miễn phí một cấp rồi hàng chờ xây tiếp cùng công trình thì rồng giúp việc cũ về nhà trước, giờ xong của việc mới không còn bị tính lẫn.
+- Chưa làm: rút hết thợ để tạm dừng (D04.19), thợ thứ tư và thứ năm (mở bằng kim cương).
+
+## 24/12/2026 · Tự lát và gỡ đường
+
+- Màn Xây có thẻ Lát đường (S24 §3): kéo một ngón để vẽ, hai ngón để dời đảo, chạm lại một ô để bỏ chọn, tối đa 64 ô mỗi lần. Không cần thợ, xong ngay. Mở sau bài lát đường của Hành trình đầu tiên.
+- Giá mỗi ô theo thời đại, từ đất nện 10 vàng tới cẩm thạch 600 vàng (D03-Detail §3). Ô đã gỡ lát lại miễn phí và giữ vật liệu cũ; lát đè lên vật liệu cũ tốn nửa giá ô mới.
+- Đường chặn chỗ xây như S24 §2.4. Bản lưu lên phiên bản 12 khi người chơi tự lát.
+- Chưa làm: rồng ưu tiên đi trên đường, vì rồng hiện chỉ dạo quanh tổ; đặt công trình đè lên đường (thuộc chế độ sửa đảo P3).
+
+## 24/12/2026 · Bụi rậm, cây đổ và đá trên đảo
+
+- Sau bài "Lát 5 ô đường, dọn cây đổ" của Hành trình đầu tiên, đảo hiện 5 bụi rậm, 5 cây đổ và 3 đá lớn (D03-Detail §2). Chạm vào để dọn: tốn vàng, 30 giây tới 5 phút, nhận thức ăn, gỗ hoặc đá. Không cần thợ, dọn nhiều cái cùng lúc được.
+- Cứ 12 tới 48 giờ mọc lại một thứ ở ô trống cách công trình và đường ít nhất một ô, không bao giờ quá 30 ô. Giá và phần nhận nhân theo thời đại; phần nhận chốt lúc bắt đầu dọn.
+- Mọi số sinh từ GameData bằng `Backend/Shared/tools/generate-obstacles.mjs`; riêng tỉ lệ từng loại khi mọc lại lấy từ D03-Detail §2.2. Bản lưu lên phiên bản 11 khi có chướng ngại.
+- Chưa làm: mở rộng đảo, tự lát đường ở chỗ mình chọn.
+
+## 24/12/2026 · Đàn rồng tự ăn
+
+- Rồng trên đảo tự ăn khi độ no dưới 25, ăn tới 75, đúng giờ cả lúc đi vắng (D06-Detail §2.4). Bật sẵn cho mọi đảo. Mỗi điểm no tốn 1, 2 hoặc 3 thức ăn theo tuổi, như cho ăn tay.
+- Luôn chừa lại 20% ngưỡng bảo vệ thức ăn. Thiếu thức ăn thì rồng kiệt sức ăn trước, rồi rồng đói, rồng đang làm việc, rồng non, còn lại.
+- Danh sách rồng có nút "Tự cho ăn" để chỉnh hai mức hoặc tắt (S32 §2.7). Rồng trong Khu bảo tồn không ăn. Tự ăn không cho kinh nghiệm và không tính vào nhiệm vụ cho ăn.
+- Bản lưu lên phiên bản 10 khi cài đặt khác mặc định.
+
+## 24/12/2026 · Hành trình đầu tiên
+
+- Sau hướng dẫn, đảo luôn chỉ một mục tiêu kế tiếp trong mười mục tiêu (D02-Tutorial-Detail §4, S04 §5): dòng chữ góc trái dưới khi không có việc gấp, và một dòng có phần thưởng, nút Đi tới trong "Việc cần làm". Máy chủ đã có luật này từ trước, nay client Godot mới hiện ra.
+- Bước hai làm được: lát 5 ô đường (50 vàng) và dọn cây đổ (50 vàng, 30 giây, được thêm 100 gỗ). Đường và cây hiện trên đảo 3D, không xây đè lên được.
+- Xong bước thứ mười thì mở thợ xây thứ ba. Bước này là Nhà chính cấp 4 theo S04 §5, vì bản gốc cần Học viện thuộc P2.
+- Chưa làm: tự lát đường ở chỗ mình chọn, gỡ đường, dọn các chướng ngại khác.
+
+## 24/12/2026 · Thả rồng về tự nhiên, rồng đại diện
+
+- Hồ sơ rồng có nút "Khác": đổi tên, đặt làm rồng đại diện, thả về tự nhiên. Đổi rồng đại diện phải chờ 24 giờ giữa hai lần; nó luôn ở trên đảo.
+- Thả rồng nhận lại thức ăn và vàng theo tuổi, cấp và thời đại (D05-Detail §7), tối đa 20 con có thưởng mỗi ngày (D24.43). Phải nhấn giữ 2 giây. Trang bị về túi, sách rồng và phả hệ vẫn nhớ. Không thả được Rồng Mộc đầu tiên, rồng đại diện, rồng đang bận và con cuối cùng.
+- Chưa làm: vật phẩm nhỏ khi thả rồng Hiếm trở lên, vì tài liệu chưa ghi danh sách món. Phân rã trang bị cũng chờ: hoàn 25% rồi làm tròn xuống thì đồ P1 (tốn 3 nguyên liệu) nhận về 0.
+
+## 24/12/2026 · Rồng giúp xây
+
+- Việc đang xây hoặc nâng có nút "Rồng giúp xây" (D04.20–23): nhanh thêm 10% tới 30% theo sao, cộng với nghiên cứu. Rồng non chưa giúp được, thiếu niên ba phần tư, rồng đói một nửa.
+- Rồng tốn 6 năng lượng mỗi giờ. Mệt thì con khỏe khác vào thay, không có con nào thì thợ làm tiếp. Xây xong hoặc hủy việc thì rồng tự về; gọi về giữa chừng vẫn giữ phần đã nhanh hơn.
+- Thanh trên cùng tự thu gọn khi màn hẹp và chữ lớn, để nút Cài đặt không bị đẩy ra ngoài lúc đang xây. Bản lưu lên phiên bản 9 khi có rồng giúp xây.
+
+## 24/12/2026 · Rồng giúp việc và đặt tên rồng
+
+- Thẻ công trình sản xuất có nút "Giao rồng" (D11.19–24). Mỗi sao làm việc của loài thêm 10% sản lượng; rồng non giúp một nửa, thiếu niên ba phần tư, rồng đói một nửa (D05-Detail §5, D06-Detail). Cộng với nghiên cứu và chuyên môn, vẫn không quá 100%.
+- Rồng làm tới khi còn 20 năng lượng (đầy thì được 16 giờ), rồi con khỏe nhất đang rảnh tự vào thay. Không còn con nào đủ khỏe thì chỗ làm đợi con hồi tới 60. Kho công trình đầy thì rồng nghỉ, không tốn năng lượng. Đi vắng nhiều ngày cũng tính đúng từng ca.
+- Hồ sơ rồng có nút "Gọi về" và "Đổi tên". Đổi tên miễn phí, cùng luật với tên thủ lĩnh, để trống thì về tên loài; Duy Anh duyệt ngày 24/12. Chưa có bộ lọc từ cấm: phải thêm trước khi người chơi khác thấy tên này.
+- Chưa làm: bắt rồng mệt làm với 75% sức. Bản lưu lên phiên bản 8 khi có rồng được giao việc.
+
+## 24/12/2026 · Dời công trình, hủy xây, tốc độ khai thác
+
+- Thẻ công trình có nút "Dời chỗ": chạm ô trống rồi bấm Đặt. Miễn phí, việc đang nâng vẫn chạy; bỏ giữa chừng thì công trình về chỗ cũ. Dời Tổ rồng thì đàn đi theo.
+- Hủy được việc đang xây hoặc nâng, nhận lại 50% (D04.27). Máy chủ đã có lệnh từ trước, nay client mới dùng tới. Việc sắp xong thì hiện "Xong ngay" thay cho nút Hủy.
+- Nghiên cứu "Tốc độ khai thác" có tác dụng với đoàn thám hiểm và mở lối tới "Hiệu suất công trình", "Tối ưu sản xuất". Tổng cộng 24 trên 52.
+
+## 24/12/2026 · Chuyên môn công trình và xong miễn phí
+
+- Nghiên cứu "Chuyên môn công trình" (Nhà chính 5) mua được và có tác dụng: nông trại, xưởng gỗ, mỏ đá, mỏ vàng và mỏ pha lê chọn thêm sản lượng hoặc chứa nhiều hơn; Tổ rồng chọn ấp nhanh hoặc thêm chỗ trứng; Học viện chọn nghiên cứu nhanh hoặc xong miễn phí sớm hơn. Từ Nhà chính 18 mức tăng lớn hơn.
+- Lần chọn đầu miễn phí và có tác dụng ngay. Đổi về sau tốn 20% giá nâng cấp và 2 giờ (6 giờ từ Nhà chính 18), không cần thợ; chuyên môn cũ chạy tới lúc đổi xong. Hủy đổi hoàn 50%.
+- Nút "Xong ngay" hiện khi việc xây hoặc nghiên cứu còn 5 phút trở xuống (10, 15, 20, 30 phút theo cấp Nhà chính), không tốn gì. Ở đầu game hầu hết cấp nâng ngắn hơn 5 phút nên xong được ngay. Phần xây thuộc P1 nên luôn có; các phần khác đi cùng cờ `DRAVIO_RESEARCH`.
+- Mọi số lấy nguyên từ GameData. Tổng mức tăng sản lượng không quá 100% (D24.15). Kho chưa có chuyên môn vì chưa có gì lấy được tài nguyên của đảo. Bản lưu lên phiên bản 7 khi có công trình đã chọn.
+
+## 24/12/2026 · Hàng chờ xây
+
+- Khi thợ bận, thẻ công trình có nút Xếp hàng. Tài nguyên giữ sẵn lúc xếp, bỏ ra trước khi khởi công thì nhận lại đủ (D04.35). Thợ rảnh tự nhận việc đầu hàng làm được, kể cả lúc người chơi vắng mặt.
+- Hàng có 2 chỗ, thêm 3 chỗ từ ba nghiên cứu Hàng chờ xây. Bốn nghiên cứu mở thêm: ba nút đó và ô nghiên cứu thứ hai. Tổng cộng 20 trên 52.
+- Chạm dải Thợ trên đảo để xem việc đang làm, đổi thứ tự hoặc bỏ khỏi hàng. Các cấp của cùng công trình luôn theo thứ tự; bỏ một cấp thì các cấp sau của nó cũng được trả lại.
+- Đi cùng cờ `DRAVIO_RESEARCH`. Bản lưu lên phiên bản 6 chỉ khi hàng có việc.
+
+## 24/12/2026 · Thêm bảy nghiên cứu có tác dụng thật
+
+- Mua được thêm: Dinh dưỡng (rồng đói chậm hơn), Hồi năng lượng, Sức tải (đoàn khai thác chở nhiều hơn), ổ ấp thứ hai và thứ ba, Kháng chiến đấu, Hiệu quả chăm sóc (ấp và lớn nhanh hơn). Tổng cộng 16 trên 52. Mức tăng lấy nguyên từ GameData.
+- Đói và hồi năng lượng tính theo đồng hồ máy chủ, nên mở game liên tục hay vắng mặt lâu đều ra cùng kết quả. Trứng đã vào ổ giữ giờ nở cũ; rồng đang lớn được rút ngắn ngay.
+- Kháng chiến đấu cộng cho mọi nguyên tố, tổng kháng tối đa 60% (D24.34). Sức tải chỉ mở khi máy chủ bật thám hiểm.
+- Hàng chờ xây chưa mở vì game chưa có hàng chờ, chỉ có số thợ. Slot nghiên cứu thứ hai đứng sau nút đó nên cũng chưa mở.
+
+## 24/12/2026 · Lõi Đảo và bão băng
+
+- Chạm Nhà chính, chọn Lõi Đảo rồi chăm lõi bằng một con rồng hoặc thủ lĩnh. Sau đó bão băng kéo tới: đưa tối đa năm rồng ra chống, hoặc trú. Chỉ khi người chơi chăm lõi mới có bão; thua hay lỡ không mất gì, thắng chưa có thưởng.
+- Khi bão tới, đảo phủ màn xanh và tuyết (tắt tuyết khi bật Giảm chuyển động), có tiếng báo, và việc chống bão lên đầu danh sách việc cần làm. Đánh xong xem trận ngay và xem lại được.
+- Trận bão dùng tạm kẻ địch của các ải đầu, máy chủ chưa có quái riêng. Không đổi số trong GameData.
+- `play-local.mjs` bật sẵn, máy chủ vẫn tắt mặc định (`DRAVIO_SURVIVAL`). Chưa thử trên điện thoại thật.
+
+## 24/12/2026 · Bản đồ quần đảo và thám hiểm (P2)
+
+- Từ Nhà chính 3 có nút Quần đảo. Bản đồ 24 nơi, nơi chưa tới chỉ hiện dấu hỏi. Gửi rồng dò đường, khai thác mỏ bậc 1–3 hoặc đánh tập, và gọi về giữa chừng.
+- Giờ tới, giờ về, năng lượng và hàng mang về hiện trước khi gửi, do máy chủ tính cho đúng đoàn đang chọn. Rồng đi xa không còn đứng trên đảo và không ra trận được.
+- Sửa lỗi có từ trước ở mọi cửa sổ: đảo cập nhật đúng lúc ngón tay đang nhấn thì nút bị thay và cú chạm mất.
+- Khác thiết kế S72: chưa có phóng to thu nhỏ, bộ lọc và la bàn; tên tiếng Anh của 24 nơi tự đặt vì GameData chỉ có tiếng Việt. Không đổi số trong GameData.
+- `play-local.mjs` bật sẵn, máy chủ vẫn tắt mặc định (`DRAVIO_EXPEDITIONS`). Chưa thử trên điện thoại thật.
+
+## 24/12/2026 · Học viện và nghiên cứu (P2)
+
+- Từ Nhà chính 3 xây được Học viện. Màn nghiên cứu có bốn nhánh, năm thời đại, 52 nghiên cứu; một ô chạy và một việc đặt trước. Đặt trước chưa trừ tài nguyên, hủy cấp đang chạy hoàn 50%.
+- Chín nghiên cứu có tác dụng thật: sản lượng thức ăn, vàng, gỗ, đá, tinh thể; tốc độ xây; kho tạm của công trình; tấn công và phòng thủ của rồng. Số còn lại ghi "Sắp có" và không cho mua, vì máy chủ chưa áp dụng tác dụng.
+- Khác thiết kế S70: nhánh là tab, thời đại xếp từ trên xuống, để chuỗi nghiên cứu tiên quyết nằm trọn trên một màn cuộn.
+- `play-local.mjs` bật sẵn Học viện, thêm `--p1` để chơi đúng bản P1. Máy chủ vẫn tắt mặc định (`DRAVIO_RESEARCH`), bản P1 kín không đổi. Phạm vi mới ghi ở [ADR 0015](Docs/adr/0015-pham-vi-sau-p1.md). Không đổi số trong GameData.
+- Chưa có tăng tốc và hoàn thành miễn phí. Ảnh chân dung Học viện chụp từ model 3D, chưa có bản vẽ. Chưa thử trên điện thoại thật.
+
+## 24/12/2026 · Thua trận thì biết vì sao
+
+- Bảng thua ghi còn mấy kẻ địch, còn bao nhiêu phần máu, và gợi ý theo thứ tự: đổi mục tiêu, nguyên tố hoặc cấp, luyện ở màn đã thắng. Màn chuẩn bị giải thích mục tiêu đang chọn.
+- Lý do: bot 30 ngày kẹt màn 12 từ ngày 3. Ở cùng cấp rồng, mục tiêu "Máu thấp nhất" thắng 96–99%, mặc định "Gần nhất" 35–47%. Không đổi luật trận, API hay số cân bằng.
+
+## 24/12/2026 · Giọng rồng
+
+- Chạm một con rồng trên đảo hoặc trong hồ sơ thì nghe giọng của nó. Chín nguyên tố có chín chất giọng; rồng non kêu cao, rồng lớn và to kêu trầm, các loài cùng nguyên tố lệch cao độ.
+- Vẫn tổng hợp bằng `Client/tools/build-audio.mjs`, thêm khoảng 85 KB. Chưa có duyệt nghe của chủ dự án.
+
+## 24/12/2026 · Hồ sơ thủ lĩnh, cây phả hệ
+
+- Chạm ảnh thủ lĩnh trên đảo để mở hồ sơ: cấp, số rồng, Sách rồng, ngày chơi, mã người chơi và tiến độ bốn chuỗi thành tựu.
+- Tab Di truyền có nút Xem phả hệ, vẽ ông bà, bố mẹ và con.
+- Chưa nhận được thưởng thành tựu hay đeo danh hiệu vì hợp đồng P1 chưa có lệnh. Không đổi luật chơi, API hay GameData. Chưa xem trên điện thoại thật.
+
+## 24/12/2026 · Quay lại đảo và xem nhanh
+
+- Vắng hơn bốn giờ, đảo mở ra với hộp "Khi bạn vắng mặt": công trình đầy hàng, việc đã xong, rồng đói, và nút Thu hoạch tất cả.
+- Chạm thanh tài nguyên để xem số chính xác và đường tới Kho. Hồ sơ rồng có nút sang con trước, con sau; rồng non có lời giải thích cách lớn nhanh.
+- Máy ghi lần mở đảo gần nhất trong `user://visit.cfg`, chỉ để kể lại. Không đổi luật chơi, API hay GameData. Chưa xem trên điện thoại thật.
+
+## 24/12/2026 · Bố trí lại nút và thông tin
+
+- Màn Xây, Rồng, Lai tạo, Chế tạo và hồ sơ rồng hiện tài nguyên đang có ở thanh tiêu đề. Đang xây thì ô Thợ trên đảo kèm giờ xong sớm nhất.
+- Giá, thời gian và lý do bị khóa đứng ngay trên nút chính. Nút đóng của thẻ công trình tách khỏi nút Nâng cấp.
+- Chế tạo xếp món làm được lên đầu, món thiếu ghi số đang có trên số cần và có nút dẫn tới nơi kiếm. Lai tạo tô ô sẽ nhận rồng tiếp theo. Cài đặt chia hai cột Âm thanh và Hiển thị.
+- Bỏ các dòng lặp: "Thiếu nguyên liệu" ở từng món, "???" ở từng loài, nút "Đã no", nhiều ô "Ấp trứng".
+- Không đổi luật chơi, API hay GameData. Chưa xem trên điện thoại thật.
+
+## 24/12/2026 · Việc cần làm và cỡ chữ lớn
+
+- Màn Nhiệm vụ có tab đầu Việc cần làm: thu hoạch tất cả, cho ăn tất cả, nhận trứng nở, nhận thưởng, thợ rảnh, ô ấp trống, ải mới, thư. Thẻ góc trái trên đảo hiện việc đáng làm nhất.
+- Mỗi nhiệm vụ đang làm có nút Đi tới. Nhận tất cả lấy hết thưởng của tab, kể cả nhiệm vụ vừa mở ra đã đạt. Tab Ngày và Tuần ghi giờ làm mới.
+- Cài đặt có Cỡ chữ 100, 115 và 130%. Test đo tương phản màu chữ và thử màn 4:3.
+- Dùng lệnh P1 đã có, không đổi luật chơi, API hay GameData. Chưa xem trên điện thoại thật.
 
 ## 23/12/2026 · Hiệu ứng kỹ năng, camera và cách đọc trận PvE
 

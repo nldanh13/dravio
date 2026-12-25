@@ -14,6 +14,8 @@ namespace Dravio.QA.Playtester;
 internal static class Grinder
 {
     const int Days = 30, SessionSeconds = 600, Tick = 30;
+    // Food the bot keeps for breeding and research; the rest above it raises the main team.
+    const long Pantry = 5000;
     static P1Rules Rules => Island.Rules;
 
     sealed class StageLog { public int Tries; public long First, Won; public int HqAtWin; public string Team; }
@@ -37,7 +39,9 @@ internal static class Grinder
             var hqAt = new SortedDictionary<int, double> { [1] = 0 };
             string blocker = null, longest = null;
             double run = 0, longestRun = 0;
-            int midnights = 0, bred = 0, hatched = 1, battles = 0, wins = 0, claims = 0, crafted = 0;
+            int midnights = 0, bred = 0, hatched = 1, battles = 0, wins = 0, claims = 0, crafted = 0, replays = 0;
+            long nourished = 0;
+            int cleared = 0, regrown = 0, paved = 0, joined = 0, decorated = 0;
 
             r.Line("| Ngày | Nhà chính | Rồng (đảo + bảo tồn) | Trứng | Vàng | Thức ăn | Gỗ | Đá | Tinh thể | PvE | Chặn nâng nhà chính |");
             r.Line("|---|---|---|---|---|---|---|---|---|---|---|");
@@ -93,6 +97,32 @@ internal static class Grinder
                     me.Do("UI_island_harvest_all");
                 if (me.S.Dragons.Count > 0 && !me.S.Quests.Daily.ContainsKey(DragonPresenter.VisitEndpoint))
                     me.Do(DragonPresenter.VisitEndpoint, me.S.Dragons[0].Id);
+                var idle = me.S.Wild.Items.FirstOrDefault(o => o.Value.ClearAt == 0).Key;
+                if (idle != null && me.S.Balance("gold") >= 5000 && me.Do(JourneyPresenter.Tree, idle).Accepted)
+                {
+                    cleared++;
+                    // Thirteen stand there at first; higher numbers have grown back.
+                    if (int.Parse(idle[2..]) > 13) regrown++;
+                }
+                if (paved <= (now - start) / 86400 && me.S.Wild.NextSpawnAt != 0 && me.S.Balance("gold") >= 5000 &&
+                    CatalogPresenter.NearestFree(me.S, BuildingCatalog.P1, 1, 30, 30, out int rx, out int ry))
+                {
+                    // One new cell a day, lifted and laid again: the books show it is paid once.
+                    foreach (string road in new[] { Roads.PlaceEndpoint, Roads.RemoveEndpoint, Roads.PlaceEndpoint })
+                        if (!me.Do(road, null, $"{rx},{ry}").Accepted) r.Break("Lát, gỡ rồi lát lại một ô đường bị từ chối", road, Island.Describe(me.Last));
+                    paved++;
+                }
+                var decor = Decorations.All[decorated % Decorations.All.Length];
+                if (decorated <= (now - start) / 86400 && me.S.Wild.NextSpawnAt != 0 && me.S.Account.HqLevel >= decor.Hq && me.S.Balance("gold") >= 5000 &&
+                    CatalogPresenter.NearestFree(me.S, BuildingCatalog.P1, decor.Size, 40, 24, out int dx, out int dy) &&
+                    me.Do(Decorations.PlaceEndpoint, decor.Id, $"x={dx}&y={dy}").Accepted)
+                {
+                    // Put away and placed again: the books show it is paid once.
+                    string piece = me.S.Decor.Items.Keys.MaxBy(id => int.Parse(id[2..]));
+                    if (!me.Do(Decorations.StoreEndpoint, piece).Accepted || !me.Do(Decorations.PlaceEndpoint, decor.Id, $"x={dx}&y={dy}").Accepted)
+                        r.Break("Cất rồi đặt lại một món trang trí bị từ chối", decor.Id, Island.Describe(me.Last));
+                    decorated++;
+                }
                 if (JourneyPresenter.Current(me.S)?.Number == 2 && me.S.Balance("gold") >= 50 &&
                     JourneyPresenter.StarterAction(me.S) is string action) me.Do(action);
                 claims += Moves.Claim(me);
@@ -100,11 +130,63 @@ internal static class Grinder
                 foreach (var d in me.S.Dragons.Where(d => d.Satiety <= 80).ToArray())
                     if (me.S.Balance("food") >= DragonPresenter.FoodToFull(d, Rules))
                         me.Do("UI_dragon_profile_feed", d.Id, DemoGrowth.IsTracked(d) ? DragonPresenter.GrowthFeedQuote(d, Rules) : null);
+                foreach (var d in me.S.Dragons.Where(d => DemoGrowth.CatalystCut(d) > 0).ToArray())
+                    if (me.S.Inventory.GetValueOrDefault("ITM_087") > 0 && !me.Do("UI_bag_use", "ITM_087", "item_id=ITM_087&quantity=1&target_id=" + d.Id).Accepted)
+                        r.Break("Xúc tác tăng trưởng bị từ chối", d.Id, Island.Describe(me.Last));
                 Hatch();
                 Construct(me);
+                if (me.S.Land.EndAt == 0 && me.S.Land.Next is { } land && me.S.Account.HqLevel >= land.Hq && BuildingPresenter.FreeBuilders(me.S) > 0 &&
+                    land.Cost.All(c => me.S.Balance(c.res) >= c.amount)) me.Do(Land.Endpoint);
+                // Nobody idles: a builder with nothing to start joins the longest step.
+                var longestJob = me.S.Jobs.Where(j => j.Kind is JobKind.Build or JobKind.Upgrade).OrderByDescending(j => j.EndAt).FirstOrDefault();
+                if (longestJob != null && BuildingPresenter.FreeBuilders(me.S) > 0 && me.S.Work.CrewOn(me.S, longestJob.TargetId) < 5 &&
+                    me.Do(Workforce.CrewEndpoint, longestJob.TargetId, "count=" + (me.S.Work.CrewOn(me.S, longestJob.TargetId) + 1)).Accepted) joined++;
                 Breed();
                 Train(me, ref crafted);
+                if (now - previous == SessionSeconds / 2) { Nourish(); Replay(); }
                 Fight();
+            }
+
+            string[] Squad(PveStageDef stage)
+            {
+                var enemy = PvePresenter.MainEnemy(stage, Rules.Pve);
+                return me.S.Dragons.Where(d => PvePresenter.Ineligible(d, now) == null)
+                    .OrderByDescending(d => d.Level * (100 + PvePresenter.Match(d, enemy, Rules.Pve) * 10)).Take(PveCatalog.TeamMax).Select(d => d.Id).ToArray();
+            }
+
+            // Spare food becomes experience for the five strongest dragons, the lowest of them first.
+            void Nourish()
+            {
+                var team = me.S.Dragons.Where(d => PvePresenter.Ineligible(d, now) == null && !d.Evolving)
+                    .OrderByDescending(d => d.Level).ThenBy(d => d.Id, StringComparer.Ordinal).Take(PveCatalog.TeamMax).Select(d => d.Id).ToHashSet();
+                while (me.S.Balance("food") > Pantry && me.S.Dragons.Where(d => team.Contains(d.Id) && d.NextXp != null).MinBy(d => d.Level) is { } d)
+                {
+                    long food = Math.Min(me.S.Balance("food") - Pantry, d.NextXp.Value - d.Exp);
+                    var (level, exp) = (d.Level, d.Exp);
+                    if (!me.Do("UI_dragon_profile_feed", d.Id, DragonPresenter.NourishKey + food).Accepted) return;
+                    var after = me.S.Dragon(d.Id);
+                    if (after.Level == level ? after.Exp != exp + food : after.Level != level + 1 || after.Exp != 0)
+                        r.Break("Bồi dưỡng cộng sai EXP", $"{food} thức ăn, cấp {level} EXP {exp} thành cấp {after.Level} EXP {after.Exp}", Island.Describe(me.Last));
+                    nourished += food;
+                }
+            }
+
+            // The paid replays of the day, on the highest stage the team can still win.
+            void Replay()
+            {
+                foreach (var farm in Rules.Pve.Stages.Where(x => me.S.Pve.FirstWins.Contains(x.Id)).Reverse().ToArray())
+                    while (me.S.Pve.RepeatLeft(now) > 0)
+                    {
+                        var team = Squad(farm);
+                        if (team.Length == 0) return;
+                        Array.Resize(ref team, PveCatalog.TeamMax);
+                        var receipt = me.Do(PvePresenter.ResolveEndpoint, farm.Id, PvePresenter.Payload(farm.Id, team, "lowest_hp", Rules));
+                        if (!receipt.Accepted) return;
+                        battles++;
+                        if (!receipt.Battle.Win) break;
+                        wins++;
+                        replays++;
+                    }
             }
 
             void Hatch()
@@ -137,9 +219,7 @@ internal static class Grinder
                 bool replay = me.S.Pve.FirstWins.Contains(stage.Id);
                 // A patient player tries a new stage a few times per session, not forever.
                 if (replay ? me.S.Pve.RepeatLeft(now) == 0 : (now - previous) / Tick % 5 != 0) return;
-                var enemy = PvePresenter.MainEnemy(stage, Rules.Pve);
-                var team = me.S.Dragons.Where(d => PvePresenter.Ineligible(d, now) == null)
-                    .OrderByDescending(d => d.Level * (100 + PvePresenter.Match(d, enemy, Rules.Pve) * 10)).Take(5).Select(d => d.Id).ToList();
+                var team = Squad(stage).ToList();
                 if (team.Count == 0) return;
                 while (team.Count < 5) team.Add(null);
                 if (!replay && stage.Id == "PVE_012") probe.Observe(me.S, team);
@@ -167,6 +247,7 @@ internal static class Grinder
                 r.Line($"- Sau {Days} ngày, {Days * 3} phiên: nhà chính cấp {s.Account.HqLevel}, sở hữu {s.OwnedCount} rồng, cấp cao nhất {s.Dragons.Max(d => d.Level)}.");
                 r.Line("- Ngày lên nhà chính: " + string.Join(", ", hqAt.Select(h => $"HQ{h.Key} ngày {h.Value:0.0}")));
                 r.Line($"- Nở {hatched}, lai {bred}, trận {battles} (thắng {wins}), nhận nhiệm vụ {claims}, chế tạo {crafted}.");
+                r.Line($"- Đánh lại màn đã thắng {replays} lượt có thưởng, bồi dưỡng đội chính {nourished} thức ăn.");
                 r.Line("- Kho vật phẩm: " + string.Join(", ", s.Inventory.Where(i => i.Value > 0).OrderBy(i => i.Key, StringComparer.Ordinal).Select(i => $"{i.Key}×{i.Value}")));
                 r.Line($"- Nút thắt nâng nhà chính, cộng dồn theo giờ: " + string.Join(", ", blocked.OrderByDescending(b => b.Value).Select(b => $"{b.Key} {b.Value:0}h")));
                 r.Line($"- Đợt chặn liên tục dài nhất: {longest ?? "không có"} ({longestRun:0} giờ).");
@@ -187,6 +268,12 @@ internal static class Grinder
                 Directory.CreateDirectory(output);
                 File.WriteAllText(Path.Combine(output, "grinder.csv"), csv.ToString());
                 Walls(r, stages);
+                r.Check(cleared >= 13 && regrown > 0, $"Dọn {cleared} chướng ngại, trong đó {regrown} cái mọc lại sau");
+                r.Check(paved > 0 && me.S.Roads.Tiles.Count == paved + 5, $"Lát {paved} ô đường, cộng 5 ô của Hành trình đầu tiên");
+                r.Check(decorated > 0 && me.S.Decor.Items.Count == decorated, $"Đặt {decorated} món trang trí");
+                r.Check(nourished > 0, $"Bồi dưỡng {nourished} thức ăn, EXP cộng đúng từng lượt");
+                r.Check(joined > 0, $"Thợ rảnh vào giúp việc đang xây {joined} lần");
+                r.Line($"- Đảo rộng {me.S.Land.Grid} × {me.S.Land.Grid} ô sau {Days} ngày.");
                 Gaps(r, me, dailyDone);
             }
         }

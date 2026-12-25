@@ -9,6 +9,7 @@ const COLORS: Dictionary[BattleReplay.Tone, Color] = {
 	BattleReplay.Tone.HEAL: Color("a5ec9b"),
 	BattleReplay.Tone.BLOCKED: Color("8fdcff"),
 	BattleReplay.Tone.DODGED: Color("d5dde1"),
+	BattleReplay.Tone.MARK: Color("ffe0a3"),
 }
 const NUMBER_SIZE: int = 28
 const WORD_SIZE: int = 19

@@ -10,6 +10,30 @@ namespace Dravio.Domain.Fixtures
         internal const int BaseGrowth = 4;
         internal const int PrimaryResist = 15;
         internal const int ElementShare = 40;
+        internal const int MasteryBase = 6, MasteryMax = 10, MasteryWin = 10, MasteryLoss = 4;
+        internal static readonly int[] MasteryExp = { 100, 400, 900, 1600, 2500, 3600, 4900, 6400, 8100, 10000 };
+        internal static readonly int[] MasteryBonus = { 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20 };
+        /// <summary>By the number of dragons in a team that share their main element.</summary>
+        internal static readonly int[] Synergy = { 0, 0, 3, 5, 6, 6 };
+        internal const int HardControl = 30;
+        /// <summary>By the element that causes it: status, chance per hit in percent, ticks, size.</summary>
+        internal static readonly Dictionary<string, (string id, int chance, int ticks, int value)> Statuses = new Dictionary<string, (string id, int chance, int ticks, int value)>
+        {
+            { "fire", ("STS_001", 15, 30, 2) },
+            { "lightning", ("STS_004", 10, 0, 1) },
+            { "water", ("STS_005", 20, 40, 10) },
+            { "ice", ("STS_006", 15, 30, 25) },
+            { "light", ("STS_008", 12, 30, 15) },
+            { "dark", ("STS_009", 12, 40, 10) },
+        };
+        internal static readonly (string id, string element, string status, string effect, int value, bool consume)[] Reactions =
+        {
+            ("REA_001", "lightning", "STS_005", "element_component_multiplier", 130, false),
+            ("REA_002", "ice", "STS_005", "freeze", 10, true),
+            ("REA_003", "wind", "STS_001", "spread_burn", 1, false),
+            ("REA_005", "light", "STS_009", "element_component_multiplier", 120, true),
+            ("REA_006", "dark", "STS_008", "element_component_multiplier", 120, true),
+        };
         internal static readonly int[] Rarity = { 100, 104, 108, 112, 116, 120, 125 };
         internal static readonly int[] Caps = { 40, 42, 44, 46, 48, 50, 50 };
         internal static readonly Dictionary<string, (int hp, int atk, int def, int hpGene, int atkGene, int defGene, int windup, int interval)> Stats = new Dictionary<string, (int hp, int atk, int def, int hpGene, int atkGene, int defGene, int windup, int interval)>

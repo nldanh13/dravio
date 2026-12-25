@@ -58,6 +58,11 @@
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
+    "Client/assets/audio/music/explore.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
     "Client/assets/audio/music/island_day.ogg": {
       "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
@@ -68,7 +73,47 @@
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
+    "Client/assets/audio/music/night.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
     "Client/assets/audio/music/sea.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/music/storm.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/near/hammer.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/near/paw.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/near/shoe.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/near/slither.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/near/stomp.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/near/stroke.ogg": {
       "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
@@ -108,6 +153,11 @@
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
+    "Client/assets/audio/sfx/evolve.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
     "Client/assets/audio/sfx/feed.ogg": {
       "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
@@ -119,6 +169,11 @@
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/hatch.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/sfx/hatch_rare.ogg": {
       "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
@@ -158,6 +213,21 @@
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
+    "Client/assets/audio/sfx/reaction.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/sfx/research_done.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/sfx/research_start.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
     "Client/assets/audio/sfx/shield.ogg": {
       "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
@@ -169,6 +239,51 @@
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/tap.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/sfx/voice_dark.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/sfx/voice_earth.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/sfx/voice_fire.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/sfx/voice_ice.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/sfx/voice_light.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/sfx/voice_lightning.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/sfx/voice_water.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/sfx/voice_wind.ogg": {
+      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
+    "Client/assets/audio/sfx/voice_wood.ogg": {
       "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"

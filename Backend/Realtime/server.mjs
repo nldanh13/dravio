@@ -16,6 +16,9 @@ const { WebSocketTransport } = await import('@colyseus/ws-transport');
 const REQUEST = 1, REPLY = 2, PUSH = 3;
 const REQUEST_LIMIT = 24 * 1024;
 const REPLY_LIMIT = 34 * 1024 * 1024;
+// A live phone answers a WebSocket ping within this, even on a slow network.
+// Under two seconds, so the client's next retry already finds the island free.
+const PROBE_MS = 1800;
 const validToken = token => typeof token === 'string' && /^[a-f0-9]{64}$/.test(token);
 
 // Pipes may split even a four-byte header or coalesce multiple pushes.
@@ -43,7 +46,11 @@ async function readWorker(stream, deliver) {
   }
 }
 
-function islandRoom({ token, executable, directory, p1Only, invitations, stats }) {
+// Finished post-P1 features a solo loopback server may open. The closed alpha never gets them.
+const FEATURES = { research: 'DRAVIO_RESEARCH', expeditions: 'DRAVIO_EXPEDITIONS', survival: 'DRAVIO_SURVIVAL', decorations: 'DRAVIO_DECORATIONS',
+  genetics: 'DRAVIO_GENETICS', story: 'DRAVIO_STORY', evolution: 'DRAVIO_EVOLUTION', achievements: 'DRAVIO_ACHIEVEMENTS', events: 'DRAVIO_EVENTS', forge: 'DRAVIO_FORGE', scrolls: 'DRAVIO_SCROLLS', weekly: 'DRAVIO_WEEKLY', festivals: 'DRAVIO_FESTIVALS', layouts: 'DRAVIO_LAYOUTS', mastery: 'DRAVIO_MASTERY', statuses: 'DRAVIO_STATUSES', evolution_e2: 'DRAVIO_EVOLUTION_E2', history: 'DRAVIO_HISTORY', skill_sets: 'DRAVIO_SKILL_SETS', memories: 'DRAVIO_MEMORIES' };
+
+function islandRoom({ token, executable, directory, p1Only, features = [], invitations, stats }, firstReply) {
   // A private, one-seat room alone does not prevent a second create(). Keep
   // the host lease until the previous worker has released the island lock.
   let owner;
@@ -59,8 +66,12 @@ function islandRoom({ token, executable, directory, p1Only, invitations, stats }
       if (invitations) {
         if (!admission.has(profile)) admission.set(profile, bucket(6, 1));
         if (!admission.get(profile)()) { stats.throttled++; throw new ServerError(429, 'Try later'); }
-        if (owners.has(profile)) throw new ServerError(409, 'Island in use');
-      } else if (owner) throw new ServerError(409, 'Island in use');
+      }
+      const holder = invitations ? owners.get(profile) : owner;
+      if (holder) {
+        holder.probe();
+        throw new ServerError(409, 'Island in use');
+      }
       delete options.p1_alpha;
       delete options.token; // Keep it out of the stored reservation and join options.
       return { granted: true, profile };
@@ -97,14 +108,16 @@ function islandRoom({ token, executable, directory, p1Only, invitations, stats }
     onJoin(client) {
       if (client.auth?.granted !== true) throw new ServerError(403, 'Denied');
       const profile = client.auth.profile;
+      this.seat = client.ref;
       if (invitations) {
         if (owners.has(profile)) throw new ServerError(409, 'Island in use');
         // Static authentication precedes seat reservation; claim again here.
         this.profile = profile;
         owners.set(profile, this);
       } else if (owner !== this) throw new ServerError(403, 'Denied');
-      const worker = this.worker = spawn(executable, [p1Only ? '--room-p1' : '--room', profile], {
-        env: p1Only ? p1Environment() : process.env,
+      // --room-p1 switches every later feature off; with features open the clean environment names only those.
+      const worker = this.worker = spawn(executable, [p1Only && !features.length ? '--room-p1' : '--room', profile], {
+        env: p1Only ? { ...p1Environment(), ...Object.fromEntries(features.map(name => [FEATURES[name], '1'])) } : process.env,
         stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, shell: false,
       });
       worker.on('error', () => this.fail(client));
@@ -118,6 +131,7 @@ function islandRoom({ token, executable, directory, p1Only, invitations, stats }
             client.ref.bufferedAmount > REPLY_LIMIT) return this.fail(client);
         if (tag === REPLY) {
           this.pending = false;
+          if (!this.ready) firstReply?.(bytes);
           this.ready = true;
         }
         // The worker pushes a heartbeat at least every twenty seconds. An
@@ -130,6 +144,21 @@ function islandRoom({ token, executable, directory, p1Only, invitations, stats }
     arm(client, delay) {
       clearTimeout(this.timer);
       this.timer = setTimeout(() => this.fail(client), delay);
+    }
+
+    // The same player is asking for the island again. After a phone changes
+    // network the old link is dead but looks open until the transport's own
+    // slower check. Ask it now; a link that still answers keeps the island.
+    probe() {
+      if (!this.seat || this.probing || this.closing) return;
+      const seat = this.seat;
+      const silent = this.probing = setTimeout(() => seat.terminate(), PROBE_MS);
+      seat.once('pong', () => {
+        clearTimeout(silent);
+        this.probing = undefined;
+      });
+      seat.once('close', () => clearTimeout(silent));
+      seat.ping();
     }
 
     fail(client) {
@@ -202,7 +231,9 @@ async function main() {
     directory: process.env.DRAVIO_ISLAND_DIR,
     token: process.env.DRAVIO_REALTIME_TOKEN,
     p1Only: process.env.DRAVIO_REALTIME_P1 === '1',
+    features: (process.env.DRAVIO_REALTIME_FEATURES ?? '').split(',').filter(Boolean),
   };
+  if (config.features?.length && (closedAlpha || !config.p1Only || config.features.some(name => !Object.hasOwn(FEATURES, name)))) throw Error('Invalid features');
   const stats = { rooms: 0, workers: 0, denied: 0, throttled: 0, connectionErrors: 0 };
   config.stats = stats;
   // Legacy solo or closed roster on one loopback origin.
@@ -236,7 +267,13 @@ async function main() {
     },
   });
   matchMaker.controller.exposedMethods = ['create'];
-  game.define(config.p1Only ? 'island_p1' : 'island', islandRoom(config));
+  // Local Android QA can count fresh sessions over its private IPC pipe. The
+  // worker requires a read first. Only count a reply with no error string.
+  const firstReply = !managed && !closedAlpha && process.connected ? bytes => {
+    if (process.connected && bytes.length >= 8 && bytes.readInt32LE(0) === 0x01535244 && bytes.readInt32LE(4) === -1)
+      process.send('island-ready');
+  } : undefined;
+  game.define(config.p1Only ? 'island_p1' : 'island', islandRoom(config, firstReply));
   await game.listen(port, '127.0.0.1');
   let sockets = 0;
   let stopping = false;

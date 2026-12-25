@@ -28,8 +28,7 @@ namespace Dravio.IslandServer
                 var request = Read(input);
                 if (request == null) return 0;
                 if (!request.IsRead) throw new InvalidFrame();
-                using var session = new IslandSession(directory, () => DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                    expeditions: p1Only ? false : null, survival: p1Only ? false : null);
+                using var session = new IslandSession(directory, () => DateTimeOffset.UtcNow.ToUnixTimeSeconds(), p1Only: p1Only);
                 var projection = p1Only ? null : RealmProjection.ForWorker(directory);
                 var tick = new IslandRequest();
                 var idle = new Stopwatch();

@@ -3,9 +3,11 @@ extends RefCounted
 ## Điều kiện ra trận để hiển thị và gói lệnh. Theo PvePresenter và PveSquadDraft của Backend/Shared; máy chủ kiểm lại.
 
 const RESOLVE: String = "UI_pve_resolve"
+const TRIAL: String = "pve.trial"
 const CONFIG_VERSION: String = "GCD-1.0"
 const TACTICS: Array[String] = ["nearest", "lowest_hp", "strongest", "protect_ally"]
 const MIN_HEALTH: int = 40
+const ADVANTAGE: String = "advantage"
 
 
 static func needs_hq(stage: PveCatalog.Stage, state: IslandState) -> bool:
@@ -42,7 +44,7 @@ static func blocked_key(dragon: DragonState, now: int) -> String:
 	if dragon.evolving:
 		return "ui.prep.reason.evolving"
 	if dragon.task != null and dragon.task.end_at > now:
-		return "ui.prep.reason.busy"
+		return "ui.prep.reason.away" if ExpeditionRules.is_away(dragon) else "ui.prep.reason.busy"
 	if dragon.age == DragonState.Age.BABY:
 		return "ui.prep.reason.age"
 	if dragon.health < MIN_HEALTH:
@@ -53,6 +55,11 @@ static func blocked_key(dragon: DragonState, now: int) -> String:
 ## 1 mạnh hơn, -1 yếu hơn, 0 ngang.
 static func matchup(dragon: DragonState, enemy: PveCatalog.Enemy) -> int:
 	return signi(roundi((PveCatalog.p1().factor(dragon.element, enemy.element) - 1.0) * 100.0))
+
+
+## Máy chủ đánh thử đội này nhiều trận rồi báo số trận thắng, không thưởng và không mất gì.
+static func can_try(state: IslandState) -> bool:
+	return ResearchRules.total("formation_practice", state) > 0
 
 
 static func payload(stage: PveCatalog.Stage, lineup: PackedStringArray, tactics: String) -> String:
@@ -112,6 +119,49 @@ static func suggested(stage: PveCatalog.Stage, lineup: PackedStringArray, state:
 	return out
 
 
+## Hàng rồng để chọn đội (S41 §4): con ra trận được đứng trước, rồi cấp cao, rồi độ hiếm.
+## [param pick] là mã nguyên tố, [constant ADVANTAGE] để chỉ xem con khắc kẻ địch chính, hoặc rỗng để xem cả đàn.
+static func roster(stage: PveCatalog.Stage, state: IslandState, now: int, pick: String = "") -> Array[DragonState]:
+	var filter: HerdRules.Filter = HerdRules.Filter.new()
+	if not pick.is_empty() and pick != ADVANTAGE:
+		filter.elements = [pick]
+	var ready: Array[DragonState] = []
+	var resting: Array[DragonState] = []
+	for dragon: DragonState in HerdRules.view(state.dragons, filter):
+		if pick == ADVANTAGE and matchup(dragon, stage.main_enemy()) <= 0:
+			continue
+		if blocked_key(dragon, now).is_empty():
+			ready.append(dragon)
+		else:
+			resting.append(dragon)
+	return ready + resting
+
+
+## Các bộ lọc đáng bày: đàn chỉ có một nguyên tố thì không cần lọc.
+static func roster_picks(stage: PveCatalog.Stage, state: IslandState) -> Array[String]:
+	var out: Array[String] = []
+	var strong: int = 0
+	for dragon: DragonState in state.dragons:
+		if not out.has(dragon.element):
+			out.append(dragon.element)
+		if matchup(dragon, stage.main_enemy()) > 0:
+			strong += 1
+	if out.size() < 2:
+		return []
+	out.sort()
+	if strong > 0 and strong < state.dragons.size():
+		out.push_front(ADVANTAGE)
+	return out
+
+
+## Đổi chỗ hai ô; ô trống cũng đổi được.
+static func swapped(lineup: PackedStringArray, a: int, b: int) -> PackedStringArray:
+	var out: PackedStringArray = lineup.duplicate()
+	out[a] = lineup[b]
+	out[b] = lineup[a]
+	return out
+
+
 static func _better(a: DragonState, b: DragonState, stage: PveCatalog.Stage) -> bool:
 	var ready: bool = a.level >= stage.level
 	if ready != (b.level >= stage.level):
@@ -131,14 +181,31 @@ static func _available(state: IslandState, id: String, now: int) -> bool:
 	return dragon != null and blocked_key(dragon, now).is_empty()
 
 
-## Một gợi ý khách quan sau trận thua: khắc chế nguyên tố, nếu không thì cấp.
-static func loss_tip(battle: BattleState, state: IslandState) -> String:
+## Trận thua còn thiếu bao nhiêu: số kẻ địch còn đứng và phần máu còn lại của cả nhóm.
+static func loss_left(battle: BattleState) -> String:
+	var replay: BattleReplay = BattleReplay.new(battle)
+	replay.advance(replay.end_tick())
+	var left: int = 0
+	var full: int = 0
+	for unit: int in range(replay.team_size, replay.hp.size()):
+		left += replay.hp[unit]
+		full += replay.hp_max[unit]
+	return I18n.t("ui.godot.loss.left", {"n": str(replay.foes_standing()), "m": str(replay.foe_count()), "p": str(ceili(100.0 * left / maxi(1, full)))})
+
+
+## Gợi ý khách quan sau trận thua: việc miễn phí trước (đổi mục tiêu), rồi nguyên tố hoặc cấp.
+static func loss_tips(battle: BattleState, state: IslandState, now: int) -> PackedStringArray:
+	var out: PackedStringArray = []
 	var stage: PveCatalog.Stage = PveCatalog.p1().stage(battle.stage_id)
 	if stage == null:
-		return ""
+		return out
+	# Playtester 24/12/2026: gặp nhiều kẻ địch, "nearest" không bao giờ thắng nhiều hơn "lowest_hp" ở cùng cấp.
+	if stage.foes.size() > 1 and state.pve.tactics == "nearest":
+		out.append(I18n.t("ui.godot.loss.tactic", {"t": I18n.t("ui.prep.tactic.lowest_hp")}))
 	var enemy: PveCatalog.Enemy = stage.main_enemy()
 	var levels: int = 0
 	var count: int = 0
+	var countered: int = 0
 	var weak: String = ""
 	for id: String in battle.team:
 		var dragon: DragonState = state.dragon(id)
@@ -148,6 +215,14 @@ static func loss_tip(battle: BattleState, state: IslandState) -> String:
 		count += 1
 		if PveCatalog.p1().factor(enemy.element, dragon.element) > 1.0:
 			weak = dragon.element
-	if not weak.is_empty():
-		return I18n.t("ui.result.tip_element", {"a": I18n.t("element." + enemy.element), "b": I18n.t("element." + weak)})
-	return I18n.t("ui.result.tip_level", {"n": str(stage.level), "m": str(levels / maxi(1, count))})
+			countered += 1
+	var average: int = levels / maxi(1, count)
+	# Một con bị khắc trong đội năm con không phải lý do thua.
+	if countered * 2 >= maxi(1, count):
+		out.append(I18n.t("ui.result.tip_element", {"a": I18n.t("element." + enemy.element), "b": I18n.t("element." + weak)}))
+	elif average < stage.level:
+		out.append(I18n.t("ui.result.tip_level", {"n": str(stage.level), "m": str(average)}))
+		var rewards: int = state.pve.repeat_left(now)
+		if rewards > 0 and not state.pve.first_wins.is_empty():
+			out.append(I18n.t("ui.godot.loss.train", {"n": str(rewards)}))
+	return out

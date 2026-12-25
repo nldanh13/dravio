@@ -36,13 +36,25 @@ const SEA_FOAM: Color = Color("c9ecea")
 const SAND: Color = Color("f3dca6")
 const GRASS: Color = Color("b5d487")
 const GRASS_DARK: Color = Color("8fbb68")
+## Cỏ của bốn vùng cảnh trên quần đảo, từ bến ra khơi.
+const AREAS: Array[Color] = [Color("b5d487"), Color("cfdfa0"), Color("93c7a8"), Color("9db3b8")]
+## Mười ba mùa của lịch sự kiện, theo thứ tự trong năm.
+const SEASONS: Array[Color] = [
+	Color("8fc06a"), Color("f0a3bd"), Color("5c9fb8"), Color("f0987e"), Color("6fc4b8"), Color("f2a84e"), Color("5f7d5a"),
+	Color("dca640"), Color("5a679c"), Color("d9743c"), Color("8c9db5"), Color("4d6fa8"), Color("9cc9de"),
+]
+const HOLIDAYS: Dictionary[String, Color] = {
+	"new_year": Color("4a5a9c"), "tet": Color("cf4636"), "valentine": Color("e87a97"), "mid_autumn": Color("d99a3c"), "halloween": Color("6d5a9e"), "christmas": Color("4f8f62"),
+}
+const STORM: Color = Color("5f8fc4")
+const FOG: Color = Color("eef3f1")
 const BOOT: Color = Color("f5e6c8")
 const RARITY: Dictionary[String, Color] = {
 	"Common": Color("7d7063"),
 	"Uncommon": Color("2e8b57"),
 	"Rare": Color("2c7fc0"),
 	"Epic": Color("7e4fc9"),
-	"Legendary": Color("b9740a"),
+	"Legendary": Color("ad6b08"),
 	"Mythic": Color("c9417a"),
 	"Primordial": Color("a87400"),
 }
