@@ -358,6 +358,44 @@ func _profile_click(stage: DragonStage, point: Vector2, pressed: bool, canceled:
 	stage._gui_input(button)
 
 
+func test_profile_updates_rarity_and_name_when_browsing_similar_dragons() -> void:
+	var previous := Session.state
+	var state := IslandState.new()
+	Session.state = state
+	for rarity: String in ["Common", "Epic"]:
+		var dragon := DragonState.new()
+		dragon.id = rarity
+		dragon.nickname = "Leaf " + rarity
+		dragon.species_id = "DRG_001"
+		dragon.element = "wood"
+		dragon.rarity = rarity
+		state.dragons.append(dragon)
+	var profile := DragonScreen.new()
+	var last: int = 0
+	for index: int in [0, 1, 1, 0]:
+		var dragon := state.dragons[index]
+		var side := VBoxContainer.new()
+		profile.draw_portrait(side, dragon)
+		var stage := profile._stage
+		var frame := stage.get_theme_stylebox("panel") as StyleBoxFlat
+		equal(frame.border_color, Palette.RARITY[dragon.rarity], dragon.rarity + " frame")
+		equal(stage.accessibility_name, dragon.nickname, "current name")
+		var body := stage._model.find_child("Body", true, false) as MeshInstance3D
+		var paint := body.material_override as ShaderMaterial
+		equal(paint.get_shader_parameter("rarity_rim") == RarityGlow.RIM, index == 1, dragon.rarity + " glow")
+		if index == 1:
+			if last != 0:
+				equal(stage.get_instance_id(), last, "rename keeps the model")
+				check(is_equal_approx(stage._model.rotation_degrees.y, 44.0), "rename keeps the angle")
+			last = stage.get_instance_id()
+			stage._model.rotation_degrees.y = 44.0
+			dragon.nickname = "Mint"
+		stage.get_parent().remove_child(stage)
+		side.free()
+	profile.free()
+	Session.state = previous
+
+
 func test_profile_only_reacts_to_a_tap_inside_the_stage() -> void:
 	var previous := Settings.reduced_motion
 	Settings.reduced_motion = false

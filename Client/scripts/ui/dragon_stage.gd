@@ -13,6 +13,8 @@ var _species: String
 var _age: DragonState.Age
 var _form: String
 var _look: String
+var _rarity: String
+var _element: String
 var _model: DragonModel
 var _pressed_at := Vector2.INF
 var _travel: float = 0.0
@@ -23,6 +25,8 @@ func _init(dragon: DragonState, form: String) -> void:
 	_species = dragon.species_id
 	_age = dragon.age
 	_look = GeneLook.key(dragon.known_genes)
+	_rarity = dragon.rarity
+	_element = dragon.element
 	var glow: Color = Palette.ELEMENTS.get(dragon.element, Palette.PLANK)
 	var back: StyleBoxFlat = StyleBoxFlat.new()
 	back.bg_color = Palette.PANEL.lerp(glow, 0.3)
@@ -51,7 +55,9 @@ func _init(dragon: DragonState, form: String) -> void:
 
 
 func shows(dragon: DragonState, form: String) -> bool:
-	return dragon.species_id == _species and dragon.age == _age and form == _form and GeneLook.key(dragon.known_genes) == _look
+	# Hai cá thể cùng loài và tuổi vẫn có thể khác màu nền, khung và viền sáng.
+	return dragon.species_id == _species and dragon.age == _age and form == _form \
+			and dragon.rarity == _rarity and dragon.element == _element and GeneLook.key(dragon.known_genes) == _look
 
 
 func cheer() -> void:

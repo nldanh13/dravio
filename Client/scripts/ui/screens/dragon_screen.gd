@@ -136,6 +136,9 @@ func draw_portrait(side: VBoxContainer, dragon: DragonState, form: String = drag
 		if _stage != null:
 			_stage.free()
 		_stage = DragonStage.new(dragon, form)
+	else:
+		# Đổi tên, đổi ngôn ngữ hoặc xem con khác cùng dáng vẫn giữ được góc xoay.
+		_stage.accessibility_name = dragon.display_name(I18n.locale)
 	_stage.hungry = dragon.satiety < MoodRules.HUNGRY
 	var frame: MarginContainer = MarginContainer.new()
 	frame.add_child(_stage)
