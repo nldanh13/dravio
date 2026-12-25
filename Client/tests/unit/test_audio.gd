@@ -35,24 +35,31 @@ func test_one_tap_makes_one_sound() -> void:
 
 
 func test_pause_discards_pending_and_late_effects_until_resume() -> void:
-	var hatch: AudioManager.Cue = AudioManager.Cue.HATCH
-	AudioManager.play(hatch)
-	check(AudioManager._wanted.has(hatch), "queued before pause")
+	var harvest: AudioManager.Cue = AudioManager.Cue.HARVEST
+	AudioManager.play(harvest)
+	check(AudioManager._wanted.has(harvest), "queued before pause")
 	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	check(AudioManager._wanted.is_empty(), "drops the pending cue")
 	# Một biên nhận tới muộn trong khung hình cuối vẫn có thể yêu cầu phát tiếng và rung.
-	var before: int = AudioManager._last_ms.get(hatch, -1)
+	var before: int = AudioManager._last_ms.get(harvest, -1)
 	var receipt: CommandReceipt = CommandReceipt.new()
-	receipt.tutorial_event = "egg_hatched"
+	receipt.buildings_collected = 1
 	AudioManager._on_receipt(receipt)
 	check(AudioManager._wanted.is_empty(), "ignores late effects in the background")
 	AudioManager._flush()
-	equal(AudioManager._last_ms.get(hatch, -1), before, "no emission or cooldown while paused")
+	equal(AudioManager._last_ms.get(harvest, -1), before, "no emission or cooldown while paused")
 	AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 	check(AudioManager._wanted.is_empty(), "no replay after resume")
 	AudioManager._on_receipt(receipt)
-	check(AudioManager._wanted.has(hatch), "a new cue works immediately")
+	check(AudioManager._wanted.has(harvest), "a new cue works immediately")
 	AudioManager.stop_effects()
+
+
+func test_hatch_reveal_owns_the_tutorial_hatch_sound() -> void:
+	var receipt: CommandReceipt = CommandReceipt.new()
+	receipt.tutorial_event = "egg_hatched"
+	var cues: Array[AudioManager.Cue] = Audio.cues_for(receipt)
+	check(not cues.has(AudioManager.Cue.HATCH) and not cues.has(AudioManager.Cue.HATCH_RARE), "no double hatch sound before the reveal")
 
 
 func test_dragon_voice_only_applies_to_its_own_chirp() -> void:

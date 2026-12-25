@@ -1,9 +1,10 @@
 class_name PersonModel
 extends Node3D
-## Người trên đảo, dựng bằng mã cho tới khi có model đã duyệt (AN06): thủ lĩnh hai mẫu và thợ xây.
+## Người trên đảo, dựng bằng mã cho tới khi có model đã duyệt (AN06): thủ lĩnh hai mẫu, thợ xây và bốn nhân vật cốt truyện.
 ## Cả người là một lưới bám bảy xương nên mỗi người chỉ tốn một lượt vẽ. Mặt quay về +Z như rồng.
 
-enum Look { LEADER_F, LEADER_M, BUILDER }
+## Bốn mẫu cuối là Bà Mây lái đò, Cả Đẽo thợ cả, Thầy Lục giữ sổ và Ngàn gác đỉnh gió, theo chân dung trong assets/npc.
+enum Look { LEADER_F, LEADER_M, BUILDER, FERRY, CARVER, SCRIBE, WATCHER }
 enum Bone { HIPS, CHEST, HEAD, ARM_L, ARM_R, LEG_L, LEG_R }
 
 const HEIGHT: float = 1.75
@@ -19,7 +20,7 @@ const STRAW: Color = Color("dcb878")
 const STRAW_DARK: Color = Color("c49a5c")
 const SHOE: Color = Color("8a5a3a")
 ## Độ dài từng clip, giây; clip lặp thì đầu và cuối trùng dáng.
-const LENGTHS: Dictionary[StringName, float] = {&"idle": 3.0, &"walk": 0.8, &"hammer": 1.0, &"wave": 1.5, &"pet": 2.0, &"point": 1.2, &"cheer": 1.5, &"carry": 1.0, &"rest": 3.0}
+const LENGTHS: Dictionary[StringName, float] = {&"idle": 3.0, &"walk": 0.8, &"hammer": 1.0, &"wave": 1.5, &"pet": 2.0, &"point": 1.2, &"cheer": 1.5, &"carry": 1.0, &"rest": 3.0, &"talk": 4.0}
 const LOOPS: Array[StringName] = [&"idle", &"walk", &"hammer", &"carry", &"rest"]
 const RATE: float = 16.0
 const FAR: float = 130.0
@@ -207,6 +208,12 @@ static func pose_at(clip: StringName, u: float) -> PackedVector3Array:
 			out[Bone.ARM_R] = Vector3(lerpf(0, -82 + 12 * sin(TAU * 3 * u), ease_in), 14 * ease_in * sin(TAU * 3 * u), -9)
 			out[Bone.CHEST] = Vector3(12, 0, 0) * ease_in
 			out[Bone.HEAD] = Vector3(-8, 0, 6) * ease_in
+		&"talk":
+			# Hai nhịp tay ra hiệu, đầu gật theo.
+			out[Bone.ARM_R] = Vector3(lerpf(0, -48 + 16 * sin(TAU * 2 * u), ease_in), 0, -9 - 14 * ease_in)
+			out[Bone.ARM_L] = Vector3(lerpf(0, -26 + 12 * sin(TAU * 2 * u + 2.0), ease_in), 0, 9 + 10 * ease_in)
+			out[Bone.HEAD] = Vector3(4 * sin(TAU * 3 * u), 7 * sin(TAU * u), 0) * ease_in
+			out[Bone.CHEST] = Vector3(3, 0, 0) * ease_in
 		&"point":
 			out[Bone.ARM_R] = Vector3(lerpf(0, -95, ease_in), 0, -9)
 			out[Bone.HEAD] = Vector3(-5, 0, 0) * ease_in
@@ -230,14 +237,17 @@ static func _build(look: Look, outfit: String) -> ArrayMesh:
 	for i: int in NAMES.size():
 		bones.append(Node3D.new())
 		parts.add_child(bones[i])
-	var shirt: Color = {Look.LEADER_F: Color("f2958a"), Look.LEADER_M: Color("f4ecd6"), Look.BUILDER: Color("e08b3e")}[look]
+	var shirt: Color = {Look.LEADER_F: Color("f2958a"), Look.LEADER_M: Color("f4ecd6"), Look.BUILDER: Color("e08b3e"),
+		Look.FERRY: Color("b98f66"), Look.CARVER: Color("f2ead8"), Look.SCRIBE: Color("4f7a55"), Look.WATCHER: Color("7d8794")}[look]
 	if outfit == "outfit.holiday.tet":
 		shirt = Color("d8392f")
-	var trousers: Color = {Look.LEADER_F: shirt, Look.LEADER_M: Color("5f8f8a"), Look.BUILDER: Color("4f6f8f")}[look]
+	var trousers: Color = {Look.LEADER_F: shirt, Look.LEADER_M: Color("5f8f8a"), Look.BUILDER: Color("4f6f8f"),
+		Look.FERRY: Color("7c5a40"), Look.CARVER: Color("6b4a33"), Look.SCRIBE: Color("3f6346"), Look.WATCHER: Color("4a4f5c")}[look]
 	var sleeve: Color = SKIN if look == Look.LEADER_F and outfit != "outfit.holiday.tet" else shirt
 	# Hông, và chân váy của mẫu nữ.
 	MeshKit.ball(bones[Bone.HIPS], trousers, Vector3(0.36, 0.22, 0.28), Vector3(0, 0.47, 0))
-	if look == Look.LEADER_F:
+	# Áo dài của Bà Mây và Thầy Lục cũng buông tới gối.
+	if look in [Look.LEADER_F, Look.FERRY, Look.SCRIBE]:
 		MeshKit.cylinder(bones[Bone.HIPS], shirt, 0.27, 0.16, 0.24, Vector3(0, 0.33, 0))
 	MeshKit.cylinder(bones[Bone.CHEST], shirt, 0.19, 0.15, 0.32, Vector3(0, 0.5, 0))
 	MeshKit.ball(bones[Bone.CHEST], shirt, Vector3(0.36, 0.2, 0.28), Vector3(0, 0.78, 0))
@@ -267,6 +277,35 @@ static func _build(look: Look, outfit: String) -> ArrayMesh:
 			# Búa cầm ở tay phải, chĩa ra trước khi tay buông.
 			MeshKit.cylinder(bones[Bone.ARM_R], Color("a8743f"), 0.028, 0.028, 0.42, Vector3(-0.22, 0.27, 0.16), Vector3(90, 0, 0))
 			MeshKit.box(bones[Bone.ARM_R], Color("7d8790"), Vector3(0.12, 0.26, 0.12), Vector3(-0.22, 0.35, 0.38))
+		Look.FERRY:
+			# Khăn choàng xanh và đèn đò cầm tay trái.
+			MeshKit.cylinder(bones[Bone.CHEST], Color("8fc1d6"), 0.27, 0.17, 0.17, Vector3(0, 0.7, 0))
+			var lamp: Node3D = bones[Bone.ARM_L]
+			MeshKit.cylinder(lamp, Color("8a5a3a"), 0.015, 0.015, 0.14, Vector3(0.22, 0.34, 0.03))
+			MeshKit.cylinder(lamp, Color("8a5a3a"), 0.09, 0.05, 0.05, Vector3(0.22, 0.3, 0.03))
+			MeshKit.cylinder(lamp, Color("ffdf7a"), 0.065, 0.065, 0.13, Vector3(0.22, 0.17, 0.03))
+			MeshKit.cylinder(lamp, Color("8a5a3a"), 0.085, 0.085, 0.03, Vector3(0.22, 0.14, 0.03))
+		Look.CARVER:
+			# Tạp dề da và rìu đẽo.
+			MeshKit.box(bones[Bone.CHEST], Color("a8683a"), Vector3(0.28, 0.34, 0.07), Vector3(0, 0.52, 0.16))
+			MeshKit.box(bones[Bone.CHEST], Color("8a5230"), Vector3(0.15, 0.1, 0.03), Vector3(0, 0.45, 0.2))
+			MeshKit.cylinder(bones[Bone.ARM_R], Color("a8743f"), 0.028, 0.028, 0.5, Vector3(-0.22, 0.27, 0.16), Vector3(90, 0, 0))
+			MeshKit.box(bones[Bone.ARM_R], Color("a3a8ab"), Vector3(0.05, 0.26, 0.16), Vector3(-0.22, 0.38, 0.4))
+		Look.SCRIBE:
+			# Vạt áo chéo và hai cuộn sổ ôm bên tay trái.
+			MeshKit.box(bones[Bone.CHEST], Color("ead9ae"), Vector3(0.07, 0.34, 0.04), Vector3(0.03, 0.66, 0.155), Vector3(-8, 0, 24))
+			MeshKit.box(bones[Bone.CHEST], Color("ead9ae"), Vector3(0.07, 0.3, 0.04), Vector3(-0.06, 0.7, 0.15), Vector3(-8, 0, -24))
+			for i: int in 2:
+				var roll: Vector3 = Vector3(0.25, 0.5 + 0.1 * i, 0.12)
+				MeshKit.cylinder(bones[Bone.ARM_L], Color("ecd9a0"), 0.055, 0.055, 0.4, roll - Vector3(0, 0, 0.2), Vector3(90, 0, 0))
+				MeshKit.cylinder(bones[Bone.ARM_L], [Color("b8432f"), Color("4f7f9c")][i], 0.06, 0.06, 0.07, roll, Vector3(90, 0, 0))
+		Look.WATCHER:
+			# Áo choàng, khuy vàng và gậy đá sáng.
+			MeshKit.cylinder(bones[Bone.CHEST], Color("2f7d79"), 0.34, 0.17, 0.6, Vector3(0, 0.25, -0.07))
+			MeshKit.cylinder(bones[Bone.CHEST], Color("2f7d79"), 0.27, 0.17, 0.14, Vector3(0, 0.72, 0))
+			MeshKit.ball(bones[Bone.CHEST], Color("e0a23c"), Vector3(0.09, 0.09, 0.05), Vector3(0, 0.78, 0.2))
+			MeshKit.cylinder(bones[Bone.ARM_R], Color("8a5f38"), 0.03, 0.03, 0.98, Vector3(-0.27, 0.02, 0.17))
+			MeshKit.ball(bones[Bone.ARM_R], Color("8fd9c8"), Vector3(0.16, 0.24, 0.16), Vector3(-0.27, 1.06, 0.17))
 	var made: ArrayMesh = DecorModel.merge(parts, PackedInt32Array(range(NAMES.size())))
 	parts.free()
 	return made
@@ -308,6 +347,9 @@ static func _head(head: Node3D, look: Look, santa: bool) -> void:
 	for i: int in 3:
 		var side: float = i - 1.0
 		MeshKit.ball(head, Color("a8433c"), Vector3(0.085, 0.034, 0.03), middle + Vector3(side * 0.045, -0.142 + 0.014 * absf(side), 0.246), Vector3(0, 0, 32 * side))
+	if look >= Look.FERRY:
+		_story_head(head, look, middle)
+		return
 	# Tóc: sau gáy và mái; mẫu nữ có hai lọn buông.
 	MeshKit.ball(head, HAIR, Vector3(0.66, 0.56, 0.52), middle + Vector3(0, 0.05, -0.08))
 	MeshKit.ball(head, HAIR, Vector3(0.52, 0.16, 0.2), middle + Vector3(0, 0.2, 0.18), Vector3(-20, 0, 0))
@@ -336,3 +378,51 @@ static func _head(head: Node3D, look: Look, santa: bool) -> void:
 			var turn: float = TAU * i / 5
 			MeshKit.ball(head, Color("ee6f93"), Vector3(0.12, 0.12, 0.06), flower + Vector3(cos(turn) * 0.07, sin(turn) * 0.07, 0), Vector3(0, 45, 0))
 		MeshKit.ball(head, Color("f6cf5a"), Vector3(0.06, 0.06, 0.08), flower + Vector3(0.03, 0, 0.03))
+
+
+## Tóc, râu và mũ của nhân vật cốt truyện.
+static func _story_head(head: Node3D, look: Look, middle: Vector3) -> void:
+	var top: Vector3 = middle + Vector3(0, 0.2, -0.02)
+	match look:
+		Look.FERRY:
+			var white: Color = Color("ece8e0")
+			MeshKit.ball(head, white, Vector3(0.66, 0.54, 0.52), middle + Vector3(0, 0.03, -0.08))
+			for sign: float in [1.0, -1.0]:
+				MeshKit.ball(head, white, Vector3(0.12, 0.4, 0.2), middle + Vector3(0.3 * sign, -0.1, 0.02))
+			MeshKit.cylinder(head, STRAW, 0.51, 0.45, 0.05, top + Vector3(0, 0, -0.02), Vector3(-6, 0, 0))
+			MeshKit.ball(head, STRAW, Vector3(0.58, 0.5, 0.58), top + Vector3(0, 0.08, 0))
+			MeshKit.cylinder(head, Color("5b8fb0"), 0.31, 0.295, 0.08, top + Vector3(0, 0.05, 0))
+		Look.CARVER:
+			MeshKit.ball(head, HAIR, Vector3(0.66, 0.6, 0.54), middle + Vector3(0, 0.08, -0.08))
+			MeshKit.ball(head, HAIR, Vector3(0.6, 0.24, 0.44), middle + Vector3(0, 0.23, 0.03))
+			MeshKit.cylinder(head, Color("e07a2e"), 0.325, 0.315, 0.09, middle + Vector3(0, 0.11, 0))
+			# Râu quai nón che cằm, chừa miệng.
+			MeshKit.ball(head, HAIR, Vector3(0.52, 0.34, 0.34), middle + Vector3(0, -0.25, 0.1))
+			for sign: float in [1.0, -1.0]:
+				MeshKit.ball(head, HAIR, Vector3(0.14, 0.3, 0.3), middle + Vector3(0.25 * sign, -0.12, 0.08))
+				MeshKit.ball(head, HAIR, Vector3(0.14, 0.05, 0.05), middle + Vector3(0.07 * sign, -0.1, 0.27), Vector3(0, 0, -14 * sign))
+				MeshKit.ball(head, HAIR, Vector3(0.13, 0.04, 0.04), middle + Vector3(0.13 * sign, 0.08, 0.262), Vector3(0, 0, 10 * sign))
+		Look.SCRIBE:
+			var grey: Color = Color("6f6a64")
+			MeshKit.ball(head, grey, Vector3(0.65, 0.56, 0.52), middle + Vector3(0, 0.06, -0.09))
+			MeshKit.ball(head, grey, Vector3(0.56, 0.2, 0.36), middle + Vector3(0, 0.22, 0.05))
+			MeshKit.ball(head, grey, Vector3(0.2, 0.18, 0.2), middle + Vector3(0, 0.36, -0.03))
+			MeshKit.cylinder(head, grey, 0.015, 0.075, 0.26, middle + Vector3(0, -0.45, 0.25), Vector3(-6, 0, 0))
+			var ring: TorusMesh = TorusMesh.new()
+			ring.outer_radius = 0.095
+			ring.inner_radius = 0.075
+			ring.rings = 12
+			ring.ring_segments = 4
+			for sign: float in [1.0, -1.0]:
+				MeshKit.add(head, ring, Color("c08a2e"), middle + Vector3(0.12 * sign, 0.0, 0.292), Vector3(90, 0, 0))
+			MeshKit.box(head, Color("c08a2e"), Vector3(0.06, 0.015, 0.015), middle + Vector3(0, 0.01, 0.3))
+		Look.WATCHER:
+			MeshKit.ball(head, Color("2c2a30"), Vector3(0.54, 0.2, 0.24), middle + Vector3(0, 0.17, 0.16), Vector3(-16, 0, 0))
+			# Mũ trùm ôm sau đầu, hở mặt.
+			MeshKit.ball(head, Color("2f7d79"), Vector3(0.78, 0.8, 0.62), middle + Vector3(0, 0.05, -0.13))
+			var rim: TorusMesh = TorusMesh.new()
+			rim.outer_radius = 0.41
+			rim.inner_radius = 0.27
+			rim.rings = 16
+			rim.ring_segments = 6
+			MeshKit.add(head, rim, Color("256663"), middle + Vector3(0, 0.04, 0.08), Vector3(82, 0, 0))

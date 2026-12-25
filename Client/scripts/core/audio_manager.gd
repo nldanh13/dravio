@@ -400,9 +400,7 @@ static func cues_for(receipt: CommandReceipt) -> Array[Cue]:
 		out.append(Cue.FEED)
 	if receipt.started_job != null:
 		out.append(Cue.BUILD_START if receipt.started_job.is_construction() else Cue.EGG_START)
-	if receipt.tutorial_event == "egg_hatched":
-		out.append(Cue.HATCH)
-	elif receipt.tutorial_event == "farm_1_built":
+	if receipt.tutorial_event == "farm_1_built":
 		out.append(Cue.BUILD_DONE)
 	return out
 

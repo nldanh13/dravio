@@ -164,6 +164,12 @@ func _tutorial() -> void:
 			await get_tree().process_frame
 			if Time.get_ticks_msec() > patience:
 				_fail("Tapping did not finish " + step.id)
+		if step.id == "TUT_006":
+			# Rồng Mộc hiện ra rồi tự trả lại đảo.
+			await _until(func() -> bool: return Router.current() == "reveal", "The first dragon hatched without its moment")
+			await _wait(2.8)
+			await _shot("TUT_006_reveal")
+			await _until(func() -> bool: return Router.depth() == 0, "The first hatch did not give the island back")
 
 
 ## Bàn phím ảo che nửa dưới màn hình: ô tên phải trượt lên trên nó, rồi về chỗ cũ khi bàn phím đóng.
@@ -249,6 +255,10 @@ func _shortage() -> void:
 
 ## Nút chính của thẻ công trình chỉ chỗ kiếm khi đảo hết sạch tài nguyên.
 func _broke() -> void:
+	# Các bước trước có thể để camera lệch, Nhà chính nằm dưới nút của HUD.
+	var hall: BuildingView = _find(func(node: Node) -> bool: return node is BuildingView and (node as BuildingView).type_id == IslandState.HQ)
+	(_find(func(node: Node) -> bool: return node is IslandCamera) as IslandCamera).focus_on(hall.position, IslandCamera.START_DISTANCE)
+	await _wait(0.8)
 	var purse: Dictionary[String, int] = _empty_purse()
 	await _tap_view(IslandState.HQ)
 	await _wait(0.3)
@@ -288,6 +298,38 @@ func _last_seconds() -> void:
 	await _shot("hatch_ready")
 	Session.state.jobs.erase(job)
 	Router.clear()
+	await _new_species()
+
+
+## Loài gặp lần đầu nở ra: bóng đen, lên màu, rồi thẻ thông tin. Biên nhận giả, máy chủ không đổi.
+func _new_species() -> void:
+	var receipt: CommandReceipt = CommandReceipt.new()
+	receipt.new_dragon = IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state.dragons[0]
+	receipt.new_dragon.species_id = "DRG_008"
+	receipt.new_dragon.age = DragonState.Age.BABY
+	receipt.new_dragon.rarity = "Mythic"
+	receipt.codex_first = true
+	Session.receipt_received.emit(receipt)
+	await _wait(1.05)
+	await _shot("reveal_crack")
+	await _wait(0.8)
+	await _shot("reveal_shadow")
+	await _wait(2.0)
+	await _shot("reveal_end")
+	if Router.current() != "reveal":
+		_fail("A hatchling did not get its moment")
+	Router.clear()
+	await _wait(0.2)
+	# Sách rồng ngắm được loài đã nuôi ở cả ba tuổi.
+	Router.open("codex")
+	await _wait(0.4)
+	await _press(I18n.t("ui.codex.age", {"a": I18n.t("age.adult")}))
+	await _wait(0.5)
+	await _shot("codex_hatchling")
+	if (_find(func(node: Node) -> bool: return node is DragonStage) as DragonStage)._age != DragonState.Age.BABY:
+		_fail("The Dragon Book does not show the hatchling")
+	Router.clear()
+	await _wait(0.2)
 
 
 ## Chỉ trong ảnh chụp của client, máy chủ không đổi. Trả về số cũ để đặt lại.
@@ -308,6 +350,21 @@ func _offline() -> void:
 	await _wait(0.1)
 	if _find(sending) != null:
 		_fail("The sending strip stayed after the answer")
+	# Vừa rớt thì im, quá hai giây rưỡi mới báo; nối lại được thì nói.
+	var strip: Control = _main._link_strip
+	Session._set_link(Session.Link.RECONNECTING, "DISCONNECTED")
+	await _wait(1.0)
+	if strip.visible:
+		_fail("A short drop was announced")
+	Session.retry_now()
+	await _until(func() -> bool: return Session.link == Session.Link.ONLINE, "The short drop did not reconnect")
+	if strip.visible:
+		_fail("A short drop was announced once it was over")
+	Session._set_link(Session.Link.RECONNECTING, "DISCONNECTED")
+	await _until(func() -> bool: return strip.visible, "A long drop said nothing", 4)
+	await _shot("reconnecting")
+	Session.retry_now()
+	await _until(func() -> bool: return Session.link == Session.Link.ONLINE, "The long drop did not reconnect")
 	Session._set_link(Session.Link.BLOCKED, "DISCONNECTED")
 	await _wait(0.2)
 	await _shot("offline")
@@ -682,6 +739,7 @@ func _todo() -> void:
 
 ## Thu hoạch lúc nãy đã đủ nhiệm vụ cốt truyện đầu: nhận, nghe hết lời kết rồi sang nhiệm vụ sau.
 func _story() -> void:
+	await _meet_guest()
 	Router.open("quests")
 	await _wait(0.3)
 	await _press("%s (1)" % I18n.t("ui.quest.tab.story"))
@@ -703,6 +761,29 @@ func _story() -> void:
 	await _shot("story_last")
 	Router.clear()
 	await _wait(0.2)
+
+
+## Bà Mây đứng trước Nhà chính với dấu chấm than vì có thưởng chờ; chạm vào thì mở Hành trình đảo.
+func _meet_guest() -> void:
+	Router.clear()
+	await _wait(0.3)
+	var guest: StoryGuest = _find(func(node: Node) -> bool: return node is StoryGuest)
+	if guest.person == null or guest._mark == null:
+		_fail("Nobody waits by the Main Hall with the story reward")
+		return
+	var camera: IslandCamera = _find(func(node: Node) -> bool: return node is IslandCamera)
+	camera.focus_on(guest.person.position, IslandCamera.NEAR_DISTANCE)
+	await _wait(0.9)
+	guest._speak()
+	await _wait(1.2)
+	await _shot("guest_talks")
+	await _tap(camera.unproject_position(guest.person.position + Vector3(0, 1.0, 0)))
+	await _until(func() -> bool: return Router.is_open("story"), "Tapping the story character did not open the story")
+	await _wait(0.3)
+	Router.clear()
+	camera.focus_on(IslandCamera.CENTER, IslandCamera.START_DISTANCE)
+	await _wait(0.5)
+	await _shot("guest_island")
 
 
 ## Hành trình đầu tiên: thu hoạch đã xong bước một; lát đường rồi dọn cây đổ, thưởng về sau 30 giây.
@@ -1114,6 +1195,7 @@ func _specialize() -> void:
 	await _move_farm(farm)
 	await _help_farm(farm)
 	await _help_builders()
+	await _level_up()
 	await _meet_leader()
 	await _say_goodbye()
 	await _teach()
@@ -2548,19 +2630,26 @@ func _meet_leader() -> void:
 			await _shot("leader_pet")
 			if not people.leader.model.is_acting():
 				_fail("The leader did not pet the dragon")
-	# Ra chỗ trống để không có gì sau lưng.
-	var spot: Vector3 = people.leader.position
+	# Ra chỗ trống. Thủ lĩnh nhường cú chạm cho rồng đi ngang sau lưng, nên có ai ở đó thì đổi chỗ khác.
+	var middle: Vector2i = IslandPaths.cell_of(camera._focus)
+	var mark: WorldTarget = people.leader.find_children("*", "WorldTarget", false, false)[0]
+	var at: Vector2 = Vector2.ZERO
+	var clear: bool = false
 	for x: int in range(-8, 9):
-		var cell: Vector2i = IslandPaths.cell_of(camera._focus) + Vector2i(x, -5)
-		if people._paths.is_free(cell) and people._paths.is_free(cell + Vector2i(0, 1)) and people._paths.is_free(cell + Vector2i(1, 1)):
-			spot = RoadView.middle(cell)
-			break
-	people.leader.stop()
-	people._rest.stop()
-	people.leader.position = spot
-	camera.focus_on(spot, IslandCamera.NEAR_DISTANCE)
-	await _wait(0.6)
-	await _tap(camera.unproject_position(spot + Vector3(0, 0.7, 0)))
+		var cell: Vector2i = middle + Vector2i(x, -5)
+		if clear or not (people._paths.is_free(cell) and people._paths.is_free(cell + Vector2i(0, 1)) and people._paths.is_free(cell + Vector2i(1, 1))):
+			continue
+		people.leader.stop()
+		people._rest.stop()
+		people.leader.position = RoadView.middle(cell)
+		camera.focus_on(people.leader.position, IslandCamera.NEAR_DISTANCE)
+		await _wait(0.6)
+		# Bản đảo mới tới giữa chừng có thể cho thủ lĩnh đi tiếp, nên chạm đúng chỗ đang đứng.
+		at = camera.unproject_position(people.leader.position + Vector3(0, 0.7, 0))
+		clear = camera._target_at(at) == mark
+	if not clear:
+		_fail("Nowhere to tap the leader: %s is in the way" % camera._target_at(at))
+	await _tap(at)
 	await _until(func() -> bool: return Router.is_open("leader"), "Tapping the leader did not open their profile")
 	await _wait(0.3)
 	Router.clear()
@@ -2582,8 +2671,29 @@ func _meet_leader() -> void:
 		_fail("Tapping the ground did not zoom into that part of the island")
 	await _shot("zoomed_in")
 	await _nest_scenes(camera)
+	await _island_rests()
 	camera.focus_on(IslandCamera.CENTER, IslandCamera.START_DISTANCE)
 	await _wait(0.6)
+
+
+## Màn lớn che đảo thì đảo thôi vẽ và hiện hình chụp; đóng màn thì đảo sống lại.
+func _island_rests() -> void:
+	var still: StillIsland = _find(func(node: Node) -> bool: return node is StillIsland)
+	Router.open("bag")
+	await _until(func() -> bool: return get_viewport().disable_3d, "The island is still drawn behind the bag", 5)
+	await _wait(0.5)
+	await _shot("island_rests")
+	Router.back()
+	await _wait(0.3)
+	if get_viewport().disable_3d or still.is_still() or not still._objects.can_process():
+		_fail("The island did not wake up after the bag closed")
+	# Mở rồi đóng ngay, trước khi kịp chụp xong.
+	Router.open("bag")
+	Router.back()
+	await _wait(0.5)
+	if get_viewport().disable_3d or not still._objects.can_process():
+		_fail("A window closed at once left the island asleep")
+	await _shot("island_awake")
 
 
 ## Bắt đầu lai thì bố mẹ tới cạnh tổ, có trứng thì trứng nằm trong ổ. Việc lai giả vì chờ lai thật quá lâu.
@@ -2615,6 +2725,11 @@ func _nest_scenes(camera: IslandCamera) -> void:
 		_fail("Nobody heard the parents walk to the nest: %s" % heard)
 	if pair[0].position.distance_to(pair[1].position) > pair[0].closeness(pair[1]) * 1.6:
 		_fail("The parents are too far apart to touch noses")
+	# Máy chủ có thể vừa gửi bản đảo mới không có việc lai giả này, nên đưa lại vào bản đang dùng.
+	state = Session.state
+	if not state.jobs.has(job):
+		state.jobs.append(job)
+		scenes.refresh(state)
 	state.jobs.erase(job)
 	state.eggs.append(EggState.new())
 	scenes.refresh(state)
@@ -2624,6 +2739,30 @@ func _nest_scenes(camera: IslandCamera) -> void:
 		_fail("The new egg is not in the nest")
 	await _shot("nest_egg")
 	scenes.refresh(state)
+
+
+## Nhà chính rồi thủ lĩnh lên cấp trong lúc một màn đang mở: về đảo mới mừng, lần lượt từng cái, vẫn chạm được đảo.
+func _level_up() -> void:
+	var banner: LevelBanner = _find(func(node: Node) -> bool: return node is LevelBanner)
+	var before: IslandState = IslandState.new()
+	before.account.hq_level = Session.state.account.hq_level - 1
+	before.account.leader_level = Session.state.account.leader_level - 1
+	Router.open("bag")
+	banner.follow(before, Session.state)
+	await _wait(0.3)
+	if banner.visible:
+		_fail("The level banner covers an open screen")
+	Router.clear()
+	await _until(func() -> bool: return banner.is_visible_in_tree(), "The Main Hall level was not celebrated")
+	await _wait(0.4)
+	await _shot("level_hall")
+	banner._close()
+	await _wait(0.3)
+	if not banner.is_visible_in_tree():
+		_fail("The leader level was not celebrated after the Main Hall")
+	await _wait(0.6)
+	await _shot("level_leader")
+	await _until(func() -> bool: return not banner.visible, "The level banner did not go away")
 
 
 ## Rồng giúp thợ nâng Nhà chính: giờ xong đúng như màn đã hứa, gọi về thì thợ làm tiếp.
@@ -3109,7 +3248,12 @@ func _audit(title: String) -> void:
 		# Tên toàn chữ W dài gấp đôi mọi tên thật; ở cỡ lớn nhất nó được phép cụt.
 		if Settings.is_large_text() and label.text == LONG_NAME:
 			continue
-		if not label.is_visible_in_tree() or label.text.is_empty() or label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+		if not label.is_visible_in_tree() or label.text.is_empty():
+			continue
+		if label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			var word: String = _cut_word(label)
+			if not word.is_empty():
+				_flaw("%s: '%s' does not fit on a line of '%s'" % [title, word, label.text])
 			continue
 		var wide: float = label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
 		if label.size.x < wide * MIN_TEXT:
@@ -3118,6 +3262,19 @@ func _audit(title: String) -> void:
 		var panel: PanelContainer = node as PanelContainer
 		if panel.is_visible_in_tree() and _scroll_of(panel) == null and not view.encloses(panel.get_global_rect()):
 			_flaw("%s: a panel leaves the screen at %s" % [title, panel.get_global_rect()])
+
+
+## Từ dài hơn cả dòng: chữ xuống dòng sẽ bẻ nó làm đôi hoặc cắt mất đuôi.
+static func _cut_word(label: Label) -> String:
+	for word: String in label.text.replace("\n", " ").split(" ", false):
+		# Tên toàn chữ W dài gấp đôi mọi tên thật.
+		if Settings.is_large_text() and word == LONG_NAME:
+			continue
+		# Bản giả kéo dài chữ dồn cả phần thêm vào từ cuối; đó không phải một từ thật nên chỉ đo phần gốc.
+		var real: String = word.rstrip("n") if I18n.stretch > 0.0 else word
+		if label.get_theme_font("font").get_string_size(real, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x > label.size.x + 1.0:
+			return word
+	return ""
 
 
 static func _scroll_of(node: Node) -> ScrollContainer:
