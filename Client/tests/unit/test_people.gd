@@ -64,3 +64,19 @@ func test_every_look_is_one_mesh_on_seven_bones() -> void:
 		equal((person.get_node("Skeleton") as Skeleton3D).get_bone_count(), PersonModel.NAMES.size())
 		check(absf(body.mesh.get_aabb().end.y - PersonModel.HEIGHT) < 0.15, "height %.2f" % body.mesh.get_aabb().end.y)
 		person.free()
+
+
+func test_every_outfit_changes_the_leader() -> void:
+	var plain: int = PersonModel._build(PersonModel.Look.LEADER_F, "").surface_get_array_len(0)
+	for id: String in ["outfit.holiday.christmas", "outfit.holiday.tet", "outfit.holiday.halloween", "outfit.season.1", "outfit.season.12"]:
+		check(PersonModel._build(PersonModel.Look.LEADER_F, id).surface_get_array_len(0) != plain, id + " looks like everyday clothes")
+
+
+func test_wood_is_put_down() -> void:
+	var person: PersonModel = PersonModel.new(PersonModel.Look.BUILDER)
+	person.set_loaded(true)
+	check(person._load != null, "wood on the shoulder")
+	person.set_loaded(true)
+	person.set_loaded(false)
+	check(person._load == null, "wood put down")
+	person.free()

@@ -19,13 +19,15 @@ const STRAW: Color = Color("dcb878")
 const STRAW_DARK: Color = Color("c49a5c")
 const SHOE: Color = Color("8a5a3a")
 ## Độ dài từng clip, giây; clip lặp thì đầu và cuối trùng dáng.
-const LENGTHS: Dictionary[StringName, float] = {&"idle": 3.0, &"walk": 0.8, &"hammer": 1.0, &"wave": 1.5, &"pet": 2.0, &"point": 1.2, &"cheer": 1.5}
-const LOOPS: Array[StringName] = [&"idle", &"walk", &"hammer"]
+const LENGTHS: Dictionary[StringName, float] = {&"idle": 3.0, &"walk": 0.8, &"hammer": 1.0, &"wave": 1.5, &"pet": 2.0, &"point": 1.2, &"cheer": 1.5, &"carry": 1.0, &"rest": 3.0}
+const LOOPS: Array[StringName] = [&"idle", &"walk", &"hammer", &"carry", &"rest"]
 const RATE: float = 16.0
 const FAR: float = 130.0
 
 static var _clips: AnimationLibrary
-static var _meshes: Dictionary[Look, ArrayMesh] = {}
+## Lưới đã dựng, theo mẫu và trang phục.
+static var _meshes: Dictionary[String, ArrayMesh] = {}
+static var _planks: ArrayMesh
 
 ## Dáng quay về khi làm xong một cử chỉ.
 var rest: StringName = &"idle":
@@ -35,9 +37,11 @@ var rest: StringName = &"idle":
 			_settle()
 
 var _player: AnimationPlayer = AnimationPlayer.new()
+var _load: BoneAttachment3D
 
 
-func _init(look: Look) -> void:
+## [param outfit] là mã trang phục đang mặc, rỗng khi mặc đồ thường.
+func _init(look: Look, outfit: String = "") -> void:
 	var skeleton: Skeleton3D = Skeleton3D.new()
 	skeleton.name = "Skeleton"
 	for i: int in NAMES.size():
@@ -48,9 +52,10 @@ func _init(look: Look) -> void:
 	add_child(skeleton)
 	var body: MeshInstance3D = MeshInstance3D.new()
 	body.name = "Body"
-	if not _meshes.has(look):
-		_meshes[look] = _build(look)
-	body.mesh = _meshes[look]
+	var key: String = "%d %s" % [look, outfit]
+	if not _meshes.has(key):
+		_meshes[key] = _build(look, outfit)
+	body.mesh = _meshes[key]
 	body.material_override = DecorModel.paint()
 	skeleton.add_child(body)
 	body.skin = skeleton.create_skin_from_rest_transforms()
@@ -77,6 +82,31 @@ func _ready() -> void:
 func play(clip: StringName, pace: float = 1.0) -> void:
 	if not Settings.reduced_motion:
 		_player.play(clip, -1, pace)
+
+
+## Vác bó gỗ trên vai, hoặc đặt xuống.
+func set_loaded(on: bool) -> void:
+	if on == (_load != null):
+		return
+	if not on:
+		_load.queue_free()
+		_load = null
+		return
+	if _planks == null:
+		var parts: Node3D = Node3D.new()
+		for i: int in 3:
+			MeshKit.box(parts, [Color("c99b5f"), Color("b98548"), Color("d4aa70")][i], Vector3(0.13, 0.07, 1.25), Vector3((i % 2) * 0.13, 0.07 * (i / 2), 0.05 * i))
+		_planks = DecorModel.merge(parts)
+		parts.free()
+	_load = BoneAttachment3D.new()
+	_load.bone_name = "chest"
+	var wood: MeshInstance3D = MeshInstance3D.new()
+	wood.mesh = _planks
+	wood.material_override = DecorModel.paint()
+	wood.position = Vector3(-0.36, 0.36, 0.05)
+	wood.visibility_range_end = FAR
+	_load.add_child(wood)
+	get_node("Skeleton").add_child(_load)
 
 
 func is_acting() -> bool:
@@ -148,6 +178,23 @@ static func pose_at(clip: StringName, u: float) -> PackedVector3Array:
 			out[Bone.LEG_L] = Vector3(-12, 0, 0)
 			out[Bone.LEG_R] = Vector3(12, 0, 0)
 			out[NAMES.size()].y = -0.02
+		&"carry":
+			# Bước ngắn, tay phải giữ bó gỗ trên vai.
+			out[Bone.LEG_L] = Vector3(-24 * wave, 0, 0)
+			out[Bone.LEG_R] = Vector3(24 * wave, 0, 0)
+			out[Bone.ARM_L].x = 18 * wave
+			out[Bone.ARM_R] = Vector3(-115, 0, -28)
+			out[Bone.CHEST] = Vector3(6, 0, 3 * wave)
+			out[NAMES.size()].y = 0.03 * absf(cos(TAU * u)) - 0.03
+		&"rest":
+			# Ngồi duỗi chân, thở đều.
+			out[Bone.LEG_L] = Vector3(-84, -14, 0)
+			out[Bone.LEG_R] = Vector3(-84, 14, 0)
+			out[Bone.ARM_L] = Vector3(28, 0, 16)
+			out[Bone.ARM_R] = Vector3(28, 0, -16)
+			out[Bone.CHEST] = Vector3(-10 + 2 * wave, 0, 0)
+			out[Bone.HEAD] = Vector3(6, 6 * wave, 0)
+			out[NAMES.size()].y = -0.33
 		&"wave":
 			out[Bone.ARM_R] = Vector3(-8 * ease_in, 0, lerpf(-9, -128 + 18 * sin(TAU * 3 * u), ease_in))
 			out[Bone.HEAD] = Vector3(-4, 0, 7) * ease_in
@@ -173,15 +220,17 @@ static func pose_at(clip: StringName, u: float) -> PackedVector3Array:
 # ── Hình ────────────────────────────────────────────────────────────────────
 
 ## Mỗi xương gom các khối của mình dưới một nút, đúng thứ tự [enum Bone].
-static func _build(look: Look) -> ArrayMesh:
+static func _build(look: Look, outfit: String) -> ArrayMesh:
 	var parts: Node3D = Node3D.new()
 	var bones: Array[Node3D] = []
 	for i: int in NAMES.size():
 		bones.append(Node3D.new())
 		parts.add_child(bones[i])
 	var shirt: Color = {Look.LEADER_F: Color("f2958a"), Look.LEADER_M: Color("f4ecd6"), Look.BUILDER: Color("e08b3e")}[look]
-	var trousers: Color = {Look.LEADER_F: Color("f2958a"), Look.LEADER_M: Color("5f8f8a"), Look.BUILDER: Color("4f6f8f")}[look]
-	var sleeve: Color = SKIN if look == Look.LEADER_F else shirt
+	if outfit == "outfit.holiday.tet":
+		shirt = Color("d8392f")
+	var trousers: Color = {Look.LEADER_F: shirt, Look.LEADER_M: Color("5f8f8a"), Look.BUILDER: Color("4f6f8f")}[look]
+	var sleeve: Color = SKIN if look == Look.LEADER_F and outfit != "outfit.holiday.tet" else shirt
 	# Hông, và chân váy của mẫu nữ.
 	MeshKit.ball(bones[Bone.HIPS], trousers, Vector3(0.36, 0.22, 0.28), Vector3(0, 0.47, 0))
 	if look == Look.LEADER_F:
@@ -197,8 +246,9 @@ static func _build(look: Look) -> ArrayMesh:
 		var leg: Node3D = bones[Bone.LEG_L + side]
 		MeshKit.cylinder(leg, SKIN if look == Look.LEADER_F else trousers, 0.065, 0.08, 0.36, Vector3(0.1 * sign, 0.1, 0))
 		MeshKit.ball(leg, SHOE, Vector3(0.16, 0.14, 0.24), Vector3(0.1 * sign, 0.07, 0.03))
-	_head(bones[Bone.HEAD], look)
-	match look:
+	_head(bones[Bone.HEAD], look, outfit == "outfit.holiday.christmas")
+	_wear(bones[Bone.CHEST], outfit)
+	match look if outfit.is_empty() or outfit.ends_with("christmas") else -1:
 		Look.LEADER_F:
 			for i: int in 5:
 				var turn: float = (i - 2) * 0.42
@@ -218,7 +268,30 @@ static func _build(look: Look) -> ArrayMesh:
 	return made
 
 
-static func _head(head: Node3D, look: Look) -> void:
+## Phần trang phục trên thân, cùng kiểu với lớp vẽ trên ảnh thủ lĩnh.
+static func _wear(chest: Node3D, outfit: String) -> void:
+	match outfit:
+		"outfit.holiday.tet":
+			MeshKit.cylinder(chest, Color("b8271f"), 0.13, 0.11, 0.07, Vector3(0, 0.83, 0))
+			for spot: Vector3 in [Vector3(0.03, 0.76, 0.15), Vector3(0.07, 0.69, 0.155), Vector3(0.1, 0.61, 0.155)]:
+				MeshKit.ball(chest, Color("ffd34f"), Vector3.ONE * 0.045, spot)
+			for spot: Vector3 in [Vector3(-0.09, 0.7, 0.15), Vector3(-0.05, 0.57, 0.165)]:
+				for i: int in 5:
+					MeshKit.ball(chest, Color("ffd34f"), Vector3(0.045, 0.045, 0.03), spot + Vector3(cos(TAU * i / 5), sin(TAU * i / 5), 0) * 0.035)
+		"outfit.holiday.halloween":
+			MeshKit.cylinder(chest, Color("4d3b80"), 0.33, 0.16, 0.56, Vector3(0, 0.27, -0.09))
+			MeshKit.cylinder(chest, Color("7a63b5"), 0.17, 0.24, 0.1, Vector3(0, 0.8, -0.03))
+			MeshKit.ball(chest, Color("f0a13a"), Vector3(0.12, 0.1, 0.08), Vector3(0, 0.78, 0.18))
+		"outfit.season.1", "outfit.season.12":
+			var wool: Color = Color("dd5a48") if outfit == "outfit.season.1" else Color("4c78b8")
+			var stripe: Color = Color("ffe9a8") if outfit == "outfit.season.1" else Color("d6f1fb")
+			MeshKit.cylinder(chest, wool, 0.23, 0.21, 0.11, Vector3(0, 0.78, 0.02))
+			MeshKit.box(chest, wool, Vector3(0.11, 0.3, 0.05), Vector3(0.09, 0.5, 0.18), Vector3(-6, 0, 0))
+			for y: float in [0.53, 0.6]:
+				MeshKit.box(chest, stripe, Vector3(0.115, 0.03, 0.055), Vector3(0.09, y, 0.182), Vector3(-6, 0, 0))
+
+
+static func _head(head: Node3D, look: Look, santa: bool) -> void:
 	var middle: Vector3 = Vector3(0, 1.12, 0)
 	MeshKit.ball(head, SKIN, Vector3(0.62, 0.56, 0.56), middle)
 	for sign: float in [1.0, -1.0]:
@@ -242,6 +315,13 @@ static func _head(head: Node3D, look: Look) -> void:
 		MeshKit.ball(head, Color("f2c14b"), Vector3(0.68, 0.5, 0.64), top + Vector3(0, 0.04, 0))
 		MeshKit.cylinder(head, Color("f2c14b"), 0.4, 0.37, 0.045, top + Vector3(0, -0.01, 0.05))
 		MeshKit.ball(head, Color("d99f33"), Vector3(0.1, 0.56, 0.6), top + Vector3(0, 0.045, 0))
+		return
+	if santa:
+		MeshKit.cylinder(head, Color("f7f3ea"), 0.35, 0.34, 0.12, top + Vector3(0, -0.03, 0))
+		MeshKit.cylinder(head, Color("d43f35"), 0.32, 0.17, 0.26, top + Vector3(0, 0.08, 0))
+		MeshKit.ball(head, Color("d43f35"), Vector3(0.36, 0.24, 0.34), top + Vector3(0.05, 0.34, 0))
+		MeshKit.cylinder(head, Color("d43f35"), 0.13, 0.04, 0.3, top + Vector3(0.22, 0.2, 0), Vector3(0, 0, -115))
+		MeshKit.ball(head, Color("f7f3ea"), Vector3.ONE * 0.15, top + Vector3(0.37, 0.24, 0))
 		return
 	MeshKit.cylinder(head, STRAW, 0.48, 0.45, 0.05, top)
 	MeshKit.ball(head, STRAW, Vector3(0.62, 0.52, 0.6), top + Vector3(0, 0.07, 0))

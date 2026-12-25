@@ -9,12 +9,14 @@ const PAUSE: Vector2 = Vector2(4, 10)
 const PET_GAP: float = 60.0
 const PET_REACH: float = 16.0
 const CHEER_REACH: float = 14.0
+const BREAK: float = 4.0
 
 ## Giãn cách giữa hai lần vuốt rồng; bài kiểm rút ngắn lại.
 static var pet_gap: float = PET_GAP
 
 var leader: PersonView
-var _model: String = ""
+## Mẫu và trang phục thủ lĩnh đang hiện.
+var _look: String = ""
 ## Thợ đang ở từng chỗ, khóa "mã công trình#thứ tự".
 var _builders: Dictionary[String, PersonView] = {}
 var _paths: IslandPaths
@@ -49,12 +51,16 @@ func _sync_leader(state: IslandState, moved: bool) -> void:
 	var door: Vector3 = _door(state)
 	if door == Vector3.INF:
 		return
-	if leader != null and _model != state.account.leader_model:
+	var outfit: String = Showcase.outfit(state)
+	var look: String = state.account.leader_model + outfit
+	if leader != null and _look != look:
+		# Thay đồ tại chỗ.
+		door = leader.position
 		leader.queue_free()
 		leader = null
 	if leader == null:
-		_model = state.account.leader_model
-		leader = PersonView.new(PersonModel.Look.LEADER_M if _model == "m" else PersonModel.Look.LEADER_F, _paths, door)
+		_look = look
+		leader = PersonView.new(PersonModel.Look.LEADER_M if state.account.leader_model == "m" else PersonModel.Look.LEADER_F, _paths, door, outfit)
 		leader.add_child(WorldTarget.new(WorldTarget.Kind.LEADER, "leader", Vector3(0.9, PersonModel.HEIGHT, 0.9)))
 		add_child(leader)
 		greet.call_deferred()
@@ -178,7 +184,7 @@ func _sync_builders(state: IslandState, moved: bool) -> void:
 			worker = PersonView.new(PersonModel.Look.BUILDER, _paths, door if _opened and door != Vector3.INF else spot)
 			_builders[key] = worker
 			add_child(worker)
-			worker.travel(spot, _work.bind(worker, id), true)
+			worker.travel(spot, _work.bind(worker, id), true, true)
 		if state.construction_job(id) != null:
 			worker.goal_level = state.construction_job(id).target_level
 		if moved and worker.is_inside_tree() and not worker.is_walking() and worker.position.distance_to(spot) > 0.1:
@@ -202,6 +208,10 @@ func _send_home(worker: PersonView, state: IslandState, id: String) -> void:
 	if state.building(id) != null and state.building(id).level >= worker.goal_level:
 		worker.model.play(&"cheer")
 		worker.create_tween().tween_callback(leave).set_delay(PersonModel.LENGTHS[&"cheer"])
+	elif state.work_pauses.has(id):
+		# Tạm dừng thì ngồi nghỉ một lát rồi mới về.
+		worker.model.rest = &"rest"
+		worker.create_tween().tween_callback(leave).set_delay(BREAK)
 	else:
 		leave.call()
 
