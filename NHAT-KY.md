@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Chọn rồng hiện trên đảo
+
+- Mỗi cá thể hiện đúng một con, hai con cùng loài vẫn đứng cạnh nhau được. Danh sách rồng có thêm màn **Rồng trên đảo**: chạm để hiện hoặc ẩn từng con, hoặc để game tự chọn (rồng đại diện, rồng yêu thích, rồng con đi trước). Hồ sơ rồng, nút Thêm, cũng ẩn hiện được.
+- Số con cùng lúc theo mức chất lượng: thấp 10, trung bình 20, cao 40. Đây là đề xuất theo số đo lượt vẽ và tam giác trên máy tính, chưa đo trên điện thoại thật. Rồng bị ẩn vẫn lớn, vẫn đói, vẫn làm việc. Lựa chọn ghi trên từng máy.
+
 ## 25/12/2026 · Rồng tỏ ý đói, vui
 
 - Rồng rảnh mà đang đói thì ngó về nông trại giậm chân đòi ăn, nhìn gần thì quay ra xin thẳng người chơi; vừa được cho ăn thì thỉnh thoảng nhảy mừng trong hai phút (IMP §9, AN12 §5).

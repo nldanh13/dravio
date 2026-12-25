@@ -2028,6 +2028,7 @@ func _herd() -> void:
 	Router.open("dragons")
 	await _wait(0.5)
 	await _shot("herd_list")
+	await _choose_shown()
 	await _press_named(I18n.t("ui.dlist.find"))
 	await _wait(0.3)
 	await _press(I18n.t("ui.dlist.sort.rarity"))
@@ -2696,6 +2697,35 @@ func _study() -> void:
 	await _shot("gene_running")
 	Router.clear()
 	await _wait(0.3)
+
+
+## Ẩn một con rồng rồi cho hiện lại: đảo dựng đúng những con được chọn, mỗi cá thể một con.
+func _choose_shown() -> void:
+	var island: IslandScene = _find(func(node: Node) -> bool: return node is IslandScene)
+	var home: Array[DragonState] = Session.state.dragons.filter(func(dragon: DragonState) -> bool: return not ExpeditionRules.is_away(dragon))
+	if island._dragons.size() != mini(home.size(), HerdShow.most()):
+		_fail("The island shows %d of %d dragons" % [island._dragons.size(), home.size()])
+	var id: String = island._dragons.keys()[0]
+	var title: String = Session.state.dragon(id).display_name(I18n.locale)
+	await _press(I18n.t("ui.show.open"))
+	await _wait(0.4)
+	await _shot("show_all")
+	await _press_named("%s, %s" % [title, I18n.t("ui.show.on")])
+	await _wait(0.3)
+	await _shot("show_hidden")
+	Router.back()
+	await _wait(0.3)
+	if island._dragons.has(id):
+		_fail("A hidden dragon is still on the island")
+	await _press(I18n.t("ui.show.open"))
+	await _wait(0.3)
+	await _press_named("%s, %s" % [title, I18n.t("ui.show.off")])
+	await _wait(0.2)
+	await _press(I18n.t("ui.show.auto"))
+	Router.back()
+	await _wait(0.3)
+	if not island._dragons.has(id):
+		_fail("The dragon did not come back out")
 
 
 ## Đàn rồng tự ăn: chỉnh hai mức rồi lưu, tắt rồi bật lại.
