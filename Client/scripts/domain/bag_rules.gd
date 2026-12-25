@@ -57,6 +57,7 @@ static func sources(item: Catalog.Item, state: IslandState) -> Array[Catalog.Ite
 		match source.kind:
 			"scroll_weekly", "pve_gift": return state.scrolls_enabled
 			"weekly_more": return state.more_weekly
+			"pve_daily": return state.third_forms_enabled
 		return true)
 
 
