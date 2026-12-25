@@ -89,6 +89,10 @@ func _apply() -> void:
 	var wanted: Array = [chosen, frames_per_second(), Settings.auto_performance]
 	if wanted == _applied:
 		return
+	# Không để lượt chỉnh tự động đang chạy ghi đè độ phân giải vừa chọn.
+	if _easing != null:
+		_easing.kill()
+		_easing = null
 	_applied = wanted
 	var view: Viewport = get_viewport()
 	Engine.max_fps = frames_per_second()

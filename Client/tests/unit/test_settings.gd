@@ -35,6 +35,44 @@ func test_resolution_drops_one_step_and_comes_back_slowly() -> void:
 	equal(PaceKeeper.next_step(2, 1.0, 6, 6), 1)
 
 
+func test_settings_override_a_resolution_change_in_progress() -> void:
+	var quality := Settings.quality
+	var automatic := Settings.auto_performance
+	var limit := Engine.max_fps
+	var view := SubViewport.new()
+	Session.add_child(view)
+	var sun := DirectionalLight3D.new()
+	view.add_child(sun)
+	var pace := PaceKeeper.new(sun)
+	view.add_child(pace)
+	var expected: Dictionary[String, float] = {"manual": 1.0, "low": 0.75, "unchanged": 0.9}
+	for choice: String in expected:
+		Settings.quality = PaceKeeper.HIGH
+		Settings.auto_performance = true
+		pace._apply()
+		# Giả lập một lượt đo chậm rồi đổi cài đặt giữa lúc hình đang về 90%.
+		pace._since = Time.get_ticks_msec() - int(PaceKeeper.WINDOW * 1000)
+		pace._frames = Engine.get_frames_drawn()
+		pace._measure()
+		var transition := pace._easing
+		if transition == null:
+			check(false, "a slow measurement starts scaling")
+			continue
+		transition.custom_step(0.2)
+		check(view.scaling_3d_scale < 1.0 and view.scaling_3d_scale > 0.9, "scaling in progress")
+		Settings.auto_performance = choice != "manual"
+		Settings.quality = PaceKeeper.LOW if choice == "low" else PaceKeeper.HIGH
+		pace._apply()
+		if transition.is_valid():
+			transition.custom_step(1.0)
+		check(is_equal_approx(view.scaling_3d_scale, expected[choice]), choice + " keeps the requested scale")
+	Settings.quality = quality
+	Settings.auto_performance = automatic
+	pace._apply()
+	view.free()
+	Engine.max_fps = limit
+
+
 func test_battery_saver_holds_thirty_frames() -> void:
 	var before: Array = [Settings.fps, Settings.battery_saver]
 	Settings.fps = 60
