@@ -14,6 +14,30 @@ namespace Dravio.Tests
         static readonly P1Rules R = P1Rules.Default;
 
         [Test]
+        public void Egg_sort_ties_use_newest_then_id_without_reordering_the_inventory()
+        {
+            var s = FakeIsland.Create(Now);
+            s.Eggs.Clear();
+            EggState Egg(string id, long received, string rarity = "Rare") =>
+                new EggState { Id = id, SpeciesId = "DRG_004", Rarity = rarity, ReceivedAt = received };
+            s.Eggs.AddRange(new[]
+            {
+                Egg("EGG_1", Now - 10), Egg("EGG_3", Now - 1), Egg("EGG_2", Now - 1), Egg("EGG_4", Now - 5, "Common")
+            });
+            foreach (var mode in HatchPresenter.Sorts)
+            {
+                var expected = mode switch
+                {
+                    "rarity" => new[] { "EGG_2", "EGG_3", "EGG_1", "EGG_4" },
+                    "time" => new[] { "EGG_4", "EGG_2", "EGG_3", "EGG_1" },
+                    _ => new[] { "EGG_2", "EGG_3", "EGG_4", "EGG_1" }
+                };
+                CollectionAssert.AreEqual(expected, HatchPresenter.Sorted(s, mode, R).Select(e => e.Id), mode);
+            }
+            CollectionAssert.AreEqual(new[] { "EGG_1", "EGG_3", "EGG_2", "EGG_4" }, s.Eggs.Select(e => e.Id));
+        }
+
+        [Test]
         public void Hatch_time_follows_rarity_and_size_with_clamp()
         {
             Assert.AreEqual(30, R.Species.All.Count);
