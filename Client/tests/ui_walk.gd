@@ -2318,6 +2318,8 @@ func _claim_form() -> void:
 	var node: Catalog.Evolution = Catalog.p1().evolution(EvolutionRules.running_of(before, Session.state).node)
 	await _press(I18n.t("ui.evo.claim"))
 	await _until(func() -> bool: return Session.state.dragon(id).form == node.id, "The new form was not given")
+	if MemoryRules.is_open(Session.state) and not MemoryRules.of(Session.state.dragon(id), Session.state).any(func(moment: DragonMoment) -> bool: return moment.kind == "evolved" and moment.subject == node.id):
+		_fail("The evolution was not remembered")
 	for stat: String in StatRules.SPLIT:
 		var promised: int = StatRules.evolved(before, node, stat)
 		var given: int = StatRules.total(Session.state.dragon(id).stats, stat)
