@@ -122,6 +122,25 @@ func _check_building_labels() -> void:
 		_check(not hud.covers(gap), "Khoảng trống giữa hai dải nút cũng che tên nhà")
 	camera.focus_on(hall.position, IslandCamera.START_DISTANCE)
 	_check(hall._label.visible, "Thiếu tên sau khi kéo khỏi nút Xây")
+	# Tâm tên kho nằm ngoài dải nút nhưng cuối dòng vẫn phủ lên chữ Hộp thư.
+	var store := island._buildings[state.building_of_type(LedgerScreen.STORAGE).id]
+	var title := store._label.text
+	anchor = store.label_anchor()
+	var clear_gap := roundi(get_viewport().get_visible_rect().size.y * 0.12)
+	for gap_x: int in [32, clear_gap]:
+		camera.focus_on(store.position, IslandCamera.NEAR_DISTANCE)
+		point = Vector2(hud._side.get_global_rect().position.x - gap_x, mail.get_global_rect().get_center().y)
+		hit = Plane(Vector3.UP, anchor.y).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
+		camera.focus_on(store.position + anchor - hit)
+		_check(camera.unproject_position(anchor).distance_to(point) < 1.0, "Chưa đặt tên kho sát Hộp thư")
+		_check(store._label.visible == (gap_x == clear_gap), "Sai khoảng trống giữa tên kho và Hộp thư ở %d" % gap_x)
+	# Cùng vị trí, tên dài thêm do công trình đang tạm nghỉ.
+	store.set_label(title + " · " + I18n.t("ui.crew.pause"))
+	island._fit_labels()
+	_check(not store._label.visible, "Chưa tính lại độ rộng tên khi trạng thái công trình thay đổi")
+	store.set_label(title)
+	island._fit_labels()
+	_check(store._label.visible, "Tên kho đã ngắn lại vẫn bị ẩn")
 	island.free()
 	Session.state = null
 	for file: String in DirAccess.get_files_at(path):

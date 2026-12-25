@@ -245,11 +245,12 @@ func _top_fits() -> bool:
 
 
 ## Tránh vẽ tên công trình lẫn vào số tài nguyên hoặc chữ dưới nút.
-func covers(point: Vector2) -> bool:
+func covers(point: Vector2, half_size: Vector2 = Vector2.ZERO) -> bool:
 	if not is_visible_in_tree():
 		return false
+	var margin := half_size.max(Vector2(30, 12))
 	for part: Control in _label_blockers:
-		if part.visible and part.get_global_rect().grow_individual(30, 12, 30, 12).has_point(point):
+		if part.visible and part.get_global_rect().grow_individual(margin.x, margin.y, margin.x, margin.y).has_point(point):
 			return true
 	return false
 

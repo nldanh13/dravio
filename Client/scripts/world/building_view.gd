@@ -25,6 +25,8 @@ var _plate: Sprite3D
 var _shaking: Tween
 var target: WorldTarget
 var _label: Label3D
+## Nửa kích thước dòng chữ và viền, trước khi quy đổi sang điểm ảnh màn hình.
+var label_half_size: Vector2
 var _scaffold: Node3D
 var _egg: Node3D
 var _footprint: float
@@ -116,7 +118,12 @@ func _sprite(priority: int) -> Sprite3D:
 
 
 func set_label(text: String) -> void:
+	if _label.text == text:
+		return
 	_label.text = text
+	# Chỉ đo khi tên hoặc trạng thái thay đổi, không đo lại mỗi lần kéo đảo.
+	var extent := _label.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _label.font_size)
+	label_half_size = (extent + Vector2.ONE * _label.outline_size) * (0.5 * _label.pixel_size)
 
 
 ## Chỗ đặt tên trong thế giới.

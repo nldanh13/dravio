@@ -485,8 +485,12 @@ func _sync_dragons(state: IslandState) -> void:
 
 func _fit_labels() -> void:
 	var near: bool = _camera.distance() <= LABEL_DISTANCE
+	# Label3D.fixed_size giữ cỡ theo góc nhìn, không theo khoảng cách tới nhà.
+	var unit := _camera.pixel_unit()
 	for id: String in _buildings:
-		_buildings[id].set_label_visible((near or _lit.has(id)) and not _hud.covers(_camera.unproject_position(_buildings[id].label_anchor())))
+		var view := _buildings[id]
+		view.set_label_visible((near or _lit.has(id)) and not _hud.covers(
+			_camera.unproject_position(view.label_anchor()), view.label_half_size / unit))
 
 
 func _on_camera_moved() -> void:
