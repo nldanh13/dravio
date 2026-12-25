@@ -214,8 +214,20 @@ func _ready() -> void:
 		_camera.restore(seen)
 	AudioManager.play_island()
 	get_tree().create_timer(WELCOME_DELAY).timeout.connect(_welcome)
-	get_tree().create_timer(2.0).timeout.connect(func() -> void: Portraits.prepare(Session.state.dragons))
-	get_tree().create_timer(3.0).timeout.connect(Art.warm.bind(get_tree()))
+	# Timer của SceneTree còn chạy khi đảo đã đóng. Nối vào chính cảnh để
+	# Godot gỡ kết nối khi hủy cảnh, kể cả khi đã mở một phiên khác.
+	get_tree().create_timer(2.0).timeout.connect(_prepare_portraits)
+	get_tree().create_timer(3.0).timeout.connect(_warm_art)
+
+
+func _prepare_portraits() -> void:
+	if is_inside_tree() and not is_queued_for_deletion() and Session.state != null:
+		Portraits.prepare(Session.state.dragons)
+
+
+func _warm_art() -> void:
+	if is_inside_tree() and not is_queued_for_deletion() and Session.state != null:
+		Art.warm(get_tree())
 
 
 func _notification(what: int) -> void:
