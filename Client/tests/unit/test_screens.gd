@@ -461,6 +461,7 @@ func test_a_bred_hatchling_names_its_parents() -> void:
 	child.parent_ids = [elder.id, "gone"]
 	equal(HatchReveal.birth_lines(child, Session.state).size(), 0, "a parent has left the island")
 	_close_host()
+	check(not AudioManager._wanted.has(AudioManager.Cue.HATCH), "no hatch effect left for the next test or shutdown")
 
 
 func _open_host() -> void:
@@ -497,6 +498,7 @@ func _open_host() -> void:
 
 func _close_host() -> void:
 	_host.free()
+	AudioManager.stop_effects()
 	Session.state = null
 	I18n.set_language("vi")
 
