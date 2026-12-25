@@ -25,7 +25,7 @@
 - Đêm là xanh lam dịu, không tối đen; chữ, bong bóng thu hoạch và cửa sổ giữ nguyên độ sáng. Người đang học bài hướng dẫn luôn ở trời sáng.
 - Trời đổi buổi thì vài con rồng đang rảnh vươn vai (bình minh), ngáp (hoàng hôn) hoặc ngước nhìn trời (đêm), và con buồn ngủ đi nằm ngay (AN11 §8).
 - Nhạc đêm đổi theo trời trên đảo thay cho giờ trên máy.
-- Màu là hệ số nhân lên ánh sáng đã đặt trong cảnh (`sky_rules.gd`), nên đổi ánh sáng ban ngày thì đêm đổi theo. Thêm đúng 1 lượt vẽ.
+- Màu là hệ số nhân lên ánh sáng đã đặt trong cảnh (`sky_rules.gd`), nên đổi ánh sáng ban ngày thì đêm đổi theo. Đèn và đom đóm thêm đúng 2 lượt vẽ.
 
 ## 25/12/2026 · Giải thích khái niệm đúng lúc
 
