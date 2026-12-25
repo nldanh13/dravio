@@ -890,13 +890,28 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 		_hatched = receipt
 		Router.clear()
 		Router.open("reveal")
-	if receipt.tutorial_event == "egg_hatched" or receipt.tutorial_event == "dragon_1_id":
+	if receipt.tutorial_event == "egg_hatched" and TutorialFlow.first_dragon(Session.state) != null:
+		_meet_first_dragon()
+	if receipt.tutorial_event == "dragon_1_id":
 		for id: String in _dragons:
 			_dragons[id].cheer()
 
 
 func _make_reveal() -> Control:
-	return HatchReveal.new(_hatched)
+	var reveal: HatchReveal = HatchReveal.new(_hatched, _step != null)
+	if _step != null:
+		# Lời chào đợi cảnh nở xong mới hiện.
+		_tutorial.modulate.a = 0.0
+		reveal.tree_exited.connect(_tutorial.set_modulate.bind(Color.WHITE))
+	return reveal
+
+
+## Rồng Mộc đầu tiên nở: hoạt cảnh rút gọn rồi rồng mới chào (S04 bước 6).
+func _meet_first_dragon() -> void:
+	_hatched = CommandReceipt.new()
+	_hatched.new_dragon = TutorialFlow.first_dragon(Session.state)
+	_hatched.codex_first = true
+	Router.open("reveal")
 
 
 func _on_rejected(code: String) -> void:

@@ -2179,6 +2179,10 @@
   "Xây",
   "Build"
  ],
+ "ui.codex.age": [
+  "Tuổi: {a}",
+  "Age: {a}"
+ ],
  "ui.codex.count": [
   "×{n}",
   "×{n}"
@@ -7918,6 +7922,10 @@
  "ui.reveal.new_codex": [
   "Mới trong Sách rồng",
   "New in the Dragon Book"
+ ],
+ "ui.reveal.parents": [
+  "Con của {a} và {b}",
+  "Child of {a} and {b}"
  ],
  "ui.reveal.preserved": [
   "Đàn đầy, đã vào Khu bảo tồn",

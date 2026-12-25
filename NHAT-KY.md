@@ -13,6 +13,23 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 25/12/2026 · Ngắm rồng 3D trong Sách rồng
+
+- Loài đã từng nuôi đứng 3D trong thẻ chi tiết: kéo để xoay, chạm để rồng mừng, và xem được cả ba tuổi. Hình tiến hóa đã đạt cũng vậy.
+- Loài mới chỉ thấy qua vẫn là ảnh mờ, loài chưa gặp vẫn là bóng trứng.
+
+## 25/12/2026 · Rồng đầu tiên có cảnh nở
+
+- Trong hướng dẫn, Rồng Mộc nở nay có cảnh nở rút gọn (S04 bước 6): bóng đen lên màu, rồng mừng một lát rồi tự về đảo để chào. Trước đây rồng chỉ hiện ra cạnh tổ.
+- Tiếng nở kêu đúng lúc rồng hiện, không còn kêu sớm.
+
+## 25/12/2026 · Trứng nở ra rồng 3D
+
+- Lúc trứng nở, vỏ nứt rồi rồng con 3D to giữa màn hiện ra, mừng và cất tiếng, sau đó nhường chỗ sang trái cho thẻ thông tin (S36 §5).
+- Loài gặp lần đầu thì hiện bóng đen trước, màu thật dâng dần từ chân lên (AN12 §8.2). Cả cảnh không quá 3 giây; chạm hoặc bấm lùi là tua tới cuối.
+- Thẻ có thêm họ rồng; rồng lai thì nhắc tên cha mẹ và tối đa ba gen ngoại hình đã lộ.
+- Trước đây rồng Thần thoại nở ở cỡ chữ to thì hai nút bị đẩy sát mép dưới. Nay thẻ nằm bên phải nên không còn bị.
+
 ## 25/12/2026 · Nhân vật cốt truyện ghé đảo
 
 - Bà Mây, Cả Đẽo, Thầy Lục và Ngàn nay có hình 3D (hình tạm dựng bằng mã, theo chân dung đã có). Ai kể chương đang mở thì đứng trước Nhà chính, lâu lâu nói chuyện với thủ lĩnh (AN06 §5).
